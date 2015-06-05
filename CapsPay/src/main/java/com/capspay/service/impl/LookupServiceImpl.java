@@ -1,6 +1,7 @@
 package com.capspay.service.impl;
 
 import java.util.ArrayList;
+import java.util.Date;
 import java.util.List;
 
 import org.springframework.beans.BeanUtils;
@@ -39,6 +40,30 @@ public class LookupServiceImpl implements LookupService {
 		}
 		return result;
 	}
+	
+	
+	/**
+	 * adding lookup values to database.
+	 */
+	@Override
+	public void addLookupForm(LookupDto lookupDto)
+	{
+		lookupDto.setDeleted(0);
+		lookupDto.setUpdateCount(0);
+		lookupDto.setUpdateUser(8264L);
+		Date today = new Date();
+		lookupDto.setUpdateDateTime(today);
+		Lookup lookup = new Lookup();
+		BeanUtils.copyProperties(lookupDto, lookup, "lookupId lookupId","lookupName lookupName","value value","valueNumber valueNumber","description description","deleted deleted","updateCount updateCount","updateDateTime updateDateTime","updateUser updateUser");
+		this.lookupDao.addLookupForm(lookup);
+	}
+//	value;
+//	private Double 	valueNumber;
+//	private String	description;
+//	private Integer	deleted;
+//	private Integer	updateCount;
+//	private Date	updateDateTime;
+//	private	Long	updateUser;
 
 	public void setLookupDao(LookupDao lookupDao) {
 		this.lookupDao = lookupDao;
