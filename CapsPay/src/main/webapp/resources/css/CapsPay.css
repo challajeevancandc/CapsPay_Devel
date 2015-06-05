@@ -1,0 +1,55 @@
+.collapse-icon{
+	background-image:url('../../resources/images/collapseall.gif');
+}
+.expand-icon{
+	background-image:url('../../resources/images/expandall.gif');
+}
+.filter-icon{
+	background-image:url('../../resources/images/funnel_plus.gif');
+}
+.filterX-icon{
+	background-image:url('../../resources/images/funnel_X.gif') !important;
+}
+.app-icon{
+	background-image:url('../../resources/images/application_side_list.gif') !important;
+}
+.content-icon{
+	background-image:url('../../resources/images/folder.png') !important;
+}
+.clients-icon{
+	background-image:url('../../resources/images/clients.gif') !important;
+}
+.table-icon{
+	background-image:url('../../resources/images/table.png') !important;
+}
+.offices-icon{
+	background-image:url('../../resources/images/offices.gif') !important;
+}
+.unions-icon{
+	background-image:url('../../resources/images/unions.gif') !important;
+}
+.save-icon{
+	background-image:url('../../resources/images/save.gif') !important;
+}
+.delete-icon{
+	background-image:url('../../resources/images/delete.gif') !important;
+}
+.refresh-icon{
+	background-image:url('../../resources/images/refresh.png') !important;
+}
+.icon-magnifier{
+	background-image:url('../../resources/images/zoom.png') !important;
+}
+.fieldMarginCls{
+	padding-left:130px !important;
+}
+.x-panel-header-title-default > .x-title-text-default:after {
+  content: '' !important;
+  position: absolute;
+  top: 0;
+  right: 0;
+  color: #72b2e0;
+}
+.x-form-text-wrap{
+	/*display:block !important;*/
+}
