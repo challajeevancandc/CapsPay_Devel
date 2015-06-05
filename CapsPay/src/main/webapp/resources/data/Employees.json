@@ -1,0 +1,5 @@
+{'employees':[
+			                { 'CorpCode': 'CAPS',  "CorpName":"CAPS,LLC",  "DBAName":"CAPS,LLC",FedId:'27-4217142',Address1:'10600 VIRGINIA AVENUE',Address2:' ',City:'CULVER CITY',State:'CA',Zip:'90232',Country:'USA',MaxPmtAmt:'999999.00' ,LogoPath:'CAPSUniversallogo.jpg',ExportDir:'/mnt/capswin/prod/caps/',EmployerNo:'3149',AccountmateDb:'CAPSUNIV',LastInvoiceNum:'1000496738',IsActive:'1',MasterTaxCode:'CAPSLLC',ForceSUIRes:'0',UpdateUser:'peterb',UpdateDateTime:'2013-08-09 14:55:19.0'  },
+			                { 'CorpCode': 'PAI',  "CorpName":"PAYROLL ASSOCIATES",  "DBAName":"PAYROLL ASSOCIATES",FedId:'27-4217256',Address1:'10600 VIRGINIA AVE',Address2:' ',City:'CULVER CITY',State:'CA',Zip:'90232',Country:'USA',MaxPmtAmt:'999999.00' ,LogoPath:'',ExportDir:'/mnt/capswin/prod/pai/',EmployerNo:'',AccountmateDb:'PAYROLL ASSOC',LastInvoiceNum:'1000089797',IsActive:'1',MasterTaxCode:'PALLC',ForceSUIRes:'1',UpdateUser:'dperera',UpdateDateTime:'2014-02-13 11:14:05.0'    }
+			               
+			            ]}

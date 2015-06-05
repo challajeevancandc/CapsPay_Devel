@@ -1,0 +1,8 @@
+{
+"OTRules":[
+{ 'RuleName': 'DGA 2nd Level',  "IdhgRule":"237",  "Description":"DGA 2nd Level", "Active":"1",  "Standard":"0","UpdateCount":"0"},
+{ 'RuleName': 'DGA Basic Agreement Distant 1st AD',  "IdhgRule":"199",  "Description":"DGA Basic Agreement Distant 1st AD", "Active":"1",  "Standard":"0","UpdateCount":"2"},
+{ 'RuleName': 'DGA Basic Agreement Distant 2nd AD 1 only',  "IdhgRule":"203",  "Description":"DGA Basic Agreement Distant 2nd AD 1 only", "Active":"1",  "Standard":"0","UpdateCount":"4"}
+]
+}
+     		       

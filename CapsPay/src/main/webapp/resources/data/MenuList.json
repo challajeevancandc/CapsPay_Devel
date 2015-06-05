@@ -1,0 +1,128 @@
+{
+"text":"Main App",
+"expanded":true,
+"children":[
+{"text":"Main App",'leaf':true,"iconCls":"app-icon"},
+{'text':"Client",'iconCls':"content-icon","expanded":true,
+	'children':[
+	{'text':"Clients",'leaf':true,'iconCls':"clients-icon","xtype":"clientsdetails"},
+	{'text':"Client Contracts",'leaf':true,'iconCls':"table-icon"},
+	{'text':"Client Expense CostCodes",'leaf':true,'iconCls':"table-icon"},
+	{'text':"Client Gross CostCodes",'leaf':true,'iconCls':"table-icon"},
+	{'text':"Client Fringe Mapping",'leaf':true,'iconCls':"table-icon"},
+	{'text':"Client Truck-loading Dates",'leaf':true,'iconCls':"table-icon"},
+	{'text':"Client OT Premium Multipliers",'leaf':true,'iconCls':"table-icon"},
+	{'text':"Client Billing SUI",'leaf':true,'iconCls':"table-icon"},
+	{'text':"Client Fees",'leaf':true,'iconCls':"table-icon"},
+	{'text':"Client Billing Contact",'leaf':true,'iconCls':"table-icon"},
+	{'text':"Client Benefit Group",'leaf':true,'iconCls':"table-icon"},
+	{'text':"Client Salesperson",'leaf':true,'iconCls':"table-icon"},
+	{'text':"Client Prod Job Number",'leaf':true,'iconCls':"table-icon"},
+	{'text':"Client Coordinators",'leaf':true,'iconCls':"table-icon"}
+	]
+},
+
+{'text':"Rules",'iconCls':"content-icon","expanded":true,
+	'children':[
+	{'text':"OT Rules",'leaf':true,'iconCls':"table-icon","xtype":"otrulesdetail"},
+	{'text':"OT Long Day Rule",'leaf':true,'iconCls':"table-icon","xtype":"otlongdaydetail"},
+	{'text':"OT Rule Assignment",'leaf':true,'iconCls':"table-icon","xtype":"app-otruleassignment"},
+	{'text':"MP Rules",'leaf':true,'iconCls':"table-icon","xtype":"app-mprulesdetail"},
+	{'text':"MP Rule Assignment",'leaf':true,'iconCls':"table-icon","xtype":"app-mpassignment"},
+	{'text':"Consec Day Rules",'leaf':true,'iconCls':"table-icon","xtype":"otrulesdetail"},
+	{'text':"Consec Day Pay Band",'leaf':true,'iconCls':"table-icon","xtype":"otrulesdetail"},
+	{'text':"Consec Day Rule Assingment",'leaf':true,'iconCls':"table-icon","xtype":"otrulesdetail"},
+	{'text':"Rest Violation Rules",'leaf':true,'iconCls':"table-icon","xtype":"otrulesdetail"},
+	{'text':"Rest Violation Rule Assingment",'leaf':true,'iconCls':"table-icon","xtype":"otrulesdetail"},
+	{'text':"Night Premium",'leaf':true,'iconCls':"table-icon","xtype":"otrulesdetail"},
+	{'text':"Night Premium Detail",'leaf':true,'iconCls':"table-icon","xtype":"otrulesdetail"},
+	{'text':"Night Premium Assignment",'leaf':true,'iconCls':"table-icon","xtype":"otrulesdetail"},
+	{'text':"Fringe Type",'leaf':true,'iconCls':"table-icon","xtype":"otrulesdetail"},
+	{'text':"Fringe Rule",'leaf':true,'iconCls':"table-icon","xtype":"otrulesdetail"},
+	{'text':"Fringe Rule Lines",'leaf':true,'iconCls':"table-icon","xtype":"otrulesdetail"},
+	{'text':"Fringe Rule Assingment",'leaf':true,'iconCls':"table-icon","xtype":"otrulesdetail"},
+	{'text':"Change of Day",'leaf':true,'iconCls':"table-icon","xtype":"otrulesdetail"},
+	{'text':"Change of Day Assingment",'leaf':true,'iconCls':"table-icon","xtype":"otrulesdetail"},
+	{'text':"Prod Fee Assignment",'leaf':true,'iconCls':"table-icon","xtype":"otrulesdetail"}
+	]
+},
+{'text':"Set Up",'iconCls':"content-icon","expanded":true,
+	'children':[
+	{'text':"Offices",'leaf':true,'iconCls':"offices-icon"},
+	{'text':"Contracts",'leaf':true,'iconCls':"table-icon"},
+	{'text':"Contract Work Locations",'leaf':true,'iconCls':"table-icon"},
+	{'text':"Contract Hire Locations",'leaf':true,'iconCls':"table-icon"},
+	{'text':"Unions",'leaf':true,'iconCls':"unions-icon"},
+	{'text':"Contract-Unions",'leaf':true,'iconCls':"table-icon"},
+	{'text':"Contract-Union-Deductions",'leaf':true,'iconCls':"table-icon"},
+	{'text':"Contract-Union-Benefits",'leaf':true,'iconCls':"table-icon"},
+	{'text':"Contract-Union-Schedules",'leaf':true,'iconCls':"table-icon"},
+	{'text':"Contract-Union-Schedule-Occs",'leaf':true,'iconCls':"table-icon"},
+	{'text':"Contract-Union-Schedule-Occ-Scale",'leaf':true,'iconCls':"table-icon"},
+	{'text':"Min Call Setup",'leaf':true,'iconCls':"table-icon"},
+	{'text':"Union Holidays",'leaf':true,'iconCls':"table-icon"},
+	{'text':"Holiday Dates",'leaf':true,'iconCls':"table-icon"},
+	{'text':"Client Billing Pool",'leaf':true,'iconCls':"table-icon"},
+	{'text':"Product Line",'leaf':true,'iconCls':"table-icon"},
+	{'text':"Disk Format",'leaf':true,'iconCls':"table-icon"},
+	{'text':"Cost Group",'leaf':true,'iconCls':"table-icon"},
+	{'text':"Cost Group Details",'leaf':true,'iconCls':"table-icon"},
+	{'text':"W/C Group",'leaf':true,'iconCls':"table-icon"},
+	{'text':"W/C Group Details",'leaf':true,'iconCls':"table-icon"},
+	{'text':"W/C Code",'leaf':true,'iconCls':"table-icon"},
+	{'text':"Fee Type",'leaf':true,'iconCls':"table-icon"},
+	{'text':"Deduction Types",'leaf':true,'iconCls':"table-icon"},
+	{'text':"Deduction Limits",'leaf':true,'iconCls':"table-icon"},
+	{'text':"Payment Type",'leaf':true,'iconCls':"table-icon"},
+	{'text':"FUTA Credit Reduction",'leaf':true,'iconCls':"table-icon"},
+	{'text':"Overhead Type",'leaf':true,'iconCls':"table-icon"},
+	{'text':"Benefit Group",'leaf':true,'iconCls':"table-icon"},
+	{'text':"Category Type",'leaf':true,'iconCls':"table-icon"},
+	{'text':"Signatory Maintenance",'leaf':true,'iconCls':"table-icon"},
+	{'text':"Salesperson",'leaf':true,'iconCls':"table-icon"}
+	]
+},
+{'text':"Security",'iconCls':"content-icon","expanded":true,
+	'children':[
+	{'text':"Users",'leaf':true,'iconCls':"table-icon"},
+	{'text':"Roles",'leaf':true,'iconCls':"table-icon"}
+	]
+},
+{'text':"EOR",'iconCls':"content-icon","expanded":true,
+	'children':[
+	{'text':"EOR Maintenance",'leaf':true,'iconCls':"table-icon"},
+	{'text':"Bank Account",'leaf':true,'iconCls':"table-icon"},
+	{'text':"Eor SUI",'leaf':true,'iconCls':"table-icon"},
+	{'text':"Billing SUI",'leaf':true,'iconCls':"table-icon"},
+	{'text':"GL Account",'leaf':true,'iconCls':"table-icon"},
+	{'text':"Tax Payments",'leaf':true,'iconCls':"table-icon"}
+	]
+},
+{'text':"System",'iconCls':"content-icon","expanded":true,
+	'children':[
+	{'text':"Lookup Table",'leaf':true,'iconCls':"table-icon",xtype:'system-lookuptbldetail'},
+	{'text':"Tracking-Key Sets",'leaf':true,'iconCls':"table-icon",xtype:'system-lookuptbldetail'},
+	{'text':"Locations",'leaf':true,'iconCls':"table-icon",xtype:'system-locationdetail'},
+	{'text':"Expense Definitions",'leaf':true,'iconCls':"table-icon",xtype:'system-lookuptbldetail'},
+	{'text':"Other Pay Definition",'leaf':true,'iconCls':"table-icon",xtype:'system-lookuptbldetail'},
+	{'text':"Hire Locations",'leaf':true,'iconCls':"table-icon",xtype:'system-hirelocationdetail'},
+	{'text':"State Minimum Wages",'leaf':true,'iconCls':"table-icon",xtype:'system-lookuptbldetail'},
+	{'text':"Non-Symmetry Tax",'leaf':true,'iconCls':"table-icon",xtype:'system-lookuptbldetail'},
+	{'text':"Non-Symmetry Tax Location",'leaf':true,'iconCls':"table-icon",xtype:'system-lookuptbldetail'},
+	{'text':"Holiday Definitions",'leaf':true,'iconCls':"table-icon",xtype:'system-lookuptbldetail'},
+	{'text':"W/C Types",'leaf':true,'iconCls':"table-icon",xtype:'system-lookuptbldetail'},
+	{'text':"W/C Mapping",'leaf':true,'iconCls':"table-icon",xtype:'system-lookuptbldetail'},
+	{'text':"Work Zones by Contract Type",'leaf':true,'iconCls':"table-icon",xtype:'system-lookuptbldetail'},
+	{'text':"Work Status by Contract Type",'leaf':true,'iconCls':"table-icon",xtype:'system-lookuptbldetail'},
+	{'text':"PayType Mapping",'leaf':true,'iconCls':"table-icon",xtype:'system-lookuptbldetail'},
+	{'text':"System Printers",'leaf':true,'iconCls':"table-icon",xtype:'system-lookuptbldetail'}
+	]
+},
+{'text':"Reports",'iconCls':"content-icon","expanded":true,
+	'children':[
+	{'text':"Report Group",'leaf':true,'iconCls':"table-icon"},
+	{'text':"Report Group Detail",'leaf':true,'iconCls':"table-icon"}
+	]
+}
+]
+}
