@@ -1,0 +1,39 @@
+/**
+ * This is hire location form
+ * @author kshahu
+ */
+
+Ext.define('CapsPay.view.system.hireloc.HireLocForm',{
+	extend:'CapsPay.view.common.CommonForm',
+	requires:['CapsPay.view.common.CommonForm'],
+	xtype:'hirelocform',
+	isDuplicateBtn:false,
+	autoScroll:true,
+	bodyPadding:10,
+	defaults:{
+		xtype:'textfield',
+		layout:'anchor',
+		labelWidth:150
+	},
+	items:[
+	       {
+			fieldLabel:'IdUnionJurisdiction',
+			anchor:'40%',
+			maxLength:15,
+			hidden:true,
+			name:'IdUnionJurisdiction'
+		   },
+	       {
+			fieldLabel:'Code',
+			anchor:'40%',
+			maxLength:15,
+			name:'Code'
+	       },
+	       {
+	    	   fieldLabel:'Name',
+	    	   anchor:'60%',
+	    	   maxLength:45,
+	    	   name:'Name'
+	       }
+	       ]
+});

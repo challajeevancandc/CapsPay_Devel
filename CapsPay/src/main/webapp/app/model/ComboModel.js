@@ -1,0 +1,17 @@
+Ext.define('CapsPay.model.ComboModel',{
+	extend:'Ext.data.Model',
+	fields:[
+	        {name:'name'},
+	        {name:'id'},
+	        {name:'value'}
+	        ]
+/*,
+	        proxy: {
+	            type: 'memory',
+	            reader: {
+	                type: 'json'//,
+	               // rootProperty: 'employees'
+	            }
+	        }*/
+	
+});
