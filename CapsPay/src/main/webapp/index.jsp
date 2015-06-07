@@ -20,8 +20,8 @@
 	    var themeCSS=sessionStorage.getItem('newTheme');
 	    if(themeCSS==undefined){
 	    	//default theme
-	    	themeCSS="extjs-5.1/ext-theme-neptune/ext-theme-neptune-all.css";
-	    	sessionStorage.setItem('newTheme',"extjs-5.1/ext-theme-neptune/ext-theme-neptune-all.css");
+	    	themeCSS="javascript/extjs-5.1/ext-theme-neptune/ext-theme-neptune-all.css";
+	    	sessionStorage.setItem('newTheme',"javascript/extjs-5.1/ext-theme-neptune/ext-theme-neptune-all.css");
 	    	changeCSS(themeCSS);
 	    }
 	    else{
@@ -34,11 +34,11 @@
 <meta http-equiv="Content-Type" content="text/html; charset=ISO-8859-1">
 <title>CapsPay</title>
 	<!-- Extjs library inclusion -->
-    <script type="text/javascript" src="extjs-5.1/ext-all.js"></script>
+    <script type="text/javascript" src="javascript/extjs-5.1/ext-all.js"></script>
     <!--  User define css file -->
     <link rel="stylesheet" type="text/css" 	href="resources/css/CapsPay.css">
     <!--  User define js files -->
-    <script type="text/javascript" src="app.js"></script>
+    <script type="text/javascript" src="javascript/app.js"></script>
 </head>
 <body>
 

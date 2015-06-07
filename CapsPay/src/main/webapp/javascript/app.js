@@ -3,12 +3,14 @@
  * needed for your application, but these edits will have to be merged by
  * Sencha Cmd when upgrading.
  */
+Ext.Loader.setPath('CapsPay', 'javascript/app');
 Ext.application({
     name: 'CapsPay',
-
-    extend: 'CapsPay.Application',
     
-    autoCreateViewport: 'CapsPay.view.main.Main'
+    extend: 'CapsPay.Application',
+    appFolder:'javascript/app',
+    
+    //autoCreateViewport: 'CapsPay.view.main.Main'
 	
     //-------------------------------------------------------------------------
     // Most customizations should be made to CapsPay.Application. If you need to

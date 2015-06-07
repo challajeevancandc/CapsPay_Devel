@@ -6,6 +6,8 @@
 Ext.define('CapsPay.Application', {
     extend: 'Ext.app.Application',
     name: 'CapsPay',
+    appFolder:'javascript/app',
+    autoCreateViewport: 'CapsPay.view.main.Main',
     requires:[
               /* Util Classes*/
               'CapsPay.util.Helper',
