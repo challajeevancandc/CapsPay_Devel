@@ -6,11 +6,13 @@
 Ext.define('CapsPay.model.LookUpTable',{
 	extend:'Ext.data.Model',
 	fields:[
-	        {name:'lookupId'},
+	        //{name:'lookupId'},
+	        {name:'id'},
 	        {name:'lookupName'},
 	        {name:'value'},
 	        {name:'valueNumber'},
 	        {name:'description'},
-	        {name:'updateCount'}
+	        {name:'updateCount'},
+	        {name:'deleted',type:'int'}
 	        ]
 });
