@@ -13,15 +13,33 @@ Ext.define('CapsPay.util.CommonToolbarFn',{
 	 },
 	 onTbSaveBtnClick:function(btn){
 		//code to save record(create/update operation)
-		 this.submitForm(btn,'create','Saving...',"Save successfully.");
+		 this.submitForm(btn,'create','Saving...',"Saved successfully.");
 		 
 	 },
-	 onTbDeleteBtnClick:function(btn){
-		//code to delete record
-		 this.submitForm(btn,'delete','Deleting...',"Delete successfully.");
+	 onTbDeleteBtnClick:function(deleteBtn){
+		 var me=this;
+		 Ext.Msg.show({
+			   title:'Confirm?',
+			   msg: 'Are you sure you want to delete this row?',
+			   buttons: Ext.Msg.YESNO,
+			   icon:Ext.Msg.QUESTION,
+			   animEl:deleteBtn.el, //'elId'
+			   fn: function(btn){
+				   if(btn==='yes'){
+						//code to delete record
+						 me.submitForm(deleteBtn,'delete','Deleting...',"Deleted successfully.");
+					 }
+					 else{
+						 return;
+					 }
+			   }
+			  
+			});
+		
 	 },
 	 onTbDuplicateBtnClick:function(btn){
-		 Ext.Msg.alert('Duplicate','Duplicate');
+		//code to save record(create/update operation)
+		 this.submitForm(btn,'duplicate','Saving...',"Saved successfully.");
 	 },
 	 onTbRefreshBtnClick:function(btn){ //common code to refresh the grid list
 		 //getting grid object
@@ -51,38 +69,53 @@ Ext.define('CapsPay.util.CommonToolbarFn',{
 		  return obj;
 	 },
 	 submitForm:function(tbBtn,operation,operationMsg,successMsg){
-		
 		 //getting grid object
 		 var grid=this.getObj(tbBtn,'grid');
 		 //get form object
 		 var form= this.getObj(tbBtn,'form');
+		 var basicForm=form.getForm();
+		 //Validating form data
+		 if(!basicForm.isValid()){
+			return; 
+		 }
 		 //get model of grid store
 		 var model=grid.getStore().getModel().create();
 		 if(operation=='delete'){
-			 model.set('IsDeleted',1);
+			 basicForm.getRecord().set('deleted',1);
+			 var rec=basicForm.getRecord();
+			 basicForm.setValues(rec.data);
+		 }
+		 else if(operation=='duplicate'){
+			 var values=basicForm.getValues();
+			 values.id=null;
+			 basicForm.setValues(values);
+		 }
+		 else{
+			//model.set('deleted','0');
 		 }
 		 //setting the model values
-		 model.set(form.getValues());
-		
+		 model.set(basicForm.getValues());
 		 form.submit({
-			// waitMsg: operationMsg,
-			// clientValidation: true,
+			 waitMsg: operationMsg,
+			 clientValidation: true,
 			 params:model,
 			 url:form.url,
+			 contentType: "application/json; charset=utf-8",
+			 timeOut:20000,
 			 success:function(form1,action){
-				 /*
 				 try {
 	                 Ext.Msg.alert('Status', successMsg);
 	                 //after performing create/update/delete operation reload grid
 	                 grid.getStore().reload();
+	                 //resetting the form
+	                 basicForm.reset();
 	             }
 	             catch (ex) {
 	                 Ext.Msg.alert('Status', 'Exception: ' + ex.Message);
 	
-	             }*/
+	             }
 			 },
 			 failure:function(form1,action){
-				 /*
 				 if (action.failureType === Ext.form.action.Action.CLIENT_INVALID) {
 	                 Ext.Msg.alert('CLIENT_INVALID', 'Something has been missed. Please check and try again.');
 	             }
@@ -91,8 +124,9 @@ Ext.define('CapsPay.util.CommonToolbarFn',{
 	             }
 	             if (action.failureType === Ext.form.action.Action.SERVER_INVALID) {
 	                 Ext.Msg.alert('SERVER_INVALID', action.result.message);
-	             }*/
+	             }
 			 }
 		 });
+	
 	 }
 });
