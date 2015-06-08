@@ -26,7 +26,12 @@ Ext.define('CapsPay.Application', {
               /*System views*/
               'CapsPay.view.system.lookuptbl.LookUpTblDetail',
               'CapsPay.view.system.hireloc.HireLocDetail',
-              'CapsPay.view.system.location.LocationDetail'
+              'CapsPay.view.system.location.LocationDetail',
+              'CapsPay.view.system.expdefinitions.ExpDefinitionDetail',
+              'CapsPay.view.system.stateminwages.StateMinWageDetail',
+              'CapsPay.view.system.trakingkeysets.TrackingKeySetDetail',
+              'CapsPay.view.system.otherpaydefinition.OtherPayDefDetail',
+              'CapsPay.view.system.nonsymmetrytaxloc.NonSymTaxLocDetail'
               ],
     stores: [
         // TODO: add global / shared stores here
