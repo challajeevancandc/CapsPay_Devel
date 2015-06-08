@@ -1,0 +1,24 @@
+/**
+ * This class is the view model for the hire OtherPayDefinition detail view of system section in admin app.
+ */
+
+Ext.define('CapsPay.view.system.otherpaydefinition.OtherPayDefDetailModel', {
+    extend: 'Ext.app.ViewModel',
+    alias: 'viewmodel.otherpaydefviewmodel',
+    requires:['CapsPay.model.system.OtherPayDef'],
+	stores:{
+		systemLocations:{
+			 model:'CapsPay.model.system.OtherPayDef',
+			 autoLoad: true,
+			 proxy: {
+		            type: 'ajax',
+		            url:'',//CapsPay.util.Helper.getServicePath()+'Employees.json',
+		            reader: {
+		                type: 'json',
+		                rootProperty: 'd'
+		            }
+		        }
+		}
+	}
+   
+});

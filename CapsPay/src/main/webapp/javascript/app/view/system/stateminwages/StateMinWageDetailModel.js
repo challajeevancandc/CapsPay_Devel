@@ -1,0 +1,23 @@
+/**
+ * This class is the view model for the system's State Min Wage detail view of the application.
+ */
+Ext.define('CapsPay.view.system.stateminwages.StateMinWageDetailModel', {
+    extend: 'Ext.app.ViewModel',
+    alias: 'viewmodel.stateminwageviewmodel',
+    requires:['CapsPay.model.system.StateMinWage'],
+	stores:{
+		systemLookUpTbls:{
+			 model:'CapsPay.model.system.StateMinWage',
+			 autoLoad: true,
+			 proxy: {
+		            type: 'ajax',
+		            url:'',//CapsPay.util.Helper.getServicePath()+'Employees.json',
+		            reader: {
+		                type: 'json',
+		                rootProperty: 'd'
+		            }
+		        }
+		}
+	}
+   
+});
