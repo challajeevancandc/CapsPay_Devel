@@ -13,6 +13,8 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.capspay.dto.LookupDto;
 import com.capspay.service.LookupService;
+import com.google.gson.Gson;
+
 
 /**
  * This controller is used to perform CRUD operation on look up table. 
@@ -36,17 +38,45 @@ public class LookupTableController {
 	}
 
 	
-	//For adding LookUp
+	//For adding/Updating/Deleting(means just update deleted column) LookUp table data
 	@RequestMapping(value = "/lookupController/addLookupValue", method = RequestMethod.POST)
-	public String addLookupForm(@ModelAttribute LookupDto lookupDto)
+	public @ResponseBody String addLookupForm(@ModelAttribute LookupDto lookupDto)
 	{
+		logger.info("LookupTableController -> addLookupForm");
 		this.lookupService.addLookupForm(lookupDto);
-		return "Saved Successfully";
+		ResponseMsg resMsg=new ResponseMsg();
+		String res=resMsg.getJsonResponse(resMsg,"Saved successfully.");
+		return res;
 	}
-	
+		
 	public void setLookupService(LookupService lookupService) {
 		this.lookupService = lookupService;
 	}
 	
+	
+}
+
+// Create Class to return the Json Response Object on Create/Update/Delete Operation
+class ResponseMsg{
+	ResponseMsg(){}
+	private boolean success=true;
+	private String msg="Saved successfully.";
+	public boolean isSuccess() {
+		return success;
+	}
+	public void setSuccess(boolean success) {
+		this.success = success;
+	}
+	public String getMsg() {
+		return msg;
+	}
+	public void setMsg(String msg) {
+		this.msg = msg;
+	}
+	public String getJsonResponse(ResponseMsg resMsg,String msg){
+		Gson json=new Gson();
+		String res=json.toJson(resMsg);
+		return res;
+	}
 	
 }

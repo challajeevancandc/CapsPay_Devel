@@ -3,10 +3,14 @@ package com.capspay.dto;
 import java.io.Serializable;
 import java.util.Date;
 
+
+
+
 public class LookupDto implements Serializable {
 	private static final long serialVersionUID = 3222689464348508796L;
 	
-	private	Long 	lookupId;
+	private	Long 	id;
+	//private	Long 	lookupId;
 	private String	lookupName;
 	private String	value;
 	private Double 	valueNumber;
@@ -16,12 +20,20 @@ public class LookupDto implements Serializable {
 	private Date	updateDateTime;
 	private	Long	updateUser;
 	
-	public Long getLookupId() {
+	public Long getId() {
+		return id;
+	}
+	public void setId(final Long id) {
+		this.id = id;
+	}
+	
+	/*public Long getLookupId() {
 		return lookupId;
 	}
 	public void setLookupId(final Long lookupId) {
 		this.lookupId = lookupId;
-	}
+	}*/
+	
 	public String getLookupName() {
 		return lookupName;
 	}

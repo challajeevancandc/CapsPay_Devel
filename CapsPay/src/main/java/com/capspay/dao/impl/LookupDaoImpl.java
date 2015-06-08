@@ -4,8 +4,6 @@ import java.util.List;
 
 import org.hibernate.Session;
 import org.hibernate.SessionFactory;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Repository;
 
@@ -20,7 +18,6 @@ import com.capspay.model.Lookup;
 @Repository
 public class LookupDaoImpl implements LookupDao {
 	
-	private static final Logger log = LoggerFactory.getLogger(LookupDaoImpl.class);
 	
 	@Autowired
 	private SessionFactory sessionFactory;
@@ -32,16 +29,15 @@ public class LookupDaoImpl implements LookupDao {
 	}
 	
 	/**
-	 * adding lookup data to database .
+	 * saving or update lookup data to database .
 	 */ 
 	@Override
 	public void addLookupForm(Lookup lookup)
 	{
 		Session session = this.sessionFactory.getCurrentSession();
-		session.save(lookup);
-		log.info("LookUp added Successfully");
+		session.saveOrUpdate(lookup);
 	}
-	
+		
 	
 	public void setSessionFactory(SessionFactory sessionFactory) {
 		this.sessionFactory = sessionFactory;

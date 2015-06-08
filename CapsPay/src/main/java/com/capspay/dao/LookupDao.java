@@ -6,5 +6,5 @@ import com.capspay.model.Lookup;
 
 public interface LookupDao {
 	List<Lookup> getAllLookupDetails();
-	public void addLookupForm(Lookup lookup);
+	void addLookupForm(Lookup lookup);
 }

@@ -48,23 +48,18 @@ public class LookupServiceImpl implements LookupService {
 	@Override
 	public void addLookupForm(LookupDto lookupDto)
 	{
-		lookupDto.setDeleted(0);
-		lookupDto.setUpdateCount(0);
+		//lookupDto.setDeleted(0);
+		int updateCount=0;
+		updateCount=(lookupDto.getId() != null)?(lookupDto.getUpdateCount()+1):0;
+		lookupDto.setUpdateCount(updateCount);
 		lookupDto.setUpdateUser(8264L);
 		Date today = new Date();
 		lookupDto.setUpdateDateTime(today);
 		Lookup lookup = new Lookup();
-		BeanUtils.copyProperties(lookupDto, lookup, "lookupId lookupId","lookupName lookupName","value value","valueNumber valueNumber","description description","deleted deleted","updateCount updateCount","updateDateTime updateDateTime","updateUser updateUser");
+		BeanUtils.copyProperties(lookupDto, lookup);
 		this.lookupDao.addLookupForm(lookup);
 	}
-//	value;
-//	private Double 	valueNumber;
-//	private String	description;
-//	private Integer	deleted;
-//	private Integer	updateCount;
-//	private Date	updateDateTime;
-//	private	Long	updateUser;
-
+	
 	public void setLookupDao(LookupDao lookupDao) {
 		this.lookupDao = lookupDao;
 	}
