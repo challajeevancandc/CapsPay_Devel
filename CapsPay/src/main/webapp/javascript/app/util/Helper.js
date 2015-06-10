@@ -4,7 +4,20 @@
  */
 
 Ext.define('CapsPay.util.Helper',{
+	alternateClassName:'Helper',
 	singleton:true,
+	
+	/* add all constants here*/
+	SAVED_MSG:"Saved successfully.",
+	DELETED_MSG:"Deleted successfully.",
+	UPDATED_MSG:"Updated successfully.",
+	CREATE_OPERATION:"create",
+	DELETE_OPERATION:"delete",
+	DUPLICATE_OPERATION:"duplicate",
+	SAVING_MSG:"Saving...",
+	DELETING_MSG:"Deleting...",
+	/*end*/
+	
 	config:{
 		servicePath:'resources/data/'
 	},

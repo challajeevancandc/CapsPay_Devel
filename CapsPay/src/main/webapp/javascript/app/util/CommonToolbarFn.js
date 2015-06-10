@@ -19,7 +19,7 @@ Ext.define('CapsPay.util.CommonToolbarFn',{
 	 /*common code is used to provide save functionality in the any form*/
 	 onTbSaveBtnClick:function(btn){ 
 		//code to save record(create/update operation)
-		 this.submitForm(btn,'create','Saving...',"Saved successfully.");
+		 this.submitForm(btn,Helper.CREATE_OPERATION,Helper.SAVING_MSG,Helper.SAVED_MSG);
 		 
 	 },
 	 
@@ -35,7 +35,7 @@ Ext.define('CapsPay.util.CommonToolbarFn',{
 			   fn: function(btn){
 				   if(btn==='yes'){
 						//code to delete record
-						 me.submitForm(deleteBtn,'delete','Deleting...',"Deleted successfully.");
+						 me.submitForm(deleteBtn,Helper.DELETE_OPERATION,Helper.DELETING_MSG,Helper.DELETED_MSG);
 					 }
 					 else{
 						 return;
@@ -49,7 +49,7 @@ Ext.define('CapsPay.util.CommonToolbarFn',{
 	 /*common code is used to provide the duplicate functionality in the any form*/
 	 onTbDuplicateBtnClick:function(btn){
 		//code to save record(create/update operation)
-		 this.submitForm(btn,'duplicate','Saving...',"Saved successfully.");
+		 this.submitForm(btn,Helper.DUPLICATE_OPERATION,Helper.SAVING_MSG,Helper.SAVED_MSG);
 	 },
 	 
 	 /*common code is used to provide the refresh ( grid list) functionality in the any form*/
@@ -137,12 +137,12 @@ Ext.define('CapsPay.util.CommonToolbarFn',{
 		 }
 		 //get model of grid store
 		 var model=grid.getStore().getModel().create();
-		 if(operation=='delete'){
+		 if(operation==Helper.DELETE_OPERATION){
 			 basicForm.getRecord().set('deleted',1);
 			 var rec=basicForm.getRecord();
 			 basicForm.setValues(rec.data);
 		 }
-		 else if(operation=='duplicate'){
+		 else if(operation==Helper.DUPLICATE_OPERATION){
 			 var values=basicForm.getValues();
 			 values.id=null;
 			 basicForm.setValues(values);
@@ -166,7 +166,6 @@ Ext.define('CapsPay.util.CommonToolbarFn',{
 	                 grid.getStore().reload();
 	                 //resetting the form
 	                 basicForm.reset();
-	                 debugger;
 	               //Disabling the buttons like delete and duplicate when list reload
 	                 me.disableButtonsOnListReload(form);
 	             }
