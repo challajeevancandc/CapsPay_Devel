@@ -41,7 +41,7 @@ Ext.define('CapsPay.view.system.lookuptbl.LookUpTblDetail',{
         	},
         {
 			xtype:'lookuptblform',
-			url:'lookupController/addLookupValue',//CapsPay.util.Helper.getServicePath()+'Employees.json',
+			url:'lookupController/addLookupValue',
 			region:'south',
 			flex:1,
 			split: true,
