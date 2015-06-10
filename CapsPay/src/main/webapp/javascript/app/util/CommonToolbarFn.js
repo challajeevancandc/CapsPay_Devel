@@ -5,18 +5,26 @@
 
 Ext.define('CapsPay.util.CommonToolbarFn',{
 	 extend: 'Ext.Mixin',
-	 onTbClearBtnClick:function(btn){ //common code is used to reset the any form
+	 
+	 /*common code is used to provide reset functionality in the any form*/
+	 onTbClearBtnClick:function(btn){ 
 		 //getting form object
 		 var form=this.getObj(btn,'form');
 		//reset the form field
 		form.reset();
+		//Disabling the buttons like delete and duplicate when list reload
+        this.disableButtonsOnListReload(form);
 	 },
-	 onTbSaveBtnClick:function(btn){
+	 
+	 /*common code is used to provide save functionality in the any form*/
+	 onTbSaveBtnClick:function(btn){ 
 		//code to save record(create/update operation)
 		 this.submitForm(btn,'create','Saving...',"Saved successfully.");
 		 
 	 },
-	 onTbDeleteBtnClick:function(deleteBtn){
+	 
+	 /*common code is used to provide the delete functionality in the any form*/
+	 onTbDeleteBtnClick:function(deleteBtn){ 
 		 var me=this;
 		 Ext.Msg.show({
 			   title:'Confirm?',
@@ -37,22 +45,68 @@ Ext.define('CapsPay.util.CommonToolbarFn',{
 			});
 		
 	 },
+	 
+	 /*common code is used to provide the duplicate functionality in the any form*/
 	 onTbDuplicateBtnClick:function(btn){
 		//code to save record(create/update operation)
 		 this.submitForm(btn,'duplicate','Saving...',"Saved successfully.");
 	 },
-	 onTbRefreshBtnClick:function(btn){ //common code to refresh the grid list
+	 
+	 /*common code is used to provide the refresh ( grid list) functionality in the any form*/
+	 onTbRefreshBtnClick:function(btn){ 
 		 //getting grid object
 		 var grid=this.getObj(btn,'grid');
 		 //getting form object
 		 var formObj=this.getObj(btn,'form');
 		 //resetting the form on refresh button click
 		 formObj.reset();
+		 //Disabling the buttons like delete and duplicate when list reload
+		 this.disableButtonsOnListReload(formObj);
 		 // clearing the store of grid
 		 grid.getStore().removeAll();
 		 //reload the store of grid
 		 grid.getStore().reload();
 	 },
+	 
+	 /*Provide common functionality to enable the delete/duplicate buttons*/
+	 enableButtonsOnRecordSelection:function(formObj){
+		 if(formObj){
+			//Searching the delete button
+		 	var deleteBtn=Ext.ComponentQuery.query('button[text="Delete"]',formObj)[0];
+		 	//Searching the duplicate button
+		 	var duplicateBtn=Ext.ComponentQuery.query('button[text="Duplicate"]',formObj)[0];
+			 if(deleteBtn){
+				//Disabling delete button
+			 	deleteBtn.setDisabled(false);
+			 }
+			 if(duplicateBtn){
+					//Disabling duplicate button
+				 duplicateBtn.setDisabled(false);
+			 }
+		 }
+		 
+	 },
+	 
+	 /*Provide common functionality to disable the delete/duplicate buttons on list reload*/
+	 disableButtonsOnListReload:function(formObj){
+		 if(formObj){
+			//Searching the delete button
+		 	var deleteBtn=Ext.ComponentQuery.query('button[text="Delete"]',formObj)[0];
+		 	//Searching the duplicate button
+		 	var duplicateBtn=Ext.ComponentQuery.query('button[text="Duplicate"]',formObj)[0];
+			 if(deleteBtn){
+				//Disabling delete button
+			 	deleteBtn.setDisabled(true);
+			 }
+			 if(duplicateBtn){
+					//Disabling duplicate button
+				 duplicateBtn.setDisabled(true);
+			 }
+		 }
+		 
+	 },
+	 
+	 /* function to get the form/grid object*/
 	 getObj:function(btn,objType){
 		 //get current active tab item
 		  var activeTabItem=btn.up('tabpanel').getActiveTab();
@@ -68,7 +122,10 @@ Ext.define('CapsPay.util.CommonToolbarFn',{
 		  var obj=activeTabItem.down(objXtype);
 		  return obj;
 	 },
+	 
+	 /*function is called to save/delete/update/duplicate the form*/
 	 submitForm:function(tbBtn,operation,operationMsg,successMsg){
+		 var me=this;
 		 //getting grid object
 		 var grid=this.getObj(tbBtn,'grid');
 		 //get form object
@@ -109,6 +166,9 @@ Ext.define('CapsPay.util.CommonToolbarFn',{
 	                 grid.getStore().reload();
 	                 //resetting the form
 	                 basicForm.reset();
+	                 debugger;
+	               //Disabling the buttons like delete and duplicate when list reload
+	                 me.disableButtonsOnListReload(form);
 	             }
 	             catch (ex) {
 	                 Ext.Msg.alert('Status', 'Exception: ' + ex.Message);
