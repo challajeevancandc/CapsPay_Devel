@@ -50,6 +50,13 @@
   right: 0;
   color: #72b2e0;
 }
+.x-window-header-title-default>.x-title-text-default:after {
+  content: '';
+  position: absolute;
+  top: 0;
+  right: 0;
+  color: #87bde4;
+}
 .x-form-text-wrap{
 	/*display:block !important;*/
 }
