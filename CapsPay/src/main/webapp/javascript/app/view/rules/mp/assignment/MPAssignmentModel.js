@@ -1,5 +1,6 @@
 /**
  * This class is the view model for the meal penalty rule assignment view  of the application.
+ * @author kshahu
  */
 Ext.define('CapsPay.view.rules.mp.assignment.MPAssignmentModel', {
     extend: 'Ext.app.ViewModel',
