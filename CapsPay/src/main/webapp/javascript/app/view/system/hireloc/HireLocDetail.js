@@ -41,7 +41,7 @@ Ext.define('CapsPay.view.system.hireloc.HireLocDetail',{
         	},
         {
 			xtype:'hirelocform',
-			url:CapsPay.util.Helper.getServicePath()+'Employees.json',
+			url:'hireLocationController/saveOrUpdateHireLocation',
 			region:'south',
 			flex:1,
 			split: true,

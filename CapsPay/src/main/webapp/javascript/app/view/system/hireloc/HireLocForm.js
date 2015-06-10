@@ -19,21 +19,34 @@ Ext.define('CapsPay.view.system.hireloc.HireLocForm',{
 	       {
 			fieldLabel:'IdUnionJurisdiction',
 			anchor:'40%',
-			maxLength:15,
 			hidden:true,
-			name:'IdUnionJurisdiction'
+			name:'id'
 		   },
 	       {
 			fieldLabel:'Code',
 			anchor:'40%',
 			maxLength:15,
-			name:'Code'
+			allowBlank:false,
+			name:'hireLocationCode'
 	       },
 	       {
 	    	   fieldLabel:'Name',
 	    	   anchor:'60%',
 	    	   maxLength:45,
-	    	   name:'Name'
-	       }
+	    	   allowBlank:false,
+	    	   name:'hireLocationName'
+	       },
+	       {
+           	fieldLabel:'UpdateCount',
+           	hidden:true,
+           	value:0,
+           	name:'updateCount'
+           },
+           {
+           	fieldLabel:'IsDeleted',
+           	hidden:true,
+           	value:0,
+           	name:'deleted'
+           }
 	       ]
 });

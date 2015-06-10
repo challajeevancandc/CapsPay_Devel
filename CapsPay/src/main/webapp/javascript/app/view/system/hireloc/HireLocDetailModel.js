@@ -5,14 +5,14 @@
 Ext.define('CapsPay.view.system.hireloc.HireLocDetailModel', {
     extend: 'Ext.app.ViewModel',
     alias: 'viewmodel.hirelocationviewmodel',
-    requires:['CapsPay.model.HireLocModel'],
+    requires:['CapsPay.model.system.HireLocation'],
 	stores:{
 		systemHireLocations:{
-			 model:'CapsPay.model.HireLocModel',
+			 model:'CapsPay.model.system.HireLocation',
 			 autoLoad: true,
 			 proxy: {
 		            type: 'ajax',
-		            url:CapsPay.util.Helper.getServicePath()+'Employees.json',
+		            url:'hireLocationController/getHireLocationsList',
 		            reader: {
 		                type: 'json',
 		                rootProperty: 'd'

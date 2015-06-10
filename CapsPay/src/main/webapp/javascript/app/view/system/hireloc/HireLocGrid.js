@@ -8,9 +8,9 @@ Ext.define('CapsPay.view.system.hireloc.HireLocGrid',{
 	xtype:'hirelocgrid',
 	columns:[
 	         {xtype: 'rownumberer'},
-	         {text:'IdUnionJurisdiction',dataIndex:'IdUnionJurisdiction',hidden:true},
-	         {text:'UpdateCount',dataIndex:'UpdateCount',hidden:true},
-	         {text:'Code',dataIndex:'Code'},
-	         {text:'Name',dataIndex:'Name',flex:1}
+	         {text:'IdUnionJurisdiction',dataIndex:'id',hidden:true},
+	         {text:'UpdateCount',dataIndex:'updateCount',hidden:true},
+	         {text:'Code',dataIndex:'hireLocationCode'},
+	         {text:'Name',dataIndex:'hireLocationName',flex:1}
 	         ]
 });
