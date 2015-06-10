@@ -24,7 +24,6 @@ Ext.define('CapsPay.view.common.CommonForm',{
 				{
 					xtype:'button',
 					text:'Clear',
-					//iconCls:'save-icon',
 					handler:'onTbClearBtnClick'
 				}	
 			);
@@ -45,6 +44,7 @@ Ext.define('CapsPay.view.common.CommonForm',{
 						xtype:'button',
 						text:'Delete',
 						iconCls:'delete-icon',
+						disabled:true,
 						handler:'onTbDeleteBtnClick'
 					}	
 				);
@@ -54,6 +54,7 @@ Ext.define('CapsPay.view.common.CommonForm',{
 					{
 						xtype:'button',
 						text:'Duplicate',
+						disabled:true,
 						//iconCls:'save-icon',
 						handler:'onTbDuplicateBtnClick'
 					}	
