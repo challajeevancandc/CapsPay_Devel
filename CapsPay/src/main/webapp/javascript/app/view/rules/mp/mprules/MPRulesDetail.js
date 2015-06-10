@@ -33,7 +33,7 @@ Ext.define('CapsPay.view.rules.mp.mprules.MPRulesDetail',{
         	searchTextDisplay:'Search rule name...',
         	plugins: 'gridfilters',
        	    columns: [
-       	           {xtype: 'rownumberer'},
+       	           {xtype: 'rownumberer',width:40},
        	           {text:'Mp Name',flex:1,dataIndex:'MpName',
        	        	filter: {
                         type: 'string',

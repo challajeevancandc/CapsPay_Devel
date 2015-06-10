@@ -32,7 +32,7 @@ Ext.define('CapsPay.view.rules.mp.assignment.MPAssignment',{
         	comboEmptyText:'Select Contract...',
         	title:'Meal Penalty Rule Assignment',
         	gridMode:'remote',
-       	    columns: [ {xtype: 'rownumberer'},
+       	    columns: [ {xtype: 'rownumberer',width:40},
        	            {text:'Idmeal Penalty Assignment',width:150,hidden:true,dataIndex:'IdmealPenaltyAssignment'},
        	            {text:'Idmeal Penalty',width:100,hidden:true,dataIndex:'IdMealPenalty'},
        	            {text:'IdContract',width:100,hidden:true,dataIndex:'IdContract'},

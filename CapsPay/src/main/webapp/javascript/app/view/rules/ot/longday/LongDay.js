@@ -28,7 +28,7 @@ Ext.define('CapsPay.view.rules.ot.longday.LongDay',{
         	xtype:'grid',
         	autoScroll:true,
         	title:'Long Day Rules',
-       	    columns: [ {xtype: 'rownumberer'},
+       	    columns: [ {xtype: 'rownumberer',width:40},
                      {   text     : 'Long Day Name',
                          flex     : 1,
                          dataIndex: 'LongDayName'

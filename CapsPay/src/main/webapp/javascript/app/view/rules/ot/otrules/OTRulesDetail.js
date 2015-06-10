@@ -34,7 +34,7 @@ Ext.define('CapsPay.view.rules.ot.otrules.OTRulesDetail',{
         	searchTextDisplay:'Search rule name...',
         	plugins: 'gridfilters',
        	    columns: [
-       	           {xtype: 'rownumberer'},
+       	           {xtype: 'rownumberer',width:40},
                      {
                          text     : 'Rule Name',
                          flex     : 1,

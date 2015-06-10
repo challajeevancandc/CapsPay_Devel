@@ -32,7 +32,7 @@ Ext.define('CapsPay.view.rules.ot.assignment.RuleAssignment',{
         	comboEmptyText:'Select Contract...',
         	title:'OT Rule Assignment',
         	gridMode:'remote',
-       	    columns: [ {xtype: 'rownumberer'},
+       	    columns: [ {xtype: 'rownumberer',width:40},
        	            {text:'Idhg Rule Assignment',width:150,hidden:true,dataIndex:'IdhgRuleAssignment'},
        	            {text:'IdhgRule',width:100,hidden:true,dataIndex:'IdhgRule'},
        	            {text:'IdContract',width:100,hidden:true,dataIndex:'IdContract'},
