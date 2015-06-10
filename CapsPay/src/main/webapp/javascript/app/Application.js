@@ -31,7 +31,11 @@ Ext.define('CapsPay.Application', {
               'CapsPay.view.system.stateminwages.StateMinWageDetail',
               'CapsPay.view.system.trakingkeysets.TrackingKeySetDetail',
               'CapsPay.view.system.otherpaydefinition.OtherPayDefDetail',
-              'CapsPay.view.system.nonsymmetrytaxloc.NonSymTaxLocDetail'
+              'CapsPay.view.system.nonsymmetrytaxloc.NonSymTaxLocDetail',
+              'CapsPay.view.system.holidaydefinitions.HolidayDefinitionDetail',
+              'CapsPay.view.system.wctypes.WcTypeDetail',
+              'CapsPay.view.system.paytypemapping.PayTypeMappingDetail',
+              'CapsPay.view.system.systemprinters.SystemPrinterDetail'
               ],
     stores: [
         // TODO: add global / shared stores here
