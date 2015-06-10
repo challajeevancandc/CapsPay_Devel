@@ -28,7 +28,7 @@ Ext.define('CapsPay.view.navigation.NavPanelController', {
     	    	//code to update hash in url for routing
     	    	var titleText=rec.get('text');
     	    	var icon = rec.get('iconCls');
-    	    	var nodeText=rec.get('text').replace(/ /g, '');
+    	    	var nodeText=rec.get('text').replace(/ /g, '').replace('/', '');
     	    	var hash='!'+(nodeText||'home');
     	    	var itemSelector='#'+nodeText;
     	    	var tabPanelObj=this.getView().up().down('#centerTabPanelItemId');
