@@ -17,12 +17,12 @@ Ext.define('CapsPay.Application', {
               /*Client*/
               'CapsPay.view.client.clients.ClientsDetails',
               /*OT rules view*/
-              'CapsPay.view.rules.ot.otrules.OTRulesDetail',
-              'CapsPay.view.rules.ot.longday.LongDay',
-              'CapsPay.view.rules.ot.assignment.RuleAssignment',
+              'CapsPay.view.rules.overtime.otrules.OTRulesDetail',
+              'CapsPay.view.rules.overtime.longday.LongDay',
+              'CapsPay.view.rules.overtime.assignment.RuleAssignment',
               /* MP rules view*/
-              'CapsPay.view.rules.mp.assignment.MPAssignment',
-              'CapsPay.view.rules.mp.mprules.MPRulesDetail',
+              'CapsPay.view.rules.mealpenalty.assignment.MPAssignment',
+              'CapsPay.view.rules.mealpenalty.mprules.MPRulesDetail',
               /*System views*/
               'CapsPay.view.system.lookuptbl.LookUpTblDetail',
               'CapsPay.view.system.hireloc.HireLocDetail',
