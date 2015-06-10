@@ -13,7 +13,7 @@ Ext.define('CapsPay.view.system.hireloc.HireLocForm',{
 	defaults:{
 		xtype:'textfield',
 		layout:'anchor',
-		labelWidth:150
+		labelWidth:100
 	},
 	items:[
 	       {
