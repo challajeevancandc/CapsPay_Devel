@@ -11,7 +11,7 @@ Ext.define('CapsPay.view.rules.overtime.assignment.AssignmentForm',{
 	autoScroll:true,
 	isDuplicateBtn:false,
 	defaults:{
-	labelWidth:150	
+	labelWidth:150	 
 	},
 	items:[
 	       {
