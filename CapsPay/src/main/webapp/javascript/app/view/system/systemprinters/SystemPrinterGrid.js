@@ -8,7 +8,7 @@ Ext.define('CapsPay.view.system.systemprinters.SystemPrinterGrid',{
 	xtype:'systemprintergrid',
 	title:'System Printers',
 	columns:[
-	         {xtype: 'rownumberer'},
+	         {xtype: 'rownumberer',width:40},
 	         {text:'idPrinter',dataIndex:'idPrinter',hidden:true},
 	         {text:'Printer Name',dataIndex:'printerName',width:260},
 	         {text:'Office',dataIndex:'officeName',width:260},

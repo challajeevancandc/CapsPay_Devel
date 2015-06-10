@@ -8,7 +8,7 @@ Ext.define('CapsPay.view.system.expdefinitions.ExpDefinitionGrid',{
 	xtype:'expdefinitiongrid',
 	title:'Expense Definition',
 	columns:[
-	         {xtype: 'rownumberer'},
+	         {xtype: 'rownumberer',width:40},
 	         {text:'Idexpense Definition',dataIndex:'IdexpenseDefinition',hidden:true},
 	         {text:'UpdateCount',dataIndex:'UpdateCount',hidden:true},
 	         {text:'Expense Code',dataIndex:'ExpenseCode',width:150},

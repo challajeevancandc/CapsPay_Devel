@@ -8,7 +8,7 @@ Ext.define('CapsPay.view.system.otherpaydefinition.OtherPayDefGrid',{
 	xtype:'otherpaydefgrid',
 	title:'Other Pay Definition',
 	columns:[
-	         {xtype: 'rownumberer'},
+	         {xtype: 'rownumberer',width:40},
 	         {text:'Idother Pay Definition',dataIndex:'IdotherPayDefinition',width:10,hidden:true},
 	         {text:'UpdateCount',dataIndex:'UpdateCount',width:10,hidden:true},
 	         {text:'Other Pay Code',dataIndex:'OtherPayCode',width:180},

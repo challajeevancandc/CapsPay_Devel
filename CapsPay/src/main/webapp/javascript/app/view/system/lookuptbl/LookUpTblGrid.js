@@ -7,7 +7,7 @@ Ext.define('CapsPay.view.system.lookuptbl.LookUpTblGrid',{
 	extend:'Ext.grid.Panel',
 	xtype:'lookuptblgrid',
 	columns:[
-	         {xtype: 'rownumberer'},
+	         {xtype: 'rownumberer',width:40},
 	         {text:'IdLookUp',dataIndex:'lookupId',hidden:true},
 	         {text:'Lookup Name',dataIndex:'lookupName',flex:1},
 	         {text:'Value',dataIndex:'value'},

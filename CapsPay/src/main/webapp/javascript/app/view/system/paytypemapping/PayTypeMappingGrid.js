@@ -8,7 +8,7 @@ Ext.define('CapsPay.view.system.paytypemapping.PayTypeMappingGrid',{
 	xtype:'paytypemappinggrid',
 	title:'PayType Mapping',
 	columns:[
-	         {xtype: 'rownumberer'},
+	         {xtype: 'rownumberer',width:40},
 	         {text:'Idgross Mapping',dataIndex:'idgrossMapping',width:10,hidden:true},
 	         {text:'Idcontract',dataIndex:'idcontract',width:10,hidden:true},
 	         {text:'Idunioncontract',dataIndex:'idunioncontract',width:10,hidden:true},

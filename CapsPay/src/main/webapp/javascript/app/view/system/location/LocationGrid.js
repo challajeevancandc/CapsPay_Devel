@@ -7,7 +7,7 @@ Ext.define('CapsPay.view.system.location.LocationGrid',{
 	extend:'Ext.grid.Panel',
 	xtype:'locationgrid',
 	columns:[
-	         {xtype: 'rownumberer'},
+	         {xtype: 'rownumberer',width:40},
 	         {text:'IdLocation',dataIndex:'IdLocation',hidden:true},
 	         {text:'UpdateCount',dataIndex:'UpdateCount',hidden:true},
 	         {text:'Loc Code',dataIndex:'LocCode'},

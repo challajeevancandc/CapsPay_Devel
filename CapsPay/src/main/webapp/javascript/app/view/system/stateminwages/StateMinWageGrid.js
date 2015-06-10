@@ -8,7 +8,7 @@ Ext.define('CapsPay.view.system.stateminwages.StateMinWageGrid',{
 	xtype:'stateminwagegrid',
 	title:'State Minimum Wage',
 	columns:[
-	         {xtype: 'rownumberer'},
+	         {xtype: 'rownumberer',width:40},
 	         {text:'Idstate Min Wage',dataIndex:'IdstateMinWage',hidden:true},
 	         {text:'State Code',dataIndex:'StateCode'},
 	         {text:'Loc Code',dataIndex:'LocCode',flex:1},

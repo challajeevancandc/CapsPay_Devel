@@ -8,7 +8,7 @@ Ext.define('CapsPay.view.system.trakingkeysets.TrackingKeySetGrid',{
 	xtype:'trakingkeysetgrid',
 	title:'Tracking Key Sets',
 	columns:[
-	         {xtype: 'rownumberer'},
+	         {xtype: 'rownumberer',width:40},
 	         {text:'Idtracking Key Set',dataIndex:'IdtrackingKeySet',hidden:true},
 	         {text:'UpdateCount',dataIndex:'UpdateCount',hidden:true},
 	         {text:'Set Name',dataIndex:'SetName',width:315},

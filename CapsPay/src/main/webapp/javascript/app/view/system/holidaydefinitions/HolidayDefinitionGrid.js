@@ -8,7 +8,7 @@ Ext.define('CapsPay.view.system.holidaydefinitions.HolidayDefinitionGrid',{
 	xtype:'holidaydefinitiongrid',
 	title:'Holiday Definition',
 	columns:[
-	         {xtype: 'rownumberer'},
+	         {xtype: 'rownumberer',width:40},
 	         {text:'Idholiday Def',dataIndex:'idholidayDef',hidden:true},
 	         {text:'UpdateCount',dataIndex:'updateCount',hidden:true},
 	         {text:'Holiday Code',dataIndex:'holidayCode',width:150},
