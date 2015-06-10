@@ -8,6 +8,7 @@ Ext.define('CapsPay.view.rules.mp.mprules.MPRulesDetail',{
 	          'CapsPay.view.rules.mp.mprules.MPRulesDetailModel',
 	          'CapsPay.view.rules.mp.mprules.MPRulesForm',
 	          'Ext.grid.Panel',
+	          'Ext.grid.filters.Filters',
 	          'CapsPay.view.common.SearchGrid'
 	          ],
 	controller:'mpruledetailctrl',
@@ -28,10 +29,19 @@ Ext.define('CapsPay.view.rules.mp.mprules.MPRulesDetail',{
         {	region:'center',
         	xtype:'searchgrid',
         	title:'Meal Penalties',
+        	gridSearchEnabled:false,
         	searchTextDisplay:'Search rule name...',
+        	plugins: 'gridfilters',
        	    columns: [
        	           {xtype: 'rownumberer'},
-       	           {text:'Mp Name',flex:1,dataIndex:'MpName'},
+       	           {text:'Mp Name',flex:1,dataIndex:'MpName',
+       	        	filter: {
+                        type: 'string',
+                        itemDefaults: {
+                            emptyText: 'Search for Rule Name...'
+                        }
+                    }   
+       	           },
        	           {text:'Description',flex:1,dataIndex:'Description'},
        	           {text:'IdMeal Penalty',width:100,hidden:true,dataIndex:'IdMealPenalty'},
        	           {text:'Update Count',width:100,hidden:true,dataIndex:'UpdateCount'},
