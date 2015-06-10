@@ -1,6 +1,6 @@
 /**
- * This is look up table model
- * @author kshahu
+ * This is State Minimum Wage model
+ * @author svangara
  */
 
 Ext.define('CapsPay.model.system.StateMinWage',{
