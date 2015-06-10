@@ -4,10 +4,10 @@
 Ext.define('CapsPay.view.system.lookuptbl.LookUpTblDetailModel', {
     extend: 'Ext.app.ViewModel',
     alias: 'viewmodel.lookuptblviewmodel',
-    requires:['CapsPay.model.LookUpTable'],
+    requires:['CapsPay.model.system.LookUpTable'],
 	stores:{
 		systemLookUpTbls:{
-			 model:'CapsPay.model.LookUpTable',
+			 model:'CapsPay.model.system.LookUpTable',
 			 autoLoad: true,
 			 proxy: {
 		            type: 'ajax',

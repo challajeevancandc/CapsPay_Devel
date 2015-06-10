@@ -1,5 +1,6 @@
 /**
- * This class is the view model for the hire trakingkeyset detail view of system section in admin app.
+ * This class is the view model for the trakingkeyset detail view of system section in admin app.
+ * @author svangara
  */
 
 Ext.define('CapsPay.view.system.trakingkeysets.TrackingKeySetDetailModel', {

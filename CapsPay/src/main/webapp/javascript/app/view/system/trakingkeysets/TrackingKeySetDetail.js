@@ -1,3 +1,8 @@
+/**
+* system's trakingkeyset details
+* @author svangara
+*/
+
 Ext.define('CapsPay.view.system.trakingkeysets.TrackingKeySetDetail',{
 	extend:'Ext.container.Container',
 	xtype:'system-trakingkeysetdetail',

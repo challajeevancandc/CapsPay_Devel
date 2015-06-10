@@ -1,5 +1,6 @@
 /**
  * This class is the view model for the system's State Min Wage detail view of the application.
+ * @author svangara
  */
 Ext.define('CapsPay.view.system.stateminwages.StateMinWageDetailModel', {
     extend: 'Ext.app.ViewModel',

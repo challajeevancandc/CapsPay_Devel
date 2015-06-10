@@ -1,3 +1,8 @@
+/**
+* system's ExpDefinition details
+* @author svangara
+*/
+
 Ext.define('CapsPay.view.system.expdefinitions.ExpDefinitionDetail',{
 	extend:'Ext.container.Container',
 	xtype:'system-expdefinitiondetail',

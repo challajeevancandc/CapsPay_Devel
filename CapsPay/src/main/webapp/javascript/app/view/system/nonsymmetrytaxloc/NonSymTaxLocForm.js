@@ -18,13 +18,13 @@ Ext.define('CapsPay.view.system.nonsymmetrytaxloc.NonSymTaxLocForm', {
 	},
 	items : [ {
 		xtype : 'fieldcontainer',
-		anchor : '80%',
+		anchor : '100%',
 		layout : 'hbox',
 		items : [ {
 			xtype:'combobox',
 			fieldLabel : 'Non-Symmetry Tax',
 			labelWidth : 150,
-			 width : '50%',
+			anchor : '70%',
 //			maxLength : 15,
 			// hidden:true,
 			name : 'description'
@@ -44,5 +44,32 @@ Ext.define('CapsPay.view.system.nonsymmetrytaxloc.NonSymTaxLocForm', {
 		// anchor : '60%',
 //		maxLength : 45,
 		name : 'LocationLvl'
-	}, ]
+	},
+	{
+ 	   xtype:'fieldcontainer',
+ 	   layout:'hbox',
+ 	   anchor:'80%',
+    items:[
+    {
+		xtype:'displayfield',
+		fieldLabel:'Update User',
+		name:'UpdateUser'
+    },
+    {
+			xtype:'tbspacer',
+			width:'2%'
+	   },
+    
+	   {
+		xtype:'tbspacer',
+		width:'5%'
+	   },
+    {
+		xtype:'displayfield',
+		fieldLabel:'Update Date',
+		name:'UpdateDateTime'
+    }
+	   ]
+    }
+	]
 });

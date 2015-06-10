@@ -1,0 +1,105 @@
+/**
+ * This is PayTypeMapping form
+ * @author svangara
+ */
+
+Ext.define('CapsPay.view.system.paytypemapping.PayTypeMappingForm',{
+	extend:'CapsPay.view.common.CommonForm',
+	requires:['CapsPay.view.common.CommonForm','CapsPay.view.common.CommonCombo'],
+	xtype:'paytypemappingform',
+	isDuplicateBtn:false,
+	autoScroll:true,
+	bodyPadding:10,
+	defaults:{
+		xtype:'combobox',
+		layout:'anchor',
+		labelWidth:150
+	},
+	fieldDefaults: {
+        msgTarget: 'side',
+        anchor:'100%',
+//        labelStyle: 'font-weight:bold'
+    },
+	items:[
+	       {
+	    	xtype:'textfield',
+			fieldLabel:'Idgross Mapping',
+			anchor:'40%',
+			maxLength:15,
+			hidden:true,
+			name:'idgrossMapping'
+		   },
+	       {
+			fieldLabel:'Htg Pay Code',
+			anchor:'40%',
+//			maxLength:20,
+			name:'htgPayCode'
+	       },
+	       {
+	    	   fieldLabel:'Work Status',
+	    	   anchor:'40%',
+//	    	   maxLength:45,
+	    	   name:'workStatusDesc'
+	       },
+	       {
+	    	   xtype:'numberfield',
+	    	   fieldLabel:'Multiplier',
+	    	   anchor:'25%',
+	    	   hideTrigger:true,
+	    	   maxLength:5,
+	    	   name:'gMult'
+	       },
+	       {
+	    	   fieldLabel:'Day Number',
+	    	   anchor:'35%',
+//	    	   maxLength:5,
+	    	   name:'dayNumber'
+	       },
+	       {
+	    	   fieldLabel:'Contract Name',
+	    	   anchor:'50%',
+//	    	   maxLength:5,
+	    	   name:'contractName'
+	       },
+	       {
+	    	   fieldLabel:'Union Local',
+	    	   anchor:'30%',
+//	    	   maxLength:5,
+	    	   name:'unionId'
+	       },
+	       {
+	    	   fieldLabel:'Schedule',
+	    	   anchor:'30%',
+//	    	   maxLength:5,
+	    	   name:'scheduleName'
+	       },
+	       {
+	    	   fieldLabel:'Occ Code',
+	    	   anchor:'33%',
+//	    	   maxLength:5,
+	    	   name:'occCode'
+	       },
+	       {
+	    	   fieldLabel:'Include Gold Hrs in Weekly Gty',
+	    	   anchor:'30%',
+//	    	   maxLength:5,
+	    	   name:'inclGoldHrsInWeeklyGty'
+	       },
+	       {
+	    	   xtype:'numberfield',
+	    	   fieldLabel:'Sort Order',
+	    	   anchor:'22%',
+	    	   hideTrigger:true,
+	    	   maxLength:5,
+	    	   name:'sortOrder'
+	       },
+	       {
+	    	   xtype:'textfield',
+	    	   hideTrigger:true,
+	    	   fieldLabel:'A/M Pay Type Code',
+	    	   anchor:'25%',
+	    	   maxLength:5,
+	    	   name:'payTypeCode'
+	       }
+	       ]
+});

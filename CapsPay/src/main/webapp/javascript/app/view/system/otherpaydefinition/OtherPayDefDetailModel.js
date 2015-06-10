@@ -1,5 +1,6 @@
 /**
- * This class is the view model for the hire OtherPayDefinition detail view of system section in admin app.
+ * This class is the view model for the OtherPayDefinition detail view of system section in admin app.
+ * @author svangara
  */
 
 Ext.define('CapsPay.view.system.otherpaydefinition.OtherPayDefDetailModel', {

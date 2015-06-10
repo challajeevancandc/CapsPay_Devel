@@ -1,5 +1,6 @@
 /**
 * view controller of system's Other Pay Definition view
+* @author svangara
 */
 
 Ext.define('CapsPay.view.system.otherpaydefinition.OtherPayDefDetailController', {

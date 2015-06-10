@@ -1,3 +1,7 @@
+/**
+* system's Other Pay Definition Details
+* @author svangara
+*/
 Ext.define('CapsPay.view.system.otherpaydefinition.OtherPayDefDetail',{
 	extend:'Ext.container.Container',
 	xtype:'system-otherpaydefdetail',

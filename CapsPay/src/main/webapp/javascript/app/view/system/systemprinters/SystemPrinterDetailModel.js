@@ -1,0 +1,25 @@
+/**
+ * This class is the view model for the SystemPrinter detail view of system section in admin app.
+ * @author svangara
+ */
+
+Ext.define('CapsPay.view.system.systemprinters.SystemPrinterDetailModel', {
+    extend: 'Ext.app.ViewModel',
+    alias: 'viewmodel.systemprinterviewmodel',
+    requires:['CapsPay.model.system.SystemPrinter'],
+	stores:{
+		systemLocations:{
+			 model:'CapsPay.model.system.SystemPrinter',
+			 autoLoad: true,
+			 proxy: {
+		            type: 'ajax',
+		            url:'',//CapsPay.util.Helper.getServicePath()+'Employees.json',
+		            reader: {
+		                type: 'json',
+		                rootProperty: 'd'
+		            }
+		        }
+		}
+	}
+   
+});

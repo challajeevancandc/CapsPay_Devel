@@ -1,5 +1,6 @@
 /**
 * view controller of system's ExpDefinition view
+* @author svangara
 */
 
 Ext.define('CapsPay.view.system.expdefinitions.ExpDefinitionDetailController', {

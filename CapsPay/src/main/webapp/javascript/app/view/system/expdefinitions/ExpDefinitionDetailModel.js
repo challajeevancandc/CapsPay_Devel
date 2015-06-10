@@ -1,5 +1,6 @@
 /**
- * This class is the view model for the hire ExpDefinition detail view of system section in admin app.
+ * This class is the view model for the ExpDefinition detail view of system section in admin app.
+ * @author svangara
  */
 
 Ext.define('CapsPay.view.system.expdefinitions.ExpDefinitionDetailModel', {

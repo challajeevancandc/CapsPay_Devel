@@ -5,14 +5,14 @@
 Ext.define('CapsPay.view.system.location.LocationDetailModel', {
     extend: 'Ext.app.ViewModel',
     alias: 'viewmodel.locationviewmodel',
-    requires:['CapsPay.model.LocationModel'],
+    requires:['CapsPay.model.system.Location'],
 	stores:{
 		systemLocations:{
-			 model:'CapsPay.model.LocationModel',
+			 model:'CapsPay.model.system.Location',
 			 autoLoad: true,
 			 proxy: {
 		            type: 'ajax',
-		            url:CapsPay.util.Helper.getServicePath()+'Employees.json',
+		            url:'',//CapsPay.util.Helper.getServicePath()+'Employees.json',
 		            reader: {
 		                type: 'json',
 		                rootProperty: 'd'

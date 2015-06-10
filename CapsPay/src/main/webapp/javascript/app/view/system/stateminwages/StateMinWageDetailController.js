@@ -1,6 +1,6 @@
 /**
  * This is State Min Wage view controller
- * put all handler or listeners login here
+ * @author svangara
  */
 Ext.define('CapsPay.view.system.stateminwages.StateMinWageDetailController', {
     extend: 'Ext.app.ViewController',
