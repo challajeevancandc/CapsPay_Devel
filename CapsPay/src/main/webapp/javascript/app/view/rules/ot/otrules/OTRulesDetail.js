@@ -8,6 +8,7 @@ Ext.define('CapsPay.view.rules.ot.otrules.OTRulesDetail',{
 	          'CapsPay.view.rules.ot.otrules.OTRulesDetailModel',
 	          'CapsPay.view.rules.ot.otrules.OTRulesForm',
 	          'Ext.grid.Panel',
+	          'Ext.grid.filters.Filters',
 	          'CapsPay.view.common.SearchGrid'
 	          ],
 	controller:'otruledetailctrl',
@@ -29,13 +30,21 @@ Ext.define('CapsPay.view.rules.ot.otrules.OTRulesDetail',{
         	xtype:'searchgrid',
         	title:'Overtime Rule',
         	fieldname:'Rule Name',
+        	gridSearchEnabled:false,
         	searchTextDisplay:'Search rule name...',
+        	plugins: 'gridfilters',
        	    columns: [
        	           {xtype: 'rownumberer'},
                      {
                          text     : 'Rule Name',
                          flex     : 1,
-                         dataIndex: 'RuleName'
+                         dataIndex: 'RuleName',
+                         filter: {
+                             type: 'string',
+                             itemDefaults: {
+                                 emptyText: 'Search for Rule Name...'
+                             }
+                         }
                      },
                      {
                          text     : 'Description',
