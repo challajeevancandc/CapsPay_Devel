@@ -49,8 +49,8 @@
 {'text':"Set Up",'iconCls':"content-icon","expanded":true,
 	'children':[
 	{'text':"Offices",'leaf':true,'iconCls':"offices-icon"},
-	{'text':"Contracts",'leaf':true,'iconCls':"table-icon"},
-	{'text':"Contract Work Locations",'leaf':true,'iconCls':"table-icon"},
+	{'text':"Contracts",'leaf':true,'iconCls':"table-icon",'xtype':"setup-contractsdetail"},
+	{'text':"Contract Work Locations",'leaf':true,'iconCls':"table-icon",'xtype':"setup-contractsdetail"},
 	{'text':"Contract Hire Locations",'leaf':true,'iconCls':"table-icon"},
 	{'text':"Unions",'leaf':true,'iconCls':"unions-icon"},
 	{'text':"Contract-Unions",'leaf':true,'iconCls':"table-icon"},
