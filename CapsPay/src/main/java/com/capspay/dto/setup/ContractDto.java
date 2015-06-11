@@ -22,8 +22,8 @@ public class ContractDto implements Serializable {
 	private Integer timeRoundingDayMins;
 	private Integer timeRoundingPunchMins;
 	private Integer otRoundingMins;
-	private Double travelHoursMin;
-	private Double travelHoursMax;
+	private String travelHoursMin;
+	private String travelHoursMax;
 	private String amContractType;
 	private Integer prevWkConsecDays;
 	private Integer sundayIsDay7;
@@ -88,16 +88,16 @@ public class ContractDto implements Serializable {
 	public void setOtRoundingMins(Integer otRoundingMins) {
 		this.otRoundingMins = otRoundingMins;
 	}
-	public Double getTravelHoursMin() {
+	public String getTravelHoursMin() {
 		return travelHoursMin;
 	}
-	public void setTravelHoursMin(Double travelHoursMin) {
+	public void setTravelHoursMin(String travelHoursMin) {
 		this.travelHoursMin = travelHoursMin;
 	}
-	public Double getTravelHoursMax() {
+	public String getTravelHoursMax() {
 		return travelHoursMax;
 	}
-	public void setTravelHoursMax(Double travelHoursMax) {
+	public void setTravelHoursMax(String travelHoursMax) {
 		this.travelHoursMax = travelHoursMax;
 	}
 	public String getAmContractType() {
