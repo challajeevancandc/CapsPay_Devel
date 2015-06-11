@@ -21,7 +21,7 @@ Ext.define('CapsPay.view.system.wctypes.WcTypeDetail',{
 		type:'wctypeviewmodel'
 	},
 	//added property to get the grid object and form xtype dynamically
-	gridObjXtype:'wctypegrid',
+	gridObjXtype:'combogrid',
 	formObjXtype:'wctypeform',
 	//End
 	layout:{
@@ -30,7 +30,7 @@ Ext.define('CapsPay.view.system.wctypes.WcTypeDetail',{
 		pack:'start'
 	},
  items:[
-        {	xtype:'wctypegrid',
+        {	//xtype:'wctypegrid',
         	xtype:'combogrid',
         	autoScroll:true,
         	comboText:'Contract Type',
@@ -38,6 +38,15 @@ Ext.define('CapsPay.view.system.wctypes.WcTypeDetail',{
         	comboEmptyText:'Select Contract...',
         	
         	region:'center',
+        	columns:[
+        	         {xtype: 'rownumberer'},
+        	         {text:'Idax Work Comp Def',dataIndex:'idaxWorkCompDef',width:10,hidden:true},
+        	         {text:'Contract Type',dataIndex:'contractType',width:80,hidden:true},
+        	         {text:'UpdateCount',dataIndex:'updateCount',width:260,hidden:true},
+        	         {text:'Work Comp Type',dataIndex:'workCompType',width:260},
+        	         {text:'Description',dataIndex:'description',width:500},
+
+        	         ],
         	bind:{
         		store:'{systemWcType}'
         	},
