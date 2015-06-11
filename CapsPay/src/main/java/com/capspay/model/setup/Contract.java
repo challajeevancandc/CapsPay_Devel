@@ -1,0 +1,303 @@
+package com.capspay.model.setup;
+
+import java.io.Serializable;
+import java.util.Date;
+
+import javax.persistence.Column;
+import javax.persistence.Entity;
+import javax.persistence.GeneratedValue;
+import javax.persistence.GenerationType;
+import javax.persistence.Id;
+import javax.persistence.Table;
+
+/**
+ * model for set up contracts
+ * @author kshahu
+ *
+ */
+
+@Entity
+@Table(name = "hg_contract")
+public class Contract implements Serializable {
+
+	private static final long serialVersionUID = -2747109586129976240L;
+	
+	@Id
+	@GeneratedValue(strategy=GenerationType.IDENTITY)
+	@Column(name = "idContract")
+	private Long id;
+	
+	@Column(name = "contract_name")
+	private String contractName;
+	
+	@Column(name = "description")
+	private String description;
+	
+	@Column(name = "contract_type")
+	private String contractType;
+	
+	@Column(name = "gold_time_supported")
+	private Integer goldTimeSupported;
+	
+	@Column(name = "time_rounding_day_mins")
+	private Integer timeRoundingDayMins;
+	
+	@Column(name = "time_rounding_punch_mins")
+	private Integer timeRoundingPunchMins;
+	
+	@Column(name = "ot_rounding_mins")
+	private Integer otRoundingMins;
+	
+	@Column(name = "travel_hours_min")
+	private Double travelHoursMin;
+	
+	@Column(name = "travel_hours_max")
+	private Double travelHoursMax;
+	
+	@Column(name = "am_contract_type")
+	private String amContractType;
+	
+	@Column(name = "prev_wk_consec_days")
+	private Integer prevWkConsecDays;
+	
+	@Column(name = "sunday_is_day_7")
+	private Integer sundayIsDay7;
+	
+	@Column(name = "calc_fringes")
+	private Integer calcFringes;
+	
+	@Column(name = "does_not_require_hire_locations")
+	private Integer doesNotRequireHireLocations;
+	
+	@Column(name = "same_bump_on_premium_day")
+	private Integer sameBumpOnPremiumDays;
+	
+	@Column(name = "ndb_allowed")
+	private Integer ndbAllowed;
+	
+	@Column(name = "is_half_day_allowed")
+	private Integer isHalfDayAllowed;
+	
+	@Column(name = "is_force_prem_ot_based_10")
+	private Integer isForcePremOtBased10;
+	
+	@Column(name = "is_hide_drive_time")
+	private Integer isHideDriveTime;
+	
+	@Column(name = "is_non_union")
+	private Integer isNonUnion;
+	
+	@Column(name = "update_count")
+	private Integer updateCount;
+	
+	@Column(name = "update_datetime")
+	private Date updateDateTime;
+	
+	@Column(name = "update_user")
+	private Long updateUser;
+	
+	@Column(name = "Deleted")
+	private Integer deleted;
+
+	public Long getId() {
+		return id;
+	}
+
+	public void setId(Long id) {
+		this.id = id;
+	}
+
+	public String getContractName() {
+		return contractName;
+	}
+
+	public void setContractName(String contractName) {
+		this.contractName = contractName;
+	}
+
+	public String getDescription() {
+		return description;
+	}
+
+	public void setDescription(String description) {
+		this.description = description;
+	}
+
+	public String getContractType() {
+		return contractType;
+	}
+
+	public void setContractType(String contractType) {
+		this.contractType = contractType;
+	}
+
+	public Integer getGoldTimeSupported() {
+		return goldTimeSupported;
+	}
+
+	public void setGoldTimeSupported(Integer goldTimeSupported) {
+		this.goldTimeSupported = goldTimeSupported;
+	}
+
+	public Integer getTimeRoundingDayMins() {
+		return timeRoundingDayMins;
+	}
+
+	public void setTimeRoundingDayMins(Integer timeRoundingDayMins) {
+		this.timeRoundingDayMins = timeRoundingDayMins;
+	}
+
+	public Integer getTimeRoundingPunchMins() {
+		return timeRoundingPunchMins;
+	}
+
+	public void setTimeRoundingPunchMins(Integer timeRoundingPunchMins) {
+		this.timeRoundingPunchMins = timeRoundingPunchMins;
+	}
+
+	public Integer getOtRoundingMins() {
+		return otRoundingMins;
+	}
+
+	public void setOtRoundingMins(Integer otRoundingMins) {
+		this.otRoundingMins = otRoundingMins;
+	}
+
+	public Double getTravelHoursMin() {
+		return travelHoursMin;
+	}
+
+	public void setTravelHoursMin(Double travelHoursMin) {
+		this.travelHoursMin = travelHoursMin;
+	}
+
+	public Double getTravelHoursMax() {
+		return travelHoursMax;
+	}
+
+	public void setTravelHoursMax(Double travelHoursMax) {
+		this.travelHoursMax = travelHoursMax;
+	}
+
+	public String getAmContractType() {
+		return amContractType;
+	}
+
+	public void setAmContractType(String amContractType) {
+		this.amContractType = amContractType;
+	}
+
+	public Integer getPrevWkConsecDays() {
+		return prevWkConsecDays;
+	}
+
+	public void setPrevWkConsecDays(Integer prevWkConsecDays) {
+		this.prevWkConsecDays = prevWkConsecDays;
+	}
+
+	public Integer getSundayIsDay7() {
+		return sundayIsDay7;
+	}
+
+	public void setSundayIsDay7(Integer sundayIsDay7) {
+		this.sundayIsDay7 = sundayIsDay7;
+	}
+
+	public Integer getCalcFringes() {
+		return calcFringes;
+	}
+
+	public void setCalcFringes(Integer calcFringes) {
+		this.calcFringes = calcFringes;
+	}
+
+	public Integer getDoesNotRequireHireLocations() {
+		return doesNotRequireHireLocations;
+	}
+
+	public void setDoesNotRequireHireLocations(Integer doesNotRequireHireLocations) {
+		this.doesNotRequireHireLocations = doesNotRequireHireLocations;
+	}
+
+	public Integer getSameBumpOnPremiumDays() {
+		return sameBumpOnPremiumDays;
+	}
+
+	public void setSameBumpOnPremiumDays(Integer sameBumpOnPremiumDays) {
+		this.sameBumpOnPremiumDays = sameBumpOnPremiumDays;
+	}
+
+	public Integer getNdbAllowed() {
+		return ndbAllowed;
+	}
+
+	public void setNdbAllowed(Integer ndbAllowed) {
+		this.ndbAllowed = ndbAllowed;
+	}
+
+	public Integer getIsHalfDayAllowed() {
+		return isHalfDayAllowed;
+	}
+
+	public void setIsHalfDayAllowed(Integer isHalfDayAllowed) {
+		this.isHalfDayAllowed = isHalfDayAllowed;
+	}
+
+	public Integer getIsForcePremOtBased10() {
+		return isForcePremOtBased10;
+	}
+
+	public void setIsForcePremOtBased10(Integer isForcePremOtBased10) {
+		this.isForcePremOtBased10 = isForcePremOtBased10;
+	}
+
+	public Integer getIsHideDriveTime() {
+		return isHideDriveTime;
+	}
+
+	public void setIsHideDriveTime(Integer isHideDriveTime) {
+		this.isHideDriveTime = isHideDriveTime;
+	}
+
+	public Integer getIsNonUnion() {
+		return isNonUnion;
+	}
+
+	public void setIsNonUnion(Integer isNonUnion) {
+		this.isNonUnion = isNonUnion;
+	}
+
+	public Integer getUpdateCount() {
+		return updateCount;
+	}
+
+	public void setUpdateCount(Integer updateCount) {
+		this.updateCount = updateCount;
+	}
+
+	public Date getUpdateDateTime() {
+		return updateDateTime;
+	}
+
+	public void setUpdateDateTime(Date updateDateTime) {
+		this.updateDateTime = updateDateTime;
+	}
+
+	public Long getUpdateUser() {
+		return updateUser;
+	}
+
+	public void setUpdateUser(Long updateUser) {
+		this.updateUser = updateUser;
+	}
+
+	public Integer getDeleted() {
+		return deleted;
+	}
+
+	public void setDeleted(Integer deleted) {
+		this.deleted = deleted;
+	}
+	
+
+}
