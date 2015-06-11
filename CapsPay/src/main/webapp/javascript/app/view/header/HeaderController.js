@@ -6,7 +6,13 @@ Ext.define('CapsPay.view.header.HeaderController', {
     alias: 'controller.headerctrl',
     //Log off button code
     onLogOffBtnClick:function(btn, event,eOpts){
-    	 Ext.Msg.alert('Log Off', btn.getText());
+    	 // remove the main view to the viewport
+         var mainView=Ext.ComponentQuery.query('app-main')[0];
+         mainView.destroy();
+         //clear the session storage
+         sessionStorage.removeItem("CapsPayLoggedIn");
+         //Open login window
+         Ext.widget('login');
     },
    //Help button code
     onHelpBtnClick:function(btn, event,eOpts){
