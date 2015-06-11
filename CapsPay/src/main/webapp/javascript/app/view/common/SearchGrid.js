@@ -6,7 +6,7 @@
 Ext.define('CapsPay.view.common.SearchGrid',{
 	extend:'Ext.grid.Panel',
 	xtype:'searchgrid',
-	requires:['CapsPay.util.Searching'],
+	requires:['Ext.grid.Panel','CapsPay.util.Searching'],
 	/*Configurable properties*/
 	gridSearchEnabled:true,
 	gridMode:'local',
