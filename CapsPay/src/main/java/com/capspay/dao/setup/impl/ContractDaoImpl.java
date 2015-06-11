@@ -4,6 +4,7 @@ import java.util.List;
 
 import org.hibernate.Session;
 import org.hibernate.SessionFactory;
+import org.hibernate.criterion.Order;
 import org.hibernate.criterion.Restrictions;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Repository;
@@ -25,7 +26,7 @@ public class ContractDaoImpl implements ContractDao {
 	@Override
 	@SuppressWarnings("unchecked")
 	public List<Contract> getContractList() {
-		return (List<Contract>) this.sessionFactory.getCurrentSession().createCriteria(Contract.class).add(Restrictions.ne("deleted", 1)).list();
+		return (List<Contract>) this.sessionFactory.getCurrentSession().createCriteria(Contract.class).add(Restrictions.ne("deleted", 1)).addOrder(Order.asc("contractName")).addOrder(Order.asc("description")).list();
 	}
 
 	/**
