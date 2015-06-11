@@ -49,10 +49,10 @@ public class Contract implements Serializable {
 	private Integer otRoundingMins;
 	
 	@Column(name = "travel_hours_min")
-	private Double travelHoursMin;
+	private String travelHoursMin;
 	
 	@Column(name = "travel_hours_max")
-	private Double travelHoursMax;
+	private String travelHoursMax;
 	
 	@Column(name = "am_contract_type")
 	private String amContractType;
@@ -163,19 +163,19 @@ public class Contract implements Serializable {
 		this.otRoundingMins = otRoundingMins;
 	}
 
-	public Double getTravelHoursMin() {
+	public String getTravelHoursMin() {
 		return travelHoursMin;
 	}
 
-	public void setTravelHoursMin(Double travelHoursMin) {
+	public void setTravelHoursMin(String travelHoursMin) {
 		this.travelHoursMin = travelHoursMin;
 	}
 
-	public Double getTravelHoursMax() {
+	public String getTravelHoursMax() {
 		return travelHoursMax;
 	}
 
-	public void setTravelHoursMax(Double travelHoursMax) {
+	public void setTravelHoursMax(String travelHoursMax) {
 		this.travelHoursMax = travelHoursMax;
 	}
 
