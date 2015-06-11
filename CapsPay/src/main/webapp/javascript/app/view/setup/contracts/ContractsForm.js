@@ -34,6 +34,7 @@ Ext.define('CapsPay.view.setup.contracts.ContractsForm',{
 	       {
 				xtype:'textfield',
 				fieldLabel:'Contract Name',
+				 maxLength:128,
 				allowBlank:false,
 				labelWidth:180,
 				name:'contractName',
@@ -85,13 +86,15 @@ Ext.define('CapsPay.view.setup.contracts.ContractsForm',{
 	    			   name:'timeRoundingPunchMins'
 	    		   },
 	    		   {
-	    			  xtype:'numberfield' ,
+	    			  xtype:'app-decimalfield' ,
 	    			  fieldLabel:'Travel Hours Min',
-	    			  hideTrigger:true,
-	    			  minValue: 0, //prevents negative numbers
-	    			  keyNavEnabled: false,
-  	    			  mouseWheelEnabled: false,
-  	    			 value:'0.00',
+	    			  //hideTrigger:true,
+	    			  //minValue: 0, //prevents negative numbers
+	    			  //keyNavEnabled: false,
+  	    			  //mouseWheelEnabled: false,
+	    			  // value:'0.00',
+	    			  maxLength:9,
+	    			  decimalPrecision:2,
 	    			  name:'travelHoursMin'
 	    		   },
 	    		   {
@@ -118,6 +121,7 @@ Ext.define('CapsPay.view.setup.contracts.ContractsForm',{
 	    		   {
 	    			   xtype:'textfield',
 	    			   fieldLabel:'AM Contract Type',
+	    			   maxLength:20,
 	    			   name:'amContractType'
 	    		   }
 	    		   ]
@@ -154,13 +158,15 @@ Ext.define('CapsPay.view.setup.contracts.ContractsForm',{
 		   	    			   name:'otRoundingMins'  
 	    		          },
 	    		          {
-	    		        	   xtype:'numberfield',
+	    		        	   xtype:'app-decimalfield',
 		   	    			   fieldLabel:'Travel Hours Max',
-		   	    			   hideTrigger:true,
+		   	    			  /* hideTrigger:true,
 		   	    			   minValue: 0, //prevents negative numbers
 			    			   keyNavEnabled: false,
 		  	    			   mouseWheelEnabled: false,
-		  	    			   value:'0.00',
+		  	    			   value:'0.00',*/
+		   	    			   maxLength:9,
+		  	    			   decimalPrecision:2,
 		   	    			   name:'travelHoursMax'  
 	    		          },
 	    		          {
