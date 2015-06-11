@@ -15,7 +15,7 @@ Ext.define('CapsPay.model.setup.Contracts',{
 	        {name:'amContractType'},
 	        {name:'updateCount'},
 	        {name:'goldTimeSupported'},
-	        {name:'travelHoursMin',type:'float'},
+	        {name:'travelHoursMin'},
 	        {name:'travelHoursMax'},
 	        {name:'otRoundingMins'},
 	        {name:'prevWkConsecDays'},
