@@ -14,12 +14,7 @@ import javax.persistence.Table;
 @Table(name = "su_union_jurisdiction")
 public class HireLocation implements Serializable {
 	
-	/**
-	 * 
-	 */
 	private static final long serialVersionUID = -8113413928059938016L;
-
-	//private static final long serialVersionUID = -3989565038785753152L;
 
 	@Id
 	@GeneratedValue(strategy  = GenerationType.IDENTITY)
