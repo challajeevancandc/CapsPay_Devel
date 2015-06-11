@@ -18,6 +18,7 @@ Ext.define('CapsPay.view.main.Main', {
     xtype: 'app-main',
     
     controller: 'main',
+    plugins: 'viewport',
     viewModel: {
         type: 'main'
     },
