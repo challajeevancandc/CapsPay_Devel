@@ -12,6 +12,8 @@ Ext.define('CapsPay.Application', {
               /* Util Classes*/
               'CapsPay.util.Helper',
               'CapsPay.util.Searching',
+              /*common views*/
+              'CapsPay.view.common.CommonNumberField',
               /*EOR detail view*/
               'CapsPay.view.eor.EmployeeDetail',
               /*Client*/
