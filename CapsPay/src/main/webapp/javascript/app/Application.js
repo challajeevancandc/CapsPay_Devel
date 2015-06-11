@@ -35,7 +35,9 @@ Ext.define('CapsPay.Application', {
               'CapsPay.view.system.holidaydefinitions.HolidayDefinitionDetail',
               'CapsPay.view.system.wctypes.WcTypeDetail',
               'CapsPay.view.system.paytypemapping.PayTypeMappingDetail',
-              'CapsPay.view.system.systemprinters.SystemPrinterDetail'
+              'CapsPay.view.system.systemprinters.SystemPrinterDetail',
+              /* setup views*/
+              'CapsPay.view.setup.contracts.ContractsDetail'
               ],
     stores: [
         // TODO: add global / shared stores here
