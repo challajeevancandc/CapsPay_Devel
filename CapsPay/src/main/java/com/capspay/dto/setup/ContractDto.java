@@ -1,0 +1,193 @@
+package com.capspay.dto.setup;
+
+import java.io.Serializable;
+import java.util.Date;
+
+
+/**
+ * setup contract dto
+ * @author kshahu
+ *
+ */
+
+public class ContractDto implements Serializable {
+
+	private static final long serialVersionUID = -217819670432492557L;
+	
+	private Long id;
+	private String contractName;
+	private String description;
+	private String contractType;
+	private Integer goldTimeSupported;
+	private Integer timeRoundingDayMins;
+	private Integer timeRoundingPunchMins;
+	private Integer otRoundingMins;
+	private Double travelHoursMin;
+	private Double travelHoursMax;
+	private String amContractType;
+	private Integer prevWkConsecDays;
+	private Integer sundayIsDay7;
+	private Integer calcFringes;
+	private Integer doesNotRequireHireLocations;
+	private Integer sameBumpOnPremiumDays;
+	private Integer ndbAllowed;
+	private Integer isHalfDayAllowed;
+	private Integer isForcePremOtBased10;
+	private Integer isHideDriveTime;
+	private Integer isNonUnion;
+	private Integer updateCount;
+	private Date updateDateTime;
+	private Long updateUser;
+	private Integer deleted;
+	
+	public Long getId() {
+		return id;
+	}
+	public void setId(Long id) {
+		this.id = id;
+	}
+	public String getContractName() {
+		return contractName;
+	}
+	public void setContractName(String contractName) {
+		this.contractName = contractName;
+	}
+	public String getDescription() {
+		return description;
+	}
+	public void setDescription(String description) {
+		this.description = description;
+	}
+	public String getContractType() {
+		return contractType;
+	}
+	public void setContractType(String contractType) {
+		this.contractType = contractType;
+	}
+	public Integer getGoldTimeSupported() {
+		return goldTimeSupported;
+	}
+	public void setGoldTimeSupported(Integer goldTimeSupported) {
+		this.goldTimeSupported = goldTimeSupported;
+	}
+	public Integer getTimeRoundingDayMins() {
+		return timeRoundingDayMins;
+	}
+	public void setTimeRoundingDayMins(Integer timeRoundingDayMins) {
+		this.timeRoundingDayMins = timeRoundingDayMins;
+	}
+	public Integer getTimeRoundingPunchMins() {
+		return timeRoundingPunchMins;
+	}
+	public void setTimeRoundingPunchMins(Integer timeRoundingPunchMins) {
+		this.timeRoundingPunchMins = timeRoundingPunchMins;
+	}
+	public Integer getOtRoundingMins() {
+		return otRoundingMins;
+	}
+	public void setOtRoundingMins(Integer otRoundingMins) {
+		this.otRoundingMins = otRoundingMins;
+	}
+	public Double getTravelHoursMin() {
+		return travelHoursMin;
+	}
+	public void setTravelHoursMin(Double travelHoursMin) {
+		this.travelHoursMin = travelHoursMin;
+	}
+	public Double getTravelHoursMax() {
+		return travelHoursMax;
+	}
+	public void setTravelHoursMax(Double travelHoursMax) {
+		this.travelHoursMax = travelHoursMax;
+	}
+	public String getAmContractType() {
+		return amContractType;
+	}
+	public void setAmContractType(String amContractType) {
+		this.amContractType = amContractType;
+	}
+	public Integer getPrevWkConsecDays() {
+		return prevWkConsecDays;
+	}
+	public void setPrevWkConsecDays(Integer prevWkConsecDays) {
+		this.prevWkConsecDays = prevWkConsecDays;
+	}
+	public Integer getSundayIsDay7() {
+		return sundayIsDay7;
+	}
+	public void setSundayIsDay7(Integer sundayIsDay7) {
+		this.sundayIsDay7 = sundayIsDay7;
+	}
+	public Integer getCalcFringes() {
+		return calcFringes;
+	}
+	public void setCalcFringes(Integer calcFringes) {
+		this.calcFringes = calcFringes;
+	}
+	public Integer getDoesNotRequireHireLocations() {
+		return doesNotRequireHireLocations;
+	}
+	public void setDoesNotRequireHireLocations(Integer doesNotRequireHireLocations) {
+		this.doesNotRequireHireLocations = doesNotRequireHireLocations;
+	}
+	public Integer getSameBumpOnPremiumDays() {
+		return sameBumpOnPremiumDays;
+	}
+	public void setSameBumpOnPremiumDays(Integer sameBumpOnPremiumDays) {
+		this.sameBumpOnPremiumDays = sameBumpOnPremiumDays;
+	}
+	public Integer getNdbAllowed() {
+		return ndbAllowed;
+	}
+	public void setNdbAllowed(Integer ndbAllowed) {
+		this.ndbAllowed = ndbAllowed;
+	}
+	public Integer getIsHalfDayAllowed() {
+		return isHalfDayAllowed;
+	}
+	public void setIsHalfDayAllowed(Integer isHalfDayAllowed) {
+		this.isHalfDayAllowed = isHalfDayAllowed;
+	}
+	public Integer getIsForcePremOtBased10() {
+		return isForcePremOtBased10;
+	}
+	public void setIsForcePremOtBased10(Integer isForcePremOtBased10) {
+		this.isForcePremOtBased10 = isForcePremOtBased10;
+	}
+	public Integer getIsHideDriveTime() {
+		return isHideDriveTime;
+	}
+	public void setIsHideDriveTime(Integer isHideDriveTime) {
+		this.isHideDriveTime = isHideDriveTime;
+	}
+	public Integer getIsNonUnion() {
+		return isNonUnion;
+	}
+	public void setIsNonUnion(Integer isNonUnion) {
+		this.isNonUnion = isNonUnion;
+	}
+	public Integer getUpdateCount() {
+		return updateCount;
+	}
+	public void setUpdateCount(Integer updateCount) {
+		this.updateCount = updateCount;
+	}
+	public Date getUpdateDateTime() {
+		return updateDateTime;
+	}
+	public void setUpdateDateTime(Date updateDateTime) {
+		this.updateDateTime = updateDateTime;
+	}
+	public Long getUpdateUser() {
+		return updateUser;
+	}
+	public void setUpdateUser(Long updateUser) {
+		this.updateUser = updateUser;
+	}
+	public Integer getDeleted() {
+		return deleted;
+	}
+	public void setDeleted(Integer deleted) {
+		this.deleted = deleted;
+	}
+}
