@@ -111,9 +111,9 @@
 	{'text':"Non-Symmetry Tax Location",'leaf':true,'iconCls':"table-icon",xtype:'system-nonsymtaxlocdetail'},
 	{'text':"Holiday Definitions",'leaf':true,'iconCls':"table-icon",xtype:'system-holidaydefinitiondetail'},
 	{'text':"W/C Types",'leaf':true,'iconCls':"table-icon",xtype:'system-wctypedetail'},
-	{'text':"W/C Mapping",'leaf':true,'iconCls':"table-icon",xtype:'system-lookuptbldetail'},
-	{'text':"Work Zones by Contract Type",'leaf':true,'iconCls':"table-icon",xtype:'system-lookuptbldetail'},
-	{'text':"Work Status by Contract Type",'leaf':true,'iconCls':"table-icon",xtype:'system-lookuptbldetail'},
+	{'text':"W/C Mapping",'leaf':true,'iconCls':"table-icon",xtype:'system-wcmappingdetail'},
+	{'text':"Work Zones by Contract Type",'leaf':true,'iconCls':"table-icon",xtype:'system-workzonedetail'},
+	{'text':"Work Status by Contract Type",'leaf':true,'iconCls':"table-icon",xtype:'system-workstatusdetail'},
 	{'text':"PayType Mapping",'leaf':true,'iconCls':"table-icon",xtype:'system-paytypemappingdetail'},
 	{'text':"System Printers",'leaf':true,'iconCls':"table-icon",xtype:'system-systemprinterdetail'}
 	]
