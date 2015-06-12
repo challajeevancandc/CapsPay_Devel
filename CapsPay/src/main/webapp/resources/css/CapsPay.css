@@ -40,9 +40,24 @@
 .icon-magnifier{
 	background-image:url('../../resources/images/zoom.png') !important;
 }
+.icon-logo{
+	background-image:url('../../resources/images/logo.png') !important;
+}
+.icon-logout{
+	background-image:url('../../resources/images/Logout.png') !important;
+}
+.icon-help{
+	background-image:url('../../resources/images/help.png') !important;
+}
 .fieldMarginCls{
 	padding-left:130px !important;
 }
+
+.fieldLbl{
+	font-weight: bold;
+	font-size: 12px;
+}
+
 .x-panel-header-title-default > .x-title-text-default:after {
   content: '' !important;
   position: absolute;
