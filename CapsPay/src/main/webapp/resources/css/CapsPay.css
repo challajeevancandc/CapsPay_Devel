@@ -32,7 +32,7 @@
 	background-image:url('../../resources/images/save.gif') !important;
 }
 .delete-icon{
-	background-image:url('../../resources/images/delete.gif') !important;
+	background-image:url('../../resources/images/deleted.png') !important;
 }
 .refresh-icon{
 	background-image:url('../../resources/images/refresh.png') !important;
