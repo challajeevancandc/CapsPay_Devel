@@ -8,7 +8,7 @@ Ext.define('CapsPay.view.system.paytypemapping.PayTypeMappingDetailModel', {
     alias: 'viewmodel.paytypemappingviewmodel',
     requires:['CapsPay.model.system.PayTypeMapping'],
 	stores:{
-		systemLocations:{
+		systemPayTypeMapping:{
 			 model:'CapsPay.model.system.PayTypeMapping',
 			 autoLoad: true,
 			 proxy: {

@@ -8,7 +8,7 @@ Ext.define('CapsPay.view.system.wctypes.WcTypeDetailModel', {
     alias: 'viewmodel.wctypeviewmodel',
     requires:['CapsPay.model.system.WcType'],
 	stores:{
-		systemLocations:{
+		systemWcType:{
 			 model:'CapsPay.model.system.WcType',
 			 autoLoad: true,
 			 proxy: {

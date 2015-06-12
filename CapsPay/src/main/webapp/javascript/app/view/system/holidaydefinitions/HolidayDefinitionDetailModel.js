@@ -8,12 +8,12 @@ Ext.define('CapsPay.view.system.holidaydefinitions.HolidayDefinitionDetailModel'
     alias: 'viewmodel.holidaydefinitionviewmodel',
     requires:['CapsPay.model.system.HolidayDefinition'],
 	stores:{
-		systemLocations:{
+		systemHolidayDefinition:{
 			 model:'CapsPay.model.system.HolidayDefinition',
 			 autoLoad: true,
 			 proxy: {
 		            type: 'ajax',
-		            url:'',//CapsPay.util.Helper.getServicePath()+'Employees.json',
+		            url:'holidayDefinitionController/getAllHolidayList',//CapsPay.util.Helper.getServicePath()+'Employees.json',
 		            reader: {
 		                type: 'json',
 		                rootProperty: 'd'

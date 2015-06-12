@@ -8,7 +8,7 @@ Ext.define('CapsPay.view.system.expdefinitions.ExpDefinitionDetailModel', {
     alias: 'viewmodel.expdefinitionviewmodel',
     requires:['CapsPay.model.system.ExpDefinition'],
 	stores:{
-		systemLocations:{
+		systemExpDefinition:{
 			 model:'CapsPay.model.system.ExpDefinition',
 			 autoLoad: true,
 			 proxy: {

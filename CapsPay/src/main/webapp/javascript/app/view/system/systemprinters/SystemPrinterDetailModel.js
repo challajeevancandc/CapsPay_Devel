@@ -8,7 +8,7 @@ Ext.define('CapsPay.view.system.systemprinters.SystemPrinterDetailModel', {
     alias: 'viewmodel.systemprinterviewmodel',
     requires:['CapsPay.model.system.SystemPrinter'],
 	stores:{
-		systemLocations:{
+		systemSystemPrinter:{
 			 model:'CapsPay.model.system.SystemPrinter',
 			 autoLoad: true,
 			 proxy: {

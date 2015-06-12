@@ -7,7 +7,7 @@ Ext.define('CapsPay.view.system.stateminwages.StateMinWageDetailModel', {
     alias: 'viewmodel.stateminwageviewmodel',
     requires:['CapsPay.model.system.StateMinWage'],
 	stores:{
-		systemLookUpTbls:{
+		systemStateMinWages:{
 			 model:'CapsPay.model.system.StateMinWage',
 			 autoLoad: true,
 			 proxy: {

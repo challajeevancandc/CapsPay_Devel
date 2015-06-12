@@ -8,7 +8,7 @@ Ext.define('CapsPay.view.system.otherpaydefinition.OtherPayDefDetailModel', {
     alias: 'viewmodel.otherpaydefviewmodel',
     requires:['CapsPay.model.system.OtherPayDef'],
 	stores:{
-		systemLocations:{
+		systemOtherPayDef:{
 			 model:'CapsPay.model.system.OtherPayDef',
 			 autoLoad: true,
 			 proxy: {

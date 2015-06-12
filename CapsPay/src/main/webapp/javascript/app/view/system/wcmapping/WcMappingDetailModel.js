@@ -8,7 +8,7 @@ Ext.define('CapsPay.view.system.wcmapping.WcMappingDetailModel', {
     alias: 'viewmodel.wcmappingviewmodel',
     requires:['CapsPay.model.system.WcMapping'],
 	stores:{
-		systemLocations:{
+		systemWcMapping:{
 			 model:'CapsPay.model.system.WcMapping',
 			 autoLoad: true,
 			 proxy: {
