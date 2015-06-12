@@ -7,7 +7,14 @@ Ext.define('CapsPay.Application', {
     extend: 'Ext.app.Application',
     name: 'CapsPay',
     appFolder:'javascript/app',
-    autoCreateViewport: 'CapsPay.view.main.Main',
+    
+//    autoCreateViewport: 'CapsPay.view.main.Main',
+    
+    views:[
+           'CapsPay.view.login.Login',
+           'CapsPay.view.main.Main'
+           ],
+    
     requires:[
               /* Util Classes*/
               'CapsPay.util.Helper',
@@ -36,6 +43,9 @@ Ext.define('CapsPay.Application', {
               'CapsPay.view.system.nonsymmetrytaxloc.NonSymTaxLocDetail',
               'CapsPay.view.system.holidaydefinitions.HolidayDefinitionDetail',
               'CapsPay.view.system.wctypes.WcTypeDetail',
+              'CapsPay.view.system.wcmapping.WcMappingDetail',
+              'CapsPay.view.system.workzones.WorkZoneDetail',
+              'CapsPay.view.system.workstatus.WorkStatusDetail',
               'CapsPay.view.system.paytypemapping.PayTypeMappingDetail',
               'CapsPay.view.system.systemprinters.SystemPrinterDetail',
               /* setup views*/
@@ -47,5 +57,17 @@ Ext.define('CapsPay.Application', {
     
     launch: function () {
         // TODO - Launch the application
+
+    	// It's important to note that this type of application could use
+        // any type of storage, i.e., Cookies, LocalStorage, etc.
+        var loggedIn;
+
+        // Check to see the current value of the localStorage key
+        loggedIn = sessionStorage.getItem("CapsPayLoggedIn");
+
+        // This ternary operator determines the value of the TutorialLoggedIn key.
+        // If TutorialLoggedIn isn't true, we display the login window,
+        // otherwise, we display the main view
+        Ext.widget(loggedIn ? 'app-main' : 'login');
     }
 });
