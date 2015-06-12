@@ -3,7 +3,8 @@ Ext.define('CapsPay.model.ComboModel',{
 	fields:[
 	        {name:'name'},
 	        {name:'id'},
-	        {name:'value'}
+	        {name:'value'},
+	        {name:'description'}
 	        ]
 /*,
 	        proxy: {
