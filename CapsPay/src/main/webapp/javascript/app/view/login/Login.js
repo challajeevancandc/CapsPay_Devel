@@ -11,7 +11,7 @@ Ext.define('CapsPay.view.login.Login', {
                'Ext.form.Panel'
            ],
            controller: 'login',
-           bodyPadding: 10,
+//           bodyPadding: 10,
            title: 'CapsPay Login',
            closable: false,
            autoShow: true,
@@ -21,6 +21,7 @@ Ext.define('CapsPay.view.login.Login', {
            border:false,
            items: [{
                xtype: 'form',
+               bodyPadding: 10,
                border:false,
                layout:'anchor',
                reference: 'loginform',
