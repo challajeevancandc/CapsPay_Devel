@@ -5,7 +5,7 @@
 Ext.define('CapsPay.view.common.CommonNumberField',{
     extend:'Ext.form.field.Number',
     requires:['Ext.form.field.Number'],
-    xtype:'app-decimalfield',
+    xtype:'decimalfield',
     minValue: 0, //prevents negative numbers
     // Remove spinner buttons, and arrow key and mouse wheel listeners
     hideTrigger: true,
