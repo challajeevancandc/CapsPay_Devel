@@ -11,8 +11,8 @@ Ext.define('CapsPay.view.main.Main', {
         'CapsPay.view.main.MainController',
         'CapsPay.view.main.MainModel',
         'CapsPay.view.header.Header',
+        'CapsPay.view.header.TopHeader',
         'CapsPay.view.navigation.NavPanel'
-        
     ],
 
     xtype: 'app-main',
@@ -27,28 +27,44 @@ Ext.define('CapsPay.view.main.Main', {
         type: 'border'
     },
     dockedItems: [{
+        xtype: 'app-topheader',
+        dock: 'top'
+    },{
         xtype: 'app-header',
+        border:false,
         dock: 'top'
     }],
    
     items: [
             {
-	        xtype: 'navpanel',
-	        bind: {
-	            title: '{name}'
-	        },
-	        region: 'west',
-	        width: 250,
-	        split: true,
-	        collapsible:true
-	       },{
-	        region: 'center',
-	        xtype: 'tabpanel',
-	        reference:'centerTabPanel',
-	        itemId:'centerTabPanelItemId',
-	        items:[{
-	        	xtype:'employeedetail',
-	        	closable:true
-	        }]
-	    }]
+               xtype:'panel',
+               region:'center',
+                  layout: {
+                      type: 'border'
+                  },
+              items:[
+                       {
+                          xtype: 'navpanel',
+                          bind: {
+                              title: '{name}'
+                          },
+                          region: 'west',
+                          width: 250,
+                          split: true,
+                          collapsible:true
+                         },
+                         {
+                          region: 'center',
+                          xtype: 'tabpanel',
+                          reference:'centerTabPanel',
+                          itemId:'centerTabPanelItemId',
+                          items:[{
+                                xtype:'employeedetail',
+                                closable:true
+                          }]
+                      }
+                     
+                     ]
+            }
+              ]
 });
