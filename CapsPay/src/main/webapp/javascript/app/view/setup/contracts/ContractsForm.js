@@ -65,7 +65,14 @@ Ext.define('CapsPay.view.setup.contracts.ContractsForm',{
 	    			   labelWidth:180
 	    		   },
 	    		   items:[{
-	    			   xtype:'combo',
+	    			   xtype:'app-commoncombo',
+		    	       bind:{store:'{contractTypeList}'},
+		    	       valueField:'value',
+		    	       displayField:'value',
+		    	       listConfig :{
+		    	    	   minWidth:300
+		        	   },
+		        	   queryMode:'local',
 	    			   fieldLabel:'Contract Type',
 	    			   forceSelection:true,
 	    			   allowBlank:false,
@@ -73,6 +80,13 @@ Ext.define('CapsPay.view.setup.contracts.ContractsForm',{
 	    		   },
 	    		   {
 	    			   xtype:'combo',
+		    	       bind:{store:'{timeRoundingDayMinsList}'},
+		    	       listConfig :{
+		    	    	   minWidth:300
+		        	   },
+		        	   queryMode:'local',
+		    	       valueField:'value',
+		    	       displayField:'description',
 	    			   fieldLabel:'Time Rounding Day Mins',
 	    			   forceSelection:true,
 	    			   allowBlank:false,
@@ -80,6 +94,13 @@ Ext.define('CapsPay.view.setup.contracts.ContractsForm',{
 	    		   },
 	    		   {
 	    			   xtype:'combo',
+	    			   bind:{store:'{timeRoundingDayMinsList}'},
+	    			   listConfig :{
+		        		   minWidth:300
+		        	   },
+		        	   queryMode:'local',
+		    	       valueField:'value',
+		    	       displayField:'description',
 	    			   fieldLabel:'Time Rounding Punch Mins',
 	    			   forceSelection:true,
 	    			   allowBlank:false,
@@ -88,11 +109,6 @@ Ext.define('CapsPay.view.setup.contracts.ContractsForm',{
 	    		   {
 	    			  xtype:'decimalfield' ,
 	    			  fieldLabel:'Travel Hours Min',
-	    			  //hideTrigger:true,
-	    			  //minValue: 0, //prevents negative numbers
-	    			  //keyNavEnabled: false,
-  	    			  //mouseWheelEnabled: false,
-	    			  // value:'0.00',
 	    			  maxLength:9,
 	    			  decimalPrecision:2,
 	    			  name:'travelHoursMin'
@@ -147,11 +163,19 @@ Ext.define('CapsPay.view.setup.contracts.ContractsForm',{
 	    		          {
 	    		        	   xtype:'checkbox',
 		   	    			   fieldLabel:'Half Day Allowed',
+		   	    			   inputValue:1,
 		   	    			   checked:true,
 		   	    			   name:'isHalfDayAllowed' 
 	    		          },
 	    		          {
 	    		        	   xtype:'combo',
+	    		        	   bind:{store:'{otRoundingMinsList}'},
+	    		        	   listConfig :{
+	    		        		   minWidth:300
+	    		        	   },
+	    		        	   queryMode:'local',
+	    		    	       valueField:'value',
+	    		    	       displayField:'description',
 		   	    			   fieldLabel:'OT Rounding Mins',
 		   	    			   forceSelection:true,
 			    			   allowBlank:false,
@@ -160,11 +184,6 @@ Ext.define('CapsPay.view.setup.contracts.ContractsForm',{
 	    		          {
 	    		        	   xtype:'decimalfield',
 		   	    			   fieldLabel:'Travel Hours Max',
-		   	    			  /* hideTrigger:true,
-		   	    			   minValue: 0, //prevents negative numbers
-			    			   keyNavEnabled: false,
-		  	    			   mouseWheelEnabled: false,
-		  	    			   value:'0.00',*/
 		   	    			   maxLength:9,
 		  	    			   decimalPrecision:2,
 		   	    			   name:'travelHoursMax'  

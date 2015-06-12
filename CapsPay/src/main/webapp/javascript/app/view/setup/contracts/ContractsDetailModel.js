@@ -14,27 +14,49 @@ Ext.define('CapsPay.view.setup.contracts.ContractsDetailModel', {
 			 autoLoad: true,
 			 proxy: {
 		            type: 'ajax',
-		            url:'contractController/getContractsList',//CapsPay.util.Helper.getServicePath()+'OTRules.json',
+		            url:'contractController/getContractsList',
 		            reader: {
 		                type: 'json',
 		                rootProperty: 'd'
 		            }
 		        }
-		}
-/*,
-		otLongDayRulesList:{
-			model:'CapsPay.model.OTRuleModel'
-			//data:[]
 		},
-		otRuleAssignmentList:{
-			model:'CapsPay.model.OTRuleModel'
-			//data:[]
+		contractTypeList:{
+			model:'CapsPay.model.ComboModel',
+			autoLoad: true,
+			proxy: {
+		            type: 'ajax',
+		            url:'commonController/getContractTypeList',
+		            reader: {
+		                type: 'json',
+		                rootProperty: ''
+		            }
+		        }
 		},
-		contractList:{
-			model:'CapsPay.model.ComboModel'
-			//data:[]
+		timeRoundingDayMinsList:{
+			model:'CapsPay.model.ComboModel',
+			autoLoad: true,
+			proxy: {
+		            type: 'ajax',
+		            url:'commonController/getTimeRoundingDayMinsList',
+		            reader: {
+		                type: 'json',
+		                rootProperty: ''
+		            }
+		        }
+		},
+		otRoundingMinsList:{
+			model:'CapsPay.model.ComboModel',
+			autoLoad: true,
+			proxy: {
+		            type: 'ajax',
+		            url:'commonController/getOtRoundingMinsList',
+		            reader: {
+		                type: 'json',
+		                rootProperty: ''
+		            }
+		        }
 		}
-		*/
 		/*declaration end*/
 	}
 });

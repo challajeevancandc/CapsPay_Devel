@@ -186,7 +186,7 @@ Ext.define('CapsPay.view.setup.contracts.ContractsDetail',{
         {
 			xtype:'setupcontractsform',
 			region:'south',
-			url:'hireLocationController/saveOrUpdateHireLocation',
+			url:'contractController/saveOrUpdateContract',
 			flex:1,
 			split: true,
 			collapsible:true,
