@@ -10,37 +10,9 @@ Ext.define('CapsPay.view.header.Header',{
 	viewModel:{
 		type:'headerviewmodel'
 	},
-	//layout:{type:'hbox',pack:'start',align:'stretch'},
+	layout:{type:'hbox',pack:'start',align:'stretch'},
 	//enableOverflow:true,
 	items:[
-	{
-		xtype:'label',
-		text:'User : '
-	},
-	{
-		xtype:'label',
-		text:Ext.util.Format.ellipsis('svangara',25,false)
-	},
-	{
-		xtype:'button',
-		text:'Logoff',
-		tooltip:'click to log off',
-		listeners:{
-			click:'onLogOffBtnClick'
-		}
-	},
-	{
-		xtype:'button',
-		text:'Help',
-		tooltip:'click to see user guide',
-		listeners:{
-			click:'onHelpBtnClick'
-		}
-	},
-	{
-		xtype:'tbfill',
-		flex:0.5
-	},
 	{
 		xtype:'combo',
 		fieldLabel:'EOR',
