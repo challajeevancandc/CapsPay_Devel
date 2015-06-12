@@ -86,7 +86,7 @@ Ext.define('CapsPay.view.setup.contracts.ContractsForm',{
 	    			   name:'timeRoundingPunchMins'
 	    		   },
 	    		   {
-	    			  xtype:'app-decimalfield' ,
+	    			  xtype:'decimalfield' ,
 	    			  fieldLabel:'Travel Hours Min',
 	    			  //hideTrigger:true,
 	    			  //minValue: 0, //prevents negative numbers
@@ -158,7 +158,7 @@ Ext.define('CapsPay.view.setup.contracts.ContractsForm',{
 		   	    			   name:'otRoundingMins'  
 	    		          },
 	    		          {
-	    		        	   xtype:'app-decimalfield',
+	    		        	   xtype:'decimalfield',
 		   	    			   fieldLabel:'Travel Hours Max',
 		   	    			  /* hideTrigger:true,
 		   	    			   minValue: 0, //prevents negative numbers
