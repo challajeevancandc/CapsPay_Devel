@@ -14,6 +14,7 @@ Ext.define('CapsPay.util.Helper',{
 	CREATE_OPERATION:"create",
 	DELETE_OPERATION:"delete",
 	DUPLICATE_OPERATION:"duplicate",
+	COPY_OPERATION:"copy",
 	SAVING_MSG:"Saving...",
 	DELETING_MSG:"Deleting...",
 	/*end*/

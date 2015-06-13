@@ -7,7 +7,7 @@ Ext.define('CapsPay.util.CommonToolbarFn',{
 	 extend: 'Ext.Mixin',
 	 
 	 /*common code is used to provide reset functionality in the any form*/
-	 onTbClearBtnClick:function(btn){ 
+	 onClearBtnClick:function(btn){ 
 		 //getting form object
 		 var form=this.getObj(btn,'form');
 		//reset the form field
@@ -17,25 +17,32 @@ Ext.define('CapsPay.util.CommonToolbarFn',{
 	 },
 	 
 	 /*common code is used to provide save functionality in the any form*/
-	 onTbSaveBtnClick:function(btn){ 
+	 onSaveBtnClick:function(btn){ 
 		//code to save record(create/update operation)
-		 this.submitForm(btn,Helper.CREATE_OPERATION,Helper.SAVING_MSG,Helper.SAVED_MSG);
+		 this.submitForm(btn,Helper.CREATE_OPERATION,Helper.SAVING_MSG,Helper.SAVED_MSG,null);
 		 
 	 },
 	 
 	 /*common code is used to provide the delete functionality in the any form*/
-	 onTbDeleteBtnClick:function(deleteBtn){ 
+	 onDeleteBtnClick:function(deleteBtn){ 
+		 this.showConfirmation(deleteBtn,'Are you sure you want to delete this row?','Confirm?',
+				 Helper.DELETE_OPERATION,Helper.DELETING_MSG,Helper.DELETED_MSG,null);
+		
+	 },
+	 
+	 //Common code to display the confirmation message before submision of form
+	 showConfirmation:function(clickedBtn,confirmationMsg,title,operation,operationMsg,operationCompletedMsg,formValues){
 		 var me=this;
 		 Ext.Msg.show({
-			   title:'Confirm?',
-			   msg: 'Are you sure you want to delete this row?',
+			   title:(title !="") ? title : 'Confirm?',
+			   msg: (confirmationMsg != "") ? confirmationMsg : 'Are you sure you want to delete this row?',
 			   buttons: Ext.Msg.YESNO,
 			   icon:Ext.Msg.QUESTION,
-			   animEl:deleteBtn.el, //'elId'
+			   animEl:clickedBtn.el,
 			   fn: function(btn){
 				   if(btn==='yes'){
-						//code to delete record
-						 me.submitForm(deleteBtn,Helper.DELETE_OPERATION,Helper.DELETING_MSG,Helper.DELETED_MSG);
+						//submiting the record
+						 me.submitForm(clickedBtn,operation,operationMsg,operationCompletedMsg,formValues);
 					 }
 					 else{
 						 return;
@@ -43,17 +50,16 @@ Ext.define('CapsPay.util.CommonToolbarFn',{
 			   }
 			  
 			});
-		
 	 },
 	 
 	 /*common code is used to provide the duplicate functionality in the any form*/
-	 onTbDuplicateBtnClick:function(btn){
+	 onDuplicateBtnClick:function(btn){
 		//code to save record(create/update operation)
-		 this.submitForm(btn,Helper.DUPLICATE_OPERATION,Helper.SAVING_MSG,Helper.SAVED_MSG);
+		 this.submitForm(btn,Helper.DUPLICATE_OPERATION,Helper.SAVING_MSG,Helper.SAVED_MSG,null);
 	 },
-	 
+	 	 
 	 /*common code is used to provide the refresh ( grid list) functionality in the any form*/
-	 onTbRefreshBtnClick:function(btn){ 
+	 onRefreshBtnClick:function(btn){ 
 		 //getting grid object
 		 var grid=this.getObj(btn,'grid');
 		 //getting form object
@@ -75,13 +81,19 @@ Ext.define('CapsPay.util.CommonToolbarFn',{
 		 	var deleteBtn=Ext.ComponentQuery.query('button[text="Delete"]',formObj)[0];
 		 	//Searching the duplicate button
 		 	var duplicateBtn=Ext.ComponentQuery.query('button[text="Duplicate"]',formObj)[0];
+		 	//Searching the copy button
+		 	var copyBtn=Ext.ComponentQuery.query('button[text="Copy"]',formObj)[0];
 			 if(deleteBtn){
-				//Disabling delete button
+				//enabling delete button
 			 	deleteBtn.setDisabled(false);
 			 }
 			 if(duplicateBtn){
-					//Disabling duplicate button
+				//enabling duplicate button
 				 duplicateBtn.setDisabled(false);
+			 }
+			 if(copyBtn){
+				//enabling copy button
+				 copyBtn.setDisabled(false);
 			 }
 		 }
 		 
@@ -94,13 +106,19 @@ Ext.define('CapsPay.util.CommonToolbarFn',{
 		 	var deleteBtn=Ext.ComponentQuery.query('button[text="Delete"]',formObj)[0];
 		 	//Searching the duplicate button
 		 	var duplicateBtn=Ext.ComponentQuery.query('button[text="Duplicate"]',formObj)[0];
+		 	//Searching the copy button
+		 	var copyBtn=Ext.ComponentQuery.query('button[text="Copy"]',formObj)[0];
 			 if(deleteBtn){
 				//Disabling delete button
 			 	deleteBtn.setDisabled(true);
 			 }
 			 if(duplicateBtn){
-					//Disabling duplicate button
+				//Disabling duplicate button
 				 duplicateBtn.setDisabled(true);
+			 }
+			 if(copyBtn){
+				//Disabling copy button
+				 copyBtn.setDisabled(true);
 			 }
 		 }
 		 
@@ -124,7 +142,7 @@ Ext.define('CapsPay.util.CommonToolbarFn',{
 	 },
 	 
 	 /*function is called to save/delete/update/duplicate the form*/
-	 submitForm:function(tbBtn,operation,operationMsg,successMsg){
+	 submitForm:function(tbBtn,operation,operationMsg,successMsg,formValues){
 		 var me=this;
 		 //getting grid object
 		 var grid=this.getObj(tbBtn,'grid');
@@ -137,15 +155,21 @@ Ext.define('CapsPay.util.CommonToolbarFn',{
 		 }
 		 //get model of grid store
 		 var model=grid.getStore().getModel().create();
-		 if(operation==Helper.DELETE_OPERATION){
+		 
+		 if(operation==Helper.DELETE_OPERATION){ //delete operation
 			 basicForm.getRecord().set('deleted',1);
 			 var rec=basicForm.getRecord();
 			 basicForm.setValues(rec.data);
 		 }
-		 else if(operation==Helper.DUPLICATE_OPERATION){
+		 else if(operation==Helper.DUPLICATE_OPERATION){ //duplicate operation
 			 var values=basicForm.getValues();
+			 //setting the id which shows we are going to insert  new record in db table
 			 values.id=null;
 			 basicForm.setValues(values);
+		 }
+		 else if(operation==Helper.COPY_OPERATION){ //copy operation
+			 if(formValues != null)
+			 basicForm.setValues(formValues);
 		 }
 		 else{
 			//model.set('deleted','0');
