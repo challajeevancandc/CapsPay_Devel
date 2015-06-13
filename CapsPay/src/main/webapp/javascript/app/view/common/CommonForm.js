@@ -14,8 +14,8 @@ Ext.define('CapsPay.view.common.CommonForm',{
 	isSaveBtn:true,
 	isDeleteBtn:true,
 	isRefreshBtn:true,
-	isDuplicateBtn:true,
-	isCopyBtn:true,
+	isDuplicateBtn:false,
+	isCopyBtn:false,
 	parentContainerOfToolBar:null,
 	initComponent:function(){
 		var me=this;
