@@ -11,8 +11,15 @@ import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.capspay.dto.common.ResponseList;
+import com.capspay.dto.setup.ContractDto;
 import com.capspay.dto.system.LookupDto;
 import com.capspay.service.common.CommonService;
+
+/**
+ * common controller is used to pupulate the  combos
+ * @author kshahu
+ *
+ */
 
 @RestController
 public class CommonController {
@@ -28,17 +35,17 @@ public class CommonController {
 	 * @return
 	 */
 		
-	@RequestMapping(value="/commonController/getComboList",method=RequestMethod.GET)
-	public @ResponseBody ResponseList getComboList()
+	@RequestMapping(value="/commonController/getLookupComboList",method=RequestMethod.GET)
+	public @ResponseBody ResponseList getLookupComboList()
 	{
 		ResponseList resultList=new ResponseList();
 		try {
-			logger.info("CommonController -> getComboList");
+			logger.info("CommonController -> getLookupComboList");
 			
-				List<LookupDto> contractTypeList = this.commonService.getComboList("CONTRACT-TYPE");
+				List<LookupDto> contractTypeList = this.commonService.getLookupComboList("CONTRACT-TYPE");
 				List<LookupDto> timeRoundingDayMinsList,timeRoundingPunchMinsList;
-				timeRoundingDayMinsList=timeRoundingPunchMinsList= this.commonService.getComboList("TIME-ROUNDING-NUMBER");
-				List<LookupDto> otRoundingMinsList = this.commonService.getComboList("OT-ROUNDING-NUMBER");
+				timeRoundingDayMinsList=timeRoundingPunchMinsList= this.commonService.getLookupComboList("TIME-ROUNDING-NUMBER");
+				List<LookupDto> otRoundingMinsList = this.commonService.getLookupComboList("OT-ROUNDING-NUMBER");
 				
 				//Modifying the description value of OT Rounding Times
 				for (LookupDto lookupDto : otRoundingMinsList) {
@@ -78,7 +85,7 @@ public class CommonController {
 		List<LookupDto> contractTypeList=null;
 		try {
 			logger.info("CommonController -> getContractTypeList");
-			contractTypeList = this.commonService.getComboList("CONTRACT-TYPE");
+			contractTypeList = this.commonService.getLookupComboList("CONTRACT-TYPE");
 		} 
 		catch (Exception e) {
 		}
@@ -98,7 +105,7 @@ public class CommonController {
 		List<LookupDto> timeRoundingDayMinsList=null;
 		try {
 			logger.info("CommonController -> getTimeRoundingDayMinsList");
-			timeRoundingDayMinsList = this.commonService.getComboList("TIME-ROUNDING-NUMBER");
+			timeRoundingDayMinsList = this.commonService.getLookupComboList("TIME-ROUNDING-NUMBER");
 			//Modifying the description value of Time Rounding Day Mins List
 			for (LookupDto lookupDto : timeRoundingDayMinsList) {
 				lookupDto.setDescription(lookupDto.getValue()+" - "+lookupDto.getDescription());
@@ -122,7 +129,7 @@ public class CommonController {
 		List<LookupDto> timeRoundingPunchMinsList=null;
 		try {
 			logger.info("CommonController -> getTimeRoundingPunchMinsList");
-			timeRoundingPunchMinsList = this.commonService.getComboList("TIME-ROUNDING-NUMBER");
+			timeRoundingPunchMinsList = this.commonService.getLookupComboList("TIME-ROUNDING-NUMBER");
 			//Modifying the description value of Time Rounding Punch Mins List
 			for (LookupDto lookupDto : timeRoundingPunchMinsList) {
 				lookupDto.setDescription(lookupDto.getValue()+" - "+lookupDto.getDescription());
@@ -146,7 +153,7 @@ public class CommonController {
 		List<LookupDto> otRoundingMinsList=null;
 		try {
 			logger.info("CommonController -> getOtRoundingMinsList");
-			otRoundingMinsList = this.commonService.getComboList("OT-ROUNDING-NUMBER");
+			otRoundingMinsList = this.commonService.getLookupComboList("OT-ROUNDING-NUMBER");
 			//Modifying the description value of OT Rounding Times
 			for (LookupDto lookupDto : otRoundingMinsList) {
 				lookupDto.setDescription(lookupDto.getValue()+" - "+lookupDto.getDescription());
@@ -156,6 +163,26 @@ public class CommonController {
 		}
 		
 		return otRoundingMinsList;
+	}
+	
+	/**
+	 * this return all contracts list 
+	 * @author kshahu
+	 * @return
+	 */
+	
+	@RequestMapping(value="/commonController/getContractsList",method=RequestMethod.GET)
+	public @ResponseBody List<ContractDto> getContractsList(String filterParam)
+	{
+		List<ContractDto> contractList=null;
+		try {
+			logger.info("CommonController -> getContractsList");
+			contractList = this.commonService.getContractsList(filterParam);
+		} 
+		catch (Exception e) {
+		}
+		
+		return contractList;
 	}
 	
 	public void setCommonService(CommonService commonService) {
