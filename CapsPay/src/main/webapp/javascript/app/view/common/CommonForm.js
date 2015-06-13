@@ -15,6 +15,7 @@ Ext.define('CapsPay.view.common.CommonForm',{
 	isDeleteBtn:true,
 	isRefreshBtn:true,
 	isDuplicateBtn:true,
+	isCopyBtn:true,
 	parentContainerOfToolBar:null,
 	initComponent:function(){
 		var me=this;
@@ -24,7 +25,7 @@ Ext.define('CapsPay.view.common.CommonForm',{
 				{
 					xtype:'button',
 					text:'Clear',
-					handler:'onTbClearBtnClick'
+					handler:'onClearBtnClick'
 				}	
 			);
 		}
@@ -34,7 +35,7 @@ Ext.define('CapsPay.view.common.CommonForm',{
 						xtype:'button',
 						text:'Save',
 						iconCls:'save-icon',
-						handler:'onTbSaveBtnClick'
+						handler:'onSaveBtnClick'
 					}	
 				);
 		}
@@ -45,7 +46,7 @@ Ext.define('CapsPay.view.common.CommonForm',{
 						text:'Delete',
 						iconCls:'delete-icon',
 						disabled:true,
-						handler:'onTbDeleteBtnClick'
+						handler:'onDeleteBtnClick'
 					}	
 				);
 		}
@@ -56,9 +57,19 @@ Ext.define('CapsPay.view.common.CommonForm',{
 						text:'Duplicate',
 						disabled:true,
 						//iconCls:'save-icon',
-						handler:'onTbDuplicateBtnClick'
+						handler:'onDuplicateBtnClick'
 					}	
 				);
+		}
+		 if(me.isCopyBtn){
+				tbarItems.push(
+						{
+							xtype:'button',
+							text:'Copy',
+							disabled:true,
+							handler:'onCopyBtnClick'
+						}	
+					);
 		}
 		 if(me.isRefreshBtn){
 			tbarItems.push(
@@ -66,7 +77,7 @@ Ext.define('CapsPay.view.common.CommonForm',{
 						xtype:'button',
 						text:'Refresh',
 						iconCls:'refresh-icon',
-						handler:'onTbRefreshBtnClick'
+						handler:'onRefreshBtnClick'
 					}	
 				);
 		}
