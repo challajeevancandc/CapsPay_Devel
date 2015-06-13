@@ -192,6 +192,7 @@ Ext.define('CapsPay.view.setup.contracts.ContractsDetail',{
 			collapsible:true,
 			hideCollapseTool:true,
 			header:false,
+			isDuplicateBtn:false,
 			reference:'setupcontractsform'
 		}
        

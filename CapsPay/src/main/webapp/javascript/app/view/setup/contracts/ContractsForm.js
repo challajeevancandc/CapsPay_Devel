@@ -14,6 +14,7 @@ Ext.define('CapsPay.view.setup.contracts.ContractsForm',{
 		align:'stretch',
 		pack:'start'
 	},
+	
 	items:[
 			{
 				xtype:'textfield',
@@ -38,6 +39,7 @@ Ext.define('CapsPay.view.setup.contracts.ContractsForm',{
 				allowBlank:false,
 				labelWidth:180,
 				name:'contractName',
+				reference:'contractName',
 				anchor:'70%'
 	       },
 	       {
@@ -46,12 +48,18 @@ Ext.define('CapsPay.view.setup.contracts.ContractsForm',{
 	    	   allowBlank:false,
 	    	   labelWidth:180,
 	    	   name:'description',
+	    	   reference:'description',
 	    	   anchor:'70%'
 	       },
 	       {
 	    	   xtype:'panel',
 	    	   anchor:'70%',
 	    	   layout:'column',
+	    	   defaults:{
+	    			 xtype:'checkbox',
+	    			 inputValue:1,
+	    		     uncheckedValue:0
+	    		},
 	    	   border:false,
 	    	   items:[{
 	    		   columnWidth:.5,
@@ -62,7 +70,10 @@ Ext.define('CapsPay.view.setup.contracts.ContractsForm',{
 	    				pack:'start'
 	    		   },
 	    		   defaults:{
-	    			   labelWidth:180
+	    			   labelWidth:180,
+	    			   xtype:'checkbox',
+		    		   inputValue:1,
+		    		   uncheckedValue:0
 	    		   },
 	    		   items:[{
 	    			   xtype:'app-commoncombo',
@@ -152,7 +163,10 @@ Ext.define('CapsPay.view.setup.contracts.ContractsForm',{
 	    		   },
 	    		   margin:'0 0 0 10',
 	    		   defaults:{
-	    			   labelWidth:230
+	    			   labelWidth:230,
+	    			   xtype:'checkbox',
+		    		   inputValue:1,
+		    		   uncheckedValue:0
 	    		   },
 	    		   items:[
 	    		          {
@@ -164,6 +178,7 @@ Ext.define('CapsPay.view.setup.contracts.ContractsForm',{
 	    		        	   xtype:'checkbox',
 		   	    			   fieldLabel:'Half Day Allowed',
 		   	    			   inputValue:1,
+		   	    			   unCheckedValue:0,
 		   	    			   checked:true,
 		   	    			   name:'isHalfDayAllowed' 
 	    		          },
