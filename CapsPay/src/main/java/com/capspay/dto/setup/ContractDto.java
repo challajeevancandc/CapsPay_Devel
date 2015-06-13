@@ -25,20 +25,20 @@ public class ContractDto implements Serializable {
 	private String travelHoursMin;
 	private String travelHoursMax;
 	private String amContractType;
-	private Integer prevWkConsecDays;
-	private Integer sundayIsDay7;
-	private Integer calcFringes;
-	private Integer doesNotRequireHireLocations;
-	private Integer sameBumpOnPremiumDays;
-	private Integer ndbAllowed;
-	private Integer isHalfDayAllowed;
-	private Integer isForcePremOtBased10;
-	private Integer isHideDriveTime;
-	private Integer isNonUnion;
-	private Integer updateCount;
+	private Integer prevWkConsecDays = 0;
+	private Integer sundayIsDay7 = 0;
+	private Integer calcFringes = 0;
+	private Integer doesNotRequireHireLocations = 0;
+	private Integer sameBumpOnPremiumDays = 0;
+	private Integer ndbAllowed = 0;
+	private Integer isHalfDayAllowed = 0;
+	private Integer isForcePremOtBased10 = 0;
+	private Integer isHideDriveTime = 0;
+	private Integer isNonUnion = 0;
+	private Integer updateCount = 0;
 	private Date updateDateTime;
 	private Long updateUser;
-	private Integer deleted;
+	private Integer deleted = 0;
 	
 	public Long getId() {
 		return id;
@@ -188,6 +188,12 @@ public class ContractDto implements Serializable {
 		return deleted;
 	}
 	public void setDeleted(Integer deleted) {
-		this.deleted = deleted;
+		if(deleted == null){
+			this.deleted = 0;
+		}
+		else
+		{
+			this.deleted = deleted;
+		}
 	}
 }
