@@ -1,14 +1,15 @@
 /**
- * This class is the view model for the overtime detail view  of the application.
+ * This class is the view model for the client detail view  of the application.
+ * @author kshahu
  */
 Ext.define('CapsPay.view.client.clients.ClientsDetailsModel', {
     extend: 'Ext.app.ViewModel',
-    requires:['CapsPay.model.ClientsModel'],
+    requires:['CapsPay.model.client.Clients'],
     alias: 'viewmodel.clientsviewmodel',
 	stores:{
-		/*OT Rules store declaration*/
+		/*Clients store declaration*/
 		clientsList:{
-			model:'CapsPay.model.ClientsModel',
+			model:'CapsPay.model.client.Clients',
 			 autoLoad: true,
 			 proxy: {
 		            type: 'ajax',
