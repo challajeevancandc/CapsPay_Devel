@@ -1,0 +1,45 @@
+package com.capspay.dao.common.impl;
+
+import java.util.List;
+
+import org.hibernate.SessionFactory;
+import org.hibernate.criterion.Order;
+import org.hibernate.criterion.Restrictions;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Repository;
+
+import com.capspay.dao.common.CommonDao;
+import com.capspay.model.setup.Contract;
+import com.capspay.model.system.Lookup;
+
+@Repository
+public class CommonDaoImpl implements CommonDao {
+	
+	@Autowired
+	private SessionFactory sessionFactory;
+
+	@Override
+	@SuppressWarnings("unchecked")
+	public List<Contract> getContractList(String filterParam) {
+		return (List<Contract>) this.sessionFactory.getCurrentSession().createCriteria(Contract.class).add(Restrictions.ne("deleted", 1)).addOrder(Order.asc("contractName")).addOrder(Order.asc("description")).list();
+	}
+		
+	/**
+	 * This is common code to get the list of values of lookup table for combo field based upon some filter criteria
+	 * @author  kshahu
+	 */
+		
+	@Override
+	@SuppressWarnings("unchecked")
+	public List<Lookup> getLookupComboList(String filterParam)
+	{
+		return (List<Lookup>) this.sessionFactory.getCurrentSession().createCriteria(Lookup.class).add(Restrictions.ne("deleted", 1)).add(Restrictions.eq("lookupName", filterParam)).addOrder(Order.asc("lookupName")).addOrder(Order.asc("value")).list();	
+	}
+	
+	public void setSessionFactory(SessionFactory sessionFactory) {
+		this.sessionFactory = sessionFactory;
+	}
+
+	
+
+}
