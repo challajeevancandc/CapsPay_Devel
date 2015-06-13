@@ -34,7 +34,7 @@ Ext.define('CapsPay.Application', {
               'CapsPay.view.rules.mealpenalty.mprules.MPRulesDetail',
               /*System views*/
               'CapsPay.view.system.lookuptbl.LookUpTblDetail',
-              'CapsPay.view.system.hireloc.HireLocDetail',
+              'CapsPay.view.system.hirelocation.HireLocationDetail',
               'CapsPay.view.system.location.LocationDetail',
               'CapsPay.view.system.expdefinitions.ExpDefinitionDetail',
               'CapsPay.view.system.stateminwages.StateMinWageDetail',
