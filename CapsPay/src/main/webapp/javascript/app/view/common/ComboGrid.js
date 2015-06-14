@@ -14,6 +14,8 @@ Ext.define('CapsPay.view.common.ComboGrid',{
 	comboStoreName:'{Dummy}',
 	comboWidth:'50%',
 	comboEmptyText:'Select...',
+	valueField:'id',
+	displayField:'value',
 	//minChars:2,
 	searchTbPos:'top',
 	initComponent:function(){
@@ -29,8 +31,8 @@ Ext.define('CapsPay.view.common.ComboGrid',{
 			}
 			tb.add({
 				 xtype:'combo',
-				 valueField:'id',
-				 displayField:'value',
+				 valueField:me.valueField,
+				 displayField:me.displayField,
 				 fieldLabel:me.comboText,
 				 width:me.comboWidth,
 				 emptyText:me.comboEmptyText,
