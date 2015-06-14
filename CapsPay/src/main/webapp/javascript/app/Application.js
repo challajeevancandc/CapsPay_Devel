@@ -49,7 +49,10 @@ Ext.define('CapsPay.Application', {
               'CapsPay.view.system.paytypemapping.PayTypeMappingDetail',
               'CapsPay.view.system.systemprinters.SystemPrinterDetail',
               /* setup views*/
-              'CapsPay.view.setup.contracts.ContractsDetail'
+              'CapsPay.view.setup.contracts.ContractsDetail',
+              'CapsPay.view.setup.offices.OfficeDetail',
+              'CapsPay.view.setup.contracthirelocations.ContractHireLocationDetail',
+              'CapsPay.view.setup.contractworklocations.ContractWorkLocationDetail'
               ],
     stores: [
         // TODO: add global / shared stores here
