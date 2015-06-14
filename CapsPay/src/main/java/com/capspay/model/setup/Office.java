@@ -1,0 +1,244 @@
+package com.capspay.model.setup;
+
+import java.io.Serializable;
+import java.util.Date;
+
+import javax.persistence.Column;
+import javax.persistence.Entity;
+import javax.persistence.GeneratedValue;
+import javax.persistence.GenerationType;
+import javax.persistence.Id;
+import javax.persistence.Table;
+
+/**
+ * model for set up office
+ * @author kshahu
+ *
+ */
+
+@Entity
+@Table(name = "ax_office")
+public class Office implements Serializable {
+
+	private static final long serialVersionUID = -6510368946599596199L;
+	
+	@Id
+	@GeneratedValue(strategy=GenerationType.IDENTITY)
+	@Column(name = "idOffice")
+	private Long id;
+	
+	@Column(name = "Process_Center_Name")
+	private String officeName;
+	
+	@Column(name = "Addr_Line_1")
+	private String line1;
+	
+	@Column(name = "Addr_Line_2")
+	private String line2;
+	
+	@Column(name = "Addr_City")
+	private String city;
+	
+	@Column(name = "Addr_State")
+	private String state;
+	
+	@Column(name = "Addr_Zip")
+	private String zip;
+	
+	@Column(name = "Addr_Country")
+	private String country;
+	
+	@Column(name = "Deleted")
+	private Integer deleted = 0;
+	
+	@Column(name = "update_count")
+	private Integer updateCount = 0;
+	
+	@Column(name = "update_datetime")
+	private Date updateDateTime = new Date();
+	
+	@Column(name = "office_abrev")
+	private String officeAbrev;
+	
+	@Column(name = "phone")
+	private String phone;
+	
+	@Column(name = "fax")
+	private String fax;
+	
+	@Column(name = "email")
+	private String email;
+	
+	@Column(name = "is_virtual_office")
+	private Integer virtualOffice=0;
+	
+	@Column(name = "check_memo")
+	private String checkMemo;
+	
+	@Column(name = "update_user")
+	private Long updateUser;
+
+	public Long getId() {
+		return id;
+	}
+
+	public void setId(Long id) {
+		this.id = id;
+	}
+
+	public String getOfficeName() {
+		return officeName;
+	}
+
+	public void setOfficeName(String officeName) {
+		this.officeName = officeName;
+	}
+
+	public String getLine1() {
+		return line1;
+	}
+
+	public void setLine1(String line1) {
+		this.line1 = line1;
+	}
+
+	public String getLine2() {
+		return line2;
+	}
+
+	public void setLine2(String line2) {
+		this.line2 = line2;
+	}
+
+	public String getCity() {
+		return city;
+	}
+
+	public void setCity(String city) {
+		this.city = city;
+	}
+
+	public String getState() {
+		return state;
+	}
+
+	public void setState(String state) {
+		this.state = state;
+	}
+
+	public String getZip() {
+		return zip;
+	}
+
+	public void setZip(String zip) {
+		this.zip = zip;
+	}
+
+	public String getCountry() {
+		return country;
+	}
+
+	public void setCountry(String country) {
+		this.country = country;
+	}
+
+	public Integer getDeleted() {
+		return deleted;
+	}
+
+	public void setDeleted(Integer deleted) {
+		if(deleted == null){
+			this.deleted = 0;
+		}
+		else
+		{
+			this.deleted = deleted;
+		}
+	}
+
+	public Integer getUpdateCount() {
+		return updateCount;
+	}
+
+	public void setUpdateCount(Integer updateCount) {
+		if(updateCount == null){
+			this.updateCount=0;
+		}
+		else{
+			this.updateCount = updateCount+1;
+		}
+	}
+
+	public Date getUpdateDateTime() {
+		return updateDateTime;
+	}
+
+	public void setUpdateDateTime(Date updateDateTime) {
+		Date today = new Date();		
+		if(updateDateTime == null){
+			this.updateDateTime = today;
+		}
+		else
+		{
+			this.updateDateTime = updateDateTime;
+		}
+	}
+
+	public String getOfficeAbrev() {
+		return officeAbrev;
+	}
+
+	public void setOfficeAbrev(String officeAbrev) {
+		this.officeAbrev = officeAbrev;
+	}
+
+	public String getPhone() {
+		return phone;
+	}
+
+	public void setPhone(String phone) {
+		this.phone = phone;
+	}
+
+	public String getFax() {
+		return fax;
+	}
+
+	public void setFax(String fax) {
+		this.fax = fax;
+	}
+
+	public String getEmail() {
+		return email;
+	}
+
+	public void setEmail(String email) {
+		this.email = email;
+	}
+
+	public Integer getVirtualOffice() {
+		return virtualOffice;
+	}
+
+	public void setVirtualOffice(Integer virtualOffice) {
+		this.virtualOffice = virtualOffice;
+	}
+
+	public String getCheckMemo() {
+		return checkMemo;
+	}
+
+	public void setCheckMemo(String checkMemo) {
+		this.checkMemo = checkMemo;
+	}
+
+	public Long getUpdateUser() {
+		return updateUser;
+	}
+
+	public void setUpdateUser(Long updateUser) {
+		this.updateUser = updateUser;
+	}
+	
+
+}

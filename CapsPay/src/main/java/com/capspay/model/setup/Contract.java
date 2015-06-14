@@ -37,16 +37,16 @@ public class Contract implements Serializable {
 	private String contractType;
 	
 	@Column(name = "gold_time_supported")
-	private Integer goldTimeSupported;
+	private Integer goldTimeSupported = 0;
 	
 	@Column(name = "time_rounding_day_mins")
-	private Integer timeRoundingDayMins;
+	private Integer timeRoundingDayMins = 0;
 	
 	@Column(name = "time_rounding_punch_mins")
-	private Integer timeRoundingPunchMins;
+	private Integer timeRoundingPunchMins = 0;
 	
 	@Column(name = "ot_rounding_mins")
-	private Integer otRoundingMins;
+	private Integer otRoundingMins = 0;
 	
 	@Column(name = "travel_hours_min")
 	private String travelHoursMin;
@@ -55,49 +55,49 @@ public class Contract implements Serializable {
 	private String travelHoursMax;
 	
 	@Column(name = "am_contract_type")
-	private String amContractType;
+	private String amContractType ;
 	
 	@Column(name = "prev_wk_consec_days")
-	private Integer prevWkConsecDays;
+	private Integer prevWkConsecDays = 0;
 	
 	@Column(name = "sunday_is_day_7")
-	private Integer sundayIsDay7;
+	private Integer sundayIsDay7 = 0;
 	
 	@Column(name = "calc_fringes")
-	private Integer calcFringes;
+	private Integer calcFringes = 0;
 	
 	@Column(name = "does_not_require_hire_locations")
-	private Integer doesNotRequireHireLocations;
+	private Integer doesNotRequireHireLocations = 0;
 	
 	@Column(name = "same_bump_on_premium_day")
-	private Integer sameBumpOnPremiumDays;
+	private Integer sameBumpOnPremiumDays = 0;
 	
 	@Column(name = "ndb_allowed")
-	private Integer ndbAllowed;
+	private Integer ndbAllowed = 0;
 	
 	@Column(name = "is_half_day_allowed")
-	private Integer isHalfDayAllowed;
+	private Integer isHalfDayAllowed = 0;
 	
 	@Column(name = "is_force_prem_ot_based_10")
-	private Integer isForcePremOtBased10;
+	private Integer isForcePremOtBased10 = 0;
 	
 	@Column(name = "is_hide_drive_time")
-	private Integer isHideDriveTime;
+	private Integer isHideDriveTime = 0;
 	
 	@Column(name = "is_non_union")
-	private Integer isNonUnion;
+	private Integer isNonUnion = 0;
 	
 	@Column(name = "update_count")
-	private Integer updateCount;
+	private Integer updateCount = 0;
 	
 	@Column(name = "update_datetime")
-	private Date updateDateTime;
+	private Date updateDateTime = new Date();
 	
 	@Column(name = "update_user")
 	private Long updateUser;
 	
 	@Column(name = "Deleted")
-	private Integer deleted;
+	private Integer deleted = 0;
 
 	public Long getId() {
 		return id;
@@ -272,7 +272,12 @@ public class Contract implements Serializable {
 	}
 
 	public void setUpdateCount(Integer updateCount) {
-		this.updateCount = updateCount;
+		if(updateCount == null){
+			this.updateCount=0;
+		}
+		else{
+			this.updateCount = updateCount+1;
+		}
 	}
 
 	public Date getUpdateDateTime() {
@@ -280,7 +285,13 @@ public class Contract implements Serializable {
 	}
 
 	public void setUpdateDateTime(Date updateDateTime) {
-		this.updateDateTime = updateDateTime;
+		Date today = new Date();
+		if(updateDateTime == null){
+			this.updateDateTime =today;
+		}
+		else{
+			this.updateDateTime = updateDateTime;
+		}
 	}
 
 	public Long getUpdateUser() {
@@ -296,7 +307,13 @@ public class Contract implements Serializable {
 	}
 
 	public void setDeleted(Integer deleted) {
-		this.deleted = deleted;
+		if(deleted == null){
+			this.deleted =0;
+		}
+		else{
+			this.deleted = deleted;
+		}
+		
 	}
 	
 
