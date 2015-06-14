@@ -1,0 +1,49 @@
+package com.capspay.dao.setup.impl;
+
+import java.util.List;
+
+import org.hibernate.Session;
+import org.hibernate.SessionFactory;
+import org.hibernate.criterion.Order;
+import org.hibernate.criterion.Restrictions;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Repository;
+
+import com.capspay.dao.setup.OfficeDao;
+import com.capspay.model.setup.Office;
+
+/**
+ * DB layer for ax_office(offices) table
+ * @author kshahu
+ *
+ */
+
+@Repository
+public class OfficeDaoImpl implements OfficeDao {
+
+	@Autowired
+	private SessionFactory sessionFactory;
+	
+	
+	@Override
+	@SuppressWarnings("unchecked")
+	public List<Office> getOfficeList() {
+		return (List<Office>) this.sessionFactory.getCurrentSession().createCriteria(Office.class).add(Restrictions.ne("deleted", 1)).addOrder(Order.asc("officeAbrev")).list();
+	}
+
+	/**
+	 * saving or update office data to database .
+	 */ 
+	@Override
+	public void saveOrUpdateOffice(Office office) {
+		Session session = this.sessionFactory.getCurrentSession();
+		session.saveOrUpdate(office);
+
+	}
+	
+	public void setSessionFactory(SessionFactory sessionFactory) {
+		this.sessionFactory = sessionFactory;
+	}
+
+
+}
