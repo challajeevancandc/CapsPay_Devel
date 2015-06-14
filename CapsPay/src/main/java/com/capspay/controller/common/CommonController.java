@@ -11,8 +11,11 @@ import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.capspay.dto.common.ResponseList;
-import com.capspay.dto.setup.ContractDto;
 import com.capspay.dto.system.LookupDto;
+import com.capspay.model.common.Country;
+import com.capspay.model.common.State;
+import com.capspay.model.setup.Contract;
+import com.capspay.model.system.HireLocation;
 import com.capspay.service.common.CommonService;
 
 /**
@@ -171,7 +174,7 @@ public class CommonController {
 	 * @return
 	 */
 	
-	@RequestMapping(value="/commonController/getContractsList",method=RequestMethod.GET)
+	/*@RequestMapping(value="/commonController/getContractsList",method=RequestMethod.GET)
 	public @ResponseBody List<ContractDto> getContractsList(String filterParam)
 	{
 		List<ContractDto> contractList=null;
@@ -183,8 +186,83 @@ public class CommonController {
 		}
 		
 		return contractList;
+	}*/
+	
+	@RequestMapping(value="/commonController/getContractsList",method=RequestMethod.GET)
+	public @ResponseBody List<Contract> getContractsList(String filterParam)
+	{
+		List<Contract> contractList=null;
+		try {
+			logger.info("CommonController -> getContractsList");
+			contractList = this.commonService.getContractsList(filterParam);
+		} 
+		catch (Exception e) {
+		}
+		
+		return contractList;
 	}
 	
+	/**
+	 * this return all country list 
+	 * @author kshahu
+	 * @return
+	 */
+	
+	@RequestMapping(value="/commonController/getCountryList",method=RequestMethod.GET)
+	public @ResponseBody List<Country> getCountryList(String filterParam)
+	{
+		List<Country> countryList=null;
+		try {
+			logger.info("CommonController -> getCountryList");
+			countryList = this.commonService.getCountryList(filterParam);
+		} 
+		catch (Exception e) {
+		}
+		
+		return countryList;
+	}
+	
+	/**
+	 * this return all State list 
+	 * @author kshahu
+	 * @return
+	 */
+	
+	@RequestMapping(value="/commonController/getStateList",method=RequestMethod.GET)
+	public @ResponseBody List<State> getStateList(String filterParam)
+	{
+		List<State> stateList = null;
+		try {
+			logger.info("CommonController -> getStateList");
+			stateList = this.commonService.getStateList(filterParam);
+		} 
+		catch (Exception e) {
+		}
+		
+		return stateList;
+	}
+	
+	/**
+	 * this return all hire Location list 
+	 * @author kshahu
+	 * @return
+	 */
+	
+	@RequestMapping(value="/commonController/getHireLocationList",method=RequestMethod.GET)
+	public @ResponseBody List<HireLocation> getHireLocationList(String filterParam)
+	{
+		List<HireLocation> hireLocationList=null;
+		try {
+			logger.info("CommonController -> getHireLocationList");
+			hireLocationList = this.commonService.getHireLocationList(filterParam);
+		} 
+		catch (Exception e) {
+		}
+		
+		return hireLocationList;
+	}
+	
+		
 	public void setCommonService(CommonService commonService) {
 		this.commonService = commonService;
 	}
