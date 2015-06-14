@@ -9,7 +9,10 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Repository;
 
 import com.capspay.dao.common.CommonDao;
+import com.capspay.model.common.Country;
+import com.capspay.model.common.State;
 import com.capspay.model.setup.Contract;
+import com.capspay.model.system.HireLocation;
 import com.capspay.model.system.Lookup;
 
 @Repository
@@ -36,9 +39,46 @@ public class CommonDaoImpl implements CommonDao {
 		return (List<Lookup>) this.sessionFactory.getCurrentSession().createCriteria(Lookup.class).add(Restrictions.ne("deleted", 1)).add(Restrictions.eq("lookupName", filterParam)).addOrder(Order.asc("lookupName")).addOrder(Order.asc("value")).list();	
 	}
 	
+	/**
+	 * to get the all country list
+	 * @author kshahu
+	 */
+	
+	@Override
+	@SuppressWarnings("unchecked")
+	public List<Country> getCountryList(String filterParam) {
+		return (List<Country>) this.sessionFactory.getCurrentSession().createCriteria(Country.class).list();
+	}
+	
+	/**
+	 * to get the all hire location list
+	 * @author kshahu
+	 */
+	
+	@Override
+	@SuppressWarnings("unchecked")
+	public List<HireLocation> getHireLocationList(String filterParam) {
+		return (List<HireLocation>) this.sessionFactory.getCurrentSession().createCriteria(HireLocation.class).list();
+	}
+	
+	/**
+	 * to get the all state list
+	 * @author kshahu
+	 */
+	
+	@Override
+	@SuppressWarnings("unchecked")
+	public List<State> getStateList(String filterParam) {
+		return (List<State>) this.sessionFactory.getCurrentSession().createCriteria(State.class).list();
+	}
+	
 	public void setSessionFactory(SessionFactory sessionFactory) {
 		this.sessionFactory = sessionFactory;
 	}
+
+	
+
+	
 
 	
 
