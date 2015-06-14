@@ -2,10 +2,18 @@ package com.capspay.service.common;
 
 import java.util.List;
 
-import com.capspay.dto.setup.ContractDto;
 import com.capspay.dto.system.LookupDto;
+import com.capspay.model.common.Country;
+import com.capspay.model.common.State;
+import com.capspay.model.setup.Contract;
+import com.capspay.model.system.HireLocation;
 
 public interface CommonService {
 	List<LookupDto> getLookupComboList(String filterParam);
-	List<ContractDto> getContractsList(String filterParam);
+	/*List<ContractDto> getContractsList(String filterParam);*/
+	List<Contract> getContractsList(String filterParam);
+	List<Country> getCountryList(String filterParam);
+	List<State> getStateList(String filterParam);
+	List<HireLocation> getHireLocationList(String filterParam);
+	
 }

@@ -10,9 +10,11 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import com.capspay.dao.common.CommonDao;
-import com.capspay.dto.setup.ContractDto;
 import com.capspay.dto.system.LookupDto;
+import com.capspay.model.common.Country;
+import com.capspay.model.common.State;
 import com.capspay.model.setup.Contract;
+import com.capspay.model.system.HireLocation;
 import com.capspay.model.system.Lookup;
 import com.capspay.service.common.CommonService;
 
@@ -44,7 +46,7 @@ public class CommonServiceImpl implements CommonService {
 	
 	
 	
-	@Override
+	/*@Override
 	public List<ContractDto> getContractsList(String filterParam) {
 		List<Contract> contractsList = commonDao.getContractList(filterParam);
 		List<ContractDto> result = new ArrayList<ContractDto>();
@@ -54,12 +56,45 @@ public class CommonServiceImpl implements CommonService {
 			result.add(contractDto);
 		}
 		return result;
+	}*/
+	
+	@Override
+	public List<Contract> getContractsList(String filterParam) {
+		List<Contract> contractsList = commonDao.getContractList(filterParam);
+		return contractsList;
 	}
 
+	@Override
+	public List<Country> getCountryList(String filterParam) {
+		List<Country> countryList = commonDao.getCountryList(filterParam);
+		return countryList;
+	}
 
+	@Override
+	public List<HireLocation> getHireLocationList(String filterParam) {
+		List<HireLocation> hireLocationList = commonDao.getHireLocationList(filterParam);
+		return hireLocationList;
+	}
+
+	@Override
+	public List<State> getStateList(String filterParam) {
+		List<State> stateList = commonDao.getStateList(filterParam);
+		return stateList;
+	}
 
 	public void setCommonDao(CommonDao commonDao) {
 		this.commonDao = commonDao;
 	}
+
+
+
+	
+
+
+
+	
+
+
+	
 
 }
