@@ -1,5 +1,6 @@
 /**
  * This class is the view model for the hire location detail view of system section in admin app.
+ * @author kshahu
  */
 
 Ext.define('CapsPay.view.system.location.LocationDetailModel', {
