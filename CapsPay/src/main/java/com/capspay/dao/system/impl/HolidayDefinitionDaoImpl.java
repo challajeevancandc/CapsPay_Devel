@@ -1,0 +1,51 @@
+package com.capspay.dao.system.impl;
+
+import java.util.List;
+
+import org.hibernate.Session;
+import org.hibernate.SessionFactory;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Repository;
+
+import com.capspay.controller.system.HireLocationController;
+import com.capspay.dao.system.HolidayDefinitionDao;
+import com.capspay.model.system.HolidayDefinition;
+
+/**
+ * DB layer for the su_holiday_def
+ * 
+ * @author svangara
+ *
+ */
+@Repository
+public class HolidayDefinitionDaoImpl implements HolidayDefinitionDao {
+	private static final Logger logger = LoggerFactory
+			.getLogger(HolidayDefinitionDaoImpl.class);
+	@Autowired
+	private SessionFactory sessionFactory;
+
+	@Override
+	@SuppressWarnings("unchecked")
+	public List<HolidayDefinition> getAllHolidayDetails() {
+		return (List<HolidayDefinition>) this.sessionFactory
+				.getCurrentSession().createCriteria(HolidayDefinition.class)
+				.list();
+	}
+
+	/**
+	 * saving or update holiday definition data to database .
+	 */
+	@Override
+	public void addHolidayDefinition(HolidayDefinition holidayDefinition) {
+		logger.info("HolidayDefinitionDaoImpl -> addHolidayDefinition");
+		Session session = this.sessionFactory.getCurrentSession();
+		session.saveOrUpdate(holidayDefinition);
+	}
+
+	public void setSessionFactory(SessionFactory sessionFactory) {
+		this.sessionFactory = sessionFactory;
+	}
+
+}

@@ -1,0 +1,10 @@
+package com.capspay.dao.system;
+
+import java.util.List;
+
+import com.capspay.model.system.HolidayDefinition;
+
+public interface HolidayDefinitionDao {
+	List<HolidayDefinition> getAllHolidayDetails();
+	void addHolidayDefinition(HolidayDefinition holidayDefinition);
+}
