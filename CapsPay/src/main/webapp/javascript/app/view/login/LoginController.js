@@ -7,16 +7,6 @@
 Ext.define('CapsPay.view.login.LoginController', {
     extend: 'Ext.app.ViewController',
     alias: 'controller.login',
-
-   /* init: function(application) {
-        this.control({
-            "login form button#submit": {       
-                click: this.onButtonClickSubmit 
-                },
-            
-        });
-    },*/
-
     onLoginButtonClick: function(button, e, options) {
         var formPanel = this.lookupReference('loginform');
         var user = formPanel.down('textfield[name=userid]').getValue();
@@ -38,6 +28,8 @@ Ext.define('CapsPay.view.login.LoginController', {
     	    		me.getView().destroy();
     	        // Add the main view to the viewport
 	    	        Ext.widget('app-main');
+	    	    	//Display login user
+	    	    	Ext.ComponentQuery.query('#loggedInUserDisplayLbl')[0].setText(user);
     	      },
     	      failure: function(result, request) {
     	        Ext.Msg.alert('Error', 'Invalid Userid or password');
