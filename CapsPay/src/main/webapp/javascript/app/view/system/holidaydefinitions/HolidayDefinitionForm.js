@@ -26,8 +26,24 @@ Ext.define('CapsPay.view.system.holidaydefinitions.HolidayDefinitionForm',{
 			anchor:'40%',
 			maxLength:15,
 			hidden:true,
-			name:'idholidayDef'
+			name:'id'
 		   },
+		   {
+				fieldLabel:'Deleted',
+				anchor:'40%',
+				maxLength:15,
+				hidden:true,
+				value:'0',
+				name:'deleted'
+			   },
+			   {
+					fieldLabel:'Update Count',
+					anchor:'40%',
+					maxLength:15,
+					hidden:true,
+					value:'0',
+					name:'updateCount'
+				   },
 	       {
 			fieldLabel:'Holiday Code',
 			anchor:'25%',

@@ -42,7 +42,7 @@ Ext.define('CapsPay.view.system.holidaydefinitions.HolidayDefinitionDetail',{
         	},
         {
 			xtype:'holidaydefinitionform',
-			url:'',//CapsPay.util.Helper.getServicePath()+'Employees.json',
+			url:'holidayDefinitionController/addHolidayDefinition',
 			region:'south',
 			flex:1,
 			split: true,

@@ -13,7 +13,7 @@ Ext.define('CapsPay.view.system.holidaydefinitions.HolidayDefinitionDetailModel'
 			 autoLoad: true,
 			 proxy: {
 		            type: 'ajax',
-		            url:'holidayDefinitionController/getAllHolidayList',//CapsPay.util.Helper.getServicePath()+'Employees.json',
+		            url:'holidayDefinitionController/getAllHolidayList',
 		            reader: {
 		                type: 'json',
 		                rootProperty: 'd'
