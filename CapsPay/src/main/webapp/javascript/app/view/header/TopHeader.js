@@ -8,24 +8,25 @@ Ext.define('CapsPay.view.header.TopHeader',{
 	xtype:'app-topheader',
 	controller:'headerctrl',
 	items:[
-	{
-	    xtype: 'image',
-	    src:'../CapsPay/resources/images/logo.png',
-    	width:100,
-    	height:25
-	},
-	{
+{
+    xtype: 'image',
+    src:'../CapsPay/resources/images/logo.png',
+	width:100,
+	height:25
+},
+    {
 		xtype:'tbfill'	
 	},
 	{
 		xtype:'label',
 		cls:'fieldLbl',
-		text:'User : '
+		text:'Welcome : '
 	},
 	{
 		xtype:'label',
 		cls:'fieldLbl',
-		text:Ext.util.Format.ellipsis('svangara',25,false)
+		itemId:'loggedInUserDisplayLbl',
+		text:'userName'
 	},
 	{
 		xtype:'tbspacer',
