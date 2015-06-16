@@ -1,5 +1,6 @@
 package com.capspay.dao.system.impl;
 
+import java.io.Serializable;
 import java.util.List;
 
 import org.hibernate.Session;
@@ -31,10 +32,21 @@ public class HireLocationDaoImpl implements HireLocationDao {
 	 * saving or update lookup data to database .
 	 */ 
 	@Override
-	public void saveOrUpdateHireLocation(HireLocation hireLocation)
+	public HireLocation saveOrUpdateHireLocation(HireLocation hireLocation)
 	{
+		
+		Serializable idHireLocation = null;
 		Session session = this.sessionFactory.getCurrentSession();
-		session.saveOrUpdate(hireLocation);
+		// To update/delete hire location if hirelocation id is already exist
+		if (hireLocation.getId() != null) {
+			session.update(hireLocation);
+			idHireLocation = hireLocation.getId();
+		} else { // save hire location in case of new or copy
+			idHireLocation = session.save(hireLocation);
+		}
+		Object obj = session.get(HireLocation.class, idHireLocation);
+		HireLocation hireLocationObj = (HireLocation) obj;
+		return hireLocationObj;
 	}
 		
 	

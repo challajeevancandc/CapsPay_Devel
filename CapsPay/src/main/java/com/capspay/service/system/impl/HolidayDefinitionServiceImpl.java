@@ -1,7 +1,6 @@
 package com.capspay.service.system.impl;
 
 import java.util.ArrayList;
-import java.util.Date;
 import java.util.List;
 
 import org.slf4j.Logger;
@@ -11,7 +10,6 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import com.capspay.controller.system.HireLocationController;
 import com.capspay.dao.system.HolidayDefinitionDao;
 import com.capspay.dto.system.HolidayDefinitionDto;
 import com.capspay.model.system.HolidayDefinition;
@@ -26,9 +24,10 @@ import com.capspay.service.system.HolidayDefinitionService;
 @Service(value = "holidayDefinitionService")
 @Transactional
 public class HolidayDefinitionServiceImpl implements HolidayDefinitionService {
-	
+
 	private static final Logger logger = LoggerFactory
 			.getLogger(HolidayDefinitionServiceImpl.class);
+
 	@Autowired
 	HolidayDefinitionDao holidayDefinitionDao;
 
@@ -48,24 +47,21 @@ public class HolidayDefinitionServiceImpl implements HolidayDefinitionService {
 		}
 		return result;
 	}
-	
+
 	/**
 	 * adding Holiday Definition values to database.
 	 */
 	@Override
-	public void addHolidayDefinition(HolidayDefinitionDto holidayDefinitionDto) {
+	public HolidayDefinitionDto addHolidayDefinition(
+			HolidayDefinitionDto holidayDefinitionDto) {
 		logger.info("HolidayDefinitionServiceImpl -> addHolidayDefinition");
-		int updateCount = 0;
-		updateCount = (holidayDefinitionDto.getId() != null) ? (holidayDefinitionDto
-				.getUpdateCount() + 1) : 0;
-		holidayDefinitionDto.setUpdateCount(updateCount);
 		holidayDefinitionDto.setUpdateUser(8264L);
-		Date today = new Date();
-		holidayDefinitionDto.setUpdateDateTime(today);
 		HolidayDefinition holidayDefinition = new HolidayDefinition();
 		BeanUtils.copyProperties(holidayDefinitionDto, holidayDefinition);
-		this.holidayDefinitionDao.addHolidayDefinition(holidayDefinition);
-
+		holidayDefinition = this.holidayDefinitionDao
+				.addHolidayDefinition(holidayDefinition);
+		BeanUtils.copyProperties(holidayDefinition, holidayDefinitionDto);
+		return holidayDefinitionDto;
 	}
 
 	public void setHolidayDefinitionDao(

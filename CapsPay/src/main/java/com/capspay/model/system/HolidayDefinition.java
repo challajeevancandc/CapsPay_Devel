@@ -14,37 +14,36 @@ import javax.persistence.Table;
 @Table(name = "su_holiday_def")
 public class HolidayDefinition implements Serializable {
 	private static final long serialVersionUID = -4562945954549137454L;
-	
+
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
 	@Column(name = "idHoliday_def")
 	private Long id;
-	
+
 	@Column(name = "holiday_code")
 	private String holidayCode;
-	
+
 	@Column(name = "holiday_name")
 	private String holidayName;
-	
+
 	@Column(name = "holiday_order")
 	private String holidayOrder;
-	
+
 	@Column(name = "holiday_group")
 	private String holidayGroup;
-	
+
 	@Column(name = "Deleted")
-	private Integer deleted;
-	
+	private Integer deleted = 0;
+
 	@Column(name = "update_count")
-	private Integer updateCount;
-	
+	private Integer updateCount = 0;
+
 	@Column(name = "update_datetime")
-	private Date updateDateTime;
-	
+	private Date updateDateTime = new Date();
+
 	@Column(name = "update_user")
 	private Long updateUser;
 
-	
 	public Long getId() {
 		return id;
 	}
@@ -90,7 +89,12 @@ public class HolidayDefinition implements Serializable {
 	}
 
 	public void setDeleted(Integer deleted) {
-		this.deleted = deleted;
+		if (deleted == null) {
+			this.deleted = 0;
+		} else {
+			this.deleted = deleted;
+		}
+
 	}
 
 	public Integer getUpdateCount() {
@@ -98,7 +102,11 @@ public class HolidayDefinition implements Serializable {
 	}
 
 	public void setUpdateCount(Integer updateCount) {
-		this.updateCount = updateCount;
+		if (updateCount == null) {
+			this.updateCount = 0;
+		} else {
+			this.updateCount = updateCount + 1;
+		}
 	}
 
 	public Date getUpdateDateTime() {
@@ -106,7 +114,11 @@ public class HolidayDefinition implements Serializable {
 	}
 
 	public void setUpdateDateTime(Date updateDateTime) {
-		this.updateDateTime = updateDateTime;
+		if (updateDateTime == null) {
+			this.updateDateTime = new Date();
+		} else {
+			this.updateDateTime = updateDateTime;
+		}
 	}
 
 	public Long getUpdateUser() {

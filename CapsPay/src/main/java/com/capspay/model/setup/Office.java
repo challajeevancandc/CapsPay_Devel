@@ -12,6 +12,7 @@ import javax.persistence.Table;
 
 /**
  * model for set up office
+ * 
  * @author kshahu
  *
  */
@@ -21,60 +22,60 @@ import javax.persistence.Table;
 public class Office implements Serializable {
 
 	private static final long serialVersionUID = -6510368946599596199L;
-	
+
 	@Id
-	@GeneratedValue(strategy=GenerationType.IDENTITY)
+	@GeneratedValue(strategy = GenerationType.IDENTITY)
 	@Column(name = "idOffice")
 	private Long id;
-	
+
 	@Column(name = "Process_Center_Name")
 	private String officeName;
-	
+
 	@Column(name = "Addr_Line_1")
 	private String line1;
-	
+
 	@Column(name = "Addr_Line_2")
 	private String line2;
-	
+
 	@Column(name = "Addr_City")
 	private String city;
-	
+
 	@Column(name = "Addr_State")
 	private String state;
-	
+
 	@Column(name = "Addr_Zip")
 	private String zip;
-	
+
 	@Column(name = "Addr_Country")
 	private String country;
-	
+
 	@Column(name = "Deleted")
 	private Integer deleted = 0;
-	
+
 	@Column(name = "update_count")
 	private Integer updateCount = 0;
-	
+
 	@Column(name = "update_datetime")
 	private Date updateDateTime = new Date();
-	
+
 	@Column(name = "office_abrev")
 	private String officeAbrev;
-	
+
 	@Column(name = "phone")
 	private String phone;
-	
+
 	@Column(name = "fax")
 	private String fax;
-	
+
 	@Column(name = "email")
 	private String email;
-	
+
 	@Column(name = "is_virtual_office")
-	private Integer virtualOffice=0;
-	
+	private Integer virtualOffice = 0;
+
 	@Column(name = "check_memo")
 	private String checkMemo;
-	
+
 	@Column(name = "update_user")
 	private Long updateUser;
 
@@ -147,11 +148,9 @@ public class Office implements Serializable {
 	}
 
 	public void setDeleted(Integer deleted) {
-		if(deleted == null){
+		if (deleted == null) {
 			this.deleted = 0;
-		}
-		else
-		{
+		} else {
 			this.deleted = deleted;
 		}
 	}
@@ -161,11 +160,10 @@ public class Office implements Serializable {
 	}
 
 	public void setUpdateCount(Integer updateCount) {
-		if(updateCount == null){
-			this.updateCount=0;
-		}
-		else{
-			this.updateCount = updateCount+1;
+		if (updateCount == null) {
+			this.updateCount = 0;
+		} else {
+			this.updateCount = updateCount + 1;
 		}
 	}
 
@@ -174,12 +172,10 @@ public class Office implements Serializable {
 	}
 
 	public void setUpdateDateTime(Date updateDateTime) {
-		Date today = new Date();		
-		if(updateDateTime == null){
+		Date today = new Date();
+		if (updateDateTime == null) {
 			this.updateDateTime = today;
-		}
-		else
-		{
+		} else {
 			this.updateDateTime = updateDateTime;
 		}
 	}
@@ -239,6 +235,5 @@ public class Office implements Serializable {
 	public void setUpdateUser(Long updateUser) {
 		this.updateUser = updateUser;
 	}
-	
 
 }

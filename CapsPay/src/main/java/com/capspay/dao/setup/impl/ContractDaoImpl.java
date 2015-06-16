@@ -42,7 +42,6 @@ public class ContractDaoImpl implements ContractDao {
 	public Contract saveOrUpdateContract(Contract contract) {
 		Serializable idContract = null;
 		Session session = this.sessionFactory.getCurrentSession();
-		// session.saveOrUpdate(contract);
 		// To update/delete contract if contract id is already exist
 		if (contract.getId() != null) {
 			session.update(contract);
@@ -50,7 +49,6 @@ public class ContractDaoImpl implements ContractDao {
 		} else { // save contract in case of new or copy
 			idContract = session.save(contract);
 		}
-		// idContract=session.save(contract);
 		Object obj = session.get(Contract.class, idContract);
 		Contract contractObj = (Contract) obj;
 		return contractObj;

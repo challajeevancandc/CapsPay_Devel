@@ -11,54 +11,52 @@ import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.bind.annotation.RestController;
 
-import com.capspay.model.setup.Office;
+import com.capspay.dto.setup.OfficeDto;
 import com.capspay.service.setup.OfficeService;
-import com.capspay.utils.ApplicationConstants;
-import com.capspay.utils.ResponseMsg;
 
 /**
  * office controller for set up
+ * 
  * @author kshahu
  *
  */
 
 @RestController
 public class OfficeController {
-	private static final Logger logger = LoggerFactory.getLogger(OfficeController.class);
-	
+	private static final Logger logger = LoggerFactory
+			.getLogger(OfficeController.class);
+
 	@Autowired
 	private OfficeService officeService;
 
 	/**
 	 * get all office list of setup section
+	 * 
 	 * @return
 	 */
 	@RequestMapping(value = "/officeController/getOfficesList", method = RequestMethod.GET)
 	@ResponseBody
-	public List<Office> getOfficesList() {
+	public List<OfficeDto> getOfficesList() {
 		logger.info("officeController -> getOfficesList");
-		List<Office> officeList = officeService.getOfficesList();
+		List<OfficeDto> officeList = officeService.getOfficesList();
 		return officeList;
 	}
 
-	
-	//For adding/Updating/Deleting(means just update deleted column) ax_office(office) table data
+	// For adding/Updating/Deleting(means just update deleted column)
+	// ax_office(office) table data
 	@RequestMapping(value = "/officeController/saveOrUpdateOffice", method = RequestMethod.POST)
-	public @ResponseBody String saveOrUpdateOffice(@ModelAttribute Office office)
-	{	
-		String res="";
-		ResponseMsg resMsg=new ResponseMsg();
+	public @ResponseBody OfficeDto saveOrUpdateOffice(
+			@ModelAttribute OfficeDto officeDto) {
 		try {
 			logger.info("officeController -> saveOrUpdateOffice");
-			this.officeService.saveOrUpdateOffice(office);
-			res=resMsg.getJsonResponse(resMsg,ApplicationConstants.SUCCESS,ApplicationConstants.SAVE_MSG);
+			officeDto = this.officeService.saveOrUpdateOffice(officeDto);
+			officeDto.setSuccess(true);
+			return officeDto;
 		} catch (Exception e) {
-			res=resMsg.getJsonResponse(resMsg,ApplicationConstants.FAILURE,e.getMessage());
+			return officeDto;
 		}
-		
-		return res;
 	}
-	
+
 	public void setOfficeService(OfficeService officeService) {
 		this.officeService = officeService;
 	}

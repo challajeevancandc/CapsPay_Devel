@@ -12,7 +12,6 @@ import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.capspay.dto.setup.ContractDto;
-import com.capspay.utils.ResponseMsg;
 import com.capspay.service.setup.ContractsService;
 
 /**
@@ -50,20 +49,15 @@ public class ContractController {
 	@RequestMapping(value = "/contractController/saveOrUpdateContract", method = RequestMethod.POST, headers = "Accept=application/json")
 	public @ResponseBody ContractDto saveOrUpdateContract(
 			@ModelAttribute ContractDto contractDto) {
-		// String res="";
-		//ResponseMsg resMsg = new ResponseMsg();
 		try {
 			logger.info("ContractController -> saveOrUpdateContract");
-			ContractDto contract = this.contractService
+			contractDto = this.contractService
 					.saveOrUpdateContract(contractDto);
-			contract.setSuccess(true);
-			return contract;// this.contractService.saveOrUpdateContract(contractDto);
-			// res=resMsg.getJsonResponse(resMsg,ApplicationConstants.SUCCESS,ApplicationConstants.SAVE_MSG);
+			contractDto.setSuccess(true);
+			return contractDto;
 		} catch (Exception e) {
-			return contractDto;// resMsg.getJsonResponse(resMsg,ApplicationConstants.FAILURE,e.getMessage());
+			return contractDto;
 		}
-
-		// return res;
 	}
 
 	public void setContractService(ContractsService contractService) {

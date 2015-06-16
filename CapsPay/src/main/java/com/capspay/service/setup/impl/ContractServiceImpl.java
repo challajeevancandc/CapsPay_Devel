@@ -1,7 +1,6 @@
 package com.capspay.service.setup.impl;
 
 import java.util.ArrayList;
-import java.util.Date;
 import java.util.List;
 
 import javax.transaction.Transactional;
@@ -49,12 +48,7 @@ public class ContractServiceImpl implements ContractsService {
 	
 	@Override
 	public ContractDto saveOrUpdateContract(ContractDto contractDto) {
-		//int updateCount=0;
-		//updateCount=(contractDto.getId() != null)?(contractDto.getUpdateCount()+1):0;
-		//contractDto.setUpdateCount(updateCount);
 		contractDto.setUpdateUser(8264L);
-		/*Date today = new Date();
-		contractDto.setUpdateDateTime(today);*/
 		Contract contract = new Contract();
 		BeanUtils.copyProperties(contractDto, contract);
 		contract=this.contractDao.saveOrUpdateContract(contract);

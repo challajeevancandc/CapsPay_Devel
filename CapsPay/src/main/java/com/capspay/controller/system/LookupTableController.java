@@ -15,18 +15,20 @@ import com.capspay.dto.system.LookupDto;
 import com.capspay.service.system.LookupService;
 
 /**
- * This controller is used to perform CRUD operation on look up table. 
+ * This controller is used to perform CRUD operation on look up table.
+ * 
  * @author bpatil
  *
  */
 
 @RestController
 public class LookupTableController {
-	private static final Logger logger = LoggerFactory.getLogger(LookupTableController.class);
-	
+	private static final Logger logger = LoggerFactory
+			.getLogger(LookupTableController.class);
+
 	@Autowired
 	private LookupService lookupService;
-	
+
 	@RequestMapping(value = "/lookupController/getAllLookupValues", method = RequestMethod.GET)
 	@ResponseBody
 	public List<LookupDto> getAllLookupValues() {
@@ -35,27 +37,23 @@ public class LookupTableController {
 		return lookupDtos;
 	}
 
-	
-	//For adding/Updating/Deleting(means just update deleted column) LookUp table data
+	// For adding/Updating/Deleting(means just update deleted column) LookUp
+	// table data
 	@RequestMapping(value = "/lookupController/addLookupValue", method = RequestMethod.POST)
-	public @ResponseBody LookupDto addLookupForm(@ModelAttribute LookupDto lookupDto)
-	{	
+	public @ResponseBody LookupDto addLookupForm(
+			@ModelAttribute LookupDto lookupDto) {
 		try {
 			logger.info("LookupTableController -> addLookupForm");
-			lookupDto=this.lookupService.addLookupForm(lookupDto);
+			lookupDto = this.lookupService.addLookupForm(lookupDto);
 			lookupDto.setSuccess(true);
 			return lookupDto;
-			//res=resMsg.getJsonResponse(resMsg,ApplicationConstants.SUCCESS,ApplicationConstants.SAVE_MSG);
 		} catch (Exception e) {
-			//res=resMsg.getJsonResponse(resMsg,ApplicationConstants.FAILURE,e.getMessage());
 			return lookupDto;
 		}
 	}
-		
+
 	public void setLookupService(LookupService lookupService) {
 		this.lookupService = lookupService;
 	}
-	
+
 }
-
-

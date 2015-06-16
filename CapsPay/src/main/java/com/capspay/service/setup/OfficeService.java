@@ -2,10 +2,11 @@ package com.capspay.service.setup;
 
 import java.util.List;
 
-import com.capspay.model.setup.Office;
+import com.capspay.dto.setup.OfficeDto;
 
 public interface OfficeService {
 
-	List<Office> getOfficesList();
-	void saveOrUpdateOffice(Office office);
+	List<OfficeDto> getOfficesList();
+
+	OfficeDto saveOrUpdateOffice(OfficeDto officeDto);
 }

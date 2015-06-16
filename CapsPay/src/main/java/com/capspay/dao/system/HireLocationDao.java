@@ -4,5 +4,5 @@ import java.util.List;
 import com.capspay.model.system.*;
 public interface HireLocationDao {
 	List<HireLocation> getAllHireLocationsDetails();
-	void saveOrUpdateHireLocation(HireLocation hireLocation);
+	HireLocation saveOrUpdateHireLocation(HireLocation hireLocation);
 }

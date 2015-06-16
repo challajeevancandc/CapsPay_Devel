@@ -6,5 +6,5 @@ import com.capspay.model.system.HolidayDefinition;
 
 public interface HolidayDefinitionDao {
 	List<HolidayDefinition> getAllHolidayDetails();
-	void addHolidayDefinition(HolidayDefinition holidayDefinition);
+	HolidayDefinition addHolidayDefinition(HolidayDefinition holidayDefinition);
 }

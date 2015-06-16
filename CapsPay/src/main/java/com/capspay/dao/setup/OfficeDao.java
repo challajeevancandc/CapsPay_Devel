@@ -7,5 +7,6 @@ import com.capspay.model.setup.Office;
 public interface OfficeDao {
 
 	List<Office> getOfficeList();
-	void saveOrUpdateOffice(Office office);
+
+	Office saveOrUpdateOffice(Office office);
 }

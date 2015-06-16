@@ -6,5 +6,5 @@ import com.capspay.dto.system.HireLocationDto;;
 
 public interface HireLocationService {
 	List<HireLocationDto> getAllHireLocationsDetails();
-	void saveOrUpdateHireLocation(HireLocationDto hireLocationDto);
+	HireLocationDto saveOrUpdateHireLocation(HireLocationDto hireLocationDto);
 }

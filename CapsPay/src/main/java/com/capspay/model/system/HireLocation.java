@@ -13,87 +13,96 @@ import javax.persistence.Table;
 @Entity
 @Table(name = "su_union_jurisdiction")
 public class HireLocation implements Serializable {
-	
+
 	private static final long serialVersionUID = -8113413928059938016L;
 
 	@Id
-	@GeneratedValue(strategy  = GenerationType.IDENTITY)
+	@GeneratedValue(strategy = GenerationType.IDENTITY)
 	@Column(name = "idUnion_jurisdiction")
-	private	Long id;
-	
+	private Long id;
+
 	@Column(name = "uj_code")
-	private String	hireLocationCode;
-	
+	private String hireLocationCode;
+
 	@Column(name = "uj_name")
-	private String	hireLocationName;
-	
+	private String hireLocationName;
+
 	@Column(name = "deleted")
-	private Integer	deleted = 0;
-	
+	private Integer deleted = 0;
+
 	@Column(name = "update_count")
-	private Integer	updateCount = 0;
-	
+	private Integer updateCount = 0;
+
 	@Column(name = "update_datetime")
-	private Date	updateDateTime = new Date();
-	
+	private Date updateDateTime = new Date();
+
 	@Column(name = "update_user")
-	private	Long	updateUser;
-	
+	private Long updateUser;
+
 	public Long getId() {
 		return id;
 	}
+
 	public void setId(Long id) {
 		this.id = id;
 	}
+
 	public String getHireLocationCode() {
 		return hireLocationCode;
 	}
+
 	public void setHireLocationCode(String hireLocationCode) {
 		this.hireLocationCode = hireLocationCode;
 	}
+
 	public String getHireLocationName() {
 		return hireLocationName;
 	}
+
 	public void setHireLocationName(String hireLocationName) {
 		this.hireLocationName = hireLocationName;
 	}
+
 	public Integer getDeleted() {
 		return deleted;
 	}
+
 	public void setDeleted(Integer deleted) {
-		if(deleted == null){
+		if (deleted == null) {
 			this.deleted = 0;
-		}
-		else{
+		} else {
 			this.deleted = deleted;
 		}
 	}
+
 	public Integer getUpdateCount() {
 		return updateCount;
 	}
+
 	public void setUpdateCount(Integer updateCount) {
-		if(updateCount == null){
+		if (updateCount == null) {
 			this.updateCount = 0;
-		}
-		else{
-			this.updateCount = updateCount+1;
+		} else {
+			this.updateCount = updateCount + 1;
 		}
 	}
+
 	public Date getUpdateDateTime() {
 		return updateDateTime;
 	}
+
 	public void setUpdateDateTime(Date updateDateTime) {
-		Date today = new Date();
-		if(updateDateTime == null){
-			this.updateDateTime =today;
-		}
-		else{
+		if (updateDateTime == null) {
+			this.updateDateTime = new Date();
+		} else {
 			this.updateDateTime = updateDateTime;
 		}
 	}
+
 	public Long getUpdateUser() {
 		return updateUser;
 	}
+
 	public void setUpdateUser(Long updateUser) {
 		this.updateUser = updateUser;
 	}

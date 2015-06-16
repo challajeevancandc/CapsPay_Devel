@@ -1,5 +1,6 @@
 package com.capspay.dao.system.impl;
 
+import java.io.Serializable;
 import java.util.List;
 
 import org.hibernate.Session;
@@ -30,18 +31,31 @@ public class HolidayDefinitionDaoImpl implements HolidayDefinitionDao {
 	@SuppressWarnings("unchecked")
 	public List<HolidayDefinition> getAllHolidayDetails() {
 		return (List<HolidayDefinition>) this.sessionFactory
-				.getCurrentSession().createCriteria(HolidayDefinition.class).add(Restrictions.eq("deleted", 0))
-				.list();
+				.getCurrentSession().createCriteria(HolidayDefinition.class)
+				.add(Restrictions.eq("deleted", 0)).list();
 	}
 
 	/**
 	 * saving or update holiday definition data to database .
 	 */
 	@Override
-	public void addHolidayDefinition(HolidayDefinition holidayDefinition) {
+	public HolidayDefinition addHolidayDefinition(
+			HolidayDefinition holidayDefinition) {
 		logger.info("HolidayDefinitionDaoImpl -> addHolidayDefinition");
+
+		Serializable idHolidayDefinition = null;
 		Session session = this.sessionFactory.getCurrentSession();
-		session.saveOrUpdate(holidayDefinition);
+		// To update/delete holiday definition if holiday definition id is
+		// already exist
+		if (holidayDefinition.getId() != null) {
+			session.update(holidayDefinition);
+			idHolidayDefinition = holidayDefinition.getId();
+		} else { // save holiday definition in case of new or copy
+			idHolidayDefinition = session.save(holidayDefinition);
+		}
+		Object obj = session.get(HolidayDefinition.class, idHolidayDefinition);
+		HolidayDefinition holidayDefinitionObj = (HolidayDefinition) obj;
+		return holidayDefinitionObj;
 	}
 
 	public void setSessionFactory(SessionFactory sessionFactory) {
