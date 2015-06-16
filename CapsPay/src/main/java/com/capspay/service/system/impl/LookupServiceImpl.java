@@ -11,6 +11,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import com.capspay.dao.system.LookupDao;
 import com.capspay.dto.system.LookupDto;
+import com.capspay.model.setup.Contract;
 import com.capspay.model.system.Lookup;
 import com.capspay.service.system.LookupService;
 
@@ -46,18 +47,20 @@ public class LookupServiceImpl implements LookupService {
 	 * adding lookup values to database.
 	 */
 	@Override
-	public void addLookupForm(LookupDto lookupDto)
+	public LookupDto addLookupForm(LookupDto lookupDto)
 	{
 		//lookupDto.setDeleted(0);
-		int updateCount=0;
+		/*int updateCount=0;
 		updateCount=(lookupDto.getId() != null)?(lookupDto.getUpdateCount()+1):0;
-		lookupDto.setUpdateCount(updateCount);
+		lookupDto.setUpdateCount(updateCount);*/
 		lookupDto.setUpdateUser(8264L);
-		Date today = new Date();
-		lookupDto.setUpdateDateTime(today);
+		/*Date today = new Date();
+		lookupDto.setUpdateDateTime(today);*/
 		Lookup lookup = new Lookup();
 		BeanUtils.copyProperties(lookupDto, lookup);
-		this.lookupDao.addLookupForm(lookup);
+		lookup=this.lookupDao.addLookupForm(lookup);
+		BeanUtils.copyProperties(lookup, lookupDto);
+		return lookupDto;		
 	}
 	
 	public void setLookupDao(LookupDao lookupDao) {

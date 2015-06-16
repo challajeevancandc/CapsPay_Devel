@@ -6,5 +6,5 @@ import com.capspay.dto.system.LookupDto;
 
 public interface LookupService {
 	List<LookupDto> getAllLookupDetails();
-	void addLookupForm(LookupDto lookupDto);
+	LookupDto addLookupForm(LookupDto lookupDto);
 }

@@ -13,8 +13,6 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.capspay.dto.system.LookupDto;
 import com.capspay.service.system.LookupService;
-import com.capspay.utils.ApplicationConstants;
-import com.capspay.utils.ResponseMsg;
 
 /**
  * This controller is used to perform CRUD operation on look up table. 
@@ -40,19 +38,18 @@ public class LookupTableController {
 	
 	//For adding/Updating/Deleting(means just update deleted column) LookUp table data
 	@RequestMapping(value = "/lookupController/addLookupValue", method = RequestMethod.POST)
-	public @ResponseBody String addLookupForm(@ModelAttribute LookupDto lookupDto)
+	public @ResponseBody LookupDto addLookupForm(@ModelAttribute LookupDto lookupDto)
 	{	
-		String res="";
-		ResponseMsg resMsg=new ResponseMsg();
 		try {
 			logger.info("LookupTableController -> addLookupForm");
-			this.lookupService.addLookupForm(lookupDto);
-			res=resMsg.getJsonResponse(resMsg,ApplicationConstants.SUCCESS,ApplicationConstants.SAVE_MSG);
+			lookupDto=this.lookupService.addLookupForm(lookupDto);
+			lookupDto.setSuccess(true);
+			return lookupDto;
+			//res=resMsg.getJsonResponse(resMsg,ApplicationConstants.SUCCESS,ApplicationConstants.SAVE_MSG);
 		} catch (Exception e) {
-			res=resMsg.getJsonResponse(resMsg,ApplicationConstants.FAILURE,e.getMessage());
+			//res=resMsg.getJsonResponse(resMsg,ApplicationConstants.FAILURE,e.getMessage());
+			return lookupDto;
 		}
-		
-		return res;
 	}
 		
 	public void setLookupService(LookupService lookupService) {
