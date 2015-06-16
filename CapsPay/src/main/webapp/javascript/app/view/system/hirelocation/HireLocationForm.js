@@ -3,50 +3,51 @@
  * @author kshahu
  */
 
-Ext.define('CapsPay.view.system.hirelocation.HireLocationForm',{
-	extend:'CapsPay.view.common.CommonForm',
-	requires:['CapsPay.view.common.CommonForm'],
-	xtype:'hirelocationform',
-	isDuplicateBtn:false,
-	autoScroll:true,
-	bodyPadding:10,
-	defaults:{
-		xtype:'textfield',
-		layout:'anchor',
-		labelWidth:100
+Ext.define('CapsPay.view.system.hirelocation.HireLocationForm', {
+	extend : 'CapsPay.view.common.CommonForm',
+	requires : [ 'CapsPay.view.common.CommonForm' ],
+	xtype : 'hirelocationform',
+	isDuplicateBtn : false,
+	autoScroll : true,
+	bodyPadding : 10,
+	defaults : {
+		xtype : 'textfield',
+		layout : 'anchor',
+		labelWidth : 100
 	},
-	items:[
-	       {
-			fieldLabel:'IdUnionJurisdiction',
-			anchor:'40%',
-			hidden:true,
-			name:'id'
-		   },
-	       {
-			fieldLabel:'Code',
-			anchor:'40%',
-			maxLength:15,
-			allowBlank:false,
-			name:'hireLocationCode'
-	       },
-	       {
-	    	   fieldLabel:'Name',
-	    	   anchor:'60%',
-	    	   maxLength:45,
-	    	   allowBlank:false,
-	    	   name:'hireLocationName'
-	       },
-	       {
-           	fieldLabel:'UpdateCount',
-           	hidden:true,
-           	value:0,
-           	name:'updateCount'
-           },
-           {
-           	fieldLabel:'IsDeleted',
-           	hidden:true,
-           	value:0,
-           	name:'deleted'
-           }
-	       ]
+	items : [
+
+	/*hidden field is used to save/update/delete the form*/
+	{
+		fieldLabel : 'IdUnionJurisdiction',
+		anchor : '40%',
+		hidden : true,
+		name : 'id'
+	}, {
+		fieldLabel : 'UpdateCount',
+		hidden : true,
+		value : 0,
+		name : 'updateCount'
+	}, {
+		fieldLabel : 'IsDeleted',
+		hidden : true,
+		value : 0,
+		name : 'deleted'
+	},
+	/*end*/
+	{
+		fieldLabel : 'Code',
+		anchor : '40%',
+		maxLength : 15,
+		allowBlank : false,
+		name : 'hireLocationCode'
+	}, {
+		fieldLabel : 'Name',
+		anchor : '60%',
+		maxLength : 45,
+		allowBlank : false,
+		name : 'hireLocationName'
+	}
+
+	]
 });
