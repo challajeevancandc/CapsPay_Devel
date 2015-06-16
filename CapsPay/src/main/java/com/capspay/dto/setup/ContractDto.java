@@ -39,7 +39,15 @@ public class ContractDto implements Serializable {
 	private Date updateDateTime;
 	private Long updateUser;
 	private Integer deleted = 0;
+	private Boolean success=true;
 	
+	
+	public Boolean getSuccess() {
+		return success;
+	}
+	public void setSuccess(Boolean success) {
+		this.success = success;
+	}
 	public Long getId() {
 		return id;
 	}
@@ -188,12 +196,6 @@ public class ContractDto implements Serializable {
 		return deleted;
 	}
 	public void setDeleted(Integer deleted) {
-		if(deleted == null){
-			this.deleted = 0;
-		}
-		else
-		{
-			this.deleted = deleted;
-		}
+		this.deleted = deleted;
 	}
 }
