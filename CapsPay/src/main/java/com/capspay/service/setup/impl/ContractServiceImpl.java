@@ -48,17 +48,18 @@ public class ContractServiceImpl implements ContractsService {
 	 */
 	
 	@Override
-	public void saveOrUpdateContract(ContractDto contractDto) {
-		int updateCount=0;
-		updateCount=(contractDto.getId() != null)?(contractDto.getUpdateCount()+1):0;
-		contractDto.setUpdateCount(updateCount);
+	public ContractDto saveOrUpdateContract(ContractDto contractDto) {
+		//int updateCount=0;
+		//updateCount=(contractDto.getId() != null)?(contractDto.getUpdateCount()+1):0;
+		//contractDto.setUpdateCount(updateCount);
 		contractDto.setUpdateUser(8264L);
-		Date today = new Date();
-		contractDto.setUpdateDateTime(today);
+		/*Date today = new Date();
+		contractDto.setUpdateDateTime(today);*/
 		Contract contract = new Contract();
 		BeanUtils.copyProperties(contractDto, contract);
-		this.contractDao.saveOrUpdateContract(contract);
-		
+		contract=this.contractDao.saveOrUpdateContract(contract);
+		BeanUtils.copyProperties(contract, contractDto);
+		return contractDto;
 	}
 	
 	public void setContractDao(ContractDao contractDao) {

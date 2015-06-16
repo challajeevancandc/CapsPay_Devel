@@ -11,7 +11,7 @@ import com.capspay.model.system.HireLocation;
 public interface CommonService {
 	List<LookupDto> getLookupComboList(String filterParam);
 	/*List<ContractDto> getContractsList(String filterParam);*/
-	List<Contract> getContractsList(String filterParam);
+	List<Contract> getContractsList(String filterByParam,String orderByParam1,String orderByParam2);
 	List<Country> getCountryList(String filterParam);
 	List<State> getStateList(String filterParam);
 	List<HireLocation> getHireLocationList(String filterParam);

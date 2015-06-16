@@ -59,8 +59,8 @@ public class CommonServiceImpl implements CommonService {
 	}*/
 	
 	@Override
-	public List<Contract> getContractsList(String filterParam) {
-		List<Contract> contractsList = commonDao.getContractList(filterParam);
+	public List<Contract> getContractsList(String filterByParam,String orderByParam1,String orderByParam2) {
+		List<Contract> contractsList = commonDao.getContractList(filterByParam,orderByParam1,orderByParam2);
 		return contractsList;
 	}
 
