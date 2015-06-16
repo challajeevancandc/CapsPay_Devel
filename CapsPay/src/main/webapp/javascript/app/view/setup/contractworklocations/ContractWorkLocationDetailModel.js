@@ -39,6 +39,12 @@ Ext.define('CapsPay.view.setup.contractworklocations.ContractWorkLocationDetailM
 			proxy: {
 		            type: 'ajax',
 		            url:'commonController/getContractsList',
+		            extraParams:{
+		            	filterByParam:'deleted',
+		            	orderByParam1:'contractName',
+		            	orderByParam2:'contractType'
+		            	
+		            },
 		            reader: {
 		                type: 'json',
 		                rootProperty: ''

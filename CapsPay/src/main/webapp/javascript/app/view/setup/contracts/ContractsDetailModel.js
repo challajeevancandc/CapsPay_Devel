@@ -12,6 +12,7 @@ Ext.define('CapsPay.view.setup.contracts.ContractsDetailModel', {
 		setUpContractsList:{
 			model:'CapsPay.model.setup.Contracts',
 			 autoLoad: true,
+			// remoteFilter:true,
 			 proxy: {
 		            type: 'ajax',
 		            url:'contractController/getContractsList',

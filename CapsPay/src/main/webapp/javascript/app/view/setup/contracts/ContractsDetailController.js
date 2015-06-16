@@ -10,6 +10,7 @@ Ext.define('CapsPay.view.setup.contracts.ContractsDetailController', {
     mixins:['CapsPay.util.CommonToolbarFn'],
     onContractsSelect:function(selModl,selectedRecord,eOpt){
     	if(selectedRecord[0]!=undefined){
+    		debugger;
     		//Getting the form Object
     		var contractForm=this.lookupReference('setupcontractsform');
     		contractForm.loadRecord(selectedRecord[0]);

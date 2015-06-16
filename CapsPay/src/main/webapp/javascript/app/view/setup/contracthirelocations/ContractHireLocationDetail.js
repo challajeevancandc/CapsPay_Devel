@@ -37,8 +37,8 @@ Ext.define('CapsPay.view.setup.contracthirelocations.ContractHireLocationDetail'
         	comboText:'Contract Name',
         	comboStoreName:'{contractList}',
         	comboEmptyText:'Select Contract...',
-        	valueField:'contractName',
-        	displayField:'description',
+        	valueField:'id',
+        	displayField:'contractName',
         	//title:'OT Rule Assignment',
         	gridMode:'remote',
        	    columns: [

@@ -8,10 +8,10 @@ Ext.define('CapsPay.view.setup.contracthirelocations.ContractHireLocationDetailM
     requires:['CapsPay.model.setup.Contracts','CapsPay.model.system.HireLocation'],
     alias: 'viewmodel.setupcontracthirelocationsdetailviewmodel',
 	stores:{
-		/*Contracts store declaration*/
+		/*Contract hire locations store declaration*/
 		setupContractHireLocationsList:{
 			model:'CapsPay.model.setup.Contracts',
-			 autoLoad: true,
+			 autoLoad: false,
 			 proxy: {
 		            type: 'ajax',
 		            url:'contractController/getContractHireLocationsList',
@@ -39,6 +39,12 @@ Ext.define('CapsPay.view.setup.contracthirelocations.ContractHireLocationDetailM
 			proxy: {
 		            type: 'ajax',
 		            url:'commonController/getContractsList',
+		            extraParams:{
+		            	filterByParam:'deleted',
+		            	orderByParam1:'contractName',
+		            	orderByParam2:'contractType'
+		            	
+		            },
 		            reader: {
 		                type: 'json',
 		                rootProperty: ''
