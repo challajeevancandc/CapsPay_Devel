@@ -56,6 +56,7 @@
 .fieldLbl{
 	font-weight: bold;
 	font-size: 12px;
+	top:4px !important;
 }
 
 .x-panel-header-title-default > .x-title-text-default:after {
@@ -71,6 +72,17 @@
   top: 0;
   right: 0;
   color: #87bde4;
+}
+#topHeaderItemId.x-toolbar-default{
+	background-color: whitesmoke !important;
+}
+#appHeaderId.x-toolbar-default{
+	background-color: whitesmoke !important;
+}
+
+img.logoImg{
+	height: 35px !important;
+	/* border-radius:5px; */
 }
 .x-form-text-wrap{
 	/*display:block !important;*/
