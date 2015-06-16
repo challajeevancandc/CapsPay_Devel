@@ -17,6 +17,9 @@ Ext.define('CapsPay.view.common.SearchGrid', {
 	gridFilterEnabled : true, // config parameter to enable the grid level
 	// filtering -> true- enable false-disable
 	/* end */
+	viewConfig:{
+		loadMask:false
+	},
 	initComponent : function() {
 		// debugger;
 		var me = this;
