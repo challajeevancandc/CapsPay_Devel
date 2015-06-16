@@ -21,6 +21,9 @@ Ext.define('CapsPay.util.CommonToolbarFn',{
 		//get form object
 		 var form= this.getObj(btn,'form');
 		 var basicForm=form.getForm();
+		 if(!basicForm.isValid()){
+				return; 
+			 }
 		 if(basicForm.getValues().id != null && basicForm.getValues().id != ''){
 			 //Showing the progress bar
 			 this.showProgressWindow('Updating, please wait...','Updating...',btn);
@@ -209,7 +212,6 @@ Ext.define('CapsPay.util.CommonToolbarFn',{
 			 jsonData:true,
 			 success:function(previousForm,result){
 				 try {
-					 debugger;
 	                 var record=Ext.decode(result.response.responseText);
 	                 if(record != undefined){
 	                	 me.updateStoreRecord(operation,record,grid,form);
