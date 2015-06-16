@@ -13,5 +13,5 @@ import com.capspay.model.setup.Contract;
 public interface ContractDao {
 
 	List<Contract> getContractList();
-	void saveOrUpdateContract(Contract contract);
+	Contract saveOrUpdateContract(Contract contract);
 }

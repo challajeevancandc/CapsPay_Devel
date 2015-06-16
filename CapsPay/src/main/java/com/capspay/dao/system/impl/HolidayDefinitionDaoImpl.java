@@ -4,12 +4,12 @@ import java.util.List;
 
 import org.hibernate.Session;
 import org.hibernate.SessionFactory;
+import org.hibernate.criterion.Restrictions;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Repository;
 
-import com.capspay.controller.system.HireLocationController;
 import com.capspay.dao.system.HolidayDefinitionDao;
 import com.capspay.model.system.HolidayDefinition;
 
@@ -30,7 +30,7 @@ public class HolidayDefinitionDaoImpl implements HolidayDefinitionDao {
 	@SuppressWarnings("unchecked")
 	public List<HolidayDefinition> getAllHolidayDetails() {
 		return (List<HolidayDefinition>) this.sessionFactory
-				.getCurrentSession().createCriteria(HolidayDefinition.class)
+				.getCurrentSession().createCriteria(HolidayDefinition.class).add(Restrictions.eq("deleted", 0))
 				.list();
 	}
 

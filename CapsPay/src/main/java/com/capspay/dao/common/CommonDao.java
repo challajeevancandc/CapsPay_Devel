@@ -10,7 +10,7 @@ import com.capspay.model.system.Lookup;
 
 public interface CommonDao {
 	
-	List<Contract> getContractList(String filterParam);
+	List<Contract> getContractList(String filterByParam,String orderByParam1,String orderByParam2);
 	List<Lookup> getLookupComboList(String filterParam);
 	List<Country> getCountryList(String filterParam);
 	List<HireLocation> getHireLocationList(String filterParam);

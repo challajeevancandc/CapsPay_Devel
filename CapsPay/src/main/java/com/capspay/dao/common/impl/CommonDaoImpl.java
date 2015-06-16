@@ -23,8 +23,8 @@ public class CommonDaoImpl implements CommonDao {
 
 	@Override
 	@SuppressWarnings("unchecked")
-	public List<Contract> getContractList(String filterParam) {
-		return (List<Contract>) this.sessionFactory.getCurrentSession().createCriteria(Contract.class).add(Restrictions.ne("deleted", 1)).addOrder(Order.asc("contractName")).addOrder(Order.asc("description")).list();
+	public List<Contract> getContractList(String filterByParam,String orderByParam1,String orderByParam2) {
+		return (List<Contract>) this.sessionFactory.getCurrentSession().createCriteria(Contract.class).add(Restrictions.ne(filterByParam, 1)).addOrder(Order.asc(orderByParam1)).addOrder(Order.asc(orderByParam2)).list();
 	}
 		
 	/**
@@ -58,7 +58,7 @@ public class CommonDaoImpl implements CommonDao {
 	@Override
 	@SuppressWarnings("unchecked")
 	public List<HireLocation> getHireLocationList(String filterParam) {
-		return (List<HireLocation>) this.sessionFactory.getCurrentSession().createCriteria(HireLocation.class).list();
+		return (List<HireLocation>) this.sessionFactory.getCurrentSession().createCriteria(HireLocation.class).add(Restrictions.ne("deleted", 1)).addOrder(Order.asc("hireLocationName")).addOrder(Order.asc("hireLocationCode")).list();
 	}
 	
 	/**
