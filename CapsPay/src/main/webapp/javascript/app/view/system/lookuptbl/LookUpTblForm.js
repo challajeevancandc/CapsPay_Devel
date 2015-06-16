@@ -16,6 +16,7 @@ Ext.define('CapsPay.view.system.lookuptbl.LookUpTblForm',{
     	allowBlank:false
      },
      items:[
+            /*hidden field value is used to save the form*/
 			{
 				fieldLabel:'IdLookUp',
 				maxLength:45,
@@ -24,6 +25,19 @@ Ext.define('CapsPay.view.system.lookuptbl.LookUpTblForm',{
 				allowBlank:true,
 				name:'id'
 			},
+			{
+            	fieldLabel:'UpdateCount',
+            	hidden:true,
+            	value:0,
+            	name:'updateCount'
+            },
+            {
+            	fieldLabel:'IsDeleted',
+            	hidden:true,
+            	value:0,
+            	name:'deleted'
+            },
+            /*end*/
             {
             	fieldLabel:'Lookup Name',
             	maxLength:45,
@@ -49,19 +63,8 @@ Ext.define('CapsPay.view.system.lookuptbl.LookUpTblForm',{
             	maxLength:255,
             	anchor:'40%',
             	name:'description'
-            },
-            {
-            	fieldLabel:'UpdateCount',
-            	hidden:true,
-            	value:0,
-            	name:'updateCount'
-            },
-            {
-            	fieldLabel:'IsDeleted',
-            	hidden:true,
-            	value:0,
-            	name:'deleted'
             }
+            
             ]
 	
 });
