@@ -38,9 +38,9 @@ Ext.define('CapsPay.view.header.HeaderController', {
 	onBatchChange:function(field,newVal,oldVal,eOpts){
 		 Ext.Msg.alert('Batch', newVal);
 	},
-	initViewModel:function(viewModel){
+	setDefaultEorValue:function(store,records,success){
 		//setting the EOR COMBO default value(header section) on initialization of view model(header view model)
-		this.lookupReference('eorListCmb').setValue(viewModel.getStore('eorList').first().data.id);
+		this.lookupReference('eorListCmb').setValue(store.first().data.id);
 		
 	}
 });
