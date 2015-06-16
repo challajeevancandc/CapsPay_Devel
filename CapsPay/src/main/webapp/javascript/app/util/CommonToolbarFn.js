@@ -17,7 +17,18 @@ Ext.define('CapsPay.util.CommonToolbarFn',{
 	 },
 	 
 	 /*common code is used to provide save functionality in the any form*/
-	 onSaveBtnClick:function(btn){ 
+	 onSaveBtnClick:function(btn){
+		//get form object
+		 var form= this.getObj(btn,'form');
+		 var basicForm=form.getForm();
+		 if(basicForm.getValues().id != null && basicForm.getValues().id != ''){
+			 //Showing the progress bar
+			 this.showProgressWindow('Updating, please wait...','Updating...',btn);
+		 }
+		 else{
+			 //Showing the progress bar
+			 this.showProgressWindow('Saving, please wait...','Saving...',btn);
+		 }
 		//code to save record(create/update operation)
 		 this.submitForm(btn,Helper.CREATE_OPERATION,Helper.SAVING_MSG,Helper.SAVED_MSG,null);
 		 
@@ -41,6 +52,8 @@ Ext.define('CapsPay.util.CommonToolbarFn',{
 			   animEl:clickedBtn.el,
 			   fn: function(btn){
 				   if(btn==='yes'){
+					   //Showing the progress bar
+					   me.showProgressWindow('Updating, please wait...','Updating...',clickedBtn);
 						//submiting the record
 						 me.submitForm(clickedBtn,operation,operationMsg,operationCompletedMsg,formValues);
 					 }
@@ -54,12 +67,16 @@ Ext.define('CapsPay.util.CommonToolbarFn',{
 	 
 	 /*common code is used to provide the duplicate functionality in the any form*/
 	 onDuplicateBtnClick:function(btn){
+		//Showing the progress bar
+		   this.showProgressWindow('Updating, please wait...','Updating...',btn);
 		//code to save record(create/update operation)
 		 this.submitForm(btn,Helper.DUPLICATE_OPERATION,Helper.SAVING_MSG,Helper.SAVED_MSG,null);
 	 },
 	 	 
 	 /*common code is used to provide the refresh ( grid list) functionality in the any form*/
 	 onRefreshBtnClick:function(btn){ 
+		//Showing the progress bar
+		 this.showProgressWindow('Updating, please wait...','Updating...',btn);
 		 //getting grid object
 		 var grid=this.getObj(btn,'grid');
 		 //getting form object
@@ -71,7 +88,10 @@ Ext.define('CapsPay.util.CommonToolbarFn',{
 		 // clearing the store of grid
 		 grid.getStore().removeAll();
 		 //reload the store of grid
-		 grid.getStore().reload();
+		 grid.getStore().load(function(){
+			 //Hide the progress bar upon success of operation
+	         Ext.MessageBox.hide();
+		 });
 	 },
 	 
 	 /*Provide common functionality to enable the delete/duplicate buttons*/
@@ -168,8 +188,11 @@ Ext.define('CapsPay.util.CommonToolbarFn',{
 			 basicForm.setValues(values);
 		 }
 		 else if(operation==Helper.COPY_OPERATION){ //copy operation
-			 if(formValues != null)
-			 basicForm.setValues(formValues);
+			 if(formValues != null){
+				 formValues.updateCount=null;
+				 basicForm.setValues(formValues);
+			 }
+			
 		 }
 		 else{
 			//model.set('deleted','0');
@@ -177,28 +200,31 @@ Ext.define('CapsPay.util.CommonToolbarFn',{
 		 //setting the model values
 		 model.set(basicForm.getValues());
 		 form.submit({
-			 waitMsg: operationMsg,
+			// waitMsg: operationMsg,
 			 clientValidation: true,
 			 params:model,
 			 url:form.url,
 			 contentType: "application/json; charset=utf-8",
-			 timeOut:20000,
-			 success:function(form1,action){
+			 timeOut:60000,
+			 jsonData:true,
+			 success:function(previousForm,result){
 				 try {
-	                 Ext.Msg.alert('Status', successMsg);
-	                 //after performing create/update/delete operation reload grid
-	                 grid.getStore().reload();
-	                 //resetting the form
-	                 basicForm.reset();
-	               //Disabling the buttons like delete and duplicate when list reload
-	                 me.disableButtonsOnListReload(form);
+					 debugger;
+	                 var record=Ext.decode(result.response.responseText);
+	                 if(record != undefined){
+	                	 me.updateStoreRecord(operation,record,grid,form);
+	                 }
 	             }
 	             catch (ex) {
+	            	 //Hide the progress bar upon success of operation
+	                 Ext.MessageBox.hide();
 	                 Ext.Msg.alert('Status', 'Exception: ' + ex.Message);
 	
 	             }
 			 },
-			 failure:function(form1,action){
+			 failure:function(previousForm,action){
+				 //Hide the progress bar upon success of operation
+		         Ext.MessageBox.hide();
 				 if (action.failureType === Ext.form.action.Action.CLIENT_INVALID) {
 	                 Ext.Msg.alert('CLIENT_INVALID', 'Something has been missed. Please check and try again.');
 	             }
@@ -211,5 +237,41 @@ Ext.define('CapsPay.util.CommonToolbarFn',{
 			 }
 		 });
 	
+	 },
+	 
+	 updateStoreRecord:function(operation,record,currentGrid,currentForm){
+		 var gridStore=currentGrid.getStore();
+		 if(operation == Helper.DELETE_OPERATION){ //To Remove the record from grid store after delete operation success
+			 var recordIndex=gridStore.findExact('id',record.id);
+			 gridStore.removeAt(recordIndex);
+		 }
+		 else{//To add the record into the grid store after save/update/copy/duplicate operation success in form
+			 var recordIndex=gridStore.findExact('id',record.id);
+			 if(recordIndex == -1){ //Add new record if record does not exist
+				 gridStore.add(record);
+			 }
+			 else{ //updating record
+				 gridStore.removeAt(recordIndex);
+				 gridStore.insert(recordIndex,record);
+			 }
+		 }
+         //resetting the form
+		 currentForm.reset();
+       //Disabling the buttons like delete and duplicate when list reload
+         this.disableButtonsOnListReload(currentForm);
+		 //Hide the progress bar upon success of operation
+         Ext.MessageBox.hide();
+	 },
+	 
+	 showProgressWindow:function(msg,progressText,currentBtnClicked){
+		 //Progress msg
+		 Ext.MessageBox.show({
+		       msg: (msg != "") ? msg :'Saving, please wait...',
+		       progressText: progressText,
+		       width:300,
+		       wait:true,
+		       waitConfig: {interval:200},
+		       animEl: currentBtnClicked.el
+		   });
 	 }
 });
