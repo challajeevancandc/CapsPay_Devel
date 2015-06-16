@@ -189,12 +189,12 @@ public class CommonController {
 	}*/
 	
 	@RequestMapping(value="/commonController/getContractsList",method=RequestMethod.GET)
-	public @ResponseBody List<Contract> getContractsList(String filterParam)
+	public @ResponseBody List<Contract> getContractsList(String filterByParam,String orderByParam1,String orderByParam2)
 	{
 		List<Contract> contractList=null;
 		try {
 			logger.info("CommonController -> getContractsList");
-			contractList = this.commonService.getContractsList(filterParam);
+			contractList = this.commonService.getContractsList(filterByParam,orderByParam1,orderByParam2);
 		} 
 		catch (Exception e) {
 		}

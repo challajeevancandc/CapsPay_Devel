@@ -37,7 +37,7 @@ public class ContractController {
 	 */
 	@RequestMapping(value = "/contractController/getContractsList", method = RequestMethod.GET)
 	@ResponseBody
-	public List<ContractDto> getContractsList() {
+	public List<ContractDto> getContractsList(String filterOperator,String filterByValue,String filterByProperty) {
 		logger.info("ContractController -> getContractsList");
 		List<ContractDto> contractDtos = contractService.getContractsList();
 		return contractDtos;
@@ -45,20 +45,22 @@ public class ContractController {
 
 	
 	//For adding/Updating/Deleting(means just update deleted column) hg_contract(contract) table data
-	@RequestMapping(value = "/contractController/saveOrUpdateContract", method = RequestMethod.POST)
-	public @ResponseBody String saveOrUpdateContract(@ModelAttribute ContractDto contractDto)
+	@RequestMapping(value = "/contractController/saveOrUpdateContract", method = RequestMethod.POST,headers="Accept=application/json")
+	public @ResponseBody ContractDto saveOrUpdateContract(@ModelAttribute ContractDto contractDto)
 	{	
-		String res="";
+		//String res="";
 		ResponseMsg resMsg=new ResponseMsg();
 		try {
 			logger.info("ContractController -> saveOrUpdateContract");
-			this.contractService.saveOrUpdateContract(contractDto);
-			res=resMsg.getJsonResponse(resMsg,ApplicationConstants.SUCCESS,ApplicationConstants.SAVE_MSG);
+			ContractDto dd=this.contractService.saveOrUpdateContract(contractDto);
+			dd.setSuccess(true);
+			return dd;//this.contractService.saveOrUpdateContract(contractDto);
+			//res=resMsg.getJsonResponse(resMsg,ApplicationConstants.SUCCESS,ApplicationConstants.SAVE_MSG);
 		} catch (Exception e) {
-			res=resMsg.getJsonResponse(resMsg,ApplicationConstants.FAILURE,e.getMessage());
+			return contractDto;//resMsg.getJsonResponse(resMsg,ApplicationConstants.FAILURE,e.getMessage());
 		}
 		
-		return res;
+		//return res;
 	}
 	
 	public void setContractService(ContractsService contractService) {
