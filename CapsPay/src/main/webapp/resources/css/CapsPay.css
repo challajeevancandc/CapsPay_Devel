@@ -52,15 +52,25 @@
 .fieldMarginCls{
 	padding-left:130px !important;
 }
+.clearFilter-icon{
+	background-image:url('../../resources/images/clearfilter16.jpg') !important;
+}
 .logoCls .x-autocontainer-innerCt{
 	vertical-align:middle;
 	text-align:center;
 }
-
 .fieldLbl{
 	font-weight: bold;
 	font-size: 12px;
 	top:4px !important;
+}
+
+.titleTextCls{
+  color: white !important;
+  font-size: 13px;
+  font-weight: bold;
+  font-family: helvetica,arial,verdana,sans-serif;
+  line-height: 16px;
 }
 
 .x-panel-header-title-default > .x-title-text-default:after {
