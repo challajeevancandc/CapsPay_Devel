@@ -29,7 +29,8 @@ Ext.define('CapsPay.view.setup.contracts.ContractsDetail', {
 	items : [ {
 		region : 'center',
 		xtype : 'searchgrid',
-		title : 'Contracts',
+		//title : 'Contracts',
+		titleText : 'Contracts',
 		// fieldname:'Rule Name',
 		// searchTextDisplay:'Search rule name...',
 		gridSearchEnabled : false,
