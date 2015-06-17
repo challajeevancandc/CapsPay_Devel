@@ -29,7 +29,7 @@ Ext.define('CapsPay.view.login.LoginController', {
     	        // Add the main view to the viewport
 	    	        Ext.widget('app-main');
 	    	    	//Display login user
-	    	    	Ext.ComponentQuery.query('#loggedInUserDisplayLbl')[0].setText(user);
+	    	    	Ext.ComponentQuery.query('#loggedInUserDisplayLbl')[0].setText(Ext.util.Format.ellipsis(user,25,false));
     	      },
     	      failure: function(result, request) {
     	        Ext.Msg.alert('Error', 'Invalid Userid or password');
