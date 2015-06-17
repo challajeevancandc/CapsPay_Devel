@@ -176,7 +176,7 @@ Ext.define('CapsPay.view.setup.contracts.ContractsDetail', {
 		},
 		flex : 1,
 		listeners : {
-			selectionchange : 'onContractsSelect'
+			itemclick : 'onContractsSelect'
 		}
 	}, {
 		xtype : 'setupcontractsform',
