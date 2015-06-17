@@ -3,7 +3,7 @@
  */
 Ext.define('CapsPay.view.main.MainModel', {
     extend: 'Ext.app.ViewModel',
-    requires:['CapsPay.model.NavigationMenuList'],
+    requires:['CapsPay.model.NavigationMenuList','CapsPay.model.common.Country','CapsPay.model.common.State'],
     alias: 'viewmodel.main',
     data: {
         name: 'CapsPay'
@@ -32,6 +32,32 @@ Ext.define('CapsPay.view.main.MainModel', {
 			                rootProperty: 'Themes'
 			            }
 			        }
+		},
+		//For Country combo list
+		countryList:{
+			 model:'CapsPay.model.common.Country',
+			 autoLoad: true,
+			 proxy: {
+		            type: 'ajax',
+		            url:'commonController/getCountryList',
+		            reader: {
+		                type: 'json',
+		                rootProperty: ''
+		            }
+		        }
+		},
+		//for State combo list
+		stateList:{
+			 model:'CapsPay.model.common.State',
+			 autoLoad: true,
+			 proxy: {
+		            type: 'ajax',
+		            url:'commonController/getStateList',
+		            reader: {
+		                type: 'json',
+		                rootProperty: ''
+		            }
+		        }
 		}
 	}
     //TODO - add data, formulas and/or methods to support your view
