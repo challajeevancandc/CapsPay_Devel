@@ -40,17 +40,21 @@
 .icon-magnifier{
 	background-image:url('../../resources/images/zoom.png') !important;
 }
-.icon-logo{
+.logo-icon{
 	background-image:url('../../resources/images/logo.png') !important;
 }
-.icon-logout{
+.logout-icon{
 	background-image:url('../../resources/images/Logout.png') !important;
 }
-.icon-help{
+.help-icon{
 	background-image:url('../../resources/images/help.png') !important;
 }
 .fieldMarginCls{
 	padding-left:130px !important;
+}
+.logoCls .x-autocontainer-innerCt{
+	vertical-align:middle;
+	text-align:center;
 }
 
 .fieldLbl{
@@ -79,9 +83,12 @@
 #appHeaderId.x-toolbar-default{
 	background-color: whitesmoke !important;
 }
-
+.appMainHeaderId{
+	background-color: whitesmoke !important;
+}
 img.logoImg{
 	height: 35px !important;
+	left:-12px !important;
 	/* border-radius:5px; */
 }
 .x-form-text-wrap{
