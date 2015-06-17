@@ -37,6 +37,7 @@ Ext.define('CapsPay.view.setup.contractworklocations.ContractWorkLocationDetail'
         	comboStoreName:'{contractList}',
         	comboEmptyText:'Select Contract...',
         	valueField:'id',
+        	gridMode:'server',
         	displayField:'contractName',
        	    columns: [
        	           {xtype: 'rownumberer',width:40},
