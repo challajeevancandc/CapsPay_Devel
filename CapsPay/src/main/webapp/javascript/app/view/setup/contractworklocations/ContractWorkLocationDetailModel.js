@@ -14,7 +14,7 @@ Ext.define('CapsPay.view.setup.contractworklocations.ContractWorkLocationDetailM
 			 autoLoad: true,
 			 proxy: {
 		            type: 'ajax',
-		            url:'contractController/getContractWorkLocationsList',
+		            url:'contractWorkLocationController/getContractWorkLocationsList',
 		            reader: {
 		                type: 'json',
 		                rootProperty: 'd'
