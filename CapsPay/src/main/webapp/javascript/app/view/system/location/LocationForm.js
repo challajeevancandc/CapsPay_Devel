@@ -3,125 +3,120 @@
  * @author kshahu
  */
 
-Ext.define('CapsPay.view.system.location.LocationForm',{
-	extend:'CapsPay.view.common.CommonForm',
-	requires:['CapsPay.view.common.CommonForm','CapsPay.view.common.CommonCombo'],
-	xtype:'locationform',
-	isDuplicateBtn:false,
-	autoScroll:true,
-	bodyPadding:10,
-	defaults:{
-		xtype:'textfield',
-		layout:'anchor',
-		labelWidth:150
+Ext.define('CapsPay.view.system.location.LocationForm', {
+	extend : 'CapsPay.view.common.CommonForm',
+	requires : [ 'CapsPay.view.common.CommonForm',
+			'CapsPay.view.common.CommonCombo' ],
+	xtype : 'locationform',
+	isDuplicateBtn : false,
+	autoScroll : true,
+	bodyPadding : 10,
+	defaults : {
+		xtype : 'textfield',
+		layout : 'anchor',
+		labelWidth : 150
 	},
-	items:[
-	       {
-			fieldLabel:'IdLocation',
-			anchor:'40%',
-			maxLength:15,
-			hidden:true,
-			name:'IdLocation'
-		   },
-	       {
-			fieldLabel:'Loc Code',
-			anchor:'40%',
-			maxLength:15,
-			name:'LocCode'
-	       },
-	       {
-	    	   fieldLabel:'Loc Name',
-	    	   anchor:'60%',
-	    	   maxLength:45,
-	    	   name:'LocName'
-	       },
-	       {
-	    	   fieldLabel:'Loc Local Tax Code',
-	    	   anchor:'40%',
-	    	   maxLength:15,
-	    	   name:'LocLocalTaxCode'
-	       },
-	       {
-	    	   fieldLabel:'Address1',
-	    	   anchor:'60%',
-	    	   maxLength:40,
-	    	   name:'Address1'
-	       },
-	       {
-	    	   fieldLabel:'City',
-	    	   anchor:'40%',
-	    	   maxLength:20,
-	    	   name:'City'
-	       },
-	       {
-	    	   xtype:'fieldcontainer',
-	    	   anchor:'80%',
-	    	   layout:'hbox',
-	    	   items:[
-	    	          {
-			    		   xtype:'app-commoncombo',
-			    		   fieldLabel:'State',
-			    		   labelWidth:150,
-			    		   width:'40%',
-			    		   name:'State'
-	    	          },
-	    	          {
-		    	          xtype:'textfield',
-		    	          fieldLabel:'Zip',
-		    	          width:'25%',
-		    	          padding:'0 0 0 15px',
-		    	          labelWidth:30,
-		    	          maxLength:8,
-		    	          name:'Zip'
-	    	          }
-	    	          ]
-	       },
-	       {
-	    	   xtype:'app-commoncombo',
-	    	   fieldLabel:'Country',
-	    	   anchor:'40%',
-	    	   name:'Country'
-	       },
-	       {
-	    	   xtype:'checkbox',
-	    	   fieldLabel:'Hide On External Portal',
-	    	   anchor:'50%',
-	    	   name:'IsHideOnExternal'
-	       },
-	       {
-	    	   xtype:'displayfield',
-	    	   fieldLabel:'Geocode',
-	    	   anchor:'50%',
-	    	   name:'Geocode'
-	       },
-	       {
-	    	   xtype:'fieldcontainer',
-	    	   layout:'hbox',
-	    	   anchor:'80%',
-	       items:[
-	       {
-			xtype:'displayfield',
-			fieldLabel:'Last updated By',
-			name:'UpdateUser'
-	       },
-	       {
-				xtype:'tbspacer',
-				width:'2%'
-		   },
-	       {
-				xtype:'label',
-				text:' @ '
-		   },
-		   {
-			xtype:'tbspacer',
-			width:'2%'
-		   },
-	       {
-			xtype:'displayfield',
-			fieldLabel:'',
-			name:'UpdateDateTime'
-	       }
-		   ]
-	       }
-	       ]
+	items : [ {
+		fieldLabel : 'IdLocation',
+		anchor : '40%',
+		maxLength : 15,
+		hidden : true,
+		name : 'id'
+	}, {
+		fieldLabel : 'Loc Code',
+		anchor : '40%',
+		maxLength : 15,
+		name : 'locCode'
+	}, {
+		fieldLabel : 'Loc Name',
+		anchor : '60%',
+		maxLength : 45,
+		name : 'locName'
+	}, {
+		fieldLabel : 'Loc Local Tax Code',
+		anchor : '40%',
+		maxLength : 15,
+		name : 'locLocalTaxCode'
+	}, {
+		fieldLabel : 'Address1',
+		anchor : '60%',
+		maxLength : 40,
+		name : 'address1'
+	}, {
+		fieldLabel : 'City',
+		anchor : '40%',
+		maxLength : 20,
+		name : 'city'
+	}, {
+		xtype : 'fieldcontainer',
+		anchor : '80%',
+		layout : 'hbox',
+		items : [ {
+			xtype : 'combo',
+			fieldLabel : 'State',
+			bind : {
+				store : '{stateList}'
+			},
+			valueField : 'state',
+			displayField : 'name',
+			queryMode : 'local',
+			//name : 'state',
+			labelWidth : 150,
+			width : '40%',
+			name : 'locState'
+		}, {
+			xtype : 'textfield',
+			fieldLabel : 'Zip',
+			width : '25%',
+			padding : '0 0 0 15px',
+			labelWidth : 30,
+			maxLength : 8,
+			name : 'zip'
+		} ]
+	}, {
+		xtype : 'combo',
+		fieldLabel : 'Country',
+		allowBlank : false,
+		forceSelection : true,
+		bind : {
+			store : '{countryList}'
+		},
+		valueField : 'iso',
+		displayField : 'name',
+		queryMode : 'local',
+		anchor : '40%',
+		name : 'country'
+	}, {
+		xtype : 'checkbox',
+		fieldLabel : 'Hide On External Portal',
+		anchor : '50%',
+		name : 'isHideOnExternal'
+	}, {
+		xtype : 'displayfield',
+		fieldLabel : 'Geocode',
+		anchor : '50%',
+		name : 'geocode'
+	}, {
+		xtype : 'fieldcontainer',
+		layout : 'hbox',
+		anchor : '80%',
+		items : [ {
+			xtype : 'displayfield',
+			fieldLabel : 'Last updated By',
+			name : 'updateUser'
+		}, {
+			xtype : 'tbspacer',
+			width : '2%'
+		}, {
+			xtype : 'label',
+			text : ' @ '
+		}, {
+			xtype : 'tbspacer',
+			width : '2%'
+		}, {
+			xtype : 'displayfield',
+			fieldLabel : '',
+			name : 'updateDatetime'
+		} ]
+	} ]
 });

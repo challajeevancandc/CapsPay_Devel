@@ -13,7 +13,7 @@ Ext.define('CapsPay.view.system.location.LocationDetailModel', {
 			 autoLoad: true,
 			 proxy: {
 		            type: 'ajax',
-		            url:'',//CapsPay.util.Helper.getServicePath()+'Employees.json',
+		            url:'locationController/getAllLocationValues',
 		            reader: {
 		                type: 'json',
 		                rootProperty: 'd'
