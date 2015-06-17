@@ -64,7 +64,7 @@ Ext.define('CapsPay.view.header.MainHeader', {
 				text : 'userName'
 			}, {
 				xtype : 'tbspacer',
-				width : 20
+				width : 10
 			}, {
 				xtype : 'button',
 				//			    		text:'Logoff',
@@ -74,8 +74,8 @@ Ext.define('CapsPay.view.header.MainHeader', {
 					click : 'onLogOffBtnClick'
 				}
 			}, {
-				xtype : 'tbspacer',
-				width : 10
+				xtype : 'tbspacer'//,
+				//width : 10
 			}, {
 				xtype : 'button',
 				//			    		text:'Help',
