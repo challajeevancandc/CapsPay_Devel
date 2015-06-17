@@ -251,12 +251,15 @@ Ext.define('CapsPay.util.CommonToolbarFn',{
 			 var recordIndex=gridStore.findExact('id',record.id);
 			 if(recordIndex == -1){ //Add new record if record does not exist
 				 gridStore.add(record);
+				 recordIndex=gridStore.findExact('id',record.id);
+				//select record after insertion
+				  currentGrid.getSelectionModel().select(recordIndex);
 			 }
 			 else{ //updating record
 				 gridStore.removeAt(recordIndex);
 				 gridStore.insert(recordIndex,record);
-				//select record after insertion
-				  currentGrid.getSelectionModel().select(gridStore.getAt(recordIndex));
+				//select record after update
+				 currentGrid.getSelectionModel().select(recordIndex);
 			 }
 			 
 		 }
