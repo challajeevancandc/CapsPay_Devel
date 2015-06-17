@@ -15,14 +15,15 @@ Ext.define('CapsPay.view.common.SearchGrid', {
 	searchTbPos : 'top',
 	searchTextDisplay : 'Search...', // to display empty text in search field
 	gridFilterEnabled : true, // config parameter to enable the grid level
+	titleText : '',
 	// filtering -> true- enable false-disable
 	/* end */
-	viewConfig:{
-		loadMask:false
+	viewConfig : {
+		loadMask : false
 	},
 	initComponent : function() {
-		// debugger;
-		var me = this;
+		var me = this; // here me denotes the grid object
+		// Apply remote search in grid
 		if (me.gridSearchEnabled) {
 			me.features = [ {
 				ftype : 'searching',
@@ -32,6 +33,7 @@ Ext.define('CapsPay.view.common.SearchGrid', {
 				searchTextDisplay : me.searchTextDisplay
 			} ];
 		}
+		// End
 
 		// Apply grid column level filtering
 		if (me.gridFilterEnabled) {
@@ -52,6 +54,62 @@ Ext.define('CapsPay.view.common.SearchGrid', {
 			}
 		}
 		// End filetering
+
+		// Add clear filter button
+		if (me.gridFilterEnabled) {
+			me.tbar = [
+					{
+						xtype : 'tbtext',
+						cls : 'titleTextCls',
+						text : me.titleText
+					},
+					{
+						xtype : 'tbseparator'
+					},
+					{
+						xtype : 'button',
+						text : 'Clear Filter',
+						iconCls : 'clearFilter-icon',
+						iconAlign : 'left',
+						scale : 'small',
+						handler : function(btn) {
+							var len = me.getColumns().length;
+							var columns = me.getColumns();
+							// To remove the text from filter
+							for (var i = 0; i < len; i++) {
+								var filter = columns[i].filter;
+								if (columns[i].xtype != 'rownumberer'
+										&& filter.inputItem != undefined) {
+
+									if (filter.type == 'int'
+											|| filter.type == 'float') {
+										filter.filter.setValue({
+											eq : null,
+											lt : null,
+											gt : null
+										});
+									} else if (filter.type == 'date') {
+										filter.filter.setValue({
+											on : null,
+											after : null,
+											before : null
+										});
+									} else if (filter.type == 'boolean'
+											&& filter.dataIndex == 'IsActive'
+											&& filter.defaultValue) {
+										filter.filter.setValue(true);
+
+									} else {
+										filter.filter.setValue("");
+									}
+
+								}
+							}
+							// To remove the all filters
+							me.clearFilters(true);
+						}
+					} ];
+		}
 
 		me.callParent();
 
