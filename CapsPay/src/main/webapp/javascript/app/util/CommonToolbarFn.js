@@ -255,7 +255,10 @@ Ext.define('CapsPay.util.CommonToolbarFn',{
 			 else{ //updating record
 				 gridStore.removeAt(recordIndex);
 				 gridStore.insert(recordIndex,record);
+				//select record after insertion
+				  currentGrid.getSelectionModel().select(gridStore.getAt(recordIndex));
 			 }
+			 
 		 }
          //resetting the form
 		 currentForm.reset();
