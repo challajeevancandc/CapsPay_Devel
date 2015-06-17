@@ -14,7 +14,7 @@ Ext.define('CapsPay.view.main.Main',
 			requires : [ 'CapsPay.view.main.MainController',
 					'CapsPay.view.main.MainModel',
 					'CapsPay.view.header.Header',
-					'CapsPay.view.header.TopHeader',
+					'CapsPay.view.header.MainHeader',
 					'CapsPay.view.navigation.NavPanel' ],
 
 			xtype : 'app-main',
@@ -28,6 +28,10 @@ Ext.define('CapsPay.view.main.Main',
 			layout : {
 				type : 'border'
 			},
+			dockedItems:[{
+				xtype:'app-mainheader',
+				dock:'top'
+			}],
 
 			items : [ {
 				xtype : 'navpanel',
@@ -38,51 +42,53 @@ Ext.define('CapsPay.view.main.Main',
 				width : 250,
 				split : true,
 				collapsible : true
-			}, {
-				region : 'north',
-				height : 35,
-				xtype : 'panel',
-				border : false,
-				bodyStyle : 'background:transparent !important;',
-				layout : {
-					type : 'hbox',
-					align : 'stretch',
-					pack : 'start'
-				},
-				items : [ {
-					region : 'west',
-					xtype : 'image',
-					src : '../CapsPay/resources/images/logo.png',
-					width : 250,
-					cls : 'logoImg'
-				}, {
-					flex : 1,
-					region : 'center',
-					xtype : 'panel',
-					bodyStyle : 'background:transparent !important;',
-					border : false,
-					layout : {
-						type : 'vbox',
-						align : 'stretch',
-						pack : 'start'
-					},
-					items : [
-					//            	    	    {
-					//            	    	        xtype: 'app-topheader',
-					//            	    	        border:false,
-					//            	    	        flex:0.5//,
-					//            	    	        //dock: 'top'
-					//            	    	    },
-					{
-						xtype : 'app-header',
-						border : false,
-						//            	    	        flex:0.5,
-						dock : 'top'
-					} ]
-				}
-
-				]
-			}, {
+			},
+//			{
+//				region : 'north',
+//				height : 35,
+//				xtype : 'panel',
+//				border : false,
+//				bodyStyle : 'background:transparent !important;',
+//				layout : {
+//					type : 'hbox',
+//					align : 'stretch',
+//					pack : 'start'
+//				},
+//				items : [ {
+//					region : 'west',
+//					xtype : 'image',
+//					src : '../CapsPay/resources/images/logo.png',
+//					width : 250,
+//					cls : 'logoImg'
+//				}, {
+//					flex : 1,
+//					region : 'center',
+//					xtype : 'panel',
+//					bodyStyle : 'background:transparent !important;',
+//					border : false,
+//					layout : {
+//						type : 'vbox',
+//						align : 'stretch',
+//						pack : 'start'
+//					},
+//					items : [
+//					//            	    	    {
+//					//            	    	        xtype: 'app-topheader',
+//					//            	    	        border:false,
+//					//            	    	        flex:0.5//,
+//					//            	    	        //dock: 'top'
+//					//            	    	    },
+//					{
+//						xtype : 'app-header',
+//						border : false,
+//						//            	    	        flex:0.5,
+//						dock : 'top'
+//					} ]
+//				}
+//
+//				]
+//			},
+			{
 				region : 'center',
 				xtype : 'tabpanel',
 				reference : 'centerTabPanel',
