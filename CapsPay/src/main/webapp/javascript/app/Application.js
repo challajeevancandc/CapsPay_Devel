@@ -19,8 +19,14 @@ Ext.define('CapsPay.Application', {
               /* Util Classes*/
               'CapsPay.util.Helper',
               'CapsPay.util.Searching',
+              /*ovverrides files*/
+              'CapsPay.overrides.TextField',
               /*common views*/
               'CapsPay.view.common.CommonNumberField',
+              'CapsPay.view.common.ComboGrid',
+              'CapsPay.view.common.CommonForm',
+              'CapsPay.view.common.SearchGrid',
+              'CapsPay.view.common.CommonCombo',
               /*EOR detail view*/
               'CapsPay.view.eor.EmployeeDetail',
               /*Client*/
