@@ -37,6 +37,8 @@ Ext.define('CapsPay.view.common.SearchGrid', {
 
 		// Apply grid column level filtering
 		if (me.gridFilterEnabled) {
+			// Add column level filter plugin in grid columns
+			me.plugins='gridfilters';
 			if (me.columns.length >= 0) {
 				for (var i = 0; i < me.columns.length; i++) {
 					if (me.columns[i].xtype != 'rownumberer'
