@@ -10,11 +10,13 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import com.capspay.dao.common.CommonDao;
+import com.capspay.dto.system.LocationDto;
 import com.capspay.dto.system.LookupDto;
 import com.capspay.model.common.Country;
 import com.capspay.model.common.State;
 import com.capspay.model.setup.Contract;
 import com.capspay.model.system.HireLocation;
+import com.capspay.model.system.Location;
 import com.capspay.model.system.Lookup;
 import com.capspay.service.common.CommonService;
 
@@ -80,6 +82,18 @@ public class CommonServiceImpl implements CommonService {
 	public List<State> getStateList(String filterParam) {
 		List<State> stateList = commonDao.getStateList(filterParam);
 		return stateList;
+	}
+	
+	@Override
+	public List<LocationDto> getLocationList(String filterParam) {
+		List<Location> locationList = commonDao.getLocationList(filterParam);
+		List<LocationDto> locationDtoList = new ArrayList<LocationDto>();
+		for (Location location : locationList) {
+			LocationDto locationDto = new LocationDto();
+			BeanUtils.copyProperties(location, locationDto);
+			locationDtoList.add(locationDto);
+		}
+		return locationDtoList;
 	}
 
 	public void setCommonDao(CommonDao commonDao) {

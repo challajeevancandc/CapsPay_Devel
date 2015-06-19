@@ -13,73 +13,104 @@ import com.capspay.model.common.Country;
 import com.capspay.model.common.State;
 import com.capspay.model.setup.Contract;
 import com.capspay.model.system.HireLocation;
+import com.capspay.model.system.Location;
 import com.capspay.model.system.Lookup;
 
 @Repository
 public class CommonDaoImpl implements CommonDao {
-	
+
 	@Autowired
 	private SessionFactory sessionFactory;
 
 	@Override
 	@SuppressWarnings("unchecked")
-	public List<Contract> getContractList(String filterByParam,String orderByParam1,String orderByParam2) {
-		return (List<Contract>) this.sessionFactory.getCurrentSession().createCriteria(Contract.class).add(Restrictions.ne(filterByParam, 1)).addOrder(Order.asc(orderByParam1)).addOrder(Order.asc(orderByParam2)).list();
+	public List<Contract> getContractList(String filterByParam,
+			String orderByParam1, String orderByParam2) {
+		return (List<Contract>) this.sessionFactory.getCurrentSession()
+				.createCriteria(Contract.class)
+				.add(Restrictions.ne(filterByParam, 1))
+				.addOrder(Order.asc(orderByParam1))
+				.addOrder(Order.asc(orderByParam2)).list();
 	}
-		
+
 	/**
-	 * This is common code to get the list of values of lookup table for combo field based upon some filter criteria
-	 * @author  kshahu
-	 */
-		
-	@Override
-	@SuppressWarnings("unchecked")
-	public List<Lookup> getLookupComboList(String filterParam)
-	{
-		return (List<Lookup>) this.sessionFactory.getCurrentSession().createCriteria(Lookup.class).add(Restrictions.ne("deleted", 1)).add(Restrictions.eq("lookupName", filterParam)).addOrder(Order.asc("lookupName")).addOrder(Order.asc("value")).list();	
-	}
-	
-	/**
-	 * to get the all country list
+	 * This is common code to get the list of values of lookup table for combo
+	 * field based upon some filter criteria
+	 * 
 	 * @author kshahu
 	 */
-	
+
+	@Override
+	@SuppressWarnings("unchecked")
+	public List<Lookup> getLookupComboList(String filterParam) {
+		return (List<Lookup>) this.sessionFactory.getCurrentSession()
+				.createCriteria(Lookup.class)
+				.add(Restrictions.ne("deleted", 1))
+				.add(Restrictions.eq("lookupName", filterParam))
+				.addOrder(Order.asc("lookupName")).addOrder(Order.asc("value"))
+				.list();
+	}
+
+	/**
+	 * to get the all country list
+	 * 
+	 * @author kshahu
+	 */
+
 	@Override
 	@SuppressWarnings("unchecked")
 	public List<Country> getCountryList(String filterParam) {
-		return (List<Country>) this.sessionFactory.getCurrentSession().createCriteria(Country.class).list();
+		return (List<Country>) this.sessionFactory.getCurrentSession()
+				.createCriteria(Country.class).list();
 	}
-	
+
 	/**
 	 * to get the all hire location list
+	 * 
 	 * @author kshahu
 	 */
-	
+
 	@Override
 	@SuppressWarnings("unchecked")
 	public List<HireLocation> getHireLocationList(String filterParam) {
-		return (List<HireLocation>) this.sessionFactory.getCurrentSession().createCriteria(HireLocation.class).add(Restrictions.ne("deleted", 1)).addOrder(Order.asc("hireLocationName")).addOrder(Order.asc("hireLocationCode")).list();
+		return (List<HireLocation>) this.sessionFactory.getCurrentSession()
+				.createCriteria(HireLocation.class)
+				.add(Restrictions.ne("deleted", 1))
+				.addOrder(Order.asc("hireLocationName"))
+				.addOrder(Order.asc("hireLocationCode")).list();
 	}
-	
+
 	/**
 	 * to get the all state list
+	 * 
 	 * @author kshahu
 	 */
-	
+
 	@Override
 	@SuppressWarnings("unchecked")
 	public List<State> getStateList(String filterParam) {
-		return (List<State>) this.sessionFactory.getCurrentSession().createCriteria(State.class).list();
+		return (List<State>) this.sessionFactory.getCurrentSession()
+				.createCriteria(State.class).list();
 	}
-	
+
+	/**
+	 * to get the all Location list
+	 * 
+	 * @author svangara
+	 */
+
+	@Override
+	@SuppressWarnings("unchecked")
+	public List<Location> getLocationList(String filterParam) {
+		return (List<Location>) this.sessionFactory.getCurrentSession()
+				.createCriteria(Location.class)
+				.add(Restrictions.ne("deleted", 1))
+				.addOrder(Order.asc("locCode")).addOrder(Order.asc("locName"))
+				.list();
+	}
+
 	public void setSessionFactory(SessionFactory sessionFactory) {
 		this.sessionFactory = sessionFactory;
 	}
-
-	
-
-	
-
-	
 
 }
