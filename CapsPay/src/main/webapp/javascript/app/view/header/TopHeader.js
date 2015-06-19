@@ -7,6 +7,7 @@ Ext.define('CapsPay.view.header.TopHeader',{
 	requires:['Ext.toolbar.Toolbar','Ext.button.Button'],
 	xtype:'app-topheader',
 	controller:'headerctrl',
+	id:'topHeaderItemId',
 	items:[
 {
     xtype: 'image',
@@ -14,46 +15,43 @@ Ext.define('CapsPay.view.header.TopHeader',{
 	width:100,
 	height:25
 },
-    {
-		xtype:'tbfill'	
-	},
-	{
-		xtype:'label',
-		cls:'fieldLbl',
-		text:'Welcome : '
-	},
-	{
-		xtype:'label',
-		cls:'fieldLbl',
-		itemId:'loggedInUserDisplayLbl',
-		text:'userName'
-	},
-	{
-		xtype:'tbspacer',
-		width:'0.1%'
-	   },
-	{
-		xtype:'button',
-//		text:'Logoff',
-		iconCls:'icon-logout',
-		tooltip:'click to log off',
-		listeners:{
-			click:'onLogOffBtnClick'
-		}
-	},
-	{
-		xtype:'tbspacer',
-		width:'0.1%'
-	   },
-	{
-		xtype:'button',
-//		text:'Help',
-		iconCls:'icon-help',
-		tooltip:'click to see user guide',
-		listeners:{
-			click:'onHelpBtnClick'
-		}
+
+{
+	xtype:'label',
+	cls:'fieldLbl',
+	text:'Welcome : '
+},
+{
+	xtype:'label',
+	cls:'fieldLbl',
+	itemId:'loggedInUserDisplayLbl',
+	text:'userName'
+},
+{
+	xtype:'tbspacer',
+	width:'0.1%'
+   },
+{
+	xtype:'button',
+//	text:'Logoff',
+	iconCls:'logout-icon',
+	tooltip:'click to log off',
+	listeners:{
+		click:'onLogOffBtnClick'
 	}
+},
+{
+	xtype:'tbspacer'
+  },
+{
+	xtype:'button',
+//	text:'Help',
+	iconCls:'help-icon',
+	tooltip:'click to see user guide',
+	listeners:{
+		click:'onHelpBtnClick'
+	}
+}
 	]
 	
 });

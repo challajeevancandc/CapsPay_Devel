@@ -94,48 +94,7 @@ Ext.define('CapsPay.view.header.Header', {
 			change : 'onBatchChange'
 		}
 	}
-	,
-	 {
-		xtype:'tbspacer',
-		width:'1%'
-	},
-	{
-		xtype:'label',
-		cls:'fieldLbl',
-		text:'Welcome : '
-	},
-	{
-		xtype:'label',
-		cls:'fieldLbl',
-		itemId:'loggedInUserDisplayLbl',
-		text:'userName'
-	},
-	{
-		xtype:'tbspacer',
-		width:'0.1%'
-	   },
-	{
-		xtype:'button',
-//		text:'Logoff',
-		iconCls:'icon-logout',
-		tooltip:'click to log off',
-		listeners:{
-			click:'onLogOffBtnClick'
-		}
-	},
-	{
-		xtype:'tbspacer',
-		width:'0.1%'
-	   },
-	{
-		xtype:'button',
-//		text:'Help',
-		iconCls:'icon-help',
-		tooltip:'click to see user guide',
-		listeners:{
-			click:'onHelpBtnClick'
-		}
-	}
+	
 	]
 
 });
