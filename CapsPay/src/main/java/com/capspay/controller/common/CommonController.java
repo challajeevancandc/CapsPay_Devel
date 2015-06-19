@@ -11,6 +11,7 @@ import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.capspay.dto.common.ResponseList;
+import com.capspay.dto.system.LocationDto;
 import com.capspay.dto.system.LookupDto;
 import com.capspay.model.common.Country;
 import com.capspay.model.common.State;
@@ -262,6 +263,19 @@ public class CommonController {
 		return hireLocationList;
 	}
 	
+	/**
+	 * this return all Location list 
+	 * @author svangara
+	 * @return
+	 */
+	
+	@RequestMapping(value="/CommonController/getLocationList", method=RequestMethod.GET)
+	public @ResponseBody List<LocationDto> getLocationList(String filterParam) {
+		logger.info("CommonController -> getLocationList");
+		List<LocationDto> locationDtoList = this.commonService.getLocationList(filterParam);
+		return locationDtoList;
+		
+	}
 		
 	public void setCommonService(CommonService commonService) {
 		this.commonService = commonService;
