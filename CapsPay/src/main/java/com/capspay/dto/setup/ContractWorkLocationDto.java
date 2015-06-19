@@ -1,0 +1,124 @@
+package com.capspay.dto.setup;
+
+import java.io.Serializable;
+import java.util.Date;
+
+import com.capspay.model.system.Location;
+public class ContractWorkLocationDto implements Serializable {
+
+	private static final long serialVersionUID = -3573862932902157821L;
+
+	private Long id;
+	private String locCode;
+	private String locName;
+	private Integer idLocation;
+	private Integer idContract ;
+	private Integer deleted = 0;
+	private Integer updateCount = 0;
+	private Date updateDateTime = new Date();
+	private Long updateUser ;
+	private Boolean success=true;
+	private Location location;
+	
+	public Boolean getSuccess() {
+		return success;
+	}
+	public void setSuccess(Boolean success) {
+		this.success = success;
+	}
+	
+	public Location getLocation() {
+		return location;
+	}
+
+	public void setLocation(Location location) {
+		this.location = location;
+	}
+
+	public Long getId() {
+		return id;
+	}
+
+	public void setId(Long id) {
+		this.id = id;
+	}
+
+	public String getLocCode() {
+		return locCode;
+	}
+
+	public void setLocCode(String locCode) {
+		this.locCode = locCode;
+	}
+
+	public String getLocName() {
+		return locName;
+	}
+
+	public void setLocName(String locName) {
+		this.locName = locName;
+	}
+
+	public Integer getIdLocation() {
+		return idLocation;
+	}
+
+	public void setIdLocation(Integer idLocation) {
+		this.idLocation = idLocation;
+	}
+
+	public Integer getIdContract() {
+		return idContract;
+	}
+
+	public void setIdContract(Integer idContract) {
+		this.idContract = idContract;
+	}
+
+	public Integer getDeleted() {
+		return deleted;
+	}
+
+	public void setDeleted(Integer deleted) {
+		if(deleted == null){
+			this.deleted = 0;
+		}
+		else{
+			this.deleted = deleted;
+		}
+	}
+
+	public Integer getUpdateCount() {
+		return updateCount;
+	}
+
+	public void setUpdateCount(Integer updateCount) {
+		if(updateCount == null){
+			this.updateCount = 0;
+		}
+		else{
+			this.updateCount = updateCount+1;
+		}
+	}
+
+	public Date getUpdateDateTime() {
+		return updateDateTime;
+	}
+
+	public void setUpdateDateTime(Date updateDateTime) {
+		if(updateDateTime  == null){
+			this.updateDateTime = new Date();
+		}
+		else{
+			this.updateDateTime = updateDateTime;
+		}
+	}
+
+	public Long getUpdateUser() {
+		return updateUser;
+	}
+
+	public void setUpdateUser(Long updateUser) {
+		this.updateUser = updateUser;
+	}
+}
