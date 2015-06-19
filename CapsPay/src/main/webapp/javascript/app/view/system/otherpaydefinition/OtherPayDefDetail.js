@@ -11,15 +11,15 @@ Ext.define('CapsPay.view.system.otherpaydefinition.OtherPayDefDetail',{
 	          'Ext.container.Container',
 	          'CapsPay.view.system.otherpaydefinition.OtherPayDefDetailModel',
 	          'CapsPay.view.system.otherpaydefinition.OtherPayDefDetailController',
-	          'CapsPay.view.system.otherpaydefinition.OtherPayDefForm',
-	          'CapsPay.view.system.otherpaydefinition.OtherPayDefGrid'
+	          'CapsPay.view.system.otherpaydefinition.OtherPayDefForm'//,
+	          //'CapsPay.view.system.otherpaydefinition.OtherPayDefGrid'
 	          ],
 	controller:'otherpaydefviewctrl',
 	viewModel:{
 		type:'otherpaydefviewmodel'
 	},
 	//added property to get the grid object and form xtype dynamically
-	gridObjXtype:'otherpaydefgrid',
+	gridObjXtype:'customgrid',
 	formObjXtype:'otherpaydefform',
 	//End
 	layout:{
@@ -28,15 +28,29 @@ Ext.define('CapsPay.view.system.otherpaydefinition.OtherPayDefDetail',{
 		pack:'start'
 	},
  items:[
-        {	xtype:'otherpaydefgrid',
+        {	xtype:'customgrid',
+        	titleText:'Other Pay Definition',
         	region:'center',
+        	columns:[
+        	         {xtype: 'rownumberer',width:40},
+        	         {text:'Idother Pay Definition',dataIndex:'IdotherPayDefinition',minWidth:200,flex:1,hidden:true},
+        	         {text:'Update Count',dataIndex:'UpdateCount',minWidth:100,flex:1,hidden:true},
+        	         {text:'Other Pay Code',dataIndex:'OtherPayCode',minWidth:150,flex:1},
+        	         {text:'Description',dataIndex:'Description',minWidth:350,flex:1},
+        	         {text:'Am Pay Code',dataIndex:'AmPayCode',minWidth:120,flex:1},
+        	         {text:'Scale Rate',dataIndex:'ScaleRate',minWidth:120,flex:1},
+        	         {text:'Affects OT',dataIndex:'AffectsOtRate',minWidth:120,flex:1},
+        	         {text:'x Daily Rate',dataIndex:'PayUsingOccScaleRate',minWidth:120,flex:1},
+        	         {text:'Supplemental Pay',dataIndex:'SuplPay',minWidth:150,flex:1,hidden:true}
+        	         
+        	         ],
         	bind:{
         		store:'{systemOtherPayDef}'
         	},
         	flex:1,
         	split:true,
         	listeners:{
-        		selectionchange:'onOtherPayDefSelect'
+        		itemclick:'onOtherPayDefSelect'
         	}
         	},
         {

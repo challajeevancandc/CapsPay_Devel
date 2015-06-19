@@ -12,15 +12,15 @@ Ext.define('CapsPay.view.system.workstatus.WorkStatusDetail',{
 	          'Ext.container.Container',
 	          'CapsPay.view.system.workstatus.WorkStatusDetailModel',
 	          'CapsPay.view.system.workstatus.WorkStatusDetailController',
-	          'CapsPay.view.system.workstatus.WorkStatusForm',
-	          'CapsPay.view.system.workstatus.WorkStatusGrid'
+	          'CapsPay.view.system.workstatus.WorkStatusForm'//,
+	          //'CapsPay.view.system.workstatus.WorkStatusGrid'
 	          ],
 	controller:'workstatusviewctrl',
 	viewModel:{
 		type:'workstatusviewmodel'
 	},
 	//added property to get the grid object and form xtype dynamically
-	gridObjXtype:'workstatusgrid',
+	gridObjXtype:'customgrid',
 	formObjXtype:'workstatusform',
 	//End
 	layout:{
@@ -29,8 +29,35 @@ Ext.define('CapsPay.view.system.workstatus.WorkStatusDetail',{
 		pack:'start'
 	},
  items:[
-        {	xtype:'workstatusgrid',
-        	
+        {	xtype:'customgrid',
+        	 dockedItems: [{
+	        	    xtype: 'toolbar',
+	        	    dock: 'top',
+	        	    layout:'column',
+	        	    
+	        	    items: [{
+	        	        xtype: 'combobox',
+	        	        fieldLabel: 'Contract Type',
+	        	        name:'contractType',
+	        	        anchor:'30%'
+	        	    }, {
+	        	        xtype: 'combobox',
+	        	        padding:'0 0 0 30px',
+	        	        fieldLabel: 'Union',
+	        	        name:'idunionlocal',
+	        	        anchor:'25%'
+	        	    }]
+	        	}],
+        	columns:[
+        	         {xtype: 'rownumberer'},
+        	         {text:'Idwork Status',dataIndex:'idworkStatus',minWidth:150,flex:1,hidden:true},
+        	         {text:'Contract Type',dataIndex:'contractType',minWidth:100,flex:1,hidden:true},
+        	         {text:'Idunionlocal',dataIndex:'idunionlocal',minWidth:100,flex:1,hidden:true},
+        	         {text:'UpdateCount',dataIndex:'updateCount',minWidth:100,flex:1,hidden:true},
+        	         {text:'Status',dataIndex:'workStatusDesc',minWidth:300,flex:1},
+        	         {text:'Status Cd',dataIndex:'workStatus',minWidth:500,flex:1},
+        	         {text:'Order',dataIndex:'workStatusOrder',minWidth:500,flex:1}
+        	         ],
         	region:'center',
         	bind:{
         		store:'{systemWorkStatus}'
@@ -38,7 +65,7 @@ Ext.define('CapsPay.view.system.workstatus.WorkStatusDetail',{
         	flex:1,
         	split:true,
         	listeners:{
-        		selectionchange:'onWorkStatusSelect'
+        		itemclick:'onWorkStatusSelect'
         	}
         	},
         {

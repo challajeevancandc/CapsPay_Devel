@@ -11,15 +11,15 @@ Ext.define('CapsPay.view.system.stateminwages.StateMinWageDetail',{
 	          'Ext.container.Container',
 	          'CapsPay.view.system.stateminwages.StateMinWageDetailModel',
 	          'CapsPay.view.system.stateminwages.StateMinWageDetailController',
-	          'CapsPay.view.system.stateminwages.StateMinWageForm',
-	          'CapsPay.view.system.stateminwages.StateMinWageGrid'
+	          'CapsPay.view.system.stateminwages.StateMinWageForm'//,
+	          //'CapsPay.view.system.stateminwages.StateMinWageGrid'
 	          ],
 	controller:'stateminwagectrl',
 	viewModel:{
 		type:'stateminwageviewmodel'
 	},
 	//added property to get the grid object and form xtype dynamically
-	gridObjXtype:'stateminwagegrid',
+	gridObjXtype:'customgrid',
 	formObjXtype:'stateminwageform',
 	//End
 	layout:{
@@ -28,15 +28,26 @@ Ext.define('CapsPay.view.system.stateminwages.StateMinWageDetail',{
 		pack:'start'
 	},
  items:[
-        {	xtype:'stateminwagegrid',
+        {	xtype:'customgrid',
         	region:'center',
+        	titleText:'State Minimum Wage',
+        	columns:[
+        	         {xtype: 'rownumberer',width:40},
+        	         {text:'Idstate Min Wage',dataIndex:'IdstateMinWage',minWidth:150,flex:1,hidden:true},
+        	         {text:'State Code',dataIndex:'StateCode',minWidth:100,flex:1},
+        	         {text:'Loc Code',dataIndex:'LocCode',minWidth:100,flex:1},
+        	         {text:'Update Count',dataIndex:'UpdateCount',minWidth:100,flex:1,hidden:true},
+        	         {text:'Idlocation',dataIndex:'Idlocation',minWidth:100,flex:1,hidden:true},
+        	         {text:'Min Wage',dataIndex:'MinWage',minWidth:100,flex:1},
+        	         {text:'Effective Date',dataIndex:'EffectiveDate',minWidth:120,flex:1}
+        	         ],
         	bind:{
         		store:'{systemStateMinWages}'
         	},
         	flex:1,
         	split:true,
         	listeners:{
-        		selectionchange:'onStateMinWageSelect'
+        		itemclick:'onStateMinWageSelect'
         	}
         	},
         {

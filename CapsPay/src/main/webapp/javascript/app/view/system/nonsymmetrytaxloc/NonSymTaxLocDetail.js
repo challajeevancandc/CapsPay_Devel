@@ -11,15 +11,15 @@ Ext.define('CapsPay.view.system.nonsymmetrytaxloc.NonSymTaxLocDetail',{
 	          'Ext.container.Container',
 	          'CapsPay.view.system.nonsymmetrytaxloc.NonSymTaxLocDetailModel',
 	          'CapsPay.view.system.nonsymmetrytaxloc.NonSymTaxLocDetailController',
-	          'CapsPay.view.system.nonsymmetrytaxloc.NonSymTaxLocForm',
-	          'CapsPay.view.system.nonsymmetrytaxloc.NonSymTaxLocGrid'
+	          'CapsPay.view.system.nonsymmetrytaxloc.NonSymTaxLocForm'//,
+	          //'CapsPay.view.system.nonsymmetrytaxloc.NonSymTaxLocGrid'
 	          ],
 	controller:'nonsymtaxlocviewctrl',
 	viewModel:{
 		type:'nonsymtaxlocviewmodel'
 	},
 	//added property to get the grid object and form xtype dynamically
-	gridObjXtype:'nonsymtaxlocgrid',
+	gridObjXtype:'customgrid',
 	formObjXtype:'nonsymtaxlocform',
 	//End
 	layout:{
@@ -28,15 +28,21 @@ Ext.define('CapsPay.view.system.nonsymmetrytaxloc.NonSymTaxLocDetail',{
 		pack:'start'
 	},
  items:[
-        {	xtype:'nonsymtaxlocgrid',
+        {	xtype:'customgrid',
         	region:'center',
+        	columns:[
+        	         {xtype: 'rownumberer',width:40},
+        	         {text:'Tax Description',dataIndex:'description',minWidth:380,flex:1},
+        	         {text:'Location',dataIndex:'locName',minWidth:350,flex:1},
+        	         {text:'Location Level',dataIndex:'LocationLvl',minWidth:350,flex:1}
+        	         ],
         	bind:{
         		store:'{systemNonSymTaxLoc}'
         	},
         	flex:1,
         	split:true,
         	listeners:{
-        		selectionchange:'onNonSymTaxLocSelect'
+        		itemclick:'onNonSymTaxLocSelect'
         	}
         	},
         {

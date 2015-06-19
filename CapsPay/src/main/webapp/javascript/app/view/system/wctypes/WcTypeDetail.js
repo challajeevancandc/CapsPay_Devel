@@ -11,15 +11,16 @@ Ext.define('CapsPay.view.system.wctypes.WcTypeDetail',{
 	requires : [ 'Ext.container.Container',
 			'CapsPay.view.system.wctypes.WcTypeDetailModel',
 			'CapsPay.view.system.wctypes.WcTypeDetailController',
-			'CapsPay.view.system.wctypes.WcTypeForm',
-			'CapsPay.view.system.wctypes.WcTypeGrid',
-			'CapsPay.view.common.CustomComboGrid' ],
+			'CapsPay.view.system.wctypes.WcTypeForm'//,
+			//'CapsPay.view.system.wctypes.WcTypeGrid',
+			//'CapsPay.view.common.CustomComboGrid' 
+			],
 	controller : 'wctypeviewctrl',
 	viewModel : {
 		type : 'wctypeviewmodel'
 	},
 	//added property to get the grid object and form xtype dynamically
-	gridObjXtype : 'grid',
+	gridObjXtype : 'customgrid',
 	formObjXtype : 'wctypeform',
 	//End
 	layout : {
@@ -28,7 +29,7 @@ Ext.define('CapsPay.view.system.wctypes.WcTypeDetail',{
 		pack : 'start'
 	},
 	items : [ { 
-		xtype : 'grid',
+		xtype : 'customgrid',
 		tbar : [ {
 			xtype : 'combo',
 			bind : {
@@ -57,27 +58,31 @@ Ext.define('CapsPay.view.system.wctypes.WcTypeDetail',{
 		}, {
 			text : 'Idax Work Comp Def',
 			dataIndex : 'id',
-			width : 10,
+			minWidth : 150,
+			flex:1,
 			hidden : true
 		}, {
 			text : 'Contract Type',
 			dataIndex : 'contractType',
-			width : 80,
+			minWidth : 100,
+			flex:1,
 			hidden : true
 		}, {
 			text : 'UpdateCount',
 			dataIndex : 'updateCount',
-			width : 260,
+			minWidth : 100,
+			flex:1,
 			hidden : true
 		}, {
 			text : 'Work Comp Type',
 			dataIndex : 'workCompType',
-			width : 260
+			flex:1,
+			minWidth : 260
 		}, {
 			text : 'Description',
 			dataIndex : 'description',
 			flex:1,
-			width : 500
+			minWidth : 500
 		}
 
 		],
@@ -87,7 +92,7 @@ Ext.define('CapsPay.view.system.wctypes.WcTypeDetail',{
 		flex : 1,
 		split : true,
 		listeners : {
-			selectionchange : 'onWcTypeSelect'
+			itemclick : 'onWcTypeSelect'
 		}
 	}, {
 		xtype : 'wctypeform',

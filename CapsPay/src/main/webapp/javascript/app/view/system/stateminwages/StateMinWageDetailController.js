@@ -7,13 +7,13 @@ Ext.define('CapsPay.view.system.stateminwages.StateMinWageDetailController', {
     /*this mixin provides the save/delete/update/clear/refresh functionality on respective button click*/
     mixins:['CapsPay.util.CommonToolbarFn'],
     alias: 'controller.stateminwagectrl',
-    onStateMinWageSelect:function(selModl,selectedRecord,eOpt){
-    	if(selectedRecord[0]!=undefined){
+    onStateMinWageSelect:function(view,selectedRecord,item,index,event){
+    	if(selectedRecord !=undefined){
     		//Getting the form Object
-    		var formObj=this.lookupReference('paytypemappingform');
-    		formObj.loadRecord(selectedRecord[0]);
+    		var stateMinWageForm=this.lookupReference('stateminwageform');
+    		stateMinWageForm.loadRecord(selectedRecord);
     		//calling this mixin function to enable the toolbar buttons like save/delete/duplicate
-    		this.enableButtonsOnRecordSelection(formObj);
+    		this.enableButtonsOnRecordSelection(stateMinWageForm);
     	}
     }
 });

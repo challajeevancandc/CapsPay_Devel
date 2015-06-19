@@ -12,15 +12,15 @@ Ext.define('CapsPay.view.system.holidaydefinitions.HolidayDefinitionDetail',{
 	          'Ext.container.Container',
 	          'CapsPay.view.system.holidaydefinitions.HolidayDefinitionDetailModel',
 	          'CapsPay.view.system.holidaydefinitions.HolidayDefinitionDetailController',
-	          'CapsPay.view.system.holidaydefinitions.HolidayDefinitionForm',
-	          'CapsPay.view.system.holidaydefinitions.HolidayDefinitionGrid'
+	          'CapsPay.view.system.holidaydefinitions.HolidayDefinitionForm'//,
+	          //'CapsPay.view.system.holidaydefinitions.HolidayDefinitionGrid'
 	          ],
 	controller:'holidaydefinitionviewctrl',
 	viewModel:{
 		type:'holidaydefinitionviewmodel'
 	},
 	//added property to get the grid object and form xtype dynamically
-	gridObjXtype:'holidaydefinitiongrid',
+	gridObjXtype:'customgrid',
 	formObjXtype:'holidaydefinitionform',
 	//End
 	layout:{
@@ -29,7 +29,17 @@ Ext.define('CapsPay.view.system.holidaydefinitions.HolidayDefinitionDetail',{
 		pack:'start'
 	},
  items:[
-        {	xtype:'holidaydefinitiongrid',
+        {	xtype:'customgrid',
+        	titleText:'Holiday Definition',
+        	columns:[
+        	         {xtype: 'rownumberer',width:40},
+        	         {text:'Idholiday Def',dataIndex:'idholidayDef',minWidth:100,flex:1,hidden:true},
+        	         {text:'UpdateCount',dataIndex:'updateCount',minWidth:100,flex:1,hidden:true},
+        	         {text:'Holiday Code',dataIndex:'holidayCode',minWidth:100,flex:1},
+        	         {text:'Holiday Name',dataIndex:'holidayName',minWidth:400,flex:1},
+        	         {text:'Holiday Order',dataIndex:'holidayOrder',minWidth:250,flex:1},
+        	         {text:'Holiday Group',dataIndex:'holidayGroup',minWidth:200,flex:1}
+        	         ],
         	region:'center',
         	bind:{
         		store:'{systemHolidayDefinition}'
@@ -37,7 +47,7 @@ Ext.define('CapsPay.view.system.holidaydefinitions.HolidayDefinitionDetail',{
         	flex:1,
         	split:true,
         	listeners:{
-        		selectionchange:'onHolidayDefinitionSelect'
+        		itemclick:'onHolidayDefinitionSelect'
         	}
         	},
         {

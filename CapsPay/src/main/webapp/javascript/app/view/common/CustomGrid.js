@@ -88,7 +88,7 @@ Ext.define('CapsPay.view.common.CustomGrid', {
 					me.addNew(btn,me);
 				}
 			});
-			gridToolBarItems.push('-');
+			//gridToolBarItems.push('-');
 			gridToolBarItems.push(me.btnNew);
 		}
 		if(me.enableGridSaveBtn){
@@ -98,7 +98,7 @@ Ext.define('CapsPay.view.common.CustomGrid', {
 					me.saveRecords(btn,me);
 				}
 			});
-			gridToolBarItems.push('-');
+			//gridToolBarItems.push('-');
 			gridToolBarItems.push(me.btnSave);
 		}
 		if(me.enableGridDeleteBtn){
@@ -108,7 +108,7 @@ Ext.define('CapsPay.view.common.CustomGrid', {
 					me.deleteCurrentRecord(btn,me);
 				}
 			});
-			gridToolBarItems.push('-');
+			//gridToolBarItems.push('-');
 			gridToolBarItems.push(me.btnDelete);
 		}
 		if(me.enableGridDuplicateBtn){
@@ -118,7 +118,7 @@ Ext.define('CapsPay.view.common.CustomGrid', {
 					me.createDuplicateRecord(btn,me);
 				}
 			});
-			gridToolBarItems.push('-');
+			//gridToolBarItems.push('-');
 			gridToolBarItems.push(me.btnDuplicate);
 		}
 		if(me.enableGridCopyBtn){
@@ -128,7 +128,7 @@ Ext.define('CapsPay.view.common.CustomGrid', {
 					me.createCopyOfExistingRecord(btn,me);
 				}
 			});
-			gridToolBarItems.push('-');
+			//gridToolBarItems.push('-');
 			gridToolBarItems.push(me.btnCopy);
 		}
 		
@@ -139,7 +139,7 @@ Ext.define('CapsPay.view.common.CustomGrid', {
 					me.refreshGridList(btn,me);
 				}
 			});
-			gridToolBarItems.push('-');
+			//gridToolBarItems.push('-');
 			gridToolBarItems.push(me.btnRefresh);
 		}
 		
@@ -189,7 +189,7 @@ Ext.define('CapsPay.view.common.CustomGrid', {
 						}
 					};
 			  
-			 gridToolBarItems.push('-');
+			 //gridToolBarItems.push('-');
 			 gridToolBarItems.push(me.btnClearFilter);
 		}
 		//end of clear filter button

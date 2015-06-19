@@ -7,9 +7,15 @@ Ext.define('CapsPay.view.system.wcmapping.WcMappingDetailController', {
     extend: 'Ext.app.ViewController',
     mixins:['CapsPay.util.CommonToolbarFn'],
     alias: 'controller.wcmappingviewctrl',
-    onWcMappingSelect:function(selModl,selectedRecord,eOpt){
-    	if(selectedRecord[0]!=undefined)
-    	this.lookupReference('wcmappingform').loadRecord(selectedRecord[0]);
+    onWcMappingSelect:function(view,selectedRecord,item,index,event){
+    	if(selectedRecord!=undefined){
+    		//Getting the form Object
+    		var wcMappingForm=this.lookupReference('wcmappingform');
+    		wcMappingForm.loadRecord(selectedRecord);
+    		//calling this mixin function to enable the toolbar buttons like save/delete/duplicate
+    		this.enableButtonsOnRecordSelection(wcMappingForm);
+    		
+    	}
     },
     
     onContractTypeSelect:function(cmb,rec,eOpts){

@@ -12,15 +12,15 @@ Ext.define('CapsPay.view.system.systemprinters.SystemPrinterDetail',{
 	          'Ext.container.Container',
 	          'CapsPay.view.system.systemprinters.SystemPrinterDetailModel',
 	          'CapsPay.view.system.systemprinters.SystemPrinterDetailController',
-	          'CapsPay.view.system.systemprinters.SystemPrinterForm',
-	          'CapsPay.view.system.systemprinters.SystemPrinterGrid'
+	          'CapsPay.view.system.systemprinters.SystemPrinterForm'//,
+	          //'CapsPay.view.system.systemprinters.SystemPrinterGrid'
 	          ],
 	controller:'systemprinterviewctrl',
 	viewModel:{
 		type:'systemprinterviewmodel'
 	},
 	//added property to get the grid object and form xtype dynamically
-	gridObjXtype:'systemprintergrid',
+	gridObjXtype:'customgrid',
 	formObjXtype:'systemprinterform',
 	//End
 	layout:{
@@ -29,15 +29,24 @@ Ext.define('CapsPay.view.system.systemprinters.SystemPrinterDetail',{
 		pack:'start'
 	},
  items:[
-        {	xtype:'systemprintergrid',
+        {	xtype:'customgrid',
         	region:'center',
+        	titleText:'System Printers',
+        	columns:[
+        	         {xtype: 'rownumberer',width:40},
+        	         {text:'idPrinter',dataIndex:'idPrinter',minWidth:100,flex:1,hidden:true},
+        	         {text:'Printer Name',dataIndex:'printerName',minWidth:260,flex:1},
+        	         {text:'Office',dataIndex:'officeName',minWidth:260,flex:1},
+        	         {text:'Report Printer',dataIndex:'reportPrinter',minWidth:260,flex:1},
+        	         {text:'Check Printer',dataIndex:'checkPrinter',minWidth:260,flex:1}
+        	         ],
         	bind:{
         		store:'{systemSystemPrinter}'
         	},
         	flex:1,
         	split:true,
         	listeners:{
-        		selectionchange:'onSystemPrinterSelect'
+        		itemclick:'onSystemPrinterSelect'
         	}
         	},
         {
