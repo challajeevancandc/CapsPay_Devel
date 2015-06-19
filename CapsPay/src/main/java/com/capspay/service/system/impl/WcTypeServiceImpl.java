@@ -1,0 +1,46 @@
+package com.capspay.service.system.impl;
+
+import java.util.ArrayList;
+import java.util.List;
+
+import org.springframework.beans.BeanUtils;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import com.capspay.dao.system.WcTypeDao;
+import com.capspay.dto.system.WcTypeDto;
+import com.capspay.model.system.WcType;
+import com.capspay.service.system.WcTypeService;
+/**
+ * This service class performs CRUD operation for the ax_work_comp_def
+ * @author svangara
+ *
+ */
+@Service(value="wcTypeService")
+@Transactional
+public class WcTypeServiceImpl implements WcTypeService {
+
+	@Autowired
+	WcTypeDao wcTypeDao;
+	
+	/**
+	 * get all wc type values from database and assign it to list of wctype dtos.
+	 */
+	@Override
+	public List<WcTypeDto> getAllWcTypeList(String contractType) {
+		List<WcType> wcTypesList = wcTypeDao.getAllWcTypeList(contractType);
+		List<WcTypeDto> result = new ArrayList<WcTypeDto>();
+		for (WcType wcType : wcTypesList) {
+			WcTypeDto wcTypeDto = new WcTypeDto();
+			BeanUtils.copyProperties(wcType, wcTypeDto);
+			result.add(wcTypeDto);
+		}
+		return result;
+	}
+	
+	public void setWcTypeDao(WcTypeDao wcTypeDao) {
+		this.wcTypeDao = wcTypeDao;
+	}
+	
+}
