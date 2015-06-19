@@ -29,6 +29,22 @@ Ext.define('CapsPay.util.Helper', {
 	constructor : function(config) {
 		this.initConfig(config);
 
+	},
+	//common function to reload the grid after selection of combo value for example based upon contracts - load data in grid
+	getStoreRecordsBasedUponId:function(store,cmb){
+		var val = cmb.getValue();
+		var proxy =store.getProxy();
+    	// delete existing params and add new extra params to store
+		delete(proxy.extraParams[cmb.valueField]);
+		if (store.lastOptions && store.lastOptions.params) {
+			delete(proxy.lastOptions.params[cmb.valueField]);
+		}
+		if(val!='' && val!=undefined) {
+			proxy.extraParams[cmb.valueField] = val;
+		}
+
+		// reload store
+		store.load();
 	}
 
 });
