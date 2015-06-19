@@ -29,12 +29,17 @@ Ext.define('CapsPay.view.system.nonsymmetrytaxloc.NonSymTaxLocForm', {
 			// hidden:true,
 			name : 'description'
 		}, {
-			xtype:'combobox',
+			xtype : 'combo',
 			fieldLabel : 'Location',
-			margin:'0 0 0 15px',
-			// anchor : '40%',
-//			maxLength : 15,
-			name : 'locCode'
+			bind : {
+				store : '{locationCodeList}'
+			},
+			valueField : 'id',
+			displayField : 'locCode',
+			queryMode : 'local',
+			anchor : '25%',
+			name : 'locCode',
+			margin:'0 0 0 15px'
 		}, ]
 	},
 	{

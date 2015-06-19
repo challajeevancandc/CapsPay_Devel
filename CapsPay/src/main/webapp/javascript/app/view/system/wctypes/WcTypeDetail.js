@@ -21,7 +21,7 @@ Ext.define('CapsPay.view.system.wctypes.WcTypeDetail',{
 		type:'wctypeviewmodel'
 	},
 	//added property to get the grid object and form xtype dynamically
-	gridObjXtype:'combogrid',
+	gridObjXtype:'grid',
 	formObjXtype:'wctypeform',
 	//End
 	layout:{
@@ -31,11 +31,33 @@ Ext.define('CapsPay.view.system.wctypes.WcTypeDetail',{
 	},
  items:[
         {	//xtype:'wctypegrid',
-        	xtype:'combogrid',
-        	autoScroll:true,
-        	comboText:'Contract Type',
-//        	comboStoreName:'{contractList}',
-        	comboEmptyText:'Select Contract...',
+        	xtype:'grid',
+//        	autoScroll:true,
+//        	comboText:'Contract Type',
+////        	comboStoreName:'{contractList}',
+//        	comboEmptyText:'Select Contract...',
+        	tbar:[{
+        		xtype : 'app-commoncombo',
+    			bind : {
+    				store : '{contractTypeList}'
+    			},
+    			valueField : 'value',
+    			displayField : 'value',
+    			listConfig : {
+    				minWidth : 300
+    			},
+//    			width:
+    			queryMode : 'local',
+    			fieldLabel : 'Contract Type',
+    			forceSelection : true,
+    			allowBlank : false,
+    			name : 'contractType',
+        		listeners:{
+        			select:'onContractSelect'
+        		}
+        		
+        	}],
+        	
         	
         	region:'center',
         	columns:[

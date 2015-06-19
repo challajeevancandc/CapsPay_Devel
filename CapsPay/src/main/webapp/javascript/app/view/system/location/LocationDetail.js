@@ -36,7 +36,7 @@ Ext.define('CapsPay.view.system.location.LocationDetail',{
         	},
         {
 			xtype:'locationform',
-			url:CapsPay.util.Helper.getServicePath()+'Employees.json',
+			url:'',
 			region:'south',
 			flex:1,
 			split: true,
