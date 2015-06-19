@@ -10,5 +10,15 @@ Ext.define('CapsPay.view.system.wcmapping.WcMappingDetailController', {
     onWcMappingSelect:function(selModl,selectedRecord,eOpt){
     	if(selectedRecord[0]!=undefined)
     	this.lookupReference('wcmappingform').loadRecord(selectedRecord[0]);
-    }
+    },
+    
+    onContractTypeSelect:function(cmb,rec,eOpts){
+    	var store=this.getStore('systemWcTypeList');    	
+    	//reload records based upon id selection
+    	Helper.getStoreRecordsBasedUponId(store,cmb);
+    	//this.lookupReference('workCompCmb').bindStore(store);
+		var selectedContractId=this.lookupReference('ComboContractTypeItemId').getValue();
+//		this.lookupReference('relatedContractType').setValue(selectedContractId);
+	 	
+    },
 });

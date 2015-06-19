@@ -23,15 +23,37 @@ Ext.define('CapsPay.view.system.wcmapping.WcMappingGrid',{
 	        	    layout:'anchor',
 	        	    
 	        	    items: [{
-	        	        xtype: 'combobox',
-	        	        fieldLabel: 'Contract Type',
-	        	        name:'contractType',
-	        	        anchor:'35%'
-	        	    }, {
-	        	        xtype: 'combobox',
+	        			xtype : 'combo',
+	        			bind : {
+	        				store : '{contractTypeList}'
+	        			},
+	        			valueField : 'value',
+	        			displayField : 'value',
+	        			listConfig : {
+	        				minWidth : 300
+	        			},
+	        			queryMode : 'local',
+	        			fieldLabel : 'Contract Type',
+	        			forceSelection : true,
+	        			reference:'ComboContractTypeItemId',
+	        			allowBlank : false,
+	        			name : 'contractType',
+	        			listeners : {
+	        				select : 'onContractTypeSelect'
+	        			}
+
+	        		}, {
+	        	        xtype: 'combo',
 	        	        padding:'5 5 0 0',
 	        	        fieldLabel: 'Work Comp',
+	        	        reference:'workCompCmb',
+	        	        bind:{
+	        	        	store:'{systemWcTypeList}'
+	        	        },
+	        	        queryMode:'local',
 	        	        name:'workCompType',
+	        	        valueField : 'workCompType',
+	        			displayField : 'workCompType',
 	        	        anchor:'25%'
 	        	    }]
 	        	}]

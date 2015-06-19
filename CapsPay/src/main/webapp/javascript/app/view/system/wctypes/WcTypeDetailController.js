@@ -16,5 +16,16 @@ Ext.define('CapsPay.view.system.wctypes.WcTypeDetailController', {
     		//calling this mixin function to enable the toolbar buttons like save/delete/duplicate
     		this.enableButtonsOnRecordSelection(formObj);
     	}
+    },
+    
+    onContractTypeSelect:function(cmb,rec,eOpts){
+    	debugger;
+    	var store=this.getStore('systemWcTypeList');    	
+    	//reload records based upon id selection
+    	Helper.getStoreRecordsBasedUponId(store,cmb);
+		var selectedContractId=this.lookupReference('ComboContractTypeItemId').getValue();
+		this.lookupReference('relatedContractType').setValue(selectedContractId);
+		//Searching the save button
+	 	
     }
 });

@@ -27,14 +27,10 @@ Ext.define('CapsPay.view.system.wctypes.WcTypeDetail',{
 		align : 'stretch',
 		pack : 'start'
 	},
-	items : [ { //xtype:'wctypegrid',
+	items : [ { 
 		xtype : 'grid',
-		//        	autoScroll:true,
-		//        	comboText:'Contract Type',
-		////        	comboStoreName:'{contractList}',
-		//        	comboEmptyText:'Select Contract...',
 		tbar : [ {
-			xtype : 'customcombo',
+			xtype : 'combo',
 			bind : {
 				store : '{contractTypeList}'
 			},
@@ -43,14 +39,14 @@ Ext.define('CapsPay.view.system.wctypes.WcTypeDetail',{
 			listConfig : {
 				minWidth : 300
 			},
-			//    			width:
+			reference:'ComboContractTypeItemId',
 			queryMode : 'local',
 			fieldLabel : 'Contract Type',
 			forceSelection : true,
 			allowBlank : false,
 			name : 'contractType',
 			listeners : {
-				select : 'onContractSelect'
+				select : 'onContractTypeSelect'
 			}
 
 		} ],
@@ -60,7 +56,7 @@ Ext.define('CapsPay.view.system.wctypes.WcTypeDetail',{
 			xtype : 'rownumberer'
 		}, {
 			text : 'Idax Work Comp Def',
-			dataIndex : 'idaxWorkCompDef',
+			dataIndex : 'id',
 			width : 10,
 			hidden : true
 		}, {
@@ -80,12 +76,13 @@ Ext.define('CapsPay.view.system.wctypes.WcTypeDetail',{
 		}, {
 			text : 'Description',
 			dataIndex : 'description',
+			flex:1,
 			width : 500
-		},
+		}
 
 		],
 		bind : {
-			store : '{systemWcType}'
+			store : '{systemWcTypeList}'
 		},
 		flex : 1,
 		split : true,

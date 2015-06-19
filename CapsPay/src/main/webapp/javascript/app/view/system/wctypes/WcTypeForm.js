@@ -28,11 +28,19 @@ Ext.define('CapsPay.view.system.wctypes.WcTypeForm',{
 			hidden:true,
 			name:'idaxWorkCompDef'
 		   },
+		   {
+				fieldLabel:'ContractType',
+				anchor:'40%',
+				maxLength:15,
+				hidden:true,
+				reference:'relatedContractType',
+				name:'contractType'
+			   },
 	       {
 			fieldLabel:'Work Comp Type',
 			anchor:'35%',
 			maxLength:20,
-			name:'printerName'
+			name:'workCompType'
 	       },
 	       {
 	    	   xtype:'customtextarea',

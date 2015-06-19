@@ -8,12 +8,12 @@ Ext.define('CapsPay.view.system.wctypes.WcTypeDetailModel', {
     alias: 'viewmodel.wctypeviewmodel',
     requires:['CapsPay.model.system.WcType'],
 	stores:{
-		systemWcType:{
+		systemWcTypeList:{
 			 model:'CapsPay.model.system.WcType',
-			 autoLoad: true,
+//			 autoLoad: true,
 			 proxy: {
 		            type: 'ajax',
-		            url:'',//CapsPay.util.Helper.getServicePath()+'Employees.json',
+		            url:'wcTypeController/getAllWcTypeList',//CapsPay.util.Helper.getServicePath()+'Employees.json',
 		            reader: {
 		                type: 'json',
 		                rootProperty: 'd'
