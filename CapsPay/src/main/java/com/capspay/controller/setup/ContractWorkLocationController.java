@@ -11,6 +11,7 @@ import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.capspay.dto.setup.ContractWorkLocationDto;
 import com.capspay.model.setup.ContractWorkLocation;
 import com.capspay.service.setup.ContractWorkLocationService;
 import com.capspay.utils.ApplicationConstants;
@@ -19,42 +20,47 @@ import com.capspay.utils.ResponseMsg;
 @RestController
 public class ContractWorkLocationController {
 
-private static final Logger logger = LoggerFactory.getLogger(ContractWorkLocationController.class);
-	
+	private static final Logger logger = LoggerFactory
+			.getLogger(ContractWorkLocationController.class);
+
 	@Autowired
 	private ContractWorkLocationService contractWorkLocationService;
 
 	/**
 	 * get all contract work location list of setup section
+	 * 
 	 * @return
 	 */
 	@RequestMapping(value = "/contractWorkLocationController/getContractWorkLocationsList", method = RequestMethod.GET)
 	@ResponseBody
-	public List<ContractWorkLocation> getContractWorkLocationsList(String filterByParam, String orderByParam) {
+	public List<ContractWorkLocationDto> getContractWorkLocationsList(int id,
+			String filterByParam, String orderByParam) {
 		logger.info("ContractWorkLocationController -> getContractWorkLocationsList");
-		List<ContractWorkLocation> contractWorkLocationList = contractWorkLocationService.getContractWorkLocationsList(filterByParam, orderByParam);
-		return contractWorkLocationList;
+		List<ContractWorkLocationDto> contractWorkLocationDtoList = contractWorkLocationService
+				.getContractWorkLocationsList(id, filterByParam, orderByParam);
+		return contractWorkLocationDtoList;
 	}
 
-	
-	//For adding/Updating/Deleting(means just update deleted column) hg_contract_work_location(contract work location) table data
-	@RequestMapping(value = "/contractWorkLocationController/saveOrUpdateContractWorkLocation", method = RequestMethod.POST)
-	public @ResponseBody String saveOrUpdateContractWorkLocation(@ModelAttribute ContractWorkLocation contractWorkLocation)
-	{	
-		String res="";
-		ResponseMsg resMsg=new ResponseMsg();
+	// For adding/Updating/Deleting(means just update deleted column)
+	// hg_contract_work_location(contract work location) table data
+	@RequestMapping(value = "/contractWorkLocationController/saveOrUpdateContractWorkLocation", method = RequestMethod.POST, headers = "Accept=application/json")
+	public @ResponseBody ContractWorkLocationDto saveOrUpdateContractWorkLocation(
+			@ModelAttribute ContractWorkLocationDto contractWorkLocationDto) {
 		try {
-			logger.info("contractWorkLocationController -> saveOrUpdateContractWorkLocation");
-			this.contractWorkLocationService.saveOrUpdateContractWorkLocation(contractWorkLocation);
-			res=resMsg.getJsonResponse(resMsg,ApplicationConstants.SUCCESS,ApplicationConstants.SAVE_MSG);
-		} catch (Exception e) {
-			res=resMsg.getJsonResponse(resMsg,ApplicationConstants.FAILURE,e.getMessage());
+			logger.info("ContractWorkLocationController -> saveOrUpdateContractContractWorkLocation");
+			contractWorkLocationDto = this.contractWorkLocationService
+					.saveOrUpdateContractWorkLocation(contractWorkLocationDto);
+			contractWorkLocationDto.setSuccess(true);
+			return contractWorkLocationDto;
+		} 
+		catch (Exception e) {
+			e.printStackTrace();
+			return contractWorkLocationDto;
 		}
-		
-		return res;
 	}
-	
-	public void setContractWorkLocationService(ContractWorkLocationService contractWorkLocationService) {
+
+	public void setContractWorkLocationService(
+			ContractWorkLocationService contractWorkLocationService) {
 		this.contractWorkLocationService = contractWorkLocationService;
 	}
 }
