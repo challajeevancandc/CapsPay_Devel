@@ -11,7 +11,7 @@ Ext.define('CapsPay.view.setup.contractworklocations.ContractWorkLocationDetailM
 		/*Contracts store declaration*/
 		setupContractWorkLocationsList:{
 			model:'CapsPay.model.setup.Contracts',
-			 autoLoad: true,
+			// autoLoad: true,
 			 proxy: {
 		            type: 'ajax',
 		            url:'contractWorkLocationController/getContractWorkLocationsList',
@@ -21,15 +21,15 @@ Ext.define('CapsPay.view.setup.contractworklocations.ContractWorkLocationDetailM
 		            }
 		        }
 		},
-		workLocationCodeList:{
-			model:'CapsPay.model.ComboModel',
+		locationCodeList:{
+			model:'CapsPay.model.system.Location',
 			autoLoad: true,
 			proxy: {
 		            type: 'ajax',
-		            url:'commonController/getWorkLocationCodeList',
+		            url:'CommonController/getLocationList',
 		            reader: {
 		                type: 'json',
-		                rootProperty: ''
+		                rootProperty: 'd'
 		            }
 		        }
 		},

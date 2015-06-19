@@ -20,7 +20,7 @@ Ext.define('CapsPay.view.setup.contractworklocations.ContractWorkLocationDetail'
 		type:'setupcontractworklocationsdetailviewmodel'
 	},
 	//added property to get the grid object and form xtype dynamically
-	gridObjXtype:'combogrid',
+	gridObjXtype:'grid',
 	formObjXtype:'setupcontractworklocationform',
 	//End
 	layout:{
@@ -31,35 +31,55 @@ Ext.define('CapsPay.view.setup.contractworklocations.ContractWorkLocationDetail'
 	,
  items:[
         {	region:'center',
-        	xtype:'combogrid',
-        	title:'Contract Work Locations',
-        	comboText:'Contract Name',
+        	xtype:'grid',
+//        	title:'Contract Work Locations',
+        	/*comboText:'Contract Name',
         	comboStoreName:'{contractList}',
         	comboEmptyText:'Select Contract...',
         	valueField:'id',
         	gridMode:'server',
-        	displayField:'contractName',
+        	displayField:'contractName',*/
+        	
+        	tbar:[{
+        		xtype:'combo',
+        		fieldLabel:'Contract Name',
+        		valueField:'id',
+        		displayField:'contractName',
+        		emptyText:'Select Contract...',
+        		reference:'gridComboItemId',
+        		bind:{
+        			store:'{contractList}'
+        		},
+        		listeners:{
+        			select:'onContractSelect'
+        		}
+        		
+        	}],
+        	
        	    columns: [
        	           {xtype: 'rownumberer',width:40},
-                     {
+       	           {
+                       text     : 'Loc Code',
+                       width:100,
+                       dataIndex: 'locCode'
+                   },  
+       	           	 {
                          text     : 'Loc Name',
                          flex     : 1,
-                         dataIndex: 'hireLocationName'
+                         dataIndex: 'locName'
                      },
-                     {
-                         text     : 'Loc Code',
-                         width:100,
-                         dataIndex: 'hireLocationCode'
-                     },
+                     
                      {
                          text     : 'IdUnionJurisdiction',
                          width:100,
-                         dataIndex: 'id'
+                         dataIndex: 'id',
+                         hidden:true
                      },
                      {
                          text     : 'IdContractLocation',
                          width:100,
-                         dataIndex: 'idContract'
+                         dataIndex: 'idContract',
+                         hidden:true
                      },
                      {
                          text     : 'Update Count',
@@ -80,7 +100,7 @@ Ext.define('CapsPay.view.setup.contractworklocations.ContractWorkLocationDetail'
         {
 			xtype:'setupcontractworklocationform',
 			region:'south',
-			url:'',
+			url:'contractWorkLocationController/saveOrUpdateContractWorkLocation',
 			flex:1,
 			split: true,
 			collapsible:true,

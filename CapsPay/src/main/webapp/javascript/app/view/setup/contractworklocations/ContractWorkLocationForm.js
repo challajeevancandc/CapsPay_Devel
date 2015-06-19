@@ -16,9 +16,10 @@ Ext.define('CapsPay.view.setup.contractworklocations.ContractWorkLocationForm',{
 	},
 	
 	items:[
+	       /*hidden field value is used to save the form*/
 			{
 				xtype:'textfield',
-				fieldLabel:'IdLocation',
+				fieldLabel:'IdContractWork Locaion',
 				hidden:true,
 				labelWidth:180,
 				name:'id',
@@ -26,10 +27,12 @@ Ext.define('CapsPay.view.setup.contractworklocations.ContractWorkLocationForm',{
 			},
 			{
 				xtype:'textfield',
-				fieldLabel:'IdContractLocation',
-				hidden:true,
+				fieldLabel:'IdContract',
+//				hidden:true,
+				reference:'relatedContractId',
 				labelWidth:180,
 				name:'idContract',
+				allowblank:false,
 				anchor:'70%'
 			},
 			{
@@ -40,24 +43,35 @@ Ext.define('CapsPay.view.setup.contractworklocations.ContractWorkLocationForm',{
 				name:'deleted',
 				anchor:'70%'
 			},
-	       {
-				xtype:'combo',
-				fieldLabel:'Work Loc Name',
-				 maxLength:128,
-				allowBlank:false,
-				labelWidth:180,
-				name:'workLocationName',
-				reference:'workLocationName',
-				anchor:'70%'
-	       },
-	       {
-	    	   xtype:'textfield',
-	    	   fieldLabel:'Work Loc Code',
-	    	   allowBlank:false,
-	    	   labelWidth:180,
-	    	   name:'workLocationCode',
-	    	   reference:'workLocationCode',
-	    	   anchor:'70%'
-	       }
+			/*end of hidden*/
+ 	        {
+				xtype : 'combo',
+				fieldLabel : 'Work Loc Name',
+				allowBlank : false,
+				labelWidth : 180,
+				name : 'idLocation',
+				reference : 'workLocationName',
+				anchor : '70%',
+				bind : {
+					store : '{locationCodeList}'
+				},
+				valueField : 'id',
+				displayField : 'locName',
+				queryMode : 'local',
+				listeners:{
+					select:'onWorkLocationNameSelect'
+				}
+			},
+ 	        {
+				xtype : 'textfield',
+				fieldLabel : 'Work Loc Code',
+				allowBlank : false,
+				editable:false,
+				labelWidth : 180,
+				name : 'locCode1',
+				reference : 'locCode',
+				anchor : '70%'
+			}
+			
 	       ]
 });

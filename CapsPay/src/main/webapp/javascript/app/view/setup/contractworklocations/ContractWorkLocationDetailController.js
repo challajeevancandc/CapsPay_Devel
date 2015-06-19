@@ -16,6 +16,42 @@ Ext.define('CapsPay.view.setup.contractworklocations.ContractWorkLocationDetailC
     		//calling this mixin function to enable the toolbar buttons like save/delete/duplicate
     		this.enableButtonsOnRecordSelection(contractWorkLocationForm);
     	}
+    },
+    
+    onWorkLocationNameSelect:function(field,newValue,oldValue){
+    	debugger;
+    	var selectedContractId=this.lookupReference('gridComboItemId').getValue();
+		this.lookupReference('relatedContractId').setValue(selectedContractId);
+    	this.lookupReference('locCode').setValue(field.getSelectedRecord().get('locCode'));
+    },
+    onContractSelect:function(cmb,rec,eOpts){
+    	var val = cmb.getValue();
+    	var store=this.getStore('setupContractWorkLocationsList');
+    	var proxy =store.getProxy();
+    	// delete existing params and add new extra params to store
+		delete(proxy.extraParams[cmb.valueField]);
+		if (store.lastOptions && store.lastOptions.params) {
+			delete(proxy.lastOptions.params[cmb.valueField]);
+		}
+		if(val!='' && val!=undefined) {
+			proxy.extraParams[cmb.valueField] = val;
+		}
+
+		// reload store
+		store.load();
+		var selectedContractId=this.lookupReference('gridComboItemId').getValue();
+		this.lookupReference('relatedContractId').setValue(selectedContractId);
+		//Searching the save button
+	 	var saveBtn=Ext.ComponentQuery.query('button[text="Save"]',cmb.up('tabpanel').getActiveTab())[0];
+	 	if(saveBtn){
+			//enabling save button
+			 saveBtn.setDisabled(false);
+		}
+    },
+    initViewModel:function( viewModel ){ //used this viewmodel initialization function to disable the save button when viewmodel is initializing
+    	var saveBtn=Ext.ComponentQuery.query('button[text="Save"]',this.getView())[0];
+    	if(saveBtn != undefined)
+    	saveBtn.setDisabled(true);
     }
 
 });
