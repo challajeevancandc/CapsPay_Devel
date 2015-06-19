@@ -6,14 +6,15 @@
 Ext.define('CapsPay.model.system.WcType',{
 	extend:'Ext.data.Model',
 	fields:[
-	        {name:'idaxWorkCompDef'},
+	        {name:'id'},
 	        {name:'workCompType'},
 	        {name:'description'},
 	        {name:'contractType'},
 	        
+	        {name:'updateDateTime'},
 	        {name:'updateCount'},
-	        {name:'updateUser'},
-	        {name:'deleted'}
+	        {name:'deleted'},
+	        {name:'updateUser'}
 
 	        ]
 });
