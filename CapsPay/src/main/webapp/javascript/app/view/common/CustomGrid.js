@@ -4,9 +4,9 @@
  * @author kshahu
  */
 
-Ext.define('CapsPay.view.common.SearchGrid', {
+Ext.define('CapsPay.view.common.CustomGrid', {
 	extend : 'Ext.grid.Panel',
-	xtype : 'searchgrid',
+	xtype : 'customgrid',
 	requires : [ 'Ext.grid.Panel', 'CapsPay.util.Searching' ],
 	/* Configurable properties */
 	enableGridSearch : false,

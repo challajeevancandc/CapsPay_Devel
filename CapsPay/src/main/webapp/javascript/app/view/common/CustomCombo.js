@@ -4,9 +4,9 @@
  * @author kshahu
  */
 
-Ext.define('CapsPay.view.common.CommonCombo',{
+Ext.define('CapsPay.view.common.CustomCombo',{
 	extend:'Ext.form.field.ComboBox',
-	xtype:'app-commoncombo',
+	xtype:'customcombo',
 	queryMode:'local',
 	displayField:'value',
 	valueField:'id'

@@ -4,9 +4,9 @@
  * @author kshahu
  */
 
-Ext.define('CapsPay.view.common.ComboGrid',{
+Ext.define('CapsPay.view.common.CustomComboGrid',{
 	extend:'Ext.grid.Panel',
-	xtype:'combogrid',
+	xtype:'customcombogrid',
 	comboText:'Contract Name',
 	gridComboFilterEnabled:true,
 	//gridSearchEnabled:false,
@@ -64,7 +64,7 @@ Ext.define('CapsPay.view.common.ComboGrid',{
 				 saveBtn.setDisabled(false);
 			}*/
 			var val = cmb.getValue(),
-			cmbgrid=cmb.up('tabpanel').getActiveTab().down('combogrid'), //get common grid object
+			cmbgrid=cmb.up('tabpanel').getActiveTab().down('customcombogrid'), //get common grid object
 			store = cmbgrid.getStore(),
 			proxy = store.getProxy();
 			

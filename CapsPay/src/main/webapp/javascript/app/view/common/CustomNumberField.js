@@ -2,10 +2,10 @@
  * this class or numberfield is configurable
  * @author kshahu
  */
-Ext.define('CapsPay.view.common.CommonNumberField',{
+Ext.define('CapsPay.view.common.CustomNumberField',{
     extend:'Ext.form.field.Number',
     requires:['Ext.form.field.Number'],
-    xtype:'decimalfield',
+    xtype:'customnumberfield',
     minValue: 0, //prevents negative numbers
     // Remove spinner buttons, and arrow key and mouse wheel listeners
     hideTrigger: true,
