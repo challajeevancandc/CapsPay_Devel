@@ -7,7 +7,7 @@
 Ext.define('CapsPay.view.common.CommonForm',{
 	extend:'Ext.form.Panel',
 	//mixins:['CapsPay.util.CommonToolbarFn'],
-	requires:['Ext.form.Panel','Ext.button.Button'],
+	requires:['Ext.form.Panel','Ext.button.Button','CapsPay.view.common.CustomTextArea','CapsPay.view.common.CustomTextField'],
 	xtype:'commonform',
 	/*buttons in toolbar*/
 	isClearBtn:true,

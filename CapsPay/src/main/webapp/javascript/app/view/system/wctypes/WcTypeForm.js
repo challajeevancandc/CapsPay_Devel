@@ -11,7 +11,7 @@ Ext.define('CapsPay.view.system.wctypes.WcTypeForm',{
 	autoScroll:true,
 	bodyPadding:10,
 	defaults:{
-		xtype:'textfield',
+		xtype:'customtextfield',
 		layout:'anchor',
 		labelWidth:130
 	},
@@ -35,7 +35,7 @@ Ext.define('CapsPay.view.system.wctypes.WcTypeForm',{
 			name:'printerName'
 	       },
 	       {
-	    	   xtype:'textarea',
+	    	   xtype:'customtextarea',
 	    	   fieldLabel:'Description',
 	    	   anchor:'55%',
 //	    	   maxLength:45,

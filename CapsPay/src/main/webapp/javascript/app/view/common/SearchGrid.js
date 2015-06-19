@@ -9,22 +9,38 @@ Ext.define('CapsPay.view.common.SearchGrid', {
 	xtype : 'searchgrid',
 	requires : [ 'Ext.grid.Panel', 'CapsPay.util.Searching' ],
 	/* Configurable properties */
-	gridSearchEnabled : true,
+	enableGridSearch : false,
 	gridMode : 'local',
 	minChars : 2,
 	searchTbPos : 'top',
 	searchTextDisplay : 'Search...', // to display empty text in search field
-	gridFilterEnabled : true, // config parameter to enable the grid level
-	titleText : '',
+	enableGridFilter : true, // config parameter to enable the grid level
 	// filtering -> true- enable false-disable
+	titleText : '',
+	enableCellEditing:false,
+	enableRowEditing:false,
+	enableGridNewBtn:false,
+	enableGridDuplicateBtn:false,
+	enableGridCopyBtn:false,
+	enableGridSaveBtn:false,
+	enableGridDeleteBtn:false,
+	enableGridRefreshBtn:false,
+	btnNew: null,
+    btnSave: null,
+    btnDelete: null,
+    btnRefresh: null,
+    btnCopy: null,
+    btnDuplicate: null,
+    btnClearFilter: null,
 	/* end */
 	viewConfig : {
 		loadMask : false
 	},
 	initComponent : function() {
 		var me = this; // here me denotes the grid object
+		me.plugins=[];
 		// Apply remote search in grid
-		if (me.gridSearchEnabled) {
+		if (me.enableGridSearch) {
 			me.features = [ {
 				ftype : 'searching',
 				minChars : me.minChars,
@@ -34,11 +50,11 @@ Ext.define('CapsPay.view.common.SearchGrid', {
 			} ];
 		}
 		// End
-
+		
 		// Apply grid column level filtering
-		if (me.gridFilterEnabled) {
+		if (me.enableGridFilter) {
 			// Add column level filter plugin in grid columns
-			me.plugins='gridfilters';
+			me.plugins.push(Ext.create('Ext.grid.filters.Filters'));
 			if (me.columns.length >= 0) {
 				for (var i = 0; i < me.columns.length; i++) {
 					if (me.columns[i].xtype != 'rownumberer'
@@ -57,17 +73,79 @@ Ext.define('CapsPay.view.common.SearchGrid', {
 		}
 		// End filetering
 
+		//Adding Toolbar items of grid based upon conditions
+		var gridToolBarItems=[];
+		gridToolBarItems.push({
+					xtype : 'tbtext',
+					cls : 'titleTextCls',
+					hidden:me.titleText != '' ? false : true,
+					text : me.titleText
+				});
+		if(me.enableGridNewBtn){
+			me.btnNew =Ext.create('Ext.button.Button',{
+				text:'New',
+				handler:function(btn){
+					me.addNew(btn,me);
+				}
+			});
+			gridToolBarItems.push('-');
+			gridToolBarItems.push(me.btnNew);
+		}
+		if(me.enableGridSaveBtn){
+			 me.btnSave =Ext.create('Ext.button.Button',{
+				text:'Save',
+				handler:function(btn){
+					me.saveRecords(btn,me);
+				}
+			});
+			gridToolBarItems.push('-');
+			gridToolBarItems.push(me.btnSave);
+		}
+		if(me.enableGridDeleteBtn){
+			 me.btnDelete =Ext.create('Ext.button.Button',{
+				text:'Delete',
+				handler:function(btn){
+					me.deleteCurrentRecord(btn,me);
+				}
+			});
+			gridToolBarItems.push('-');
+			gridToolBarItems.push(me.btnDelete);
+		}
+		if(me.enableGridDuplicateBtn){
+			me.btnDuplicate =Ext.create('Ext.button.Button',{
+				text:'Duplicate',
+				handler:function(btn){
+					me.createDuplicateRecord(btn,me);
+				}
+			});
+			gridToolBarItems.push('-');
+			gridToolBarItems.push(me.btnDuplicate);
+		}
+		if(me.enableGridCopyBtn){
+			me.btnCopy =Ext.create('Ext.button.Button',{
+				text:'Copy',
+				handler:function(btn){
+					me.createCopyOfExistingRecord(btn,me);
+				}
+			});
+			gridToolBarItems.push('-');
+			gridToolBarItems.push(me.btnCopy);
+		}
+		
+		if(me.enableGridRefreshBtn){
+			me.btnRefresh =Ext.create('Ext.button.Button',{
+				text:'Refresh List',
+				handler:function(btn){
+					me.refreshGridList(btn,me);
+				}
+			});
+			gridToolBarItems.push('-');
+			gridToolBarItems.push(me.btnRefresh);
+		}
+		
 		// Add clear filter button
-		if (me.gridFilterEnabled) {
-			me.tbar = [
-					{
-						xtype : 'tbtext',
-						cls : 'titleTextCls',
-						text : me.titleText
-					},
-					{
-						xtype : 'tbseparator'
-					},
+		if (me.enableGridFilter) {
+			  me.btnClearFilter =
 					{
 						xtype : 'button',
 						text : 'Clear Filter',
@@ -100,7 +178,6 @@ Ext.define('CapsPay.view.common.SearchGrid', {
 											&& filter.dataIndex == 'IsActive'
 											&& filter.defaultValue) {
 										filter.filter.setValue(true);
-
 									} else {
 										filter.filter.setValue("");
 									}
@@ -110,10 +187,75 @@ Ext.define('CapsPay.view.common.SearchGrid', {
 							// To remove the all filters
 							me.clearFilters(true);
 						}
-					} ];
+					};
+			  
+			 gridToolBarItems.push('-');
+			 gridToolBarItems.push(me.btnClearFilter);
+		}
+		//end of clear filter button
+		
+		if(gridToolBarItems.length != 0){
+			me.tbar = gridToolBarItems;
+		}
+		
+		//Add cell editing plugin
+		if(me.enableCellEditing){
+				me.plugins.push(Ext.create('Ext.grid.plugin.CellEditing',{
+					 clicksToEdit: 1,
+		            // errorSummary: false,
+		             //revertInvalid: true,
+		             pluginId: 'cellplugin'
+				}));
+			
+		}
+		//Add row editing plugin
+		if(me.enableRowEditing){
+				me.plugins.push(Ext.create('Ext.grid.plugin.RowEditing',{
+					 clicksToEdit: 1,
+		             //errorSummary: false,
+		            // revertInvalid: true,
+		             pluginId: 'rowPlugin'
+				}));
+			
 		}
 
 		me.callParent();
 
+	},
+	addNew:function(btn,currentGrid){
+		
+		 //get model of grid store
+		 var model=currentGrid.getStore().getModel().create();
+		 var fields=model.getFields();
+		 var emptyRecord={};
+		 for(var i=0;i<model.getFields().length;i++){
+			 var fieldName=fields[i].name;
+			 emptyRecord[fieldName]="";
+		 }
+		 
+		 currentGrid.getStore().insert(0, emptyRecord);
+		 currentGrid.getPlugin('cellplugin').startEditByPosition({
+	            row: 0,
+	            column: 0
+	        });
+	},
+	deleteCurrentRecord:function(btn,currentGrid){
+	},
+	saveRecords:function(btn,currentGrid){
+	},
+	createDuplicateRecord:function(btn,currentGrid){
+	},
+	createCopyOfExistingRecord:function(btn,currentGrid){
+	},
+	refreshGridList:function(btn,currentGrid){
+		currentGrid.getStore().load();
+		if(currentGrid.btnDuplicate)
+			currentGrid.btnDuplicate.setDisabled(true);
+		if(currentGrid.btnDelete)
+			currentGrid.btnDelete.setDisabled(true);
+		if(currentGrid.btnCopy)
+			currentGrid.btnCopy.setDisabled(true);
 	}
+	
+	
 });
