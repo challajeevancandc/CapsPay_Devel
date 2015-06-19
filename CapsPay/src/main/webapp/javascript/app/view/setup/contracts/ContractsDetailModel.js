@@ -27,7 +27,10 @@ Ext.define('CapsPay.view.setup.contracts.ContractsDetailModel', {
 			autoLoad: true,
 			proxy: {
 		            type: 'ajax',
-		            url:'commonController/getTimeRoundingDayMinsList',
+		            url:'commonController/getContractTypeList',
+		            extraParams:{
+		            	filterByParam:'TIME-ROUNDING-NUMBER'		            	
+		            },
 		            reader: {
 		                type: 'json',
 		                rootProperty: ''
@@ -39,7 +42,10 @@ Ext.define('CapsPay.view.setup.contracts.ContractsDetailModel', {
 			autoLoad: true,
 			proxy: {
 		            type: 'ajax',
-		            url:'commonController/getOtRoundingMinsList',
+		            url:'commonController/getContractTypeList',
+		            extraParams:{
+		            	filterByParam:'OT-ROUNDING-NUMBER'		            	
+		            },
 		            reader: {
 		                type: 'json',
 		                rootProperty: ''
