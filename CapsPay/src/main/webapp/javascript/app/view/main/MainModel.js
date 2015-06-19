@@ -85,6 +85,9 @@ Ext.define('CapsPay.view.main.MainModel', {
 			proxy: {
 		            type: 'ajax',
 		            url:'commonController/getContractTypeList',
+		            extraParams:{
+		            	filterByParam:'CONTRACT-TYPE'		            	
+		            },
 		            reader: {
 		                type: 'json',
 		                rootProperty: ''
@@ -104,6 +107,7 @@ Ext.define('CapsPay.view.main.MainModel', {
 		            }
 		        }
 		}
+		
 	}
     //TODO - add data, formulas and/or methods to support your view
 });
