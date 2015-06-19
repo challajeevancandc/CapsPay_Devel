@@ -32,25 +32,8 @@ Ext.define('CapsPay.view.setup.contractworklocations.ContractWorkLocationDetailM
 		                rootProperty: 'd'
 		            }
 		        }
-		},
-		contractList:{
-			model:'CapsPay.model.setup.Contracts',
-			autoLoad: true,
-			proxy: {
-		            type: 'ajax',
-		            url:'commonController/getContractsList',
-		            extraParams:{
-		            	filterByParam:'deleted',
-		            	orderByParam1:'contractName',
-		            	orderByParam2:'contractType'
-		            	
-		            },
-		            reader: {
-		                type: 'json',
-		                rootProperty: ''
-		            }
-		        }
 		}
+		
 		/*declaration end*/
 	}
 });

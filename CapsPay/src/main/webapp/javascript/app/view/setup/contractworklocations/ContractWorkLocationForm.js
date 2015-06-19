@@ -28,7 +28,7 @@ Ext.define('CapsPay.view.setup.contractworklocations.ContractWorkLocationForm',{
 			{
 				xtype:'textfield',
 				fieldLabel:'IdContract',
-//				hidden:true,
+				hidden:true,
 				reference:'relatedContractId',
 				labelWidth:180,
 				name:'idContract',
