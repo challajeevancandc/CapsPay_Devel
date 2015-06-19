@@ -8,37 +8,25 @@ Ext.define('CapsPay.view.setup.contractworklocations.ContractWorkLocationDetailC
     alias: 'controller.setupcontractworklocationsdetailctrl',
     /*this mixin provides the save/delete/update/clear/refresh functionality on respective button click*/
     mixins:['CapsPay.util.CommonToolbarFn'],
-    onContractWorkLocationSelect:function(selModl,selectedRecord,eOpt){
-    	if(selectedRecord[0]!=undefined){
+    onContractWorkLocationSelect:function(view,selectedRecord,item,index,event){
+    	if(selectedRecord!=undefined){
     		//Getting the form Object
     		var contractWorkLocationForm=this.lookupReference('setupcontractworklocationform');
-    		contractWorkLocationForm.loadRecord(selectedRecord[0]);
+    		contractWorkLocationForm.loadRecord(selectedRecord);
     		//calling this mixin function to enable the toolbar buttons like save/delete/duplicate
     		this.enableButtonsOnRecordSelection(contractWorkLocationForm);
     	}
     },
     
     onWorkLocationNameSelect:function(field,newValue,oldValue){
-    	debugger;
     	var selectedContractId=this.lookupReference('gridComboItemId').getValue();
 		this.lookupReference('relatedContractId').setValue(selectedContractId);
     	this.lookupReference('locCode').setValue(field.getSelectedRecord().get('locCode'));
     },
     onContractSelect:function(cmb,rec,eOpts){
-    	var val = cmb.getValue();
-    	var store=this.getStore('setupContractWorkLocationsList');
-    	var proxy =store.getProxy();
-    	// delete existing params and add new extra params to store
-		delete(proxy.extraParams[cmb.valueField]);
-		if (store.lastOptions && store.lastOptions.params) {
-			delete(proxy.lastOptions.params[cmb.valueField]);
-		}
-		if(val!='' && val!=undefined) {
-			proxy.extraParams[cmb.valueField] = val;
-		}
-
-		// reload store
-		store.load();
+    	var store=this.getStore('setupContractWorkLocationsList');    	
+    	//reload records based upon id selection
+    	Helper.getStoreRecordsBasedUponId(store,cmb);
 		var selectedContractId=this.lookupReference('gridComboItemId').getValue();
 		this.lookupReference('relatedContractId').setValue(selectedContractId);
 		//Searching the save button

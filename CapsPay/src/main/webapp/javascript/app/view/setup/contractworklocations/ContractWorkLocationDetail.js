@@ -47,6 +47,7 @@ Ext.define('CapsPay.view.setup.contractworklocations.ContractWorkLocationDetail'
         		displayField:'contractName',
         		emptyText:'Select Contract...',
         		reference:'gridComboItemId',
+        		width:'50%',
         		bind:{
         			store:'{contractList}'
         		},
@@ -94,7 +95,7 @@ Ext.define('CapsPay.view.setup.contractworklocations.ContractWorkLocationDetail'
         	flex:1
         	,
         	listeners:{
-        		selectionchange:'onContractWorkLocationSelect'
+        		itemclick:'onContractWorkLocationSelect'
         	}
         	},
         {
