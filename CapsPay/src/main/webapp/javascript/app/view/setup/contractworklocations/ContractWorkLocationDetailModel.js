@@ -20,19 +20,7 @@ Ext.define('CapsPay.view.setup.contractworklocations.ContractWorkLocationDetailM
 		                rootProperty: 'd'
 		            }
 		        }
-		},
-		locationCodeList:{
-			model:'CapsPay.model.system.Location',
-			autoLoad: true,
-			proxy: {
-		            type: 'ajax',
-		            url:'CommonController/getLocationList',
-		            reader: {
-		                type: 'json',
-		                rootProperty: 'd'
-		            }
-		        }
-		}
+		}		
 		
 		/*declaration end*/
 	}
