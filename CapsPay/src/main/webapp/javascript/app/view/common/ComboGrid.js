@@ -31,6 +31,7 @@ Ext.define('CapsPay.view.common.ComboGrid',{
 			}
 			tb.add({
 				 xtype:'combo',
+				 reference:'gridComboItemId',
 				 valueField:me.valueField,
 				 displayField:me.displayField,
 				 fieldLabel:me.comboText,
@@ -56,6 +57,12 @@ Ext.define('CapsPay.view.common.ComboGrid',{
     	if(!cmb.isValid()) {
 			return;
 		}
+	    	/*//Searching the save button
+		 	var saveBtn=Ext.ComponentQuery.query('button[text="Save"]',cmb.up('tabpanel').getActiveTab())[0];
+		 	if(saveBtn){
+				//enabling save button
+				 saveBtn.setDisabled(false);
+			}*/
 			var val = cmb.getValue(),
 			cmbgrid=cmb.up('tabpanel').getActiveTab().down('combogrid'), //get common grid object
 			store = cmbgrid.getStore(),
