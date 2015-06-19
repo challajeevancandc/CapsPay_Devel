@@ -4,9 +4,9 @@
  */
 
 Ext.define('CapsPay.view.rules.overtime.otrules.OTRulesForm',{
-	extend:'CapsPay.view.common.CommonForm',
+	extend:'CapsPay.view.common.CustomForm',
 	//extend:'Ext.form.Panel',
-	requires:['CapsPay.view.common.CommonForm'],
+	requires:['CapsPay.view.common.CustomForm'],
 	xtype:'otrulesform',
 	bodyPadding:'20 0 20 0',
 	autoScroll:true,
@@ -29,12 +29,12 @@ Ext.define('CapsPay.view.rules.overtime.otrules.OTRulesForm',{
 	    		pack:'start'
 	    	},
 	    	items:[{
-	    		xtype:'textfield',
+	    		xtype:'customtextfield',
 				fieldLabel:'Rule Name',
 				 labelWidth:110,
 				name:'RuleName'
 	    	},{
-	    		xtype:'textarea',
+	    		xtype:'customtextarea',
 				fieldLabel:'Description',
 				labelWidth:110,
 				name:'Description'	
@@ -142,7 +142,7 @@ Ext.define('CapsPay.view.rules.overtime.otrules.OTRulesForm',{
 	    		   name:'RuleCalcMethod'
 	    	   },{
 	    		   columnWidth:.20,
-	    		   xtype:'textfield',
+	    		   xtype:'customtextfield',
 	    		   labelWidth:140,
 	    		   fieldLabel:'Week OT after',
 	    		   name:'WeekOTafter'
@@ -207,7 +207,7 @@ Ext.define('CapsPay.view.rules.overtime.otrules.OTRulesForm',{
 	    	   },
 	    	   {
 	    		   columnWidth:.2,
-	    		   xtype:'textfield',
+	    		   xtype:'customtextfield',
 	    		   labelWidth:120,
 	    		   fieldLabel:'Daily Unpaid Travel',
 	    		   name:'DailyUnpaidTravel'

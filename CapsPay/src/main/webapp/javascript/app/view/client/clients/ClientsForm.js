@@ -1,8 +1,8 @@
 Ext.define('CapsPay.view.client.clients.ClientsForm', {
-	extend : 'CapsPay.view.common.CommonForm',
+	extend : 'CapsPay.view.common.CustomForm',
 	//extend:'Ext.form.Panel',
-	requires : [ 'CapsPay.view.common.CommonForm',
-			'CapsPay.view.common.CommonCombo' ],
+	requires : [ 'CapsPay.view.common.CustomForm',
+			'CapsPay.view.common.CustomCombo' ],
 	xtype : 'clientsform',
 	bodyPadding : '20 0 20 0',
 //	autoScroll : true,
@@ -23,7 +23,7 @@ Ext.define('CapsPay.view.client.clients.ClientsForm', {
             items: [
             
             {
-                xtype:'textfield',
+                xtype:'customtextfield',
                 fieldLabel: 'First Name',
                 name: 'firstname',
 //                anchor:'30%'

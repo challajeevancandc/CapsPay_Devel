@@ -4,8 +4,8 @@
  * */
 
 Ext.define('CapsPay.view.rules.mealpenalty.assignment.MPAssignmentForm',{
-	extend:'CapsPay.view.common.CommonForm',
-	requires:['CapsPay.view.common.CommonForm','CapsPay.view.common.CommonCombo'],
+	extend:'CapsPay.view.common.CustomForm',
+	requires:['CapsPay.view.common.CustomForm','CapsPay.view.common.CustomCombo'],
 	xtype:'app-mpassignmentform',
 	bodyPadding:'10 10 10 10',
 	autoScroll:true,
@@ -30,28 +30,28 @@ Ext.define('CapsPay.view.rules.mealpenalty.assignment.MPAssignmentForm',{
 				},
 				items:[
 				 {
-					xtype:'app-commoncombo',
+					xtype:'customcombo',
 					fieldLabel:'Union Local',
 					width:'40%',
 					bind:{store:'{unionLocalList}'},
 					name:'UnionId'
 				    },
 				    {
-					xtype:'app-commoncombo',
+					xtype:'customcombo',
 					fieldLabel:'Schedule',
 					width:'40%',
 					bind:{store:'{scheduleList}'},
 					name:'Schedule'
 				    },
 				    {
-					xtype:'app-commoncombo',
+					xtype:'customcombo',
 					fieldLabel:'Occ Code',
 					anchor:'40%',
 					bind:{store:'{occCodeList}'},
 					name:'OccCode'
 				    },
 				    {
-					xtype:'app-commoncombo',
+					xtype:'customcombo',
 					fieldLabel:'Budget',
 					anchor:'40%',
 					bind:{store:'{budgetList}'},
@@ -63,49 +63,49 @@ Ext.define('CapsPay.view.rules.mealpenalty.assignment.MPAssignmentForm',{
 				{
 				columnWidth:.4,
 				padding:'0 0 0 20',
-				xtype:'textarea',
+				xtype:'customtextarea',
 				height:100,
 				name:'Description'
 				}]
 			
 			},
 		    {
-			xtype:'app-commoncombo',
+			xtype:'customcombo',
 			fieldLabel:'Special Rule',
 			anchor:'40%',
 			bind:{store:'{specialRuleList}'},
 			name:'SpecialRule'
 		    },
 		    {
-			xtype:'app-commoncombo',
+			xtype:'customcombo',
 			fieldLabel:'Work State',
 			anchor:'30%',
 			bind:{store:'{workStateList}'},
 			name:'WorkState'
 		    },
 		    {
-			xtype:'app-commoncombo',
+			xtype:'customcombo',
 			fieldLabel:'Project Category',
 			anchor:'30%',
 			bind:{store:'{projectCategoryList}'},
 			name:'Category'
 		    },
 		    {
-			xtype:'app-commoncombo',
+			xtype:'customcombo',
 			fieldLabel:'Work Zone',
 			anchor:'30%',
 			bind:{store:'{workZoneList}'},
 			name:'WorkZone'
 		    },
 		    {
-			xtype:'app-commoncombo',
+			xtype:'customcombo',
 			fieldLabel:'Prod',
 			anchor:'30%',
 			bind:{store:'{prodList}'},
 			name:'Prod'
 		    },
 		    {
-			xtype:'app-commoncombo',
+			xtype:'customcombo',
 			fieldLabel:'MP Penalty Rule',
 			anchor:'40%',
 			bind:{store:'{mealPenaltyRulesList}'},

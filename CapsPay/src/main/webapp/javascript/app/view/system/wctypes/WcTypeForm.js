@@ -4,8 +4,8 @@
  */
 
 Ext.define('CapsPay.view.system.wctypes.WcTypeForm',{
-	extend:'CapsPay.view.common.CommonForm',
-	requires:['CapsPay.view.common.CommonForm'],
+	extend:'CapsPay.view.common.CustomForm',
+	requires:['CapsPay.view.common.CustomForm'],
 	xtype:'wctypeform',
 	isDuplicateBtn:false,
 	autoScroll:true,
@@ -41,6 +41,29 @@ Ext.define('CapsPay.view.system.wctypes.WcTypeForm',{
 //	    	   maxLength:45,
 	    	   name:'description'
 	       },
+	       {
+	   		xtype : 'fieldcontainer',
+	   		layout : 'hbox',
+	   		anchor : '80%',
+	   		items : [ {
+	   			xtype : 'displayfield',
+	   			fieldLabel : 'Last updated By',
+	   			name : 'updateUser'
+	   		}, {
+	   			xtype : 'tbspacer',
+	   			width : '2%'
+	   		}, {
+	   			xtype : 'label',
+	   			text : ' @ '
+	   		}, {
+	   			xtype : 'tbspacer',
+	   			width : '2%'
+	   		}, {
+	   			xtype : 'displayfield',
+	   			fieldLabel : '',
+	   			name : 'updateDatetime'
+	   		} ]
+	   	} 
 	       
 	       ]
 });

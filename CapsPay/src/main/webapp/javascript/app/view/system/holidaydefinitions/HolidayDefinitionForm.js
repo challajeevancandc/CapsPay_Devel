@@ -4,15 +4,15 @@
  */
 
 Ext.define('CapsPay.view.system.holidaydefinitions.HolidayDefinitionForm', {
-	extend : 'CapsPay.view.common.CommonForm',
-	requires : [ 'CapsPay.view.common.CommonForm',
-			'CapsPay.view.common.CommonCombo' ],
+	extend : 'CapsPay.view.common.CustomForm',
+	requires : [ 'CapsPay.view.common.CustomForm',
+			'CapsPay.view.common.CustomCombo' ],
 	xtype : 'holidaydefinitionform',
 	isDuplicateBtn : false,
 	autoScroll : true,
 	bodyPadding : 10,
 	defaults : {
-		xtype : 'textfield',
+		xtype : 'customtextfield',
 		layout : 'anchor',
 		labelWidth : 150
 	},
@@ -50,7 +50,7 @@ Ext.define('CapsPay.view.system.holidaydefinitions.HolidayDefinitionForm', {
 		maxLength : 20,
 		name : 'holidayCode'
 	}, {
-		xtype : 'textarea',
+		xtype : 'customtextarea',
 		fieldLabel : 'Holiday Name',
 		anchor : '50%',
 		//	    	   maxLength:45,

@@ -4,8 +4,8 @@
  */
 
 Ext.define('CapsPay.view.rules.overtime.longday.LongDayForm',{
-	extend:'CapsPay.view.common.CommonForm',
-	requires:['CapsPay.view.common.CommonForm'],
+	extend:'CapsPay.view.common.CustomForm',
+	requires:['CapsPay.view.common.CustomForm'],
 	xtype:'otlongdayform',
 	bodyPadding:'10 10 10 10',
 	autoScroll:true,
@@ -16,14 +16,14 @@ Ext.define('CapsPay.view.rules.overtime.longday.LongDayForm',{
 	},
 	items:[
 	       {
-		xtype:'textfield',
+		xtype:'customtextfield',
 		fieldLabel:'Long Day Rule Name',
 		style:'width:60% !important',
 		labelWidth:130,
 		name:'LongDayName'
 	},
 	{
-		xtype:'textarea',
+		xtype:'customtextarea',
 		fieldLabel:'Description',
 		style:'width:60% !important',
 		labelWidth:130,

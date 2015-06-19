@@ -12,14 +12,14 @@ Ext.define('CapsPay.view.rules.overtime.assignment.RuleAssignment',{
 	          'CapsPay.view.rules.overtime.assignment.RuleAssignmentController',
 	          'CapsPay.view.rules.overtime.assignment.RuleAssignmentModel',
 	          'CapsPay.view.rules.overtime.assignment.AssignmentForm',
-	          'CapsPay.view.common.ComboGrid'
+	          'CapsPay.view.common.CustomComboGrid'
 	          ],
 	controller:'otruleassignmentctrl',
 	viewModel:{
 		type:'otruleassignmentvm'
 	},
 	//added property to get the grid object and form xtype dynamically
-	gridObjXtype:'combogrid',
+	gridObjXtype:'customcombogrid',
 	formObjXtype:'app-otassignmentform',
 	//End
 	layout:{
@@ -30,7 +30,7 @@ Ext.define('CapsPay.view.rules.overtime.assignment.RuleAssignment',{
 	,
  items:[
         {	region:'center',
-        	xtype:'combogrid',
+        	xtype:'customcombogrid',
         	autoScroll:true,
         	comboText:'Contract Name',
         	comboStoreName:'{contractList}',

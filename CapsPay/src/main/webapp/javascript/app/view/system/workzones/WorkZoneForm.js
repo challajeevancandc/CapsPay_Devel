@@ -4,14 +4,14 @@
  */
 
 Ext.define('CapsPay.view.system.workzones.WorkZoneForm',{
-	extend:'CapsPay.view.common.CommonForm',
-	requires:['CapsPay.view.common.CommonForm'],
+	extend:'CapsPay.view.common.CustomForm',
+	requires:['CapsPay.view.common.CustomForm'],
 	xtype:'workzoneform',
 	isDuplicateBtn:false,
 	autoScroll:true,
 	bodyPadding:10,
 	defaults:{
-		xtype:'textfield',
+		xtype:'customtextfield',
 		layout:'anchor',
 		labelWidth:150
 	},

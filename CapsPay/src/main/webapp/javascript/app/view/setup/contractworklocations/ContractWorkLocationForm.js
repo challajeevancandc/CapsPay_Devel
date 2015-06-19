@@ -4,8 +4,8 @@
  */
 
 Ext.define('CapsPay.view.setup.contractworklocations.ContractWorkLocationForm',{
-	extend:'CapsPay.view.common.CommonForm',
-	requires:['CapsPay.view.common.CommonForm'],
+	extend:'CapsPay.view.common.CustomForm',
+	requires:['CapsPay.view.common.CustomForm'],
 	xtype:'setupcontractworklocationform',
 	bodyPadding:'20 10 20 10',
 	autoScroll:true,
@@ -18,7 +18,7 @@ Ext.define('CapsPay.view.setup.contractworklocations.ContractWorkLocationForm',{
 	items:[
 	       /*hidden field value is used to save the form*/
 			{
-				xtype:'textfield',
+				xtype:'customtextfield',
 				fieldLabel:'IdContractWork Locaion',
 				hidden:true,
 				labelWidth:180,
@@ -26,7 +26,7 @@ Ext.define('CapsPay.view.setup.contractworklocations.ContractWorkLocationForm',{
 				anchor:'70%'
 			},
 			{
-				xtype:'textfield',
+				xtype:'customtextfield',
 				fieldLabel:'IdContract',
 				hidden:true,
 				reference:'relatedContractId',
@@ -36,7 +36,7 @@ Ext.define('CapsPay.view.setup.contractworklocations.ContractWorkLocationForm',{
 				anchor:'70%'
 			},
 			{
-				xtype:'textfield',
+				xtype:'customtextfield',
 				fieldLabel:'IsDeleted',
 				hidden:true,
 				labelWidth:180,
@@ -63,7 +63,7 @@ Ext.define('CapsPay.view.setup.contractworklocations.ContractWorkLocationForm',{
 				}
 			},
  	        {
-				xtype : 'textfield',
+				xtype : 'customtextfield',
 				fieldLabel : 'Work Loc Code',
 				allowBlank : false,
 				editable:false,

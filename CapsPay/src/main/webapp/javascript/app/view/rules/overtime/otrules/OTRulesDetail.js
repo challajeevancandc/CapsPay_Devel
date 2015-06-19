@@ -14,14 +14,14 @@ Ext.define('CapsPay.view.rules.overtime.otrules.OTRulesDetail',{
 	          'CapsPay.view.rules.overtime.otrules.OTRulesForm',
 	          'Ext.grid.Panel',
 	          'Ext.grid.filters.Filters',
-	          'CapsPay.view.common.SearchGrid'
+	          'CapsPay.view.common.CustomGrid'
 	          ],
 	controller:'otruledetailctrl',
 	viewModel:{
 		type:'otrulesviewmodel'
 	},
 	//added property to get the grid object and form xtype dynamically
-	gridObjXtype:'searchgrid',
+	gridObjXtype:'customgrid',
 	formObjXtype:'otrulesform',
 	//End
 	layout:{
@@ -32,24 +32,18 @@ Ext.define('CapsPay.view.rules.overtime.otrules.OTRulesDetail',{
 	,
  items:[
         {	region:'center',
-        	xtype:'searchgrid',
-        	title:'Overtime Rule',
-        	fieldname:'Rule Name',
-        	gridSearchEnabled:false,
-        	searchTextDisplay:'Search rule name...',
-        	plugins: 'gridfilters',
+        	xtype:'customgrid',
+        	titleText : 'Overtime Rule',
+        	//fieldname:'Rule Name',
+        	//gridSearchEnabled:false,
+        	//searchTextDisplay:'Search rule name...',
+        	//plugins: 'gridfilters',
        	    columns: [
        	           {xtype: 'rownumberer',width:40},
                      {
                          text     : 'Rule Name',
                          flex     : 1,
-                         dataIndex: 'RuleName',
-                         filter: {
-                             type: 'string',
-                             itemDefaults: {
-                                 emptyText: 'Search for Rule Name...'
-                             }
-                         }
+                         dataIndex: 'RuleName'
                      },
                      {
                          text     : 'Description',
@@ -70,7 +64,6 @@ Ext.define('CapsPay.view.rules.overtime.otrules.OTRulesDetail',{
                      },
                      {
                          text     : 'Standard',
-                        // flex     : 1,
                          width:100,
                          align:'center',
                          dataIndex: 'Standard'

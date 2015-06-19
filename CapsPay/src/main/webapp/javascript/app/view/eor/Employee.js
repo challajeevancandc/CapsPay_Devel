@@ -1,7 +1,7 @@
 Ext.define('CapsPay.view.eor.Employee',{
 	//extend:'Ext.form.Panel',
-	extend:'CapsPay.view.common.CommonForm',
-	requires:['CapsPay.view.common.CommonForm'],
+	extend:'CapsPay.view.common.CustomForm',
+	requires:['CapsPay.view.common.CustomForm'],
 	xtype:'employeeform',
 	isDuplicateBtn:false,
 	autoScroll:true,
@@ -21,7 +21,7 @@ Ext.define('CapsPay.view.eor.Employee',{
 	             anchor:'100%',
 	             labelStyle: 'font-weight:bold'
 	         },
-	         defaultType:'textfield',
+	         defaultType:'customtextfield',
 	    	 items:[
 	    		       {
 	    		       xtype:'fieldcontainer',
@@ -30,7 +30,7 @@ Ext.define('CapsPay.view.eor.Employee',{
 	    			    	   align:'stretch',
 	    			    	   pack:'start'
 	    		    		   },
-	    		       defaultType:'textfield',
+	    		       defaultType:'customtextfield',
 	    		       items:[{
 	    				fieldLabel:'Corp Code',
 	    				name:'CorpCode',
@@ -38,7 +38,7 @@ Ext.define('CapsPay.view.eor.Employee',{
 	    		       },
 	    		       {
 	    					fieldLabel:'MasterTax Code',
-	    					xtype:'textfield',
+	    					xtype:'customtextfield',
 	    					name:'MasterTaxCode',
 	    					 margin: '0 0 0 5',
 	    					 flex:1

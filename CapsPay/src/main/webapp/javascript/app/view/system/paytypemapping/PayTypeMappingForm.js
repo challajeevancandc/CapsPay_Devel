@@ -4,8 +4,8 @@
  */
 
 Ext.define('CapsPay.view.system.paytypemapping.PayTypeMappingForm',{
-	extend:'CapsPay.view.common.CommonForm',
-	requires:['CapsPay.view.common.CommonForm','CapsPay.view.common.CommonCombo'],
+	extend:'CapsPay.view.common.CustomForm',
+	requires:['CapsPay.view.common.CustomForm','CapsPay.view.common.CustomCombo'],
 	xtype:'paytypemappingform',
 	isDuplicateBtn:false,
 	autoScroll:true,
@@ -22,7 +22,7 @@ Ext.define('CapsPay.view.system.paytypemapping.PayTypeMappingForm',{
     },
 	items:[
 	       {
-	    	xtype:'textfield',
+	    	xtype:'customtextfield',
 			fieldLabel:'Idgross Mapping',
 			anchor:'40%',
 			maxLength:15,
@@ -94,7 +94,7 @@ Ext.define('CapsPay.view.system.paytypemapping.PayTypeMappingForm',{
 	    	   name:'sortOrder'
 	       },
 	       {
-	    	   xtype:'textfield',
+	    	   xtype:'customtextfield',
 	    	   hideTrigger:true,
 	    	   fieldLabel:'A/M Pay Type Code',
 	    	   anchor:'25%',

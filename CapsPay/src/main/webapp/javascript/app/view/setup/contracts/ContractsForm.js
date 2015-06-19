@@ -4,8 +4,8 @@
  */
 
 Ext.define('CapsPay.view.setup.contracts.ContractsForm', {
-	extend : 'CapsPay.view.common.CommonForm',
-	requires : [ 'CapsPay.view.common.CommonForm' ],
+	extend : 'CapsPay.view.common.CustomForm',
+	requires : [ 'CapsPay.view.common.CustomForm' ],
 	xtype : 'setupcontractsform',
 	bodyPadding : '20 10 20 10',
 	autoScroll : true,
@@ -15,21 +15,21 @@ Ext.define('CapsPay.view.setup.contracts.ContractsForm', {
 		pack : 'start'
 	},*/
 	defaults : {
-		xtype : 'textfield',
+		xtype : 'customtextfield',
 		layout : 'anchor',
 		labelWidth : 150
 	},
 	items : [
 	/*hidden field is used to save/update/delete the form*/
 	{
-		xtype : 'textfield',
+		xtype : 'customtextfield',
 		fieldLabel : 'IdContract',
 		hidden : true,
 		labelWidth : 180,
 		name : 'id',
 		anchor : '70%'
 	}, {
-		xtype : 'textfield',
+		xtype : 'customtextfield',
 		fieldLabel : 'IsDeleted',
 		hidden : true,
 		labelWidth : 180,
@@ -42,7 +42,7 @@ Ext.define('CapsPay.view.setup.contracts.ContractsForm', {
 	},
 	/*end hidden field*/
 	{
-		xtype : 'textfield',
+		xtype : 'customtextfield',
 		fieldLabel : 'Contract Name',
 		maxLength : 128,
 		allowBlank : false,
@@ -51,7 +51,7 @@ Ext.define('CapsPay.view.setup.contracts.ContractsForm', {
 		reference : 'contractName',
 		anchor : '70%'
 	}, {
-		xtype : 'textarea',
+		xtype : 'customtextfield',
 		fieldLabel : 'Description',
 		allowBlank : false,
 		labelWidth : 180,
@@ -83,7 +83,7 @@ Ext.define('CapsPay.view.setup.contracts.ContractsForm', {
 				uncheckedValue : 0
 			},
 			items : [ {
-				xtype : 'app-commoncombo',
+				xtype : 'customcombo',
 				bind : {
 					store : '{contractTypeList}'
 				},
@@ -128,7 +128,7 @@ Ext.define('CapsPay.view.setup.contracts.ContractsForm', {
 				allowBlank : false,
 				name : 'timeRoundingPunchMins'
 			}, {
-				xtype : 'decimalfield',
+				xtype : 'customnumberfield',
 				fieldLabel : 'Travel Hours Min',
 				maxLength : 9,
 				decimalPrecision : 2,
@@ -151,7 +151,7 @@ Ext.define('CapsPay.view.setup.contracts.ContractsForm', {
 				fieldLabel : 'Does Not Require Hire Loc',
 				name : 'doesNotRequireHireLocations'
 			}, {
-				xtype : 'textfield',
+				xtype : 'customtextfield',
 				fieldLabel : 'AM Contract Type',
 				maxLength : 20,
 				name : 'amContractType'
@@ -198,7 +198,7 @@ Ext.define('CapsPay.view.setup.contracts.ContractsForm', {
 				allowBlank : false,
 				name : 'otRoundingMins'
 			}, {
-				xtype : 'decimalfield',
+				xtype : 'customnumberfield',
 				fieldLabel : 'Travel Hours Max',
 				maxLength : 9,
 				decimalPrecision : 2,

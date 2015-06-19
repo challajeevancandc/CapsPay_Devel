@@ -13,7 +13,7 @@ Ext.define('CapsPay.view.setup.contractworklocations.ContractWorkLocationDetail'
 	          'CapsPay.view.setup.contractworklocations.ContractWorkLocationDetailController',
 	          'CapsPay.view.setup.contractworklocations.ContractWorkLocationDetailModel',
 	          'CapsPay.view.setup.contractworklocations.ContractWorkLocationForm',
-	          'CapsPay.view.common.ComboGrid'
+	          'CapsPay.view.common.CustomComboGrid'
 	          ],
 	controller:'setupcontractworklocationsdetailctrl',
 	viewModel:{

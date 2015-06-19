@@ -7,14 +7,14 @@ Ext.define('CapsPay.view.rules.mealpenalty.assignment.MPAssignment',{
 	          'CapsPay.view.rules.mealpenalty.assignment.MPAssignmentController',
 	          'CapsPay.view.rules.mealpenalty.assignment.MPAssignmentModel',
 	          'CapsPay.view.rules.mealpenalty.assignment.MPAssignmentForm',
-	          'CapsPay.view.common.ComboGrid'
+	          'CapsPay.view.common.CustomComboGrid'
 	          ],
 	controller:'mpassignmentctrl',
 	viewModel:{
 		type:'mpassignmentvm'
 	},
 	//added property to get the grid object and form xtype dynamically
-	gridObjXtype:'combogrid',
+	gridObjXtype:'customcombogrid',
 	formObjXtype:'app-mpassignmentform',
 	//End
 	layout:{
@@ -25,7 +25,7 @@ Ext.define('CapsPay.view.rules.mealpenalty.assignment.MPAssignment',{
 	,
  items:[
         {	region:'center',
-        	xtype:'combogrid',
+        	xtype:'customcombogrid',
         	autoScroll:true,
         	comboText:'Contract Name',
         	comboStoreName:'{contractList}',

@@ -22,11 +22,11 @@ Ext.define('CapsPay.Application', {
               /*ovverrides files*/
               //'CapsPay.overrides.TextField',
               /*common views*/
-              'CapsPay.view.common.CommonNumberField',
-              'CapsPay.view.common.ComboGrid',
-              'CapsPay.view.common.CommonForm',
-              'CapsPay.view.common.SearchGrid',
-              'CapsPay.view.common.CommonCombo',
+              'CapsPay.view.common.CustomNumberField',
+              'CapsPay.view.common.CustomComboGrid',
+              'CapsPay.view.common.CustomForm',
+              'CapsPay.view.common.CustomGrid',
+              'CapsPay.view.common.CustomCombo',
               'CapsPay.view.common.CustomTextField',
               'CapsPay.view.common.CustomTextArea',
               /*EOR detail view*/

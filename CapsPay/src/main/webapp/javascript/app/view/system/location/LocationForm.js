@@ -4,15 +4,15 @@
  */
 
 Ext.define('CapsPay.view.system.location.LocationForm', {
-	extend : 'CapsPay.view.common.CommonForm',
-	requires : [ 'CapsPay.view.common.CommonForm',
-			'CapsPay.view.common.CommonCombo' ],
+	extend : 'CapsPay.view.common.CustomForm',
+	requires : [ 'CapsPay.view.common.CustomForm',
+			'CapsPay.view.common.CustomCombo' ],
 	xtype : 'locationform',
 	isDuplicateBtn : false,
 	autoScroll : true,
 	bodyPadding : 10,
 	defaults : {
-		xtype : 'textfield',
+		xtype : 'customtextfield',
 		layout : 'anchor',
 		labelWidth : 150
 	},
@@ -65,7 +65,7 @@ Ext.define('CapsPay.view.system.location.LocationForm', {
 			width : '40%',
 			name : 'locState'
 		}, {
-			xtype : 'textfield',
+			xtype : 'customtextfield',
 			fieldLabel : 'Zip',
 			width : '25%',
 			padding : '0 0 0 15px',

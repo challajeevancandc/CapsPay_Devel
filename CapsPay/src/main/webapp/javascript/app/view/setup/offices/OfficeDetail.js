@@ -17,7 +17,7 @@ Ext.define('CapsPay.view.setup.offices.OfficeDetail', {
 		type : 'setupofficeviewmodel'
 	},
 	//added property to get the grid object and form xtype dynamically
-	gridObjXtype : 'searchgrid',
+	gridObjXtype : 'customgrid',
 	formObjXtype : 'officeform',
 	//End
 	layout : {
@@ -26,9 +26,9 @@ Ext.define('CapsPay.view.setup.offices.OfficeDetail', {
 		pack : 'start'
 	},
 	items : [ {
-		xtype : 'searchgrid',
+		xtype : 'customgrid',
 		titleText : 'Offices',
-		gridSearchEnabled : false,
+		//gridSearchEnabled : false,
 		columns : [ {
 			xtype : 'rownumberer',
 			width : 40

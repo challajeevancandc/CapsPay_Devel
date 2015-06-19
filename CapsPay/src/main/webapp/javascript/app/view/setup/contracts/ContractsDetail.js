@@ -12,13 +12,13 @@ Ext.define('CapsPay.view.setup.contracts.ContractsDetail', {
 			'CapsPay.view.setup.contracts.ContractsDetailController',
 			'CapsPay.view.setup.contracts.ContractsDetailModel',
 			'CapsPay.view.setup.contracts.ContractsForm',
-			'CapsPay.view.common.SearchGrid' ],
+			'CapsPay.view.common.CustomGrid' ],
 	controller : 'setupcontractsdetailctrl',
 	viewModel : {
 		type : 'setupcontractsdetailviewmodel'
 	},
 	// added property to get the grid object and form xtype dynamically
-	gridObjXtype : 'searchgrid',
+	gridObjXtype : 'customgrid',
 	formObjXtype : 'setupcontractsform',
 	// End
 	layout : {
@@ -28,11 +28,11 @@ Ext.define('CapsPay.view.setup.contracts.ContractsDetail', {
 	},
 	items : [ {
 		region : 'center',
-		xtype : 'searchgrid',
+		xtype : 'customgrid',
 		titleText : 'Contracts',
 		// fieldname:'Rule Name',
 		// searchTextDisplay:'Search rule name...',
-		gridSearchEnabled : false,
+		//gridSearchEnabled : false,
 		columns : [ {
 			xtype : 'rownumberer',
 			width : 40

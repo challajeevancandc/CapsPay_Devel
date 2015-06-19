@@ -13,7 +13,7 @@ Ext.define('CapsPay.view.system.wctypes.WcTypeDetail',{
 			'CapsPay.view.system.wctypes.WcTypeDetailController',
 			'CapsPay.view.system.wctypes.WcTypeForm',
 			'CapsPay.view.system.wctypes.WcTypeGrid',
-			'CapsPay.view.common.ComboGrid' ],
+			'CapsPay.view.common.CustomComboGrid' ],
 	controller : 'wctypeviewctrl',
 	viewModel : {
 		type : 'wctypeviewmodel'
@@ -34,7 +34,7 @@ Ext.define('CapsPay.view.system.wctypes.WcTypeDetail',{
 		////        	comboStoreName:'{contractList}',
 		//        	comboEmptyText:'Select Contract...',
 		tbar : [ {
-			xtype : 'app-commoncombo',
+			xtype : 'customcombo',
 			bind : {
 				store : '{contractTypeList}'
 			},

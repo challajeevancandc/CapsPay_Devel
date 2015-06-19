@@ -59,7 +59,7 @@ Ext.define('CapsPay.view.navigation.NavPanel',{
 		                	}
 		                },*/
 		                {
-							xtype:'textfield',
+							xtype:'customtextfield',
 							flex:1,
 							width:'100%',
 							emptyText:'Search...',

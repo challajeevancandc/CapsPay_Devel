@@ -8,14 +8,14 @@ Ext.define('CapsPay.view.client.clients.ClientsDetails',{
 	          'CapsPay.view.client.clients.ClientsDetailsModel',
 	          'CapsPay.view.client.clients.ClientsForm',
 	          'Ext.grid.Panel',
-	          'CapsPay.view.common.SearchGrid'
+	          'CapsPay.view.common.CustomGrid'
 	          ],
 	controller:'clientsdetailctrl',
 	viewModel:{
 		type:'clientsviewmodel'
 	},
 	//added property to get the grid object and form xtype dynamically
-	gridObjXtype:'searchgrid',
+	gridObjXtype:'customgrid',
 	formObjXtype:'clientsform',
 	//End
 	layout:{
@@ -26,10 +26,11 @@ Ext.define('CapsPay.view.client.clients.ClientsDetails',{
 	,
  items:[
         {	region:'center',
-        	xtype:'searchgrid',
+        	xtype:'customgrid',
+        	titleText : 'Clients',
         	//title:'Overtime Rule',
-        	fieldname:'Rule Name',
-        	searchTextDisplay:'Client Name',
+        	//fieldname:'Rule Name',
+        	//searchTextDisplay:'Client Name',
        	    columns: [
        	           {xtype: 'rownumberer'},
 //       	           {

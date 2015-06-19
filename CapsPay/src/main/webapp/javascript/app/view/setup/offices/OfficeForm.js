@@ -4,15 +4,15 @@
  */
 
 Ext.define('CapsPay.view.setup.offices.OfficeForm', {
-	extend : 'CapsPay.view.common.CommonForm',
-	requires : [ 'CapsPay.view.common.CommonForm',
-			'CapsPay.view.common.CommonCombo' ],
+	extend : 'CapsPay.view.common.CustomForm',
+	requires : [ 'CapsPay.view.common.CustomForm',
+			'CapsPay.view.common.CustomCombo' ],
 	xtype : 'officeform',
 	isDuplicateBtn : false,
 	autoScroll : true,
 	bodyPadding : 10,
 	defaults : {
-		xtype : 'textfield',
+		xtype : 'customtextfield',
 		layout : 'anchor',
 		labelWidth : 150
 	},
@@ -25,7 +25,7 @@ Ext.define('CapsPay.view.setup.offices.OfficeForm', {
 		hidden : true,
 		name : 'id'
 	}, {
-		xtype : 'textfield',
+		xtype : 'customtextfield',
 		fieldLabel : 'IsDeleted',
 		hidden : true,
 		labelWidth : 180,
@@ -126,18 +126,18 @@ Ext.define('CapsPay.view.setup.offices.OfficeForm', {
 				anchor : '50%'
 			},
 			items : [ {
-				xtype : 'textfield',
+				xtype : 'customtextfield',
 				fieldLabel : 'Phone',
 				maxLength : 20,
 				width : '50%',
 				name : 'phone'
 			}, {
-				xtype : 'textfield',
+				xtype : 'customtextfield',
 				fieldLabel : 'Fax',
 				maxLength : 20,
 				name : 'fax'
 			}, {
-				xtype : 'textfield',
+				xtype : 'customtextfield',
 				fieldLabel : 'Email',
 				maxLength : 35,
 				name : 'email'
@@ -151,7 +151,7 @@ Ext.define('CapsPay.view.setup.offices.OfficeForm', {
 		uncheckedValue : 0,
 		name : 'virtualOffice'
 	}, {
-		xtype : 'textfield',
+		xtype : 'customtextfield',
 		fieldLabel : 'Check Memo',
 		maxLength : 255,
 		anchor : '60%',

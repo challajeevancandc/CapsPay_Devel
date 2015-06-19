@@ -4,8 +4,8 @@
  */
 
 Ext.define('CapsPay.view.setup.contracthirelocations.ContractHireLocationForm',{
-	extend:'CapsPay.view.common.CommonForm',
-	requires:['CapsPay.view.common.CommonForm'],
+	extend:'CapsPay.view.common.CustomForm',
+	requires:['CapsPay.view.common.CustomForm'],
 	xtype:'setupcontracthirelocationform',
 	bodyPadding:'20 10 20 10',
 	autoScroll:true,
@@ -17,7 +17,7 @@ Ext.define('CapsPay.view.setup.contracthirelocations.ContractHireLocationForm',{
 	
 	items:[
 			{
-				xtype:'textfield',
+				xtype:'customtextfield',
 				fieldLabel:'IdLocation',
 				hidden:true,
 				labelWidth:180,
@@ -25,7 +25,7 @@ Ext.define('CapsPay.view.setup.contracthirelocations.ContractHireLocationForm',{
 				anchor:'70%'
 			},
 			{
-				xtype:'textfield',
+				xtype:'customtextfield',
 				fieldLabel:'IdContractLocation',
 				hidden:true,
 				labelWidth:180,
@@ -33,7 +33,7 @@ Ext.define('CapsPay.view.setup.contracthirelocations.ContractHireLocationForm',{
 				anchor:'70%'
 			},
 			{
-				xtype:'textfield',
+				xtype:'customtextfield',
 				fieldLabel:'IsDeleted',
 				hidden:true,
 				labelWidth:180,
@@ -60,7 +60,7 @@ Ext.define('CapsPay.view.setup.contracthirelocations.ContractHireLocationForm',{
 				}
 	       },
 	       {
-	    	   xtype:'textfield',
+	    	   xtype:'customtextfield',
 	    	   fieldLabel:'Hire Loc Code',
 	    	   allowBlank:false,
 	    	   labelWidth:180,

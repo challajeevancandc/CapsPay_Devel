@@ -14,14 +14,14 @@ Ext.define('CapsPay.view.rules.mealpenalty.mprules.MPRulesDetail',{
 	          'CapsPay.view.rules.mealpenalty.mprules.MPRulesForm',
 	          'Ext.grid.Panel',
 	          'Ext.grid.filters.Filters',
-	          'CapsPay.view.common.SearchGrid'
+	          'CapsPay.view.common.CustomGrid'
 	          ],
 	controller:'mpruledetailctrl',
 	viewModel:{
 		type:'mprulesviewmodel'
 	},
 	//added property to get the grid object and form xtype dynamically
-	gridObjXtype:'searchgrid',
+	gridObjXtype:'customgrid',
 	formObjXtype:'mprulesform',
 	//End
 	layout:{
@@ -32,21 +32,11 @@ Ext.define('CapsPay.view.rules.mealpenalty.mprules.MPRulesDetail',{
 	,
  items:[
         {	region:'center',
-        	xtype:'searchgrid',
-        	title:'Meal Penalties',
-        	gridSearchEnabled:false,
-        	searchTextDisplay:'Search rule name...',
-        	plugins: 'gridfilters',
+        	xtype:'customgrid',
+        	titleText : 'Meal Penalties',
        	    columns: [
        	           {xtype: 'rownumberer',width:40},
-       	           {text:'Mp Name',flex:1,dataIndex:'MpName',
-       	        	filter: {
-                        type: 'string',
-                        itemDefaults: {
-                            emptyText: 'Search for Rule Name...'
-                        }
-                    }   
-       	           },
+       	           {text:'Mp Name',flex:1,dataIndex:'MpName'},
        	           {text:'Description',flex:1,dataIndex:'Description'},
        	           {text:'IdMeal Penalty',width:100,hidden:true,dataIndex:'IdMealPenalty'},
        	           {text:'Update Count',width:100,hidden:true,dataIndex:'UpdateCount'},

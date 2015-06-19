@@ -13,14 +13,14 @@ Ext.define('CapsPay.view.setup.contracthirelocations.ContractHireLocationDetail'
 	          'CapsPay.view.setup.contracthirelocations.ContractHireLocationDetailController',
 	          'CapsPay.view.setup.contracthirelocations.ContractHireLocationDetailModel',
 	          'CapsPay.view.setup.contracthirelocations.ContractHireLocationForm',
-	          'CapsPay.view.common.ComboGrid'
+	          'CapsPay.view.common.CustomComboGrid'
 	          ],
 	controller:'setupcontracthirelocationsdetailctrl',
 	viewModel:{
 		type:'setupcontracthirelocationsdetailviewmodel'
 	},
 	//added property to get the grid object and form xtype dynamically
-	gridObjXtype:'combogrid',
+	gridObjXtype:'customcombogrid',
 	formObjXtype:'setupcontracthirelocationform',
 	//End
 	layout:{
@@ -31,7 +31,7 @@ Ext.define('CapsPay.view.setup.contracthirelocations.ContractHireLocationDetail'
 	,
  items:[
         {	region:'center',
-        	xtype:'combogrid',
+        	xtype:'customcombogrid',
         	title:'Contract Hire Locations',
         	autoScroll:true,
         	comboText:'Contract Name',

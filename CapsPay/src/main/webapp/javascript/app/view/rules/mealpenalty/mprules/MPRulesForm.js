@@ -4,9 +4,9 @@
  */
 
 Ext.define('CapsPay.view.rules.mealpenalty.mprules.MPRulesForm',{
-	extend:'CapsPay.view.common.CommonForm',
+	extend:'CapsPay.view.common.CustomForm',
 	//extend:'Ext.form.Panel',
-	requires:['CapsPay.view.common.CommonForm','CapsPay.view.common.CommonCombo'],
+	requires:['CapsPay.view.common.CustomForm','CapsPay.view.common.CustomCombo'],
 	xtype:'mprulesform',
 	bodyPadding:'20 0 20 0',
 	autoScroll:true,
@@ -25,7 +25,7 @@ Ext.define('CapsPay.view.rules.mealpenalty.mprules.MPRulesForm',{
 				labelWidth:110,
 				name:'MpName'
 	    	},{
-	    		xtype:'textarea',
+	    		xtype:'customtextarea',
 				fieldLabel:'Description',
 				width:'40%',
 				labelWidth:110,
@@ -109,7 +109,7 @@ Ext.define('CapsPay.view.rules.mealpenalty.mprules.MPRulesForm',{
 	    		   layout:'hbox',
 	    		   items:[
 	    		          {
-	    		        	  xtype:'app-commoncombo',
+	    		        	  xtype:'customcombo',
 	    		        	  width:50,
 	    		        	  //bind:{store:'{}'},
 	    		        	  name:'MealType'
@@ -482,7 +482,7 @@ Ext.define('CapsPay.view.rules.mealpenalty.mprules.MPRulesForm',{
 	    	   },
 	    	   {
 	    	       columnWidth:.07,
-	    	       xtype:'app-commoncombo',
+	    	       xtype:'customcombo',
 	    	       bind:{store:'{intervalsList}'},
 	    	       padding:'5 0 0 15',
 	    	       name:''
@@ -499,7 +499,7 @@ Ext.define('CapsPay.view.rules.mealpenalty.mprules.MPRulesForm',{
 	    	   },
 	    	   {
 	    		   columnWidth:.07,
-	    	       xtype:'app-commoncombo',
+	    	       xtype:'customcombo',
 	    	       bind:{store:'{intervalsList}'},
 	    	       padding:'5 0 0 15',
 	    	       name:''
@@ -516,7 +516,7 @@ Ext.define('CapsPay.view.rules.mealpenalty.mprules.MPRulesForm',{
 	    	   },
 	    	   {
 	    		   columnWidth:.07,
-	    	       xtype:'app-commoncombo',
+	    	       xtype:'customcombo',
 	    	       bind:{store:'{intervalsList}'},
 	    	       padding:'5 0 0 15',
 	    	       name:''
@@ -533,7 +533,7 @@ Ext.define('CapsPay.view.rules.mealpenalty.mprules.MPRulesForm',{
 	    	   },
 	    	   {
 	    		   columnWidth:.07,
-	    	       xtype:'app-commoncombo',
+	    	       xtype:'customcombo',
 	    	       bind:{store:'{intervalsList}'},
 	    	       padding:'5 0 0 15',
 	    	       name:''
@@ -550,7 +550,7 @@ Ext.define('CapsPay.view.rules.mealpenalty.mprules.MPRulesForm',{
 	    	   },
 	    	   {
 	    		   columnWidth:.07,
-	    	       xtype:'app-commoncombo',
+	    	       xtype:'customcombo',
 	    	       bind:{store:'{intervalsList}'},
 	    	       padding:'5 0 0 15',
 	    	       name:''
@@ -621,7 +621,7 @@ Ext.define('CapsPay.view.rules.mealpenalty.mprules.MPRulesForm',{
 	    	   },
 	    	   {
 	    		   columnWidth:.07,
-	    	       xtype:'app-commoncombo',
+	    	       xtype:'customcombo',
 	    	       bind:{store:'{intervalsList}'},
 	    	       padding:'5 0 0 15',
 	    	       name:''
@@ -638,7 +638,7 @@ Ext.define('CapsPay.view.rules.mealpenalty.mprules.MPRulesForm',{
 	    	   },
 	    	   {
 	    		   columnWidth:.07,
-	    	       xtype:'app-commoncombo',
+	    	       xtype:'customcombo',
 	    	       bind:{store:'{intervalsList}'},
 	    	       padding:'5 0 0 15',
 	    	       name:''
@@ -655,7 +655,7 @@ Ext.define('CapsPay.view.rules.mealpenalty.mprules.MPRulesForm',{
 	    	   },
 	    	   {
 	    		   columnWidth:.07,
-	    	       xtype:'app-commoncombo',
+	    	       xtype:'customcombo',
 	    	       bind:{store:'{intervalsList}'},
 	    	       padding:'5 0 0 15',
 	    	       name:''
@@ -672,7 +672,7 @@ Ext.define('CapsPay.view.rules.mealpenalty.mprules.MPRulesForm',{
 	    	   },
 	    	   {
 	    		   columnWidth:.07,
-	    	       xtype:'app-commoncombo',
+	    	       xtype:'customcombo',
 	    	       bind:{store:'{intervalsList}'},
 	    	       padding:'5 0 0 15',
 	    	       name:''
@@ -689,7 +689,7 @@ Ext.define('CapsPay.view.rules.mealpenalty.mprules.MPRulesForm',{
 	    	   },
 	    	   {
 	    		   columnWidth:.07,
-	    	       xtype:'app-commoncombo',
+	    	       xtype:'customcombo',
 	    	       bind:{store:'{intervalsList}'},
 	    	       padding:'5 0 0 15',
 	    	       name:''
@@ -762,7 +762,7 @@ Ext.define('CapsPay.view.rules.mealpenalty.mprules.MPRulesForm',{
 	    	   },
 	    	   {
 	    		   columnWidth:.07,
-	    	       xtype:'app-commoncombo',
+	    	       xtype:'customcombo',
 	    	       bind:{store:'{intervalsList}'},
 	    	       padding:'5 0 0 15',
 	    	       name:''
@@ -779,7 +779,7 @@ Ext.define('CapsPay.view.rules.mealpenalty.mprules.MPRulesForm',{
 	    	   },
 	    	   {
 	    		   columnWidth:.07,
-	    	       xtype:'app-commoncombo',
+	    	       xtype:'customcombo',
 	    	       bind:{store:'{intervalsList}'},
 	    	       padding:'5 0 0 15',
 	    	       name:''
@@ -796,7 +796,7 @@ Ext.define('CapsPay.view.rules.mealpenalty.mprules.MPRulesForm',{
 	    	   },
 	    	   {
 	    		   columnWidth:.07,
-	    	       xtype:'app-commoncombo',
+	    	       xtype:'customcombo',
 	    	       bind:{store:'{intervalsList}'},
 	    	       padding:'5 0 0 15',
 	    	       name:''
@@ -813,7 +813,7 @@ Ext.define('CapsPay.view.rules.mealpenalty.mprules.MPRulesForm',{
 	    	   },
 	    	   {
 	    		   columnWidth:.07,
-	    	       xtype:'app-commoncombo',
+	    	       xtype:'customcombo',
 	    	       bind:{store:'{intervalsList}'},
 	    	       padding:'5 0 0 15',
 	    	       name:''
@@ -830,7 +830,7 @@ Ext.define('CapsPay.view.rules.mealpenalty.mprules.MPRulesForm',{
 	    	   },
 	    	   {
 	    		   columnWidth:.07,
-	    	       xtype:'app-commoncombo',
+	    	       xtype:'customcombo',
 	    	       bind:{store:'{intervalsList}'},
 	    	       padding:'5 0 0 15',
 	    	       name:''

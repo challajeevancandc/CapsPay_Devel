@@ -4,14 +4,14 @@
  */
 
 Ext.define('CapsPay.view.system.trakingkeysets.TrackingKeySetForm',{
-	extend:'CapsPay.view.common.CommonForm',
-	requires:['CapsPay.view.common.CommonForm','CapsPay.view.common.CommonCombo'],
+	extend:'CapsPay.view.common.CustomForm',
+	requires:['CapsPay.view.common.CustomForm','CapsPay.view.common.CustomCombo'],
 	xtype:'trakingkeysetform',
 	isDuplicateBtn:false,
 	autoScroll:true,
 	bodyPadding:10,
 	defaults:{
-		xtype:'textfield',
+		xtype:'customtextfield',
 		layout:'anchor',
 //		labelWidth:150
 	},
@@ -28,7 +28,7 @@ Ext.define('CapsPay.view.system.trakingkeysets.TrackingKeySetForm',{
 		layout : 'hbox',
 		items : [
 		{
-			xtype : 'textfield',
+			xtype : 'customtextfield',
 			fieldLabel : 'Set Name',
 			name : 'SetName',
 			width : '50%',
@@ -72,7 +72,7 @@ Ext.define('CapsPay.view.system.trakingkeysets.TrackingKeySetForm',{
 			layout : 'hbox',
 			padding : '5 5 0 0',
 			items : [  {
-				xtype : 'textfield',
+				xtype : 'customtextfield',
 				name : 'Tk1Name',
 				anchor : '10%',
 			},
@@ -96,7 +96,7 @@ Ext.define('CapsPay.view.system.trakingkeysets.TrackingKeySetForm',{
 			layout : 'hbox',
 			padding : '5 5 0 0',
 			items : [  {
-				xtype : 'textfield',
+				xtype : 'customtextfield',
 				name : 'Tk2Name',
 				anchor : '15%',
 			},
@@ -120,7 +120,7 @@ Ext.define('CapsPay.view.system.trakingkeysets.TrackingKeySetForm',{
 			layout : 'hbox',
 			padding : '5 5 0 0',
 			items : [  {
-				xtype : 'textfield',
+				xtype : 'customtextfield',
 				name : 'Tk3Name',
 				anchor : '10%',
 			},
@@ -144,7 +144,7 @@ Ext.define('CapsPay.view.system.trakingkeysets.TrackingKeySetForm',{
 			layout : 'hbox',
 			padding : '5 5 0 0',
 			items : [  {
-				xtype : 'textfield',
+				xtype : 'customtextfield',
 				name : 'Tk4Name',
 				anchor : '10%',
 			},
@@ -168,7 +168,7 @@ Ext.define('CapsPay.view.system.trakingkeysets.TrackingKeySetForm',{
 			layout : 'hbox',
 			padding : '5 5 0 0',
 			items : [  {
-				xtype : 'textfield',
+				xtype : 'customtextfield',
 				name : 'Tk5Name',
 				anchor : '10%',
 			},
@@ -192,7 +192,7 @@ Ext.define('CapsPay.view.system.trakingkeysets.TrackingKeySetForm',{
 			layout : 'hbox',
 			padding : '5 5 0 0',
 			items : [  {
-				xtype : 'textfield',
+				xtype : 'customtextfield',
 				name : 'Tk6Name',
 				anchor : '10%',
 			},
@@ -216,7 +216,7 @@ Ext.define('CapsPay.view.system.trakingkeysets.TrackingKeySetForm',{
 			layout : 'hbox',
 			padding : '5 5 0 0',
 			items : [  {
-				xtype : 'textfield',
+				xtype : 'customtextfield',
 				name : 'Tk7Name',
 				anchor : '10%',
 			},
@@ -240,7 +240,7 @@ Ext.define('CapsPay.view.system.trakingkeysets.TrackingKeySetForm',{
 			layout : 'hbox',
 			padding : '5 5 0 0',
 			items : [  {
-				xtype : 'textfield',
+				xtype : 'customtextfield',
 				name : 'Tk8Name',
 				anchor : '10%',
 			},
@@ -264,7 +264,7 @@ Ext.define('CapsPay.view.system.trakingkeysets.TrackingKeySetForm',{
 			layout : 'hbox',
 			padding : '5 5 0 0',
 			items : [  {
-				xtype : 'textfield',
+				xtype : 'customtextfield',
 				name : 'Tk9Name',
 				anchor : '10%',
 			},
@@ -288,7 +288,7 @@ Ext.define('CapsPay.view.system.trakingkeysets.TrackingKeySetForm',{
 			layout : 'hbox',
 			padding : '5 5 0 0',
 			items : [  {
-				xtype : 'textfield',
+				xtype : 'customtextfield',
 				name : 'Tk10Name',
 				anchor : '10%',
 			},

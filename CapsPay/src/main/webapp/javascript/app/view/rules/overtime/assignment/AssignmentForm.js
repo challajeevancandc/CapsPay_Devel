@@ -4,8 +4,8 @@
  */
 
 Ext.define('CapsPay.view.rules.overtime.assignment.AssignmentForm',{
-	extend:'CapsPay.view.common.CommonForm',
-	requires:['CapsPay.view.common.CommonForm','CapsPay.view.common.CommonCombo'],
+	extend:'CapsPay.view.common.CustomForm',
+	requires:['CapsPay.view.common.CustomForm','CapsPay.view.common.CustomCombo'],
 	xtype:'app-otassignmentform',
 	bodyPadding:'10 10 10 10',
 	autoScroll:true,
@@ -15,70 +15,70 @@ Ext.define('CapsPay.view.rules.overtime.assignment.AssignmentForm',{
 	},
 	items:[
 	       {
-			xtype:'app-commoncombo',
+			xtype:'customcombo',
 			fieldLabel:'Union Local',
 			width:'40%',
 			bind:{store:'{unionLocalList}'},
 			name:'UnionId'
 		    },
 		    {
-			xtype:'app-commoncombo',
+			xtype:'customcombo',
 			fieldLabel:'Schedule',
 			width:'40%',
 			bind:{store:'{scheduleList}'},
 			name:'Schedule'
 		    },
 		    {
-			xtype:'app-commoncombo',
+			xtype:'customcombo',
 			fieldLabel:'Occ Code',
 			anchor:'40%',
 			bind:{store:'{occCodeList}'},
 			name:'OccCode'
 		    },
 		    {
-			xtype:'app-commoncombo',
+			xtype:'customcombo',
 			fieldLabel:'Budget',
 			anchor:'40%',
 			bind:{store:'{budgetList}'},
 			name:'Budget'
 		    },
 		    {
-			xtype:'app-commoncombo',
+			xtype:'customcombo',
 			fieldLabel:'Special Rule',
 			anchor:'40%',
 			bind:{store:'{specialRuleList}'},
 			name:'SpecialRule'
 		    },
 		    {
-			xtype:'app-commoncombo',
+			xtype:'customcombo',
 			fieldLabel:'Work State',
 			anchor:'30%',
 			bind:{store:'{workStateList}'},
 			name:'WorkState'
 		    },
 		    {
-			xtype:'app-commoncombo',
+			xtype:'customcombo',
 			fieldLabel:'Project Category',
 			anchor:'30%',
 			bind:{store:'{projectCategoryList}'},
 			name:'Category'
 		    },
 		    {
-			xtype:'app-commoncombo',
+			xtype:'customcombo',
 			fieldLabel:'Work Zone',
 			anchor:'30%',
 			bind:{store:'{workZoneList}'},
 			name:'WorkZone'
 		    },
 		    {
-			xtype:'app-commoncombo',
+			xtype:'customcombo',
 			fieldLabel:'Prod',
 			anchor:'30%',
 			bind:{store:'{prodList}'},
 			name:'Prod'
 		    },
 		    {
-			xtype:'app-commoncombo',
+			xtype:'customcombo',
 			fieldLabel:'Holiday',
 			anchor:'40%',
 			bind:{store:'{holidayList}'},
@@ -102,13 +102,13 @@ Ext.define('CapsPay.view.rules.overtime.assignment.AssignmentForm',{
 		    },
 		    items:[
 				   {
-					xtype:'app-commoncombo',
+					xtype:'customcombo',
 					bind:{store:'{dayTypeList}'},
 					width:'30%',
 					name:'DayType'
 				    },
 				    {
-					xtype:'app-commoncombo',
+					xtype:'customcombo',
 					padding:'0 0 0 20',
 					bind:{store:'{dayNumberList}'},
 					width:'30%',
@@ -117,7 +117,7 @@ Ext.define('CapsPay.view.rules.overtime.assignment.AssignmentForm',{
 		           ]
 		    },
 		    {
-			xtype:'app-commoncombo',
+			xtype:'customcombo',
 			fieldLabel:'Day Number',
 			anchor:'40%',
 			bind:{store:'{dayNumberList}'},
