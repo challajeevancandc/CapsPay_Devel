@@ -22,18 +22,6 @@ Ext.define('CapsPay.view.setup.contracts.ContractsDetailModel', {
 		            }
 		        }
 		},
-		contractTypeList:{
-			model:'CapsPay.model.ComboModel',
-			autoLoad: true,
-			proxy: {
-		            type: 'ajax',
-		            url:'commonController/getContractTypeList',
-		            reader: {
-		                type: 'json',
-		                rootProperty: ''
-		            }
-		        }
-		},
 		timeRoundingDayMinsList:{
 			model:'CapsPay.model.ComboModel',
 			autoLoad: true,
