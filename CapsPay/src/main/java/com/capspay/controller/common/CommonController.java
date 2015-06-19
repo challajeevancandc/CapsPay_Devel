@@ -84,12 +84,12 @@ public class CommonController {
 	 */
 	
 	@RequestMapping(value="/commonController/getContractTypeList",method=RequestMethod.GET)
-	public @ResponseBody List<LookupDto> getContractTypeList()
+	public @ResponseBody List<LookupDto> getContractTypeList(String filterByParam)
 	{
 		List<LookupDto> contractTypeList=null;
 		try {
 			logger.info("CommonController -> getContractTypeList");
-			contractTypeList = this.commonService.getLookupComboList("CONTRACT-TYPE");
+			contractTypeList = this.commonService.getLookupComboList(filterByParam);
 		} 
 		catch (Exception e) {
 		}
@@ -97,77 +97,6 @@ public class CommonController {
 		return contractTypeList;
 	}
 	
-	/**
-	 * this return all time rounding day min list 
-	 * @author kshahu
-	 * @return
-	 */
-	
-	@RequestMapping(value="/commonController/getTimeRoundingDayMinsList",method=RequestMethod.GET)
-	public @ResponseBody List<LookupDto> getTimeRoundingDayMinsList()
-	{
-		List<LookupDto> timeRoundingDayMinsList=null;
-		try {
-			logger.info("CommonController -> getTimeRoundingDayMinsList");
-			timeRoundingDayMinsList = this.commonService.getLookupComboList("TIME-ROUNDING-NUMBER");
-			//Modifying the description value of Time Rounding Day Mins List
-			for (LookupDto lookupDto : timeRoundingDayMinsList) {
-				lookupDto.setDescription(lookupDto.getValue()+" - "+lookupDto.getDescription());
-			}
-		} 
-		catch (Exception e) {
-		}
-		
-		return timeRoundingDayMinsList;
-	}
-	
-	/**
-	 * this return all time rounding punch min list 
-	 * @author kshahu
-	 * @return
-	 */
-	
-	@RequestMapping(value="/commonController/getTimeRoundingPunchMinsList",method=RequestMethod.GET)
-	public @ResponseBody List<LookupDto> getTimeRoundingPunchMinsList()
-	{
-		List<LookupDto> timeRoundingPunchMinsList=null;
-		try {
-			logger.info("CommonController -> getTimeRoundingPunchMinsList");
-			timeRoundingPunchMinsList = this.commonService.getLookupComboList("TIME-ROUNDING-NUMBER");
-			//Modifying the description value of Time Rounding Punch Mins List
-			for (LookupDto lookupDto : timeRoundingPunchMinsList) {
-				lookupDto.setDescription(lookupDto.getValue()+" - "+lookupDto.getDescription());
-			}
-		} 
-		catch (Exception e) {
-		}
-		
-		return timeRoundingPunchMinsList;
-	}
-	
-	/**
-	 * this return all ot rounding min list 
-	 * @author kshahu
-	 * @return
-	 */
-	
-	@RequestMapping(value="/commonController/getOtRoundingMinsList",method=RequestMethod.GET)
-	public @ResponseBody List<LookupDto> getOtRoundingMinsList()
-	{
-		List<LookupDto> otRoundingMinsList=null;
-		try {
-			logger.info("CommonController -> getOtRoundingMinsList");
-			otRoundingMinsList = this.commonService.getLookupComboList("OT-ROUNDING-NUMBER");
-			//Modifying the description value of OT Rounding Times
-			for (LookupDto lookupDto : otRoundingMinsList) {
-				lookupDto.setDescription(lookupDto.getValue()+" - "+lookupDto.getDescription());
-			}
-		} 
-		catch (Exception e) {
-		}
-		
-		return otRoundingMinsList;
-	}
 	
 	/**
 	 * this return all contracts list 
