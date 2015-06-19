@@ -58,6 +58,25 @@ Ext.define('CapsPay.view.main.MainModel', {
 		                rootProperty: ''
 		            }
 		        }
+		},
+		//for contract name combo list
+		contractList:{
+			model:'CapsPay.model.setup.Contracts',
+			autoLoad: true,
+			proxy: {
+		            type: 'ajax',
+		            url:'commonController/getContractsList',
+		            extraParams:{
+		            	filterByParam:'deleted',
+		            	orderByParam1:'contractName',
+		            	orderByParam2:'contractType'
+		            	
+		            },
+		            reader: {
+		                type: 'json',
+		                rootProperty: ''
+		            }
+		        }
 		}
 	}
     //TODO - add data, formulas and/or methods to support your view
