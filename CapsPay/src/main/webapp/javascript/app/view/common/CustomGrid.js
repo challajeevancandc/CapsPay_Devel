@@ -195,9 +195,9 @@ Ext.define('CapsPay.view.common.CustomGrid', {
 		//end of clear filter button
 		
 		if(gridToolBarItems.length != 0){
-			debugger;
-			if(me.tbar.length>0)
-				me.tbar=me.tbar.concat(gridToolBarItems);
+			
+			if(me.tbar != null)
+				me.tbar=me.tbar.concat(gridToolBarItems); //if already tbar items present in grid then add other items at the end of existing items
 			else
 				me.tbar = gridToolBarItems;
 		}
