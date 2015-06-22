@@ -52,7 +52,7 @@
 	{'text':"Contracts",'leaf':true,'iconCls':"table-icon",'xtype':"setup-contractsdetail"},
 	{'text':"Contract Work Locations",'leaf':true,'iconCls':"table-icon",'xtype':"setup-contractworklocationsdetail"},
 	{'text':"Contract Hire Locations",'leaf':true,'iconCls':"table-icon",'xtype':"setup-contracthirelocationsdetail"},
-	{'text':"Unions",'leaf':true,'iconCls':"unions-icon"},
+	{'text':"Unions",'leaf':true,'iconCls':"unions-icon",xtype:"setup-uniondetail"},
 	{'text':"Contract-Unions",'leaf':true,'iconCls':"table-icon"},
 	{'text':"Contract-Union-Deductions",'leaf':true,'iconCls':"table-icon"},
 	{'text':"Contract-Union-Benefits",'leaf':true,'iconCls':"table-icon"},
