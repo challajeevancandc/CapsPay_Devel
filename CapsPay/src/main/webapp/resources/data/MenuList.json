@@ -54,7 +54,7 @@
 	{'text':"Contract Hire Locations",'leaf':true,'iconCls':"table-icon",'xtype':"setup-contracthirelocationsdetail"},
 	{'text':"Unions",'leaf':true,'iconCls':"unions-icon",'xtype':"setup-uniondetail"},
 	{'text':"Contract-Unions",'leaf':true,'iconCls':"table-icon",'xtype':"setup-contractuniondetail"},
-	{'text':"Contract-Union-Deductions",'leaf':true,'iconCls':"table-icon"},
+	{'text':"Contract-Union-Deductions",'leaf':true,'iconCls':"table-icon",'xtype':'setup-contractuniondeductiondetail'},
 	{'text':"Contract-Union-Benefits",'leaf':true,'iconCls':"table-icon"},
 	{'text':"Contract-Union-Schedules",'leaf':true,'iconCls':"table-icon"},
 	{'text':"Contract-Union-Schedule-Occs",'leaf':true,'iconCls':"table-icon"},
