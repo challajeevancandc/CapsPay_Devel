@@ -61,7 +61,8 @@ Ext.define('CapsPay.Application', {
               'CapsPay.view.setup.offices.OfficeDetail',
               'CapsPay.view.setup.contracthirelocations.ContractHireLocationDetail',
               'CapsPay.view.setup.contractworklocations.ContractWorkLocationDetail',
-              'CapsPay.view.setup.unions.UnionDetail'
+              'CapsPay.view.setup.unions.UnionDetail',
+              'CapsPay.view.setup.contractunions.ContractUnionDetail'
               ],
     stores: [
         // TODO: add global / shared stores here
