@@ -195,7 +195,11 @@ Ext.define('CapsPay.view.common.CustomGrid', {
 		//end of clear filter button
 		
 		if(gridToolBarItems.length != 0){
-			me.tbar = gridToolBarItems;
+			debugger;
+			if(me.tbar.length>0)
+				me.tbar=me.tbar.concat(gridToolBarItems);
+			else
+				me.tbar = gridToolBarItems;
 		}
 		
 		//Add cell editing plugin
