@@ -37,7 +37,7 @@
 .refresh-icon{
 	background-image:url('../../resources/images/refresh.png') !important;
 }
-.icon-magnifier{
+.magnifier-icon{
 	background-image:url('../../resources/images/zoom.png') !important;
 }
 .logo-icon{
@@ -54,6 +54,12 @@
 }
 .clearFilter-icon{
 	background-image:url('../../resources/images/clearfilter16.jpg') !important;
+}
+.rightarrow-icon{
+	background-image:url('../../resources/images/rightarrow.png') !important;
+}
+.leftarrow-icon{
+	background-image:url('../../resources/images/leftarrow.png') !important;
 }
 .logoCls .x-autocontainer-innerCt{
 	vertical-align:middle;
@@ -92,6 +98,9 @@
 }
 #appHeaderId.x-toolbar-default{
 	background-color: whitesmoke !important;
+}
+.workzone.x-toolbar-default{
+	background-color: white !important;
 }
 .appMainHeaderId{
 	background-color: whitesmoke !important;
