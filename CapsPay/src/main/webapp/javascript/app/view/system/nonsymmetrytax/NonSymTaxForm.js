@@ -28,10 +28,19 @@ Ext.define('CapsPay.view.system.nonsymmetrytax.NonSymTaxForm', {
 	                {
 	                    xtype: 'combobox',
 //	                    flex: 1,
-	                    width: 400,
+	                    width: 375,
 	                    labelWidth:130,
 	                    fieldLabel: 'Tax Type'
 	                },
+	                {
+	        			xtype:'button',
+	        			iconCls : 'magnifier-icon',
+	        			tooltip : 'Find TaxType'
+//	        			,
+//	        			listeners : {
+//	        				click : 'onLogOffBtnClick'
+//	        			}
+	        		},
 	                {
 	                	xtype:'tbspacer',
 	                	width:10
@@ -39,10 +48,19 @@ Ext.define('CapsPay.view.system.nonsymmetrytax.NonSymTaxForm', {
 	                {
 	                    xtype: 'combobox',
 //	                    flex: 1,
-	                    width: 400,
+	                    width: 375,
 	                    labelWidth:130,
 	                    fieldLabel: 'Tax Type to Replace'
-	                }
+	                },
+	                {
+	        			xtype:'button',
+	        			iconCls : 'magnifier-icon',
+	        			tooltip : 'Find TaxType'
+//	        			,
+//	        			listeners : {
+//	        				click : 'onLogOffBtnClick'
+//	        			}
+	        		}
 	            ]
 	        },
 	      //1st column ends
@@ -134,11 +152,11 @@ Ext.define('CapsPay.view.system.nonsymmetrytax.NonSymTaxForm', {
 	                        },
 	                        {
 	                            xtype: 'button',
-	                            text: ''
+	                            iconCls:'rightarrow-icon'
 	                        },
 	                        {
 	                            xtype: 'button',
-	                            text: '',
+	                            iconCls:'leftarrow-icon',
 	                            margin:'5 0 0 0'
 	                        }
 	                    ]
@@ -167,8 +185,336 @@ Ext.define('CapsPay.view.system.nonsymmetrytax.NonSymTaxForm', {
 	                        }]
 	                }
 	            ]
-	        }
+	        },
 	      //3rd column ends
+	      //4th columns
+	        {
+	            xtype: 'fieldcontainer',
+	           layout: {
+	                type: 'hbox',
+//	                align: 'stretch',
+	                pack:'start'
+	            },
+	            items: [
+	                {
+	                    xtype: 'fieldcontainer',
+	                    items: [
+	                        {
+	                            xtype: 'checkboxfield',
+	                            fieldLabel: 'All Employee Types Except Corps',
+	                            labelWidth:130
+	                        },
+	                        {
+	                            xtype: 'combobox',
+	                            fieldLabel: 'Calc By',
+	                            labelWidth:130
+	                        },
+	                        {
+	                            xtype: 'numberfield',
+	                            fieldLabel: 'Tax Rate',
+	                            labelWidth:130
+	                        },
+	                        {
+	                            xtype: 'fieldcontainer',
+	                            layout: {
+	                                type: 'hbox',
+	                                align: 'stretchmax'
+	                            },
+	                            items: [
+	                                {
+	                                    xtype: 'checkboxfield',
+	                                    flex: 1,
+	                                    fieldLabel: 'Is Based on Location',
+	                                    labelWidth:130
+	                                },
+	                                {
+	                                    xtype: 'checkboxfield',
+	                                    flex: 1,
+	                                    fieldLabel: 'Is Credit FWT',
+	                                }
+	                            ]
+	                        }
+	                    ]
+	                },
+	                {
+	                	xtype:'tbspacer',
+	                	width:20
+	                },
+	                {
+	                    xtype: 'fieldcontainer',
+	                    layout: {
+                            type: 'hbox',
+                            align: 'stretchmax'
+                        },
+	                    items: [
+	                        {
+	                            xtype: 'fieldcontainer',
+	                            fieldLabel: '',
+	                            layout: {
+	                                type: 'vbox',
+//	                                align: 'stretchmax'
+	                            },
+	                            items: [
+	                                {
+	                                    xtype: 'combobox',
+//	                                    flex: 0,
+	                                    width: 300,
+	                                    fieldLabel: 'Employee Type'
+	                                },
+	                                {
+	                                    xtype: 'combobox',
+	                                    width: 280,
+	                                    fieldLabel: 'Calc On'
+	                                },
+	                                {
+	                                	xtype:'combobox',
+	                                	width:280,
+	                                	fieldLabel:'Country'
+	                                },
+	                                {
+	                                	xtype:'checkbox',
+	                                	fieldLabel:'Is EOR Tax'
+	                                }
+	                            ]
+	                        },
+	                        {
+	                            xtype: 'fieldcontainer',
+	                            fieldLabel: '',
+	                            layout: {
+	                                type: 'vbox',
+//	                                align: 'stretchmax'
+	                            },
+	                            items: [
+	                                {
+	                                    xtype: 'combobox',
+//	                                    flex: 0,
+	                                    width: 250,
+	                                    labelAlign:'right',
+	                                    labelWidth:150,
+	                                    fieldLabel: 'Workers Comp'
+	                                },
+	                                {
+	                                    xtype: 'combobox',
+	                                    width: 250,
+	                                    labelAlign:'right',
+	                                    labelWidth:150,
+	                                    fieldLabel: 'Exclude Workers Comp'
+	                                },
+	                                {
+	                                	xtype:'combobox',
+	                                	width:200,
+	                                    labelAlign:'right',
+	                                    labelWidth:150,
+	                                	fieldLabel:'State'
+	                                },
+	                                {
+	                                	xtype:'checkbox',
+	                                	fieldLabel:'Is Billing Tax'
+	                                }
+	                            ]
+	                        }
+	                    ]
+	                }
+	            ]
+	        },
+	      //4th column ends
+	       //5th column
+	        {
+	            xtype: 'fieldcontainer',
+	           layout: {
+	                type: 'hbox',
+//	                align: 'stretch',
+	                pack:'start'
+	            },
+	            items: [
+	                {
+	                    xtype: 'fieldcontainer',
+	                    layout: {
+	    	                type: 'hbox',
+	    	                align: 'stretch',
+	    	                pack:'start'
+	    	            },
+	                    items: [
+	                        {
+	                            xtype: 'fieldcontainer',
+	                            layout: {
+	                                type: 'vbox',
+//	                                align: 'stretchmax'
+	                            },
+	                            items: [
+	                                {
+	                                    xtype: 'customnumberfield',
+	                                    width:200,
+	                                    fieldLabel: 'Wage Min D'
+	                                },
+	                                {
+	                                    xtype: 'customnumberfield',
+	                                    width:200,
+	                                    fieldLabel: 'Wage Min W'
+	                                },
+	                                {
+	                                    xtype: 'customnumberfield',
+	                                    width:200,
+	                                    fieldLabel: 'Wage Min SM'
+	                                },
+	                                {
+	                                    xtype: 'customnumberfield',
+	                                    width:200,
+	                                    fieldLabel: 'Wage Min Q'
+	                                },
+	                                {
+	                                    xtype: 'customnumberfield',
+	                                    width:200,
+	                                    fieldLabel: 'Wage Min SA'
+	                                }
+	                            ]
+	                        },
+	                        {
+	                        	xtype:'tbspacer',
+	                        	width:20
+	                        },
+	                        {
+	                            xtype: 'fieldcontainer',
+	                            layout: {
+	                                type: 'vbox',
+	                                align: 'stretchmax'
+	                            },
+	                            items: [
+	                                {
+	                                    xtype: 'customnumberfield',
+	                                    width:200,
+	                                    fieldLabel: 'Wage Base D'
+	                                },
+	                                {
+	                                    xtype: 'customnumberfield',
+	                                    width:200,
+	                                    fieldLabel: 'Wage Base W'
+	                                },
+	                                {
+	                                    xtype: 'customnumberfield',
+	                                    width:200,
+	                                    fieldLabel: 'Wage Base SM'
+	                                },
+	                                {
+	                                    xtype: 'customnumberfield',
+	                                    width:200,
+	                                    fieldLabel: 'Wage Base Q'
+	                                },
+	                                {
+	                                    xtype: 'customnumberfield',
+	                                    width:200,
+	                                    fieldLabel: 'Wage Base SA'
+	                                }
+	                            ]
+	                        }
+	                    ]
+	                },
+	                
+	                {
+	                	xtype:'tbspacer',
+	                	width:20
+	                },
+	                
+	                {
+                    xtype: 'fieldcontainer',
+                    layout: {
+    	                type: 'hbox',
+    	                align: 'stretch',
+    	                pack:'start'
+    	            },
+                    items: [
+                        {
+                            xtype: 'fieldcontainer',
+                            layout: {
+                                type: 'vbox',
+//                                align: 'stretchmax'
+                            },
+                            items: [
+                                {
+                                    xtype: 'displayfield'
+                                },
+                                {
+                                    xtype: 'customnumberfield',
+                                    width:200,
+                                    fieldLabel: 'Wage Min BW'
+                                },
+                                {
+                                    xtype: 'customnumberfield',
+                                    width:200,
+                                    fieldLabel: 'Wage Min M'
+                                },
+                                {
+                                    xtype: 'displayfield'
+                                },
+                                {
+                                    xtype: 'customnumberfield',
+                                    width:200,
+                                    fieldLabel: 'Wage Min A'
+                                }
+                            ]
+                        },
+                        {
+                        	xtype:'tbspacer',
+                        	width:20
+                        },
+                        {
+                            xtype: 'fieldcontainer',
+                            layout: {
+                                type: 'vbox',
+                                align: 'stretchmax'
+                            },
+                            items: [
+                                {
+                                    xtype: 'displayfield'
+                                },
+                                {
+                                    xtype: 'customnumberfield',
+                                    width:200,
+                                    fieldLabel: 'Wage Base BW'
+                                },
+                                {
+                                    xtype: 'customnumberfield',
+                                    width:200,
+                                    fieldLabel: 'Wage Base M'
+                                },
+                                {
+                                    xtype: 'displayfield'
+                                },
+                                {
+                                    xtype: 'customnumberfield',
+                                    width:200,
+                                    fieldLabel: 'Wage Base A'
+                                }
+                            ]
+                        }
+                    ]
+                },
+	                
+	            ]
+	        }, 
+	       //5th Column ends
+	        {
+	      	   xtype:'fieldcontainer',
+	      	   layout:'hbox',
+	      	   anchor:'80%',
+	         items:[
+	         {
+	     		xtype:'displayfield',
+	     		fieldLabel:'Update User',
+	     		name:'UpdateUser'
+	         },
+	         
+	     	   {
+	     		xtype:'tbspacer',
+	     		width:'7%'
+	     	   },
+	         {
+	     		xtype:'displayfield',
+	     		fieldLabel:'Update Date',
+	     		name:'UpdateDateTime'
+	         }
+	     	   ]
+	         }
 	    ]
 	
 });
