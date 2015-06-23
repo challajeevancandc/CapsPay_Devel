@@ -18,6 +18,12 @@ Ext.define('CapsPay.util.CommonToolbarFn',{
 	 
 	 /*common code is used to provide save functionality in the any form*/
 	 onSaveBtnClick:function(btn){
+		//saving the form
+		this.saveForm(btn);
+		 
+	 },
+	 //common function to save the form
+	 saveForm:function(btn){
 		//get form object
 		 var form= this.getObj(btn,'form');
 		 var basicForm=form.getForm();
@@ -34,7 +40,6 @@ Ext.define('CapsPay.util.CommonToolbarFn',{
 		 }
 		//code to save record(create/update operation)
 		 this.submitForm(btn,Helper.CREATE_OPERATION,Helper.SAVING_MSG,Helper.SAVED_MSG,null);
-		 
 	 },
 	 
 	 /*common code is used to provide the delete functionality in the any form*/
@@ -201,6 +206,7 @@ Ext.define('CapsPay.util.CommonToolbarFn',{
 			//model.set('deleted','0');
 		 }
 		 //setting the model values
+		 debugger;
 		 model.set(basicForm.getValues());
 		 form.submit({
 			// waitMsg: operationMsg,
