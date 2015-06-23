@@ -6,11 +6,11 @@
 Ext.define('CapsPay.model.system.WcMapping',{
 	extend:'Ext.data.Model',
 	fields:[
-	        {name:'idaxWorkCompMapping'},
+	        {name:'id'},
+	        {name:'idaxWorkCompDef'},
 	        {name:'state'},
 	        {name:'amWcompCode'},
-	        {name:'idaxWorkCompDef'},
-	        
+	        {name:'updateDateTime'},
 	        {name:'updateCount'},
 	        {name:'updateUser'},
 	        {name:'deleted'}

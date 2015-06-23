@@ -9,11 +9,11 @@ Ext.define('CapsPay.model.system.WcType',{
 	        {name:'id'},
 	        {name:'workCompType'},
 	        {name:'description'},
-	        {name:'contractType'},
+	        {name:'contractType', type:'string'},
 	        
 	        {name:'updateDateTime'},
 	        {name:'updateCount'},
-	        {name:'deleted'},
+	        {name:'deleted', type:'int'},
 	        {name:'updateUser'}
 
 	        ]
