@@ -15,6 +15,7 @@ import com.capspay.service.eor.EorService;
 
 /**
  * EOR controller
+ * 
  * @author svangara
  *
  */
@@ -22,28 +23,28 @@ import com.capspay.service.eor.EorService;
 @RestController
 public class EorController {
 
-	private static final Logger logger = LoggerFactory.getLogger(EorController.class);
-	
+	private static final Logger logger = LoggerFactory
+			.getLogger(EorController.class);
+
 	@Autowired
 	private EorService eorService;
-	
+
 	/**
-	 * this return all Eor list 
+	 * this return all Eor list
+	 * 
 	 * @author svangara
 	 * @return
 	 */
-	
-	@RequestMapping(value="/eorController/getEorComboList",method=RequestMethod.GET)
-	public @ResponseBody List<Eor> getEorComboList(String filterParam)
-	{
-		List<Eor> eorList=null;
+
+	@RequestMapping(value = "/eorController/getEorComboList", method = RequestMethod.GET)
+	public @ResponseBody List<Eor> getEorComboList(String filterParam) {
+		List<Eor> eorList = null;
 		try {
 			logger.info("eorController -> getEorComboList");
 			eorList = this.eorService.getEorComboList(filterParam);
-		} 
-		catch (Exception e) {
+		} catch (Exception e) {
 		}
-		
+
 		return eorList;
 	}
 }
