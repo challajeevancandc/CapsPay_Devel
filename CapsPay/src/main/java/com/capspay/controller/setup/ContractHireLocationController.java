@@ -18,43 +18,51 @@ import com.capspay.utils.ResponseMsg;
 
 @RestController
 public class ContractHireLocationController {
-	
-	private static final Logger logger = LoggerFactory.getLogger(ContractHireLocationController.class);
-	
+
+	private static final Logger logger = LoggerFactory
+			.getLogger(ContractHireLocationController.class);
+
 	@Autowired
 	private ContractHireLocationService contractHireLocationService;
 
 	/**
 	 * get all contract hire location list of setup section
+	 * 
 	 * @return
 	 */
 	@RequestMapping(value = "/contractHireLocationController/getContractHireLocationsList", method = RequestMethod.GET)
 	@ResponseBody
-	public List<ContractHireLocation> getContractHireLocationsList(String filterByParam, String orderByParam) {
+	public List<ContractHireLocation> getContractHireLocationsList(
+			String filterByParam, String orderByParam) {
 		logger.info("ContractHireLocationController -> getContractHireLocationsList");
-		List<ContractHireLocation> contractHireLocationList = contractHireLocationService.getContractHireLocationsList(filterByParam, orderByParam);
+		List<ContractHireLocation> contractHireLocationList = contractHireLocationService
+				.getContractHireLocationsList(filterByParam, orderByParam);
 		return contractHireLocationList;
 	}
 
-	
-	//For adding/Updating/Deleting(means just update deleted column) hg_contract_hire_location(contract hire location) table data
+	// For adding/Updating/Deleting(means just update deleted column)
+	// hg_contract_hire_location(contract hire location) table data
 	@RequestMapping(value = "/contractHireLocationController/saveOrUpdateContractHireLocation", method = RequestMethod.POST)
-	public @ResponseBody String saveOrUpdateContractHireLocation(@ModelAttribute ContractHireLocation contracthireLocation)
-	{	
-		String res="";
-		ResponseMsg resMsg=new ResponseMsg();
+	public @ResponseBody String saveOrUpdateContractHireLocation(
+			@ModelAttribute ContractHireLocation contracthireLocation) {
+		String res = "";
+		ResponseMsg resMsg = new ResponseMsg();
 		try {
 			logger.info("contractWorkLocationController -> saveOrUpdateContractHireLocation");
-			this.contractHireLocationService.saveOrUpdateContractHireLocation(contracthireLocation);
-			res=resMsg.getJsonResponse(resMsg,ApplicationConstants.SUCCESS,ApplicationConstants.SAVE_MSG);
+			this.contractHireLocationService
+					.saveOrUpdateContractHireLocation(contracthireLocation);
+			res = resMsg.getJsonResponse(resMsg, ApplicationConstants.SUCCESS,
+					ApplicationConstants.SAVE_MSG);
 		} catch (Exception e) {
-			res=resMsg.getJsonResponse(resMsg,ApplicationConstants.FAILURE,e.getMessage());
+			res = resMsg.getJsonResponse(resMsg, ApplicationConstants.FAILURE,
+					e.getMessage());
 		}
-		
+
 		return res;
 	}
-	
-	public void setContractHireLocationService(ContractHireLocationService contractHireLocationService) {
+
+	public void setContractHireLocationService(
+			ContractHireLocationService contractHireLocationService) {
 		this.contractHireLocationService = contractHireLocationService;
 	}
 }

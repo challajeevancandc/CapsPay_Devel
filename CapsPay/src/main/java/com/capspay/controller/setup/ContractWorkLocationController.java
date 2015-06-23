@@ -52,8 +52,7 @@ public class ContractWorkLocationController {
 					.saveOrUpdateContractWorkLocation(contractWorkLocationDto);
 			contractWorkLocationDto.setSuccess(true);
 			return contractWorkLocationDto;
-		} 
-		catch (Exception e) {
+		} catch (Exception e) {
 			e.printStackTrace();
 			return contractWorkLocationDto;
 		}
