@@ -31,6 +31,7 @@ Ext.define('CapsPay.view.system.workzones.WorkZoneForm',{
 	       {
 			fieldLabel:'Work Zone shown in list',
 			anchor:'30%',
+			maxLength:20,
 			name:'workZoneDesc'
 	       },
 	       {
