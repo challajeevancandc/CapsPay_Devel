@@ -120,7 +120,7 @@ Ext.define('CapsPay.view.system.wcmapping.WcMappingDetail', {
 		}
 	}, {
 		xtype : 'wcmappingform',
-		url : '',//CapsPay.util.Helper.getServicePath()+'Employees.json',
+		url : '',
 		region : 'south',
 		flex : 1,
 		split : true,
