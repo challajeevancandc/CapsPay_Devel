@@ -40,14 +40,14 @@ Ext.define('CapsPay.view.system.wctypes.WcTypeDetail',{
 			listConfig : {
 				minWidth : 300
 			},
-			reference:'ComboContractTypeItemId',
+			reference:'wcTypeContractType',
 			queryMode : 'local',
 			fieldLabel : 'Contract Type',
 			forceSelection : true,
 			allowBlank : false,
 			name : 'contractType',
 			listeners : {
-				select : 'onContractTypeSelect'
+				select : 'onWcTypeContractTypeSelect'
 			}
 
 		} ],
@@ -96,7 +96,7 @@ Ext.define('CapsPay.view.system.wctypes.WcTypeDetail',{
 		}
 	}, {
 		xtype : 'wctypeform',
-		url : '',//CapsPay.util.Helper.getServicePath()+'Employees.json',
+		url : 'wcTypeController/saveOrUpdateWcType',
 		region : 'south',
 		flex : 1,
 		split : true,
