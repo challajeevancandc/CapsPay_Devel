@@ -107,7 +107,7 @@
 	{'text':"Other Pay Definition",'leaf':true,'iconCls':"table-icon",xtype:'system-otherpaydefdetail'},
 	{'text':"Hire Locations",'leaf':true,'iconCls':"table-icon",xtype:'system-hirelocationdetail'},
 	{'text':"State Minimum Wages",'leaf':true,'iconCls':"table-icon",xtype:'system-stateminwagedetail'},
-	{'text':"Non-Symmetry Tax",'leaf':true,'iconCls':"table-icon",xtype:'system-lookuptbldetail'},
+	{'text':"Non-Symmetry Tax",'leaf':true,'iconCls':"table-icon",xtype:'system-nonsymtaxdetail'},
 	{'text':"Non-Symmetry Tax Location",'leaf':true,'iconCls':"table-icon",xtype:'system-nonsymtaxlocdetail'},
 	{'text':"Holiday Definitions",'leaf':true,'iconCls':"table-icon",xtype:'system-holidaydefinitiondetail'},
 	{'text':"W/C Types",'leaf':true,'iconCls':"table-icon",xtype:'system-wctypedetail'},
