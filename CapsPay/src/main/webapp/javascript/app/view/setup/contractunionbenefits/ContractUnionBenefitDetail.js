@@ -8,7 +8,7 @@ Ext.define('CapsPay.view.setup.contractunionbenefits.ContractUnionBenefitDetail'
 				{
 					extend : 'Ext.container.Container',
 					xtype : 'setup-contractunionbenefitdetail',
-					title : 'Contract-Union-BnefitGroups',
+					title : 'Contract-Union-BenefitGroups',
 					requires : [
 							'Ext.container.Container',
 							'CapsPay.view.setup.contractunionbenefits.ContractUnionBenefitDetailModel',
@@ -31,7 +31,7 @@ Ext.define('CapsPay.view.setup.contractunionbenefits.ContractUnionBenefitDetail'
 					items : [
 							{
 								xtype : 'customgrid',
-								titleText : 'Contract-Union-BnefitGroups',
+								titleText : 'Contract-Union-BenefitGroups',
 								/*
 								 * tbar : [ { xtype : 'combo', fieldLabel :
 								 * 'Contract Name', valueField : 'id',
@@ -65,6 +65,7 @@ Ext.define('CapsPay.view.setup.contractunionbenefits.ContractUnionBenefitDetail'
 												reference : 'gridContractUnionBenefitCmb',
 												queryMode : 'local',
 												width : '50%',
+												maxWidth:450,
 												listConfig : {
 													minWidth : 300
 												},
@@ -87,7 +88,8 @@ Ext.define('CapsPay.view.setup.contractunionbenefits.ContractUnionBenefitDetail'
 												displayField : 'value',
 												queryMode : 'local',
 												name : 'unionLocal',
-												width : '25%'
+												width : '25%',
+												maxWidth:250
 											} ]
 								} ],
 

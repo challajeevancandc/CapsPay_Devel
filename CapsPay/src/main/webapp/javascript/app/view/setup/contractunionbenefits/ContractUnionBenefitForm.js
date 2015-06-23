@@ -15,22 +15,22 @@ Ext.define('CapsPay.view.setup.contractunionbenefits.ContractUnionBenefitForm',
 			bodyPadding : 10,
 			defaults : {
 				xtype : 'customtextfield',
-				layout : 'anchor',
-				labelWidth : 150
+				layout : 'anchor'// ,
+			// labelWidth : 150
 			},
 			items : [
 			/* hidden field is used to save/update/delete the form */
 			{
 				fieldLabel : '',
-				anchor : '30%',
+				// anchor : '30%',
 				hidden : true,
 				name : 'id'
 			}, {
 				fieldLabel : 'IsDeleted',
 				hidden : true,
 				labelWidth : 180,
-				name : 'deleted',
-				anchor : '70%'
+				name : 'deleted'// ,
+			// anchor : '70%'
 			}, {
 				fieldLabel : 'UpdateCount',
 				hidden : true,
@@ -41,24 +41,37 @@ Ext.define('CapsPay.view.setup.contractunionbenefits.ContractUnionBenefitForm',
 			{
 				xtype : 'fieldcontainer',
 				anchor : '100%',
+				// maxWidth:500,
 				layout : 'hbox',
 				items : [ {
 					xtype : 'combo',
 					fieldLabel : 'Benefit Group',
 					valueField : 'id',
 					displayField : 'value',
+					width : '25%',
+					maxWidth : 250,
 					queryMode : 'local',
+					forceSelection:true,
+					allowBlank:false,
 					name : 'benefitGroup'
 				}, {
 					xtype : 'displayfield',
+					margin : '0 0 0 20',
 					fieldLabel : 'Description',
+					allowBlank:false,
+					width : '25%',
 					name : 'description'
 				}
 
 				]
-			}, {
+			},
+
+			{
 				xtype : 'datefield',
 				fieldLabel : 'Effective Date',
+				maxWidth : 250,
+				width : '25%',
+				value:new Date(),
 				name : 'effectiveDate'
 			}, {
 				xtype : 'fieldcontainer',
@@ -67,14 +80,22 @@ Ext.define('CapsPay.view.setup.contractunionbenefits.ContractUnionBenefitForm',
 				items : [ {
 					xtype : 'textfield',
 					fieldLabel : 'Union Code',
+					width : '25%',
+					maxWidth : 250,
 					name : 'unionCode'
 				}, {
 					xtype : 'textfield',
 					fieldLabel : 'Rate Group',
+					margin : '0 0 0 20',
+					width : '25%',
+					maxWidth : 250,
 					name : 'rateGroup'
 				}, {
 					xtype : 'textfield',
 					fieldLabel : 'Production Code',
+					width : '25%',
+					maxWidth : 250,
+					margin : '0 0 0 20px;',
 					name : 'productionCode'
 				}
 
