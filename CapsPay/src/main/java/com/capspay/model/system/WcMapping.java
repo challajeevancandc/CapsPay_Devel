@@ -1,0 +1,110 @@
+package com.capspay.model.system;
+
+import java.io.Serializable;
+import java.util.Date;
+
+import javax.persistence.Column;
+import javax.persistence.Entity;
+import javax.persistence.GeneratedValue;
+import javax.persistence.GenerationType;
+import javax.persistence.Id;
+import javax.persistence.Table;
+
+@Entity
+@Table(name = "ax_work_comp_mapping")
+public class WcMapping implements Serializable {
+
+	private static final long serialVersionUID = -8276331755131310096L;
+	
+	@Id
+	@GeneratedValue(strategy = GenerationType.IDENTITY)
+	@Column(name = "idax_work_comp_mapping")
+	private Long id;
+	
+	@Column(name = "idax_work_comp_def")
+	private Long idaxWorkCompDef;
+	
+	@Column(name = "state")
+	private String state;
+	
+	@Column(name = "am_wcomp_code")
+	private String amWcompCode;
+	
+	@Column(name = "Deleted")
+	private Integer deleted;
+	
+	@Column(name = "update_count")
+	private Integer updateCount;
+	
+	@Column(name = "update_datetime")
+	private Date updateDateTime;
+	
+	@Column(name = "update_user")
+	private Long updateUser;
+
+	public Long getId() {
+		return id;
+	}
+
+	public void setId(Long id) {
+		this.id = id;
+	}
+
+	public Long getIdaxWorkCompDef() {
+		return idaxWorkCompDef;
+	}
+
+	public void setIdaxWorkCompDef(Long idaxWorkCompDef) {
+		this.idaxWorkCompDef = idaxWorkCompDef;
+	}
+
+	public String getState() {
+		return state;
+	}
+
+	public void setState(String state) {
+		this.state = state;
+	}
+
+	public String getAmWcompCode() {
+		return amWcompCode;
+	}
+
+	public void setAmWcompCode(String amWcompCode) {
+		this.amWcompCode = amWcompCode;
+	}
+
+	public Integer getDeleted() {
+		return deleted;
+	}
+
+	public void setDeleted(Integer deleted) {
+		this.deleted = deleted;
+	}
+
+	public Integer getUpdateCount() {
+		return updateCount;
+	}
+
+	public void setUpdateCount(Integer updateCount) {
+		this.updateCount = updateCount;
+	}
+
+	public Date getUpdateDateTime() {
+		return updateDateTime;
+	}
+
+	public void setUpdateDateTime(Date updateDateTime) {
+		this.updateDateTime = updateDateTime;
+	}
+
+	public Long getUpdateUser() {
+		return updateUser;
+	}
+
+	public void setUpdateUser(Long updateUser) {
+		this.updateUser = updateUser;
+	}
+	
+	
+}

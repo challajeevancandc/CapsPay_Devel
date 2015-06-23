@@ -12,20 +12,23 @@ import com.capspay.dao.system.WcTypeDao;
 import com.capspay.dto.system.WcTypeDto;
 import com.capspay.model.system.WcType;
 import com.capspay.service.system.WcTypeService;
+
 /**
  * This service class performs CRUD operation for the ax_work_comp_def
+ * 
  * @author svangara
  *
  */
-@Service(value="wcTypeService")
+@Service(value = "wcTypeService")
 @Transactional
 public class WcTypeServiceImpl implements WcTypeService {
 
 	@Autowired
 	WcTypeDao wcTypeDao;
-	
+
 	/**
-	 * get all wc type values from database and assign it to list of wctype dtos.
+	 * get all wc type values from database and assign it to list of wctype
+	 * dtos.
 	 */
 	@Override
 	public List<WcTypeDto> getAllWcTypeList(String contractType) {
@@ -38,9 +41,23 @@ public class WcTypeServiceImpl implements WcTypeService {
 		}
 		return result;
 	}
+
+	/**
+	 * adding/updating System wctype values to database.
+	 */
+	
+	@Override
+	public WcTypeDto saveOrUpdateWcType(WcTypeDto wcTypeDto) {
+		wcTypeDto.setUpdateUser(7003L);
+		WcType wcType = new WcType();
+		BeanUtils.copyProperties(wcTypeDto, wcType);
+		wcType=this.wcTypeDao.saveOrUpdateWcType(wcType);
+		BeanUtils.copyProperties(wcType, wcTypeDto);
+		return wcTypeDto;
+	}
 	
 	public void setWcTypeDao(WcTypeDao wcTypeDao) {
 		this.wcTypeDao = wcTypeDao;
 	}
-	
+
 }

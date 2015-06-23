@@ -15,18 +15,20 @@ import com.capspay.service.system.LocationService;
 
 /**
  * This service class performs CRUD operation for the su_location table
+ * 
  * @author svangara
  *
  */
-@Service(value="locationService")
+@Service(value = "locationService")
 @Transactional
 public class LocationServiceImpl implements LocationService {
-	
+
 	@Autowired
 	LocationDao locationDao;
-	
+
 	/**
-	 * get all Location values from database and assign it to list of location dtos.
+	 * get all Location values from database and assign it to list of location
+	 * dtos.
 	 */
 	@Override
 	public List<LocationDto> getAllLocationDetails() {

@@ -5,6 +5,7 @@ import java.util.List;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.ResponseBody;
@@ -17,17 +18,17 @@ import com.capspay.service.system.WcTypeService;
  * This controller is used to perform CRUD operation on wc type.
  * 
  * @author svangara
- *
+ * 
  */
 
 @RestController
 public class WcTypeController {
 	private static final Logger logger = LoggerFactory
-			.getLogger(LookupTableController.class);
+			.getLogger(WcTypeController.class);
 
 	@Autowired
 	private WcTypeService wcTypeService;
-	
+
 	@RequestMapping(value = "/wcTypeController/getAllWcTypeList", method = RequestMethod.GET)
 	@ResponseBody
 	public List<WcTypeDto> getAllWcTypeList(String value) {
@@ -35,7 +36,23 @@ public class WcTypeController {
 		List<WcTypeDto> wcTypeDtos = wcTypeService.getAllWcTypeList(value);
 		return wcTypeDtos;
 	}
-	
+
+	// For adding/Updating/Deleting(means just update deleted column)
+	// ax_work_comp_def(wctype) table data
+	@RequestMapping(value = "/wcTypeController/saveOrUpdateWcType", method = RequestMethod.POST, headers = "Accept=application/json")
+	public @ResponseBody
+	WcTypeDto saveOrUpdateWcType(@ModelAttribute WcTypeDto wcTypeDto) {
+		try {
+			logger.info("wcTypeController -> saveOrUpdateWcType");
+			wcTypeDto = this.wcTypeService.saveOrUpdateWcType(wcTypeDto);
+			wcTypeDto.getSuccess();
+			return wcTypeDto;
+		} catch (Exception e) {
+			e.printStackTrace();
+			return wcTypeDto;
+		}
+	}
+
 	public void setWcTypeService(WcTypeService wcTypeService) {
 		this.wcTypeService = wcTypeService;
 	}

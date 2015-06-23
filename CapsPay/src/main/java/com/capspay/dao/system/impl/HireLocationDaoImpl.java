@@ -25,7 +25,9 @@ public class HireLocationDaoImpl implements HireLocationDao {
 	@Override
 	@SuppressWarnings("unchecked")
 	public List<HireLocation> getAllHireLocationsDetails() {
-		return (List<HireLocation>) this.sessionFactory.getCurrentSession().createCriteria(HireLocation.class).add(Restrictions.ne("deleted", 1)).list();
+		return (List<HireLocation>) this.sessionFactory.getCurrentSession()
+				.createCriteria(HireLocation.class)
+				.add(Restrictions.ne("deleted", 1)).list();
 	}
 	
 	/**
@@ -48,8 +50,7 @@ public class HireLocationDaoImpl implements HireLocationDao {
 		HireLocation hireLocationObj = (HireLocation) obj;
 		return hireLocationObj;
 	}
-		
-	
+
 	public void setSessionFactory(SessionFactory sessionFactory) {
 		this.sessionFactory = sessionFactory;
 	}

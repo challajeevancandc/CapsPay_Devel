@@ -15,7 +15,14 @@ public class WcTypeDto implements Serializable {
 	private Integer updateCount;
 	private Date updateDateTime;
 	private Long updateUser;
+	private Boolean success=true;
 	
+	public Boolean getSuccess() {
+		return success;
+	}
+	public void setSuccess(Boolean success) {
+		this.success = success;
+	}
 	public Long getId() {
 		return id;
 	}

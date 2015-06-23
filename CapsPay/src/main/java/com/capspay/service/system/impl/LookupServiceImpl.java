@@ -15,16 +15,17 @@ import com.capspay.service.system.LookupService;
 
 /**
  * This service class performs CRUD operation for the SU_LOOKUP table
+ * 
  * @author bpatil
  *
  */
-@Service(value="lookupService")
+@Service(value = "lookupService")
 @Transactional
 public class LookupServiceImpl implements LookupService {
 
 	@Autowired
 	LookupDao lookupDao;
-	
+
 	/**
 	 * get all lookup values from database and assign it to list of lookup dtos.
 	 */
@@ -39,22 +40,20 @@ public class LookupServiceImpl implements LookupService {
 		}
 		return result;
 	}
-	
-	
+
 	/**
 	 * adding lookup values to database.
 	 */
 	@Override
-	public LookupDto addLookupForm(LookupDto lookupDto)
-	{
+	public LookupDto addLookupForm(LookupDto lookupDto) {
 		lookupDto.setUpdateUser(8264L);
 		Lookup lookup = new Lookup();
 		BeanUtils.copyProperties(lookupDto, lookup);
-		lookup=this.lookupDao.addLookupForm(lookup);
+		lookup = this.lookupDao.addLookupForm(lookup);
 		BeanUtils.copyProperties(lookup, lookupDto);
-		return lookupDto;		
+		return lookupDto;
 	}
-	
+
 	public void setLookupDao(LookupDao lookupDao) {
 		this.lookupDao = lookupDao;
 	}

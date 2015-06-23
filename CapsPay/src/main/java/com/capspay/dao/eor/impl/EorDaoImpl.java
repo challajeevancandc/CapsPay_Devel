@@ -18,21 +18,22 @@ public class EorDaoImpl implements EorDao {
 	private SessionFactory sessionFactory;
 
 	/**
-	 * This is common code to get the list of values of EOR table for combo field based upon some filter criteria
-	 * @author  svangara
+	 * This is common code to get the list of values of EOR table for combo
+	 * field based upon some filter criteria
+	 * 
+	 * @author svangara
 	 */
-		
+
 	@Override
 	@SuppressWarnings("unchecked")
-	public List<Eor> getEorComboList(String filterParam)
-	{
-		return (List<Eor>) this.sessionFactory.getCurrentSession().createCriteria(Eor.class).add(Restrictions.ne("deleted", 1)).addOrder(Order.asc("corpCode")).list();	
+	public List<Eor> getEorComboList(String filterParam) {
+		return (List<Eor>) this.sessionFactory.getCurrentSession()
+				.createCriteria(Eor.class).add(Restrictions.ne("deleted", 1))
+				.addOrder(Order.asc("corpCode")).list();
 	}
-	
-	
+
 	public void setSessionFactory(SessionFactory sessionFactory) {
 		this.sessionFactory = sessionFactory;
 	}
-	
-	
+
 }

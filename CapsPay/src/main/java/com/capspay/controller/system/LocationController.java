@@ -13,25 +13,27 @@ import org.springframework.web.bind.annotation.RestController;
 import com.capspay.dto.system.LocationDto;
 import com.capspay.service.system.LocationService;
 
-
 /**
- * This controller is used to perform CRUD operation on location table. 
+ * This controller is used to perform CRUD operation on location table.
+ * 
  * @author svangara
  *
  */
 
 @RestController
 public class LocationController {
-private static final Logger logger = LoggerFactory.getLogger(LookupTableController.class);
-	
+	private static final Logger logger = LoggerFactory
+			.getLogger(LocationController.class);
+
 	@Autowired
 	private LocationService locationService;
-	
+
 	@RequestMapping(value = "/locationController/getAllLocationValues", method = RequestMethod.GET)
 	@ResponseBody
 	public List<LocationDto> getAllLocationValues() {
 		logger.info("LocationController -> getAllLocationValues");
-		List<LocationDto> locationDtos = locationService.getAllLocationDetails();
+		List<LocationDto> locationDtos = locationService
+				.getAllLocationDetails();
 		return locationDtos;
 	}
 
