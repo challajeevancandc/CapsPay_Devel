@@ -29,10 +29,16 @@ Ext.define('CapsPay.view.system.wcmapping.WcMappingForm',{
 			name:'idaxWorkCompMapping'
 		   },
 	       {
-			xtype:'combobox',
-			fieldLabel:'State',
-			anchor:'25%',
-			name:'state'
+			   xtype : 'combo',
+				fieldLabel : 'State',
+				bind : {
+					store : '{stateList}'
+				},
+				valueField : 'id',
+				displayField : 'state',
+				queryMode : 'local',
+				anchor : '25%',
+				name : 'state'
 	       },
 	       {
 	    	   fieldLabel:'Am Wcomp Code',

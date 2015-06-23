@@ -8,12 +8,12 @@ Ext.define('CapsPay.view.system.wcmapping.WcMappingDetailModel', {
     alias: 'viewmodel.wcmappingviewmodel',
     requires:['CapsPay.model.system.WcMapping'],
 	stores:{
-		systemWcMapping : {
+		systemWcMappingList : {
 			model : 'CapsPay.model.system.WcMapping',
 			autoLoad : true,
 			proxy : {
 				type : 'ajax',
-				url : '',//CapsPay.util.Helper.getServicePath()+'Employees.json',
+				url : 'wcMappingController/getAllWcMappingList',
 				reader : {
 					type : 'json',
 					rootProperty : 'd'

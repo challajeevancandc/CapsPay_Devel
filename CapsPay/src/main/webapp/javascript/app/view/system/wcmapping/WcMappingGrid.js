@@ -30,7 +30,7 @@ Ext.define('CapsPay.view.system.wcmapping.WcMappingGrid',{
 	        			valueField : 'value',
 	        			displayField : 'value',
 	        			listConfig : {
-	        				minWidth : 300
+	        				minWidth : 200
 	        			},
 	        			queryMode : 'local',
 	        			fieldLabel : 'Contract Type',
@@ -52,9 +52,12 @@ Ext.define('CapsPay.view.system.wcmapping.WcMappingGrid',{
 	        	        },
 	        	        queryMode:'local',
 	        	        name:'workCompType',
-	        	        valueField : 'workCompType',
+	        	        valueField : 'id',
 	        			displayField : 'workCompType',
-	        	        anchor:'25%'
+	        	        anchor:'25%',
+	        	        listeners : {
+	        				select : 'onWorkCompTypeSelect'
+	        			}
 	        	    }]
 	        	}]
 });
