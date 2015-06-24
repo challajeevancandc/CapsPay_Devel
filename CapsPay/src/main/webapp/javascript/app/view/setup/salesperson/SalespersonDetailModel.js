@@ -1,0 +1,26 @@
+/**
+ * This class is the view model for the set up salesperson detail view .
+ * @author svangara
+ */
+
+Ext.define('CapsPay.view.setup.salesperson.SalespersonDetailModel', {
+    extend: 'Ext.app.ViewModel',
+    alias: 'viewmodel.setupsalespersonviewmodel',
+    requires:['CapsPay.model.setup.Salesperson'],
+	stores:{
+		setupSalesperson:{
+			 model:'CapsPay.model.setup.Salesperson',
+			 autoLoad: true,
+			 proxy: {
+		            type: 'ajax',
+		            url:'',
+		            reader: {
+		                type: 'json',
+		                rootProperty: ''
+		            }
+		        }
+		}
+		
+	}
+   
+});
