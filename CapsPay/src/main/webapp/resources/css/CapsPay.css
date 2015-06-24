@@ -79,6 +79,10 @@
   line-height: 16px;
 }
 
+.buttonVerticalAlign .x-panel-body-default .x-autocontainer-outerCt .x-autocontainer-innerCt{
+	vertical-align : middle !important;
+}
+
 .x-panel-header-title-default > .x-title-text-default:after {
   content: '' !important;
   position: absolute;
