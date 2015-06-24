@@ -6,16 +6,18 @@
 Ext.define('CapsPay.model.system.WorkStatus',{
 	extend:'Ext.data.Model',
 	fields:[
-	        {name:'idworkStatus'},
-	        {name:'workStatusDesc'},
-	        {name:'workStatus'},
-	        {name:'workStatusOrder'},
+	        {name:'id'},
 	        {name:'contractType'},
 	        {name:'idunionlocal'},
+	        {name:'workStatus'},
+	        {name:'workStatusDesc'},
+	        {name:'workStatusOrder'},
 	        
+	        {name:'deleted'},
 	        {name:'updateCount'},
-	        {name:'updateUser'},
-	        {name:'deleted'}
+	        {name:'updateDateTime'},
+	        {name:'updateUser'}
+	        
 
 	        ]
 });
