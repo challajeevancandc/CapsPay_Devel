@@ -4,6 +4,8 @@ import java.util.List;
 
 import org.hibernate.SessionFactory;
 import org.hibernate.criterion.Order;
+import org.hibernate.criterion.Projection;
+import org.hibernate.criterion.Projections;
 import org.hibernate.criterion.Restrictions;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Repository;
@@ -12,9 +14,11 @@ import com.capspay.dao.common.CommonDao;
 import com.capspay.model.common.Country;
 import com.capspay.model.common.State;
 import com.capspay.model.setup.Contract;
+import com.capspay.model.setup.Office;
 import com.capspay.model.system.HireLocation;
 import com.capspay.model.system.Location;
 import com.capspay.model.system.Lookup;
+import com.capspay.model.system.WorkStatus;
 
 @Repository
 public class CommonDaoImpl implements CommonDao {
@@ -107,6 +111,37 @@ public class CommonDaoImpl implements CommonDao {
 				.add(Restrictions.ne("deleted", 1))
 				.addOrder(Order.asc("locCode")).addOrder(Order.asc("locName"))
 				.list();
+	}
+	
+	/**
+	 * to get the all Office list
+	 * 
+	 * @author svangara
+	 */
+
+	@Override
+	@SuppressWarnings("unchecked")
+	public List<Office> getOfficeList(String filterParam) {
+		return (List<Office>) this.sessionFactory.getCurrentSession()
+				.createCriteria(Office.class)
+				.add(Restrictions.ne("deleted", 1))
+				.add(Restrictions.eq("virtualOffice", 0))
+				.addOrder(Order.asc("officeAbrev")).list();
+	}
+	
+	/**
+	 * to get the all Work Status List By Distinct Status
+	 * 
+	 * @author svangara
+	 */
+
+	@Override
+	@SuppressWarnings("unchecked")
+	public List<WorkStatus> getWorkStatusListByDistinctStatus(String filterParam) {
+		return (List<WorkStatus>) this.sessionFactory.getCurrentSession()
+				.createCriteria(WorkStatus.class)
+				.add(Restrictions.ne("deleted", 1))
+				.addOrder(Order.asc("workStatusDesc")).list();
 	}
 
 	public void setSessionFactory(SessionFactory sessionFactory) {

@@ -102,10 +102,9 @@ public class Lookup implements Serializable {
 	}
 	public void setUpdateDateTime(Date updateDateTime) {
 		Date today = new Date();
-		if(updateDateTime == null){
-			this.updateDateTime =today;
-		}
-		else{
+		if (updateDateTime == null) {
+			this.updateDateTime = today;
+		} else {
 			this.updateDateTime = updateDateTime;
 		}
 	}

@@ -10,14 +10,18 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import com.capspay.dao.common.CommonDao;
+import com.capspay.dto.setup.OfficeDto;
 import com.capspay.dto.system.LocationDto;
 import com.capspay.dto.system.LookupDto;
+import com.capspay.dto.system.WorkStatusDto;
 import com.capspay.model.common.Country;
 import com.capspay.model.common.State;
 import com.capspay.model.setup.Contract;
+import com.capspay.model.setup.Office;
 import com.capspay.model.system.HireLocation;
 import com.capspay.model.system.Location;
 import com.capspay.model.system.Lookup;
+import com.capspay.model.system.WorkStatus;
 import com.capspay.service.common.CommonService;
 
 /**
@@ -94,6 +98,36 @@ public class CommonServiceImpl implements CommonService {
 			locationDtoList.add(locationDto);
 		}
 		return locationDtoList;
+	}
+	
+	@Override
+	public List<OfficeDto> getOfficeList(String filterParam) {
+		List<Office> officeList = commonDao.getOfficeList(filterParam);
+		List<OfficeDto> officeDtoList = new ArrayList<OfficeDto>();
+		for (Office office : officeList) {
+			OfficeDto officeDto = new OfficeDto();
+			BeanUtils.copyProperties(office, officeDto);
+			officeDtoList.add(officeDto);
+		}
+		return officeDtoList;
+	}
+	
+	/**
+	 * to get the all Work Status List By Distinct Status
+	 * 
+	 * @author svangara
+	 */
+	
+	@Override
+	public List<WorkStatusDto> getWorkStatusListByDistinctStatus(String filterParam) {
+		List<WorkStatus> workStatusList = commonDao.getWorkStatusListByDistinctStatus(filterParam);
+		List<WorkStatusDto> workStatusDtoList = new ArrayList<WorkStatusDto>();
+		for (WorkStatus workStatus : workStatusList) {
+			WorkStatusDto workStatusDto = new WorkStatusDto();
+			BeanUtils.copyProperties(workStatus, workStatusDto);
+			workStatusDtoList.add(workStatusDto);
+		}
+		return workStatusDtoList;
 	}
 
 	public void setCommonDao(CommonDao commonDao) {
