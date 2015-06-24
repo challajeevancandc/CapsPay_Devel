@@ -11,8 +11,10 @@ import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.capspay.dto.common.ResponseList;
+import com.capspay.dto.setup.OfficeDto;
 import com.capspay.dto.system.LocationDto;
 import com.capspay.dto.system.LookupDto;
+import com.capspay.dto.system.WorkStatusDto;
 import com.capspay.model.common.Country;
 import com.capspay.model.common.State;
 import com.capspay.model.setup.Contract;
@@ -212,6 +214,36 @@ public class CommonController {
 				.getLocationList(filterParam);
 		return locationDtoList;
 
+	}
+	
+	/**
+	 * this return all Office list
+	 * 
+	 * @author svangara
+	 * @return
+	 */
+
+	@RequestMapping(value = "/CommonController/getOfficeList", method = RequestMethod.GET)
+	public @ResponseBody List<OfficeDto> getOfficeList(String filterParam) {
+		logger.info("CommonController -> getOfficeList");
+		List<OfficeDto> officeDtoList = this.commonService
+				.getOfficeList(filterParam);
+		return officeDtoList;
+	}
+
+	/**
+	 * this return all Work Status List By Distinct Status
+	 * 
+	 * @author svangara
+	 * @return
+	 */
+
+	@RequestMapping(value = "/CommonController/getWorkStatusListByDistinctStatus", method = RequestMethod.GET)
+	public @ResponseBody List<WorkStatusDto> getWorkStatusListByDistinctStatus(String filterParam) {
+		logger.info("CommonController -> getWorkStatusListByDistinctStatus");
+		List<WorkStatusDto> workStatusDtoList = this.commonService
+				.getWorkStatusListByDistinctStatus(filterParam);
+		return workStatusDtoList;
 	}
 
 	public void setCommonService(CommonService commonService) {
