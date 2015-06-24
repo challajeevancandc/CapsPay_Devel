@@ -35,10 +35,26 @@ Ext.define('CapsPay.view.system.workzones.WorkZoneDetail', {
 			layout : 'column',
 
 			items : [ {
-				xtype : 'combobox',
-				fieldLabel : 'Contract Type',
-				name : 'contractType',
-				anchor : '30%'
+				xtype : 'combo',
+    			bind : {
+    				store : '{contractTypeList}'
+    			},
+    			valueField : 'value',
+    			displayField : 'value',
+    			listConfig : {
+    				minWidth : 200
+    			},
+    			anchor : '30%',
+    			queryMode : 'local',
+    			fieldLabel : 'Contract Type',
+    			forceSelection : true,
+    			reference:'ComboContractTypeItemId',
+    			allowBlank : false,
+    			name : 'contractType',
+    			listeners : {
+    				select : 'onContractTypeSelect'
+    			}
+				
 			}, {
 				xtype : 'combobox',
 				padding : '0 0 0 30px',
