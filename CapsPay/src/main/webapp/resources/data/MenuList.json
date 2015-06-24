@@ -78,8 +78,8 @@
 	{'text':"Overhead Type",'leaf':true,'iconCls':"table-icon"},
 	{'text':"Benefit Group",'leaf':true,'iconCls':"table-icon"},
 	{'text':"Category Type",'leaf':true,'iconCls':"table-icon"},
-	{'text':"Signatory Maintenance",'leaf':true,'iconCls':"table-icon"},
-	{'text':"Salesperson",'leaf':true,'iconCls':"table-icon"}
+	{'text':"Signatory Maintenance",'leaf':true,'iconCls':"table-icon",'xtype':'setup-signatorymaintenancedetail'},
+	{'text':"Salesperson",'leaf':true,'iconCls':"table-icon",'xtype':'setup-salespersondetail'}
 	]
 },
 {'text':"Security",'iconCls':"content-icon","expanded":true,
