@@ -1,0 +1,64 @@
+package com.capspay.controller.system;
+
+import java.util.List;
+
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.web.bind.annotation.ModelAttribute;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestMethod;
+import org.springframework.web.bind.annotation.ResponseBody;
+import org.springframework.web.bind.annotation.RestController;
+
+import com.capspay.dto.system.TrackingKeySetDto;
+import com.capspay.service.system.TrackingKeySetService;
+
+/**
+ * This controller is used to perform CRUD operation on tracking key set table.
+ * 
+ * @author svangara
+ * 
+ */
+
+@RestController
+public class TrackingKeySetController {
+
+	private static final Logger logger = LoggerFactory
+			.getLogger(LookupTableController.class);
+
+	@Autowired
+	private TrackingKeySetService trackingKeySetService;
+
+	@RequestMapping(value = "/trackingKeySetController/getTrackingKeySetList", method = RequestMethod.GET)
+	@ResponseBody
+	public List<TrackingKeySetDto> getTrackingKeySetList() {
+		logger.info("TrackingKeySetController -> getTrackingKeySetList");
+		List<TrackingKeySetDto> trackingKeySetDtos = trackingKeySetService
+				.getTrackingKeySetList();
+		return trackingKeySetDtos;
+	}
+
+	// For adding/Updating/Deleting(means just update deleted column)
+	// su_tracking_key_set(tracking key set) table data
+	@RequestMapping(value = "/trackingKeySetController/saveOrUpdateTrackingKeySet", method = RequestMethod.POST, headers = "Accept=application/json")
+	public @ResponseBody
+	TrackingKeySetDto saveOrUpdateTrackingKeySet(
+			@ModelAttribute TrackingKeySetDto trackingKeySetDto) {
+		try {
+			logger.info("TrackingKeySetController -> saveOrUpdateTrackingKeySet");
+			trackingKeySetDto = this.trackingKeySetService
+					.saveOrUpdateTrackingKeySet(trackingKeySetDto);
+			trackingKeySetDto.setSuccess(true);
+			return trackingKeySetDto;
+		} catch (Exception e) {
+			return trackingKeySetDto;
+		}
+	}
+
+	public void setTrackingKeySetService(
+			TrackingKeySetService trackingKeySetService) {
+		this.trackingKeySetService = trackingKeySetService;
+	}
+
+}

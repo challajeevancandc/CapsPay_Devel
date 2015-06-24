@@ -1,0 +1,62 @@
+package com.capspay.service.system.impl;
+
+import java.util.ArrayList;
+import java.util.List;
+
+import org.springframework.beans.BeanUtils;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import com.capspay.dao.system.TrackingKeySetDao;
+import com.capspay.dto.system.TrackingKeySetDto;
+import com.capspay.model.system.TrackingKeySet;
+import com.capspay.service.system.TrackingKeySetService;
+
+/**
+ * This service class performs CRUD operation for the Tracking Key Set table
+ * 
+ * @author svangara
+ *
+ */
+@Service(value = "trackingKeySetService")
+@Transactional
+public class TrackingKeySetServiceImpl implements TrackingKeySetService {
+
+	@Autowired
+	TrackingKeySetDao trackingKeySetDao;
+	
+	/**
+	 * get all tracking key set values from database and assign it to list of trackingkeyset dtos.
+	 */
+	@Override
+	public List<TrackingKeySetDto> getTrackingKeySetList() {
+		List<TrackingKeySet> trackingKeySetList = trackingKeySetDao.getTrackingKeySetList();
+		List<TrackingKeySetDto> result = new ArrayList<TrackingKeySetDto>();
+		for (TrackingKeySet trackingKeySet : trackingKeySetList) {
+			TrackingKeySetDto trackingKeySetDto = new TrackingKeySetDto();
+			BeanUtils.copyProperties(trackingKeySet, trackingKeySetDto);
+			result.add(trackingKeySetDto);
+		}
+		return result;
+	}
+	
+	/**
+	 * adding tracking key set values to database.
+	 */
+	@Override
+	public TrackingKeySetDto saveOrUpdateTrackingKeySet(TrackingKeySetDto trackingKeySetDto) {
+		trackingKeySetDto.setUpdateUser(8264L);
+		TrackingKeySet trackingKeySet = new TrackingKeySet();
+		BeanUtils.copyProperties(trackingKeySetDto, trackingKeySet);
+		trackingKeySet = this.trackingKeySetDao.saveOrUpdateTrackingKeySet(trackingKeySet);
+		BeanUtils.copyProperties(trackingKeySet, trackingKeySetDto);
+		return trackingKeySetDto;
+	}
+
+	public void setTrackingKeySetDao(TrackingKeySetDao trackingKeySetDao) {
+		this.trackingKeySetDao = trackingKeySetDao;
+	}
+	
+	
+}

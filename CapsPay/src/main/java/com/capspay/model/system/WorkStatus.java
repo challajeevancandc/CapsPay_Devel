@@ -1,0 +1,132 @@
+package com.capspay.model.system;
+
+import java.io.Serializable;
+import java.util.Date;
+
+import javax.persistence.Column;
+import javax.persistence.Entity;
+import javax.persistence.GeneratedValue;
+import javax.persistence.GenerationType;
+import javax.persistence.Id;
+import javax.persistence.Table;
+
+@Entity
+@Table(name = "su_work_status")
+public class WorkStatus implements Serializable {
+
+	private static final long serialVersionUID = -8682682514627003566L;
+	
+	@Id
+	@GeneratedValue(strategy = GenerationType.IDENTITY)
+	@Column(name = "idWork_status")
+	private Long id;
+	
+	@Column(name = "contract_type")
+	private String contractType;
+	
+	@Column(name = "idUnionLocal")
+	private Long idunionlocal;
+	
+	@Column(name = "work_status")
+	private String workStatus;
+	
+	@Column(name = "work_status_desc")
+	private String workStatusDesc;
+	
+	@Column(name = "work_status_order")
+	private String workStatusOrder;
+	
+	@Column(name = "Deleted")
+	private Integer deleted;
+	
+	@Column(name = "update_count")
+	private Integer updateCount;
+	
+	@Column(name = "update_datetime")
+	private Date updateDateTime;
+	
+	@Column(name = "update_user")
+	private Long updateUser;
+
+	public Long getId() {
+		return id;
+	}
+
+	public void setId(Long id) {
+		this.id = id;
+	}
+
+	public String getContractType() {
+		return contractType;
+	}
+
+	public void setContractType(String contractType) {
+		this.contractType = contractType;
+	}
+
+	public Long getIdunionlocal() {
+		return idunionlocal;
+	}
+
+	public void setIdunionlocal(Long idunionlocal) {
+		this.idunionlocal = idunionlocal;
+	}
+
+	public String getWorkStatus() {
+		return workStatus;
+	}
+
+	public void setWorkStatus(String workStatus) {
+		this.workStatus = workStatus;
+	}
+
+	public String getWorkStatusDesc() {
+		return workStatusDesc;
+	}
+
+	public void setWorkStatusDesc(String workStatusDesc) {
+		this.workStatusDesc = workStatusDesc;
+	}
+
+	public String getWorkStatusOrder() {
+		return workStatusOrder;
+	}
+
+	public void setWorkStatusOrder(String workStatusOrder) {
+		this.workStatusOrder = workStatusOrder;
+	}
+
+	public Integer getDeleted() {
+		return deleted;
+	}
+
+	public void setDeleted(Integer deleted) {
+		this.deleted = deleted;
+	}
+
+	public Integer getUpdateCount() {
+		return updateCount;
+	}
+
+	public void setUpdateCount(Integer updateCount) {
+		this.updateCount = updateCount;
+	}
+
+	public Date getUpdateDateTime() {
+		return updateDateTime;
+	}
+
+	public void setUpdateDateTime(Date updateDateTime) {
+		this.updateDateTime = updateDateTime;
+	}
+
+	public Long getUpdateUser() {
+		return updateUser;
+	}
+
+	public void setUpdateUser(Long updateUser) {
+		this.updateUser = updateUser;
+	}
+	
+	
+}
