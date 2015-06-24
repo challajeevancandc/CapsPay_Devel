@@ -46,7 +46,7 @@ Ext.define('CapsPay.Application', {
               'CapsPay.view.system.location.LocationDetail',
               'CapsPay.view.system.expdefinitions.ExpDefinitionDetail',
               'CapsPay.view.system.stateminwages.StateMinWageDetail',
-              'CapsPay.view.system.trakingkeysets.TrackingKeySetDetail',
+              'CapsPay.view.system.trackingkeysets.TrackingKeySetDetail',
               'CapsPay.view.system.otherpaydefinition.OtherPayDefDetail',
               'CapsPay.view.system.nonsymmetrytax.NonSymTaxDetail',
               'CapsPay.view.system.nonsymmetrytaxloc.NonSymTaxLocDetail',
