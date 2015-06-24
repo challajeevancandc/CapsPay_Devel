@@ -7,7 +7,7 @@ Ext.define('CapsPay.model.setup.Office',{
 	extend:'Ext.data.Model',
 	fields:[
 	        {name:'id'},
-	        {name:'abrev'},
+	        {name:'officeAbrev'},
 	        {name:'officeName'},
 	        {name:'virtualOffice'},
 	        {name:'city'},
@@ -23,7 +23,15 @@ Ext.define('CapsPay.model.setup.Office',{
 	        {name:'updateCount'},
 	        {name:'updateUser'},
 	        {name:'updateDateTime'},
-	        {name:'deleted'}
+	        {name:'deleted'},
+	        
+	        {
+	            name: 'processCenterName',
+	            type: 'string',
+	            convert: function( v, record ) {
+	               return record.get( 'officeAbrev' ) + ' - ' + record.get( 'officeName' )
+	            }
+	        }
 	        ]
 	
 });
