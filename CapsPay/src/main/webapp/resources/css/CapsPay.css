@@ -113,3 +113,6 @@ img.logoImg{
 .x-form-text-wrap{
 	/*display:block !important;*/
 }
+.x-grid-cell-inner-treecolumn{
+	cursor: pointer;
+}
