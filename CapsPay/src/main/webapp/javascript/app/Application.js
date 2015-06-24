@@ -69,7 +69,11 @@ Ext.define('CapsPay.Application', {
               'CapsPay.view.setup.contractunionschedules.ContractUnionScheduleDetail',
               'CapsPay.view.setup.unionholidays.UnionHolidayDetail',
               'CapsPay.view.setup.holidaydates.HolidayDateDetail',
-              'CapsPay.view.setup.clientbillingpool.ClientBillingPoolDetail'
+              'CapsPay.view.setup.clientbillingpool.ClientBillingPoolDetail',
+              'CapsPay.view.setup.signatorymaintenance.SignatoryMaintenanceDetail',
+              'CapsPay.view.setup.salesperson.SalespersonDetail'
+              
+
               ],
     stores: [
         // TODO: add global / shared stores here
