@@ -106,6 +106,32 @@ Ext.define('CapsPay.view.main.MainModel', {
 		                rootProperty: 'd'
 		            }
 		        }
+		},
+		//for office combo list
+		officeList:{
+			model:'CapsPay.model.setup.Office',
+			autoLoad: true,
+			proxy: {
+		            type: 'ajax',
+		            url:'CommonController/getOfficeList',
+		            reader: {
+		                type: 'json',
+		                rootProperty: 'd'
+		            }
+		        }
+		},
+		//for Work Status List By Distinct Status
+		WorkStatusListByDistinctStatus:{
+			model:'CapsPay.model.system.WorkStatus',
+			autoLoad: true,
+			proxy: {
+		            type: 'ajax',
+		            url:'CommonController/getWorkStatusListByDistinctStatus',
+		            reader: {
+		                type: 'json',
+		                rootProperty: 'd'
+		            }
+		        }
 		}
 		
 	}
