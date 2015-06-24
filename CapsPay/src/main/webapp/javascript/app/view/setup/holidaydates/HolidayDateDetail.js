@@ -1,0 +1,126 @@
+/**
+ * Setup- holiday date detail view
+ * @author kshahu
+ */
+
+Ext.define('CapsPay.view.setup.holidaydates.HolidayDateDetail', {
+	extend : 'Ext.container.Container',
+	xtype : 'setup-holidaydatesdetail',
+	title : 'Holiday Dates',
+	requires : [ 'Ext.container.Container', 'Ext.grid.filters.Filters',
+			'CapsPay.view.setup.holidaydates.HolidayDateDetailController',
+			'CapsPay.view.setup.holidaydates.HolidayDateDetailModel',
+			'CapsPay.view.setup.holidaydates.HolidayDateForm' ],
+	controller : 'setupholidaydatedetailctrl',
+	viewModel : {
+		type : 'setupholidaydatedetailviewmodel'
+	},
+	//added property to get the grid object and form xtype dynamically
+	gridObjXtype : 'customgrid',
+	formObjXtype : 'setupholidaydateform',
+	//End
+	layout : {
+		type : 'border',
+		align : 'stretch',
+		pack : 'start'
+	},
+	items : [ {
+		region : 'center',
+		xtype : 'customgrid',
+		//titleText : 'Holiday Dates',
+		tbar : [ {
+			xtype : 'combo',
+			fieldLabel : 'Year',
+			valueField : 'id',
+			displayField : 'yearName',
+			emptyText : 'Select Year...',
+			reference : 'gridHolidayYearCmb',
+			queryMode : 'local',
+			width : '50%',
+			maxWidth : 200,
+			labelWidth:50,
+			listConfig : {
+				minWidth : 300
+			},
+			bind : {
+				store : '{holidayYearsList}'
+			},
+			listeners : {
+				select : 'onHolidayYearSelect'
+			}
+
+		} ],
+		columns : [ {
+			xtype : 'rownumberer',
+			width : 40
+		}, {
+			text : 'IdHoliday Date',
+			flex : 1,
+			hidden : true,
+			minWidth : 100,
+			flex : 1,
+			dataIndex : 'idHolidayDate'
+		}, {
+			text : 'Holiday Code',
+			minWidth : 200,
+			hidden : true,
+			flex : 1,
+			dataIndex : 'holidayCode'
+		}, {
+			text : 'Holiday Date',
+			minWidth : 150,
+			flex : 1,
+			renderer : Ext.util.Format.dateRenderer('Y-m-d'),
+			dataIndex : 'holidayDate'
+		}, {
+			text : 'Holiday Name',
+			minWidth : 300,
+			flex : 1,
+			dataIndex : 'holidayName'
+		}, {
+			text : 'IdHoliday Def',
+			minWidth : 100,
+			hidden : true,
+			flex : 1,
+			dataIndex : 'idHolidayDef'
+		}, {
+			text : 'updateDateTime',
+			minWidth : 130,
+			hidden : true,
+			flex : 1,
+			dataIndex : 'updateDateTime'
+		}, {
+			text : 'Update User',
+			minWidth : 130,
+			hidden : true,
+			flex : 1,
+			dataIndex : 'updateUser'
+		}, {
+			text : 'Update Count',
+			minWidth : 130,
+			hidden : true,
+			flex : 1,
+			dataIndex : 'updateCount'
+		} ],
+		bind : {
+			store : '{setupHolidayDatesList}'
+		},
+		flex : 1,
+		listeners : {
+			itemclick : 'onHolidayDateSelect'
+		}
+	}, {
+		xtype : 'setupholidaydateform',
+		region : 'south',
+		url : '',
+		flex : 1,
+		split : true,
+		collapsible : true,
+		hideCollapseTool : true,
+		header : false,
+		isCopyBtn : false,
+		reference : 'setupholidaydateform'
+	}
+
+	]
+});
