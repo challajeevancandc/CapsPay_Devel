@@ -61,7 +61,7 @@
 	{'text':"Contract-Union-Schedule-Occ-Scale",'leaf':true,'iconCls':"table-icon"},
 	{'text':"Min Call Setup",'leaf':true,'iconCls':"table-icon"},
 	{'text':"Union Holidays",'leaf':true,'iconCls':"table-icon",'xtype':'setup-unionholidaysdetail'},
-	{'text':"Holiday Dates",'leaf':true,'iconCls':"table-icon"},
+	{'text':"Holiday Dates",'leaf':true,'iconCls':"table-icon",'xtype':'setup-holidaydatesdetail'},
 	{'text':"Client Billing Pool",'leaf':true,'iconCls':"table-icon"},
 	{'text':"Product Line",'leaf':true,'iconCls':"table-icon"},
 	{'text':"Disk Format",'leaf':true,'iconCls':"table-icon"},
