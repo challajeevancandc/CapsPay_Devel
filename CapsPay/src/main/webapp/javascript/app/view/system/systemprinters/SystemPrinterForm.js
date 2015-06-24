@@ -35,11 +35,18 @@ Ext.define('CapsPay.view.system.systemprinters.SystemPrinterForm',{
 			name:'printerName'
 	       },
 	       {
-	    	   xtype:'combobox',
-	    	   fieldLabel:'Office',
-	    	   anchor:'35%',
-//	    	   maxLength:45,
-	    	   name:'officeName'
+	    	   	xtype : 'combo',
+		   		fieldLabel : 'Office',
+		   		bind : {
+		   			store : '{officeList}'
+		   		},
+		   		valueField : 'id',
+		   		displayField : 'processCenterName',
+		   		queryMode : 'local',
+		   		reference : 'officeListComb',
+		   		anchor : '35%',
+		   		forceSelection : true,
+		   		name : 'idOffice'
 	       },
 	       {
 	    	   xtype:'fieldcontainer',
@@ -50,7 +57,10 @@ Ext.define('CapsPay.view.system.systemprinters.SystemPrinterForm',{
 							   xtype:'checkbox',
 							   fieldLabel:'Report Printer',
 						//	   anchor:'60%',
-							   name:'reportPrinter'
+							   name:'reportPrinter',
+							   inputValue : 1,
+							   unCheckedValue : 0,
+							   checked : true
 						},
 						{
 							   xtype:'checkbox',

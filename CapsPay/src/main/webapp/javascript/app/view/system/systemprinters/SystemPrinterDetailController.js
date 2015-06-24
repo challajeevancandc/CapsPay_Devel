@@ -16,5 +16,13 @@ Ext.define('CapsPay.view.system.systemprinters.SystemPrinterDetailController', {
     		//calling this mixin function to enable the toolbar buttons like save/delete/duplicate
     		this.enableButtonsOnRecordSelection(systemPrinterForm);
     	}
-    }
+    },
+    
+    setDefaultOffice:function(store,records,success){
+		//setting the Office COMBO default value
+    	//debugger;
+    	var me=this;
+    	me.lookupReference('officeListComb').setValue(store.first().data.id);
+    	
+	}
 });
