@@ -37,6 +37,13 @@ Ext.define('CapsPay.view.system.paytypemapping.PayTypeMappingForm',{
 	       },
 	       {
 	    	   fieldLabel:'Work Status',
+	    	   bind : {
+					store : '{WorkStatusListByDistinctStatus}'
+	    	   },
+	    	   valueField : 'workStatusDesc',
+	    	   displayField : 'workStatusDesc',
+	    	   queryMode : 'local',
+	    	   forceSelection : true,
 	    	   anchor:'40%',
 //	    	   maxLength:45,
 	    	   name:'workStatusDesc'
@@ -52,14 +59,33 @@ Ext.define('CapsPay.view.system.paytypemapping.PayTypeMappingForm',{
 	       {
 	    	   fieldLabel:'Day Number',
 	    	   anchor:'35%',
-//	    	   maxLength:5,
+	    	   bind : {
+					store : '{comboDayNumber}'
+	    	   },
+	    	   valueField : 'dayNumber',
+	    	   displayField : 'description',
+	    	   queryMode : 'local',
+	    	   forceSelection : true,
 	    	   name:'dayNumber'
 	       },
 	       {
 	    	   fieldLabel:'Contract Name',
 	    	   anchor:'50%',
-//	    	   maxLength:5,
+	    	   valueField:'id',
+		   		displayField:'contractName',
+//		   		emptyText:'Select Contract...',
+		   		reference:'gridComboItemId',
+		   		listConfig : {
+					minWidth : 300
+				},
+		   		bind:{
+		   			store:'{contractList}'
+		   		},
 	    	   name:'contractName'
+//	    		   ,
+//	    	   listeners:{
+//       			select:'onContractSelect'
+//       		}	        		
 	       },
 	       {
 	    	   fieldLabel:'Union Local',
@@ -82,8 +108,14 @@ Ext.define('CapsPay.view.system.paytypemapping.PayTypeMappingForm',{
 	       {
 	    	   fieldLabel:'Include Gold Hrs in Weekly Gty',
 	    	   anchor:'30%',
-//	    	   maxLength:5,
-	    	   name:'inclGoldHrsInWeeklyGty'
+	    	   bind : {
+					store : '{inclGoldHrsInWeeklyGtyList}'
+	    	   },
+	    	   valueField : 'inclGoldHrsInWeeklyGty',
+	    	   displayField : 'description',
+	    	   queryMode : 'local',
+	    	   forceSelection : true,
+	    	   name:'inclGoldHrsInWeeklyGty'					
 	       },
 	       {
 	    	   xtype:'numberfield',

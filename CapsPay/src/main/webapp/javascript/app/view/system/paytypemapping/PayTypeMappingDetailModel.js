@@ -19,7 +19,27 @@ Ext.define('CapsPay.view.system.paytypemapping.PayTypeMappingDetailModel', {
 		                rootProperty: 'd'
 		            }
 		        }
-		}
+		},
+		//for include Gold Hrs Combo list
+		inclGoldHrsInWeeklyGtyList:{
+			fields: ['inclGoldHrsInWeeklyGty', 'description'],
+		    data : [
+		        {"inclGoldHrsInWeeklyGty":"N", "description":"Client Flag is Off"},
+		        {"inclGoldHrsInWeeklyGty":"Y", "description":"Client Flag is On"}
+		        //...
+		    ]
+		},
+		//for Day Number Combo list
+		comboDayNumber:{
+			fields: ['dayNumber', 'description'],
+		    data : [
+		        {"dayNumber":"5", "description":"Days 1 - 5"},
+		        {"dayNumber":"5X", "description":"Day 5"},
+		        {"dayNumber":"6", "description":"Day 6"},
+		        {"dayNumber":"7", "description":"Day 7"}
+		        //...
+		    ]
+		},
 	}
    
 });
