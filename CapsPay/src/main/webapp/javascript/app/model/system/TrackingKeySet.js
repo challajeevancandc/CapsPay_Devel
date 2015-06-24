@@ -6,49 +6,52 @@
 Ext.define('CapsPay.model.system.TrackingKeySet',{
 	extend:'Ext.data.Model',
 	fields:[
-	        {name:'IdtrackingKeySet'},
-	        {name:'UpdateCount'},
-	        {name:'SetName'},
+	        {name:'id'},
+	        {name:'setName'},
 	        
-	        {name:'Tk1Name'},
-	        {name:'Tk1Allow'},
-	        {name:'Tk1Req'},
+	        {name:'tk1Name'},
+	        {name:'tk1Allow'},
+	        {name:'tk1Req'},
 	        
-	        {name:'Tk2Name'},
-	        {name:'Tk2Allow'},
-	        {name:'Tk2Req'},
+	        {name:'tk2Name'},
+	        {name:'tk2Allow'},
+	        {name:'tk2Req'},
 	        
-	        {name:'Tk3Name'},
-	        {name:'Tk3Allow'},
-	        {name:'Tk3Req'},
+	        {name:'tk3Name'},
+	        {name:'tk3Allow'},
+	        {name:'tk3Req'},
 	        
-	        {name:'Tk4Name'},
-	        {name:'Tk4Allow'},
-	        {name:'Tk4Req'},
+	        {name:'tk4Name'},
+	        {name:'tk4Allow'},
+	        {name:'tk4Req'},
 	        
-	        {name:'Tk5Name'},
-	        {name:'Tk5Allow'},
-	        {name:'Tk5Req'},
+	        {name:'tk5Name'},
+	        {name:'tk5Allow'},
+	        {name:'tk5Req'},
 	        
-	        {name:'Tk6Name'},
-	        {name:'Tk6Allow'},
-	        {name:'Tk6Req'},
+	        {name:'tk6Name'},
+	        {name:'tk6Allow'},
+	        {name:'tk6Req'},
 	        
-	        {name:'Tk7Name'},
-	        {name:'Tk7Allow'},
-	        {name:'Tk7Req'},
+	        {name:'tk7Name'},
+	        {name:'tk7Allow'},
+	        {name:'tk7Req'},
 	        
-	        {name:'Tk8Name'},
-	        {name:'Tk8Allow'},
-	        {name:'Tk8Req'},
+	        {name:'tk8Name'},
+	        {name:'tk8Allow'},
+	        {name:'tk8Req'},
 	        
-	        {name:'Tk9Name'},
-	        {name:'Tk9Allow'},
-	        {name:'Tk9Req'},
+	        {name:'tk9Name'},
+	        {name:'tk9Allow'},
+	        {name:'tk9Req'},
 	        
-	        {name:'Tk10Name'},
-	        {name:'Tk10Allow'},
-	        {name:'Tk10Req'},
+	        {name:'tk10Name'},
+	        {name:'tk10Allow'},
+	        {name:'tk10Req'},
 	        
+	        {name:'deleted'},
+	        {name:'updateCount'},
+	        {name:'updateDateTime'},
+	        {name:'updateUser'}
 	        ]
 });
