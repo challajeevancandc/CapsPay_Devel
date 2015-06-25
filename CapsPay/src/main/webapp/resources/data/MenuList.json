@@ -68,7 +68,7 @@
 	{'text':"Cost Group",'leaf':true,'iconCls':"table-icon",'xtype':'setup-costgroupdetail'},
 	{'text':"Cost Group Details",'leaf':true,'iconCls':"table-icon"},
 	{'text':"W/C Group",'leaf':true,'iconCls':"table-icon",'xtype':'setup-wcgroupdetail'},
-	{'text':"W/C Group Details",'leaf':true,'iconCls':"table-icon"},
+	{'text':"W/C Group Details",'leaf':true,'iconCls':"table-icon",'xtype':'setup-wcgroupdetails'},
 	{'text':"W/C Code",'leaf':true,'iconCls':"table-icon"},
 	{'text':"Fee Type",'leaf':true,'iconCls':"table-icon"},
 	{'text':"Deduction Types",'leaf':true,'iconCls':"table-icon"},
