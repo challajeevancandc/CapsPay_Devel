@@ -12,7 +12,7 @@ Ext.define('CapsPay.view.setup.productline.ProductLineDetailController', {
 	 * respective button click
 	 */
 	mixins : [ 'CapsPay.util.CommonToolbarFn' ],
-	onHolidayDateSelect : function(view, selectedRecord, item, index, event) {
+	onProductLineSelect : function(view, selectedRecord, item, index, event) {
 		if (selectedRecord != undefined) {
 			// Getting the form Object
 			var productLineForm = this.lookupReference('setupproductlineform');
