@@ -40,6 +40,14 @@ Ext.define('CapsPay.view.setup.diskformat.DiskFormatForm', {
 		name : 'deleted',
 		anchor : '70%'
 	},
+	{
+		xtype : 'customtextfield',
+		fieldLabel : 'amCustomerNumber',
+		hidden : true,
+		labelWidth : 180,
+		name : 'amCustomerNumber',
+		anchor : '70%'
+	},
 	/* eof the hidden field */
 	{
 		xtype : 'customtextfield',

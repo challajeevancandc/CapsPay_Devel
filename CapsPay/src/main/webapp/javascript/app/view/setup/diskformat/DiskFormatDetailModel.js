@@ -12,7 +12,7 @@ Ext.define('CapsPay.view.setup.diskformat.DiskFormatDetailModel', {
 		/* DiskFormat store declaration */
 		setupDiskFormatList : {
 			model : 'CapsPay.model.setup.DiskFormat',
-			autoLoad : false,
+			autoLoad : true,
 			autoDestroy : true,
 			proxy : {
 				type : 'ajax',
