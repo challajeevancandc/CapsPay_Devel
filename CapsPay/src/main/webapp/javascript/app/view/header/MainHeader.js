@@ -100,6 +100,7 @@ Ext.define('CapsPay.view.header.MainHeader', {
 				flex : 1,
 				displayField : 'corpCode',
 				queryMode : 'local',
+				itemId:'eorListCmbId',
 				reference : 'eorListCmb',
 				bind : {
 					store : '{eorList}'
