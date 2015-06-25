@@ -1,0 +1,28 @@
+/**
+ * Admin's setup - cost group detail viewmodel
+ * 
+ * @author kshahu
+ * 
+ */
+Ext.define('CapsPay.view.setup.costgroup.CostGroupDetailModel', {
+	extend : 'Ext.app.ViewModel',
+	requires : [ 'CapsPay.model.setup.CostGroup' ],
+	alias : 'viewmodel.setupcostgroupdetailviewmodel',
+	stores : {
+		/* CostGroup store declaration */
+		setupCostGroupList : {
+			model : 'CapsPay.model.setup.CostGroup',
+			autoLoad : false,
+			autoDestroy : true,
+			proxy : {
+				type : 'ajax',
+				url : 'costGroupController/getCostGroupList',
+				reader : {
+					type : 'json',
+					rootProperty : ''
+				}
+			}
+		}
+	/* declaration end */
+	}
+});

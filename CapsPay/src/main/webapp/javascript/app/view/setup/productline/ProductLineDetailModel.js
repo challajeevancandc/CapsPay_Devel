@@ -1,0 +1,28 @@
+/**
+ * Admin's setup - product line detail viewmodel
+ * 
+ * @author kshahu
+ * 
+ */
+Ext.define('CapsPay.view.setup.productline.ProductLineDetailModel', {
+	extend : 'Ext.app.ViewModel',
+	requires : [ 'CapsPay.model.setup.ProductLine' ],
+	alias : 'viewmodel.setupproductlinedetailviewmodel',
+	stores : {
+		/* ProductLine store declaration */
+		setupProductLineList : {
+			model : 'CapsPay.model.setup.ProductLine',
+			autoLoad : false,
+			autoDestroy : true,
+			proxy : {
+				type : 'ajax',
+				url : 'productLineController/getProductLineList',
+				reader : {
+					type : 'json',
+					rootProperty : ''
+				}
+			}
+		}
+	/* declaration end */
+	}
+});
