@@ -206,7 +206,6 @@ Ext.define('CapsPay.util.CommonToolbarFn',{
 			//model.set('deleted','0');
 		 }
 		 //setting the model values
-		 debugger;
 		 model.set(basicForm.getValues());
 		 form.submit({
 			// waitMsg: operationMsg,
