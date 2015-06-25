@@ -19,8 +19,6 @@ Ext.define('CapsPay.Application', {
               /* Util Classes*/
               'CapsPay.util.Helper',
               'CapsPay.util.Searching',
-              /*ovverrides files*/
-              //'CapsPay.overrides.TextField',
               /*common views*/
               'CapsPay.view.common.CustomNumberField',
               'CapsPay.view.common.CustomComboGrid',
@@ -70,6 +68,10 @@ Ext.define('CapsPay.Application', {
               'CapsPay.view.setup.unionholidays.UnionHolidayDetail',
               'CapsPay.view.setup.holidaydates.HolidayDateDetail',
               'CapsPay.view.setup.clientbillingpool.ClientBillingPoolDetail',
+              'CapsPay.view.setup.productline.ProductLineDetail',
+              'CapsPay.view.setup.diskformat.DiskFormatDetail',
+              'CapsPay.view.setup.costgroup.CostGroupDetail',
+              'CapsPay.view.setup.wcgroup.WcGroupDetail',
               'CapsPay.view.setup.signatorymaintenance.SignatoryMaintenanceDetail',
               'CapsPay.view.setup.salesperson.SalespersonDetail'
               
