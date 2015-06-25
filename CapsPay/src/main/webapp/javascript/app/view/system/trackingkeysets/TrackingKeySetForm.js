@@ -379,7 +379,7 @@ Ext.define('CapsPay.view.system.trackingkeysets.TrackingKeySetForm',{
 			}, {
 				xtype : 'displayfield',
 				fieldLabel : '',
-				name : 'updateDatetime'
+				name : 'updateDateTime'
 			} ]
 		}
 		]
