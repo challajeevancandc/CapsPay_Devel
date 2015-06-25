@@ -14,149 +14,192 @@ Ext.define('CapsPay.view.setup.signatorymaintenance.SignatoryMaintenanceForm', {
 	defaults : {
 		xtype : 'customtextfield',
 		layout : 'anchor',
-		labelWidth : 150
+		labelWidth : 120
 	},
 	items : [
-	/*hidden field is used to save/update/delete the form*/
-	{
-		fieldLabel : 'IdOffice',
-		anchor : '30%',
-		maxLength : 15,
-		hidden : true,
-		name : 'id'
-	}, {
-		xtype : 'customtextfield',
-		fieldLabel : 'IsDeleted',
-		hidden : true,
-		labelWidth : 180,
-		name : 'deleted',
-		anchor : '70%'
-	}, {
-		fieldLabel : 'UpdateCount',
-		hidden : true,
-		name : 'updateCount'
-	},
-	/*end hidden field*/
-	{
-		fieldLabel : 'Abrev',
-		anchor : '30%',
-		allowBlank : false,
-		maxLength : 9,
-		name : 'officeAbrev'
-	}, {
-		fieldLabel : 'Office Name',
-		anchor : '60%',
-		maxLength : 45,
-		allowBlank : false,
-		name : 'officeName'
-	}, {
-		fieldLabel : 'Line 1',
-		anchor : '60%',
-		maxLength : 45,
-		name : 'line1'
-	}, {
-		fieldLabel : 'Line 2',
-		anchor : '60%',
-		maxLength : 45,
-		name : 'line2'
-	}, {
-		fieldLabel : 'City',
-		anchor : '60%',
-		maxLength : 45,
-		name : 'city'
-	}, {
-		xtype : 'fieldcontainer',
-		anchor : '80%',
-		layout : 'column',
-		items : [ {
-			columnWidth : .5,
-			xtype : 'container',
-			defaults : {
-				labelWidth : 150
-			},
-			layout : {
-				type : 'vbox',
-				align : 'stretch',
-				pack : 'start'
-			},
-			items : [ {
-				xtype : 'combo',
-				fieldLabel : 'State',
-				bind : {
-					store : '{stateList}'
-				},
-				valueField : 'state',
-				displayField : 'name',
-				queryMode : 'local',
-				name : 'state'
-			}, {
-				xtype : 'numberfield',
-				minValue : 0, //prevents negative numbers
-				// Remove spinner buttons, and arrow key and mouse wheel listeners
-				hideTrigger : true,
-				keyNavEnabled : false,
-				mouseWheelEnabled : false,
-				fieldLabel : 'Zip',
-				maxLength : 9,
-				name : 'zip'
-			}, {
-				xtype : 'combo',
-				fieldLabel : 'Country',
-				allowBlank : false,
-				forceSelection : true,
-				bind : {
-					store : '{countryList}'
-				},
-				valueField : 'iso',
-				displayField : 'name',
-				queryMode : 'local',
-				name : 'country'
-			} ]
+		/*hidden field is used to save/update/delete the form*/
+		{
+			fieldLabel : 'idsalesperson',
+			anchor : '30%',
+			maxLength : 15,
+			hidden : true,
+			name : 'id'
 		}, {
-			columnWidth : .5,
+			xtype : 'customtextfield',
+			fieldLabel : 'IsDeleted',
+			hidden : true,
+			labelWidth : 180,
+			name : 'deleted',
+			anchor : '70%'
+		}, {
+			fieldLabel : 'UpdateCount',
+			hidden : true,
+			name : 'updateCount'
+		},
+		{
+			fieldLabel : 'ideor',
+			hidden : true,
+			name : 'ideor'
+		},
+		/*end hidden field*/
+	    {
+            fieldLabel: 'Signatory #',
+            width:250,
+            name:'signatoryNumber'
+        },
+        {
+            fieldLabel: 'Name',
+            width: 450,
+            name:'signatoryName'
+        },
+        {
+            fieldLabel: 'Address',
+            width: 350,
+            name:'address1'
+        },
+        {
+            xtype: 'fieldcontainer',
+            layout: {
+                type: 'hbox',
+//                align: 'stretchmax',
+                pack:'start'
+            },
+            defaults : {
+        		xtype : 'customtextfield'
+        	},
+            items: [
+                {
+                	xtype:'displayfield',
+                    fieldLabel: ''
+                },
+                {
+                	xtype:'tbspacer',
+                	width:125
+                },
+                {
+                    fieldLabel: '',
+                    width: 225,
+                    name:'address2'
+                }
+            ]
+        },
+        {
+            xtype: 'fieldcontainer',
+            layout: {
+                type: 'hbox',
+                align: 'stretchmax',
+                pack:'start'
+            },
+            defaults : {
+        		xtype : 'customtextfield',
+        		
+        	},
+            items: [
+                {
+                    fieldLabel: 'City',
+                    width: 250,
+                    labelWidth : 120,
+                    name:'city'
+                },
+                {
+                	xtype:'tbspacer',
+                	width:30
+                },
+                {
+                	fieldLabel: 'State',
+                	width: 120,
+                	labelWidth : 50,
+                	name:'state'
+                },
+                {
+                	xtype:'tbspacer',
+                	width:20
+                },
+                {
+                    fieldLabel: 'Zip',
+                    width: 120,
+                    labelWidth : 40,
+                    name:'zip'
+                }
+            ]
+        },
+        {
+            fieldLabel: 'Country',
+            width: 350,
+            name:'country'
+        },
+        {
+            xtype: 'fieldcontainer',
+            layout: {
+                type: 'hbox',
+                align: 'stretchmax',
+                pack:'start'
+            },
+            defaults : {
+        		xtype : 'customtextfield',
+        		
+        	},
+            items: [
+                {
+                    fieldLabel: 'Phone',
+                    width: 230,
+                    labelWidth : 120,
+                    name:'phone1'
+                },
+                {
+                	xtype:'tbspacer',
+                	width:30
+                },
+                {
+                	fieldLabel: 'Phone 2',
+                	width: 170,
+                	labelWidth : 60,
+                	name:'phone2'
+                },
+                {
+                	xtype:'tbspacer',
+                	width:20
+                },
+                {
+                    fieldLabel: 'Fax',
+                    width: 120,
+                    labelWidth : 40,
+                    name:'fax'
+                }
+            ]
+        },
+        {
+            fieldLabel: 'E-mail',
+            width: 350,
+            name:'email'
+        },
+        {
 			xtype : 'container',
-			layout : {
-				type : 'anchor',
-				//align:'stretch',
-				pack : 'start'
-			},
-			margin : '0 0 0 10',
-			defaults : {
-				labelWidth : 60,
-				anchor : '50%'
-			},
+			layout : 'hbox',
+			padding : '5 5 0 0',
+//			anchor : '80%',
 			items : [ {
-				xtype : 'customtextfield',
-				fieldLabel : 'Phone',
-				maxLength : 20,
-				width : '50%',
-				name : 'phone'
+				xtype : 'displayfield',
+				fieldLabel : 'Last updated By'
+			},{
+				xtype : 'displayfield',
+				name : 'updateUser'
+			},
+			{
+				xtype : 'tbspacer',
+				width : 80
+			}, 
+			{
+				xtype : 'label',
+				text : ' @ '
 			}, {
-				xtype : 'customtextfield',
-				fieldLabel : 'Fax',
-				maxLength : 20,
-				name : 'fax'
+				xtype : 'tbspacer',
+				width : 2
 			}, {
-				xtype : 'customtextfield',
-				fieldLabel : 'Email',
-				maxLength : 35,
-				name : 'email'
+				xtype : 'displayfield',
+				fieldLabel : '',
+				name : 'updateDatetime'
 			} ]
-		} ]
-	}, {
-		xtype : 'checkbox',
-		fieldLabel : 'Virtual Office',
-		anchor : '40%',
-		inputValue : 1,
-		uncheckedValue : 0,
-		name : 'virtualOffice'
-	}, {
-		xtype : 'customtextfield',
-		fieldLabel : 'Check Memo',
-		maxLength : 255,
-		anchor : '60%',
-		name : 'checkMemo'
-	}
-
+		}
 	]
 });

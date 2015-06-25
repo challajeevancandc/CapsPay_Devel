@@ -88,7 +88,7 @@ Ext.define('CapsPay.view.setup.productline.ProductLineDetail', {
 	}, {
 		xtype : 'setupproductlineform',
 		region : 'south',
-		url : '',
+		url : 'productLineController/saveOrUpdateProductLine',
 		flex : 1,
 		split : true,
 		collapsible : true,

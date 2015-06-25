@@ -10,8 +10,7 @@ Ext.define('CapsPay.view.setup.salesperson.SalespersonDetail', {
 	requires : [ 'Ext.container.Container',
 			'CapsPay.view.setup.salesperson.SalespersonDetailModel',
 			'CapsPay.view.setup.salesperson.SalespersonDetailController',
-			'CapsPay.view.setup.salesperson.SalespersonForm',
-			'CapsPay.view.setup.salesperson.SalespersonGrid' ],
+			'CapsPay.view.setup.salesperson.SalespersonForm' ],
 	controller : 'setupsalespersonviewctrl',
 	viewModel : {
 		type : 'setupsalespersonviewmodel'
@@ -35,7 +34,7 @@ Ext.define('CapsPay.view.setup.salesperson.SalespersonDetail', {
 				{text:'UpdateDateTime',dataIndex:'updateDatetime',hidden:true},
 				{text:'Update User',dataIndex:'updateUser',hidden:true},
 				{text:'UpdateCount',dataIndex:'updateCount',hidden:true},
-				{text:'Salesperson Code',dataIndex:'salespersonCode'},
+				{text:'Salesperson Code',dataIndex:'salespersonCode',width:200},
 				{text:'Name',dataIndex:'name',flex:1},
 				{text:'Is Active',dataIndex:'isActive'}
 		],
@@ -50,7 +49,7 @@ Ext.define('CapsPay.view.setup.salesperson.SalespersonDetail', {
 		}
 	}, {
 		xtype : 'salespersonform',
-		url : '',
+		url : 'salespersonController/saveOrUpdateSalesperson',
 		region : 'south',
 		flex : 1,
 		split : true,

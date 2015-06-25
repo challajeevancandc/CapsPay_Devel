@@ -12,7 +12,7 @@ Ext.define('CapsPay.view.setup.productline.ProductLineDetailModel', {
 		/* ProductLine store declaration */
 		setupProductLineList : {
 			model : 'CapsPay.model.setup.ProductLine',
-			autoLoad : false,
+			autoLoad : true,
 			autoDestroy : true,
 			proxy : {
 				type : 'ajax',

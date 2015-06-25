@@ -10,10 +10,12 @@ Ext.define('CapsPay.view.setup.signatorymaintenance.SignatoryMaintenanceDetailMo
 	stores:{
 		setupSignatoryMaintenance:{
 			 model:'CapsPay.model.setup.SignatoryMaintenance',
-			 autoLoad: true,
+			 autoLoad: false,
+			 remoteSort:true,
+			 remoteFilter:true,
 			 proxy: {
 		            type: 'ajax',
-		            url:'',
+		            url:'signatoryMaintenanceController/getSignatoryMaintenanceList',
 		            reader: {
 		                type: 'json',
 		                rootProperty: ''

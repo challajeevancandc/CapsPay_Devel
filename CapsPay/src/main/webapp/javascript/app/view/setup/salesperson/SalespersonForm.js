@@ -57,6 +57,34 @@ Ext.define('CapsPay.view.setup.salesperson.SalespersonForm', {
 		inputValue : 1,
 		uncheckedValue : 0,
 		name : 'isActive'
+	},
+	{
+		xtype : 'container',
+		layout : 'hbox',
+		padding : '5 5 0 0',
+//		anchor : '80%',
+		items : [ {
+			xtype : 'displayfield',
+			fieldLabel : 'Last updated By'
+		},{
+			xtype : 'displayfield',
+			name : 'updateUser'
+		},
+		{
+			xtype : 'tbspacer',
+			width : 80
+		}, 
+		{
+			xtype : 'label',
+			text : ' @ '
+		}, {
+			xtype : 'tbspacer',
+			width : 2
+		}, {
+			xtype : 'displayfield',
+			fieldLabel : '',
+			name : 'updateDatetime'
+		} ]
 	}
 
 	]

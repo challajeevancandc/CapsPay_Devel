@@ -13,7 +13,7 @@ Ext.define('CapsPay.view.setup.salesperson.SalespersonDetailModel', {
 			 autoLoad: true,
 			 proxy: {
 		            type: 'ajax',
-		            url:'',
+		            url:'salespersonController/getSalespersonList',
 		            reader: {
 		                type: 'json',
 		                rootProperty: ''
