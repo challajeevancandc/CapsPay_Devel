@@ -1,0 +1,82 @@
+/**
+ * Admin's setup - W/C Code form
+ * 
+ * @author kshahu
+ */
+
+Ext.define('CapsPay.view.setup.wccode.WcCodeForm', {
+	extend : 'CapsPay.view.common.CustomForm',
+	requires : [ 'CapsPay.view.common.CustomForm' ],
+	xtype : 'setupwccodeform',
+	bodyPadding : '20 10 20 10',
+	autoScroll : true,
+	layout : {
+		type : 'anchor',
+		align : 'stretch',
+		pack : 'start'
+	},
+	defaults : {
+		labelWidth : 100
+	},
+	items : [
+	/* hidden field is used to save the form */
+	{
+		xtype : 'customtextfield',
+		fieldLabel : 'IdWc Code',
+		hidden : true,
+		name : 'id',
+		anchor : '70%'
+	}, {
+		xtype : 'customtextfield',
+		fieldLabel : 'UpdateCount',
+		hidden : true,
+		name : 'updateCount',
+		anchor : '70%'
+	}, {
+		xtype : 'customtextfield',
+		fieldLabel : 'IsDeleted',
+		hidden : true,
+		name : 'deleted',
+		anchor : '70%'
+	},
+	/* eof the hidden field */
+	{
+		xtype : 'customtextfield',
+		fieldLabel : 'Wc Code',
+		allowBlank : false,
+		anchor : '70%',
+		maxLength:10,
+		maxWidth : 200,
+		name : 'wcCode'
+	}, {
+		xtype : 'customtextfield',
+		fieldLabel : 'Description',
+		allowBlank : false,
+		anchor : '70%',
+		maxWidth : 400,
+		maxLength:60,
+		name : 'description'
+	}, {
+		xtype : 'fieldcontainer',
+		layout : 'hbox',
+		anchor : '80%',
+		items : [ {
+			xtype : 'displayfield',
+			fieldLabel : 'Last updated By',
+			name : 'updateUser'
+		}, {
+			xtype : 'tbspacer',
+			width : '2%'
+		}, {
+			xtype : 'label',
+			text : ' @ '
+		}, {
+			xtype : 'tbspacer',
+			width : '2%'
+		}, {
+			xtype : 'displayfield',
+			fieldLabel : '',
+			name : 'updateDatetime'
+		} ]
+	} ]
+});
