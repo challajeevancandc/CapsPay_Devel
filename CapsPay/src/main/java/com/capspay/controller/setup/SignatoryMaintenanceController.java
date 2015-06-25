@@ -1,0 +1,69 @@
+package com.capspay.controller.setup;
+
+import java.util.List;
+
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.web.bind.annotation.ModelAttribute;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestMethod;
+import org.springframework.web.bind.annotation.ResponseBody;
+import org.springframework.web.bind.annotation.RestController;
+
+import com.capspay.dto.setup.SignatoryMaintenanceDto;
+import com.capspay.service.setup.SignatoryMaintenanceService;
+
+/**
+ * This controller is used to perform CRUD operation on aa_signatory(setup
+ * SignatoryMaintenance) table.
+ * 
+ * @author svangara
+ *
+ */
+
+@RestController
+public class SignatoryMaintenanceController {
+
+	private static final Logger logger = LoggerFactory
+			.getLogger(ContractController.class);
+	
+	@Autowired
+	private SignatoryMaintenanceService signatoryMaintenanceService;
+
+	/**
+	 * get all SignatoryMaintenance list of setup section
+	 * 
+	 * @return
+	 */
+	@RequestMapping(value = "/signatoryMaintenanceController/getSignatoryMaintenanceList", method = RequestMethod.GET)
+	@ResponseBody
+	public List<SignatoryMaintenanceDto> getSignatoryMaintenanceList(Long id) {
+		logger.info("signatoryMaintenanceController -> getSignatoryMaintenanceList");
+		List<SignatoryMaintenanceDto> signatoryMaintenanceDtos = signatoryMaintenanceService
+				.getSignatoryMaintenanceList(id);
+		return signatoryMaintenanceDtos;
+	}
+	
+	// For adding/Updating/Deleting(means just update deleted column)
+		// aa_signatory(SignatoryMaintenance) table data
+		@RequestMapping(value = "/signatoryMaintenanceController/saveOrUpdateSignatoryMaintenance", method = RequestMethod.POST, headers = "Accept=application/json")
+		public @ResponseBody SignatoryMaintenanceDto saveOrUpdateSignatoryMaintenance(
+				@ModelAttribute SignatoryMaintenanceDto signatoryMaintenanceDto) {
+			try {
+				logger.info("signatoryMaintenanceController -> saveOrUpdateSignatoryMaintenance");
+				signatoryMaintenanceDto = this.signatoryMaintenanceService.saveOrUpdateSignatoryMaintenance(signatoryMaintenanceDto);
+				signatoryMaintenanceDto.setSuccess(true);
+				return signatoryMaintenanceDto;
+			} catch (Exception e) {
+				return signatoryMaintenanceDto;
+			}
+		}
+	
+	public void setSignatoryMaintenanceService(
+			SignatoryMaintenanceService signatoryMaintenanceService) {
+		this.signatoryMaintenanceService = signatoryMaintenanceService;
+	}
+	
+	
+}
