@@ -38,10 +38,10 @@ public class SignatoryMaintenanceController {
 	 */
 	@RequestMapping(value = "/signatoryMaintenanceController/getSignatoryMaintenanceList", method = RequestMethod.GET)
 	@ResponseBody
-	public List<SignatoryMaintenanceDto> getSignatoryMaintenanceList(Long id) {
+	public List<SignatoryMaintenanceDto> getSignatoryMaintenanceList(Long ideor) {
 		logger.info("signatoryMaintenanceController -> getSignatoryMaintenanceList");
 		List<SignatoryMaintenanceDto> signatoryMaintenanceDtos = signatoryMaintenanceService
-				.getSignatoryMaintenanceList(id);
+				.getSignatoryMaintenanceList(ideor);
 		return signatoryMaintenanceDtos;
 	}
 	
