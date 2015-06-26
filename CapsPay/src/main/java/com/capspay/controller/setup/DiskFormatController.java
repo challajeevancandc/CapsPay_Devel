@@ -60,4 +60,8 @@ public class DiskFormatController {
 		}
 	}
 
+	public void setDiskFormatService(DiskFormatService diskFormatService) {
+		this.diskFormatService = diskFormatService;
+	}
+
 }
