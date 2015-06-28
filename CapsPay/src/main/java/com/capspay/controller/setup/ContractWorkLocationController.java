@@ -14,8 +14,6 @@ import org.springframework.web.bind.annotation.RestController;
 import com.capspay.dto.setup.ContractWorkLocationDto;
 import com.capspay.model.setup.ContractWorkLocation;
 import com.capspay.service.setup.ContractWorkLocationService;
-import com.capspay.utils.ApplicationConstants;
-import com.capspay.utils.ResponseMsg;
 
 @RestController
 public class ContractWorkLocationController {
