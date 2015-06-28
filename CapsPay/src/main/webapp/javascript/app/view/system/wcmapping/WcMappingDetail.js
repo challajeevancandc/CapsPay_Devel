@@ -11,9 +11,7 @@ Ext.define('CapsPay.view.system.wcmapping.WcMappingDetail', {
 	requires : [ 'Ext.container.Container',
 			'CapsPay.view.system.wcmapping.WcMappingDetailModel',
 			'CapsPay.view.system.wcmapping.WcMappingDetailController',
-			'CapsPay.view.system.wcmapping.WcMappingForm'//,
-	//'CapsPay.view.system.wcmapping.WcMappingGrid'
-	],
+			'CapsPay.view.system.wcmapping.WcMappingForm' ],
 	controller : 'wcmappingviewctrl',
 	viewModel : {
 		type : 'wcmappingviewmodel'
@@ -35,42 +33,42 @@ Ext.define('CapsPay.view.system.wcmapping.WcMappingDetail', {
 			layout : 'anchor',
 
 			items : [ {
-    			xtype : 'combo',
-    			bind : {
-    				store : '{contractTypeList}'
-    			},
-    			valueField : 'value',
-    			displayField : 'value',
-    			listConfig : {
-    				minWidth : 200
-    			},
-    			queryMode : 'local',
-    			fieldLabel : 'Contract Type',
-    			forceSelection : true,
-    			reference:'ComboContractTypeItemId',
-    			allowBlank : false,
-    			name : 'contractType',
-    			listeners : {
-    				select : 'onContractTypeSelect'
-    			}
+				xtype : 'combo',
+				bind : {
+					store : '{contractTypeList}'
+				},
+				valueField : 'value',
+				displayField : 'value',
+				listConfig : {
+					minWidth : 200
+				},
+				queryMode : 'local',
+				fieldLabel : 'Contract Type',
+				forceSelection : true,
+				reference : 'ComboContractTypeItemId',
+				allowBlank : false,
+				name : 'contractType',
+				listeners : {
+					select : 'onContractTypeSelect'
+				}
 
-    		}, {
-    	        xtype: 'combo',
-    	        padding:'5 5 0 0',
-    	        fieldLabel: 'Work Comp',
-    	        reference:'workCompCmb',
-    	        bind:{
-    	        	store:'{systemWcTypeList}'
-    	        },
-    	        queryMode:'local',
-    	        name:'workCompType',
-    	        valueField : 'id',
-    			displayField : 'workCompType',
-    	        anchor:'25%',
-    	        listeners : {
-    				select : 'onWorkCompTypeSelect'
-    			}
-    	    }]
+			}, {
+				xtype : 'combo',
+				padding : '5 5 0 0',
+				fieldLabel : 'Work Comp',
+				reference : 'workCompCmb',
+				bind : {
+					store : '{systemWcTypeList}'
+				},
+				queryMode : 'local',
+				name : 'workCompType',
+				valueField : 'id',
+				displayField : 'workCompType',
+				anchor : '25%',
+				listeners : {
+					select : 'onWorkCompTypeSelect'
+				}
+			} ]
 		} ],
 		columns : [ {
 			xtype : 'rownumberer'

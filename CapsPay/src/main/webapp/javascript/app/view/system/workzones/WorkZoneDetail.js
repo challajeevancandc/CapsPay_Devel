@@ -11,9 +11,7 @@ Ext.define('CapsPay.view.system.workzones.WorkZoneDetail', {
 	requires : [ 'Ext.container.Container',
 			'CapsPay.view.system.workzones.WorkZoneDetailModel',
 			'CapsPay.view.system.workzones.WorkZoneDetailController',
-			'CapsPay.view.system.workzones.WorkZoneForm'//,
-	// 'CapsPay.view.system.workzones.WorkZoneGrid'
-	],
+			'CapsPay.view.system.workzones.WorkZoneForm' ],
 	controller : 'workzoneviewctrl',
 	viewModel : {
 		type : 'workzoneviewmodel'
@@ -36,25 +34,25 @@ Ext.define('CapsPay.view.system.workzones.WorkZoneDetail', {
 
 			items : [ {
 				xtype : 'combo',
-    			bind : {
-    				store : '{contractTypeList}'
-    			},
-    			valueField : 'value',
-    			displayField : 'value',
-    			listConfig : {
-    				minWidth : 200
-    			},
-    			anchor : '30%',
-    			queryMode : 'local',
-    			fieldLabel : 'Contract Type',
-    			forceSelection : true,
-    			reference:'ComboContractTypeItemId',
-    			allowBlank : false,
-    			name : 'contractType',
-    			listeners : {
-    				select : 'onContractTypeSelect'
-    			}
-				
+				bind : {
+					store : '{contractTypeList}'
+				},
+				valueField : 'value',
+				displayField : 'value',
+				listConfig : {
+					minWidth : 200
+				},
+				anchor : '30%',
+				queryMode : 'local',
+				fieldLabel : 'Contract Type',
+				forceSelection : true,
+				reference : 'ComboContractTypeItemId',
+				allowBlank : false,
+				name : 'contractType',
+				listeners : {
+					select : 'onContractTypeSelect'
+				}
+
 			}, {
 				xtype : 'combobox',
 				padding : '0 0 0 30px',

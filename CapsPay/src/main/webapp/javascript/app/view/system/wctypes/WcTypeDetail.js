@@ -1,9 +1,10 @@
 /**
-* system's W/c Type details
-* @author svangara
-*/
+ * system's W/c Type details
+ * 
+ * @author svangara
+ */
 
-Ext.define('CapsPay.view.system.wctypes.WcTypeDetail',{
+Ext.define('CapsPay.view.system.wctypes.WcTypeDetail', {
 	extend : 'Ext.container.Container',
 	xtype : 'system-wctypedetail',
 	title : 'Workers Comp',
@@ -11,24 +12,21 @@ Ext.define('CapsPay.view.system.wctypes.WcTypeDetail',{
 	requires : [ 'Ext.container.Container',
 			'CapsPay.view.system.wctypes.WcTypeDetailModel',
 			'CapsPay.view.system.wctypes.WcTypeDetailController',
-			'CapsPay.view.system.wctypes.WcTypeForm'//,
-			//'CapsPay.view.system.wctypes.WcTypeGrid',
-			//'CapsPay.view.common.CustomComboGrid' 
-			],
+			'CapsPay.view.system.wctypes.WcTypeForm' ],
 	controller : 'wctypeviewctrl',
 	viewModel : {
 		type : 'wctypeviewmodel'
 	},
-	//added property to get the grid object and form xtype dynamically
+	// added property to get the grid object and form xtype dynamically
 	gridObjXtype : 'customgrid',
 	formObjXtype : 'wctypeform',
-	//End
+	// End
 	layout : {
 		type : 'border',
 		align : 'stretch',
 		pack : 'start'
 	},
-	items : [ { 
+	items : [ {
 		xtype : 'customgrid',
 		tbar : [ {
 			xtype : 'combo',
@@ -40,7 +38,7 @@ Ext.define('CapsPay.view.system.wctypes.WcTypeDetail',{
 			listConfig : {
 				minWidth : 300
 			},
-			reference:'wcTypeContractType',
+			reference : 'wcTypeContractType',
 			queryMode : 'local',
 			fieldLabel : 'Contract Type',
 			forceSelection : true,
@@ -59,29 +57,29 @@ Ext.define('CapsPay.view.system.wctypes.WcTypeDetail',{
 			text : 'Idax Work Comp Def',
 			dataIndex : 'id',
 			minWidth : 150,
-			flex:1,
+			flex : 1,
 			hidden : true
 		}, {
 			text : 'Contract Type',
 			dataIndex : 'contractType',
 			minWidth : 100,
-			flex:1,
+			flex : 1,
 			hidden : true
 		}, {
 			text : 'UpdateCount',
 			dataIndex : 'updateCount',
 			minWidth : 100,
-			flex:1,
+			flex : 1,
 			hidden : true
 		}, {
 			text : 'Work Comp Type',
 			dataIndex : 'workCompType',
-			flex:1,
+			flex : 1,
 			minWidth : 260
 		}, {
 			text : 'Description',
 			dataIndex : 'description',
-			flex:1,
+			flex : 1,
 			minWidth : 500
 		}
 
