@@ -92,11 +92,11 @@ Ext.define('CapsPay.view.main.Main',
 				region : 'center',
 				xtype : 'tabpanel',
 				reference : 'centerTabPanel',
-				itemId : 'centerTabPanelItemId',
-				items : [ {
+				itemId : 'centerTabPanelItemId'
+				/*,items : [ {
 					xtype : 'employeedetail',
 					closable : true
-				} ]
+				} ]*/
 			}
 
 			]
