@@ -3,15 +3,22 @@ package com.capspay.dao.setup.impl;
 import java.io.Serializable;
 import java.util.List;
 
+import org.hibernate.Criteria;
 import org.hibernate.Session;
 import org.hibernate.SessionFactory;
+import org.hibernate.criterion.MatchMode;
 import org.hibernate.criterion.Order;
+import org.hibernate.criterion.Projections;
 import org.hibernate.criterion.Restrictions;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Repository;
 
 import com.capspay.dao.setup.ContractDao;
 import com.capspay.model.setup.Contract;
+import com.google.gson.JsonArray;
+import com.google.gson.JsonElement;
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
 
 /**
  * DB layer for hg_contract(contracts) table
@@ -27,12 +34,69 @@ public class ContractDaoImpl implements ContractDao {
 
 	@Override
 	@SuppressWarnings("unchecked")
-	public List<Contract> getContractList() {
-		return (List<Contract>) this.sessionFactory.getCurrentSession()
-				.createCriteria(Contract.class)
-				.add(Restrictions.ne("deleted", 1))
-				.addOrder(Order.asc("contractName"))
-				.addOrder(Order.asc("description")).list();
+	public List<Contract> getContractList(Integer page, Integer startIndex,
+			Integer pageSize, String sortColumn, String sortDirection,
+			String filter) {
+
+		/*Criteria criteria = this.sessionFactory.getCurrentSession()
+				.createCriteria(Contract.class);
+
+		criteria.add(Restrictions.ne("deleted", 1));
+		criteria.setFirstResult(startIndex);
+		criteria.setMaxResults(startIndex + pageSize);
+
+		if (filter != null) {
+			JsonElement root = new JsonParser().parse(filter);
+			JsonArray jsonArray = root.getAsJsonArray();
+			JsonObject jsonObject = jsonArray.get(0).getAsJsonObject();
+			String operator = jsonObject.get("operator").getAsString();
+			String value = jsonObject.get("value").getAsString();
+			String property = jsonObject.get("property").getAsString();
+
+			if (operator.equalsIgnoreCase("like")) {
+				criteria.add(Restrictions.like(property, value,
+						MatchMode.ANYWHERE));
+			}
+			criteria.addOrder(Order.asc(property));
+		} else {
+			if (sortDirection.equalsIgnoreCase("asc")) {
+				criteria.addOrder(Order.asc(sortColumn));
+			} else {
+				criteria.addOrder(Order.desc(sortColumn));
+			}
+		}
+		return (List<Contract>) criteria.list();*/
+
+		
+		  return (List<Contract>) this.sessionFactory.getCurrentSession()
+		  .createCriteria(Contract.class) .add(Restrictions.ne("deleted", 1))
+		  .addOrder(Order.asc(sortColumn))
+		  .addOrder(Order.asc("description")).list();
+		 
+	}
+
+	public Long getTotalContracts(String filter) {
+		Session session = this.sessionFactory.getCurrentSession();
+		Criteria criteria = session.createCriteria(Contract.class);
+		criteria.add(Restrictions.ne("deleted", 1));
+		if (filter != null) {
+			JsonElement root = new JsonParser().parse(filter);
+			JsonArray jsonArray = root.getAsJsonArray();
+			JsonObject jsonObject = jsonArray.get(0).getAsJsonObject();
+			String operator = jsonObject.get("operator").getAsString();
+			String value = jsonObject.get("value").getAsString();
+			String property = jsonObject.get("property").getAsString();
+
+			if (operator.equalsIgnoreCase("like")) {
+				criteria.add(Restrictions.like(property, value,
+						MatchMode.ANYWHERE));
+			}
+		}
+		
+		Long totalResult = ((Long) criteria.setProjection(
+				Projections.rowCount()).uniqueResult()).longValue();
+		return totalResult;
+
 	}
 
 	/**
