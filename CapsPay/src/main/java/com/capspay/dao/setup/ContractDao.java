@@ -12,6 +12,8 @@ import com.capspay.model.setup.Contract;
 
 public interface ContractDao {
 
-	List<Contract> getContractList();
+	List<Contract> getContractList(Integer page,Integer startIndex,Integer pageSize,String sortColumn,String sortDirection, String filter);
 	Contract saveOrUpdateContract(Contract contract);
+	
+	Long getTotalContracts(String filter);
 }
