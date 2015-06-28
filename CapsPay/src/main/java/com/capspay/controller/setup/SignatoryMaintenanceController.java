@@ -5,7 +5,7 @@ import java.util.List;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.web.bind.annotation.ModelAttribute;
+import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.ResponseBody;
@@ -49,7 +49,7 @@ public class SignatoryMaintenanceController {
 		// aa_signatory(SignatoryMaintenance) table data
 		@RequestMapping(value = "/signatoryMaintenanceController/saveOrUpdateSignatoryMaintenance", method = RequestMethod.POST, headers = "Accept=application/json")
 		public @ResponseBody SignatoryMaintenanceDto saveOrUpdateSignatoryMaintenance(
-				@ModelAttribute SignatoryMaintenanceDto signatoryMaintenanceDto) {
+				@RequestBody SignatoryMaintenanceDto signatoryMaintenanceDto) {
 			try {
 				logger.info("signatoryMaintenanceController -> saveOrUpdateSignatoryMaintenance");
 				signatoryMaintenanceDto = this.signatoryMaintenanceService.saveOrUpdateSignatoryMaintenance(signatoryMaintenanceDto);

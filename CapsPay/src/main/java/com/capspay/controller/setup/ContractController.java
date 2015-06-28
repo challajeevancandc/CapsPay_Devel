@@ -8,6 +8,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestMethod;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.bind.annotation.RestController;
 
@@ -35,12 +36,38 @@ public class ContractController {
 	 * 
 	 * @return
 	 */
+/*	@RequestMapping(value = "/contractController/getContractsList", method = RequestMethod.GET)
+	public @ResponseBody ResponseList<List<ContractDto>> getContractList(
+			@RequestParam Integer page, @RequestParam Integer startIndex,
+			@RequestParam Integer pageSize, String sortColumn,
+			String sortDirection, String filter) throws Exception {
+		try {
+
+			List<ContractDto> contractDtos = contractService.getContractsList(
+					page, startIndex, pageSize, sortColumn, sortDirection,
+					filter);
+
+			Long total = contractService.getTotalContracts(filter);
+
+			ResponseList<List<ContractDto>> response = new ResponseList<List<ContractDto>>(
+					contractDtos, total, true);
+
+			return response;
+			// return ResponseList.mapOK(contractDtos, total);
+
+		} catch (Exception e) {
+			return new ResponseList<List<ContractDto>>(null, 0L, false);
+		}
+	}*/
+
 	@RequestMapping(value = "/contractController/getContractsList", method = RequestMethod.GET)
 	@ResponseBody
-	public List<ContractDto> getContractsList(String filterOperator,
-			String filterByValue, String filterByProperty) {
+	public List<ContractDto> getContractsList(@RequestParam Integer page, @RequestParam Integer startIndex,
+			@RequestParam Integer pageSize, @RequestParam String sortColumn, @RequestParam String sortDirection,
+			 String filter) {
 		logger.info("ContractController -> getContractsList");
-		List<ContractDto> contractDtos = contractService.getContractsList();
+		List<ContractDto> contractDtos = contractService.getContractsList(page,
+				startIndex, pageSize, sortColumn, sortDirection, filter);
 		return contractDtos;
 	}
 
