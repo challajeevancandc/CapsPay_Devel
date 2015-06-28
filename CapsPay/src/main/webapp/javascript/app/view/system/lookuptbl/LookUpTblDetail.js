@@ -11,8 +11,7 @@ Ext.define('CapsPay.view.system.lookuptbl.LookUpTblDetail',{
 	          'Ext.container.Container',
 	          'CapsPay.view.system.lookuptbl.LookUpTblDetailModel',
 	          'CapsPay.view.system.lookuptbl.LookUpTblDetailController',
-	          'CapsPay.view.system.lookuptbl.LookUpTblForm'//,
-	         // 'CapsPay.view.system.lookuptbl.LookUpTblGrid'
+	          'CapsPay.view.system.lookuptbl.LookUpTblForm'
 	          ],
 	controller:'lookuptblctrl',
 	viewModel:{
