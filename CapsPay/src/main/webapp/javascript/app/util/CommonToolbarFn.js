@@ -20,6 +20,7 @@ Ext.define('CapsPay.util.CommonToolbarFn',{
 	 onSaveBtnClick:function(btn){
 		//saving the form
 		this.saveForm(btn);
+		//this.submitFormDetails(btn,Helper.CREATE_OPERATION,Helper.SAVING_MSG,Helper.SAVED_MSG,null);
 		 
 	 },
 	 //common function to save the form
@@ -87,6 +88,8 @@ Ext.define('CapsPay.util.CommonToolbarFn',{
 		 this.showProgressWindow('Updating, please wait...','Updating...',btn);
 		 //getting grid object
 		 var grid=this.getObj(btn,'grid');
+		// To remove the all filters
+		 grid.clearFilters(true);
 		 //getting form object
 		 var formObj=this.getObj(btn,'form');
 		 //resetting the form on refresh button click
@@ -168,6 +171,67 @@ Ext.define('CapsPay.util.CommonToolbarFn',{
 		  var obj=activeTabItem.down(objXtype);
 		  return obj;
 	 },
+	 
+	 submitFormDetails:function(tbBtn,operation,operationMsg,successMsg,formValues){
+         var me=this;
+         var actionOperation='create';
+         //getting grid object
+         var grid=this.getObj(tbBtn,'grid');
+         //get form object
+         var form= this.getObj(tbBtn,'form');
+         var basicForm=form.getForm();
+         //Validating form data
+         if(!basicForm.isValid()){
+                return; 
+          }
+         if(operation==Helper.DELETE_OPERATION){ //delete operation
+                //basicForm.getRecord().set('deleted',1);
+                // var rec=basicForm.getRecord();
+                // basicForm.setValues(rec.data);
+                
+                 actionOperation="update";
+         }
+         else if(operation==Helper.DUPLICATE_OPERATION){ //duplicate operation
+                // var values=basicForm.getValues();
+                //setting the id which shows we are going to insert  new record in db table
+                // values.id=null;
+                // basicForm.setValues(values);
+                actionOperation="update";
+         }
+         else if(operation==Helper.COPY_OPERATION){ //copy operation
+                /* if(formValues != null){
+                      formValues.updateCount=null;
+                      basicForm.setValues(formValues);
+                }*/
+                actionOperation="update";
+         }
+         else{
+                //model.set('deleted','0');
+         }
+         debugger;
+         
+         /*Ext.Ajax.request({
+        	 url     : form.url,
+        	 method  : 'POST',
+        	 jsonData: formValues,
+        	 success: function(response){
+        	 var grid = Ext.ComponentQuery.query('bookslist')[0];
+        	 grid.getStore().load();
+        	 }
+        	 });*/
+         
+         var store = Ext.create('CapsPay.store.CallingService');//Ext.getStore('callingService');
+         var operation = new Ext.data.Operation({ action: actionOperation });
+         store.getProxy().url=form.url;
+		    store.getProxy().setExtraParam("signatoryMaintenanceDto", formValues);
+		    store.getProxy().create(operation, function(response) {
+          if (response.success) {
+                debugger; 
+          }
+          
+		  });
+  },
+
 	 
 	 /*function is called to save/delete/update/duplicate the form*/
 	 submitForm:function(tbBtn,operation,operationMsg,successMsg,formValues){
