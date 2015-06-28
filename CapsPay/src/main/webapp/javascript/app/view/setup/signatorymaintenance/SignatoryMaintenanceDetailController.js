@@ -21,20 +21,20 @@ Ext.define('CapsPay.view.setup.signatorymaintenance.SignatoryMaintenanceDetailCo
 		var store=viewModel.getStore('setupSignatoryMaintenance');
 		var eorCmb=Ext.ComponentQuery.query('#eorListCmbId')[0];
 		if(eorCmb){
-			store.getProxy().setExtraParams({'id':eorCmb.getValue()});
+			store.getProxy().setExtraParams({'ideor' : eorCmb.getValue()});
 			store.load();
 		}
 		
 	},
 	
 	onSaveBtnClick : function(btn) {
-		debugger;
 		var signatorymaintenanceform = this.lookupReference('signatorymaintenanceform').getForm();
 		var eorCmb=Ext.ComponentQuery.query('#eorListCmbId')[0];
 		var formValues = signatorymaintenanceform.getValues();
 		formValues.ideor = eorCmb.getValue();
 		signatorymaintenanceform.setValues(formValues);
 		//Mixin - function to save the form
-		this.saveForm(btn);
+		 this.saveForm(btn);
+		 //this.submitFormDetails(btn,Helper.CREATE_OPERATION,Helper.SAVING_MSG,Helper.SAVED_MSG,formValues);
 	}
 });
