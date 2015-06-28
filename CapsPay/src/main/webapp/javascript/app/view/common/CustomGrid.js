@@ -34,7 +34,7 @@ Ext.define('CapsPay.view.common.CustomGrid', {
     btnClearFilter: null,
 	/* end */
 	viewConfig : {
-		loadMask : false
+		loadMask : true
 	},
 	initComponent : function() {
 		var me = this; // here me denotes the grid object
