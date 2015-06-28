@@ -10,8 +10,7 @@ Ext.define('CapsPay.view.setup.offices.OfficeDetail', {
 	requires : [ 'Ext.container.Container',
 			'CapsPay.view.setup.offices.OfficeDetailModel',
 			'CapsPay.view.setup.offices.OfficeDetailController',
-			'CapsPay.view.setup.offices.OfficeForm',
-			'CapsPay.view.setup.offices.OfficeGrid' ],
+			'CapsPay.view.setup.offices.OfficeForm'],
 	controller : 'setupofficeviewctrl',
 	viewModel : {
 		type : 'setupofficeviewmodel'
