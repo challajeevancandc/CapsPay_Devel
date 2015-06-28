@@ -33,6 +33,11 @@ Ext.define('CapsPay.view.common.CustomGrid', {
     btnDuplicate: null,
     btnClearFilter: null,
 	/* end */
+    //config property to enable  the pagination
+    enablePaging:{storeName:''},
+    //config to add check box selection model
+    enableCheckBoxSelection:false,
+    
 	viewConfig : {
 		loadMask : true
 	},
@@ -50,6 +55,21 @@ Ext.define('CapsPay.view.common.CustomGrid', {
 			} ];
 		}
 		// End
+
+		   // add paging toolbar bottom
+				if (me.enablePaging.storeName != '') {
+					me.bbar = Ext.create('Ext.PagingToolbar', {
+						bind:{
+							store:me.enablePaging.storeName
+						},
+						layout:{
+							pack:'center'
+						}//,
+						//displayInfo : true,
+						//displayMsg : 'Displaying records {0} - {1} of {2}',
+						//emptyMsg : "No records to display"
+					});
+				}
 		
 		// Apply grid column level filtering
 		if (me.enableGridFilter) {
