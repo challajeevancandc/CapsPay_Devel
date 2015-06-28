@@ -31,8 +31,8 @@ public class ContractServiceImpl implements ContractsService {
 	 */
 	
 	@Override
-	public List<ContractDto> getContractsList() {
-		List<Contract> contractsList = contractDao.getContractList();
+	public List<ContractDto> getContractsList(Integer page,Integer startIndex,Integer pageSize,String sortColumn,String sortDirection, String filter) {
+		List<Contract> contractsList = contractDao.getContractList(page,startIndex,pageSize,sortColumn,sortDirection,filter);
 		List<ContractDto> result = new ArrayList<ContractDto>();
 		for (Contract contract : contractsList) {
 			ContractDto contractDto = new ContractDto();
@@ -40,6 +40,15 @@ public class ContractServiceImpl implements ContractsService {
 			result.add(contractDto);
 		}
 		return result;
+	}
+	
+	/**
+	 * method to get total count
+	 */
+	@Override
+	public Long getTotalContracts(String filter)
+	{
+		return contractDao.getTotalContracts(filter);
 	}
 	
 	/**
