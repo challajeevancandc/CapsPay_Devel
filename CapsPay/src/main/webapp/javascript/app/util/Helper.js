@@ -24,7 +24,8 @@ Ext.define('CapsPay.util.Helper', {
 	/* end */
 
 	config : {
-		servicePath : 'resources/data/'
+		servicePath : 'resources/data/',
+		defaultPageSize : 20
 	},
 	constructor : function(config) {
 		this.initConfig(config);
