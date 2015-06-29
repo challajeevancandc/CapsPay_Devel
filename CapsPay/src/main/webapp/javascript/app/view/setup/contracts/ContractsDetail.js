@@ -37,7 +37,7 @@ Ext.define('CapsPay.view.setup.contracts.ContractsDetail', {
 		}, {
 			text : 'Contract Name',
 			minWidth : 250,
-			resizable : false,
+			//resizable : false,
 			dataIndex : 'contractName'
 		}, {
 			text : 'Description',
@@ -46,7 +46,7 @@ Ext.define('CapsPay.view.setup.contracts.ContractsDetail', {
 			dataIndex : 'description'
 		}, {
 			text : 'Contract Type',
-			resizable : false,
+			//resizable : false,
 			flex : 1,
 			minWidth : 180,
 			dataIndex : 'contractType'
@@ -54,13 +54,13 @@ Ext.define('CapsPay.view.setup.contracts.ContractsDetail', {
 			text : 'Day Round',
 			minWidth : 110,
 			flex : 1,
-			resizable : false,
+			//resizable : false,
 			dataIndex : 'timeRoundingDayMins'
 		}, {
 			text : 'Punch Round',
 			minWidth : 110,
 			flex : 1,
-			resizable : false,
+			//resizable : false,
 			dataIndex : 'timeRoundingPunchMins'
 		}, {
 			text : 'IdContract',
