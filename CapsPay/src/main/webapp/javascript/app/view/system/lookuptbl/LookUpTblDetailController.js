@@ -29,7 +29,7 @@ Ext.define('CapsPay.view.system.lookuptbl.LookUpTblDetailController', {
 			this.saveFormDetails(this.currentGrid, this.currentForm,
 					formFieldValues, true);
 		} else { //new record saving
-			this.saveFormDetails(this.currentGrid, lookupTblForm,
+			this.saveFormDetails(this.currentGrid, this.currentForm,
 					formFieldValues, false);
 		}
 
