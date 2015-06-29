@@ -27,6 +27,7 @@ Ext.define('CapsPay.view.system.lookuptbl.LookUpTblDetail', {
 	items : [ {
 		xtype : 'customgrid',
 		region : 'center',
+		reference : 'lookuptblGrid',
 		columns : [ {
 			xtype : 'rownumberer',
 			width : 40

@@ -31,12 +31,6 @@ Ext.define('CapsPay.view.system.lookuptbl.LookUpTblForm',{
             	value:0,
             	name:'updateCount'
             },
-            {
-            	fieldLabel:'IsDeleted',
-            	hidden:true,
-            	value:0,
-            	name:'deleted'
-            },
             /*end*/
             {
             	fieldLabel:'Lookup Name',
