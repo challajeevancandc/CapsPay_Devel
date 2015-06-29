@@ -75,6 +75,7 @@ Ext.define('CapsPay.Application', {
               'CapsPay.view.setup.wcgroupdetails.WcGroupDetails',
               'CapsPay.view.setup.wccode.WcCodeDetail',
               'CapsPay.view.setup.deductionlimits.DeductionLimitDetail',
+              'CapsPay.view.setup.categorytype.CategoryTypeDetail',
               'CapsPay.view.setup.signatorymaintenance.SignatoryMaintenanceDetail',
               'CapsPay.view.setup.salesperson.SalespersonDetail'
               
