@@ -153,7 +153,6 @@ Ext.define('CapsPay.util.CommonToolbarFunction',{
         	 method  : 'POST',
         	 jsonData : formValues,
         	 success : function(response){
-        		 debugger;
         		 try {
 	                 var record=Ext.decode(response.responseText);
 	                 if(record != undefined){
@@ -212,8 +211,6 @@ Ext.define('CapsPay.util.CommonToolbarFunction',{
 		       width:300,
 		       wait:true,
 		       waitConfig: {interval:200}
-		 //,
-		       //animEl: currentBtnClicked.el
 		   });
 	 }
 });
