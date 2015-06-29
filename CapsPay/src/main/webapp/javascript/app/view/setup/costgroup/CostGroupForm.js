@@ -39,6 +39,13 @@ Ext.define('CapsPay.view.setup.costgroup.CostGroupForm', {
 		name : 'deleted',
 		anchor : '70%'
 	},
+	{
+		xtype : 'customtextfield',
+		fieldLabel : 'IdEor',
+		hidden : true,
+		name : 'ideor',
+		anchor : '70%'
+	},
 	/* eof the hidden field */
 	{
 		xtype : 'customtextfield',

@@ -76,7 +76,7 @@ Ext.define('CapsPay.view.setup.wccode.WcCodeDetail', {
 	}, {
 		xtype : 'setupwccodeform',
 		region : 'south',
-		url : '',
+		url : 'wcCodeController/saveOrUpdateWcCode',
 		flex : 1,
 		split : true,
 		collapsible : true,

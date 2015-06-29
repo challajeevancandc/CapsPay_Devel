@@ -19,13 +19,18 @@ Ext.define('CapsPay.view.header.HeaderController', {
    	     Ext.Msg.alert('Help', btn.getText());
 	},
 	 //EOR Selection Code
-	onEORSelection:function(cmb, record,eOpts){
-	  	 //Ext.Msg.alert('EOR', cmb.getRawValue());	 
-		var signatoryMaintenanceForm=Ext.ComponentQuery.query('setup-signatorymaintenancedetail')[0];
-		if( signatoryMaintenanceForm != undefined){
+	onEORSelection : function(cmb, record, eOpts) {
+		// Ext.Msg.alert('EOR', cmb.getRawValue());
+		var costGroupForm = Ext.ComponentQuery.query('setup-costgroupdetail')[0];
+		var categorytypeForm = Ext.ComponentQuery.query('setup-categorytypedetail')[0];
+		var signatoryMaintenanceForm = Ext.ComponentQuery.query('setup-signatorymaintenancedetail')[0];
+		
+		if (costGroupForm != undefined || categorytypeForm != undefined || signatoryMaintenanceForm != undefined) {
+			Ext.ComponentQuery.query('#centerTabPanelItemId')[0].remove(costGroupForm);
+			Ext.ComponentQuery.query('#centerTabPanelItemId')[0].remove(categorytypeForm);
 			Ext.ComponentQuery.query('#centerTabPanelItemId')[0].remove(signatoryMaintenanceForm);
 		}
-	  	 
+
 	},
 	 //Client Selection Code
 	onClientChange:function(field,newVal,oldVal,eOpts){

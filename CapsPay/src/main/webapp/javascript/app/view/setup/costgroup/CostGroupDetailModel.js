@@ -12,7 +12,9 @@ Ext.define('CapsPay.view.setup.costgroup.CostGroupDetailModel', {
 		/* CostGroup store declaration */
 		setupCostGroupList : {
 			model : 'CapsPay.model.setup.CostGroup',
-			autoLoad : false,
+			autoLoad: false,
+			remoteSort:true,
+			remoteFilter:true,
 			autoDestroy : true,
 			proxy : {
 				type : 'ajax',

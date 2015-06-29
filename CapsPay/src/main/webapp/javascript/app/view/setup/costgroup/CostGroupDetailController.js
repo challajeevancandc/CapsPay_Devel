@@ -21,5 +21,25 @@ Ext.define('CapsPay.view.setup.costgroup.CostGroupDetailController', {
 			// save/delete/duplicate
 			this.enableButtonsOnRecordSelection(costGroupForm);
 		}
+	},
+	
+	initViewModel:function(viewModel){
+		var store=viewModel.getStore('setupCostGroupList');
+		var eorCmb=Ext.ComponentQuery.query('#eorListCmbId')[0];
+		if(eorCmb){
+			store.getProxy().setExtraParams({'ideor':eorCmb.getValue()});
+			store.load();
+		}
+		
+	},
+	
+	onSaveBtnClick : function(btn) {
+		var costgroupform = this.lookupReference('setupcostgroupform').getForm();
+		var eorCmb=Ext.ComponentQuery.query('#eorListCmbId')[0];
+		var formValues = costgroupform.getValues();
+		formValues.ideor = eorCmb.getValue();
+		costgroupform.setValues(formValues);
+		//Mixin - function to save the form
+		this.saveForm(btn);
 	}
 });

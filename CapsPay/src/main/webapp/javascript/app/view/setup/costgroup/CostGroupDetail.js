@@ -83,7 +83,7 @@ Ext.define('CapsPay.view.setup.costgroup.CostGroupDetail', {
 	}, {
 		xtype : 'setupcostgroupform',
 		region : 'south',
-		url : '',
+		url : 'costGroupController/saveOrUpdateCostGroup',
 		flex : 1,
 		split : true,
 		collapsible : true,

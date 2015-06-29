@@ -31,26 +31,44 @@ Ext.define('CapsPay.view.setup.contractunionbenefits.ContractUnionBenefitDetail'
 					items : [
 							{
 								xtype : 'customgrid',
-								titleText : 'Contract-Union-BenefitGroups',
-								/*
-								 * tbar : [ { xtype : 'combo', fieldLabel :
-								 * 'Contract Name', valueField : 'id',
-								 * displayField : 'contractName', emptyText :
-								 * 'Select Contract...', reference :
-								 * 'gridContractUnionBenefitCmb', queryMode :
-								 * 'local', width : '50%', listConfig : {
-								 * minWidth : 300 }, bind : { store :
-								 * '{contractList}' }, listeners : { select :
-								 * 'onContractSelect' }
-								 *  }, { xtype : 'combo', fieldLabel : 'Union
-								 * Local', bind:{
-								 * store:'{setupContractUnionLocals}' },
-								 * valueField:'id', displayField:'value',
-								 * queryMode:'local', name : 'unionLocal', width :
-								 * '25%' } ],
-								 */
+								//titleText : 'Contract-Union-BenefitGroups',
+								
+								  tbar : [ { xtype : 'combo', 
+									  fieldLabel : 'Contract Name', 
+									  valueField : 'id',
+									  displayField : 'contractName', 
+									  emptyText : 'Select Contract...', 
+									  reference : 'gridContractUnionBenefitCmb', 
+									  queryMode : 'local', 
+									  width : '50%',
+										maxWidth:450,
+										listConfig : {
+											minWidth : 300
+										},
+										  bind : { 
+											  store :  '{contractList}' 
+										  }, 
+										 listeners : { 
+											 select : 'onContractSelect'
+										}
+								   }, { 
+									   xtype : 'combo', 
+									   fieldLabel : 'Union Local', 
+									   labelWidth:80,
+									   bind:{
+										   store:'{setupContractUnionLocals}' 
+									  },
+									  valueField:'id', 
+									  displayField:'value',
+									  queryMode:'local', 
+									  name : 'unionLocal', 
+									  maxWidth:250,
+									  width : '25%' 
+								},'-' ],
+									  
+								 
 
-								dockedItems : [ {
+						/*		dockedItems : [ {
 									xtype : 'toolbar',
 									dock : 'top',
 									layout : 'anchor',
@@ -91,7 +109,7 @@ Ext.define('CapsPay.view.setup.contractunionbenefits.ContractUnionBenefitDetail'
 												width : '25%',
 												maxWidth:250
 											} ]
-								} ],
+								} ],*/
 
 								// gridSearchEnabled : false,
 								columns : [ {

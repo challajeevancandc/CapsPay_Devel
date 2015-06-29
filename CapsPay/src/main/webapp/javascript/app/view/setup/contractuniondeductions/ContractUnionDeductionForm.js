@@ -126,7 +126,7 @@ Ext.define('CapsPay.view.setup.contractuniondeductions.ContractUnionDeductionFor
 								}, {
 									xtype : 'button',
 									width:20,
-									iconCls : 'icon-magnifier'
+									iconCls : 'magnifier-icon'
 								} ],
 								fieldLabel : 'Vendor Number',
 								name : 'vendorNumber'

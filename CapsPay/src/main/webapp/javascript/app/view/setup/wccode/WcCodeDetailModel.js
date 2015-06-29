@@ -12,11 +12,11 @@ Ext.define('CapsPay.view.setup.wccode.WcCodeDetailModel', {
 		/* WcCode store declaration */
 		setupWcCodeDetailList : {
 			model : 'CapsPay.model.setup.WcCode',
-			autoLoad : false,
+			autoLoad : true,
 			autoDestroy : true,
 			proxy : {
 				type : 'ajax',
-				url : 'wcCodeController/getWcCodeDetailList',
+				url : 'wcCodeController/getWcCodeList',
 				reader : {
 					type : 'json',
 					rootProperty : ''
