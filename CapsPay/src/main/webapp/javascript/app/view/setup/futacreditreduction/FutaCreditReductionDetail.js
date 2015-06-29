@@ -17,7 +17,7 @@ Ext.define('CapsPay.view.setup.futacreditreduction.FutaCreditReductionDetail',
 							'CapsPay.view.setup.futacreditreduction.FutaCreditReductionForm' ],
 					controller : 'setupfutacreditreductiondetailctrl',
 					viewModel : {
-						type : 'setupdeductionlimitdetailviewmodel'
+						type : 'setupfutacreditreductiondetailviewmodel'
 					},
 					// added property to get the grid object and form xtype
 					// dynamically
