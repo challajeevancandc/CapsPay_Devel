@@ -25,6 +25,9 @@ Ext.define('CapsPay.util.Helper', {
 
 	config : {
 		servicePath : 'resources/data/',
+		defaultDateFormat : 'Y-m-d',
+		defaultCurrencySymbol : '$',
+		defaultCulture : 'en-us',
 		defaultPageSize : 20
 	},
 	constructor : function(config) {
