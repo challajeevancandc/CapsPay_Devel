@@ -61,7 +61,7 @@ Ext.define('CapsPay.view.setup.categorytype.CategoryTypeForm', {
 		allowBlank : false,
 		anchor : '70%',
 		maxWidth : 400,
-		maxLength:60,
+		maxLength:40,
 		name : 'description'
 	}, {
 		xtype : 'fieldcontainer',

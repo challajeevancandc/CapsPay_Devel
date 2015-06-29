@@ -63,7 +63,8 @@ Ext.define('CapsPay.view.system.location.LocationForm', {
 			//name : 'state',
 			labelWidth : 150,
 			width : '40%',
-			name : 'locState'
+			name : 'locState',
+			allowBlank:false
 		}, {
 			xtype : 'customtextfield',
 			fieldLabel : 'Zip',
@@ -71,7 +72,9 @@ Ext.define('CapsPay.view.system.location.LocationForm', {
 			padding : '0 0 0 15px',
 			labelWidth : 30,
 			maxLength : 8,
-			name : 'zip'
+			minLength : 5,
+			name : 'zip',
+			allowBlank:false
 		} ]
 	}, {
 		xtype : 'combo',

@@ -38,7 +38,8 @@ Ext.define('CapsPay.view.system.wcmapping.WcMappingForm',{
 				displayField : 'state',
 				queryMode : 'local',
 				anchor : '25%',
-				name : 'state'
+				name : 'state',
+				allowBlank:false
 	       },
 	       {
 	    	   fieldLabel:'Am Wcomp Code',

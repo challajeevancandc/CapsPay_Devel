@@ -75,7 +75,8 @@ Ext.define('CapsPay.view.system.wctypes.WcTypeDetail', {
 			text : 'Work Comp Type',
 			dataIndex : 'workCompType',
 			flex : 1,
-			minWidth : 260
+			minWidth : 260,
+			allowBlank:false
 		}, {
 			text : 'Description',
 			dataIndex : 'description',

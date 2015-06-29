@@ -48,7 +48,8 @@ Ext.define('CapsPay.view.system.holidaydefinitions.HolidayDefinitionForm', {
 		fieldLabel : 'Holiday Code',
 		anchor : '25%',
 		maxLength : 20,
-		name : 'holidayCode'
+		name : 'holidayCode',
+		allowBlank : false
 	}, {
 		xtype : 'customtextarea',
 		fieldLabel : 'Holiday Name',

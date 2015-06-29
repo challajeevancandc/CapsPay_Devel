@@ -51,7 +51,7 @@ Ext.define('CapsPay.view.setup.contracts.ContractsForm', {
 		reference : 'contractName',
 		anchor : '70%'
 	}, {
-		xtype : 'customtextfield',
+		xtype : 'customtextarea',
 		fieldLabel : 'Description',
 		allowBlank : false,
 		labelWidth : 180,

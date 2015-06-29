@@ -116,9 +116,16 @@ Ext.define('CapsPay.view.setup.signatorymaintenance.SignatoryMaintenanceForm', {
                 	width:20
                 },
                 {
+                	xtype:'numberfield',
                     fieldLabel: 'Zip',
                     width: 120,
                     labelWidth : 40,
+                    allowBlank:false,
+                    minLength:5,
+                    maxLength:8,
+                    hideTrigger: true,
+                    keyNavEnabled: false,
+                    mouseWheelEnabled: false,
                     name:'zip'
                 }
             ]
@@ -141,9 +148,13 @@ Ext.define('CapsPay.view.setup.signatorymaintenance.SignatoryMaintenanceForm', {
         	},
             items: [
                 {
+                	xtype:'numberfield',
                     fieldLabel: 'Phone',
                     width: 230,
                     labelWidth : 120,
+                    hideTrigger: true,
+                    keyNavEnabled: false,
+                    mouseWheelEnabled: false,
                     name:'phone1'
                 },
                 {
@@ -151,9 +162,13 @@ Ext.define('CapsPay.view.setup.signatorymaintenance.SignatoryMaintenanceForm', {
                 	width:30
                 },
                 {
+                	xtype:'numberfield',
                 	fieldLabel: 'Phone 2',
                 	width: 170,
                 	labelWidth : 60,
+                	hideTrigger: true,
+                    keyNavEnabled: false,
+                    mouseWheelEnabled: false,
                 	name:'phone2'
                 },
                 {
@@ -161,9 +176,13 @@ Ext.define('CapsPay.view.setup.signatorymaintenance.SignatoryMaintenanceForm', {
                 	width:20
                 },
                 {
+                	xtype:'numberfield',
                     fieldLabel: 'Fax',
                     width: 120,
                     labelWidth : 40,
+                    hideTrigger: true,
+                    keyNavEnabled: false,
+                    mouseWheelEnabled: false,
                     name:'fax'
                 }
             ]
@@ -171,6 +190,7 @@ Ext.define('CapsPay.view.setup.signatorymaintenance.SignatoryMaintenanceForm', {
         {
             fieldLabel: 'E-mail',
             width: 350,
+            vtype:'email',
             name:'email'
         },
         {

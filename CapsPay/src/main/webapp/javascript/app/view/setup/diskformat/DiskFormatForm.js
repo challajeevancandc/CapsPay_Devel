@@ -55,6 +55,7 @@ Ext.define('CapsPay.view.setup.diskformat.DiskFormatForm', {
 		allowBlank : false,
 		labelWidth : 100,
 		anchor : '70%',
+		maxLength:20,
 		maxWidth : 300,
 		name : 'diskFormat'
 	}, {

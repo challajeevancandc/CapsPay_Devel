@@ -12,13 +12,13 @@ Ext.define('CapsPay.view.system.trackingkeysets.TrackingKeySetForm',{
 	bodyPadding:10,
 	defaults:{
 		xtype:'customtextfield',
-		layout:'anchor',
+		layout:'anchor'
 //		labelWidth:150
 	},
 	fieldDefaults: {
         msgTarget: 'side',
         anchor:'100%',
-        labelAlign : 'top',
+        labelAlign : 'top'
 //        labelStyle: 'font-weight:bold'
     },
 	items:[{
@@ -49,7 +49,9 @@ Ext.define('CapsPay.view.system.trackingkeysets.TrackingKeySetForm',{
 			xtype : 'customtextfield',
 			fieldLabel : 'Set Name',
 			name : 'setName',
-			width : '50%'
+			maxLength : 45,
+			width : '50%',
+			allowBlank:false
 		}
 		         ]
 	},
@@ -67,7 +69,7 @@ Ext.define('CapsPay.view.system.trackingkeysets.TrackingKeySetForm',{
 			items : [ 
 			{
 				xtype:'label',
-				text : 'Tracking Key Name',
+				text : 'Tracking Key Name'
 //				anchor : '95%',
 			},
 			{
@@ -79,7 +81,7 @@ Ext.define('CapsPay.view.system.trackingkeysets.TrackingKeySetForm',{
 				xtype:'label',
 				text : 'Required',
 				margin:'0 0 0 15px'
-			},
+			}
 			]
 		},
 		/*column ends */
@@ -89,7 +91,7 @@ Ext.define('CapsPay.view.system.trackingkeysets.TrackingKeySetForm',{
 //			flex : 1,
 			layout : 'hbox',
 			padding : '5 5 0 0',
-			defaults : {
+			defaults : {				
 				xtype : 'checkbox',
 				inputValue : 1,
 				uncheckedValue : 0
@@ -97,6 +99,7 @@ Ext.define('CapsPay.view.system.trackingkeysets.TrackingKeySetForm',{
 			items : [  {
 				xtype : 'customtextfield',
 				name : 'tk1Name',
+				maxLength : 15,
 				anchor : '10%'
 			},
 			{
@@ -106,7 +109,7 @@ Ext.define('CapsPay.view.system.trackingkeysets.TrackingKeySetForm',{
 			{
 				name : 'tk1Req',
 				margin:'0 0 0 30px'
-			},
+			}
 			]
 		},
 		/* first column ends */
@@ -124,7 +127,8 @@ Ext.define('CapsPay.view.system.trackingkeysets.TrackingKeySetForm',{
 			items : [  {
 				xtype : 'customtextfield',
 				name : 'tk2Name',
-				anchor : '15%',
+				maxLength : 15,
+				anchor : '15%'
 			},
 			{
 				name : 'tk2Allow',
@@ -133,7 +137,7 @@ Ext.define('CapsPay.view.system.trackingkeysets.TrackingKeySetForm',{
 			{
 				name : 'tk2Req',
 				margin:'0 0 0 30px'
-			},
+			}
 			]
 		},
 		/* second column ends */
@@ -151,7 +155,8 @@ Ext.define('CapsPay.view.system.trackingkeysets.TrackingKeySetForm',{
 			items : [  {
 				xtype : 'customtextfield',
 				name : 'tk3Name',
-				anchor : '10%',
+				maxLength : 15,
+				anchor : '10%'
 			},
 			{
 				name : 'tk3Allow',
@@ -160,7 +165,7 @@ Ext.define('CapsPay.view.system.trackingkeysets.TrackingKeySetForm',{
 			{
 				name : 'tk3Req',
 				margin:'0 0 0 30px'
-			},
+			}
 			]
 		},
 		/* 3rd column ends */
@@ -178,7 +183,8 @@ Ext.define('CapsPay.view.system.trackingkeysets.TrackingKeySetForm',{
 			items : [  {
 				xtype : 'customtextfield',
 				name : 'tk4Name',
-				anchor : '10%',
+				maxLength : 15,
+				anchor : '10%'
 			},
 			{
 				name : 'tk4Allow',
@@ -187,7 +193,7 @@ Ext.define('CapsPay.view.system.trackingkeysets.TrackingKeySetForm',{
 			{
 				name : 'tk4Req',
 				margin:'0 0 0 30px'
-			},
+			}
 			]
 		},
 		/* 4th column ends */
@@ -205,7 +211,8 @@ Ext.define('CapsPay.view.system.trackingkeysets.TrackingKeySetForm',{
 			items : [  {
 				xtype : 'customtextfield',
 				name : 'tk5Name',
-				anchor : '10%',
+				maxLength : 15,
+				anchor : '10%'
 			},
 			{
 				name : 'tk5Allow',
@@ -214,7 +221,7 @@ Ext.define('CapsPay.view.system.trackingkeysets.TrackingKeySetForm',{
 			{
 				name : 'tk5Req',
 				margin:'0 0 0 30px'
-			},
+			}
 			]
 		},
 		/* 5th column ends */
@@ -232,7 +239,8 @@ Ext.define('CapsPay.view.system.trackingkeysets.TrackingKeySetForm',{
 			items : [  {
 				xtype : 'customtextfield',
 				name : 'tk6Name',
-				anchor : '10%',
+				maxLength : 15,
+				anchor : '10%'
 			},
 			{
 				name : 'tk6Allow',
@@ -241,7 +249,7 @@ Ext.define('CapsPay.view.system.trackingkeysets.TrackingKeySetForm',{
 			{
 				name : 'tk6Req',
 				margin:'0 0 0 30px'
-			},
+			}
 			]
 		},
 		/* 6st column ends */
@@ -259,7 +267,8 @@ Ext.define('CapsPay.view.system.trackingkeysets.TrackingKeySetForm',{
 			items : [  {
 				xtype : 'customtextfield',
 				name : 'tk7Name',
-				anchor : '10%',
+				maxLength : 15,
+				anchor : '10%'
 			},
 			{
 				name : 'tk7Allow',
@@ -268,7 +277,7 @@ Ext.define('CapsPay.view.system.trackingkeysets.TrackingKeySetForm',{
 			{
 				name : 'tk7Req',
 				margin:'0 0 0 30px'
-			},
+			}
 			]
 		},
 		/* third column ends */
@@ -286,7 +295,8 @@ Ext.define('CapsPay.view.system.trackingkeysets.TrackingKeySetForm',{
 			items : [  {
 				xtype : 'customtextfield',
 				name : 'tk8Name',
-				anchor : '10%',
+				maxLength : 15,
+				anchor : '10%'
 			},
 			{
 				name : 'tk8Allow',
@@ -295,7 +305,7 @@ Ext.define('CapsPay.view.system.trackingkeysets.TrackingKeySetForm',{
 			{
 				name : 'tk8Req',
 				margin:'0 0 0 30px'
-			},
+			}
 			]
 		},
 		/* 8th column ends */
@@ -313,7 +323,8 @@ Ext.define('CapsPay.view.system.trackingkeysets.TrackingKeySetForm',{
 			items : [  {
 				xtype : 'customtextfield',
 				name : 'tk9Name',
-				anchor : '10%',
+				maxLength : 15,
+				anchor : '10%'
 			},
 			{
 				name : 'tk9Allow',
@@ -322,7 +333,7 @@ Ext.define('CapsPay.view.system.trackingkeysets.TrackingKeySetForm',{
 			{
 				name : 'tk9Req',
 				margin:'0 0 0 30px'
-			},
+			}
 			]
 		},
 		/* 9th column ends */
@@ -340,7 +351,8 @@ Ext.define('CapsPay.view.system.trackingkeysets.TrackingKeySetForm',{
 			items : [  {
 				xtype : 'customtextfield',
 				name : 'tk10Name',
-				anchor : '10%',
+				maxLength : 15,
+				anchor : '10%'
 			},
 			{
 				name : 'tk10Allow',
@@ -349,7 +361,7 @@ Ext.define('CapsPay.view.system.trackingkeysets.TrackingKeySetForm',{
 			{
 				name : 'tk10Req',
 				margin:'0 0 0 30px'
-			},
+			}
 			]
 		},
 		/* 10th column ends */
@@ -384,5 +396,5 @@ Ext.define('CapsPay.view.system.trackingkeysets.TrackingKeySetForm',{
 		}
 		]
 	} 
-	],
+	]
 });

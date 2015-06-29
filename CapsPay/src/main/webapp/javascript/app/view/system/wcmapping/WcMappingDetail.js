@@ -63,6 +63,7 @@ Ext.define('CapsPay.view.system.wcmapping.WcMappingDetail', {
 				queryMode : 'local',
 				name : 'workCompType',
 				valueField : 'id',
+				allowBlank:false,
 				displayField : 'workCompType',
 				anchor : '25%',
 				listeners : {

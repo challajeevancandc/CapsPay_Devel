@@ -53,6 +53,7 @@ Ext.define('CapsPay.view.setup.costgroup.CostGroupForm', {
 		allowBlank : false,
 		anchor : '70%',
 		maxWidth : 200,
+		maxLength:10,
 		name : 'costGroup'
 	}, {
 		xtype : 'customtextfield',
@@ -61,12 +62,15 @@ Ext.define('CapsPay.view.setup.costgroup.CostGroupForm', {
 		maxWidth : 500,
 		allowBlank : false,
 		anchor : '70%',
+		maxLength:40,
 		name : 'description'
 	}, {
 		xtype : 'customtextfield',
 		fieldLabel : 'Acct Type',
 		maxWidth : 200,
 		anchor : '70%',
+		maxLength:10,
+		allowBlank:false,
 		name : 'acctType'
 	},  {
 		xtype : 'fieldcontainer',
