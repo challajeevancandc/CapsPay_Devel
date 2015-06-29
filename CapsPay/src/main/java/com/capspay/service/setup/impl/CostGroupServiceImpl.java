@@ -1,0 +1,63 @@
+package com.capspay.service.setup.impl;
+
+import java.util.ArrayList;
+import java.util.List;
+
+import javax.transaction.Transactional;
+
+import org.springframework.beans.BeanUtils;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+
+import com.capspay.dao.setup.CostGroupDao;
+import com.capspay.dto.setup.CostGroupDto;
+import com.capspay.model.setup.CostGroup;
+import com.capspay.service.setup.CostGroupService;
+
+
+/**
+ * This service class performs CRUD operation for the cc_cost_group(setup CostGroup) table
+ * @author svangara
+ *
+ */
+@Service(value = "costGroupService")
+@Transactional
+public class CostGroupServiceImpl implements CostGroupService {
+
+	@Autowired
+	CostGroupDao costGroupDao;
+
+	/**
+	 * get all CostGroup values from database and assign it to list of CostGroup dtos.
+	 */
+	@Override
+	public List<CostGroupDto> getCostGroupList(Long ideor) {
+		List<CostGroup> costGroupList = costGroupDao.getCostGroupList(ideor);
+		List<CostGroupDto> result = new ArrayList<CostGroupDto>();
+		for (CostGroup costGroup : costGroupList) {
+			CostGroupDto costGroupDto = new CostGroupDto();
+			BeanUtils.copyProperties(costGroup, costGroupDto);
+			result.add(costGroupDto);
+		}
+		return result;
+	}
+	
+	/**
+	 * adding/updating setup costGroup values to database.
+	 */
+	
+	@Override
+	public CostGroupDto saveOrUpdateCostGroup(CostGroupDto costGroupDto) {
+		costGroupDto.setUpdateUser(8264L);
+		CostGroup costGroup = new CostGroup();
+		BeanUtils.copyProperties(costGroupDto, costGroup);
+		costGroup = this.costGroupDao.saveOrUpdateCostGroup(costGroup);
+		BeanUtils.copyProperties(costGroup, costGroupDto);
+		return costGroupDto;
+	}
+	
+	public void setCostGroupDao(CostGroupDao costGroupDao) {
+		this.costGroupDao = costGroupDao;
+	}
+	
+}

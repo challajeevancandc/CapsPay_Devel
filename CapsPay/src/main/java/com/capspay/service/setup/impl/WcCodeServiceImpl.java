@@ -1,0 +1,64 @@
+package com.capspay.service.setup.impl;
+
+import java.util.ArrayList;
+import java.util.List;
+
+import javax.transaction.Transactional;
+
+import org.springframework.beans.BeanUtils;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+
+import com.capspay.dao.setup.WcCodeDao;
+import com.capspay.dto.setup.WcCodeDto;
+import com.capspay.model.setup.WcCode;
+import com.capspay.service.setup.WcCodeService;
+
+
+
+/**
+ * This service class performs CRUD operation for the cf_wc_code(setup WcCode) table
+ * @author svangara
+ *
+ */
+@Service(value = "wcCodeService")
+@Transactional
+public class WcCodeServiceImpl implements WcCodeService {
+
+	@Autowired
+	WcCodeDao wcCodeDao;
+
+	/**
+	 * get all WcCode values from database and assign it to list of WcCode dtos.
+	 */
+	@Override
+	public List<WcCodeDto> getWcCodeList() {
+		List<WcCode> wcCodeList = wcCodeDao.getWcCodeList();
+		List<WcCodeDto> result = new ArrayList<WcCodeDto>();
+		for (WcCode wcCode : wcCodeList) {
+			WcCodeDto wcCodeDto = new WcCodeDto();
+			BeanUtils.copyProperties(wcCode, wcCodeDto);
+			result.add(wcCodeDto);
+		}
+		return result;
+	}
+	
+	/**
+	 * adding/updating setup WcCode values to database.
+	 */
+	
+	@Override
+	public WcCodeDto saveOrUpdateWcCode(WcCodeDto wcCodeDto) {
+		wcCodeDto.setUpdateUser(8264L);
+		WcCode wcCode = new WcCode();
+		BeanUtils.copyProperties(wcCodeDto, wcCode);
+		wcCode = this.wcCodeDao.saveOrUpdateWcCode(wcCode);
+		BeanUtils.copyProperties(wcCode, wcCodeDto);
+		return wcCodeDto;
+	}
+	
+	public void setWcCodeDao(WcCodeDao wcCodeDao) {
+		this.wcCodeDao = wcCodeDao;
+	}
+	
+}

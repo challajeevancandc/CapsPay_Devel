@@ -1,0 +1,66 @@
+package com.capspay.controller.setup;
+
+import java.util.List;
+
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.web.bind.annotation.ModelAttribute;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestMethod;
+import org.springframework.web.bind.annotation.ResponseBody;
+import org.springframework.web.bind.annotation.RestController;
+
+import com.capspay.dto.setup.CostGroupDto;
+import com.capspay.service.setup.CostGroupService;
+
+/**
+ * This controller is used to perform CRUD operation on cc_cost_group(setup
+ * CostGroup) table.
+ * 
+ * @author svangara
+ * 
+ */
+
+@RestController
+public class CostGroupController {
+
+	private static final Logger logger = LoggerFactory
+			.getLogger(ContractController.class);
+
+	@Autowired
+	private CostGroupService costGroupService;
+
+	/**
+	 * get all CostGroup list of setup section
+	 * 
+	 * @return
+	 */
+	@RequestMapping(value = "/costGroupController/getCostGroupList", method = RequestMethod.GET)
+	@ResponseBody
+	public List<CostGroupDto> getCostGroupList(Long ideor) {
+		logger.info("costGroupController -> getCostGroupList");
+		List<CostGroupDto> costGroupDtos = costGroupService.getCostGroupList(ideor); 
+		return costGroupDtos;
+	}
+
+	// For adding/Updating/Deleting(means just update deleted column)
+	// cc_cost_group(CostGroup) table data
+	@RequestMapping(value = "/costGroupController/saveOrUpdateCostGroup", method = RequestMethod.POST, headers = "Accept=application/json")
+	public @ResponseBody CostGroupDto saveOrUpdateCostGroup(
+			@ModelAttribute CostGroupDto costGroupDto) {
+		try {
+			logger.info("costGroupController -> saveOrUpdateCostGroup");
+			costGroupDto = this.costGroupService.saveOrUpdateCostGroup(costGroupDto);
+			costGroupDto.setSuccess(true);
+			return costGroupDto;
+		} catch (Exception e) {
+			return costGroupDto;
+		}
+	}
+	
+	public void setCostGroupService(CostGroupService costGroupService) {
+		this.costGroupService = costGroupService;
+	}
+	
+}

@@ -1,0 +1,63 @@
+package com.capspay.dao.setup.impl;
+
+import java.io.Serializable;
+import java.util.List;
+
+import org.hibernate.Session;
+import org.hibernate.SessionFactory;
+import org.hibernate.criterion.Order;
+import org.hibernate.criterion.Restrictions;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Repository;
+
+import com.capspay.dao.setup.CostGroupDao;
+import com.capspay.model.setup.CostGroup;
+
+
+/**
+ * DB layer for cc_cost_group(CostGroup) table
+ * 
+ * @author svangara
+ * 
+ */
+@Repository
+public class CostGroupDaoImpl implements CostGroupDao {
+	
+	@Autowired
+	SessionFactory sessionFactory;
+
+	@Override
+	@SuppressWarnings("unchecked")
+	public List<CostGroup> getCostGroupList(Long ideor) {
+		return (List<CostGroup>) this.sessionFactory.getCurrentSession()
+				.createCriteria(CostGroup.class)
+				.add(Restrictions.ne("deleted", 1))
+				.add(Restrictions.eq("ideor", ideor))
+				.addOrder(Order.asc("costGroup"))
+				.addOrder(Order.asc("description")).addOrder(Order.asc("acctType"))
+				.list();
+	}
+	
+	/**
+	 * saving or update CostGroup data to database .
+	 */
+	@Override
+	public CostGroup saveOrUpdateCostGroup(CostGroup costGroup) {
+		Serializable idcostgroup = null;
+		Session session = this.sessionFactory.getCurrentSession();
+		// To update/delete Salesperson if idSalesperson is already exist
+		if (costGroup.getId() != null) {
+			session.update(costGroup);
+			idcostgroup = costGroup.getId();
+		} else { // save Salesperson in case of new or copy
+			idcostgroup = session.save(costGroup);
+		}
+		Object obj = session.get(CostGroup.class, idcostgroup);
+		CostGroup costGroupObj = (CostGroup) obj;
+		return costGroupObj;
+	}
+
+	public void setSessionFactory(SessionFactory sessionFactory) {
+		this.sessionFactory = sessionFactory;
+	}
+}
