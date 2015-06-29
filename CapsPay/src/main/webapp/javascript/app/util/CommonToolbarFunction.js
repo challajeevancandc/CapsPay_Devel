@@ -1,0 +1,219 @@
+/**
+ * This mixin is used to provide the common toolbar functionality in detail pages  like clear,save,duplicate,refresh,delete 
+ *@author kshahu
+ */
+
+Ext.define('CapsPay.util.CommonToolbarFunction',{
+	 extend: 'Ext.Mixin',
+	 
+	 /*common code is used to provide reset functionality in the any form*/
+	 resetFormFields:function(currentForm){
+		//reset the form field
+		 currentForm.reset();
+		//Disabling the buttons like delete and duplicate when list reload
+        this.disableButtonsOnListReload(currentForm);
+	 },
+	 //common function to save/update the form
+	 saveFormDetails:function(currentGrid,currentForm,formFieldValues,isUpdate){
+		 if(!currentForm.isValid()){
+				return; 
+		 }
+		 if(isUpdate){
+			 //Showing the progress bar
+			 this.showProgressWindow('Updating, please wait...','Updating...');
+		 }
+		 else{
+			 //Showing the progress bar
+			 this.showProgressWindow('Saving, please wait...','Saving...');
+		 }
+		//code to save record(create/update operation)
+		 this.submitFormDetails(Helper.CREATE_OPERATION,currentGrid,currentForm,formFieldValues);
+	 },
+	 
+	 /*common code is used to provide the delete functionality in the any form*/
+	 deleteFormDetails:function(currentGrid,currentForm,formFieldValues){ 
+		 if(!currentForm.isValid()){
+			 return;
+		 }
+		 formFieldValues.deleted = 1;
+		 this.showConfirmation('Are you sure you want to delete this row?','Confirm?',
+				 Helper.DELETE_OPERATION,currentGrid,currentForm,formFieldValues);
+		
+	 },
+	 
+	 //Common code to display the confirmation message before submision of form
+	 showConfirmation:function(confirmationMsg,title,operation,currentGrid,currentForm,formFieldValues){
+		 var me=this;
+		 Ext.Msg.show({
+			   title:(title !="") ? title : 'Confirm?',
+			   msg: (confirmationMsg != "") ? confirmationMsg : 'Are you sure you want to delete this row?',
+			   buttons: Ext.Msg.YESNO,
+			   icon:Ext.Msg.QUESTION,
+			   fn: function(btn){
+				   if(btn==='yes'){
+					   //Showing the progress bar
+					   me.showProgressWindow('Updating, please wait...','Updating...');
+						//submiting the record
+						 me.submitFormDetails(operation,currentGrid,currentForm,formFieldValues);
+					 }
+					 else{
+						 return;
+					 }
+			   }
+			  
+			});
+	 },
+	 
+	 /*common code is used to provide the duplicate functionality in the any form*/
+	 addDuplicateRecord:function(currentGrid,currentForm,formFieldValues){
+		//Showing the progress bar
+		   this.showProgressWindow('Updating, please wait...','Updating...');
+		//code to save record(create/update operation)
+		 this.submitFormDetails(Helper.DUPLICATE_OPERATION,currentGrid,currentForm,formFieldValues);
+	 },
+	 	 
+	 /*common code is used to provide the refresh ( grid list) functionality in the any form*/
+	 reloadGrid:function(currentGrid,currentForm){ //onRefreshBtnClick
+		//Showing the progress bar
+		 this.showProgressWindow('Updating, please wait...','Updating...');
+		// To remove the all filters from grid columns
+		 currentGrid.clearFilters(true);
+		 //resetting the form on refresh button click
+		 currentForm.reset();
+		 //Disabling the buttons like delete and duplicate when list reload
+		 this.disableButtonsOnListReload(currentForm);
+		 // clearing the store of grid
+		 currentGrid.getStore().removeAll();
+		 //reload the store of grid
+		 currentGrid.getStore().load(function(){
+			 //Hide the progress bar upon success of operation
+	         Ext.MessageBox.hide();
+		 });
+	 },
+	 
+	 /*Provide common functionality to enable the delete/duplicate buttons*/
+	 enableButtonsOnRecordSelection:function(currentForm){
+		 if(currentForm){
+			//Searching the delete button
+		 	var deleteBtn=Ext.ComponentQuery.query('button[text="Delete"]',currentForm)[0];
+		 	//Searching the duplicate button
+		 	var duplicateBtn=Ext.ComponentQuery.query('button[text="Duplicate"]',currentForm)[0];
+		 	//Searching the copy button
+		 	var copyBtn=Ext.ComponentQuery.query('button[text="Copy"]',currentForm)[0];
+			 if(deleteBtn){
+				//enabling delete button
+			 	deleteBtn.setDisabled(false);
+			 }
+			 if(duplicateBtn){
+				//enabling duplicate button
+				 duplicateBtn.setDisabled(false);
+			 }
+			 if(copyBtn){
+				//enabling copy button
+				 copyBtn.setDisabled(false);
+			 }
+		 }
+		 
+	 },
+	 
+	 /*Provide common functionality to disable the delete/duplicate buttons on list reload*/
+	 disableButtonsOnListReload:function(currentForm){
+		 if(currentForm){
+			//Searching the delete button
+		 	var deleteBtn=Ext.ComponentQuery.query('button[text="Delete"]',currentForm)[0];
+		 	//Searching the duplicate button
+		 	var duplicateBtn=Ext.ComponentQuery.query('button[text="Duplicate"]',currentForm)[0];
+		 	//Searching the copy button
+		 	var copyBtn=Ext.ComponentQuery.query('button[text="Copy"]',currentForm)[0];
+			 if(deleteBtn){
+				//Disabling delete button
+			 	deleteBtn.setDisabled(true);
+			 }
+			 if(duplicateBtn){
+				//Disabling duplicate button
+				 duplicateBtn.setDisabled(true);
+			 }
+			 if(copyBtn){
+				//Disabling copy button
+				 copyBtn.setDisabled(true);
+			 }
+		 }
+		 
+	 },
+	 		 
+	 /*function is called to save/delete/update/duplicate the form */
+	 submitFormDetails:function(operation,currentGrid,currentForm,formValues){
+         var me=this;
+         //Validating form data
+         if(!currentForm.isValid()){
+                return; 
+          }
+         Ext.Ajax.request({
+        	 url     : currentForm.url,
+        	 method  : 'POST',
+        	 jsonData : formValues,
+        	 success : function(response){
+        		 debugger;
+        		 try {
+	                 var record=Ext.decode(response.responseText);
+	                 if(record != undefined){
+	                	 me.updateStoreRecord(operation,record,currentGrid,currentForm);
+	                 }
+	             }
+	             catch (ex) {
+	            	 //Hide the progress bar upon success of operation
+	                 Ext.MessageBox.hide();
+	                 Ext.Msg.alert('Status', 'Exception: ' + ex.Message);
+	
+	             }
+        	 },
+        	 failure : function(response){
+        		 debugger;
+        		 Ext.Msg.alert('Whoops','Something wrong happened!')
+        	 }
+        	 });
+  },
+
+	 updateStoreRecord:function(operation,record,currentGrid,currentForm){
+		 var gridStore=currentGrid.getStore();
+		 if(operation == Helper.DELETE_OPERATION){ //To Remove the record from grid store after delete operation success
+			 var recordIndex=gridStore.findExact('id',record.id);
+			 gridStore.removeAt(recordIndex);
+		 }
+		 else{//To add the record into the grid store after save/update/copy/duplicate operation success in form
+			 var recordIndex=gridStore.findExact('id',record.id);
+			 if(recordIndex == -1){ //Add new record if record does not exist
+				 gridStore.add(record);
+				 recordIndex=gridStore.findExact('id',record.id);
+				//select record after insertion
+				  currentGrid.getSelectionModel().select(recordIndex);
+			 }
+			 else{ //updating record
+				 gridStore.removeAt(recordIndex);
+				 gridStore.insert(recordIndex,record);
+				//select record after update
+				 currentGrid.getSelectionModel().select(recordIndex);
+			 }
+			 
+		 }
+         //resetting the form
+		 currentForm.reset();
+       //Disabling the buttons like delete and duplicate when list reload
+         this.disableButtonsOnListReload(currentForm);
+		 //Hide the progress bar upon success of operation
+         Ext.MessageBox.hide();
+	 },
+	 
+	 showProgressWindow:function(msg,progressText){
+		 //Progress msg
+		 Ext.MessageBox.show({
+		       msg: (msg != "") ? msg :'Saving, please wait...',
+		       progressText: progressText,
+		       width:300,
+		       wait:true,
+		       waitConfig: {interval:200}
+		 //,
+		       //animEl: currentBtnClicked.el
+		   });
+	 }
+});
