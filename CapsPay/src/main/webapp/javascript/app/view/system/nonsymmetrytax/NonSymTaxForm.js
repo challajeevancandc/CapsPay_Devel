@@ -118,9 +118,18 @@ Ext.define('CapsPay.view.system.nonsymmetrytax.NonSymTaxForm', {
 	                    xtype: 'fieldcontainer',
 	                    items: [
 	                        {
-	                            xtype: 'combobox',
-	                            fieldLabel: 'EOR',
-	                            labelWidth:130,
+	                        	xtype : 'combo',
+	            				fieldLabel : 'EOR',
+	            				valueField : 'id',
+	            				forceSelection : true,
+	            				labelWidth : 130,
+	            				displayField : 'corpCode',
+	            				queryMode : 'local',
+	            				itemId:'eorListCmbId',
+	            				reference : 'eorListCmb',
+	            				bind : {
+	            					store : '{eorList}'
+	            				}
 	                        },
 	                        {
 	                            xtype: 'combobox',
@@ -207,7 +216,15 @@ Ext.define('CapsPay.view.system.nonsymmetrytax.NonSymTaxForm', {
 	                        {
 	                            xtype: 'combobox',
 	                            fieldLabel: 'Calc By',
-	                            labelWidth:130
+	                            labelWidth:130,
+							    bind : {
+								    	store : '{calcByList}'
+							    },
+							    valueField : 'calcByValue',
+							    displayField : 'calcByDescription',
+							    queryMode : 'local',
+							    forceSelection : true,
+							    name:'calcBy'
 	                        },
 	                        {
 	                            xtype: 'numberfield',
@@ -262,14 +279,31 @@ Ext.define('CapsPay.view.system.nonsymmetrytax.NonSymTaxForm', {
 	                                    fieldLabel: 'Employee Type'
 	                                },
 	                                {
-	                                    xtype: 'combobox',
-	                                    width: 280,
-	                                    fieldLabel: 'Calc On'
+	                                	xtype: 'combobox',
+	    	                            fieldLabel: 'Calc On',
+	    							    bind : {
+	    								    	store : '{calcOnList}'
+	    							    },
+	    							    valueField : 'calcOnValue',
+	    							    displayField : 'calcOnDescription',
+	    							    queryMode : 'local',
+	    							    forceSelection : true,
+	    							    name:'calcOn',
+	                                    width: 280
 	                                },
 	                                {
-	                                	xtype:'combobox',
-	                                	width:280,
-	                                	fieldLabel:'Country'
+	                                	xtype : 'combo',
+	                            		fieldLabel : 'Country',
+	                            		allowBlank : false,
+	                            		forceSelection : true,
+	                            		bind : {
+	                            			store : '{countryList}'
+	                            		},
+	                            		valueField : 'iso',
+	                            		displayField : 'name',
+	                            		queryMode : 'local',
+	                            		name : 'country',
+	                                	width:280
 	                                },
 	                                {
 	                                	xtype:'checkbox',
@@ -301,11 +335,23 @@ Ext.define('CapsPay.view.system.nonsymmetrytax.NonSymTaxForm', {
 	                                    fieldLabel: 'Exclude Workers Comp'
 	                                },
 	                                {
-	                                	xtype:'combobox',
+	                                	xtype : 'combo',
+	                        			fieldLabel : 'State',
+	                        			bind : {
+	                        				store : '{stateList}'
+	                        			},
+	                        			listConfig : {
+	                    					minWidth : 200
+	                    				},
+	                        			valueField : 'state',
+	                        			displayField : 'name',
+	                        			queryMode : 'local',
+	                        			name : 'state',
+	                        			name : 'locState',
+	                        			allowBlank:false,
 	                                	width:200,
 	                                    labelAlign:'right',
-	                                    labelWidth:150,
-	                                	fieldLabel:'State'
+	                                    labelWidth:150
 	                                },
 	                                {
 	                                	xtype:'checkbox',

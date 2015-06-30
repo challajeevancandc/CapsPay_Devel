@@ -19,7 +19,35 @@ Ext.define('CapsPay.view.system.nonsymmetrytax.NonSymTaxDetailModel', {
 		                rootProperty: 'd'
 		            }
 		        }
-		}
+		},
+		
+		//for Calc By Combo list
+		calcByList:{
+			fields: ['calcByValue', 'calcByDescription'],
+		    data : [
+		        {"calcByValue":"P", "calcByDescription":"Percentage"},
+		        {"calcByValue":"F", "calcByDescription":"Flat"},
+		        {"calcByValue":"H", "calcByDescription":"Hour"}
+		        //...
+		    ]
+		},
+		
+		//for Calc On Combo list
+		calcOnList:{
+			fields: ['calcOnValue', 'calcOnDescription'],
+		    data : [
+		        {"calcOnValue":"A", "calcOnDescription":"All Locations"},
+		        {"calcOnValue":"RS", "calcOnDescription":"Resident State"},
+		        {"calcOnValue":"RL", "calcOnDescription":"Resident Locality"},
+		        {"calcOnValue":"RC", "calcOnDescription":"Resident City"},
+		        {"calcOnValue":"RO", "calcOnDescription":"Resident County"},
+		        {"calcOnValue":"NS", "calcOnDescription":"Non Resident State"},
+		        {"calcOnValue":"NL", "calcOnDescription":"Non Resident Locality"},
+		        {"calcOnValue":"NC", "calcOnDescription":"Non Resident City"},
+		        {"calcOnValue":"NO", "calcOnDescription":"Non Resident County"}
+		        //...
+		    ]
+		},
 	}
    
 });
