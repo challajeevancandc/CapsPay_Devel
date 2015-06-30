@@ -10,8 +10,12 @@ import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.capspay.dto.common.CountryDto;
 import com.capspay.dto.common.ResponseList;
+import com.capspay.dto.common.StateDto;
+import com.capspay.dto.setup.ContractDto;
 import com.capspay.dto.setup.OfficeDto;
+import com.capspay.dto.system.HireLocationDto;
 import com.capspay.dto.system.LocationDto;
 import com.capspay.dto.system.LookupDto;
 import com.capspay.dto.system.WorkStatusDto;
@@ -127,18 +131,24 @@ public class CommonController {
 	 * return contractList; }
 	 */
 
+	/**
+	 * this return all Contract names list
+	 * 
+	 * @author kshahu
+	 * @return
+	 */
 	@RequestMapping(value = "/commonController/getContractsList", method = RequestMethod.GET)
-	public @ResponseBody List<Contract> getContractsList(String filterByParam,
+	public @ResponseBody List<ContractDto> getContractsList(String filterByParam,
 			String orderByParam1, String orderByParam2) {
-		List<Contract> contractList = null;
+		List<ContractDto> contractDtoList = null;
 		try {
 			logger.info("CommonController -> getContractsList");
-			contractList = this.commonService.getContractsList(filterByParam,
+			contractDtoList = this.commonService.getContractsList(filterByParam,
 					orderByParam1, orderByParam2);
 		} catch (Exception e) {
 		}
 
-		return contractList;
+		return contractDtoList;
 	}
 
 	/**
@@ -149,15 +159,15 @@ public class CommonController {
 	 */
 
 	@RequestMapping(value = "/commonController/getCountryList", method = RequestMethod.GET)
-	public @ResponseBody List<Country> getCountryList(String filterParam) {
-		List<Country> countryList = null;
+	public @ResponseBody List<CountryDto> getCountryList(String filterParam) {
+		List<CountryDto> countryDtoList = null;
 		try {
 			logger.info("CommonController -> getCountryList");
-			countryList = this.commonService.getCountryList(filterParam);
+			countryDtoList = this.commonService.getCountryList(filterParam);
 		} catch (Exception e) {
 		}
 
-		return countryList;
+		return countryDtoList;
 	}
 
 	/**
@@ -168,15 +178,15 @@ public class CommonController {
 	 */
 
 	@RequestMapping(value = "/commonController/getStateList", method = RequestMethod.GET)
-	public @ResponseBody List<State> getStateList(String filterParam) {
-		List<State> stateList = null;
+	public @ResponseBody List<StateDto> getStateList(String filterParam) {
+		List<StateDto> stateDtoList = null;
 		try {
 			logger.info("CommonController -> getStateList");
-			stateList = this.commonService.getStateList(filterParam);
+			stateDtoList = this.commonService.getStateList(filterParam);
 		} catch (Exception e) {
 		}
 
-		return stateList;
+		return stateDtoList;
 	}
 
 	/**
@@ -187,17 +197,17 @@ public class CommonController {
 	 */
 
 	@RequestMapping(value = "/commonController/getHireLocationList", method = RequestMethod.GET)
-	public @ResponseBody List<HireLocation> getHireLocationList(
+	public @ResponseBody List<HireLocationDto> getHireLocationList(
 			String filterParam) {
-		List<HireLocation> hireLocationList = null;
+		List<HireLocationDto> hireLocationDtoList = null;
 		try {
 			logger.info("CommonController -> getHireLocationList");
-			hireLocationList = this.commonService
+			hireLocationDtoList = this.commonService
 					.getHireLocationList(filterParam);
 		} catch (Exception e) {
 		}
 
-		return hireLocationList;
+		return hireLocationDtoList;
 	}
 
 	/**
@@ -207,13 +217,17 @@ public class CommonController {
 	 * @return
 	 */
 
-	@RequestMapping(value = "/CommonController/getLocationList", method = RequestMethod.GET)
-	public @ResponseBody List<LocationDto> getLocationList(String filterParam) {
-		logger.info("CommonController -> getLocationList");
-		List<LocationDto> locationDtoList = this.commonService
-				.getLocationList(filterParam);
+	@RequestMapping(value = "/commonController/getLocationList", method = RequestMethod.GET)
+	public @ResponseBody List<LocationDto> getLocationList(String filterParam) {	
+		List<LocationDto> locationDtoList = null;
+		try {
+			logger.info("CommonController -> getLocationList");
+			locationDtoList = this.commonService
+					.getLocationList(filterParam);
+		} catch (Exception e) {
+			e.printStackTrace();
+		}
 		return locationDtoList;
-
 	}
 	
 	/**
@@ -223,7 +237,7 @@ public class CommonController {
 	 * @return
 	 */
 
-	@RequestMapping(value = "/CommonController/getOfficeList", method = RequestMethod.GET)
+	@RequestMapping(value = "/commonController/getOfficeList", method = RequestMethod.GET)
 	public @ResponseBody List<OfficeDto> getOfficeList(String filterParam) {
 		logger.info("CommonController -> getOfficeList");
 		List<OfficeDto> officeDtoList = this.commonService
@@ -238,7 +252,7 @@ public class CommonController {
 	 * @return
 	 */
 
-	@RequestMapping(value = "/CommonController/getWorkStatusListByDistinctStatus", method = RequestMethod.GET)
+	@RequestMapping(value = "/commonController/getWorkStatusListByDistinctStatus", method = RequestMethod.GET)
 	public @ResponseBody List<WorkStatusDto> getWorkStatusListByDistinctStatus(String filterParam) {
 		logger.info("CommonController -> getWorkStatusListByDistinctStatus");
 		List<WorkStatusDto> workStatusDtoList = this.commonService
