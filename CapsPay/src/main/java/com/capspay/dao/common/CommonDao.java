@@ -13,12 +13,12 @@ import com.capspay.model.system.WorkStatus;
 
 public interface CommonDao {
 	
-	List<Contract> getContractList(String filterByParam,String orderByParam1,String orderByParam2);
-	List<Lookup> getLookupComboList(String filterParam);
-	List<Country> getCountryList(String filterParam);
-	List<HireLocation> getHireLocationList(String filterParam);
-	List<State> getStateList(String filterParam);
-	List<Location> getLocationList(String filterParam);
-	List<Office> getOfficeList(String filterParam);
-	List<WorkStatus> getWorkStatusListByDistinctStatus(String filterParam);
+	List<Object[]> getContractList(String filterByParam,String orderByParam1,String orderByParam2);
+	List<Object[]> getLookupComboList(String filterParam);
+	List<Object[]> getCountryList(String filterParam);
+	List<Object[]> getHireLocationList(String filterParam);
+	List<Object[]> getStateList(String filterParam);
+	List<Object[]> getLocationList(String filterParam);
+	List<Object[]> getOfficeList(String filterParam);
+	List<Object[]> getWorkStatusListByDistinctStatus(String filterParam);
 }
