@@ -76,7 +76,7 @@
 	{'text':"Payment Type",'leaf':true,'iconCls':"table-icon"},
 	{'text':"FUTA Credit Reduction",'leaf':true,'iconCls':"table-icon",'xtype':'setup-futacreditreductiondetail'},
 	{'text':"Overhead Type",'leaf':true,'iconCls':"table-icon",'xtype':'setup-overheadtypedetail'},
-	{'text':"Benefit Group",'leaf':true,'iconCls':"table-icon"},
+	{'text':"Benefit Group",'leaf':true,'iconCls':"table-icon",'xtype':'setup-benefitgroupdetail'},
 	{'text':"Category Type",'leaf':true,'iconCls':"table-icon",'xtype':'setup-categorytypedetail'},
 	{'text':"Signatory Maintenance",'leaf':true,'iconCls':"table-icon",'xtype':'setup-signatorymaintenancedetail'},
 	{'text':"Salesperson",'leaf':true,'iconCls':"table-icon",'xtype':'setup-salespersondetail'}
