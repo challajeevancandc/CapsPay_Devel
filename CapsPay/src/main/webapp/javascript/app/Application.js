@@ -78,6 +78,8 @@ Ext.define('CapsPay.Application', {
               'CapsPay.view.setup.categorytype.CategoryTypeDetail',
               'CapsPay.view.setup.futacreditreduction.FutaCreditReductionDetail',
               'CapsPay.view.setup.overheadtype.OverHeadTypeDetail',
+              'CapsPay.view.setup.benefitgroup.BenefitGroupDetail',
+              'CapsPay.view.setup.paymenttype.PaymentTypeDetail',
               'CapsPay.view.setup.signatorymaintenance.SignatoryMaintenanceDetail',
               'CapsPay.view.setup.salesperson.SalespersonDetail'
               
