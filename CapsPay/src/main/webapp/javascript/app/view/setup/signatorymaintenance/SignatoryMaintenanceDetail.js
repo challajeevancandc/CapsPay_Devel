@@ -20,8 +20,8 @@ Ext.define('CapsPay.view.setup.signatorymaintenance.SignatoryMaintenanceDetail',
 					},
 					// added property to get the grid object and form xtype
 					// dynamically
-					gridObjXtype : 'customgrid',
-					formObjXtype : 'signatorymaintenanceform',
+					gridReference : 'signatoryMaintenanceGrid',
+					formReference : 'signatoryMaintenanceForm',
 					// End
 					layout : {
 						type : 'border',
@@ -32,6 +32,7 @@ Ext.define('CapsPay.view.setup.signatorymaintenance.SignatoryMaintenanceDetail',
 						xtype : 'customgrid',
 						titleText : 'Signatory Maintenance',
 						// gridSearchEnabled : false,
+						reference:'signatoryMaintenanceGrid',
 						columns : [ {
 							xtype : 'rownumberer',
 							width : 40
@@ -95,7 +96,7 @@ Ext.define('CapsPay.view.setup.signatorymaintenance.SignatoryMaintenanceDetail',
 						flex : 1,
 						split : true,
 						listeners : {
-							itemclick : 'onSignatoryMaintenanceSelect'
+							itemclick : 'onGridRecordSelect'
 						}
 					}, {
 						xtype : 'signatorymaintenanceform',
@@ -106,7 +107,7 @@ Ext.define('CapsPay.view.setup.signatorymaintenance.SignatoryMaintenanceDetail',
 						collapsible : true,
 						hideCollapseTool : true,
 						header : false,
-						reference : 'signatorymaintenanceform'
+						reference : 'signatoryMaintenanceForm'
 					}
 
 					]

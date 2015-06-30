@@ -19,37 +19,27 @@ Ext.define('CapsPay.view.setup.signatorymaintenance.SignatoryMaintenanceForm', {
 	items : [
 		/*hidden field is used to save/update/delete the form*/
 		{
-			fieldLabel : 'idsalesperson',
+			fieldLabel : 'idsignatoryMaintenance',
 			anchor : '30%',
 			maxLength : 15,
 			hidden : true,
 			name : 'id'
 		}, {
-			xtype : 'customtextfield',
-			fieldLabel : 'IsDeleted',
-			hidden : true,
-			labelWidth : 180,
-			name : 'deleted',
-			anchor : '70%'
-		}, {
 			fieldLabel : 'UpdateCount',
 			hidden : true,
 			name : 'updateCount'
-		},
-		{
-			fieldLabel : 'ideor',
-			hidden : true,
-			name : 'ideor'
 		},
 		/*end hidden field*/
 	    {
             fieldLabel: 'Signatory #',
             width:250,
+            allowBlank:false,
             name:'signatoryNumber'
         },
         {
             fieldLabel: 'Name',
             width: 450,
+            allowBlank:false,
             name:'signatoryName'
         },
         {

@@ -21,8 +21,8 @@ Ext.define('CapsPay.view.setup.benefitgroup.BenefitGroupDetail',
 					},
 					// added property to get the grid object and form xtype
 					// dynamically
-					gridObjXtype : 'customgrid',
-					formObjXtype : 'setupbenefitgroupform',
+					gridReference : 'benefitGroupGrid',
+					formReference : 'benefitGroupform',
 					// End
 					layout : {
 						type : 'border',
@@ -160,7 +160,7 @@ Ext.define('CapsPay.view.setup.benefitgroup.BenefitGroupDetail',
 								},
 								flex : 1,
 								listeners : {
-									itemclick : 'onBenefitGroupSelect'
+									itemclick : 'onGridRecordSelect'
 								}
 							}, {
 								xtype : 'setupbenefitgroupform',
