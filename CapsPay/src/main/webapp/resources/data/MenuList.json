@@ -73,7 +73,7 @@
 	{'text':"Fee Type",'leaf':true,'iconCls':"table-icon"},
 	{'text':"Deduction Types",'leaf':true,'iconCls':"table-icon"},
 	{'text':"Deduction Limits",'leaf':true,'iconCls':"table-icon",'xtype':'setup-deductionlimitdetail'},
-	{'text':"Payment Type",'leaf':true,'iconCls':"table-icon"},
+	{'text':"Payment Type",'leaf':true,'iconCls':"table-icon",'xtype':'setup-paymenttypedetail'},
 	{'text':"FUTA Credit Reduction",'leaf':true,'iconCls':"table-icon",'xtype':'setup-futacreditreductiondetail'},
 	{'text':"Overhead Type",'leaf':true,'iconCls':"table-icon",'xtype':'setup-overheadtypedetail'},
 	{'text':"Benefit Group",'leaf':true,'iconCls':"table-icon",'xtype':'setup-benefitgroupdetail'},
