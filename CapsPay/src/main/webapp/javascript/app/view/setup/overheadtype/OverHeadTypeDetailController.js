@@ -54,7 +54,7 @@ Ext.define('CapsPay.view.setup.overheadtype.OverHeadTypeDetailController',
 					},
 
 					// On Grid Data selection
-					onFutaCreditReductionSelect : function(view,
+					onOverHeadTypeSelect : function(view,
 							selectedRecord, item, index, event) {
 						if (selectedRecord != undefined) {
 							// load record in form
