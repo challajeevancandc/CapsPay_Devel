@@ -16,8 +16,8 @@ Ext.define('CapsPay.view.system.lookuptbl.LookUpTblDetail', {
 		type : 'lookuptblviewmodel'
 	},
 	//added property to get the grid object and form xtype dynamically
-	gridObjXtype : 'customgrid',
-	formObjXtype : 'lookuptblform',
+	gridReference : 'lookupTblGrid',
+	formReference : 'lookupTblform',
 	//End
 	layout : {
 		type : 'border',
@@ -27,7 +27,7 @@ Ext.define('CapsPay.view.system.lookuptbl.LookUpTblDetail', {
 	items : [ {
 		xtype : 'customgrid',
 		region : 'center',
-		reference : 'lookuptblGrid',
+		reference : 'lookupTblGrid',
 		columns : [ {
 			xtype : 'rownumberer',
 			width : 40
@@ -71,7 +71,7 @@ Ext.define('CapsPay.view.system.lookuptbl.LookUpTblDetail', {
 		flex : 1,
 		split : true,
 		listeners : {
-			itemclick : 'onLookUpTblSelect'
+			itemclick : 'onGridRecordSelect'
 		}
 	}, {
 		xtype : 'lookuptblform',
@@ -82,7 +82,7 @@ Ext.define('CapsPay.view.system.lookuptbl.LookUpTblDetail', {
 		collapsible : true,
 		hideCollapseTool : true,
 		header : false,
-		reference : 'lookuptblform'
+		reference : 'lookupTblform'
 	}
 
 	]
