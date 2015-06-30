@@ -100,7 +100,7 @@ Ext.define('CapsPay.view.main.MainModel', {
 			autoLoad: true,
 			proxy: {
 		            type: 'ajax',
-		            url:'CommonController/getLocationList',
+		            url:'commonController/getLocationList',
 		            reader: {
 		                type: 'json',
 		                rootProperty: 'd'
@@ -113,7 +113,7 @@ Ext.define('CapsPay.view.main.MainModel', {
 			autoLoad: true,
 			proxy: {
 		            type: 'ajax',
-		            url:'CommonController/getOfficeList',
+		            url:'commonController/getOfficeList',
 		            reader: {
 		                type: 'json',
 		                rootProperty: 'd'
@@ -126,13 +126,26 @@ Ext.define('CapsPay.view.main.MainModel', {
 			autoLoad: true,
 			proxy: {
 		            type: 'ajax',
-		            url:'CommonController/getWorkStatusListByDistinctStatus',
+		            url:'commonController/getWorkStatusListByDistinctStatus',
 		            reader: {
 		                type: 'json',
 		                rootProperty: 'd'
 		            }
 		        }
-		}
+		},
+		
+		eorList:{
+			model:'CapsPay.model.eor.Eor',
+			 autoLoad: true,
+			 proxy: {
+		            type: 'ajax',
+		            url:'eorController/getEorComboList',
+		            reader: {
+		                type: 'json',
+		                rootProperty: ''
+		            }
+		        }
+		},
 		
 	}
     //TODO - add data, formulas and/or methods to support your view
