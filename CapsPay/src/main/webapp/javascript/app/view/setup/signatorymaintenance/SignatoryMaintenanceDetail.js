@@ -94,10 +94,7 @@ Ext.define('CapsPay.view.setup.signatorymaintenance.SignatoryMaintenanceDetail',
 							store : '{setupSignatoryMaintenance}'
 						},
 						flex : 1,
-						split : true,
-						listeners : {
-							itemclick : 'onGridRecordSelect'
-						}
+						split : true
 					}, {
 						xtype : 'signatorymaintenanceform',
 						url : 'signatoryMaintenanceController/saveOrUpdateSignatoryMaintenance',

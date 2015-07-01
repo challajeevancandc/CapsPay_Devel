@@ -19,10 +19,10 @@ Ext.define('CapsPay.view.setup.paymenttype.PaymentTypeDetail',
 					viewModel : {
 						type : 'setuppaymenttypedetailviewmodel'
 					},
-					// added property to get the grid object and form xtype
+					// added property to get the grid object and form 
 					// dynamically
-					gridObjXtype : 'customgrid',
-					formObjXtype : 'setuppaymenttypeform',
+					gridReference : 'paymentTypeGrid',
+					formReference : 'paymentTypeForm',
 					// End
 					layout : {
 						type : 'border',
@@ -251,10 +251,7 @@ Ext.define('CapsPay.view.setup.paymenttype.PaymentTypeDetail',
 								bind : {
 									store : '{setupPaymentTypeList}'
 								},
-								flex : 1,
-								listeners : {
-									itemclick : 'onPaymentTypeSelect'
-								}
+								flex : 1
 							}, {
 								xtype : 'setuppaymenttypeform',
 								region : 'south',

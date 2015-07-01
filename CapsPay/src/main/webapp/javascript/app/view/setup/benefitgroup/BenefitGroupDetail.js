@@ -158,10 +158,7 @@ Ext.define('CapsPay.view.setup.benefitgroup.BenefitGroupDetail',
 								bind : {
 									store : '{setupBenefitGroupList}'
 								},
-								flex : 1,
-								listeners : {
-									itemclick : 'onGridRecordSelect'
-								}
+								flex : 1
 							}, {
 								xtype : 'setupbenefitgroupform',
 								region : 'south',

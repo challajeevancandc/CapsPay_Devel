@@ -21,7 +21,7 @@ Ext.define('CapsPay.view.setup.signatorymaintenance.SignatoryMaintenanceDetailCo
 		}
 		
 	},
-	
+	//overriding save functionality
 	onSaveBtnClick : function(btn) {
 		this.currentForm = this.lookupReference(this.getView().formReference);
 		var eorCmb = Ext.ComponentQuery.query('#eorListCmbId')[0];
@@ -36,16 +36,4 @@ Ext.define('CapsPay.view.setup.signatorymaintenance.SignatoryMaintenanceDetailCo
 					this.currentForm, formFieldValues, false);
 		}
 	}
-	/*,
-	// Deleting the form
-	onDeleteBtnClick : function(btn) {
-		debugger;
-		this.currentGrid=this.lookupReference(this.getView().gridReference);
-		this.currentForm = this.lookupReference(this.getView().formReference);
-		var eorCmb = Ext.ComponentQuery.query('#eorListCmbId')[0];
-		var formFieldValues = this.currentForm.getValues();
-		formFieldValues.ideor = eorCmb.getValue();
-		this.deleteFormDetails(this.lookupReference(this.getView().gridReference),
-				this.currentForm, formFieldValues);
-	}*/
 });

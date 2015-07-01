@@ -1,0 +1,263 @@
+/**
+ * Admin's setup - Deduction Type form
+ * 
+ * @author kshahu
+ */
+
+Ext.define('CapsPay.view.setup.deductiontypes.DeductionTypeForm', {
+	extend : 'CapsPay.view.common.CustomForm',
+	requires : [ 'CapsPay.view.common.CustomForm' ],
+	xtype : 'setupdeductiontypeform',
+	bodyPadding : '20 10 20 10',
+	autoScroll : true,
+	layout : {
+		type : 'anchor',
+		align : 'stretch',
+		pack : 'start'
+	},
+	defaults : {
+		labelWidth : 130
+	},
+	items : [
+	/* hidden field is used to save the form */
+	{
+		xtype : 'customtextfield',
+		fieldLabel : 'IdDeduction Type',
+		hidden : true,
+		name : 'id',
+		anchor : '70%'
+	}, {
+		xtype : 'customtextfield',
+		fieldLabel : 'UpdateCount',
+		hidden : true,
+		name : 'updateCount',
+		anchor : '70%'
+	},
+	/* eof the hidden field */
+
+	{
+		xtype : 'container',
+		layout : 'column',
+		items : [ {
+			columnWidth : 0.5,
+			xtype : 'container',
+			layout:'vbox',
+			defaults : {
+				labelWidth : 130,
+				width:'100%'
+			},
+			items : [ {
+				xtype : 'customtextfield',
+				fieldLabel : 'Deduction Type',
+				maxWidth : 300,
+				maxLength : 20,
+				allowBlank : false,
+				name : 'deductionType'
+			}, {
+				xtype : 'customtextfield',
+				fieldLabel : 'Short Description',
+				maxWidth : 250,
+				maxLength : 16,
+				allowBlank : false,
+				name : 'shortDescription'
+			}, {
+				xtype : 'customtextfield',
+				fieldLabel : 'Description',
+				maxWidth : 500,
+				maxLength : 50,
+				allowBlank : false,
+				name : 'description'
+			}, {
+				xtype : 'combo',
+				fieldLabel : 'Deduction Class',
+				maxWidth : 300,
+				bind : {
+					store : '{deductionClassList}'
+				},
+				valueField : 'id',
+				displayField : 'value',
+				queryMode : 'local',
+				allowBlank : false,
+				forceSelection : true,
+				name : 'deductionClass'
+			}, {
+				xtype : 'customnumberfield',
+				fieldLabel : 'Calc Rate',
+				maxWidth : 250,
+				maxLength : 16,
+				maxValue : 99999999,
+				decimalPrecision : 2,
+				minValue : 0,
+				name : 'calcRate'
+			}, {
+				xtype : 'combo',
+				fieldLabel : 'Calc On',
+				maxWidth : 300,
+				bind : {
+					store : '{calculatedOnList}'
+				},
+				valueField : 'id',
+				displayField : 'value',
+				queryMode : 'local',
+				name : 'calcOn'
+			}, {
+				xtype : 'combo',
+				fieldLabel : 'Calc By',
+				maxWidth : 400,
+				bind : {
+					store : '{calculatedByList}'
+				},
+				allowBlank : false,
+				forceSelection : true,
+				valueField : 'id',
+				displayField : 'value',
+				queryMode : 'local',
+				name : 'calcBy'
+			}, {
+				xtype : 'combo',
+				fieldLabel : 'Payable Account',
+				maxWidth : 500,
+				bind : {
+					store : '{payableAccountList}'
+				},
+				valueField : 'id',
+				displayField : 'value',
+				queryMode : 'local',
+				name : 'payableAccount'
+			} ]
+		}, {
+			columnWidth : 0.5,
+			xtype : 'container',
+			layout:'vbox',
+			defaults : {
+				labelWidth : 150,
+				maxLength : 16,
+				maxValue : 99999999,
+				decimalPrecision : 2,
+				minValue : 0,
+				width:'100%'
+			},
+			items : [ {
+				xtype : 'customnumberfield',
+				fieldLabel : 'Cap Work Period Amt',
+				maxWidth : 300,
+				name : 'capWorkPeriodAmt'
+			}, {
+				xtype : 'customnumberfield',
+				fieldLabel : 'Cap Check Amt',
+				maxWidth : 300,
+				name : 'capCheckAmt'
+			}, {
+				xtype : 'customnumberfield',
+				fieldLabel : 'Cap Month Amt',
+				maxWidth : 300,
+				name : 'capMonthAmt'
+			}, {
+				xtype : 'customnumberfield',
+				fieldLabel : 'Cap YTD Amt',
+				maxWidth : 300,
+				name : 'capYtdAmt'
+			}, {
+				xtype : 'customnumberfield',
+				fieldLabel : 'Cap Lifetime Amt',
+				maxWidth : 300,
+				name : 'capLifetimeAmt'
+			},
+			{
+				xtype:'tbspacer',
+				height:20
+			},
+			{
+				xtype : 'fieldcontainer',
+				layout : 'hbox',
+				anchor : '100%',
+				defaults : {
+					labelWidth : 110,
+					inputValue : 1,
+					uncheckedValue : 0
+				},
+				items : [ {
+					xtype : 'checkbox',
+					fieldLabel : 'Union Deduction',
+					width : '50%',
+					maxWidth : 160,
+					name : 'isUnionDeduction'
+				}, {
+					xtype : 'checkbox',
+					fieldLabel : 'DGA Employee Pension',
+					width : '50%',
+					maxWidth : 300,
+					margin : '0 0 0 10',
+					labelWidth : 150,
+					name : 'isDGAEPension'
+				} ]
+			}, {
+				xtype : 'fieldcontainer',
+				layout : 'hbox',
+				anchor : '100%',
+				defaults : {
+					labelWidth : 110,
+					inputValue : 1,
+					uncheckedValue : 0
+				},
+				items : [ {
+					xtype : 'checkbox',
+					fieldLabel : 'Billable Deduction',
+					width : '50%',
+					maxWidth : 160,
+					name : 'isBillableDeduction'
+				}, {
+					xtype : 'checkbox',
+					fieldLabel : 'Allow for Batch',
+					width : '50%',
+					margin : '0 0 0 10',
+					maxWidth : 200,
+					labelWidth : 150,
+					name : 'isAllowForBatch'
+				} ]
+			}, {
+				xtype : 'fieldcontainer',
+				layout : 'hbox',
+				anchor : '100%',
+				defaults : {
+					labelWidth : 110,
+					inputValue : 1,
+					uncheckedValue : 0
+				},
+				items : [ {
+					xtype : 'checkbox',
+					fieldLabel : 'Allow for TC',
+					width : '50%',
+					maxWidth : 160,
+					name : 'isAllowForTc'
+				} ]
+			} ]
+		} ]
+	}, {
+		xtype : 'tbspacer',
+		height : 20,
+		anchor : '100%'
+	}, {
+		xtype : 'fieldcontainer',
+		layout : 'hbox',
+		anchor : '80%',
+		items : [ {
+			xtype : 'displayfield',
+			fieldLabel : 'Last updated By',
+			name : 'updateUser'
+		}, {
+			xtype : 'tbspacer',
+			width : '2%'
+		}, {
+			xtype : 'label',
+			text : ' @ '
+		}, {
+			xtype : 'tbspacer',
+			width : '2%'
+		}, {
+			xtype : 'displayfield',
+			fieldLabel : '',
+			name : 'updateDatetime'
+		} ]
+	} ]
+});

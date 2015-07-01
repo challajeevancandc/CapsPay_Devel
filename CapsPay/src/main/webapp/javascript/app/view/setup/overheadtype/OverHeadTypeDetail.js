@@ -81,10 +81,7 @@ Ext.define('CapsPay.view.setup.overheadtype.OverHeadTypeDetail',
 								bind : {
 									store : '{setupOverheadTypeList}'
 								},
-								flex : 1,
-								listeners : {
-									itemclick : 'onGridRecordSelect'
-								}
+								flex : 1
 							}, {
 								xtype : 'setupoverheadtypeform',
 								region : 'south',
