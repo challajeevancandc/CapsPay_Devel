@@ -71,7 +71,7 @@
 	{'text':"W/C Group Details",'leaf':true,'iconCls':"table-icon",'xtype':'setup-wcgroupdetails'},
 	{'text':"W/C Code",'leaf':true,'iconCls':"table-icon",'xtype':'setup-wccodedetail'},
 	{'text':"Fee Type",'leaf':true,'iconCls':"table-icon"},
-	{'text':"Deduction Types",'leaf':true,'iconCls':"table-icon"},
+	{'text':"Deduction Types",'leaf':true,'iconCls':"table-icon",'xtype':'setup-deductiontypedetail'},
 	{'text':"Deduction Limits",'leaf':true,'iconCls':"table-icon",'xtype':'setup-deductionlimitdetail'},
 	{'text':"Payment Type",'leaf':true,'iconCls':"table-icon",'xtype':'setup-paymenttypedetail'},
 	{'text':"FUTA Credit Reduction",'leaf':true,'iconCls':"table-icon",'xtype':'setup-futacreditreductiondetail'},
