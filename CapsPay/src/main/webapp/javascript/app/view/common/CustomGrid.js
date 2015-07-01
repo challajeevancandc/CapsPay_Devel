@@ -41,6 +41,9 @@ Ext.define('CapsPay.view.common.CustomGrid', {
 	viewConfig : {
 		loadMask : true
 	},
+	listeners : {
+		itemclick : 'onGridRecordSelect'
+	},
 	initComponent : function() {
 		var me = this; // here me denotes the grid object
 		me.plugins=[];
