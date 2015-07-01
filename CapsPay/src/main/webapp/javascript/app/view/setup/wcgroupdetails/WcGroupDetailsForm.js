@@ -67,7 +67,7 @@ Ext.define('CapsPay.view.setup.wcgroupdetails.WcGroupDetailsForm', {
 			xtype : 'displayfield',
 			fieldLabel : 'Description',
 			reference : 'wcCodeDescription',
-			margin:'0 0 0 20',
+			margin : '0 0 0 20',
 			name : 'description'
 		} ]
 	}, {
@@ -88,7 +88,7 @@ Ext.define('CapsPay.view.setup.wcgroupdetails.WcGroupDetailsForm', {
 		}, {
 			xtype : 'checkbox',
 			fieldLabel : 'Based on Hours',
-			margin:'0 0 0 20',
+			margin : '0 0 0 20',
 			inputValue : 1,
 			uncheckedValue : 0,
 			name : 'basedOnHours'
@@ -114,7 +114,7 @@ Ext.define('CapsPay.view.setup.wcgroupdetails.WcGroupDetailsForm', {
 		}, {
 			xtype : 'checkbox',
 			fieldLabel : 'Exclude Corps',
-			margin:'0 0 0 20',
+			margin : '0 0 0 20',
 			inputValue : 1,
 			uncheckedValue : 0,
 			name : 'excludeCorps'
@@ -129,22 +129,28 @@ Ext.define('CapsPay.view.setup.wcgroupdetails.WcGroupDetailsForm', {
 		width : '40%',
 		name : 'limit'
 	}, {
-		xtype : 'fieldcontainer',
+		xtype : 'container',
 		layout : 'hbox',
-		anchor : '80%',
+		padding : '5 5 0 0',
+		// anchor : '80%',
 		items : [ {
 			xtype : 'displayfield',
-			fieldLabel : 'Last updated By',
+			fieldLabel : 'Last updated By'
+		}, {
+			xtype : 'tbspacer',
+			width : 5
+		}, {
+			xtype : 'displayfield',
 			name : 'updateUser'
 		}, {
 			xtype : 'tbspacer',
-			width : '2%'
+			width : 50
 		}, {
 			xtype : 'label',
 			text : ' @ '
 		}, {
 			xtype : 'tbspacer',
-			width : '2%'
+			width : 5
 		}, {
 			xtype : 'displayfield',
 			fieldLabel : '',

@@ -39,8 +39,7 @@ Ext.define('CapsPay.view.setup.diskformat.DiskFormatForm', {
 		labelWidth : 180,
 		name : 'deleted',
 		anchor : '70%'
-	},
-	{
+	}, {
 		xtype : 'customtextfield',
 		fieldLabel : 'amCustomerNumber',
 		hidden : true,
@@ -55,26 +54,32 @@ Ext.define('CapsPay.view.setup.diskformat.DiskFormatForm', {
 		allowBlank : false,
 		labelWidth : 100,
 		anchor : '70%',
-		maxLength:20,
+		maxLength : 20,
 		maxWidth : 300,
 		name : 'diskFormat'
 	}, {
-		xtype : 'fieldcontainer',
+		xtype : 'container',
 		layout : 'hbox',
-		anchor : '80%',
+		padding : '5 5 0 0',
+		// anchor : '80%',
 		items : [ {
 			xtype : 'displayfield',
-			fieldLabel : 'Last updated By',
+			fieldLabel : 'Last updated By'
+		}, {
+			xtype : 'tbspacer',
+			width : 5
+		}, {
+			xtype : 'displayfield',
 			name : 'updateUser'
 		}, {
 			xtype : 'tbspacer',
-			width : '2%'
+			width : 50
 		}, {
 			xtype : 'label',
 			text : ' @ '
 		}, {
 			xtype : 'tbspacer',
-			width : '2%'
+			width : 5
 		}, {
 			xtype : 'displayfield',
 			fieldLabel : '',

@@ -55,9 +55,9 @@ Ext.define('CapsPay.view.setup.contractunions.ContractUnionForm', {
 			items : [ {
 				xtype : 'combo',
 				fieldLabel : 'Union Local',
-				/*bind : {
-					store : '{unionLocalsList}'
-				},*/
+				/*
+				 * bind : { store : '{unionLocalsList}' },
+				 */
 				valueField : 'id',
 				displayField : 'value',
 				queryMode : 'local',
@@ -92,9 +92,9 @@ Ext.define('CapsPay.view.setup.contractunions.ContractUnionForm', {
 			}, {
 				xtype : 'combo',
 				fieldLabel : 'For copy Only,union to copy to:',
-				/*bind : {
-					store : '{contractsList}'
-				},*/
+				/*
+				 * bind : { store : '{contractsList}' },
+				 */
 				valueField : 'id',
 				displayField : 'value',
 				queryMode : 'local',
@@ -102,22 +102,28 @@ Ext.define('CapsPay.view.setup.contractunions.ContractUnionForm', {
 			} ]
 		} ]
 	}, {
-		xtype : 'fieldcontainer',
+		xtype : 'container',
 		layout : 'hbox',
-		anchor : '80%',
+		padding : '5 5 0 0',
+		// anchor : '80%',
 		items : [ {
 			xtype : 'displayfield',
-			fieldLabel : 'Last updated By',
+			fieldLabel : 'Last updated By'
+		}, {
+			xtype : 'tbspacer',
+			width : 5
+		}, {
+			xtype : 'displayfield',
 			name : 'updateUser'
 		}, {
 			xtype : 'tbspacer',
-			width : '2%'
+			width : 50
 		}, {
 			xtype : 'label',
 			text : ' @ '
 		}, {
 			xtype : 'tbspacer',
-			width : '2%'
+			width : 5
 		}, {
 			xtype : 'displayfield',
 			fieldLabel : '',

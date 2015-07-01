@@ -374,24 +374,29 @@ Ext.define('CapsPay.view.system.trackingkeysets.TrackingKeySetForm',{
 			items : [ {
 				xtype : 'displayfield',
 				fieldLabel : 'Last updated By'
-			},{
+			},
+			{
+				xtype : 'tbspacer',
+				width : 5
+			}, 
+			{
 				xtype : 'displayfield',
 				name : 'updateUser'
 			},
 			{
 				xtype : 'tbspacer',
-				width : 80
+				width : 50
 			}, 
 			{
 				xtype : 'label',
 				text : ' @ '
 			}, {
 				xtype : 'tbspacer',
-				width : 2
+				width : 5
 			}, {
 				xtype : 'displayfield',
 				fieldLabel : '',
-				name : 'updateDateTime'
+				name : 'updateDatetime'
 			} ]
 		}
 		]

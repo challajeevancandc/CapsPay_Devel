@@ -21,8 +21,8 @@ Ext.define('CapsPay.view.setup.overheadtype.OverHeadTypeDetail',
 					},
 					// added property to get the grid object and form xtype
 					// dynamically
-					gridObjXtype : 'customgrid',
-					formObjXtype : 'setupoverheadtypeform',
+					gridReference : 'overheadTypeGrid',
+					formReference : 'overheadTypeForm',
 					// End
 					layout : {
 						type : 'border',
@@ -79,22 +79,22 @@ Ext.define('CapsPay.view.setup.overheadtype.OverHeadTypeDetail',
 											dataIndex : 'updateCount'
 										} ],
 								bind : {
-									store : '{setupOverHeadTypeList}'
+									store : '{setupOverheadTypeList}'
 								},
 								flex : 1,
 								listeners : {
-									itemclick : 'onOverHeadTypeSelect'
+									itemclick : 'onGridRecordSelect'
 								}
 							}, {
 								xtype : 'setupoverheadtypeform',
 								region : 'south',
-								url : '',
+								url : 'overheadTypeController/saveOrUpdateOverheadType',
 								flex : 1,
 								split : true,
 								collapsible : true,
 								hideCollapseTool : true,
 								header : false,
 								isCopyBtn : false,
-								reference : 'setupoverheadtypeform'
+								reference : 'overheadTypeForm'
 							} ]
 				});

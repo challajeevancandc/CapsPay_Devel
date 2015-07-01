@@ -71,27 +71,38 @@ Ext.define('CapsPay.view.system.systemprinters.SystemPrinterForm',{
 						},
 	    	          ]
 	       },
- 	       {
-				xtype : 'fieldcontainer',
-				layout : 'hbox',
-				anchor : '80%',
-				items : [ {
-					xtype : 'displayfield',
-					fieldLabel : 'Update Userid',
-					name : 'updateUserid'
-				}, {
-					xtype : 'tbspacer',
-					width : '2%'
-				},
-		
-				{
-					xtype : 'tbspacer',
-					width : '10%'
-				}, {
-					xtype : 'displayfield',
-					fieldLabel : 'Update Date',
-					name : 'updateDatetime'
-				} ]
- 	       }
+	       {
+   			xtype : 'container',
+   			layout : 'hbox',
+   			padding : '5 5 0 0',
+//   			anchor : '80%',
+   			items : [ {
+   				xtype : 'displayfield',
+   				fieldLabel : 'Last updated By'
+   			},
+   			{
+   				xtype : 'tbspacer',
+   				width : 5
+   			}, 
+   			{
+   				xtype : 'displayfield',
+   				name : 'updateUser'
+   			},
+   			{
+   				xtype : 'tbspacer',
+   				width : 50
+   			}, 
+   			{
+   				xtype : 'label',
+   				text : ' @ '
+   			}, {
+   				xtype : 'tbspacer',
+   				width : 5
+   			}, {
+   				xtype : 'displayfield',
+   				fieldLabel : '',
+   				name : 'updateDatetime'
+   			} ]
+   		}
 	       ]
 });

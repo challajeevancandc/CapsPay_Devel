@@ -48,7 +48,7 @@ Ext.define('CapsPay.view.setup.productline.ProductLineForm', {
 		labelWidth : 100,
 		anchor : '70%',
 		maxWidth : 200,
-		maxLength:10,
+		maxLength : 10,
 		name : 'productLine'
 	}, {
 		xtype : 'customtextfield',
@@ -63,7 +63,7 @@ Ext.define('CapsPay.view.setup.productline.ProductLineForm', {
 		fieldLabel : 'Status',
 		maxWidth : 150,
 		labelWidth : 100,
-		maxLength:1,
+		maxLength : 1,
 		anchor : '70%',
 		name : 'status'
 	}, {
@@ -71,26 +71,32 @@ Ext.define('CapsPay.view.setup.productline.ProductLineForm', {
 		fieldLabel : 'Acct Mask',
 		maxWidth : 300,
 		labelWidth : 100,
-		maxLength:30,
+		maxLength : 30,
 		anchor : '70%',
 		name : 'acctMask'
 	}, {
-		xtype : 'fieldcontainer',
+		xtype : 'container',
 		layout : 'hbox',
-		anchor : '80%',
+		padding : '5 5 0 0',
+		// anchor : '80%',
 		items : [ {
 			xtype : 'displayfield',
-			fieldLabel : 'Last updated By',
+			fieldLabel : 'Last updated By'
+		}, {
+			xtype : 'tbspacer',
+			width : 5
+		}, {
+			xtype : 'displayfield',
 			name : 'updateUser'
 		}, {
 			xtype : 'tbspacer',
-			width : '2%'
+			width : 50
 		}, {
 			xtype : 'label',
 			text : ' @ '
 		}, {
 			xtype : 'tbspacer',
-			width : '2%'
+			width : 5
 		}, {
 			xtype : 'displayfield',
 			fieldLabel : '',

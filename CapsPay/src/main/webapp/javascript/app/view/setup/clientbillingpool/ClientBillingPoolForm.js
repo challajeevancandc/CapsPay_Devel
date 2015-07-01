@@ -1,5 +1,5 @@
 /**
- * setup - Client Billing Pool form 
+ * setup - Client Billing Pool form
  * 
  * @author kshahu
  */
@@ -66,7 +66,7 @@ Ext.define('CapsPay.view.setup.clientbillingpool.ClientBillingPoolForm', {
 	}, {
 		xtype : 'container',
 		anchor : '100%',
-		maxHeight:200,
+		maxHeight : 200,
 		layout : {
 			type : 'hbox',
 			pack : 'start'
@@ -78,22 +78,20 @@ Ext.define('CapsPay.view.setup.clientbillingpool.ClientBillingPoolForm', {
 			title : 'Subscribed Clients',
 			iconCls : 'app-icon',
 			maxWidth : 350,
-			height:200,
-			autoScroll:true,
+			height : 200,
+			autoScroll : true,
 			width : '40%',
 			columns : [ {
 				text : 'Subscribed Clients',
 				flex : 1,
 				dataIndex : 'subscribedClient'
 			} ]
-		},
-		{
-			xtype:'panel',
-			height:200,
-			cls:'buttonVerticalAlign',
-			border:false,
-			items:[
-			{
+		}, {
+			xtype : 'panel',
+			height : 200,
+			cls : 'buttonVerticalAlign',
+			border : false,
+			items : [ {
 				xtype : 'button',
 				width : 30,
 				margin : '0 0 0 10',
@@ -103,10 +101,9 @@ Ext.define('CapsPay.view.setup.clientbillingpool.ClientBillingPoolForm', {
 				width : 30,
 				margin : '0 0 0 10',
 				iconCls : 'rightarrow-icon'
-			}
-			   ]
-					},
-		
+			} ]
+		},
+
 		{
 			xtype : 'grid',
 			hideHeaders : true,
@@ -114,8 +111,8 @@ Ext.define('CapsPay.view.setup.clientbillingpool.ClientBillingPoolForm', {
 			title : 'Unsubscribed Clients',
 			iconCls : 'app-icon',
 			maxWidth : 350,
-			height:200,
-			autoScroll:true,
+			height : 200,
+			autoScroll : true,
 			margin : '0 0 0 10',
 			width : '40%',
 			columns : [ {
@@ -125,22 +122,28 @@ Ext.define('CapsPay.view.setup.clientbillingpool.ClientBillingPoolForm', {
 			} ]
 		} ]
 	}, {
-		xtype : 'fieldcontainer',
+		xtype : 'container',
 		layout : 'hbox',
-		anchor : '80%',
+		padding : '5 5 0 0',
+		// anchor : '80%',
 		items : [ {
 			xtype : 'displayfield',
-			fieldLabel : 'Last updated By',
+			fieldLabel : 'Last updated By'
+		}, {
+			xtype : 'tbspacer',
+			width : 5
+		}, {
+			xtype : 'displayfield',
 			name : 'updateUser'
 		}, {
 			xtype : 'tbspacer',
-			width : '2%'
+			width : 50
 		}, {
 			xtype : 'label',
 			text : ' @ '
 		}, {
 			xtype : 'tbspacer',
-			width : '2%'
+			width : 5
 		}, {
 			xtype : 'displayfield',
 			fieldLabel : '',

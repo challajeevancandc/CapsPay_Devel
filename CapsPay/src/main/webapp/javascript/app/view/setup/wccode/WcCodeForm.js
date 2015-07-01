@@ -45,7 +45,7 @@ Ext.define('CapsPay.view.setup.wccode.WcCodeForm', {
 		fieldLabel : 'Wc Code',
 		allowBlank : false,
 		anchor : '70%',
-		maxLength:10,
+		maxLength : 10,
 		maxWidth : 200,
 		name : 'wcCode'
 	}, {
@@ -54,25 +54,31 @@ Ext.define('CapsPay.view.setup.wccode.WcCodeForm', {
 		allowBlank : false,
 		anchor : '70%',
 		maxWidth : 400,
-		maxLength:60,
+		maxLength : 60,
 		name : 'description'
 	}, {
-		xtype : 'fieldcontainer',
+		xtype : 'container',
 		layout : 'hbox',
-		anchor : '80%',
+		padding : '5 5 0 0',
+		// anchor : '80%',
 		items : [ {
 			xtype : 'displayfield',
-			fieldLabel : 'Last updated By',
+			fieldLabel : 'Last updated By'
+		}, {
+			xtype : 'tbspacer',
+			width : 5
+		}, {
+			xtype : 'displayfield',
 			name : 'updateUser'
 		}, {
 			xtype : 'tbspacer',
-			width : '2%'
+			width : 50
 		}, {
 			xtype : 'label',
 			text : ' @ '
 		}, {
 			xtype : 'tbspacer',
-			width : '2%'
+			width : 5
 		}, {
 			xtype : 'displayfield',
 			fieldLabel : '',

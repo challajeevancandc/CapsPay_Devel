@@ -107,5 +107,39 @@ Ext.define('CapsPay.view.system.expdefinitions.ExpDefinitionForm', {
 			maxLength : 9,
 			name : 'ContractScaleRate'
 		} ]
-	} ]
+	},
+	{
+		xtype : 'container',
+		layout : 'hbox',
+		padding : '5 5 0 0',
+//		anchor : '80%',
+		items : [ {
+			xtype : 'displayfield',
+			fieldLabel : 'Last updated By'
+		},
+		{
+			xtype : 'tbspacer',
+			width : 5
+		}, 
+		{
+			xtype : 'displayfield',
+			name : 'updateUser'
+		},
+		{
+			xtype : 'tbspacer',
+			width : 50
+		}, 
+		{
+			xtype : 'label',
+			text : ' @ '
+		}, {
+			xtype : 'tbspacer',
+			width : 5
+		}, {
+			xtype : 'displayfield',
+			fieldLabel : '',
+			name : 'updateDatetime'
+		} ]
+	}
+	]
 });

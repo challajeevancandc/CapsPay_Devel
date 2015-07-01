@@ -16,8 +16,7 @@ Ext.define('CapsPay.view.setup.overheadtype.OverHeadTypeForm', {
 		pack : 'start'
 	},
 	defaults : {
-		labelWidth : 100,
-		allowBlank : false,
+		labelWidth : 100
 	},
 	items : [
 	/* hidden field is used to save the form */
@@ -40,32 +39,40 @@ Ext.define('CapsPay.view.setup.overheadtype.OverHeadTypeForm', {
 		fieldLabel : 'Overhead Type',
 		anchor : '70%',
 		maxWidth : 300,
-		maxLength:10,
+		maxLength : 10,
+		allowBlank : false,
 		name : 'overheadType'
 	}, {
 		xtype : 'customtextfield',
 		fieldLabel : 'Description',
 		anchor : '70%',
+		allowBlank : false,
 		maxLength : 40,
 		maxWidth : 500,
 		name : 'description'
 	}, {
-		xtype : 'fieldcontainer',
+		xtype : 'container',
 		layout : 'hbox',
-		anchor : '80%',
+		padding : '5 5 0 0',
+		// anchor : '80%',
 		items : [ {
 			xtype : 'displayfield',
-			fieldLabel : 'Last updated By',
+			fieldLabel : 'Last updated By'
+		}, {
+			xtype : 'tbspacer',
+			width : 5
+		}, {
+			xtype : 'displayfield',
 			name : 'updateUser'
 		}, {
 			xtype : 'tbspacer',
-			width : '2%'
+			width : 50
 		}, {
 			xtype : 'label',
 			text : ' @ '
 		}, {
 			xtype : 'tbspacer',
-			width : '2%'
+			width : 5
 		}, {
 			xtype : 'displayfield',
 			fieldLabel : '',

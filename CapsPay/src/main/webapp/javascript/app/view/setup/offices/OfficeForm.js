@@ -1,5 +1,6 @@
 /**
  * This is office form
+ * 
  * @author kshahu
  */
 
@@ -17,7 +18,7 @@ Ext.define('CapsPay.view.setup.offices.OfficeForm', {
 		labelWidth : 150
 	},
 	items : [
-	/*hidden field is used to save/update/delete the form*/
+	/* hidden field is used to save/update/delete the form */
 	{
 		fieldLabel : 'IdOffice',
 		anchor : '30%',
@@ -36,7 +37,7 @@ Ext.define('CapsPay.view.setup.offices.OfficeForm', {
 		hidden : true,
 		name : 'updateCount'
 	},
-	/*end hidden field*/
+	/* end hidden field */
 	{
 		fieldLabel : 'Abrev',
 		anchor : '30%',
@@ -91,8 +92,9 @@ Ext.define('CapsPay.view.setup.offices.OfficeForm', {
 				name : 'state'
 			}, {
 				xtype : 'numberfield',
-				minValue : 0, //prevents negative numbers
-				// Remove spinner buttons, and arrow key and mouse wheel listeners
+				minValue : 0, // prevents negative numbers
+				// Remove spinner buttons, and arrow key and mouse wheel
+				// listeners
 				hideTrigger : true,
 				keyNavEnabled : false,
 				mouseWheelEnabled : false,
@@ -117,7 +119,7 @@ Ext.define('CapsPay.view.setup.offices.OfficeForm', {
 			xtype : 'container',
 			layout : {
 				type : 'anchor',
-				//align:'stretch',
+				// align:'stretch',
 				pack : 'start'
 			},
 			margin : '0 0 0 10',
@@ -156,6 +158,34 @@ Ext.define('CapsPay.view.setup.offices.OfficeForm', {
 		maxLength : 255,
 		anchor : '60%',
 		name : 'checkMemo'
+	}, {
+		xtype : 'container',
+		layout : 'hbox',
+		padding : '5 5 0 0',
+		// anchor : '80%',
+		items : [ {
+			xtype : 'displayfield',
+			fieldLabel : 'Last updated By'
+		}, {
+			xtype : 'tbspacer',
+			width : 5
+		}, {
+			xtype : 'displayfield',
+			name : 'updateUser'
+		}, {
+			xtype : 'tbspacer',
+			width : 50
+		}, {
+			xtype : 'label',
+			text : ' @ '
+		}, {
+			xtype : 'tbspacer',
+			width : 5
+		}, {
+			xtype : 'displayfield',
+			fieldLabel : '',
+			name : 'updateDatetime'
+		} ]
 	}
 
 	]

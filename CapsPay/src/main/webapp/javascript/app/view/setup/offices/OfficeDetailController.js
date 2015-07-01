@@ -10,6 +10,7 @@ Ext.define('CapsPay.view.setup.offices.OfficeDetailController', {
 	alias : 'controller.setupofficeviewctrl',
 	onOfficeSelect : function(view, selectedRecord, item, index, event) {
 		if (selectedRecord != undefined) {
+			debugger;
 			//Getting the form Object
 			var officeForm = this.lookupReference('officeform');
 			officeForm.loadRecord(selectedRecord);

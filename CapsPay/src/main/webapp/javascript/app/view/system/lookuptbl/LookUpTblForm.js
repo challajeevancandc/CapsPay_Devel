@@ -1,4 +1,4 @@
-/**
+''/**
  * this is the lookup table form of detail view
  * @author kshahu
  */
@@ -57,7 +57,40 @@ Ext.define('CapsPay.view.system.lookuptbl.LookUpTblForm',{
             	maxLength:255,
             	anchor:'40%',
             	name:'description'
-            }
+            },
+            {
+    			xtype : 'container',
+    			layout : 'hbox',
+    			padding : '5 5 0 0',
+//    			anchor : '80%',
+    			items : [ {
+    				xtype : 'displayfield',
+    				fieldLabel : 'Last updated By'
+    			},
+    			{
+    				xtype : 'tbspacer',
+    				width : 5
+    			}, 
+    			{
+    				xtype : 'displayfield',
+    				name : 'updateUser'
+    			},
+    			{
+    				xtype : 'tbspacer',
+    				width : 50
+    			}, 
+    			{
+    				xtype : 'label',
+    				text : ' @ '
+    			}, {
+    				xtype : 'tbspacer',
+    				width : 5
+    			}, {
+    				xtype : 'displayfield',
+    				fieldLabel : '',
+    				name : 'updateDatetime'
+    			} ]
+    		}
             
             ]
 	

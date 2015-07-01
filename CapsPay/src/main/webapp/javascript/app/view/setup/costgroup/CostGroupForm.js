@@ -15,8 +15,8 @@ Ext.define('CapsPay.view.setup.costgroup.CostGroupForm', {
 		align : 'stretch',
 		pack : 'start'
 	},
-	defaults:{
-		labelWidth:100
+	defaults : {
+		labelWidth : 100
 	},
 	items : [
 	/* hidden field is used to save the form */
@@ -38,8 +38,7 @@ Ext.define('CapsPay.view.setup.costgroup.CostGroupForm', {
 		hidden : true,
 		name : 'deleted',
 		anchor : '70%'
-	},
-	{
+	}, {
 		xtype : 'customtextfield',
 		fieldLabel : 'IdEor',
 		hidden : true,
@@ -53,7 +52,7 @@ Ext.define('CapsPay.view.setup.costgroup.CostGroupForm', {
 		allowBlank : false,
 		anchor : '70%',
 		maxWidth : 200,
-		maxLength:10,
+		maxLength : 10,
 		name : 'costGroup'
 	}, {
 		xtype : 'customtextfield',
@@ -62,33 +61,39 @@ Ext.define('CapsPay.view.setup.costgroup.CostGroupForm', {
 		maxWidth : 500,
 		allowBlank : false,
 		anchor : '70%',
-		maxLength:40,
+		maxLength : 40,
 		name : 'description'
 	}, {
 		xtype : 'customtextfield',
 		fieldLabel : 'Acct Type',
 		maxWidth : 200,
 		anchor : '70%',
-		maxLength:10,
-		allowBlank:false,
+		maxLength : 10,
+		allowBlank : false,
 		name : 'acctType'
-	},  {
-		xtype : 'fieldcontainer',
+	}, {
+		xtype : 'container',
 		layout : 'hbox',
-		anchor : '80%',
+		padding : '5 5 0 0',
+		// anchor : '80%',
 		items : [ {
 			xtype : 'displayfield',
-			fieldLabel : 'Last updated By',
+			fieldLabel : 'Last updated By'
+		}, {
+			xtype : 'tbspacer',
+			width : 5
+		}, {
+			xtype : 'displayfield',
 			name : 'updateUser'
 		}, {
 			xtype : 'tbspacer',
-			width : '2%'
+			width : 50
 		}, {
 			xtype : 'label',
 			text : ' @ '
 		}, {
 			xtype : 'tbspacer',
-			width : '2%'
+			width : 5
 		}, {
 			xtype : 'displayfield',
 			fieldLabel : '',

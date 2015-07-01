@@ -12,9 +12,34 @@ Ext.define('CapsPay.view.setup.overheadtype.OverHeadTypeDetailController',
 					 * this mixin provides the save/delete/update/clear/refresh
 					 * functionality on respective button click
 					 */
-					// mixins : [ 'CapsPay.util.CommonToolbarFn' ],
 					mixins : [ 'CapsPay.util.CommonToolbarFunction' ],
-					// initialization of view controller
+					
+					initViewModel:function(viewModel){
+						var store=viewModel.getStore('setupOverheadTypeList');
+						var eorCmb=Ext.ComponentQuery.query('#eorListCmbId')[0];
+						if(eorCmb){
+							store.getProxy().setExtraParams({'ideor':eorCmb.getValue()});
+							store.load();
+						}
+						
+					},
+					
+					onSaveBtnClick : function(btn) {
+						debugger;
+						this.currentForm = this.lookupReference(this.getView().formReference);
+						var eorCmb = Ext.ComponentQuery.query('#eorListCmbId')[0];
+						var formFieldValues = this.currentForm.getValues();
+						formFieldValues.ideor = eorCmb.getValue();
+						//Mixin - function to save the form
+						if (formFieldValues.id != null && formFieldValues.id != '') { // update the record
+							this.saveFormDetails(this.lookupReference(this.getView().gridReference),
+									this.currentForm, formFieldValues, true);
+						} else { // new record saving
+							this.saveFormDetails(this.lookupReference(this.getView().gridReference),
+									this.currentForm, formFieldValues, false);
+						}
+					}
+					/*// initialization of view controller
 					init : function(view) {
 						// Getting the form reference
 						this.currentForm = this.lookupReference('setupoverheadtypeform');
@@ -63,7 +88,7 @@ Ext.define('CapsPay.view.setup.overheadtype.OverHeadTypeDetailController',
 							// buttons like save/delete/duplicate
 							this.enableButtonsOnRecordSelection(this.currentForm);
 						}
-					}
+					}*/
 
 				/*
 				 * onOverHeadTypeSelect : function(view, selectedRecord,

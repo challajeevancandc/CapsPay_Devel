@@ -11,13 +11,13 @@ Ext.define('CapsPay.view.setup.overheadtype.OverHeadTypeDetailModel',
 					alias : 'viewmodel.setupoverheadtypedetailviewmodel',
 					stores : {
 						/* Over Head Type store declaration */
-						setupOverHeadTypeList : {
+						setupOverheadTypeList : {
 							model : 'CapsPay.model.setup.OverHeadType',
 							autoLoad : false,
 							autoDestroy : true,
 							proxy : {
 								type : 'ajax',
-								url : 'overheadTypeController/getOverHeadTypeList',
+								url : 'overheadTypeController/getOverheadTypeList',
 								reader : {
 									type : 'json',
 									rootProperty : ''

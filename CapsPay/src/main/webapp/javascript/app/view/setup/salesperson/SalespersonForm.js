@@ -1,5 +1,6 @@
 /**
  * This is salesperson form
+ * 
  * @author svangara
  */
 
@@ -17,7 +18,7 @@ Ext.define('CapsPay.view.setup.salesperson.SalespersonForm', {
 		labelWidth : 130
 	},
 	items : [
-	/*hidden field is used to save/update/delete the form*/
+	/* hidden field is used to save/update/delete the form */
 	{
 		fieldLabel : 'idsalesperson',
 		anchor : '30%',
@@ -36,13 +37,13 @@ Ext.define('CapsPay.view.setup.salesperson.SalespersonForm', {
 		hidden : true,
 		name : 'updateCount'
 	},
-	/*end hidden field*/
+	/* end hidden field */
 	{
 		fieldLabel : 'Salesperson Code',
 		anchor : '25%',
 		allowBlank : false,
-		minWidth:100,
-//		maxWidth:300,
+		minWidth : 100,
+		// maxWidth:300,
 		maxLength : 10,
 		name : 'salespersonCode'
 	}, {
@@ -52,34 +53,34 @@ Ext.define('CapsPay.view.setup.salesperson.SalespersonForm', {
 		allowBlank : false,
 		name : 'name'
 	}, {
-		xtype:'checkbox',
+		xtype : 'checkbox',
 		fieldLabel : 'Active',
 		inputValue : 1,
 		uncheckedValue : 0,
 		name : 'isActive'
-	},
-	{
+	}, {
 		xtype : 'container',
 		layout : 'hbox',
 		padding : '5 5 0 0',
-//		anchor : '80%',
+		// anchor : '80%',
 		items : [ {
 			xtype : 'displayfield',
 			fieldLabel : 'Last updated By'
-		},{
+		}, {
+			xtype : 'tbspacer',
+			width : 5
+		}, {
 			xtype : 'displayfield',
 			name : 'updateUser'
-		},
-		{
+		}, {
 			xtype : 'tbspacer',
-			width : 80
-		}, 
-		{
+			width : 50
+		}, {
 			xtype : 'label',
 			text : ' @ '
 		}, {
 			xtype : 'tbspacer',
-			width : 2
+			width : 5
 		}, {
 			xtype : 'displayfield',
 			fieldLabel : '',

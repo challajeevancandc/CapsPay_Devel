@@ -38,8 +38,7 @@ Ext.define('CapsPay.view.setup.categorytype.CategoryTypeForm', {
 		hidden : true,
 		name : 'deleted',
 		anchor : '70%'
-	},
-	{
+	}, {
 		xtype : 'customtextfield',
 		fieldLabel : 'ideor',
 		hidden : true,
@@ -52,7 +51,7 @@ Ext.define('CapsPay.view.setup.categorytype.CategoryTypeForm', {
 		fieldLabel : 'Category Type',
 		allowBlank : false,
 		anchor : '70%',
-		maxLength:10,
+		maxLength : 10,
 		maxWidth : 200,
 		name : 'catType'
 	}, {
@@ -61,25 +60,31 @@ Ext.define('CapsPay.view.setup.categorytype.CategoryTypeForm', {
 		allowBlank : false,
 		anchor : '70%',
 		maxWidth : 400,
-		maxLength:40,
+		maxLength : 40,
 		name : 'description'
 	}, {
-		xtype : 'fieldcontainer',
+		xtype : 'container',
 		layout : 'hbox',
-		anchor : '80%',
+		padding : '5 5 0 0',
+		// anchor : '80%',
 		items : [ {
 			xtype : 'displayfield',
-			fieldLabel : 'Last updated By',
+			fieldLabel : 'Last updated By'
+		}, {
+			xtype : 'tbspacer',
+			width : 5
+		}, {
+			xtype : 'displayfield',
 			name : 'updateUser'
 		}, {
 			xtype : 'tbspacer',
-			width : '2%'
+			width : 50
 		}, {
 			xtype : 'label',
 			text : ' @ '
 		}, {
 			xtype : 'tbspacer',
-			width : '2%'
+			width : 5
 		}, {
 			xtype : 'displayfield',
 			fieldLabel : '',

@@ -54,23 +54,34 @@ Ext.define('CapsPay.view.system.wctypes.WcTypeForm',{
 		anchor : '55%',
 		//	    	   maxLength:45,
 		name : 'description'
-	}, {
-		xtype : 'fieldcontainer',
+	}, 
+	{
+		xtype : 'container',
 		layout : 'hbox',
-		anchor : '80%',
+		padding : '5 5 0 0',
+//		anchor : '80%',
 		items : [ {
 			xtype : 'displayfield',
-			fieldLabel : 'Last updated By',
-			name : 'updateUser'
-		}, {
+			fieldLabel : 'Last updated By'
+		},
+		{
 			xtype : 'tbspacer',
-			width : '2%'
-		}, {
+			width : 5
+		}, 
+		{
+			xtype : 'displayfield',
+			name : 'updateUser'
+		},
+		{
+			xtype : 'tbspacer',
+			width : 50
+		}, 
+		{
 			xtype : 'label',
 			text : ' @ '
 		}, {
 			xtype : 'tbspacer',
-			width : '2%'
+			width : 5
 		}, {
 			xtype : 'displayfield',
 			fieldLabel : '',
