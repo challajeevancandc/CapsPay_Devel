@@ -23,8 +23,13 @@ Ext.define('CapsPay.model.system.Location',{
 	        {name:'isHideOnExternal'},
 	        {name:'deleted'},
 	        {name:'updateCount'},
-	        {name:'updateDatetime'},
-	        {name:'updateUser'}
+	        {name:'updateUser'},
+	        {
+	    		name:'updateDatetime',
+	        	type: 'date', convert:function(v,record){
+	        		return Ext.util.Format.date(new Date(record.data.updateDatetime),Helper.getDefaultDateTimeFormat());
+	               }
+	        }
 	        ]
 	
 });

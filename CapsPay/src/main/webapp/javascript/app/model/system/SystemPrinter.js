@@ -15,8 +15,13 @@ Ext.define('CapsPay.model.system.SystemPrinter',{
 	        
 	        {name:'updateCount'},
 	        {name:'updateUser'},
-	        {name:'updateDatetime'},
-	        {name:'updateUserid'}
+	        {name:'updateUserid'},
+	        {
+	    		name:'updateDatetime',
+	        	type: 'date', convert:function(v,record){
+	        		return Ext.util.Format.date(new Date(record.data.updateDatetime),Helper.getDefaultDateTimeFormat());
+	               }
+	        }
 
 	        ]
 });

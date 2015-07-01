@@ -20,13 +20,15 @@ Ext.define('CapsPay.model.setup.DeductionLimit', {
 	}, {
 		name : 'catchUpLimit'
 	}, {
-		name : 'updateDateTime'
-	}, {
 		name : 'updateUser'
 	}, {
 		name : 'updateCount'
 	}, {
 		name : 'deleted'
-	} ]
+	}, {name:'updateDatetime',
+    	type: 'date', convert:function(v,record){
+    		return Ext.util.Format.date(new Date(record.data.updateDatetime),Helper.getDefaultDateTimeFormat());
+           }
+    } ]
 
 });

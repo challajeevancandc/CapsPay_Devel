@@ -15,14 +15,17 @@ Ext.define('CapsPay.model.setup.ProductLine', {
 		name : 'status'
 	}, {
 		name : 'acctMask'
-	},{
-		name : 'updateDateTime'
 	}, {
 		name : 'updateUser'
 	}, {
 		name : 'updateCount'
 	}, {
 		name : 'deleted'
-	} ]
+	}, {
+		name:'updateDatetime',
+    	type: 'date', convert:function(v,record){
+    		return Ext.util.Format.date(new Date(record.data.updateDatetime),Helper.getDefaultDateTimeFormat());
+           }
+    } ]
 
 });

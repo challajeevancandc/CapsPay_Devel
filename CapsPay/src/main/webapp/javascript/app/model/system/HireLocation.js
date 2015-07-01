@@ -10,7 +10,13 @@ Ext.define('CapsPay.model.system.HireLocation',{
 	        {name:'updateCount'},
 	        {name:'hireLocationCode'},
 	        {name:'hireLocationName'},
-	        {name:'deleted'}
+	        {name:'deleted'},
+	        {
+	    		name:'updateDatetime',
+	        	type: 'date', convert:function(v,record){
+	        		return Ext.util.Format.date(new Date(record.data.updateDatetime),Helper.getDefaultDateTimeFormat());
+	               }
+	        }
 	        ]
 	
 });

@@ -127,7 +127,12 @@ Ext.define('CapsPay.model.setup.ContractUnionSchedule', {
 		name : 'disallowHourlyGty'
 	}, {
 		name : 'hideDriveTime'
-	}
+	},
+	{name:'updateDatetime',
+    	type: 'date', convert:function(v,record){
+    		return Ext.util.Format.date(new Date(record.data.updateDatetime),Helper.getDefaultDateTimeFormat());
+           }
+    }
 
 	]
 

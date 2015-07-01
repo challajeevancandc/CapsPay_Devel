@@ -1,5 +1,5 @@
 /**
- * This is ExpDefinition model
+ * This is Other Pay Def model
  * @author svangara
  */
 

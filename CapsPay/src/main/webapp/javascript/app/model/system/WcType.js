@@ -11,10 +11,15 @@ Ext.define('CapsPay.model.system.WcType',{
 	        {name:'description'},
 	        {name:'contractType', type:'string'},
 	        
-	        {name:'updateDateTime'},
 	        {name:'updateCount'},
 	        {name:'deleted', type:'int'},
-	        {name:'updateUser'}
+	        {name:'updateUser'},
+	        {
+	    		name:'updateDatetime',
+	        	type: 'date', convert:function(v,record){
+	        		return Ext.util.Format.date(new Date(record.data.updateDatetime),Helper.getDefaultDateTimeFormat());
+	               }
+	        }
 
 	        ]
 });

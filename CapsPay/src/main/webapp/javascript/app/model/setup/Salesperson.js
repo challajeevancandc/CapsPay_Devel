@@ -13,8 +13,12 @@ Ext.define('CapsPay.model.setup.Salesperson',{
 	        {name:'deleted'},
 	        {name:'updateCount'},
 	        {name:'updateUser'},
-	        {name:'updateDatetime'},
-	        {name:'createDatetime'}
+	        {name:'createDatetime'},
+	        {name:'updateDatetime',
+	        	type: 'date', convert:function(v,record){
+	        		return Ext.util.Format.date(new Date(record.data.updateDatetime),Helper.getDefaultDateTimeFormat());
+	               }
+	        }
 	        ]
 	
 });

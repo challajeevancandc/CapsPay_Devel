@@ -12,6 +12,12 @@ Ext.define('CapsPay.model.system.StateMinWage',{
 	        {name:'Idlocation'},
 	        {name:'UpdateCount'},
 	        {name:'MinWage'},
-	        {name:'EffectiveDate'}
+	        {name:'EffectiveDate'},
+	        {
+	    		name:'updateDatetime',
+	        	type: 'date', convert:function(v,record){
+	        		return Ext.util.Format.date(new Date(record.data.updateDatetime),Helper.getDefaultDateTimeFormat());
+	               }
+	        }
 	        ]
 });
