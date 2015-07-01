@@ -56,7 +56,7 @@ public class Office implements Serializable {
 	private Integer updateCount = 0;
 
 	@Column(name = "update_datetime")
-	private Date updateDateTime = new Date();
+	private Date updateDatetime = new Date();
 
 	@Column(name = "office_abrev")
 	private String officeAbrev;
@@ -167,16 +167,16 @@ public class Office implements Serializable {
 		}
 	}
 
-	public Date getUpdateDateTime() {
-		return updateDateTime;
+	public Date getUpdateDatetime() {
+		return updateDatetime;
 	}
 
-	public void setUpdateDateTime(Date updateDateTime) {
+	public void setUpdateDatetime(Date updateDatetime) {
 		Date today = new Date();
-		if (updateDateTime == null) {
-			this.updateDateTime = today;
+		if (updateDatetime == null) {
+			this.updateDatetime = today;
 		} else {
-			this.updateDateTime = updateDateTime;
+			this.updateDatetime = updateDatetime;
 		}
 	}
 

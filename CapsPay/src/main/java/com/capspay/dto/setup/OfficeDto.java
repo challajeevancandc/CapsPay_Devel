@@ -23,7 +23,7 @@ public class OfficeDto implements Serializable {
 	private String country;
 	private Integer deleted = 0;
 	private Integer updateCount = 0;
-	private Date updateDateTime = new Date();
+	private Date updateDatetime = new Date();
 	private String officeAbrev;
 	private String phone;
 	private String fax;
@@ -121,12 +121,12 @@ public class OfficeDto implements Serializable {
 		this.updateCount = updateCount;
 	}
 
-	public Date getUpdateDateTime() {
-		return updateDateTime;
+	public Date getUpdateDatetime() {
+		return updateDatetime;
 	}
 
-	public void setUpdateDateTime(Date updateDateTime) {
-		this.updateDateTime = updateDateTime;
+	public void setUpdateDatetime(Date updateDatetime) {
+		this.updateDatetime = updateDatetime;
 	}
 
 	public String getOfficeAbrev() {

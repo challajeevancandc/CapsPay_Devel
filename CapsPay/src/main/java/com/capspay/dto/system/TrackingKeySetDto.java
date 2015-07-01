@@ -44,7 +44,7 @@ public class TrackingKeySetDto implements Serializable {
 	
 	private Integer deleted;
 	private Integer updateCount;
-	private Date updateDateTime;
+	private Date updateDatetime;
 	private Long updateUser;
 	private Boolean success = true;
 	
@@ -258,11 +258,11 @@ public class TrackingKeySetDto implements Serializable {
 	public void setUpdateCount(Integer updateCount) {
 		this.updateCount = updateCount;
 	}
-	public Date getUpdateDateTime() {
-		return updateDateTime;
+	public Date getUpdateDatetime() {
+		return updateDatetime;
 	}
-	public void setUpdateDateTime(Date updateDateTime) {
-		this.updateDateTime = updateDateTime;
+	public void setUpdateDatetime(Date updateDatetime) {
+		this.updateDatetime = updateDatetime;
 	}
 	public Long getUpdateUser() {
 		return updateUser;

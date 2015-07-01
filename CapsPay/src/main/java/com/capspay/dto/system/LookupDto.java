@@ -17,7 +17,7 @@ public class LookupDto implements Serializable {
 	private String	description;
 	private Integer	deleted;
 	private Integer	updateCount;
-	private Date	updateDateTime;
+	private Date	updateDatetime;
 	private	Long	updateUser;
 	private Boolean success = true;
 	
@@ -78,11 +78,11 @@ public class LookupDto implements Serializable {
 	public void setUpdateCount(final Integer updateCount) {
 		this.updateCount = updateCount;
 	}
-	public Date getUpdateDateTime() {
-		return updateDateTime;
+	public Date getUpdateDatetime() {
+		return updateDatetime;
 	}
-	public void setUpdateDateTime(final Date updateDateTime) {
-		this.updateDateTime = updateDateTime;
+	public void setUpdateDatetime(final Date updateDatetime) {
+		this.updateDatetime = updateDatetime;
 	}
 	public Long getUpdateUser() {
 		return updateUser;

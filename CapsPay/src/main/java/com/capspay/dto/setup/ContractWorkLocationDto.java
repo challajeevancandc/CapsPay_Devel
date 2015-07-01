@@ -15,7 +15,7 @@ public class ContractWorkLocationDto implements Serializable {
 	private Integer idContract ;
 	private Integer deleted = 0;
 	private Integer updateCount = 0;
-	private Date updateDateTime = new Date();
+	private Date updateDatetime = new Date();
 	private Long updateUser ;
 	private Boolean success=true;
 	private Location location;
@@ -101,16 +101,16 @@ public class ContractWorkLocationDto implements Serializable {
 		}
 	}
 
-	public Date getUpdateDateTime() {
-		return updateDateTime;
+	public Date getUpdateDatetime() {
+		return updateDatetime;
 	}
 
-	public void setUpdateDateTime(Date updateDateTime) {
-		if(updateDateTime  == null){
-			this.updateDateTime = new Date();
+	public void setUpdateDatetime(Date updateDatetime) {
+		if(updateDatetime  == null){
+			this.updateDatetime = new Date();
 		}
 		else{
-			this.updateDateTime = updateDateTime;
+			this.updateDatetime = updateDatetime;
 		}
 	}
 

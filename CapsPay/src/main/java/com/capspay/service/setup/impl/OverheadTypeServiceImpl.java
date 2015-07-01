@@ -1,0 +1,62 @@
+package com.capspay.service.setup.impl;
+
+import java.util.ArrayList;
+import java.util.List;
+
+import javax.transaction.Transactional;
+
+import org.springframework.beans.BeanUtils;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+
+import com.capspay.dao.setup.OverheadTypeDao;
+import com.capspay.dto.setup.OverheadTypeDto;
+import com.capspay.model.setup.OverheadType;
+import com.capspay.service.setup.OverheadTypeService;
+
+/**
+ * This service class performs CRUD operation for the cc_overhead_type(setup OverheadType) table
+ * @author svangara
+ *
+ */
+@Service(value = "overheadTypeService")
+@Transactional
+public class OverheadTypeServiceImpl implements OverheadTypeService {
+
+	@Autowired
+	OverheadTypeDao overheadTypeDao;
+
+	/**
+	 * get all OverheadType values from database and assign it to list of OverheadType dtos.
+	 */
+	@Override
+	public List<OverheadTypeDto> getOverheadTypeList(Long ideor) {
+		List<OverheadType> overheadTypeList = overheadTypeDao.getOverheadTypeList(ideor);
+		List<OverheadTypeDto> result = new ArrayList<OverheadTypeDto>();
+		for (OverheadType overheadType : overheadTypeList) {
+			OverheadTypeDto overheadTypeDto = new OverheadTypeDto();
+			BeanUtils.copyProperties(overheadType, overheadTypeDto);
+			result.add(overheadTypeDto);
+		}
+		return result;
+	}
+	
+	/**
+	 * adding/updating setup OverheadType values to database.
+	 */
+	
+	@Override
+	public OverheadTypeDto saveOrUpdateOverheadType(OverheadTypeDto overheadTypeDto) {
+		overheadTypeDto.setUpdateUser(8264L);
+		OverheadType overheadType = new OverheadType();
+		BeanUtils.copyProperties(overheadTypeDto, overheadType);
+		overheadType = this.overheadTypeDao.saveOrUpdateOverheadType(overheadType);
+		BeanUtils.copyProperties(overheadType, overheadTypeDto);
+		return overheadTypeDto;
+	}
+	
+	public void setOverheadTypeDao(OverheadTypeDao overheadTypeDao) {
+		this.overheadTypeDao = overheadTypeDao;
+	}
+
+}

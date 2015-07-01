@@ -36,7 +36,7 @@ public class ContractDto implements Serializable {
 	private Integer isHideDriveTime = 0;
 	private Integer isNonUnion = 0;
 	private Integer updateCount = 0;
-	private Date updateDateTime;
+	private Date updateDatetime;
 	private Long updateUser;
 	private Integer deleted = 0;
 	private Boolean success=true;
@@ -180,11 +180,11 @@ public class ContractDto implements Serializable {
 	public void setUpdateCount(Integer updateCount) {
 		this.updateCount = updateCount;
 	}
-	public Date getUpdateDateTime() {
-		return updateDateTime;
+	public Date getUpdateDatetime() {
+		return updateDatetime;
 	}
-	public void setUpdateDateTime(Date updateDateTime) {
-		this.updateDateTime = updateDateTime;
+	public void setUpdateDatetime(Date updateDatetime) {
+		this.updateDatetime = updateDatetime;
 	}
 	public Long getUpdateUser() {
 		return updateUser;

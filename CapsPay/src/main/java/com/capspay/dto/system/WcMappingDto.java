@@ -13,7 +13,7 @@ public class WcMappingDto implements Serializable {
 	private String amWcompCode;
 	private Integer deleted;
 	private Integer updateCount;
-	private Date updateDateTime;
+	private Date updateDatetime;
 	private Long updateUser;
 	
 	public Long getId() {
@@ -52,11 +52,11 @@ public class WcMappingDto implements Serializable {
 	public void setUpdateCount(Integer updateCount) {
 		this.updateCount = updateCount;
 	}
-	public Date getUpdateDateTime() {
-		return updateDateTime;
+	public Date getUpdateDatetime() {
+		return updateDatetime;
 	}
-	public void setUpdateDateTime(Date updateDateTime) {
-		this.updateDateTime = updateDateTime;
+	public void setUpdateDatetime(Date updateDatetime) {
+		this.updateDatetime = updateDatetime;
 	}
 	public Long getUpdateUser() {
 		return updateUser;

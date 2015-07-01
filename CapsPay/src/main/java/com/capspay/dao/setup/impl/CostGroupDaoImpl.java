@@ -45,11 +45,11 @@ public class CostGroupDaoImpl implements CostGroupDao {
 	public CostGroup saveOrUpdateCostGroup(CostGroup costGroup) {
 		Serializable idcostgroup = null;
 		Session session = this.sessionFactory.getCurrentSession();
-		// To update/delete Salesperson if idSalesperson is already exist
+		// To update/delete CostGroup if idcostgroup is already exist
 		if (costGroup.getId() != null) {
 			session.update(costGroup);
 			idcostgroup = costGroup.getId();
-		} else { // save Salesperson in case of new or copy
+		} else { // save CostGroup in case of new or copy
 			idcostgroup = session.save(costGroup);
 		}
 		Object obj = session.get(CostGroup.class, idcostgroup);

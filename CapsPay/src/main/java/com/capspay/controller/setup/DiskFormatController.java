@@ -25,7 +25,7 @@ import com.capspay.service.setup.DiskFormatService;
 @RestController
 public class DiskFormatController {
 	private static final Logger logger = LoggerFactory
-			.getLogger(ContractController.class);
+			.getLogger(DiskFormatController.class);
 
 	@Autowired
 	private DiskFormatService diskFormatService;

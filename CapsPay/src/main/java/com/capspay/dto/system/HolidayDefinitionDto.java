@@ -13,7 +13,7 @@ public class HolidayDefinitionDto implements Serializable {
 	private String holidayGroup;
 	private Integer deleted;
 	private Integer updateCount = 0;
-	private Date updateDateTime = new Date();
+	private Date updateDatetime = new Date();
 	private Long updateUser;
 	private Boolean success = true;
 
@@ -81,12 +81,12 @@ public class HolidayDefinitionDto implements Serializable {
 		this.updateCount = updateCount;
 	}
 
-	public Date getUpdateDateTime() {
-		return updateDateTime;
+	public Date getUpdateDatetime() {
+		return updateDatetime;
 	}
 
-	public void setUpdateDateTime(Date updateDateTime) {
-		this.updateDateTime = updateDateTime;
+	public void setUpdateDatetime(Date updateDatetime) {
+		this.updateDatetime = updateDatetime;
 	}
 
 	public Long getUpdateUser() {

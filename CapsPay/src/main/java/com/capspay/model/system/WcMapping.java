@@ -37,7 +37,7 @@ public class WcMapping implements Serializable {
 	private Integer updateCount;
 	
 	@Column(name = "update_datetime")
-	private Date updateDateTime;
+	private Date updateDatetime;
 	
 	@Column(name = "update_user")
 	private Long updateUser;
@@ -90,12 +90,12 @@ public class WcMapping implements Serializable {
 		this.updateCount = updateCount;
 	}
 
-	public Date getUpdateDateTime() {
-		return updateDateTime;
+	public Date getUpdateDatetime() {
+		return updateDatetime;
 	}
 
-	public void setUpdateDateTime(Date updateDateTime) {
-		this.updateDateTime = updateDateTime;
+	public void setUpdateDatetime(Date updateDatetime) {
+		this.updateDatetime = updateDatetime;
 	}
 
 	public Long getUpdateUser() {

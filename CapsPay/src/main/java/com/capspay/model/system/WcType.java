@@ -37,7 +37,7 @@ public class WcType implements Serializable {
 	private Integer updateCount = 0;
 	
 	@Column(name = "update_datetime")
-	private Date updateDateTime = new Date();
+	private Date updateDatetime = new Date();
 	
 	@Column(name = "update_user")
 	private Long updateUser;
@@ -100,17 +100,17 @@ public class WcType implements Serializable {
 		}
 	}
 
-	public Date getUpdateDateTime() {
-		return updateDateTime;
+	public Date getUpdateDatetime() {
+		return updateDatetime;
 	}
 
-	public void setUpdateDateTime(Date updateDateTime) {
+	public void setUpdateDatetime(Date updateDatetime) {
 		Date today = new Date();
-		if(updateDateTime == null){
-			this.updateDateTime =today;
+		if(updateDatetime == null){
+			this.updateDatetime =today;
 		}
 		else{
-			this.updateDateTime = updateDateTime;
+			this.updateDatetime = updateDatetime;
 		}
 	}
 

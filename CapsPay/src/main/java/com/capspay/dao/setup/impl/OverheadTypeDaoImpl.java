@@ -1,0 +1,63 @@
+package com.capspay.dao.setup.impl;
+
+import java.io.Serializable;
+import java.util.List;
+
+import org.hibernate.Session;
+import org.hibernate.SessionFactory;
+import org.hibernate.criterion.Order;
+import org.hibernate.criterion.Restrictions;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Repository;
+
+import com.capspay.dao.setup.OverheadTypeDao;
+import com.capspay.model.setup.CostGroup;
+import com.capspay.model.setup.OverheadType;
+
+/**
+ * DB layer for cc_overhead_type(Overhead Type) table
+ * 
+ * @author svangara
+ * 
+ */
+@Repository
+public class OverheadTypeDaoImpl implements OverheadTypeDao {
+
+	@Autowired
+	SessionFactory sessionFactory;
+
+	@Override
+	@SuppressWarnings("unchecked")
+	public List<OverheadType> getOverheadTypeList(Long ideor) {
+		return (List<OverheadType>) this.sessionFactory.getCurrentSession()
+				.createCriteria(OverheadType.class)
+				.add(Restrictions.ne("deleted", 1))
+				.add(Restrictions.eq("ideor", ideor))
+				.addOrder(Order.asc("overheadType"))
+				.addOrder(Order.asc("description"))
+				.list();
+	}
+	
+	/**
+	 * saving or update OverheadType data to database .
+	 */
+	@Override
+	public OverheadType saveOrUpdateOverheadType(OverheadType overheadType) {
+		Serializable idoverheadType = null;
+		Session session = this.sessionFactory.getCurrentSession();
+		// To update/delete OverheadType if idoverheadType is already exist
+		if (overheadType.getId() != null) {
+			session.update(overheadType);
+			idoverheadType = overheadType.getId();
+		} else { // save OverheadType in case of new or copy
+			idoverheadType = session.save(overheadType);
+		}
+		Object obj = session.get(OverheadType.class, idoverheadType);
+		OverheadType overheadTypeObj = (OverheadType) obj;
+		return overheadTypeObj;
+	}
+
+	public void setSessionFactory(SessionFactory sessionFactory) {
+		this.sessionFactory = sessionFactory;
+	}
+}

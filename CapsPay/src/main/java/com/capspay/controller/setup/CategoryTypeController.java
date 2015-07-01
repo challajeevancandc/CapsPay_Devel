@@ -27,7 +27,7 @@ import com.capspay.service.setup.CategoryTypeService;
 public class CategoryTypeController {
 	
 	private static final Logger logger = LoggerFactory
-			.getLogger(ContractController.class);
+			.getLogger(CategoryTypeController.class);
 
 	@Autowired
 	private CategoryTypeService categoryTypeService;

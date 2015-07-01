@@ -11,7 +11,7 @@ import javax.persistence.Id;
 import javax.persistence.Table;
 
 /**
- * model for set up Salesperson
+ * model for set up Cost Group
  * @author svangara
  *
  */

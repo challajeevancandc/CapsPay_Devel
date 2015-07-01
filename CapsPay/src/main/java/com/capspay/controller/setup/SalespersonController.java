@@ -25,7 +25,7 @@ import com.capspay.service.setup.SalespersonService;
 @RestController
 public class SalespersonController {
 	private static final Logger logger = LoggerFactory
-			.getLogger(ContractController.class);
+			.getLogger(SalespersonController.class);
 
 	@Autowired
 	private SalespersonService salespersonService;

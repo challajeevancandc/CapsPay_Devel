@@ -15,7 +15,7 @@ import com.capspay.dto.setup.ProductLineDto;
 import com.capspay.service.setup.ProductLineService;
 
 /**
- * This controller is used to perform CRUD operation on ax_salesperson(setup
+ * This controller is used to perform CRUD operation on ax_product_line(setup
  * Salesperson) table.
  * 
  * @author svangara
@@ -25,13 +25,13 @@ import com.capspay.service.setup.ProductLineService;
 @RestController
 public class ProductLineController {
 	private static final Logger logger = LoggerFactory
-			.getLogger(ContractController.class);
+			.getLogger(ProductLineController.class);
 	
 	@Autowired
 	private ProductLineService productLineService;
 
 	/**
-	 * get all Salesperson list of setup section
+	 * get all ProductLine list of setup section
 	 * 
 	 * @return
 	 */
@@ -44,7 +44,7 @@ public class ProductLineController {
 	}
 
 	// For adding/Updating/Deleting(means just update deleted column)
-		// ax_salesperson(Salesperson) table data
+		// ax_product_line(ProductLine) table data
 		@RequestMapping(value = "/productLineController/saveOrUpdateProductLine", method = RequestMethod.POST, headers = "Accept=application/json")
 		public @ResponseBody ProductLineDto saveOrUpdateProductLine(
 				@ModelAttribute ProductLineDto productLineDto) {

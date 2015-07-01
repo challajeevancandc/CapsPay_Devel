@@ -26,7 +26,7 @@ import com.capspay.service.setup.CostGroupService;
 public class CostGroupController {
 
 	private static final Logger logger = LoggerFactory
-			.getLogger(ContractController.class);
+			.getLogger(CostGroupController.class);
 
 	@Autowired
 	private CostGroupService costGroupService;

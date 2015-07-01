@@ -40,7 +40,7 @@ public class ContractHireLocation implements Serializable {
 	private Integer updateCount = 0;
 	
 	@Column(name = "update_datetime")
-	private Date updateDateTime = new Date();
+	private Date updateDatetime = new Date();
 	
 	@Column(name = "UPDATE_USER")
 	private Long updateUser ;
@@ -112,16 +112,16 @@ public class ContractHireLocation implements Serializable {
 		}
 	}
 
-	public Date getUpdateDateTime() {
-		return updateDateTime;
+	public Date getUpdateDatetime() {
+		return updateDatetime;
 	}
 
-	public void setUpdateDateTime(Date updateDateTime) {
-		if(updateDateTime  == null){
-			this.updateDateTime = new Date();
+	public void setUpdateDatetime(Date updateDatetime) {
+		if(updateDatetime  == null){
+			this.updateDatetime = new Date();
 		}
 		else{
-			this.updateDateTime = updateDateTime;
+			this.updateDatetime = updateDatetime;
 		}
 		
 	}

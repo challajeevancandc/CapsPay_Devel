@@ -26,7 +26,7 @@ import com.capspay.service.setup.SignatoryMaintenanceService;
 public class SignatoryMaintenanceController {
 
 	private static final Logger logger = LoggerFactory
-			.getLogger(ContractController.class);
+			.getLogger(SignatoryMaintenanceController.class);
 	
 	@Autowired
 	private SignatoryMaintenanceService signatoryMaintenanceService;
@@ -56,6 +56,7 @@ public class SignatoryMaintenanceController {
 				signatoryMaintenanceDto.setSuccess(true);
 				return signatoryMaintenanceDto;
 			} catch (Exception e) {
+				e.printStackTrace();
 				return signatoryMaintenanceDto;
 			}
 		}
