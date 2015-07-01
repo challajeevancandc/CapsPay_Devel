@@ -15,9 +15,11 @@ Ext.define('CapsPay.util.CommonToolbarFunction', {
 	// Deleting the form
 	onDeleteBtnClick : function(btn) {
 		this.currentForm = this.lookupReference(this.getView().formReference);
-		this.deleteFormDetails(this
-				.lookupReference(this.getView().gridReference),
-				this.currentForm, this.currentForm.getValues());
+		this.currentGrid = this.lookupReference(this.getView().gridReference);
+		var selectedRecord  = this.currentGrid.getSelectionModel().getSelection()[0].data;
+		selectedRecord.updateDatetime = null;
+		this.deleteFormDetails(this.lookupReference(this.getView().gridReference),
+				this.currentForm, selectedRecord);
 	},
 	// Refreshing the grid data
 	onRefreshBtnClick : function(btn) {
@@ -236,7 +238,6 @@ Ext.define('CapsPay.util.CommonToolbarFunction', {
 				}
 			},
 			failure : function(response) {
-				debugger;
 				Ext.Msg.alert('Whoops', 'Something wrong happened!')
 			}
 		});
