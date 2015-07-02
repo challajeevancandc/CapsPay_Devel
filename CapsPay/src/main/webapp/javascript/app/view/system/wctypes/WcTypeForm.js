@@ -3,7 +3,7 @@
  * @author svangara
  */
 
-Ext.define('CapsPay.view.system.wctypes.WcTypeForm',{
+Ext.define('CapsPay.view.system.wctypes.WcTypeForm', {
 	extend : 'CapsPay.view.common.CustomForm',
 	requires : [ 'CapsPay.view.common.CustomForm' ],
 	xtype : 'wctypeform',
@@ -20,7 +20,9 @@ Ext.define('CapsPay.view.system.wctypes.WcTypeForm',{
 		anchor : '100%',
 	//        labelStyle: 'font-weight:bold'
 	},
-	items : [ {
+	items : [
+	/*hidden field value is used to save the form*/
+	{
 		fieldLabel : 'idaxWorkCompDef',
 		anchor : '40%',
 		maxLength : 15,
@@ -31,19 +33,17 @@ Ext.define('CapsPay.view.system.wctypes.WcTypeForm',{
 		hidden : true,
 		value : 0,
 		name : 'updateCount'
-	}, {
-		fieldLabel : 'IsDeleted',
-		hidden : true,
-		value : 0,
-		name : 'deleted'
-	}, {
-		fieldLabel : 'ContractType',
-		anchor : '40%',
-		//				maxLength:15,
-		hidden : true,
-		reference : 'relatedContractType',
-		name : 'contractType'
-	}, {
+	},
+	//	{
+	//		fieldLabel : 'ContractType',
+	//		anchor : '40%',
+	//		//				maxLength:15,
+	//		hidden : true,
+	//		reference : 'relatedContractType',
+	//		name : 'contractType'
+	//	}, 
+	/*end*/
+	{
 		fieldLabel : 'Work Comp Type',
 		anchor : '35%',
 		maxLength : 20,
@@ -54,29 +54,24 @@ Ext.define('CapsPay.view.system.wctypes.WcTypeForm',{
 		anchor : '55%',
 		//	    	   maxLength:45,
 		name : 'description'
-	}, 
-	{
+	}, {
 		xtype : 'container',
 		layout : 'hbox',
 		padding : '5 5 0 0',
-//		anchor : '80%',
+		//		anchor : '80%',
 		items : [ {
 			xtype : 'displayfield',
 			fieldLabel : 'Last updated By'
-		},
-		{
+		}, {
 			xtype : 'tbspacer',
 			width : 5
-		}, 
-		{
+		}, {
 			xtype : 'displayfield',
 			name : 'updateUser'
-		},
-		{
+		}, {
 			xtype : 'tbspacer',
 			width : 50
-		}, 
-		{
+		}, {
 			xtype : 'label',
 			text : ' @ '
 		}, {

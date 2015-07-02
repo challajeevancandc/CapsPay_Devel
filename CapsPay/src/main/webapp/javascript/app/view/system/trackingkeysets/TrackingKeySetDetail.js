@@ -21,8 +21,8 @@ Ext.define('CapsPay.view.system.trackingkeysets.TrackingKeySetDetail',
 					},
 					// added property to get the grid object and form xtype
 					// dynamically
-					gridObjXtype : 'customgrid',
-					formObjXtype : 'trackingkeysetform',
+					gridReference : 'trackingKeySetGrid',
+					formReference : 'trackingKeySetForm',
 					// End
 					layout : {
 						type : 'border',
@@ -33,6 +33,7 @@ Ext.define('CapsPay.view.system.trackingkeysets.TrackingKeySetDetail',
 							{
 								xtype : 'customgrid',
 								region : 'center',
+								reference : 'trackingKeySetGrid',
 								titleText : 'Tracking Key Sets',
 								columns : [ {
 									xtype : 'rownumberer',
@@ -220,10 +221,7 @@ Ext.define('CapsPay.view.system.trackingkeysets.TrackingKeySetDetail',
 									store : '{systemTrackingKeySet}'
 								},
 								flex : 1,
-								split : true,
-								listeners : {
-									itemclick : 'onTrackingKeySetSelect'
-								}
+								split : true
 							},
 							{
 								xtype : 'trackingkeysetform',
@@ -234,7 +232,7 @@ Ext.define('CapsPay.view.system.trackingkeysets.TrackingKeySetDetail',
 								collapsible : true,
 								hideCollapseTool : true,
 								header : false,
-								reference : 'trackingkeysetform'
+								reference : 'trackingKeySetForm'
 							}
 
 					]

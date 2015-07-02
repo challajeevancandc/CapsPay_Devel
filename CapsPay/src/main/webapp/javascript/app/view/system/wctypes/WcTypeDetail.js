@@ -18,8 +18,8 @@ Ext.define('CapsPay.view.system.wctypes.WcTypeDetail', {
 		type : 'wctypeviewmodel'
 	},
 	// added property to get the grid object and form xtype dynamically
-	gridObjXtype : 'customgrid',
-	formObjXtype : 'wctypeform',
+	gridReference : 'wcTypeGrid',
+	formReference : 'wcTypeForm',
 	// End
 	layout : {
 		type : 'border',
@@ -51,6 +51,7 @@ Ext.define('CapsPay.view.system.wctypes.WcTypeDetail', {
 		} ],
 
 		region : 'center',
+		reference : 'wcTypeGrid',
 		columns : [ {
 			xtype : 'rownumberer'
 		}, {
@@ -76,7 +77,7 @@ Ext.define('CapsPay.view.system.wctypes.WcTypeDetail', {
 			dataIndex : 'workCompType',
 			flex : 1,
 			minWidth : 260,
-			allowBlank:false
+			allowBlank : false
 		}, {
 			text : 'Description',
 			dataIndex : 'description',
@@ -89,10 +90,7 @@ Ext.define('CapsPay.view.system.wctypes.WcTypeDetail', {
 			store : '{systemWcTypeList}'
 		},
 		flex : 1,
-		split : true,
-		listeners : {
-			itemclick : 'onWcTypeSelect'
-		}
+		split : true
 	}, {
 		xtype : 'wctypeform',
 		url : 'wcTypeController/saveOrUpdateWcType',
@@ -102,7 +100,7 @@ Ext.define('CapsPay.view.system.wctypes.WcTypeDetail', {
 		collapsible : true,
 		hideCollapseTool : true,
 		header : false,
-		reference : 'wctypeform'
+		reference : 'wcTypeForm'
 	}
 
 	]

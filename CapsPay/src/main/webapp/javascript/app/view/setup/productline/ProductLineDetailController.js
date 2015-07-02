@@ -11,15 +11,7 @@ Ext.define('CapsPay.view.setup.productline.ProductLineDetailController', {
 	 * this mixin provides the save/delete/update/clear/refresh functionality on
 	 * respective button click
 	 */
-	mixins : [ 'CapsPay.util.CommonToolbarFn' ],
-	onProductLineSelect : function(view, selectedRecord, item, index, event) {
-		if (selectedRecord != undefined) {
-			// Getting the form Object
-			var productLineForm = this.lookupReference('setupproductlineform');
-			productLineForm.loadRecord(selectedRecord);
-			// calling this mixin function to enable the toolbar buttons like
-			// save/delete/duplicate
-			this.enableButtonsOnRecordSelection(productLineForm);
-		}
-	}
+//	mixins : [ 'CapsPay.util.CommonToolbarFn' ],
+	mixins : [ 'CapsPay.util.CommonToolbarFunction' ]
+	
 });

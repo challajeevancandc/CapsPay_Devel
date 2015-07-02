@@ -14,14 +14,4 @@ Ext.define('CapsPay.view.setup.futacreditreduction.FutaCreditReductionDetailCont
 					 */
 					mixins : [ 'CapsPay.util.CommonToolbarFunction' ]
 
-				/*
-				 * onFutaCreditReductionSelect : function(view, selectedRecord,
-				 * item, index, event) { if (selectedRecord != undefined) { //
-				 * Getting the form Object var deductionLimitForm = this
-				 * .lookupReference('setupfutacreditreductionform');
-				 * deductionLimitForm.loadRecord(selectedRecord); // calling
-				 * this mixin function to enable the toolbar buttons // like //
-				 * save/delete/duplicate
-				 * this.enableButtonsOnRecordSelection(deductionLimitForm); } }
-				 */
 				});

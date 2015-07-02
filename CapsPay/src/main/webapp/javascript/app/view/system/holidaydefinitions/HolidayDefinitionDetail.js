@@ -21,8 +21,10 @@ Ext.define('CapsPay.view.system.holidaydefinitions.HolidayDefinitionDetail',
 					},
 					// added property to get the grid object and form xtype
 					// dynamically
-					gridObjXtype : 'customgrid',
-					formObjXtype : 'holidaydefinitionform',
+//					gridObjXtype : 'customgrid',
+//					formObjXtype : 'holidayDefinitionForm',
+					gridReference : 'holidayDefinitionGrid',
+					formReference : 'holidayDefinitionForm',
 					// End
 					layout : {
 						type : 'border',
@@ -32,6 +34,7 @@ Ext.define('CapsPay.view.system.holidaydefinitions.HolidayDefinitionDetail',
 					items : [
 							{
 								xtype : 'customgrid',
+								reference : 'holidayDefinitionGrid',
 								titleText : 'Holiday Definition',
 								columns : [ {
 									xtype : 'rownumberer',
@@ -88,7 +91,7 @@ Ext.define('CapsPay.view.system.holidaydefinitions.HolidayDefinitionDetail',
 								collapsible : true,
 								hideCollapseTool : true,
 								header : false,
-								reference : 'holidaydefinitionform'
+								reference : 'holidayDefinitionForm'
 							}
 
 					]

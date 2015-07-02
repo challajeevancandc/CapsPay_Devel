@@ -17,8 +17,8 @@ Ext.define('CapsPay.view.system.wcmapping.WcMappingDetail', {
 		type : 'wcmappingviewmodel'
 	},
 	//added property to get the grid object and form xtype dynamically
-	gridObjXtype : 'customgrid',
-	formObjXtype : 'wcmappingform',
+	gridReference : 'wcMappingGrid',
+	formReference : 'wcMappingForm',
 	//End
 	layout : {
 		type : 'border',
@@ -27,6 +27,7 @@ Ext.define('CapsPay.view.system.wcmapping.WcMappingDetail', {
 	},
 	items : [ {
 		xtype : 'customgrid',
+		reference : 'wcMappingGrid',
 		dockedItems : [ {
 			xtype : 'toolbar',
 			dock : 'top',
@@ -113,10 +114,7 @@ Ext.define('CapsPay.view.system.wcmapping.WcMappingDetail', {
 			store : '{systemWcMappingList}'
 		},
 		flex : 1,
-		split : true,
-		listeners : {
-			itemclick : 'onWcMappingSelect'
-		}
+		split : true
 	}, {
 		xtype : 'wcmappingform',
 		url : '',
@@ -126,7 +124,7 @@ Ext.define('CapsPay.view.system.wcmapping.WcMappingDetail', {
 		collapsible : true,
 		hideCollapseTool : true,
 		header : false,
-		reference : 'wcmappingform'
+		reference : 'wcMappingForm'
 	}
 
 	]

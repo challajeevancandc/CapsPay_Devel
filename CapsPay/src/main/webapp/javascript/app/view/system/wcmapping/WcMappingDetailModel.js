@@ -10,7 +10,7 @@ Ext.define('CapsPay.view.system.wcmapping.WcMappingDetailModel', {
 	stores:{
 		systemWcMappingList : {
 			model : 'CapsPay.model.system.WcMapping',
-			autoLoad : true,
+			autoLoad : false,
 			proxy : {
 				type : 'ajax',
 				url : 'wcMappingController/getAllWcMappingList',
@@ -26,7 +26,7 @@ Ext.define('CapsPay.view.system.wcmapping.WcMappingDetailModel', {
 			//	 autoLoad: true,
 			proxy : {
 				type : 'ajax',
-				url : 'wcTypeController/getAllWcTypeList',//CapsPay.util.Helper.getServicePath()+'Employees.json',
+				url : 'wcTypeController/getAllWcTypeList',
 				reader : {
 					type : 'json',
 					rootProperty : 'd'

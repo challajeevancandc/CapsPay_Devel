@@ -26,13 +26,6 @@ Ext.define('CapsPay.view.setup.salesperson.SalespersonForm', {
 		hidden : true,
 		name : 'id'
 	}, {
-		xtype : 'customtextfield',
-		fieldLabel : 'IsDeleted',
-		hidden : true,
-		labelWidth : 180,
-		name : 'deleted',
-		anchor : '70%'
-	}, {
 		fieldLabel : 'UpdateCount',
 		hidden : true,
 		name : 'updateCount'

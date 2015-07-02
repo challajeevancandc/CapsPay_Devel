@@ -28,11 +28,6 @@ Ext.define('CapsPay.view.system.hirelocation.HireLocationForm', {
 		hidden : true,
 		value : 0,
 		name : 'updateCount'
-	}, {
-		fieldLabel : 'IsDeleted',
-		hidden : true,
-		value : 0,
-		name : 'deleted'
 	},
 	/*end*/
 	{

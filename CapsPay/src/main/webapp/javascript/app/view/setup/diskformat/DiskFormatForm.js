@@ -32,14 +32,7 @@ Ext.define('CapsPay.view.setup.diskformat.DiskFormatForm', {
 		labelWidth : 180,
 		name : 'updateCount',
 		anchor : '70%'
-	}, {
-		xtype : 'customtextfield',
-		fieldLabel : 'IsDeleted',
-		hidden : true,
-		labelWidth : 180,
-		name : 'deleted',
-		anchor : '70%'
-	}, {
+	},{
 		xtype : 'customtextfield',
 		fieldLabel : 'amCustomerNumber',
 		hidden : true,

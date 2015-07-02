@@ -16,8 +16,8 @@ Ext.define('CapsPay.view.setup.productline.ProductLineDetail', {
 		type : 'setupproductlinedetailviewmodel'
 	},
 	//added property to get the grid object and form xtype dynamically
-	gridObjXtype : 'customgrid',
-	formObjXtype : 'setupproductlineform',
+	gridReference : 'productLineGrid',
+	formReference : 'productLineForm',
 	//End
 	layout : {
 		type : 'border',
@@ -27,6 +27,7 @@ Ext.define('CapsPay.view.setup.productline.ProductLineDetail', {
 	items : [ {
 		region : 'center',
 		xtype : 'customgrid',
+		reference : 'productLineGrid',
 		titleText : 'Product Line',
 		columns : [ {
 			xtype : 'rownumberer',
@@ -81,10 +82,7 @@ Ext.define('CapsPay.view.setup.productline.ProductLineDetail', {
 		bind : {
 			store : '{setupProductLineList}'
 		},
-		flex : 1,
-		listeners : {
-			itemclick : 'onProductLineSelect'
-		}
+		flex : 1
 	}, {
 		xtype : 'setupproductlineform',
 		region : 'south',
@@ -95,7 +93,7 @@ Ext.define('CapsPay.view.setup.productline.ProductLineDetail', {
 		hideCollapseTool : true,
 		header : false,
 		isCopyBtn : false,
-		reference : 'setupproductlineform'
+		reference : 'productLineForm'
 	}
 
 	]

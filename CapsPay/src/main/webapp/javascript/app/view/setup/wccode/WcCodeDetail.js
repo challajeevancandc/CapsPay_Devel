@@ -16,8 +16,8 @@ Ext.define('CapsPay.view.setup.wccode.WcCodeDetail', {
 		type : 'setupwccodedetailviewmodel'
 	},
 	//added property to get the grid object and form xtype dynamically
-	gridObjXtype : 'customgrid',
-	formObjXtype : 'setupwccodeform',
+	gridReference : 'wcCodeGrid',
+	formReference : 'wcCodeForm',
 	//End
 	layout : {
 		type : 'border',
@@ -27,6 +27,7 @@ Ext.define('CapsPay.view.setup.wccode.WcCodeDetail', {
 	items : [ {
 		region : 'center',
 		xtype : 'customgrid',
+		reference : 'wcCodeGrid',
 		titleText : 'W/C Code Details',
 		columns : [ {
 			xtype : 'rownumberer',
@@ -69,10 +70,7 @@ Ext.define('CapsPay.view.setup.wccode.WcCodeDetail', {
 		bind : {
 			store : '{setupWcCodeDetailList}'
 		},
-		flex : 1,
-		listeners : {
-			itemclick : 'onWcCodeDetailSelect'
-		}
+		flex : 1
 	}, {
 		xtype : 'setupwccodeform',
 		region : 'south',
@@ -83,6 +81,6 @@ Ext.define('CapsPay.view.setup.wccode.WcCodeDetail', {
 		hideCollapseTool : true,
 		header : false,
 		isCopyBtn : false,
-		reference : 'setupwccodeform'
+		reference : 'wcCodeForm'
 	} ]
 });

@@ -16,8 +16,8 @@ Ext.define('CapsPay.view.setup.costgroup.CostGroupDetail', {
 		type : 'setupcostgroupdetailviewmodel'
 	},
 	//added property to get the grid object and form xtype dynamically
-	gridObjXtype : 'customgrid',
-	formObjXtype : 'setupcostgroupform',
+	gridReference : 'costGroupGrid',
+	formReference : 'costGroupForm',
 	//End
 	layout : {
 		type : 'border',
@@ -27,6 +27,7 @@ Ext.define('CapsPay.view.setup.costgroup.CostGroupDetail', {
 	items : [ {
 		region : 'center',
 		xtype : 'customgrid',
+		reference : 'costGroupGrid',
 		titleText : 'Cost Group',
 		columns : [ {
 			xtype : 'rownumberer',
@@ -76,10 +77,7 @@ Ext.define('CapsPay.view.setup.costgroup.CostGroupDetail', {
 		bind : {
 			store : '{setupCostGroupList}'
 		},
-		flex : 1,
-		listeners : {
-			itemclick : 'onCostGroupSelect'
-		}
+		flex : 1
 	}, {
 		xtype : 'setupcostgroupform',
 		region : 'south',
@@ -90,7 +88,7 @@ Ext.define('CapsPay.view.setup.costgroup.CostGroupDetail', {
 		hideCollapseTool : true,
 		header : false,
 		isCopyBtn : false,
-		reference : 'setupcostgroupform'
+		reference : 'costGroupForm'
 	}
 
 	]

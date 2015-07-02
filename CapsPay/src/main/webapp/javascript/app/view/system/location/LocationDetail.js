@@ -17,8 +17,10 @@ Ext.define('CapsPay.view.system.location.LocationDetail', {
 		type : 'locationviewmodel'
 	},
 	// added property to get the grid object and form xtype dynamically
-	gridObjXtype : 'customgrid',
-	formObjXtype : 'locationform',
+//	gridObjXtype : 'customgrid',
+//	formObjXtype : 'locationform',
+	gridReference : 'locationGrid',
+	formReference : 'locationForm',
 	// End
 	layout : {
 		type : 'border',
@@ -28,6 +30,7 @@ Ext.define('CapsPay.view.system.location.LocationDetail', {
 	items : [ {
 		xtype : 'customgrid',
 		region : 'center',
+		reference : 'locationGrid',
 		columns : [ {
 			xtype : 'rownumberer',
 			minWidth : 40
@@ -142,10 +145,7 @@ Ext.define('CapsPay.view.system.location.LocationDetail', {
 			store : '{systemLocations}'
 		},
 		flex : 1,
-		split : true,
-		listeners : {
-			itemclick : 'onLocationSelect'
-		}
+		split : true
 	}, {
 		xtype : 'locationform',
 		url : '',
@@ -155,7 +155,7 @@ Ext.define('CapsPay.view.system.location.LocationDetail', {
 		collapsible : true,
 		hideCollapseTool : true,
 		header : false,
-		reference : 'locationform'
+		reference : 'locationForm'
 	}
 
 	]

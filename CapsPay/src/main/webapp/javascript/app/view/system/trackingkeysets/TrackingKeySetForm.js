@@ -27,24 +27,21 @@ Ext.define('CapsPay.view.system.trackingkeysets.TrackingKeySetForm',{
 //		padding : '0 0 0 5',
 		layout : 'hbox',
 		items : [
+		/*hidden field value is used to save the form*/
 		{
 			xtype : 'customtextfield',
 			fieldLabel : 'idtrackingKeySet',
 			name : 'id',
 			hidden:true,
 			width : '50%'
-		},{
+		},
+		{
 			xtype : 'customtextfield',
-			fieldLabel : 'IsDeleted',
-			hidden : true,
-			labelWidth : 180,
-			name : 'deleted',
-			anchor : '70%'
-		}, {
 			fieldLabel : 'UpdateCount',
 			hidden : true,
 			name : 'updateCount'
 		},
+		/*end*/
 		{
 			xtype : 'customtextfield',
 			fieldLabel : 'Set Name',

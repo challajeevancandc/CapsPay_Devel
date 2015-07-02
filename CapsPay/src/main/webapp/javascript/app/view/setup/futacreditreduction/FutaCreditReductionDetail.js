@@ -92,10 +92,7 @@ Ext.define('CapsPay.view.setup.futacreditreduction.FutaCreditReductionDetail',
 								bind : {
 									store : '{setupFutaCreditReductionList}'
 								},
-								flex : 1,
-								listeners : {
-									itemclick : 'onGridRecordSelect'
-								}
+								flex : 1
 							}, {
 								xtype : 'setupfutacreditreductionform',
 								region : 'south',

@@ -1,5 +1,6 @@
 /**
  * Admin's setup - Category Type detail view
+ * 
  * @author svangara
  */
 
@@ -15,10 +16,12 @@ Ext.define('CapsPay.view.setup.categorytype.CategoryTypeDetail', {
 	viewModel : {
 		type : 'setupcategorytypedetailviewmodel'
 	},
-	//added property to get the grid object and form xtype dynamically
-	gridObjXtype : 'customgrid',
-	formObjXtype : 'setupcategorytypeform',
-	//End
+	// added property to get the grid object and form xtype dynamically
+	// gridObjXtype : 'customgrid',
+	// formObjXtype : 'setupcategorytypeform',
+	gridReference : 'categoryTypeGrid',
+	formReference : 'categoryTypeForm',
+	// End
 	layout : {
 		type : 'border',
 		align : 'stretch',
@@ -27,6 +30,7 @@ Ext.define('CapsPay.view.setup.categorytype.CategoryTypeDetail', {
 	items : [ {
 		region : 'center',
 		xtype : 'customgrid',
+		reference : 'categoryTypeGrid',
 		titleText : 'Category Type',
 		columns : [ {
 			xtype : 'rownumberer',
@@ -37,25 +41,25 @@ Ext.define('CapsPay.view.setup.categorytype.CategoryTypeDetail', {
 			minWidth : 100,
 			flex : 1,
 			dataIndex : 'id'
-		},{
+		}, {
 			text : 'Ideor',
 			hidden : true,
 			minWidth : 100,
 			flex : 1,
 			dataIndex : 'id'
-		},{
+		}, {
 			text : 'updateDateTime',
 			minWidth : 130,
 			hidden : true,
 			flex : 1,
 			dataIndex : 'updateDateTime'
-		},{
+		}, {
 			text : 'Update User',
 			minWidth : 130,
 			hidden : true,
 			flex : 1,
 			dataIndex : 'updateUser'
-		},{
+		}, {
 			text : 'UpdateCount',
 			minWidth : 130,
 			hidden : true,
@@ -64,21 +68,18 @@ Ext.define('CapsPay.view.setup.categorytype.CategoryTypeDetail', {
 		}, {
 			text : 'Category Type',
 			minWidth : 200,
-			//flex : 1,
+			// flex : 1,
 			dataIndex : 'catType'
 		}, {
 			text : 'Description',
 			minWidth : 400,
 			flex : 1,
 			dataIndex : 'description'
-		}],
+		} ],
 		bind : {
 			store : '{setupCategoryTypeList}'
 		},
-		flex : 1,
-		listeners : {
-			itemclick : 'onCategoryTypeDetailSelect'
-		}
+		flex : 1
 	}, {
 		xtype : 'setupcategorytypeform',
 		region : 'south',
@@ -89,6 +90,6 @@ Ext.define('CapsPay.view.setup.categorytype.CategoryTypeDetail', {
 		hideCollapseTool : true,
 		header : false,
 		isCopyBtn : false,
-		reference : 'setupcategorytypeform'
+		reference : 'categoryTypeForm'
 	} ]
 });

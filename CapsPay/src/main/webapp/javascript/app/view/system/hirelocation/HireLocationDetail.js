@@ -16,8 +16,8 @@ Ext.define('CapsPay.view.system.hirelocation.HireLocationDetail', {
 		type : 'hirelocationviewmodel'
 	},
 	//added property to get the grid object and form xtype dynamically
-	gridObjXtype : 'customgrid',
-	formObjXtype : 'hirelocationform',
+	gridReference : 'hireLocationGrid',
+	formReference : 'hireLocationForm',
 	//End
 	layout : {
 		type : 'border',
@@ -27,6 +27,7 @@ Ext.define('CapsPay.view.system.hirelocation.HireLocationDetail', {
 	items : [ {
 		xtype : 'customgrid',
 		region : 'center',
+		reference : 'hireLocationGrid',
 		columns : [ {
 			xtype : 'rownumberer',
 			minWidth : 40
@@ -57,10 +58,7 @@ Ext.define('CapsPay.view.system.hirelocation.HireLocationDetail', {
 			store : '{systemHireLocations}'
 		},
 		flex : 1,
-		split : true,
-		listeners : {
-			itemclick : 'onHireLocationSelect'
-		}
+		split : true
 	}, {
 		xtype : 'hirelocationform',
 		url : 'hireLocationController/saveOrUpdateHireLocation',
@@ -70,7 +68,7 @@ Ext.define('CapsPay.view.system.hirelocation.HireLocationDetail', {
 		collapsible : true,
 		hideCollapseTool : true,
 		header : false,
-		reference : 'hirelocationform'
+		reference : 'hireLocationForm'
 	}
 
 	]

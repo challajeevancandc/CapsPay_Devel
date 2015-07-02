@@ -32,19 +32,7 @@ Ext.define('CapsPay.view.setup.categorytype.CategoryTypeForm', {
 		hidden : true,
 		name : 'updateCount',
 		anchor : '70%'
-	}, {
-		xtype : 'customtextfield',
-		fieldLabel : 'IsDeleted',
-		hidden : true,
-		name : 'deleted',
-		anchor : '70%'
-	}, {
-		xtype : 'customtextfield',
-		fieldLabel : 'ideor',
-		hidden : true,
-		name : 'ideor',
-		anchor : '70%'
-	},
+	}, 
 	/* eof the hidden field */
 	{
 		xtype : 'customtextfield',
