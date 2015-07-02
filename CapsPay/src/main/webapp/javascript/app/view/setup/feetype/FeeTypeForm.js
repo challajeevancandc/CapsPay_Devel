@@ -1,0 +1,537 @@
+/**
+ * Admin's setup - FeeType form
+ * 
+ * @author kshahu
+ */
+
+Ext.define('CapsPay.view.setup.feetype.FeeTypeForm', {
+	extend : 'CapsPay.view.common.CustomForm',
+	requires : [ 'CapsPay.view.common.CustomForm' ],
+	xtype : 'setupfeetypeform',
+	bodyPadding : '20 10 20 10',
+	autoScroll : true,
+	layout : {
+		type : 'anchor',
+		align : 'stretch',
+		pack : 'start'
+	},
+	defaults : {
+		labelWidth : 130
+	},
+	items : [
+	/* hidden field is used to save the form */
+	{
+		xtype : 'customtextfield',
+		fieldLabel : 'IdFee Type',
+		hidden : true,
+		name : 'id',
+		anchor : '70%'
+	}, {
+		xtype : 'customtextfield',
+		fieldLabel : 'UpdateCount',
+		hidden : true,
+		name : 'updateCount',
+		anchor : '70%'
+	},
+	/* eof the hidden field */
+
+	{
+		xtype : 'container',
+		layout : 'column',
+		items : [ {
+			columnWidth : 0.4,
+			xtype : 'container',
+			layout : 'vbox',
+			defaults : {
+				labelWidth : 170,
+				width : '100%'
+			},
+			items : [ {
+				xtype : 'customtextfield',
+				fieldLabel : 'Fee Type',
+				maxWidth : 300,
+				maxLength : 20,
+				allowBlank : false,
+				name : 'feeType'
+			}, {
+				xtype : 'customtextfield',
+				fieldLabel : 'Description',
+				maxWidth : 500,
+				maxLength : 40,
+				allowBlank : false,
+				name : 'description'
+			}, {
+				xtype : 'combo',
+				fieldLabel : 'Contract',
+				maxWidth : 300,
+				bind : {
+					store : '{contractList}'
+				},
+				valueField : 'id',
+				displayField : 'value',
+				queryMode : 'local',
+				allowBlank : false,
+				forceSelection : true,
+				name : 'idContract'
+			}, {
+				xtype : 'combo',
+				fieldLabel : 'Acct Code',
+				maxWidth : 300,
+				bind : {
+					store : '{accountCodeList}'
+				},
+				valueField : 'id',
+				displayField : 'value',
+				queryMode : 'local',
+				allowBlank : false,
+				forceSelection : true,
+				name : 'acctCode'
+			}, {
+				xtype : 'customnumberfield',
+				fieldLabel : 'Rate',
+				maxWidth : 300,
+				maxLength : 16,
+				maxValue : 99999999,
+				decimalPrecision : 4,
+				minValue : 0,
+				name : 'rate'
+			}, {
+				xtype : 'combo',
+				fieldLabel : 'Only For Union',
+				maxWidth : 300,
+				bind : {
+					store : '{onlyForUnionList}'
+				},
+				valueField : 'id',
+				displayField : 'value',
+				queryMode : 'local',
+				name : 'onlyForUnion'
+			}, {
+				xtype : 'combo',
+				fieldLabel : 'Rate Type',
+				maxWidth : 300,
+				bind : {
+					store : '{rateTypeList}'
+				},
+				allowBlank : false,
+				forceSelection : true,
+				valueField : 'id',
+				displayField : 'value',
+				queryMode : 'local',
+				name : 'rateType'
+			}, {
+				xtype : 'combo',
+				fieldLabel : 'Overhead Type',
+				maxWidth : 500,
+				bind : {
+					store : '{overheadTypeList}'
+				},
+				valueField : 'id',
+				displayField : 'value',
+				queryMode : 'local',
+				name : 'overheadType'
+			}, {
+				xtype : 'combo',
+				fieldLabel : 'CostCode Overhead Type',
+				maxWidth : 500,
+				bind : {
+					store : '{overheadTypeList}'
+				},
+				valueField : 'id',
+				displayField : 'value',
+				queryMode : 'local',
+				name : 'overheadTypeCc'
+			}, {
+				xtype : 'combo',
+				fieldLabel : 'UploadFiles Overhead Type',
+				maxWidth : 500,
+				bind : {
+					store : '{overheadTypeList}'
+				},
+				valueField : 'id',
+				displayField : 'value',
+				queryMode : 'local',
+				name : 'overheadTypeUf'
+			}, {
+				xtype : 'combo',
+				fieldLabel : 'Status',
+				maxWidth : 300,
+				bind : {
+					store : '{statusList}'
+				},
+				valueField : 'id',
+				displayField : 'value',
+				queryMode : 'local',
+				name : 'status'
+			}, {
+				xtype : 'combo',
+				fieldLabel : 'Employee Type',
+				maxWidth : 300,
+				bind : {
+					store : '{employeeTypeList}'
+				},
+				valueField : 'id',
+				displayField : 'value',
+				queryMode : 'local',
+				name : 'employeeType'
+			}, {
+				xtype : 'checkbox',
+				fieldLabel : 'Based on WComp Type',
+				inputValue : 1,
+				uncheckedValue : 0,
+				name : 'isBasedOnWc'
+			} ]
+		}, {
+			columnWidth : 0.6,
+			xtype : 'panel',
+			layout : 'vbox',
+			border : false,
+			bodyPadding : '0 0 0 20',
+			items : [ {
+				xtype : 'fieldcontainer',
+				layout : 'hbox',
+				anchor : '100%',
+				defaults : {
+					labelWidth : 160,
+					maxWidth : 200,
+					inputValue : 1,
+					width : '50%',
+					uncheckedValue : 0
+				},
+				items : [ {
+					xtype : 'checkbox',
+					fieldLabel : 'Calc on taxable gross',
+					name : ''
+				}, {
+					xtype : 'checkbox',
+					fieldLabel : 'Calc on non-tax gross',
+					name : ''
+				} ]
+			}, {
+				xtype : 'fieldcontainer',
+				layout : 'hbox',
+				anchor : '100%',
+				defaults : {
+					labelWidth : 160,
+					maxWidth : 200,
+					inputValue : 1,
+					width : '50%',
+					uncheckedValue : 0
+				},
+				items : [ {
+					xtype : 'checkbox',
+					fieldLabel : 'Calc on taxable expenses',
+					name : ''
+				}, {
+					xtype : 'checkbox',
+					fieldLabel : 'Calc on non-tax Expenses',
+					name : ''
+				} ]
+			}, {
+				xtype : 'fieldcontainer',
+				layout : 'hbox',
+				anchor : '100%',
+				defaults : {
+					labelWidth : 160,
+					maxWidth : 200,
+					inputValue : 1,
+					width : '50%',
+					uncheckedValue : 0
+				},
+				items : [ {
+					xtype : 'checkbox',
+					fieldLabel : 'Calc on WComp',
+					name : ''
+				}, {
+					xtype : 'checkbox',
+					fieldLabel : 'Calc on Inv Total',
+					name : ''
+				} ]
+			}, {
+				xtype : 'fieldcontainer',
+				layout : 'hbox',
+				anchor : '100%',
+				defaults : {
+					labelWidth : 160,
+					maxWidth : 200,
+					inputValue : 1,
+					width : '50%',
+					uncheckedValue : 0
+				},
+				items : [ {
+					xtype : 'checkbox',
+					fieldLabel : 'Calc on Taxes',
+					name : ''
+				}, {
+					xtype : 'checkbox',
+					fieldLabel : 'Calc on Fringes',
+					name : ''
+				} ]
+			}, {
+				xtype : 'checkbox',
+				fieldLabel : 'Allow for Batch',
+				maxWidth : 200,
+				labelWidth : 160,
+				inputValue : 1,
+				width : '50%',
+				uncheckedValue : 0,
+				name : ''
+			}, {
+				xtype : 'fieldcontainer',
+				layout : 'hbox',
+				anchor : '100%',
+				defaults : {
+					labelWidth : 150,
+					maxWidth : 130,
+					inputValue : 1,
+					width : '50%',
+					uncheckedValue : 0
+				},
+				fieldLabel : 'Not Before Client Payroll',
+				labelWidth : 160,
+				style : {
+					verticalAlign : 'bottom'
+				},
+				items : [
+				/*  {
+				xtype:'displayfield',
+				fieldLabel:'Not Before Client Payroll',
+				name:''
+				}, */
+				{
+					xtype : 'numberfield',
+					fieldLabel : 'Payroll Weeks',
+					allowDecimals : false,
+					hideTrigger : true,
+					keyNavEnabled : false,
+					mouseWheelEnabled : false,
+					labelAlign : 'top',
+					maxLength : 4,
+					name : ''
+				}, {
+					xtype : 'customnumberfield',
+					fieldLabel : 'Total Payroll Gross',
+					decimalPrecision : 2,
+					margin : '0 0 0 10',
+					labelAlign : 'top',
+					maxLength : 16,
+					maxValue : 9999999,
+					name : ''
+				}, {
+					xtype : 'datefield',
+					value : new Date(),
+					format : Helper.getDefaultDateFormat(),
+					margin : '0 0 0 10',
+					fieldLabel : 'Not Before Pay Date',
+					labelAlign : 'top',
+					name : ''
+				}
+
+				]
+			}, {
+				xtype : 'fieldcontainer',
+				layout : 'hbox',
+				anchor : '100%',
+				defaults : {
+					labelWidth : 160,
+					maxWidth : 160,
+					inputValue : 1,
+					width : '50%',
+					uncheckedValue : 0
+				},
+				items : [ {
+					xtype : 'displayfield',
+					maxWidth : 170,
+					fieldLabel : 'Not Before Client Payroll',
+					style : 'visibility:hidden'
+				}, {
+					xtype : 'displayfield',
+					maxWidth : 130,
+					labelSeparator : '',
+					fieldLabel : 'Min'
+				}, {
+					xtype : 'displayfield',
+					maxWidth : 150,
+					labelSeparator : '',
+					fieldLabel : 'Cap'
+				} ]
+			}, {
+				xtype : 'fieldcontainer',
+				layout : 'hbox',
+				anchor : '100%',
+				defaults : {
+					maxWidth : 130,
+					inputValue : 1,
+					width : '50%',
+					uncheckedValue : 0
+				},
+				fieldLabel : 'Person Invoice Amt',
+				labelWidth : 160,
+				style : {
+					verticalAlign : 'bottom'
+				},
+				items : [ {
+					xtype : 'customnumberfield',
+					decimalPrecision : 2,
+					maxLength : 16,
+					maxValue : 9999999,
+					name : ''
+				}, {
+					xtype : 'customnumberfield',
+					margin : '0 0 0 10',
+					decimalPrecision : 2,
+					maxLength : 16,
+					maxValue : 9999999,
+					name : ''
+				} ]
+			}, {
+				xtype : 'fieldcontainer',
+				layout : 'hbox',
+				anchor : '100%',
+				defaults : {
+					maxWidth : 130,
+					inputValue : 1,
+					width : '50%',
+					uncheckedValue : 0
+				},
+				fieldLabel : 'Person Day Invoice Amt',
+				labelWidth : 160,
+				style : {
+					verticalAlign : 'bottom'
+				},
+				items : [ {
+					xtype : 'customnumberfield',
+					decimalPrecision : 2,
+					maxLength : 16,
+					maxValue : 9999999,
+					name : ''
+				}, {
+					xtype : 'customnumberfield',
+					margin : '0 0 0 10',
+					decimalPrecision : 2,
+					maxLength : 16,
+					maxValue : 9999999,
+					name : ''
+				} ]
+			}, {
+				xtype : 'fieldcontainer',
+				layout : 'hbox',
+				anchor : '100%',
+				defaults : {
+					maxWidth : 130,
+					inputValue : 1,
+					width : '50%',
+					uncheckedValue : 0
+				},
+				fieldLabel : 'Person Period Invoice Amt',
+				labelWidth : 160,
+				style : {
+					verticalAlign : 'bottom'
+				},
+				items : [ {
+					xtype : 'customnumberfield',
+					decimalPrecision : 2,
+					maxLength : 16,
+					maxValue : 9999999,
+					name : ''
+				}, {
+					xtype : 'customnumberfield',
+					margin : '0 0 0 10',
+					decimalPrecision : 2,
+					maxLength : 16,
+					maxValue : 9999999,
+					name : ''
+				} ]
+			}, {
+				xtype : 'fieldcontainer',
+				layout : 'hbox',
+				anchor : '100%',
+				defaults : {
+					maxWidth : 130,
+					inputValue : 1,
+					width : '50%',
+					uncheckedValue : 0
+				},
+				fieldLabel : 'Total Person YTD Amt',
+				labelWidth : 160,
+				style : {
+					verticalAlign : 'bottom'
+				},
+				items : [ {
+					xtype : 'customnumberfield',
+					style : 'visibility:hidden;',
+					decimalPrecision : 2,
+					maxLength : 16,
+					maxValue : 9999999,
+					name : ''
+				}, {
+					xtype : 'customnumberfield',
+					margin : '0 0 0 10',
+					decimalPrecision : 2,
+					maxLength : 16,
+					maxValue : 9999999,
+					name : ''
+				} ]
+			}, {
+				xtype : 'fieldcontainer',
+				layout : 'hbox',
+				anchor : '100%',
+				defaults : {
+					maxWidth : 130,
+					inputValue : 1,
+					width : '50%',
+					uncheckedValue : 0
+				},
+				fieldLabel : 'Total Invoice Amt',
+				labelWidth : 160,
+				style : {
+					verticalAlign : 'bottom'
+				},
+				items : [ {
+					xtype : 'customnumberfield',
+					decimalPrecision : 2,
+					maxLength : 16,
+					maxValue : 9999999,
+					name : ''
+				}, {
+					xtype : 'customnumberfield',
+					margin : '0 0 0 10',
+					decimalPrecision : 2,
+					maxLength : 16,
+					maxValue : 9999999,
+					name : ''
+				} ]
+			} ]
+		}
+
+		]
+	},
+
+	{
+		xtype : 'tbspacer',
+		height : 20,
+		anchor : '100%'
+	}, {
+		xtype : 'fieldcontainer',
+		layout : 'hbox',
+		anchor : '80%',
+		items : [ {
+			xtype : 'displayfield',
+			fieldLabel : 'Last updated By',
+			name : 'updateUser'
+		}, {
+			xtype : 'tbspacer',
+			width : '2%'
+		}, {
+			xtype : 'label',
+			text : ' @ '
+		}, {
+			xtype : 'tbspacer',
+			width : '2%'
+		}, {
+			xtype : 'displayfield',
+			fieldLabel : '',
+			name : 'updateDatetime'
+		} ]
+	} ]
+});
