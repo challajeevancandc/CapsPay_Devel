@@ -1,0 +1,71 @@
+package com.capspay.service.setup.impl;
+
+import java.util.ArrayList;
+import java.util.List;
+
+import javax.transaction.Transactional;
+
+import org.springframework.beans.BeanUtils;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+
+import com.capspay.dao.setup.FutaCreditReductionDao;
+import com.capspay.dto.setup.FutaCreditReductionDto;
+import com.capspay.model.setup.FutaCreditReduction;
+import com.capspay.service.setup.FutaCreditReductionService;
+
+/**
+ * This service class performs CRUD operation for the
+ * pr_futa_credit_reduction(setup FutaCreditReduction) table
+ * 
+ * @author svangara
+ * 
+ */
+@Service(value = "futaCreditReductionService")
+@Transactional
+public class FutaCreditReductionServiceImpl implements
+		FutaCreditReductionService {
+
+	@Autowired
+	FutaCreditReductionDao futaCreditReductionDao;
+
+	/**
+	 * get all FutaCreditReduction values from database and assign it to list of
+	 * FutaCreditReduction dtos.
+	 */
+	@Override
+	public List<FutaCreditReductionDto> getFutaCreditReductionList() {
+		List<FutaCreditReduction> futaCreditReductionList = futaCreditReductionDao
+				.getFutaCreditReductionList();
+		List<FutaCreditReductionDto> result = new ArrayList<FutaCreditReductionDto>();
+		for (FutaCreditReduction futaCreditReduction : futaCreditReductionList) {
+			FutaCreditReductionDto futaCreditReductionDto = new FutaCreditReductionDto();
+			BeanUtils.copyProperties(futaCreditReduction,
+					futaCreditReductionDto);
+			result.add(futaCreditReductionDto);
+		}
+		return result;
+	}
+
+	/**
+	 * adding/updating setup FutaCreditReduction values to database.
+	 */
+
+	@Override
+	public FutaCreditReductionDto saveOrUpdateFutaCreditReduction(
+			FutaCreditReductionDto futaCreditReductionDto) {
+		futaCreditReductionDto.setUpdateUser(8264L);
+		FutaCreditReduction futaCreditReduction = new FutaCreditReduction();
+		BeanUtils.copyProperties(futaCreditReductionDto, futaCreditReduction);
+		futaCreditReduction = this.futaCreditReductionDao
+				.saveOrUpdateFutaCreditReduction(futaCreditReduction);
+		BeanUtils.copyProperties(futaCreditReduction, futaCreditReductionDto);
+		return futaCreditReductionDto;
+	}
+
+	public void setFutaCreditReductionDao(
+			FutaCreditReductionDao futaCreditReductionDao) {
+		this.futaCreditReductionDao = futaCreditReductionDao;
+	}
+
+}

@@ -1,0 +1,68 @@
+package com.capspay.dao.setup.impl;
+
+import java.io.Serializable;
+import java.util.Date;
+import java.util.List;
+
+import org.hibernate.Session;
+import org.hibernate.SessionFactory;
+import org.hibernate.criterion.Order;
+import org.hibernate.criterion.Restrictions;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Repository;
+
+import com.capspay.dao.setup.FutaCreditReductionDao;
+import com.capspay.model.setup.FutaCreditReduction;
+
+/**
+ * DB layer for pr_futa_credit_reduction(FutaCreditReduction) table
+ * 
+ * @author svangara
+ * 
+ */
+@Repository
+public class FutaCreditReductionDaoImpl implements FutaCreditReductionDao {
+
+	@Autowired
+	SessionFactory sessionFactory;
+
+	@Override
+	@SuppressWarnings("unchecked")
+	public List<FutaCreditReduction> getFutaCreditReductionList() {
+		return (List<FutaCreditReduction>) this.sessionFactory
+				.getCurrentSession().createCriteria(FutaCreditReduction.class)
+				.add(Restrictions.ne("deleted", 1))
+				.addOrder(Order.asc("state")).addOrder(Order.asc("year"))
+				.addOrder(Order.asc("effectiveDate"))
+				.addOrder(Order.asc("updateDatetime")).list();
+	}
+
+	/**
+	 * saving or update FutaCreditReduction data to database .
+	 */
+	@Override
+	public FutaCreditReduction saveOrUpdateFutaCreditReduction(
+			FutaCreditReduction futaCreditReduction) {
+		Serializable idfutaCreditReduction = null;
+		Session session = this.sessionFactory.getCurrentSession();
+		// To update/delete FutaCreditReduction if idfutaCreditReduction is
+		// already exist
+		if (futaCreditReduction.getId() != null) {
+			session.update(futaCreditReduction);
+			idfutaCreditReduction = futaCreditReduction.getId();
+		} else { // save FutaCreditReduction in case of new or copy
+			Date today = new Date();
+			futaCreditReduction.setCreateDatetime(today);
+			idfutaCreditReduction = session.save(futaCreditReduction);
+		}
+		Object obj = session.get(FutaCreditReduction.class,
+				idfutaCreditReduction);
+		FutaCreditReduction futaCreditReductionObj = (FutaCreditReduction) obj;
+		return futaCreditReductionObj;
+	}
+
+	public void setSessionFactory(SessionFactory sessionFactory) {
+		this.sessionFactory = sessionFactory;
+	}
+
+}

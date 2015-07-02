@@ -1,0 +1,151 @@
+package com.capspay.model.setup;
+
+import java.io.Serializable;
+import java.util.Date;
+
+import javax.persistence.Column;
+import javax.persistence.Entity;
+import javax.persistence.GeneratedValue;
+import javax.persistence.GenerationType;
+import javax.persistence.Id;
+import javax.persistence.Table;
+
+/**
+ * model for set up FutaCreditReduction
+ * 
+ * @author svangara
+ * 
+ */
+
+@Entity
+@Table(name = "pr_futa_credit_reduction")
+public class FutaCreditReduction implements Serializable {
+
+	private static final long serialVersionUID = -2792541879744772801L;
+
+	@Id
+	@GeneratedValue(strategy = GenerationType.IDENTITY)
+	@Column(name = "idfuta_credit_reduction")
+	private Long id;
+
+	@Column(name = "state")
+	private String state;
+
+	@Column(name = "year")
+	private Integer year;
+
+	@Column(name = "rate")
+	private Double rate;
+
+	@Column(name = "effective_date")
+	private Date effectiveDate;
+
+	@Column(name = "Deleted")
+	private Integer deleted = 0;
+
+	@Column(name = "update_count")
+	private Integer updateCount = 0;
+
+	@Column(name = "create_datetime", updatable = false)
+	private Date createDatetime;
+
+	@Column(name = "update_datetime")
+	private Date updateDatetime;
+
+	@Column(name = "update_user")
+	private Long updateUser;
+
+	public Long getId() {
+		return id;
+	}
+
+	public void setId(Long id) {
+		this.id = id;
+	}
+
+	public String getState() {
+		return state;
+	}
+
+	public void setState(String state) {
+		this.state = state;
+	}
+
+	public Integer getYear() {
+		return year;
+	}
+
+	public void setYear(Integer year) {
+		this.year = year;
+	}
+
+	public Double getRate() {
+		return rate;
+	}
+
+	public void setRate(Double rate) {
+		this.rate = rate;
+	}
+
+	public Date getEffectiveDate() {
+		return effectiveDate;
+	}
+
+	public void setEffectiveDate(Date effectiveDate) {
+		this.effectiveDate = effectiveDate;
+	}
+
+	public Integer getDeleted() {
+		return deleted;
+	}
+
+	public void setDeleted(Integer deleted) {
+		if (deleted == null) {
+			this.deleted = 0;
+		} else {
+			this.deleted = deleted;
+		}
+	}
+
+	public Integer getUpdateCount() {
+		return updateCount;
+	}
+
+	public void setUpdateCount(Integer updateCount) {
+		if (updateCount == null) {
+			this.updateCount = 0;
+		} else {
+			this.updateCount = updateCount + 1;
+		}
+	}
+
+	public Date getCreateDatetime() {
+		return createDatetime;
+	}
+
+	public void setCreateDatetime(Date createDatetime) {
+		this.createDatetime = createDatetime;
+	}
+
+	public Date getUpdateDatetime() {
+		return updateDatetime;
+	}
+
+	public void setUpdateDatetime(Date updateDatetime) {
+		Date today = new Date();
+		if (updateDatetime == null) {
+			this.updateDatetime = today;
+		} else {
+			this.updateDatetime = updateDatetime;
+		}
+	}
+
+	public Long getUpdateUser() {
+		return updateUser;
+	}
+
+	public void setUpdateUser(Long updateUser) {
+		this.updateUser = updateUser;
+	}
+
+}
