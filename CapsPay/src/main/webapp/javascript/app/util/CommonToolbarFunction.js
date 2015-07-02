@@ -139,7 +139,7 @@ Ext.define('CapsPay.util.CommonToolbarFunction', {
 	/*common code is used to provide the refresh ( grid list) functionality in the any form*/
 	reloadGrid : function(currentGrid, currentForm) { //onRefreshBtnClick
 		//Showing the progress bar
-		this.showProgressWindow('Updating, please wait...', 'Updating...');
+		this.showProgressWindow('Loading, please wait...', 'Loading...');
 		// To remove the all filters from grid columns
 		currentGrid.clearFilters(true);
 		//resetting the form on refresh button click
