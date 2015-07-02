@@ -25,12 +25,14 @@ Ext.define('CapsPay.view.setup.futacreditreduction.FutaCreditReductionForm', {
 		xtype : 'customtextfield',
 		fieldLabel : 'Idfuta Credit Reduction Billing',
 		hidden : true,
+		allowBlank : true,
 		name : 'id',
 		anchor : '70%'
 	}, {
 		xtype : 'customtextfield',
 		fieldLabel : 'UpdateCount',
 		hidden : true,
+		allowBlank : true,
 		name : 'updateCount',
 		anchor : '70%'
 	},
@@ -41,7 +43,7 @@ Ext.define('CapsPay.view.setup.futacreditreduction.FutaCreditReductionForm', {
 		forceSelection : true,
 		anchor : '70%',
 		maxWidth : 400,
-		valueField : 'id',
+		valueField : 'state',
 		displayField : 'state',
 		queryMode : 'local',
 		bind : {

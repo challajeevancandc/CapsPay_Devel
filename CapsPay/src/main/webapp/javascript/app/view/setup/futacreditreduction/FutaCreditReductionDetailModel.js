@@ -13,7 +13,7 @@ Ext.define('CapsPay.view.setup.futacreditreduction.FutaCreditReductionDetailMode
 						/* Futa Credit Reduction store declaration */
 						setupFutaCreditReductionList : {
 							model : 'CapsPay.model.setup.FutaCreditReduction',
-							autoLoad : false,
+							autoLoad : true,
 							autoDestroy : true,
 							proxy : {
 								type : 'ajax',

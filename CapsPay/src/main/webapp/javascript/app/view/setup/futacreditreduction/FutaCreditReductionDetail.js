@@ -21,8 +21,8 @@ Ext.define('CapsPay.view.setup.futacreditreduction.FutaCreditReductionDetail',
 					},
 					// added property to get the grid object and form xtype
 					// dynamically
-					gridObjXtype : 'customgrid',
-					formObjXtype : 'setupfutacreditreductionform',
+					gridReference : 'futaCreditReductionGrid',
+					formReference : 'futaCreditReductionForm',
 					// End
 					layout : {
 						type : 'border',
@@ -63,9 +63,6 @@ Ext.define('CapsPay.view.setup.futacreditreduction.FutaCreditReductionDetail',
 											text : 'Effective Date',
 											minWidth : 200,
 										    flex : 1,
-											renderer : Ext.util.Format
-													.dateRenderer(Helper
-															.getDefaultDateFormat()),
 											dataIndex : 'effectiveDate'
 										}, {
 											text : 'Rate',
@@ -97,18 +94,18 @@ Ext.define('CapsPay.view.setup.futacreditreduction.FutaCreditReductionDetail',
 								},
 								flex : 1,
 								listeners : {
-									itemclick : 'onFutaCreditReductionSelect'
+									itemclick : 'onGridRecordSelect'
 								}
 							}, {
 								xtype : 'setupfutacreditreductionform',
 								region : 'south',
-								url : '',
+								url : 'futaCreditReductionController/saveOrUpdateFutaCreditReduction',
 								flex : 1,
 								split : true,
 								collapsible : true,
 								hideCollapseTool : true,
 								header : false,
 								isCopyBtn : false,
-								reference : 'setupfutacreditreductionform'
+								reference : 'futaCreditReductionForm'
 							} ]
 				});
