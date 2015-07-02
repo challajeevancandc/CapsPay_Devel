@@ -3,6 +3,8 @@ package com.capspay.service.system.impl;
 import java.util.ArrayList;
 import java.util.List;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -17,12 +19,13 @@ import com.capspay.service.system.LocationService;
  * This service class performs CRUD operation for the su_location table
  * 
  * @author svangara
- *
+ * 
  */
 @Service(value = "locationService")
 @Transactional
 public class LocationServiceImpl implements LocationService {
-
+	private static final Logger logger = LoggerFactory
+			.getLogger(LocationServiceImpl.class);
 	@Autowired
 	LocationDao locationDao;
 
@@ -33,6 +36,7 @@ public class LocationServiceImpl implements LocationService {
 	@Override
 	public List<LocationDto> getAllLocationDetails() {
 		List<Location> locationList = locationDao.getAllLocationDetails();
+		logger.info("LocationService -> getAllLocationDetails");
 		List<LocationDto> result = new ArrayList<LocationDto>();
 		for (Location location : locationList) {
 			LocationDto locationDto = new LocationDto();

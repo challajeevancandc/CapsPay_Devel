@@ -18,7 +18,7 @@ import com.capspay.model.system.HolidayDefinition;
  * DB layer for the su_holiday_def
  * 
  * @author svangara
- *
+ * 
  */
 @Repository
 public class HolidayDefinitionDaoImpl implements HolidayDefinitionDao {
@@ -30,6 +30,7 @@ public class HolidayDefinitionDaoImpl implements HolidayDefinitionDao {
 	@Override
 	@SuppressWarnings("unchecked")
 	public List<HolidayDefinition> getAllHolidayDetails() {
+		logger.info("HolidayDefinitionDaoImpl -> getAllHolidayDetails");
 		return (List<HolidayDefinition>) this.sessionFactory
 				.getCurrentSession().createCriteria(HolidayDefinition.class)
 				.add(Restrictions.eq("deleted", 0)).list();
@@ -48,9 +49,11 @@ public class HolidayDefinitionDaoImpl implements HolidayDefinitionDao {
 		// To update/delete holiday definition if holiday definition id is
 		// already exist
 		if (holidayDefinition.getId() != null) {
+			logger.info("HolidayDefinitionDaoImpl -> update HolidayDefinition");
 			session.update(holidayDefinition);
 			idHolidayDefinition = holidayDefinition.getId();
 		} else { // save holiday definition in case of new or copy
+			logger.info("HolidayDefinitionDaoImpl -> save HolidayDefinition");
 			idHolidayDefinition = session.save(holidayDefinition);
 		}
 		Object obj = session.get(HolidayDefinition.class, idHolidayDefinition);

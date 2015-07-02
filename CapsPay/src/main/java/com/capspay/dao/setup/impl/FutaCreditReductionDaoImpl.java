@@ -8,6 +8,8 @@ import org.hibernate.Session;
 import org.hibernate.SessionFactory;
 import org.hibernate.criterion.Order;
 import org.hibernate.criterion.Restrictions;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Repository;
 
@@ -22,6 +24,8 @@ import com.capspay.model.setup.FutaCreditReduction;
  */
 @Repository
 public class FutaCreditReductionDaoImpl implements FutaCreditReductionDao {
+	private static final Logger logger = LoggerFactory
+			.getLogger(FutaCreditReductionDaoImpl.class);
 
 	@Autowired
 	SessionFactory sessionFactory;
@@ -29,6 +33,7 @@ public class FutaCreditReductionDaoImpl implements FutaCreditReductionDao {
 	@Override
 	@SuppressWarnings("unchecked")
 	public List<FutaCreditReduction> getFutaCreditReductionList() {
+		logger.info("FutaCreditReductionDao -> getFutaCreditReductionList");
 		return (List<FutaCreditReduction>) this.sessionFactory
 				.getCurrentSession().createCriteria(FutaCreditReduction.class)
 				.add(Restrictions.ne("deleted", 1))
@@ -45,12 +50,15 @@ public class FutaCreditReductionDaoImpl implements FutaCreditReductionDao {
 			FutaCreditReduction futaCreditReduction) {
 		Serializable idfutaCreditReduction = null;
 		Session session = this.sessionFactory.getCurrentSession();
+		logger.info("FutaCreditReductionDao -> saveOrUpdateFutaCreditReduction");
 		// To update/delete FutaCreditReduction if idfutaCreditReduction is
 		// already exist
 		if (futaCreditReduction.getId() != null) {
+			logger.info("FutaCreditReductionDao -> Update FutaCreditReduction");
 			session.update(futaCreditReduction);
 			idfutaCreditReduction = futaCreditReduction.getId();
 		} else { // save FutaCreditReduction in case of new or copy
+			logger.info("FutaCreditReductionDao -> save FutaCreditReduction");
 			Date today = new Date();
 			futaCreditReduction.setCreateDatetime(today);
 			idfutaCreditReduction = session.save(futaCreditReduction);

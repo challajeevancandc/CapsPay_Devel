@@ -10,26 +10,21 @@ import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.capspay.dto.combo.ContractComboDto;
+import com.capspay.dto.combo.HireLocationComboDto;
+import com.capspay.dto.combo.LocationComboDto;
+import com.capspay.dto.combo.LookupComboDto;
+import com.capspay.dto.combo.OfficeComboDto;
+import com.capspay.dto.combo.WorkStatusComboDto;
 import com.capspay.dto.common.CountryDto;
-import com.capspay.dto.common.ResponseList;
 import com.capspay.dto.common.StateDto;
-import com.capspay.dto.setup.ContractDto;
-import com.capspay.dto.setup.OfficeDto;
-import com.capspay.dto.system.HireLocationDto;
-import com.capspay.dto.system.LocationDto;
-import com.capspay.dto.system.LookupDto;
-import com.capspay.dto.system.WorkStatusDto;
-import com.capspay.model.common.Country;
-import com.capspay.model.common.State;
-import com.capspay.model.setup.Contract;
-import com.capspay.model.system.HireLocation;
 import com.capspay.service.common.CommonService;
 
 /**
  * common controller is used to pupulate the combos
  * 
  * @author kshahu
- *
+ * 
  */
 
 @RestController
@@ -49,47 +44,48 @@ public class CommonController {
 	 * @return
 	 */
 
-	@RequestMapping(value = "/commonController/getLookupComboList", method = RequestMethod.GET)
-	public @ResponseBody ResponseList getLookupComboList() {
-		ResponseList resultList = new ResponseList();
-		try {
-			logger.info("CommonController -> getLookupComboList");
-
-			List<LookupDto> contractTypeList = this.commonService
-					.getLookupComboList("CONTRACT-TYPE");
-			List<LookupDto> timeRoundingDayMinsList, timeRoundingPunchMinsList;
-			timeRoundingDayMinsList = timeRoundingPunchMinsList = this.commonService
-					.getLookupComboList("TIME-ROUNDING-NUMBER");
-			List<LookupDto> otRoundingMinsList = this.commonService
-					.getLookupComboList("OT-ROUNDING-NUMBER");
-
-			// Modifying the description value of OT Rounding Times
-			for (LookupDto lookupDto : otRoundingMinsList) {
-				lookupDto.setDescription(lookupDto.getValue() + " - "
-						+ lookupDto.getDescription());
-			}
-
-			// Modifying the description value of Time Rounding Day Mins List
-			for (LookupDto lookupDto : timeRoundingDayMinsList) {
-				lookupDto.setDescription(lookupDto.getValue() + " - "
-						+ lookupDto.getDescription());
-			}
-
-			// Modifying the description value of Time Rounding Punch Mins List
-			for (LookupDto lookupDto : timeRoundingPunchMinsList) {
-				lookupDto.setDescription(lookupDto.getValue() + " - "
-						+ lookupDto.getDescription());
-			}
-
-			resultList.setContractTypeList(contractTypeList);
-			resultList.setTimeRoundingDayMinsList(timeRoundingDayMinsList);
-			resultList.setTimeRoundingPunchMinsList(timeRoundingPunchMinsList);
-			resultList.setOtRoundingMinsList(otRoundingMinsList);
-		} catch (Exception e) {
-		}
-
-		return resultList;
-	}
+	// @RequestMapping(value = "/commonController/getLookupComboList", method =
+	// RequestMethod.GET)
+	// public @ResponseBody ResponseList getLookupComboList() {
+	// ResponseList resultList = new ResponseList();
+	// try {
+	// logger.info("CommonController -> getLookupComboList");
+	//
+	// List<LookupComboDto> contractTypeList = this.commonService
+	// .getLookupComboList("CONTRACT-TYPE");
+	// List<LookupComboDto> timeRoundingDayMinsList, timeRoundingPunchMinsList;
+	// timeRoundingDayMinsList = timeRoundingPunchMinsList = this.commonService
+	// .getLookupComboList("TIME-ROUNDING-NUMBER");
+	// List<LookupComboDto> otRoundingMinsList = this.commonService
+	// .getLookupComboList("OT-ROUNDING-NUMBER");
+	//
+	// // Modifying the description value of OT Rounding Times
+	// for (LookupComboDto lookupDto : otRoundingMinsList) {
+	// lookupDto.setDescription(lookupDto.getValue() + " - "
+	// + lookupDto.getDescription());
+	// }
+	//
+	// // Modifying the description value of Time Rounding Day Mins List
+	// for (LookupComboDto lookupDto : timeRoundingDayMinsList) {
+	// lookupDto.setDescription(lookupDto.getValue() + " - "
+	// + lookupDto.getDescription());
+	// }
+	//
+	// // Modifying the description value of Time Rounding Punch Mins List
+	// for (LookupComboDto lookupDto : timeRoundingPunchMinsList) {
+	// lookupDto.setDescription(lookupDto.getValue() + " - "
+	// + lookupDto.getDescription());
+	// }
+	//
+	// resultList.setContractTypeList(contractTypeList);
+	// resultList.setTimeRoundingDayMinsList(timeRoundingDayMinsList);
+	// resultList.setTimeRoundingPunchMinsList(timeRoundingPunchMinsList);
+	// resultList.setOtRoundingMinsList(otRoundingMinsList);
+	// } catch (Exception e) {
+	// }
+	//
+	// return resultList;
+	// }
 
 	/**
 	 * this return all contract type list
@@ -99,17 +95,17 @@ public class CommonController {
 	 */
 
 	@RequestMapping(value = "/commonController/getContractTypeList", method = RequestMethod.GET)
-	public @ResponseBody List<LookupDto> getContractTypeList(
-			String filterByParam) {
-		List<LookupDto> contractTypeList = null;
+	public @ResponseBody
+	List<LookupComboDto> getContractTypeList(String filterByParam) {
+		List<LookupComboDto> contractTypeComboList = null;
 		try {
 			logger.info("CommonController -> getContractTypeList");
-			contractTypeList = this.commonService
+			contractTypeComboList = this.commonService
 					.getLookupComboList(filterByParam);
 		} catch (Exception e) {
 		}
 
-		return contractTypeList;
+		return contractTypeComboList;
 	}
 
 	/**
@@ -138,17 +134,18 @@ public class CommonController {
 	 * @return
 	 */
 	@RequestMapping(value = "/commonController/getContractsList", method = RequestMethod.GET)
-	public @ResponseBody List<ContractDto> getContractsList(String filterByParam,
+	public @ResponseBody
+	List<ContractComboDto> getContractsList(String filterByParam,
 			String orderByParam1, String orderByParam2) {
-		List<ContractDto> contractDtoList = null;
+		List<ContractComboDto> contractComboDtoList = null;
 		try {
 			logger.info("CommonController -> getContractsList");
-			contractDtoList = this.commonService.getContractsList(filterByParam,
-					orderByParam1, orderByParam2);
+			contractComboDtoList = this.commonService.getContractsList(
+					filterByParam, orderByParam1, orderByParam2);
 		} catch (Exception e) {
 		}
 
-		return contractDtoList;
+		return contractComboDtoList;
 	}
 
 	/**
@@ -159,7 +156,8 @@ public class CommonController {
 	 */
 
 	@RequestMapping(value = "/commonController/getCountryList", method = RequestMethod.GET)
-	public @ResponseBody List<CountryDto> getCountryList(String filterParam) {
+	public @ResponseBody
+	List<CountryDto> getCountryList(String filterParam) {
 		List<CountryDto> countryDtoList = null;
 		try {
 			logger.info("CommonController -> getCountryList");
@@ -178,7 +176,8 @@ public class CommonController {
 	 */
 
 	@RequestMapping(value = "/commonController/getStateList", method = RequestMethod.GET)
-	public @ResponseBody List<StateDto> getStateList(String filterParam) {
+	public @ResponseBody
+	List<StateDto> getStateList(String filterParam) {
 		List<StateDto> stateDtoList = null;
 		try {
 			logger.info("CommonController -> getStateList");
@@ -197,17 +196,17 @@ public class CommonController {
 	 */
 
 	@RequestMapping(value = "/commonController/getHireLocationList", method = RequestMethod.GET)
-	public @ResponseBody List<HireLocationDto> getHireLocationList(
-			String filterParam) {
-		List<HireLocationDto> hireLocationDtoList = null;
+	public @ResponseBody
+	List<HireLocationComboDto> getHireLocationList(String filterParam) {
+		List<HireLocationComboDto> hireLocationComboDtoList = null;
 		try {
 			logger.info("CommonController -> getHireLocationList");
-			hireLocationDtoList = this.commonService
+			hireLocationComboDtoList = this.commonService
 					.getHireLocationList(filterParam);
 		} catch (Exception e) {
 		}
 
-		return hireLocationDtoList;
+		return hireLocationComboDtoList;
 	}
 
 	/**
@@ -218,18 +217,19 @@ public class CommonController {
 	 */
 
 	@RequestMapping(value = "/commonController/getLocationList", method = RequestMethod.GET)
-	public @ResponseBody List<LocationDto> getLocationList(String filterParam) {	
-		List<LocationDto> locationDtoList = null;
+	public @ResponseBody
+	List<LocationComboDto> getLocationList(String filterParam) {
+		List<LocationComboDto> locationComboDtoList = null;
 		try {
 			logger.info("CommonController -> getLocationList");
-			locationDtoList = this.commonService
+			locationComboDtoList = this.commonService
 					.getLocationList(filterParam);
 		} catch (Exception e) {
 			e.printStackTrace();
 		}
-		return locationDtoList;
+		return locationComboDtoList;
 	}
-	
+
 	/**
 	 * this return all Office list
 	 * 
@@ -238,11 +238,12 @@ public class CommonController {
 	 */
 
 	@RequestMapping(value = "/commonController/getOfficeList", method = RequestMethod.GET)
-	public @ResponseBody List<OfficeDto> getOfficeList(String filterParam) {
+	public @ResponseBody
+	List<OfficeComboDto> getOfficeList(String filterParam) {
 		logger.info("CommonController -> getOfficeList");
-		List<OfficeDto> officeDtoList = this.commonService
+		List<OfficeComboDto> officeComboDtoList = this.commonService
 				.getOfficeList(filterParam);
-		return officeDtoList;
+		return officeComboDtoList;
 	}
 
 	/**
@@ -253,11 +254,13 @@ public class CommonController {
 	 */
 
 	@RequestMapping(value = "/commonController/getWorkStatusListByDistinctStatus", method = RequestMethod.GET)
-	public @ResponseBody List<WorkStatusDto> getWorkStatusListByDistinctStatus(String filterParam) {
+	public @ResponseBody
+	List<WorkStatusComboDto> getWorkStatusListByDistinctStatus(
+			String filterParam) {
 		logger.info("CommonController -> getWorkStatusListByDistinctStatus");
-		List<WorkStatusDto> workStatusDtoList = this.commonService
+		List<WorkStatusComboDto> workStatusComboDtoList = this.commonService
 				.getWorkStatusListByDistinctStatus(filterParam);
-		return workStatusDtoList;
+		return workStatusComboDtoList;
 	}
 
 	public void setCommonService(CommonService commonService) {

@@ -3,6 +3,8 @@ package com.capspay.service.system.impl;
 import java.util.ArrayList;
 import java.util.List;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -17,11 +19,13 @@ import com.capspay.service.system.WcMappingService;
  * This service class performs CRUD operation for the ax_work_comp_mapping
  * 
  * @author svangara
- *
+ * 
  */
 @Service(value = "wcMappingService")
 @Transactional
 public class WcMappingServiceImpl implements WcMappingService {
+	private static final Logger logger = LoggerFactory
+			.getLogger(WcMappingServiceImpl.class);
 
 	@Autowired
 	WcMappingDao wcMappingDao;
@@ -32,7 +36,9 @@ public class WcMappingServiceImpl implements WcMappingService {
 	 */
 	@Override
 	public List<WcMappingDto> getAllWcMappingList(Long idaxWorkCompDef) {
-		List<WcMapping> wcMappingsList = wcMappingDao.getAllWcMappingList(idaxWorkCompDef);
+		List<WcMapping> wcMappingsList = wcMappingDao
+				.getAllWcMappingList(idaxWorkCompDef);
+		logger.info("WcMappingService -> getAllWcMappingList");
 		List<WcMappingDto> result = new ArrayList<WcMappingDto>();
 		for (WcMapping wcMapping : wcMappingsList) {
 			WcMappingDto wcMappingDto = new WcMappingDto();

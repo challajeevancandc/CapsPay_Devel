@@ -3,6 +3,8 @@ package com.capspay.service.system.impl;
 import java.util.ArrayList;
 import java.util.List;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -18,12 +20,14 @@ import com.capspay.service.system.HireLocationService;
  * location) table
  * 
  * @author kshahu
- *
+ * 
  */
 
 @Service(value = "hireLocationService")
 @Transactional
 public class HireLocationServiceImpl implements HireLocationService {
+	private static final Logger logger = LoggerFactory
+			.getLogger(HireLocationServiceImpl.class);
 
 	@Autowired
 	HireLocationDao hireLocationDao;
@@ -36,6 +40,7 @@ public class HireLocationServiceImpl implements HireLocationService {
 	public List<HireLocationDto> getAllHireLocationsDetails() {
 		List<HireLocation> hireLocationList = hireLocationDao
 				.getAllHireLocationsDetails();
+		logger.info("HireLocationService -> getAllHireLocationsDetails");
 		List<HireLocationDto> result = new ArrayList<HireLocationDto>();
 		for (HireLocation hireLocation : hireLocationList) {
 			HireLocationDto hireLocationDto = new HireLocationDto();
@@ -54,6 +59,7 @@ public class HireLocationServiceImpl implements HireLocationService {
 		hireLocationDto.setUpdateUser(8264L);
 		HireLocation hireLocation = new HireLocation();
 		BeanUtils.copyProperties(hireLocationDto, hireLocation);
+		logger.info("HireLocationService -> saveOrUpdateHireLocation");
 		hireLocation = this.hireLocationDao
 				.saveOrUpdateHireLocation(hireLocation);
 		BeanUtils.copyProperties(hireLocation, hireLocationDto);

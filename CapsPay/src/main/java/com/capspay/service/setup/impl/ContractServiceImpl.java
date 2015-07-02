@@ -5,6 +5,8 @@ import java.util.List;
 
 import javax.transaction.Transactional;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -15,24 +17,33 @@ import com.capspay.model.setup.Contract;
 import com.capspay.service.setup.ContractsService;
 
 /**
- * This service class performs CRUD operation for the hg_contract(setup contracts) table
+ * This service class performs CRUD operation for the hg_contract(setup
+ * contracts) table
+ * 
  * @author kshahu
- *
+ * 
  */
 @Service(value = "contractService")
 @Transactional
 public class ContractServiceImpl implements ContractsService {
+	private static final Logger logger = LoggerFactory
+			.getLogger(ContractServiceImpl.class);
 
 	@Autowired
 	ContractDao contractDao;
-	
+
 	/**
-	 * get all Contracts values from database and assign it to list of contract dtos.
+	 * get all Contracts values from database and assign it to list of contract
+	 * dtos.
 	 */
-	
+
 	@Override
-	public List<ContractDto> getContractsList(Integer page,Integer startIndex,Integer pageSize,String sortColumn,String sortDirection, String filter) {
-		List<Contract> contractsList = contractDao.getContractList(page,startIndex,pageSize,sortColumn,sortDirection,filter);
+	public List<ContractDto> getContractsList(Integer page, Integer startIndex,
+			Integer pageSize, String sortColumn, String sortDirection,
+			String filter) {
+		List<Contract> contractsList = contractDao.getContractList(page,
+				startIndex, pageSize, sortColumn, sortDirection, filter);
+		logger.info("ContractsService -> getContractsList");
 		List<ContractDto> result = new ArrayList<ContractDto>();
 		for (Contract contract : contractsList) {
 			ContractDto contractDto = new ContractDto();
@@ -41,30 +52,31 @@ public class ContractServiceImpl implements ContractsService {
 		}
 		return result;
 	}
-	
+
 	/**
 	 * method to get total count
 	 */
 	@Override
-	public Long getTotalContracts(String filter)
-	{
+	public Long getTotalContracts(String filter) {
+		logger.info("ContractsService -> getTotalContracts");
 		return contractDao.getTotalContracts(filter);
 	}
-	
+
 	/**
 	 * adding/updating setup contract values to database.
 	 */
-	
+
 	@Override
 	public ContractDto saveOrUpdateContract(ContractDto contractDto) {
 		contractDto.setUpdateUser(8264L);
 		Contract contract = new Contract();
 		BeanUtils.copyProperties(contractDto, contract);
-		contract=this.contractDao.saveOrUpdateContract(contract);
+		contract = this.contractDao.saveOrUpdateContract(contract);
+		logger.info("ContractsService -> saveOrUpdateContract");
 		BeanUtils.copyProperties(contract, contractDto);
 		return contractDto;
 	}
-	
+
 	public void setContractDao(ContractDao contractDao) {
 		this.contractDao = contractDao;
 	}

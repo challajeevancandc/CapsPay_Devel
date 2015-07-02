@@ -5,27 +5,18 @@ import java.util.List;
 
 import javax.transaction.Transactional;
 
-import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import com.capspay.dao.common.CommonDao;
+import com.capspay.dto.combo.ContractComboDto;
+import com.capspay.dto.combo.HireLocationComboDto;
+import com.capspay.dto.combo.LocationComboDto;
+import com.capspay.dto.combo.LookupComboDto;
+import com.capspay.dto.combo.OfficeComboDto;
+import com.capspay.dto.combo.WorkStatusComboDto;
 import com.capspay.dto.common.CountryDto;
 import com.capspay.dto.common.StateDto;
-import com.capspay.dto.setup.ContractDto;
-import com.capspay.dto.setup.OfficeDto;
-import com.capspay.dto.system.HireLocationDto;
-import com.capspay.dto.system.LocationDto;
-import com.capspay.dto.system.LookupDto;
-import com.capspay.dto.system.WorkStatusDto;
-import com.capspay.model.common.Country;
-import com.capspay.model.common.State;
-import com.capspay.model.setup.Contract;
-import com.capspay.model.setup.Office;
-import com.capspay.model.system.HireLocation;
-import com.capspay.model.system.Location;
-import com.capspay.model.system.Lookup;
-import com.capspay.model.system.WorkStatus;
 import com.capspay.service.common.CommonService;
 
 /**
@@ -43,27 +34,19 @@ public class CommonServiceImpl implements CommonService {
 	CommonDao commonDao;
 
 	@Override
-	public List<LookupDto> getLookupComboList(String filterParam) {
+	public List<LookupComboDto> getLookupComboList(String filterParam) {
 
 		List<Object[]> lookupList = commonDao.getLookupComboList(filterParam);
-		List<LookupDto> lookupDtoList = new ArrayList<LookupDto>();
+		List<LookupComboDto> lookupComboDtoList = new ArrayList<LookupComboDto>();
 		for (Object[] lookup : lookupList) {
-			LookupDto lookupDto = new LookupDto();
-			lookupDto.setId((Long) lookup[0]);
-			lookupDto.setLookupName((String) lookup[1]);
-			lookupDto.setValue((String) lookup[2]);
-			lookupDto.setDescription((String) lookup[3]);
-			lookupDtoList.add(lookupDto);
+			LookupComboDto lookupComboDto = new LookupComboDto();
+			lookupComboDto.setId((Long) lookup[0]);
+			lookupComboDto.setLookupName((String) lookup[1]);
+			lookupComboDto.setValue((String) lookup[2]);
+			lookupComboDto.setDescription((String) lookup[3]);
+			lookupComboDtoList.add(lookupComboDto);
 		}
-		return lookupDtoList;
-//		List<Lookup> lookupList = commonDao.getLookupComboList(filterParam);
-//		List<LookupDto> result = new ArrayList<LookupDto>();
-//		for (Lookup lookup : lookupList) {
-//			LookupDto lookupDto = new LookupDto();
-//			BeanUtils.copyProperties(lookup, lookupDto);
-//			result.add(lookupDto);
-//		}
-//		return result;
+		return lookupComboDtoList;
 	}
 
 	/*
@@ -76,36 +59,33 @@ public class CommonServiceImpl implements CommonService {
 	 */
 
 	@Override
-	public List<ContractDto> getContractsList(String filterByParam,
+	public List<ContractComboDto> getContractsList(String filterByParam,
 			String orderByParam1, String orderByParam2) {
 		List<Object[]> contractList = commonDao.getContractList(filterByParam, orderByParam1, orderByParam2);
-		List<ContractDto> contractDtoList = new ArrayList<ContractDto>();
+		List<ContractComboDto> contractComboDtoList = new ArrayList<ContractComboDto>();
 		for (Object[] contract : contractList) {
-			ContractDto contractDto = new ContractDto();
-			contractDto.setId((Long) contract[0]);
-			contractDto.setContractName((String) contract[1]);
-			contractDto.setContractType((String) contract[2]);
-			contractDto.setIsHideDriveTime((Integer) contract[3]);
-			contractDtoList.add(contractDto);
+			ContractComboDto contractComboDto = new ContractComboDto();
+			contractComboDto.setId((Long) contract[0]);
+			contractComboDto.setContractName((String) contract[1]);
+			contractComboDto.setContractType((String) contract[2]);
+			contractComboDto.setIsHideDriveTime((Integer) contract[3]);
+			contractComboDtoList.add(contractComboDto);
 		}
-		return contractDtoList;
-		/*List<Contract> contractsList = commonDao.getContractList(filterByParam,
-				orderByParam1, orderByParam2);
-		return contractsList;*/
+		return contractComboDtoList;
 	}
 
 	@Override
-	public List<HireLocationDto> getHireLocationList(String filterParam) {
+	public List<HireLocationComboDto> getHireLocationList(String filterParam) {
 		List<Object[]> hireLocationList = commonDao.getHireLocationList(filterParam);
-		List<HireLocationDto> hireLocationDtoList = new ArrayList<HireLocationDto>();
+		List<HireLocationComboDto> hireLocationComboDtoList = new ArrayList<HireLocationComboDto>();
 		for (Object[] hireLocation : hireLocationList) {
-			HireLocationDto hireLocationDto = new HireLocationDto();
-			hireLocationDto.setId((Long) hireLocation[0]);
-			hireLocationDto.setHireLocationCode((String) hireLocation[1]);
-			hireLocationDto.setHireLocationName((String) hireLocation[2]);
-			hireLocationDtoList.add(hireLocationDto);
+			HireLocationComboDto hireLocationComboDto = new HireLocationComboDto();
+			hireLocationComboDto.setId((Long) hireLocation[0]);
+			hireLocationComboDto.setHireLocationCode((String) hireLocation[1]);
+			hireLocationComboDto.setHireLocationName((String) hireLocation[2]);
+			hireLocationComboDtoList.add(hireLocationComboDto);
 		}
-		return hireLocationDtoList;
+		return hireLocationComboDtoList;
 	}
 
 	@Override
@@ -137,33 +117,32 @@ public class CommonServiceImpl implements CommonService {
 	}
 
 	@Override
-	public List<LocationDto> getLocationList(String filterParam) {
+	public List<LocationComboDto> getLocationList(String filterParam) {
 		List<Object[]> locationList = commonDao.getLocationList(filterParam);
-		List<LocationDto> locationDtoList = new ArrayList<LocationDto>();
+		List<LocationComboDto> locationComboDtoList = new ArrayList<LocationComboDto>();
 		for (Object[] location : locationList) {
-			LocationDto locationDto = new LocationDto();
-			locationDto.setId((Long) location[0]);
-			locationDto.setLocCode((String) location[1]);
-			locationDto.setLocName((String) location[2]);
-			// BeanUtils.copyProperties(location, locationDto);
-			locationDtoList.add(locationDto);
+			LocationComboDto locationComboDto = new LocationComboDto();
+			locationComboDto.setId((Long) location[0]);
+			locationComboDto.setLocCode((String) location[1]);
+			locationComboDto.setLocName((String) location[2]);
+			locationComboDtoList.add(locationComboDto);
 		}
-		return locationDtoList;
+		return locationComboDtoList;
 	}
 
 	@Override
-	public List<OfficeDto> getOfficeList(String filterParam) {
+	public List<OfficeComboDto> getOfficeList(String filterParam) {
 		List<Object[]> officeList = commonDao.getOfficeList(filterParam);
-		List<OfficeDto> officeDtoList = new ArrayList<OfficeDto>();
+		List<OfficeComboDto> officeComboDtoList = new ArrayList<OfficeComboDto>();
 		for (Object[] office : officeList) {
-			OfficeDto officeDto = new OfficeDto();
-			officeDto.setId((Long) office[0]);
-			officeDto.setOfficeAbrev((String) office[1]);
-			officeDto.setOfficeName((String) office[2]);
-			// BeanUtils.copyProperties(location, locationDto);
-			officeDtoList.add(officeDto);
+			OfficeComboDto officeComboDto = new OfficeComboDto();
+			officeComboDto.setId((Long) office[0]);
+			officeComboDto.setOfficeAbrev((String) office[1]);
+			officeComboDto.setOfficeName((String) office[2]);
+			officeComboDto.setVirtualOffice((Integer) office[3]);
+			officeComboDtoList.add(officeComboDto);
 		}
-		return officeDtoList;
+		return officeComboDtoList;
 	}
 
 	/**
@@ -173,28 +152,18 @@ public class CommonServiceImpl implements CommonService {
 	 */
 
 	@Override
-	public List<WorkStatusDto> getWorkStatusListByDistinctStatus(
+	public List<WorkStatusComboDto> getWorkStatusListByDistinctStatus(
 			String filterParam) {
 		List<Object[]> workStatusList = commonDao.getWorkStatusListByDistinctStatus(filterParam);
-		List<WorkStatusDto> workStatusDtoList = new ArrayList<WorkStatusDto>();
+		List<WorkStatusComboDto> workStatusComboDtoList = new ArrayList<WorkStatusComboDto>();
 		for (Object[] workStatus : workStatusList) {
-			WorkStatusDto workStatusDto = new WorkStatusDto();
-//			workStatusDto.setId((Long) workStatus[0]);
-			workStatusDto.setWorkStatusDesc((String) workStatus[0]);
-			workStatusDto.setWorkStatus((String) workStatus[1]);
-			// BeanUtils.copyProperties(location, locationDto);
-			workStatusDtoList.add(workStatusDto);
+			WorkStatusComboDto workStatusComboDto = new WorkStatusComboDto();
+//			workStatusComboDto.setId((Long) workStatus[0]);
+			workStatusComboDto.setWorkStatusDesc((String) workStatus[0]);
+			workStatusComboDto.setWorkStatus((String) workStatus[1]);
+			workStatusComboDtoList.add(workStatusComboDto);
 		}
-		return workStatusDtoList;
-		/*List<WorkStatus> workStatusList = commonDao
-				.getWorkStatusListByDistinctStatus(filterParam);
-		List<WorkStatusDto> workStatusDtoList = new ArrayList<WorkStatusDto>();
-		for (WorkStatus workStatus : workStatusList) {
-			WorkStatusDto workStatusDto = new WorkStatusDto();
-			BeanUtils.copyProperties(workStatus, workStatusDto);
-			workStatusDtoList.add(workStatusDto);
-		}
-		return workStatusDtoList;*/
+		return workStatusComboDtoList;
 	}
 
 	public void setCommonDao(CommonDao commonDao) {

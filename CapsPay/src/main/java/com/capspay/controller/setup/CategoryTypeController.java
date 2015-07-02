@@ -5,7 +5,7 @@ import java.util.List;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.web.bind.annotation.ModelAttribute;
+import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.ResponseBody;
@@ -13,7 +13,6 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.capspay.dto.setup.CategoryTypeDto;
 import com.capspay.service.setup.CategoryTypeService;
-
 
 /**
  * This controller is used to perform CRUD operation on cc_cat_type(setup
@@ -25,7 +24,7 @@ import com.capspay.service.setup.CategoryTypeService;
 
 @RestController
 public class CategoryTypeController {
-	
+
 	private static final Logger logger = LoggerFactory
 			.getLogger(CategoryTypeController.class);
 
@@ -41,27 +40,30 @@ public class CategoryTypeController {
 	@ResponseBody
 	public List<CategoryTypeDto> getCategoryTypeList(Long ideor) {
 		logger.info("categoryTypeController -> getCategoryTypeList");
-		List<CategoryTypeDto> categoryTypeDtos = categoryTypeService.getCategoryTypeList(ideor); 
+		List<CategoryTypeDto> categoryTypeDtos = categoryTypeService
+				.getCategoryTypeList(ideor);
 		return categoryTypeDtos;
 	}
 
 	// For adding/Updating/Deleting(means just update deleted column)
 	// cc_cat_type(CategoryType) table data
 	@RequestMapping(value = "/categoryTypeController/saveOrUpdateCategoryType", method = RequestMethod.POST, headers = "Accept=application/json")
-	public @ResponseBody CategoryTypeDto saveOrUpdateCategoryType(
-			@ModelAttribute CategoryTypeDto categoryTypeDto) {
+	public @ResponseBody
+	CategoryTypeDto saveOrUpdateCategoryType(
+			@RequestBody CategoryTypeDto categoryTypeDto) {
 		try {
 			logger.info("categoryTypeController -> saveOrUpdateCategoryType");
-			categoryTypeDto = this.categoryTypeService.saveOrUpdateCategoryType(categoryTypeDto);
+			categoryTypeDto = this.categoryTypeService
+					.saveOrUpdateCategoryType(categoryTypeDto);
 			categoryTypeDto.setSuccess(true);
 			return categoryTypeDto;
 		} catch (Exception e) {
 			return categoryTypeDto;
 		}
 	}
-	
+
 	public void setCategoryTypeService(CategoryTypeService categoryTypeService) {
 		this.categoryTypeService = categoryTypeService;
 	}
-	
+
 }

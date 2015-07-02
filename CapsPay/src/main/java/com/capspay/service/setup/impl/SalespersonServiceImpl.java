@@ -5,6 +5,8 @@ import java.util.List;
 
 import javax.transaction.Transactional;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -15,23 +17,29 @@ import com.capspay.model.setup.Salesperson;
 import com.capspay.service.setup.SalespersonService;
 
 /**
- * This service class performs CRUD operation for the ax_salesperson(setup Salesperson) table
+ * This service class performs CRUD operation for the ax_salesperson(setup
+ * Salesperson) table
+ * 
  * @author svangara
- *
+ * 
  */
 @Service(value = "salespersonService")
 @Transactional
 public class SalespersonServiceImpl implements SalespersonService {
+	private static final Logger logger = LoggerFactory
+			.getLogger(SalespersonServiceImpl.class);
 
 	@Autowired
 	SalespersonDao salespersonDao;
 
 	/**
-	 * get all Salesperson values from database and assign it to list of Salesperson dtos.
+	 * get all Salesperson values from database and assign it to list of
+	 * Salesperson dtos.
 	 */
 	@Override
 	public List<SalespersonDto> getSalespersonList() {
 		List<Salesperson> salespersonList = salespersonDao.getSalespersonList();
+		logger.info("SalespersonService -> getSalespersonList");
 		List<SalespersonDto> result = new ArrayList<SalespersonDto>();
 		for (Salesperson salesperson : salespersonList) {
 			SalespersonDto salespersonDto = new SalespersonDto();
@@ -40,25 +48,24 @@ public class SalespersonServiceImpl implements SalespersonService {
 		}
 		return result;
 	}
-	
+
 	/**
 	 * adding/updating setup salesperson values to database.
 	 */
-	
+
 	@Override
 	public SalespersonDto saveOrUpdateSalesperson(SalespersonDto salespersonDto) {
 		salespersonDto.setUpdateUser(8264L);
 		Salesperson salesperson = new Salesperson();
 		BeanUtils.copyProperties(salespersonDto, salesperson);
 		salesperson = this.salespersonDao.saveOrUpdateSalesperson(salesperson);
+		logger.info("SalespersonService -> saveOrUpdateSalesperson");
 		BeanUtils.copyProperties(salesperson, salespersonDto);
 		return salespersonDto;
 	}
-	
-	
+
 	public void setSalespersonDao(SalespersonDao salespersonDao) {
 		this.salespersonDao = salespersonDao;
 	}
-	
-	
+
 }

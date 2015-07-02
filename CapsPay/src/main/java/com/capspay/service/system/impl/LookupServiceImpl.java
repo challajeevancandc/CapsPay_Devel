@@ -3,6 +3,8 @@ package com.capspay.service.system.impl;
 import java.util.ArrayList;
 import java.util.List;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -17,11 +19,13 @@ import com.capspay.service.system.LookupService;
  * This service class performs CRUD operation for the SU_LOOKUP table
  * 
  * @author bpatil
- *
+ * 
  */
 @Service(value = "lookupService")
 @Transactional
 public class LookupServiceImpl implements LookupService {
+	private static final Logger logger = LoggerFactory
+			.getLogger(LookupServiceImpl.class);
 
 	@Autowired
 	LookupDao lookupDao;
@@ -32,6 +36,7 @@ public class LookupServiceImpl implements LookupService {
 	@Override
 	public List<LookupDto> getAllLookupDetails() {
 		List<Lookup> lookupList = lookupDao.getAllLookupDetails();
+		logger.info("LookupService -> getAllLookupDetails");
 		List<LookupDto> result = new ArrayList<LookupDto>();
 		for (Lookup lookup : lookupList) {
 			LookupDto lookupDto = new LookupDto();
@@ -50,6 +55,7 @@ public class LookupServiceImpl implements LookupService {
 		Lookup lookup = new Lookup();
 		BeanUtils.copyProperties(lookupDto, lookup);
 		lookup = this.lookupDao.addLookupForm(lookup);
+		logger.info("LookupService -> saveOrUpdateLookupTable");
 		BeanUtils.copyProperties(lookup, lookupDto);
 		return lookupDto;
 	}

@@ -7,12 +7,13 @@ import org.hibernate.Session;
 import org.hibernate.SessionFactory;
 import org.hibernate.criterion.Order;
 import org.hibernate.criterion.Restrictions;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Repository;
 
 import com.capspay.dao.setup.CostGroupDao;
 import com.capspay.model.setup.CostGroup;
-
 
 /**
  * DB layer for cc_cost_group(CostGroup) table
@@ -22,22 +23,25 @@ import com.capspay.model.setup.CostGroup;
  */
 @Repository
 public class CostGroupDaoImpl implements CostGroupDao {
-	
+	private static final Logger logger = LoggerFactory
+			.getLogger(CostGroupDaoImpl.class);
+
 	@Autowired
 	SessionFactory sessionFactory;
 
 	@Override
 	@SuppressWarnings("unchecked")
 	public List<CostGroup> getCostGroupList(Long ideor) {
+		logger.info("CostGroupDao -> getCostGroupList");
 		return (List<CostGroup>) this.sessionFactory.getCurrentSession()
 				.createCriteria(CostGroup.class)
 				.add(Restrictions.ne("deleted", 1))
 				.add(Restrictions.eq("ideor", ideor))
 				.addOrder(Order.asc("costGroup"))
-				.addOrder(Order.asc("description")).addOrder(Order.asc("acctType"))
-				.list();
+				.addOrder(Order.asc("description"))
+				.addOrder(Order.asc("acctType")).list();
 	}
-	
+
 	/**
 	 * saving or update CostGroup data to database .
 	 */
@@ -45,11 +49,14 @@ public class CostGroupDaoImpl implements CostGroupDao {
 	public CostGroup saveOrUpdateCostGroup(CostGroup costGroup) {
 		Serializable idcostgroup = null;
 		Session session = this.sessionFactory.getCurrentSession();
+		logger.info("CostGroupDao -> saveOrUpdateCostGroup");
 		// To update/delete CostGroup if idcostgroup is already exist
 		if (costGroup.getId() != null) {
+			logger.info("CostGroupDao -> Update CostGroup");
 			session.update(costGroup);
 			idcostgroup = costGroup.getId();
 		} else { // save CostGroup in case of new or copy
+			logger.info("CostGroupDao -> save CostGroup");
 			idcostgroup = session.save(costGroup);
 		}
 		Object obj = session.get(CostGroup.class, idcostgroup);

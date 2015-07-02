@@ -10,6 +10,8 @@ import org.hibernate.criterion.MatchMode;
 import org.hibernate.criterion.Order;
 import org.hibernate.criterion.Projections;
 import org.hibernate.criterion.Restrictions;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Repository;
 
@@ -24,10 +26,12 @@ import com.google.gson.JsonParser;
  * DB layer for hg_contract(contracts) table
  * 
  * @author kshahu
- *
+ * 
  */
 @Repository
 public class ContractDaoImpl implements ContractDao {
+	private static final Logger logger = LoggerFactory
+			.getLogger(ContractDaoImpl.class);
 
 	@Autowired
 	private SessionFactory sessionFactory;
@@ -38,41 +42,38 @@ public class ContractDaoImpl implements ContractDao {
 			Integer pageSize, String sortColumn, String sortDirection,
 			String filter) {
 
-		/*Criteria criteria = this.sessionFactory.getCurrentSession()
-				.createCriteria(Contract.class);
+		/*
+		 * Criteria criteria = this.sessionFactory.getCurrentSession()
+		 * .createCriteria(Contract.class);
+		 * 
+		 * criteria.add(Restrictions.ne("deleted", 1));
+		 * criteria.setFirstResult(startIndex);
+		 * criteria.setMaxResults(startIndex + pageSize);
+		 * 
+		 * if (filter != null) { JsonElement root = new
+		 * JsonParser().parse(filter); JsonArray jsonArray =
+		 * root.getAsJsonArray(); JsonObject jsonObject =
+		 * jsonArray.get(0).getAsJsonObject(); String operator =
+		 * jsonObject.get("operator").getAsString(); String value =
+		 * jsonObject.get("value").getAsString(); String property =
+		 * jsonObject.get("property").getAsString();
+		 * 
+		 * if (operator.equalsIgnoreCase("like")) {
+		 * criteria.add(Restrictions.like(property, value, MatchMode.ANYWHERE));
+		 * } criteria.addOrder(Order.asc(property)); } else { if
+		 * (sortDirection.equalsIgnoreCase("asc")) {
+		 * criteria.addOrder(Order.asc(sortColumn)); } else {
+		 * criteria.addOrder(Order.desc(sortColumn)); } } return
+		 * (List<Contract>) criteria.list();
+		 */
 
-		criteria.add(Restrictions.ne("deleted", 1));
-		criteria.setFirstResult(startIndex);
-		criteria.setMaxResults(startIndex + pageSize);
+		logger.info("ContractDao -> getContractList");
+		return (List<Contract>) this.sessionFactory.getCurrentSession()
+				.createCriteria(Contract.class)
+				.add(Restrictions.ne("deleted", 1))
+				.addOrder(Order.asc(sortColumn))
+				.addOrder(Order.asc("description")).list();
 
-		if (filter != null) {
-			JsonElement root = new JsonParser().parse(filter);
-			JsonArray jsonArray = root.getAsJsonArray();
-			JsonObject jsonObject = jsonArray.get(0).getAsJsonObject();
-			String operator = jsonObject.get("operator").getAsString();
-			String value = jsonObject.get("value").getAsString();
-			String property = jsonObject.get("property").getAsString();
-
-			if (operator.equalsIgnoreCase("like")) {
-				criteria.add(Restrictions.like(property, value,
-						MatchMode.ANYWHERE));
-			}
-			criteria.addOrder(Order.asc(property));
-		} else {
-			if (sortDirection.equalsIgnoreCase("asc")) {
-				criteria.addOrder(Order.asc(sortColumn));
-			} else {
-				criteria.addOrder(Order.desc(sortColumn));
-			}
-		}
-		return (List<Contract>) criteria.list();*/
-
-		
-		  return (List<Contract>) this.sessionFactory.getCurrentSession()
-		  .createCriteria(Contract.class) .add(Restrictions.ne("deleted", 1))
-		  .addOrder(Order.asc(sortColumn))
-		  .addOrder(Order.asc("description")).list();
-		 
 	}
 
 	public Long getTotalContracts(String filter) {
@@ -92,7 +93,7 @@ public class ContractDaoImpl implements ContractDao {
 						MatchMode.ANYWHERE));
 			}
 		}
-		
+		logger.info("ContractDao -> getTotalContracts");
 		Long totalResult = ((Long) criteria.setProjection(
 				Projections.rowCount()).uniqueResult()).longValue();
 		return totalResult;
@@ -106,11 +107,14 @@ public class ContractDaoImpl implements ContractDao {
 	public Contract saveOrUpdateContract(Contract contract) {
 		Serializable idContract = null;
 		Session session = this.sessionFactory.getCurrentSession();
+		logger.info("ContractDao -> saveOrUpdateContract");
 		// To update/delete contract if contract id is already exist
 		if (contract.getId() != null) {
+			logger.info("ContractDao -> Update Contract");
 			session.update(contract);
 			idContract = contract.getId();
 		} else { // save contract in case of new or copy
+			logger.info("ContractDao -> save Contract");
 			idContract = session.save(contract);
 		}
 		Object obj = session.get(Contract.class, idContract);

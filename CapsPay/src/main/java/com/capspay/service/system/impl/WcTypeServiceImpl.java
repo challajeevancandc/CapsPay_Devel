@@ -3,6 +3,8 @@ package com.capspay.service.system.impl;
 import java.util.ArrayList;
 import java.util.List;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -17,11 +19,13 @@ import com.capspay.service.system.WcTypeService;
  * This service class performs CRUD operation for the ax_work_comp_def
  * 
  * @author svangara
- *
+ * 
  */
 @Service(value = "wcTypeService")
 @Transactional
 public class WcTypeServiceImpl implements WcTypeService {
+	private static final Logger logger = LoggerFactory
+			.getLogger(WcTypeServiceImpl.class);
 
 	@Autowired
 	WcTypeDao wcTypeDao;
@@ -33,6 +37,7 @@ public class WcTypeServiceImpl implements WcTypeService {
 	@Override
 	public List<WcTypeDto> getAllWcTypeList(String contractType) {
 		List<WcType> wcTypesList = wcTypeDao.getAllWcTypeList(contractType);
+		logger.info("WcTypeService -> getAllWcTypeList");
 		List<WcTypeDto> result = new ArrayList<WcTypeDto>();
 		for (WcType wcType : wcTypesList) {
 			WcTypeDto wcTypeDto = new WcTypeDto();
@@ -45,17 +50,18 @@ public class WcTypeServiceImpl implements WcTypeService {
 	/**
 	 * adding/updating System wctype values to database.
 	 */
-	
+
 	@Override
 	public WcTypeDto saveOrUpdateWcType(WcTypeDto wcTypeDto) {
 		wcTypeDto.setUpdateUser(7003L);
 		WcType wcType = new WcType();
 		BeanUtils.copyProperties(wcTypeDto, wcType);
-		wcType=this.wcTypeDao.saveOrUpdateWcType(wcType);
+		wcType = this.wcTypeDao.saveOrUpdateWcType(wcType);
+		logger.info("WcTypeService -> saveOrUpdateWcType");
 		BeanUtils.copyProperties(wcType, wcTypeDto);
 		return wcTypeDto;
 	}
-	
+
 	public void setWcTypeDao(WcTypeDao wcTypeDao) {
 		this.wcTypeDao = wcTypeDao;
 	}

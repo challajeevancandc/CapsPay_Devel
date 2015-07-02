@@ -6,7 +6,6 @@ import java.util.List;
 
 import org.hibernate.SessionFactory;
 import org.hibernate.criterion.Order;
-import org.hibernate.criterion.Projection;
 import org.hibernate.criterion.ProjectionList;
 import org.hibernate.criterion.Projections;
 import org.hibernate.criterion.Restrictions;
@@ -58,12 +57,6 @@ public class CommonDaoImpl implements CommonDao {
 			contractArray.add(contractObj);
 		}
 		return contractArray;
-		/*
-		 * return (List<Contract>) this.sessionFactory.getCurrentSession()
-		 * .createCriteria(Contract.class) .add(Restrictions.ne(filterByParam,
-		 * 1)) .addOrder(Order.asc(orderByParam1))
-		 * .addOrder(Order.asc(orderByParam2)).list();
-		 */
 	}
 
 	/**
@@ -96,12 +89,6 @@ public class CommonDaoImpl implements CommonDao {
 			lookupArray.add(lookupObj);
 		}
 		return lookupArray;
-		// return (List<Lookup>) this.sessionFactory.getCurrentSession()
-		// .createCriteria(Lookup.class)
-		// .add(Restrictions.ne("deleted", 1))
-		// .add(Restrictions.eq("lookupName", filterParam))
-		// .addOrder(Order.asc("lookupName")).addOrder(Order.asc("value"))
-		// .list();
 	}
 
 	/**
@@ -157,8 +144,6 @@ public class CommonDaoImpl implements CommonDao {
 			countryArray.add(countryObj);
 		}
 		return countryArray;
-		// return (List<Country>) this.sessionFactory.getCurrentSession()
-		// .createCriteria(Country.class).list();
 	}
 
 	/**
@@ -185,8 +170,6 @@ public class CommonDaoImpl implements CommonDao {
 			stateArray.add(stateObj);
 		}
 		return stateArray;
-		// return (List<State>) this.sessionFactory.getCurrentSession()
-		// .createCriteria(State.class).list();
 	}
 
 	/**
@@ -248,11 +231,6 @@ public class CommonDaoImpl implements CommonDao {
 		}
 
 		return officeArray;
-		// return (List<Office>) this.sessionFactory.getCurrentSession()
-		// .createCriteria(Office.class)
-		// .add(Restrictions.ne("deleted", 1))
-		// .add(Restrictions.eq("virtualOffice", 0))
-		// .addOrder(Order.asc("officeAbrev")).list();
 	}
 
 	/**
@@ -266,12 +244,11 @@ public class CommonDaoImpl implements CommonDao {
 	public List<Object[]> getWorkStatusListByDistinctStatus(String filterParam) {
 		ArrayList<Object[]> workStatusArray = new ArrayList<Object[]>();
 		ProjectionList projectionList = Projections.projectionList();
-//		projectionList.add(Projections.property("id"));
+		// projectionList.add(Projections.property("id"));
 		projectionList.add(Projections.property("workStatusDesc"));
 		projectionList.add(Projections.property("workStatus"));
 
-		List workStatusList = this.sessionFactory
-				.getCurrentSession()
+		List workStatusList = this.sessionFactory.getCurrentSession()
 				.createCriteria(WorkStatus.class)
 				.setProjection(Projections.distinct(projectionList))
 				.add(Restrictions.ne("deleted", 1))
@@ -283,15 +260,6 @@ public class CommonDaoImpl implements CommonDao {
 		}
 
 		return workStatusArray;
-		
-//		Projections.projectionList()
-//		.add(Projections.property("id"))
-//		.add(Projections.property("workStatusDesc"))
-//		.add(Projections.property("workStatus"))
-//		return (List<WorkStatus>) this.sessionFactory.getCurrentSession()
-//				.createCriteria(WorkStatus.class)
-//				.add(Restrictions.ne("deleted", 1))
-//				.addOrder(Order.asc("workStatusDesc")).list();
 	}
 
 	public void setSessionFactory(SessionFactory sessionFactory) {

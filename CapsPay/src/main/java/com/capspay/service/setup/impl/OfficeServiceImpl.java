@@ -5,6 +5,8 @@ import java.util.List;
 
 import javax.transaction.Transactional;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -19,11 +21,13 @@ import com.capspay.service.setup.OfficeService;
  * table
  * 
  * @author kshahu
- *
+ * 
  */
 @Service(value = "officeService")
 @Transactional
 public class OfficeServiceImpl implements OfficeService {
+	private static final Logger logger = LoggerFactory
+			.getLogger(OfficeServiceImpl.class);
 
 	@Autowired
 	OfficeDao officeDao;
@@ -31,6 +35,7 @@ public class OfficeServiceImpl implements OfficeService {
 	@Override
 	public List<OfficeDto> getOfficesList() {
 		List<Office> officeList = officeDao.getOfficeList();
+		logger.info("OfficeService -> getOfficesList");
 		List<OfficeDto> result = new ArrayList<OfficeDto>();
 		for (Office office : officeList) {
 			OfficeDto officeDto = new OfficeDto();
@@ -46,6 +51,7 @@ public class OfficeServiceImpl implements OfficeService {
 		Office office = new Office();
 		BeanUtils.copyProperties(officeDto, office);
 		office = this.officeDao.saveOrUpdateOffice(office);
+		logger.info("OfficeService -> saveOrUpdateOffice");
 		BeanUtils.copyProperties(office, officeDto);
 		return officeDto;
 

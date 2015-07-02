@@ -7,6 +7,8 @@ import java.util.List;
 import org.hibernate.Session;
 import org.hibernate.SessionFactory;
 import org.hibernate.criterion.Restrictions;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Repository;
 
@@ -21,6 +23,8 @@ import com.capspay.model.setup.SignatoryMaintenance;
  */
 @Repository
 public class SignatoryMaintenanceDaoImpl implements SignatoryMaintenanceDao {
+	private static final Logger logger = LoggerFactory
+			.getLogger(SignatoryMaintenanceDaoImpl.class);
 
 	@Autowired
 	SessionFactory sessionFactory;
@@ -28,24 +32,29 @@ public class SignatoryMaintenanceDaoImpl implements SignatoryMaintenanceDao {
 	@Override
 	@SuppressWarnings("unchecked")
 	public List<SignatoryMaintenance> getSignatoryMaintenanceList(Long ideor) {
+		logger.info("SignatoryMaintenanceDao -> getSignatoryMaintenanceList");
 		return (List<SignatoryMaintenance>) this.sessionFactory
 				.getCurrentSession().createCriteria(SignatoryMaintenance.class)
 				.add(Restrictions.ne("deleted", 1))
 				.add(Restrictions.eq("ideor", ideor)).list();
 	}
-	
+
 	/**
 	 * saving or update SignatoryMaintenance data to database .
 	 */
 	@Override
-	public SignatoryMaintenance saveOrUpdateSignatoryMaintenance(SignatoryMaintenance signatoryMaintenance) {
+	public SignatoryMaintenance saveOrUpdateSignatoryMaintenance(
+			SignatoryMaintenance signatoryMaintenance) {
 		Serializable idsignatory = null;
 		Session session = this.sessionFactory.getCurrentSession();
+		logger.info("SignatoryMaintenanceDao -> saveOrUpdateSignatoryMaintenance");
 		// To update/delete signatory if idsignatory is already exist
 		if (signatoryMaintenance.getId() != null) {
+			logger.info("SignatoryMaintenanceDao -> Update SignatoryMaintenance");
 			session.update(signatoryMaintenance);
 			idsignatory = signatoryMaintenance.getId();
 		} else { // save signatory in case of new or copy
+			logger.info("SignatoryMaintenanceDao -> save SignatoryMaintenance");
 			Date today = new Date();
 			signatoryMaintenance.setCreateDatetime(today);
 			idsignatory = session.save(signatoryMaintenance);

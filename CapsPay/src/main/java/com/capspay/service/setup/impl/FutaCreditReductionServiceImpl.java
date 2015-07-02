@@ -5,6 +5,8 @@ import java.util.List;
 
 import javax.transaction.Transactional;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -25,6 +27,8 @@ import com.capspay.service.setup.FutaCreditReductionService;
 @Transactional
 public class FutaCreditReductionServiceImpl implements
 		FutaCreditReductionService {
+	private static final Logger logger = LoggerFactory
+			.getLogger(FutaCreditReductionServiceImpl.class);
 
 	@Autowired
 	FutaCreditReductionDao futaCreditReductionDao;
@@ -37,6 +41,7 @@ public class FutaCreditReductionServiceImpl implements
 	public List<FutaCreditReductionDto> getFutaCreditReductionList() {
 		List<FutaCreditReduction> futaCreditReductionList = futaCreditReductionDao
 				.getFutaCreditReductionList();
+		logger.info("FutaCreditReductionService -> getFutaCreditReductionList");
 		List<FutaCreditReductionDto> result = new ArrayList<FutaCreditReductionDto>();
 		for (FutaCreditReduction futaCreditReduction : futaCreditReductionList) {
 			FutaCreditReductionDto futaCreditReductionDto = new FutaCreditReductionDto();
@@ -59,6 +64,7 @@ public class FutaCreditReductionServiceImpl implements
 		BeanUtils.copyProperties(futaCreditReductionDto, futaCreditReduction);
 		futaCreditReduction = this.futaCreditReductionDao
 				.saveOrUpdateFutaCreditReduction(futaCreditReduction);
+		logger.info("FutaCreditReductionService -> saveOrUpdateFutaCreditReduction");
 		BeanUtils.copyProperties(futaCreditReduction, futaCreditReductionDto);
 		return futaCreditReductionDto;
 	}

@@ -4,6 +4,8 @@ import java.util.List;
 
 import javax.transaction.Transactional;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -15,26 +17,33 @@ import com.capspay.service.setup.ContractHireLocationService;
 @Transactional
 public class ContractHireLocationServiceImpl implements
 		ContractHireLocationService {
-	
+	private static final Logger logger = LoggerFactory
+			.getLogger(ContractHireLocationServiceImpl.class);
+
 	@Autowired
 	ContractHireLocationDao contractHireLocationDao;
-	
+
 	@Override
-	public List<ContractHireLocation> getContractHireLocationsList(String filterByParam,String orderByParam) {
-		List<ContractHireLocation> contractHireLocationList = contractHireLocationDao.getContractHireLocationsList(filterByParam, orderByParam);
+	public List<ContractHireLocation> getContractHireLocationsList(
+			String filterByParam, String orderByParam) {
+		List<ContractHireLocation> contractHireLocationList = contractHireLocationDao
+				.getContractHireLocationsList(filterByParam, orderByParam);
+		logger.info("ContractHireLocationService -> getContractHireLocationsList");
 		return contractHireLocationList;
 	}
 
 	@Override
 	public void saveOrUpdateContractHireLocation(
 			ContractHireLocation contractHireLocation) {
-		contractHireLocation.setUpdateUser(8264L);	
-		this.contractHireLocationDao.saveOrUpdateContractHireLocation(contractHireLocation);
-		
-	}
-	
+		contractHireLocation.setUpdateUser(8264L);
+		this.contractHireLocationDao
+				.saveOrUpdateContractHireLocation(contractHireLocation);
+		logger.info("ContractHireLocationService -> saveOrUpdateContractHireLocation");
 
-	public void setContractHireLocationDao(ContractHireLocationDao contractHireLocationDao) {
+	}
+
+	public void setContractHireLocationDao(
+			ContractHireLocationDao contractHireLocationDao) {
 		this.contractHireLocationDao = contractHireLocationDao;
 	}
 }

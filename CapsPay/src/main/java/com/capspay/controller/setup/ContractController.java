@@ -14,7 +14,6 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.capspay.dto.setup.ContractDto;
 import com.capspay.service.setup.ContractsService;
-import com.capspay.utils.ResponseList;
 
 /**
  * This controller is used to perform CRUD operation on hg_contract(setup

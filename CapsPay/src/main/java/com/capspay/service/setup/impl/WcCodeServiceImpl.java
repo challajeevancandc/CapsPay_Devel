@@ -5,6 +5,8 @@ import java.util.List;
 
 import javax.transaction.Transactional;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -14,16 +16,18 @@ import com.capspay.dto.setup.WcCodeDto;
 import com.capspay.model.setup.WcCode;
 import com.capspay.service.setup.WcCodeService;
 
-
-
 /**
- * This service class performs CRUD operation for the cf_wc_code(setup WcCode) table
+ * This service class performs CRUD operation for the cf_wc_code(setup WcCode)
+ * table
+ * 
  * @author svangara
- *
+ * 
  */
 @Service(value = "wcCodeService")
 @Transactional
 public class WcCodeServiceImpl implements WcCodeService {
+	private static final Logger logger = LoggerFactory
+			.getLogger(WcCodeServiceImpl.class);
 
 	@Autowired
 	WcCodeDao wcCodeDao;
@@ -34,6 +38,7 @@ public class WcCodeServiceImpl implements WcCodeService {
 	@Override
 	public List<WcCodeDto> getWcCodeList() {
 		List<WcCode> wcCodeList = wcCodeDao.getWcCodeList();
+		logger.info("WcCodeService -> getWcCodeList");
 		List<WcCodeDto> result = new ArrayList<WcCodeDto>();
 		for (WcCode wcCode : wcCodeList) {
 			WcCodeDto wcCodeDto = new WcCodeDto();
@@ -42,23 +47,24 @@ public class WcCodeServiceImpl implements WcCodeService {
 		}
 		return result;
 	}
-	
+
 	/**
 	 * adding/updating setup WcCode values to database.
 	 */
-	
+
 	@Override
 	public WcCodeDto saveOrUpdateWcCode(WcCodeDto wcCodeDto) {
 		wcCodeDto.setUpdateUser(8264L);
 		WcCode wcCode = new WcCode();
 		BeanUtils.copyProperties(wcCodeDto, wcCode);
 		wcCode = this.wcCodeDao.saveOrUpdateWcCode(wcCode);
+		logger.info("WcCodeService -> saveOrUpdateWcCode");
 		BeanUtils.copyProperties(wcCode, wcCodeDto);
 		return wcCodeDto;
 	}
-	
+
 	public void setWcCodeDao(WcCodeDao wcCodeDao) {
 		this.wcCodeDao = wcCodeDao;
 	}
-	
+
 }

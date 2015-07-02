@@ -19,12 +19,11 @@ import com.capspay.service.system.HolidayDefinitionService;
  * This service class performs CRUD operation for the su_holiday_def table
  * 
  * @author svangara
- *
+ * 
  */
 @Service(value = "holidayDefinitionService")
 @Transactional
 public class HolidayDefinitionServiceImpl implements HolidayDefinitionService {
-
 	private static final Logger logger = LoggerFactory
 			.getLogger(HolidayDefinitionServiceImpl.class);
 
@@ -39,6 +38,7 @@ public class HolidayDefinitionServiceImpl implements HolidayDefinitionService {
 	public List<HolidayDefinitionDto> getAllHolidayDetails() {
 		List<HolidayDefinition> holidayDefinitionList = holidayDefinitionDao
 				.getAllHolidayDetails();
+		logger.info("HolidayDefinitionService -> getAllHolidayDetails");
 		List<HolidayDefinitionDto> result = new ArrayList<HolidayDefinitionDto>();
 		for (HolidayDefinition holidayDefinition : holidayDefinitionList) {
 			HolidayDefinitionDto holidayDefinitionDto = new HolidayDefinitionDto();
@@ -54,12 +54,12 @@ public class HolidayDefinitionServiceImpl implements HolidayDefinitionService {
 	@Override
 	public HolidayDefinitionDto addHolidayDefinition(
 			HolidayDefinitionDto holidayDefinitionDto) {
-		logger.info("HolidayDefinitionServiceImpl -> addHolidayDefinition");
 		holidayDefinitionDto.setUpdateUser(8264L);
 		HolidayDefinition holidayDefinition = new HolidayDefinition();
 		BeanUtils.copyProperties(holidayDefinitionDto, holidayDefinition);
 		holidayDefinition = this.holidayDefinitionDao
 				.addHolidayDefinition(holidayDefinition);
+		logger.info("HolidayDefinitionService -> addHolidayDefinition");
 		BeanUtils.copyProperties(holidayDefinition, holidayDefinitionDto);
 		return holidayDefinitionDto;
 	}

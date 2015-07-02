@@ -7,6 +7,8 @@ import org.hibernate.Session;
 import org.hibernate.SessionFactory;
 import org.hibernate.criterion.Order;
 import org.hibernate.criterion.Restrictions;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Repository;
 
@@ -17,11 +19,13 @@ import com.capspay.model.setup.Office;
  * DB layer for ax_office(offices) table
  * 
  * @author kshahu
- *
+ * 
  */
 
 @Repository
 public class OfficeDaoImpl implements OfficeDao {
+	private static final Logger logger = LoggerFactory
+			.getLogger(OfficeDaoImpl.class);
 
 	@Autowired
 	private SessionFactory sessionFactory;
@@ -29,6 +33,7 @@ public class OfficeDaoImpl implements OfficeDao {
 	@Override
 	@SuppressWarnings("unchecked")
 	public List<Office> getOfficeList() {
+		logger.info("OfficeDao -> getOfficeList");
 		return (List<Office>) this.sessionFactory.getCurrentSession()
 				.createCriteria(Office.class)
 				.add(Restrictions.ne("deleted", 1))
@@ -42,12 +47,15 @@ public class OfficeDaoImpl implements OfficeDao {
 	public Office saveOrUpdateOffice(Office office) {
 		Serializable idOffice = null;
 		Session session = this.sessionFactory.getCurrentSession();
+		logger.info("OfficeDao -> saveOrUpdateOffice");
 		// session.saveOrUpdate(contract);
 		// To update/delete Office if office id is already exist
 		if (office.getId() != null) {
+			logger.info("OfficeDao -> Update Office");
 			session.update(office);
 			idOffice = office.getId();
 		} else { // save Office in case of new or copy
+			logger.info("OfficeDao -> save Office");
 			idOffice = session.save(office);
 		}
 		Object obj = session.get(Office.class, idOffice);

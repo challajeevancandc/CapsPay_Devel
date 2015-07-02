@@ -5,6 +5,8 @@ import java.util.List;
 
 import javax.transaction.Transactional;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -14,25 +16,31 @@ import com.capspay.dto.setup.CategoryTypeDto;
 import com.capspay.model.setup.CategoryType;
 import com.capspay.service.setup.CategoryTypeService;
 
-
 /**
- * This service class performs CRUD operation for the cc_cat_type(setup CategoryType) table
+ * This service class performs CRUD operation for the cc_cat_type(setup
+ * CategoryType) table
+ * 
  * @author svangara
- *
+ * 
  */
 @Service(value = "categoryTypeService")
 @Transactional
 public class CategoryTypeServiceImpl implements CategoryTypeService {
+	private static final Logger logger = LoggerFactory
+			.getLogger(CategoryTypeServiceImpl.class);
 
 	@Autowired
 	CategoryTypeDao categoryTypeDao;
 
 	/**
-	 * get all CategoryType values from database and assign it to list of CategoryType dtos.
+	 * get all CategoryType values from database and assign it to list of
+	 * CategoryType dtos.
 	 */
 	@Override
 	public List<CategoryTypeDto> getCategoryTypeList(Long ideor) {
-		List<CategoryType> categoryTypeList = categoryTypeDao.getCategoryTypeList(ideor);
+		List<CategoryType> categoryTypeList = categoryTypeDao
+				.getCategoryTypeList(ideor);
+		logger.info("CategoryTypeService -> getCategoryTypeList");
 		List<CategoryTypeDto> result = new ArrayList<CategoryTypeDto>();
 		for (CategoryType categoryType : categoryTypeList) {
 			CategoryTypeDto categoryTypeDto = new CategoryTypeDto();
@@ -41,17 +49,20 @@ public class CategoryTypeServiceImpl implements CategoryTypeService {
 		}
 		return result;
 	}
-	
+
 	/**
 	 * adding/updating setup CategoryType values to database.
 	 */
-	
+
 	@Override
-	public CategoryTypeDto saveOrUpdateCategoryType(CategoryTypeDto categoryTypeDto) {
+	public CategoryTypeDto saveOrUpdateCategoryType(
+			CategoryTypeDto categoryTypeDto) {
 		categoryTypeDto.setUpdateUser(8264L);
 		CategoryType categoryType = new CategoryType();
 		BeanUtils.copyProperties(categoryTypeDto, categoryType);
-		categoryType = this.categoryTypeDao.saveOrUpdateCategoryType(categoryType);
+		categoryType = this.categoryTypeDao
+				.saveOrUpdateCategoryType(categoryType);
+		logger.info("CategoryTypeService -> saveOrUpdateCategoryType");
 		BeanUtils.copyProperties(categoryType, categoryTypeDto);
 		return categoryTypeDto;
 	}
