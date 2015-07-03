@@ -49,6 +49,7 @@ Ext
 							},
 							items : [ {
 								xtype : 'customtextfield',
+								allowBlank:false,
 								flex : 1
 							}, {
 								xtype : 'button',
@@ -72,6 +73,7 @@ Ext
 						xtype : 'customtextarea',
 						anchor : '100%',
 						fieldLabel : 'Description',
+						allowBlank:false,
 						labelWidth : 150,
 						maxWidth : 570,
 						maxLength : 255,
@@ -123,6 +125,8 @@ Ext
 								valueField : 'id',
 								displayField : 'value',
 								queryMode : 'local',
+								forceSelection:true,
+								allowBlank:false,
 								bind : {
 									store : '{setupWCompTypeList}'
 								},
