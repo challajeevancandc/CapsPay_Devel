@@ -201,11 +201,11 @@ Ext.define('CapsPay.view.setup.feetype.FeeTypeForm', {
 				items : [ {
 					xtype : 'checkbox',
 					fieldLabel : 'Calc on taxable gross',
-					name : ''
+					name : 'isCalcTaxableGross'
 				}, {
 					xtype : 'checkbox',
 					fieldLabel : 'Calc on non-tax gross',
-					name : ''
+					name : 'isCalcNonTaxGross'
 				} ]
 			}, {
 				xtype : 'fieldcontainer',
@@ -221,11 +221,11 @@ Ext.define('CapsPay.view.setup.feetype.FeeTypeForm', {
 				items : [ {
 					xtype : 'checkbox',
 					fieldLabel : 'Calc on taxable expenses',
-					name : ''
+					name : 'isCalcTaxableExpenses'
 				}, {
 					xtype : 'checkbox',
 					fieldLabel : 'Calc on non-tax Expenses',
-					name : ''
+					name : 'isCalcNonTaxExpenses'
 				} ]
 			}, {
 				xtype : 'fieldcontainer',
@@ -241,7 +241,7 @@ Ext.define('CapsPay.view.setup.feetype.FeeTypeForm', {
 				items : [ {
 					xtype : 'checkbox',
 					fieldLabel : 'Calc on WComp',
-					name : ''
+					name : 'isCalcWc'
 				}, {
 					xtype : 'checkbox',
 					fieldLabel : 'Calc on Inv Total',
@@ -261,7 +261,7 @@ Ext.define('CapsPay.view.setup.feetype.FeeTypeForm', {
 				items : [ {
 					xtype : 'checkbox',
 					fieldLabel : 'Calc on Taxes',
-					name : ''
+					name : 'isCalcTaxes'
 				}, {
 					xtype : 'checkbox',
 					fieldLabel : 'Calc on Fringes',
@@ -275,7 +275,7 @@ Ext.define('CapsPay.view.setup.feetype.FeeTypeForm', {
 				inputValue : 1,
 				width : '50%',
 				uncheckedValue : 0,
-				name : ''
+				name : 'isAllowForBatch'
 			}, {
 				xtype : 'fieldcontainer',
 				layout : 'hbox',
@@ -286,18 +286,12 @@ Ext.define('CapsPay.view.setup.feetype.FeeTypeForm', {
 					inputValue : 1,
 					width : '50%',
 					uncheckedValue : 0
+					
 				},
 				fieldLabel : 'Not Before Client Payroll',
 				labelWidth : 160,
-				style : {
-					verticalAlign : 'bottom'
-				},
+				labelStyle:'vertical-align:bottom',
 				items : [
-				/*  {
-				xtype:'displayfield',
-				fieldLabel:'Not Before Client Payroll',
-				name:''
-				}, */
 				{
 					xtype : 'numberfield',
 					fieldLabel : 'Payroll Weeks',
@@ -306,8 +300,9 @@ Ext.define('CapsPay.view.setup.feetype.FeeTypeForm', {
 					keyNavEnabled : false,
 					mouseWheelEnabled : false,
 					labelAlign : 'top',
+					labelSeparator : '',
 					maxLength : 4,
-					name : ''
+					name : 'notBeforeClientPayrollWeeks'
 				}, {
 					xtype : 'customnumberfield',
 					fieldLabel : 'Total Payroll Gross',
@@ -316,7 +311,8 @@ Ext.define('CapsPay.view.setup.feetype.FeeTypeForm', {
 					labelAlign : 'top',
 					maxLength : 16,
 					maxValue : 9999999,
-					name : ''
+					labelSeparator : '',
+					name : 'notBeforeClientTotalGross'
 				}, {
 					xtype : 'datefield',
 					value : new Date(),
@@ -324,7 +320,8 @@ Ext.define('CapsPay.view.setup.feetype.FeeTypeForm', {
 					margin : '0 0 0 10',
 					fieldLabel : 'Not Before Pay Date',
 					labelAlign : 'top',
-					name : ''
+					labelSeparator : '',
+					name : 'notBeforePayDateCol'
 				}
 
 				]
@@ -342,7 +339,7 @@ Ext.define('CapsPay.view.setup.feetype.FeeTypeForm', {
 				items : [ {
 					xtype : 'displayfield',
 					maxWidth : 170,
-					fieldLabel : 'Not Before Client Payroll',
+					fieldLabel : '',
 					style : 'visibility:hidden'
 				}, {
 					xtype : 'displayfield',
@@ -351,7 +348,8 @@ Ext.define('CapsPay.view.setup.feetype.FeeTypeForm', {
 					fieldLabel : 'Min'
 				}, {
 					xtype : 'displayfield',
-					maxWidth : 150,
+					maxWidth : 130,
+					margin : '0 0 0 10',
 					labelSeparator : '',
 					fieldLabel : 'Cap'
 				} ]
@@ -367,22 +365,19 @@ Ext.define('CapsPay.view.setup.feetype.FeeTypeForm', {
 				},
 				fieldLabel : 'Person Invoice Amt',
 				labelWidth : 160,
-				style : {
-					verticalAlign : 'bottom'
-				},
 				items : [ {
 					xtype : 'customnumberfield',
 					decimalPrecision : 2,
 					maxLength : 16,
 					maxValue : 9999999,
-					name : ''
+					name : 'minPersonInvoiceAmt'
 				}, {
 					xtype : 'customnumberfield',
 					margin : '0 0 0 10',
 					decimalPrecision : 2,
 					maxLength : 16,
 					maxValue : 9999999,
-					name : ''
+					name : 'capPersonInvoiceAmt'
 				} ]
 			}, {
 				xtype : 'fieldcontainer',
@@ -404,14 +399,14 @@ Ext.define('CapsPay.view.setup.feetype.FeeTypeForm', {
 					decimalPrecision : 2,
 					maxLength : 16,
 					maxValue : 9999999,
-					name : ''
+					name : 'minPersonDayInvoiceAmt'
 				}, {
 					xtype : 'customnumberfield',
 					margin : '0 0 0 10',
 					decimalPrecision : 2,
 					maxLength : 16,
 					maxValue : 9999999,
-					name : ''
+					name : 'capPersonDayInvoiceAmt'
 				} ]
 			}, {
 				xtype : 'fieldcontainer',
@@ -425,22 +420,19 @@ Ext.define('CapsPay.view.setup.feetype.FeeTypeForm', {
 				},
 				fieldLabel : 'Person Period Invoice Amt',
 				labelWidth : 160,
-				style : {
-					verticalAlign : 'bottom'
-				},
 				items : [ {
 					xtype : 'customnumberfield',
 					decimalPrecision : 2,
 					maxLength : 16,
 					maxValue : 9999999,
-					name : ''
+					name : 'minPersonPeriodInvoiceAmt'
 				}, {
 					xtype : 'customnumberfield',
 					margin : '0 0 0 10',
 					decimalPrecision : 2,
 					maxLength : 16,
 					maxValue : 9999999,
-					name : ''
+					name : 'capPersonPeriodInvoiceAmt'
 				} ]
 			}, {
 				xtype : 'fieldcontainer',
@@ -454,9 +446,6 @@ Ext.define('CapsPay.view.setup.feetype.FeeTypeForm', {
 				},
 				fieldLabel : 'Total Person YTD Amt',
 				labelWidth : 160,
-				style : {
-					verticalAlign : 'bottom'
-				},
 				items : [ {
 					xtype : 'customnumberfield',
 					style : 'visibility:hidden;',
@@ -484,22 +473,19 @@ Ext.define('CapsPay.view.setup.feetype.FeeTypeForm', {
 				},
 				fieldLabel : 'Total Invoice Amt',
 				labelWidth : 160,
-				style : {
-					verticalAlign : 'bottom'
-				},
 				items : [ {
 					xtype : 'customnumberfield',
 					decimalPrecision : 2,
 					maxLength : 16,
 					maxValue : 9999999,
-					name : ''
+					name : 'minInvoiceAmt'
 				}, {
 					xtype : 'customnumberfield',
 					margin : '0 0 0 10',
 					decimalPrecision : 2,
 					maxLength : 16,
 					maxValue : 9999999,
-					name : ''
+					name : 'capTotalInvoiceAmt'
 				} ]
 			} ]
 		}
