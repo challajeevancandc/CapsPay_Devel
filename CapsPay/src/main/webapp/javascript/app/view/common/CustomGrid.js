@@ -65,12 +65,13 @@ Ext.define('CapsPay.view.common.CustomGrid', {
 						bind:{
 							store:me.enablePaging.storeName
 						},
+						cls:'pagingCls',
 						layout:{
 							pack:'center'
-						}//,
-						//displayInfo : true,
-						//displayMsg : 'Displaying records {0} - {1} of {2}',
-						//emptyMsg : "No records to display"
+						},
+						displayInfo : true,
+						displayMsg : 'Displaying records {0} - {1} of {2}',
+						emptyMsg : "No records to display"
 					});
 				}
 		
