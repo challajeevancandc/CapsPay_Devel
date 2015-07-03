@@ -65,6 +65,7 @@ Ext.define('CapsPay.Application', {
               'CapsPay.view.setup.contractuniondeductions.ContractUnionDeductionDetail',
               'CapsPay.view.setup.contractunionbenefits.ContractUnionBenefitDetail',
               'CapsPay.view.setup.contractunionschedules.ContractUnionScheduleDetail',
+              'CapsPay.view.setup.contractunionscheduleoccupations.ContractUnionScheduleOccupationDetail',
               'CapsPay.view.setup.unionholidays.UnionHolidayDetail',
               'CapsPay.view.setup.holidaydates.HolidayDateDetail',
               'CapsPay.view.setup.clientbillingpool.ClientBillingPoolDetail',
