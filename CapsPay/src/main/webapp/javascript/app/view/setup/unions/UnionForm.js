@@ -26,13 +26,6 @@ Ext.define('CapsPay.view.setup.unions.UnionForm', {
 		hidden : true,
 		name : 'id'
 	}, {
-		xtype : 'customtextfield',
-		fieldLabel : 'IsDeleted',
-		hidden : true,
-		labelWidth : 180,
-		name : 'deleted',
-		anchor : '70%'
-	}, {
 		fieldLabel : 'UpdateCount',
 		hidden : true,
 		name : 'updateCount'
@@ -59,12 +52,16 @@ Ext.define('CapsPay.view.setup.unions.UnionForm', {
 		xtype : 'checkbox',
 		fieldLabel : 'Non-Union',
 		anchor : '60%',
+		inputValue : 1,
+		uncheckedValue : 0,
 		name : 'nonUnion'
 	}, {
 		xtype : 'checkbox',
 		fieldLabel : 'Allow Premium Overtime',
 		anchor : '60%',
-		name : 'allowPremiumOT'
+		inputValue : 1,
+		uncheckedValue : 0,
+		name : 'allowOtPremium'
 	}, {
 		fieldLabel : 'Address 1',
 		anchor : '60%',

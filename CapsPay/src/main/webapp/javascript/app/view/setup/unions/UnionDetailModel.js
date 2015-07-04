@@ -13,7 +13,7 @@ Ext.define('CapsPay.view.setup.unions.UnionDetailModel', {
 			autoLoad : true,
 			proxy : {
 				type : 'ajax',
-				url : 'unionController/getUnionsList',//CapsPay.util.Helper.getServicePath()+'Employees.json',
+				url : 'unionController/getUnionList',
 				reader : {
 					type : 'json',
 					rootProperty : ''
