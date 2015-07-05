@@ -11,21 +11,8 @@ Ext.define('CapsPay.view.setup.contractunionbenefits.ContractUnionBenefitDetailC
 					 * this mixin provides the save/delete/update/clear/refresh
 					 * functionality on respective button click
 					 */
-					mixins : [ 'CapsPay.util.CommonToolbarFn' ],
+					mixins : [ 'CapsPay.util.CommonToolbarFunction' ],
 					alias : 'controller.setupcontractunionbenefitviewctrl',
-					onContractUnionBenefitGroupSelect : function(view,
-							selectedRecord, item, index, event) {
-						if (selectedRecord != undefined) {
-							// Getting the form Object
-							var contractUnionBenefitForm = this
-									.lookupReference('contractunionbenefitform');
-							contractUnionBenefitForm.loadRecord(selectedRecord);
-							// calling this mixin function to enable the toolbar
-							// buttons like
-							// save/delete/duplicate
-							this.enableButtonsOnRecordSelection(contractUnionBenefitForm);
-						}
-					},
 					onContractSelect : function(cmb, rec, eOpts) {
 						var store = this.getStore('setupContractUnionLocals');
 						// reload records based upon id selection

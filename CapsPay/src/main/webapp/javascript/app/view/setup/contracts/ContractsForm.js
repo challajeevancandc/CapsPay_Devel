@@ -28,14 +28,7 @@ Ext.define('CapsPay.view.setup.contracts.ContractsForm', {
 		labelWidth : 180,
 		name : 'id',
 		anchor : '70%'
-	}, {
-		xtype : 'customtextfield',
-		fieldLabel : 'IsDeleted',
-		hidden : true,
-		labelWidth : 180,
-		name : 'deleted',
-		anchor : '70%'
-	}, {
+	},{
 		fieldLabel : 'UpdateCount',
 		hidden : true,
 		name : 'updateCount'

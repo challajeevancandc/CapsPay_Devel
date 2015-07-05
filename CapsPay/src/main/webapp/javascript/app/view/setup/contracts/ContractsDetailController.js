@@ -7,23 +7,15 @@ Ext.define('CapsPay.view.setup.contracts.ContractsDetailController', {
     extend: 'Ext.app.ViewController',
     alias: 'controller.setupcontractsdetailctrl',
     /*this mixin provides the save/delete/update/clear/refresh functionality on respective button click*/
-    mixins:['CapsPay.util.CommonToolbarFn'],
-    onContractsSelect:function(view,selectedRecord,item,index,event){
-    	if(selectedRecord!=undefined){
-    		//Getting the form Object
-    		var contractForm=this.lookupReference('setupcontractsform');
-    		contractForm.loadRecord(selectedRecord);
-    		//calling this mixin function to enable the toolbar buttons like save/delete/duplicate
-    		this.enableButtonsOnRecordSelection(contractForm);
-    	}
-    },
+    mixins:['CapsPay.util.CommonToolbarFunction'],
     /*function to provide the copy functionality*/
 	 onCopyBtnClick:function(btn){
+		 debugger;
 		 //getting value
 		 var copyContractName=this.lookupReference('contractName').getValue()+" - Copy";
 		 var copyContractDescription=this.lookupReference('description').getValue()+" - Copy";
 		//Getting the form Object
- 		var contractForm=this.lookupReference('setupcontractsform').getForm();
+ 		var contractForm=this.lookupReference('setupContractsForm').getForm();
  		var formValues=contractForm.getValues();
  		formValues.contractName=copyContractName;
  		formValues.description=copyContractDescription;

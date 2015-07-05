@@ -35,13 +35,6 @@ Ext.define('CapsPay.view.setup.contractworklocations.ContractWorkLocationForm',
 				name : 'idContract',
 				allowblank : false,
 				anchor : '70%'
-			}, {
-				xtype : 'customtextfield',
-				fieldLabel : 'IsDeleted',
-				hidden : true,
-				labelWidth : 180,
-				name : 'deleted',
-				anchor : '70%'
 			},
 			/* end of hidden */
 			{

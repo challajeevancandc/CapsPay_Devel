@@ -32,12 +32,6 @@ Ext.define('CapsPay.view.setup.deductionlimits.DeductionLimitForm', {
 		hidden : true,
 		name : 'updateCount',
 		anchor : '70%'
-	}, {
-		xtype : 'customtextfield',
-		fieldLabel : 'IsDeleted',
-		hidden : true,
-		name : 'deleted',
-		anchor : '70%'
 	},
 	/* eof the hidden field */
 	{

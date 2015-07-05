@@ -20,8 +20,8 @@ Ext.define('CapsPay.view.setup.contractunionschedules.ContractUnionScheduleDetai
 					},
 					// added property to get the grid object and form xtype
 					// dynamically
-					gridObjXtype : 'customgrid',
-					formObjXtype : 'contractunionscheduleform',
+					gridReference : 'contractUnionScheduleGrid',
+					formReference : 'contractUnionScheduleForm',
 					// End
 					layout : {
 						type : 'border',
@@ -31,69 +31,44 @@ Ext.define('CapsPay.view.setup.contractunionschedules.ContractUnionScheduleDetai
 					items : [
 							{
 								xtype : 'customgrid',
+								reference : 'contractUnionScheduleGrid',
 								titleText : 'Contract-Union-Schedules',
-								/*
-								 * tbar : [ { xtype : 'combo', fieldLabel :
-								 * 'Contract Name', valueField : 'id',
-								 * displayField : 'contractName', emptyText :
-								 * 'Select Contract...', reference :
-								 * 'gridContractUnionBenefitCmb', queryMode :
-								 * 'local', width : '50%', listConfig : {
-								 * minWidth : 300 }, bind : { store :
-								 * '{contractList}' }, listeners : { select :
-								 * 'onContractSelect' }
-								 *  }, { xtype : 'combo', fieldLabel : 'Union
-								 * Local', bind:{
-								 * store:'{setupContractUnionLocals}' },
-								 * valueField:'id', displayField:'value',
-								 * queryMode:'local', name : 'unionLocal', width :
-								 * '25%' } ],
-								 */
-
-								dockedItems : [ {
-									xtype : 'toolbar',
-									dock : 'top',
-									layout : 'anchor',
-
-									items : [
-											{
-												xtype : 'combo',
-												fieldLabel : 'Contract Name',
-												valueField : 'id',
-												displayField : 'contractName',
-												emptyText : 'Select Contract...',
-												reference : 'gridContractUnionScheduleCmb',
-												queryMode : 'local',
-												width : '50%',
-												maxWidth:450,
-												listConfig : {
-													minWidth : 300
-												},
-												bind : {
-													store : '{contractList}'
-												},
-												listeners : {
-													select : 'onContractSelect'
-												}
-
-											},
-											{
-												xtype : 'combo',
-												padding : '5 5 0 0',
-												fieldLabel : 'Union Local',
-												bind : {
-													store : '{setupContractUnionLocals}'
-												},
-												valueField : 'id',
-												displayField : 'value',
-												queryMode : 'local',
-												name : 'unionLocal',
-												width : '25%',
-												maxWidth:250
-											} ]
-								} ],
-
-								// gridSearchEnabled : false,
+								
+								  tbar : [ 
+								           { xtype : 'combo', 
+								        	   fieldLabel : 'Contract Name', 
+								        	   valueField : 'id',
+								  displayField : 'contractName',
+								  emptyText : 'Select Contract...', 
+								  reference : 'gridContractUnionScheduleCmb', 
+								  queryMode : 'local',
+								  width : '50%', 
+								  maxWidth:450,
+								  listConfig : {
+								  minWidth : 300
+								  }, 
+								  bind : { 
+									  store : '{contractList}' 
+										  }, 
+										  listeners : { 
+											  select : 'onContractSelect' 
+												  }
+								   }, { 
+									   xtype : 'combo', 
+									   fieldLabel : 'Union Local',
+									   bind:{
+										   store:'{setupContractUnionLocals}' 
+											   },
+								  valueField:'id', 
+								  displayField:'value',
+								  queryMode:'local',
+								  padding : '5 5 0 0',
+								  name : 'unionLocal', 
+								  maxWidth:250,
+								  width : '25%' 
+									  } 
+								   ],
+								   
 								columns : [ {
 									xtype : 'rownumberer',
 									width : 40
@@ -493,21 +468,18 @@ Ext.define('CapsPay.view.setup.contractunionschedules.ContractUnionScheduleDetai
 									store : '{setupContractUnionSchedules}'
 								},
 								flex : 1,
-								split : true,
-								listeners : {
-									itemclick : 'onContractUnionScheduleSelect'
-								}
+								split : true
 							},
 							{
 								xtype : 'contractunionscheduleform',
-								url : 'contractUnionScheduleController/saveOrUpdateContractUnionSchedule',// CapsPay.util.Helper.getServicePath()+'Employees.json',
+								url : 'contractUnionScheduleController/saveOrUpdateContractUnionSchedule',
 								region : 'south',
 								flex : 1,
 								split : true,
 								collapsible : true,
 								hideCollapseTool : true,
 								header : false,
-								reference : 'contractunionscheduleform'
+								reference : 'contractUnionScheduleForm'
 							}
 
 					]

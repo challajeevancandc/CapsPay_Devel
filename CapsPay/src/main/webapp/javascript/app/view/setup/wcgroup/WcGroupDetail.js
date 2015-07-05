@@ -16,8 +16,8 @@ Ext.define('CapsPay.view.setup.wcgroup.WcGroupDetail', {
 		type : 'setupwcgroupdetailviewmodel'
 	},
 	//added property to get the grid object and form xtype dynamically
-	gridObjXtype : 'customgrid',
-	formObjXtype : 'setupwcgroupform',
+	gridReference : 'wcGroupGrid',
+	formReference : 'wcGroupForm',
 	//End
 	layout : {
 		type : 'border',
@@ -27,6 +27,7 @@ Ext.define('CapsPay.view.setup.wcgroup.WcGroupDetail', {
 	items : [ {
 		region : 'center',
 		xtype : 'customgrid',
+		reference  : 'wcGroupGrid',
 		titleText : 'W/C Group',
 		columns : [ {
 			xtype : 'rownumberer',
@@ -98,10 +99,7 @@ Ext.define('CapsPay.view.setup.wcgroup.WcGroupDetail', {
 		bind : {
 			store : '{setupWcGroupList}'
 		},
-		flex : 1,
-		listeners : {
-			itemclick : 'onWcGroupSelect'
-		}
+		flex : 1
 	}, {
 		xtype : 'setupwcgroupform',
 		region : 'south',
@@ -112,7 +110,7 @@ Ext.define('CapsPay.view.setup.wcgroup.WcGroupDetail', {
 		hideCollapseTool : true,
 		header : false,
 		isCopyBtn : false,
-		reference : 'setupwcgroupform'
+		reference : 'wcGroupForm'
 	}
 
 	]

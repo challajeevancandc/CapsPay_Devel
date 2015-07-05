@@ -11,7 +11,6 @@ Ext.define('CapsPay.view.setup.costgroup.CostGroupDetailController', {
 	 * this mixin provides the save/delete/update/clear/refresh functionality on
 	 * respective button click
 	 */
-//	mixins : [ 'CapsPay.util.CommonToolbarFn' ],
 	mixins : [ 'CapsPay.util.CommonToolbarFunction' ],
 	
 	initViewModel:function(viewModel){
@@ -26,7 +25,6 @@ Ext.define('CapsPay.view.setup.costgroup.CostGroupDetailController', {
 	
 	//overriding save functionality
 	onSaveBtnClick : function(btn) {
-		debugger;
 		this.currentForm = this.lookupReference(this.getView().formReference);
 		var eorCmb = Ext.ComponentQuery.query('#eorListCmbId')[0];
 		var formFieldValues = this.currentForm.getValues();

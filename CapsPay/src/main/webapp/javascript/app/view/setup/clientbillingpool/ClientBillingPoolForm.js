@@ -32,13 +32,6 @@ Ext.define('CapsPay.view.setup.clientbillingpool.ClientBillingPoolForm', {
 		labelWidth : 180,
 		name : 'updateCount',
 		anchor : '70%'
-	}, {
-		xtype : 'customtextfield',
-		fieldLabel : 'IsDeleted',
-		hidden : true,
-		labelWidth : 180,
-		name : 'deleted',
-		anchor : '70%'
 	},
 	/* eof the hidden field */
 	{

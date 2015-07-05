@@ -25,12 +25,6 @@ Ext.define('CapsPay.view.setup.contractunions.ContractUnionForm', {
 		hidden : true,
 		name : 'id'
 	}, {
-		fieldLabel : 'IsDeleted',
-		hidden : true,
-		labelWidth : 180,
-		name : 'deleted',
-		anchor : '70%'
-	}, {
 		fieldLabel : 'UpdateCount',
 		hidden : true,
 		name : 'updateCount'

@@ -18,8 +18,8 @@ Ext.define('CapsPay.view.setup.contracts.ContractsDetail', {
 		type : 'setupcontractsdetailviewmodel'
 	},
 	// added property to get the grid object and form xtype dynamically
-	gridObjXtype : 'customgrid',
-	formObjXtype : 'setupcontractsform',
+	gridReference : 'setupContractsGrid',
+	formReference : 'setupContractsForm',
 	// End
 	layout : {
 		type : 'border',
@@ -31,6 +31,7 @@ Ext.define('CapsPay.view.setup.contracts.ContractsDetail', {
 		xtype : 'customgrid',
 		//enablePaging:{storeName : '{setUpContractsList}'},
 		titleText : 'Contracts',
+		reference : 'setupContractsGrid',
 		columns : [ {
 			xtype : 'rownumberer',
 			width : 40
@@ -170,10 +171,7 @@ Ext.define('CapsPay.view.setup.contracts.ContractsDetail', {
 		bind : {
 			store : '{setUpContractsList}'
 		},
-		flex : 1,
-		listeners : {
-			itemclick : 'onContractsSelect'
-		}
+		flex : 1
 	}, {
 		xtype : 'setupcontractsform',
 		region : 'south',
@@ -184,7 +182,7 @@ Ext.define('CapsPay.view.setup.contracts.ContractsDetail', {
 		hideCollapseTool : true,
 		header : false,
 		isCopyBtn : true,
-		reference : 'setupcontractsform'
+		reference : 'setupContractsForm'
 	}
 
 	]

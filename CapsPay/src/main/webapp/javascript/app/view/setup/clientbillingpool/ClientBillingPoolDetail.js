@@ -21,8 +21,8 @@ Ext.define('CapsPay.view.setup.clientbillingpool.ClientBillingPoolDetail',
 					},
 					// added property to get the grid object and form xtype
 					// dynamically
-					gridObjXtype : 'customgrid',
-					formObjXtype : 'setupclientbillingpoolform',
+					gridReference : 'clientBillingPoolGrid',
+					formReference : 'clientBillingPoolForm',
 					// End
 					layout : {
 						type : 'border',
@@ -32,6 +32,7 @@ Ext.define('CapsPay.view.setup.clientbillingpool.ClientBillingPoolDetail',
 					items : [ {
 						region : 'center',
 						xtype : 'customgrid',
+						reference : 'clientBillingPoolGrid',
 						titleText : 'Client Billing Pool',
 						columns : [ {
 							xtype : 'rownumberer',
@@ -86,10 +87,7 @@ Ext.define('CapsPay.view.setup.clientbillingpool.ClientBillingPoolDetail',
 						bind : {
 							store : '{setupClientBillingPoolList}'
 						},
-						flex : 1,
-						listeners : {
-							itemclick : 'onClientBillingPoolSelect'
-						}
+						flex : 1
 					}, {
 						xtype : 'setupclientbillingpoolform',
 						region : 'south',
@@ -100,7 +98,7 @@ Ext.define('CapsPay.view.setup.clientbillingpool.ClientBillingPoolDetail',
 						hideCollapseTool : true,
 						header : false,
 						isCopyBtn : false,
-						reference : 'setupclientbillingpoolform'
+						reference : 'clientBillingPoolForm'
 					}
 
 					]

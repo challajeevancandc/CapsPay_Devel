@@ -16,7 +16,9 @@ Ext.define('CapsPay.view.setup.contracthirelocations.ContractHireLocationForm',
 				pack : 'start'
 			},
 
-			items : [ {
+			items : [
+			/* hiiden for field is used to save the form*/
+			{
 				xtype : 'customtextfield',
 				fieldLabel : 'IdLocation',
 				hidden : true,
@@ -30,14 +32,9 @@ Ext.define('CapsPay.view.setup.contracthirelocations.ContractHireLocationForm',
 				labelWidth : 180,
 				name : 'idContract',
 				anchor : '70%'
-			}, {
-				xtype : 'customtextfield',
-				fieldLabel : 'IsDeleted',
-				hidden : true,
-				labelWidth : 180,
-				name : 'deleted',
-				anchor : '70%'
-			}, {
+			},
+			/*eof of hidden field*/
+			{
 				xtype : 'combo',
 				fieldLabel : 'Hire Loc Name',
 				maxLength : 128,

@@ -12,20 +12,7 @@ Ext.define('CapsPay.view.setup.wcgroupdetails.WcGroupDetailsController',
 			 * this mixin provides the save/delete/update/clear/refresh
 			 * functionality on respective button click
 			 */
-			mixins : [ 'CapsPay.util.CommonToolbarFn' ],
-			onWcGroupDetailsSelect : function(view, selectedRecord, item,
-					index, event) {
-				if (selectedRecord != undefined) {
-					// Getting the form Object
-					var wcGroupDetailsForm = this
-							.lookupReference('setupwcgroupdetailsform');
-					wcGroupDetailsForm.loadRecord(selectedRecord);
-					// calling this mixin function to enable the toolbar buttons
-					// like
-					// save/delete/duplicate
-					this.enableButtonsOnRecordSelection(wcGroupDetailsForm);
-				}
-			},
+			mixins : [ 'CapsPay.util.CommonToolbarFunction' ],
 			onWcGroupSelect : function(cmb, rec, eOpts) {
 				var store = this.getStore('wCGroupStateList');
 				// load state based upon w/c group selection

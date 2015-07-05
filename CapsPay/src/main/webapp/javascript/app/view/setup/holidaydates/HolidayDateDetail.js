@@ -16,8 +16,8 @@ Ext.define('CapsPay.view.setup.holidaydates.HolidayDateDetail', {
 		type : 'setupholidaydatedetailviewmodel'
 	},
 	//added property to get the grid object and form xtype dynamically
-	gridObjXtype : 'customgrid',
-	formObjXtype : 'setupholidaydateform',
+	gridReference : 'holidayDateGrid',
+	formReference : 'holidayDateForm',
 	//End
 	layout : {
 		type : 'border',
@@ -27,6 +27,7 @@ Ext.define('CapsPay.view.setup.holidaydates.HolidayDateDetail', {
 	items : [ {
 		region : 'center',
 		xtype : 'customgrid',
+		reference : 'holidayDateGrid',
 		//titleText : 'Holiday Dates',
 		tbar : [ {
 			xtype : 'combo',
@@ -119,7 +120,7 @@ Ext.define('CapsPay.view.setup.holidaydates.HolidayDateDetail', {
 		hideCollapseTool : true,
 		header : false,
 		isCopyBtn : false,
-		reference : 'setupholidaydateform'
+		reference : 'holidayDateForm'
 	}
 
 	]

@@ -16,8 +16,8 @@ Ext.define('CapsPay.view.setup.offices.OfficeDetail', {
 		type : 'setupofficeviewmodel'
 	},
 	//added property to get the grid object and form xtype dynamically
-	gridObjXtype : 'customgrid',
-	formObjXtype : 'officeform',
+	gridReference : 'officeGrid',
+	formReference : 'officeForm',
 	//End
 	layout : {
 		type : 'border',
@@ -27,7 +27,7 @@ Ext.define('CapsPay.view.setup.offices.OfficeDetail', {
 	items : [ {
 		xtype : 'customgrid',
 		titleText : 'Offices',
-		//gridSearchEnabled : false,
+		reference : 'officeGrid',
 		columns : [ {
 			xtype : 'rownumberer',
 			width : 40
@@ -82,20 +82,17 @@ Ext.define('CapsPay.view.setup.offices.OfficeDetail', {
 			store : '{setupOffices}'
 		},
 		flex : 1,
-		split : true,
-		listeners : {
-			itemclick : 'onOfficeSelect'
-		}
+		split : true
 	}, {
 		xtype : 'officeform',
-		url : 'officeController/saveOrUpdateOffice',//CapsPay.util.Helper.getServicePath()+'Employees.json',
+		url : 'officeController/saveOrUpdateOffice',
 		region : 'south',
 		flex : 1,
 		split : true,
 		collapsible : true,
 		hideCollapseTool : true,
 		header : false,
-		reference : 'officeform'
+		reference : 'officeForm'
 	}
 
 	]

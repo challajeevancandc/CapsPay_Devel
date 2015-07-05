@@ -20,8 +20,8 @@ Ext.define('CapsPay.view.setup.contracthirelocations.ContractHireLocationDetail'
 		type:'setupcontracthirelocationsdetailviewmodel'
 	},
 	//added property to get the grid object and form xtype dynamically
-	gridObjXtype:'customcombogrid',
-	formObjXtype:'setupcontracthirelocationform',
+	gridReference : 'contractHireLocationGrid',
+	formReference : 'contractHireLocationForm',
 	//End
 	layout:{
 		type:'border',
@@ -31,16 +31,30 @@ Ext.define('CapsPay.view.setup.contracthirelocations.ContractHireLocationDetail'
 	,
  items:[
         {	region:'center',
-        	xtype:'customcombogrid',
-        	title:'Contract Hire Locations',
+        	xtype:'customgrid',
+        	reference : 'contractHireLocationGrid',
+        	titleText:'Contract Hire Locations',
         	autoScroll:true,
-        	comboText:'Contract Name',
-        	comboStoreName:'{contractList}',
-        	comboEmptyText:'Select Contract...',
-        	valueField:'id',
-        	displayField:'contractName',
-        	//title:'OT Rule Assignment',
-        	gridMode:'remote',
+        	tbar : [ {
+    			xtype : 'combo',
+    			fieldLabel : 'Contract Name',
+    			valueField : 'id',
+    			displayField : 'contractName',
+    			emptyText : 'Select Contract...',
+    			reference : 'gridContractHireLocationCmb',
+    			queryMode:'local',
+    			width : '50%',
+    			listConfig : {
+    				minWidth : 300
+    			},
+    			bind : {
+    				store : '{contractList}'
+    			},
+    			listeners : {
+    				select : 'onContractSelect'
+    			}
+
+    		} ],
        	    columns: [
        	           {xtype: 'rownumberer',width:40},
                      {
@@ -89,7 +103,7 @@ Ext.define('CapsPay.view.setup.contracthirelocations.ContractHireLocationDetail'
 			hideCollapseTool:true,
 			header:false,
 			isCopyBtn:false,
-			reference:'setupcontracthirelocationform'
+			reference:'contractHireLocationForm'
 		}
        
        ]

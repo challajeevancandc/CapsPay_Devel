@@ -7,16 +7,7 @@ Ext.define('CapsPay.view.setup.unionholidays.UnionHolidayDetailController', {
     extend: 'Ext.app.ViewController',
     alias: 'controller.setupunionholidaydetailctrl',
     /*this mixin provides the save/delete/update/clear/refresh functionality on respective button click*/
-    mixins:['CapsPay.util.CommonToolbarFn'],
-    onUnionHolidaySelect:function(view, selectedRecord, item, index, event){
-    	if(selectedRecord !=undefined){
-    		//Getting the form Object
-    		var unionHolidayForm=this.lookupReference('setupunionholidayform');
-    		unionHolidayForm.loadRecord(selectedRecord);
-    		//calling this mixin function to enable the toolbar buttons like save/delete/duplicate
-    		this.enableButtonsOnRecordSelection(unionHolidayForm);
-    	}
-    },
+    mixins:['CapsPay.util.CommonToolbarFunction'],
     onHolidaySelect:function(field,newValue,oldValue){
     	this.lookupReference('holidayNameCmb').setValue(field.getValue());
     },

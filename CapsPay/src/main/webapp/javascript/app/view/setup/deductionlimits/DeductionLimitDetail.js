@@ -21,8 +21,8 @@ Ext.define('CapsPay.view.setup.deductionlimits.DeductionLimitDetail',
 					},
 					// added property to get the grid object and form xtype
 					// dynamically
-					gridObjXtype : 'customgrid',
-					formObjXtype : 'setupdeductionlimitform',
+					gridReference : 'deductionLimitGrid',
+					formReference : 'deductionLimitForm',
 					// End
 					layout : {
 						type : 'border',
@@ -32,6 +32,7 @@ Ext.define('CapsPay.view.setup.deductionlimits.DeductionLimitDetail',
 					items : [ {
 						region : 'center',
 						xtype : 'customgrid',
+						reference : 'deductionLimitGrid',
 						titleText : 'Deduction Limits',
 						columns : [ {
 							xtype : 'rownumberer',
@@ -95,10 +96,7 @@ Ext.define('CapsPay.view.setup.deductionlimits.DeductionLimitDetail',
 						bind : {
 							store : '{setupDeductionLimitList}'
 						},
-						flex : 1,
-						listeners : {
-							itemclick : 'onDeductionLimitSelect'
-						}
+						flex : 1
 					}, {
 						xtype : 'setupdeductionlimitform',
 						region : 'south',
@@ -109,6 +107,6 @@ Ext.define('CapsPay.view.setup.deductionlimits.DeductionLimitDetail',
 						hideCollapseTool : true,
 						header : false,
 						isCopyBtn : false,
-						reference : 'setupdeductionlimitform'
+						reference : 'deductionLimitForm'
 					} ]
 				});

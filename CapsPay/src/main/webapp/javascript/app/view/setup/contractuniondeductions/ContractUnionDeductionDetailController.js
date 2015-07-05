@@ -10,18 +10,8 @@ Ext.define('CapsPay.view.setup.contractuniondeductions.ContractUnionDeductionDet
 	 * this mixin provides the save/delete/update/clear/refresh functionality on
 	 * respective button click
 	 */
-	mixins : [ 'CapsPay.util.CommonToolbarFn' ],
+	mixins : [ 'CapsPay.util.CommonToolbarFunction' ],
 	alias : 'controller.setupcontractuniondeductionviewctrl',
-	onContractUnionDeductionSelect : function(view, selectedRecord, item, index, event) {
-		if (selectedRecord != undefined) {
-			// Getting the form Object
-			var contractUnionDeductionForm = this.lookupReference('contractuniondeductionform');
-			contractUnionDeductionForm.loadRecord(selectedRecord);
-			// calling this mixin function to enable the toolbar buttons like
-			// save/delete/duplicate
-			this.enableButtonsOnRecordSelection(contractUnionDeductionForm);
-		}
-	},
 	onContractSelect : function(cmb, rec, eOpts) {
 		var store = this.getStore('setupContractUnionLocals');
 		//reload records based upon id selection
