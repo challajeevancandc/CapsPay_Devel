@@ -4,9 +4,7 @@
  * @author kshahu
  */
 
-Ext
-		.define(
-				'CapsPay.view.setup.contractunionscheduleoccupations.ContractUnionScheduleOccupationForm',
+Ext.define('CapsPay.view.setup.contractunionscheduleoccupations.ContractUnionScheduleOccupationForm',
 				{
 					extend : 'CapsPay.view.common.CustomForm',
 					requires : [ 'CapsPay.view.common.CustomForm' ],
