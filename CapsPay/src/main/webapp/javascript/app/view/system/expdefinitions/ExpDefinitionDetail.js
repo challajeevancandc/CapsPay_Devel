@@ -18,8 +18,8 @@ Ext.define('CapsPay.view.system.expdefinitions.ExpDefinitionDetail', {
 		type : 'expdefinitionviewmodel'
 	},
 	// added property to get the grid object and form xtype dynamically
-	gridObjXtype : 'customgrid',
-	formObjXtype : 'expdefinitionform',
+	gridReference : 'expDefinitionGrid',
+	formReference : 'expDefinitionForm',
 	// End
 	layout : {
 		type : 'border',
@@ -29,6 +29,7 @@ Ext.define('CapsPay.view.system.expdefinitions.ExpDefinitionDetail', {
 	items : [ {
 		xtype : 'customgrid',
 		titleText : 'Expense Definition',
+		reference : 'expDefinitionGrid',
 		region : 'center',
 		columns : [ {
 			xtype : 'rownumberer',
@@ -106,7 +107,7 @@ Ext.define('CapsPay.view.system.expdefinitions.ExpDefinitionDetail', {
 		collapsible : true,
 		hideCollapseTool : true,
 		header : false,
-		reference : 'expdefinitionform'
+		reference : 'expDefinitionForm'
 	}
 
 	]

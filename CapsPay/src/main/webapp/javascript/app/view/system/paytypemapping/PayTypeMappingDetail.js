@@ -19,10 +19,9 @@ Ext.define('CapsPay.view.system.paytypemapping.PayTypeMappingDetail',
 					viewModel : {
 						type : 'paytypemappingviewmodel'
 					},
-					// added property to get the grid object and form xtype
-					// dynamically
-					gridObjXtype : 'customgrid',
-					formObjXtype : 'paytypemappingform',
+					// added property to get the grid object and form dynamically
+					gridReference : 'payTypeMappingGrid',
+					formReference : 'payTypeMappingForm',
 					// End
 					layout : {
 						type : 'border',
@@ -32,6 +31,7 @@ Ext.define('CapsPay.view.system.paytypemapping.PayTypeMappingDetail',
 					items : [ {
 						xtype : 'customgrid',
 						region : 'center',
+						reference  : 'payTypeMappingGrid',
 						titleText : 'PayType Mapping',
 						columns : [ {
 							xtype : 'rownumberer',
@@ -190,7 +190,7 @@ Ext.define('CapsPay.view.system.paytypemapping.PayTypeMappingDetail',
 						collapsible : true,
 						hideCollapseTool : true,
 						header : false,
-						reference : 'paytypemappingform'
+						reference : 'payTypeMappingForm'
 					}
 
 					]

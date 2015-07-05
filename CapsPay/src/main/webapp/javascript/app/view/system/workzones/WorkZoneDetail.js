@@ -17,8 +17,8 @@ Ext.define('CapsPay.view.system.workzones.WorkZoneDetail', {
 		type : 'workzoneviewmodel'
 	},
 	//added property to get the grid object and form xtype dynamically
-	gridObjXtype : 'customgrid',
-	formObjXtype : 'workzoneform',
+	gridReference : 'workZoneGrid',
+	formReference : 'workZoneForm',
 	//End
 	layout : {
 		type : 'border',
@@ -27,6 +27,7 @@ Ext.define('CapsPay.view.system.workzones.WorkZoneDetail', {
 	},
 	items : [ {
 		xtype : 'customgrid',
+		reference : 'workZoneGrid',
 		dockedItems : [ {
 			xtype : 'toolbar',
 			dock : 'top',
@@ -101,10 +102,7 @@ Ext.define('CapsPay.view.system.workzones.WorkZoneDetail', {
 			store : '{systemWorkZone}'
 		},
 		flex : 1,
-		split : true,
-		listeners : {
-			selectionchange : 'onWorkZoneSelect'
-		}
+		split : true
 	}, {
 		xtype : 'workzoneform',
 		url : '',//CapsPay.util.Helper.getServicePath()+'Employees.json',
@@ -114,7 +112,7 @@ Ext.define('CapsPay.view.system.workzones.WorkZoneDetail', {
 		collapsible : true,
 		hideCollapseTool : true,
 		header : false,
-		reference : 'workzoneform'
+		reference : 'workZoneForm'
 	}
 
 	]

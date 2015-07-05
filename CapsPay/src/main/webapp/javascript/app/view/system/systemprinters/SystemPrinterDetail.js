@@ -16,9 +16,9 @@ Ext.define('CapsPay.view.system.systemprinters.SystemPrinterDetail', {
 	viewModel : {
 		type : 'systemprinterviewmodel'
 	},
-	//added property to get the grid object and form xtype dynamically
-	gridObjXtype : 'customgrid',
-	formObjXtype : 'systemprinterform',
+	//added property to get the grid object and form  dynamically
+	gridReference : 'systemPrinterGrid',
+	formReference : 'systemPrinterForm',
 	//End
 	layout : {
 		type : 'border',
@@ -27,6 +27,7 @@ Ext.define('CapsPay.view.system.systemprinters.SystemPrinterDetail', {
 	},
 	items : [ {
 		xtype : 'customgrid',
+		reference : 'systemPrinterGrid',
 		region : 'center',
 		titleText : 'System Printers',
 		columns : [ {
@@ -63,10 +64,7 @@ Ext.define('CapsPay.view.system.systemprinters.SystemPrinterDetail', {
 			store : '{systemSystemPrinter}'
 		},
 		flex : 1,
-		split : true,
-		listeners : {
-			itemclick : 'onSystemPrinterSelect'
-		}
+		split : true
 	}, {
 		xtype : 'systemprinterform',
 		url : '',//CapsPay.util.Helper.getServicePath()+'Employees.json',
@@ -76,7 +74,7 @@ Ext.define('CapsPay.view.system.systemprinters.SystemPrinterDetail', {
 		collapsible : true,
 		hideCollapseTool : true,
 		header : false,
-		reference : 'systemprinterform'
+		reference : 'systemPrinterForm'
 	}
 
 	]

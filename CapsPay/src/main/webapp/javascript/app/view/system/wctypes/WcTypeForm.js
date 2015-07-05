@@ -34,14 +34,7 @@ Ext.define('CapsPay.view.system.wctypes.WcTypeForm', {
 		value : 0,
 		name : 'updateCount'
 	},
-	//	{
-	//		fieldLabel : 'ContractType',
-	//		anchor : '40%',
-	//		//				maxLength:15,
-	//		hidden : true,
-	//		reference : 'relatedContractType',
-	//		name : 'contractType'
-	//	}, 
+	
 	/*end*/
 	{
 		fieldLabel : 'Work Comp Type',

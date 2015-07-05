@@ -18,10 +18,10 @@ Ext.define('CapsPay.view.system.otherpaydefinition.OtherPayDefDetail',
 					viewModel : {
 						type : 'otherpaydefviewmodel'
 					},
-					// added property to get the grid object and form xtype
+					// added property to get the grid object and form
 					// dynamically
-					gridObjXtype : 'customgrid',
-					formObjXtype : 'otherpaydefform',
+					gridReference : 'otherPayDefGrid',
+					formReference : 'otherPayDefForm',
 					// End
 					layout : {
 						type : 'border',
@@ -31,6 +31,7 @@ Ext.define('CapsPay.view.system.otherpaydefinition.OtherPayDefDetail',
 					items : [ {
 						xtype : 'customgrid',
 						titleText : 'Other Pay Definition',
+						reference : 'otherPayDefGrid',
 						region : 'center',
 						columns : [ {
 							xtype : 'rownumberer',
@@ -103,7 +104,7 @@ Ext.define('CapsPay.view.system.otherpaydefinition.OtherPayDefDetail',
 						collapsible : true,
 						hideCollapseTool : true,
 						header : false,
-						reference : 'otherpaydefform'
+						reference : 'otherPayDefForm'
 					}
 
 					]

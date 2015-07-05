@@ -10,7 +10,6 @@ Ext.define('CapsPay.view.system.wctypes.WcTypeDetailController', {
 	 * this mixin provides the save/delete/update/clear/refresh functionality on
 	 * respective button click
 	 */
-	// mixins : [ 'CapsPay.util.CommonToolbarFn' ],
 	mixins : [ 'CapsPay.util.CommonToolbarFunction' ],
 	alias : 'controller.wctypeviewctrl',
 
@@ -23,7 +22,6 @@ Ext.define('CapsPay.view.system.wctypes.WcTypeDetailController', {
 
 	// overriding save functionality
 	onSaveBtnClick : function(btn) {
-		debugger;
 		this.currentForm = this.lookupReference(this.getView().formReference);
 		var formFieldValues = this.currentForm.getValues();
 		formFieldValues.contractType = this.lookupReference(

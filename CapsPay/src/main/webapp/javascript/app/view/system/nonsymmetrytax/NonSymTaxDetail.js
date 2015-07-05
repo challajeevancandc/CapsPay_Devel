@@ -18,8 +18,8 @@ Ext.define('CapsPay.view.system.nonsymmetrytax.NonSymTaxDetail', {
 		type : 'nonsymtaxviewmodel'
 	},
 	// added property to get the grid object and form xtype dynamically
-	gridObjXtype : 'customgrid',
-	formObjXtype : 'nonsymtaxform',
+	gridReference : 'nonSymTaxGrid',
+	formReference : 'nonSymTaxForm',
 	// End
 	layout : {
 		type : 'border',
@@ -28,6 +28,7 @@ Ext.define('CapsPay.view.system.nonsymmetrytax.NonSymTaxDetail', {
 	},
 	items : [ {
 		xtype : 'customgrid',
+		reference  : 'nonSymTaxForm',
 		columns : [ {
 			xtype : 'rownumberer',
 			width : 40
@@ -202,7 +203,7 @@ Ext.define('CapsPay.view.system.nonsymmetrytax.NonSymTaxDetail', {
 		collapsible : true,
 		hideCollapseTool : true,
 		header : false,
-		reference : 'nonsymtaxform'
+		reference : 'nonSymTaxForm'
 	}
 
 	]

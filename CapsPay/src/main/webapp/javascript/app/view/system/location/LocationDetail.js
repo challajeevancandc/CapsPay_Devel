@@ -16,9 +16,7 @@ Ext.define('CapsPay.view.system.location.LocationDetail', {
 	viewModel : {
 		type : 'locationviewmodel'
 	},
-	// added property to get the grid object and form xtype dynamically
-//	gridObjXtype : 'customgrid',
-//	formObjXtype : 'locationform',
+	// added property to get the grid object and form  dynamically
 	gridReference : 'locationGrid',
 	formReference : 'locationForm',
 	// End

@@ -19,7 +19,7 @@ Ext.define('CapsPay.view.system.trackingkeysets.TrackingKeySetDetail',
 					viewModel : {
 						type : 'trackingkeysetviewmodel'
 					},
-					// added property to get the grid object and form xtype
+					// added property to get the grid object and form 
 					// dynamically
 					gridReference : 'trackingKeySetGrid',
 					formReference : 'trackingKeySetForm',

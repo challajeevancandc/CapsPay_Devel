@@ -16,9 +16,9 @@ Ext.define('CapsPay.view.system.workstatus.WorkStatusDetail', {
 	viewModel : {
 		type : 'workstatusviewmodel'
 	},
-	//added property to get the grid object and form xtype dynamically
-	gridObjXtype : 'customgrid',
-	formObjXtype : 'workstatusform',
+	//added property to get the grid object and form dynamically
+	gridReference : 'workStatusGrid',
+	formReference : 'workStatusForm',
 	//End
 	layout : {
 		type : 'border',
@@ -27,6 +27,7 @@ Ext.define('CapsPay.view.system.workstatus.WorkStatusDetail', {
 	},
 	items : [ {
 		xtype : 'customgrid',
+		reference : 'workStatusGrid',
 		dockedItems : [ {
 			xtype : 'toolbar',
 			dock : 'top',
@@ -107,10 +108,7 @@ Ext.define('CapsPay.view.system.workstatus.WorkStatusDetail', {
 			store : '{systemWorkStatus}'
 		},
 		flex : 1,
-		split : true,
-		listeners : {
-			itemclick : 'onWorkStatusSelect'
-		}
+		split : true
 	}, {
 		xtype : 'workstatusform',
 		url : '',//CapsPay.util.Helper.getServicePath()+'Employees.json',
@@ -120,7 +118,7 @@ Ext.define('CapsPay.view.system.workstatus.WorkStatusDetail', {
 		collapsible : true,
 		hideCollapseTool : true,
 		header : false,
-		reference : 'workstatusform'
+		reference : 'workStatusForm'
 	}
 
 	]

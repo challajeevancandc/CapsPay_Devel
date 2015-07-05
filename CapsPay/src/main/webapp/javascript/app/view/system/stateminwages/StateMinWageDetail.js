@@ -15,9 +15,9 @@ Ext.define('CapsPay.view.system.stateminwages.StateMinWageDetail', {
 	viewModel : {
 		type : 'stateminwageviewmodel'
 	},
-	//added property to get the grid object and form xtype dynamically
-	gridObjXtype : 'customgrid',
-	formObjXtype : 'stateminwageform',
+	//added property to get the grid object and form dynamically
+	gridReference : 'stateMinWageGrid',
+	formReference : 'stateMinWageForm',
 	//End
 	layout : {
 		type : 'border',
@@ -27,6 +27,7 @@ Ext.define('CapsPay.view.system.stateminwages.StateMinWageDetail', {
 	items : [ {
 		xtype : 'customgrid',
 		region : 'center',
+		reference : 'stateMinWageGrid',
 		titleText : 'State Minimum Wage',
 		columns : [ {
 			xtype : 'rownumberer',
@@ -87,7 +88,7 @@ Ext.define('CapsPay.view.system.stateminwages.StateMinWageDetail', {
 		collapsible : true,
 		hideCollapseTool : true,
 		header : false,
-		reference : 'stateminwageform'
+		reference : 'stateMinWageForm'
 	}
 
 	]

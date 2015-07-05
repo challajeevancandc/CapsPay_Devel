@@ -19,10 +19,8 @@ Ext.define('CapsPay.view.system.holidaydefinitions.HolidayDefinitionDetail',
 					viewModel : {
 						type : 'holidaydefinitionviewmodel'
 					},
-					// added property to get the grid object and form xtype
+					// added property to get the grid object and form 
 					// dynamically
-//					gridObjXtype : 'customgrid',
-//					formObjXtype : 'holidayDefinitionForm',
 					gridReference : 'holidayDefinitionGrid',
 					formReference : 'holidayDefinitionForm',
 					// End
