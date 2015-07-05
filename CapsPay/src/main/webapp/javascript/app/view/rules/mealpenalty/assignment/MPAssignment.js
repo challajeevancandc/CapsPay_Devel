@@ -1,76 +1,155 @@
-Ext.define('CapsPay.view.rules.mealpenalty.assignment.MPAssignment',{
-	extend:'Ext.container.Container',
-	xtype:'app-mpassignment',
-	title:'MP Rule Assignment',
-	requires:[
-	          'Ext.container.Container',
-	          'CapsPay.view.rules.mealpenalty.assignment.MPAssignmentController',
-	          'CapsPay.view.rules.mealpenalty.assignment.MPAssignmentModel',
-	          'CapsPay.view.rules.mealpenalty.assignment.MPAssignmentForm',
-	          'CapsPay.view.common.CustomComboGrid'
-	          ],
-	controller:'mpassignmentctrl',
-	viewModel:{
-		type:'mpassignmentvm'
+Ext.define('CapsPay.view.rules.mealpenalty.assignment.MPAssignment', {
+	extend : 'Ext.container.Container',
+	xtype : 'app-mpassignment',
+	title : 'MP Rule Assignment',
+	requires : [ 'Ext.container.Container',
+			'CapsPay.view.rules.mealpenalty.assignment.MPAssignmentController',
+			'CapsPay.view.rules.mealpenalty.assignment.MPAssignmentModel',
+			'CapsPay.view.rules.mealpenalty.assignment.MPAssignmentForm',
+			'CapsPay.view.common.CustomComboGrid' ],
+	controller : 'mpassignmentctrl',
+	viewModel : {
+		type : 'mpassignmentvm'
 	},
-	//added property to get the grid object and form xtype dynamically
-	gridObjXtype:'customcombogrid',
-	formObjXtype:'app-mpassignmentform',
-	//End
-	layout:{
-		type:'border',
-		align:'stretch',
-		pack:'start'
+	// added property to get the grid object and form xtype dynamically
+	gridReference : 'mealPenaltyAssignmentGrid',
+	formReference : 'mealPenaltyAssignmentForm',
+	// End
+	layout : {
+		type : 'border',
+		align : 'stretch',
+		pack : 'start'
+	},
+	items : [ {
+		region : 'center',
+		xtype : 'customgrid',
+		autoScroll : true,
+		reference : 'mealPenaltyAssignmentGrid',
+		tbar : [ {
+			xtype : 'combo',
+			fieldLabel : 'Contract Name',
+			valueField : 'id',
+			displayField : 'contractName',
+			emptyText : 'Select Contract...',
+			reference : 'gridContractMPAssignmentCmb',
+			queryMode : 'local',
+			width : '50%',
+			listConfig : {
+				minWidth : 300
+			},
+			bind : {
+				store : '{contractList}'
+			},
+			listeners : {
+				select : 'onContractSelect'
+			}
+
+		} ],
+		columns : [ {
+			xtype : 'rownumberer',
+			width : 40
+		}, {
+			text : 'Idmeal Penalty Assignment',
+			width : 150,
+			hidden : true,
+			dataIndex : 'IdmealPenaltyAssignment'
+		}, {
+			text : 'Idmeal Penalty',
+			width : 100,
+			hidden : true,
+			dataIndex : 'IdMealPenalty'
+		}, {
+			text : 'IdContract',
+			width : 100,
+			hidden : true,
+			dataIndex : 'IdContract'
+		}, {
+			text : 'IdUnionContract',
+			width : 100,
+			hidden : true,
+			dataIndex : 'IdUnionContract'
+		}, {
+			text : 'Id Schedule',
+			width : 100,
+			hidden : true,
+			align : 'center',
+			dataIndex : 'IdSchedule'
+		}, {
+			text : 'Id Schedule Occupation',
+			width : 100,
+			hidden : true,
+			dataIndex : 'IdScheduleOccupation'
+		}, {
+			text : 'Update Count',
+			width : 100,
+			hidden : true,
+			dataIndex : 'UpdateCount'
+		}, {
+			text : 'Union Id',
+			width : 100,
+			hidden : true,
+			dataIndex : 'UnionId'
+		}, {
+			text : 'Schedule',
+			width : 100,
+			hidden : true,
+			dataIndex : 'Schedule'
+		}, {
+			text : 'Occ Code',
+			width : 100,
+			hidden : true,
+			dataIndex : 'OccCode'
+		}, {
+			text : 'Budget',
+			width : 100,
+			align : 'center',
+			dataIndex : 'Budget'
+		}, {
+			text : 'Special Rule',
+			width : 100,
+			align : 'center',
+			dataIndex : 'SpecialRule'
+		}, {
+			text : 'Work State',
+			width : 100,
+			dataIndex : 'WorkState'
+		}, {
+			text : 'Category',
+			width : 100,
+			hidden : true,
+			dataIndex : 'Category'
+		}, {
+			text : 'Work Zone',
+			width : 100,
+			hidden : true,
+			dataIndex : 'WorkZone'
+		}, {
+			text : 'Prod',
+			width : 100,
+			align : 'center',
+			dataIndex : 'Prod'
+		}, {
+			text : 'Mp Name',
+			width : 100,
+			flex : 1,
+			align : 'center',
+			dataIndex : 'MpName'
+		} ],
+		bind : {
+			store : '{assignedMPRulesList}'
+		},
+		flex : 1
+	}, {
+		xtype : 'app-mpassignmentform',
+		region : 'south',
+		url : '',
+		flex : 1,
+		split : true,
+		collapsible : true,
+		hideCollapseTool : true,
+		header : false,
+		reference : 'mealPenaltyAssignmentForm'
 	}
-	,
- items:[
-        {	region:'center',
-        	xtype:'customcombogrid',
-        	autoScroll:true,
-        	comboText:'Contract Name',
-        	comboStoreName:'{contractList}',
-        	comboEmptyText:'Select Contract...',
-        	title:'Meal Penalty Rule Assignment',
-        	gridMode:'remote',
-       	    columns: [ {xtype: 'rownumberer',width:40},
-       	            {text:'Idmeal Penalty Assignment',width:150,hidden:true,dataIndex:'IdmealPenaltyAssignment'},
-       	            {text:'Idmeal Penalty',width:100,hidden:true,dataIndex:'IdMealPenalty'},
-       	            {text:'IdContract',width:100,hidden:true,dataIndex:'IdContract'},
-       	            {text:'IdUnionContract',width:100,hidden:true,dataIndex:'IdUnionContract'},
-		            {text:'Id Schedule',width:100,hidden:true,align:'center',dataIndex:'IdSchedule'},
-		            {text:'Id Schedule Occupation',width:100,hidden:true,dataIndex:'IdScheduleOccupation'},
-		            {text:'Update Count',width:100,hidden:true,dataIndex:'UpdateCount'},
-		            {text:'Union Id',width:100,hidden:true,dataIndex:'UnionId'},
-		            {text:'Schedule',width:100,hidden:true,dataIndex:'Schedule'},
-		            {text:'Occ Code',width:100,hidden:true,dataIndex:'OccCode'},
-		            {text:'Budget',width:100,align:'center',dataIndex:'Budget'},
-		            {text:'Special Rule',width:100,align:'center',dataIndex:'SpecialRule'},
-		            {text:'Work State',width:100,dataIndex:'WorkState'},
-		            {text:'Category',width:100,hidden:true,dataIndex:'Category'},
-		            {text:'Work Zone',width:100,hidden:true,dataIndex:'WorkZone'},
-		            {text:'Prod',width:100,align:'center',dataIndex:'Prod'},
-		            {text:'Mp Name',width:100,flex:1,align:'center',dataIndex:'MpName'}
-                     ],
-        	bind:{
-        		store:'{assignedMPRulesList}'
-        	},
-        	flex:1
-        	,
-        	listeners:{
-        		selectionchange:'onMPAssignedRuleSelect'
-        	}
-        	},
-        {
-			xtype:'app-mpassignmentform',
-			region:'south',
-			url:'',
-			flex:1,
-			split: true,
-			collapsible:true,
-			hideCollapseTool:true,
-			header:false,
-			reference:'app-mpassignmentform'
-		}
-       
-       ]
+
+	]
 });

@@ -19,8 +19,8 @@ Ext.define('CapsPay.view.rules.overtime.longday.LongDay',{
 		type:'otlongdayvm'
 	},
 	//added property to get the grid object and form xtype dynamically
-	gridObjXtype:'grid',
-	formObjXtype:'otlongdayform',
+	gridReference:'overtimeLongDayGrid',
+	formReference:'overtimeLongDayForm',
 	//End
 	layout:{
 		type:'border',
@@ -30,9 +30,10 @@ Ext.define('CapsPay.view.rules.overtime.longday.LongDay',{
 	,
  items:[
         {	region:'center',
-        	xtype:'grid',
+        	xtype:'customgrid',
+        	reference : 'overtimeLongDayGrid',
         	autoScroll:true,
-        	title:'Long Day Rules',
+        	titleText:'Long Day Rules',
        	    columns: [ {xtype: 'rownumberer',width:40},
                      {   text     : 'Long Day Name',
                          flex     : 1,
@@ -101,10 +102,6 @@ Ext.define('CapsPay.view.rules.overtime.longday.LongDay',{
         		store:'{longDayRulesList}'
         	},
         	flex:1
-        	,
-        	listeners:{
-        		selectionchange:'onOTLongDayRuleSelect'
-        	}
         	},
         {
 			xtype:'otlongdayform',
@@ -115,7 +112,7 @@ Ext.define('CapsPay.view.rules.overtime.longday.LongDay',{
 			collapsible:true,
 			hideCollapseTool:true,
 			header:false,
-			reference:'otlongdayform'
+			reference:'overtimeLongDayForm'
 		}
        
        ]

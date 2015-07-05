@@ -18,9 +18,9 @@ Ext.define('CapsPay.view.rules.overtime.assignment.RuleAssignment',{
 	viewModel:{
 		type:'otruleassignmentvm'
 	},
-	//added property to get the grid object and form xtype dynamically
-	gridObjXtype:'customcombogrid',
-	formObjXtype:'app-otassignmentform',
+	//added property to get the grid object and form dynamically
+	gridReference:'overtimeAssignmentGrid',
+	formReference:'overtimeAssignmentForm',
 	//End
 	layout:{
 		type:'border',
@@ -30,13 +30,29 @@ Ext.define('CapsPay.view.rules.overtime.assignment.RuleAssignment',{
 	,
  items:[
         {	region:'center',
-        	xtype:'customcombogrid',
+        	xtype:'customgrid',
+        	reference :'overtimeAssignmentGrid',
         	autoScroll:true,
-        	comboText:'Contract Name',
-        	comboStoreName:'{contractList}',
-        	comboEmptyText:'Select Contract...',
-        	title:'OT Rule Assignment',
-        	gridMode:'remote',
+        	tbar : [ {
+    			xtype : 'combo',
+    			fieldLabel : 'Contract Name',
+    			valueField : 'id',
+    			displayField : 'contractName',
+    			emptyText : 'Select Contract...',
+    			reference : 'gridContractOvertimeRuleAssignmentCmb',
+    			queryMode:'local',
+    			width : '50%',
+    			listConfig : {
+    				minWidth : 300
+    			},
+    			bind : {
+    				store : '{contractList}'
+    			},
+    			listeners : {
+    				select : 'onContractSelect'
+    			}
+
+    		} ],
        	    columns: [ {xtype: 'rownumberer',width:40},
        	            {text:'Idhg Rule Assignment',width:150,hidden:true,dataIndex:'IdhgRuleAssignment'},
        	            {text:'IdhgRule',width:100,hidden:true,dataIndex:'IdhgRule'},
@@ -67,10 +83,6 @@ Ext.define('CapsPay.view.rules.overtime.assignment.RuleAssignment',{
         		store:'{assignedRulesList}'
         	},
         	flex:1
-        	,
-        	listeners:{
-        		selectionchange:'onOTAssignedRuleSelect'
-        	}
         	},
         {
 			xtype:'app-otassignmentform',
@@ -81,7 +93,7 @@ Ext.define('CapsPay.view.rules.overtime.assignment.RuleAssignment',{
 			collapsible:true,
 			hideCollapseTool:true,
 			header:false,
-			reference:'app-otassignmentform'
+			reference:'overtimeAssignmentForm'
 		}
        
        ]
