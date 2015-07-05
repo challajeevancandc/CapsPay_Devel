@@ -58,7 +58,7 @@
 	{'text':"Contract-Union-Benefits",'leaf':true,'iconCls':"table-icon",'xtype':'setup-contractunionbenefitdetail'},
 	{'text':"Contract-Union-Schedules",'leaf':true,'iconCls':"table-icon",'xtype':'setup-contractunionscheduledetail'},
 	{'text':"Contract-Union-Schedule-Occs",'leaf':true,'iconCls':"table-icon",'xtype':'setup-contractunionscheduleoccupationdetail'},
-	{'text':"Contract-Union-Schedule-Occ-Scale",'leaf':true,'iconCls':"table-icon"},
+	{'text':"Contract-Union-Schedule-Occ-Scale",'leaf':true,'iconCls':"table-icon",'xtype':'setup-contractunionscheduleoccupationscaledetail'},
 	{'text':"Min Call Setup",'leaf':true,'iconCls':"table-icon"},
 	{'text':"Union Holidays",'leaf':true,'iconCls':"table-icon",'xtype':'setup-unionholidaysdetail'},
 	{'text':"Holiday Dates",'leaf':true,'iconCls':"table-icon",'xtype':'setup-holidaydatesdetail'},
