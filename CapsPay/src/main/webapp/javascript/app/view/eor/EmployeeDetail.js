@@ -14,8 +14,8 @@ Ext.define('CapsPay.view.eor.EmployeeDetail',{
 		type:'employeeviewmodel'
 	},
 	//added property to get the grid object and form xtype dynamically
-	gridObjXtype:'employeegrid',
-	formObjXtype:'employeeform',
+	gridReference:'employeeGrid',
+	formReference:'employeeForm',
 	//End
 	layout:{
 		type:'border',
@@ -24,15 +24,13 @@ Ext.define('CapsPay.view.eor.EmployeeDetail',{
 	},
  items:[
         {	xtype:'employeegrid',
+        	reference : 'employeeGrid',
         	region:'center',
         	bind:{
         		store:'{EorEmployees}'
         	},
         	flex:1,
-        	split:true,
-        	listeners:{
-        		selectionchange:'onEmployeeSelect'
-        	}
+        	split:true
         	},
         {
 			xtype:'employeeform',
@@ -43,7 +41,7 @@ Ext.define('CapsPay.view.eor.EmployeeDetail',{
 			collapsible:true,
 			hideCollapseTool:true,
 			header:false,
-			reference:'employeeform'
+			reference:'employeeForm'
 		}
        
        ]
