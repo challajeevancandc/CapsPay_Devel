@@ -30,6 +30,7 @@ public class OfficeDto implements Serializable {
 	private String email;
 	private Integer virtualOffice = 0;
 	private String checkMemo;
+	private String processCenterName;
 	private Long updateUser;
 	private Boolean success = false;
 
@@ -177,6 +178,14 @@ public class OfficeDto implements Serializable {
 		this.checkMemo = checkMemo;
 	}
 
+	public String getProcessCenterName() {
+		return processCenterName;
+	}
+
+	public void setProcessCenterName(String processCenterName) {
+		this.processCenterName = processCenterName;
+	}
+	
 	public Long getUpdateUser() {
 		return updateUser;
 	}
