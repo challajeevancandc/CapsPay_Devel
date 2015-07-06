@@ -11,6 +11,19 @@ Ext.define('CapsPay.view.setup.paymenttype.PaymentTypeDetailModel',
 					alias : 'viewmodel.setuppaymenttypedetailviewmodel',
 					stores : {
 						/* PaymentType store declaration */
+//						setupPaymentTypeList : {
+//							model : 'CapsPay.model.setup.PaymentType',
+//							autoLoad : true,
+//							autoDestroy : true,
+//							proxy : {
+//								type : 'ajax',
+//								url : 'paymentTypeController/getPaymentTypeList',
+//								reader : {
+//									type : 'json',
+//									rootProperty : ''
+//								}
+//							}
+//						},
 						setupPaymentTypeList : {
 							model : 'CapsPay.model.setup.PaymentType',
 							autoLoad : true,
