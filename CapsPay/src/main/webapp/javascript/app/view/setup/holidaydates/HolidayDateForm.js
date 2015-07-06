@@ -52,9 +52,11 @@ Ext.define('CapsPay.view.setup.holidaydates.HolidayDateForm', {
 			store : '{holidayList}'
 		},
 		queryMode : 'local',
-		valueField : 'id',
-		displayField : 'value',
+		forceSelection : true,
+		valueField : 'holidayCode',
+		displayField : 'holidayCode',
 		name : 'holidayName',
+		reference : 'holidayCmb',
 		anchor : '70%',
 		listeners : {
 			change : 'onHolidaySelect'

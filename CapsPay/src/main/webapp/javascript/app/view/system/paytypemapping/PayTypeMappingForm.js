@@ -60,7 +60,7 @@ Ext.define('CapsPay.view.system.paytypemapping.PayTypeMappingForm',{
 	    	   fieldLabel:'Day Number',
 	    	   anchor:'35%',
 	    	   bind : {
-					store : '{comboDayNumber}'
+					store : '{dayNumberList}'
 	    	   },
 	    	   valueField : 'dayNumber',
 	    	   displayField : 'description',

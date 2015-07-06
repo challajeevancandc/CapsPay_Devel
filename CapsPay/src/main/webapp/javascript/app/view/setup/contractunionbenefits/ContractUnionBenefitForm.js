@@ -47,20 +47,31 @@ Ext.define('CapsPay.view.setup.contractunionbenefits.ContractUnionBenefitForm',
 					xtype : 'combo',
 					fieldLabel : 'Benefit Group',
 					valueField : 'id',
-					displayField : 'value',
+					displayField : 'benefitGroup',
+					bind : {
+						store : '{benefitGroupList}'
+					},
+					listConfig : {
+						minWidth : 200
+					},
 					width : '25%',
 					maxWidth : 250,
 					queryMode : 'local',
+					reference : 'benefitGroupCmb',
 					forceSelection : true,
 					allowBlank : false,
-					name : 'benefitGroup'
+					name : 'benefitGroup',
+					listeners : {
+						change : 'onBenefitGroupSelect'
+					}
 				}, {
 					xtype : 'displayfield',
 					margin : '0 0 0 20',
 					fieldLabel : 'Description',
 					allowBlank : false,
-					width : '25%',
-					name : 'description'
+					width : '55%',
+					name : 'description',
+					reference : 'refDescription'
 				}
 
 				]

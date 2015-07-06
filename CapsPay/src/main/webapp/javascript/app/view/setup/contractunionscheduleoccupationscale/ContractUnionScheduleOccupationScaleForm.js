@@ -33,11 +33,11 @@ Ext.define('CapsPay.view.setup.contractunionscheduleoccupationscale.ContractUnio
 
 					{
 						xtype : 'combo',
-						valueField : 'id',
-						displayField : 'value',
+						valueField : 'prodValue',
+						displayField : 'prodValue',
 						queryMode : 'local',
 						bind : {
-							store : '{setupProdList}'
+							store : '{prodList}'
 						},
 						fieldLabel : 'Prod',
 						maxWidth : 300,
@@ -81,13 +81,13 @@ Ext.define('CapsPay.view.setup.contractunionscheduleoccupationscale.ContractUnio
 							}, {
 								xtype : 'combo',
 								fieldLabel : 'Rate Units',
-								valueField : 'id',
-								displayField : 'value',
+								valueField : 'rateUnits',
+								displayField : 'rateUnits',
 								queryMode : 'local',
 								forceSelection : true,
 								allowBlank : false,
 								bind : {
-									store : '{setupRateUnitList}'
+									store : '{rateUnitList}'
 								},
 								name : 'rateUnits'
 							}, {
@@ -117,13 +117,14 @@ Ext.define('CapsPay.view.setup.contractunionscheduleoccupationscale.ContractUnio
 							}, {
 								xtype : 'combo',
 								fieldLabel : 'Prod Fee Units',
-								valueField : 'id',
-								displayField : 'value',
+								valueField : 'rateUnits',
+								displayField : 'rateUnits',
 								queryMode : 'local',
 								forceSelection : true,
-								allowBlank : false,
+//								allowBlank : false,
+								disabled : true,
 								bind : {
-									store : '{setupProdFeeUnitList}'
+									store : '{rateUnitList}'
 								},
 								name : 'prodFeeUnits'
 							} ]

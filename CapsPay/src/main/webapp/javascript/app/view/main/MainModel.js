@@ -3,7 +3,7 @@
  */
 Ext.define('CapsPay.view.main.MainModel', {
     extend: 'Ext.app.ViewModel',
-    requires:['CapsPay.model.NavigationMenuList','CapsPay.model.common.Country','CapsPay.model.common.State'],
+    requires:['CapsPay.model.NavigationMenuList','CapsPay.model.common.Country','CapsPay.model.common.State','CapsPay.model.common.BenefitGroup'],
     alias: 'viewmodel.main',
     data: {
         name: 'CapsPay'
@@ -133,7 +133,52 @@ Ext.define('CapsPay.view.main.MainModel', {
 		            }
 		        }
 		},
-		
+		//for BenefitGroup List
+		benefitGroupList:{
+			model:'CapsPay.model.common.BenefitGroup',
+			autoLoad: true,
+			proxy: {
+		            type: 'ajax',
+		            url:'commonController/getBenefitGroupList',
+		            reader: {
+		                type: 'json',
+		                rootProperty: 'd'
+		            }
+		        }
+		},
+		//for holiday definition combo list
+		holidayList:{
+			model:'CapsPay.model.system.HolidayDefinition',
+			autoLoad: true,
+			proxy: {
+		            type: 'ajax',
+		            url:'commonController/getHolidayList',
+		            reader: {
+		                type: 'json',
+		                rootProperty: ''
+		            }
+		        }
+		},
+		//for Prod List
+		prodList : {
+			fields: ['prodValue', 'prodDescription'],
+		    data : [
+		        {"prodValue":"On", "prodDescription":"On Prod"},
+		        {"prodValue":"Off", "prodDescription":"Off Prod"}
+		        //...
+		    ]
+		},
+		//for Day Number Combo list
+		dayNumberList:{
+			fields: ['dayNumber', 'description'],
+		    data : [
+		        {"dayNumber":"5", "description":"Days 1 - 5"},
+		        {"dayNumber":"5X", "description":"Day 5"},
+		        {"dayNumber":"6", "description":"Day 6"},
+		        {"dayNumber":"7", "description":"Day 7"}
+		        //...
+		    ]
+		},
 		eorList:{
 			model:'CapsPay.model.eor.Eor',
 			 autoLoad: true,

@@ -72,24 +72,26 @@ Ext.define('CapsPay.view.setup.contractuniondeductions.ContractUnionDeductionFor
 								fieldLabel : 'Is Active',
 								name : 'isActive'
 							}, {
-								xtype : 'combo',
+								xtype: 'combo',
 								fieldLabel : 'Calculate On',
-								/*
-								 * bind : { store : '{unionLocalsList}' },
-								 */
-								valueField : 'id',
-								displayField : 'value',
-								queryMode : 'local',
-								name : 'calculateOn'
+							    bind : {
+								    	store : '{calculateOnList}'
+							    },
+							    valueField : 'calculateOnValue',
+							    displayField : 'calculateOnDescription',
+							    queryMode : 'local',
+							    forceSelection : true,
+							    name:'calculateOn'
 							}, {
 								xtype : 'combo',
 								fieldLabel : 'When to deduct',
-								/*
-								 * bind : { store : '{unionLocalsList}' },
-								 */
-								valueField : 'id',
-								displayField : 'value',
+								bind : {
+							    	store : '{DeductionPayList}'
+								},
+								valueField : 'deductPayValue',
+								displayField : 'deductPayDescription',
 								queryMode : 'local',
+								forceSelection : true,
 								name : 'whenToDeduct'
 							}, {
 								xtype : 'customnumberfield',
@@ -173,15 +175,13 @@ Ext.define('CapsPay.view.setup.contractuniondeductions.ContractUnionDeductionFor
 							}, {
 								xtype : 'combo',
 								fieldLabel : 'Calculate By',
-								listConfig : {
-									minWidth : 300
+								bind : {
+							    	store : '{calculateByList}'
 								},
-								/*
-								 * bind : { store : '{contractList}' },
-								 */
-								valueField : 'id',
-								displayField : 'value',
+								valueField : 'calculateByValue',
+								displayField : 'calculateByDescription',
 								queryMode : 'local',
+								forceSelection : true,
 								name : 'calculateBy'
 							}, {
 								xtype : 'customnumberfield',

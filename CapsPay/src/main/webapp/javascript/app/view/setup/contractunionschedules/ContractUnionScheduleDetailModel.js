@@ -32,7 +32,31 @@ Ext.define('CapsPay.view.setup.contractunionschedules.ContractUnionScheduleDetai
 					rootProperty : ''
 				}
 			}
-		}
+		},
+		
+		//for timecard type Combo list
+		timeCardTypeList:{
+			fields: ['timeCardType', 'tcTypeDescription'],
+		    data : [
+		        {"timeCardType":"1DSAG", "tcTypeDescription":"1-Day SAG"},
+		        {"timeCardType":"7DSAG", "tcTypeDescription":"7-Day SAG"},
+		        {"timeCardType":"CREW", "tcTypeDescription":"Commercial Crew"},
+		        {"timeCardType":"CREW2", "tcTypeDescription":"Other Crew"},
+		        {"timeCardType":"VENUE", "tcTypeDescription":"Venue Crew"},
+		        {"timeCardType":"HRC", "tcTypeDescription":"Hour Card"}
+		        //...
+		    ]
+		},
+		
+		//for sum of total Combo list
+		sumTotalList:{
+			fields: ['sumTotal', 'sumTotalDescription'],
+		    data : [
+		        {"sumTotal":"D", "sumTotalDescription":"Daily"},
+		        {"sumTotal":"W", "sumTotalDescription":"Weekly"}
+		        //...
+		    ]
+		},
 
 	}
 

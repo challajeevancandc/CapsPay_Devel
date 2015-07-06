@@ -69,23 +69,28 @@ Ext.define('CapsPay.view.setup.mincallsetup.MinCallSetUpForm', {
 	}, {
 		xtype : 'combo',
 		fieldLabel : 'Budget',
-		valueField : 'id',
+		valueField : 'value',
 		displayField : 'value',
 		queryMode : 'local',
+		forceSelection : true,
 		maxWidth : 300,
 		bind : {
 			store : '{budgetList}'
+		},
+		listConfig : {
+			minWidth : 200
 		},
 		name : 'budget'
 	}, {
 		xtype : 'combo',
 		fieldLabel : 'Special Rule',
-		valueField : 'id',
+		valueField : 'value',
 		displayField : 'value',
 		queryMode : 'local',
+		forceSelection : true,
 		maxWidth : 400,
 		listConfig : {
-			minWidth : 300
+			minWidth : 250
 		},
 		bind : {
 			store : '{specialRuleList}'
@@ -94,12 +99,13 @@ Ext.define('CapsPay.view.setup.mincallsetup.MinCallSetUpForm', {
 	}, {
 		xtype : 'combo',
 		fieldLabel : 'Project Category',
-		valueField : 'id',
+		valueField : 'value',
 		displayField : 'value',
 		queryMode : 'local',
+		forceSelection : true,
 		maxWidth : 400,
 		listConfig : {
-			minWidth : 300
+			minWidth : 250
 		},
 		bind : {
 			store : '{projectCategoryList}'
@@ -122,12 +128,12 @@ Ext.define('CapsPay.view.setup.mincallsetup.MinCallSetUpForm', {
 	}, {
 		xtype : 'combo',
 		fieldLabel : 'Prod',
-		valueField : 'id',
-		displayField : 'value',
+		valueField : 'prodValue',
+		displayField : 'prodValue',
 		queryMode : 'local',
 		maxWidth : 400,
 		listConfig : {
-			minWidth : 300
+			minWidth : 200
 		},
 		bind : {
 			store : '{prodList}'
@@ -147,26 +153,28 @@ Ext.define('CapsPay.view.setup.mincallsetup.MinCallSetUpForm', {
 	}, {
 		xtype : 'combo',
 		fieldLabel : 'Day Number',
-		valueField : 'id',
-		displayField : 'value',
+		bind : {
+			store : '{dayNumberList}'
+	    },
+	    valueField : 'dayNumber',
+	    displayField : 'description',
 		queryMode : 'local',
+		forceSelection : true,
 		maxWidth : 400,
 		listConfig : {
 			minWidth : 300
-		},
-		bind : {
-			store : '{dayNumberList}'
 		},
 		name : 'dayNumber'
 	}, {
 		xtype : 'combo',
 		fieldLabel : 'Day of Week',
-		valueField : 'id',
-		displayField : 'value',
+		valueField : 'dayOfWeek',
+		displayField : 'dayOfWeekDescription',
 		queryMode : 'local',
+		forceSelection : true,
 		maxWidth : 400,
 		listConfig : {
-			minWidth : 300
+			minWidth : 200
 		},
 		bind : {
 			store : '{dayOfWeekList}'

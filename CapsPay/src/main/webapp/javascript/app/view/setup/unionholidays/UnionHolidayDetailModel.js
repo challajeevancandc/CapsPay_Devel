@@ -21,18 +21,7 @@ Ext.define('CapsPay.view.setup.unionholidays.UnionHolidayDetailModel', {
 		            }
 		        }
 		},
-		holidayList:{
-			model:'CapsPay.model.setup.UnionHoliday',
-			autoLoad: true,
-			proxy: {
-		            type: 'ajax',
-		            url:'unionHolidayController/getHolidayList',
-		            reader: {
-		                type: 'json',
-		                rootProperty: ''
-		            }
-		        }
-		},
+		
 		setupContractUnionLocals : {
 			model : 'CapsPay.model.setup.ContractUnionBenefit',
 			autoLoad : true,

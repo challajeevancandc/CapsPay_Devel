@@ -22,19 +22,7 @@ Ext.define('CapsPay.view.setup.holidaydates.HolidayDateDetailModel', {
 				}
 			}
 		},
-		holidayList : {
-			model : 'CapsPay.model.setup.HolidayDate',
-			autoLoad : true,
-			autoDestroy : true,
-			proxy : {
-				type : 'ajax',
-				url : 'holidayDateController/getHolidayList',
-				reader : {
-					type : 'json',
-					rootProperty : ''
-				}
-			}
-		},
+	
 		holidayYearsList : {
 			model : 'CapsPay.model.setup.HolidayDate',
 			autoLoad : true,

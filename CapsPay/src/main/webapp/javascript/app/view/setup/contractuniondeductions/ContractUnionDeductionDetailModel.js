@@ -32,8 +32,46 @@ Ext.define('CapsPay.view.setup.contractuniondeductions.ContractUnionDeductionDet
 					rootProperty : ''
 				}
 			}
+		},
+		
+		//for Calculate By Combo list
+		calculateByList:{
+			fields: ['calculateByValue', 'calculateByDescription'],
+		    data : [
+		        {"calculateByValue":"P", "calculateByDescription":"Percentage"},
+		        {"calculateByValue":"F", "calculateByDescription":"Flat"}
+//		        {"calculateByValue":"H", "calculateByDescription":"Hour"}
+		        //...
+		    ]
+		},
+		//for Calculate On Combo list
+		calculateOnList:{
+			fields: ['calculateOnValue', 'calculateOnDescription'],
+		    data : [
+		        {"calculateOnValue":"G", "calculateOnDescription":"Gross"},
+		        {"calculateOnValue":"TG", "calculateOnDescription":"Taxable Gross"},
+		        {"calculateOnValue":"PG", "calculateOnDescription":"Pensionable Gross"},
+		        {"calculateOnValue":"SG", "calculateOnDescription":"Scale Gross"},
+		        {"calculateOnValue":"STG", "calculateOnDescription":"Straight Time Gross"},
+		        {"calculateOnValue":"STH", "calculateOnDescription":"Straight Time Hours"},
+		        {"calculateOnValue":"H", "calculateOnDescription":"Hours"},
+		        {"calculateOnValue":"D", "calculateOnDescription":"Day"},
+		        {"calculateOnValue":"F", "calculateOnDescription":"Flat"}
+		        //...
+		    ]
+		},
+		
+		//for Deduction Pay (When to Deduct)Combo list
+		DeductionPayList:{
+			fields: ['deductPayValue', 'deductPayDescription'],
+		    data : [
+		        {"deductPayValue":"PC", "deductPayDescription":"Per Pay Check"},
+		        {"deductPayValue":"AP", "deductPayDescription":"Per Work Period"}
+//		        {"calculateByValue":"H", "calculateByDescription":"Hour"}
+		        //...
+		    ]
 		}
-
+		
 	}
 
 });

@@ -13,6 +13,14 @@ Ext.define('CapsPay.view.setup.contractunionbenefits.ContractUnionBenefitDetailC
 					 */
 					mixins : [ 'CapsPay.util.CommonToolbarFunction' ],
 					alias : 'controller.setupcontractunionbenefitviewctrl',
+					
+					onBenefitGroupSelect : function(field, newValue,
+							oldValue) {
+						this.lookupReference('refDescription').setValue(
+								field.getSelectedRecord().get('description'));
+					},
+
+
 					onContractSelect : function(cmb, rec, eOpts) {
 						var store = this.getStore('setupContractUnionLocals');
 						// reload records based upon id selection

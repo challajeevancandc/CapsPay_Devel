@@ -44,15 +44,19 @@ Ext.define('CapsPay.view.setup.unionholidays.UnionHolidayForm', {
 		bind : {
 			store : '{holidayList}'
 		},
+		listConfig : {
+			minWidth : 300
+		},
 		queryMode : 'local',
-		valueField : 'id',
-		displayField : 'value',
+		forceSelection : true,
+		valueField : 'holidayCode',
+		displayField : 'holidayCode',
 		name : 'holidayName',
 		reference : 'holidayNameCmb',
-		anchor : '70%',
-		listeners : {
-			change : 'onHolidaySelect'
-		}
+		anchor : '70%'
+//		listeners : {
+//			change : 'onHolidaySelect'
+//		}
 	}, {
 		xtype : 'container',
 		layout : 'hbox',

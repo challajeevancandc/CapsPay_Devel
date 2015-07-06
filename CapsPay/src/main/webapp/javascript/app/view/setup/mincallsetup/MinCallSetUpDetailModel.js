@@ -57,41 +57,53 @@ Ext.define('CapsPay.view.setup.mincallsetup.MinCallSetUpDetailModel', {
 				}
 			}
 		},
-		budgetList : {
-			model : 'CapsPay.model.setup.MinCallSetUp',
-			autoLoad : true,
-			proxy : {
-				type : 'ajax',
-				url : 'minCallSetUpController/getBudgetList',
-				reader : {
-					type : 'json',
-					rootProperty : ''
-				}
-			}
+		//Budget combo list from lookup by BUDGET
+		budgetList:{
+			model:'CapsPay.model.ComboModel',
+			autoLoad: true,
+			proxy: {
+		            type: 'ajax',
+		            url:'commonController/getContractTypeList',
+		            extraParams:{
+		            	filterByParam:'BUDGET'		            	
+		            },
+		            reader: {
+		                type: 'json',
+		                rootProperty: ''
+		            }
+		        }
 		},
+		//Budget combo list from lookup by PROJECT-SPECIAL-RULE
 		specialRuleList : {
-			model : 'CapsPay.model.setup.MinCallSetUp',
-			autoLoad : true,
-			proxy : {
-				type : 'ajax',
-				url : 'minCallSetUpController/getSpecialRuleList',
-				reader : {
-					type : 'json',
-					rootProperty : ''
-				}
-			}
+			model:'CapsPay.model.ComboModel',
+			autoLoad: true,
+			proxy: {
+		            type: 'ajax',
+		            url:'commonController/getContractTypeList',
+		            extraParams:{
+		            	filterByParam:'PROJECT-SPECIAL-RULE'		            	
+		            },
+		            reader: {
+		                type: 'json',
+		                rootProperty: ''
+		            }
+		        }
 		},
+		//Budget combo list from lookup by PROJECT-CATEGORY
 		projectCategoryList : {
-			model : 'CapsPay.model.setup.MinCallSetUp',
-			autoLoad : true,
-			proxy : {
-				type : 'ajax',
-				url : 'minCallSetUpController/getProjectCategoryList',
-				reader : {
-					type : 'json',
-					rootProperty : ''
-				}
-			}
+			model:'CapsPay.model.ComboModel',
+			autoLoad: true,
+			proxy: {
+		            type: 'ajax',
+		            url:'commonController/getContractTypeList',
+		            extraParams:{
+		            	filterByParam:'PROJECT-CATEGORY'		            	
+		            },
+		            reader: {
+		                type: 'json',
+		                rootProperty: ''
+		            }
+		        }
 		},
 		workZoneList : {
 			model : 'CapsPay.model.setup.MinCallSetUp',
@@ -105,18 +117,7 @@ Ext.define('CapsPay.view.setup.mincallsetup.MinCallSetUpDetailModel', {
 				}
 			}
 		},
-		prodList : {
-			model : 'CapsPay.model.setup.MinCallSetUp',
-			autoLoad : true,
-			proxy : {
-				type : 'ajax',
-				url : 'minCallSetUpController/getProdList',
-				reader : {
-					type : 'json',
-					rootProperty : ''
-				}
-			}
-		},
+		
 		dayTypeList : {
 			model : 'CapsPay.model.setup.MinCallSetUp',
 			autoLoad : true,
@@ -129,29 +130,17 @@ Ext.define('CapsPay.view.setup.mincallsetup.MinCallSetUpDetailModel', {
 				}
 			}
 		},
-		dayNumberList : {
-			model : 'CapsPay.model.setup.MinCallSetUp',
-			autoLoad : true,
-			proxy : {
-				type : 'ajax',
-				url : 'minCallSetUpController/getDayNumberList',
-				reader : {
-					type : 'json',
-					rootProperty : ''
-				}
-			}
-		},
-		dayOfWeekList : {
-			model : 'CapsPay.model.setup.MinCallSetUp',
-			autoLoad : true,
-			proxy : {
-				type : 'ajax',
-				url : 'minCallSetUpController/getDayOfWeekList',
-				reader : {
-					type : 'json',
-					rootProperty : ''
-				}
-			}
+		
+		//for Day Number Combo list
+		dayOfWeekList:{
+			fields: ['dayOfWeek', 'dayOfWeekDescription'],
+		    data : [
+		        {"dayOfWeek":"6", "dayOfWeekDescription":"Friday"},
+		        {"dayOfWeek":"7", "dayOfWeekDescription":"Saturday"},
+		        {"dayOfWeek":"1", "dayOfWeekDescription":"Sunday"},
+		        {"dayOfWeek":"H", "dayOfWeekDescription":"Holiday"}
+		        //...
+		    ]
 		}
 
 	}

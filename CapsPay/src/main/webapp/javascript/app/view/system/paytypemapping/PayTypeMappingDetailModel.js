@@ -30,16 +30,16 @@ Ext.define('CapsPay.view.system.paytypemapping.PayTypeMappingDetailModel', {
 		    ]
 		},
 		//for Day Number Combo list
-		comboDayNumber:{
-			fields: ['dayNumber', 'description'],
-		    data : [
-		        {"dayNumber":"5", "description":"Days 1 - 5"},
-		        {"dayNumber":"5X", "description":"Day 5"},
-		        {"dayNumber":"6", "description":"Day 6"},
-		        {"dayNumber":"7", "description":"Day 7"}
-		        //...
-		    ]
-		},
+//		comboDayNumber:{
+//			fields: ['dayNumber', 'description'],
+//		    data : [
+//		        {"dayNumber":"5", "description":"Days 1 - 5"},
+//		        {"dayNumber":"5X", "description":"Day 5"},
+//		        {"dayNumber":"6", "description":"Day 6"},
+//		        {"dayNumber":"7", "description":"Day 7"}
+//		        //...
+//		    ]
+//		}
 	}
    
 });

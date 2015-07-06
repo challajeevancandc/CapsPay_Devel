@@ -58,29 +58,22 @@ Ext.define('CapsPay.view.setup.contractunionscheduleoccupationscale.ContractUnio
 								}
 							}
 						},
-						setupProdList : {
-							model : 'CapsPay.model.setup.ContractUnionScheduleOccupationScale',
-							autoLoad : true,
-							proxy : {
-								type : 'ajax',
-								url : 'contractUnionScheduleOccupationScaleController/getProdList',
-								reader : {
-									type : 'json',
-									rootProperty : ''
-								}
-							}
-						},
-						setupRateUnitList : {
-							model : 'CapsPay.model.setup.ContractUnionScheduleOccupationScale',
-							autoLoad : true,
-							proxy : {
-								type : 'ajax',
-								url : 'contractUnionScheduleOccupationScaleController/getRateUnitList',
-								reader : {
-									type : 'json',
-									rootProperty : ''
-								}
-							}
+//						prodList : {
+//							fields: ['prodValue', 'prodDescription'],
+//						    data : [
+//						        {"prodValue":"On", "prodDescription":"On Prod"},
+//						        {"prodValue":"Off", "prodDescription":"Off Prod"}
+//						        //...
+//						    ]
+//						},
+						rateUnitList : {
+							fields: ['rateUnits', 'rateUnitDescription'],
+						    data : [
+						        {"rateUnits":"H", "rateUnitDescription":"Hourly"},
+						        {"rateUnits":"D", "rateUnitDescription":"Daily"},
+						        {"rateUnits":"W", "rateUnitDescription":"Weekly"}
+						        //...
+						    ]
 						}
 
 					}

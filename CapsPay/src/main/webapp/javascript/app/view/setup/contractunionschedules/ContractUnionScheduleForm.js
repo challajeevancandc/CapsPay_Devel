@@ -47,9 +47,13 @@ Ext.define('CapsPay.view.setup.contractunionschedules.ContractUnionScheduleForm'
 					xtype : 'combo',
 					margin : '0 0 0 20',
 					fieldLabel : 'Time Card Type',
-					valueField:'id',
-					displayField:'value',
+					bind : {
+				    	store : '{timeCardTypeList}'
+					},
+					valueField:'timeCardType',
+					displayField:'timeCardType',
 					queryMode:'local',
+					forceSelection : true,
 					allowBlank:false,
 					maxWidth : 200,
 					width : '20%',
@@ -482,11 +486,14 @@ Ext.define('CapsPay.view.setup.contractunionschedules.ContractUnionScheduleForm'
 					xtype:'combo',
 					labelWidth:165,
 					fieldLabel:'Sum To Total',
-					valueField:'id',
+					bind : {
+				    	store : '{sumTotalList}'
+					},
+					valueField:'sumTotal',
 					margin:'0 0 0 10',
-					displayField:'value',
+					displayField:'sumTotalDescription',
 					queryMode:'local',
-					width : '20%',
+					width : '25%',
 					name:'sumToTotal'
 				}
 				]
