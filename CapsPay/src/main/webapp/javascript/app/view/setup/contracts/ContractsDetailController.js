@@ -10,7 +10,6 @@ Ext.define('CapsPay.view.setup.contracts.ContractsDetailController', {
     mixins:['CapsPay.util.CommonToolbarFunction'],
     /*function to provide the copy functionality*/
 	 onCopyBtnClick:function(btn){
-		 debugger;
 		 //getting value
 		 var copyContractName=this.lookupReference('contractName').getValue()+" - Copy";
 		 var copyContractDescription=this.lookupReference('description').getValue()+" - Copy";
@@ -22,8 +21,8 @@ Ext.define('CapsPay.view.setup.contracts.ContractsDetailController', {
  		//setting id field null to insert new record in table
  		formValues.id=null;
 		//code to copy record
-		 this.showConfirmation(btn,'Confirm that you want to copy this row to "'+copyContractName+'"?','Confirm?',
-				 Helper.COPY_OPERATION,Helper.SAVING_MSG,Helper.SAVED_MSG,formValues);
+		 this.showConfirmation('Confirm that you want to copy this row to "'+copyContractName+'"?','Confirm?',
+				 Helper.COPY_OPERATION,this.lookupReference('setupContractsGrid'),contractForm,formValues);
 	 }
 
 });
