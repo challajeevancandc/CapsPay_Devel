@@ -66,7 +66,7 @@
 	{'text':"Product Line",'leaf':true,'iconCls':"table-icon",'xtype':'setup-productlinedetail'},
 	{'text':"Disk Format",'leaf':true,'iconCls':"table-icon",'xtype':'setup-diskformatdetail'},
 	{'text':"Cost Group",'leaf':true,'iconCls':"table-icon",'xtype':'setup-costgroupdetail'},
-	{'text':"Cost Group Details",'leaf':true,'iconCls':"table-icon"},
+	{'text':"Cost Group Details",'leaf':true,'iconCls':"table-icon",'xtype':'setup-costgroupdetails'},
 	{'text':"W/C Group",'leaf':true,'iconCls':"table-icon",'xtype':'setup-wcgroupdetail'},
 	{'text':"W/C Group Details",'leaf':true,'iconCls':"table-icon",'xtype':'setup-wcgroupdetails'},
 	{'text':"W/C Code",'leaf':true,'iconCls':"table-icon",'xtype':'setup-wccodedetail'},
