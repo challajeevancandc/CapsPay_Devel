@@ -59,7 +59,7 @@
 	{'text':"Contract-Union-Schedules",'leaf':true,'iconCls':"table-icon",'xtype':'setup-contractunionscheduledetail'},
 	{'text':"Contract-Union-Schedule-Occs",'leaf':true,'iconCls':"table-icon",'xtype':'setup-contractunionscheduleoccupationdetail'},
 	{'text':"Contract-Union-Schedule-Occ-Scale",'leaf':true,'iconCls':"table-icon",'xtype':'setup-contractunionscheduleoccupationscaledetail'},
-	{'text':"Min Call Setup",'leaf':true,'iconCls':"table-icon"},
+	{'text':"Min Call Setup",'leaf':true,'iconCls':"table-icon",'xtype':'setup-mincallsetupdetail'},
 	{'text':"Union Holidays",'leaf':true,'iconCls':"table-icon",'xtype':'setup-unionholidaysdetail'},
 	{'text':"Holiday Dates",'leaf':true,'iconCls':"table-icon",'xtype':'setup-holidaydatesdetail'},
 	{'text':"Client Billing Pool",'leaf':true,'iconCls':"table-icon", 'xtype':'setup-clientbillingpooldetail'},
