@@ -84,6 +84,7 @@ Ext.define('CapsPay.Application', {
               'CapsPay.view.setup.paymenttype.PaymentTypeDetail',
               'CapsPay.view.setup.deductiontypes.DeductionTypeDetail',
               'CapsPay.view.setup.feetype.FeeTypeDetail',
+              'CapsPay.view.setup.mincallsetup.MinCallSetUpDetail',
               'CapsPay.view.setup.signatorymaintenance.SignatoryMaintenanceDetail',
               'CapsPay.view.setup.salesperson.SalespersonDetail'
               
