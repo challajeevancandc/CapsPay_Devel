@@ -12,10 +12,12 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.capspay.dto.combo.ContractComboDto;
 import com.capspay.dto.combo.HireLocationComboDto;
+import com.capspay.dto.combo.HolidayDefinitionComboDto;
 import com.capspay.dto.combo.LocationComboDto;
 import com.capspay.dto.combo.LookupComboDto;
 import com.capspay.dto.combo.OfficeComboDto;
 import com.capspay.dto.combo.WorkStatusComboDto;
+import com.capspay.dto.common.BenefitGroupDto;
 import com.capspay.dto.common.CountryDto;
 import com.capspay.dto.common.StateDto;
 import com.capspay.service.common.CommonService;
@@ -263,6 +265,36 @@ public class CommonController {
 		return workStatusComboDtoList;
 	}
 
+	/**
+	 * this return all BenefitGroup list
+	 * 
+	 * @author svangara
+	 * @return
+	 */
+
+	@RequestMapping(value = "/commonController/getBenefitGroupList", method = RequestMethod.GET)
+	public @ResponseBody
+	List<BenefitGroupDto> getBenefitGroupList(String filterParam) {
+		logger.info("CommonController -> getOfficeList");
+		List<BenefitGroupDto> benefitGroupDtos = this.commonService.getBenefitGroupList(filterParam);
+		return benefitGroupDtos;
+	}
+	
+	/**
+	 * this return all HolidayDefinition list
+	 * 
+	 * @author svangara
+	 * @return
+	 */
+
+	@RequestMapping(value = "/commonController/getHolidayList", method = RequestMethod.GET)
+	public @ResponseBody
+	List<HolidayDefinitionComboDto> getHolidayList(String filterParam) {
+		logger.info("CommonController -> getHolidayList");
+		List<HolidayDefinitionComboDto> holidayDefinitionComboDtos = this.commonService.getHolidayList(filterParam);
+		return holidayDefinitionComboDtos;
+	}
+	
 	public void setCommonService(CommonService commonService) {
 		this.commonService = commonService;
 	}

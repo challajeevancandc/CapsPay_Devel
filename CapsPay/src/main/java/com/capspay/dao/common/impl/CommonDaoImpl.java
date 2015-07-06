@@ -13,11 +13,13 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Repository;
 
 import com.capspay.dao.common.CommonDao;
+import com.capspay.model.common.BenefitGroup;
 import com.capspay.model.common.Country;
 import com.capspay.model.common.State;
 import com.capspay.model.setup.Contract;
 import com.capspay.model.setup.Office;
 import com.capspay.model.system.HireLocation;
+import com.capspay.model.system.HolidayDefinition;
 import com.capspay.model.system.Location;
 import com.capspay.model.system.Lookup;
 import com.capspay.model.system.WorkStatus;
@@ -260,6 +262,66 @@ public class CommonDaoImpl implements CommonDao {
 		}
 
 		return workStatusArray;
+	}
+
+	/**
+	 * to get the all BenefitGroup list
+	 * 
+	 * @author svangara
+	 */
+
+	@Override
+	@SuppressWarnings("unchecked")
+	public List<Object[]> getBenefitGroupList(String filterParam) {
+		ArrayList<Object[]> benefitGroupArray = new ArrayList<Object[]>();
+		List benefitGroupList = this.sessionFactory
+				.getCurrentSession()
+				.createCriteria(BenefitGroup.class)
+				.setProjection(
+						Projections.projectionList()
+								.add(Projections.property("id"))
+								.add(Projections.property("benefitGroup"))
+								.add(Projections.property("description")))
+				.add(Restrictions.ne("deleted", 1))
+				.addOrder(Order.asc("benefitGroup"))
+				.addOrder(Order.asc("description")).list();
+		Iterator it = benefitGroupList.iterator();
+		while (it.hasNext()) {
+			Object[] benefitGroupObj = (Object[]) it.next();
+			benefitGroupArray.add(benefitGroupObj);
+		}
+
+		return benefitGroupArray;
+	}
+
+	/**
+	 * to get the all HolidayDefinition combo list
+	 * 
+	 * @author svangara
+	 */
+
+	@Override
+	@SuppressWarnings("unchecked")
+	public List<Object[]> getHolidayList(String filterParam) {
+		ArrayList<Object[]> holidayArray = new ArrayList<Object[]>();
+		List holidayList = this.sessionFactory
+				.getCurrentSession()
+				.createCriteria(HolidayDefinition.class)
+				.setProjection(
+						Projections.projectionList()
+								.add(Projections.property("id"))
+								.add(Projections.property("holidayCode"))
+								.add(Projections.property("holidayName"))
+								.add(Projections.property("holidayOrder")))
+				.add(Restrictions.ne("deleted", 1))
+				.addOrder(Order.asc("holidayOrder")).list();
+		Iterator it = holidayList.iterator();
+		while (it.hasNext()) {
+			Object[] holidayObj = (Object[]) it.next();
+			holidayArray.add(holidayObj);
+		}
+
+		return holidayArray;
 	}
 
 	public void setSessionFactory(SessionFactory sessionFactory) {

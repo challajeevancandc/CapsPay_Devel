@@ -11,10 +11,12 @@ import org.springframework.stereotype.Service;
 import com.capspay.dao.common.CommonDao;
 import com.capspay.dto.combo.ContractComboDto;
 import com.capspay.dto.combo.HireLocationComboDto;
+import com.capspay.dto.combo.HolidayDefinitionComboDto;
 import com.capspay.dto.combo.LocationComboDto;
 import com.capspay.dto.combo.LookupComboDto;
 import com.capspay.dto.combo.OfficeComboDto;
 import com.capspay.dto.combo.WorkStatusComboDto;
+import com.capspay.dto.common.BenefitGroupDto;
 import com.capspay.dto.common.CountryDto;
 import com.capspay.dto.common.StateDto;
 import com.capspay.service.common.CommonService;
@@ -166,6 +168,47 @@ public class CommonServiceImpl implements CommonService {
 		return workStatusComboDtoList;
 	}
 
+	/**
+	 * to get the all BenefitGroup
+	 * 
+	 * @author svangara
+	 */
+	
+	@Override
+	public List<BenefitGroupDto> getBenefitGroupList(String filterParam) {
+		List<Object[]> benefitGroupList = commonDao.getBenefitGroupList(filterParam);
+		List<BenefitGroupDto> benefitGroupDtoList = new ArrayList<BenefitGroupDto>();
+		for (Object[] benefitGroup : benefitGroupList) {
+			BenefitGroupDto benefitGroupDto = new BenefitGroupDto();
+			benefitGroupDto.setId((Long) benefitGroup[0]);
+			benefitGroupDto.setBenefitGroup((String) benefitGroup[1]);
+			benefitGroupDto.setDescription((String) benefitGroup[2]);
+			benefitGroupDtoList.add(benefitGroupDto);
+		}
+		return benefitGroupDtoList;
+	}
+	
+	/**
+	 * to get the all HolidayDefinition
+	 * 
+	 * @author svangara
+	 */
+	
+	@Override
+	public List<HolidayDefinitionComboDto> getHolidayList(String filterParam) {
+		List<Object[]> holidayDefinitionList = commonDao.getHolidayList(filterParam);
+		List<HolidayDefinitionComboDto> holidayDefinitionComboDtoList = new ArrayList<HolidayDefinitionComboDto>();
+		for (Object[] holidayDefinition : holidayDefinitionList) {
+			HolidayDefinitionComboDto holidayDefinitionComboDto = new HolidayDefinitionComboDto();
+			holidayDefinitionComboDto.setId((Long) holidayDefinition[0]);
+			holidayDefinitionComboDto.setHolidayCode((String) holidayDefinition[1]);
+			holidayDefinitionComboDto.setHolidayName((String) holidayDefinition[2]);
+			holidayDefinitionComboDto.setHolidayOrder((String) holidayDefinition[3]);
+			holidayDefinitionComboDtoList.add(holidayDefinitionComboDto);
+		}
+		return holidayDefinitionComboDtoList;
+	}
+	
 	public void setCommonDao(CommonDao commonDao) {
 		this.commonDao = commonDao;
 	}
