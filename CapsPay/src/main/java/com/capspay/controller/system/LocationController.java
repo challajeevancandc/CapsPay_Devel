@@ -5,6 +5,7 @@ import java.util.List;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.ResponseBody;
@@ -17,7 +18,7 @@ import com.capspay.service.system.LocationService;
  * This controller is used to perform CRUD operation on location table.
  * 
  * @author svangara
- *
+ * 
  */
 
 @RestController
@@ -35,6 +36,23 @@ public class LocationController {
 		List<LocationDto> locationDtos = locationService
 				.getAllLocationDetails();
 		return locationDtos;
+	}
+
+	// For adding/Updating/Deleting(means just update deleted column)
+	// su_location(Location) table data
+	@RequestMapping(value = "/locationController/saveOrUpdateLocation", method = RequestMethod.POST, headers = "Accept=application/json")
+	public @ResponseBody
+	LocationDto saveOrUpdateLocation(@RequestBody LocationDto locationDto) {
+		try {
+			logger.info("locationController -> saveOrUpdateLocation");
+			locationDto = this.locationService
+					.saveOrUpdateLocation(locationDto);
+			locationDto.setSuccess(true);
+			return locationDto;
+		} catch (Exception e) {
+			e.printStackTrace();
+			return locationDto;
+		}
 	}
 
 	public void setLocationService(LocationService locationService) {

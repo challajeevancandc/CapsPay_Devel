@@ -46,6 +46,20 @@ public class LocationServiceImpl implements LocationService {
 		return result;
 	}
 
+	/**
+	 * adding Location values to database.
+	 */
+	@Override
+	public LocationDto saveOrUpdateLocation(LocationDto locationDto) {
+		locationDto.setUpdateUser(8264L);
+		Location location = new Location();
+		BeanUtils.copyProperties(locationDto, location);
+		location = this.locationDao.saveOrUpdateLocation(location);
+		logger.info("LocationService -> saveOrUpdateLocation");
+		BeanUtils.copyProperties(location, locationDto);
+		return locationDto;
+	}
+
 	public void setLocationDao(LocationDao locationDao) {
 		this.locationDao = locationDao;
 	}

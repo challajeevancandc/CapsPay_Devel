@@ -1,6 +1,7 @@
 package com.capspay.model.system;
 
 import java.io.Serializable;
+import java.util.Date;
 
 import javax.persistence.Column;
 import javax.persistence.Entity;
@@ -18,58 +19,58 @@ public class Location implements Serializable {
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
 	@Column(name = "idLocation")
 	private Long id;
-	
+
 	@Column(name = "loc_code")
 	private String locCode;
-	
+
 	@Column(name = "loc_name")
 	private String locName;
-	
+
 	@Column(name = "loc_state")
 	private String locState;
-	
+
 	@Column(name = "loc_local_tax_code")
 	private String locLocalTaxCode;
-	
+
 	@Column(name = "address_1")
 	private String address1;
-	
+
 	@Column(name = "city")
 	private String city;
-	
+
 	@Column(name = "state")
 	private String state;
-	
+
 	@Column(name = "zip")
 	private String zip;
-	
+
 	@Column(name = "country")
 	private String country;
-	
+
 	@Column(name = "geocode")
 	private String geocode;
-	
+
 	@Column(name = "municipality_code")
 	private String municipalityCode;
-	
+
 	@Column(name = "school_district_code")
 	private String schoolDistrictCode;
-	
+
 	@Column(name = "transit_district_code")
 	private String transitDistrictCode;
-	
+
 	@Column(name = "is_hide_on_external")
 	private Integer isHideOnExternal;
-	
+
 	@Column(name = "Deleted")
-	private Integer deleted;
-	
+	private Integer deleted = 0;
+
 	@Column(name = "update_count")
-	private Integer updateCount;
-	
+	private Integer updateCount = 0;
+
 	@Column(name = "update_datetime")
-	private String updateDatetime;
-	
+	private Date updateDatetime = new Date();
+
 	@Column(name = "update_user")
 	private Long updateUser;
 
@@ -198,7 +199,12 @@ public class Location implements Serializable {
 	}
 
 	public void setDeleted(Integer deleted) {
-		this.deleted = deleted;
+		if(deleted == null){
+			this.deleted =0;
+		}
+		else{
+			this.deleted = deleted;
+		}
 	}
 
 	public Integer getUpdateCount() {
@@ -206,15 +212,26 @@ public class Location implements Serializable {
 	}
 
 	public void setUpdateCount(Integer updateCount) {
-		this.updateCount = updateCount;
+		if(updateCount == null){
+			this.updateCount=0;
+		}
+		else{
+			this.updateCount = updateCount+1;
+		}
 	}
 
-	public String getUpdateDatetime() {
+	public Date getUpdateDatetime() {
 		return updateDatetime;
 	}
 
-	public void setUpdateDatetime(String updateDatetime) {
-		this.updateDatetime = updateDatetime;
+	public void setUpdateDatetime(Date updateDatetime) {
+		Date today = new Date();
+		if(updateDatetime == null){
+			this.updateDatetime =today;
+		}
+		else{
+			this.updateDatetime = updateDatetime;
+		}
 	}
 
 	public Long getUpdateUser() {
@@ -224,6 +241,5 @@ public class Location implements Serializable {
 	public void setUpdateUser(Long updateUser) {
 		this.updateUser = updateUser;
 	}
-	
-	
+
 }

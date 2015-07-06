@@ -1,7 +1,9 @@
 package com.capspay.dao.system.impl;
 
+import java.io.Serializable;
 import java.util.List;
 
+import org.hibernate.Session;
 import org.hibernate.SessionFactory;
 import org.hibernate.criterion.Order;
 import org.hibernate.criterion.Restrictions;
@@ -37,6 +39,29 @@ public class LocationDaoImpl implements LocationDao {
 				.addOrder(Order.asc("locCode")).addOrder(Order.asc("locName"))
 				.addOrder(Order.asc("locState"))
 				.addOrder(Order.asc("locLocalTaxCode")).list();
+	}
+
+	/**
+	 * saving or update Location data to database .
+	 */
+	@Override
+	public Location saveOrUpdateLocation(Location location) {
+		Serializable idLocation = null;
+		logger.info("LocationDaoImpl -> saveOrUpdateLocation");
+		Session session = this.sessionFactory.getCurrentSession();
+		// To update/delete Location if idLocation is already
+		// exist
+		if (location.getId() != null) {
+			logger.info("LocationDaoImpl -> Update Location");
+			session.update(location);
+			idLocation = location.getId();
+		} else { // save Location in case of new or copy
+			logger.info("LocationDaoImpl -> save Location");
+			idLocation = session.save(location);
+		}
+		Object obj = session.get(Location.class, idLocation);
+		Location locationObj = (Location) obj;
+		return locationObj;
 	}
 
 	public void setSessionFactory(SessionFactory sessionFactory) {
