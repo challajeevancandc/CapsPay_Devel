@@ -16,9 +16,6 @@ Ext.define('CapsPay.view.setup.contractunions.ContractUnionDetailController', {
 		var store = this.getStore('setupContractUnions');
 		//reload records based upon id selection
 		Helper.getStoreRecordsBasedUponId(store, cmb);
-		var selectedContractId = this.lookupReference('gridContractUnionCmb')
-				.getValue();
-		//this.lookupReference('relatedContractId').setValue(selectedContractId);
 		//Searching the save button
 		var saveBtn = Ext.ComponentQuery.query('button[text="Save"]', cmb.up(
 				'tabpanel').getActiveTab())[0];
