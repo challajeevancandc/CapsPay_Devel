@@ -16,13 +16,23 @@ Ext.define('CapsPay.view.system.location.LocationForm', {
 		layout : 'anchor',
 		labelWidth : 150
 	},
-	items : [ {
+	items : [ 
+	/*hidden field value is used to save the form*/
+	{
 		fieldLabel : 'IdLocation',
 		anchor : '40%',
 		maxLength : 15,
 		hidden : true,
 		name : 'id'
-	}, {
+	},
+	{
+		xtype : 'customtextfield',
+		fieldLabel : 'UpdateCount',
+		hidden : true,
+		name : 'updateCount'
+	},
+	/*end*/
+	{
 		fieldLabel : 'Loc Code',
 		anchor : '40%',
 		maxLength : 15,
@@ -93,7 +103,9 @@ Ext.define('CapsPay.view.system.location.LocationForm', {
 		xtype : 'checkbox',
 		fieldLabel : 'Hide On External Portal',
 		anchor : '50%',
-		name : 'isHideOnExternal'
+		inputValue : 1,
+		uncheckedValue : 0,
+		name : 'isHideOnExternal'		
 	}, {
 		xtype : 'displayfield',
 		fieldLabel : 'Geocode',
