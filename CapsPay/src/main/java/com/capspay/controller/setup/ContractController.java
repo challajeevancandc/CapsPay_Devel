@@ -6,6 +6,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.ModelAttribute;
+import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.RequestParam;
@@ -76,7 +77,7 @@ public class ContractController {
 	// hg_contract(contract) table data
 	@RequestMapping(value = "/contractController/saveOrUpdateContract", method = RequestMethod.POST, headers = "Accept=application/json")
 	public @ResponseBody ContractDto saveOrUpdateContract(
-			@ModelAttribute ContractDto contractDto) {
+			@RequestBody ContractDto contractDto) {
 		try {
 			logger.info("ContractController -> saveOrUpdateContract");
 			contractDto = this.contractService
