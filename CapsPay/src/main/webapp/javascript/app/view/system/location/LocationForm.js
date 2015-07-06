@@ -1,5 +1,6 @@
 /**
  * This is location form
+ * 
  * @author kshahu
  */
 
@@ -16,22 +17,21 @@ Ext.define('CapsPay.view.system.location.LocationForm', {
 		layout : 'anchor',
 		labelWidth : 150
 	},
-	items : [ 
-	/*hidden field value is used to save the form*/
+	items : [
+	/* hidden field value is used to save the form */
 	{
 		fieldLabel : 'IdLocation',
 		anchor : '40%',
 		maxLength : 15,
 		hidden : true,
 		name : 'id'
-	},
-	{
+	}, {
 		xtype : 'customtextfield',
 		fieldLabel : 'UpdateCount',
 		hidden : true,
 		name : 'updateCount'
 	},
-	/*end*/
+	/* end */
 	{
 		fieldLabel : 'Loc Code',
 		anchor : '40%',
@@ -70,11 +70,11 @@ Ext.define('CapsPay.view.system.location.LocationForm', {
 			valueField : 'state',
 			displayField : 'name',
 			queryMode : 'local',
-			//name : 'state',
+			// name : 'state',
 			labelWidth : 150,
 			width : '40%',
 			name : 'locState',
-			allowBlank:false
+			allowBlank : false
 		}, {
 			xtype : 'customtextfield',
 			fieldLabel : 'Zip',
@@ -84,7 +84,7 @@ Ext.define('CapsPay.view.system.location.LocationForm', {
 			maxLength : 8,
 			minLength : 5,
 			name : 'zip',
-			allowBlank:false
+			allowBlank : false
 		} ]
 	}, {
 		xtype : 'combo',
@@ -105,35 +105,30 @@ Ext.define('CapsPay.view.system.location.LocationForm', {
 		anchor : '50%',
 		inputValue : 1,
 		uncheckedValue : 0,
-		name : 'isHideOnExternal'		
+		name : 'isHideOnExternal'
 	}, {
 		xtype : 'displayfield',
 		fieldLabel : 'Geocode',
 		anchor : '50%',
 		name : 'geocode'
-	}, 
-	{
+	}, {
 		xtype : 'container',
 		layout : 'hbox',
 		padding : '5 5 0 0',
-//		anchor : '80%',
+		// anchor : '80%',
 		items : [ {
 			xtype : 'displayfield',
 			fieldLabel : 'Last updated By'
-		},
-		{
+		}, {
 			xtype : 'tbspacer',
 			width : 5
-		}, 
-		{
+		}, {
 			xtype : 'displayfield',
 			name : 'updateUser'
-		},
-		{
+		}, {
 			xtype : 'tbspacer',
 			width : 50
-		}, 
-		{
+		}, {
 			xtype : 'label',
 			text : ' @ '
 		}, {
@@ -144,6 +139,5 @@ Ext.define('CapsPay.view.system.location.LocationForm', {
 			fieldLabel : '',
 			name : 'updateDatetime'
 		} ]
-	}
-	]
+	} ]
 });
