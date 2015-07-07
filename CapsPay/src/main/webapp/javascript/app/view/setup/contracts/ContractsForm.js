@@ -1,5 +1,6 @@
 /**
  * setup-contracts form
+ * 
  * @author kshahu
  */
 
@@ -9,51 +10,44 @@ Ext.define('CapsPay.view.setup.contracts.ContractsForm', {
 	xtype : 'setupcontractsform',
 	bodyPadding : '20 10 20 10',
 	autoScroll : true,
-	/*layout : {
-		type : 'anchor',
-		align : 'stretch',
-		pack : 'start'
-	},*/
+	/*
+	 * layout : { type : 'anchor', align : 'stretch', pack : 'start' },
+	 */
+	layout : 'anchor',
 	defaults : {
 		xtype : 'customtextfield',
-		layout : 'anchor',
-		labelWidth : 150
+		labelWidth : 180,
+		anchor : '100%',
+		maxWidth : 700
 	},
 	items : [
-	/*hidden field is used to save/update/delete the form*/
+	/* hidden field is used to save/update/delete the form */
 	{
 		xtype : 'customtextfield',
 		fieldLabel : 'IdContract',
 		hidden : true,
-		labelWidth : 180,
-		name : 'id',
-		anchor : '70%'
-	},{
+		name : 'id'
+	}, {
 		fieldLabel : 'UpdateCount',
 		hidden : true,
 		name : 'updateCount'
 	},
-	/*end hidden field*/
+	/* end hidden field */
 	{
 		xtype : 'customtextfield',
 		fieldLabel : 'Contract Name',
 		maxLength : 128,
 		allowBlank : false,
-		labelWidth : 180,
 		name : 'contractName',
-		reference : 'contractName',
-		anchor : '70%'
+		reference : 'contractName'
 	}, {
 		xtype : 'customtextarea',
 		fieldLabel : 'Description',
 		allowBlank : false,
-		labelWidth : 180,
 		name : 'description',
-		reference : 'description',
-		anchor : '70%'
+		reference : 'description'
 	}, {
 		xtype : 'panel',
-		anchor : '70%',
 		layout : 'column',
 		defaults : {
 			xtype : 'checkbox',
@@ -72,6 +66,7 @@ Ext.define('CapsPay.view.setup.contracts.ContractsForm', {
 			defaults : {
 				labelWidth : 180,
 				xtype : 'checkbox',
+				maxWidth : 400,
 				inputValue : 1,
 				uncheckedValue : 0
 			},
@@ -161,6 +156,7 @@ Ext.define('CapsPay.view.setup.contracts.ContractsForm', {
 			defaults : {
 				labelWidth : 230,
 				xtype : 'checkbox',
+				maxWidth : 400,
 				inputValue : 1,
 				uncheckedValue : 0
 			},
@@ -222,7 +218,6 @@ Ext.define('CapsPay.view.setup.contracts.ContractsForm', {
 		xtype : 'container',
 		layout : 'hbox',
 		padding : '5 5 0 0',
-		//		anchor : '80%',
 		items : [ {
 			xtype : 'displayfield',
 			fieldLabel : 'Last updated By'

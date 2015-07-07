@@ -41,6 +41,7 @@ Ext.define('CapsPay.view.setup.contractworklocations.ContractWorkLocationDetail'
 									emptyText : 'Select Contract...',
 									reference : 'gridContractWorkLocationCmb',
 									width : '50%',
+									maxWidth:400,
 									listConfig : {
 										minWidth : 300
 									},
@@ -51,7 +52,11 @@ Ext.define('CapsPay.view.setup.contractworklocations.ContractWorkLocationDetail'
 										select : 'onContractSelect'
 									}
 
-								} ],
+								},
+								{
+									xtype:'tbseparator'
+								}
+								],
 
 								columns : [ {
 									xtype : 'rownumberer',

@@ -16,6 +16,11 @@ Ext.define('CapsPay.view.setup.contractworklocations.ContractWorkLocationForm',
 				align : 'stretch',
 				pack : 'start'
 			},
+			defaults : {
+				labelWidth : 100,
+				anchor : '100%',
+				maxWidth : 400
+			},
 
 			items : [
 			/* hidden field value is used to save the form */
@@ -23,28 +28,22 @@ Ext.define('CapsPay.view.setup.contractworklocations.ContractWorkLocationForm',
 				xtype : 'customtextfield',
 				fieldLabel : 'IdContractWork Locaion',
 				hidden : true,
-				labelWidth : 180,
-				name : 'id',
-				anchor : '70%'
+				name : 'id'
 			}, {
 				xtype : 'customtextfield',
 				fieldLabel : 'IdContract',
 				hidden : true,
 				reference : 'relatedContractId',
-				labelWidth : 180,
 				name : 'idContract',
-				allowblank : false,
-				anchor : '70%'
+				allowblank : false
 			},
 			/* end of hidden */
 			{
 				xtype : 'combo',
 				fieldLabel : 'Work Loc Name',
 				allowBlank : false,
-				labelWidth : 180,
 				name : 'idLocation',
 				reference : 'workLocationName',
-				anchor : '70%',
 				bind : {
 					store : '{locationCodeList}'
 				},
@@ -59,10 +58,8 @@ Ext.define('CapsPay.view.setup.contractworklocations.ContractWorkLocationForm',
 				fieldLabel : 'Work Loc Code',
 				allowBlank : false,
 				editable : false,
-				labelWidth : 180,
 				name : 'locCode1',
-				reference : 'locCode',
-				anchor : '70%'
+				reference : 'locCode'
 			}, {
 				xtype : 'container',
 				layout : 'hbox',

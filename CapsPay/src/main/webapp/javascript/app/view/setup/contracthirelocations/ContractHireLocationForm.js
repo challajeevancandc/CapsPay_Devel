@@ -15,23 +15,23 @@ Ext.define('CapsPay.view.setup.contracthirelocations.ContractHireLocationForm',
 				align : 'stretch',
 				pack : 'start'
 			},
-
+			defaults : {
+				labelWidth : 100,
+				anchor : '100%',
+				maxWidth : 400
+			},
 			items : [
 			/* hiiden for field is used to save the form*/
 			{
 				xtype : 'customtextfield',
 				fieldLabel : 'IdLocation',
 				hidden : true,
-				labelWidth : 180,
-				name : 'id',
-				anchor : '70%'
+				name : 'id'
 			}, {
 				xtype : 'customtextfield',
 				fieldLabel : 'IdContractLocation',
 				hidden : true,
-				labelWidth : 180,
-				name : 'idContract',
-				anchor : '70%'
+				name : 'idContract'
 			},
 			/*eof of hidden field*/
 			{
@@ -39,7 +39,6 @@ Ext.define('CapsPay.view.setup.contracthirelocations.ContractHireLocationForm',
 				fieldLabel : 'Hire Loc Name',
 				maxLength : 128,
 				allowBlank : false,
-				labelWidth : 180,
 				bind : {
 					store : '{hireLocationList}'
 				},
@@ -48,7 +47,6 @@ Ext.define('CapsPay.view.setup.contracthirelocations.ContractHireLocationForm',
 				displayField : 'hireLocationName',
 				name : 'hireLocationName',
 				reference : 'hireLocationName',
-				anchor : '70%',
 				listeners : {
 					change : 'onHireLocationNameSelect'
 				}
@@ -56,10 +54,8 @@ Ext.define('CapsPay.view.setup.contracthirelocations.ContractHireLocationForm',
 				xtype : 'customtextfield',
 				fieldLabel : 'Hire Loc Code',
 				allowBlank : false,
-				labelWidth : 180,
 				name : 'hireLocationCode',
-				reference : 'hireLocationCode',
-				anchor : '70%'
+				reference : 'hireLocationCode'
 			}, {
 				xtype : 'container',
 				layout : 'hbox',

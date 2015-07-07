@@ -12,17 +12,17 @@ Ext.define('CapsPay.view.setup.offices.OfficeForm', {
 	isDuplicateBtn : false,
 	autoScroll : true,
 	bodyPadding : 10,
+	layout : 'anchor',
 	defaults : {
 		xtype : 'customtextfield',
-		layout : 'anchor',
+		anchor : '100%',
+		maxWidth : 600,
 		labelWidth : 150
 	},
 	items : [
 	/* hidden field is used to save/update/delete the form */
 	{
 		fieldLabel : 'IdOffice',
-		anchor : '30%',
-		maxLength : 15,
 		hidden : true,
 		name : 'id'
 	}, {
@@ -33,40 +33,37 @@ Ext.define('CapsPay.view.setup.offices.OfficeForm', {
 	/* end hidden field */
 	{
 		fieldLabel : 'Abrev',
-		anchor : '30%',
+		maxWidth : 400,
 		allowBlank : false,
 		maxLength : 9,
 		name : 'officeAbrev'
 	}, {
 		fieldLabel : 'Office Name',
-		anchor : '60%',
 		maxLength : 45,
 		allowBlank : false,
 		name : 'officeName'
 	}, {
 		fieldLabel : 'Line 1',
-		anchor : '60%',
 		maxLength : 45,
 		name : 'line1'
 	}, {
 		fieldLabel : 'Line 2',
-		anchor : '60%',
 		maxLength : 45,
 		name : 'line2'
 	}, {
 		fieldLabel : 'City',
-		anchor : '60%',
 		maxLength : 45,
 		name : 'city'
 	}, {
 		xtype : 'fieldcontainer',
-		anchor : '80%',
 		layout : 'column',
 		items : [ {
 			columnWidth : .5,
 			xtype : 'container',
 			defaults : {
-				labelWidth : 150
+				labelWidth : 150,
+				maxWidth : 500,
+				width : '100%'
 			},
 			layout : {
 				type : 'vbox',
@@ -78,6 +75,9 @@ Ext.define('CapsPay.view.setup.offices.OfficeForm', {
 				fieldLabel : 'State',
 				bind : {
 					store : '{stateList}'
+				},
+				listConfig : {
+					minWidth : 300
 				},
 				valueField : 'state',
 				displayField : 'name',
@@ -102,6 +102,9 @@ Ext.define('CapsPay.view.setup.offices.OfficeForm', {
 				bind : {
 					store : '{countryList}'
 				},
+				listConfig : {
+					minWidth : 300
+				},
 				valueField : 'iso',
 				displayField : 'name',
 				queryMode : 'local',
@@ -118,13 +121,13 @@ Ext.define('CapsPay.view.setup.offices.OfficeForm', {
 			margin : '0 0 0 10',
 			defaults : {
 				labelWidth : 60,
-				anchor : '50%'
+				anchor : '100%',
+				maxWidth : 300
 			},
 			items : [ {
 				xtype : 'customtextfield',
 				fieldLabel : 'Phone',
 				maxLength : 20,
-				width : '50%',
 				name : 'phone'
 			}, {
 				xtype : 'customtextfield',
@@ -141,7 +144,6 @@ Ext.define('CapsPay.view.setup.offices.OfficeForm', {
 	}, {
 		xtype : 'checkbox',
 		fieldLabel : 'Virtual Office',
-		anchor : '40%',
 		inputValue : 1,
 		uncheckedValue : 0,
 		name : 'virtualOffice'
@@ -149,7 +151,6 @@ Ext.define('CapsPay.view.setup.offices.OfficeForm', {
 		xtype : 'customtextfield',
 		fieldLabel : 'Check Memo',
 		maxLength : 255,
-		anchor : '60%',
 		name : 'checkMemo'
 	}, {
 		xtype : 'container',

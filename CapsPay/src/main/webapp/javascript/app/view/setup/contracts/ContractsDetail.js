@@ -17,7 +17,7 @@ Ext.define('CapsPay.view.setup.contracts.ContractsDetail', {
 	viewModel : {
 		type : 'setupcontractsdetailviewmodel'
 	},
-	// added property to get the grid object and form xtype dynamically
+	// added property to get the grid object and form dynamically
 	gridReference : 'setupContractsGrid',
 	formReference : 'setupContractsForm',
 	// End
@@ -29,7 +29,7 @@ Ext.define('CapsPay.view.setup.contracts.ContractsDetail', {
 	items : [ {
 		region : 'center',
 		xtype : 'customgrid',
-		//enablePaging:{storeName : '{setUpContractsList}'},
+		// enablePaging:{storeName : '{setUpContractsList}'},
 		titleText : 'Contracts',
 		reference : 'setupContractsGrid',
 		columns : [ {
@@ -38,7 +38,7 @@ Ext.define('CapsPay.view.setup.contracts.ContractsDetail', {
 		}, {
 			text : 'Contract Name',
 			minWidth : 250,
-			//resizable : false,
+			// resizable : false,
 			dataIndex : 'contractName'
 		}, {
 			text : 'Description',
@@ -47,7 +47,7 @@ Ext.define('CapsPay.view.setup.contracts.ContractsDetail', {
 			dataIndex : 'description'
 		}, {
 			text : 'Contract Type',
-			//resizable : false,
+			// resizable : false,
 			flex : 1,
 			minWidth : 180,
 			dataIndex : 'contractType'
@@ -55,13 +55,13 @@ Ext.define('CapsPay.view.setup.contracts.ContractsDetail', {
 			text : 'Day Round',
 			minWidth : 110,
 			flex : 1,
-			//resizable : false,
+			// resizable : false,
 			dataIndex : 'timeRoundingDayMins'
 		}, {
 			text : 'Punch Round',
 			minWidth : 110,
 			flex : 1,
-			//resizable : false,
+			// resizable : false,
 			dataIndex : 'timeRoundingPunchMins'
 		}, {
 			text : 'IdContract',
