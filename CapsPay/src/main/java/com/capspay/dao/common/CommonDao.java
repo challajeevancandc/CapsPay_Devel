@@ -24,4 +24,6 @@ public interface CommonDao {
 	List<Object[]> getBenefitGroupList(String filterParam);
 	
 	List<Object[]> getHolidayList(String filterParam);
+	
+	List<Object[]> getGLAccountList(String filterParam);
 }

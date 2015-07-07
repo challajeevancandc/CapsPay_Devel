@@ -10,14 +10,15 @@ import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.capspay.dto.combo.BenefitGroupComboDto;
 import com.capspay.dto.combo.ContractComboDto;
+import com.capspay.dto.combo.GLAccountComboDto;
 import com.capspay.dto.combo.HireLocationComboDto;
 import com.capspay.dto.combo.HolidayDefinitionComboDto;
 import com.capspay.dto.combo.LocationComboDto;
 import com.capspay.dto.combo.LookupComboDto;
 import com.capspay.dto.combo.OfficeComboDto;
 import com.capspay.dto.combo.WorkStatusComboDto;
-import com.capspay.dto.common.BenefitGroupDto;
 import com.capspay.dto.common.CountryDto;
 import com.capspay.dto.common.StateDto;
 import com.capspay.service.common.CommonService;
@@ -274,10 +275,10 @@ public class CommonController {
 
 	@RequestMapping(value = "/commonController/getBenefitGroupList", method = RequestMethod.GET)
 	public @ResponseBody
-	List<BenefitGroupDto> getBenefitGroupList(String filterParam) {
+	List<BenefitGroupComboDto> getBenefitGroupList(String filterParam) {
 		logger.info("CommonController -> getOfficeList");
-		List<BenefitGroupDto> benefitGroupDtos = this.commonService.getBenefitGroupList(filterParam);
-		return benefitGroupDtos;
+		List<BenefitGroupComboDto> benefitGroupComboDtos = this.commonService.getBenefitGroupList(filterParam);
+		return benefitGroupComboDtos;
 	}
 	
 	/**
@@ -293,6 +294,22 @@ public class CommonController {
 		logger.info("CommonController -> getHolidayList");
 		List<HolidayDefinitionComboDto> holidayDefinitionComboDtos = this.commonService.getHolidayList(filterParam);
 		return holidayDefinitionComboDtos;
+	}
+	
+	/**
+	 * this return all glAccount
+	 * 
+	 * @author svangara
+	 * @return
+	 */
+
+	@RequestMapping(value = "/commonController/getGLAccountList", method = RequestMethod.GET)
+	public @ResponseBody
+	List<GLAccountComboDto> getGLAccountList(
+			String filterParam) {
+		logger.info("CommonController -> getGLAccountList");
+		List<GLAccountComboDto> glAccountComboDtoList = this.commonService.getGLAccountList(filterParam);
+		return glAccountComboDtoList;
 	}
 	
 	public void setCommonService(CommonService commonService) {

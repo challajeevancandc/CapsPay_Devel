@@ -13,9 +13,10 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Repository;
 
 import com.capspay.dao.common.CommonDao;
-import com.capspay.model.common.BenefitGroup;
 import com.capspay.model.common.Country;
 import com.capspay.model.common.State;
+import com.capspay.model.eor.GLAccount;
+import com.capspay.model.setup.BenefitGroup;
 import com.capspay.model.setup.Contract;
 import com.capspay.model.setup.Office;
 import com.capspay.model.system.HireLocation;
@@ -324,6 +325,37 @@ public class CommonDaoImpl implements CommonDao {
 		return holidayArray;
 	}
 
+	/**
+	 * to get the all GLAccount combo list
+	 * 
+	 * @author svangara
+	 */
+
+	public List<Object[]> getGLAccountList(String filterParam) {
+		ArrayList<Object[]> glAccountArray = new ArrayList<Object[]>();
+		ProjectionList projectionList = Projections.projectionList();
+		// projectionList.add(Projections.property("id"));
+		projectionList.add(Projections.property("glAcct"));
+		projectionList.add(Projections.property("description"));
+		
+		List glAccountList = this.sessionFactory.getCurrentSession()
+				.createCriteria(GLAccount.class)
+				.setProjection(Projections.distinct(projectionList))
+				.add(Restrictions.ne("deleted", 1))
+				.addOrder(Order.asc("glAcct"))
+				.addOrder(Order.asc("description"))
+				.setFirstResult(0).setMaxResults(50)
+				.list();
+		
+		Iterator it = glAccountList.iterator();
+		while (it.hasNext()) {
+			Object[] glAccountObj = (Object[]) it.next();
+			glAccountArray.add(glAccountObj);
+		}
+
+		return glAccountArray;
+	}
+	
 	public void setSessionFactory(SessionFactory sessionFactory) {
 		this.sessionFactory = sessionFactory;
 	}

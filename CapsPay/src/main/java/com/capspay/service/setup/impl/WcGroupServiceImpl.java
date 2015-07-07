@@ -1,0 +1,71 @@
+package com.capspay.service.setup.impl;
+
+import java.util.ArrayList;
+import java.util.List;
+
+import javax.transaction.Transactional;
+
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.beans.BeanUtils;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+
+import com.capspay.dao.setup.WcGroupDao;
+import com.capspay.dto.setup.WcGroupDto;
+import com.capspay.model.setup.WcGroup;
+import com.capspay.service.setup.WcGroupService;
+
+/**
+ * This service class performs CRUD operation for the cf_wc_group(setup WcGroup)
+ * table
+ * 
+ * @author svangara
+ * 
+ */
+@Service(value = "wcGroupService")
+@Transactional
+public class WcGroupServiceImpl implements WcGroupService {
+	private static final Logger logger = LoggerFactory
+			.getLogger(WcGroupServiceImpl.class);
+
+	@Autowired
+	WcGroupDao wcGroupDao;
+
+	/**
+	 * get all WcGroup values from database and assign it to list of WcGroup dtos.
+	 */
+	@Override
+	public List<WcGroupDto> getWcGroupList() {
+		List<WcGroup> WcGroupList = wcGroupDao.getWcGroupList();
+		logger.info("WcGroupService -> getWcGroupList");
+		List<WcGroupDto> result = new ArrayList<WcGroupDto>();
+		for (WcGroup wcGroup : WcGroupList) {
+			WcGroupDto wcGroupDto = new WcGroupDto();
+			BeanUtils.copyProperties(wcGroup, wcGroupDto);
+			result.add(wcGroupDto);
+		}
+		return result;
+	}
+
+	/**
+	 * adding/updating setup WcGroup values to database.
+	 */
+
+	@Override
+	public WcGroupDto saveOrUpdateWcGroup(WcGroupDto wcGroupDto) {
+		wcGroupDto.setUpdateUser(8264L);
+		WcGroup wcGroup = new WcGroup();
+		BeanUtils.copyProperties(wcGroupDto, wcGroup);
+		wcGroup = this.wcGroupDao.saveOrUpdateWcGroup(wcGroup);
+		logger.info("wcGroupService -> saveOrUpdatewcGroup");
+		BeanUtils.copyProperties(wcGroup, wcGroupDto);
+		return wcGroupDto;
+	}
+	
+	public void setWcGroupDao(WcGroupDao wcGroupDao) {
+		this.wcGroupDao = wcGroupDao;
+	}
+	
+	
+}

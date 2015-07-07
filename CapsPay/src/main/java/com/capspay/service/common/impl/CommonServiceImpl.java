@@ -9,14 +9,15 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import com.capspay.dao.common.CommonDao;
+import com.capspay.dto.combo.BenefitGroupComboDto;
 import com.capspay.dto.combo.ContractComboDto;
+import com.capspay.dto.combo.GLAccountComboDto;
 import com.capspay.dto.combo.HireLocationComboDto;
 import com.capspay.dto.combo.HolidayDefinitionComboDto;
 import com.capspay.dto.combo.LocationComboDto;
 import com.capspay.dto.combo.LookupComboDto;
 import com.capspay.dto.combo.OfficeComboDto;
 import com.capspay.dto.combo.WorkStatusComboDto;
-import com.capspay.dto.common.BenefitGroupDto;
 import com.capspay.dto.common.CountryDto;
 import com.capspay.dto.common.StateDto;
 import com.capspay.service.common.CommonService;
@@ -175,17 +176,17 @@ public class CommonServiceImpl implements CommonService {
 	 */
 	
 	@Override
-	public List<BenefitGroupDto> getBenefitGroupList(String filterParam) {
+	public List<BenefitGroupComboDto> getBenefitGroupList(String filterParam) {
 		List<Object[]> benefitGroupList = commonDao.getBenefitGroupList(filterParam);
-		List<BenefitGroupDto> benefitGroupDtoList = new ArrayList<BenefitGroupDto>();
+		List<BenefitGroupComboDto> benefitGroupComboDtoList = new ArrayList<BenefitGroupComboDto>();
 		for (Object[] benefitGroup : benefitGroupList) {
-			BenefitGroupDto benefitGroupDto = new BenefitGroupDto();
-			benefitGroupDto.setId((Long) benefitGroup[0]);
-			benefitGroupDto.setBenefitGroup((String) benefitGroup[1]);
-			benefitGroupDto.setDescription((String) benefitGroup[2]);
-			benefitGroupDtoList.add(benefitGroupDto);
+			BenefitGroupComboDto benefitGroupComboDto = new BenefitGroupComboDto();
+			benefitGroupComboDto.setId((Long) benefitGroup[0]);
+			benefitGroupComboDto.setBenefitGroup((String) benefitGroup[1]);
+			benefitGroupComboDto.setDescription((String) benefitGroup[2]);
+			benefitGroupComboDtoList.add(benefitGroupComboDto);
 		}
-		return benefitGroupDtoList;
+		return benefitGroupComboDtoList;
 	}
 	
 	/**
@@ -207,6 +208,27 @@ public class CommonServiceImpl implements CommonService {
 			holidayDefinitionComboDtoList.add(holidayDefinitionComboDto);
 		}
 		return holidayDefinitionComboDtoList;
+	}
+	
+	/**
+	 * to get the all GLAccount
+	 * 
+	 * @author svangara
+	 */
+
+	@Override
+	public List<GLAccountComboDto> getGLAccountList(
+			String filterParam) {
+		List<Object[]> glAccountList = commonDao.getGLAccountList(filterParam);
+		List<GLAccountComboDto> glAccountComboDtoList = new ArrayList<GLAccountComboDto>();
+		for (Object[] glAccount : glAccountList) {
+			GLAccountComboDto glAccountComboDto = new GLAccountComboDto();
+//			workStatusComboDto.setId((Long) workStatus[0]);
+			glAccountComboDto.setGlAcct((String) glAccount[0]);
+			glAccountComboDto.setDescription((String) glAccount[1]);
+			glAccountComboDtoList.add(glAccountComboDto);
+		}
+		return glAccountComboDtoList;
 	}
 	
 	public void setCommonDao(CommonDao commonDao) {
