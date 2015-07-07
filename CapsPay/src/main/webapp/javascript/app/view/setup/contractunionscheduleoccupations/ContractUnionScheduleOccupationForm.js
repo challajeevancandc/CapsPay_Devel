@@ -47,12 +47,15 @@ Ext.define('CapsPay.view.setup.contractunionscheduleoccupations.ContractUnionSch
 							},
 							items : [ {
 								xtype : 'customtextfield',
-								allowBlank:false,
+								allowBlank : false,
 								flex : 1
 							}, {
 								xtype : 'button',
 								width : 20,
-								iconCls : 'magnifier-icon'
+								iconCls : 'magnifier-icon',
+								listeners : {
+									click : 'openCostCodeSearchWin'
+								}
 							} ],
 							fieldLabel : 'Occ Code',
 							name : 'vendorNumber'
@@ -71,7 +74,7 @@ Ext.define('CapsPay.view.setup.contractunionscheduleoccupations.ContractUnionSch
 						xtype : 'customtextarea',
 						anchor : '100%',
 						fieldLabel : 'Description',
-						allowBlank:false,
+						allowBlank : false,
 						labelWidth : 150,
 						maxWidth : 570,
 						maxLength : 255,
@@ -85,7 +88,7 @@ Ext.define('CapsPay.view.setup.contractunionscheduleoccupations.ContractUnionSch
 							width : '50%'
 						},
 						items : [ {
-							//columnWidth:0.5,
+							// columnWidth:0.5,
 							maxWidth : 300,
 							xtype : 'container',
 							defaults : {
@@ -123,8 +126,8 @@ Ext.define('CapsPay.view.setup.contractunionscheduleoccupations.ContractUnionSch
 								valueField : 'id',
 								displayField : 'value',
 								queryMode : 'local',
-								forceSelection:true,
-								allowBlank:false,
+								forceSelection : true,
+								allowBlank : false,
 								bind : {
 									store : '{setupWCompTypeList}'
 								},

@@ -12,19 +12,24 @@ Ext.define('CapsPay.view.setup.contractunionscheduleoccupations.ContractUnionSch
 					 * functionality on respective button click
 					 */
 					mixins : [ 'CapsPay.util.CommonToolbarFunction' ],
+					requires : [ 'CapsPay.view.setup.contractunionscheduleoccupations.CostCodeSearchWin' ],
 					alias : 'controller.setupcontractunionscheduleoccupationviewctrl',
 					onContractSelect : function(cmb, rec, eOpts) {
-						var store = this.getStore('setupContractUnionLocalList');
+						var store = this
+								.getStore('setupContractUnionLocalList');
 						// populate union locals combo based upon contract id
 						Helper.getStoreRecordsBasedUponId(store, cmb);
 					},
 					onContractUnionLocalSelect : function(cmb, rec, eOpts) {
-						var store = this.getStore('setupContractUnionLocalScheduleList');
+						var store = this
+								.getStore('setupContractUnionLocalScheduleList');
 						// populate union locals combo based upon contract id
 						Helper.getStoreRecordsBasedUponId(store, cmb);
 					},
-					onContractUnionLocalScheduleSelect : function(cmb, rec,eOpts) {
-						var store = this.getStore('setupContractUnionScheduleOccupationList');
+					onContractUnionLocalScheduleSelect : function(cmb, rec,
+							eOpts) {
+						var store = this
+								.getStore('setupContractUnionScheduleOccupationList');
 						// populate union locals combo based upon contract id
 						Helper.getStoreRecordsBasedUponId(store, cmb);
 						// Searching the save button
@@ -46,5 +51,10 @@ Ext.define('CapsPay.view.setup.contractunionscheduleoccupations.ContractUnionSch
 								'button[text="Save"]', this.getView())[0];
 						if (saveBtn != undefined)
 							saveBtn.setDisabled(true);
+					},
+					openCostCodeSearchWin : function(btn) {
+						// open cost code search window
+						Ext
+								.create('CapsPay.view.setup.contractunionscheduleoccupations.CostCodeSearchWin');
 					}
 				});

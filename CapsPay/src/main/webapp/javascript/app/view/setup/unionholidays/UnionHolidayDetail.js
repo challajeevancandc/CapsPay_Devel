@@ -28,7 +28,7 @@ Ext.define('CapsPay.view.setup.unionholidays.UnionHolidayDetail', {
 		region : 'center',
 		xtype : 'customgrid',
 		reference : 'unionHolidayGrid',
-		titleText : 'Union Holidays',
+		//titleText : 'Union Holidays',
 
 		tbar : [ {
 			xtype : 'combo',
@@ -61,6 +61,8 @@ Ext.define('CapsPay.view.setup.unionholidays.UnionHolidayDetail', {
 			queryMode : 'local',
 			name : 'unionLocal',
 			width : '25%'
+		},{
+			xtype:'tbseparator'
 		} ],
 
 		columns : [ {

@@ -26,18 +26,34 @@ Ext.define('CapsPay.view.setup.contractuniondeductions.VendorSearchWin', {
 			valueField : 'id',
 			displayField : 'value',
 			queryMode : 'local',
-			bind : {
-				store : '{vendorSearchableFieldList}'
+			/*
+			 * bind : { store : '{vendorSearchableFieldList}' },
+			 */
+			store : {
+				fields : [ {
+					name : 'id'
+				}, {
+					name : 'value'
+				} ],
+				data : [ {
+					id : 'VendorNumber',
+					value : 'Vendor Number'
+				}, {
+					id : 'VendorName',
+					value : 'Vendor Name'
+				} ]
 			},
+			value : 'VendorName',
+			forceSelection : true,
 			width : '30%',
 			maxWidth : 150,
-			reference : 'venderNameCmb'
+			reference : 'vendorSearchableFieldCmb'
 		}, {
 			xtype : 'textfield',
 			margin : '0 0 0 10',
 			width : '30%',
 			maxWidth : 150,
-			reference : 'venderNameTf'
+			reference : 'venderSearchTf'
 		}, {
 			xtype : 'button',
 			margin : '0 0 0 10',
