@@ -1,0 +1,51 @@
+/**
+ * GLAccount model
+ * 
+ * @author svangara
+ */
+
+Ext.define('CapsPay.model.eor.GLAccount', {
+	extend : 'Ext.data.Model',
+	fields : [
+			{
+				name : 'id'
+			},
+			{
+				name : 'ideor'
+			},
+			{
+				name : 'glAcct'
+			},
+			{
+				name : 'description'
+			},
+			{
+				name : 'idoverheadType'
+			},
+			{
+				name : 'deleted'
+			},
+			{
+				name : 'updateCount'
+			},
+			{
+				name : 'updateUser'
+			},
+			{
+				name : 'updateDatetime',
+				type : 'date',
+				convert : function(v, record) {
+					return Ext.util.Format.date(new Date(
+							record.data.updateDatetime), Helper
+							.getDefaultDateTimeFormat());
+				}
+			},
+			{
+				name : 'glAcctName',
+				type : 'string',
+				convert : function(v, record) {
+					return record.get('glAcct') + ' : '
+							+ record.get('description')
+				}
+			} ]
+});
