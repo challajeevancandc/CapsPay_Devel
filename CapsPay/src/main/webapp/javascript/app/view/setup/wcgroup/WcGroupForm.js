@@ -56,13 +56,16 @@ Ext.define('CapsPay.view.setup.wcgroup.WcGroupForm', {
 		fieldLabel : 'Revenue GL Account',
 		maxWidth : 400,
 		anchor : '70%',
-		valueField : 'id',
-		displayField : 'value',
+		valueField : 'glAcct',
+		displayField : 'glAcctName',
 		queryMode : 'local',
 		bind : {
 			store : '{revenueGlAccountList}'
 		},
-		name : 'revenueGLAccount'
+		listConfig : {
+			minWidth : 350
+		},
+		name : 'revGlAcct'
 	}, {
 		xtype : 'customnumberfield',
 		fieldLabel : 'Expense Ratio',
@@ -70,7 +73,7 @@ Ext.define('CapsPay.view.setup.wcgroup.WcGroupForm', {
 		decimalPrecision : 2,
 		maxWidth : 300,
 		anchor : '70%',
-		name : 'expenseRatio'
+		name : 'expRatio'
 	}, {
 		xtype : 'fieldcontainer',
 		layout : 'hbox',
@@ -84,21 +87,21 @@ Ext.define('CapsPay.view.setup.wcgroup.WcGroupForm', {
 			fieldLabel : 'Exclude Ot Premium',
 			inputValue : 1,
 			uncheckedValue : 0,
-			name : 'excludeOtPremium'
+			name : 'isOtPremium'
 		}, {
 			xtype : 'checkbox',
 			fieldLabel : 'Exclude Corps',
 			labelWidth : 100,
 			inputValue : 1,
 			uncheckedValue : 0,
-			name : 'excludeCorps'
+			name : 'isExcludeCorp'
 		}, {
 			xtype : 'checkbox',
 			fieldLabel : 'Active',
 			labelWidth : 80,
 			inputValue : 1,
 			uncheckedValue : 0,
-			name : 'active'
+			name : 'isActive'
 		} ]
 	}, {
 		xtype : 'container',

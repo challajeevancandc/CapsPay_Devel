@@ -22,19 +22,23 @@ Ext.define('CapsPay.view.setup.holidaydates.HolidayDateDetailModel', {
 				}
 			}
 		},
-	
-		holidayYearsList : {
-			model : 'CapsPay.model.setup.HolidayDate',
-			autoLoad : true,
-			autoDestroy : true,
-			proxy : {
-				type : 'ajax',
-				url : 'holidayDateController/getHolidayYearsList',// CapsPay.util.Helper.getServicePath()+'Employees.json',
-				reader : {
-					type : 'json',
-					rootProperty : ''
-				}
-			}
+		//for Year Combo list
+		holidayYearsList:{
+			fields: ['year', 'description'],
+		    data : [
+		        {"year":"2013", "description":""},
+		        {"year":"2014", "description":""},
+		        {"year":"2015", "description":""},
+		        {"year":"2016", "description":""},
+		        {"year":"2017", "description":""},
+		        {"year":"2018", "description":""},
+		        {"year":"2019", "description":""},
+		        {"year":"2020", "description":""},
+		        {"year":"2021", "description":""},
+		        {"year":"2022", "description":""},
+		        {"year":"2023", "description":""}
+		        //...
+		    ]
 		}
 	/*declaration end*/
 	}

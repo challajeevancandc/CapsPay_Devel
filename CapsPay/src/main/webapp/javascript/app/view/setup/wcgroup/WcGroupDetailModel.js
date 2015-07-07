@@ -6,13 +6,13 @@
  */
 Ext.define('CapsPay.view.setup.wcgroup.WcGroupDetailModel', {
 	extend : 'Ext.app.ViewModel',
-	requires : [ 'CapsPay.model.setup.WcGroup' ],
+	requires : [ 'CapsPay.model.setup.WcGroup', 'CapsPay.model.eor.GLAccount' ],
 	alias : 'viewmodel.setupwcgroupdetailviewmodel',
 	stores : {
 		/* WcGroup store declaration */
 		setupWcGroupList : {
 			model : 'CapsPay.model.setup.WcGroup',
-			autoLoad : false,
+			autoLoad : true,
 			autoDestroy : true,
 			proxy : {
 				type : 'ajax',
@@ -24,12 +24,12 @@ Ext.define('CapsPay.view.setup.wcgroup.WcGroupDetailModel', {
 			}
 		},
 		revenueGlAccountList : {
-			model : 'CapsPay.model.setup.WcGroup',
-			autoLoad : false,
+			model : 'CapsPay.model.eor.GLAccount',
+			autoLoad : true,
 			autoDestroy : true,
 			proxy : {
 				type : 'ajax',
-				url : 'wcGroupController/getRevenueGlAccountList',
+				url : 'commonController/getGLAccountList',
 				reader : {
 					type : 'json',
 					rootProperty : ''

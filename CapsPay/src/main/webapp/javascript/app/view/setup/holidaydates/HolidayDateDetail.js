@@ -1,5 +1,6 @@
 /**
  * Setup- holiday date detail view
+ * 
  * @author kshahu
  */
 
@@ -15,10 +16,10 @@ Ext.define('CapsPay.view.setup.holidaydates.HolidayDateDetail', {
 	viewModel : {
 		type : 'setupholidaydatedetailviewmodel'
 	},
-	//added property to get the grid object and form xtype dynamically
+	// added property to get the grid object and form xtype dynamically
 	gridReference : 'holidayDateGrid',
 	formReference : 'holidayDateForm',
-	//End
+	// End
 	layout : {
 		type : 'border',
 		align : 'stretch',
@@ -28,20 +29,21 @@ Ext.define('CapsPay.view.setup.holidaydates.HolidayDateDetail', {
 		region : 'center',
 		xtype : 'customgrid',
 		reference : 'holidayDateGrid',
-		//titleText : 'Holiday Dates',
+		// titleText : 'Holiday Dates',
 		tbar : [ {
 			xtype : 'combo',
 			fieldLabel : 'Year',
-			valueField : 'id',
-			displayField : 'yearName',
+			valueField : 'year',
+			displayField : 'year',
+			name : 'year',
 			emptyText : 'Select Year...',
 			reference : 'gridHolidayYearCmb',
 			queryMode : 'local',
 			width : '50%',
 			maxWidth : 200,
-			labelWidth:50,
+			labelWidth : 50,
 			listConfig : {
-				minWidth : 300
+				minWidth : 150
 			},
 			bind : {
 				store : '{holidayYearsList}'

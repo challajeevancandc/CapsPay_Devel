@@ -43,7 +43,7 @@ Ext.define('CapsPay.view.setup.wcgroup.WcGroupDetail', {
 			text : 'Wc Group',
 			minWidth : 200,
 			flex : 1,
-			dataIndex : 'wCGroup'
+			dataIndex : 'wcGroup'
 		}, {
 			text : 'Description',
 			minWidth : 350,
@@ -53,12 +53,12 @@ Ext.define('CapsPay.view.setup.wcgroup.WcGroupDetail', {
 			text : 'Rev Gl Acct',
 			minWidth : 200,
 			flex : 1,
-			dataIndex : 'revenueGlAcct'
+			dataIndex : 'revGlAcct'
 		}, {
 			text : 'Exp Ratio',
 			minWidth : 200,
 			flex : 1,
-			dataIndex : 'expenseRatio'
+			dataIndex : 'expRatio'
 		}, {
 			text : 'Is Ot Premium',
 			minWidth : 130,
@@ -103,7 +103,7 @@ Ext.define('CapsPay.view.setup.wcgroup.WcGroupDetail', {
 	}, {
 		xtype : 'setupwcgroupform',
 		region : 'south',
-		url : '',
+		url : 'wcGroupController/saveOrUpdateWcGroup',
 		flex : 1,
 		split : true,
 		collapsible : true,
