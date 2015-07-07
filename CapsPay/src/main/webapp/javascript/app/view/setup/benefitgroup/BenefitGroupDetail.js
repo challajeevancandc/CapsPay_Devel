@@ -147,7 +147,7 @@ Ext.define('CapsPay.view.setup.benefitgroup.BenefitGroupDetail',
 											minWidth : 130,
 											hidden : true,
 											// flex : 1,
-											dataIndex : 'updateDateTime'
+											dataIndex : 'updateDatetime'
 										}, {
 											text : 'Update Count',
 											minWidth : 130,
@@ -162,7 +162,7 @@ Ext.define('CapsPay.view.setup.benefitgroup.BenefitGroupDetail',
 							}, {
 								xtype : 'setupbenefitgroupform',
 								region : 'south',
-								url : '',
+								url : 'benefitGroupController/saveOrUpdateBenefitGroup',
 								flex : 1,
 								split : true,
 								collapsible : true,

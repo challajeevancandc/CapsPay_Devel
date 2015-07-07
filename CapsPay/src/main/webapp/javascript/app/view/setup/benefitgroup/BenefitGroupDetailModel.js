@@ -11,9 +11,9 @@ Ext.define('CapsPay.view.setup.benefitgroup.BenefitGroupDetailModel',
 					alias : 'viewmodel.setupbenefitgroupdetailviewmodel',
 					stores : {
 						/* Benefit Group store declaration */
-						setupOverHeadTypeList : {
+						setupBenefitGroupList : {
 							model : 'CapsPay.model.setup.BenefitGroup',
-							autoLoad : false,
+							autoLoad : true,
 							autoDestroy : true,
 							proxy : {
 								type : 'ajax',
