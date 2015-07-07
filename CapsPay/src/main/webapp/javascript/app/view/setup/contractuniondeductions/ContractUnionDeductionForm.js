@@ -4,7 +4,7 @@
  * @author kshahu
  */
 
-Ext.define('CapsPay.view.setup.contractuniondeductions.ContractUnionDeductionForm',
+Ext.define(	'CapsPay.view.setup.contractuniondeductions.ContractUnionDeductionForm',
 				{
 					extend : 'CapsPay.view.common.CustomForm',
 					requires : [ 'CapsPay.view.common.CustomForm',
@@ -13,24 +13,18 @@ Ext.define('CapsPay.view.setup.contractuniondeductions.ContractUnionDeductionFor
 					isDuplicateBtn : false,
 					autoScroll : true,
 					bodyPadding : 10,
+					layout : 'anchor',
 					defaults : {
 						xtype : 'customtextfield',
-						layout : 'anchor',
+						anchor : '100%',
 						labelWidth : 150
 					},
 					items : [
 					/* hidden field is used to save/update/delete the form */
 					{
 						fieldLabel : '',
-						anchor : '30%',
 						hidden : true,
 						name : 'id'
-					}, {
-						fieldLabel : 'IsDeleted',
-						hidden : true,
-						labelWidth : 180,
-						name : 'deleted',
-						anchor : '70%'
 					}, {
 						fieldLabel : 'UpdateCount',
 						hidden : true,
@@ -40,13 +34,16 @@ Ext.define('CapsPay.view.setup.contractuniondeductions.ContractUnionDeductionFor
 
 					{
 						xtype : 'fieldcontainer',
-						anchor : '100%',
 						layout : 'column',
+						defaults:{
+							maxWidth:300
+						},
 						items : [ {
 							columnWidth : .3,
 							xtype : 'container',
 							defaults : {
-								labelWidth : 150
+								labelWidth : 150,
+								maxWidth : 300
 							},
 							layout : {
 								type : 'vbox',
@@ -65,28 +62,28 @@ Ext.define('CapsPay.view.setup.contractuniondeductions.ContractUnionDeductionFor
 								name : 'deductionType'
 							}, {
 								xtype : 'datefield',
-								fieldLabel:'Effective Date',
+								fieldLabel : 'Effective Date',
 								name : 'effectiveDate'
 							}, {
 								xtype : 'checkbox',
 								fieldLabel : 'Is Active',
 								name : 'isActive'
 							}, {
-								xtype: 'combo',
+								xtype : 'combo',
 								fieldLabel : 'Calculate On',
-							    bind : {
-								    	store : '{calculateOnList}'
-							    },
-							    valueField : 'calculateOnValue',
-							    displayField : 'calculateOnDescription',
-							    queryMode : 'local',
-							    forceSelection : true,
-							    name:'calculateOn'
+								bind : {
+									store : '{calculateOnList}'
+								},
+								valueField : 'calculateOnValue',
+								displayField : 'calculateOnDescription',
+								queryMode : 'local',
+								forceSelection : true,
+								name : 'calculateOn'
 							}, {
 								xtype : 'combo',
 								fieldLabel : 'When to deduct',
 								bind : {
-							    	store : '{DeductionPayList}'
+									store : '{DeductionPayList}'
 								},
 								valueField : 'deductPayValue',
 								displayField : 'deductPayDescription',
@@ -112,11 +109,12 @@ Ext.define('CapsPay.view.setup.contractuniondeductions.ContractUnionDeductionFor
 								decimalPrecision : 2,
 								name : 'employerMatchAmount'
 							}, {
-								xtype:'textfield',
+								xtype : 'textfield',
 								fieldLabel : 'Bank Account',
 								name : 'bankAccount'
 							}, {
 								xtype : 'fieldcontainer',
+								fieldLabel : 'Vendor Number',
 								layout : {
 									type : 'hbox',
 									pack : 'start',
@@ -124,14 +122,17 @@ Ext.define('CapsPay.view.setup.contractuniondeductions.ContractUnionDeductionFor
 								},
 								items : [ {
 									xtype : 'textfield',
-									flex:1
+									name : 'vendorNumber',
+									flex : 1
 								}, {
 									xtype : 'button',
-									width:20,
-									iconCls : 'magnifier-icon'
-								} ],
-								fieldLabel : 'Vendor Number',
-								name : 'vendorNumber'
+									width : 20,
+									iconCls : 'magnifier-icon',
+									listeners : {
+										click : 'openVendorSearchWin'
+									}
+								} ]
+
 							} ]
 						}, {
 							columnWidth : .3,
@@ -144,6 +145,7 @@ Ext.define('CapsPay.view.setup.contractuniondeductions.ContractUnionDeductionFor
 							margin : '0 0 0 20',
 							defaults : {
 								labelWidth : 150,
+								maxWidth : 300,
 								anchor : '100%'
 							},
 							items : [ {
@@ -176,7 +178,7 @@ Ext.define('CapsPay.view.setup.contractuniondeductions.ContractUnionDeductionFor
 								xtype : 'combo',
 								fieldLabel : 'Calculate By',
 								bind : {
-							    	store : '{calculateByList}'
+									store : '{calculateByList}'
 								},
 								valueField : 'calculateByValue',
 								displayField : 'calculateByDescription',
@@ -216,7 +218,7 @@ Ext.define('CapsPay.view.setup.contractuniondeductions.ContractUnionDeductionFor
 								name : 'vendorName'
 							} ]
 						}, {
-							columnWidth : .3,
+							columnWidth : .4,
 							xtype : 'container',
 							layout : {
 								type : 'anchor',
@@ -226,6 +228,7 @@ Ext.define('CapsPay.view.setup.contractuniondeductions.ContractUnionDeductionFor
 							margin : '0 0 0 20',
 							defaults : {
 								labelWidth : 180,
+								maxWidth : 300,
 								anchor : '100%'
 							},
 							items : [ {
@@ -272,25 +275,19 @@ Ext.define('CapsPay.view.setup.contractuniondeductions.ContractUnionDeductionFor
 					{
 						xtype : 'container',
 						layout : 'hbox',
-//						padding : '5 5 0 0',
-//						anchor : '80%',
 						items : [ {
 							xtype : 'displayfield',
 							fieldLabel : 'Last updated By'
-						},
-						{
+						}, {
 							xtype : 'tbspacer',
 							width : 5
-						}, 
-						{
+						}, {
 							xtype : 'displayfield',
 							name : 'updateUser'
-						},
-						{
+						}, {
 							xtype : 'tbspacer',
 							width : 50
-						}, 
-						{
+						}, {
 							xtype : 'label',
 							text : ' @ '
 						}, {

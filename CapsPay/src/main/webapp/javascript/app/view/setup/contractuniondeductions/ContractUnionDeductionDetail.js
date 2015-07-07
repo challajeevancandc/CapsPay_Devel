@@ -18,10 +18,9 @@ Ext.define('CapsPay.view.setup.contractuniondeductions.ContractUnionDeductionDet
 					viewModel : {
 						type : 'setupcontractuniondeductionviewmodel'
 					},
-					// added property to get the grid object and form xtype
-					// dynamically
-					gridObjXtype : 'customgrid',
-					formObjXtype : 'contractuniondeductionform',
+					// added property to get the grid object and form dynamically
+					gridReference : 'contractUnionDeductionGrid',
+					formReference : 'contractUnionDeductionForm',
 					// End
 					layout : {
 						type : 'border',
@@ -31,8 +30,9 @@ Ext.define('CapsPay.view.setup.contractuniondeductions.ContractUnionDeductionDet
 					items : [
 							{
 								xtype : 'customgrid',
+								reference : 'contractUnionDeductionGrid',
 								// titleText : 'Contract-Unions',
-							/*	tbar : [
+								tbar : [
 										{
 											xtype : 'combo',
 											fieldLabel : 'Contract Name',
@@ -41,6 +41,7 @@ Ext.define('CapsPay.view.setup.contractuniondeductions.ContractUnionDeductionDet
 											emptyText : 'Select Contract...',
 											reference : 'gridContractUnionDeductionCmb',
 											queryMode : 'local',
+											maxWidth : 400,
 											width : '50%',
 											listConfig : {
 												minWidth : 300
@@ -52,59 +53,26 @@ Ext.define('CapsPay.view.setup.contractuniondeductions.ContractUnionDeductionDet
 												select : 'onContractSelect'
 											}
 
-										}, {
+										},
+										{
 											xtype : 'combo',
 											fieldLabel : 'Union Local',
-											bind:{
-												store:'{setupContractUnionLocals}'
+											margin : '0 10 0 10',
+											maxWidth : 180,
+											emptyText : 'Select...',
+											labelWidth:80,
+											bind : {
+												store : '{setupContractUnionLocals}'
 											},
-											valueField:'id',
-											displayField:'value',
-											queryMode:'local',
+											valueField : 'id',
+											displayField : 'value',
+											queryMode : 'local',
 											name : 'unionLocal',
 											width : '25%'
-										} ],*/
-										
-										dockedItems : [ {
-											xtype : 'toolbar',
-											dock : 'top',
-											layout : 'anchor',
-
-											items : [ {
-												xtype : 'combo',
-												fieldLabel : 'Contract Name',
-												valueField : 'id',
-												displayField : 'contractName',
-												emptyText : 'Select Contract...',
-												reference : 'gridContractUnionDeductionCmb',
-												queryMode : 'local',
-												width : '50%',
-												listConfig : {
-													minWidth : 300
-												},
-												bind : {
-													store : '{contractList}'
-												},
-												listeners : {
-													select : 'onContractSelect'
-												}
-
-											}, {
-												xtype : 'combo',
-												padding : '5 5 0 0',
-												fieldLabel : 'Union Local',
-												bind:{
-													store:'{setupContractUnionLocals}'
-												},
-												valueField:'id',
-												displayField:'value',
-												queryMode:'local',
-												name : 'unionLocal',
-												width : '25%'
-											} ]
+										}, {
+											xtype : 'tbseparator'
 										} ],
 
-								// gridSearchEnabled : false,
 								columns : [ {
 									xtype : 'rownumberer',
 									width : 40
@@ -157,10 +125,7 @@ Ext.define('CapsPay.view.setup.contractuniondeductions.ContractUnionDeductionDet
 									store : '{setupContractUnionDeductions}'
 								},
 								flex : 1,
-								split : true,
-								listeners : {
-									itemclick : 'onContractUnionDeductionSelect'
-								}
+								split : true
 							},
 							{
 								xtype : 'contractuniondeductionform',
@@ -171,7 +136,7 @@ Ext.define('CapsPay.view.setup.contractuniondeductions.ContractUnionDeductionDet
 								collapsible : true,
 								hideCollapseTool : true,
 								header : false,
-								reference : 'contractuniondeductionform'
+								reference : 'contractUnionDeductionForm'
 							}
 
 					]

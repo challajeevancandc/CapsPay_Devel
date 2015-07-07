@@ -11,6 +11,7 @@ Ext.define('CapsPay.view.setup.contractuniondeductions.ContractUnionDeductionDet
 	 * respective button click
 	 */
 	mixins : [ 'CapsPay.util.CommonToolbarFunction' ],
+	requires:['CapsPay.view.setup.contractuniondeductions.VendorSearchWin'],
 	alias : 'controller.setupcontractuniondeductionviewctrl',
 	onContractSelect : function(cmb, rec, eOpts) {
 		var store = this.getStore('setupContractUnionLocals');
@@ -27,6 +28,11 @@ Ext.define('CapsPay.view.setup.contractuniondeductions.ContractUnionDeductionDet
 			saveBtn.setDisabled(false);
 		}
 	},
+	openVendorSearchWin:function(btn){
+		//To Open the vendor search window
+		Ext.create('CapsPay.view.setup.contractuniondeductions.VendorSearchWin');
+	},
+	
 	initViewModel : function(viewModel) { //used this viewmodel initialization function to disable the save button when viewmodel is initializing
 		var saveBtn = Ext.ComponentQuery.query('button[text="Save"]', this
 				.getView())[0];
