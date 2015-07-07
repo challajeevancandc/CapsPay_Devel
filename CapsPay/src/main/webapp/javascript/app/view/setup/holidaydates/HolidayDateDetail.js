@@ -52,6 +52,8 @@ Ext.define('CapsPay.view.setup.holidaydates.HolidayDateDetail', {
 				select : 'onHolidayYearSelect'
 			}
 
+		},{
+			xtype : 'tbseparator'
 		} ],
 		columns : [ {
 			xtype : 'rownumberer',
@@ -122,6 +124,7 @@ Ext.define('CapsPay.view.setup.holidaydates.HolidayDateDetail', {
 		hideCollapseTool : true,
 		header : false,
 		isCopyBtn : false,
+		isCopyPrevYear : true,
 		reference : 'holidayDateForm'
 	}
 

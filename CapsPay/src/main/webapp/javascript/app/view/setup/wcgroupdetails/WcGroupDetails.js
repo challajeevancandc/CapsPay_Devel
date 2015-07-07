@@ -69,6 +69,8 @@ Ext.define('CapsPay.view.setup.wcgroupdetails.WcGroupDetails', {
 			listeners : {
 				select : 'onWcGroupStateSelect'
 			}
+		},{
+			xtype : 'tbseparator'
 		} ],
 		columns : [ {
 			xtype : 'rownumberer',
@@ -158,6 +160,8 @@ Ext.define('CapsPay.view.setup.wcgroupdetails.WcGroupDetails', {
 		hideCollapseTool : true,
 		header : false,
 		isCopyBtn : false,
+		isExportBtn : true,
+		isImportBtn : true,
 		reference : 'wcGroupDetailsForm'
 	}
 

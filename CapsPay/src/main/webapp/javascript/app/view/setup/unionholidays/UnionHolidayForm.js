@@ -54,9 +54,9 @@ Ext.define('CapsPay.view.setup.unionholidays.UnionHolidayForm', {
 		name : 'holidayName',
 		reference : 'holidayNameCmb',
 		anchor : '70%'
-//		listeners : {
-//			change : 'onHolidaySelect'
-//		}
+	// listeners : {
+	// change : 'onHolidaySelect'
+	// }
 	}, {
 		xtype : 'container',
 		layout : 'hbox',

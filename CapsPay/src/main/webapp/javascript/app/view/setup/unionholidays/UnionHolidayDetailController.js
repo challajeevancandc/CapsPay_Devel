@@ -4,14 +4,14 @@
  * */
 
 Ext.define('CapsPay.view.setup.unionholidays.UnionHolidayDetailController', {
-    extend: 'Ext.app.ViewController',
-    alias: 'controller.setupunionholidaydetailctrl',
-    /*this mixin provides the save/delete/update/clear/refresh functionality on respective button click*/
-    mixins:['CapsPay.util.CommonToolbarFunction'],
-    onHolidaySelect:function(field,newValue,oldValue){
-    	this.lookupReference('holidayNameCmb').setValue(field.getValue());
-    },
-    onContractSelect : function(cmb, rec, eOpts) {
+	extend : 'Ext.app.ViewController',
+	alias : 'controller.setupunionholidaydetailctrl',
+	/*this mixin provides the save/delete/update/clear/refresh functionality on respective button click*/
+	mixins : [ 'CapsPay.util.CommonToolbarFunction' ],
+	onHolidaySelect : function(field, newValue, oldValue) {
+		this.lookupReference('holidayNameCmb').setValue(field.getValue());
+	},
+	onContractSelect : function(cmb, rec, eOpts) {
 		var store = this.getStore('setupContractUnionLocals');
 		// reload records based upon id selection
 		Helper.getStoreRecordsBasedUponId(store, cmb);
@@ -19,9 +19,8 @@ Ext.define('CapsPay.view.setup.unionholidays.UnionHolidayDetailController', {
 				'gridContractUnionHolidayCmb').getValue();
 		// this.lookupReference('relatedContractId').setValue(selectedContractId);
 		// Searching the save button
-		var saveBtn = Ext.ComponentQuery.query(
-				'button[text="Save"]', cmb.up('tabpanel')
-						.getActiveTab())[0];
+		var saveBtn = Ext.ComponentQuery.query('button[text="Save"]', cmb.up(
+				'tabpanel').getActiveTab())[0];
 		if (saveBtn) {
 			// enabling save button
 			saveBtn.setDisabled(false);
@@ -31,11 +30,20 @@ Ext.define('CapsPay.view.setup.unionholidays.UnionHolidayDetailController', {
 	// button when
 	// viewmodel is
 	// initializing
-	initViewModel : function(viewModel) { 
-		var saveBtn = Ext.ComponentQuery.query(
-				'button[text="Save"]', this.getView())[0];
+	initViewModel : function(viewModel) {
+		var saveBtn = Ext.ComponentQuery.query('button[text="Save"]', this
+				.getView())[0];
 		if (saveBtn != undefined)
 			saveBtn.setDisabled(true);
+	},
+	onAddGrp1BtnClick : function(btn) {
+
+	},
+	onAddGrp2BtnClick : function(btn) {
+
+	},
+	onAddGrp3BtnClick : function(btn) {
+
 	}
 
 });

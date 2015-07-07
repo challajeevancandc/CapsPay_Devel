@@ -29,6 +29,7 @@ Ext.define('CapsPay.view.setup.costgroup.CostGroupDetail', {
 		xtype : 'customgrid',
 		reference : 'costGroupGrid',
 		titleText : 'Cost Group',
+	    enablePaging:{storeName : '{setupCostGroupList}'},
 		columns : [ {
 			xtype : 'rownumberer',
 			width : 40
@@ -87,7 +88,7 @@ Ext.define('CapsPay.view.setup.costgroup.CostGroupDetail', {
 		collapsible : true,
 		hideCollapseTool : true,
 		header : false,
-		isCopyBtn : false,
+		isCopyBtn : true,
 		reference : 'costGroupForm'
 	}
 

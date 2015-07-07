@@ -136,6 +136,9 @@ Ext.define('CapsPay.view.setup.unionholidays.UnionHolidayDetail', {
 		hideCollapseTool : true,
 		header : false,
 		isCopyBtn : false,
+		isAddGrp1 : true,
+		isAddGrp2 : true,
+		isAddGrp3 : true,
 		reference : 'unionHolidayForm'
 	}
 
