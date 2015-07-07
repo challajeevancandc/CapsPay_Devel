@@ -28,7 +28,7 @@ public class WcGroupController {
 			.getLogger(WcGroupController.class);
 
 	@Autowired
-	WcGroupService wcGroupService;
+	private WcGroupService wcGroupService;
 
 	/**
 	 * get all WcGroup list of setup section

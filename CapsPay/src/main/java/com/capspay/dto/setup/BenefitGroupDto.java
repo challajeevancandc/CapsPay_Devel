@@ -24,6 +24,7 @@ public class BenefitGroupDto implements Serializable {
 	private Integer updateCount = 0;
 	private Date updateDatetime;
 	private Long updateUser;
+	private Boolean success = false;
 
 	public Long getId() {
 		return id;
@@ -159,6 +160,14 @@ public class BenefitGroupDto implements Serializable {
 
 	public void setUpdateUser(Long updateUser) {
 		this.updateUser = updateUser;
+	}
+
+	public Boolean getSuccess() {
+		return success;
+	}
+
+	public void setSuccess(Boolean success) {
+		this.success = success;
 	}
 
 }
