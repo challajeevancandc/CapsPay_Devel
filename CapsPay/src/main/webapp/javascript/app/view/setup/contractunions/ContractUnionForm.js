@@ -12,16 +12,16 @@ Ext.define('CapsPay.view.setup.contractunions.ContractUnionForm', {
 	isDuplicateBtn : false,
 	autoScroll : true,
 	bodyPadding : 10,
+	layout : 'anchor',
 	defaults : {
 		xtype : 'customtextfield',
-		layout : 'anchor',
-		labelWidth : 150
+		labelWidth : 150,
+		anchor : '100%'
 	},
 	items : [
 	/* hidden field is used to save/update/delete the form */
 	{
 		fieldLabel : 'idunioncontract',
-		anchor : '30%',
 		hidden : true,
 		name : 'id'
 	}, {
@@ -33,13 +33,17 @@ Ext.define('CapsPay.view.setup.contractunions.ContractUnionForm', {
 
 	{
 		xtype : 'fieldcontainer',
-		anchor : '70%',
 		layout : 'column',
+		defaults : {
+			maxWidth : 400
+		},
 		items : [ {
 			columnWidth : .5,
 			xtype : 'container',
+			maxWidth : 300,
 			defaults : {
-				labelWidth : 100
+				labelWidth : 100,
+				maxWidth : 300
 			},
 			layout : {
 				type : 'vbox',
@@ -68,6 +72,7 @@ Ext.define('CapsPay.view.setup.contractunions.ContractUnionForm', {
 			margin : '0 0 0 20',
 			defaults : {
 				labelWidth : 200,
+				maxWidth : 400,
 				anchor : '100%'
 			},
 			items : [ {
@@ -99,7 +104,6 @@ Ext.define('CapsPay.view.setup.contractunions.ContractUnionForm', {
 		xtype : 'container',
 		layout : 'hbox',
 		padding : '5 5 0 0',
-		// anchor : '80%',
 		items : [ {
 			xtype : 'displayfield',
 			fieldLabel : 'Last updated By'

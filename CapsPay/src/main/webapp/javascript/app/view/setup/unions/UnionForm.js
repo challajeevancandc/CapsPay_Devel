@@ -12,17 +12,17 @@ Ext.define('CapsPay.view.setup.unions.UnionForm', {
 	isDuplicateBtn : false,
 	autoScroll : true,
 	bodyPadding : 10,
+	layout : 'anchor',
 	defaults : {
 		xtype : 'customtextfield',
-		layout : 'anchor',
-		labelWidth : 150
+		labelWidth : 150,
+		maxWidth : 600,
+		anchor : '100%'
 	},
 	items : [
 	/* hidden field is used to save/update/delete the form */
 	{
 		fieldLabel : 'idunionlocal',
-		anchor : '30%',
-		maxLength : 15,
 		hidden : true,
 		name : 'id'
 	}, {
@@ -33,59 +33,54 @@ Ext.define('CapsPay.view.setup.unions.UnionForm', {
 	/* end hidden field */
 	{
 		fieldLabel : 'Union Id',
-		anchor : '30%',
+		maxWidth : 350,
 		allowBlank : false,
 		maxLength : 20,
 		name : 'unionId'
 	}, {
+		xtype : 'customtextarea',
 		fieldLabel : 'Description',
-		anchor : '60%',
 		maxLength : 250,
 		allowBlank : false,
 		name : 'description'
 	}, {
 		fieldLabel : 'Parent Union',
-		anchor : '60%',
 		maxLength : 45,
 		name : 'parentUnion'
 	}, {
 		xtype : 'checkbox',
 		fieldLabel : 'Non-Union',
-		anchor : '60%',
 		inputValue : 1,
 		uncheckedValue : 0,
 		name : 'nonUnion'
 	}, {
 		xtype : 'checkbox',
 		fieldLabel : 'Allow Premium Overtime',
-		anchor : '60%',
 		inputValue : 1,
 		uncheckedValue : 0,
 		name : 'allowOtPremium'
 	}, {
 		fieldLabel : 'Address 1',
-		anchor : '60%',
 		maxLength : 45,
 		name : 'address1'
 	}, {
 		fieldLabel : 'Address 2',
-		anchor : '60%',
 		maxLength : 45,
 		name : 'address2'
 	}, {
 		fieldLabel : 'City',
-		anchor : '60%',
 		maxLength : 20,
 		name : 'city'
 	}, {
 		xtype : 'fieldcontainer',
-		anchor : '60%',
 		layout : 'column',
 		items : [ {
 			columnWidth : .5,
 			xtype : 'container',
 			defaults : {
-				labelWidth : 150
+				labelWidth : 150,
+				maxWidth : 400,
+				width : '100%'
 			},
 			layout : {
 				type : 'vbox',
@@ -97,6 +92,9 @@ Ext.define('CapsPay.view.setup.unions.UnionForm', {
 				fieldLabel : 'State',
 				bind : {
 					store : '{stateList}'
+				},
+				listConfig : {
+					minWidth : 300
 				},
 				valueField : 'state',
 				displayField : 'name',
@@ -122,6 +120,9 @@ Ext.define('CapsPay.view.setup.unions.UnionForm', {
 				bind : {
 					store : '{countryList}'
 				},
+				listConfig : {
+					minWidth : 300
+				},
 				valueField : 'iso',
 				displayField : 'name',
 				queryMode : 'local',
@@ -138,13 +139,13 @@ Ext.define('CapsPay.view.setup.unions.UnionForm', {
 			margin : '0 0 0 20',
 			defaults : {
 				labelWidth : 60,
+				maxWidth : 300,
 				anchor : '100%'
 			},
 			items : [ {
 				xtype : 'customtextfield',
 				fieldLabel : 'Phone 1',
 				maxLength : 20,
-				// width : '50%',
 				name : 'phone1'
 			}, {
 				xtype : 'customtextfield',
@@ -163,13 +164,11 @@ Ext.define('CapsPay.view.setup.unions.UnionForm', {
 		xtype : 'customtextfield',
 		fieldLabel : 'Email',
 		maxLength : 90,
-		anchor : '60%',
 		name : 'email'
 	}, {
 		xtype : 'container',
 		layout : 'hbox',
 		padding : '5 5 0 0',
-		// anchor : '80%',
 		items : [ {
 			xtype : 'displayfield',
 			fieldLabel : 'Last updated By'

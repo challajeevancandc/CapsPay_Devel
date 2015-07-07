@@ -28,7 +28,7 @@ Ext.define('CapsPay.view.setup.contractunions.ContractUnionDetail', {
 	items : [ {
 		xtype : 'customgrid',
 		reference : 'contractUnionGrid',
-		//titleText : 'Contract-Unions',
+		// titleText : 'Contract-Unions',
 		tbar : [ {
 			xtype : 'combo',
 			fieldLabel : 'Contract Name',
@@ -36,8 +36,9 @@ Ext.define('CapsPay.view.setup.contractunions.ContractUnionDetail', {
 			displayField : 'contractName',
 			emptyText : 'Select Contract...',
 			reference : 'gridContractUnionCmb',
-			queryMode:'local',
-			width : '50%',
+			queryMode : 'local',
+			width : '60%',
+			maxWidth : 400,
 			listConfig : {
 				minWidth : 300
 			},
@@ -48,6 +49,8 @@ Ext.define('CapsPay.view.setup.contractunions.ContractUnionDetail', {
 				select : 'onContractSelect'
 			}
 
+		}, {
+			xtype : 'tbseparator'
 		} ],
 
 		// gridSearchEnabled : false,
