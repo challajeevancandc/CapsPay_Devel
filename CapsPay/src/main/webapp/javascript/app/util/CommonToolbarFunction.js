@@ -14,6 +14,7 @@ Ext.define('CapsPay.util.CommonToolbarFunction', {
 	},
 	// Deleting the form
 	onDeleteBtnClick : function(btn) {
+		debugger;
 		this.currentForm = this.lookupReference(this.getView().formReference);
 		this.currentGrid = this.lookupReference(this.getView().gridReference);
 		var selectedRecord  = this.currentGrid.getSelectionModel().getSelection()[0].data;
@@ -28,10 +29,10 @@ Ext.define('CapsPay.util.CommonToolbarFunction', {
 	},
 	// Saving/Updating the form
 	onSaveBtnClick : function(btn) {
+		debugger;
 		this.currentForm = this.lookupReference(this.getView().formReference);
 		var formFieldValues = this.currentForm.getValues();
-		if (formFieldValues.id != null && formFieldValues.id != '') { // update the
-			// record
+		if (formFieldValues.id != null && formFieldValues.id != '') { // update the record
 			this.saveFormDetails(this
 					.lookupReference(this.getView().gridReference),
 					this.currentForm, formFieldValues, true);
@@ -220,6 +221,7 @@ Ext.define('CapsPay.util.CommonToolbarFunction', {
 	/*function is called to save/delete/update/duplicate the form */
 	submitFormDetails : function(operation, currentGrid, currentForm,
 			formValues) {
+		debugger;
 		var me = this;
 		//Validating form data
 		if (!currentForm.isValid()) {
