@@ -19,6 +19,10 @@ Ext.define('CapsPay.view.common.CustomForm', {
 	isCopyBtn : false,
 	isExportBtn : false,
 	isImportBtn : false,
+	isAddGrp1 : false,
+	isAddGrp2 : false,
+	isAddGrp3 : false,
+	isCopyPrevYear : false,
 	parentContainerOfToolBar : null,
 	initComponent : function() {
 		var me = this;
@@ -36,6 +40,34 @@ Ext.define('CapsPay.view.common.CustomForm', {
 				text : 'Save',
 				iconCls : 'save-icon',
 				handler : 'onSaveBtnClick'
+			});
+		}
+		if (me.isCopyPrevYear) {
+			tbarItems.push({
+				xtype : 'button',
+				text : 'Copy prev year',
+				handler : 'onCopyPrevYearBtnClick'
+			});
+		}
+		if (me.isAddGrp1) {
+			tbarItems.push({
+				xtype : 'button',
+				text : 'Add Grp 1',
+				handler : 'onAddGrp1BtnClick'
+			});
+		}
+		if (me.isAddGrp2) {
+			tbarItems.push({
+				xtype : 'button',
+				text : 'Add Grp 2',
+				handler : 'onAddGrp2BtnClick'
+			});
+		}
+		if (me.isAddGrp3) {
+			tbarItems.push({
+				xtype : 'button',
+				text : 'Add Grp 3',
+				handler : 'onAddGrp3BtnClick'
 			});
 		}
 		if (me.isDeleteBtn) {
