@@ -93,7 +93,7 @@
 	{'text':"EOR Maintenance",'leaf':true,'iconCls':"table-icon",'xtype':'eor-maintenancedetail'},
 	{'text':"Bank Account",'leaf':true,'iconCls':"table-icon",'xtype':'eor-suidetail'},
 	{'text':"Eor SUI",'leaf':true,'iconCls':"table-icon",'xtype':'eor-suidetail'},
-	{'text':"Billing SUI",'leaf':true,'iconCls':"table-icon",'xtype':''},
+	{'text':"Billing SUI",'leaf':true,'iconCls':"table-icon",'xtype':'eor-billingsuidetail'},
 	{'text':"GL Account",'leaf':true,'iconCls':"table-icon",'xtype':''},
 	{'text':"Tax Payments",'leaf':true,'iconCls':"table-icon",'xtype':''}
 	]
