@@ -90,12 +90,12 @@
 },
 {'text':"EOR",'iconCls':"content-icon","expanded":true,
 	'children':[
-	{'text':"EOR Maintenance",'leaf':true,'iconCls':"table-icon"},
-	{'text':"Bank Account",'leaf':true,'iconCls':"table-icon"},
-	{'text':"Eor SUI",'leaf':true,'iconCls':"table-icon"},
-	{'text':"Billing SUI",'leaf':true,'iconCls':"table-icon"},
-	{'text':"GL Account",'leaf':true,'iconCls':"table-icon"},
-	{'text':"Tax Payments",'leaf':true,'iconCls':"table-icon"}
+	{'text':"EOR Maintenance",'leaf':true,'iconCls':"table-icon",'xtype':'eor-maintenancedetail'},
+	{'text':"Bank Account",'leaf':true,'iconCls':"table-icon",'xtype':''},
+	{'text':"Eor SUI",'leaf':true,'iconCls':"table-icon",'xtype':''},
+	{'text':"Billing SUI",'leaf':true,'iconCls':"table-icon",'xtype':''},
+	{'text':"GL Account",'leaf':true,'iconCls':"table-icon",'xtype':''},
+	{'text':"Tax Payments",'leaf':true,'iconCls':"table-icon",'xtype':''}
 	]
 },
 {'text':"System",'iconCls':"content-icon","expanded":true,
