@@ -1,0 +1,13 @@
+Ext.define('CapsPay.store.CallingService',{
+	extends:'Ext.data.Store',
+	autoDestroy:true,
+	storeId:'callingService',
+	proxy:{
+		type:'ajax',
+		url:'',
+		reader:{
+			type:'json',
+			rootProperty:''
+		}
+	}
+});

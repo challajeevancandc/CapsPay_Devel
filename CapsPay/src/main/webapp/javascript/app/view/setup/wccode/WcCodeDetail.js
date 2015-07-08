@@ -59,7 +59,7 @@ Ext.define('CapsPay.view.setup.wccode.WcCodeDetail', {
 			minWidth : 130,
 			hidden : true,
 			flex : 1,
-			dataIndex : 'updateDateTime'
+			dataIndex : 'updateDatetime'
 		}, {
 			text : 'Update Count',
 			minWidth : 130,
