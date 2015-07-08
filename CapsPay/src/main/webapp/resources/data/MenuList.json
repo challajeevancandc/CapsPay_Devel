@@ -94,7 +94,7 @@
 	{'text':"Bank Account",'leaf':true,'iconCls':"table-icon",'xtype':'eor-suidetail'},
 	{'text':"Eor SUI",'leaf':true,'iconCls':"table-icon",'xtype':'eor-suidetail'},
 	{'text':"Billing SUI",'leaf':true,'iconCls':"table-icon",'xtype':'eor-billingsuidetail'},
-	{'text':"GL Account",'leaf':true,'iconCls':"table-icon",'xtype':''},
+	{'text':"GL Account",'leaf':true,'iconCls':"table-icon",'xtype':'eor-glaccountdetail'},
 	{'text':"Tax Payments",'leaf':true,'iconCls':"table-icon",'xtype':''}
 	]
 },
