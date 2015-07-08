@@ -45,11 +45,11 @@ Ext.define('CapsPay.view.setup.wcgroupdetails.WcGroupDetailsForm', {
 			xtype : 'combo',
 			fieldLabel : 'W/C Code',
 			forceSelection : true,
-			valueField : 'id',
-			displayField : 'value',
+			valueField : 'wcCode',
+			displayField : 'wcCode',
 			queryMode : 'local',
 			bind : {
-				store : '{wcCodeList}'
+				store : '{wCCodeList}'
 			},
 			maxWidth : 250,
 			width : '40%',

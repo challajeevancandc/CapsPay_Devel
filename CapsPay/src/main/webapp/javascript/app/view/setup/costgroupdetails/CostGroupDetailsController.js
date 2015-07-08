@@ -13,9 +13,36 @@ Ext.define('CapsPay.view.setup.costgroupdetails.CostGroupDetailsController', {
 	 */
 	mixins : [ 'CapsPay.util.CommonToolbarFunction' ],
 	requires : [ 'CapsPay.view.setup.costgroupdetails.CostCodeSearchWin' ],
+
+	// For cost group combo store
+	onCostGroupViewRender : function() {
+		var eorCmb = Ext.ComponentQuery.query('#eorListCmbId')[0];
+		var store = this.getStore('costGroupList');
+		// load cost group combo based on eor selection header combo
+		Helper.getStoreRecordsBasedUponId(store, eorCmb);
+	},
+	// For category type combo store
+	onCategoryTypeViewRender : function() {
+		debugger;
+		var eorCmb = Ext.ComponentQuery.query('#eorListCmbId')[0];
+		var store = this.getStore('categoryList');
+		// load cost group combo based on eor selection header combo
+		Helper.getStoreRecordsBasedUponId(store, eorCmb);
+	},
+	// For Overhead type combo store
+	onOverheadTypeViewRender : function() {
+		debugger;
+		var eorCmb = Ext.ComponentQuery.query('#eorListCmbId')[0];
+		var store = this.getStore('overheadTypeList');
+		// load cost group combo based on eor selection header combo
+		Helper.getStoreRecordsBasedUponId(store, eorCmb);
+	},
+
 	onCostGroupSelect : function(cmb, rec, eOpts) {
-		this.lookupReference('descriptionDspField').setValue(cmb.getValue());
-		this.lookupReference('accountTypeDspField').setValue(cmb.getValue());
+		this.lookupReference('descriptionDspField').setValue(
+				cmb.getSelectedRecord().get('description'));
+		this.lookupReference('accountTypeDspField').setValue(
+				cmb.getSelectedRecord().get('acctType'));
 	},
 	onCostCodeSearchBtnClick : function(btn) {
 

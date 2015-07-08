@@ -133,8 +133,8 @@ Ext.define('CapsPay.view.setup.costgroupdetails.OverheadTypeDetail', {
 			xtype : 'combo',
 			anchor : '100%',
 			maxWidth : 400,
-			valueField : 'id',
-			displayField : 'value',
+			valueField : 'overheadType',
+			displayField : 'overheadTypeDesc',
 			queryMode : 'local',
 			bind : {
 				store : '{overheadTypeList}'
@@ -179,5 +179,9 @@ Ext.define('CapsPay.view.setup.costgroupdetails.OverheadTypeDetail', {
 		} ]
 	}
 
-	]
+	],
+	
+	listeners:{
+		afterrender : 'onOverheadTypeViewRender'
+	}
 });

@@ -1,5 +1,6 @@
 /**
  * Admin's setup - w/c group details view
+ * 
  * @author kshahu
  */
 
@@ -15,10 +16,10 @@ Ext.define('CapsPay.view.setup.wcgroupdetails.WcGroupDetails', {
 	viewModel : {
 		type : 'setupwcgroupdetailsviewmodel'
 	},
-	//added property to get the grid object and form xtype dynamically
+	// added property to get the grid object and form xtype dynamically
 	gridReference : 'wcGroupDetailsGrid',
 	formReference : 'wcGroupDetailsForm',
-	//End
+	// End
 	layout : {
 		type : 'border',
 		align : 'stretch',
@@ -31,8 +32,9 @@ Ext.define('CapsPay.view.setup.wcgroupdetails.WcGroupDetails', {
 		tbar : [ {
 			xtype : 'combo',
 			fieldLabel : 'W/C Group',
-			valueField : 'id',
-			displayField : 'value',
+			valueField : 'wcGroup',
+			displayField : 'wcGroupDesc',
+			name:'wcGroup',
 			emptyText : 'Select Group...',
 			reference : 'gridWcGroupCmb',
 			queryMode : 'local',
@@ -40,20 +42,22 @@ Ext.define('CapsPay.view.setup.wcgroupdetails.WcGroupDetails', {
 			maxWidth : 350,
 			labelWidth : 100,
 			listConfig : {
-				minWidth : 300
+				minWidth : 400
 			},
 			bind : {
 				store : '{wCGroupList}'
-			},
-			listeners : {
-				select : 'onWcGroupSelect'
 			}
+		// ,
+		// listeners : {
+		// select : 'onWcGroupSelect'
+		// }
 
 		}, {
 			xtype : 'combo',
 			fieldLabel : 'State',
-			valueField : 'id',
-			displayField : 'value',
+			valueField : 'state',
+			displayField : 'name',
+			name:'state',
 			emptyText : 'Select State...',
 			reference : 'gridWcGroupStateCmb',
 			queryMode : 'local',
@@ -61,15 +65,16 @@ Ext.define('CapsPay.view.setup.wcgroupdetails.WcGroupDetails', {
 			maxWidth : 150,
 			labelWidth : 50,
 			listConfig : {
-				minWidth : 100
+				minWidth : 150
 			},
 			bind : {
-				store : '{wCGroupStateList}'
-			},
-			listeners : {
-				select : 'onWcGroupStateSelect'
+				store : '{stateList}'
 			}
-		},{
+//			,
+//			listeners : {
+//				select : 'onWcGroupStateSelect'
+//			}
+		}, {
 			xtype : 'tbseparator'
 		} ],
 		columns : [ {

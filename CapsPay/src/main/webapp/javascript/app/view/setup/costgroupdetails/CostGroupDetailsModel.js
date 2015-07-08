@@ -41,26 +41,14 @@ Ext.define('CapsPay.view.setup.costgroupdetails.CostGroupDetailsModel',
 								}
 							}
 						},
-						overheadTypeList : {
-							model : 'CapsPay.model.setup.CostGroupDetail',
-							autoLoad : false,
-							autoDestroy : true,
-							proxy : {
-								type : 'ajax',
-								url : 'costGroupOverheadTypeController/getOverheadTypeList',
-								reader : {
-									type : 'json',
-									rootProperty : ''
-								}
-							}
-						},
+						
 						categoryList : {
-							model : 'CapsPay.model.setup.CostGroupDetail',
-							autoLoad : false,
+							model : 'CapsPay.model.setup.CategoryType',
+							autoLoad : true,
 							autoDestroy : true,
 							proxy : {
 								type : 'ajax',
-								url : 'costGroupOverheadTypeController/getCategoryList',
+								url : 'commonController/getCategoryTypeList',
 								reader : {
 									type : 'json',
 									rootProperty : ''
@@ -68,12 +56,25 @@ Ext.define('CapsPay.view.setup.costgroupdetails.CostGroupDetailsModel',
 							}
 						},
 						costGroupList : {
-							model : 'CapsPay.model.setup.CostGroupDetail',
-							autoLoad : false,
+							model : 'CapsPay.model.setup.CostGroup',
+							autoLoad : true,
 							autoDestroy : true,
 							proxy : {
 								type : 'ajax',
-								url : 'costGroupOverheadTypeController/getCostGroupList',
+								url : 'commonController/getCostGroupList',
+								reader : {
+									type : 'json',
+									rootProperty : ''
+								}
+							}
+						},
+						overheadTypeList : {
+							model : 'CapsPay.model.setup.OverHeadType',
+							autoLoad : true,
+							autoDestroy : true,
+							proxy : {
+								type : 'ajax',
+								url : 'commonController/getOverheadTypeList',
 								reader : {
 									type : 'json',
 									rootProperty : ''

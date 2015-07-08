@@ -23,6 +23,7 @@ Ext.define('CapsPay.view.setup.wcgroup.WcGroupDetailModel', {
 				}
 			}
 		},
+		
 		revenueGlAccountList : {
 			model : 'CapsPay.model.eor.GLAccount',
 			autoLoad : true,
@@ -36,6 +37,7 @@ Ext.define('CapsPay.view.setup.wcgroup.WcGroupDetailModel', {
 				}
 			}
 		}
+		
 	/* declaration end */
 	}
 });

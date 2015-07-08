@@ -40,8 +40,8 @@ Ext.define('CapsPay.view.setup.costgroupdetails.CostGroupDetails', {
 			},
 			items : [ {
 				xtype : 'combo',
-				valueField : 'id',
-				displayField : 'value',
+				valueField : 'costGroup',
+				displayField : 'costGroup',
 				queryMode : 'local',
 				bind : {
 					store : '{costGroupList}'
@@ -70,9 +70,9 @@ Ext.define('CapsPay.view.setup.costgroupdetails.CostGroupDetails', {
 				maxWidth : 250,
 				labelWidth : 70,
 				margin : '0 0 0 10',
-				bind : {
-					store : '{categoryList}'
-				},
+//				bind : {
+//					store : '{categoryList}'
+//				},
 				name : 'category',
 				fieldLabel : 'Category'
 			}, {
@@ -109,5 +109,13 @@ Ext.define('CapsPay.view.setup.costgroupdetails.CostGroupDetails', {
 		} ]
 	}
 
-	]
-});
+	],
+	
+	listeners:{
+		afterrender : 'onCostGroupViewRender'
+	}
+}
+
+
+
+);

@@ -74,8 +74,8 @@ Ext.define('CapsPay.view.setup.deductiontypes.DeductionTypeForm', {
 				bind : {
 					store : '{deductionClassList}'
 				},
-				valueField : 'id',
-				displayField : 'value',
+				valueField : 'symmetryTaxId',
+				displayField : 'description',
 				queryMode : 'local',
 				allowBlank : false,
 				forceSelection : true,
@@ -94,23 +94,24 @@ Ext.define('CapsPay.view.setup.deductiontypes.DeductionTypeForm', {
 				fieldLabel : 'Calc On',
 				maxWidth : 300,
 				bind : {
-					store : '{calculatedOnList}'
+					store : '{calcOnList}'
 				},
-				valueField : 'id',
-				displayField : 'value',
+				valueField : 'calcOnValue',
+				displayField : 'calcOnDescription',
 				queryMode : 'local',
+				forceSelection : true,
 				name : 'calcOn'
 			}, {
 				xtype : 'combo',
 				fieldLabel : 'Calc By',
 				maxWidth : 400,
 				bind : {
-					store : '{calculatedByList}'
+					store : '{calcByList}'
 				},
 				allowBlank : false,
 				forceSelection : true,
-				valueField : 'id',
-				displayField : 'value',
+				valueField : 'calcByValue',
+				displayField : 'calcByDescription',
 				queryMode : 'local',
 				name : 'calcBy'
 			}, {
@@ -118,11 +119,12 @@ Ext.define('CapsPay.view.setup.deductiontypes.DeductionTypeForm', {
 				fieldLabel : 'Payable Account',
 				maxWidth : 500,
 				bind : {
-					store : '{payableAccountList}'
+					store : '{revenueGlAccountList}'
 				},
-				valueField : 'id',
-				displayField : 'value',
+				valueField : 'glAcct',
+				displayField : 'glAcctName',
 				queryMode : 'local',
+				forceSelection : true,
 				name : 'payableAccount'
 			} ]
 		}, {

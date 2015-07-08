@@ -41,17 +41,14 @@ Ext.define('CapsPay.view.setup.deductiontypes.DeductionTypeDetailModel', {
 				}
 			}
 		},
+		/*for deduction class combo*/
 		deductionClassList : {
-			model : 'CapsPay.model.setup.DeductionType',
+			model : 'CapsPay.model.common.DeductionClass',
 			autoLoad : true,
 			autoDestroy : true,
 			proxy : {
 				type : 'ajax',
-				url : 'deductionTypeController/getDeductionClassList',
-				actionMethods : {
-					read : 'GET'
-				},
-				jsonData : true,
+				url : 'commonController/getDeductionClassList',
 				reader : {
 					type : 'json',
 					rootProperty : ''
@@ -92,22 +89,43 @@ Ext.define('CapsPay.view.setup.deductiontypes.DeductionTypeDetailModel', {
 				}
 			}
 		},
-		payableAccountList : {
-			model : 'CapsPay.model.setup.DeductionType',
+		revenueGlAccountList : {
+			model : 'CapsPay.model.eor.GLAccount',
 			autoLoad : true,
 			autoDestroy : true,
 			proxy : {
 				type : 'ajax',
-				url : 'payableAccountController/getPayableAccountList',
-				actionMethods : {
-					read : 'GET'
-				},
-				jsonData : true,
+				url : 'commonController/getGLAccountList',
 				reader : {
 					type : 'json',
 					rootProperty : ''
 				}
 			}
+		},
+		//for Calculate On Combo list
+		calcOnList:{
+			fields: ['calcOnValue', 'calcOnDescription'],
+		    data : [
+		        {"calcOnValue":"G", "calcOnDescription":"Gross"},
+		        {"calcOnValue":"TG", "calcOnDescription":"Taxable Gross"},
+		        {"calcOnValue":"PG", "calcOnDescription":"Pensionable Gross"},
+		        {"calcOnValue":"SG", "calcOnDescription":"Scale Gross"},
+		        {"calcOnValue":"STG", "calcOnDescription":"Straight Time Gross"},
+		        {"calcOnValue":"STH", "calcOnDescription":"Straight Time Hours"},
+		        {"calcOnValue":"H", "calcOnDescription":"Hours"},
+		        {"calcOnValue":"D", "calcOnDescription":"Day"},
+		        {"calcOnValue":"F", "calcOnDescription":"Flat"}
+		        //...
+		    ]
+		},
+		//for Calculate By Combo list
+		calcByList:{
+			fields: ['calcByValue', 'calcByDescription'],
+		    data : [
+		        {"calcByValue":"F", "calcByDescription":"Flat rate calculation"},
+		        {"calcByValue":"P", "calcByDescription":"Calculation based on the given rate"}
+		        //...
+		    ]
 		}
 	/* declaration end */
 	}

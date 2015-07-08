@@ -145,8 +145,8 @@ Ext.define('CapsPay.view.setup.costgroupdetails.CostCodeDetail', {
 			xtype : 'combo',
 			anchor : '100%',
 			maxWidth : 400,
-			valueField : 'id',
-			displayField : 'value',
+			valueField : 'catType',
+			displayField : 'catTypeDes',
 			queryMode : 'local',
 			bind : {
 				store : '{categoryList}'
@@ -185,5 +185,8 @@ Ext.define('CapsPay.view.setup.costgroupdetails.CostCodeDetail', {
 		} ]
 	}
 
-	]
+	],
+	listeners:{
+		afterrender : 'onCategoryTypeViewRender'
+	}
 });

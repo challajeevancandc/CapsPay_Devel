@@ -67,8 +67,11 @@ Ext.define('CapsPay.view.setup.feetype.FeeTypeForm', {
 				bind : {
 					store : '{contractList}'
 				},
+				listConfig : {
+					minWidth : 350
+				},
 				valueField : 'id',
-				displayField : 'value',
+				displayField : 'contractName',
 				queryMode : 'local',
 				allowBlank : false,
 				forceSelection : true,
@@ -78,10 +81,13 @@ Ext.define('CapsPay.view.setup.feetype.FeeTypeForm', {
 				fieldLabel : 'Acct Code',
 				maxWidth : 300,
 				bind : {
-					store : '{accountCodeList}'
+					store : '{revenueGlAccountList}'
 				},
-				valueField : 'id',
-				displayField : 'value',
+				listConfig : {
+					minWidth : 350
+				},
+				valueField : 'glAcct',
+				displayField : 'glAcctName',
 				queryMode : 'local',
 				allowBlank : false,
 				forceSelection : true,
@@ -102,9 +108,10 @@ Ext.define('CapsPay.view.setup.feetype.FeeTypeForm', {
 				bind : {
 					store : '{onlyForUnionList}'
 				},
-				valueField : 'id',
-				displayField : 'value',
+				valueField : 'unionId',
+				displayField : 'unionId',
 				queryMode : 'local',
+				forceSelection : true,
 				name : 'onlyForUnion'
 			}, {
 				xtype : 'combo',
@@ -126,9 +133,10 @@ Ext.define('CapsPay.view.setup.feetype.FeeTypeForm', {
 				bind : {
 					store : '{overheadTypeList}'
 				},
-				valueField : 'id',
-				displayField : 'value',
+				valueField : 'overheadType',
+				displayField : 'overheadTypeDesc',
 				queryMode : 'local',
+				forceSelection : true,
 				name : 'overheadType'
 			}, {
 				xtype : 'combo',
@@ -137,9 +145,10 @@ Ext.define('CapsPay.view.setup.feetype.FeeTypeForm', {
 				bind : {
 					store : '{overheadTypeList}'
 				},
-				valueField : 'id',
-				displayField : 'value',
+				valueField : 'overheadType',
+				displayField : 'overheadTypeDesc',
 				queryMode : 'local',
+				forceSelection : true,
 				name : 'overheadTypeCc'
 			}, {
 				xtype : 'combo',
@@ -148,9 +157,10 @@ Ext.define('CapsPay.view.setup.feetype.FeeTypeForm', {
 				bind : {
 					store : '{overheadTypeList}'
 				},
-				valueField : 'id',
-				displayField : 'value',
+				valueField : 'overheadType',
+				displayField : 'overheadTypeDesc',
 				queryMode : 'local',
+				forceSelection : true,
 				name : 'overheadTypeUf'
 			}, {
 				xtype : 'combo',
@@ -162,6 +172,7 @@ Ext.define('CapsPay.view.setup.feetype.FeeTypeForm', {
 				valueField : 'id',
 				displayField : 'value',
 				queryMode : 'local',
+				forceSelection : true,
 				name : 'status'
 			}, {
 				xtype : 'combo',
@@ -173,6 +184,7 @@ Ext.define('CapsPay.view.setup.feetype.FeeTypeForm', {
 				valueField : 'id',
 				displayField : 'value',
 				queryMode : 'local',
+				forceSelection : true,
 				name : 'employeeType'
 			}, {
 				xtype : 'checkbox',

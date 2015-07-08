@@ -41,8 +41,8 @@ Ext.define('CapsPay.view.setup.deductionlimits.DeductionLimitForm', {
 		allowBlank : false,
 		anchor : '70%',
 		maxWidth : 400,
-		valueField : 'id',
-		displayField : 'value',
+		valueField : 'symmetryTaxId',
+		displayField : 'description',
 		queryMode : 'local',
 		bind : {
 			store : '{deductionClassList}'

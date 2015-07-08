@@ -54,6 +54,13 @@ Ext.define('CapsPay.model.setup.WcGroup', {
 							record.data.updateDatetime), Helper
 							.getDefaultDateTimeFormat());
 				}
+			},{
+				name : 'wcGroupDesc',
+				type : 'string',
+				convert : function(v, record) {
+					return record.get('wcGroup') + ' - '
+							+ record.get('description')
+				}
 			} ]
 
 });

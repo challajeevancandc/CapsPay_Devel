@@ -6,7 +6,8 @@
  */
 Ext.define('CapsPay.view.setup.deductionlimits.DeductionLimitDetailModel', {
 	extend : 'Ext.app.ViewModel',
-	requires : [ 'CapsPay.model.setup.DeductionLimit' ],
+	requires : [ 'CapsPay.model.setup.DeductionLimit',
+			'CapsPay.model.common.DeductionClass' ],
 	alias : 'viewmodel.setupdeductionlimitdetailviewmodel',
 	stores : {
 		/* Deduction Limit store declaration */
@@ -17,6 +18,20 @@ Ext.define('CapsPay.view.setup.deductionlimits.DeductionLimitDetailModel', {
 			proxy : {
 				type : 'ajax',
 				url : 'deductionLimitController/getDeductionLimitList',
+				reader : {
+					type : 'json',
+					rootProperty : ''
+				}
+			}
+		},
+		/*for deduction class combo*/
+		deductionClassList : {
+			model : 'CapsPay.model.common.DeductionClass',
+			autoLoad : true,
+			autoDestroy : true,
+			proxy : {
+				type : 'ajax',
+				url : 'commonController/getDeductionClassList',
 				reader : {
 					type : 'json',
 					rootProperty : ''

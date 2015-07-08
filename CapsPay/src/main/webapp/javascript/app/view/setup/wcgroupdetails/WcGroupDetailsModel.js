@@ -24,25 +24,25 @@ Ext.define('CapsPay.view.setup.wcgroupdetails.WcGroupDetailsModel', {
 			}
 		},
 		wCGroupList : {
-			model : 'CapsPay.model.setup.WcGroupDetail',
-			autoLoad : false,
+			model : 'CapsPay.model.setup.WcGroup',
+			autoLoad : true,
 			autoDestroy : true,
 			proxy : {
 				type : 'ajax',
-				url : 'wcGroupDetailController/getWcGroupList',
+				url : 'commonController/getWcGroupList',
 				reader : {
 					type : 'json',
 					rootProperty : ''
 				}
 			}
 		},
-		wCGroupStateList : {
-			model : 'CapsPay.model.setup.WcGroupDetail',
-			autoLoad : false,
+		wCCodeList : {
+			model : 'CapsPay.model.setup.WcCode',
+			autoLoad : true,
 			autoDestroy : true,
 			proxy : {
 				type : 'ajax',
-				url : 'wcGroupDetailController/getWcGroupStateList',
+				url : 'commonController/getWcCodeList',
 				reader : {
 					type : 'json',
 					rootProperty : ''

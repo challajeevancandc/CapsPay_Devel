@@ -102,44 +102,12 @@ Ext.define('CapsPay.view.setup.feetype.FeeTypeDetailModel', {
 			} ]
 		},
 		onlyForUnionList : {
-			model : 'CapsPay.model.setup.FeeType',
+			model : 'CapsPay.model.setup.Union',
 			autoLoad : true,
 			autoDestroy : true,
 			proxy : {
 				type : 'ajax',
-				url : 'feeTypeController/getOnlyForUnionList',
-				actionMethods : {
-					read : 'GET'
-				},
-				reader : {
-					type : 'json',
-					rootProperty : ''
-				}
-			}
-		},
-		accountCodeList : {
-			model : 'CapsPay.model.setup.FeeType',
-			autoLoad : true,
-			autoDestroy : true,
-			proxy : {
-				type : 'ajax',
-				url : 'feeTypeController/getAccountCodeList',
-				actionMethods : {
-					read : 'GET'
-				},
-				reader : {
-					type : 'json',
-					rootProperty : ''
-				}
-			}
-		},
-		contractList : {
-			model : 'CapsPay.model.setup.FeeType',
-			autoLoad : true,
-			autoDestroy : true,
-			proxy : {
-				type : 'ajax',
-				url : 'feeTypeController/getAccountCodeList',
+				url : 'commonController/getUnionList',
 				actionMethods : {
 					read : 'GET'
 				},
@@ -150,15 +118,25 @@ Ext.define('CapsPay.view.setup.feetype.FeeTypeDetailModel', {
 			}
 		},
 		overheadTypeList : {
-			model : 'CapsPay.model.setup.FeeType',
+			model : 'CapsPay.model.setup.OverHeadType',
 			autoLoad : true,
 			autoDestroy : true,
 			proxy : {
 				type : 'ajax',
-				url : 'feeTypeController/getOverheadTypeList',
-				actionMethods : {
-					read : 'GET'
-				},
+				url : 'commonController/getOverheadTypeList',
+				reader : {
+					type : 'json',
+					rootProperty : ''
+				}
+			}
+		},
+		revenueGlAccountList : {
+			model : 'CapsPay.model.eor.GLAccount',
+			autoLoad : true,
+			autoDestroy : true,
+			proxy : {
+				type : 'ajax',
+				url : 'commonController/getGLAccountList',
 				reader : {
 					type : 'json',
 					rootProperty : ''

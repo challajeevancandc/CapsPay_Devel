@@ -24,6 +24,13 @@ Ext.define('CapsPay.model.setup.CategoryType', {
     	type: 'date', convert:function(v,record){
     		return Ext.util.Format.date(new Date(record.data.updateDatetime),Helper.getDefaultDateTimeFormat());
            }
-    } ]
+    },{
+		name : 'catTypeDes',
+		type : 'string',
+		convert : function(v, record) {
+			return record.get('catType') + ' - '
+					+ record.get('description')
+		}
+	} ]
 
 });
