@@ -14,11 +14,18 @@ import org.springframework.stereotype.Repository;
 
 import com.capspay.dao.common.CommonDao;
 import com.capspay.model.common.Country;
+import com.capspay.model.common.DeductionClass;
 import com.capspay.model.common.State;
 import com.capspay.model.eor.GLAccount;
 import com.capspay.model.setup.BenefitGroup;
+import com.capspay.model.setup.CategoryType;
 import com.capspay.model.setup.Contract;
+import com.capspay.model.setup.CostGroup;
 import com.capspay.model.setup.Office;
+import com.capspay.model.setup.OverheadType;
+import com.capspay.model.setup.Union;
+import com.capspay.model.setup.WcCode;
+import com.capspay.model.setup.WcGroup;
 import com.capspay.model.system.HireLocation;
 import com.capspay.model.system.HolidayDefinition;
 import com.capspay.model.system.Location;
@@ -337,16 +344,15 @@ public class CommonDaoImpl implements CommonDao {
 		// projectionList.add(Projections.property("id"));
 		projectionList.add(Projections.property("glAcct"));
 		projectionList.add(Projections.property("description"));
-		
+
 		List glAccountList = this.sessionFactory.getCurrentSession()
 				.createCriteria(GLAccount.class)
 				.setProjection(Projections.distinct(projectionList))
 				.add(Restrictions.ne("deleted", 1))
 				.addOrder(Order.asc("glAcct"))
-				.addOrder(Order.asc("description"))
-				.setFirstResult(0).setMaxResults(50)
-				.list();
-		
+				.addOrder(Order.asc("description")).setFirstResult(0)
+				.setMaxResults(50).list();
+
 		Iterator it = glAccountList.iterator();
 		while (it.hasNext()) {
 			Object[] glAccountObj = (Object[]) it.next();
@@ -355,7 +361,220 @@ public class CommonDaoImpl implements CommonDao {
 
 		return glAccountArray;
 	}
-	
+
+	/**
+	 * to get the all CostGroup combo list based on eor id
+	 * 
+	 * @author svangara
+	 */
+
+	@Override
+	@SuppressWarnings("unchecked")
+	public List<Object[]> getCostGroupList(Long ideor, String filterParam) {
+		ArrayList<Object[]> costGroupArray = new ArrayList<Object[]>();
+		List costGroupList = this.sessionFactory
+				.getCurrentSession()
+				.createCriteria(CostGroup.class)
+				.setProjection(
+						Projections.projectionList()
+								.add(Projections.property("id"))
+								.add(Projections.property("costGroup"))
+								.add(Projections.property("description"))
+								.add(Projections.property("acctType")))
+				.add(Restrictions.eq("ideor", ideor))
+				.add(Restrictions.ne("deleted", 1))
+				.addOrder(Order.asc("costGroup")).list();
+		Iterator it = costGroupList.iterator();
+		while (it.hasNext()) {
+			Object[] costGroupObj = (Object[]) it.next();
+			costGroupArray.add(costGroupObj);
+		}
+
+		return costGroupArray;
+	}
+
+	/**
+	 * to get the all CategoryType combo list based on eor id
+	 * 
+	 * @author svangara
+	 */
+
+	@Override
+	@SuppressWarnings("unchecked")
+	public List<Object[]> getCategoryTypeList(Long ideor, String filterParam) {
+		ArrayList<Object[]> categoryTypeArray = new ArrayList<Object[]>();
+		List categoryTypeList = this.sessionFactory
+				.getCurrentSession()
+				.createCriteria(CategoryType.class)
+				.setProjection(
+						Projections.projectionList()
+								.add(Projections.property("id"))
+								.add(Projections.property("catType"))
+								.add(Projections.property("description")))
+				.add(Restrictions.eq("ideor", ideor))
+				.add(Restrictions.ne("deleted", 1))
+				.addOrder(Order.asc("catType"))
+				.addOrder(Order.asc("description")).list();
+		Iterator it = categoryTypeList.iterator();
+		while (it.hasNext()) {
+			Object[] categoryTypeObj = (Object[]) it.next();
+			categoryTypeArray.add(categoryTypeObj);
+		}
+
+		return categoryTypeArray;
+	}
+
+	/**
+	 * to get the all OverheadType combo list based on eor id
+	 * 
+	 * @author svangara
+	 */
+
+	@Override
+	@SuppressWarnings("unchecked")
+	public List<Object[]> getOverheadTypeList(Long ideor, String filterParam) {
+		ArrayList<Object[]> overheadTypeArray = new ArrayList<Object[]>();
+		List overheadTypeList = this.sessionFactory
+				.getCurrentSession()
+				.createCriteria(OverheadType.class)
+				.setProjection(
+						Projections.projectionList()
+								.add(Projections.property("id"))
+								.add(Projections.property("overheadType"))
+								.add(Projections.property("description")))
+				.add(Restrictions.eq("ideor", ideor))
+				.add(Restrictions.ne("deleted", 1))
+				.addOrder(Order.asc("overheadType")).list();
+		Iterator it = overheadTypeList.iterator();
+		while (it.hasNext()) {
+			Object[] overheadTypeObj = (Object[]) it.next();
+			overheadTypeArray.add(overheadTypeObj);
+		}
+
+		return overheadTypeArray;
+	}
+
+	/**
+	 * to get the all WcGroup combo list
+	 * 
+	 * @author svangara
+	 */
+
+	@Override
+	@SuppressWarnings("unchecked")
+	public List<Object[]> getWcGroupList(String filterParam) {
+		ArrayList<Object[]> wcGroupArray = new ArrayList<Object[]>();
+		List wcGroupList = this.sessionFactory
+				.getCurrentSession()
+				.createCriteria(WcGroup.class)
+				.setProjection(
+						Projections.projectionList()
+								.add(Projections.property("id"))
+								.add(Projections.property("wcGroup"))
+								.add(Projections.property("description"))
+								.add(Projections.property("isExcludeCorp")))
+				.add(Restrictions.ne("deleted", 1))
+				.addOrder(Order.asc("wcGroup")).list();
+		Iterator it = wcGroupList.iterator();
+		while (it.hasNext()) {
+			Object[] wcGroupObj = (Object[]) it.next();
+			wcGroupArray.add(wcGroupObj);
+		}
+
+		return wcGroupArray;
+	}
+
+	/**
+	 * to get the all WcCode combo list
+	 * 
+	 * @author svangara
+	 */
+
+	@Override
+	@SuppressWarnings("unchecked")
+	public List<Object[]> getWcCodeList(String filterParam) {
+		ArrayList<Object[]> wcCodeArray = new ArrayList<Object[]>();
+		List wcCodeList = this.sessionFactory
+				.getCurrentSession()
+				.createCriteria(WcCode.class)
+				.setProjection(
+						Projections.projectionList()
+								.add(Projections.property("id"))
+								.add(Projections.property("wcCode"))
+								.add(Projections.property("description")))
+				.add(Restrictions.ne("deleted", 1))
+				.addOrder(Order.asc("wcCode"))
+				.addOrder(Order.asc("description")).list();
+		Iterator it = wcCodeList.iterator();
+		while (it.hasNext()) {
+			Object[] wcCodeObj = (Object[]) it.next();
+			wcCodeArray.add(wcCodeObj);
+		}
+
+		return wcCodeArray;
+	}
+
+	/**
+	 * to get the all Union combo list
+	 * 
+	 * @author svangara
+	 */
+
+	@Override
+	@SuppressWarnings("unchecked")
+	public List<Object[]> getUnionList(String filterParam) {
+		ArrayList<Object[]> unionArray = new ArrayList<Object[]>();
+		List unionList = this.sessionFactory
+				.getCurrentSession()
+				.createCriteria(Union.class)
+				.setProjection(
+						Projections.projectionList()
+								.add(Projections.property("id"))
+								.add(Projections.property("unionId"))
+								.add(Projections.property("description"))
+								.add(Projections.property("parentUnion")))
+				.add(Restrictions.ne("deleted", 1))
+				.addOrder(Order.asc("unionId")).list();
+		Iterator it = unionList.iterator();
+		while (it.hasNext()) {
+			Object[] unionObj = (Object[]) it.next();
+			unionArray.add(unionObj);
+		}
+
+		return unionArray;
+	}
+
+	/**
+	 * to get the all DeductionClass combo list
+	 * 
+	 * @author svangara
+	 */
+
+	@Override
+	@SuppressWarnings("unchecked")
+	public List<Object[]> getDeductionClassList(String filterParam) {
+		ArrayList<Object[]> deductionClassArray = new ArrayList<Object[]>();
+		List deductionClassList = this.sessionFactory
+				.getCurrentSession()
+				.createCriteria(DeductionClass.class)
+				.setProjection(
+						Projections.projectionList()
+								.add(Projections.property("id"))
+								.add(Projections.property("symmetryTaxId"))
+								.add(Projections.property("description")))
+				.add(Restrictions.ne("deleted", 1))
+				.addOrder(Order.asc("description"))
+				.addOrder(Order.asc("symmetryTaxId")).addOrder(Order.asc("id"))
+				.list();
+		Iterator it = deductionClassList.iterator();
+		while (it.hasNext()) {
+			Object[] deductionClassObj = (Object[]) it.next();
+			deductionClassArray.add(deductionClassObj);
+		}
+
+		return deductionClassArray;
+	}
+
 	public void setSessionFactory(SessionFactory sessionFactory) {
 		this.sessionFactory = sessionFactory;
 	}

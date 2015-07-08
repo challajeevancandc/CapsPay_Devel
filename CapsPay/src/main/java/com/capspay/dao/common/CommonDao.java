@@ -20,10 +20,24 @@ public interface CommonDao {
 	List<Object[]> getOfficeList(String filterParam);
 
 	List<Object[]> getWorkStatusListByDistinctStatus(String filterParam);
-	
+
 	List<Object[]> getBenefitGroupList(String filterParam);
-	
+
 	List<Object[]> getHolidayList(String filterParam);
-	
+
 	List<Object[]> getGLAccountList(String filterParam);
+
+	List<Object[]> getCostGroupList(Long ideor, String filterParam);
+
+	List<Object[]> getCategoryTypeList(Long ideor, String filterParam);
+
+	List<Object[]> getOverheadTypeList(Long ideor, String filterParam);
+	
+	List<Object[]> getWcGroupList(String filterParam);
+	
+	List<Object[]> getWcCodeList(String filterParam);
+	
+	List<Object[]> getUnionList(String filterParam);
+	
+	List<Object[]> getDeductionClassList(String filterParam);
 }

@@ -11,13 +11,20 @@ import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.capspay.dto.combo.BenefitGroupComboDto;
+import com.capspay.dto.combo.CategoryTypeComboDto;
 import com.capspay.dto.combo.ContractComboDto;
+import com.capspay.dto.combo.CostGroupComboDto;
+import com.capspay.dto.combo.DeductionClassComboDto;
 import com.capspay.dto.combo.GLAccountComboDto;
 import com.capspay.dto.combo.HireLocationComboDto;
 import com.capspay.dto.combo.HolidayDefinitionComboDto;
 import com.capspay.dto.combo.LocationComboDto;
 import com.capspay.dto.combo.LookupComboDto;
 import com.capspay.dto.combo.OfficeComboDto;
+import com.capspay.dto.combo.OverheadTypeComboDto;
+import com.capspay.dto.combo.UnionComboDto;
+import com.capspay.dto.combo.WcCodeComboDto;
+import com.capspay.dto.combo.WcGroupComboDto;
 import com.capspay.dto.combo.WorkStatusComboDto;
 import com.capspay.dto.common.CountryDto;
 import com.capspay.dto.common.StateDto;
@@ -277,10 +284,11 @@ public class CommonController {
 	public @ResponseBody
 	List<BenefitGroupComboDto> getBenefitGroupList(String filterParam) {
 		logger.info("CommonController -> getOfficeList");
-		List<BenefitGroupComboDto> benefitGroupComboDtos = this.commonService.getBenefitGroupList(filterParam);
+		List<BenefitGroupComboDto> benefitGroupComboDtos = this.commonService
+				.getBenefitGroupList(filterParam);
 		return benefitGroupComboDtos;
 	}
-	
+
 	/**
 	 * this return all HolidayDefinition list
 	 * 
@@ -292,10 +300,11 @@ public class CommonController {
 	public @ResponseBody
 	List<HolidayDefinitionComboDto> getHolidayList(String filterParam) {
 		logger.info("CommonController -> getHolidayList");
-		List<HolidayDefinitionComboDto> holidayDefinitionComboDtos = this.commonService.getHolidayList(filterParam);
+		List<HolidayDefinitionComboDto> holidayDefinitionComboDtos = this.commonService
+				.getHolidayList(filterParam);
 		return holidayDefinitionComboDtos;
 	}
-	
+
 	/**
 	 * this return all glAccount
 	 * 
@@ -305,11 +314,117 @@ public class CommonController {
 
 	@RequestMapping(value = "/commonController/getGLAccountList", method = RequestMethod.GET)
 	public @ResponseBody
-	List<GLAccountComboDto> getGLAccountList(
-			String filterParam) {
+	List<GLAccountComboDto> getGLAccountList(String filterParam) {
 		logger.info("CommonController -> getGLAccountList");
-		List<GLAccountComboDto> glAccountComboDtoList = this.commonService.getGLAccountList(filterParam);
+		List<GLAccountComboDto> glAccountComboDtoList = this.commonService
+				.getGLAccountList(filterParam);
 		return glAccountComboDtoList;
+	}
+
+	/**
+	 * this return all CostGroup based on eor id
+	 * 
+	 * @author svangara
+	 * @return
+	 */
+
+	@RequestMapping(value = "/commonController/getCostGroupList", method = RequestMethod.GET)
+	public @ResponseBody
+	List<CostGroupComboDto> getCostGroupList(Long id, String filterParam) {
+		logger.info("CommonController -> getCostGroupList");
+		List<CostGroupComboDto> costGroupComboDtoList = this.commonService
+				.getCostGroupList(id, filterParam);
+		return costGroupComboDtoList;
+	}
+	
+	/**
+	 * this return all CategoryType based on eor id
+	 * 
+	 * @author svangara
+	 * @return
+	 */
+
+	@RequestMapping(value = "/commonController/getCategoryTypeList", method = RequestMethod.GET)
+	public @ResponseBody
+	List<CategoryTypeComboDto> getCategoryTypeList(Long id, String filterParam) {
+		logger.info("CommonController -> getCategoryTypeList");
+		List<CategoryTypeComboDto> categoryTypeComboDtoList = this.commonService.getCategoryTypeList(id, filterParam);
+		return categoryTypeComboDtoList;
+	}
+
+	/**
+	 * this return all OverheadType based on eor id
+	 * 
+	 * @author svangara
+	 * @return
+	 */
+
+	@RequestMapping(value = "/commonController/getOverheadTypeList", method = RequestMethod.GET)
+	public @ResponseBody
+	List<OverheadTypeComboDto> getOverheadTypeList(Long id, String filterParam) {
+		logger.info("CommonController -> getOverheadTypeList");
+		List<OverheadTypeComboDto> overheadTypeComboDtoList = this.commonService.getOverheadTypeList(id, filterParam);
+		return overheadTypeComboDtoList;
+	}
+	
+	/**
+	 * this return all WcGroup
+	 * 
+	 * @author svangara
+	 * @return
+	 */
+
+	@RequestMapping(value = "/commonController/getWcGroupList", method = RequestMethod.GET)
+	public @ResponseBody
+	List<WcGroupComboDto> getWcGroupList(String filterParam) {
+		logger.info("CommonController -> getWcGroupList");
+		List<WcGroupComboDto> wcGroupComboDtoList = this.commonService.getWcGroupList(filterParam);
+		return wcGroupComboDtoList;
+	}
+	
+	/**
+	 * this return all WcCode
+	 * 
+	 * @author svangara
+	 * @return
+	 */
+
+	@RequestMapping(value = "/commonController/getWcCodeList", method = RequestMethod.GET)
+	public @ResponseBody
+	List<WcCodeComboDto> getWcCodeList(String filterParam) {
+		logger.info("CommonController -> getWcCodeList");
+		List<WcCodeComboDto> wcCodeComboDtoList = this.commonService.getWcCodeList(filterParam);
+		return wcCodeComboDtoList;
+	}
+	
+	/**
+	 * this return all Union
+	 * 
+	 * @author svangara
+	 * @return
+	 */
+
+	@RequestMapping(value = "/commonController/getUnionList", method = RequestMethod.GET)
+	public @ResponseBody
+	List<UnionComboDto> getUnionList(String filterParam) {
+		logger.info("CommonController -> getUnionList");
+		List<UnionComboDto> unionComboDtoList = this.commonService.getUnionList(filterParam);
+		return unionComboDtoList;
+	}
+	
+	/**
+	 * this return all DeductionClass
+	 * 
+	 * @author svangara
+	 * @return
+	 */
+
+	@RequestMapping(value = "/commonController/getDeductionClassList", method = RequestMethod.GET)
+	public @ResponseBody
+	List<DeductionClassComboDto> getDeductionClassList(String filterParam) {
+		logger.info("CommonController -> getDeductionClassList");
+		List<DeductionClassComboDto> deductionClassComboDtoList = this.commonService.getDeductionClassList(filterParam);
+		return deductionClassComboDtoList;
 	}
 	
 	public void setCommonService(CommonService commonService) {

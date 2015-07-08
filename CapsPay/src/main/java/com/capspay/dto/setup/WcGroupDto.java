@@ -21,6 +21,7 @@ public class WcGroupDto implements Serializable {
 	private Integer updateCount = 0;
 	private Date updateDatetime;
 	private Long updateUser;
+	private String wcGroupDesc;
 	private Boolean success = false;
 
 	public Long getId() {
@@ -133,6 +134,14 @@ public class WcGroupDto implements Serializable {
 
 	public void setUpdateUser(Long updateUser) {
 		this.updateUser = updateUser;
+	}
+
+	public String getWcGroupDesc() {
+		return wcGroupDesc;
+	}
+
+	public void setWcGroupDesc(String wcGroupDesc) {
+		this.wcGroupDesc = wcGroupDesc;
 	}
 
 	public Boolean getSuccess() {
