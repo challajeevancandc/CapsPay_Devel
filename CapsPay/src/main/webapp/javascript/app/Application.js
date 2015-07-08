@@ -28,7 +28,7 @@ Ext.define('CapsPay.Application', {
               'CapsPay.view.common.CustomTextField',
               'CapsPay.view.common.CustomTextArea',
               /*EOR detail view*/
-              'CapsPay.view.eor.EmployeeDetail',
+              'CapsPay.view.eor.eormaintenance.EorMaintenanceDetail',
               /*Client*/
               'CapsPay.view.client.clients.ClientsDetails',
               /*OT rules view*/
