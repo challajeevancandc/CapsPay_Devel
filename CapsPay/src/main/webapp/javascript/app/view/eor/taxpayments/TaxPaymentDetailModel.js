@@ -1,0 +1,54 @@
+/**
+ * Eor - Tax Payment detail viewmodel.
+ * 
+ * @author kshahu
+ */
+
+Ext.define('CapsPay.view.eor.taxpayments.TaxPaymentDetailModel', {
+	extend : 'Ext.app.ViewModel',
+	alias : 'viewmodel.eor-taxpaymentdetail-viewmodel',
+	requires : [ 'CapsPay.model.eor.TaxPayment' ],
+	stores : {
+		taxPaymentList : {
+			model : 'CapsPay.model.eor.TaxPayment',
+			autoLoad : true,
+			proxy : {
+				type : 'ajax',
+				url : '',
+				reader : {
+					type : 'json',
+					rootProperty : ''
+				}
+			}
+		},
+		checkTypeList : {
+			fields : [ {
+				name : 'type'
+			}, {
+				name : 'name'
+			} ],
+			data : [ {
+				type : 'APCheck',
+				name : 'AP Check'
+			}, {
+				type : 'EFT',
+				name : 'EFT'
+			} ]
+		},
+		taxYearList : {
+			fields : [ {
+				name : 'value'
+			}, {
+				name : 'name'
+			} ],
+			data : [ {
+				value : '2013',
+				name : '2013'
+			}, {
+				value : '2014',
+				name : '2014'
+			} ]
+		}
+	}
+
+});
