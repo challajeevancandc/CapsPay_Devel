@@ -33,6 +33,7 @@ Ext.define('CapsPay.Application', {
               'CapsPay.view.eor.eorsui.EorSuiDetail',
               'CapsPay.view.eor.billingsui.BillingSuiDetail',
               'CapsPay.view.eor.bankaccount.BankAccountDetail',
+              'CapsPay.view.eor.taxpayments.TaxPaymentDetail',
               /*Client*/
               'CapsPay.view.client.clients.ClientsDetails',
               /*OT rules view*/
