@@ -16,6 +16,8 @@ public class GLAccountDto implements Serializable {
 	private Integer updateCount = 0;
 	private Date updateDatetime;
 	private Long updateUser;
+	private String glAcctName;
+	private Boolean success = false;
 
 	public Long getId() {
 		return id;
@@ -87,6 +89,22 @@ public class GLAccountDto implements Serializable {
 
 	public void setUpdateUser(Long updateUser) {
 		this.updateUser = updateUser;
+	}
+
+	public String getGlAcctName() {
+		return glAcctName;
+	}
+
+	public void setGlAcctName(String glAcctName) {
+		this.glAcctName = glAcctName;
+	}
+
+	public Boolean getSuccess() {
+		return success;
+	}
+
+	public void setSuccess(Boolean success) {
+		this.success = success;
 	}
 
 }

@@ -17,7 +17,7 @@ import com.capspay.service.setup.PaymentTypeService;
 import com.capspay.utils.ResponseList;
 
 /**
- * This controller is used to perform CRUD operation on cf_wc_code(setup WcCode)
+ * This controller is used to perform CRUD operation on pr_pay_type(setup Payment Type)
  * table.
  * 
  * @author svangara
@@ -33,7 +33,7 @@ public class PaymentTypeController {
 	private PaymentTypeService paymentTypeService;
 
 	/**
-	 * get all WcCode list of setup section
+	 * get all Payment Type list of setup section
 	 * 
 	 * @return
 	 */
@@ -73,7 +73,7 @@ public class PaymentTypeController {
 	
 	/**
 	 * For adding/Updating/Deleting(means just update deleted column)
-	 * cf_wc_code(WcCode) table data
+	 * cf_wc_code(paymentType) table data
 	 * 
 	 */
 	@RequestMapping(value = "/paymentTypeController/saveOrUpdatePaymentType", method = RequestMethod.POST, headers = "Accept=application/json")

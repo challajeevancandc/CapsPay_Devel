@@ -57,7 +57,7 @@ public class PaymentTypeServiceImpl implements PaymentTypeService {
 	 */
 	@Override
 	public Long getTotalPaymentType(String filter) {
-		logger.info("ContractsService -> getTotalContracts");
+		logger.info("PaymentTypeService -> getTotalPaymentType");
 		return paymentTypeDao.getTotalPaymentType(filter);
 	}
 	

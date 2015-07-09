@@ -1,0 +1,105 @@
+package com.capspay.dao.eor.impl;
+
+import java.io.Serializable;
+import java.util.ArrayList;
+import java.util.Iterator;
+import java.util.List;
+
+import org.hibernate.Session;
+import org.hibernate.SessionFactory;
+import org.hibernate.criterion.Order;
+import org.hibernate.criterion.ProjectionList;
+import org.hibernate.criterion.Projections;
+import org.hibernate.criterion.Restrictions;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Repository;
+
+import com.capspay.dao.eor.EorSUIDao;
+import com.capspay.model.eor.EorSUI;
+
+
+/**
+ * DB layer for aa_eor_sui(EorSUI) table
+ * 
+ * @author svangara
+ * 
+ */
+@Repository
+public class EorSUIDaoImpl implements EorSUIDao {
+	private static final Logger logger = LoggerFactory
+			.getLogger(EorSUIDaoImpl.class);
+
+	@Autowired
+	SessionFactory sessionFactory;
+
+	@Override
+	@SuppressWarnings("unchecked")
+	public List<EorSUI> getEorSUIList(Long ideor, Integer year) {
+		logger.info("EorSUIDao -> getEorSUIList");
+		return (List<EorSUI>) this.sessionFactory.getCurrentSession()
+				.createCriteria(EorSUI.class)
+				.add(Restrictions.ne("deleted", 1))
+				.add(Restrictions.eq("ideor", ideor))
+				.add(Restrictions.eq("year", year))
+				.addOrder(Order.asc("state"))
+				.addOrder(Order.asc("year"))
+				.addOrder(Order.asc("effectiveDate"))
+				.addOrder(Order.asc("updateDatetime")).list();
+	}
+
+	/**
+	 * saving or update EorSUI data to database .
+	 */
+	@Override
+	public EorSUI saveOrUpdateEorSUI(EorSUI eorSUI) {
+		Serializable ideorSui = null;
+		Session session = this.sessionFactory.getCurrentSession();
+		logger.info("EorSUIDao -> saveOrUpdateEorSUI");
+		// To update/delete EorSUI if ideorSui is already exist
+		if (eorSUI.getId() != null) {
+			logger.info("EorSUIDao -> Update EorSUI");
+			session.update(eorSUI);
+			ideorSui = eorSUI.getId();
+		} else { // save EorSUI in case of new or copy
+			logger.info("EorSUIDao -> save EorSUI");
+			ideorSui = session.save(eorSUI);
+		}
+		Object obj = session.get(EorSUI.class, ideorSui);
+		EorSUI eorSUIObj = (EorSUI) obj;
+		return eorSUIObj;
+	}
+
+	/**
+	 * to get the all Year combo list from EorSUI
+	 * 
+	 * @author svangara
+	 */
+
+	public List<Object[]> getYearComboList(Long ideor, String filterParam) {
+		ArrayList<Object[]> yearArray = new ArrayList<Object[]>();
+		ProjectionList projectionList = Projections.projectionList();
+		projectionList.add(Projections.property("year"));
+		projectionList.add(Projections.property("deleted"));
+		
+		List yearList = this.sessionFactory.getCurrentSession()
+				.createCriteria(EorSUI.class)
+				.setProjection(Projections.distinct(projectionList))
+				.add(Restrictions.ne("deleted", 1))
+				.add(Restrictions.eq("ideor", ideor))
+				.addOrder(Order.asc("year")).list();
+
+		Iterator it = yearList.iterator();
+		while (it.hasNext()) {
+			Object[] yearObj = (Object[]) it.next();
+			yearArray.add(yearObj);
+		}
+
+		return yearArray;
+	}
+	
+	public void setSessionFactory(SessionFactory sessionFactory) {
+		this.sessionFactory = sessionFactory;
+	}
+}

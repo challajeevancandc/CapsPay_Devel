@@ -97,7 +97,12 @@ public class GLAccount implements Serializable {
 	}
 
 	public void setDeleted(Integer deleted) {
-		this.deleted = deleted;
+		if(deleted == null){
+			this.deleted =0;
+		}
+		else{
+			this.deleted = deleted;
+		}
 	}
 
 	public Integer getUpdateCount() {
@@ -105,7 +110,12 @@ public class GLAccount implements Serializable {
 	}
 
 	public void setUpdateCount(Integer updateCount) {
-		this.updateCount = updateCount;
+		if(updateCount == null){
+			this.updateCount=0;
+		}
+		else{
+			this.updateCount = updateCount+1;
+		}
 	}
 
 	public Date getUpdateDatetime() {
@@ -113,7 +123,13 @@ public class GLAccount implements Serializable {
 	}
 
 	public void setUpdateDatetime(Date updateDatetime) {
-		this.updateDatetime = updateDatetime;
+		Date today = new Date();
+		if(updateDatetime == null){
+			this.updateDatetime =today;
+		}
+		else{
+			this.updateDatetime = updateDatetime;
+		}
 	}
 
 	public Long getUpdateUser() {

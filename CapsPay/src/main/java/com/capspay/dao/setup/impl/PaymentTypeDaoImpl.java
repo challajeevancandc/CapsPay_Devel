@@ -93,7 +93,7 @@ public class PaymentTypeDaoImpl implements PaymentTypeDao {
 						MatchMode.ANYWHERE));
 			}
 		}
-		logger.info("ContractDao -> getTotalPaymentType");
+		logger.info("PaymentTypeDao -> getTotalPaymentType");
 		Long totalResult = ((Long) criteria.setProjection(
 				Projections.rowCount()).uniqueResult()).longValue();
 		return totalResult;

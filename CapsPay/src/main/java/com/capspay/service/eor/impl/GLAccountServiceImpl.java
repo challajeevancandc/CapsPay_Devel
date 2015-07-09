@@ -1,0 +1,83 @@
+package com.capspay.service.eor.impl;
+
+import java.util.ArrayList;
+import java.util.List;
+
+import javax.transaction.Transactional;
+
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.beans.BeanUtils;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+
+import com.capspay.dao.eor.GLAccountDao;
+import com.capspay.dto.eor.GLAccountDto;
+import com.capspay.model.eor.GLAccount;
+import com.capspay.service.eor.GLAccountService;
+
+/**
+ * This service class performs CRUD operation for the pr_gl_acct(eor GLAccount)
+ * table
+ * 
+ * @author svangara
+ * 
+ */
+@Service(value = "glAccountService")
+@Transactional
+public class GLAccountServiceImpl implements GLAccountService {
+	private static final Logger logger = LoggerFactory
+			.getLogger(GLAccountServiceImpl.class);
+
+	@Autowired
+	GLAccountDao glAccountDao;
+
+	/**
+	 * get all GLAccount values from database and assign it to list of GLAccount
+	 * dtos.
+	 */
+	@Override
+	public List<GLAccountDto> getGLAccountList(Integer page,
+			Integer startIndex, Integer pageSize, String sortColumn,
+			String sortDirection, String filter) {
+		List<GLAccount> glAccountList = glAccountDao.getGLAccountList(page,
+				startIndex, pageSize, sortColumn, sortDirection, filter);
+		logger.info("GLAccountService -> getGLAccountList");
+		List<GLAccountDto> result = new ArrayList<GLAccountDto>();
+		for (GLAccount glAccount : glAccountList) {
+			GLAccountDto glAccountDto = new GLAccountDto();
+			BeanUtils.copyProperties(glAccount, glAccountDto);
+			result.add(glAccountDto);
+		}
+		return result;
+	}
+
+	/**
+	 * method to get total count of GLAccount
+	 */
+	@Override
+	public Long getTotalGLAccount(String filter) {
+		logger.info("GLAccountService -> getTotalGLAccount");
+		return glAccountDao.getTotalGLAccount(filter);
+	}
+
+	/**
+	 * adding/updating setup GLAccount values to database.
+	 */
+
+	@Override
+	public GLAccountDto saveOrUpdateGLAccount(GLAccountDto glAccountDto) {
+		glAccountDto.setUpdateUser(8264L);
+		GLAccount glAccount = new GLAccount();
+		BeanUtils.copyProperties(glAccountDto, glAccount);
+		glAccount = this.glAccountDao.saveOrUpdateGLAccount(glAccount);
+		logger.info("GLAccountService -> saveOrUpdateGLAccount");
+		BeanUtils.copyProperties(glAccount, glAccountDto);
+		return glAccountDto;
+	}
+
+	public void setGlAccountDao(GLAccountDao glAccountDao) {
+		this.glAccountDao = glAccountDao;
+	}
+
+}

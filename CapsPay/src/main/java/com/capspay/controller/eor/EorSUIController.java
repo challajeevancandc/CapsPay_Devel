@@ -1,0 +1,83 @@
+package com.capspay.controller.eor;
+
+import java.util.List;
+
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestMethod;
+import org.springframework.web.bind.annotation.ResponseBody;
+import org.springframework.web.bind.annotation.RestController;
+
+import com.capspay.dto.eor.EorSUIDto;
+import com.capspay.service.eor.EorSUIService;
+
+/**
+ * This controller is used to perform CRUD operation on aa_eor_sui(eor EorSUI)
+ * table.
+ * 
+ * @author svangara
+ * 
+ */
+
+@RestController
+public class EorSUIController {
+
+	private static final Logger logger = LoggerFactory
+			.getLogger(EorSUIController.class);
+
+	@Autowired
+	private EorSUIService eorSUIService;
+
+	/**
+	 * get all EorSUI list of eor section
+	 * 
+	 * @return
+	 */
+	@RequestMapping(value = "/eorSUIController/getEorSUIList", method = RequestMethod.GET)
+	@ResponseBody
+	public List<EorSUIDto> getEorSUIList(Long ideor, Integer year) {
+		logger.info("eorSUIController -> getEorSUIList");
+		List<EorSUIDto> eorSUIDtos = eorSUIService.getEorSUIList(ideor, year);
+		return eorSUIDtos;
+	}
+
+	/**
+	 * For adding/Updating/Deleting(means just update deleted column)
+	 * aa_eor_sui(EorSUI) table data
+	 * 
+	 */
+	@RequestMapping(value = "/eorSUIController/saveOrUpdateEorSUI", method = RequestMethod.POST, headers = "Accept=application/json")
+	public @ResponseBody EorSUIDto saveOrUpdateEorSUI(@RequestBody EorSUIDto eorSUIDto) {
+		try {
+			logger.info("eorSUIController -> saveOrUpdateEorSUI");
+			eorSUIDto = this.eorSUIService.saveOrUpdateEorSUI(eorSUIDto);
+			eorSUIDto.setSuccess(true);
+			return eorSUIDto;
+		} catch (Exception e) {
+			return eorSUIDto;
+		}
+	}
+	
+	/**
+	 * this return all Year combo list
+	 * 
+	 * @author svangara
+	 * @return
+	 */
+
+	@RequestMapping(value = "/eorSUIController/getYearComboList", method = RequestMethod.GET)
+	public @ResponseBody
+	List<EorSUIDto> getYearComboList(Long id, String filterParam) {
+		logger.info("eorSUIController -> getYearComboList");
+		List<EorSUIDto> eorSUIDto = this.eorSUIService.getYearComboList(id, filterParam);
+		return eorSUIDto;
+	}
+	
+	public void setEorSUIService(EorSUIService eorSUIService) {
+		this.eorSUIService = eorSUIService;
+	}
+
+}
