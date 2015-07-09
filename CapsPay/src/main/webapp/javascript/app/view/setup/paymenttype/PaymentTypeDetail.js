@@ -7,7 +7,7 @@
 Ext.define('CapsPay.view.setup.paymenttype.PaymentTypeDetail', {
 	extend : 'Ext.container.Container',
 	xtype : 'setup-paymenttypedetail',
-	title : 'Benefit Group',
+	title : 'Payment Type',
 	requires : [ 'Ext.container.Container', 'Ext.grid.filters.Filters',
 			'CapsPay.view.setup.paymenttype.PaymentTypeDetailController',
 			'CapsPay.view.setup.paymenttype.PaymentTypeDetailModel',

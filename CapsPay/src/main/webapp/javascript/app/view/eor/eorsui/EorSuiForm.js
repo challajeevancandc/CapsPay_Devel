@@ -65,7 +65,7 @@ Ext.define('CapsPay.view.eor.eorsui.EorSuiForm', {
 			inputValue : 1,
 			uncheckedValue : 0,
 			maxWidth : 400,
-			name : 'includeOtherState'
+			name : 'includeOtherStateSuiWagesInYtd'
 		} ]
 	}, {
 		xtype : 'customnumberfield',
@@ -95,11 +95,11 @@ Ext.define('CapsPay.view.eor.eorsui.EorSuiForm', {
 			xtype : 'filefield',
 			fieldLabel : 'Choose file',
 			msgTarget : 'side',
-			allowBlank : false,
+			allowBlank : true,
 			buttonText : 'Choose File...',
 			maxWidth : 400,
 			flex : 1,
-			name : 'file'
+			name : 'importFileName'
 		}, {
 			xtype : 'button',
 			text : 'Upload',

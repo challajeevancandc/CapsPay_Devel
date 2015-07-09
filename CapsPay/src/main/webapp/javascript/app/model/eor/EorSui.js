@@ -11,13 +11,19 @@ Ext.define('CapsPay.model.eor.EorSui', {
 				name : 'id'
 			},
 			{
+				name : 'ideor'
+			},
+			{
 				name : 'state'
+			},
+			{
+				name : 'year'
 			},
 			{
 				name : 'rate'
 			},
 			{
-				name : 'year'
+				name : 'includeOtherStateSuiWagesInYtd'
 			},
 			{
 				name : 'effectiveDate',
@@ -29,7 +35,19 @@ Ext.define('CapsPay.model.eor.EorSui', {
 				}
 			},
 			{
-				name : 'includeOtherState'
+				name : 'importDatetime'
+			},
+			{
+				name : 'importFileName'
+			},
+			{
+				name : 'deleted'
+			},
+			{
+				name : 'updateCount'
+			},
+			{
+				name : 'createDatetime'
 			},
 			{
 				name : 'updateDatetime',
@@ -39,8 +57,6 @@ Ext.define('CapsPay.model.eor.EorSui', {
 							record.data.updateDatetime), Helper
 							.getDefaultDateTimeFormat());
 				}
-			}, {
-				name : 'updateCount'
 			}, {
 				name : 'updateUser'
 			} ]

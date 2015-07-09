@@ -32,11 +32,14 @@ Ext.define('CapsPay.view.header.HeaderController',
 						.query('setup-overheadtypedetail')[0];
 				var costGroupDetailsForm = Ext.ComponentQuery
 						.query('setup-costgroupdetails')[0];
+				var glAccountForm = Ext.ComponentQuery
+						.query('eor-glaccountdetail')[0];
 
 				if (costGroupForm != undefined || categorytypeForm != undefined
 						|| signatoryMaintenanceForm != undefined
 						|| overHeadTypeForm != undefined
-						|| costGroupDetailsForm != undefined) {
+						|| costGroupDetailsForm != undefined
+						|| glAccountForm != undefined) {
 					Ext.ComponentQuery.query('#centerTabPanelItemId')[0]
 							.remove(costGroupForm);
 					Ext.ComponentQuery.query('#centerTabPanelItemId')[0]
@@ -47,6 +50,8 @@ Ext.define('CapsPay.view.header.HeaderController',
 							.remove(overHeadTypeForm);
 					Ext.ComponentQuery.query('#centerTabPanelItemId')[0]
 							.remove(costGroupDetailsForm);
+					Ext.ComponentQuery.query('#centerTabPanelItemId')[0]
+							.remove(glAccountForm);
 				}
 
 			},

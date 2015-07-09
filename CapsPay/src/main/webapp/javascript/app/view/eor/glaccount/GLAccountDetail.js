@@ -27,6 +27,9 @@ Ext.define('CapsPay.view.eor.glaccount.GLAccountDetail', {
 	items : [ {
 		region : 'center',
 		xtype : 'customgrid',
+		enablePaging : {
+			storeName : '{eorGlAccountDetailList}'
+		},
 		reference : 'glAccountGrid',
 		titleText : 'GL Account',
 		columns : [ {
@@ -74,7 +77,7 @@ Ext.define('CapsPay.view.eor.glaccount.GLAccountDetail', {
 	}, {
 		xtype : 'eor-glaccountform',
 		region : 'south',
-		url : '',
+		url : 'glAccountController/saveOrUpdateGLAccount',
 		flex : 1,
 		split : true,
 		collapsible : true,

@@ -9,18 +9,36 @@ Ext.define('CapsPay.view.eor.glaccount.GLAccountDetailModel', {
 	requires : [ 'CapsPay.model.eor.GLAccount' ],
 	alias : 'viewmodel.eor-glaccountdetail-viewmodel',
 	stores : {
-		/* WcCode store declaration */
+		/* GLAccount store declaration */
 		eorGlAccountDetailList : {
 			model : 'CapsPay.model.eor.GLAccount',
 			autoLoad : true,
 			autoDestroy : true,
+			 remoteSort:true,
+			 pageSize: Helper.getDefaultPageSize(),
+			 startIndex: 0,
+			 remoteFilter:false,
+			 sorters:[{
+				 property:'description',
+				 direction:'asc'
+			 }],
 			proxy : {
 				type : 'ajax',
-				url : '',
-				reader : {
-					type : 'json',
-					rootProperty : ''
-				}
+				url : 'glAccountController/getGLAccountList',
+				simpleSortMode: true,
+	            startParam: 'startIndex',
+	            limitParam: 'pageSize',
+	            sortParam: 'sortColumn',
+	            directionParam: 'sortDirection',
+	            actionMethods: {
+	                read: 'GET'
+	            },
+	            jsonData:true,
+	            reader: {
+	                type: 'json',
+	                rootProperty: 'data',
+	                totalProperty: 'total'
+	            }
 			}
 		}
 	/* declaration end */

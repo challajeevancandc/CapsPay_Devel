@@ -32,11 +32,12 @@ Ext.define('CapsPay.view.eor.eorsui.EorSuiDetail', {
 		tbar : [ {
 			xtype : 'combo',
 			fieldLabel : 'Year',
-			valueField : 'id',
-			displayField : 'value',
+			valueField : 'year',
+			displayField : 'year',
 			emptyText : 'Select year...',
 			reference : 'gridEorSuiYearCmb',
 			queryMode : 'local',
+//			name:'year',
 			width : '60%',
 			labelWidth : 50,
 			maxWidth : 200,
@@ -80,7 +81,7 @@ Ext.define('CapsPay.view.eor.eorsui.EorSuiDetail', {
 			text : 'Include Other States',
 			minWidth : 150,
 			flex : 1,
-			dataIndex : 'includeOtherState'
+			dataIndex : 'includeOtherStateSuiWagesInYtd'
 		}, {
 			text : 'Update Count',
 			minWidth : 100,
@@ -108,7 +109,7 @@ Ext.define('CapsPay.view.eor.eorsui.EorSuiDetail', {
 		split : true
 	}, {
 		xtype : 'eor-suiform',
-		url : '',
+		url : 'eorSUIController/saveOrUpdateEorSUI',
 		region : 'south',
 		flex : 1,
 		split : true,
@@ -120,5 +121,8 @@ Ext.define('CapsPay.view.eor.eorsui.EorSuiDetail', {
 		reference : 'eorSuiForm'
 	}
 
-	]
+	],
+	listeners:{
+		afterrender : 'onYearViewRender'
+	}
 });
