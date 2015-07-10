@@ -70,6 +70,9 @@
 	font-size: 12px;
 	top:4px !important;
 }
+.fieldContainerCls .x-form-item-label{
+	vertical-align:bottom !important;
+}
 
 .titleTextCls{
   font-size: 13px;
