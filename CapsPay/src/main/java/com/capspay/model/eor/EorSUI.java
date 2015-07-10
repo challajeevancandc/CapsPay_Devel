@@ -10,7 +10,7 @@ import javax.persistence.GenerationType;
 import javax.persistence.Id;
 import javax.persistence.Table;
 /**
- * model for GLAccount
+ * model for EorSUI
  * 
  * @author svangara
  * 
@@ -57,7 +57,7 @@ public class EorSUI implements Serializable {
 	@Column(name = "update_count")
 	private Integer updateCount = 0;
 	
-	@Column(name = "create_datetime")
+	@Column(name = "create_datetime", updatable = false)
 	private Date createDatetime;
 	
 	@Column(name = "update_datetime")

@@ -2,6 +2,7 @@ package com.capspay.dao.eor.impl;
 
 import java.io.Serializable;
 import java.util.ArrayList;
+import java.util.Date;
 import java.util.Iterator;
 import java.util.List;
 
@@ -64,6 +65,8 @@ public class EorSUIDaoImpl implements EorSUIDao {
 			ideorSui = eorSUI.getId();
 		} else { // save EorSUI in case of new or copy
 			logger.info("EorSUIDao -> save EorSUI");
+			Date today = new Date();
+			eorSUI.setCreateDatetime(today);
 			ideorSui = session.save(eorSUI);
 		}
 		Object obj = session.get(EorSUI.class, ideorSui);
