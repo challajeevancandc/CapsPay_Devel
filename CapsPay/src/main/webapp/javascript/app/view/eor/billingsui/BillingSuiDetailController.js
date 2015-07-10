@@ -12,10 +12,28 @@ Ext.define('CapsPay.view.eor.billingsui.BillingSuiDetailController', {
 	 */
 	mixins : [ 'CapsPay.util.CommonToolbarFunction' ],
 	alias : 'controller.eor-billingsuidetail-viewctrl',
+	
+	// For year combo store
+	onYearViewRender : function() {
+		var eorCmb = Ext.ComponentQuery.query('#eorListCmbId')[0];
+		var store = this.getStore('yearList');
+		// load cost group combo based on eor selection header combo
+		Helper.getStoreRecordsBasedUponId(store, eorCmb);
+	},
+
 	onYearSelect : function(cmb, rec, eOpts) {
-		var store = this.getStore('billingSuiList');
 		// reload eor sui list based upon year
-		Helper.getStoreRecordsBasedUponId(store, cmb);
+		var store = this.getStore('billingSuiList');
+		var eorCmb = Ext.ComponentQuery.query('#eorListCmbId')[0];
+		if (eorCmb) {
+			store.getProxy().setExtraParams({
+				'ideor' : eorCmb.getValue(),
+				'year' : cmb.getValue()
+			});
+			store.load();
+		}
+		// reload eor sui list based upon year
+		// Helper.getStoreRecordsBasedUponId(store, cmb);
 		// Searching the save button
 		var saveBtn = Ext.ComponentQuery.query('button[text="Save"]', cmb.up(
 				'tabpanel').getActiveTab())[0];
@@ -24,6 +42,24 @@ Ext.define('CapsPay.view.eor.billingsui.BillingSuiDetailController', {
 			saveBtn.setDisabled(false);
 		}
 	},
+	
+	//overriding save functionality
+	onSaveBtnClick : function(btn) {
+		this.currentForm = this.lookupReference(this.getView().formReference);
+		var eorCmb = Ext.ComponentQuery.query('#eorListCmbId')[0];
+		var formFieldValues = this.currentForm.getValues();
+		formFieldValues.year = this.lookupReference('gridBillingSuiYearCmb').getValue();
+		formFieldValues.ideor = eorCmb.getValue();
+		//Mixin - function to save the form
+		if (formFieldValues.id != null && formFieldValues.id != '') { // update the record
+			this.saveFormDetails(this.lookupReference(this.getView().gridReference),
+					this.currentForm, formFieldValues, true);
+		} else { // new record saving
+			this.saveFormDetails(this.lookupReference(this.getView().gridReference),
+					this.currentForm, formFieldValues, false);
+		}
+	},
+	
 	/* used this viewmodel initialization function to disable the save button when viewmodel is initializing */
 	initViewModel : function(viewModel) { 
 		var saveBtn = Ext.ComponentQuery.query('button[text="Save"]', this

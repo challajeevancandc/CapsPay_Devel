@@ -14,7 +14,7 @@ Ext.define('CapsPay.view.eor.billingsui.BillingSuiDetailModel', {
 			autoLoad : false,
 			proxy : {
 				type : 'ajax',
-				url : '',
+				url : 'billingSuiController/getBillingSuiList',
 				reader : {
 					type : 'json',
 					rootProperty : ''
@@ -22,16 +22,12 @@ Ext.define('CapsPay.view.eor.billingsui.BillingSuiDetailModel', {
 			}
 		},
 		yearList : {
-			// model : 'CapsPay.model.eor.EorSui',
-			fields : [ {
-				name : 'id'
-			}, {
-				name : 'value'
-			} ],
+			model : 'CapsPay.model.eor.BillingSui',
 			autoLoad : true,
+			autoDestroy : true,
 			proxy : {
 				type : 'ajax',
-				url : '',
+				url : 'billingSuiController/getYearBillingSuiComboList',
 				reader : {
 					type : 'json',
 					rootProperty : ''

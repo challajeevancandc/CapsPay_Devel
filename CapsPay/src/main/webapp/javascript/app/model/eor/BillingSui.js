@@ -1,5 +1,5 @@
 /**
- * 	Billing Sui model
+ * Billing Sui model
  * 
  * @author kshahu
  */
@@ -11,6 +11,12 @@ Ext.define('CapsPay.model.eor.BillingSui', {
 				name : 'id'
 			},
 			{
+				name : 'ideor'
+			},
+			{
+				name : 'idclient'
+			},
+			{
 				name : 'state'
 			},
 			{
@@ -18,6 +24,9 @@ Ext.define('CapsPay.model.eor.BillingSui', {
 			},
 			{
 				name : 'year'
+			},
+			{
+				name : 'includeOtherStateSuiWagesInYtd'
 			},
 			{
 				name : 'effectiveDate',
@@ -29,7 +38,19 @@ Ext.define('CapsPay.model.eor.BillingSui', {
 				}
 			},
 			{
-				name : 'includeOtherState'
+				name : 'importDateTime'
+			},
+			{
+				name : 'importFileName'
+			},
+			{
+				name : 'deleted'
+			},
+			{
+				name : 'updateCount'
+			},
+			{
+				name : 'createDatetime'
 			},
 			{
 				name : 'updateDatetime',
@@ -39,8 +60,6 @@ Ext.define('CapsPay.model.eor.BillingSui', {
 							record.data.updateDatetime), Helper
 							.getDefaultDateTimeFormat());
 				}
-			}, {
-				name : 'updateCount'
 			}, {
 				name : 'updateUser'
 			} ]

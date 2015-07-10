@@ -32,8 +32,8 @@ Ext.define('CapsPay.view.eor.billingsui.BillingSuiDetail', {
 		tbar : [ {
 			xtype : 'combo',
 			fieldLabel : 'Year',
-			valueField : 'id',
-			displayField : 'value',
+			valueField : 'year',
+			displayField : 'year',
 			emptyText : 'Select year...',
 			reference : 'gridBillingSuiYearCmb',
 			queryMode : 'local',
@@ -80,7 +80,7 @@ Ext.define('CapsPay.view.eor.billingsui.BillingSuiDetail', {
 			text : 'Include Other States',
 			minWidth : 150,
 			flex : 1,
-			dataIndex : 'includeOtherState'
+			dataIndex : 'includeOtherStateSuiWagesInYtd'
 		}, {
 			text : 'Update Count',
 			minWidth : 100,
@@ -108,7 +108,7 @@ Ext.define('CapsPay.view.eor.billingsui.BillingSuiDetail', {
 		split : true
 	}, {
 		xtype : 'eor-billingsuiform',
-		url : '',
+		url : 'billingSuiController/saveOrUpdateBillingSui',
 		region : 'south',
 		flex : 1,
 		split : true,
@@ -120,5 +120,8 @@ Ext.define('CapsPay.view.eor.billingsui.BillingSuiDetail', {
 		reference : 'billingSuiForm'
 	}
 
-	]
+	],
+	listeners:{
+		afterrender : 'onYearViewRender'
+	}
 });
