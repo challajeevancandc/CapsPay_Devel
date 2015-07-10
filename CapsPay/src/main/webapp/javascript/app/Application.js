@@ -19,7 +19,7 @@ Ext.define('CapsPay.Application', {
               /* Util Classes*/
               'CapsPay.util.Helper',
               'CapsPay.util.Searching',
-              /*common views*/
+              /*Common views*/
               'CapsPay.view.common.CustomNumberField',
               'CapsPay.view.common.CustomComboGrid',
               'CapsPay.view.common.CustomForm',
@@ -60,7 +60,7 @@ Ext.define('CapsPay.Application', {
               'CapsPay.view.system.workstatus.WorkStatusDetail',
               'CapsPay.view.system.paytypemapping.PayTypeMappingDetail',
               'CapsPay.view.system.systemprinters.SystemPrinterDetail',
-              /* setup views*/
+              /* Setup views*/
               'CapsPay.view.setup.contracts.ContractsDetail',
               'CapsPay.view.setup.offices.OfficeDetail',
               'CapsPay.view.setup.contracthirelocations.ContractHireLocationDetail',
@@ -92,7 +92,10 @@ Ext.define('CapsPay.Application', {
               'CapsPay.view.setup.mincallsetup.MinCallSetUpDetail',
               'CapsPay.view.setup.costgroupdetails.CostGroupDetails',
               'CapsPay.view.setup.signatorymaintenance.SignatoryMaintenanceDetail',
-              'CapsPay.view.setup.salesperson.SalespersonDetail'
+              'CapsPay.view.setup.salesperson.SalespersonDetail',
+              /*Reports views*/
+              'CapsPay.view.reports.reportgroup.ReportGroup',
+              'CapsPay.view.reports.reportgroupdetail.ReportGroupDetail'
               
 
               ],
