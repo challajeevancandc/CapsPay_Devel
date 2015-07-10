@@ -37,13 +37,17 @@ Ext.define('CapsPay.view.eor.taxpayments.TaxPaymentDetail', {
 			queryMode : 'local',
 			fieldLabel : 'Fed/State',
 			name : 'state',
-			labelWidth:60,
+			labelWidth : 60,
+			width:'30%',
+			maxWidth:200,
 			bind : {
 				store : '{stateList}'
 			}
 		}, {
 			xtype : 'combo',
-			labelWidth:60,
+			labelWidth : 60,
+			width:'30%',
+			maxWidth:200,
 			margin : '0 0 0 10',
 			valueField : 'value',
 			displayField : 'name',
@@ -56,8 +60,10 @@ Ext.define('CapsPay.view.eor.taxpayments.TaxPaymentDetail', {
 		}, {
 			xtype : 'fieldcontainer',
 			defaultType : 'radiofield',
+			width:'60%',
 			defaults : {
-				flex : 1,
+				//flex : 1,
+				maxWidth:40,
 				margin : '0 0 0 10'
 			},
 			layout : 'hbox',
@@ -65,11 +71,12 @@ Ext.define('CapsPay.view.eor.taxpayments.TaxPaymentDetail', {
 				boxLabel : 'YTD',
 				name : 'taxCalPeriod',
 				inputValue : 1,
+				maxWidth:50,
 				id : 'ytdCalculation'
 			}, {
 				xtype : 'displayfield',
 				width : null,
-				labelWidth : 30,
+				labelWidth : 25,
 				fieldLabel : 'QTR'
 			}, {
 				boxLabel : '1st',

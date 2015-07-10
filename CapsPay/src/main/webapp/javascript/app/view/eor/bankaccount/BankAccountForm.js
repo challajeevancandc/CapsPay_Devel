@@ -281,9 +281,9 @@ Ext.define('CapsPay.view.eor.bankaccount.BankAccountForm', {
 			},
 
 			{
-				xtype : 'displayfield',
-				fieldLabel : 'blank',
-				labelStyle : 'visibility:hidden;'
+				xtype : 'label',
+				text : 'blank',
+				style : 'visibility:hidden;'
 			}, {
 				xtype : 'numberfield',
 				fieldLabel : 'Next Deposit #',
@@ -341,10 +341,10 @@ Ext.define('CapsPay.view.eor.bankaccount.BankAccountForm', {
 				fieldLabel : 'Max Computer Check',
 				name : 'maxComputerWrittenCheck'
 			},
-
 			{
-				fieldLabel : 'Hidden field',
-				style : 'visibility:hidden'
+				xtype : 'label',
+				text : 'blank',
+				style : 'visibility:hidden;'
 			}, {
 				fieldLabel : 'Max Handwritten Check',
 				name : 'maxHandWrittenCheck'

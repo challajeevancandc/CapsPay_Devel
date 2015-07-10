@@ -12,10 +12,9 @@ Ext.define('CapsPay.view.eor.taxpayments.TaxPaymentForm', {
 	bodyPadding : 10,
 
 	layout : {
-		type : 'anchor'
+		type : 'vbox'
 	},
 	defaults : {
-		anchor : '100%',
 		labelWidth : 130,
 		maxWidth : 800
 	},
@@ -38,24 +37,26 @@ Ext.define('CapsPay.view.eor.taxpayments.TaxPaymentForm', {
 	{
 		xtype : 'displayfield',
 		fieldLabel : 'Tax Type',
+		width : '100%',
 		name : 'taxtType'
 	}, {
 		xtype : 'displayfield',
 		fieldLabel : 'Description',
+		width : '100%',
 		name : 'description'
 	}, {
 		xtype : 'displayfield',
 		fieldLabel : 'Mastertax Code',
+		width : '100%',
 		name : 'masterTaxCode'
 	}, {
 		xtype : 'fieldcontainer',
 		layout : {
 			type : 'hbox',
-			//align : 'stretch',
 			pack : 'start'
 		},
+		width : '100%',
 		defaults : {
-			xtype : 'customtextfield',
 			labelWidth : 130
 		},
 		items : [ {
@@ -65,26 +66,30 @@ Ext.define('CapsPay.view.eor.taxpayments.TaxPaymentForm', {
 			format : Helper.getDefaultDateFormat(),
 			value : new Date(),
 			maxWidth : 300,
+			width : '40%',
 			maxLength : 9
 		}, {
 			xtype : 'displayfield',
 			fieldLabel : 'Pmt Year/Month',
 			name : 'pmtYearMonth',
 			margin : '0 0 0 20',
-			labelWidth : 100//,
-			//flex : 1
+			maxWidth : 300,
+			width : '30%',
+			labelWidth : 100
 		}, {
 			xtype : 'displayfield',
 			fieldLabel : 'Tax Year/Month',
 			name : 'taxYearMonth',
 			margin : '0 0 0 10',
-			labelWidth : 100//,
-			//flex : 1
+			maxWidth : 300,
+			width : '30%',
+			labelWidth : 100
 		} ]
 	}, {
 		xtype : 'datefield',
 		fieldLabel : 'Liability Date',
 		maxWidth : 300,
+		width : '100%',
 		format : Helper.getDefaultDateFormat(),
 		value : new Date(),
 		name : 'liabilityDate'
@@ -95,6 +100,7 @@ Ext.define('CapsPay.view.eor.taxpayments.TaxPaymentForm', {
 			align : 'stretch',
 			pack : 'start'
 		},
+		width : '100%',
 		defaults : {
 			xtype : 'customtextfield',
 			labelWidth : 130
@@ -111,6 +117,7 @@ Ext.define('CapsPay.view.eor.taxpayments.TaxPaymentForm', {
 				minWidth : 250
 			},
 			maxWidth : 300,
+			width : '50%',
 			fieldLabel : 'Check Type',
 			name : 'checkType',
 			allowBlank : false,
@@ -120,13 +127,15 @@ Ext.define('CapsPay.view.eor.taxpayments.TaxPaymentForm', {
 			fieldLabel : 'Sent to GL',
 			name : 'isSentToGl',
 			labelWidth : 80,
-			margin : '0 0 0 20'//,
-			//flex : 1
+			maxWidth : 300,
+			width : '50%',
+			margin : '0 0 0 20'
 		} ]
 	}, {
 		xtype : 'customtextfield',
 		fieldLabel : 'Check Number',
 		maxWidth : 300,
+		width : '100%',
 		maxLength : 10,
 		name : 'checkNumber'
 	}, {
@@ -141,6 +150,7 @@ Ext.define('CapsPay.view.eor.taxpayments.TaxPaymentForm', {
 			minWidth : 300
 		},
 		maxWidth : 600,
+		width : '100%',
 		fieldLabel : 'Bank',
 		name : 'bank',
 		allowBlank : false,
@@ -151,6 +161,7 @@ Ext.define('CapsPay.view.eor.taxpayments.TaxPaymentForm', {
 		decimalPrecision : 2,
 		minValue : 0,
 		maxWidth : 300,
+		width : '100%',
 		readOnly : true,
 		maxLength : 10,
 		name : 'amount'
@@ -158,6 +169,7 @@ Ext.define('CapsPay.view.eor.taxpayments.TaxPaymentForm', {
 		xtype : 'customtextarea',
 		fieldLabel : 'Payment Comment',
 		maxWidth : 600,
+		width : '100%',
 		maxLength : 10,
 		name : 'paymentComment'
 	} ]
