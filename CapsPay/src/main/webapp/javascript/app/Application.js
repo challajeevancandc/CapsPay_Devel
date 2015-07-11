@@ -98,7 +98,7 @@ Ext.define('CapsPay.Application', {
               'CapsPay.view.reports.reportgroupdetail.ReportGroupDetail',
               /* Security Views*/
               'CapsPay.view.security.roles.RoleDetail',
-              'CapsPay.view.security.roles.UserDetail'
+              'CapsPay.view.security.users.UserDetail'
               
 
               ],
