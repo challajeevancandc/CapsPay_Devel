@@ -84,8 +84,8 @@
 },
 {'text':"Security",'iconCls':"content-icon","expanded":true,
 	'children':[
-	{'text':"Users",'leaf':true,'iconCls':"table-icon"},
-	{'text':"Roles",'leaf':true,'iconCls':"table-icon"}
+	{'text':"Users",'leaf':true,'iconCls':"table-icon",'xtype':'security-userdetail'},
+	{'text':"Roles",'leaf':true,'iconCls':"table-icon",'xtype':'security-roledetail'}
 	]
 },
 {'text':"EOR",'iconCls':"content-icon","expanded":true,
