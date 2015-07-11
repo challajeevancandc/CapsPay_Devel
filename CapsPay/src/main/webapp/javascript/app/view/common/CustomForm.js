@@ -17,6 +17,7 @@ Ext.define('CapsPay.view.common.CustomForm', {
 	isRefreshBtn : true,
 	isDuplicateBtn : false,
 	isCopyBtn : false,
+	isResetPassword : false,
 	isExportBtn : false,
 	isImportBtn : false,
 	isAddGrp1 : false,
@@ -77,6 +78,13 @@ Ext.define('CapsPay.view.common.CustomForm', {
 				iconCls : 'delete-icon',
 				disabled : true,
 				handler : 'onDeleteBtnClick'
+			});
+		}
+		if (me.isResetPassword) {
+			tbarItems.push({
+				xtype : 'button',
+				text : 'Reset Password',
+				handler : 'onResetPasswordBtnClick'
 			});
 		}
 		if (me.isDuplicateBtn) {
