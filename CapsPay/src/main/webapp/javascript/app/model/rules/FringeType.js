@@ -1,0 +1,66 @@
+/**
+ * FringeType model
+ * 
+ * @author svangara
+ */
+
+Ext.define('CapsPay.model.rules.FringeType', {
+	extend : 'Ext.data.Model',
+	fields : [
+			{
+				name : 'id'
+			},
+			{
+				name : 'fringeType'
+			},
+			{
+				name : 'fringeSubType'
+			},
+			{
+				name : 'description'
+			},
+			{
+				name : 'liaGLAcct'
+			},
+			{
+				name : 'printOrder'
+			},
+			{
+				name : 'calcOrder'
+			},
+			{
+				name : 'isHoliday'
+			},
+			{
+				name : 'isVacation'
+			},
+			{
+				name : 'isPension'
+			},
+			{
+				name : 'isWelfare'
+			},
+			{
+				name : 'isAnnuity'
+			},
+			{
+				name : 'is401k'
+			},
+			{
+				name : 'deleted'
+			},
+			{
+				name : 'updateCount'
+			},
+			{
+				name : 'updateDatetime',
+				type : 'date',
+				convert : function(v, record) {
+					return Ext.util.Format.date(new Date(
+							record.data.updateDatetime), Helper
+							.getDefaultDateTimeFormat());
+				}
+			}, {
+				name : 'updateUser'
+			} ]
+});

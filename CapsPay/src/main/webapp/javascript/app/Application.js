@@ -43,6 +43,15 @@ Ext.define('CapsPay.Application', {
               /* MP rules view*/
               'CapsPay.view.rules.mealpenalty.assignment.MPAssignment',
               'CapsPay.view.rules.mealpenalty.mprules.MPRulesDetail',
+              /* Night Premium rules view*/
+              'CapsPay.view.rules.nightpremium.NightPremium',
+              'CapsPay.view.rules.nightpremiumdetail.NightPremiumDetail',
+              'CapsPay.view.rules.nightpremiumassignment.NightPremiumAssignment',
+              /*Fringe RUles view*/
+              'CapsPay.view.rules.fringetype.FringeType',
+              'CapsPay.view.rules.fringerule.FringeRule',
+              'CapsPay.view.rules.fringerulelines.FringeRuleLines',
+              'CapsPay.view.rules.fringeruleassignment.FringeRuleAssignment',
               /*System views*/
               'CapsPay.view.system.lookuptbl.LookUpTblDetail',
               'CapsPay.view.system.hirelocation.HireLocationDetail',

@@ -1,0 +1,87 @@
+/**
+ * Admin's rules - Fringe Rule view
+ * 
+ * @author svangara
+ */
+
+Ext.define('CapsPay.view.rules.fringerule.FringeRule', {
+	extend : 'Ext.container.Container',
+	xtype : 'rules-fringerule',
+	title : 'Fringe Rule',
+	requires : [ 'Ext.container.Container', 'Ext.grid.filters.Filters',
+			'CapsPay.view.rules.fringerule.FringeRuleController',
+			'CapsPay.view.rules.fringerule.FringeRuleModel',
+			'CapsPay.view.rules.fringerule.FringeRuleForm' ],
+	controller : 'rules-fringerule-viewctrl',
+	viewModel : {
+		type : 'rules-fringerule-viewmodel'
+	},
+	// added property to get the grid object and form xtype dynamically
+	gridReference : 'fringeRuleGrid',
+	formReference : 'fringeRuleForm',
+	// End
+	layout : {
+		type : 'border',
+		align : 'stretch',
+		pack : 'start'
+	},
+	items : [ {
+		region : 'center',
+		xtype : 'customgrid',
+		reference : 'fringeRuleGrid',
+		titleText : 'Fringe Rule',
+		columns : [ {
+			xtype : 'rownumberer',
+			width : 40
+		}, {
+			text : 'Id FringeRule',
+			hidden : true,
+			minWidth : 100,
+			flex : 1,
+			dataIndex : 'id'
+		}, {
+			text : 'Update Count',
+			minWidth : 130,
+			hidden : true,
+			flex : 1,
+			dataIndex : 'updateCount'
+		}, {
+			text : 'Fringe Code',
+			minWidth : 200,
+			// flex : 1,
+			dataIndex : 'fringeCode'
+		}, {
+			text : 'Fringe Description',
+			minWidth : 400,
+			flex : 1,
+			dataIndex : 'fringeDescription'
+		}, {
+			text : 'Update User',
+			minWidth : 130,
+			hidden : true,
+			flex : 1,
+			dataIndex : 'updateUser'
+		}, {
+			text : 'updateDateTime',
+			minWidth : 130,
+			hidden : true,
+			flex : 1,
+			dataIndex : 'updateDatetime'
+		} ],
+		bind : {
+			store : '{fringeRuleList}'
+		},
+		flex : 1
+	}, {
+		xtype : 'rules-fringeruleform',
+		region : 'south',
+		url : '',
+		flex : 1,
+		split : true,
+		collapsible : true,
+		hideCollapseTool : true,
+		header : false,
+		isCopyBtn : false,
+		reference : 'fringeRuleForm'
+	} ]
+});

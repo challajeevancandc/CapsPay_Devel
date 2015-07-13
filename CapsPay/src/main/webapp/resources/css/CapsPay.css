@@ -1,124 +1,164 @@
-.collapse-icon{
-	background-image:url('../../resources/images/collapseall.gif');
+.collapse-icon {
+	background-image: url('../../resources/images/collapseall.gif');
 }
-.expand-icon{
-	background-image:url('../../resources/images/expandall.gif');
+
+.expand-icon {
+	background-image: url('../../resources/images/expandall.gif');
 }
-.filter-icon{
-	background-image:url('../../resources/images/funnel_plus.gif');
+
+.filter-icon {
+	background-image: url('../../resources/images/funnel_plus.gif');
 }
-.filterX-icon{
-	background-image:url('../../resources/images/funnel_X.gif') !important;
+
+.filterX-icon {
+	background-image: url('../../resources/images/funnel_X.gif') !important;
 }
-.app-icon{
-	background-image:url('../../resources/images/application_side_list.gif') !important;
+
+.app-icon {
+	background-image:
+		url('../../resources/images/application_side_list.gif') !important;
 }
-.content-icon{
-	background-image:url('../../resources/images/folder.png') !important;
+
+.content-icon {
+	background-image: url('../../resources/images/folder.png') !important;
 }
-.clients-icon{
-	background-image:url('../../resources/images/clients.gif') !important;
+
+.clients-icon {
+	background-image: url('../../resources/images/clients.gif') !important;
 }
-.table-icon{
-	background-image:url('../../resources/images/table.png') !important;
+
+.table-icon {
+	background-image: url('../../resources/images/table.png') !important;
 }
-.offices-icon{
-	background-image:url('../../resources/images/offices.gif') !important;
+
+.offices-icon {
+	background-image: url('../../resources/images/offices.gif') !important;
 }
-.unions-icon{
-	background-image:url('../../resources/images/unions.gif') !important;
+
+.unions-icon {
+	background-image: url('../../resources/images/unions.gif') !important;
 }
-.save-icon{
-	background-image:url('../../resources/images/save.gif') !important;
+
+.save-icon {
+	background-image: url('../../resources/images/save.gif') !important;
 }
-.delete-icon{
-	background-image:url('../../resources/images/deleted.png') !important;
+
+.delete-icon {
+	background-image: url('../../resources/images/deleted.png') !important;
 }
-.refresh-icon{
-	background-image:url('../../resources/images/refresh.png') !important;
+
+.refresh-icon {
+	background-image: url('../../resources/images/refresh.png') !important;
 }
-.magnifier-icon{
-	background-image:url('../../resources/images/zoom.png') !important;
+
+.magnifier-icon {
+	background-image: url('../../resources/images/zoom.png') !important;
 }
-.logo-icon{
-	background-image:url('../../resources/images/logo.png') !important;
+
+.logo-icon {
+	background-image: url('../../resources/images/logo.png') !important;
 }
-.logout-icon{
-	background-image:url('../../resources/images/Logout.png') !important;
+
+.logout-icon {
+	background-image: url('../../resources/images/Logout.png') !important;
 }
-.help-icon{
-	background-image:url('../../resources/images/help.png') !important;
+
+.help-icon {
+	background-image: url('../../resources/images/help.png') !important;
 }
-.fieldMarginCls{
-	padding-left:130px !important;
+
+.fieldMarginCls {
+	padding-left: 130px !important;
 }
-.clearFilter-icon{
-	background-image:url('../../resources/images/clearfilter16.jpg') !important;
+
+.clearFilter-icon {
+	background-image: url('../../resources/images/clearfilter16.jpg')
+		!important;
 }
-.rightarrow-icon{
-	background-image:url('../../resources/images/rightarrow.png') !important;
+
+.rightarrow-icon {
+	background-image: url('../../resources/images/rightarrow.png')
+		!important;
 }
-.leftarrow-icon{
-	background-image:url('../../resources/images/leftarrow.png') !important;
+
+.leftarrow-icon {
+	background-image: url('../../resources/images/leftarrow.png') !important;
 }
-.logoCls .x-autocontainer-innerCt{
-	vertical-align:middle;
-	text-align:center;
+
+.logoCls .x-autocontainer-innerCt {
+	vertical-align: middle;
+	text-align: center;
 }
-.fieldLbl{
+
+.fieldLbl {
 	font-weight: bold;
 	font-size: 12px;
-	top:4px !important;
-}
-.fieldContainerCls .x-form-item-label{
-	vertical-align:bottom !important;
+	top: 4px !important;
 }
 
-.titleTextCls{
-  font-size: 13px;
-  font-weight: bold;
-  font-family: helvetica,arial,verdana,sans-serif;
-  line-height: 16px;
+.fieldContainerCls .x-form-item-label {
+	vertical-align: bottom !important;
 }
 
-.buttonVerticalAlign .x-panel-body-default .x-autocontainer-outerCt .x-autocontainer-innerCt{
-	vertical-align : middle !important;
+.titleTextCls {
+	font-size: 13px;
+	font-weight: bold;
+	font-family: helvetica, arial, verdana, sans-serif;
+	line-height: 16px;
 }
 
-.x-panel-header-title-default > .x-title-text-default:after {
-  content: '' !important;
-  position: absolute;
-  top: 0;
-  right: 0;
-  color: #72b2e0;
+.buttonVerticalAlign .x-panel-body-default .x-autocontainer-outerCt .x-autocontainer-innerCt
+	{
+	vertical-align: middle !important;
 }
+
+.x-panel-header-title-default>.x-title-text-default:after {
+	content: '' !important;
+	position: absolute;
+	top: 0;
+	right: 0;
+	color: #72b2e0;
+}
+
 .x-window-header-title-default>.x-title-text-default:after {
-  content: '';
-  position: absolute;
-  top: 0;
-  right: 0;
-  color: #87bde4;
+	content: '';
+	position: absolute;
+	top: 0;
+	right: 0;
+	color: #87bde4;
 }
-#topHeaderItemId.x-toolbar-default{
+
+#topHeaderItemId.x-toolbar-default {
 	background-color: whitesmoke !important;
 }
-#appHeaderId.x-toolbar-default{
+
+#appHeaderId.x-toolbar-default {
 	background-color: whitesmoke !important;
 }
-.workzone.x-toolbar-default{
+
+.workzone.x-toolbar-default {
 	background-color: white !important;
 }
-.appMainHeaderId{
+
+.appMainHeaderId {
 	background-color: whitesmoke !important;
 }
-img.logoImg{
+
+img.logoImg {
 	height: 35px !important;
-	left:-12px !important;
+	left: -12px !important;
 	/* border-radius:5px; */
 }
-.x-form-text-wrap{
+
+.x-form-text-wrap {
 	/*display:block !important;*/
+	
 }
-.x-grid-cell-inner-treecolumn{
+
+.x-grid-cell-inner-treecolumn {
 	cursor: pointer;
+}
+
+.fringeamount .x-form-text-field-body-default .x-form-trigger-wrap-default {
+	width: 100px !important;
 }

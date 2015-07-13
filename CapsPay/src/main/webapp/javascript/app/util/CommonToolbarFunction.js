@@ -14,7 +14,6 @@ Ext.define('CapsPay.util.CommonToolbarFunction', {
 	},
 	// Deleting the form
 	onDeleteBtnClick : function(btn) {
-		debugger;
 		this.currentForm = this.lookupReference(this.getView().formReference);
 		this.currentGrid = this.lookupReference(this.getView().gridReference);
 		var selectedRecord  = this.currentGrid.getSelectionModel().getSelection()[0].data;
