@@ -6,7 +6,7 @@ import java.util.Date;
 public class ProductLineDto implements Serializable {
 
 	private static final long serialVersionUID = -7771869229454328274L;
-	
+
 	private Long id;
 	private String productLine;
 	private String description;
@@ -18,73 +18,93 @@ public class ProductLineDto implements Serializable {
 	private Date updateDatetime;
 	private Long updateUser;
 	private Boolean success = false;
-	
+
 	public Long getId() {
 		return id;
 	}
+
 	public void setId(Long id) {
 		this.id = id;
 	}
+
 	public String getProductLine() {
 		return productLine;
 	}
+
 	public void setProductLine(String productLine) {
 		this.productLine = productLine;
 	}
+
 	public String getDescription() {
 		return description;
 	}
+
 	public void setDescription(String description) {
 		this.description = description;
 	}
+
 	public String getStatus() {
 		return status;
 	}
+
 	public void setStatus(String status) {
 		this.status = status;
 	}
+
 	public String getAcctMask() {
 		return acctMask;
 	}
+
 	public void setAcctMask(String acctMask) {
 		this.acctMask = acctMask;
 	}
+
 	public Integer getDeleted() {
 		return deleted;
 	}
+
 	public void setDeleted(Integer deleted) {
 		this.deleted = deleted;
 	}
+
 	public Integer getUpdateCount() {
 		return updateCount;
 	}
+
 	public void setUpdateCount(Integer updateCount) {
 		this.updateCount = updateCount;
 	}
+
 	public Date getCreateDatetime() {
 		return createDatetime;
 	}
+
 	public void setCreateDatetime(Date createDatetime) {
 		this.createDatetime = createDatetime;
 	}
+
 	public Date getUpdateDatetime() {
 		return updateDatetime;
 	}
+
 	public void setUpdateDatetime(Date updateDatetime) {
 		this.updateDatetime = updateDatetime;
 	}
+
 	public Long getUpdateUser() {
 		return updateUser;
 	}
+
 	public void setUpdateUser(Long updateUser) {
 		this.updateUser = updateUser;
 	}
+
 	public Boolean getSuccess() {
 		return success;
 	}
+
 	public void setSuccess(Boolean success) {
 		this.success = success;
 	}
-	
-	
+
 }

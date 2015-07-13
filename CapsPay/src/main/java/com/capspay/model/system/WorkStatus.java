@@ -10,41 +10,48 @@ import javax.persistence.GenerationType;
 import javax.persistence.Id;
 import javax.persistence.Table;
 
+/**
+ * model for System - Work Status
+ * 
+ * @author svangara
+ * 
+ */
+
 @Entity
 @Table(name = "su_work_status")
 public class WorkStatus implements Serializable {
 
 	private static final long serialVersionUID = -8682682514627003566L;
-	
+
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
 	@Column(name = "idWork_status")
 	private Long id;
-	
+
 	@Column(name = "contract_type")
 	private String contractType;
-	
+
 	@Column(name = "idUnionLocal")
 	private Long idunionlocal;
-	
+
 	@Column(name = "work_status")
 	private String workStatus;
-	
+
 	@Column(name = "work_status_desc")
 	private String workStatusDesc;
-	
+
 	@Column(name = "work_status_order")
 	private String workStatusOrder;
-	
+
 	@Column(name = "Deleted")
 	private Integer deleted;
-	
+
 	@Column(name = "update_count")
 	private Integer updateCount;
-	
+
 	@Column(name = "update_datetime")
 	private Date updateDatetime;
-	
+
 	@Column(name = "update_user")
 	private Long updateUser;
 
@@ -127,6 +134,5 @@ public class WorkStatus implements Serializable {
 	public void setUpdateUser(Long updateUser) {
 		this.updateUser = updateUser;
 	}
-	
-	
+
 }

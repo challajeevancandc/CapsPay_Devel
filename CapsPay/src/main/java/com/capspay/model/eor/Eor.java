@@ -14,27 +14,27 @@ import javax.persistence.Table;
 public class Eor implements Serializable {
 
 	private static final long serialVersionUID = -7362318275350034038L;
-	
+
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
 	@Column(name = "ideor")
 	private Long id;
-	
+
 	@Column(name = "corp_code")
 	private String corpCode;
-	
+
 	@Column(name = "corp_name")
 	private String corpName;
-	
+
 	@Column(name = "accountmate_db")
 	private String accountmateDb;
-	
+
 	@Column(name = "deleted")
 	private Integer deleted;
-	
+
 	@Column(name = "update_count")
 	private Integer updateCount;
-	
+
 	@Column(name = "update_user")
 	private Long updateUser;
 
@@ -93,6 +93,5 @@ public class Eor implements Serializable {
 	public void setUpdateUser(Long updateUser) {
 		this.updateUser = updateUser;
 	}
-	 
-	
+
 }

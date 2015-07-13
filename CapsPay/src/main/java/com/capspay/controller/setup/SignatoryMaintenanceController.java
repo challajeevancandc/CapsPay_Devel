@@ -19,7 +19,7 @@ import com.capspay.service.setup.SignatoryMaintenanceService;
  * SignatoryMaintenance) table.
  * 
  * @author svangara
- *
+ * 
  */
 
 @RestController
@@ -27,7 +27,7 @@ public class SignatoryMaintenanceController {
 
 	private static final Logger logger = LoggerFactory
 			.getLogger(SignatoryMaintenanceController.class);
-	
+
 	@Autowired
 	private SignatoryMaintenanceService signatoryMaintenanceService;
 
@@ -44,27 +44,28 @@ public class SignatoryMaintenanceController {
 				.getSignatoryMaintenanceList(ideor);
 		return signatoryMaintenanceDtos;
 	}
-	
+
 	// For adding/Updating/Deleting(means just update deleted column)
-		// aa_signatory(SignatoryMaintenance) table data
-		@RequestMapping(value = "/signatoryMaintenanceController/saveOrUpdateSignatoryMaintenance", method = RequestMethod.POST, headers = "Accept=application/json")
-		public @ResponseBody SignatoryMaintenanceDto saveOrUpdateSignatoryMaintenance(
-				@RequestBody SignatoryMaintenanceDto signatoryMaintenanceDto) {
-			try {
-				logger.info("signatoryMaintenanceController -> saveOrUpdateSignatoryMaintenance");
-				signatoryMaintenanceDto = this.signatoryMaintenanceService.saveOrUpdateSignatoryMaintenance(signatoryMaintenanceDto);
-				signatoryMaintenanceDto.setSuccess(true);
-				return signatoryMaintenanceDto;
-			} catch (Exception e) {
-				e.printStackTrace();
-				return signatoryMaintenanceDto;
-			}
+	// aa_signatory(SignatoryMaintenance) table data
+	@RequestMapping(value = "/signatoryMaintenanceController/saveOrUpdateSignatoryMaintenance", method = RequestMethod.POST, headers = "Accept=application/json")
+	public @ResponseBody
+	SignatoryMaintenanceDto saveOrUpdateSignatoryMaintenance(
+			@RequestBody SignatoryMaintenanceDto signatoryMaintenanceDto) {
+		try {
+			logger.info("signatoryMaintenanceController -> saveOrUpdateSignatoryMaintenance");
+			signatoryMaintenanceDto = this.signatoryMaintenanceService
+					.saveOrUpdateSignatoryMaintenance(signatoryMaintenanceDto);
+			signatoryMaintenanceDto.setSuccess(true);
+			return signatoryMaintenanceDto;
+		} catch (Exception e) {
+			e.printStackTrace();
+			return signatoryMaintenanceDto;
 		}
-	
+	}
+
 	public void setSignatoryMaintenanceService(
 			SignatoryMaintenanceService signatoryMaintenanceService) {
 		this.signatoryMaintenanceService = signatoryMaintenanceService;
 	}
-	
-	
+
 }

@@ -12,8 +12,9 @@ import javax.persistence.Table;
 
 /**
  * model for set up Overhead Type
+ * 
  * @author svangara
- *
+ * 
  */
 
 @Entity
@@ -23,94 +24,106 @@ public class OverheadType implements Serializable {
 	private static final long serialVersionUID = -2412633387918183957L;
 
 	@Id
-	@GeneratedValue(strategy=GenerationType.IDENTITY)
+	@GeneratedValue(strategy = GenerationType.IDENTITY)
 	@Column(name = "idoverhead_type")
 	private Long id;
-	
+
 	@Column(name = "idEor")
 	private Long ideor;
-	
+
 	@Column(name = "overhead_type")
 	private String overheadType;
-	
+
 	@Column(name = "description")
 	private String description;
-	
+
 	@Column(name = "Deleted")
 	private Integer deleted = 0;
-	
+
 	@Column(name = "update_count")
 	private Integer updateCount = 0;
-	
+
 	@Column(name = "update_datetime")
 	private Date updateDatetime = new Date();
-	
+
 	@Column(name = "update_user")
 	private Long updateUser;
-	
+
 	public Long getId() {
 		return id;
 	}
+
 	public void setId(Long id) {
 		this.id = id;
 	}
+
 	public Long getIdeor() {
 		return ideor;
 	}
+
 	public void setIdeor(Long ideor) {
 		this.ideor = ideor;
 	}
+
 	public String getOverheadType() {
 		return overheadType;
 	}
+
 	public void setOverheadType(String overheadType) {
 		this.overheadType = overheadType;
 	}
+
 	public String getDescription() {
 		return description;
 	}
+
 	public void setDescription(String description) {
 		this.description = description;
 	}
+
 	public Integer getDeleted() {
 		return deleted;
 	}
+
 	public void setDeleted(Integer deleted) {
-		if(deleted == null){
-			this.deleted =0;
-		}
-		else{
+		if (deleted == null) {
+			this.deleted = 0;
+		} else {
 			this.deleted = deleted;
 		}
 	}
+
 	public Integer getUpdateCount() {
 		return updateCount;
 	}
+
 	public void setUpdateCount(Integer updateCount) {
-		if(updateCount == null){
-			this.updateCount=0;
-		}
-		else{
-			this.updateCount = updateCount+1;
+		if (updateCount == null) {
+			this.updateCount = 0;
+		} else {
+			this.updateCount = updateCount + 1;
 		}
 	}
+
 	public Date getUpdateDatetime() {
 		return updateDatetime;
 	}
+
 	public void setUpdateDatetime(Date updateDatetime) {
 		Date today = new Date();
-		if(updateDatetime == null){
-			this.updateDatetime =today;
-		}
-		else{
+		if (updateDatetime == null) {
+			this.updateDatetime = today;
+		} else {
 			this.updateDatetime = updateDatetime;
 		}
 	}
+
 	public Long getUpdateUser() {
 		return updateUser;
 	}
+
 	public void setUpdateUser(Long updateUser) {
 		this.updateUser = updateUser;
 	}
-	
+
 }

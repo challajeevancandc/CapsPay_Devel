@@ -34,7 +34,7 @@ public class ContractHireLocationController {
 	@ResponseBody
 	public List<ContractHireLocation> getContractHireLocationsList(
 			String filterByParam, String orderByParam) {
-		logger.info("ContractHireLocationController -> getContractHireLocationsList");
+		logger.info("contractHireLocationController -> getContractHireLocationsList");
 		List<ContractHireLocation> contractHireLocationList = contractHireLocationService
 				.getContractHireLocationsList(filterByParam, orderByParam);
 		return contractHireLocationList;
@@ -43,7 +43,8 @@ public class ContractHireLocationController {
 	// For adding/Updating/Deleting(means just update deleted column)
 	// hg_contract_hire_location(contract hire location) table data
 	@RequestMapping(value = "/contractHireLocationController/saveOrUpdateContractHireLocation", method = RequestMethod.POST)
-	public @ResponseBody String saveOrUpdateContractHireLocation(
+	public @ResponseBody
+	String saveOrUpdateContractHireLocation(
 			@ModelAttribute ContractHireLocation contracthireLocation) {
 		String res = "";
 		ResponseMsg resMsg = new ResponseMsg();

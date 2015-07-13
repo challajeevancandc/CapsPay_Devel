@@ -3,15 +3,14 @@ package com.capspay.dto.common;
 import java.io.Serializable;
 
 public class CountryDto implements Serializable {
-	
+
 	private static final long serialVersionUID = 358175425820888826L;
-	
+
 	private Long id;
 	private String displayOrder;
 	private String iso;
 	private String name;
-	
-	
+
 	public Long getId() {
 		return id;
 	}

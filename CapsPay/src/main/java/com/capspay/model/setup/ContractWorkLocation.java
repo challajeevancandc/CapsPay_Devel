@@ -15,46 +15,51 @@ import javax.persistence.Table;
 
 import com.capspay.model.system.Location;
 
+/**
+ * model for set up Contract Work Location
+ * 
+ * @author svangara
+ * 
+ */
 @Entity
 @Table(name = "hg_contract_work_location")
 public class ContractWorkLocation implements Serializable {
 
-	
 	private static final long serialVersionUID = 6669989610937487808L;
 
 	@Id
-	@GeneratedValue(strategy=GenerationType.IDENTITY)
+	@GeneratedValue(strategy = GenerationType.IDENTITY)
 	@Column(name = "IDCONTRACT_WORK_LOCATION")
 	private Long id;
-	
+
 	@Column(name = "LOC_CODE")
 	private String locCode;
-	
+
 	@Column(name = "LOC_NAME")
 	private String locName;
-	
-//	@Column(name = "IDLOCATION")
+
+	// @Column(name = "IDLOCATION")
 	private Integer idLocation;
-	
+
 	@Column(name = "IDCONTRACT")
-	private Integer idContract ;
-	
+	private Integer idContract;
+
 	@Column(name = "DELETED")
 	private Integer deleted = 0;
-	
+
 	@Column(name = "UPDATE_COUNT")
 	private Integer updateCount = 0;
-	
+
 	@Column(name = "update_datetime")
 	private Date updateDatetime = new Date();
-	
+
 	@Column(name = "UPDATE_USER")
-	private Long updateUser ;
-	
-	@OneToOne(targetEntity=Location.class, cascade=CascadeType.ALL)
-	@JoinColumn(name="idLocation",referencedColumnName="idLocation", insertable=false, updatable=false)
+	private Long updateUser;
+
+	@OneToOne(targetEntity = Location.class, cascade = CascadeType.ALL)
+	@JoinColumn(name = "idLocation", referencedColumnName = "idLocation", insertable = false, updatable = false)
 	private Location location;
-	
+
 	public Location getLocation() {
 		return location;
 	}
@@ -108,10 +113,9 @@ public class ContractWorkLocation implements Serializable {
 	}
 
 	public void setDeleted(Integer deleted) {
-		if(deleted == null){
+		if (deleted == null) {
 			this.deleted = 0;
-		}
-		else{
+		} else {
 			this.deleted = deleted;
 		}
 	}
@@ -121,11 +125,10 @@ public class ContractWorkLocation implements Serializable {
 	}
 
 	public void setUpdateCount(Integer updateCount) {
-		if(updateCount == null){
+		if (updateCount == null) {
 			this.updateCount = 0;
-		}
-		else{
-			this.updateCount = updateCount+1;
+		} else {
+			this.updateCount = updateCount + 1;
 		}
 	}
 
@@ -134,10 +137,9 @@ public class ContractWorkLocation implements Serializable {
 	}
 
 	public void setUpdateDatetime(Date updateDatetime) {
-		if(updateDatetime  == null){
+		if (updateDatetime == null) {
 			this.updateDatetime = new Date();
-		}
-		else{
+		} else {
 			this.updateDatetime = updateDatetime;
 		}
 	}

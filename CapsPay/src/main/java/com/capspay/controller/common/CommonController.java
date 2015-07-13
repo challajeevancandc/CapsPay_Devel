@@ -284,9 +284,9 @@ public class CommonController {
 	public @ResponseBody
 	List<BenefitGroupComboDto> getBenefitGroupList(String filterParam) {
 		logger.info("CommonController -> getOfficeList");
-		List<BenefitGroupComboDto> benefitGroupComboDtos = this.commonService
+		List<BenefitGroupComboDto> benefitGroupComboDtoList = this.commonService
 				.getBenefitGroupList(filterParam);
-		return benefitGroupComboDtos;
+		return benefitGroupComboDtoList;
 	}
 
 	/**
@@ -336,7 +336,7 @@ public class CommonController {
 				.getCostGroupList(id, filterParam);
 		return costGroupComboDtoList;
 	}
-	
+
 	/**
 	 * this return all CategoryType based on eor id
 	 * 
@@ -348,7 +348,8 @@ public class CommonController {
 	public @ResponseBody
 	List<CategoryTypeComboDto> getCategoryTypeList(Long id, String filterParam) {
 		logger.info("CommonController -> getCategoryTypeList");
-		List<CategoryTypeComboDto> categoryTypeComboDtoList = this.commonService.getCategoryTypeList(id, filterParam);
+		List<CategoryTypeComboDto> categoryTypeComboDtoList = this.commonService
+				.getCategoryTypeList(id, filterParam);
 		return categoryTypeComboDtoList;
 	}
 
@@ -363,10 +364,11 @@ public class CommonController {
 	public @ResponseBody
 	List<OverheadTypeComboDto> getOverheadTypeList(Long id, String filterParam) {
 		logger.info("CommonController -> getOverheadTypeList");
-		List<OverheadTypeComboDto> overheadTypeComboDtoList = this.commonService.getOverheadTypeList(id, filterParam);
+		List<OverheadTypeComboDto> overheadTypeComboDtoList = this.commonService
+				.getOverheadTypeList(id, filterParam);
 		return overheadTypeComboDtoList;
 	}
-	
+
 	/**
 	 * this return all WcGroup
 	 * 
@@ -378,10 +380,11 @@ public class CommonController {
 	public @ResponseBody
 	List<WcGroupComboDto> getWcGroupList(String filterParam) {
 		logger.info("CommonController -> getWcGroupList");
-		List<WcGroupComboDto> wcGroupComboDtoList = this.commonService.getWcGroupList(filterParam);
+		List<WcGroupComboDto> wcGroupComboDtoList = this.commonService
+				.getWcGroupList(filterParam);
 		return wcGroupComboDtoList;
 	}
-	
+
 	/**
 	 * this return all WcCode
 	 * 
@@ -393,10 +396,11 @@ public class CommonController {
 	public @ResponseBody
 	List<WcCodeComboDto> getWcCodeList(String filterParam) {
 		logger.info("CommonController -> getWcCodeList");
-		List<WcCodeComboDto> wcCodeComboDtoList = this.commonService.getWcCodeList(filterParam);
+		List<WcCodeComboDto> wcCodeComboDtoList = this.commonService
+				.getWcCodeList(filterParam);
 		return wcCodeComboDtoList;
 	}
-	
+
 	/**
 	 * this return all Union
 	 * 
@@ -408,10 +412,11 @@ public class CommonController {
 	public @ResponseBody
 	List<UnionComboDto> getUnionList(String filterParam) {
 		logger.info("CommonController -> getUnionList");
-		List<UnionComboDto> unionComboDtoList = this.commonService.getUnionList(filterParam);
+		List<UnionComboDto> unionComboDtoList = this.commonService
+				.getUnionList(filterParam);
 		return unionComboDtoList;
 	}
-	
+
 	/**
 	 * this return all DeductionClass
 	 * 
@@ -423,10 +428,11 @@ public class CommonController {
 	public @ResponseBody
 	List<DeductionClassComboDto> getDeductionClassList(String filterParam) {
 		logger.info("CommonController -> getDeductionClassList");
-		List<DeductionClassComboDto> deductionClassComboDtoList = this.commonService.getDeductionClassList(filterParam);
+		List<DeductionClassComboDto> deductionClassComboDtoList = this.commonService
+				.getDeductionClassList(filterParam);
 		return deductionClassComboDtoList;
 	}
-	
+
 	public void setCommonService(CommonService commonService) {
 		this.commonService = commonService;
 	}

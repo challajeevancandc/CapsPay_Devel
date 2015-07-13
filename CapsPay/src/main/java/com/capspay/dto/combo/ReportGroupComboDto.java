@@ -25,5 +25,4 @@ public class ReportGroupComboDto implements Serializable {
 		this.reportGroupCode = reportGroupCode;
 	}
 
-
 }

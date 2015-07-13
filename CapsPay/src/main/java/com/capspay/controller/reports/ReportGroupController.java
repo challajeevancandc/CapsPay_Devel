@@ -19,7 +19,7 @@ import com.capspay.service.reports.ReportGroupService;
  * Reports - Report Group Controller
  * 
  * @author kshahu
- *
+ * 
  */
 @RestController
 public class ReportGroupController {
@@ -50,7 +50,8 @@ public class ReportGroupController {
 	 * 
 	 */
 	@RequestMapping(value = "/reportGroupController/saveOrUpdateReportGroup", method = RequestMethod.POST, headers = "Accept=application/json")
-	public @ResponseBody ReportGroupDto saveOrUpdateReportGroup(
+	public @ResponseBody
+	ReportGroupDto saveOrUpdateReportGroup(
 			@RequestBody ReportGroupDto reportGroupDto) {
 		try {
 			logger.info("reportGroupController -> saveOrUpdateReportGroup");
@@ -72,7 +73,8 @@ public class ReportGroupController {
 	 */
 
 	@RequestMapping(value = "/reportGroupController/getReportGroupComboList", method = RequestMethod.GET)
-	public @ResponseBody List<ReportGroupComboDto> getReportGroupComboList() {
+	public @ResponseBody
+	List<ReportGroupComboDto> getReportGroupComboList() {
 		logger.info("reportGroupController -> getReportGroupComboList");
 		List<ReportGroupComboDto> reportGroupComboDtos = this.reportGroupService
 				.getReportGroupComboList();

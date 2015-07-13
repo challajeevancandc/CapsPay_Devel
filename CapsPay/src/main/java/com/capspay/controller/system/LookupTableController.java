@@ -18,7 +18,7 @@ import com.capspay.service.system.LookupService;
  * This controller is used to perform CRUD operation on look up table.
  * 
  * @author bpatil
- *
+ * 
  */
 
 @RestController
@@ -32,7 +32,7 @@ public class LookupTableController {
 	@RequestMapping(value = "/lookupController/getAllLookupValues", method = RequestMethod.GET)
 	@ResponseBody
 	public List<LookupDto> getAllLookupValues() {
-		logger.info("LookupTableController -> getAllLookupValues");
+		logger.info("lookupTableController -> getAllLookupValues");
 		List<LookupDto> lookupDtos = lookupService.getAllLookupDetails();
 		return lookupDtos;
 	}
@@ -40,10 +40,10 @@ public class LookupTableController {
 	// For adding/Updating/Deleting(means just update deleted column) LookUp
 	// table data
 	@RequestMapping(value = "/lookupController/addLookupValue", method = RequestMethod.POST)
-	public @ResponseBody LookupDto addLookupForm(
-			@RequestBody LookupDto lookupDto) {
+	public @ResponseBody
+	LookupDto addLookupForm(@RequestBody LookupDto lookupDto) {
 		try {
-			logger.info("LookupTableController -> addLookupForm");
+			logger.info("lookupTableController -> addLookupForm");
 			lookupDto = this.lookupService.addLookupForm(lookupDto);
 			lookupDto.setSuccess(true);
 			return lookupDto;

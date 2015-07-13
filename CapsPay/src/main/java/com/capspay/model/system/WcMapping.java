@@ -10,35 +10,41 @@ import javax.persistence.GenerationType;
 import javax.persistence.Id;
 import javax.persistence.Table;
 
+/**
+ * model for System WcMapping
+ * 
+ * @author svangara
+ * 
+ */
 @Entity
 @Table(name = "ax_work_comp_mapping")
 public class WcMapping implements Serializable {
 
 	private static final long serialVersionUID = -8276331755131310096L;
-	
+
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
 	@Column(name = "idax_work_comp_mapping")
 	private Long id;
-	
+
 	@Column(name = "idax_work_comp_def")
 	private Long idaxWorkCompDef;
-	
+
 	@Column(name = "state")
 	private String state;
-	
+
 	@Column(name = "am_wcomp_code")
 	private String amWcompCode;
-	
+
 	@Column(name = "Deleted")
 	private Integer deleted;
-	
+
 	@Column(name = "update_count")
 	private Integer updateCount;
-	
+
 	@Column(name = "update_datetime")
 	private Date updateDatetime;
-	
+
 	@Column(name = "update_user")
 	private Long updateUser;
 
@@ -105,6 +111,5 @@ public class WcMapping implements Serializable {
 	public void setUpdateUser(Long updateUser) {
 		this.updateUser = updateUser;
 	}
-	
-	
+
 }

@@ -32,7 +32,7 @@ public class LocationController {
 	@RequestMapping(value = "/locationController/getAllLocationValues", method = RequestMethod.GET)
 	@ResponseBody
 	public List<LocationDto> getAllLocationValues() {
-		logger.info("LocationController -> getAllLocationValues");
+		logger.info("locationController -> getAllLocationValues");
 		List<LocationDto> locationDtos = locationService
 				.getAllLocationDetails();
 		return locationDtos;

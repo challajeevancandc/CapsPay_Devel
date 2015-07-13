@@ -50,7 +50,8 @@ public class EorSUIController {
 	 * 
 	 */
 	@RequestMapping(value = "/eorSUIController/saveOrUpdateEorSUI", method = RequestMethod.POST, headers = "Accept=application/json")
-	public @ResponseBody EorSUIDto saveOrUpdateEorSUI(@RequestBody EorSUIDto eorSUIDto) {
+	public @ResponseBody
+	EorSUIDto saveOrUpdateEorSUI(@RequestBody EorSUIDto eorSUIDto) {
 		try {
 			logger.info("eorSUIController -> saveOrUpdateEorSUI");
 			eorSUIDto = this.eorSUIService.saveOrUpdateEorSUI(eorSUIDto);
@@ -60,7 +61,7 @@ public class EorSUIController {
 			return eorSUIDto;
 		}
 	}
-	
+
 	/**
 	 * this return all Year combo list
 	 * 
@@ -72,10 +73,11 @@ public class EorSUIController {
 	public @ResponseBody
 	List<EorSUIDto> getYearComboList(Long id, String filterParam) {
 		logger.info("eorSUIController -> getYearComboList");
-		List<EorSUIDto> eorSUIDto = this.eorSUIService.getYearComboList(id, filterParam);
+		List<EorSUIDto> eorSUIDto = this.eorSUIService.getYearComboList(id,
+				filterParam);
 		return eorSUIDto;
 	}
-	
+
 	public void setEorSUIService(EorSUIService eorSUIService) {
 		this.eorSUIService = eorSUIService;
 	}

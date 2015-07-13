@@ -9,6 +9,7 @@ import javax.persistence.GeneratedValue;
 import javax.persistence.GenerationType;
 import javax.persistence.Id;
 import javax.persistence.Table;
+
 /**
  * model for EorSUI
  * 
@@ -26,43 +27,43 @@ public class EorSUI implements Serializable {
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
 	@Column(name = "ideor_sui")
 	private Long id;
-	
+
 	@Column(name = "ideor")
 	private Long ideor;
-	
+
 	@Column(name = "state")
 	private String state;
-	
+
 	@Column(name = "year")
 	private Integer year;
-	
+
 	@Column(name = "rate")
 	private Double rate;
-	
+
 	@Column(name = "include_other_state_sui_wages_in_ytd")
 	private Integer includeOtherStateSuiWagesInYtd;
-	
+
 	@Column(name = "effective_date")
 	private Date effectiveDate;
-	
+
 	@Column(name = "import_datetime")
 	private Date importDatetime;
-	
+
 	@Column(name = "import_file_name")
 	private String importFileName;
-	
+
 	@Column(name = "Deleted")
 	private Integer deleted = 0;
-	
+
 	@Column(name = "update_count")
 	private Integer updateCount = 0;
-	
+
 	@Column(name = "create_datetime", updatable = false)
 	private Date createDatetime;
-	
+
 	@Column(name = "update_datetime")
 	private Date updateDatetime = new Date();
-	
+
 	@Column(name = "update_user")
 	private Long updateUser;
 
@@ -144,10 +145,9 @@ public class EorSUI implements Serializable {
 	}
 
 	public void setDeleted(Integer deleted) {
-		if(deleted == null){
-			this.deleted =0;
-		}
-		else{
+		if (deleted == null) {
+			this.deleted = 0;
+		} else {
 			this.deleted = deleted;
 		}
 	}
@@ -157,11 +157,10 @@ public class EorSUI implements Serializable {
 	}
 
 	public void setUpdateCount(Integer updateCount) {
-		if(updateCount == null){
-			this.updateCount=0;
-		}
-		else{
-			this.updateCount = updateCount+1;
+		if (updateCount == null) {
+			this.updateCount = 0;
+		} else {
+			this.updateCount = updateCount + 1;
 		}
 	}
 
@@ -179,10 +178,9 @@ public class EorSUI implements Serializable {
 
 	public void setUpdateDatetime(Date updateDatetime) {
 		Date today = new Date();
-		if(updateDatetime == null){
-			this.updateDatetime =today;
-		}
-		else{
+		if (updateDatetime == null) {
+			this.updateDatetime = today;
+		} else {
 			this.updateDatetime = updateDatetime;
 		}
 	}

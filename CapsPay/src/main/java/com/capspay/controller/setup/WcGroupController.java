@@ -15,8 +15,8 @@ import com.capspay.dto.setup.WcGroupDto;
 import com.capspay.service.setup.WcGroupService;
 
 /**
- * This controller is used to perform CRUD operation on cf_wc_group(setup WcGroup)
- * table.
+ * This controller is used to perform CRUD operation on cf_wc_group(setup
+ * WcGroup) table.
  * 
  * @author svangara
  * 
@@ -49,7 +49,8 @@ public class WcGroupController {
 	 * 
 	 */
 	@RequestMapping(value = "/wcGroupController/saveOrUpdateWcGroup", method = RequestMethod.POST, headers = "Accept=application/json")
-	public @ResponseBody WcGroupDto saveOrUpdateWcGroup(@RequestBody WcGroupDto wcGroupDto) {
+	public @ResponseBody
+	WcGroupDto saveOrUpdateWcGroup(@RequestBody WcGroupDto wcGroupDto) {
 		try {
 			logger.info("wcGroupController -> saveOrUpdateWcGroup");
 			wcGroupDto = this.wcGroupService.saveOrUpdateWcGroup(wcGroupDto);
@@ -59,7 +60,7 @@ public class WcGroupController {
 			return wcGroupDto;
 		}
 	}
-	
+
 	public void setWcGroupService(WcGroupService wcGroupService) {
 		this.wcGroupService = wcGroupService;
 	}

@@ -14,7 +14,7 @@ import javax.persistence.Table;
  * Reports - Report Group Model
  * 
  * @author kshahu
- *
+ * 
  */
 
 @Entity
@@ -129,10 +129,9 @@ public class ReportGroup implements Serializable {
 
 	public void setUpdateDatetime(Date updateDatetime) {
 		Date today = new Date();
-		if(updateDatetime == null){
-			this.updateDatetime =today;
-		}
-		else{
+		if (updateDatetime == null) {
+			this.updateDatetime = today;
+		} else {
 			this.updateDatetime = updateDatetime;
 		}
 	}

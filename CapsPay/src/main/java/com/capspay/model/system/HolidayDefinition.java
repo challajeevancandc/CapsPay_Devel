@@ -10,6 +10,12 @@ import javax.persistence.GenerationType;
 import javax.persistence.Id;
 import javax.persistence.Table;
 
+/**
+ * model for System Holiday Definition
+ * 
+ * @author svangara
+ * 
+ */
 @Entity
 @Table(name = "su_holiday_def")
 public class HolidayDefinition implements Serializable {

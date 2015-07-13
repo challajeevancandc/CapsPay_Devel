@@ -19,7 +19,7 @@ import com.capspay.service.system.HireLocationService;
  * su_union_jurisdiction(hire location) table.
  * 
  * @author kshahu
- *
+ * 
  */
 
 @RestController
@@ -33,7 +33,7 @@ public class HireLocationController {
 	@RequestMapping(value = "/hireLocationController/getHireLocationsList", method = RequestMethod.GET)
 	@ResponseBody
 	public List<HireLocationDto> getHireLocationsList() {
-		logger.info("HireLocationController -> getAllHireLocationsDetails");
+		logger.info("hireLocationController -> getAllHireLocationsDetails");
 		List<HireLocationDto> hireLocationDtos = hireLocationService
 				.getAllHireLocationsDetails();
 		return hireLocationDtos;
@@ -42,10 +42,11 @@ public class HireLocationController {
 	// For adding/Updating/Deleting(means just update deleted column) LookUp
 	// table data
 	@RequestMapping(value = "/hireLocationController/saveOrUpdateHireLocation", method = RequestMethod.POST)
-	public @ResponseBody HireLocationDto saveOrUpdateHireLocation(
+	public @ResponseBody
+	HireLocationDto saveOrUpdateHireLocation(
 			@RequestBody HireLocationDto hireLocationDto) {
 		try {
-			logger.info("HireLocationController -> saveOrUpdateHireLocation");
+			logger.info("hireLocationController -> saveOrUpdateHireLocation");
 			hireLocationDto = this.hireLocationService
 					.saveOrUpdateHireLocation(hireLocationDto);
 			hireLocationDto.setSuccess(true);

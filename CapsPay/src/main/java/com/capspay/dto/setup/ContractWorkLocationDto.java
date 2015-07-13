@@ -4,6 +4,7 @@ import java.io.Serializable;
 import java.util.Date;
 
 import com.capspay.model.system.Location;
+
 public class ContractWorkLocationDto implements Serializable {
 
 	private static final long serialVersionUID = -3573862932902157821L;
@@ -12,21 +13,22 @@ public class ContractWorkLocationDto implements Serializable {
 	private String locCode;
 	private String locName;
 	private Integer idLocation;
-	private Integer idContract ;
+	private Integer idContract;
 	private Integer deleted = 0;
 	private Integer updateCount = 0;
 	private Date updateDatetime = new Date();
-	private Long updateUser ;
-	private Boolean success=true;
+	private Long updateUser;
+	private Boolean success = true;
 	private Location location;
-	
+
 	public Boolean getSuccess() {
 		return success;
 	}
+
 	public void setSuccess(Boolean success) {
 		this.success = success;
 	}
-	
+
 	public Location getLocation() {
 		return location;
 	}
@@ -80,10 +82,9 @@ public class ContractWorkLocationDto implements Serializable {
 	}
 
 	public void setDeleted(Integer deleted) {
-		if(deleted == null){
+		if (deleted == null) {
 			this.deleted = 0;
-		}
-		else{
+		} else {
 			this.deleted = deleted;
 		}
 	}
@@ -93,11 +94,10 @@ public class ContractWorkLocationDto implements Serializable {
 	}
 
 	public void setUpdateCount(Integer updateCount) {
-		if(updateCount == null){
+		if (updateCount == null) {
 			this.updateCount = 0;
-		}
-		else{
-			this.updateCount = updateCount+1;
+		} else {
+			this.updateCount = updateCount + 1;
 		}
 	}
 
@@ -106,10 +106,9 @@ public class ContractWorkLocationDto implements Serializable {
 	}
 
 	public void setUpdateDatetime(Date updateDatetime) {
-		if(updateDatetime  == null){
+		if (updateDatetime == null) {
 			this.updateDatetime = new Date();
-		}
-		else{
+		} else {
 			this.updateDatetime = updateDatetime;
 		}
 	}

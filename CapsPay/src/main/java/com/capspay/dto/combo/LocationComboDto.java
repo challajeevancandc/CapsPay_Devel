@@ -9,22 +9,27 @@ public class LocationComboDto implements Serializable {
 	private Long id;
 	private String locCode;
 	private String locName;
-	
+
 	public Long getId() {
 		return id;
 	}
+
 	public void setId(Long id) {
 		this.id = id;
 	}
+
 	public String getLocCode() {
 		return locCode;
 	}
+
 	public void setLocCode(String locCode) {
 		this.locCode = locCode;
 	}
+
 	public String getLocName() {
 		return locName;
 	}
+
 	public void setLocName(String locName) {
 		this.locName = locName;
 	}

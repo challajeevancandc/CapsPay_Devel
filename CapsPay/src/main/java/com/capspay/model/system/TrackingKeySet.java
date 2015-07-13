@@ -10,6 +10,12 @@ import javax.persistence.GenerationType;
 import javax.persistence.Id;
 import javax.persistence.Table;
 
+/**
+ * model for System Tracking Key Set
+ * 
+ * @author svangara
+ * 
+ */
 @Entity
 @Table(name = "su_tracking_key_set")
 public class TrackingKeySet implements Serializable {

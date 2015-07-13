@@ -17,7 +17,7 @@ import com.capspay.service.system.WcMappingService;
  * This controller is used to perform CRUD operation on wc mapping.
  * 
  * @author svangara
- *
+ * 
  */
 @RestController
 public class WcMappingController {

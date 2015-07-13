@@ -32,19 +32,20 @@ public class ContractWorkLocationController {
 	@ResponseBody
 	public List<ContractWorkLocationDto> getContractWorkLocationsList(int id,
 			String filterByParam, String orderByParam) {
-		logger.info("ContractWorkLocationController -> getContractWorkLocationsList");
-		List<ContractWorkLocationDto> contractWorkLocationDtoList = contractWorkLocationService
+		logger.info("contractWorkLocationController -> getContractWorkLocationsList");
+		List<ContractWorkLocationDto> contractWorkLocationDtos = contractWorkLocationService
 				.getContractWorkLocationsList(id, filterByParam, orderByParam);
-		return contractWorkLocationDtoList;
+		return contractWorkLocationDtos;
 	}
 
 	// For adding/Updating/Deleting(means just update deleted column)
 	// hg_contract_work_location(contract work location) table data
 	@RequestMapping(value = "/contractWorkLocationController/saveOrUpdateContractWorkLocation", method = RequestMethod.POST, headers = "Accept=application/json")
-	public @ResponseBody ContractWorkLocationDto saveOrUpdateContractWorkLocation(
+	public @ResponseBody
+	ContractWorkLocationDto saveOrUpdateContractWorkLocation(
 			@ModelAttribute ContractWorkLocationDto contractWorkLocationDto) {
 		try {
-			logger.info("ContractWorkLocationController -> saveOrUpdateContractContractWorkLocation");
+			logger.info("contractWorkLocationController -> saveOrUpdateContractContractWorkLocation");
 			contractWorkLocationDto = this.contractWorkLocationService
 					.saveOrUpdateContractWorkLocation(contractWorkLocationDto);
 			contractWorkLocationDto.setSuccess(true);

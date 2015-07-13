@@ -15,8 +15,8 @@ import com.capspay.dto.eor.BillingSuiDto;
 import com.capspay.service.eor.BillingSuiService;
 
 /**
- * This controller is used to perform CRUD operation on cl_client_sui(eor EorSUI)
- * table.
+ * This controller is used to perform CRUD operation on cl_client_sui(eor
+ * EorSUI) table.
  * 
  * @author svangara
  * 
@@ -39,7 +39,8 @@ public class BillingSuiController {
 	@ResponseBody
 	public List<BillingSuiDto> getBillingSuiList(Long ideor, Integer year) {
 		logger.info("billingSuiController -> getBillingSuiList");
-		List<BillingSuiDto> billingSuiDtos = billingSuiService.getBillingSuiList(ideor, year);
+		List<BillingSuiDto> billingSuiDtos = billingSuiService
+				.getBillingSuiList(ideor, year);
 		return billingSuiDtos;
 	}
 
@@ -49,17 +50,20 @@ public class BillingSuiController {
 	 * 
 	 */
 	@RequestMapping(value = "/billingSuiController/saveOrUpdateBillingSui", method = RequestMethod.POST, headers = "Accept=application/json")
-	public @ResponseBody BillingSuiDto saveOrUpdateBillingSui(@RequestBody BillingSuiDto billingSuiDto) {
+	public @ResponseBody
+	BillingSuiDto saveOrUpdateBillingSui(
+			@RequestBody BillingSuiDto billingSuiDto) {
 		try {
 			logger.info("billingSuiController -> saveOrUpdateBillingSui");
-			billingSuiDto = this.billingSuiService.saveOrUpdateBillingSui(billingSuiDto);
+			billingSuiDto = this.billingSuiService
+					.saveOrUpdateBillingSui(billingSuiDto);
 			billingSuiDto.setSuccess(true);
 			return billingSuiDto;
 		} catch (Exception e) {
 			return billingSuiDto;
 		}
 	}
-	
+
 	/**
 	 * this return all Year combo list
 	 * 
@@ -71,12 +75,13 @@ public class BillingSuiController {
 	public @ResponseBody
 	List<BillingSuiDto> getYearBillingSuiComboList(Long id, String filterParam) {
 		logger.info("billingSuiController -> getYearBillingSuiComboList");
-		List<BillingSuiDto> billingSuiDto = this.billingSuiService.getYearBillingSuiComboList(id, filterParam);
+		List<BillingSuiDto> billingSuiDto = this.billingSuiService
+				.getYearBillingSuiComboList(id, filterParam);
 		return billingSuiDto;
 	}
-	
+
 	public void setBillingSuiService(BillingSuiService billingSuiService) {
 		this.billingSuiService = billingSuiService;
 	}
-	
+
 }

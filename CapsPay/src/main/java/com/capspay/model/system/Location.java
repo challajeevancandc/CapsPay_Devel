@@ -10,6 +10,12 @@ import javax.persistence.GenerationType;
 import javax.persistence.Id;
 import javax.persistence.Table;
 
+/**
+ * model for System Location
+ * 
+ * @author svangara
+ * 
+ */
 @Entity
 @Table(name = "su_location")
 public class Location implements Serializable {

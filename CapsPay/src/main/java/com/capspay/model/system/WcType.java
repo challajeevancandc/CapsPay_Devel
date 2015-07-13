@@ -10,6 +10,12 @@ import javax.persistence.GenerationType;
 import javax.persistence.Id;
 import javax.persistence.Table;
 
+/**
+ * model for System WcType
+ * 
+ * @author svangara
+ * 
+ */
 @Entity
 @Table(name = "ax_work_comp_def")
 public class WcType implements Serializable {
@@ -20,25 +26,25 @@ public class WcType implements Serializable {
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
 	@Column(name = "idax_work_comp_def")
 	private Long id;
-	
+
 	@Column(name = "work_comp_type")
 	private String workCompType;
-	
+
 	@Column(name = "description")
 	private String description;
-	
+
 	@Column(name = "contract_type")
 	private String contractType;
-	
+
 	@Column(name = "Deleted")
 	private Integer deleted = 0;
-	
+
 	@Column(name = "update_count")
 	private Integer updateCount = 0;
-	
+
 	@Column(name = "update_datetime")
 	private Date updateDatetime = new Date();
-	
+
 	@Column(name = "update_user")
 	private Long updateUser;
 
@@ -79,10 +85,9 @@ public class WcType implements Serializable {
 	}
 
 	public void setDeleted(Integer deleted) {
-		if(deleted == null){
-			this.deleted =0;
-		}
-		else{
+		if (deleted == null) {
+			this.deleted = 0;
+		} else {
 			this.deleted = deleted;
 		}
 	}
@@ -92,11 +97,10 @@ public class WcType implements Serializable {
 	}
 
 	public void setUpdateCount(Integer updateCount) {
-		if(updateCount == null){
-			this.updateCount=0;
-		}
-		else{
-			this.updateCount = updateCount+1;
+		if (updateCount == null) {
+			this.updateCount = 0;
+		} else {
+			this.updateCount = updateCount + 1;
 		}
 	}
 
@@ -106,10 +110,9 @@ public class WcType implements Serializable {
 
 	public void setUpdateDatetime(Date updateDatetime) {
 		Date today = new Date();
-		if(updateDatetime == null){
-			this.updateDatetime =today;
-		}
-		else{
+		if (updateDatetime == null) {
+			this.updateDatetime = today;
+		} else {
 			this.updateDatetime = updateDatetime;
 		}
 	}

@@ -47,7 +47,8 @@ public class DiskFormatController {
 	// For adding/Updating/Deleting(means just update deleted column)
 	// ax_disk_format(DiskFormat) table data
 	@RequestMapping(value = "/diskFormatController/saveOrUpdateDiskFormat", method = RequestMethod.POST, headers = "Accept=application/json")
-	public @ResponseBody DiskFormatDto saveOrUpdateDiskFormat(
+	public @ResponseBody
+	DiskFormatDto saveOrUpdateDiskFormat(
 			@RequestBody DiskFormatDto diskFormatDto) {
 		try {
 			logger.info("diskFormatController -> saveOrUpdateDiskFormat");

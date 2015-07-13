@@ -15,8 +15,8 @@ import com.capspay.dto.setup.BenefitGroupDto;
 import com.capspay.service.setup.BenefitGroupService;
 
 /**
- * This controller is used to perform CRUD operation on cc_benefit_group(setup BenefitGroup)
- * table.
+ * This controller is used to perform CRUD operation on cc_benefit_group(setup
+ * BenefitGroup) table.
  * 
  * @author svangara
  * 
@@ -40,7 +40,8 @@ public class BenefitGroupController {
 	@ResponseBody
 	public List<BenefitGroupDto> getBenefitGroupList() {
 		logger.info("benefitGroupController -> getBenefitGroupList");
-		List<BenefitGroupDto> benefitGroupDtos = benefitGroupService.getBenefitGroupList();
+		List<BenefitGroupDto> benefitGroupDtos = benefitGroupService
+				.getBenefitGroupList();
 		return benefitGroupDtos;
 	}
 
@@ -50,19 +51,22 @@ public class BenefitGroupController {
 	 * 
 	 */
 	@RequestMapping(value = "/benefitGroupController/saveOrUpdateBenefitGroup", method = RequestMethod.POST, headers = "Accept=application/json")
-	public @ResponseBody BenefitGroupDto saveOrUpdateBenefitGroup(@RequestBody BenefitGroupDto benefitGroupDto) {
+	public @ResponseBody
+	BenefitGroupDto saveOrUpdateBenefitGroup(
+			@RequestBody BenefitGroupDto benefitGroupDto) {
 		try {
 			logger.info("benefitGroupController -> saveOrUpdateBenefitGroup");
-			benefitGroupDto = this.benefitGroupService.saveOrUpdateBenefitGroup(benefitGroupDto);
+			benefitGroupDto = this.benefitGroupService
+					.saveOrUpdateBenefitGroup(benefitGroupDto);
 			benefitGroupDto.setSuccess(true);
 			return benefitGroupDto;
 		} catch (Exception e) {
 			return benefitGroupDto;
 		}
 	}
-	
+
 	public void setBenefitGroupService(BenefitGroupService benefitGroupService) {
 		this.benefitGroupService = benefitGroupService;
 	}
-	
+
 }

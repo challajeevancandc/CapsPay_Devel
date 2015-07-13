@@ -10,40 +10,46 @@ import javax.persistence.GenerationType;
 import javax.persistence.Id;
 import javax.persistence.Table;
 
+/**
+ * model for set up Contract Hire Location
+ * 
+ * @author svangara
+ * 
+ */
 @Entity
 @Table(name = "hg_contract_hire_location")
 public class ContractHireLocation implements Serializable {
 
 	private static final long serialVersionUID = -5914936624669612288L;
-	
+
 	@Id
-	@GeneratedValue(strategy=GenerationType.IDENTITY)
+	@GeneratedValue(strategy = GenerationType.IDENTITY)
 	@Column(name = "IDCONTRACT_HIRE_LOCATION")
 	private Long id;
-	
+
 	@Column(name = "uj_CODE")
 	private String locCode;
-	
+
 	@Column(name = "uj_NAME")
 	private String locName;
-	
+
 	@Column(name = "idunion_Jurisdiction")
 	private Integer idunionJurisdiction;
-	
+
 	@Column(name = "IDCONTRACT")
-	private Integer idcontract ;
-	
+	private Integer idcontract;
+
 	@Column(name = "DELETED")
 	private Integer deleted = 0;
-	
+
 	@Column(name = "UPDATE_COUNT")
 	private Integer updateCount = 0;
-	
+
 	@Column(name = "update_datetime")
 	private Date updateDatetime = new Date();
-	
+
 	@Column(name = "UPDATE_USER")
-	private Long updateUser ;
+	private Long updateUser;
 
 	public Long getId() {
 		return id;
@@ -90,13 +96,12 @@ public class ContractHireLocation implements Serializable {
 	}
 
 	public void setDeleted(Integer deleted) {
-		if(deleted == null){
+		if (deleted == null) {
 			this.deleted = 0;
-		}
-		else{
+		} else {
 			this.deleted = deleted;
 		}
-		
+
 	}
 
 	public Integer getUpdateCount() {
@@ -104,11 +109,10 @@ public class ContractHireLocation implements Serializable {
 	}
 
 	public void setUpdateCount(Integer updateCount) {
-		if(updateCount == null){
+		if (updateCount == null) {
 			this.updateCount = 0;
-		}
-		else{
-			this.updateCount = updateCount+1;
+		} else {
+			this.updateCount = updateCount + 1;
 		}
 	}
 
@@ -117,15 +121,14 @@ public class ContractHireLocation implements Serializable {
 	}
 
 	public void setUpdateDatetime(Date updateDatetime) {
-		if(updateDatetime  == null){
+		if (updateDatetime == null) {
 			this.updateDatetime = new Date();
-		}
-		else{
+		} else {
 			this.updateDatetime = updateDatetime;
 		}
-		
+
 	}
-	
+
 	public Long getUpdateUser() {
 		return updateUser;
 	}

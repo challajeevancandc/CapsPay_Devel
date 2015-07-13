@@ -12,20 +12,20 @@ import javax.persistence.Table;
 @Entity
 @Table(name = "sys_iso_country")
 public class Country implements Serializable {
-	
+
 	private static final long serialVersionUID = 4113771064316503662L;
-	
+
 	@Id
-	@GeneratedValue(strategy=GenerationType.IDENTITY)
+	@GeneratedValue(strategy = GenerationType.IDENTITY)
 	@Column(name = "idiso_country")
 	private Long id;
-	
+
 	@Column(name = "display_order")
 	private String displayOrder;
-	
+
 	@Column(name = "iso")
 	private String iso;
-	
+
 	@Column(name = "name")
 	private String name;
 

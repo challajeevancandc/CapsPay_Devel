@@ -50,7 +50,8 @@ public class WcCodeController {
 	 * 
 	 */
 	@RequestMapping(value = "/wcCodeController/saveOrUpdateWcCode", method = RequestMethod.POST, headers = "Accept=application/json")
-	public @ResponseBody WcCodeDto saveOrUpdateWcCode(@RequestBody WcCodeDto wcCodeDto) {
+	public @ResponseBody
+	WcCodeDto saveOrUpdateWcCode(@RequestBody WcCodeDto wcCodeDto) {
 		try {
 			logger.info("wcCodeController -> saveOrUpdateWcCode");
 			wcCodeDto = this.wcCodeService.saveOrUpdateWcCode(wcCodeDto);

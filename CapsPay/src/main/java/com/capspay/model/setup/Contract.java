@@ -12,8 +12,9 @@ import javax.persistence.Table;
 
 /**
  * model for set up contracts
+ * 
  * @author kshahu
- *
+ * 
  */
 
 @Entity
@@ -21,81 +22,81 @@ import javax.persistence.Table;
 public class Contract implements Serializable {
 
 	private static final long serialVersionUID = -2747109586129976240L;
-	
+
 	@Id
-	@GeneratedValue(strategy=GenerationType.IDENTITY)
+	@GeneratedValue(strategy = GenerationType.IDENTITY)
 	@Column(name = "idContract")
 	private Long id;
-	
+
 	@Column(name = "contract_name")
 	private String contractName;
-	
+
 	@Column(name = "description")
 	private String description;
-	
+
 	@Column(name = "contract_type")
 	private String contractType;
-	
+
 	@Column(name = "gold_time_supported")
 	private Integer goldTimeSupported = 0;
-	
+
 	@Column(name = "time_rounding_day_mins")
 	private Integer timeRoundingDayMins = 0;
-	
+
 	@Column(name = "time_rounding_punch_mins")
 	private Integer timeRoundingPunchMins = 0;
-	
+
 	@Column(name = "ot_rounding_mins")
 	private Integer otRoundingMins = 0;
-	
+
 	@Column(name = "travel_hours_min")
 	private String travelHoursMin;
-	
+
 	@Column(name = "travel_hours_max")
 	private String travelHoursMax;
-	
+
 	@Column(name = "am_contract_type")
-	private String amContractType ;
-	
+	private String amContractType;
+
 	@Column(name = "prev_wk_consec_days")
 	private Integer prevWkConsecDays = 0;
-	
+
 	@Column(name = "sunday_is_day_7")
 	private Integer sundayIsDay7 = 0;
-	
+
 	@Column(name = "calc_fringes")
 	private Integer calcFringes = 0;
-	
+
 	@Column(name = "does_not_require_hire_locations")
 	private Integer doesNotRequireHireLocations = 0;
-	
+
 	@Column(name = "same_bump_on_premium_day")
 	private Integer sameBumpOnPremiumDays = 0;
-	
+
 	@Column(name = "ndb_allowed")
 	private Integer ndbAllowed = 0;
-	
+
 	@Column(name = "is_half_day_allowed")
 	private Integer isHalfDayAllowed = 0;
-	
+
 	@Column(name = "is_force_prem_ot_based_10")
 	private Integer isForcePremOtBased10 = 0;
-	
+
 	@Column(name = "is_hide_drive_time")
 	private Integer isHideDriveTime = 0;
-	
+
 	@Column(name = "is_non_union")
 	private Integer isNonUnion = 0;
-	
+
 	@Column(name = "update_count")
 	private Integer updateCount = 0;
-	
+
 	@Column(name = "update_datetime")
 	private Date updateDatetime = new Date();
-	
+
 	@Column(name = "update_user")
 	private Long updateUser;
-	
+
 	@Column(name = "Deleted")
 	private Integer deleted = 0;
 
@@ -215,7 +216,8 @@ public class Contract implements Serializable {
 		return doesNotRequireHireLocations;
 	}
 
-	public void setDoesNotRequireHireLocations(Integer doesNotRequireHireLocations) {
+	public void setDoesNotRequireHireLocations(
+			Integer doesNotRequireHireLocations) {
 		this.doesNotRequireHireLocations = doesNotRequireHireLocations;
 	}
 
@@ -272,11 +274,10 @@ public class Contract implements Serializable {
 	}
 
 	public void setUpdateCount(Integer updateCount) {
-		if(updateCount == null){
-			this.updateCount=0;
-		}
-		else{
-			this.updateCount = updateCount+1;
+		if (updateCount == null) {
+			this.updateCount = 0;
+		} else {
+			this.updateCount = updateCount + 1;
 		}
 	}
 
@@ -286,10 +287,9 @@ public class Contract implements Serializable {
 
 	public void setUpdateDatetime(Date updateDatetime) {
 		Date today = new Date();
-		if(updateDatetime == null){
-			this.updateDatetime =today;
-		}
-		else{
+		if (updateDatetime == null) {
+			this.updateDatetime = today;
+		} else {
 			this.updateDatetime = updateDatetime;
 		}
 	}
@@ -307,14 +307,12 @@ public class Contract implements Serializable {
 	}
 
 	public void setDeleted(Integer deleted) {
-		if(deleted == null){
-			this.deleted =0;
-		}
-		else{
+		if (deleted == null) {
+			this.deleted = 0;
+		} else {
 			this.deleted = deleted;
 		}
-		
+
 	}
-	
 
 }

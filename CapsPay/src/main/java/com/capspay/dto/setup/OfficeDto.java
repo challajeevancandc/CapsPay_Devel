@@ -7,7 +7,7 @@ import java.util.Date;
  * setup - office Dto
  * 
  * @author kshahu
- *
+ * 
  */
 public class OfficeDto implements Serializable {
 
@@ -185,7 +185,7 @@ public class OfficeDto implements Serializable {
 	public void setProcessCenterName(String processCenterName) {
 		this.processCenterName = processCenterName;
 	}
-	
+
 	public Long getUpdateUser() {
 		return updateUser;
 	}

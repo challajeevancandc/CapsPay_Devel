@@ -14,7 +14,7 @@ import javax.persistence.Table;
  * model for set up office
  * 
  * @author kshahu
- *
+ * 
  */
 
 @Entity

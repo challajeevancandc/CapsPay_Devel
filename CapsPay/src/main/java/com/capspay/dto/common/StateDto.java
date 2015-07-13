@@ -9,7 +9,7 @@ public class StateDto implements Serializable {
 	private Long id;
 	private String state;
 	private String name;
-		
+
 	public Long getId() {
 		return id;
 	}
@@ -27,12 +27,11 @@ public class StateDto implements Serializable {
 	}
 
 	public String getName() {
-		return this.state+" - "+name;
+		return this.state + " - " + name;
 	}
 
 	public void setName(String name) {
 		this.name = name;
 	}
-	
-	
+
 }

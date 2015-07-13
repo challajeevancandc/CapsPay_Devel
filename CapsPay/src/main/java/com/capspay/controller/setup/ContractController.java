@@ -20,7 +20,7 @@ import com.capspay.service.setup.ContractsService;
  * contract) table.
  * 
  * @author kshahu
- *
+ * 
  */
 
 @RestController
@@ -36,36 +36,37 @@ public class ContractController {
 	 * 
 	 * @return
 	 */
-	
-	/*@RequestMapping(value = "/contractController/getContractsList", method = RequestMethod.GET)
-	public @ResponseBody ResponseList<List<ContractDto>> getContractList(
-			@RequestParam Integer page, @RequestParam Integer startIndex,
-			@RequestParam Integer pageSize, String sortColumn,
-			String sortDirection, String filter) throws Exception {
-		try {
 
-			List<ContractDto> contractDtos = contractService.getContractsList(
-					page, startIndex, pageSize, sortColumn, sortDirection,
-					filter);
-
-			Long total = contractService.getTotalContracts(filter);
-
-			ResponseList<List<ContractDto>> response = new ResponseList<List<ContractDto>>(
-					contractDtos, total, true);
-
-			return response;
-			// return ResponseList.mapOK(contractDtos, total);
-
-		} catch (Exception e) {
-			return new ResponseList<List<ContractDto>>(null, 0L, false);
-		}
-	}*/
+	/*
+	 * @RequestMapping(value = "/contractController/getContractsList", method =
+	 * RequestMethod.GET) public @ResponseBody ResponseList<List<ContractDto>>
+	 * getContractList(
+	 * 
+	 * @RequestParam Integer page, @RequestParam Integer startIndex,
+	 * 
+	 * @RequestParam Integer pageSize, String sortColumn, String sortDirection,
+	 * String filter) throws Exception { try {
+	 * 
+	 * List<ContractDto> contractDtos = contractService.getContractsList( page,
+	 * startIndex, pageSize, sortColumn, sortDirection, filter);
+	 * 
+	 * Long total = contractService.getTotalContracts(filter);
+	 * 
+	 * ResponseList<List<ContractDto>> response = new
+	 * ResponseList<List<ContractDto>>( contractDtos, total, true);
+	 * 
+	 * return response; // return ResponseList.mapOK(contractDtos, total);
+	 * 
+	 * } catch (Exception e) { return new ResponseList<List<ContractDto>>(null,
+	 * 0L, false); } }
+	 */
 
 	@RequestMapping(value = "/contractController/getContractsList", method = RequestMethod.GET)
 	@ResponseBody
-	public List<ContractDto> getContractsList(@RequestParam Integer page, @RequestParam Integer startIndex,
-			@RequestParam Integer pageSize, @RequestParam String sortColumn, @RequestParam String sortDirection,
-			 String filter) {
+	public List<ContractDto> getContractsList(@RequestParam Integer page,
+			@RequestParam Integer startIndex, @RequestParam Integer pageSize,
+			@RequestParam String sortColumn,
+			@RequestParam String sortDirection, String filter) {
 		logger.info("ContractController -> getContractsList");
 		List<ContractDto> contractDtos = contractService.getContractsList(page,
 				startIndex, pageSize, sortColumn, sortDirection, filter);
@@ -75,8 +76,8 @@ public class ContractController {
 	// For adding/Updating/Deleting(means just update deleted column)
 	// hg_contract(contract) table data
 	@RequestMapping(value = "/contractController/saveOrUpdateContract", method = RequestMethod.POST, headers = "Accept=application/json")
-	public @ResponseBody ContractDto saveOrUpdateContract(
-			@RequestBody ContractDto contractDto) {
+	public @ResponseBody
+	ContractDto saveOrUpdateContract(@RequestBody ContractDto contractDto) {
 		try {
 			logger.info("ContractController -> saveOrUpdateContract");
 			contractDto = this.contractService

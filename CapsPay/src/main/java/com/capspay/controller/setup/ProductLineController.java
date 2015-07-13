@@ -16,17 +16,17 @@ import com.capspay.service.setup.ProductLineService;
 
 /**
  * This controller is used to perform CRUD operation on ax_product_line(setup
- * Salesperson) table.
+ * ProductLine) table.
  * 
  * @author svangara
- *
+ * 
  */
 
 @RestController
 public class ProductLineController {
 	private static final Logger logger = LoggerFactory
 			.getLogger(ProductLineController.class);
-	
+
 	@Autowired
 	private ProductLineService productLineService;
 
@@ -39,26 +39,29 @@ public class ProductLineController {
 	@ResponseBody
 	public List<ProductLineDto> getProductLineList() {
 		logger.info("productLineController -> getProductLineList");
-		List<ProductLineDto> productLineDtos = productLineService.getProductLineList();
+		List<ProductLineDto> productLineDtos = productLineService
+				.getProductLineList();
 		return productLineDtos;
 	}
 
 	// For adding/Updating/Deleting(means just update deleted column)
-		// ax_product_line(ProductLine) table data
-		@RequestMapping(value = "/productLineController/saveOrUpdateProductLine", method = RequestMethod.POST, headers = "Accept=application/json")
-		public @ResponseBody ProductLineDto saveOrUpdateProductLine(
-				@RequestBody ProductLineDto productLineDto) {
-			try {
-				logger.info("productLineController -> saveOrUpdateProductLine");
-				productLineDto = this.productLineService.saveOrUpdateProductLine(productLineDto);
-				productLineDto.setSuccess(true);
-				return productLineDto;
-			} catch (Exception e) {
-				e.printStackTrace();
-				return productLineDto;
-			}
+	// ax_product_line(ProductLine) table data
+	@RequestMapping(value = "/productLineController/saveOrUpdateProductLine", method = RequestMethod.POST, headers = "Accept=application/json")
+	public @ResponseBody
+	ProductLineDto saveOrUpdateProductLine(
+			@RequestBody ProductLineDto productLineDto) {
+		try {
+			logger.info("productLineController -> saveOrUpdateProductLine");
+			productLineDto = this.productLineService
+					.saveOrUpdateProductLine(productLineDto);
+			productLineDto.setSuccess(true);
+			return productLineDto;
+		} catch (Exception e) {
+			e.printStackTrace();
+			return productLineDto;
 		}
-	
+	}
+
 	public void setProductLineService(ProductLineService productLineService) {
 		this.productLineService = productLineService;
 	}

@@ -12,8 +12,9 @@ import javax.persistence.Table;
 
 /**
  * model for set up Cost Group
+ * 
  * @author svangara
- *
+ * 
  */
 
 @Entity
@@ -23,31 +24,31 @@ public class CostGroup implements Serializable {
 	private static final long serialVersionUID = 271664276512419297L;
 
 	@Id
-	@GeneratedValue(strategy=GenerationType.IDENTITY)
+	@GeneratedValue(strategy = GenerationType.IDENTITY)
 	@Column(name = "idcost_group")
 	private Long id;
-	
+
 	@Column(name = "idEor")
 	private Long ideor;
-	
+
 	@Column(name = "cost_group")
 	private String costGroup;
-	
+
 	@Column(name = "description")
 	private String description;
-	
+
 	@Column(name = "acct_type")
 	private String acctType;
-	
+
 	@Column(name = "Deleted")
 	private Integer deleted = 0;
-	
+
 	@Column(name = "update_count")
 	private Integer updateCount = 0;
-	
+
 	@Column(name = "update_datetime")
 	private Date updateDatetime = new Date();
-	
+
 	@Column(name = "update_user")
 	private Long updateUser;
 
@@ -96,10 +97,9 @@ public class CostGroup implements Serializable {
 	}
 
 	public void setDeleted(Integer deleted) {
-		if(deleted == null){
-			this.deleted =0;
-		}
-		else{
+		if (deleted == null) {
+			this.deleted = 0;
+		} else {
 			this.deleted = deleted;
 		}
 	}
@@ -109,11 +109,10 @@ public class CostGroup implements Serializable {
 	}
 
 	public void setUpdateCount(Integer updateCount) {
-		if(updateCount == null){
-			this.updateCount=0;
-		}
-		else{
-			this.updateCount = updateCount+1;
+		if (updateCount == null) {
+			this.updateCount = 0;
+		} else {
+			this.updateCount = updateCount + 1;
 		}
 	}
 
@@ -123,10 +122,9 @@ public class CostGroup implements Serializable {
 
 	public void setUpdateDatetime(Date updateDatetime) {
 		Date today = new Date();
-		if(updateDatetime == null){
-			this.updateDatetime =today;
-		}
-		else{
+		if (updateDatetime == null) {
+			this.updateDatetime = today;
+		} else {
 			this.updateDatetime = updateDatetime;
 		}
 	}
@@ -138,6 +136,5 @@ public class CostGroup implements Serializable {
 	public void setUpdateUser(Long updateUser) {
 		this.updateUser = updateUser;
 	}
-	
-	
+
 }

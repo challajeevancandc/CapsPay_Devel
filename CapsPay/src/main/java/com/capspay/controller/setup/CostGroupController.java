@@ -40,27 +40,29 @@ public class CostGroupController {
 	@ResponseBody
 	public List<CostGroupDto> getCostGroupList(Long ideor) {
 		logger.info("costGroupController -> getCostGroupList");
-		List<CostGroupDto> costGroupDtos = costGroupService.getCostGroupList(ideor); 
+		List<CostGroupDto> costGroupDtos = costGroupService
+				.getCostGroupList(ideor);
 		return costGroupDtos;
 	}
 
 	// For adding/Updating/Deleting(means just update deleted column)
 	// cc_cost_group(CostGroup) table data
 	@RequestMapping(value = "/costGroupController/saveOrUpdateCostGroup", method = RequestMethod.POST, headers = "Accept=application/json")
-	public @ResponseBody CostGroupDto saveOrUpdateCostGroup(
-			@RequestBody CostGroupDto costGroupDto) {
+	public @ResponseBody
+	CostGroupDto saveOrUpdateCostGroup(@RequestBody CostGroupDto costGroupDto) {
 		try {
 			logger.info("costGroupController -> saveOrUpdateCostGroup");
-			costGroupDto = this.costGroupService.saveOrUpdateCostGroup(costGroupDto);
+			costGroupDto = this.costGroupService
+					.saveOrUpdateCostGroup(costGroupDto);
 			costGroupDto.setSuccess(true);
 			return costGroupDto;
 		} catch (Exception e) {
 			return costGroupDto;
 		}
 	}
-	
+
 	public void setCostGroupService(CostGroupService costGroupService) {
 		this.costGroupService = costGroupService;
 	}
-	
+
 }

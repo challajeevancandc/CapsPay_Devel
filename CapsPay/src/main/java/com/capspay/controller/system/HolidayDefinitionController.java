@@ -18,7 +18,7 @@ import com.capspay.service.system.HolidayDefinitionService;
  * This controller is used to perform CRUD operation on Holiday Definition.
  * 
  * @author svangara
- *
+ * 
  */
 
 @RestController
@@ -32,7 +32,7 @@ public class HolidayDefinitionController {
 	@RequestMapping(value = "/holidayDefinitionController/getAllHolidayList", method = RequestMethod.GET)
 	@ResponseBody
 	public List<HolidayDefinitionDto> getAllHolidayList() {
-		logger.info("HolidayDefinitionController -> getAllHolidayList");
+		logger.info("holidayDefinitionController -> getAllHolidayList");
 		List<HolidayDefinitionDto> holidayDefinitionDtos = holidayDefinitionService
 				.getAllHolidayDetails();
 		return holidayDefinitionDtos;
@@ -41,7 +41,8 @@ public class HolidayDefinitionController {
 	// For adding/Updating/Deleting(means just update deleted column) LookUp
 	// table data
 	@RequestMapping(value = "/holidayDefinitionController/addHolidayDefinition", method = RequestMethod.POST)
-	public @ResponseBody HolidayDefinitionDto addHolidayDefinition(
+	public @ResponseBody
+	HolidayDefinitionDto addHolidayDefinition(
 			@RequestBody HolidayDefinitionDto holidayDefinitionDto) {
 		try {
 			logger.info("holidayDefinitionController -> addHolidayDefinition");

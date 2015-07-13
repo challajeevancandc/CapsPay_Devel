@@ -18,7 +18,7 @@ import com.capspay.service.setup.OfficeService;
  * office controller for set up
  * 
  * @author kshahu
- *
+ * 
  */
 
 @RestController
@@ -38,15 +38,15 @@ public class OfficeController {
 	@ResponseBody
 	public List<OfficeDto> getOfficesList() {
 		logger.info("officeController -> getOfficesList");
-		List<OfficeDto> officeList = officeService.getOfficesList();
-		return officeList;
+		List<OfficeDto> officeDtos = officeService.getOfficesList();
+		return officeDtos;
 	}
 
 	// For adding/Updating/Deleting(means just update deleted column)
 	// ax_office(office) table data
 	@RequestMapping(value = "/officeController/saveOrUpdateOffice", method = RequestMethod.POST)
-	public @ResponseBody OfficeDto saveOrUpdateOffice(
-			@RequestBody OfficeDto officeDto) {
+	public @ResponseBody
+	OfficeDto saveOrUpdateOffice(@RequestBody OfficeDto officeDto) {
 		try {
 			logger.info("officeController -> saveOrUpdateOffice");
 			officeDto = this.officeService.saveOrUpdateOffice(officeDto);

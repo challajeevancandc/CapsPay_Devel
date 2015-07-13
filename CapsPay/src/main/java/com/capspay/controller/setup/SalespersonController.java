@@ -47,7 +47,8 @@ public class SalespersonController {
 	// For adding/Updating/Deleting(means just update deleted column)
 	// ax_salesperson(Salesperson) table data
 	@RequestMapping(value = "/salespersonController/saveOrUpdateSalesperson", method = RequestMethod.POST, headers = "Accept=application/json")
-	public @ResponseBody SalespersonDto saveOrUpdateSalesperson(
+	public @ResponseBody
+	SalespersonDto saveOrUpdateSalesperson(
 			@RequestBody SalespersonDto salespersonDto) {
 		try {
 			logger.info("salespersonController -> saveOrUpdateSalesperson");
