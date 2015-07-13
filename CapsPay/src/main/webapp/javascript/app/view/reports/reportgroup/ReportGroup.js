@@ -57,7 +57,7 @@ Ext.define('CapsPay.view.reports.reportgroup.ReportGroup', {
 		}, {
 			text : 'Break On CPJN',
 			minWidth : 150,
-			dataIndex : 'breakOnCPJN'
+			dataIndex : 'isBreakOnCPJN'
 		}, {
 			text : 'Update Count',
 			minWidth : 100,
@@ -85,7 +85,7 @@ Ext.define('CapsPay.view.reports.reportgroup.ReportGroup', {
 		split : true
 	}, {
 		xtype : 'reports-reportgroupform',
-		url : '',
+		url : 'reportGroupController/saveOrUpdateReportGroup',
 		region : 'south',
 		flex : 1,
 		split : true,

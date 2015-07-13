@@ -11,11 +11,11 @@ Ext.define('CapsPay.view.reports.reportgroup.ReportGroupModel', {
 	stores : {
 		reportGroupList : {
 			model : 'CapsPay.model.reports.ReportGroup',
-			autoLoad : false,
+			autoLoad : true,
 			autoDestroy:true,
 			proxy : {
 				type : 'ajax',
-				url : '',
+				url : 'reportGroupController/getReportGroupList',
 				reader : {
 					type : 'json',
 					rootProperty : ''

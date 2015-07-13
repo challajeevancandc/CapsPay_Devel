@@ -13,7 +13,7 @@ Ext.define('CapsPay.view.reports.reportgroupdetail.ReportGroupDetailController',
 			mixins : [ 'CapsPay.util.CommonToolbarFunction' ],
 			alias : 'controller.reports-reportgroupdetail-viewctrl',
 			onReportGroupSelect : function(cmb, rec, eOpts) {
-				var store = this.getStore('reportGroupDetailList');
+				var store = this.getStore('reportListBasedUponReportGroup');
 				// load report list based upon report group
 				Helper.getStoreRecordsBasedUponId(store, cmb);
 				// Searching the save button

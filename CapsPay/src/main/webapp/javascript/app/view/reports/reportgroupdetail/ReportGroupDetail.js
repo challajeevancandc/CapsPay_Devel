@@ -37,7 +37,7 @@ Ext.define('CapsPay.view.reports.reportgroupdetail.ReportGroupDetail',
 							xtype : 'combo',
 							fieldLabel : 'Report Group',
 							valueField : 'id',
-							displayField : 'value',
+							displayField : 'reportGroupCode',
 							emptyText : 'Select report group...',
 							reference : 'gridReportGroupCmb',
 							queryMode : 'local',
@@ -113,7 +113,7 @@ Ext.define('CapsPay.view.reports.reportgroupdetail.ReportGroupDetail',
 						],
 						region : 'center',
 						bind : {
-							store : '{reportGroupDetailList}'
+							store : '{reportListBasedUponReportGroup}'
 						},
 						flex : 1,
 						split : true

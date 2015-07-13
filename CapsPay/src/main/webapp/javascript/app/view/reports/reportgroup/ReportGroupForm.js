@@ -38,6 +38,7 @@ Ext.define('CapsPay.view.reports.reportgroup.ReportGroupForm', {
 		allowBlank : false,
 		maxWidth : 300,
 		maxLength : 20,
+		reference : 'reportGroupCode',
 		name : 'reportGroupCode'
 	}, {
 		xtype : 'customtextfield',
@@ -45,6 +46,7 @@ Ext.define('CapsPay.view.reports.reportgroup.ReportGroupForm', {
 		allowBlank : false,
 		maxWidth : 500,
 		maxLength : 50,
+		reference : 'description',
 		name : 'description'
 	}, {
 		xtype : 'numberfield',
@@ -76,7 +78,7 @@ Ext.define('CapsPay.view.reports.reportgroup.ReportGroupForm', {
 		maxWidth : 120,
 		inputValue : 1,
 		uncheckedValue : 0,
-		name : 'breakOnCPJN'
+		name : 'isBreakOnCPJN'
 	}, {
 		xtype : 'container',
 		layout : 'hbox',
