@@ -23,7 +23,10 @@ Ext.define('CapsPay.model.reports.ReportGroup', {
 				name : 'invoiceCopies'
 			},
 			{
-				name : 'breakOnCPJN'
+				name : 'isBreakOnCPJN'
+			},
+			{
+				name : 'deleted'
 			},
 			{
 				name : 'updateDatetime',
