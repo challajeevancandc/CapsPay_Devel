@@ -1,7 +1,6 @@
 package com.capspay.dto.combo;
 
 import java.io.Serializable;
-import java.util.Date;
 
 public class DeductionClassComboDto implements Serializable {
 
