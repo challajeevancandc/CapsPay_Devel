@@ -39,12 +39,12 @@ Ext.define('CapsPay.view.reports.reportgroupdetail.ReportGroupDetailForm', {
 		allowBlank : false,
 		maxWidth : 400,
 		valueField : 'id',
-		displayField : 'value',
+		displayField : 'reportName',
 		queryMode : 'local',
 		bind : {
 			store : '{reportList}'
 		},
-		name : 'report'
+		name : 'reportName'
 	}, {
 		xtype : 'checkbox',
 		fieldLabel : 'Break on Cost Code',

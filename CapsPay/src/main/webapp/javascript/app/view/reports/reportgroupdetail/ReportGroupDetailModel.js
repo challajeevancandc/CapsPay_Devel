@@ -7,7 +7,7 @@
 Ext.define('CapsPay.view.reports.reportgroupdetail.ReportGroupDetailModel', {
 	extend : 'Ext.app.ViewModel',
 	alias : 'viewmodel.reports-reportgroupdetail-viewmodel',
-	requires : [ 'CapsPay.model.reports.ReportGroupDetail' ],
+	requires : [ 'CapsPay.model.reports.ReportGroupDetail','CapsPay.model.reports.Report','CapsPay.model.reports.ReportGroup' ],
 	stores : {
 		reportListBasedUponReportGroup : {
 			model : 'CapsPay.model.reports.ReportGroupDetail',
@@ -29,6 +29,19 @@ Ext.define('CapsPay.view.reports.reportgroupdetail.ReportGroupDetailModel', {
 			proxy : {
 				type : 'ajax',
 				url : 'reportGroupController/getReportGroupComboList',
+				reader : {
+					type : 'json',
+					rootProperty : ''
+				}
+			}
+		},
+		reportList : {
+			model : 'CapsPay.model.reports.Report',
+			autoLoad : true,
+			autoDestroy : true,
+			proxy : {
+				type : 'ajax',
+				url : 'reportGroupDetailController/getReportComboList',
 				reader : {
 					type : 'json',
 					rootProperty : ''
