@@ -32,7 +32,7 @@ public class HolidayDefinitionController {
 	@RequestMapping(value = "/holidayDefinitionController/getAllHolidayList", method = RequestMethod.GET)
 	@ResponseBody
 	public List<HolidayDefinitionDto> getAllHolidayList() {
-		logger.info("holidayDefinitionController -> getAllHolidayList");
+		logger.info("HolidayDefinitionController -> getAllHolidayList");
 		List<HolidayDefinitionDto> holidayDefinitionDtos = holidayDefinitionService
 				.getAllHolidayDetails();
 		return holidayDefinitionDtos;
@@ -45,7 +45,7 @@ public class HolidayDefinitionController {
 	HolidayDefinitionDto addHolidayDefinition(
 			@RequestBody HolidayDefinitionDto holidayDefinitionDto) {
 		try {
-			logger.info("holidayDefinitionController -> addHolidayDefinition");
+			logger.info("HolidayDefinitionController -> addHolidayDefinition");
 			holidayDefinitionDto = this.holidayDefinitionService
 					.addHolidayDefinition(holidayDefinitionDto);
 			holidayDefinitionDto.setSuccess(true);

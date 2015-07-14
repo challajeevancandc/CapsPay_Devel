@@ -31,7 +31,7 @@ public class ContractWorkLocationServiceImpl implements
 			String filterByParam, String orderByParam) {
 		List<ContractWorkLocation> contractWorkLocationsList = contractWorkLocationDao
 				.getContractWorkLocationsList(id, filterByParam, orderByParam);
-		logger.info("ContractWorkLocationService -> getContractWorkLocationsList");
+		logger.info("ContractWorkLocationServiceImpl -> getContractWorkLocationsList");
 		List<ContractWorkLocationDto> result = new ArrayList<ContractWorkLocationDto>();
 		for (ContractWorkLocation contractWorkLocation : contractWorkLocationsList) {
 			ContractWorkLocationDto contractWorkLocationDto = new ContractWorkLocationDto();
@@ -56,7 +56,7 @@ public class ContractWorkLocationServiceImpl implements
 		BeanUtils.copyProperties(contractWorkLocationDto, contractWorkLocation);
 		contractWorkLocation = this.contractWorkLocationDao
 				.saveOrUpdateContractWorkLocation(contractWorkLocation);
-		logger.info("ContractWorkLocationService -> saveOrUpdateContractWorkLocation");
+		logger.info("ContractWorkLocationServiceImpl -> saveOrUpdateContractWorkLocation");
 		BeanUtils.copyProperties(contractWorkLocation, contractWorkLocationDto);
 		return contractWorkLocationDto;
 	}

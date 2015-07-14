@@ -32,12 +32,12 @@ public interface CommonDao {
 	List<Object[]> getCategoryTypeList(Long ideor, String filterParam);
 
 	List<Object[]> getOverheadTypeList(Long ideor, String filterParam);
-	
+
 	List<Object[]> getWcGroupList(String filterParam);
-	
+
 	List<Object[]> getWcCodeList(String filterParam);
-	
+
 	List<Object[]> getUnionList(String filterParam);
-	
+
 	List<Object[]> getDeductionClassList(String filterParam);
 }

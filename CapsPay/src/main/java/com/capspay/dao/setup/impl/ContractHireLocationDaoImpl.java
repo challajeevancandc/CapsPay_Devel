@@ -26,7 +26,7 @@ public class ContractHireLocationDaoImpl implements ContractHireLocationDao {
 	@SuppressWarnings("unchecked")
 	public List<ContractHireLocation> getContractHireLocationsList(
 			String filterByParam, String orderByParam) {
-		logger.info("ContractHireLocationDao -> getContractHireLocationsList");
+		logger.info("ContractHireLocationDaoImpl -> getContractHireLocationsList");
 		return (List<ContractHireLocation>) this.sessionFactory
 				.getCurrentSession().createCriteria(ContractHireLocation.class)
 				.add(Restrictions.ne(filterByParam, 1))

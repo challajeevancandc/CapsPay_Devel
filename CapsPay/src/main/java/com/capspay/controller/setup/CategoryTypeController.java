@@ -39,7 +39,7 @@ public class CategoryTypeController {
 	@RequestMapping(value = "/categoryTypeController/getCategoryTypeList", method = RequestMethod.GET)
 	@ResponseBody
 	public List<CategoryTypeDto> getCategoryTypeList(Long ideor) {
-		logger.info("categoryTypeController -> getCategoryTypeList");
+		logger.info("CategoryTypeController -> getCategoryTypeList");
 		List<CategoryTypeDto> categoryTypeDtos = categoryTypeService
 				.getCategoryTypeList(ideor);
 		return categoryTypeDtos;
@@ -52,7 +52,7 @@ public class CategoryTypeController {
 	CategoryTypeDto saveOrUpdateCategoryType(
 			@RequestBody CategoryTypeDto categoryTypeDto) {
 		try {
-			logger.info("categoryTypeController -> saveOrUpdateCategoryType");
+			logger.info("CategoryTypeController -> saveOrUpdateCategoryType");
 			categoryTypeDto = this.categoryTypeService
 					.saveOrUpdateCategoryType(categoryTypeDto);
 			categoryTypeDto.setSuccess(true);

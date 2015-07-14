@@ -17,8 +17,8 @@ import com.capspay.model.setup.BenefitGroup;
 import com.capspay.service.setup.BenefitGroupService;
 
 /**
- * This service class performs CRUD operation for the cc_benefit_group(setup BenefitGroup)
- * table
+ * This service class performs CRUD operation for the cc_benefit_group(setup
+ * BenefitGroup) table
  * 
  * @author svangara
  * 
@@ -33,12 +33,14 @@ public class BenefitGroupServiceImpl implements BenefitGroupService {
 	BenefitGroupDao benefitGroupDao;
 
 	/**
-	 * get all BenefitGroup values from database and assign it to list of BenefitGroup dtos.
+	 * get all BenefitGroup values from database and assign it to list of
+	 * BenefitGroup dtos.
 	 */
 	@Override
 	public List<BenefitGroupDto> getBenefitGroupList() {
-		List<BenefitGroup> benefitGroupList = benefitGroupDao.getBenefitGroupList();
-		logger.info("BenefitGroupService -> getBenefitGroupList");
+		List<BenefitGroup> benefitGroupList = benefitGroupDao
+				.getBenefitGroupList();
+		logger.info("BenefitGroupServiceImpl -> getBenefitGroupList");
 		List<BenefitGroupDto> result = new ArrayList<BenefitGroupDto>();
 		for (BenefitGroup benefitGroup : benefitGroupList) {
 			BenefitGroupDto benefitGroupDto = new BenefitGroupDto();
@@ -53,18 +55,20 @@ public class BenefitGroupServiceImpl implements BenefitGroupService {
 	 */
 
 	@Override
-	public BenefitGroupDto saveOrUpdateBenefitGroup(BenefitGroupDto benefitGroupDto) {
+	public BenefitGroupDto saveOrUpdateBenefitGroup(
+			BenefitGroupDto benefitGroupDto) {
 		benefitGroupDto.setUpdateUser(8264L);
 		BenefitGroup benefitGroup = new BenefitGroup();
 		BeanUtils.copyProperties(benefitGroupDto, benefitGroup);
-		benefitGroup = this.benefitGroupDao.saveOrUpdateBenefitGroup(benefitGroup);
-		logger.info("BenefitGroupService -> saveOrUpdateBenefitGroup");
+		benefitGroup = this.benefitGroupDao
+				.saveOrUpdateBenefitGroup(benefitGroup);
+		logger.info("BenefitGroupServiceImpl -> saveOrUpdateBenefitGroup");
 		BeanUtils.copyProperties(benefitGroup, benefitGroupDto);
 		return benefitGroupDto;
 	}
-	
+
 	public void setBenefitGroupDao(BenefitGroupDao benefitGroupDao) {
 		this.benefitGroupDao = benefitGroupDao;
 	}
-	
+
 }

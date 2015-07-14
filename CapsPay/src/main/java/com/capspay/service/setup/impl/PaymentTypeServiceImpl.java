@@ -37,12 +37,12 @@ public class PaymentTypeServiceImpl implements PaymentTypeService {
 	 * PaymentType dtos.
 	 */
 	@Override
-	public List<PaymentTypeDto> getPaymentTypeList(Integer page, Integer startIndex,
-			Integer pageSize, String sortColumn, String sortDirection,
-			String filter) {
-		List<PaymentType> paymentTypeList = paymentTypeDao.getPaymentTypeList(page,
-				startIndex, pageSize, sortColumn, sortDirection, filter);
-		logger.info("PaymentTypeService -> getPaymentTypeList");
+	public List<PaymentTypeDto> getPaymentTypeList(Integer page,
+			Integer startIndex, Integer pageSize, String sortColumn,
+			String sortDirection, String filter) {
+		List<PaymentType> paymentTypeList = paymentTypeDao.getPaymentTypeList(
+				page, startIndex, pageSize, sortColumn, sortDirection, filter);
+		logger.info("PaymentTypeServiceImpl -> getPaymentTypeList");
 		List<PaymentTypeDto> result = new ArrayList<PaymentTypeDto>();
 		for (PaymentType paymentType : paymentTypeList) {
 			PaymentTypeDto paymentTypeDto = new PaymentTypeDto();
@@ -51,28 +51,15 @@ public class PaymentTypeServiceImpl implements PaymentTypeService {
 		}
 		return result;
 	}
-	
+
 	/**
 	 * method to get total count
 	 */
 	@Override
 	public Long getTotalPaymentType(String filter) {
-		logger.info("PaymentTypeService -> getTotalPaymentType");
+		logger.info("PaymentTypeServiceImpl -> getTotalPaymentType");
 		return paymentTypeDao.getTotalPaymentType(filter);
 	}
-	
-//	@Override
-//	public List<PaymentTypeDto> getPaymentTypeList() {
-//		List<PaymentType> paymentTypeList = paymentTypeDao.getPaymentTypeList();
-//		logger.info("PaymentTypeService -> getPaymentTypeList");
-//		List<PaymentTypeDto> result = new ArrayList<PaymentTypeDto>();
-//		for (PaymentType paymentType : paymentTypeList) {
-//			PaymentTypeDto paymentTypeDto = new PaymentTypeDto();
-//			BeanUtils.copyProperties(paymentType, paymentTypeDto);
-//			result.add(paymentTypeDto);
-//		}
-//		return result;
-//	}
 
 	/**
 	 * adding/updating setup PaymentType values to database.
@@ -84,7 +71,7 @@ public class PaymentTypeServiceImpl implements PaymentTypeService {
 		PaymentType paymentType = new PaymentType();
 		BeanUtils.copyProperties(paymentTypeDto, paymentType);
 		paymentType = this.paymentTypeDao.saveOrUpdatePaymentType(paymentType);
-		logger.info("PaymentTypeService -> saveOrUpdatePaymentType");
+		logger.info("paymentTypeServiceImpl -> saveOrUpdatePaymentType");
 		BeanUtils.copyProperties(paymentType, paymentTypeDto);
 		return paymentTypeDto;
 	}

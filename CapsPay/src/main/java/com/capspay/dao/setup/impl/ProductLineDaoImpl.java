@@ -33,7 +33,7 @@ public class ProductLineDaoImpl implements ProductLineDao {
 	@Override
 	@SuppressWarnings("unchecked")
 	public List<ProductLine> getProductLineList() {
-		logger.info("ProductLineDao -> getProductLineList");
+		logger.info("ProductLineDaoImpl -> getProductLineList");
 		return (List<ProductLine>) this.sessionFactory.getCurrentSession()
 				.createCriteria(ProductLine.class)
 				.add(Restrictions.ne("deleted", 1))
@@ -50,14 +50,14 @@ public class ProductLineDaoImpl implements ProductLineDao {
 	public ProductLine saveOrUpdateProductLine(ProductLine productLine) {
 		Serializable idProductline = null;
 		Session session = this.sessionFactory.getCurrentSession();
-		logger.info("ProductLineDao -> saveOrUpdateProductLine");
+		logger.info("ProductLineDaoImpl -> saveOrUpdateProductLine");
 		// To update/delete Productline if idProductline is already exist
 		if (productLine.getId() != null) {
-			logger.info("ProductLineDao -> Update ProductLine");
+			logger.info("ProductLineDaoImpl -> Update ProductLine");
 			session.update(productLine);
 			idProductline = productLine.getId();
 		} else { // save Productline in case of new or copy
-			logger.info("ProductLineDao -> save ProductLine");
+			logger.info("ProductLineDaoImpl -> save ProductLine");
 			Date today = new Date();
 			productLine.setCreateDatetime(today);
 			idProductline = session.save(productLine);

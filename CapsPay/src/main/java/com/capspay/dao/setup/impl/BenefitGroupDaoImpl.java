@@ -32,7 +32,7 @@ public class BenefitGroupDaoImpl implements BenefitGroupDao {
 	@Override
 	@SuppressWarnings("unchecked")
 	public List<BenefitGroup> getBenefitGroupList() {
-		logger.info("BenefitGroupDao -> getBenefitGroupList");
+		logger.info("BenefitGroupDaoImpl -> getBenefitGroupList");
 		return (List<BenefitGroup>) this.sessionFactory.getCurrentSession()
 				.createCriteria(BenefitGroup.class)
 				.add(Restrictions.ne("deleted", 1))
@@ -47,14 +47,14 @@ public class BenefitGroupDaoImpl implements BenefitGroupDao {
 	public BenefitGroup saveOrUpdateBenefitGroup(BenefitGroup benefitGroup) {
 		Serializable idbenefitGroup = null;
 		Session session = this.sessionFactory.getCurrentSession();
-		logger.info("BenefitGroupDao -> saveOrUpdateBenefitGroup");
+		logger.info("BenefitGroupDaoImpl -> saveOrUpdateBenefitGroup");
 		// To update/delete BenefitGroup if idbenefitGroup is already exist
 		if (benefitGroup.getId() != null) {
-			logger.info("BenefitGroupDao -> Update BenefitGroup");
+			logger.info("BenefitGroupDaoImpl -> Update BenefitGroup");
 			session.update(benefitGroup);
 			idbenefitGroup = benefitGroup.getId();
 		} else { // save BenefitGroup in case of new or copy
-			logger.info("BenefitGroupDao -> save BenefitGroup");
+			logger.info("BenefitGroupDaoImpl -> save BenefitGroup");
 			idbenefitGroup = session.save(benefitGroup);
 		}
 		Object obj = session.get(BenefitGroup.class, idbenefitGroup);

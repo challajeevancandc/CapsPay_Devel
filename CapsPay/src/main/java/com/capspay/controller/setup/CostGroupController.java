@@ -39,7 +39,7 @@ public class CostGroupController {
 	@RequestMapping(value = "/costGroupController/getCostGroupList", method = RequestMethod.GET)
 	@ResponseBody
 	public List<CostGroupDto> getCostGroupList(Long ideor) {
-		logger.info("costGroupController -> getCostGroupList");
+		logger.info("CostGroupController -> getCostGroupList");
 		List<CostGroupDto> costGroupDtos = costGroupService
 				.getCostGroupList(ideor);
 		return costGroupDtos;
@@ -51,7 +51,7 @@ public class CostGroupController {
 	public @ResponseBody
 	CostGroupDto saveOrUpdateCostGroup(@RequestBody CostGroupDto costGroupDto) {
 		try {
-			logger.info("costGroupController -> saveOrUpdateCostGroup");
+			logger.info("CostGroupController -> saveOrUpdateCostGroup");
 			costGroupDto = this.costGroupService
 					.saveOrUpdateCostGroup(costGroupDto);
 			costGroupDto.setSuccess(true);

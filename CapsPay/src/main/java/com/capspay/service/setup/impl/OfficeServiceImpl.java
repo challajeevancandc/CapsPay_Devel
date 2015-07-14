@@ -35,7 +35,7 @@ public class OfficeServiceImpl implements OfficeService {
 	@Override
 	public List<OfficeDto> getOfficesList() {
 		List<Office> officeList = officeDao.getOfficeList();
-		logger.info("OfficeService -> getOfficesList");
+		logger.info("OfficeServiceImpl -> getOfficesList");
 		List<OfficeDto> result = new ArrayList<OfficeDto>();
 		for (Office office : officeList) {
 			OfficeDto officeDto = new OfficeDto();
@@ -51,7 +51,7 @@ public class OfficeServiceImpl implements OfficeService {
 		Office office = new Office();
 		BeanUtils.copyProperties(officeDto, office);
 		office = this.officeDao.saveOrUpdateOffice(office);
-		logger.info("OfficeService -> saveOrUpdateOffice");
+		logger.info("OfficeServiceImpl -> saveOrUpdateOffice");
 		BeanUtils.copyProperties(office, officeDto);
 		return officeDto;
 

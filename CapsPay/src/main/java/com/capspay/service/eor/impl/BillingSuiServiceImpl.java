@@ -17,8 +17,8 @@ import com.capspay.model.eor.BillingSui;
 import com.capspay.service.eor.BillingSuiService;
 
 /**
- * This service class performs CRUD operation for the cl_client_sui(eor BillingSui)
- * table
+ * This service class performs CRUD operation for the cl_client_sui(eor
+ * BillingSui) table
  * 
  * @author svangara
  * 
@@ -33,12 +33,14 @@ public class BillingSuiServiceImpl implements BillingSuiService {
 	BillingSuiDao billingSuiDao;
 
 	/**
-	 * get all BillingSui values from database and assign it to list of BillingSui dtos.
+	 * get all BillingSui values from database and assign it to list of
+	 * BillingSui dtos.
 	 */
 	@Override
 	public List<BillingSuiDto> getBillingSuiList(Long ideor, Integer year) {
-		List<BillingSui> billingSuiList = billingSuiDao.getBillingSuiList(ideor, year);
-		logger.info("BillingSuiService -> getBillingSuiList");
+		List<BillingSui> billingSuiList = billingSuiDao.getBillingSuiList(
+				ideor, year);
+		logger.info("BillingSuiServiceImpl -> getBillingSuiList");
 		List<BillingSuiDto> result = new ArrayList<BillingSuiDto>();
 		for (BillingSui billingSui : billingSuiList) {
 			BillingSuiDto billingSuiDto = new BillingSuiDto();
@@ -58,11 +60,11 @@ public class BillingSuiServiceImpl implements BillingSuiService {
 		BillingSui billingSui = new BillingSui();
 		BeanUtils.copyProperties(billingSuiDto, billingSui);
 		billingSui = this.billingSuiDao.saveOrUpdateBillingSui(billingSui);
-		logger.info("BillingSuiService -> saveOrUpdateBillingSui");
+		logger.info("BillingSuiServiceImpl -> saveOrUpdateBillingSui");
 		BeanUtils.copyProperties(billingSui, billingSuiDto);
 		return billingSuiDto;
 	}
-	
+
 	/**
 	 * to get the all Year combo from BillingSui
 	 * 
@@ -70,8 +72,10 @@ public class BillingSuiServiceImpl implements BillingSuiService {
 	 */
 
 	@Override
-	public List<BillingSuiDto> getYearBillingSuiComboList(Long ideor, String filterParam) {
-		List<Object[]> yearList = billingSuiDao.getYearBillingSuiComboList(ideor, filterParam);
+	public List<BillingSuiDto> getYearBillingSuiComboList(Long ideor,
+			String filterParam) {
+		List<Object[]> yearList = billingSuiDao.getYearBillingSuiComboList(
+				ideor, filterParam);
 		List<BillingSuiDto> billingSuiDtoYearList = new ArrayList<BillingSuiDto>();
 		for (Object[] year : yearList) {
 			BillingSuiDto billingSuiDto = new BillingSuiDto();
@@ -80,9 +84,9 @@ public class BillingSuiServiceImpl implements BillingSuiService {
 		}
 		return billingSuiDtoYearList;
 	}
-	
+
 	public void setBillingSuiDao(BillingSuiDao billingSuiDao) {
 		this.billingSuiDao = billingSuiDao;
 	}
-	
+
 }

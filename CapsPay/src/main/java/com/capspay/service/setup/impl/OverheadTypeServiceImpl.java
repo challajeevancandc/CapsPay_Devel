@@ -40,7 +40,7 @@ public class OverheadTypeServiceImpl implements OverheadTypeService {
 	public List<OverheadTypeDto> getOverheadTypeList(Long ideor) {
 		List<OverheadType> overheadTypeList = overheadTypeDao
 				.getOverheadTypeList(ideor);
-		logger.info("OverheadTypeService -> getOverheadTypeList");
+		logger.info("OverheadTypeServiceImpl -> getOverheadTypeList");
 		List<OverheadTypeDto> result = new ArrayList<OverheadTypeDto>();
 		for (OverheadType overheadType : overheadTypeList) {
 			OverheadTypeDto overheadTypeDto = new OverheadTypeDto();
@@ -62,7 +62,7 @@ public class OverheadTypeServiceImpl implements OverheadTypeService {
 		BeanUtils.copyProperties(overheadTypeDto, overheadType);
 		overheadType = this.overheadTypeDao
 				.saveOrUpdateOverheadType(overheadType);
-		logger.info("OverheadTypeService -> saveOrUpdateOverheadType");
+		logger.info("OverheadTypeServiceImpl -> saveOrUpdateOverheadType");
 		BeanUtils.copyProperties(overheadType, overheadTypeDto);
 		return overheadTypeDto;
 	}

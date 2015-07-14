@@ -39,7 +39,7 @@ public class CostGroupServiceImpl implements CostGroupService {
 	@Override
 	public List<CostGroupDto> getCostGroupList(Long ideor) {
 		List<CostGroup> costGroupList = costGroupDao.getCostGroupList(ideor);
-		logger.info("CostGroupService -> getCostGroupList");
+		logger.info("CostGroupServiceImpl -> getCostGroupList");
 		List<CostGroupDto> result = new ArrayList<CostGroupDto>();
 		for (CostGroup costGroup : costGroupList) {
 			CostGroupDto costGroupDto = new CostGroupDto();
@@ -59,7 +59,7 @@ public class CostGroupServiceImpl implements CostGroupService {
 		CostGroup costGroup = new CostGroup();
 		BeanUtils.copyProperties(costGroupDto, costGroup);
 		costGroup = this.costGroupDao.saveOrUpdateCostGroup(costGroup);
-		logger.info("CostGroupService -> saveOrUpdateCostGroup");
+		logger.info("CostGroupServiceImpl -> saveOrUpdateCostGroup");
 		BeanUtils.copyProperties(costGroup, costGroupDto);
 		return costGroupDto;
 	}

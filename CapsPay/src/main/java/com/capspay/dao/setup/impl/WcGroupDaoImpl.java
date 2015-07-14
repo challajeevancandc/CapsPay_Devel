@@ -32,7 +32,7 @@ public class WcGroupDaoImpl implements WcGroupDao {
 	@Override
 	@SuppressWarnings("unchecked")
 	public List<WcGroup> getWcGroupList() {
-		logger.info("WcGroupDao -> getWcGroupList");
+		logger.info("WcGroupDaoImpl -> getWcGroupList");
 		return (List<WcGroup>) this.sessionFactory.getCurrentSession()
 				.createCriteria(WcGroup.class)
 				.add(Restrictions.ne("deleted", 1))
@@ -48,14 +48,14 @@ public class WcGroupDaoImpl implements WcGroupDao {
 	public WcGroup saveOrUpdateWcGroup(WcGroup wcGroup) {
 		Serializable idwcGroup = null;
 		Session session = this.sessionFactory.getCurrentSession();
-		logger.info("WcGroupDao -> saveOrUpdateWcGroup");
+		logger.info("WcGroupDaoImpl -> saveOrUpdateWcGroup");
 		// To update/delete WcGroup if idwcGroup is already exist
 		if (wcGroup.getId() != null) {
-			logger.info("WcGroupDao -> Update WcGroup");
+			logger.info("WcGroupDaoImpl -> Update WcGroup");
 			session.update(wcGroup);
 			idwcGroup = wcGroup.getId();
 		} else { // save WcGroup in case of new or copy
-			logger.info("WcGroupDao -> save WcGroup");
+			logger.info("WcGroupDaoImpl -> save WcGroup");
 			idwcGroup = session.save(wcGroup);
 		}
 		Object obj = session.get(WcGroup.class, idwcGroup);

@@ -40,7 +40,7 @@ public class HireLocationServiceImpl implements HireLocationService {
 	public List<HireLocationDto> getAllHireLocationsDetails() {
 		List<HireLocation> hireLocationList = hireLocationDao
 				.getAllHireLocationsDetails();
-		logger.info("HireLocationService -> getAllHireLocationsDetails");
+		logger.info("HireLocationServiceImpl -> getAllHireLocationsDetails");
 		List<HireLocationDto> result = new ArrayList<HireLocationDto>();
 		for (HireLocation hireLocation : hireLocationList) {
 			HireLocationDto hireLocationDto = new HireLocationDto();
@@ -59,7 +59,7 @@ public class HireLocationServiceImpl implements HireLocationService {
 		hireLocationDto.setUpdateUser(8264L);
 		HireLocation hireLocation = new HireLocation();
 		BeanUtils.copyProperties(hireLocationDto, hireLocation);
-		logger.info("HireLocationService -> saveOrUpdateHireLocation");
+		logger.info("HireLocationServiceImpl -> saveOrUpdateHireLocation");
 		hireLocation = this.hireLocationDao
 				.saveOrUpdateHireLocation(hireLocation);
 		BeanUtils.copyProperties(hireLocation, hireLocationDto);

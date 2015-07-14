@@ -41,11 +41,11 @@ public class PaymentTypeDaoImpl implements PaymentTypeDao {
 	public List<PaymentType> getPaymentTypeList(Integer page,
 			Integer startIndex, Integer pageSize, String sortColumn,
 			String sortDirection, String filter) {
-		logger.info("PaymentTypeDao -> getPaymentTypeList");
+		logger.info("PaymentTypeDaoImpl -> getPaymentTypeList");
 
 		Criteria criteria = this.sessionFactory.getCurrentSession()
 				.createCriteria(PaymentType.class);
-		criteria.add(Restrictions.ne("deleted", 1));		
+		criteria.add(Restrictions.ne("deleted", 1));
 
 		if (filter != null) {
 			JsonElement root = new JsonParser().parse(filter);
@@ -71,7 +71,7 @@ public class PaymentTypeDaoImpl implements PaymentTypeDao {
 		}
 		criteria.setFirstResult(startIndex);
 		criteria.setMaxResults(pageSize);
-		
+
 		return (List<PaymentType>) criteria.list();
 
 	}
@@ -93,23 +93,12 @@ public class PaymentTypeDaoImpl implements PaymentTypeDao {
 						MatchMode.ANYWHERE));
 			}
 		}
-		logger.info("PaymentTypeDao -> getTotalPaymentType");
+		logger.info("PaymentTypeDaoImpl -> getTotalPaymentType");
 		Long totalResult = ((Long) criteria.setProjection(
 				Projections.rowCount()).uniqueResult()).longValue();
 		return totalResult;
 
 	}
-
-	// @Override
-	// @SuppressWarnings("unchecked")
-	// public List<PaymentType> getPaymentTypeList() {
-	// logger.info("PaymentTypeDao -> getPaymentTypeList");
-	// return (List<PaymentType>) this.sessionFactory.getCurrentSession()
-	// .createCriteria(PaymentType.class)
-	// .add(Restrictions.ne("deleted", 1))
-	// .addOrder(Order.asc("description"))
-	// .addOrder(Order.asc("payType")).list();
-	// }
 
 	/**
 	 * saving or update PaymentType data to database .
@@ -118,14 +107,14 @@ public class PaymentTypeDaoImpl implements PaymentTypeDao {
 	public PaymentType saveOrUpdatePaymentType(PaymentType paymentType) {
 		Serializable idpayType = null;
 		Session session = this.sessionFactory.getCurrentSession();
-		logger.info("PaymentTypeDao -> saveOrUpdatePaymentType");
+		logger.info("PaymentTypeDaoImpl -> saveOrUpdatePaymentType");
 		// To update/delete PaymentType if idpayType is already exist
 		if (paymentType.getId() != null) {
-			logger.info("PaymentTypeDao -> Update paymentType");
+			logger.info("PaymentTypeDaoImpl -> Update paymentType");
 			session.update(paymentType);
 			idpayType = paymentType.getId();
 		} else { // save PaymentType in case of new or copy
-			logger.info("PaymentTypeDao -> save paymentType");
+			logger.info("PaymentTypeDaoImpl -> save paymentType");
 			idpayType = session.save(paymentType);
 		}
 		Object obj = session.get(PaymentType.class, idpayType);

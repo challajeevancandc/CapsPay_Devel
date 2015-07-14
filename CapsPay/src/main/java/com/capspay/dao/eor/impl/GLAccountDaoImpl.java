@@ -38,14 +38,14 @@ public class GLAccountDaoImpl implements GLAccountDao {
 
 	@Override
 	@SuppressWarnings("unchecked")
-	public List<GLAccount> getGLAccountList(Integer page,
-			Integer startIndex, Integer pageSize, String sortColumn,
-			String sortDirection, String filter) {
-		logger.info("GLAccountDao -> getGLAccountList");
+	public List<GLAccount> getGLAccountList(Integer page, Integer startIndex,
+			Integer pageSize, String sortColumn, String sortDirection,
+			String filter) {
+		logger.info("GLAccountDaoImpl -> getGLAccountList");
 
 		Criteria criteria = this.sessionFactory.getCurrentSession()
 				.createCriteria(GLAccount.class);
-		criteria.add(Restrictions.ne("deleted", 1));		
+		criteria.add(Restrictions.ne("deleted", 1));
 
 		if (filter != null) {
 			JsonElement root = new JsonParser().parse(filter);
@@ -62,16 +62,16 @@ public class GLAccountDaoImpl implements GLAccountDao {
 			criteria.addOrder(Order.asc(property));
 		} else {
 			if (sortDirection.equalsIgnoreCase("asc")) {
-//				criteria.addOrder(Order.asc(sortColumn));
+				// criteria.addOrder(Order.asc(sortColumn));
 				criteria.addOrder(Order.asc("glAcct"));
 			} else {
-//				criteria.addOrder(Order.asc(sortColumn));
+				// criteria.addOrder(Order.asc(sortColumn));
 				criteria.addOrder(Order.desc("glAcct"));
 			}
 		}
 		criteria.setFirstResult(startIndex);
 		criteria.setMaxResults(pageSize);
-		
+
 		return (List<GLAccount>) criteria.list();
 
 	}
@@ -93,7 +93,7 @@ public class GLAccountDaoImpl implements GLAccountDao {
 						MatchMode.ANYWHERE));
 			}
 		}
-		logger.info("GLAccountDao -> getTotalGLAccount");
+		logger.info("GLAccountDaoImpl -> getTotalGLAccount");
 		Long totalResult = ((Long) criteria.setProjection(
 				Projections.rowCount()).uniqueResult()).longValue();
 		return totalResult;
@@ -107,14 +107,14 @@ public class GLAccountDaoImpl implements GLAccountDao {
 	public GLAccount saveOrUpdateGLAccount(GLAccount glAccount) {
 		Serializable idglacct = null;
 		Session session = this.sessionFactory.getCurrentSession();
-		logger.info("GLAccountDao -> saveOrUpdateGLAccount");
+		logger.info("GLAccountDaoImpl -> saveOrUpdateGLAccount");
 		// To update/delete GLAccount if idglacct is already exist
 		if (glAccount.getId() != null) {
-			logger.info("GLAccountDao -> Update GLAccount");
+			logger.info("GLAccountDaoImpl -> Update GLAccount");
 			session.update(glAccount);
 			idglacct = glAccount.getId();
 		} else { // save GLAccount in case of new or copy
-			logger.info("GLAccountDao -> save GLAccount");
+			logger.info("GLAccountDaoImpl -> save GLAccount");
 			idglacct = session.save(glAccount);
 		}
 		Object obj = session.get(GLAccount.class, idglacct);

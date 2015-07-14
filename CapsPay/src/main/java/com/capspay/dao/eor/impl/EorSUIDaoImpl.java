@@ -20,7 +20,6 @@ import org.springframework.stereotype.Repository;
 import com.capspay.dao.eor.EorSUIDao;
 import com.capspay.model.eor.EorSUI;
 
-
 /**
  * DB layer for aa_eor_sui(EorSUI) table
  * 
@@ -38,14 +37,13 @@ public class EorSUIDaoImpl implements EorSUIDao {
 	@Override
 	@SuppressWarnings("unchecked")
 	public List<EorSUI> getEorSUIList(Long ideor, Integer year) {
-		logger.info("EorSUIDao -> getEorSUIList");
+		logger.info("EorSUIDaoImpl -> getEorSUIList");
 		return (List<EorSUI>) this.sessionFactory.getCurrentSession()
 				.createCriteria(EorSUI.class)
 				.add(Restrictions.ne("deleted", 1))
 				.add(Restrictions.eq("ideor", ideor))
 				.add(Restrictions.eq("year", year))
-				.addOrder(Order.asc("state"))
-				.addOrder(Order.asc("year"))
+				.addOrder(Order.asc("state")).addOrder(Order.asc("year"))
 				.addOrder(Order.asc("effectiveDate"))
 				.addOrder(Order.asc("updateDatetime")).list();
 	}
@@ -57,14 +55,14 @@ public class EorSUIDaoImpl implements EorSUIDao {
 	public EorSUI saveOrUpdateEorSUI(EorSUI eorSUI) {
 		Serializable ideorSui = null;
 		Session session = this.sessionFactory.getCurrentSession();
-		logger.info("EorSUIDao -> saveOrUpdateEorSUI");
+		logger.info("EorSUIDaoImpl -> saveOrUpdateEorSUI");
 		// To update/delete EorSUI if ideorSui is already exist
 		if (eorSUI.getId() != null) {
-			logger.info("EorSUIDao -> Update EorSUI");
+			logger.info("EorSUIDaoImpl -> Update EorSUI");
 			session.update(eorSUI);
 			ideorSui = eorSUI.getId();
 		} else { // save EorSUI in case of new or copy
-			logger.info("EorSUIDao -> save EorSUI");
+			logger.info("EorSUIDaoImpl -> save EorSUI");
 			Date today = new Date();
 			eorSUI.setCreateDatetime(today);
 			ideorSui = session.save(eorSUI);
@@ -85,7 +83,7 @@ public class EorSUIDaoImpl implements EorSUIDao {
 		ProjectionList projectionList = Projections.projectionList();
 		projectionList.add(Projections.property("year"));
 		projectionList.add(Projections.property("deleted"));
-		
+
 		List yearList = this.sessionFactory.getCurrentSession()
 				.createCriteria(EorSUI.class)
 				.setProjection(Projections.distinct(projectionList))
@@ -101,7 +99,7 @@ public class EorSUIDaoImpl implements EorSUIDao {
 
 		return yearArray;
 	}
-	
+
 	public void setSessionFactory(SessionFactory sessionFactory) {
 		this.sessionFactory = sessionFactory;
 	}

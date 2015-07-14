@@ -39,7 +39,7 @@ public class SalespersonServiceImpl implements SalespersonService {
 	@Override
 	public List<SalespersonDto> getSalespersonList() {
 		List<Salesperson> salespersonList = salespersonDao.getSalespersonList();
-		logger.info("SalespersonService -> getSalespersonList");
+		logger.info("SalespersonServiceImpl -> getSalespersonList");
 		List<SalespersonDto> result = new ArrayList<SalespersonDto>();
 		for (Salesperson salesperson : salespersonList) {
 			SalespersonDto salespersonDto = new SalespersonDto();
@@ -59,7 +59,7 @@ public class SalespersonServiceImpl implements SalespersonService {
 		Salesperson salesperson = new Salesperson();
 		BeanUtils.copyProperties(salespersonDto, salesperson);
 		salesperson = this.salespersonDao.saveOrUpdateSalesperson(salesperson);
-		logger.info("SalespersonService -> saveOrUpdateSalesperson");
+		logger.info("SalespersonServiceImpl -> saveOrUpdateSalesperson");
 		BeanUtils.copyProperties(salesperson, salespersonDto);
 		return salespersonDto;
 	}

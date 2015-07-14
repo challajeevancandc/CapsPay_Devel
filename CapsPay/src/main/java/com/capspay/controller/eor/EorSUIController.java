@@ -39,7 +39,7 @@ public class EorSUIController {
 	@RequestMapping(value = "/eorSUIController/getEorSUIList", method = RequestMethod.GET)
 	@ResponseBody
 	public List<EorSUIDto> getEorSUIList(Long ideor, Integer year) {
-		logger.info("eorSUIController -> getEorSUIList");
+		logger.info("EorSUIController -> getEorSUIList");
 		List<EorSUIDto> eorSUIDtos = eorSUIService.getEorSUIList(ideor, year);
 		return eorSUIDtos;
 	}
@@ -53,7 +53,7 @@ public class EorSUIController {
 	public @ResponseBody
 	EorSUIDto saveOrUpdateEorSUI(@RequestBody EorSUIDto eorSUIDto) {
 		try {
-			logger.info("eorSUIController -> saveOrUpdateEorSUI");
+			logger.info("EorSUIController -> saveOrUpdateEorSUI");
 			eorSUIDto = this.eorSUIService.saveOrUpdateEorSUI(eorSUIDto);
 			eorSUIDto.setSuccess(true);
 			return eorSUIDto;

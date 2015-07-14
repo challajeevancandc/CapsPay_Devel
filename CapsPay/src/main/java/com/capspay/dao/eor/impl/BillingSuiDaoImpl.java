@@ -30,7 +30,7 @@ import com.capspay.model.eor.BillingSui;
 @Repository
 public class BillingSuiDaoImpl implements BillingSuiDao {
 	private static final Logger logger = LoggerFactory
-			.getLogger(EorSUIDaoImpl.class);
+			.getLogger(BillingSuiDaoImpl.class);
 
 	@Autowired
 	SessionFactory sessionFactory;
@@ -38,7 +38,7 @@ public class BillingSuiDaoImpl implements BillingSuiDao {
 	@Override
 	@SuppressWarnings("unchecked")
 	public List<BillingSui> getBillingSuiList(Long ideor, Integer year) {
-		logger.info("BillingSuiDao -> getBillingSuiList");
+		logger.info("BillingSuiDaoImpl -> getBillingSuiList");
 		return (List<BillingSui>) this.sessionFactory.getCurrentSession()
 				.createCriteria(BillingSui.class)
 				.add(Restrictions.ne("deleted", 1))
@@ -58,14 +58,14 @@ public class BillingSuiDaoImpl implements BillingSuiDao {
 	public BillingSui saveOrUpdateBillingSui(BillingSui billingSui) {
 		Serializable idclientSui = null;
 		Session session = this.sessionFactory.getCurrentSession();
-		logger.info("BillingSuiDao -> saveOrUpdateBillingSui");
+		logger.info("BillingSuiDaoImpl -> saveOrUpdateBillingSui");
 		// To update/delete BillingSui if idclientSui is already exist
 		if (billingSui.getId() != null) {
-			logger.info("EorSUIDao -> Update EorSUI");
+			logger.info("BillingSuiDaoImpl -> Update BillingSui");
 			session.update(billingSui);
 			idclientSui = billingSui.getId();
 		} else { // save EorSUI in case of new or copy
-			logger.info("EorSUIDao -> save EorSUI");
+			logger.info("BillingSuiDaoImpl -> save BillingSui");
 			Date today = new Date();
 			billingSui.setCreateDatetime(today);
 			idclientSui = session.save(billingSui);

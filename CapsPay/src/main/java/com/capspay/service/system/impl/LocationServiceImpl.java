@@ -36,7 +36,7 @@ public class LocationServiceImpl implements LocationService {
 	@Override
 	public List<LocationDto> getAllLocationDetails() {
 		List<Location> locationList = locationDao.getAllLocationDetails();
-		logger.info("LocationService -> getAllLocationDetails");
+		logger.info("LocationServiceImpl -> getAllLocationDetails");
 		List<LocationDto> result = new ArrayList<LocationDto>();
 		for (Location location : locationList) {
 			LocationDto locationDto = new LocationDto();
@@ -55,7 +55,7 @@ public class LocationServiceImpl implements LocationService {
 		Location location = new Location();
 		BeanUtils.copyProperties(locationDto, location);
 		location = this.locationDao.saveOrUpdateLocation(location);
-		logger.info("LocationService -> saveOrUpdateLocation");
+		logger.info("LocationServiceImpl -> saveOrUpdateLocation");
 		BeanUtils.copyProperties(location, locationDto);
 		return locationDto;
 	}

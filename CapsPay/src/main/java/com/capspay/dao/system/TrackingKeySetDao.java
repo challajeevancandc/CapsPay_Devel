@@ -7,5 +7,6 @@ import com.capspay.model.system.TrackingKeySet;
 public interface TrackingKeySetDao {
 
 	List<TrackingKeySet> getTrackingKeySetList();
+
 	TrackingKeySet saveOrUpdateTrackingKeySet(TrackingKeySet trackingKeySet);
 }

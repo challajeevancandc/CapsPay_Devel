@@ -32,7 +32,7 @@ public class WcCodeDaoImpl implements WcCodeDao {
 	@Override
 	@SuppressWarnings("unchecked")
 	public List<WcCode> getWcCodeList() {
-		logger.info("WcCodeDao -> getWcCodeList");
+		logger.info("WcCodeDaoImpl -> getWcCodeList");
 		return (List<WcCode>) this.sessionFactory.getCurrentSession()
 				.createCriteria(WcCode.class)
 				.add(Restrictions.ne("deleted", 1)).addOrder(Order.asc("id"))
@@ -47,14 +47,14 @@ public class WcCodeDaoImpl implements WcCodeDao {
 	public WcCode saveOrUpdateWcCode(WcCode wcCode) {
 		Serializable idwcCode = null;
 		Session session = this.sessionFactory.getCurrentSession();
-		logger.info("WcCodeDao -> saveOrUpdateWcCode");
+		logger.info("WcCodeDaoImpl -> saveOrUpdateWcCode");
 		// To update/delete WcCode if idwcCode is already exist
 		if (wcCode.getId() != null) {
-			logger.info("WcCodeDao -> Update WcCode");
+			logger.info("WcCodeDaoImpl -> Update WcCode");
 			session.update(wcCode);
 			idwcCode = wcCode.getId();
 		} else { // save WcCode in case of new or copy
-			logger.info("WcCodeDao -> save WcCode");
+			logger.info("WcCodeDaoImpl -> save WcCode");
 			idwcCode = session.save(wcCode);
 		}
 		Object obj = session.get(WcCode.class, idwcCode);

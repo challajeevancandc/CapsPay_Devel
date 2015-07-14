@@ -39,7 +39,7 @@ public class ProductLineServiceImpl implements ProductLineService {
 	@Override
 	public List<ProductLineDto> getProductLineList() {
 		List<ProductLine> productLineList = productLineDao.getProductLineList();
-		logger.info("ProductLineService -> getProductLineList");
+		logger.info("ProductLineServiceImpl -> getProductLineList");
 		List<ProductLineDto> result = new ArrayList<ProductLineDto>();
 		for (ProductLine productLine : productLineList) {
 			ProductLineDto productLineDto = new ProductLineDto();
@@ -59,7 +59,7 @@ public class ProductLineServiceImpl implements ProductLineService {
 		ProductLine productLine = new ProductLine();
 		BeanUtils.copyProperties(productLineDto, productLine);
 		productLine = this.productLineDao.saveOrUpdateProductLine(productLine);
-		logger.info("ProductLineService -> saveOrUpdateProductLine");
+		logger.info("ProductLineServiceImpl -> saveOrUpdateProductLine");
 		BeanUtils.copyProperties(productLine, productLineDto);
 		return productLineDto;
 	}

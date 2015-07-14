@@ -7,5 +7,7 @@ import com.capspay.model.setup.SignatoryMaintenance;
 public interface SignatoryMaintenanceDao {
 
 	List<SignatoryMaintenance> getSignatoryMaintenanceList(Long ideor);
-	SignatoryMaintenance saveOrUpdateSignatoryMaintenance(SignatoryMaintenance signatoryMaintenance);
+
+	SignatoryMaintenance saveOrUpdateSignatoryMaintenance(
+			SignatoryMaintenance signatoryMaintenance);
 }

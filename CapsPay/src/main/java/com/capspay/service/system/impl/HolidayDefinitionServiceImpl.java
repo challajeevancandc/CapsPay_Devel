@@ -38,7 +38,7 @@ public class HolidayDefinitionServiceImpl implements HolidayDefinitionService {
 	public List<HolidayDefinitionDto> getAllHolidayDetails() {
 		List<HolidayDefinition> holidayDefinitionList = holidayDefinitionDao
 				.getAllHolidayDetails();
-		logger.info("HolidayDefinitionService -> getAllHolidayDetails");
+		logger.info("HolidayDefinitionServiceImpl -> getAllHolidayDetails");
 		List<HolidayDefinitionDto> result = new ArrayList<HolidayDefinitionDto>();
 		for (HolidayDefinition holidayDefinition : holidayDefinitionList) {
 			HolidayDefinitionDto holidayDefinitionDto = new HolidayDefinitionDto();
@@ -59,7 +59,7 @@ public class HolidayDefinitionServiceImpl implements HolidayDefinitionService {
 		BeanUtils.copyProperties(holidayDefinitionDto, holidayDefinition);
 		holidayDefinition = this.holidayDefinitionDao
 				.addHolidayDefinition(holidayDefinition);
-		logger.info("HolidayDefinitionService -> addHolidayDefinition");
+		logger.info("HolidayDefinitionServiceImpl -> addHolidayDefinition");
 		BeanUtils.copyProperties(holidayDefinition, holidayDefinitionDto);
 		return holidayDefinitionDto;
 	}

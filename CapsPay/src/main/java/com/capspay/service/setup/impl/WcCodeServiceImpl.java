@@ -38,7 +38,7 @@ public class WcCodeServiceImpl implements WcCodeService {
 	@Override
 	public List<WcCodeDto> getWcCodeList() {
 		List<WcCode> wcCodeList = wcCodeDao.getWcCodeList();
-		logger.info("WcCodeService -> getWcCodeList");
+		logger.info("WcCodeServiceImpl -> getWcCodeList");
 		List<WcCodeDto> result = new ArrayList<WcCodeDto>();
 		for (WcCode wcCode : wcCodeList) {
 			WcCodeDto wcCodeDto = new WcCodeDto();
@@ -58,7 +58,7 @@ public class WcCodeServiceImpl implements WcCodeService {
 		WcCode wcCode = new WcCode();
 		BeanUtils.copyProperties(wcCodeDto, wcCode);
 		wcCode = this.wcCodeDao.saveOrUpdateWcCode(wcCode);
-		logger.info("WcCodeService -> saveOrUpdateWcCode");
+		logger.info("WcCodeServiceImpl -> saveOrUpdateWcCode");
 		BeanUtils.copyProperties(wcCode, wcCodeDto);
 		return wcCodeDto;
 	}

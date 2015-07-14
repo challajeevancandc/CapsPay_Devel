@@ -32,7 +32,7 @@ public class LookupTableController {
 	@RequestMapping(value = "/lookupController/getAllLookupValues", method = RequestMethod.GET)
 	@ResponseBody
 	public List<LookupDto> getAllLookupValues() {
-		logger.info("lookupTableController -> getAllLookupValues");
+		logger.info("LookupTableController -> getAllLookupValues");
 		List<LookupDto> lookupDtos = lookupService.getAllLookupDetails();
 		return lookupDtos;
 	}
@@ -43,7 +43,7 @@ public class LookupTableController {
 	public @ResponseBody
 	LookupDto addLookupForm(@RequestBody LookupDto lookupDto) {
 		try {
-			logger.info("lookupTableController -> addLookupForm");
+			logger.info("LookupTableController -> addLookupForm");
 			lookupDto = this.lookupService.addLookupForm(lookupDto);
 			lookupDto.setSuccess(true);
 			return lookupDto;

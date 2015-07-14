@@ -40,7 +40,7 @@ public class CategoryTypeServiceImpl implements CategoryTypeService {
 	public List<CategoryTypeDto> getCategoryTypeList(Long ideor) {
 		List<CategoryType> categoryTypeList = categoryTypeDao
 				.getCategoryTypeList(ideor);
-		logger.info("CategoryTypeService -> getCategoryTypeList");
+		logger.info("CategoryTypeServiceImpl -> getCategoryTypeList");
 		List<CategoryTypeDto> result = new ArrayList<CategoryTypeDto>();
 		for (CategoryType categoryType : categoryTypeList) {
 			CategoryTypeDto categoryTypeDto = new CategoryTypeDto();
@@ -62,7 +62,7 @@ public class CategoryTypeServiceImpl implements CategoryTypeService {
 		BeanUtils.copyProperties(categoryTypeDto, categoryType);
 		categoryType = this.categoryTypeDao
 				.saveOrUpdateCategoryType(categoryType);
-		logger.info("CategoryTypeService -> saveOrUpdateCategoryType");
+		logger.info("CategoryTypeServiceImpl -> saveOrUpdateCategoryType");
 		BeanUtils.copyProperties(categoryType, categoryTypeDto);
 		return categoryTypeDto;
 	}

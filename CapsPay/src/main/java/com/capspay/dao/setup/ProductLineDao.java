@@ -7,5 +7,6 @@ import com.capspay.model.setup.ProductLine;
 public interface ProductLineDao {
 
 	List<ProductLine> getProductLineList();
+
 	ProductLine saveOrUpdateProductLine(ProductLine productLine);
 }

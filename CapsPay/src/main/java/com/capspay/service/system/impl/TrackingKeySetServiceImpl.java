@@ -38,7 +38,7 @@ public class TrackingKeySetServiceImpl implements TrackingKeySetService {
 	public List<TrackingKeySetDto> getTrackingKeySetList() {
 		List<TrackingKeySet> trackingKeySetList = trackingKeySetDao
 				.getTrackingKeySetList();
-		logger.info("TrackingKeySetService -> getTrackingKeySetList");
+		logger.info("TrackingKeySetServiceImpl -> getTrackingKeySetList");
 		List<TrackingKeySetDto> result = new ArrayList<TrackingKeySetDto>();
 		for (TrackingKeySet trackingKeySet : trackingKeySetList) {
 			TrackingKeySetDto trackingKeySetDto = new TrackingKeySetDto();
@@ -59,7 +59,7 @@ public class TrackingKeySetServiceImpl implements TrackingKeySetService {
 		BeanUtils.copyProperties(trackingKeySetDto, trackingKeySet);
 		trackingKeySet = this.trackingKeySetDao
 				.saveOrUpdateTrackingKeySet(trackingKeySet);
-		logger.info("TrackingKeySetService -> saveOrUpdateTrackingKeySet");
+		logger.info("TrackingKeySetServiceImpl -> saveOrUpdateTrackingKeySet");
 		BeanUtils.copyProperties(trackingKeySet, trackingKeySetDto);
 		return trackingKeySetDto;
 	}

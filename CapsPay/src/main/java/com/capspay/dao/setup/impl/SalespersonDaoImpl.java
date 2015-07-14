@@ -33,7 +33,7 @@ public class SalespersonDaoImpl implements SalespersonDao {
 	@Override
 	@SuppressWarnings("unchecked")
 	public List<Salesperson> getSalespersonList() {
-		logger.info("SalespersonDao -> getSalespersonList");
+		logger.info("SalespersonDaoImpl -> getSalespersonList");
 		return (List<Salesperson>) this.sessionFactory.getCurrentSession()
 				.createCriteria(Salesperson.class)
 				.add(Restrictions.ne("deleted", 1))
@@ -49,14 +49,14 @@ public class SalespersonDaoImpl implements SalespersonDao {
 	public Salesperson saveOrUpdateSalesperson(Salesperson salesperson) {
 		Serializable idSalesperson = null;
 		Session session = this.sessionFactory.getCurrentSession();
-		logger.info("SalespersonDao -> saveOrUpdateSalesperson");
+		logger.info("SalespersonDaoImpl -> saveOrUpdateSalesperson");
 		// To update/delete Salesperson if idSalesperson is already exist
 		if (salesperson.getId() != null) {
-			logger.info("SalespersonDao -> Update Salesperson");
+			logger.info("SalespersonDaoImpl -> Update Salesperson");
 			session.update(salesperson);
 			idSalesperson = salesperson.getId();
 		} else { // save Salesperson in case of new or copy
-			logger.info("SalespersonDao -> save Salesperson");
+			logger.info("SalespersonDaoImpl -> save Salesperson");
 			Date today = new Date();
 			salesperson.setCreateDatetime(today);
 			idSalesperson = session.save(salesperson);

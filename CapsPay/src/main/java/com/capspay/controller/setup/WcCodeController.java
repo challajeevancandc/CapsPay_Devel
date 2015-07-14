@@ -39,7 +39,7 @@ public class WcCodeController {
 	@RequestMapping(value = "/wcCodeController/getWcCodeList", method = RequestMethod.GET)
 	@ResponseBody
 	public List<WcCodeDto> getWcCodeList() {
-		logger.info("wcCodeController -> getWcCodeList");
+		logger.info("WcCodeController -> getWcCodeList");
 		List<WcCodeDto> wcCodeDtos = wcCodeService.getWcCodeList();
 		return wcCodeDtos;
 	}
@@ -53,7 +53,7 @@ public class WcCodeController {
 	public @ResponseBody
 	WcCodeDto saveOrUpdateWcCode(@RequestBody WcCodeDto wcCodeDto) {
 		try {
-			logger.info("wcCodeController -> saveOrUpdateWcCode");
+			logger.info("WcCodeController -> saveOrUpdateWcCode");
 			wcCodeDto = this.wcCodeService.saveOrUpdateWcCode(wcCodeDto);
 			wcCodeDto.setSuccess(true);
 			return wcCodeDto;

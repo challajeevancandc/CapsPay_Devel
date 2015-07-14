@@ -45,7 +45,7 @@ public class GLAccountController {
 			@RequestParam Integer pageSize, @RequestParam String sortColumn,
 			@RequestParam String sortDirection, String filter) {
 		try {
-			logger.info("glAccountController -> getGLAccountList");
+			logger.info("GLAccountController -> getGLAccountList");
 			List<GLAccountDto> glAccountDtos = glAccountService
 					.getGLAccountList(page, startIndex, pageSize, sortColumn,
 							sortDirection, filter);
@@ -71,7 +71,7 @@ public class GLAccountController {
 	public @ResponseBody
 	GLAccountDto saveOrUpdateGLAccount(@RequestBody GLAccountDto glAccountDto) {
 		try {
-			logger.info("glAccountController -> saveOrUpdateGLAccount");
+			logger.info("GLAccountController -> saveOrUpdateGLAccount");
 			glAccountDto = this.glAccountService
 					.saveOrUpdateGLAccount(glAccountDto);
 			glAccountDto.setSuccess(true);

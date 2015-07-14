@@ -33,12 +33,13 @@ public class WcGroupServiceImpl implements WcGroupService {
 	WcGroupDao wcGroupDao;
 
 	/**
-	 * get all WcGroup values from database and assign it to list of WcGroup dtos.
+	 * get all WcGroup values from database and assign it to list of WcGroup
+	 * dtos.
 	 */
 	@Override
 	public List<WcGroupDto> getWcGroupList() {
 		List<WcGroup> WcGroupList = wcGroupDao.getWcGroupList();
-		logger.info("WcGroupService -> getWcGroupList");
+		logger.info("WcGroupServiceImpl -> getWcGroupList");
 		List<WcGroupDto> result = new ArrayList<WcGroupDto>();
 		for (WcGroup wcGroup : WcGroupList) {
 			WcGroupDto wcGroupDto = new WcGroupDto();
@@ -58,14 +59,13 @@ public class WcGroupServiceImpl implements WcGroupService {
 		WcGroup wcGroup = new WcGroup();
 		BeanUtils.copyProperties(wcGroupDto, wcGroup);
 		wcGroup = this.wcGroupDao.saveOrUpdateWcGroup(wcGroup);
-		logger.info("wcGroupService -> saveOrUpdatewcGroup");
+		logger.info("WcGroupServiceImpl -> saveOrUpdatewcGroup");
 		BeanUtils.copyProperties(wcGroup, wcGroupDto);
 		return wcGroupDto;
 	}
-	
+
 	public void setWcGroupDao(WcGroupDao wcGroupDao) {
 		this.wcGroupDao = wcGroupDao;
 	}
-	
-	
+
 }

@@ -6,6 +6,9 @@ import com.capspay.model.setup.ContractHireLocation;
 
 public interface ContractHireLocationService {
 
-	List<ContractHireLocation> getContractHireLocationsList(String filterByParam,String orderByParam);
-	void saveOrUpdateContractHireLocation(ContractHireLocation contractHireLocation);
+	List<ContractHireLocation> getContractHireLocationsList(
+			String filterByParam, String orderByParam);
+
+	void saveOrUpdateContractHireLocation(
+			ContractHireLocation contractHireLocation);
 }

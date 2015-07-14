@@ -33,7 +33,7 @@ public class TrackingKeySetController {
 	@RequestMapping(value = "/trackingKeySetController/getTrackingKeySetList", method = RequestMethod.GET)
 	@ResponseBody
 	public List<TrackingKeySetDto> getTrackingKeySetList() {
-		logger.info("trackingKeySetController -> getTrackingKeySetList");
+		logger.info("TrackingKeySetController -> getTrackingKeySetList");
 		List<TrackingKeySetDto> trackingKeySetDtos = trackingKeySetService
 				.getTrackingKeySetList();
 		return trackingKeySetDtos;
@@ -46,7 +46,7 @@ public class TrackingKeySetController {
 	TrackingKeySetDto saveOrUpdateTrackingKeySet(
 			@RequestBody TrackingKeySetDto trackingKeySetDto) {
 		try {
-			logger.info("trackingKeySetController -> saveOrUpdateTrackingKeySet");
+			logger.info("TrackingKeySetController -> saveOrUpdateTrackingKeySet");
 			trackingKeySetDto = this.trackingKeySetService
 					.saveOrUpdateTrackingKeySet(trackingKeySetDto);
 			trackingKeySetDto.setSuccess(true);

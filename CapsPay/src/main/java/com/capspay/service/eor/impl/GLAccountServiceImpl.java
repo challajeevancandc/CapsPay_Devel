@@ -42,7 +42,7 @@ public class GLAccountServiceImpl implements GLAccountService {
 			String sortDirection, String filter) {
 		List<GLAccount> glAccountList = glAccountDao.getGLAccountList(page,
 				startIndex, pageSize, sortColumn, sortDirection, filter);
-		logger.info("GLAccountService -> getGLAccountList");
+		logger.info("GLAccountServiceImpl -> getGLAccountList");
 		List<GLAccountDto> result = new ArrayList<GLAccountDto>();
 		for (GLAccount glAccount : glAccountList) {
 			GLAccountDto glAccountDto = new GLAccountDto();
@@ -57,7 +57,7 @@ public class GLAccountServiceImpl implements GLAccountService {
 	 */
 	@Override
 	public Long getTotalGLAccount(String filter) {
-		logger.info("GLAccountService -> getTotalGLAccount");
+		logger.info("GLAccountServiceImpl -> getTotalGLAccount");
 		return glAccountDao.getTotalGLAccount(filter);
 	}
 
@@ -71,7 +71,7 @@ public class GLAccountServiceImpl implements GLAccountService {
 		GLAccount glAccount = new GLAccount();
 		BeanUtils.copyProperties(glAccountDto, glAccount);
 		glAccount = this.glAccountDao.saveOrUpdateGLAccount(glAccount);
-		logger.info("GLAccountService -> saveOrUpdateGLAccount");
+		logger.info("GLAccountServiceImpl -> saveOrUpdateGLAccount");
 		BeanUtils.copyProperties(glAccount, glAccountDto);
 		return glAccountDto;
 	}

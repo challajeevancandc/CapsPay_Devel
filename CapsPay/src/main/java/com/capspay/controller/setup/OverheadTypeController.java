@@ -39,7 +39,7 @@ public class OverheadTypeController {
 	@RequestMapping(value = "/overheadTypeController/getOverheadTypeList", method = RequestMethod.GET)
 	@ResponseBody
 	public List<OverheadTypeDto> getOverheadTypeList(Long ideor) {
-		logger.info("overheadTypeController -> getOverheadTypeList");
+		logger.info("OverheadTypeController -> getOverheadTypeList");
 		List<OverheadTypeDto> overheadTypeDtos = overheadTypeService
 				.getOverheadTypeList(ideor);
 		return overheadTypeDtos;
@@ -52,7 +52,7 @@ public class OverheadTypeController {
 	OverheadTypeDto saveOrUpdateOverheadType(
 			@RequestBody OverheadTypeDto overheadTypeDto) {
 		try {
-			logger.info("overheadTypeController -> saveOrUpdateOverheadType");
+			logger.info("OverheadTypeController -> saveOrUpdateOverheadType");
 			overheadTypeDto = this.overheadTypeService
 					.saveOrUpdateOverheadType(overheadTypeDto);
 			overheadTypeDto.setSuccess(true);

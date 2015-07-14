@@ -38,7 +38,7 @@ public class FutaCreditReductionController {
 	@RequestMapping(value = "/futaCreditReductionController/getFutaCreditReductionList", method = RequestMethod.GET)
 	@ResponseBody
 	public List<FutaCreditReductionDto> getFutaCreditReductionList() {
-		logger.info("futaCreditReductionController -> getFutaCreditReductionList");
+		logger.info("FutaCreditReductionController -> getFutaCreditReductionList");
 		List<FutaCreditReductionDto> futaCreditReductionDtos = futaCreditReductionService
 				.getFutaCreditReductionList();
 		return futaCreditReductionDtos;
@@ -51,7 +51,7 @@ public class FutaCreditReductionController {
 	FutaCreditReductionDto saveOrUpdateFutaCreditReduction(
 			@RequestBody FutaCreditReductionDto futaCreditReductionDto) {
 		try {
-			logger.info("futaCreditReductionController -> saveOrUpdateFutaCreditReduction");
+			logger.info("FutaCreditReductionController -> saveOrUpdateFutaCreditReduction");
 			futaCreditReductionDto = this.futaCreditReductionService
 					.saveOrUpdateFutaCreditReduction(futaCreditReductionDto);
 			futaCreditReductionDto.setSuccess(true);

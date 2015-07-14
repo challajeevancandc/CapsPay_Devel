@@ -32,7 +32,7 @@ public class SignatoryMaintenanceDaoImpl implements SignatoryMaintenanceDao {
 	@Override
 	@SuppressWarnings("unchecked")
 	public List<SignatoryMaintenance> getSignatoryMaintenanceList(Long ideor) {
-		logger.info("SignatoryMaintenanceDao -> getSignatoryMaintenanceList");
+		logger.info("SignatoryMaintenanceDaoImpl -> getSignatoryMaintenanceList");
 		return (List<SignatoryMaintenance>) this.sessionFactory
 				.getCurrentSession().createCriteria(SignatoryMaintenance.class)
 				.add(Restrictions.ne("deleted", 1))
@@ -47,14 +47,14 @@ public class SignatoryMaintenanceDaoImpl implements SignatoryMaintenanceDao {
 			SignatoryMaintenance signatoryMaintenance) {
 		Serializable idsignatory = null;
 		Session session = this.sessionFactory.getCurrentSession();
-		logger.info("SignatoryMaintenanceDao -> saveOrUpdateSignatoryMaintenance");
+		logger.info("SignatoryMaintenanceDaoImpl -> saveOrUpdateSignatoryMaintenance");
 		// To update/delete signatory if idsignatory is already exist
 		if (signatoryMaintenance.getId() != null) {
-			logger.info("SignatoryMaintenanceDao -> Update SignatoryMaintenance");
+			logger.info("SignatoryMaintenanceDaoImpl -> Update SignatoryMaintenance");
 			session.update(signatoryMaintenance);
 			idsignatory = signatoryMaintenance.getId();
 		} else { // save signatory in case of new or copy
-			logger.info("SignatoryMaintenanceDao -> save SignatoryMaintenance");
+			logger.info("SignatoryMaintenanceDaoImpl -> save SignatoryMaintenance");
 			Date today = new Date();
 			signatoryMaintenance.setCreateDatetime(today);
 			idsignatory = session.save(signatoryMaintenance);

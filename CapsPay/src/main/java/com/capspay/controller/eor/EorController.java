@@ -40,7 +40,7 @@ public class EorController {
 	public @ResponseBody List<Eor> getEorComboList(String filterParam) {
 		List<Eor> eorList = null;
 		try {
-			logger.info("eorController -> getEorComboList");
+			logger.info("EorController -> getEorComboList");
 			eorList = this.eorService.getEorComboList(filterParam);
 		} catch (Exception e) {
 		}

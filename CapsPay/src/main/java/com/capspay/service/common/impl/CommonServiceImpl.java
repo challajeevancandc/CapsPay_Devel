@@ -252,8 +252,10 @@ public class CommonServiceImpl implements CommonService {
 	 */
 
 	@Override
-	public List<CostGroupComboDto> getCostGroupList(Long ideor, String filterParam) {
-		List<Object[]> costGroupList = commonDao.getCostGroupList(ideor, filterParam);
+	public List<CostGroupComboDto> getCostGroupList(Long ideor,
+			String filterParam) {
+		List<Object[]> costGroupList = commonDao.getCostGroupList(ideor,
+				filterParam);
 		List<CostGroupComboDto> costGroupComboDtoList = new ArrayList<CostGroupComboDto>();
 		for (Object[] costGroup : costGroupList) {
 			CostGroupComboDto costGroupComboDto = new CostGroupComboDto();
@@ -273,8 +275,10 @@ public class CommonServiceImpl implements CommonService {
 	 */
 
 	@Override
-	public List<CategoryTypeComboDto> getCategoryTypeList(Long ideor, String filterParam) {
-		List<Object[]> categoryTypeList = commonDao.getCategoryTypeList(ideor, filterParam);
+	public List<CategoryTypeComboDto> getCategoryTypeList(Long ideor,
+			String filterParam) {
+		List<Object[]> categoryTypeList = commonDao.getCategoryTypeList(ideor,
+				filterParam);
 		List<CategoryTypeComboDto> categoryTypeComboDtoList = new ArrayList<CategoryTypeComboDto>();
 		for (Object[] categoryType : categoryTypeList) {
 			CategoryTypeComboDto categoryTypeComboDto = new CategoryTypeComboDto();
@@ -285,7 +289,7 @@ public class CommonServiceImpl implements CommonService {
 		}
 		return categoryTypeComboDtoList;
 	}
-	
+
 	/**
 	 * to get the all OverheadType based on eorid
 	 * 
@@ -293,8 +297,10 @@ public class CommonServiceImpl implements CommonService {
 	 */
 
 	@Override
-	public List<OverheadTypeComboDto> getOverheadTypeList(Long ideor, String filterParam) {
-		List<Object[]> overheadTypeList = commonDao.getOverheadTypeList(ideor, filterParam);
+	public List<OverheadTypeComboDto> getOverheadTypeList(Long ideor,
+			String filterParam) {
+		List<Object[]> overheadTypeList = commonDao.getOverheadTypeList(ideor,
+				filterParam);
 		List<OverheadTypeComboDto> overheadTypeComboDtoList = new ArrayList<OverheadTypeComboDto>();
 		for (Object[] overheadType : overheadTypeList) {
 			OverheadTypeComboDto overheadTypeComboDto = new OverheadTypeComboDto();
@@ -305,7 +311,7 @@ public class CommonServiceImpl implements CommonService {
 		}
 		return overheadTypeComboDtoList;
 	}
-	
+
 	/**
 	 * to get the all WcGroup
 	 * 
@@ -326,7 +332,7 @@ public class CommonServiceImpl implements CommonService {
 		}
 		return wcGroupComboDtoList;
 	}
-	
+
 	/**
 	 * to get the all WcCode
 	 * 
@@ -346,7 +352,7 @@ public class CommonServiceImpl implements CommonService {
 		}
 		return wcCodeComboDtoList;
 	}
-	
+
 	/**
 	 * to get the all Union
 	 * 
@@ -367,7 +373,7 @@ public class CommonServiceImpl implements CommonService {
 		}
 		return unionComboDtoList;
 	}
-	
+
 	/**
 	 * to get the all DeductionClass
 	 * 
@@ -376,18 +382,20 @@ public class CommonServiceImpl implements CommonService {
 
 	@Override
 	public List<DeductionClassComboDto> getDeductionClassList(String filterParam) {
-		List<Object[]> deductionClassList = commonDao.getDeductionClassList(filterParam);
+		List<Object[]> deductionClassList = commonDao
+				.getDeductionClassList(filterParam);
 		List<DeductionClassComboDto> deductionClassComboDtoList = new ArrayList<DeductionClassComboDto>();
 		for (Object[] deductionClass : deductionClassList) {
 			DeductionClassComboDto deductionClassComboDto = new DeductionClassComboDto();
 			deductionClassComboDto.setId((Long) deductionClass[0]);
-			deductionClassComboDto.setSymmetryTaxId((Integer) deductionClass[1]);
+			deductionClassComboDto
+					.setSymmetryTaxId((Integer) deductionClass[1]);
 			deductionClassComboDto.setDescription((String) deductionClass[2]);
 			deductionClassComboDtoList.add(deductionClassComboDto);
 		}
 		return deductionClassComboDtoList;
 	}
-	
+
 	public void setCommonDao(CommonDao commonDao) {
 		this.commonDao = commonDao;
 	}

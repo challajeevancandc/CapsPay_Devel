@@ -9,6 +9,7 @@ public interface BillingSuiService {
 	List<BillingSuiDto> getBillingSuiList(Long ideor, Integer year);
 
 	BillingSuiDto saveOrUpdateBillingSui(BillingSuiDto billingSuiDto);
-	
-	List<BillingSuiDto> getYearBillingSuiComboList(Long ideor, String filterParam);
+
+	List<BillingSuiDto> getYearBillingSuiComboList(Long ideor,
+			String filterParam);
 }

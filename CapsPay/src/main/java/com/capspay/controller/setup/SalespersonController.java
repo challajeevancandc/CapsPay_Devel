@@ -38,7 +38,7 @@ public class SalespersonController {
 	@RequestMapping(value = "/salespersonController/getSalespersonList", method = RequestMethod.GET)
 	@ResponseBody
 	public List<SalespersonDto> getSalespersonList() {
-		logger.info("salespersonController -> getSalespersonList");
+		logger.info("SalespersonController -> getSalespersonList");
 		List<SalespersonDto> salespersonDtos = salespersonService
 				.getSalespersonList();
 		return salespersonDtos;
@@ -51,7 +51,7 @@ public class SalespersonController {
 	SalespersonDto saveOrUpdateSalesperson(
 			@RequestBody SalespersonDto salespersonDto) {
 		try {
-			logger.info("salespersonController -> saveOrUpdateSalesperson");
+			logger.info("SalespersonController -> saveOrUpdateSalesperson");
 			salespersonDto = this.salespersonService
 					.saveOrUpdateSalesperson(salespersonDto);
 			salespersonDto.setSuccess(true);

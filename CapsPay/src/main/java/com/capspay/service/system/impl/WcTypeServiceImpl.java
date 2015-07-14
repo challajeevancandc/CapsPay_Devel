@@ -37,7 +37,7 @@ public class WcTypeServiceImpl implements WcTypeService {
 	@Override
 	public List<WcTypeDto> getAllWcTypeList(String contractType) {
 		List<WcType> wcTypesList = wcTypeDao.getAllWcTypeList(contractType);
-		logger.info("WcTypeService -> getAllWcTypeList");
+		logger.info("WcTypeServiceImpl -> getAllWcTypeList");
 		List<WcTypeDto> result = new ArrayList<WcTypeDto>();
 		for (WcType wcType : wcTypesList) {
 			WcTypeDto wcTypeDto = new WcTypeDto();
@@ -57,7 +57,7 @@ public class WcTypeServiceImpl implements WcTypeService {
 		WcType wcType = new WcType();
 		BeanUtils.copyProperties(wcTypeDto, wcType);
 		wcType = this.wcTypeDao.saveOrUpdateWcType(wcType);
-		logger.info("WcTypeService -> saveOrUpdateWcType");
+		logger.info("WcTypeServiceImpl -> saveOrUpdateWcType");
 		BeanUtils.copyProperties(wcType, wcTypeDto);
 		return wcTypeDto;
 	}

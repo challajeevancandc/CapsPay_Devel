@@ -38,7 +38,7 @@ public class BillingSuiController {
 	@RequestMapping(value = "/billingSuiController/getBillingSuiList", method = RequestMethod.GET)
 	@ResponseBody
 	public List<BillingSuiDto> getBillingSuiList(Long ideor, Integer year) {
-		logger.info("billingSuiController -> getBillingSuiList");
+		logger.info("BillingSuiController -> getBillingSuiList");
 		List<BillingSuiDto> billingSuiDtos = billingSuiService
 				.getBillingSuiList(ideor, year);
 		return billingSuiDtos;
@@ -54,7 +54,7 @@ public class BillingSuiController {
 	BillingSuiDto saveOrUpdateBillingSui(
 			@RequestBody BillingSuiDto billingSuiDto) {
 		try {
-			logger.info("billingSuiController -> saveOrUpdateBillingSui");
+			logger.info("BillingSuiController -> saveOrUpdateBillingSui");
 			billingSuiDto = this.billingSuiService
 					.saveOrUpdateBillingSui(billingSuiDto);
 			billingSuiDto.setSuccess(true);

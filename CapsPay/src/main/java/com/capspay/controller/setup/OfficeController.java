@@ -37,7 +37,7 @@ public class OfficeController {
 	@RequestMapping(value = "/officeController/getOfficesList", method = RequestMethod.GET)
 	@ResponseBody
 	public List<OfficeDto> getOfficesList() {
-		logger.info("officeController -> getOfficesList");
+		logger.info("OfficeController -> getOfficesList");
 		List<OfficeDto> officeDtos = officeService.getOfficesList();
 		return officeDtos;
 	}
@@ -48,7 +48,7 @@ public class OfficeController {
 	public @ResponseBody
 	OfficeDto saveOrUpdateOffice(@RequestBody OfficeDto officeDto) {
 		try {
-			logger.info("officeController -> saveOrUpdateOffice");
+			logger.info("OfficeController -> saveOrUpdateOffice");
 			officeDto = this.officeService.saveOrUpdateOffice(officeDto);
 			officeDto.setSuccess(true);
 			return officeDto;

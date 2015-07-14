@@ -12,14 +12,15 @@ import com.capspay.service.eor.EorService;
 
 /**
  * Eor service implementation
+ * 
  * @author svangara
- *
+ * 
  */
 
 @Service(value = "eorService")
 @Transactional
 public class EorServiceImpl implements EorService {
-	
+
 	@Autowired
 	EorDao eorDao;
 
@@ -28,10 +29,9 @@ public class EorServiceImpl implements EorService {
 		List<Eor> eorList = eorDao.getEorComboList(filterParam);
 		return eorList;
 	}
-	
+
 	public void setEorDao(EorDao eorDao) {
 		this.eorDao = eorDao;
 	}
-	
-	
+
 }

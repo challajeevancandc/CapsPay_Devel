@@ -34,7 +34,7 @@ public class ContractHireLocationController {
 	@ResponseBody
 	public List<ContractHireLocation> getContractHireLocationsList(
 			String filterByParam, String orderByParam) {
-		logger.info("contractHireLocationController -> getContractHireLocationsList");
+		logger.info("ContractHireLocationController -> getContractHireLocationsList");
 		List<ContractHireLocation> contractHireLocationList = contractHireLocationService
 				.getContractHireLocationsList(filterByParam, orderByParam);
 		return contractHireLocationList;
@@ -49,7 +49,7 @@ public class ContractHireLocationController {
 		String res = "";
 		ResponseMsg resMsg = new ResponseMsg();
 		try {
-			logger.info("contractWorkLocationController -> saveOrUpdateContractHireLocation");
+			logger.info("ContractWorkLocationController -> saveOrUpdateContractHireLocation");
 			this.contractHireLocationService
 					.saveOrUpdateContractHireLocation(contracthireLocation);
 			res = resMsg.getJsonResponse(resMsg, ApplicationConstants.SUCCESS,

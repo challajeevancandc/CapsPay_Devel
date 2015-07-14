@@ -32,7 +32,7 @@ public class CostGroupDaoImpl implements CostGroupDao {
 	@Override
 	@SuppressWarnings("unchecked")
 	public List<CostGroup> getCostGroupList(Long ideor) {
-		logger.info("CostGroupDao -> getCostGroupList");
+		logger.info("CostGroupDaoImpl -> getCostGroupList");
 		return (List<CostGroup>) this.sessionFactory.getCurrentSession()
 				.createCriteria(CostGroup.class)
 				.add(Restrictions.ne("deleted", 1))
@@ -49,14 +49,14 @@ public class CostGroupDaoImpl implements CostGroupDao {
 	public CostGroup saveOrUpdateCostGroup(CostGroup costGroup) {
 		Serializable idcostgroup = null;
 		Session session = this.sessionFactory.getCurrentSession();
-		logger.info("CostGroupDao -> saveOrUpdateCostGroup");
+		logger.info("CostGroupDaoImpl -> saveOrUpdateCostGroup");
 		// To update/delete CostGroup if idcostgroup is already exist
 		if (costGroup.getId() != null) {
-			logger.info("CostGroupDao -> Update CostGroup");
+			logger.info("CostGroupDaoImpl -> Update CostGroup");
 			session.update(costGroup);
 			idcostgroup = costGroup.getId();
 		} else { // save CostGroup in case of new or copy
-			logger.info("CostGroupDao -> save CostGroup");
+			logger.info("CostGroupDaoImpl -> save CostGroup");
 			idcostgroup = session.save(costGroup);
 		}
 		Object obj = session.get(CostGroup.class, idcostgroup);

@@ -32,7 +32,7 @@ public class DiskFormatDaoImpl implements DiskFormatDao {
 	@Override
 	@SuppressWarnings("unchecked")
 	public List<DiskFormat> getDiskFormatList() {
-		logger.info("DiskFormatDao -> getDiskFormatList");
+		logger.info("DiskFormatDaoImpl -> getDiskFormatList");
 		return (List<DiskFormat>) this.sessionFactory.getCurrentSession()
 				.createCriteria(DiskFormat.class)
 				.add(Restrictions.ne("deleted", 1))
@@ -47,14 +47,14 @@ public class DiskFormatDaoImpl implements DiskFormatDao {
 	public DiskFormat saveOrUpdateDiskFormat(DiskFormat diskFormat) {
 		Serializable idDiskformat = null;
 		Session session = this.sessionFactory.getCurrentSession();
-		logger.info("DiskFormatDao -> saveOrUpdateDiskFormat");
+		logger.info("DiskFormatDaoImpl -> saveOrUpdateDiskFormat");
 		// To update/delete DiskFormat if idDiskFormat is already exist
 		if (diskFormat.getId() != null) {
-			logger.info("DiskFormatDao -> Update DiskFormat");
+			logger.info("DiskFormatDaoImpl -> Update DiskFormat");
 			session.update(diskFormat);
 			idDiskformat = diskFormat.getId();
 		} else { // save DiskFormat in case of new or copy
-			logger.info("DiskFormatDao -> save DiskFormat");
+			logger.info("DiskFormatDaoImpl -> save DiskFormat");
 			idDiskformat = session.save(diskFormat);
 		}
 		Object obj = session.get(DiskFormat.class, idDiskformat);

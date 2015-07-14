@@ -43,7 +43,7 @@ public class ContractServiceImpl implements ContractsService {
 			String filter) {
 		List<Contract> contractsList = contractDao.getContractList(page,
 				startIndex, pageSize, sortColumn, sortDirection, filter);
-		logger.info("ContractsService -> getContractsList");
+		logger.info("ContractsServiceImpl -> getContractsList");
 		List<ContractDto> result = new ArrayList<ContractDto>();
 		for (Contract contract : contractsList) {
 			ContractDto contractDto = new ContractDto();
@@ -58,7 +58,7 @@ public class ContractServiceImpl implements ContractsService {
 	 */
 	@Override
 	public Long getTotalContracts(String filter) {
-		logger.info("ContractsService -> getTotalContracts");
+		logger.info("ContractsServiceImpl -> getTotalContracts");
 		return contractDao.getTotalContracts(filter);
 	}
 
@@ -72,7 +72,7 @@ public class ContractServiceImpl implements ContractsService {
 		Contract contract = new Contract();
 		BeanUtils.copyProperties(contractDto, contract);
 		contract = this.contractDao.saveOrUpdateContract(contract);
-		logger.info("ContractsService -> saveOrUpdateContract");
+		logger.info("contractsServiceImpl -> saveOrUpdateContract");
 		BeanUtils.copyProperties(contract, contractDto);
 		return contractDto;
 	}

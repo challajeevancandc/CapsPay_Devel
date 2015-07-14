@@ -32,7 +32,7 @@ public class WcTypeController {
 	@RequestMapping(value = "/wcTypeController/getAllWcTypeList", method = RequestMethod.GET)
 	@ResponseBody
 	public List<WcTypeDto> getAllWcTypeList(String value) {
-		logger.info("wcTypeController -> getAllWcTypeList");
+		logger.info("WcTypeController -> getAllWcTypeList");
 		List<WcTypeDto> wcTypeDtos = wcTypeService.getAllWcTypeList(value);
 		return wcTypeDtos;
 	}
@@ -43,7 +43,7 @@ public class WcTypeController {
 	public @ResponseBody
 	WcTypeDto saveOrUpdateWcType(@RequestBody WcTypeDto wcTypeDto) {
 		try {
-			logger.info("wcTypeController -> saveOrUpdateWcType");
+			logger.info("WcTypeController -> saveOrUpdateWcType");
 			wcTypeDto = this.wcTypeService.saveOrUpdateWcType(wcTypeDto);
 			wcTypeDto.getSuccess();
 			return wcTypeDto;

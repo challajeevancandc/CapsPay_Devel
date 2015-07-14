@@ -41,7 +41,7 @@ public class FutaCreditReductionServiceImpl implements
 	public List<FutaCreditReductionDto> getFutaCreditReductionList() {
 		List<FutaCreditReduction> futaCreditReductionList = futaCreditReductionDao
 				.getFutaCreditReductionList();
-		logger.info("FutaCreditReductionService -> getFutaCreditReductionList");
+		logger.info("FutaCreditReductionServiceImpl -> getFutaCreditReductionList");
 		List<FutaCreditReductionDto> result = new ArrayList<FutaCreditReductionDto>();
 		for (FutaCreditReduction futaCreditReduction : futaCreditReductionList) {
 			FutaCreditReductionDto futaCreditReductionDto = new FutaCreditReductionDto();
@@ -64,7 +64,7 @@ public class FutaCreditReductionServiceImpl implements
 		BeanUtils.copyProperties(futaCreditReductionDto, futaCreditReduction);
 		futaCreditReduction = this.futaCreditReductionDao
 				.saveOrUpdateFutaCreditReduction(futaCreditReduction);
-		logger.info("FutaCreditReductionService -> saveOrUpdateFutaCreditReduction");
+		logger.info("FutaCreditReductionServiceImpl -> saveOrUpdateFutaCreditReduction");
 		BeanUtils.copyProperties(futaCreditReduction, futaCreditReductionDto);
 		return futaCreditReductionDto;
 	}

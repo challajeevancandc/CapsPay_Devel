@@ -30,7 +30,7 @@ public class WcMappingController {
 	@RequestMapping(value = "/wcMappingController/getAllWcMappingList", method = RequestMethod.GET)
 	@ResponseBody
 	public List<WcMappingDto> getAllWcMappingList(Long id) {
-		logger.info("wcMappingController -> getAllWcMappingList");
+		logger.info("WcMappingController -> getAllWcMappingList");
 		List<WcMappingDto> wcMappingDtos = wcMappingService
 				.getAllWcMappingList(id);
 		return wcMappingDtos;

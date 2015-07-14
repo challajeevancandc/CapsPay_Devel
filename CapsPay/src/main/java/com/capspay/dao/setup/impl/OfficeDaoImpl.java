@@ -33,7 +33,7 @@ public class OfficeDaoImpl implements OfficeDao {
 	@Override
 	@SuppressWarnings("unchecked")
 	public List<Office> getOfficeList() {
-		logger.info("OfficeDao -> getOfficeList");
+		logger.info("OfficeDaoImpl -> getOfficeList");
 		return (List<Office>) this.sessionFactory.getCurrentSession()
 				.createCriteria(Office.class)
 				.add(Restrictions.ne("deleted", 1))
@@ -47,15 +47,15 @@ public class OfficeDaoImpl implements OfficeDao {
 	public Office saveOrUpdateOffice(Office office) {
 		Serializable idOffice = null;
 		Session session = this.sessionFactory.getCurrentSession();
-		logger.info("OfficeDao -> saveOrUpdateOffice");
+		logger.info("OfficeDaoImpl -> saveOrUpdateOffice");
 		// session.saveOrUpdate(contract);
 		// To update/delete Office if office id is already exist
 		if (office.getId() != null) {
-			logger.info("OfficeDao -> Update Office");
+			logger.info("OfficeDaoImpl -> Update Office");
 			session.update(office);
 			idOffice = office.getId();
 		} else { // save Office in case of new or copy
-			logger.info("OfficeDao -> save Office");
+			logger.info("OfficeDaoImpl -> save Office");
 			idOffice = session.save(office);
 		}
 		Object obj = session.get(Office.class, idOffice);

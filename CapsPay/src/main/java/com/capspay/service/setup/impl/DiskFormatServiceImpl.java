@@ -39,7 +39,7 @@ public class DiskFormatServiceImpl implements DiskFormatService {
 	@Override
 	public List<DiskFormatDto> getDiskFormatList() {
 		List<DiskFormat> diskFormatList = diskFormatDao.getDiskFormatList();
-		logger.info("DiskFormatService -> getDiskFormatList");
+		logger.info("DiskFormatServiceImpl -> getDiskFormatList");
 		List<DiskFormatDto> result = new ArrayList<DiskFormatDto>();
 		for (DiskFormat diskFormat : diskFormatList) {
 			DiskFormatDto diskFormatDto = new DiskFormatDto();
@@ -59,7 +59,7 @@ public class DiskFormatServiceImpl implements DiskFormatService {
 		DiskFormat diskFormat = new DiskFormat();
 		BeanUtils.copyProperties(diskFormatDto, diskFormat);
 		diskFormat = this.diskFormatDao.saveOrUpdateDiskFormat(diskFormat);
-		logger.info("DiskFormatService -> saveOrUpdateDiskFormat");
+		logger.info("DiskFormatServiceImpl -> saveOrUpdateDiskFormat");
 		BeanUtils.copyProperties(diskFormat, diskFormatDto);
 		return diskFormatDto;
 	}

@@ -7,5 +7,6 @@ import com.capspay.model.setup.CostGroup;
 public interface CostGroupDao {
 
 	List<CostGroup> getCostGroupList(Long ideor);
+
 	CostGroup saveOrUpdateCostGroup(CostGroup costGroup);
 }

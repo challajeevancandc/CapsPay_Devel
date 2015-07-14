@@ -45,7 +45,7 @@ public class PaymentTypeController {
 			@RequestParam Integer pageSize, @RequestParam String sortColumn,
 			@RequestParam String sortDirection, String filter) {
 		try {
-			logger.info("paymentTypeController -> getPaymentTypeList");
+			logger.info("PaymentTypeController -> getPaymentTypeList");
 			List<PaymentTypeDto> paymentTypeDtos = paymentTypeService
 					.getPaymentTypeList(page, startIndex, pageSize, sortColumn,
 							sortDirection, filter);
@@ -72,7 +72,7 @@ public class PaymentTypeController {
 	PaymentTypeDto saveOrUpdatePaymentType(
 			@RequestBody PaymentTypeDto paymentTypeDto) {
 		try {
-			logger.info("paymentTypeController -> saveOrUpdatePaymentType");
+			logger.info("PaymentTypeController -> saveOrUpdatePaymentType");
 			paymentTypeDto = this.paymentTypeService
 					.saveOrUpdatePaymentType(paymentTypeDto);
 			paymentTypeDto.setSuccess(true);

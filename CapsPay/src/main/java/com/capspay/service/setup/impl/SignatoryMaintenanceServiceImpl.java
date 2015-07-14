@@ -41,7 +41,7 @@ public class SignatoryMaintenanceServiceImpl implements
 	public List<SignatoryMaintenanceDto> getSignatoryMaintenanceList(Long ideor) {
 		List<SignatoryMaintenance> signatoryMaintenanceList = signatoryMaintenanceDao
 				.getSignatoryMaintenanceList(ideor);
-		logger.info("SignatoryMaintenanceService -> getSignatoryMaintenanceList");
+		logger.info("SignatoryMaintenanceServiceImpl -> getSignatoryMaintenanceList");
 		List<SignatoryMaintenanceDto> result = new ArrayList<SignatoryMaintenanceDto>();
 		for (SignatoryMaintenance signatoryMaintenance : signatoryMaintenanceList) {
 			SignatoryMaintenanceDto signatoryMaintenanceDto = new SignatoryMaintenanceDto();
@@ -64,7 +64,7 @@ public class SignatoryMaintenanceServiceImpl implements
 		BeanUtils.copyProperties(signatoryMaintenanceDto, signatoryMaintenance);
 		signatoryMaintenance = this.signatoryMaintenanceDao
 				.saveOrUpdateSignatoryMaintenance(signatoryMaintenance);
-		logger.info("SignatoryMaintenanceService -> saveOrUpdateSignatoryMaintenance");
+		logger.info("SignatoryMaintenanceServiceImpl -> saveOrUpdateSignatoryMaintenance");
 		BeanUtils.copyProperties(signatoryMaintenance, signatoryMaintenanceDto);
 		return signatoryMaintenanceDto;
 	}

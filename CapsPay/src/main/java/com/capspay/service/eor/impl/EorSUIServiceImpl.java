@@ -38,7 +38,7 @@ public class EorSUIServiceImpl implements EorSUIService {
 	@Override
 	public List<EorSUIDto> getEorSUIList(Long ideor, Integer year) {
 		List<EorSUI> eorSUIList = eorSUIDao.getEorSUIList(ideor, year);
-		logger.info("EorSUIService -> getEorSUIList");
+		logger.info("EorSUIServiceImpl -> getEorSUIList");
 		List<EorSUIDto> result = new ArrayList<EorSUIDto>();
 		for (EorSUI eorSUI : eorSUIList) {
 			EorSUIDto eorSUIDto = new EorSUIDto();
@@ -58,11 +58,11 @@ public class EorSUIServiceImpl implements EorSUIService {
 		EorSUI eorSUI = new EorSUI();
 		BeanUtils.copyProperties(eorSUIDto, eorSUI);
 		eorSUI = this.eorSUIDao.saveOrUpdateEorSUI(eorSUI);
-		logger.info("EorSUIService -> saveOrUpdateEorSUI");
+		logger.info("EorSUIServiceImpl -> saveOrUpdateEorSUI");
 		BeanUtils.copyProperties(eorSUI, eorSUIDto);
 		return eorSUIDto;
 	}
-	
+
 	/**
 	 * to get the all Year combo from EorSUI
 	 * 
@@ -71,7 +71,8 @@ public class EorSUIServiceImpl implements EorSUIService {
 
 	@Override
 	public List<EorSUIDto> getYearComboList(Long ideor, String filterParam) {
-		List<Object[]> yearList = eorSUIDao.getYearComboList(ideor, filterParam);
+		List<Object[]> yearList = eorSUIDao
+				.getYearComboList(ideor, filterParam);
 		List<EorSUIDto> eorSUIDtoYearList = new ArrayList<EorSUIDto>();
 		for (Object[] year : yearList) {
 			EorSUIDto eorSUIDto = new EorSUIDto();
@@ -80,7 +81,7 @@ public class EorSUIServiceImpl implements EorSUIService {
 		}
 		return eorSUIDtoYearList;
 	}
-	
+
 	public void setEorSUIDao(EorSUIDao eorSUIDao) {
 		this.eorSUIDao = eorSUIDao;
 	}

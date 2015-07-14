@@ -38,7 +38,7 @@ public class ProductLineController {
 	@RequestMapping(value = "/productLineController/getProductLineList", method = RequestMethod.GET)
 	@ResponseBody
 	public List<ProductLineDto> getProductLineList() {
-		logger.info("productLineController -> getProductLineList");
+		logger.info("ProductLineController -> getProductLineList");
 		List<ProductLineDto> productLineDtos = productLineService
 				.getProductLineList();
 		return productLineDtos;
@@ -51,7 +51,7 @@ public class ProductLineController {
 	ProductLineDto saveOrUpdateProductLine(
 			@RequestBody ProductLineDto productLineDto) {
 		try {
-			logger.info("productLineController -> saveOrUpdateProductLine");
+			logger.info("ProductLineController -> saveOrUpdateProductLine");
 			productLineDto = this.productLineService
 					.saveOrUpdateProductLine(productLineDto);
 			productLineDto.setSuccess(true);

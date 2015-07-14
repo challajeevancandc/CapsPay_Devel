@@ -67,7 +67,7 @@ public class ContractDaoImpl implements ContractDao {
 		 * (List<Contract>) criteria.list();
 		 */
 
-		logger.info("ContractDao -> getContractList");
+		logger.info("ContractDaoImpl -> getContractList");
 		return (List<Contract>) this.sessionFactory.getCurrentSession()
 				.createCriteria(Contract.class)
 				.add(Restrictions.ne("deleted", 1))
@@ -93,7 +93,7 @@ public class ContractDaoImpl implements ContractDao {
 						MatchMode.ANYWHERE));
 			}
 		}
-		logger.info("ContractDao -> getTotalContracts");
+		logger.info("ContractDaoImpl -> getTotalContracts");
 		Long totalResult = ((Long) criteria.setProjection(
 				Projections.rowCount()).uniqueResult()).longValue();
 		return totalResult;
@@ -107,14 +107,14 @@ public class ContractDaoImpl implements ContractDao {
 	public Contract saveOrUpdateContract(Contract contract) {
 		Serializable idContract = null;
 		Session session = this.sessionFactory.getCurrentSession();
-		logger.info("ContractDao -> saveOrUpdateContract");
+		logger.info("ContractDaoImpl -> saveOrUpdateContract");
 		// To update/delete contract if contract id is already exist
 		if (contract.getId() != null) {
-			logger.info("ContractDao -> Update Contract");
+			logger.info("ContractDaoImpl -> Update Contract");
 			session.update(contract);
 			idContract = contract.getId();
 		} else { // save contract in case of new or copy
-			logger.info("ContractDao -> save Contract");
+			logger.info("ContractDaoImpl -> save Contract");
 			idContract = session.save(contract);
 		}
 		Object obj = session.get(Contract.class, idContract);

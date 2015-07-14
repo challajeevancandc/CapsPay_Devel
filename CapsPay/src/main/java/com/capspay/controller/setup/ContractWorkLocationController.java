@@ -32,7 +32,7 @@ public class ContractWorkLocationController {
 	@ResponseBody
 	public List<ContractWorkLocationDto> getContractWorkLocationsList(int id,
 			String filterByParam, String orderByParam) {
-		logger.info("contractWorkLocationController -> getContractWorkLocationsList");
+		logger.info("ContractWorkLocationController -> getContractWorkLocationsList");
 		List<ContractWorkLocationDto> contractWorkLocationDtos = contractWorkLocationService
 				.getContractWorkLocationsList(id, filterByParam, orderByParam);
 		return contractWorkLocationDtos;
@@ -45,7 +45,7 @@ public class ContractWorkLocationController {
 	ContractWorkLocationDto saveOrUpdateContractWorkLocation(
 			@ModelAttribute ContractWorkLocationDto contractWorkLocationDto) {
 		try {
-			logger.info("contractWorkLocationController -> saveOrUpdateContractContractWorkLocation");
+			logger.info("ContractWorkLocationController -> saveOrUpdateContractContractWorkLocation");
 			contractWorkLocationDto = this.contractWorkLocationService
 					.saveOrUpdateContractWorkLocation(contractWorkLocationDto);
 			contractWorkLocationDto.setSuccess(true);

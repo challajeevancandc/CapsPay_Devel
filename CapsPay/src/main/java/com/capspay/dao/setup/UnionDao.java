@@ -7,5 +7,6 @@ import com.capspay.model.setup.Union;
 public interface UnionDao {
 
 	List<Union> getUnionList();
+
 	Union saveOrUpdateUnion(Union union);
 }

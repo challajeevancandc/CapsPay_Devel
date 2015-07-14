@@ -39,7 +39,7 @@ public class SignatoryMaintenanceController {
 	@RequestMapping(value = "/signatoryMaintenanceController/getSignatoryMaintenanceList", method = RequestMethod.GET)
 	@ResponseBody
 	public List<SignatoryMaintenanceDto> getSignatoryMaintenanceList(Long ideor) {
-		logger.info("signatoryMaintenanceController -> getSignatoryMaintenanceList");
+		logger.info("SignatoryMaintenanceController -> getSignatoryMaintenanceList");
 		List<SignatoryMaintenanceDto> signatoryMaintenanceDtos = signatoryMaintenanceService
 				.getSignatoryMaintenanceList(ideor);
 		return signatoryMaintenanceDtos;
@@ -52,7 +52,7 @@ public class SignatoryMaintenanceController {
 	SignatoryMaintenanceDto saveOrUpdateSignatoryMaintenance(
 			@RequestBody SignatoryMaintenanceDto signatoryMaintenanceDto) {
 		try {
-			logger.info("signatoryMaintenanceController -> saveOrUpdateSignatoryMaintenance");
+			logger.info("SignatoryMaintenanceController -> saveOrUpdateSignatoryMaintenance");
 			signatoryMaintenanceDto = this.signatoryMaintenanceService
 					.saveOrUpdateSignatoryMaintenance(signatoryMaintenanceDto);
 			signatoryMaintenanceDto.setSuccess(true);

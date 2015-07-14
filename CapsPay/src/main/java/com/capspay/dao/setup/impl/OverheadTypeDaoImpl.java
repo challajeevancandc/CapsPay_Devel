@@ -32,7 +32,7 @@ public class OverheadTypeDaoImpl implements OverheadTypeDao {
 	@Override
 	@SuppressWarnings("unchecked")
 	public List<OverheadType> getOverheadTypeList(Long ideor) {
-		logger.info("OverheadTypeDao -> getOverheadTypeList");
+		logger.info("OverheadTypeDaoImpl -> getOverheadTypeList");
 		return (List<OverheadType>) this.sessionFactory.getCurrentSession()
 				.createCriteria(OverheadType.class)
 				.add(Restrictions.ne("deleted", 1))
@@ -48,14 +48,14 @@ public class OverheadTypeDaoImpl implements OverheadTypeDao {
 	public OverheadType saveOrUpdateOverheadType(OverheadType overheadType) {
 		Serializable idoverheadType = null;
 		Session session = this.sessionFactory.getCurrentSession();
-		logger.info("OverheadTypeDao -> saveOrUpdateOverheadType");
+		logger.info("OverheadTypeDaoImpl -> saveOrUpdateOverheadType");
 		// To update/delete OverheadType if idoverheadType is already exist
 		if (overheadType.getId() != null) {
-			logger.info("OverheadTypeDao -> Update OverheadType");
+			logger.info("OverheadTypeDaoImpl -> Update OverheadType");
 			session.update(overheadType);
 			idoverheadType = overheadType.getId();
 		} else { // save OverheadType in case of new or copy
-			logger.info("OverheadTypeDao -> save OverheadType");
+			logger.info("OverheadTypeDaoImpl -> save OverheadType");
 			idoverheadType = session.save(overheadType);
 		}
 		Object obj = session.get(OverheadType.class, idoverheadType);

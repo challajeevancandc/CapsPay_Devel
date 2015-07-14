@@ -32,7 +32,7 @@ public class UnionDaoImpl implements UnionDao {
 	@Override
 	@SuppressWarnings("unchecked")
 	public List<Union> getUnionList() {
-		logger.info("UnionDao -> getUnionList");
+		logger.info("UnionDaoImpl -> getUnionList");
 		return (List<Union>) this.sessionFactory.getCurrentSession()
 				.createCriteria(Union.class).add(Restrictions.ne("deleted", 1))
 				.addOrder(Order.asc("unionId"))
@@ -47,14 +47,14 @@ public class UnionDaoImpl implements UnionDao {
 	public Union saveOrUpdateUnion(Union union) {
 		Serializable idunionlocal = null;
 		Session session = this.sessionFactory.getCurrentSession();
-		logger.info("UnionDao -> saveOrUpdateUnion");
+		logger.info("UnionDaoImpl -> saveOrUpdateUnion");
 		// To update/delete Unions if idunionlocal is already exist
 		if (union.getId() != null) {
-			logger.info("UnionDao -> Update Union");
+			logger.info("UnionDaoImpl -> Update Union");
 			session.update(union);
 			idunionlocal = union.getId();
 		} else { // save Unions in case of new or copy
-			logger.info("UnionDao -> save Union");
+			logger.info("UnionDaoImpl -> save Union");
 			idunionlocal = session.save(union);
 		}
 		Object obj = session.get(Union.class, idunionlocal);

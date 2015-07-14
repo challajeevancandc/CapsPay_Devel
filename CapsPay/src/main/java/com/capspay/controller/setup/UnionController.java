@@ -38,7 +38,7 @@ public class UnionController {
 	@RequestMapping(value = "/unionController/getUnionList", method = RequestMethod.GET)
 	@ResponseBody
 	public List<UnionDto> getUnionList() {
-		logger.info("unionController -> getUnionList");
+		logger.info("UnionController -> getUnionList");
 		List<UnionDto> unionDtos = unionService.getUnionList();
 		return unionDtos;
 	}
@@ -49,7 +49,7 @@ public class UnionController {
 	public @ResponseBody
 	UnionDto saveOrUpdateUnion(@RequestBody UnionDto unionDto) {
 		try {
-			logger.info("unionController -> saveOrUpdateUnion");
+			logger.info("UnionController -> saveOrUpdateUnion");
 			unionDto = this.unionService.saveOrUpdateUnion(unionDto);
 			unionDto.setSuccess(true);
 			return unionDto;

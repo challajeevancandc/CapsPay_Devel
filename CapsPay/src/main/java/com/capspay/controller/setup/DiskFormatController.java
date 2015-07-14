@@ -38,7 +38,7 @@ public class DiskFormatController {
 	@RequestMapping(value = "/diskFormatController/getDiskFormatList", method = RequestMethod.GET)
 	@ResponseBody
 	public List<DiskFormatDto> getDiskFormatList() {
-		logger.info("diskFormatController -> getDiskFormatList");
+		logger.info("DiskFormatController -> getDiskFormatList");
 		List<DiskFormatDto> diskFormatDtos = diskFormatService
 				.getDiskFormatList();
 		return diskFormatDtos;
@@ -51,7 +51,7 @@ public class DiskFormatController {
 	DiskFormatDto saveOrUpdateDiskFormat(
 			@RequestBody DiskFormatDto diskFormatDto) {
 		try {
-			logger.info("diskFormatController -> saveOrUpdateDiskFormat");
+			logger.info("DiskFormatController -> saveOrUpdateDiskFormat");
 			diskFormatDto = this.diskFormatService
 					.saveOrUpdateDiskFormat(diskFormatDto);
 			diskFormatDto.setSuccess(true);

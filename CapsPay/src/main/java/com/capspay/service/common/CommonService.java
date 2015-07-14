@@ -56,10 +56,10 @@ public interface CommonService {
 			String filterParam);
 
 	List<WcGroupComboDto> getWcGroupList(String filterParam);
-	
+
 	List<WcCodeComboDto> getWcCodeList(String filterParam);
-	
+
 	List<UnionComboDto> getUnionList(String filterParam);
-	
+
 	List<DeductionClassComboDto> getDeductionClassList(String filterParam);
 }

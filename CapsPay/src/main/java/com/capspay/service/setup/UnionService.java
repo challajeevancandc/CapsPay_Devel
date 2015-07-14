@@ -7,5 +7,6 @@ import com.capspay.dto.setup.UnionDto;
 public interface UnionService {
 
 	List<UnionDto> getUnionList();
+
 	UnionDto saveOrUpdateUnion(UnionDto unionDto);
 }

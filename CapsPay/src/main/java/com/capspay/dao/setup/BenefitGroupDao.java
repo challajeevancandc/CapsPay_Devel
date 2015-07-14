@@ -5,6 +5,7 @@ import java.util.List;
 import com.capspay.model.setup.BenefitGroup;
 
 public interface BenefitGroupDao {
+
 	List<BenefitGroup> getBenefitGroupList();
 
 	BenefitGroup saveOrUpdateBenefitGroup(BenefitGroup benefitGroup);

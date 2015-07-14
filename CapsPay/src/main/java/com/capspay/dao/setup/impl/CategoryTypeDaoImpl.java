@@ -32,7 +32,7 @@ public class CategoryTypeDaoImpl implements CategoryTypeDao {
 	@Override
 	@SuppressWarnings("unchecked")
 	public List<CategoryType> getCategoryTypeList(Long ideor) {
-		logger.info("CategoryTypeDao -> getCategoryTypeList");
+		logger.info("CategoryTypeDaoImpl -> getCategoryTypeList");
 		return (List<CategoryType>) this.sessionFactory.getCurrentSession()
 				.createCriteria(CategoryType.class)
 				.add(Restrictions.ne("deleted", 1))
@@ -48,14 +48,14 @@ public class CategoryTypeDaoImpl implements CategoryTypeDao {
 	public CategoryType saveOrUpdateCategoryType(CategoryType categoryType) {
 		Serializable idcattype = null;
 		Session session = this.sessionFactory.getCurrentSession();
-		logger.info("CategoryTypeDao -> saveOrUpdateCategoryType");
+		logger.info("CategoryTypeDaoImpl -> saveOrUpdateCategoryType");
 		// To update/delete CategoryType if idcattype is already exist
 		if (categoryType.getId() != null) {
-			logger.info("CategoryTypeDao -> Update CategoryType");
+			logger.info("CategoryTypeDaoImpl -> Update CategoryType");
 			session.update(categoryType);
 			idcattype = categoryType.getId();
 		} else { // save CategoryType in case of new or copy
-			logger.info("CategoryTypeDao -> save CategoryType");
+			logger.info("CategoryTypeDaoImpl -> save CategoryType");
 			idcattype = session.save(categoryType);
 		}
 		Object obj = session.get(CategoryType.class, idcattype);

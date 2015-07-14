@@ -33,7 +33,7 @@ public class FutaCreditReductionDaoImpl implements FutaCreditReductionDao {
 	@Override
 	@SuppressWarnings("unchecked")
 	public List<FutaCreditReduction> getFutaCreditReductionList() {
-		logger.info("FutaCreditReductionDao -> getFutaCreditReductionList");
+		logger.info("FutaCreditReductionDaoImpl -> getFutaCreditReductionList");
 		return (List<FutaCreditReduction>) this.sessionFactory
 				.getCurrentSession().createCriteria(FutaCreditReduction.class)
 				.add(Restrictions.ne("deleted", 1))
@@ -50,15 +50,15 @@ public class FutaCreditReductionDaoImpl implements FutaCreditReductionDao {
 			FutaCreditReduction futaCreditReduction) {
 		Serializable idfutaCreditReduction = null;
 		Session session = this.sessionFactory.getCurrentSession();
-		logger.info("FutaCreditReductionDao -> saveOrUpdateFutaCreditReduction");
+		logger.info("FutaCreditReductionDaoImpl -> saveOrUpdateFutaCreditReduction");
 		// To update/delete FutaCreditReduction if idfutaCreditReduction is
 		// already exist
 		if (futaCreditReduction.getId() != null) {
-			logger.info("FutaCreditReductionDao -> Update FutaCreditReduction");
+			logger.info("FutaCreditReductionDaoImpl -> Update FutaCreditReduction");
 			session.update(futaCreditReduction);
 			idfutaCreditReduction = futaCreditReduction.getId();
 		} else { // save FutaCreditReduction in case of new or copy
-			logger.info("FutaCreditReductionDao -> save FutaCreditReduction");
+			logger.info("FutaCreditReductionDaoImpl -> save FutaCreditReduction");
 			Date today = new Date();
 			futaCreditReduction.setCreateDatetime(today);
 			idfutaCreditReduction = session.save(futaCreditReduction);

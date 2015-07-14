@@ -38,7 +38,7 @@ public class WcMappingServiceImpl implements WcMappingService {
 	public List<WcMappingDto> getAllWcMappingList(Long idaxWorkCompDef) {
 		List<WcMapping> wcMappingsList = wcMappingDao
 				.getAllWcMappingList(idaxWorkCompDef);
-		logger.info("WcMappingService -> getAllWcMappingList");
+		logger.info("WcMappingServiceImpl -> getAllWcMappingList");
 		List<WcMappingDto> result = new ArrayList<WcMappingDto>();
 		for (WcMapping wcMapping : wcMappingsList) {
 			WcMappingDto wcMappingDto = new WcMappingDto();

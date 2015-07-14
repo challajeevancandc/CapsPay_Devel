@@ -38,7 +38,7 @@ public class UnionServiceImpl implements UnionService {
 	@Override
 	public List<UnionDto> getUnionList() {
 		List<Union> unionList = unionDao.getUnionList();
-		logger.info("UnionService -> getUnionList");
+		logger.info("UnionServiceImpl -> getUnionList");
 		List<UnionDto> result = new ArrayList<UnionDto>();
 		for (Union union : unionList) {
 			UnionDto unionDto = new UnionDto();
@@ -58,7 +58,7 @@ public class UnionServiceImpl implements UnionService {
 		Union union = new Union();
 		BeanUtils.copyProperties(unionDto, union);
 		union = this.unionDao.saveOrUpdateUnion(union);
-		logger.info("UnionService -> saveOrUpdateUnion");
+		logger.info("UnionServiceImpl -> saveOrUpdateUnion");
 		BeanUtils.copyProperties(union, unionDto);
 		return unionDto;
 	}

@@ -26,7 +26,7 @@ public class ContractWorkLocationDaoImpl implements ContractWorkLocationDao {
 	@SuppressWarnings("unchecked")
 	public List<ContractWorkLocation> getContractWorkLocationsList(int id,
 			String filterByParam, String orderByParam) {
-		logger.info("ContractWorkLocationDao -> getContractWorkLocationsList");
+		logger.info("ContractWorkLocationDaoImpl -> getContractWorkLocationsList");
 		return (List<ContractWorkLocation>) this.sessionFactory
 				.getCurrentSession().createCriteria(ContractWorkLocation.class)
 				.add(Restrictions.eq("idContract", id)).list();
@@ -40,15 +40,15 @@ public class ContractWorkLocationDaoImpl implements ContractWorkLocationDao {
 			ContractWorkLocation contractWorkLocation) {
 		Serializable idContractWorkLocation = null;
 		Session session = this.sessionFactory.getCurrentSession();
-		logger.info("ContractWorkLocationDao -> saveOrUpdateContractWorkLocation");
+		logger.info("ContractWorkLocationDaoImpl -> saveOrUpdateContractWorkLocation");
 		// To update/delete contract work location if contractworklocation id is
 		// already exist
 		if (contractWorkLocation.getId() != null) {
-			logger.info("ContractWorkLocationDao -> Update ContractWorkLocation");
+			logger.info("ContractWorkLocationDaoImpl -> Update ContractWorkLocation");
 			session.update(contractWorkLocation);
 			idContractWorkLocation = contractWorkLocation.getId();
 		} else { // save contract in case of new or copy
-			logger.info("ContractWorkLocationDao -> save ContractWorkLocation");
+			logger.info("ContractWorkLocationDaoImpl -> save ContractWorkLocation");
 			idContractWorkLocation = session.save(contractWorkLocation);
 		}
 		Object obj = session.get(ContractWorkLocation.class,

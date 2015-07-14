@@ -11,5 +11,5 @@ public interface ContractWorkLocationService {
 
 	ContractWorkLocationDto saveOrUpdateContractWorkLocation(
 			ContractWorkLocationDto contractWorkLocationDto);
-	
+
 }

@@ -33,7 +33,7 @@ public class HireLocationController {
 	@RequestMapping(value = "/hireLocationController/getHireLocationsList", method = RequestMethod.GET)
 	@ResponseBody
 	public List<HireLocationDto> getHireLocationsList() {
-		logger.info("hireLocationController -> getAllHireLocationsDetails");
+		logger.info("HireLocationController -> getAllHireLocationsDetails");
 		List<HireLocationDto> hireLocationDtos = hireLocationService
 				.getAllHireLocationsDetails();
 		return hireLocationDtos;
@@ -46,7 +46,7 @@ public class HireLocationController {
 	HireLocationDto saveOrUpdateHireLocation(
 			@RequestBody HireLocationDto hireLocationDto) {
 		try {
-			logger.info("hireLocationController -> saveOrUpdateHireLocation");
+			logger.info("HireLocationController -> saveOrUpdateHireLocation");
 			hireLocationDto = this.hireLocationService
 					.saveOrUpdateHireLocation(hireLocationDto);
 			hireLocationDto.setSuccess(true);

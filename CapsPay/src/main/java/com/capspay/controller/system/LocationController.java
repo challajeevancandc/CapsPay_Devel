@@ -32,7 +32,7 @@ public class LocationController {
 	@RequestMapping(value = "/locationController/getAllLocationValues", method = RequestMethod.GET)
 	@ResponseBody
 	public List<LocationDto> getAllLocationValues() {
-		logger.info("locationController -> getAllLocationValues");
+		logger.info("LocationController -> getAllLocationValues");
 		List<LocationDto> locationDtos = locationService
 				.getAllLocationDetails();
 		return locationDtos;
@@ -44,7 +44,7 @@ public class LocationController {
 	public @ResponseBody
 	LocationDto saveOrUpdateLocation(@RequestBody LocationDto locationDto) {
 		try {
-			logger.info("locationController -> saveOrUpdateLocation");
+			logger.info("LocationController -> saveOrUpdateLocation");
 			locationDto = this.locationService
 					.saveOrUpdateLocation(locationDto);
 			locationDto.setSuccess(true);

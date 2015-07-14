@@ -28,7 +28,7 @@ public class ContractHireLocationServiceImpl implements
 			String filterByParam, String orderByParam) {
 		List<ContractHireLocation> contractHireLocationList = contractHireLocationDao
 				.getContractHireLocationsList(filterByParam, orderByParam);
-		logger.info("ContractHireLocationService -> getContractHireLocationsList");
+		logger.info("ContractHireLocationServiceImpl -> getContractHireLocationsList");
 		return contractHireLocationList;
 	}
 
@@ -38,7 +38,7 @@ public class ContractHireLocationServiceImpl implements
 		contractHireLocation.setUpdateUser(8264L);
 		this.contractHireLocationDao
 				.saveOrUpdateContractHireLocation(contractHireLocation);
-		logger.info("ContractHireLocationService -> saveOrUpdateContractHireLocation");
+		logger.info("ContractHireLocationServiceImpl -> saveOrUpdateContractHireLocation");
 
 	}
 

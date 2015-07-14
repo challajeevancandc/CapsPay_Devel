@@ -36,7 +36,7 @@ public class LookupServiceImpl implements LookupService {
 	@Override
 	public List<LookupDto> getAllLookupDetails() {
 		List<Lookup> lookupList = lookupDao.getAllLookupDetails();
-		logger.info("LookupService -> getAllLookupDetails");
+		logger.info("LookupServiceImpl -> getAllLookupDetails");
 		List<LookupDto> result = new ArrayList<LookupDto>();
 		for (Lookup lookup : lookupList) {
 			LookupDto lookupDto = new LookupDto();
@@ -55,7 +55,7 @@ public class LookupServiceImpl implements LookupService {
 		Lookup lookup = new Lookup();
 		BeanUtils.copyProperties(lookupDto, lookup);
 		lookup = this.lookupDao.addLookupForm(lookup);
-		logger.info("LookupService -> saveOrUpdateLookupTable");
+		logger.info("LookupServiceImpl -> saveOrUpdateLookupTable");
 		BeanUtils.copyProperties(lookup, lookupDto);
 		return lookupDto;
 	}

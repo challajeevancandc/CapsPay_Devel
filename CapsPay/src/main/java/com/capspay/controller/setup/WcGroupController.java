@@ -38,7 +38,7 @@ public class WcGroupController {
 	@RequestMapping(value = "/wcGroupController/getWcGroupList", method = RequestMethod.GET)
 	@ResponseBody
 	public List<WcGroupDto> getWcGroupList() {
-		logger.info("wcGroupController -> getWcGroupList");
+		logger.info("WcGroupController -> getWcGroupList");
 		List<WcGroupDto> wcGroupDtos = wcGroupService.getWcGroupList();
 		return wcGroupDtos;
 	}
@@ -52,7 +52,7 @@ public class WcGroupController {
 	public @ResponseBody
 	WcGroupDto saveOrUpdateWcGroup(@RequestBody WcGroupDto wcGroupDto) {
 		try {
-			logger.info("wcGroupController -> saveOrUpdateWcGroup");
+			logger.info("WcGroupController -> saveOrUpdateWcGroup");
 			wcGroupDto = this.wcGroupService.saveOrUpdateWcGroup(wcGroupDto);
 			wcGroupDto.setSuccess(true);
 			return wcGroupDto;

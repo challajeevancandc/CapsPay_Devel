@@ -39,7 +39,7 @@ public class BenefitGroupController {
 	@RequestMapping(value = "/benefitGroupController/getBenefitGroupList", method = RequestMethod.GET)
 	@ResponseBody
 	public List<BenefitGroupDto> getBenefitGroupList() {
-		logger.info("benefitGroupController -> getBenefitGroupList");
+		logger.info("BenefitGroupController -> getBenefitGroupList");
 		List<BenefitGroupDto> benefitGroupDtos = benefitGroupService
 				.getBenefitGroupList();
 		return benefitGroupDtos;
@@ -55,7 +55,7 @@ public class BenefitGroupController {
 	BenefitGroupDto saveOrUpdateBenefitGroup(
 			@RequestBody BenefitGroupDto benefitGroupDto) {
 		try {
-			logger.info("benefitGroupController -> saveOrUpdateBenefitGroup");
+			logger.info("BenefitGroupController -> saveOrUpdateBenefitGroup");
 			benefitGroupDto = this.benefitGroupService
 					.saveOrUpdateBenefitGroup(benefitGroupDto);
 			benefitGroupDto.setSuccess(true);
