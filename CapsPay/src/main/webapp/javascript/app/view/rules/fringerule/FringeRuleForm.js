@@ -8,7 +8,7 @@ Ext.define('CapsPay.view.rules.fringerule.FringeRuleForm', {
 	extend : 'CapsPay.view.common.CustomForm',
 	requires : [ 'CapsPay.view.common.CustomForm' ],
 	xtype : 'rules-fringeruleform',
-	bodyPadding : '20 10 20 10',
+	bodyPadding : '10 10 20 10',
 	autoScroll : true,
 	layout : {
 		type : 'anchor',

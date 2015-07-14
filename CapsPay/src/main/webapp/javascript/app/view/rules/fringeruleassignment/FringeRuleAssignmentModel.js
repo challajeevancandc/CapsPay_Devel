@@ -9,7 +9,7 @@ Ext.define('CapsPay.view.rules.fringeruleassignment.FringeRuleAssignmentModel', 
 	requires : [ 'CapsPay.model.rules.FringeRuleAssignment' ],
 	alias : 'viewmodel.rules-fringeruleassignment-viewmodel',
 	stores : {
-		/* NightPremiumAssignment store declaration */
+		/* FringeRuleAssignment store declaration */
 		fringeRuleAssignmentList : {
 			model : 'CapsPay.model.rules.FringeRuleAssignment',
 			autoLoad : false,

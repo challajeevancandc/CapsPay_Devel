@@ -6,7 +6,7 @@
 Ext.define('CapsPay.view.rules.fringeruleassignment.FringeRuleAssignment', {
 	extend : 'Ext.container.Container',
 	xtype : 'rules-fringeruleassignment',
-	title : 'Night Premium',
+	title : 'Fringe Rule Assignment',
 	requires : [ 'Ext.container.Container', 'Ext.grid.filters.Filters',
 			'CapsPay.view.rules.fringeruleassignment.FringeRuleAssignmentController',
 			'CapsPay.view.rules.fringeruleassignment.FringeRuleAssignmentModel',
@@ -42,10 +42,11 @@ Ext.define('CapsPay.view.rules.fringeruleassignment.FringeRuleAssignment', {
 			},
 			bind : {
 				store : '{contractList}'
-			},
-			listeners : {
-				select : 'onContractSelect'
 			}
+//			,
+//			listeners : {
+//				select : 'onContractSelect'
+//			}
 		}, {
 			xtype:'tbseparator'
 		} ],

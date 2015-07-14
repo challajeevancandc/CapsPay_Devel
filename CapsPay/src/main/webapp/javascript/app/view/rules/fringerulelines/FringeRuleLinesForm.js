@@ -29,7 +29,7 @@ Ext.define('CapsPay.view.rules.fringerulelines.FringeRuleLinesForm', {
 	/* hidden field is used to save the form */
 	{
 		xtype : 'customtextfield',
-		fieldLabel : 'id NightPremium',
+		fieldLabel : 'id FringeRuleLine',
 		hidden : true,
 		name : 'id',
 		anchor : '70%'

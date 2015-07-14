@@ -29,7 +29,6 @@ Ext.define('CapsPay.view.rules.fringerulelines.FringeRuleLines', {
 		region : 'center',
 		xtype : 'customgrid',
 		reference : 'fringeRuleLinesGrid',
-		// titleText : 'Night Premium Detail',
 		tbar : [ {
 			xtype : 'combo',
 			fieldLabel : 'Fringe Rule',

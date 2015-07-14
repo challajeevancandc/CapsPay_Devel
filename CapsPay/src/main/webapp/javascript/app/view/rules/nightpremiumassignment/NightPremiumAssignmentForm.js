@@ -10,7 +10,7 @@ Ext.define(
 			extend : 'CapsPay.view.common.CustomForm',
 			requires : [ 'CapsPay.view.common.CustomForm' ],
 			xtype : 'rules-nightpremiumassignmentform',
-			bodyPadding : '20 10 20 10',
+			bodyPadding : '10 10 20 10',
 			autoScroll : true,
 			layout : {
 				type : 'anchor',
@@ -58,9 +58,9 @@ Ext.define(
 						listConfig : {
 							minWidth : 300
 						},
-						bind : {
+						/*bind : {
 							store : '{}'
-						},
+						},*/
 						maxWidth : 170,
 						name : 'unionId'
 					}, {
@@ -75,9 +75,9 @@ Ext.define(
 						listConfig : {
 							minWidth : 300
 						},
-						bind : {
+						/*bind : {
 							store : '{}'
-						},
+						},*/
 						name : 'idschedule'
 					}, {
 						xtype : 'combo',
@@ -91,9 +91,9 @@ Ext.define(
 						listConfig : {
 							minWidth : 300
 						},
-						bind : {
+						/*bind : {
 							store : '{}'
-						},
+						},*/
 						name : 'idscheduleoccupation'
 					}, {
 						xtype : 'combo',
@@ -107,9 +107,9 @@ Ext.define(
 						listConfig : {
 							minWidth : 300
 						},
-						bind : {
+						/*bind : {
 							store : '{}'
-						},
+						},*/
 						name : 'budget'
 					}, {
 						xtype : 'combo',
@@ -123,9 +123,9 @@ Ext.define(
 						listConfig : {
 							minWidth : 300
 						},
-						bind : {
+						/*bind : {
 							store : '{}'
-						},
+						},*/
 						name : 'projectSpecialRule'
 					}, {
 						xtype : 'combo',
@@ -139,9 +139,9 @@ Ext.define(
 						listConfig : {
 							minWidth : 300
 						},
-						bind : {
+						/*bind : {
 							store : '{}'
-						},
+						},*/
 						name : 'projectCategory'
 					}, {
 						xtype : 'combo',
@@ -155,9 +155,9 @@ Ext.define(
 						listConfig : {
 							minWidth : 300
 						},
-						bind : {
+						/*bind : {
 							store : '{}'
-						},
+						},*/
 						name : 'workZone'
 					}, {
 						xtype : 'combo',
@@ -171,9 +171,9 @@ Ext.define(
 						listConfig : {
 							minWidth : 300
 						},
-						bind : {
+						/*bind : {
 							store : '{}'
-						},
+						},*/
 						name : 'prod'
 					}, {
 						xtype : 'combo',
@@ -187,9 +187,9 @@ Ext.define(
 						listConfig : {
 							minWidth : 300
 						},
-						bind : {
+						/*bind : {
 							store : '{}'
-						},
+						},*/
 						name : 'idhgNightPremium'
 					}
 					]

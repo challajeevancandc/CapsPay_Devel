@@ -41,9 +41,9 @@
 	{'text':"Fringe Rule",'leaf':true,'iconCls':"table-icon","xtype":"rules-fringerule"},
 	{'text':"Fringe Rule Lines",'leaf':true,'iconCls':"table-icon","xtype":"rules-fringerulelines"},
 	{'text':"Fringe Rule Assignment",'leaf':true,'iconCls':"table-icon","xtype":"rules-fringeruleassignment"},
-	{'text':"Change of Day",'leaf':true,'iconCls':"table-icon","xtype":"otrulesdetail"},
-	{'text':"Change of Day Assignment",'leaf':true,'iconCls':"table-icon","xtype":"otrulesdetail"},
-	{'text':"Prod Fee Assignment",'leaf':true,'iconCls':"table-icon","xtype":"otrulesdetail"}
+	{'text':"Change of Day",'leaf':true,'iconCls':"table-icon","xtype":"rules-changeofday"},
+	{'text':"Change of Day Assignment",'leaf':true,'iconCls':"table-icon","xtype":"rules-changeofdayassignment"},
+	{'text':"Prod Fee Assignment",'leaf':true,'iconCls':"table-icon","xtype":"rules-prodfeeassignment"}
 	]
 },
 {'text':"Set Up",'iconCls':"content-icon","expanded":true,

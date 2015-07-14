@@ -6,7 +6,7 @@
 Ext.define('CapsPay.view.rules.nightpremiumassignment.NightPremiumAssignment', {
 	extend : 'Ext.container.Container',
 	xtype : 'rules-nightpremiumassignment',
-	title : 'Night Premium',
+	title : 'Night Premium Assignment',
 	requires : [ 'Ext.container.Container', 'Ext.grid.filters.Filters',
 			'CapsPay.view.rules.nightpremiumassignment.NightPremiumAssignmentController',
 			'CapsPay.view.rules.nightpremiumassignment.NightPremiumAssignmentModel',
@@ -42,10 +42,11 @@ Ext.define('CapsPay.view.rules.nightpremiumassignment.NightPremiumAssignment', {
 			},
 			bind : {
 				store : '{contractList}'
-			},
-			listeners : {
-				select : 'onContractSelect'
 			}
+//			,
+//			listeners : {
+//				select : 'onContractSelect'
+//			}
 		}, {
 			xtype:'tbseparator'
 		} ],

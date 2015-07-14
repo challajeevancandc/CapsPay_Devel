@@ -52,6 +52,11 @@ Ext.define('CapsPay.Application', {
               'CapsPay.view.rules.fringerule.FringeRule',
               'CapsPay.view.rules.fringerulelines.FringeRuleLines',
               'CapsPay.view.rules.fringeruleassignment.FringeRuleAssignment',
+              /*Change Of Day views*/
+              'CapsPay.view.rules.changeofday.ChangeOfDay',
+              'CapsPay.view.rules.changeofdayassignment.ChangeOfDayAssignment',
+              /*Prod Fee views*/
+              'CapsPay.view.rules.prodfeeassignment.ProdFeeAssignment',
               /*System views*/
               'CapsPay.view.system.lookuptbl.LookUpTblDetail',
               'CapsPay.view.system.hirelocation.HireLocationDetail',

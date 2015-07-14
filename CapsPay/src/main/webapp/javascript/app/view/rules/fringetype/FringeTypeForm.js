@@ -8,7 +8,7 @@ Ext.define('CapsPay.view.rules.fringetype.FringeTypeForm', {
 	extend : 'CapsPay.view.common.CustomForm',
 	requires : [ 'CapsPay.view.common.CustomForm' ],
 	xtype : 'rules-fringetypeform',
-	bodyPadding : '20 10 20 10',
+	bodyPadding : '10 10 20 10',
 	autoScroll : true,
 	layout : {
 		type : 'anchor',
@@ -22,7 +22,7 @@ Ext.define('CapsPay.view.rules.fringetype.FringeTypeForm', {
 	/* hidden field is used to save the form */
 	{
 		xtype : 'customtextfield',
-		fieldLabel : 'id NightPremium',
+		fieldLabel : 'id Fringetype',
 		hidden : true,
 		name : 'id',
 		anchor : '70%'

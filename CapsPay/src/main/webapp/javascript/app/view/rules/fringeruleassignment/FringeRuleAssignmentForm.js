@@ -9,7 +9,7 @@ Ext.define('CapsPay.view.rules.fringeruleassignment.FringeRuleAssignmentForm',
 			extend : 'CapsPay.view.common.CustomForm',
 			requires : [ 'CapsPay.view.common.CustomForm' ],
 			xtype : 'rules-fringeruleassignmentform',
-			bodyPadding : '20 10 20 10',
+			bodyPadding : '10 10 20 10',
 			autoScroll : true,
 			layout : {
 				type : 'anchor',
@@ -23,7 +23,7 @@ Ext.define('CapsPay.view.rules.fringeruleassignment.FringeRuleAssignmentForm',
 			/* hidden field is used to save the form */
 			{
 				xtype : 'customtextfield',
-				fieldLabel : 'id NightPremiumAssignment',
+				fieldLabel : 'id FringeRuleAssignment',
 				hidden : true,
 				name : 'id',
 				anchor : '70%'
@@ -57,9 +57,9 @@ Ext.define('CapsPay.view.rules.fringeruleassignment.FringeRuleAssignmentForm',
 						listConfig : {
 							minWidth : 300
 						},
-						bind : {
+						/*bind : {
 							store : '{}'
-						},
+						},*/
 						maxWidth : 160,
 						name : 'unionId'
 					}, {
@@ -74,9 +74,9 @@ Ext.define('CapsPay.view.rules.fringeruleassignment.FringeRuleAssignmentForm',
 						listConfig : {
 							minWidth : 300
 						},
-						bind : {
+					/*	bind : {
 							store : '{}'
-						},
+						},*/
 						name : 'idschedule'
 					}, {
 						xtype : 'combo',
@@ -90,9 +90,9 @@ Ext.define('CapsPay.view.rules.fringeruleassignment.FringeRuleAssignmentForm',
 						listConfig : {
 							minWidth : 300
 						},
-						bind : {
+						/*bind : {
 							store : '{}'
-						},
+						},*/
 						name : 'idscheduleoccupation'
 					}, {
 						xtype : 'combo',
@@ -106,9 +106,9 @@ Ext.define('CapsPay.view.rules.fringeruleassignment.FringeRuleAssignmentForm',
 						listConfig : {
 							minWidth : 300
 						},
-						bind : {
+						/*bind : {
 							store : '{}'
-						},
+						},*/
 						name : 'budget'
 					}, {
 						xtype : 'combo',
@@ -122,9 +122,9 @@ Ext.define('CapsPay.view.rules.fringeruleassignment.FringeRuleAssignmentForm',
 						listConfig : {
 							minWidth : 300
 						},
-						bind : {
+						/*bind : {
 							store : '{}'
-						},
+						},*/
 						name : 'projectSpecialRule'
 					}, {
 						xtype : 'combo',
@@ -138,9 +138,9 @@ Ext.define('CapsPay.view.rules.fringeruleassignment.FringeRuleAssignmentForm',
 						listConfig : {
 							minWidth : 300
 						},
-						bind : {
+						/*bind : {
 							store : '{}'
-						},
+						},*/
 						name : 'projectCategory'
 					}, {
 						xtype : 'combo',
@@ -154,9 +154,9 @@ Ext.define('CapsPay.view.rules.fringeruleassignment.FringeRuleAssignmentForm',
 						listConfig : {
 							minWidth : 300
 						},
-						bind : {
+						/*bind : {
 							store : '{}'
-						},
+						},*/
 						name : 'workZone'
 					}, {
 						xtype : 'combo',
@@ -170,9 +170,9 @@ Ext.define('CapsPay.view.rules.fringeruleassignment.FringeRuleAssignmentForm',
 						listConfig : {
 							minWidth : 300
 						},
-						bind : {
+						/*bind : {
 							store : '{}'
-						},
+						},*/
 						name : 'prod'
 					} ]
 				}, {
@@ -196,9 +196,9 @@ Ext.define('CapsPay.view.rules.fringeruleassignment.FringeRuleAssignmentForm',
 				items : [ {
 					xtype : 'combo',
 					fieldLabel : 'Day Type',
-					bind : {
+					/*bind : {
 						store : '{}'
-					},
+					},*/
 					listConfig : {
 						minWidth : 300
 					},
@@ -210,9 +210,9 @@ Ext.define('CapsPay.view.rules.fringeruleassignment.FringeRuleAssignmentForm',
 					name : 'dayType'
 				}, {
 					xtype : 'combo',
-					bind : {
+					/*bind : {
 						store : '{}'
-					},
+					},*/
 					listConfig : {
 						minWidth : 300
 					},
@@ -236,9 +236,9 @@ Ext.define('CapsPay.view.rules.fringeruleassignment.FringeRuleAssignmentForm',
 				listConfig : {
 					minWidth : 300
 				},
-				bind : {
+				/*bind : {
 					store : '{}'
-				},
+				},*/
 				name : 'dayNumber'
 			}, {
 				xtype : 'combo',
@@ -252,9 +252,9 @@ Ext.define('CapsPay.view.rules.fringeruleassignment.FringeRuleAssignmentForm',
 				listConfig : {
 					minWidth : 300
 				},
-				bind : {
+				/*bind : {
 					store : '{}'
-				},
+				},*/
 				name : 'dayOfWeek'
 			}, {
 				xtype : 'combo',
@@ -268,9 +268,9 @@ Ext.define('CapsPay.view.rules.fringeruleassignment.FringeRuleAssignmentForm',
 				listConfig : {
 					minWidth : 300
 				},
-				bind : {
+				/*bind : {
 					store : '{}'
-				},
+				},*/
 				name : 'idfrFringeRule'
 			}, {
 				xtype : 'container',
