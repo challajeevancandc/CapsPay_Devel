@@ -43,6 +43,11 @@ Ext.define('CapsPay.Application', {
               /* MP rules view*/
               'CapsPay.view.rules.mprules.MPRules',
               'CapsPay.view.rules.mpruleassignment.MPRuleAssignment',
+              /*Consec Day Rule view*/
+              'CapsPay.view.rules.consecdaypayband.ConsecDayPayBand',
+              'CapsPay.view.rules.consecdayruleassignment.ConsecDayRuleAssignment',
+              /*Rest Violation Rule view*/
+              'CapsPay.view.rules.restviolationruleassignment.RestViolationRuleAssignment',
               /* Night Premium rules view*/
               'CapsPay.view.rules.nightpremium.NightPremium',
               'CapsPay.view.rules.nightpremiumdetail.NightPremiumDetail',
@@ -52,12 +57,12 @@ Ext.define('CapsPay.Application', {
               'CapsPay.view.rules.fringerule.FringeRule',
               'CapsPay.view.rules.fringerulelines.FringeRuleLines',
               'CapsPay.view.rules.fringeruleassignment.FringeRuleAssignment',
-              /*Change Of Day views*/
+              /*Change Of Day view*/
               'CapsPay.view.rules.changeofday.ChangeOfDay',
               'CapsPay.view.rules.changeofdayassignment.ChangeOfDayAssignment',
-              /*Prod Fee views*/
+              /*Prod Fee view*/
               'CapsPay.view.rules.prodfeeassignment.ProdFeeAssignment',
-              /*Sick Time Rules views*/
+              /*Sick Time Rules view*/
               'CapsPay.view.rules.sicktimeaccrualrules.SickTimeAccrualRules',
               /*System views*/
               'CapsPay.view.system.lookuptbl.LookUpTblDetail',
