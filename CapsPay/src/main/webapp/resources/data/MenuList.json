@@ -24,16 +24,16 @@
 
 {'text':"Rules",'iconCls':"content-icon","expanded":true,
 	'children':[
-	{'text':"OT Rules",'leaf':true,'iconCls':"table-icon","xtype":"otrulesdetail"},
-	{'text':"OT Long Day Rule",'leaf':true,'iconCls':"table-icon","xtype":"otlongdaydetail"},
-	{'text':"OT Rule Assignment",'leaf':true,'iconCls':"table-icon","xtype":"app-otruleassignment"},
+	{'text':"OT Rules",'leaf':true,'iconCls':"table-icon","xtype":"rules-otrules"},
+	{'text':"OT Long Day Rule",'leaf':true,'iconCls':"table-icon","xtype":"rules-otlongdayrule"},
+	{'text':"OT Rule Assignment",'leaf':true,'iconCls':"table-icon","xtype":"rules-otruleassignment"},
 	{'text':"MP Rules",'leaf':true,'iconCls':"table-icon","xtype":"app-mprulesdetail"},
 	{'text':"MP Rule Assignment",'leaf':true,'iconCls':"table-icon","xtype":"app-mpassignment"},
-	{'text':"Consec Day Rules",'leaf':true,'iconCls':"table-icon","xtype":"otrulesdetail"},
-	{'text':"Consec Day Pay Band",'leaf':true,'iconCls':"table-icon","xtype":"otrulesdetail"},
-	{'text':"Consec Day Rule Assignment",'leaf':true,'iconCls':"table-icon","xtype":"otrulesdetail"},
-	{'text':"Rest Violation Rules",'leaf':true,'iconCls':"table-icon","xtype":"otrulesdetail"},
-	{'text':"Rest Violation Rule Assignment",'leaf':true,'iconCls':"table-icon","xtype":"otrulesdetail"},
+	{'text':"Consec Day Rules",'leaf':true,'iconCls':"table-icon","xtype":""},
+	{'text':"Consec Day Pay Band",'leaf':true,'iconCls':"table-icon","xtype":""},
+	{'text':"Consec Day Rule Assignment",'leaf':true,'iconCls':"table-icon","xtype":""},
+	{'text':"Rest Violation Rules",'leaf':true,'iconCls':"table-icon","xtype":""},
+	{'text':"Rest Violation Rule Assignment",'leaf':true,'iconCls':"table-icon","xtype":""},
 	{'text':"Night Premium",'leaf':true,'iconCls':"table-icon","xtype":"rules-nightpremium"},
 	{'text':"Night Premium Detail",'leaf':true,'iconCls':"table-icon","xtype":"rules-nightpremiumdetail"},
 	{'text':"Night Premium Assignment",'leaf':true,'iconCls':"table-icon","xtype":"rules-nightpremiumassignment"},
@@ -43,7 +43,8 @@
 	{'text':"Fringe Rule Assignment",'leaf':true,'iconCls':"table-icon","xtype":"rules-fringeruleassignment"},
 	{'text':"Change of Day",'leaf':true,'iconCls':"table-icon","xtype":"rules-changeofday"},
 	{'text':"Change of Day Assignment",'leaf':true,'iconCls':"table-icon","xtype":"rules-changeofdayassignment"},
-	{'text':"Prod Fee Assignment",'leaf':true,'iconCls':"table-icon","xtype":"rules-prodfeeassignment"}
+	{'text':"Prod Fee Assignment",'leaf':true,'iconCls':"table-icon","xtype":"rules-prodfeeassignment"},
+	{'text':"Sick Time Accrual Rules",'leaf':true,'iconCls':"table-icon","xtype":"rules-sicktimeaccrualrules"}
 	]
 },
 {'text':"Set Up",'iconCls':"content-icon","expanded":true,

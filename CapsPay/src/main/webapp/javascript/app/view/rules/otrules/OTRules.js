@@ -1,26 +1,26 @@
 /**
  * overtime rules detail view
+ * 
  * @author kshahu
  */
 
-Ext.define('CapsPay.view.rules.overtime.otrules.OTRulesDetail', {
+Ext.define('CapsPay.view.rules.otrules.OTRules', {
 	extend : 'Ext.container.Container',
-	xtype : 'otrulesdetail',
+	xtype : 'rules-otrules',
 	title : 'OT Rules',
 	requires : [ 'Ext.container.Container',
-			'CapsPay.view.rules.overtime.otrules.OTRulesDetailController',
-			'CapsPay.view.rules.overtime.otrules.OTRulesDetailModel',
-			'CapsPay.view.rules.overtime.otrules.OTRulesForm',
-			'Ext.grid.Panel', 'Ext.grid.filters.Filters',
-			'CapsPay.view.common.CustomGrid' ],
-	controller : 'otruledetailctrl',
+			'CapsPay.view.rules.otrules.OTRulesController',
+			'CapsPay.view.rules.otrules.OTRulesModel',
+			'CapsPay.view.rules.otrules.OTRulesForm', 'Ext.grid.Panel',
+			'Ext.grid.filters.Filters', 'CapsPay.view.common.CustomGrid' ],
+	controller : 'rules-otrules-viewctrl',
 	viewModel : {
-		type : 'otrulesviewmodel'
+		type : 'rules-otrules-viewmodel'
 	},
-	//added property to get the grid object and form xtype dynamically
-	gridReference : 'overtimeRulesGrid',
-	formReference : 'overtimeRulesForm',
-	//End
+	// added property to get the grid object and form xtype dynamically
+	gridReference : 'otRulesGrid',
+	formReference : 'otRulesForm',
+	// End
 	layout : {
 		type : 'border',
 		align : 'stretch',
@@ -30,7 +30,7 @@ Ext.define('CapsPay.view.rules.overtime.otrules.OTRulesDetail', {
 		region : 'center',
 		xtype : 'customgrid',
 		titleText : 'Overtime Rule',
-		reference : 'overtimeRulesGrid',
+		reference : 'otRulesGrid',
 		columns : [ {
 			xtype : 'rownumberer',
 			width : 40
@@ -68,7 +68,7 @@ Ext.define('CapsPay.view.rules.overtime.otrules.OTRulesDetail', {
 		},
 		flex : 1
 	}, {
-		xtype : 'otrulesform',
+		xtype : 'rules-otrulesform',
 		region : 'south',
 		url : '',
 		flex : 1,
@@ -76,7 +76,7 @@ Ext.define('CapsPay.view.rules.overtime.otrules.OTRulesDetail', {
 		collapsible : true,
 		hideCollapseTool : true,
 		header : false,
-		reference : 'overtimeRulesForm'
+		reference : 'otRulesForm'
 	}
 
 	]

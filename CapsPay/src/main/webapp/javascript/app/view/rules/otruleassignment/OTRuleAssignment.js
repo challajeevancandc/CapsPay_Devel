@@ -3,24 +3,24 @@
  * @author kshahu
  */
 
-Ext.define('CapsPay.view.rules.overtime.assignment.RuleAssignment',{
+Ext.define('CapsPay.view.rules.otruleassignment.OTRuleAssignment',{
 	extend:'Ext.container.Container',
-	xtype:'app-otruleassignment',
+	xtype:'rules-otruleassignment',
 	title:'OT Rule Assignment',
 	requires:[
 	          'Ext.container.Container',
-	          'CapsPay.view.rules.overtime.assignment.RuleAssignmentController',
-	          'CapsPay.view.rules.overtime.assignment.RuleAssignmentModel',
-	          'CapsPay.view.rules.overtime.assignment.AssignmentForm',
+	          'CapsPay.view.rules.otruleassignment.OTRuleAssignmentController',
+	          'CapsPay.view.rules.otruleassignment.OTRuleAssignmentModel',
+	          'CapsPay.view.rules.otruleassignment.OTRuleAssignmentForm',
 	          'CapsPay.view.common.CustomComboGrid'
 	          ],
-	controller:'otruleassignmentctrl',
+	controller:'rules-otruleassignment-viewctrl',
 	viewModel:{
-		type:'otruleassignmentvm'
+		type:'rules-otruleassignment-viewmodel'
 	},
 	//added property to get the grid object and form dynamically
-	gridReference:'overtimeAssignmentGrid',
-	formReference:'overtimeAssignmentForm',
+	gridReference:'otRuleAssignmentGrid',
+	formReference:'otRuleAssignmentForm',
 	//End
 	layout:{
 		type:'border',
@@ -31,7 +31,7 @@ Ext.define('CapsPay.view.rules.overtime.assignment.RuleAssignment',{
  items:[
         {	region:'center',
         	xtype:'customgrid',
-        	reference :'overtimeAssignmentGrid',
+        	reference :'otRuleAssignmentGrid',
         	autoScroll:true,
         	tbar : [ {
     			xtype : 'combo',
@@ -39,7 +39,7 @@ Ext.define('CapsPay.view.rules.overtime.assignment.RuleAssignment',{
     			valueField : 'id',
     			displayField : 'contractName',
     			emptyText : 'Select Contract...',
-    			reference : 'gridContractOvertimeRuleAssignmentCmb',
+    			reference : 'gridContractOTRuleAssignmentCmb',
     			queryMode:'local',
     			width : '50%',
     			listConfig : {
@@ -80,12 +80,12 @@ Ext.define('CapsPay.view.rules.overtime.assignment.RuleAssignment',{
 		            {text:'Rule Name',width:100,flex:1,align:'center',dataIndex:'RuleName'}
                      ],
         	bind:{
-        		store:'{assignedRulesList}'
+        		store:'{otRuleAssignmentList}'
         	},
         	flex:1
         	},
         {
-			xtype:'app-otassignmentform',
+			xtype:'rules-otruleassignmentform',
 			region:'south',
 			url:'',
 			flex:1,
@@ -93,7 +93,7 @@ Ext.define('CapsPay.view.rules.overtime.assignment.RuleAssignment',{
 			collapsible:true,
 			hideCollapseTool:true,
 			header:false,
-			reference:'overtimeAssignmentForm'
+			reference:'otRuleAssignmentForm'
 		}
        
        ]

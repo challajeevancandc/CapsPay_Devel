@@ -1,11 +1,12 @@
 /**
- * overtime rule view controller
+ * overtime rule assignment  view controller
  * @author kshahu
+ * 
  * */
 
-Ext.define('CapsPay.view.rules.overtime.otrules.OTRulesDetailController', {
+Ext.define('CapsPay.view.rules.otruleassignment.OTRuleAssignmentController', {
 	extend : 'Ext.app.ViewController',
-	alias : 'controller.otruledetailctrl',
+	alias : 'controller.rules-otruleassignment-viewctrl',
 	/*this mixin provides the save/delete/update/clear/refresh functionality on respective button click*/
 	mixins : [ 'CapsPay.util.CommonToolbarFunction' ]
 });

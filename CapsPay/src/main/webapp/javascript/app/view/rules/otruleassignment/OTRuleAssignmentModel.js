@@ -2,14 +2,14 @@
  * This class is the view model for the overtime rule assignment view  of the application.
  * @author kshahu
  */
-Ext.define('CapsPay.view.rules.overtime.assignment.RuleAssignmentModel', {
+Ext.define('CapsPay.view.rules.otruleassignment.OTRuleAssignmentModel', {
     extend: 'Ext.app.ViewModel',
-    requires:['CapsPay.model.OTRuleModel'],
-    alias: 'viewmodel.otruleassignmentvm',
+    requires:['CapsPay.model.rules.OTRules'],
+    alias: 'viewmodel.rules-otruleassignment-viewmodel',
 	stores:{
-		/*OT Long Day Rules store declaration*/
-		assignedRulesList:{
-			model:'CapsPay.model.OTRuleModel',
+		/*OT Rule Assignment store declaration*/
+		otRuleAssignmentList:{
+			model:'CapsPay.model.rules.OTRules',
 			 autoLoad: false,
 			 proxy: {
 		            type: 'ajax',
@@ -21,26 +21,26 @@ Ext.define('CapsPay.view.rules.overtime.assignment.RuleAssignmentModel', {
 		        }
 		},
 		unionLocalList:{
-			model:'CapsPay.model.OTRuleModel',
+			model:'CapsPay.model.rules.OTRules',
 			data:[
 			      {"id":"1","value":"100-600E"}
 			      ]
 		},
 		scheduleList:{
-			model:'CapsPay.model.OTRuleModel',
+			model:'CapsPay.model.rules.OTRules',
 			data:[
 			      {"id":"1","value":"default"}
 			      ]
 		},
 		occCodeList:{
-			model:'CapsPay.model.OTRuleModel',
+			model:'CapsPay.model.rules.OTRules',
 			data:[
 			      {"id":"1","value":"AC1 - 1ST ASST CAMERA"},
 			      {"id":"2","value":"AC2 - 2ND ASST CAMERA"}
 			      ]
 		},
 		budgetList:{
-			model:'CapsPay.model.OTRuleModel',
+			model:'CapsPay.model.rules.OTRules',
 			data:[
 			      {"id":"1","value":"EXTREMELY LOW"},
 			      {"id":"2","value":"LOW 1.5 - 4.0"},
@@ -48,7 +48,7 @@ Ext.define('CapsPay.view.rules.overtime.assignment.RuleAssignmentModel', {
 			      ]
 		},
 		specialRuleList:{
-			model:'CapsPay.model.OTRuleModel',
+			model:'CapsPay.model.rules.OTRules',
 			data:[
 			      {"id":"1","value":"1.5X AFTER 12"},
 			      {"id":"2","value":"1.5X AFTER 5 FOR PA"},
@@ -56,21 +56,21 @@ Ext.define('CapsPay.view.rules.overtime.assignment.RuleAssignmentModel', {
 			      ]
 		},
 		workStateList:{
-			model:'CapsPay.model.OTRuleModel',
+			model:'CapsPay.model.rules.OTRules',
 			data:[
 			      {"id":"1","value":"CA"},
 			      {"id":"2","value":"AL"}
 			      ]
 		},
 		projectCategoryList:{
-			model:'CapsPay.model.OTRuleModel',
+			model:'CapsPay.model.rules.OTRules',
 			data:[
 					{"id":"1","value":"COMMERCIAL"},
 					{"id":"2","value":"EXTRAS"}
 			      ]
 		},
 		workZoneList:{
-			model:'CapsPay.model.OTRuleModel',
+			model:'CapsPay.model.rules.OTRules',
 			data:[
 			      {"id":"1","value":"Studio"},
 			      {"id":"2","value":"Distant"},
@@ -78,14 +78,14 @@ Ext.define('CapsPay.view.rules.overtime.assignment.RuleAssignmentModel', {
 			      ]
 		},
 		prodList:{
-			model:'CapsPay.model.OTRuleModel',
+			model:'CapsPay.model.rules.OTRules',
 			data:[
 			      {"id":"1","value":"On"},
 			      {"id":"2","value":"Off"}
 			      ]
 		},
 		holidayList:{
-			model:'CapsPay.model.OTRuleModel',
+			model:'CapsPay.model.rules.OTRules',
 			data:[
 			      {"id":"1","value":"Any"},
 			      {"id":"2","value":"New Years Day"},
@@ -94,7 +94,7 @@ Ext.define('CapsPay.view.rules.overtime.assignment.RuleAssignmentModel', {
 			      ]
 		},
 		dayTypeList:{
-			model:'CapsPay.model.OTRuleModel',
+			model:'CapsPay.model.rules.OTRules',
 			data:[
 			      {"id":"1","value":"Cancellation"},
 			      {"id":"2","value":"Cancellation AOG"},
@@ -103,7 +103,7 @@ Ext.define('CapsPay.view.rules.overtime.assignment.RuleAssignmentModel', {
 			      ]
 		},
 		dayNumberList:{
-			model:'CapsPay.model.OTRuleModel',
+			model:'CapsPay.model.rules.OTRules',
 			data:[
 			      {"id":"1","value":"Days 1 - 5"},
 			      {"id":"2","value":"Day 5"},
@@ -112,7 +112,7 @@ Ext.define('CapsPay.view.rules.overtime.assignment.RuleAssignmentModel', {
 			      ]
 		},
 		contractList:{
-			model:'CapsPay.model.OTRuleModel',
+			model:'CapsPay.model.rules.OTRules',
 			remoteFilter:false,
 			data:[
 			      {"id":"1","value":"ULTRA LOW BUDGET AGREEMENT"},

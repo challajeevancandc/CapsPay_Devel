@@ -37,9 +37,9 @@ Ext.define('CapsPay.Application', {
               /*Client*/
               'CapsPay.view.client.clients.ClientsDetails',
               /*OT rules view*/
-              'CapsPay.view.rules.overtime.otrules.OTRulesDetail',
-              'CapsPay.view.rules.overtime.longday.LongDay',
-              'CapsPay.view.rules.overtime.assignment.RuleAssignment',
+              'CapsPay.view.rules.otrules.OTRules',
+              'CapsPay.view.rules.otlongdayrule.OTLongDayRule',
+              'CapsPay.view.rules.otruleassignment.OTRuleAssignment',
               /* MP rules view*/
               'CapsPay.view.rules.mealpenalty.assignment.MPAssignment',
               'CapsPay.view.rules.mealpenalty.mprules.MPRulesDetail',
@@ -57,6 +57,8 @@ Ext.define('CapsPay.Application', {
               'CapsPay.view.rules.changeofdayassignment.ChangeOfDayAssignment',
               /*Prod Fee views*/
               'CapsPay.view.rules.prodfeeassignment.ProdFeeAssignment',
+              /*Sick Time Rules views*/
+              'CapsPay.view.rules.sicktimeaccrualrules.SickTimeAccrualRules',
               /*System views*/
               'CapsPay.view.system.lookuptbl.LookUpTblDetail',
               'CapsPay.view.system.hirelocation.HireLocationDetail',

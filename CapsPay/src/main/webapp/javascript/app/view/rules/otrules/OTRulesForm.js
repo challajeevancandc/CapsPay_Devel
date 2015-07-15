@@ -1,13 +1,14 @@
 /**
  * overtime rules form
+ * 
  * @author kshahu
  */
 
-Ext.define('CapsPay.view.rules.overtime.otrules.OTRulesForm', {
+Ext.define('CapsPay.view.rules.otrules.OTRulesForm', {
 	extend : 'CapsPay.view.common.CustomForm',
-	//extend:'Ext.form.Panel',
+	// extend:'Ext.form.Panel',
 	requires : [ 'CapsPay.view.common.CustomForm' ],
-	xtype : 'otrulesform',
+	xtype : 'rules-otrulesform',
 	bodyPadding : '20 0 20 0',
 	autoScroll : true,
 	layout : {
@@ -61,7 +62,7 @@ Ext.define('CapsPay.view.rules.overtime.otrules.OTRulesForm', {
 			} ]
 		} ]
 	},
-	/*first Row*/
+	/* first Row */
 	{
 		xtype : 'container',
 		defaults : {
@@ -114,9 +115,9 @@ Ext.define('CapsPay.view.rules.overtime.otrules.OTRulesForm', {
 			name : '200'
 		} ]
 	},
-	/*end of first Row*/
+	/* end of first Row */
 
-	/*second Row*/
+	/* second Row */
 
 	{
 		xtype : 'container',
@@ -154,9 +155,9 @@ Ext.define('CapsPay.view.rules.overtime.otrules.OTRulesForm', {
 		} ]
 	},
 
-	/*end of second Row*/
+	/* end of second Row */
 
-	/*third Row*/
+	/* third Row */
 
 	{
 		xtype : 'container',
@@ -202,9 +203,9 @@ Ext.define('CapsPay.view.rules.overtime.otrules.OTRulesForm', {
 		} ]
 	},
 
-	/*end of third Row*/
+	/* end of third Row */
 
-	/* forth Row*/
+	/* forth Row */
 
 	{
 		xtype : 'container',
@@ -216,7 +217,7 @@ Ext.define('CapsPay.view.rules.overtime.otrules.OTRulesForm', {
 			pack : 'start'
 		},
 		items : [ {
-			//columnWidth:.25,
+			// columnWidth:.25,
 			xtype : 'displayfield',
 			fieldLabel : 'Display',
 			labelStyle : 'visibility:hidden',
@@ -309,9 +310,9 @@ Ext.define('CapsPay.view.rules.overtime.otrules.OTRulesForm', {
 			text : 'Premium Day'
 		} ]
 	},
-	/* end of forth Row*/
+	/* end of forth Row */
 
-	/*fifth Row*/
+	/* fifth Row */
 	{
 		xtype : 'container',
 		defaults : {
@@ -322,7 +323,7 @@ Ext.define('CapsPay.view.rules.overtime.otrules.OTRulesForm', {
 			pack : 'start'
 		},
 		items : [ {
-			//columnWidth:.10,
+			// columnWidth:.10,
 			xtype : 'displayfield',
 			fieldLabel : 'Day 1-5',
 			labelWidth : 110
@@ -421,16 +422,16 @@ Ext.define('CapsPay.view.rules.overtime.otrules.OTRulesForm', {
 			fieldLabel : ''
 		}, {
 			columnWidth : .06,
-			//margin:'0px 0px 0px 0px',
+			// margin:'0px 0px 0px 0px',
 			style : "margin:0 0 0 0 !important;",
 			xtype : 'numberfield',
 			hideTrigger : true,
 			value : '0.0000'
 		} ]
 	},
-	/*end of  fifth Row*/
+	/* end of fifth Row */
 
-	/*six Row*/
+	/* six Row */
 
 	{
 		xtype : 'container',
@@ -442,7 +443,7 @@ Ext.define('CapsPay.view.rules.overtime.otrules.OTRulesForm', {
 			pack : 'start'
 		},
 		items : [ {
-			//columnWidth:.10,
+			// columnWidth:.10,
 			xtype : 'displayfield',
 			fieldLabel : 'Day 6',
 			labelWidth : 110
@@ -541,16 +542,16 @@ Ext.define('CapsPay.view.rules.overtime.otrules.OTRulesForm', {
 			fieldLabel : ''
 		}, {
 			columnWidth : .06,
-			//margin:'0px 0px 0px 0px',
+			// margin:'0px 0px 0px 0px',
 			style : "margin:0 0 0 0 !important;",
 			xtype : 'numberfield',
 			hideTrigger : true,
 			value : '0.0000'
 		} ]
 	},
-	/*end of six Row*/
+	/* end of six Row */
 
-	/*seven row*/
+	/* seven row */
 	{
 		xtype : 'container',
 		defaults : {
@@ -561,7 +562,7 @@ Ext.define('CapsPay.view.rules.overtime.otrules.OTRulesForm', {
 			pack : 'start'
 		},
 		items : [ {
-			//columnWidth:.10,
+			// columnWidth:.10,
 			xtype : 'displayfield',
 			fieldLabel : 'Day 7',
 			labelWidth : 110
@@ -667,9 +668,9 @@ Ext.define('CapsPay.view.rules.overtime.otrules.OTRulesForm', {
 		} ]
 	},
 
-	/*end of seven row*/
+	/* end of seven row */
 
-	/*eight row*/
+	/* eight row */
 	{
 		xtype : 'container',
 		defaults : {
@@ -680,7 +681,7 @@ Ext.define('CapsPay.view.rules.overtime.otrules.OTRulesForm', {
 			pack : 'start'
 		},
 		items : [ {
-			//columnWidth:.10,
+			// columnWidth:.10,
 			xtype : 'displayfield',
 			fieldLabel : 'Holiday',
 			labelWidth : 110
@@ -785,6 +786,6 @@ Ext.define('CapsPay.view.rules.overtime.otrules.OTRulesForm', {
 			value : '0.0000'
 		} ]
 	}
-	/*end of eight row*/
+	/* end of eight row */
 	]
 });

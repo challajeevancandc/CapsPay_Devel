@@ -4,11 +4,11 @@
  * @author kshahu
  */
 
-Ext.define('CapsPay.view.rules.overtime.assignment.AssignmentForm', {
+Ext.define('CapsPay.view.rules.otruleassignment.OTRuleAssignmentForm', {
 	extend : 'CapsPay.view.common.CustomForm',
 	requires : [ 'CapsPay.view.common.CustomForm',
 			'CapsPay.view.common.CustomCombo' ],
-	xtype : 'app-otassignmentform',
+	xtype : 'rules-otruleassignmentform',
 	bodyPadding : '10 10 10 10',
 	autoScroll : true,
 	isDuplicateBtn : false,

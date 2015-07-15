@@ -45,44 +45,41 @@ Ext.define('CapsPay.view.rules.nightpremiumdetail.NightPremiumDetailForm', {
 		xtype : 'fieldcontainer',
 		anchor : '100%',
 		layout : 'hbox',
+		defaults : {
+			xtype : 'customnumberfield'
+		},
 		items : [ {
-			xtype : 'textfield',
 			fieldLabel : 'Called To Work Begin',
 			width : '15%',
 			maxWidth : 130,
 			name : 'calledToWorkBegin'
 		}, {
-			xtype : 'textfield',
 			fieldLabel : 'Called To Work End',
-			width : '15%',
+			width : '25%',
 			maxWidth : 130,
 			margin : '0 0 0 10px',
 			name : 'calledToWorkEnd'
 		}, {
-			xtype : 'textfield',
 			fieldLabel : 'Night Premium Begin',
-			width : '15%',
+			width : '25%',
 			maxWidth : 130,
 			margin : '0 0 0 10px',
 			name : 'workDayStartBegin'
 		}, {
-			xtype : 'textfield',
 			fieldLabel : 'Night Premium End',
-			width : '15%',
+			width : '25%',
 			maxWidth : 130,
 			margin : '0 0 0 10px',
 			name : 'workDayStartEnd'
 		}, {
-			xtype : 'textfield',
 			fieldLabel : 'Premium Percentage',
-			width : '15%',
+			width : '25%',
 			maxWidth : 130,
 			margin : '0 0 0 10px',
 			name : 'premiumPercentage'
 		}, {
-			xtype : 'textfield',
 			fieldLabel : 'Max Hourly Rate',
-			width : '15%',
+			width : '25%',
 			maxWidth : 130,
 			margin : '0 0 0 10px',
 			name : 'maxHourlyRate'
