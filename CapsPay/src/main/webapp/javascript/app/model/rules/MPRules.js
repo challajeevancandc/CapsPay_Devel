@@ -1,4 +1,4 @@
-Ext.define('CapsPay.model.MPRuleModel',{
+Ext.define('CapsPay.model.rules.MPRules',{
 	extend:'Ext.data.Model',
 	fields:[
 	        /*ot rules model  for grid store*/

@@ -3,23 +3,23 @@
  * @author kshahu
  * */
 
-Ext.define('CapsPay.view.rules.mealpenalty.mprules.MPRulesDetail', {
+Ext.define('CapsPay.view.rules.mprules.MPRules', {
 	extend : 'Ext.container.Container',
-	xtype : 'app-mprulesdetail',
+	xtype : 'rules-mprules',
 	title : 'Meal Penalty Rules',
 	requires : [ 'Ext.container.Container',
-			'CapsPay.view.rules.mealpenalty.mprules.MPRulesDetailController',
-			'CapsPay.view.rules.mealpenalty.mprules.MPRulesDetailModel',
-			'CapsPay.view.rules.mealpenalty.mprules.MPRulesForm',
+			'CapsPay.view.rules.mprules.MPRulesController',
+			'CapsPay.view.rules.mprules.MPRulesModel',
+			'CapsPay.view.rules.mprules.MPRulesForm',
 			'Ext.grid.Panel', 'Ext.grid.filters.Filters',
 			'CapsPay.view.common.CustomGrid' ],
-	controller : 'mpruledetailctrl',
+	controller : 'rules-mprules-viewctrl',
 	viewModel : {
-		type : 'mprulesviewmodel'
+		type : 'rules-mprules-viewmodel'
 	},
 	//added property to get the grid object and form dynamically
-	gridReference : 'mealPenaltyRulesGrid',
-	formReference : 'mealPenaltyRulesForm',
+	gridReference : 'mpRulesGrid',
+	formReference : 'mpRulesForm',
 	//End
 	layout : {
 		type : 'border',
@@ -29,7 +29,7 @@ Ext.define('CapsPay.view.rules.mealpenalty.mprules.MPRulesDetail', {
 	items : [ {
 		region : 'center',
 		xtype : 'customgrid',
-		reference : 'mealPenaltyRulesGrid',
+		reference : 'mpRulesGrid',
 		titleText : 'Meal Penalties',
 		columns : [ {
 			xtype : 'rownumberer',
@@ -64,7 +64,7 @@ Ext.define('CapsPay.view.rules.mealpenalty.mprules.MPRulesDetail', {
 		},
 		flex : 1
 	}, {
-		xtype : 'mprulesform',
+		xtype : 'rules-mprulesform',
 		region : 'south',
 		url : '',
 		flex : 1,
@@ -72,7 +72,7 @@ Ext.define('CapsPay.view.rules.mealpenalty.mprules.MPRulesDetail', {
 		collapsible : true,
 		hideCollapseTool : true,
 		header : false,
-		reference : 'mealPenaltyRulesForm'
+		reference : 'mpRulesForm'
 	}
 
 	]

@@ -1,19 +1,19 @@
-Ext.define('CapsPay.view.rules.mealpenalty.assignment.MPAssignment', {
+Ext.define('CapsPay.view.rules.mpruleassignment.MPRuleAssignment', {
 	extend : 'Ext.container.Container',
-	xtype : 'app-mpassignment',
+	xtype : 'rules-mpruleassignment',
 	title : 'MP Rule Assignment',
 	requires : [ 'Ext.container.Container',
-			'CapsPay.view.rules.mealpenalty.assignment.MPAssignmentController',
-			'CapsPay.view.rules.mealpenalty.assignment.MPAssignmentModel',
-			'CapsPay.view.rules.mealpenalty.assignment.MPAssignmentForm',
+			'CapsPay.view.rules.mpruleassignment.MPRuleAssignmentController',
+			'CapsPay.view.rules.mpruleassignment.MPRuleAssignmentModel',
+			'CapsPay.view.rules.mpruleassignment.MPRuleAssignmentForm',
 			'CapsPay.view.common.CustomComboGrid' ],
-	controller : 'mpassignmentctrl',
+	controller : 'rules-mpruleassignment-viewctrl',
 	viewModel : {
-		type : 'mpassignmentvm'
+		type : 'rules-mpruleassignment-viewmodel'
 	},
 	// added property to get the grid object and form xtype dynamically
-	gridReference : 'mealPenaltyAssignmentGrid',
-	formReference : 'mealPenaltyAssignmentForm',
+	gridReference : 'mpRuleAssignmentGrid',
+	formReference : 'mpRuleAssignmentForm',
 	// End
 	layout : {
 		type : 'border',
@@ -24,14 +24,14 @@ Ext.define('CapsPay.view.rules.mealpenalty.assignment.MPAssignment', {
 		region : 'center',
 		xtype : 'customgrid',
 		autoScroll : true,
-		reference : 'mealPenaltyAssignmentGrid',
+		reference : 'mpRuleAssignmentGrid',
 		tbar : [ {
 			xtype : 'combo',
 			fieldLabel : 'Contract Name',
 			valueField : 'id',
 			displayField : 'contractName',
 			emptyText : 'Select Contract...',
-			reference : 'gridContractMPAssignmentCmb',
+			reference : 'gridContractMPRuleAssignmentCmb',
 			queryMode : 'local',
 			width : '50%',
 			listConfig : {
@@ -136,11 +136,11 @@ Ext.define('CapsPay.view.rules.mealpenalty.assignment.MPAssignment', {
 			dataIndex : 'MpName'
 		} ],
 		bind : {
-			store : '{assignedMPRulesList}'
+			store : '{mpRuleAssignmentList}'
 		},
 		flex : 1
 	}, {
-		xtype : 'app-mpassignmentform',
+		xtype : 'rules-mpruleassignmentform',
 		region : 'south',
 		url : '',
 		flex : 1,
@@ -148,7 +148,7 @@ Ext.define('CapsPay.view.rules.mealpenalty.assignment.MPAssignment', {
 		collapsible : true,
 		hideCollapseTool : true,
 		header : false,
-		reference : 'mealPenaltyAssignmentForm'
+		reference : 'mpRuleAssignmentForm'
 	}
 
 	]

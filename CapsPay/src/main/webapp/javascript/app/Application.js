@@ -41,8 +41,8 @@ Ext.define('CapsPay.Application', {
               'CapsPay.view.rules.otlongdayrule.OTLongDayRule',
               'CapsPay.view.rules.otruleassignment.OTRuleAssignment',
               /* MP rules view*/
-              'CapsPay.view.rules.mealpenalty.assignment.MPAssignment',
-              'CapsPay.view.rules.mealpenalty.mprules.MPRulesDetail',
+              'CapsPay.view.rules.mprules.MPRules',
+              'CapsPay.view.rules.mpruleassignment.MPRuleAssignment',
               /* Night Premium rules view*/
               'CapsPay.view.rules.nightpremium.NightPremium',
               'CapsPay.view.rules.nightpremiumdetail.NightPremiumDetail',

@@ -2,14 +2,14 @@
  * This class is the view model for the meal penalty rule detail view  of the application.
  * @author kshahu
  */
-Ext.define('CapsPay.view.rules.mealpenalty.mprules.MPRulesDetailModel', {
+Ext.define('CapsPay.view.rules.mprules.MPRulesModel', {
     extend: 'Ext.app.ViewModel',
-    requires:['CapsPay.model.MPRuleModel'],
-    alias: 'viewmodel.mprulesviewmodel',
+    requires:['CapsPay.model.rules.MPRules'],
+    alias: 'viewmodel.rules-mprules-viewmodel',
 	stores:{
 		/*MP Rules store declaration*/
 		mpRulesList:{
-			model:'CapsPay.model.MPRuleModel',
+			model:'CapsPay.model.rules.MPRules',
 			 autoLoad: true,
 			 proxy: {
 		            type: 'ajax',
@@ -21,7 +21,7 @@ Ext.define('CapsPay.view.rules.mealpenalty.mprules.MPRulesDetailModel', {
 		        }
 		},
 		intervalsList:{
-			model:'CapsPay.model.MPRuleModel',
+			model:'CapsPay.model.rules.MPRules',
 			data:[
 			      {"id":"1","value":"F"},
 			      {"id":"2","value":"PR"},

@@ -3,11 +3,11 @@
  * @author kshahu
  */
 
-Ext.define('CapsPay.view.rules.mealpenalty.mprules.MPRulesForm',{
+Ext.define('CapsPay.view.rules.mprules.MPRulesForm',{
 	extend:'CapsPay.view.common.CustomForm',
 	//extend:'Ext.form.Panel',
 	requires:['CapsPay.view.common.CustomForm','CapsPay.view.common.CustomCombo'],
-	xtype:'mprulesform',
+	xtype:'rules-mprulesform',
 	bodyPadding:'20 0 20 0',
 	autoScroll:true,
 	layout:{
