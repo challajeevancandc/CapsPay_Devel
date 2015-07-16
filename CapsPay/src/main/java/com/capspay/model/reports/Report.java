@@ -41,7 +41,7 @@ public class Report implements Serializable {
 
 	@Column(name = "is_exportPDF")
 	private Integer isExportPdf;
-	
+
 	@Column(name = "deleted")
 	private Integer deleted;
 
