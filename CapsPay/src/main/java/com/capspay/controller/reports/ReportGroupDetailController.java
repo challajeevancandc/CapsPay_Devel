@@ -11,6 +11,7 @@ import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.capspay.dto.combo.ReportComboDto;
+import com.capspay.dto.reports.ReportGroupDetailDto;
 import com.capspay.service.reports.ReportGroupDetailService;
 
 /**
@@ -41,6 +42,21 @@ public class ReportGroupDetailController {
 		List<ReportComboDto> reportComboDtos = this.reportGroupDetailService
 				.getReportComboList();
 		return reportComboDtos;
+	}
+	
+	/**
+	 * Get report list based upon report group id (in report group detail page of reports)
+	 * section
+	 * 
+	 * @return
+	 */
+	@RequestMapping(value = "/reportGroupDetailController/getReportListBasedUponReportGroup", method = RequestMethod.GET)
+	@ResponseBody
+	public List<ReportGroupDetailDto> getReportListBasedUponReportGroup(Long reportGroupId) {
+		logger.info("ReportGroupDetailController -> getReportListBasedUponReportGroup");
+		List<ReportGroupDetailDto> ReportGroupDetailDtos = this.reportGroupDetailService
+				.getReportListBasedUponReportGroup(reportGroupId);
+		return ReportGroupDetailDtos;
 	}
 
 	public void setReportGroupDetailService(
