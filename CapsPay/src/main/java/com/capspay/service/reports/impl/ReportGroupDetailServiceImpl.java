@@ -13,7 +13,9 @@ import org.springframework.stereotype.Service;
 
 import com.capspay.dao.reports.ReportGroupDetailDao;
 import com.capspay.dto.combo.ReportComboDto;
+import com.capspay.dto.reports.ReportGroupDetailDto;
 import com.capspay.model.reports.Report;
+import com.capspay.model.reports.ReportGroupDetail;
 import com.capspay.service.reports.ReportGroupDetailService;
 
 @Service(value = "reportGroupDetailService")
@@ -42,10 +44,26 @@ public class ReportGroupDetailServiceImpl implements ReportGroupDetailService {
 		}
 		return reportComboList;
 	}
+	
+	@Override
+	public List<ReportGroupDetailDto> getReportListBasedUponReportGroup(
+			Long reportGroupId) {
+		logger.info("ReportGroupDetailServiceImpl -> getReportListBasedUponReportGroup");
+		List<ReportGroupDetail> reportGroupDetailList = this.reportGroupDetailDao.getReportListBasedUponReportGroup(reportGroupId);
+		List<ReportGroupDetailDto> reportGroupDetailDtoList = new ArrayList<ReportGroupDetailDto>();
+		for (ReportGroupDetail reportGroupDetail : reportGroupDetailList) {
+			ReportGroupDetailDto reportGroupDetailDto = new ReportGroupDetailDto();
+			BeanUtils.copyProperties(reportGroupDetail, reportGroupDetailDto);
+			reportGroupDetailDtoList.add(reportGroupDetailDto);
+		}
+		return reportGroupDetailDtoList;
+	}
 
 	public void setReportGroupDetailDao(
 			ReportGroupDetailDao reportGroupDetailDao) {
 		this.reportGroupDetailDao = reportGroupDetailDao;
 	}
+
+	
 
 }
