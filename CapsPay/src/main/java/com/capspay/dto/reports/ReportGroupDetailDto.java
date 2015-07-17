@@ -8,17 +8,68 @@ public class ReportGroupDetailDto implements Serializable {
 	private static final long serialVersionUID = 3999124220098002190L;
 
 	private Long id;
+
 	private Long reportGroupId;
+
 	private Long reportId;
+
+	private String reportName;
+
+	private String reportCode;
+
 	private Integer reportOrder;
+
 	private Integer isBreakOnCostCode;
+
 	private Integer editCopies;
+
 	private Integer invoiceCopies;
+
 	private Integer batchCopies;
+
 	private Integer deleted;
+
 	private Integer updateCount;
+
 	private Date updateDatetime;
-	private Long updateUser;
+
+	private Long userId;
+
+	private String userName;
+	
+	private Boolean success = false;
+
+	public Boolean getSuccess() {
+		return success;
+	}
+
+	public void setSuccess(Boolean success) {
+		this.success = success;
+	}
+
+	public String getReportName() {
+		return reportName;
+	}
+
+	public void setReportName(String reportName) {
+		this.reportName = reportName;
+	}
+
+	public String getReportCode() {
+		return reportCode;
+	}
+
+	public void setReportCode(String reportCode) {
+		this.reportCode = reportCode;
+	}
+
+	public String getUserName() {
+		return userName;
+	}
+
+	public void setUserName(String userName) {
+		this.userName = userName;
+	}
 
 	public Long getId() {
 		return id;
@@ -108,12 +159,12 @@ public class ReportGroupDetailDto implements Serializable {
 		this.updateDatetime = updateDatetime;
 	}
 
-	public Long getUpdateUser() {
-		return updateUser;
+	public Long getUserId() {
+		return userId;
 	}
 
-	public void setUpdateUser(Long updateUser) {
-		this.updateUser = updateUser;
+	public void setUserId(Long userId) {
+		this.userId = userId;
 	}
 
 }
