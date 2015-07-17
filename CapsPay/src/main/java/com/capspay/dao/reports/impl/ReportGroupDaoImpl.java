@@ -73,6 +73,7 @@ public class ReportGroupDaoImpl implements ReportGroupDao {
 	 * Get report group list for combo
 	 */
 
+	@SuppressWarnings("unchecked")
 	@Override
 	public List<Object[]> getReportGroupComboList() {
 		logger.info("ReportGroupDaoImpl -> getReportGroupComboList");
@@ -81,13 +82,13 @@ public class ReportGroupDaoImpl implements ReportGroupDao {
 		projectionList.add(Projections.property("id"));
 		projectionList.add(Projections.property("reportGroupCode"));
 
-		List reportGroupList = this.sessionFactory.getCurrentSession()
+		List<Object[]> reportGroupList = this.sessionFactory.getCurrentSession()
 				.createCriteria(ReportGroup.class)
 				.setProjection(Projections.distinct(projectionList))
 				.add(Restrictions.ne("deleted", 1))
 				.addOrder(Order.asc("reportGroupCode")).list();
 
-		Iterator it = reportGroupList.iterator();
+		Iterator<Object[]> it = reportGroupList.iterator();
 		while (it.hasNext()) {
 			Object[] reportGroupObj = (Object[]) it.next();
 			reportGroupArray.add(reportGroupObj);
