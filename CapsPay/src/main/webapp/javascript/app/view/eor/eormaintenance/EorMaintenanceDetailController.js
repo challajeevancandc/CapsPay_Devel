@@ -19,6 +19,8 @@ Ext.define('CapsPay.view.eor.eormaintenance.EorMaintenanceDetailController', {
 			// calling this mixin function to enable the toolbar
 			// buttons like save/delete/duplicate
 			this.enableButtonsOnRecordSelection(this.currentForm);
+			
+			//add code here to populate w2 period information
 		}
 	}
 });
