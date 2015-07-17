@@ -58,10 +58,10 @@ public class ReportGroupDetail implements Serializable {
 	private Date updateDatetime = new Date();
 
 	@Column(name = "update_user")
-	private Long updateUser;
+	private Long userId;
 
-	@OneToMany
-	@JoinColumn(name = "idReport", referencedColumnName = "idreport")
+	@OneToMany(fetch = FetchType.LAZY)
+	@JoinColumn(name = "idReport", referencedColumnName = "idreport", insertable = false,updatable = false)
 	private Set<Report> reports;
 
 	@OneToOne(fetch = FetchType.LAZY)
@@ -153,7 +153,11 @@ public class ReportGroupDetail implements Serializable {
 	}
 
 	public void setDeleted(Integer deleted) {
-		this.deleted = deleted;
+		if (deleted == null) {
+			this.deleted = 0;
+		} else {
+			this.deleted = deleted;
+		}
 	}
 
 	public Integer getUpdateCount() {
@@ -161,7 +165,11 @@ public class ReportGroupDetail implements Serializable {
 	}
 
 	public void setUpdateCount(Integer updateCount) {
-		this.updateCount = updateCount;
+		if (updateCount == null) {
+			this.updateCount = 0;
+		} else {
+			this.updateCount = updateCount + 1;
+		}
 	}
 
 	public Date getUpdateDatetime() {
@@ -169,14 +177,18 @@ public class ReportGroupDetail implements Serializable {
 	}
 
 	public void setUpdateDatetime(Date updateDatetime) {
-		this.updateDatetime = updateDatetime;
+		if (updateDatetime == null) {
+			this.updateDatetime = new Date();
+		} else {
+			this.updateDatetime = updateDatetime;
+		}
 	}
 
-	public Long getUpdateUser() {
-		return updateUser;
+	public Long getUserId() {
+		return userId;
 	}
 
-	public void setUpdateUser(Long updateUser) {
-		this.updateUser = updateUser;
+	public void setUserId(Long userId) {
+		this.userId = userId;
 	}
 }
