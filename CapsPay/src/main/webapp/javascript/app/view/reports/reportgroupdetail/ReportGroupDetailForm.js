@@ -44,14 +44,14 @@ Ext.define('CapsPay.view.reports.reportgroupdetail.ReportGroupDetailForm', {
 		bind : {
 			store : '{reportList}'
 		},
-		name : 'reportName'
+		name : 'reportId'
 	}, {
 		xtype : 'checkbox',
 		fieldLabel : 'Break on Cost Code',
 		maxWidth : 150,
 		inputValue : 1,
 		uncheckedValue : 0,
-		name : 'breakOnCostCode'
+		name : 'isBreakOnCostCode'
 	}, {
 		xtype : 'numberfield',
 		fieldLabel : 'Report Order',
@@ -77,6 +77,7 @@ Ext.define('CapsPay.view.reports.reportgroupdetail.ReportGroupDetailForm', {
 			labelAlign : 'top',
 			labelSeparator : '',
 			minValue : 0, // prevents negative numbers
+			value : 0,
 			// Remove spinner buttons, and arrow key and mouse wheel listeners
 			hideTrigger : true,
 			keyNavEnabled : false,
@@ -110,7 +111,7 @@ Ext.define('CapsPay.view.reports.reportgroupdetail.ReportGroupDetailForm', {
 			width : 5
 		}, {
 			xtype : 'displayfield',
-			name : 'updateUser'
+			name : 'userName'
 		}, {
 			xtype : 'tbspacer',
 			width : 50

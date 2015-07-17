@@ -24,6 +24,22 @@ Ext.define('CapsPay.view.reports.reportgroupdetail.ReportGroupDetailController',
 					saveBtn.setDisabled(false);
 				}
 			},
+			
+			//overriding save functionality
+			onSaveBtnClick : function(btn) {
+				this.currentForm = this.lookupReference('reportGroupDetailForm');
+				var formFieldValues = this.currentForm.getValues();
+				formFieldValues.reportGroupId = this.lookupReference('gridReportGroupCmb').getValue();
+				formFieldValues.userId = 8818;
+				//Mixin - function to save the form
+				if (formFieldValues.id != null && formFieldValues.id != '') { // update the record
+					this.saveFormDetails(this.lookupReference('reportGroupDetailGrid'),
+							this.currentForm, formFieldValues, true);
+				} else { // new record saving
+					this.saveFormDetails(this.lookupReference('reportGroupDetailGrid'),
+							this.currentForm, formFieldValues, false);
+				}
+			},
 			/*
 			 * used this viewmodel initialization function to disable the save
 			 * button when viewmodel is initializing

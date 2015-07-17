@@ -101,7 +101,7 @@ Ext.define('CapsPay.view.reports.reportgroupdetail.ReportGroupDetail',
 							text : 'Update User',
 							minWidth : 100,
 							hidden : true,
-							dataIndex : 'updateUser'
+							dataIndex : 'userName'
 						}, {
 							text : 'Update DateTime',
 							minWidth : 150,
@@ -119,7 +119,7 @@ Ext.define('CapsPay.view.reports.reportgroupdetail.ReportGroupDetail',
 						split : true
 					}, {
 						xtype : 'reports-reportgroupdetailform',
-						url : '',
+						url : 'reportGroupDetailController/saveOrUpdateReportInReportGroup',
 						region : 'south',
 						flex : 1,
 						split : true,
