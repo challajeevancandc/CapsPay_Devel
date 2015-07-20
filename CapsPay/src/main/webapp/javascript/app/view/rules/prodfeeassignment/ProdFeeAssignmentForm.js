@@ -88,48 +88,48 @@ Ext.define('CapsPay.view.rules.prodfeeassignment.ProdFeeAssignmentForm',
 				fieldLabel : 'Budget',
 				width : '40%',
 				maxWidth : 300,
-				valueField : 'budget',
-				displayField : 'budget',
-				reference : 'budgetCmb',
+				valueField : 'value',
+				displayField : 'value',
 				queryMode : 'local',
-				listConfig : {
-					minWidth : 300
+				forceSelection : true,
+				bind : {
+					store : '{budgetList}'
 				},
-				/*bind : {
-					store : '{}'
-				},*/
+//				listConfig : {
+//					minWidth : 200
+//				},
 				name : 'budget'
 			}, {
 				xtype : 'combo',
 				fieldLabel : 'Special Rule',
 				width : '40%',
 				maxWidth : 300,
-				valueField : 'projectSpecialRule',
-				displayField : 'projectSpecialRule',
-				reference : 'projectSpecialRuleCmb',
+				valueField : 'value',
+				displayField : 'value',
 				queryMode : 'local',
+				forceSelection : true,
 				listConfig : {
-					minWidth : 300
+					minWidth : 250
 				},
-				/*bind : {
-					store : '{}'
-				},*/
+				bind : {
+					store : '{specialRuleList}'
+				},
 				name : 'projectSpecialRule'
 			}, {
 				xtype : 'combo',
 				fieldLabel : 'Project Category',
 				width : '40%',
 				maxWidth : 300,
-				valueField : 'projectCategory',
-				displayField : 'projectCategory',
-				reference : 'projectCategoryCmb',
+				valueField : 'value',
+				displayField : 'value',
 				queryMode : 'local',
-				listConfig : {
-					minWidth : 300
+				forceSelection : true,
+//				listConfig : {
+//					minWidth : 250
+//				},
+				bind : {
+					store : '{projectCategoryList}'
 				},
-				/*bind : {
-					store : '{}'
-				},*/
 				name : 'projectCategory'
 			}, {
 				xtype : 'combo',
@@ -152,16 +152,15 @@ Ext.define('CapsPay.view.rules.prodfeeassignment.ProdFeeAssignmentForm',
 				fieldLabel : 'Prod',
 				width : '40%',
 				maxWidth : 300,
-				valueField : 'prod',
-				displayField : 'prod',
-				reference : 'prodCmb',
+				valueField : 'prodValue',
+				displayField : 'prodValue',
 				queryMode : 'local',
-				listConfig : {
-					minWidth : 300
+//				listConfig : {
+//					minWidth : 200
+//				},
+				bind : {
+					store : '{prodList}'
 				},
-				/*bind : {
-					store : '{}'
-				},*/
 				name : 'prod'
 			},
 			{
@@ -207,16 +206,16 @@ Ext.define('CapsPay.view.rules.prodfeeassignment.ProdFeeAssignmentForm',
 				fieldLabel : 'Day Number',
 				width : '40%',
 				maxWidth : 300,
-				valueField : 'dayNumber',
-				displayField : 'dayNumber',
-				reference : 'dayNumberCmb',
+			    valueField : 'dayNumber',
+			    displayField : 'description',
 				queryMode : 'local',
-				listConfig : {
-					minWidth : 300
-				},
-				/*bind : {
-					store : '{}'
-				},*/
+				forceSelection : true,
+//				listConfig : {
+//					minWidth : 300
+//				},
+				bind : {
+					store : '{dayNumberList}'
+			    },
 				name : 'dayNumber'
 			}, {
 				xtype : 'combo',
@@ -224,15 +223,15 @@ Ext.define('CapsPay.view.rules.prodfeeassignment.ProdFeeAssignmentForm',
 				width : '40%',
 				maxWidth : 300,
 				valueField : 'dayOfWeek',
-				displayField : 'dayOfWeek',
-				reference : 'dayOfWeekCmb',
+				displayField : 'dayOfWeekDescription',
 				queryMode : 'local',
-				listConfig : {
-					minWidth : 300
+				forceSelection : true,
+//				listConfig : {
+//					minWidth : 200
+//				},
+				bind : {
+					store : '{dayOfWeekList}'
 				},
-				/*bind : {
-					store : '{}'
-				},*/
 				name : 'dayOfWeek'
 			}, {
 				xtype : 'checkbox',

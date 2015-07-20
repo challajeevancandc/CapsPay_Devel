@@ -10,7 +10,7 @@ Ext.define('CapsPay.view.rules.sicktimeaccrualrules.SickTimeAccrualRulesForm',
 			requires : [ 'CapsPay.view.common.CustomForm' ],
 			xtype : 'rules-sicktimeaccrualrulesform',
 			bodyPadding : '10 10 20 10',
-			isDuplicateBtn : false,
+			isDuplicateBtn : true,
 			autoScroll : true,
 			defaults : {
 				xtype : 'customtextfield',
@@ -59,7 +59,16 @@ Ext.define('CapsPay.view.rules.sicktimeaccrualrules.SickTimeAccrualRulesForm',
 						labelWidth : 130,
 						anchor : '35%',
 						maxWidth : 250,
-						name : 'state'
+						name : 'state',
+						bind : {
+							store : '{stateList}'
+						},
+						listConfig : {
+							minWidth : 200
+						},
+						valueField : 'state',
+						displayField : 'name',
+						queryMode : 'local'
 					} ]
 				}, {
 					xtype : 'fieldcontainer',
@@ -127,8 +136,7 @@ Ext.define('CapsPay.view.rules.sicktimeaccrualrules.SickTimeAccrualRulesForm',
 					labelWidth : 150,
 					margin : '0 0 0 10px',
 					name : ''
-				}
-				]
+				} ]
 			}, {
 				xtype : 'fieldcontainer',
 				anchor : '100%',
@@ -157,8 +165,7 @@ Ext.define('CapsPay.view.rules.sicktimeaccrualrules.SickTimeAccrualRulesForm',
 					labelWidth : 150,
 					margin : '0 0 0 10px',
 					name : ''
-				}
-				]
+				} ]
 			}, {
 				xtype : 'fieldcontainer',
 				anchor : '100%',
@@ -187,10 +194,8 @@ Ext.define('CapsPay.view.rules.sicktimeaccrualrules.SickTimeAccrualRulesForm',
 					labelWidth : 150,
 					margin : '0 0 0 10px',
 					name : ''
-				}
-				]
-			},
-			{
+				} ]
+			}, {
 				xtype : 'fieldcontainer',
 				anchor : '100%',
 				layout : 'hbox',
@@ -214,10 +219,8 @@ Ext.define('CapsPay.view.rules.sicktimeaccrualrules.SickTimeAccrualRulesForm',
 					labelWidth : 130,
 					margin : '0 0 0 10px',
 					name : ''
-				}
-				]
-			},
-			{
+				} ]
+			}, {
 				xtype : 'fieldcontainer',
 				anchor : '100%',
 				layout : 'hbox',
@@ -239,8 +242,7 @@ Ext.define('CapsPay.view.rules.sicktimeaccrualrules.SickTimeAccrualRulesForm',
 					labelWidth : 130,
 					margin : '0 0 0 10px',
 					name : ''
-				}
-				]
+				} ]
 			},
 
 			{

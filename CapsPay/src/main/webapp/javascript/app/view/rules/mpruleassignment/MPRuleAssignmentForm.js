@@ -57,10 +57,17 @@ Ext.define('CapsPay.view.rules.mpruleassignment.MPRuleAssignmentForm', {
 				xtype : 'customcombo',
 				fieldLabel : 'Budget',
 				anchor : '40%',
+				valueField : 'value',
+				displayField : 'value',
+				queryMode : 'local',
+				forceSelection : true,
 				bind : {
 					store : '{budgetList}'
 				},
-				name : 'Budget'
+//				listConfig : {
+//					minWidth : 200
+//				},
+				name : 'budget'
 			}
 
 			]
@@ -76,26 +83,46 @@ Ext.define('CapsPay.view.rules.mpruleassignment.MPRuleAssignmentForm', {
 		xtype : 'customcombo',
 		fieldLabel : 'Special Rule',
 		anchor : '40%',
+		valueField : 'value',
+		displayField : 'value',
+		queryMode : 'local',
+		forceSelection : true,
+		listConfig : {
+			minWidth : 250
+		},
 		bind : {
 			store : '{specialRuleList}'
 		},
-		name : 'SpecialRule'
+		name : 'projectSpecialRule'
 	}, {
 		xtype : 'customcombo',
 		fieldLabel : 'Work State',
 		anchor : '30%',
 		bind : {
-			store : '{workStateList}'
+			store : '{stateList}'
 		},
-		name : 'WorkState'
+		listConfig : {
+			minWidth : 200
+		},
+		valueField : 'state',
+		displayField : 'name',
+		queryMode : 'local',
+		name : 'workState'
 	}, {
 		xtype : 'customcombo',
 		fieldLabel : 'Project Category',
 		anchor : '30%',
+		valueField : 'value',
+		displayField : 'value',
+		queryMode : 'local',
+		forceSelection : true,
+//		listConfig : {
+//			minWidth : 250
+//		},
 		bind : {
 			store : '{projectCategoryList}'
 		},
-		name : 'Category'
+		name : 'projectCategory'
 	}, {
 		xtype : 'customcombo',
 		fieldLabel : 'Work Zone',
@@ -108,17 +135,59 @@ Ext.define('CapsPay.view.rules.mpruleassignment.MPRuleAssignmentForm', {
 		xtype : 'customcombo',
 		fieldLabel : 'Prod',
 		anchor : '30%',
+		valueField : 'prodValue',
+		displayField : 'prodValue',
+		queryMode : 'local',
+//		listConfig : {
+//			minWidth : 200
+//		},
 		bind : {
 			store : '{prodList}'
 		},
-		name : 'Prod'
+		name : 'prod'
 	}, {
 		xtype : 'customcombo',
 		fieldLabel : 'MP Penalty Rule',
 		anchor : '40%',
+		valueField : 'id',
+		displayField : 'mpName',
+		queryMode : 'local',
+		forceSelection : true,
 		bind : {
-			store : '{mealPenaltyRulesList}'
+			store : '{mpRulesComboList}'
 		},
-		name : 'MpName'
-	} ]
+		listConfig : {
+			minWidth : 400
+		},
+		name : 'mpName'
+	},
+	{
+		xtype : 'container',
+		layout : 'hbox',
+		padding : '5 5 0 0',
+		// anchor : '80%',
+		items : [ {
+			xtype : 'displayfield',
+			fieldLabel : 'Last updated By'
+		}, {
+			xtype : 'tbspacer',
+			width : 5
+		}, {
+			xtype : 'displayfield',
+			name : 'updateUser'
+		}, {
+			xtype : 'tbspacer',
+			width : 50
+		}, {
+			xtype : 'label',
+			text : ' @ '
+		}, {
+			xtype : 'tbspacer',
+			width : 5
+		}, {
+			xtype : 'displayfield',
+			fieldLabel : '',
+			name : 'updateDatetime'
+		} ]
+	}]
 });

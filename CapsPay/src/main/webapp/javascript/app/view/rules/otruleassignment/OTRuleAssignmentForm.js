@@ -43,34 +43,61 @@ Ext.define('CapsPay.view.rules.otruleassignment.OTRuleAssignmentForm', {
 		xtype : 'customcombo',
 		fieldLabel : 'Budget',
 		anchor : '40%',
+		valueField : 'value',
+		displayField : 'value',
+		queryMode : 'local',
+		forceSelection : true,
 		bind : {
 			store : '{budgetList}'
 		},
-		name : 'Budget'
+		// listConfig : {
+		// minWidth : 200
+		// },
+		name : 'budget'
 	}, {
 		xtype : 'customcombo',
 		fieldLabel : 'Special Rule',
 		anchor : '40%',
+		valueField : 'value',
+		displayField : 'value',
+		queryMode : 'local',
+		forceSelection : true,
+		listConfig : {
+			minWidth : 250
+		},
 		bind : {
 			store : '{specialRuleList}'
 		},
-		name : 'SpecialRule'
+		name : 'projectSpecialRule'
 	}, {
 		xtype : 'customcombo',
 		fieldLabel : 'Work State',
 		anchor : '30%',
 		bind : {
-			store : '{workStateList}'
+			store : '{stateList}'
 		},
-		name : 'WorkState'
+		listConfig : {
+			minWidth : 200
+		},
+		valueField : 'state',
+		displayField : 'name',
+		queryMode : 'local',
+		name : 'workState'
 	}, {
 		xtype : 'customcombo',
 		fieldLabel : 'Project Category',
 		anchor : '30%',
+		valueField : 'value',
+		displayField : 'value',
+		queryMode : 'local',
+		forceSelection : true,
+		// listConfig : {
+		// minWidth : 250
+		// },
 		bind : {
 			store : '{projectCategoryList}'
 		},
-		name : 'Category'
+		name : 'projectCategory'
 	}, {
 		xtype : 'customcombo',
 		fieldLabel : 'Work Zone',
@@ -83,10 +110,16 @@ Ext.define('CapsPay.view.rules.otruleassignment.OTRuleAssignmentForm', {
 		xtype : 'customcombo',
 		fieldLabel : 'Prod',
 		anchor : '30%',
+		valueField : 'prodValue',
+		displayField : 'prodValue',
+		queryMode : 'local',
+		// listConfig : {
+		// minWidth : 200
+		// },
 		bind : {
 			store : '{prodList}'
 		},
-		name : 'Prod'
+		name : 'prod'
 	}, {
 		xtype : 'customcombo',
 		fieldLabel : 'Holiday',
@@ -94,7 +127,15 @@ Ext.define('CapsPay.view.rules.otruleassignment.OTRuleAssignmentForm', {
 		bind : {
 			store : '{holidayList}'
 		},
-		name : 'HolidayCode'
+		listConfig : {
+			minWidth : 300
+		},
+		queryMode : 'local',
+		forceSelection : true,
+		valueField : 'holidayCode',
+		displayField : 'holidayCode',
+		reference : 'holidayNameCmb',
+		name : 'HolidayCode',
 	}, {
 		xtype : 'numberfield',
 		fieldLabel : 'Number of Days Worked',
@@ -130,9 +171,74 @@ Ext.define('CapsPay.view.rules.otruleassignment.OTRuleAssignmentForm', {
 		xtype : 'customcombo',
 		fieldLabel : 'Day Number',
 		anchor : '40%',
+		valueField : 'dayNumber',
+		displayField : 'description',
+		queryMode : 'local',
+		forceSelection : true,
+		// listConfig : {
+		// minWidth : 300
+		// },
 		bind : {
 			store : '{dayNumberList}'
 		},
-		name : 'DayNumber'
+		name : 'dayNumber'
+	}, {
+		xtype : 'customcombo',
+		fieldLabel : 'Day of Week',
+		anchor : '40%',
+		valueField : 'dayOfWeek',
+		displayField : 'dayOfWeekDescription',
+		queryMode : 'local',
+		forceSelection : true,
+		// listConfig : {
+		// minWidth : 200
+		// },
+		bind : {
+			store : '{dayOfWeekComboList}'
+		},
+		name : 'dayOfWeek'
+	}, {
+		xtype : 'customcombo',
+		fieldLabel : 'Rule Name',
+		anchor : '40%',
+		valueField : 'id',
+		displayField : 'ruleName',
+		queryMode : 'local',
+		forceSelection : true,
+		bind : {
+			store : '{otRulesComboList}'
+		},
+		listConfig : {
+			minWidth : 400
+		},
+		name : 'ruleName'
+	}, {
+		xtype : 'container',
+		layout : 'hbox',
+		padding : '5 5 0 0',
+		// anchor : '80%',
+		items : [ {
+			xtype : 'displayfield',
+			fieldLabel : 'Last updated By'
+		}, {
+			xtype : 'tbspacer',
+			width : 5
+		}, {
+			xtype : 'displayfield',
+			name : 'updateUser'
+		}, {
+			xtype : 'tbspacer',
+			width : 50
+		}, {
+			xtype : 'label',
+			text : ' @ '
+		}, {
+			xtype : 'tbspacer',
+			width : 5
+		}, {
+			xtype : 'displayfield',
+			fieldLabel : '',
+			name : 'updateDatetime'
+		} ]
 	} ]
 });

@@ -99,48 +99,48 @@ Ext.define('CapsPay.view.rules.fringeruleassignment.FringeRuleAssignmentForm',
 						fieldLabel : 'Budget',
 						anchor : '40%',
 						maxWidth : 160,
-						valueField : 'budget',
-						displayField : 'budget',
-						reference : 'budgetCmb',
+						valueField : 'value',
+						displayField : 'value',
 						queryMode : 'local',
-						listConfig : {
-							minWidth : 300
+						forceSelection : true,
+						bind : {
+							store : '{budgetList}'
 						},
-						/*bind : {
-							store : '{}'
-						},*/
+//						listConfig : {
+//							minWidth : 200
+//						},
 						name : 'budget'
 					}, {
 						xtype : 'combo',
 						fieldLabel : 'Special Rule',
 						anchor : '40%',
 						maxWidth : 160,
-						valueField : 'projectSpecialRule',
-						displayField : 'projectSpecialRule',
-						reference : 'projectSpecialRuleCmb',
+						valueField : 'value',
+						displayField : 'value',
 						queryMode : 'local',
+						forceSelection : true,
 						listConfig : {
-							minWidth : 300
+							minWidth : 250
 						},
-						/*bind : {
-							store : '{}'
-						},*/
+						bind : {
+							store : '{specialRuleList}'
+						},
 						name : 'projectSpecialRule'
 					}, {
 						xtype : 'combo',
 						fieldLabel : 'Project Category',
 						anchor : '40%',
 						maxWidth : 160,
-						valueField : 'projectCategory',
-						displayField : 'projectCategory',
-						reference : 'projectCategoryCmb',
+						valueField : 'value',
+						displayField : 'value',
 						queryMode : 'local',
-						listConfig : {
-							minWidth : 300
+						forceSelection : true,
+//						listConfig : {
+//							minWidth : 250
+//						},
+						bind : {
+							store : '{projectCategoryList}'
 						},
-						/*bind : {
-							store : '{}'
-						},*/
 						name : 'projectCategory'
 					}, {
 						xtype : 'combo',
@@ -163,16 +163,15 @@ Ext.define('CapsPay.view.rules.fringeruleassignment.FringeRuleAssignmentForm',
 						fieldLabel : 'Prod',
 						anchor : '40%',
 						maxWidth : 160,
-						valueField : 'prod',
-						displayField : 'prod',
-						reference : 'prodCmb',
+						valueField : 'prodValue',
+						displayField : 'prodValue',
 						queryMode : 'local',
-						listConfig : {
-							minWidth : 300
+//						listConfig : {
+//							minWidth : 200
+//						},
+						bind : {
+							store : '{prodList}'
 						},
-						/*bind : {
-							store : '{}'
-						},*/
 						name : 'prod'
 					} ]
 				}, {
@@ -230,15 +229,15 @@ Ext.define('CapsPay.view.rules.fringeruleassignment.FringeRuleAssignmentForm',
 				width : '40%',
 				maxWidth : 300,
 				valueField : 'dayNumber',
-				displayField : 'dayNumber',
-				reference : 'dayNumberCmb',
+			    displayField : 'description',
 				queryMode : 'local',
-				listConfig : {
-					minWidth : 300
-				},
-				/*bind : {
-					store : '{}'
-				},*/
+				forceSelection : true,
+//				listConfig : {
+//					minWidth : 300
+//				},
+				bind : {
+					store : '{dayNumberList}'
+			    },
 				name : 'dayNumber'
 			}, {
 				xtype : 'combo',
@@ -246,15 +245,15 @@ Ext.define('CapsPay.view.rules.fringeruleassignment.FringeRuleAssignmentForm',
 				width : '40%',
 				maxWidth : 300,
 				valueField : 'dayOfWeek',
-				displayField : 'dayOfWeek',
-				reference : 'dayOfWeekCmb',
+				displayField : 'dayOfWeekDescription',
 				queryMode : 'local',
-				listConfig : {
-					minWidth : 300
+				forceSelection : true,
+//				listConfig : {
+//					minWidth : 200
+//				},
+				bind : {
+					store : '{dayOfWeekList}'
 				},
-				/*bind : {
-					store : '{}'
-				},*/
 				name : 'dayOfWeek'
 			}, {
 				xtype : 'combo',

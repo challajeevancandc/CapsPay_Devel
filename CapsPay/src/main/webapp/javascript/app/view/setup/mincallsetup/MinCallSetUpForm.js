@@ -77,9 +77,9 @@ Ext.define('CapsPay.view.setup.mincallsetup.MinCallSetUpForm', {
 		bind : {
 			store : '{budgetList}'
 		},
-		listConfig : {
-			minWidth : 200
-		},
+//		listConfig : {
+//			minWidth : 200
+//		},
 		name : 'budget'
 	}, {
 		xtype : 'combo',
@@ -104,9 +104,9 @@ Ext.define('CapsPay.view.setup.mincallsetup.MinCallSetUpForm', {
 		queryMode : 'local',
 		forceSelection : true,
 		maxWidth : 400,
-		listConfig : {
-			minWidth : 250
-		},
+//		listConfig : {
+//			minWidth : 250
+//		},
 		bind : {
 			store : '{projectCategoryList}'
 		},
@@ -132,9 +132,9 @@ Ext.define('CapsPay.view.setup.mincallsetup.MinCallSetUpForm', {
 		displayField : 'prodValue',
 		queryMode : 'local',
 		maxWidth : 400,
-		listConfig : {
-			minWidth : 200
-		},
+//		listConfig : {
+//			minWidth : 200
+//		},
 		bind : {
 			store : '{prodList}'
 		},
@@ -161,9 +161,9 @@ Ext.define('CapsPay.view.setup.mincallsetup.MinCallSetUpForm', {
 		queryMode : 'local',
 		forceSelection : true,
 		maxWidth : 400,
-		listConfig : {
-			minWidth : 300
-		},
+//		listConfig : {
+//			minWidth : 300
+//		},
 		name : 'dayNumber'
 	}, {
 		xtype : 'combo',
@@ -173,9 +173,9 @@ Ext.define('CapsPay.view.setup.mincallsetup.MinCallSetUpForm', {
 		queryMode : 'local',
 		forceSelection : true,
 		maxWidth : 400,
-		listConfig : {
-			minWidth : 200
-		},
+//		listConfig : {
+//			minWidth : 200
+//		},
 		bind : {
 			store : '{dayOfWeekList}'
 		},

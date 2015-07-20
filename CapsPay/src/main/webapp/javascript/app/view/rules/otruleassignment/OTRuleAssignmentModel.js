@@ -20,81 +20,105 @@ Ext.define('CapsPay.view.rules.otruleassignment.OTRuleAssignmentModel', {
 		            }
 		        }
 		},
+		
+		// Budget combo list from lookup by BUDGET
+		budgetList : {
+			model : 'CapsPay.model.ComboModel',
+			autoLoad : true,
+			proxy : {
+				type : 'ajax',
+				url : 'commonController/getContractTypeList',
+				extraParams : {
+					filterByParam : 'BUDGET'
+				},
+				reader : {
+					type : 'json',
+					rootProperty : ''
+				}
+			}
+		},
+		// Budget combo list from lookup by PROJECT-SPECIAL-RULE
+		specialRuleList : {
+			model : 'CapsPay.model.ComboModel',
+			autoLoad : true,
+			proxy : {
+				type : 'ajax',
+				url : 'commonController/getContractTypeList',
+				extraParams : {
+					filterByParam : 'PROJECT-SPECIAL-RULE'
+				},
+				reader : {
+					type : 'json',
+					rootProperty : ''
+				}
+			}
+		},
+		// Budget combo list from lookup by PROJECT-CATEGORY
+		projectCategoryList : {
+			model : 'CapsPay.model.ComboModel',
+			autoLoad : true,
+			proxy : {
+				type : 'ajax',
+				url : 'commonController/getContractTypeList',
+				extraParams : {
+					filterByParam : 'PROJECT-CATEGORY'
+				},
+				reader : {
+					type : 'json',
+					rootProperty : ''
+				}
+			}
+		},
+		// OTRules combo list
+		otRulesComboList : {
+			model : 'CapsPay.model.rules.OTRules',
+			autoLoad : true,
+			proxy : {
+				type : 'ajax',
+				url : 'otRulesController/getOTRulesComboList',
+				reader : {
+					type : 'json',
+					rootProperty : ''
+				}
+			}
+		},
+		
 		unionLocalList:{
-			model:'CapsPay.model.rules.OTRules',
+			fields : [ 'id', 'value' ],
 			data:[
 			      {"id":"1","value":"100-600E"}
 			      ]
 		},
 		scheduleList:{
-			model:'CapsPay.model.rules.OTRules',
+			fields : [ 'id', 'value' ],
 			data:[
 			      {"id":"1","value":"default"}
 			      ]
 		},
 		occCodeList:{
-			model:'CapsPay.model.rules.OTRules',
+			fields : [ 'id', 'value' ],
 			data:[
 			      {"id":"1","value":"AC1 - 1ST ASST CAMERA"},
 			      {"id":"2","value":"AC2 - 2ND ASST CAMERA"}
 			      ]
 		},
-		budgetList:{
-			model:'CapsPay.model.rules.OTRules',
-			data:[
-			      {"id":"1","value":"EXTREMELY LOW"},
-			      {"id":"2","value":"LOW 1.5 - 4.0"},
-			      {"id":"3","value":"LOW 4.0 - 6.9"}
-			      ]
-		},
-		specialRuleList:{
-			model:'CapsPay.model.rules.OTRules',
-			data:[
-			      {"id":"1","value":"1.5X AFTER 12"},
-			      {"id":"2","value":"1.5X AFTER 5 FOR PA"},
-			      {"id":"3","value":"1.5X AFTER 6"}
-			      ]
-		},
 		workStateList:{
-			model:'CapsPay.model.rules.OTRules',
+			fields : [ 'id', 'value' ],
 			data:[
 			      {"id":"1","value":"CA"},
 			      {"id":"2","value":"AL"}
 			      ]
 		},
-		projectCategoryList:{
-			model:'CapsPay.model.rules.OTRules',
-			data:[
-					{"id":"1","value":"COMMERCIAL"},
-					{"id":"2","value":"EXTRAS"}
-			      ]
-		},
 		workZoneList:{
-			model:'CapsPay.model.rules.OTRules',
+			fields : [ 'id', 'value' ],
 			data:[
 			      {"id":"1","value":"Studio"},
 			      {"id":"2","value":"Distant"},
 			      {"id":"3","value":"Drive-to"}
 			      ]
 		},
-		prodList:{
-			model:'CapsPay.model.rules.OTRules',
-			data:[
-			      {"id":"1","value":"On"},
-			      {"id":"2","value":"Off"}
-			      ]
-		},
-		holidayList:{
-			model:'CapsPay.model.rules.OTRules',
-			data:[
-			      {"id":"1","value":"Any"},
-			      {"id":"2","value":"New Years Day"},
-			      {"id":"3","value":"Actual New Yr's Day"},
-			      {"id":"4","value":"Lincoln's Birthday"}
-			      ]
-		},
 		dayTypeList:{
-			model:'CapsPay.model.rules.OTRules',
+			fields : [ 'id', 'value' ],
 			data:[
 			      {"id":"1","value":"Cancellation"},
 			      {"id":"2","value":"Cancellation AOG"},
@@ -102,17 +126,37 @@ Ext.define('CapsPay.view.rules.otruleassignment.OTRuleAssignmentModel', {
 			      {"id":"4","value":"Interview"}
 			      ]
 		},
-		dayNumberList:{
-			model:'CapsPay.model.rules.OTRules',
-			data:[
-			      {"id":"1","value":"Days 1 - 5"},
-			      {"id":"2","value":"Day 5"},
-			      {"id":"3","value":"Day 6"},
-			      {"id":"4","value":"Day 7"}
-			      ]
+		
+		// for Day Number Combo list
+		dayOfWeekComboList : {
+			fields : [ 'dayOfWeek', 'dayOfWeekDescription' ],
+			data : [ {
+				"dayOfWeek" : "1",
+				"dayOfWeekDescription" : "Sunday"
+			}, {
+				"dayOfWeek" : "2",
+				"dayOfWeekDescription" : "Monday"
+			}, {
+				"dayOfWeek" : "3",
+				"dayOfWeekDescription" : "Tuesday"
+			}, {
+				"dayOfWeek" : "4",
+				"dayOfWeekDescription" : "Wednesday"
+			}, {
+				"dayOfWeek" : "5",
+				"dayOfWeekDescription" : "Thrusday"
+			}, {
+				"dayOfWeek" : "6",
+				"dayOfWeekDescription" : "Friday"
+			}, {
+				"dayOfWeek" : "7",
+				"dayOfWeekDescription" : "Saturday"
+			}
+			// ...
+			]
 		},
 		contractList:{
-			model:'CapsPay.model.rules.OTRules',
+			fields : [ 'id', 'value' ],
 			remoteFilter:false,
 			data:[
 			      {"id":"1","value":"ULTRA LOW BUDGET AGREEMENT"},

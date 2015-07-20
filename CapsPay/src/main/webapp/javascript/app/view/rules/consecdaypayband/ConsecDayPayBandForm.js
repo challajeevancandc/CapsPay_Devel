@@ -10,6 +10,7 @@ Ext.define('CapsPay.view.rules.consecdaypayband.ConsecDayPayBandForm', {
 	xtype : 'rules-consecdaypaybandform',
 	bodyPadding : '10 10 10 10',
 	autoScroll : true,
+	isDuplicateBtn:true,
 	layout : {
 		type : 'vbox',
 		align : 'stretch',
@@ -147,23 +148,27 @@ Ext.define('CapsPay.view.rules.consecdaypayband.ConsecDayPayBandForm', {
 			}, {
 				columnWidth : .07,
 				xtype : 'combo',
-				valueField : 'id',
-				displayField : 'value',
+				valueField : 'payCode',
+				displayField : 'payCodeDesc',
 				queryMode : 'local',
+				forceSelection : true,
 				bind : {
-					store : '{dayTypeList}'
+					store : '{payCodeList}'
 				},
-				name:'payCode'
+				listConfig : {
+					minWidth : 500
+				},
+				name : 'payCode'
 			}, {
 				columnWidth : .07,
 				xtype : 'combo',
-				valueField : 'id',
+				valueField : 'value',
 				displayField : 'value',
 				queryMode : 'local',
 				bind : {
-					store : '{longDayPenaltyList}'
+					store : '{payRateSrcList}'
 				},
-				name:'payRateSrc'
+				name : 'payRateSrc'
 			}, {
 				columnWidth : .07,
 				xtype : 'numberfield',
@@ -209,23 +214,27 @@ Ext.define('CapsPay.view.rules.consecdaypayband.ConsecDayPayBandForm', {
 			}, {
 				columnWidth : .07,
 				xtype : 'combo',
-				valueField : 'id',
-				displayField : 'value',
+				valueField : 'payCode',
+				displayField : 'payCodeDesc',
 				queryMode : 'local',
+				forceSelection : true,
 				bind : {
-					store : '{dayTypeList}'
+					store : '{payCodeList}'
 				},
-				name:'payCode'
+				listConfig : {
+					minWidth : 500
+				},
+				name : 'payCode'
 			}, {
 				columnWidth : .07,
 				xtype : 'combo',
-				valueField : 'id',
+				valueField : 'value',
 				displayField : 'value',
 				queryMode : 'local',
 				bind : {
-					store : '{longDayPenaltyList}'
+					store : '{payRateSrcList}'
 				},
-				name:'payRateSrc'
+				name : 'payRateSrc'
 			}, {
 				columnWidth : .07,
 				xtype : 'numberfield',
@@ -270,23 +279,27 @@ Ext.define('CapsPay.view.rules.consecdaypayband.ConsecDayPayBandForm', {
 			}, {
 				columnWidth : .07,
 				xtype : 'combo',
-				valueField : 'id',
-				displayField : 'value',
+				valueField : 'payCode',
+				displayField : 'payCodeDesc',
 				queryMode : 'local',
+				forceSelection : true,
 				bind : {
-					store : '{dayTypeList}'
+					store : '{payCodeList}'
 				},
-				name:'payCode'
+				listConfig : {
+					minWidth : 500
+				},
+				name : 'payCode'
 			}, {
 				columnWidth : .07,
 				xtype : 'combo',
-				valueField : 'id',
+				valueField : 'value',
 				displayField : 'value',
 				queryMode : 'local',
 				bind : {
-					store : '{longDayPenaltyList}'
+					store : '{payRateSrcList}'
 				},
-				name:'payRateSrc'
+				name : 'payRateSrc'
 			}, {
 				columnWidth : .07,
 				xtype : 'numberfield',
@@ -331,23 +344,27 @@ Ext.define('CapsPay.view.rules.consecdaypayband.ConsecDayPayBandForm', {
 			}, {
 				columnWidth : .07,
 				xtype : 'combo',
-				valueField : 'id',
-				displayField : 'value',
+				valueField : 'payCode',
+				displayField : 'payCodeDesc',
 				queryMode : 'local',
+				forceSelection : true,
 				bind : {
-					store : '{dayTypeList}'
+					store : '{payCodeList}'
 				},
-				name:'payCode'
+				listConfig : {
+					minWidth : 500
+				},
+				name : 'payCode'
 			}, {
 				columnWidth : .07,
 				xtype : 'combo',
-				valueField : 'id',
+				valueField : 'value',
 				displayField : 'value',
 				queryMode : 'local',
 				bind : {
-					store : '{longDayPenaltyList}'
+					store : '{payRateSrcList}'
 				},
-				name:'payRateSrc'
+				name : 'payRateSrc'
 			}, {
 				columnWidth : .07,
 				xtype : 'numberfield',
@@ -356,6 +373,35 @@ Ext.define('CapsPay.view.rules.consecdaypayband.ConsecDayPayBandForm', {
 			} ]
 		},
 		/* end of fourth row */
+		{
+			xtype : 'container',
+			layout : 'hbox',
+			padding : '5 5 0 0',
+			// anchor : '80%',
+			items : [ {
+				xtype : 'displayfield',
+				fieldLabel : 'Last updated By'
+			}, {
+				xtype : 'tbspacer',
+				width : 5
+			}, {
+				xtype : 'displayfield',
+				name : 'updateUser'
+			}, {
+				xtype : 'tbspacer',
+				width : 50
+			}, {
+				xtype : 'label',
+				text : ' @ '
+			}, {
+				xtype : 'tbspacer',
+				width : 5
+			}, {
+				xtype : 'displayfield',
+				fieldLabel : '',
+				name : 'updateDatetime'
+			} ]
+		}
 		]
 	}
 

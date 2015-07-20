@@ -10,6 +10,7 @@ Ext.define('CapsPay.view.rules.mprules.MPRulesForm',{
 	xtype:'rules-mprulesform',
 	bodyPadding:'20 0 20 0',
 	autoScroll:true,
+	isDuplicateBtn:true,
 	layout:{
 		type:'vbox',
 		align:'stretch',
@@ -111,7 +112,7 @@ Ext.define('CapsPay.view.rules.mprules.MPRulesForm',{
 	    		          {
 	    		        	  xtype:'customcombo',
 	    		        	  width:50,
-	    		        	  //bind:{store:'{}'},
+	    		        	  bind:{store:'{only1MealList}'},
 	    		        	  name:'MealType'
 	    		          },
 	    		          {
@@ -855,7 +856,36 @@ Ext.define('CapsPay.view.rules.mprules.MPRulesForm',{
 	    		   value:0
 	    	   }
 	    	     ]
-	       }
+	       },
 	       /*end of eight row*/
+	       {
+				xtype : 'container',
+				layout : 'hbox',
+				padding : '5 5 0 0',
+				// anchor : '80%',
+				items : [ {
+					xtype : 'displayfield',
+					fieldLabel : 'Last updated By'
+				}, {
+					xtype : 'tbspacer',
+					width : 5
+				}, {
+					xtype : 'displayfield',
+					name : 'updateUser'
+				}, {
+					xtype : 'tbspacer',
+					width : 50
+				}, {
+					xtype : 'label',
+					text : ' @ '
+				}, {
+					xtype : 'tbspacer',
+					width : 5
+				}, {
+					xtype : 'displayfield',
+					fieldLabel : '',
+					name : 'updateDatetime'
+				} ]
+			}
 	       ]
 });

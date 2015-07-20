@@ -10,6 +10,7 @@ Ext.define('CapsPay.view.rules.otlongdayrule.OTLongDayRuleForm', {
 	xtype : 'rules-otlongdayruleform',
 	bodyPadding : '10 10 10 10',
 	autoScroll : true,
+	isDuplicateBtn : true,
 	layout : {
 		type : 'vbox',
 		align : 'stretch',
@@ -190,7 +191,7 @@ Ext.define('CapsPay.view.rules.otlongdayrule.OTLongDayRuleForm', {
 		}, {
 			columnWidth : .07,
 			xtype : 'combo',
-			valueField : 'id',
+			valueField : 'value',
 			displayField : 'value',
 			queryMode : 'local',
 			bind : {
@@ -199,7 +200,7 @@ Ext.define('CapsPay.view.rules.otlongdayrule.OTLongDayRuleForm', {
 		}, {
 			columnWidth : .07,
 			xtype : 'combo',
-			valueField : 'id',
+			valueField : 'value',
 			displayField : 'value',
 			queryMode : 'local',
 			bind : {
@@ -208,7 +209,7 @@ Ext.define('CapsPay.view.rules.otlongdayrule.OTLongDayRuleForm', {
 		}, {
 			columnWidth : .07,
 			xtype : 'combo',
-			valueField : 'id',
+			valueField : 'value',
 			displayField : 'value',
 			queryMode : 'local',
 			bind : {
@@ -217,7 +218,7 @@ Ext.define('CapsPay.view.rules.otlongdayrule.OTLongDayRuleForm', {
 		}, {
 			columnWidth : .07,
 			xtype : 'combo',
-			valueField : 'id',
+			valueField : 'value',
 			displayField : 'value',
 			queryMode : 'local',
 			bind : {
@@ -226,7 +227,7 @@ Ext.define('CapsPay.view.rules.otlongdayrule.OTLongDayRuleForm', {
 		}, {
 			columnWidth : .07,
 			xtype : 'combo',
-			valueField : 'id',
+			valueField : 'value',
 			displayField : 'value',
 			queryMode : 'local',
 			bind : {
@@ -235,7 +236,7 @@ Ext.define('CapsPay.view.rules.otlongdayrule.OTLongDayRuleForm', {
 		}, {
 			columnWidth : .07,
 			xtype : 'combo',
-			valueField : 'id',
+			valueField : 'value',
 			displayField : 'value',
 			queryMode : 'local',
 			bind : {
@@ -244,7 +245,7 @@ Ext.define('CapsPay.view.rules.otlongdayrule.OTLongDayRuleForm', {
 		}, {
 			columnWidth : .07,
 			xtype : 'combo',
-			valueField : 'id',
+			valueField : 'value',
 			displayField : 'value',
 			queryMode : 'local',
 			bind : {
@@ -253,7 +254,7 @@ Ext.define('CapsPay.view.rules.otlongdayrule.OTLongDayRuleForm', {
 		}, {
 			columnWidth : .07,
 			xtype : 'combo',
-			valueField : 'id',
+			valueField : 'value',
 			displayField : 'value',
 			queryMode : 'local',
 			bind : {
@@ -293,7 +294,7 @@ Ext.define('CapsPay.view.rules.otlongdayrule.OTLongDayRuleForm', {
 		}, {
 			columnWidth : .07,
 			xtype : 'combo',
-			valueField : 'id',
+			valueField : 'value',
 			displayField : 'value',
 			queryMode : 'local',
 			bind : {
@@ -302,7 +303,7 @@ Ext.define('CapsPay.view.rules.otlongdayrule.OTLongDayRuleForm', {
 		}, {
 			columnWidth : .07,
 			xtype : 'combo',
-			valueField : 'id',
+			valueField : 'value',
 			displayField : 'value',
 			queryMode : 'local',
 			bind : {
@@ -311,7 +312,7 @@ Ext.define('CapsPay.view.rules.otlongdayrule.OTLongDayRuleForm', {
 		}, {
 			columnWidth : .07,
 			xtype : 'combo',
-			valueField : 'id',
+			valueField : 'value',
 			displayField : 'value',
 			queryMode : 'local',
 			bind : {
@@ -320,7 +321,7 @@ Ext.define('CapsPay.view.rules.otlongdayrule.OTLongDayRuleForm', {
 		}, {
 			columnWidth : .07,
 			xtype : 'combo',
-			valueField : 'id',
+			valueField : 'value',
 			displayField : 'value',
 			queryMode : 'local',
 			bind : {
@@ -329,7 +330,7 @@ Ext.define('CapsPay.view.rules.otlongdayrule.OTLongDayRuleForm', {
 		}, {
 			columnWidth : .07,
 			xtype : 'combo',
-			valueField : 'id',
+			valueField : 'value',
 			displayField : 'value',
 			queryMode : 'local',
 			bind : {
@@ -338,7 +339,7 @@ Ext.define('CapsPay.view.rules.otlongdayrule.OTLongDayRuleForm', {
 		}, {
 			columnWidth : .07,
 			xtype : 'combo',
-			valueField : 'id',
+			valueField : 'value',
 			displayField : 'value',
 			queryMode : 'local',
 			bind : {
@@ -347,7 +348,7 @@ Ext.define('CapsPay.view.rules.otlongdayrule.OTLongDayRuleForm', {
 		}, {
 			columnWidth : .07,
 			xtype : 'combo',
-			valueField : 'id',
+			valueField : 'value',
 			displayField : 'value',
 			queryMode : 'local',
 			bind : {
@@ -356,7 +357,7 @@ Ext.define('CapsPay.view.rules.otlongdayrule.OTLongDayRuleForm', {
 		}, {
 			columnWidth : .07,
 			xtype : 'combo',
-			valueField : 'id',
+			valueField : 'value',
 			displayField : 'value',
 			queryMode : 'local',
 			bind : {
@@ -395,7 +396,7 @@ Ext.define('CapsPay.view.rules.otlongdayrule.OTLongDayRuleForm', {
 		}, {
 			columnWidth : .07,
 			xtype : 'combo',
-			valueField : 'id',
+			valueField : 'value',
 			displayField : 'value',
 			queryMode : 'local',
 			bind : {
@@ -404,7 +405,7 @@ Ext.define('CapsPay.view.rules.otlongdayrule.OTLongDayRuleForm', {
 		}, {
 			columnWidth : .07,
 			xtype : 'combo',
-			valueField : 'id',
+			valueField : 'value',
 			displayField : 'value',
 			queryMode : 'local',
 			bind : {
@@ -413,7 +414,7 @@ Ext.define('CapsPay.view.rules.otlongdayrule.OTLongDayRuleForm', {
 		}, {
 			columnWidth : .07,
 			xtype : 'combo',
-			valueField : 'id',
+			valueField : 'value',
 			displayField : 'value',
 			queryMode : 'local',
 			bind : {
@@ -422,7 +423,7 @@ Ext.define('CapsPay.view.rules.otlongdayrule.OTLongDayRuleForm', {
 		}, {
 			columnWidth : .07,
 			xtype : 'combo',
-			valueField : 'id',
+			valueField : 'value',
 			displayField : 'value',
 			queryMode : 'local',
 			bind : {
@@ -431,7 +432,7 @@ Ext.define('CapsPay.view.rules.otlongdayrule.OTLongDayRuleForm', {
 		}, {
 			columnWidth : .07,
 			xtype : 'combo',
-			valueField : 'id',
+			valueField : 'value',
 			displayField : 'value',
 			queryMode : 'local',
 			bind : {
@@ -440,7 +441,7 @@ Ext.define('CapsPay.view.rules.otlongdayrule.OTLongDayRuleForm', {
 		}, {
 			columnWidth : .07,
 			xtype : 'combo',
-			valueField : 'id',
+			valueField : 'value',
 			displayField : 'value',
 			queryMode : 'local',
 			bind : {
@@ -449,7 +450,7 @@ Ext.define('CapsPay.view.rules.otlongdayrule.OTLongDayRuleForm', {
 		}, {
 			columnWidth : .07,
 			xtype : 'combo',
-			valueField : 'id',
+			valueField : 'value',
 			displayField : 'value',
 			queryMode : 'local',
 			bind : {
@@ -458,7 +459,7 @@ Ext.define('CapsPay.view.rules.otlongdayrule.OTLongDayRuleForm', {
 		}, {
 			columnWidth : .07,
 			xtype : 'combo',
-			valueField : 'id',
+			valueField : 'value',
 			displayField : 'value',
 			queryMode : 'local',
 			bind : {
@@ -467,8 +468,36 @@ Ext.define('CapsPay.view.rules.otlongdayrule.OTLongDayRuleForm', {
 		}
 
 		]
-	}
+	},
 	/* end of fourth row */
-	]
+	{
+		xtype : 'container',
+		layout : 'hbox',
+		padding : '5 5 0 0',
+		// anchor : '80%',
+		items : [ {
+			xtype : 'displayfield',
+			fieldLabel : 'Last updated By'
+		}, {
+			xtype : 'tbspacer',
+			width : 5
+		}, {
+			xtype : 'displayfield',
+			name : 'updateUser'
+		}, {
+			xtype : 'tbspacer',
+			width : 50
+		}, {
+			xtype : 'label',
+			text : ' @ '
+		}, {
+			xtype : 'tbspacer',
+			width : 5
+		}, {
+			xtype : 'displayfield',
+			fieldLabel : '',
+			name : 'updateDatetime'
+		} ]
+	} ]
 
 });

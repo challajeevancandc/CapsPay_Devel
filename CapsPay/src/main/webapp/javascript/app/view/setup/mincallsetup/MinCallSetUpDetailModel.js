@@ -129,18 +129,6 @@ Ext.define('CapsPay.view.setup.mincallsetup.MinCallSetUpDetailModel', {
 					rootProperty : ''
 				}
 			}
-		},
-		
-		//for Day Number Combo list
-		dayOfWeekList:{
-			fields: ['dayOfWeek', 'dayOfWeekDescription'],
-		    data : [
-		        {"dayOfWeek":"6", "dayOfWeekDescription":"Friday"},
-		        {"dayOfWeek":"7", "dayOfWeekDescription":"Saturday"},
-		        {"dayOfWeek":"1", "dayOfWeekDescription":"Sunday"},
-		        {"dayOfWeek":"H", "dayOfWeekDescription":"Holiday"}
-		        //...
-		    ]
 		}
 
 	}

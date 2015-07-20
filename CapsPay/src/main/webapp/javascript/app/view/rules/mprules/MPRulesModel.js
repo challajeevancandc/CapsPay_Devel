@@ -21,7 +21,7 @@ Ext.define('CapsPay.view.rules.mprules.MPRulesModel', {
 		        }
 		},
 		intervalsList:{
-			model:'CapsPay.model.rules.MPRules',
+			fields : [ 'id', 'value' ],
 			data:[
 			      {"id":"1","value":"F"},
 			      {"id":"2","value":"PR"},
@@ -33,6 +33,13 @@ Ext.define('CapsPay.view.rules.mprules.MPRulesModel', {
 			      {"id":"8","value":"PAY2X"},
 			      {"id":"9","value":"PAY3X"}
 			      ]
+		},
+		only1MealList:{
+			fields : [ 'id', 'value' ],
+			data:[
+			      {"id":"1","value":"MC"},
+			      {"id":"2","value":"NS"}
+			        ]
 		}
 		/*declaration end*/
 	}

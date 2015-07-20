@@ -6,12 +6,12 @@
  */
 Ext.define('CapsPay.view.rules.otlongdayrule.OTLongDayRuleModel', {
 	extend : 'Ext.app.ViewModel',
-	requires : [ 'CapsPay.model.rules.OTRules' ],
+	requires : [ 'CapsPay.model.rules.OTLongDayRule' ],
 	alias : 'viewmodel.rules-otlongdayrule-viewmodel',
 	stores : {
 		/* OT Long Day Rules store declaration */
 		otLongDayRuleList : {
-			model : 'CapsPay.model.rules.OTRules',
+			model : 'CapsPay.model.rules.OTLongDayRule',
 			autoLoad : true,
 			proxy : {
 				type : 'ajax',
@@ -24,7 +24,7 @@ Ext.define('CapsPay.view.rules.otlongdayrule.OTLongDayRuleModel', {
 			}
 		},
 		longDayPenaltyList : {
-			model : 'CapsPay.model.rules.OTRules',
+			fields : [ 'id', 'value' ],
 			data : [ {
 				"id" : "1",
 				"value" : "1X"
@@ -49,7 +49,7 @@ Ext.define('CapsPay.view.rules.otlongdayrule.OTLongDayRuleModel', {
 			} ]
 		},
 		dayTypeList : {
-			model : 'CapsPay.model.rules.OTRules',
+			fields : [ 'id', 'value' ],
 			data : [ {
 				"id" : "1",
 				"value" : "Hour"

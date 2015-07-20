@@ -23,6 +23,69 @@ Ext.define('CapsPay.view.rules.mpruleassignment.MPRuleAssignmentModel', {
 				}
 			}
 		},
+
+		// Budget combo list from lookup by BUDGET
+		budgetList : {
+			model : 'CapsPay.model.ComboModel',
+			autoLoad : true,
+			proxy : {
+				type : 'ajax',
+				url : 'commonController/getContractTypeList',
+				extraParams : {
+					filterByParam : 'BUDGET'
+				},
+				reader : {
+					type : 'json',
+					rootProperty : ''
+				}
+			}
+		},
+		// Budget combo list from lookup by PROJECT-SPECIAL-RULE
+		specialRuleList : {
+			model : 'CapsPay.model.ComboModel',
+			autoLoad : true,
+			proxy : {
+				type : 'ajax',
+				url : 'commonController/getContractTypeList',
+				extraParams : {
+					filterByParam : 'PROJECT-SPECIAL-RULE'
+				},
+				reader : {
+					type : 'json',
+					rootProperty : ''
+				}
+			}
+		},
+		// Budget combo list from lookup by PROJECT-CATEGORY
+		projectCategoryList : {
+			model : 'CapsPay.model.ComboModel',
+			autoLoad : true,
+			proxy : {
+				type : 'ajax',
+				url : 'commonController/getContractTypeList',
+				extraParams : {
+					filterByParam : 'PROJECT-CATEGORY'
+				},
+				reader : {
+					type : 'json',
+					rootProperty : ''
+				}
+			}
+		},
+		// MPRules combo list
+		mpRulesComboList : {
+			model : 'CapsPay.model.rules.MPRules',
+			autoLoad : true,
+			proxy : {
+				type : 'ajax',
+				url : 'mpRulesController/getMPRulesComboList',
+				reader : {
+					type : 'json',
+					rootProperty : ''
+				}
+			}
+		},
+
 		unionLocalList : {
 			model : 'CapsPay.model.rules.MPRules',
 			data : [ {
@@ -47,32 +110,6 @@ Ext.define('CapsPay.view.rules.mpruleassignment.MPRuleAssignmentModel', {
 				"value" : "AC2 - 2ND ASST CAMERA"
 			} ]
 		},
-		budgetList : {
-			model : 'CapsPay.model.rules.MPRules',
-			data : [ {
-				"id" : "1",
-				"value" : "EXTREMELY LOW"
-			}, {
-				"id" : "2",
-				"value" : "LOW 1.5 - 4.0"
-			}, {
-				"id" : "3",
-				"value" : "LOW 4.0 - 6.9"
-			} ]
-		},
-		specialRuleList : {
-			model : 'CapsPay.model.rules.MPRules',
-			data : [ {
-				"id" : "1",
-				"value" : "1.5X AFTER 12"
-			}, {
-				"id" : "2",
-				"value" : "1.5X AFTER 5 FOR PA"
-			}, {
-				"id" : "3",
-				"value" : "1.5X AFTER 6"
-			} ]
-		},
 		workStateList : {
 			model : 'CapsPay.model.rules.MPRules',
 			data : [ {
@@ -81,16 +118,6 @@ Ext.define('CapsPay.view.rules.mpruleassignment.MPRuleAssignmentModel', {
 			}, {
 				"id" : "2",
 				"value" : "AL"
-			} ]
-		},
-		projectCategoryList : {
-			model : 'CapsPay.model.rules.MPRules',
-			data : [ {
-				"id" : "1",
-				"value" : "COMMERCIAL"
-			}, {
-				"id" : "2",
-				"value" : "EXTRAS"
 			} ]
 		},
 		workZoneList : {
@@ -104,16 +131,6 @@ Ext.define('CapsPay.view.rules.mpruleassignment.MPRuleAssignmentModel', {
 			}, {
 				"id" : "3",
 				"value" : "Drive-to"
-			} ]
-		},
-		prodList : {
-			model : 'CapsPay.model.rules.MPRules',
-			data : [ {
-				"id" : "1",
-				"value" : "On"
-			}, {
-				"id" : "2",
-				"value" : "Off"
 			} ]
 		},
 		mealPenaltyRulesList : {

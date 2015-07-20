@@ -11,6 +11,7 @@ Ext.define('CapsPay.view.rules.otrules.OTRulesForm', {
 	xtype : 'rules-otrulesform',
 	bodyPadding : '20 0 20 0',
 	autoScroll : true,
+	isDuplicateBtn : true,
 	layout : {
 		type : 'vbox',
 		align : 'stretch',
@@ -133,7 +134,16 @@ Ext.define('CapsPay.view.rules.otrules.OTRulesForm', {
 			xtype : 'combo',
 			fieldLabel : 'Rule Calc Method',
 			labelWidth : 110,
-			name : 'RuleCalcMethod'
+			valueField : 'ruleCalcValue',
+			displayField : 'ruleCalcValue',
+			queryMode : 'local',
+			// listConfig : {
+			// minWidth : 200
+			// },
+			bind : {
+				store : '{ruleCalcList}'
+			},
+			name : 'ruleCalc'
 		}, {
 			columnWidth : .20,
 			xtype : 'customtextfield',
@@ -145,13 +155,31 @@ Ext.define('CapsPay.view.rules.otrules.OTRulesForm', {
 			xtype : 'combo',
 			labelWidth : 150,
 			fieldLabel : 'Week-total Calc Method',
-			name : 'WeektotalCalcMethod'
+			valueField : 'weekTotalValue',
+			displayField : 'weekTotalValue',
+			queryMode : 'local',
+			// listConfig : {
+			// minWidth : 200
+			// },
+			bind : {
+				store : '{weekTotalList}'
+			},
+			name : 'weekTotal'
 		}, {
 			columnWidth : .22,
 			xtype : 'combo',
 			labelWidth : 150,
 			fieldLabel : 'Days to Count for Work',
-			name : 'DaystoCountforWork'
+			valueField : 'daysToCountValue',
+			displayField : 'daysToCountValue',
+			queryMode : 'local',
+			// listConfig : {
+			// minWidth : 200
+			// },
+			bind : {
+				store : '{daysToCountList}'
+			},
+			name : 'daysToCount'
 		} ]
 	},
 
@@ -173,7 +201,16 @@ Ext.define('CapsPay.view.rules.otrules.OTRulesForm', {
 			xtype : 'combo',
 			fieldLabel : 'Long Day Rule',
 			labelWidth : 110,
-			name : 'LongDayRule'
+			valueField : 'id',
+			displayField : 'longDayName',
+			queryMode : 'local',
+			listConfig : {
+				minWidth : 300
+			},
+			bind : {
+				store : '{otLongDayRulesList}'
+			},
+			name : 'longDayName'
 		}, {
 			columnWidth : .12,
 			xtype : 'checkbox',
@@ -785,7 +822,35 @@ Ext.define('CapsPay.view.rules.otrules.OTRulesForm', {
 			hideTrigger : true,
 			value : '0.0000'
 		} ]
-	}
+	},
 	/* end of eight row */
-	]
+	{
+		xtype : 'container',
+		layout : 'hbox',
+		padding : '5 5 0 0',
+		// anchor : '80%',
+		items : [ {
+			xtype : 'displayfield',
+			fieldLabel : 'Last updated By'
+		}, {
+			xtype : 'tbspacer',
+			width : 5
+		}, {
+			xtype : 'displayfield',
+			name : 'updateUser'
+		}, {
+			xtype : 'tbspacer',
+			width : 50
+		}, {
+			xtype : 'label',
+			text : ' @ '
+		}, {
+			xtype : 'tbspacer',
+			width : 5
+		}, {
+			xtype : 'displayfield',
+			fieldLabel : '',
+			name : 'updateDatetime'
+		} ]
+	} ]
 });

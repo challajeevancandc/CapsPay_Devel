@@ -4,7 +4,9 @@
  * @author svangara
  * 
  */
-Ext.define('CapsPay.view.rules.restviolationruleassignment.RestViolationRuleAssignmentModel',
+Ext
+		.define(
+				'CapsPay.view.rules.restviolationruleassignment.RestViolationRuleAssignmentModel',
 				{
 					extend : 'Ext.app.ViewModel',
 					requires : [ 'CapsPay.model.rules.RestViolationRuleAssignment' ],
@@ -18,6 +20,55 @@ Ext.define('CapsPay.view.rules.restviolationruleassignment.RestViolationRuleAssi
 							proxy : {
 								type : 'ajax',
 								url : '',
+								reader : {
+									type : 'json',
+									rootProperty : ''
+								}
+							}
+						},
+
+						// Budget combo list from lookup by BUDGET
+						budgetList : {
+							model : 'CapsPay.model.ComboModel',
+							autoLoad : true,
+							proxy : {
+								type : 'ajax',
+								url : 'commonController/getContractTypeList',
+								extraParams : {
+									filterByParam : 'BUDGET'
+								},
+								reader : {
+									type : 'json',
+									rootProperty : ''
+								}
+							}
+						},
+						// Budget combo list from lookup by PROJECT-SPECIAL-RULE
+						specialRuleList : {
+							model : 'CapsPay.model.ComboModel',
+							autoLoad : true,
+							proxy : {
+								type : 'ajax',
+								url : 'commonController/getContractTypeList',
+								extraParams : {
+									filterByParam : 'PROJECT-SPECIAL-RULE'
+								},
+								reader : {
+									type : 'json',
+									rootProperty : ''
+								}
+							}
+						},
+						// Budget combo list from lookup by PROJECT-CATEGORY
+						projectCategoryList : {
+							model : 'CapsPay.model.ComboModel',
+							autoLoad : true,
+							proxy : {
+								type : 'ajax',
+								url : 'commonController/getContractTypeList',
+								extraParams : {
+									filterByParam : 'PROJECT-CATEGORY'
+								},
 								reader : {
 									type : 'json',
 									rootProperty : ''

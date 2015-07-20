@@ -10,6 +10,7 @@ Ext.define('CapsPay.view.rules.changeofday.ChangeOfDayForm', {
 	xtype : 'rules-changeofdayform',
 	bodyPadding : '10 10 20 10',
 	autoScroll : true,
+	isDuplicateBtn:true,
 	layout : {
 		type : 'anchor',
 		align : 'stretch',

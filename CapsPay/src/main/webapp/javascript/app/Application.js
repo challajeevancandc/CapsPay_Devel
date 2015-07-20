@@ -44,9 +44,11 @@ Ext.define('CapsPay.Application', {
               'CapsPay.view.rules.mprules.MPRules',
               'CapsPay.view.rules.mpruleassignment.MPRuleAssignment',
               /*Consec Day Rule view*/
+              'CapsPay.view.rules.consecdayrules.ConsecDayRules',
               'CapsPay.view.rules.consecdaypayband.ConsecDayPayBand',
               'CapsPay.view.rules.consecdayruleassignment.ConsecDayRuleAssignment',
               /*Rest Violation Rule view*/
+              'CapsPay.view.rules.restviolationrules.RestViolationRules',
               'CapsPay.view.rules.restviolationruleassignment.RestViolationRuleAssignment',
               /* Night Premium rules view*/
               'CapsPay.view.rules.nightpremium.NightPremium',
