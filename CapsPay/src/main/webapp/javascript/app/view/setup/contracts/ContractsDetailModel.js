@@ -75,7 +75,7 @@ Ext.define('CapsPay.view.setup.contracts.ContractsDetailModel', {
 		        }
 		},
 		timeRoundingDayMinsList:{
-			model:'CapsPay.model.ComboModel',
+			model:'CapsPay.model.system.LookUpTable',
 			autoLoad: true,
 			proxy: {
 		            type: 'ajax',
@@ -90,7 +90,7 @@ Ext.define('CapsPay.view.setup.contracts.ContractsDetailModel', {
 		        }
 		},
 		otRoundingMinsList:{
-			model:'CapsPay.model.ComboModel',
+			model:'CapsPay.model.system.LookUpTable',
 			autoLoad: true,
 			proxy: {
 		            type: 'ajax',

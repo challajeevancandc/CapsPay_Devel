@@ -29,7 +29,7 @@ Ext
 
 						// Budget combo list from lookup by BUDGET
 						budgetList : {
-							model : 'CapsPay.model.ComboModel',
+							model : 'CapsPay.model.system.LookUpTable',
 							autoLoad : true,
 							proxy : {
 								type : 'ajax',
@@ -45,7 +45,7 @@ Ext
 						},
 						// Budget combo list from lookup by PROJECT-SPECIAL-RULE
 						specialRuleList : {
-							model : 'CapsPay.model.ComboModel',
+							model : 'CapsPay.model.system.LookUpTable',
 							autoLoad : true,
 							proxy : {
 								type : 'ajax',
@@ -61,7 +61,7 @@ Ext
 						},
 						// Budget combo list from lookup by PROJECT-CATEGORY
 						projectCategoryList : {
-							model : 'CapsPay.model.ComboModel',
+							model : 'CapsPay.model.system.LookUpTable',
 							autoLoad : true,
 							proxy : {
 								type : 'ajax',
@@ -69,6 +69,19 @@ Ext
 								extraParams : {
 									filterByParam : 'PROJECT-CATEGORY'
 								},
+								reader : {
+									type : 'json',
+									rootProperty : ''
+								}
+							}
+						},
+						// Rest Violation Rules combo list
+						restViolationRulesComboList : {
+							model : 'CapsPay.model.rules.RestViolationRules',
+							autoLoad : true,
+							proxy : {
+								type : 'ajax',
+								url : 'restViolationRulesController/getRestViolationRulesComboList',
 								reader : {
 									type : 'json',
 									rootProperty : ''

@@ -23,7 +23,7 @@ Ext.define('CapsPay.view.rules.otruleassignment.OTRuleAssignmentModel', {
 		
 		// Budget combo list from lookup by BUDGET
 		budgetList : {
-			model : 'CapsPay.model.ComboModel',
+			model : 'CapsPay.model.system.LookUpTable',
 			autoLoad : true,
 			proxy : {
 				type : 'ajax',
@@ -39,7 +39,7 @@ Ext.define('CapsPay.view.rules.otruleassignment.OTRuleAssignmentModel', {
 		},
 		// Budget combo list from lookup by PROJECT-SPECIAL-RULE
 		specialRuleList : {
-			model : 'CapsPay.model.ComboModel',
+			model : 'CapsPay.model.system.LookUpTable',
 			autoLoad : true,
 			proxy : {
 				type : 'ajax',
@@ -55,7 +55,7 @@ Ext.define('CapsPay.view.rules.otruleassignment.OTRuleAssignmentModel', {
 		},
 		// Budget combo list from lookup by PROJECT-CATEGORY
 		projectCategoryList : {
-			model : 'CapsPay.model.ComboModel',
+			model : 'CapsPay.model.system.LookUpTable',
 			autoLoad : true,
 			proxy : {
 				type : 'ajax',

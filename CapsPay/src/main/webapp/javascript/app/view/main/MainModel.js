@@ -86,7 +86,7 @@ Ext.define('CapsPay.view.main.MainModel', {
 		},
 		// for contract type combo list
 		contractTypeList : {
-			model : 'CapsPay.model.ComboModel',
+			model : 'CapsPay.model.system.LookUpTable',
 			autoLoad : true,
 			proxy : {
 				type : 'ajax',

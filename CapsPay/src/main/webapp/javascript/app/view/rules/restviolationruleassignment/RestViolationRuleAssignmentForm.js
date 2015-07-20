@@ -226,16 +226,16 @@ Ext.define('CapsPay.view.rules.restviolationruleassignment.RestViolationRuleAssi
 								fieldLabel : 'Rest Violation Rule',
 								anchor : '40%',
 								maxWidth : 170,
-								valueField : 'idhgRestViolationRule',
-								displayField : 'idhgRestViolationRule',
-								reference : 'restViolationRuleCmb',
+								valueField : 'id',
+								displayField : 'ruleName',
 								queryMode : 'local',
+								forceSelection : true,
+								bind : {
+									store : '{restViolationRulesComboList}'
+								},
 								listConfig : {
 									minWidth : 300
 								},
-								/*
-								 * bind : { store : '{}' },
-								 */
 								name : 'idhgRestViolationRule'
 							} ]
 						}, {

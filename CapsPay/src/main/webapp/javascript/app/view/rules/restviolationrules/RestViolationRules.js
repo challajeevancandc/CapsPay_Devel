@@ -1,0 +1,84 @@
+/**
+ * Admin's rules - Rest Violation Rules view
+ * 
+ * @author svangara
+ */
+
+Ext.define('CapsPay.view.rules.restviolationrules.RestViolationRules',
+				{
+					extend : 'Ext.container.Container',
+					xtype : 'rules-restviolationrules',
+					title : 'Rest Violation Rules',
+					requires : [
+							'Ext.container.Container',
+							'Ext.grid.filters.Filters',
+							'CapsPay.view.rules.restviolationrules.RestViolationRulesController',
+							'CapsPay.view.rules.restviolationrules.RestViolationRulesModel',
+							'CapsPay.view.rules.restviolationrules.RestViolationRulesForm' ],
+					controller : 'rules-restviolationrules-viewctrl',
+					viewModel : {
+						type : 'rules-restviolationrules-viewmodel'
+					},
+					// added property to get the grid object and form xtype
+					// dynamically
+					gridReference : 'restViolationRulesGrid',
+					formReference : 'restViolationRulesForm',
+					// End
+					layout : {
+						type : 'border',
+						align : 'stretch',
+						pack : 'start'
+					},
+					items : [ {
+						region : 'center',
+						xtype : 'customgrid',
+						reference : 'restViolationRulesGrid',
+						titleText : 'Rest Violation Rules',
+						columns : [ {
+							xtype : 'rownumberer',
+							width : 40
+						}, {
+							text : 'Idhg Rest Violation Rule',
+							hidden : true,
+							minWidth : 100,
+							flex : 1,
+							dataIndex : 'id'
+						}, {
+							text : 'Update Count',
+							minWidth : 200,
+							hidden:true,
+							// flex : 1,
+							dataIndex : 'updateCount'
+						},{
+							text : 'Rule Name',
+							minWidth : 250,
+							// flex : 1,
+							dataIndex : 'ruleName'
+						},{
+							text : 'Description',
+							minWidth : 200,
+							 flex : 1,
+							dataIndex : 'description'
+						}, {
+							text : 'Active',
+							minWidth : 100,
+							// flex : 1,
+							dataIndex : 'isActive'
+						}],
+						bind : {
+							store : '{restViolationRulesList}'
+						},
+						flex : 1
+					}, {
+						xtype : 'rules-restviolationrulesform',
+						region : 'south',
+						url : '',
+						flex : 1,
+						split : true,
+						collapsible : true,
+						hideCollapseTool : true,
+						header : false,
+						isCopyBtn : false,
+						reference : 'restViolationRulesForm'
+					} ]
+				});
