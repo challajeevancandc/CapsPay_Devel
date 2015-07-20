@@ -36,6 +36,9 @@ Ext.define('CapsPay.Application', {
               'CapsPay.view.eor.taxpayments.TaxPaymentDetail',
               /*Client*/
               'CapsPay.view.client.clients.ClientsDetails',
+              'CapsPay.view.client.clientcoordinators.ClientCoordinatorDetail',
+              'CapsPay.view.client.clientprodjobnumber.ClientProdJobNumberDetail',
+              'CapsPay.view.client.clientsalesperson.ClientSalespersonDetail',
               /*OT rules view*/
               'CapsPay.view.rules.otrules.OTRules',
               'CapsPay.view.rules.otlongdayrule.OTLongDayRule',
