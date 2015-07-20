@@ -1,0 +1,129 @@
+package com.capspay.model.rules;
+
+import java.io.Serializable;
+import java.util.Date;
+
+import javax.persistence.Column;
+import javax.persistence.Entity;
+import javax.persistence.GeneratedValue;
+import javax.persistence.GenerationType;
+import javax.persistence.Id;
+import javax.persistence.Table;
+
+/**
+ * model for rules - MpRules
+ * 
+ * @author svangara
+ * 
+ */
+
+@Entity
+@Table(name = "hg_meal_penalty")
+public class MPRules implements Serializable {
+
+	private static final long serialVersionUID = -4350255799729862323L;
+
+	@Id
+	@GeneratedValue(strategy = GenerationType.IDENTITY)
+	@Column(name = "idMeal_penalty")
+	private Long id;
+	
+	@Column(name = "MP_rule_num")
+	private Integer mpRuleNum;
+	
+	@Column(name = "MP_name")
+	private String mpName;
+	
+	@Column(name = "description")
+	private String description;
+
+	@Column(name = "Deleted")
+	private Integer deleted = 0;
+
+	@Column(name = "update_count")
+	private Integer updateCount = 0;
+
+	@Column(name = "update_datetime")
+	private Date updateDatetime = new Date();
+
+	@Column(name = "update_user")
+	private Long updateUser;
+
+	public Long getId() {
+		return id;
+	}
+
+	public void setId(Long id) {
+		this.id = id;
+	}
+
+	public Integer getMpRuleNum() {
+		return mpRuleNum;
+	}
+
+	public void setMpRuleNum(Integer mpRuleNum) {
+		this.mpRuleNum = mpRuleNum;
+	}
+
+	public String getMpName() {
+		return mpName;
+	}
+
+	public void setMpName(String mpName) {
+		this.mpName = mpName;
+	}
+
+	public String getDescription() {
+		return description;
+	}
+
+	public void setDescription(String description) {
+		this.description = description;
+	}
+
+	public Integer getDeleted() {
+		return deleted;
+	}
+
+	public void setDeleted(Integer deleted) {
+		if (deleted == null) {
+			this.deleted = 0;
+		} else {
+			this.deleted = deleted;
+		}
+	}
+
+	public Integer getUpdateCount() {
+		return updateCount;
+	}
+
+	public void setUpdateCount(Integer updateCount) {
+		if (updateCount == null) {
+			this.updateCount = 0;
+		} else {
+			this.updateCount = updateCount + 1;
+		}
+	}
+
+	public Date getUpdateDatetime() {
+		return updateDatetime;
+	}
+
+	public void setUpdateDatetime(Date updateDatetime) {
+		Date today = new Date();
+		if (updateDatetime == null) {
+			this.updateDatetime = today;
+		} else {
+			this.updateDatetime = updateDatetime;
+		}
+	}
+
+	public Long getUpdateUser() {
+		return updateUser;
+	}
+
+	public void setUpdateUser(Long updateUser) {
+		this.updateUser = updateUser;
+	}
+
+}

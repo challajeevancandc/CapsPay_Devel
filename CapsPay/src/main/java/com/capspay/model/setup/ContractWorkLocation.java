@@ -32,13 +32,13 @@ public class ContractWorkLocation implements Serializable {
 	@Column(name = "IDCONTRACT_WORK_LOCATION")
 	private Long id;
 
-	@Column(name = "LOC_CODE")
+//	@Column(name = "LOC_CODE")
 	private String locCode;
 
 	@Column(name = "LOC_NAME")
 	private String locName;
 
-	// @Column(name = "IDLOCATION")
+	 @Column(name = "IDLOCATION")
 	private Integer idLocation;
 
 	@Column(name = "IDCONTRACT")
