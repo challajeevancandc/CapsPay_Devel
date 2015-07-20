@@ -80,21 +80,22 @@ public class BillingSuiDaoImpl implements BillingSuiDao {
 	 * 
 	 * @author svangara
 	 */
-
+	@Override
+	@SuppressWarnings("unchecked")
 	public List<Object[]> getYearBillingSuiComboList(Long ideor, String filterParam) {
 		ArrayList<Object[]> yearArray = new ArrayList<Object[]>();
 		ProjectionList projectionList = Projections.projectionList();
 		projectionList.add(Projections.property("year"));
 		projectionList.add(Projections.property("deleted"));
 		
-		List yearList = this.sessionFactory.getCurrentSession()
+		List<Object[]> yearList = this.sessionFactory.getCurrentSession()
 				.createCriteria(BillingSui.class)
 				.setProjection(Projections.distinct(projectionList))
 				.add(Restrictions.ne("deleted", 1))
 				.add(Restrictions.eq("ideor", ideor))
 				.addOrder(Order.asc("year")).list();
 
-		Iterator it = yearList.iterator();
+		Iterator<Object[]> it = yearList.iterator();
 		while (it.hasNext()) {
 			Object[] yearObj = (Object[]) it.next();
 			yearArray.add(yearObj);
