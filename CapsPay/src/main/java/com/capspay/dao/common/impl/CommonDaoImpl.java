@@ -44,12 +44,12 @@ public class CommonDaoImpl implements CommonDao {
 	 * @author kshahu
 	 */
 
-	@Override
 	@SuppressWarnings("unchecked")
+	@Override
 	public List<Object[]> getContractList(String filterByParam,
 			String orderByParam1, String orderByParam2) {
 		ArrayList<Object[]> contractArray = new ArrayList<Object[]>();
-		List contractList = this.sessionFactory
+		List<Object[]> contractList = this.sessionFactory
 				.getCurrentSession()
 				.createCriteria(Contract.class)
 				.setProjection(
@@ -61,9 +61,9 @@ public class CommonDaoImpl implements CommonDao {
 				.add(Restrictions.ne(filterByParam, 1))
 				.addOrder(Order.asc(orderByParam1))
 				.addOrder(Order.asc(orderByParam2)).list();
-		Iterator i = contractList.iterator();
-		while (i.hasNext()) {
-			Object[] contractObj = (Object[]) i.next();
+		Iterator<Object[]>  it = contractList.iterator();
+		while (it.hasNext()) {
+			Object[] contractObj = (Object[]) it.next();
 			contractArray.add(contractObj);
 		}
 		return contractArray;
@@ -80,7 +80,7 @@ public class CommonDaoImpl implements CommonDao {
 	@SuppressWarnings("unchecked")
 	public List<Object[]> getLookupComboList(String filterParam) {
 		ArrayList<Object[]> lookupArray = new ArrayList<Object[]>();
-		List lookupList = this.sessionFactory
+		List<Object[]> lookupList = this.sessionFactory
 				.getCurrentSession()
 				.createCriteria(Lookup.class)
 				.setProjection(
@@ -93,9 +93,9 @@ public class CommonDaoImpl implements CommonDao {
 				.add(Restrictions.eq("lookupName", filterParam))
 				.addOrder(Order.asc("lookupName")).addOrder(Order.asc("value"))
 				.list();
-		Iterator i = lookupList.iterator();
-		while (i.hasNext()) {
-			Object[] lookupObj = (Object[]) i.next();
+		Iterator<Object[]> it = lookupList.iterator();
+		while (it.hasNext()) {
+			Object[] lookupObj = (Object[]) it.next();
 			lookupArray.add(lookupObj);
 		}
 		return lookupArray;
@@ -111,7 +111,7 @@ public class CommonDaoImpl implements CommonDao {
 	@SuppressWarnings("unchecked")
 	public List<Object[]> getHireLocationList(String filterParam) {
 		ArrayList<Object[]> hireLocationArray = new ArrayList<Object[]>();
-		List hireLocationList = this.sessionFactory
+		List<Object[]> hireLocationList = this.sessionFactory
 				.getCurrentSession()
 				.createCriteria(HireLocation.class)
 				.setProjection(
@@ -122,9 +122,9 @@ public class CommonDaoImpl implements CommonDao {
 				.add(Restrictions.ne("deleted", 1))
 				.addOrder(Order.asc("hireLocationName"))
 				.addOrder(Order.asc("hireLocationCode")).list();
-		Iterator i = hireLocationList.iterator();
-		while (i.hasNext()) {
-			Object[] hireLocationObj = (Object[]) i.next();
+		Iterator<Object[]> it = hireLocationList.iterator();
+		while (it.hasNext()) {
+			Object[] hireLocationObj = (Object[]) it.next();
 			hireLocationArray.add(hireLocationObj);
 		}
 		return hireLocationArray;
@@ -140,7 +140,7 @@ public class CommonDaoImpl implements CommonDao {
 	@SuppressWarnings("unchecked")
 	public List<Object[]> getCountryList(String filterParam) {
 		ArrayList<Object[]> countryArray = new ArrayList<Object[]>();
-		List countryList = this.sessionFactory
+		List<Object[]> countryList = this.sessionFactory
 				.getCurrentSession()
 				.createCriteria(Country.class)
 				.setProjection(
@@ -148,9 +148,9 @@ public class CommonDaoImpl implements CommonDao {
 								.add(Projections.property("id"))
 								.add(Projections.property("iso"))
 								.add(Projections.property("name"))).list();
-		Iterator i = countryList.iterator();
-		while (i.hasNext()) {
-			Object[] countryObj = (Object[]) i.next();
+		Iterator<Object[]> it = countryList.iterator();
+		while (it.hasNext()) {
+			Object[] countryObj = (Object[]) it.next();
 			countryArray.add(countryObj);
 		}
 		return countryArray;
@@ -166,7 +166,7 @@ public class CommonDaoImpl implements CommonDao {
 	@SuppressWarnings("unchecked")
 	public List<Object[]> getStateList(String filterParam) {
 		ArrayList<Object[]> stateArray = new ArrayList<Object[]>();
-		List stateList = this.sessionFactory
+		List<Object[]> stateList = this.sessionFactory
 				.getCurrentSession()
 				.createCriteria(State.class)
 				.setProjection(
@@ -174,9 +174,9 @@ public class CommonDaoImpl implements CommonDao {
 								.add(Projections.property("id"))
 								.add(Projections.property("state"))
 								.add(Projections.property("name"))).list();
-		Iterator i = stateList.iterator();
-		while (i.hasNext()) {
-			Object[] stateObj = (Object[]) i.next();
+		Iterator<Object[]> it = stateList.iterator();
+		while (it.hasNext()) {
+			Object[] stateObj = (Object[]) it.next();
 			stateArray.add(stateObj);
 		}
 		return stateArray;
@@ -192,7 +192,7 @@ public class CommonDaoImpl implements CommonDao {
 	@SuppressWarnings("unchecked")
 	public List<Object[]> getLocationList(String filterParam) {
 		ArrayList<Object[]> arrayLocation = new ArrayList<Object[]>();
-		List locationList = this.sessionFactory
+		List<Object[]> locationList = this.sessionFactory
 				.getCurrentSession()
 				.createCriteria(Location.class)
 				.setProjection(
@@ -203,7 +203,7 @@ public class CommonDaoImpl implements CommonDao {
 				.add(Restrictions.ne("deleted", 1))
 				.addOrder(Order.asc("locCode")).addOrder(Order.asc("locName"))
 				.list();
-		Iterator it = locationList.iterator();
+		Iterator<Object[]> it = locationList.iterator();
 		while (it.hasNext()) {
 			Object[] locationObj = (Object[]) it.next();
 			arrayLocation.add(locationObj);
@@ -222,7 +222,7 @@ public class CommonDaoImpl implements CommonDao {
 	@SuppressWarnings("unchecked")
 	public List<Object[]> getOfficeList(String filterParam) {
 		ArrayList<Object[]> officeArray = new ArrayList<Object[]>();
-		List officeList = this.sessionFactory
+		List<Object[]> officeList = this.sessionFactory
 				.getCurrentSession()
 				.createCriteria(Office.class)
 				.setProjection(
@@ -234,7 +234,7 @@ public class CommonDaoImpl implements CommonDao {
 				.add(Restrictions.ne("deleted", 1))
 				.add(Restrictions.eq("virtualOffice", 0))
 				.addOrder(Order.asc("officeAbrev")).list();
-		Iterator it = officeList.iterator();
+		Iterator<Object[]> it = officeList.iterator();
 		while (it.hasNext()) {
 			Object[] officeObj = (Object[]) it.next();
 			officeArray.add(officeObj);
@@ -258,12 +258,12 @@ public class CommonDaoImpl implements CommonDao {
 		projectionList.add(Projections.property("workStatusDesc"));
 		projectionList.add(Projections.property("workStatus"));
 
-		List workStatusList = this.sessionFactory.getCurrentSession()
+		List<Object[]> workStatusList = this.sessionFactory.getCurrentSession()
 				.createCriteria(WorkStatus.class)
 				.setProjection(Projections.distinct(projectionList))
 				.add(Restrictions.ne("deleted", 1))
 				.addOrder(Order.asc("workStatusDesc")).list();
-		Iterator it = workStatusList.iterator();
+		Iterator<Object[]> it = workStatusList.iterator();
 		while (it.hasNext()) {
 			Object[] workStatusObj = (Object[]) it.next();
 			workStatusArray.add(workStatusObj);
@@ -282,7 +282,7 @@ public class CommonDaoImpl implements CommonDao {
 	@SuppressWarnings("unchecked")
 	public List<Object[]> getBenefitGroupList(String filterParam) {
 		ArrayList<Object[]> benefitGroupArray = new ArrayList<Object[]>();
-		List benefitGroupList = this.sessionFactory
+		List<Object[]> benefitGroupList = this.sessionFactory
 				.getCurrentSession()
 				.createCriteria(BenefitGroup.class)
 				.setProjection(
@@ -293,7 +293,7 @@ public class CommonDaoImpl implements CommonDao {
 				.add(Restrictions.ne("deleted", 1))
 				.addOrder(Order.asc("benefitGroup"))
 				.addOrder(Order.asc("description")).list();
-		Iterator it = benefitGroupList.iterator();
+		Iterator<Object[]> it = benefitGroupList.iterator();
 		while (it.hasNext()) {
 			Object[] benefitGroupObj = (Object[]) it.next();
 			benefitGroupArray.add(benefitGroupObj);
@@ -312,7 +312,7 @@ public class CommonDaoImpl implements CommonDao {
 	@SuppressWarnings("unchecked")
 	public List<Object[]> getHolidayList(String filterParam) {
 		ArrayList<Object[]> holidayArray = new ArrayList<Object[]>();
-		List holidayList = this.sessionFactory
+		List<Object[]> holidayList = this.sessionFactory
 				.getCurrentSession()
 				.createCriteria(HolidayDefinition.class)
 				.setProjection(
@@ -323,7 +323,7 @@ public class CommonDaoImpl implements CommonDao {
 								.add(Projections.property("holidayOrder")))
 				.add(Restrictions.ne("deleted", 1))
 				.addOrder(Order.asc("holidayOrder")).list();
-		Iterator it = holidayList.iterator();
+		Iterator<Object[]> it = holidayList.iterator();
 		while (it.hasNext()) {
 			Object[] holidayObj = (Object[]) it.next();
 			holidayArray.add(holidayObj);
@@ -337,7 +337,9 @@ public class CommonDaoImpl implements CommonDao {
 	 * 
 	 * @author svangara
 	 */
-
+	
+	@Override
+	@SuppressWarnings("unchecked")
 	public List<Object[]> getGLAccountList(String filterParam) {
 		ArrayList<Object[]> glAccountArray = new ArrayList<Object[]>();
 		ProjectionList projectionList = Projections.projectionList();
@@ -345,7 +347,7 @@ public class CommonDaoImpl implements CommonDao {
 		projectionList.add(Projections.property("glAcct"));
 		projectionList.add(Projections.property("description"));
 
-		List glAccountList = this.sessionFactory.getCurrentSession()
+		List<Object[]> glAccountList = this.sessionFactory.getCurrentSession()
 				.createCriteria(GLAccount.class)
 				.setProjection(Projections.distinct(projectionList))
 				.add(Restrictions.ne("deleted", 1))
@@ -353,7 +355,7 @@ public class CommonDaoImpl implements CommonDao {
 				.addOrder(Order.asc("description")).setFirstResult(0)
 				.setMaxResults(50).list();
 
-		Iterator it = glAccountList.iterator();
+		Iterator<Object[]> it = glAccountList.iterator();
 		while (it.hasNext()) {
 			Object[] glAccountObj = (Object[]) it.next();
 			glAccountArray.add(glAccountObj);
@@ -372,7 +374,7 @@ public class CommonDaoImpl implements CommonDao {
 	@SuppressWarnings("unchecked")
 	public List<Object[]> getCostGroupList(Long ideor, String filterParam) {
 		ArrayList<Object[]> costGroupArray = new ArrayList<Object[]>();
-		List costGroupList = this.sessionFactory
+		List<Object[]> costGroupList = this.sessionFactory
 				.getCurrentSession()
 				.createCriteria(CostGroup.class)
 				.setProjection(
@@ -384,7 +386,7 @@ public class CommonDaoImpl implements CommonDao {
 				.add(Restrictions.eq("ideor", ideor))
 				.add(Restrictions.ne("deleted", 1))
 				.addOrder(Order.asc("costGroup")).list();
-		Iterator it = costGroupList.iterator();
+		Iterator<Object[]> it = costGroupList.iterator();
 		while (it.hasNext()) {
 			Object[] costGroupObj = (Object[]) it.next();
 			costGroupArray.add(costGroupObj);
@@ -403,7 +405,7 @@ public class CommonDaoImpl implements CommonDao {
 	@SuppressWarnings("unchecked")
 	public List<Object[]> getCategoryTypeList(Long ideor, String filterParam) {
 		ArrayList<Object[]> categoryTypeArray = new ArrayList<Object[]>();
-		List categoryTypeList = this.sessionFactory
+		List<Object[]> categoryTypeList = this.sessionFactory
 				.getCurrentSession()
 				.createCriteria(CategoryType.class)
 				.setProjection(
@@ -415,7 +417,7 @@ public class CommonDaoImpl implements CommonDao {
 				.add(Restrictions.ne("deleted", 1))
 				.addOrder(Order.asc("catType"))
 				.addOrder(Order.asc("description")).list();
-		Iterator it = categoryTypeList.iterator();
+		Iterator<Object[]> it = categoryTypeList.iterator();
 		while (it.hasNext()) {
 			Object[] categoryTypeObj = (Object[]) it.next();
 			categoryTypeArray.add(categoryTypeObj);
@@ -434,7 +436,7 @@ public class CommonDaoImpl implements CommonDao {
 	@SuppressWarnings("unchecked")
 	public List<Object[]> getOverheadTypeList(Long ideor, String filterParam) {
 		ArrayList<Object[]> overheadTypeArray = new ArrayList<Object[]>();
-		List overheadTypeList = this.sessionFactory
+		List<Object[]> overheadTypeList = this.sessionFactory
 				.getCurrentSession()
 				.createCriteria(OverheadType.class)
 				.setProjection(
@@ -445,7 +447,7 @@ public class CommonDaoImpl implements CommonDao {
 				.add(Restrictions.eq("ideor", ideor))
 				.add(Restrictions.ne("deleted", 1))
 				.addOrder(Order.asc("overheadType")).list();
-		Iterator it = overheadTypeList.iterator();
+		Iterator<Object[]> it = overheadTypeList.iterator();
 		while (it.hasNext()) {
 			Object[] overheadTypeObj = (Object[]) it.next();
 			overheadTypeArray.add(overheadTypeObj);
@@ -464,7 +466,7 @@ public class CommonDaoImpl implements CommonDao {
 	@SuppressWarnings("unchecked")
 	public List<Object[]> getWcGroupList(String filterParam) {
 		ArrayList<Object[]> wcGroupArray = new ArrayList<Object[]>();
-		List wcGroupList = this.sessionFactory
+		List<Object[]> wcGroupList = this.sessionFactory
 				.getCurrentSession()
 				.createCriteria(WcGroup.class)
 				.setProjection(
@@ -475,7 +477,7 @@ public class CommonDaoImpl implements CommonDao {
 								.add(Projections.property("isExcludeCorp")))
 				.add(Restrictions.ne("deleted", 1))
 				.addOrder(Order.asc("wcGroup")).list();
-		Iterator it = wcGroupList.iterator();
+		Iterator<Object[]> it = wcGroupList.iterator();
 		while (it.hasNext()) {
 			Object[] wcGroupObj = (Object[]) it.next();
 			wcGroupArray.add(wcGroupObj);
@@ -494,7 +496,7 @@ public class CommonDaoImpl implements CommonDao {
 	@SuppressWarnings("unchecked")
 	public List<Object[]> getWcCodeList(String filterParam) {
 		ArrayList<Object[]> wcCodeArray = new ArrayList<Object[]>();
-		List wcCodeList = this.sessionFactory
+		List<Object[]> wcCodeList = this.sessionFactory
 				.getCurrentSession()
 				.createCriteria(WcCode.class)
 				.setProjection(
@@ -505,7 +507,7 @@ public class CommonDaoImpl implements CommonDao {
 				.add(Restrictions.ne("deleted", 1))
 				.addOrder(Order.asc("wcCode"))
 				.addOrder(Order.asc("description")).list();
-		Iterator it = wcCodeList.iterator();
+		Iterator<Object[]> it = wcCodeList.iterator();
 		while (it.hasNext()) {
 			Object[] wcCodeObj = (Object[]) it.next();
 			wcCodeArray.add(wcCodeObj);
@@ -524,7 +526,7 @@ public class CommonDaoImpl implements CommonDao {
 	@SuppressWarnings("unchecked")
 	public List<Object[]> getUnionList(String filterParam) {
 		ArrayList<Object[]> unionArray = new ArrayList<Object[]>();
-		List unionList = this.sessionFactory
+		List<Object[]> unionList = this.sessionFactory
 				.getCurrentSession()
 				.createCriteria(Union.class)
 				.setProjection(
@@ -535,7 +537,7 @@ public class CommonDaoImpl implements CommonDao {
 								.add(Projections.property("parentUnion")))
 				.add(Restrictions.ne("deleted", 1))
 				.addOrder(Order.asc("unionId")).list();
-		Iterator it = unionList.iterator();
+		Iterator<Object[]> it = unionList.iterator();
 		while (it.hasNext()) {
 			Object[] unionObj = (Object[]) it.next();
 			unionArray.add(unionObj);
@@ -554,7 +556,7 @@ public class CommonDaoImpl implements CommonDao {
 	@SuppressWarnings("unchecked")
 	public List<Object[]> getDeductionClassList(String filterParam) {
 		ArrayList<Object[]> deductionClassArray = new ArrayList<Object[]>();
-		List deductionClassList = this.sessionFactory
+		List<Object[]> deductionClassList = this.sessionFactory
 				.getCurrentSession()
 				.createCriteria(DeductionClass.class)
 				.setProjection(
@@ -566,7 +568,7 @@ public class CommonDaoImpl implements CommonDao {
 				.addOrder(Order.asc("description"))
 				.addOrder(Order.asc("symmetryTaxId")).addOrder(Order.asc("id"))
 				.list();
-		Iterator it = deductionClassList.iterator();
+		Iterator<Object[]> it = deductionClassList.iterator();
 		while (it.hasNext()) {
 			Object[] deductionClassObj = (Object[]) it.next();
 			deductionClassArray.add(deductionClassObj);
