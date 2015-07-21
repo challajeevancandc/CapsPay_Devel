@@ -1,0 +1,228 @@
+package com.capspay.model.rules;
+
+import java.io.Serializable;
+import java.util.Date;
+
+import javax.persistence.Column;
+import javax.persistence.Entity;
+import javax.persistence.GeneratedValue;
+import javax.persistence.GenerationType;
+import javax.persistence.Id;
+import javax.persistence.Table;
+
+/**
+ * model for rules - Fringe Type
+ * 
+ * @author svangara
+ * 
+ */
+
+@Entity
+@Table(name = "fr_fringe_type")
+public class FringeType implements Serializable {
+
+	private static final long serialVersionUID = 8278414424838695680L;
+
+	@Id
+	@GeneratedValue(strategy = GenerationType.IDENTITY)
+	@Column(name = "idfr_fringe_type")
+	private Long id;
+	
+	@Column(name = "fringe_type")
+	private String fringeType;
+	
+	@Column(name = "fringe_sub_type")
+	private String fringeSubType;
+	
+	@Column(name = "description")
+	private String description;
+	
+	@Column(name = "lia_gl_acct")
+	private String liaGLAcct;
+	
+	@Column(name = "print_order")
+	private Integer printOrder;
+	
+	@Column(name = "calc_order")
+	private Integer calcOrder;
+	
+	@Column(name = "is_holiday")
+	private Integer isHoliday;
+	
+	@Column(name = "is_vacation")
+	private Integer isVacation;
+	
+	@Column(name = "is_pension")
+	private Integer isPension;
+	
+	@Column(name = "is_welfare")
+	private Integer isWelfare;
+	
+	@Column(name = "is_annuity")
+	private Integer isAnnuity;
+	
+	@Column(name = "is_401k")
+	private Integer is401k;
+	
+	@Column(name = "Deleted")
+	private Integer deleted = 0;
+
+	@Column(name = "update_count")
+	private Integer updateCount = 0;
+
+	@Column(name = "update_datetime")
+	private Date updateDatetime = new Date();
+
+	@Column(name = "update_user")
+	private Long updateUser;
+
+	public Long getId() {
+		return id;
+	}
+
+	public void setId(Long id) {
+		this.id = id;
+	}
+
+	public String getFringeType() {
+		return fringeType;
+	}
+
+	public void setFringeType(String fringeType) {
+		this.fringeType = fringeType;
+	}
+
+	public String getFringeSubType() {
+		return fringeSubType;
+	}
+
+	public void setFringeSubType(String fringeSubType) {
+		this.fringeSubType = fringeSubType;
+	}
+
+	public String getDescription() {
+		return description;
+	}
+
+	public void setDescription(String description) {
+		this.description = description;
+	}
+
+	public String getLiaGLAcct() {
+		return liaGLAcct;
+	}
+
+	public void setLiaGLAcct(String liaGLAcct) {
+		this.liaGLAcct = liaGLAcct;
+	}
+
+	public Integer getPrintOrder() {
+		return printOrder;
+	}
+
+	public void setPrintOrder(Integer printOrder) {
+		this.printOrder = printOrder;
+	}
+
+	public Integer getCalcOrder() {
+		return calcOrder;
+	}
+
+	public void setCalcOrder(Integer calcOrder) {
+		this.calcOrder = calcOrder;
+	}
+
+	public Integer getIsHoliday() {
+		return isHoliday;
+	}
+
+	public void setIsHoliday(Integer isHoliday) {
+		this.isHoliday = isHoliday;
+	}
+
+	public Integer getIsVacation() {
+		return isVacation;
+	}
+
+	public void setIsVacation(Integer isVacation) {
+		this.isVacation = isVacation;
+	}
+
+	public Integer getIsPension() {
+		return isPension;
+	}
+
+	public void setIsPension(Integer isPension) {
+		this.isPension = isPension;
+	}
+
+	public Integer getIsWelfare() {
+		return isWelfare;
+	}
+
+	public void setIsWelfare(Integer isWelfare) {
+		this.isWelfare = isWelfare;
+	}
+
+	public Integer getIsAnnuity() {
+		return isAnnuity;
+	}
+
+	public void setIsAnnuity(Integer isAnnuity) {
+		this.isAnnuity = isAnnuity;
+	}
+
+	public Integer getIs401k() {
+		return is401k;
+	}
+
+	public void setIs401k(Integer is401k) {
+		this.is401k = is401k;
+	}
+
+	public Integer getDeleted() {
+		return deleted;
+	}
+
+	public void setDeleted(Integer deleted) {
+		if (deleted == null) {
+			this.deleted = 0;
+		} else {
+			this.deleted = deleted;
+		}
+	}
+
+	public Integer getUpdateCount() {
+		return updateCount;
+	}
+
+	public void setUpdateCount(Integer updateCount) {
+		if (updateCount == null) {
+			this.updateCount = 0;
+		} else {
+			this.updateCount = updateCount + 1;
+		}
+	}
+
+	public Date getUpdateDatetime() {
+		return updateDatetime;
+	}
+
+	public void setUpdateDatetime(Date updateDatetime) {
+		Date today = new Date();
+		if (updateDatetime == null) {
+			this.updateDatetime = today;
+		} else {
+			this.updateDatetime = updateDatetime;
+		}
+	}
+
+	public Long getUpdateUser() {
+		return updateUser;
+	}
+
+	public void setUpdateUser(Long updateUser) {
+		this.updateUser = updateUser;
+	}
+
+}

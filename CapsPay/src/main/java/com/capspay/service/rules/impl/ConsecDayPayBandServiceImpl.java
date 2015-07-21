@@ -15,7 +15,8 @@ import com.capspay.dto.combo.ConsecDayPayBandComboDto;
 import com.capspay.service.rules.ConsecDayPayBandService;
 
 /**
- * This service class performs CRUD operation for the hg_consec_day_pay_band(ConsecDayPayBand) table
+ * This service class performs CRUD operation for the
+ * hg_consec_day_pay_band(ConsecDayPayBand) table
  * 
  * @author svangara
  * 
@@ -31,19 +32,23 @@ public class ConsecDayPayBandServiceImpl implements ConsecDayPayBandService {
 	ConsecDayPayBandDao consecDayPayBandDao;
 
 	/**
-	 * To get the ConsecDayPayBand list for ConsecDay Rule combo in Rules - ConsecDayPayBand
+	 * To get the ConsecDayPayBand list for ConsecDay Rule combo in Rules -
+	 * ConsecDayPayBand
 	 */
 
 	@Override
 	public List<ConsecDayPayBandComboDto> getConsecDayPayBandComboList() {
 		logger.info("ConsecDayPayBandServiceImpl -> getConsecDayPayBandComboList");
-		List<Object[]> consecDayPayBandArray = this.consecDayPayBandDao.getConsecDayPayBandComboList();
+		List<Object[]> consecDayPayBandArray = this.consecDayPayBandDao
+				.getConsecDayPayBandComboList();
 		List<ConsecDayPayBandComboDto> consecDayPayBandComboDtoList = new ArrayList<ConsecDayPayBandComboDto>();
 		for (Object[] consecDayPayBand : consecDayPayBandArray) {
 			ConsecDayPayBandComboDto consecDayPayBandComboDto = new ConsecDayPayBandComboDto();
 			consecDayPayBandComboDto.setId((Long) consecDayPayBand[0]);
-			consecDayPayBandComboDto.setPayBandName((String) consecDayPayBand[1]);
-			consecDayPayBandComboDto.setDescription((String) consecDayPayBand[2]);
+			consecDayPayBandComboDto
+					.setPayBandName((String) consecDayPayBand[1]);
+			consecDayPayBandComboDto
+					.setDescription((String) consecDayPayBand[2]);
 			consecDayPayBandComboDtoList.add(consecDayPayBandComboDto);
 		}
 		return consecDayPayBandComboDtoList;

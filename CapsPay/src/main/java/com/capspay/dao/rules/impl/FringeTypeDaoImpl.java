@@ -1,0 +1,64 @@
+package com.capspay.dao.rules.impl;
+
+import java.util.ArrayList;
+import java.util.Iterator;
+import java.util.List;
+
+import org.hibernate.SessionFactory;
+import org.hibernate.criterion.Order;
+import org.hibernate.criterion.Projections;
+import org.hibernate.criterion.Restrictions;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Repository;
+
+import com.capspay.dao.rules.FringeTypeDao;
+import com.capspay.model.rules.FringeType;
+
+/**
+ * DB layer for fr_fringe_type(FringeType) table
+ * 
+ * @author svangara
+ * 
+ */
+@Repository
+public class FringeTypeDaoImpl implements FringeTypeDao {
+	private static final Logger logger = LoggerFactory
+			.getLogger(FringeTypeDaoImpl.class);
+
+	@Autowired
+	SessionFactory sessionFactory;
+
+	/**
+	 * Get Fringe Type list for combo
+	 */
+
+	@Override
+	@SuppressWarnings("unchecked")
+	public List<Object[]> getFringeTypeComboList() {
+		logger.info("FringeTypeDaoImpl -> getFringeTypeComboList");
+		ArrayList<Object[]> fringeTypeArray = new ArrayList<Object[]>();
+		List<Object[]> fringeTypeList = this.sessionFactory
+				.getCurrentSession()
+				.createCriteria(FringeType.class)
+				.setProjection(
+						Projections.projectionList()
+								.add(Projections.property("id"))
+								.add(Projections.property("fringeType"))
+								.add(Projections.property("fringeSubType")))
+				.add(Restrictions.ne("deleted", 1))
+				.addOrder(Order.asc("fringeType"))
+				.addOrder(Order.asc("fringeSubType")).list();
+		Iterator<Object[]> it = fringeTypeList.iterator();
+		while (it.hasNext()) {
+			Object[] fringeTypeObj = (Object[]) it.next();
+			fringeTypeArray.add(fringeTypeObj);
+		}
+		return fringeTypeArray;
+	}
+
+	public void setSessionFactory(SessionFactory sessionFactory) {
+		this.sessionFactory = sessionFactory;
+	}
+}
