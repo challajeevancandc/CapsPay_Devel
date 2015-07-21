@@ -24,6 +24,7 @@ Ext.define('CapsPay.view.common.CustomForm', {
 	isAddGrp2 : false,
 	isAddGrp3 : false,
 	isCopyPrevYear : false,
+	isCopyContractBtn : false,
 	parentContainerOfToolBar : null,
 	initComponent : function() {
 		var me = this;
@@ -110,6 +111,13 @@ Ext.define('CapsPay.view.common.CustomForm', {
 				text : 'Refresh',
 				iconCls : 'refresh-icon',
 				handler : 'onRefreshBtnClick'
+			});
+		}
+		if (me.isCopyContractBtn) {
+			tbarItems.push({
+				xtype : 'button',
+				text : 'Copy Contracts',
+				handler : 'onToolBarCopyContractBtnClick'
 			});
 		}
 		if (me.isExportBtn) {
