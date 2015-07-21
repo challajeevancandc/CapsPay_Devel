@@ -12,10 +12,10 @@
 	{'text':"Client Fringe Mapping",'leaf':true,'iconCls':"table-icon",'xtype':''},
 	{'text':"Client Truck-loading Dates",'leaf':true,'iconCls':"table-icon",'xtype':''},
 	{'text':"Client OT Premium Multipliers",'leaf':true,'iconCls':"table-icon",'xtype':''},
-	{'text':"Client Billing SUI",'leaf':true,'iconCls':"table-icon",'xtype':''},
+	{'text':"Client Billing SUI",'leaf':true,'iconCls':"table-icon",'xtype':'client-clientbillingsuidetail'},
 	{'text':"Client Fees",'leaf':true,'iconCls':"table-icon",'xtype':''},
 	{'text':"Client Billing Contact",'leaf':true,'iconCls':"table-icon",'xtype':''},
-	{'text':"Client Benefit Group",'leaf':true,'iconCls':"table-icon",'xtype':''},
+	{'text':"Client Benefit Group",'leaf':true,'iconCls':"table-icon",'xtype':'client-clientbenefitgroupdetail'},
 	{'text':"Client Salesperson",'leaf':true,'iconCls':"table-icon",'xtype':'client-clientsalespersondetail'},
 	{'text':"Client Prod Job Number",'leaf':true,'iconCls':"table-icon",'xtype':'client-clientprodjobnumberdetail'},
 	{'text':"Client Coordinators",'leaf':true,'iconCls':"table-icon",'xtype':'client-clientcoordinatordetail'}
