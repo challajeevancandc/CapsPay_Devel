@@ -11,9 +11,9 @@ Ext.define('CapsPay.view.system.hirelocation.HireLocationDetail', {
 			'CapsPay.view.system.hirelocation.HireLocationDetailModel',
 			'CapsPay.view.system.hirelocation.HireLocationDetailController',
 			'CapsPay.view.system.hirelocation.HireLocationForm' ],
-	controller : 'hirelocationviewctrl',
+	controller : 'system-hirelocation-viewctrl',
 	viewModel : {
-		type : 'hirelocationviewmodel'
+		type : 'system-hirelocation-viewmodel'
 	},
 	//added property to get the grid object and form xtype dynamically
 	gridReference : 'hireLocationGrid',
@@ -60,7 +60,7 @@ Ext.define('CapsPay.view.system.hirelocation.HireLocationDetail', {
 		flex : 1,
 		split : true
 	}, {
-		xtype : 'hirelocationform',
+		xtype : 'system-hirelocationform',
 		url : 'hireLocationController/saveOrUpdateHireLocation',
 		region : 'south',
 		flex : 1,

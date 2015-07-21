@@ -5,7 +5,7 @@
 
 Ext.define('CapsPay.view.system.workzones.WorkZoneDetailModel', {
     extend: 'Ext.app.ViewModel',
-    alias: 'viewmodel.workzoneviewmodel',
+    alias: 'viewmodel.system-workzone-viewmodel',
     requires:['CapsPay.model.system.WorkZone'],
 	stores:{
 		systemWorkZone:{

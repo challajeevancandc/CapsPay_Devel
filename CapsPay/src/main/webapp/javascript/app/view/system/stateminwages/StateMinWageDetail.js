@@ -11,9 +11,9 @@ Ext.define('CapsPay.view.system.stateminwages.StateMinWageDetail', {
 			'CapsPay.view.system.stateminwages.StateMinWageDetailModel',
 			'CapsPay.view.system.stateminwages.StateMinWageDetailController',
 			'CapsPay.view.system.stateminwages.StateMinWageForm' ],
-	controller : 'stateminwagectrl',
+	controller : 'system-stateminwage-viewctrl',
 	viewModel : {
-		type : 'stateminwageviewmodel'
+		type : 'system-stateminwage-viewmodel'
 	},
 	//added property to get the grid object and form dynamically
 	gridReference : 'stateMinWageGrid',
@@ -34,40 +34,40 @@ Ext.define('CapsPay.view.system.stateminwages.StateMinWageDetail', {
 			width : 40
 		}, {
 			text : 'Idstate Min Wage',
-			dataIndex : 'IdstateMinWage',
+			dataIndex : 'id',
 			minWidth : 150,
 			flex : 1,
 			hidden : true
 		}, {
 			text : 'State Code',
-			dataIndex : 'StateCode',
+			dataIndex : 'stateCode',
 			minWidth : 100,
 			flex : 1
 		}, {
 			text : 'Loc Code',
-			dataIndex : 'LocCode',
+			dataIndex : 'locCode',
 			minWidth : 100,
 			flex : 1
 		}, {
 			text : 'Update Count',
-			dataIndex : 'UpdateCount',
+			dataIndex : 'updateCount',
 			minWidth : 100,
 			flex : 1,
 			hidden : true
 		}, {
 			text : 'Idlocation',
-			dataIndex : 'Idlocation',
+			dataIndex : 'idlocation',
 			minWidth : 100,
 			flex : 1,
 			hidden : true
 		}, {
 			text : 'Min Wage',
-			dataIndex : 'MinWage',
+			dataIndex : 'minWage',
 			minWidth : 100,
 			flex : 1
 		}, {
 			text : 'Effective Date',
-			dataIndex : 'EffectiveDate',
+			dataIndex : 'effectiveDate',
 			minWidth : 120,
 			flex : 1
 		} ],
@@ -80,7 +80,7 @@ Ext.define('CapsPay.view.system.stateminwages.StateMinWageDetail', {
 			itemclick : 'onStateMinWageSelect'
 		}
 	}, {
-		xtype : 'stateminwageform',
+		xtype : 'system-stateminwageform',
 		url : '',//CapsPay.util.Helper.getServicePath()+'Employees.json',
 		region : 'south',
 		flex : 1,

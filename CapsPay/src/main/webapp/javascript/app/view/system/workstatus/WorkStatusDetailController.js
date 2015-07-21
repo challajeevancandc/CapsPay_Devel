@@ -6,5 +6,5 @@
 Ext.define('CapsPay.view.system.workstatus.WorkStatusDetailController', {
 	extend : 'Ext.app.ViewController',
 	mixins : [ 'CapsPay.util.CommonToolbarFunction' ],
-	alias : 'controller.workstatusviewctrl'
+	alias : 'controller.system-workstatus-viewctrl'
 });

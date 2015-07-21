@@ -5,7 +5,7 @@
 
 Ext.define('CapsPay.view.system.location.LocationDetailModel', {
     extend: 'Ext.app.ViewModel',
-    alias: 'viewmodel.locationviewmodel',
+    alias: 'viewmodel.system-location-viewmodel',
     requires:['CapsPay.model.system.Location'],
 	stores:{
 		systemLocations:{

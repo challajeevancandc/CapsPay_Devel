@@ -6,7 +6,7 @@
 Ext.define('CapsPay.view.system.wctypes.WcTypeForm', {
 	extend : 'CapsPay.view.common.CustomForm',
 	requires : [ 'CapsPay.view.common.CustomForm' ],
-	xtype : 'wctypeform',
+	xtype : 'system-wctypeform',
 	isDuplicateBtn : false,
 	autoScroll : true,
 	bodyPadding : 10,

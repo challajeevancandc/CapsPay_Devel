@@ -6,7 +6,7 @@
 Ext.define('CapsPay.view.system.stateminwages.StateMinWageForm',{
 	extend : 'CapsPay.view.common.CustomForm',
 	requires : [ 'CapsPay.view.common.CustomForm' ],
-	xtype : 'stateminwageform',
+	xtype : 'system-stateminwageform',
 	isDuplicateBtn : false,
 	autoScroll : true,
 	bodyPadding : 10,
@@ -19,7 +19,7 @@ Ext.define('CapsPay.view.system.stateminwages.StateMinWageForm',{
 		maxLength : 45,
 		anchor : '10%',
 		hidden : true,
-		name : 'IdstateMinWage'
+		name : 'id'
 	}, {
 		xtype : 'combo',
 		fieldLabel : 'State',
@@ -30,7 +30,7 @@ Ext.define('CapsPay.view.system.stateminwages.StateMinWageForm',{
 		displayField : 'state',
 		queryMode : 'local',
 		anchor : '20%',
-		name : 'locState'
+		name : 'stateCode'
 	}, {
 		xtype : 'combo',
 		fieldLabel : 'Location',
@@ -41,19 +41,19 @@ Ext.define('CapsPay.view.system.stateminwages.StateMinWageForm',{
 		displayField : 'locCode',
 		queryMode : 'local',
 		anchor : '25%',
-		name : 'locCode'
+		name : 'idlocation'
 	}, {
 		xtype : 'numberfield',
 		fieldLabel : 'Min Wage',
 		hideTrigger : true,
 		maxLength : 9,
 		anchor : '25%',
-		name : 'MinWage'
+		name : 'minWage'
 	}, {
 		xtype : 'datefield',
 		fieldLabel : 'Effective Date',
 		anchor : '30%',
-		name : 'EffectiveDate'
+		name : 'effectiveDate'
 	},
 	{
 		xtype : 'container',

@@ -6,7 +6,7 @@
 Ext.define('CapsPay.view.system.trackingkeysets.TrackingKeySetForm',{
 	extend:'CapsPay.view.common.CustomForm',
 	requires:['CapsPay.view.common.CustomForm','CapsPay.view.common.CustomCombo'],
-	xtype:'trackingkeysetform',
+	xtype:'system-trackingkeysetform',
 	isDuplicateBtn:false,
 	autoScroll:true,
 	bodyPadding:10,

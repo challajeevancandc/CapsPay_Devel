@@ -8,7 +8,7 @@ Ext.define('CapsPay.view.system.expdefinitions.ExpDefinitionForm', {
 	extend : 'CapsPay.view.common.CustomForm',
 	requires : [ 'CapsPay.view.common.CustomForm',
 			'CapsPay.view.common.CustomCombo' ],
-	xtype : 'expdefinitionform',
+	xtype : 'system-expdefinitionform',
 	isDuplicateBtn : false,
 	autoScroll : true,
 	bodyPadding : 10,
@@ -27,34 +27,34 @@ Ext.define('CapsPay.view.system.expdefinitions.ExpDefinitionForm', {
 		anchor : '40%',
 		maxLength : 15,
 		hidden : true,
-		name : 'IdexpenseDefinition'
+		name : 'id'
 	}, {
 		fieldLabel : 'Expense Code',
 		anchor : '25%',
 		maxLength : 15,
-		name : 'ExpenseCode'
+		name : 'expenseCode'
 	}, {
 		fieldLabel : 'Expense Name',
 		anchor : '50%',
 		maxLength : 45,
-		name : 'ExpenseName'
+		name : 'expenseName'
 	}, {
 		xtype : 'customtextarea',
 		fieldLabel : 'Expense Description',
 		anchor : '60%',
-		name : 'ExpenseDescription'
+		name : 'expenseDescription'
 	}, {
 		fieldLabel : 'Am Pay Code',
 		anchor : '25%',
 		maxLength : 40,
-		name : 'AmPayCode'
+		name : 'amPayCode'
 	}, {
 		xtype : 'numberfield',
 		fieldLabel : 'Scale Rate',
 		anchor : '30%',
 		hideTrigger : true,
 		maxLength : 9,
-		name : 'ScaleRate'
+		name : 'scaleRate'
 	}, {
 		xtype : 'fieldcontainer',
 		anchor : '80%',
@@ -64,7 +64,7 @@ Ext.define('CapsPay.view.system.expdefinitions.ExpDefinitionForm', {
 			fieldLabel : 'Taxable',
 			labelWidth : 150,
 			// width:'40%',
-			name : 'Taxable'
+			name : 'taxable'
 		}, {
 			xtype : 'checkbox',
 			fieldLabel : 'Can Pay Expense on a Seperate Check',
@@ -72,13 +72,13 @@ Ext.define('CapsPay.view.system.expdefinitions.ExpDefinitionForm', {
 			padding : '0 0 0 40px',
 			labelWidth : 240,
 			// maxLength:8,
-			name : 'PaySepCheck'
+			name : 'paySepCheck'
 		} ]
 	}, {
 		xtype : 'checkbox',
 		fieldLabel : 'Fringeable',
 		// anchor:'40%',
-		name : 'Fringeable'
+		name : 'fringeable'
 	}, {
 		xtype : 'fieldcontainer',
 		anchor : '80%',
@@ -105,7 +105,7 @@ Ext.define('CapsPay.view.system.expdefinitions.ExpDefinitionForm', {
 			labelWidth : 130,
 			hideTrigger : true,
 			maxLength : 9,
-			name : 'ContractScaleRate'
+			name : 'contractScaleRate'
 		} ]
 	},
 	{

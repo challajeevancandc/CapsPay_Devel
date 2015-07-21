@@ -6,7 +6,7 @@
 Ext.define('CapsPay.view.system.wcmapping.WcMappingDetailController', {
     extend: 'Ext.app.ViewController',
     mixins : [ 'CapsPay.util.CommonToolbarFunction' ],
-    alias: 'controller.wcmappingviewctrl',
+    alias: 'controller.system-wcmapping-viewctrl',
     
     onContractTypeSelect:function(cmb,rec,eOpts){
     	var store=this.getStore('systemWcTypeList');    	

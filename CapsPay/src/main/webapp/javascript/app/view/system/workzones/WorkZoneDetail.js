@@ -12,9 +12,9 @@ Ext.define('CapsPay.view.system.workzones.WorkZoneDetail', {
 			'CapsPay.view.system.workzones.WorkZoneDetailModel',
 			'CapsPay.view.system.workzones.WorkZoneDetailController',
 			'CapsPay.view.system.workzones.WorkZoneForm' ],
-	controller : 'workzoneviewctrl',
+	controller : 'system-workzone-viewctrl',
 	viewModel : {
-		type : 'workzoneviewmodel'
+		type : 'system-workzone-viewmodel'
 	},
 	//added property to get the grid object and form xtype dynamically
 	gridReference : 'workZoneGrid',
@@ -104,7 +104,7 @@ Ext.define('CapsPay.view.system.workzones.WorkZoneDetail', {
 		flex : 1,
 		split : true
 	}, {
-		xtype : 'workzoneform',
+		xtype : 'system-workzoneform',
 		url : '',//CapsPay.util.Helper.getServicePath()+'Employees.json',
 		region : 'south',
 		flex : 1,

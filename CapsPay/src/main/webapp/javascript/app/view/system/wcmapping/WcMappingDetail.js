@@ -12,9 +12,9 @@ Ext.define('CapsPay.view.system.wcmapping.WcMappingDetail', {
 			'CapsPay.view.system.wcmapping.WcMappingDetailModel',
 			'CapsPay.view.system.wcmapping.WcMappingDetailController',
 			'CapsPay.view.system.wcmapping.WcMappingForm' ],
-	controller : 'wcmappingviewctrl',
+	controller : 'system-wcmapping-viewctrl',
 	viewModel : {
-		type : 'wcmappingviewmodel'
+		type : 'system-wcmapping-viewmodel'
 	},
 	//added property to get the grid object and form xtype dynamically
 	gridReference : 'wcMappingGrid',
@@ -116,7 +116,7 @@ Ext.define('CapsPay.view.system.wcmapping.WcMappingDetail', {
 		flex : 1,
 		split : true
 	}, {
-		xtype : 'wcmappingform',
+		xtype : 'system-wcmappingform',
 		url : '',
 		region : 'south',
 		flex : 1,

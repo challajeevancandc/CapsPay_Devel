@@ -15,9 +15,9 @@ Ext.define('CapsPay.view.system.paytypemapping.PayTypeMappingDetail',
 							'CapsPay.view.system.paytypemapping.PayTypeMappingDetailModel',
 							'CapsPay.view.system.paytypemapping.PayTypeMappingDetailController',
 							'CapsPay.view.system.paytypemapping.PayTypeMappingForm' ],
-					controller : 'paytypemappingviewctrl',
+					controller : 'system-paytypemapping-viewctrl',
 					viewModel : {
-						type : 'paytypemappingviewmodel'
+						type : 'system-paytypemapping-viewmodel'
 					},
 					// added property to get the grid object and form dynamically
 					gridReference : 'payTypeMappingGrid',
@@ -182,7 +182,7 @@ Ext.define('CapsPay.view.system.paytypemapping.PayTypeMappingDetail',
 							itemclick : 'onPayTypeMappingSelect'
 						}
 					}, {
-						xtype : 'paytypemappingform',
+						xtype : 'system-paytypemappingform',
 						url : '',//CapsPay.util.Helper.getServicePath()+'Employees.json',
 						region : 'south',
 						flex : 1,

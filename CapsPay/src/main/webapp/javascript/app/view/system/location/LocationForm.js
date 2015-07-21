@@ -8,7 +8,7 @@ Ext.define('CapsPay.view.system.location.LocationForm', {
 	extend : 'CapsPay.view.common.CustomForm',
 	requires : [ 'CapsPay.view.common.CustomForm',
 			'CapsPay.view.common.CustomCombo' ],
-	xtype : 'locationform',
+	xtype : 'system-locationform',
 	isDuplicateBtn : false,
 	autoScroll : true,
 	bodyPadding : 10,

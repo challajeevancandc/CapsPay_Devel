@@ -7,7 +7,7 @@ Ext.define('CapsPay.view.system.systemprinters.SystemPrinterDetailController', {
     extend: 'Ext.app.ViewController',
     /*this mixin provides the save/delete/update/clear/refresh functionality on respective button click*/
     mixins:['CapsPay.util.CommonToolbarFunction'],
-    alias: 'controller.systemprinterviewctrl',
+    alias: 'controller.system-systemprinter-viewctrl',
     setDefaultOffice:function(store,records,success){
 		//setting the Office COMBO default value
     	//debugger;

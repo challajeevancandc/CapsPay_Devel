@@ -4,7 +4,7 @@
 
 Ext.define('CapsPay.view.system.hirelocation.HireLocationDetailModel', {
     extend: 'Ext.app.ViewModel',
-    alias: 'viewmodel.hirelocationviewmodel',
+    alias: 'viewmodel.system-hirelocation-viewmodel',
     requires:['CapsPay.model.system.HireLocation'],
 	stores:{
 		systemHireLocations:{

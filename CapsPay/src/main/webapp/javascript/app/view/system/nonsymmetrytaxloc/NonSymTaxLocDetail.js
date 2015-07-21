@@ -14,9 +14,9 @@ Ext.define('CapsPay.view.system.nonsymmetrytaxloc.NonSymTaxLocDetail',
 							'CapsPay.view.system.nonsymmetrytaxloc.NonSymTaxLocDetailModel',
 							'CapsPay.view.system.nonsymmetrytaxloc.NonSymTaxLocDetailController',
 							'CapsPay.view.system.nonsymmetrytaxloc.NonSymTaxLocForm' ],
-					controller : 'nonsymtaxlocviewctrl',
+					controller : 'system-nonsymtaxloc-viewctrl',
 					viewModel : {
-						type : 'nonsymtaxlocviewmodel'
+						type : 'system-nonsymtaxloc-viewmodel'
 					},
 					// added property to get the grid object and form xtype
 					// dynamically
@@ -47,7 +47,7 @@ Ext.define('CapsPay.view.system.nonsymmetrytaxloc.NonSymTaxLocDetail',
 							flex : 1
 						}, {
 							text : 'Location Level',
-							dataIndex : 'LocationLvl',
+							dataIndex : 'locationLvl',
 							minWidth : 350,
 							flex : 1
 						} ],
@@ -57,7 +57,7 @@ Ext.define('CapsPay.view.system.nonsymmetrytaxloc.NonSymTaxLocDetail',
 						flex : 1,
 						split : true
 					}, {
-						xtype : 'nonsymtaxlocform',
+						xtype : 'system-nonsymtaxlocform',
 						url : '',// CapsPay.util.Helper.getServicePath()+'Employees.json',
 						region : 'south',
 						flex : 1,

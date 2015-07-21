@@ -5,7 +5,7 @@
 
 Ext.define('CapsPay.view.system.otherpaydefinition.OtherPayDefDetailModel', {
     extend: 'Ext.app.ViewModel',
-    alias: 'viewmodel.otherpaydefviewmodel',
+    alias: 'viewmodel.system-otherpaydef-viewmodel',
     requires:['CapsPay.model.system.OtherPayDef'],
 	stores:{
 		systemOtherPayDef:{

@@ -11,7 +11,7 @@ Ext.define('CapsPay.view.system.wctypes.WcTypeDetailController', {
 	 * respective button click
 	 */
 	mixins : [ 'CapsPay.util.CommonToolbarFunction' ],
-	alias : 'controller.wctypeviewctrl',
+	alias : 'controller.system-wctype-viewctrl',
 
 	// On Selecting contract type
 	onWcTypeContractTypeSelect : function(cmb, rec, eOpts) {

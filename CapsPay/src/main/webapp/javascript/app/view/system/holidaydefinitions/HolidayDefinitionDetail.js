@@ -15,9 +15,9 @@ Ext.define('CapsPay.view.system.holidaydefinitions.HolidayDefinitionDetail',
 							'CapsPay.view.system.holidaydefinitions.HolidayDefinitionDetailModel',
 							'CapsPay.view.system.holidaydefinitions.HolidayDefinitionDetailController',
 							'CapsPay.view.system.holidaydefinitions.HolidayDefinitionForm' ],
-					controller : 'holidaydefinitionviewctrl',
+					controller : 'system-holidaydefinition-viewctrl',
 					viewModel : {
-						type : 'holidaydefinitionviewmodel'
+						type : 'system-holidaydefinition-viewmodel'
 					},
 					// added property to get the grid object and form 
 					// dynamically
@@ -81,7 +81,7 @@ Ext.define('CapsPay.view.system.holidaydefinitions.HolidayDefinitionDetail',
 								}
 							},
 							{
-								xtype : 'holidaydefinitionform',
+								xtype : 'system-holidaydefinitionform',
 								url : 'holidayDefinitionController/addHolidayDefinition',
 								region : 'south',
 								flex : 1,

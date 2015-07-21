@@ -5,7 +5,7 @@
 
 Ext.define('CapsPay.view.system.wcmapping.WcMappingDetailModel', {
     extend: 'Ext.app.ViewModel',
-    alias: 'viewmodel.wcmappingviewmodel',
+    alias: 'viewmodel.system-wcmapping-viewmodel',
     requires:['CapsPay.model.system.WcMapping'],
 	stores:{
 		systemWcMappingList : {

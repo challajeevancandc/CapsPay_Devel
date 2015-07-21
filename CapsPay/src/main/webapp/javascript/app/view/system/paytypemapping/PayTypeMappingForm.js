@@ -6,7 +6,7 @@
 Ext.define('CapsPay.view.system.paytypemapping.PayTypeMappingForm',{
 	extend:'CapsPay.view.common.CustomForm',
 	requires:['CapsPay.view.common.CustomForm','CapsPay.view.common.CustomCombo'],
-	xtype:'paytypemappingform',
+	xtype:'system-paytypemappingform',
 	isDuplicateBtn:false,
 	autoScroll:true,
 	bodyPadding:10,

@@ -6,7 +6,7 @@
 Ext.define('CapsPay.view.system.lookuptbl.LookUpTblForm',{
 	extend:'CapsPay.view.common.CustomForm',
 	requires:['CapsPay.view.common.CustomForm'],
-	xtype:'lookuptblform',
+	xtype:'system-lookuptblform',
 	isDuplicateBtn:true,
 	autoScroll:true,
 	bodyPadding:10,

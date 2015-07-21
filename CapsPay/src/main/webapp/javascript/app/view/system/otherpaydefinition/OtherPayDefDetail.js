@@ -14,9 +14,9 @@ Ext.define('CapsPay.view.system.otherpaydefinition.OtherPayDefDetail',
 							'CapsPay.view.system.otherpaydefinition.OtherPayDefDetailModel',
 							'CapsPay.view.system.otherpaydefinition.OtherPayDefDetailController',
 							'CapsPay.view.system.otherpaydefinition.OtherPayDefForm' ],
-					controller : 'otherpaydefviewctrl',
+					controller : 'system-otherpaydef-viewctrl',
 					viewModel : {
-						type : 'otherpaydefviewmodel'
+						type : 'system-otherpaydef-viewmodel'
 					},
 					// added property to get the grid object and form
 					// dynamically
@@ -38,49 +38,49 @@ Ext.define('CapsPay.view.system.otherpaydefinition.OtherPayDefDetail',
 							width : 40
 						}, {
 							text : 'Idother Pay Definition',
-							dataIndex : 'IdotherPayDefinition',
+							dataIndex : 'id',
 							minWidth : 200,
 							flex : 1,
 							hidden : true
 						}, {
 							text : 'Update Count',
-							dataIndex : 'UpdateCount',
+							dataIndex : 'updateCount',
 							minWidth : 100,
 							flex : 1,
 							hidden : true
 						}, {
 							text : 'Other Pay Code',
-							dataIndex : 'OtherPayCode',
+							dataIndex : 'otherPayCode',
 							minWidth : 150,
 							flex : 1
 						}, {
 							text : 'Description',
-							dataIndex : 'Description',
+							dataIndex : 'description',
 							minWidth : 350,
 							flex : 1
 						}, {
 							text : 'Am Pay Code',
-							dataIndex : 'AmPayCode',
+							dataIndex : 'amPayCode',
 							minWidth : 120,
 							flex : 1
 						}, {
 							text : 'Scale Rate',
-							dataIndex : 'ScaleRate',
+							dataIndex : 'scaleRate',
 							minWidth : 120,
 							flex : 1
 						}, {
 							text : 'Affects OT',
-							dataIndex : 'AffectsOtRate',
+							dataIndex : 'affectsOtRate',
 							minWidth : 120,
 							flex : 1
 						}, {
 							text : 'x Daily Rate',
-							dataIndex : 'PayUsingOccScaleRate',
+							dataIndex : 'payUsingOccScaleRate',
 							minWidth : 120,
 							flex : 1
 						}, {
 							text : 'Supplemental Pay',
-							dataIndex : 'SuplPay',
+							dataIndex : 'suplPay',
 							minWidth : 150,
 							flex : 1,
 							hidden : true
@@ -96,7 +96,7 @@ Ext.define('CapsPay.view.system.otherpaydefinition.OtherPayDefDetail',
 							itemclick : 'onOtherPayDefSelect'
 						}
 					}, {
-						xtype : 'otherpaydefform',
+						xtype : 'system-otherpaydefform',
 						url : '',//CapsPay.util.Helper.getServicePath()+'Employees.json',
 						region : 'south',
 						flex : 1,

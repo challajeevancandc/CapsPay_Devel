@@ -12,9 +12,9 @@ Ext.define('CapsPay.view.system.workstatus.WorkStatusDetail', {
 			'CapsPay.view.system.workstatus.WorkStatusDetailModel',
 			'CapsPay.view.system.workstatus.WorkStatusDetailController',
 			'CapsPay.view.system.workstatus.WorkStatusForm' ],
-	controller : 'workstatusviewctrl',
+	controller : 'system-workstatus-viewctrl',
 	viewModel : {
-		type : 'workstatusviewmodel'
+		type : 'system-workstatus-viewmodel'
 	},
 	//added property to get the grid object and form dynamically
 	gridReference : 'workStatusGrid',
@@ -110,7 +110,7 @@ Ext.define('CapsPay.view.system.workstatus.WorkStatusDetail', {
 		flex : 1,
 		split : true
 	}, {
-		xtype : 'workstatusform',
+		xtype : 'system-workstatusform',
 		url : '',//CapsPay.util.Helper.getServicePath()+'Employees.json',
 		region : 'south',
 		flex : 1,

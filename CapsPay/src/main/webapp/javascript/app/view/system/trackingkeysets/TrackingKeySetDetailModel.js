@@ -5,7 +5,7 @@
 
 Ext.define('CapsPay.view.system.trackingkeysets.TrackingKeySetDetailModel', {
     extend: 'Ext.app.ViewModel',
-    alias: 'viewmodel.trackingkeysetviewmodel',
+    alias: 'viewmodel.system-trackingkeyset-viewmodel',
     requires:['CapsPay.model.system.TrackingKeySet'],
 	stores:{
 		systemTrackingKeySet:{

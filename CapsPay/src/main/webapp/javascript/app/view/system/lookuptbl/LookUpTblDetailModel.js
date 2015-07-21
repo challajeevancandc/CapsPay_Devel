@@ -3,7 +3,7 @@
  */
 Ext.define('CapsPay.view.system.lookuptbl.LookUpTblDetailModel', {
     extend: 'Ext.app.ViewModel',
-    alias: 'viewmodel.lookuptblviewmodel',
+    alias: 'viewmodel.system-lookuptbl-viewmodel',
     requires:['CapsPay.model.system.LookUpTable'],
 	stores:{
 		systemLookUpTbls:{

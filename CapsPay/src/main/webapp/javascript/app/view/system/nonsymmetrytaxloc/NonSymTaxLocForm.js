@@ -7,7 +7,7 @@
 Ext.define('CapsPay.view.system.nonsymmetrytaxloc.NonSymTaxLocForm', {
 	extend : 'CapsPay.view.common.CustomForm',
 	requires : [ 'CapsPay.view.common.CustomForm' ],
-	xtype : 'nonsymtaxlocform',
+	xtype : 'system-nonsymtaxlocform',
 	isDuplicateBtn : false,
 	autoScroll : true,
 	bodyPadding : 10,
@@ -48,7 +48,7 @@ Ext.define('CapsPay.view.system.nonsymmetrytaxloc.NonSymTaxLocForm', {
 		labelWidth : 150,
 		// anchor : '60%',
 //		maxLength : 45,
-		name : 'LocationLvl'
+		name : 'locationLvl'
 	},
 	{
 		xtype : 'container',

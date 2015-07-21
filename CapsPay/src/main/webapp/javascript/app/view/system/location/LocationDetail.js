@@ -12,9 +12,9 @@ Ext.define('CapsPay.view.system.location.LocationDetail', {
 			'CapsPay.view.system.location.LocationDetailModel',
 			'CapsPay.view.system.location.LocationDetailController',
 			'CapsPay.view.system.location.LocationForm' ],
-	controller : 'locationviewctrl',
+	controller : 'system-location-viewctrl',
 	viewModel : {
-		type : 'locationviewmodel'
+		type : 'system-location-viewmodel'
 	},
 	// added property to get the grid object and form dynamically
 	gridReference : 'locationGrid',
@@ -145,7 +145,7 @@ Ext.define('CapsPay.view.system.location.LocationDetail', {
 		flex : 1,
 		split : true
 	}, {
-		xtype : 'locationform',
+		xtype : 'system-locationform',
 		url : 'locationController/saveOrUpdateLocation',
 		region : 'south',
 		flex : 1,

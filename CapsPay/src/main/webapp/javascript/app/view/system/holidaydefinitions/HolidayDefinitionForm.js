@@ -7,7 +7,7 @@ Ext.define('CapsPay.view.system.holidaydefinitions.HolidayDefinitionForm', {
 	extend : 'CapsPay.view.common.CustomForm',
 	requires : [ 'CapsPay.view.common.CustomForm',
 			'CapsPay.view.common.CustomCombo' ],
-	xtype : 'holidaydefinitionform',
+	xtype : 'system-holidaydefinitionform',
 	isDuplicateBtn : false,
 	autoScroll : true,
 	bodyPadding : 10,

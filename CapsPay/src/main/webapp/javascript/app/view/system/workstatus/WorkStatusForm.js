@@ -6,7 +6,7 @@
 Ext.define('CapsPay.view.system.workstatus.WorkStatusForm',{
 	extend:'CapsPay.view.common.CustomForm',
 	requires:['CapsPay.view.common.CustomForm'],
-	xtype:'workstatusform',
+	xtype:'system-workstatusform',
 	isDuplicateBtn:false,
 	autoScroll:true,
 	bodyPadding:10,

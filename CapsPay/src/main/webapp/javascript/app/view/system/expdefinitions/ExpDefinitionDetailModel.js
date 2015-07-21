@@ -5,7 +5,7 @@
 
 Ext.define('CapsPay.view.system.expdefinitions.ExpDefinitionDetailModel', {
     extend: 'Ext.app.ViewModel',
-    alias: 'viewmodel.expdefinitionviewmodel',
+    alias: 'viewmodel.system-expdefinition-viewmodel',
     requires:['CapsPay.model.system.ExpDefinition'],
 	stores:{
 		systemExpDefinition:{

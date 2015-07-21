@@ -5,7 +5,7 @@
 
 Ext.define('CapsPay.view.system.paytypemapping.PayTypeMappingDetailModel', {
     extend: 'Ext.app.ViewModel',
-    alias: 'viewmodel.paytypemappingviewmodel',
+    alias: 'viewmodel.system-paytypemapping-viewmodel',
     requires:['CapsPay.model.system.PayTypeMapping'],
 	stores:{
 		systemPayTypeMapping:{

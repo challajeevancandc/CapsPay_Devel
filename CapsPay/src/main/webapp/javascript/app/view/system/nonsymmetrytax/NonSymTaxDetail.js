@@ -13,9 +13,9 @@ Ext.define('CapsPay.view.system.nonsymmetrytax.NonSymTaxDetail', {
 			'CapsPay.view.system.nonsymmetrytax.NonSymTaxDetailController',
 			'CapsPay.view.system.nonsymmetrytax.NonSymTaxForm' 
 			],
-	controller : 'nonsymtaxviewctrl',
+	controller : 'system-nonsymtax-viewctrl',
 	viewModel : {
-		type : 'nonsymtaxviewmodel'
+		type : 'system-nonsymtax-viewmodel'
 	},
 	// added property to get the grid object and form xtype dynamically
 	gridReference : 'nonSymTaxGrid',
@@ -195,7 +195,7 @@ Ext.define('CapsPay.view.system.nonsymmetrytax.NonSymTaxDetail', {
 			selectionchange : 'onNonSymTaxSelect'
 		}
 	}, {
-		xtype : 'nonsymtaxform',
+		xtype : 'system-nonsymtaxform',
 		url : '',// CapsPay.util.Helper.getServicePath()+'Employees.json',
 		region : 'south',
 		flex : 1,

@@ -5,7 +5,7 @@
 
 Ext.define('CapsPay.view.system.wctypes.WcTypeDetailModel', {
     extend: 'Ext.app.ViewModel',
-    alias: 'viewmodel.wctypeviewmodel',
+    alias: 'viewmodel.system-wctype-viewmodel',
     requires:['CapsPay.model.system.WcType'],
 	stores:{
 		systemWcTypeList:{

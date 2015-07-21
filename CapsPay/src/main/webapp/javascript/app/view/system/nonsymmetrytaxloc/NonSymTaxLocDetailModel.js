@@ -5,7 +5,7 @@
 
 Ext.define('CapsPay.view.system.nonsymmetrytaxloc.NonSymTaxLocDetailModel', {
     extend: 'Ext.app.ViewModel',
-    alias: 'viewmodel.nonsymtaxlocviewmodel',
+    alias: 'viewmodel.system-nonsymtaxloc-viewmodel',
     requires:['CapsPay.model.system.NonSymTaxLoc'],
 	stores:{
 		systemNonSymTaxLoc:{

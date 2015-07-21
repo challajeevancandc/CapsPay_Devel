@@ -13,9 +13,9 @@ Ext.define('CapsPay.view.system.wctypes.WcTypeDetail', {
 			'CapsPay.view.system.wctypes.WcTypeDetailModel',
 			'CapsPay.view.system.wctypes.WcTypeDetailController',
 			'CapsPay.view.system.wctypes.WcTypeForm' ],
-	controller : 'wctypeviewctrl',
+	controller : 'system-wctype-viewctrl',
 	viewModel : {
-		type : 'wctypeviewmodel'
+		type : 'system-wctype-viewmodel'
 	},
 	// added property to get the grid object and form xtype dynamically
 	gridReference : 'wcTypeGrid',
@@ -92,7 +92,7 @@ Ext.define('CapsPay.view.system.wctypes.WcTypeDetail', {
 		flex : 1,
 		split : true
 	}, {
-		xtype : 'wctypeform',
+		xtype : 'system-wctypeform',
 		url : 'wcTypeController/saveOrUpdateWcType',
 		region : 'south',
 		flex : 1,

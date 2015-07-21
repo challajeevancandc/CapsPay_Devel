@@ -8,7 +8,7 @@ Ext.define('CapsPay.view.system.otherpaydefinition.OtherPayDefForm', {
 	extend : 'CapsPay.view.common.CustomForm',
 	requires : [ 'CapsPay.view.common.CustomForm',
 			'CapsPay.view.common.CustomCombo' ],
-	xtype : 'otherpaydefform',
+	xtype : 'system-otherpaydefform',
 	isDuplicateBtn : false,
 	autoScroll : true,
 	bodyPadding : 10,
@@ -27,45 +27,45 @@ Ext.define('CapsPay.view.system.otherpaydefinition.OtherPayDefForm', {
 		anchor : '40%',
 		maxLength : 15,
 		hidden : true,
-		name : 'IdotherPayDefinition'
+		name : 'id'
 	}, {
 		fieldLabel : 'Other Pay Code',
 		anchor : '50%',
 		maxLength : 45,
-		name : 'OtherPayCode'
+		name : 'otherPayCode'
 	}, {
 		xtype : 'customtextarea',
 		fieldLabel : 'Description',
 		anchor : '60%',
-		name : 'Description'
+		name : 'description'
 	}, {
 		fieldLabel : 'Am Pay Code',
 		anchor : '25%',
 		maxLength : 40,
-		name : 'AmPayCode'
+		name : 'amPayCode'
 	}, {
 		xtype : 'numberfield',
 		fieldLabel : 'Scale Rate',
 		anchor : '30%',
 		hideTrigger : true,
 		maxLength : 9,
-		name : 'ScaleRate'
+		name : 'scaleRate'
 	}, {
 		xtype : 'checkbox',
 		fieldLabel : 'Affects Ot Rate',
 		// anchor:'40%',
-		name : 'AffectsOtRate'
+		name : 'affectsOtRate'
 	}, {
 		xtype : 'checkbox',
 		fieldLabel : 'Pay x Daily Rate',
 		// anchor:'40%',
-		name : 'PayUsingOccScaleRate'
+		name : 'payUsingOccScaleRate'
 	}, {
 		xtype : 'checkbox',
 		labelWidth : 150,
 		fieldLabel : 'Is Supplemental Pay',
 		// anchor:'40%',
-		name : 'SuplPay'
+		name : 'suplPay'
 	}, {
 		xtype : 'fieldcontainer',
 		anchor : '80%',
@@ -93,13 +93,13 @@ Ext.define('CapsPay.view.system.otherpaydefinition.OtherPayDefForm', {
 			// labelAlign:'top',
 			fieldLabel : 'Contract Scale Rate',
 			maxLength : 9,
-			name : 'ContractScaleRate'
+			name : 'contractScaleRate'
 		}, {
 			xtype : 'checkbox',
 			// labelAlign:'top',
 			fieldLabel : 'Affects Ot Rule',
 			margin : '0 0 0 20px',
-			name : 'AffectsOtRate1'
+			name : 'contractAffectsOtRate'
 		}
 
 		]

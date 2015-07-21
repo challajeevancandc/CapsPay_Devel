@@ -6,7 +6,7 @@
 Ext.define('CapsPay.view.system.wcmapping.WcMappingForm',{
 	extend:'CapsPay.view.common.CustomForm',
 	requires:['CapsPay.view.common.CustomForm'],
-	xtype:'wcmappingform',
+	xtype:'system-wcmappingform',
 	isDuplicateBtn:false,
 	autoScroll:true,
 	bodyPadding:10,

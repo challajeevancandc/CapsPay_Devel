@@ -12,9 +12,9 @@ Ext.define('CapsPay.view.system.systemprinters.SystemPrinterDetail', {
 			'CapsPay.view.system.systemprinters.SystemPrinterDetailModel',
 			'CapsPay.view.system.systemprinters.SystemPrinterDetailController',
 			'CapsPay.view.system.systemprinters.SystemPrinterForm' ],
-	controller : 'systemprinterviewctrl',
+	controller : 'system-systemprinter-viewctrl',
 	viewModel : {
-		type : 'systemprinterviewmodel'
+		type : 'system-systemprinter-viewmodel'
 	},
 	//added property to get the grid object and form  dynamically
 	gridReference : 'systemPrinterGrid',
@@ -66,7 +66,7 @@ Ext.define('CapsPay.view.system.systemprinters.SystemPrinterDetail', {
 		flex : 1,
 		split : true
 	}, {
-		xtype : 'systemprinterform',
+		xtype : 'system-systemprinterform',
 		url : '',//CapsPay.util.Helper.getServicePath()+'Employees.json',
 		region : 'south',
 		flex : 1,

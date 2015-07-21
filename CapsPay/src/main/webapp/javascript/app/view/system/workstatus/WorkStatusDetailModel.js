@@ -5,7 +5,7 @@
 
 Ext.define('CapsPay.view.system.workstatus.WorkStatusDetailModel', {
     extend: 'Ext.app.ViewModel',
-    alias: 'viewmodel.workstatusviewmodel',
+    alias: 'viewmodel.system-workstatus-viewmodel',
     requires:['CapsPay.model.system.WorkStatus'],
 	stores:{
 		systemWorkStatus:{

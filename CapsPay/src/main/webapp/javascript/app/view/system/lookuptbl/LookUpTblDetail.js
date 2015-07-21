@@ -11,9 +11,9 @@ Ext.define('CapsPay.view.system.lookuptbl.LookUpTblDetail', {
 			'CapsPay.view.system.lookuptbl.LookUpTblDetailModel',
 			'CapsPay.view.system.lookuptbl.LookUpTblDetailController',
 			'CapsPay.view.system.lookuptbl.LookUpTblForm' ],
-	controller : 'lookuptblctrl',
+	controller : 'system-lookuptbl-viewctrl',
 	viewModel : {
-		type : 'lookuptblviewmodel'
+		type : 'system-lookuptbl-viewmodel'
 	},
 	//added property to get the grid object and form xtype dynamically
 	gridReference : 'lookupTblGrid',
@@ -71,7 +71,7 @@ Ext.define('CapsPay.view.system.lookuptbl.LookUpTblDetail', {
 		flex : 1,
 		split : true
 	}, {
-		xtype : 'lookuptblform',
+		xtype : 'system-lookuptblform',
 		url : 'lookupController/addLookupValue',
 		region : 'south',
 		flex : 1,

@@ -7,5 +7,5 @@ Ext.define('CapsPay.view.system.expdefinitions.ExpDefinitionDetailController', {
     extend: 'Ext.app.ViewController',
     /*this mixin provides the save/delete/update/clear/refresh functionality on respective button click*/
     mixins:['CapsPay.util.CommonToolbarFunction'],
-    alias: 'controller.expdefinitionviewctrl'
+    alias: 'controller.system-expdefinition-viewctrl'
 });

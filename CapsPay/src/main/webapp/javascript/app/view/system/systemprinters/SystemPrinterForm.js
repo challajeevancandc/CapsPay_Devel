@@ -6,7 +6,7 @@
 Ext.define('CapsPay.view.system.systemprinters.SystemPrinterForm',{
 	extend:'CapsPay.view.common.CustomForm',
 	requires:['CapsPay.view.common.CustomForm'],
-	xtype:'systemprinterform',
+	xtype:'system-systemprinterform',
 	isDuplicateBtn:true,
 	autoScroll:true,
 	bodyPadding:10,

@@ -7,5 +7,5 @@ Ext.define('CapsPay.view.system.holidaydefinitions.HolidayDefinitionDetailContro
     extend: 'Ext.app.ViewController',
     /*this mixin provides the save/delete/update/clear/refresh functionality on respective button click*/
     mixins : [ 'CapsPay.util.CommonToolbarFunction' ],
-    alias: 'controller.holidaydefinitionviewctrl'
+    alias: 'controller.system-holidaydefinition-viewctrl'
 });

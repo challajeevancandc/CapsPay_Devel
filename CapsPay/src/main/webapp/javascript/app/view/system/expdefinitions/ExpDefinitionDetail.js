@@ -13,9 +13,9 @@ Ext.define('CapsPay.view.system.expdefinitions.ExpDefinitionDetail', {
 			'CapsPay.view.system.expdefinitions.ExpDefinitionDetailModel',
 			'CapsPay.view.system.expdefinitions.ExpDefinitionDetailController',
 			'CapsPay.view.system.expdefinitions.ExpDefinitionForm' ],
-	controller : 'expdefinitionviewctrl',
+	controller : 'system-expdefinition-viewctrl',
 	viewModel : {
-		type : 'expdefinitionviewmodel'
+		type : 'system-expdefinition-viewmodel'
 	},
 	// added property to get the grid object and form xtype dynamically
 	gridReference : 'expDefinitionGrid',
@@ -36,54 +36,54 @@ Ext.define('CapsPay.view.system.expdefinitions.ExpDefinitionDetail', {
 			width : 40
 		}, {
 			text : 'Idexpense Definition',
-			dataIndex : 'IdexpenseDefinition',
+			dataIndex : 'id',
 			minWidth : 200,
 			flex : 1,
 			hidden : true
 		}, {
 			text : 'Update Count',
-			dataIndex : 'UpdateCount',
+			dataIndex : 'updateCount',
 			minWidth : 100,
 			flex : 1,
 			hidden : true
 		}, {
 			text : 'Expense Code',
-			dataIndex : 'ExpenseCode',
+			dataIndex : 'expenseCode',
 			minWidth : 150,
 			flex : 1
 		}, {
 			text : 'Expense Name',
-			dataIndex : 'ExpenseName',
+			dataIndex : 'expenseName',
 			minWidth : 250,
 			flex : 1
 		}, {
 			text : 'Expense Description',
-			dataIndex : 'ExpenseDescription',
+			dataIndex : 'expenseDescription',
 			minWidth : 250,
 			flex : 1
 		}, {
 			text : 'Am Pay Code',
-			dataIndex : 'AmPayCode',
+			dataIndex : 'amPayCode',
 			minWidth : 120,
 			flex : 1
 		}, {
 			text : 'Scale Rate',
-			dataIndex : 'ScaleRate',
+			dataIndex : 'scaleRate',
 			minWidth : 100,
 			flex : 1
 		}, {
 			text : 'Taxable',
-			dataIndex : 'Taxable',
+			dataIndex : 'taxable',
 			minWidth : 100,
 			flex : 1
 		}, {
 			text : 'Fringeable',
-			dataIndex : 'Fringeable',
+			dataIndex : 'fringeable',
 			minWidth : 100,
 			flex : 1
 		}, {
 			text : 'PaySepCheck',
-			dataIndex : 'PaySepCheck',
+			dataIndex : 'paySepCheck',
 			minWidth : 100,
 			flex : 1,
 			hidden : true
@@ -99,7 +99,7 @@ Ext.define('CapsPay.view.system.expdefinitions.ExpDefinitionDetail', {
 			itemclick : 'onExpDefinitionSelect'
 		}
 	}, {
-		xtype : 'expdefinitionform',
+		xtype : 'system-expdefinitionform',
 		url : '',// CapsPay.util.Helper.getServicePath()+'Employees.json',
 		region : 'south',
 		flex : 1,

@@ -15,9 +15,9 @@ Ext.define('CapsPay.view.system.trackingkeysets.TrackingKeySetDetail',
 							'CapsPay.view.system.trackingkeysets.TrackingKeySetDetailModel',
 							'CapsPay.view.system.trackingkeysets.TrackingKeySetDetailController',
 							'CapsPay.view.system.trackingkeysets.TrackingKeySetForm' ],
-					controller : 'trackingkeysetviewctrl',
+					controller : 'system-trackingkeyset-viewctrl',
 					viewModel : {
-						type : 'trackingkeysetviewmodel'
+						type : 'system-trackingkeyset-viewmodel'
 					},
 					// added property to get the grid object and form 
 					// dynamically
@@ -224,7 +224,7 @@ Ext.define('CapsPay.view.system.trackingkeysets.TrackingKeySetDetail',
 								split : true
 							},
 							{
-								xtype : 'trackingkeysetform',
+								xtype : 'system-trackingkeysetform',
 								url : 'trackingKeySetController/saveOrUpdateTrackingKeySet',
 								region : 'south',
 								flex : 1,
