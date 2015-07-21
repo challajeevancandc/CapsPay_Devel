@@ -15,9 +15,9 @@ Ext.define('CapsPay.view.setup.overheadtype.OverHeadTypeDetail',
 							'CapsPay.view.setup.overheadtype.OverHeadTypeDetailController',
 							'CapsPay.view.setup.overheadtype.OverHeadTypeDetailModel',
 							'CapsPay.view.setup.overheadtype.OverHeadTypeForm' ],
-					controller : 'setupoverheadtypedetailctrl',
+					controller : 'setup-overheadtypedetail-viewctrl',
 					viewModel : {
-						type : 'setupoverheadtypedetailviewmodel'
+						type : 'setup-overheadtypedetail-viewmodel'
 					},
 					// added property to get the grid object and form xtype
 					// dynamically
@@ -83,7 +83,7 @@ Ext.define('CapsPay.view.setup.overheadtype.OverHeadTypeDetail',
 								},
 								flex : 1
 							}, {
-								xtype : 'setupoverheadtypeform',
+								xtype : 'setup-overheadtypeform',
 								region : 'south',
 								url : 'overheadTypeController/saveOrUpdateOverheadType',
 								flex : 1,

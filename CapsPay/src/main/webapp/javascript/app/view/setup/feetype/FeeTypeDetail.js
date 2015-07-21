@@ -12,9 +12,9 @@ Ext.define('CapsPay.view.setup.feetype.FeeTypeDetail', {
 			'CapsPay.view.setup.feetype.FeeTypeDetailController',
 			'CapsPay.view.setup.feetype.FeeTypeDetailModel',
 			'CapsPay.view.setup.feetype.FeeTypeForm' ],
-	controller : 'setupfeetypedetailctrl',
+	controller : 'setup-feetypedetail-viewctrl',
 	viewModel : {
-		type : 'setupfeetypedetailviewmodel'
+		type : 'setup-feetypedetail-viewmodel'
 	},
 	// added property to get the grid object and form 
 	// dynamically
@@ -277,7 +277,7 @@ Ext.define('CapsPay.view.setup.feetype.FeeTypeDetail', {
 		},
 		flex : 1
 	}, {
-		xtype : 'setupfeetypeform',
+		xtype : 'setup-feetypeform',
 		region : 'south',
 		url : '',
 		flex : 1,

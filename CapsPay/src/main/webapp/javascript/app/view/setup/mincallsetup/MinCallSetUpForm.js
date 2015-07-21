@@ -8,7 +8,7 @@ Ext.define('CapsPay.view.setup.mincallsetup.MinCallSetUpForm', {
 	extend : 'CapsPay.view.common.CustomForm',
 	requires : [ 'CapsPay.view.common.CustomForm',
 			'CapsPay.view.common.CustomCombo' ],
-	xtype : 'mincallsetupform',
+	xtype : 'setup-mincallsetupform',
 	isDuplicateBtn : false,
 	autoScroll : true,
 	bodyPadding : 10,

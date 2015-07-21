@@ -6,7 +6,7 @@
 Ext.define('CapsPay.view.setup.contracts.ContractsDetailModel', {
     extend: 'Ext.app.ViewModel',
     requires:['CapsPay.model.setup.Contracts'],
-    alias: 'viewmodel.setupcontractsdetailviewmodel',
+    alias: 'viewmodel.setup-contractsdetail-viewmodel',
 	stores:{
 		/*Contracts store declaration*/
 		/*setUpContractsList:{

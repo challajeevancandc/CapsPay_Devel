@@ -7,7 +7,7 @@
 Ext.define('CapsPay.view.setup.feetype.FeeTypeForm', {
 	extend : 'CapsPay.view.common.CustomForm',
 	requires : [ 'CapsPay.view.common.CustomForm' ],
-	xtype : 'setupfeetypeform',
+	xtype : 'setup-feetypeform',
 	bodyPadding : '20 10 20 10',
 	autoScroll : true,
 	layout : {

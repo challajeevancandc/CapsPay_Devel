@@ -7,7 +7,7 @@
 Ext.define('CapsPay.view.setup.productline.ProductLineDetailModel', {
 	extend : 'Ext.app.ViewModel',
 	requires : [ 'CapsPay.model.setup.ProductLine' ],
-	alias : 'viewmodel.setupproductlinedetailviewmodel',
+	alias : 'viewmodel.setup-productlinedetail-viewmodel',
 	stores : {
 		/* ProductLine store declaration */
 		setupProductLineList : {

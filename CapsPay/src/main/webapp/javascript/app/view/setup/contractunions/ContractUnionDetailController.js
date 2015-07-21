@@ -11,7 +11,7 @@ Ext.define('CapsPay.view.setup.contractunions.ContractUnionDetailController', {
 	 * respective button click
 	 */
 	mixins : [ 'CapsPay.util.CommonToolbarFunction' ],
-	alias : 'controller.setupcontractunionviewctrl',
+	alias : 'controller.setup-contractunion-viewctrl',
 	onContractSelect : function(cmb, rec, eOpts) {
 		var store = this.getStore('setupContractUnions');
 		//reload records based upon id selection

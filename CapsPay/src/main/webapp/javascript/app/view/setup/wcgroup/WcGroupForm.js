@@ -7,7 +7,7 @@
 Ext.define('CapsPay.view.setup.wcgroup.WcGroupForm', {
 	extend : 'CapsPay.view.common.CustomForm',
 	requires : [ 'CapsPay.view.common.CustomForm' ],
-	xtype : 'setupwcgroupform',
+	xtype : 'setup-wcgroupform',
 	bodyPadding : '20 10 20 10',
 	autoScroll : true,
 	layout : {

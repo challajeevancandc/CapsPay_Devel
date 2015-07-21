@@ -14,9 +14,9 @@ Ext.define('CapsPay.view.setup.contractunionschedules.ContractUnionScheduleDetai
 							'CapsPay.view.setup.contractunionschedules.ContractUnionScheduleDetailModel',
 							'CapsPay.view.setup.contractunionschedules.ContractUnionScheduleDetailController',
 							'CapsPay.view.setup.contractunionschedules.ContractUnionScheduleForm' ],
-					controller : 'setupcontractunionscheduleviewctrl',
+					controller : 'setup-contractunionschedule-viewctrl',
 					viewModel : {
-						type : 'setupcontractunionscheduleviewmodel'
+						type : 'setup-contractunionschedule-viewmodel'
 					},
 					// added property to get the grid object and form xtype
 					// dynamically
@@ -418,7 +418,7 @@ Ext.define('CapsPay.view.setup.contractunionschedules.ContractUnionScheduleDetai
 								split : true
 							},
 							{
-								xtype : 'contractunionscheduleform',
+								xtype : 'setup-contractunionscheduleform',
 								url : 'contractUnionScheduleController/saveOrUpdateContractUnionSchedule',
 								region : 'south',
 								flex : 1,

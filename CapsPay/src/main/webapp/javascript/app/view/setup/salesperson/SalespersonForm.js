@@ -8,7 +8,7 @@ Ext.define('CapsPay.view.setup.salesperson.SalespersonForm', {
 	extend : 'CapsPay.view.common.CustomForm',
 	requires : [ 'CapsPay.view.common.CustomForm',
 			'CapsPay.view.common.CustomCombo' ],
-	xtype : 'salespersonform',
+	xtype : 'setup-salespersonform',
 	isDuplicateBtn : false,
 	autoScroll : true,
 	bodyPadding : 10,

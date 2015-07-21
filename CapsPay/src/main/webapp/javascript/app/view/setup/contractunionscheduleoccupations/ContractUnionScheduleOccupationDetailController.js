@@ -13,7 +13,7 @@ Ext.define('CapsPay.view.setup.contractunionscheduleoccupations.ContractUnionSch
 					 */
 					mixins : [ 'CapsPay.util.CommonToolbarFunction' ],
 					requires : [ 'CapsPay.view.setup.contractunionscheduleoccupations.CostCodeSearchWin' ],
-					alias : 'controller.setupcontractunionscheduleoccupationviewctrl',
+					alias : 'controller.setup-contractunionscheduleoccupation-viewctrl',
 					onContractSelect : function(cmb, rec, eOpts) {
 						var store = this
 								.getStore('setupContractUnionLocalList');

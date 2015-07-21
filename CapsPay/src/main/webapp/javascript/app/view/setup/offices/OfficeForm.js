@@ -8,7 +8,7 @@ Ext.define('CapsPay.view.setup.offices.OfficeForm', {
 	extend : 'CapsPay.view.common.CustomForm',
 	requires : [ 'CapsPay.view.common.CustomForm',
 			'CapsPay.view.common.CustomCombo' ],
-	xtype : 'officeform',
+	xtype : 'setup-officeform',
 	isDuplicateBtn : false,
 	autoScroll : true,
 	bodyPadding : 10,

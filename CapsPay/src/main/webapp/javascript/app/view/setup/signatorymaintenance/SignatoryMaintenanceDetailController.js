@@ -10,7 +10,7 @@ Ext.define('CapsPay.view.setup.signatorymaintenance.SignatoryMaintenanceDetailCo
 	 * functionality on respective button click in current view
 	 */
 	mixins : [ 'CapsPay.util.CommonToolbarFunction' ],
-	alias : 'controller.setupsignatorymaintenanceviewctrl',
+	alias : 'controller.setup-signatorymaintenance-viewctrl',
 	
 	initViewModel:function(viewModel){
 		var store=viewModel.getStore('setupSignatoryMaintenance');

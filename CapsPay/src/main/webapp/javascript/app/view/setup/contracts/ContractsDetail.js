@@ -13,9 +13,9 @@ Ext.define('CapsPay.view.setup.contracts.ContractsDetail', {
 			'CapsPay.view.setup.contracts.ContractsDetailModel',
 			'CapsPay.view.setup.contracts.ContractsForm',
 			'CapsPay.view.common.CustomGrid' ],
-	controller : 'setupcontractsdetailctrl',
+	controller : 'setup-contractsdetail-viewctrl',
 	viewModel : {
-		type : 'setupcontractsdetailviewmodel'
+		type : 'setup-contractsdetail-viewmodel'
 	},
 	// added property to get the grid object and form dynamically
 	gridReference : 'setupContractsGrid',
@@ -173,7 +173,7 @@ Ext.define('CapsPay.view.setup.contracts.ContractsDetail', {
 		},
 		flex : 1
 	}, {
-		xtype : 'setupcontractsform',
+		xtype : 'setup-contractsform',
 		region : 'south',
 		url : 'contractController/saveOrUpdateContract',
 		flex : 1,

@@ -8,7 +8,7 @@ Ext.define('CapsPay.view.setup.deductionlimits.DeductionLimitDetailModel', {
 	extend : 'Ext.app.ViewModel',
 	requires : [ 'CapsPay.model.setup.DeductionLimit',
 			'CapsPay.model.common.DeductionClass' ],
-	alias : 'viewmodel.setupdeductionlimitdetailviewmodel',
+	alias : 'viewmodel.setup-deductionlimitdetail-viewmodel',
 	stores : {
 		/* Deduction Limit store declaration */
 		setupDeductionLimitList : {

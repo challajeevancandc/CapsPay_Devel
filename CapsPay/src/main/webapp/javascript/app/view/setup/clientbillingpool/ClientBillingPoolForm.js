@@ -7,7 +7,7 @@
 Ext.define('CapsPay.view.setup.clientbillingpool.ClientBillingPoolForm', {
 	extend : 'CapsPay.view.common.CustomForm',
 	requires : [ 'CapsPay.view.common.CustomForm' ],
-	xtype : 'setupclientbillingpoolform',
+	xtype : 'setup-clientbillingpoolform',
 	bodyPadding : '20 10 20 10',
 	autoScroll : true,
 	layout : {

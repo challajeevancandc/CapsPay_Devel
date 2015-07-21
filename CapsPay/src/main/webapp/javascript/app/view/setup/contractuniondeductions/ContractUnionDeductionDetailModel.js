@@ -6,7 +6,7 @@
 
 Ext.define('CapsPay.view.setup.contractuniondeductions.ContractUnionDeductionDetailModel', {
 	extend : 'Ext.app.ViewModel',
-	alias : 'viewmodel.setupcontractuniondeductionviewmodel',
+	alias : 'viewmodel.setup-contractuniondeduction-viewmodel',
 	requires : [ 'CapsPay.model.setup.ContractUnionDeduction' ],
 	stores : {
 		setupContractUnionDeductions : {

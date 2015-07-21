@@ -12,9 +12,9 @@ Ext.define('CapsPay.view.setup.categorytype.CategoryTypeDetail', {
 			'CapsPay.view.setup.categorytype.CategoryTypeDetailController',
 			'CapsPay.view.setup.categorytype.CategoryTypeDetailModel',
 			'CapsPay.view.setup.categorytype.CategoryTypeForm' ],
-	controller : 'setupcategorytypedetailctrl',
+	controller : 'setup-categorytypedetail-viewctrl',
 	viewModel : {
-		type : 'setupcategorytypedetailviewmodel'
+		type : 'setup-categorytypedetail-viewmodel'
 	},
 	// added property to get the grid object and form xtype dynamically
 	// gridObjXtype : 'customgrid',
@@ -81,7 +81,7 @@ Ext.define('CapsPay.view.setup.categorytype.CategoryTypeDetail', {
 		},
 		flex : 1
 	}, {
-		xtype : 'setupcategorytypeform',
+		xtype : 'setup-categorytypeform',
 		region : 'south',
 		url : 'categoryTypeController/saveOrUpdateCategoryType',
 		flex : 1,

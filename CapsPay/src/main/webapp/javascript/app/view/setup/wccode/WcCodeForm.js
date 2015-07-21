@@ -7,7 +7,7 @@
 Ext.define('CapsPay.view.setup.wccode.WcCodeForm', {
 	extend : 'CapsPay.view.common.CustomForm',
 	requires : [ 'CapsPay.view.common.CustomForm' ],
-	xtype : 'setupwccodeform',
+	xtype : 'setup-wccodeform',
 	bodyPadding : '20 10 20 10',
 	autoScroll : true,
 	layout : {

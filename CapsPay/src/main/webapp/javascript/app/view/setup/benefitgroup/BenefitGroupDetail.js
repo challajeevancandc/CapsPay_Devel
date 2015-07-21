@@ -15,9 +15,9 @@ Ext.define('CapsPay.view.setup.benefitgroup.BenefitGroupDetail',
 							'CapsPay.view.setup.benefitgroup.BenefitGroupDetailController',
 							'CapsPay.view.setup.benefitgroup.BenefitGroupDetailModel',
 							'CapsPay.view.setup.benefitgroup.BenefitGroupForm' ],
-					controller : 'setupbenefitgroupdetailctrl',
+					controller : 'setup-benefitgroupdetail-viewctrl',
 					viewModel : {
-						type : 'setupbenefitgroupdetailviewmodel'
+						type : 'setup-benefitgroupdetail-viewmodel'
 					},
 					// added property to get the grid object and form xtype
 					// dynamically
@@ -160,7 +160,7 @@ Ext.define('CapsPay.view.setup.benefitgroup.BenefitGroupDetail',
 								},
 								flex : 1
 							}, {
-								xtype : 'setupbenefitgroupform',
+								xtype : 'setup-benefitgroupform',
 								region : 'south',
 								url : 'benefitGroupController/saveOrUpdateBenefitGroup',
 								flex : 1,

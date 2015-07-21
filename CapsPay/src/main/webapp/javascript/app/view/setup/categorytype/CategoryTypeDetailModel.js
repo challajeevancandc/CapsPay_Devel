@@ -7,7 +7,7 @@
 Ext.define('CapsPay.view.setup.categorytype.CategoryTypeDetailModel', {
 	extend : 'Ext.app.ViewModel',
 	requires : [ 'CapsPay.model.setup.CategoryType' ],
-	alias : 'viewmodel.setupcategorytypedetailviewmodel',
+	alias : 'viewmodel.setup-categorytypedetail-viewmodel',
 	stores : {
 		/* WcCode store declaration */
 		setupCategoryTypeList : {

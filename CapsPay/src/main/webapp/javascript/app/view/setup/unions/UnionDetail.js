@@ -12,9 +12,9 @@ Ext.define('CapsPay.view.setup.unions.UnionDetail', {
 			'CapsPay.view.setup.unions.UnionDetailModel',
 			'CapsPay.view.setup.unions.UnionDetailController',
 			'CapsPay.view.setup.unions.UnionForm' ],
-	controller : 'setupunionviewctrl',
+	controller : 'setup-union-viewctrl',
 	viewModel : {
-		type : 'setupunionviewmodel'
+		type : 'setup-union-viewmodel'
 	},
 	// added property to get the grid object and form xtype dynamically
 	gridReference : 'unionGrid',
@@ -153,7 +153,7 @@ Ext.define('CapsPay.view.setup.unions.UnionDetail', {
 		flex : 1,
 		split : true
 	}, {
-		xtype : 'unionform',
+		xtype : 'setup-unionform',
 		url : 'unionController/saveOrUpdateUnion',
 		region : 'south',
 		flex : 1,

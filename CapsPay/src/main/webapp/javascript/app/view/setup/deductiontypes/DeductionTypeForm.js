@@ -7,7 +7,7 @@
 Ext.define('CapsPay.view.setup.deductiontypes.DeductionTypeForm', {
 	extend : 'CapsPay.view.common.CustomForm',
 	requires : [ 'CapsPay.view.common.CustomForm' ],
-	xtype : 'setupdeductiontypeform',
+	xtype : 'setup-deductiontypeform',
 	bodyPadding : '20 10 20 10',
 	autoScroll : true,
 	layout : {

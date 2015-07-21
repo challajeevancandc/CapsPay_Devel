@@ -7,7 +7,7 @@
 Ext.define('CapsPay.view.setup.benefitgroup.BenefitGroupForm', {
 	extend : 'CapsPay.view.common.CustomForm',
 	requires : [ 'CapsPay.view.common.CustomForm' ],
-	xtype : 'setupbenefitgroupform',
+	xtype : 'setup-benefitgroupform',
 	bodyPadding : '20 10 20 10',
 	autoScroll : true,
 	layout : {

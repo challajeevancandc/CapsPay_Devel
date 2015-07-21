@@ -11,9 +11,9 @@ Ext.define('CapsPay.view.setup.wccode.WcCodeDetail', {
 			'CapsPay.view.setup.wccode.WcCodeDetailController',
 			'CapsPay.view.setup.wccode.WcCodeDetailModel',
 			'CapsPay.view.setup.wccode.WcCodeForm' ],
-	controller : 'setupwccodedetailctrl',
+	controller : 'setup-wccodedetail-viewctrl',
 	viewModel : {
-		type : 'setupwccodedetailviewmodel'
+		type : 'setup-wccodedetail-viewmodel'
 	},
 	//added property to get the grid object and form xtype dynamically
 	gridReference : 'wcCodeGrid',
@@ -72,7 +72,7 @@ Ext.define('CapsPay.view.setup.wccode.WcCodeDetail', {
 		},
 		flex : 1
 	}, {
-		xtype : 'setupwccodeform',
+		xtype : 'setup-wccodeform',
 		region : 'south',
 		url : 'wcCodeController/saveOrUpdateWcCode',
 		flex : 1,

@@ -7,7 +7,7 @@
 Ext.define('CapsPay.view.setup.costgroup.CostGroupForm', {
 	extend : 'CapsPay.view.common.CustomForm',
 	requires : [ 'CapsPay.view.common.CustomForm' ],
-	xtype : 'setupcostgroupform',
+	xtype : 'setup-costgroupform',
 	bodyPadding : '20 10 20 10',
 	autoScroll : true,
 	layout : {

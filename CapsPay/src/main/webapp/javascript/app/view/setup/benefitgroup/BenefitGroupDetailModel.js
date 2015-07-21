@@ -8,7 +8,7 @@ Ext.define('CapsPay.view.setup.benefitgroup.BenefitGroupDetailModel',
 				{
 					extend : 'Ext.app.ViewModel',
 					requires : [ 'CapsPay.model.setup.BenefitGroup' ],
-					alias : 'viewmodel.setupbenefitgroupdetailviewmodel',
+					alias : 'viewmodel.setup-benefitgroupdetail-viewmodel',
 					stores : {
 						/* Benefit Group store declaration */
 						setupBenefitGroupList : {

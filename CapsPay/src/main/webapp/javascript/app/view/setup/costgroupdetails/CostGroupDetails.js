@@ -12,9 +12,9 @@ Ext.define('CapsPay.view.setup.costgroupdetails.CostGroupDetails', {
 			'CapsPay.view.setup.costgroupdetails.CostCodeDetail',
 			'CapsPay.view.setup.costgroupdetails.CostGroupDetailsController',
 			'CapsPay.view.setup.costgroupdetails.CostGroupDetailsModel' ],
-	controller : 'setupcostgroupdetailsctrl',
+	controller : 'setup-costgroupdetails-viewctrl',
 	viewModel : {
-		type : 'setupcostgroupdetailsviewmodel'
+		type : 'setup-costgroupdetails-viewmodel'
 	},
 	layout : {
 		type : 'border',

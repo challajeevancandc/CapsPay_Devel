@@ -15,9 +15,9 @@ Ext.define('CapsPay.view.setup.clientbillingpool.ClientBillingPoolDetail',
 							'CapsPay.view.setup.clientbillingpool.ClientBillingPoolDetailController',
 							'CapsPay.view.setup.clientbillingpool.ClientBillingPoolDetailModel',
 							'CapsPay.view.setup.clientbillingpool.ClientBillingPoolForm' ],
-					controller : 'setupclientbillingpooldetailctrl',
+					controller : 'setup-clientbillingpooldetail-viewctrl',
 					viewModel : {
-						type : 'setupclientbillingpoolviewmodel'
+						type : 'setup-clientbillingpool-viewmodel'
 					},
 					// added property to get the grid object and form xtype
 					// dynamically
@@ -89,7 +89,7 @@ Ext.define('CapsPay.view.setup.clientbillingpool.ClientBillingPoolDetail',
 						},
 						flex : 1
 					}, {
-						xtype : 'setupclientbillingpoolform',
+						xtype : 'setup-clientbillingpoolform',
 						region : 'south',
 						url : '',
 						flex : 1,

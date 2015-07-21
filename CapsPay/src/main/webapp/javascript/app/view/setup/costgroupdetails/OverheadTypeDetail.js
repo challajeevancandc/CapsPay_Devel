@@ -24,8 +24,8 @@ Ext.define('CapsPay.view.setup.costgroupdetails.OverheadTypeDetail', {
 		tbar : [ {
 			xtype : 'combo',
 			fieldLabel : 'Category',
-			valueField : 'id',
-			displayField : 'value',
+			valueField : 'catType',
+			displayField : 'catTypeDes',
 			emptyText : 'Select Category...',
 			reference : 'categoryCmb',
 			queryMode : 'local',

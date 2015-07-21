@@ -14,9 +14,9 @@ Ext.define('CapsPay.view.setup.contractunionscheduleoccupationscale.ContractUnio
 							'CapsPay.view.setup.contractunionscheduleoccupationscale.ContractUnionScheduleOccupationScaleDetailModel',
 							'CapsPay.view.setup.contractunionscheduleoccupationscale.ContractUnionScheduleOccupationScaleDetailController',
 							'CapsPay.view.setup.contractunionscheduleoccupationscale.ContractUnionScheduleOccupationScaleForm' ],
-					controller : 'setupcontractunionscheduleoccupationscaleviewctrl',
+					controller : 'setup-contractunionscheduleoccupationscale-viewctrl',
 					viewModel : {
-						type : 'setupcontractunionscheduleoccupationscaleviewmodel'
+						type : 'setup-contractunionscheduleoccupationscale-viewmodel'
 					},
 					// added property to get the grid object and form
 					// dynamically
@@ -223,7 +223,7 @@ Ext.define('CapsPay.view.setup.contractunionscheduleoccupationscale.ContractUnio
 								split : true
 							},
 							{
-								xtype : 'contractunionscheduleoccupationscaleform',
+								xtype : 'setup-contractunionscheduleoccupationscaleform',
 								url : 'contractUnionScheduleOccScaleController/saveOrUpdateContractUnionScheduleOccupationScale',
 								region : 'south',
 								flex : 1,

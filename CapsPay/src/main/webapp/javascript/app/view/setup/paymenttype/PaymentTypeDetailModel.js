@@ -8,7 +8,7 @@ Ext.define('CapsPay.view.setup.paymenttype.PaymentTypeDetailModel',
 				{
 					extend : 'Ext.app.ViewModel',
 					requires : [ 'CapsPay.model.setup.PaymentType' ],
-					alias : 'viewmodel.setuppaymenttypedetailviewmodel',
+					alias : 'viewmodel.setup-paymenttypedetail-viewmodel',
 					stores : {
 						/* PaymentType store declaration */
 //						setupPaymentTypeList : {

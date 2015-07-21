@@ -8,7 +8,7 @@ Ext.define('CapsPay.view.setup.futacreditreduction.FutaCreditReductionDetailMode
 				{
 					extend : 'Ext.app.ViewModel',
 					requires : [ 'CapsPay.model.setup.FutaCreditReduction' ],
-					alias : 'viewmodel.setupfutacreditreductiondetailviewmodel',
+					alias : 'viewmodel.setup-futacreditreductiondetail-viewmodel',
 					stores : {
 						/* Futa Credit Reduction store declaration */
 						setupFutaCreditReductionList : {

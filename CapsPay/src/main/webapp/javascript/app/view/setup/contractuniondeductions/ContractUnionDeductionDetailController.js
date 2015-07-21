@@ -12,7 +12,7 @@ Ext.define('CapsPay.view.setup.contractuniondeductions.ContractUnionDeductionDet
 	 */
 	mixins : [ 'CapsPay.util.CommonToolbarFunction' ],
 	requires:['CapsPay.view.setup.contractuniondeductions.VendorSearchWin'],
-	alias : 'controller.setupcontractuniondeductionviewctrl',
+	alias : 'controller.setup-contractuniondeduction-viewctrl',
 	onContractSelect : function(cmb, rec, eOpts) {
 		var store = this.getStore('setupContractUnionLocals');
 		//reload records based upon id selection

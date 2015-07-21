@@ -7,7 +7,7 @@
 Ext.define('CapsPay.view.setup.holidaydates.HolidayDateForm', {
 	extend : 'CapsPay.view.common.CustomForm',
 	requires : [ 'CapsPay.view.common.CustomForm' ],
-	xtype : 'setupholidaydateform',
+	xtype : 'setup-holidaydateform',
 	bodyPadding : '20 10 20 10',
 	autoScroll : true,
 	layout : {

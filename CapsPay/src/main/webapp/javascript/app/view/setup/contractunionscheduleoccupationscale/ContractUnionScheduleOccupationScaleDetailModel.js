@@ -7,7 +7,7 @@
 Ext.define('CapsPay.view.setup.contractunionscheduleoccupationscale.ContractUnionScheduleOccupationScaleDetailModel',
 				{
 					extend : 'Ext.app.ViewModel',
-					alias : 'viewmodel.setupcontractunionscheduleoccupationscaleviewmodel',
+					alias : 'viewmodel.setup-contractunionscheduleoccupationscale-viewmodel',
 					requires : [ 'CapsPay.model.setup.ContractUnionScheduleOccupationScale' ],
 					stores : {
 						setupContractUnionScheduleOccupationList : {

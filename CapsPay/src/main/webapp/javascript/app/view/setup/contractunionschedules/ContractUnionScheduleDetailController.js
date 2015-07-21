@@ -12,7 +12,7 @@ Ext.define('CapsPay.view.setup.contractunionschedules.ContractUnionScheduleDetai
 					 * functionality on respective button click
 					 */
 					mixins : [ 'CapsPay.util.CommonToolbarFunction' ],
-					alias : 'controller.setupcontractunionscheduleviewctrl',
+					alias : 'controller.setup-contractunionschedule-viewctrl',
 					onContractSelect : function(cmb, rec, eOpts) {
 						var store = this.getStore('setupContractUnionLocals');
 						// reload contract union schedule  store based upon contract selection

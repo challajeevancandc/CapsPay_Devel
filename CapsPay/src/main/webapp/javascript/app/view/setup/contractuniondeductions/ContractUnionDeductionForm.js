@@ -9,7 +9,7 @@ Ext.define(	'CapsPay.view.setup.contractuniondeductions.ContractUnionDeductionFo
 					extend : 'CapsPay.view.common.CustomForm',
 					requires : [ 'CapsPay.view.common.CustomForm',
 							'CapsPay.view.common.CustomCombo' ],
-					xtype : 'contractuniondeductionform',
+					xtype : 'setup-contractuniondeductionform',
 					isDuplicateBtn : false,
 					autoScroll : true,
 					bodyPadding : 10,

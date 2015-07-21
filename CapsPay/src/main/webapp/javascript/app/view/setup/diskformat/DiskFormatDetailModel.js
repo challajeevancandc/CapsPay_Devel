@@ -7,7 +7,7 @@
 Ext.define('CapsPay.view.setup.diskformat.DiskFormatDetailModel', {
 	extend : 'Ext.app.ViewModel',
 	requires : [ 'CapsPay.model.setup.DiskFormat' ],
-	alias : 'viewmodel.setupdiskformatdetailviewmodel',
+	alias : 'viewmodel.setup-diskformatdetail-viewmodel',
 	stores : {
 		/* DiskFormat store declaration */
 		setupDiskFormatList : {

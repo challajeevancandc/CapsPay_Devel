@@ -7,7 +7,7 @@
 Ext.define('CapsPay.view.setup.futacreditreduction.FutaCreditReductionDetailController',
 				{
 					extend : 'Ext.app.ViewController',
-					alias : 'controller.setupfutacreditreductiondetailctrl',
+					alias : 'controller.setup-futacreditreductiondetail-viewctrl',
 					/*
 					 * this mixin provides the save/delete/update/clear/refresh
 					 * functionality on respective button click

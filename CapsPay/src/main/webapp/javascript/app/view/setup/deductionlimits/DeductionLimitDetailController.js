@@ -7,7 +7,7 @@
 Ext.define('CapsPay.view.setup.deductionlimits.DeductionLimitDetailController',
 		{
 			extend : 'Ext.app.ViewController',
-			alias : 'controller.setupdeductionlimitdetailctrl',
+			alias : 'controller.setup-deductionlimitdetail-viewctrl',
 			/*
 			 * this mixin provides the save/delete/update/clear/refresh
 			 * functionality on respective button click

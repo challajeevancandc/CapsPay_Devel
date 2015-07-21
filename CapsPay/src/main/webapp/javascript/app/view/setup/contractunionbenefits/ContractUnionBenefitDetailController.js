@@ -12,7 +12,7 @@ Ext.define('CapsPay.view.setup.contractunionbenefits.ContractUnionBenefitDetailC
 					 * functionality on respective button click
 					 */
 					mixins : [ 'CapsPay.util.CommonToolbarFunction' ],
-					alias : 'controller.setupcontractunionbenefitviewctrl',
+					alias : 'controller.setup-contractunionbenefit-viewctrl',
 					
 					onBenefitGroupSelect : function(field, newValue,
 							oldValue) {

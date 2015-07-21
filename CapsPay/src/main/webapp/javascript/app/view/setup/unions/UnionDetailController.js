@@ -11,5 +11,5 @@ Ext.define('CapsPay.view.setup.unions.UnionDetailController', {
 	 * respective button click
 	 */
 	mixins : [ 'CapsPay.util.CommonToolbarFunction' ],
-	alias : 'controller.setupunionviewctrl'
+	alias : 'controller.setup-union-viewctrl'
 });

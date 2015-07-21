@@ -16,9 +16,9 @@ Ext.define(
 							'CapsPay.view.setup.contracthirelocations.ContractHireLocationDetailModel',
 							'CapsPay.view.setup.contracthirelocations.ContractHireLocationForm',
 							'CapsPay.view.common.CustomComboGrid' ],
-					controller : 'setupcontracthirelocationsdetailctrl',
+					controller : 'setup-contracthirelocationsdetail-viewctrl',
 					viewModel : {
-						type : 'setupcontracthirelocationsdetailviewmodel'
+						type : 'setup-contracthirelocationsdetail-viewmodel'
 					},
 					//added property to get the grid object and form xtype dynamically
 					gridReference : 'contractHireLocationGrid',
@@ -92,7 +92,7 @@ Ext.define(
 							selectionchange : 'onContractHireLocationSelect'
 						}
 					}, {
-						xtype : 'setupcontracthirelocationform',
+						xtype : 'setup-contracthirelocationform',
 						region : 'south',
 						url : '',
 						flex : 1,

@@ -7,7 +7,7 @@
 Ext.define('CapsPay.view.setup.costgroup.CostGroupDetailModel', {
 	extend : 'Ext.app.ViewModel',
 	requires : [ 'CapsPay.model.setup.CostGroup' ],
-	alias : 'viewmodel.setupcostgroupdetailviewmodel',
+	alias : 'viewmodel.setup-costgroupdetail-viewmodel',
 	stores : {
 		/* CostGroup store declaration */
 		setupCostGroupList : {

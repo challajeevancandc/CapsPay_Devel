@@ -14,9 +14,9 @@ Ext.define('CapsPay.view.setup.signatorymaintenance.SignatoryMaintenanceDetail',
 							'CapsPay.view.setup.signatorymaintenance.SignatoryMaintenanceDetailModel',
 							'CapsPay.view.setup.signatorymaintenance.SignatoryMaintenanceDetailController',
 							'CapsPay.view.setup.signatorymaintenance.SignatoryMaintenanceForm'],
-					controller : 'setupsignatorymaintenanceviewctrl',
+					controller : 'setup-signatorymaintenance-viewctrl',
 					viewModel : {
-						type : 'setupsignatorymaintenanceviewmodel'
+						type : 'setup-signatorymaintenance-viewmodel'
 					},
 					// added property to get the grid object and form xtype
 					// dynamically
@@ -96,7 +96,7 @@ Ext.define('CapsPay.view.setup.signatorymaintenance.SignatoryMaintenanceDetail',
 						flex : 1,
 						split : true
 					}, {
-						xtype : 'signatorymaintenanceform',
+						xtype : 'setup-signatorymaintenanceform',
 						url : 'signatoryMaintenanceController/saveOrUpdateSignatoryMaintenance',
 						region : 'south',
 						flex : 1,

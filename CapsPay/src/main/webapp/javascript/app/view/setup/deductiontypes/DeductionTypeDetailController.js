@@ -6,7 +6,7 @@
 
 Ext.define('CapsPay.view.setup.deductiontypes.DeductionTypeDetailController', {
 	extend : 'Ext.app.ViewController',
-	alias : 'controller.setupdeductiontypedetailctrl',
+	alias : 'controller.setup-deductiontypedetail-viewctrl',
 	/*
 	 * this mixin provides the save/delete/update/clear/refresh
 	 * functionality on respective button click

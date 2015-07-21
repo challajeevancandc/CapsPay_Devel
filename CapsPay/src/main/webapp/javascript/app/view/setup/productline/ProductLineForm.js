@@ -7,7 +7,7 @@
 Ext.define('CapsPay.view.setup.productline.ProductLineForm', {
 	extend : 'CapsPay.view.common.CustomForm',
 	requires : [ 'CapsPay.view.common.CustomForm' ],
-	xtype : 'setupproductlineform',
+	xtype : 'setup-productlineform',
 	bodyPadding : '20 10 20 10',
 	autoScroll : true,
 	layout : {

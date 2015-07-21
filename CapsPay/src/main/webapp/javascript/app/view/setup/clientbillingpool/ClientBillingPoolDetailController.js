@@ -7,7 +7,7 @@
 Ext.define('CapsPay.view.setup.clientbillingpool.ClientBillingPoolDetailController',
 				{
 					extend : 'Ext.app.ViewController',
-					alias : 'controller.setupclientbillingpooldetailctrl',
+					alias : 'controller.setup-clientbillingpooldetail-viewctrl',
 					/*
 					 * this mixin provides the save/delete/update/clear/refresh
 					 * functionality on respective button click

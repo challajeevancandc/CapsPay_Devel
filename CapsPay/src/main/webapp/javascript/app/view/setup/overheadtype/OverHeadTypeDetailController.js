@@ -6,7 +6,7 @@
 
 Ext.define('CapsPay.view.setup.overheadtype.OverHeadTypeDetailController', {
 	extend : 'Ext.app.ViewController',
-	alias : 'controller.setupoverheadtypedetailctrl',
+	alias : 'controller.setup-overheadtypedetail-viewctrl',
 	/*
 	 * this mixin provides the save/delete/update/clear/refresh
 	 * functionality on respective button click

@@ -7,7 +7,7 @@
 Ext.define('CapsPay.view.setup.contractworklocations.ContractWorkLocationDetailController',
 				{
 					extend : 'Ext.app.ViewController',
-					alias : 'controller.setupcontractworklocationsdetailctrl',
+					alias : 'controller.setup-contractworklocationsdetail-viewctrl',
 					/*
 					 * this mixin provides the save/delete/update/clear/refresh
 					 * functionality on respective button click

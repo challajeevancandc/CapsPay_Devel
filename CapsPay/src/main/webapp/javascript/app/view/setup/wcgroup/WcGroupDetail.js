@@ -11,9 +11,9 @@ Ext.define('CapsPay.view.setup.wcgroup.WcGroupDetail', {
 			'CapsPay.view.setup.wcgroup.WcGroupDetailController',
 			'CapsPay.view.setup.wcgroup.WcGroupDetailModel',
 			'CapsPay.view.setup.wcgroup.WcGroupForm' ],
-	controller : 'setupwcgroupdetailctrl',
+	controller : 'setup-wcgroupdetail-viewctrl',
 	viewModel : {
-		type : 'setupwcgroupdetailviewmodel'
+		type : 'setup-wcgroupdetail-viewmodel'
 	},
 	//added property to get the grid object and form xtype dynamically
 	gridReference : 'wcGroupGrid',
@@ -101,7 +101,7 @@ Ext.define('CapsPay.view.setup.wcgroup.WcGroupDetail', {
 		},
 		flex : 1
 	}, {
-		xtype : 'setupwcgroupform',
+		xtype : 'setup-wcgroupform',
 		region : 'south',
 		url : 'wcGroupController/saveOrUpdateWcGroup',
 		flex : 1,

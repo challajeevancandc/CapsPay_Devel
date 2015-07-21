@@ -11,9 +11,9 @@ Ext.define('CapsPay.view.setup.diskformat.DiskFormatDetail', {
 			'CapsPay.view.setup.diskformat.DiskFormatDetailController',
 			'CapsPay.view.setup.diskformat.DiskFormatDetailModel',
 			'CapsPay.view.setup.diskformat.DiskFormatForm' ],
-	controller : 'setupdiskformatdetailctrl',
+	controller : 'setup-diskformatdetail-viewctrl',
 	viewModel : {
-		type : 'setupdiskformatdetailviewmodel'
+		type : 'setup-diskformatdetail-viewmodel'
 	},
 	//added property to get the grid object and form xtype dynamically
 	gridReference : 'diskFormatGrid',
@@ -74,7 +74,7 @@ Ext.define('CapsPay.view.setup.diskformat.DiskFormatDetail', {
 		},
 		flex : 1
 	}, {
-		xtype : 'setupdiskformatform',
+		xtype : 'setup-diskformatform',
 		region : 'south',
 		url : 'diskFormatController/saveOrUpdateDiskFormat',
 		flex : 1,

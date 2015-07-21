@@ -8,7 +8,7 @@ Ext.define('CapsPay.view.setup.contractunionscheduleoccupationscale.ContractUnio
 				{
 					extend : 'CapsPay.view.common.CustomForm',
 					requires : [ 'CapsPay.view.common.CustomForm' ],
-					xtype : 'contractunionscheduleoccupationscaleform',
+					xtype : 'setup-contractunionscheduleoccupationscaleform',
 					isDuplicateBtn : false,
 					isImportBtn : true,
 					isExportBtn : true,

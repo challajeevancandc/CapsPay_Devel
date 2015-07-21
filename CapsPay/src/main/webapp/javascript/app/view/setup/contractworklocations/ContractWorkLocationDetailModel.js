@@ -10,7 +10,7 @@ Ext.define('CapsPay.view.setup.contractworklocations.ContractWorkLocationDetailM
 					extend : 'Ext.app.ViewModel',
 					requires : [ 'CapsPay.model.setup.Contracts',
 							'CapsPay.model.ComboModel' ],
-					alias : 'viewmodel.setupcontractworklocationsdetailviewmodel',
+					alias : 'viewmodel.setup-contractworklocationsdetail-viewmodel',
 					stores : {
 						/* Contracts store declaration */
 						setupContractWorkLocationsList : {

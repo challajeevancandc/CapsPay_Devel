@@ -6,7 +6,7 @@
 
 Ext.define('CapsPay.view.setup.diskformat.DiskFormatDetailController', {
 	extend : 'Ext.app.ViewController',
-	alias : 'controller.setupdiskformatdetailctrl',
+	alias : 'controller.setup-diskformatdetail-viewctrl',
 	/*
 	 * this mixin provides the save/delete/update/clear/refresh functionality on
 	 * respective button click

@@ -9,7 +9,7 @@ Ext.define(
 					extend : 'Ext.app.ViewModel',
 					requires : [ 'CapsPay.model.setup.Contracts',
 							'CapsPay.model.system.HireLocation' ],
-					alias : 'viewmodel.setupcontracthirelocationsdetailviewmodel',
+					alias : 'viewmodel.setup-contracthirelocationsdetail-viewmodel',
 					stores : {
 						/*Contract hire locations store declaration*/
 						setupContractHireLocationsList : {

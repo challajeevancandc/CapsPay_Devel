@@ -7,7 +7,7 @@
 Ext.define('CapsPay.view.setup.categorytype.CategoryTypeForm', {
 	extend : 'CapsPay.view.common.CustomForm',
 	requires : [ 'CapsPay.view.common.CustomForm' ],
-	xtype : 'setupcategorytypeform',
+	xtype : 'setup-categorytypeform',
 	bodyPadding : '20 10 20 10',
 	autoScroll : true,
 	layout : {

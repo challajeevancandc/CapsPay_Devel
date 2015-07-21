@@ -5,7 +5,7 @@
 
 Ext.define('CapsPay.view.setup.signatorymaintenance.SignatoryMaintenanceDetailModel', {
     extend: 'Ext.app.ViewModel',
-    alias: 'viewmodel.setupsignatorymaintenanceviewmodel',
+    alias: 'viewmodel.setup-signatorymaintenance-viewmodel',
     requires:['CapsPay.model.setup.SignatoryMaintenance'],
 	stores:{
 		setupSignatoryMaintenance:{

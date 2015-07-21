@@ -11,9 +11,9 @@ Ext.define('CapsPay.view.setup.offices.OfficeDetail', {
 			'CapsPay.view.setup.offices.OfficeDetailModel',
 			'CapsPay.view.setup.offices.OfficeDetailController',
 			'CapsPay.view.setup.offices.OfficeForm'],
-	controller : 'setupofficeviewctrl',
+	controller : 'setup-office-viewctrl',
 	viewModel : {
-		type : 'setupofficeviewmodel'
+		type : 'setup-office-viewmodel'
 	},
 	//added property to get the grid object and form xtype dynamically
 	gridReference : 'officeGrid',
@@ -84,7 +84,7 @@ Ext.define('CapsPay.view.setup.offices.OfficeDetail', {
 		flex : 1,
 		split : true
 	}, {
-		xtype : 'officeform',
+		xtype : 'setup-officeform',
 		url : 'officeController/saveOrUpdateOffice',
 		region : 'south',
 		flex : 1,

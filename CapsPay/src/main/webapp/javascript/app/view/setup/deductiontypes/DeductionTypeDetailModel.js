@@ -7,7 +7,7 @@
 Ext.define('CapsPay.view.setup.deductiontypes.DeductionTypeDetailModel', {
 	extend : 'Ext.app.ViewModel',
 	requires : [ 'CapsPay.model.setup.DeductionType' ],
-	alias : 'viewmodel.setupdeductiontypedetailviewmodel',
+	alias : 'viewmodel.setup-deductiontypedetail-viewmodel',
 	stores : {
 		/* DeductionType store declaration */
 		setupDeductionTypeList : {

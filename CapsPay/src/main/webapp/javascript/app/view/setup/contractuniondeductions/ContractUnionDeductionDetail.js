@@ -14,9 +14,9 @@ Ext.define('CapsPay.view.setup.contractuniondeductions.ContractUnionDeductionDet
 							'CapsPay.view.setup.contractuniondeductions.ContractUnionDeductionDetailModel',
 							'CapsPay.view.setup.contractuniondeductions.ContractUnionDeductionDetailController',
 							'CapsPay.view.setup.contractuniondeductions.ContractUnionDeductionForm' ],
-					controller : 'setupcontractuniondeductionviewctrl',
+					controller : 'setup-contractuniondeduction-viewctrl',
 					viewModel : {
-						type : 'setupcontractuniondeductionviewmodel'
+						type : 'setup-contractuniondeduction-viewmodel'
 					},
 					// added property to get the grid object and form dynamically
 					gridReference : 'contractUnionDeductionGrid',
@@ -128,7 +128,7 @@ Ext.define('CapsPay.view.setup.contractuniondeductions.ContractUnionDeductionDet
 								split : true
 							},
 							{
-								xtype : 'contractuniondeductionform',
+								xtype : 'setup-contractuniondeductionform',
 								url : 'contractUnionDeductionController/saveOrUpdateContractUnionDeduction',// CapsPay.util.Helper.getServicePath()+'Employees.json',
 								region : 'south',
 								flex : 1,

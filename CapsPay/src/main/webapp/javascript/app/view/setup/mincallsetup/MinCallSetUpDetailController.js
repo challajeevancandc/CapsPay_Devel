@@ -11,7 +11,7 @@ Ext.define('CapsPay.view.setup.mincallsetup.MinCallSetUpDetailController', {
 	 * respective button click
 	 */
 	mixins : [ 'CapsPay.util.CommonToolbarFunction' ],
-	alias : 'controller.setupmincallsetupviewctrl',
+	alias : 'controller.setup-mincallsetup-viewctrl',
 	onContractSelect : function(cmb, rec, eOpts) {
 		var store = this.getStore('minCallSetUpList');
 		//load min call setup store based upon contract id

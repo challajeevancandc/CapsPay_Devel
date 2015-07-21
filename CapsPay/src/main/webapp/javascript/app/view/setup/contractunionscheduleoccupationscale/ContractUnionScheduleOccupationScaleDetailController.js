@@ -12,7 +12,7 @@ Ext.define('CapsPay.view.setup.contractunionscheduleoccupationscale.ContractUnio
 					 * functionality on respective button click
 					 */
 					mixins : [ 'CapsPay.util.CommonToolbarFunction' ],
-					alias : 'controller.setupcontractunionscheduleoccupationscaleviewctrl',
+					alias : 'controller.setup-contractunionscheduleoccupationscale-viewctrl',
 					onContractSelect : function(cmb, rec, eOpts) {
 						var store = this.getStore('setupContractUnionLocalList');
 						// populate union locals combo based upon contract id

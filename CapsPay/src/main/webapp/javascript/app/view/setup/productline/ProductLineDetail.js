@@ -11,9 +11,9 @@ Ext.define('CapsPay.view.setup.productline.ProductLineDetail', {
 			'CapsPay.view.setup.productline.ProductLineDetailController',
 			'CapsPay.view.setup.productline.ProductLineDetailModel',
 			'CapsPay.view.setup.productline.ProductLineForm' ],
-	controller : 'setupproductlinedetailctrl',
+	controller : 'setup-productlinedetail-viewctrl',
 	viewModel : {
-		type : 'setupproductlinedetailviewmodel'
+		type : 'setup-productlinedetail-viewmodel'
 	},
 	//added property to get the grid object and form xtype dynamically
 	gridReference : 'productLineGrid',
@@ -84,7 +84,7 @@ Ext.define('CapsPay.view.setup.productline.ProductLineDetail', {
 		},
 		flex : 1
 	}, {
-		xtype : 'setupproductlineform',
+		xtype : 'setup-productlineform',
 		region : 'south',
 		url : 'productLineController/saveOrUpdateProductLine',
 		flex : 1,

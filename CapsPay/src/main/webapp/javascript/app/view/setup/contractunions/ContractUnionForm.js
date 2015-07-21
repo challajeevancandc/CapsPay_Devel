@@ -8,7 +8,7 @@ Ext.define('CapsPay.view.setup.contractunions.ContractUnionForm', {
 	extend : 'CapsPay.view.common.CustomForm',
 	requires : [ 'CapsPay.view.common.CustomForm',
 			'CapsPay.view.common.CustomCombo' ],
-	xtype : 'contractunionform',
+	xtype : 'setup-contractunionform',
 	isDuplicateBtn : false,
 	autoScroll : true,
 	bodyPadding : 10,

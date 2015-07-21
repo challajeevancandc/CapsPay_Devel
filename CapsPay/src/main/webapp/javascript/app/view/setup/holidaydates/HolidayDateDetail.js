@@ -12,9 +12,9 @@ Ext.define('CapsPay.view.setup.holidaydates.HolidayDateDetail', {
 			'CapsPay.view.setup.holidaydates.HolidayDateDetailController',
 			'CapsPay.view.setup.holidaydates.HolidayDateDetailModel',
 			'CapsPay.view.setup.holidaydates.HolidayDateForm' ],
-	controller : 'setupholidaydatedetailctrl',
+	controller : 'setup-holidaydatedetail-viewctrl',
 	viewModel : {
-		type : 'setupholidaydatedetailviewmodel'
+		type : 'setup-holidaydatedetail-viewmodel'
 	},
 	// added property to get the grid object and form xtype dynamically
 	gridReference : 'holidayDateGrid',
@@ -115,7 +115,7 @@ Ext.define('CapsPay.view.setup.holidaydates.HolidayDateDetail', {
 			itemclick : 'onHolidayDateSelect'
 		}
 	}, {
-		xtype : 'setupholidaydateform',
+		xtype : 'setup-holidaydateform',
 		region : 'south',
 		url : '',
 		flex : 1,

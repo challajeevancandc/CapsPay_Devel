@@ -8,7 +8,7 @@ Ext.define('CapsPay.view.setup.contractworklocations.ContractWorkLocationForm',
 		{
 			extend : 'CapsPay.view.common.CustomForm',
 			requires : [ 'CapsPay.view.common.CustomForm' ],
-			xtype : 'setupcontractworklocationform',
+			xtype : 'setup-contractworklocationform',
 			bodyPadding : '20 10 20 10',
 			autoScroll : true,
 			layout : {

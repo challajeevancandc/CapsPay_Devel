@@ -6,7 +6,7 @@
 
 Ext.define('CapsPay.view.setup.categorytype.CategoryTypeDetailController', {
 	extend : 'Ext.app.ViewController',
-	alias : 'controller.setupcategorytypedetailctrl',
+	alias : 'controller.setup-categorytypedetail-viewctrl',
 	/*
 	 * this mixin provides the save/delete/update/clear/refresh functionality on
 	 * respective button click

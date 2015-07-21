@@ -7,5 +7,5 @@ Ext.define('CapsPay.view.setup.offices.OfficeDetailController', {
 	extend : 'Ext.app.ViewController',
 	/*this mixin provides the save/delete/update/clear/refresh functionality on respective button click*/
 	mixins : [ 'CapsPay.util.CommonToolbarFunction' ],
-	alias : 'controller.setupofficeviewctrl'
+	alias : 'controller.setup-office-viewctrl'
 });

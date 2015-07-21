@@ -12,9 +12,9 @@ Ext.define('CapsPay.view.setup.contractunions.ContractUnionDetail', {
 			'CapsPay.view.setup.contractunions.ContractUnionDetailModel',
 			'CapsPay.view.setup.contractunions.ContractUnionDetailController',
 			'CapsPay.view.setup.contractunions.ContractUnionForm' ],
-	controller : 'setupcontractunionviewctrl',
+	controller : 'setup-contractunion-viewctrl',
 	viewModel : {
-		type : 'setupcontractunionviewmodel'
+		type : 'setup-contractunion-viewmodel'
 	},
 	// added property to get the grid object and form xtype dynamically
 	gridReference : 'contractUnionGrid',
@@ -105,7 +105,7 @@ Ext.define('CapsPay.view.setup.contractunions.ContractUnionDetail', {
 		flex : 1,
 		split : true
 	}, {
-		xtype : 'contractunionform',
+		xtype : 'setup-contractunionform',
 		url : 'contractUnionController/saveOrUpdateContractUnion',// CapsPay.util.Helper.getServicePath()+'Employees.json',
 		region : 'south',
 		flex : 1,

@@ -5,7 +5,7 @@
 
 Ext.define('CapsPay.view.setup.offices.OfficeDetailModel', {
     extend: 'Ext.app.ViewModel',
-    alias: 'viewmodel.setupofficeviewmodel',
+    alias: 'viewmodel.setup-office-viewmodel',
     requires:['CapsPay.model.setup.Office'],
 	stores:{
 		setupOffices:{

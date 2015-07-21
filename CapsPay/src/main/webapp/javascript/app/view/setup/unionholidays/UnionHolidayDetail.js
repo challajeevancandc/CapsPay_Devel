@@ -11,9 +11,9 @@ Ext.define('CapsPay.view.setup.unionholidays.UnionHolidayDetail', {
 			'CapsPay.view.setup.unionholidays.UnionHolidayDetailController',
 			'CapsPay.view.setup.unionholidays.UnionHolidayDetailModel',
 			'CapsPay.view.setup.unionholidays.UnionHolidayForm' ],
-	controller : 'setupunionholidaydetailctrl',
+	controller : 'setup-unionholidaydetail-viewctrl',
 	viewModel : {
-		type : 'setupunionholidaydetailviewmodel'
+		type : 'setup-unionholidaydetail-viewmodel'
 	},
 	//added property to get the grid object and form xtype dynamically
 	gridReference : 'unionHolidayGrid',
@@ -127,7 +127,7 @@ Ext.define('CapsPay.view.setup.unionholidays.UnionHolidayDetail', {
 		},
 		flex : 1
 	}, {
-		xtype : 'setupunionholidayform',
+		xtype : 'setup-unionholidayform',
 		region : 'south',
 		url : '',
 		flex : 1,

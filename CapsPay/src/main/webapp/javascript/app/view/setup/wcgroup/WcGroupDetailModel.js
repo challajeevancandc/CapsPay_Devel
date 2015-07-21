@@ -7,7 +7,7 @@
 Ext.define('CapsPay.view.setup.wcgroup.WcGroupDetailModel', {
 	extend : 'Ext.app.ViewModel',
 	requires : [ 'CapsPay.model.setup.WcGroup', 'CapsPay.model.eor.GLAccount' ],
-	alias : 'viewmodel.setupwcgroupdetailviewmodel',
+	alias : 'viewmodel.setup-wcgroupdetail-viewmodel',
 	stores : {
 		/* WcGroup store declaration */
 		setupWcGroupList : {

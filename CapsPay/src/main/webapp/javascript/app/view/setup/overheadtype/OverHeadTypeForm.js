@@ -7,7 +7,7 @@
 Ext.define('CapsPay.view.setup.overheadtype.OverHeadTypeForm', {
 	extend : 'CapsPay.view.common.CustomForm',
 	requires : [ 'CapsPay.view.common.CustomForm' ],
-	xtype : 'setupoverheadtypeform',
+	xtype : 'setup-overheadtypeform',
 	bodyPadding : '20 10 20 10',
 	autoScroll : true,
 	layout : {

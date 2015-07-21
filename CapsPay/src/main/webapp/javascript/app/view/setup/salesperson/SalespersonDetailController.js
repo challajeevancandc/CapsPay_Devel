@@ -7,6 +7,6 @@ Ext.define('CapsPay.view.setup.salesperson.SalespersonDetailController', {
 	extend : 'Ext.app.ViewController',
 	/*this mixin provides the save/delete/update/clear/refresh functionality on respective button click*/
 	mixins : [ 'CapsPay.util.CommonToolbarFunction' ],
-	alias : 'controller.setupsalespersonviewctrl'
+	alias : 'controller.setup-salesperson-viewctrl'
 		
 });

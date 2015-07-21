@@ -8,7 +8,7 @@ Ext.define('CapsPay.view.setup.overheadtype.OverHeadTypeDetailModel',
 				{
 					extend : 'Ext.app.ViewModel',
 					requires : [ 'CapsPay.model.setup.OverHeadType' ],
-					alias : 'viewmodel.setupoverheadtypedetailviewmodel',
+					alias : 'viewmodel.setup-overheadtypedetail-viewmodel',
 					stores : {
 						/* Over Head Type store declaration */
 						setupOverheadTypeList : {

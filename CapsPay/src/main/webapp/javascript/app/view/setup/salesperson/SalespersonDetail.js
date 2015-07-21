@@ -11,9 +11,9 @@ Ext.define('CapsPay.view.setup.salesperson.SalespersonDetail', {
 			'CapsPay.view.setup.salesperson.SalespersonDetailModel',
 			'CapsPay.view.setup.salesperson.SalespersonDetailController',
 			'CapsPay.view.setup.salesperson.SalespersonForm' ],
-	controller : 'setupsalespersonviewctrl',
+	controller : 'setup-salesperson-viewctrl',
 	viewModel : {
-		type : 'setupsalespersonviewmodel'
+		type : 'setup-salesperson-viewmodel'
 	},
 	//added property to get the grid object and form xtype dynamically
 	gridReference : 'salesPersonGrid',
@@ -46,7 +46,7 @@ Ext.define('CapsPay.view.setup.salesperson.SalespersonDetail', {
 		flex : 1,
 		split : true
 	}, {
-		xtype : 'salespersonform',
+		xtype : 'setup-salespersonform',
 		url : 'salespersonController/saveOrUpdateSalesperson',
 		region : 'south',
 		flex : 1,

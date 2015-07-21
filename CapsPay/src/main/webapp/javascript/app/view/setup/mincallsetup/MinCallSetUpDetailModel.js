@@ -6,7 +6,7 @@
 
 Ext.define('CapsPay.view.setup.mincallsetup.MinCallSetUpDetailModel', {
 	extend : 'Ext.app.ViewModel',
-	alias : 'viewmodel.setupmincallsetupviewmodel',
+	alias : 'viewmodel.setup-mincallsetup-viewmodel',
 	requires : [ 'CapsPay.model.setup.MinCallSetUp' ],
 	stores : {
 		minCallSetUpList : {

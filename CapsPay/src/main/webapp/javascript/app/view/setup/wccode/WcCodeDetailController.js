@@ -6,7 +6,7 @@
 
 Ext.define('CapsPay.view.setup.wccode.WcCodeDetailController', {
 	extend : 'Ext.app.ViewController',
-	alias : 'controller.setupwccodedetailctrl',
+	alias : 'controller.setup-wccodedetail-viewctrl',
 	/*
 	 * this mixin provides the save/delete/update/clear/refresh functionality on
 	 * respective button click

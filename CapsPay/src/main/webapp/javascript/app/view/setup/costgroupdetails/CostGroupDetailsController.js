@@ -6,7 +6,7 @@
 
 Ext.define('CapsPay.view.setup.costgroupdetails.CostGroupDetailsController', {
 	extend : 'Ext.app.ViewController',
-	alias : 'controller.setupcostgroupdetailsctrl',
+	alias : 'controller.setup-costgroupdetails-viewctrl',
 	/*
 	 * this mixin provides the save/delete/update/clear/refresh functionality on
 	 * respective button click

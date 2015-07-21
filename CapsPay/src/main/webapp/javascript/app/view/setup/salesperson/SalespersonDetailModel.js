@@ -5,7 +5,7 @@
 
 Ext.define('CapsPay.view.setup.salesperson.SalespersonDetailModel', {
     extend: 'Ext.app.ViewModel',
-    alias: 'viewmodel.setupsalespersonviewmodel',
+    alias: 'viewmodel.setup-salesperson-viewmodel',
     requires:['CapsPay.model.setup.Salesperson'],
 	stores:{
 		setupSalesperson:{

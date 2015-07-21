@@ -6,7 +6,7 @@
 Ext.define('CapsPay.view.setup.unionholidays.UnionHolidayDetailModel', {
     extend: 'Ext.app.ViewModel',
     requires:['CapsPay.model.setup.UnionHoliday'],
-    alias: 'viewmodel.setupunionholidaydetailviewmodel',
+    alias: 'viewmodel.setup-unionholidaydetail-viewmodel',
 	stores:{
 		/*Union holiday store declaration*/
 		setupUnionHolidaysList:{

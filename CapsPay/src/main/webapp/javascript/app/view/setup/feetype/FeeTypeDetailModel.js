@@ -7,7 +7,7 @@
 Ext.define('CapsPay.view.setup.feetype.FeeTypeDetailModel', {
 	extend : 'Ext.app.ViewModel',
 	requires : [ 'CapsPay.model.setup.FeeType' ],
-	alias : 'viewmodel.setupfeetypedetailviewmodel',
+	alias : 'viewmodel.setup-feetypedetail-viewmodel',
 	stores : {
 		/* FeeType store declaration */
 		setupFeeTypeList : {

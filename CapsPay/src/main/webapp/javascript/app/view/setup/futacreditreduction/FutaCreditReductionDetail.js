@@ -15,9 +15,9 @@ Ext.define('CapsPay.view.setup.futacreditreduction.FutaCreditReductionDetail',
 							'CapsPay.view.setup.futacreditreduction.FutaCreditReductionDetailController',
 							'CapsPay.view.setup.futacreditreduction.FutaCreditReductionDetailModel',
 							'CapsPay.view.setup.futacreditreduction.FutaCreditReductionForm' ],
-					controller : 'setupfutacreditreductiondetailctrl',
+					controller : 'setup-futacreditreductiondetail-viewctrl',
 					viewModel : {
-						type : 'setupfutacreditreductiondetailviewmodel'
+						type : 'setup-futacreditreductiondetail-viewmodel'
 					},
 					// added property to get the grid object and form xtype
 					// dynamically
@@ -94,7 +94,7 @@ Ext.define('CapsPay.view.setup.futacreditreduction.FutaCreditReductionDetail',
 								},
 								flex : 1
 							}, {
-								xtype : 'setupfutacreditreductionform',
+								xtype : 'setup-futacreditreductionform',
 								region : 'south',
 								url : 'futaCreditReductionController/saveOrUpdateFutaCreditReduction',
 								flex : 1,

@@ -11,9 +11,9 @@ Ext.define('CapsPay.view.setup.costgroup.CostGroupDetail', {
 			'CapsPay.view.setup.costgroup.CostGroupDetailController',
 			'CapsPay.view.setup.costgroup.CostGroupDetailModel',
 			'CapsPay.view.setup.costgroup.CostGroupForm' ],
-	controller : 'setupcostgroupdetailctrl',
+	controller : 'setup-costgroupdetail-viewctrl',
 	viewModel : {
-		type : 'setupcostgroupdetailviewmodel'
+		type : 'setup-costgroupdetail-viewmodel'
 	},
 	//added property to get the grid object and form xtype dynamically
 	gridReference : 'costGroupGrid',
@@ -80,7 +80,7 @@ Ext.define('CapsPay.view.setup.costgroup.CostGroupDetail', {
 		},
 		flex : 1
 	}, {
-		xtype : 'setupcostgroupform',
+		xtype : 'setup-costgroupform',
 		region : 'south',
 		url : 'costGroupController/saveOrUpdateCostGroup',
 		flex : 1,

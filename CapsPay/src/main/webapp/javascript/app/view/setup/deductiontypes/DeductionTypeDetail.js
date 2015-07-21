@@ -12,9 +12,9 @@ Ext.define('CapsPay.view.setup.deductiontypes.DeductionTypeDetail', {
 			'CapsPay.view.setup.deductiontypes.DeductionTypeDetailController',
 			'CapsPay.view.setup.deductiontypes.DeductionTypeDetailModel',
 			'CapsPay.view.setup.deductiontypes.DeductionTypeForm' ],
-	controller : 'setupdeductiontypedetailctrl',
+	controller : 'setup-deductiontypedetail-viewctrl',
 	viewModel : {
-		type : 'setupdeductiontypedetailviewmodel'
+		type : 'setup-deductiontypedetail-viewmodel'
 	},
 	// added property to get the grid object and form 
 	// dynamically
@@ -171,7 +171,7 @@ Ext.define('CapsPay.view.setup.deductiontypes.DeductionTypeDetail', {
 		},
 		flex : 1
 	}, {
-		xtype : 'setupdeductiontypeform',
+		xtype : 'setup-deductiontypeform',
 		region : 'south',
 		url : '',
 		flex : 1,

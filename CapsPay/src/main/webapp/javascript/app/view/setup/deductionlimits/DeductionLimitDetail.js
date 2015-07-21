@@ -15,9 +15,9 @@ Ext.define('CapsPay.view.setup.deductionlimits.DeductionLimitDetail',
 							'CapsPay.view.setup.deductionlimits.DeductionLimitDetailController',
 							'CapsPay.view.setup.deductionlimits.DeductionLimitDetailModel',
 							'CapsPay.view.setup.deductionlimits.DeductionLimitForm' ],
-					controller : 'setupdeductionlimitdetailctrl',
+					controller : 'setup-deductionlimitdetail-viewctrl',
 					viewModel : {
-						type : 'setupdeductionlimitdetailviewmodel'
+						type : 'setup-deductionlimitdetail-viewmodel'
 					},
 					// added property to get the grid object and form xtype
 					// dynamically
@@ -98,7 +98,7 @@ Ext.define('CapsPay.view.setup.deductionlimits.DeductionLimitDetail',
 						},
 						flex : 1
 					}, {
-						xtype : 'setupdeductionlimitform',
+						xtype : 'setup-deductionlimitform',
 						region : 'south',
 						url : '',
 						flex : 1,

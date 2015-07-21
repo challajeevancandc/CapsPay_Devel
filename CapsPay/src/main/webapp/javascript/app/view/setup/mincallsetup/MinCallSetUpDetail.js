@@ -12,9 +12,9 @@ Ext.define('CapsPay.view.setup.mincallsetup.MinCallSetUpDetail', {
 			'CapsPay.view.setup.mincallsetup.MinCallSetUpDetailModel',
 			'CapsPay.view.setup.mincallsetup.MinCallSetUpDetailController',
 			'CapsPay.view.setup.mincallsetup.MinCallSetUpForm' ],
-	controller : 'setupmincallsetupviewctrl',
+	controller : 'setup-mincallsetup-viewctrl',
 	viewModel : {
-		type : 'setupmincallsetupviewmodel'
+		type : 'setup-mincallsetup-viewmodel'
 	},
 	// added property to get the grid object and form xtype dynamically
 	gridReference : 'minCallSetUpGrid',
@@ -196,7 +196,7 @@ Ext.define('CapsPay.view.setup.mincallsetup.MinCallSetUpDetail', {
 		flex : 1,
 		split : true
 	}, {
-		xtype : 'mincallsetupform',
+		xtype : 'setup-mincallsetupform',
 		url : 'minCallSetUpController/saveOrUpdateMinCallSetUp',
 		region : 'south',
 		flex : 1,

@@ -5,7 +5,7 @@
 
 Ext.define('CapsPay.view.setup.unions.UnionDetailModel', {
 	extend : 'Ext.app.ViewModel',
-	alias : 'viewmodel.setupunionviewmodel',
+	alias : 'viewmodel.setup-union-viewmodel',
 	requires : [ 'CapsPay.model.setup.Union' ],
 	stores : {
 		setupUnions : {

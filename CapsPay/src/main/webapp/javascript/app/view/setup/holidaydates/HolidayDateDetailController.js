@@ -6,7 +6,7 @@
 
 Ext.define('CapsPay.view.setup.holidaydates.HolidayDateDetailController', {
 	extend : 'Ext.app.ViewController',
-	alias : 'controller.setupholidaydatedetailctrl',
+	alias : 'controller.setup-holidaydatedetail-viewctrl',
 	/*
 	 * this mixin provides the save/delete/update/clear/refresh functionality on
 	 * respective button click

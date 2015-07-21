@@ -9,7 +9,7 @@ Ext.define('CapsPay.view.setup.clientbillingpool.ClientBillingPoolDetailModel',
 				{
 					extend : 'Ext.app.ViewModel',
 					requires : [ 'CapsPay.model.setup.ClientBillingPool' ],
-					alias : 'viewmodel.setupclientbillingpoolviewmodel',
+					alias : 'viewmodel.setup-clientbillingpool-viewmodel',
 					stores : {
 						/* Client billing pool store declaration */
 						setupClientBillingPoolList : {
