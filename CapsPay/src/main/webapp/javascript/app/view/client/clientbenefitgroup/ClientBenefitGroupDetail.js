@@ -62,7 +62,7 @@ Ext.define('CapsPay.view.client.clientbenefitgroup.ClientBenefitGroupDetail',
 						bind : {
 							store : '{clientBenefitGroupList}'
 						},
-						flex : 1,
+						flex : 2,
 						split : true
 					}, {
 						xtype : 'client-clientbenefitgroupform',

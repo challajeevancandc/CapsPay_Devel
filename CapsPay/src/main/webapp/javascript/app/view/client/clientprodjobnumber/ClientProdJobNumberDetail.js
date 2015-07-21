@@ -75,7 +75,7 @@ Ext.define('CapsPay.view.client.clientprodjobnumber.ClientProdJobNumberDetail',
 						bind : {
 							store : '{clientProdJobNumberList}'
 						},
-						flex : 1,
+						flex : 2,
 						split : true
 					}, {
 						xtype : 'client-clientprodjobnumberform',

@@ -64,7 +64,7 @@ Ext.define('CapsPay.view.client.clientcoordinators.ClientCoordinatorDetail',
 						bind : {
 							store : '{clientCoordinatorList}'
 						},
-						flex : 1,
+						flex : 2,
 						split : true
 					}, {
 						xtype : 'client-clientcoordinatorform',
