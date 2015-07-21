@@ -58,7 +58,7 @@ Ext.define('CapsPay.view.eor.billingsui.BillingSuiForm', {
 			name : 'state'
 		}, {
 			xtype : 'checkbox',
-			boxLabel : 'Include Other State Sui Wages In Ytd',
+			fieldLabel : 'Include Other State Sui Wages In Ytd',
 			margin : '0 0 0 20',
 			labelWidth : 230,
 			labelAlign : 'left',
