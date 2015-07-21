@@ -92,6 +92,16 @@ Ext.define('CapsPay.view.rules.fringerulelines.FringeRuleLinesForm', {
 			fieldLabel : 'Fringe Type & Sub-Type',
 			width : '35%',
 			maxWidth : 250,
+			valueField : 'id',
+			displayField : 'fringeTypes',
+			queryMode : 'local',
+			forceSelection : true,
+			listConfig : {
+				minWidth : 350
+			},
+			bind : {
+				store : '{fringeTypeList}'
+			},
 			name : 'idfrFringeType'
 		}, {
 			xtype : 'checkbox',
@@ -184,6 +194,16 @@ Ext.define('CapsPay.view.rules.fringerulelines.FringeRuleLinesForm', {
 			width : '25%',
 			maxWidth : 120,
 			margin : '0 0 0 10px',
+			valueField : 'multiplierCode',
+			displayField : 'multiplierCodeDesc',
+			queryMode : 'local',
+			forceSelection : true,
+			listConfig : {
+				minWidth : 500
+			},
+			bind : {
+				store : '{multiplierCodeList}'
+			},
 			name : 'multiplierCode'
 		},{
 			xtype : 'combo',
@@ -191,6 +211,16 @@ Ext.define('CapsPay.view.rules.fringerulelines.FringeRuleLinesForm', {
 			width : '25%',
 			maxWidth : 130,
 			margin : '0 0 0 10px',
+			valueField : 'roundingCode',
+			displayField : 'roundingCodeDesc',
+			queryMode : 'local',
+			forceSelection : true,
+//			listConfig : {
+//				minWidth : 500
+//			},
+			bind : {
+				store : '{roundingCodeList}'
+			},
 			name : 'roundingCode'
 		}
 		]

@@ -260,16 +260,16 @@ Ext.define('CapsPay.view.rules.fringeruleassignment.FringeRuleAssignmentForm',
 				fieldLabel : 'Fringe Rule',
 				width : '40%',
 				maxWidth : 300,
-				valueField : 'idfrFringeRule',
-				displayField : 'ruleName',
-				reference : 'fringeRuleCmb',
+				valueField : 'id',
+				displayField : 'fringeCode',
 				queryMode : 'local',
+				forceSelection : true,
 				listConfig : {
-					minWidth : 300
+					minWidth : 250
 				},
-				/*bind : {
-					store : '{}'
-				},*/
+				bind : {
+					store : '{fringeRuleList}'
+				},
 				name : 'idfrFringeRule'
 			}, {
 				xtype : 'container',

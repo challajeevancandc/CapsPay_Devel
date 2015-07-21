@@ -32,18 +32,19 @@ Ext.define('CapsPay.view.rules.fringerulelines.FringeRuleLines', {
 		tbar : [ {
 			xtype : 'combo',
 			fieldLabel : 'Fringe Rule',
-			valueField : 'id',
 			maxWidth : 450,
-			displayField : 'np',
-			emptyText : 'Select Fringe Rule',
-			reference : 'gridFringeRuleLinesCmb',
-			queryMode : 'local',
 			width : '50%',
-			listConfig : {
-				minWidth : 300
-			},
+			emptyText : 'Select Fringe Rule',
+			reference : 'gridFringeRuleCmb',
+			valueField : 'id',
+			displayField : 'fringeCode',
+			queryMode : 'local',
+			forceSelection : true,
+//			listConfig : {
+//				minWidth : 350
+//			},
 			bind : {
-				store : '{}'
+				store : '{fringeRuleList}'
 			}
 		// listeners : {
 		// select : 'onContractSelect'

@@ -72,6 +72,19 @@ Ext.define('CapsPay.view.rules.fringeruleassignment.FringeRuleAssignmentModel',
 							rootProperty : ''
 						}
 					}
+				},
+				// Fringe Rule combo list
+				fringeRuleList : {
+					model : 'CapsPay.model.rules.FringeRule',
+					autoLoad : true,
+					proxy : {
+						type : 'ajax',
+						url : 'fringeRuleController/getFringeRuleComboList',
+						reader : {
+							type : 'json',
+							rootProperty : ''
+						}
+					}
 				}
 			/* declaration end */
 			}

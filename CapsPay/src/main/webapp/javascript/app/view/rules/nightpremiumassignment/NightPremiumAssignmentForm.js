@@ -179,16 +179,16 @@ Ext.define(
 						fieldLabel : 'Night Premium Rule',
 						anchor:'40%',
 						maxWidth : 170,
-						valueField : 'idhgNightPremium',
-						displayField : 'idhgNightPremium',
-						reference : 'nightPremiumCmb',
+						valueField : 'id',
+						displayField : 'npName',
 						queryMode : 'local',
+						forceSelection : true,
+						bind : {
+							store : '{nightPremiumComboList}'
+						},
 						listConfig : {
 							minWidth : 300
 						},
-						/*bind : {
-							store : '{}'
-						},*/
 						name : 'idhgNightPremium'
 					}
 					]

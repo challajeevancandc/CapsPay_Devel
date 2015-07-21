@@ -73,7 +73,20 @@ Ext.define(
 							rootProperty : ''
 						}
 					}
-				}
+				},
+				// Change of Day combo list
+				changeOfDayList : {
+					model : 'CapsPay.model.rules.ChangeOfDay',
+					autoLoad : true,
+					proxy : {
+						type : 'ajax',
+						url : 'changeOfDayController/getChangeOfDayComboList',
+						reader : {
+							type : 'json',
+							rootProperty : ''
+						}
+					}
+				},
 			/* declaration end */
 			}
 		});

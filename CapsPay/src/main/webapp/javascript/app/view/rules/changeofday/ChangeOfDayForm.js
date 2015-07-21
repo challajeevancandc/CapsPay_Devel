@@ -115,9 +115,18 @@ Ext.define('CapsPay.view.rules.changeofday.ChangeOfDayForm', {
 		}, {
 			xtype : 'combo',
 			fieldLabel : 'Condition',
-			width : '20%',
-			maxWidth : 250,
+			width : '25%',
+			maxWidth : 350,
 			margin : '0 0 0 10px',
+			valueField : 'hrsCondition',
+			displayField : 'hrsConditionDesc',
+			queryMode : 'local',
+			 listConfig : {
+			 minWidth : 300
+			 },
+			bind : {
+				store : '{elapsedHrConditionList}'
+			},
 			name : 'elapsedHrsCondition'
 		}
 		]
@@ -129,6 +138,15 @@ Ext.define('CapsPay.view.rules.changeofday.ChangeOfDayForm', {
 		anchor : '70%',
 		maxLength : 50,
 		maxWidth : 300,
+		valueField : 'processOption',
+		displayField : 'processOptionDesc',
+		queryMode : 'local',
+		 listConfig : {
+		 minWidth : 300
+		 },
+		bind : {
+			store : '{processOptionList}'
+		},
 		name : 'processOption'
 	},
 	{

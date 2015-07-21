@@ -260,16 +260,16 @@ Ext.define('CapsPay.view.rules.changeofdayassignment.ChangeOfDayAssignmentForm',
 				fieldLabel : 'Change Of Day Rule',
 				width : '40%',
 				maxWidth : 300,
-				valueField : 'idhgChangeOfDay',
+				valueField : 'id',
 				displayField : 'ruleName',
-				reference : 'changeOfDayCmb',
 				queryMode : 'local',
+				forceSelection : true,
+				bind : {
+					store : '{changeOfDayList}'
+				},
 				listConfig : {
 					minWidth : 300
 				},
-				/*bind : {
-					store : '{}'
-				},*/
 				name : 'idhgChangeOfDay'
 			}, {
 				xtype : 'container',
