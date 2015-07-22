@@ -7,7 +7,8 @@
 	'children':[
 	{'text':"Clients",'leaf':true,'iconCls':"clients-icon","xtype":"clientsdetails"},
 	{'text':"Client Contracts",'leaf':true,'iconCls':"table-icon",'xtype':'client-clientcontractdetail'},
-	{'text':"Client Expense CostCodes",'leaf':true,'iconCls':"table-icon",'xtype':''},
+	{'text':"Client Expense CostCodes",'leaf':true,'iconCls':"table-icon",'xtype':'client-clientexpensecostcodedetail'},
+	{'text':"Client Other Pay CostCodes",'leaf':true,'iconCls':"table-icon",'xtype':'client-clientotherpaycostcodedetail'},
 	{'text':"Client Gross CostCodes",'leaf':true,'iconCls':"table-icon",'xtype':''},
 	{'text':"Client Fringe Mapping",'leaf':true,'iconCls':"table-icon",'xtype':''},
 	{'text':"Client Truck-loading Dates",'leaf':true,'iconCls':"table-icon",'xtype':''},
