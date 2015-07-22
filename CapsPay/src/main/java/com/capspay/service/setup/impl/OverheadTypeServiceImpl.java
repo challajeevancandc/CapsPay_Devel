@@ -12,6 +12,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import com.capspay.dao.setup.OverheadTypeDao;
+import com.capspay.dto.combo.OverheadTypeComboDto;
 import com.capspay.dto.setup.OverheadTypeDto;
 import com.capspay.model.setup.OverheadType;
 import com.capspay.service.setup.OverheadTypeService;
@@ -65,6 +66,29 @@ public class OverheadTypeServiceImpl implements OverheadTypeService {
 		logger.info("OverheadTypeServiceImpl -> saveOrUpdateOverheadType");
 		BeanUtils.copyProperties(overheadType, overheadTypeDto);
 		return overheadTypeDto;
+	}
+	
+	/**
+	 * to get the all OverheadType combo list based on eorid
+	 * 
+	 * @author svangara
+	 */
+
+	@Override
+	public List<OverheadTypeComboDto> getOverheadTypeComboList(Long ideor,
+			String filterParam) {
+		List<Object[]> overheadTypeList = overheadTypeDao.getOverheadTypeComboList(ideor,
+				filterParam);
+		logger.info("OverheadTypeServiceImpl -> getOverheadTypeComboList");
+		List<OverheadTypeComboDto> overheadTypeComboDtoList = new ArrayList<OverheadTypeComboDto>();
+		for (Object[] overheadType : overheadTypeList) {
+			OverheadTypeComboDto overheadTypeComboDto = new OverheadTypeComboDto();
+			overheadTypeComboDto.setId((Long) overheadType[0]);
+			overheadTypeComboDto.setOverheadType((String) overheadType[1]);
+			overheadTypeComboDto.setDescription((String) overheadType[2]);
+			overheadTypeComboDtoList.add(overheadTypeComboDto);
+		}
+		return overheadTypeComboDtoList;
 	}
 
 	public void setOverheadTypeDao(OverheadTypeDao overheadTypeDao) {

@@ -11,6 +11,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.capspay.dao.system.LocationDao;
+import com.capspay.dto.combo.LocationComboDto;
 import com.capspay.dto.system.LocationDto;
 import com.capspay.model.system.Location;
 import com.capspay.service.system.LocationService;
@@ -58,6 +59,24 @@ public class LocationServiceImpl implements LocationService {
 		logger.info("LocationServiceImpl -> saveOrUpdateLocation");
 		BeanUtils.copyProperties(location, locationDto);
 		return locationDto;
+	}
+	
+	/**
+	 * Location combo values
+	 */
+	@Override
+	public List<LocationComboDto> getLocationComboList(String filterParam) {
+		List<Object[]> locationList = locationDao.getLocationComboList(filterParam);
+		logger.info("LocationServiceImpl -> getLocationComboList");
+		List<LocationComboDto> locationComboDtoList = new ArrayList<LocationComboDto>();
+		for (Object[] location : locationList) {
+			LocationComboDto locationComboDto = new LocationComboDto();
+			locationComboDto.setId((Long) location[0]);
+			locationComboDto.setLocCode((String) location[1]);
+			locationComboDto.setLocName((String) location[2]);
+			locationComboDtoList.add(locationComboDto);
+		}
+		return locationComboDtoList;
 	}
 
 	public void setLocationDao(LocationDao locationDao) {

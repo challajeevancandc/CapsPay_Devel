@@ -1,11 +1,14 @@
 package com.capspay.dao.setup.impl;
 
 import java.io.Serializable;
+import java.util.ArrayList;
+import java.util.Iterator;
 import java.util.List;
 
 import org.hibernate.Session;
 import org.hibernate.SessionFactory;
 import org.hibernate.criterion.Order;
+import org.hibernate.criterion.Projections;
 import org.hibernate.criterion.Restrictions;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -61,6 +64,37 @@ public class WcGroupDaoImpl implements WcGroupDao {
 		Object obj = session.get(WcGroup.class, idwcGroup);
 		WcGroup wcGroupObj = (WcGroup) obj;
 		return wcGroupObj;
+	}
+
+	/**
+	 * to get the all WcGroup combo list
+	 * 
+	 * @author svangara
+	 */
+
+	@Override
+	@SuppressWarnings("unchecked")
+	public List<Object[]> getWcGroupComboList(String filterParam) {
+		ArrayList<Object[]> wcGroupArray = new ArrayList<Object[]>();
+		logger.info("WcGroupDaoImpl -> getWcGroupComboList");
+		List<Object[]> wcGroupList = this.sessionFactory
+				.getCurrentSession()
+				.createCriteria(WcGroup.class)
+				.setProjection(
+						Projections.projectionList()
+								.add(Projections.property("id"))
+								.add(Projections.property("wcGroup"))
+								.add(Projections.property("description"))
+								.add(Projections.property("isExcludeCorp")))
+				.add(Restrictions.ne("deleted", 1))
+				.addOrder(Order.asc("wcGroup")).list();
+		Iterator<Object[]> it = wcGroupList.iterator();
+		while (it.hasNext()) {
+			Object[] wcGroupObj = (Object[]) it.next();
+			wcGroupArray.add(wcGroupObj);
+		}
+
+		return wcGroupArray;
 	}
 
 	public void setSessionFactory(SessionFactory sessionFactory) {

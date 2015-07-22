@@ -1,10 +1,14 @@
 package com.capspay.dao.system.impl;
 
 import java.io.Serializable;
+import java.util.ArrayList;
+import java.util.Iterator;
 import java.util.List;
 
 import org.hibernate.Session;
 import org.hibernate.SessionFactory;
+import org.hibernate.criterion.Order;
+import org.hibernate.criterion.Projections;
 import org.hibernate.criterion.Restrictions;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -22,6 +26,7 @@ import com.capspay.model.system.HolidayDefinition;
  */
 @Repository
 public class HolidayDefinitionDaoImpl implements HolidayDefinitionDao {
+
 	private static final Logger logger = LoggerFactory
 			.getLogger(HolidayDefinitionDaoImpl.class);
 	@Autowired
@@ -59,6 +64,37 @@ public class HolidayDefinitionDaoImpl implements HolidayDefinitionDao {
 		Object obj = session.get(HolidayDefinition.class, idHolidayDefinition);
 		HolidayDefinition holidayDefinitionObj = (HolidayDefinition) obj;
 		return holidayDefinitionObj;
+	}
+
+	/**
+	 * to get the all HolidayDefinition combo list
+	 * 
+	 * @author svangara
+	 */
+
+	@Override
+	@SuppressWarnings("unchecked")
+	public List<Object[]> getHolidayDefinitionComboList(String filterParam) {
+		ArrayList<Object[]> holidayArray = new ArrayList<Object[]>();
+		logger.info("HolidayDefinitionDaoImpl -> getHolidayDefinitionComboList");
+		List<Object[]> holidayList = this.sessionFactory
+				.getCurrentSession()
+				.createCriteria(HolidayDefinition.class)
+				.setProjection(
+						Projections.projectionList()
+								.add(Projections.property("id"))
+								.add(Projections.property("holidayCode"))
+								.add(Projections.property("holidayName"))
+								.add(Projections.property("holidayOrder")))
+				.add(Restrictions.ne("deleted", 1))
+				.addOrder(Order.asc("holidayOrder")).list();
+		Iterator<Object[]> it = holidayList.iterator();
+		while (it.hasNext()) {
+			Object[] holidayObj = (Object[]) it.next();
+			holidayArray.add(holidayObj);
+		}
+
+		return holidayArray;
 	}
 
 	public void setSessionFactory(SessionFactory sessionFactory) {

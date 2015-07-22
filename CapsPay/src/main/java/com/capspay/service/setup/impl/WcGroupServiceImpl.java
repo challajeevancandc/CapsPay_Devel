@@ -12,6 +12,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import com.capspay.dao.setup.WcGroupDao;
+import com.capspay.dto.combo.WcGroupComboDto;
 import com.capspay.dto.setup.WcGroupDto;
 import com.capspay.model.setup.WcGroup;
 import com.capspay.service.setup.WcGroupService;
@@ -62,6 +63,29 @@ public class WcGroupServiceImpl implements WcGroupService {
 		logger.info("WcGroupServiceImpl -> saveOrUpdatewcGroup");
 		BeanUtils.copyProperties(wcGroup, wcGroupDto);
 		return wcGroupDto;
+	}
+
+	/**
+	 * to get the all WcGroup combo list
+	 * 
+	 * @author svangara
+	 */
+
+	@Override
+	public List<WcGroupComboDto> getWcGroupComboList(String filterParam) {
+		List<Object[]> wcGroupList = wcGroupDao
+				.getWcGroupComboList(filterParam);
+		logger.info("WcGroupServiceImpl -> getWcGroupComboList");
+		List<WcGroupComboDto> wcGroupComboDtoList = new ArrayList<WcGroupComboDto>();
+		for (Object[] wcGroup : wcGroupList) {
+			WcGroupComboDto wcGroupComboDto = new WcGroupComboDto();
+			wcGroupComboDto.setId((Long) wcGroup[0]);
+			wcGroupComboDto.setWcGroup((String) wcGroup[1]);
+			wcGroupComboDto.setDescription((String) wcGroup[2]);
+			wcGroupComboDto.setIsExcludeCorp((Integer) wcGroup[3]);
+			wcGroupComboDtoList.add(wcGroupComboDto);
+		}
+		return wcGroupComboDtoList;
 	}
 
 	public void setWcGroupDao(WcGroupDao wcGroupDao) {

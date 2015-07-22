@@ -11,6 +11,7 @@ import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.capspay.dto.combo.OfficeComboDto;
 import com.capspay.dto.setup.OfficeDto;
 import com.capspay.service.setup.OfficeService;
 
@@ -55,6 +56,22 @@ public class OfficeController {
 		} catch (Exception e) {
 			return officeDto;
 		}
+	}
+
+	/**
+	 * this return all Office Combo list
+	 * 
+	 * @author svangara
+	 * @return
+	 */
+
+	@RequestMapping(value = "/officeController/getOfficeComboList", method = RequestMethod.GET)
+	public @ResponseBody
+	List<OfficeComboDto> getOfficeComboList(String filterParam) {
+		logger.info("OfficeController -> getOfficeComboList");
+		List<OfficeComboDto> officeComboDtoList = this.officeService
+				.getOfficeComboList(filterParam);
+		return officeComboDtoList;
 	}
 
 	public void setOfficeService(OfficeService officeService) {

@@ -13,4 +13,7 @@ public interface ContractDao {
 	Contract saveOrUpdateContract(Contract contract);
 
 	Long getTotalContracts(String filter);
+
+	List<Object[]> getContractComboList(String filterByParam,
+			String orderByParam1, String orderByParam2);
 }

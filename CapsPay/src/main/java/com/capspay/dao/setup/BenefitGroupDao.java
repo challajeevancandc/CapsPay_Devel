@@ -9,4 +9,6 @@ public interface BenefitGroupDao {
 	List<BenefitGroup> getBenefitGroupList();
 
 	BenefitGroup saveOrUpdateBenefitGroup(BenefitGroup benefitGroup);
+	
+	List<Object[]> getBenefitGroupComboList(String filterParam);
 }

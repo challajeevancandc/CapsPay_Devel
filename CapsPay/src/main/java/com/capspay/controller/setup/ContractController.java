@@ -12,6 +12,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.capspay.dto.combo.ContractComboDto;
 import com.capspay.dto.setup.ContractDto;
 import com.capspay.service.setup.ContractsService;
 
@@ -87,6 +88,27 @@ public class ContractController {
 		} catch (Exception e) {
 			return contractDto;
 		}
+	}
+	
+	/**
+	 * this return all Contract names Combo list
+	 * 
+	 * @author kshahu
+	 * @return
+	 */
+	@RequestMapping(value = "/contractController/getContractComboList", method = RequestMethod.GET)
+	public @ResponseBody
+	List<ContractComboDto> getContractComboList(String filterByParam,
+			String orderByParam1, String orderByParam2) {
+		List<ContractComboDto> contractComboDtoList = null;
+		try {
+			logger.info("ContractController -> getContractComboList");
+			contractComboDtoList = this.contractService.getContractComboList(
+					filterByParam, orderByParam1, orderByParam2);
+		} catch (Exception e) {
+		}
+
+		return contractComboDtoList;
 	}
 
 	public void setContractService(ContractsService contractService) {

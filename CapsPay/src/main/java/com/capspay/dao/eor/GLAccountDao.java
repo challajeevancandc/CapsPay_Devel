@@ -14,4 +14,5 @@ public interface GLAccountDao {
 
 	GLAccount saveOrUpdateGLAccount(GLAccount glAccount);
 
+	List<Object[]> getGLAccountComboList(String filterParam);
 }

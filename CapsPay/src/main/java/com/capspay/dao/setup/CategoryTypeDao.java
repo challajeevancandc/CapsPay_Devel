@@ -9,4 +9,6 @@ public interface CategoryTypeDao {
 	List<CategoryType> getCategoryTypeList(Long ideor);
 
 	CategoryType saveOrUpdateCategoryType(CategoryType categoryType);
+
+	List<Object[]> getCategoryTypeComboList(Long ideor, String filterParam);
 }

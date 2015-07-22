@@ -12,6 +12,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import com.capspay.dao.eor.GLAccountDao;
+import com.capspay.dto.combo.GLAccountComboDto;
 import com.capspay.dto.eor.GLAccountDto;
 import com.capspay.model.eor.GLAccount;
 import com.capspay.service.eor.GLAccountService;
@@ -76,6 +77,27 @@ public class GLAccountServiceImpl implements GLAccountService {
 		return glAccountDto;
 	}
 
+	/**
+	 * to get the all GLAccount Combo list
+	 * 
+	 * @author svangara
+	 */
+
+	@Override
+	public List<GLAccountComboDto> getGLAccountComboList(String filterParam) {
+		List<Object[]> glAccountList = glAccountDao.getGLAccountComboList(filterParam);
+		logger.info("GLAccountServiceImpl -> getGLAccountComboList");
+		List<GLAccountComboDto> glAccountComboDtoList = new ArrayList<GLAccountComboDto>();
+		for (Object[] glAccount : glAccountList) {
+			GLAccountComboDto glAccountComboDto = new GLAccountComboDto();
+			// workStatusComboDto.setId((Long) workStatus[0]);
+			glAccountComboDto.setGlAcct((String) glAccount[0]);
+			glAccountComboDto.setDescription((String) glAccount[1]);
+			glAccountComboDtoList.add(glAccountComboDto);
+		}
+		return glAccountComboDtoList;
+	}
+	
 	public void setGlAccountDao(GLAccountDao glAccountDao) {
 		this.glAccountDao = glAccountDao;
 	}

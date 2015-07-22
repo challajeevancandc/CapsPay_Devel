@@ -11,6 +11,7 @@ import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.capspay.dto.combo.HolidayDefinitionComboDto;
 import com.capspay.dto.system.HolidayDefinitionDto;
 import com.capspay.service.system.HolidayDefinitionService;
 
@@ -54,6 +55,22 @@ public class HolidayDefinitionController {
 			return holidayDefinitionDto;
 		}
 
+	}
+	
+	/**
+	 * this return all HolidayDefinition combo list
+	 * 
+	 * @author svangara
+	 * @return
+	 */
+
+	@RequestMapping(value = "/holidayDefinitionController/getHolidayDefinitionComboList", method = RequestMethod.GET)
+	public @ResponseBody
+	List<HolidayDefinitionComboDto> getHolidayDefinitionComboList(String filterParam) {
+		logger.info("HolidayDefinitionController -> getHolidayDefinitionComboList");
+		List<HolidayDefinitionComboDto> holidayDefinitionComboDtos = this.holidayDefinitionService
+				.getHolidayDefinitionComboList(filterParam);
+		return holidayDefinitionComboDtos;
 	}
 
 	public void setHolidayDefinitionService(

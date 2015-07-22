@@ -12,6 +12,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import com.capspay.dao.setup.CostGroupDao;
+import com.capspay.dto.combo.CostGroupComboDto;
 import com.capspay.dto.setup.CostGroupDto;
 import com.capspay.model.setup.CostGroup;
 import com.capspay.service.setup.CostGroupService;
@@ -62,6 +63,30 @@ public class CostGroupServiceImpl implements CostGroupService {
 		logger.info("CostGroupServiceImpl -> saveOrUpdateCostGroup");
 		BeanUtils.copyProperties(costGroup, costGroupDto);
 		return costGroupDto;
+	}
+
+	/**
+	 * to get the all CostGroup combo list based on eorid
+	 * 
+	 * @author svangara
+	 */
+
+	@Override
+	public List<CostGroupComboDto> getCostGroupComboList(Long ideor,
+			String filterParam) {
+		List<Object[]> costGroupList = costGroupDao.getCostGroupComboList(
+				ideor, filterParam);
+		logger.info("CostGroupServiceImpl -> getCostGroupComboList");
+		List<CostGroupComboDto> costGroupComboDtoList = new ArrayList<CostGroupComboDto>();
+		for (Object[] costGroup : costGroupList) {
+			CostGroupComboDto costGroupComboDto = new CostGroupComboDto();
+			costGroupComboDto.setId((Long) costGroup[0]);
+			costGroupComboDto.setCostGroup((String) costGroup[1]);
+			costGroupComboDto.setDescription((String) costGroup[2]);
+			costGroupComboDto.setAcctType((String) costGroup[3]);
+			costGroupComboDtoList.add(costGroupComboDto);
+		}
+		return costGroupComboDtoList;
 	}
 
 	public void setCostGroupDao(CostGroupDao costGroupDao) {

@@ -11,6 +11,7 @@ import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.capspay.dto.combo.CategoryTypeComboDto;
 import com.capspay.dto.setup.CategoryTypeDto;
 import com.capspay.service.setup.CategoryTypeService;
 
@@ -60,6 +61,22 @@ public class CategoryTypeController {
 		} catch (Exception e) {
 			return categoryTypeDto;
 		}
+	}
+	
+	/**
+	 * this return all CategoryType combo list based on eor id
+	 * 
+	 * @author svangara
+	 * @return
+	 */
+
+	@RequestMapping(value = "/categoryTypeController/getCategoryTypeComboList", method = RequestMethod.GET)
+	public @ResponseBody
+	List<CategoryTypeComboDto> getCategoryTypeComboList(Long id, String filterParam) {
+		logger.info("CategoryTypeController -> getCategoryTypeComboList");
+		List<CategoryTypeComboDto> categoryTypeComboDtoList = this.categoryTypeService
+				.getCategoryTypeComboList(id, filterParam);
+		return categoryTypeComboDtoList;
 	}
 
 	public void setCategoryTypeService(CategoryTypeService categoryTypeService) {

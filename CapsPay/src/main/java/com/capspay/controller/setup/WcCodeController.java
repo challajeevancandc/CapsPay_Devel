@@ -11,6 +11,7 @@ import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.capspay.dto.combo.WcCodeComboDto;
 import com.capspay.dto.setup.WcCodeDto;
 import com.capspay.service.setup.WcCodeService;
 
@@ -60,6 +61,22 @@ public class WcCodeController {
 		} catch (Exception e) {
 			return wcCodeDto;
 		}
+	}
+	
+	/**
+	 * this return all WcCode combo list
+	 * 
+	 * @author svangara
+	 * @return
+	 */
+
+	@RequestMapping(value = "/wcCodeController/getWcCodeComboList", method = RequestMethod.GET)
+	public @ResponseBody
+	List<WcCodeComboDto> getWcCodeComboList(String filterParam) {
+		logger.info("WcCodeController -> getWcCodeComboList");
+		List<WcCodeComboDto> wcCodeComboDtoList = this.wcCodeService
+				.getWcCodeComboList(filterParam);
+		return wcCodeComboDtoList;
 	}
 
 	public void setWcCodeService(WcCodeService wcCodeService) {

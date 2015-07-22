@@ -1,11 +1,14 @@
 package com.capspay.dao.system.impl;
 
 import java.io.Serializable;
+import java.util.ArrayList;
+import java.util.Iterator;
 import java.util.List;
 
 import org.hibernate.Session;
 import org.hibernate.SessionFactory;
 import org.hibernate.criterion.Order;
+import org.hibernate.criterion.Projections;
 import org.hibernate.criterion.Restrictions;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -62,6 +65,37 @@ public class LocationDaoImpl implements LocationDao {
 		Object obj = session.get(Location.class, idLocation);
 		Location locationObj = (Location) obj;
 		return locationObj;
+	}
+	
+	/**
+	 * to get the all Location Combo list
+	 * 
+	 * @author svangara
+	 */
+
+	@Override
+	@SuppressWarnings("unchecked")
+	public List<Object[]> getLocationComboList(String filterParam) {
+		ArrayList<Object[]> arrayLocation = new ArrayList<Object[]>();
+		logger.info("LocationDaoImpl -> getLocationComboList");
+		List<Object[]> locationList = this.sessionFactory
+				.getCurrentSession()
+				.createCriteria(Location.class)
+				.setProjection(
+						Projections.projectionList()
+								.add(Projections.property("id"))
+								.add(Projections.property("locCode"))
+								.add(Projections.property("locName")))
+				.add(Restrictions.ne("deleted", 1))
+				.addOrder(Order.asc("locCode")).addOrder(Order.asc("locName"))
+				.list();
+		Iterator<Object[]> it = locationList.iterator();
+		while (it.hasNext()) {
+			Object[] locationObj = (Object[]) it.next();
+			arrayLocation.add(locationObj);
+		}
+
+		return arrayLocation;
 	}
 
 	public void setSessionFactory(SessionFactory sessionFactory) {

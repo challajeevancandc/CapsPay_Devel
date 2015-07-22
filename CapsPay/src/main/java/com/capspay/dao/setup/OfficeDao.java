@@ -9,4 +9,6 @@ public interface OfficeDao {
 	List<Office> getOfficeList();
 
 	Office saveOrUpdateOffice(Office office);
+	
+	List<Object[]> getOfficeComboList(String filterParam);
 }

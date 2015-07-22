@@ -2,6 +2,7 @@ package com.capspay.service.eor;
 
 import java.util.List;
 
+import com.capspay.dto.combo.GLAccountComboDto;
 import com.capspay.dto.eor.GLAccountDto;
 
 public interface GLAccountService {
@@ -13,4 +14,6 @@ public interface GLAccountService {
 	Long getTotalGLAccount(String filter);
 
 	GLAccountDto saveOrUpdateGLAccount(GLAccountDto glAccountDto);
+	
+	List<GLAccountComboDto> getGLAccountComboList(String filterParam);
 }

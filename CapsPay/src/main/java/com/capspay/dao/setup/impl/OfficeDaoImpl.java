@@ -1,11 +1,14 @@
 package com.capspay.dao.setup.impl;
 
 import java.io.Serializable;
+import java.util.ArrayList;
+import java.util.Iterator;
 import java.util.List;
 
 import org.hibernate.Session;
 import org.hibernate.SessionFactory;
 import org.hibernate.criterion.Order;
+import org.hibernate.criterion.Projections;
 import org.hibernate.criterion.Restrictions;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -62,6 +65,38 @@ public class OfficeDaoImpl implements OfficeDao {
 		Office contractObj = (Office) obj;
 		return contractObj;
 
+	}
+	
+	/**
+	 * to get the all Office Combo list
+	 * 
+	 * @author svangara
+	 */
+
+	@Override
+	@SuppressWarnings("unchecked")
+	public List<Object[]> getOfficeComboList(String filterParam) {
+		ArrayList<Object[]> officeArray = new ArrayList<Object[]>();
+		logger.info("OfficeDaoImpl -> getOfficeComboList");
+		List<Object[]> officeList = this.sessionFactory
+				.getCurrentSession()
+				.createCriteria(Office.class)
+				.setProjection(
+						Projections.projectionList()
+								.add(Projections.property("id"))
+								.add(Projections.property("officeName"))
+								.add(Projections.property("officeAbrev"))
+								.add(Projections.property("virtualOffice")))
+				.add(Restrictions.ne("deleted", 1))
+				.add(Restrictions.eq("virtualOffice", 0))
+				.addOrder(Order.asc("officeAbrev")).list();
+		Iterator<Object[]> it = officeList.iterator();
+		while (it.hasNext()) {
+			Object[] officeObj = (Object[]) it.next();
+			officeArray.add(officeObj);
+		}
+
+		return officeArray;
 	}
 
 	public void setSessionFactory(SessionFactory sessionFactory) {

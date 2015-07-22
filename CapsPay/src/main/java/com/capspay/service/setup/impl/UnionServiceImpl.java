@@ -12,6 +12,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import com.capspay.dao.setup.UnionDao;
+import com.capspay.dto.combo.UnionComboDto;
 import com.capspay.dto.setup.UnionDto;
 import com.capspay.model.setup.Union;
 import com.capspay.service.setup.UnionService;
@@ -61,6 +62,28 @@ public class UnionServiceImpl implements UnionService {
 		logger.info("UnionServiceImpl -> saveOrUpdateUnion");
 		BeanUtils.copyProperties(union, unionDto);
 		return unionDto;
+	}
+	
+	/**
+	 * to get the all Union combo list
+	 * 
+	 * @author svangara
+	 */
+
+	@Override
+	public List<UnionComboDto> getUnionComboList(String filterParam) {
+		List<Object[]> unionList = unionDao.getUnionComboList(filterParam);
+		logger.info("UnionServiceImpl -> getUnionComboList");
+		List<UnionComboDto> unionComboDtoList = new ArrayList<UnionComboDto>();
+		for (Object[] union : unionList) {
+			UnionComboDto unionComboDto = new UnionComboDto();
+			unionComboDto.setId((Long) union[0]);
+			unionComboDto.setUnionId((String) union[1]);
+			unionComboDto.setDescription((String) union[2]);
+			unionComboDto.setParentUnion((String) union[3]);
+			unionComboDtoList.add(unionComboDto);
+		}
+		return unionComboDtoList;
 	}
 
 	public void setUnionDao(UnionDao unionDao) {

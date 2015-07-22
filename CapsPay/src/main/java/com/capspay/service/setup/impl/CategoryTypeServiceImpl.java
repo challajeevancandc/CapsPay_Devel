@@ -12,6 +12,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import com.capspay.dao.setup.CategoryTypeDao;
+import com.capspay.dto.combo.CategoryTypeComboDto;
 import com.capspay.dto.setup.CategoryTypeDto;
 import com.capspay.model.setup.CategoryType;
 import com.capspay.service.setup.CategoryTypeService;
@@ -65,6 +66,29 @@ public class CategoryTypeServiceImpl implements CategoryTypeService {
 		logger.info("CategoryTypeServiceImpl -> saveOrUpdateCategoryType");
 		BeanUtils.copyProperties(categoryType, categoryTypeDto);
 		return categoryTypeDto;
+	}
+	
+	/**
+	 * to get the all CategoryType combo list based on eorid
+	 * 
+	 * @author svangara
+	 */
+
+	@Override
+	public List<CategoryTypeComboDto> getCategoryTypeComboList(Long ideor,
+			String filterParam) {
+		List<Object[]> categoryTypeList = categoryTypeDao.getCategoryTypeComboList(ideor,
+				filterParam);
+		logger.info("CategoryTypeServiceImpl -> getCategoryTypeComboList");
+		List<CategoryTypeComboDto> categoryTypeComboDtoList = new ArrayList<CategoryTypeComboDto>();
+		for (Object[] categoryType : categoryTypeList) {
+			CategoryTypeComboDto categoryTypeComboDto = new CategoryTypeComboDto();
+			categoryTypeComboDto.setId((Long) categoryType[0]);
+			categoryTypeComboDto.setCatType((String) categoryType[1]);
+			categoryTypeComboDto.setDescription((String) categoryType[2]);
+			categoryTypeComboDtoList.add(categoryTypeComboDto);
+		}
+		return categoryTypeComboDtoList;
 	}
 
 	public void setCategoryTypeDao(CategoryTypeDao categoryTypeDao) {

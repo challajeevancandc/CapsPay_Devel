@@ -11,6 +11,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.capspay.dao.system.LookupDao;
+import com.capspay.dto.combo.LookupComboDto;
 import com.capspay.dto.system.LookupDto;
 import com.capspay.model.system.Lookup;
 import com.capspay.service.system.LookupService;
@@ -58,6 +59,23 @@ public class LookupServiceImpl implements LookupService {
 		logger.info("LookupServiceImpl -> saveOrUpdateLookupTable");
 		BeanUtils.copyProperties(lookup, lookupDto);
 		return lookupDto;
+	}
+
+	@Override
+	public List<LookupComboDto> getLookupComboList(String filterParam) {
+
+		List<Object[]> lookupList = lookupDao.getLookupComboList(filterParam);
+		logger.info("LookupServiceImpl -> getLookupComboList");
+		List<LookupComboDto> lookupComboDtoList = new ArrayList<LookupComboDto>();
+		for (Object[] lookup : lookupList) {
+			LookupComboDto lookupComboDto = new LookupComboDto();
+			lookupComboDto.setId((Long) lookup[0]);
+			lookupComboDto.setLookupName((String) lookup[1]);
+			lookupComboDto.setValue((String) lookup[2]);
+			lookupComboDto.setDescription((String) lookup[3]);
+			lookupComboDtoList.add(lookupComboDto);
+		}
+		return lookupComboDtoList;
 	}
 
 	public void setLookupDao(LookupDao lookupDao) {

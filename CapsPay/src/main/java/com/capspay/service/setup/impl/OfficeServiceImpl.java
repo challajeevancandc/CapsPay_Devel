@@ -12,6 +12,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import com.capspay.dao.setup.OfficeDao;
+import com.capspay.dto.combo.OfficeComboDto;
 import com.capspay.dto.setup.OfficeDto;
 import com.capspay.model.setup.Office;
 import com.capspay.service.setup.OfficeService;
@@ -55,6 +56,22 @@ public class OfficeServiceImpl implements OfficeService {
 		BeanUtils.copyProperties(office, officeDto);
 		return officeDto;
 
+	}
+	
+	@Override
+	public List<OfficeComboDto> getOfficeComboList(String filterParam) {
+		List<Object[]> officeList = officeDao.getOfficeComboList(filterParam);
+		logger.info("OfficeServiceImpl -> getOfficeComboList");
+		List<OfficeComboDto> officeComboDtoList = new ArrayList<OfficeComboDto>();
+		for (Object[] office : officeList) {
+			OfficeComboDto officeComboDto = new OfficeComboDto();
+			officeComboDto.setId((Long) office[0]);
+			officeComboDto.setOfficeAbrev((String) office[1]);
+			officeComboDto.setOfficeName((String) office[2]);
+			officeComboDto.setVirtualOffice((Integer) office[3]);
+			officeComboDtoList.add(officeComboDto);
+		}
+		return officeComboDtoList;
 	}
 
 	public void setOfficeDao(OfficeDao officeDao) {

@@ -12,6 +12,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import com.capspay.dao.setup.WcCodeDao;
+import com.capspay.dto.combo.WcCodeComboDto;
 import com.capspay.dto.setup.WcCodeDto;
 import com.capspay.model.setup.WcCode;
 import com.capspay.service.setup.WcCodeService;
@@ -61,6 +62,27 @@ public class WcCodeServiceImpl implements WcCodeService {
 		logger.info("WcCodeServiceImpl -> saveOrUpdateWcCode");
 		BeanUtils.copyProperties(wcCode, wcCodeDto);
 		return wcCodeDto;
+	}
+
+	/**
+	 * to get the all WcCode
+	 * 
+	 * @author svangara
+	 */
+
+	@Override
+	public List<WcCodeComboDto> getWcCodeComboList(String filterParam) {
+		List<Object[]> wcCodeList = wcCodeDao.getWcCodeComboList(filterParam);
+		logger.info("WcCodeServiceImpl -> getWcCodeComboList");
+		List<WcCodeComboDto> wcCodeComboDtoList = new ArrayList<WcCodeComboDto>();
+		for (Object[] wcCode : wcCodeList) {
+			WcCodeComboDto wcCodeComboDto = new WcCodeComboDto();
+			wcCodeComboDto.setId((Long) wcCode[0]);
+			wcCodeComboDto.setWcCode((String) wcCode[1]);
+			wcCodeComboDto.setDescription((String) wcCode[2]);
+			wcCodeComboDtoList.add(wcCodeComboDto);
+		}
+		return wcCodeComboDtoList;
 	}
 
 	public void setWcCodeDao(WcCodeDao wcCodeDao) {

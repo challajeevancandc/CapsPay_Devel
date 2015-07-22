@@ -9,4 +9,6 @@ public interface CostGroupDao {
 	List<CostGroup> getCostGroupList(Long ideor);
 
 	CostGroup saveOrUpdateCostGroup(CostGroup costGroup);
+
+	List<Object[]> getCostGroupComboList(Long ideor, String filterParam);
 }

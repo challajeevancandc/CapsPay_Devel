@@ -11,6 +11,7 @@ import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.capspay.dto.combo.HireLocationComboDto;
 import com.capspay.dto.system.HireLocationDto;
 import com.capspay.service.system.HireLocationService;
 
@@ -54,6 +55,27 @@ public class HireLocationController {
 		} catch (Exception e) {
 			return hireLocationDto;
 		}
+	}
+
+	/**
+	 * this return all hire Location combo list
+	 * 
+	 * @author kshahu
+	 * @return
+	 */
+
+	@RequestMapping(value = "/hireLocationController/getHireLocationComboList", method = RequestMethod.GET)
+	public @ResponseBody
+	List<HireLocationComboDto> getHireLocationComboList(String filterParam) {
+		List<HireLocationComboDto> hireLocationComboDtoList = null;
+		try {
+			logger.info("HireLocationController -> getHireLocationComboList");
+			hireLocationComboDtoList = this.hireLocationService
+					.getHireLocationComboList(filterParam);
+		} catch (Exception e) {
+		}
+
+		return hireLocationComboDtoList;
 	}
 
 	public void setHireLocationService(HireLocationService hireLocationService) {

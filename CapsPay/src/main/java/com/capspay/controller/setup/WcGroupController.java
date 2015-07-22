@@ -11,6 +11,7 @@ import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.capspay.dto.combo.WcGroupComboDto;
 import com.capspay.dto.setup.WcGroupDto;
 import com.capspay.service.setup.WcGroupService;
 
@@ -59,6 +60,22 @@ public class WcGroupController {
 		} catch (Exception e) {
 			return wcGroupDto;
 		}
+	}
+	
+	/**
+	 * this return all WcGroup combo list
+	 * 
+	 * @author svangara
+	 * @return
+	 */
+
+	@RequestMapping(value = "/wcGroupController/getWcGroupComboList", method = RequestMethod.GET)
+	public @ResponseBody
+	List<WcGroupComboDto> getWcGroupComboList(String filterParam) {
+		logger.info("WcGroupController -> getWcGroupComboList");
+		List<WcGroupComboDto> wcGroupComboDtoList = this.wcGroupService
+				.getWcGroupComboList(filterParam);
+		return wcGroupComboDtoList;
 	}
 
 	public void setWcGroupService(WcGroupService wcGroupService) {

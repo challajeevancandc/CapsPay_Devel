@@ -11,6 +11,7 @@ import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.capspay.dto.combo.BenefitGroupComboDto;
 import com.capspay.dto.setup.BenefitGroupDto;
 import com.capspay.service.setup.BenefitGroupService;
 
@@ -63,6 +64,22 @@ public class BenefitGroupController {
 		} catch (Exception e) {
 			return benefitGroupDto;
 		}
+	}
+
+	/**
+	 * this return all BenefitGroup Combo list
+	 * 
+	 * @author svangara
+	 * @return
+	 */
+
+	@RequestMapping(value = "/benefitGroupController/getBenefitGroupComboList", method = RequestMethod.GET)
+	public @ResponseBody
+	List<BenefitGroupComboDto> getBenefitGroupComboList(String filterParam) {
+		logger.info("BenefitGroupController -> getBenefitGroupComboList");
+		List<BenefitGroupComboDto> benefitGroupComboDtoList = this.benefitGroupService
+				.getBenefitGroupComboList(filterParam);
+		return benefitGroupComboDtoList;
 	}
 
 	public void setBenefitGroupService(BenefitGroupService benefitGroupService) {

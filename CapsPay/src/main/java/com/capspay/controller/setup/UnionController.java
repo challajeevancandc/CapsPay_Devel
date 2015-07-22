@@ -11,6 +11,7 @@ import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.capspay.dto.combo.UnionComboDto;
 import com.capspay.dto.setup.UnionDto;
 import com.capspay.service.setup.UnionService;
 
@@ -57,6 +58,22 @@ public class UnionController {
 			e.printStackTrace();
 			return unionDto;
 		}
+	}
+
+	/**
+	 * this return all Union combo list
+	 * 
+	 * @author svangara
+	 * @return
+	 */
+
+	@RequestMapping(value = "/unionController/getUnionComboList", method = RequestMethod.GET)
+	public @ResponseBody
+	List<UnionComboDto> getUnionComboList(String filterParam) {
+		logger.info("UnionController -> getUnionComboList");
+		List<UnionComboDto> unionComboDtoList = this.unionService
+				.getUnionComboList(filterParam);
+		return unionComboDtoList;
 	}
 
 	public void setUnionService(UnionService unionService) {

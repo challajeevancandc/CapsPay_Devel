@@ -1,10 +1,14 @@
 package com.capspay.dao.system.impl;
 
 import java.io.Serializable;
+import java.util.ArrayList;
+import java.util.Iterator;
 import java.util.List;
 
 import org.hibernate.Session;
 import org.hibernate.SessionFactory;
+import org.hibernate.criterion.Order;
+import org.hibernate.criterion.Projections;
 import org.hibernate.criterion.Restrictions;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -58,6 +62,35 @@ public class HireLocationDaoImpl implements HireLocationDao {
 		Object obj = session.get(HireLocation.class, idHireLocation);
 		HireLocation hireLocationObj = (HireLocation) obj;
 		return hireLocationObj;
+	}
+	
+	/**
+	 * to get the all hire location list
+	 * 
+	 * @author kshahu
+	 */
+
+	@Override
+	@SuppressWarnings("unchecked")
+	public List<Object[]> getHireLocationComboList(String filterParam) {
+		ArrayList<Object[]> hireLocationArray = new ArrayList<Object[]>();
+		List<Object[]> hireLocationList = this.sessionFactory
+				.getCurrentSession()
+				.createCriteria(HireLocation.class)
+				.setProjection(
+						Projections.projectionList()
+								.add(Projections.property("id"))
+								.add(Projections.property("hireLocationCode"))
+								.add(Projections.property("hireLocationName")))
+				.add(Restrictions.ne("deleted", 1))
+				.addOrder(Order.asc("hireLocationName"))
+				.addOrder(Order.asc("hireLocationCode")).list();
+		Iterator<Object[]> it = hireLocationList.iterator();
+		while (it.hasNext()) {
+			Object[] hireLocationObj = (Object[]) it.next();
+			hireLocationArray.add(hireLocationObj);
+		}
+		return hireLocationArray;
 	}
 
 	public void setSessionFactory(SessionFactory sessionFactory) {

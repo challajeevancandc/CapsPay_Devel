@@ -1,11 +1,14 @@
 package com.capspay.dao.setup.impl;
 
 import java.io.Serializable;
+import java.util.ArrayList;
+import java.util.Iterator;
 import java.util.List;
 
 import org.hibernate.Session;
 import org.hibernate.SessionFactory;
 import org.hibernate.criterion.Order;
+import org.hibernate.criterion.Projections;
 import org.hibernate.criterion.Restrictions;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -60,6 +63,37 @@ public class WcCodeDaoImpl implements WcCodeDao {
 		Object obj = session.get(WcCode.class, idwcCode);
 		WcCode wcCodeObj = (WcCode) obj;
 		return wcCodeObj;
+	}
+	
+	/**
+	 * to get the all WcCode combo list
+	 * 
+	 * @author svangara
+	 */
+
+	@Override
+	@SuppressWarnings("unchecked")
+	public List<Object[]> getWcCodeComboList(String filterParam) {
+		ArrayList<Object[]> wcCodeArray = new ArrayList<Object[]>();
+		logger.info("WcCodeDaoImpl -> getWcCodeComboList");
+		List<Object[]> wcCodeList = this.sessionFactory
+				.getCurrentSession()
+				.createCriteria(WcCode.class)
+				.setProjection(
+						Projections.projectionList()
+								.add(Projections.property("id"))
+								.add(Projections.property("wcCode"))
+								.add(Projections.property("description")))
+				.add(Restrictions.ne("deleted", 1))
+				.addOrder(Order.asc("wcCode"))
+				.addOrder(Order.asc("description")).list();
+		Iterator<Object[]> it = wcCodeList.iterator();
+		while (it.hasNext()) {
+			Object[] wcCodeObj = (Object[]) it.next();
+			wcCodeArray.add(wcCodeObj);
+		}
+
+		return wcCodeArray;
 	}
 
 	public void setSessionFactory(SessionFactory sessionFactory) {

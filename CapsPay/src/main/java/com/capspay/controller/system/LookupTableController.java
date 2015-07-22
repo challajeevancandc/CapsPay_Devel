@@ -11,6 +11,7 @@ import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.capspay.dto.combo.LookupComboDto;
 import com.capspay.dto.system.LookupDto;
 import com.capspay.service.system.LookupService;
 
@@ -50,6 +51,27 @@ public class LookupTableController {
 		} catch (Exception e) {
 			return lookupDto;
 		}
+	}
+
+	/**
+	 * this return all contract type combo list in rules and setup
+	 * 
+	 * @author kshahu
+	 * @return
+	 */
+
+	@RequestMapping(value = "/lookupController/getContractTypeList", method = RequestMethod.GET)
+	public @ResponseBody
+	List<LookupComboDto> getLookupComboList(String filterByParam) {
+		List<LookupComboDto> lookupComboList = null;
+		try {
+			logger.info("LookupTableController -> getLookupComboList");
+			lookupComboList = this.lookupService
+					.getLookupComboList(filterByParam);
+		} catch (Exception e) {
+		}
+
+		return lookupComboList;
 	}
 
 	public void setLookupService(LookupService lookupService) {

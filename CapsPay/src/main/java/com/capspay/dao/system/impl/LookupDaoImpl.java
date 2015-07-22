@@ -1,10 +1,14 @@
 package com.capspay.dao.system.impl;
 
 import java.io.Serializable;
+import java.util.ArrayList;
+import java.util.Iterator;
 import java.util.List;
 
 import org.hibernate.Session;
 import org.hibernate.SessionFactory;
+import org.hibernate.criterion.Order;
+import org.hibernate.criterion.Projections;
 import org.hibernate.criterion.Restrictions;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -56,6 +60,39 @@ public class LookupDaoImpl implements LookupDao {
 		Object obj = session.get(Lookup.class, idLookup);
 		Lookup lookupObj = (Lookup) obj;
 		return lookupObj;
+	}
+
+	/**
+	 * This is common code to get the list of values of lookup table for combo
+	 * field based upon some filter criteria
+	 * 
+	 * @author kshahu
+	 */
+
+	@Override
+	@SuppressWarnings("unchecked")
+	public List<Object[]> getLookupComboList(String filterParam) {
+		ArrayList<Object[]> lookupArray = new ArrayList<Object[]>();
+		logger.info("LookupDaoImpl -> getLookupComboList");
+		List<Object[]> lookupList = this.sessionFactory
+				.getCurrentSession()
+				.createCriteria(Lookup.class)
+				.setProjection(
+						Projections.projectionList()
+								.add(Projections.property("id"))
+								.add(Projections.property("lookupName"))
+								.add(Projections.property("value"))
+								.add(Projections.property("description")))
+				.add(Restrictions.ne("deleted", 1))
+				.add(Restrictions.eq("lookupName", filterParam))
+				.addOrder(Order.asc("lookupName")).addOrder(Order.asc("value"))
+				.list();
+		Iterator<Object[]> it = lookupList.iterator();
+		while (it.hasNext()) {
+			Object[] lookupObj = (Object[]) it.next();
+			lookupArray.add(lookupObj);
+		}
+		return lookupArray;
 	}
 
 	public void setSessionFactory(SessionFactory sessionFactory) {

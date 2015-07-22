@@ -9,4 +9,6 @@ public interface OverheadTypeDao {
 	List<OverheadType> getOverheadTypeList(Long ideor);
 
 	OverheadType saveOrUpdateOverheadType(OverheadType overheadType);
+
+	List<Object[]> getOverheadTypeComboList(Long ideor, String filterParam);
 }

@@ -1,6 +1,8 @@
 package com.capspay.dao.setup.impl;
 
 import java.io.Serializable;
+import java.util.ArrayList;
+import java.util.Iterator;
 import java.util.List;
 
 import org.hibernate.Criteria;
@@ -122,6 +124,38 @@ public class ContractDaoImpl implements ContractDao {
 		return contractObj;
 	}
 
+	/**
+	 * to get the all Contract Combo list
+	 * 
+	 * @author kshahu
+	 */
+
+	@SuppressWarnings("unchecked")
+	@Override
+	public List<Object[]> getContractComboList(String filterByParam,
+			String orderByParam1, String orderByParam2) {
+		ArrayList<Object[]> contractArray = new ArrayList<Object[]>();
+		logger.info("ContractDaoImpl -> getContractComboList");
+		List<Object[]> contractList = this.sessionFactory
+				.getCurrentSession()
+				.createCriteria(Contract.class)
+				.setProjection(
+						Projections.projectionList()
+								.add(Projections.property("id"))
+								.add(Projections.property("contractName"))
+								.add(Projections.property("contractType"))
+								.add(Projections.property("isHideDriveTime")))
+				.add(Restrictions.ne(filterByParam, 1))
+				.addOrder(Order.asc(orderByParam1))
+				.addOrder(Order.asc(orderByParam2)).list();
+		Iterator<Object[]>  it = contractList.iterator();
+		while (it.hasNext()) {
+			Object[] contractObj = (Object[]) it.next();
+			contractArray.add(contractObj);
+		}
+		return contractArray;
+	}
+	
 	public void setSessionFactory(SessionFactory sessionFactory) {
 		this.sessionFactory = sessionFactory;
 	}

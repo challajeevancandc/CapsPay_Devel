@@ -11,6 +11,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.capspay.dao.system.HireLocationDao;
+import com.capspay.dto.combo.HireLocationComboDto;
 import com.capspay.dto.system.HireLocationDto;
 import com.capspay.model.system.HireLocation;
 import com.capspay.service.system.HireLocationService;
@@ -65,6 +66,22 @@ public class HireLocationServiceImpl implements HireLocationService {
 		BeanUtils.copyProperties(hireLocation, hireLocationDto);
 		return hireLocationDto;
 
+	}
+	
+	@Override
+	public List<HireLocationComboDto> getHireLocationComboList(String filterParam) {
+		List<Object[]> hireLocationList = hireLocationDao
+				.getHireLocationComboList(filterParam);
+		logger.info("HireLocationServiceImpl -> getHireLocationComboList");
+		List<HireLocationComboDto> hireLocationComboDtoList = new ArrayList<HireLocationComboDto>();
+		for (Object[] hireLocation : hireLocationList) {
+			HireLocationComboDto hireLocationComboDto = new HireLocationComboDto();
+			hireLocationComboDto.setId((Long) hireLocation[0]);
+			hireLocationComboDto.setHireLocationCode((String) hireLocation[1]);
+			hireLocationComboDto.setHireLocationName((String) hireLocation[2]);
+			hireLocationComboDtoList.add(hireLocationComboDto);
+		}
+		return hireLocationComboDtoList;
 	}
 
 	public void setHireLocationDao(HireLocationDao hireLocationDao) {

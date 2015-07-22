@@ -1,11 +1,14 @@
 package com.capspay.dao.setup.impl;
 
 import java.io.Serializable;
+import java.util.ArrayList;
+import java.util.Iterator;
 import java.util.List;
 
 import org.hibernate.Session;
 import org.hibernate.SessionFactory;
 import org.hibernate.criterion.Order;
+import org.hibernate.criterion.Projections;
 import org.hibernate.criterion.Restrictions;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -60,6 +63,37 @@ public class UnionDaoImpl implements UnionDao {
 		Object obj = session.get(Union.class, idunionlocal);
 		Union unionObj = (Union) obj;
 		return unionObj;
+	}
+
+	/**
+	 * to get the all Union combo list
+	 * 
+	 * @author svangara
+	 */
+
+	@Override
+	@SuppressWarnings("unchecked")
+	public List<Object[]> getUnionComboList(String filterParam) {
+		ArrayList<Object[]> unionArray = new ArrayList<Object[]>();
+		logger.info("UnionDaoImpl -> getUnionComboList");
+		List<Object[]> unionList = this.sessionFactory
+				.getCurrentSession()
+				.createCriteria(Union.class)
+				.setProjection(
+						Projections.projectionList()
+								.add(Projections.property("id"))
+								.add(Projections.property("unionId"))
+								.add(Projections.property("description"))
+								.add(Projections.property("parentUnion")))
+				.add(Restrictions.ne("deleted", 1))
+				.addOrder(Order.asc("unionId")).list();
+		Iterator<Object[]> it = unionList.iterator();
+		while (it.hasNext()) {
+			Object[] unionObj = (Object[]) it.next();
+			unionArray.add(unionObj);
+		}
+
+		return unionArray;
 	}
 
 	public void setSessionFactory(SessionFactory sessionFactory) {

@@ -12,6 +12,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import com.capspay.dao.setup.ContractDao;
+import com.capspay.dto.combo.ContractComboDto;
 import com.capspay.dto.setup.ContractDto;
 import com.capspay.model.setup.Contract;
 import com.capspay.service.setup.ContractsService;
@@ -75,6 +76,24 @@ public class ContractServiceImpl implements ContractsService {
 		logger.info("contractsServiceImpl -> saveOrUpdateContract");
 		BeanUtils.copyProperties(contract, contractDto);
 		return contractDto;
+	}
+
+	@Override
+	public List<ContractComboDto> getContractComboList(String filterByParam,
+			String orderByParam1, String orderByParam2) {
+		List<Object[]> contractList = contractDao.getContractComboList(
+				filterByParam, orderByParam1, orderByParam2);
+		logger.info("contractsServiceImpl -> getContractComboList");
+		List<ContractComboDto> contractComboDtoList = new ArrayList<ContractComboDto>();
+		for (Object[] contract : contractList) {
+			ContractComboDto contractComboDto = new ContractComboDto();
+			contractComboDto.setId((Long) contract[0]);
+			contractComboDto.setContractName((String) contract[1]);
+			contractComboDto.setContractType((String) contract[2]);
+			contractComboDto.setIsHideDriveTime((Integer) contract[3]);
+			contractComboDtoList.add(contractComboDto);
+		}
+		return contractComboDtoList;
 	}
 
 	public void setContractDao(ContractDao contractDao) {

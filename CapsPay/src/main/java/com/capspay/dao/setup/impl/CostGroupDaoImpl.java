@@ -1,11 +1,14 @@
 package com.capspay.dao.setup.impl;
 
 import java.io.Serializable;
+import java.util.ArrayList;
+import java.util.Iterator;
 import java.util.List;
 
 import org.hibernate.Session;
 import org.hibernate.SessionFactory;
 import org.hibernate.criterion.Order;
+import org.hibernate.criterion.Projections;
 import org.hibernate.criterion.Restrictions;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -62,6 +65,38 @@ public class CostGroupDaoImpl implements CostGroupDao {
 		Object obj = session.get(CostGroup.class, idcostgroup);
 		CostGroup costGroupObj = (CostGroup) obj;
 		return costGroupObj;
+	}
+
+	/**
+	 * to get the all CostGroup combo list based on eor id
+	 * 
+	 * @author svangara
+	 */
+
+	@Override
+	@SuppressWarnings("unchecked")
+	public List<Object[]> getCostGroupComboList(Long ideor, String filterParam) {
+		ArrayList<Object[]> costGroupArray = new ArrayList<Object[]>();
+		logger.info("CostGroupDaoImpl -> getCostGroupComboList");
+		List<Object[]> costGroupList = this.sessionFactory
+				.getCurrentSession()
+				.createCriteria(CostGroup.class)
+				.setProjection(
+						Projections.projectionList()
+								.add(Projections.property("id"))
+								.add(Projections.property("costGroup"))
+								.add(Projections.property("description"))
+								.add(Projections.property("acctType")))
+				.add(Restrictions.eq("ideor", ideor))
+				.add(Restrictions.ne("deleted", 1))
+				.addOrder(Order.asc("costGroup")).list();
+		Iterator<Object[]> it = costGroupList.iterator();
+		while (it.hasNext()) {
+			Object[] costGroupObj = (Object[]) it.next();
+			costGroupArray.add(costGroupObj);
+		}
+
+		return costGroupArray;
 	}
 
 	public void setSessionFactory(SessionFactory sessionFactory) {

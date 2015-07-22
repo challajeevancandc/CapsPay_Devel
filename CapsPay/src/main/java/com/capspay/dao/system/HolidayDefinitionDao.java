@@ -9,4 +9,6 @@ public interface HolidayDefinitionDao {
 	List<HolidayDefinition> getAllHolidayDetails();
 
 	HolidayDefinition addHolidayDefinition(HolidayDefinition holidayDefinition);
+	
+	List<Object[]> getHolidayDefinitionComboList(String filterParam);
 }

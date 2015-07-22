@@ -12,6 +12,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.capspay.dto.combo.GLAccountComboDto;
 import com.capspay.dto.eor.GLAccountDto;
 import com.capspay.service.eor.GLAccountService;
 import com.capspay.utils.ResponseList;
@@ -80,6 +81,22 @@ public class GLAccountController {
 			e.printStackTrace();
 			return glAccountDto;
 		}
+	}
+	
+	/**
+	 * this return all glAccount Combo list
+	 * 
+	 * @author svangara
+	 * @return
+	 */
+
+	@RequestMapping(value = "/glAccountController/getGLAccountComboList", method = RequestMethod.GET)
+	public @ResponseBody
+	List<GLAccountComboDto> getGLAccountComboList(String filterParam) {
+		logger.info("GLAccountController -> getGLAccountComboList");
+		List<GLAccountComboDto> glAccountComboDtoList = this.glAccountService
+				.getGLAccountComboList(filterParam);
+		return glAccountComboDtoList;
 	}
 
 	public void setGlAccountService(GLAccountService glAccountService) {

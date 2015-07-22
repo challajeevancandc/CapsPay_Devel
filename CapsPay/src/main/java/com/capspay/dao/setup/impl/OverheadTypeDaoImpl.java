@@ -1,11 +1,14 @@
 package com.capspay.dao.setup.impl;
 
 import java.io.Serializable;
+import java.util.ArrayList;
+import java.util.Iterator;
 import java.util.List;
 
 import org.hibernate.Session;
 import org.hibernate.SessionFactory;
 import org.hibernate.criterion.Order;
+import org.hibernate.criterion.Projections;
 import org.hibernate.criterion.Restrictions;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -61,6 +64,38 @@ public class OverheadTypeDaoImpl implements OverheadTypeDao {
 		Object obj = session.get(OverheadType.class, idoverheadType);
 		OverheadType overheadTypeObj = (OverheadType) obj;
 		return overheadTypeObj;
+	}
+
+	/**
+	 * to get the all OverheadType combo list based on eor id
+	 * 
+	 * @author svangara
+	 */
+
+	@Override
+	@SuppressWarnings("unchecked")
+	public List<Object[]> getOverheadTypeComboList(Long ideor,
+			String filterParam) {
+		ArrayList<Object[]> overheadTypeArray = new ArrayList<Object[]>();
+		logger.info("OverheadTypeDaoImpl -> getOverheadTypeComboList");
+		List<Object[]> overheadTypeList = this.sessionFactory
+				.getCurrentSession()
+				.createCriteria(OverheadType.class)
+				.setProjection(
+						Projections.projectionList()
+								.add(Projections.property("id"))
+								.add(Projections.property("overheadType"))
+								.add(Projections.property("description")))
+				.add(Restrictions.eq("ideor", ideor))
+				.add(Restrictions.ne("deleted", 1))
+				.addOrder(Order.asc("overheadType")).list();
+		Iterator<Object[]> it = overheadTypeList.iterator();
+		while (it.hasNext()) {
+			Object[] overheadTypeObj = (Object[]) it.next();
+			overheadTypeArray.add(overheadTypeObj);
+		}
+
+		return overheadTypeArray;
 	}
 
 	public void setSessionFactory(SessionFactory sessionFactory) {

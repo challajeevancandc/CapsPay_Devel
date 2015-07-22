@@ -11,6 +11,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.capspay.dao.system.HolidayDefinitionDao;
+import com.capspay.dto.combo.HolidayDefinitionComboDto;
 import com.capspay.dto.system.HolidayDefinitionDto;
 import com.capspay.model.system.HolidayDefinition;
 import com.capspay.service.system.HolidayDefinitionService;
@@ -62,6 +63,33 @@ public class HolidayDefinitionServiceImpl implements HolidayDefinitionService {
 		logger.info("HolidayDefinitionServiceImpl -> addHolidayDefinition");
 		BeanUtils.copyProperties(holidayDefinition, holidayDefinitionDto);
 		return holidayDefinitionDto;
+	}
+
+	/**
+	 * to get the all HolidayDefinition combo list
+	 * 
+	 * @author svangara
+	 */
+
+	@Override
+	public List<HolidayDefinitionComboDto> getHolidayDefinitionComboList(
+			String filterParam) {
+		List<Object[]> holidayDefinitionList = holidayDefinitionDao
+				.getHolidayDefinitionComboList(filterParam);
+		logger.info("HolidayDefinitionServiceImpl -> getHolidayDefinitionComboList");
+		List<HolidayDefinitionComboDto> holidayDefinitionComboDtoList = new ArrayList<HolidayDefinitionComboDto>();
+		for (Object[] holidayDefinition : holidayDefinitionList) {
+			HolidayDefinitionComboDto holidayDefinitionComboDto = new HolidayDefinitionComboDto();
+			holidayDefinitionComboDto.setId((Long) holidayDefinition[0]);
+			holidayDefinitionComboDto
+					.setHolidayCode((String) holidayDefinition[1]);
+			holidayDefinitionComboDto
+					.setHolidayName((String) holidayDefinition[2]);
+			holidayDefinitionComboDto
+					.setHolidayOrder((String) holidayDefinition[3]);
+			holidayDefinitionComboDtoList.add(holidayDefinitionComboDto);
+		}
+		return holidayDefinitionComboDtoList;
 	}
 
 	public void setHolidayDefinitionDao(

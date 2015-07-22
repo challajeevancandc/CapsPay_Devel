@@ -12,6 +12,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import com.capspay.dao.setup.BenefitGroupDao;
+import com.capspay.dto.combo.BenefitGroupComboDto;
 import com.capspay.dto.setup.BenefitGroupDto;
 import com.capspay.model.setup.BenefitGroup;
 import com.capspay.service.setup.BenefitGroupService;
@@ -65,6 +66,29 @@ public class BenefitGroupServiceImpl implements BenefitGroupService {
 		logger.info("BenefitGroupServiceImpl -> saveOrUpdateBenefitGroup");
 		BeanUtils.copyProperties(benefitGroup, benefitGroupDto);
 		return benefitGroupDto;
+	}
+
+	/**
+	 * to get the all BenefitGroup combo
+	 * 
+	 * @author svangara
+	 */
+
+	@Override
+	public List<BenefitGroupComboDto> getBenefitGroupComboList(
+			String filterParam) {
+		List<Object[]> benefitGroupList = benefitGroupDao
+				.getBenefitGroupComboList(filterParam);
+		logger.info("BenefitGroupServiceImpl -> getBenefitGroupComboList");
+		List<BenefitGroupComboDto> benefitGroupComboDtoList = new ArrayList<BenefitGroupComboDto>();
+		for (Object[] benefitGroup : benefitGroupList) {
+			BenefitGroupComboDto benefitGroupComboDto = new BenefitGroupComboDto();
+			benefitGroupComboDto.setId((Long) benefitGroup[0]);
+			benefitGroupComboDto.setBenefitGroup((String) benefitGroup[1]);
+			benefitGroupComboDto.setDescription((String) benefitGroup[2]);
+			benefitGroupComboDtoList.add(benefitGroupComboDto);
+		}
+		return benefitGroupComboDtoList;
 	}
 
 	public void setBenefitGroupDao(BenefitGroupDao benefitGroupDao) {

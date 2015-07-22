@@ -11,6 +11,7 @@ import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.capspay.dto.combo.CostGroupComboDto;
 import com.capspay.dto.setup.CostGroupDto;
 import com.capspay.service.setup.CostGroupService;
 
@@ -59,6 +60,22 @@ public class CostGroupController {
 		} catch (Exception e) {
 			return costGroupDto;
 		}
+	}
+	
+	/**
+	 * this return all CostGroup Combo list based on eor id
+	 * 
+	 * @author svangara
+	 * @return
+	 */
+
+	@RequestMapping(value = "/costGroupController/getCostGroupComboList", method = RequestMethod.GET)
+	public @ResponseBody
+	List<CostGroupComboDto> getCostGroupComboList(Long id, String filterParam) {
+		logger.info("CostGroupController -> getCostGroupComboList");
+		List<CostGroupComboDto> costGroupComboDtoList = this.costGroupService
+				.getCostGroupComboList(id, filterParam);
+		return costGroupComboDtoList;
 	}
 
 	public void setCostGroupService(CostGroupService costGroupService) {

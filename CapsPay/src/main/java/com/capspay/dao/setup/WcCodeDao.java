@@ -9,4 +9,6 @@ public interface WcCodeDao {
 	List<WcCode> getWcCodeList();
 
 	WcCode saveOrUpdateWcCode(WcCode wcCode);
+
+	List<Object[]> getWcCodeComboList(String filterParam);
 }

@@ -1,6 +1,8 @@
 package com.capspay.dao.eor.impl;
 
 import java.io.Serializable;
+import java.util.ArrayList;
+import java.util.Iterator;
 import java.util.List;
 
 import org.hibernate.Criteria;
@@ -8,6 +10,7 @@ import org.hibernate.Session;
 import org.hibernate.SessionFactory;
 import org.hibernate.criterion.MatchMode;
 import org.hibernate.criterion.Order;
+import org.hibernate.criterion.ProjectionList;
 import org.hibernate.criterion.Projections;
 import org.hibernate.criterion.Restrictions;
 import org.slf4j.Logger;
@@ -120,6 +123,39 @@ public class GLAccountDaoImpl implements GLAccountDao {
 		Object obj = session.get(GLAccount.class, idglacct);
 		GLAccount glAccountObj = (GLAccount) obj;
 		return glAccountObj;
+	}
+	
+	/**
+	 * to get the all GLAccount combo list
+	 * 
+	 * @author svangara
+	 */
+	
+	@Override
+	@SuppressWarnings("unchecked")
+	public List<Object[]> getGLAccountComboList(String filterParam) {
+		ArrayList<Object[]> glAccountArray = new ArrayList<Object[]>();
+		logger.info("GLAccountDaoImpl -> getGLAccountComboList");
+		ProjectionList projectionList = Projections.projectionList();
+		// projectionList.add(Projections.property("id"));
+		projectionList.add(Projections.property("glAcct"));
+		projectionList.add(Projections.property("description"));
+
+		List<Object[]> glAccountList = this.sessionFactory.getCurrentSession()
+				.createCriteria(GLAccount.class)
+				.setProjection(Projections.distinct(projectionList))
+				.add(Restrictions.ne("deleted", 1))
+				.addOrder(Order.asc("glAcct"))
+				.addOrder(Order.asc("description")).setFirstResult(0)
+				.setMaxResults(50).list();
+
+		Iterator<Object[]> it = glAccountList.iterator();
+		while (it.hasNext()) {
+			Object[] glAccountObj = (Object[]) it.next();
+			glAccountArray.add(glAccountObj);
+		}
+
+		return glAccountArray;
 	}
 
 	public void setSessionFactory(SessionFactory sessionFactory) {

@@ -9,4 +9,6 @@ public interface LocationDao {
 	List<Location> getAllLocationDetails();
 
 	Location saveOrUpdateLocation(Location location);
+	
+	List<Object[]> getLocationComboList(String filterParam);
 }

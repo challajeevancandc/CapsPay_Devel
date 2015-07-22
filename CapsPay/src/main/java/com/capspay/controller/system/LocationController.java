@@ -11,6 +11,7 @@ import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.capspay.dto.combo.LocationComboDto;
 import com.capspay.dto.system.LocationDto;
 import com.capspay.service.system.LocationService;
 
@@ -55,6 +56,27 @@ public class LocationController {
 		}
 	}
 
+	/**
+	 * this return all Location Combo list
+	 * 
+	 * @author svangara
+	 * @return
+	 */
+
+	@RequestMapping(value = "/locationController/getLocationComboList", method = RequestMethod.GET)
+	public @ResponseBody
+	List<LocationComboDto> getLocationComboList(String filterParam) {
+		List<LocationComboDto> locationComboDtoList = null;
+		try {
+			logger.info("LocationController -> getLocationComboList");
+			locationComboDtoList = this.locationService
+					.getLocationComboList(filterParam);
+		} catch (Exception e) {
+			e.printStackTrace();
+		}
+		return locationComboDtoList;
+	}
+	
 	public void setLocationService(LocationService locationService) {
 		this.locationService = locationService;
 	}

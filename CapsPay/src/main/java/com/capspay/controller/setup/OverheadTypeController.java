@@ -11,6 +11,7 @@ import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.capspay.dto.combo.OverheadTypeComboDto;
 import com.capspay.dto.setup.OverheadTypeDto;
 import com.capspay.service.setup.OverheadTypeService;
 
@@ -62,6 +63,22 @@ public class OverheadTypeController {
 		}
 	}
 
+	/**
+	 * this return all OverheadType combo list based on eor id
+	 * 
+	 * @author svangara
+	 * @return
+	 */
+
+	@RequestMapping(value = "/overheadTypeController/getOverheadTypeComboList", method = RequestMethod.GET)
+	public @ResponseBody
+	List<OverheadTypeComboDto> getOverheadTypeComboList(Long id, String filterParam) {
+		logger.info("OverheadTypeController -> getOverheadTypeComboList");
+		List<OverheadTypeComboDto> overheadTypeComboDtoList = this.overheadTypeService
+				.getOverheadTypeComboList(id, filterParam);
+		return overheadTypeComboDtoList;
+	}
+	
 	public void setOverheadTypeService(OverheadTypeService overheadTypeService) {
 		this.overheadTypeService = overheadTypeService;
 	}

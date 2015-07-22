@@ -9,4 +9,6 @@ public interface WcGroupDao {
 	List<WcGroup> getWcGroupList();
 
 	WcGroup saveOrUpdateWcGroup(WcGroup wcGroup);
+	
+	List<Object[]> getWcGroupComboList(String filterParam);
 }

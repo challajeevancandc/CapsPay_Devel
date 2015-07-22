@@ -1,11 +1,14 @@
 package com.capspay.dao.setup.impl;
 
 import java.io.Serializable;
+import java.util.ArrayList;
+import java.util.Iterator;
 import java.util.List;
 
 import org.hibernate.Session;
 import org.hibernate.SessionFactory;
 import org.hibernate.criterion.Order;
+import org.hibernate.criterion.Projections;
 import org.hibernate.criterion.Restrictions;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -62,6 +65,37 @@ public class BenefitGroupDaoImpl implements BenefitGroupDao {
 		return benefitGroupObj;
 	}
 
+	/**
+	 * to get the all BenefitGroup combo list
+	 * 
+	 * @author svangara
+	 */
+
+	@Override
+	@SuppressWarnings("unchecked")
+	public List<Object[]> getBenefitGroupComboList(String filterParam) {
+		ArrayList<Object[]> benefitGroupArray = new ArrayList<Object[]>();
+		logger.info("BenefitGroupDaoImpl -> getBenefitGroupComboList");
+		List<Object[]> benefitGroupList = this.sessionFactory
+				.getCurrentSession()
+				.createCriteria(BenefitGroup.class)
+				.setProjection(
+						Projections.projectionList()
+								.add(Projections.property("id"))
+								.add(Projections.property("benefitGroup"))
+								.add(Projections.property("description")))
+				.add(Restrictions.ne("deleted", 1))
+				.addOrder(Order.asc("benefitGroup"))
+				.addOrder(Order.asc("description")).list();
+		Iterator<Object[]> it = benefitGroupList.iterator();
+		while (it.hasNext()) {
+			Object[] benefitGroupObj = (Object[]) it.next();
+			benefitGroupArray.add(benefitGroupObj);
+		}
+
+		return benefitGroupArray;
+	}
+	
 	public void setSessionFactory(SessionFactory sessionFactory) {
 		this.sessionFactory = sessionFactory;
 	}

@@ -1,0 +1,52 @@
+package com.capspay.controller.system;
+
+import java.util.List;
+
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestMethod;
+import org.springframework.web.bind.annotation.ResponseBody;
+import org.springframework.web.bind.annotation.RestController;
+
+import com.capspay.dto.combo.WorkStatusComboDto;
+import com.capspay.service.system.WorkStatusService;
+
+/**
+ * This controller is used to perform CRUD operation on Work Status.
+ * 
+ * @author svangara
+ * 
+ */
+
+@RestController
+public class WorkStatusController {
+	private static final Logger logger = LoggerFactory
+			.getLogger(WorkStatusController.class);
+
+	@Autowired
+	private WorkStatusService workStatusService;
+
+	/**
+	 * this return all Work Status Combo List By Distinct Status
+	 * 
+	 * @author svangara
+	 * @return
+	 */
+
+	@RequestMapping(value = "/workStatusController/getWorkStatusComboListByDistinctStatus", method = RequestMethod.GET)
+	public @ResponseBody
+	List<WorkStatusComboDto> getWorkStatusComboListByDistinctStatus(
+			String filterParam) {
+		logger.info("WorkStatusController -> getWorkStatusComboListByDistinctStatus");
+		List<WorkStatusComboDto> workStatusComboDtoList = this.workStatusService
+				.getWorkStatusComboListByDistinctStatus(filterParam);
+		return workStatusComboDtoList;
+	}
+
+	public void setWorkStatusService(WorkStatusService workStatusService) {
+		this.workStatusService = workStatusService;
+	}
+
+}
