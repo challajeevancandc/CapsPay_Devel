@@ -29,7 +29,7 @@ Ext.define(
 							autoLoad : true,
 							proxy : {
 								type : 'ajax',
-								url : 'commonController/getHireLocationList',
+								url : 'hireLocationController/getHireLocationComboList',
 								reader : {
 									type : 'json',
 									rootProperty : ''
@@ -41,7 +41,7 @@ Ext.define(
 							autoLoad : true,
 							proxy : {
 								type : 'ajax',
-								url : 'commonController/getContractsList',
+								url : 'contractController/getContractComboList',
 								extraParams : {
 									filterByParam : 'deleted',
 									orderByParam1 : 'contractName',

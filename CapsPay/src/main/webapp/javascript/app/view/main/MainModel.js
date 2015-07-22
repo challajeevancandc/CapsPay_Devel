@@ -71,7 +71,7 @@ Ext.define('CapsPay.view.main.MainModel', {
 			autoLoad : true,
 			proxy : {
 				type : 'ajax',
-				url : 'commonController/getContractsList',
+				url : 'contractController/getContractComboList',
 				extraParams : {
 					filterByParam : 'deleted',
 					orderByParam1 : 'contractName',
@@ -90,7 +90,7 @@ Ext.define('CapsPay.view.main.MainModel', {
 			autoLoad : true,
 			proxy : {
 				type : 'ajax',
-				url : 'commonController/getContractTypeList',
+				url : 'lookupController/getContractTypeList',
 				extraParams : {
 					filterByParam : 'CONTRACT-TYPE'
 				},
@@ -106,7 +106,7 @@ Ext.define('CapsPay.view.main.MainModel', {
 			autoLoad : true,
 			proxy : {
 				type : 'ajax',
-				url : 'commonController/getLocationList',
+				url : 'locationController/getLocationComboList',
 				reader : {
 					type : 'json',
 					rootProperty : 'd'
@@ -119,7 +119,7 @@ Ext.define('CapsPay.view.main.MainModel', {
 			autoLoad : true,
 			proxy : {
 				type : 'ajax',
-				url : 'commonController/getOfficeList',
+				url : 'officeController/getOfficeComboList',
 				reader : {
 					type : 'json',
 					rootProperty : 'd'
@@ -132,7 +132,7 @@ Ext.define('CapsPay.view.main.MainModel', {
 			autoLoad : true,
 			proxy : {
 				type : 'ajax',
-				url : 'commonController/getWorkStatusListByDistinctStatus',
+				url : 'workStatusController/getWorkStatusComboListByDistinctStatus',
 				reader : {
 					type : 'json',
 					rootProperty : 'd'
@@ -145,7 +145,7 @@ Ext.define('CapsPay.view.main.MainModel', {
 			autoLoad : true,
 			proxy : {
 				type : 'ajax',
-				url : 'commonController/getBenefitGroupList',
+				url : 'benefitGroupController/getBenefitGroupComboList',
 				reader : {
 					type : 'json',
 					rootProperty : 'd'
@@ -158,7 +158,7 @@ Ext.define('CapsPay.view.main.MainModel', {
 			autoLoad : true,
 			proxy : {
 				type : 'ajax',
-				url : 'commonController/getHolidayList',
+				url : 'holidayDefinitionController/getHolidayDefinitionComboList',
 				reader : {
 					type : 'json',
 					rootProperty : ''

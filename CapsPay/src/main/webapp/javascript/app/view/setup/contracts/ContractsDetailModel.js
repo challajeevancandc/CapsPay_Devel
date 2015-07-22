@@ -79,7 +79,7 @@ Ext.define('CapsPay.view.setup.contracts.ContractsDetailModel', {
 			autoLoad: true,
 			proxy: {
 		            type: 'ajax',
-		            url:'commonController/getContractTypeList',
+		            url:'lookupController/getContractTypeList',
 		            extraParams:{
 		            	filterByParam:'TIME-ROUNDING-NUMBER'		            	
 		            },
@@ -94,7 +94,7 @@ Ext.define('CapsPay.view.setup.contracts.ContractsDetailModel', {
 			autoLoad: true,
 			proxy: {
 		            type: 'ajax',
-		            url:'commonController/getContractTypeList',
+		            url:'lookupController/getContractTypeList',
 		            extraParams:{
 		            	filterByParam:'OT-ROUNDING-NUMBER'		            	
 		            },

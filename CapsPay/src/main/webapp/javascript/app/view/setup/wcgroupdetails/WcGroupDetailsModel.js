@@ -29,7 +29,7 @@ Ext.define('CapsPay.view.setup.wcgroupdetails.WcGroupDetailsModel', {
 			autoDestroy : true,
 			proxy : {
 				type : 'ajax',
-				url : 'commonController/getWcGroupList',
+				url : 'wcGroupController/getWcGroupComboList',
 				reader : {
 					type : 'json',
 					rootProperty : ''
@@ -42,7 +42,7 @@ Ext.define('CapsPay.view.setup.wcgroupdetails.WcGroupDetailsModel', {
 			autoDestroy : true,
 			proxy : {
 				type : 'ajax',
-				url : 'commonController/getWcCodeList',
+				url : 'wcCodeController/getWcCodeComboList',
 				reader : {
 					type : 'json',
 					rootProperty : ''

@@ -30,7 +30,7 @@ Ext.define('CapsPay.view.setup.wcgroup.WcGroupDetailModel', {
 			autoDestroy : true,
 			proxy : {
 				type : 'ajax',
-				url : 'commonController/getGLAccountList',
+				url : 'glAccountController/getGLAccountComboList',
 				reader : {
 					type : 'json',
 					rootProperty : ''

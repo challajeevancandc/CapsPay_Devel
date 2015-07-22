@@ -107,7 +107,7 @@ Ext.define('CapsPay.view.setup.feetype.FeeTypeDetailModel', {
 			autoDestroy : true,
 			proxy : {
 				type : 'ajax',
-				url : 'commonController/getUnionList',
+				url : 'unionController/getUnionComboList',
 				actionMethods : {
 					read : 'GET'
 				},
@@ -123,7 +123,7 @@ Ext.define('CapsPay.view.setup.feetype.FeeTypeDetailModel', {
 			autoDestroy : true,
 			proxy : {
 				type : 'ajax',
-				url : 'commonController/getOverheadTypeList',
+				url : 'overheadTypeController/getOverheadTypeComboList',
 				reader : {
 					type : 'json',
 					rootProperty : ''
@@ -136,7 +136,7 @@ Ext.define('CapsPay.view.setup.feetype.FeeTypeDetailModel', {
 			autoDestroy : true,
 			proxy : {
 				type : 'ajax',
-				url : 'commonController/getGLAccountList',
+				url : 'glAccountController/getGLAccountComboList',
 				reader : {
 					type : 'json',
 					rootProperty : ''

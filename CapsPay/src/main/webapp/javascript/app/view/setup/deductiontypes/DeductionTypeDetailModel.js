@@ -95,7 +95,7 @@ Ext.define('CapsPay.view.setup.deductiontypes.DeductionTypeDetailModel', {
 			autoDestroy : true,
 			proxy : {
 				type : 'ajax',
-				url : 'commonController/getGLAccountList',
+				url : 'glAccountController/getGLAccountComboList',
 				reader : {
 					type : 'json',
 					rootProperty : ''

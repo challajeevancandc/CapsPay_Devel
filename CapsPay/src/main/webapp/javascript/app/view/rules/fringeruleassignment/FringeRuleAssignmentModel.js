@@ -31,7 +31,7 @@ Ext.define('CapsPay.view.rules.fringeruleassignment.FringeRuleAssignmentModel',
 					autoLoad : true,
 					proxy : {
 						type : 'ajax',
-						url : 'commonController/getContractTypeList',
+						url : 'lookupController/getContractTypeList',
 						extraParams : {
 							filterByParam : 'BUDGET'
 						},
@@ -47,7 +47,7 @@ Ext.define('CapsPay.view.rules.fringeruleassignment.FringeRuleAssignmentModel',
 					autoLoad : true,
 					proxy : {
 						type : 'ajax',
-						url : 'commonController/getContractTypeList',
+						url : 'lookupController/getContractTypeList',
 						extraParams : {
 							filterByParam : 'PROJECT-SPECIAL-RULE'
 						},
@@ -63,7 +63,7 @@ Ext.define('CapsPay.view.rules.fringeruleassignment.FringeRuleAssignmentModel',
 					autoLoad : true,
 					proxy : {
 						type : 'ajax',
-						url : 'commonController/getContractTypeList',
+						url : 'lookupController/getContractTypeList',
 						extraParams : {
 							filterByParam : 'PROJECT-CATEGORY'
 						},

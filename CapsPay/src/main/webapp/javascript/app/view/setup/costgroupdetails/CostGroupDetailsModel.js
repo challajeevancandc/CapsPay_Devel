@@ -48,7 +48,7 @@ Ext.define('CapsPay.view.setup.costgroupdetails.CostGroupDetailsModel',
 							autoDestroy : true,
 							proxy : {
 								type : 'ajax',
-								url : 'commonController/getCategoryTypeList',
+								url : 'categoryTypeController/getCategoryTypeComboList',
 								reader : {
 									type : 'json',
 									rootProperty : ''
@@ -61,7 +61,7 @@ Ext.define('CapsPay.view.setup.costgroupdetails.CostGroupDetailsModel',
 							autoDestroy : true,
 							proxy : {
 								type : 'ajax',
-								url : 'commonController/getCostGroupList',
+								url : 'costGroupController/getCostGroupComboList',
 								reader : {
 									type : 'json',
 									rootProperty : ''
@@ -74,7 +74,7 @@ Ext.define('CapsPay.view.setup.costgroupdetails.CostGroupDetailsModel',
 							autoDestroy : true,
 							proxy : {
 								type : 'ajax',
-								url : 'commonController/getOverheadTypeList',
+								url : 'overheadTypeController/getOverheadTypeComboList',
 								reader : {
 									type : 'json',
 									rootProperty : ''
