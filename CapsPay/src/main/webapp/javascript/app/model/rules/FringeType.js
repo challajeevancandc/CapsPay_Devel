@@ -47,6 +47,21 @@ Ext.define('CapsPay.model.rules.FringeType', {
 				name : 'is401k'
 			},
 			{
+				name : 'tk1Val'
+			},
+			{
+				name : 'tk2Val'
+			},
+			{
+				name : 'tk3Val'
+			},
+			{
+				name : 'tk4Val'
+			},
+			{
+				name : 'tk5Val'
+			},
+			{
 				name : 'deleted'
 			},
 			{
@@ -68,7 +83,7 @@ Ext.define('CapsPay.model.rules.FringeType', {
 				type : 'string',
 				convert : function(v, record) {
 					return record.get('fringeType') + ' - '
-							+ record.get('fringeSubType')
+							+ record.get('fringeSubType');
 				}
 			}]
 });

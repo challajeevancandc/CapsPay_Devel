@@ -12,11 +12,11 @@ Ext.define('CapsPay.view.rules.fringetype.FringeTypeModel', {
 		/* FringeType store declaration */
 		fringeTypeList : {
 			model : 'CapsPay.model.rules.FringeType',
-			autoLoad : false,
+			autoLoad : true,
 			autoDestroy : true,
 			proxy : {
 				type : 'ajax',
-				url : '',
+				url : 'fringeTypeController/getFringeTypeList',
 				reader : {
 					type : 'json',
 					rootProperty : ''

@@ -12,11 +12,11 @@ Ext.define('CapsPay.view.rules.nightpremium.NightPremiumModel', {
 		/* NightPremium store declaration */
 		nightPremiumList : {
 			model : 'CapsPay.model.rules.NightPremium',
-			autoLoad : false,
+			autoLoad : true,
 			autoDestroy : true,
 			proxy : {
 				type : 'ajax',
-				url : '',
+				url : 'nightPremiumController/getNightPremiumList',
 				reader : {
 					type : 'json',
 					rootProperty : ''

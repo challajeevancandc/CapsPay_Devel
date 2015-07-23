@@ -32,22 +32,24 @@ Ext.define('CapsPay.view.rules.nightpremiumdetail.NightPremiumDetail', {
 		tbar : [ {
 			xtype : 'combo',
 			fieldLabel : 'Night Premium',
-			valueField : 'id',
 			maxWidth : 450,
-			displayField : 'np',
 			emptyText : 'Select Night Premium',
 			reference : 'gridNightPremiumCmb',
-			queryMode : 'local',
 			width : '50%',
+			valueField : 'id',
+			displayField : 'npName',
+			queryMode : 'local',
+			forceSelection : true,
+			bind : {
+				store : '{nightPremiumComboList}'
+			},
 			listConfig : {
 				minWidth : 300
 			},
-			bind : {
-				store : '{}'
+			name : 'idhgNightPremium',
+			listeners : {
+				select : 'onNightPremiumSelect'
 			}
-//			listeners : {
-//				select : 'onContractSelect'
-//			}
 		}, {
 			xtype:'tbseparator'
 		} ],

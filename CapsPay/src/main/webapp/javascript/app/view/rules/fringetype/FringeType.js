@@ -133,7 +133,7 @@ Ext.define('CapsPay.view.rules.fringetype.FringeType', {
 	}, {
 		xtype : 'rules-fringetypeform',
 		region : 'south',
-		url : '',
+		url : 'fringeTypeController/saveOrUpdateFringeType',
 		flex : 1,
 		split : true,
 		collapsible : true,

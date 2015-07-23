@@ -9,14 +9,27 @@ Ext.define('CapsPay.view.rules.nightpremiumdetail.NightPremiumDetailModel', {
 	requires : [ 'CapsPay.model.rules.NightPremiumDetail' ],
 	alias : 'viewmodel.rules-nightpremiumdetail-viewmodel',
 	stores : {
-		/* NightPremium store declaration */
+		/* NightPremiumDetail store declaration */
 		nightPremiumDetailList : {
 			model : 'CapsPay.model.rules.NightPremiumDetail',
-			autoLoad : false,
+			autoLoad : true,
 			autoDestroy : true,
 			proxy : {
 				type : 'ajax',
-				url : '',
+				url : 'nightPremiumDetailController/getNightPremiumDetailList',
+				reader : {
+					type : 'json',
+					rootProperty : ''
+				}
+			}
+		},
+		// Night Premium combo list
+		nightPremiumComboList : {
+			model : 'CapsPay.model.rules.NightPremium',
+			autoLoad : true,
+			proxy : {
+				type : 'ajax',
+				url : 'nightPremiumController/getNightPremiumComboList',
 				reader : {
 					type : 'json',
 					rootProperty : ''

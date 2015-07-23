@@ -12,11 +12,11 @@ Ext.define('CapsPay.view.rules.fringerule.FringeRuleModel', {
 		/* FringeRule store declaration */
 		fringeRuleList : {
 			model : 'CapsPay.model.rules.FringeRule',
-			autoLoad : false,
+			autoLoad : true,
 			autoDestroy : true,
 			proxy : {
 				type : 'ajax',
-				url : '',
+				url : 'fringeRuleController/getFringeRuleList',
 				reader : {
 					type : 'json',
 					rootProperty : ''

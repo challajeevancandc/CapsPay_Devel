@@ -75,7 +75,7 @@ Ext.define('CapsPay.view.rules.fringerule.FringeRule', {
 	}, {
 		xtype : 'rules-fringeruleform',
 		region : 'south',
-		url : '',
+		url : 'fringeRuleController/saveOrUpdateFringeRule',
 		flex : 1,
 		split : true,
 		collapsible : true,
