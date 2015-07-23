@@ -37,7 +37,6 @@ Ext.define('CapsPay.util.Helper', {
 	},
 	//common function to reload the grid after selection of combo value for example based upon contracts - load data in grid
 	getStoreRecordsBasedUponId:function(store,cmb){
-		debugger;
 		var val = cmb.getValue();
 		var proxy =store.getProxy();
 		
