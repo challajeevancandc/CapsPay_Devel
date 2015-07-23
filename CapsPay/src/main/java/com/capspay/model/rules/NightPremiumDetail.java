@@ -27,52 +27,52 @@ public class NightPremiumDetail implements Serializable {
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
 	@Column(name = "idnight_premium_detail")
 	private Long id;
-	
+
 	@Column(name = "idnight_premium")
 	private Long idnightPremium;
-	
+
 	@Column(name = "called_to_work_begin")
-	private Double calledToWorkBegin;
-	
+	private String calledToWorkBegin;
+
 	@Column(name = "called_to_work_end")
-	private Double calledToWorkEnd;
-	
+	private String calledToWorkEnd;
+
 	@Column(name = "work_day_start_begin")
-	private Double workDayStartBegin;
-	
+	private String workDayStartBegin;
+
 	@Column(name = "work_day_start_end")
-	private Double workDayStartEnd;
-	
+	private String workDayStartEnd;
+
 	@Column(name = "premium_percentage")
-	private Double premiumPercentage;
-	
+	private String premiumPercentage;
+
 	@Column(name = "pay_on_1x_only")
 	private Integer payOn1xOnly;
-	
+
 	@Column(name = "pay_at_1x_only")
 	private Integer payAt1xOnly;
-	
+
 	@Column(name = "pay_worked_only")
 	private Integer payWorkedOnly;
-	
+
 	@Column(name = "pay_on_gold_time")
 	private Integer payOnGoldTime;
-	
+
 	@Column(name = "max_hourly_rate")
-	private Integer maxHourlyRate;
-	
+	private String maxHourlyRate;
+
 	@Column(name = "incl_travel_AM")
 	private Integer inclTravelAM;
-	
+
 	@Column(name = "incl_travel_PM")
 	private Integer inclTravelPM;
-	
+
 	@Column(name = "incl_mkup_AM")
 	private Integer inclMkupAM;
-	
+
 	@Column(name = "incl_mkup_PM")
 	private Integer inclMkupPM;
-	
+
 	@Column(name = "effective_date")
 	private Date effectiveDate;
 
@@ -104,43 +104,43 @@ public class NightPremiumDetail implements Serializable {
 		this.idnightPremium = idnightPremium;
 	}
 
-	public Double getCalledToWorkBegin() {
+	public String getCalledToWorkBegin() {
 		return calledToWorkBegin;
 	}
 
-	public void setCalledToWorkBegin(Double calledToWorkBegin) {
+	public void setCalledToWorkBegin(String calledToWorkBegin) {
 		this.calledToWorkBegin = calledToWorkBegin;
 	}
 
-	public Double getCalledToWorkEnd() {
+	public String getCalledToWorkEnd() {
 		return calledToWorkEnd;
 	}
 
-	public void setCalledToWorkEnd(Double calledToWorkEnd) {
+	public void setCalledToWorkEnd(String calledToWorkEnd) {
 		this.calledToWorkEnd = calledToWorkEnd;
 	}
 
-	public Double getWorkDayStartBegin() {
+	public String getWorkDayStartBegin() {
 		return workDayStartBegin;
 	}
 
-	public void setWorkDayStartBegin(Double workDayStartBegin) {
+	public void setWorkDayStartBegin(String workDayStartBegin) {
 		this.workDayStartBegin = workDayStartBegin;
 	}
 
-	public Double getWorkDayStartEnd() {
+	public String getWorkDayStartEnd() {
 		return workDayStartEnd;
 	}
 
-	public void setWorkDayStartEnd(Double workDayStartEnd) {
+	public void setWorkDayStartEnd(String workDayStartEnd) {
 		this.workDayStartEnd = workDayStartEnd;
 	}
 
-	public Double getPremiumPercentage() {
+	public String getPremiumPercentage() {
 		return premiumPercentage;
 	}
 
-	public void setPremiumPercentage(Double premiumPercentage) {
+	public void setPremiumPercentage(String premiumPercentage) {
 		this.premiumPercentage = premiumPercentage;
 	}
 
@@ -176,11 +176,11 @@ public class NightPremiumDetail implements Serializable {
 		this.payOnGoldTime = payOnGoldTime;
 	}
 
-	public Integer getMaxHourlyRate() {
+	public String getMaxHourlyRate() {
 		return maxHourlyRate;
 	}
 
-	public void setMaxHourlyRate(Integer maxHourlyRate) {
+	public void setMaxHourlyRate(String maxHourlyRate) {
 		this.maxHourlyRate = maxHourlyRate;
 	}
 

@@ -9,20 +9,26 @@ public class NightPremiumDetailDto implements Serializable {
 
 	private Long id;
 	private Long idnightPremium;
-	private Double calledToWorkBegin;
-	private Double calledToWorkEnd;
-	private Double workDayStartBegin;
-	private Double workDayStartEnd;
-	private Double premiumPercentage;
+	
+	private String calledToWorkBegin; 
+	private String calledToWorkEnd;
+	
+	private String workDayStartBegin;
+	private String workDayStartEnd;
+	private String premiumPercentage;
+	
 	private Integer payOn1xOnly;
 	private Integer payAt1xOnly;
 	private Integer payWorkedOnly;
 	private Integer payOnGoldTime;
-	private Integer maxHourlyRate;
+	
+	private String maxHourlyRate;
+	
 	private Integer inclTravelAM;
 	private Integer inclTravelPM;
 	private Integer inclMkupAM;
 	private Integer inclMkupPM;
+	
 	private Date effectiveDate;
 	private Integer deleted = 0;
 	private Integer updateCount = 0;
@@ -46,43 +52,43 @@ public class NightPremiumDetailDto implements Serializable {
 		this.idnightPremium = idnightPremium;
 	}
 
-	public Double getCalledToWorkBegin() {
+	public String getCalledToWorkBegin() {
 		return calledToWorkBegin;
 	}
 
-	public void setCalledToWorkBegin(Double calledToWorkBegin) {
+	public void setCalledToWorkBegin(String calledToWorkBegin) {
 		this.calledToWorkBegin = calledToWorkBegin;
 	}
 
-	public Double getCalledToWorkEnd() {
+	public String getCalledToWorkEnd() {
 		return calledToWorkEnd;
 	}
 
-	public void setCalledToWorkEnd(Double calledToWorkEnd) {
+	public void setCalledToWorkEnd(String calledToWorkEnd) {
 		this.calledToWorkEnd = calledToWorkEnd;
 	}
 
-	public Double getWorkDayStartBegin() {
+	public String getWorkDayStartBegin() {
 		return workDayStartBegin;
 	}
 
-	public void setWorkDayStartBegin(Double workDayStartBegin) {
+	public void setWorkDayStartBegin(String workDayStartBegin) {
 		this.workDayStartBegin = workDayStartBegin;
 	}
 
-	public Double getWorkDayStartEnd() {
+	public String getWorkDayStartEnd() {
 		return workDayStartEnd;
 	}
 
-	public void setWorkDayStartEnd(Double workDayStartEnd) {
+	public void setWorkDayStartEnd(String workDayStartEnd) {
 		this.workDayStartEnd = workDayStartEnd;
 	}
 
-	public Double getPremiumPercentage() {
+	public String getPremiumPercentage() {
 		return premiumPercentage;
 	}
 
-	public void setPremiumPercentage(Double premiumPercentage) {
+	public void setPremiumPercentage(String premiumPercentage) {
 		this.premiumPercentage = premiumPercentage;
 	}
 
@@ -118,11 +124,11 @@ public class NightPremiumDetailDto implements Serializable {
 		this.payOnGoldTime = payOnGoldTime;
 	}
 
-	public Integer getMaxHourlyRate() {
+	public String getMaxHourlyRate() {
 		return maxHourlyRate;
 	}
 
-	public void setMaxHourlyRate(Integer maxHourlyRate) {
+	public void setMaxHourlyRate(String maxHourlyRate) {
 		this.maxHourlyRate = maxHourlyRate;
 	}
 
