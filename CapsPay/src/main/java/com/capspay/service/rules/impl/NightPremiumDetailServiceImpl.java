@@ -1,0 +1,77 @@
+package com.capspay.service.rules.impl;
+
+import java.util.ArrayList;
+import java.util.List;
+
+import javax.transaction.Transactional;
+
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.beans.BeanUtils;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+
+import com.capspay.dao.rules.NightPremiumDetailDao;
+import com.capspay.dto.rules.NightPremiumDetailDto;
+import com.capspay.model.rules.NightPremiumDetail;
+import com.capspay.service.rules.NightPremiumDetailService;
+
+/**
+ * This service class performs CRUD operation for the
+ * hg_night_premium_detail(NightPremiumDetail) table
+ * 
+ * @author svangara
+ * 
+ */
+
+@Service(value = "nightPremiumDetailService")
+@Transactional
+public class NightPremiumDetailServiceImpl implements NightPremiumDetailService {
+	private static final Logger logger = LoggerFactory
+			.getLogger(NightPremiumDetailServiceImpl.class);
+
+	@Autowired
+	NightPremiumDetailDao nightPremiumDetailDao;
+
+	/**
+	 * get all NightPremiumDetail values from database and assign it to list of
+	 * NightPremiumDetail dtos.
+	 */
+	@Override
+	public List<NightPremiumDetailDto> getNightPremiumDetailList(
+			Long idnightPremium) {
+		List<NightPremiumDetail> nightPremiumDetailList = nightPremiumDetailDao
+				.getNightPremiumDetailList(idnightPremium);
+		logger.info("NightPremiumDetailServiceImpl -> getNightPremiumDetailList");
+		List<NightPremiumDetailDto> result = new ArrayList<NightPremiumDetailDto>();
+		for (NightPremiumDetail nightPremiumDetail : nightPremiumDetailList) {
+			NightPremiumDetailDto nightPremiumDetailDto = new NightPremiumDetailDto();
+			BeanUtils.copyProperties(nightPremiumDetail, nightPremiumDetailDto);
+			result.add(nightPremiumDetailDto);
+		}
+		return result;
+	}
+
+	/**
+	 * adding/updating setup NightPremiumDetail values to database.
+	 */
+
+	@Override
+	public NightPremiumDetailDto saveOrUpdateNightPremiumDetail(
+			NightPremiumDetailDto nightPremiumDetailDto) {
+		nightPremiumDetailDto.setUpdateUser(8264L);
+		NightPremiumDetail nightPremiumDetail = new NightPremiumDetail();
+		BeanUtils.copyProperties(nightPremiumDetailDto, nightPremiumDetail);
+		nightPremiumDetail = this.nightPremiumDetailDao
+				.saveOrUpdateNightPremiumDetail(nightPremiumDetail);
+		logger.info("NightPremiumDetailServiceImpl -> saveOrUpdateNightPremiumDetail");
+		BeanUtils.copyProperties(nightPremiumDetail, nightPremiumDetailDto);
+		return nightPremiumDetailDto;
+	}
+
+	public void setNightPremiumDetailDao(
+			NightPremiumDetailDao nightPremiumDetailDao) {
+		this.nightPremiumDetailDao = nightPremiumDetailDao;
+	}
+
+}

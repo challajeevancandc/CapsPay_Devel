@@ -7,11 +7,14 @@ import javax.transaction.Transactional;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import com.capspay.dao.rules.NightPremiumDao;
 import com.capspay.dto.combo.NightPremiumComboDto;
+import com.capspay.dto.rules.NightPremiumDto;
+import com.capspay.model.rules.NightPremium;
 import com.capspay.service.rules.NightPremiumService;
 
 /**
@@ -31,6 +34,38 @@ public class NightPremiumServiceImpl implements NightPremiumService {
 	@Autowired
 	NightPremiumDao nightPremiumDao;
 
+	/**
+	 * get all NightPremium values from database and assign it to list of
+	 * NightPremium dtos.
+	 */
+	@Override
+	public List<NightPremiumDto> getNightPremiumList() {
+		List<NightPremium> nightPremiumList = nightPremiumDao.getNightPremiumList();
+		logger.info("NightPremiumServiceImpl -> getNightPremiumList");
+		List<NightPremiumDto> result = new ArrayList<NightPremiumDto>();
+		for (NightPremium nightPremium : nightPremiumList) {
+			NightPremiumDto nightPremiumDto = new NightPremiumDto();
+			BeanUtils.copyProperties(nightPremium, nightPremiumDto);
+			result.add(nightPremiumDto);
+		}
+		return result;
+	}
+
+	/**
+	 * adding/updating setup NightPremium values to database.
+	 */
+
+	@Override
+	public NightPremiumDto saveOrUpdateNightPremium(NightPremiumDto nightPremiumDto) {
+		nightPremiumDto.setUpdateUser(8264L);
+		NightPremium nightPremium = new NightPremium();
+		BeanUtils.copyProperties(nightPremiumDto, nightPremium);
+		nightPremium = this.nightPremiumDao.saveOrUpdateNightPremium(nightPremium);
+		logger.info("NightPremiumServiceImpl -> saveOrUpdateNightPremium");
+		BeanUtils.copyProperties(nightPremium, nightPremiumDto);
+		return nightPremiumDto;
+	}
+	
 	/**
 	 * To get the NightPremium list for NightPremium Assignment combo in Rules -
 	 * NightPremium

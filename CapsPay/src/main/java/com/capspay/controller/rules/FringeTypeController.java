@@ -5,12 +5,14 @@ import java.util.List;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.capspay.dto.combo.FringeTypeComboDto;
+import com.capspay.dto.rules.FringeTypeDto;
 import com.capspay.service.rules.FringeTypeService;
 
 /**
@@ -27,6 +29,38 @@ public class FringeTypeController {
 	@Autowired
 	private FringeTypeService fringeTypeService;
 
+	/**
+	 * get all FringeType list of setup section
+	 * 
+	 * @return
+	 */
+	@RequestMapping(value = "/fringeTypeController/getFringeTypeList", method = RequestMethod.GET)
+	@ResponseBody
+	public List<FringeTypeDto> getFringeTypeList() {
+		logger.info("FringeTypeController -> getFringeTypeList");
+		List<FringeTypeDto> fringeTypeDtos = fringeTypeService.getFringeTypeList();
+		return fringeTypeDtos;
+	}
+
+	/**
+	 * For adding/Updating/Deleting(means just update deleted column)
+	 * fr_fringe_type(FringeType) table data
+	 * 
+	 */
+	@RequestMapping(value = "/fringeTypeController/saveOrUpdateFringeType", method = RequestMethod.POST, headers = "Accept=application/json")
+	public @ResponseBody
+	FringeTypeDto saveOrUpdateFringeType(@RequestBody FringeTypeDto fringeTypeDto) {
+		try {
+			logger.info("FringeTypeController -> saveOrUpdateFringeType");
+			fringeTypeDto = this.fringeTypeService.saveOrUpdateFringeType(fringeTypeDto);
+			fringeTypeDto.setSuccess(true);
+			return fringeTypeDto;
+		} catch (Exception e) {
+			e.printStackTrace();
+			return fringeTypeDto;
+		}
+	}
+	
 	/**
 	 * To get the FringeType combo list for FringeType page (admin's rules
 	 * section)

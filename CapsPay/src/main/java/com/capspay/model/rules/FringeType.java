@@ -27,43 +27,58 @@ public class FringeType implements Serializable {
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
 	@Column(name = "idfr_fringe_type")
 	private Long id;
-	
+
 	@Column(name = "fringe_type")
 	private String fringeType;
-	
+
 	@Column(name = "fringe_sub_type")
 	private String fringeSubType;
-	
+
 	@Column(name = "description")
 	private String description;
-	
+
 	@Column(name = "lia_gl_acct")
 	private String liaGLAcct;
-	
+
 	@Column(name = "print_order")
 	private Integer printOrder;
-	
+
 	@Column(name = "calc_order")
 	private Integer calcOrder;
-	
+
 	@Column(name = "is_holiday")
 	private Integer isHoliday;
-	
+
 	@Column(name = "is_vacation")
 	private Integer isVacation;
-	
+
 	@Column(name = "is_pension")
 	private Integer isPension;
-	
+
 	@Column(name = "is_welfare")
 	private Integer isWelfare;
-	
+
 	@Column(name = "is_annuity")
 	private Integer isAnnuity;
-	
+
 	@Column(name = "is_401k")
 	private Integer is401k;
-	
+
+	@Column(name = "tk1_val")
+	private String tk1Val;
+
+	@Column(name = "tk2_val")
+	private String tk2Val;
+
+	@Column(name = "tk3_val")
+	private String tk3Val;
+
+	@Column(name = "tk4_val")
+	private String tk4Val;
+
+	@Column(name = "tk5_val")
+	private String tk5Val;
+
 	@Column(name = "Deleted")
 	private Integer deleted = 0;
 
@@ -178,6 +193,46 @@ public class FringeType implements Serializable {
 
 	public void setIs401k(Integer is401k) {
 		this.is401k = is401k;
+	}
+
+	public String getTk1Val() {
+		return tk1Val;
+	}
+
+	public void setTk1Val(String tk1Val) {
+		this.tk1Val = tk1Val;
+	}
+
+	public String getTk2Val() {
+		return tk2Val;
+	}
+
+	public void setTk2Val(String tk2Val) {
+		this.tk2Val = tk2Val;
+	}
+
+	public String getTk3Val() {
+		return tk3Val;
+	}
+
+	public void setTk3Val(String tk3Val) {
+		this.tk3Val = tk3Val;
+	}
+
+	public String getTk4Val() {
+		return tk4Val;
+	}
+
+	public void setTk4Val(String tk4Val) {
+		this.tk4Val = tk4Val;
+	}
+
+	public String getTk5Val() {
+		return tk5Val;
+	}
+
+	public void setTk5Val(String tk5Val) {
+		this.tk5Val = tk5Val;
 	}
 
 	public Integer getDeleted() {

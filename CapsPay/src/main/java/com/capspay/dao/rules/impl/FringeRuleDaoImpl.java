@@ -1,9 +1,11 @@
 package com.capspay.dao.rules.impl;
 
+import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.List;
 
+import org.hibernate.Session;
 import org.hibernate.SessionFactory;
 import org.hibernate.criterion.Order;
 import org.hibernate.criterion.Projections;
@@ -29,6 +31,42 @@ public class FringeRuleDaoImpl implements FringeRuleDao {
 
 	@Autowired
 	SessionFactory sessionFactory;
+
+	/**
+	 * Get Fringe Rule list
+	 */
+	@Override
+	@SuppressWarnings("unchecked")
+	public List<FringeRule> getFringeRuleList() {
+		logger.info("FringeRuleDaoImpl -> getFringeRuleList");
+		return (List<FringeRule>) this.sessionFactory.getCurrentSession()
+				.createCriteria(FringeRule.class)
+				.add(Restrictions.ne("deleted", 1))
+				.addOrder(Order.asc("fringeCode"))
+				.addOrder(Order.asc("fringeDescription")).list();
+	}
+
+	/**
+	 * saving or update FringeRule data to database .
+	 */
+	@Override
+	public FringeRule saveOrUpdateFringeRule(FringeRule fringeRule) {
+		Serializable idfrFringeRule = null;
+		Session session = this.sessionFactory.getCurrentSession();
+		logger.info("FringeRuleDaoImpl -> saveOrUpdateFringeRule");
+		// To update/delete FringeRule if idfrFringeRule is already exist
+		if (fringeRule.getId() != null) {
+			logger.info("FringeRuleDaoImpl -> Update FringeRule");
+			session.update(fringeRule);
+			idfrFringeRule = fringeRule.getId();
+		} else { // save FringeRule in case of new or copy
+			logger.info("FringeRuleDaoImpl -> save FringeRule");
+			idfrFringeRule = session.save(fringeRule);
+		}
+		Object obj = session.get(FringeRule.class, idfrFringeRule);
+		FringeRule fringeRuleObj = (FringeRule) obj;
+		return fringeRuleObj;
+	}
 
 	/**
 	 * Get Fringe Rule list for combo

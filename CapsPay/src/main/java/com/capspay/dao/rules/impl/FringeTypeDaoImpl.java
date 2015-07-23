@@ -1,9 +1,11 @@
 package com.capspay.dao.rules.impl;
 
+import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.List;
 
+import org.hibernate.Session;
 import org.hibernate.SessionFactory;
 import org.hibernate.criterion.Order;
 import org.hibernate.criterion.Projections;
@@ -29,6 +31,43 @@ public class FringeTypeDaoImpl implements FringeTypeDao {
 
 	@Autowired
 	SessionFactory sessionFactory;
+
+	/**
+	 * Get Fringe Type list
+	 */
+	@Override
+	@SuppressWarnings("unchecked")
+	public List<FringeType> getFringeTypeList() {
+		logger.info("FringeTypeDaoImpl -> getFringeTypeList");
+		return (List<FringeType>) this.sessionFactory.getCurrentSession()
+				.createCriteria(FringeType.class)
+				.add(Restrictions.ne("deleted", 1))
+				.addOrder(Order.asc("fringeType"))
+				.addOrder(Order.asc("fringeSubType"))
+				.addOrder(Order.asc("printOrder")).list();
+	}
+
+	/**
+	 * saving or update FringeType data to database .
+	 */
+	@Override
+	public FringeType saveOrUpdateFringeType(FringeType fringeType) {
+		Serializable idfrFringeType = null;
+		Session session = this.sessionFactory.getCurrentSession();
+		logger.info("FringeTypeDaoImpl -> saveOrUpdateFringeType");
+		// To update/delete FringeType if idfrFringeType is already exist
+		if (fringeType.getId() != null) {
+			logger.info("FringeTypeDaoImpl -> Update FringeType");
+			session.update(fringeType);
+			idfrFringeType = fringeType.getId();
+		} else { // save FringeType in case of new or copy
+			logger.info("FringeTypeDaoImpl -> save FringeType");
+			idfrFringeType = session.save(fringeType);
+		}
+		Object obj = session.get(FringeType.class, idfrFringeType);
+		FringeType fringeTypeObj = (FringeType) obj;
+		return fringeTypeObj;
+	}
 
 	/**
 	 * Get Fringe Type list for combo

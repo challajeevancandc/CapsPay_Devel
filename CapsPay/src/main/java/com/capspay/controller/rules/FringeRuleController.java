@@ -5,12 +5,14 @@ import java.util.List;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.capspay.dto.combo.FringeRuleComboDto;
+import com.capspay.dto.rules.FringeRuleDto;
 import com.capspay.service.rules.FringeRuleService;
 
 /**
@@ -26,6 +28,41 @@ public class FringeRuleController {
 
 	@Autowired
 	private FringeRuleService fringeRuleService;
+
+	/**
+	 * get all FringeRule list of setup section
+	 * 
+	 * @return
+	 */
+	@RequestMapping(value = "/fringeRuleController/getFringeRuleList", method = RequestMethod.GET)
+	@ResponseBody
+	public List<FringeRuleDto> getFringeRuleList() {
+		logger.info("FringeRuleController -> getFringeRuleList");
+		List<FringeRuleDto> fringeRuleDtos = fringeRuleService
+				.getFringeRuleList();
+		return fringeRuleDtos;
+	}
+
+	/**
+	 * For adding/Updating/Deleting(means just update deleted column)
+	 * fr_fringe_rule(FringeRule) table data
+	 * 
+	 */
+	@RequestMapping(value = "/fringeRuleController/saveOrUpdateFringeRule", method = RequestMethod.POST, headers = "Accept=application/json")
+	public @ResponseBody
+	FringeRuleDto saveOrUpdateFringeRule(
+			@RequestBody FringeRuleDto fringeRuleDto) {
+		try {
+			logger.info("FringeRuleController -> saveOrUpdateFringeRule");
+			fringeRuleDto = this.fringeRuleService
+					.saveOrUpdateFringeRule(fringeRuleDto);
+			fringeRuleDto.setSuccess(true);
+			return fringeRuleDto;
+		} catch (Exception e) {
+			e.printStackTrace();
+			return fringeRuleDto;
+		}
+	}
 
 	/**
 	 * To get the FringeRule combo list for FringeRule page (admin's rules

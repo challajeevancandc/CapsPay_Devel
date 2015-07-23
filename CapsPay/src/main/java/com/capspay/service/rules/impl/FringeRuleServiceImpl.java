@@ -7,11 +7,14 @@ import javax.transaction.Transactional;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import com.capspay.dao.rules.FringeRuleDao;
 import com.capspay.dto.combo.FringeRuleComboDto;
+import com.capspay.dto.rules.FringeRuleDto;
+import com.capspay.model.rules.FringeRule;
 import com.capspay.service.rules.FringeRuleService;
 
 /**
@@ -30,6 +33,38 @@ public class FringeRuleServiceImpl implements FringeRuleService {
 
 	@Autowired
 	FringeRuleDao fringeRuleDao;
+
+	/**
+	 * get all FringeRule values from database and assign it to list of
+	 * FringeRule dtos.
+	 */
+	@Override
+	public List<FringeRuleDto> getFringeRuleList() {
+		List<FringeRule> fringeRuleList = fringeRuleDao.getFringeRuleList();
+		logger.info("FringeRuleServiceImpl -> getFringeRuleList");
+		List<FringeRuleDto> result = new ArrayList<FringeRuleDto>();
+		for (FringeRule fringeRule : fringeRuleList) {
+			FringeRuleDto fringeRuleDto = new FringeRuleDto();
+			BeanUtils.copyProperties(fringeRule, fringeRuleDto);
+			result.add(fringeRuleDto);
+		}
+		return result;
+	}
+
+	/**
+	 * adding/updating setup FringeRule values to database.
+	 */
+
+	@Override
+	public FringeRuleDto saveOrUpdateFringeRule(FringeRuleDto fringeRuleDto) {
+		fringeRuleDto.setUpdateUser(8264L);
+		FringeRule fringeRule = new FringeRule();
+		BeanUtils.copyProperties(fringeRuleDto, fringeRule);
+		fringeRule = this.fringeRuleDao.saveOrUpdateFringeRule(fringeRule);
+		logger.info("FringeRuleServiceImpl -> saveOrUpdateFringeRule");
+		BeanUtils.copyProperties(fringeRule, fringeRuleDto);
+		return fringeRuleDto;
+	}
 
 	/**
 	 * To get the FringeRule list for FringeRule lines combo in Rules -

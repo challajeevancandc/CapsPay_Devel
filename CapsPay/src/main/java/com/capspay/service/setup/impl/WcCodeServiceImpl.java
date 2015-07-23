@@ -65,7 +65,7 @@ public class WcCodeServiceImpl implements WcCodeService {
 	}
 
 	/**
-	 * to get the all WcCode
+	 * to get the all WcCode combo list
 	 * 
 	 * @author svangara
 	 */

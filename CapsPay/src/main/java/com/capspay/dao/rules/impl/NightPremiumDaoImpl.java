@@ -1,9 +1,11 @@
 package com.capspay.dao.rules.impl;
 
+import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.List;
 
+import org.hibernate.Session;
 import org.hibernate.SessionFactory;
 import org.hibernate.criterion.Order;
 import org.hibernate.criterion.Projections;
@@ -31,7 +33,43 @@ public class NightPremiumDaoImpl implements NightPremiumDao {
 	SessionFactory sessionFactory;
 
 	/**
-	 * Get OT Rules list for combo
+	 * Get Night Premium list
+	 */
+	@Override
+	@SuppressWarnings("unchecked")
+	public List<NightPremium> getNightPremiumList() {
+		logger.info("NightPremiumDaoImpl -> getNightPremiumList");
+		return (List<NightPremium>) this.sessionFactory.getCurrentSession()
+				.createCriteria(NightPremium.class)
+				.add(Restrictions.ne("deleted", 1))
+				.addOrder(Order.asc("npName"))
+				.addOrder(Order.asc("description")).list();
+	}
+
+	/**
+	 * saving or update Night Premium data to database .
+	 */
+	@Override
+	public NightPremium saveOrUpdateNightPremium(NightPremium nightPremium) {
+		Serializable idnightPremium = null;
+		Session session = this.sessionFactory.getCurrentSession();
+		logger.info("NightPremiumDaoImpl -> saveOrUpdateNightPremium");
+		// To update/delete NightPremium if idnightPremium is already exist
+		if (nightPremium.getId() != null) {
+			logger.info("NightPremiumDaoImpl -> Update NightPremium");
+			session.update(nightPremium);
+			idnightPremium = nightPremium.getId();
+		} else { // save NightPremium in case of new or copy
+			logger.info("NightPremiumDaoImpl -> save NightPremium");
+			idnightPremium = session.save(nightPremium);
+		}
+		Object obj = session.get(NightPremium.class, idnightPremium);
+		NightPremium nightPremiumObj = (NightPremium) obj;
+		return nightPremiumObj;
+	}
+	
+	/**
+	 * Get NightPremium list for combo
 	 */
 
 	@Override

@@ -20,9 +20,16 @@ public class FringeTypeDto implements Serializable {
 	private Integer isWelfare;
 	private Integer isAnnuity;
 	private Integer is401k;
+	private String tk1Val;
+	private String tk2Val;
+	private String tk3Val;
+	private String tk4Val;
+	private String tk5Val;
 	private Integer deleted = 0;
 	private Integer updateCount = 0;
 	private Date updateDatetime;
+	private Long updateUser;
+	private String fringeTypes;
 	private Boolean success = false;
 
 	public Long getId() {
@@ -129,6 +136,46 @@ public class FringeTypeDto implements Serializable {
 		this.is401k = is401k;
 	}
 
+	public String getTk1Val() {
+		return tk1Val;
+	}
+
+	public void setTk1Val(String tk1Val) {
+		this.tk1Val = tk1Val;
+	}
+
+	public String getTk2Val() {
+		return tk2Val;
+	}
+
+	public void setTk2Val(String tk2Val) {
+		this.tk2Val = tk2Val;
+	}
+
+	public String getTk3Val() {
+		return tk3Val;
+	}
+
+	public void setTk3Val(String tk3Val) {
+		this.tk3Val = tk3Val;
+	}
+
+	public String getTk4Val() {
+		return tk4Val;
+	}
+
+	public void setTk4Val(String tk4Val) {
+		this.tk4Val = tk4Val;
+	}
+
+	public String getTk5Val() {
+		return tk5Val;
+	}
+
+	public void setTk5Val(String tk5Val) {
+		this.tk5Val = tk5Val;
+	}
+
 	public Integer getDeleted() {
 		return deleted;
 	}
@@ -151,6 +198,22 @@ public class FringeTypeDto implements Serializable {
 
 	public void setUpdateDatetime(Date updateDatetime) {
 		this.updateDatetime = updateDatetime;
+	}
+
+	public Long getUpdateUser() {
+		return updateUser;
+	}
+
+	public void setUpdateUser(Long updateUser) {
+		this.updateUser = updateUser;
+	}
+
+	public String getFringeTypes() {
+		return fringeTypes;
+	}
+
+	public void setFringeTypes(String fringeTypes) {
+		this.fringeTypes = fringeTypes;
 	}
 
 	public Boolean getSuccess() {
