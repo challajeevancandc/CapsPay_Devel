@@ -1,0 +1,29 @@
+/**
+ * Client - Client Truck load date model
+ * 
+ * @author kshahu
+ */
+
+Ext.define('CapsPay.model.client.ClientTruckLoadingDate', {
+	extend : 'Ext.data.Model',
+	fields : [
+			{
+				name : 'id'
+			},
+			{
+				name : 'loadDate'
+			},
+			{
+				name : 'updateDatetime',
+				type : 'date',
+				convert : function(v, record) {
+					return Ext.util.Format.date(new Date(
+							record.data.updateDatetime), Helper
+							.getDefaultDateTimeFormat());
+				}
+			}, {
+				name : 'updateCount'
+			}, {
+				name : 'updateUser'
+			} ]
+});
