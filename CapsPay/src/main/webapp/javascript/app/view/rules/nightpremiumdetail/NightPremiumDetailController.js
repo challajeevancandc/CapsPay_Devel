@@ -32,23 +32,22 @@ Ext.define('CapsPay.view.rules.nightpremiumdetail.NightPremiumDetailController',
 		}
 	},
 
-//	// overriding save functionality
-//	onSaveBtnClick : function(btn) {
-//		this.currentForm = this.lookupReference('eorSuiForm');
-//		var eorCmb = Ext.ComponentQuery.query('#eorListCmbId')[0];
-//		var formFieldValues = this.currentForm.getValues();
-//		formFieldValues.year = this
-//				.lookupReference('gridEorSuiYearCmb').getValue();
-//		formFieldValues.ideor = eorCmb.getValue();
-//		// Mixin - function to save the form
-//		if (formFieldValues.id != null && formFieldValues.id != '') { // update the record
-//			this.saveFormDetails(this.lookupReference('eorSuiGrid'),
-//					this.currentForm, formFieldValues, true);
-//		} else { // new record saving
-//			this.saveFormDetails(this.lookupReference('eorSuiGrid'),
-//					this.currentForm, formFieldValues, false);
-//		}
-//	},
+	// overriding save functionality
+	onSaveBtnClick : function(btn) {
+		debugger;
+		this.currentForm = this.lookupReference('nightPremiumDetailForm');
+		var formFieldValues = this.currentForm.getValues();
+		formFieldValues.idnightPremium = this
+				.lookupReference('gridNightPremiumCmb').getValue();
+		// Mixin - function to save the form
+		if (formFieldValues.id != null && formFieldValues.id != '') { // update the record
+			this.saveFormDetails(this.lookupReference('nightPremiumDetailGrid'),
+					this.currentForm, formFieldValues, true);
+		} else { // new record saving
+			this.saveFormDetails(this.lookupReference('nightPremiumDetailGrid'),
+					this.currentForm, formFieldValues, false);
+		}
+	},
 	/*
 	 * used this viewmodel initialization function to disable the save
 	 * button when viewmodel is initializing

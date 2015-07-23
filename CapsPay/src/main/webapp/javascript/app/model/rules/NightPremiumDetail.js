@@ -17,13 +17,13 @@ Ext.define('CapsPay.model.rules.NightPremiumDetail', {
 				name : 'calledToWorkBegin'
 			},
 			{
-				name : 'calledToWorkEnd'
+				name : 'calledToWorkEnd',type:'float'
 			},
 			{
-				name : 'workDayStartBegin'
+				name : 'workDayStartBegin' ,type:'float'
 			},
 			{
-				name : 'workDayStartEnd'
+				name : 'workDayStartEnd',type:'float'
 			},
 			{
 				name : 'premiumPercentage'
@@ -56,7 +56,12 @@ Ext.define('CapsPay.model.rules.NightPremiumDetail', {
 				name : 'inclMkupPM'
 			},
 			{
-				name : 'effectiveDate'
+				name : 'effectiveDate',
+				type : 'date',
+				convert : function(v, record) {
+					return Ext.util.Format.date(new Date(
+							record.data.effectiveDate), Helper.getDefaultDateFormat());
+				}
 			},
 			{
 				name : 'deleted'

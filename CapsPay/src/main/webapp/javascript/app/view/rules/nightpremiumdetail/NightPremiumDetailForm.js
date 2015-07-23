@@ -40,6 +40,16 @@ Ext.define('CapsPay.view.rules.nightpremiumdetail.NightPremiumDetailForm', {
 		name : 'updateCount',
 		anchor : '70%'
 	},
+	{
+		xtype : 'datefield',
+		fieldLabel : 'EffectiveDate',
+		hidden : true,
+		name : 'effectiveDate',
+		format : Helper.getDefaultDateFormat(),
+//		value : new Date(),
+		value:'2001-01-01',
+		anchor : '70%'
+	},
 	/* eof the hidden field */
 	{
 		xtype : 'fieldcontainer',

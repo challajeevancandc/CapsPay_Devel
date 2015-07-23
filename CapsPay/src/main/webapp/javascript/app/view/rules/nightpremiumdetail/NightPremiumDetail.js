@@ -172,7 +172,7 @@ Ext.define('CapsPay.view.rules.nightpremiumdetail.NightPremiumDetail', {
 	}, {
 		xtype : 'rules-nightpremiumdetailform',
 		region : 'south',
-		url : '',
+		url : 'nightPremiumDetailController/saveOrUpdateNightPremiumDetail',
 		flex : 1,
 		split : true,
 		collapsible : true,
