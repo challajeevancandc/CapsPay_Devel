@@ -4,12 +4,12 @@
  */
 Ext.define('CapsPay.view.rules.otruleassignment.OTRuleAssignmentModel', {
     extend: 'Ext.app.ViewModel',
-    requires:['CapsPay.model.rules.OTRules'],
+    requires:['CapsPay.model.rules.OTRuleAssignment'],
     alias: 'viewmodel.rules-otruleassignment-viewmodel',
 	stores:{
 		/*OT Rule Assignment store declaration*/
 		otRuleAssignmentList:{
-			model:'CapsPay.model.rules.OTRules',
+			model:'CapsPay.model.rules.OTRuleAssignment',
 			 autoLoad: false,
 			 proxy: {
 		            type: 'ajax',
@@ -83,50 +83,6 @@ Ext.define('CapsPay.view.rules.otruleassignment.OTRuleAssignmentModel', {
 			}
 		},
 		
-		unionLocalList:{
-			fields : [ 'id', 'value' ],
-			data:[
-			      {"id":"1","value":"100-600E"}
-			      ]
-		},
-		scheduleList:{
-			fields : [ 'id', 'value' ],
-			data:[
-			      {"id":"1","value":"default"}
-			      ]
-		},
-		occCodeList:{
-			fields : [ 'id', 'value' ],
-			data:[
-			      {"id":"1","value":"AC1 - 1ST ASST CAMERA"},
-			      {"id":"2","value":"AC2 - 2ND ASST CAMERA"}
-			      ]
-		},
-		workStateList:{
-			fields : [ 'id', 'value' ],
-			data:[
-			      {"id":"1","value":"CA"},
-			      {"id":"2","value":"AL"}
-			      ]
-		},
-		workZoneList:{
-			fields : [ 'id', 'value' ],
-			data:[
-			      {"id":"1","value":"Studio"},
-			      {"id":"2","value":"Distant"},
-			      {"id":"3","value":"Drive-to"}
-			      ]
-		},
-		dayTypeList:{
-			fields : [ 'id', 'value' ],
-			data:[
-			      {"id":"1","value":"Cancellation"},
-			      {"id":"2","value":"Cancellation AOG"},
-			      {"id":"3","value":"Fitting"},
-			      {"id":"4","value":"Interview"}
-			      ]
-		},
-		
 		// for Day Number Combo list
 		dayOfWeekComboList : {
 			fields : [ 'dayOfWeek', 'dayOfWeekDescription' ],
@@ -154,16 +110,6 @@ Ext.define('CapsPay.view.rules.otruleassignment.OTRuleAssignmentModel', {
 			}
 			// ...
 			]
-		},
-		contractList:{
-			fields : [ 'id', 'value' ],
-			remoteFilter:false,
-			data:[
-			      {"id":"1","value":"ULTRA LOW BUDGET AGREEMENT"},
-			      {"id":"2","value":"100 - RADICAL - AWAY FORMS"},
-			      {"id":"3","value":"100-600E MVA2 (600 DUES) - $55,000 - $300,000"},
-			      {"id":"4","value":"16 COM - NEW CONTRACT"}
-			      ]
 		}
 		/*declaration end*/
 	}

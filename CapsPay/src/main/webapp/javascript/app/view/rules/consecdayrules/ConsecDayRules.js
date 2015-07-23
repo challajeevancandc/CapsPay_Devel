@@ -44,7 +44,7 @@ Ext.define('CapsPay.view.rules.consecdayrules.ConsecDayRules', {
 			text : 'Update Count',
 			width : 100,
 			hidden : true,
-			dataIndex : 'UpdateCount'
+			dataIndex : 'updateCount'
 		}, {
 			text : 'Rule Name',
 			flex : 1,

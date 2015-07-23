@@ -52,7 +52,7 @@ Ext.define('CapsPay.view.rules.consecdaypayband.ConsecDayPayBand', {
 			text : 'Update Count',
 			width : 100,
 			hidden : true,
-			dataIndex : 'UpdateCount'
+			dataIndex : 'updateCount'
 		}, {
 			text : 'Is Active',
 			width : 100,

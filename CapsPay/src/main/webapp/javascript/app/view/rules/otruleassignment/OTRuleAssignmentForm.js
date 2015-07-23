@@ -19,26 +19,26 @@ Ext.define('CapsPay.view.rules.otruleassignment.OTRuleAssignmentForm', {
 		xtype : 'customcombo',
 		fieldLabel : 'Union Local',
 		width : '40%',
-		bind : {
-			store : '{unionLocalList}'
-		},
-		name : 'UnionId'
+//		bind : {
+//			store : '{unionLocalList}'
+//		},
+		name : 'unionId'
 	}, {
 		xtype : 'customcombo',
 		fieldLabel : 'Schedule',
 		width : '40%',
-		bind : {
-			store : '{scheduleList}'
-		},
-		name : 'Schedule'
+//		bind : {
+//			store : '{scheduleList}'
+//		},
+		name : 'idschedule'
 	}, {
 		xtype : 'customcombo',
 		fieldLabel : 'Occ Code',
 		anchor : '40%',
-		bind : {
-			store : '{occCodeList}'
-		},
-		name : 'OccCode'
+//		bind : {
+//			store : '{occCodeList}'
+//		},
+		name : 'idscheduleoccupation'
 	}, {
 		xtype : 'customcombo',
 		fieldLabel : 'Budget',
@@ -102,9 +102,9 @@ Ext.define('CapsPay.view.rules.otruleassignment.OTRuleAssignmentForm', {
 		xtype : 'customcombo',
 		fieldLabel : 'Work Zone',
 		anchor : '30%',
-		bind : {
-			store : '{workZoneList}'
-		},
+//		bind : {
+//			store : '{workZoneList}'
+//		},
 		name : 'WorkZone'
 	}, {
 		xtype : 'customcombo',
@@ -135,7 +135,7 @@ Ext.define('CapsPay.view.rules.otruleassignment.OTRuleAssignmentForm', {
 		valueField : 'holidayCode',
 		displayField : 'holidayCode',
 		reference : 'holidayNameCmb',
-		name : 'HolidayCode',
+		name : 'holidayCode',
 	}, {
 		xtype : 'numberfield',
 		fieldLabel : 'Number of Days Worked',
@@ -143,7 +143,7 @@ Ext.define('CapsPay.view.rules.otruleassignment.OTRuleAssignmentForm', {
 		hideTrigger : true,
 		anchor : '30%',
 		minValue : 0,
-		name : 'NoOfDaysWorked'
+		name : 'numberOfDaysWorked'
 	}, {
 		xtype : 'fieldcontainer',
 		fieldLabel : 'Day Type',
@@ -153,19 +153,19 @@ Ext.define('CapsPay.view.rules.otruleassignment.OTRuleAssignmentForm', {
 		},
 		items : [ {
 			xtype : 'customcombo',
-			bind : {
-				store : '{dayTypeList}'
-			},
+//			bind : {
+//				store : '{dayTypeList}'
+//			},
 			width : '30%',
-			name : 'DayType'
+			name : 'dayType'
 		}, {
 			xtype : 'customcombo',
 			padding : '0 0 0 20',
-			bind : {
-				store : '{dayNumberList}'
-			},
+//			bind : {
+//				store : '{dayNumberList}'
+//			},
 			width : '30%',
-			name : 'DayOfWeek'
+			name : 'dayType'
 		} ]
 	}, {
 		xtype : 'customcombo',

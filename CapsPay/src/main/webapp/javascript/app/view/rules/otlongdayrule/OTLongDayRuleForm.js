@@ -21,18 +21,24 @@ Ext.define('CapsPay.view.rules.otlongdayrule.OTLongDayRuleForm', {
 		fieldLabel : 'Long Day Rule Name',
 		style : 'width:60% !important',
 		labelWidth : 130,
-		name : 'LongDayName'
+		allowBlank:false,
+		maxLength : 45,
+		name : 'longDayName'
 	}, {
 		xtype : 'customtextarea',
 		fieldLabel : 'Description',
 		style : 'width:60% !important',
 		labelWidth : 130,
-		name : 'Description'
+		allowBlank:false,
+		maxLength : 255,
+		name : 'description'
 	}, {
 		xtype : 'checkbox',
 		fieldLabel : 'Is Active',
 		labelWidth : 130,
-		name : 'IsActive'
+		inputValue : 1,
+		uncheckedValue : 0,
+		name : 'isActive'
 	}, {
 
 		xtype : 'fieldcontainer',
@@ -55,29 +61,34 @@ Ext.define('CapsPay.view.rules.otlongdayrule.OTLongDayRuleForm', {
 			labelWidth : 30,
 			padding : '0 0 0 5',
 			width : '10%',
-			value : 0,
-			name : 'NoOfHours'
+			name : 'numberOfHours'
 		}, {
 			xtype : 'checkbox',
 			fieldLabel : 'Elapsed',
 			width : '10%',
-			name : 'ElapsedHrs'
+			inputValue : 1,
+			uncheckedValue : 0,
+			name : 'elapsedHours'
 		}, {
 			xtype : 'numberfield',
 			hideTrigger : true,
 			fieldLabel : 'Penalty Hours',
 			width : '10%',
-			name : 'PenaltyStartHrs'
+			name : 'penaltyStartHours'
 		}, {
 			xtype : 'checkbox',
 			fieldLabel : 'Include Travel',
 			width : '10%',
-			name : 'IncludeTravel'
+			inputValue : 1,
+			uncheckedValue : 0,
+			name : 'includeTravel'
 		}, {
 			xtype : 'checkbox',
 			width : '30%',
 			fieldLabel : 'Replace Hours After Penalty',
-			name : 'ReplaceHoursAfterPenalty'
+			inputValue : 1,
+			uncheckedValue : 0,
+			name : 'replaceHoursAfterPenalty'
 		} ]
 	}, {
 		xtype : 'fieldcontainer',
@@ -91,7 +102,7 @@ Ext.define('CapsPay.view.rules.otlongdayrule.OTLongDayRuleForm', {
 			xtype : 'datefield',
 			width : '15%',
 			padding : '0 0 0 0',
-			name : 'EffectiveDate'
+			name : 'effectiveDate'
 		}, {
 			xtype : 'combo',
 			width : '15%',
@@ -99,7 +110,7 @@ Ext.define('CapsPay.view.rules.otlongdayrule.OTLongDayRuleForm', {
 			valueField : 'id',
 			displayField : 'value',
 			queryMode : 'local',
-			name : ''
+			name : 'effectiveDate'
 		} ]
 	},
 	/* first row */
@@ -179,14 +190,21 @@ Ext.define('CapsPay.view.rules.otlongdayrule.OTLongDayRuleForm', {
 			xtype : 'label',
 			text : '1'
 		}, {
-			columnWidth : .07,
-			xtype : 'numberfield',
-			hideTrigger : true,
-			value : '99.00'
+			xtype:'hiddenfield',
+			name:'bandNum',
+			value:'1'
 		}, {
 			columnWidth : .07,
 			xtype : 'numberfield',
 			hideTrigger : true,
+			maxLength : 5,
+			name:'intervals'
+		}, {
+			columnWidth : .07,
+			xtype : 'numberfield',
+			hideTrigger : true,
+			maxLength : 7,
+			name:'lengthMins',
 			value : '0'
 		}, {
 			columnWidth : .07,
@@ -196,7 +214,8 @@ Ext.define('CapsPay.view.rules.otlongdayrule.OTLongDayRuleForm', {
 			queryMode : 'local',
 			bind : {
 				store : '{dayTypeList}'
-			}
+			},
+			name:'day5Type'
 		}, {
 			columnWidth : .07,
 			xtype : 'combo',
@@ -205,7 +224,8 @@ Ext.define('CapsPay.view.rules.otlongdayrule.OTLongDayRuleForm', {
 			queryMode : 'local',
 			bind : {
 				store : '{longDayPenaltyList}'
-			}
+			},
+			name:'day5Penalty'
 		}, {
 			columnWidth : .07,
 			xtype : 'combo',
@@ -214,7 +234,8 @@ Ext.define('CapsPay.view.rules.otlongdayrule.OTLongDayRuleForm', {
 			queryMode : 'local',
 			bind : {
 				store : '{dayTypeList}'
-			}
+			},
+			name:'day6Type'
 		}, {
 			columnWidth : .07,
 			xtype : 'combo',
@@ -223,7 +244,8 @@ Ext.define('CapsPay.view.rules.otlongdayrule.OTLongDayRuleForm', {
 			queryMode : 'local',
 			bind : {
 				store : '{longDayPenaltyList}'
-			}
+			},
+			name:'day6Penalty'
 		}, {
 			columnWidth : .07,
 			xtype : 'combo',
@@ -232,7 +254,8 @@ Ext.define('CapsPay.view.rules.otlongdayrule.OTLongDayRuleForm', {
 			queryMode : 'local',
 			bind : {
 				store : '{dayTypeList}'
-			}
+			},
+			name:'day7Type'
 		}, {
 			columnWidth : .07,
 			xtype : 'combo',
@@ -241,7 +264,8 @@ Ext.define('CapsPay.view.rules.otlongdayrule.OTLongDayRuleForm', {
 			queryMode : 'local',
 			bind : {
 				store : '{longDayPenaltyList}'
-			}
+			},
+			name:'day7Penalty'
 		}, {
 			columnWidth : .07,
 			xtype : 'combo',
@@ -250,7 +274,8 @@ Ext.define('CapsPay.view.rules.otlongdayrule.OTLongDayRuleForm', {
 			queryMode : 'local',
 			bind : {
 				store : '{dayTypeList}'
-			}
+			},
+			name:'holType'
 		}, {
 			columnWidth : .07,
 			xtype : 'combo',
@@ -259,7 +284,8 @@ Ext.define('CapsPay.view.rules.otlongdayrule.OTLongDayRuleForm', {
 			queryMode : 'local',
 			bind : {
 				store : '{longDayPenaltyList}'
-			}
+			},
+			name:'holPenalty'
 		}
 
 		]
@@ -282,14 +308,21 @@ Ext.define('CapsPay.view.rules.otlongdayrule.OTLongDayRuleForm', {
 			xtype : 'label',
 			text : '2'
 		}, {
-			columnWidth : .07,
-			xtype : 'numberfield',
-			hideTrigger : true,
-			value : '99.00'
+			xtype:'hiddenfield',
+			name:'bandNum',
+			value:'2'
 		}, {
 			columnWidth : .07,
 			xtype : 'numberfield',
 			hideTrigger : true,
+			maxLength : 5,
+			name:'intervals'
+		}, {
+			columnWidth : .07,
+			xtype : 'numberfield',
+			hideTrigger : true,
+			maxLength : 7,
+			name:'lengthMins',
 			value : '0'
 		}, {
 			columnWidth : .07,
@@ -299,7 +332,8 @@ Ext.define('CapsPay.view.rules.otlongdayrule.OTLongDayRuleForm', {
 			queryMode : 'local',
 			bind : {
 				store : '{dayTypeList}'
-			}
+			},
+			name:'day5Type'
 		}, {
 			columnWidth : .07,
 			xtype : 'combo',
@@ -308,7 +342,8 @@ Ext.define('CapsPay.view.rules.otlongdayrule.OTLongDayRuleForm', {
 			queryMode : 'local',
 			bind : {
 				store : '{longDayPenaltyList}'
-			}
+			},
+			name:'day5Penalty'
 		}, {
 			columnWidth : .07,
 			xtype : 'combo',
@@ -317,7 +352,8 @@ Ext.define('CapsPay.view.rules.otlongdayrule.OTLongDayRuleForm', {
 			queryMode : 'local',
 			bind : {
 				store : '{dayTypeList}'
-			}
+			},
+			name:'day6Type'
 		}, {
 			columnWidth : .07,
 			xtype : 'combo',
@@ -326,7 +362,8 @@ Ext.define('CapsPay.view.rules.otlongdayrule.OTLongDayRuleForm', {
 			queryMode : 'local',
 			bind : {
 				store : '{longDayPenaltyList}'
-			}
+			},
+			name:'day6Penalty'
 		}, {
 			columnWidth : .07,
 			xtype : 'combo',
@@ -335,7 +372,8 @@ Ext.define('CapsPay.view.rules.otlongdayrule.OTLongDayRuleForm', {
 			queryMode : 'local',
 			bind : {
 				store : '{dayTypeList}'
-			}
+			},
+			name:'day7Type'
 		}, {
 			columnWidth : .07,
 			xtype : 'combo',
@@ -344,7 +382,8 @@ Ext.define('CapsPay.view.rules.otlongdayrule.OTLongDayRuleForm', {
 			queryMode : 'local',
 			bind : {
 				store : '{longDayPenaltyList}'
-			}
+			},
+			name:'day7Penalty'
 		}, {
 			columnWidth : .07,
 			xtype : 'combo',
@@ -353,7 +392,8 @@ Ext.define('CapsPay.view.rules.otlongdayrule.OTLongDayRuleForm', {
 			queryMode : 'local',
 			bind : {
 				store : '{dayTypeList}'
-			}
+			},
+			name:'holType'
 		}, {
 			columnWidth : .07,
 			xtype : 'combo',
@@ -362,7 +402,8 @@ Ext.define('CapsPay.view.rules.otlongdayrule.OTLongDayRuleForm', {
 			queryMode : 'local',
 			bind : {
 				store : '{longDayPenaltyList}'
-			}
+			},
+			name:'holPenalty'
 		}
 
 		]
@@ -384,14 +425,21 @@ Ext.define('CapsPay.view.rules.otlongdayrule.OTLongDayRuleForm', {
 			xtype : 'label',
 			text : '3'
 		}, {
-			columnWidth : .07,
-			xtype : 'numberfield',
-			hideTrigger : true,
-			value : '99.00'
+			xtype:'hiddenfield',
+			name:'bandNum',
+			value:'3'
 		}, {
 			columnWidth : .07,
 			xtype : 'numberfield',
 			hideTrigger : true,
+			maxLength : 5,
+			name:'intervals'
+		}, {
+			columnWidth : .07,
+			xtype : 'numberfield',
+			hideTrigger : true,
+			maxLength : 7,
+			name:'lengthMins',
 			value : '0'
 		}, {
 			columnWidth : .07,
@@ -401,7 +449,8 @@ Ext.define('CapsPay.view.rules.otlongdayrule.OTLongDayRuleForm', {
 			queryMode : 'local',
 			bind : {
 				store : '{dayTypeList}'
-			}
+			},
+			name:'day5Type'
 		}, {
 			columnWidth : .07,
 			xtype : 'combo',
@@ -410,7 +459,8 @@ Ext.define('CapsPay.view.rules.otlongdayrule.OTLongDayRuleForm', {
 			queryMode : 'local',
 			bind : {
 				store : '{longDayPenaltyList}'
-			}
+			},
+			name:'day5Penalty'
 		}, {
 			columnWidth : .07,
 			xtype : 'combo',
@@ -419,7 +469,8 @@ Ext.define('CapsPay.view.rules.otlongdayrule.OTLongDayRuleForm', {
 			queryMode : 'local',
 			bind : {
 				store : '{dayTypeList}'
-			}
+			},
+			name:'day6Type'
 		}, {
 			columnWidth : .07,
 			xtype : 'combo',
@@ -428,7 +479,8 @@ Ext.define('CapsPay.view.rules.otlongdayrule.OTLongDayRuleForm', {
 			queryMode : 'local',
 			bind : {
 				store : '{longDayPenaltyList}'
-			}
+			},
+			name:'day6Penalty'
 		}, {
 			columnWidth : .07,
 			xtype : 'combo',
@@ -437,7 +489,8 @@ Ext.define('CapsPay.view.rules.otlongdayrule.OTLongDayRuleForm', {
 			queryMode : 'local',
 			bind : {
 				store : '{dayTypeList}'
-			}
+			},
+			name:'day7Type'
 		}, {
 			columnWidth : .07,
 			xtype : 'combo',
@@ -446,7 +499,8 @@ Ext.define('CapsPay.view.rules.otlongdayrule.OTLongDayRuleForm', {
 			queryMode : 'local',
 			bind : {
 				store : '{longDayPenaltyList}'
-			}
+			},
+			name:'day7Penalty'
 		}, {
 			columnWidth : .07,
 			xtype : 'combo',
@@ -455,7 +509,8 @@ Ext.define('CapsPay.view.rules.otlongdayrule.OTLongDayRuleForm', {
 			queryMode : 'local',
 			bind : {
 				store : '{dayTypeList}'
-			}
+			},
+			name:'holType'
 		}, {
 			columnWidth : .07,
 			xtype : 'combo',
@@ -464,7 +519,8 @@ Ext.define('CapsPay.view.rules.otlongdayrule.OTLongDayRuleForm', {
 			queryMode : 'local',
 			bind : {
 				store : '{longDayPenaltyList}'
-			}
+			},
+			name:'holPenalty'
 		}
 
 		]

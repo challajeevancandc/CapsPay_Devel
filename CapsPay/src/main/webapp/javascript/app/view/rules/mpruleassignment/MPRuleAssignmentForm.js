@@ -33,26 +33,26 @@ Ext.define('CapsPay.view.rules.mpruleassignment.MPRuleAssignmentForm', {
 				xtype : 'customcombo',
 				fieldLabel : 'Union Local',
 				width : '40%',
-				bind : {
-					store : '{unionLocalList}'
-				},
-				name : 'UnionId'
+//				bind : {
+//					store : '{unionLocalList}'
+//				},
+				name : 'unionId'
 			}, {
 				xtype : 'customcombo',
 				fieldLabel : 'Schedule',
 				width : '40%',
-				bind : {
-					store : '{scheduleList}'
-				},
-				name : 'Schedule'
+//				bind : {
+//					store : '{scheduleList}'
+//				},
+				name : 'idschedule'
 			}, {
 				xtype : 'customcombo',
 				fieldLabel : 'Occ Code',
 				anchor : '40%',
-				bind : {
-					store : '{occCodeList}'
-				},
-				name : 'OccCode'
+//				bind : {
+//					store : '{occCodeList}'
+//				},
+				name : 'idscheduleoccupation'
 			}, {
 				xtype : 'customcombo',
 				fieldLabel : 'Budget',
@@ -76,7 +76,7 @@ Ext.define('CapsPay.view.rules.mpruleassignment.MPRuleAssignmentForm', {
 			padding : '0 0 0 20',
 			xtype : 'customtextarea',
 			height : 100,
-			name : 'Description'
+			name : 'description'
 		} ]
 
 	}, {
@@ -127,10 +127,10 @@ Ext.define('CapsPay.view.rules.mpruleassignment.MPRuleAssignmentForm', {
 		xtype : 'customcombo',
 		fieldLabel : 'Work Zone',
 		anchor : '30%',
-		bind : {
-			store : '{workZoneList}'
-		},
-		name : 'WorkZone'
+//		bind : {
+//			store : '{workZoneList}'
+//		},
+		name : 'workZone'
 	}, {
 		xtype : 'customcombo',
 		fieldLabel : 'Prod',

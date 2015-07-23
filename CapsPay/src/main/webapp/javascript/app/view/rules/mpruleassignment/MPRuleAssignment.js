@@ -52,88 +52,80 @@ Ext.define('CapsPay.view.rules.mpruleassignment.MPRuleAssignment', {
 			text : 'Idmeal Penalty Assignment',
 			width : 150,
 			hidden : true,
-			dataIndex : 'IdmealPenaltyAssignment'
+			dataIndex : 'id'
 		}, {
 			text : 'Idmeal Penalty',
 			width : 100,
 			hidden : true,
-			dataIndex : 'IdMealPenalty'
+			dataIndex : 'idmealPenalty'
 		}, {
 			text : 'IdContract',
 			width : 100,
 			hidden : true,
-			dataIndex : 'IdContract'
+			dataIndex : 'idcontract'
 		}, {
 			text : 'IdUnionContract',
 			width : 100,
 			hidden : true,
-			dataIndex : 'IdUnionContract'
+			dataIndex : 'idunioncontract'
 		}, {
 			text : 'Id Schedule',
 			width : 100,
 			hidden : true,
 			align : 'center',
-			dataIndex : 'IdSchedule'
+			dataIndex : 'idschedule'
 		}, {
 			text : 'Id Schedule Occupation',
 			width : 100,
 			hidden : true,
-			dataIndex : 'IdScheduleOccupation'
+			dataIndex : 'idscheduleoccupation'
 		}, {
 			text : 'Update Count',
 			width : 100,
 			hidden : true,
-			dataIndex : 'UpdateCount'
+			dataIndex : 'updateCount'
 		}, {
 			text : 'Union Id',
 			width : 100,
-			hidden : true,
-			dataIndex : 'UnionId'
+			dataIndex : 'unionId'
 		}, {
 			text : 'Schedule',
 			width : 100,
-			hidden : true,
-			dataIndex : 'Schedule'
+			dataIndex : 'scheduleName'
 		}, {
 			text : 'Occ Code',
 			width : 100,
-			hidden : true,
-			dataIndex : 'OccCode'
+			dataIndex : 'occCode'
 		}, {
 			text : 'Budget',
 			width : 100,
 			align : 'center',
-			dataIndex : 'Budget'
+			dataIndex : 'budget'
 		}, {
 			text : 'Special Rule',
 			width : 100,
-			align : 'center',
-			dataIndex : 'SpecialRule'
+			dataIndex : 'projectSpecialRule'
 		}, {
 			text : 'Work State',
 			width : 100,
-			dataIndex : 'WorkState'
+			dataIndex : 'workState'
 		}, {
 			text : 'Category',
 			width : 100,
-			hidden : true,
-			dataIndex : 'Category'
+			dataIndex : 'projectCategory'
 		}, {
 			text : 'Work Zone',
 			width : 100,
-			hidden : true,
-			dataIndex : 'WorkZone'
+			dataIndex : 'workZone'
 		}, {
 			text : 'Prod',
-			width : 100,
-			align : 'center',
+			width : 60,
 			dataIndex : 'Prod'
 		}, {
 			text : 'Mp Name',
 			width : 100,
 			flex : 1,
-			align : 'center',
-			dataIndex : 'MpName'
+			dataIndex : 'mpName'
 		} ],
 		bind : {
 			store : '{mpRuleAssignmentList}'

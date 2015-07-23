@@ -159,7 +159,7 @@ Ext.define('CapsPay.view.rules.consecdayrules.ConsecDayRulesForm', {
 				valueField : 'id',
 				displayField : 'value',
 				queryMode : 'local',
-				name : ''
+				name : 'effectiveDate'
 			} ]
 		},
 		/* first row */

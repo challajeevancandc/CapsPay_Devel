@@ -35,29 +35,29 @@ Ext.define('CapsPay.view.rules.mprules.MPRules', {
 			xtype : 'rownumberer',
 			width : 40
 		}, {
-			text : 'Mp Name',
-			flex : 1,
-			dataIndex : 'MpName'
-		}, {
-			text : 'Description',
-			flex : 1,
-			dataIndex : 'Description'
-		}, {
 			text : 'IdMeal Penalty',
 			width : 100,
 			hidden : true,
-			dataIndex : 'IdMealPenalty'
+			dataIndex : 'id'
 		}, {
 			text : 'Update Count',
 			width : 100,
 			hidden : true,
-			dataIndex : 'UpdateCount'
+			dataIndex : 'updateCount'
+		}, {
+			text : 'Mp Name',
+			flex : 1,
+			dataIndex : 'mpName'
+		}, {
+			text : 'Description',
+			flex : 1,
+			dataIndex : 'description'
 		}, {
 			text : 'MP Rule Num',
 			width : 100,
 			hidden : true,
 			align : 'center',
-			dataIndex : 'MPRuleNum'
+			dataIndex : 'mpRuleNum'
 		} ],
 		bind : {
 			store : '{mpRulesList}'

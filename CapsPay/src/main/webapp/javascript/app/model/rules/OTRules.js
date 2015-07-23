@@ -34,35 +34,140 @@ Ext.define('CapsPay.model.rules.OTRules', {
 							record.data.updateDatetime), Helper
 							.getDefaultDateTimeFormat());
 				}
-			}
-	/* eo ot rules model */
+			},
 
-	// /*ot rule assigment model for grid store*/
-	// {name:'IdhgRuleAssignment'},
-	// {name:'IdContract'},
-	// {name:'IdUnionContract'},
-	// {name:'IdSchedule'},
-	// {name:'IdScheduleOccupation'},
-	// {name:'Schedule'},
-	// {name:'UnionId'},
-	// {name:'OccCode'},
-	// {name:'Budget'},
-	// {name:'SpecialRule'},
-	// {name:'WorkState'},
-	// {name:'Category'},
-	// {name:'WorkZone'},
-	// {name:'Prod'},
-	// {name:'HolidayCode'},
-	// {name:'NoOfDaysWorked'},
-	// {name:'DayNumber'},
-	// {name:'DayOfWeek'},
-	// {name:'DayType'},
-	// {name:'WorkStatus'},
-	// {name:'RuleName'}
-	/* eo ot rule assignment model */
+			/* ot rules header model */
+			{
+				name : 'idRuleLongDay'
+			},
+			{
+				name : 'effectiveDate'
+			},
+			{
+				name : 'wkTot1x'
+			},
+			{
+				name : 'wkTotCalcMethod'
+			},
+			{
+				name : 'ruleCalcMethod'
+			},
+			{
+				name : 'otCalcElapsed'
+			},
+			{
+				name : 'goldCalcElapsed'
+			},
+			{
+				name : 'wkTotDaysToCount'
+			},
+			{
+				name : 'wkTotIncludeTravel'
+			},
+			{
+				name : 'dailyUnpaidTravel'
+			},
+			{
+				name : 'default100X'
+			},
+			{
+				name : 'default150X'
+			},
+			{
+				name : 'default200X'
+			},
+//			{
+//				name : 'prevWkConsecDays'
+//			},
+//			{
+//				name : 'sundayIsDay7'
+//			},
+			
+			
+			/* ot rules details model */
+			{
+				name : 'dayCode'
+			},
+			{
+				name : 'r1100x'
+			},
+			{
+				name : 'r2150x'
+			},
+			{
+				name : 'r3200x'
+			},
+			{
+				name : 'r4Mult'
+			},
+			{
+				name : 'r4Hours'
+			},
+			{
+				name : 'r5Mult'
+			},
+			{
+				name : 'r5Hours'
+			},
+			{
+				name : 'r6Mult'
+			},
+			{
+				name : 'r6Hours'
+			},
+			{
+				name : 'r7Mult'
+			},
+			{
+				name : 'r7Hours'
+			},
+			{
+				name : 'r8Mult'
+			},
+			{
+				name : 'r8Hours'
+			},
+			{
+				name : 'goldTimeAfter'
+			},
+			{
+				name : 'goldTimeRound1stHour'
+			},
+//			{
+//				name : 'gold_time_meal_ded_ind'
+//			},
+			{
+				name : 'applyOTCeiling'
+			},
+			{
+				name : 'midnightChangeIn'
+			},
+			{
+				name : 'midnightChangeOut'
+			},
+			{
+				name : 'pastMidnightPercent'
+			},
+			{
+				name : 'travelMinMult'
+			},
+			{
+				name : 'travelMaxMult'
+			},
+			{
+				name : 'travelIncludedInMinCall'
+			},
+			{
+				name : 'otPremium'
+			},
+			{
+				name : 'travelOutsideMcCountsToGold'
+			},
+			{
+				name : 'shortWeekProrationPercent'
+			}
+			
+	
 	]
-/*
- * , proxy: { type: 'memory', reader: { type: 'json', rootProperty: 'employees' } }
- */
 
 });

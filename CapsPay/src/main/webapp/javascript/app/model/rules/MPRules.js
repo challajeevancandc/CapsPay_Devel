@@ -31,42 +31,184 @@ Ext.define('CapsPay.model.rules.MPRules', {
 							record.data.updateDatetime), Helper
 							.getDefaultDateTimeFormat());
 				}
-			}
-	/* eo ot rules model */
-
-	/* ot long day rules model for grid store */
-	// {name:'IdRuleLongDay'},
-	// {name:'LongDayName'},
-	// {name:'IsActive'},
-	// {name:'NoOfHours'},
-	// {name:'PenaltyStartHrs'},
-	// {name:'ElapsedHrs'},
-	// {name:'IncludeTravel'},
-	// {name:'ReplaceHoursAfterPenalty'},
-	// {name:'DetailIndex'},
-	/* eo ot long day rules model */
-
-	// /*ot rule assigment model for grid store*/
-	// {name:'IdMealPenaltyAssignment'},
-	// {name:'IdMealPenalty'},
-	// {name:'IdContract'},
-	// {name:'IdUnionContract'},
-	// {name:'IdSchedule'},
-	// {name:'IdScheduleOccupation'},
-	// {name:'Schedule'},
-	// {name:'UnionId'},
-	// {name:'OccCode'},
-	// {name:'Budget'},
-	// {name:'SpecialRule'},
-	// {name:'WorkState'},
-	// {name:'Category'},
-	// {name:'WorkZone'},
-	// {name:'Prod'},
-	// {name:'MpName'}
-	/* eo ot rule assignment model */
+			},
+			
+			/* MP rules details model */
+			{
+				name : 'effectiveDate'
+			},
+			{
+				name : 'mealLenMin'
+			},
+			{
+				name : 'mealLenMax'
+			},
+			{
+				name : 'only1MealWithinCode'
+			},
+			{
+				name : 'only1MealWithinAmt'
+			},
+			{
+				name : 'maxMealsWithPenalty'
+			},
+			{
+				name : 'lastMealMinHrsCode'
+			},
+			{
+				name : 'lastMealMinHrsAmt'
+			},
+			{
+				name : 'lastMealTotalWorkMin'
+			},
+			{
+				name : 'gracePeriod'
+			},
+			{
+				name : 'gracePeriod2Diff'
+			},
+			{
+				name : 'gracePeriod2'
+			},
+			{
+				name : 'wrapGracePeriod'
+			},
+			{
+				name : 'intervalMins'
+			},
+			{
+				name : 'intervalMins2'
+			},
+			{
+				name : 'meal2SameAsMeal1'
+			},
+			{
+				name : 'allowFrenchHours'
+			},
+			{
+				name : 'lastMealWalkingAllowed'
+			},
+			{
+				name : 'lastMealWalkingGracePeriod'
+			},
+			{
+				name : 'payLastMealTimeCode'
+			},
+			{
+				name : 'mealsNd'
+			},
+			{
+				name : 'mealNdInGoldTime'
+			},
+			{
+				name : 'subtractMealInGoldTime'
+			},
+			{
+				name : 'mpBuyoutAmt'
+			},
+			{
+				name : 'penaltyTimeMin'
+			},
+			{
+				name : 'penaltyTimeMax'
+			},
+			{
+				name : 'penaltyIncrementMins'
+			},
+			{
+				name : 'penaltyMeal1Rate'
+			},
+			{
+				name : 'penaltyMeal1Code'
+			},
+			{
+				name : 'ndbCutoffInterval'
+			},
+			{
+				name : 'portalToPortal'
+			},
+			{
+				name : 'inclTravelAM'
+			},
+			{
+				name : 'inclTravelPM'
+			},
+			{
+				name : 'inclMkupAM'
+			},
+			{
+				name : 'inclMkupPM'
+			},
+			
+			/* Meal penalty meal model */
+			{
+				name : 'mealNumber'
+			},
+			{
+				name : 'mealIntervals'
+			},
+			{
+				name : 'mealInterval1Code'
+			},
+			{
+				name : 'mealInterval1Amt'
+			},
+			{
+				name : 'mealInterval1PayHour'
+			},
+			{
+				name : 'mealInterval2Code'
+			},
+			{
+				name : 'mealInterval2Amt'
+			},
+			{
+				name : 'mealInterval2PayHour'
+			},
+			{
+				name : 'mealInterval3Code'
+			},
+			{
+				name : 'mealInterval3Amt'
+			},
+			{
+				name : 'mealInterval3PayHour'
+			},
+			{
+				name : 'mealInterval4Code'
+			},
+			{
+				name : 'mealInterval4Amt'
+			},
+			{
+				name : 'mealInterval4PayHour'
+			},
+			{
+				name : 'mealInterval5Code'
+			},
+			{
+				name : 'mealInterval5Amt'
+			},
+			{
+				name : 'mealInterval5PayHour'
+			},
+			{
+				name : 'mealIntervalXMax'
+			},
+			{
+				name : 'mealElapsedMin'
+			},
+			{
+				name : 'mealElapsedMax'
+			},
+			{
+				name : 'mealLateFlat'
+			},
+			{
+				name : 'mealMissedFlat'
+			}		
+	
 	]
-/*
- * , proxy: { type: 'memory', reader: { type: 'json', rootProperty: 'employees' } }
- */
+
 
 });

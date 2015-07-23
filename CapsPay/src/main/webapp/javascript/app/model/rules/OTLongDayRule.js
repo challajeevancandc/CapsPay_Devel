@@ -46,10 +46,47 @@ Ext.define('CapsPay.model.rules.OTLongDayRule', {
 							record.data.updateDatetime), Helper
 							.getDefaultDateTimeFormat());
 				}
+			},
+
+			/* OTLongDayRule rules model */
+
+			/* OTLongDayRule details rules model */
+			{
+				name : 'effectiveDate'
+			},
+			{
+				name : 'bandNum'
+			},
+			{
+				name : 'intervals'
+			},
+			{
+				name : 'lengthMins'
+			},
+			{
+				name : 'day5Type'
+			},
+			{
+				name : 'day5Penalty'
+			},
+			{
+				name : 'day6Type'
+			},
+			{
+				name : 'day6Penalty'
+			},
+			{
+				name : 'day7Type'
+			},
+			{
+				name : 'day7Penalty'
+			},
+			{
+				name : 'holType'
+			},
+			{
+				name : 'holPenalty'
 			}
-
-	/* OTLongDayRule rules model */
-
-	]
+			]
 
 });

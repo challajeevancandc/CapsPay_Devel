@@ -35,14 +35,6 @@ Ext.define('CapsPay.view.rules.otrules.OTRules', {
 			xtype : 'rownumberer',
 			width : 40
 		}, {
-			text : 'Rule Name',
-			flex : 1,
-			dataIndex : 'RuleName'
-		}, {
-			text : 'Description',
-			flex : 1,
-			dataIndex : 'Description'
-		}, {
 			text : 'Idhg Rule',
 			flex : 1,
 			hidden : true,
@@ -51,17 +43,26 @@ Ext.define('CapsPay.view.rules.otrules.OTRules', {
 			text : 'Update Count',
 			flex : 1,
 			hidden : true,
-			dataIndex : 'UpdateCount'
+			dataIndex : 'updateCount'
+		}, {
+			text : 'Rule Name',
+			flex : 1,
+			dataIndex : 'ruleName'
+		}, {
+			text : 'Description',
+			flex : 1,
+			dataIndex : 'description'
 		}, {
 			text : 'Standard',
 			width : 100,
 			align : 'center',
-			dataIndex : 'Standard'
+			hidden : true,
+			dataIndex : 'isStandardRule'
 		}, {
 			text : 'Active',
 			width : 100,
 			align : 'center',
-			dataIndex : 'Active'
+			dataIndex : 'isActive'
 		} ],
 		bind : {
 			store : '{otRulesList}'

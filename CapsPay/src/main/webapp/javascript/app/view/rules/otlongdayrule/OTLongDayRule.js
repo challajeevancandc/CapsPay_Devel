@@ -36,55 +36,59 @@ Ext.define('CapsPay.view.rules.otlongdayrule.OTLongDayRule', {
 			xtype : 'rownumberer',
 			width : 40
 		}, {
+			text : 'idrule Long Day',
+			width : 100,
+			hidden : true,
+			dataIndex : 'ID'
+		}, {
 			text : 'Long Day Name',
-			flex : 1,
-			dataIndex : 'LongDayName'
+			width:200,
+			dataIndex : 'longDayName'
 		}, {
 			text : 'Description',
 			flex : 1,
-			dataIndex : 'Description'
-		}, {
-			text : 'Idrule Long Day',
-			width : 100,
-			hidden : true,
-			dataIndex : 'IdRuleLongDay'
+			dataIndex : 'description'
 		}, {
 			text : 'Update Count',
 			width : 100,
 			hidden : true,
-			dataIndex : 'UpdateCount'
+			dataIndex : 'updateCount'
 		}, {
 			text : 'Is Active',
 			width : 100,
+			hidden : true,
 			align : 'center',
-			dataIndex : 'IsActive'
+			dataIndex : 'isActive'
 		}, {
 			text : 'Number Of Hours',
-			width : 100,
+			width : 150,
 			align : 'center',
-			dataIndex : 'NoOfHours'
+			dataIndex : 'numberOfHours'
 		}, {
 			text : 'Penalty Start Hours',
 			width : 100,
-			dataIndex : 'PenaltyStartHrs'
+			hidden : true,
+			dataIndex : 'penaltyStartHours'
 		}, {
 			text : 'Elapsed Hours',
 			width : 100,
 			hidden : true,
-			dataIndex : 'ElapsedHrs'
+			dataIndex : 'elapsedHours'
 		}, {
 			text : 'Include Travel',
 			width : 100,
 			hidden : true,
-			dataIndex : 'IncludeTravel'
+			dataIndex : 'includeTravel'
 		}, {
 			text : 'Replace Hours After Penalty',
 			width : 100,
 			align : 'center',
-			dataIndex : 'ReplaceHoursAfterPenalty'
+			hidden : true,
+			dataIndex : 'replaceHoursAfterPenalty'
 		}, {
 			text : 'DetailIndex',
 			width : 100,
+			hidden : true,
 			align : 'center',
 			dataIndex : 'DetailIndex'
 		} ],
