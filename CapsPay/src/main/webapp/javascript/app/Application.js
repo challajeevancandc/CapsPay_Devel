@@ -46,6 +46,9 @@ Ext.define('CapsPay.Application', {
               'CapsPay.view.client.clientotherpaycostcodes.ClientOtherPayCostCodeDetail',
               'CapsPay.view.client.clientgrosscostcodes.ClientGrossCostCodeDetail',
               'CapsPay.view.client.clientfringemapping.ClientFringeMappingDetail',
+              'CapsPay.view.client.clienttruckloadingdates.ClientTruckLoadingDateDetail',
+              'CapsPay.view.client.clientotpremiummultipliers.ClientOtPremiumMultiplierDetail',
+              
               /*OT rules view*/
               'CapsPay.view.rules.otrules.OTRules',
               'CapsPay.view.rules.otlongdayrule.OTLongDayRule',
