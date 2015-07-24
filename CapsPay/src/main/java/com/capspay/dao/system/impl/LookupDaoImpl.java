@@ -48,14 +48,18 @@ public class LookupDaoImpl implements LookupDao {
 		Serializable idLookup = null;
 		logger.info("LookupDaoImpl -> addLookupForm");
 		Session session = this.sessionFactory.getCurrentSession();
-		// To update/delete lookup if lookup id is already exist
-		if (lookup.getId() != null) {
-			logger.info("LookupDaoImpl -> update Lookup table");
-			session.update(lookup);
-			idLookup = lookup.getId();
-		} else { // save lookup in case of new or copy
-			logger.info("LookupDaoImpl -> save Lookup table");
-			idLookup = session.save(lookup);
+		try {
+			// To update/delete lookup if lookup id is already exist
+			if (lookup.getId() != null) {
+				logger.info("LookupDaoImpl -> update Lookup table");
+				session.update(lookup);
+				idLookup = lookup.getId();
+			} else { // save lookup in case of new or copy
+				logger.info("LookupDaoImpl -> save Lookup table");
+				idLookup = session.save(lookup);
+			}
+		} catch (Exception e) {
+			e.printStackTrace();
 		}
 		Object obj = session.get(Lookup.class, idLookup);
 		Lookup lookupObj = (Lookup) obj;
@@ -74,23 +78,27 @@ public class LookupDaoImpl implements LookupDao {
 	public List<Object[]> getLookupComboList(String filterParam) {
 		ArrayList<Object[]> lookupArray = new ArrayList<Object[]>();
 		logger.info("LookupDaoImpl -> getLookupComboList");
-		List<Object[]> lookupList = this.sessionFactory
-				.getCurrentSession()
-				.createCriteria(Lookup.class)
-				.setProjection(
-						Projections.projectionList()
-								.add(Projections.property("id"))
-								.add(Projections.property("lookupName"))
-								.add(Projections.property("value"))
-								.add(Projections.property("description")))
-				.add(Restrictions.ne("deleted", 1))
-				.add(Restrictions.eq("lookupName", filterParam))
-				.addOrder(Order.asc("lookupName")).addOrder(Order.asc("value"))
-				.list();
-		Iterator<Object[]> it = lookupList.iterator();
-		while (it.hasNext()) {
-			Object[] lookupObj = (Object[]) it.next();
-			lookupArray.add(lookupObj);
+		try {
+			List<Object[]> lookupList = this.sessionFactory
+					.getCurrentSession()
+					.createCriteria(Lookup.class)
+					.setProjection(
+							Projections.projectionList()
+									.add(Projections.property("id"))
+									.add(Projections.property("lookupName"))
+									.add(Projections.property("value"))
+									.add(Projections.property("description")))
+					.add(Restrictions.ne("deleted", 1))
+					.add(Restrictions.eq("lookupName", filterParam))
+					.addOrder(Order.asc("lookupName"))
+					.addOrder(Order.asc("value")).list();
+			Iterator<Object[]> it = lookupList.iterator();
+			while (it.hasNext()) {
+				Object[] lookupObj = (Object[]) it.next();
+				lookupArray.add(lookupObj);
+			}
+		} catch (Exception e) {
+			e.printStackTrace();
 		}
 		return lookupArray;
 	}

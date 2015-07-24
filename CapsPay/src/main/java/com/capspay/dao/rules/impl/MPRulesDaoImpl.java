@@ -39,21 +39,25 @@ public class MPRulesDaoImpl implements MPRulesDao {
 	public List<Object[]> getMPRulesComboList() {
 		logger.info("MPRulesDaoImpl -> getMPRulesComboList");
 		ArrayList<Object[]> mpRulesArray = new ArrayList<Object[]>();
-		List<Object[]> mpRulesList = this.sessionFactory
-				.getCurrentSession()
-				.createCriteria(MPRules.class)
-				.setProjection(
-						Projections.projectionList()
-								.add(Projections.property("id"))
-								.add(Projections.property("mpName"))
-								.add(Projections.property("description")))
-				.add(Restrictions.ne("deleted", 1)).addOrder(Order.asc("id"))
-				.addOrder(Order.asc("mpName"))
-				.addOrder(Order.asc("description")).list();
-		Iterator<Object[]> it = mpRulesList.iterator();
-		while (it.hasNext()) {
-			Object[] mpRulesObj = (Object[]) it.next();
-			mpRulesArray.add(mpRulesObj);
+		try {
+			List<Object[]> mpRulesList = this.sessionFactory
+					.getCurrentSession()
+					.createCriteria(MPRules.class)
+					.setProjection(
+							Projections.projectionList()
+									.add(Projections.property("id"))
+									.add(Projections.property("mpName"))
+									.add(Projections.property("description")))
+					.add(Restrictions.ne("deleted", 1))
+					.addOrder(Order.asc("id")).addOrder(Order.asc("mpName"))
+					.addOrder(Order.asc("description")).list();
+			Iterator<Object[]> it = mpRulesList.iterator();
+			while (it.hasNext()) {
+				Object[] mpRulesObj = (Object[]) it.next();
+				mpRulesArray.add(mpRulesObj);
+			}
+		} catch (Exception e) {
+			e.printStackTrace();
 		}
 		return mpRulesArray;
 	}

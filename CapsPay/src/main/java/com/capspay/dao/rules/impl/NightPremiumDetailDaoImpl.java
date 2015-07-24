@@ -34,7 +34,8 @@ public class NightPremiumDetailDaoImpl implements NightPremiumDetailDao {
 	 */
 	@Override
 	@SuppressWarnings("unchecked")
-	public List<NightPremiumDetail> getNightPremiumDetailList(Long idnightPremium) {
+	public List<NightPremiumDetail> getNightPremiumDetailList(
+			Long idnightPremium) {
 		logger.info("NightPremiumDetailDaoImpl -> getNightPremiumDetailList");
 		return (List<NightPremiumDetail>) this.sessionFactory
 				.getCurrentSession().createCriteria(NightPremiumDetail.class)
@@ -55,16 +56,20 @@ public class NightPremiumDetailDaoImpl implements NightPremiumDetailDao {
 		Serializable idnightPremiumDetail = null;
 		Session session = this.sessionFactory.getCurrentSession();
 		logger.info("NightPremiumDetailDaoImpl -> saveOrUpdateNightPremiumDetail");
-		// To update/delete NightPremiumDetail if idnightPremiumDetail is
-		// already
-		// exist
-		if (nightPremiumDetail.getId() != null) {
-			logger.info("NightPremiumDetailDaoImpl -> Update NightPremiumDetail");
-			session.update(nightPremiumDetail);
-			idnightPremiumDetail = nightPremiumDetail.getId();
-		} else { // save NightPremiumDetail in case of new or copy
-			logger.info("NightPremiumDetailDaoImpl -> save NightPremiumDetail");
-			idnightPremiumDetail = session.save(nightPremiumDetail);
+		try {
+			// To update/delete NightPremiumDetail if idnightPremiumDetail is
+			// already
+			// exist
+			if (nightPremiumDetail.getId() != null) {
+				logger.info("NightPremiumDetailDaoImpl -> Update NightPremiumDetail");
+				session.update(nightPremiumDetail);
+				idnightPremiumDetail = nightPremiumDetail.getId();
+			} else { // save NightPremiumDetail in case of new or copy
+				logger.info("NightPremiumDetailDaoImpl -> save NightPremiumDetail");
+				idnightPremiumDetail = session.save(nightPremiumDetail);
+			}
+		} catch (Exception e) {
+			e.printStackTrace();
 		}
 		Object obj = session
 				.get(NightPremiumDetail.class, idnightPremiumDetail);

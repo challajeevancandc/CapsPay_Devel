@@ -52,21 +52,25 @@ public class OfficeDaoImpl implements OfficeDao {
 		Session session = this.sessionFactory.getCurrentSession();
 		logger.info("OfficeDaoImpl -> saveOrUpdateOffice");
 		// session.saveOrUpdate(contract);
-		// To update/delete Office if office id is already exist
-		if (office.getId() != null) {
-			logger.info("OfficeDaoImpl -> Update Office");
-			session.update(office);
-			idOffice = office.getId();
-		} else { // save Office in case of new or copy
-			logger.info("OfficeDaoImpl -> save Office");
-			idOffice = session.save(office);
+		try {
+			// To update/delete Office if office id is already exist
+			if (office.getId() != null) {
+				logger.info("OfficeDaoImpl -> Update Office");
+				session.update(office);
+				idOffice = office.getId();
+			} else { // save Office in case of new or copy
+				logger.info("OfficeDaoImpl -> save Office");
+				idOffice = session.save(office);
+			}
+		} catch (Exception e) {
+			e.printStackTrace();
 		}
 		Object obj = session.get(Office.class, idOffice);
 		Office contractObj = (Office) obj;
 		return contractObj;
 
 	}
-	
+
 	/**
 	 * to get the all Office Combo list
 	 * 
@@ -78,24 +82,27 @@ public class OfficeDaoImpl implements OfficeDao {
 	public List<Object[]> getOfficeComboList(String filterParam) {
 		ArrayList<Object[]> officeArray = new ArrayList<Object[]>();
 		logger.info("OfficeDaoImpl -> getOfficeComboList");
-		List<Object[]> officeList = this.sessionFactory
-				.getCurrentSession()
-				.createCriteria(Office.class)
-				.setProjection(
-						Projections.projectionList()
-								.add(Projections.property("id"))
-								.add(Projections.property("officeName"))
-								.add(Projections.property("officeAbrev"))
-								.add(Projections.property("virtualOffice")))
-				.add(Restrictions.ne("deleted", 1))
-				.add(Restrictions.eq("virtualOffice", 0))
-				.addOrder(Order.asc("officeAbrev")).list();
-		Iterator<Object[]> it = officeList.iterator();
-		while (it.hasNext()) {
-			Object[] officeObj = (Object[]) it.next();
-			officeArray.add(officeObj);
+		try {
+			List<Object[]> officeList = this.sessionFactory
+					.getCurrentSession()
+					.createCriteria(Office.class)
+					.setProjection(
+							Projections.projectionList()
+									.add(Projections.property("id"))
+									.add(Projections.property("officeName"))
+									.add(Projections.property("officeAbrev"))
+									.add(Projections.property("virtualOffice")))
+					.add(Restrictions.ne("deleted", 1))
+					.add(Restrictions.eq("virtualOffice", 0))
+					.addOrder(Order.asc("officeAbrev")).list();
+			Iterator<Object[]> it = officeList.iterator();
+			while (it.hasNext()) {
+				Object[] officeObj = (Object[]) it.next();
+				officeArray.add(officeObj);
+			}
+		} catch (Exception e) {
+			e.printStackTrace();
 		}
-
 		return officeArray;
 	}
 

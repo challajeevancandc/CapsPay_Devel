@@ -16,7 +16,6 @@ import org.springframework.stereotype.Repository;
 import com.capspay.dao.rules.RestViolationRulesDao;
 import com.capspay.model.rules.RestViolationRules;
 
-
 /**
  * DB layer for hg_rest_violation_rule(RestViolationRules) table
  * 
@@ -40,21 +39,25 @@ public class RestViolationRulesDaoImpl implements RestViolationRulesDao {
 	public List<Object[]> getRestViolationRulesComboList() {
 		logger.info("RestViolationRulesDaoImpl -> getRestViolationRulesComboList");
 		ArrayList<Object[]> restViolationRulesArray = new ArrayList<Object[]>();
-		List<Object[]> restViolationRulesList = this.sessionFactory
-				.getCurrentSession()
-				.createCriteria(RestViolationRules.class)
-				.setProjection(
-						Projections.projectionList()
-								.add(Projections.property("id"))
-								.add(Projections.property("ruleName"))
-								.add(Projections.property("description")))
-				.add(Restrictions.ne("deleted", 1))
-				.add(Restrictions.eq("isActive", 1))
-				.addOrder(Order.asc("ruleName")).list();
-		Iterator<Object[]> it = restViolationRulesList.iterator();
-		while (it.hasNext()) {
-			Object[] restViolationRulesObj = (Object[]) it.next();
-			restViolationRulesArray.add(restViolationRulesObj);
+		try {
+			List<Object[]> restViolationRulesList = this.sessionFactory
+					.getCurrentSession()
+					.createCriteria(RestViolationRules.class)
+					.setProjection(
+							Projections.projectionList()
+									.add(Projections.property("id"))
+									.add(Projections.property("ruleName"))
+									.add(Projections.property("description")))
+					.add(Restrictions.ne("deleted", 1))
+					.add(Restrictions.eq("isActive", 1))
+					.addOrder(Order.asc("ruleName")).list();
+			Iterator<Object[]> it = restViolationRulesList.iterator();
+			while (it.hasNext()) {
+				Object[] restViolationRulesObj = (Object[]) it.next();
+				restViolationRulesArray.add(restViolationRulesObj);
+			}
+		} catch (Exception e) {
+			e.printStackTrace();
 		}
 		return restViolationRulesArray;
 	}

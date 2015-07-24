@@ -39,21 +39,25 @@ public class OTLongDayRuleDaoImpl implements OTLongDayRuleDao {
 	public List<Object[]> getOTLongDayRuleComboList() {
 		logger.info("OTLongDayRuleDaoImpl -> getOTLongDayRuleComboList");
 		ArrayList<Object[]> otLongDayRuleArray = new ArrayList<Object[]>();
-		List<Object[]> otLongDayRuleList = this.sessionFactory
-				.getCurrentSession()
-				.createCriteria(OTLongDayRule.class)
-				.setProjection(
-						Projections.projectionList()
-								.add(Projections.property("id"))
-								.add(Projections.property("longDayName"))
-								.add(Projections.property("description")))
-				.add(Restrictions.ne("deleted", 1))
-				.addOrder(Order.asc("longDayName"))
-				.addOrder(Order.asc("description")).list();
-		Iterator<Object[]> it = otLongDayRuleList.iterator();
-		while (it.hasNext()) {
-			Object[] otLongDayRuleObj = (Object[]) it.next();
-			otLongDayRuleArray.add(otLongDayRuleObj);
+		try {
+			List<Object[]> otLongDayRuleList = this.sessionFactory
+					.getCurrentSession()
+					.createCriteria(OTLongDayRule.class)
+					.setProjection(
+							Projections.projectionList()
+									.add(Projections.property("id"))
+									.add(Projections.property("longDayName"))
+									.add(Projections.property("description")))
+					.add(Restrictions.ne("deleted", 1))
+					.addOrder(Order.asc("longDayName"))
+					.addOrder(Order.asc("description")).list();
+			Iterator<Object[]> it = otLongDayRuleList.iterator();
+			while (it.hasNext()) {
+				Object[] otLongDayRuleObj = (Object[]) it.next();
+				otLongDayRuleArray.add(otLongDayRuleObj);
+			}
+		} catch (Exception e) {
+			e.printStackTrace();
 		}
 		return otLongDayRuleArray;
 	}

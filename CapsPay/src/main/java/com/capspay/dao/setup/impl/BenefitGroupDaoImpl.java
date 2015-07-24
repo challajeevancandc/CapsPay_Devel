@@ -51,14 +51,18 @@ public class BenefitGroupDaoImpl implements BenefitGroupDao {
 		Serializable idbenefitGroup = null;
 		Session session = this.sessionFactory.getCurrentSession();
 		logger.info("BenefitGroupDaoImpl -> saveOrUpdateBenefitGroup");
-		// To update/delete BenefitGroup if idbenefitGroup is already exist
-		if (benefitGroup.getId() != null) {
-			logger.info("BenefitGroupDaoImpl -> Update BenefitGroup");
-			session.update(benefitGroup);
-			idbenefitGroup = benefitGroup.getId();
-		} else { // save BenefitGroup in case of new or copy
-			logger.info("BenefitGroupDaoImpl -> save BenefitGroup");
-			idbenefitGroup = session.save(benefitGroup);
+		try {
+			// To update/delete BenefitGroup if idbenefitGroup is already exist
+			if (benefitGroup.getId() != null) {
+				logger.info("BenefitGroupDaoImpl -> Update BenefitGroup");
+				session.update(benefitGroup);
+				idbenefitGroup = benefitGroup.getId();
+			} else { // save BenefitGroup in case of new or copy
+				logger.info("BenefitGroupDaoImpl -> save BenefitGroup");
+				idbenefitGroup = session.save(benefitGroup);
+			}
+		} catch (Exception e) {
+			e.printStackTrace();
 		}
 		Object obj = session.get(BenefitGroup.class, idbenefitGroup);
 		BenefitGroup benefitGroupObj = (BenefitGroup) obj;
@@ -76,26 +80,29 @@ public class BenefitGroupDaoImpl implements BenefitGroupDao {
 	public List<Object[]> getBenefitGroupComboList(String filterParam) {
 		ArrayList<Object[]> benefitGroupArray = new ArrayList<Object[]>();
 		logger.info("BenefitGroupDaoImpl -> getBenefitGroupComboList");
-		List<Object[]> benefitGroupList = this.sessionFactory
-				.getCurrentSession()
-				.createCriteria(BenefitGroup.class)
-				.setProjection(
-						Projections.projectionList()
-								.add(Projections.property("id"))
-								.add(Projections.property("benefitGroup"))
-								.add(Projections.property("description")))
-				.add(Restrictions.ne("deleted", 1))
-				.addOrder(Order.asc("benefitGroup"))
-				.addOrder(Order.asc("description")).list();
-		Iterator<Object[]> it = benefitGroupList.iterator();
-		while (it.hasNext()) {
-			Object[] benefitGroupObj = (Object[]) it.next();
-			benefitGroupArray.add(benefitGroupObj);
+		try {
+			List<Object[]> benefitGroupList = this.sessionFactory
+					.getCurrentSession()
+					.createCriteria(BenefitGroup.class)
+					.setProjection(
+							Projections.projectionList()
+									.add(Projections.property("id"))
+									.add(Projections.property("benefitGroup"))
+									.add(Projections.property("description")))
+					.add(Restrictions.ne("deleted", 1))
+					.addOrder(Order.asc("benefitGroup"))
+					.addOrder(Order.asc("description")).list();
+			Iterator<Object[]> it = benefitGroupList.iterator();
+			while (it.hasNext()) {
+				Object[] benefitGroupObj = (Object[]) it.next();
+				benefitGroupArray.add(benefitGroupObj);
+			}
+		} catch (Exception e) {
+			e.printStackTrace();
 		}
-
 		return benefitGroupArray;
 	}
-	
+
 	public void setSessionFactory(SessionFactory sessionFactory) {
 		this.sessionFactory = sessionFactory;
 	}

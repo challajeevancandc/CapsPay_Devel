@@ -54,20 +54,24 @@ public class NightPremiumDaoImpl implements NightPremiumDao {
 		Serializable idnightPremium = null;
 		Session session = this.sessionFactory.getCurrentSession();
 		logger.info("NightPremiumDaoImpl -> saveOrUpdateNightPremium");
-		// To update/delete NightPremium if idnightPremium is already exist
-		if (nightPremium.getId() != null) {
-			logger.info("NightPremiumDaoImpl -> Update NightPremium");
-			session.update(nightPremium);
-			idnightPremium = nightPremium.getId();
-		} else { // save NightPremium in case of new or copy
-			logger.info("NightPremiumDaoImpl -> save NightPremium");
-			idnightPremium = session.save(nightPremium);
+		try {
+			// To update/delete NightPremium if idnightPremium is already exist
+			if (nightPremium.getId() != null) {
+				logger.info("NightPremiumDaoImpl -> Update NightPremium");
+				session.update(nightPremium);
+				idnightPremium = nightPremium.getId();
+			} else { // save NightPremium in case of new or copy
+				logger.info("NightPremiumDaoImpl -> save NightPremium");
+				idnightPremium = session.save(nightPremium);
+			}
+		} catch (Exception e) {
+			e.printStackTrace();
 		}
 		Object obj = session.get(NightPremium.class, idnightPremium);
 		NightPremium nightPremiumObj = (NightPremium) obj;
 		return nightPremiumObj;
 	}
-	
+
 	/**
 	 * Get NightPremium list for combo
 	 */
@@ -77,20 +81,24 @@ public class NightPremiumDaoImpl implements NightPremiumDao {
 	public List<Object[]> getNightPremiumComboList() {
 		logger.info("NightPremiumDaoImpl -> getNightPremiumComboList");
 		ArrayList<Object[]> nightPremiumArray = new ArrayList<Object[]>();
-		List<Object[]> nightPremiumList = this.sessionFactory
-				.getCurrentSession()
-				.createCriteria(NightPremium.class)
-				.setProjection(
-						Projections.projectionList()
-								.add(Projections.property("id"))
-								.add(Projections.property("npName"))
-								.add(Projections.property("description")))
-				.add(Restrictions.ne("deleted", 1))
-				.addOrder(Order.asc("npName")).list();
-		Iterator<Object[]> it = nightPremiumList.iterator();
-		while (it.hasNext()) {
-			Object[] nightPremiumObj = (Object[]) it.next();
-			nightPremiumArray.add(nightPremiumObj);
+		try {
+			List<Object[]> nightPremiumList = this.sessionFactory
+					.getCurrentSession()
+					.createCriteria(NightPremium.class)
+					.setProjection(
+							Projections.projectionList()
+									.add(Projections.property("id"))
+									.add(Projections.property("npName"))
+									.add(Projections.property("description")))
+					.add(Restrictions.ne("deleted", 1))
+					.addOrder(Order.asc("npName")).list();
+			Iterator<Object[]> it = nightPremiumList.iterator();
+			while (it.hasNext()) {
+				Object[] nightPremiumObj = (Object[]) it.next();
+				nightPremiumArray.add(nightPremiumObj);
+			}
+		} catch (Exception e) {
+			e.printStackTrace();
 		}
 		return nightPremiumArray;
 	}

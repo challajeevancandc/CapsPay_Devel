@@ -111,50 +111,57 @@ public class GLAccountDaoImpl implements GLAccountDao {
 		Serializable idglacct = null;
 		Session session = this.sessionFactory.getCurrentSession();
 		logger.info("GLAccountDaoImpl -> saveOrUpdateGLAccount");
-		// To update/delete GLAccount if idglacct is already exist
-		if (glAccount.getId() != null) {
-			logger.info("GLAccountDaoImpl -> Update GLAccount");
-			session.update(glAccount);
-			idglacct = glAccount.getId();
-		} else { // save GLAccount in case of new or copy
-			logger.info("GLAccountDaoImpl -> save GLAccount");
-			idglacct = session.save(glAccount);
+		try {
+			// To update/delete GLAccount if idglacct is already exist
+			if (glAccount.getId() != null) {
+				logger.info("GLAccountDaoImpl -> Update GLAccount");
+				session.update(glAccount);
+				idglacct = glAccount.getId();
+			} else { // save GLAccount in case of new or copy
+				logger.info("GLAccountDaoImpl -> save GLAccount");
+				idglacct = session.save(glAccount);
+			}
+		} catch (Exception e) {
+			e.printStackTrace();
 		}
 		Object obj = session.get(GLAccount.class, idglacct);
 		GLAccount glAccountObj = (GLAccount) obj;
 		return glAccountObj;
 	}
-	
+
 	/**
 	 * to get the all GLAccount combo list
 	 * 
 	 * @author svangara
 	 */
-	
+
 	@Override
 	@SuppressWarnings("unchecked")
 	public List<Object[]> getGLAccountComboList(String filterParam) {
 		ArrayList<Object[]> glAccountArray = new ArrayList<Object[]>();
 		logger.info("GLAccountDaoImpl -> getGLAccountComboList");
-		ProjectionList projectionList = Projections.projectionList();
-		// projectionList.add(Projections.property("id"));
-		projectionList.add(Projections.property("glAcct"));
-		projectionList.add(Projections.property("description"));
+		try {
+			ProjectionList projectionList = Projections.projectionList();
+			// projectionList.add(Projections.property("id"));
+			projectionList.add(Projections.property("glAcct"));
+			projectionList.add(Projections.property("description"));
 
-		List<Object[]> glAccountList = this.sessionFactory.getCurrentSession()
-				.createCriteria(GLAccount.class)
-				.setProjection(Projections.distinct(projectionList))
-				.add(Restrictions.ne("deleted", 1))
-				.addOrder(Order.asc("glAcct"))
-				.addOrder(Order.asc("description")).setFirstResult(0)
-				.setMaxResults(50).list();
+			List<Object[]> glAccountList = this.sessionFactory
+					.getCurrentSession().createCriteria(GLAccount.class)
+					.setProjection(Projections.distinct(projectionList))
+					.add(Restrictions.ne("deleted", 1))
+					.addOrder(Order.asc("glAcct"))
+					.addOrder(Order.asc("description")).setFirstResult(0)
+					.setMaxResults(50).list();
 
-		Iterator<Object[]> it = glAccountList.iterator();
-		while (it.hasNext()) {
-			Object[] glAccountObj = (Object[]) it.next();
-			glAccountArray.add(glAccountObj);
+			Iterator<Object[]> it = glAccountList.iterator();
+			while (it.hasNext()) {
+				Object[] glAccountObj = (Object[]) it.next();
+				glAccountArray.add(glAccountObj);
+			}
+		} catch (Exception e) {
+			e.printStackTrace();
 		}
-
 		return glAccountArray;
 	}
 

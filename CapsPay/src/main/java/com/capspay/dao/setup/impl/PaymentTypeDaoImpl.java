@@ -108,14 +108,18 @@ public class PaymentTypeDaoImpl implements PaymentTypeDao {
 		Serializable idpayType = null;
 		Session session = this.sessionFactory.getCurrentSession();
 		logger.info("PaymentTypeDaoImpl -> saveOrUpdatePaymentType");
-		// To update/delete PaymentType if idpayType is already exist
-		if (paymentType.getId() != null) {
-			logger.info("PaymentTypeDaoImpl -> Update paymentType");
-			session.update(paymentType);
-			idpayType = paymentType.getId();
-		} else { // save PaymentType in case of new or copy
-			logger.info("PaymentTypeDaoImpl -> save paymentType");
-			idpayType = session.save(paymentType);
+		try {
+			// To update/delete PaymentType if idpayType is already exist
+			if (paymentType.getId() != null) {
+				logger.info("PaymentTypeDaoImpl -> Update paymentType");
+				session.update(paymentType);
+				idpayType = paymentType.getId();
+			} else { // save PaymentType in case of new or copy
+				logger.info("PaymentTypeDaoImpl -> save paymentType");
+				idpayType = session.save(paymentType);
+			}
+		} catch (Exception e) {
+			e.printStackTrace();
 		}
 		Object obj = session.get(PaymentType.class, idpayType);
 		PaymentType paymentTypeObj = (PaymentType) obj;

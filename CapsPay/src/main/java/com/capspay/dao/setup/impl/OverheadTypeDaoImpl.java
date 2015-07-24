@@ -52,14 +52,18 @@ public class OverheadTypeDaoImpl implements OverheadTypeDao {
 		Serializable idoverheadType = null;
 		Session session = this.sessionFactory.getCurrentSession();
 		logger.info("OverheadTypeDaoImpl -> saveOrUpdateOverheadType");
-		// To update/delete OverheadType if idoverheadType is already exist
-		if (overheadType.getId() != null) {
-			logger.info("OverheadTypeDaoImpl -> Update OverheadType");
-			session.update(overheadType);
-			idoverheadType = overheadType.getId();
-		} else { // save OverheadType in case of new or copy
-			logger.info("OverheadTypeDaoImpl -> save OverheadType");
-			idoverheadType = session.save(overheadType);
+		try {
+			// To update/delete OverheadType if idoverheadType is already exist
+			if (overheadType.getId() != null) {
+				logger.info("OverheadTypeDaoImpl -> Update OverheadType");
+				session.update(overheadType);
+				idoverheadType = overheadType.getId();
+			} else { // save OverheadType in case of new or copy
+				logger.info("OverheadTypeDaoImpl -> save OverheadType");
+				idoverheadType = session.save(overheadType);
+			}
+		} catch (Exception e) {
+			e.printStackTrace();
 		}
 		Object obj = session.get(OverheadType.class, idoverheadType);
 		OverheadType overheadTypeObj = (OverheadType) obj;
@@ -78,23 +82,26 @@ public class OverheadTypeDaoImpl implements OverheadTypeDao {
 			String filterParam) {
 		ArrayList<Object[]> overheadTypeArray = new ArrayList<Object[]>();
 		logger.info("OverheadTypeDaoImpl -> getOverheadTypeComboList");
-		List<Object[]> overheadTypeList = this.sessionFactory
-				.getCurrentSession()
-				.createCriteria(OverheadType.class)
-				.setProjection(
-						Projections.projectionList()
-								.add(Projections.property("id"))
-								.add(Projections.property("overheadType"))
-								.add(Projections.property("description")))
-				.add(Restrictions.eq("ideor", ideor))
-				.add(Restrictions.ne("deleted", 1))
-				.addOrder(Order.asc("overheadType")).list();
-		Iterator<Object[]> it = overheadTypeList.iterator();
-		while (it.hasNext()) {
-			Object[] overheadTypeObj = (Object[]) it.next();
-			overheadTypeArray.add(overheadTypeObj);
+		try {
+			List<Object[]> overheadTypeList = this.sessionFactory
+					.getCurrentSession()
+					.createCriteria(OverheadType.class)
+					.setProjection(
+							Projections.projectionList()
+									.add(Projections.property("id"))
+									.add(Projections.property("overheadType"))
+									.add(Projections.property("description")))
+					.add(Restrictions.eq("ideor", ideor))
+					.add(Restrictions.ne("deleted", 1))
+					.addOrder(Order.asc("overheadType")).list();
+			Iterator<Object[]> it = overheadTypeList.iterator();
+			while (it.hasNext()) {
+				Object[] overheadTypeObj = (Object[]) it.next();
+				overheadTypeArray.add(overheadTypeObj);
+			}
+		} catch (Exception e) {
+			e.printStackTrace();
 		}
-
 		return overheadTypeArray;
 	}
 

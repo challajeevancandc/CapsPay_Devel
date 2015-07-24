@@ -47,14 +47,18 @@ public class WcTypeDaoImpl implements WcTypeDao {
 		Serializable idWorkCompdef = null;
 		logger.info("WcTypeDaoImpl -> saveOrUpdateWcType");
 		Session session = this.sessionFactory.getCurrentSession();
-		// To update/delete wctype if id is already exist
-		if (wcType.getId() != null) {
-			logger.info("WcTypeDaoImpl -> update WcType");
-			session.update(wcType);
-			idWorkCompdef = wcType.getId();
-		} else { // save wctype in case of new or copy
-			logger.info("WcTypeDaoImpl -> save WcType");
-			idWorkCompdef = session.save(wcType);
+		try {
+			// To update/delete wctype if id is already exist
+			if (wcType.getId() != null) {
+				logger.info("WcTypeDaoImpl -> update WcType");
+				session.update(wcType);
+				idWorkCompdef = wcType.getId();
+			} else { // save wctype in case of new or copy
+				logger.info("WcTypeDaoImpl -> save WcType");
+				idWorkCompdef = session.save(wcType);
+			}
+		} catch (Exception e) {
+			e.printStackTrace();
 		}
 		Object obj = session.get(WcType.class, idWorkCompdef);
 		WcType wcTypeObj = (WcType) obj;

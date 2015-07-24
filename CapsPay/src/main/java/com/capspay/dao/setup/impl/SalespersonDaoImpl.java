@@ -50,16 +50,20 @@ public class SalespersonDaoImpl implements SalespersonDao {
 		Serializable idSalesperson = null;
 		Session session = this.sessionFactory.getCurrentSession();
 		logger.info("SalespersonDaoImpl -> saveOrUpdateSalesperson");
-		// To update/delete Salesperson if idSalesperson is already exist
-		if (salesperson.getId() != null) {
-			logger.info("SalespersonDaoImpl -> Update Salesperson");
-			session.update(salesperson);
-			idSalesperson = salesperson.getId();
-		} else { // save Salesperson in case of new or copy
-			logger.info("SalespersonDaoImpl -> save Salesperson");
-			Date today = new Date();
-			salesperson.setCreateDatetime(today);
-			idSalesperson = session.save(salesperson);
+		try {
+			// To update/delete Salesperson if idSalesperson is already exist
+			if (salesperson.getId() != null) {
+				logger.info("SalespersonDaoImpl -> Update Salesperson");
+				session.update(salesperson);
+				idSalesperson = salesperson.getId();
+			} else { // save Salesperson in case of new or copy
+				logger.info("SalespersonDaoImpl -> save Salesperson");
+				Date today = new Date();
+				salesperson.setCreateDatetime(today);
+				idSalesperson = session.save(salesperson);
+			}
+		} catch (Exception e) {
+			e.printStackTrace();
 		}
 		Object obj = session.get(Salesperson.class, idSalesperson);
 		Salesperson salespersonObj = (Salesperson) obj;

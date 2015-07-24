@@ -39,21 +39,25 @@ public class ChangeOfDayDaoImpl implements ChangeOfDayDao {
 	public List<Object[]> getChangeOfDayComboList() {
 		logger.info("ChangeOfDayDaoImpl -> getChangeOfDayComboList");
 		ArrayList<Object[]> changeOfDayArray = new ArrayList<Object[]>();
-		List<Object[]> changeOfDayList = this.sessionFactory
-				.getCurrentSession()
-				.createCriteria(ChangeOfDay.class)
-				.setProjection(
-						Projections.projectionList()
-								.add(Projections.property("id"))
-								.add(Projections.property("ruleName"))
-								.add(Projections.property("description")))
-				.add(Restrictions.ne("deleted", 1))
-				.addOrder(Order.asc("ruleName"))
-				.addOrder(Order.asc("description")).list();
-		Iterator<Object[]> it = changeOfDayList.iterator();
-		while (it.hasNext()) {
-			Object[] changeOfDayObj = (Object[]) it.next();
-			changeOfDayArray.add(changeOfDayObj);
+		try {
+			List<Object[]> changeOfDayList = this.sessionFactory
+					.getCurrentSession()
+					.createCriteria(ChangeOfDay.class)
+					.setProjection(
+							Projections.projectionList()
+									.add(Projections.property("id"))
+									.add(Projections.property("ruleName"))
+									.add(Projections.property("description")))
+					.add(Restrictions.ne("deleted", 1))
+					.addOrder(Order.asc("ruleName"))
+					.addOrder(Order.asc("description")).list();
+			Iterator<Object[]> it = changeOfDayList.iterator();
+			while (it.hasNext()) {
+				Object[] changeOfDayObj = (Object[]) it.next();
+				changeOfDayArray.add(changeOfDayObj);
+			}
+		} catch (Exception e) {
+			e.printStackTrace();
 		}
 		return changeOfDayArray;
 	}

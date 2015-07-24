@@ -110,14 +110,18 @@ public class ContractDaoImpl implements ContractDao {
 		Serializable idContract = null;
 		Session session = this.sessionFactory.getCurrentSession();
 		logger.info("ContractDaoImpl -> saveOrUpdateContract");
-		// To update/delete contract if contract id is already exist
-		if (contract.getId() != null) {
-			logger.info("ContractDaoImpl -> Update Contract");
-			session.update(contract);
-			idContract = contract.getId();
-		} else { // save contract in case of new or copy
-			logger.info("ContractDaoImpl -> save Contract");
-			idContract = session.save(contract);
+		try {
+			// To update/delete contract if contract id is already exist
+			if (contract.getId() != null) {
+				logger.info("ContractDaoImpl -> Update Contract");
+				session.update(contract);
+				idContract = contract.getId();
+			} else { // save contract in case of new or copy
+				logger.info("ContractDaoImpl -> save Contract");
+				idContract = session.save(contract);
+			}
+		} catch (Exception e) {
+			e.printStackTrace();
 		}
 		Object obj = session.get(Contract.class, idContract);
 		Contract contractObj = (Contract) obj;
@@ -136,26 +140,32 @@ public class ContractDaoImpl implements ContractDao {
 			String orderByParam1, String orderByParam2) {
 		ArrayList<Object[]> contractArray = new ArrayList<Object[]>();
 		logger.info("ContractDaoImpl -> getContractComboList");
-		List<Object[]> contractList = this.sessionFactory
-				.getCurrentSession()
-				.createCriteria(Contract.class)
-				.setProjection(
-						Projections.projectionList()
-								.add(Projections.property("id"))
-								.add(Projections.property("contractName"))
-								.add(Projections.property("contractType"))
-								.add(Projections.property("isHideDriveTime")))
-				.add(Restrictions.ne(filterByParam, 1))
-				.addOrder(Order.asc(orderByParam1))
-				.addOrder(Order.asc(orderByParam2)).list();
-		Iterator<Object[]>  it = contractList.iterator();
-		while (it.hasNext()) {
-			Object[] contractObj = (Object[]) it.next();
-			contractArray.add(contractObj);
+		try {
+			List<Object[]> contractList = this.sessionFactory
+					.getCurrentSession()
+					.createCriteria(Contract.class)
+					.setProjection(
+							Projections
+									.projectionList()
+									.add(Projections.property("id"))
+									.add(Projections.property("contractName"))
+									.add(Projections.property("contractType"))
+									.add(Projections
+											.property("isHideDriveTime")))
+					.add(Restrictions.ne(filterByParam, 1))
+					.addOrder(Order.asc(orderByParam1))
+					.addOrder(Order.asc(orderByParam2)).list();
+			Iterator<Object[]> it = contractList.iterator();
+			while (it.hasNext()) {
+				Object[] contractObj = (Object[]) it.next();
+				contractArray.add(contractObj);
+			}
+		} catch (Exception e) {
+			e.printStackTrace();
 		}
 		return contractArray;
 	}
-	
+
 	public void setSessionFactory(SessionFactory sessionFactory) {
 		this.sessionFactory = sessionFactory;
 	}

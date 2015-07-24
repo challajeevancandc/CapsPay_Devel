@@ -48,14 +48,18 @@ public class DiskFormatDaoImpl implements DiskFormatDao {
 		Serializable idDiskformat = null;
 		Session session = this.sessionFactory.getCurrentSession();
 		logger.info("DiskFormatDaoImpl -> saveOrUpdateDiskFormat");
-		// To update/delete DiskFormat if idDiskFormat is already exist
-		if (diskFormat.getId() != null) {
-			logger.info("DiskFormatDaoImpl -> Update DiskFormat");
-			session.update(diskFormat);
-			idDiskformat = diskFormat.getId();
-		} else { // save DiskFormat in case of new or copy
-			logger.info("DiskFormatDaoImpl -> save DiskFormat");
-			idDiskformat = session.save(diskFormat);
+		try {
+			// To update/delete DiskFormat if idDiskFormat is already exist
+			if (diskFormat.getId() != null) {
+				logger.info("DiskFormatDaoImpl -> Update DiskFormat");
+				session.update(diskFormat);
+				idDiskformat = diskFormat.getId();
+			} else { // save DiskFormat in case of new or copy
+				logger.info("DiskFormatDaoImpl -> save DiskFormat");
+				idDiskformat = session.save(diskFormat);
+			}
+		} catch (Exception e) {
+			e.printStackTrace();
 		}
 		Object obj = session.get(DiskFormat.class, idDiskformat);
 		DiskFormat diskFormatObj = (DiskFormat) obj;

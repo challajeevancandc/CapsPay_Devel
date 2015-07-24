@@ -52,14 +52,18 @@ public class WcGroupDaoImpl implements WcGroupDao {
 		Serializable idwcGroup = null;
 		Session session = this.sessionFactory.getCurrentSession();
 		logger.info("WcGroupDaoImpl -> saveOrUpdateWcGroup");
-		// To update/delete WcGroup if idwcGroup is already exist
-		if (wcGroup.getId() != null) {
-			logger.info("WcGroupDaoImpl -> Update WcGroup");
-			session.update(wcGroup);
-			idwcGroup = wcGroup.getId();
-		} else { // save WcGroup in case of new or copy
-			logger.info("WcGroupDaoImpl -> save WcGroup");
-			idwcGroup = session.save(wcGroup);
+		try {
+			// To update/delete WcGroup if idwcGroup is already exist
+			if (wcGroup.getId() != null) {
+				logger.info("WcGroupDaoImpl -> Update WcGroup");
+				session.update(wcGroup);
+				idwcGroup = wcGroup.getId();
+			} else { // save WcGroup in case of new or copy
+				logger.info("WcGroupDaoImpl -> save WcGroup");
+				idwcGroup = session.save(wcGroup);
+			}
+		} catch (Exception e) {
+			e.printStackTrace();
 		}
 		Object obj = session.get(WcGroup.class, idwcGroup);
 		WcGroup wcGroupObj = (WcGroup) obj;
@@ -77,23 +81,26 @@ public class WcGroupDaoImpl implements WcGroupDao {
 	public List<Object[]> getWcGroupComboList(String filterParam) {
 		ArrayList<Object[]> wcGroupArray = new ArrayList<Object[]>();
 		logger.info("WcGroupDaoImpl -> getWcGroupComboList");
-		List<Object[]> wcGroupList = this.sessionFactory
-				.getCurrentSession()
-				.createCriteria(WcGroup.class)
-				.setProjection(
-						Projections.projectionList()
-								.add(Projections.property("id"))
-								.add(Projections.property("wcGroup"))
-								.add(Projections.property("description"))
-								.add(Projections.property("isExcludeCorp")))
-				.add(Restrictions.ne("deleted", 1))
-				.addOrder(Order.asc("wcGroup")).list();
-		Iterator<Object[]> it = wcGroupList.iterator();
-		while (it.hasNext()) {
-			Object[] wcGroupObj = (Object[]) it.next();
-			wcGroupArray.add(wcGroupObj);
+		try {
+			List<Object[]> wcGroupList = this.sessionFactory
+					.getCurrentSession()
+					.createCriteria(WcGroup.class)
+					.setProjection(
+							Projections.projectionList()
+									.add(Projections.property("id"))
+									.add(Projections.property("wcGroup"))
+									.add(Projections.property("description"))
+									.add(Projections.property("isExcludeCorp")))
+					.add(Restrictions.ne("deleted", 1))
+					.addOrder(Order.asc("wcGroup")).list();
+			Iterator<Object[]> it = wcGroupList.iterator();
+			while (it.hasNext()) {
+				Object[] wcGroupObj = (Object[]) it.next();
+				wcGroupArray.add(wcGroupObj);
+			}
+		} catch (Exception e) {
+			e.printStackTrace();
 		}
-
 		return wcGroupArray;
 	}
 

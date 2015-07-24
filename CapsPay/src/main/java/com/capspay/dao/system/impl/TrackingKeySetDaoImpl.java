@@ -48,15 +48,19 @@ public class TrackingKeySetDaoImpl implements TrackingKeySetDao {
 		Serializable idtrackingKeySet = null;
 		logger.info("TrackingKeySetDaoImpl -> saveOrUpdateTrackingKeySet");
 		Session session = this.sessionFactory.getCurrentSession();
-		// To update/delete tracking key set if idtrackingKeySet is already
-		// exist
-		if (trackingKeySet.getId() != null) {
-			logger.info("TrackingKeySetDaoImpl -> Update TrackingKeySet");
-			session.update(trackingKeySet);
-			idtrackingKeySet = trackingKeySet.getId();
-		} else { // save tracking Key Set in case of new or copy
-			logger.info("TrackingKeySetDaoImpl -> save TrackingKeySet");
-			idtrackingKeySet = session.save(trackingKeySet);
+		try {
+			// To update/delete tracking key set if idtrackingKeySet is already
+			// exist
+			if (trackingKeySet.getId() != null) {
+				logger.info("TrackingKeySetDaoImpl -> Update TrackingKeySet");
+				session.update(trackingKeySet);
+				idtrackingKeySet = trackingKeySet.getId();
+			} else { // save tracking Key Set in case of new or copy
+				logger.info("TrackingKeySetDaoImpl -> save TrackingKeySet");
+				idtrackingKeySet = session.save(trackingKeySet);
+			}
+		} catch (Exception e) {
+			e.printStackTrace();
 		}
 		Object obj = session.get(TrackingKeySet.class, idtrackingKeySet);
 		TrackingKeySet trackingKeySetObj = (TrackingKeySet) obj;

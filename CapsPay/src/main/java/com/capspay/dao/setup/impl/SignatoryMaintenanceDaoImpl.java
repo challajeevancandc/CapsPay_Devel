@@ -48,16 +48,20 @@ public class SignatoryMaintenanceDaoImpl implements SignatoryMaintenanceDao {
 		Serializable idsignatory = null;
 		Session session = this.sessionFactory.getCurrentSession();
 		logger.info("SignatoryMaintenanceDaoImpl -> saveOrUpdateSignatoryMaintenance");
-		// To update/delete signatory if idsignatory is already exist
-		if (signatoryMaintenance.getId() != null) {
-			logger.info("SignatoryMaintenanceDaoImpl -> Update SignatoryMaintenance");
-			session.update(signatoryMaintenance);
-			idsignatory = signatoryMaintenance.getId();
-		} else { // save signatory in case of new or copy
-			logger.info("SignatoryMaintenanceDaoImpl -> save SignatoryMaintenance");
-			Date today = new Date();
-			signatoryMaintenance.setCreateDatetime(today);
-			idsignatory = session.save(signatoryMaintenance);
+		try {
+			// To update/delete signatory if idsignatory is already exist
+			if (signatoryMaintenance.getId() != null) {
+				logger.info("SignatoryMaintenanceDaoImpl -> Update SignatoryMaintenance");
+				session.update(signatoryMaintenance);
+				idsignatory = signatoryMaintenance.getId();
+			} else { // save signatory in case of new or copy
+				logger.info("SignatoryMaintenanceDaoImpl -> save SignatoryMaintenance");
+				Date today = new Date();
+				signatoryMaintenance.setCreateDatetime(today);
+				idsignatory = session.save(signatoryMaintenance);
+			}
+		} catch (Exception e) {
+			e.printStackTrace();
 		}
 		Object obj = session.get(SignatoryMaintenance.class, idsignatory);
 		SignatoryMaintenance signatoryMaintenanceObj = (SignatoryMaintenance) obj;

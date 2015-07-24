@@ -50,20 +50,25 @@ public class HireLocationDaoImpl implements HireLocationDao {
 		Serializable idHireLocation = null;
 		logger.info("HireLocationDaoImpl -> saveOrUpdateHireLocation");
 		Session session = this.sessionFactory.getCurrentSession();
-		// To update/delete hire location if hirelocation id is already exist
-		if (hireLocation.getId() != null) {
-			logger.info("HireLocationDaoImpl -> Update HireLocation");
-			session.update(hireLocation);
-			idHireLocation = hireLocation.getId();
-		} else { // save hire location in case of new or copy
-			logger.info("HireLocationDaoImpl -> save HireLocation");
-			idHireLocation = session.save(hireLocation);
+		try {
+			// To update/delete hire location if hirelocation id is already
+			// exist
+			if (hireLocation.getId() != null) {
+				logger.info("HireLocationDaoImpl -> Update HireLocation");
+				session.update(hireLocation);
+				idHireLocation = hireLocation.getId();
+			} else { // save hire location in case of new or copy
+				logger.info("HireLocationDaoImpl -> save HireLocation");
+				idHireLocation = session.save(hireLocation);
+			}
+		} catch (Exception e) {
+			e.printStackTrace();
 		}
 		Object obj = session.get(HireLocation.class, idHireLocation);
 		HireLocation hireLocationObj = (HireLocation) obj;
 		return hireLocationObj;
 	}
-	
+
 	/**
 	 * to get the all hire location list
 	 * 
@@ -74,21 +79,29 @@ public class HireLocationDaoImpl implements HireLocationDao {
 	@SuppressWarnings("unchecked")
 	public List<Object[]> getHireLocationComboList(String filterParam) {
 		ArrayList<Object[]> hireLocationArray = new ArrayList<Object[]>();
-		List<Object[]> hireLocationList = this.sessionFactory
-				.getCurrentSession()
-				.createCriteria(HireLocation.class)
-				.setProjection(
-						Projections.projectionList()
-								.add(Projections.property("id"))
-								.add(Projections.property("hireLocationCode"))
-								.add(Projections.property("hireLocationName")))
-				.add(Restrictions.ne("deleted", 1))
-				.addOrder(Order.asc("hireLocationName"))
-				.addOrder(Order.asc("hireLocationCode")).list();
-		Iterator<Object[]> it = hireLocationList.iterator();
-		while (it.hasNext()) {
-			Object[] hireLocationObj = (Object[]) it.next();
-			hireLocationArray.add(hireLocationObj);
+		logger.info("HireLocationDaoImpl -> getHireLocationComboList");
+		try {
+			List<Object[]> hireLocationList = this.sessionFactory
+					.getCurrentSession()
+					.createCriteria(HireLocation.class)
+					.setProjection(
+							Projections
+									.projectionList()
+									.add(Projections.property("id"))
+									.add(Projections
+											.property("hireLocationCode"))
+									.add(Projections
+											.property("hireLocationName")))
+					.add(Restrictions.ne("deleted", 1))
+					.addOrder(Order.asc("hireLocationName"))
+					.addOrder(Order.asc("hireLocationCode")).list();
+			Iterator<Object[]> it = hireLocationList.iterator();
+			while (it.hasNext()) {
+				Object[] hireLocationObj = (Object[]) it.next();
+				hireLocationArray.add(hireLocationObj);
+			}
+		} catch (Exception e) {
+			e.printStackTrace();
 		}
 		return hireLocationArray;
 	}

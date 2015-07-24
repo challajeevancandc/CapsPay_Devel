@@ -52,21 +52,25 @@ public class LocationDaoImpl implements LocationDao {
 		Serializable idLocation = null;
 		logger.info("LocationDaoImpl -> saveOrUpdateLocation");
 		Session session = this.sessionFactory.getCurrentSession();
-		// To update/delete Location if idLocation is already
-		// exist
-		if (location.getId() != null) {
-			logger.info("LocationDaoImpl -> Update Location");
-			session.update(location);
-			idLocation = location.getId();
-		} else { // save Location in case of new or copy
-			logger.info("LocationDaoImpl -> save Location");
-			idLocation = session.save(location);
+		try {
+			// To update/delete Location if idLocation is already
+			// exist
+			if (location.getId() != null) {
+				logger.info("LocationDaoImpl -> Update Location");
+				session.update(location);
+				idLocation = location.getId();
+			} else { // save Location in case of new or copy
+				logger.info("LocationDaoImpl -> save Location");
+				idLocation = session.save(location);
+			}
+		} catch (Exception e) {
+			e.printStackTrace();
 		}
 		Object obj = session.get(Location.class, idLocation);
 		Location locationObj = (Location) obj;
 		return locationObj;
 	}
-	
+
 	/**
 	 * to get the all Location Combo list
 	 * 
@@ -78,23 +82,26 @@ public class LocationDaoImpl implements LocationDao {
 	public List<Object[]> getLocationComboList(String filterParam) {
 		ArrayList<Object[]> arrayLocation = new ArrayList<Object[]>();
 		logger.info("LocationDaoImpl -> getLocationComboList");
-		List<Object[]> locationList = this.sessionFactory
-				.getCurrentSession()
-				.createCriteria(Location.class)
-				.setProjection(
-						Projections.projectionList()
-								.add(Projections.property("id"))
-								.add(Projections.property("locCode"))
-								.add(Projections.property("locName")))
-				.add(Restrictions.ne("deleted", 1))
-				.addOrder(Order.asc("locCode")).addOrder(Order.asc("locName"))
-				.list();
-		Iterator<Object[]> it = locationList.iterator();
-		while (it.hasNext()) {
-			Object[] locationObj = (Object[]) it.next();
-			arrayLocation.add(locationObj);
+		try {
+			List<Object[]> locationList = this.sessionFactory
+					.getCurrentSession()
+					.createCriteria(Location.class)
+					.setProjection(
+							Projections.projectionList()
+									.add(Projections.property("id"))
+									.add(Projections.property("locCode"))
+									.add(Projections.property("locName")))
+					.add(Restrictions.ne("deleted", 1))
+					.addOrder(Order.asc("locCode"))
+					.addOrder(Order.asc("locName")).list();
+			Iterator<Object[]> it = locationList.iterator();
+			while (it.hasNext()) {
+				Object[] locationObj = (Object[]) it.next();
+				arrayLocation.add(locationObj);
+			}
+		} catch (Exception e) {
+			e.printStackTrace();
 		}
-
 		return arrayLocation;
 	}
 

@@ -16,7 +16,6 @@ import org.springframework.stereotype.Repository;
 import com.capspay.dao.rules.ConsecDayRulesDao;
 import com.capspay.model.rules.ConsecDayRules;
 
-
 /**
  * DB layer for hg_consec_day_rule(ConsecDayRules) table
  * 
@@ -40,21 +39,27 @@ public class ConsecDayRulesDaoImpl implements ConsecDayRulesDao {
 	public List<Object[]> getConsecDayRulesComboList() {
 		logger.info("ConsecDayRulesDaoImpl -> getConsecDayRulesComboList");
 		ArrayList<Object[]> consecDayRulesArray = new ArrayList<Object[]>();
-		List<Object[]> consecDayRulesList = this.sessionFactory
-				.getCurrentSession()
-				.createCriteria(ConsecDayRules.class)
-				.setProjection(
-						Projections.projectionList()
-								.add(Projections.property("id"))
-								.add(Projections.property("ruleName"))
-								.add(Projections.property("description"))
-								.add(Projections.property("any2IdleDaysBreakWk")))
-				.add(Restrictions.ne("deleted", 1))
-				.addOrder(Order.asc("ruleName")).list();
-		Iterator<Object[]> it = consecDayRulesList.iterator();
-		while (it.hasNext()) {
-			Object[] consecDayRulesObj = (Object[]) it.next();
-			consecDayRulesArray.add(consecDayRulesObj);
+		try {
+			List<Object[]> consecDayRulesList = this.sessionFactory
+					.getCurrentSession()
+					.createCriteria(ConsecDayRules.class)
+					.setProjection(
+							Projections
+									.projectionList()
+									.add(Projections.property("id"))
+									.add(Projections.property("ruleName"))
+									.add(Projections.property("description"))
+									.add(Projections
+											.property("any2IdleDaysBreakWk")))
+					.add(Restrictions.ne("deleted", 1))
+					.addOrder(Order.asc("ruleName")).list();
+			Iterator<Object[]> it = consecDayRulesList.iterator();
+			while (it.hasNext()) {
+				Object[] consecDayRulesObj = (Object[]) it.next();
+				consecDayRulesArray.add(consecDayRulesObj);
+			}
+		} catch (Exception e) {
+			e.printStackTrace();
 		}
 		return consecDayRulesArray;
 	}

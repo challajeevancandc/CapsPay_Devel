@@ -56,16 +56,20 @@ public class EorSUIDaoImpl implements EorSUIDao {
 		Serializable ideorSui = null;
 		Session session = this.sessionFactory.getCurrentSession();
 		logger.info("EorSUIDaoImpl -> saveOrUpdateEorSUI");
-		// To update/delete EorSUI if ideorSui is already exist
-		if (eorSUI.getId() != null) {
-			logger.info("EorSUIDaoImpl -> Update EorSUI");
-			session.update(eorSUI);
-			ideorSui = eorSUI.getId();
-		} else { // save EorSUI in case of new or copy
-			logger.info("EorSUIDaoImpl -> save EorSUI");
-			Date today = new Date();
-			eorSUI.setCreateDatetime(today);
-			ideorSui = session.save(eorSUI);
+		try {
+			// To update/delete EorSUI if ideorSui is already exist
+			if (eorSUI.getId() != null) {
+				logger.info("EorSUIDaoImpl -> Update EorSUI");
+				session.update(eorSUI);
+				ideorSui = eorSUI.getId();
+			} else { // save EorSUI in case of new or copy
+				logger.info("EorSUIDaoImpl -> save EorSUI");
+				Date today = new Date();
+				eorSUI.setCreateDatetime(today);
+				ideorSui = session.save(eorSUI);
+			}
+		} catch (Exception e) {
+			e.printStackTrace();
 		}
 		Object obj = session.get(EorSUI.class, ideorSui);
 		EorSUI eorSUIObj = (EorSUI) obj;
@@ -77,28 +81,32 @@ public class EorSUIDaoImpl implements EorSUIDao {
 	 * 
 	 * @author svangara
 	 */
-	
+
 	@Override
 	@SuppressWarnings("unchecked")
 	public List<Object[]> getYearComboList(Long ideor, String filterParam) {
 		ArrayList<Object[]> yearArray = new ArrayList<Object[]>();
-		ProjectionList projectionList = Projections.projectionList();
-		projectionList.add(Projections.property("year"));
-		projectionList.add(Projections.property("deleted"));
+		logger.info("EorSUIDaoImpl -> getYearComboList");
+		try {
+			ProjectionList projectionList = Projections.projectionList();
+			projectionList.add(Projections.property("year"));
+			projectionList.add(Projections.property("deleted"));
 
-		List<Object[]> yearList = this.sessionFactory.getCurrentSession()
-				.createCriteria(EorSUI.class)
-				.setProjection(Projections.distinct(projectionList))
-				.add(Restrictions.ne("deleted", 1))
-				.add(Restrictions.eq("ideor", ideor))
-				.addOrder(Order.asc("year")).list();
+			List<Object[]> yearList = this.sessionFactory.getCurrentSession()
+					.createCriteria(EorSUI.class)
+					.setProjection(Projections.distinct(projectionList))
+					.add(Restrictions.ne("deleted", 1))
+					.add(Restrictions.eq("ideor", ideor))
+					.addOrder(Order.asc("year")).list();
 
-		Iterator<Object[]> it = yearList.iterator();
-		while (it.hasNext()) {
-			Object[] yearObj = (Object[]) it.next();
-			yearArray.add(yearObj);
+			Iterator<Object[]> it = yearList.iterator();
+			while (it.hasNext()) {
+				Object[] yearObj = (Object[]) it.next();
+				yearArray.add(yearObj);
+			}
+		} catch (Exception e) {
+			e.printStackTrace();
 		}
-
 		return yearArray;
 	}
 

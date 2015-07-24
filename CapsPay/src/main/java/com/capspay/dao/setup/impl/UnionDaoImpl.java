@@ -51,14 +51,18 @@ public class UnionDaoImpl implements UnionDao {
 		Serializable idunionlocal = null;
 		Session session = this.sessionFactory.getCurrentSession();
 		logger.info("UnionDaoImpl -> saveOrUpdateUnion");
-		// To update/delete Unions if idunionlocal is already exist
-		if (union.getId() != null) {
-			logger.info("UnionDaoImpl -> Update Union");
-			session.update(union);
-			idunionlocal = union.getId();
-		} else { // save Unions in case of new or copy
-			logger.info("UnionDaoImpl -> save Union");
-			idunionlocal = session.save(union);
+		try {
+			// To update/delete Unions if idunionlocal is already exist
+			if (union.getId() != null) {
+				logger.info("UnionDaoImpl -> Update Union");
+				session.update(union);
+				idunionlocal = union.getId();
+			} else { // save Unions in case of new or copy
+				logger.info("UnionDaoImpl -> save Union");
+				idunionlocal = session.save(union);
+			}
+		} catch (Exception e) {
+			e.printStackTrace();
 		}
 		Object obj = session.get(Union.class, idunionlocal);
 		Union unionObj = (Union) obj;
@@ -76,23 +80,26 @@ public class UnionDaoImpl implements UnionDao {
 	public List<Object[]> getUnionComboList(String filterParam) {
 		ArrayList<Object[]> unionArray = new ArrayList<Object[]>();
 		logger.info("UnionDaoImpl -> getUnionComboList");
-		List<Object[]> unionList = this.sessionFactory
-				.getCurrentSession()
-				.createCriteria(Union.class)
-				.setProjection(
-						Projections.projectionList()
-								.add(Projections.property("id"))
-								.add(Projections.property("unionId"))
-								.add(Projections.property("description"))
-								.add(Projections.property("parentUnion")))
-				.add(Restrictions.ne("deleted", 1))
-				.addOrder(Order.asc("unionId")).list();
-		Iterator<Object[]> it = unionList.iterator();
-		while (it.hasNext()) {
-			Object[] unionObj = (Object[]) it.next();
-			unionArray.add(unionObj);
+		try {
+			List<Object[]> unionList = this.sessionFactory
+					.getCurrentSession()
+					.createCriteria(Union.class)
+					.setProjection(
+							Projections.projectionList()
+									.add(Projections.property("id"))
+									.add(Projections.property("unionId"))
+									.add(Projections.property("description"))
+									.add(Projections.property("parentUnion")))
+					.add(Restrictions.ne("deleted", 1))
+					.addOrder(Order.asc("unionId")).list();
+			Iterator<Object[]> it = unionList.iterator();
+			while (it.hasNext()) {
+				Object[] unionObj = (Object[]) it.next();
+				unionArray.add(unionObj);
+			}
+		} catch (Exception e) {
+			e.printStackTrace();
 		}
-
 		return unionArray;
 	}
 

@@ -55,14 +55,18 @@ public class FringeTypeDaoImpl implements FringeTypeDao {
 		Serializable idfrFringeType = null;
 		Session session = this.sessionFactory.getCurrentSession();
 		logger.info("FringeTypeDaoImpl -> saveOrUpdateFringeType");
-		// To update/delete FringeType if idfrFringeType is already exist
-		if (fringeType.getId() != null) {
-			logger.info("FringeTypeDaoImpl -> Update FringeType");
-			session.update(fringeType);
-			idfrFringeType = fringeType.getId();
-		} else { // save FringeType in case of new or copy
-			logger.info("FringeTypeDaoImpl -> save FringeType");
-			idfrFringeType = session.save(fringeType);
+		try {
+			// To update/delete FringeType if idfrFringeType is already exist
+			if (fringeType.getId() != null) {
+				logger.info("FringeTypeDaoImpl -> Update FringeType");
+				session.update(fringeType);
+				idfrFringeType = fringeType.getId();
+			} else { // save FringeType in case of new or copy
+				logger.info("FringeTypeDaoImpl -> save FringeType");
+				idfrFringeType = session.save(fringeType);
+			}
+		} catch (Exception e) {
+			e.printStackTrace();
 		}
 		Object obj = session.get(FringeType.class, idfrFringeType);
 		FringeType fringeTypeObj = (FringeType) obj;
@@ -78,21 +82,25 @@ public class FringeTypeDaoImpl implements FringeTypeDao {
 	public List<Object[]> getFringeTypeComboList() {
 		logger.info("FringeTypeDaoImpl -> getFringeTypeComboList");
 		ArrayList<Object[]> fringeTypeArray = new ArrayList<Object[]>();
-		List<Object[]> fringeTypeList = this.sessionFactory
-				.getCurrentSession()
-				.createCriteria(FringeType.class)
-				.setProjection(
-						Projections.projectionList()
-								.add(Projections.property("id"))
-								.add(Projections.property("fringeType"))
-								.add(Projections.property("fringeSubType")))
-				.add(Restrictions.ne("deleted", 1))
-				.addOrder(Order.asc("fringeType"))
-				.addOrder(Order.asc("fringeSubType")).list();
-		Iterator<Object[]> it = fringeTypeList.iterator();
-		while (it.hasNext()) {
-			Object[] fringeTypeObj = (Object[]) it.next();
-			fringeTypeArray.add(fringeTypeObj);
+		try {
+			List<Object[]> fringeTypeList = this.sessionFactory
+					.getCurrentSession()
+					.createCriteria(FringeType.class)
+					.setProjection(
+							Projections.projectionList()
+									.add(Projections.property("id"))
+									.add(Projections.property("fringeType"))
+									.add(Projections.property("fringeSubType")))
+					.add(Restrictions.ne("deleted", 1))
+					.addOrder(Order.asc("fringeType"))
+					.addOrder(Order.asc("fringeSubType")).list();
+			Iterator<Object[]> it = fringeTypeList.iterator();
+			while (it.hasNext()) {
+				Object[] fringeTypeObj = (Object[]) it.next();
+				fringeTypeArray.add(fringeTypeObj);
+			}
+		} catch (Exception e) {
+			e.printStackTrace();
 		}
 		return fringeTypeArray;
 	}

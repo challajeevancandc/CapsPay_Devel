@@ -41,15 +41,20 @@ public class ContractWorkLocationDaoImpl implements ContractWorkLocationDao {
 		Serializable idContractWorkLocation = null;
 		Session session = this.sessionFactory.getCurrentSession();
 		logger.info("ContractWorkLocationDaoImpl -> saveOrUpdateContractWorkLocation");
-		// To update/delete contract work location if contractworklocation id is
-		// already exist
-		if (contractWorkLocation.getId() != null) {
-			logger.info("ContractWorkLocationDaoImpl -> Update ContractWorkLocation");
-			session.update(contractWorkLocation);
-			idContractWorkLocation = contractWorkLocation.getId();
-		} else { // save contract in case of new or copy
-			logger.info("ContractWorkLocationDaoImpl -> save ContractWorkLocation");
-			idContractWorkLocation = session.save(contractWorkLocation);
+		try {
+			// To update/delete contract work location if contractworklocation
+			// id is
+			// already exist
+			if (contractWorkLocation.getId() != null) {
+				logger.info("ContractWorkLocationDaoImpl -> Update ContractWorkLocation");
+				session.update(contractWorkLocation);
+				idContractWorkLocation = contractWorkLocation.getId();
+			} else { // save contract in case of new or copy
+				logger.info("ContractWorkLocationDaoImpl -> save ContractWorkLocation");
+				idContractWorkLocation = session.save(contractWorkLocation);
+			}
+		} catch (Exception e) {
+			e.printStackTrace();
 		}
 		Object obj = session.get(ContractWorkLocation.class,
 				idContractWorkLocation);

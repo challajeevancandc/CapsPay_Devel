@@ -44,22 +44,25 @@ public class WorkStatusDaoImpl implements WorkStatusDao {
 			String filterParam) {
 		ArrayList<Object[]> workStatusArray = new ArrayList<Object[]>();
 		logger.info("WorkStatusDaoImpl -> getWorkStatusComboListByDistinctStatus");
-		ProjectionList projectionList = Projections.projectionList();
-		// projectionList.add(Projections.property("id"));
-		projectionList.add(Projections.property("workStatusDesc"));
-		projectionList.add(Projections.property("workStatus"));
+		try {
+			ProjectionList projectionList = Projections.projectionList();
+			// projectionList.add(Projections.property("id"));
+			projectionList.add(Projections.property("workStatusDesc"));
+			projectionList.add(Projections.property("workStatus"));
 
-		List<Object[]> workStatusList = this.sessionFactory.getCurrentSession()
-				.createCriteria(WorkStatus.class)
-				.setProjection(Projections.distinct(projectionList))
-				.add(Restrictions.ne("deleted", 1))
-				.addOrder(Order.asc("workStatusDesc")).list();
-		Iterator<Object[]> it = workStatusList.iterator();
-		while (it.hasNext()) {
-			Object[] workStatusObj = (Object[]) it.next();
-			workStatusArray.add(workStatusObj);
+			List<Object[]> workStatusList = this.sessionFactory
+					.getCurrentSession().createCriteria(WorkStatus.class)
+					.setProjection(Projections.distinct(projectionList))
+					.add(Restrictions.ne("deleted", 1))
+					.addOrder(Order.asc("workStatusDesc")).list();
+			Iterator<Object[]> it = workStatusList.iterator();
+			while (it.hasNext()) {
+				Object[] workStatusObj = (Object[]) it.next();
+				workStatusArray.add(workStatusObj);
+			}
+		} catch (Exception e) {
+			e.printStackTrace();
 		}
-
 		return workStatusArray;
 	}
 

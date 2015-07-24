@@ -32,18 +32,22 @@ public class CommonDaoImpl implements CommonDao {
 	@SuppressWarnings("unchecked")
 	public List<Object[]> getCountryList(String filterParam) {
 		ArrayList<Object[]> countryArray = new ArrayList<Object[]>();
-		List<Object[]> countryList = this.sessionFactory
-				.getCurrentSession()
-				.createCriteria(Country.class)
-				.setProjection(
-						Projections.projectionList()
-								.add(Projections.property("id"))
-								.add(Projections.property("iso"))
-								.add(Projections.property("name"))).list();
-		Iterator<Object[]> it = countryList.iterator();
-		while (it.hasNext()) {
-			Object[] countryObj = (Object[]) it.next();
-			countryArray.add(countryObj);
+		try {
+			List<Object[]> countryList = this.sessionFactory
+					.getCurrentSession()
+					.createCriteria(Country.class)
+					.setProjection(
+							Projections.projectionList()
+									.add(Projections.property("id"))
+									.add(Projections.property("iso"))
+									.add(Projections.property("name"))).list();
+			Iterator<Object[]> it = countryList.iterator();
+			while (it.hasNext()) {
+				Object[] countryObj = (Object[]) it.next();
+				countryArray.add(countryObj);
+			}
+		} catch (Exception e) {
+			e.printStackTrace();
 		}
 		return countryArray;
 	}
@@ -58,18 +62,22 @@ public class CommonDaoImpl implements CommonDao {
 	@SuppressWarnings("unchecked")
 	public List<Object[]> getStateList(String filterParam) {
 		ArrayList<Object[]> stateArray = new ArrayList<Object[]>();
-		List<Object[]> stateList = this.sessionFactory
-				.getCurrentSession()
-				.createCriteria(State.class)
-				.setProjection(
-						Projections.projectionList()
-								.add(Projections.property("id"))
-								.add(Projections.property("state"))
-								.add(Projections.property("name"))).list();
-		Iterator<Object[]> it = stateList.iterator();
-		while (it.hasNext()) {
-			Object[] stateObj = (Object[]) it.next();
-			stateArray.add(stateObj);
+		try {
+			List<Object[]> stateList = this.sessionFactory
+					.getCurrentSession()
+					.createCriteria(State.class)
+					.setProjection(
+							Projections.projectionList()
+									.add(Projections.property("id"))
+									.add(Projections.property("state"))
+									.add(Projections.property("name"))).list();
+			Iterator<Object[]> it = stateList.iterator();
+			while (it.hasNext()) {
+				Object[] stateObj = (Object[]) it.next();
+				stateArray.add(stateObj);
+			}
+		} catch (Exception e) {
+			e.printStackTrace();
 		}
 		return stateArray;
 	}
@@ -84,24 +92,27 @@ public class CommonDaoImpl implements CommonDao {
 	@SuppressWarnings("unchecked")
 	public List<Object[]> getDeductionClassList(String filterParam) {
 		ArrayList<Object[]> deductionClassArray = new ArrayList<Object[]>();
-		List<Object[]> deductionClassList = this.sessionFactory
-				.getCurrentSession()
-				.createCriteria(DeductionClass.class)
-				.setProjection(
-						Projections.projectionList()
-								.add(Projections.property("id"))
-								.add(Projections.property("symmetryTaxId"))
-								.add(Projections.property("description")))
-				.add(Restrictions.ne("deleted", 1))
-				.addOrder(Order.asc("description"))
-				.addOrder(Order.asc("symmetryTaxId")).addOrder(Order.asc("id"))
-				.list();
-		Iterator<Object[]> it = deductionClassList.iterator();
-		while (it.hasNext()) {
-			Object[] deductionClassObj = (Object[]) it.next();
-			deductionClassArray.add(deductionClassObj);
+		try {
+			List<Object[]> deductionClassList = this.sessionFactory
+					.getCurrentSession()
+					.createCriteria(DeductionClass.class)
+					.setProjection(
+							Projections.projectionList()
+									.add(Projections.property("id"))
+									.add(Projections.property("symmetryTaxId"))
+									.add(Projections.property("description")))
+					.add(Restrictions.ne("deleted", 1))
+					.addOrder(Order.asc("description"))
+					.addOrder(Order.asc("symmetryTaxId"))
+					.addOrder(Order.asc("id")).list();
+			Iterator<Object[]> it = deductionClassList.iterator();
+			while (it.hasNext()) {
+				Object[] deductionClassObj = (Object[]) it.next();
+				deductionClassArray.add(deductionClassObj);
+			}
+		} catch (Exception e) {
+			e.printStackTrace();
 		}
-
 		return deductionClassArray;
 	}
 

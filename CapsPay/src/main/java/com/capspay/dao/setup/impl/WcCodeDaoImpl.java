@@ -51,20 +51,24 @@ public class WcCodeDaoImpl implements WcCodeDao {
 		Serializable idwcCode = null;
 		Session session = this.sessionFactory.getCurrentSession();
 		logger.info("WcCodeDaoImpl -> saveOrUpdateWcCode");
-		// To update/delete WcCode if idwcCode is already exist
-		if (wcCode.getId() != null) {
-			logger.info("WcCodeDaoImpl -> Update WcCode");
-			session.update(wcCode);
-			idwcCode = wcCode.getId();
-		} else { // save WcCode in case of new or copy
-			logger.info("WcCodeDaoImpl -> save WcCode");
-			idwcCode = session.save(wcCode);
+		try {
+			// To update/delete WcCode if idwcCode is already exist
+			if (wcCode.getId() != null) {
+				logger.info("WcCodeDaoImpl -> Update WcCode");
+				session.update(wcCode);
+				idwcCode = wcCode.getId();
+			} else { // save WcCode in case of new or copy
+				logger.info("WcCodeDaoImpl -> save WcCode");
+				idwcCode = session.save(wcCode);
+			}
+		} catch (Exception e) {
+			e.printStackTrace();
 		}
 		Object obj = session.get(WcCode.class, idwcCode);
 		WcCode wcCodeObj = (WcCode) obj;
 		return wcCodeObj;
 	}
-	
+
 	/**
 	 * to get the all WcCode combo list
 	 * 
@@ -76,23 +80,26 @@ public class WcCodeDaoImpl implements WcCodeDao {
 	public List<Object[]> getWcCodeComboList(String filterParam) {
 		ArrayList<Object[]> wcCodeArray = new ArrayList<Object[]>();
 		logger.info("WcCodeDaoImpl -> getWcCodeComboList");
-		List<Object[]> wcCodeList = this.sessionFactory
-				.getCurrentSession()
-				.createCriteria(WcCode.class)
-				.setProjection(
-						Projections.projectionList()
-								.add(Projections.property("id"))
-								.add(Projections.property("wcCode"))
-								.add(Projections.property("description")))
-				.add(Restrictions.ne("deleted", 1))
-				.addOrder(Order.asc("wcCode"))
-				.addOrder(Order.asc("description")).list();
-		Iterator<Object[]> it = wcCodeList.iterator();
-		while (it.hasNext()) {
-			Object[] wcCodeObj = (Object[]) it.next();
-			wcCodeArray.add(wcCodeObj);
+		try {
+			List<Object[]> wcCodeList = this.sessionFactory
+					.getCurrentSession()
+					.createCriteria(WcCode.class)
+					.setProjection(
+							Projections.projectionList()
+									.add(Projections.property("id"))
+									.add(Projections.property("wcCode"))
+									.add(Projections.property("description")))
+					.add(Restrictions.ne("deleted", 1))
+					.addOrder(Order.asc("wcCode"))
+					.addOrder(Order.asc("description")).list();
+			Iterator<Object[]> it = wcCodeList.iterator();
+			while (it.hasNext()) {
+				Object[] wcCodeObj = (Object[]) it.next();
+				wcCodeArray.add(wcCodeObj);
+			}
+		} catch (Exception e) {
+			e.printStackTrace();
 		}
-
 		return wcCodeArray;
 	}
 

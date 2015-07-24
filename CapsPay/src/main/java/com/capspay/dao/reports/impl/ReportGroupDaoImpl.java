@@ -55,14 +55,18 @@ public class ReportGroupDaoImpl implements ReportGroupDao {
 		logger.info("ReportGroupDaoImpl -> saveOrUpdateReportGroup");
 		Session session = this.sessionFactory.getCurrentSession();
 		Serializable idReportGroup = null;
-		// To update/delete BillingSui if idclientSui is already exist
-		if (reportGroup.getId() != null) {
-			logger.info("ReportGroupDaoImpl -> Update ReportGroup");
-			session.update(reportGroup);
-			idReportGroup = reportGroup.getId();
-		} else { // save reportGroup in case of new or copy
-			logger.info("ReportGroupDaoImpl -> save ReportGroup");
-			idReportGroup = session.save(reportGroup);
+		try {
+			// To update/delete BillingSui if idclientSui is already exist
+			if (reportGroup.getId() != null) {
+				logger.info("ReportGroupDaoImpl -> Update ReportGroup");
+				session.update(reportGroup);
+				idReportGroup = reportGroup.getId();
+			} else { // save reportGroup in case of new or copy
+				logger.info("ReportGroupDaoImpl -> save ReportGroup");
+				idReportGroup = session.save(reportGroup);
+			}
+		} catch (Exception e) {
+			e.printStackTrace();
 		}
 		Object obj = session.get(ReportGroup.class, idReportGroup);
 		reportGroup = (ReportGroup) obj;
@@ -78,20 +82,24 @@ public class ReportGroupDaoImpl implements ReportGroupDao {
 	public List<Object[]> getReportGroupComboList() {
 		logger.info("ReportGroupDaoImpl -> getReportGroupComboList");
 		ArrayList<Object[]> reportGroupArray = new ArrayList<Object[]>();
-		ProjectionList projectionList = Projections.projectionList();
-		projectionList.add(Projections.property("id"));
-		projectionList.add(Projections.property("reportGroupCode"));
+		try {
+			ProjectionList projectionList = Projections.projectionList();
+			projectionList.add(Projections.property("id"));
+			projectionList.add(Projections.property("reportGroupCode"));
 
-		List<Object[]> reportGroupList = this.sessionFactory.getCurrentSession()
-				.createCriteria(ReportGroup.class)
-				.setProjection(Projections.distinct(projectionList))
-				.add(Restrictions.ne("deleted", 1))
-				.addOrder(Order.asc("reportGroupCode")).list();
+			List<Object[]> reportGroupList = this.sessionFactory
+					.getCurrentSession().createCriteria(ReportGroup.class)
+					.setProjection(Projections.distinct(projectionList))
+					.add(Restrictions.ne("deleted", 1))
+					.addOrder(Order.asc("reportGroupCode")).list();
 
-		Iterator<Object[]> it = reportGroupList.iterator();
-		while (it.hasNext()) {
-			Object[] reportGroupObj = (Object[]) it.next();
-			reportGroupArray.add(reportGroupObj);
+			Iterator<Object[]> it = reportGroupList.iterator();
+			while (it.hasNext()) {
+				Object[] reportGroupObj = (Object[]) it.next();
+				reportGroupArray.add(reportGroupObj);
+			}
+		} catch (Exception e) {
+			e.printStackTrace();
 		}
 		return reportGroupArray;
 	}

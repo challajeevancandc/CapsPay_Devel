@@ -51,16 +51,20 @@ public class ProductLineDaoImpl implements ProductLineDao {
 		Serializable idProductline = null;
 		Session session = this.sessionFactory.getCurrentSession();
 		logger.info("ProductLineDaoImpl -> saveOrUpdateProductLine");
-		// To update/delete Productline if idProductline is already exist
-		if (productLine.getId() != null) {
-			logger.info("ProductLineDaoImpl -> Update ProductLine");
-			session.update(productLine);
-			idProductline = productLine.getId();
-		} else { // save Productline in case of new or copy
-			logger.info("ProductLineDaoImpl -> save ProductLine");
-			Date today = new Date();
-			productLine.setCreateDatetime(today);
-			idProductline = session.save(productLine);
+		try {
+			// To update/delete Productline if idProductline is already exist
+			if (productLine.getId() != null) {
+				logger.info("ProductLineDaoImpl -> Update ProductLine");
+				session.update(productLine);
+				idProductline = productLine.getId();
+			} else { // save Productline in case of new or copy
+				logger.info("ProductLineDaoImpl -> save ProductLine");
+				Date today = new Date();
+				productLine.setCreateDatetime(today);
+				idProductline = session.save(productLine);
+			}
+		} catch (Exception e) {
+			e.printStackTrace();
 		}
 		Object obj = session.get(ProductLine.class, idProductline);
 		ProductLine salespersonObj = (ProductLine) obj;

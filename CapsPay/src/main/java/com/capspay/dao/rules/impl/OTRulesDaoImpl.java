@@ -39,20 +39,24 @@ public class OTRulesDaoImpl implements OTRulesDao {
 	public List<Object[]> getOTRulesComboList() {
 		logger.info("OTRulesDaoImpl -> getOTRulesComboList");
 		ArrayList<Object[]> otRulesArray = new ArrayList<Object[]>();
-		List<Object[]> otRulesList = this.sessionFactory
-				.getCurrentSession()
-				.createCriteria(OTRules.class)
-				.setProjection(
-						Projections.projectionList()
-								.add(Projections.property("id"))
-								.add(Projections.property("ruleName"))
-								.add(Projections.property("description")))
-				.add(Restrictions.ne("deleted", 1))
-				.addOrder(Order.asc("ruleName")).list();
-		Iterator<Object[]> it = otRulesList.iterator();
-		while (it.hasNext()) {
-			Object[] otRulesObj = (Object[]) it.next();
-			otRulesArray.add(otRulesObj);
+		try {
+			List<Object[]> otRulesList = this.sessionFactory
+					.getCurrentSession()
+					.createCriteria(OTRules.class)
+					.setProjection(
+							Projections.projectionList()
+									.add(Projections.property("id"))
+									.add(Projections.property("ruleName"))
+									.add(Projections.property("description")))
+					.add(Restrictions.ne("deleted", 1))
+					.addOrder(Order.asc("ruleName")).list();
+			Iterator<Object[]> it = otRulesList.iterator();
+			while (it.hasNext()) {
+				Object[] otRulesObj = (Object[]) it.next();
+				otRulesArray.add(otRulesObj);
+			}
+		} catch (Exception e) {
+			e.printStackTrace();
 		}
 		return otRulesArray;
 	}

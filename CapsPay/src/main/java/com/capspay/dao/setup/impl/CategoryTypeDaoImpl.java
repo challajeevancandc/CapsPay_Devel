@@ -52,14 +52,18 @@ public class CategoryTypeDaoImpl implements CategoryTypeDao {
 		Serializable idcattype = null;
 		Session session = this.sessionFactory.getCurrentSession();
 		logger.info("CategoryTypeDaoImpl -> saveOrUpdateCategoryType");
-		// To update/delete CategoryType if idcattype is already exist
-		if (categoryType.getId() != null) {
-			logger.info("CategoryTypeDaoImpl -> Update CategoryType");
-			session.update(categoryType);
-			idcattype = categoryType.getId();
-		} else { // save CategoryType in case of new or copy
-			logger.info("CategoryTypeDaoImpl -> save CategoryType");
-			idcattype = session.save(categoryType);
+		try {
+			// To update/delete CategoryType if idcattype is already exist
+			if (categoryType.getId() != null) {
+				logger.info("CategoryTypeDaoImpl -> Update CategoryType");
+				session.update(categoryType);
+				idcattype = categoryType.getId();
+			} else { // save CategoryType in case of new or copy
+				logger.info("CategoryTypeDaoImpl -> save CategoryType");
+				idcattype = session.save(categoryType);
+			}
+		} catch (Exception e) {
+			e.printStackTrace();
 		}
 		Object obj = session.get(CategoryType.class, idcattype);
 		CategoryType categoryTypeObj = (CategoryType) obj;
@@ -78,24 +82,27 @@ public class CategoryTypeDaoImpl implements CategoryTypeDao {
 			String filterParam) {
 		ArrayList<Object[]> categoryTypeArray = new ArrayList<Object[]>();
 		logger.info("CategoryTypeDaoImpl -> getCategoryTypeComboList");
-		List<Object[]> categoryTypeList = this.sessionFactory
-				.getCurrentSession()
-				.createCriteria(CategoryType.class)
-				.setProjection(
-						Projections.projectionList()
-								.add(Projections.property("id"))
-								.add(Projections.property("catType"))
-								.add(Projections.property("description")))
-				.add(Restrictions.eq("ideor", ideor))
-				.add(Restrictions.ne("deleted", 1))
-				.addOrder(Order.asc("catType"))
-				.addOrder(Order.asc("description")).list();
-		Iterator<Object[]> it = categoryTypeList.iterator();
-		while (it.hasNext()) {
-			Object[] categoryTypeObj = (Object[]) it.next();
-			categoryTypeArray.add(categoryTypeObj);
+		try {
+			List<Object[]> categoryTypeList = this.sessionFactory
+					.getCurrentSession()
+					.createCriteria(CategoryType.class)
+					.setProjection(
+							Projections.projectionList()
+									.add(Projections.property("id"))
+									.add(Projections.property("catType"))
+									.add(Projections.property("description")))
+					.add(Restrictions.eq("ideor", ideor))
+					.add(Restrictions.ne("deleted", 1))
+					.addOrder(Order.asc("catType"))
+					.addOrder(Order.asc("description")).list();
+			Iterator<Object[]> it = categoryTypeList.iterator();
+			while (it.hasNext()) {
+				Object[] categoryTypeObj = (Object[]) it.next();
+				categoryTypeArray.add(categoryTypeObj);
+			}
+		} catch (Exception e) {
+			e.printStackTrace();
 		}
-
 		return categoryTypeArray;
 	}
 
