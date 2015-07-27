@@ -93,8 +93,8 @@ public class ReportGroupDetailServiceImpl implements ReportGroupDetailService {
 					.setUpdateCount((Integer) reportGroupDetail[11]);
 			reportGroupDetailDto
 					.setUpdateDatetime((Date) reportGroupDetail[12]);
-			reportGroupDetailDto.setUserId((Long) reportGroupDetail[13]);
-			reportGroupDetailDto.setUserName((String) reportGroupDetail[14]);
+			reportGroupDetailDto.setUpdateUser((Long) reportGroupDetail[13]);
+			reportGroupDetailDto.setUserId((String) reportGroupDetail[14]);
 
 			reportGroupDetailDtoList.add(reportGroupDetailDto);
 		}
@@ -133,8 +133,8 @@ public class ReportGroupDetailServiceImpl implements ReportGroupDetailService {
 					.setUpdateCount((Integer) reportGroupDetailObj[11]);
 			reportGroupDetailDto
 					.setUpdateDatetime((Date) reportGroupDetailObj[12]);
-			reportGroupDetailDto.setUserId((Long) reportGroupDetailObj[13]);
-			reportGroupDetailDto.setUserName((String) reportGroupDetailObj[14]);
+			reportGroupDetailDto.setUpdateUser((Long) reportGroupDetailObj[13]);
+			reportGroupDetailDto.setUserId((String) reportGroupDetailObj[14]);
 		}
 		return reportGroupDetailDto;
 	}

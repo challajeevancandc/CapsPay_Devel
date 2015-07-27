@@ -81,7 +81,7 @@ public class ReportGroupDetailDaoImpl implements ReportGroupDetailDao {
 				.createQuery(
 						"select t1.id,t1.reportGroupId,t1.reportId,t2.reportCode,t2.reportName,t1.reportOrder,"
 								+ "t1.isBreakOnCostCode,t1.editCopies,t1.invoiceCopies,t1.batchCopies,t1.deleted,t1.updateCount,"
-								+ "t1.updateDatetime,t1.userId,usr.userName"
+								+ "t1.updateDatetime,t1.updateUser,usr.userId"
 								+ " from ReportGroupDetail t1 "
 								+ "left join t1.reports t2 with t2.deleted = 0 "
 								+ "left join t1.user usr where t1.deleted = 0 and t1.reportGroupId = :reportGroupId "
@@ -124,7 +124,7 @@ public class ReportGroupDetailDaoImpl implements ReportGroupDetailDao {
 			Query query = session.createQuery(
 					"select t1.id,t1.reportGroupId,t1.reportId,t2.reportCode,t2.reportName,t1.reportOrder,"
 							+ "t1.isBreakOnCostCode,t1.editCopies,t1.invoiceCopies,t1.batchCopies,t1.deleted,t1.updateCount,"
-							+ "t1.updateDatetime,t1.userId,usr.userName"
+							+ "t1.updateDatetime,t1.updateUser,usr.userId"
 							+ " from ReportGroupDetail t1 "
 							+ "left join t1.reports t2 with t2.deleted = 0 "
 							+ "left join t1.user usr where t1.deleted = :deleted and t1.reportGroupId = :reportGroupId  And t1.id = :id"
@@ -154,7 +154,7 @@ public class ReportGroupDetailDaoImpl implements ReportGroupDetailDao {
 			Query query = session.createQuery(
 					"select t1.id,t1.reportGroupId,t1.reportId,t2.reportCode,t2.reportName,t1.reportOrder,"
 							+ "t1.isBreakOnCostCode,t1.editCopies,t1.invoiceCopies,t1.batchCopies,t1.deleted,t1.updateCount,"
-							+ "t1.updateDatetime,t1.userId,usr.userName"
+							+ "t1.updateDatetime,t1.updateUser,usr.userId"
 							+ " from ReportGroupDetail t1 "
 							+ "left join t1.reports t2 with t2.deleted = 0 "
 							+ "left join t1.user usr where t1.deleted = 0 and t1.reportGroupId = :reportGroupId  and t1.id =:idReportGroupDetail "

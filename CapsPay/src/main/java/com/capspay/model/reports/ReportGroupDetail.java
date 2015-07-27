@@ -14,7 +14,7 @@ import javax.persistence.JoinColumn;
 import javax.persistence.OneToMany;
 import javax.persistence.OneToOne;
 import javax.persistence.Table;
-import com.capspay.model.common.User;
+import com.capspay.model.security.User;
 
 @Entity
 @Table(name = "rp_report_group_detail")
@@ -58,10 +58,10 @@ public class ReportGroupDetail implements Serializable {
 	private Date updateDatetime = new Date();
 
 	@Column(name = "update_user")
-	private Long userId;
+	private Long updateUser;
 
 	@OneToMany(fetch = FetchType.LAZY)
-	@JoinColumn(name = "idReport", referencedColumnName = "idreport", insertable = false,updatable = false)
+	@JoinColumn(name = "idReport", referencedColumnName = "idreport", insertable = false, updatable = false)
 	private Set<Report> reports;
 
 	@OneToOne(fetch = FetchType.LAZY)
@@ -184,11 +184,12 @@ public class ReportGroupDetail implements Serializable {
 		}
 	}
 
-	public Long getUserId() {
-		return userId;
+	public Long getUpdateUser() {
+		return updateUser;
 	}
 
-	public void setUserId(Long userId) {
-		this.userId = userId;
+	public void setUpdateUser(Long updateUser) {
+		this.updateUser = updateUser;
 	}
+
 }

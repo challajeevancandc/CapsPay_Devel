@@ -27,16 +27,16 @@ public class ChangeOfDay implements Serializable {
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
 	@Column(name = "idhg_change_of_day_rule")
 	private Long id;
-	
+
 	@Column(name = "rule_name")
 	private String ruleName;
-	
+
 	@Column(name = "description")
 	private String description;
-	
+
 	@Column(name = "is_active")
 	private Integer isActive;
-	
+
 	@Column(name = "Deleted")
 	private Integer deleted = 0;
 
@@ -125,6 +125,5 @@ public class ChangeOfDay implements Serializable {
 	public void setUpdateUser(Long updateUser) {
 		this.updateUser = updateUser;
 	}
-	
-	
+
 }

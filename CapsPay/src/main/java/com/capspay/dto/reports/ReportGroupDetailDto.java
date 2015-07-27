@@ -33,10 +33,10 @@ public class ReportGroupDetailDto implements Serializable {
 
 	private Date updateDatetime;
 
-	private Long userId;
+	private Long updateUser;
 
-	private String userName;
-	
+	private String userId;
+
 	private Boolean success = false;
 
 	public Boolean getSuccess() {
@@ -63,12 +63,12 @@ public class ReportGroupDetailDto implements Serializable {
 		this.reportCode = reportCode;
 	}
 
-	public String getUserName() {
-		return userName;
+	public String getUserId() {
+		return userId;
 	}
 
-	public void setUserName(String userName) {
-		this.userName = userName;
+	public void setUserId(String userId) {
+		this.userId = userId;
 	}
 
 	public Long getId() {
@@ -159,12 +159,12 @@ public class ReportGroupDetailDto implements Serializable {
 		this.updateDatetime = updateDatetime;
 	}
 
-	public Long getUserId() {
-		return userId;
+	public Long getUpdateUser() {
+		return updateUser;
 	}
 
-	public void setUserId(Long userId) {
-		this.userId = userId;
+	public void setUpdateUser(Long updateUser) {
+		this.updateUser = updateUser;
 	}
 
 }
