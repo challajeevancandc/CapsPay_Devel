@@ -23,8 +23,8 @@ Ext.define('CapsPay.view.client.clients.ClientForm',
 								layout : 'column',
 								items : [
 										{
-											columnWidth : .4,
-											maxWidth : 500,
+											columnWidth : .45,
+											maxWidth : 520,
 											xtype:'container',
 											layout:{
 												type:'vbox',
@@ -221,19 +221,20 @@ Ext.define('CapsPay.view.client.clients.ClientForm',
 																{
 																	xtype : 'checkbox',
 																	fieldLabel : 'Active',
-																	maxWidth:200,
-																	width : '35%',
+																	flex:1,
+																	//maxWidth:200,
+																	//width : '35%',
 																	name : 'isActive'
 																	
 																},
 																{
 																	xtype : 'checkbox',
-																	width : '65%',
+																	//width : '65%',
 																	labelWidth : 240,
-																	flex:1,
+																	//flex:1,
 																	fieldLabel : 'Unlock Commercial Job-title Pay-Rates',
-																	name : 'isUnlockCommercialOccPayRates',
-																	margin : '0 0 0 20'
+																	name : 'isUnlockCommercialOccPayRates'//,
+																	//margin : '0 0 0 20'
 																}
 
 														]
@@ -365,9 +366,9 @@ Ext.define('CapsPay.view.client.clients.ClientForm',
 											]
 										},
 										{
-											columnWidth : .6,
+											columnWidth : .55,
 											xtype:'container',
-											maxWidth : 650,
+											maxWidth : 750,
 											margin:'0 0 0 10',
 											layout:{
 												type:'vbox',
@@ -542,6 +543,7 @@ Ext.define('CapsPay.view.client.clients.ClientForm',
 																	bind : {
 																		store : '{premiumOTList}'
 																	},
+																	flex:1,
 																	labelWidth : 80,
 																	maxWidth : 300
 																}
@@ -635,7 +637,7 @@ Ext.define('CapsPay.view.client.clients.ClientForm',
 																	name : 'isForceSUIOnRes',
 																	inputValue : 1,
 																	uncheckedValue : 0,
-																	margin:'0 0 0 5',
+																	margin:'0 0 0 10',
 																	labelWidth : 130,
 																	maxWidth : 150
 																},
@@ -683,7 +685,7 @@ Ext.define('CapsPay.view.client.clients.ClientForm',
 																	name : 'isDontBillFutaCR',
 																	inputValue : 1,
 																	uncheckedValue : 0,
-																	margin:'0 0 0 5',
+																	margin:'0 0 0 10',
 																	labelWidth : 130,
 																	maxWidth : 150
 																},
@@ -707,24 +709,22 @@ Ext.define('CapsPay.view.client.clients.ClientForm',
 														layout : 'hbox',
 														defaults : {
 															labelWidth : 170,
-															width : '25%'
+															inputValue : 1,
+															uncheckedValue : 0,
+															width : '33%'
 														},
 														items : [
 																{
 																	xtype : 'checkbox',
 																	fieldLabel : 'Allow Employee Punches',
 																	name : 'isAllowEmployeePunch',
-																	inputValue : 1,
-																	uncheckedValue : 0,
-																	width : '30%',
+																	//width : '30%',
 																	maxWidth : 190
 																},
 																{
 																	xtype : 'checkbox',
 																	fieldLabel : "Force No Fringe Calc",
 																	name : 'isForceNoFringeCalc',
-																	inputValue : 1,
-																	uncheckedValue : 0,
 																	margin:'0 0 0 10',
 																	labelWidth : 130,
 																	maxWidth : 150
@@ -733,11 +733,9 @@ Ext.define('CapsPay.view.client.clients.ClientForm',
 																	xtype : 'checkbox',
 																	fieldLabel : "Wage Base Per Client",
 																	name : 'isWageBasePerClient',
-																	inputValue : 1,
-																	uncheckedValue : 0,
 																	margin:'0 0 0 5',
 																	labelWidth : 135,
-																	maxWidth : 155
+																	maxWidth : 320
 																}
 																/*,
 																{
