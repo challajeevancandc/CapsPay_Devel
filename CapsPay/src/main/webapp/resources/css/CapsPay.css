@@ -31,6 +31,18 @@
 	background-image: url('../../resources/images/table.png') !important;
 }
 
+.book-icon{
+	background-image: url('../../resources/images/book.png') !important;
+}
+
+.projects-icon{
+	background-image: url('../../resources/images/projects.png') !important;
+}
+
+.timecards-icon{
+	background-image: url('../../resources/images/timecards.png') !important;
+}
+
 .offices-icon {
 	background-image: url('../../resources/images/offices.gif') !important;
 }
