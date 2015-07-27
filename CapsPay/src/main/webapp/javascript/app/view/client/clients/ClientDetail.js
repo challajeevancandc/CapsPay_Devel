@@ -28,6 +28,7 @@ Ext.define('CapsPay.view.client.clients.ClientDetail', {
 	items : [ {
 		region : 'center',
 		xtype : 'customgrid',
+	    enablePaging:{storeName : '{clientList}'},
 		reference : 'clientGrid',
 		columns : [ {
 			xtype : 'rownumberer'
@@ -347,7 +348,7 @@ Ext.define('CapsPay.view.client.clients.ClientDetail', {
 			dataIndex : 'updateDatetime'
 		} ],
 		bind : {
-			store : '{clientsList}'
+			store : '{clientList}'
 		},
 		flex : 1
 	}, {

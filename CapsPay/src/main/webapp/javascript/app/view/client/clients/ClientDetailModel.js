@@ -8,7 +8,7 @@ Ext.define('CapsPay.view.client.clients.ClientDetailModel', {
 	alias : 'viewmodel.client-clientdetail-viewmodel',
 	stores : {
 		/*Clients store declaration*/
-		clientsList : {
+		clientList : {
 			model : 'CapsPay.model.client.Clients',
 			autoLoad : true,
 			proxy : {
