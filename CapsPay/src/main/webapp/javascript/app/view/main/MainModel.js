@@ -15,7 +15,7 @@ Ext.define('CapsPay.view.main.MainModel', {
 		name : 'CapsPay V4.3 Admin'
 	},
 	stores : {
-		NavigationMenuList : {
+		navigationMenuList : {
 			type : 'tree',
 			model : 'CapsPay.model.NavigationMenuList',
 			autoLoad : true,
@@ -24,7 +24,15 @@ Ext.define('CapsPay.view.main.MainModel', {
 			// defaultRootText:'Admin App',
 			root : {
 				text : 'CapsPay'
-			}
+			},
+			 proxy: {
+		         type: 'ajax',
+		         url:CapsPay.util.Helper.getServicePath()+'AdminAppMenuList.json',
+		         reader: {
+		             type: 'json',
+		             rootProperty: 'children'
+		         }
+		     }
 		},
 
 		themesList : {

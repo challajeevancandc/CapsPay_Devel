@@ -12,23 +12,5 @@ Ext.define('CapsPay.view.main.MainController', {
     alias: 'controller.main',
     routes:{
     	'!:tab':'processRoutes'
-    },
-    onClickButton: function () {
-//        Ext.Msg.confirm('Confirm', 'Are you sure?', 'onConfirm', this);
-    	
-    	// Remove the localStorage key/value
-    	sessionStorage.removeItem('CapsPayLoggedIn');
-
-        // Remove Main View
-        this.getView().destroy();
-
-        // Add the Login Window
-        Ext.widget('login');
-    },
-
-//    onConfirm: function (choice) {
-//        if (choice === 'yes') {
-//            //
-//        }
-//    }
+    }
 });
