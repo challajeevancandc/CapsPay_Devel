@@ -35,7 +35,7 @@ Ext.define('CapsPay.Application', {
               'CapsPay.view.eor.bankaccount.BankAccountDetail',
               'CapsPay.view.eor.taxpayments.TaxPaymentDetail',
               /*Client*/
-              'CapsPay.view.client.clients.ClientsDetails',
+              'CapsPay.view.client.clients.ClientDetail',
               'CapsPay.view.client.clientcoordinators.ClientCoordinatorDetail',
               'CapsPay.view.client.clientprodjobnumber.ClientProdJobNumberDetail',
               'CapsPay.view.client.clientsalesperson.ClientSalespersonDetail',
