@@ -23,10 +23,13 @@ Ext.define('CapsPay.view.navigation.NavPanelController',
 			eventArgs) {
 		if (rec.get('parentId') === "root"
 				&& rec.get('text') == "Main App") {
+			//Redirect to Main App
+			this.redirectToApp(0);
 //			Ext.Msg.alert('Main App', rec.get('text'));
 		} else if (rec.get('parentId') === "root"
 				&& rec.get('text') == "Admin App") {
-			Ext.Msg.alert('Admin App', rec.get('text'));
+			//Redirect to Admin App
+			this.redirectToApp(1);
 		} else {
 			if (rec.get('parentId') != "root") {
 				// code to update hash in url for routing
@@ -163,5 +166,24 @@ Ext.define('CapsPay.view.navigation.NavPanelController',
 			btn
 					.setTooltip('Tree filtering is currently OFF<br/> Click to turn tree filtering <b>ON</b>');
 		}
+	},
+	redirectToApp : function(isAdminApp){
+		/**
+		 * isAdminApp = 1 -> means redirect to admin app
+		 * isAdminApp = 0 -> means redirect to main app
+		 */
+		
+		var treeNavStore = this.getStore('navigationMenuList');
+		if(isAdminApp === 1){ // Load admin app menu
+			treeNavStore.getProxy().url = CapsPay.util.Helper.getServicePath()+'AdminAppMenuList.json';
+		}else{ // Load main app menu
+			treeNavStore.getProxy().url = CapsPay.util.Helper.getServicePath()+'MainAppMenuList.json';
+		}
+		treeNavStore.getProxy().setExtraParams({
+			isAdmin : isAdminApp
+		});
+		treeNavStore.load();
+		var tabPanel = Ext.ComponentQuery.query('#centerTabPanelItemId')[0];
+		tabPanel.removeAll();
 	}
 });
