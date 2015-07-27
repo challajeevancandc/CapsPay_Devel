@@ -45,6 +45,6 @@ Ext.define('CapsPay.model.reports.ReportGroupDetail', {
 				name : 'userId'
 			}
 			, {
-				name : 'userName'
+				name : 'updateUser'
 			}]
 });

@@ -23,15 +23,23 @@ Ext.define('CapsPay.view.header.HeaderModel', {
 		        	load:'setDefaultEorValue'
 		        }
 		},
-		clientList:{
+		clientComboList : {
+			model : 'CapsPay.model.client.Clients',
+			autoLoad : false,
+			proxy : {
+				type : 'ajax',
+				url : 'clientsController/getClientsComboList',
+				reader : {
+					type : 'json',
+					rootProperty : ''
+				}
+			}
+		},
+		projectComboList:{
 			model:'CapsPay.model.ComboModel'
 			//data:[]
 		},
-		projectList:{
-			model:'CapsPay.model.ComboModel'
-			//data:[]
-		},
-		batchList:{
+		batchComboList:{
 			model:'CapsPay.model.ComboModel'
 			//data:[]
 		}

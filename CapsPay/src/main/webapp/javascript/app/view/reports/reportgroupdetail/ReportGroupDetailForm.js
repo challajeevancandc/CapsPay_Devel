@@ -111,7 +111,7 @@ Ext.define('CapsPay.view.reports.reportgroupdetail.ReportGroupDetailForm', {
 			width : 5
 		}, {
 			xtype : 'displayfield',
-			name : 'userName'
+			name : 'userId'
 		}, {
 			xtype : 'tbspacer',
 			width : 50

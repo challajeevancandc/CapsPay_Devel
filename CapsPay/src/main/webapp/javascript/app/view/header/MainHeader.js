@@ -111,13 +111,14 @@ Ext.define('CapsPay.view.header.MainHeader', {
 			}, {
 				xtype : 'combo',
 				fieldLabel : 'Client',
-				valueField : 'id',
 				labelWidth : 35,
 				flex : 2,
-				displayField : 'name',
+				valueField : 'id',
+				displayField : 'clientName',
 				queryMode : 'local',
+				forceSelection : true,
 				bind : {
-					store : '{clientList}'
+					store : '{clientComboList}'
 				},
 				listeners : {
 					change : 'onClientChange'
