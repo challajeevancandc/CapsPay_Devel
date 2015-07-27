@@ -18,24 +18,15 @@ Ext.define('CapsPay.view.header.MainHeader', {
 		pack : 'start',
 		align : 'stretch'
 	},
-//	id : 'appHeaderId',
 	// enableOverflow:true,
-	items : [
-	// '->',
-	{
+	items : [ {
 		xtype : 'panel',
 		width : 250,
-		cls:'logoCls',
-		//layout:'fit',
-		//html:'logo'
-		//style:'text-align:center;vertical-align:middle !important;',
+		cls : 'logoCls',
 		items : [ {
-			//cls:'logoCls',
 			xtype : 'image',
-			width:150,
-			src : '../CapsPay/resources/images/logo.png'//,
-		//width:250,
-		//height:25
+			width : 150,
+			src : '../CapsPay/resources/images/logo.png'
 		} ]
 
 	}, {
@@ -49,8 +40,7 @@ Ext.define('CapsPay.view.header.MainHeader', {
 		},
 		items : [ {
 			xtype : 'toolbar',
-			cls:'appMainHeaderId',
-			//border:false,
+			cls : 'appMainHeaderId',
 			items : [
 
 			'->', {
@@ -67,18 +57,15 @@ Ext.define('CapsPay.view.header.MainHeader', {
 				width : 10
 			}, {
 				xtype : 'button',
-				//			    		text:'Logoff',
 				iconCls : 'logout-icon',
 				tooltip : 'click to log off',
 				listeners : {
 					click : 'onLogOffBtnClick'
 				}
 			}, {
-				xtype : 'tbspacer'//,
-				//width : 10
+				xtype : 'tbspacer'
 			}, {
 				xtype : 'button',
-				//			    		text:'Help',
 				iconCls : 'help-icon',
 				tooltip : 'click to see user guide',
 				listeners : {
@@ -89,8 +76,8 @@ Ext.define('CapsPay.view.header.MainHeader', {
 			]
 		}, {
 			xtype : 'toolbar',
-			cls:'appMainHeaderId',
-			//border:false,
+			cls : 'appMainHeaderId',
+			// border:false,
 			items : [ {
 				xtype : 'combo',
 				fieldLabel : 'EOR',
@@ -100,7 +87,7 @@ Ext.define('CapsPay.view.header.MainHeader', {
 				flex : 1,
 				displayField : 'corpCode',
 				queryMode : 'local',
-				itemId:'eorListCmbId',
+				itemId : 'eorListCmbId',
 				reference : 'eorListCmb',
 				bind : {
 					store : '{eorList}'
