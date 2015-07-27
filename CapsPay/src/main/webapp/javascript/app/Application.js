@@ -3,6 +3,7 @@
  * Ext.application(). This is the ideal place to handle application launch and initialization
  * details.
  */
+
 Ext.define('CapsPay.Application', {
     extend: 'Ext.app.Application',
     name: 'CapsPay',
@@ -19,6 +20,7 @@ Ext.define('CapsPay.Application', {
               /* Util Classes*/
               'CapsPay.util.Helper',
               'CapsPay.util.Searching',
+              'CapsPay.util.Overrides',
               /*Common views*/
               'CapsPay.view.common.CustomNumberField',
               'CapsPay.view.common.CustomComboGrid',
