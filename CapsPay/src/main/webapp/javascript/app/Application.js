@@ -21,6 +21,7 @@ Ext.define('CapsPay.Application', {
               'CapsPay.util.Helper',
               'CapsPay.util.Searching',
               'CapsPay.util.Overrides',
+              'CapsPay.util.TabCloseMenu',
               /*Common views*/
               'CapsPay.view.common.CustomNumberField',
               'CapsPay.view.common.CustomComboGrid',
