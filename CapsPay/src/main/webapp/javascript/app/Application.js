@@ -53,7 +53,8 @@ Ext.define('CapsPay.Application', {
               'CapsPay.view.client.clientotpremiummultipliers.ClientOtPremiumMultiplierDetail',
               'CapsPay.view.client.clientbillingcontact.ClientBillingContactDetail',
               'CapsPay.view.client.clientfees.ClientFeeDetail',
-              
+              /*Batch*/
+              'CapsPay.view.batch.timecards.Timecard',
               /*OT rules view*/
               'CapsPay.view.rules.otrules.OTRules',
               'CapsPay.view.rules.otlongdayrule.OTLongDayRule',
