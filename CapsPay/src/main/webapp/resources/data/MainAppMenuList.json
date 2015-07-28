@@ -29,14 +29,14 @@
 },
 {'text':"Project",'iconCls':"content-icon","expanded":true,
 	'children':[
-	{'text':"Project Employees",'leaf':true,'iconCls':"table-icon",'xtype':""},
-	{'text':"Project Locations",'leaf':true,'iconCls':"table-icon",'xtype':""},
+	{'text':"Project Employees",'leaf':true,'iconCls':"table-icon",'xtype':'project-projectemployees'},
+	{'text':"Project Locations",'leaf':true,'iconCls':"table-icon",'xtype':'project-projectlocations'},
 	{'text':"Batches",'leaf':true,'iconCls':"book-icon",'xtype':""},
-	{'text':"Project Accrued",'leaf':true,'iconCls':"table-icon",'xtype':""},
-	{'text':"Project Group Detail",'leaf':true,'iconCls':"table-icon",'xtype':""},
-	{'text':"Project Benefit Group",'leaf':true,'iconCls':"table-icon",'xtype':""},
-	{'text':"Project Batch Fees",'leaf':true,'iconCls':"table-icon",'xtype':""},
-	{'text':"Project Contracts",'leaf':true,'iconCls':"table-icon",'xtype':""}
+	{'text':"Project Accrued",'leaf':true,'iconCls':"table-icon",'xtype':'project-projectaccrued'},
+	{'text':"Report Group Detail",'leaf':true,'iconCls':"table-icon",'xtype':'project-reportgroupdetail'},
+	{'text':"Project Benefit Group",'leaf':true,'iconCls':"table-icon",'xtype':'project-projectbenefitgroup'},
+	{'text':"Project Batch Fees",'leaf':true,'iconCls':"table-icon",'xtype':'project-projectbatchfees'},
+	{'text':"Project Contracts",'leaf':true,'iconCls':"table-icon",'xtype':'project-projectcontract'}
 	]
 },
 {'text':"Batch",'iconCls':"content-icon","expanded":true,

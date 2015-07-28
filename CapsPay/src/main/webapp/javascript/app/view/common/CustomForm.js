@@ -25,6 +25,10 @@ Ext.define('CapsPay.view.common.CustomForm', {
 	isAddGrp3 : false,
 	isCopyPrevYear : false,
 	isCopyContractBtn : false,
+	isClientEmpBtn : false,
+	isEOREmpBtn : false,
+	isAddAllLocationsBtn : false,
+	isResetDefaultBtn : false,
 	parentContainerOfToolBar : null,
 	initComponent : function() {
 		var me = this;
@@ -132,6 +136,34 @@ Ext.define('CapsPay.view.common.CustomForm', {
 				xtype : 'button',
 				text : 'Import',
 				handler : 'onImportBtnClick'
+			});
+		}
+		if (me.isClientEmpBtn) {
+			tbarItems.push({
+				xtype : 'button',
+				text : 'Client-Emp',
+				handler : 'onClientEmpBtnClick'
+			});
+		}
+		if (me.isEOREmpBtn) {
+			tbarItems.push({
+				xtype : 'button',
+				text : 'EOR-Emp',
+				handler : 'onEOREmpBtnClick'
+			});
+		}
+		if (me.isAddAllLocationsBtn) {
+			tbarItems.push({
+				xtype : 'button',
+				text : 'Add All Locations',
+				handler : 'onAddAllLocationsBtnClick'
+			});
+		}
+		if (me.isResetDefaultBtn) {
+			tbarItems.push({
+				xtype : 'button',
+				text : 'Reset to Default',
+				handler : 'onResetDefaultBtnClick'
 			});
 		}
 		me.dockedItems = [ {

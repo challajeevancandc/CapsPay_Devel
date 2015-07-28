@@ -1,0 +1,116 @@
+/**
+ * Main's system - Project Locations view
+ * 
+ * @author svangara
+ */
+
+Ext.define('CapsPay.view.project.projectlocations.ProjectLocations', {
+	extend : 'Ext.container.Container',
+	xtype : 'project-projectlocations',
+	title : 'Locations',
+	requires : [ 'Ext.container.Container',
+			'CapsPay.view.project.projectlocations.ProjectLocationsModel',
+			'CapsPay.view.project.projectlocations.ProjectLocationsController',
+			'CapsPay.view.project.projectlocations.ProjectLocationsForm' ],
+	controller : 'project-projectlocations-viewctrl',
+	viewModel : {
+		type : 'project-projectlocations-viewmodel'
+	},
+	// added property to get the grid object and form dynamically
+	gridReference : 'projectLocationsGrid',
+	formReference : 'projectLocationsForm',
+	// End
+	layout : {
+		type : 'border',
+		align : 'stretch',
+		pack : 'start'
+	},
+	items : [ {
+		xtype : 'customgrid',
+		region : 'center',
+		reference : 'projectLocationsGrid',
+		columns : [ {
+			xtype : 'rownumberer',
+			minWidth : 40
+		}, {
+			text : 'Idproject Location',
+			dataIndex : 'id',
+			minWidth : 100,
+			// flex : 1,
+			hidden : true
+		}, {
+			text : 'idlocation',
+			dataIndex : 'idlocation',
+			minWidth : 100,
+			// flex : 1,
+			hidden : true
+		}, {
+			text : 'Update Count',
+			dataIndex : 'updateCount',
+			minWidth : 100,
+			flex : 1,
+			hidden : true
+		}, {
+			text : 'Loc Code',
+			dataIndex : 'locCode',
+			minWidth : 200,
+			flex : 1
+		}, {
+			text : 'Loc Name',
+			dataIndex : 'locName',
+			minWidth : 400,
+			flex : 1
+		}, {
+			text : 'Address1',
+			dataIndex : 'address1',
+			hidden : true,
+			minWidth : 200,
+			flex : 1
+		}, {
+			text : 'City',
+			dataIndex : 'city',
+			hidden : true,
+			minWidth : 100,
+			flex : 1
+		}, {
+			text : 'State',
+			dataIndex : 'state',
+			hidden : true,
+			minWidth : 100,
+			flex : 1
+		}, {
+			text : 'Zip',
+			dataIndex : 'zip',
+//			hidden : true,
+			minWidth : 100,
+			flex : 1
+		}, {
+			text : 'Country',
+			dataIndex : 'country',
+			hidden : true,
+			minWidth : 100,
+			flex : 1
+		}, {
+			text : 'Geocode',
+			dataIndex : 'geocode',
+			hidden : true,
+			minWidth : 100,
+			flex : 1
+		} ],
+		bind : {
+			store : '{projectLocationsList}'
+		},
+		flex : 1,
+		split : true
+	}, {
+		xtype : 'project-projectlocationsform',
+		url : '',
+		region : 'south',
+		flex : 1,
+		split : true,
+		collapsible : true,
+		hideCollapseTool : true,
+		header : false,
+		reference : 'projectLocationsForm'
+	} ]
+});
