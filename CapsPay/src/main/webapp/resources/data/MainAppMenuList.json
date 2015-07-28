@@ -41,7 +41,7 @@
 },
 {'text':"Batch",'iconCls':"content-icon","expanded":true,
 	'children':[
-	{'text':"Timecards",'leaf':true,'iconCls':"timecards-icon",'xtype':''},
+	{'text':"Timecards",'leaf':true,'iconCls':"timecards-icon",'xtype':'batch-timecard'},
 	{'text':"Batch Fees",'leaf':true,'iconCls':"table-icon",'xtype':''},
 	{'text':"Batch Deductions",'leaf':true,'iconCls':"table-icon",'xtype':''},
 	{'text':"Batch Expense CostCodes",'leaf':true,'iconCls':"table-icon",'xtype':''},
