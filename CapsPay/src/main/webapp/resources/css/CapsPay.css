@@ -79,6 +79,10 @@
 	background-image: url('../../resources/images/help.png') !important;
 }
 
+.required-cls{
+	color:red !important;
+}
+
 .fieldMarginCls {
 	padding-left: 130px !important;
 }
