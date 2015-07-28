@@ -5,8 +5,8 @@
  */
 
 Ext.define('CapsPay.view.batch.timecards.TimecardForm', {
-	//extend : 'CapsPay.view.common.CustomForm',
-	//requires : [ 'CapsPay.view.common.CustomForm'],
+	// extend : 'CapsPay.view.common.CustomForm',
+	// requires : [ 'CapsPay.view.common.CustomForm'],
 	extend : 'Ext.form.Panel',
 	requires : [ 'Ext.form.Panel', 'Ext.button.Button',
 			'CapsPay.view.common.CustomTextField' ],
@@ -15,7 +15,7 @@ Ext.define('CapsPay.view.batch.timecards.TimecardForm', {
 	autoScroll : true,
 	layout : {
 		type : 'hbox',
-		//align : 'stretch',
+		// align : 'stretch',
 		pack : 'start'
 	},
 
@@ -29,6 +29,7 @@ Ext.define('CapsPay.view.batch.timecards.TimecardForm', {
 		items : [ {
 			text : 'Save',
 			handler : 'onSaveBtnClick',
+			iconCls : 'save-icon',
 			reference : 'tbSaveBtn'
 		}, {
 			xtype : 'tbseparator',
@@ -64,6 +65,7 @@ Ext.define('CapsPay.view.batch.timecards.TimecardForm', {
 		}, {
 			text : 'Compute Batch',
 			handler : 'onComputeBatchBtnClick',
+			iconCls : 'compute-icon',
 			reference : 'tbComputeBatchBtn'
 		}, {
 			xtype : 'tbseparator',
@@ -78,6 +80,7 @@ Ext.define('CapsPay.view.batch.timecards.TimecardForm', {
 		}, {
 			text : 'TC Rpt',
 			handler : 'onTCReportBtnClick',
+			iconCls : 'table-icon',
 			reference : 'tbTCReportBtn'
 		}, {
 			xtype : 'tbseparator',
@@ -92,6 +95,7 @@ Ext.define('CapsPay.view.batch.timecards.TimecardForm', {
 		}, {
 			text : 'PointZero',
 			handler : 'onPointZeroBtnClick',
+			iconCls : 'pt-zero-icon',
 			reference : 'tbPointZeroBtn'
 		}, {
 			xtype : 'tbseparator',
@@ -106,6 +110,7 @@ Ext.define('CapsPay.view.batch.timecards.TimecardForm', {
 		}, {
 			text : 'Approve Batch',
 			handler : 'onApproveBatchBtnClick',
+			iconCls : 'accept-icon',
 			reference : 'tbApproveBatchBtn'
 		}, {
 			xtype : 'tbseparator',

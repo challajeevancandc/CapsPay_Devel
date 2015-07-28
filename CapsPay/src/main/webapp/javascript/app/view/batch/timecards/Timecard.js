@@ -34,7 +34,7 @@ Ext.define('CapsPay.view.batch.timecards.Timecard', {
 			buttons : [{
 				xtype:'button',
 				text:'New Timecard',
-				iconCls:'',
+				iconCls:'addTimecard-icon',
 				handler:'onNewTimecardBtnClick'
 			},
 			{
@@ -43,8 +43,43 @@ Ext.define('CapsPay.view.batch.timecards.Timecard', {
 			{
 				xtype:'button',
 				text:'New Hour Card',
-				iconCls:'',
+				iconCls:'addTimecard-icon',
 				handler:'onNewHourcardBtnClick'
+			},
+			{
+				xtype:'tbseparator'
+			},
+			{
+				xtype:'button',
+				text:'Edit Timecard',
+				iconCls:'editTimecard-icon',
+				handler:'onEditTimecardBtnClick'
+			},
+			{
+				xtype:'tbseparator'
+			},
+			{
+				xtype:'button',
+				text:'Delete Timecard',
+				iconCls:'deleteTimecard-icon',
+				handler:'onDeleteTimecardBtnClick'
+			},
+			{
+				xtype:'tbseparator'
+			},
+			{
+				xtype:'button',
+				text:'Notes',
+				iconCls:'note-icon',
+				handler:'onNotesBtnClick'
+			},
+			{
+				xtype:'tbseparator'
+			},
+			{
+				xtype:'button',
+				text:'Move Cards',
+				handler:'onMoveCardsBtnClick'
 			}
 			]
 		},
