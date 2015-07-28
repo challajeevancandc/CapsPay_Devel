@@ -8,6 +8,8 @@
  *
  */
 
+
+
 Ext.define('CapsPay.view.main.Main',
 		{
 			extend : 'Ext.panel.Panel',
@@ -15,6 +17,7 @@ Ext.define('CapsPay.view.main.Main',
 					'CapsPay.view.main.MainModel',
 					'CapsPay.view.header.Header',
 					'CapsPay.view.header.MainHeader',
+					'CapsPay.util.TabCloseMenu',
 					'CapsPay.view.navigation.NavPanel' ],
 
 			xtype : 'app-main',
@@ -47,7 +50,10 @@ Ext.define('CapsPay.view.main.Main',
 				region : 'center',
 				xtype : 'tabpanel',
 				reference : 'centerTabPanel',
-				itemId : 'centerTabPanelItemId'
+				itemId : 'centerTabPanelItemId',
+				plugins:{
+					ptype:'tabclosemenu'
+				}
 			}
 
 			]
