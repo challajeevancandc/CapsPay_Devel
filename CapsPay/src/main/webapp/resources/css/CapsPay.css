@@ -79,6 +79,34 @@
 	background-image: url('../../resources/images/help.png') !important;
 }
 
+.addTimecard-icon {
+	background-image: url('../../resources/images/addTimecard.png') !important;
+}
+
+.deleteTimecard-icon {
+	background-image: url('../../resources/images/deleteTimecard.png') !important;
+}
+
+.editTimecard-icon {
+	background-image: url('../../resources/images/editTimecard.png') !important;
+}
+
+.note-icon {
+	background-image: url('../../resources/images/note.png') !important;
+}
+
+.compute-icon {
+	background-image: url('../../resources/images/compute.png') !important;
+}
+
+.accept-icon {
+	background-image: url('../../resources/images/accept.png') !important;
+}
+
+.pt-zero-icon {
+	background-image: url('../../resources/images/page_excel.png') !important;
+}
+
 .required-cls{
 	color:red !important;
 }
