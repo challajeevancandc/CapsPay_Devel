@@ -1,0 +1,195 @@
+/**
+ * Batch - Timecards detail view
+ * 
+ * @author kshahu
+ */
+
+Ext.define('CapsPay.view.batch.timecards.Timecard', {
+	extend : 'Ext.container.Container',
+	xtype : 'batch-timecard',
+	title : 'Timecards',
+	requires : [ 'Ext.container.Container',
+			'CapsPay.view.batch.timecards.TimecardController',
+			'CapsPay.view.batch.timecards.TimecardModel',
+			'CapsPay.view.batch.timecards.TimecardForm',
+			'CapsPay.view.common.CustomGrid' ],
+	controller : 'batch-timecard-viewctrl',
+	viewModel : {
+		type : 'batch-timecard-viewmodel'
+	},
+	// added property to get the grid object and form dynamically
+	gridReference : 'timecardGrid',
+	formReference : 'timecardForm',
+	// End
+	layout : {
+		type : 'border',
+		align : 'stretch',
+		pack : 'start'
+	},
+	items : [ {
+		region : 'center',
+		xtype : 'customgrid',
+		enablePaging : {
+			storeName : '{timecardList}',
+			buttons : [{
+				xtype:'button',
+				text:'New Timecard',
+				iconCls:'',
+				handler:'onNewTimecardBtnClick'
+			},
+			{
+				xtype:'tbseparator'
+			},
+			{
+				xtype:'button',
+				text:'New Hour Card',
+				iconCls:'',
+				handler:'onNewHourcardBtnClick'
+			}
+			]
+		},
+		reference : 'timecardGrid',
+		columns : [ {
+			xtype : 'rownumberer'
+		}, {
+			text : 'IdPay Card',
+			minWidth : 100,
+			hidden : true,
+			dataIndex : 'idPayCard'
+		}, {
+			text : 'IdBatch',
+			minWidth : 150,
+			hidden : true,
+			dataIndex : 'idBatch'
+		}, {
+			text : 'IdProject Employee',
+			minWidth : 150,
+			hidden : true,
+			dataIndex : 'idProjectEmployee'
+		}, {
+			text : 'IdOccupation',
+			minWidth : 150,
+			hidden : true,
+			dataIndex : 'idOccupation'
+		}, {
+			text : 'IdTimecard Header',
+			minWidth : 120,
+			hidden : true,
+			dataIndex : 'idTimecardHeader'
+		}, {
+			text : 'IdEorEmployee',
+			minWidth : 120,
+			hidden : true,
+			dataIndex : 'idEorEmployee'
+		}, {
+			text : 'Update Count',
+			minWidth : 100,
+			hidden : true,
+			dataIndex : 'updateCount'
+		}, {
+			text : 'Last Name',
+			minWidth : 100,
+			flex : 1,
+			dataIndex : 'lastName'
+		}, {
+			text : 'First Name',
+			minWidth : 100,
+			flex : 1,
+			dataIndex : 'firstName'
+		}, {
+			text : 'EID',
+			minWidth : 100,
+			dataIndex : 'eid'
+		}, {
+			text : 'Pay Freq',
+			minWidth : 100,
+			hidden : true,
+			dataIndex : 'payFreq'
+		}, {
+			text : 'Work Period',
+			minWidth : 100,
+			hidden : true,
+			dataIndex : 'workPeriod'
+		}, {
+			text : 'Start of Week',
+			minWidth : 100,
+			dataIndex : 'startOfWeek'
+		}, {
+			text : 'Occ Code',
+			minWidth : 100,
+			dataIndex : 'occCode'
+		}, {
+			text : 'Job Title',
+			minWidth : 150,
+			dataIndex : 'jobTitle'
+		}, {
+			text : 'Total Gross',
+			minWidth : 150,
+			align : 'right',
+			dataIndex : 'totalGross'
+		}, {
+			text : 'Estimated Gross',
+			minWidth : 150,
+			align : 'right',
+			dataIndex : 'estimatedGross'
+		}, {
+			text : 'Timecard Type',
+			minWidth : 120,
+			hidden : true,
+			dataIndex : 'timecardType'
+		}, {
+			text : 'Notes',
+			minWidth : 120,
+			flex : 1,
+			dataIndex : 'notes'
+		}, {
+			text : 'Check Memo',
+			minWidth : 100,
+			hidden : true,
+			dataIndex : 'checkMemo'
+		}, {
+			text : 'Prev Timecard Type',
+			minWidth : 150,
+			hidden : true,
+			dataIndex : 'prevTimecardType'
+		}, {
+			text : 'Adjusted From',
+			minWidth : 120,
+			hidden : true,
+			dataIndex : 'adjustedFrom'
+		}, {
+			text : 'Adjusted To',
+			minWidth : 120,
+			hidden : true,
+			dataIndex : 'adjustedTo'
+		}, {
+			text : 'Adjustment',
+			minWidth : 100,
+			hidden : true,
+			dataIndex : 'adjustment'
+		}, {
+			text : 'Void Type',
+			minWidth : 120,
+			hidden : true,
+			dataIndex : 'voidType'
+		} ],
+		bind : {
+			store : '{timecardList}'
+		},
+		flex : 4
+	}, {
+		xtype : 'batch-timecardform',
+		region : 'south',
+		url : '',
+		flex : 1,
+		split : true,
+		collapsible : true,
+		hideCollapseTool : true,
+		header : false,
+		isRefreshBtn : false,
+		isDeleteBtn : false,
+		reference : 'timecardForm'
+	}
+
+	]
+});
