@@ -29,7 +29,23 @@ Ext.define('CapsPay.view.project.projectaccrued.ProjectAccrued', {
 		region : 'center',
 		reference : 'projectAccruedGrid',
 		enablePaging : {
-			storeName : '{projectAccruedList}'
+			storeName : '{projectAccruedList}',
+			buttons : [{
+				xtype:'button',
+				text:'Report',
+				iconCls:'',
+				handler:'onReportBtnClick'
+			},
+			{
+				xtype:'tbseparator'
+			},
+			{
+				xtype:'button',
+				text:'Payout',
+				iconCls:'',
+				handler:'onPayoutBtnClick'
+			}
+			]
 		},
 		tbar : [ {
 			xtype : 'datefield',
