@@ -1,5 +1,5 @@
 /**
- * Main's system - Project Locations view
+ * Main's project - Project Benefit Group view
  * 
  * @author svangara
  */
@@ -7,7 +7,7 @@
 Ext.define('CapsPay.view.project.projectbenefitgroup.ProjectBenefitGroup', {
 	extend : 'Ext.container.Container',
 	xtype : 'project-projectbenefitgroup',
-	title : 'Locations',
+	title : 'Project Benefit Group',
 	requires : [ 'Ext.container.Container',
 			'CapsPay.view.project.projectbenefitgroup.ProjectBenefitGroupController',
 			'CapsPay.view.project.projectbenefitgroup.ProjectBenefitGroupForm',

@@ -1,5 +1,5 @@
 /**
- * Main's system - Project Locations view
+ * Main's project - Project Locations view
  * 
  * @author svangara
  */
@@ -7,7 +7,7 @@
 Ext.define('CapsPay.view.project.projectlocations.ProjectLocations', {
 	extend : 'Ext.container.Container',
 	xtype : 'project-projectlocations',
-	title : 'Locations',
+	title : 'Project Locations',
 	requires : [ 'Ext.container.Container',
 			'CapsPay.view.project.projectlocations.ProjectLocationsModel',
 			'CapsPay.view.project.projectlocations.ProjectLocationsController',

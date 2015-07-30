@@ -1,5 +1,5 @@
 /**
- * This class is the view model for the ProjectAccrued view of system section in main app.
+ * This class is the view model for the ProjectAccrued view of project section in main app.
  * @author svangara
  */
 

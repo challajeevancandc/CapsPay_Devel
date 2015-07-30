@@ -1,5 +1,5 @@
 /**
- * Main's system - Project Accrued view
+ * Main's project - Project Accrued view
  * 
  * @author svangara
  */
@@ -7,7 +7,7 @@
 Ext.define('CapsPay.view.project.projectaccrued.ProjectAccrued', {
 	extend : 'Ext.container.Container',
 	xtype : 'project-projectaccrued',
-	title : 'Locations',
+	title : 'Project Accrued',
 	requires : [ 'Ext.container.Container',
 			'CapsPay.view.project.projectaccrued.ProjectAccruedModel',
 			'CapsPay.view.project.projectaccrued.ProjectAccruedController' ],

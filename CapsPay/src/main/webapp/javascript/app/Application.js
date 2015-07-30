@@ -147,11 +147,15 @@ Ext.define('CapsPay.Application', {
               /*Project*/
               'CapsPay.view.project.projectemployees.ProjectEmployees',
               'CapsPay.view.project.projectlocations.ProjectLocations',
+              'CapsPay.view.project.batches.Batches',
               'CapsPay.view.project.projectaccrued.ProjectAccrued',
               'CapsPay.view.project.reportgroupdetail.ReportGroupDetail',
               'CapsPay.view.project.projectbenefitgroup.ProjectBenefitGroup',
               'CapsPay.view.project.projectbatchfees.ProjectBatchFees',
-              'CapsPay.view.project.projectcontract.ProjectContract'
+              'CapsPay.view.project.projectcontract.ProjectContract',
+              /*Inquiry*/
+              'CapsPay.view.inquiry.monthlywagecount.MonthlyWageCount',
+              'CapsPay.view.inquiry.duplicatepayments.DuplicatePayments'
 
               ],
     stores: [
