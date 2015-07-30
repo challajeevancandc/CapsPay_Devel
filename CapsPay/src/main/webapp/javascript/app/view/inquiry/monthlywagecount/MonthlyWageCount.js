@@ -67,12 +67,12 @@ Ext.define('CapsPay.view.inquiry.monthlywagecount.MonthlyWageCount', {
 					uncheckedValue : 0,
 					checked : true,
 					name : '',
-					listeners : {
-						change : 'onWorkDateBtnClick'
-					}
+					reference : 'cbWorkDate'
 				}, {
 					xtype : 'datefield',
-					reference:'fromWorkDate',
+					bind:{
+						disabled:'{cbWorkDate.checked}'
+					},
 					anchor : '10%',
 					disabled: true,
 					maxWidth : 200,
@@ -82,7 +82,9 @@ Ext.define('CapsPay.view.inquiry.monthlywagecount.MonthlyWageCount', {
 					name : ''
 				}, {
 					xtype : 'datefield',
-					reference:'toWorkDate',
+					bind:{
+						disabled:'{cbWorkDate.checked}'
+					},
 					anchor : '10%',
 					maxWidth : 200,
 					disabled: true,
@@ -106,12 +108,12 @@ Ext.define('CapsPay.view.inquiry.monthlywagecount.MonthlyWageCount', {
 					checked : true,
 					anchor : '15%',
 					name : '',
-					listeners : {
-						change : 'onCheckDateBtnClick'
-					}
+					reference : 'cbCheckDate'
 				}, {
 					xtype : 'datefield',
-					reference:'fromCheckDate',
+					bind:{
+						disabled:'{cbCheckDate.checked}'
+					},
 					anchor : '10%',
 					maxWidth : 200,
 					disabled: true,
@@ -121,7 +123,9 @@ Ext.define('CapsPay.view.inquiry.monthlywagecount.MonthlyWageCount', {
 					name : ''
 				}, {
 					xtype : 'datefield',
-					reference:'toCheckDate',
+					bind:{
+						disabled:'{cbCheckDate.checked}'
+					},
 					anchor : '10%',
 					maxWidth : 200,
 					disabled: true,
@@ -150,7 +154,40 @@ Ext.define('CapsPay.view.inquiry.monthlywagecount.MonthlyWageCount', {
 				click : 'onCSVBtnClick'
 			}
 		}, '-' ],
-
+		dockedItems:[{
+			xtype : 'toolbar',
+			dock:'bottom',
+			layout : 'hbox',
+			style:'background-color:white;',
+			padding : '5 5 0 0',
+			// anchor : '80%',
+			items : [ {
+				xtype : 'tbspacer',
+				width : 50
+			},{
+				xtype : 'displayfield',
+				fieldLabel : 'Total Gross'
+			}, {
+				xtype : 'tbspacer',
+				width : 5
+			}, {
+				xtype : 'displayfield',
+				name : ''
+			}, {
+				xtype : 'tbspacer',
+				width : 50
+			}, {
+				xtype : 'displayfield',
+				fieldLabel : 'Total Count'
+			}, {
+				xtype : 'tbspacer',
+				width : 5
+			}, {
+				xtype : 'displayfield',
+				fieldLabel : '',
+				name : ''
+			} ]
+		}],
 		columns : [ {
 			xtype : 'rownumberer',
 			minWidth : 40
@@ -199,7 +236,7 @@ Ext.define('CapsPay.view.inquiry.monthlywagecount.MonthlyWageCount', {
 		},
 		flex : 1,
 		split : true
-	},
+	}
 	// {
 	// xtype : 'project-projectaccruedform',
 	// url : '',
@@ -211,75 +248,5 @@ Ext.define('CapsPay.view.inquiry.monthlywagecount.MonthlyWageCount', {
 	// header : false,
 	// reference : 'projectAccruedForm'
 	// }
-	{
-		region : 'south',
-		 maxHeight : 120,
-		 height : '10%',
-		layout : 'hbox',
-		bodyPadding : 10,
-		flex : 1,
-		items : [ {
-			xtype : 'container',
-			layout : 'hbox',
-			padding : '5 5 0 0',
-			// anchor : '80%',
-			items : [ {
-				xtype : 'tbspacer',
-				width : 50
-			},{
-				xtype : 'displayfield',
-				fieldLabel : 'Total Gross'
-			}, {
-				xtype : 'tbspacer',
-				width : 5
-			}, {
-				xtype : 'displayfield',
-				name : ''
-			}, {
-				xtype : 'tbspacer',
-				width : 50
-			}, {
-				xtype : 'label',
-				text : 'Total Count'
-			}, {
-				xtype : 'tbspacer',
-				width : 5
-			}, {
-				xtype : 'displayfield',
-				fieldLabel : '',
-				name : ''
-			} ]
-		},
-		
-//		{
-//			xtype : 'container',
-//			layout : 'hbox',
-//			padding : '5 5 0 0',
-//			// anchor : '80%',
-//			items : [ {
-//				xtype : 'displayfield',
-//				fieldLabel : 'Last updated By'
-//			}, {
-//				xtype : 'tbspacer',
-//				width : 5
-//			}, {
-//				xtype : 'displayfield',
-//				name : 'updateUser'
-//			}, {
-//				xtype : 'tbspacer',
-//				width : 50
-//			}, {
-//				xtype : 'label',
-//				text : ' @ '
-//			}, {
-//				xtype : 'tbspacer',
-//				width : 5
-//			}, {
-//				xtype : 'displayfield',
-//				fieldLabel : '',
-//				name : 'updateDatetime'
-//			} ]
-//		}
-		]
-	} ]
+ ]
 });

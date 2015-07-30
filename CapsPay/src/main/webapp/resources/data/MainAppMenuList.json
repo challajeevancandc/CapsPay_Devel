@@ -59,8 +59,8 @@
 {'text':"Inquiry",'iconCls':"content-icon","expanded":true,
 	'children':[
 	{'text':"Monthly Wage Count",'leaf':true,'iconCls':"table-icon",xtype:'inquiry-monthlywagecount'},
-	{'text':"Employee",'leaf':true,'iconCls':"table-icon",xtype:''},
-	{'text':"Batch",'leaf':true,'iconCls':"table-icon",xtype:''},
+	{'text':"Employee",'leaf':true,'iconCls':"table-icon",xtype:'inquiry-employee'},
+	{'text':"Batch",'leaf':true,'iconCls':"table-icon",xtype:'inquiry-batch'},
 	{'text':"Employee Check",'leaf':true,'iconCls':"table-icon",xtype:''},
 	{'text':"Payroll History",'leaf':true,'iconCls':"table-icon",xtype:''},
 	{'text':"Duplicate Payments",'leaf':true,'iconCls':"table-icon",xtype:'inquiry-duplicatepayments'},

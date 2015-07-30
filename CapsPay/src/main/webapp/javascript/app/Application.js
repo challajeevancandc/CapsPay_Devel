@@ -155,6 +155,8 @@ Ext.define('CapsPay.Application', {
               'CapsPay.view.project.projectcontract.ProjectContract',
               /*Inquiry*/
               'CapsPay.view.inquiry.monthlywagecount.MonthlyWageCount',
+              'CapsPay.view.inquiry.employee.Employee',
+              'CapsPay.view.inquiry.batch.Batch',
               'CapsPay.view.inquiry.duplicatepayments.DuplicatePayments'
 
               ],
