@@ -63,6 +63,31 @@ Ext.define('CapsPay.util.Helper', {
 	          // fn: showResult,
 	           icon: showIcon 
 	       });
+	},
+	//Confirmation popup - Pass Targeted function as parameter to the function
+	showConfirmation : function(confirmMsg, title,targetFn) {
+		Ext.Msg.show({
+			title : (title != "") ? title : 'Confirm?',
+			msg : (confirmMsg != "") ? confirmMsg
+					: 'Are you sure you want to delete this row?',
+			buttons : Ext.Msg.YESNO,
+			icon : Ext.Msg.QUESTION,
+			fn : targetFn
+
+		});
+	},
+	//Progress popup - show progress window
+	showProgressWin : function(msg, progressText) {
+		//Progress msg
+		Ext.MessageBox.show({
+			msg : (msg != "") ? msg : 'Saving, please wait...',
+			progressText : progressText,
+			width : 300,
+			wait : true,
+			waitConfig : {
+				interval : 200
+			}
+		});
 	}
 
 });
