@@ -8,7 +8,7 @@ Ext.define('CapsPay.view.project.projectaccrued.ProjectAccruedModel', {
     alias: 'viewmodel.project-projectaccrued-viewmodel',
     requires:['CapsPay.model.project.ProjectAccrued'],
 	stores:{
-		projectLocationsList:{
+		projectAccruedList:{
 			 model:'CapsPay.model.project.ProjectAccrued',
 			 autoLoad: false,
 			 proxy: {

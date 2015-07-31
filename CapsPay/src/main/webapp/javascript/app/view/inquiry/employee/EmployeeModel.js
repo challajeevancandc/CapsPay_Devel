@@ -69,7 +69,7 @@ Ext.define('CapsPay.view.inquiry.employee.EmployeeModel', {
 			]
 		},
 
-		// for Consolidate Combo
+		// for Drill ID Combo
 		drillIdComboList : {
 			fields : [ 'drillId', 'drillIdDescription' ],
 			data : [ {

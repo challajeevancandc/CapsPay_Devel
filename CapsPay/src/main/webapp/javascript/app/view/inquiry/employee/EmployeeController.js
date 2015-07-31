@@ -13,6 +13,10 @@ Ext.define('CapsPay.view.inquiry.employee.EmployeeController', {
 	mixins : [ 'CapsPay.util.CommonToolbarFunction' ],
 	alias : 'controller.inquiry-employee-viewctrl',
 
+	onSelectConsolidateBy : function(){
+		Helper.showMsg("Error","You must eneter either SSN or a check number or a batch number.",Ext.MessageBox.INFO);
+    },
+    
 	onEmpSearchComboSelect : function(cmb, record, eOpts) {
 
 		var empSerch = cmb.getValue();

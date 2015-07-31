@@ -55,6 +55,7 @@ Ext.define('CapsPay.Application', {
               'CapsPay.view.client.clientotpremiummultipliers.ClientOtPremiumMultiplierDetail',
               'CapsPay.view.client.clientbillingcontact.ClientBillingContactDetail',
               'CapsPay.view.client.clientfees.ClientFeeDetail',
+              'CapsPay.view.client.accruedfringes.AccruedFringes',
               /*Batch*/
               'CapsPay.view.batch.timecards.Timecard',
               /*OT rules view*/
@@ -159,7 +160,9 @@ Ext.define('CapsPay.Application', {
               'CapsPay.view.inquiry.monthlywagecount.MonthlyWageCount',
               'CapsPay.view.inquiry.employee.Employee',
               'CapsPay.view.inquiry.batch.Batch',
-              'CapsPay.view.inquiry.duplicatepayments.DuplicatePayments'
+              'CapsPay.view.inquiry.employeecheck.EmployeeCheck',
+              'CapsPay.view.inquiry.duplicatepayments.DuplicatePayments',
+              'CapsPay.view.inquiry.employeeworkedbystate.EmployeeWorkedByState'
 
               ],
     stores: [

@@ -88,7 +88,7 @@ Ext.define('CapsPay.view.inquiry.employee.Employee', {
 					reference : 'employeeTxt',
 					hidden : true,
 					width : '100%',
-					maxWidth : 150,
+					maxWidth : 100,
 					name : ''
 				},{
 					columnWidth : .01,
@@ -97,7 +97,7 @@ Ext.define('CapsPay.view.inquiry.employee.Employee', {
 					reference : 'employeeTxt1',
 					hidden : true,
 					width : '100%',
-					maxWidth : 150,
+					maxWidth : 100,
 					name : ''
 				}, ]
 			}, {
@@ -446,7 +446,10 @@ Ext.define('CapsPay.view.inquiry.employee.Employee', {
 				bind : {
 					store : '{consolidateByComboList}'
 				},
-				name : 'consolidateBy'
+				name : 'consolidateBy',
+				listeners : {
+					select : 'onSelectConsolidateBy'
+				}
 			}, {
 				xtype : 'displayfield',
 				fieldLabel : 'Blank',
@@ -517,7 +520,7 @@ Ext.define('CapsPay.view.inquiry.employee.Employee', {
 				width : 50
 			}, {
 				xtype : 'displayfield',
-				labelWidth : 100,
+				labelWidth : 150,
 				fieldLabel : 'Total Pension Units'
 			}, {
 				xtype : 'tbspacer',
