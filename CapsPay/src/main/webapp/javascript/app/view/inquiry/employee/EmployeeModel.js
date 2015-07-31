@@ -53,7 +53,7 @@ Ext.define('CapsPay.view.inquiry.employee.EmployeeModel', {
 				"empSearch" : "SSN4LastName",
 				"empSearchParam" : "Last 4 of SSN# + Last Name"
 			}, {
-				"empSearch" : "Name",
+				"empSearch" : "Names",
 				"empSearchParam" : "Last Name, First Name"
 			}, {
 				"empSearch" : "Phone",

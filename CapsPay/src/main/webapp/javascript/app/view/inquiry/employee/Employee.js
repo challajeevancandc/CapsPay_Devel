@@ -3,7 +3,6 @@
  * 
  * @author svangara
  */
-
 Ext.define('CapsPay.view.inquiry.employee.Employee', {
 	extend : 'Ext.container.Container',
 	xtype : 'inquiry-employee',
@@ -71,106 +70,39 @@ Ext.define('CapsPay.view.inquiry.employee.Employee', {
 					}
 				}, {
 					columnWidth : .01,
+					//width : 100,
 					xtype : 'textfield',
 					margin : '0 0 0 10',
 					reference : 'ssnTxt',
-					vtype:'ssn',
-					mask: '___-___-___',
-					maxLength:9,
-					minLength:9,
-					width : '25%',
-					maxWidth : 200,
-					name : ''
-				}, {
+//					vtype : 'ssn',
+//					plugins: [new Ux.InputTextMask('(99) 9999-9999')]
+					//value:'___-__-____',
+					width : '100%',
+					maxWidth : 100,
+					name : '',
+					plugins: [new CapsPay.util.InputTextMask('999-99-9999')]
+				},{
 					columnWidth : .01,
 					xtype : 'textfield',
 					margin : '0 0 0 10',
-					reference : 'employeeNumTxt',
+					reference : 'employeeTxt',
 					hidden : true,
-					width : '25%',
+					width : '100%',
 					maxWidth : 150,
 					name : ''
-				}, {
-					columnWidth : .02,
-					xtype : 'fieldcontainer',
-					reference : 'ssn4last_name',
-					hidden : true,
-					layout : {
-						type : 'column',
-						pack : 'start'
-					},
-					items : [ {
-						columnWidth : .01,
-						xtype : 'textfield',
-						value : '___-___-___',
-						maxLength:9,
-						minLength:9,
-						margin : '0 0 0 10',
-						width : '25%',
-						maxWidth : 200,
-						name : ''
-					}, {
-						columnWidth : .01,
-						xtype : 'textfield',
-						width : '25%',
-						maxWidth : 150,
-						name : ''
-					} ]
-				}, {
-					columnWidth : .02,
-					xtype : 'fieldcontainer',
-					reference : 'last_first_name',
-					hidden : true,
-					layout : {
-						type : 'column',
-						pack : 'start'
-					},
-					items : [ {
-						columnWidth : .01,
-						xtype : 'textfield',
-						margin : '0 0 0 10',
-						width : '25%',
-						maxWidth : 200,
-						name : ''
-					}, {
-						columnWidth : .01,
-						xtype : 'textfield',
-						width : '25%',
-						maxWidth : 150,
-						name : ''
-					} ]
-				}, {
+				},{
 					columnWidth : .01,
 					xtype : 'textfield',
 					margin : '0 0 0 10',
-					reference : 'phoneTxt',
+					reference : 'employeeTxt1',
 					hidden : true,
-					width : '25%',
+					width : '100%',
 					maxWidth : 150,
 					name : ''
-				}, {
-					columnWidth : .01,
-					xtype : 'textfield',
-					margin : '0 0 0 10',
-					reference : 'corpnameTxt',
-					hidden : true,
-					width : '25%',
-					maxWidth : 150,
-					name : ''
-				}, {
-					columnWidth : .01,
-					xtype : 'textfield',
-					margin : '0 0 0 10',
-					reference : 'corpfedidTxt',
-					hidden : true,
-					width : '25%',
-					maxWidth : 150,
-					name : ''
-				},
-
-				]
+				}, ]
 			}, {
 				xtype : 'fieldcontainer',
+				margin:'0 0 0 20',
 				layout : 'vbox',
 				defaults : {
 					// labelWidth : 100,
@@ -796,9 +728,4 @@ Ext.define('CapsPay.view.inquiry.employee.Employee', {
 		split : true
 	} ]
 });
-//Ext.apply(Ext.form.VTypes, {
-//    'ssn' : function() {
-//        var re = /^\d{3}-\d{2}-\d{4}$/;
-//        return function (v) { return re.test(v); };
-//    }(), 'ssnText': 'The SSN format is wrong, e.g., 123-45-6789'
-//});
+
