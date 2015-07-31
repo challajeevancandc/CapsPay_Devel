@@ -75,7 +75,6 @@ Ext.define('CapsPay.view.header.HeaderController',
 			setDefaultEorValue : function(store, records, success) {
 				// setting the EOR COMBO default value(header section) on
 				// initialization of view model(header view model)
-				debugger;
 				var eorCombo = this.lookupReference('eorListCmb');
 				eorCombo.setValue(store.first().data.id);
 				//populate the client combo based upon eor selection in header section
