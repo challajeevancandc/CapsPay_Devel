@@ -29,151 +29,129 @@ Ext.define('CapsPay.view.batch.timecards.Timecard', {
 	items : [ {
 		region : 'center',
 		xtype : 'customgrid',
-		titleText:'Status',
-		dockedItems:[
-		             {
-		            	 xtype:'toolbar',
-		            	 enableOverflow:true,
-		            	 dock:'top',
-		            	 defaults:{
-		            		 xtype:'displayfield',
-		            		 labelSeparator:'',
-		            		 labelAlign:'top',
-		            		 margin:'0 0 0 20'
-		            	 },
-		            	 items : [ {
-		            		 	xtype:'checkbox',
-		            			fieldLabel : 'Notes',
-		            			reference:'cbNotes'
-		            		}, {
-		            			xtype:'checkbox',
-		            			fieldLabel : 'Flagged',
-		            			reference : 'cbFlagged'
-		            		}, {
-		            			xtype:'checkbox',
-		            			fieldLabel : 'Errors',
-		            			reference : 'cbErrors'
-		            		}, {
-		            			xtype : 'fieldcontainer',
-		            			layout : 'vbox',
-		            			fieldLabel : 'dummy',
-		            			labelStyle : 'visibility:hidden;',
-		            			items : [ {
-		            				xtype : 'button',
-		            				text : 'Search',
-		            				reference : 'btnSearch',
-		            				handler : 'onSearchBtnClick'
-		            			} ]
-		            		}, 
-		            		{
-		            			fieldLabel : 'Timecards',
-		            			reference:'dspTimecards'
-		            		}, 
-		            		{
-		            			fieldLabel : 'Flagged',
-		            			reference:'dspFlagged'
-		            		}, 
-		            		{
-		            			fieldLabel : 'Errors',
-		            			reference:'dspErrors'
-		            		},
-		            		{
-		            			fieldLabel : 'Total Gross',
-		            			reference:'dspTotalGross'
-		            		}, 
-		            		{
-		            			fieldLabel : 'Total Estimated',
-		            			reference:'dspTotalEstimated'
-		            		}, 
-		            		{
-		            			fieldLabel : 'Due Date',
-		            			reference:'dspDueDate'
-		            		}, 
-		            		{
-		            			fieldLabel : 'Created Date',
-		            			reference:'dspCreatedDate'
-		            		} ]
-		             }
-		             
-		             ],
+		titleText : 'Status',
+		dockedItems : [ {
+			xtype : 'toolbar',
+			enableOverflow : true,
+			dock : 'top',
+			defaults : {
+				xtype : 'displayfield',
+				labelSeparator : '',
+				labelAlign : 'top',
+				margin : '0 0 0 20'
+			},
+			items : [ {
+				xtype : 'checkbox',
+				fieldLabel : 'Notes',
+				reference : 'cbNotes'
+			}, {
+				xtype : 'checkbox',
+				fieldLabel : 'Flagged',
+				reference : 'cbFlagged'
+			}, {
+				xtype : 'checkbox',
+				fieldLabel : 'Errors',
+				reference : 'cbErrors'
+			}, {
+				xtype : 'fieldcontainer',
+				layout : 'vbox',
+				fieldLabel : 'dummy',
+				labelStyle : 'visibility:hidden;',
+				items : [ {
+					xtype : 'button',
+					text : 'Search',
+					reference : 'btnSearch',
+					handler : 'onSearchBtnClick'
+				} ]
+			}, {
+				fieldLabel : 'Timecards',
+				reference : 'dspTimecards'
+			}, {
+				fieldLabel : 'Flagged',
+				reference : 'dspFlagged'
+			}, {
+				fieldLabel : 'Errors',
+				reference : 'dspErrors'
+			}, {
+				fieldLabel : 'Total Gross',
+				reference : 'dspTotalGross'
+			}, {
+				fieldLabel : 'Total Estimated',
+				reference : 'dspTotalEstimated'
+			}, {
+				fieldLabel : 'Due Date',
+				reference : 'dspDueDate'
+			}, {
+				fieldLabel : 'Created Date',
+				reference : 'dspCreatedDate'
+			} ]
+		}
+
+		],
 		enablePaging : {
 			storeName : '{timecardList}',
-			buttons : [{
-				xtype:'button',
-				text:'New Timecard',
-				iconCls:'addTimecard-icon',
-				handler:'onNewTimecardBtnClick',
-				reference :'newTimecardBtn'
-			},
-			{
-				xtype:'tbseparator',
-				reference :'newTimecardBtnSep'
-			},
-			{
-				xtype:'button',
-				text:'New Hour Card',
-				iconCls:'addTimecard-icon',
-				handler:'onNewHourcardBtnClick',
-				reference :'newHourcardBtn'
-			},
-			{
-				xtype:'tbseparator',
-				reference :'newHourcardBtnSep'
-			},
-			{
-				xtype:'button',
-				text:'Edit Timecard',
-				iconCls:'editTimecard-icon',
-				handler:'onEditTimecardBtnClick',
-				reference :'editTimecardBtn'
-			},
-			{
-				xtype:'tbseparator',
-				reference :'editTimecardBtnSep'
-			},
-			{
-				xtype:'button',
-				text:'Delete Timecard',
-				iconCls:'deleteTimecard-icon',
-				handler:'onDeleteTimecardBtnClick',
-				reference :'deleteTimecardBtn'
-			},
-			{
-				xtype:'tbseparator',
-				reference :'deleteTimecardBtnSep'
-			},
-			{
-				xtype:'button',
-				text:'Notes',
-				iconCls:'note-icon',
-				handler:'onNotesBtnClick',
-				reference :'notesBtn'
-			},
-			{
-				xtype:'tbseparator',
-				reference :'notesBtnSep'
-			},
-			{
-				xtype:'button',
-				text:'Move Cards',
-				handler:'onMoveCardsBtnClick',
-				reference :'moveCardsBtn'
-			},
-			{
-				xtype:'tbseparator',
-				reference :'moveCardsBtnSep'
-			},
-			{
-				xtype:'button',
-				text:'Change Location',
-				handler:'onChangeLocationBtnClick',
-				reference :'changeLocationBtn'
-			},
-			{
-				xtype:'tbseparator',
-				reference :'changeLocationBtnSep'
-			}
-			]
+			buttons : [ {
+				xtype : 'button',
+				text : 'New Timecard',
+				iconCls : 'addTimecard-icon',
+				handler : 'onNewTimecardBtnClick',
+				reference : 'newTimecardBtn'
+			}, {
+				xtype : 'tbseparator',
+				reference : 'newTimecardBtnSep'
+			}, {
+				xtype : 'button',
+				text : 'New Hour Card',
+				iconCls : 'addTimecard-icon',
+				handler : 'onNewHourcardBtnClick',
+				reference : 'newHourcardBtn'
+			}, {
+				xtype : 'tbseparator',
+				reference : 'newHourcardBtnSep'
+			}, {
+				xtype : 'button',
+				text : 'Edit Timecard',
+				iconCls : 'editTimecard-icon',
+				handler : 'onEditTimecardBtnClick',
+				reference : 'editTimecardBtn'
+			}, {
+				xtype : 'tbseparator',
+				reference : 'editTimecardBtnSep'
+			}, {
+				xtype : 'button',
+				text : 'Delete Timecard',
+				iconCls : 'deleteTimecard-icon',
+				handler : 'onDeleteTimecardBtnClick',
+				reference : 'deleteTimecardBtn'
+			}, {
+				xtype : 'tbseparator',
+				reference : 'deleteTimecardBtnSep'
+			}, {
+				xtype : 'button',
+				text : 'Notes',
+				iconCls : 'note-icon',
+				handler : 'onNotesBtnClick',
+				reference : 'notesBtn'
+			}, {
+				xtype : 'tbseparator',
+				reference : 'notesBtnSep'
+			}, {
+				xtype : 'button',
+				text : 'Move Cards',
+				handler : 'onMoveCardsBtnClick',
+				reference : 'moveCardsBtn'
+			}, {
+				xtype : 'tbseparator',
+				reference : 'moveCardsBtnSep'
+			}, {
+				xtype : 'button',
+				text : 'Change Location',
+				handler : 'onChangeLocationBtnClick',
+				reference : 'changeLocationBtn'
+			}, {
+				xtype : 'tbseparator',
+				reference : 'changeLocationBtnSep'
+			} ]
 		},
 		reference : 'timecardGrid',
 		columns : [ {
@@ -314,8 +292,6 @@ Ext.define('CapsPay.view.batch.timecards.Timecard', {
 		hideCollapseTool : true,
 		header : false,
 		maxHeight : 105,
-		/*isRefreshBtn : false,
-		isDeleteBtn : false,*/
 		reference : 'timecardForm'
 	}
 

@@ -1,13 +1,14 @@
 /**
  * Batch - Timecards detail viewmodel
+ * 
  * @author kshahu
  */
 Ext.define('CapsPay.view.batch.timecards.TimecardModel', {
 	extend : 'Ext.app.ViewModel',
-	requires : [ 'CapsPay.model.batch.Timecard','CapsPay.model.ComboModel' ],
+	requires : [ 'CapsPay.model.batch.Timecard', 'CapsPay.model.ComboModel' ],
 	alias : 'viewmodel.batch-timecard-viewmodel',
 	stores : {
-		/*Timecards store declaration*/
+		/* Timecards store declaration */
 		timecardList : {
 			model : 'CapsPay.model.batch.Timecard',
 			autoLoad : false,

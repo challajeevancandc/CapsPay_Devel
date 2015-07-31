@@ -5,13 +5,11 @@
  */
 
 Ext.define('CapsPay.view.batch.timecards.TimecardForm', {
-	// extend : 'CapsPay.view.common.CustomForm',
-	// requires : [ 'CapsPay.view.common.CustomForm'],
 	extend : 'Ext.form.Panel',
 	requires : [ 'Ext.form.Panel', 'Ext.button.Button',
 			'CapsPay.view.common.CustomTextField' ],
 	xtype : 'batch-timecardform',
-	bodyPadding : 5,//'5 10 10 10',
+	bodyPadding : 5,
 	autoScroll : true,
 	layout : {
 		type : 'hbox',
@@ -189,7 +187,7 @@ Ext.define('CapsPay.view.batch.timecards.TimecardForm', {
 		items : [ {
 			xtype : 'button',
 			text : 'Save',
-			handler:'onTimecardSaveBtnClick'
+			handler : 'onTimecardSaveBtnClick'
 		} ]
 	}, {
 		fieldLabel : 'Check Memo',
