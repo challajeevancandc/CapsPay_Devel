@@ -10,10 +10,10 @@ Ext.define('CapsPay.view.batch.timecards.TimecardModel', {
 		/*Timecards store declaration*/
 		timecardList : {
 			model : 'CapsPay.model.batch.Timecard',
-			autoLoad : true,
+			autoLoad : false,
 			proxy : {
 				type : 'ajax',
-				url : '',
+				url : 'timecardController/getTimecardList',
 				reader : {
 					type : 'json',
 					rootProperty : ''
@@ -25,7 +25,7 @@ Ext.define('CapsPay.view.batch.timecards.TimecardModel', {
 			autoLoad : true,
 			proxy : {
 				type : 'ajax',
-				url : '',
+				url : 'timecardController/getOccCodeList',
 				reader : {
 					type : 'json',
 					rootProperty : ''

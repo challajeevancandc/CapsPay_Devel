@@ -11,7 +11,7 @@ Ext.define('CapsPay.view.batch.timecards.TimecardForm', {
 	requires : [ 'Ext.form.Panel', 'Ext.button.Button',
 			'CapsPay.view.common.CustomTextField' ],
 	xtype : 'batch-timecardform',
-	bodyPadding : '10 10 10 10',
+	bodyPadding : 5,//'5 10 10 10',
 	autoScroll : true,
 	layout : {
 		type : 'hbox',
@@ -188,7 +188,8 @@ Ext.define('CapsPay.view.batch.timecards.TimecardForm', {
 		labelStyle : 'visibility:hidden;',
 		items : [ {
 			xtype : 'button',
-			text : 'Save'
+			text : 'Save',
+			handler:'onTimecardSaveBtnClick'
 		} ]
 	}, {
 		fieldLabel : 'Check Memo',
