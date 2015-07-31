@@ -6,7 +6,6 @@
 
 Ext.define('CapsPay.view.setup.contractuniondeductions.VendorSearchWin', {
 	extend : 'Ext.window.Window',
-	layout : 'border',
 	modal : true,
 	autoShow : true,
 	width : 800,
