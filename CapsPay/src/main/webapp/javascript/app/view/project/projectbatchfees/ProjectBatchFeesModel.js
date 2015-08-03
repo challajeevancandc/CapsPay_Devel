@@ -20,6 +20,18 @@ Ext.define('CapsPay.view.project.projectbatchfees.ProjectBatchFeesModel', {
 					rootProperty : ''
 				}
 			}
+		},
+		feeTypeList : {
+			model : 'CapsPay.model.project.ProjectBatchFees',
+			autoLoad : true,
+			proxy : {
+				type : 'ajax',
+				url : '',
+				reader : {
+					type : 'json',
+					rootProperty : ''
+				}
+			}
 		}
 	}
 

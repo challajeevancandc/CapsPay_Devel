@@ -48,9 +48,9 @@ Ext.define('CapsPay.view.project.projectbatchfees.ProjectBatchFeesForm', {
 					xtype : 'combo',
 					fieldLabel : 'Fee Type',
 					reference : 'feeTypeCmb',
-//					bind : {
-//						store : '{feeTypeList}'
-//					},
+					bind : {
+						store : '{feeTypeList}'
+					},
 					maxWidth : 500,
 					width:'60%',
 					labelWidth : 120,
@@ -65,7 +65,7 @@ Ext.define('CapsPay.view.project.projectbatchfees.ProjectBatchFeesForm', {
 					fieldLabel : 'Rate',
 					width:'50%',
 					maxWidth : 200,
-//					decimalPrecision : 4,
+					decimalPrecision : 4,
 					name : 'rate',
 					maxValue : 9999999,
 					maxLength : 16
@@ -92,7 +92,8 @@ Ext.define('CapsPay.view.project.projectbatchfees.ProjectBatchFeesForm', {
 				fieldLabel : 'AICP#',
 				labelAlign : 'top',
 				maxWidth : 200,
-				name : ''
+				maxLength:20,
+				name : 'aicpNumber'
 			} ]
 
 		}, {
