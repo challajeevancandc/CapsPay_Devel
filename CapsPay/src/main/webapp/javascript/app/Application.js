@@ -58,6 +58,8 @@ Ext.define('CapsPay.Application', {
               'CapsPay.view.client.accruedfringes.AccruedFringes',
               /*Batch*/
               'CapsPay.view.batch.timecards.Timecard',
+              'CapsPay.view.batch.batchfees.BatchFees',
+              'CapsPay.view.batch.batchdeductions.BatchDeduction',
               /*OT rules view*/
               'CapsPay.view.rules.otrules.OTRules',
               'CapsPay.view.rules.otlongdayrule.OTLongDayRule',
