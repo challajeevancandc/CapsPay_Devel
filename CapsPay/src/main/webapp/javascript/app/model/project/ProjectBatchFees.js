@@ -62,6 +62,9 @@ Ext.define('CapsPay.model.project.ProjectBatchFees', {
 				name : 'createDatetime'
 			},
 			{
+				name : 'aicpNumber'
+			},
+			{
 				name : 'updateUser'
 			},
 			{
