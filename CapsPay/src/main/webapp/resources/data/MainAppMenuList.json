@@ -47,7 +47,7 @@
 	{'text':"Batch Expense CostCodes",'leaf':true,'iconCls':"table-icon",'xtype':''},
 	{'text':"Batch Other Pay CostCodes",'leaf':true,'iconCls':"table-icon",'xtype':''},
 	{'text':"Batch Gross CostCodes",'leaf':true,'iconCls':"table-icon",'xtype':''},
-	{'text':"unclaimed Timecards",'leaf':true,'iconCls':"timecards-icon",'xtype':''}
+	{'text':"Unclaimed Timecards",'leaf':true,'isWin':true,'iconCls':"timecards-icon",'xtype':'batch-unclaimedtimecard'}
 	]
 },
 {'text':"Reports",'iconCls':"content-icon","expanded":true,
