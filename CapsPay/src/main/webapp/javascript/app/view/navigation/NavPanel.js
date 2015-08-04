@@ -33,6 +33,7 @@ Ext.define('CapsPay.view.navigation.NavPanel',{
 		xtype:'treepanel',
 		flex:1,
 		//border:true,
+		reference : 'treeMenuList',
 		autoScroll:true,
 		 dockedItems: [{
 		        xtype: 'toolbar',

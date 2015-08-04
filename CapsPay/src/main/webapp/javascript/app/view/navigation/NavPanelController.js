@@ -21,11 +21,11 @@ Ext.define('CapsPay.view.navigation.NavPanelController',
 	},
 	onNavMenuItemClick : function(view, rec, item, index, e,
 			eventArgs) {
+		
 		if (rec.get('parentId') === "root"
 				&& rec.get('text') == "Main App") {
 			//Redirect to Main App
 			this.redirectToApp(0);
-//			Ext.Msg.alert('Main App', rec.get('text'));
 		} else if (rec.get('parentId') === "root"
 				&& rec.get('text') == "Admin App") {
 			//Redirect to Admin App
@@ -46,17 +46,19 @@ Ext.define('CapsPay.view.navigation.NavPanelController',
 					// updating the url for routing
 					this.redirectTo(hash);
 				} else {
-					// debugger;
 					var xtypeOfView = rec.get('xtype');
 					if (xtypeOfView != ''
-							&& xtypeOfView != undefined) {
+							&& xtypeOfView != undefined && rec.get('isWin') == undefined) {
 						// code to open the new tab in tabpanel
 						// if not exist in tabpanel
-						this.openTabItem(nodeText, titleText,
+						this.openScreenAsTabItem(nodeText, titleText,
 								icon, xtypeOfView, tabPanelObj);
 					} else {
-						this.openTabItem(nodeText, titleText,
-								'employeedetail', tabPanelObj);
+						/*this.openScreenAsTabItem(nodeText, titleText,
+								'employeedetail', tabPanelObj);*/
+						//Show popup window instead of tab item if IsWin =true
+						 Ext.widget(xtypeOfView);
+						
 					}
 					// updating the url for routing
 					this.redirectTo(hash);
@@ -65,7 +67,7 @@ Ext.define('CapsPay.view.navigation.NavPanelController',
 		}
 
 	},
-	openTabItem : function(nodeText, titleText, icon,
+	openScreenAsTabItem : function(nodeText, titleText, icon,
 			xtypeofview, tabPanelObj) { // function to open new
 										// tab in tabpanel
 		tabPanelObj.add({
