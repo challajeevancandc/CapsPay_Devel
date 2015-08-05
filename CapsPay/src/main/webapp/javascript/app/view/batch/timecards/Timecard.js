@@ -30,6 +30,7 @@ Ext.define('CapsPay.view.batch.timecards.Timecard', {
 		region : 'center',
 		xtype : 'customgrid',
 		titleText : 'Status',
+		reference : 'timecardGrid',
 		dockedItems : [ {
 			xtype : 'toolbar',
 			enableOverflow : true,
@@ -153,7 +154,7 @@ Ext.define('CapsPay.view.batch.timecards.Timecard', {
 				reference : 'changeLocationBtnSep'
 			} ]
 		},
-		reference : 'timecardGrid',
+		
 		columns : [ {
 			xtype : 'rownumberer'
 		}, {

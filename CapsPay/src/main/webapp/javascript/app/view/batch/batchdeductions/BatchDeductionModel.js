@@ -6,7 +6,7 @@
  */
 Ext.define('CapsPay.view.batch.batchdeductions.BatchDeductionModel', {
 	extend : 'Ext.app.ViewModel',
-	requires : [ 'CapsPay.model.setup.DeductionType' ],
+	requires : [ 'CapsPay.model.setup.DeductionType','CapsPay.model.batch.BatchDeduction' ],
 	alias : 'viewmodel.batch-batchdeduction-viewmodel',
 	stores : {
 		/* Deduction Type store declaration */

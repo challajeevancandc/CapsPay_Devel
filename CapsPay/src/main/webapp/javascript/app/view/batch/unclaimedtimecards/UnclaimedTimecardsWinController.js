@@ -36,7 +36,6 @@ Ext.define('CapsPay.view.batch.unclaimedtimecards.UnclaimedTimecardsWinControlle
 								icon : Ext.MessageBox.INFO
 							});
 						}
-						
 					},
 					addEmployeeToBatch:function(){
 						// write code here to add unclaimed timecard into batch
@@ -56,6 +55,26 @@ Ext.define('CapsPay.view.batch.unclaimedtimecards.UnclaimedTimecardsWinControlle
 					},
 					closeOtherTabs:function(){
 						// write code here to close other tabs
+						//Get Tabpanel Object
+						var tabPanel=Ext.ComponentQuery.query('#centerTabPanelItemId')[0];
+						for(var i = 0 ; i < tabPanel.items.items.length;i++){
+							var tabItem = tabPanel.items.items[i];
+							if(tabItem.itemId == "Timecards"){
+								//Search item within tabpanel
+								var timecardsTab=Ext.ComponentQuery.query('#Timecards',tabPanel)[0];
+								tabPanel.setActiveTab(timecardsTab);
+								//Get timecard grid Object
+								var timecardsGrid = timecardsTab.lookupReference(timecardsTab.gridReference);
+								//Reload Grid's store
+								timecardsGrid.getStore().reload();
+							}else{
+								// Removing other tab item
+								tabPanel.remove(tabItem);
+								// Resetting the i value after destroy or remove
+								i = 0;
+							}
+						}
+						
 					}
 					
 				});
