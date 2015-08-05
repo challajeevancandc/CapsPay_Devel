@@ -3,7 +3,7 @@
  * 
  * @author kshahu
  */
-Ext.define('CapsPay.view.batch.timecards.TimecardModel', {
+Ext.define('CapsPay.view.mainview.batch.timecards.TimecardModel', {
 	extend : 'Ext.app.ViewModel',
 	requires : [ 'CapsPay.model.batch.Timecard', 'CapsPay.model.ComboModel' ],
 	alias : 'viewmodel.batch-timecard-viewmodel',

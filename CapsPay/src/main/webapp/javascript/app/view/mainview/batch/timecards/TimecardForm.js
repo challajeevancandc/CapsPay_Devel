@@ -4,7 +4,7 @@
  * @author kshahu
  */
 
-Ext.define('CapsPay.view.batch.timecards.TimecardForm', {
+Ext.define('CapsPay.view.mainview.batch.timecards.TimecardForm', {
 	extend : 'Ext.form.Panel',
 	requires : [ 'Ext.form.Panel', 'Ext.button.Button',
 			'CapsPay.view.common.CustomTextField' ],

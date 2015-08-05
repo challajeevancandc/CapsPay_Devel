@@ -2,7 +2,7 @@
  * Batch - Eor Employee Match Win viewmodel
  * @author kshahu
  */
-Ext.define('CapsPay.view.batch.timecards.EorEmployeeMatchWinModel', {
+Ext.define('CapsPay.view.mainview.batch.timecards.EorEmployeeMatchWinModel', {
 	extend : 'Ext.app.ViewModel',
 	requires : [ 'CapsPay.model.batch.Timecard'],
 	alias : 'viewmodel.batch-employeematchwin-viewmodel',

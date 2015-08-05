@@ -1,21 +1,21 @@
 /**
- * Batch - Timecard Change Location Win viewmodel
+ * Batch - Move Timecard Win viewmodel
  * 
  * @author kshahu
  */
-Ext.define('CapsPay.view.batch.timecards.ChangeLocationWinModel', {
+Ext.define('CapsPay.view.mainview.batch.timecards.MoveTimecardWinModel', {
 	extend : 'Ext.app.ViewModel',
 	requires : ['CapsPay.model.ComboModel'],
-	alias : 'viewmodel.batch-changelocationwin-viewmodel',
+	alias : 'viewmodel.batch-movetimecardwin-viewmodel',
 	stores : {
-		/* Change Location Timecard store declaration */
-		currentProjectLocationList : {
+		/* Move Timecard store declaration */
+		targetedBatchList : {
 			model : 'CapsPay.model.ComboModel',
 			autoDestroy : true,
 			autoLoad : false,
 			proxy : {
 				type : 'ajax',
-				url : 'timecardController/getCurrentProjectLocationList',
+				url : 'timecardController/getTargetedBatchListList',
 				reader : {
 					type : 'json',
 					rootProperty : ''

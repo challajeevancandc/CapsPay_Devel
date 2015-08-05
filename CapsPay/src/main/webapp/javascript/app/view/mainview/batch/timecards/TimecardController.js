@@ -2,15 +2,15 @@
  * Batch - Timecards detail viewcontroller
  * @author kshahu
  * */
-Ext.define('CapsPay.view.batch.timecards.TimecardController',
+Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController',
 				{
 					extend : 'Ext.app.ViewController',
 					alias : 'controller.batch-timecard-viewctrl',
 					requires : [
-							'CapsPay.view.batch.timecards.EorEmployeeMatchWin',
-							'CapsPay.view.batch.timecards.NoteWin',
-							'CapsPay.view.batch.timecards.MoveTimecardWin',
-							'CapsPay.view.batch.timecards.ChangeLocationWin' ],
+							'CapsPay.view.mainview.batch.timecards.EorEmployeeMatchWin',
+							'CapsPay.view.mainview.batch.timecards.NoteWin',
+							'CapsPay.view.mainview.batch.timecards.MoveTimecardWin',
+							'CapsPay.view.mainview.batch.timecards.ChangeLocationWin' ],
 					onSaveBtnClick : function(btn) {
 						// write code for save
 					},
@@ -24,7 +24,7 @@ Ext.define('CapsPay.view.batch.timecards.TimecardController',
 						// write code for eor-emp
 					},
 					onMatchBtnClick : function(btn) {
-						Ext.create('CapsPay.view.batch.timecards.EorEmployeeMatchWin');
+						Ext.create('CapsPay.view.mainview.batch.timecards.EorEmployeeMatchWin');
 					},
 					onComputeBatchBtnClick : function(btn) {
 						// write code for compute batch
@@ -103,15 +103,15 @@ Ext.define('CapsPay.view.batch.timecards.TimecardController',
 					},
 					onNotesBtnClick : function(btn) {
 						// write code for notes
-						Ext.create('CapsPay.view.batch.timecards.NoteWin');
+						Ext.create('CapsPay.view.mainview.batch.timecards.NoteWin');
 					},
 					onMoveCardsBtnClick : function(btn) {
 						// write code for move cards
-						Ext.create('CapsPay.view.batch.timecards.MoveTimecardWin');
+						Ext.create('CapsPay.view.mainview.batch.timecards.MoveTimecardWin');
 					},
 					onChangeLocationBtnClick : function(btn) {
 						// write code for change location
-						Ext.create('CapsPay.view.batch.timecards.ChangeLocationWin');
+						Ext.create('CapsPay.view.mainview.batch.timecards.ChangeLocationWin');
 					},
 					onSearchBtnClick : function(btn) {
 						// write code for search button click

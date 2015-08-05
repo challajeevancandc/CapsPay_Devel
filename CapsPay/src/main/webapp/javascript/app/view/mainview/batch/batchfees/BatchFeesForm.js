@@ -4,7 +4,7 @@
  * @author svangara
  */
 
-Ext.define('CapsPay.view.batch.batchfees.BatchFeesForm', {
+Ext.define('CapsPay.view.mainview.batch.batchfees.BatchFeesForm', {
 	extend : 'CapsPay.view.common.CustomForm',
 	requires : [ 'CapsPay.view.common.CustomForm' ],
 	xtype : 'batch-batchfeesform',

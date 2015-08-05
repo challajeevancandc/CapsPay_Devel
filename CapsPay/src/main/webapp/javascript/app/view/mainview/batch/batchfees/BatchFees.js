@@ -4,14 +4,14 @@
  * @author kshahu
  */
 
-Ext.define('CapsPay.view.batch.batchfees.BatchFees', {
+Ext.define('CapsPay.view.mainview.batch.batchfees.BatchFees', {
 	extend : 'Ext.container.Container',
 	xtype : 'batch-batchfees',
 	title : 'Batch Fees',
 	requires : [ 'Ext.container.Container',
-			'CapsPay.view.batch.batchfees.BatchFeesModel',
-			'CapsPay.view.batch.batchfees.BatchFeesController',
-			'CapsPay.view.batch.batchfees.BatchFeesForm' ],
+			'CapsPay.view.mainview.batch.batchfees.BatchFeesModel',
+			'CapsPay.view.mainview.batch.batchfees.BatchFeesController',
+			'CapsPay.view.mainview.batch.batchfees.BatchFeesForm' ],
 	controller : 'batch-batchfees-viewctrl',
 	viewModel : {
 		type : 'batch-batchfees-viewmodel'

@@ -4,7 +4,7 @@
  * @author kamal
  */
 
-Ext.define('CapsPay.view.batch.batchdeductions.VendorSearchWin', {
+Ext.define('CapsPay.view.mainview.batch.batchdeductions.VendorSearchWin', {
 	extend : 'Ext.window.Window',
 	modal : true,
 	autoShow : true,

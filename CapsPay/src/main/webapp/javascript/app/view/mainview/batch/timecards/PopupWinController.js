@@ -2,7 +2,7 @@
  * Batch - Timecard Popup Window viewcontroller
  * @author kshahu
  * */
-Ext.define('CapsPay.view.batch.timecards.PopupWinController', {
+Ext.define('CapsPay.view.mainview.batch.timecards.PopupWinController', {
 	extend : 'Ext.app.ViewController',
 	alias : 'controller.batch-popupwin-viewctrl',
 	

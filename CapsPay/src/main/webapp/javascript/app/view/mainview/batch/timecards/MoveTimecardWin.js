@@ -4,12 +4,12 @@
  * @author kshahu
  */
 
-Ext.define('CapsPay.view.batch.timecards.MoveTimecardWin',
+Ext.define('CapsPay.view.mainview.batch.timecards.MoveTimecardWin',
 				{
 					extend : 'Ext.window.Window',
 					requires : [
-							'CapsPay.view.batch.timecards.PopupWinController',
-							'CapsPay.view.batch.timecards.MoveTimecardWinModel' ],
+							'CapsPay.view.mainview.batch.timecards.PopupWinController',
+							'CapsPay.view.mainview.batch.timecards.MoveTimecardWinModel' ],
 					controller : 'batch-popupwin-viewctrl',
 					viewModel : {
 						type : 'batch-movetimecardwin-viewmodel'

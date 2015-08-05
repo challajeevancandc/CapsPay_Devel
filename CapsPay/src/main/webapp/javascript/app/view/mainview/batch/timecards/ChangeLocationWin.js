@@ -4,12 +4,12 @@
  * @author kshahu
  */
 
-Ext.define('CapsPay.view.batch.timecards.ChangeLocationWin',
+Ext.define('CapsPay.view.mainview.batch.timecards.ChangeLocationWin',
 				{
 					extend : 'Ext.window.Window',
 					requires : [
-							'CapsPay.view.batch.timecards.PopupWinController',
-							'CapsPay.view.batch.timecards.ChangeLocationWinModel' ],
+							'CapsPay.view.mainview.batch.timecards.PopupWinController',
+							'CapsPay.view.mainview.batch.timecards.ChangeLocationWinModel' ],
 					controller : 'batch-popupwin-viewctrl',
 					viewModel : {
 						type : 'batch-changelocationwin-viewmodel'

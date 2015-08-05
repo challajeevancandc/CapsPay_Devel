@@ -4,13 +4,13 @@
  * @author kshahu
  */
 
-Ext.define('CapsPay.view.batch.unclaimedtimecards.UnclaimedTimecardsWin',
+Ext.define('CapsPay.view.mainview.batch.unclaimedtimecards.UnclaimedTimecardsWin',
 				{
 					extend : 'Ext.window.Window',
 					xtype : 'batch-unclaimedtimecard',
 					requires : [
-							'CapsPay.view.batch.unclaimedtimecards.UnclaimedTimecardsWinController',
-							'CapsPay.view.batch.unclaimedtimecards.UnclaimedTimecardsWinModel' ],
+							'CapsPay.view.mainview.batch.unclaimedtimecards.UnclaimedTimecardsWinController',
+							'CapsPay.view.mainview.batch.unclaimedtimecards.UnclaimedTimecardsWinModel' ],
 					controller : 'batch-unclaimedtimecard-viewctrl',
 					viewModel : {
 						type : 'batch-unclaimedtimecard-viewmodel'

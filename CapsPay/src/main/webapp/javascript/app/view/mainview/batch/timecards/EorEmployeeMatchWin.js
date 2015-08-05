@@ -4,10 +4,10 @@
  * @author kamal
  */
 
-Ext.define('CapsPay.view.batch.timecards.EorEmployeeMatchWin', {
+Ext.define('CapsPay.view.mainview.batch.timecards.EorEmployeeMatchWin', {
 	extend : 'Ext.window.Window',
-	requires : [ 'CapsPay.view.batch.timecards.PopupWinController',
-			'CapsPay.view.batch.timecards.EorEmployeeMatchWinModel' ],
+	requires : [ 'CapsPay.view.mainview.batch.timecards.PopupWinController',
+			'CapsPay.view.mainview.batch.timecards.EorEmployeeMatchWinModel' ],
 	controller : 'batch-popupwin-viewctrl',
 	viewModel : {
 		type : 'batch-employeematchwin-viewmodel'

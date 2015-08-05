@@ -4,7 +4,7 @@
  * @author kshahu
  */
 
-Ext.define('CapsPay.view.batch.batchfees.BatchFeesController', {
+Ext.define('CapsPay.view.mainview.batch.batchfees.BatchFeesController', {
 			extend : 'Ext.app.ViewController',
 			/*
 			 * this mixin provides the save/delete/update/clear/refresh

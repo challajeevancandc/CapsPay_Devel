@@ -3,7 +3,7 @@
  * 
  * @author kshahu
  */
-Ext.define('CapsPay.view.batch.unclaimedtimecards.UnclaimedTimecardsWinModel',
+Ext.define('CapsPay.view.mainview.batch.unclaimedtimecards.UnclaimedTimecardsWinModel',
 				{
 					extend : 'Ext.app.ViewModel',
 					requires : [ 'CapsPay.model.batch.Timecard' ],

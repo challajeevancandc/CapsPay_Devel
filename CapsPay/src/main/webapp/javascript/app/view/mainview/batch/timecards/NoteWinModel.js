@@ -3,7 +3,7 @@
  * 
  * @author kshahu
  */
-Ext.define('CapsPay.view.batch.timecards.NoteWinModel', {
+Ext.define('CapsPay.view.mainview.batch.timecards.NoteWinModel', {
 	extend : 'Ext.app.ViewModel',
 	requires : [ 'CapsPay.model.batch.Note' ],
 	alias : 'viewmodel.batch-notewin-viewmodel',

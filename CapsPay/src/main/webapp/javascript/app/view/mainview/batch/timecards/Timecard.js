@@ -4,14 +4,14 @@
  * @author kshahu
  */
 
-Ext.define('CapsPay.view.batch.timecards.Timecard', {
+Ext.define('CapsPay.view.mainview.batch.timecards.Timecard', {
 	extend : 'Ext.container.Container',
 	xtype : 'batch-timecard',
 	title : 'Timecards',
 	requires : [ 'Ext.container.Container',
-			'CapsPay.view.batch.timecards.TimecardController',
-			'CapsPay.view.batch.timecards.TimecardModel',
-			'CapsPay.view.batch.timecards.TimecardForm',
+			'CapsPay.view.mainview.batch.timecards.TimecardController',
+			'CapsPay.view.mainview.batch.timecards.TimecardModel',
+			'CapsPay.view.mainview.batch.timecards.TimecardForm',
 			'CapsPay.view.common.CustomGrid' ],
 	controller : 'batch-timecard-viewctrl',
 	viewModel : {

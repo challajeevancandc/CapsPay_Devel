@@ -4,10 +4,10 @@
  * @author kshahu
  */
 
-Ext.define('CapsPay.view.batch.timecards.NoteWin', {
+Ext.define('CapsPay.view.mainview.batch.timecards.NoteWin', {
 	extend : 'Ext.window.Window',
-	requires : [ 'CapsPay.view.batch.timecards.PopupWinController',
-			'CapsPay.view.batch.timecards.NoteWinModel' ],
+	requires : [ 'CapsPay.view.mainview.batch.timecards.PopupWinController',
+			'CapsPay.view.mainview.batch.timecards.NoteWinModel' ],
 	controller : 'batch-popupwin-viewctrl',
 	viewModel : {
 		type : 'batch-notewin-viewmodel'

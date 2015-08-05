@@ -4,7 +4,7 @@
  * @author kshahu
  * 
  */
-Ext.define('CapsPay.view.batch.batchdeductions.BatchDeductionModel', {
+Ext.define('CapsPay.view.mainview.batch.batchdeductions.BatchDeductionModel', {
 	extend : 'Ext.app.ViewModel',
 	requires : [ 'CapsPay.model.setup.DeductionType','CapsPay.model.batch.BatchDeduction' ],
 	alias : 'viewmodel.batch-batchdeduction-viewmodel',

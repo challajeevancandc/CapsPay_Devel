@@ -4,14 +4,14 @@
  * @author kshahu
  */
 
-Ext.define('CapsPay.view.batch.batchdeductions.BatchDeduction', {
+Ext.define('CapsPay.view.mainview.batch.batchdeductions.BatchDeduction', {
 	extend : 'Ext.container.Container',
 	xtype : 'batch-batchdeduction',
 	title : ' Batch Deductions',
 	requires : [ 'Ext.container.Container',
-			'CapsPay.view.batch.batchdeductions.BatchDeductionController',
-			'CapsPay.view.batch.batchdeductions.BatchDeductionModel',
-			'CapsPay.view.batch.batchdeductions.BatchDeductionForm' ],
+			'CapsPay.view.mainview.batch.batchdeductions.BatchDeductionController',
+			'CapsPay.view.mainview.batch.batchdeductions.BatchDeductionModel',
+			'CapsPay.view.mainview.batch.batchdeductions.BatchDeductionForm' ],
 	controller : 'batch-batchdeduction-viewctrl',
 	viewModel : {
 		type : 'batch-batchdeduction-viewmodel'

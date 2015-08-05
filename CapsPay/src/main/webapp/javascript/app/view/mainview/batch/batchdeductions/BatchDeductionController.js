@@ -4,7 +4,7 @@
  * @author kshahu
  */
 
-Ext.define('CapsPay.view.batch.batchdeductions.BatchDeductionController',
+Ext.define('CapsPay.view.mainview.batch.batchdeductions.BatchDeductionController',
 				{
 					extend : 'Ext.app.ViewController',
 					alias : 'controller.batch-batchdeduction-viewctrl',
@@ -13,9 +13,9 @@ Ext.define('CapsPay.view.batch.batchdeductions.BatchDeductionController',
 					 * functionality on respective button click
 					 */
 					mixins : [ 'CapsPay.util.CommonToolbarFunction' ],
-					requires : [ 'CapsPay.view.batch.batchdeductions.VendorSearchWin' ],
+					requires : [ 'CapsPay.view.mainview.batch.batchdeductions.VendorSearchWin' ],
 					openVendorSearchWinFromBatchDeduction : function(btn) {
 						// To Open the vendor search window
-						Ext.create('CapsPay.view.batch.batchdeductions.VendorSearchWin');
+						Ext.create('CapsPay.view.mainview.batch.batchdeductions.VendorSearchWin');
 					}
 				});

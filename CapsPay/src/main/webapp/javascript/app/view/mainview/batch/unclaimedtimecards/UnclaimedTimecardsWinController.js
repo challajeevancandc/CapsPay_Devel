@@ -2,7 +2,7 @@
  * Batch - UnclaimedTimecard Window viewcontroller
  * @author kshahu
  * */
-Ext.define('CapsPay.view.batch.unclaimedtimecards.UnclaimedTimecardsWinController',
+Ext.define('CapsPay.view.mainview.batch.unclaimedtimecards.UnclaimedTimecardsWinController',
 				{
 					extend : 'Ext.app.ViewController',
 					alias : 'controller.batch-unclaimedtimecard-viewctrl',

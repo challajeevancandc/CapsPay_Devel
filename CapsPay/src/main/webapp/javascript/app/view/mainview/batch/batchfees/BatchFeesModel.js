@@ -4,7 +4,7 @@
  * @author svangara
  */
 
-Ext.define('CapsPay.view.batch.batchfees.BatchFeesModel', {
+Ext.define('CapsPay.view.mainview.batch.batchfees.BatchFeesModel', {
 	extend : 'Ext.app.ViewModel',
 	alias : 'viewmodel.batch-batchfees-viewmodel',
 	requires : [ 'CapsPay.model.batch.BatchFees'],
