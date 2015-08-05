@@ -1,0 +1,106 @@
+/**
+ * Client - Client Salesperson detail view .
+ * 
+ * @author kshahu
+ */
+
+Ext.define('CapsPay.view.adminview.client.clientsalesperson.ClientSalespersonDetail',
+				{
+					extend : 'Ext.container.Container',
+					xtype : 'client-clientsalespersondetail',
+					title : 'Client Salesperson',
+					requires : [
+							'Ext.container.Container',
+							'CapsPay.view.adminview.client.clientsalesperson.ClientSalespersonDetailModel',
+							'CapsPay.view.adminview.client.clientsalesperson.ClientSalespersonDetailController',
+							'CapsPay.view.adminview.client.clientsalesperson.ClientSalespersonForm' ],
+					controller : 'client-clientsalespersondetail-viewctrl',
+					viewModel : {
+						type : 'client-clientsalespersondetail-viewmodel'
+					},
+					// added property to get the grid object and form
+					// dynamically
+					gridReference : 'clientSalespersonGrid',
+					formReference : 'clientSalespersonForm',
+					// End
+					layout : {
+						type : 'border',
+						align : 'stretch',
+						pack : 'start'
+					},
+					items : [ {
+						xtype : 'customgrid',
+						reference : 'clientSalespersonGrid',
+						columns : [ {
+							xtype : 'rownumberer'
+						}, {
+							text : 'IdSalesperson',
+							minWidth : 120,
+							hidden : true,
+							dataIndex : 'id'
+						}, {
+							text : 'Id Client Salesperson',
+							minWidth : 120,
+							hidden : true,
+							dataIndex : 'idClientSalesperson'
+						}, {
+							text : 'Salesperson Code',
+							minWidth : 200,
+							dataIndex : 'salespersonCode'
+						}, {
+							text : 'Salesperson Name',
+							minWidth : 100,
+							flex : 1,
+							dataIndex : 'salespersonName'
+						}, {
+							text : 'Rate Year 1',
+							minWidth : 120,
+							dataIndex : 'rateYear1'
+						}, {
+							text : 'Rate Year 2',
+							minWidth : 120,
+							dataIndex : 'rateYear2'
+						}, {
+							text : 'Rate Year 3',
+							minWidth : 120,
+							dataIndex : 'rateYear3'
+						}, {
+							text : 'Effective Date',
+							minWidth : 120,
+							dataIndex : 'effectiveDate'
+						}, {
+							text : 'Update Count',
+							minWidth : 100,
+							hidden : true,
+							dataIndex : 'updateCount'
+						}, {
+							text : 'UpdateDatetime',
+							minWidth : 200,
+							hidden : true,
+							dataIndex : 'updateDatetime'
+						}, {
+							text : 'UpdateUser',
+							minWidth : 100,
+							hidden : true,
+							dataIndex : 'updateUser'
+						} ],
+						region : 'center',
+						bind : {
+							store : '{clientSalespersonList}'
+						},
+						flex : 1,
+						split : true
+					}, {
+						xtype : 'client-clientsalespersonform',
+						url : '',
+						region : 'south',
+						flex : 1,
+						split : true,
+						collapsible : true,
+						hideCollapseTool : true,
+						header : false,
+						reference : 'clientSalespersonForm'
+					}
+
+					]
+				});

@@ -1,0 +1,279 @@
+/**
+ * Client - Client Fringe Mapping detail view .
+ * 
+ * @author kshahu
+ */
+
+Ext.define('CapsPay.view.adminview.client.clientfringemapping.ClientFringeMappingDetail',
+				{
+					extend : 'Ext.container.Container',
+					xtype : 'client-clientfringemappingdetail',
+					title : 'Client Fringe Mapping',
+					requires : [
+							'Ext.container.Container',
+							'CapsPay.view.adminview.client.clientfringemapping.ClientFringeMappingDetailModel',
+							'CapsPay.view.adminview.client.clientfringemapping.ClientFringeMappingDetailController',
+							'CapsPay.view.adminview.client.clientfringemapping.ClientFringeMappingForm' ],
+					controller : 'client-clientfringemappingdetail-viewctrl',
+					viewModel : {
+						type : 'client-clientfringemappingdetail-viewmodel'
+					},
+					// added property to get the grid object and form
+					// dynamically
+					gridReference : 'clientFringeMappingGrid',
+					formReference : 'clientFringeMappingForm',
+					// End
+					layout : {
+						type : 'border',
+						align : 'stretch',
+						pack : 'start'
+					},
+					items : [
+							{
+								xtype : 'customgrid',
+								reference : 'clientFringeMappingGrid',
+								tbar : [
+										{
+											xtype : 'combo',
+											fieldLabel : 'Fringe Rule',
+											valueField : 'id',
+											displayField : 'fringeRuleName',
+											emptyText : 'Select Fringe...',
+											reference : 'fringeRuleComboForClientFringeMapping',
+											queryMode : 'local',
+											width : '50%',
+											maxWidth : 450,
+											listConfig : {
+												minWidth : 300
+											},
+											bind : {
+												store : '{fringeRuleList}'
+											},
+											listeners : {
+												select : 'onFringeRuleSelect'
+											}
+										}, '-' ],
+								columns : [ {
+									xtype : 'rownumberer'
+								}, {
+									text : 'Idfr Fringe Mapping',
+									minWidth : 120,
+									hidden : true,
+									dataIndex : 'id'
+								}, {
+									text : 'IdClient',
+									minWidth : 100,
+									hidden : true,
+									dataIndex : 'idClient'
+								}, {
+									text : 'Idfr Fringe Rule',
+									minWidth : 100,
+									hidden : true,
+									dataIndex : 'idFringeRule'
+								}, {
+									text : 'Idfr Fringe Line',
+									minWidth : 100,
+									hidden : true,
+									dataIndex : 'idFringeLine'
+								}, {
+									text : 'Fringe Line',
+									minWidth : 120,
+									dataIndex : 'fringeLine'
+								}, {
+									text : 'Day Keys',
+									minWidth : 150,
+									dataIndex : 'dayKey'
+								}, {
+									text : 'Map Type',
+									minWidth : 150,
+									dataIndex : 'mapType'
+								}, {
+									text : 'AICP#',
+									minWidth : 100,
+									dataIndex : 'aicpNumber'
+								}, {
+									text : '',
+									minWidth : 100
+								}, {
+									text : '',
+									minWidth : 100
+								}, {
+									text : '',
+									minWidth : 100
+								}, {
+									text : '',
+									minWidth : 100
+								}, {
+									text : 'FROM:AICP#',
+									minWidth : 100,
+									flex : 1,
+									dataIndex : 'fromAicpNumber'
+								}, {
+									text : 'TK 2 From',
+									minWidth : 100,
+									hidden : true,
+									flex : 1,
+									dataIndex : 'tk2From'
+								}, {
+									text : 'TK 3 From',
+									minWidth : 100,
+									hidden : true,
+									flex : 1,
+									dataIndex : 'tk3From'
+								}, {
+									text : 'TK 4 From',
+									minWidth : 100,
+									hidden : true,
+									flex : 1,
+									dataIndex : 'tk4From'
+								}, {
+									text : 'TK 5 From',
+									minWidth : 100,
+									hidden : true,
+									flex : 1,
+									dataIndex : 'tk5From'
+								}, {
+									text : 'TO:AICP#',
+									minWidth : 100,
+									flex : 1,
+									dataIndex : 'toAicpNumber'
+								}, {
+									text : 'TK 2 To',
+									minWidth : 100,
+									hidden : true,
+									flex : 1,
+									dataIndex : 'tk2To'
+								}, {
+									text : 'TK 3 To',
+									minWidth : 100,
+									hidden : true,
+									flex : 1,
+									dataIndex : 'tk3To'
+								}, {
+									text : 'TK 4 To',
+									minWidth : 100,
+									hidden : true,
+									flex : 1,
+									dataIndex : 'tk4To'
+								}, {
+									text : 'TK 5 To',
+									minWidth : 100,
+									hidden : true,
+									flex : 1,
+									dataIndex : 'tk5To'
+								}, {
+									text : 'TK 6 Val',
+									minWidth : 100,
+									flex : 1,
+									hidden : true,
+									dataIndex : 'tk6Val'
+								}, {
+									text : 'TK 6 From',
+									minWidth : 100,
+									flex : 1,
+									hidden : true,
+									dataIndex : 'tk6From'
+								}, {
+									text : 'TK 6 To',
+									minWidth : 100,
+									flex : 1,
+									hidden : true,
+									dataIndex : 'tk6To'
+								}, {
+									text : 'TK 7 Val',
+									minWidth : 100,
+									flex : 1,
+									hidden : true,
+									dataIndex : 'tk7Val'
+								}, {
+									text : 'TK 7 From',
+									minWidth : 100,
+									flex : 1,
+									hidden : true,
+									dataIndex : 'tk7From'
+								}, {
+									text : 'TK 7 To',
+									minWidth : 100,
+									flex : 1,
+									hidden : true,
+									dataIndex : 'tk7To'
+								}, {
+									text : 'TK 8 Val',
+									minWidth : 100,
+									flex : 1,
+									hidden : true,
+									dataIndex : 'tk8Val'
+								}, {
+									text : 'TK 8 From',
+									minWidth : 100,
+									flex : 1,
+									hidden : true,
+									dataIndex : 'tk8From'
+								}, {
+									text : 'TK 8 To',
+									minWidth : 100,
+									flex : 1,
+									hidden : true,
+									dataIndex : 'tk8To'
+								}, {
+									text : 'TK 9 Val',
+									minWidth : 100,
+									flex : 1,
+									hidden : true,
+									dataIndex : 'tk9Val'
+								}, {
+									text : 'TK 9 From',
+									minWidth : 100,
+									flex : 1,
+									hidden : true,
+									dataIndex : 'tk9From'
+								}, {
+									text : 'TK 9 To',
+									minWidth : 100,
+									flex : 1,
+									hidden : true,
+									dataIndex : 'tk9To'
+								}, {
+									text : 'TK 10 Val',
+									minWidth : 100,
+									flex : 1,
+									hidden : true,
+									dataIndex : 'tk10Val'
+								}, {
+									text : 'TK 10 From',
+									minWidth : 100,
+									flex : 1,
+									hidden : true,
+									dataIndex : 'tk10From'
+								}, {
+									text : 'TK 10 To',
+									minWidth : 100,
+									flex : 1,
+									hidden : true,
+									dataIndex : 'tk10To'
+								}, {
+									text : 'UpdateCount',
+									minWidth : 100,
+									hidden : true,
+									dataIndex : 'updateCount'
+								} ],
+								region : 'center',
+								bind : {
+									store : '{clientFringeMappingList}'
+								},
+								flex : 1,
+								split : true
+							}, {
+								xtype : 'client-clientfringemappingform',
+								url : '',
+								region : 'south',
+								flex : 1,
+								split : true,
+								collapsible : true,
+								hideCollapseTool : true,
+								header : false,
+								reference : 'clientFringeMappingForm'
+							}
+
+					]
+				});

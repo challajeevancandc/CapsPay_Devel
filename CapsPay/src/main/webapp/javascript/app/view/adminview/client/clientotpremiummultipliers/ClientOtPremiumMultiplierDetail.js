@@ -1,0 +1,147 @@
+/**
+ * Client - Client OT Premium multiplier detail view .
+ * 
+ * @author kshahu
+ */
+
+Ext.define('CapsPay.view.adminview.client.clientotpremiummultipliers.ClientOtPremiumMultiplierDetail',
+				{
+					extend : 'Ext.container.Container',
+					xtype : 'client-clientotpremiummultiplierdetail',
+					title : 'Client OT Premium Multipliers',
+					requires : [
+							'Ext.container.Container',
+							'CapsPay.view.adminview.client.clientotpremiummultipliers.ClientOtPremiumMultiplierDetailModel',
+							'CapsPay.view.adminview.client.clientotpremiummultipliers.ClientOtPremiumMultiplierDetailController',
+							'CapsPay.view.adminview.client.clientotpremiummultipliers.ClientOtPremiumMultiplierForm' ],
+					controller : 'client-clientotpremiummultiplierdetail-viewctrl',
+					viewModel : {
+						type : 'client-clientotpremiummultiplierdetail-viewmodel'
+					},
+					// added property to get the grid object and form 
+					// dynamically
+					gridReference : 'clientOtPremiumMultiplierGrid',
+					formReference : 'clientOtPremiumMultiplierForm',
+					// End
+					layout : {
+						type : 'border',
+						align : 'stretch',
+						pack : 'start'
+					},
+
+					items : [
+							{
+								xtype : 'customgrid',
+								reference : 'clientOtPremiumMultiplierGrid',
+								tbar : [
+										{
+											xtype : 'combo',
+											fieldLabel : 'OT based on (hours)',
+											valueField : 'id',
+											displayField : 'value',
+											emptyText : 'Select hours...',
+											reference : 'otBasedOnHrsCmbForClientOtPremiumMultiplier',
+											queryMode : 'local',
+											width : '60%',
+											labelWidth : 150,
+											maxWidth : 300,
+											maxLength : 4,
+											bind : {
+												store : '{clientOtBasedOnHoursList}'
+											},
+											listeners : {
+												select : 'onOtBasedOnHoursSelect'
+											}
+
+										},
+										{
+											xtype : 'tbseparator'
+										},
+										{
+											xtype : 'checkbox',
+											fieldLabel : 'Show System Default',
+											labelWidth : 130,
+											maxWidth : 160,
+											width : '40%',
+											inputValue : 1,
+											uncheckedValue : 0,
+											reference : 'isShowSystemDefaultChkBox',
+											name : 'isShowSystemDefault',
+											listeners:{
+												change:'showDefaultOtPremiumMultipliers'
+											}
+										}, {
+											xtype : 'tbseparator'
+										} ],
+								columns : [ {
+									xtype : 'rownumberer'
+								}, {
+									text : 'Idclient Ot Prem Mult',
+									minWidth : 130,
+									hidden : true,
+									dataIndex : 'id'
+								}, {
+									text : 'IdClient',
+									minWidth : 130,
+									hidden : true,
+									dataIndex : 'idClient'
+								}, {
+									text : 'Ot Premium Based On',
+									minWidth : 130,
+									hidden : true,
+									dataIndex : 'otPremiumBasedOn'
+								}, {
+									text : 'Reg. Mult',
+									minWidth : 130,
+									flex : 1,
+									dataIndex : 'htgMult'
+								}, {
+									text : 'OT Premium Mult',
+									minWidth : 130,
+									flex : 1,
+									dataIndex : 'otPremiumMult'
+								}, {
+									text : 'OT Premium Mult Decimal',
+									minWidth : 200,
+									flex : 1,
+									dataIndex : 'otPremiumMultDecimal'
+								}, {
+									text : 'Update Count',
+									minWidth : 100,
+									hidden : true,
+									dataIndex : 'updateCount'
+								}, {
+									text : 'Update User',
+									minWidth : 100,
+									hidden : true,
+									dataIndex : 'updateUser'
+								}, {
+									text : 'Update DateTime',
+									minWidth : 150,
+									hidden : true,
+									dataIndex : 'updateDatetime',
+									flex : 1
+								} ],
+								region : 'center',
+								bind : {
+									store : '{clientOtPremiumMultiplierList}'
+								},
+								flex : 3,
+								split : true
+							}, {
+								xtype : 'client-clientotpremiummultiplierForm',
+								url : '',
+								region : 'south',
+								flex : 2,
+								split : true,
+								collapsible : true,
+								hideCollapseTool : true,
+								header : false,
+								reference : 'clientOtPremiumMultiplierForm'
+							}
+
+					],
+					listeners:{
+						afterrender:'populateOtBasedOnHours'
+					}
+				});
