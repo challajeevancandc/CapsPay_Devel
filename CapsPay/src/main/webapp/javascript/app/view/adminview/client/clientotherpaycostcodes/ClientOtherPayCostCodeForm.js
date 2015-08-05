@@ -164,7 +164,80 @@ Ext.define('CapsPay.view.adminview.client.clientotherpaycostcodes.ClientOtherPay
 				minValue : 0,
 				allowBlank : false,
 				name : 'aicpNumber'
-			}, {
+			}, 
+			{
+				xtype : 'fieldcontainer',
+				layout :{
+					type:'hbox',
+					pack:'start'
+				},
+				hidden : true,
+				anchor : '100%',
+//				padding : '5 5 0 0',
+				defaults:{
+					labelAlign:'top',
+					labelSeparator:'',
+					width:'12%'
+				},
+				
+				items : [ {
+					xtype : 'customtextfield',
+					fieldLabel : 'ACCOUNT',
+					maxWidth : 150,
+					maxLength : 20,
+					minValue : 0,
+					name : ''
+				}, {
+					xtype : 'customtextfield',
+					fieldLabel : 'Show ID',
+					maxWidth : 150,
+					margin : '0 0 0 10',
+					maxLength : 20,
+					minValue : 0,
+					name : ''
+				}, {
+					xtype : 'customtextfield',
+					fieldLabel : 'LOCATION',
+					maxWidth : 150,
+					margin : '0 0 0 10',
+					maxLength : 20,
+					minValue : 0,
+					name : ''
+				}, {
+					xtype : 'customtextfield',
+					fieldLabel : 'SET',
+					maxWidth : 150,
+					margin : '0 0 0 10',
+					maxLength : 20,
+					minValue : 0,
+					name : ''
+				}, {
+					xtype : 'customtextfield',
+					fieldLabel : 'INSURANCE',
+					maxWidth : 150,
+					margin : '0 0 0 10',
+					maxLength : 20,
+					minValue : 0,
+					name : ''
+				}, {
+					xtype : 'customtextfield',
+					fieldLabel : 'TAX CREDIT',
+					maxWidth : 150,
+					margin : '0 0 0 10',
+					maxLength : 20,
+					minValue : 0,
+					name : ''
+				}, {
+					xtype : 'customtextfield',
+					fieldLabel : 'FREE',
+					maxWidth : 150,
+					margin : '0 0 0 10',
+					maxLength : 20,
+					minValue : 0,
+					name : ''
+				}, ]
+			},
+			{
 				xtype : 'container',
 				layout : 'hbox',
 				padding : '5 5 0 0',

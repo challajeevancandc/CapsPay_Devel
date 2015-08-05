@@ -172,6 +172,12 @@ Ext.define('CapsPay.view.adminview.client.clientbillingcontact.ClientBillingCont
 				name : 'email',
 				vtype:'email',
 				maxLength : 90
+			},{
+				xtype : 'textfield',
+				fieldLabel : 'Production Company',
+				maxWidth : 400,
+				name : '',
+				maxLength : 90
 			}, {
 				xtype : 'container',
 				layout : 'hbox',

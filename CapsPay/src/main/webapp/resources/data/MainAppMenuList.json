@@ -17,13 +17,13 @@
 {'text':"Client",'iconCls':"content-icon","expanded":true,
 	'children':[
 	{'text':"Clients",'leaf':true,'iconCls':"table-icon","xtype":""},
-	{'text':"Client Billing Contact",'leaf':true,'iconCls':"table-icon","xtype":""},
-	{'text':"Client Expense CostCodes",'leaf':true,'iconCls':"table-icon","xtype":""},
-	{'text':"Client Other Pay CostCodes",'leaf':true,'iconCls':"table-icon","xtype":""},
-	{'text':"Client Gross CostCodes",'leaf':true,'iconCls':"table-icon","xtype":""},
+	{'text':"Client Billing Contact",'leaf':true,'iconCls':"table-icon","xtype":'client-clientbillingcontact'},
+	{'text':"Client Expense CostCodes",'leaf':true,'iconCls':"table-icon","xtype":'client-clientexpensecostcode'},
+	{'text':"Client Other Pay CostCodes",'leaf':true,'iconCls':"table-icon","xtype":'client-clientotherpaycostcode'},
+	{'text':"Client Gross CostCodes",'leaf':true,'iconCls':"table-icon","xtype":'client-clientgrosscostcode'},
 	{'text':"Projects",'leaf':true,'iconCls':"projects-icon","xtype":'client-projects'},
 	{'text':"Client Employees",'leaf':true,'iconCls':"table-icon","xtype":'client-clientemployees'},
-	{'text':"Truck Loading Dates",'leaf':true,'iconCls':"table-icon","xtype":""},
+	{'text':"Truck Loading Dates",'leaf':true,'iconCls':"table-icon","xtype":'client-truckloadingdate'},
 	{'text':"Accrued Fringes",'leaf':true,'iconCls':"table-icon","xtype":'client-accruedfringes'}
 	]
 },
