@@ -21,8 +21,8 @@
 	{'text':"Client Expense CostCodes",'leaf':true,'iconCls':"table-icon","xtype":""},
 	{'text':"Client Other Pay CostCodes",'leaf':true,'iconCls':"table-icon","xtype":""},
 	{'text':"Client Gross CostCodes",'leaf':true,'iconCls':"table-icon","xtype":""},
-	{'text':"Projects",'leaf':true,'iconCls':"projects-icon","xtype":""},
-	{'text':"Client Employees",'leaf':true,'iconCls':"table-icon","xtype":""},
+	{'text':"Projects",'leaf':true,'iconCls':"projects-icon","xtype":'client-projects'},
+	{'text':"Client Employees",'leaf':true,'iconCls':"table-icon","xtype":'client-clientemployees'},
 	{'text':"Truck Loading Dates",'leaf':true,'iconCls':"table-icon","xtype":""},
 	{'text':"Accrued Fringes",'leaf':true,'iconCls':"table-icon","xtype":'client-accruedfringes'}
 	]
@@ -52,7 +52,7 @@
 },
 {'text':"Reports",'iconCls':"content-icon","expanded":true,
 	'children':[
-	{'text':"Report Manager",'leaf':true,'iconCls':"table-icon",'xtype':''},
+	{'text':"Report Manager",'leaf':true,'iconCls':"table-icon",'xtype':'reports-reportmanager'},
 	{'text':"Submit Reports",'leaf':true,'iconCls':"table-icon",'xtype':''}
 	]
 },

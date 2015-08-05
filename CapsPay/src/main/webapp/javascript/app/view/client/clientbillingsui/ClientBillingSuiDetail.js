@@ -11,7 +11,7 @@ Ext.define('CapsPay.view.client.clientbillingsui.ClientBillingSuiDetail', {
 	requires : [ 'Ext.container.Container',
 			'CapsPay.view.client.clientbillingsui.ClientBillingSuiDetailModel',
 			'CapsPay.view.client.clientbillingsui.ClientBillingSuiDetailController',
-			'CapsPay.view.eor.billingsui.BillingSuiForm' ],
+			'CapsPay.view.client.clientbillingsui.ClientBillingSuiForm' ],
 	controller : 'client-clientbillingsuidetail-viewctrl',
 	viewModel : {
 		type : 'client-clientbillingsuidetail-viewmodel'
@@ -107,7 +107,7 @@ Ext.define('CapsPay.view.client.clientbillingsui.ClientBillingSuiDetail', {
 		flex : 1,
 		split : true
 	}, {
-		xtype : 'eor-billingsuiform',
+		xtype : 'client-clientbillingsuiform',
 		url : 'clientBillingSuiController/saveOrUpdateClientBillingSui',
 		region : 'south',
 		flex : 1,

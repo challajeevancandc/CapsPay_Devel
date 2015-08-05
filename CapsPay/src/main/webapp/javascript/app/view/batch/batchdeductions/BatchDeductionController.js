@@ -13,10 +13,9 @@ Ext.define('CapsPay.view.batch.batchdeductions.BatchDeductionController',
 					 * functionality on respective button click
 					 */
 					mixins : [ 'CapsPay.util.CommonToolbarFunction' ],
-					requires : [ 'CapsPay.view.setup.contractuniondeductions.VendorSearchWin' ],
+					requires : [ 'CapsPay.view.batch.batchdeductions.VendorSearchWin' ],
 					openVendorSearchWinFromBatchDeduction : function(btn) {
 						// To Open the vendor search window
-						Ext
-								.create('CapsPay.view.setup.contractuniondeductions.VendorSearchWin');
+						Ext.create('CapsPay.view.batch.batchdeductions.VendorSearchWin');
 					}
 				});
