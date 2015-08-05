@@ -1,0 +1,303 @@
+/**
+ * Admin's rules - Consec Day Rule Assignment form
+ * 
+ * @author svangara
+ */
+
+Ext.define('CapsPay.view.adminview.rules.consecdayruleassignment.ConsecDayRuleAssignmentForm',
+{
+	extend : 'CapsPay.view.common.CustomForm',
+	requires : [ 'CapsPay.view.common.CustomForm' ],
+	xtype : 'rules-consecdayruleassignmentform',
+	bodyPadding : '10 10 20 10',
+	autoScroll : true,
+	layout : {
+		type : 'anchor',
+		align : 'stretch',
+		pack : 'start'
+	},
+	defaults : {
+		labelWidth : 130
+	},
+	items : [
+	/* hidden field is used to save the form */
+	{
+		xtype : 'customtextfield',
+		fieldLabel : 'Idhg Consec Day Rule Assignment',
+		hidden : true,
+		name : 'id',
+		anchor : '70%'
+	}, {
+		xtype : 'customtextfield',
+		fieldLabel : 'UpdateCount',
+		hidden : true,
+		name : 'updateCount',
+		anchor : '70%'
+	},
+	/* eof the hidden field */
+	{
+		xtype : 'fieldcontainer',
+		anchor : '100%',
+		layout : 'hbox',
+		items : [ {
+			xtype : 'container',
+			anchor : '100%',
+			layout : 'anchor',
+			defaults : {
+				labelWidth : 130
+			},
+			items : [ {
+				xtype : 'combo',
+				fieldLabel : 'Union Local',
+				anchor : '40%',
+				valueField : 'unionId',
+				displayField : 'unionId',
+				reference : 'UnionLocalCmb',
+				queryMode : 'local',
+				listConfig : {
+					minWidth : 300
+				},
+				/*
+				 * bind : { store : '{}' },
+				 */
+				maxWidth : 160,
+				name : 'unionId'
+			}, {
+				xtype : 'combo',
+				fieldLabel : 'Schedule',
+				anchor : '40%',
+				maxWidth : 160,
+				valueField : 'idschedule',
+				displayField : 'idschedule',
+				reference : 'scheduleCmb',
+				queryMode : 'local',
+				listConfig : {
+					minWidth : 300
+				},
+				/*
+				 * bind : { store : '{}' },
+				 */
+				name : 'idschedule'
+			}, {
+				xtype : 'combo',
+				fieldLabel : 'Occ Code',
+				anchor : '40%',
+				maxWidth : 160,
+				valueField : 'idscheduleoccupation',
+				displayField : 'idscheduleoccupation',
+				reference : 'occCodeCmb',
+				queryMode : 'local',
+				listConfig : {
+					minWidth : 300
+				},
+				/*
+				 * bind : { store : '{}' },
+				 */
+				name : 'idscheduleoccupation'
+			}, {
+				xtype : 'combo',
+				fieldLabel : 'Budget',
+				anchor : '40%',
+				maxWidth : 160,
+				valueField : 'value',
+				displayField : 'value',
+				queryMode : 'local',
+				forceSelection : true,
+				bind : {
+					store : '{budgetList}'
+				},
+				// listConfig : {
+				// minWidth : 200
+				// },
+				name : 'budget'
+			}, {
+				xtype : 'combo',
+				fieldLabel : 'Special Rule',
+				anchor : '40%',
+				maxWidth : 160,
+				valueField : 'value',
+				displayField : 'value',
+				queryMode : 'local',
+				forceSelection : true,
+				listConfig : {
+					minWidth : 250
+				},
+				bind : {
+					store : '{specialRuleList}'
+				},
+				name : 'projectSpecialRule'
+			}, {
+				xtype : 'combo',
+				fieldLabel : 'Project Category',
+				anchor : '40%',
+				maxWidth : 160,
+				valueField : 'value',
+				displayField : 'value',
+				queryMode : 'local',
+				forceSelection : true,
+				// listConfig : {
+				// minWidth : 250
+				// },
+				bind : {
+					store : '{projectCategoryList}'
+				},
+				name : 'projectCategory'
+			}, {
+				xtype : 'combo',
+				fieldLabel : 'Work Zone',
+				anchor : '40%',
+				maxWidth : 160,
+				valueField : 'workZone',
+				displayField : 'workZone',
+				reference : 'workZoneCmb',
+				queryMode : 'local',
+				listConfig : {
+					minWidth : 300
+				},
+				/*
+				 * bind : { store : '{}' },
+				 */
+				name : 'workZone'
+			}, {
+				xtype : 'combo',
+				fieldLabel : 'Prod',
+				anchor : '40%',
+				maxWidth : 160,
+				valueField : 'prodValue',
+				displayField : 'prodValue',
+				queryMode : 'local',
+				// listConfig : {
+				// minWidth : 200
+				// },
+				bind : {
+					store : '{prodList}'
+				},
+				name : 'prod'
+			} ]
+		}, {
+			xtype : 'customtextarea',
+			// fieldLabel : 'Max Hourly Rate',
+			width : '65%',
+			maxWidth : 350,
+			height : 100,
+			margin : '0 0 0 10px',
+			name : ''
+		}
+
+		]
+	}, {
+		xtype : 'fieldcontainer',
+		layout : 'hbox',
+		anchor : '100%',
+		defaults : {
+			labelWidth : 130
+		},
+		items : [ {
+			xtype : 'combo',
+			fieldLabel : 'Day Type',
+			/*
+			 * bind : { store : '{}' },
+			 */
+			listConfig : {
+				minWidth : 300
+			},
+			valueField : 'dayType',
+			displayField : 'dayType',
+			queryMode : 'local',
+			width : '50%',
+			maxWidth : 300,
+			name : 'dayType'
+		}, {
+			xtype : 'combo',
+			/*
+			 * bind : { store : '{}' },
+			 */
+			listConfig : {
+				minWidth : 300
+			},
+			valueField : 'dayType1',
+			displayField : 'dayType1',
+			queryMode : 'local',
+			width : '50%',
+			maxWidth : 170,
+			margin : '0 0 0 10px',
+			name : 'dayType1'
+		} ]
+	}, {
+		xtype : 'combo',
+		fieldLabel : 'Day Number',
+		width : '40%',
+		maxWidth : 300,
+		valueField : 'dayNumber',
+		displayField : 'description',
+		queryMode : 'local',
+		forceSelection : true,
+		// listConfig : {
+		// minWidth : 300
+		// },
+		bind : {
+			store : '{dayNumberList}'
+		},
+		name : 'dayNumber'
+	}, {
+		xtype : 'combo',
+		fieldLabel : 'Day of Week',
+		width : '40%',
+		maxWidth : 300,
+		valueField : 'dayOfWeek',
+		displayField : 'dayOfWeekDescription',
+		queryMode : 'local',
+		forceSelection : true,
+		// listConfig : {
+		// minWidth : 200
+		// },
+		bind : {
+			store : '{dayOfWeekList}'
+		},
+		name : 'dayOfWeek'
+	}, {
+		xtype : 'combo',
+		fieldLabel : 'Consec Day Rule',
+		width : '40%',
+		maxWidth : 300,
+		valueField : 'id',
+		displayField : 'ruleName',
+		reference : 'ConsecDayRuleCmb',
+		queryMode : 'local',
+		listConfig : {
+			minWidth : 300
+		},
+		bind : {
+			store : '{consecDayRulesList}'
+		},
+		name : 'idhgConsecDayRule'
+	}, {
+		xtype : 'container',
+		layout : 'hbox',
+		padding : '5 5 0 0',
+		// anchor : '80%',
+		items : [ {
+			xtype : 'displayfield',
+			fieldLabel : 'Last updated By'
+		}, {
+			xtype : 'tbspacer',
+			width : 5
+		}, {
+			xtype : 'displayfield',
+			name : 'updateUser'
+		}, {
+			xtype : 'tbspacer',
+			width : 50
+		}, {
+			xtype : 'label',
+			text : ' @ '
+		}, {
+			xtype : 'tbspacer',
+			width : 5
+		}, {
+			xtype : 'displayfield',
+			fieldLabel : '',
+			name : 'updateDatetime'
+		} ]
+	} ]
+});

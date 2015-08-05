@@ -1,0 +1,174 @@
+/**
+ * Admin's setup - w/c group details view
+ * 
+ * @author kshahu
+ */
+
+Ext.define('CapsPay.view.adminview.setup.wcgroupdetails.WcGroupDetails', {
+	extend : 'Ext.container.Container',
+	xtype : 'setup-wcgroupdetails',
+	title : 'W/C Group Details',
+	requires : [ 'Ext.container.Container', 'Ext.grid.filters.Filters',
+			'CapsPay.view.adminview.setup.wcgroupdetails.WcGroupDetailsController',
+			'CapsPay.view.adminview.setup.wcgroupdetails.WcGroupDetailsModel',
+			'CapsPay.view.adminview.setup.wcgroupdetails.WcGroupDetailsForm' ],
+	controller : 'setup-wcgroupdetails-viewctrl',
+	viewModel : {
+		type : 'setup-wcgroupdetails-viewmodel'
+	},
+	// added property to get the grid object and form xtype dynamically
+	gridReference : 'wcGroupDetailsGrid',
+	formReference : 'wcGroupDetailsForm',
+	// End
+	layout : {
+		type : 'border',
+		align : 'stretch',
+		pack : 'start'
+	},
+	items : [ {
+		region : 'center',
+		xtype : 'customgrid',
+		reference : 'wcGroupDetailsGrid',
+		tbar : [ {
+			xtype : 'combo',
+			fieldLabel : 'W/C Group',
+			valueField : 'wcGroup',
+			displayField : 'wcGroupDesc',
+			name:'wcGroup',
+			emptyText : 'Select Group...',
+			reference : 'gridWcGroupCmb',
+			queryMode : 'local',
+			width : '50%',
+			maxWidth : 350,
+			labelWidth : 100,
+			listConfig : {
+				minWidth : 400
+			},
+			bind : {
+				store : '{wCGroupList}'
+			}
+		// ,
+		// listeners : {
+		// select : 'onWcGroupSelect'
+		// }
+
+		}, {
+			xtype : 'combo',
+			fieldLabel : 'State',
+			valueField : 'state',
+			displayField : 'name',
+			name:'state',
+			emptyText : 'Select State...',
+			reference : 'gridWcGroupStateCmb',
+			queryMode : 'local',
+			width : '50%',
+			maxWidth : 150,
+			labelWidth : 50,
+			listConfig : {
+				minWidth : 150
+			},
+			bind : {
+				store : '{stateList}'
+			}
+//			,
+//			listeners : {
+//				select : 'onWcGroupStateSelect'
+//			}
+		}, {
+			xtype : 'tbseparator'
+		} ],
+		columns : [ {
+			xtype : 'rownumberer',
+			width : 40
+		}, {
+			text : 'State',
+			minWidth : 100,
+			flex : 1,
+			dataIndex : 'state'
+		}, {
+			text : 'W/C Code',
+			minWidth : 200,
+			flex : 1,
+			dataIndex : 'wcCode'
+		}, {
+			text : 'Based On Hours',
+			minWidth : 150,
+			flex : 1,
+			dataIndex : 'basedOnHours'
+		}, {
+			text : 'Exclude Corps',
+			minWidth : 120,
+			flex : 1,
+			dataIndex : 'excludeCorps'
+		}, {
+			text : 'Rate',
+			minWidth : 200,
+			flex : 1,
+			dataIndex : 'rate'
+		}, {
+			text : 'Limit',
+			minWidth : 200,
+			flex : 1,
+			dataIndex : 'limit'
+		}, {
+			text : 'Effective Date',
+			minWidth : 200,
+			flex : 1,
+			renderer : Ext.util.Format.dateRenderer('Y-m-d'),
+			dataIndex : 'effectiveDate'
+		}, {
+			text : 'Idwc State',
+			minWidth : 100,
+			hidden : true,
+			flex : 1,
+			dataIndex : 'IdWcState'
+		}, {
+			text : 'Idwc Code',
+			minWidth : 100,
+			hidden : true,
+			flex : 1,
+			dataIndex : 'IdWcCode'
+		}, {
+			text : 'Update User',
+			minWidth : 130,
+			hidden : true,
+			flex : 1,
+			dataIndex : 'updateUser'
+		}, {
+			text : 'updateDateTime',
+			minWidth : 130,
+			hidden : true,
+			flex : 1,
+			renderer : Ext.util.Format.dateRenderer('Y-m-d'),
+			dataIndex : 'updateDateTime'
+		}, {
+			text : 'Update Count',
+			minWidth : 130,
+			hidden : true,
+			flex : 1,
+			dataIndex : 'updateCount'
+		} ],
+		bind : {
+			store : '{setupWcGroupDetailsList}'
+		},
+		flex : 1,
+		listeners : {
+			itemclick : 'onWcGroupDetailsSelect'
+		}
+	}, {
+		xtype : 'setup-wcgroupdetailsform',
+		region : 'south',
+		url : '',
+		flex : 1,
+		split : true,
+		collapsible : true,
+		hideCollapseTool : true,
+		header : false,
+		isCopyBtn : false,
+		isExportBtn : true,
+		isImportBtn : true,
+		reference : 'wcGroupDetailsForm'
+	}
+
+	]
+});

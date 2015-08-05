@@ -1,0 +1,81 @@
+/**
+ * system's SystemPrinter details
+ * @author svangara
+ */
+
+Ext.define('CapsPay.view.adminview.system.systemprinters.SystemPrinterDetail', {
+	extend : 'Ext.container.Container',
+	xtype : 'system-systemprinterdetail',
+	title : 'System Printers',
+
+	requires : [ 'Ext.container.Container',
+			'CapsPay.view.adminview.system.systemprinters.SystemPrinterDetailModel',
+			'CapsPay.view.adminview.system.systemprinters.SystemPrinterDetailController',
+			'CapsPay.view.adminview.system.systemprinters.SystemPrinterForm' ],
+	controller : 'system-systemprinter-viewctrl',
+	viewModel : {
+		type : 'system-systemprinter-viewmodel'
+	},
+	//added property to get the grid object and form  dynamically
+	gridReference : 'systemPrinterGrid',
+	formReference : 'systemPrinterForm',
+	//End
+	layout : {
+		type : 'border',
+		align : 'stretch',
+		pack : 'start'
+	},
+	items : [ {
+		xtype : 'customgrid',
+		reference : 'systemPrinterGrid',
+		region : 'center',
+		titleText : 'System Printers',
+		columns : [ {
+			xtype : 'rownumberer',
+			width : 40
+		}, {
+			text : 'idPrinter',
+			dataIndex : 'idPrinter',
+			minWidth : 100,
+			flex : 1,
+			hidden : true
+		}, {
+			text : 'Printer Name',
+			dataIndex : 'printerName',
+			minWidth : 260,
+			flex : 1
+		}, {
+			text : 'Office',
+			dataIndex : 'officeName',
+			minWidth : 260,
+			flex : 1
+		}, {
+			text : 'Report Printer',
+			dataIndex : 'reportPrinter',
+			minWidth : 260,
+			flex : 1
+		}, {
+			text : 'Check Printer',
+			dataIndex : 'checkPrinter',
+			minWidth : 260,
+			flex : 1
+		} ],
+		bind : {
+			store : '{systemSystemPrinter}'
+		},
+		flex : 1,
+		split : true
+	}, {
+		xtype : 'system-systemprinterform',
+		url : '',//CapsPay.util.Helper.getServicePath()+'Employees.json',
+		region : 'south',
+		flex : 1,
+		split : true,
+		collapsible : true,
+		hideCollapseTool : true,
+		header : false,
+		reference : 'systemPrinterForm'
+	}
+
+	]
+});

@@ -1,0 +1,61 @@
+/**
+ * salesperson detail view
+ * @author svangara
+ */
+
+Ext.define('CapsPay.view.adminview.setup.salesperson.SalespersonDetail', {
+	extend : 'Ext.container.Container',
+	xtype : 'setup-salespersondetail',
+	title : 'Salesperson',
+	requires : [ 'Ext.container.Container',
+			'CapsPay.view.adminview.setup.salesperson.SalespersonDetailModel',
+			'CapsPay.view.adminview.setup.salesperson.SalespersonDetailController',
+			'CapsPay.view.adminview.setup.salesperson.SalespersonForm' ],
+	controller : 'setup-salesperson-viewctrl',
+	viewModel : {
+		type : 'setup-salesperson-viewmodel'
+	},
+	//added property to get the grid object and form xtype dynamically
+	gridReference : 'salesPersonGrid',
+	formReference : 'salesPersonForm',
+	//End
+	layout : {
+		type : 'border',
+		align : 'stretch',
+		pack : 'start'
+	},
+	items : [ {
+		xtype : 'customgrid',
+		reference : 'salesPersonGrid',
+		titleText : 'Salesperson',
+		//gridSearchEnabled : false,
+		columns : [ 
+		        {xtype: 'rownumberer',width:40},
+				{text:'Idsalesperson',dataIndex:'id',hidden:true},
+				{text:'UpdateDateTime',dataIndex:'updateDatetime',hidden:true},
+				{text:'Update User',dataIndex:'updateUser',hidden:true},
+				{text:'UpdateCount',dataIndex:'updateCount',hidden:true},
+				{text:'Salesperson Code',dataIndex:'salespersonCode',width:200},
+				{text:'Name',dataIndex:'name',flex:1},
+				{text:'Is Active',dataIndex:'isActive'}
+		],
+		region : 'center',
+		bind : {
+			store : '{setupSalesperson}'
+		},
+		flex : 1,
+		split : true
+	}, {
+		xtype : 'setup-salespersonform',
+		url : 'salespersonController/saveOrUpdateSalesperson',
+		region : 'south',
+		flex : 1,
+		split : true,
+		collapsible : true,
+		hideCollapseTool : true,
+		header : false,
+		reference : 'salesPersonForm'
+	}
+
+	]
+});

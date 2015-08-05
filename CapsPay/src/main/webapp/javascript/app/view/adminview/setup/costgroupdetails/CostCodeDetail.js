@@ -1,0 +1,192 @@
+/**
+ * Admin's setup - Cost group -> Cost Code detail view
+ * 
+ * @author kshahu
+ */
+
+Ext.define('CapsPay.view.adminview.setup.costgroupdetails.CostCodeDetail', {
+	extend : 'Ext.container.Container',
+	requires : [ 'Ext.container.Container', 'Ext.grid.filters.Filters' ],
+	xtype : 'costcodedetail',
+	// added property to get the grid object and form dynamically
+	gridReference : 'costCodeGrid',
+	formReference : 'costCodeForm',
+	// End
+	layout : {
+		type : 'border',
+		align : 'stretch',
+		pack : 'start'
+	},
+	items : [ {
+		region : 'center',
+		xtype : 'customgrid',
+		reference : 'costCodeGrid',
+		columns : [ {
+			xtype : 'rownumberer',
+			width : 40
+		}, {
+			text : 'IdCost Code',
+			hidden : true,
+			minWidth : 100,
+			dataIndex : 'id'
+		}, {
+			text : 'TK1',
+			minWidth : 100,
+			dataIndex : 'tk1'
+		}, {
+			text : 'TK2',
+			minWidth : 100,
+			hidden : true,
+			dataIndex : 'tk2'
+		}, {
+			text : 'TK3',
+			minWidth : 100,
+			hidden : true,
+			dataIndex : 'tk3'
+		}, {
+			text : 'TK4',
+			minWidth : 100,
+			hidden : true,
+			dataIndex : 'tk4'
+		}, {
+			text : 'TK5',
+			minWidth : 100,
+			hidden : true,
+			dataIndex : 'tk5'
+		},
+
+		{
+			text : 'Description',
+			minWidth : 350,
+			flex : 1,
+			dataIndex : 'description'
+		},
+
+		{
+			text : 'Category',
+			minWidth : 100,
+			dataIndex : 'category'
+		}, {
+			text : 'Acct Type',
+			minWidth : 100,
+			hidden : true,
+			dataIndex : 'acctType'
+		}, {
+			text : 'IdCost Group Detail',
+			minWidth : 200,
+			hidden : true,
+			dataIndex : 'idCostGroupDetail'
+		}, {
+			text : 'IdCat Type',
+			minWidth : 100,
+			hidden : true,
+			dataIndex : 'idCatType'
+		}, {
+			text : 'Update User',
+			minWidth : 130,
+			hidden : true,
+			flex : 1,
+			dataIndex : 'updateUser'
+		}, {
+			text : 'updateDateTime',
+			minWidth : 130,
+			hidden : true,
+			flex : 1,
+			renderer : Ext.util.Format.dateRenderer('Y-m-d'),
+			dataIndex : 'updateDateTime'
+		}, {
+			text : 'Update Count',
+			minWidth : 130,
+			hidden : true,
+			flex : 1,
+			dataIndex : 'updateCount'
+		} ],
+		bind : {
+			store : '{setupCostCodeList}'
+		},
+		flex : 1
+	}, {
+		xtype : 'customform',
+		region : 'south',
+		url : 'costCodeController/saveOrUpdateCostCode',
+		flex : 1,
+		split : true,
+		collapsible : true,
+		hideCollapseTool : true,
+		header : false,
+		isCopyBtn : false,
+		reference : 'costCodeForm',
+		layout : 'anchor',
+		bodyPadding : 10,
+		items : [ {
+			xtype : 'fieldcontainer',
+			layout : 'hbox',
+			anchor : '100%',
+			items : [ {
+				xtype : 'customtextfield',
+				fieldLabel : 'TK1',
+				name : 'tk1'
+
+			}, {
+				xtype : 'button',
+				text : 'Search',
+				handler : 'openCostCodeSearchWin'
+
+			}
+
+			]
+		}, {
+			xtype : 'customtextfield',
+			anchor : '100%',
+			maxWidth : 400,
+			fieldLabel : 'Description',
+			name : 'description'
+		}, {
+			xtype : 'combo',
+			anchor : '100%',
+			maxWidth : 400,
+			valueField : 'catType',
+			displayField : 'catTypeDes',
+			queryMode : 'local',
+			bind : {
+				store : '{categoryList}'
+			},
+			fieldLabel : 'Category',
+			name : 'category'
+		}, {
+			xtype : 'container',
+			layout : 'hbox',
+			padding : '5 5 0 0',
+			anchor : '100%',
+			maxWidth : 500,
+			items : [ {
+				xtype : 'displayfield',
+				fieldLabel : 'Last updated By'
+			}, {
+				xtype : 'tbspacer',
+				width : 5
+			}, {
+				xtype : 'displayfield',
+				name : 'updateUser'
+			}, {
+				xtype : 'tbspacer',
+				width : 50
+			}, {
+				xtype : 'label',
+				text : ' @ '
+			}, {
+				xtype : 'tbspacer',
+				width : 5
+			}, {
+				xtype : 'displayfield',
+				fieldLabel : '',
+				name : 'updateDatetime'
+			} ]
+		} ]
+	}
+
+	],
+	listeners:{
+		afterrender : 'onCategoryTypeViewRender'
+	}
+});

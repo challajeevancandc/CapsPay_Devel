@@ -1,0 +1,96 @@
+/**
+ * Admin's setup - cost group detail view
+ * @author kshahu
+ */
+
+Ext.define('CapsPay.view.adminview.setup.costgroup.CostGroupDetail', {
+	extend : 'Ext.container.Container',
+	xtype : 'setup-costgroupdetail',
+	title : 'Cost Group',
+	requires : [ 'Ext.container.Container', 'Ext.grid.filters.Filters',
+			'CapsPay.view.adminview.setup.costgroup.CostGroupDetailController',
+			'CapsPay.view.adminview.setup.costgroup.CostGroupDetailModel',
+			'CapsPay.view.adminview.setup.costgroup.CostGroupForm' ],
+	controller : 'setup-costgroupdetail-viewctrl',
+	viewModel : {
+		type : 'setup-costgroupdetail-viewmodel'
+	},
+	//added property to get the grid object and form xtype dynamically
+	gridReference : 'costGroupGrid',
+	formReference : 'costGroupForm',
+	//End
+	layout : {
+		type : 'border',
+		align : 'stretch',
+		pack : 'start'
+	},
+	items : [ {
+		region : 'center',
+		xtype : 'customgrid',
+		reference : 'costGroupGrid',
+		titleText : 'Cost Group',
+	    enablePaging:{storeName : '{setupCostGroupList}'},
+		columns : [ {
+			xtype : 'rownumberer',
+			width : 40
+		}, {
+			text : 'IdCost Group',
+			flex : 1,
+			hidden : true,
+			minWidth : 100,
+			flex : 1,
+			dataIndex : 'id'
+		}, {
+			text : 'Cost Group',
+			minWidth : 200,
+			flex : 1,
+			dataIndex : 'costGroup'
+		}, {
+			text : 'Description',
+			minWidth : 350,
+			flex : 1,
+			dataIndex : 'description'
+		}, {
+			text : 'Acct Type',
+			minWidth : 200,
+			flex : 1,
+			dataIndex : 'acctType'
+		}, {
+			text : 'Update User',
+			minWidth : 130,
+			hidden : true,
+			flex : 1,
+			dataIndex : 'updateUser'
+		}, {
+			text : 'updateDateTime',
+			minWidth : 130,
+			hidden : true,
+			flex : 1,
+			renderer : Ext.util.Format.dateRenderer('Y-m-d'),
+			dataIndex : 'updateDateTime'
+		}, {
+			text : 'Update Count',
+			minWidth : 130,
+			hidden : true,
+			flex : 1,
+			dataIndex : 'updateCount'
+		} ],
+		bind : {
+			store : '{setupCostGroupList}'
+		},
+		flex : 1
+	}, {
+		xtype : 'setup-costgroupform',
+		region : 'south',
+		url : 'costGroupController/saveOrUpdateCostGroup',
+		flex : 1,
+		split : true,
+		collapsible : true,
+		hideCollapseTool : true,
+		header : false,
+		isCopyBtn : true,
+		reference : 'costGroupForm'
+	}
+
+	]
+});

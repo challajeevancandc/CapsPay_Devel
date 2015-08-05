@@ -1,0 +1,63 @@
+/**
+ * This class is the view model for the set up contract-union-schedule detail view .
+ * 
+ * @author kshahu
+ */
+
+Ext.define('CapsPay.view.adminview.setup.contractunionschedules.ContractUnionScheduleDetailModel', {
+	extend : 'Ext.app.ViewModel',
+	alias : 'viewmodel.setup-contractunionschedule-viewmodel',
+	requires : [ 'CapsPay.model.setup.ContractUnionSchedule' ],
+	stores : {
+		setupContractUnionSchedules : {
+			model : 'CapsPay.model.setup.ContractUnionSchedule',
+			autoLoad : true,
+			proxy : {
+				type : 'ajax',
+				url :'contractUnionScheduleController/getContractUnionSchedulesList',// CapsPay.util.Helper.getServicePath()+'Employees.json',
+				reader : {
+					type : 'json',
+					rootProperty : ''
+				}
+			}
+		},
+		setupContractUnionLocals : {
+			model : 'CapsPay.model.setup.ContractUnionSchedule',
+			autoLoad : true,
+			proxy : {
+				type : 'ajax',
+				url :'contractUnionScheduleController/getContractUnionLocalList',// CapsPay.util.Helper.getServicePath()+'Employees.json',
+				reader : {
+					type : 'json',
+					rootProperty : ''
+				}
+			}
+		},
+		
+		//for timecard type Combo list
+		timeCardTypeList:{
+			fields: ['timeCardType', 'tcTypeDescription'],
+		    data : [
+		        {"timeCardType":"1DSAG", "tcTypeDescription":"1-Day SAG"},
+		        {"timeCardType":"7DSAG", "tcTypeDescription":"7-Day SAG"},
+		        {"timeCardType":"CREW", "tcTypeDescription":"Commercial Crew"},
+		        {"timeCardType":"CREW2", "tcTypeDescription":"Other Crew"},
+		        {"timeCardType":"VENUE", "tcTypeDescription":"Venue Crew"},
+		        {"timeCardType":"HRC", "tcTypeDescription":"Hour Card"}
+		        //...
+		    ]
+		},
+		
+		//for sum of total Combo list
+		sumTotalList:{
+			fields: ['sumTotal', 'sumTotalDescription'],
+		    data : [
+		        {"sumTotal":"D", "sumTotalDescription":"Daily"},
+		        {"sumTotal":"W", "sumTotalDescription":"Weekly"}
+		        //...
+		    ]
+		},
+
+	}
+
+});

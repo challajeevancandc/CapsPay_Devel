@@ -1,0 +1,15 @@
+/**
+ * Admin's setup - W/C Group detail view controller
+ * 
+ * @author kshahu
+ */
+
+Ext.define('CapsPay.view.adminview.setup.wcgroup.WcGroupDetailController', {
+	extend : 'Ext.app.ViewController',
+	alias : 'controller.setup-wcgroupdetail-viewctrl',
+	/*
+	 * this mixin provides the save/delete/update/clear/refresh functionality on
+	 * respective button click
+	 */
+	mixins : [ 'CapsPay.util.CommonToolbarFunction' ]
+});

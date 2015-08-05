@@ -1,0 +1,121 @@
+/**
+ * Admin's setup - cost group details view
+ * 
+ * @author kshahu
+ */
+
+Ext.define('CapsPay.view.adminview.setup.costgroupdetails.CostGroupDetails', {
+	extend : 'Ext.container.Container',
+	xtype : 'setup-costgroupdetails',
+	title : 'Cost Group',
+	requires : [ 'CapsPay.view.adminview.setup.costgroupdetails.OverheadTypeDetail',
+			'CapsPay.view.adminview.setup.costgroupdetails.CostCodeDetail',
+			'CapsPay.view.adminview.setup.costgroupdetails.CostGroupDetailsController',
+			'CapsPay.view.adminview.setup.costgroupdetails.CostGroupDetailsModel' ],
+	controller : 'setup-costgroupdetails-viewctrl',
+	viewModel : {
+		type : 'setup-costgroupdetails-viewmodel'
+	},
+	layout : {
+		type : 'border',
+		align : 'stretch',
+		pack : 'start'
+	},
+	items : [ {
+		region : 'north',
+		maxHeight : 120,
+		height : '20%',
+		layout : 'vbox',
+		defaults : {
+			labelWidth : 100,
+			width : '100%'
+		},
+		bodyPadding : 10,
+		flex : 1,
+		items : [ {
+			xtype : 'fieldcontainer',
+			layout : 'hbox',
+			defaults : {
+				labelWidth : 100
+			},
+			items : [ {
+				xtype : 'combo',
+				valueField : 'costGroup',
+				displayField : 'costGroup',
+				queryMode : 'local',
+				bind : {
+					store : '{costGroupList}'
+				},
+				name : 'costGroup',
+				width : '40%',
+				maxWidth : 300,
+				fieldLabel : 'Cost Group',
+				listeners : {
+					select : 'onCostGroupSelect'
+				}
+			}, {
+				xtype : 'customtextfield',
+				fieldLabel : 'TK1',
+				width : '20%',
+				maxWidth : 200,
+				labelWidth : 50,
+				margin : '0 0 0 10',
+				name : 'tk1'
+			}, {
+				xtype : 'combo',
+				valueField : 'id',
+				displayField : 'value',
+				queryMode : 'local',
+				width : '30%',
+				maxWidth : 250,
+				labelWidth : 70,
+				margin : '0 0 0 10',
+//				bind : {
+//					store : '{categoryList}'
+//				},
+				name : 'category',
+				fieldLabel : 'Category'
+			}, {
+				xtype : 'button',
+				margin : '0 0 0 10',
+				text : 'Search'
+			} ]
+		},
+
+		{
+			xtype : 'displayfield',
+			name : 'description',
+			reference : 'descriptionDspField',
+			width : '100%',
+			fieldLabel : 'Description'
+		}, {
+			xtype : 'displayfield',
+			name : 'accountType',
+			reference : 'accountTypeDspField',
+			width : '100%',
+			fieldLabel : 'Account Type'
+		}
+
+		]
+	}, {
+		xtype : 'tabpanel',
+		region : 'center',
+		items : [ {
+			xtype : 'costcodedetail',
+			title : 'Cost Codes'
+		}, {
+			xtype : 'overheadtypedetail',
+			title : 'Overhead Types'
+		} ]
+	}
+
+	],
+	
+	listeners:{
+		afterrender : 'onCostGroupViewRender'
+	}
+}
+
+
+
+);
