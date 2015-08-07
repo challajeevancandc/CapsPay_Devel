@@ -38,7 +38,6 @@ Ext.define('CapsPay.util.Helper', {
 	},
 	//Common Function to Show Screen if not openend as tab item
 	showScreen : function(nodeText, titleText, icon,xtypeofview,viewController) { 
-		debugger;
 		var nodeText = nodeText
 		.replace(/ /g, '').replace('/', '');
 		var hash = '!' + (nodeText || 'home');
@@ -59,6 +58,8 @@ Ext.define('CapsPay.util.Helper', {
 				xtype : xtypeofview,
 				closable : true
 			}).show();
+			// updating the url for routing
+			viewController.redirectTo(hash);
 		}
 	},
 	//common function to reload the grid after selection of combo value for example based upon contracts - load data in grid
