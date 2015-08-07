@@ -179,7 +179,8 @@ Ext.define('CapsPay.Application', {
               'CapsPay.view.mainview.inquiry.batch.Batch',
               'CapsPay.view.mainview.inquiry.employeecheck.EmployeeCheck',
               'CapsPay.view.mainview.inquiry.duplicatepayments.DuplicatePayments',
-              'CapsPay.view.mainview.inquiry.employeeworkedbystate.EmployeeWorkedByState'
+              'CapsPay.view.mainview.inquiry.employeeworkedbystate.EmployeeWorkedByState',
+              'CapsPay.view.mainview.inquiry.payrollhistory.PayrollHistory'
 
               ],
     stores: [
