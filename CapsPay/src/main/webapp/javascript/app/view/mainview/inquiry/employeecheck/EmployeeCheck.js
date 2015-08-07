@@ -155,7 +155,45 @@ Ext.define('CapsPay.view.mainview.inquiry.employeecheck.EmployeeCheck', {
 				labelWidth : 100,
 				labelStyle : 'visibility:hidden;'
 			} ]
-		}, {
+		},
+		{
+    		xtype:'fieldcontainer',
+    		layout:'hbox',
+    		fieldLabel:'Check Date',
+    		labelWidth:80,
+    		defaults:{
+    			labelSeparator:'',
+    			labelAlign:'top'
+    		},
+    		items:[{
+    			xtype:'checkbox',
+    			fieldLabel:'All',
+    			reference:'chkAll',
+    			checked:true
+    		},{
+    			xtype:'datefield',
+    			fieldLabel:'From',
+    			value: new Date(),
+    			format: Helper.getDefaultDateFormat(),
+    			margin:'0 0 0 10',
+    			maxWidth:100,
+    			bind:{
+    				disabled:'{chkAll.checked}'
+    			}
+    		},
+    		{
+    			xtype:'datefield',
+    			fieldLabel:'To',
+    			value: new Date(),
+    			format: Helper.getDefaultDateFormat(),
+    			margin:'0 0 0 10',
+    			maxWidth:100,
+    			bind:{
+    				disabled:'{chkAll.checked}'
+    			}
+    		}]
+    	},
+		/*{
 			xtype : 'fieldcontainer',
 			layout : 'hbox',
 			items : [ {
@@ -250,7 +288,7 @@ Ext.define('CapsPay.view.mainview.inquiry.employeecheck.EmployeeCheck', {
 				value : new Date(),
 				name : ''
 			} ]
-		}, {
+		},*/ {
 			xtype : 'fieldcontainer',
 			layout : 'hbox',
 			defaults : {
@@ -399,24 +437,17 @@ Ext.define('CapsPay.view.mainview.inquiry.employeecheck.EmployeeCheck', {
 		dockedItems : [ {
 			xtype : 'toolbar',
 			dock : 'bottom',
-			layout : 'hbox',
+			//layout : 'hbox',
 			style : 'background-color:white;',
-			padding : '5 0 0 0',
+			//padding : '5 0 0 0',
 			// anchor : '80%',
+			layout:{
+				pack:'center'
+			},
 			items : [ {
-				xtype : 'tbspacer',
-				width : 250
-			}, {
 				xtype : 'displayfield',
 				fieldLabel : 'Paid Amount'
-			}, {
-				xtype : 'tbspacer',
-				width : 10
-			}, {
-				xtype : 'displayfield',
-				fieldLabel : '',
-				name : ''
-			} ]
+				} ]
 		} ],
 		columns : [ {
 			xtype : 'rownumberer',
