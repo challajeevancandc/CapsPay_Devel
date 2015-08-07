@@ -127,6 +127,7 @@ Ext.define('CapsPay.view.adminview.rules.consecdayrules.ConsecDayRulesForm', {
 				inputValue : 1,
 				uncheckedValue : 0,
 				fieldLabel : 'Is Work',
+				reference : 'cbIsWork',
 				name : 'isWork'
 			} ]
 		} ]
@@ -247,36 +248,65 @@ Ext.define('CapsPay.view.adminview.rules.consecdayrules.ConsecDayRulesForm', {
 				maxWidth: 160,
 				padding : '5 0 0 0',
 				xtype : 'label',
-				text : '1st day of 1st wk'
-			}, {
+				text : '1st day of 1st wk',
+				bind : {
+					hidden : '{cbIsWork.checked}'
+				},
+			},
+			{
+				columnWidth : .15,
+				maxWidth: 160,
+				padding : '5 0 0 0',
+				xtype : 'label',
+				text : 'Work',
+				bind : {
+					hidden : '{!cbIsWork.checked}'
+				},
+				visibile:false
+			},
+			{
 				columnWidth : .07,
 				xtype : 'checkbox',
 				inputValue : 1,
 				uncheckedValue : 0,
+				reference : 'cbCountsToConsec1',
+				bind : {
+					disabled : '{cbIsWork.checked}'
+				},
 				name : 'countsToConsec'
 			}, {
 				columnWidth : .07,
 				xtype : 'checkbox',
 				inputValue : 1,
 				uncheckedValue : 0,
+				reference : 'cbCountsToWorkweek1',
+				bind : {
+					disabled : '{cbIsWork.checked}'
+				},
 				name : 'countsToWorkweek'
 			}, {
 				columnWidth : .07,
 				xtype : 'checkbox',
 				inputValue : 1,
 				uncheckedValue : 0,
+				reference : 'cbCountsTo2ConsecIdle1',
+				bind : {
+					disabled : '{cbIsWork.checked}'
+				},
 				name : 'countsTo2ConsecIdle'
 			}, {
 				columnWidth : .07,
 				xtype : 'checkbox',
 				inputValue : 1,
 				uncheckedValue : 0,
+				reference : 'cbIncludeInWklyOtTotal1',
 				name : 'includeInWklyOtTotal'
 			}, {
 				columnWidth : .07,
 				xtype : 'checkbox',
 				inputValue : 1,
 				uncheckedValue : 0,
+				reference : 'cbincludeDayInWklyGuar1',
 				name : 'includeDayInWklyGuar'
 			}, {
 				columnWidth : .07,
@@ -285,12 +315,15 @@ Ext.define('CapsPay.view.adminview.rules.consecdayrules.ConsecDayRulesForm', {
 				displayField : 'payBandName',
 				queryMode : 'local',
 				forceSelection : true,
+				reference : 'cbPayBandName1',
 				bind : {
-					store : '{payBandList}'
+					store : '{payBandList}',
+					disabled : '{cbIsWork.checked}'
 				},
 				listConfig : {
 					minWidth : 250
 				},
+				
 				name : 'payBandName'
 			}, {
 				columnWidth : .07,
@@ -299,8 +332,10 @@ Ext.define('CapsPay.view.adminview.rules.consecdayrules.ConsecDayRulesForm', {
 				displayField : 'payCodeDesc',
 				queryMode : 'local',
 				forceSelection : true,
+				reference : 'cbPayCode1',
 				bind : {
-					store : '{payCodeList}'
+					store : '{payCodeList}',
+					disabled : '{cbIsWork.checked}'
 				},
 				listConfig : {
 					minWidth : 500
@@ -312,8 +347,10 @@ Ext.define('CapsPay.view.adminview.rules.consecdayrules.ConsecDayRulesForm', {
 				valueField : 'value',
 				displayField : 'value',
 				queryMode : 'local',
+				reference : 'cbPayRateSrc1',
 				bind : {
-					store : '{payRateSrcList}'
+					store : '{payRateSrcList}',
+					disabled : '{cbIsWork.checked}'
 				},
 				name : 'payRateSrc'
 			}, {
@@ -321,12 +358,20 @@ Ext.define('CapsPay.view.adminview.rules.consecdayrules.ConsecDayRulesForm', {
 				xtype : 'numberfield',
 				hideTrigger : true,
 				maxLength : 9,
+				reference : 'cbPayHours1',
+				bind : {
+					disabled : '{cbIsWork.checked}'
+				},
 				name : 'payHours'
 			}, {
 				columnWidth : .07,
 				xtype : 'numberfield',
 				hideTrigger : true,
 				maxLength : 9,
+				reference : 'cbOTPremium1',
+				bind : {
+					disabled : '{cbIsWork.checked}'
+				},
 				name : 'otPremium'
 			}, {
 				columnWidth : .07,
@@ -368,36 +413,71 @@ Ext.define('CapsPay.view.adminview.rules.consecdayrules.ConsecDayRulesForm', {
 				maxWidth: 160,
 				padding : '5 0 0 0',
 				xtype : 'label',
-				text : '1st day of other wk'
-			}, {
+				text : '1st day of other wk',
+				bind : {
+					hidden : '{cbIsWork.checked}'
+				},
+			},
+			{
+				columnWidth : .15,
+				maxWidth: 160,
+				padding : '5 0 0 0',
+				xtype : 'label',
+				text : '',
+				bind : {
+					hidden : '{!cbIsWork.checked}'
+				},
+				visibile:false
+			},
+			{
 				columnWidth : .07,
 				xtype : 'checkbox',
 				inputValue : 1,
 				uncheckedValue : 0,
+				reference : 'cbCountsToConsec2',
+				bind : {
+					disabled : '{cbIsWork.checked}'
+				},
 				name : 'countsToConsec'
 			}, {
 				columnWidth : .07,
 				xtype : 'checkbox',
 				inputValue : 1,
 				uncheckedValue : 0,
+				reference : 'cbCountsToWorkweek2',
+				bind : {
+					disabled : '{cbIsWork.checked}'
+				},
 				name : 'countsToWorkweek'
 			}, {
 				columnWidth : .07,
 				xtype : 'checkbox',
 				inputValue : 1,
 				uncheckedValue : 0,
+				reference : 'cbCountsTo2ConsecIdle2',
+				bind : {
+					disabled : '{cbIsWork.checked}'
+				},
 				name : 'countsTo2ConsecIdle'
 			}, {
 				columnWidth : .07,
 				xtype : 'checkbox',
 				inputValue : 1,
 				uncheckedValue : 0,
+				reference : 'cbIncludeInWklyOtTotal2',
+				bind : {
+					disabled : '{cbIsWork.checked}'
+				},
 				name : 'includeInWklyOtTotal'
 			}, {
 				columnWidth : .07,
 				xtype : 'checkbox',
 				inputValue : 1,
 				uncheckedValue : 0,
+				reference : 'cbincludeDayInWklyGuar2',
+				bind : {
+					disabled : '{cbIsWork.checked}'
+				},
 				name : 'includeDayInWklyGuar'
 			}, {
 				columnWidth : .07,
@@ -406,12 +486,15 @@ Ext.define('CapsPay.view.adminview.rules.consecdayrules.ConsecDayRulesForm', {
 				displayField : 'payBandName',
 				queryMode : 'local',
 				forceSelection : true,
+				reference : 'cbPayBandName2',
 				bind : {
-					store : '{payBandList}'
+					store : '{payBandList}',
+					disabled : '{cbIsWork.checked}'
 				},
 				listConfig : {
 					minWidth : 250
 				},
+				
 				name : 'payBandName'
 			}, {
 				columnWidth : .07,
@@ -420,8 +503,10 @@ Ext.define('CapsPay.view.adminview.rules.consecdayrules.ConsecDayRulesForm', {
 				displayField : 'payCodeDesc',
 				queryMode : 'local',
 				forceSelection : true,
+				reference : 'cbPayCode2',
 				bind : {
-					store : '{payCodeList}'
+					store : '{payCodeList}',
+					disabled : '{cbIsWork.checked}'
 				},
 				listConfig : {
 					minWidth : 500
@@ -433,8 +518,10 @@ Ext.define('CapsPay.view.adminview.rules.consecdayrules.ConsecDayRulesForm', {
 				valueField : 'value',
 				displayField : 'value',
 				queryMode : 'local',
+				reference : 'cbPayRateSrc2',
 				bind : {
-					store : '{payRateSrcList}'
+					store : '{payRateSrcList}',
+					disabled : '{cbIsWork.checked}'
 				},
 				name : 'payRateSrc'
 			}, {
@@ -442,12 +529,20 @@ Ext.define('CapsPay.view.adminview.rules.consecdayrules.ConsecDayRulesForm', {
 				xtype : 'numberfield',
 				hideTrigger : true,
 				maxLength : 9,
+				reference : 'cbPayHours2',
+				bind : {
+					disabled : '{cbIsWork.checked}'
+				},
 				name : 'payHours'
 			}, {
 				columnWidth : .07,
 				xtype : 'numberfield',
 				hideTrigger : true,
 				maxLength : 9,
+				reference : 'cbOTPremium2',
+				bind : {
+					disabled : '{cbIsWork.checked}'
+				},
 				name : 'otPremium'
 			}, {
 				columnWidth : .07,
@@ -473,6 +568,7 @@ Ext.define('CapsPay.view.adminview.rules.consecdayrules.ConsecDayRulesForm', {
 			]
 		},
 		/* end of third row */
+		
 		/* fourth row */
 		{
 			xtype : 'container',
@@ -483,41 +579,77 @@ Ext.define('CapsPay.view.adminview.rules.consecdayrules.ConsecDayRulesForm', {
 				type : 'column',
 				pack : 'start'
 			},
-			items : [ {
+			items : [  {
 				columnWidth : .15,
 				maxWidth: 160,
 				padding : '5 0 0 0',
 				xtype : 'label',
-				text : 'Middle of wk'
-			}, {
+				text : 'Middle of wk',
+				bind : {
+					hidden : '{cbIsWork.checked}'
+				},
+			},
+			{
+				columnWidth : .15,
+				maxWidth: 160,
+				padding : '5 0 0 0',
+				xtype : 'label',
+				text : '',
+				bind : {
+					hidden : '{!cbIsWork.checked}'
+				},
+				visibile:false
+			},
+			{
 				columnWidth : .07,
 				xtype : 'checkbox',
+//				padding : '0 0 0 5',
 				inputValue : 1,
 				uncheckedValue : 0,
+				reference : 'cbCountsToConsec3',
+				bind : {
+					disabled : '{cbIsWork.checked}'
+				},
 				name : 'countsToConsec'
 			}, {
 				columnWidth : .07,
 				xtype : 'checkbox',
 				inputValue : 1,
 				uncheckedValue : 0,
+				reference : 'cbCountsToWorkweek3',
+				bind : {
+					disabled : '{cbIsWork.checked}'
+				},
 				name : 'countsToWorkweek'
 			}, {
 				columnWidth : .07,
 				xtype : 'checkbox',
 				inputValue : 1,
 				uncheckedValue : 0,
+				reference : 'cbCountsTo2ConsecIdle3',
+				bind : {
+					disabled : '{cbIsWork.checked}'
+				},
 				name : 'countsTo2ConsecIdle'
 			}, {
 				columnWidth : .07,
 				xtype : 'checkbox',
 				inputValue : 1,
 				uncheckedValue : 0,
+				reference : 'cbIncludeInWklyOtTotal3',
+				bind : {
+					disabled : '{cbIsWork.checked}'
+				},
 				name : 'includeInWklyOtTotal'
 			}, {
 				columnWidth : .07,
 				xtype : 'checkbox',
 				inputValue : 1,
 				uncheckedValue : 0,
+				reference : 'cbincludeDayInWklyGuar3',
+				bind : {
+					disabled : '{cbIsWork.checked}'
+				},
 				name : 'includeDayInWklyGuar'
 			}, {
 				columnWidth : .07,
@@ -526,12 +658,15 @@ Ext.define('CapsPay.view.adminview.rules.consecdayrules.ConsecDayRulesForm', {
 				displayField : 'payBandName',
 				queryMode : 'local',
 				forceSelection : true,
+				reference : 'cbPayBandName3',
 				bind : {
-					store : '{payBandList}'
+					store : '{payBandList}',
+					disabled : '{cbIsWork.checked}'
 				},
 				listConfig : {
-					minWidth : 500
+					minWidth : 250
 				},
+				
 				name : 'payBandName'
 			}, {
 				columnWidth : .07,
@@ -540,11 +675,13 @@ Ext.define('CapsPay.view.adminview.rules.consecdayrules.ConsecDayRulesForm', {
 				displayField : 'payCodeDesc',
 				queryMode : 'local',
 				forceSelection : true,
+				reference : 'cbPayCode3',
 				bind : {
-					store : '{payCodeList}'
+					store : '{payCodeList}',
+					disabled : '{cbIsWork.checked}'
 				},
 				listConfig : {
-					minWidth : 250
+					minWidth : 500
 				},
 				name : 'payCode'
 			}, {
@@ -553,8 +690,10 @@ Ext.define('CapsPay.view.adminview.rules.consecdayrules.ConsecDayRulesForm', {
 				valueField : 'value',
 				displayField : 'value',
 				queryMode : 'local',
+				reference : 'cbPayRateSrc3',
 				bind : {
-					store : '{payRateSrcList}'
+					store : '{payRateSrcList}',
+					disabled : '{cbIsWork.checked}'
 				},
 				name : 'payRateSrc'
 			}, {
@@ -562,12 +701,20 @@ Ext.define('CapsPay.view.adminview.rules.consecdayrules.ConsecDayRulesForm', {
 				xtype : 'numberfield',
 				hideTrigger : true,
 				maxLength : 9,
+				reference : 'cbPayHours3',
+				bind : {
+					disabled : '{cbIsWork.checked}'
+				},
 				name : 'payHours'
 			}, {
 				columnWidth : .07,
 				xtype : 'numberfield',
 				hideTrigger : true,
 				maxLength : 9,
+				reference : 'cbOTPremium3',
+				bind : {
+					disabled : '{cbIsWork.checked}'
+				},
 				name : 'otPremium'
 			}, {
 				columnWidth : .07,
@@ -593,6 +740,7 @@ Ext.define('CapsPay.view.adminview.rules.consecdayrules.ConsecDayRulesForm', {
 			]
 		},
 		/* end of fourth row */
+		
 		/* fifth row */
 		{
 			xtype : 'container',
@@ -603,41 +751,77 @@ Ext.define('CapsPay.view.adminview.rules.consecdayrules.ConsecDayRulesForm', {
 				type : 'column',
 				pack : 'start'
 			},
-			items : [ {
+			items : [  {
 				columnWidth : .15,
 				maxWidth: 160,
 				padding : '5 0 0 0',
 				xtype : 'label',
-				text : 'Unworked Sunday'
-			}, {
+				text : 'Unworked Sunday',
+				bind : {
+					hidden : '{cbIsWork.checked}'
+				},
+			},
+			{
+				columnWidth : .15,
+				maxWidth: 160,
+				padding : '5 0 0 0',
+				xtype : 'label',
+				text : '',
+				bind : {
+					hidden : '{!cbIsWork.checked}'
+				},
+				visibile:false
+			},
+			{
 				columnWidth : .07,
 				xtype : 'checkbox',
 				inputValue : 1,
 				uncheckedValue : 0,
+				reference : 'cbCountsToConsec4',
+				bind : {
+					disabled : '{cbIsWork.checked}'
+				},
 				name : 'countsToConsec'
 			}, {
 				columnWidth : .07,
 				xtype : 'checkbox',
 				inputValue : 1,
 				uncheckedValue : 0,
+				reference : 'cbCountsToWorkweek4',
+				bind : {
+					disabled : '{cbIsWork.checked}'
+				},
 				name : 'countsToWorkweek'
 			}, {
 				columnWidth : .07,
 				xtype : 'checkbox',
 				inputValue : 1,
 				uncheckedValue : 0,
+				reference : 'cbCountsTo2ConsecIdle4',
+				bind : {
+					disabled : '{cbIsWork.checked}'
+				},
 				name : 'countsTo2ConsecIdle'
 			}, {
 				columnWidth : .07,
 				xtype : 'checkbox',
 				inputValue : 1,
 				uncheckedValue : 0,
+				reference : 'cbIncludeInWklyOtTotal4',
+				bind : {
+					disabled : '{cbIsWork.checked}'
+				},
 				name : 'includeInWklyOtTotal'
+					
 			}, {
 				columnWidth : .07,
 				xtype : 'checkbox',
 				inputValue : 1,
 				uncheckedValue : 0,
+				reference : 'cbincludeDayInWklyGuar4',
+				bind : {
+					disabled : '{cbIsWork.checked}'
+				},
 				name : 'includeDayInWklyGuar'
 			}, {
 				columnWidth : .07,
@@ -646,12 +830,15 @@ Ext.define('CapsPay.view.adminview.rules.consecdayrules.ConsecDayRulesForm', {
 				displayField : 'payBandName',
 				queryMode : 'local',
 				forceSelection : true,
+				reference : 'cbPayBandName4',
 				bind : {
-					store : '{payBandList}'
+					store : '{payBandList}',
+					disabled : '{cbIsWork.checked}'
 				},
 				listConfig : {
 					minWidth : 250
 				},
+				
 				name : 'payBandName'
 			}, {
 				columnWidth : .07,
@@ -660,8 +847,10 @@ Ext.define('CapsPay.view.adminview.rules.consecdayrules.ConsecDayRulesForm', {
 				displayField : 'payCodeDesc',
 				queryMode : 'local',
 				forceSelection : true,
+				reference : 'cbPayCode4',
 				bind : {
-					store : '{payCodeList}'
+					store : '{payCodeList}',
+					disabled : '{cbIsWork.checked}'
 				},
 				listConfig : {
 					minWidth : 500
@@ -673,8 +862,10 @@ Ext.define('CapsPay.view.adminview.rules.consecdayrules.ConsecDayRulesForm', {
 				valueField : 'value',
 				displayField : 'value',
 				queryMode : 'local',
+				reference : 'cbPayRateSrc4',
 				bind : {
-					store : '{payRateSrcList}'
+					store : '{payRateSrcList}',
+					disabled : '{cbIsWork.checked}'
 				},
 				name : 'payRateSrc'
 			}, {
@@ -682,12 +873,20 @@ Ext.define('CapsPay.view.adminview.rules.consecdayrules.ConsecDayRulesForm', {
 				xtype : 'numberfield',
 				hideTrigger : true,
 				maxLength : 9,
+				reference : 'cbPayHours4',
+				bind : {
+					disabled : '{cbIsWork.checked}'
+				},
 				name : 'payHours'
 			}, {
 				columnWidth : .07,
 				xtype : 'numberfield',
 				hideTrigger : true,
 				maxLength : 9,
+				reference : 'cbOTPremium4',
+				bind : {
+					disabled : '{cbIsWork.checked}'
+				},
 				name : 'otPremium'
 			}, {
 				columnWidth : .07,

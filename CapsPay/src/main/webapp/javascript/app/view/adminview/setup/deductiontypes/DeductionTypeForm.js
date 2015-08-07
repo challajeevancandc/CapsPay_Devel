@@ -183,6 +183,7 @@ Ext.define('CapsPay.view.adminview.setup.deductiontypes.DeductionTypeForm', {
 					fieldLabel : 'Union Deduction',
 					width : '50%',
 					maxWidth : 160,
+					reference : 'cbIsUnionDeduction',
 					name : 'isUnionDeduction'
 				}, {
 					xtype : 'checkbox',
@@ -215,6 +216,9 @@ Ext.define('CapsPay.view.adminview.setup.deductiontypes.DeductionTypeForm', {
 					margin : '0 0 0 10',
 					maxWidth : 200,
 					labelWidth : 150,
+					bind : {
+						disabled : '{cbIsUnionDeduction.checked}'
+					},
 					name : 'isAllowForBatch'
 				} ]
 			}, {
@@ -231,6 +235,9 @@ Ext.define('CapsPay.view.adminview.setup.deductiontypes.DeductionTypeForm', {
 					fieldLabel : 'Allow for TC',
 					width : '50%',
 					maxWidth : 160,
+					bind : {
+						disabled : '{cbIsUnionDeduction.checked}'
+					},
 					name : 'isAllowForTc'
 				} ]
 			} ]

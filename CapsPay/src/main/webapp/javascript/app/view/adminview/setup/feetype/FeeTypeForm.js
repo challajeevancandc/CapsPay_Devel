@@ -171,6 +171,7 @@ Ext.define('CapsPay.view.adminview.setup.feetype.FeeTypeForm', {
 				},
 				valueField : 'id',
 				displayField : 'value',
+				value : 'A',
 				queryMode : 'local',
 				forceSelection : true,
 				name : 'status'
@@ -191,6 +192,7 @@ Ext.define('CapsPay.view.adminview.setup.feetype.FeeTypeForm', {
 				fieldLabel : 'Based on WComp Type',
 				inputValue : 1,
 				uncheckedValue : 0,
+				reference : 'cbBasedOnWcomp',
 				name : 'isBasedOnWc'
 			} ]
 		}, {
@@ -507,9 +509,68 @@ Ext.define('CapsPay.view.adminview.setup.feetype.FeeTypeForm', {
 
 	{
 		xtype : 'tbspacer',
-		height : 20,
+		height : 5,
 		anchor : '100%'
-	}, {
+	},
+	{
+		xtype : 'fieldcontainer',
+		layout : 'hbox',
+		anchor : '100%',
+		defaults : {
+			maxWidth : 120,
+			width : '35%'
+		},
+		bind : {
+			hidden : '{!cbBasedOnWcomp.checked}'
+		},
+		fieldLabel : 'WComp Type',
+		labelWidth : 170,
+		items : [ {
+			xtype : 'combo',
+			name : 'wcompType1'
+		}, {
+			xtype : 'combo',
+			margin : '0 0 0 10',
+			name : 'wcompType2'
+		}, {
+			xtype : 'combo',
+			margin : '0 0 0 10',
+			name : 'wcompType3'
+		}, {
+			xtype : 'combo',
+			margin : '0 0 0 10',
+			name : 'wcompType4'
+		}, {
+			xtype : 'combo',
+			margin : '0 0 0 10',
+			name : 'wcompType5'
+		}, {
+			xtype : 'combo',
+			margin : '0 0 0 10',
+			name : 'wcompType6'
+		}]
+	},
+	{
+		xtype : 'checkbox',
+		inputValue : 1,
+		uncheckedValue : 0,
+		fieldLabel : 'Exclude?',
+		labelWidth : 170,
+		bind : {
+			hidden : '{!cbBasedOnWcomp.checked}'
+		},
+		name : 'exclude'
+	},
+	{
+		xtype : 'displayfield',
+		anchor : '100%',
+		height:8,
+		visible : false,
+		bind : {
+			hidden : '{cbBasedOnWcomp.checked}'
+		},
+	},
+	{
 		xtype : 'fieldcontainer',
 		layout : 'hbox',
 		anchor : '80%',

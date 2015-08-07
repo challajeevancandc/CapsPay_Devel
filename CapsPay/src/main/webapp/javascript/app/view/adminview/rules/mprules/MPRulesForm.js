@@ -121,6 +121,7 @@ Ext.define('CapsPay.view.adminview.rules.mprules.MPRulesForm', {
 			columnWidth : .20,
 			xtype : 'fieldcontainer',
 			labelWidth : 150,
+			margin:'17 0 0 0',
 			labelAlign : 'top',
 			fieldLabel : 'Only 1 Meal Within(Hours)',
 			layout : 'hbox',
@@ -208,18 +209,32 @@ Ext.define('CapsPay.view.adminview.rules.mprules.MPRulesForm', {
 			fieldLabel : 'Grace 2<br>Diff',
 			inputValue : 1,
 			uncheckedValue : 0,
-			name : 'gracePeriod2Diff'
+			checked:false,
+			name : 'gracePeriod2Diff',
+			reference : 'cbGracePeriod2Diff'
 		},
 		{
 			columnWidth : .1,
 			xtype : 'numberfield',
+			reference:'graceperiodtxt',
 			hideTrigger : true,
 			allowDecimals : false,
 			// labelWidth:100,
 			fieldLabel : 'Grace Period 2 <br>(Mins)',
 			maxLength : 3,
+			bind : {
+				hidden : '{!cbGracePeriod2Diff.checked}'
+			},
 //			visibile:false,
 			name : 'gracePeriod2'
+		}, 
+		{
+			columnWidth : .1,
+			xtype : 'displayfield',
+			bind : {
+				hidden : '{cbGracePeriod2Diff.checked}'
+			},
+			visibile:false
 		}, 
 		{
 			columnWidth : .1,

@@ -63,8 +63,11 @@ Ext.define('CapsPay.view.adminview.system.nonsymmetrytax.NonSymTaxForm', {
 				align : 'stretchmax'
 			},
 			items : [ {
-				xtype : 'checkboxfield',
+				xtype : 'checkbox',
 				fieldLabel : 'Is Active',
+				inputValue : 1,
+				uncheckedValue : 0,
+				checked : true,
 				labelWidth : 130,
 			}, {
 				xtype : 'datefield',
@@ -76,7 +79,9 @@ Ext.define('CapsPay.view.adminview.system.nonsymmetrytax.NonSymTaxForm', {
 			xtype : 'tbspacer',
 			width : 10
 		}, {
-			xtype : 'checkboxfield',
+			xtype : 'checkbox',
+			inputValue : 1,
+			uncheckedValue : 0,
 			//	                    flex: 1,
 			labelWidth : 150,
 			fieldLabel : 'Replace Other Local Tax'
@@ -111,7 +116,9 @@ Ext.define('CapsPay.view.adminview.system.nonsymmetrytax.NonSymTaxForm', {
 				fieldLabel : 'Client',
 				labelWidth : 130,
 			}, {
-				xtype : 'checkboxfield',
+				xtype : 'checkbox',
+				inputValue : 1,
+				uncheckedValue : 0,
 				fieldLabel : 'Is Client List Exempt',
 				labelWidth : 130
 			} ]
@@ -167,9 +174,13 @@ Ext.define('CapsPay.view.adminview.system.nonsymmetrytax.NonSymTaxForm', {
 		items : [ {
 			xtype : 'fieldcontainer',
 			items : [ {
-				xtype : 'checkboxfield',
+				xtype : 'checkbox',
+				inputValue : 1,
+				uncheckedValue : 0,
 				fieldLabel : 'All Employee Types Except Corps',
-				labelWidth : 130
+				labelWidth : 130,
+				reference : 'cbAllEmployeeTypesExceptCorps',
+				name : ''
 			}, {
 				xtype : 'combobox',
 				fieldLabel : 'Calc By',
@@ -193,12 +204,16 @@ Ext.define('CapsPay.view.adminview.system.nonsymmetrytax.NonSymTaxForm', {
 					align : 'stretchmax'
 				},
 				items : [ {
-					xtype : 'checkboxfield',
+					xtype : 'checkbox',
+					inputValue : 1,
+					uncheckedValue : 0,
 					flex : 1,
 					fieldLabel : 'Is Based on Location',
 					labelWidth : 130
 				}, {
-					xtype : 'checkboxfield',
+					xtype : 'checkbox',
+					inputValue : 1,
+					uncheckedValue : 0,
 					flex : 1,
 					fieldLabel : 'Is Credit FWT',
 				} ]
@@ -217,13 +232,15 @@ Ext.define('CapsPay.view.adminview.system.nonsymmetrytax.NonSymTaxForm', {
 				fieldLabel : '',
 				layout : {
 					type : 'vbox',
-				//	                                align: 'stretchmax'
+				//	align: 'stretchmax'
 				},
 				items : [ {
 					xtype : 'combobox',
-					//	                                    flex: 0,
 					width : 300,
-					fieldLabel : 'Employee Type'
+					fieldLabel : 'Employee Type',
+					bind : {
+						disabled : '{cbAllEmployeeTypesExceptCorps.checked}'
+					}
 				}, {
 					xtype : 'combobox',
 					fieldLabel : 'Calc On',
@@ -251,6 +268,8 @@ Ext.define('CapsPay.view.adminview.system.nonsymmetrytax.NonSymTaxForm', {
 					width : 280
 				}, {
 					xtype : 'checkbox',
+					inputValue : 1,
+					uncheckedValue : 0,
 					fieldLabel : 'Is EOR Tax'
 				} ]
 			}, {
@@ -293,6 +312,8 @@ Ext.define('CapsPay.view.adminview.system.nonsymmetrytax.NonSymTaxForm', {
 					labelWidth : 150
 				}, {
 					xtype : 'checkbox',
+					inputValue : 1,
+					uncheckedValue : 0,
 					fieldLabel : 'Is Billing Tax'
 				} ]
 			} ]

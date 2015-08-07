@@ -13,7 +13,7 @@ Ext.define('CapsPay.view.adminview.rules.consecdayrules.ConsecDayRulesModel',
 			/* Consec Day Rules store declaration */
 			consecDayRulesList : {
 				model : 'CapsPay.model.rules.ConsecDayRules',
-				autoLoad : true,
+				autoLoad : false,
 				proxy : {
 					type : 'ajax',
 					url : '',

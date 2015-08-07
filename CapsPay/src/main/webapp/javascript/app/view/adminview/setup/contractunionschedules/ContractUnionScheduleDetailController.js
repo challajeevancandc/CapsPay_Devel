@@ -13,6 +13,45 @@ Ext.define('CapsPay.view.adminview.setup.contractunionschedules.ContractUnionSch
 	 */
 	mixins : [ 'CapsPay.util.CommonToolbarFunction' ],
 	alias : 'controller.setup-contractunionschedule-viewctrl',
+	
+	//Based on combo slection some checkbox is enable and disabled
+	onTimeCardTypeComboSelect : function(cmb, record, eOpts) {
+
+		var timeCardType = cmb.getValue();
+		
+		if (timeCardType == 'VENUE') {
+			this.lookupReference('cbVenueHighTime').enable();
+			this.lookupReference('cbVenueRiggingTime').enable();
+			this.lookupReference('cbVenueConstTime').enable();
+			this.lookupReference('cbVenueLoadingTime').enable();
+			this.lookupReference('cbVenueMaintCostcodeTime').enable();
+			this.lookupReference('cbVenueMaintCostcodeValue').enable();	//
+			this.lookupReference('cbVenueJobTitleDaySplit').enable();
+		}
+		else  {
+			this.lookupReference('cbVenueHighTime').disable();
+			this.lookupReference('cbVenueHighTime').setValue(false);
+			
+			this.lookupReference('cbVenueRiggingTime').disable();
+			this.lookupReference('cbVenueRiggingTime').setValue(false);
+			
+			this.lookupReference('cbVenueConstTime').disable();
+			this.lookupReference('cbVenueConstTime').setValue(false);
+			
+			this.lookupReference('cbVenueLoadingTime').disable();
+			this.lookupReference('cbVenueLoadingTime').setValue(false);
+			
+			this.lookupReference('cbVenueMaintCostcodeTime').disable();
+			this.lookupReference('cbVenueMaintCostcodeTime').setValue(false);
+			
+			this.lookupReference('cbVenueMaintCostcodeValue').disable();	//
+			this.lookupReference('cbVenueMaintCostcodeValue').setValue("");	//
+			
+			this.lookupReference('cbVenueJobTitleDaySplit').disable();
+			this.lookupReference('cbVenueJobTitleDaySplit').setValue(false);
+		}
+	},
+	
 	onContractSelect : function(cmb, rec, eOpts) {
 		var store = this.getStore('setupContractUnionLocals');
 		// reload contract union schedule  store based upon contract selection

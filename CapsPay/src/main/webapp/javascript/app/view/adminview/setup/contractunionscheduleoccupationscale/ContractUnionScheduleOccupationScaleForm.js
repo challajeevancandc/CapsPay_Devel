@@ -103,7 +103,8 @@ Ext.define('CapsPay.view.adminview.setup.contractunionscheduleoccupationscale.Co
 								fieldLabel : 'Hourly Scale OT Rate',
 								minValue : 0,
 								maxLength : 20,
-								allowBlank : false,
+//								editable : false,
+								disabled : true,
 								decimalPrecision : 6,
 								name : 'hourlyScaleOtRate'
 							}, {
@@ -111,7 +112,8 @@ Ext.define('CapsPay.view.adminview.setup.contractunionscheduleoccupationscale.Co
 								fieldLabel : 'Prod Fee',
 								minValue : 0,
 								maxLength : 20,
-								allowBlank : false,
+//								editable : false,
+								disabled : true,
 								decimalPrecision : 6,
 								name : 'prodFee'
 							}, {
@@ -121,7 +123,6 @@ Ext.define('CapsPay.view.adminview.setup.contractunionscheduleoccupationscale.Co
 								displayField : 'rateUnits',
 								queryMode : 'local',
 								forceSelection : true,
-//								allowBlank : false,
 								disabled : true,
 								bind : {
 									store : '{rateUnitList}'
@@ -156,10 +157,14 @@ Ext.define('CapsPay.view.adminview.setup.contractunionscheduleoccupationscale.Co
 							}, {
 								xtype : 'customnumberfield',
 								fieldLabel : 'Distant Hourly Scale OT Rate',
+//								editable : false,
+								disabled : true,
 								name : 'distantHourlyScaleOtRate'
 							}, {
 								xtype : 'customnumberfield',
 								fieldLabel : 'Distant Prod Fee',
+//								editable : false,
+								disabled : true,
 								name : 'distantProdFee'
 							}, {
 								xtype : 'customnumberfield',

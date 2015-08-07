@@ -180,6 +180,7 @@ Ext.define('CapsPay.view.adminview.setup.contractunionscheduleoccupations.Contra
 				fieldLabel : 'Calc Prod Fee',
 				inputValue : 1,
 				uncheckedValue : 0,
+				disabled : true,
 				name : 'isCalcProdFee',
 				maxWidth : 300
 			}, {

@@ -55,6 +55,7 @@ Ext.define('CapsPay.view.adminview.setup.clientbillingpool.ClientBillingPoolForm
 		anchor : '70%',
 		inputValue : 1,
 		uncheckedValue : 0,
+		checked : true,
 		name : 'isActive'
 	}, {
 		xtype : 'container',

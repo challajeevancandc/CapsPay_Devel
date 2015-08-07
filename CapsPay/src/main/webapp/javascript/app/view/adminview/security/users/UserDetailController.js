@@ -12,7 +12,19 @@ Ext.define('CapsPay.view.adminview.security.users.UserDetailController', {
 	 */
 	mixins : [ 'CapsPay.util.CommonToolbarFunction' ],
 	alias : 'controller.security-userdetail-viewctrl',
-	onResetPasswordBtnClick : function(btn){
-		//reset password code willcome here
+
+	onClientChecked : function(checkbox, newValue, oldValue, eOpts) {
+		debugger;
+		var clientCmb = Ext.ComponentQuery.query('#clientCmbId')[0];
+		if (newValue) {
+			this.lookupReference('refClient').setValue(clientCmb.getValue());
+		} else {
+			this.lookupReference('refClient').setValue("");
+		}
+
+	},
+
+	onResetPasswordBtnClick : function(btn) {
+		// reset password code willcome here
 	}
 });

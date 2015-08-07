@@ -19,7 +19,7 @@ Ext.define('CapsPay.view.adminview.rules.otlongdayrule.OTLongDayRuleForm', {
 	items : [ {
 		xtype : 'customtextfield',
 		fieldLabel : 'Long Day Rule Name',
-		style : 'width:60% !important',
+		style : 'width:40% !important',
 		labelWidth : 130,
 		allowBlank:false,
 		maxLength : 45,

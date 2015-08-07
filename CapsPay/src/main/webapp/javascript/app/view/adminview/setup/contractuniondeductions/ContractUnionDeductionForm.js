@@ -67,6 +67,9 @@ Ext.define(	'CapsPay.view.adminview.setup.contractuniondeductions.ContractUnionD
 			}, {
 				xtype : 'checkbox',
 				fieldLabel : 'Is Active',
+				inputValue : 1,
+				uncheckedValue : 0,
+				checked : true,
 				name : 'isActive'
 			}, {
 				xtype : 'combo',
@@ -239,6 +242,8 @@ Ext.define(	'CapsPay.view.adminview.setup.contractuniondeductions.ContractUnionD
 				fieldLabel : ''
 			}, {
 				xtype : 'checkbox',
+				inputValue : 1,
+				uncheckedValue : 0,
 				fieldLabel : 'Reduce Pensionable Wages',
 				name : 'reducePensionableWages'
 			}, {
@@ -248,6 +253,8 @@ Ext.define(	'CapsPay.view.adminview.setup.contractuniondeductions.ContractUnionD
 				name : 'amountPercentage'
 			}, {
 				xtype : 'checkbox',
+				inputValue : 1,
+				uncheckedValue : 0,
 				fieldLabel : 'Zero Net Check',
 				name : 'zeroNetCheck'
 			}, {
@@ -262,10 +269,14 @@ Ext.define(	'CapsPay.view.adminview.setup.contractuniondeductions.ContractUnionD
 				name : 'capWorkPeriodAmount'
 			}, {
 				xtype : 'checkbox',
+				inputValue : 1,
+				uncheckedValue : 0,
 				fieldLabel : 'Exclude Vac Pay',
 				name : 'excludeVacPay'
 			}, {
 				xtype : 'checkbox',
+				inputValue : 1,
+				uncheckedValue : 0,
 				fieldLabel : 'Exclude Hol Pay',
 				name : 'excludeHolPay'
 			} ]

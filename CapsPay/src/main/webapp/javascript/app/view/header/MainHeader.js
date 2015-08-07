@@ -104,6 +104,7 @@ Ext.define('CapsPay.view.header.MainHeader', {
 				displayField : 'clientName',
 				queryMode : 'local',
 				forceSelection : true,
+				itemId : 'clientCmbId',
 				bind : {
 					store : '{clientComboList}'
 				},

@@ -104,11 +104,16 @@ Ext.define('CapsPay.view.adminview.security.users.UserForm', {
 				fieldLabel : 'Attach to Client',
 				labelWidth : 120,
 				maxWidth : 150,
-				name : 'isAttachToClient'
+				reference : 'cbIsAttachToClient',
+				name : 'isAttachToClient',
+				listeners : {
+					change : 'onClientChecked'
+				}
 			}, {
 				xtype : 'displayfield',
 				fieldLabel : '',
 				labelSeparator : '',
+				reference :'refClient',
 				name : 'client'
 			} ]
 		}, {
@@ -136,11 +141,15 @@ Ext.define('CapsPay.view.adminview.security.users.UserForm', {
 				maxWidth : 200,
 				width : '50%',
 			},
+			bind : {
+				disabled : '{!cbIsAttachToClient.checked}'
+			},
 			items : [ {
 				xtype : 'checkbox',
 				fieldLabel : 'Lock to Project',
 				name : 'isLockToProject',
 				labelWidth : 120,
+				
 				maxWidth : 150
 			}, {
 				xtype : 'displayfield',
