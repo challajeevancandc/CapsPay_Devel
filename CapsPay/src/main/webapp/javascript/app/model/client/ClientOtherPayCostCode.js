@@ -53,9 +53,6 @@ Ext.define('CapsPay.model.client.ClientOtherPayCostCode', {
 				name : 'otherPayCode'
 			},
 			{
-				name : 'aicpNumber'
-			},
-			{
 				name : 'tk1Val'
 			},
 			{

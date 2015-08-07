@@ -12,7 +12,7 @@ Ext.define('CapsPay.view.adminview.client.clientfringemapping.ClientFringeMappin
 					stores : {
 						clientFringeMappingList : {
 							model : 'CapsPay.model.client.ClientFringeMapping',
-							autoLoad : true,
+							autoLoad : false,
 							proxy : {
 								type : 'ajax',
 								url : '',
@@ -24,7 +24,7 @@ Ext.define('CapsPay.view.adminview.client.clientfringemapping.ClientFringeMappin
 						},
 						fringeRuleList : {
 							model : 'CapsPay.model.setup.Union',
-							autoLoad : true,
+							autoLoad : false,
 							proxy : {
 								type : 'ajax',
 								url : '',
@@ -51,7 +51,7 @@ Ext.define('CapsPay.view.adminview.client.clientfringemapping.ClientFringeMappin
 						},
 						fringeLineList : {
 							model : 'CapsPay.model.setup.Union',
-							autoLoad : true,
+							autoLoad : false,
 							proxy : {
 								type : 'ajax',
 								url : '',

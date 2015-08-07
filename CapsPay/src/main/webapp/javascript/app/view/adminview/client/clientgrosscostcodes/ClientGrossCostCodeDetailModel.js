@@ -12,7 +12,7 @@ Ext.define('CapsPay.view.adminview.client.clientgrosscostcodes.ClientGrossCostCo
 					stores : {
 						clientGrossCostCodeMappingList : {
 							model : 'CapsPay.model.client.ClientGrossCostCode',
-							autoLoad : true,
+							autoLoad : false,
 							proxy : {
 								type : 'ajax',
 								url : '',
@@ -24,7 +24,7 @@ Ext.define('CapsPay.view.adminview.client.clientgrosscostcodes.ClientGrossCostCo
 						},
 						htgPayCodeList : {
 							model : 'CapsPay.model.setup.ContractUnionScheduleOccupation',
-							autoLoad : true,
+							autoLoad : false,
 							proxy : {
 								type : 'ajax',
 								url : '',
@@ -36,7 +36,7 @@ Ext.define('CapsPay.view.adminview.client.clientgrosscostcodes.ClientGrossCostCo
 						},
 						dayNumberList : {
 							model : 'CapsPay.model.system.HireLocation',
-							autoLoad : true,
+							autoLoad : false,
 							proxy : {
 								type : 'ajax',
 								url : '',
@@ -48,7 +48,7 @@ Ext.define('CapsPay.view.adminview.client.clientgrosscostcodes.ClientGrossCostCo
 						},
 						dayOfWeekList : {
 							model : 'CapsPay.model.system.HireLocation',
-							autoLoad : true,
+							autoLoad : false,
 							proxy : {
 								type : 'ajax',
 								url : '',
@@ -60,7 +60,7 @@ Ext.define('CapsPay.view.adminview.client.clientgrosscostcodes.ClientGrossCostCo
 						},
 						unionLocalListBasedUponContract : {
 							model : 'CapsPay.model.setup.Union',
-							autoLoad : true,
+							autoLoad : false,
 							proxy : {
 								type : 'ajax',
 								url : '',
@@ -72,7 +72,7 @@ Ext.define('CapsPay.view.adminview.client.clientgrosscostcodes.ClientGrossCostCo
 						},
 						scheduleListBasedUponUnion : {
 							model : 'CapsPay.model.setup.ContractUnionSchedule',
-							autoLoad : true,
+							autoLoad : false,
 							proxy : {
 								type : 'ajax',
 								url : '',
@@ -84,7 +84,7 @@ Ext.define('CapsPay.view.adminview.client.clientgrosscostcodes.ClientGrossCostCo
 						},
 						occCodeListBasedUponSchedule : {
 							model : 'CapsPay.model.setup.ContractUnionScheduleOccupation',
-							autoLoad : true,
+							autoLoad : false,
 							proxy : {
 								type : 'ajax',
 								url : '',

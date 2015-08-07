@@ -12,7 +12,7 @@ Ext.define('CapsPay.view.adminview.client.clientexpensecostcodes.ClientExpenseCo
 					stores : {
 						clientExpenseCostCodeMappingList : {
 							model : 'CapsPay.model.client.ClientExpenseCostCode',
-							autoLoad : true,
+							autoLoad : false,
 							proxy : {
 								type : 'ajax',
 								url : '',
@@ -24,7 +24,7 @@ Ext.define('CapsPay.view.adminview.client.clientexpensecostcodes.ClientExpenseCo
 						},
 						unionLocalListBasedUponContract : {
 							model : 'CapsPay.model.setup.Union',
-							autoLoad : true,
+							autoLoad : false,
 							proxy : {
 								type : 'ajax',
 								url : '',
@@ -36,7 +36,7 @@ Ext.define('CapsPay.view.adminview.client.clientexpensecostcodes.ClientExpenseCo
 						},
 						scheduleListBasedUponUnion : {
 							model : 'CapsPay.model.setup.ContractUnionSchedule',
-							autoLoad : true,
+							autoLoad : false,
 							proxy : {
 								type : 'ajax',
 								url : '',
@@ -48,7 +48,7 @@ Ext.define('CapsPay.view.adminview.client.clientexpensecostcodes.ClientExpenseCo
 						},
 						occCodeListBasedUponSchedule : {
 							model : 'CapsPay.model.setup.ContractUnionScheduleOccupation',
-							autoLoad : true,
+							autoLoad : false,
 							proxy : {
 								type : 'ajax',
 								url : '',
@@ -60,7 +60,7 @@ Ext.define('CapsPay.view.adminview.client.clientexpensecostcodes.ClientExpenseCo
 						},
 						budgetList : {
 							model : 'CapsPay.model.setup.ContractUnionScheduleOccupation',
-							autoLoad : true,
+							autoLoad : false,
 							proxy : {
 								type : 'ajax',
 								url : '',
@@ -72,7 +72,7 @@ Ext.define('CapsPay.view.adminview.client.clientexpensecostcodes.ClientExpenseCo
 						},
 						hiringLocationList : {
 							model : 'CapsPay.model.system.HireLocation',
-							autoLoad : true,
+							autoLoad : false,
 							proxy : {
 								type : 'ajax',
 								url : '',
@@ -84,7 +84,7 @@ Ext.define('CapsPay.view.adminview.client.clientexpensecostcodes.ClientExpenseCo
 						},
 						workZoneList : {
 							model : 'CapsPay.model.system.HireLocation',
-							autoLoad : true,
+							autoLoad : false,
 							proxy : {
 								type : 'ajax',
 								url : '',
@@ -96,7 +96,7 @@ Ext.define('CapsPay.view.adminview.client.clientexpensecostcodes.ClientExpenseCo
 						},
 						prodList : {
 							model : 'CapsPay.model.system.HireLocation',
-							autoLoad : true,
+							autoLoad : false,
 							proxy : {
 								type : 'ajax',
 								url : '',
@@ -108,7 +108,7 @@ Ext.define('CapsPay.view.adminview.client.clientexpensecostcodes.ClientExpenseCo
 						},
 						expenseList : {
 							model : 'CapsPay.model.system.HireLocation',
-							autoLoad : true,
+							autoLoad : false,
 							proxy : {
 								type : 'ajax',
 								url : '',

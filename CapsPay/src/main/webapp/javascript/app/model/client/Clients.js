@@ -53,6 +53,8 @@ Ext.define('CapsPay.model.client.Clients', {
 	}, {
 		name : 'isHideGrossFromProjectUser'
 	}, {
+		name : 'isEgnyte'
+	}, {
 		name : 'startOfProducersWeek'
 	}, {
 		name : 'isUnlockCommercialOccPayRates'

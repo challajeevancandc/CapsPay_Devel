@@ -16,7 +16,7 @@
 
 {'text':"Client",'iconCls':"content-icon","expanded":true,
 	'children':[
-	{'text':"Clients",'leaf':true,'iconCls':"table-icon","xtype":""},
+	{'text':"Clients",'leaf':true,'iconCls':"table-icon","xtype":'client-client'},
 	{'text':"Client Billing Contact",'leaf':true,'iconCls':"table-icon","xtype":'client-clientbillingcontact'},
 	{'text':"Client Expense CostCodes",'leaf':true,'iconCls':"table-icon","xtype":'client-clientexpensecostcode'},
 	{'text':"Client Other Pay CostCodes",'leaf':true,'iconCls':"table-icon","xtype":'client-clientotherpaycostcode'},
@@ -44,9 +44,9 @@
 	{'text':"Timecards",'leaf':true,'iconCls':"timecards-icon",'xtype':'batch-timecard'},
 	{'text':"Batch Fees",'leaf':true,'iconCls':"table-icon",'xtype':'batch-batchfees'},
 	{'text':"Batch Deductions",'leaf':true,'iconCls':"table-icon",'xtype':'batch-batchdeduction'},
-	{'text':"Batch Expense CostCodes",'leaf':true,'iconCls':"table-icon",'xtype':''},
-	{'text':"Batch Other Pay CostCodes",'leaf':true,'iconCls':"table-icon",'xtype':''},
-	{'text':"Batch Gross CostCodes",'leaf':true,'iconCls':"table-icon",'xtype':''},
+	{'text':"Batch Expense CostCodes",'leaf':true,'iconCls':"table-icon",'xtype':'batch-batchexpensecostcode'},
+	{'text':"Batch Other Pay CostCodes",'leaf':true,'iconCls':"table-icon",'xtype':'batch-batchotherpaycostcode'},
+	{'text':"Batch Gross CostCodes",'leaf':true,'iconCls':"table-icon",'xtype':'batch-batchgrosscostcode'},
 	{'text':"Unclaimed Timecards",'leaf':true,'isWin':true,'iconCls':"timecards-icon",'xtype':'batch-unclaimedtimecard'}
 	]
 },

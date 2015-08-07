@@ -92,10 +92,6 @@ Ext.define('CapsPay.view.mainview.client.clientgrosscostcodes.ClientGrossCostCod
 							minWidth : 100,
 							dataIndex : 'dayOfWeek'
 						}, {
-							text : 'AICP#',
-							minWidth : 100,
-							dataIndex : 'aicpNumber'
-						}, {
 							text : 'TK 1 Val',
 							minWidth : 100,
 							flex : 1,

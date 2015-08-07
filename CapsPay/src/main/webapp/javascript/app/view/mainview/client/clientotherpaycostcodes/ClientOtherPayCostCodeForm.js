@@ -18,8 +18,8 @@ Ext.define('CapsPay.view.mainview.client.clientotherpaycostcodes.ClientOtherPayC
 			},
 			defaults : {
 				labelWidth : 120,
-				anchor : '100%',
-				maxWidth : 700
+				anchor : '100%'
+//				maxWidth : 700
 			},
 			items : [
 			/* hidden field is used to save the form */
@@ -155,87 +155,93 @@ Ext.define('CapsPay.view.mainview.client.clientotherpaycostcodes.ClientOtherPayC
 				displayField : 'otherPayName',
 				queryMode : 'local',
 				name : 'otherPayCode'
-			}, {
-				xtype : 'customtextfield',
-				fieldLabel : 'AICP #',
-				maxWidth : 250,
-				maxLength : 20,
-				decimalPrecision : 2,
-				minValue : 0,
-				allowBlank : false,
-				name : 'aicpNumber'
 			}, 
 			{
 				xtype : 'fieldcontainer',
 				layout :{
 					type:'hbox',
+					align : 'stretch',
 					pack:'start'
 				},
-				hidden : true,
 				anchor : '100%',
 //				padding : '5 5 0 0',
 				defaults:{
 					labelAlign:'top',
 					labelSeparator:'',
-					width:'12%'
+					width:'9%',
+					hidden : false
 				},
 				
 				items : [ {
 					xtype : 'customtextfield',
-					fieldLabel : 'ACCOUNT',
+					fieldLabel : 'Tk1 Val',
 					maxWidth : 150,
 					maxLength : 20,
-					minValue : 0,
 					name : ''
-				}, {
+				},{
 					xtype : 'customtextfield',
-					fieldLabel : 'Show ID',
+					fieldLabel : 'Tk2 Val',
 					maxWidth : 150,
-					margin : '0 0 0 10',
 					maxLength : 20,
-					minValue : 0,
+					margin : '0 0 0 5',
 					name : ''
-				}, {
+				},{
 					xtype : 'customtextfield',
-					fieldLabel : 'LOCATION',
+					fieldLabel : 'Tk3 Val',
 					maxWidth : 150,
-					margin : '0 0 0 10',
 					maxLength : 20,
-					minValue : 0,
+					margin : '0 0 0 5',
 					name : ''
-				}, {
+				},{
 					xtype : 'customtextfield',
-					fieldLabel : 'SET',
+					fieldLabel : 'Tk4 Val',
 					maxWidth : 150,
-					margin : '0 0 0 10',
 					maxLength : 20,
-					minValue : 0,
+					margin : '0 0 0 5',
 					name : ''
-				}, {
+				},{
 					xtype : 'customtextfield',
-					fieldLabel : 'INSURANCE',
+					fieldLabel : 'Tk5 Val',
 					maxWidth : 150,
-					margin : '0 0 0 10',
 					maxLength : 20,
-					minValue : 0,
+					margin : '0 0 0 5',
 					name : ''
-				}, {
+				},{
 					xtype : 'customtextfield',
-					fieldLabel : 'TAX CREDIT',
+					fieldLabel : 'Tk6 Val',
 					maxWidth : 150,
-					margin : '0 0 0 10',
 					maxLength : 20,
-					minValue : 0,
+					margin : '0 0 0 5',
 					name : ''
-				}, {
+				},{
 					xtype : 'customtextfield',
-					fieldLabel : 'FREE',
+					fieldLabel : 'Tk7 Val',
 					maxWidth : 150,
-					margin : '0 0 0 10',
 					maxLength : 20,
-					minValue : 0,
+					margin : '0 0 0 5',
 					name : ''
-				}, ]
+				},{
+					xtype : 'customtextfield',
+					fieldLabel : 'Tk8 Val',
+					maxWidth : 150,
+					maxLength : 20,
+					margin : '0 0 0 5',
+					name : ''
+				},{
+					xtype : 'customtextfield',
+					fieldLabel : 'Tk9 Val',
+					maxWidth : 150,
+					maxLength : 20,
+					margin : '0 0 0 5',
+					name : ''
+				},{
+					xtype : 'customtextfield',
+					fieldLabel : 'Tk10 Val',
+					maxWidth : 150,
+					maxLength : 20,
+					margin : '0 0 0 5',
+					name : ''
+				}  ]
 			},
 			{
 				xtype : 'container',

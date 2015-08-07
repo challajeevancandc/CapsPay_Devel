@@ -123,10 +123,6 @@ Ext.define('CapsPay.view.adminview.client.clientexpensecostcodes.ClientExpenseCo
 							flex : 1,
 							dataIndex : 'expenseCode'
 						}, {
-							text : 'AICP#',
-							minWidth : 100,
-							dataIndex : 'aicpNumber'
-						}, {
 							text : 'TK 1 Val',
 							minWidth : 100,
 							flex : 1,

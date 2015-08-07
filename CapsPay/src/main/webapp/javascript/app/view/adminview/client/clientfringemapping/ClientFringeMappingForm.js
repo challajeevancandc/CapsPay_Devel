@@ -4,7 +4,9 @@
  * @author kshahu
  */
 
-Ext.define('CapsPay.view.adminview.client.clientfringemapping.ClientFringeMappingForm',
+Ext
+		.define(
+				'CapsPay.view.adminview.client.clientfringemapping.ClientFringeMappingForm',
 				{
 					extend : 'CapsPay.view.common.CustomForm',
 					requires : [ 'CapsPay.view.common.CustomForm' ],
@@ -17,9 +19,9 @@ Ext.define('CapsPay.view.adminview.client.clientfringemapping.ClientFringeMappin
 						pack : 'start'
 					},
 					defaults : {
-						labelWidth : 120,
-						anchor : '100%',
-						maxWidth : 700
+						labelWidth : 90,
+						anchor : '100%'
+//						maxWidth : 700
 					},
 					items : [
 							/* hidden field is used to save the form */
@@ -73,28 +75,245 @@ Ext.define('CapsPay.view.adminview.client.clientfringemapping.ClientFringeMappin
 									select : 'onDayKeySelect'
 								}
 							},
+
+							
 							{
-								xtype : 'displayfield',
-								fieldLabel : 'Range',
-								value : 'AICP#'
+								xtype : 'container',
+								defaults : {
+									padding : '10 0 0 0'
+								},
+								layout : {
+									type : 'column',
+									pack : 'start'
+								},
+								defaults:{
+									hidden:false
+								},
+								items : [ {
+									// columnWidth:.25,
+									xtype : 'displayfield',
+									fieldLabel : 'Range',
+//									labelStyle : 'visibility:hidden',
+									labelWidth : 90
+								}, {
+									columnWidth : .08,
+									xtype : 'label',
+									text : 'Tk1'
+								}, {
+									columnWidth : .08,
+									xtype : 'label',
+									text : 'Tk2'
+								}, {
+									columnWidth : .08,
+									xtype : 'label',
+									text : 'Tk3'
+								}, {
+									columnWidth : .08,
+									xtype : 'label',
+									text : 'Tk4'
+								}, {
+									columnWidth : .08,
+									xtype : 'label',
+									text : 'Tk5'
+								}, {
+									columnWidth : .08,
+									xtype : 'label',
+									text : 'Tk6'
+								}, {
+									columnWidth : .08,
+									xtype : 'label',
+									text : 'Tk7'
+								}, {
+									columnWidth : .08,
+									xtype : 'label',
+									text : 'Tk8'
+								}, {
+									columnWidth : .08,
+									xtype : 'label',
+									text : 'Tk9'
+								}, {
+									columnWidth : .08,
+									xtype : 'label',
+									text : 'Tk10'
+								}]
 							},
 							{
-								xtype : 'customtextfield',
-								fieldLabel : 'From',
-								reference : 'fromAicpNumberField',
-								maxLength : 20,
-								labelStyle : 'margin-left:20px;',
-								maxWidth : 250,
-								name : 'fromAicpNumber'
+								xtype : 'container',
+								defaults : {
+//									padding : '0 0 0 10'
+								},
+								layout : {
+									type : 'column',
+									pack : 'start'
+								},
+								defaults:{
+									hidden:false
+								},
+								items : [ {
+									// columnWidth:.10,
+									xtype : 'displayfield',
+									fieldLabel : 'From',
+									labelWidth : 90
+								}, {
+									columnWidth : .08,
+									xtype : 'numberfield',
+									hideTrigger : true,
+//									padding : '0 0 0 5',
+									maxLength : 6,
+									name : ''
+								}, {
+									columnWidth : .08,
+									xtype : 'numberfield',
+									hideTrigger : true,
+									padding : '0 0 0 5',
+									maxLength : 6,
+									name : ''
+								},{
+									columnWidth : .08,
+									xtype : 'numberfield',
+									hideTrigger : true,
+									padding : '0 0 0 5',
+									maxLength : 6,
+									name : ''
+								},{
+									columnWidth : .08,
+									xtype : 'numberfield',
+									hideTrigger : true,
+									padding : '0 0 0 5',
+									maxLength : 6,
+									name : ''
+								},{
+									columnWidth : .08,
+									xtype : 'numberfield',
+									hideTrigger : true,
+									padding : '0 0 0 5',
+									maxLength : 6,
+									name : ''
+								},{
+									columnWidth : .08,
+									xtype : 'numberfield',
+									hideTrigger : true,
+									padding : '0 0 0 5',
+									maxLength : 6,
+									name : ''
+								},{
+									columnWidth : .08,
+									xtype : 'numberfield',
+									hideTrigger : true,
+									padding : '0 0 0 5',
+									maxLength : 6,
+									name : ''
+								},{
+									columnWidth : .08,
+									xtype : 'numberfield',
+									hideTrigger : true,
+									padding : '0 0 0 5',
+									maxLength : 6,
+									name : ''
+								},{
+									columnWidth : .08,
+									xtype : 'numberfield',
+									hideTrigger : true,
+									padding : '0 0 0 5',
+									maxLength : 6,
+									name : ''
+								},{
+									columnWidth : .08,
+									xtype : 'numberfield',
+									hideTrigger : true,
+									padding : '0 0 0 5',
+									maxLength : 6,
+									name : ''
+								}]
 							},
 							{
-								xtype : 'customtextfield',
-								fieldLabel : 'To',
-								reference : 'toAicpNumberField',
-								maxLength : 20,
-								labelStyle : 'margin-left:20px;',
-								maxWidth : 250,
-								name : 'toAicpNumber'
+								xtype : 'container',
+								defaults : {
+//									padding : '0 0 0 10'
+								},
+								layout : {
+									type : 'column',
+									pack : 'start'
+								},
+								defaults:{
+									hidden:false
+								},
+								items : [ {
+									// columnWidth:.10,
+									xtype : 'displayfield',
+									fieldLabel : 'To',
+									labelWidth : 90
+								}, {
+									columnWidth : .08,
+									xtype : 'numberfield',
+									hideTrigger : true,
+//									padding : '0 0 0 5',
+									maxLength : 6,
+									name : ''
+								}, {
+									columnWidth : .08,
+									xtype : 'numberfield',
+									hideTrigger : true,
+									padding : '0 0 0 5',
+									maxLength : 6,
+									name : ''
+								},{
+									columnWidth : .08,
+									xtype : 'numberfield',
+									hideTrigger : true,
+									padding : '0 0 0 5',
+									maxLength : 6,
+									name : ''
+								},{
+									columnWidth : .08,
+									xtype : 'numberfield',
+									hideTrigger : true,
+									padding : '0 0 0 5',
+									maxLength : 6,
+									name : ''
+								},{
+									columnWidth : .08,
+									xtype : 'numberfield',
+									hideTrigger : true,
+									padding : '0 0 0 5',
+									maxLength : 6,
+									name : ''
+								},{
+									columnWidth : .08,
+									xtype : 'numberfield',
+									hideTrigger : true,
+									padding : '0 0 0 5',
+									maxLength : 6,
+									name : ''
+								},{
+									columnWidth : .08,
+									xtype : 'numberfield',
+									hideTrigger : true,
+									padding : '0 0 0 5',
+									maxLength : 6,
+									name : ''
+								},{
+									columnWidth : .08,
+									xtype : 'numberfield',
+									hideTrigger : true,
+									padding : '0 0 0 5',
+									maxLength : 6,
+									name : ''
+								},{
+									columnWidth : .08,
+									xtype : 'numberfield',
+									hideTrigger : true,
+									padding : '0 0 0 5',
+									maxLength : 6,
+									name : ''
+								},{
+									columnWidth : .08,
+									xtype : 'numberfield',
+									hideTrigger : true,
+									padding : '0 0 0 5',
+									maxLength : 6,
+									name : ''
+								}]
 							},
 							{
 								xtype : 'combo',
@@ -106,6 +325,7 @@ Ext.define('CapsPay.view.adminview.client.clientfringemapping.ClientFringeMappin
 									minWidth : 400
 								},
 								maxWidth : 400,
+								padding : '5 0 0 0',
 								allowBlank : false,
 								forceSelection : true,
 								valueField : 'mapType',
@@ -117,27 +337,155 @@ Ext.define('CapsPay.view.adminview.client.clientfringemapping.ClientFringeMappin
 								}
 							},
 							{
-								xtype : 'displayfield',
-								fieldLabel : 'Blank',
-								labelStyle : 'visibility:hidden;',
-								maxWidth : 250,
-								value : 'AICP#'
+								xtype : 'container',
+								defaults : {
+									padding : '10 0 0 0'
+								},
+								layout : {
+									type : 'column',
+									pack : 'start'
+								},
+								defaults:{
+									hidden:false
+								},
+								items : [ {
+									// columnWidth:.25,
+									xtype : 'displayfield',
+									fieldLabel : 'Blank',
+									labelStyle : 'visibility:hidden',
+									labelWidth : 90
+								}, {
+									columnWidth : .08,
+									xtype : 'label',
+									text : 'Tk1'
+								}, {
+									columnWidth : .08,
+									xtype : 'label',
+									text : 'Tk2'
+								}, {
+									columnWidth : .08,
+									xtype : 'label',
+									text : 'Tk3'
+								}, {
+									columnWidth : .08,
+									xtype : 'label',
+									text : 'Tk4'
+								}, {
+									columnWidth : .08,
+									xtype : 'label',
+									text : 'Tk5'
+								}, {
+									columnWidth : .08,
+									xtype : 'label',
+									text : 'Tk6'
+								}, {
+									columnWidth : .08,
+									xtype : 'label',
+									text : 'Tk7'
+								}, {
+									columnWidth : .08,
+									xtype : 'label',
+									text : 'Tk8'
+								}, {
+									columnWidth : .08,
+									xtype : 'label',
+									text : 'Tk9'
+								}, {
+									columnWidth : .08,
+									xtype : 'label',
+									text : 'Tk10'
+								}]
 							},
 							{
-								xtype : 'customtextfield',
-								fieldLabel : 'Value',
-								maxLength : 20,
-								maxWidth : 250,
-								name : 'aicpNumber'
+								xtype : 'container',
+								defaults : {
+//									padding : '0 0 0 10'
+								},
+								defaults:{
+									hidden:false
+								},
+								layout : {
+									type : 'column',
+									pack : 'start'
+								},
+								items : [ {
+									// columnWidth:.10,
+									xtype : 'displayfield',
+									fieldLabel : 'Value',
+									labelWidth : 90
+								}, {
+									columnWidth : .08,
+									xtype : 'numberfield',
+									hideTrigger : true,
+//									padding : '0 0 0 5',
+									maxLength : 6,
+									name : ''
+								}, {
+									columnWidth : .08,
+									xtype : 'numberfield',
+									hideTrigger : true,
+									padding : '0 0 0 5',
+									maxLength : 6,
+									name : ''
+								},{
+									columnWidth : .08,
+									xtype : 'numberfield',
+									hideTrigger : true,
+									padding : '0 0 0 5',
+									maxLength : 6,
+									name : ''
+								},{
+									columnWidth : .08,
+									xtype : 'numberfield',
+									hideTrigger : true,
+									padding : '0 0 0 5',
+									maxLength : 6,
+									name : ''
+								},{
+									columnWidth : .08,
+									xtype : 'numberfield',
+									hideTrigger : true,
+									padding : '0 0 0 5',
+									maxLength : 6,
+									name : ''
+								},{
+									columnWidth : .08,
+									xtype : 'numberfield',
+									hideTrigger : true,
+									padding : '0 0 0 5',
+									maxLength : 6,
+									name : ''
+								},{
+									columnWidth : .08,
+									xtype : 'numberfield',
+									hideTrigger : true,
+									padding : '0 0 0 5',
+									maxLength : 6,
+									name : ''
+								},{
+									columnWidth : .08,
+									xtype : 'numberfield',
+									hideTrigger : true,
+									padding : '0 0 0 5',
+									maxLength : 6,
+									name : ''
+								},{
+									columnWidth : .08,
+									xtype : 'numberfield',
+									hideTrigger : true,
+									padding : '0 0 0 5',
+									maxLength : 6,
+									name : ''
+								},{
+									columnWidth : .08,
+									xtype : 'numberfield',
+									hideTrigger : true,
+									padding : '0 0 0 5',
+									maxLength : 6,
+									name : ''
+								}]
 							},
-							{
-								xtype : 'displayfield',
-								fieldLabel : 'Blank',
-								labelStyle : 'visibility:hidden;',
-								reference : 'maskInfoDspField',
-								hidden : true,
-								value : "# = copy char from day's costcode, $ = entire day's costcode, anything else is literal value"
-							}, {
+							 {
 								xtype : 'container',
 								layout : 'hbox',
 								padding : '5 5 0 0',

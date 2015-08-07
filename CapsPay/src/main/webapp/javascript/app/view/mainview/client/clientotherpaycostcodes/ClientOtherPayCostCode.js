@@ -123,10 +123,6 @@ Ext.define('CapsPay.view.mainview.client.clientotherpaycostcodes.ClientOtherPayC
 							flex : 1,
 							dataIndex : 'otherPayCode'
 						}, {
-							text : 'AICP#',
-							minWidth : 100,
-							dataIndex : 'aicpNumber'
-						}, {
 							text : 'TK 1 Val',
 							minWidth : 100,
 							flex : 1,

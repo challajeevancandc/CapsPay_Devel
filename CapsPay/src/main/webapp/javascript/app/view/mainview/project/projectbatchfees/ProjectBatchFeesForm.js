@@ -40,10 +40,14 @@ Ext.define('CapsPay.view.mainview.project.projectbatchfees.ProjectBatchFeesForm'
 			columnWidth : 0.5,
 			maxWidth:600,
 			xtype : 'container',
+			layout:'vbox',
 			items : [ {
-				xtype : 'fieldcontainer',
-				anchor : '100%',
-				layout : 'hbox',
+				xtype : 'container',
+				width : '100%',
+				layout : {
+					type:'hbox',
+					pack:'start'
+				},
 				items : [ {
 					xtype : 'combo',
 					fieldLabel : 'Fee Type',
@@ -51,8 +55,9 @@ Ext.define('CapsPay.view.mainview.project.projectbatchfees.ProjectBatchFeesForm'
 					bind : {
 						store : '{feeTypeList}'
 					},
-					maxWidth : 500,
-					width:'60%',
+					//maxWidth : 400,
+					flex:1,
+					//width:'60%',
 					labelWidth : 120,
 					allowBlank : false,
 					forceSelection : true,
@@ -63,8 +68,10 @@ Ext.define('CapsPay.view.mainview.project.projectbatchfees.ProjectBatchFeesForm'
 				}, {
 					xtype : 'customnumberfield',
 					fieldLabel : 'Rate',
-					width:'50%',
-					maxWidth : 200,
+					margin:'0 0 0 10',
+					labelWidth:50,
+					//width:'40%',
+					maxWidth : 150,
 					decimalPrecision : 4,
 					name : 'rate',
 					maxValue : 9999999,
@@ -88,18 +95,120 @@ Ext.define('CapsPay.view.mainview.project.projectbatchfees.ProjectBatchFeesForm'
 				uncheckedValue : 0,
 				name : 'isDefault'
 			}, {
-				xtype : 'customtextfield',
-				fieldLabel : 'AICP#',
-				labelAlign : 'top',
-				maxWidth : 200,
-				maxLength:20,
-				name : 'aicpNumber'
-			} ]
+				xtype : 'fieldcontainer',
+				width:'100%',
+				layout :{
+					type:'hbox',
+ 				    align : 'stretch',
+					pack:'start'
+				},
+//				anchor : '100%',
+//				padding : '5 5 0 0',
+				defaults:{
+					labelAlign:'top',
+					labelSeparator:'',
+					width:'20%',
+					hidden : false
+				},
+				
+				items : [ {
+					xtype : 'customtextfield',
+					fieldLabel : 'Tk1 Val',
+					maxWidth : 150,
+					maxLength : 20,
+					name : ''
+				},{
+					xtype : 'customtextfield',
+					fieldLabel : 'Tk2 Val',
+					maxWidth : 150,
+					maxLength : 20,
+					margin : '0 0 0 5',
+					name : ''
+				},{
+					xtype : 'customtextfield',
+					fieldLabel : 'Tk3 Val',
+					maxWidth : 150,
+					maxLength : 20,
+					margin : '0 0 0 5',
+					name : ''
+				},{
+					xtype : 'customtextfield',
+					fieldLabel : 'Tk4 Val',
+					maxWidth : 150,
+					maxLength : 20,
+					margin : '0 0 0 5',
+					name : ''
+				},{
+					xtype : 'customtextfield',
+					fieldLabel : 'Tk5 Val',
+					maxWidth : 150,
+					maxLength : 20,
+					margin : '0 0 0 5',
+					flex:1,
+					name : ''
+				} ]
+			},
+			{
+				xtype : 'fieldcontainer',
+				width:'100%',
+				layout :{
+					type:'hbox',
+ 				    align : 'stretch',
+					pack:'start'
+				},
+//				anchor : '100%',
+//				padding : '5 5 0 0',
+				defaults:{
+					labelAlign:'top',
+					labelSeparator:'',
+					width:'20%',
+					hidden : false
+				},
+				
+				items : [ {
+					xtype : 'customtextfield',
+					fieldLabel : 'Tk6 Val',
+					maxWidth : 150,
+					maxLength : 20,
+					name : ''
+				},{
+					xtype : 'customtextfield',
+					fieldLabel : 'Tk7 Val',
+					maxWidth : 150,
+					maxLength : 20,
+					margin : '0 0 0 5',
+					name : ''
+				},{
+					xtype : 'customtextfield',
+					fieldLabel : 'Tk8 Val',
+					maxWidth : 150,
+					maxLength : 20,
+					margin : '0 0 0 5',
+					name : ''
+				},{
+					xtype : 'customtextfield',
+					fieldLabel : 'Tk9 Val',
+					maxWidth : 150,
+					maxLength : 20,
+					margin : '0 0 0 5',
+					name : ''
+				},{
+					xtype : 'customtextfield',
+					fieldLabel : 'Tk10 Val',
+					maxWidth : 150,
+					maxLength : 20,
+					margin : '0 0 0 5',
+					flex:1,
+					name : ''
+				} ]
+			}
+			]
 
 		}, {
 			columnWidth : 0.5,
 			maxWidth:600,
 			xtype : 'container',
+			margin:'0 10 0 10',
 			layout : 'column',
 			items : [ {
 				columnWidth : 0.4,

@@ -39,7 +39,7 @@ Ext.define('CapsPay.view.adminview.client.clients.ClientForm',
 									{
 										xtype : 'customtextfield',
 										fieldLabel : 'Client Name',
-										maxWidth : 450,
+										maxWidth : 465,
 										maxLength : 100,
 										allowBlank : false,
 										name : 'clientName'
@@ -69,8 +69,8 @@ Ext.define('CapsPay.view.adminview.client.clients.ClientForm',
 													fieldLabel : 'FIEN Number',
 													margin : '0 0 0 10',
 													labelWidth:100,
-													flex:1,
-													maxWidth:300,
+//													flex:1,
+													maxWidth:250,
 													name : 'fienNumber'
 												}
 
@@ -461,6 +461,14 @@ Ext.define('CapsPay.view.adminview.client.clients.ClientForm',
 													name : 'isHideGrossFromProjectUser',
 													margin : '0 0 0 20',
 													labelWidth : 190,
+													maxWidth:220
+												},
+												{
+													xtype : 'checkbox',
+													fieldLabel : 'is Egnyte',
+													name : 'isEgnyte',
+													margin : '0 0 0 20',
+													labelWidth : 70,
 													maxWidth:220
 												}
 

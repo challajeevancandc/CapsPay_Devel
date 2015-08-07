@@ -47,9 +47,6 @@ Ext.define('CapsPay.model.client.ClientGrossCostCode', {
 				name : 'dayOfWeek'
 			},
 			{
-				name : 'aicpNumber'
-			},
-			{
 				name : 'tk1Val'
 			},
 			{
