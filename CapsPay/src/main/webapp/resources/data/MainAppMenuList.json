@@ -62,7 +62,7 @@
 	{'text':"Employee",'leaf':true,'iconCls':"table-icon",xtype:'inquiry-employee'},
 	{'text':"Batch",'leaf':true,'iconCls':"table-icon",xtype:'inquiry-batch'},
 	{'text':"Employee Check",'leaf':true,'iconCls':"table-icon",xtype:'inquiry-employeecheck'},
-	{'text':"Payroll History",'leaf':true,'iconCls':"table-icon",xtype:''},
+	{'text':"Payroll History",'leaf':true,'iconCls':"table-icon",xtype:'inquiry-payrollhistory'},
 	{'text':"Duplicate Payments",'leaf':true,'iconCls':"table-icon",xtype:'inquiry-duplicatepayments'},
 	{'text':"Employee Worked By State",'leaf':true,'iconCls':"table-icon",xtype:'inquiry-employeeworkedbystate'}
 	]

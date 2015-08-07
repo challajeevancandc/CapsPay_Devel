@@ -206,3 +206,31 @@ img.logoImg {
 .fringeamount .x-form-text-field-body-default .x-form-trigger-wrap-default {
 	width: 100px !important;
 }
+
+.lbl-cls{
+	font-family:Arial, sans-serif !important;
+	font-size:10px !important;
+	line-height:10px !important;
+	min-height:15px !important;
+}
+.lbl-cls .x-form-item-label-default{
+	font-family:Arial, sans-serif !important;
+	font-size:10px !important;
+	line-height:10px !important;
+	min-height:15px !important;
+}
+.lbl-cls .x-form-item-body-default{
+	font-family:Arial, sans-serif !important;
+	font-size:10px !important;
+	line-height:10px !important;
+	min-height:15px !important;
+	/* normal 13px/17px helvetica,arial,verdana,sans-serif */
+}
+.lbl-cls .x-form-display-field-default{
+	/* font-family:Arial, sans-serif !important;
+	font-size:10px !important;
+	line-height:14px !important;
+	min-height:18px !important; */
+	min-height:15px !important;
+	font:normal 10px/10px helvetica,arial,verdana,sans-serif !important;
+}
