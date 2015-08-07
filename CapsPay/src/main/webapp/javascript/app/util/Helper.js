@@ -8,7 +8,7 @@
 Ext.define('CapsPay.util.Helper', {
 	alternateClassName : 'Helper',
 	singleton : true,
-
+	// mixins: ['CapsPay.view.routing.Routes'],
 	/* add all constants here */
 	SAVED_MSG : "Saved successfully.",
 	DELETED_MSG : "Deleted successfully.",
@@ -37,7 +37,8 @@ Ext.define('CapsPay.util.Helper', {
 
 	},
 	//Common Function to Show Screen if not openend as tab item
-	showScreen : function(nodeText, titleText, icon,xtypeofview) { 
+	showScreen : function(nodeText, titleText, icon,xtypeofview,viewController) { 
+		debugger;
 		var nodeText = nodeText
 		.replace(/ /g, '').replace('/', '');
 		var hash = '!' + (nodeText || 'home');
@@ -48,7 +49,7 @@ Ext.define('CapsPay.util.Helper', {
 		if (Ext.ComponentQuery.query(itemSelector,
 				tabPanel)[0] != undefined) {
 			// updating the url for routing
-			this.redirectTo(hash);
+			viewController.redirectTo(hash);
 		} else {
 			//Open new if not Opened
 			tabPanel.add({
