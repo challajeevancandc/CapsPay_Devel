@@ -24,10 +24,13 @@ Ext.define('CapsPay.view.mainview.eor.consolidate.ConsolidateForm', {
 		width : '25%',
 		maxWidth : 160,
 		labelWidth:140,
+		inputValue:1,
+		uncheckedValue:0,
 		name : 'oneInvoicePerBatch'
 	}, {
 		xtype : 'datefield',
 		fieldLabel : 'Invoice Date',
+		allowBlank:false,
 		width : '25%',
 		maxWidth : 210,
 		format : Helper.getDefaultDateFormat(),// 'm/d/Y',
@@ -36,6 +39,7 @@ Ext.define('CapsPay.view.mainview.eor.consolidate.ConsolidateForm', {
 	}, {
 		xtype : 'button',
 		text : 'Generate Invoice',
+		disabled : true,
 		hidden : (Helper.getIsReadWritePermission() == true) ? false : true,
 		handler : 'onGenerateInvoiceBtnClick'
 	} ]

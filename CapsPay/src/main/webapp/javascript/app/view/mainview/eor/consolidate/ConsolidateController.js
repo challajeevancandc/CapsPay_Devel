@@ -12,7 +12,31 @@ Ext.define('CapsPay.view.mainview.eor.consolidate.ConsolidateController', {
 	 */
 	mixins : [ 'CapsPay.util.CommonToolbarFunction' ],
 	alias : 'controller.main-eor-consolidate-viewctrl',
+	requires:['CapsPay.view.mainview.batch.timecards.NoteWin'],
 	checkPreviledgeBeforeRender : function(){
 		// Write code here to enable /hide any button based upon priviledge
+	},
+	onNotesBtnClick : function(btn){
+		//Open Notes window
+		Ext.create('CapsPay.view.mainview.batch.timecards.NoteWin');
+	},
+	onConsolidateClearFilterBtnClick: function(btn){
+		//Add clear filter button click code
+		Helper.removeFilters(this.lookupReference('consolidateListGrid'));
+	},
+	onConsolidateSearchBtnClick : function(btn){
+		//Add search button click code
+	},
+	onGenerateInvoiceBtnClick: function(btn){
+		// Add code here for generating invoice
+		if(this.lookupReference('consolidateForm').isValid()){
+			//Disable the generate button
+			btn.disable();
+			// Disbale bottom toolbar
+			this.lookupReference('consolidateBottomToolbar').disable();
+		}
+	},
+	renderBatchStatus : function (value){
+		 // renderer for batch status
 	}
 });
