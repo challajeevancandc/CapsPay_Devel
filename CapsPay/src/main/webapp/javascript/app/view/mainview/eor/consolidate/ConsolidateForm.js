@@ -1,0 +1,43 @@
+/**
+ * Main -> EOR - consolidate form view
+ * 
+ * @author kshahu
+ */
+
+Ext.define('CapsPay.view.mainview.eor.consolidate.ConsolidateForm', {
+	extend : 'Ext.form.Panel',
+	//extend : 'CapsPay.view.common.CustomForm',
+	requires : [ 'CapsPay.view.common.CustomForm' ],
+	xtype : 'main-eor-consolidateForm',
+	autoScroll : true,
+	bodyPadding : 10,
+
+	layout : {
+		type : 'hbox'
+	},
+	defaults:{
+		margin:'0 0 0 10'
+	},
+	items : [ {
+		xtype : 'checkbox',
+		fieldLabel : 'One invoice per batch',
+		width : '25%',
+		maxWidth : 160,
+		labelWidth:140,
+		name : 'oneInvoicePerBatch'
+	}, {
+		xtype : 'datefield',
+		fieldLabel : 'Invoice Date',
+		width : '25%',
+		maxWidth : 210,
+		format : Helper.getDefaultDateFormat(),// 'm/d/Y',
+		value : new Date(),
+		name : 'invoiceDate'
+	}, {
+		xtype : 'button',
+		text : 'Generate Invoice',
+		hidden : (Helper.getIsReadWritePermission() == true) ? false : true,
+		handler : 'onGenerateInvoiceBtnClick'
+	} ]
+
+});
