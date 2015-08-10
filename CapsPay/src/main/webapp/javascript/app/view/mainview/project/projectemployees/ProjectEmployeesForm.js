@@ -34,11 +34,11 @@ Ext.define('CapsPay.view.mainview.project.projectemployees.ProjectEmployeesForm'
 	//
 	// },
 
-	{
+	/*{
 		xtype : 'form',
 		border : false,
 		reference : 'projectemployeesform',
-		items : [ {
+		items : [ */{
 			xtype : 'fieldcontainer',
 			anchor : '100%',
 			layout : 'hbox',
@@ -179,11 +179,14 @@ Ext.define('CapsPay.view.mainview.project.projectemployees.ProjectEmployeesForm'
 			}, {
 				fieldLabel : 'Active',
 				margin : '0 0 0 10',
+				checked : true,
 				name : 'isActive'
 			} ]
-		} ]
+		},
+		/*]
 
-	}, {
+	}, */
+	{
 		xtype : 'fieldcontainer',
 		anchor : '100%',
 		layout : 'hbox',
@@ -394,15 +397,47 @@ Ext.define('CapsPay.view.mainview.project.projectemployees.ProjectEmployeesForm'
 			xtype : 'label',
 			labelStyle : 'visibility:hidden'
 		}, {
-			columnWidth : .15,
+			columnWidth : .08,
 			xtype : 'label',
-			html : 'AICP#'
-		}]
+			text : 'Tk1'
+		},{
+			columnWidth : .08,
+			xtype : 'label',
+			text : 'Tk2'
+		},{
+			columnWidth : .08,
+			xtype : 'label',
+			text : 'Tk3'
+		},{
+			columnWidth : .08,
+			xtype : 'label',
+			text : 'Tk4'
+		},{
+			columnWidth : .08,
+			xtype : 'label',
+			text : 'Tk5'
+		},{
+			columnWidth : .08,
+			xtype : 'label',
+			text : 'Tk6'
+		},{
+			columnWidth : .08,
+			xtype : 'label',
+			text : 'Tk7'
+		},{
+			columnWidth : .08,
+			xtype : 'label',
+			text : 'Tk8'
+		},{
+			columnWidth : .08,
+			xtype : 'label',
+			text : 'Tk9'
+		},{
+			columnWidth : .08,
+			xtype : 'label',
+			text : 'Tk10'
+		}, ]
 	},
-	/* end of fifth Row */
-
-	/* six Row */
-
 	{
 		xtype : 'container',
 		defaults : {
@@ -418,20 +453,77 @@ Ext.define('CapsPay.view.mainview.project.projectemployees.ProjectEmployeesForm'
 			xtype : 'label',
 			text : 'Studio'
 		}, {
-			xtype : 'hiddenfield',
-			name : 'studio',
-			padding : '0 0 0 5',
-			value : '1'
-		}, {
-			columnWidth : .10,
+			columnWidth : .08,
 			xtype : 'numberfield',
 			hideTrigger : true,
 			padding : '0 0 0 5',
-			maxLength : 8,
-			name : '',
-		},  ]
+			maxLength : 6,
+			name : ''
+		}, {
+			columnWidth : .08,
+			xtype : 'numberfield',
+			hideTrigger : true,
+			padding : '0 0 0 5',
+			maxLength : 6,
+			name : ''
+		},{
+			columnWidth : .08,
+			xtype : 'numberfield',
+			hideTrigger : true,
+			padding : '0 0 0 5',
+			maxLength : 6,
+			name : ''
+		},{
+			columnWidth : .08,
+			xtype : 'numberfield',
+			hideTrigger : true,
+			padding : '0 0 0 5',
+			maxLength : 6,
+			name : ''
+		},{
+			columnWidth : .08,
+			xtype : 'numberfield',
+			hideTrigger : true,
+			padding : '0 0 0 5',
+			maxLength : 6,
+			name : ''
+		},{
+			columnWidth : .08,
+			xtype : 'numberfield',
+			hideTrigger : true,
+			padding : '0 0 0 5',
+			maxLength : 6,
+			name : ''
+		},{
+			columnWidth : .08,
+			xtype : 'numberfield',
+			hideTrigger : true,
+			padding : '0 0 0 5',
+			maxLength : 6,
+			name : ''
+		},{
+			columnWidth : .08,
+			xtype : 'numberfield',
+			hideTrigger : true,
+			padding : '0 0 0 5',
+			maxLength : 6,
+			name : ''
+		},{
+			columnWidth : .08,
+			xtype : 'numberfield',
+			hideTrigger : true,
+			padding : '0 0 0 5',
+			maxLength : 6,
+			name : ''
+		},{
+			columnWidth : .08,
+			xtype : 'numberfield',
+			hideTrigger : true,
+			padding : '0 0 0 5',
+			maxLength : 6,
+			name : ''
+		}]
 	},
-
 	{
 		xtype : 'container',
 		defaults : {
@@ -445,22 +537,80 @@ Ext.define('CapsPay.view.mainview.project.projectemployees.ProjectEmployeesForm'
 		items : [ {
 			columnWidth : .08,
 			xtype : 'label',
+			padding : '5 0 0 0',
 			text : 'Distant'
 		}, {
-			xtype : 'hiddenfield',
-			name : 'distant',
-			padding : '0 0 0 5',
-			value : '2'
-		}, {
-			columnWidth : .10,
+			columnWidth : .08,
 			xtype : 'numberfield',
 			hideTrigger : true,
 			padding : '5 0 0 5',
-			maxLength : 8,
-			name : '',
+			maxLength : 6,
+			name : ''
+		}, {
+			columnWidth : .08,
+			xtype : 'numberfield',
+			hideTrigger : true,
+			padding : '5 0 0 5',
+			maxLength : 6,
+			name : ''
+		},{
+			columnWidth : .08,
+			xtype : 'numberfield',
+			hideTrigger : true,
+			padding : '5 0 0 5',
+			maxLength : 6,
+			name : ''
+		},{
+			columnWidth : .08,
+			xtype : 'numberfield',
+			hideTrigger : true,
+			padding : '5 0 0 5',
+			maxLength : 6,
+			name : ''
+		},{
+			columnWidth : .08,
+			xtype : 'numberfield',
+			hideTrigger : true,
+			padding : '5 0 0 5',
+			maxLength : 6,
+			name : ''
+		},{
+			columnWidth : .08,
+			xtype : 'numberfield',
+			hideTrigger : true,
+			padding : '5 0 0 5',
+			maxLength : 6,
+			name : ''
+		},{
+			columnWidth : .08,
+			xtype : 'numberfield',
+			hideTrigger : true,
+			padding : '5 0 0 5',
+			maxLength : 6,
+			name : ''
+		},{
+			columnWidth : .08,
+			xtype : 'numberfield',
+			hideTrigger : true,
+			padding : '5 0 0 5',
+			maxLength : 6,
+			name : ''
+		},{
+			columnWidth : .08,
+			xtype : 'numberfield',
+			hideTrigger : true,
+			padding : '5 0 0 5',
+			maxLength : 6,
+			name : ''
+		},{
+			columnWidth : .08,
+			xtype : 'numberfield',
+			hideTrigger : true,
+			padding : '5 0 0 5',
+			maxLength : 6,
+			name : ''
 		}]
 	},
-
 	{
 		xtype : 'container',
 		layout : 'hbox',

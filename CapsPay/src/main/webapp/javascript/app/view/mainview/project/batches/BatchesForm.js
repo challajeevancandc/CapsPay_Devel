@@ -5,12 +5,70 @@
  */
 
 Ext.define('CapsPay.view.mainview.project.batches.BatchesForm', {
-	extend : 'CapsPay.view.common.CustomForm',
-	requires : [ 'CapsPay.view.common.CustomForm',
-			'CapsPay.view.common.CustomCombo' ],
+	extend : 'Ext.form.Panel',
+	requires : [ 'Ext.form.Panel', 'Ext.button.Button',
+			'CapsPay.view.common.CustomTextField' ],
 	xtype : 'project-batchesform',
 	autoScroll : true,
 	bodyPadding : 10,
+	dockedItems : [ {
+		xtype : 'toolbar',
+		dock : 'top',
+		enableOverflow : true,
+		defaults : {
+			xtype : 'button'
+		},
+		items : [ {
+			text : 'Clear',
+			handler : 'onClearBtnClick',
+			reference : 'tbClearBtn'
+		}, {
+			text : 'Save',
+			handler : 'onSaveBtnClick',
+			iconCls : 'save-icon',
+			reference : 'tbSaveBtn'
+		}, {
+			text : 'Delete',
+			handler : 'onDeleteBtnClick',
+			iconCls : 'delete-icon',
+			reference : 'tbDeleteBtn'
+		}, {
+			xtype : 'tbseparator',
+			reference : 'tbDeleteBtnSep'
+		}, {
+			text : 'Notes',
+			iconCls : 'note-icon',
+			handler : 'onNotesBtnClick',
+			reference : 'notesBtn'
+		}, {
+			text : 'Work Batch',
+			iconCls : 'note-icon',
+			handler : 'onWorkBatchBtnClick',
+			reference : 'workBatchBtn'
+		}, {
+			xtype : 'tbseparator',
+			reference : 'workBatchBtnSep'
+		}, {
+			text : 'Copy TimeCards',
+			handler : 'onCopyTimeCardsBtnClick',
+			reference : 'copyTimeCardsBtn'
+		}, {
+			xtype : 'tbseparator',
+			reference : 'copyTimeCardsBtnSep'
+		}, {
+			text : 'Copy to diff. Projects',
+			handler : 'onCopyToDiffProjectsBtnClick',
+			reference : 'copyToDiffProjectsBtn'
+		}, {
+			xtype : 'tbseparator',
+			reference : 'copyToDiffProjectsBtnSep'
+		}, {
+			text : 'Refresh List',
+			handler : 'onRefreshBtnClick',
+			reference : 'refreshBtn'
+		}		
+		]
+	} ],
 	defaults : {
 		xtype : 'customtextfield',
 		layout : 'anchor',

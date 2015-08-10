@@ -22,6 +22,11 @@ Ext.define('CapsPay.view.mainview.project.projectemployees.ProjectEmployeesContr
     onReimbursementsBtnClick : function(btn){
     	//open tax type search window
     	Ext.create('CapsPay.view.mainview.project.projectemployees.ExpenseWin');
-    }
+    },
+    
+    onClientEmpBtnClick : function(btn){
+		//Write code here for Client Emp
+		Helper.showScreen("Client Employees","Client Employees", "table-icon",'client-clientemployees',this);
+	}
 
 });

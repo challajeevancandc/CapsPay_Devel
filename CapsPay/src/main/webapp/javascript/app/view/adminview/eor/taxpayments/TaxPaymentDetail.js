@@ -70,9 +70,13 @@ Ext.define('CapsPay.view.adminview.eor.taxpayments.TaxPaymentDetail', {
 			items : [ {
 				boxLabel : 'YTD',
 				name : 'taxCalPeriod',
+				checked : true,
 				inputValue : 1,
 				maxWidth:50,
-				id : 'ytdCalculation'
+				id : 'ytdCalculation',
+				listeners : {
+					change : 'rdbtnYtd'
+				}
 			}, {
 				xtype : 'displayfield',
 				width : null,

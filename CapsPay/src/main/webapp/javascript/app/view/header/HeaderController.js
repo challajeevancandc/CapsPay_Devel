@@ -22,6 +22,11 @@ Ext.define('CapsPay.view.header.HeaderController',
 			
 			// EOR Selection Code
 			onEORSelection : function(cmb, record, eOpts) {
+				debugger;
+				//populate the client combo based upon eor selection in header section
+				var clientComboStore = this.getStore('clientComboList');
+				Helper.getStoreRecordsBasedUponId(clientComboStore,cmb);
+				
 				// Ext.Msg.alert('EOR', cmb.getRawValue());
 				var costGroupForm = Ext.ComponentQuery
 						.query('setup-costgroupdetail')[0];

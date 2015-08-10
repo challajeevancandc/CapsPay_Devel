@@ -31,6 +31,14 @@ Ext.define('CapsPay.view.mainview.client.clientemployees.ClientEmployees', {
 		reference : 'clientEmployeesGrid',
 		enablePaging : {
 			storeName : '{clientEmployeesList}',
+			buttons : [ {
+				xtype : 'button',
+				text : 'EOR-Emp',
+				iconCls : '',
+				handler : 'onEOREmpBtnClick'
+			}, {
+				xtype : 'tbseparator'
+			} ]
 		},
 
 		columns : [ {

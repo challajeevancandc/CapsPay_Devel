@@ -84,15 +84,6 @@ Ext.define('CapsPay.view.mainview.reports.reportmanager.ReportManager', {
 				name : ''
 			} ]
 		}, {
-			xtype : 'button',
-			text : 'Refresh List',
-			margin : '10 10 0 10',
-			reference : 'searchReportManagerbtn',
-			// hidden : true,
-			listeners : {
-				click : 'onRefreshBtnClick'
-			}
-		}, {
 			xtype : 'combo',
 			fieldLabel : 'Report types',
 			labelWidth : 90,
@@ -138,6 +129,15 @@ Ext.define('CapsPay.view.mainview.reports.reportmanager.ReportManager', {
 		// listeners : {
 		// select : 'onFringeTypeSelect'
 		// }
+		},{
+			xtype : 'button',
+			text : 'Refresh List',
+			margin : '0 0 0 10',
+			reference : 'searchReportManagerbtn',
+			// hidden : true,
+			listeners : {
+				click : 'onRefreshBtnClick'
+			}
 		}, '-' ],
 
 		columns : [ {

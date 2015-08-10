@@ -1,6 +1,6 @@
 /**
- * This class is the view model for the EmployeeCheck view of inquiry section in main
- * app.
+ * This class is the view model for the EmployeeCheck view of inquiry section in
+ * main app.
  * 
  * @author svangara
  */
@@ -70,6 +70,44 @@ Ext.define('CapsPay.view.mainview.inquiry.employeecheck.EmployeeCheckModel', {
 			}
 			// ...
 			]
+		},
+
+		taxYearList : {
+			fields : [ 'yearId', 'yearValue' ],
+			data : [ {
+				"yearId" : "2013",
+				"yearValue" : "2013"
+			}, {
+				"yearId" : "2014",
+				"yearValue" : "2014"
+			}, {
+				"yearId" : "2015",
+				"yearValue" : "2015"
+			}, {
+				"yearId" : "2016",
+				"yearValue" : "2016"
+			}, {
+				"yearId" : "2017",
+				"yearValue" : "2017"
+			}, {
+				"yearId" : "2018",
+				"yearValue" : "2018"
+			}, {
+				"yearId" : "2019",
+				"yearValue" : "2019"
+			}, {
+				"yearId" : "2020",
+				"yearValue" : "2020"
+			}, {
+				"yearId" : "2021",
+				"yearValue" : "2021"
+			}, {
+				"yearId" : "2022",
+				"yearValue" : "2022"
+			}, {
+				"yearId" : "2023",
+				"yearValue" : "2023"
+			} ]
 		}
 	}
 

@@ -51,9 +51,11 @@ Ext.define('CapsPay.view.mainview.inquiry.duplicatepayments.DuplicatePayments',
 			},
 			items : [ {
 				fieldLabel : 'Payment Type',
+				checked : true,
 				name : ''
 			}, {
 				fieldLabel : 'All Batches',
+				checked : true,
 				margin : '0 0 0 10',
 				name : ''
 			}, {
@@ -85,6 +87,7 @@ Ext.define('CapsPay.view.mainview.inquiry.duplicatepayments.DuplicatePayments',
 				width : 45
 			}, {
 				fieldLabel : 'All Projects',
+				checked : true,
 				name : ''
 			}, {
 				xtype : 'tbspacer',

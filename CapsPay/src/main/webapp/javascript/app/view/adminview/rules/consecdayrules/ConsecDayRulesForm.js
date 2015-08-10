@@ -128,7 +128,10 @@ Ext.define('CapsPay.view.adminview.rules.consecdayrules.ConsecDayRulesForm', {
 				uncheckedValue : 0,
 				fieldLabel : 'Is Work',
 				reference : 'cbIsWork',
-				name : 'isWork'
+				name : 'isWork',
+				listeners : {
+					change : 'isWorkChecked'
+				}
 			} ]
 		} ]
 
@@ -236,6 +239,7 @@ Ext.define('CapsPay.view.adminview.rules.consecdayrules.ConsecDayRulesForm', {
 		/* second row */
 		{
 			xtype : 'container',
+			reference : 'refdayof1stwk',
 			defaults : {
 				padding : '5 0 0 10'
 			},

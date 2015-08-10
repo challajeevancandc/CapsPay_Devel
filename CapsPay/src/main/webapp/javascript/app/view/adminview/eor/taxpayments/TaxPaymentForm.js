@@ -67,6 +67,9 @@ Ext.define('CapsPay.view.adminview.eor.taxpayments.TaxPaymentForm', {
 			value : new Date(),
 			maxWidth : 300,
 			width : '40%',
+			allowBlank : false,
+			disabled : true,
+			reference : 'rfSettlementDate',
 			maxLength : 9
 		}, {
 			xtype : 'displayfield',
@@ -92,6 +95,9 @@ Ext.define('CapsPay.view.adminview.eor.taxpayments.TaxPaymentForm', {
 		width : '100%',
 		format : Helper.getDefaultDateFormat(),
 		value : new Date(),
+		allowBlank : false,
+		disabled : true,
+		reference : 'rfLiabilityDate',
 		name : 'liabilityDate'
 	}, {
 		xtype : 'fieldcontainer',
@@ -121,7 +127,12 @@ Ext.define('CapsPay.view.adminview.eor.taxpayments.TaxPaymentForm', {
 			fieldLabel : 'Check Type',
 			name : 'checkType',
 			allowBlank : false,
-			forceSelection : true
+			disabled : true,
+			reference : 'rfCheckType',
+			forceSelection : true,
+			listeners : {
+				change : 'cmbCheckTypeSelect'
+			}
 		}, {
 			xtype : 'checkbox',
 			fieldLabel : 'Sent to GL',
@@ -129,6 +140,8 @@ Ext.define('CapsPay.view.adminview.eor.taxpayments.TaxPaymentForm', {
 			labelWidth : 80,
 			maxWidth : 300,
 			width : '50%',
+			disabled : true,
+			reference : 'rfIsSentToGl',
 			margin : '0 0 0 20'
 		} ]
 	}, {
@@ -137,6 +150,9 @@ Ext.define('CapsPay.view.adminview.eor.taxpayments.TaxPaymentForm', {
 		maxWidth : 300,
 		width : '100%',
 		maxLength : 10,
+		allowBlank : false,
+		disabled : true,
+		reference : 'rfCheckNumber',
 		name : 'checkNumber'
 	}, {
 		xtype : 'combo',
@@ -154,6 +170,8 @@ Ext.define('CapsPay.view.adminview.eor.taxpayments.TaxPaymentForm', {
 		fieldLabel : 'Bank',
 		name : 'bank',
 		allowBlank : false,
+		disabled : true,
+		reference : 'rfBank',
 		forceSelection : true
 	}, {
 		xtype : 'customnumberfield',
@@ -164,6 +182,8 @@ Ext.define('CapsPay.view.adminview.eor.taxpayments.TaxPaymentForm', {
 		width : '100%',
 		readOnly : true,
 		maxLength : 10,
+		disabled : true,
+		reference : 'rfAmount',
 		name : 'amount'
 	}, {
 		xtype : 'customtextarea',
@@ -171,6 +191,8 @@ Ext.define('CapsPay.view.adminview.eor.taxpayments.TaxPaymentForm', {
 		maxWidth : 600,
 		width : '100%',
 		maxLength : 10,
+		disabled : true,
+		reference : 'rfPaymentComment',
 		name : 'paymentComment'
 	} ]
 

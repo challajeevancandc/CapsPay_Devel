@@ -68,6 +68,12 @@ Ext.define('CapsPay.view.mainview.inquiry.payrollhistory.PayrollHistoryModel',
 				taxYearList : {
 					fields : [ 'yearId', 'yearValue' ],
 					data : [ {
+						"yearId" : "2013",
+						"yearValue" : "2013"
+					}, {
+						"yearId" : "2014",
+						"yearValue" : "2014"
+					}, {
 						"yearId" : "2015",
 						"yearValue" : "2015"
 					}, {

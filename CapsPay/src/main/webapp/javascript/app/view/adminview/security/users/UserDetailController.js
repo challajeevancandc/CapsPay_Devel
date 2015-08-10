@@ -17,7 +17,7 @@ Ext.define('CapsPay.view.adminview.security.users.UserDetailController', {
 		debugger;
 		var clientCmb = Ext.ComponentQuery.query('#clientCmbId')[0];
 		if (newValue) {
-			this.lookupReference('refClient').setValue(clientCmb.getValue());
+			this.lookupReference('refClient').setValue(clientCmb.getRawValue());
 		} else {
 			this.lookupReference('refClient').setValue("");
 		}

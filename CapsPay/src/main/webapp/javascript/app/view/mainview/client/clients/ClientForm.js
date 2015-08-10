@@ -222,6 +222,7 @@ Ext.define('CapsPay.view.mainview.client.clients.ClientForm',
 													xtype : 'checkbox',
 													fieldLabel : 'Active',
 													flex:1,
+													reference : 'rfActive',
 													//maxWidth:200,
 													//width : '35%',
 													name : 'isActive'
@@ -233,6 +234,7 @@ Ext.define('CapsPay.view.mainview.client.clients.ClientForm',
 													labelWidth : 240,
 													//flex:1,
 													fieldLabel : 'Unlock Commercial Job-title Pay-Rates',
+													checked : true,
 													name : 'isUnlockCommercialOccPayRates'//,
 													//margin : '0 0 0 20'
 												}
@@ -453,6 +455,9 @@ Ext.define('CapsPay.view.mainview.client.clients.ClientForm',
 													xtype : 'checkbox',
 													fieldLabel : 'Allow External Use',
 													name : 'isAllowExternalUse',
+													bind : {
+														disabled : '{!rfActive.checked}'
+													},
 													maxWidth:180
 												},
 												{

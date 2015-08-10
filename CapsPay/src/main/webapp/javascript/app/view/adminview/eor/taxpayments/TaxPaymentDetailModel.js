@@ -11,7 +11,7 @@ Ext.define('CapsPay.view.adminview.eor.taxpayments.TaxPaymentDetailModel', {
 	stores : {
 		taxPaymentList : {
 			model : 'CapsPay.model.eor.TaxPayment',
-			autoLoad : true,
+			autoLoad : false,
 			proxy : {
 				type : 'ajax',
 				url : '',

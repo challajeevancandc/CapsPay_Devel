@@ -134,7 +134,95 @@ Ext.define('CapsPay.view.mainview.batch.batchdeductions.BatchDeductionForm', {
 			margin : '0 0 0 20',
 			name : 'vendorName'
 		} ]
-	}, {
+	},
+	{
+		xtype : 'fieldcontainer',
+		layout :{
+			type:'hbox',
+			align : 'stretch',
+			pack:'start'
+		},
+		anchor : '100%',
+//		padding : '5 5 0 0',
+		defaults:{
+			labelAlign:'top',
+			labelSeparator:'',
+			width:'9%',
+			hidden : false
+		},
+		
+		items : [ {
+			xtype : 'customtextfield',
+			fieldLabel : 'Tk1 Val',
+			maxWidth : 150,
+			maxLength : 20,
+			name : ''
+		},{
+			xtype : 'customtextfield',
+			fieldLabel : 'Tk2 Val',
+			maxWidth : 150,
+			maxLength : 20,
+			margin : '0 0 0 5',
+			name : ''
+		},{
+			xtype : 'customtextfield',
+			fieldLabel : 'Tk3 Val',
+			maxWidth : 150,
+			maxLength : 20,
+			margin : '0 0 0 5',
+			name : ''
+		},{
+			xtype : 'customtextfield',
+			fieldLabel : 'Tk4 Val',
+			maxWidth : 150,
+			maxLength : 20,
+			margin : '0 0 0 5',
+			name : ''
+		},{
+			xtype : 'customtextfield',
+			fieldLabel : 'Tk5 Val',
+			maxWidth : 150,
+			maxLength : 20,
+			margin : '0 0 0 5',
+			name : ''
+		},{
+			xtype : 'customtextfield',
+			fieldLabel : 'Tk6 Val',
+			maxWidth : 150,
+			maxLength : 20,
+			margin : '0 0 0 5',
+			name : ''
+		},{
+			xtype : 'customtextfield',
+			fieldLabel : 'Tk7 Val',
+			maxWidth : 150,
+			maxLength : 20,
+			margin : '0 0 0 5',
+			name : ''
+		},{
+			xtype : 'customtextfield',
+			fieldLabel : 'Tk8 Val',
+			maxWidth : 150,
+			maxLength : 20,
+			margin : '0 0 0 5',
+			name : ''
+		},{
+			xtype : 'customtextfield',
+			fieldLabel : 'Tk9 Val',
+			maxWidth : 150,
+			maxLength : 20,
+			margin : '0 0 0 5',
+			name : ''
+		},{
+			xtype : 'customtextfield',
+			fieldLabel : 'Tk10 Val',
+			maxWidth : 150,
+			maxLength : 20,
+			margin : '0 0 0 5',
+			name : ''
+		}  ]
+	},
+	{
 		xtype : 'customtextarea',
 		fieldLabel : 'Notes',
 		anchor : '100%',

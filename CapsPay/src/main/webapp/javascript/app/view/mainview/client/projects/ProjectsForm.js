@@ -277,13 +277,13 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsForm', {
 		items : [ {
 			fieldLabel : 'Waive Up',
 			labelWidth : 135,
-			margin : '0 0 0 10',
-			hidden : true,
+//			hidden : true,
 			name : 'waiveMp'
 		}, {
 			xtype : 'displayfield',
 			fieldLabel : 'Blank',
 			labelWidth : 170,
+			hidden:true,
 			labelStyle : 'visibility:hidden;'
 		}, {
 			xtype : 'tbspacer',
@@ -301,6 +301,7 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsForm', {
 		}, {
 			fieldLabel : 'Use Costcode Mapping',
 			labelWidth : 150,
+			disabled : true,
 			margin : '0 0 0 10',
 			name : 'useCostcodeMapping'
 		} ]

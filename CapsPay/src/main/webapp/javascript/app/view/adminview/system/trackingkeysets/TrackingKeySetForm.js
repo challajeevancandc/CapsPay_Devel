@@ -101,10 +101,14 @@ Ext.define('CapsPay.view.adminview.system.trackingkeysets.TrackingKeySetForm',{
 			},
 			{
 				name : 'tk1Allow',
+				reference:'tk1Allow',
 				margin:'0 0 0 35px'
 			},
 			{
 				name : 'tk1Req',
+				bind:{
+					disabled:'{!tk1Allow.checked}'
+				},
 				margin:'0 0 0 30px'
 			}
 			]
@@ -129,10 +133,14 @@ Ext.define('CapsPay.view.adminview.system.trackingkeysets.TrackingKeySetForm',{
 			},
 			{
 				name : 'tk2Allow',
+				reference:'tk2Allow',
 				margin:'0 0 0 35px'
 			},
 			{
 				name : 'tk2Req',
+				bind:{
+					disabled:'{!tk2Allow.checked}'
+				},
 				margin:'0 0 0 30px'
 			}
 			]
@@ -157,10 +165,14 @@ Ext.define('CapsPay.view.adminview.system.trackingkeysets.TrackingKeySetForm',{
 			},
 			{
 				name : 'tk3Allow',
+				reference:'tk3Allow',
 				margin:'0 0 0 35px'
 			},
 			{
 				name : 'tk3Req',
+				bind:{
+					disabled:'{!tk3Allow.checked}'
+				},
 				margin:'0 0 0 30px'
 			}
 			]
@@ -185,10 +197,14 @@ Ext.define('CapsPay.view.adminview.system.trackingkeysets.TrackingKeySetForm',{
 			},
 			{
 				name : 'tk4Allow',
+				reference:'tk4Allow',
 				margin:'0 0 0 35px'
 			},
 			{
 				name : 'tk4Req',
+				bind:{
+					disabled:'{!tk4Allow.checked}'
+				},
 				margin:'0 0 0 30px'
 			}
 			]
@@ -213,10 +229,14 @@ Ext.define('CapsPay.view.adminview.system.trackingkeysets.TrackingKeySetForm',{
 			},
 			{
 				name : 'tk5Allow',
+				reference:'tk5Allow',
 				margin:'0 0 0 35px'
 			},
 			{
 				name : 'tk5Req',
+				bind:{
+					disabled:'{!tk5Allow.checked}'
+				},
 				margin:'0 0 0 30px'
 			}
 			]
@@ -241,10 +261,14 @@ Ext.define('CapsPay.view.adminview.system.trackingkeysets.TrackingKeySetForm',{
 			},
 			{
 				name : 'tk6Allow',
+				reference:'tk6Allow',
 				margin:'0 0 0 35px'
 			},
 			{
 				name : 'tk6Req',
+				bind:{
+					disabled:'{!tk6Allow.checked}'
+				},
 				margin:'0 0 0 30px'
 			}
 			]
@@ -269,10 +293,14 @@ Ext.define('CapsPay.view.adminview.system.trackingkeysets.TrackingKeySetForm',{
 			},
 			{
 				name : 'tk7Allow',
+				reference:'tk7Allow',
 				margin:'0 0 0 35px'
 			},
 			{
 				name : 'tk7Req',
+				bind:{
+					disabled:'{!tk7Allow.checked}'
+				},
 				margin:'0 0 0 30px'
 			}
 			]
@@ -297,10 +325,14 @@ Ext.define('CapsPay.view.adminview.system.trackingkeysets.TrackingKeySetForm',{
 			},
 			{
 				name : 'tk8Allow',
+				reference:'tk8Allow',
 				margin:'0 0 0 35px'
 			},
 			{
 				name : 'tk8Req',
+				bind:{
+					disabled:'{!tk8Allow.checked}'
+				},
 				margin:'0 0 0 30px'
 			}
 			]
@@ -325,10 +357,14 @@ Ext.define('CapsPay.view.adminview.system.trackingkeysets.TrackingKeySetForm',{
 			},
 			{
 				name : 'tk9Allow',
+				reference:'tk9Allow',
 				margin:'0 0 0 35px'
 			},
 			{
 				name : 'tk9Req',
+				bind:{
+					disabled:'{!tk9Allow.checked}'
+				},
 				margin:'0 0 0 30px'
 			}
 			]
@@ -353,10 +389,14 @@ Ext.define('CapsPay.view.adminview.system.trackingkeysets.TrackingKeySetForm',{
 			},
 			{
 				name : 'tk10Allow',
+				reference:'tk10Allow',
 				margin:'0 0 0 35px'
 			},
 			{
 				name : 'tk10Req',
+				bind:{
+					disabled:'{!tk10Allow.checked}'
+				},
 				margin:'0 0 0 30px'
 			}
 			]
