@@ -30,12 +30,51 @@ Ext.define('CapsPay.util.Helper', {
 		defaultCurrencySymbol : '$',
 		defaultCulture : 'en-us',
 		defaultCountry : 'USA',
-		defaultPageSize : 20
+		defaultPageSize : 20,
+		//for external client settings
+		isClientUser : false,
+		//permission level settings
+		isReadWritePermission : true
 	},
 	constructor : function(config) {
 		this.initConfig(config);
 
 	},
+	removeFilters:function(gridObj) {
+			var len = gridObj.getColumns().length;
+			var columns = gridObj.getColumns();
+			// To remove the text from filter
+			for (var i = 0; i < len; i++) {
+				var filter = columns[i].filter;
+				if (columns[i].xtype != 'rownumberer'
+						&& filter.inputItem != undefined) {
+
+					if (filter.type == 'int'
+							|| filter.type == 'float') {
+						filter.filter.setValue({
+							eq : null,
+							lt : null,
+							gt : null
+						});
+					} else if (filter.type == 'date') {
+						filter.filter.setValue({
+							on : null,
+							after : null,
+							before : null
+						});
+					} else if (filter.type == 'boolean'
+							&& filter.dataIndex == 'IsActive'
+							&& filter.defaultValue) {
+						filter.filter.setValue(true);
+					} else {
+						filter.filter.setValue("");
+					}
+
+				}
+			}
+			// To remove the all filters
+			gridObj.clearFilters(true);
+		},
 	//Common Function to Show Screen if not openend as tab item
 	showScreen : function(nodeText, titleText, icon,xtypeofview,viewController) { 
 		var nodeText = nodeText
