@@ -40,6 +40,7 @@ Ext.define('CapsPay.view.mainview.eor.consolidate.ConsolidateForm', {
 		xtype : 'button',
 		text : 'Generate Invoice',
 		disabled : true,
+		reference :'btnGenerateInvoice',
 		hidden : (Helper.getIsReadWritePermission() == true) ? false : true,
 		handler : 'onGenerateInvoiceBtnClick'
 	} ]

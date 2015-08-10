@@ -250,7 +250,10 @@ Ext.define('CapsPay.view.mainview.eor.consolidate.Consolidate', {
 		bind : {
 			store : '{consolidateBatchList}'
 		},
-		flex : 3
+		flex : 3,
+		listeners:{
+			selectionchange:'onConsolidateBatchesSelection'
+		}
 	}, {
 		xtype : 'main-eor-consolidateForm',
 		dockedItems : [ {
