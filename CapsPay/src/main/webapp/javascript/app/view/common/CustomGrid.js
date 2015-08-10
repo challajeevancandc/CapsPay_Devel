@@ -15,6 +15,7 @@ Ext.define('CapsPay.view.common.CustomGrid', {
 	searchTbPos : 'top',
 	searchTextDisplay : 'Search...', // to display empty text in search field
 	enableGridFilter : true, // config parameter to enable the grid level
+	isAllowGridClearFilter : true,
 	// filtering -> true- enable false-disable
 	titleText : '',
 	enableCellEditing:false,
@@ -35,9 +36,6 @@ Ext.define('CapsPay.view.common.CustomGrid', {
 	/* end */
     //config property to enable  the pagination
     enablePaging:{storeName:'',buttons:null},
-    //config to add check box selection model
-    enableCheckBoxSelection:false,
-    
 	viewConfig : {
 		loadMask : true
 	},
@@ -193,7 +191,7 @@ Ext.define('CapsPay.view.common.CustomGrid', {
 		}
 		
 		// Add clear filter button
-		if (me.enableGridFilter) {
+		if (me.enableGridFilter && me.isAllowGridClearFilter) {
 			  me.btnClearFilter =
 					{
 						xtype : 'button',
@@ -201,40 +199,9 @@ Ext.define('CapsPay.view.common.CustomGrid', {
 						iconCls : 'clearFilter-icon',
 						iconAlign : 'left',
 						scale : 'small',
-						handler : function(btn) {
-							var len = me.getColumns().length;
-							var columns = me.getColumns();
-							// To remove the text from filter
-							for (var i = 0; i < len; i++) {
-								var filter = columns[i].filter;
-								if (columns[i].xtype != 'rownumberer'
-										&& filter.inputItem != undefined) {
-
-									if (filter.type == 'int'
-											|| filter.type == 'float') {
-										filter.filter.setValue({
-											eq : null,
-											lt : null,
-											gt : null
-										});
-									} else if (filter.type == 'date') {
-										filter.filter.setValue({
-											on : null,
-											after : null,
-											before : null
-										});
-									} else if (filter.type == 'boolean'
-											&& filter.dataIndex == 'IsActive'
-											&& filter.defaultValue) {
-										filter.filter.setValue(true);
-									} else {
-										filter.filter.setValue("");
-									}
-
-								}
-							}
-							// To remove the all filters
-							me.clearFilters(true);
+						handler : function (btn){
+							//remove filters on clear filter btn Click
+							Helper.removeFilters(me);
 						}
 					};
 			  
@@ -242,7 +209,7 @@ Ext.define('CapsPay.view.common.CustomGrid', {
 			 gridToolBarItems.push(me.btnClearFilter);
 		}
 		//end of clear filter button
-		
+		debugger;
 		if(gridToolBarItems.length != 0){
 			
 			if(me.tbar != null)
