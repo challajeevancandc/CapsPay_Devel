@@ -6,7 +6,7 @@
 {'text':"EOR",'iconCls':"content-icon","expanded":true,
 	'children':[
 	{'text':"EOR Employee",'leaf':true,'iconCls':"table-icon","xtype":""},
-	{'text':"Consolidate",'leaf':true,'iconCls':"book-icon",'xtype':''},
+	{'text':"Consolidate",'leaf':true,'iconCls':"book-icon",'xtype':'main-eor-consolidate'},
 	{'text':"Pre-Invoice/Audit",'leaf':true,'iconCls':"book-icon",'xtype':''},
 	{'text':"Invoicing",'leaf':true,'iconCls':"book-icon",'xtype':''},
 	{'text':"Agent Maintenance",'leaf':true,'iconCls':"table-icon",'xtype':''},
