@@ -128,6 +128,9 @@ Ext.define('CapsPay.view.main.MainModel', {
 			proxy : {
 				type : 'ajax',
 				url : 'officeController/getOfficeComboList',
+				extraParams:{
+					isVirtualOffice : 0
+				},
 				reader : {
 					type : 'json',
 					rootProperty : 'd'

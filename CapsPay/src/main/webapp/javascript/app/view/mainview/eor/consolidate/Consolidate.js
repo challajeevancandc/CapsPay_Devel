@@ -32,10 +32,13 @@ Ext.define('CapsPay.view.mainview.eor.consolidate.Consolidate', {
 		isAllowGridClearFilter : false,
 		titleText : 'Select Batches to consolidate',
 		dockedItems : [ {
-			xtype : 'toolbar',
+			xtype : 'form',
+			border : false,
 			bodyPadding : 5,
 			dock : 'top',
 			layout : 'column',
+			reference : 'panelSearch',
+			bodyStyle : 'background:none !important;',
 			defaults : {
 				margin : '0 0 0 10',
 				xtype : 'container',
@@ -52,17 +55,30 @@ Ext.define('CapsPay.view.mainview.eor.consolidate.Consolidate', {
 					xtype : 'combo',
 					fieldLabel : 'Invoice Office',
 					valueField : 'id',
-					displayField : 'value',
+					displayField : 'processCenterName',
+					forceSelection : true,
+					listConfig : {
+						minWidth : 300
+					},
 					queryMode : 'local',
 					bind : {
-						store : '{officeList}'
-					}
+						store : '{consolidateOfficeComboList}'
+					},
+					reference : 'cmbInvoiceOffice',
+					listeners : {
+						select : 'onConsolidateOfficeSelect'
+					},
+					name : 'idOffice'
 				}, {
 					xtype : 'checkbox',
 					fieldLabel : 'All Users',
 					inputValue : 1,
 					uncheckedValue : 0,
-					reference : 'cbAllUsers'
+					reference : 'cbAllUsers',
+					name : 'isFromAllUsers',
+					listeners : {
+						change : 'onConsolidateAllUsersSelect'
+					}
 				} ]
 			}, {
 				columnWidth : .15,
@@ -75,11 +91,19 @@ Ext.define('CapsPay.view.mainview.eor.consolidate.Consolidate', {
 				items : [ {
 					xtype : 'checkbox',
 					fieldLabel : 'All Clients',
-					reference : 'cbAllClients'
+					reference : 'cbAllClients',
+					name : 'isFromAllClients',
+					listeners : {
+						change : 'onConsolidateAllClientsSelect'
+					}
 				}, {
 					xtype : 'checkbox',
 					fieldLabel : 'All Projects',
-					reference : 'cbAllProjects'
+					reference : 'cbAllProjects',
+					name : 'isFromAllProjects',
+					listeners : {
+						change : 'onConsolidateAllProjectsSelect'
+					}
 				} ]
 			}, {
 				columnWidth : .25,
@@ -90,11 +114,15 @@ Ext.define('CapsPay.view.mainview.eor.consolidate.Consolidate', {
 					valueField : 'id',
 					displayField : 'value',
 					queryMode : 'local',
+					name : 'clientParent',
 					listConfig : {
 						minWidth : 300
 					},
 					bind : {
-						store : '{clientParentList}'
+						store : '{consolidateClientParentComboList}'
+					},
+					listeners : {
+						select : 'onConsolidateClientParentSelect'
 					}
 				}, {
 					xtype : 'combo',
@@ -102,11 +130,15 @@ Ext.define('CapsPay.view.mainview.eor.consolidate.Consolidate', {
 					valueField : 'id',
 					displayField : 'value',
 					queryMode : 'local',
+					name : 'billingPool',
 					listConfig : {
 						minWidth : 300
 					},
 					bind : {
-						store : '{billingPoolList}'
+						store : '{consolidateBillingPoolComboList}'
+					},
+					listeners : {
+						select : 'onConsolidateBillingPoolSelect'
 					}
 				} ]
 			}, {
@@ -116,12 +148,14 @@ Ext.define('CapsPay.view.mainview.eor.consolidate.Consolidate', {
 					xtype : 'datefield',
 					fieldLabel : 'From Due Date',
 					format : Helper.getDefaultDateFormat(), //'m/d/Y'
+					name : 'fromDate',
 					value : new Date(),
 					reference : 'fromDate'
 				}, {
 					xtype : 'datefield',
 					fieldLabel : 'To Due Date',
 					format : Helper.getDefaultDateFormat(),
+					name : 'toDate',
 					value : new Date(),
 					reference : 'toDate'
 				} ]
@@ -251,31 +285,31 @@ Ext.define('CapsPay.view.mainview.eor.consolidate.Consolidate', {
 			store : '{consolidateBatchList}'
 		},
 		flex : 3,
-		listeners:{
-			selectionchange:'onConsolidateBatchesSelection'
+		listeners : {
+			selectionchange : 'onConsolidateBatchesSelection'
 		}
 	}, {
 		xtype : 'main-eor-consolidateForm',
 		dockedItems : [ {
-		                xtype:'toolbar',
-		                dock:'top',
-		                reference:'consolidateBottomToolbar',
-		                items:[
-		                {
-			xtype : 'button',
-			text : 'Clear',
-			handler : 'onClearBtnClick'
-		}, {
-			xtype : 'button',
-			text : 'Notes',
-			iconCls : 'note-icon',
-			handler : 'onNotesBtnClick'
-		}, {
-			xtype : 'button',
-			text : 'Refresh',
-			iconCls : 'refresh-icon',
-			handler : 'onRefreshBtnClick'
-		}] }],
+			xtype : 'toolbar',
+			dock : 'top',
+			reference : 'consolidateBottomToolbar',
+			items : [ {
+				xtype : 'button',
+				text : 'Clear',
+				handler : 'onClearBtnClick'
+			}, {
+				xtype : 'button',
+				text : 'Notes',
+				iconCls : 'note-icon',
+				handler : 'onNotesBtnClick'
+			}, {
+				xtype : 'button',
+				text : 'Refresh',
+				iconCls : 'refresh-icon',
+				handler : 'onRefreshBtnClick'
+			} ]
+		} ],
 		region : 'south',
 		url : '',
 		flex : 1,
@@ -289,6 +323,7 @@ Ext.define('CapsPay.view.mainview.eor.consolidate.Consolidate', {
 
 	],
 	listeners : {
-		beforerender : 'checkPreviledgeBeforeRender'
+		beforerender : 'checkPreviledgeBeforeViewRender',
+		afterrender : 'populateDefaultValuesAfterViewRender'
 	}
 });

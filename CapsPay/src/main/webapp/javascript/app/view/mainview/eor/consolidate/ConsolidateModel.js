@@ -4,65 +4,61 @@
  * @author kshahu
  */
 
-Ext.define('CapsPay.view.mainview.eor.consolidate.ConsolidateModel', {
-	extend : 'Ext.app.ViewModel',
-	alias : 'viewmodel.main-eor-consolidate-viewmodel',
-	requires : [ 'CapsPay.model.eor.Consolidate' ],
-	stores : {
-		consolidateBatchList : {
-			model : 'CapsPay.model.eor.Consolidate',
-			autoLoad : false,
-			proxy : {
-				type : 'ajax',
-				url : 'consolidateController/getConsolidatedBatchList',
-				reader : {
-					type : 'json',
-					rootProperty : ''
+Ext.define('CapsPay.view.mainview.eor.consolidate.ConsolidateModel',
+		{
+			extend : 'Ext.app.ViewModel',
+			alias : 'viewmodel.main-eor-consolidate-viewmodel',
+			requires : [ 'CapsPay.model.eor.Consolidate',
+					'CapsPay.model.setup.Office' ],
+			stores : {
+				consolidateBatchList : {
+					model : 'CapsPay.model.eor.Consolidate',
+					autoLoad : false,
+					proxy : {
+						type : 'ajax',
+						url : 'consolidateController/getConsolidatedBatchList',
+						reader : {
+							type : 'json',
+							rootProperty : ''
+						}
+					}
+				},
+				consolidateOfficeComboList : {
+					model : 'CapsPay.model.setup.Office',
+					autoLoad : false,
+					proxy : {
+						type : 'ajax',
+						url : 'officeController/getOfficeComboList',
+						reader : {
+							type : 'json',
+							rootProperty : ''
+						}
+					}
+				},
+				consolidateClientParentComboList : {
+					model : 'CapsPay.model.setup.Office',
+					autoLoad : false,
+					proxy : {
+						type : 'ajax',
+						url : 'clientController/getClientParentComboList',
+						reader : {
+							type : 'json',
+							rootProperty : ''
+						}
+					}
+				},
+				consolidateBillingPoolComboList : {
+					model : 'CapsPay.model.setup.Office',
+					autoLoad : false,
+					proxy : {
+						type : 'ajax',
+						url : 'clientController/getBillingPoolComboList',
+						reader : {
+							type : 'json',
+							rootProperty : ''
+						}
+					}
 				}
 			}
-		},
-		officeList : {
-			fields : [ {
-				name : 'type'
-			}, {
-				name : 'name'
-			} ],
-			data : [ {
-				type : 'APCheck',
-				name : 'AP Check'
-			}, {
-				type : 'EFT',
-				name : 'EFT'
-			} ]
-		},
-		clientParentList : {
-			fields : [ {
-				name : 'value'
-			}, {
-				name : 'name'
-			} ],
-			data : [ {
-				value : '2013',
-				name : '2013'
-			}, {
-				value : '2014',
-				name : '2014'
-			} ]
-		},
-		billingPoolList : {
-			fields : [ {
-				name : 'value'
-			}, {
-				name : 'name'
-			} ],
-			data : [ {
-				value : '2013',
-				name : '2013'
-			}, {
-				value : '2014',
-				name : '2014'
-			} ]
-		}
-	}
 
-});
+		});

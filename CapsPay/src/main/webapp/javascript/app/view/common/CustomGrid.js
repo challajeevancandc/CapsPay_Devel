@@ -209,7 +209,6 @@ Ext.define('CapsPay.view.common.CustomGrid', {
 			 gridToolBarItems.push(me.btnClearFilter);
 		}
 		//end of clear filter button
-		debugger;
 		if(gridToolBarItems.length != 0){
 			
 			if(me.tbar != null)
