@@ -42,7 +42,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesForm', {
 			reference : 'notesBtn'
 		}, {
 			text : 'Work Batch',
-			iconCls : 'note-icon',
+			iconCls : 'timecards-icon',
 			handler : 'onWorkBatchBtnClick',
 			reference : 'workBatchBtn'
 		}, {
