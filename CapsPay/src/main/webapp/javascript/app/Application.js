@@ -31,6 +31,8 @@ Ext.define('CapsPay.Application', {
               'CapsPay.view.common.CustomCombo',
               'CapsPay.view.common.CustomTextField',
               'CapsPay.view.common.CustomTextArea',
+              /*Header view*/
+              'CapsPay.view.header.Header',
               /*EOR detail view*/
               'CapsPay.view.adminview.eor.eormaintenance.EorMaintenanceDetail',
               'CapsPay.view.adminview.eor.glaccount.GLAccountDetail',

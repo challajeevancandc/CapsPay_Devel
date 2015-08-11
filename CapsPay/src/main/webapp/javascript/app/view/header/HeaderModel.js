@@ -3,7 +3,7 @@
  */
 Ext.define('CapsPay.view.header.HeaderModel', {
     extend: 'Ext.app.ViewModel',
-    requires:['CapsPay.model.eor.Eor'],
+    requires:['CapsPay.model.eor.Eor','CapsPay.model.client.Clients'],
     alias: 'viewmodel.headerviewmodel',
 	stores:{
 		/*Header section combo  store declaration*/

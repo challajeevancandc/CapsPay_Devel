@@ -6,7 +6,10 @@
 Ext.define('CapsPay.view.header.Header', {
 	extend : 'Ext.toolbar.Toolbar',
 	requires : [ 'Ext.toolbar.Toolbar', 'Ext.button.Button',
-			'Ext.form.field.ComboBox', 'Ext.button.Cycle' ],
+			'Ext.form.field.ComboBox', 'Ext.button.Cycle',
+			'CapsPay.view.header.HeaderController',
+			'CapsPay.view.header.HeaderModel'
+			],
 	xtype : 'app-header',
 	controller : 'headerctrl',
 	viewModel : {
