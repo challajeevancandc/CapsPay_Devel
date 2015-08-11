@@ -1,0 +1,155 @@
+/**
+ * Main's eor - EorEmployee view
+ * 
+ * @author svangara
+ */
+
+Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployee', {
+	extend : 'Ext.container.Container',
+	xtype : 'eor-eoremployee',
+	title : 'Cost Group',
+	requires : [ 'CapsPay.view.mainview.eor.eoremployee.EorEmployeeController',
+			'CapsPay.view.mainview.eor.eoremployee.EorEmployeeModel',
+			'CapsPay.view.mainview.eor.eoremployee.EorEmployeeI9',
+			'CapsPay.view.mainview.eor.eoremployee.EorEmployeeGarnishments',
+			'CapsPay.view.mainview.eor.eoremployee.EorEmployeeDeductions',
+			'CapsPay.view.mainview.eor.eoremployee.EorEmployeeDirectDeposit',
+			'CapsPay.view.mainview.eor.eoremployee.EorEmployeeClients'],
+	controller : 'eor-eoremployee-viewctrl',
+	viewModel : {
+		type : 'eor-eoremployee-viewmodel'
+	},
+	layout : {
+		type : 'border',
+		align : 'stretch',
+		pack : 'start'
+	},
+	items : [ {
+		region : 'north',
+		maxHeight :80,
+		height : '12%',
+		layout : 'vbox',
+		defaults : {
+			labelWidth : 100,
+			width : '100%'
+		},
+		bodyPadding : 10,
+		flex : 1,
+		items : [ {
+			xtype : 'fieldcontainer',
+			layout : {
+				type : 'hbox',
+				pack : 'start'
+			},
+			items : [ {
+				xtype : 'fieldcontainer',
+				layout : {
+					type : 'hbox',
+					pack : 'start'
+				},
+				items : [ {
+					xtype : 'combo',
+					valueField : 'empSearch',
+					displayField : 'empSearchParam',
+					reference : 'empSearchCmb',
+					value : 'idEmployee',
+					queryMode : 'local',
+					forceSelection : true,
+					listConfig : {
+						minWidth : 300
+					},
+					bind : {
+						store : '{empSearchComboList}'
+					},
+					name : '',
+					listeners : {
+						select : 'onEmpSearchComboSelect'
+					}
+				}, {
+					// width : 100,
+					xtype : 'textfield',
+					margin : '0 0 0 10',
+					reference : 'ssnTxt',
+					hidden : true,
+					width : '100%',
+					maxWidth : 100,
+					name : '',
+					plugins : [ new CapsPay.util.InputTextMask('999-99-9999') ]
+				}, {
+					xtype : 'textfield',
+					margin : '0 0 0 10',
+					reference : 'employeeTxt',
+					width : '100%',
+					maxWidth : 100,
+					name : ''
+				}, {
+					xtype : 'textfield',
+					margin : '0 0 0 10',
+					reference : 'employeeTxt1',
+					hidden : true,
+					width : '100%',
+					maxWidth : 100,
+					name : ''
+				},{
+					xtype : 'button',
+					text : 'Submit',
+					margin : '0 0 0 10',
+					listeners : {
+						click : 'onSubmitBtnClick'
+					}
+				} ]
+			}, {
+				xtype : 'fieldcontainer',
+				margin : '0 0 0 20',
+				layout : 'vbox',
+				defaults : {
+					// labelWidth : 100,
+					xtype : 'combo'
+				},
+				items : [ {
+					xtype : 'displayfield',
+					fieldLabel : 'Current Employee',
+					labelWidth : 130,
+					name : ''
+				// labelStyle : 'visibility:hidden;'
+				}, {
+					xtype : 'displayfield',
+					fieldLabel : 'Current Corporation',
+					labelWidth : 130,
+					margin : '-10 0 0 0',
+					name : ''
+				// labelStyle : 'visibility:hidden;'
+				} ]
+			} ]
+		}
+
+		]
+	}, {
+		xtype : 'tabpanel',
+		region : 'center',
+		items : [ {
+			xtype : 'eoremployee-i9',
+			title : 'I9'
+		}, {
+			xtype : 'eoremployee-garnishments',
+			title : 'Garnishments'
+		},{
+			xtype : 'eoremployee-deductions',
+			title : 'Deductions'
+		},{
+			xtype : 'eoremployee-directdeposit',
+			title : 'Direct Deposit'
+		},{
+			xtype : 'eoremployee-clients',
+			title : 'Clients'
+		}]
+	}
+
+	],
+
+// listeners:{
+// afterrender : 'onCostGroupViewRender'
+// }
+}
+
+);
