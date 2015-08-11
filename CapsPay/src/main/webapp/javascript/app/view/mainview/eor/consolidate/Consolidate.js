@@ -37,7 +37,7 @@ Ext.define('CapsPay.view.mainview.eor.consolidate.Consolidate', {
 			bodyPadding : 5,
 			dock : 'top',
 			layout : 'column',
-			reference : 'panelSearch',
+			reference : 'panelConsolidateSearch',
 			bodyStyle : 'background:none !important;',
 			defaults : {
 				margin : '0 0 0 10',

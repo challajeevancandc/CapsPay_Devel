@@ -14,8 +14,7 @@ Ext.define('CapsPay.view.adminview.security.users.UserDetailController', {
 	alias : 'controller.security-userdetail-viewctrl',
 
 	onClientChecked : function(checkbox, newValue, oldValue, eOpts) {
-		debugger;
-		var clientCmb = Ext.ComponentQuery.query('#clientCmbId')[0];
+		var clientCmb = Ext.ComponentQuery.query('#cmbHeaderClientListId')[0];
 		if (newValue) {
 			this.lookupReference('refClient').setValue(clientCmb.getRawValue());
 		} else {

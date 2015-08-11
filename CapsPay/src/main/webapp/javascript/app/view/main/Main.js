@@ -16,7 +16,6 @@ Ext.define('CapsPay.view.main.Main',
 			requires : [ 'CapsPay.view.main.MainController',
 					'CapsPay.view.main.MainModel',
 					'CapsPay.view.header.Header',
-					'CapsPay.view.header.MainHeader',
 					'CapsPay.util.TabCloseMenu',
 					'CapsPay.view.navigation.NavPanel' ],
 
@@ -32,7 +31,7 @@ Ext.define('CapsPay.view.main.Main',
 				type : 'border'
 			},
 			dockedItems:[{
-				xtype:'app-mainheader',
+				xtype:'app-header',
 				dock:'top'
 			}],
 

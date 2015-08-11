@@ -13,8 +13,7 @@ Ext.define('CapsPay.view.adminview.setup.contractworklocations.ContractWorkLocat
 			'Ext.grid.filters.Filters',
 			'CapsPay.view.adminview.setup.contractworklocations.ContractWorkLocationDetailController',
 			'CapsPay.view.adminview.setup.contractworklocations.ContractWorkLocationDetailModel',
-			'CapsPay.view.adminview.setup.contractworklocations.ContractWorkLocationForm',
-			'CapsPay.view.common.CustomComboGrid' ],
+			'CapsPay.view.adminview.setup.contractworklocations.ContractWorkLocationForm' ],
 	controller : 'setup-contractworklocationsdetail-viewctrl',
 	viewModel : {
 		type : 'setup-contractworklocationsdetail-viewmodel'

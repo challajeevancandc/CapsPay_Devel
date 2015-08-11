@@ -123,22 +123,22 @@ Ext.define('CapsPay.view.mainview.eor.consolidate.ConsolidateController',
 					},
 					fetchConsolidateList : function() {
 						var me = this;
-						var idEor = Ext.ComponentQuery.query('#eorListCmb')[0]
+						var idEor = Ext.ComponentQuery.query('#cmbHeaderEorListId')[0]
 								.getValue();
 						var idOffice = me.lookupReference('cmbInvoiceOffice')
 								.getValue();
 						var idClient = Ext.ComponentQuery
-								.query('#cmbHeaderClientList')[0].getValue();
+								.query('#cmbHeaderClientListId')[0].getValue();
 						var isAllClients = me.lookupReference('cbAllClients')
 								.getValue();
 						var idProject = Ext.ComponentQuery
-								.query('#cmbHeaderProjectList')[0].getValue();
+								.query('#cmbHeaderProjectListId')[0].getValue();
 						var isAllProjects = me.lookupReference('cbAllProjects')
 								.getValue();
 						if (idEor > 0 && idOffice > 0
 								&& (idClient > 0 || isAllClients)
 								&& (idProject > 0 || isAllProjects)) {
-							var fieldValues = me.lookupReference('panelSearch')
+							var fieldValues = me.lookupReference('panelConsolidateSearch')
 									.getValues();
 							var consolidateBatchListStore = me.getViewModel()
 									.getStore('consolidateBatchList');

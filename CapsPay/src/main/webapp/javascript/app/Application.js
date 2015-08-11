@@ -26,7 +26,6 @@ Ext.define('CapsPay.Application', {
               'CapsPay.util.InputTextMask',
               /*Common views*/
               'CapsPay.view.common.CustomNumberField',
-              'CapsPay.view.common.CustomComboGrid',
               'CapsPay.view.common.CustomForm',
               'CapsPay.view.common.CustomGrid',
               'CapsPay.view.common.CustomCombo',

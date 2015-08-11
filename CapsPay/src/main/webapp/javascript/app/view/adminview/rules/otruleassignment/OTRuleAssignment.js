@@ -11,8 +11,7 @@ Ext.define('CapsPay.view.adminview.rules.otruleassignment.OTRuleAssignment', {
 	requires : [ 'Ext.container.Container',
 			'CapsPay.view.adminview.rules.otruleassignment.OTRuleAssignmentController',
 			'CapsPay.view.adminview.rules.otruleassignment.OTRuleAssignmentModel',
-			'CapsPay.view.adminview.rules.otruleassignment.OTRuleAssignmentForm',
-			'CapsPay.view.common.CustomComboGrid' ],
+			'CapsPay.view.adminview.rules.otruleassignment.OTRuleAssignmentForm' ],
 	controller : 'rules-otruleassignment-viewctrl',
 	viewModel : {
 		type : 'rules-otruleassignment-viewmodel'

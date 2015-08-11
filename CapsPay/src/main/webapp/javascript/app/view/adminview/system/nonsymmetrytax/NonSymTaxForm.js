@@ -105,8 +105,7 @@ Ext.define('CapsPay.view.adminview.system.nonsymmetrytax.NonSymTaxForm', {
 				labelWidth : 130,
 				displayField : 'corpCode',
 				queryMode : 'local',
-				itemId : 'eorListCmbId',
-				reference : 'eorListCmb',
+				reference : 'cmbEorList',
 				bind : {
 					store : '{eorList}'
 				}

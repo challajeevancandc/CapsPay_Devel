@@ -16,7 +16,7 @@ Ext.define('CapsPay.view.adminview.setup.costgroupdetails.CostGroupDetailsContro
 
 	// For cost group combo store
 	onCostGroupViewRender : function() {
-		var eorCmb = Ext.ComponentQuery.query('#eorListCmbId')[0];
+		var eorCmb = Ext.ComponentQuery.query('#cmbHeaderEorListId')[0];
 		var store = this.getStore('costGroupList');
 		// load cost group combo based on eor selection header combo
 		Helper.getStoreRecordsBasedUponId(store, eorCmb);
@@ -24,7 +24,7 @@ Ext.define('CapsPay.view.adminview.setup.costgroupdetails.CostGroupDetailsContro
 	// For category type combo store
 	onCategoryTypeViewRender : function() {
 		debugger;
-		var eorCmb = Ext.ComponentQuery.query('#eorListCmbId')[0];
+		var eorCmb = Ext.ComponentQuery.query('#cmbHeaderEorListId')[0];
 		var store = this.getStore('categoryList');
 		// load cost group combo based on eor selection header combo
 		Helper.getStoreRecordsBasedUponId(store, eorCmb);
@@ -32,7 +32,7 @@ Ext.define('CapsPay.view.adminview.setup.costgroupdetails.CostGroupDetailsContro
 	// For Overhead type combo store
 	onOverheadTypeViewRender : function() {
 		debugger;
-		var eorCmb = Ext.ComponentQuery.query('#eorListCmbId')[0];
+		var eorCmb = Ext.ComponentQuery.query('#cmbHeaderEorListId')[0];
 		var store = this.getStore('overheadTypeList');
 		// load cost group combo based on eor selection header combo
 		Helper.getStoreRecordsBasedUponId(store, eorCmb);

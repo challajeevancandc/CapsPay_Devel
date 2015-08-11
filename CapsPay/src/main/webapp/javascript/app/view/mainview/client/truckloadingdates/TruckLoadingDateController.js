@@ -16,7 +16,7 @@ Ext.define('CapsPay.view.mainview.client.truckloadingdates.TruckLoadingDateContr
 
 					// For year combo store
 					populateYearCombo : function() {
-						var eorCmb = Ext.ComponentQuery.query('#eorListCmbId')[0];
+						var eorCmb = Ext.ComponentQuery.query('#cmbHeaderEorListId')[0];
 						var store = this.getStore('yearList');
 						// load year combo
 						Helper.getStoreRecordsBasedUponId(store, eorCmb);
@@ -25,7 +25,7 @@ Ext.define('CapsPay.view.mainview.client.truckloadingdates.TruckLoadingDateContr
 					onYearSelect : function(cmb, rec, eOpts) {
 						// reload eor sui list based upon year
 						var store = this.getStore('truckLoadingDateList');
-						var eorCmb = Ext.ComponentQuery.query('#eorListCmbId')[0];
+						var eorCmb = Ext.ComponentQuery.query('#cmbHeaderEorListId')[0];
 						if (eorCmb) {
 							store.getProxy().setExtraParams({
 								'ideor' : eorCmb.getValue(),

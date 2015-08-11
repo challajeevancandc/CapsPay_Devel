@@ -5,8 +5,7 @@ Ext.define('CapsPay.view.adminview.rules.mpruleassignment.MPRuleAssignment', {
 	requires : [ 'Ext.container.Container',
 			'CapsPay.view.adminview.rules.mpruleassignment.MPRuleAssignmentController',
 			'CapsPay.view.adminview.rules.mpruleassignment.MPRuleAssignmentModel',
-			'CapsPay.view.adminview.rules.mpruleassignment.MPRuleAssignmentForm',
-			'CapsPay.view.common.CustomComboGrid' ],
+			'CapsPay.view.adminview.rules.mpruleassignment.MPRuleAssignmentForm' ],
 	controller : 'rules-mpruleassignment-viewctrl',
 	viewModel : {
 		type : 'rules-mpruleassignment-viewmodel'

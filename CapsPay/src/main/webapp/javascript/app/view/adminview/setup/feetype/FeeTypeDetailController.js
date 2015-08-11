@@ -15,7 +15,7 @@ Ext.define('CapsPay.view.adminview.setup.feetype.FeeTypeDetailController', {
 	
 	onOverheadTypeViewRender : function() {
 		debugger;
-		var eorCmb = Ext.ComponentQuery.query('#eorListCmbId')[0];
+		var eorCmb = Ext.ComponentQuery.query('#cmbHeaderEorListId')[0];
 		var store = this.getStore('overheadTypeList');
 		// load cost group combo based on eor selection header combo
 		Helper.getStoreRecordsBasedUponId(store, eorCmb);
