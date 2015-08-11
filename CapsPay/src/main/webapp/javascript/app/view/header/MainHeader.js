@@ -6,8 +6,7 @@
 Ext.define('CapsPay.view.header.MainHeader', {
 	extend : 'Ext.toolbar.Toolbar',
 	requires : [ 'Ext.toolbar.Toolbar', 'Ext.button.Button',
-			'Ext.form.field.ComboBox', 'Ext.button.Cycle',
-			'CapsPay.view.header.TopHeader', 'CapsPay.view.header.Header' ],
+			'Ext.form.field.ComboBox', 'Ext.button.Cycle' ],
 	xtype : 'app-mainheader',
 	controller : 'headerctrl',
 	viewModel : {
@@ -26,7 +25,7 @@ Ext.define('CapsPay.view.header.MainHeader', {
 		items : [ {
 			xtype : 'image',
 			width : 150,
-			src : '../CapsPay/resources/images/logo.png'
+			src : Helper.getAppLogo()
 		} ]
 
 	}, {
@@ -87,8 +86,8 @@ Ext.define('CapsPay.view.header.MainHeader', {
 				flex : 1,
 				displayField : 'corpCode',
 				queryMode : 'local',
-				itemId : 'eorListCmbId',
-				reference : 'eorListCmb',
+				itemId : 'cmbHeaderEorListId',
+				reference : 'cmbHeaderEorList',
 				bind : {
 					store : '{eorList}'
 				},
@@ -104,7 +103,8 @@ Ext.define('CapsPay.view.header.MainHeader', {
 				displayField : 'clientName',
 				queryMode : 'local',
 				forceSelection : true,
-				itemId : 'clientCmbId',
+				itemId : 'cmbHeaderClientListId',
+				reference : 'cmbHeaderClientList',
 				bind : {
 					store : '{clientComboList}'
 				},
@@ -119,6 +119,8 @@ Ext.define('CapsPay.view.header.MainHeader', {
 				flex : 1.5,
 				displayField : 'name',
 				queryMode : 'local',
+				itemId : 'cmbHeaderProjectListId',
+				reference : 'cmbHeaderProjectList',
 				bind : {
 					store : '{projectList}'
 				},
@@ -143,6 +145,8 @@ Ext.define('CapsPay.view.header.MainHeader', {
 				flex : 1.5,
 				displayField : 'value',
 				queryMode : 'local',
+				itemId : 'cmbHeaderBatchListId',
+				reference : 'cmbHeaderBatchList',
 				bind : {
 					store : '{batchList}'
 				},
