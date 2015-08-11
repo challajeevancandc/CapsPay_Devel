@@ -10,5 +10,5 @@ public interface OfficeDao {
 
 	Office saveOrUpdateOffice(Office office);
 	
-	List<Object[]> getOfficeComboList(String filterParam);
+	List<Object[]> getOfficeComboList(Integer isVirtualOffice);
 }

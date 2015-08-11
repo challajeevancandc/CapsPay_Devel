@@ -5,6 +5,7 @@ import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.List;
 
+import org.hibernate.Criteria;
 import org.hibernate.Session;
 import org.hibernate.SessionFactory;
 import org.hibernate.criterion.Order;
@@ -79,11 +80,26 @@ public class OfficeDaoImpl implements OfficeDao {
 
 	@Override
 	@SuppressWarnings("unchecked")
-	public List<Object[]> getOfficeComboList(String filterParam) {
+	public List<Object[]> getOfficeComboList(Integer isVirtualOffice) {
 		ArrayList<Object[]> officeArray = new ArrayList<Object[]>();
 		logger.info("OfficeDaoImpl -> getOfficeComboList");
 		try {
-			List<Object[]> officeList = this.sessionFactory
+			Criteria criteria=this.sessionFactory
+			.getCurrentSession()
+			.createCriteria(Office.class);
+			criteria.setProjection(
+					Projections.projectionList()
+					.add(Projections.property("id"))
+					.add(Projections.property("officeName"))
+					.add(Projections.property("officeAbrev"))
+					.add(Projections.property("virtualOffice"))).add(Restrictions.ne("deleted", 1));
+				if(isVirtualOffice != null){
+					criteria.add(Restrictions.eq("virtualOffice", isVirtualOffice));
+				}
+				List<Object[]> officeList = criteria.addOrder(Order.asc("officeAbrev")).list();
+				
+			
+		/*	List<Object[]> officeList = this.sessionFactory
 					.getCurrentSession()
 					.createCriteria(Office.class)
 					.setProjection(
@@ -94,7 +110,7 @@ public class OfficeDaoImpl implements OfficeDao {
 									.add(Projections.property("virtualOffice")))
 					.add(Restrictions.ne("deleted", 1))
 					.add(Restrictions.eq("virtualOffice", 0))
-					.addOrder(Order.asc("officeAbrev")).list();
+					.addOrder(Order.asc("officeAbrev")).list();*/
 			Iterator<Object[]> it = officeList.iterator();
 			while (it.hasNext()) {
 				Object[] officeObj = (Object[]) it.next();

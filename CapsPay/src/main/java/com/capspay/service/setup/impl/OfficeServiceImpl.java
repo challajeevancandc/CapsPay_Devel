@@ -59,8 +59,8 @@ public class OfficeServiceImpl implements OfficeService {
 	}
 	
 	@Override
-	public List<OfficeComboDto> getOfficeComboList(String filterParam) {
-		List<Object[]> officeList = officeDao.getOfficeComboList(filterParam);
+	public List<OfficeComboDto> getOfficeComboList(Integer isVirtualOffice) {
+		List<Object[]> officeList = officeDao.getOfficeComboList(isVirtualOffice);
 		logger.info("OfficeServiceImpl -> getOfficeComboList");
 		List<OfficeComboDto> officeComboDtoList = new ArrayList<OfficeComboDto>();
 		for (Object[] office : officeList) {

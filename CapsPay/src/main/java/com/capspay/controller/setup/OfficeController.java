@@ -67,10 +67,10 @@ public class OfficeController {
 
 	@RequestMapping(value = "/officeController/getOfficeComboList", method = RequestMethod.GET)
 	public @ResponseBody
-	List<OfficeComboDto> getOfficeComboList(String filterParam) {
+	List<OfficeComboDto> getOfficeComboList(Integer isVirtualOffice) {
 		logger.info("OfficeController -> getOfficeComboList");
 		List<OfficeComboDto> officeComboDtoList = this.officeService
-				.getOfficeComboList(filterParam);
+				.getOfficeComboList(isVirtualOffice);
 		return officeComboDtoList;
 	}
 

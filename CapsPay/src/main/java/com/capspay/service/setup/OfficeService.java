@@ -11,5 +11,5 @@ public interface OfficeService {
 
 	OfficeDto saveOrUpdateOffice(OfficeDto officeDto);
 	
-	List<OfficeComboDto> getOfficeComboList(String filterParam);
+	List<OfficeComboDto> getOfficeComboList(Integer isVirtualOffice);
 }
