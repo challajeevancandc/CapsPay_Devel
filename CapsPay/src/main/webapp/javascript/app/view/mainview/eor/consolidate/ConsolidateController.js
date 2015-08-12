@@ -99,9 +99,10 @@ Ext.define('CapsPay.view.mainview.eor.consolidate.ConsolidateController',
 						var status = "";
 						if (value != null && value != undefined
 								&& this.isOpen(value)) {
-							if (record.get('note') != null
-									&& record.get('note') != undefined
-									&& record.get('note').length > 0) {
+							var note =  record.get('note');
+							if (note != null
+									&& note != undefined
+									&& note.length > 0) {
 								notes = " *";
 							}
 						}

@@ -234,3 +234,27 @@ img.logoImg {
 	min-height:15px !important;
 	font:normal 10px/10px helvetica,arial,verdana,sans-serif !important;
 }
+
+.bw-grid-open .x-grid-cell {
+	text-transform:uppercase; color:blue;
+}
+
+.bw-grid-cp .x-grid-cell {
+	text-transform:uppercase; color:black;
+}
+
+.bw-grid-cpoh .x-grid-cell {
+	text-transform:uppercase; color:BlueViolet;
+}
+
+.bw-grid-adjustment .x-grid-cell {
+	text-transform:uppercase; color:orange;
+}
+
+.bw-grid-adjustment-cp .x-grid-cell {
+	text-transform:uppercase; color:red;
+}
+
+.bw-grid-adjustment-cpoh .x-grid-cell {
+	text-transform:uppercase; color:BlueViolet;
+}

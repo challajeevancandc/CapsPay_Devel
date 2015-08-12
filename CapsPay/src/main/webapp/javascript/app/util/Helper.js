@@ -33,60 +33,77 @@ Ext.define('CapsPay.util.Helper', {
 		defaultPageSize : 20,
 		appLogo : '../CapsPay/resources/images/logo.png',
 		//for external client settings
-		isClientUser : false,
-		//permission level settings
-		isReadWritePermission : true
+		isClientUser : false
 	},
 	constructor : function(config) {
 		this.initConfig(config);
 
 	},
-	removeFilters:function(gridObj) {
-			var len = gridObj.getColumns().length;
-			var columns = gridObj.getColumns();
-			// To remove the text from filter
-			for (var i = 0; i < len; i++) {
-				var filter = columns[i].filter;
-				if (columns[i].xtype != 'rownumberer'
-						&& filter.inputItem != undefined) {
-
-					if (filter.type == 'int'
-							|| filter.type == 'float') {
-						filter.filter.setValue({
-							eq : null,
-							lt : null,
-							gt : null
-						});
-					} else if (filter.type == 'date') {
-						filter.filter.setValue({
-							on : null,
-							after : null,
-							before : null
-						});
-					} else if (filter.type == 'boolean'
-							&& filter.dataIndex == 'IsActive'
-							&& filter.defaultValue) {
-						filter.filter.setValue(true);
-					} else {
-						filter.filter.setValue("");
-					}
-
+	// function to check whether user has permission or not
+	isUserAuthorized : function(menuName, delimiter) {
+		/*if (loginData.isMasterAdmin()) {
+			//Admin role is authorized for everything
+			return true;
+		} else {
+			//check through the list of secureables for this user
+			Set<String> secured = loginData.getAuths();
+			for(String securable : secured){
+				int domain = (delimiter==null||delimiter.isEmpty())?-1:securable.lastIndexOf(delimiter);
+				if(domain==-1){
+					if(menuName.equals(securable)) return true;
+				}else{
+					if(menuName.equals(securable.substring(0,domain))) return true;
 				}
 			}
-			// To remove the all filters
-			gridObj.clearFilters(true);
-		},
+		}
+		return false;*/
+
+		return false;
+	},
+	removeFilters : function(gridObj) {
+		var len = gridObj.getColumns().length;
+		var columns = gridObj.getColumns();
+		// To remove the text from filter
+		for (var i = 0; i < len; i++) {
+			var filter = columns[i].filter;
+			if (columns[i].xtype != 'rownumberer'
+					&& filter.inputItem != undefined) {
+
+				if (filter.type == 'int' || filter.type == 'float') {
+					filter.filter.setValue({
+						eq : null,
+						lt : null,
+						gt : null
+					});
+				} else if (filter.type == 'date') {
+					filter.filter.setValue({
+						on : null,
+						after : null,
+						before : null
+					});
+				} else if (filter.type == 'boolean'
+						&& filter.dataIndex == 'IsActive'
+						&& filter.defaultValue) {
+					filter.filter.setValue(true);
+				} else {
+					filter.filter.setValue("");
+				}
+
+			}
+		}
+		// To remove the all filters
+		gridObj.clearFilters(true);
+	},
 	//Common Function to Show Screen if not openend as tab item
-	showScreen : function(nodeText, titleText, icon,xtypeofview,viewController) { 
-		var nodeText = nodeText
-		.replace(/ /g, '').replace('/', '');
+	showScreen : function(nodeText, titleText, icon, xtypeofview,
+			viewController) {
+		var nodeText = nodeText.replace(/ /g, '').replace('/', '');
 		var hash = '!' + (nodeText || 'home');
 		var itemSelector = '#' + nodeText;
 		//Get Tabpanel Object
-		var tabPanel=Ext.ComponentQuery.query('#centerTabPanelItemId')[0];
+		var tabPanel = Ext.ComponentQuery.query('#centerTabPanelItemId')[0];
 		//Check timecards screen open or not if not open then open
-		if (Ext.ComponentQuery.query(itemSelector,
-				tabPanel)[0] != undefined) {
+		if (Ext.ComponentQuery.query(itemSelector, tabPanel)[0] != undefined) {
 			// updating the url for routing
 			viewController.redirectTo(hash);
 		} else {
@@ -102,6 +119,31 @@ Ext.define('CapsPay.util.Helper', {
 			viewController.redirectTo(hash);
 		}
 	},
+
+	// this would be used to get the dynamic store object and assign that dynamic store to some view like (popup gtn msges) 
+	getStoreObject : function(url, modelName, extraParamsObj, isAutoLoad) {
+		if (extraParamsObj === undefined || extraParamsObj === null) {
+			extraParamsObj = '';
+		}
+		if (isAutoLoad === undefined || isAutoLoad === null) {
+			isAutoLoad = false;
+		}
+		return Ext.create('Ext.data.Store', {
+			autoDestroy : true,
+			model : modelName,
+			autoLoad : isAutoLoad,
+			proxy : {
+				type : 'ajax',
+				extraParams : extraParamsObj,
+				url : url,
+				reader : {
+					type : 'json',
+					rootProperty : ''
+				}
+			}
+		});
+	},
+
 	//common function to reload the grid after selection of combo value for example based upon contracts - load data in grid
 	getStoreRecordsBasedUponId : function(store, cmb) {
 		var val = cmb.getValue();
