@@ -11,6 +11,7 @@ import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.capspay.dto.combo.DeductionClassComboDto;
+import com.capspay.dto.combo.EmployeeTypeComboDto;
 import com.capspay.dto.common.CountryDto;
 import com.capspay.dto.common.StateDto;
 import com.capspay.service.common.CommonService;
@@ -136,6 +137,22 @@ public class CommonController {
 		List<DeductionClassComboDto> deductionClassComboDtoList = this.commonService
 				.getDeductionClassList(filterParam);
 		return deductionClassComboDtoList;
+	}
+	
+	/**
+	 * this return all EmployeeType
+	 * 
+	 * @author svangara
+	 * @return
+	 */
+
+	@RequestMapping(value = "/commonController/getEmployeeTypeComboList", method = RequestMethod.GET)
+	public @ResponseBody
+	List<EmployeeTypeComboDto> getEmployeeTypeComboList(String filterParam) {
+		logger.info("CommonController -> getEmployeeTypeComboList");
+		List<EmployeeTypeComboDto> employeeTypeComboDtoList = this.commonService
+				.getEmployeeTypeComboList(filterParam);
+		return employeeTypeComboDtoList;
 	}
 
 	public void setCommonService(CommonService commonService) {

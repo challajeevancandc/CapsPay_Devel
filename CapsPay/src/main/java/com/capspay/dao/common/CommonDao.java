@@ -9,4 +9,6 @@ public interface CommonDao {
 	List<Object[]> getStateList(String filterParam);
 
 	List<Object[]> getDeductionClassList(String filterParam);
+	
+	List<Object[]> getEmployeeTypeComboList(String filterParam);
 }
