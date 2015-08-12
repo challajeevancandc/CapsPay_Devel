@@ -213,16 +213,17 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeGarnishments', {
 				},{
 					xtype : 'combo',
 					fieldLabel : 'Pay Cycle',
-					valueField : 'id',
-					displayField : 'value',
+					valueField : 'idPay',
+					displayField : 'valuePay',
 					queryMode : 'local',
 					forceSelection : true,
 					anchor : '30%',
 					maxWidth : 300,
 //					margin : '5 0 0 0',
-//					bind : {
-//						store : '{garnishmentTypeList}'
-//					},
+					bind : {
+						store : '{garnishmentPayCycleList}'
+					},
+					value : 'W',
 					name : 'payCycle'
 				},{
 					xtype : 'numberfield',
@@ -235,16 +236,16 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeGarnishments', {
 				},{
 					xtype : 'combo',
 					fieldLabel : 'Filing Status',
-					valueField : 'id',
-					displayField : 'value',
+					valueField : 'filingStatus',
+					displayField : 'filingStatusDesc',
 					queryMode : 'local',
 					forceSelection : true,
 					anchor : '30%',
 					maxWidth : 300,
 //					margin : '5 0 0 0',
-//					bind : {
-//						store : '{garnishmentTypeList}'
-//					},
+					bind : {
+						store : '{filingStatusList}'
+					},
 					name : 'filingStatus'
 				},{
 					xtype : 'datefield',
@@ -318,6 +319,9 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeGarnishments', {
 					bind : {
 						store : '{garnishmentInactiveReasonList}',
 						disabled : '{rfIRSActive.checked}'
+					},
+					listConfig : {
+						 minWidth : 200
 					},
 					name : 'inactiveReason'
 				},{
@@ -440,16 +444,19 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeGarnishments', {
 				},{
 					xtype : 'combo',
 					fieldLabel : 'State',
-					valueField : 'id',
-					displayField : 'value',
+					valueField : 'state',
+					displayField : 'name',
 					queryMode : 'local',
 					forceSelection : true,
 					anchor : '30%',
 					maxWidth : 300,
 //					margin : '5 0 0 0',
-//					bind : {
-//						store : '{stateList}'
-//					},
+					bind : {
+						store : '{stateList}'
+					},
+					listConfig : {
+						 minWidth : 200
+					},
 					name : 'state'
 				},{
 					xtype : 'customtextfield',
@@ -468,16 +475,17 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeGarnishments', {
 				},{
 					xtype : 'combo',
 					fieldLabel : 'Pay Cycle',
-					valueField : 'id',
-					displayField : 'value',
+					valueField : 'idPay',
+					displayField : 'valuePay',
 					queryMode : 'local',
 					forceSelection : true,
 					anchor : '30%',
 					maxWidth : 300,
 //					margin : '5 0 0 0',
-//					bind : {
-//						store : '{garnishmentTypeList}'
-//					},
+					bind : {
+						store : '{garnishmentPayCycleList}'
+					},
+					value : 'W',
 					name : 'payCycle'
 				},{
 					xtype : 'customnumberfield',
@@ -574,6 +582,9 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeGarnishments', {
 					bind : {
 						store : '{garnishmentInactiveReasonList}',
 						disabled : '{rfChildSupportActive.checked}'
+					},
+					listConfig : {
+						 minWidth : 200
 					},
 					name : 'inactiveReason'
 				},{
@@ -772,6 +783,9 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeGarnishments', {
 						store : '{garnishmentInactiveReasonList}',
 						disabled : '{rfBankruptcyActive.checked}'
 					},
+					listConfig : {
+						 minWidth : 200
+					},
 					name : 'inactiveReason'
 				},{
 					xtype : 'datefield',
@@ -882,16 +896,17 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeGarnishments', {
 				},{
 					xtype : 'combo',
 					fieldLabel : 'Pay Cycle',
-					valueField : 'id',
-					displayField : 'value',
+					valueField : 'idPay',
+					displayField : 'valuePay',
 					queryMode : 'local',
 					forceSelection : true,
 					anchor : '30%',
 					maxWidth : 300,
 //					margin : '5 0 0 0',
-//					bind : {
-//						store : '{garnishmentTypeList}'
-//					},
+					bind : {
+						store : '{garnishmentPayCycleList}'
+					},
+					value : 'W',
 					name : 'payCycle'
 				},{
 					xtype : 'customnumberfield',
@@ -959,16 +974,19 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeGarnishments', {
 				items : [{
 					xtype : 'combo',
 					fieldLabel : 'State',
-					valueField : 'id',
+					valueField : 'state',
 					displayField : 'value',
-					queryMode : 'local',
+					queryMode : 'name',
 					forceSelection : true,
 					anchor : '30%',
 					maxWidth : 300,
 					margin : '0 0 0 10',
-//					bind : {
-//						store : '{stateList}'
-//					},
+					bind : {
+						store : '{stateList}'
+					},
+					listConfig : {
+						 minWidth : 200
+					},
 					name : 'state'
 				},{
 					xtype : 'customtextfield',
@@ -990,6 +1008,9 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeGarnishments', {
 					bind : {
 						store : '{garnishmentInactiveReasonList}',
 						disabled : '{rfStateActive.checked}'
+					},
+					listConfig : {
+						 minWidth : 200
 					},
 					name : 'inactiveReason'
 				},{
@@ -1113,16 +1134,17 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeGarnishments', {
 				},{
 					xtype : 'combo',
 					fieldLabel : 'Pay Cycle',
-					valueField : 'id',
-					displayField : 'value',
+					valueField : 'idPay',
+					displayField : 'valuePay',
 					queryMode : 'local',
 					forceSelection : true,
 					anchor : '30%',
 					maxWidth : 300,
 //					margin : '5 0 0 0',
-//					bind : {
-//						store : '{garnishmentTypeList}'
-//					},
+					bind : {
+						store : '{garnishmentPayCycleList}'
+					},
+					value : 'W',
 					name : 'payCycle'
 				},{
 					xtype : 'customnumberfield',
@@ -1207,6 +1229,9 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeGarnishments', {
 					bind : {
 						store : '{garnishmentInactiveReasonList}',
 						disabled : '{rfOtherActive.checked}'
+					},
+					listConfig : {
+						 minWidth : 200
 					},
 					name : 'inactiveReason'
 				},{
@@ -1466,16 +1491,19 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeGarnishments', {
 				},{
 					xtype : 'combo',
 					fieldLabel : 'State',
-					valueField : 'id',
-					displayField : 'value',
+					valueField : 'state',
+					displayField : 'name',
 					queryMode : 'local',
 					forceSelection : true,
 					anchor : '30%',
 					maxWidth : 300,
 //					margin : '5 0 0 0',
-//					bind : {
-//						store : '{stateList}'
-//					},
+					bind : {
+						store : '{stateList}'
+					},
+					listConfig : {
+						 minWidth : 200
+					},
 					name : 'state'
 				},{
 					xtype : 'customtextfield',
@@ -1494,16 +1522,17 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeGarnishments', {
 				},{
 					xtype : 'combo',
 					fieldLabel : 'Pay Cycle',
-					valueField : 'id',
-					displayField : 'value',
+					valueField : 'idPay',
+					displayField : 'valuePay',
 					queryMode : 'local',
 					forceSelection : true,
 					anchor : '30%',
 					maxWidth : 300,
 //					margin : '5 0 0 0',
-//					bind : {
-//						store : '{garnishmentTypeList}'
-//					},
+					bind : {
+						store : '{garnishmentPayCycleList}'
+					},
+					value : 'W',
 					name : 'payCycle'
 				},{
 					xtype : 'customnumberfield',
@@ -1600,6 +1629,9 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeGarnishments', {
 					bind : {
 						store : '{garnishmentInactiveReasonList}',
 						disabled : '{rfSpousalSupportActive.checked}'
+					},
+					listConfig : {
+						 minWidth : 200
 					},
 					name : 'inactiveReason'
 				},{

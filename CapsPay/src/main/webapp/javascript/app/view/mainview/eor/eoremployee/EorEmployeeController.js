@@ -12,11 +12,17 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 	 * respective button click
 	 */
 	mixins : [ 'CapsPay.util.CommonToolbarFunction' ],
-	requires : ['CapsPay.view.mainview.eor.eoremployee.VendorSearchWin'],
+	requires : ['CapsPay.view.mainview.eor.eoremployee.VendorSearchWin',
+	            'CapsPay.view.mainview.eor.eoremployee.AgentSearchWin'],
 	
 	onFindVendorBtnClick : function(btn){
     	//open tax type search window
     	Ext.create('CapsPay.view.mainview.eor.eoremployee.VendorSearchWin');
+    },
+    
+    onFindAgentBtnClick : function(btn){
+    	//open tax type search window
+    	Ext.create('CapsPay.view.mainview.eor.eoremployee.AgentSearchWin');
     },
     
 	onEmpSearchComboSelect : function(cmb, record, eOpts) {

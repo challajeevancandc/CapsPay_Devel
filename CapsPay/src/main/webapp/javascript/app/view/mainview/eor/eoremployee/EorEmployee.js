@@ -10,11 +10,13 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployee', {
 	title : 'Cost Group',
 	requires : [ 'CapsPay.view.mainview.eor.eoremployee.EorEmployeeController',
 			'CapsPay.view.mainview.eor.eoremployee.EorEmployeeModel',
+			'CapsPay.view.mainview.eor.eoremployee.EorEmployeeData',
 			'CapsPay.view.mainview.eor.eoremployee.EorEmployeeI9',
+			'CapsPay.view.mainview.eor.eoremployee.EorEmployeeCorporation',
 			'CapsPay.view.mainview.eor.eoremployee.EorEmployeeGarnishments',
 			'CapsPay.view.mainview.eor.eoremployee.EorEmployeeDeductions',
 			'CapsPay.view.mainview.eor.eoremployee.EorEmployeeDirectDeposit',
-			'CapsPay.view.mainview.eor.eoremployee.EorEmployeeClients'],
+			'CapsPay.view.mainview.eor.eoremployee.EorEmployeeClients' ],
 	controller : 'eor-eoremployee-viewctrl',
 	viewModel : {
 		type : 'eor-eoremployee-viewmodel'
@@ -26,7 +28,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployee', {
 	},
 	items : [ {
 		region : 'north',
-		maxHeight :80,
+		maxHeight : 80,
 		height : '12%',
 		layout : 'vbox',
 		defaults : {
@@ -90,7 +92,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployee', {
 					width : '100%',
 					maxWidth : 100,
 					name : ''
-				},{
+				}, {
 					xtype : 'button',
 					text : 'Submit',
 					margin : '0 0 0 10',
@@ -121,31 +123,62 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployee', {
 				// labelStyle : 'visibility:hidden;'
 				} ]
 			} ]
-		}
-
-		]
+		} ]
 	}, {
 		xtype : 'tabpanel',
 		region : 'center',
+		dockedItems : [ {
+			xtype : 'toolbar',
+			dock : 'top',
+			enableOverflow : true,
+			defaults : {
+				xtype : 'button'
+			},
+			items : [ {
+				text : 'Save',
+				handler : 'onSaveBtnClick',
+				iconCls : 'save-icon',
+				reference : 'tbSaveBtn'
+			}, {
+				text : 'Reload Employee',
+				handler : 'onRefreshBtnClick',
+				reference : 'refreshBtn'
+			}, {
+				text : 'Clear',
+				handler : 'onClearBtnClick',
+				reference : 'tbClearBtn'
+			}, {
+				text : 'Delete',
+				handler : 'onDeleteBtnClick',
+				iconCls : 'delete-icon',
+				reference : 'tbDeleteBtn'
+			} ]
+		} ],
 		items : [ {
+			xtype : 'eoremployee-data',
+			title : 'Employee Data'
+		}, {
 			xtype : 'eoremployee-i9',
 			title : 'I9'
 		}, {
+			xtype : 'eoremployee-corporation',
+			title : 'Corp'
+		}, {
 			xtype : 'eoremployee-garnishments',
 			title : 'Garnishments'
-		},{
+		}, {
 			xtype : 'eoremployee-deductions',
 			title : 'Deductions'
-		},{
+		}, {
 			xtype : 'eoremployee-directdeposit',
 			title : 'Direct Deposit'
-		},{
+		}, {
 			xtype : 'eoremployee-clients',
 			title : 'Clients'
-		}]
+		} ]
 	}
 
-	],
+	]
 
 // listeners:{
 // afterrender : 'onCostGroupViewRender'
