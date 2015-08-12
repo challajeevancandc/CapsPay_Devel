@@ -161,7 +161,11 @@ Ext.define('CapsPay.util.Helper', {
 		// reload store
 		store.load();
 	},
-	// Common code to display the msg like informational/error/warning/question
+	/* Common code to display the msg like informational/error/warning/question
+	 *  like information ->  Ext.MessageBox.INFO
+	 *  error -> Ext.MessageBox.ERROR
+	 *  warning -> Ext.MessageBox.WARNING
+	 * */
 	showMsg : function(titleText, infoMsg, btn, showIcon) {
 		Ext.MessageBox.show({
 			title : titleText,
