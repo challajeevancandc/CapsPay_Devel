@@ -185,7 +185,8 @@ Ext.define('CapsPay.Application', {
               /*EOR*/
               'CapsPay.view.mainview.eor.eoremployee.EorEmployee',
               'CapsPay.view.mainview.eor.consolidate.Consolidate',
-              'CapsPay.view.mainview.eor.preinvoiceaudit.PreInvoiceAudit'
+              'CapsPay.view.mainview.eor.preinvoiceaudit.PreInvoiceAudit',
+              'CapsPay.view.mainview.eor.invoicing.Invoice'
 
               ],
     stores: [

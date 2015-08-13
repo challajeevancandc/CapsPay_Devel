@@ -33,7 +33,8 @@ Ext.define('CapsPay.util.Helper', {
 		defaultPageSize : 20,
 		appLogo : '../CapsPay/resources/images/logo.png',
 		//for external client settings
-		isClientUser : false
+		isClientUser : false,
+		isMasterAdmin : false,
 	},
 	constructor : function(config) {
 		this.initConfig(config);
@@ -58,7 +59,7 @@ Ext.define('CapsPay.util.Helper', {
 		}
 		return false;*/
 
-		return false;
+		return true;
 	},
 	removeFilters : function(gridObj) {
 		var len = gridObj.getColumns().length;
