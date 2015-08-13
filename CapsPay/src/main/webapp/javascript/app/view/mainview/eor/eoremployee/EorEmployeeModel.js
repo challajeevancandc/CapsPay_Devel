@@ -116,6 +116,68 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeModel', {
 			// ...
 			]
 		},
+		// For Employee Corp State Status Combo List
+		employeeCorpStatusList : {
+			fields : [ 'idStatus', 'valueStatus' ],
+			data : [ {
+				"idStatus" : "1",
+				"valueStatus" : "Active"
+			}, {
+				"idStatus" : "2",
+				"valueStatus" : "Do not use"
+			}, {
+				"idStatus" : "0",
+				"valueStatus" : "Inactive"
+			}
+			// ...
+			]
+		},
+		// For Employee Corp State Status Combo List
+		employeeCorpStateStatusList : {
+			fields : [ 'idStatus', 'valueStatus' ],
+			data : [ {
+				"idStatus" : "ACT",
+				"valueStatus" : "Active"
+			}, {
+				"idStatus" : "SUS",
+				"valueStatus" : "Suspended"
+			}, {
+				"idStatus" : "DIS",
+				"valueStatus" : "Dissolved"
+			}, {
+				"idStatus" : "ETC",
+				"valueStatus" : "Inactive"
+			}
+			// ...
+			]
+		},
+		/* TrustFund store */
+		trustFundList : {
+			model : 'CapsPay.model.ComboModel',
+			autoLoad : false,
+			autoDestroy : true,
+			proxy : {
+				type : 'ajax',
+				url : '',
+				reader : {
+					type : 'json',
+					rootProperty : ''
+				}
+			}
+		},
+		commentTrustFundList : {
+			model : 'CapsPay.model.ComboModel',
+			autoLoad : false,
+			autoDestroy : true,
+			proxy : {
+				type : 'ajax',
+				url : '',
+				reader : {
+					type : 'json',
+					rootProperty : ''
+				}
+			}
+		},
 		/* Garnishments store */
 		garnishmentsList : {
 			model : 'CapsPay.model.ComboModel',

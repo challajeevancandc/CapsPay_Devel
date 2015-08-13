@@ -39,162 +39,176 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeCorporation', {
 			xtype : 'customtextfield',
 			fieldLabel : 'Federal TIN/EIN',
 			margin : '5 0 0 5',
-			anchor : '30%',
-			maxWidth : 300,
+			anchor : '25%',
+			maxWidth : 250,
 			name : 'fin'
-		},{
+		}, {
 			xtype : 'customtextfield',
 			fieldLabel : 'Corporate Name',
 			margin : '5 0 0 5',
-			anchor : '40%',
-			maxWidth : 400,
+			anchor : '30%',
+			maxWidth : 300,
 			name : 'corporateName'
-		},{
+		}, {
 			xtype : 'combo',
 			fieldLabel : 'Active',
-			valueField : 'id',
-			displayField : 'value',
+			valueField : 'idStatus',
+			displayField : 'valueStatus',
+			value : '1',
 			queryMode : 'local',
 			forceSelection : true,
-			anchor : '20%',
-			maxWidth : 200,
+			anchor : '23%',
+			maxWidth : 230,
 			margin : '5 0 0 5',
 			bind : {
-//				store : '{stateList}'
+			 store : '{employeeCorpStatusList}'
 			},
-//			listConfig : {
-//				minWidth : 200
-//			},
-			name : 'state'
+			// listConfig : {
+			// minWidth : 200
+			// },
+			name : 'active'
 		}, {
 			xtype : 'fieldcontainer',
 			layout : {
 				type : 'hbox',
 				pack : 'start'
 			},
+			defaults : {
+				labelWidth : 120,
+				labelSeparator : ''
+			},
 			items : [ {
-				xtype : 'fieldcontainer',
-				layout : {
-					type : 'vbox',
-					pack : 'start'
-				},
-				defaults : {
-					labelWidth : 120,
-					labelSeparator : ''
-				},
-				items : [ {
-					xtype : 'customtextfield',
-					fieldLabel : 'Address1',
-					margin : '5 0 0 5',
-					anchor : '40%',
-					maxWidth : 400,
-					name : 'address1'
-				}, {
-					xtype : 'customtextfield',
-					fieldLabel : 'City',
-					margin : '5 0 0 5',
-					anchor : '40%',
-					maxWidth : 400,
-					name : 'city'
-				}, {
-					xtype : 'numberfield',
-					fieldLabel : 'Zip',
-					hideTrigger : true,
-					keyNavEnabled : false,
-					mouseWheelEnabled : false,
-					margin : '5 0 0 5',
-					anchor : '40%',
-					maxWidth : 400,
-					name : 'zip'
-				}, {
-					xtype : 'displayfield',
-					fieldLabel : 'Update UserId',
-					margin : '5 0 0 5',
-					anchor : '40%',
-					maxWidth : 400,
-					name : 'updateUser'
-				} ]
+				xtype : 'customtextfield',
+				fieldLabel : 'Address1',
+				margin : '5 0 0 5',
+				width : '30%',
+				maxWidth : 300,
+				name : 'address1'
+			}, {
+				xtype : 'customtextfield',
+				fieldLabel : 'Address2',
+				margin : '5 0 0 10',
+				width : '30%',
+				maxWidth : 300,
+				name : 'address2'
+			} ]
+		}, {
+			xtype : 'fieldcontainer',
+			layout : {
+				type : 'hbox',
+				pack : 'start'
+			},
+			defaults : {
+				labelWidth : 120,
+				labelSeparator : ''
+			},
+			items : [ {
+				xtype : 'customtextfield',
+				fieldLabel : 'City',
+				margin : '0 0 0 5',
+				width : '30%',
+				maxWidth : 300,
+				name : 'city'
 			}, {
 				xtype : 'fieldcontainer',
-				anchor : '100%',
+				// anchor : '100%',
 				layout : {
-					type : 'vbox',
+					type : 'hbox',
 					pack : 'start'
 				},
 				defaults : {
-					labelWidth : 100,
 					labelSeparator : ''
 				},
 				items : [ {
-					xtype : 'customtextfield',
-					fieldLabel : 'Address2',
-					margin : '5 0 0 10',
-					anchor : '40%',
-					maxWidth : 400,
-					name : 'address2'
-				}, {
-					xtype : 'fieldcontainer',
-					anchor : '100%',
-					layout : {
-						type : 'hbox',
-						pack : 'start'
+					xtype : 'combo',
+					fieldLabel : 'State',
+					labelWidth : 120,
+					valueField : 'state',
+					displayField : 'name',
+					queryMode : 'local',
+					forceSelection : true,
+					anchor : '20%',
+					maxWidth : 200,
+					margin : '0 0 0 10',
+					bind : {
+						store : '{stateList}'
 					},
-					defaults : {
-						labelSeparator : ''
+					listConfig : {
+						minWidth : 200
 					},
-					items : [ {
-						xtype : 'combo',
-						fieldLabel : 'State',
-						valueField : 'state',
-						displayField : 'name',
-						queryMode : 'local',
-						forceSelection : true,
-						anchor : '20%',
-						maxWidth : 200,
-						margin : '5 0 0 10',
-						bind : {
-							store : '{stateList}'
-						},
-						listConfig : {
-							minWidth : 200
-						},
-						name : 'state'
-					}, {
-						xtype : 'combo',
-						fieldLabel : 'Country',
-						labelWidth : 60,
-						valueField : 'iso',
-						displayField : 'name',
-						value : Helper.getDefaultCountry(),
-						queryMode : 'local',
-						forceSelection : true,
-						anchor : '30%',
-						maxWidth : 300,
-						margin : '5 0 0 10',
-						bind : {
-							store : '{countryList}'
-						},
-						listConfig : {
-							minWidth : 200
-						},
-						name : 'country'
-					} ]
+					name : 'state'
 				}, {
-					xtype : 'displayfield',
-					fieldLabel : 'Blank',
-					anchor : '30%',
-					maxWidth : 300,
-					labelStyle : 'visibility:hidden',
-				}, {
-					xtype : 'displayfield',
-					fieldLabel : 'Update Date',
+					xtype : 'combo',
+					fieldLabel : 'Country',
+					labelWidth : 60,
+					valueField : 'iso',
+					displayField : 'name',
+					value : Helper.getDefaultCountry(),
+					queryMode : 'local',
+					//forceSelection : true,
 					anchor : '30%',
 					maxWidth : 300,
 					margin : '0 0 0 10',
-					name : 'updateDatetime'
+					bind : {
+						store : '{countryList}'
+					},
+					listConfig : {
+						minWidth : 200
+					},
+					name : 'iso'
 				} ]
 			} ]
-		} ]
+		}, {
+			xtype : 'numberfield',
+			fieldLabel : 'Zip',
+			hideTrigger : true,
+			keyNavEnabled : false,
+			mouseWheelEnabled : false,
+			margin : '0 0 0 5',
+			anchor : '23%',
+			maxWidth : 230,
+			name : 'zip'
+		}, {
+			xtype : 'fieldcontainer',
+			layout : {
+				type : 'hbox',
+				pack : 'start'
+			},
+			defaults : {
+				labelWidth : 120,
+				labelSeparator : ''
+			},
+			items : [ {
+				xtype : 'displayfield',
+				fieldLabel : 'Update UserId',
+				margin : '5 0 0 5',
+				width : '30%',
+				maxWidth : 300,
+				name : 'updateUser'
+			}, {
+				xtype : 'displayfield',
+				fieldLabel : 'Update Date',
+				margin : '5 0 0 10',
+				width : '30%',
+				maxWidth : 300,
+				name : 'updateDatetime'
+			} ]
+		},
+		{
+			xtype : 'fieldset',
+			title : 'Corporation State IDs',
+			reference : 'fieldSetCorpState',
+//			hidden : true,
+			margin : '0 0 0 60',
+			collapsible : false,
+			maxWidth : 600,
+			width : '100%',
+			layout:{
+				type :'vbox',
+				pack :'start',
+				align :'stretch'
+			}
+		}]
 	}
 
 	]

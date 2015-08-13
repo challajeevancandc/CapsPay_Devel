@@ -13,6 +13,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployee', {
 			'CapsPay.view.mainview.eor.eoremployee.EorEmployeeData',
 			'CapsPay.view.mainview.eor.eoremployee.EorEmployeeI9',
 			'CapsPay.view.mainview.eor.eoremployee.EorEmployeeCorporation',
+			'CapsPay.view.mainview.eor.eoremployee.EorEmployeeTrustFund',
 			'CapsPay.view.mainview.eor.eoremployee.EorEmployeeGarnishments',
 			'CapsPay.view.mainview.eor.eoremployee.EorEmployeeDeductions',
 			'CapsPay.view.mainview.eor.eoremployee.EorEmployeeDirectDeposit',
@@ -127,6 +128,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployee', {
 	}, {
 		xtype : 'tabpanel',
 		region : 'center',
+		reference : 'eorEmployeeTabPanel',
 		dockedItems : [ {
 			xtype : 'toolbar',
 			dock : 'top',
@@ -156,13 +158,11 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployee', {
 		} ],
 		items : [ {
 			xtype : 'eoremployee-data',
+			reference : 'eorEmployeeData',
 			title : 'Employee Data'
 		}, {
 			xtype : 'eoremployee-i9',
 			title : 'I9'
-		}, {
-			xtype : 'eoremployee-corporation',
-			title : 'Corp'
 		}, {
 			xtype : 'eoremployee-garnishments',
 			title : 'Garnishments'
@@ -181,8 +181,6 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployee', {
 	]
 
 // listeners:{
-// afterrender : 'onCostGroupViewRender'
-// }
-}
-
-);
+// afterrender : 'onEorEmployeeViewRender'
+//}
+});

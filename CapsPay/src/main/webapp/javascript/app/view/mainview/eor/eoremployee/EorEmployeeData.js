@@ -99,7 +99,12 @@ Ext
 															// 10',
 															anchor : '23%',
 															maxWidth : 230,
-															name : 'dob'
+															id:'bdate',
+															reference : 'eorEMployeeBirthDate',
+															name : 'dob',
+															listeners : {
+																select : 'onBirthDateSelect'
+															}
 														},
 														{
 															xtype : 'textfield',
@@ -387,6 +392,7 @@ Ext
 															listConfig : {
 																 minWidth : 500
 															},
+															reference : 'EorDataEmployeeType',
 															name : 'employeeType',
 															listeners : {
 																select : 'onEmployeeTypeComboSelect'
@@ -574,10 +580,9 @@ Ext
 																			labelWidth : 60,
 																			valueField : 'iso',
 																			displayField : 'name',
-																			value : Helper
-																					.getDefaultCountry(),
+																			value : Helper.getDefaultCountry(),
 																			queryMode : 'local',
-																			forceSelection : true,
+																			//forceSelection : true,
 																			anchor : '30%',
 																			maxWidth : 300,
 																			margin : '5 0 0 10',
@@ -744,10 +749,9 @@ Ext
 																			labelWidth : 60,
 																			valueField : 'iso',
 																			displayField : 'name',
-																			value : Helper
-																					.getDefaultCountry(),
+																			value : Helper.getDefaultCountry(),
 																			queryMode : 'local',
-																			forceSelection : true,
+																			//forceSelection : true,
 																			anchor : '30%',
 																			maxWidth : 300,
 																			margin : '5 0 0 10',
