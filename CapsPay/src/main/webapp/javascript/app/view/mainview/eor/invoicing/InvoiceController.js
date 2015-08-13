@@ -1,0 +1,281 @@
+/**
+ * Main -> EOR - Invoice detail viewcontroller.
+ * 
+ * @author kshahu
+ */
+
+Ext
+		.define(
+				'CapsPay.view.mainview.eor.invoicing.InvoiceController',
+				{
+					extend : 'Ext.app.ViewController',
+					/*
+					 * this mixin provides the save/delete/update/clear/refresh
+					 * functionality on respective button click
+					 */
+					mixins : [ 'CapsPay.util.CommonToolbarFunction' ],
+					alias : 'controller.main-eor-invoice-viewctrl',
+					requires : [
+							'CapsPay.view.mainview.batch.timecards.NoteWin',
+							'CapsPay.view.mainview.eor.errorwin.ErrorWin',
+							'CapsPay.model.eor.GtnMessage' ],
+
+					checkPreviledgeBeforeViewRender : function() {
+						// Write code here to enable /hide any button based upon
+						// priviledge
+					},
+					populateDefaultValuesAfterViewRender : function() {
+						// Write code here to populate default values in view
+						// after view render
+						var me = this;
+						// populate office combo
+						var invoiceOfficeStore = this.getViewModel().getStore(
+								'invoiceOfficeComboList');
+						invoiceOfficeStore.load(function(records, operation,
+								success) {
+							if (success && records.length > 0) {
+								// set Default value for office combo
+								me.lookupReference('cmbInvoiceOffice')
+										.setValue(records[0].data.id);
+							}
+						});
+
+						// set default value of check order
+						var checkOrderStore = this
+								.getStore('checkSortOrderList');
+						checkOrderStore
+								.load(function(records, operation, success) {
+									if (success && records.length > 0) {
+										// set Default value for office combo
+										me.lookupReference('cmbCheckSortOrder')
+												.setValue(
+														records[0].data.checkSortOrder);
+									}
+								});
+					},
+					onInvoiceGroupSelection : function(selModel, selected,
+							eOpts) {
+						if (selected.length > 0) {
+							this.lookupReference('btnShowErrorWarnings')
+									.enable();
+							// populate report printer combo
+							var reportPrinterStore = this.getViewModel()
+									.getStore('reportPrinterList');
+							reportPrinterStore.getProxy().setExtraParams({
+								idOffice : selected[0].data.idOffice
+							});
+							reportPrinterStore.load();
+							// populate check printer combo
+							var reportPrinterStore = this.getViewModel()
+									.getStore('reportPrinterList');
+							reportPrinterStore.load();
+						} else {
+							this.lookupReference('btnShowErrorWarnings')
+									.disable();
+						}
+					},
+					onInvoiceOfficeSelect : function(combo, record, eOpts) {
+						// write code here on office selection
+						this.fetchFinalizedInvoiceGroupList();
+					},
+					onInvoiceActiveSelect : function(field, newValue, oldValue,
+							eOpts) {
+						// Write code here on Active select
+					},
+					onInvoiceAllUsersSelect : function(field, newValue,
+							oldValue, eOpts) {
+						// write code here on all user check box select
+					},
+					onInvoiceAllClientsSelect : function(field, newValue,
+							oldValue, eOpts) {
+						// write code here on all client check box select
+					},
+					onInvoiceAllProjectsSelect : function(field, newValue,
+							oldValue, eOpts) {
+						// write code here on all Projects check box select
+					},
+					onUnFinalizeBtnClick : function(btn){
+						// write unfinalize code here 
+					},
+					onRecalcFeesBtnClick : function(btn){
+						// write recal fees code here 
+					},
+					onAdjustTaxesBtnClick : function(btn){
+						// write Adjust tax code here 
+					},
+					onAdjustBillingBtnClick : function(btn){
+						// write Adjust Billing code here 
+					},
+					onPrintChecksBtnClick : function(btn){
+						// write Print checks code here 
+					},
+					onPrintReportsBtnClick : function(btn){
+						// write print report code here 
+					},
+					onExportReportsBtnClick : function(btn){
+						// write export report code here 
+					},
+					onHoldfromGLBtnClick : function(btn){
+						// write hold from gl code here 
+					},
+					onNotesBtnClick : function(btn) {
+						// Open Notes window
+						Ext
+								.create('CapsPay.view.mainview.batch.timecards.NoteWin');
+					},
+					
+					/*onUnConsolidateBtnClick : function(btn) {
+						// write code here to unconsolidate
+						this
+								.showConfirmation(
+										'Are you sure you want to unconsolidate this row?',
+										'Confirm?',
+										this.unconsolidateInvoiceGrp);
+					},
+					unconsolidateInvoiceGrp : function(btn) {
+						if (btn === 'yes') {
+							// Showing the progress bar
+							Helper.showProgressWin('Updating, please wait...',
+									'Updating...');
+
+							// Hide the progress bar upon success of operation
+							Ext.MessageBox.hide();
+						} else {
+							return;
+						}
+					},*/
+				
+					onRegenerateReportBtnClick : function(btn) {
+						// write code here to regenerate report
+						this.processInvoiceGrp(btn);
+					},
+					processInvoiceGrp : function(btn) {
+						var selectedInvoiceGrp = this.lookupReference(
+								'invoiceGroupListGrid').getSelectionModel()
+								.getSelection();
+						if (selectedInvoiceGrp.length > 0) {
+							Helper.showMsg('', "Invoice Group"
+									+ selectedInvoiceGrp[0].data.idInvoiceGroup
+									+ " has been submitted for processing."
+									+ " When the status has updated to "
+									+ "'Processed' the report can be "
+									+ "viewed from Display Report.", btn,
+									Ext.Msg.INFO);
+						}
+					},
+					onDisplayReportBtnClick : function(btn) {
+						// write code here to display report
+					},
+					/*onFinalizeBtnClick : function(btn) {
+						// write code here to finalize
+						var selectedInvoiceGrp = this.lookupReference(
+								'invoiceGroupListGrid').getSelectionModel()
+								.getSelection();
+						if (selectedInvoiceGrp.length > 0) {
+							var invoiceGrpId = selectedInvoiceGrp[0].data.idInvoiceGroup;
+							this.showConfirmation(
+									'Are you sure you want to finalize Invoice Group '
+											+ invoiceGrpId + '?', 'Confirm?',
+									this.finalizeInvoiceGrp(invoiceGrpId));
+						}
+					},*/
+					/*finalizeInvoiceGrp : function(invoiceGrpId) {
+						Helper
+								.showMsg(
+										'',
+										"Invoice Group"
+												+ invoiceGrpId
+												+ " has been submitted for finalization."
+												+ " When the process is completed"
+												+ " the Invoice Group will appear in Invoicing.",
+										btn, Ext.Msg.INFO);
+					},*/
+					onInvoiceClearFilterBtnClick : function(btn) {
+						// Add clear filter button click code
+						Helper.removeFilters(this
+								.lookupReference('invoiceGroupListGrid'));
+					},
+					onInvoiceSearchBtnClick : function(btn) {
+						// Add search button click code
+					},
+					onShowErrorWarningsBtnClick : function(btn) {
+						// Add code here for showing the error and warnings
+						// Get the error store and pass that into error window
+						var errorStore = Helper.getStoreObject(
+								'invoiceController/getInvoiceErrors',
+								'CapsPay.model.eor.GtnMessage', null, true);
+						Ext.create(
+								'CapsPay.view.mainview.eor.errorwin.ErrorWin',
+								{
+									dynamicStore : errorStore
+								});
+					},
+					renderInvoiceGroupStatus : function(value, metaData,
+							record, rowIndex, colIndex, store, view) {
+						// renderer for batch status
+						var notes = "";
+						var status = value;
+						if (value != null && value != undefined
+								&& (value == 'Open')) {
+							var note = record.get('notes');
+							if (note != null && note != undefined
+									&& note.length > 0) {
+								notes = " *";
+							}
+						}
+						return (status + notes);
+					},
+					renderRowColor : function(record, rowIndex, rowParams,
+							store) {
+						if (record.get('adjustment') === '1')
+							{
+							if(record.get('checksPrinted') === '1'){
+								if(record.get('onHold') === '1'){
+									return 'bw-grid-adjustment-cpoh';
+								}else{
+									return 'bw-grid-adjustment-cp';
+								}
+							}else{
+								return 'bw-grid-adjustment';
+							}
+							}
+						else{
+							if(record.get('checksPrinted') === '1'){
+								if(record.get('onHold') === '1'){
+									return 'bw-grid-cpoh';
+								}else{
+									return 'bw-grid-cp';
+								}
+							}else{
+								return 'bw-grid-open';
+							}
+						}
+					},
+					fetchFinalizedInvoiceGroupList : function() {
+						var me = this;
+						var idEor = Ext.ComponentQuery
+								.query('#cmbHeaderEorListId')[0].getValue();
+						var idOffice = me.lookupReference('cmbInvoiceOffice')
+								.getValue();
+						var idClient = Ext.ComponentQuery
+								.query('#cmbHeaderClientListId')[0].getValue();
+						var isAllClients = me.lookupReference(
+								'cbInvoiceAllClients').getValue();
+						var idProject = Ext.ComponentQuery
+								.query('#cmbHeaderProjectListId')[0].getValue();
+						var isAllProjects = me.lookupReference(
+								'cbInvoiceAllProjects').getValue();
+						if (idEor > 0 && idOffice > 0
+								&& (idClient > 0 || isAllClients)
+								&& (idProject > 0 || isAllProjects)) {
+							var fieldValues = me.lookupReference(
+									'panelInvoiceSearch').getValues();
+							var invoiceGroupListStore = me.getViewModel()
+									.getStore('finalizedInvoiceGroupList');
+							invoiceGroupListStore.getProxy().setExtraParams({
+								request : fieldValues
+							});
+							invoiceGroupListStore.load();
+						}
+					}
+				});

@@ -181,6 +181,7 @@ Ext.define('CapsPay.view.mainview.eor.consolidate.Consolidate', {
 			} ]
 		} ],
 		selType : 'checkboxmodel', // for checkbox selection model
+		// for paging
 		enablePaging : {
 			storeName : '{consolidateBatchList}'
 		},
