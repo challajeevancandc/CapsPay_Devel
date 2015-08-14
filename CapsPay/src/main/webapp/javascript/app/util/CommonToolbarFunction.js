@@ -172,6 +172,9 @@ Ext.define('CapsPay.util.CommonToolbarFunction', {
 			//Searching the copy button
 			var copyBtn = Ext.ComponentQuery.query('button[text="Copy"]',
 					currentForm)[0];
+			//Searching the notes button
+			var noteBtn = Ext.ComponentQuery.query('button[text="Notes"]',
+					currentForm)[0];
 			if (deleteBtn) {
 				//enabling delete button
 				deleteBtn.setDisabled(false);
@@ -183,6 +186,10 @@ Ext.define('CapsPay.util.CommonToolbarFunction', {
 			if (copyBtn) {
 				//enabling copy button
 				copyBtn.setDisabled(false);
+			}
+			if (noteBtn) {
+				//enabling notes button
+				noteBtn.setDisabled(false);
 			}
 		}
 
@@ -200,6 +207,9 @@ Ext.define('CapsPay.util.CommonToolbarFunction', {
 			//Searching the copy button
 			var copyBtn = Ext.ComponentQuery.query('button[text="Copy"]',
 					currentForm)[0];
+			//Searching the notes button
+			var noteBtn = Ext.ComponentQuery.query('button[text="Notes"]',
+					currentForm)[0];
 			if (deleteBtn) {
 				//Disabling delete button
 				deleteBtn.setDisabled(true);
@@ -211,6 +221,10 @@ Ext.define('CapsPay.util.CommonToolbarFunction', {
 			if (copyBtn) {
 				//Disabling copy button
 				copyBtn.setDisabled(true);
+			}
+			if (noteBtn) {
+				//Disabling note button
+				noteBtn.setDisabled(true);
 			}
 		}
 
