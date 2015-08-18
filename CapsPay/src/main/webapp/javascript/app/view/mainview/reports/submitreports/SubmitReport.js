@@ -1,0 +1,51 @@
+/**
+ * Main's reports - Submit reports view
+ * 
+ * @author kshahu
+ */
+
+Ext.define('CapsPay.view.mainview.reports.submitreports.SubmitReport',
+	{
+		extend : 'Ext.form.Panel',
+		requires : [
+				'CapsPay.view.mainview.reports.submitreports.SubmitReportModel',
+				'CapsPay.view.mainview.reports.submitreports.SubmitReportController' ],
+		xtype : 'main-reports-submitreport',
+		layout : 'anchor',
+		title : 'Submit Reports',
+		controller : 'main-reports-submitreport-viewctrl',
+		viewModel : {
+			type : 'main-reports-submitreport-viewmodel'
+		},
+		bodyPadding : 10,
+		items : [
+				{
+					xtype : 'label',
+					anchor : '100%',
+					text : 'Select a Report Name,fill in the parameters,then click submit'
+				}, {
+					xtype : 'combo',
+					margin : '20 0 20 0',
+					fieldLabel : 'Report Name',
+					valueField : 'id',
+					displayField : 'reportName',
+					queryMode : 'local',
+					maxWidth : 400,
+					anchor : '100%',
+					forceSelection : true,
+					bind : {
+						store : 'submitReportComboList'
+					},
+					reference : 'cmbReportList',
+					listeners:{
+						select : 'onReportComboSelect'
+					}
+				}, {
+					xtype : 'fieldset',
+					maxWidth : 700,
+					title : 'Report Parameters',
+					anchor : '100%',
+					autoHeight : true,
+					reference : 'fieldSetReportParameters'
+				} ]
+	});
