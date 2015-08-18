@@ -6,26 +6,27 @@
 
 Ext.define('CapsPay.model.reports.Report', {
 	extend : 'Ext.data.Model',
-	fields : [
-			{
-				name : 'id'
-			},
-			{
-				name : 'reportName'
-			},
-			{
-				name : 'reportCode'
-			},
-			{
-				name : 'isKodakReport'
-			},
-			{
-				name : 'isUserCol'
-			},
-			{
-				name : 'isExportPdf'
-			},
-			{
-				name : 'exportDir'
-			} ]
+	fields : [ {
+		name : 'id' //idReport
+	}, {
+		name : 'reportName'
+	}, {
+		name : 'reportCode'
+	}, {
+		name : 'isKodakReport'
+	}, {
+		name : 'isCrystalReport'
+	}, {
+		name : 'isUserCol'
+	}, {
+		name : 'isExportPdf'
+	}, {
+		name : 'exportDir'
+	}, {
+		name : 'fileName'
+	}, {
+		name : 'reportFormats'
+	}, {
+		name : 'sproc'
+	} ]
 });
