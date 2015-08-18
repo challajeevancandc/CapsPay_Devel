@@ -53,7 +53,7 @@
 {'text':"Reports",'iconCls':"content-icon","expanded":true,
 	'children':[
 	{'text':"Report Manager",'leaf':true,'iconCls':"table-icon",'xtype':'reports-reportmanager'},
-	{'text':"Submit Reports",'leaf':true,'iconCls':"table-icon",'xtype':''}
+	{'text':"Submit Reports",'leaf':true,'iconCls':"table-icon",'xtype':'main-reports-submitreport'}
 	]
 },
 {'text':"Inquiry",'iconCls':"content-icon","expanded":true,
