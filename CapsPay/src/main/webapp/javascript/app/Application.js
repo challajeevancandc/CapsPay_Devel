@@ -159,6 +159,7 @@ Ext.define('CapsPay.Application', {
               'CapsPay.view.adminview.reports.reportgroup.ReportGroup',
               'CapsPay.view.adminview.reports.reportgroupdetail.ReportGroupDetail',
               'CapsPay.view.mainview.reports.reportmanager.ReportManager',
+              'CapsPay.view.mainview.reports.submitreports.SubmitReport',
               /* Security Views*/
               'CapsPay.view.adminview.security.roles.RoleDetail',
               'CapsPay.view.adminview.security.users.UserDetail',
