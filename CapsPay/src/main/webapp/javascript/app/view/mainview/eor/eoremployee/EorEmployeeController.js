@@ -18,16 +18,58 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController',
 			'CapsPay.view.mainview.eor.eoremployee.AgentSearchWin',
 			'CapsPay.view.mainview.eor.eoremployee.EorEmployeeCorpState' ],
 
+	onEorEmployeeDataRender : function(field) {
+		this.lookupReference('txtEmployeeDataSSN').focus();
+	},
+	// Reseting the form
+	onClearBtnClick : function(btn) {
+		debugger;
+		var me = this;
+		Ext.Msg.show({
+			title : 'Confirm?',
+			msg :  'Are you sure you want to clear this data?',
+			buttons : Ext.Msg.YESNO,
+			icon : Ext.Msg.QUESTION,
+			fn : function(btn) {
+				if (btn === 'yes') {
+					me.lookupReference('eorEmployeeDataForm').reset();
+					me.lookupReference('eorEmployeeI9Form').reset();
+					me.lookupReference('eorEmployeeStateW4Form').reset();
+					me.lookupReference('eorEmployeeGarnishmentsForm').reset();
+					me.lookupReference('eorEmployeeDeductionsForm').reset();
+					me.lookupReference('eorEmployeeDirectDepositForm').reset();
+					
+					if(me.lookupReference('eorEmployeeCorporation') != undefined) {
+						me.lookupReference('eorEmployeeCorporationForm').reset();
+						me.lookupReference('eorEmployeeTabPanel')
+						.remove(me.lookupReference('eorEmployeeCorporation'),true);
+					}
+					if (me.lookupReference('eorEmployeeTrustFund') != undefined){
+						me.lookupReference('eorEmployeeTrustFundForm').reset();
+						me.lookupReference('eorEmployeeTabPanel')
+						.remove(me.lookupReference('eorEmployeeTrustFund'),true);
+					}
+					me.lookupReference('eorEmployeeTabPanel').setActiveTab(me.lookupReference('eorEmployeeData'),true);
+					me.lookupReference('txtEmployeeDataSSN').focus();
+				} else {
+					return;
+				}
+			}
+
+		});
+		
+	},
 	onFindVendorBtnClick : function(btn) {
-		// open tax type search window
+		// open Vendor search window
 		Ext.create('CapsPay.view.mainview.eor.eoremployee.VendorSearchWin');
 	},
 
 	onFindAgentBtnClick : function(btn) {
-		// open tax type search window
+		// open Agent search window
 		Ext.create('CapsPay.view.mainview.eor.eoremployee.AgentSearchWin');
 	},
 
+	// to display Trust Fund Tab based on birth date age less than 18
 	onBirthDateSelect : function(cmb, record, eOpts) {
 		
 		var birthDate = cmb.getValue();
@@ -44,15 +86,26 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController',
 	    	dayCount++;
 	    	past.setDate(past.getDate()+1);
 	    }
-	    //alert(dayCount);//6575
-	    if(dayCount < 6575) {
+	    
+	    if(age <= 18 && dayCount < 6575) {
+	    	Ext.Msg.alert('Info', 'This person is a minor');
 	    	if (this.lookupReference('eorEmployeeTrustFund') == undefined){
+	    		if(this.lookupReference('eorEmployeeCorporation') == undefined) {
 	    		this.lookupReference('eorEmployeeTabPanel')
 				.insert(3,Ext.create('CapsPay.view.mainview.eor.eoremployee.EorEmployeeTrustFund',
 					{
 						title : 'Trust Fund',
 						reference : 'eorEmployeeTrustFund'
 					}));
+	    		}
+	    		else {
+	    			this.lookupReference('eorEmployeeTabPanel')
+					.insert(4,Ext.create('CapsPay.view.mainview.eor.eoremployee.EorEmployeeTrustFund',
+						{
+							title : 'Trust Fund',
+							reference : 'eorEmployeeTrustFund'
+						}));
+	    		}
 	    	}
 	    }
 	    else {
@@ -63,6 +116,30 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController',
 	    }
 	},
 	
+	// to display Corp tad when employee type is CORP
+	onEmployeeTypeComboSelect : function(cmb, record, eOpts) {
+		var employeeType = record.get('employeeType');
+		if (employeeType === 'CORP') {
+			this.lookupReference('eorEmployeeTabPanel')
+					.insert(3,Ext.create('CapsPay.view.mainview.eor.eoremployee.EorEmployeeCorporation',
+						{
+							title : 'Corp',
+							reference : 'eorEmployeeCorporation'
+						}));
+			var fieldSet = this.lookupReference('fieldSetCorpState');
+			for (var i = 0; i < 10; i++) {
+				fieldSet.add({
+					xtype : 'eor-eoremployee-corpstate'
+				});
+			}
+		} else {
+			if (this.lookupReference('eorEmployeeCorporation') != undefined) {
+				this.lookupReference('eorEmployeeTabPanel')
+						.remove(this.lookupReference('eorEmployeeCorporation'),true);
+			}
+		}
+
+	},
 	
 	onEmpSearchComboSelect : function(cmb, record, eOpts) {
 
@@ -86,30 +163,6 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController',
 			this.lookupReference('ssnTxt').hide();
 			this.lookupReference('employeeTxt').show();
 			this.lookupReference('employeeTxt1').hide();
-		}
-
-	},
-
-	onEmployeeTypeComboSelect : function(cmb, record, eOpts) {
-		var employeeType = record.get('employeeType');
-		if (employeeType === 'CORP') {
-			this.lookupReference('eorEmployeeTabPanel')
-					.insert(3,Ext.create('CapsPay.view.mainview.eor.eoremployee.EorEmployeeCorporation',
-						{
-							title : 'Corp',
-							reference : 'eorEmployeeCorporation'
-						}));
-			var fieldSet = this.lookupReference('fieldSetCorpState');
-			for (var i = 0; i < 10; i++) {
-				fieldSet.add({
-					xtype : 'eor-eoremployee-corpstate'
-				});
-			}
-		} else {
-			if (this.lookupReference('eorEmployeeCorporation') != undefined) {
-				this.lookupReference('eorEmployeeTabPanel')
-						.remove(this.lookupReference('eorEmployeeCorporation'),true);
-			}
 		}
 
 	},
@@ -175,6 +228,50 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController',
 			this.lookupReference('rfOther').hide();
 			this.lookupReference('rfCredit').hide();
 			this.lookupReference('rfSpousalSupport').show();
+		}
+	},
+	onStateW4ComboSelect : function(cmb,record,eopts){
+		
+	},
+	renderEmployeeW4State: function(paramsList){
+		var fieldSet=this.lookupReference('fieldSetStateW4Param');
+		for(var i = 0; i< paramsList.length;i++){
+			if(paramsList[i].listValues != null && paramsList[i].listValues != ''){
+				fieldSet.add({
+					xtype:'combo',
+					valueField:'id',
+					displayField:'value',
+					queryMode:'local',
+					store :'',
+					fieldLabel : ''
+				},{
+					xtype :'button',
+					tooltip :'',
+					tooltipType :'qtip'
+				});
+			}
+			else if(paramsList[i].defaultValue == true ||  paramsList[i].defaultValue == false){
+				fieldSet.add({
+					xtype : 'radiogroup',
+					fieldLabel:'',
+					items:[]
+					
+				});
+			}
+			else{
+				if(paramsList[i].description == 'Regular allowances'){
+					fieldSet.add({
+						xtype : 'textfield',
+						fieldLabel:'',
+						value :''
+						
+					},{
+						xtype :'button',
+						tooltip :'',
+						tooltipType :'qtip'
+					});
+				}
+			}
 		}
 	}
 

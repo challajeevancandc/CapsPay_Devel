@@ -12,6 +12,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployee', {
 			'CapsPay.view.mainview.eor.eoremployee.EorEmployeeModel',
 			'CapsPay.view.mainview.eor.eoremployee.EorEmployeeData',
 			'CapsPay.view.mainview.eor.eoremployee.EorEmployeeI9',
+			'CapsPay.view.mainview.eor.eoremployee.EorEmployeeStateW4',
 			'CapsPay.view.mainview.eor.eoremployee.EorEmployeeCorporation',
 			'CapsPay.view.mainview.eor.eoremployee.EorEmployeeTrustFund',
 			'CapsPay.view.mainview.eor.eoremployee.EorEmployeeGarnishments',
@@ -147,8 +148,10 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployee', {
 				reference : 'refreshBtn'
 			}, {
 				text : 'Clear',
-				handler : 'onClearBtnClick',
-				reference : 'tbClearBtn'
+				reference : 'tbClearBtn',
+				listeners : {
+					click : 'onClearBtnClick'
+				}
 			}, {
 				text : 'Delete',
 				handler : 'onDeleteBtnClick',
@@ -164,6 +167,9 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployee', {
 			xtype : 'eoremployee-i9',
 			title : 'I9'
 		}, {
+			xtype : 'eoremployee-statew4',
+			title : 'State W4'
+		}, {
 			xtype : 'eoremployee-garnishments',
 			title : 'Garnishments'
 		}, {
@@ -178,9 +184,9 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployee', {
 		} ]
 	}
 
-	]
+	],
 
-// listeners:{
-// afterrender : 'onEorEmployeeViewRender'
-//}
+ listeners:{
+ afterrender : 'onEorEmployeeDataRender'
+}
 });

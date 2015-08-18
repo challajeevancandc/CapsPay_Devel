@@ -66,6 +66,7 @@ Ext
 															anchor : '20%',
 															maxWidth : 200,
 															name : 'ssn',
+															reference : 'txtEmployeeDataSSN',
 															plugins : [ new CapsPay.util.InputTextMask(
 																	'999-99-9999') ]
 														},

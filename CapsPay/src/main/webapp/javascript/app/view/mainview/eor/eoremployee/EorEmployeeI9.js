@@ -22,7 +22,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeI9', {
 	items : [ {
 		xtype : 'form',
 		border : false,
-		reference : 'eoremployeei9Form',
+		reference : 'eorEmployeeI9Form',
 		bodyPadding : 5,
 		defaults : {
 			labelSeparator : '',

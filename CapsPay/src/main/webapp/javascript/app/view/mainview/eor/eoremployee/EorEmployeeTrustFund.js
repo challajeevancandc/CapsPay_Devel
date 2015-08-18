@@ -150,9 +150,9 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeTrustFund', {
 //					bind : {
 //						store : '{stateList}'
 //					},
-					listConfig : {
-						minWidth : 200
-					},
+//					listConfig : {
+//						minWidth : 200
+//					},
 					name : 'state'
 				},{
 					xtype : 'displayfield',
