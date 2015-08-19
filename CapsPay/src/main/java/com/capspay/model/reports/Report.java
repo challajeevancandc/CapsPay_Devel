@@ -1,13 +1,19 @@
 package com.capspay.model.reports;
 
 import java.io.Serializable;
+import java.util.Date;
 
 import javax.persistence.Column;
 import javax.persistence.Entity;
+import javax.persistence.FetchType;
 import javax.persistence.GeneratedValue;
 import javax.persistence.GenerationType;
 import javax.persistence.Id;
+import javax.persistence.JoinColumn;
+import javax.persistence.ManyToOne;
 import javax.persistence.Table;
+
+import com.capspay.model.security.User;
 
 /**
  * Reports - Report Model
@@ -47,6 +53,32 @@ public class Report implements Serializable {
 
 	@Column(name = "export_dir")
 	private String exportDir;
+	
+	@Column(name = "IS_CRYSTAL")
+	private Integer isCrystal;
+	
+	@Column(name = "FILE_NAME")
+	private String fileName;
+	
+	@Column(name = "reportFormats")
+	private String reportFormats;
+	
+	@Column(name = "sproc")
+	private String sproc;
+	
+	@Column(name = "UPDATE_COUNT")
+	private Integer updateCount;
+	
+	@Column(name = "UPDATE_USER")
+	private Long updateUser;
+		
+	@Column(name = "UPDATE_DATETIME")
+	private Date updateDatetime;
+	
+	@ManyToOne(fetch = FetchType.LAZY)
+	@JoinColumn(name = "update_user", referencedColumnName = "idSecurity_user", insertable = false, updatable = false )
+	private User user;
+	
 
 	public Integer getDeleted() {
 		return deleted;
