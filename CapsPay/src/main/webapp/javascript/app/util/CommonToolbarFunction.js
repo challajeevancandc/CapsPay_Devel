@@ -301,5 +301,41 @@ Ext.define('CapsPay.util.CommonToolbarFunction', {
 				interval : 200
 			}
 		});
+	},
+	onClearFilterBtnClick : function(btn) {
+		//Get current grid Object
+		var currentGrid = this.lookupReference(this.getView().gridReference);
+		var len = currentGrid.getColumns().length;
+		var columns = currentGrid.getColumns();
+		// To remove the text from filter
+		for (var i = 0; i < len; i++) {
+			var filter = columns[i].filter;
+			if (columns[i].xtype != 'rownumberer'
+					&& filter.inputItem != undefined) {
+
+				if (filter.type == 'int' || filter.type == 'float') {
+					filter.filter.setValue({
+						eq : null,
+						lt : null,
+						gt : null
+					});
+				} else if (filter.type == 'date') {
+					filter.filter.setValue({
+						on : null,
+						after : null,
+						before : null
+					});
+				} else if (filter.type == 'boolean'
+						&& filter.dataIndex == 'IsActive'
+						&& filter.defaultValue) {
+					filter.filter.setValue(true);
+				} else {
+					filter.filter.setValue("");
+				}
+
+			}
+		}
+		// To remove the all filters
+		currentGrid.clearFilters(true);
 	}
 });
