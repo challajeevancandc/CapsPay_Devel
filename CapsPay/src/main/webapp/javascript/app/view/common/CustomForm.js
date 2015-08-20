@@ -32,6 +32,7 @@ Ext.define('CapsPay.view.common.CustomForm', {
 	isAddAllLocationsBtn : false,
 	isResetDefaultBtn : false,
 	isNotesBtn : false,
+	isClearFilterBtn : true ,
 	// variable is passed from custom form declaration
 	// is used to show toolbar button or not
 	permissionType : '',
@@ -194,6 +195,17 @@ Ext.define('CapsPay.view.common.CustomForm', {
 				disabled : true,
 				hidden : !Helper.isUserAuthorized(me.permissionType, null),
 				handler : 'onNotesBtnClick'
+			});
+		}
+		if (me.isClearFilterBtn) {
+			tbarItems.push({
+				xtype : 'button',
+				text : 'Clear Filter',
+				iconCls : 'clearFilter-icon',
+				iconAlign : 'left',
+				scale : 'small',
+				//disabled : true,
+				handler : 'onClearFilterBtnClick'
 			});
 		}
 		me.dockedItems = [ {
