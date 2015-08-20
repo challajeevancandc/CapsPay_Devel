@@ -140,11 +140,6 @@ Ext
 												+ " has been submitted for finalization. When the process is completed the Invoice Group will appear in Invoicing.",
 										btn, Ext.Msg.INFO);
 					},
-					onPreInvoiceClearFilterBtnClick : function(btn) {
-						// Add clear filter button click code
-						Helper.removeFilters(this
-								.lookupReference('preInvoiceAuditListGrid'));
-					},
 					onPreInvoiceSearchBtnClick : function(btn) {
 						// Add search button click code
 					},

@@ -40,7 +40,6 @@ Ext
 									getRowClass : this.renderRowColor
 								},
 								reference : 'preInvoiceAuditListGrid',
-								isAllowGridClearFilter : false,
 								titleText : 'Invoice Groups for Audit',
 								dockedItems : [ {
 									xtype : 'form',
@@ -228,7 +227,8 @@ Ext
 															xtype : 'button',
 															text : 'Search',
 															handler : 'onPreInvoiceSearchBtnClick'
-														},
+														}
+														/*,
 														{
 															xtype : 'button',
 															margin : '5 0 0 0',
@@ -237,7 +237,9 @@ Ext
 															iconAlign : 'left',
 															scale : 'small',
 															handler : 'onPreInvoiceClearFilterBtnClick'
-														} ]
+														}*/
+														
+														]
 											} ]
 								} ],
 								// for paging
@@ -430,7 +432,16 @@ Ext
 										text : 'Refresh',
 										iconCls : 'refresh-icon',
 										handler : 'onRefreshBtnClick'
-									} ]
+									},
+									{
+										xtype : 'button',
+										text : 'Clear Filter',
+										iconCls : 'clearFilter-icon',
+										iconAlign : 'left',
+										scale : 'small',
+										disabled : true,
+										handler : 'onClearFilterBtnClick'
+									}]
 								} ],
 								region : 'south',
 								url : '',
