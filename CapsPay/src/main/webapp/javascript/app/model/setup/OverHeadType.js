@@ -8,25 +8,32 @@ Ext.define('CapsPay.model.setup.OverHeadType', {
 	extend : 'Ext.data.Model',
 	fields : [
 			{
-				name : 'id'
+				name : 'id',
+				type : 'int'
 			},
 			{
-				name : 'ideor'
+				name : 'ideor',
+				type : 'int'
 			},
 			{
-				name : 'overheadType'
+				name : 'overheadType',
+				type : 'string'
 			},
 			{
-				name : 'description'
+				name : 'description',
+				type : 'string'
 			},
 			{
-				name : 'updateUser'
+				name : 'deleted',
+				type : 'int'
 			},
 			{
-				name : 'updateCount'
+				name : 'updateUser',
+				type : 'int'
 			},
 			{
-				name : 'deleted'
+				name : 'updateCount',
+				type : 'int'
 			},
 			{
 				name : 'updateDatetime',

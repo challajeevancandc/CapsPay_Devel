@@ -8,112 +8,152 @@ Ext.define('CapsPay.model.eor.BankAccount', {
 	extend : 'Ext.data.Model',
 	fields : [
 			{
-				name : 'id'
+				name : 'id',
+				type : 'int'
 			},
 			{
-				name : 'isShare'
+				name : 'idEor',
+				type : 'int'
 			},
 			{
-				name : 'bankNumber'
+				name : 'bankNumber',
+				type : 'string'
 			},
 			{
-				name : 'disbursementType'
+				name : 'disbursementType',
+				type : 'string'
 			},
 			{
-				name : 'bankName'
+				name : 'bankName',
+				type : 'string'
 			},
 			{
-				name : 'AccountDescription'
+				name : 'bankAccountNumber',
+				type : 'string'
 			},
 			{
-				name : 'accountType'
+				name : 'accountDescription',
+				type : 'string'
 			},
 			{
-				name : 'bankAccountNumber'
+				name : 'bankRouteNumber',
+				type : 'string'
 			},
 			{
-				name : 'bankRouteNumber'
+				name : 'glAccount',
+				type : 'string'
 			},
 			{
-				name : 'branchNumber'
+				name : 'accountType',
+				type : 'string'
 			},
 			{
-				name : 'directDepositingRouteNumber'
+				name : 'currencyCode',
+				type : 'string'
 			},
 			{
-				name : 'city'
+				name : 'nextComputerWrittenCheckNumber',
+				type : 'int'
 			},
 			{
-				name : 'state'
+				name : 'nextHandWrittenCheckNumber',
+				type : 'int'
 			},
 			{
-				name : 'zip'
+				name : 'nextDepositNumber',
+				type : 'int'
 			},
 			{
-				name : 'iso'
+				name : 'isShare',
+				type : 'int'
 			},
 			{
-				name : 'glAccount'
+				name : 'branchNumber',
+				type : 'int'
 			},
 			{
-				name : 'currencyCode'
+				name : 'directDepositingRouteNumber',
+				type : 'int'
 			},
 			{
-				name : 'bankSignature'
+				name : 'city',
+				type : 'string'
 			},
 			{
-				name : 'positivePayFormat'
+				name : 'state',
+				type : 'string'
 			},
 			{
-				name : 'apPositivePayDir'
+				name : 'zip',
+				type : 'string'
 			},
 			{
-				name : 'prPositivePayDir'
+				name : 'country',
+				type : 'string'
 			},
 			{
-				name : 'positivePayPrefix'
+				name : 'bankSignature',
+				type : 'string'
 			},
 			{
-				name : 'nextPositivePayBatch'
+				name : 'positivePayFormat',
+				type : 'string'
 			},
 			{
-				name : 'includeOffsetDebitInDirectDepositFile'
+				name : 'apPositivePayDir',
+				type : 'string'
 			},
 			{
-				name : 'isUseZeroDebitInDirectDeposit'
+				name : 'prPositivePayDir',
+				type : 'string'
 			},
 			{
-				name : 'isUseSystemGeneratedDepositNumber'
+				name : 'positivePayPrefix',
+				type : 'int'
 			},
 			{
-				name : 'directDepositDir'
+				name : 'nextPositivePayBatch',
+				type : 'int'
 			},
 			{
-				name : 'nextDepositNumber'
+				name : 'includeOffsetDebitInDirectDepositFile',
+				type : 'int'
 			},
 			{
-				name : 'nextComputerWrittenCheckNumber'
+				name : 'isUseZeroDebitInDirectDeposit',
+				type : 'int'
 			},
 			{
-				name : 'nextHandWrittenCheckNumber'
+				name : 'isUseSystemGeneratedDepositNumber',
+				type : 'int'
 			},
 			{
-				name : 'isAccountPayable'
+				name : 'directDepositDir',
+				type : 'string'
 			},
 			{
-				name : 'isPayroll'
+				name : 'isAccountPayable',
+				type : 'int'
 			},
 			{
-				name : 'isSalesOrderAndReceivables'
+				name : 'isPayroll',
+				type : 'int'
 			},
 			{
-				name : 'maxComputerWrittenCheck'
+				name : 'isSalesOrderAndReceivables',
+				type : 'int'
 			},
 			{
-				name : 'maxHandWrittenCheck'
+				name : 'maxComputerWrittenCheck',
+				type : 'int'
 			},
 			{
-				name : 'idEor'
+				name : 'maxHandWrittenCheck',
+				type : 'int'
+			},
+			{
+				name : 'deleted',
+				type : 'int'
 			},
 			{
 				name : 'updateDatetime',
@@ -124,8 +164,10 @@ Ext.define('CapsPay.model.eor.BankAccount', {
 							.getDefaultDateTimeFormat());
 				}
 			}, {
-				name : 'updateCount'
+				name : 'updateCount',
+				type : 'int'
 			}, {
-				name : 'updateUser'
+				name : 'updateUser',
+				type : 'int'
 			} ]
 });

@@ -8,100 +8,136 @@ Ext.define('CapsPay.model.setup.PaymentType', {
 	extend : 'Ext.data.Model',
 	fields : [
 			{
-				name : 'id'
+				name : 'id',
+				type : 'int'
 			},
 			{
-				name : 'payType'
+				name : 'payType',
+				type : 'string'
 			},
 			{
-				name : 'description'
+				name : 'description',
+				type : 'string'
 			},
 			{
-				name : 'scale'
+				name : 'scale',
+				type : 'int'
 			},
 			{
-				name : 'sortOrder'
+				name : 'sortOrder',
+				type : 'int'
 			},
 			{
-				name : 'status'
+				name : 'status',
+				type : 'int'
 			},
 			{
-				name : 'expMask'
+				name : 'expMask',
+				type : 'int'
 			},
 			{
-				name : 'expMaskCorp'
+				name : 'expMaskCorp',
+				type : 'int'
 			},
 			{
-				name : 'revMask'
+				name : 'revMask',
+				type : 'int'
 			},
 			{
-				name : 'revMaskCorp'
+				name : 'revMaskCorp',
+				type : 'int'
 			},
 			{
-				name : 'isVacation'
+				name : 'isVacation',
+				type : 'int'
 			},
 			{
-				name : 'isUsage'
+				name : 'isUsage',
+				type : 'int'
 			},
 			{
-				name : 'isTaxable'
+				name : 'isTaxable',
+				type : 'int'
 			},
 			{
-				name : 'isSession'
+				name : 'isSession',
+				type : 'int'
 			},
 			{
-				name : 'isMultiple'
+				name : 'isMultiple',
+				type : 'int'
 			},
 			{
-				name : 'isMisc'
+				name : 'isMisc',
+				type : 'int'
 			},
 			{
-				name : 'isHoliday'
+				name : 'isHoliday',
+				type : 'int'
 			},
 			{
-				name : 'isFringeable'
+				name : 'isFringeable',
+				type : 'int'
 			},
 			{
-				name : 'isFeesable'
+				name : 'isFeesable',
+				type : 'int'
 			},
 			{
-				name : 'isExpense'
+				name : 'isExpense',
+				type : 'int'
 			},
 			{
-				name : 'isCompable'
+				name : 'isCompable',
+				type : 'int'
 			},
 			{
-				name : 'isCommissionable'
+				name : 'isCommissionable',
+				type : 'int'
 			},
 			{
-				name : 'isRegularPay'
+				name : 'isRegularPay',
+				type : 'int'
 			},
 			{
-				name : 'isOvertimePay'
+				name : 'isOvertimePay',
+				type : 'int'
 			},
 			{
-				name : 'isSupplementalPay'
+				name : 'isSupplementalPay',
+				type : 'int'
 			},
 			{
-				name : 'isArtist'
+				name : 'isArtist',
+				type : 'int'
 			},
 			{
-				name : 'isShowHours'
+				name : 'isShowHours',
+				type : 'int'
 			},
 			{
-				name : 'isShowLocation'
+				name : 'isShowLocation',
+				type : 'int'
 			},
 			{
-				name : 'isSickTimeAccrual'
+				name : 'isSickTimeAccrual',
+				type : 'int'
 			},
 			{
-				name : 'deleted'
+				name : 'deleted',
+				type : 'int'
 			},
 			{
-				name : 'updateCount'
+				name : 'updateCount',
+				type : 'int'
 			},
 			{
-				name : 'createDatetime'
+				name : 'createDatetime',
+				type : 'date'
+			},
+			{
+				name : 'updateUser',
+				type : 'int'
 			},
 			{
 				name : 'updateDatetime',

@@ -8,28 +8,36 @@ Ext.define('CapsPay.model.eor.GLAccount', {
 	extend : 'Ext.data.Model',
 	fields : [
 			{
-				name : 'id'
+				name : 'id',
+				type : 'int'
 			},
 			{
-				name : 'ideor'
+				name : 'ideor',
+				type : 'int'
 			},
 			{
-				name : 'glAcct'
+				name : 'glAcct',
+				type : 'string'
 			},
 			{
-				name : 'description'
+				name : 'description',
+				type : 'string'
 			},
 			{
-				name : 'idoverheadType'
+				name : 'idoverheadType',
+				type : 'int'
 			},
 			{
-				name : 'deleted'
+				name : 'deleted',
+				type : 'int'
 			},
 			{
-				name : 'updateCount'
+				name : 'updateCount',
+				type : 'int'
 			},
 			{
-				name : 'updateUser'
+				name : 'updateUser',
+				type : 'int'
 			},
 			{
 				name : 'updateDatetime',
@@ -45,7 +53,7 @@ Ext.define('CapsPay.model.eor.GLAccount', {
 				type : 'string',
 				convert : function(v, record) {
 					return record.get('glAcct') + ' : '
-							+ record.get('description')
+							+ record.get('description');
 				}
 			} ]
 });

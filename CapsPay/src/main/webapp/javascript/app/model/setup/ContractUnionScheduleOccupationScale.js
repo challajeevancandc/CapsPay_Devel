@@ -8,16 +8,20 @@ Ext.define('CapsPay.model.setup.ContractUnionScheduleOccupationScale', {
 	extend : 'Ext.data.Model',
 	fields : [
 			{
-				name : 'id'
+				name : 'id',
+				type : 'int'
 			},
 			{
-				name : 'prod'
+				name : 'prod',
+				type : 'string'
 			},
 			{
-				name : 'idScheduleOccupation'
+				name : 'idScheduleOccupation',
+				type : 'int'
 			},
 			{
-				name : 'scaleRate'
+				name : 'scaleRate',
+				type : 'float'
 			},
 			{
 				name : 'effectiveDate',
@@ -29,46 +33,60 @@ Ext.define('CapsPay.model.setup.ContractUnionScheduleOccupationScale', {
 				}
 			},
 			{
-				name : 'rateUnits'
+				name : 'rateUnits',
+				type : 'float'
 			},
 			{
-				name : 'distantScaleRate'
+				name : 'distantScaleRate',
+				type : 'float'
 			},
 			{
-				name : 'hourlyScaleRate'
+				name : 'hourlyScaleRate',
+				type : 'float'
 			},
 			{
-				name : 'hourlyOTScaleRate'
+				name : 'hourlyOTScaleRate',
+				type : 'float'
 			},
 			{
-				name : 'contractType'
+				name : 'contractType',
+				type : 'string'
 			},
 			{
-				name : 'prodFee'
+				name : 'prodFee',
+				type : 'float'
 			},
 			{
-				name : 'prodFeeUnits'
+				name : 'prodFeeUnits',
+				type : 'float'
 			},
 			{
-				name : 'distantHourlyScaleRate'
+				name : 'distantHourlyScaleRate',
+				type : 'float'
 			},
 			{
-				name : 'distantHourlyOtRate'
+				name : 'distantHourlyOtRate',
+				type : 'float'
 			},
 			{
-				name : 'distantProdFee' 
+				name : 'distantProdFee',
+				type : 'float' 
 			},
 			{
-				name : 'benefitHourlyScaleRate' 
+				name : 'benefitHourlyScaleRate',
+				type : 'float' 
 			},
 			{
-				name : 'updateUser'
+				name : 'updateUser',
+				type : 'int'
 			},
 			{
-				name : 'updateCount'
+				name : 'updateCount',
+				type : 'int'
 			},
 			{
-				name : 'deleted'
+				name : 'deleted',
+				type : 'int'
 			},
 			{
 				name : 'updateDatetime',

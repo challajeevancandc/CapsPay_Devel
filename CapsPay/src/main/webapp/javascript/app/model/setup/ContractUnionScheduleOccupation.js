@@ -8,58 +8,76 @@ Ext.define('CapsPay.model.setup.ContractUnionScheduleOccupation', {
 	extend : 'Ext.data.Model',
 	fields : [
 			{
-				name : 'id'
+				name : 'id',
+				type : 'int'
 			},
 			{
-				name : 'idSchedule'
+				name : 'idSchedule',
+				type : 'int'
 			},
 			{
-				name : 'description'
+				name : 'description',
+				type : 'string'
 			},
 			{
-				name : 'occCode'
+				name : 'occCode',
+				type : 'string'
 			},
 			{
-				name : 'gtyDays'
+				name : 'gtyDays',
+				type : 'int'
 			},
 			{
-				name : 'gtyHours'
+				name : 'gtyHours',
+				type : 'float'
 			},
 			{
-				name : 'distGtyHours'
+				name : 'distGtyHours',
+				type : 'float'
 			},
 			{
-				name : 'distGtyDays'
+				name : 'distGtyDays',
+				type : 'int'
 			},
 			{
-				name : 'amOccCode'
+				name : 'amOccCode',
+				type : 'string'
 			},
 			{
-				name : 'isCalcProdFee'
+				name : 'isCalcProdFee',
+				type : 'int'
 			},
 			{
-				name : 'wcompCode'
+				name : 'wcompCode',
+				type : 'string'
 			},
 			{
-				name : 'wcompOverride'
+				name : 'wcompOverride',
+				type : 'string'
 			},
 			{
-				name : 'unionOccupationCode'
+				name : 'unionOccupationCode',
+				type : 'string'
 			},
 			{
-				name : 'isActive'
+				name : 'isActive',
+				type : 'int'
 			},
 			{
-				name : 'isTalent'
+				name : 'isTalent',
+				type : 'int'
 			},
 			{
-				name : 'updateUser'
+				name : 'updateUser',
+				type : 'int'
 			},
 			{
-				name : 'updateCount'
+				name : 'updateCount',
+				type : 'int'
 			},
 			{
-				name : 'deleted'
+				name : 'deleted',
+				type : 'int'
 			},
 			{
 				name : 'updateDatetime',

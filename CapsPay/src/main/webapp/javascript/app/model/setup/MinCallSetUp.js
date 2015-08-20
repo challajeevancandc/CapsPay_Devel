@@ -8,78 +8,96 @@ Ext.define('CapsPay.model.setup.MinCallSetUp', {
 	extend : 'Ext.data.Model',
 	fields : [
 			{
-				name : 'id'
-			},
-
-			{
-				name : 'unionId'
+				name : 'id',
+				type : 'int'
 			},
 			{
-				name : 'schedule'
+				name : 'idContract',
+				type : 'int'
 			},
 			{
-				name : 'occCode'
+				name : 'unionId',
+				type : 'int'
 			},
 			{
-				name : 'budget'
+				name : 'schedule',
+				type : 'string'
 			},
 			{
-				name : 'specialRule'
+				name : 'occCode',
+				type : 'string'
 			},
 			{
-				name : 'projectCategory'
+				name : 'budget',
+				type : 'string'
 			},
 			{
-				name : 'workZone'
+				name : 'specialRule',
+				type : 'string'
 			},
 			{
-				name : 'prod'
+				name : 'projectCategory',
+				type : 'string'
 			},
 			{
-				name : 'dayType'
+				name : 'workZone',
+				type : 'string'
 			},
 			{
-				name : 'dayNumber'
+				name : 'prod',
+				type : 'string'
 			},
 			{
-				name : 'dayOfWeek'
+				name : 'dayType',
+				type : 'string'
 			},
 			{
-				name : 'numberOfDaysWorked'
+				name : 'dayNumber',
+				type : 'string'
 			},
 			{
-				name : 'minCallHours'
+				name : 'dayOfWeek',
+				type : 'string'
 			},
 			{
-				name : 'rpvMinCallHours'
+				name : 'numberOfDaysWorked',
+				type : 'int'
 			},
 			{
-				name : 'rpvMinCallMult'
+				name : 'minCallHours',
+				type : 'float'
 			},
 			{
-				name : 'idContract'
-			},
-
-			{
-				name : 'idUnionContract'
+				name : 'rpvMinCallHours',
+				type : 'float'
 			},
 			{
-				name : 'idSchedule'
+				name : 'rpvMinCallMult',
+				type : 'float'
 			},
 			{
-				name : 'idScheduleOccupation'
+				name : 'idUnionContract',
+				type : 'int'
 			},
 			{
-				name : 'sortOrder'
+				name : 'idSchedule',
+				type : 'int'
 			},
 			{
-				name : 'updateCount'
+				name : 'idScheduleOccupation',
+				type : 'int'
 			},
 			{
-				name : 'updateUser'
+				name : 'updateCount',
+				type : 'int'
 			},
 			{
-				name : 'deleted'
+				name : 'updateUser',
+				type : 'int'
+			},
+			{
+				name : 'deleted',
+				type : 'int'
 			},
 			{
 				name : 'updateDatetime',

@@ -1,5 +1,5 @@
 /**
- * 	Security - Role Model 
+ * Security - Role Model
  * 
  * @author kshahu
  */
@@ -8,13 +8,20 @@ Ext.define('CapsPay.model.security.Role', {
 	extend : 'Ext.data.Model',
 	fields : [
 			{
-				name : 'id'
+				name : 'id',
+				type : 'int'
 			},
 			{
-				name : 'roleName'
+				name : 'roleName',
+				type : 'string'
 			},
 			{
-				name : 'description'
+				name : 'description',
+				type : 'string'
+			},
+			{
+				name : 'deleted',
+				type : 'int'
 			},
 			{
 				name : 'updateDatetime',
@@ -25,8 +32,10 @@ Ext.define('CapsPay.model.security.Role', {
 							.getDefaultDateTimeFormat());
 				}
 			}, {
-				name : 'updateCount'
+				name : 'updateCount',
+				type : 'int'
 			}, {
-				name : 'updateUser'
+				name : 'updateUser',
+				type : 'int'
 			} ]
 });

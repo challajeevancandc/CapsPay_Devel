@@ -8,36 +8,47 @@ Ext.define('CapsPay.model.eor.TaxPayment', {
 	extend : 'Ext.data.Model',
 	fields : [
 			{
-				name : 'id'
+				name : 'id',
+				type : 'int'
 			},
 			{
-				name : 'state'
+				name : 'state',
+				type : 'string'
 			},
 			{
-				name : 'taxType'
+				name : 'taxType',
+				type : 'string'
 			},
 			{
-				name : 'masterTaxCode'
+				name : 'masterTaxCode',
+				type : 'string'
 			},
 			{
-				name : 'description'
+				name : 'description',
+				type : 'string'
 			},
 			{
-				name : 'fromPayYearMonth'
+				name : 'fromPayYearMonth',
+				type : 'int'
 			},
 			{
-				name : 'toPayYearMonth'
+				name : 'toPayYearMonth',
+				type : 'int'
 			},
 			{
-				name : 'calculatedOn'
+				name : 'calculatedOn',
+				type : 'int'
 			},
 			{
-				name : 'taxWithheld'
+				name : 'taxWithheld',
+				type : 'int'
 			},
 			{
-				name : 'taxPaid'
+				name : 'taxPaid',
+				type : 'int'
 			},
 			{
-				name : 'taxToPay'
+				name : 'taxToPay',
+				type : 'int'
 			} ]
 });

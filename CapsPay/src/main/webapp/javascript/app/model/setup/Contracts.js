@@ -1,41 +1,116 @@
 /**
  * setup contracts model
+ * 
  * @author kshahu
  */
 
-Ext.define('CapsPay.model.setup.Contracts',{
-	extend:'Ext.data.Model',
-	fields:[
-	        {name:'id'},
-	        {name:'contractName'},
-	        {name:'description'},
-	        {name:'contractType'},
-	        {name:'timeRoundingDayMins'},
-	        {name:'timeRoundingPunchMins'},
-	        {name:'amContractType'},
-	        {name:'updateCount'},
-	        {name:'goldTimeSupported'},
-	        {name:'travelHoursMin'},
-	        {name:'travelHoursMax'},
-	        {name:'otRoundingMins'},
-	        {name:'prevWkConsecDays'},
-	        {name:'sundayIsDay7'},
-	        {name:'calcFringes'},
-	        {name:'doesNotRequireHireLocations'},
-	        {name:'sameBumpOnPremiumDays'},
-	        {name:'ndbAllowed'},
-	        {name:'isForcePremOtBased10'},
-	        {name:'isHideDriveTime'},
-	        {name:'isHalfDayAllowed'},
-	        {name:'isNonUnion'},
-	        {name:'updateUser'},
-	        {name:'deleted'},
-	        {
-	        	name:'updateDatetime',
-	        	type: 'date', convert:function(v,record){
-	        		return Ext.util.Format.date(new Date(record.data.updateDatetime),Helper.getDefaultDateTimeFormat());
-	               }
-	        },
-	        ]
-	
+Ext.define('CapsPay.model.setup.Contracts', {
+	extend : 'Ext.data.Model',
+	fields : [
+			{
+				name : 'id',
+				type : 'int'
+			},
+			{
+				name : 'contractName',
+				type : 'string'
+			},
+			{
+				name : 'description',
+				type : 'string'
+			},
+			{
+				name : 'contractType',
+				type : 'string'
+			},
+			{
+				name : 'timeRoundingDayMins',
+				type : 'int'
+			},
+			{
+				name : 'timeRoundingPunchMins',
+				type : 'int'
+			},
+			{
+				name : 'amContractType',
+				type : 'string'
+			},
+			{
+				name : 'goldTimeSupported',
+				type : 'int'
+			},
+			{
+				name : 'travelHoursMin',
+				type : 'float'
+			},
+			{
+				name : 'travelHoursMax',
+				type : 'float'
+			},
+			{
+				name : 'otRoundingMins',
+				type : 'int'
+			},
+			{
+				name : 'prevWkConsecDays',
+				type : 'int'
+			},
+			{
+				name : 'sundayIsDay7',
+				type : 'int'
+			},
+			{
+				name : 'calcFringes',
+				type : 'int'
+			},
+			{
+				name : 'doesNotRequireHireLocations',
+				type : 'int'
+			},
+			{
+				name : 'sameBumpOnPremiumDays',
+				type : 'int'
+			},
+			{
+				name : 'ndbAllowed',
+				type : 'int'
+			},
+			{
+				name : 'isForcePremOtBased10',
+				type : 'int'
+			},
+			{
+				name : 'isHideDriveTime',
+				type : 'int'
+			},
+			{
+				name : 'isHalfDayAllowed',
+				type : 'int'
+			},
+			{
+				name : 'isNonUnion',
+				type : 'int'
+			},
+			{
+				name : 'updateUser',
+				type : 'int'
+			},
+			{
+				name : 'deleted',
+				type : 'int'
+			},
+			{
+				name : 'updateCount',
+				type : 'int'
+			},
+			{
+				name : 'updateDatetime',
+				type : 'date',
+				convert : function(v, record) {
+					return Ext.util.Format.date(new Date(
+							record.data.updateDatetime), Helper
+							.getDefaultDateTimeFormat());
+				}
+			}, ]
+
 });

@@ -8,70 +8,96 @@ Ext.define('CapsPay.model.eor.Eor', {
 	extend : 'Ext.data.Model',
 	fields : [
 			{
-				name : 'id'
+				name : 'id',
+				type : 'int'
 			},
 			{
-				name : 'corpCode'
+				name : 'corpCode',
+				type : 'string'
 			},
 			{
-				name : 'corpName'
+				name : 'corpName',
+				type : 'string'
 			},
 			{
-				name : 'dbaName'
+				name : 'masterTaxCode',
+				type : 'string'
 			},
 			{
-				name : 'fedId'
+				name : 'dbaName',
+				type : 'string'
 			},
 			{
-				name : 'address1'
+				name : 'fedId',
+				type : 'string'
 			},
 			{
-				name : 'address2'
+				name : 'suiId',
+				type : 'string'
 			},
 			{
-				name : 'city'
+				name : 'accountmateDb',
+				type : 'string'
 			},
 			{
-				name : 'state'
+				name : 'address1',
+				type : 'string'
 			},
 			{
-				name : 'zip'
+				name : 'address2',
+				type : 'string'
 			},
 			{
-				name : 'iso'
+				name : 'city',
+				type : 'string'
 			},
 			{
-				name : 'maxPmtAmt'
+				name : 'state',
+				type : 'string'
 			},
 			{
-				name : 'logoPath'
+				name : 'zip',
+				type : 'string'
 			},
 			{
-				name : 'exportDir'
+				name : 'country',
+				type : 'string'
 			},
 			{
-				name : 'employerNo'
+				name : 'lastInvoiceNum',
+				type : 'int'
 			},
 			{
-				name : 'accountmateDb'
+				name : 'maxPmtAmt',
+				type : 'float'
 			},
 			{
-				name : 'lastInvoiceNum'
+				name : 'logoPath',
+				type : 'string'
 			},
 			{
-				name : 'isActive'
+				name : 'exportDir',
+				type : 'string'
 			},
 			{
-				name : 'masterTaxCode'
+				name : 'employerNo',
+				type : 'string'
 			},
 			{
-				name : 'forceSUIRes'
+				name : 'forceSUIRes',
+				type : 'string'
 			},
 			{
-				name : 'accountmateDb'
+				name : 'isActive',
+				type : 'string'
 			},
 			{
-				name : 'deleted'
+				name : 'deleted',
+				type : 'string'
+			},
+			{
+				name : 'updateCount',
+				type : 'string'
 			},
 			{
 				name : 'updateDatetime',
@@ -82,8 +108,7 @@ Ext.define('CapsPay.model.eor.Eor', {
 							.getDefaultDateTimeFormat());
 				}
 			}, {
-				name : 'updateCount'
-			}, {
-				name : 'updateUser'
+				name : 'updateUser',
+				type : 'string'
 			} ]
 });

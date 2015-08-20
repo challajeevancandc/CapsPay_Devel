@@ -8,55 +8,72 @@ Ext.define('CapsPay.model.setup.Office', {
 	extend : 'Ext.data.Model',
 	fields : [
 			{
-				name : 'id'
+				name : 'id',
+				type : 'int'
 			},
 			{
-				name : 'officeAbrev'
+				name : 'officeAbrev',
+				type : 'string'
 			},
 			{
-				name : 'officeName'
+				name : 'officeName',
+				type : 'string'
 			},
 			{
-				name : 'virtualOffice'
+				name : 'virtualOffice',
+				type : 'int'
 			},
 			{
-				name : 'city'
+				name : 'city',
+				type : 'string'
 			},
 			{
-				name : 'state'
+				name : 'state',
+				type : 'string'
 			},
 			{
-				name : 'zip'
+				name : 'zip',
+				type : 'string'
 			},
 			{
-				name : 'country'
+				name : 'country',
+				type : 'string'
 			},
 			{
-				name : 'phone'
+				name : 'phone',
+				type : 'string'
 			},
 			{
-				name : 'fax'
+				name : 'fax',
+				type : 'string'
 			},
 			{
-				name : 'email'
+				name : 'email',
+				type : 'string'
 			},
 			{
-				name : 'line1'
+				name : 'line1',
+				type : 'string'
 			},
 			{
-				name : 'line2'
+				name : 'line2',
+				type : 'string'
 			},
 			{
-				name : 'checkMemo'
+				name : 'checkMemo',
+				type : 'string'
 			},
 			{
-				name : 'updateCount'
+				name : 'updateCount',
+				type : 'int'
 			},
 			{
-				name : 'updateUser'
+				name : 'updateUser',
+				type : 'int'
 			},
 			{
-				name : 'deleted'
+				name : 'deleted',
+				type : 'int'
 			},
 			{
 				name : 'updateDatetime',

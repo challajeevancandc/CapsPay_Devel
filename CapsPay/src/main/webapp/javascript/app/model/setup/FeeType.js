@@ -8,124 +8,172 @@ Ext.define('CapsPay.model.setup.FeeType', {
 	extend : 'Ext.data.Model',
 	fields : [
 			{
-				name : 'id'
+				name : 'id',
+				type : 'int'
 			},
 			{
-				name : 'feeType'
+				name : 'feeType',
+				type : 'int'
 			},
 			{
-				name : 'description'
+				name : 'description',
+				type : 'int'
 			},
 			{
-				name : 'acctCode'
+				name : 'acctId',
+				type : 'int'
 			},
 			{
-				name : 'rate'
+				name : 'acctCode',
+				type : 'string'
 			},
 			{
-				name : 'rateType'
+				name : 'glAcctId',
+				type : 'int'
 			},
 			{
-				name : 'overheadType'
+				name : 'isGlBreakdown',
+				type : 'int'
 			},
 			{
-				name : 'overheadTypeCc'
+				name : 'rate',
+				type : 'float'
 			},
 			{
-				name : 'overheadTypeUf'
+				name : 'rateType',
+				type : 'string'
 			},
 			{
-				name : 'isCalcTaxableGross'
+				name : 'employeeType',
+				type : 'string'
 			},
 			{
-				name : 'isCalcNonTaxGross'
+				name : 'idOverheadType',
+				type : 'int'
 			},
 			{
-				name : 'isCalcTaxableExpenses'
+				name : 'idOverheadTypeCc',
+				type : 'int'
 			},
 			{
-				name : 'isCalcNonTaxExpenses'
+				name : 'idOverheadTypeUf',
+				type : 'int'
 			},
 			{
-				name : 'isCalcTaxes'
+				name : 'idUnionLocal',
+				type : 'int'
 			},
 			{
-				name : 'isCalcUnion'
+				name : 'idContract',
+				type : 'int'
 			},
 			{
-				name : 'isCalcWc'
+				name : 'isCalcTaxableGross',
+				type : 'int'
 			},
 			{
-				name : 'isBasedOnWc'
+				name : 'isCalcNonTaxGross',
+				type : 'int'
 			},
 			{
-				name : 'isLocal'
+				name : 'isCalcTaxableExpenses',
+				type : 'int'
 			},
 			{
-				name : 'isState'
+				name : 'isCalcNonTaxExpenses',
+				type : 'int'
 			},
 			{
-				name : 'notBeforeClientPayrollWeeks'
+				name : 'isCalcTaxes',
+				type : 'int'
 			},
 			{
-				name : 'notBeforeClientTotalGross'
+				name : 'isCalcUnion',
+				type : 'int'
 			},
 			{
-				name : 'minPersonInvoiceAmt'
+				name : 'isCalcWc',
+				type : 'int'
 			},
 			{
-				name : 'capPersonInvoiceAmt'
+				name : 'isBasedOnWc',
+				type : 'int'
 			},
 			{
-				name : 'minPersonDayInvoiceAmt'
+				name : 'isLocal',
+				type : 'int'
 			},
 			{
-				name : 'capPersonDayInvoiceAmt'
+				name : 'isState',
+				type : 'int'
 			},
 			{
-				name : 'minPersonPeriodInvoiceAmt'
+				name : 'notBeforeClientPayrollWeeks',
+				type : 'int'
 			},
 			{
-				name : 'capPersonPeriodInvoiceAmt'
+				name : 'notBeforeClientTotalGross',
+				type : 'int'
 			},
 			{
-				name : 'minInvoiceAmt'
+				name : 'minPersonInvoiceAmt',
+				type : 'float'
 			},
 			{
-				name : 'capTotalInvoiceAmt'
+				name : 'capPersonInvoiceAmt',
+				type : 'float'
 			},
 			{
-				name : 'status'
+				name : 'minPersonDayInvoiceAmt',
+				type : 'float'
 			},
 			{
-				name : 'employeeType'
+				name : 'capPersonDayInvoiceAmt',
+				type : 'float'
 			},
 			{
-				name : 'isCalcFlatPercent'
+				name : 'minPersonPeriodInvoiceAmt',
+				type : 'float'
 			},
 			{
-				name : 'idUnionLocal'
+				name : 'capPersonPeriodInvoiceAmt',
+				type : 'float'
 			},
 			{
-				name : 'idContract'
+				name : 'minInvoiceAmt',
+				type : 'float'
 			},
 			{
-				name : 'notBeforePayDateCol'
+				name : 'capTotalInvoiceAmt',
+				type : 'float'
 			},
 			{
-				name : 'isAllowForBatch'
+				name : 'status',
+				type : 'string'
 			},
 			{
-				name : 'isGlBreakdown'
+				name : 'isCalcFlatPercent',
+				type : 'int'
 			},
 			{
-				name : 'updateUser'
+				name : 'notBeforePayDateCol',
+				type : 'date'
 			},
 			{
-				name : 'updateCount'
+				name : 'isAllowForBatch',
+				type : 'int'
 			},
 			{
-				name : 'deleted'
+				name : 'updateUser',
+				type : 'int'
+			},
+			{
+				name : 'updateCount',
+				type : 'int'
+			},
+			{
+				name : 'deleted',
+				type : 'int'
 			},
 			{
 				name : 'updateDatetime',

@@ -8,70 +8,99 @@ Ext.define('CapsPay.model.setup.DeductionType', {
 	extend : 'Ext.data.Model',
 	fields : [
 			{
-				name : 'id'
-			},
-			{
-				name : 'deductionType'
-			},
-			{
-				name : 'description'
-			},
-			{
-				name : 'deductionClass'
-			},
-			{
-				name : 'shortDescription'
-			},
-			{
-				name : 'capWorkPeriodAmt'
-			},
-			{
-				name : 'calcRate'
-			},
-			{
-				name : 'calcOn'
-			},
-			{
-				name : 'calcBy'
-			},
-			{
-				name : 'payableAccount'
+				name : 'id',
+				type : 'int'
 			},
 			{
 				name : 'idDeductionClass'
 			},
 			{
-				name : 'capLifetimeAmt'
+				name : 'deductionClass',
+				type : 'string'
 			},
 			{
-				name : 'capYtdAmt'
+				name : 'deductionType',
+				type : 'string'
 			},
 			{
-				name : 'capMonthAmt'
+				name : 'description',
+				type : 'string'
 			},
 			{
-				name : 'capCheckAmt'
+				name : 'shortDescription',
+				type : 'string'
 			},
 			{
-				name : 'isUnionDeduction'
+				name : 'capWorkPeriodAmt',
+				type : 'float'
 			},
 			{
-				name : 'isBillableDeduction'
+				name : 'calcRate',
+				type : 'float'
 			},
 			{
-				name : 'isAllowForBatch'
+				name : 'calcOn',
+				type : 'string'
 			},
 			{
-				name : 'isAllowForTc'
+				name : 'calcBy',
+				type : 'string'
 			},
 			{
-				name : 'isDGAEPension'
+				name : 'payableAccount',
+				type : 'string'
 			},
 			{
-				name : 'updateUser'
+				name : 'capLifetimeAmt',
+				type : 'float'
 			},
 			{
-				name : 'updateCount'
+				name : 'capYtdAmt',
+				type : 'float'
+			},
+			{
+				name : 'capMonthAmt',
+				type : 'float'
+			},
+			{
+				name : 'capCheckAmt',
+				type : 'float'
+			},
+			{
+				name : 'isUnionDeduction',
+				type : 'int'
+			},
+			{
+				name : 'isBillableDeduction',
+				type : 'int'
+			},
+			{
+				name : 'isAllowForBatch',
+				type : 'int'
+			},
+			{
+				name : 'isAllowForTc',
+				type : 'int'
+			},
+			{
+				name : 'isDGAEPension',
+				type : 'int'
+			},
+			{
+				name : 'deleted',
+				type : 'int'
+			},
+			{
+				name : 'updateUser',
+				type : 'int'
+			},
+			{
+				name : 'updateCount',
+				type : 'int'
+			},
+			{
+				name : 'createDatetime',
+				type : 'date'
 			},
 			{
 				name : 'updateDatetime',

@@ -8,25 +8,32 @@ Ext.define('CapsPay.model.eor.BillingSui', {
 	extend : 'Ext.data.Model',
 	fields : [
 			{
-				name : 'id'
+				name : 'id',
+				type : 'int'
 			},
 			{
-				name : 'ideor'
+				name : 'ideor',
+				type : 'int'
 			},
 			{
-				name : 'idclient'
+				name : 'idclient',
+				type : 'int'
 			},
 			{
-				name : 'state'
+				name : 'state',
+				type : 'string'
 			},
 			{
-				name : 'rate'
+				name : 'rate',
+				type : 'float'
 			},
 			{
-				name : 'year'
+				name : 'year',
+				type : 'int'
 			},
 			{
-				name : 'includeOtherStateSuiWagesInYtd'
+				name : 'includeOtherStateSuiWagesInYtd',
+				type : 'int'
 			},
 			{
 				name : 'effectiveDate',
@@ -38,19 +45,24 @@ Ext.define('CapsPay.model.eor.BillingSui', {
 				}
 			},
 			{
-				name : 'importDateTime'
+				name : 'importDateTime',
+				type : 'date'
 			},
 			{
-				name : 'importFileName'
+				name : 'importFileName',
+				type : 'string'
 			},
 			{
-				name : 'deleted'
+				name : 'deleted',
+				type : 'int'
 			},
 			{
-				name : 'updateCount'
+				name : 'updateCount',
+				type : 'int'
 			},
 			{
-				name : 'createDatetime'
+				name : 'createDatetime',
+				type : 'date'
 			},
 			{
 				name : 'updateDatetime',
@@ -61,6 +73,7 @@ Ext.define('CapsPay.model.eor.BillingSui', {
 							.getDefaultDateTimeFormat());
 				}
 			}, {
-				name : 'updateUser'
+				name : 'updateUser',
+				type : 'int'
 			} ]
 });

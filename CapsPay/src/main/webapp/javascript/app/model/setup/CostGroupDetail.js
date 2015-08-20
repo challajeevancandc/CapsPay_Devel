@@ -8,61 +8,93 @@ Ext.define('CapsPay.model.setup.CostGroupDetail', {
 	extend : 'Ext.data.Model',
 	fields : [
 			{
-				name : 'id'
+				name : 'id',
+				type : 'int'
 			},
 			{
-				name : 'tk1'
+				name : 'description',
+				type : 'string'
 			},
 			{
-				name : 'description'
+				name : 'tk1',
+				type : 'string'
+			},
+			{
+				name : 'tk2',
+				type : 'string'
+			},
+			{
+				name : 'tk3',
+				type : 'string'
+			},
+			{
+				name : 'tk4',
+				type : 'string'
+			},
+			{
+				name : 'tk5',
+				type : 'string'
+			},
+			{
+				name : 'tk6',
+				type : 'string'
+			},
+			{
+				name : 'tk7',
+				type : 'string'
+			},
+			{
+				name : 'tk8',
+				type : 'string'
+			},
+			{
+				name : 'tk9',
+				type : 'string'
+			},
+			{
+				name : 'tk10',
+				type : 'string'
+			},
+			{
+				name : 'category',
+				type : 'string'
+			},
+			{
+				name : 'acctType',
+				type : 'string'
+			},
+			{
+				name : 'idCostGroupDetail',
+				type : 'int'
+			},
+			{
+				name : 'idCatType',
+				type : 'int'
 			},
 
 			{
-				name : 'tk2'
+				name : 'overheadType',
+				type : 'string'
 			},
 			{
-				name : 'tk3'
+				name : 'idCostGroup',
+				type : 'int'
 			},
 			{
-				name : 'tk4'
+				name : 'idOverheadType',
+				type : 'int'
 			},
 			{
-				name : 'tk5'
+				name : 'updateCount',
+				type : 'int'
 			},
 			{
-				name : 'category'
+				name : 'updateUser',
+				type : 'int'
 			},
 			{
-				name : 'acctType'
-			},
-			{
-				name : 'idCostGroupDetail'
-			},
-			{
-				name : 'idCatType'
-			},
-
-			{
-				name : 'overheadType'
-			},
-			{
-				name : 'idCostGroup'
-			},
-			{
-				name : 'idOverheadType'
-			},
-			{
-				name : 'tk5'
-			},
-
-			{
-				name : 'updateCount'
-			},
-			{
-				name : 'updateUser'
-			},
-			{
-				name : 'deleted'
+				name : 'deleted',
+				type : 'int'
 			},
 			{
 				name : 'updateDatetime',

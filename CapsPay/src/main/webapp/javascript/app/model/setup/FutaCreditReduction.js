@@ -8,10 +8,12 @@ Ext.define('CapsPay.model.setup.FutaCreditReduction', {
 	extend : 'Ext.data.Model',
 	fields : [
 			{
-				name : 'id'
+				name : 'id',
+				type : 'int'
 			},
 			{
-				name : 'state'
+				name : 'state',
+				type : 'string'
 			},
 			{
 				name : 'effectiveDate',
@@ -22,22 +24,28 @@ Ext.define('CapsPay.model.setup.FutaCreditReduction', {
 				}
 			},
 			{
-				name : 'year'
+				name : 'year',
+				type : 'int'
 			},
 			{
-				name : 'rate'
+				name : 'rate',
+				type : 'float'
 			},
 			{
-				name : 'updateUser'
+				name : 'deleted',
+				type : 'int'
 			},
 			{
-				name : 'updateCount'
+				name : 'updateUser',
+				type : 'int'
 			},
 			{
-				name : 'deleted'
+				name : 'updateCount',
+				type : 'int'
 			},
 			{
-				name : 'createDatetime'
+				name : 'createDatetime',
+				type : 'date'
 			},
 			{
 				name : 'updateDatetime',

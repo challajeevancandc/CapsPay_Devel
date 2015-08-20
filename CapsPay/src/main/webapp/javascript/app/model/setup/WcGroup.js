@@ -8,43 +8,56 @@ Ext.define('CapsPay.model.setup.WcGroup', {
 	extend : 'Ext.data.Model',
 	fields : [
 			{
-				name : 'id'
+				name : 'id',
+				type : 'int'
 			},
 			{
-				name : 'wcGroup'
+				name : 'wcGroup',
+				type : 'string'
 			},
 			{
-				name : 'description'
+				name : 'description',
+				type : 'string'
 			},
 			{
-				name : 'isOtPremium'
+				name : 'isOtPremium',
+				type : 'int'
 			},
 			{
-				name : 'isExcludeCorp'
+				name : 'isExcludeCorp',
+				type : 'int'
 			},
 			{
-				name : 'expRatio'
+				name : 'expRatio',
+				type : 'float'
 			},
 			{
-				name : 'expGlAcct'
+				name : 'expGlAcct',
+				type : 'string'
 			},
 			{
-				name : 'liaGlAcct'
+				name : 'liaGlAcct',
+				type : 'string'
 			},
 			{
-				name : 'revGlAcct'
+				name : 'revGlAcct',
+				type : 'string'
 			},
 			{
-				name : 'isActive'
+				name : 'isActive',
+				type : 'int'
 			},
 			{
-				name : 'deleted'
+				name : 'deleted',
+				type : 'int'
 			},
 			{
-				name : 'updateCount'
+				name : 'updateCount',
+				type : 'int'
 			},
 			{
-				name : 'updateUser'
+				name : 'updateUser',
+				type : 'int'
 			},
 			{
 				name : 'updateDatetime',

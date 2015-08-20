@@ -8,28 +8,40 @@ Ext.define('CapsPay.model.reports.ReportGroupDetail', {
 	extend : 'Ext.data.Model',
 	fields : [
 			{
-				name : 'id'
+				name : 'id',
+				type : 'int'
 			},
 			{
-				name : 'reportName'
+				name : 'reportName',
+				type : 'string'
 			},
 			{
-				name : 'reportCode'
+				name : 'reportCode',
+				type : 'string'
 			},
 			{
-				name : 'isBreakOnCostCode'
+				name : 'isBreakOnCostCode',
+				type : 'int'
 			},
 			{
-				name : 'reportOrder'
+				name : 'reportOrder',
+				type : 'int'
 			},
 			{
-				name : 'batchCopies'
+				name : 'batchCopies',
+				type : 'int'
 			},
 			{
-				name : 'editCopies'
+				name : 'editCopies',
+				type : 'int'
 			},
 			{
-				name : 'invoiceCopies'
+				name : 'invoiceCopies',
+				type : 'int'
+			},
+			{
+				name : 'deleted',
+				type : 'int'
 			},
 			{
 				name : 'updateDatetime',
@@ -40,11 +52,13 @@ Ext.define('CapsPay.model.reports.ReportGroupDetail', {
 							.getDefaultDateTimeFormat());
 				}
 			}, {
-				name : 'updateCount'
+				name : 'updateCount',
+				type : 'int'
 			}, {
-				name : 'userId'
-			}
-			, {
-				name : 'updateUser'
-			}]
+				name : 'userId',
+				type : 'string'
+			}, {
+				name : 'updateUser',
+				type : 'int'
+			} ]
 });

@@ -1,5 +1,5 @@
 /**
- * 	Reports - Report Group Model 
+ * Reports - Report Group Model
  * 
  * @author kshahu
  */
@@ -8,25 +8,32 @@ Ext.define('CapsPay.model.reports.ReportGroup', {
 	extend : 'Ext.data.Model',
 	fields : [
 			{
-				name : 'id'
+				name : 'id',
+				type : 'int'
 			},
 			{
-				name : 'reportGroupCode'
+				name : 'reportGroupCode',
+				type : 'string'
 			},
 			{
-				name : 'description'
+				name : 'description',
+				type : 'string'
 			},
 			{
-				name : 'editCopies'
+				name : 'editCopies',
+				type : 'int'
 			},
 			{
-				name : 'invoiceCopies'
+				name : 'invoiceCopies',
+				type : 'int'
 			},
 			{
-				name : 'isBreakOnCPJN'
+				name : 'isBreakOnCPJN',
+				type : 'int'
 			},
 			{
-				name : 'deleted'
+				name : 'deleted',
+				type : 'int'
 			},
 			{
 				name : 'updateDatetime',
@@ -37,8 +44,10 @@ Ext.define('CapsPay.model.reports.ReportGroup', {
 							.getDefaultDateTimeFormat());
 				}
 			}, {
-				name : 'updateCount'
+				name : 'updateCount',
+				type : 'int'
 			}, {
-				name : 'updateUser'
+				name : 'updateUser',
+				type : 'int'
 			} ]
 });

@@ -8,52 +8,72 @@ Ext.define('CapsPay.model.security.User', {
 	extend : 'Ext.data.Model',
 	fields : [
 			{
-				name : 'id'
+				name : 'id',
+				type : 'int'
 			},
 			{
-				name : 'idProject'
+				name : 'idOffice',
+				type : 'int'
 			},
 			{
-				name : 'flag'
+				name : 'idClient',
+				type : 'int'
 			},
 			{
-				name : 'isSupervisorFlag'
+				name : 'client',
+				type : 'string'
 			},
 			{
-				name : 'supervisorUserKey'
+				name : 'idProject',
+				type : 'int'
 			},
 			{
-				name : 'userId'
+				name : 'project',
+				type : 'string'
 			},
 			{
-				name : 'lastName'
+				name : 'userId',
+				type : 'string'
 			},
 			{
-				name : 'firstName'
+				name : 'lastName',
+				type : 'string'
 			},
 			{
-				name : 'email'
+				name : 'firstName',
+				type : 'string'
 			},
 			{
-				name : 'client'
+				name : 'email',
+				type : 'string'
 			},
 			{
-				name : 'project'
+				name : 'flag',
+				type : 'int'
 			},
 			{
-				name : 'idOffice'
+				name : 'isSupervisorFlag',
+				type : 'int'
 			},
 			{
-				name : 'idClient'
+				name : 'isClientCoordinator',
+				type : 'int'
 			},
 			{
-				name : 'isActive'
+				name : 'supervisorUserKey',
+				type : 'int'
 			},
 			{
-				name : 'isClientCoordinator'
+				name : 'isActive',
+				type : 'int'
 			},
 			{
-				name : 'isEnforePasswordExpiry'
+				name : 'isEnforePasswordExpiry',
+				type : 'int'
+			},
+			{
+				name : 'deleted',
+				type : 'int'
 			},
 			{
 				name : 'updateDatetime',
@@ -64,8 +84,10 @@ Ext.define('CapsPay.model.security.User', {
 							.getDefaultDateTimeFormat());
 				}
 			}, {
-				name : 'updateCount'
+				name : 'updateCount',
+				type : 'int'
 			}, {
-				name : 'updateUser'
+				name : 'updateUser',
+				type : 'int'
 			} ]
 });

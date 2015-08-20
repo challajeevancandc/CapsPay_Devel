@@ -1,35 +1,56 @@
 /**
  * setup union holiday model
+ * 
  * @author kshahu
  */
 
 Ext.define('CapsPay.model.setup.UnionHoliday', {
 	extend : 'Ext.data.Model',
-	fields : [ {
-		name : 'id'
-	}, {
-		name : 'idUnionHoliday'
-	}, {
-		name : 'holidayCode'
-	}, {
-		name : 'holidayName'
-	}, {
-		name : 'idContract'
-	}, {
-		name : 'idUnionLocal'
-	}, {
-		name : 'idHolidayDef'
-	}, {
-		name : 'updateUser'
-	}, {
-		name : 'updateCount'
-	}, {
-		name : 'deleted'
-	}, {
-		name:'updateDatetime',
-    	type: 'date', convert:function(v,record){
-    		return Ext.util.Format.date(new Date(record.data.updateDatetime),Helper.getDefaultDateTimeFormat());
-           }
-    } ]
+	fields : [
+			{
+				name : 'id',
+				type : 'int'
+			},
+			{
+				name : 'holidayCode',
+				type : 'string'
+			},
+			{
+				name : 'holidayName',
+				type : 'string'
+			},
+			{
+				name : 'idContract',
+				type : 'int'
+			},
+			{
+				name : 'idUnionLocal',
+				type : 'int'
+			},
+			{
+				name : 'idHolidayDef',
+				type : 'int'
+			},
+			{
+				name : 'updateUser',
+				type : 'int'
+			},
+			{
+				name : 'updateCount',
+				type : 'int'
+			},
+			{
+				name : 'deleted',
+				type : 'int'
+			},
+			{
+				name : 'updateDatetime',
+				type : 'date',
+				convert : function(v, record) {
+					return Ext.util.Format.date(new Date(
+							record.data.updateDatetime), Helper
+							.getDefaultDateTimeFormat());
+				}
+			} ]
 
 });
