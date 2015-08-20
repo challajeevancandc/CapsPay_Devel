@@ -190,11 +190,6 @@ Ext
 												+ " the Invoice Group will appear in Invoicing.",
 										btn, Ext.Msg.INFO);
 					},*/
-					onInvoiceClearFilterBtnClick : function(btn) {
-						// Add clear filter button click code
-						Helper.removeFilters(this
-								.lookupReference('invoiceGroupListGrid'));
-					},
 					onInvoiceSearchBtnClick : function(btn) {
 						// Add search button click code
 					},

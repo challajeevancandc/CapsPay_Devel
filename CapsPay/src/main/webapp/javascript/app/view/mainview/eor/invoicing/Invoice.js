@@ -35,9 +35,6 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.Invoice', {
 			getRowClass : this.renderRowColor
 		},
 		reference : 'invoiceGroupListGrid',
-		// by using this config you can place any where clear filter button
-		// instead of tbar
-		isAllowGridClearFilter : false,
 		titleText : 'Finalized Invoice Groups',
 		dockedItems : [ {
 			xtype : 'form',
@@ -227,7 +224,8 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.Invoice', {
 					xtype : 'button',
 					text : 'Search',
 					handler : 'onInvoiceSearchBtnClick'
-				}, {
+				}
+				/*, {
 					xtype : 'button',
 					margin : '5 0 0 0',
 					text : 'Clear Filter',
@@ -235,7 +233,8 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.Invoice', {
 					iconAlign : 'left',
 					scale : 'small',
 					handler : 'onInvoiceClearFilterBtnClick'
-				} ]
+				}*/
+				]
 			} ]
 		} ],
 		selType : 'checkboxmodel', // for checkbox selection model
@@ -489,7 +488,17 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.Invoice', {
 				text : 'Refresh List',
 				iconCls : 'refresh-icon',
 				handler : 'onRefreshBtnClick'
-			} ]
+			},
+			{
+				xtype : 'button',
+				text : 'Clear Filter',
+				iconCls : 'clearFilter-icon',
+				iconAlign : 'left',
+				scale : 'small',
+				disabled : true,
+				handler : 'onClearFilterBtnClick'
+			}
+			]
 		} ],
 		region : 'south',
 		url : '',
