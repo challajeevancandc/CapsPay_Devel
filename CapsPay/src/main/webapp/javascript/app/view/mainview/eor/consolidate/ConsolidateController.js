@@ -74,11 +74,6 @@ Ext.define('CapsPay.view.mainview.eor.consolidate.ConsolidateController',
 						Ext
 								.create('CapsPay.view.mainview.batch.timecards.NoteWin');
 					},
-					onConsolidateClearFilterBtnClick : function(btn) {
-						// Add clear filter button click code
-						Helper.removeFilters(this
-								.lookupReference('consolidateListGrid'));
-					},
 					onConsolidateSearchBtnClick : function(btn) {
 						// Add search button click code
 					},

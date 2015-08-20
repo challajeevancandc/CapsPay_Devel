@@ -29,7 +29,6 @@ Ext.define('CapsPay.view.mainview.eor.consolidate.Consolidate', {
 	items : [ {
 		region : 'center',
 		xtype : 'customgrid',
-		isAllowGridClearFilter : false,
 		titleText : 'Select Batches to consolidate',
 		dockedItems : [ {
 			xtype : 'form',
@@ -169,7 +168,8 @@ Ext.define('CapsPay.view.mainview.eor.consolidate.Consolidate', {
 					xtype : 'button',
 					text : 'Search',
 					handler : 'onConsolidateSearchBtnClick'
-				}, {
+				}
+				/*, {
 					xtype : 'button',
 					margin : '5 0 0 0',
 					text : 'Clear Filter',
@@ -177,7 +177,8 @@ Ext.define('CapsPay.view.mainview.eor.consolidate.Consolidate', {
 					iconAlign : 'left',
 					scale : 'small',
 					handler : 'onConsolidateClearFilterBtnClick'
-				} ]
+				} */
+				]
 			} ]
 		} ],
 		selType : 'checkboxmodel', // for checkbox selection model
@@ -309,7 +310,17 @@ Ext.define('CapsPay.view.mainview.eor.consolidate.Consolidate', {
 				text : 'Refresh',
 				iconCls : 'refresh-icon',
 				handler : 'onRefreshBtnClick'
-			} ]
+			},
+			{
+				xtype : 'button',
+				text : 'Clear Filter',
+				iconCls : 'clearFilter-icon',
+				iconAlign : 'left',
+				scale : 'small',
+				disabled : true,
+				handler : 'onClearFilterBtnClick'
+			}
+			]
 		} ],
 		region : 'south',
 		url : '',
