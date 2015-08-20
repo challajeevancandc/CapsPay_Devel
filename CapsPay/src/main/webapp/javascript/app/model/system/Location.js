@@ -8,58 +8,76 @@ Ext.define('CapsPay.model.system.Location', {
 	extend : 'Ext.data.Model',
 	fields : [
 			{
-				name : 'id'
+				name : 'id',
+				type : 'int'
 			},
 			{
-				name : 'locCode'
+				name : 'locCode',
+				type : 'string'
 			},
 			{
-				name : 'locName'
+				name : 'locName',
+				type : 'string'
 			},
 			{
-				name : 'locState'
+				name : 'locState',
+				type : 'string'
 			},
 			{
-				name : 'locLocalTaxCode'
+				name : 'locLocalTaxCode',
+				type : 'string'
 			},
 			{
-				name : 'address1'
+				name : 'address1',
+				type : 'string'
 			},
 			{
-				name : 'city'
+				name : 'city',
+				type : 'string'
 			},
 			{
-				name : 'state'
+				name : 'state',
+				type : 'string'
 			},
 			{
-				name : 'zip'
+				name : 'zip',
+				type : 'string'
 			},
 			{
-				name : 'country'
+				name : 'country',
+				type : 'string'
 			},
 			{
-				name : 'geocode'
+				name : 'geocode',
+				type : 'string'
 			},
 			{
-				name : 'municipalityCode'
+				name : 'municipalityCode',
+				type : 'string'
 			},
 			{
-				name : 'schoolDistrictCode'
+				name : 'schoolDistrictCode',
+				type : 'string'
 			},
 			{
-				name : 'transitDistrictCode'
+				name : 'transitDistrictCode',
+				type : 'string'
 			},
 			{
-				name : 'isHideOnExternal'
+				name : 'isHideOnExternal',
+				type : 'int'
 			},
 			{
-				name : 'deleted'
+				name : 'deleted',
+				type : 'int'
 			},
 			{
-				name : 'updateCount'
+				name : 'updateCount',
+				type : 'int'
 			},
 			{
-				name : 'updateUser'
+				name : 'updateUser',
+				type : 'int'
 			},
 			{
 				name : 'updateDatetime',

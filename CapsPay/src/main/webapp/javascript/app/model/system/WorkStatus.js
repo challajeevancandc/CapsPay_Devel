@@ -1,28 +1,55 @@
 /**
  * This is Work Status model
+ * 
  * @author svangara
  */
 
-Ext.define('CapsPay.model.system.WorkStatus',{
-	extend:'Ext.data.Model',
-	fields:[
-	        {name:'id'},
-	        {name:'contractType'},
-	        {name:'idunionlocal'},
-	        {name:'workStatus'},
-	        {name:'workStatusDesc'},
-	        {name:'workStatusOrder'},
-	        
-	        {name:'deleted'},
-	        {name:'updateCount'},
-	        {name:'updateUser'},
-	        {
-	    		name:'updateDatetime',
-	        	type: 'date', convert:function(v,record){
-	        		return Ext.util.Format.date(new Date(record.data.updateDatetime),Helper.getDefaultDateTimeFormat());
-	               }
-	        }
-	        
-
-	        ]
+Ext.define('CapsPay.model.system.WorkStatus', {
+	extend : 'Ext.data.Model',
+	fields : [
+			{
+				name : 'id',
+				type : 'int'
+			},
+			{
+				name : 'contractType',
+				type : 'string'
+			},
+			{
+				name : 'idunionlocal',
+				type : 'int'
+			},
+			{
+				name : 'workStatus',
+				type : 'string'
+			},
+			{
+				name : 'workStatusDesc',
+				type : 'string'
+			},
+			{
+				name : 'workStatusOrder',
+				type : 'string'
+			},
+			{
+				name : 'deleted',
+				type : 'int'
+			},
+			{
+				name : 'updateCount',
+				type : 'int'
+			},
+			{
+				name : 'updateUser',
+				type : 'int'
+			},
+			{
+				name : 'updateDatetime',
+				type : 'date',
+				convert : function(v, record) {
+					return Ext.util.Format.date(new Date(
+							record.data.updateDatetime), Helper
+							.getDefaultDateTimeFormat());
+				}
+			} ]
 });

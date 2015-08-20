@@ -8,37 +8,48 @@ Ext.define('CapsPay.model.system.OtherPayDef', {
 	extend : 'Ext.data.Model',
 	fields : [
 			{
-				name : 'id'
+				name : 'id',
+				type : 'int'
 			},
 			{
-				name : 'otherPayCode'
+				name : 'otherPayCode',
+				type : 'string'
 			},
 			{
-				name : 'description'
+				name : 'description',
+				type : 'string'
 			},
 			{
-				name : 'amPayCode'
+				name : 'amPayCode',
+				type : 'string'
 			},
 			{
-				name : 'scaleRate'
+				name : 'scaleRate',
+				type : 'float'
 			},
 			{
-				name : 'affectsOtRate'
+				name : 'affectsOtRate',
+				type : 'int'
 			},
 			{
-				name : 'payUsingOccScaleRate'
+				name : 'payUsingOccScaleRate',
+				type : 'int'
 			},
 			{
-				name : 'suplPay'
+				name : 'suplPay',
+				type : 'int'
 			},
 			{
-				name : 'deleted'
+				name : 'deleted',
+				type : 'int'
 			},
 			{
-				name : 'updateCount'
+				name : 'updateCount',
+				type : 'int'
 			},
 			{
-				name : 'updateUser'
+				name : 'updateUser',
+				type : 'int'
 			},
 			{
 				name : 'updateDatetime',
@@ -49,12 +60,15 @@ Ext.define('CapsPay.model.system.OtherPayDef', {
 							.getDefaultDateTimeFormat());
 				}
 			},
-			/* Expense Scale Rate Details */
+			/* Other Pay Scale Rate Details */
 			{
-				name : 'idcontract'
+				name : 'idcontract',
+				type : 'int'
 			}, {
-				name : 'contractScaleRate'
+				name : 'contractScaleRate',
+				type : 'float'
 			}, {
-				name : 'contractAffectsOtRate'
+				name : 'contractAffectsOtRate',
+				type : 'int'
 			} ]
 });

@@ -1,63 +1,194 @@
 /**
  * System's Non-Symmetry Tax model
+ * 
  * @author svangara
  */
 
-Ext.define('CapsPay.model.system.NonSymTax',{
-	extend:'Ext.data.Model',
-	fields:[
-	        {name:'id'},
-	        {name:'idTaxType'},
-	        {name:'idTaxTypeToReplace'},
-	        {name:'idEor'},
-	        {name:'idClient'},
-	        {name:'isAllEmployeeTypesExceptCorps'},
-	        {name:'idemployeeType'},
-	        {name:'effectiveDate'},
-	        {name:'calcOn'},
-	        {name:'calcBy'},
-	        {name:'isFlat'},
-	        {name:'isEorTax'},
-	        {name:'isBillingTax'},
-	        {name:'isExcludeClient'},
-	        {name:'taxRate'},
-	        
-	        {name:'wageMinD'},
-	        {name:'wageMinW'},
-	        {name:'wageMinBw'},
-	        {name:'wageMinSm'},
-	        {name:'wageMinM'},
-	        {name:'wageMinQ'},
-	        {name:'wageMinSa'},
-	        {name:'wageMinA'},
-	        
-	        {name:'wageBaseD'},
-	        {name:'wageBaseW'},
-	        {name:'wageBaseBw'},
-	        {name:'wageBaseSm'},
-	        {name:'wageBaseM'},
-	        {name:'wageBaseQ'},
-	        {name:'wageBaseSa'},
-	        {name:'wageBaseA'},
-	        
-	        {name:'isBasedOnLocation'},
-	        {name:'isCreditFWT'},
-	        {name:'isReplaceOtherLocalTax'},
-	        {name:'country'},
-	        {name:'state'},
-	        {name:'wcompTypeCode'},
-	        {name:'excludeWcompTypeCode'},
-	        {name:'isActive'},
-	        {name:'deleted'},
-	        {name:'updateCount'},
-	        {name:'updateUser'},
-	        {
-	    		name:'updateDatetime',
-	        	type: 'date', convert:function(v,record){
-	        		return Ext.util.Format.date(new Date(record.data.updateDatetime),Helper.getDefaultDateTimeFormat());
-	               }
-	        }
-	        
-	        ]
-	
+Ext.define('CapsPay.model.system.NonSymTax', {
+	extend : 'Ext.data.Model',
+	fields : [
+			{
+				name : 'id',
+				type : 'int'
+			},
+			{
+				name : 'idTaxType',
+				type : 'int'
+			},
+			{
+				name : 'idTaxTypeToReplace',
+				type : 'int'
+			},
+			{
+				name : 'idEor',
+				type : 'int'
+			},
+			{
+				name : 'idClient',
+				type : 'int'
+			},
+			{
+				name : 'isAllEmployeeTypesExceptCorps',
+				type : 'int'
+			},
+			{
+				name : 'idemployeeType',
+				type : 'int'
+			},
+			{
+				name : 'effectiveDate',
+				type : 'date',
+				convert : function(v, record) {
+					return Ext.util.Format.date(new Date(
+							record.data.effectiveDate), Helper
+							.getDefaultDateFormat());
+				}
+			},
+			{
+				name : 'calcOn',
+				type : 'string'
+			},
+			{
+				name : 'calcBy',
+				type : 'string'
+			},
+			{
+				name : 'isFlat',
+				type : 'int'
+			},
+			{
+				name : 'isEorTax',
+				type : 'int'
+			},
+			{
+				name : 'isBillingTax',
+				type : 'int'
+			},
+			{
+				name : 'isExcludeClient',
+				type : 'int'
+			},
+			{
+				name : 'taxRate',
+				type : 'float'
+			},
+			{
+				name : 'wageMinD',
+				type : 'float'
+			},
+			{
+				name : 'wageMinW',
+				type : 'float'
+			},
+			{
+				name : 'wageMinBw',
+				type : 'float'
+			},
+			{
+				name : 'wageMinSm',
+				type : 'float'
+			},
+			{
+				name : 'wageMinM',
+				type : 'float'
+			},
+			{
+				name : 'wageMinQ',
+				type : 'float'
+			},
+			{
+				name : 'wageMinSa',
+				type : 'float'
+			},
+			{
+				name : 'wageMinA',
+				type : 'float'
+			},
+			{
+				name : 'wageBaseD',
+				type : 'float'
+			},
+			{
+				name : 'wageBaseW',
+				type : 'float'
+			},
+			{
+				name : 'wageBaseBw',
+				type : 'float'
+			},
+			{
+				name : 'wageBaseSm',
+				type : 'float'
+			},
+			{
+				name : 'wageBaseM',
+				type : 'float'
+			},
+			{
+				name : 'wageBaseQ',
+				type : 'float'
+			},
+			{
+				name : 'wageBaseSa',
+				type : 'float'
+			},
+			{
+				name : 'wageBaseA',
+				type : 'float'
+			},
+			{
+				name : 'isBasedOnLocation',
+				type : 'int'
+			},
+			{
+				name : 'isCreditFWT',
+				type : 'int'
+			},
+			{
+				name : 'isReplaceOtherLocalTax',
+				type : 'int'
+			},
+			{
+				name : 'country',
+				type : 'string'
+			},
+			{
+				name : 'state',
+				type : 'string'
+			},
+			{
+				name : 'wcompTypeCode',
+				type : 'string'
+			},
+			{
+				name : 'excludeWcompTypeCode',
+				type : 'string'
+			},
+			{
+				name : 'isActive',
+				type : 'int'
+			},
+			{
+				name : 'deleted',
+				type : 'int'
+			},
+			{
+				name : 'updateCount',
+				type : 'int'
+			},
+			{
+				name : 'updateUser',
+				type : 'int'
+			},
+			{
+				name : 'updateDatetime',
+				type : 'date',
+				convert : function(v, record) {
+					return Ext.util.Format.date(new Date(
+							record.data.updateDatetime), Helper
+							.getDefaultDateTimeFormat());
+				}
+			}
+	]
+
 });
