@@ -24,6 +24,7 @@ Ext.define('CapsPay.Application', {
               'CapsPay.util.TabCloseMenu',
               'CapsPay.util.Validation',
               'CapsPay.util.InputTextMask',
+              'CapsPay.util.MultiCheckBoxCombo',
               /*Common views*/
               'CapsPay.view.common.CustomNumberField',
               'CapsPay.view.common.CustomForm',
