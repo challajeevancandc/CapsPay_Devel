@@ -97,7 +97,7 @@ Ext.define('CapsPay.view.common.CustomGrid', {
 					me.bbar = pagingToolbar;
 				}
 		
-		// Apply grid column level filtering
+		/*// Apply grid column level filtering
 		if (me.enableGridFilter) {
 			// Add column level filter plugin in grid columns
 			me.plugins.push(Ext.create('Ext.grid.filters.Filters'));
@@ -108,7 +108,7 @@ Ext.define('CapsPay.view.common.CustomGrid', {
 						if (me.columns[i].filter == undefined
 								|| me.columns[i].filter == null)
 							me.columns[i].filter = {
-								type : 'string',
+								//type : 'string',
 								itemDefaults : {
 									emptyText : 'Search for...'
 								}
@@ -118,7 +118,7 @@ Ext.define('CapsPay.view.common.CustomGrid', {
 			}
 		}
 		// End filetering
-
+*/
 		//Adding Toolbar items of grid based upon conditions
 		var gridToolBarItems=[];
 		
@@ -219,7 +219,7 @@ Ext.define('CapsPay.view.common.CustomGrid', {
 			else
 				me.tbar = gridToolBarItems;
 		}
-		
+						
 		//Add cell editing plugin
 		if(me.enableCellEditing){
 				me.plugins.push(Ext.create('Ext.grid.plugin.CellEditing',{
@@ -240,9 +240,51 @@ Ext.define('CapsPay.view.common.CustomGrid', {
 				}));
 			
 		}
-
+		
 		me.callParent();
-
+		
+		// Apply grid column level filtering
+		if (me.enableGridFilter) {
+			//debugger;
+			// Add column level filter plugin in grid columns
+			me.plugins.push(Ext.create('Ext.grid.filters.Filters'));
+			if (me.columns.length >= 0) {
+				for (var i = 0; i < me.columns.length; i++) {
+					if (me.columns[i].xtype != 'rownumberer'
+							|| me.columns[i].xtype == undefined) {
+						if (me.columns[i].filter == undefined
+								|| me.columns[i].filter == null)
+							me.columns[i].filter = {
+								type : me.getFieldType(me,me.columns[i]), //'string',
+								itemDefaults : {
+									emptyText : 'Search for...'
+								}
+							};
+					}
+				}
+			}
+		}
+		// End filetering
+	},
+	
+	getFieldType: function(me,column){
+		var model,field,type;
+		//modified the model creation
+    	if(me.modelName != undefined){
+    		 model = Ext.create(me.modelName,{
+    			 requires : [me.modelName]
+    		 });
+    	}else{
+    		model = me.store.getModel();
+    	}
+    	// end of creating Model
+        // If no filter type given, first try to get it from the data field.
+        field = model && model.getField(column.dataIndex);
+        type = field && field.type;
+        if(type == 'int' || type == 'float'){
+        	type = 'number'
+        }
+        return type;
 	},
 	addNew:function(btn,currentGrid){
 		

@@ -204,7 +204,7 @@ Ext.define('CapsPay.view.common.CustomForm', {
 				iconCls : 'clearFilter-icon',
 				iconAlign : 'left',
 				scale : 'small',
-				//disabled : true,
+				disabled : true,
 				handler : 'onClearFilterBtnClick'
 			});
 		}
