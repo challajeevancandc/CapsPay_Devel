@@ -67,6 +67,7 @@ Ext
 															maxWidth : 200,
 															name : 'ssn',
 															reference : 'txtEmployeeDataSSN',
+															allowBlank : false,
 															plugins : [ new CapsPay.util.InputTextMask(
 																	'999-99-9999') ]
 														},
@@ -75,6 +76,8 @@ Ext
 															fieldLabel : 'Last Name',
 															anchor : '40%',
 															maxWidth : 400,
+															vtype : 'name',
+															allowBlank : false,
 															// margin : '0 0 0
 															// 20',
 															name : 'lastName'
@@ -86,6 +89,7 @@ Ext
 															displayField : 'valueGender',
 															queryMode : 'local',
 															forceSelection : true,
+															allowBlank : false,
 															anchor : '20%',
 															maxWidth : 200,
 															 bind : {
@@ -100,9 +104,13 @@ Ext
 															// 10',
 															anchor : '23%',
 															maxWidth : 230,
-															id:'bdate',
-															reference : 'eorEMployeeBirthDate',
-															name : 'dob',
+															allowBlank : false,
+															maxValue: new Date(),
+															itemId : 'birthDate',
+															endDateField: 'eorHireDate',
+															vtype : 'daterange',
+															reference : 'dtEmployeeBirthDate',
+															name : 'birthDate',
 															listeners : {
 																select : 'onBirthDateSelect'
 															}
@@ -138,7 +146,7 @@ Ext
 																		// : '5
 																		// 0 0
 																		// 10',
-																		reference : 'rfPayToAgent',
+																		reference : 'cbPayToAgent',
 																		name : 'paytoAgent'
 																	},
 																	{
@@ -150,8 +158,9 @@ Ext
 																		anchor : '15%',
 																		maxWidth : 150,
 																		bind : {
-																			disabled : '{!rfPayToAgent.checked}'
+																			disabled : '{!cbPayToAgent.checked}'
 																		},
+																		reference : 'nfAgentNumber',
 																		name : 'agentNumber'
 																	},
 																	{
@@ -159,7 +168,7 @@ Ext
 																		iconCls : 'magnifier-icon',
 																		tooltip : 'Find Agent',
 																		bind : {
-																			disabled : '{!rfPayToAgent.checked}'
+																			disabled : '{!cbPayToAgent.checked}'
 																		},
 																		listeners : {
 																			click : 'onFindAgentBtnClick'
@@ -174,6 +183,7 @@ Ext
 															value : 'W',
 															queryMode : 'local',
 															forceSelection : true,
+															allowBlank : false,
 															anchor : '23%',
 															maxWidth : 230,
 															bind : {
@@ -236,12 +246,14 @@ Ext
 															value : 'A',
 															queryMode : 'local',
 															forceSelection : true,
+															allowBlank : false,
 															anchor : '20%',
 															maxWidth : 200,
 															margin : '0 0 0 10',
 															 bind : {
 																store : '{employeeStatusList}'
 															},
+															reference : 'cmbEmployeeStatus',
 															name : 'status'
 														},
 														{
@@ -250,6 +262,8 @@ Ext
 															anchor : '40%',
 															maxWidth : 400,
 															margin : '5 0 0 10',
+															vtype : 'name',
+															allowBlank : false,
 															name : 'firstName'
 														},
 														{
@@ -259,24 +273,34 @@ Ext
 															displayField : 'valueCitizen',
 															queryMode : 'local',
 															forceSelection : true,
+															allowBlank : false,
 															anchor : '25%',
 															maxWidth : 250,
 															margin : '5 0 0 10',
 															 bind : {
 																store : '{employeeCitizenStatusList}'
 															},
+															reference : 'cmbEmployeeCitizen',
 															name : 'citizenStatus'
 														},
 														{
 															xtype : 'datefield',
 															fieldLabel : 'EOR Hire Date',
 															margin : '5 0 0 10',
+															allowBlank : false,
+															maxValue: new Date(),
+															itemId : 'eorHireDate',
+															vtype : 'daterange',
+															startDateField: 'birthDate',
+															endDateField: 'rehireDate',
 															anchor : '25%',
 															maxWidth : 250,
+															reference : 'dtEorHireDate',
 															name : 'eorHireDate'
 														},
 														{
 															xtype : 'textfield',
+															reference : 'txtPhone1',
 															fieldLabel : 'Phone 1',
 															margin : '5 0 0 10',
 															anchor : '25%',
@@ -315,6 +339,9 @@ Ext
 															fieldLabel : 'Client Hire Date',
 															anchor : '40%',
 															maxWidth : 400,
+//															itemId : 'clientHireDate',
+//															vtype : 'daterange',
+//															startDateField: 'eorHireDate',
 															margin : '5 0 0 10',
 															name : 'clientHireDate'
 														},
@@ -345,6 +372,7 @@ Ext
 															margin : '0 0 0 10',
 															anchor : '25%',
 															maxWidth : 250,
+															reference : 'dtTermDate',
 															name : 'termDate'
 														},
 														{
@@ -380,10 +408,11 @@ Ext
 														{
 															xtype : 'combo',
 															fieldLabel : 'Employee Type',
-															valueField : 'id',
+															valueField : 'employeeType',
 															displayField : 'description',
 															queryMode : 'local',
 															forceSelection : true,
+															allowBlank : false,
 															anchor : '30%',
 															maxWidth : 300,
 															margin : '5 0 0 10',
@@ -393,7 +422,7 @@ Ext
 															listConfig : {
 																 minWidth : 500
 															},
-															reference : 'EorDataEmployeeType',
+															reference : 'cmbEorDataEmployeeType',
 															name : 'employeeType',
 															listeners : {
 																select : 'onEmployeeTypeComboSelect'
@@ -420,6 +449,7 @@ Ext
 														{
 															xtype : 'textfield',
 															fieldLabel : 'Phone 2',
+															reference : 'txtPhone2',
 															margin : '5 0 0 10',
 															anchor : '25%',
 															maxWidth : 250,
@@ -457,6 +487,10 @@ Ext
 															margin : '5 0 0 10',
 															anchor : '23%',
 															maxWidth : 230,
+															itemId : 'rehireDate',
+															vtype : 'daterange',
+															startDateField: 'eorHireDate',
+															reference : 'dtRehireDate',
 															name : 'rehireDate'
 														} ]
 											} ]
@@ -593,7 +627,10 @@ Ext
 																			listConfig : {
 																				minWidth : 200
 																			},
-																			name : 'country'
+																			name : 'country',
+																			listeners : {
+																				select : 'onCountryComboSelect'
+																			}
 																		} ]
 															},
 															{
@@ -803,6 +840,8 @@ Ext
 									xtype : 'panel',
 									title : 'W4 Federal data',
 									layout : 'fit',
+									reference : 'feldsetW4Federal',
+//									disabled : true,
 									items : [ {
 										xtype : 'fieldcontainer',
 										// anchor : '100%',
@@ -828,6 +867,7 @@ Ext
 																fieldLabel : 'Filing Status',
 																valueField : 'filingStatus',
 																displayField : 'filingStatusDesc',
+																value : '1',
 																queryMode : 'local',
 																forceSelection : true,
 																anchor : '40%',
@@ -840,7 +880,11 @@ Ext
 																listConfig : {
 																	minWidth : 200
 																},
-																name : 'filingStatus'
+																name : 'filingStatus',
+																reference : 'cmbFilingStatus',
+																listeners : {
+																	select : 'onFilingComboSelect'
+																}
 															},
 															{
 																xtype : 'customnumberfield',
@@ -848,6 +892,7 @@ Ext
 																margin : '5 0 0 5',
 																anchor : '20%',
 																maxWidth : 200,
+																reference : 'nfAdditionalWh',
 																name : 'additionalWh'
 															},
 															{
@@ -856,13 +901,16 @@ Ext
 																inputValue : 1,
 																uncheckedValue : 0,
 																margin : '5 0 0 5',
-																name : 'isActive'
+																reference : 'cbSuiResState',
+																name : 'suiResState'
 															},
 															{
 																xtype : 'displayfield',
 																fieldLabel : 'Effective Date',
 																margin : '5 0 0 5',
 																anchor : '40%',
+																value : Ext.util.Format.date(new Date(),'m/d/Y'),
+//																format : Helper.getDefaultDateFormat(),
 																maxWidth : 400,
 																name : 'effectiveDate'
 															} ]
@@ -888,10 +936,10 @@ Ext
 																margin : '5 0 0 10',
 																anchor : '20%',
 																maxWidth : 200,
-																name : 'numAllowances',
-																bind : {
-																	disabled : '{rfLookIRSStatus.checked}'
-																}
+																disabled : true,
+																value : '0',
+																reference : 'nfNumAllowances',
+																name : 'numAllowances'
 															},
 															{
 																xtype : 'checkbox',
@@ -899,6 +947,7 @@ Ext
 																inputValue : 1,
 																uncheckedValue : 0,
 																margin : '5 0 0 10',
+																reference : 'cbFwtExempt',
 																name : 'fwtExempt'
 															},
 															{
@@ -907,6 +956,7 @@ Ext
 																inputValue : 1,
 																uncheckedValue : 0,
 																margin : '5 0 0 10',
+																reference : 'cbSpecifySuiState',
 																name : 'specifySuiState'
 															},
 															{
@@ -945,6 +995,7 @@ Ext
 																anchor : '23%',
 																maxWidth : 230,
 																margin : '5 0 0 10',
+																reference : 'dtExemptExpiry',
 																name : 'exemptExpiry'
 															},
 															{
@@ -963,6 +1014,7 @@ Ext
 																listConfig : {
 																	minWidth : 200
 																},
+																reference : 'cmbSuiState',
 																name : 'suiState'
 															},
 															{

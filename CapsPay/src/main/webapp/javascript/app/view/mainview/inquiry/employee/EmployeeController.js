@@ -22,24 +22,24 @@ Ext.define('CapsPay.view.mainview.inquiry.employee.EmployeeController', {
 		var empSerch = cmb.getValue();
 		
 		if (empSerch == 'SSN') {
-			this.lookupReference('ssnTxt').show();
-			this.lookupReference('employeeTxt').hide();
-			this.lookupReference('employeeTxt1').hide();
+			this.lookupReference('txtSSN').show();
+			this.lookupReference('txtEmployee').hide();
+			this.lookupReference('txtEmployee1').hide();
 		}
 		else if (empSerch == 'SSN4LastName') {
-			this.lookupReference('ssnTxt').show();
-			this.lookupReference('employeeTxt').show();
-			this.lookupReference('employeeTxt1').hide();
+			this.lookupReference('txtSSN').show();
+			this.lookupReference('txtEmployee').show();
+			this.lookupReference('txtEmployee1').hide();
 		}
 		else if (empSerch == 'Names') {
-			this.lookupReference('ssnTxt').hide();
-			this.lookupReference('employeeTxt').show();
-			this.lookupReference('employeeTxt1').show();
+			this.lookupReference('txtSSN').hide();
+			this.lookupReference('txtEmployee').show();
+			this.lookupReference('txtEmployee1').show();
 		}
 		else if (empSerch == 'idEmployee' || empSerch == 'Phone' || empSerch == 'Corp' || empSerch == 'CorpFedId') {
-			this.lookupReference('ssnTxt').hide();
-			this.lookupReference('employeeTxt').show();
-			this.lookupReference('employeeTxt1').hide();
+			this.lookupReference('txtSSN').hide();
+			this.lookupReference('txtEmployee').show();
+			this.lookupReference('txtEmployee1').hide();
 		}
 		
 	}

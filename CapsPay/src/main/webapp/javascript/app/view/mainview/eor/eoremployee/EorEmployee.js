@@ -56,7 +56,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployee', {
 					valueField : 'empSearch',
 					displayField : 'empSearchParam',
 					reference : 'empSearchCmb',
-					value : 'idEmployee',
+					value : 'SSN',
 					queryMode : 'local',
 					forceSelection : true,
 					listConfig : {
@@ -73,23 +73,23 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployee', {
 					// width : 100,
 					xtype : 'textfield',
 					margin : '0 0 0 10',
-					reference : 'ssnTxt',
-					hidden : true,
+					reference : 'txtSSN',
 					width : '100%',
 					maxWidth : 100,
-					name : '',
+					name : 'ssn',
 					plugins : [ new CapsPay.util.InputTextMask('999-99-9999') ]
 				}, {
 					xtype : 'textfield',
 					margin : '0 0 0 10',
-					reference : 'employeeTxt',
+					reference : 'txtEmployee',
+					hidden : true,
 					width : '100%',
 					maxWidth : 100,
 					name : ''
 				}, {
 					xtype : 'textfield',
 					margin : '0 0 0 10',
-					reference : 'employeeTxt1',
+					reference : 'txtEmployee1',
 					hidden : true,
 					width : '100%',
 					maxWidth : 100,
@@ -139,9 +139,11 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployee', {
 			},
 			items : [ {
 				text : 'Save',
-				handler : 'onSaveBtnClick',
 				iconCls : 'save-icon',
-				reference : 'tbSaveBtn'
+				reference : 'tbSaveBtn',
+				listeners : {
+					click : 'onSaveBtnClick'
+				}
 			}, {
 				text : 'Reload Employee',
 				handler : 'onRefreshBtnClick',
