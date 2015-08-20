@@ -15,7 +15,6 @@ Ext.define('CapsPay.Application', {
            'CapsPay.view.login.Login',
            'CapsPay.view.main.Main'
            ],
-    
     requires:[
               /* Util Classes*/
               'CapsPay.util.Helper',
