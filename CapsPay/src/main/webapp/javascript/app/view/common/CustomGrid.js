@@ -121,13 +121,16 @@ Ext.define('CapsPay.view.common.CustomGrid', {
 
 		//Adding Toolbar items of grid based upon conditions
 		var gridToolBarItems=[];
-		gridToolBarItems.push({
-					xtype : 'tbtext',
-					cls : 'titleTextCls',
-					reference : 'titleInfo',
-					hidden:me.titleText != '' ? false : true,
-					text : me.titleText
-				});
+		
+		if(me.titleText != ''){
+			gridToolBarItems.push({
+				xtype : 'tbtext',
+				cls : 'titleTextCls',
+				reference : 'titleInfo',
+				hidden:me.titleText != '' ? false : true,
+				text : me.titleText
+			});
+		}
 		if(me.enableGridNewBtn){
 			me.btnNew =Ext.create('Ext.button.Button',{
 				text:'New',
