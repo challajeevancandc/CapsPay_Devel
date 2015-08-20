@@ -258,3 +258,18 @@ img.logoImg {
 .bw-grid-adjustment-cpoh .x-grid-cell {
 	text-transform:uppercase; color:BlueViolet;
 }
+
+
+.ux-lovcombo-icon {
+	width:16px;
+	height:16px;
+	float:left;
+	background-position: -1px -1px ! important;
+	background-repeat:no-repeat ! important;
+}
+.ux-lovcombo-icon-checked {
+	background: transparent url('../../resources/images/checked.gif');
+}
+.ux-lovcombo-icon-unchecked {
+	background: transparent url('../../resources/images/unchecked.gif');
+}
