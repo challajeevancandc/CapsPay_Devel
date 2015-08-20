@@ -34,13 +34,14 @@ Ext.define('CapsPay.view.mainview.reports.submitreports.SubmitReport',
 					anchor : '100%',
 					forceSelection : true,
 					bind : {
-						store : 'submitReportComboList'
+						store : '{submitReportComboList}'
 					},
 					reference : 'cmbReportList',
 					listeners:{
 						select : 'onReportComboSelect'
 					}
-				}, {
+				},
+				{
 					xtype : 'fieldset',
 					maxWidth : 700,
 					title : 'Report Parameters',

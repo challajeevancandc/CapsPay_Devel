@@ -12,10 +12,10 @@ Ext.define('CapsPay.view.mainview.reports.submitreports.SubmitReportModel', {
 		// report combo store
 		submitReportComboList : {
 			model : 'CapsPay.model.reports.Report',
-			autoLoad : false,
+			autoLoad : true,
 			proxy : {
 				type : 'ajax',
-				url : 'submitReportController/getSubmitReportComboList()',
+				url : 'submitReportController/getSubmitReportComboList1',
 				reader : {
 					type : 'json',
 					rootProperty : 'd'
