@@ -26,6 +26,8 @@ Ext.define('CapsPay.view.adminview.system.lookuptbl.LookUpTblDetail', {
 	},
 	items : [ {
 		xtype : 'customgrid',
+		//this model  name property is used to add  column level filter based upon model data type
+		modelName : 'CapsPay.model.system.LookUpTable',
 		region : 'center',
 		reference : 'lookupTblGrid',
 		columns : [ {

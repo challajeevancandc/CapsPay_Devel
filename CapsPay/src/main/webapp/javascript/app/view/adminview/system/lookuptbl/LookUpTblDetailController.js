@@ -8,5 +8,4 @@ Ext.define('CapsPay.view.adminview.system.lookuptbl.LookUpTblDetailController', 
 	/*this mixin provides the save/delete/update/clear/refresh functionality on respective button click*/
 	mixins : [ 'CapsPay.util.CommonToolbarFunction' ],
 	alias : 'controller.system-lookuptbl-viewctrl'
-	
 });

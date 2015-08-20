@@ -11,7 +11,7 @@ Ext.define('CapsPay.view.adminview.system.lookuptbl.LookUpTblDetailModel', {
 			 autoLoad: true,
 			 proxy: {
 		            type: 'ajax',
-		            url:'lookupController/getAllLookupValues',//CapsPay.util.Helper.getServicePath()+'Employees.json',
+		            url:'lookupController/getAllLookupValues',
 		            reader: {
 		                type: 'json',
 		                rootProperty: 'd'
