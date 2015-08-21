@@ -29,6 +29,9 @@ Ext.define('CapsPay.view.adminview.setup.contracts.ContractsDetail', {
 	items : [ {
 		region : 'center',
 		xtype : 'customgrid',
+		// this model name property is used to add column level filter based
+		// upon model data type
+		modelName : 'CapsPay.model.setup.Contracts',
 		// enablePaging:{storeName : '{setUpContractsList}'},
 		titleText : 'Contracts',
 		reference : 'setupContractsGrid',

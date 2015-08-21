@@ -26,6 +26,9 @@ Ext.define('CapsPay.view.adminview.setup.offices.OfficeDetail', {
 	},
 	items : [ {
 		xtype : 'customgrid',
+		// this model name property is used to add column level filter based
+		// upon model data type
+		modelName : 'CapsPay.model.setup.Office',
 		titleText : 'Offices',
 		reference : 'officeGrid',
 		columns : [ {
