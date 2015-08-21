@@ -32,9 +32,11 @@ Ext.define('CapsPay.view.adminview.system.trackingkeysets.TrackingKeySetDetail',
 		items : [
 				{
 					xtype : 'customgrid',
+					//this model  name property is used to add  column level filter based upon model data type
+					modelName : 'CapsPay.model.system.TrackingKeySet',
 					region : 'center',
 					reference : 'trackingKeySetGrid',
-					titleText : 'Tracking Key Sets',
+					//titleText : 'Tracking Key Sets',
 					columns : [ {
 						xtype : 'rownumberer',
 						width : 40

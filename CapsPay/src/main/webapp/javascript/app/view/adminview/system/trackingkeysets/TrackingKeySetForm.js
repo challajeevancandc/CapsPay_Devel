@@ -16,8 +16,9 @@ Ext.define('CapsPay.view.adminview.system.trackingkeysets.TrackingKeySetForm',{
 //		labelWidth:150
 	},
 	fieldDefaults: {
-        msgTarget: 'side',
+        //msgTarget: 'side',
         anchor:'100%',
+        labelSeparator : '',
         labelAlign : 'top'
 //        labelStyle: 'font-weight:bold'
     },
@@ -66,18 +67,19 @@ Ext.define('CapsPay.view.adminview.system.trackingkeysets.TrackingKeySetForm',{
 			items : [ 
 			{
 				xtype:'label',
-				text : 'Tracking Key Name'
+				text : 'Tracking Key Name',
+				width : 120
 //				anchor : '95%',
 			},
 			{
 				xtype:'label',
 				text : 'Allowed',
-				margin:'0 0 0 80px'
+				margin:'0 0 0 20'
 			},
 			{
 				xtype:'label',
 				text : 'Required',
-				margin:'0 0 0 15px'
+				margin:'0 0 0 17'
 			}
 			]
 		},
@@ -96,8 +98,8 @@ Ext.define('CapsPay.view.adminview.system.trackingkeysets.TrackingKeySetForm',{
 			items : [  {
 				xtype : 'customtextfield',
 				name : 'tk1Name',
-				maxLength : 15,
-				anchor : '10%'
+				width : 120,
+				maxLength : 15
 			},
 			{
 				name : 'tk1Allow',
@@ -128,8 +130,8 @@ Ext.define('CapsPay.view.adminview.system.trackingkeysets.TrackingKeySetForm',{
 			items : [  {
 				xtype : 'customtextfield',
 				name : 'tk2Name',
-				maxLength : 15,
-				anchor : '15%'
+				width : 120,
+				maxLength : 15
 			},
 			{
 				name : 'tk2Allow',
@@ -160,8 +162,8 @@ Ext.define('CapsPay.view.adminview.system.trackingkeysets.TrackingKeySetForm',{
 			items : [  {
 				xtype : 'customtextfield',
 				name : 'tk3Name',
-				maxLength : 15,
-				anchor : '10%'
+				width : 120,
+				maxLength : 15
 			},
 			{
 				name : 'tk3Allow',
@@ -192,8 +194,8 @@ Ext.define('CapsPay.view.adminview.system.trackingkeysets.TrackingKeySetForm',{
 			items : [  {
 				xtype : 'customtextfield',
 				name : 'tk4Name',
-				maxLength : 15,
-				anchor : '10%'
+				width : 120,
+				maxLength : 15
 			},
 			{
 				name : 'tk4Allow',
@@ -224,8 +226,8 @@ Ext.define('CapsPay.view.adminview.system.trackingkeysets.TrackingKeySetForm',{
 			items : [  {
 				xtype : 'customtextfield',
 				name : 'tk5Name',
-				maxLength : 15,
-				anchor : '10%'
+				width : 120,
+				maxLength : 15
 			},
 			{
 				name : 'tk5Allow',
@@ -256,8 +258,8 @@ Ext.define('CapsPay.view.adminview.system.trackingkeysets.TrackingKeySetForm',{
 			items : [  {
 				xtype : 'customtextfield',
 				name : 'tk6Name',
-				maxLength : 15,
-				anchor : '10%'
+				width : 120,
+				maxLength : 15
 			},
 			{
 				name : 'tk6Allow',
@@ -288,8 +290,8 @@ Ext.define('CapsPay.view.adminview.system.trackingkeysets.TrackingKeySetForm',{
 			items : [  {
 				xtype : 'customtextfield',
 				name : 'tk7Name',
-				maxLength : 15,
-				anchor : '10%'
+				width : 120,
+				maxLength : 15
 			},
 			{
 				name : 'tk7Allow',
@@ -320,8 +322,8 @@ Ext.define('CapsPay.view.adminview.system.trackingkeysets.TrackingKeySetForm',{
 			items : [  {
 				xtype : 'customtextfield',
 				name : 'tk8Name',
-				maxLength : 15,
-				anchor : '10%'
+				width : 120,
+				maxLength : 15
 			},
 			{
 				name : 'tk8Allow',
@@ -352,8 +354,8 @@ Ext.define('CapsPay.view.adminview.system.trackingkeysets.TrackingKeySetForm',{
 			items : [  {
 				xtype : 'customtextfield',
 				name : 'tk9Name',
-				maxLength : 15,
-				anchor : '10%'
+				width : 120,
+				maxLength : 15
 			},
 			{
 				name : 'tk9Allow',
@@ -384,8 +386,8 @@ Ext.define('CapsPay.view.adminview.system.trackingkeysets.TrackingKeySetForm',{
 			items : [  {
 				xtype : 'customtextfield',
 				name : 'tk10Name',
-				maxLength : 15,
-				anchor : '10%'
+				width : 120,
+				maxLength : 15
 			},
 			{
 				name : 'tk10Allow',
@@ -402,37 +404,26 @@ Ext.define('CapsPay.view.adminview.system.trackingkeysets.TrackingKeySetForm',{
 			]
 		},
 		/* 10th column ends */
-		
-		{
+		 {
 			xtype : 'container',
 			layout : 'hbox',
 			padding : '5 5 0 0',
-//			anchor : '80%',
 			items : [ {
 				xtype : 'displayfield',
+				labelWidth : 120,
 				fieldLabel : 'Last updated By'
-			},
-			{
-				xtype : 'tbspacer',
-				width : 5
-			}, 
-			{
+			}, {
 				xtype : 'displayfield',
 				name : 'updateUser'
-			},
-			{
-				xtype : 'tbspacer',
-				width : 50
-			}, 
-			{
-				xtype : 'label',
-				text : ' @ '
-			}, {
-				xtype : 'tbspacer',
-				width : 5
 			}, {
 				xtype : 'displayfield',
-				fieldLabel : '',
+				labelSeparator : '',
+				margin : '0 0 0 10',
+				labelWidth : 15,
+				fieldLabel : ' @ '
+			}, {
+				xtype : 'displayfield',
+				margin : '0 0 0 10',
 				name : 'updateDatetime'
 			} ]
 		}
