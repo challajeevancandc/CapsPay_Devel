@@ -28,6 +28,8 @@ Ext.define('CapsPay.view.adminview.reports.reportgroup.ReportGroup', {
 	},
 	items : [ {
 		xtype : 'customgrid',
+		//this model  name property is used to add  column level filter based upon model data type
+		modelName : 'CapsPay.model.reports.ReportGroup',
 		region : 'center',
 		reference : 'reportGroupGrid',
 		columns : [ {
