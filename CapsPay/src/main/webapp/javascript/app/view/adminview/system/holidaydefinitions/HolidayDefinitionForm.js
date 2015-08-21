@@ -13,24 +13,22 @@ Ext.define('CapsPay.view.adminview.system.holidaydefinitions.HolidayDefinitionFo
 	bodyPadding : 10,
 	defaults : {
 		xtype : 'customtextfield',
-		layout : 'anchor',
-		labelWidth : 150
+		layout : 'anchor'
 	},
 	fieldDefaults : {
-		msgTarget : 'side',
+		labelSeparator : '',
+		labelWidth : 100,
 		anchor : '100%',
 	},
 	items : [
 	/*hidden field is used to save/update/delete the form*/
 	{
 		fieldLabel : 'Idholiday Def',
-		anchor : '40%',
 		maxLength : 15,
 		hidden : true,
 		name : 'id'
 	}, {
 		fieldLabel : 'Update Count',
-		anchor : '40%',
 		maxLength : 15,
 		hidden : true,
 		value : '0',
@@ -39,24 +37,23 @@ Ext.define('CapsPay.view.adminview.system.holidaydefinitions.HolidayDefinitionFo
 	/*end*/
 	{
 		fieldLabel : 'Holiday Code',
-		anchor : '25%',
+		maxWidth : 250,
 		maxLength : 20,
 		name : 'holidayCode',
 		allowBlank : false
 	}, {
 		xtype : 'customtextarea',
 		fieldLabel : 'Holiday Name',
-		anchor : '50%',
-		//	    	   maxLength:45,
+		maxWidth : 500,
 		name : 'holidayName'
 	}, {
 		fieldLabel : 'Holiday Order',
-		anchor : '25%',
+		maxWidth : 150,
 		maxLength : 5,
 		name : 'holidayOrder'
 	}, {
 		fieldLabel : 'Holiday Group',
-		anchor : '25%',
+		maxWidth : 150,
 		maxLength : 5,
 		name : 'holidayGroup'
 	},
@@ -64,34 +61,23 @@ Ext.define('CapsPay.view.adminview.system.holidaydefinitions.HolidayDefinitionFo
 		xtype : 'container',
 		layout : 'hbox',
 		padding : '5 5 0 0',
-//		anchor : '80%',
 		items : [ {
 			xtype : 'displayfield',
 			fieldLabel : 'Last updated By'
-		},
-		{
-			xtype : 'tbspacer',
-			width : 5
-		}, 
-		{
+		}, {
 			xtype : 'displayfield',
 			name : 'updateUser'
-		},
-		{
-			xtype : 'tbspacer',
-			width : 50
-		}, 
-		{
-			xtype : 'label',
-			text : ' @ '
-		}, {
-			xtype : 'tbspacer',
-			width : 5
 		}, {
 			xtype : 'displayfield',
-			fieldLabel : '',
+			labelSeparator : '',
+			margin : '0 0 0 10',
+			labelWidth : 15,
+			fieldLabel : ' @ '
+		}, {
+			xtype : 'displayfield',
+			margin : '0 0 0 10',
 			name : 'updateDatetime'
 		} ]
-	}
+	} 
 	]
 });

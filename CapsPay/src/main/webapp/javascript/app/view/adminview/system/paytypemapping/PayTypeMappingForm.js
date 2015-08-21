@@ -12,26 +12,28 @@ Ext.define('CapsPay.view.adminview.system.paytypemapping.PayTypeMappingForm',{
 	bodyPadding:10,
 	defaults:{
 		xtype:'combobox',
-		layout:'anchor',
-		labelWidth:150
+		layout:'anchor'//,
+		//maxWidth :400,
+		//labelWidth:150
 	},
 	fieldDefaults: {
-        msgTarget: 'side',
+       // msgTarget: 'side',
+		maxWidth : 500,
         anchor:'100%',
-//        labelStyle: 'font-weight:bold'
+        labelWidth:200,
+        labelSeparator : ''
     },
 	items:[
 	       {
 	    	xtype:'customtextfield',
 			fieldLabel:'Idgross Mapping',
-			anchor:'40%',
 			maxLength:15,
 			hidden:true,
 			name:'idgrossMapping'
 		   },
 	       {
 			fieldLabel:'Htg Pay Code',
-			anchor:'40%',
+			//anchor:'40%',
 //			maxLength:20,
 			name:'htgPayCode'
 	       },
@@ -44,21 +46,23 @@ Ext.define('CapsPay.view.adminview.system.paytypemapping.PayTypeMappingForm',{
 	    	   displayField : 'workStatusDesc',
 	    	   queryMode : 'local',
 	    	   forceSelection : true,
-	    	   anchor:'40%',
+	    	   //anchor:'40%',
 //	    	   maxLength:45,
 	    	   name:'workStatusDesc'
 	       },
 	       {
 	    	   xtype:'numberfield',
 	    	   fieldLabel:'Multiplier',
-	    	   anchor:'25%',
+	    	   //anchor:'25%',
+	    	   maxWidth : 250,
 	    	   hideTrigger:true,
 	    	   maxLength:5,
 	    	   name:'gMult'
 	       },
 	       {
 	    	   fieldLabel:'Day Number',
-	    	   anchor:'35%',
+	    	   //anchor:'35%',
+	    	   maxWidth : 350,
 	    	   bind : {
 					store : '{dayNumberList}'
 	    	   },
@@ -70,9 +74,10 @@ Ext.define('CapsPay.view.adminview.system.paytypemapping.PayTypeMappingForm',{
 	       },
 	       {
 	    	   fieldLabel:'Contract Name',
-	    	   anchor:'50%',
-	    	   valueField:'id',
+	    	   //anchor:'50%',
+	    	    valueField:'id',
 		   		displayField:'contractName',
+		   		queryMode : 'local',
 //		   		emptyText:'Select Contract...',
 		   		reference:'gridComboItemId',
 		   		listConfig : {
@@ -89,25 +94,27 @@ Ext.define('CapsPay.view.adminview.system.paytypemapping.PayTypeMappingForm',{
 	       },
 	       {
 	    	   fieldLabel:'Union Local',
-	    	   anchor:'30%',
+	    	   maxWidth : 350,
+	    	  // anchor:'30%',
 //	    	   maxLength:5,
 	    	   name:'unionId'
 	       },
 	       {
 	    	   fieldLabel:'Schedule',
-	    	   anchor:'30%',
+	    	   maxWidth : 350,
+	    	  // anchor:'30%',
 //	    	   maxLength:5,
 	    	   name:'scheduleName'
 	       },
 	       {
 	    	   fieldLabel:'Occ Code',
-	    	   anchor:'33%',
+	    	  // anchor:'33%',
 //	    	   maxLength:5,
 	    	   name:'occCode'
 	       },
 	       {
 	    	   fieldLabel:'Include Gold Hrs in Weekly Gty',
-	    	   anchor:'30%',
+	    	   //anchor:'30%',
 	    	   bind : {
 					store : '{inclGoldHrsInWeeklyGtyList}'
 	    	   },
@@ -120,7 +127,8 @@ Ext.define('CapsPay.view.adminview.system.paytypemapping.PayTypeMappingForm',{
 	       {
 	    	   xtype:'numberfield',
 	    	   fieldLabel:'Sort Order',
-	    	   anchor:'22%',
+	    	  // anchor:'22%',
+	    	   maxWidth : 250,
 	    	   hideTrigger:true,
 	    	   maxLength:5,
 	    	   name:'sortOrder'
@@ -129,42 +137,35 @@ Ext.define('CapsPay.view.adminview.system.paytypemapping.PayTypeMappingForm',{
 	    	   xtype:'customtextfield',
 	    	   hideTrigger:true,
 	    	   fieldLabel:'A/M Pay Type Code',
-	    	   anchor:'25%',
+	    	   maxWidth : 250,
 	    	   maxLength:5,
 	    	   name:'payTypeCode'
 	       },
 	       {
-   			xtype : 'container',
-   			layout : 'hbox',
-   			padding : '5 5 0 0',
-//   			anchor : '80%',
-   			items : [ {
-   				xtype : 'displayfield',
-   				fieldLabel : 'Last updated By'
-   			},
-   			{
-   				xtype : 'tbspacer',
-   				width : 5
-   			}, 
-   			{
-   				xtype : 'displayfield',
-   				name : 'updateUser'
-   			},
-   			{
-   				xtype : 'tbspacer',
-   				width : 50
-   			}, 
-   			{
-   				xtype : 'label',
-   				text : ' @ '
-   			}, {
-   				xtype : 'tbspacer',
-   				width : 5
-   			}, {
-   				xtype : 'displayfield',
-   				fieldLabel : '',
-   				name : 'updateDatetime'
-   			} ]
-   		}
+	   		xtype : 'container',
+	   		layout : 'hbox',
+	   		padding : '5 5 0 0',
+	   		defualts:{
+	   			labelSeparator : '',
+	   		},
+	   		items : [ {
+	   			xtype : 'displayfield',
+	   			labelWidth : 200,
+	   			fieldLabel : 'Last updated By'
+	   		},{
+	   			xtype : 'displayfield',
+	   			name : 'updateUser'
+	   		},  {
+	   			xtype : 'displayfield',
+	   			labelSeparator : '',
+	   			margin : '0 0 0 10',
+	   			labelWidth : 15,
+	   			fieldLabel : ' @ '
+	   		}, {
+	   			xtype : 'displayfield',
+	   			margin : '0 0 0 10',
+	   			name : 'updateDatetime'
+	   		} ]
+	   	}
 	       ]
 });

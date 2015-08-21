@@ -32,8 +32,11 @@ Ext.define('CapsPay.view.adminview.system.holidaydefinitions.HolidayDefinitionDe
 		items : [
 				{
 					xtype : 'customgrid',
+					// this model name property is used to add column level
+					// filter based upon model data type
+					modelName : 'CapsPay.model.system.HolidayDefinition',
 					reference : 'holidayDefinitionGrid',
-					titleText : 'Holiday Definition',
+					//titleText : 'Holiday Definition',
 					columns : [ {
 						xtype : 'rownumberer',
 						width : 40

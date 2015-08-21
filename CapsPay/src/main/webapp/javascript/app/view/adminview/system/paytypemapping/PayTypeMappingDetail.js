@@ -30,9 +30,11 @@ Ext.define('CapsPay.view.adminview.system.paytypemapping.PayTypeMappingDetail',
 		},
 		items : [ {
 			xtype : 'customgrid',
+			//this model  name property is used to add  column level filter based upon model data type
+			modelName : 'CapsPay.model.system.PayTypeMapping',
 			region : 'center',
 			reference  : 'payTypeMappingGrid',
-			titleText : 'PayType Mapping',
+			//titleText : 'PayType Mapping',
 			columns : [ {
 				xtype : 'rownumberer',
 				width : 40

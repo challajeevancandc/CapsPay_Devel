@@ -27,9 +27,11 @@ Ext.define('CapsPay.view.adminview.system.systemprinters.SystemPrinterDetail', {
 	},
 	items : [ {
 		xtype : 'customgrid',
+		//this model  name property is used to add  column level filter based upon model data type
+		modelName : 'CapsPay.model.system.SystemPrinter',
 		reference : 'systemPrinterGrid',
 		region : 'center',
-		titleText : 'System Printers',
+		//titleText : 'System Printers',
 		columns : [ {
 			xtype : 'rownumberer',
 			width : 40
@@ -67,7 +69,7 @@ Ext.define('CapsPay.view.adminview.system.systemprinters.SystemPrinterDetail', {
 		split : true
 	}, {
 		xtype : 'system-systemprinterform',
-		url : '',//CapsPay.util.Helper.getServicePath()+'Employees.json',
+		url : '',
 		region : 'south',
 		flex : 1,
 		split : true,

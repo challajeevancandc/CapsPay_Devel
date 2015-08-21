@@ -27,12 +27,16 @@ Ext.define('CapsPay.view.adminview.system.workzones.WorkZoneDetail', {
 	},
 	items : [ {
 		xtype : 'customgrid',
+		//this model  name property is used to add  column level filter based upon model data type
+		modelName : 'CapsPay.model.system.WorkZone',
 		reference : 'workZoneGrid',
 		dockedItems : [ {
 			xtype : 'toolbar',
 			dock : 'top',
 			layout : 'column',
-
+			defaults:{
+				labelSeparator : ''
+			},
 			items : [ {
 				xtype : 'combo',
 				bind : {
@@ -48,7 +52,7 @@ Ext.define('CapsPay.view.adminview.system.workzones.WorkZoneDetail', {
 				fieldLabel : 'Contract Type',
 				forceSelection : true,
 				reference : 'ComboContractTypeItemId',
-				allowBlank : false,
+				//allowBlank : false,
 				name : 'contractType',
 				listeners : {
 					select : 'onContractTypeSelect'
@@ -59,6 +63,7 @@ Ext.define('CapsPay.view.adminview.system.workzones.WorkZoneDetail', {
 				padding : '0 0 0 30px',
 				fieldLabel : 'Union',
 				name : 'idunionlocal',
+				labelWidth : 50,
 				anchor : '25%'
 			} ]
 		} ],
@@ -105,7 +110,7 @@ Ext.define('CapsPay.view.adminview.system.workzones.WorkZoneDetail', {
 		split : true
 	}, {
 		xtype : 'system-workzoneform',
-		url : '',//CapsPay.util.Helper.getServicePath()+'Employees.json',
+		url : '',
 		region : 'south',
 		flex : 1,
 		split : true,

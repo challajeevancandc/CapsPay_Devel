@@ -13,7 +13,7 @@ Ext.define('CapsPay.view.adminview.system.wctypes.WcTypeDetailModel', {
 //			 autoLoad: true,
 			 proxy: {
 		            type: 'ajax',
-		            url:'wcTypeController/getAllWcTypeList',//CapsPay.util.Helper.getServicePath()+'Employees.json',
+		            url:'wcTypeController/getAllWcTypeList',
 		            reader: {
 		                type: 'json',
 		                rootProperty: 'd'

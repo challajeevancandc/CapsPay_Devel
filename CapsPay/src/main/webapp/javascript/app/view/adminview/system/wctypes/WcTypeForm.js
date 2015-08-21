@@ -12,19 +12,17 @@ Ext.define('CapsPay.view.adminview.system.wctypes.WcTypeForm', {
 	bodyPadding : 10,
 	defaults : {
 		xtype : 'customtextfield',
-		layout : 'anchor',
-		labelWidth : 130
+		layout : 'anchor'
 	},
 	fieldDefaults : {
-		msgTarget : 'side',
 		anchor : '100%',
-	//        labelStyle: 'font-weight:bold'
+		labelWidth : 130,
+		labelSeparator : ''
 	},
 	items : [
 	/*hidden field value is used to save the form*/
 	{
 		fieldLabel : 'idaxWorkCompDef',
-		anchor : '40%',
 		maxLength : 15,
 		hidden : true,
 		name : 'id'
@@ -34,45 +32,37 @@ Ext.define('CapsPay.view.adminview.system.wctypes.WcTypeForm', {
 		value : 0,
 		name : 'updateCount'
 	},
-	
+
 	/*end*/
 	{
 		fieldLabel : 'Work Comp Type',
-		anchor : '35%',
+		maxWidth : 350,
 		maxLength : 20,
 		name : 'workCompType'
 	}, {
 		xtype : 'customtextarea',
 		fieldLabel : 'Description',
-		anchor : '55%',
-		//	    	   maxLength:45,
+		maxWidth : 700,
 		name : 'description'
 	}, {
 		xtype : 'container',
 		layout : 'hbox',
 		padding : '5 5 0 0',
-		//		anchor : '80%',
 		items : [ {
 			xtype : 'displayfield',
 			fieldLabel : 'Last updated By'
 		}, {
-			xtype : 'tbspacer',
-			width : 5
-		}, {
 			xtype : 'displayfield',
 			name : 'updateUser'
 		}, {
-			xtype : 'tbspacer',
-			width : 50
-		}, {
-			xtype : 'label',
-			text : ' @ '
-		}, {
-			xtype : 'tbspacer',
-			width : 5
+			xtype : 'displayfield',
+			labelSeparator : '',
+			margin : '0 0 0 10',
+			labelWidth : 15,
+			fieldLabel : ' @ '
 		}, {
 			xtype : 'displayfield',
-			fieldLabel : '',
+			margin : '0 0 0 10',
 			name : 'updateDatetime'
 		} ]
 	}

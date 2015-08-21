@@ -28,6 +28,9 @@ Ext.define('CapsPay.view.adminview.system.wctypes.WcTypeDetail', {
 	},
 	items : [ {
 		xtype : 'customgrid',
+		// this model name property is used to add column level filter based
+		// upon model data type
+		modelName : 'CapsPay.model.system.WcType',
 		tbar : [ {
 			xtype : 'combo',
 			bind : {
@@ -43,6 +46,7 @@ Ext.define('CapsPay.view.adminview.system.wctypes.WcTypeDetail', {
 			fieldLabel : 'Contract Type',
 			forceSelection : true,
 			allowBlank : false,
+			labelSeparator : '',
 			name : 'contractType',
 			listeners : {
 				select : 'onWcTypeContractTypeSelect'
@@ -89,7 +93,7 @@ Ext.define('CapsPay.view.adminview.system.wctypes.WcTypeDetail', {
 		bind : {
 			store : '{systemWcTypeList}'
 		},
-		flex : 1,
+		flex : 2,
 		split : true
 	}, {
 		xtype : 'system-wctypeform',
