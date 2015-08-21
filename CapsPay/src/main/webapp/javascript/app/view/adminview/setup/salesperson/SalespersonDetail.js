@@ -26,6 +26,9 @@ Ext.define('CapsPay.view.adminview.setup.salesperson.SalespersonDetail', {
 	},
 	items : [ {
 		xtype : 'customgrid',
+		// this model name property is used to add column level filter based
+		// upon model data type
+		modelName : 'CapsPay.model.setup.Salesperson',
 		reference : 'salesPersonGrid',
 		titleText : 'Salesperson',
 		//gridSearchEnabled : false,

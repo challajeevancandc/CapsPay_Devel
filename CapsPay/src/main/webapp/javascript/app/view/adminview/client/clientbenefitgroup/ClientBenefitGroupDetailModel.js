@@ -12,7 +12,7 @@ Ext.define('CapsPay.view.adminview.client.clientbenefitgroup.ClientBenefitGroupD
 			stores : {
 				clientBenefitGroupList : {
 					model : 'CapsPay.model.client.ClientBenefitGroup',
-					autoLoad : true,
+					autoLoad : false,
 					proxy : {
 						type : 'ajax',
 						url : '',

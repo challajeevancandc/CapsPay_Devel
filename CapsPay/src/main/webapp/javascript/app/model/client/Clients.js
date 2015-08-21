@@ -25,7 +25,7 @@ Ext.define('CapsPay.model.client.Clients', {
 	}, {
 		name : 'isActive'
 	}, {
-		name : 'ProjectCount'
+		name : 'projectCount'
 	}, {
 		name : 'isSendCheckToClient'
 	}, {
@@ -121,7 +121,8 @@ Ext.define('CapsPay.model.client.Clients', {
 	}, {
 		name : 'updateUser'
 	}, {
-		name : 'updateDatetime'
+		name : 'updateDatetime',
+		type : 'date'
 	}
 
 	]

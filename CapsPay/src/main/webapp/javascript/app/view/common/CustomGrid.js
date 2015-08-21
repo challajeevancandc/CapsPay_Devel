@@ -268,6 +268,7 @@ Ext.define('CapsPay.view.common.CustomGrid', {
 	},
 	
 	getFieldType: function(me,column){
+		debugger;
 		var model,field,type;
 		//modified the model creation
     	if(me.modelName != undefined){
@@ -282,7 +283,10 @@ Ext.define('CapsPay.view.common.CustomGrid', {
         field = model && model.getField(column.dataIndex);
         type = field && field.type;
         if(type == 'int' || type == 'float'){
-        	type = 'number'
+        	type = 'number';
+        }
+        if(type == undefined || type == null || type == 'auto'){
+        	type = 'string';
         }
         return type;
 	},

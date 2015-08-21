@@ -28,6 +28,9 @@ Ext.define('CapsPay.view.adminview.client.clientfees.ClientFeeDetail', {
 	},
 	items : [ {
 		xtype : 'customgrid',
+		// this model name property is used to add column level filter based
+		// upon model data type
+		modelName : 'CapsPay.model.client.ClientFee',
 		reference : 'clientFeeGrid',
 		columns : [ {
 			xtype : 'rownumberer'

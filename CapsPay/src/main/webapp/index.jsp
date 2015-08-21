@@ -20,8 +20,11 @@
 	    var themeCSS=sessionStorage.getItem('newTheme');
 	    if(themeCSS==undefined){
 	    	//default theme
-	    	themeCSS="javascript/extjs-5.1/ext-theme-neptune/ext-theme-neptune-all.css";
-	    	sessionStorage.setItem('newTheme',"javascript/extjs-5.1/ext-theme-neptune/ext-theme-neptune-all.css");
+	    	/* themeCSS="javascript/extjs-5.1/ext-theme-neptune/ext-theme-neptune-all.css";
+	    	sessionStorage.setItem('newTheme',"javascript/extjs-5.1/ext-theme-neptune/ext-theme-neptune-all.css"); */
+	    	/*added extjs 6 theme triton*/
+	    	themeCSS="javascript/extjs-6.0/theme-triton/resources/theme-triton-all.css";
+	    	sessionStorage.setItem('newTheme',"javascript/extjs-6.0/theme-triton/resources/theme-triton-all.css");
 	    	changeCSS(themeCSS);
 	    }
 	    else{

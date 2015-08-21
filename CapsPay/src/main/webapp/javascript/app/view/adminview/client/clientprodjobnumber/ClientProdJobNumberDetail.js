@@ -30,6 +30,9 @@ Ext.define('CapsPay.view.adminview.client.clientprodjobnumber.ClientProdJobNumbe
 					},
 					items : [ {
 						xtype : 'customgrid',
+						// this model name property is used to add column level filter based
+						// upon model data type
+						modelName : 'CapsPay.model.client.ClientProdJobNumber',
 						reference : 'clientProdJobNumberGrid',
 						columns : [ {
 							xtype : 'rownumberer'

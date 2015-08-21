@@ -8,64 +8,104 @@ Ext.define('CapsPay.model.rules.FringeType', {
 	extend : 'Ext.data.Model',
 	fields : [
 			{
-				name : 'id'
+				name : 'id',
+				type : 'int'
 			},
 			{
-				name : 'fringeType'
+				name : 'fringeType',
+				type : 'string'
 			},
 			{
-				name : 'fringeSubType'
+				name : 'fringeSubType',
+				type : 'string'
 			},
 			{
-				name : 'description'
+				name : 'description',
+				type : 'string'
 			},
 			{
-				name : 'liaGLAcct'
+				name : 'liaGLAcct',
+				type : 'string'
 			},
 			{
-				name : 'printOrder'
+				name : 'printOrder',
+				type : 'int'
 			},
 			{
-				name : 'calcOrder'
+				name : 'calcOrder',
+				type : 'int'
 			},
 			{
-				name : 'isHoliday'
+				name : 'isHoliday',
+				type : 'int'
 			},
 			{
-				name : 'isVacation'
+				name : 'isVacation',
+				type : 'int'
 			},
 			{
-				name : 'isPension'
+				name : 'isPension',
+				type : 'int'
 			},
 			{
-				name : 'isWelfare'
+				name : 'isWelfare',
+				type : 'int'
 			},
 			{
-				name : 'isAnnuity'
+				name : 'isAnnuity',
+				type : 'int'
 			},
 			{
-				name : 'is401k'
+				name : 'is401k',
+				type : 'int'
 			},
 			{
-				name : 'tk1Val'
+				name : 'tk1Val',
+				type : 'string'
 			},
 			{
-				name : 'tk2Val'
+				name : 'tk2Val',
+				type : 'string'
 			},
 			{
-				name : 'tk3Val'
+				name : 'tk3Val',
+				type : 'string'
 			},
 			{
-				name : 'tk4Val'
+				name : 'tk4Val',
+				type : 'string'
 			},
 			{
-				name : 'tk5Val'
+				name : 'tk5Val',
+				type : 'string'
 			},
 			{
-				name : 'deleted'
+				name : 'tk6Val',
+				type : 'string'
 			},
 			{
-				name : 'updateCount'
+				name : 'tk7Val',
+				type : 'string'
+			},
+			{
+				name : 'tk8Val',
+				type : 'string'
+			},
+			{
+				name : 'tk9Val',
+				type : 'string'
+			},
+			{
+				name : 'tk10Val',
+				type : 'string'
+			},
+			{
+				name : 'deleted',
+				type : 'int'
+			},
+			{
+				name : 'updateCount',
+				type : 'int'
 			},
 			{
 				name : 'updateDatetime',
@@ -76,7 +116,8 @@ Ext.define('CapsPay.model.rules.FringeType', {
 							.getDefaultDateTimeFormat());
 				}
 			}, {
-				name : 'updateUser'
+				name : 'updateUser',
+				type : 'int'
 			},
 			{
 				name : 'fringeTypes',

@@ -12,7 +12,7 @@ Ext.define('CapsPay.view.adminview.client.clientprodjobnumber.ClientProdJobNumbe
 			stores : {
 				clientProdJobNumberList : {
 					model : 'CapsPay.model.client.ClientProdJobNumber',
-					autoLoad : true,
+					autoLoad : false,
 					proxy : {
 						type : 'ajax',
 						url : '',

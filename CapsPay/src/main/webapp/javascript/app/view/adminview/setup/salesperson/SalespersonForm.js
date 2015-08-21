@@ -12,10 +12,13 @@ Ext.define('CapsPay.view.adminview.setup.salesperson.SalespersonForm', {
 	isDuplicateBtn : false,
 	autoScroll : true,
 	bodyPadding : 10,
+	fieldDefaults :{
+		labelWidth : 130,
+		labelSeparator : ''
+	},
 	defaults : {
 		xtype : 'customtextfield',
-		layout : 'anchor',
-		labelWidth : 130
+		layout : 'anchor'		
 	},
 	items : [
 	/* hidden field is used to save/update/delete the form */
@@ -55,28 +58,21 @@ Ext.define('CapsPay.view.adminview.setup.salesperson.SalespersonForm', {
 		xtype : 'container',
 		layout : 'hbox',
 		padding : '5 5 0 0',
-		// anchor : '80%',
 		items : [ {
 			xtype : 'displayfield',
 			fieldLabel : 'Last updated By'
 		}, {
-			xtype : 'tbspacer',
-			width : 5
-		}, {
 			xtype : 'displayfield',
 			name : 'updateUser'
 		}, {
-			xtype : 'tbspacer',
-			width : 50
-		}, {
-			xtype : 'label',
-			text : ' @ '
-		}, {
-			xtype : 'tbspacer',
-			width : 5
+			xtype : 'displayfield',
+			labelSeparator : '',
+			margin : '0 0 0 10',
+			labelWidth : 15,
+			fieldLabel : ' @ '
 		}, {
 			xtype : 'displayfield',
-			fieldLabel : '',
+			margin : '0 0 0 10',
 			name : 'updateDatetime'
 		} ]
 	}

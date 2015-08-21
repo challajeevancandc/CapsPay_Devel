@@ -8,10 +8,12 @@ Ext.define('CapsPay.model.rules.FringeRuleLines', {
 	extend : 'Ext.data.Model',
 	fields : [
 			{
-				name : 'id'
+				name : 'id',
+				type : 'int'
 			},
 			{
-				name : 'idfrFringeLine'
+				name : 'idfrFringeLine',
+				type : 'int'
 			},
 			{
 				name : 'effectiveDate',
@@ -26,82 +28,106 @@ Ext.define('CapsPay.model.rules.FringeRuleLines', {
 				name : 'expiryDate',
 				type : 'date',
 				convert : function(v, record) {
-					return Ext.util.Format.date(new Date(
-							record.data.expiryDate), Helper
-							.getDefaultDateFormat());
+					return Ext.util.Format.date(
+							new Date(record.data.expiryDate), Helper
+									.getDefaultDateFormat());
 				}
 			},
 			{
-				name : 'idPrVendor'
+				name : 'idPrVendor',
+				type : 'int'
 			},
 			{
-				name : 'amount'
+				name : 'amount',
+				type : 'float'
 			},
 			{
-				name : 'multiplierCode'
+				name : 'multiplierCode',
+				type : 'string'
 			},
 			{
-				name : 'roundingCode'
+				name : 'roundingCode',
+				type : 'string'
 			},
 			{
-				name : 'minUnits'
+				name : 'minUnits',
+				type : 'float'
 			},
 			{
-				name : 'maxUnits'
+				name : 'maxUnits',
+				type : 'float'
 			},
 			{
-				name : 'maxUnitsDaily'
+				name : 'maxUnitsDaily',
+				type : 'float'
 			},
 			{
-				name : 'capDaily'
+				name : 'capDaily',
+				type : 'float'
 			},
 			{
-				name : 'capEpisode'
+				name : 'capEpisode',
+				type : 'float'
 			},
 			{
-				name : 'capProject'
+				name : 'capProject',
+				type : 'float'
 			},
 			{
-				name : 'capAnnual'
+				name : 'capAnnual',
+				type : 'float'
 			},
 			{
-				name : 'capAnnualPerClient'
+				name : 'capAnnualPerClient',
+				type : 'float'
 			},
 			{
-				name : 'tk1Val'
+				name : 'tk1Val',
+				type : 'string'
 			},
 			{
-				name : 'tk2Val'
+				name : 'tk2Val',
+				type : 'string'
 			},
 			{
-				name : 'tk3Val'
+				name : 'tk3Val',
+				type : 'string'
 			},
 			{
-				name : 'tk4Val'
+				name : 'tk4Val',
+				type : 'string'
 			},
 			{
-				name : 'tk5Val'
+				name : 'tk5Val',
+				type : 'string'
 			},
 			{
-				name : 'tk6Val'
+				name : 'tk6Val',
+				type : 'string'
 			},
 			{
-				name : 'tk7Val'
+				name : 'tk7Val',
+				type : 'string'
 			},
 			{
-				name : 'tk8Val'
+				name : 'tk8Val',
+				type : 'string'
 			},
 			{
-				name : 'tk9Val'
+				name : 'tk9Val',
+				type : 'string'
 			},
 			{
-				name : 'tk10Val'
+				name : 'tk10Val',
+				type : 'string'
 			},
 			{
-				name : 'deleted'
+				name : 'deleted',
+				type : 'string'
 			},
 			{
-				name : 'updateCount'
+				name : 'updateCount',
+				type : 'string'
 			},
 			{
 				name : 'updateDatetime',
@@ -112,6 +138,7 @@ Ext.define('CapsPay.model.rules.FringeRuleLines', {
 							.getDefaultDateTimeFormat());
 				}
 			}, {
-				name : 'updateUser'
+				name : 'updateUser',
+				type : 'string'
 			} ]
 });

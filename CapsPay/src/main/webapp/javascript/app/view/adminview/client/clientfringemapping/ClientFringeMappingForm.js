@@ -18,6 +18,9 @@ Ext
 						align : 'stretch',
 						pack : 'start'
 					},
+					fieldDefaults :{
+						labelSeparator : ''
+					},
 					defaults : {
 						labelWidth : 90,
 						anchor : '100%'
@@ -102,38 +105,47 @@ Ext
 								}, {
 									columnWidth : .08,
 									xtype : 'label',
+									margin : '0 0 0 5',
 									text : 'Tk2'
 								}, {
 									columnWidth : .08,
 									xtype : 'label',
+									margin : '0 0 0 5',
 									text : 'Tk3'
 								}, {
 									columnWidth : .08,
 									xtype : 'label',
+									margin : '0 0 0 5',
 									text : 'Tk4'
 								}, {
 									columnWidth : .08,
 									xtype : 'label',
+									margin : '0 0 0 5',
 									text : 'Tk5'
 								}, {
 									columnWidth : .08,
 									xtype : 'label',
+									margin : '0 0 0 5',
 									text : 'Tk6'
 								}, {
 									columnWidth : .08,
 									xtype : 'label',
+									margin : '0 0 0 5',
 									text : 'Tk7'
 								}, {
 									columnWidth : .08,
 									xtype : 'label',
+									margin : '0 0 0 5',
 									text : 'Tk8'
 								}, {
 									columnWidth : .08,
 									xtype : 'label',
+									margin : '0 0 0 5',
 									text : 'Tk9'
 								}, {
 									columnWidth : .08,
 									xtype : 'label',
+									margin : '0 0 0 5',
 									text : 'Tk10'
 								}]
 							},
@@ -361,38 +373,47 @@ Ext
 								}, {
 									columnWidth : .08,
 									xtype : 'label',
+									margin : '0 0 0 5',
 									text : 'Tk2'
 								}, {
 									columnWidth : .08,
 									xtype : 'label',
+									margin : '0 0 0 5',
 									text : 'Tk3'
 								}, {
 									columnWidth : .08,
 									xtype : 'label',
+									margin : '0 0 0 5',
 									text : 'Tk4'
 								}, {
 									columnWidth : .08,
 									xtype : 'label',
+									margin : '0 0 0 5',
 									text : 'Tk5'
 								}, {
 									columnWidth : .08,
 									xtype : 'label',
+									margin : '0 0 0 5',
 									text : 'Tk6'
 								}, {
 									columnWidth : .08,
 									xtype : 'label',
+									margin : '0 0 0 5',
 									text : 'Tk7'
 								}, {
 									columnWidth : .08,
 									xtype : 'label',
+									margin : '0 0 0 5',
 									text : 'Tk8'
 								}, {
 									columnWidth : .08,
 									xtype : 'label',
+									margin : '0 0 0 5',
 									text : 'Tk9'
 								}, {
 									columnWidth : .08,
 									xtype : 'label',
+									margin : '0 0 0 5',
 									text : 'Tk10'
 								}]
 							},
@@ -485,7 +506,7 @@ Ext
 									name : ''
 								}]
 							},
-							 {
+							{
 								xtype : 'container',
 								layout : 'hbox',
 								padding : '5 5 0 0',
@@ -493,23 +514,17 @@ Ext
 									xtype : 'displayfield',
 									fieldLabel : 'Last updated By'
 								}, {
-									xtype : 'tbspacer',
-									width : 5
-								}, {
 									xtype : 'displayfield',
 									name : 'updateUser'
 								}, {
-									xtype : 'tbspacer',
-									width : 50
-								}, {
-									xtype : 'label',
-									text : ' @ '
-								}, {
-									xtype : 'tbspacer',
-									width : 5
+									xtype : 'displayfield',
+									labelSeparator : '',
+									margin : '0 0 0 10',
+									labelWidth : 15,
+									fieldLabel : ' @ '
 								}, {
 									xtype : 'displayfield',
-									fieldLabel : '',
+									margin : '0 0 0 10',
 									name : 'updateDatetime'
 								} ]
 							} ]

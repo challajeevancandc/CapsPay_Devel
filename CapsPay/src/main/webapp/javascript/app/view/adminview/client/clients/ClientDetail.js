@@ -28,6 +28,9 @@ Ext.define('CapsPay.view.adminview.client.clients.ClientDetail', {
 	items : [ {
 		region : 'center',
 		xtype : 'customgrid',
+		// this model name property is used to add column level filter based
+		// upon model data type
+		modelName : 'CapsPay.model.client.Clients',
 	    enablePaging:{storeName : '{clientList}'},
 		reference : 'clientGrid',
 		columns : [ {
@@ -37,11 +40,6 @@ Ext.define('CapsPay.view.adminview.client.clients.ClientDetail', {
 			minWidth:100,
 			hidden:true,
 			dataIndex : 'idClient'
-		}, {
-			text : 'Client Name',
-			minWidth:200,
-			flex : 1,
-			dataIndex : 'clientDescription'
 		}, {
 			text : 'Client Name',
 			minWidth:200,

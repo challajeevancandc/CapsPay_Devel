@@ -8,19 +8,24 @@ Ext.define('CapsPay.model.rules.NightPremium', {
 	extend : 'Ext.data.Model',
 	fields : [
 			{
-				name : 'id'
+				name : 'id',
+				type : 'int'
 			},
 			{
-				name : 'npName'
+				name : 'npName',
+				type : 'string'
 			},
 			{
-				name : 'description'
+				name : 'description',
+				type : 'string'
 			},
 			{
-				name : 'deleted'
+				name : 'deleted',
+				type : 'int'
 			},
 			{
-				name : 'updateCount'
+				name : 'updateCount',
+				type : 'int'
 			},
 			{
 				name : 'updateDatetime',
@@ -31,6 +36,7 @@ Ext.define('CapsPay.model.rules.NightPremium', {
 							.getDefaultDateTimeFormat());
 				}
 			}, {
-				name : 'updateUser'
+				name : 'updateUser',
+				type : 'int'
 			} ]
 });

@@ -28,6 +28,9 @@ Ext.define('CapsPay.view.adminview.client.clienttruckloadingdates.ClientTruckLoa
 
 	items : [ {
 		xtype : 'customgrid',
+		// this model name property is used to add column level filter based
+		// upon model data type
+		modelName : 'CapsPay.model.client.ClientTruckLoadingDate',
 		reference : 'clientTruckLoadingDateGrid',
 		tbar : [ {
 			xtype : 'combo',

@@ -30,6 +30,9 @@ Ext.define('CapsPay.view.adminview.client.clientotherpaycostcodes.ClientOtherPay
 					},
 					items : [ {
 						xtype : 'customgrid',
+						// this model name property is used to add column level filter based
+						// upon model data type
+						modelName : 'CapsPay.model.client.ClientOtherPayCostCode',
 						reference : 'clientOtherPayCostCodeGrid',
 						 tbar : [ { xtype : 'combo', 
 							  fieldLabel : 'Contract Name', 

@@ -31,6 +31,9 @@ Ext.define('CapsPay.view.adminview.client.clientfringemapping.ClientFringeMappin
 					items : [
 							{
 								xtype : 'customgrid',
+								// this model name property is used to add column level filter based
+								// upon model data type
+								modelName : 'CapsPay.model.client.ClientFringeMapping',
 								reference : 'clientFringeMappingGrid',
 								tbar : [
 										{

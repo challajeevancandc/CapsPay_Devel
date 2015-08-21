@@ -15,9 +15,13 @@ Ext.define('CapsPay.view.adminview.client.clientprodjobnumber.ClientProdJobNumbe
 		align : 'stretch',
 		pack : 'start'
 	},
-	defaults : {
+	fieldDefaults :{
 		labelWidth : 120,
 		anchor : '100%',
+		labelSeparator : ''
+	},
+	defaults : {
+		
 		maxWidth : 700
 	},
 	items : [
@@ -50,7 +54,7 @@ Ext.define('CapsPay.view.adminview.client.clientprodjobnumber.ClientProdJobNumbe
 		allowBlank:false,
 		name:'description'
 	},
-  {
+	{
 		xtype : 'container',
 		layout : 'hbox',
 		padding : '5 5 0 0',
@@ -58,23 +62,17 @@ Ext.define('CapsPay.view.adminview.client.clientprodjobnumber.ClientProdJobNumbe
 			xtype : 'displayfield',
 			fieldLabel : 'Last updated By'
 		}, {
-			xtype : 'tbspacer',
-			width : 5
-		}, {
 			xtype : 'displayfield',
 			name : 'updateUser'
 		}, {
-			xtype : 'tbspacer',
-			width : 50
-		}, {
-			xtype : 'label',
-			text : ' @ '
-		}, {
-			xtype : 'tbspacer',
-			width : 5
+			xtype : 'displayfield',
+			labelSeparator : '',
+			margin : '0 0 0 10',
+			labelWidth : 15,
+			fieldLabel : ' @ '
 		}, {
 			xtype : 'displayfield',
-			fieldLabel : '',
+			margin : '0 0 0 10',
 			name : 'updateDatetime'
 		} ]
 	} ]

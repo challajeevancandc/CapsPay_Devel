@@ -12,7 +12,7 @@ Ext.define('CapsPay.view.adminview.client.clientcoordinators.ClientCoordinatorDe
 			stores : {
 				clientCoordinatorList : {
 					model : 'CapsPay.model.client.ClientCoordinator',
-					autoLoad : true,
+					autoLoad : false,
 					proxy : {
 						type : 'ajax',
 						url : '',

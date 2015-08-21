@@ -8,19 +8,24 @@ Ext.define('CapsPay.model.rules.FringeRule', {
 	extend : 'Ext.data.Model',
 	fields : [
 			{
-				name : 'id'
+				name : 'id',
+				type : 'int'
 			},
 			{
-				name : 'fringeCode'
+				name : 'fringeCode',
+				type : 'string'
 			},
 			{
-				name : 'fringeDescription'
+				name : 'fringeDescription',
+				type : 'string'
 			},
 			{
-				name : 'deleted'
+				name : 'deleted',
+				type : 'int'
 			},
 			{
-				name : 'updateCount'
+				name : 'updateCount',
+				type : 'int'
 			},
 			{
 				name : 'updateDatetime',
@@ -31,6 +36,7 @@ Ext.define('CapsPay.model.rules.FringeRule', {
 							.getDefaultDateTimeFormat());
 				}
 			}, {
-				name : 'updateUser'
+				name : 'updateUser',
+				type : 'int'
 			} ]
 });

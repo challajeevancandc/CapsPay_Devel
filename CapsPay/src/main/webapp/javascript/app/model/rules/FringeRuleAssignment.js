@@ -8,64 +8,84 @@ Ext.define('CapsPay.model.rules.FringeRuleAssignment', {
 	extend : 'Ext.data.Model',
 	fields : [
 			{
-				name : 'id'
+				name : 'id',
+				type : 'int'
 			},
 			{
-				name : 'idcontract'
+				name : 'idcontract',
+				type : 'int'
 			},
 			{
-				name : 'dayType'
+				name : 'dayType',
+				type : 'string'
 			},
 			{
-				name : 'workStatusDesc'
+				name : 'workStatusDesc',
+				type : 'string'
 			},
 			{
-				name : 'dayNumber'
+				name : 'dayNumber',
+				type : 'string'
 			},
 			{
-				name : 'dayOfWeek'
+				name : 'dayOfWeek',
+				type : 'string'
 			},
 			{
-				name : 'idunioncontract'
+				name : 'idunioncontract',
+				type : 'int'
 			},
 			{
-				name : 'idschedule'
+				name : 'idschedule',
+				type : 'int'
 			},
 			{
-				name : 'idscheduleoccupation'
+				name : 'idscheduleoccupation',
+				type : 'int'
 			},
 			{
-				name : 'idUnionjurisdiction'
+				name : 'idUnionjurisdiction',
+				type : 'int'
 			},
 			{
-				name : 'contractType'
+				name : 'contractType',
+				type : 'string'
 			},
 			{
-				name : 'subcontractType'
+				name : 'subcontractType',
+				type : 'string'
 			},
 			{
-				name : 'workZone'
+				name : 'workZone',
+				type : 'string'
 			},
 			{
-				name : 'prod'
+				name : 'prod',
+				type : 'string'
 			},
 			{
-				name : 'budget'
+				name : 'budget',
+				type : 'string'
 			},
 			{
-				name : 'projectCategory'
+				name : 'projectCategory',
+				type : 'string'
 			},
 			{
-				name : 'projectSpecialRule'
+				name : 'projectSpecialRule',
+				type : 'string'
 			},
 			{
-				name : 'idfrFringeRule'
+				name : 'idfrFringeRule',
+				type : 'int'
 			},
 			{
-				name : 'deleted'
+				name : 'deleted',
+				type : 'int'
 			},
 			{
-				name : 'updateCount'
+				name : 'updateCount',
+				type : 'int'
 			},
 			{
 				name : 'updateDatetime',
@@ -76,6 +96,7 @@ Ext.define('CapsPay.model.rules.FringeRuleAssignment', {
 							.getDefaultDateTimeFormat());
 				}
 			}, {
-				name : 'updateUser'
+				name : 'updateUser',
+				type : 'int'
 			} ]
 });

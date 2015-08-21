@@ -3,25 +3,32 @@ Ext.define('CapsPay.model.rules.RestViolationRules', {
 	fields : [
 			/* Rest Violation Rules model for grid store */
 			{
-				name : 'id'
+				name : 'id',
+				type : 'int'
 			},
 			{
-				name : 'ruleName'
+				name : 'ruleName',
+				type : 'string'
 			},
 			{
-				name : 'description'
+				name : 'description',
+				type : 'string'
 			},
 			{
-				name : 'isActive'
+				name : 'isActive',
+				type : 'int'
 			},
 			{
-				name : 'deleted'
+				name : 'deleted',
+				type : 'int'
 			},
 			{
-				name : 'updateCount'
+				name : 'updateCount',
+				type : 'int'
 			},
 			{
-				name : 'updateUser'
+				name : 'updateUser',
+				type : 'int'
 			},
 			{
 				name : 'updateDatetime',
@@ -35,109 +42,144 @@ Ext.define('CapsPay.model.rules.RestViolationRules', {
 
 			/* Rest Violation Rules details model for grid store */
 			{
-				name : 'band1Daily'
+				name : 'band1Daily',
+				type : 'float'
 			},
 			{
-				name : 'interval'
+				name : 'interval',
+				type : 'int'
 			},
 			{
-				name : 'band2Daily'
+				name : 'band2Daily',
+				type : 'float'
 			},
 			{
-				name : 'band3Daily'
+				name : 'band3Daily',
+				type : 'float'
 			},
 			{
-				name : 'rule1PaymentDaily'
+				name : 'rule1PaymentDaily',
+				type : 'string'
 			},
 			{
-				name : 'rule1DurationDaily'
+				name : 'rule1DurationDaily',
+				type : 'string'
 			},
 			{
-				name : 'rule2PaymentDaily'
+				name : 'rule2PaymentDaily',
+				type : 'string'
 			},
 			{
-				name : 'rule2DurationDaily'
+				name : 'rule2DurationDaily',
+				type : 'string'
 			},
 			{
-				name : 'rule3PaymentDaily'
+				name : 'rule3PaymentDaily',
+				type : 'string'
 			},
 			{
-				name : 'rule3DurationDaily'
+				name : 'rule3DurationDaily',
+				type : 'string'
 			},
 			{
-				name : 'weeklyDay1StartTime'
+				name : 'weeklyDay1StartTime',
+				type : 'float'
 			},
 			{
-				name : 'weekly5dayPaymentBand1'
+				name : 'weekly5dayPaymentBand1',
+				type : 'string'
 			},
 			{
-				name : 'weekly5dayDurationBand1'
+				name : 'weekly5dayDurationBand1',
+				type : 'string'
 			},
 			{
-				name : 'weekly5dayWeekendLenBand1'
+				name : 'weekly5dayWeekendLenBand1',
+				type : 'float'
 			},
 			{
-				name : 'weekly5dayPaymentBand2'
+				name : 'weekly5dayPaymentBand2',
+				type : 'string'
 			},
 			{
-				name : 'weekly5dayDurationBand2'
+				name : 'weekly5dayDurationBand2',
+				type : 'string'
 			},
 			{
-				name : 'weekly5dayWeekendLenBand2'
+				name : 'weekly5dayWeekendLenBand2',
+				type : 'float'
 			},
 			{
-				name : 'weekly6dayPayment'
+				name : 'weekly6dayPayment',
+				type : 'string'
 			},
 			{
-				name : 'weekly6dayDuration'
+				name : 'weekly6dayDuration',
+				type : 'string'
 			},
 			{
-				name : 'weekly6dayWeekendLen'
+				name : 'weekly6dayWeekendLen',
+				type : 'float'
 			},
 			{
-				name : 'weekly7dayPayment'
+				name : 'weekly7dayPayment',
+				type : 'string'
 			},
 			{
-				name : 'weekly7dayDuration'
+				name : 'weekly7dayDuration',
+				type : 'string'
 			},
 			{
-				name : 'weekly7dayWeekendLen'
+				name : 'weekly7dayWeekendLen',
+				type : 'float'
 			},
 			{
-				name : 'rvTotalCap'
+				name : 'rvTotalCap',
+				type : 'float'
 			},
 			{
-				name : 'rvMultiplierCap'
+				name : 'rvMultiplierCap',
+				type : 'int'
 			},
 			{
-				name : 'amAdjustmentHrs'
+				name : 'amAdjustmentHrs',
+				type : 'float'
 			},
 			{
-				name : 'pmAdjustmentHrs'
+				name : 'pmAdjustmentHrs',
+				type : 'float'
 			},
 			{
-				name : 'portalToPortal'
+				name : 'portalToPortal',
+				type : 'int'
 			},
 			{
-				name : 'multiBand'
+				name : 'multiBand',
+				type : 'int'
 			},
 			{
-				name : 'inclTravelAM'
+				name : 'inclTravelAM',
+				type : 'int'
 			},
 			{
-				name : 'inclTravelPM'
+				name : 'inclTravelPM',
+				type : 'int'
 			},
 			{
-				name : 'inclMkupAM'
+				name : 'inclMkupAM',
+				type : 'int'
 			},
 			{
-				name : 'inclMkupPM'
+				name : 'inclMkupPM',
+				type : 'int'
 			},
 			{
-				name : 'allowOverrides'
+				name : 'allowOverrides',
+				type : 'int'
 			},
 			{
-				name : 'calcOnElapsed'
+				name : 'calcOnElapsed',
+				type : 'int'
 			},
 			{
 				name : 'effectiveDate',

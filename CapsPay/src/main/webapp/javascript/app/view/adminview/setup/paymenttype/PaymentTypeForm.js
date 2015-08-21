@@ -16,7 +16,11 @@ Ext.define('CapsPay.view.adminview.setup.paymenttype.PaymentTypeForm', {
 		pack : 'start'
 	},
 	defaults : {
-		labelWidth : 130
+		
+	},
+	fieldDefaults :{
+		labelWidth : 130,
+		labelSeparator : ''
 	},
 	items : [
 	/* hidden field is used to save the form */
@@ -182,38 +186,44 @@ Ext.define('CapsPay.view.adminview.setup.paymenttype.PaymentTypeForm', {
 		layout : 'hbox',
 		anchor : '100%',
 		defaults : {
-			labelWidth : 130,
 			inputValue : 1,
-			uncheckedValue : 0,
-			margin : '0 0 0 10'
+			uncheckedValue : 0
 		},
 		items : [ {
 			xtype : 'checkbox',
 			fieldLabel : 'Other Pay',
+			labelWidth : 130,
+			margin : '0 0 0 10',
 			width : '25%',
 			maxWidth : 150,
 			name : 'isSession'
 		}, {
 			xtype : 'checkbox',
 			fieldLabel : 'Vacation Pay',
+			labelWidth : 120,
+			margin : '0 0 0 10',
 			width : '25%',
 			maxWidth : 150,
 			name : 'isVacation'
 		}, {
 			xtype : 'checkbox',
 			fieldLabel : 'Taxable',
+			labelWidth : 90,
+			margin : '0 0 0 10',
 			width : '25%',
 			maxWidth : 150,
 			name : 'isTaxable'
 		}, {
 			xtype : 'checkbox',
 			fieldLabel : 'Expense',
+			labelWidth : 100,
 			width : '25%',
 			maxWidth : 150,
 			name : 'isExpense'
 		}, {
 			xtype : 'checkbox',
 			fieldLabel : 'Regular Pay',
+			labelWidth : 110,
 			width : '25%',
 			maxWidth : 150,
 			name : 'isRegularPay'
@@ -223,38 +233,44 @@ Ext.define('CapsPay.view.adminview.setup.paymenttype.PaymentTypeForm', {
 		layout : 'hbox',
 		anchor : '100%',
 		defaults : {
-			labelWidth : 130,
 			inputValue : 1,
-			uncheckedValue : 0,
-			margin : '0 0 0 10'
+			uncheckedValue : 0
 		},
 		items : [ {
 			xtype : 'checkbox',
 			fieldLabel : 'Multiple Rates',
+			labelWidth : 130,
+			margin : '0 0 0 10',
 			width : '25%',
 			maxWidth : 150,
 			name : 'isMultiple'
 		}, {
 			xtype : 'checkbox',
 			fieldLabel : 'Holiday Pay',
+			labelWidth : 120,
+			margin : '0 0 0 10',
 			width : '25%',
 			maxWidth : 150,
 			name : 'isHoliday'
 		}, {
 			xtype : 'checkbox',
 			fieldLabel : 'Fringeable',
+			labelWidth : 90,
+			margin : '0 0 0 10',
 			width : '25%',
 			maxWidth : 150,
 			name : 'isFringeable'
 		}, {
 			xtype : 'checkbox',
 			fieldLabel : 'Compable',
+			labelWidth : 100,
 			width : '25%',
 			maxWidth : 150,
 			name : 'isCompable'
 		}, {
 			xtype : 'checkbox',
 			fieldLabel : 'Overtime Pay',
+			labelWidth : 110,
 			width : '25%',
 			maxWidth : 150,
 			name : 'isOvertimePay'
@@ -264,38 +280,44 @@ Ext.define('CapsPay.view.adminview.setup.paymenttype.PaymentTypeForm', {
 		layout : 'hbox',
 		anchor : '100%',
 		defaults : {
-			labelWidth : 130,
 			inputValue : 1,
-			uncheckedValue : 0,
-			margin : '0 0 0 10'
+			uncheckedValue : 0
 		},
 		items : [ {
 			xtype : 'checkbox',
 			fieldLabel : 'Based on Usage',
+			labelWidth : 130,
+			margin : '0 0 0 10',
 			width : '25%',
 			maxWidth : 150,
 			name : 'isUsage'
 		}, {
 			xtype : 'checkbox',
 			fieldLabel : 'Miscellaneuos Pay',
+			labelWidth : 120,
+			margin : '0 0 0 10',
 			width : '25%',
 			maxWidth : 150,
 			name : 'isMisc'
 		}, {
 			xtype : 'checkbox',
 			fieldLabel : 'Feasable',
+			labelWidth : 90,
+			margin : '0 0 0 10',
 			width : '25%',
 			maxWidth : 150,
 			name : 'isFeesable'
 		}, {
 			xtype : 'checkbox',
 			fieldLabel : 'Commissionable',
+			labelWidth : 100,
 			width : '25%',
 			maxWidth : 150,
 			name : 'isCommissionable'
 		}, {
 			xtype : 'checkbox',
 			fieldLabel : 'Supplemental Pay',
+			labelWidth : 110,
 			width : '25%',
 			maxWidth : 150,
 			name : 'isSupplementalPay'
@@ -305,13 +327,13 @@ Ext.define('CapsPay.view.adminview.setup.paymenttype.PaymentTypeForm', {
 		layout : 'hbox',
 		anchor : '100%',
 		defaults : {
-			labelWidth : 130,
 			inputValue : 1,
-			uncheckedValue : 0,
-			margin : '0 0 0 10'
+			uncheckedValue : 0
 		},
 		items : [ {
 			xtype : 'checkbox',
+			labelWidth : 130,
+			margin : '0 0 0 10',
 			fieldLabel : 'Artist',
 			width : '25%',
 			maxWidth : 150,
@@ -319,18 +341,23 @@ Ext.define('CapsPay.view.adminview.setup.paymenttype.PaymentTypeForm', {
 		}, {
 			xtype : 'checkbox',
 			fieldLabel : 'Show Hours',
+			labelWidth : 120,
+			margin : '0 0 0 10',
 			width : '25%',
 			maxWidth : 150,
 			name : 'isShowHours'
 		}, {
 			xtype : 'checkbox',
 			fieldLabel : 'Show Location',
+			labelWidth : 90,
+			margin : '0 0 0 10',
 			width : '25%',
 			maxWidth : 150,
 			name : 'isShowLocation'
 		}, {
 			xtype : 'checkbox',
 			fieldLabel : 'Sicktime Accrual',
+			labelWidth : 100,
 			width : '25%',
 			maxWidth : 150,
 			name : 'isSickTimeAccrual'
@@ -340,28 +367,24 @@ Ext.define('CapsPay.view.adminview.setup.paymenttype.PaymentTypeForm', {
 		height : 20,
 		anchor : '100%'
 	}, {
-		xtype : 'fieldcontainer',
+		xtype : 'container',
 		layout : 'hbox',
-		anchor : '80%',
+		padding : '5 5 0 10',
 		items : [ {
 			xtype : 'displayfield',
-			fieldLabel : 'Last updated By',
-			style : {
-				marginLeft : '10px;'
-			},
-			name : 'updateUser'
-		}, {
-			xtype : 'tbspacer',
-			width : '2%'
-		}, {
-			xtype : 'label',
-			text : ' @ '
-		}, {
-			xtype : 'tbspacer',
-			width : '2%'
+			fieldLabel : 'Last updated By'
 		}, {
 			xtype : 'displayfield',
-			fieldLabel : '',
+			name : 'updateUser'
+		}, {
+			xtype : 'displayfield',
+			labelSeparator : '',
+			margin : '0 0 0 10',
+			labelWidth : 15,
+			fieldLabel : ' @ '
+		}, {
+			xtype : 'displayfield',
+			margin : '0 0 0 10',
 			name : 'updateDatetime'
 		} ]
 	} ]

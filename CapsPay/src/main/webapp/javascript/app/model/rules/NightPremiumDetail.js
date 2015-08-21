@@ -8,66 +8,85 @@ Ext.define('CapsPay.model.rules.NightPremiumDetail', {
 	extend : 'Ext.data.Model',
 	fields : [
 			{
-				name : 'id'
+				name : 'id',
+				type : 'int'
 			},
 			{
-				name : 'idnightPremium'
+				name : 'idnightPremium',
+				type : 'int'
 			},
 			{
-				name : 'calledToWorkBegin'
+				name : 'calledToWorkBegin',
+				type : 'float'
 			},
 			{
-				name : 'calledToWorkEnd',type:'float'
+				name : 'calledToWorkEnd',
+				type : 'float'
 			},
 			{
-				name : 'workDayStartBegin' ,type:'float'
+				name : 'workDayStartBegin',
+				type : 'float'
 			},
 			{
-				name : 'workDayStartEnd',type:'float'
+				name : 'workDayStartEnd',
+				type : 'float'
 			},
 			{
-				name : 'premiumPercentage'
+				name : 'premiumPercentage',
+				type : 'float'
 			},
 			{
-				name : 'payOn1xOnly'
+				name : 'payOn1xOnly',
+				type : 'int'
 			},
 			{
-				name : 'payAt1xOnly'
+				name : 'payAt1xOnly',
+				type : 'int'
 			},
 			{
-				name : 'payWorkedOnly'
+				name : 'payWorkedOnly',
+				type : 'int'
 			},
 			{
-				name : 'payOnGoldTime'
+				name : 'payOnGoldTime',
+				type : 'int'
 			},
 			{
-				name : 'maxHourlyRate'
+				name : 'maxHourlyRate',
+				type : 'int'
 			},
 			{
-				name : 'inclTravelAM'
+				name : 'inclTravelAM',
+				type : 'int'
 			},
 			{
-				name : 'inclTravelPM'
+				name : 'inclTravelPM',
+				type : 'int'
 			},
 			{
-				name : 'inclMkupAM'
+				name : 'inclMkupAM',
+				type : 'int'
 			},
 			{
-				name : 'inclMkupPM'
+				name : 'inclMkupPM',
+				type : 'int'
 			},
 			{
 				name : 'effectiveDate',
 				type : 'date',
 				convert : function(v, record) {
 					return Ext.util.Format.date(new Date(
-							record.data.effectiveDate), Helper.getDefaultDateFormat());
+							record.data.effectiveDate), Helper
+							.getDefaultDateFormat());
 				}
 			},
 			{
-				name : 'deleted'
+				name : 'deleted',
+				type : 'int'
 			},
 			{
-				name : 'updateCount'
+				name : 'updateCount',
+				type : 'int'
 			},
 			{
 				name : 'updateDatetime',
@@ -78,6 +97,7 @@ Ext.define('CapsPay.model.rules.NightPremiumDetail', {
 							.getDefaultDateTimeFormat());
 				}
 			}, {
-				name : 'updateUser'
+				name : 'updateUser',
+				type : 'int'
 			} ]
 });

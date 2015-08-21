@@ -30,6 +30,9 @@ Ext.define('CapsPay.view.adminview.setup.signatorymaintenance.SignatoryMaintenan
 	},
 	items : [ {
 		xtype : 'customgrid',
+		// this model name property is used to add column level filter based
+		// upon model data type
+		modelName : 'CapsPay.model.setup.SignatoryMaintenance',
 		titleText : 'Signatory Maintenance',
 		// gridSearchEnabled : false,
 		reference:'signatoryMaintenanceGrid',

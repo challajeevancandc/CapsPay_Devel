@@ -16,6 +16,9 @@ Ext.define('CapsPay.view.adminview.client.clientbillingcontact.ClientBillingCont
 				align : 'stretch',
 				pack : 'start'
 			},
+			fieldDefaults :{
+				labelSeparator : ''
+			},
 			defaults : {
 				labelWidth : 100,
 				anchor : '100%',
@@ -101,9 +104,9 @@ Ext.define('CapsPay.view.adminview.client.clientbillingcontact.ClientBillingCont
 						store : '{stateList}'
 					},
 					listConfig : {
-						minWidth : 300
+						minWidth : 200
 					},
-					maxWidth : 300,
+					maxWidth : 160,
 					width : '50%',
 					allowBlank : false,
 					forceSelection : true,
@@ -115,7 +118,7 @@ Ext.define('CapsPay.view.adminview.client.clientbillingcontact.ClientBillingCont
 					xtype : 'numberfield',
 					fieldLabel : 'Zip',
 					margin : '0 0 0 20',
-					maxWidth : 150,
+					maxWidth : 120,
 					labelWidth : 40,
 					minValue: 0, //prevents negative numbers
 				    // Remove spinner buttons, and arrow key and mouse wheel listeners
@@ -186,23 +189,17 @@ Ext.define('CapsPay.view.adminview.client.clientbillingcontact.ClientBillingCont
 					xtype : 'displayfield',
 					fieldLabel : 'Last updated By'
 				}, {
-					xtype : 'tbspacer',
-					width : 5
-				}, {
 					xtype : 'displayfield',
 					name : 'updateUser'
 				}, {
-					xtype : 'tbspacer',
-					width : 50
-				}, {
-					xtype : 'label',
-					text : ' @ '
-				}, {
-					xtype : 'tbspacer',
-					width : 5
+					xtype : 'displayfield',
+					labelSeparator : '',
+					margin : '0 0 0 10',
+					labelWidth : 15,
+					fieldLabel : ' @ '
 				}, {
 					xtype : 'displayfield',
-					fieldLabel : '',
+					margin : '0 0 0 10',
 					name : 'updateDatetime'
 				} ]
 			} ]

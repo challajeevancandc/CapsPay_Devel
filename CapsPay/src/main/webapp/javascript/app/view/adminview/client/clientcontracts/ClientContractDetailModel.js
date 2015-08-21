@@ -12,7 +12,7 @@ Ext.define('CapsPay.view.adminview.client.clientcontracts.ClientContractDetailMo
 			stores : {
 				clientContractList : {
 					model : 'CapsPay.model.client.ClientContract',
-					autoLoad : true,
+					autoLoad : false,
 					proxy : {
 						type : 'ajax',
 						url : '',

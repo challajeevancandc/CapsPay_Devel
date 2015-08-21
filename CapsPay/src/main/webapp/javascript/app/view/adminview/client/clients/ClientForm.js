@@ -16,7 +16,10 @@ Ext.define('CapsPay.view.adminview.client.clients.ClientForm',
 		align : 'stretch',
 		pack : 'start'
 	},
-
+	fieldDefaults :{
+		labelSeparator : '',
+		labelWidth : 140,
+	},
 	items : [
 			{
 				xtype : 'container',
@@ -39,7 +42,7 @@ Ext.define('CapsPay.view.adminview.client.clients.ClientForm',
 									{
 										xtype : 'customtextfield',
 										fieldLabel : 'Client Name',
-										maxWidth : 465,
+										maxWidth : 470,
 										maxLength : 100,
 										allowBlank : false,
 										name : 'clientName'
@@ -135,7 +138,8 @@ Ext.define('CapsPay.view.adminview.client.clients.ClientForm',
 													margin : '0 0 0 20',
 													labelWidth:100,
 													maxLength : 9,
-													flex:1,
+//													flex:1,
+													maxWidth:220,
 													name : 'userIdPrefix'
 												}
 
@@ -359,6 +363,7 @@ Ext.define('CapsPay.view.adminview.client.clients.ClientForm',
 													name : 'externalClientIdLen',
 													flex:1,
 													maxLength : 40,
+													maxWidth:220,
 													margin : '0 0 0 20'
 												}
 
@@ -464,15 +469,15 @@ Ext.define('CapsPay.view.adminview.client.clients.ClientForm',
 													xtype : 'checkbox',
 													fieldLabel : 'Hide Gross From Project User',
 													name : 'isHideGrossFromProjectUser',
-													margin : '0 0 0 20',
-													labelWidth : 190,
+													margin : '0 0 0 15',
+													labelWidth : 185,
 													maxWidth:220
 												},
 												{
 													xtype : 'checkbox',
 													fieldLabel : 'is Egnyte',
 													name : 'isEgnyte',
-													margin : '0 0 0 20',
+													margin : '0 0 0 5',
 													labelWidth : 70,
 													maxWidth:220
 												}
@@ -786,23 +791,17 @@ Ext.define('CapsPay.view.adminview.client.clients.ClientForm',
 					xtype : 'displayfield',
 					fieldLabel : 'Last updated By'
 				}, {
-					xtype : 'tbspacer',
-					width : 5
-				}, {
 					xtype : 'displayfield',
 					name : 'updateUser'
 				}, {
-					xtype : 'tbspacer',
-					width : 50
-				}, {
-					xtype : 'label',
-					text : ' @ '
-				}, {
-					xtype : 'tbspacer',
-					width : 5
+					xtype : 'displayfield',
+					labelSeparator : '',
+					margin : '0 0 0 10',
+					labelWidth : 15,
+					fieldLabel : ' @ '
 				}, {
 					xtype : 'displayfield',
-					fieldLabel : '',
+					margin : '0 0 0 10',
 					name : 'updateDatetime'
 				}, {
 					xtype : 'tbspacer',
@@ -811,8 +810,6 @@ Ext.define('CapsPay.view.adminview.client.clients.ClientForm',
 					xtype : 'displayfield',
 					fieldLabel : 'CreatedOn',
 					name : 'createdDatetime'
-				}
-
-				]
+				} ]
 			} ]
 });

@@ -8,16 +8,20 @@ Ext.define('CapsPay.model.rules.SickTimeAccrualRules', {
 	extend : 'Ext.data.Model',
 	fields : [
 			{
-				name : 'id'
+				name : 'id',
+				type : 'int'
 			},
 			{
-				name : 'ruleName'
+				name : 'ruleName',
+				type : 'string'
 			},
 			{
-				name : 'state'
+				name : 'state',
+				type : 'string'
 			},
 			{
-				name : 'city'
+				name : 'city',
+				type : 'string'
 			},
 			{
 				name : 'effectiveDate',
@@ -28,36 +32,52 @@ Ext.define('CapsPay.model.rules.SickTimeAccrualRules', {
 							.getDefaultDateFormat());
 				}
 			}, {
-				name : 'employeeMinWorkHours'
+				name : 'employeeMinWorkHours',
+				type : 'int'
 			}, {
-				name : 'employeeMinWorkDays'
+				name : 'employeeMinWorkDays',
+				type : 'int'
 			}, {
-				name : 'employeeMinWeeklyWorkHours'
+				name : 'employeeMinWeeklyWorkHours',
+				type : 'int'
 			}, {
-				name : 'minEmployeesCount'
+				name : 'minEmployeesCount',
+				type : 'int'
 			}, {
-				name : 'maxEmployeeCount'
+				name : 'maxEmployeeCount',
+				type : 'int'
 			}, {
-				name : 'accrualMinHours'
+				name : 'accrualMinHours',
+				type : 'int'
 			}, {
-				name : 'accrualRate'
+				name : 'accrualRate',
+				type : 'int'
 			}, {
-				name : 'maxAccrualPerYear'
+				name : 'maxAccrualPerYear',
+				type : 'int'
 			}, {
-				name : 'isBalanceCarryOver'
+				name : 'isBalanceCarryOver',
+				type : 'int'
 			}, {
-				name : 'isPayout'
+				name : 'isPayout',
+				type : 'int'
 			}, {
-				name : 'isCarryOnRehire'
+				name : 'isCarryOnRehire',
+				type : 'int'
 			}, {
-				name : 'rehiredMonths'
+				name : 'rehiredMonths',
+				type : 'int'
 			}, {
-				name : 'waitPeriodDays'
+				name : 'waitPeriodDays',
+				type : 'int'
 			}, {
-				name : 'ruleOrder'
+				name : 'ruleOrder',
+				type : 'int'
 			}, {
-				name : 'isActive'
+				name : 'isActive',
+				type : 'int'
 			}, {
-				name : 'deleted'
+				name : 'deleted',
+				type : 'int'
 			} ]
 });

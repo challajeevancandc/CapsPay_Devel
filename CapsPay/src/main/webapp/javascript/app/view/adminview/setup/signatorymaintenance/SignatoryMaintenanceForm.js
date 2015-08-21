@@ -13,10 +13,19 @@ Ext.define('CapsPay.view.adminview.setup.signatorymaintenance.SignatoryMaintenan
 	isDuplicateBtn : false,
 	autoScroll : true,
 	bodyPadding : 10,
+	layout : {
+		type : 'anchor',
+		align : 'stretch',
+		pack : 'start'
+	},
+	fieldDefaults :{
+		labelWidth : 100,
+		labelSeparator : ''
+	},
 	defaults : {
 		xtype : 'customtextfield',
-		layout : 'anchor',
-		labelWidth : 120
+		anchor : '100%',
+		maxWidth : 700		
 	},
 	items : [
 	/* hidden field is used to save/update/delete the form */
@@ -34,19 +43,24 @@ Ext.define('CapsPay.view.adminview.setup.signatorymaintenance.SignatoryMaintenan
 	/* end hidden field */
 	{
 		fieldLabel : 'Signatory #',
-		width : 250,
+		maxWidth : 250,
 		allowBlank : false,
 		name : 'signatoryNumber'
 	}, {
 		fieldLabel : 'Name',
-		width : 450,
+		maxWidth : 350,
 		allowBlank : false,
 		name : 'signatoryName'
 	}, {
 		fieldLabel : 'Address',
-		width : 350,
+		maxWidth : 350,
 		name : 'address1'
-	}, {
+	},{
+		fieldLabel : '',
+		margin : '0 0 5 105',
+		maxWidth : 245,
+		name : 'address2'
+	}, /*{
 		xtype : 'fieldcontainer',
 		layout : {
 			type : 'hbox',
@@ -54,20 +68,22 @@ Ext.define('CapsPay.view.adminview.setup.signatorymaintenance.SignatoryMaintenan
 			pack : 'start'
 		},
 		defaults : {
-			xtype : 'customtextfield'
+			xtype : 'customtextfield',
+			
 		},
 		items : [ {
 			xtype : 'displayfield',
+//			labelWidth : 100,
 			fieldLabel : ''
 		}, {
 			xtype : 'tbspacer',
-			width : 125
+			width : 105
 		}, {
 			fieldLabel : '',
-			width : 225,
+			maxWidth : 450,
 			name : 'address2'
 		} ]
-	}, {
+	}*/ {
 		xtype : 'fieldcontainer',
 		layout : {
 			type : 'hbox',
@@ -80,25 +96,21 @@ Ext.define('CapsPay.view.adminview.setup.signatorymaintenance.SignatoryMaintenan
 		},
 		items : [ {
 			fieldLabel : 'City',
-			width : 250,
-			labelWidth : 120,
+			maxWidth : 250,
+			labelWidth : 100,
 			name : 'city'
 		}, {
-			xtype : 'tbspacer',
-			width : 30
-		}, {
 			fieldLabel : 'State',
-			width : 120,
+			maxWidth : 120,
 			labelWidth : 50,
+			margin : '0 0 0 10',
 			name : 'state'
-		}, {
-			xtype : 'tbspacer',
-			width : 20
 		}, {
 			xtype : 'numberfield',
 			fieldLabel : 'Zip',
-			width : 120,
+			maxWidth : 130,
 			labelWidth : 40,
+			margin : '0 0 0 10',
 			allowBlank : false,
 			minLength : 5,
 			maxLength : 8,
@@ -109,7 +121,7 @@ Ext.define('CapsPay.view.adminview.setup.signatorymaintenance.SignatoryMaintenan
 		} ]
 	}, {
 		fieldLabel : 'Country',
-		width : 350,
+		maxWidth : 250,
 		name : 'country'
 	}, {
 		xtype : 'fieldcontainer',
@@ -125,32 +137,28 @@ Ext.define('CapsPay.view.adminview.setup.signatorymaintenance.SignatoryMaintenan
 		items : [ {
 			xtype : 'numberfield',
 			fieldLabel : 'Phone',
-			width : 230,
-			labelWidth : 120,
+			maxWidth : 210,
+			labelWidth : 100,
 			hideTrigger : true,
 			keyNavEnabled : false,
 			mouseWheelEnabled : false,
 			name : 'phone1'
 		}, {
-			xtype : 'tbspacer',
-			width : 30
-		}, {
 			xtype : 'numberfield',
 			fieldLabel : 'Phone 2',
-			width : 170,
+			maxWidth : 160,
+			margin : '0 0 0 10',
 			labelWidth : 60,
 			hideTrigger : true,
 			keyNavEnabled : false,
 			mouseWheelEnabled : false,
 			name : 'phone2'
 		}, {
-			xtype : 'tbspacer',
-			width : 20
-		}, {
 			xtype : 'numberfield',
 			fieldLabel : 'Fax',
-			width : 120,
+			maxWidth : 120,
 			labelWidth : 40,
+			margin : '0 0 0 10',
 			hideTrigger : true,
 			keyNavEnabled : false,
 			mouseWheelEnabled : false,
@@ -158,35 +166,28 @@ Ext.define('CapsPay.view.adminview.setup.signatorymaintenance.SignatoryMaintenan
 		} ]
 	}, {
 		fieldLabel : 'E-mail',
-		width : 350,
+		maxWidth : 300,
 		vtype : 'email',
 		name : 'email'
 	}, {
 		xtype : 'container',
 		layout : 'hbox',
 		padding : '5 5 0 0',
-		// anchor : '80%',
 		items : [ {
 			xtype : 'displayfield',
 			fieldLabel : 'Last updated By'
 		}, {
-			xtype : 'tbspacer',
-			width : 5
-		}, {
 			xtype : 'displayfield',
 			name : 'updateUser'
 		}, {
-			xtype : 'tbspacer',
-			width : 50
-		}, {
-			xtype : 'label',
-			text : ' @ '
-		}, {
-			xtype : 'tbspacer',
-			width : 5
+			xtype : 'displayfield',
+			labelSeparator : '',
+			margin : '0 0 0 10',
+			labelWidth : 15,
+			fieldLabel : ' @ '
 		}, {
 			xtype : 'displayfield',
-			fieldLabel : '',
+			margin : '0 0 0 10',
 			name : 'updateDatetime'
 		} ]
 	} ]
