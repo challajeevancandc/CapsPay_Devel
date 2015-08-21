@@ -51,8 +51,6 @@ Ext.define('CapsPay.view.adminview.reports.reportgroupdetail.ReportGroupDetail',
 				select : 'onReportGroupSelect'
 			}
 
-		}, {
-			xtype : 'tbseparator'
 		} ],
 		columns : [ {
 			xtype : 'rownumberer'
