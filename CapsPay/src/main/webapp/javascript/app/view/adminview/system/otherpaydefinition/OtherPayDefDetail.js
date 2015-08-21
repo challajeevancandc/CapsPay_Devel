@@ -30,7 +30,9 @@ Ext.define('CapsPay.view.adminview.system.otherpaydefinition.OtherPayDefDetail',
 		},
 		items : [ {
 			xtype : 'customgrid',
-			titleText : 'Other Pay Definition',
+			//this model  name property is used to add  column level filter based upon model data type
+			modelName : 'CapsPay.model.system.OtherPayDef',
+			//titleText : 'Other Pay Definition',
 			reference : 'otherPayDefGrid',
 			region : 'center',
 			columns : [ {

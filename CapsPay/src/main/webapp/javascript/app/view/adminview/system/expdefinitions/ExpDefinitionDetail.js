@@ -28,6 +28,8 @@ Ext.define('CapsPay.view.adminview.system.expdefinitions.ExpDefinitionDetail', {
 	},
 	items : [ {
 		xtype : 'customgrid',
+		//this model  name property is used to add  column level filter based upon model data type
+		modelName : 'CapsPay.model.system.ExpDefinition',
 		titleText : 'Expense Definition',
 		reference : 'expDefinitionGrid',
 		region : 'center',

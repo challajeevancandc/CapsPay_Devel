@@ -14,45 +14,46 @@ Ext.define('CapsPay.view.adminview.system.expdefinitions.ExpDefinitionForm', {
 	bodyPadding : 10,
 	defaults : {
 		xtype : 'customtextfield',
-		layout : 'anchor',
-		labelWidth : 150
+		layout : 'anchor'
 	},
 	fieldDefaults : {
-		msgTarget : 'side',
+		//msgTarget : 'side',
+		labelWidth : 150,
+		labelSeparator : '',
 		anchor : '100%'
-	// labelStyle: 'font-weight:bold'
 	},
 	items : [ {
 		fieldLabel : 'IdexpenseDefinition',
-		anchor : '40%',
+		//anchor : '40%',
+		maxWidth : 240,
 		maxLength : 15,
 		hidden : true,
 		name : 'id'
 	}, {
 		fieldLabel : 'Expense Code',
-		anchor : '25%',
+		maxWidth : 240,
 		maxLength : 15,
 		name : 'expenseCode'
 	}, {
 		fieldLabel : 'Expense Name',
-		anchor : '50%',
+		maxWidth : 450,
 		maxLength : 45,
 		name : 'expenseName'
 	}, {
 		xtype : 'customtextarea',
 		fieldLabel : 'Expense Description',
-		anchor : '60%',
+		maxWidth : 450,
 		name : 'expenseDescription'
 	}, {
 		fieldLabel : 'Am Pay Code',
-		anchor : '25%',
+		maxWidth : 240,
 		maxLength : 40,
 		name : 'amPayCode'
 	}, {
-		xtype : 'numberfield',
+		xtype : 'customnumberfield',
 		fieldLabel : 'Scale Rate',
-		anchor : '30%',
-		hideTrigger : true,
+		maxWidth : 240,
+		decimalPrecision : 3,
 		maxLength : 9,
 		name : 'scaleRate'
 	}, {
@@ -63,13 +64,13 @@ Ext.define('CapsPay.view.adminview.system.expdefinitions.ExpDefinitionForm', {
 			xtype : 'checkbox',
 			fieldLabel : 'Taxable',
 			labelWidth : 150,
-			// width:'40%',
+			width : 190,
 			name : 'taxable'
 		}, {
 			xtype : 'checkbox',
 			fieldLabel : 'Can Pay Expense on a Seperate Check',
 			// width:'25%',
-			padding : '0 0 0 40px',
+			margin : '0 0 0 20',
 			labelWidth : 240,
 			// maxLength:8,
 			name : 'paySepCheck'
@@ -77,7 +78,6 @@ Ext.define('CapsPay.view.adminview.system.expdefinitions.ExpDefinitionForm', {
 	}, {
 		xtype : 'checkbox',
 		fieldLabel : 'Fringeable',
-		// anchor:'40%',
 		name : 'fringeable'
 	}, {
 		xtype : 'fieldcontainer',
@@ -89,8 +89,9 @@ Ext.define('CapsPay.view.adminview.system.expdefinitions.ExpDefinitionForm', {
 			valueField : 'id',
 			displayField : 'contractName',
 			// reference : 'gridComboItemId',
-			width : '50%',
+			width : 300,
 			labelWidth : 150,
+			queryMode :'local',
 			listConfig : {
 				minWidth : 350
 			},
@@ -98,12 +99,12 @@ Ext.define('CapsPay.view.adminview.system.expdefinitions.ExpDefinitionForm', {
 				store : '{contractList}'
 			}
 		}, {
-			xtype : 'numberfield',
+			xtype : 'customnumberfield',
 			fieldLabel : 'Contract Scale Rate',
+			decimalPrecision : 4,
 			width : '30%',
-			padding : '0 0 0 20px',
+			margin : '0 0 0 20',
 			labelWidth : 130,
-			hideTrigger : true,
 			maxLength : 9,
 			name : 'contractScaleRate'
 		} ]
@@ -112,34 +113,23 @@ Ext.define('CapsPay.view.adminview.system.expdefinitions.ExpDefinitionForm', {
 		xtype : 'container',
 		layout : 'hbox',
 		padding : '5 5 0 0',
-//		anchor : '80%',
 		items : [ {
 			xtype : 'displayfield',
 			fieldLabel : 'Last updated By'
-		},
-		{
-			xtype : 'tbspacer',
-			width : 5
-		}, 
-		{
+		}, {
 			xtype : 'displayfield',
 			name : 'updateUser'
-		},
-		{
-			xtype : 'tbspacer',
-			width : 50
-		}, 
-		{
-			xtype : 'label',
-			text : ' @ '
-		}, {
-			xtype : 'tbspacer',
-			width : 5
 		}, {
 			xtype : 'displayfield',
-			fieldLabel : '',
+			labelSeparator : '',
+			margin : '0 0 0 10',
+			labelWidth : 15,
+			fieldLabel : ' @ '
+		}, {
+			xtype : 'displayfield',
+			margin : '0 0 0 10',
 			name : 'updateDatetime'
 		} ]
-	}
+	} 
 	]
 });

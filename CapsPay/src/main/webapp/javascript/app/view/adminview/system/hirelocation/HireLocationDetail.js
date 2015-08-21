@@ -26,6 +26,8 @@ Ext.define('CapsPay.view.adminview.system.hirelocation.HireLocationDetail', {
 	},
 	items : [ {
 		xtype : 'customgrid',
+		//this model  name property is used to add  column level filter based upon model data type
+		modelName : 'CapsPay.model.system.HireLocation',
 		region : 'center',
 		reference : 'hireLocationGrid',
 		columns : [ {

@@ -14,10 +14,15 @@ Ext.define('CapsPay.view.adminview.system.stateminwages.StateMinWageForm',{
 		xtype : 'customtextfield',
 		layout : 'anchor'
 	},
+	fieldDefaults:{
+		labelSeparator : '',
+		labelWidth : 100,
+		anchor : '100%'
+	},
 	items : [ {
 		fieldLabel : 'Idstate Min Wage',
 		maxLength : 45,
-		anchor : '10%',
+		//anchor : '10%',
 		hidden : true,
 		name : 'id'
 	}, {
@@ -29,7 +34,8 @@ Ext.define('CapsPay.view.adminview.system.stateminwages.StateMinWageForm',{
 		valueField : 'id',
 		displayField : 'state',
 		queryMode : 'local',
-		anchor : '20%',
+		maxWidth : 210,
+		allowBlank : false ,
 		name : 'stateCode'
 	}, {
 		xtype : 'combo',
@@ -40,54 +46,48 @@ Ext.define('CapsPay.view.adminview.system.stateminwages.StateMinWageForm',{
 		valueField : 'id',
 		displayField : 'locCode',
 		queryMode : 'local',
-		anchor : '25%',
+		maxWidth : 210,
 		name : 'idlocation'
 	}, {
-		xtype : 'numberfield',
+		xtype : 'customnumberfield',
 		fieldLabel : 'Min Wage',
-		hideTrigger : true,
+		//hideTrigger : true,
+		decimalPrecision : 2,
+		allowBlank : false ,
 		maxLength : 9,
-		anchor : '25%',
+		maxWidth : 200,
 		name : 'minWage'
 	}, {
 		xtype : 'datefield',
 		fieldLabel : 'Effective Date',
-		anchor : '30%',
+		allowBlank : false ,
+		format : Helper.getDefaultDateFormat(),
+		value : new Date(),
+		maxWidth : 210,
 		name : 'effectiveDate'
 	},
 	{
 		xtype : 'container',
 		layout : 'hbox',
 		padding : '5 5 0 0',
-//		anchor : '80%',
 		items : [ {
 			xtype : 'displayfield',
 			fieldLabel : 'Last updated By'
-		},
-		{
-			xtype : 'tbspacer',
-			width : 5
-		}, 
-		{
+		}, {
 			xtype : 'displayfield',
 			name : 'updateUser'
-		},
-		{
-			xtype : 'tbspacer',
-			width : 50
-		}, 
-		{
-			xtype : 'label',
-			text : ' @ '
-		}, {
-			xtype : 'tbspacer',
-			width : 5
 		}, {
 			xtype : 'displayfield',
-			fieldLabel : '',
+			labelSeparator : '',
+			margin : '0 0 0 10',
+			labelWidth : 15,
+			fieldLabel : ' @ '
+		}, {
+			xtype : 'displayfield',
+			margin : '0 0 0 10',
 			name : 'updateDatetime'
 		} ]
-	}
+	} 
 	]
 
 });

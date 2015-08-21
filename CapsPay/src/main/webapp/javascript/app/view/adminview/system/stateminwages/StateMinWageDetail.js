@@ -26,6 +26,8 @@ Ext.define('CapsPay.view.adminview.system.stateminwages.StateMinWageDetail', {
 	},
 	items : [ {
 		xtype : 'customgrid',
+		//this model  name property is used to add  column level filter based upon model data type
+		modelName : 'CapsPay.model.system.StateMinWage',
 		region : 'center',
 		reference : 'stateMinWageGrid',
 		titleText : 'State Minimum Wage',

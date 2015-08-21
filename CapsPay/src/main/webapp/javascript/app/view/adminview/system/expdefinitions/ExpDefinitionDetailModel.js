@@ -10,13 +10,13 @@ Ext.define('CapsPay.view.adminview.system.expdefinitions.ExpDefinitionDetailMode
 	stores:{
 		systemExpDefinition:{
 			 model:'CapsPay.model.system.ExpDefinition',
-			 autoLoad: true,
+			 autoLoad: false,
 			 proxy: {
 		            type: 'ajax',
-		            url:'',//CapsPay.util.Helper.getServicePath()+'Employees.json',
+		            url:'',
 		            reader: {
 		                type: 'json',
-		                rootProperty: 'd'
+		                rootProperty: ''
 		            }
 		        }
 		}

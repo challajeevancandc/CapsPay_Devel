@@ -27,6 +27,8 @@ Ext.define('CapsPay.view.adminview.system.location.LocationDetail', {
 	},
 	items : [ {
 		xtype : 'customgrid',
+		//this model  name property is used to add  column level filter based upon model data type
+		modelName : 'CapsPay.model.system.Location',
 		region : 'center',
 		reference : 'locationGrid',
 		columns : [ {

@@ -14,14 +14,18 @@ Ext.define('CapsPay.view.adminview.system.location.LocationForm', {
 	bodyPadding : 10,
 	defaults : {
 		xtype : 'customtextfield',
-		layout : 'anchor',
-		labelWidth : 150
+		layout : 'anchor'
+	},
+	fieldDefaults:{
+		labelWidth : 150,
+		anchor  : '100%',
+		labelSeparator : ''
 	},
 	items : [
 	/* hidden field value is used to save the form */
 	{
 		fieldLabel : 'IdLocation',
-		anchor : '40%',
+		maxWidth : 420,
 		maxLength : 15,
 		hidden : true,
 		name : 'id'
@@ -34,32 +38,34 @@ Ext.define('CapsPay.view.adminview.system.location.LocationForm', {
 	/* end */
 	{
 		fieldLabel : 'Loc Code',
-		anchor : '40%',
+		maxWidth : 300,
 		maxLength : 15,
+		allowBlank : false,
 		name : 'locCode'
 	}, {
 		fieldLabel : 'Loc Name',
-		anchor : '60%',
+		maxWidth : 420,
 		maxLength : 45,
+		allowBlank : false,
 		name : 'locName'
 	}, {
 		fieldLabel : 'Loc Local Tax Code',
-		anchor : '40%',
+		maxWidth : 300,
 		maxLength : 15,
 		name : 'locLocalTaxCode'
 	}, {
 		fieldLabel : 'Address1',
-		anchor : '60%',
+		maxWidth : 420,
 		maxLength : 40,
 		name : 'address1'
 	}, {
 		fieldLabel : 'City',
-		anchor : '40%',
+		maxWidth : 420,
 		maxLength : 20,
 		name : 'city'
 	}, {
 		xtype : 'fieldcontainer',
-		anchor : '80%',
+		//anchor : '80%',
 		layout : 'hbox',
 		items : [ {
 			xtype : 'combo',
@@ -72,6 +78,7 @@ Ext.define('CapsPay.view.adminview.system.location.LocationForm', {
 			queryMode : 'local',
 			// name : 'state',
 			labelWidth : 150,
+			maxWidth : 300,
 			width : '40%',
 			name : 'locState',
 			allowBlank : false
@@ -79,7 +86,8 @@ Ext.define('CapsPay.view.adminview.system.location.LocationForm', {
 			xtype : 'customtextfield',
 			fieldLabel : 'Zip',
 			width : '25%',
-			padding : '0 0 0 15px',
+			maxWidth : 105,
+			padding : '0 0 0 15',
 			labelWidth : 30,
 			maxLength : 8,
 			minLength : 5,
@@ -97,46 +105,39 @@ Ext.define('CapsPay.view.adminview.system.location.LocationForm', {
 		valueField : 'iso',
 		displayField : 'name',
 		queryMode : 'local',
-		anchor : '40%',
+		maxWidth : 420,
 		name : 'country'
 	}, {
 		xtype : 'checkbox',
 		fieldLabel : 'Hide On External Portal',
-		anchor : '50%',
+		maxWidth : 300,
 		inputValue : 1,
 		uncheckedValue : 0,
 		name : 'isHideOnExternal'
 	}, {
 		xtype : 'displayfield',
 		fieldLabel : 'Geocode',
-		anchor : '50%',
+		//anchor : '50%',
 		name : 'geocode'
-	}, {
+	},{
 		xtype : 'container',
 		layout : 'hbox',
 		padding : '5 5 0 0',
-		// anchor : '80%',
 		items : [ {
 			xtype : 'displayfield',
 			fieldLabel : 'Last updated By'
 		}, {
-			xtype : 'tbspacer',
-			width : 5
-		}, {
 			xtype : 'displayfield',
 			name : 'updateUser'
 		}, {
-			xtype : 'tbspacer',
-			width : 50
-		}, {
-			xtype : 'label',
-			text : ' @ '
-		}, {
-			xtype : 'tbspacer',
-			width : 5
+			xtype : 'displayfield',
+			labelSeparator : '',
+			margin : '0 0 0 10',
+			labelWidth : 15,
+			fieldLabel : ' @ '
 		}, {
 			xtype : 'displayfield',
-			fieldLabel : '',
+			margin : '0 0 0 10',
 			name : 'updateDatetime'
 		} ]
 	} ]

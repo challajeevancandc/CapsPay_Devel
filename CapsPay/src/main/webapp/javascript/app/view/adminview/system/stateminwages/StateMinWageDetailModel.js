@@ -9,10 +9,10 @@ Ext.define('CapsPay.view.adminview.system.stateminwages.StateMinWageDetailModel'
 	stores:{
 		systemStateMinWages:{
 			 model:'CapsPay.model.system.StateMinWage',
-			 autoLoad: true,
+			 autoLoad: false,
 			 proxy: {
 		            type: 'ajax',
-		            url:'',//CapsPay.util.Helper.getServicePath()+'Employees.json',
+		            url:'',
 		            reader: {
 		                type: 'json',
 		                rootProperty: 'd'

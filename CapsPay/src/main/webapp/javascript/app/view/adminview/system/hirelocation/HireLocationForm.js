@@ -12,15 +12,20 @@ Ext.define('CapsPay.view.adminview.system.hirelocation.HireLocationForm', {
 	bodyPadding : 10,
 	defaults : {
 		xtype : 'customtextfield',
-		layout : 'anchor',
-		labelWidth : 100
+		layout : 'anchor'
+	},
+	layout : 'anchor',
+	fieldDefaults :{
+		labelSeparator : '',
+		labelWidth : 100,
+		anchor : '100%'
 	},
 	items : [
 
 	/*hidden field is used to save/update/delete the form*/
 	{
 		fieldLabel : 'IdUnionJurisdiction',
-		anchor : '40%',
+		//anchor : '40%',
 		hidden : true,
 		name : 'id'
 	}, {
@@ -32,13 +37,15 @@ Ext.define('CapsPay.view.adminview.system.hirelocation.HireLocationForm', {
 	/*end*/
 	{
 		fieldLabel : 'Code',
-		anchor : '40%',
+		//anchor : '40%',
+		maxWidth : 200,
 		maxLength : 15,
 		allowBlank : false,
 		name : 'hireLocationCode'
 	}, {
 		fieldLabel : 'Name',
-		anchor : '60%',
+		//anchor : '60%',
+		maxWidth : 400,
 		maxLength : 45,
 		allowBlank : false,
 		name : 'hireLocationName'
@@ -47,35 +54,24 @@ Ext.define('CapsPay.view.adminview.system.hirelocation.HireLocationForm', {
 		xtype : 'container',
 		layout : 'hbox',
 		padding : '5 5 0 0',
-//		anchor : '80%',
 		items : [ {
 			xtype : 'displayfield',
 			fieldLabel : 'Last updated By'
-		},
-		{
-			xtype : 'tbspacer',
-			width : 5
-		}, 
-		{
+		}, {
 			xtype : 'displayfield',
 			name : 'updateUser'
-		},
-		{
-			xtype : 'tbspacer',
-			width : 50
-		}, 
-		{
-			xtype : 'label',
-			text : ' @ '
-		}, {
-			xtype : 'tbspacer',
-			width : 5
 		}, {
 			xtype : 'displayfield',
-			fieldLabel : '',
+			labelSeparator : '',
+			margin : '0 0 0 10',
+			labelWidth : 15,
+			fieldLabel : ' @ '
+		}, {
+			xtype : 'displayfield',
+			margin : '0 0 0 10',
 			name : 'updateDatetime'
 		} ]
-	}
+	} 
 
 	]
 });

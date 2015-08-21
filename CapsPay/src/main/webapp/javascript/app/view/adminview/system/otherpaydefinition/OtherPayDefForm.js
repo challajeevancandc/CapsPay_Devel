@@ -14,46 +14,44 @@ Ext.define('CapsPay.view.adminview.system.otherpaydefinition.OtherPayDefForm', {
 	bodyPadding : 10,
 	defaults : {
 		xtype : 'customtextfield',
-		layout : 'anchor',
-		labelWidth : 150
+		layout : 'anchor'
 	},
 	fieldDefaults : {
-		msgTarget : 'side',
+		//msgTarget : 'side',
+		labelSeparator : '',
+		labelWidth : 150,
 		anchor : '100%'
-	// labelStyle: 'font-weight:bold'
 	},
 	items : [ {
 		fieldLabel : 'Idother Pay Definition',
-		anchor : '40%',
 		maxLength : 15,
 		hidden : true,
 		name : 'id'
 	}, {
 		fieldLabel : 'Other Pay Code',
-		anchor : '50%',
+		maxWidth : 240,
 		maxLength : 45,
 		name : 'otherPayCode'
 	}, {
 		xtype : 'customtextarea',
 		fieldLabel : 'Description',
-		anchor : '60%',
+		maxWidth : 500,
 		name : 'description'
 	}, {
 		fieldLabel : 'Am Pay Code',
-		anchor : '25%',
+		maxWidth : 240,
 		maxLength : 40,
 		name : 'amPayCode'
 	}, {
-		xtype : 'numberfield',
+		xtype : 'customnumberfield',
 		fieldLabel : 'Scale Rate',
-		anchor : '30%',
-		hideTrigger : true,
+		maxWidth : 240,
+		decimalPrecision : 2,
 		maxLength : 9,
 		name : 'scaleRate'
 	}, {
 		xtype : 'checkbox',
 		fieldLabel : 'Affects Ot Rate',
-		// anchor:'40%',
 		name : 'affectsOtRate'
 	}, {
 		xtype : 'checkbox',
@@ -85,20 +83,20 @@ Ext.define('CapsPay.view.adminview.system.otherpaydefinition.OtherPayDefForm', {
 				store : '{contractList}'
 			}
 		}, {
-			xtype : 'numberfield',
-			width : '30%',
-			labelWidth : 150,
-			margin : '0 0 0 20px',
-			hideTrigger : true,
+			xtype : 'customnumberfield',
+			width : '25%',
+			labelWidth : 120,
+			margin : '0 0 0 20',
+			decimalPrecision : 2,
 			// labelAlign:'top',
 			fieldLabel : 'Contract Scale Rate',
 			maxLength : 9,
 			name : 'contractScaleRate'
 		}, {
 			xtype : 'checkbox',
-			// labelAlign:'top',
+			labelWidth : 100,
 			fieldLabel : 'Affects Ot Rule',
-			margin : '0 0 0 20px',
+			margin : '0 0 0 20',
 			name : 'contractAffectsOtRate'
 		}
 
@@ -108,34 +106,23 @@ Ext.define('CapsPay.view.adminview.system.otherpaydefinition.OtherPayDefForm', {
 		xtype : 'container',
 		layout : 'hbox',
 		padding : '5 5 0 0',
-//		anchor : '80%',
 		items : [ {
 			xtype : 'displayfield',
 			fieldLabel : 'Last updated By'
-		},
-		{
-			xtype : 'tbspacer',
-			width : 5
-		}, 
-		{
+		}, {
 			xtype : 'displayfield',
 			name : 'updateUser'
-		},
-		{
-			xtype : 'tbspacer',
-			width : 50
-		}, 
-		{
-			xtype : 'label',
-			text : ' @ '
-		}, {
-			xtype : 'tbspacer',
-			width : 5
 		}, {
 			xtype : 'displayfield',
-			fieldLabel : '',
+			labelSeparator : '',
+			margin : '0 0 0 10',
+			labelWidth : 15,
+			fieldLabel : ' @ '
+		}, {
+			xtype : 'displayfield',
+			margin : '0 0 0 10',
 			name : 'updateDatetime'
 		} ]
-	}
+	} 
 	]
 });
