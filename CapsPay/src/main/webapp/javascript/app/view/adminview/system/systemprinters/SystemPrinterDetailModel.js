@@ -13,7 +13,7 @@ Ext.define('CapsPay.view.adminview.system.systemprinters.SystemPrinterDetailMode
 			 autoLoad: true,
 			 proxy: {
 		            type: 'ajax',
-		            url:'',//CapsPay.util.Helper.getServicePath()+'Employees.json',
+		            url:'systemPrinterController/getSystemPrinterList',
 		            reader: {
 		                type: 'json',
 		                rootProperty: 'd'

@@ -16,6 +16,7 @@ Ext.define('CapsPay.view.adminview.reports.reportgroup.ReportGroupForm', {
 	defaults : {
 		labelWidth : 120,
 		anchor : '100%',
+		labelSeparator : '',
 		maxWidth : 700
 	},
 	items : [
@@ -83,6 +84,9 @@ Ext.define('CapsPay.view.adminview.reports.reportgroup.ReportGroupForm', {
 		xtype : 'container',
 		layout : 'hbox',
 		padding : '5 5 0 0',
+		defualts:{
+			labelSeparator : '',
+		},
 		items : [ {
 			xtype : 'displayfield',
 			labelWidth : 120,

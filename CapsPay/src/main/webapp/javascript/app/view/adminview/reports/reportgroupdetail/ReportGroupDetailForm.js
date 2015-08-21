@@ -16,7 +16,8 @@ Ext.define('CapsPay.view.adminview.reports.reportgroupdetail.ReportGroupDetailFo
 	defaults : {
 		labelWidth : 140,
 		anchor : '100%',
-		maxWidth : 700
+		maxWidth : 700,
+		labelSeparator : ''
 	},
 	items : [
 	/* hidden field is used to save the form */
@@ -103,6 +104,9 @@ Ext.define('CapsPay.view.adminview.reports.reportgroupdetail.ReportGroupDetailFo
 		xtype : 'container',
 		layout : 'hbox',
 		padding : '5 5 0 0',
+		defaults:{
+			labelSeparator : ''
+		},
 		items : [ {
 			xtype : 'displayfield',
 			labelWidth : 140,
