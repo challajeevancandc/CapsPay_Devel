@@ -27,6 +27,8 @@ Ext.define('CapsPay.view.adminview.eor.bankaccount.BankAccountDetail', {
 	},
 	items : [ {
 		xtype : 'customgrid',
+		//this model  name property is used to add  column level filter based upon model data type
+		modelName : 'CapsPay.model.eor.BankAccount',
 		reference : 'bankAccountGrid',
 		columns : [ {
 			xtype : 'rownumberer'
@@ -232,7 +234,7 @@ Ext.define('CapsPay.view.adminview.eor.bankaccount.BankAccountDetail', {
 		xtype : 'eor-bankaccountform',
 		url : '',
 		region : 'south',
-		flex : 1,
+		flex : 3,
 		split : true,
 		collapsible : true,
 		hideCollapseTool : true,
