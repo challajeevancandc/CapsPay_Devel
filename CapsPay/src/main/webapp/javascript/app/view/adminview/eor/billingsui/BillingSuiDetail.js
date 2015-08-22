@@ -105,7 +105,7 @@ Ext.define('CapsPay.view.adminview.eor.billingsui.BillingSuiDetail', {
 		bind : {
 			store : '{billingSuiList}'
 		},
-		flex : 1,
+		flex : 2,
 		split : true
 	}, {
 		xtype : 'eor-billingsuiform',

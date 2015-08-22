@@ -75,7 +75,7 @@ Ext.define('CapsPay.view.adminview.eor.glaccount.GLAccountDetail', {
 		bind : {
 			store : '{eorGlAccountDetailList}'
 		},
-		flex : 1
+		flex : 2
 	}, {
 		xtype : 'eor-glaccountform',
 		region : 'south',
