@@ -27,6 +27,8 @@ Ext.define('CapsPay.view.adminview.rules.prodfeeassignment.ProdFeeAssignment', {
 	items : [ {
 		region : 'center',
 		xtype : 'customgrid',
+		//this model  name property is used to add  column level filter based upon model data type
+		modelName : 'CapsPay.model.rules.ProdFeeAssignment',
 		reference : 'prodFeeAssignmentGrid',
 		tbar : [ {
 			xtype : 'combo',
@@ -34,6 +36,7 @@ Ext.define('CapsPay.view.adminview.rules.prodfeeassignment.ProdFeeAssignment', {
 			valueField : 'id',
 			displayField : 'contractName',
 			emptyText : 'Select Contract...',
+			labelSeparator : '',
 			reference : 'gridProdFeeAssignmentContractCmb',
 			width : '50%',
 			maxWidth:450,
@@ -47,9 +50,7 @@ Ext.define('CapsPay.view.adminview.rules.prodfeeassignment.ProdFeeAssignment', {
 //			listeners : {
 //				select : 'onContractSelect'
 //			}
-		}, {
-			xtype:'tbseparator'
-		} ],
+		}],
 		columns : [ {
 			xtype : 'rownumberer',
 			width : 40
@@ -151,19 +152,19 @@ Ext.define('CapsPay.view.adminview.rules.prodfeeassignment.ProdFeeAssignment', {
 			dataIndex : 'dayType'
 		}, {
 			text : 'Work Status',
-			minWidth : 90,
+			minWidth : 120,
 			width: 90,
 			//flex : 1,
 			dataIndex : 'workStatusDesc'
 		}, {
 			text : 'Day Number',
-			minWidth : 90,
+			minWidth : 120,
 			width: 90,
 			//flex : 1,
 			dataIndex : 'dayNumber'
 		}, {
 			text : 'Day Of Week',
-			minWidth : 90,
+			minWidth : 120,
 			width: 90,
 			//flex : 1,
 			dataIndex : 'dayOfWeek'

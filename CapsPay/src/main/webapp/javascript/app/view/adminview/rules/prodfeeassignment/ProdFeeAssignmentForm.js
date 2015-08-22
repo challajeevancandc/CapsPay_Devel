@@ -19,6 +19,9 @@ Ext.define('CapsPay.view.adminview.rules.prodfeeassignment.ProdFeeAssignmentForm
 			defaults : {
 				labelWidth : 130
 			},
+			fieldDefaults : {
+				labelSeparator : ''
+			},
 			items : [
 			/* hidden field is used to save the form */
 			{
@@ -151,7 +154,7 @@ Ext.define('CapsPay.view.adminview.rules.prodfeeassignment.ProdFeeAssignmentForm
 				xtype : 'combo',
 				fieldLabel : 'Prod',
 				width : '40%',
-				maxWidth : 300,
+				maxWidth : 200,
 				valueField : 'prodValue',
 				displayField : 'prodValue',
 				queryMode : 'local',
@@ -243,28 +246,22 @@ Ext.define('CapsPay.view.adminview.rules.prodfeeassignment.ProdFeeAssignmentForm
 				xtype : 'container',
 				layout : 'hbox',
 				padding : '5 5 0 0',
-				// anchor : '80%',
 				items : [ {
 					xtype : 'displayfield',
+					labelWidth : 130,
 					fieldLabel : 'Last updated By'
-				}, {
-					xtype : 'tbspacer',
-					width : 5
 				}, {
 					xtype : 'displayfield',
 					name : 'updateUser'
 				}, {
-					xtype : 'tbspacer',
-					width : 50
-				}, {
-					xtype : 'label',
-					text : ' @ '
-				}, {
-					xtype : 'tbspacer',
-					width : 5
+					xtype : 'displayfield',
+					labelSeparator : '',
+					margin : '0 0 0 0',
+					labelWidth : 15,
+					fieldLabel : ' @ '
 				}, {
 					xtype : 'displayfield',
-					fieldLabel : '',
+					margin : '0 0 0 10',
 					name : 'updateDatetime'
 				} ]
 			} ]

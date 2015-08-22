@@ -27,6 +27,8 @@ Ext.define('CapsPay.view.adminview.rules.changeofdayassignment.ChangeOfDayAssign
 	items : [ {
 		region : 'center',
 		xtype : 'customgrid',
+		//this model  name property is used to add  column level filter based upon model data type
+		modelName : 'CapsPay.model.rules.ChangeOfDayAssignment',
 		reference : 'changeOfDayAssignmentGrid',
 		tbar : [ {
 			xtype : 'combo',
@@ -34,6 +36,7 @@ Ext.define('CapsPay.view.adminview.rules.changeofdayassignment.ChangeOfDayAssign
 			valueField : 'id',
 			displayField : 'contractName',
 			emptyText : 'Select Contract...',
+			labelSeparator : '',
 			reference : 'gridChangeOfDayAssignmentContractCmb',
 			width : '50%',
 			maxWidth:450,
@@ -47,8 +50,6 @@ Ext.define('CapsPay.view.adminview.rules.changeofdayassignment.ChangeOfDayAssign
 //			listeners : {
 //				select : 'onContractSelect'
 //			}
-		}, {
-			xtype:'tbseparator'
 		} ],
 		columns : [ {
 			xtype : 'rownumberer',

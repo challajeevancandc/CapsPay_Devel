@@ -19,6 +19,9 @@ Ext.define('CapsPay.view.adminview.rules.changeofdayassignment.ChangeOfDayAssign
 			defaults : {
 				labelWidth : 130
 			},
+			fieldDefaults : {
+				labelSeparator : ''
+			},
 			items : [
 			/* hidden field is used to save the form */
 			{
@@ -39,6 +42,7 @@ Ext.define('CapsPay.view.adminview.rules.changeofdayassignment.ChangeOfDayAssign
 				xtype : 'fieldcontainer',
 				anchor : '100%',
 				layout : 'hbox',
+				margin : '0 0 0 0',
 				items : [ {
 					xtype : 'container',
 					anchor : '100%',
@@ -52,7 +56,7 @@ Ext.define('CapsPay.view.adminview.rules.changeofdayassignment.ChangeOfDayAssign
 						anchor : '40%',
 						valueField : 'unionId',
 						displayField : 'unionId',
-						reference : 'UnionLocalCmb',
+						reference : 'unionLocalCmb',
 						queryMode : 'local',
 						listConfig : {
 							minWidth : 300
@@ -161,7 +165,7 @@ Ext.define('CapsPay.view.adminview.rules.changeofdayassignment.ChangeOfDayAssign
 					}, {
 						xtype : 'combo',
 						fieldLabel : 'Prod',
-						anchor : '40%',
+						anchor : '30%',
 						maxWidth : 160,
 						valueField : 'prodValue',
 						displayField : 'prodValue',
@@ -205,7 +209,7 @@ Ext.define('CapsPay.view.adminview.rules.changeofdayassignment.ChangeOfDayAssign
 					displayField : 'dayType',
 					queryMode : 'local',
 					width : '50%',
-					maxWidth : 300,
+					maxWidth : 305,
 					name : 'dayType'
 				}, {
 					xtype : 'combo',
@@ -220,14 +224,14 @@ Ext.define('CapsPay.view.adminview.rules.changeofdayassignment.ChangeOfDayAssign
 					queryMode : 'local',
 					width : '50%',
 					maxWidth : 170,
-					margin:'0 0 0 10px',
+					margin:'0 0 0 10',
 					name : 'dayType1'
 				} ]
 			}, {
 				xtype : 'combo',
 				fieldLabel : 'Day Number',
 				width : '40%',
-				maxWidth : 300,
+				maxWidth : 305,
 				valueField : 'dayNumber',
 			    displayField : 'description',
 				queryMode : 'local',
@@ -243,7 +247,7 @@ Ext.define('CapsPay.view.adminview.rules.changeofdayassignment.ChangeOfDayAssign
 				xtype : 'combo',
 				fieldLabel : 'Day of Week',
 				width : '40%',
-				maxWidth : 300,
+				maxWidth : 305,
 				valueField : 'dayOfWeek',
 				displayField : 'dayOfWeekDescription',
 				queryMode : 'local',
@@ -259,7 +263,7 @@ Ext.define('CapsPay.view.adminview.rules.changeofdayassignment.ChangeOfDayAssign
 				xtype : 'combo',
 				fieldLabel : 'Change Of Day Rule',
 				width : '40%',
-				maxWidth : 300,
+				maxWidth : 305,
 				valueField : 'id',
 				displayField : 'ruleName',
 				queryMode : 'local',
@@ -275,28 +279,22 @@ Ext.define('CapsPay.view.adminview.rules.changeofdayassignment.ChangeOfDayAssign
 				xtype : 'container',
 				layout : 'hbox',
 				padding : '5 5 0 0',
-				// anchor : '80%',
 				items : [ {
 					xtype : 'displayfield',
+					labelWidth : 130,
 					fieldLabel : 'Last updated By'
-				}, {
-					xtype : 'tbspacer',
-					width : 5
 				}, {
 					xtype : 'displayfield',
 					name : 'updateUser'
 				}, {
-					xtype : 'tbspacer',
-					width : 50
-				}, {
-					xtype : 'label',
-					text : ' @ '
-				}, {
-					xtype : 'tbspacer',
-					width : 5
+					xtype : 'displayfield',
+					labelSeparator : '',
+					margin : '0 0 0 0',
+					labelWidth : 15,
+					fieldLabel : ' @ '
 				}, {
 					xtype : 'displayfield',
-					fieldLabel : '',
+					margin : '0 0 0 10',
 					name : 'updateDatetime'
 				} ]
 			} ]
