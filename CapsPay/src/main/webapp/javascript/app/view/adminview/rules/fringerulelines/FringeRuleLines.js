@@ -28,10 +28,15 @@ Ext.define('CapsPay.view.adminview.rules.fringerulelines.FringeRuleLines', {
 	items : [ {
 		region : 'center',
 		xtype : 'customgrid',
+		// this model name property is used to add column level filter based
+		// upon model data type
+		modelName : 'CapsPay.model.rules.FringeRuleLines',
 		reference : 'fringeRuleLinesGrid',
 		tbar : [ {
 			xtype : 'combo',
 			fieldLabel : 'Fringe Rule',
+			labelWidth : 80,
+			labelSeparator : '',
 			maxWidth : 450,
 			width : '50%',
 			emptyText : 'Select Fringe Rule',
@@ -40,18 +45,13 @@ Ext.define('CapsPay.view.adminview.rules.fringerulelines.FringeRuleLines', {
 			displayField : 'fringeCode',
 			queryMode : 'local',
 			forceSelection : true,
-//			listConfig : {
-//				minWidth : 350
-//			},
 			bind : {
 				store : '{fringeRuleList}'
 			}
 		// listeners : {
-		// select : 'onContractSelect'
+		// select : 'onFringeRuleSelect'
 		// }
-		}, {
-			xtype : 'tbseparator'
-		} ],
+		}],
 		columns : [ {
 			xtype : 'rownumberer',
 			width : 40
