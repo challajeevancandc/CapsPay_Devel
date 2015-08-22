@@ -28,6 +28,8 @@ Ext.define('CapsPay.view.adminview.eor.eorsui.EorSuiDetail', {
 
 	items : [ {
 		xtype : 'customgrid',
+		//this model  name property is used to add  column level filter based upon model data type
+		modelName : 'CapsPay.model.eor.EorSui',
 		reference : 'eorSuiGrid',
 		tbar : [ {
 			xtype : 'combo',
@@ -50,8 +52,6 @@ Ext.define('CapsPay.view.adminview.eor.eorsui.EorSuiDetail', {
 				select : 'onYearSelect'
 			}
 
-		}, {
-			xtype : 'tbseparator'
 		} ],
 		columns : [ {
 			xtype : 'rownumberer'

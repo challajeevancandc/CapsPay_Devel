@@ -27,11 +27,13 @@ Ext.define('CapsPay.view.adminview.eor.glaccount.GLAccountDetail', {
 	items : [ {
 		region : 'center',
 		xtype : 'customgrid',
+		//this model  name property is used to add  column level filter based upon model data type
+		modelName : 'CapsPay.model.eor.GLAccount',
 		enablePaging : {
 			storeName : '{eorGlAccountDetailList}'
 		},
 		reference : 'glAccountGrid',
-		titleText : 'GL Account',
+		//titleText : 'GL Account',
 		columns : [ {
 			xtype : 'rownumberer',
 			width : 40

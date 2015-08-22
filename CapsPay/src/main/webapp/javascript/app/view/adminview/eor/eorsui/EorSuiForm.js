@@ -20,6 +20,9 @@ Ext.define('CapsPay.view.adminview.eor.eorsui.EorSuiForm', {
 		anchor : '100%',
 		maxWidth : 700
 	},
+	fieldDefaults : {
+		labelSeparator : ''
+	},
 	items : [
 	/* hidden field is used to save the form */
 	{
@@ -49,9 +52,9 @@ Ext.define('CapsPay.view.adminview.eor.eorsui.EorSuiForm', {
 				store : '{stateList}'
 			},
 			listConfig : {
-				minWidth : 300
+				minWidth : 200
 			},
-			maxWidth : 250,
+			maxWidth : 200,
 			valueField : 'state',
 			displayField : 'name',
 			queryMode : 'local',
@@ -72,14 +75,14 @@ Ext.define('CapsPay.view.adminview.eor.eorsui.EorSuiForm', {
 		fieldLabel : 'Rate',
 		allowBlank : false,
 		decimalPrecision : 6,
-		maxWidth : 250,
+		maxWidth : 200,
 		maxLength : 11,
 		maxValue : 999,
 		name : 'rate'
 	}, {
 		xtype : 'datefield',
 		fieldLabel : 'Effective Date',
-		maxWidth : 250,
+		maxWidth : 200,
 		value : new Date(),
 		format : Helper.getDefaultDateFormat(),
 		name : 'effectiveDate'
@@ -110,27 +113,25 @@ Ext.define('CapsPay.view.adminview.eor.eorsui.EorSuiForm', {
 		xtype : 'container',
 		layout : 'hbox',
 		padding : '5 5 0 0',
+		defualts:{
+			labelSeparator : '',
+		},
 		items : [ {
 			xtype : 'displayfield',
+			labelWidth : 100,
 			fieldLabel : 'Last updated By'
-		}, {
-			xtype : 'tbspacer',
-			width : 5
-		}, {
+		},{
 			xtype : 'displayfield',
 			name : 'updateUser'
-		}, {
-			xtype : 'tbspacer',
-			width : 50
-		}, {
-			xtype : 'label',
-			text : ' @ '
-		}, {
-			xtype : 'tbspacer',
-			width : 5
+		},  {
+			xtype : 'displayfield',
+			labelSeparator : '',
+			margin : '0 0 0 10',
+			labelWidth : 15,
+			fieldLabel : ' @ '
 		}, {
 			xtype : 'displayfield',
-			fieldLabel : '',
+			margin : '0 0 0 10',
 			name : 'updateDatetime'
 		} ]
 	} ]

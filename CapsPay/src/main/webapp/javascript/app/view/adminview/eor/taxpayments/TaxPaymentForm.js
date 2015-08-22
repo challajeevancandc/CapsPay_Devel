@@ -18,6 +18,9 @@ Ext.define('CapsPay.view.adminview.eor.taxpayments.TaxPaymentForm', {
 		labelWidth : 130,
 		maxWidth : 800
 	},
+	fieldDefaults : {
+		labelSeparator : ''
+	},
 	items : [
 	/*
 	 * hidden field is used to save the form details
@@ -194,6 +197,31 @@ Ext.define('CapsPay.view.adminview.eor.taxpayments.TaxPaymentForm', {
 		disabled : true,
 		reference : 'rfPaymentComment',
 		name : 'paymentComment'
+	}, {
+		xtype : 'container',
+		layout : 'hbox',
+		padding : '5 5 0 0',
+		defualts : {
+			labelSeparator : '',
+		},
+		items : [ {
+			xtype : 'displayfield',
+			labelWidth : 130,
+			fieldLabel : 'Last updated By'
+		}, {
+			xtype : 'displayfield',
+			name : 'updateUser'
+		}, {
+			xtype : 'displayfield',
+			labelSeparator : '',
+			margin : '0 0 0 10',
+			labelWidth : 15,
+			fieldLabel : ' @ '
+		}, {
+			xtype : 'displayfield',
+			margin : '0 0 0 10',
+			name : 'updateDatetime'
+		} ]
 	} ]
 
 });

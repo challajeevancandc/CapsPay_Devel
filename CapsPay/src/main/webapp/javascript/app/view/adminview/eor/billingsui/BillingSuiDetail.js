@@ -28,6 +28,8 @@ Ext.define('CapsPay.view.adminview.eor.billingsui.BillingSuiDetail', {
 
 	items : [ {
 		xtype : 'customgrid',
+		//this model  name property is used to add  column level filter based upon model data type
+		modelName : 'CapsPay.model.eor.BillingSui',
 		reference : 'billingSuiGrid',
 		tbar : [ {
 			xtype : 'combo',
@@ -38,6 +40,7 @@ Ext.define('CapsPay.view.adminview.eor.billingsui.BillingSuiDetail', {
 			reference : 'gridBillingSuiYearCmb',
 			queryMode : 'local',
 			width : '60%',
+			labelSeparator : '',
 			labelWidth : 50,
 			maxWidth : 200,
 			editable : true,
@@ -49,8 +52,6 @@ Ext.define('CapsPay.view.adminview.eor.billingsui.BillingSuiDetail', {
 				select : 'onYearSelect'
 			}
 
-		}, {
-			xtype : 'tbseparator'
 		} ],
 		columns : [ {
 			xtype : 'rownumberer'

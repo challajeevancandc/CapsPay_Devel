@@ -26,6 +26,9 @@ Ext.define('CapsPay.view.adminview.eor.taxpayments.TaxPaymentDetail', {
 		align : 'stretch',
 		pack : 'start'
 	},
+	fieldDefaults :{
+		labelSeparator : ''
+	},
 	items : [ {
 		xtype : 'container',
 		margin : 10,
@@ -115,6 +118,8 @@ Ext.define('CapsPay.view.adminview.eor.taxpayments.TaxPaymentDetail', {
 		},
 		items : [ {
 			xtype : 'customgrid',
+			//this model  name property is used to add  column level filter based upon model data type
+			modelName : 'CapsPay.model.eor.TaxPayment',
 			selType : 'checkboxmodel',
 			reference : 'taxPaymentGrid',
 			columns : [ {
