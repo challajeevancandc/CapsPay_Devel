@@ -16,8 +16,13 @@ Ext.define('CapsPay.view.adminview.rules.changeofday.ChangeOfDayForm', {
 		align : 'stretch',
 		pack : 'start'
 	},
+	fieldDefaults :{
+		labelSeparator : ''
+	},
 	defaults : {
-		labelWidth : 130
+		labelWidth : 130,
+		anchor : '100%'/*,
+		maxWidth : 700*/
 	},
 	items : [
 	/* hidden field is used to save the form */
@@ -25,21 +30,18 @@ Ext.define('CapsPay.view.adminview.rules.changeofday.ChangeOfDayForm', {
 		xtype : 'customtextfield',
 		fieldLabel : 'IdhgChangeOfDayRule',
 		hidden : true,
-		name : 'id',
-		anchor : '70%'
+		name : 'id'
 	}, {
 		xtype : 'customtextfield',
 		fieldLabel : 'UpdateCount',
 		hidden : true,
-		name : 'updateCount',
-		anchor : '70%'
+		name : 'updateCount'
 	},
 	/* eof the hidden field */
 	{
 		xtype : 'customtextfield',
 		fieldLabel : 'Rule Name',
 		allowBlank : false,
-		anchor : '70%',
 		maxLength : 45,
 		maxWidth : 300,
 		name : 'ruleName'
@@ -47,7 +49,6 @@ Ext.define('CapsPay.view.adminview.rules.changeofday.ChangeOfDayForm', {
 		xtype : 'customtextarea',
 		fieldLabel : 'Description',
 		allowBlank : false,
-		anchor : '70%',
 		maxWidth : 500,
 		maxLength : 255,
 		name : 'description'
@@ -61,27 +62,30 @@ Ext.define('CapsPay.view.adminview.rules.changeofday.ChangeOfDayForm', {
 	},
 	{
 		xtype : 'fieldcontainer',
-		anchor : '100%',
+		fieldLabel : 'Effective Date',
+		labelWidth : 130,
 		layout : 'hbox',
 		defaults : {
-			labelWidth : 130
+			padding : '0 0 0 10'
 		},
 		items : [ {
 			xtype : 'datefield',
-			fieldLabel : 'Effective Date',
-			width : '30%',
+			width : '15%',
 			maxWidth : 250,
+			padding : '0 0 0 0',
 			value : new Date(),
 			format : Helper.getDefaultDateFormat(),
 			name : 'effectiveDate'
 		}, {
 			xtype : 'combo',
-			width : '30%',
-			maxWidth : 130,
-			margin : '0 0 0 10px',
-			name : 'effectiveDate1'
-		}
-		]
+			width : '15%',
+			maxWidth : 250,
+			// padding:'0 0 0 10',
+			valueField : 'id',
+			displayField : 'value',
+			queryMode : 'local',
+			name : ''
+		} ]
 	},
 	{
 		xtype : 'checkbox',
@@ -95,14 +99,12 @@ Ext.define('CapsPay.view.adminview.rules.changeofday.ChangeOfDayForm', {
 		xtype : 'customnumberfield',
 		fieldLabel : 'Out Time Of Day',
 		allowBlank : false,
-		anchor : '70%',
 		maxLength : 9,
 		maxWidth : 200,
 		name : 'outTimeOfDay'
 	},
 	{
 		xtype : 'fieldcontainer',
-		anchor : '100%',
 		layout : 'hbox',
 		items : [ {
 			xtype : 'customnumberfield',
@@ -110,14 +112,15 @@ Ext.define('CapsPay.view.adminview.rules.changeofday.ChangeOfDayForm', {
 			labelWidth : 130,
 			width : '30%',
 			maxLength : 9,
-			maxWidth : 250,
+			maxWidth : 200,
 			name : 'elapsedHrs'
 		}, {
 			xtype : 'combo',
 			fieldLabel : 'Condition',
-			width : '25%',
-			maxWidth : 350,
-			margin : '0 0 0 10px',
+			labelWidth : 60,
+			width : '30%',
+			maxWidth : 205,
+			margin : '0 0 0 20px',
 			valueField : 'hrsCondition',
 			displayField : 'hrsConditionDesc',
 			queryMode : 'local',
@@ -135,9 +138,9 @@ Ext.define('CapsPay.view.adminview.rules.changeofday.ChangeOfDayForm', {
 		xtype : 'combo',
 		fieldLabel : 'Process Option',
 		allowBlank : false,
-		anchor : '70%',
+//		anchor : '70%',
 		maxLength : 50,
-		maxWidth : 300,
+		maxWidth : 425,
 		valueField : 'processOption',
 		displayField : 'processOptionDesc',
 		queryMode : 'local',
@@ -161,7 +164,6 @@ Ext.define('CapsPay.view.adminview.rules.changeofday.ChangeOfDayForm', {
 		xtype : 'customnumberfield',
 		fieldLabel : 'In Time Of Day',
 		allowBlank : false,
-		anchor : '70%',
 		maxLength : 9,
 		maxWidth : 200,
 		name : 'inTimeOfDay'
@@ -170,28 +172,21 @@ Ext.define('CapsPay.view.adminview.rules.changeofday.ChangeOfDayForm', {
 		xtype : 'container',
 		layout : 'hbox',
 		padding : '5 5 0 0',
-		// anchor : '80%',
 		items : [ {
 			xtype : 'displayfield',
 			fieldLabel : 'Last updated By'
 		}, {
-			xtype : 'tbspacer',
-			width : 5
-		}, {
 			xtype : 'displayfield',
 			name : 'updateUser'
 		}, {
-			xtype : 'tbspacer',
-			width : 50
-		}, {
-			xtype : 'label',
-			text : ' @ '
-		}, {
-			xtype : 'tbspacer',
-			width : 5
+			xtype : 'displayfield',
+			labelSeparator : '',
+			margin : '0 0 0 10',
+			labelWidth : 15,
+			fieldLabel : ' @ '
 		}, {
 			xtype : 'displayfield',
-			fieldLabel : '',
+			margin : '0 0 0 10',
 			name : 'updateDatetime'
 		} ]
 	} ]

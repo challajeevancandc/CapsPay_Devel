@@ -28,6 +28,9 @@ Ext.define('CapsPay.view.adminview.rules.changeofday.ChangeOfDay', {
 	items : [ {
 		region : 'center',
 		xtype : 'customgrid',
+		// this model name property is used to add column level filter based
+		// upon model data type
+		modelName : 'CapsPay.model.rules.ChangeOfDay',
 		reference : 'changeOfDayGrid',
 		titleText : 'Change Of Day Rule',
 		columns : [ {
