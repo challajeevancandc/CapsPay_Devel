@@ -174,6 +174,7 @@ Ext.define('CapsPay.view.adminview.rules.changeofday.ChangeOfDayForm', {
 		padding : '5 5 0 0',
 		items : [ {
 			xtype : 'displayfield',
+			labelWidth : 130,
 			fieldLabel : 'Last updated By'
 		}, {
 			xtype : 'displayfield',

@@ -166,7 +166,7 @@ Ext.define('CapsPay.view.adminview.rules.changeofdayassignment.ChangeOfDayAssign
 						xtype : 'combo',
 						fieldLabel : 'Prod',
 						anchor : '30%',
-						maxWidth : 160,
+						width : 200,
 						valueField : 'prodValue',
 						displayField : 'prodValue',
 						queryMode : 'local',

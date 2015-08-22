@@ -27,6 +27,8 @@ Ext.define('CapsPay.view.adminview.rules.fringeruleassignment.FringeRuleAssignme
 	items : [ {
 		region : 'center',
 		xtype : 'customgrid',
+		//this model  name property is used to add  column level filter based upon model data type
+		modelName : 'CapsPay.model.rules.FringeRuleAssignment',
 		reference : 'fringeRuleAssignmentGrid',
 		tbar : [ {
 			xtype : 'combo',
@@ -34,6 +36,7 @@ Ext.define('CapsPay.view.adminview.rules.fringeruleassignment.FringeRuleAssignme
 			valueField : 'id',
 			displayField : 'contractName',
 			emptyText : 'Select Contract...',
+			labelSeparator : '',
 			reference : 'gridFringeRuleAssignmentContractCmb',
 			width : '50%',
 			maxWidth:450,
@@ -47,8 +50,6 @@ Ext.define('CapsPay.view.adminview.rules.fringeruleassignment.FringeRuleAssignme
 //			listeners : {
 //				select : 'onContractSelect'
 //			}
-		}, {
-			xtype:'tbseparator'
 		} ],
 		columns : [ {
 			xtype : 'rownumberer',
