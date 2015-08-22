@@ -33,6 +33,9 @@ Ext.define('CapsPay.view.adminview.rules.restviolationruleassignment.RestViolati
 							{
 								region : 'center',
 								xtype : 'customgrid',
+								// this model name property is used to add column level filter based
+								// upon model data type
+								modelName : 'CapsPay.model.rules.RestViolationRuleAssignment',
 								reference : 'restViolationRuleAssignmentGrid',
 								tbar : [
 										{
@@ -42,6 +45,7 @@ Ext.define('CapsPay.view.adminview.rules.restviolationruleassignment.RestViolati
 											displayField : 'contractName',
 											emptyText : 'Select Contract...',
 											reference : 'gridRestViolationRuleAssignContractCmb',
+											labelSeparator : '',
 											width : '50%',
 											maxWidth : 450,
 											listConfig : {
@@ -54,8 +58,6 @@ Ext.define('CapsPay.view.adminview.rules.restviolationruleassignment.RestViolati
 										// listeners : {
 										// select : 'onContractSelect'
 										// }
-										}, {
-											xtype : 'tbseparator'
 										} ],
 								columns : [ {
 									xtype : 'rownumberer',
@@ -105,73 +107,61 @@ Ext.define('CapsPay.view.adminview.rules.restviolationruleassignment.RestViolati
 								}, {
 									text : 'Union Id',
 									minWidth : 100,
-									width : 100,
 									// flex : 1,
 									dataIndex : 'unionId'
 								}, {
 									text : 'Schedule',
 									minWidth : 90,
-									width : 90,
 									// flex : 1,
 									dataIndex : 'idschedule'
 								}, {
 									text : 'Occ Code',
 									minWidth : 90,
-									width : 90,
 									// flex : 1,
 									dataIndex : 'idscheduleoccupation'
 								}, {
 									text : 'Budget',
 									minWidth : 110,
-									width : 110,
 									// flex : 1,
 									dataIndex : 'budget'
 								}, {
 									text : 'Special Rule',
-									minWidth : 110,
-									width : 110,
+									minWidth : 150,
 									// flex : 1,
 									dataIndex : 'projectSpecialRule'
 								}, {
 									text : 'Category',
 									minWidth : 100,
-									width : 100,
 									// flex : 1,
 									dataIndex : 'projectCategory'
 								}, {
 									text : 'Work Zone',
 									minWidth : 100,
-									width : 100,
 									// flex : 1,
 									dataIndex : 'workZone'
 								}, {
 									text : 'Prod',
 									minWidth : 90,
-									width : 90,
 									// flex : 1,
 									dataIndex : 'prod'
 								}, {
 									text : 'Prior Day Elapsed Hrs',
-									minWidth : 90,
-									width : 90,
+									minWidth : 130,
 									// flex : 1,
 									dataIndex : 'priorDayElapsedHrs'
 								}, {
 									text : 'Day Number',
-									minWidth : 90,
-									width : 90,
+									minWidth : 120,
 									// flex : 1,
 									dataIndex : 'dayNumber'
 								}, {
 									text : 'Day of Week',
-									minWidth : 90,
-									width : 90,
+									minWidth : 120,
 									// flex : 1,
 									dataIndex : 'dayOfWeek'
 								}, {
 									text : 'Rule Name',
 									minWidth : 200,
-									width : 200,
 									// flex : 1,
 									dataIndex : 'ruleName'
 								}, {
