@@ -53,7 +53,7 @@ Ext.define('CapsPay.model.rules.NightPremiumDetail', {
 			},
 			{
 				name : 'maxHourlyRate',
-				type : 'int'
+				type : 'float'
 			},
 			{
 				name : 'inclTravelAM',
