@@ -28,8 +28,11 @@ Ext.define('CapsPay.view.adminview.rules.fringerule.FringeRule', {
 	items : [ {
 		region : 'center',
 		xtype : 'customgrid',
+		// this model name property is used to add column level filter based
+		// upon model data type
+		modelName : 'CapsPay.model.rules.FringeRule',
 		reference : 'fringeRuleGrid',
-		titleText : 'Fringe Rule',
+		//titleText : 'Fringe Rule',
 		columns : [ {
 			xtype : 'rownumberer',
 			width : 40
