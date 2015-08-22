@@ -31,11 +31,15 @@ Ext.define('CapsPay.view.adminview.setup.contractunionscheduleoccupations.Contra
 	items : [
 			{
 				xtype : 'customgrid',
+				// this model name property is used to add column level filter based
+				// upon model data type
+				modelName : 'CapsPay.model.setup.ContractUnionScheduleOccupation',
 				reference : 'contractUnionScheduleOccupationGrid',
 				tbar : [
 						{
 							xtype : 'combo',
 							fieldLabel : 'Contract Name',
+							labelSeparator : '',
 							valueField : 'id',
 							displayField : 'contractName',
 							emptyText : 'Select Contract...',
@@ -56,6 +60,7 @@ Ext.define('CapsPay.view.adminview.setup.contractunionscheduleoccupations.Contra
 						{
 							xtype : 'combo',
 							fieldLabel : 'Union Local',
+							labelSeparator : '',
 							bind : {
 								store : '{setupContractUnionLocalList}'
 							},
@@ -74,6 +79,7 @@ Ext.define('CapsPay.view.adminview.setup.contractunionscheduleoccupations.Contra
 						{
 							xtype : 'combo',
 							fieldLabel : 'Schedule',
+							labelSeparator : '',
 							bind : {
 								store : '{setupContractUnionLocalScheduleList}'
 							},
@@ -91,15 +97,14 @@ Ext.define('CapsPay.view.adminview.setup.contractunionscheduleoccupations.Contra
 						}, {
 							xtype : 'checkbox',
 							fieldLabel : 'Is Active',
+							labelSeparator : '',
 							maxWidth : 80,
 							labelWidth : 60,
 							inputValue : 1,
 							uncheckedValue : 0,
 							checked : true,
 							name : 'isActive'
-						}, {
-							xtype : 'tbseparator'
-						} ],
+						}],
 
 				columns : [ {
 					xtype : 'rownumberer',

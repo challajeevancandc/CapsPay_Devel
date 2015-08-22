@@ -31,10 +31,14 @@ Ext.define('CapsPay.view.adminview.setup.contractunionbenefits.ContractUnionBene
 	items : [
 			{
 				xtype : 'customgrid',
+				// this model name property is used to add column level filter based
+				// upon model data type
+				modelName : 'CapsPay.model.setup.ContractUnionBenefit',
 				//titleText : 'Contract-Union-BenefitGroups',
 				
 				  tbar : [ { xtype : 'combo', 
 					  fieldLabel : 'Contract Name', 
+					  labelSeparator : '',
 					  valueField : 'id',
 					  displayField : 'contractName', 
 					  emptyText : 'Select Contract...', 
@@ -53,7 +57,8 @@ Ext.define('CapsPay.view.adminview.setup.contractunionbenefits.ContractUnionBene
 						}
 				   }, { 
 					   xtype : 'combo', 
-					   fieldLabel : 'Union Local', 
+					   fieldLabel : 'Union Local',
+					   labelSeparator : '',
 					   labelWidth:80,
 					   bind:{
 						   store:'{setupContractUnionLocals}' 
@@ -64,7 +69,7 @@ Ext.define('CapsPay.view.adminview.setup.contractunionbenefits.ContractUnionBene
 					  name : 'unionLocal', 
 					  maxWidth:250,
 					  width : '25%' 
-				},'-' ],
+				}],
 					  
 				 
 

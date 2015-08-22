@@ -16,8 +16,11 @@ Ext.define('CapsPay.view.adminview.setup.contractworklocations.ContractWorkLocat
 		align : 'stretch',
 		pack : 'start'
 	},
-	defaults : {
+	fieldDefaults :{
 		labelWidth : 100,
+		labelSeparator : ''
+	},
+	defaults : {
 		anchor : '100%',
 		maxWidth : 400
 	},
@@ -64,28 +67,21 @@ Ext.define('CapsPay.view.adminview.setup.contractworklocations.ContractWorkLocat
 		xtype : 'container',
 		layout : 'hbox',
 		padding : '5 5 0 0',
-		// anchor : '80%',
 		items : [ {
 			xtype : 'displayfield',
 			fieldLabel : 'Last updated By'
 		}, {
-			xtype : 'tbspacer',
-			width : 5
-		}, {
 			xtype : 'displayfield',
 			name : 'updateUser'
 		}, {
-			xtype : 'tbspacer',
-			width : 50
-		}, {
-			xtype : 'label',
-			text : ' @ '
-		}, {
-			xtype : 'tbspacer',
-			width : 5
+			xtype : 'displayfield',
+			labelSeparator : '',
+			margin : '0 0 0 10',
+			labelWidth : 15,
+			fieldLabel : ' @ '
 		}, {
 			xtype : 'displayfield',
-			fieldLabel : '',
+			margin : '0 0 0 10',
 			name : 'updateDatetime'
 		} ]
 	}

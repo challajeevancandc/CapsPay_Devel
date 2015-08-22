@@ -31,11 +31,15 @@ Ext.define('CapsPay.view.adminview.setup.contractunionscheduleoccupationscale.Co
 	items : [
 			{
 				xtype : 'customgrid',
+				// this model name property is used to add column level filter based
+				// upon model data type
+				modelName : 'CapsPay.model.setup.ContractUnionScheduleOccupationScale',
 				reference : 'contractUnionScheduleOccupationScaleGrid',
 				tbar : [
 						{
 							xtype : 'combo',
 							fieldLabel : 'Contract Name',
+							labelSeparator : '',
 							valueField : 'id',
 							displayField : 'contractName',
 							emptyText : 'Select Contract...',
@@ -56,6 +60,7 @@ Ext.define('CapsPay.view.adminview.setup.contractunionscheduleoccupationscale.Co
 						{
 							xtype : 'combo',
 							fieldLabel : 'Union Local',
+							labelSeparator : '',
 							bind : {
 								store : '{setupContractUnionLocalList}'
 							},
@@ -74,6 +79,7 @@ Ext.define('CapsPay.view.adminview.setup.contractunionscheduleoccupationscale.Co
 						{
 							xtype : 'combo',
 							fieldLabel : 'Schedule',
+							labelSeparator : '',
 							bind : {
 								store : '{setupContractUnionLocalScheduleList}'
 							},
@@ -91,6 +97,7 @@ Ext.define('CapsPay.view.adminview.setup.contractunionscheduleoccupationscale.Co
 						}, {
 							xtype : 'combo',
 							fieldLabel : 'Occ Code',
+							labelSeparator : '',
 							bind : {
 								store : '{setupContractUnionLocalScheduleOccCodeList}'
 							},
@@ -105,8 +112,6 @@ Ext.define('CapsPay.view.adminview.setup.contractunionscheduleoccupationscale.Co
 							listeners : {
 								select : 'onContractUnionLocalScheduleOccCodeSelect'
 							}
-						}, {
-							xtype : 'tbseparator'
 						} ],
 
 				columns : [ {

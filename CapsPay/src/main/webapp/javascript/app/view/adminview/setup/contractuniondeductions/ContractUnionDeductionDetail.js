@@ -30,12 +30,16 @@ Ext.define('CapsPay.view.adminview.setup.contractuniondeductions.ContractUnionDe
 	items : [
 			{
 				xtype : 'customgrid',
+				// this model name property is used to add column level filter based
+				// upon model data type
+				modelName : 'CapsPay.model.setup.ContractUnionDeduction',
 				reference : 'contractUnionDeductionGrid',
 				// titleText : 'Contract-Unions',
 				tbar : [
 						{
 							xtype : 'combo',
 							fieldLabel : 'Contract Name',
+							labelSeparator : '',
 							valueField : 'id',
 							displayField : 'contractName',
 							emptyText : 'Select Contract...',
@@ -57,6 +61,7 @@ Ext.define('CapsPay.view.adminview.setup.contractuniondeductions.ContractUnionDe
 						{
 							xtype : 'combo',
 							fieldLabel : 'Union Local',
+							labelSeparator : '',
 							margin : '0 10 0 10',
 							maxWidth : 180,
 							emptyText : 'Select...',
@@ -69,9 +74,7 @@ Ext.define('CapsPay.view.adminview.setup.contractuniondeductions.ContractUnionDe
 							queryMode : 'local',
 							name : 'unionLocal',
 							width : '25%'
-						}, {
-							xtype : 'tbseparator'
-						} ],
+						}],
 
 				columns : [ {
 					xtype : 'rownumberer',

@@ -27,6 +27,10 @@ Ext.define('CapsPay.view.adminview.setup.unions.UnionDetail', {
 	},
 	items : [ {
 		xtype : 'customgrid',
+		
+		// this model name property is used to add column level filter based
+		// upon model data type
+		modelName : 'CapsPay.model.setup.Union',
 		reference : 'unionGrid',
 		titleText : 'Unions',
 		// gridSearchEnabled : false,
@@ -140,8 +144,11 @@ Ext.define('CapsPay.view.adminview.setup.unions.UnionDetail', {
 			hidden : true,
 			flex : 1
 		}, {
+			xtype: 'datecolumn',
+			format:'Y-m-d' ,
+			filter : true ,
 			text : 'Update Date Time',
-			dataIndex : 'updateDateTime',
+			dataIndex : 'updateDatetime',
 			minWidth : 100,
 			hidden : true,
 			flex : 1

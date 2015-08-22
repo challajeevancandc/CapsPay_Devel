@@ -15,9 +15,12 @@ Ext.define('CapsPay.view.adminview.security.roles.RoleForm', {
 	},
 	defaults : {
 		xtype : 'customtextfield',
-		labelWidth : 120,
 		anchor : '100%',
 		maxWidth : 700
+	},
+	fieldDefaults :{
+		labelWidth : 120,
+		labelSeparator : ''
 	},
 	items : [
 	/* hidden field is used to save the form */
@@ -52,23 +55,17 @@ Ext.define('CapsPay.view.adminview.security.roles.RoleForm', {
 			xtype : 'displayfield',
 			fieldLabel : 'Last updated By'
 		}, {
-			xtype : 'tbspacer',
-			width : 5
-		}, {
 			xtype : 'displayfield',
 			name : 'updateUser'
 		}, {
-			xtype : 'tbspacer',
-			width : 50
-		}, {
-			xtype : 'label',
-			text : ' @ '
-		}, {
-			xtype : 'tbspacer',
-			width : 5
+			xtype : 'displayfield',
+			labelSeparator : '',
+			margin : '0 0 0 10',
+			labelWidth : 15,
+			fieldLabel : ' @ '
 		}, {
 			xtype : 'displayfield',
-			fieldLabel : '',
+			margin : '0 0 0 10',
 			name : 'updateDatetime'
 		} ]
 	} ]

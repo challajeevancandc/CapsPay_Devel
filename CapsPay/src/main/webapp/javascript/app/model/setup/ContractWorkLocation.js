@@ -4,7 +4,7 @@
  * @author kshahu
  */
 
-Ext.define('CapsPay.model.setup.Contracts', {
+Ext.define('CapsPay.model.setup.ContractWorkLocation', {
 	extend : 'Ext.data.Model',
 	fields : [
 			{

@@ -15,8 +15,8 @@ Ext.define('CapsPay.view.adminview.setup.feetype.FeeTypeForm', {
 		align : 'stretch',
 		pack : 'start'
 	},
-	defaults : {
-		labelWidth : 130
+	fieldDefaults :{
+		labelSeparator : ''
 	},
 	items : [
 	/* hidden field is used to save the form */
@@ -571,25 +571,25 @@ Ext.define('CapsPay.view.adminview.setup.feetype.FeeTypeForm', {
 		},
 	},
 	{
-		xtype : 'fieldcontainer',
+		xtype : 'container',
 		layout : 'hbox',
-		anchor : '80%',
+		padding : '5 5 0 0',
 		items : [ {
 			xtype : 'displayfield',
-			fieldLabel : 'Last updated By',
-			name : 'updateUser'
-		}, {
-			xtype : 'tbspacer',
-			width : '2%'
-		}, {
-			xtype : 'label',
-			text : ' @ '
-		}, {
-			xtype : 'tbspacer',
-			width : '2%'
+			labelWidth : 170,
+			fieldLabel : 'Last updated By'
 		}, {
 			xtype : 'displayfield',
-			fieldLabel : '',
+			name : 'updateUser'
+		}, {
+			xtype : 'displayfield',
+			labelSeparator : '',
+			margin : '0 0 0 10',
+			labelWidth : 15,
+			fieldLabel : ' @ '
+		}, {
+			xtype : 'displayfield',
+			margin : '0 0 0 10',
 			name : 'updateDatetime'
 		} ]
 	} ]

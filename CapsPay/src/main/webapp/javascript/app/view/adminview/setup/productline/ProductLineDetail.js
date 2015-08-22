@@ -27,6 +27,9 @@ Ext.define('CapsPay.view.adminview.setup.productline.ProductLineDetail', {
 	items : [ {
 		region : 'center',
 		xtype : 'customgrid',
+		// this model name property is used to add column level filter based
+		// upon model data type
+		modelName : 'CapsPay.model.setup.ProductLine',
 		reference : 'productLineGrid',
 		titleText : 'Product Line',
 		columns : [ {
@@ -71,7 +74,7 @@ Ext.define('CapsPay.view.adminview.setup.productline.ProductLineDetail', {
 			hidden : true,
 			flex : 1,
 			renderer : Ext.util.Format.dateRenderer('Y-m-d'),
-			dataIndex : 'updateDateTime'
+			dataIndex : 'updateDatetime'
 		}, {
 			text : 'Update Count',
 			minWidth : 130,

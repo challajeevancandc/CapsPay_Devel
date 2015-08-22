@@ -28,6 +28,9 @@ Ext.define('CapsPay.view.adminview.security.roles.RoleDetail', {
 	},
 	items : [ {
 		xtype : 'customgrid',
+		// this model name property is used to add column level filter based
+		// upon model data type
+		modelName : 'CapsPay.model.security.Role',
 		region : 'center',
 		reference : 'roleDetailGrid',
 		columns : [ {

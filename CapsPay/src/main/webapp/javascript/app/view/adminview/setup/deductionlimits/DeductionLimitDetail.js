@@ -32,6 +32,9 @@ Ext.define('CapsPay.view.adminview.setup.deductionlimits.DeductionLimitDetail',
 					items : [ {
 						region : 'center',
 						xtype : 'customgrid',
+						// this model name property is used to add column level filter based
+						// upon model data type
+						modelName : 'CapsPay.model.setup.DeductionLimit',
 						reference : 'deductionLimitGrid',
 						titleText : 'Deduction Limits',
 						columns : [ {
@@ -85,7 +88,7 @@ Ext.define('CapsPay.view.adminview.setup.deductionlimits.DeductionLimitDetail',
 							minWidth : 130,
 							hidden : true,
 							// flex : 1,
-							dataIndex : 'updateDateTime'
+							dataIndex : 'updateDatetime'
 						}, {
 							text : 'Update Count',
 							minWidth : 130,

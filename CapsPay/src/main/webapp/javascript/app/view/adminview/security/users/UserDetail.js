@@ -28,17 +28,19 @@ Ext.define('CapsPay.view.adminview.security.users.UserDetail', {
 	},
 	items : [ {
 		xtype : 'customgrid',
+		// this model name property is used to add column level filter based
+		// upon model data type
+		modelName : 'CapsPay.model.security.User',
 		tbar : [ {
 			xtype : 'checkbox',
 			fieldLabel : 'Show Client Users Only',
+			labelSeparator : '',
 			inputValue : 1,
 			uncheckedValue : 0,
 			width : '60%',
 			labelWidth : 150,
 			maxWidth : 180
-		}, {
-			xtype : 'tbseparator'
-		} ],
+		}],
 		region : 'center',
 		reference : 'userDetailGrid',
 		columns : [ {

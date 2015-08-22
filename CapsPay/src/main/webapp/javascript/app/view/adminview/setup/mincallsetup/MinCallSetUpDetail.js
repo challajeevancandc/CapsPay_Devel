@@ -27,11 +27,15 @@ Ext.define('CapsPay.view.adminview.setup.mincallsetup.MinCallSetUpDetail', {
 	},
 	items : [ {
 		xtype : 'customgrid',
+		// this model name property is used to add column level filter based
+		// upon model data type
+		modelName : 'CapsPay.model.setup.MinCallSetUp',
 		reference : 'minCallSetUpGrid',
 		//titleText : 'Contract-Unions',
 		tbar : [ {
 			xtype : 'combo',
 			fieldLabel : 'Contract Name',
+			labelSeparator : '',
 			valueField : 'id',
 			displayField : 'contractName',
 			emptyText : 'Select Contract...',
@@ -49,9 +53,7 @@ Ext.define('CapsPay.view.adminview.setup.mincallsetup.MinCallSetUpDetail', {
 				select : 'onContractSelect'
 			}
 
-		}, {
-			xtype : 'tbseparator'
-		} ],
+		}],
 
 		// gridSearchEnabled : false,
 		columns : [ {

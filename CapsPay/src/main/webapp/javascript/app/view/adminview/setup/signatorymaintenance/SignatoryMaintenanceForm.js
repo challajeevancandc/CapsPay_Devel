@@ -156,7 +156,7 @@ Ext.define('CapsPay.view.adminview.setup.signatorymaintenance.SignatoryMaintenan
 		}, {
 			xtype : 'numberfield',
 			fieldLabel : 'Fax',
-			maxWidth : 120,
+			maxWidth : 130,
 			labelWidth : 40,
 			margin : '0 0 0 10',
 			hideTrigger : true,

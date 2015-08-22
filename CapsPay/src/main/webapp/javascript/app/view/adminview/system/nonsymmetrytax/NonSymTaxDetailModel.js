@@ -10,7 +10,7 @@ Ext.define('CapsPay.view.adminview.system.nonsymmetrytax.NonSymTaxDetailModel', 
 	stores:{
 		systemNonSymTax:{
 			 model:'CapsPay.model.system.NonSymTax',
-			 autoLoad: true,
+			 autoLoad: false,
 			 proxy: {
 		            type: 'ajax',
 		            url:'',

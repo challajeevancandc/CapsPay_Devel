@@ -13,6 +13,9 @@ Ext.define('CapsPay.view.adminview.setup.contractunionschedules.ContractUnionSch
 	isDuplicateBtn : false,
 	autoScroll : true,
 	bodyPadding : 10,
+	fieldDefaults :{
+		labelSeparator : ''
+	},
 	defaults : {
 		xtype : 'customtextfield',
 		layout : 'anchor'// ,
@@ -718,28 +721,22 @@ Ext.define('CapsPay.view.adminview.setup.contractunionschedules.ContractUnionSch
 				xtype : 'container',
 				layout : 'hbox',
 				padding : '5 5 0 0',
-				// anchor : '80%',
 				items : [ {
 					xtype : 'displayfield',
+					labelWidth : 180,
 					fieldLabel : 'Last updated By'
-				}, {
-					xtype : 'tbspacer',
-					width : 5
 				}, {
 					xtype : 'displayfield',
 					name : 'updateUser'
 				}, {
-					xtype : 'tbspacer',
-					width : 50
-				}, {
-					xtype : 'label',
-					text : ' @ '
-				}, {
-					xtype : 'tbspacer',
-					width : 5
+					xtype : 'displayfield',
+					labelSeparator : '',
+					margin : '0 0 0 10',
+					labelWidth : 15,
+					fieldLabel : ' @ '
 				}, {
 					xtype : 'displayfield',
-					fieldLabel : '',
+					margin : '0 0 0 10',
 					name : 'updateDatetime'
 				} ]
 			} ]

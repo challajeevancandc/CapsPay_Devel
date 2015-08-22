@@ -27,6 +27,9 @@ Ext.define('CapsPay.view.adminview.setup.wccode.WcCodeDetail', {
 	items : [ {
 		region : 'center',
 		xtype : 'customgrid',
+		// this model name property is used to add column level filter based
+		// upon model data type
+		modelName : 'CapsPay.model.setup.WcCode',
 		reference : 'wcCodeGrid',
 		titleText : 'W/C Code Details',
 		columns : [ {

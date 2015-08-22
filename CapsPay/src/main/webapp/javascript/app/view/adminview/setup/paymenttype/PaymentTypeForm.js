@@ -203,7 +203,7 @@ Ext.define('CapsPay.view.adminview.setup.paymenttype.PaymentTypeForm', {
 			labelWidth : 120,
 			margin : '0 0 0 10',
 			width : '25%',
-			maxWidth : 150,
+			maxWidth : 145,
 			name : 'isVacation'
 		}, {
 			xtype : 'checkbox',
@@ -211,7 +211,7 @@ Ext.define('CapsPay.view.adminview.setup.paymenttype.PaymentTypeForm', {
 			labelWidth : 90,
 			margin : '0 0 0 10',
 			width : '25%',
-			maxWidth : 150,
+			maxWidth : 155,
 			name : 'isTaxable'
 		}, {
 			xtype : 'checkbox',
@@ -250,7 +250,7 @@ Ext.define('CapsPay.view.adminview.setup.paymenttype.PaymentTypeForm', {
 			labelWidth : 120,
 			margin : '0 0 0 10',
 			width : '25%',
-			maxWidth : 150,
+			maxWidth : 145,
 			name : 'isHoliday'
 		}, {
 			xtype : 'checkbox',
@@ -258,7 +258,7 @@ Ext.define('CapsPay.view.adminview.setup.paymenttype.PaymentTypeForm', {
 			labelWidth : 90,
 			margin : '0 0 0 10',
 			width : '25%',
-			maxWidth : 150,
+			maxWidth : 155,
 			name : 'isFringeable'
 		}, {
 			xtype : 'checkbox',
@@ -297,7 +297,7 @@ Ext.define('CapsPay.view.adminview.setup.paymenttype.PaymentTypeForm', {
 			labelWidth : 120,
 			margin : '0 0 0 10',
 			width : '25%',
-			maxWidth : 150,
+			maxWidth : 145,
 			name : 'isMisc'
 		}, {
 			xtype : 'checkbox',
@@ -305,7 +305,7 @@ Ext.define('CapsPay.view.adminview.setup.paymenttype.PaymentTypeForm', {
 			labelWidth : 90,
 			margin : '0 0 0 10',
 			width : '25%',
-			maxWidth : 150,
+			maxWidth : 155,
 			name : 'isFeesable'
 		}, {
 			xtype : 'checkbox',
@@ -344,7 +344,7 @@ Ext.define('CapsPay.view.adminview.setup.paymenttype.PaymentTypeForm', {
 			labelWidth : 120,
 			margin : '0 0 0 10',
 			width : '25%',
-			maxWidth : 150,
+			maxWidth : 145,
 			name : 'isShowHours'
 		}, {
 			xtype : 'checkbox',
@@ -352,7 +352,7 @@ Ext.define('CapsPay.view.adminview.setup.paymenttype.PaymentTypeForm', {
 			labelWidth : 90,
 			margin : '0 0 0 10',
 			width : '25%',
-			maxWidth : 150,
+			maxWidth : 155,
 			name : 'isShowLocation'
 		}, {
 			xtype : 'checkbox',
@@ -364,7 +364,7 @@ Ext.define('CapsPay.view.adminview.setup.paymenttype.PaymentTypeForm', {
 		} ]
 	}, {
 		xtype : 'tbspacer',
-		height : 20,
+		height : 10,
 		anchor : '100%'
 	}, {
 		xtype : 'container',

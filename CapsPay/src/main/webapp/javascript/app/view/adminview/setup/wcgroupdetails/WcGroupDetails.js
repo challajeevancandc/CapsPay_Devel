@@ -28,10 +28,14 @@ Ext.define('CapsPay.view.adminview.setup.wcgroupdetails.WcGroupDetails', {
 	items : [ {
 		region : 'center',
 		xtype : 'customgrid',
+		// this model name property is used to add column level filter based
+		// upon model data type
+		modelName : 'CapsPay.model.setup.WcGroupDetail',
 		reference : 'wcGroupDetailsGrid',
 		tbar : [ {
 			xtype : 'combo',
 			fieldLabel : 'W/C Group',
+			labelSeparator : '',
 			valueField : 'wcGroup',
 			displayField : 'wcGroupDesc',
 			name:'wcGroup',
@@ -55,6 +59,7 @@ Ext.define('CapsPay.view.adminview.setup.wcgroupdetails.WcGroupDetails', {
 		}, {
 			xtype : 'combo',
 			fieldLabel : 'State',
+			labelSeparator : '',
 			valueField : 'state',
 			displayField : 'name',
 			name:'state',
@@ -74,9 +79,7 @@ Ext.define('CapsPay.view.adminview.setup.wcgroupdetails.WcGroupDetails', {
 //			listeners : {
 //				select : 'onWcGroupStateSelect'
 //			}
-		}, {
-			xtype : 'tbseparator'
-		} ],
+		}],
 		columns : [ {
 			xtype : 'rownumberer',
 			width : 40
@@ -140,7 +143,7 @@ Ext.define('CapsPay.view.adminview.setup.wcgroupdetails.WcGroupDetails', {
 			hidden : true,
 			flex : 1,
 			renderer : Ext.util.Format.dateRenderer('Y-m-d'),
-			dataIndex : 'updateDateTime'
+			dataIndex : 'updateDatetime'
 		}, {
 			text : 'Update Count',
 			minWidth : 130,

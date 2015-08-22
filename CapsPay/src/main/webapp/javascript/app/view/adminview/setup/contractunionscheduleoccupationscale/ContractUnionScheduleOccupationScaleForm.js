@@ -18,6 +18,10 @@ Ext.define('CapsPay.view.adminview.setup.contractunionscheduleoccupationscale.Co
 						xtype : 'customtextfield',
 						layout : 'anchor'
 					},
+					fieldDefaults :{
+						labelWidth:150,
+						labelSeparator : ''
+					},
 					items : [
 					/* hidden field is used to save/update/delete the form */
 					{
@@ -180,23 +184,17 @@ Ext.define('CapsPay.view.adminview.setup.contractunionscheduleoccupationscale.Co
 							xtype : 'displayfield',
 							fieldLabel : 'Last updated By'
 						}, {
-							xtype : 'tbspacer',
-							width : 5
-						}, {
 							xtype : 'displayfield',
 							name : 'updateUser'
 						}, {
-							xtype : 'tbspacer',
-							width : 50
-						}, {
-							xtype : 'label',
-							text : ' @ '
-						}, {
-							xtype : 'tbspacer',
-							width : 5
+							xtype : 'displayfield',
+							labelSeparator : '',
+							margin : '0 0 0 10',
+							labelWidth : 15,
+							fieldLabel : ' @ '
 						}, {
 							xtype : 'displayfield',
-							fieldLabel : '',
+							margin : '0 0 0 10',
 							name : 'updateDatetime'
 						} ]
 					} ]

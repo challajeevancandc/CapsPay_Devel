@@ -29,6 +29,9 @@ Ext.define('CapsPay.view.adminview.setup.deductiontypes.DeductionTypeDetail', {
 	items : [ {
 		region : 'center',
 		xtype : 'customgrid',
+		// this model name property is used to add column level filter based
+		// upon model data type
+		modelName : 'CapsPay.model.setup.DeductionType',
 		//enablePaging:{storeName : '{setupDeductionTypeList}'},
 		titleText : 'Deduction Types',
 		reference : 'deductionTypeGrid',

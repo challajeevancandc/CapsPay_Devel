@@ -39,6 +39,7 @@ Ext.define('CapsPay.view.adminview.client.clientfringemapping.ClientFringeMappin
 										{
 											xtype : 'combo',
 											fieldLabel : 'Fringe Rule',
+											labelSeparator : '',
 											valueField : 'id',
 											displayField : 'fringeRuleName',
 											emptyText : 'Select Fringe...',
@@ -55,7 +56,7 @@ Ext.define('CapsPay.view.adminview.client.clientfringemapping.ClientFringeMappin
 											listeners : {
 												select : 'onFringeRuleSelect'
 											}
-										}, '-' ],
+										}],
 								columns : [ {
 									xtype : 'rownumberer'
 								}, {

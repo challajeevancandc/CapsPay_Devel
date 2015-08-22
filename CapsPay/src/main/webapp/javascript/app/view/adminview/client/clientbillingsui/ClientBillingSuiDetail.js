@@ -35,6 +35,7 @@ Ext.define('CapsPay.view.adminview.client.clientbillingsui.ClientBillingSuiDetai
 		tbar : [ {
 			xtype : 'combo',
 			fieldLabel : 'Year',
+			labelSeparator : '',
 			valueField : 'year',
 			displayField : 'year',
 			emptyText : 'Select year...',
@@ -52,9 +53,7 @@ Ext.define('CapsPay.view.adminview.client.clientbillingsui.ClientBillingSuiDetai
 				select : 'onYearSelect'
 			}
 
-		}, {
-			xtype : 'tbseparator'
-		} ],
+		}],
 		columns : [ {
 			xtype : 'rownumberer'
 		}, {

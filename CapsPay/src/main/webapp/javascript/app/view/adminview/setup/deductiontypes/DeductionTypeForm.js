@@ -15,8 +15,9 @@ Ext.define('CapsPay.view.adminview.setup.deductiontypes.DeductionTypeForm', {
 		align : 'stretch',
 		pack : 'start'
 	},
-	defaults : {
-		labelWidth : 130
+	fieldDefaults :{
+		labelWidth : 130,
+		labelSeparator : ''
 	},
 	items : [
 	/* hidden field is used to save the form */
@@ -132,7 +133,7 @@ Ext.define('CapsPay.view.adminview.setup.deductiontypes.DeductionTypeForm', {
 			xtype : 'container',
 			layout:'vbox',
 			defaults : {
-				labelWidth : 150,
+				labelWidth : 145,
 				maxLength : 16,
 				maxValue : 99999999,
 				decimalPrecision : 2,
@@ -165,16 +166,16 @@ Ext.define('CapsPay.view.adminview.setup.deductiontypes.DeductionTypeForm', {
 				maxWidth : 300,
 				name : 'capLifetimeAmt'
 			},
-			{
-				xtype:'tbspacer',
-				height:20
-			},
+//			{
+//				xtype:'tbspacer',
+//				height:20
+//			},
 			{
 				xtype : 'fieldcontainer',
 				layout : 'hbox',
 				anchor : '100%',
 				defaults : {
-					labelWidth : 110,
+					labelWidth : 145,
 					inputValue : 1,
 					uncheckedValue : 0
 				},
@@ -182,7 +183,7 @@ Ext.define('CapsPay.view.adminview.setup.deductiontypes.DeductionTypeForm', {
 					xtype : 'checkbox',
 					fieldLabel : 'Union Deduction',
 					width : '50%',
-					maxWidth : 160,
+					maxWidth : 170,
 					reference : 'cbIsUnionDeduction',
 					name : 'isUnionDeduction'
 				}, {
@@ -199,7 +200,7 @@ Ext.define('CapsPay.view.adminview.setup.deductiontypes.DeductionTypeForm', {
 				layout : 'hbox',
 				anchor : '100%',
 				defaults : {
-					labelWidth : 110,
+					labelWidth : 145,
 					inputValue : 1,
 					uncheckedValue : 0
 				},
@@ -207,7 +208,7 @@ Ext.define('CapsPay.view.adminview.setup.deductiontypes.DeductionTypeForm', {
 					xtype : 'checkbox',
 					fieldLabel : 'Billable Deduction',
 					width : '50%',
-					maxWidth : 160,
+					maxWidth : 170,
 					name : 'isBillableDeduction'
 				}, {
 					xtype : 'checkbox',
@@ -226,7 +227,7 @@ Ext.define('CapsPay.view.adminview.setup.deductiontypes.DeductionTypeForm', {
 				layout : 'hbox',
 				anchor : '100%',
 				defaults : {
-					labelWidth : 110,
+					labelWidth : 145,
 					inputValue : 1,
 					uncheckedValue : 0
 				},
@@ -234,7 +235,7 @@ Ext.define('CapsPay.view.adminview.setup.deductiontypes.DeductionTypeForm', {
 					xtype : 'checkbox',
 					fieldLabel : 'Allow for TC',
 					width : '50%',
-					maxWidth : 160,
+					maxWidth : 170,
 					bind : {
 						disabled : '{cbIsUnionDeduction.checked}'
 					},
@@ -244,28 +245,27 @@ Ext.define('CapsPay.view.adminview.setup.deductiontypes.DeductionTypeForm', {
 		} ]
 	}, {
 		xtype : 'tbspacer',
-		height : 20,
+		height : 10,
 		anchor : '100%'
 	}, {
-		xtype : 'fieldcontainer',
+		xtype : 'container',
 		layout : 'hbox',
-		anchor : '80%',
+		padding : '5 5 0 0',
 		items : [ {
 			xtype : 'displayfield',
-			fieldLabel : 'Last updated By',
-			name : 'updateUser'
-		}, {
-			xtype : 'tbspacer',
-			width : '2%'
-		}, {
-			xtype : 'label',
-			text : ' @ '
-		}, {
-			xtype : 'tbspacer',
-			width : '2%'
+			fieldLabel : 'Last updated By'
 		}, {
 			xtype : 'displayfield',
-			fieldLabel : '',
+			name : 'updateUser'
+		}, {
+			xtype : 'displayfield',
+			labelSeparator : '',
+			margin : '0 0 0 10',
+			labelWidth : 15,
+			fieldLabel : ' @ '
+		}, {
+			xtype : 'displayfield',
+			margin : '0 0 0 10',
 			name : 'updateDatetime'
 		} ]
 	} ]

@@ -27,6 +27,9 @@ Ext.define('CapsPay.view.adminview.setup.costgroup.CostGroupDetail', {
 	items : [ {
 		region : 'center',
 		xtype : 'customgrid',
+		// this model name property is used to add column level filter based
+		// upon model data type
+		modelName : 'CapsPay.model.setup.CostGroup',
 		reference : 'costGroupGrid',
 		titleText : 'Cost Group',
 	    enablePaging:{storeName : '{setupCostGroupList}'},
@@ -67,7 +70,7 @@ Ext.define('CapsPay.view.adminview.setup.costgroup.CostGroupDetail', {
 			hidden : true,
 			flex : 1,
 			renderer : Ext.util.Format.dateRenderer('Y-m-d'),
-			dataIndex : 'updateDateTime'
+			dataIndex : 'updateDatetime'
 		}, {
 			text : 'Update Count',
 			minWidth : 130,

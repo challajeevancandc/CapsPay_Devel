@@ -38,6 +38,9 @@ Ext.define('CapsPay.view.adminview.setup.costgroupdetails.CostGroupDetails', {
 			defaults : {
 				labelWidth : 100
 			},
+			fieldDefaults :{
+				labelSeparator : ''
+			},
 			items : [ {
 				xtype : 'combo',
 				valueField : 'costGroup',
@@ -85,12 +88,14 @@ Ext.define('CapsPay.view.adminview.setup.costgroupdetails.CostGroupDetails', {
 		{
 			xtype : 'displayfield',
 			name : 'description',
+			labelSeparator : '',
 			reference : 'descriptionDspField',
 			width : '100%',
 			fieldLabel : 'Description'
 		}, {
 			xtype : 'displayfield',
 			name : 'accountType',
+			labelSeparator : '',
 			reference : 'accountTypeDspField',
 			width : '100%',
 			fieldLabel : 'Account Type'

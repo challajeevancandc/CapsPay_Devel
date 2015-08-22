@@ -33,6 +33,9 @@ Ext.define('CapsPay.view.adminview.setup.futacreditreduction.FutaCreditReduction
 			{
 				region : 'center',
 				xtype : 'customgrid',
+				// this model name property is used to add column level filter based
+				// upon model data type
+				modelName : 'CapsPay.model.setup.FutaCreditReduction',
 				titleText : 'FUTA Credit Reduction',
 				reference : 'futaCreditReductionGrid',
 				columns : [
@@ -81,7 +84,7 @@ Ext.define('CapsPay.view.adminview.setup.futacreditreduction.FutaCreditReduction
 							minWidth : 130,
 							hidden : true,
 							// flex : 1,
-							dataIndex : 'updateDateTime'
+							dataIndex : 'updateDatetime'
 						}, {
 							text : 'Update Count',
 							minWidth : 130,

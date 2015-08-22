@@ -13,9 +13,12 @@ Ext.define('CapsPay.view.adminview.security.users.UserForm', {
 	layout : {
 		type : 'anchor'
 	},
+	fieldDefaults :{
+		labelWidth : 120,
+		labelSeparator : ''
+	},
 	defaults : {
 		xtype : 'customtextfield',
-		labelWidth : 120,
 		anchor : '100%',
 		maxWidth : 800
 	},
@@ -52,7 +55,7 @@ Ext.define('CapsPay.view.adminview.security.users.UserForm', {
 	}, {
 		fieldLabel : 'Email',
 		allowBlank : false,
-		maxWidth : 600,
+		maxWidth : 588,
 		maxLength : 100,
 		name : 'email'
 	}, {
@@ -172,23 +175,17 @@ Ext.define('CapsPay.view.adminview.security.users.UserForm', {
 			xtype : 'displayfield',
 			fieldLabel : 'Last updated By'
 		}, {
-			xtype : 'tbspacer',
-			width : 5
-		}, {
 			xtype : 'displayfield',
 			name : 'updateUser'
 		}, {
-			xtype : 'tbspacer',
-			width : 50
-		}, {
-			xtype : 'label',
-			text : ' @ '
-		}, {
-			xtype : 'tbspacer',
-			width : 5
+			xtype : 'displayfield',
+			labelSeparator : '',
+			margin : '0 0 0 10',
+			labelWidth : 15,
+			fieldLabel : ' @ '
 		}, {
 			xtype : 'displayfield',
-			fieldLabel : '',
+			margin : '0 0 0 10',
 			name : 'updateDatetime'
 		} ]
 	} ]

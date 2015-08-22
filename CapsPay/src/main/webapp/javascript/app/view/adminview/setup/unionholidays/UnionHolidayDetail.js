@@ -27,12 +27,16 @@ Ext.define('CapsPay.view.adminview.setup.unionholidays.UnionHolidayDetail', {
 	items : [ {
 		region : 'center',
 		xtype : 'customgrid',
+		// this model name property is used to add column level filter based
+		// upon model data type
+		modelName : 'CapsPay.model.setup.UnionHoliday',
 		reference : 'unionHolidayGrid',
 		//titleText : 'Union Holidays',
 
 		tbar : [ {
 			xtype : 'combo',
 			fieldLabel : 'Contract Name',
+			labelSeparator : '',
 			valueField : 'id',
 			maxWidth : 450,
 			displayField : 'contractName',
@@ -52,6 +56,7 @@ Ext.define('CapsPay.view.adminview.setup.unionholidays.UnionHolidayDetail', {
 		}, {
 			xtype : 'combo',
 			fieldLabel : 'Union  Local',
+			labelSeparator : '',
 			maxWidth : 250,
 			bind : {
 				store : '{setupContractUnionLocals}'
@@ -61,8 +66,6 @@ Ext.define('CapsPay.view.adminview.setup.unionholidays.UnionHolidayDetail', {
 			queryMode : 'local',
 			name : 'unionLocal',
 			width : '25%'
-		},{
-			xtype:'tbseparator'
 		} ],
 
 		columns : [ {
@@ -108,7 +111,7 @@ Ext.define('CapsPay.view.adminview.setup.unionholidays.UnionHolidayDetail', {
 			minWidth : 130,
 			hidden : true,
 			flex : 1,
-			dataIndex : 'updateDateTime'
+			dataIndex : 'updateDatetime'
 		}, {
 			text : 'Update User',
 			minWidth : 130,

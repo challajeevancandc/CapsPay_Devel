@@ -32,6 +32,9 @@ Ext.define('CapsPay.view.adminview.setup.clientbillingpool.ClientBillingPoolDeta
 	items : [ {
 		region : 'center',
 		xtype : 'customgrid',
+		// this model name property is used to add column level filter based
+		// upon model data type
+		modelName : 'CapsPay.model.setup.ClientBillingPool',
 		reference : 'clientBillingPoolGrid',
 		titleText : 'Client Billing Pool',
 		columns : [ {
@@ -76,7 +79,7 @@ Ext.define('CapsPay.view.adminview.setup.clientbillingpool.ClientBillingPoolDeta
 			minWidth : 130,
 			hidden : true,
 			flex : 1,
-			dataIndex : 'updateDateTime'
+			dataIndex : 'updateDatetime'
 		}, {
 			text : 'Update User',
 			minWidth : 130,

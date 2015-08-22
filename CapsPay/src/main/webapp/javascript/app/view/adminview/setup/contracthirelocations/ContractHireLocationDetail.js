@@ -30,12 +30,16 @@ Ext.define('CapsPay.view.adminview.setup.contracthirelocations.ContractHireLocat
 	items : [ {
 		region : 'center',
 		xtype : 'customgrid',
+		// this model name property is used to add column level filter based
+		// upon model data type
+//		modelName : 'CapsPay.model.setup.ContractHireLocation',
 		reference : 'contractHireLocationGrid',
 		//titleText : 'Contract Hire Locations',
 		autoScroll : true,
 		tbar : [ {
 			xtype : 'combo',
 			fieldLabel : 'Contract Name',
+			labelSeparator : '',
 			valueField : 'id',
 			displayField : 'contractName',
 			emptyText : 'Select Contract...',
@@ -53,9 +57,6 @@ Ext.define('CapsPay.view.adminview.setup.contracthirelocations.ContractHireLocat
 				select : 'onContractSelect'
 			}
 
-		},
-		{
-			xtype:'tbseparator'
 		}],
 		columns : [ {
 			xtype : 'rownumberer',

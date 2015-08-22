@@ -15,8 +15,9 @@ Ext.define('CapsPay.view.adminview.setup.overheadtype.OverHeadTypeForm', {
 		align : 'stretch',
 		pack : 'start'
 	},
-	defaults : {
-		labelWidth : 100
+	fieldDefaults :{
+		labelWidth : 100,
+		labelSeparator : ''
 	},
 	items : [
 	/* hidden field is used to save the form */
@@ -54,28 +55,21 @@ Ext.define('CapsPay.view.adminview.setup.overheadtype.OverHeadTypeForm', {
 		xtype : 'container',
 		layout : 'hbox',
 		padding : '5 5 0 0',
-		// anchor : '80%',
 		items : [ {
 			xtype : 'displayfield',
 			fieldLabel : 'Last updated By'
 		}, {
-			xtype : 'tbspacer',
-			width : 5
-		}, {
 			xtype : 'displayfield',
 			name : 'updateUser'
 		}, {
-			xtype : 'tbspacer',
-			width : 50
-		}, {
-			xtype : 'label',
-			text : ' @ '
-		}, {
-			xtype : 'tbspacer',
-			width : 5
+			xtype : 'displayfield',
+			labelSeparator : '',
+			margin : '0 0 0 10',
+			labelWidth : 15,
+			fieldLabel : ' @ '
 		}, {
 			xtype : 'displayfield',
-			fieldLabel : '',
+			margin : '0 0 0 10',
 			name : 'updateDatetime'
 		} ]
 	} ]

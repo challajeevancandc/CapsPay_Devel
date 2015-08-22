@@ -12,7 +12,7 @@ Ext.define('CapsPay.view.adminview.client.clientbillingcontact.ClientBillingCont
 					stores : {
 						clientBillingContactList : {
 							model : 'CapsPay.model.client.ClientBillingContact',
-							autoLoad : true,
+							autoLoad : false,
 							proxy : {
 								type : 'ajax',
 								url : '',
