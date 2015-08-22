@@ -14,17 +14,23 @@ Ext.define('CapsPay.view.adminview.eor.eormaintenance.EorMaintenanceForm', {
 	layout : {
 		type : 'column'
 	},
+	fieldDefaults : {
+		labelSeparator : ''
+	},
 	items : [ {
-		// columnWidth : 0.6,
-		width : 600,
+		columnWidth : 0.6,
+		maxWidth : 600,
 		xtype : 'form',
 		layout : 'anchor',
 		border : false,
 		defaults : {
 			xtype : 'customtextfield',
 			labelWidth : 130,
-			maxWidth : 500,
-			width : '100%'
+			//maxWidth : 500,
+			anchor : '100%'
+		},
+		fieldDefaults : {
+			anchor : '100%'
 		},
 		items : [
 		/*
@@ -46,7 +52,7 @@ Ext.define('CapsPay.view.adminview.eor.eormaintenance.EorMaintenanceForm', {
 			xtype : 'fieldcontainer',
 			layout : {
 				type : 'hbox',
-				align : 'stretch',
+				//align : 'stretch',
 				pack : 'start'
 			},
 			defaultType : 'customtextfield',
@@ -55,42 +61,52 @@ Ext.define('CapsPay.view.adminview.eor.eormaintenance.EorMaintenanceForm', {
 				name : 'corpCode',
 				maxLength : 8,
 				labelWidth : 130,
+				maxWidth : 220,
 				allowBlank : false,
 				flex : 1
 			}, {
 				fieldLabel : 'MasterTax Code',
 				xtype : 'customtextfield',
 				name : 'MasterTaxCode',
-				margin : '0 0 0 5',
+				margin : '0 0 0 10',
 				allowBlank : false,
+				maxWidth : 250,
+				labelWidth : 110,
 				maxLength : 8,
+				name : 'masterTaxCode',
 				flex : 1
 			} ]
 		}, {
 			fieldLabel : 'Corp Name',
 			maxLength : 45,
 			allowBlank : false,
+			maxWidth : 480,
 			name : 'corpName'
 		}, {
 			fieldLabel : 'DBA Name',
 			maxLength : 45,
+			maxWidth : 480,
 			name : 'dbaName'
 		}, {
 			fieldLabel : 'Fed Id',
 			allowBlank : false,
 			maxLength : 10,
+			maxWidth : 250,
 			name : 'fedId'
 		}, {
 			fieldLabel : 'Address 1',
 			maxLength : 45,
+			maxWidth : 480,
 			name : 'address1'
 		}, {
 			fieldLabel : 'Address 2',
 			maxLength : 45,
+			maxWidth : 480,
 			name : 'address2'
 		}, {
 			fieldLabel : 'City',
 			maxLength : 45,
+			maxWidth : 480,
 			name : 'city'
 		}, {
 			xtype : 'combo',
@@ -101,13 +117,14 @@ Ext.define('CapsPay.view.adminview.eor.eormaintenance.EorMaintenanceForm', {
 			bind : {
 				store : '{stateList}'
 			},
-			maxWidth : 400,
+			maxWidth : 350,
 			allowBlank : false,
 			forceSelection : true,
 			name : 'state'
 		}, {
 			fieldLabel : 'Zip',
 			maxLength : 10,
+			maxWidth : 220,
 			allowBlank : false,
 			name : 'zip'
 		}, {
@@ -119,6 +136,7 @@ Ext.define('CapsPay.view.adminview.eor.eormaintenance.EorMaintenanceForm', {
 			bind : {
 				store : '{countryList}'
 			},
+			maxWidth : 350,
 			allowBlank : false,
 			forceSelection : true,
 			name : 'iso'
@@ -130,23 +148,28 @@ Ext.define('CapsPay.view.adminview.eor.eormaintenance.EorMaintenanceForm', {
 			allowBlank : false,
 			maxLength : 10,
 			maxValue : 9999999,
+			maxWidth : 220,
 			name : 'maxPmtAmt'
 		}, {
 			fieldLabel : 'Logo Path',
 			maxLength : 200,
+			maxWidth : 480,
 			name : 'logoPath'
 		}, {
 			fieldLabel : 'Export Dir',
 			allowBlank : false,
 			maxLength : 200,
+			maxWidth : 480,
 			name : 'exportDir'
 		}, {
 			fieldLabel : 'Accountmate Db',
 			maxLength : 45,
+			maxWidth : 480,
 			name : 'accountmateDb'
 		}, {
 			fieldLabel : 'Employer Number',
 			maxLength : 10,
+			maxWidth : 480,
 			name : 'employerNo'
 		}, {
 			xtype : 'displayfield',
@@ -166,29 +189,34 @@ Ext.define('CapsPay.view.adminview.eor.eormaintenance.EorMaintenanceForm', {
 			uncheckedValue : 0,
 			name : 'isActive'
 		}, {
-			xtype : 'fieldcontainer',
-			layout : 'hbox',
+			xtype : 'container',
+			layout : {
+				type : 'hbox',
+				align : 'stretch'
+			},
+			maxWidth : 480,
+			anchor : '100%',
 			items : [ {
 				xtype : 'displayfield',
 				fieldLabel : 'Last updated By',
+				labelWidth : 130,
 				name : 'updateUser'
 			}, {
-				xtype : 'tbspacer',
-				width : '2%'
-			}, {
-				xtype : 'label',
-				text : ' @ '
-			}, {
-				xtype : 'tbspacer',
-				width : '2%'
+				xtype : 'displayfield',
+				name : 'updateUser'
 			}, {
 				xtype : 'displayfield',
-				fieldLabel : 'Last Invoice No.',
+				margin : '0 0 0 10',
+				labelWidth : 15,
+				fieldLabel : ' @ '
+			}, {
+				xtype : 'displayfield',
+				flex : 1,
 				name : 'updateDatetime'
 			} ]
 		} ]
 	}, {
-		columnWidth : 1.0,
+		columnWidth : 0.4,
 		layout : 'vbox',
 		border : false,
 		bodyPadding : 10,
