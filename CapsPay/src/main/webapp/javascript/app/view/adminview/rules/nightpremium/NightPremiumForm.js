@@ -18,6 +18,9 @@ Ext.define('CapsPay.view.adminview.rules.nightpremium.NightPremiumForm', {
 	defaults : {
 		labelWidth : 100
 	},
+	fieldDefaults : {
+		labelSeparator : ''
+	},
 	items : [
 	/* hidden field is used to save the form */
 	{
@@ -38,7 +41,7 @@ Ext.define('CapsPay.view.adminview.rules.nightpremium.NightPremiumForm', {
 		xtype : 'customtextfield',
 		fieldLabel : 'Np Name',
 		allowBlank : false,
-		anchor : '70%',
+		anchor : '100%',
 		maxLength : 10,
 		maxWidth : 300,
 		name : 'npName'
@@ -46,7 +49,7 @@ Ext.define('CapsPay.view.adminview.rules.nightpremium.NightPremiumForm', {
 		xtype : 'customtextarea',
 		fieldLabel : 'Description',
 		allowBlank : false,
-		anchor : '70%',
+		anchor : '100%',
 		maxWidth : 500,
 		maxLength : 60,
 		name : 'description'
@@ -54,28 +57,22 @@ Ext.define('CapsPay.view.adminview.rules.nightpremium.NightPremiumForm', {
 		xtype : 'container',
 		layout : 'hbox',
 		padding : '5 5 0 0',
-		// anchor : '80%',
 		items : [ {
 			xtype : 'displayfield',
+			labelWidth : 100,
 			fieldLabel : 'Last updated By'
-		}, {
-			xtype : 'tbspacer',
-			width : 5
 		}, {
 			xtype : 'displayfield',
 			name : 'updateUser'
 		}, {
-			xtype : 'tbspacer',
-			width : 50
-		}, {
-			xtype : 'label',
-			text : ' @ '
-		}, {
-			xtype : 'tbspacer',
-			width : 5
+			xtype : 'displayfield',
+			labelSeparator : '',
+			margin : '0 0 0 10',
+			labelWidth : 15,
+			fieldLabel : ' @ '
 		}, {
 			xtype : 'displayfield',
-			fieldLabel : '',
+			margin : '0 0 0 10',
 			name : 'updateDatetime'
 		} ]
 	} ]

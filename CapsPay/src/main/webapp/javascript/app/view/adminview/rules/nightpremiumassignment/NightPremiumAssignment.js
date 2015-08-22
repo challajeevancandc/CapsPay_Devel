@@ -27,6 +27,9 @@ Ext.define('CapsPay.view.adminview.rules.nightpremiumassignment.NightPremiumAssi
 	items : [ {
 		region : 'center',
 		xtype : 'customgrid',
+		// this model name property is used to add column level filter based
+		// upon model data type
+		modelName : 'CapsPay.model.rules.NightPremiumAssignment',
 		reference : 'nightPremiumAssignmentGrid',
 		tbar : [ {
 			xtype : 'combo',
@@ -35,6 +38,7 @@ Ext.define('CapsPay.view.adminview.rules.nightpremiumassignment.NightPremiumAssi
 			displayField : 'contractName',
 			emptyText : 'Select Contract...',
 			reference : 'gridNightPremiumContractCmb',
+			labelSeparator : '',
 			width : '50%',
 			maxWidth:450,
 			listConfig : {
@@ -47,8 +51,6 @@ Ext.define('CapsPay.view.adminview.rules.nightpremiumassignment.NightPremiumAssi
 //			listeners : {
 //				select : 'onContractSelect'
 //			}
-		}, {
-			xtype:'tbseparator'
 		} ],
 		columns : [ {
 			xtype : 'rownumberer',

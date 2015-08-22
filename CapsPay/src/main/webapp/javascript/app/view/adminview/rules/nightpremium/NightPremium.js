@@ -27,8 +27,11 @@ Ext.define('CapsPay.view.adminview.rules.nightpremium.NightPremium', {
 	items : [ {
 		region : 'center',
 		xtype : 'customgrid',
+		// this model name property is used to add column level filter based
+		// upon model data type
+		modelName : 'CapsPay.model.rules.NightPremium',
 		reference : 'nightPremiumGrid',
-		titleText : 'Night Premium',
+		//titleText : 'Night Premium',
 		columns : [ {
 			xtype : 'rownumberer',
 			width : 40
