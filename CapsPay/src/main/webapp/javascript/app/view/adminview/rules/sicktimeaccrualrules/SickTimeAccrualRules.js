@@ -32,8 +32,10 @@ Ext.define('CapsPay.view.adminview.rules.sicktimeaccrualrules.SickTimeAccrualRul
 	items : [ {
 		region : 'center',
 		xtype : 'customgrid',
+		//this model  name property is used to add  column level filter based upon model data type
+		modelName : 'CapsPay.model.rules.SickTimeAccrualRules',
 		reference : 'sickTimeAccrualRulesGrid',
-		titleText : 'Sick Time Rule',
+		//titleText : 'Sick Time Rule',
 		columns : [ {
 			xtype : 'rownumberer',
 			width : 40
@@ -46,7 +48,7 @@ Ext.define('CapsPay.view.adminview.rules.sicktimeaccrualrules.SickTimeAccrualRul
 		}, {
 			text : 'Rule Name',
 			minWidth : 200,
-			// flex : 1,
+		    flex : 1,
 			dataIndex : 'ruleName'
 		}, {
 			text : 'Active',
