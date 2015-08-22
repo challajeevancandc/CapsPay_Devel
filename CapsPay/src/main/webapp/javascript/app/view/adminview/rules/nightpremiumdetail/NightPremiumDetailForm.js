@@ -16,13 +16,12 @@ Ext.define('CapsPay.view.adminview.rules.nightpremiumdetail.NightPremiumDetailFo
 		align : 'stretch',
 		pack : 'start'
 	},
-	defaults : {
-		labelWidth : 100
-	},
 	fieldDefaults : {
 		msgTarget : 'side',
 		anchor : '100%',
-		labelAlign : 'top'
+		labelAlign : 'top',
+		labelWidth : 100,
+		labelSeparator : ''
 	// labelStyle: 'font-weight:bold'
 	},
 	items : [
@@ -53,125 +52,127 @@ Ext.define('CapsPay.view.adminview.rules.nightpremiumdetail.NightPremiumDetailFo
 	/* eof the hidden field */
 	{
 		xtype : 'fieldcontainer',
-		anchor : '100%',
 		layout : 'hbox',
 		defaults : {
-			xtype : 'customnumberfield'
+			xtype : 'customnumberfield',
+			margin : '0 0 0 10px'
 		},
 		items : [ {
 			fieldLabel : 'Called To Work Begin',
-			width : '15%',
+			width : '20%',
 			maxWidth : 130,
 			name : 'calledToWorkBegin'
 		}, {
 			fieldLabel : 'Called To Work End',
-			width : '25%',
+			width : '20%',
 			maxWidth : 130,
-			margin : '0 0 0 10px',
 			name : 'calledToWorkEnd'
 		}, {
 			fieldLabel : 'Night Premium Begin',
-			width : '25%',
+			width : '20%',
 			maxWidth : 130,
-			margin : '0 0 0 10px',
 			name : 'workDayStartBegin'
 		}, {
 			fieldLabel : 'Night Premium End',
-			width : '25%',
+			width : '20%',
 			maxWidth : 130,
-			margin : '0 0 0 10px',
 			name : 'workDayStartEnd'
 		}, {
 			fieldLabel : 'Premium Percentage',
-			width : '25%',
+			width : '20%',
 			maxWidth : 130,
-			margin : '0 0 0 10px',
 			name : 'premiumPercentage'
 		}, {
 			fieldLabel : 'Max Hourly Rate',
-			width : '25%',
+			width : '20%',
 			maxWidth : 130,
-			margin : '0 0 0 10px',
 			name : 'maxHourlyRate'
 		}
 
 		]
 	}, {
 		xtype : 'fieldcontainer',
-		anchor : '100%',
 		layout : 'hbox',
 		defaults : {
 			xtype : 'checkbox',
 			inputValue : 1,
-			uncheckedValue : 0
+			uncheckedValue : 0,
+			margin : '0 0 0 10px'
 		},
 		items : [ {
 			fieldLabel : 'Pay On 1x Only',
-			width : '11%',
-			maxWidth : 110,
+			width : '20%',
+			maxWidth : 130,
 			name : 'payOn1xOnly'
 		}, {
 			fieldLabel : 'Pay at 1x Only',
-			width : '10%',
-			maxWidth : 100,
+			width : '20%',
+			maxWidth : 130,
+			margin : '0 0 0 10px',
 			name : 'payAt1xOnly'
 		}, {
 			fieldLabel : 'Pay Worked Only',
-			width : '11%',
-			maxWidth : 120,
+			width : '20%',
+			maxWidth : 130,
+			margin : '0 0 0 10px',
 			name : 'payWorkedOnly'
 		}, {
 			fieldLabel : 'Pay On Gold Time',
-			width : '13%',
-			maxWidth : 120,
+			width : '20%',
+			maxWidth : 130,
 			name : 'payOnGoldTime'
-		}, {
+		}]
+	},{
+		xtype : 'fieldcontainer',
+		layout : 'hbox',
+		defaults : {
+			xtype : 'checkbox',
+			inputValue : 1,
+			uncheckedValue : 0,
+			margin : '0 0 0 10px'
+		},
+		items : [ {
 			fieldLabel : 'Include Travel AM',
-			width : '13%',
-			maxWidth : 120,
+			width : '20%',
+			maxWidth : 130,
 			name : 'inclTravelAM'
 		}, {
 			fieldLabel : 'Include Travel PM',
-			width : '13%',
-			maxWidth : 120,
+			width : '20%',
+			maxWidth : 130,
 			name : 'inclTravelPM'
 		}, {
 			fieldLabel : 'Include Makeup AM',
-			width : '15%',
+			width : '20%',
 			maxWidth : 130,
 			name : 'inclMkupAM'
 		}, {
 			fieldLabel : 'Include Makeup PM',
-			width : '13%',
-			maxWidth : 120,
+			width : '20%',
+			maxWidth : 130,
 			name : 'inclMkupPM'
 		} ]
 	}, {
 		xtype : 'container',
 		layout : 'hbox',
-		padding : '5 5 0 0',
-		// anchor : '80%',
+		padding : '5 5 0 10',
 		items : [ {
 			xtype : 'displayfield',
+			width : '25%',
+			maxWidth : 140,
 			fieldLabel : 'Last updated By'
-		}, {
-			xtype : 'tbspacer',
-			width : 5
 		}, {
 			xtype : 'displayfield',
 			name : 'updateUser'
 		}, {
-			xtype : 'tbspacer',
-			width : 50
-		}, {
-			xtype : 'label',
-			text : ' @ '
-		}, {
-			xtype : 'tbspacer',
-			width : 5
+			xtype : 'displayfield',
+			labelSeparator : '',
+			margin : '0 0 0 10',
+			labelWidth : 15,
+			fieldLabel : ' @ '
 		}, {
 			xtype : 'displayfield',
-			fieldLabel : '',
+			margin : '0 0 0 10',
 			name : 'updateDatetime'
 		} ]
 	} ]
