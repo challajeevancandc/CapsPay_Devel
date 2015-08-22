@@ -85,11 +85,11 @@ Ext.define('CapsPay.model.eor.Eor', {
 			},
 			{
 				name : 'forceSUIRes',
-				type : 'string'
+				type : 'int'
 			},
 			{
 				name : 'isActive',
-				type : 'string'
+				type : 'int'
 			},
 			{
 				name : 'deleted',
