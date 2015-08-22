@@ -13,11 +13,13 @@ Ext.define('CapsPay.view.adminview.reports.reportgroup.ReportGroupForm', {
 	layout : {
 		type : 'anchor'
 	},
-	defaults : {
+	/*defaults : {
+		maxWidth : 700
+	},*/
+	fieldDefaults : {
 		labelWidth : 120,
 		anchor : '100%',
-		labelSeparator : '',
-		maxWidth : 700
+		labelSeparator : ''
 	},
 	items : [
 	/* hidden field is used to save the form */
