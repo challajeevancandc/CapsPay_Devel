@@ -19,6 +19,9 @@ Ext.define('CapsPay.view.adminview.rules.consecdayruleassignment.ConsecDayRuleAs
 	defaults : {
 		labelWidth : 130
 	},
+	fieldDefaults : {
+		labelSeparator : ''
+	},
 	items : [
 	/* hidden field is used to save the form */
 	{
@@ -38,6 +41,7 @@ Ext.define('CapsPay.view.adminview.rules.consecdayruleassignment.ConsecDayRuleAs
 	{
 		xtype : 'fieldcontainer',
 		anchor : '100%',
+		margin : '0 0 0 0',
 		layout : 'hbox',
 		items : [ {
 			xtype : 'container',
@@ -162,7 +166,7 @@ Ext.define('CapsPay.view.adminview.rules.consecdayruleassignment.ConsecDayRuleAs
 				xtype : 'combo',
 				fieldLabel : 'Prod',
 				anchor : '40%',
-				maxWidth : 160,
+				width : 200,
 				valueField : 'prodValue',
 				displayField : 'prodValue',
 				queryMode : 'local',
@@ -205,7 +209,7 @@ Ext.define('CapsPay.view.adminview.rules.consecdayruleassignment.ConsecDayRuleAs
 			displayField : 'dayType',
 			queryMode : 'local',
 			width : '50%',
-			maxWidth : 300,
+			maxWidth : 305,
 			name : 'dayType'
 		}, {
 			xtype : 'combo',
@@ -227,7 +231,7 @@ Ext.define('CapsPay.view.adminview.rules.consecdayruleassignment.ConsecDayRuleAs
 		xtype : 'combo',
 		fieldLabel : 'Day Number',
 		width : '40%',
-		maxWidth : 300,
+		maxWidth : 305,
 		valueField : 'dayNumber',
 		displayField : 'description',
 		queryMode : 'local',
@@ -243,7 +247,7 @@ Ext.define('CapsPay.view.adminview.rules.consecdayruleassignment.ConsecDayRuleAs
 		xtype : 'combo',
 		fieldLabel : 'Day of Week',
 		width : '40%',
-		maxWidth : 300,
+		maxWidth : 305,
 		valueField : 'dayOfWeek',
 		displayField : 'dayOfWeekDescription',
 		queryMode : 'local',
@@ -259,7 +263,7 @@ Ext.define('CapsPay.view.adminview.rules.consecdayruleassignment.ConsecDayRuleAs
 		xtype : 'combo',
 		fieldLabel : 'Consec Day Rule',
 		width : '40%',
-		maxWidth : 300,
+		maxWidth : 305,
 		valueField : 'id',
 		displayField : 'ruleName',
 		reference : 'ConsecDayRuleCmb',
@@ -275,28 +279,22 @@ Ext.define('CapsPay.view.adminview.rules.consecdayruleassignment.ConsecDayRuleAs
 		xtype : 'container',
 		layout : 'hbox',
 		padding : '5 5 0 0',
-		// anchor : '80%',
 		items : [ {
 			xtype : 'displayfield',
+			labelWidth : 130,
 			fieldLabel : 'Last updated By'
-		}, {
-			xtype : 'tbspacer',
-			width : 5
 		}, {
 			xtype : 'displayfield',
 			name : 'updateUser'
 		}, {
-			xtype : 'tbspacer',
-			width : 50
-		}, {
-			xtype : 'label',
-			text : ' @ '
-		}, {
-			xtype : 'tbspacer',
-			width : 5
+			xtype : 'displayfield',
+			labelSeparator : '',
+			margin : '0 0 0 10',
+			labelWidth : 15,
+			fieldLabel : ' @ '
 		}, {
 			xtype : 'displayfield',
-			fieldLabel : '',
+			margin : '0 0 0 10',
 			name : 'updateDatetime'
 		} ]
 	} ]

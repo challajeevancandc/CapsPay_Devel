@@ -22,6 +22,8 @@ Ext.define('CapsPay.view.adminview.rules.mpruleassignment.MPRuleAssignment', {
 	items : [ {
 		region : 'center',
 		xtype : 'customgrid',
+		//this model  name property is used to add  column level filter based upon model data type
+		modelName : 'CapsPay.model.rules.MPRuleAssignment',
 		autoScroll : true,
 		reference : 'mpRuleAssignmentGrid',
 		tbar : [ {
@@ -31,6 +33,7 @@ Ext.define('CapsPay.view.adminview.rules.mpruleassignment.MPRuleAssignment', {
 			displayField : 'contractName',
 			emptyText : 'Select Contract...',
 			reference : 'gridContractMPRuleAssignmentCmb',
+			labelSeparator : '',
 			queryMode : 'local',
 			width : '50%',
 			listConfig : {

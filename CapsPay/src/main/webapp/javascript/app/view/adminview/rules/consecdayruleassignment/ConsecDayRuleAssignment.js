@@ -27,6 +27,8 @@ Ext.define('CapsPay.view.adminview.rules.consecdayruleassignment.ConsecDayRuleAs
 	items : [ {
 		region : 'center',
 		xtype : 'customgrid',
+		//this model  name property is used to add  column level filter based upon model data type
+		modelName : 'CapsPay.model.rules.ConsecDayRuleAssignment',
 		reference : 'consecDayRuleAssignmentGrid',
 		tbar : [ {
 			xtype : 'combo',
@@ -36,6 +38,7 @@ Ext.define('CapsPay.view.adminview.rules.consecdayruleassignment.ConsecDayRuleAs
 			emptyText : 'Select Contract...',
 			reference : 'gridConsecDayRuleAssignmentContractCmb',
 			width : '50%',
+			labelSeparator : '',
 			maxWidth:450,
 			listConfig : {
 				minWidth : 300
@@ -47,8 +50,6 @@ Ext.define('CapsPay.view.adminview.rules.consecdayruleassignment.ConsecDayRuleAs
 //			listeners : {
 //				select : 'onContractSelect'
 //			}
-		}, {
-			xtype:'tbseparator'
 		} ],
 		columns : [ {
 			xtype : 'rownumberer',
@@ -98,79 +99,66 @@ Ext.define('CapsPay.view.adminview.rules.consecdayruleassignment.ConsecDayRuleAs
 		}, {
 			text : 'Union Id',
 			minWidth : 90,
-			width: 90,
 			//flex : 1,
 			dataIndex : 'unionId'
 		}, {
 			text : 'Schedule',
 			minWidth : 90,
-			width: 90,
 			//flex : 1,
 			dataIndex : 'scheduleName'
 		}, {
 			text : 'Occ Code',
 			minWidth : 90,
-			width: 90,
 			//flex : 1,
 			dataIndex : 'occCode'
 		}, {
 			text : 'Budget',
 			minWidth : 70,
-			width: 70,
 			//flex : 1,
 			dataIndex : 'budget'
 		}, {
 			text : 'Special Rule',
 			minWidth : 110,
-			width: 110,
 			//flex : 1,
 			dataIndex : 'projectSpecialRule'
 		}, {
 			text : 'Category',
 			minWidth : 90,
-			width: 90,
 			//flex : 1,
 			dataIndex : 'projectCategory'
 		}, {
 			text : 'Work Zone',
 			minWidth : 100,
-			width: 100,
 			//flex : 1,
 			dataIndex : 'workZone'
 		}, {
 			text : 'Prod',
 			minWidth : 60,
-			width: 60,
 			//flex : 1,
 			dataIndex : 'prod'
 		}, {
 			text : 'Day Type',
-			minWidth : 80,
-			width: 80,
+			minWidth : 90,
 			//flex : 1,
 			dataIndex : 'dayType'
 		}, {
 			text : 'Work Status',
-			minWidth : 90,
-			width: 90,
+			minWidth : 120,
 			//flex : 1,
 			dataIndex : 'workStatusDesc'
 		}, {
 			text : 'Day Number',
-			minWidth : 90,
-			width: 90,
+			minWidth : 120,
 			//flex : 1,
 			dataIndex : 'dayNumber'
 		}, {
 			text : 'Day Of Week',
-			minWidth : 90,
-			width: 90,
+			minWidth : 120,
 			//flex : 1,
 			dataIndex : 'dayOfWeek'
 		}, {
 			text : 'Rule Name',
 			minWidth : 150,
-			width: 150,
 			//flex : 1,
 			dataIndex : 'ruleName'
 		}, {

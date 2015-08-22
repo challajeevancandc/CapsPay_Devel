@@ -15,11 +15,15 @@ Ext.define('CapsPay.view.adminview.rules.mpruleassignment.MPRuleAssignmentForm',
 	defaults : {
 		labelWidth : 110
 	},
+	fieldDefaults : {
+		labelSeparator : ''
+	},
 	items : [ {
 		xtype : 'container',
 		layout : 'column',
 		items : [ {
 			columnWidth : .4,
+			maxWidth : 320,
 			xtype : 'container',
 			defaults : {
 				labelWidth : 110
@@ -33,6 +37,7 @@ Ext.define('CapsPay.view.adminview.rules.mpruleassignment.MPRuleAssignmentForm',
 				xtype : 'customcombo',
 				fieldLabel : 'Union Local',
 				width : '40%',
+				maxWidth : 300,
 //				bind : {
 //					store : '{unionLocalList}'
 //				},
@@ -41,6 +46,7 @@ Ext.define('CapsPay.view.adminview.rules.mpruleassignment.MPRuleAssignmentForm',
 				xtype : 'customcombo',
 				fieldLabel : 'Schedule',
 				width : '40%',
+				maxWidth : 300,
 //				bind : {
 //					store : '{scheduleList}'
 //				},
@@ -49,6 +55,7 @@ Ext.define('CapsPay.view.adminview.rules.mpruleassignment.MPRuleAssignmentForm',
 				xtype : 'customcombo',
 				fieldLabel : 'Occ Code',
 				anchor : '40%',
+				maxWidth : 300,
 //				bind : {
 //					store : '{occCodeList}'
 //				},
@@ -57,6 +64,7 @@ Ext.define('CapsPay.view.adminview.rules.mpruleassignment.MPRuleAssignmentForm',
 				xtype : 'customcombo',
 				fieldLabel : 'Budget',
 				anchor : '40%',
+				maxWidth : 300,
 				valueField : 'value',
 				displayField : 'value',
 				queryMode : 'local',
@@ -73,7 +81,7 @@ Ext.define('CapsPay.view.adminview.rules.mpruleassignment.MPRuleAssignmentForm',
 			]
 		}, {
 			columnWidth : .4,
-			padding : '0 0 0 20',
+			padding : '0 0 0 10',
 			xtype : 'customtextarea',
 			height : 100,
 			name : 'description'
@@ -83,6 +91,7 @@ Ext.define('CapsPay.view.adminview.rules.mpruleassignment.MPRuleAssignmentForm',
 		xtype : 'customcombo',
 		fieldLabel : 'Special Rule',
 		anchor : '40%',
+		maxWidth : 300,
 		valueField : 'value',
 		displayField : 'value',
 		queryMode : 'local',
@@ -98,6 +107,7 @@ Ext.define('CapsPay.view.adminview.rules.mpruleassignment.MPRuleAssignmentForm',
 		xtype : 'customcombo',
 		fieldLabel : 'Work State',
 		anchor : '30%',
+		maxWidth : 300,
 		bind : {
 			store : '{stateList}'
 		},
@@ -112,6 +122,7 @@ Ext.define('CapsPay.view.adminview.rules.mpruleassignment.MPRuleAssignmentForm',
 		xtype : 'customcombo',
 		fieldLabel : 'Project Category',
 		anchor : '30%',
+		maxWidth : 300,
 		valueField : 'value',
 		displayField : 'value',
 		queryMode : 'local',
@@ -127,6 +138,7 @@ Ext.define('CapsPay.view.adminview.rules.mpruleassignment.MPRuleAssignmentForm',
 		xtype : 'customcombo',
 		fieldLabel : 'Work Zone',
 		anchor : '30%',
+		maxWidth : 300,
 //		bind : {
 //			store : '{workZoneList}'
 //		},
@@ -135,6 +147,7 @@ Ext.define('CapsPay.view.adminview.rules.mpruleassignment.MPRuleAssignmentForm',
 		xtype : 'customcombo',
 		fieldLabel : 'Prod',
 		anchor : '30%',
+		maxWidth : 200,
 		valueField : 'prodValue',
 		displayField : 'prodValue',
 		queryMode : 'local',
@@ -165,29 +178,23 @@ Ext.define('CapsPay.view.adminview.rules.mpruleassignment.MPRuleAssignmentForm',
 		xtype : 'container',
 		layout : 'hbox',
 		padding : '5 5 0 0',
-		// anchor : '80%',
 		items : [ {
 			xtype : 'displayfield',
+			labelWidth : 110,
 			fieldLabel : 'Last updated By'
-		}, {
-			xtype : 'tbspacer',
-			width : 5
 		}, {
 			xtype : 'displayfield',
 			name : 'updateUser'
 		}, {
-			xtype : 'tbspacer',
-			width : 50
-		}, {
-			xtype : 'label',
-			text : ' @ '
-		}, {
-			xtype : 'tbspacer',
-			width : 5
+			xtype : 'displayfield',
+			labelSeparator : '',
+			margin : '0 0 0 10',
+			labelWidth : 15,
+			fieldLabel : ' @ '
 		}, {
 			xtype : 'displayfield',
-			fieldLabel : '',
+			margin : '0 0 0 10',
 			name : 'updateDatetime'
 		} ]
-	}]
+	} ]
 });
