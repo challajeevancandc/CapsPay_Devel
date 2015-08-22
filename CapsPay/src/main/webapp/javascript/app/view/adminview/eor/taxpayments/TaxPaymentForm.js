@@ -68,7 +68,7 @@ Ext.define('CapsPay.view.adminview.eor.taxpayments.TaxPaymentForm', {
 			name : 'settlementDate',
 			format : Helper.getDefaultDateFormat(),
 			value : new Date(),
-			maxWidth : 300,
+			maxWidth : 250,
 			width : '40%',
 			allowBlank : false,
 			disabled : true,
@@ -94,7 +94,7 @@ Ext.define('CapsPay.view.adminview.eor.taxpayments.TaxPaymentForm', {
 	}, {
 		xtype : 'datefield',
 		fieldLabel : 'Liability Date',
-		maxWidth : 300,
+		maxWidth : 250,
 		width : '100%',
 		format : Helper.getDefaultDateFormat(),
 		value : new Date(),
@@ -125,7 +125,7 @@ Ext.define('CapsPay.view.adminview.eor.taxpayments.TaxPaymentForm', {
 			listConfig : {
 				minWidth : 250
 			},
-			maxWidth : 300,
+			maxWidth : 250,
 			width : '50%',
 			fieldLabel : 'Check Type',
 			name : 'checkType',
@@ -150,7 +150,7 @@ Ext.define('CapsPay.view.adminview.eor.taxpayments.TaxPaymentForm', {
 	}, {
 		xtype : 'customtextfield',
 		fieldLabel : 'Check Number',
-		maxWidth : 300,
+		maxWidth : 250,
 		width : '100%',
 		maxLength : 10,
 		allowBlank : false,
@@ -181,7 +181,7 @@ Ext.define('CapsPay.view.adminview.eor.taxpayments.TaxPaymentForm', {
 		fieldLabel : 'Amount',
 		decimalPrecision : 2,
 		minValue : 0,
-		maxWidth : 300,
+		maxWidth : 250,
 		width : '100%',
 		readOnly : true,
 		maxLength : 10,

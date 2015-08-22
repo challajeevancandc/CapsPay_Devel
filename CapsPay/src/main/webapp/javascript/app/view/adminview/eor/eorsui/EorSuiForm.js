@@ -54,14 +54,14 @@ Ext.define('CapsPay.view.adminview.eor.eorsui.EorSuiForm', {
 			listConfig : {
 				minWidth : 200
 			},
-			maxWidth : 200,
+			maxWidth : 210,
 			valueField : 'state',
 			displayField : 'name',
 			queryMode : 'local',
 			name : 'state'
 		}, {
 			xtype : 'checkbox',
-			boxLabel : 'Include Other State Sui Wages In Ytd',
+			fieldLabel : 'Include Other State Sui Wages In Ytd',
 			margin : '0 0 0 20',
 			labelWidth : 230,
 			labelAlign : 'left',
@@ -75,14 +75,14 @@ Ext.define('CapsPay.view.adminview.eor.eorsui.EorSuiForm', {
 		fieldLabel : 'Rate',
 		allowBlank : false,
 		decimalPrecision : 6,
-		maxWidth : 200,
+		maxWidth : 210,
 		maxLength : 11,
 		maxValue : 999,
 		name : 'rate'
 	}, {
 		xtype : 'datefield',
 		fieldLabel : 'Effective Date',
-		maxWidth : 200,
+		maxWidth : 210,
 		value : new Date(),
 		format : Helper.getDefaultDateFormat(),
 		name : 'effectiveDate'

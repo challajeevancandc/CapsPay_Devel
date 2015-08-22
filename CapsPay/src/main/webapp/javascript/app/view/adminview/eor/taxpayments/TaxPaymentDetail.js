@@ -43,6 +43,7 @@ Ext.define('CapsPay.view.adminview.eor.taxpayments.TaxPaymentDetail', {
 			labelWidth : 60,
 			width:'30%',
 			maxWidth:200,
+			labelSeparator : ''
 			bind : {
 				store : '{stateList}'
 			}
@@ -51,6 +52,7 @@ Ext.define('CapsPay.view.adminview.eor.taxpayments.TaxPaymentDetail', {
 			labelWidth : 60,
 			width:'30%',
 			maxWidth:200,
+			labelSeparator : ''
 			margin : '0 0 0 10',
 			valueField : 'value',
 			displayField : 'name',
@@ -84,6 +86,7 @@ Ext.define('CapsPay.view.adminview.eor.taxpayments.TaxPaymentDetail', {
 				xtype : 'displayfield',
 				width : null,
 				labelWidth : 25,
+				labelSeparator : ''
 				fieldLabel : 'QTR'
 			}, {
 				boxLabel : '1st',
