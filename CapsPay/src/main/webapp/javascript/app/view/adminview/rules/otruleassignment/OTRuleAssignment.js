@@ -28,6 +28,9 @@ Ext.define('CapsPay.view.adminview.rules.otruleassignment.OTRuleAssignment', {
 	items : [ {
 		region : 'center',
 		xtype : 'customgrid',
+		// this model name property is used to add column level filter based
+		// upon model data type
+		modelName : 'CapsPay.model.rules.OTRuleAssignment',
 		reference : 'otRuleAssignmentGrid',
 		autoScroll : true,
 		tbar : [ {
@@ -37,6 +40,7 @@ Ext.define('CapsPay.view.adminview.rules.otruleassignment.OTRuleAssignment', {
 			displayField : 'contractName',
 			emptyText : 'Select Contract...',
 			reference : 'gridOTRuleAssignmentContractCmb',
+			labelSeparator : '',
 			width : '50%',
 			maxWidth:450,
 			listConfig : {
