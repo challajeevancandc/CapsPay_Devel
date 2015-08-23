@@ -11,13 +11,18 @@ Ext.define('CapsPay.view.mainview.reports.submitreports.SubmitReport',
 				'CapsPay.view.mainview.reports.submitreports.SubmitReportModel',
 				'CapsPay.view.mainview.reports.submitreports.SubmitReportController' ],
 		xtype : 'main-reports-submitreport',
+		autoScroll : true,
 		layout : 'anchor',
 		title : 'Submit Reports',
+		reference : 'formSubmitReport',
 		controller : 'main-reports-submitreport-viewctrl',
 		viewModel : {
 			type : 'main-reports-submitreport-viewmodel'
 		},
 		bodyPadding : 10,
+		fieldDefaults : {
+			labelSeparator : ''
+		},
 		items : [
 				{
 					xtype : 'label',
@@ -47,6 +52,7 @@ Ext.define('CapsPay.view.mainview.reports.submitreports.SubmitReport',
 					title : 'Report Parameters',
 					anchor : '100%',
 					autoHeight : true,
+					autoDestroy : true ,
 					reference : 'fieldSetReportParameters'
 				} ]
 	});
