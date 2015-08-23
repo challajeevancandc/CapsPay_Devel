@@ -29,9 +29,12 @@ Ext.define('CapsPay.view.adminview.rules.consecdaypayband.ConsecDayPayBand', {
 	items : [ {
 		region : 'center',
 		xtype : 'customgrid',
+		// this model name property is used to add column level filter based
+		// upon model data type
+		modelName : 'CapsPay.model.rules.ConsecDayPayBand',
 		reference : 'consecDayPayBandGrid',
 		autoScroll : true,
-		titleText : 'Long Day Rules',
+		//titleText : 'Long Day Rules',
 		columns : [ {
 			xtype : 'rownumberer',
 			width : 40

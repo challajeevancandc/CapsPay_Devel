@@ -16,6 +16,9 @@ Ext.define('CapsPay.view.adminview.rules.consecdaypayband.ConsecDayPayBandForm',
 		align : 'stretch',
 		pack : 'start'
 	},
+	fieldDefaults : {
+		labelSeparator : ''
+	},
 	items : [
 
 	{
@@ -24,7 +27,7 @@ Ext.define('CapsPay.view.adminview.rules.consecdaypayband.ConsecDayPayBandForm',
 		reference : 'consecdaypaybandform',
 		items : [ {
 			xtype : 'customtextfield',
-			fieldLabel : 'Inor Name',
+			fieldLabel : 'Incr Name',
 			style : 'width:60% !important',
 			labelWidth : 100,
 			name : 'payBandName'
@@ -55,12 +58,16 @@ Ext.define('CapsPay.view.adminview.rules.consecdaypayband.ConsecDayPayBandForm',
 			},
 			items : [ {
 				xtype : 'datefield',
-				width : '15%',
+				//width : '15%',
+				width : 100,
+				value : new Date(),
+				format : 'm/d/Y',
 				padding : '0 0 0 0',
 				name : 'effectiveDate'
 			}, {
 				xtype : 'combo',
 				width : '15%',
+				maxWidth : 150,
 				// padding:'0 0 0 10',
 				valueField : 'id',
 				displayField : 'value',
@@ -80,6 +87,7 @@ Ext.define('CapsPay.view.adminview.rules.consecdaypayband.ConsecDayPayBandForm',
 			},
 			items : [ {
 				columnWidth : .04,
+				maxWidth : 100,
 				padding : '5 0 0 0',
 				xtype : 'label',
 				text : 'Band'
@@ -87,23 +95,31 @@ Ext.define('CapsPay.view.adminview.rules.consecdaypayband.ConsecDayPayBandForm',
 				xtype : 'tbspacer',
 				width : 55
 			}, {
-				columnWidth : .07,
+				columnWidth : .09,
+				maxWidth : 90,
 				xtype : 'label',
 				text : 'Repeat Count'
 			}, {
-				columnWidth : .07,
+				columnWidth : .10,
+				maxWidth : 110,
 				xtype : 'label',
 				text : 'Elapsed Hours'
 			}, {
-				columnWidth : .07,
+				columnWidth : .09,
+				maxWidth : 90,
+				
 				xtype : 'label',
 				text : 'Pay Code'
 			}, {
-				columnWidth : .07,
+				columnWidth : .09,
+				maxWidth : 90,
+				padding : '5 0 0 12',
 				xtype : 'label',
 				text : 'Pay Rate Src'
 			}, {
-				columnWidth : .07,
+				columnWidth : .09,
+				maxWidth : 90,
+				padding : '5 0 0 12',
 				xtype : 'label',
 				text : 'Pay Hours'
 			}
@@ -124,9 +140,11 @@ Ext.define('CapsPay.view.adminview.rules.consecdaypayband.ConsecDayPayBandForm',
 			},
 			items : [ {
 				columnWidth : .04,
+				maxWidth : 100,
 				padding : '5 0 0 0',
-				xtype : 'label',
-				text : '1'
+				xtype : 'displayfield',
+				labelWidth : 10,
+				fieldLabel : '1'
 			}, {
 				xtype : 'textfield',
 				hidden:true,
@@ -136,17 +154,24 @@ Ext.define('CapsPay.view.adminview.rules.consecdaypayband.ConsecDayPayBandForm',
 				xtype : 'tbspacer',
 				width : 55
 			}, {
-				columnWidth : .07,
+				//columnWidth : .07,
+				columnWidth : .09,
+				maxWidth : 90,
 				xtype : 'numberfield',
 				hideTrigger : true,
+				allowDecimals : false,
 				name:'bandRepeatCount'
 			}, {
-				columnWidth : .07,
-				xtype : 'numberfield',
+				//columnWidth : .07,
+				columnWidth : .10,
+				maxWidth : 100,
+				xtype : 'customnumberfield',
+				decimalPrecision : 2,
 				hideTrigger : true,
 				name:'elapsedHrs'
 			}, {
-				columnWidth : .07,
+				columnWidth : .09,
+				maxWidth : 90,
 				xtype : 'combo',
 				valueField : 'payCode',
 				displayField : 'payCodeDesc',
@@ -160,7 +185,8 @@ Ext.define('CapsPay.view.adminview.rules.consecdaypayband.ConsecDayPayBandForm',
 				},
 				name : 'payCode'
 			}, {
-				columnWidth : .07,
+				columnWidth : .09,
+				maxWidth : 90,
 				xtype : 'combo',
 				valueField : 'value',
 				displayField : 'value',
@@ -170,8 +196,10 @@ Ext.define('CapsPay.view.adminview.rules.consecdaypayband.ConsecDayPayBandForm',
 				},
 				name : 'payRateSrc'
 			}, {
-				columnWidth : .07,
-				xtype : 'numberfield',
+				columnWidth : .09,
+				maxWidth : 90,
+				xtype : 'customnumberfield',
+				decimalPrecision : 2,
 				hideTrigger : true,
 				name:'payHours'
 			} ]
@@ -190,9 +218,11 @@ Ext.define('CapsPay.view.adminview.rules.consecdaypayband.ConsecDayPayBandForm',
 			},
 			items : [ {
 				columnWidth : .04,
+				maxWidth : 100,
 				padding : '5 0 0 0',
-				xtype : 'label',
-				text : '2'
+				xtype : 'displayfield',
+				labelWidth : 10,
+				fieldLabel : '2'
 			}, {
 				xtype : 'textfield',
 				hidden:true,
@@ -202,17 +232,21 @@ Ext.define('CapsPay.view.adminview.rules.consecdaypayband.ConsecDayPayBandForm',
 				xtype : 'tbspacer',
 				width : 55
 			}, {
-				columnWidth : .07,
+				columnWidth : .09,
+				maxWidth : 90,
 				xtype : 'numberfield',
+				allowDecimals : false,
 				hideTrigger : true,
 				name:'bandRepeatCount'
 			}, {
-				columnWidth : .07,
-				xtype : 'numberfield',
-				hideTrigger : true,
+				columnWidth : .10,
+				maxWidth : 100,
+				xtype : 'customnumberfield',
+				decimalPrecision : 2,
 				name:'elapsedHrs'
 			}, {
-				columnWidth : .07,
+				columnWidth : .09,
+				maxWidth : 90,
 				xtype : 'combo',
 				valueField : 'payCode',
 				displayField : 'payCodeDesc',
@@ -226,7 +260,8 @@ Ext.define('CapsPay.view.adminview.rules.consecdaypayband.ConsecDayPayBandForm',
 				},
 				name : 'payCode'
 			}, {
-				columnWidth : .07,
+				columnWidth : .09,
+				maxWidth : 90,
 				xtype : 'combo',
 				valueField : 'value',
 				displayField : 'value',
@@ -236,9 +271,10 @@ Ext.define('CapsPay.view.adminview.rules.consecdaypayband.ConsecDayPayBandForm',
 				},
 				name : 'payRateSrc'
 			}, {
-				columnWidth : .07,
-				xtype : 'numberfield',
-				hideTrigger : true,
+				columnWidth : .09,
+				maxWidth : 90,
+				xtype : 'customnumberfield',
+				decimalPrecision : 2,
 				name:'payHours'
 			} ]
 		},
@@ -255,9 +291,11 @@ Ext.define('CapsPay.view.adminview.rules.consecdaypayband.ConsecDayPayBandForm',
 			},
 			items : [ {
 				columnWidth : .04,
+				maxWidth : 100,
 				padding : '5 0 0 0',
-				xtype : 'label',
-				text : '3'
+				xtype : 'displayfield',
+				labelWidth : 10,
+				fieldLabel : '3'
 			}, {
 				xtype : 'textfield',
 				hidden:true,
@@ -267,17 +305,21 @@ Ext.define('CapsPay.view.adminview.rules.consecdaypayband.ConsecDayPayBandForm',
 				xtype : 'tbspacer',
 				width : 55
 			}, {
-				columnWidth : .07,
+				columnWidth : .09,
+				maxWidth : 90,
 				xtype : 'numberfield',
+				allowDecimals : false,
 				hideTrigger : true,
 				name:'bandRepeatCount'
 			}, {
-				columnWidth : .07,
-				xtype : 'numberfield',
-				hideTrigger : true,
+				columnWidth : .10,
+				maxWidth : 100,
+				xtype : 'customnumberfield',
+				decimalPrecision : 2,
 				name:'elapsedHrs'
 			}, {
-				columnWidth : .07,
+				columnWidth : .09,
+				maxWidth : 90,
 				xtype : 'combo',
 				valueField : 'payCode',
 				displayField : 'payCodeDesc',
@@ -291,7 +333,8 @@ Ext.define('CapsPay.view.adminview.rules.consecdaypayband.ConsecDayPayBandForm',
 				},
 				name : 'payCode'
 			}, {
-				columnWidth : .07,
+				columnWidth : .09,
+				maxWidth : 90,
 				xtype : 'combo',
 				valueField : 'value',
 				displayField : 'value',
@@ -301,9 +344,10 @@ Ext.define('CapsPay.view.adminview.rules.consecdaypayband.ConsecDayPayBandForm',
 				},
 				name : 'payRateSrc'
 			}, {
-				columnWidth : .07,
-				xtype : 'numberfield',
-				hideTrigger : true,
+				columnWidth : .09,
+				maxWidth : 90,
+				xtype : 'customnumberfield',
+				decimalPrecision : 2,
 				name:'payHours'
 			} ]
 		},
@@ -320,9 +364,11 @@ Ext.define('CapsPay.view.adminview.rules.consecdaypayband.ConsecDayPayBandForm',
 			},
 			items : [ {
 				columnWidth : .04,
+				maxWidth : 100,
 				padding : '5 0 0 0',
-				xtype : 'label',
-				text : '4'
+				xtype : 'displayfield',
+				labelWidth : 10,
+				fieldLabel : '4'
 			}, {
 				xtype : 'textfield',
 				hidden:true,
@@ -332,17 +378,22 @@ Ext.define('CapsPay.view.adminview.rules.consecdaypayband.ConsecDayPayBandForm',
 				xtype : 'tbspacer',
 				width : 55
 			}, {
-				columnWidth : .07,
+				columnWidth : .09,
+				maxWidth : 90,
 				xtype : 'numberfield',
+				allowDecimals : false,
 				hideTrigger : true,
 				name:'bandRepeatCount'
 			}, {
-				columnWidth : .07,
-				xtype : 'numberfield',
+				columnWidth : .10,
+				maxWidth : 100,
+				xtype : 'customnumberfield',
+				decimalPrecision : 2,
 				hideTrigger : true,
 				name:'elapsedHrs'
 			}, {
-				columnWidth : .07,
+				columnWidth : .09,
+				maxWidth : 90,
 				xtype : 'combo',
 				valueField : 'payCode',
 				displayField : 'payCodeDesc',
@@ -356,7 +407,8 @@ Ext.define('CapsPay.view.adminview.rules.consecdaypayband.ConsecDayPayBandForm',
 				},
 				name : 'payCode'
 			}, {
-				columnWidth : .07,
+				columnWidth : .09,
+				maxWidth : 90,
 				xtype : 'combo',
 				valueField : 'value',
 				displayField : 'value',
@@ -366,9 +418,10 @@ Ext.define('CapsPay.view.adminview.rules.consecdaypayband.ConsecDayPayBandForm',
 				},
 				name : 'payRateSrc'
 			}, {
-				columnWidth : .07,
-				xtype : 'numberfield',
-				hideTrigger : true,
+				columnWidth : .09,
+				maxWidth : 90,
+				xtype : 'customnumberfield',
+				decimalPrecision : 2,
 				name:'payHours'
 			} ]
 		},
@@ -377,28 +430,22 @@ Ext.define('CapsPay.view.adminview.rules.consecdaypayband.ConsecDayPayBandForm',
 			xtype : 'container',
 			layout : 'hbox',
 			padding : '5 5 0 0',
-			// anchor : '80%',
 			items : [ {
 				xtype : 'displayfield',
+				labelWidth : 100,
 				fieldLabel : 'Last updated By'
-			}, {
-				xtype : 'tbspacer',
-				width : 5
 			}, {
 				xtype : 'displayfield',
 				name : 'updateUser'
 			}, {
-				xtype : 'tbspacer',
-				width : 50
-			}, {
-				xtype : 'label',
-				text : ' @ '
-			}, {
-				xtype : 'tbspacer',
-				width : 5
+				xtype : 'displayfield',
+				labelSeparator : '',
+				margin : '0 0 0 10',
+				labelWidth : 15,
+				fieldLabel : ' @ '
 			}, {
 				xtype : 'displayfield',
-				fieldLabel : '',
+				margin : '0 0 0 10',
 				name : 'updateDatetime'
 			} ]
 		}

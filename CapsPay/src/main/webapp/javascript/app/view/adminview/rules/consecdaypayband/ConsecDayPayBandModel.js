@@ -12,7 +12,7 @@ Ext.define('CapsPay.view.adminview.rules.consecdaypayband.ConsecDayPayBandModel'
 		/* Consec Day Pay Band store declaration */
 		consecDayPayBandList : {
 			model : 'CapsPay.model.rules.ConsecDayPayBand',
-			autoLoad : true,
+			autoLoad : false,
 			proxy : {
 				type : 'ajax',
 				url : '',
