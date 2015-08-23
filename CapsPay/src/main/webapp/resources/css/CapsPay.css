@@ -274,6 +274,17 @@ img.logoImg {
 	background: transparent url('../../resources/images/unchecked.gif');
 }
 
+.x-fieldset-header-default > .x-fieldset-header-text {
+    font: bold 11px tahoma,arial,helvetica,sans-serif !important;
+    color: #15428b !important;
+}
+
+.x-boundlist-item img.chkCombo {
+    background: transparent url('../../resources/images/unchecked.gif');
+}
+.x-boundlist-selected img.chkCombo{
+    background: transparent url('../../resources/images/checked.gif');
+}
 
 /* @include treelist-ui(
     $ui: 'nav',
