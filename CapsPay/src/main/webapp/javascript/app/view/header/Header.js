@@ -44,6 +44,11 @@ Ext.define('CapsPay.view.header.Header', {
 			xtype : 'toolbar',
 			cls : 'appMainHeaderId',
 			items : [
+			         // change label to display the maintenance message
+			         {
+			        	 xtype : 'label',
+			        	 html: '<p id="prodMaintenanceMsg" class="microsoft marquee"><span>Maintenance work is going on.</span></p>'
+			         },
 
 			'->', {
 				xtype : 'label',
