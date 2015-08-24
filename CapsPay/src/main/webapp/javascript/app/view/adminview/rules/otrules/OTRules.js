@@ -72,7 +72,7 @@ Ext.define('CapsPay.view.adminview.rules.otrules.OTRules', {
 		xtype : 'rules-otrulesform',
 		region : 'south',
 		url : '',
-		flex : 1,
+		flex : 2,
 		split : true,
 		collapsible : true,
 		hideCollapseTool : true,
