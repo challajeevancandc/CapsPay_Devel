@@ -29,6 +29,9 @@ Ext.define('CapsPay.view.adminview.rules.mprules.MPRules', {
 	items : [ {
 		region : 'center',
 		xtype : 'customgrid',
+		// this model name property is used to add column level filter based
+		// upon model data type
+		modelName : 'CapsPay.model.rules.MPRules',
 		reference : 'mpRulesGrid',
 		titleText : 'Meal Penalties',
 		columns : [ {
@@ -67,7 +70,7 @@ Ext.define('CapsPay.view.adminview.rules.mprules.MPRules', {
 		xtype : 'rules-mprulesform',
 		region : 'south',
 		url : '',
-		flex : 1,
+		flex : 3,
 		split : true,
 		collapsible : true,
 		hideCollapseTool : true,

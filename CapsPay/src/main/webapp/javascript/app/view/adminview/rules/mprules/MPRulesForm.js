@@ -18,116 +18,126 @@ Ext.define('CapsPay.view.adminview.rules.mprules.MPRulesForm', {
 		align : 'stretch',
 		pack : 'start'
 	},
+	fieldDefaults :{
+		labelWidth : 140,
+		labelSeparator : '',
+		anchor : '100%'
+	},
 	items : [ {
 		xtype : 'fieldset',
-		border : '0 0 2 0',
+		border : '0 0 1 0',
 		items : [ {
 			xtype : 'textfield',
 			fieldLabel : 'Id Meal Penalty',
 			width : '40%',
 			hidden : true,
-			labelWidth : 110,
 			name : 'id'
 		}, {
 			xtype : 'textfield',
 			fieldLabel : 'updateCount',
 			width : '40%',
 			hidden : true,
-			labelWidth : 110,
 			name : 'updateCount'
 		}, {
 			xtype : 'textfield',
 			fieldLabel : 'Mp Name',
-			width : '40%',
-			labelWidth : 110,
+			maxWidth : 510,
 			maxLength : 45,
 			name : 'mpName'
 		}, {
 			xtype : 'customtextarea',
 			fieldLabel : 'Description',
-			width : '40%',
-			labelWidth : 110,
+			maxWidth : 510,
 			maxLength : 255,
 			name : 'description'
 		} ]
 	},
 	/* first Row */
 	{
-		xtype : 'container',
-		defaults : {
-			padding : '0 0 0 10'
-		},
-		layout : {
-			type : 'column',
-			pack : 'start'
-		},
+		xtype : 'fieldset',
+		border : '0 0 1 0',
+		items : [
+	{
+		xtype : 'fieldcontainer',
+//		layout : {
+//			type : 'hbox',
+//			pack : 'start'
+//		},
+		layout : 'hbox',
 		items : [ {
-			columnWidth : .25,
 			xtype : 'datefield',
 			fieldLabel : 'Effective Date',
-			labelWidth : 110,
+			width : '40%',
+			maxWidth : 250,
+			value : new Date(),
+			format : Helper.getDefaultDateFormat(),
 			name : 'effectiveDate'
 		}, {
-			columnWidth : .3,
 			xtype : 'combo',
-			labelWidth : 140,
 			fieldLabel : 'Effective-Dated Rows',
+			labelWidth : 140,
+			margin : '0 0 0 10',
+			width : '40%',
+			maxWidth : 250,
 			name : 'effectiveDateRows'
 		}, {
-			columnWidth : .2,
-			xtype : 'numberfield',
-			hideTrigger : true,
-			labelWidth : 70,
-			maxLength : 9,
+			xtype : 'tbspacer',
+			width : 85
+		}, {
+			xtype : 'customnumberfield',
 			fieldLabel : 'MP Buyout',
-			name : 'mpBuyoutAmt',
-			value : '0'
+			labelWidth : 75,
+			hideTrigger : true,
+			maxLength : 6,
+			maxWidth : 135,
+			width : '30%',
+			margin : '0 0 0 10',
+			name : 'mpBuyoutAmt'
 		} ]
 	},
+	
 	/* end of first Row */
-
-	/* second Row */
-
 	{
-		xtype : 'container',
-		defaults : {
-			padding : '5 0 0 10',
-			labelAlign : 'top',
-			labelSeparator : '',
-		},
-		layout : {
-			type : 'column',
-			pack : 'start'
-		},
-		items : [ {
-			columnWidth : .12,
+		xtype : 'fieldcontainer',
+		layout : 'hbox',
+		items : [  {
 			xtype : 'numberfield',
+			fieldLabel : 'Min Meal Length(Mins)',
+			width : '30%',
+			maxWidth : 200,
 			allowDecimals : false,
 			hideTrigger : true,
-			fieldLabel : 'Min Meal <br>Length(Mins)',
-			labelWidth : 110,
 			maxLength : 3,
-			name : 'mealLenMin'
+			name : 'mealLenMin',
+			value : '0'
 		}, {
-			columnWidth : .12,
+			xtype : 'tbspacer',
+			width : 50
+		}, {
 			xtype : 'numberfield',
-			hideTrigger : true,
+			fieldLabel : 'Max Meal Length(Mins)',
+			labelWidth : 140,
+			width : '40%',
+			maxWidth : 200,
+			margin : '0 0 0 10',
 			allowDecimals : false,
-			fieldLabel : 'Max Meal <br>Length(Mins)',
-			labelWidth : 110,
+			hideTrigger : true,
 			maxLength : 3,
-			name : 'mealLenMax'
-		}, {
-			columnWidth : .20,
+			name : 'mealLenMax',
+			value : '0'
+		},{
+			xtype : 'tbspacer',
+			width : 50
+		},{
 			xtype : 'fieldcontainer',
-			labelWidth : 150,
-			margin:'17 0 0 0',
-			labelAlign : 'top',
+			labelWidth : 160,
+			margin:'0 0 0 10',
+			width : '50%',
 			fieldLabel : 'Only 1 Meal Within(Hours)',
 			layout : 'hbox',
 			items : [ {
 				xtype : 'customcombo',
-				width : 50,
+				maxWidth :55,
 				valueField : 'id',
 				displayField : 'value',
 				queryMode : 'local',
@@ -141,247 +151,335 @@ Ext.define('CapsPay.view.adminview.rules.mprules.MPRulesForm', {
 				// },
 				name : 'only1MealWithinCode'
 			}, {
-				xtype : 'numberfield',
-				// width:70,
-				flex : 1,
+				xtype : 'customnumberfield',
+				maxWidth :80,
 				padding : '0 0 0 5',
 				hideTrigger : true,
+				decimalPrecision : 4,
 				maxLength : 8,
 				name : 'only1MealWithinAmt'
 			} ]
-		}, {
-			columnWidth : .12,
-			xtype : 'numberfield',
-			hideTrigger : true,
-			labelWidth : 140,
-			fieldLabel : 'Last Meal Total <br>Work Minimum(Hrs)',
-			maxLength : 8,
-			name : 'lastMealTotalWorkMin'
-		}, {
-			columnWidth : .12,
-			xtype : 'checkbox',
-			labelWidth : 150,
-			fieldLabel : 'Meal 2 Same <br>As Meal 1',
-			inputValue : 1,
-			uncheckedValue : 0,
-			name : 'meal2SameAsMeal1'
-		}, {
-			columnWidth : .12,
-			xtype : 'numberfield',
-			allowDecimals : false,
-			hideTrigger : true,
-			labelWidth : 150,
-			fieldLabel : 'Max Meals with <br>Penalties',
-			maxLength : 3,
-			name : 'maxMealsWithPenalty'
 		} ]
 	},
-
-	/* end of second Row */
-
-	/* third Row */
-
+	
+	/* second Row */
 	{
-		xtype : 'container',
-		defaults : {
-			padding : '5 0 0 10',
-			labelAlign : 'top',
-			labelSeparator : '',
-			labelWidth : 100
-		},
-		layout : {
-			type : 'column',
-			pack : 'start'
-		},
+		xtype : 'fieldcontainer',
+		layout : 'hbox',
 		items : [ {
-			columnWidth : .1,
+			xtype : 'numberfield',
+			fieldLabel : 'Last Meal Total Work Minimum (Hrs)',
+			width : '50%',
+			maxWidth : 200,
+			hideTrigger : true,
+			maxLength : 8,
+			name : 'lastMealTotalWorkMin',
+			value : '0'
+		}, {
+			xtype : 'tbspacer',
+			width : 50
+		}, {
+			xtype : 'checkbox',
+			fieldLabel : 'Meal 2 Same As Meal 1',
+			labelWidth : 140,
+			inputValue : 1,
+			uncheckedValue : 0,
+			margin : '5 0 0 10',
+			width : '30%',
+			maxWidth : 200,
+			name : 'meal2SameAsMeal1'
+		},{
+			xtype : 'tbspacer',
+			width : 50
+		}, {
+			xtype : 'numberfield',
+			fieldLabel : 'Max Meals with Penalties',
+			labelWidth : 160,
+			margin : '5 0 0 10',
+			width : '30%',
+			maxWidth : 220,
+			allowDecimals : false,
+			hideTrigger : true,
+			maxLength : 3,
+			name : 'maxMealsWithPenalty',
+			value : '0'
+		}  ]
+	},
+	{
+		xtype : 'fieldcontainer',
+		layout : 'hbox',
+		items : [ {
 			xtype : 'numberfield',
 			hideTrigger : true,
 			allowDecimals : false,
-			fieldLabel : 'Grace Period <br>(Mins)',
-			labelWidth : 110,
+			fieldLabel : 'Grace Period (Mins)',
 			maxLength : 3,
-			name : 'gracePeriod'
+			width : '50%',
+			maxWidth : 200,
+			name : 'gracePeriod',
+			value : '0'
 		}, {
-			columnWidth : .06,
+			xtype : 'tbspacer',
+			width : 50
+		}, {
 			xtype : 'checkbox',
-			// labelWidth:100,
-			fieldLabel : 'Grace 2<br>Diff',
+//			labelWidth:80,
+			fieldLabel : 'Grace 2 Diff',
 			inputValue : 1,
 			uncheckedValue : 0,
 			checked:false,
+			width : '30%',
+			maxWidth : 200,
+			margin : '0 0 0 10',
 			name : 'gracePeriod2Diff',
 			reference : 'cbGracePeriod2Diff'
-		},
-		{
-			columnWidth : .1,
+		},{
+			xtype : 'tbspacer',
+			width : 50
+		}, {
 			xtype : 'numberfield',
-			reference:'graceperiodtxt',
+			fieldLabel : 'Grace Period 2 (Mins)',
+			reference:'graceperiod2txt',
+			labelWidth : 160,
+			width : '30%',
+			maxWidth : 220,
+			margin : '0 0 0 10',
 			hideTrigger : true,
 			allowDecimals : false,
-			// labelWidth:100,
-			fieldLabel : 'Grace Period 2 <br>(Mins)',
 			maxLength : 3,
 			bind : {
 				hidden : '{!cbGracePeriod2Diff.checked}'
 			},
-//			visibile:false,
-			name : 'gracePeriod2'
-		}, 
-		{
-			columnWidth : .1,
+			name : 'gracePeriod2',
+			value : '0'
+		}, {
 			xtype : 'displayfield',
+			width : '30%',
+			maxWidth : 220,
+			margin : '0 0 0 10',
 			bind : {
 				hidden : '{cbGracePeriod2Diff.checked}'
 			},
 			visibile:false
-		}, 
-		{
-			columnWidth : .1,
+		}  ]
+	},
+	{
+		xtype : 'fieldcontainer',
+		layout : 'hbox',
+		items : [ {
 			xtype : 'numberfield',
+			fieldLabel : 'Wrap Grace Period(Mins)',
+			width : '50%',
+			maxWidth : 200,
 			hideTrigger : true,
 			allowDecimals : false,
-			// labelWidth:100,
-			fieldLabel : 'Wrap Grace <br>Period(Mins)',
-			maxLength : 3,
-			name : 'wrapGracePeriod'
+			maxLength : 8,
+			name : 'wrapGracePeriod',
+			value : '0'
 		}, {
-			columnWidth : .1,
+			xtype : 'tbspacer',
+			width : 50
+		}, {
 			xtype : 'numberfield',
+			fieldLabel : 'First or Only Interval(Mins)',
+			labelWidth : 140,
 			hideTrigger : true,
 			allowDecimals : false,
-			// labelWidth:100,
-			fieldLabel : 'First or Only <br>Interval(Mins)',
-			maxLength : 3,
-			name : 'intervalMins'
+			margin : '0 0 0 10',
+			width : '30%',
+			maxWidth : 200,
+			name : 'intervalMins',
+			value : '0'
+		},{
+			xtype : 'tbspacer',
+			width : 50
 		}, {
-			columnWidth : .1,
 			xtype : 'numberfield',
-			hideTrigger : true,
+			fieldLabel : 'Subsequent Interval (Mins)',
+			labelWidth : 160,
+			margin : '5 0 0 10',
+			width : '30%',
+			maxWidth : 220,
 			allowDecimals : false,
-			// labelWidth:100,
-			fieldLabel : 'Subsequent <br>Interval (Mins)',
+			hideTrigger : true,
 			maxLength : 3,
-			name : 'intervalMins2'
-		}, {
-			columnWidth : .1,
+			name : 'intervalMins2',
+			value : '0'
+		}  ]
+	},
+	{
+		xtype : 'fieldcontainer',
+		layout : 'hbox',
+		items : [ {
 			xtype : 'checkbox',
-			// labelWidth:100,
-			fieldLabel : 'Allow French <br>Hours',
+			fieldLabel : 'Allow French Hours',
 			inputValue : 1,
 			uncheckedValue : 0,
+			width : '50%',
+			maxWidth : 200,
 			name : 'allowFrenchHours'
-		},
-
-		{
-			columnWidth : .1,
+		}, {
+			xtype : 'tbspacer',
+			width : 50
+		}, {
 			xtype : 'checkbox',
-			// labelWidth:100,
-			fieldLabel : 'Meal Nd In <br>Gold Time',
+			fieldLabel : 'Meal Nd In Gold Time',
+			labelWidth : 140,
 			inputValue : 1,
 			uncheckedValue : 0,
+			margin : '0 0 0 10',
+			width : '20%',
+			maxWidth : 150,
 			name : 'mealNdInGoldTime'
-		}, {
-			columnWidth : .05,
+		},{
 			xtype : 'checkbox',
-			labelWidth : 40,
+			labelWidth : 63,
 			fieldLabel : 'Meals Nd',
 			inputValue : 1,
 			uncheckedValue : 0,
+			margin : '0 0 0 20',
+			width : '10%',
+			maxWidth : 60,
 			name : 'mealsNd'
+		},{
+			xtype : 'tbspacer',
+			width : 20
 		}, {
-			columnWidth : .1,
 			xtype : 'checkbox',
-			labelWidth : 120,
-			fieldLabel : 'Subtract Meal In <br>Gold Time',
+			labelWidth : 160,
+			fieldLabel : 'Subtract Meal In Gold Time',
 			inputValue : 1,
 			uncheckedValue : 0,
+			margin : '0 0 0 10',
+			width : '30%',
+			maxWidth : 200,
 			name : 'subtractMealInGoldTime'
-		} ]
+		}  ]
 	},
-
-	/* end of third Row */
-
-	/* forth Row */
+	
 	{
-		xtype : 'container',
-		defaults : {
-			padding : '5 0 0 10',
-			labelAlign : 'top',
-			labelSeparator : '',
-			labelWidth : 100
-		},
-		layout : {
-			type : 'column',
-			pack : 'start'
-		},
+		xtype : 'fieldcontainer',
+		layout : 'hbox',
 		items : [ {
-			columnWidth : .1,
 			xtype : 'checkbox',
-			fieldLabel : 'Last Meal<br> Walking Allowed',
-			labelWidth : 110,
+			fieldLabel : 'Last Meal Walking Allowed',
+			width : '50%',
+			maxWidth : 200,
 			inputValue : 1,
 			uncheckedValue : 0,
 			name : 'lastMealWalkingAllowed'
 		}, {
-			columnWidth : .15,
+			xtype : 'tbspacer',
+			width : 50
+		}, {
 			xtype : 'numberfield',
+			fieldLabel : 'Last Meal Walking Grace Period (Mins)',
+			labelWidth : 140,
 			allowDecimals : false,
 			hideTrigger : true,
 			maxLength : 3,
-			fieldLabel : 'Last Meal Walking <br>Grace Period (Mins)',
-			name : 'lastMealWalkingGracePeriod'
-		},
-
-		{
-			columnWidth : .1,
-			xtype : 'numberfield',
-			hideTrigger : true,
-			fieldLabel : 'NDB Cut-off <br>Interval (Hours)',
-			maxLength : 7,
-			name : 'ndbCutoffInterval'
+			margin : '0 0 0 10',
+			width : '30%',
+			maxWidth : 200,
+			name : 'lastMealWalkingGracePeriod',
+			value : '0'
 		}, {
-			columnWidth : .1,
+			xtype : 'tbspacer',
+			width : 50
+		}, {
+			xtype : 'customnumberfield',
+			fieldLabel : 'NDB Cut-off Interval (Hours)',
+			labelWidth : 160,
+			margin : '0 0 0 10',
+			width : '30%',
+			maxWidth : 220,
+			decimalPrecision : 4,
+			allowDecimals : false,
+			hideTrigger : true,
+			maxLength : 3,
+			name : 'ndbCutoffInterval',
+			value : '0'
+		}  ]
+	},
+	{
+		xtype : 'fieldcontainer',
+		layout : 'hbox',
+		items : [ {
 			xtype : 'checkbox',
-			fieldLabel : 'Portal to <br>Portal',
+			fieldLabel : 'Portal to Portal',
 			inputValue : 1,
 			uncheckedValue : 0,
+			width : '50%',
+			maxWidth : 200,
 			name : 'portalToPortal'
 		}, {
-			columnWidth : .1,
-			xtype : 'checkbox',
-			fieldLabel : 'Include <br>Travel AM',
-			inputValue : 1,
-			uncheckedValue : 0,
-			name : 'inclTravelAM'
+			xtype : 'tbspacer',
+			width : 50
 		}, {
-			columnWidth : .1,
 			xtype : 'checkbox',
-			fieldLabel : 'Include <br>Travel PM',
+			fieldLabel : 'Include Travel AM',
+			labelWidth : 140,
 			inputValue : 1,
 			uncheckedValue : 0,
+			margin : '0 0 0 10',
+			width : '30%',
+			maxWidth : 200,
+			name : 'inclTravelAM'
+		},{
+			xtype : 'tbspacer',
+			width : 50
+		}, {
+			xtype : 'checkbox',
+			labelWidth : 160,
+			fieldLabel : 'Include Travel PM',
+			inputValue : 1,
+			uncheckedValue : 0,
+			margin : '0 0 0 10',
+			width : '30%',
+			maxWidth : 200,
 			name : 'inclTravelPM'
-		},
-
-		{
-			columnWidth : .1,
+		}  ]
+	},
+	{
+		xtype : 'fieldcontainer',
+		layout : 'hbox',
+		items : [ {
 			xtype : 'checkbox',
-			fieldLabel : 'Include <br>Makeup AM',
+			fieldLabel : 'Include Makeup AM',
 			inputValue : 1,
 			uncheckedValue : 0,
+			width : '50%',
+			maxWidth : 200,
 			name : 'inclMkupAM'
 		}, {
-			columnWidth : .1,
+			xtype : 'tbspacer',
+			width : 50
+		}, {
 			xtype : 'checkbox',
-			fieldLabel : 'Include <br>Makeup PM',
+			fieldLabel : 'Include Makeup PM',
+			labelWidth : 140,
 			inputValue : 1,
 			uncheckedValue : 0,
+			margin : '0 0 0 10',
+			width : '30%',
+			maxWidth : 200,
 			name : 'inclMkupPM'
 		} ]
-	},
-	/* end of forth Row */
+	}
+	/* end of second Row */
 
+	/* third Row */
+
+		/* end of third Row */
+
+	/* forth Row */
+	/* end of forth Row */
+	]},
 	/* fifth Row */
+	{
+		xtype : 'fieldset',
+		border : '0 0 0 0',
+		items : [
 	{
 		xtype : 'container',
 		defaults : {
@@ -987,34 +1085,28 @@ Ext.define('CapsPay.view.adminview.rules.mprules.MPRulesForm', {
 			minValue : 0,
 			value : 0
 		} ]
-	},
+	}
+	]},
 	/* end of eight row */
 	{
 		xtype : 'container',
 		layout : 'hbox',
-		padding : '5 5 0 0',
-		// anchor : '80%',
+		padding : '5 0 0 5',
 		items : [ {
 			xtype : 'displayfield',
 			fieldLabel : 'Last updated By'
 		}, {
-			xtype : 'tbspacer',
-			width : 5
-		}, {
 			xtype : 'displayfield',
 			name : 'updateUser'
 		}, {
-			xtype : 'tbspacer',
-			width : 50
-		}, {
-			xtype : 'label',
-			text : ' @ '
-		}, {
-			xtype : 'tbspacer',
-			width : 5
+			xtype : 'displayfield',
+			labelSeparator : '',
+			margin : '0 0 0 10',
+			labelWidth : 15,
+			fieldLabel : ' @ '
 		}, {
 			xtype : 'displayfield',
-			fieldLabel : '',
+			margin : '0 0 0 10',
 			name : 'updateDatetime'
 		} ]
 	} ]
