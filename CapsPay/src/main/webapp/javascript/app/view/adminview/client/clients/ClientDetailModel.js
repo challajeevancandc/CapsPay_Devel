@@ -104,18 +104,6 @@ Ext.define('CapsPay.view.adminview.client.clients.ClientDetailModel', {
 				}
 			}
 		},
-		capsCoordinatorList : {
-			model : 'CapsPay.model.client.Clients',
-			autoLoad : true,
-			proxy : {
-				type : 'ajax',
-				url : CapsPay.util.Helper.getServicePath() + 'Clients.json',
-				reader : {
-					type : 'json',
-					rootProperty : 'Clients'
-				}
-			}
-		},
 		defaultProjectSpecialRuleList : {
 			model : 'CapsPay.model.client.Clients',
 			autoLoad : true,
