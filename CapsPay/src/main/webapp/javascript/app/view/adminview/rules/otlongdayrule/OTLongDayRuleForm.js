@@ -8,7 +8,7 @@ Ext.define('CapsPay.view.adminview.rules.otlongdayrule.OTLongDayRuleForm', {
 	extend : 'CapsPay.view.common.CustomForm',
 	requires : [ 'CapsPay.view.common.CustomForm' ],
 	xtype : 'rules-otlongdayruleform',
-	bodyPadding : '10 10 10 10',
+	bodyPadding : '20 0 20 0',
 	autoScroll : true,
 	isDuplicateBtn : true,
 	layout : {
@@ -16,542 +16,559 @@ Ext.define('CapsPay.view.adminview.rules.otlongdayrule.OTLongDayRuleForm', {
 		align : 'stretch',
 		pack : 'start'
 	},
+	fieldDefaults : {
+		labelSeparator : '',
+		labelWidth : 130,
+		anchor : '100%'
+	},
 	items : [ {
-		xtype : 'customtextfield',
-		fieldLabel : 'Long Day Rule Name',
-		style : 'width:40% !important',
-		labelWidth : 130,
-		allowBlank:false,
-		maxLength : 45,
-		name : 'longDayName'
-	}, {
-		xtype : 'customtextarea',
-		fieldLabel : 'Description',
-		style : 'width:60% !important',
-		labelWidth : 130,
-		allowBlank:false,
-		maxLength : 255,
-		name : 'description'
-	}, {
-		xtype : 'checkbox',
-		fieldLabel : 'Is Active',
-		labelWidth : 130,
-		inputValue : 1,
-		uncheckedValue : 0,
-		name : 'isActive'
-	}, {
-
-		xtype : 'fieldcontainer',
-		componentCls : 'fieldMarginCls',
-		layout : {
-			type : 'hbox',
-			align : 'stretch',
-			pack : 'start'
-		},
-		defaults : {
-			labelAlign : 'top',
-			labelSeparator : '',
-			padding : '0 0 0 10'
-		},
-
+		xtype : 'fieldset',
+		border : '0 0 1 0',
 		items : [ {
-			xtype : 'numberfield',
-			hideTrigger : true,
-			fieldLabel : 'Num Hours',
-			labelWidth : 30,
-			padding : '0 0 0 5',
-			width : '10%',
-			name : 'numberOfHours'
+			xtype : 'customtextfield',
+			fieldLabel : 'Long Day Rule Name',
+			maxWidth : 625,
+			allowBlank : false,
+			maxLength : 45,
+			name : 'longDayName'
+		}, {
+			xtype : 'customtextarea',
+			fieldLabel : 'Description',
+			allowBlank : false,
+			maxWidth : 625,
+			maxLength : 255,
+			name : 'description'
 		}, {
 			xtype : 'checkbox',
-			fieldLabel : 'Elapsed',
-			width : '10%',
+			fieldLabel : 'Is Active',
 			inputValue : 1,
 			uncheckedValue : 0,
-			name : 'elapsedHours'
-		}, {
-			xtype : 'numberfield',
-			hideTrigger : true,
-			fieldLabel : 'Penalty Hours',
-			width : '10%',
-			name : 'penaltyStartHours'
-		}, {
-			xtype : 'checkbox',
-			fieldLabel : 'Include Travel',
-			width : '10%',
-			inputValue : 1,
-			uncheckedValue : 0,
-			name : 'includeTravel'
-		}, {
-			xtype : 'checkbox',
-			width : '30%',
-			fieldLabel : 'Replace Hours After Penalty',
-			inputValue : 1,
-			uncheckedValue : 0,
-			name : 'replaceHoursAfterPenalty'
+			name : 'isActive'
 		} ]
 	}, {
-		xtype : 'fieldcontainer',
-		fieldLabel : 'Effective Date',
-		labelWidth : 130,
-		layout : 'hbox',
-		defaults : {
-			padding : '0 0 0 10'
-		},
+		xtype : 'fieldset',
+		border : '0 0 1 0',
 		items : [ {
-			xtype : 'datefield',
-			width : '15%',
-			padding : '0 0 0 0',
-			name : 'effectiveDate'
+			xtype : 'fieldcontainer',
+			layout : 'hbox',
+			items : [ {
+				xtype : 'numberfield',
+				fieldLabel : 'Num Hours',
+				width : '50%',
+				maxWidth : 200,
+				hideTrigger : true,
+				maxLength : 8,
+				name : 'numberOfHours'
+			}, {
+				xtype : 'tbspacer',
+				width : 35
+			}, {
+				xtype : 'numberfield',
+				fieldLabel : 'Penalty Hours',
+				labelWidth : 90,
+				margin : '0 0 0 10',
+				width : '30%',
+				maxWidth : 150,
+				allowDecimals : false,
+				hideTrigger : true,
+				maxLength : 3,
+				name : 'penaltyStartHours'
+			}  ]
 		}, {
-			xtype : 'combo',
-			width : '15%',
-			// padding:'0 0 0 10',
-			valueField : 'id',
-			displayField : 'value',
-			queryMode : 'local',
-			name : 'effectiveDate'
+			xtype : 'fieldcontainer',
+			layout : 'hbox',
+			items : [ {
+				xtype : 'checkbox',
+				fieldLabel : 'Include Travel',
+				inputValue : 1,
+				uncheckedValue : 0,
+				width : '50%',
+				maxWidth : 200,
+				name : 'includeTravel'
+			}, {
+				xtype : 'tbspacer',
+				width : 35
+			}, {
+				xtype : 'checkbox',
+				fieldLabel : 'Elapsed',
+				labelWidth : 90,
+				inputValue : 1,
+				uncheckedValue : 0,
+				margin : '0 0 0 10',
+				width : '30%',
+				maxWidth : 150,
+				name : 'elapsedHours'
+			},{
+				xtype : 'tbspacer',
+				width : 30
+			}, {
+				xtype : 'checkbox',
+				labelWidth : 170,
+				fieldLabel : 'Replace Hours After Penalty',
+				inputValue : 1,
+				uncheckedValue : 0,
+				margin : '0 0 0 10',
+				width : '30%',
+				maxWidth : 200,
+				name : 'replaceHoursAfterPenalty'
+			}  ]
+		},
+		{
+			xtype : 'fieldcontainer',
+//			width : '50%',
+			fieldLabel : 'Effective Date',
+			layout : 'hbox',
+			items : [ {
+				xtype : 'datefield',
+				width :100,				
+				name : 'effectiveDate'
+			}, {
+				xtype : 'combo',
+				width :110,
+				padding : '0 0 0 10',
+				valueField : 'id',
+				displayField : 'value',
+				queryMode : 'local',
+				name : 'effectiveDate1'
+			} ]
 		} ]
 	},
 	/* first row */
 	{
-		xtype : 'container',
-		defaults : {
-			padding : '5 0 0 10'
-		},
-		layout : {
-			type : 'column',
-			pack : 'start'
-		},
+		xtype : 'fieldset',
+		border : '0 0 0 0',
 		items : [ {
-			columnWidth : .04,
-			padding : '5 0 0 0',
-			xtype : 'label',
-			text : 'Band'
-		}, {
-			columnWidth : .07,
-			xtype : 'label',
-			text : '# of intervals'
-		}, {
-			columnWidth : .07,
-			xtype : 'label',
-			text : 'length in mins'
-		}, {
-			columnWidth : .07,
-			xtype : 'label',
-			text : 'day 1-5 type'
-		}, {
-			columnWidth : .07,
-			xtype : 'label',
-			text : 'day 1-5 penalty'
-		}, {
-			columnWidth : .07,
-			xtype : 'label',
-			text : 'day 6 type'
-		}, {
-			columnWidth : .07,
-			xtype : 'label',
-			text : 'day 6 penalty'
-		}, {
-			columnWidth : .07,
-			xtype : 'label',
-			text : 'day 7 type'
-		}, {
-			columnWidth : .07,
-			xtype : 'label',
-			text : 'day 7 penalty'
-		}, {
-			columnWidth : .07,
-			xtype : 'label',
-			text : 'holiday type'
-		}, {
-			columnWidth : .07,
-			xtype : 'label',
-			text : 'holiday penalty'
-		}
+			xtype : 'container',
+			defaults : {
+				padding : '5 0 0 10'
+			},
+			layout : {
+				type : 'column',
+				pack : 'start'
+			},
+			items : [ {
+				columnWidth : .04,
+				padding : '5 0 0 0',
+				xtype : 'label',
+				text : 'Band'
+			}, {
+				columnWidth : .07,
+				xtype : 'label',
+				text : '# of intervals'
+			}, {
+				columnWidth : .07,
+				xtype : 'label',
+				text : 'length in mins'
+			}, {
+				columnWidth : .07,
+				xtype : 'label',
+				text : 'day 1-5 type'
+			}, {
+				columnWidth : .07,
+				xtype : 'label',
+				text : 'day 1-5 penalty'
+			}, {
+				columnWidth : .07,
+				xtype : 'label',
+				text : 'day 6 type'
+			}, {
+				columnWidth : .07,
+				xtype : 'label',
+				text : 'day 6 penalty'
+			}, {
+				columnWidth : .07,
+				xtype : 'label',
+				text : 'day 7 type'
+			}, {
+				columnWidth : .07,
+				xtype : 'label',
+				text : 'day 7 penalty'
+			}, {
+				columnWidth : .07,
+				xtype : 'label',
+				text : 'holiday type'
+			}, {
+				columnWidth : .07,
+				xtype : 'label',
+				text : 'holiday penalty'
+			}
 
-		]
-	},
-	/* end of first row */
+			]
+		},
+		/* end of first row */
 
-	/* second row */
-	{
-		xtype : 'container',
-		defaults : {
-			padding : '5 0 0 10'
-		},
-		layout : {
-			type : 'column',
-			pack : 'start'
-		},
-		items : [ {
-			columnWidth : .04,
-			padding : '5 0 0 0',
-			xtype : 'label',
-			text : '1'
-		}, {
-			xtype:'hiddenfield',
-			name:'bandNum',
-			value:'1'
-		}, {
-			columnWidth : .07,
-			xtype : 'numberfield',
-			hideTrigger : true,
-			maxLength : 5,
-			name:'intervals'
-		}, {
-			columnWidth : .07,
-			xtype : 'numberfield',
-			hideTrigger : true,
-			maxLength : 7,
-			name:'lengthMins',
-			value : '0'
-		}, {
-			columnWidth : .07,
-			xtype : 'combo',
-			valueField : 'value',
-			displayField : 'value',
-			queryMode : 'local',
-			bind : {
-				store : '{dayTypeList}'
+		/* second row */
+		{
+			xtype : 'container',
+			defaults : {
+				padding : '5 0 0 10'
 			},
-			name:'day5Type'
-		}, {
-			columnWidth : .07,
-			xtype : 'combo',
-			valueField : 'value',
-			displayField : 'value',
-			queryMode : 'local',
-			bind : {
-				store : '{longDayPenaltyList}'
+			layout : {
+				type : 'column',
+				pack : 'start'
 			},
-			name:'day5Penalty'
-		}, {
-			columnWidth : .07,
-			xtype : 'combo',
-			valueField : 'value',
-			displayField : 'value',
-			queryMode : 'local',
-			bind : {
-				store : '{dayTypeList}'
-			},
-			name:'day6Type'
-		}, {
-			columnWidth : .07,
-			xtype : 'combo',
-			valueField : 'value',
-			displayField : 'value',
-			queryMode : 'local',
-			bind : {
-				store : '{longDayPenaltyList}'
-			},
-			name:'day6Penalty'
-		}, {
-			columnWidth : .07,
-			xtype : 'combo',
-			valueField : 'value',
-			displayField : 'value',
-			queryMode : 'local',
-			bind : {
-				store : '{dayTypeList}'
-			},
-			name:'day7Type'
-		}, {
-			columnWidth : .07,
-			xtype : 'combo',
-			valueField : 'value',
-			displayField : 'value',
-			queryMode : 'local',
-			bind : {
-				store : '{longDayPenaltyList}'
-			},
-			name:'day7Penalty'
-		}, {
-			columnWidth : .07,
-			xtype : 'combo',
-			valueField : 'value',
-			displayField : 'value',
-			queryMode : 'local',
-			bind : {
-				store : '{dayTypeList}'
-			},
-			name:'holType'
-		}, {
-			columnWidth : .07,
-			xtype : 'combo',
-			valueField : 'value',
-			displayField : 'value',
-			queryMode : 'local',
-			bind : {
-				store : '{longDayPenaltyList}'
-			},
-			name:'holPenalty'
-		}
+			items : [ {
+				columnWidth : .04,
+				padding : '5 0 0 0',
+				xtype : 'label',
+				text : '1'
+			}, {
+				xtype : 'hiddenfield',
+				name : 'bandNum',
+				value : '1'
+			}, {
+				columnWidth : .07,
+				xtype : 'numberfield',
+				hideTrigger : true,
+				maxLength : 5,
+				name : 'intervals'
+			}, {
+				columnWidth : .07,
+				xtype : 'numberfield',
+				hideTrigger : true,
+				maxLength : 7,
+				name : 'lengthMins',
+				value : '0'
+			}, {
+				columnWidth : .07,
+				xtype : 'combo',
+				valueField : 'value',
+				displayField : 'value',
+				queryMode : 'local',
+				bind : {
+					store : '{dayTypeList}'
+				},
+				name : 'day5Type'
+			}, {
+				columnWidth : .07,
+				xtype : 'combo',
+				valueField : 'value',
+				displayField : 'value',
+				queryMode : 'local',
+				bind : {
+					store : '{longDayPenaltyList}'
+				},
+				name : 'day5Penalty'
+			}, {
+				columnWidth : .07,
+				xtype : 'combo',
+				valueField : 'value',
+				displayField : 'value',
+				queryMode : 'local',
+				bind : {
+					store : '{dayTypeList}'
+				},
+				name : 'day6Type'
+			}, {
+				columnWidth : .07,
+				xtype : 'combo',
+				valueField : 'value',
+				displayField : 'value',
+				queryMode : 'local',
+				bind : {
+					store : '{longDayPenaltyList}'
+				},
+				name : 'day6Penalty'
+			}, {
+				columnWidth : .07,
+				xtype : 'combo',
+				valueField : 'value',
+				displayField : 'value',
+				queryMode : 'local',
+				bind : {
+					store : '{dayTypeList}'
+				},
+				name : 'day7Type'
+			}, {
+				columnWidth : .07,
+				xtype : 'combo',
+				valueField : 'value',
+				displayField : 'value',
+				queryMode : 'local',
+				bind : {
+					store : '{longDayPenaltyList}'
+				},
+				name : 'day7Penalty'
+			}, {
+				columnWidth : .07,
+				xtype : 'combo',
+				valueField : 'value',
+				displayField : 'value',
+				queryMode : 'local',
+				bind : {
+					store : '{dayTypeList}'
+				},
+				name : 'holType'
+			}, {
+				columnWidth : .07,
+				xtype : 'combo',
+				valueField : 'value',
+				displayField : 'value',
+				queryMode : 'local',
+				bind : {
+					store : '{longDayPenaltyList}'
+				},
+				name : 'holPenalty'
+			}
 
-		]
-	},
-	/* end of second row */
+			]
+		},
+		/* end of second row */
 
-	/* third row */
-	{
-		xtype : 'container',
-		defaults : {
-			padding : '5 0 0 10'
-		},
-		layout : {
-			type : 'column',
-			pack : 'start'
-		},
-		items : [ {
-			columnWidth : .04,
-			padding : '5 0 0 0',
-			xtype : 'label',
-			text : '2'
-		}, {
-			xtype:'hiddenfield',
-			name:'bandNum',
-			value:'2'
-		}, {
-			columnWidth : .07,
-			xtype : 'numberfield',
-			hideTrigger : true,
-			maxLength : 5,
-			name:'intervals'
-		}, {
-			columnWidth : .07,
-			xtype : 'numberfield',
-			hideTrigger : true,
-			maxLength : 7,
-			name:'lengthMins',
-			value : '0'
-		}, {
-			columnWidth : .07,
-			xtype : 'combo',
-			valueField : 'value',
-			displayField : 'value',
-			queryMode : 'local',
-			bind : {
-				store : '{dayTypeList}'
+		/* third row */
+		{
+			xtype : 'container',
+			defaults : {
+				padding : '5 0 0 10'
 			},
-			name:'day5Type'
-		}, {
-			columnWidth : .07,
-			xtype : 'combo',
-			valueField : 'value',
-			displayField : 'value',
-			queryMode : 'local',
-			bind : {
-				store : '{longDayPenaltyList}'
+			layout : {
+				type : 'column',
+				pack : 'start'
 			},
-			name:'day5Penalty'
-		}, {
-			columnWidth : .07,
-			xtype : 'combo',
-			valueField : 'value',
-			displayField : 'value',
-			queryMode : 'local',
-			bind : {
-				store : '{dayTypeList}'
-			},
-			name:'day6Type'
-		}, {
-			columnWidth : .07,
-			xtype : 'combo',
-			valueField : 'value',
-			displayField : 'value',
-			queryMode : 'local',
-			bind : {
-				store : '{longDayPenaltyList}'
-			},
-			name:'day6Penalty'
-		}, {
-			columnWidth : .07,
-			xtype : 'combo',
-			valueField : 'value',
-			displayField : 'value',
-			queryMode : 'local',
-			bind : {
-				store : '{dayTypeList}'
-			},
-			name:'day7Type'
-		}, {
-			columnWidth : .07,
-			xtype : 'combo',
-			valueField : 'value',
-			displayField : 'value',
-			queryMode : 'local',
-			bind : {
-				store : '{longDayPenaltyList}'
-			},
-			name:'day7Penalty'
-		}, {
-			columnWidth : .07,
-			xtype : 'combo',
-			valueField : 'value',
-			displayField : 'value',
-			queryMode : 'local',
-			bind : {
-				store : '{dayTypeList}'
-			},
-			name:'holType'
-		}, {
-			columnWidth : .07,
-			xtype : 'combo',
-			valueField : 'value',
-			displayField : 'value',
-			queryMode : 'local',
-			bind : {
-				store : '{longDayPenaltyList}'
-			},
-			name:'holPenalty'
-		}
+			items : [ {
+				columnWidth : .04,
+				padding : '5 0 0 0',
+				xtype : 'label',
+				text : '2'
+			}, {
+				xtype : 'hiddenfield',
+				name : 'bandNum',
+				value : '2'
+			}, {
+				columnWidth : .07,
+				xtype : 'numberfield',
+				hideTrigger : true,
+				maxLength : 5,
+				name : 'intervals'
+			}, {
+				columnWidth : .07,
+				xtype : 'numberfield',
+				hideTrigger : true,
+				maxLength : 7,
+				name : 'lengthMins',
+				value : '0'
+			}, {
+				columnWidth : .07,
+				xtype : 'combo',
+				valueField : 'value',
+				displayField : 'value',
+				queryMode : 'local',
+				bind : {
+					store : '{dayTypeList}'
+				},
+				name : 'day5Type'
+			}, {
+				columnWidth : .07,
+				xtype : 'combo',
+				valueField : 'value',
+				displayField : 'value',
+				queryMode : 'local',
+				bind : {
+					store : '{longDayPenaltyList}'
+				},
+				name : 'day5Penalty'
+			}, {
+				columnWidth : .07,
+				xtype : 'combo',
+				valueField : 'value',
+				displayField : 'value',
+				queryMode : 'local',
+				bind : {
+					store : '{dayTypeList}'
+				},
+				name : 'day6Type'
+			}, {
+				columnWidth : .07,
+				xtype : 'combo',
+				valueField : 'value',
+				displayField : 'value',
+				queryMode : 'local',
+				bind : {
+					store : '{longDayPenaltyList}'
+				},
+				name : 'day6Penalty'
+			}, {
+				columnWidth : .07,
+				xtype : 'combo',
+				valueField : 'value',
+				displayField : 'value',
+				queryMode : 'local',
+				bind : {
+					store : '{dayTypeList}'
+				},
+				name : 'day7Type'
+			}, {
+				columnWidth : .07,
+				xtype : 'combo',
+				valueField : 'value',
+				displayField : 'value',
+				queryMode : 'local',
+				bind : {
+					store : '{longDayPenaltyList}'
+				},
+				name : 'day7Penalty'
+			}, {
+				columnWidth : .07,
+				xtype : 'combo',
+				valueField : 'value',
+				displayField : 'value',
+				queryMode : 'local',
+				bind : {
+					store : '{dayTypeList}'
+				},
+				name : 'holType'
+			}, {
+				columnWidth : .07,
+				xtype : 'combo',
+				valueField : 'value',
+				displayField : 'value',
+				queryMode : 'local',
+				bind : {
+					store : '{longDayPenaltyList}'
+				},
+				name : 'holPenalty'
+			}
 
-		]
-	},
-	/* end of third row */
-	/* fourth row */
-	{
-		xtype : 'container',
-		defaults : {
-			padding : '5 0 0 10'
+			]
 		},
-		layout : {
-			type : 'column',
-			pack : 'start'
-		},
-		items : [ {
-			columnWidth : .04,
-			padding : '5 0 0 0',
-			xtype : 'label',
-			text : '3'
-		}, {
-			xtype:'hiddenfield',
-			name:'bandNum',
-			value:'3'
-		}, {
-			columnWidth : .07,
-			xtype : 'numberfield',
-			hideTrigger : true,
-			maxLength : 5,
-			name:'intervals'
-		}, {
-			columnWidth : .07,
-			xtype : 'numberfield',
-			hideTrigger : true,
-			maxLength : 7,
-			name:'lengthMins',
-			value : '0'
-		}, {
-			columnWidth : .07,
-			xtype : 'combo',
-			valueField : 'value',
-			displayField : 'value',
-			queryMode : 'local',
-			bind : {
-				store : '{dayTypeList}'
+		/* end of third row */
+		/* fourth row */
+		{
+			xtype : 'container',
+			defaults : {
+				padding : '5 0 0 10'
 			},
-			name:'day5Type'
-		}, {
-			columnWidth : .07,
-			xtype : 'combo',
-			valueField : 'value',
-			displayField : 'value',
-			queryMode : 'local',
-			bind : {
-				store : '{longDayPenaltyList}'
+			layout : {
+				type : 'column',
+				pack : 'start'
 			},
-			name:'day5Penalty'
-		}, {
-			columnWidth : .07,
-			xtype : 'combo',
-			valueField : 'value',
-			displayField : 'value',
-			queryMode : 'local',
-			bind : {
-				store : '{dayTypeList}'
-			},
-			name:'day6Type'
-		}, {
-			columnWidth : .07,
-			xtype : 'combo',
-			valueField : 'value',
-			displayField : 'value',
-			queryMode : 'local',
-			bind : {
-				store : '{longDayPenaltyList}'
-			},
-			name:'day6Penalty'
-		}, {
-			columnWidth : .07,
-			xtype : 'combo',
-			valueField : 'value',
-			displayField : 'value',
-			queryMode : 'local',
-			bind : {
-				store : '{dayTypeList}'
-			},
-			name:'day7Type'
-		}, {
-			columnWidth : .07,
-			xtype : 'combo',
-			valueField : 'value',
-			displayField : 'value',
-			queryMode : 'local',
-			bind : {
-				store : '{longDayPenaltyList}'
-			},
-			name:'day7Penalty'
-		}, {
-			columnWidth : .07,
-			xtype : 'combo',
-			valueField : 'value',
-			displayField : 'value',
-			queryMode : 'local',
-			bind : {
-				store : '{dayTypeList}'
-			},
-			name:'holType'
-		}, {
-			columnWidth : .07,
-			xtype : 'combo',
-			valueField : 'value',
-			displayField : 'value',
-			queryMode : 'local',
-			bind : {
-				store : '{longDayPenaltyList}'
-			},
-			name:'holPenalty'
-		}
+			items : [ {
+				columnWidth : .04,
+				padding : '5 0 0 0',
+				xtype : 'label',
+				text : '3'
+			}, {
+				xtype : 'hiddenfield',
+				name : 'bandNum',
+				value : '3'
+			}, {
+				columnWidth : .07,
+				xtype : 'numberfield',
+				hideTrigger : true,
+				maxLength : 5,
+				name : 'intervals'
+			}, {
+				columnWidth : .07,
+				xtype : 'numberfield',
+				hideTrigger : true,
+				maxLength : 7,
+				name : 'lengthMins',
+				value : '0'
+			}, {
+				columnWidth : .07,
+				xtype : 'combo',
+				valueField : 'value',
+				displayField : 'value',
+				queryMode : 'local',
+				bind : {
+					store : '{dayTypeList}'
+				},
+				name : 'day5Type'
+			}, {
+				columnWidth : .07,
+				xtype : 'combo',
+				valueField : 'value',
+				displayField : 'value',
+				queryMode : 'local',
+				bind : {
+					store : '{longDayPenaltyList}'
+				},
+				name : 'day5Penalty'
+			}, {
+				columnWidth : .07,
+				xtype : 'combo',
+				valueField : 'value',
+				displayField : 'value',
+				queryMode : 'local',
+				bind : {
+					store : '{dayTypeList}'
+				},
+				name : 'day6Type'
+			}, {
+				columnWidth : .07,
+				xtype : 'combo',
+				valueField : 'value',
+				displayField : 'value',
+				queryMode : 'local',
+				bind : {
+					store : '{longDayPenaltyList}'
+				},
+				name : 'day6Penalty'
+			}, {
+				columnWidth : .07,
+				xtype : 'combo',
+				valueField : 'value',
+				displayField : 'value',
+				queryMode : 'local',
+				bind : {
+					store : '{dayTypeList}'
+				},
+				name : 'day7Type'
+			}, {
+				columnWidth : .07,
+				xtype : 'combo',
+				valueField : 'value',
+				displayField : 'value',
+				queryMode : 'local',
+				bind : {
+					store : '{longDayPenaltyList}'
+				},
+				name : 'day7Penalty'
+			}, {
+				columnWidth : .07,
+				xtype : 'combo',
+				valueField : 'value',
+				displayField : 'value',
+				queryMode : 'local',
+				bind : {
+					store : '{dayTypeList}'
+				},
+				name : 'holType'
+			}, {
+				columnWidth : .07,
+				xtype : 'combo',
+				valueField : 'value',
+				displayField : 'value',
+				queryMode : 'local',
+				bind : {
+					store : '{longDayPenaltyList}'
+				},
+				name : 'holPenalty'
+			}
 
-		]
+			]
+		} ]
 	},
 	/* end of fourth row */
 	{
 		xtype : 'container',
 		layout : 'hbox',
-		padding : '5 5 0 0',
-		// anchor : '80%',
+		padding : '5 5 0 10',
 		items : [ {
 			xtype : 'displayfield',
 			fieldLabel : 'Last updated By'
 		}, {
-			xtype : 'tbspacer',
-			width : 5
-		}, {
 			xtype : 'displayfield',
 			name : 'updateUser'
 		}, {
-			xtype : 'tbspacer',
-			width : 50
-		}, {
-			xtype : 'label',
-			text : ' @ '
-		}, {
-			xtype : 'tbspacer',
-			width : 5
+			xtype : 'displayfield',
+			labelSeparator : '',
+			margin : '0 0 0 10',
+			labelWidth : 15,
+			fieldLabel : ' @ '
 		}, {
 			xtype : 'displayfield',
-			fieldLabel : '',
+			margin : '0 0 0 10',
 			name : 'updateDatetime'
 		} ]
 	} ]

@@ -29,6 +29,9 @@ Ext.define('CapsPay.view.adminview.rules.otlongdayrule.OTLongDayRule', {
 	items : [ {
 		region : 'center',
 		xtype : 'customgrid',
+		// this model name property is used to add column level filter based
+		// upon model data type
+		modelName : 'CapsPay.model.rules.OTLongDayRule',
 		reference : 'otLongDayRuleGrid',
 		autoScroll : true,
 		titleText : 'Long Day Rules',
@@ -39,7 +42,7 @@ Ext.define('CapsPay.view.adminview.rules.otlongdayrule.OTLongDayRule', {
 			text : 'idrule Long Day',
 			width : 100,
 			hidden : true,
-			dataIndex : 'ID'
+			dataIndex : 'id'
 		}, {
 			text : 'Long Day Name',
 			width:200,
@@ -100,7 +103,7 @@ Ext.define('CapsPay.view.adminview.rules.otlongdayrule.OTLongDayRule', {
 		xtype : 'rules-otlongdayruleform',
 		region : 'south',
 		url : '',
-		flex : 1,
+		flex : 2,
 		split : true,
 		collapsible : true,
 		hideCollapseTool : true,

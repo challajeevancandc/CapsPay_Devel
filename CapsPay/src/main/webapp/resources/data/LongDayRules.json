@@ -1,9 +1,9 @@
 {
 "LongDayRules":[
-{ 'LongDayName': 'DGA-COMMERCIAL - NEW',  "IdRuleLongDay":"16",  "Description":"DGA - COMMERCIAL - NEW", "IsActive":"1",  "NoOfHours":"10.00","UpdateCount":"0","PenaltyStartHrs":"12.00","ElapsedHrs":"1","IncludeTravel":"1","ReplaceHoursAfterPenalty":"1","DetailIndex":"1"},
-{ 'LongDayName': 'DGA-COMMERCIAL - NEW1',  "IdRuleLongDay":"17",  "Description":"DGA - COMMERCIAL - NEW1", "IsActive":"0",  "NoOfHours":"13.00","UpdateCount":"2","PenaltyStartHrs":"14.00","ElapsedHrs":"0","IncludeTravel":"0","ReplaceHoursAfterPenalty":"0","DetailIndex":"2"},
-{ 'LongDayName': 'DGA-COMMERCIAL - NEW2',  "IdRuleLongDay":"18",  "Description":"DGA - COMMERCIAL - NEW2", "IsActive":"0",  "NoOfHours":"15.00","UpdateCount":"3","PenaltyStartHrs":"11.00","ElapsedHrs":"0","IncludeTravel":"1","ReplaceHoursAfterPenalty":"1","DetailIndex":"3"},
-{ 'LongDayName': 'DGA-COMMERCIAL - NEW3',  "IdRuleLongDay":"18",  "Description":"DGA - COMMERCIAL - NEW7", "IsActive":"1",  "NoOfHours":"12.00","UpdateCount":"5","PenaltyStartHrs":"10.00","ElapsedHrs":"1","IncludeTravel":"0","ReplaceHoursAfterPenalty":"1","DetailIndex":"4"}
+{ 'longDayName': 'DGA-COMMERCIAL - NEW',  "id":"16",  "description":"DGA - COMMERCIAL - NEW", "IsActive":"1",  "numberOfHours":"10.00","updateCount":"0","penaltyStartHours":"12.00","elapsedHours":"1","includeTravel":"1","replaceHoursAfterPenalty":"1","DetailIndex":"1"},
+{ 'longDayName': 'DGA-COMMERCIAL - NEW1',  "id":"17",  "description":"DGA - COMMERCIAL - NEW1", "IsActive":"0",  "numberOfHours":"13.00","updateCount":"2","penaltyStartHours":"14.00","elapsedHours":"0","includeTravel":"0","replaceHoursAfterPenalty":"0","DetailIndex":"2"},
+{ 'longDayName': 'DGA-COMMERCIAL - NEW2',  "id":"18",  "description":"DGA - COMMERCIAL - NEW2", "IsActive":"0",  "numberOfHours":"15.00","updateCount":"3","penaltyStartHours":"11.00","elapsedHours":"0","includeTravel":"1","replaceHoursAfterPenalty":"1","DetailIndex":"3"},
+{ 'longDayName': 'DGA-COMMERCIAL - NEW3',  "id":"18",  "description":"DGA - COMMERCIAL - NEW7", "IsActive":"1",  "numberOfHours":"12.00","updateCount":"5","penaltyStartHours":"10.00","elapsedHours":"1","includeTravel":"0","replaceHoursAfterPenalty":"1","DetailIndex":"4"}
 ]
 }
      		       
