@@ -16,6 +16,11 @@ Ext.define('CapsPay.view.adminview.rules.consecdayrules.ConsecDayRulesForm', {
 		align : 'stretch',
 		pack : 'start'
 	},
+	fieldDefaults :{
+		labelWidth : 170,
+		labelSeparator : '',
+		anchor : '100%'
+	},
 	items : [
 
 	{
@@ -23,110 +28,111 @@ Ext.define('CapsPay.view.adminview.rules.consecdayrules.ConsecDayRulesForm', {
 		border : false,
 		reference : 'consecdayruleform',
 		items : [ {
+			xtype : 'fieldset',
+			border : '0 0 1 0',
+			items : [{
 			xtype : 'customtextfield',
 			fieldLabel : 'Rule Name',
-			style : 'width:50% !important',
-			labelWidth : 170,
+			maxWidth : 500,
 			allowBlank : false,
 			maxLength : 45,
 			name : 'ruleName'
 		}, {
 			xtype : 'customtextarea',
 			fieldLabel : 'Description',
-			style : 'width:60% !important',
-			labelWidth : 170,
+			maxWidth : 500,
 			allowBlank : false,
 			maxLength : 255,
 			name : 'description'
-		}, {
-
+		}, 
+		{
 			xtype : 'fieldcontainer',
-			anchor : '100%',
 			layout : 'hbox',
-			defaults : {
-				// labelAlign : 'top',
-				labelSeparator : '',
-			// padding : '0 0 0 10'
-			},
-
 			items : [ {
 				xtype : 'checkbox',
 				fieldLabel : 'Is Active',
-				labelWidth : 170,
+				width : '50%',
+				maxWidth : 200,
 				inputValue : 1,
 				uncheckedValue : 0,
 				name : 'isActive'
 			}, {
 				xtype : 'numberfield',
-				hideTrigger : true,
 				fieldLabel : 'Must work day(s) before',
-				labelWidth : 150,
-				width : '25%',
-				maxWidth : 200,
+				labelWidth : 140,
+				allowDecimals : false,
+				hideTrigger : true,
 				maxLength : 2,
-				name : 'mustWorkBefore'
+				margin : '0 0 0 10',
+				width : '30%',
+				maxWidth : 200,
+				name : 'mustWorkBefore',
+				value : '0'
 			}, {
 				xtype : 'numberfield',
-				hideTrigger : true,
-				labelWidth : 130,
 				fieldLabel : 'Must work day(s) after',
-				width : '25%',
+				labelWidth : 140,
 				margin : '0 0 0 10',
-				maxWidth : 200,
+				width : '30%',
+				maxWidth : 220,
+				allowDecimals : false,
+				hideTrigger : true,
 				maxLength : 2,
-				name : 'mustWorkAfter'
-			}, {
+				name : 'mustWorkAfter',
+				value : '0'
+			},{
 				xtype : 'checkbox',
-				labelWidth : 150,
 				fieldLabel : 'Idle also Ok Before/After',
-				width : '25%',
+				labelWidth : 150,
+				width : '20%',
+				maxWidth : 200,
+				margin : '0 0 0 10',
 				inputValue : 1,
 				uncheckedValue : 0,
-				maxWidth : 130,
-				margin : '0 0 0 10',
 				name : 'idleBeforeAfterOK'
 			} ]
-		}, {
-
+		},
+		{
 			xtype : 'fieldcontainer',
-			anchor : '100%',
 			layout : 'hbox',
-			defaults : {
-				// labelAlign : 'top',
-				labelSeparator : '',
-			// padding : '0 0 0 10'
-			},
 			items : [ {
 				xtype : 'checkbox',
 				fieldLabel : 'Any 2 Idle Days Break Wk',
-				labelWidth : 170,
+				width : '50%',
+				maxWidth : 200,
 				inputValue : 1,
 				uncheckedValue : 0,
 				name : 'any2IdleDaysBreakWk'
 			}, {
 				xtype : 'checkbox',
 				fieldLabel : 'Must be day 1-5',
-				labelWidth : 150,
+				labelWidth : 140,
+				margin : '0 0 0 10',
+				width : '50%',
+				maxWidth : 200,
 				inputValue : 1,
 				uncheckedValue : 0,
-				name : 'mustBeDay15'
+				name : 'mustBeDay15',
 			}, {
-				xtype : 'numberfield',
-				hideTrigger : true,
-				labelWidth : 130,
+				xtype : 'customnumberfield',
 				fieldLabel : 'Rounding mins',
-				width : '25%',
-				margin : '0 0 0 20',
-				maxWidth : 200,
-				name : 'roundingMins'
-			}, {
-				xtype : 'checkbox',
+				labelWidth : 140,
+				margin : '0 0 0 10',
 				width : '30%',
+				maxWidth : 220,
+				allowDecimals : false,
+				hideTrigger : true,
+				name : 'roundingMins',
+				value : '0'
+			},{
+				xtype : 'checkbox',
+				fieldLabel : 'Is Work',
 				labelWidth : 150,
+				width : '20%',
+				maxWidth : 200,
 				margin : '0 0 0 10',
 				inputValue : 1,
 				uncheckedValue : 0,
-				fieldLabel : 'Is Work',
 				reference : 'cbIsWork',
 				name : 'isWork',
 				listeners : {
@@ -135,30 +141,29 @@ Ext.define('CapsPay.view.adminview.rules.consecdayrules.ConsecDayRulesForm', {
 			} ]
 		} ]
 
-	},
+	}
+		]},
 
 	{
 		xtype : 'form',
 		border : false,
 		reference : 'consecdayruledetailsform',
 		items : [
-
 		{
 			xtype : 'fieldcontainer',
 			fieldLabel : 'Effective Date',
-			labelWidth : 170,
 			layout : 'hbox',
 			defaults : {
 				padding : '0 0 0 0'
 			},
 			items : [ {
 				xtype : 'datefield',
-				width : '15%',
+				width : 100,
 				// padding : '0 0 0 0',
 				name : 'effectiveDate'
 			}, {
 				xtype : 'combo',
-				width : '15%',
+				width : 100,
 				padding : '0 0 0 10',
 				valueField : 'id',
 				displayField : 'value',
