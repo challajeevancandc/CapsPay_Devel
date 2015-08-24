@@ -18,7 +18,11 @@ Ext.define('CapsPay.model.system.LookUpTable', {
 			},
 			{
 				name : 'value',
-				type : 'string'
+				type : 'string',
+				convert : function(v, record) {
+					if(record.data.value != undefined && record.data.value != null)
+					return Ext.util.Format.uppercase(record.data.value);
+				}
 			},
 			{
 				name : 'valueNumber',

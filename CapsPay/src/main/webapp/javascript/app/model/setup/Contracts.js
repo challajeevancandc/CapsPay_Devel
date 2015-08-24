@@ -21,7 +21,11 @@ Ext.define('CapsPay.model.setup.Contracts', {
 			},
 			{
 				name : 'contractType',
-				type : 'string'
+				type : 'string',
+					convert : function(v, record) {
+						if(record.data.contractType != undefined && record.data.contractType != null)
+						return Ext.util.Format.uppercase(record.data.contractType);
+					}
 			},
 			{
 				name : 'timeRoundingDayMins',
