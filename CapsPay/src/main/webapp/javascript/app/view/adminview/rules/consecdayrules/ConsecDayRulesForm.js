@@ -184,8 +184,9 @@ Ext.define('CapsPay.view.adminview.rules.consecdayrules.ConsecDayRulesForm', {
 					columnWidth : .15,
 					maxWidth : 160,
 					padding : '5 0 0 0',
-					xtype : 'label',
-					text : 'Day Type'
+					xtype : 'displayfield',
+					labelWidth : 160,
+					fieldLabel : 'Day Type'
 				}, {
 					columnWidth : .07,
 					xtype : 'label',
@@ -255,8 +256,9 @@ Ext.define('CapsPay.view.adminview.rules.consecdayrules.ConsecDayRulesForm', {
 					columnWidth : .15,
 					maxWidth : 160,
 					padding : '5 0 0 0',
-					xtype : 'label',
-					text : '1st day of 1st wk',
+					xtype : 'displayfield',
+					fieldLabel : '1st day of 1st wk',
+					labelWidth : 160,
 					bind : {
 						hidden : '{cbIsWork.checked}'
 					},
@@ -264,8 +266,9 @@ Ext.define('CapsPay.view.adminview.rules.consecdayrules.ConsecDayRulesForm', {
 					columnWidth : .15,
 					maxWidth : 160,
 					padding : '5 0 0 0',
-					xtype : 'label',
-					text : 'Work',
+					xtype : 'displayfield',
+					fieldLabel : 'Work',
+					labelWidth : 160,
 					bind : {
 						hidden : '{!cbIsWork.checked}'
 					},
@@ -418,17 +421,19 @@ Ext.define('CapsPay.view.adminview.rules.consecdayrules.ConsecDayRulesForm', {
 					columnWidth : .15,
 					maxWidth : 160,
 					padding : '5 0 0 0',
-					xtype : 'label',
-					text : '1st day of other wk',
+					xtype : 'displayfield',
+					fieldLabel : '1st day of other wk',
+					labelWidth : 160,
 					bind : {
 						hidden : '{cbIsWork.checked}'
 					},
 				}, {
 					columnWidth : .15,
 					maxWidth : 160,
-					padding : '5 0 0 0',
-					xtype : 'label',
-					text : '',
+					padding : '5 0 0 5',
+					xtype : 'displayfield',
+					fieldLabel : '',
+					labelWidth : 160,
 					bind : {
 						hidden : '{!cbIsWork.checked}'
 					},
@@ -587,17 +592,19 @@ Ext.define('CapsPay.view.adminview.rules.consecdayrules.ConsecDayRulesForm', {
 					columnWidth : .15,
 					maxWidth : 160,
 					padding : '5 0 0 0',
-					xtype : 'label',
-					text : 'Middle of wk',
+					xtype : 'displayfield',
+					fieldLabel : 'Middle of wk',
+					labelWidth : 160,
 					bind : {
 						hidden : '{cbIsWork.checked}'
 					},
 				}, {
 					columnWidth : .15,
 					maxWidth : 160,
-					padding : '5 0 0 0',
-					xtype : 'label',
-					text : '',
+					padding : '5 0 0 5',
+					xtype : 'displayfield',
+					fieldLabel : '',
+					labelWidth : 160,
 					bind : {
 						hidden : '{!cbIsWork.checked}'
 					},
@@ -757,17 +764,19 @@ Ext.define('CapsPay.view.adminview.rules.consecdayrules.ConsecDayRulesForm', {
 					columnWidth : .15,
 					maxWidth : 160,
 					padding : '5 0 0 0',
-					xtype : 'label',
-					text : 'Unworked Sunday',
+					xtype : 'displayfield',
+					fieldLabel : 'Unworked Sunday',
+					labelWidth : 160,
 					bind : {
 						hidden : '{cbIsWork.checked}'
 					},
 				}, {
 					columnWidth : .15,
 					maxWidth : 160,
-					padding : '5 0 0 0',
-					xtype : 'label',
-					text : '',
+					padding : '5 0 0 5',
+					xtype : 'displayfield',
+					fieldLabel : '',
+					labelWidth : 160,
 					bind : {
 						hidden : '{!cbIsWork.checked}'
 					},
