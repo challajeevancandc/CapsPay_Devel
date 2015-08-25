@@ -34,6 +34,7 @@ Ext.define('CapsPay.view.adminview.rules.nightpremiumassignment.NightPremiumAssi
 		tbar : [ {
 			xtype : 'combo',
 			fieldLabel : 'Contract Name',
+			cls : 'tbLblCls',
 			valueField : 'id',
 			displayField : 'contractName',
 			emptyText : 'Select Contract...',

@@ -39,6 +39,7 @@ Ext.define('CapsPay.view.adminview.setup.contractunionscheduleoccupationscale.Co
 						{
 							xtype : 'combo',
 							fieldLabel : 'Contract Name',
+							cls : 'tbLblCls',
 							labelSeparator : '',
 							valueField : 'id',
 							displayField : 'contractName',
@@ -60,6 +61,7 @@ Ext.define('CapsPay.view.adminview.setup.contractunionscheduleoccupationscale.Co
 						{
 							xtype : 'combo',
 							fieldLabel : 'Union Local',
+							cls : 'tbLblCls',
 							labelSeparator : '',
 							bind : {
 								store : '{setupContractUnionLocalList}'
@@ -79,6 +81,7 @@ Ext.define('CapsPay.view.adminview.setup.contractunionscheduleoccupationscale.Co
 						{
 							xtype : 'combo',
 							fieldLabel : 'Schedule',
+							cls : 'tbLblCls',
 							labelSeparator : '',
 							bind : {
 								store : '{setupContractUnionLocalScheduleList}'
@@ -97,6 +100,7 @@ Ext.define('CapsPay.view.adminview.setup.contractunionscheduleoccupationscale.Co
 						}, {
 							xtype : 'combo',
 							fieldLabel : 'Occ Code',
+							cls : 'tbLblCls',
 							labelSeparator : '',
 							bind : {
 								store : '{setupContractUnionLocalScheduleOccCodeList}'

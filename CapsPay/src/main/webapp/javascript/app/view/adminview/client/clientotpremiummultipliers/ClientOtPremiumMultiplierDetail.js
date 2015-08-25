@@ -40,6 +40,7 @@ Ext.define('CapsPay.view.adminview.client.clientotpremiummultipliers.ClientOtPre
 										{
 											xtype : 'combo',
 											fieldLabel : 'OT based on (hours)',
+											cls : 'tbLblCls',
 											labelSeparator : '',
 											valueField : 'id',
 											displayField : 'value',
@@ -64,6 +65,7 @@ Ext.define('CapsPay.view.adminview.client.clientotpremiummultipliers.ClientOtPre
 										{
 											xtype : 'checkbox',
 											fieldLabel : 'Show System Default',
+											cls : 'tbLblCls',
 											labelSeparator : '',
 											labelWidth : 130,
 											maxWidth : 160,

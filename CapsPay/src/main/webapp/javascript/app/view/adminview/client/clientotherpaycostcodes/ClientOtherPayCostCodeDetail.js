@@ -36,6 +36,7 @@ Ext.define('CapsPay.view.adminview.client.clientotherpaycostcodes.ClientOtherPay
 						reference : 'clientOtherPayCostCodeGrid',
 						 tbar : [ { xtype : 'combo', 
 							  fieldLabel : 'Contract Name',
+							  cls : 'tbLblCls',
 							  labelSeparator : '',
 							  valueField : 'id',
 							  displayField : 'contractName', 

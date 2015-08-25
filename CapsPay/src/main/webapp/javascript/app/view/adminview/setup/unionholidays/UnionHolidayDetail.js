@@ -36,6 +36,7 @@ Ext.define('CapsPay.view.adminview.setup.unionholidays.UnionHolidayDetail', {
 		tbar : [ {
 			xtype : 'combo',
 			fieldLabel : 'Contract Name',
+			cls : 'tbLblCls',
 			labelSeparator : '',
 			valueField : 'id',
 			maxWidth : 450,
@@ -55,6 +56,7 @@ Ext.define('CapsPay.view.adminview.setup.unionholidays.UnionHolidayDetail', {
 			}
 		}, {
 			xtype : 'combo',
+			cls : 'tbLblCls',
 			fieldLabel : 'Union  Local',
 			labelSeparator : '',
 			maxWidth : 250,

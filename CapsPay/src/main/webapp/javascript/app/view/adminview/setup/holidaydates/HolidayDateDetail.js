@@ -36,6 +36,7 @@ Ext.define('CapsPay.view.adminview.setup.holidaydates.HolidayDateDetail', {
 		tbar : [ {
 			xtype : 'combo',
 			fieldLabel : 'Year',
+			cls : 'tbLblCls',
 			labelSeparator : '',
 			valueField : 'year',
 			displayField : 'year',

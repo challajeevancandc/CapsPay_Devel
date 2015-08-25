@@ -56,6 +56,7 @@ Ext
 								},
 								queryMode : 'local',
 								fieldLabel : 'Contract Type',
+								cls : 'tbLblCls',
 								forceSelection : true,
 								reference : 'ComboContractTypeItemId',
 								allowBlank : false,
@@ -68,6 +69,7 @@ Ext
 								xtype : 'combo',
 								padding : '5 5 0 0',
 								fieldLabel : 'Work Comp',
+								cls : 'tbLblCls',
 								reference : 'workCompCmb',
 								bind : {
 									store : '{systemWcTypeList}'

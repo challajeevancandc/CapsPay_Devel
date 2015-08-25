@@ -16,6 +16,8 @@ Ext.define('CapsPay.view.navigation.NavPanel',{
 	tbar:['->',{
 		xtype:'combo',
 		fieldLabel:'Theme',
+		labelSeparator : '',
+		cls : 'tbLblCls',
 		valueField:'value',
 		width:'100%',
 		displayField:'name',

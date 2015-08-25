@@ -39,6 +39,7 @@ Ext.define('CapsPay.view.adminview.client.clientfringemapping.ClientFringeMappin
 										{
 											xtype : 'combo',
 											fieldLabel : 'Fringe Rule',
+											cls : 'tbLblCls',
 											labelSeparator : '',
 											valueField : 'id',
 											displayField : 'fringeRuleName',

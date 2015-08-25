@@ -39,6 +39,7 @@ Ext.define('CapsPay.view.adminview.setup.contracthirelocations.ContractHireLocat
 		tbar : [ {
 			xtype : 'combo',
 			fieldLabel : 'Contract Name',
+			cls : 'tbLblCls',
 			labelSeparator : '',
 			valueField : 'id',
 			displayField : 'contractName',

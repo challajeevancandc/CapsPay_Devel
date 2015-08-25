@@ -34,6 +34,7 @@ Ext.define('CapsPay.view.adminview.eor.eorsui.EorSuiDetail', {
 		tbar : [ {
 			xtype : 'combo',
 			fieldLabel : 'Year',
+			cls : 'tbLblCls',
 			valueField : 'year',
 			displayField : 'year',
 			emptyText : 'Select year...',

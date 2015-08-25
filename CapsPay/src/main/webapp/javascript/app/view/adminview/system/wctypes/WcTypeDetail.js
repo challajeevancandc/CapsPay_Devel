@@ -44,6 +44,7 @@ Ext.define('CapsPay.view.adminview.system.wctypes.WcTypeDetail', {
 			reference : 'wcTypeContractType',
 			queryMode : 'local',
 			fieldLabel : 'Contract Type',
+			cls : 'tbLblCls',
 			forceSelection : true,
 			allowBlank : false,
 			labelSeparator : '',

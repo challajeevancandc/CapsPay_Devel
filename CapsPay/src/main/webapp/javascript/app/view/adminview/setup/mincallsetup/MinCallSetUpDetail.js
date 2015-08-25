@@ -35,6 +35,7 @@ Ext.define('CapsPay.view.adminview.setup.mincallsetup.MinCallSetUpDetail', {
 		tbar : [ {
 			xtype : 'combo',
 			fieldLabel : 'Contract Name',
+			cls : 'tbLblCls',
 			labelSeparator : '',
 			valueField : 'id',
 			displayField : 'contractName',

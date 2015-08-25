@@ -33,6 +33,7 @@ Ext.define('CapsPay.view.adminview.rules.prodfeeassignment.ProdFeeAssignment', {
 		tbar : [ {
 			xtype : 'combo',
 			fieldLabel : 'Contract Name',
+			cls : 'tbLblCls',
 			valueField : 'id',
 			displayField : 'contractName',
 			emptyText : 'Select Contract...',

@@ -38,6 +38,7 @@ Ext.define('CapsPay.view.adminview.setup.contractunionbenefits.ContractUnionBene
 				
 				  tbar : [ { xtype : 'combo', 
 					  fieldLabel : 'Contract Name', 
+					  cls : 'tbLblCls',
 					  labelSeparator : '',
 					  valueField : 'id',
 					  displayField : 'contractName', 
@@ -58,6 +59,7 @@ Ext.define('CapsPay.view.adminview.setup.contractunionbenefits.ContractUnionBene
 				   }, { 
 					   xtype : 'combo', 
 					   fieldLabel : 'Union Local',
+					   cls : 'tbLblCls',
 					   labelSeparator : '',
 					   labelWidth:80,
 					   bind:{

@@ -35,6 +35,7 @@ Ext.define('CapsPay.view.adminview.client.clienttruckloadingdates.ClientTruckLoa
 		tbar : [ {
 			xtype : 'combo',
 			fieldLabel : 'Year',
+			cls : 'tbLblCls',
 			labelSeparator : '',
 			valueField : 'year',
 			displayField : 'year',

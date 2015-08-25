@@ -39,6 +39,15 @@ Ext.define('CapsPay.view.header.HeaderModel', {
 			model:'CapsPay.model.ComboModel'
 			//data:[]
 		},
+		batchTypeComboList:{
+			model:'CapsPay.model.ComboModel',
+				data : [{
+					id : '0', name : 'all batches'
+				},{
+					id : '1', name : 'open batches'
+				}]
+			//data:[]
+		},
 		batchComboList:{
 			model:'CapsPay.model.ComboModel'
 			//data:[]

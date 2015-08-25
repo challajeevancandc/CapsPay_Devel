@@ -70,8 +70,8 @@ Ext.define('CapsPay.view.header.HeaderController',
 				Ext.Msg.alert('Project', newVal);
 			},
 			// Batch Selection Code
-			onBatchSelectionChange : function(cycleBtn, activeItem) {
-				Ext.Msg.alert('Batch Selection', activeItem.text);
+			onBatchSelectionChange : function(field, newVal, oldVal, eOpts) {
+				Ext.Msg.alert('Batch Selection', newVal);
 			},
 			// Batch Value Change Code
 			onBatchChange : function(field, newVal, oldVal, eOpts) {

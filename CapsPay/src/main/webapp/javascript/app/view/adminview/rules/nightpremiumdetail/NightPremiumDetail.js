@@ -35,6 +35,7 @@ Ext.define('CapsPay.view.adminview.rules.nightpremiumdetail.NightPremiumDetail',
 		tbar : [ {
 			xtype : 'combo',
 			fieldLabel : 'Night Premium',
+			cls : 'tbLblCls',
 			labelSeparator : '',
 			maxWidth : 450,
 			emptyText : 'Select Night Premium',

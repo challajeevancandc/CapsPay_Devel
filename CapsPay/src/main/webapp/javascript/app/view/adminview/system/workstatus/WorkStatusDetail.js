@@ -51,6 +51,7 @@ Ext.define('CapsPay.view.adminview.system.workstatus.WorkStatusDetail', {
 				anchor : '30%',
 				queryMode : 'local',
 				fieldLabel : 'Contract Type',
+				cls : 'tbLblCls',
 				forceSelection : true,
 				reference : 'ComboContractTypeItemId',
 				//allowBlank : false,
@@ -62,6 +63,7 @@ Ext.define('CapsPay.view.adminview.system.workstatus.WorkStatusDetail', {
 				xtype : 'combobox',
 				padding : '0 0 0 30px',
 				fieldLabel : 'Union',
+				cls : 'tbLblCls',
 				name : 'idunionlocal',
 				labelWidth : 50,
 				anchor : '25%'

@@ -34,6 +34,7 @@ Ext.define('CapsPay.view.adminview.security.users.UserDetail', {
 		tbar : [ {
 			xtype : 'checkbox',
 			fieldLabel : 'Show Client Users Only',
+			cls : 'tbLblCls',
 			labelSeparator : '',
 			inputValue : 1,
 			uncheckedValue : 0,

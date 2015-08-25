@@ -27,6 +27,7 @@ Ext.define('CapsPay.view.header.Header', {
 		cls : 'logoCls',
 		items : [ {
 			xtype : 'image',
+			alt : 'Company Logo',
 			width : 150,
 			src : Helper.getAppLogo()
 		} ]
@@ -43,14 +44,22 @@ Ext.define('CapsPay.view.header.Header', {
 		items : [ {
 			xtype : 'toolbar',
 			cls : 'appMainHeaderId',
+			layout : {
+				type : 'hbox',
+				align : 'stretch',
+				pack : 'start'
+			},
+			enableOverflow : true,
 			items : [
 			         // change label to display the maintenance message
 			         {
 			        	 xtype : 'label',
+			        	 flex : 1,
 			        	 html: '<p id="prodMaintenanceMsg" class="capspay marquee"><span>Maintenance work is going on.</span></p>'
 			         },
 
-			'->', {
+			//'->',
+			{
 				xtype : 'label',
 				cls : 'fieldLbl',
 				text : 'Welcome : '
@@ -84,13 +93,16 @@ Ext.define('CapsPay.view.header.Header', {
 		}, {
 			xtype : 'toolbar',
 			cls : 'appMainHeaderId',
+			enableOverflow : true,
 			// border:false,
 			items : [ {
 				xtype : 'combo',
 				fieldLabel : 'EOR',
+				labelSeparator : '',
 				valueField : 'id',
 				forceSelection : true,
 				labelWidth : 30,
+				margin : '0 0 0 10',
 				flex : 1,
 				displayField : 'corpCode',
 				queryMode : 'local',
@@ -105,7 +117,9 @@ Ext.define('CapsPay.view.header.Header', {
 			}, {
 				xtype : 'combo',
 				fieldLabel : 'Client',
+				labelSeparator : '',
 				labelWidth : 35,
+				margin : '0 0 0 10',
 				flex : 2,
 				valueField : 'id',
 				displayField : 'clientName',
@@ -121,7 +135,9 @@ Ext.define('CapsPay.view.header.Header', {
 				}
 			}, {
 				xtype : 'combo',
+				labelSeparator : '',
 				fieldLabel : 'Project',
+				margin : '0 0 0 10',
 				valueField : 'id',
 				labelWidth : 45,
 				flex : 1.5,
@@ -136,7 +152,27 @@ Ext.define('CapsPay.view.header.Header', {
 					change : 'onProjectChange'
 				}
 			}, {
-				xtype : 'button',
+				xtype : 'combo',
+				labelSeparator : '',
+				fieldLabel : 'Batch',
+				margin : '0 0 0 10',
+				valueField : 'id',
+				displayField : 'name',
+				labelWidth : 40,
+				maxWidth : 150,
+				flex : 1,
+				value : 'all batches',
+				queryMode : 'local',
+				itemId : 'cmbHeaderBatchTypeListId',
+				reference : 'cmbHeaderBatchType',
+				bind : {
+					store : '{batchTypeComboList}'
+				},
+				listeners : {
+					change : 'onBatchSelectionChange'
+				}
+				
+				/*xtype : 'cycle',
 				showText : true,
 				menu : {
 					items : [ {
@@ -146,9 +182,11 @@ Ext.define('CapsPay.view.header.Header', {
 						text : 'open batches'
 					} ]
 				},
-				changeHandler : 'onBatchSelectionChange'
+				changeHandler : 'onBatchSelectionChange'*/
 			}, {
 				xtype : 'combo',
+				labelSeparator : '',
+				margin : '0 0 0 10',
 				valueField : 'id',
 				flex : 1.5,
 				displayField : 'value',

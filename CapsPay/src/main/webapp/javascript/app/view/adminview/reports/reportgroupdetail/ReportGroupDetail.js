@@ -38,6 +38,7 @@ Ext.define('CapsPay.view.adminview.reports.reportgroupdetail.ReportGroupDetail',
 		tbar : [ {
 			xtype : 'combo',
 			fieldLabel : 'Report Group',
+			cls : 'tbLblCls',
 			valueField : 'id',
 			displayField : 'reportGroupCode',
 			emptyText : 'Select report group...',

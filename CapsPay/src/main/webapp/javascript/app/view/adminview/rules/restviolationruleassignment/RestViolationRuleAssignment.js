@@ -41,6 +41,7 @@ Ext.define('CapsPay.view.adminview.rules.restviolationruleassignment.RestViolati
 										{
 											xtype : 'combo',
 											fieldLabel : 'Contract Name',
+											cls : 'tbLblCls',
 											valueField : 'id',
 											displayField : 'contractName',
 											emptyText : 'Select Contract...',
