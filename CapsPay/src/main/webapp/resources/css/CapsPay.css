@@ -263,7 +263,7 @@ img.logoImg {
 
 /* Make it a marquee */
 .marquee {
-    width:  800px;
+   /*  width:  800px; */
     margin: 0 auto;
     white-space: nowrap;
     overflow: hidden;
