@@ -55,7 +55,7 @@ Ext.define('CapsPay.view.header.Header', {
 			         {
 			        	 xtype : 'label',
 			        	 flex : 1,
-			        	 html: '<p id="prodMaintenanceMsg" class="capspay marquee"><span>Maintenance work is going on.</span></p>'
+			        	 html: '<p id="prodMaintenanceMsg" class="capspay marquee"><span>System will be down for a scheduled maintenance from 1st September 2015, 9.00 PM to 3rd September, 2015 9.AM</span></p>'
 			         },
 
 			//'->',
@@ -97,6 +97,7 @@ Ext.define('CapsPay.view.header.Header', {
 			// border:false,
 			items : [ {
 				xtype : 'combo',
+				selectOnFocus : true,
 				fieldLabel : 'EOR',
 				labelSeparator : '',
 				valueField : 'id',
@@ -116,6 +117,7 @@ Ext.define('CapsPay.view.header.Header', {
 				}
 			}, {
 				xtype : 'combo',
+				selectOnFocus : true,
 				fieldLabel : 'Client',
 				labelSeparator : '',
 				labelWidth : 35,
@@ -135,6 +137,7 @@ Ext.define('CapsPay.view.header.Header', {
 				}
 			}, {
 				xtype : 'combo',
+				selectOnFocus : true,
 				labelSeparator : '',
 				fieldLabel : 'Project',
 				margin : '0 0 0 10',
@@ -153,6 +156,7 @@ Ext.define('CapsPay.view.header.Header', {
 				}
 			}, {
 				xtype : 'combo',
+				selectOnFocus : true,
 				labelSeparator : '',
 				fieldLabel : 'Batch',
 				margin : '0 0 0 10',
@@ -185,6 +189,7 @@ Ext.define('CapsPay.view.header.Header', {
 				changeHandler : 'onBatchSelectionChange'*/
 			}, {
 				xtype : 'combo',
+				selectOnFocus : true,
 				labelSeparator : '',
 				margin : '0 0 0 10',
 				valueField : 'id',
