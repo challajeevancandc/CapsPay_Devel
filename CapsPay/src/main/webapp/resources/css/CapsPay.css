@@ -290,14 +290,14 @@ img.logoImg {
 }
 
 /* Make it pretty */
-.microsoft {
+.capspay {
     padding-left: 1.5em;
     position: relative;
     font: 16px 'Segoe UI', Tahoma, Helvetica, Sans-Serif;
 }
 
 /* ::before was :before before ::before was ::before - kthx */
-.microsoft:before, .microsoft::before {
+.capspay:before, .capspay::before {
     z-index: 2;
     content: '';
     position: absolute;
@@ -312,7 +312,7 @@ img.logoImg {
         		1.6em 1.85em 0 #FFBB00; */
 }
 
-.microsoft:after, .microsoft::after {
+.capspay:after, .capspay::after {
     z-index: 1;
     content: '';
     position: absolute;
