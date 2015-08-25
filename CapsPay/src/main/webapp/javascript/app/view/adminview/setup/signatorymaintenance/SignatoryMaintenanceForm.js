@@ -56,34 +56,10 @@ Ext.define('CapsPay.view.adminview.setup.signatorymaintenance.SignatoryMaintenan
 		maxWidth : 350,
 		name : 'address1'
 	},{
-		fieldLabel : '',
-		margin : '0 0 5 105',
-		maxWidth : 245,
+		fieldLabel : 'Address2',
+		maxWidth : 350,
 		name : 'address2'
-	}, /*{
-		xtype : 'fieldcontainer',
-		layout : {
-			type : 'hbox',
-			// align: 'stretchmax',
-			pack : 'start'
-		},
-		defaults : {
-			xtype : 'customtextfield',
-			
-		},
-		items : [ {
-			xtype : 'displayfield',
-//			labelWidth : 100,
-			fieldLabel : ''
-		}, {
-			xtype : 'tbspacer',
-			width : 105
-		}, {
-			fieldLabel : '',
-			maxWidth : 450,
-			name : 'address2'
-		} ]
-	}*/ {
+	}, {
 		xtype : 'fieldcontainer',
 		layout : {
 			type : 'hbox',
@@ -91,8 +67,7 @@ Ext.define('CapsPay.view.adminview.setup.signatorymaintenance.SignatoryMaintenan
 			pack : 'start'
 		},
 		defaults : {
-			xtype : 'customtextfield',
-
+			xtype : 'customtextfield'
 		},
 		items : [ {
 			fieldLabel : 'City',
@@ -102,15 +77,15 @@ Ext.define('CapsPay.view.adminview.setup.signatorymaintenance.SignatoryMaintenan
 		}, {
 			fieldLabel : 'State',
 			maxWidth : 120,
-			labelWidth : 50,
-			margin : '0 0 0 10',
+			labelWidth : 35,
+			margin : '0 0 0 20',
 			name : 'state'
 		}, {
 			xtype : 'numberfield',
 			fieldLabel : 'Zip',
 			maxWidth : 130,
-			labelWidth : 40,
-			margin : '0 0 0 10',
+			labelWidth : 30,
+			margin : '0 0 0 20',
 			allowBlank : false,
 			minLength : 5,
 			maxLength : 8,
@@ -147,8 +122,8 @@ Ext.define('CapsPay.view.adminview.setup.signatorymaintenance.SignatoryMaintenan
 			xtype : 'numberfield',
 			fieldLabel : 'Phone 2',
 			maxWidth : 160,
-			margin : '0 0 0 10',
-			labelWidth : 60,
+			margin : '0 0 0 20',
+			labelWidth : 55,
 			hideTrigger : true,
 			keyNavEnabled : false,
 			mouseWheelEnabled : false,
@@ -157,8 +132,8 @@ Ext.define('CapsPay.view.adminview.setup.signatorymaintenance.SignatoryMaintenan
 			xtype : 'numberfield',
 			fieldLabel : 'Fax',
 			maxWidth : 130,
-			labelWidth : 40,
-			margin : '0 0 0 10',
+			labelWidth : 30,
+			margin : '0 0 0 20',
 			hideTrigger : true,
 			keyNavEnabled : false,
 			mouseWheelEnabled : false,
