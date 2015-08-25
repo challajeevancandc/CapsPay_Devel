@@ -37,14 +37,14 @@ Ext.define('CapsPay.view.adminview.security.roles.RoleForm', {
 	{
 		fieldLabel : 'Role Name',
 		allowBlank : false,
-		maxWidth : 400,
+		maxWidth : 450,
 		maxLength : 25,
 		name : 'roleName'
 	}, {
 		xtype : 'customtextarea',
 		fieldLabel : 'Description',
 		allowBlank : false,
-		maxWidth : 600,
+		maxWidth : 450,
 		maxLength : 150,
 		name : 'description'
 	}, {
