@@ -65,6 +65,10 @@
 	height:100%
 }
 
+.tbLblCls label {
+	color : white !important;
+}
+
 .titleTextCls{
   color: white !important;
   font-size: 13px;
