@@ -204,6 +204,9 @@ Ext.define('CapsPay.view.adminview.system.nonsymmetrytax.NonSymmetryTaxForm', {
 				xtype : 'combobox',
 				selectOnFocus : true,
 				fieldLabel : 'Calc By',
+				listConfig : {
+					 minWidth : 100
+				},
 				bind : {
 					store : '{calcByList}'
 				},
@@ -283,6 +286,9 @@ Ext.define('CapsPay.view.adminview.system.nonsymmetrytax.NonSymmetryTaxForm', {
 					xtype : 'combobox',
 					selectOnFocus : true,
 					fieldLabel : 'Employee Type',
+					listConfig : {
+						 minWidth : 200
+					},
 					bind : {
 						disabled : '{cbAllEmployeeTypesExceptCorps.checked}'
 					}
@@ -290,6 +296,9 @@ Ext.define('CapsPay.view.adminview.system.nonsymmetrytax.NonSymmetryTaxForm', {
 					xtype : 'combobox',
 					selectOnFocus : true,
 					fieldLabel : 'Calc On',
+					listConfig : {
+						 minWidth : 200
+					},
 					bind : {
 						store : '{calcOnList}'
 					},
@@ -304,6 +313,9 @@ Ext.define('CapsPay.view.adminview.system.nonsymmetrytax.NonSymmetryTaxForm', {
 					fieldLabel : 'Country',
 					allowBlank : false,
 					forceSelection : true,
+					listConfig : {
+						 minWidth : 200
+					},
 					bind : {
 						store : '{countryList}'
 					},
@@ -330,10 +342,16 @@ Ext.define('CapsPay.view.adminview.system.nonsymmetrytax.NonSymmetryTaxForm', {
 				},
 				items : [ {
 					xtype : 'combobox',
+					listConfig : {
+						 minWidth : 200
+					},
 					selectOnFocus : true,
 					fieldLabel : 'Workers Comp'
 				}, {
 					xtype : 'combobox',
+					listConfig : {
+						 minWidth : 200
+					},
 					selectOnFocus : true,
 					fieldLabel : 'Exclude Workers Comp'
 				}, {
@@ -344,7 +362,7 @@ Ext.define('CapsPay.view.adminview.system.nonsymmetrytax.NonSymmetryTaxForm', {
 						store : '{stateList}'
 					},
 					listConfig : {
-						minWidth : 150
+						minWidth : 200
 					},
 					valueField : 'state',
 					displayField : 'name',

@@ -3,17 +3,18 @@
  * @author kshahu
  */
 Ext.define('CapsPay.view.common.CustomNumberField',{
-    extend:'Ext.form.field.Number',
-    requires:['Ext.form.field.Number'],
-    xtype:'customnumberfield',
-    minValue: 0, //prevents negative numbers
+    extend :'Ext.form.field.Number',
+    requires :['Ext.form.field.Number'],
+    xtype : 'customnumberfield',
+    selectOnFocus  : true,
+    minValue : 0, //prevents negative numbers
     // Remove spinner buttons, and arrow key and mouse wheel listeners
-    hideTrigger: true,
-    keyNavEnabled: false,
-    mouseWheelEnabled: false,
-    value: 0.0,//default value
-    forcePrecision: true,    // #defaults to false
-    initComponent: function() {
+    hideTrigger : true,
+    keyNavEnabled : false,
+    mouseWheelEnabled : false,
+    value : 0.0,//default value
+    forcePrecision : true,    // #defaults to false
+    initComponent : function() {
         var me = this;
         if (me.decimalSeparator === null) {
             me.decimalSeparator = Ext.util.Format.decimalSeparator;

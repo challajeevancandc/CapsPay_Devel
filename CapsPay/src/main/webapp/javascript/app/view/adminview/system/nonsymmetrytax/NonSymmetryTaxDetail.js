@@ -35,7 +35,7 @@ Ext.define('CapsPay.view.adminview.system.nonsymmetrytax.NonSymmetryTaxDetail', 
 		}, {
 			text : 'Effective Date',
 			dataIndex : 'effectiveDate',
-			width : 100
+			width : 150
 		}, {
 			text : 'Is Active',
 			dataIndex : 'isActive',
@@ -157,11 +157,11 @@ Ext.define('CapsPay.view.adminview.system.nonsymmetrytax.NonSymmetryTaxDetail', 
 		{
 			text : 'Worker Comp',
 			dataIndex : 'wcompTypeCode',
-			width : 100
+			width : 120
 		}, {
 			text : 'Exclude Worker Comp',
 			dataIndex : 'excludeWcompTypeCode',
-			width : 150
+			width : 180
 		},
 
 		{
@@ -198,7 +198,7 @@ Ext.define('CapsPay.view.adminview.system.nonsymmetrytax.NonSymmetryTaxDetail', 
 		xtype : 'system-nonsymmetrytaxform',
 		url : '',// CapsPay.util.Helper.getServicePath()+'Employees.json',
 		region : 'south',
-		flex : 1,
+		flex : 3,
 		split : true,
 		collapsible : true,
 		hideCollapseTool : true,
