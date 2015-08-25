@@ -29,7 +29,6 @@ Ext.define('CapsPay.view.adminview.system.systemprinters.SystemPrinterForm', {
 		name : 'idPrinter'
 	}, {
 		fieldLabel : 'Printer Name',
-		anchor : '100%',
 		maxWidth : 300,
 		labelWidth : 100,
 		maxLength : 15,
@@ -44,7 +43,6 @@ Ext.define('CapsPay.view.adminview.system.systemprinters.SystemPrinterForm', {
 		displayField : 'processCenterName',
 		queryMode : 'local',
 		reference : 'officeListComb',
-		anchor : '100%',
 		maxWidth : 300,
 		labelWidth : 100,
 		forceSelection : true,
@@ -61,11 +59,16 @@ Ext.define('CapsPay.view.adminview.system.systemprinters.SystemPrinterForm', {
 		items : [ {
 			xtype : 'checkbox',
 			fieldLabel : 'Report Printer',
+			width : '50%',
+			maxWidth : 170,
 			name : 'reportPrinter',
 			checked : true
 		}, {
 			xtype : 'checkbox',
 			fieldLabel : 'Check Printer',
+			margin : '0 0 0 10',
+			width : '50%',
+			maxWidth : 150,
 			name : 'checkPrinter'
 		} ]
 	}, {

@@ -71,7 +71,7 @@ Ext.define('CapsPay.view.adminview.system.systemprinters.SystemPrinterDetail', {
 		xtype : 'system-systemprinterform',
 		url : '',
 		region : 'south',
-		flex : 1,
+		flex : 0.5,
 		split : true,
 		collapsible : true,
 		hideCollapseTool : true,
