@@ -45,7 +45,7 @@ Ext.define('CapsPay.view.adminview.setup.futacreditreduction.FutaCreditReduction
 		fieldLabel : 'State',
 		forceSelection : true,
 		anchor : '70%',
-		maxWidth : 400,
+		maxWidth : 210,
 		valueField : 'state',
 		displayField : 'state',
 		queryMode : 'local',
@@ -63,21 +63,21 @@ Ext.define('CapsPay.view.adminview.setup.futacreditreduction.FutaCreditReduction
 		minValue : 2010,
 		anchor : '70%',
 		maxLength : 4,
-		maxWidth : 250,
+		maxWidth : 210,
 		name : 'year'
 	}, {
 		xtype : 'customnumberfield',
 		fieldLabel : 'Rate',
 		decimalPrecision : 4,
 		anchor : '70%',
-		maxWidth : 250,
+		maxWidth : 210,
 		maxLength : 9,
 		name : 'rate'
 	}, {
 		xtype : 'datefield',
 		fieldLabel : 'Effective Date',
 		anchor : '70%',
-		maxWidth : 250,
+		maxWidth : 210,
 		format : Helper.getDefaultDateFormat(),
 		value : new Date(),
 		maxLength : 10,
