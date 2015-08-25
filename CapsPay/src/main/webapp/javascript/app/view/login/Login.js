@@ -19,6 +19,9 @@ Ext.define('CapsPay.view.login.Login', {
 	border : false,
 	items : [ {
 		xtype : 'form',
+		fieldDefaults : {
+			labelSeparator : ''
+		},
 		bodyPadding : 10,
 		border : false,
 		layout : 'anchor',
