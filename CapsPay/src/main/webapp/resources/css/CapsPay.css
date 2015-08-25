@@ -302,7 +302,8 @@ img.logoImg {
     content: '';
     position: absolute;
     top: -1em; left: -1em;
-    width: .5em; height: .5em;
+    width: 16px;
+    height: 16px;
     background-image:  url('../../resources/images/Info.png') !important;
     
    /*  box-shadow: 1.0em 1.25em 0 #F65314,
@@ -316,7 +317,8 @@ img.logoImg {
     content: '';
     position: absolute;
     top: 0; left: 0;
-    width: 2em; height: 2em;
+    width: 16px; 
+    height: 16px;
     background-image:  url('../../resources/images/Info.png') !important; /* linear-gradient(90deg, white 70%, rgba(255,255,255,0)); */
 }
 
