@@ -47,9 +47,9 @@ Ext.define('CapsPay.view.adminview.client.clientfees.ClientFeeForm', {
 				xtype : 'combo',
 				fieldLabel : 'Fee Type',
 				reference : 'feeTypeCmb',
-				bind : {
-					store : '{feeTypeList}'
-				},
+//				bind : {
+//					store : '{feeTypeList}'
+//				},
 				maxWidth : 600,
 				width:'90%',
 				allowBlank : false,
