@@ -13,7 +13,8 @@ Ext.define('CapsPay.view.common.CustomForm', {
 			'CapsPay.view.common.CustomTextField' ],
 	xtype : 'customform',
 	fieldDefaults : {
-		labelSeparator : ''
+		labelSeparator : '',
+		selectOnFocus : true,
 	},
 	/* buttons in toolbar */
 	isClearBtn : true,

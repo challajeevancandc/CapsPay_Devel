@@ -4,22 +4,22 @@
  * @author svangara
  */
 
-Ext.define('CapsPay.view.adminview.system.nonsymmetrytax.NonSymTaxDetail', {
+Ext.define('CapsPay.view.adminview.system.nonsymmetrytax.NonSymmetryTaxDetail', {
 	extend : 'Ext.container.Container',
-	xtype : 'system-nonsymtaxdetail',
+	xtype : 'system-nonsymmetrytaxdetail',
 	title : 'Non-Symmetry Tax',
 	requires : [ 'Ext.container.Container',
-			'CapsPay.view.adminview.system.nonsymmetrytax.NonSymTaxDetailModel',
-			'CapsPay.view.adminview.system.nonsymmetrytax.NonSymTaxDetailController',
-			'CapsPay.view.adminview.system.nonsymmetrytax.NonSymTaxForm' 
+			'CapsPay.view.adminview.system.nonsymmetrytax.NonSymmetryTaxDetailModel',
+			'CapsPay.view.adminview.system.nonsymmetrytax.NonSymmetryTaxDetailController',
+			'CapsPay.view.adminview.system.nonsymmetrytax.NonSymmetryTaxForm' 
 			],
-	controller : 'system-nonsymtax-viewctrl',
+	controller : 'system-nonsymmetrytax-viewctrl',
 	viewModel : {
-		type : 'system-nonsymtax-viewmodel'
+		type : 'system-nonsymmetrytax-viewmodel'
 	},
 	// added property to get the grid object and form xtype dynamically
-	gridReference : 'nonSymTaxGrid',
-	formReference : 'nonSymTaxForm',
+	gridReference : 'nonSymmetryTaxGrid',
+	formReference : 'nonSymmetryTaxForm',
 	// End
 	layout : {
 		type : 'border',
@@ -28,7 +28,7 @@ Ext.define('CapsPay.view.adminview.system.nonsymmetrytax.NonSymTaxDetail', {
 	},
 	items : [ {
 		xtype : 'customgrid',
-		reference  : 'nonSymTaxForm',
+		reference  : 'nonSymmetryTaxGrid',
 		columns : [ {
 			xtype : 'rownumberer',
 			width : 40
@@ -195,7 +195,7 @@ Ext.define('CapsPay.view.adminview.system.nonsymmetrytax.NonSymTaxDetail', {
 			selectionchange : 'onNonSymTaxSelect'
 		}
 	}, {
-		xtype : 'system-nonsymtaxform',
+		xtype : 'system-nonsymmetrytaxform',
 		url : '',// CapsPay.util.Helper.getServicePath()+'Employees.json',
 		region : 'south',
 		flex : 1,
@@ -203,7 +203,7 @@ Ext.define('CapsPay.view.adminview.system.nonsymmetrytax.NonSymTaxDetail', {
 		collapsible : true,
 		hideCollapseTool : true,
 		header : false,
-		reference : 'nonSymTaxForm'
+		reference : 'nonSymmetryTaxForm'
 	}
 
 	]

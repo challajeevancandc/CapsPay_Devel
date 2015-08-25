@@ -3,13 +3,13 @@
  * @author svangara
  */
 
-Ext.define('CapsPay.view.adminview.system.nonsymmetrytax.NonSymTaxDetailModel', {
+Ext.define('CapsPay.view.adminview.system.nonsymmetrytax.NonSymmetryTaxDetailModel', {
     extend: 'Ext.app.ViewModel',
-    alias: 'viewmodel.system-nonsymtax-viewmodel',
-    requires:['CapsPay.model.system.NonSymTax'],
+    alias: 'viewmodel.system-nonsymmetrytax-viewmodel',
+    requires:['CapsPay.model.system.NonSymmetryTax'],
 	stores:{
 		systemNonSymTax:{
-			 model:'CapsPay.model.system.NonSymTax',
+			 model:'CapsPay.model.system.NonSymmetryTax',
 			 autoLoad: false,
 			 proxy: {
 		            type: 'ajax',

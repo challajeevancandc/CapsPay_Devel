@@ -114,7 +114,7 @@ Ext.define('CapsPay.Application', {
               'CapsPay.view.adminview.system.stateminwages.StateMinWageDetail',
               'CapsPay.view.adminview.system.trackingkeysets.TrackingKeySetDetail',
               'CapsPay.view.adminview.system.otherpaydefinition.OtherPayDefDetail',
-              'CapsPay.view.adminview.system.nonsymmetrytax.NonSymTaxDetail',
+              'CapsPay.view.adminview.system.nonsymmetrytax.NonSymmetryTaxDetail',
               'CapsPay.view.adminview.system.nonsymmetrytaxloc.NonSymTaxLocDetail',
               'CapsPay.view.adminview.system.holidaydefinitions.HolidayDefinitionDetail',
               'CapsPay.view.adminview.system.wctypes.WcTypeDetail',

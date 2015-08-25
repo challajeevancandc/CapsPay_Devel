@@ -3,11 +3,11 @@
 * @author svangara
 */
 
-Ext.define('CapsPay.view.adminview.system.nonsymmetrytax.NonSymTaxDetailController', {
+Ext.define('CapsPay.view.adminview.system.nonsymmetrytax.NonSymmetryTaxDetailController', {
     extend: 'Ext.app.ViewController',
     /*this mixin provides the save/delete/update/clear/refresh functionality on respective button click*/
     mixins:['CapsPay.util.CommonToolbarFunction'],
-    alias: 'controller.system-nonsymtax-viewctrl',
+    alias: 'controller.system-nonsymmetrytax-viewctrl',
     requires : ['CapsPay.view.adminview.system.nonsymmetrytax.TaxTypeSearchWin'],
     onFindTaxTypeBtnClick : function(btn){
     	//open tax type search window

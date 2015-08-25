@@ -245,7 +245,6 @@ Ext.define('CapsPay.view.common.CustomGrid', {
 		
 		// Apply grid column level filtering
 		if (me.enableGridFilter) {
-			//debugger;
 			// Add column level filter plugin in grid columns
 			me.plugins.push(Ext.create('Ext.grid.filters.Filters'));
 			if (me.columns.length >= 0) {
@@ -268,7 +267,6 @@ Ext.define('CapsPay.view.common.CustomGrid', {
 	},
 	
 	getFieldType: function(me,column){
-		debugger;
 		var model,field,type;
 		//modified the model creation
     	if(me.modelName != undefined){

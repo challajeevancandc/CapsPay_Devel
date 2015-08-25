@@ -4,7 +4,7 @@
  * @author svangara
  */
 
-Ext.define('CapsPay.model.system.NonSymTax', {
+Ext.define('CapsPay.model.system.NonSymmetryTax', {
 	extend : 'Ext.data.Model',
 	fields : [
 			{
