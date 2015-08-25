@@ -104,7 +104,7 @@ Ext.define('CapsPay.view.adminview.system.expdefinitions.ExpDefinitionDetail', {
 		xtype : 'system-expdefinitionform',
 		url : '',// CapsPay.util.Helper.getServicePath()+'Employees.json',
 		region : 'south',
-		flex : 1,
+		flex : 2,
 		split : true,
 		collapsible : true,
 		hideCollapseTool : true,

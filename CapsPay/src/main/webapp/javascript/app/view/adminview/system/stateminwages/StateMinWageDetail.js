@@ -76,7 +76,7 @@ Ext.define('CapsPay.view.adminview.system.stateminwages.StateMinWageDetail', {
 		bind : {
 			store : '{systemStateMinWages}'
 		},
-		flex : 1,
+		flex : 1.5,
 		split : true,
 		listeners : {
 			itemclick : 'onStateMinWageSelect'

@@ -55,8 +55,8 @@ Ext.define('CapsPay.view.adminview.system.trackingkeysets.TrackingKeySetForm',{
 	},
 	{
 		xtype : 'container',
-		anchor : '80%',
-		padding : '25 25 0 0',
+//		anchor : '80%',
+//		padding : '25 25 0 0',
 		layout : 'vbox',
 		items : [
 		/* column */
@@ -68,7 +68,7 @@ Ext.define('CapsPay.view.adminview.system.trackingkeysets.TrackingKeySetForm',{
 			{
 				xtype:'label',
 				text : 'Tracking Key Name',
-				width : 120
+				maxWidth : 120
 //				anchor : '95%',
 			},
 			{

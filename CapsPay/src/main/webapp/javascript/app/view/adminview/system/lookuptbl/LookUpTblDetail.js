@@ -75,7 +75,7 @@ Ext.define('CapsPay.view.adminview.system.lookuptbl.LookUpTblDetail',
 						bind : {
 							store : '{systemLookUpTbls}'
 						},
-						flex : 1,
+						flex : 1.5,
 						split : true
 					}, {
 						xtype : 'system-lookuptblform',

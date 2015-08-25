@@ -59,7 +59,7 @@ Ext.define('CapsPay.view.adminview.system.hirelocation.HireLocationDetail', {
 		bind : {
 			store : '{systemHireLocations}'
 		},
-		flex : 1,
+		flex : 2,
 		split : true
 	}, {
 		xtype : 'system-hirelocationform',

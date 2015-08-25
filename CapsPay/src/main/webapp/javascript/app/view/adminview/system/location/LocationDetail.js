@@ -150,7 +150,7 @@ Ext.define('CapsPay.view.adminview.system.location.LocationDetail', {
 		xtype : 'system-locationform',
 		url : 'locationController/saveOrUpdateLocation',
 		region : 'south',
-		flex : 1,
+		flex : 1.7,
 		split : true,
 		collapsible : true,
 		hideCollapseTool : true,

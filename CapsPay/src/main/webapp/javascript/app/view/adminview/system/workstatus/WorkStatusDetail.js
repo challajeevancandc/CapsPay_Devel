@@ -113,7 +113,7 @@ Ext.define('CapsPay.view.adminview.system.workstatus.WorkStatusDetail', {
 		bind : {
 			store : '{systemWorkStatus}'
 		},
-		flex : 1,
+		flex : 2,
 		split : true
 	}, {
 		xtype : 'system-workstatusform',

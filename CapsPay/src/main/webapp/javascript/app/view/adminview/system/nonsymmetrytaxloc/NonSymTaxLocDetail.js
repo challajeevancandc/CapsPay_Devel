@@ -57,7 +57,7 @@ Ext.define('CapsPay.view.adminview.system.nonsymmetrytaxloc.NonSymTaxLocDetail',
 						bind : {
 							store : '{systemNonSymTaxLoc}'
 						},
-						flex : 1,
+						flex : 2,
 						split : true
 					}, {
 						xtype : 'system-nonsymtaxlocform',

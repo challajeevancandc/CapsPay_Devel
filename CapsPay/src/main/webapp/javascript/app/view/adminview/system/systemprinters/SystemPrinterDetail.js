@@ -65,13 +65,13 @@ Ext.define('CapsPay.view.adminview.system.systemprinters.SystemPrinterDetail', {
 		bind : {
 			store : '{systemSystemPrinter}'
 		},
-		flex : 1,
+		flex : 2,
 		split : true
 	}, {
 		xtype : 'system-systemprinterform',
 		url : '',
 		region : 'south',
-		flex : 0.5,
+		flex : 1,
 		split : true,
 		collapsible : true,
 		hideCollapseTool : true,

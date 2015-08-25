@@ -106,7 +106,7 @@ Ext.define('CapsPay.view.adminview.system.workzones.WorkZoneDetail', {
 		bind : {
 			store : '{systemWorkZone}'
 		},
-		flex : 1,
+		flex : 2,
 		split : true
 	}, {
 		xtype : 'system-workzoneform',
