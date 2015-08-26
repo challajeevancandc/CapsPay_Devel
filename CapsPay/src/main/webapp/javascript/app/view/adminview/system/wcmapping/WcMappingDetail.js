@@ -46,6 +46,7 @@ Ext
 							},
 							items : [ {
 								xtype : 'combo',
+								selectOnFocus : true,
 								bind : {
 									store : '{contractTypeList}'
 								},
@@ -67,6 +68,7 @@ Ext
 
 							}, {
 								xtype : 'combo',
+								selectOnFocus : true,
 								padding : '5 5 0 0',
 								fieldLabel : 'Work Comp',
 								cls : 'tbLblCls',

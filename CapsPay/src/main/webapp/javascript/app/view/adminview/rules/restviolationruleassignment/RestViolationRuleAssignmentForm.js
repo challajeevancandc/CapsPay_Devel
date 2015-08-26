@@ -51,6 +51,7 @@ Ext.define('CapsPay.view.adminview.rules.restviolationruleassignment.RestViolati
 							},
 							items : [ {
 								xtype : 'combo',
+								selectOnFocus : true,
 								fieldLabel : 'Union Local',
 								anchor : '40%',
 								valueField : 'unionId',
@@ -67,6 +68,7 @@ Ext.define('CapsPay.view.adminview.rules.restviolationruleassignment.RestViolati
 								name : 'unionId'
 							}, {
 								xtype : 'combo',
+								selectOnFocus : true,
 								fieldLabel : 'Schedule',
 								anchor : '40%',
 								maxWidth : 170,
@@ -83,6 +85,7 @@ Ext.define('CapsPay.view.adminview.rules.restviolationruleassignment.RestViolati
 								name : 'idschedule'
 							}, {
 								xtype : 'combo',
+								selectOnFocus : true,
 								fieldLabel : 'Occ Code',
 								anchor : '40%',
 								maxWidth : 170,
@@ -99,6 +102,7 @@ Ext.define('CapsPay.view.adminview.rules.restviolationruleassignment.RestViolati
 								name : 'idscheduleoccupation'
 							}, {
 								xtype : 'combo',
+								selectOnFocus : true,
 								fieldLabel : 'Budget',
 								anchor : '40%',
 								maxWidth : 170,
@@ -115,6 +119,7 @@ Ext.define('CapsPay.view.adminview.rules.restviolationruleassignment.RestViolati
 								name : 'budget'
 							}, {
 								xtype : 'combo',
+								selectOnFocus : true,
 								fieldLabel : 'Special Rule',
 								anchor : '40%',
 								maxWidth : 170,
@@ -131,6 +136,7 @@ Ext.define('CapsPay.view.adminview.rules.restviolationruleassignment.RestViolati
 								name : 'projectSpecialRule'
 							}, {
 								xtype : 'combo',
+								selectOnFocus : true,
 								fieldLabel : 'Project Category',
 								anchor : '40%',
 								maxWidth : 170,
@@ -147,6 +153,7 @@ Ext.define('CapsPay.view.adminview.rules.restviolationruleassignment.RestViolati
 								name : 'projectCategory'
 							}, {
 								xtype : 'combo',
+								selectOnFocus : true,
 								fieldLabel : 'Work Zone',
 								anchor : '40%',
 								maxWidth : 170,
@@ -163,6 +170,7 @@ Ext.define('CapsPay.view.adminview.rules.restviolationruleassignment.RestViolati
 								name : 'workZone'
 							}, {
 								xtype : 'combo',
+								selectOnFocus : true,
 								fieldLabel : 'Prod',
 								anchor : '40%',
 								width : 220,
@@ -196,6 +204,7 @@ Ext.define('CapsPay.view.adminview.rules.restviolationruleassignment.RestViolati
 								name : 'priorDayElapsedHrs'
 							}, {
 								xtype : 'combo',
+								selectOnFocus : true,
 								fieldLabel : 'Day Number',
 								anchor : '40%',
 								maxWidth : 170,
@@ -212,6 +221,7 @@ Ext.define('CapsPay.view.adminview.rules.restviolationruleassignment.RestViolati
 								name : 'dayNumber'
 							}, {
 								xtype : 'combo',
+								selectOnFocus : true,
 								fieldLabel : 'Day of Week',
 								anchor : '40%',
 								maxWidth : 170,
@@ -228,6 +238,7 @@ Ext.define('CapsPay.view.adminview.rules.restviolationruleassignment.RestViolati
 								name : 'dayOfWeek'
 							}, {
 								xtype : 'combo',
+								selectOnFocus : true,
 								fieldLabel : 'Rest Violation Rule',
 								anchor : '40%',
 								maxWidth : 170,

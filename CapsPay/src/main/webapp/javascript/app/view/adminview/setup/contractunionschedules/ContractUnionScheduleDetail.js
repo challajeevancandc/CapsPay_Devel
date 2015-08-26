@@ -39,6 +39,7 @@ Ext.define('CapsPay.view.adminview.setup.contractunionschedules.ContractUnionSch
 
 				tbar : [ {
 					xtype : 'combo',
+					selectOnFocus : true,
 					fieldLabel : 'Contract Name',
 					cls : 'tbLblCls',
 					labelSeparator : '',
@@ -60,6 +61,7 @@ Ext.define('CapsPay.view.adminview.setup.contractunionschedules.ContractUnionSch
 					}
 				}, {
 					xtype : 'combo',
+					selectOnFocus : true,
 					fieldLabel : 'Union Local',
 					cls : 'tbLblCls',
 					labelSeparator : '',

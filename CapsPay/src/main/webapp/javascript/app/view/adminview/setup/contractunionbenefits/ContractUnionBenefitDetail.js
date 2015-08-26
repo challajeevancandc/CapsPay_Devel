@@ -36,7 +36,8 @@ Ext.define('CapsPay.view.adminview.setup.contractunionbenefits.ContractUnionBene
 				modelName : 'CapsPay.model.setup.ContractUnionBenefit',
 				//titleText : 'Contract-Union-BenefitGroups',
 				
-				  tbar : [ { xtype : 'combo', 
+				  tbar : [ { xtype : 'combo',
+						selectOnFocus : true, 
 					  fieldLabel : 'Contract Name', 
 					  cls : 'tbLblCls',
 					  labelSeparator : '',
@@ -57,7 +58,8 @@ Ext.define('CapsPay.view.adminview.setup.contractunionbenefits.ContractUnionBene
 							 select : 'onContractSelect'
 						}
 				   }, { 
-					   xtype : 'combo', 
+					   xtype : 'combo',
+						selectOnFocus : true, 
 					   fieldLabel : 'Union Local',
 					   cls : 'tbLblCls',
 					   labelSeparator : '',
@@ -83,6 +85,7 @@ Ext.define('CapsPay.view.adminview.setup.contractunionbenefits.ContractUnionBene
 					items : [
 							{
 								xtype : 'combo',
+														selectOnFocus : true,
 								fieldLabel : 'Contract Name',
 								valueField : 'id',
 								displayField : 'contractName',
@@ -104,6 +107,7 @@ Ext.define('CapsPay.view.adminview.setup.contractunionbenefits.ContractUnionBene
 							},
 							{
 								xtype : 'combo',
+														selectOnFocus : true,
 								padding : '5 5 0 0',
 								fieldLabel : 'Union Local',
 								bind : {

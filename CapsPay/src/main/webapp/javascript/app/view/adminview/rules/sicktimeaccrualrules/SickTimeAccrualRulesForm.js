@@ -66,6 +66,7 @@ Ext
 								name : 'ruleName'
 							}, {
 								xtype : 'combo',
+								selectOnFocus : true,
 								fieldLabel : 'State',
 								labelWidth : 130,
 								//anchor : '35%',

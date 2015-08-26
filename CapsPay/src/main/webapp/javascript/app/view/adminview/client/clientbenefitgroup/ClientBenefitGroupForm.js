@@ -40,6 +40,7 @@ Ext.define('CapsPay.view.adminview.client.clientbenefitgroup.ClientBenefitGroupF
 	/* eof the hidden field */
 	{
 		xtype : 'combo',
+		selectOnFocus : true,
 		fieldLabel : 'Benefit Group',
 		bind : {
 			store : '{benefitGroupList}'

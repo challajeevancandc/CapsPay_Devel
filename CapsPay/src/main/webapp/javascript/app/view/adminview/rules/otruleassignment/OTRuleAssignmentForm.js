@@ -18,6 +18,7 @@ Ext.define(
 			},
 			items : [ {
 				xtype : 'combo',
+				selectOnFocus : true,
 				queryMode : 'local',
 				displayField : 'value',
 				valueField : 'id',
@@ -30,6 +31,7 @@ Ext.define(
 				name : 'unionId'
 			}, {
 				xtype : 'combo',
+				selectOnFocus : true,
 				queryMode : 'local',
 				displayField : 'value',
 				valueField : 'id',
@@ -42,6 +44,7 @@ Ext.define(
 				name : 'idschedule'
 			}, {
 				xtype : 'combo',
+				selectOnFocus : true,
 				queryMode : 'local',
 				displayField : 'value',
 				valueField : 'id',
@@ -54,6 +57,7 @@ Ext.define(
 				name : 'idscheduleoccupation'
 			}, {
 				xtype : 'combo',
+				selectOnFocus : true,
 				queryMode : 'local',
 				displayField : 'value',
 				valueField : 'value',
@@ -70,6 +74,7 @@ Ext.define(
 				name : 'budget'
 			}, {
 				xtype : 'combo',
+				selectOnFocus : true,
 				queryMode : 'local',
 				displayField : 'value',
 				valueField : 'value',
@@ -86,6 +91,7 @@ Ext.define(
 				name : 'projectSpecialRule'
 			}, {
 				xtype : 'combo',
+				selectOnFocus : true,
 				queryMode : 'local',
 				displayField : 'name',
 				valueField : 'state',
@@ -101,6 +107,7 @@ Ext.define(
 				name : 'workState'
 			}, {
 				xtype : 'combo',
+				selectOnFocus : true,
 				fieldLabel : 'Project Category',
 				anchor : '30%',
 				valueField : 'value',
@@ -117,6 +124,7 @@ Ext.define(
 				name : 'projectCategory'
 			}, {
 				xtype : 'combo',
+				selectOnFocus : true,
 				valueField : 'workZone',
 				displayField : 'value',
 				queryMode : 'local',
@@ -129,6 +137,7 @@ Ext.define(
 				name : 'workZone'
 			}, {
 				xtype : 'combo',
+				selectOnFocus : true,
 				fieldLabel : 'Prod',
 				anchor : '30%',
 				valueField : 'prodValue',
@@ -144,6 +153,7 @@ Ext.define(
 				name : 'prod'
 			}, {
 				xtype : 'combo',
+				selectOnFocus : true,
 				fieldLabel : 'Holiday',
 				anchor : '100%',
 				maxWidth : 300,
@@ -178,6 +188,7 @@ Ext.define(
 				},
 				items : [ {
 					xtype : 'combo',
+					selectOnFocus : true,
 					fieldLabel : 'Day Type',
 					queryMode : 'local',
 					displayField : 'value',
@@ -190,6 +201,7 @@ Ext.define(
 					name : 'dayType'
 				}, {
 					xtype : 'combo',
+					selectOnFocus : true,
 					queryMode : 'local',
 					displayField : 'value',
 					valueField : 'dayType',
@@ -203,6 +215,7 @@ Ext.define(
 				} ]
 			}, {
 				xtype : 'combo',
+				selectOnFocus : true,
 				queryMode : 'local',
 				displayField : 'description',
 				valueField : 'dayNumber',
@@ -219,6 +232,7 @@ Ext.define(
 				name : 'dayNumber'
 			}, {
 				xtype : 'combo',
+				selectOnFocus : true,
 				queryMode : 'local',
 				displayField : 'dayOfWeekDescription',
 				valueField : 'dayOfWeek',
@@ -235,6 +249,7 @@ Ext.define(
 				name : 'dayOfWeek'
 			}, {
 				xtype : 'combo',
+				selectOnFocus : true,
 				queryMode : 'local',
 				displayField : 'ruleName',
 				valueField : 'id',

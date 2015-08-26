@@ -28,6 +28,7 @@ Ext.define('CapsPay.view.adminview.rules.mpruleassignment.MPRuleAssignment', {
 		reference : 'mpRuleAssignmentGrid',
 		tbar : [ {
 			xtype : 'combo',
+			selectOnFocus : true,
 			fieldLabel : 'Contract Name',
 			cls : 'tbLblCls',
 			valueField : 'id',

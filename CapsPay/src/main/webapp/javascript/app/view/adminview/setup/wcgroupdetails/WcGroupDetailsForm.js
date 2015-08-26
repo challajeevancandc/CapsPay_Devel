@@ -46,6 +46,7 @@ Ext.define('CapsPay.view.adminview.setup.wcgroupdetails.WcGroupDetailsForm', {
 		},
 		items : [ {
 			xtype : 'combo',
+			selectOnFocus : true,
 			fieldLabel : 'W/C Code',
 			forceSelection : true,
 			valueField : 'wcCode',

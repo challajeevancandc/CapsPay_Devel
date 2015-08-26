@@ -43,6 +43,7 @@ Ext
 							/* eof the hidden field */
 							{
 								xtype : 'combo',
+								selectOnFocus : true,
 								fieldLabel : 'Fringe Line',
 								bind : {
 									store : '{fringeLineList}'
@@ -60,6 +61,7 @@ Ext
 							},
 							{
 								xtype : 'combo',
+								selectOnFocus : true,
 								fieldLabel : 'Day Keys',
 								bind : {
 									store : '{dayKeyList}'
@@ -329,6 +331,7 @@ Ext
 							},
 							{
 								xtype : 'combo',
+								selectOnFocus : true,
 								fieldLabel : 'MapType',
 								bind : {
 									store : '{mapTypeList}'

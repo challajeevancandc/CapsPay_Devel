@@ -53,6 +53,7 @@ Ext.define('CapsPay.view.adminview.setup.wcgroup.WcGroupForm', {
 		name : 'description'
 	}, {
 		xtype : 'combo',
+		selectOnFocus : true,
 		fieldLabel : 'Revenue GL Account',
 		maxWidth : 400,
 		anchor : '70%',

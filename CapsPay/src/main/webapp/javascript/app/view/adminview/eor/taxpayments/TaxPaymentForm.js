@@ -116,6 +116,7 @@ Ext.define('CapsPay.view.adminview.eor.taxpayments.TaxPaymentForm', {
 		},
 		items : [ {
 			xtype : 'combo',
+			selectOnFocus : true,
 			valueField : 'type',
 			displayField : 'name',
 			queryMode : 'local',
@@ -159,6 +160,7 @@ Ext.define('CapsPay.view.adminview.eor.taxpayments.TaxPaymentForm', {
 		name : 'checkNumber'
 	}, {
 		xtype : 'combo',
+		selectOnFocus : true,
 		valueField : 'id',
 		displayField : 'value',
 		queryMode : 'local',

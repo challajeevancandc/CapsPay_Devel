@@ -39,6 +39,7 @@ Ext.define('CapsPay.view.adminview.client.clientotpremiummultipliers.ClientOtPre
 								tbar : [
 										{
 											xtype : 'combo',
+											selectOnFocus : true,
 											fieldLabel : 'OT based on (hours)',
 											cls : 'tbLblCls',
 											labelSeparator : '',

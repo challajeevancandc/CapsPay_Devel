@@ -39,6 +39,7 @@ Ext.define('CapsPay.view.adminview.system.workzones.WorkZoneDetail', {
 			},
 			items : [ {
 				xtype : 'combo',
+				selectOnFocus : true,
 				bind : {
 					store : '{contractTypeList}'
 				},

@@ -34,7 +34,8 @@ Ext.define('CapsPay.view.adminview.client.clientotherpaycostcodes.ClientOtherPay
 						// upon model data type
 						modelName : 'CapsPay.model.client.ClientOtherPayCostCode',
 						reference : 'clientOtherPayCostCodeGrid',
-						 tbar : [ { xtype : 'combo', 
+						 tbar : [ { xtype : 'combo',
+								selectOnFocus : true, 
 							  fieldLabel : 'Contract Name',
 							  cls : 'tbLblCls',
 							  labelSeparator : '',

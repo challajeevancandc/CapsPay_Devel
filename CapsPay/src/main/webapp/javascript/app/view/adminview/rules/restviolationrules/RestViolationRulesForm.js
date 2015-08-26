@@ -187,6 +187,7 @@ Ext
 							},
 							items : [ {
 								xtype : 'combo',
+								selectOnFocus : true,
 								maxWidth : 250,
 								fieldLabel : 'blank',
 								labelStyle : 'visibility:hidden',
@@ -201,6 +202,7 @@ Ext
 								name : 'rvTotalCap'
 							}, {
 								xtype : 'combo',
+								selectOnFocus : true,
 								fieldLabel : 'RV Multiplier Cap',
 								labelWidth : 110,
 								// anchor : '35%',
@@ -230,6 +232,7 @@ Ext
 								fieldLabel : 'Penalty Dur'
 							}, {
 								xtype : 'combo',
+								selectOnFocus : true,
 								valueField : 'duration',
 								displayField : 'durationDesc',
 								queryMode : 'local',
@@ -243,6 +246,7 @@ Ext
 								name : 'duration'
 							}, {
 								xtype : 'combo',
+								selectOnFocus : true,
 								valueField : 'duration',
 								displayField : 'durationDesc',
 								queryMode : 'local',
@@ -256,6 +260,7 @@ Ext
 								name : 'duration'
 							}, {
 								xtype : 'combo',
+								selectOnFocus : true,
 								valueField : 'duration',
 								displayField : 'durationDesc',
 								queryMode : 'local',
@@ -272,6 +277,7 @@ Ext
 								fieldLabel : 'Payment'
 							}, {
 								xtype : 'combo',
+								selectOnFocus : true,
 								valueField : 'penalty',
 								displayField : 'penaltyDesc',
 								queryMode : 'local',
@@ -285,6 +291,7 @@ Ext
 								name : 'penalty'
 							}, {
 								xtype : 'combo',
+								selectOnFocus : true,
 								valueField : 'penalty',
 								displayField : 'penaltyDesc',
 								queryMode : 'local',
@@ -298,6 +305,7 @@ Ext
 								name : 'penalty'
 							}, {
 								xtype : 'combo',
+								selectOnFocus : true,
 								valueField : 'penalty',
 								displayField : 'penaltyDesc',
 								queryMode : 'local',
@@ -311,6 +319,7 @@ Ext
 								name : 'penalty'
 							}, {
 								xtype : 'combo',
+								selectOnFocus : true,
 								valueField : 'penalty',
 								displayField : 'penaltyDesc',
 								queryMode : 'local',
@@ -447,6 +456,7 @@ Ext
 								fieldLabel : 'Penalty Pymt'
 							}, {
 								xtype : 'combo',
+								selectOnFocus : true,
 								maxWidth : 250,
 								valueField : 'penalty',
 								displayField : 'penaltyDesc',
@@ -461,6 +471,7 @@ Ext
 								name : 'penalty'
 							}, {
 								xtype : 'combo',
+								selectOnFocus : true,
 								maxWidth : 250,
 								valueField : 'penalty',
 								displayField : 'penaltyDesc',
@@ -475,6 +486,7 @@ Ext
 								name : 'penalty'
 							}, {
 								xtype : 'combo',
+								selectOnFocus : true,
 								maxWidth : 250,
 								valueField : 'penalty',
 								displayField : 'penaltyDesc',

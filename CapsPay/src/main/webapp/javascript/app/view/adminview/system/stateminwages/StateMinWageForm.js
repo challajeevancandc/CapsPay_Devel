@@ -27,6 +27,7 @@ Ext.define('CapsPay.view.adminview.system.stateminwages.StateMinWageForm',{
 		name : 'id'
 	}, {
 		xtype : 'combo',
+		selectOnFocus : true,
 		fieldLabel : 'State',
 		bind : {
 			store : '{stateList}'
@@ -39,6 +40,7 @@ Ext.define('CapsPay.view.adminview.system.stateminwages.StateMinWageForm',{
 		name : 'stateCode'
 	}, {
 		xtype : 'combo',
+		selectOnFocus : true,
 		fieldLabel : 'Location',
 		bind : {
 			store : '{locationCodeList}'

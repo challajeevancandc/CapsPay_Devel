@@ -60,6 +60,7 @@ Ext.define('CapsPay.view.adminview.client.clientbillingcontact.ClientBillingCont
 				maxLength : 30
 			}, {
 				xtype : 'combo',
+				selectOnFocus : true,
 				fieldLabel : 'Contact Type',
 				hidden : false,
 				reference : 'contactTypeCmb',
@@ -99,6 +100,7 @@ Ext.define('CapsPay.view.adminview.client.clientbillingcontact.ClientBillingCont
 				layout : 'hbox',
 				items : [ {
 					xtype : 'combo',
+					selectOnFocus : true,
 					fieldLabel : 'State',
 					bind : {
 						store : '{stateList}'
@@ -132,6 +134,7 @@ Ext.define('CapsPay.view.adminview.client.clientbillingcontact.ClientBillingCont
 					maxLength : 10
 				}, {
 					xtype : 'combo',
+					selectOnFocus : true,
 					fieldLabel : 'Country',
 					bind : {
 						store : '{countryList}'

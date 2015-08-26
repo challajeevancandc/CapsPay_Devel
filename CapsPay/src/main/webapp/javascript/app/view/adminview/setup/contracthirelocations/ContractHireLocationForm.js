@@ -39,6 +39,7 @@ Ext.define('CapsPay.view.adminview.setup.contracthirelocations.ContractHireLocat
 			/*eof of hidden field*/
 			{
 				xtype : 'combo',
+				selectOnFocus : true,
 				fieldLabel : 'Hire Loc Name',
 				maxLength : 128,
 				allowBlank : false,

@@ -48,6 +48,7 @@ Ext.define('CapsPay.view.adminview.setup.contractunionbenefits.ContractUnionBene
 		layout : 'hbox',
 		items : [ {
 			xtype : 'combo',
+			selectOnFocus : true,
 			fieldLabel : 'Benefit Group',
 			valueField : 'id',
 			displayField : 'benefitGroup',

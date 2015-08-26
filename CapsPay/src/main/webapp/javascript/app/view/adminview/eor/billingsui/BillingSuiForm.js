@@ -47,6 +47,7 @@ Ext.define('CapsPay.view.adminview.eor.billingsui.BillingSuiForm', {
 		},
 		items : [ {
 			xtype : 'combo',
+			selectOnFocus : true,
 			fieldLabel : 'State',
 			bind : {
 				store : '{stateList}'

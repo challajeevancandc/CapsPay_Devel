@@ -69,6 +69,7 @@ Ext.define('CapsPay.view.adminview.setup.paymenttype.PaymentTypeForm', {
 			name : 'description'
 		}, {
 			xtype : 'combo',
+			selectOnFocus : true,
 			fieldLabel : 'Status',
 			bind : {
 				store : '{statusList}'

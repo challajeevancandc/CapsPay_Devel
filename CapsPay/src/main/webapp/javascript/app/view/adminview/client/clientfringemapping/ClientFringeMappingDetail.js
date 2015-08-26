@@ -38,6 +38,7 @@ Ext.define('CapsPay.view.adminview.client.clientfringemapping.ClientFringeMappin
 								tbar : [
 										{
 											xtype : 'combo',
+											selectOnFocus : true,
 											fieldLabel : 'Fringe Rule',
 											cls : 'tbLblCls',
 											labelSeparator : '',

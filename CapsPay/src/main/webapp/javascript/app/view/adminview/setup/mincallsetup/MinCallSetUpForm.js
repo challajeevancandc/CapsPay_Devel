@@ -35,6 +35,7 @@ Ext.define('CapsPay.view.adminview.setup.mincallsetup.MinCallSetUpForm', {
 	/* end hidden field */
 	{
 		xtype : 'combo',
+		selectOnFocus : true,
 		fieldLabel : 'Union Local',
 		valueField : 'id',
 		displayField : 'value',
@@ -46,6 +47,7 @@ Ext.define('CapsPay.view.adminview.setup.mincallsetup.MinCallSetUpForm', {
 		name : 'unionId'
 	}, {
 		xtype : 'combo',
+		selectOnFocus : true,
 		fieldLabel : 'Schedule',
 		valueField : 'id',
 		displayField : 'value',
@@ -57,6 +59,7 @@ Ext.define('CapsPay.view.adminview.setup.mincallsetup.MinCallSetUpForm', {
 		name : 'schedule'
 	}, {
 		xtype : 'combo',
+		selectOnFocus : true,
 		fieldLabel : 'Occ Code',
 		valueField : 'id',
 		displayField : 'value',
@@ -71,6 +74,7 @@ Ext.define('CapsPay.view.adminview.setup.mincallsetup.MinCallSetUpForm', {
 		name : 'occCode'
 	}, {
 		xtype : 'combo',
+		selectOnFocus : true,
 		fieldLabel : 'Budget',
 		valueField : 'value',
 		displayField : 'value',
@@ -86,6 +90,7 @@ Ext.define('CapsPay.view.adminview.setup.mincallsetup.MinCallSetUpForm', {
 		name : 'budget'
 	}, {
 		xtype : 'combo',
+		selectOnFocus : true,
 		fieldLabel : 'Special Rule',
 		valueField : 'value',
 		displayField : 'value',
@@ -101,6 +106,7 @@ Ext.define('CapsPay.view.adminview.setup.mincallsetup.MinCallSetUpForm', {
 		name : 'specialRule'
 	}, {
 		xtype : 'combo',
+		selectOnFocus : true,
 		fieldLabel : 'Project Category',
 		valueField : 'value',
 		displayField : 'value',
@@ -116,6 +122,7 @@ Ext.define('CapsPay.view.adminview.setup.mincallsetup.MinCallSetUpForm', {
 		name : 'projectCategory'
 	}, {
 		xtype : 'combo',
+		selectOnFocus : true,
 		fieldLabel : 'Work Zone',
 		valueField : 'id',
 		displayField : 'value',
@@ -130,6 +137,7 @@ Ext.define('CapsPay.view.adminview.setup.mincallsetup.MinCallSetUpForm', {
 		name : 'workZone'
 	}, {
 		xtype : 'combo',
+		selectOnFocus : true,
 		fieldLabel : 'Prod',
 		valueField : 'prodValue',
 		displayField : 'prodValue',
@@ -144,6 +152,7 @@ Ext.define('CapsPay.view.adminview.setup.mincallsetup.MinCallSetUpForm', {
 		name : 'prod'
 	}, {
 		xtype : 'combo',
+		selectOnFocus : true,
 		fieldLabel : 'Day Type',
 		valueField : 'id',
 		displayField : 'value',
@@ -155,6 +164,7 @@ Ext.define('CapsPay.view.adminview.setup.mincallsetup.MinCallSetUpForm', {
 		name : 'dayType'
 	}, {
 		xtype : 'combo',
+		selectOnFocus : true,
 		fieldLabel : 'Day Number',
 		bind : {
 			store : '{dayNumberList}'
@@ -170,6 +180,7 @@ Ext.define('CapsPay.view.adminview.setup.mincallsetup.MinCallSetUpForm', {
 		name : 'dayNumber'
 	}, {
 		xtype : 'combo',
+		selectOnFocus : true,
 		fieldLabel : 'Day of Week',
 		valueField : 'dayOfWeek',
 		displayField : 'dayOfWeekDescription',

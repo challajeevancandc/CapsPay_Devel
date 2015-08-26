@@ -74,6 +74,7 @@ Ext.define('CapsPay.view.adminview.rules.mprules.MPRulesForm', {
 			name : 'effectiveDate'
 		}, {
 			xtype : 'combo',
+			selectOnFocus : true,
 			fieldLabel : 'Effective-Dated Rows',
 			labelWidth : 140,
 			margin : '0 0 0 10',

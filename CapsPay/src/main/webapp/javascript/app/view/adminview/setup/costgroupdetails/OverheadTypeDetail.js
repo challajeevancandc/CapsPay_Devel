@@ -27,6 +27,7 @@ Ext.define('CapsPay.view.adminview.setup.costgroupdetails.OverheadTypeDetail', {
 		reference : 'overheadTypeGrid',
 		tbar : [ {
 			xtype : 'combo',
+			selectOnFocus : true,
 			fieldLabel : 'Category',
 			valueField : 'catType',
 			displayField : 'catTypeDes',
@@ -138,6 +139,7 @@ Ext.define('CapsPay.view.adminview.setup.costgroupdetails.OverheadTypeDetail', {
 		},
 		items : [ {
 			xtype : 'combo',
+			selectOnFocus : true,
 			anchor : '100%',
 			maxWidth : 400,
 			valueField : 'overheadType',

@@ -39,6 +39,7 @@ Ext.define('CapsPay.view.adminview.client.clientcoordinators.ClientCoordinatorFo
 	/* eof the hidden field */
 	{
 		xtype : 'combo',
+		selectOnFocus : true,
 		fieldLabel : 'Client Coordinator',
 		bind : {
 			store : '{coordinatorList}'

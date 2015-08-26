@@ -39,6 +39,7 @@ Ext.define('CapsPay.view.adminview.client.clientsalesperson.ClientSalespersonFor
 	/* eof the hidden field */
 	{
 		xtype : 'combo',
+		selectOnFocus : true,
 		fieldLabel : 'Salesperson',
 		bind : {
 			store : '{salespersonList}'

@@ -37,6 +37,7 @@ Ext.define('CapsPay.view.adminview.setup.contractunionscheduleoccupationscale.Co
 
 					{
 						xtype : 'combo',
+						selectOnFocus : true,
 						valueField : 'prodValue',
 						displayField : 'prodValue',
 						queryMode : 'local',
@@ -84,6 +85,7 @@ Ext.define('CapsPay.view.adminview.setup.contractunionscheduleoccupationscale.Co
 								name : 'scaleRate'
 							}, {
 								xtype : 'combo',
+								selectOnFocus : true,
 								fieldLabel : 'Rate Units',
 								valueField : 'rateUnits',
 								displayField : 'rateUnits',
@@ -122,6 +124,7 @@ Ext.define('CapsPay.view.adminview.setup.contractunionscheduleoccupationscale.Co
 								name : 'prodFee'
 							}, {
 								xtype : 'combo',
+								selectOnFocus : true,
 								fieldLabel : 'Prod Fee Units',
 								valueField : 'rateUnits',
 								displayField : 'rateUnits',

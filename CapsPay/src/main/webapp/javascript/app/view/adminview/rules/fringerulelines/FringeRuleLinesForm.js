@@ -73,6 +73,7 @@ Ext.define('CapsPay.view.adminview.rules.fringerulelines.FringeRuleLinesForm', {
 		},
 		{
 			xtype : 'combo',
+			selectOnFocus : true,
 			fieldLabel : 'Effective-Dated rows',
 			width : '25%',
 			maxWidth : 130,
@@ -90,6 +91,7 @@ Ext.define('CapsPay.view.adminview.rules.fringerulelines.FringeRuleLinesForm', {
 		},
 		items : [ {
 			xtype : 'combo',
+			selectOnFocus : true,
 			fieldLabel : 'Fringe Type & Sub-Type',
 			width : '35%',
 			maxWidth : 250,
@@ -137,25 +139,31 @@ Ext.define('CapsPay.view.adminview.rules.fringerulelines.FringeRuleLinesForm', {
 		xtype : 'fieldcontainer',
 		layout : 'hbox',
 		items : [ {
-			xtype : 'displayfield',
-			fieldLabel : 'Include Payments for: ',
-//			width : '15%',
-//			maxWidth : 250
-		}, {
-			xtype : 'checkbox',
-			fieldLabel : 'Holiday Fringes',
-			inputValue : 1,
-			uncheckedValue : 0,
-			margin : '0 0 0 5',
-			width : '25%',
-			maxWidth : 120,
-			name : 'includeHoliday'
-		},{
+			xtype : 'fieldcontainer',
+			layout : 'hbox',
+			width : '35%',
+			maxWidth : 250,
+			items : [ {
+				xtype : 'displayfield',
+				fieldLabel : 'Include Payments for:',
+				width : '65%',
+				maxWidth : 120
+			}, {
+				xtype : 'checkbox',
+				fieldLabel : 'Holiday Fringes',
+				labelWidth : '120',
+				inputValue : 1,
+				uncheckedValue : 0,
+				margin : '0 0 0 10',
+				width : '40%',
+				maxWidth : 130,
+				name : 'includeHoliday'
+		}]},{
 			xtype : 'checkbox',
 			fieldLabel : 'Vacation Fringes',
 			inputValue : 1,
 			uncheckedValue : 0,
-			margin : '0 0 0 7',
+			margin : '0 0 0 10',
 			width : '30%',
 			maxWidth : 120,
 			name : 'includeVacation'
@@ -195,6 +203,7 @@ Ext.define('CapsPay.view.adminview.rules.fringerulelines.FringeRuleLinesForm', {
 			name : 'amount'
 		}, {
 			xtype : 'combo',
+			selectOnFocus : true,
 			fieldLabel : 'Multiplier Code',
 			width : '35%',
 			maxWidth : 250,
@@ -212,6 +221,7 @@ Ext.define('CapsPay.view.adminview.rules.fringerulelines.FringeRuleLinesForm', {
 			name : 'multiplierCode'
 		},{
 			xtype : 'combo',
+			selectOnFocus : true,
 			fieldLabel : 'Time Rounding Code',
 			width : '25%',
 			maxWidth : 130,

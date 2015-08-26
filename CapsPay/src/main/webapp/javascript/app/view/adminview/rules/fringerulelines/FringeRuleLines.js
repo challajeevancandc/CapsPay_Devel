@@ -34,6 +34,7 @@ Ext.define('CapsPay.view.adminview.rules.fringerulelines.FringeRuleLines', {
 		reference : 'fringeRuleLinesGrid',
 		tbar : [ {
 			xtype : 'combo',
+			selectOnFocus : true,
 			fieldLabel : 'Fringe Rule',
 			cls : 'tbLblCls',
 			labelWidth : 80,

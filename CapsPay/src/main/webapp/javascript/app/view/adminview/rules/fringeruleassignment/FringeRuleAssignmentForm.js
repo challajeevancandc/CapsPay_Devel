@@ -52,6 +52,7 @@ Ext.define('CapsPay.view.adminview.rules.fringeruleassignment.FringeRuleAssignme
 					},
 					items : [ {
 						xtype : 'combo',
+						selectOnFocus : true,
 						fieldLabel : 'Union Local',
 						anchor : '40%',
 						valueField : 'unionId',
@@ -68,6 +69,7 @@ Ext.define('CapsPay.view.adminview.rules.fringeruleassignment.FringeRuleAssignme
 						name : 'unionId'
 					}, {
 						xtype : 'combo',
+						selectOnFocus : true,
 						fieldLabel : 'Schedule',
 						anchor : '40%',
 						maxWidth : 160,
@@ -84,6 +86,7 @@ Ext.define('CapsPay.view.adminview.rules.fringeruleassignment.FringeRuleAssignme
 						name : 'idschedule'
 					}, {
 						xtype : 'combo',
+						selectOnFocus : true,
 						fieldLabel : 'Occ Code',
 						anchor : '40%',
 						maxWidth : 160,
@@ -100,6 +103,7 @@ Ext.define('CapsPay.view.adminview.rules.fringeruleassignment.FringeRuleAssignme
 						name : 'idscheduleoccupation'
 					}, {
 						xtype : 'combo',
+						selectOnFocus : true,
 						fieldLabel : 'Budget',
 						anchor : '40%',
 						maxWidth : 160,
@@ -116,6 +120,7 @@ Ext.define('CapsPay.view.adminview.rules.fringeruleassignment.FringeRuleAssignme
 						name : 'budget'
 					}, {
 						xtype : 'combo',
+						selectOnFocus : true,
 						fieldLabel : 'Special Rule',
 						anchor : '40%',
 						maxWidth : 160,
@@ -132,6 +137,7 @@ Ext.define('CapsPay.view.adminview.rules.fringeruleassignment.FringeRuleAssignme
 						name : 'projectSpecialRule'
 					}, {
 						xtype : 'combo',
+						selectOnFocus : true,
 						fieldLabel : 'Project Category',
 						anchor : '40%',
 						maxWidth : 160,
@@ -148,6 +154,7 @@ Ext.define('CapsPay.view.adminview.rules.fringeruleassignment.FringeRuleAssignme
 						name : 'projectCategory'
 					}, {
 						xtype : 'combo',
+						selectOnFocus : true,
 						fieldLabel : 'Work Zone',
 						anchor : '40%',
 						maxWidth : 160,
@@ -164,6 +171,7 @@ Ext.define('CapsPay.view.adminview.rules.fringeruleassignment.FringeRuleAssignme
 						name : 'workZone'
 					}, {
 						xtype : 'combo',
+						selectOnFocus : true,
 						fieldLabel : 'Prod',
 						anchor : '30%',
 						width : 200,
@@ -198,6 +206,7 @@ Ext.define('CapsPay.view.adminview.rules.fringeruleassignment.FringeRuleAssignme
 				},
 				items : [ {
 					xtype : 'combo',
+					selectOnFocus : true,
 					fieldLabel : 'Day Type',
 					/*bind : {
 						store : '{}'
@@ -213,6 +222,7 @@ Ext.define('CapsPay.view.adminview.rules.fringeruleassignment.FringeRuleAssignme
 					name : 'dayType'
 				}, {
 					xtype : 'combo',
+					selectOnFocus : true,
 					/*bind : {
 						store : '{}'
 					},*/
@@ -229,6 +239,7 @@ Ext.define('CapsPay.view.adminview.rules.fringeruleassignment.FringeRuleAssignme
 				} ]
 			}, {
 				xtype : 'combo',
+				selectOnFocus : true,
 				fieldLabel : 'Day Number',
 				width : '40%',
 				maxWidth : 305,
@@ -245,6 +256,7 @@ Ext.define('CapsPay.view.adminview.rules.fringeruleassignment.FringeRuleAssignme
 				name : 'dayNumber'
 			}, {
 				xtype : 'combo',
+				selectOnFocus : true,
 				fieldLabel : 'Day of Week',
 				width : '40%',
 				maxWidth : 305,
@@ -261,6 +273,7 @@ Ext.define('CapsPay.view.adminview.rules.fringeruleassignment.FringeRuleAssignme
 				name : 'dayOfWeek'
 			}, {
 				xtype : 'combo',
+				selectOnFocus : true,
 				fieldLabel : 'Fringe Rule',
 				width : '40%',
 				maxWidth : 305,

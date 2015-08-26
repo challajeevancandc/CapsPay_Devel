@@ -69,6 +69,7 @@ Ext.define('CapsPay.view.adminview.system.location.LocationForm', {
 		layout : 'hbox',
 		items : [ {
 			xtype : 'combo',
+			selectOnFocus : true,
 			fieldLabel : 'State',
 			bind : {
 				store : '{stateList}'
@@ -96,6 +97,7 @@ Ext.define('CapsPay.view.adminview.system.location.LocationForm', {
 		} ]
 	}, {
 		xtype : 'combo',
+		selectOnFocus : true,
 		fieldLabel : 'Country',
 		allowBlank : false,
 		forceSelection : true,

@@ -85,6 +85,7 @@ Ext.define('CapsPay.view.adminview.system.expdefinitions.ExpDefinitionForm', {
 		layout : 'hbox',
 		items : [ {
 			xtype : 'combo',
+			selectOnFocus : true,
 			fieldLabel : 'Contract',
 			valueField : 'id',
 			displayField : 'contractName',

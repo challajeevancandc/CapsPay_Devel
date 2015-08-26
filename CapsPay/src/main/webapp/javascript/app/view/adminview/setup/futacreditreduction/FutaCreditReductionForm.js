@@ -42,6 +42,7 @@ Ext.define('CapsPay.view.adminview.setup.futacreditreduction.FutaCreditReduction
 	/* eof the hidden field */
 	{
 		xtype : 'combo',
+		selectOnFocus : true,
 		fieldLabel : 'State',
 		forceSelection : true,
 		anchor : '70%',

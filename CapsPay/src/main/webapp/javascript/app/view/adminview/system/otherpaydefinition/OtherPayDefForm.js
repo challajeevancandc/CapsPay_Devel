@@ -70,6 +70,7 @@ Ext.define('CapsPay.view.adminview.system.otherpaydefinition.OtherPayDefForm', {
 		layout : 'hbox',
 		items : [ {
 			xtype : 'combo',
+			selectOnFocus : true,
 			fieldLabel : 'Contract',
 			valueField : 'id',
 			displayField : 'contractName',

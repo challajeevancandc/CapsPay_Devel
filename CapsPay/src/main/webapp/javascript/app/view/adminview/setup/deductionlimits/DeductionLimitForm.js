@@ -37,6 +37,7 @@ Ext.define('CapsPay.view.adminview.setup.deductionlimits.DeductionLimitForm', {
 	/* eof the hidden field */
 	{
 		xtype : 'combo',
+		selectOnFocus : true,
 		fieldLabel : 'Deduction Class',
 		forceSelection : true,
 		allowBlank : false,

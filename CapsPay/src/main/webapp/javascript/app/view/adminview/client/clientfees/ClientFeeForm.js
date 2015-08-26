@@ -45,6 +45,7 @@ Ext.define('CapsPay.view.adminview.client.clientfees.ClientFeeForm', {
 			xtype : 'container',
 			items : [ {
 				xtype : 'combo',
+				selectOnFocus : true,
 				fieldLabel : 'Fee Type',
 				reference : 'feeTypeCmb',
 //				bind : {

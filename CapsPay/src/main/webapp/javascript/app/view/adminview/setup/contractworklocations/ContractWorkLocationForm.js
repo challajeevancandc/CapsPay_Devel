@@ -43,6 +43,7 @@ Ext.define('CapsPay.view.adminview.setup.contractworklocations.ContractWorkLocat
 	/* end of hidden */
 	{
 		xtype : 'combo',
+		selectOnFocus : true,
 		fieldLabel : 'Work Loc Name',
 		allowBlank : false,
 		name : 'idLocation',

@@ -65,6 +65,7 @@ Ext.define('CapsPay.view.adminview.setup.contractunionschedules.ContractUnionSch
 							name : 'scheduleCode'
 						}, {
 							xtype : 'combo',
+							selectOnFocus : true,
 							margin : '0 0 0 20',
 							fieldLabel : 'Time Card Type',
 							bind : {
@@ -562,6 +563,7 @@ Ext.define('CapsPay.view.adminview.setup.contractunionschedules.ContractUnionSch
 					name : 'payProdFee'
 				}, {
 					xtype : 'combo',
+					selectOnFocus : true,
 					labelWidth : 165,
 					fieldLabel : 'Sum To Total',
 					bind : {

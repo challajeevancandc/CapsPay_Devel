@@ -126,6 +126,7 @@ Ext.define('CapsPay.view.adminview.rules.otrules.OTRulesForm', {
 		        	},
 		        	{
 		        		xtype : 'combo',
+						selectOnFocus : true,
 		    			fieldLabel : 'Rule Calc Method',
 		    			labelWidth : 110,
 		    			valueField : 'ruleCalcValue',
@@ -141,6 +142,7 @@ Ext.define('CapsPay.view.adminview.rules.otrules.OTRulesForm', {
 		        	},
 		        	{
 		        		xtype : 'combo',
+						selectOnFocus : true,
 		    			fieldLabel : 'Long Day Rule',
 		    			labelWidth : 110,
 		    			valueField : 'id',
@@ -169,6 +171,7 @@ Ext.define('CapsPay.view.adminview.rules.otrules.OTRulesForm', {
 			        	},
 			        	items : [{
 			        		xtype : 'combo',
+							selectOnFocus : true,
 			    			fieldLabel : 'Effective-Dated Rows',
 			    			name : 'effectiveDate'
 			        	},
@@ -259,6 +262,7 @@ Ext.define('CapsPay.view.adminview.rules.otrules.OTRulesForm', {
 				        	
 				        	{
 				        		xtype : 'combo',
+								selectOnFocus : true,
 				    			fieldLabel : 'Week-total Calc Method',
 				    			valueField : 'weekTotalValue',
 				    			displayField : 'weekTotalValue',
@@ -301,6 +305,7 @@ Ext.define('CapsPay.view.adminview.rules.otrules.OTRulesForm', {
 			    			style : 'visibility : hidden'
 			        	},{
 			        		xtype : 'combo',
+							selectOnFocus : true,
 			    			fieldLabel : 'Days to Count for Work',
 			    			valueField : 'daysToCountValue',
 			    			displayField : 'daysToCountValue',
@@ -383,6 +388,7 @@ Ext.define('CapsPay.view.adminview.rules.otrules.OTRulesForm', {
 		}, {
 			columnWidth : .3,
 			xtype : 'combo',
+														selectOnFocus : true,
 			labelWidth : 140,
 			fieldLabel : 'Effective-Dated Rows',
 			name : 'effectiveDate'
@@ -433,6 +439,7 @@ Ext.define('CapsPay.view.adminview.rules.otrules.OTRulesForm', {
 		items : [ {
 			columnWidth : .25,
 			xtype : 'combo',
+														selectOnFocus : true,
 			fieldLabel : 'Rule Calc Method',
 			labelWidth : 110,
 			valueField : 'ruleCalcValue',
@@ -456,6 +463,7 @@ Ext.define('CapsPay.view.adminview.rules.otrules.OTRulesForm', {
 		}, {
 			columnWidth : .22,
 			xtype : 'combo',
+														selectOnFocus : true,
 			labelWidth : 150,
 			fieldLabel : 'Week-total Calc Method',
 			valueField : 'weekTotalValue',
@@ -471,6 +479,7 @@ Ext.define('CapsPay.view.adminview.rules.otrules.OTRulesForm', {
 		}, {
 			columnWidth : .22,
 			xtype : 'combo',
+														selectOnFocus : true,
 			labelWidth : 150,
 			fieldLabel : 'Days to Count for Work',
 			valueField : 'daysToCountValue',
@@ -502,6 +511,7 @@ Ext.define('CapsPay.view.adminview.rules.otrules.OTRulesForm', {
 		items : [ {
 			columnWidth : .25,
 			xtype : 'combo',
+														selectOnFocus : true,
 			fieldLabel : 'Long Day Rule',
 			labelWidth : 110,
 			valueField : 'id',

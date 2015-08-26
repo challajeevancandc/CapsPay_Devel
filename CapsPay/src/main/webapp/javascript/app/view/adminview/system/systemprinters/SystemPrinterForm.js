@@ -35,6 +35,7 @@ Ext.define('CapsPay.view.adminview.system.systemprinters.SystemPrinterForm', {
 		name : 'printerName'
 	}, {
 		xtype : 'combo',
+		selectOnFocus : true,
 		fieldLabel : 'Office',
 		bind : {
 			store : '{officeList}'

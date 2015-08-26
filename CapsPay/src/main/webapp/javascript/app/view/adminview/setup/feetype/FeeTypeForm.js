@@ -62,6 +62,7 @@ Ext.define('CapsPay.view.adminview.setup.feetype.FeeTypeForm', {
 				name : 'description'
 			}, {
 				xtype : 'combo',
+				selectOnFocus : true,
 				fieldLabel : 'Contract',
 				maxWidth : 300,
 				bind : {
@@ -78,6 +79,7 @@ Ext.define('CapsPay.view.adminview.setup.feetype.FeeTypeForm', {
 				name : 'idContract'
 			}, {
 				xtype : 'combo',
+				selectOnFocus : true,
 				fieldLabel : 'Acct Code',
 				maxWidth : 300,
 				bind : {
@@ -103,6 +105,7 @@ Ext.define('CapsPay.view.adminview.setup.feetype.FeeTypeForm', {
 				name : 'rate'
 			}, {
 				xtype : 'combo',
+				selectOnFocus : true,
 				fieldLabel : 'Only For Union',
 				maxWidth : 300,
 				bind : {
@@ -115,6 +118,7 @@ Ext.define('CapsPay.view.adminview.setup.feetype.FeeTypeForm', {
 				name : 'onlyForUnion'
 			}, {
 				xtype : 'combo',
+				selectOnFocus : true,
 				fieldLabel : 'Rate Type',
 				maxWidth : 300,
 				bind : {
@@ -128,6 +132,7 @@ Ext.define('CapsPay.view.adminview.setup.feetype.FeeTypeForm', {
 				name : 'rateType'
 			}, {
 				xtype : 'combo',
+				selectOnFocus : true,
 				fieldLabel : 'Overhead Type',
 				maxWidth : 500,
 				bind : {
@@ -140,6 +145,7 @@ Ext.define('CapsPay.view.adminview.setup.feetype.FeeTypeForm', {
 				name : 'overheadType'
 			}, {
 				xtype : 'combo',
+				selectOnFocus : true,
 				fieldLabel : 'CostCode Overhead Type',
 				maxWidth : 500,
 				bind : {
@@ -152,6 +158,7 @@ Ext.define('CapsPay.view.adminview.setup.feetype.FeeTypeForm', {
 				name : 'overheadTypeCc'
 			}, {
 				xtype : 'combo',
+				selectOnFocus : true,
 				fieldLabel : 'UploadFiles Overhead Type',
 				maxWidth : 500,
 				bind : {
@@ -164,6 +171,7 @@ Ext.define('CapsPay.view.adminview.setup.feetype.FeeTypeForm', {
 				name : 'overheadTypeUf'
 			}, {
 				xtype : 'combo',
+				selectOnFocus : true,
 				fieldLabel : 'Status',
 				maxWidth : 300,
 				bind : {
@@ -177,6 +185,7 @@ Ext.define('CapsPay.view.adminview.setup.feetype.FeeTypeForm', {
 				name : 'status'
 			}, {
 				xtype : 'combo',
+				selectOnFocus : true,
 				fieldLabel : 'Employee Type',
 				maxWidth : 300,
 				bind : {
@@ -527,25 +536,31 @@ Ext.define('CapsPay.view.adminview.setup.feetype.FeeTypeForm', {
 		labelWidth : 170,
 		items : [ {
 			xtype : 'combo',
+			selectOnFocus : true,
 			name : 'wcompType1'
 		}, {
 			xtype : 'combo',
+			selectOnFocus : true,
 			margin : '0 0 0 10',
 			name : 'wcompType2'
 		}, {
 			xtype : 'combo',
+			selectOnFocus : true,
 			margin : '0 0 0 10',
 			name : 'wcompType3'
 		}, {
 			xtype : 'combo',
+			selectOnFocus : true,
 			margin : '0 0 0 10',
 			name : 'wcompType4'
 		}, {
 			xtype : 'combo',
+			selectOnFocus : true,
 			margin : '0 0 0 10',
 			name : 'wcompType5'
 		}, {
 			xtype : 'combo',
+			selectOnFocus : true,
 			margin : '0 0 0 10',
 			name : 'wcompType6'
 		}]

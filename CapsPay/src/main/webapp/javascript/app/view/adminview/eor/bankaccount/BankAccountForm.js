@@ -90,6 +90,7 @@ Ext.define('CapsPay.view.adminview.eor.bankaccount.BankAccountForm', {
 			flex : 1
 		}, {
 			xtype : 'combo',
+			selectOnFocus : true,
 			valueField : 'type',
 			displayField : 'name',
 			queryMode : 'local',
@@ -167,6 +168,7 @@ Ext.define('CapsPay.view.adminview.eor.bankaccount.BankAccountForm', {
 			maxLength : 4
 		}, {
 			xtype : 'combo',
+			selectOnFocus : true,
 			valueField : 'state',
 			displayField : 'name',
 			queryMode : 'local',

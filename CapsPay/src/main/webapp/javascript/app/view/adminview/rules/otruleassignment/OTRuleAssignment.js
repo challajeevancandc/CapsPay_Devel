@@ -35,6 +35,7 @@ Ext.define('CapsPay.view.adminview.rules.otruleassignment.OTRuleAssignment', {
 		autoScroll : true,
 		tbar : [ {
 			xtype : 'combo',
+			selectOnFocus : true,
 			fieldLabel : 'Contract Name',
 			cls : 'tbLblCls',
 			valueField : 'id',

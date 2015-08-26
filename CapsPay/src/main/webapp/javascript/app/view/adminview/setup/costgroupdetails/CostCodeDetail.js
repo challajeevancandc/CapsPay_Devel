@@ -149,6 +149,7 @@ Ext.define('CapsPay.view.adminview.setup.costgroupdetails.CostCodeDetail', {
 			name : 'description'
 		}, {
 			xtype : 'combo',
+			selectOnFocus : true,
 			anchor : '100%',
 			maxWidth : 400,
 			valueField : 'catType',

@@ -162,6 +162,7 @@ Ext.define('CapsPay.view.adminview.rules.consecdayrules.ConsecDayRulesForm', {
 					name : 'effectiveDate'
 				}, {
 					xtype : 'combo',
+					selectOnFocus : true,
 					width : 100,
 					padding : '0 0 0 10',
 					valueField : 'id',
@@ -320,6 +321,7 @@ Ext.define('CapsPay.view.adminview.rules.consecdayrules.ConsecDayRulesForm', {
 				}, {
 					columnWidth : .07,
 					xtype : 'combo',
+					selectOnFocus : true,
 					valueField : 'id',
 					displayField : 'payBandName',
 					queryMode : 'local',
@@ -337,6 +339,7 @@ Ext.define('CapsPay.view.adminview.rules.consecdayrules.ConsecDayRulesForm', {
 				}, {
 					columnWidth : .07,
 					xtype : 'combo',
+					selectOnFocus : true,
 					valueField : 'payCode',
 					displayField : 'payCodeDesc',
 					queryMode : 'local',
@@ -353,6 +356,7 @@ Ext.define('CapsPay.view.adminview.rules.consecdayrules.ConsecDayRulesForm', {
 				}, {
 					columnWidth : .07,
 					xtype : 'combo',
+					selectOnFocus : true,
 					valueField : 'value',
 					displayField : 'value',
 					queryMode : 'local',
@@ -385,6 +389,7 @@ Ext.define('CapsPay.view.adminview.rules.consecdayrules.ConsecDayRulesForm', {
 				}, {
 					columnWidth : .07,
 					xtype : 'combo',
+					selectOnFocus : true,
 					valueField : 'pensionCode',
 					displayField : 'pensionCodeDesc',
 					queryMode : 'local',
@@ -491,6 +496,7 @@ Ext.define('CapsPay.view.adminview.rules.consecdayrules.ConsecDayRulesForm', {
 				}, {
 					columnWidth : .07,
 					xtype : 'combo',
+					selectOnFocus : true,
 					valueField : 'id',
 					displayField : 'payBandName',
 					queryMode : 'local',
@@ -508,6 +514,7 @@ Ext.define('CapsPay.view.adminview.rules.consecdayrules.ConsecDayRulesForm', {
 				}, {
 					columnWidth : .07,
 					xtype : 'combo',
+					selectOnFocus : true,
 					valueField : 'payCode',
 					displayField : 'payCodeDesc',
 					queryMode : 'local',
@@ -524,6 +531,7 @@ Ext.define('CapsPay.view.adminview.rules.consecdayrules.ConsecDayRulesForm', {
 				}, {
 					columnWidth : .07,
 					xtype : 'combo',
+					selectOnFocus : true,
 					valueField : 'value',
 					displayField : 'value',
 					queryMode : 'local',
@@ -556,6 +564,7 @@ Ext.define('CapsPay.view.adminview.rules.consecdayrules.ConsecDayRulesForm', {
 				}, {
 					columnWidth : .07,
 					xtype : 'combo',
+					selectOnFocus : true,
 					valueField : 'pensionCode',
 					displayField : 'pensionCodeDesc',
 					queryMode : 'local',
@@ -663,6 +672,7 @@ Ext.define('CapsPay.view.adminview.rules.consecdayrules.ConsecDayRulesForm', {
 				}, {
 					columnWidth : .07,
 					xtype : 'combo',
+					selectOnFocus : true,
 					valueField : 'id',
 					displayField : 'payBandName',
 					queryMode : 'local',
@@ -680,6 +690,7 @@ Ext.define('CapsPay.view.adminview.rules.consecdayrules.ConsecDayRulesForm', {
 				}, {
 					columnWidth : .07,
 					xtype : 'combo',
+					selectOnFocus : true,
 					valueField : 'payCode',
 					displayField : 'payCodeDesc',
 					queryMode : 'local',
@@ -696,6 +707,7 @@ Ext.define('CapsPay.view.adminview.rules.consecdayrules.ConsecDayRulesForm', {
 				}, {
 					columnWidth : .07,
 					xtype : 'combo',
+					selectOnFocus : true,
 					valueField : 'value',
 					displayField : 'value',
 					queryMode : 'local',
@@ -728,6 +740,7 @@ Ext.define('CapsPay.view.adminview.rules.consecdayrules.ConsecDayRulesForm', {
 				}, {
 					columnWidth : .07,
 					xtype : 'combo',
+					selectOnFocus : true,
 					valueField : 'pensionCode',
 					displayField : 'pensionCodeDesc',
 					queryMode : 'local',
@@ -835,6 +848,7 @@ Ext.define('CapsPay.view.adminview.rules.consecdayrules.ConsecDayRulesForm', {
 				}, {
 					columnWidth : .07,
 					xtype : 'combo',
+					selectOnFocus : true,
 					valueField : 'id',
 					displayField : 'payBandName',
 					queryMode : 'local',
@@ -852,6 +866,7 @@ Ext.define('CapsPay.view.adminview.rules.consecdayrules.ConsecDayRulesForm', {
 				}, {
 					columnWidth : .07,
 					xtype : 'combo',
+					selectOnFocus : true,
 					valueField : 'payCode',
 					displayField : 'payCodeDesc',
 					queryMode : 'local',
@@ -868,6 +883,7 @@ Ext.define('CapsPay.view.adminview.rules.consecdayrules.ConsecDayRulesForm', {
 				}, {
 					columnWidth : .07,
 					xtype : 'combo',
+					selectOnFocus : true,
 					valueField : 'value',
 					displayField : 'value',
 					queryMode : 'local',
@@ -900,6 +916,7 @@ Ext.define('CapsPay.view.adminview.rules.consecdayrules.ConsecDayRulesForm', {
 				}, {
 					columnWidth : .07,
 					xtype : 'combo',
+					selectOnFocus : true,
 					valueField : 'pensionCode',
 					displayField : 'pensionCodeDesc',
 					queryMode : 'local',

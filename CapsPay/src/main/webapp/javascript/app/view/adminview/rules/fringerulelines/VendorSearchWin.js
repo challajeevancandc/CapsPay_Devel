@@ -23,6 +23,7 @@ Ext.define('CapsPay.view.adminview.rules.fringerulelines.VendorSearchWin', {
 		margin : 10,
 		items : [ {
 			xtype : 'combo',
+			selectOnFocus : true,
 			valueField : 'id',
 			displayField : 'value',
 			queryMode : 'local',

@@ -55,6 +55,7 @@ Ext.define(	'CapsPay.view.adminview.setup.contractuniondeductions.ContractUnionD
 			},
 			items : [ {
 				xtype : 'combo',
+				selectOnFocus : true,
 				fieldLabel : 'Deduction Type',
 				/*
 				 * bind : { store : '{unionLocalsList}' },
@@ -76,6 +77,7 @@ Ext.define(	'CapsPay.view.adminview.setup.contractuniondeductions.ContractUnionD
 				name : 'isActive'
 			}, {
 				xtype : 'combo',
+				selectOnFocus : true,
 				fieldLabel : 'Calculate On',
 				bind : {
 					store : '{calculateOnList}'
@@ -87,6 +89,7 @@ Ext.define(	'CapsPay.view.adminview.setup.contractuniondeductions.ContractUnionD
 				name : 'calculateOn'
 			}, {
 				xtype : 'combo',
+				selectOnFocus : true,
 				fieldLabel : 'When to deduct',
 				bind : {
 					store : '{DeductionPayList}'
@@ -169,6 +172,7 @@ Ext.define(	'CapsPay.view.adminview.setup.contractuniondeductions.ContractUnionD
 				mouseWheelEnabled : false
 			}, {
 				xtype : 'combo',
+				selectOnFocus : true,
 				fieldLabel : 'Inactive Reason',
 				listConfig : {
 					minWidth : 300
@@ -182,6 +186,7 @@ Ext.define(	'CapsPay.view.adminview.setup.contractuniondeductions.ContractUnionD
 				name : 'inactiveReason'
 			}, {
 				xtype : 'combo',
+				selectOnFocus : true,
 				fieldLabel : 'Calculate By',
 				bind : {
 					store : '{calculateByList}'

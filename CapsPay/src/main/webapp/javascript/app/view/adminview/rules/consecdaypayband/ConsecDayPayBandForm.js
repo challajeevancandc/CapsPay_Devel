@@ -68,6 +68,7 @@ Ext.define('CapsPay.view.adminview.rules.consecdaypayband.ConsecDayPayBandForm',
 				name : 'effectiveDate'
 			}, {
 				xtype : 'combo',
+				selectOnFocus : true,
 				width : '15%',
 				maxWidth : 150,
 				// padding:'0 0 0 10',
@@ -181,6 +182,7 @@ Ext.define('CapsPay.view.adminview.rules.consecdaypayband.ConsecDayPayBandForm',
 					fieldLabel : 'Pay Code'
 				}, {
 					xtype : 'combo',
+					selectOnFocus : true,
 					valueField : 'payCode',
 					displayField : 'payCodeDesc',
 					queryMode : 'local',
@@ -194,6 +196,7 @@ Ext.define('CapsPay.view.adminview.rules.consecdaypayband.ConsecDayPayBandForm',
 					name : 'payCode'
 				}, {
 					xtype : 'combo',
+					selectOnFocus : true,
 					valueField : 'payCode',
 					displayField : 'payCodeDesc',
 					queryMode : 'local',
@@ -207,6 +210,7 @@ Ext.define('CapsPay.view.adminview.rules.consecdaypayband.ConsecDayPayBandForm',
 					name : 'payCode'
 				}, {
 					xtype : 'combo',
+					selectOnFocus : true,
 					valueField : 'payCode',
 					displayField : 'payCodeDesc',
 					queryMode : 'local',
@@ -220,6 +224,7 @@ Ext.define('CapsPay.view.adminview.rules.consecdaypayband.ConsecDayPayBandForm',
 					name : 'payCode'
 				}, {
 					xtype : 'combo',
+					selectOnFocus : true,
 					valueField : 'payCode',
 					displayField : 'payCodeDesc',
 					queryMode : 'local',
@@ -249,6 +254,7 @@ Ext.define('CapsPay.view.adminview.rules.consecdaypayband.ConsecDayPayBandForm',
 					fieldLabel : 'Pay Rate Src'
 				}, {
 					xtype : 'combo',
+					selectOnFocus : true,
 					valueField : 'value',
 					displayField : 'value',
 					queryMode : 'local',
@@ -259,6 +265,7 @@ Ext.define('CapsPay.view.adminview.rules.consecdaypayband.ConsecDayPayBandForm',
 					name : 'payRateSrc'
 				}, {
 					xtype : 'combo',
+					selectOnFocus : true,
 					valueField : 'value',
 					displayField : 'value',
 					queryMode : 'local',
@@ -269,6 +276,7 @@ Ext.define('CapsPay.view.adminview.rules.consecdaypayband.ConsecDayPayBandForm',
 					name : 'payRateSrc'
 				}, {
 					xtype : 'combo',
+					selectOnFocus : true,
 					valueField : 'value',
 					displayField : 'value',
 					queryMode : 'local',
@@ -279,6 +287,7 @@ Ext.define('CapsPay.view.adminview.rules.consecdaypayband.ConsecDayPayBandForm',
 					name : 'payRateSrc'
 				}, {
 					xtype : 'combo',
+					selectOnFocus : true,
 					valueField : 'value',
 					displayField : 'value',
 					queryMode : 'local',

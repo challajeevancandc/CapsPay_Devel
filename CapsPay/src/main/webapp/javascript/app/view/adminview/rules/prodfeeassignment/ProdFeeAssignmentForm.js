@@ -40,6 +40,7 @@ Ext.define('CapsPay.view.adminview.rules.prodfeeassignment.ProdFeeAssignmentForm
 			/* eof the hidden field */
 			{
 				xtype : 'combo',
+				selectOnFocus : true,
 				fieldLabel : 'Union Local',
 				width : '40%',
 				valueField : 'unionId',
@@ -56,6 +57,7 @@ Ext.define('CapsPay.view.adminview.rules.prodfeeassignment.ProdFeeAssignmentForm
 				name : 'unionId'
 			}, {
 				xtype : 'combo',
+				selectOnFocus : true,
 				fieldLabel : 'Schedule',
 				width : '40%',
 				maxWidth : 300,
@@ -72,6 +74,7 @@ Ext.define('CapsPay.view.adminview.rules.prodfeeassignment.ProdFeeAssignmentForm
 				name : 'idschedule'
 			}, {
 				xtype : 'combo',
+				selectOnFocus : true,
 				fieldLabel : 'Occ Code',
 				width : '40%',
 				maxWidth : 300,
@@ -88,6 +91,7 @@ Ext.define('CapsPay.view.adminview.rules.prodfeeassignment.ProdFeeAssignmentForm
 				name : 'idscheduleoccupation'
 			}, {
 				xtype : 'combo',
+				selectOnFocus : true,
 				fieldLabel : 'Budget',
 				width : '40%',
 				maxWidth : 300,
@@ -104,6 +108,7 @@ Ext.define('CapsPay.view.adminview.rules.prodfeeassignment.ProdFeeAssignmentForm
 				name : 'budget'
 			}, {
 				xtype : 'combo',
+				selectOnFocus : true,
 				fieldLabel : 'Special Rule',
 				width : '40%',
 				maxWidth : 300,
@@ -120,6 +125,7 @@ Ext.define('CapsPay.view.adminview.rules.prodfeeassignment.ProdFeeAssignmentForm
 				name : 'projectSpecialRule'
 			}, {
 				xtype : 'combo',
+				selectOnFocus : true,
 				fieldLabel : 'Project Category',
 				width : '40%',
 				maxWidth : 300,
@@ -136,6 +142,7 @@ Ext.define('CapsPay.view.adminview.rules.prodfeeassignment.ProdFeeAssignmentForm
 				name : 'projectCategory'
 			}, {
 				xtype : 'combo',
+				selectOnFocus : true,
 				fieldLabel : 'Work Zone',
 				width : '40%',
 				maxWidth : 300,
@@ -152,6 +159,7 @@ Ext.define('CapsPay.view.adminview.rules.prodfeeassignment.ProdFeeAssignmentForm
 				name : 'workZone'
 			}, {
 				xtype : 'combo',
+				selectOnFocus : true,
 				fieldLabel : 'Prod',
 				width : '40%',
 				maxWidth : 200,
@@ -175,6 +183,7 @@ Ext.define('CapsPay.view.adminview.rules.prodfeeassignment.ProdFeeAssignmentForm
 				},
 				items : [ {
 					xtype : 'combo',
+					selectOnFocus : true,
 					fieldLabel : 'Day Type',
 					/*bind : {
 						store : '{}'
@@ -190,6 +199,7 @@ Ext.define('CapsPay.view.adminview.rules.prodfeeassignment.ProdFeeAssignmentForm
 					name : 'dayType'
 				}, {
 					xtype : 'combo',
+					selectOnFocus : true,
 					/*bind : {
 						store : '{}'
 					},*/
@@ -206,6 +216,7 @@ Ext.define('CapsPay.view.adminview.rules.prodfeeassignment.ProdFeeAssignmentForm
 				} ]
 			}, {
 				xtype : 'combo',
+				selectOnFocus : true,
 				fieldLabel : 'Day Number',
 				width : '40%',
 				maxWidth : 300,
@@ -222,6 +233,7 @@ Ext.define('CapsPay.view.adminview.rules.prodfeeassignment.ProdFeeAssignmentForm
 				name : 'dayNumber'
 			}, {
 				xtype : 'combo',
+				selectOnFocus : true,
 				fieldLabel : 'Day of Week',
 				width : '40%',
 				maxWidth : 300,

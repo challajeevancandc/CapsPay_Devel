@@ -78,6 +78,7 @@ Ext.define('CapsPay.view.adminview.rules.changeofday.ChangeOfDayForm', {
 			name : 'effectiveDate'
 		}, {
 			xtype : 'combo',
+			selectOnFocus : true,
 			width : '15%',
 			maxWidth : 250,
 			// padding:'0 0 0 10',
@@ -116,6 +117,7 @@ Ext.define('CapsPay.view.adminview.rules.changeofday.ChangeOfDayForm', {
 			name : 'elapsedHrs'
 		}, {
 			xtype : 'combo',
+			selectOnFocus : true,
 			fieldLabel : 'Condition',
 			labelWidth : 60,
 			width : '30%',
@@ -136,6 +138,7 @@ Ext.define('CapsPay.view.adminview.rules.changeofday.ChangeOfDayForm', {
 	},
 	{
 		xtype : 'combo',
+		selectOnFocus : true,
 		fieldLabel : 'Process Option',
 		allowBlank : false,
 //		anchor : '70%',

@@ -34,6 +34,7 @@ Ext.define('CapsPay.view.adminview.setup.contractunions.ContractUnionDetail', {
 		// titleText : 'Contract-Unions',
 		tbar : [ {
 			xtype : 'combo',
+			selectOnFocus : true,
 			fieldLabel : 'Contract Name',
 			cls : 'tbLblCls',
 			labelSeparator : '',

@@ -125,6 +125,7 @@ Ext.define('CapsPay.view.adminview.setup.contractunionscheduleoccupations.Contra
 				name : 'distGtyDays'
 			}, {
 				xtype : 'combo',
+				selectOnFocus : true,
 				fieldLabel : 'W/Comp Type',
 				maxWidth : 300,
 				valueField : 'id',

@@ -27,6 +27,7 @@ Ext.define('CapsPay.view.adminview.system.wcmapping.WcMappingForm', {
 		name : 'idaxWorkCompMapping'
 	}, {
 		xtype : 'combo',
+		selectOnFocus : true,
 		fieldLabel : 'State',
 		bind : {
 			store : '{stateList}'

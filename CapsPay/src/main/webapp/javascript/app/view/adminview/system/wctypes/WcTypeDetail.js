@@ -33,6 +33,7 @@ Ext.define('CapsPay.view.adminview.system.wctypes.WcTypeDetail', {
 		modelName : 'CapsPay.model.system.WcType',
 		tbar : [ {
 			xtype : 'combo',
+			selectOnFocus : true,
 			bind : {
 				store : '{contractTypeList}'
 			},

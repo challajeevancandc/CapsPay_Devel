@@ -23,6 +23,7 @@ Ext.define('CapsPay.view.adminview.system.nonsymmetrytax.TaxTypeSearchWin', {
 		margin : 10,
 		items : [ {
 			xtype : 'combo',
+			selectOnFocus : true,
 			valueField : 'id',
 			displayField : 'value',
 			queryMode : 'local',
@@ -74,6 +75,7 @@ Ext.define('CapsPay.view.adminview.system.nonsymmetrytax.TaxTypeSearchWin', {
 			fieldLabel : 'Federal Taxes'
 		}, {
 			xtype : 'combo',
+			selectOnFocus : true,
 			fieldLabel : 'State',
 			labelStyle:'visibility:hidden',
 			valueField : 'state',

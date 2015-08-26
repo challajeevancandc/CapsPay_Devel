@@ -70,6 +70,7 @@ Ext.define('CapsPay.view.adminview.setup.deductiontypes.DeductionTypeForm', {
 				name : 'description'
 			}, {
 				xtype : 'combo',
+				selectOnFocus : true,
 				fieldLabel : 'Deduction Class',
 				maxWidth : 300,
 				bind : {
@@ -92,6 +93,7 @@ Ext.define('CapsPay.view.adminview.setup.deductiontypes.DeductionTypeForm', {
 				name : 'calcRate'
 			}, {
 				xtype : 'combo',
+				selectOnFocus : true,
 				fieldLabel : 'Calc On',
 				maxWidth : 300,
 				bind : {
@@ -104,6 +106,7 @@ Ext.define('CapsPay.view.adminview.setup.deductiontypes.DeductionTypeForm', {
 				name : 'calcOn'
 			}, {
 				xtype : 'combo',
+				selectOnFocus : true,
 				fieldLabel : 'Calc By',
 				maxWidth : 400,
 				bind : {
@@ -117,6 +120,7 @@ Ext.define('CapsPay.view.adminview.setup.deductiontypes.DeductionTypeForm', {
 				name : 'calcBy'
 			}, {
 				xtype : 'combo',
+				selectOnFocus : true,
 				fieldLabel : 'Payable Account',
 				maxWidth : 500,
 				bind : {

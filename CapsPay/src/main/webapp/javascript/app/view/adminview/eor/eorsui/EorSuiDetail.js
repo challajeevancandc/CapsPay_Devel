@@ -33,6 +33,7 @@ Ext.define('CapsPay.view.adminview.eor.eorsui.EorSuiDetail', {
 		reference : 'eorSuiGrid',
 		tbar : [ {
 			xtype : 'combo',
+			selectOnFocus : true,
 			fieldLabel : 'Year',
 			cls : 'tbLblCls',
 			valueField : 'year',

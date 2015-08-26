@@ -81,6 +81,7 @@ Ext.define('CapsPay.view.adminview.setup.benefitgroup.BenefitGroupForm', {
 		},
 		items : [ {
 			xtype : 'combo',
+			selectOnFocus : true,
 			fieldLabel : 'State',
 			bind : {
 				store : '{stateList}'
@@ -106,6 +107,7 @@ Ext.define('CapsPay.view.adminview.setup.benefitgroup.BenefitGroupForm', {
 		} ]
 	}, {
 		xtype : 'combo',
+		selectOnFocus : true,
 		fieldLabel : 'Country',
 		bind : {
 			store : '{countryList}'

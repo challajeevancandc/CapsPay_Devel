@@ -40,6 +40,7 @@ Ext.define('CapsPay.view.adminview.system.workstatus.WorkStatusDetail', {
 			},
 			items : [ {
 				xtype : 'combo',
+				selectOnFocus : true,
 				bind : {
 					store : '{contractTypeList}'
 				},

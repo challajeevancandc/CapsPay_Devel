@@ -90,6 +90,7 @@ Ext.define('CapsPay.view.adminview.setup.contracts.ContractsForm', {
 				name : 'contractType'
 			}, {
 				xtype : 'combo',
+				selectOnFocus : true,
 				bind : {
 					store : '{timeRoundingDayMinsList}'
 				},
@@ -105,6 +106,7 @@ Ext.define('CapsPay.view.adminview.setup.contracts.ContractsForm', {
 				name : 'timeRoundingDayMins'
 			}, {
 				xtype : 'combo',
+				selectOnFocus : true,
 				bind : {
 					store : '{timeRoundingDayMinsList}'
 				},
@@ -176,6 +178,7 @@ Ext.define('CapsPay.view.adminview.setup.contracts.ContractsForm', {
 				name : 'isHalfDayAllowed'
 			}, {
 				xtype : 'combo',
+				selectOnFocus : true,
 				bind : {
 					store : '{otRoundingMinsList}'
 				},

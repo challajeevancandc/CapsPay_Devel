@@ -51,6 +51,7 @@ Ext.define('CapsPay.view.adminview.rules.nightpremiumassignment.NightPremiumAssi
 					},
 					items : [ {
 						xtype : 'combo',
+						selectOnFocus : true,
 						fieldLabel : 'Union Local',
 						anchor:'40%',
 						valueField : 'unionId',
@@ -67,6 +68,7 @@ Ext.define('CapsPay.view.adminview.rules.nightpremiumassignment.NightPremiumAssi
 						name : 'unionId'
 					}, {
 						xtype : 'combo',
+						selectOnFocus : true,
 						fieldLabel : 'Schedule',
 						anchor:'40%',
 						maxWidth : 170,
@@ -83,6 +85,7 @@ Ext.define('CapsPay.view.adminview.rules.nightpremiumassignment.NightPremiumAssi
 						name : 'idschedule'
 					}, {
 						xtype : 'combo',
+						selectOnFocus : true,
 						fieldLabel : 'Occ Code',
 						anchor:'40%',
 						maxWidth : 170,
@@ -99,6 +102,7 @@ Ext.define('CapsPay.view.adminview.rules.nightpremiumassignment.NightPremiumAssi
 						name : 'idscheduleoccupation'
 					}, {
 						xtype : 'combo',
+						selectOnFocus : true,
 						fieldLabel : 'Budget',
 						anchor:'40%',
 						maxWidth : 170,
@@ -115,6 +119,7 @@ Ext.define('CapsPay.view.adminview.rules.nightpremiumassignment.NightPremiumAssi
 						name : 'budget'
 					}, {
 						xtype : 'combo',
+						selectOnFocus : true,
 						fieldLabel : 'Special Rule',
 						anchor:'40%',
 						maxWidth : 170,
@@ -131,6 +136,7 @@ Ext.define('CapsPay.view.adminview.rules.nightpremiumassignment.NightPremiumAssi
 						name : 'projectSpecialRule'
 					}, {
 						xtype : 'combo',
+						selectOnFocus : true,
 						fieldLabel : 'Project Category',
 						anchor:'40%',
 						maxWidth : 170,
@@ -147,6 +153,7 @@ Ext.define('CapsPay.view.adminview.rules.nightpremiumassignment.NightPremiumAssi
 						name : 'projectCategory'
 					}, {
 						xtype : 'combo',
+						selectOnFocus : true,
 						fieldLabel : 'Work Zone',
 						anchor:'40%',
 						maxWidth : 170,
@@ -163,6 +170,7 @@ Ext.define('CapsPay.view.adminview.rules.nightpremiumassignment.NightPremiumAssi
 						name : 'workZone'
 					}, {
 						xtype : 'combo',
+						selectOnFocus : true,
 						fieldLabel : 'Prod',
 						anchor:'40%',
 						width : 200,
@@ -178,6 +186,7 @@ Ext.define('CapsPay.view.adminview.rules.nightpremiumassignment.NightPremiumAssi
 						name : 'prod'
 					}, {
 						xtype : 'combo',
+						selectOnFocus : true,
 						fieldLabel : 'Night Premium Rule',
 						anchor:'40%',
 						maxWidth : 170,

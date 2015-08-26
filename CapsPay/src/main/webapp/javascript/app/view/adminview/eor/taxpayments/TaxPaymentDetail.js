@@ -35,6 +35,7 @@ Ext.define('CapsPay.view.adminview.eor.taxpayments.TaxPaymentDetail', {
 		layout : 'hbox',
 		items : [ {
 			xtype : 'combo',
+			selectOnFocus : true,
 			valueField : 'state',
 			displayField : 'name',
 			queryMode : 'local',
@@ -49,6 +50,7 @@ Ext.define('CapsPay.view.adminview.eor.taxpayments.TaxPaymentDetail', {
 			}
 		}, {
 			xtype : 'combo',
+			selectOnFocus : true,
 			labelWidth : 60,
 			width:'30%',
 			maxWidth:200,

@@ -33,6 +33,7 @@ Ext.define('CapsPay.view.adminview.eor.billingsui.BillingSuiDetail', {
 		reference : 'billingSuiGrid',
 		tbar : [ {
 			xtype : 'combo',
+			selectOnFocus : true,
 			fieldLabel : 'Year',
 			cls : 'tbLblCls',
 			valueField : 'year',

@@ -37,6 +37,7 @@ Ext.define('CapsPay.view.adminview.setup.contractworklocations.ContractWorkLocat
 				reference : 'contractWorkLocationGrid',
 				tbar : [ {
 					xtype : 'combo',
+					selectOnFocus : true,
 					fieldLabel : 'Contract Name',
 					cls : 'tbLblCls',
 					labelSeparator : '',

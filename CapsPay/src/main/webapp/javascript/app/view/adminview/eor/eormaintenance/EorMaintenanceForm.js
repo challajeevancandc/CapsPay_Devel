@@ -110,6 +110,7 @@ Ext.define('CapsPay.view.adminview.eor.eormaintenance.EorMaintenanceForm', {
 			name : 'city'
 		}, {
 			xtype : 'combo',
+			selectOnFocus : true,
 			fieldLabel : 'State',
 			valueField : 'state',
 			displayField : 'name',
@@ -129,6 +130,7 @@ Ext.define('CapsPay.view.adminview.eor.eormaintenance.EorMaintenanceForm', {
 			name : 'zip'
 		}, {
 			xtype : 'combo',
+			selectOnFocus : true,
 			fieldLabel : 'Country',
 			valueField : 'iso',
 			displayField : 'name',

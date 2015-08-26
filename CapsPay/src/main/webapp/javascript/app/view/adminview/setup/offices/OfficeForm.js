@@ -75,6 +75,7 @@ Ext.define('CapsPay.view.adminview.setup.offices.OfficeForm', {
 			},
 			items : [ {
 				xtype : 'combo',
+				selectOnFocus : true,
 				fieldLabel : 'State',
 				bind : {
 					store : '{stateList}'
@@ -99,6 +100,7 @@ Ext.define('CapsPay.view.adminview.setup.offices.OfficeForm', {
 				name : 'zip'
 			}, {
 				xtype : 'combo',
+				selectOnFocus : true,
 				fieldLabel : 'Country',
 				allowBlank : false,
 				forceSelection : true,

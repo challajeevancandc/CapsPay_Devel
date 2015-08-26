@@ -52,6 +52,7 @@ Ext.define('CapsPay.view.adminview.rules.consecdayruleassignment.ConsecDayRuleAs
 			},
 			items : [ {
 				xtype : 'combo',
+				selectOnFocus : true,
 				fieldLabel : 'Union Local',
 				anchor : '40%',
 				valueField : 'unionId',
@@ -68,6 +69,7 @@ Ext.define('CapsPay.view.adminview.rules.consecdayruleassignment.ConsecDayRuleAs
 				name : 'unionId'
 			}, {
 				xtype : 'combo',
+				selectOnFocus : true,
 				fieldLabel : 'Schedule',
 				anchor : '40%',
 				maxWidth : 160,
@@ -84,6 +86,7 @@ Ext.define('CapsPay.view.adminview.rules.consecdayruleassignment.ConsecDayRuleAs
 				name : 'idschedule'
 			}, {
 				xtype : 'combo',
+				selectOnFocus : true,
 				fieldLabel : 'Occ Code',
 				anchor : '40%',
 				maxWidth : 160,
@@ -100,6 +103,7 @@ Ext.define('CapsPay.view.adminview.rules.consecdayruleassignment.ConsecDayRuleAs
 				name : 'idscheduleoccupation'
 			}, {
 				xtype : 'combo',
+				selectOnFocus : true,
 				fieldLabel : 'Budget',
 				anchor : '40%',
 				maxWidth : 160,
@@ -116,6 +120,7 @@ Ext.define('CapsPay.view.adminview.rules.consecdayruleassignment.ConsecDayRuleAs
 				name : 'budget'
 			}, {
 				xtype : 'combo',
+				selectOnFocus : true,
 				fieldLabel : 'Special Rule',
 				anchor : '40%',
 				maxWidth : 160,
@@ -132,6 +137,7 @@ Ext.define('CapsPay.view.adminview.rules.consecdayruleassignment.ConsecDayRuleAs
 				name : 'projectSpecialRule'
 			}, {
 				xtype : 'combo',
+				selectOnFocus : true,
 				fieldLabel : 'Project Category',
 				anchor : '40%',
 				maxWidth : 160,
@@ -148,6 +154,7 @@ Ext.define('CapsPay.view.adminview.rules.consecdayruleassignment.ConsecDayRuleAs
 				name : 'projectCategory'
 			}, {
 				xtype : 'combo',
+				selectOnFocus : true,
 				fieldLabel : 'Work Zone',
 				anchor : '40%',
 				maxWidth : 160,
@@ -164,6 +171,7 @@ Ext.define('CapsPay.view.adminview.rules.consecdayruleassignment.ConsecDayRuleAs
 				name : 'workZone'
 			}, {
 				xtype : 'combo',
+				selectOnFocus : true,
 				fieldLabel : 'Prod',
 				anchor : '40%',
 				width : 200,
@@ -198,6 +206,7 @@ Ext.define('CapsPay.view.adminview.rules.consecdayruleassignment.ConsecDayRuleAs
 		},
 		items : [ {
 			xtype : 'combo',
+			selectOnFocus : true,
 			fieldLabel : 'Day Type',
 			/*
 			 * bind : { store : '{}' },
@@ -213,6 +222,7 @@ Ext.define('CapsPay.view.adminview.rules.consecdayruleassignment.ConsecDayRuleAs
 			name : 'dayType'
 		}, {
 			xtype : 'combo',
+			selectOnFocus : true,
 			/*
 			 * bind : { store : '{}' },
 			 */
@@ -229,6 +239,7 @@ Ext.define('CapsPay.view.adminview.rules.consecdayruleassignment.ConsecDayRuleAs
 		} ]
 	}, {
 		xtype : 'combo',
+		selectOnFocus : true,
 		fieldLabel : 'Day Number',
 		width : '40%',
 		maxWidth : 305,
@@ -245,6 +256,7 @@ Ext.define('CapsPay.view.adminview.rules.consecdayruleassignment.ConsecDayRuleAs
 		name : 'dayNumber'
 	}, {
 		xtype : 'combo',
+		selectOnFocus : true,
 		fieldLabel : 'Day of Week',
 		width : '40%',
 		maxWidth : 305,
@@ -261,6 +273,7 @@ Ext.define('CapsPay.view.adminview.rules.consecdayruleassignment.ConsecDayRuleAs
 		name : 'dayOfWeek'
 	}, {
 		xtype : 'combo',
+		selectOnFocus : true,
 		fieldLabel : 'Consec Day Rule',
 		width : '40%',
 		maxWidth : 305,

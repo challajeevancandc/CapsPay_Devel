@@ -34,6 +34,7 @@ Ext.define('CapsPay.view.adminview.setup.wcgroupdetails.WcGroupDetails', {
 		reference : 'wcGroupDetailsGrid',
 		tbar : [ {
 			xtype : 'combo',
+			selectOnFocus : true,
 			fieldLabel : 'W/C Group',
 			cls : 'tbLblCls',
 			labelSeparator : '',
@@ -59,6 +60,7 @@ Ext.define('CapsPay.view.adminview.setup.wcgroupdetails.WcGroupDetails', {
 
 		}, {
 			xtype : 'combo',
+			selectOnFocus : true,
 			fieldLabel : 'State',
 			cls : 'tbLblCls',
 			labelSeparator : '',
