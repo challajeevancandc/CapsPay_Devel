@@ -187,7 +187,7 @@ Ext.define('CapsPay.view.adminview.system.nonsymmetrytax.NonSymmetryTaxDetail', 
 		} ],
 		region : 'center',
 		bind : {
-			store : '{systemNonSymTax}'
+			store : '{systemNonSymmetryTaxList}'
 		},
 		flex : 1,
 		split : true,

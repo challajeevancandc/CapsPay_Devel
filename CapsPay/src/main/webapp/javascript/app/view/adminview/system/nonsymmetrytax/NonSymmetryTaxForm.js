@@ -41,8 +41,14 @@ Ext.define('CapsPay.view.adminview.system.nonsymmetrytax.NonSymmetryTaxForm', {
 				//align : 'stretch'
 				},
 				items : [ {
-					xtype : 'combobox',
+					xtype : 'combo',
 					selectOnFocus : true,
+					valueField : 'id',
+					displayField : 'value',
+					queryMode : 'local',
+					bind :{
+						store : '{symmetryTaxTypelist}'
+					},
 					flex : 1,
 					fieldLabel : 'Tax Type'
 				}, {
@@ -95,7 +101,13 @@ Ext.define('CapsPay.view.adminview.system.nonsymmetrytax.NonSymmetryTaxForm', {
 					align : 'stretch'
 				},
 				items : [ {
-					xtype : 'combobox',
+					xtype : 'combo',
+					valueField : 'id',
+					displayField : 'value',
+					queryMode : 'local',
+					bind :{
+						store : '{symmetryClientlist}'
+					},
 					selectOnFocus : true,
 					flex : 1,
 					fieldLabel : 'Client',
@@ -142,8 +154,14 @@ Ext.define('CapsPay.view.adminview.system.nonsymmetrytax.NonSymmetryTaxForm', {
 					labelWidth : 150
 				},
 				items : [ {
-					xtype : 'combobox',
+					xtype : 'combo',
 					selectOnFocus : true,
+					valueField : 'id',
+					displayField : 'value',
+					queryMode : 'local',
+					bind :{
+						store : '{symmetryTaxTypelist}'
+					},
 					flex : 1,
 					fieldLabel : 'Tax Type to Replace'
 				}, {
@@ -201,7 +219,7 @@ Ext.define('CapsPay.view.adminview.system.nonsymmetrytax.NonSymmetryTaxForm', {
 				reference : 'cbAllEmployeeTypesExceptCorps',
 				name : ''
 			}, {
-				xtype : 'combobox',
+				xtype : 'combo',
 				selectOnFocus : true,
 				fieldLabel : 'Calc By',
 				listConfig : {
@@ -283,8 +301,14 @@ Ext.define('CapsPay.view.adminview.system.nonsymmetrytax.NonSymmetryTaxForm', {
 					labelWidth : 150
 				},
 				items : [ {
-					xtype : 'combobox',
+					xtype : 'combo',
 					selectOnFocus : true,
+					valueField : 'id',
+					displayField : 'value',
+					queryMode : 'local',
+					bind :{
+						store : '{employeeTypelist}'
+					},
 					fieldLabel : 'Employee Type',
 					listConfig : {
 						 minWidth : 200
@@ -293,7 +317,7 @@ Ext.define('CapsPay.view.adminview.system.nonsymmetrytax.NonSymmetryTaxForm', {
 						disabled : '{cbAllEmployeeTypesExceptCorps.checked}'
 					}
 				}, {
-					xtype : 'combobox',
+					xtype : 'combo',
 					selectOnFocus : true,
 					fieldLabel : 'Calc On',
 					listConfig : {
@@ -341,14 +365,26 @@ Ext.define('CapsPay.view.adminview.system.nonsymmetrytax.NonSymmetryTaxForm', {
 					labelWidth : 150
 				},
 				items : [ {
-					xtype : 'combobox',
+					xtype : 'combo',
+					valueField : 'id',
+					displayField : 'value',
+					queryMode : 'local',
+					bind :{
+						store : '{workersComplist}'
+					},
 					listConfig : {
 						 minWidth : 200
 					},
 					selectOnFocus : true,
 					fieldLabel : 'Workers Comp'
 				}, {
-					xtype : 'combobox',
+					xtype : 'combo',
+					valueField : 'id',
+					displayField : 'value',
+					queryMode : 'local',
+					bind :{
+						store : '{workersComplist}'
+					},
 					listConfig : {
 						 minWidth : 200
 					},
