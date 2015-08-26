@@ -7,6 +7,7 @@ Ext.define('CapsPay.view.navigation.NavPanel',{
 	extend:'Ext.panel.Panel',
 	requires:['Ext.panel.Panel','Ext.tree.Panel','CapsPay.view.navigation.NavPanelController'],
 	xtype:'navpanel',
+	title : 'Navigation',
 	controller:'navpanelctrl',
 	layout:{
 		type:'vbox',

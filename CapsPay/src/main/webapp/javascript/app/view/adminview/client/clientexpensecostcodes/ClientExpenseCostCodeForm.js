@@ -168,7 +168,7 @@ Ext.define('CapsPay.view.adminview.client.clientexpensecostcodes.ClientExpenseCo
 				name : 'expenseCode'
 			}, 
 			{
-				xtype : 'fieldcontainer',
+				xtype : 'container',
 				layout :{
 					type:'hbox',
 					align : 'stretch',

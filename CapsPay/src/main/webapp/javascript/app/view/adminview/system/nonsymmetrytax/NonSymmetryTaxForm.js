@@ -50,6 +50,7 @@ Ext.define('CapsPay.view.adminview.system.nonsymmetrytax.NonSymmetryTaxForm', {
 						store : '{symmetryTaxTypelist}'
 					},
 					flex : 1,
+					allowBlank : false,
 					fieldLabel : 'Tax Type'
 				}, {
 					xtype : 'button',
@@ -75,8 +76,10 @@ Ext.define('CapsPay.view.adminview.system.nonsymmetrytax.NonSymmetryTaxForm', {
 					checked : true
 				}, {
 					xtype : 'datefield',
+					allowBlank : false,
 					width : 210,
 					labelWidth : 100,
+					format : Helper.getDefaultDateFormat(),
 					fieldLabel : 'Effective Date'
 				} ]
 			},
@@ -87,7 +90,7 @@ Ext.define('CapsPay.view.adminview.system.nonsymmetrytax.NonSymmetryTaxForm', {
 				fieldLabel : 'EOR',
 				maxWidth : 215,
 				valueField : 'id',
-				forceSelection : true,
+				//forceSelection : true,
 				displayField : 'corpCode',
 				queryMode : 'local',
 				reference : 'cmbEorList',
@@ -232,7 +235,7 @@ Ext.define('CapsPay.view.adminview.system.nonsymmetrytax.NonSymmetryTaxForm', {
 				displayField : 'calcByDescription',
 				queryMode : 'local',
 				maxWidth : 215,
-				forceSelection : true,
+				//forceSelection : true,
 				name : 'calcBy'
 			}, {
 				xtype : 'customnumberfield',
@@ -329,20 +332,20 @@ Ext.define('CapsPay.view.adminview.system.nonsymmetrytax.NonSymmetryTaxForm', {
 					valueField : 'calcOnValue',
 					displayField : 'calcOnDescription',
 					queryMode : 'local',
-					forceSelection : true,
+					//forceSelection : true,
 					name : 'calcOn'
 				}, {
 					xtype : 'combo',
 					selectOnFocus : true,
 					fieldLabel : 'Country',
-					allowBlank : false,
-					forceSelection : true,
+					//allowBlank : false,
 					listConfig : {
 						 minWidth : 200
 					},
 					bind : {
 						store : '{countryList}'
 					},
+					value : Helper.getDefaultCountry(),
 					valueField : 'iso',
 					displayField : 'name',
 					queryMode : 'local',
@@ -404,8 +407,8 @@ Ext.define('CapsPay.view.adminview.system.nonsymmetrytax.NonSymmetryTaxForm', {
 					displayField : 'name',
 					queryMode : 'local',
 					name : 'state',
-					name : 'locState',
-					allowBlank : false
+					name : 'locState'//,
+					//allowBlank : false
 				}, {
 					xtype : 'checkbox',
 					inputValue : 1,

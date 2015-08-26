@@ -115,7 +115,7 @@ Ext
 														maxWidth : 300
 													},
 													{
-														xtype : 'fieldcontainer',
+														xtype : 'container',
 														width : '100%',
 														maxWidth : 470,
 														layout : {
@@ -196,7 +196,7 @@ Ext
 														]
 													},
 													{
-														xtype : 'fieldcontainer',
+														xtype : 'container',
 														width : '100%',
 														maxWidth : 470,
 														layout : {
@@ -236,7 +236,7 @@ Ext
 														]
 													},
 													{
-														xtype : 'fieldcontainer',
+														xtype : 'container',
 														width : '100%',
 														maxWidth : 470,
 														layout : {
@@ -359,7 +359,7 @@ Ext
 														maxWidth : 400
 													},
 													{
-														xtype : 'fieldcontainer',
+														xtype : 'container',
 														width : '100%',
 														maxWidth : 470,
 														layout : {
@@ -395,7 +395,7 @@ Ext
 														]
 													},
 													{
-														xtype : 'fieldcontainer',
+														xtype : 'container',
 														width : '100%',
 														maxWidth : 470,
 														layout : {
@@ -455,7 +455,7 @@ Ext
 													},
 													/*
 													 * { xtype :
-													 * 'fieldcontainer', layout : {
+													 * 'container', layout : {
 													 * type:'hbox',
 													 * align:'stretch',
 													 * pack:'start' }, defaults : {
@@ -486,7 +486,7 @@ Ext
 													 *  ] },
 													 */
 													{
-														xtype : 'fieldcontainer',
+														xtype : 'container',
 														layout : {
 															type : 'hbox',
 															align : 'stretch',
@@ -734,7 +734,7 @@ Ext
 														]
 													},
 													{
-														xtype : 'fieldcontainer',
+														xtype : 'container',
 														layout : 'hbox',
 														defaults : {
 															labelWidth : 170,
@@ -775,7 +775,7 @@ Ext
 														]
 													},
 													{
-														xtype : 'fieldcontainer',
+														xtype : 'container',
 														layout : 'hbox',
 														defaults : {
 															labelWidth : 170,
