@@ -61,6 +61,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.Invoice', {
 				},
 				items : [ {
 					xtype : 'combo',
+					selectOnFocus : true,
 					fieldLabel : 'Office',
 					valueField : 'id',
 					displayField : 'processCenterName',

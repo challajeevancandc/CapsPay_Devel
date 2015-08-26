@@ -31,6 +31,7 @@ Ext.define('CapsPay.view.mainview.eor.voidadjustments.EorEmployeeSearchWin', {
 		items : [
 				{
 					xtype : 'combo',
+					selectOnFocus : true,
 					valueField : 'empSearch',
 					displayField : 'empSearchParam',
 					reference : 'empSearchCmb',

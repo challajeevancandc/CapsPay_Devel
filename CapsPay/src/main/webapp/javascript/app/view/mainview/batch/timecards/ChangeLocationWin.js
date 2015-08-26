@@ -41,6 +41,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.ChangeLocationWin',
 								},
 								{
 									xtype : 'combo',
+									selectOnFocus : true,
 									fieldLabel : 'Project Location',
 									valueField : 'id',
 									displayField : 'value',

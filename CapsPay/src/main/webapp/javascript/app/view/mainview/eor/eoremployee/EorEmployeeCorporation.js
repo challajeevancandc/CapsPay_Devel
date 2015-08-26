@@ -51,6 +51,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeCorporation', {
 			name : 'corporateName'
 		}, {
 			xtype : 'combo',
+			selectOnFocus : true,
 			fieldLabel : 'Active',
 			valueField : 'idStatus',
 			displayField : 'valueStatus',
@@ -121,6 +122,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeCorporation', {
 				},
 				items : [ {
 					xtype : 'combo',
+					selectOnFocus : true,
 					fieldLabel : 'State',
 					labelWidth : 120,
 					valueField : 'state',
@@ -139,6 +141,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeCorporation', {
 					name : 'state'
 				}, {
 					xtype : 'combo',
+					selectOnFocus : true,
 					fieldLabel : 'Country',
 					labelWidth : 60,
 					valueField : 'iso',

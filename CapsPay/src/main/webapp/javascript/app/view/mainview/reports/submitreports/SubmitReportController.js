@@ -194,6 +194,7 @@ Ext
 														},
 														items : [ {
 															xtype : 'combo',
+															selectOnFocus : true,
 															margin : '0 0 0 20',
 															valueField : 'id',
 															displayField : 'value',
@@ -249,6 +250,7 @@ Ext
 														},
 														items : [ {
 															xtype : 'combo',
+															selectOnFocus : true,
 															margin : '0 0 0 20',
 															valueField : 'id',
 															displayField : 'value',
@@ -315,6 +317,7 @@ Ext
 								},
 								items : [ {
 									xtype : 'combo',
+									selectOnFocus : true,
 									margin : '0 0 0 20',
 									valueField : 'reportValue',
 									displayField : 'displayValue',

@@ -41,6 +41,7 @@ Ext.define('CapsPay.view.mainview.client.accruedfringes.AccruedFringes', {
 		},
 		tbar : [ {
 			xtype : 'combo',
+			selectOnFocus : true,
 			fieldLabel : 'Fringe Type',
 			labelWidth : 80,
 			emptyText : 'Select Fringe Type...',

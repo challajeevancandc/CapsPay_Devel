@@ -50,6 +50,7 @@ Ext.define('CapsPay.view.mainview.batch.batchfees.BatchFeesForm', {
 				},
 				items : [ {
 					xtype : 'combo',
+					selectOnFocus : true,
 					fieldLabel : 'Fee Type',
 					reference : 'feeTypeCmb',
 					bind : {

@@ -22,6 +22,7 @@ Ext.define('CapsPay.view.mainview.batch.batchdeductions.VendorSearchWin', {
 		margin : 10,
 		items : [ {
 			xtype : 'combo',
+			selectOnFocus : true,
 			valueField : 'id',
 			displayField : 'value',
 			queryMode : 'local',

@@ -41,6 +41,7 @@ items : [ {
 			},
 			{
 				xtype : 'combo',
+				selectOnFocus : true,
 				fieldLabel : 'Target batch',
 				valueField : 'id',
 				displayField : 'value',

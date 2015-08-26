@@ -8,6 +8,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeCorpState',{
 	},
 	items : [{
 		xtype : 'combo',
+		selectOnFocus : true,
 		valueField : 'state',
 		displayField : 'name',
 		queryMode : 'local',
@@ -32,6 +33,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeCorpState',{
 	},
 	{
 		xtype : 'combo',
+		selectOnFocus : true,
 		valueField : 'idStatus',
 		displayField : 'valueStatus',
 		emptyText : 'Pick from List', 

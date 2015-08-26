@@ -40,6 +40,7 @@ Ext.define('CapsPay.view.mainview.batch.batchdeductions.BatchDeductionForm', {
 		anchor : '100%',
 		items : [ {
 			xtype : 'combo',
+			selectOnFocus : true,
 			fieldLabel : 'Deduction Type',
 			forceSelection : true,
 			allowBlank : false,
@@ -74,6 +75,7 @@ Ext.define('CapsPay.view.mainview.batch.batchdeductions.BatchDeductionForm', {
 		anchor : '100%',
 		items : [ {
 			xtype : 'combo',
+			selectOnFocus : true,
 			fieldLabel : 'Calculated By',
 			forceSelection : true,
 			allowBlank : false,

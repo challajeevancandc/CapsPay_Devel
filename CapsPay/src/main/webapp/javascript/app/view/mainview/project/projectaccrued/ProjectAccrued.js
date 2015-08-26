@@ -61,6 +61,7 @@ Ext.define('CapsPay.view.mainview.project.projectaccrued.ProjectAccrued', {
 			maxwidth : 150,
 		}, {
 			xtype : 'combo',
+			selectOnFocus : true,
 			fieldLabel : 'Fringe Type',
 			labelWidth : 80,
 			emptyText : 'Select Fringe Type...',

@@ -34,7 +34,8 @@ Ext.define('CapsPay.view.adminview.rules.mpruleassignment.MPRuleAssignmentForm',
 				pack : 'start'
 			},
 			items : [ {
-				xtype : 'customcombo',
+				xtype : 'combo',
+				selectOnFocus : true,
 				fieldLabel : 'Union Local',
 				width : '40%',
 				maxWidth : 300,
@@ -43,7 +44,8 @@ Ext.define('CapsPay.view.adminview.rules.mpruleassignment.MPRuleAssignmentForm',
 //				},
 				name : 'unionId'
 			}, {
-				xtype : 'customcombo',
+				xtype : 'combo',
+				selectOnFocus : true,
 				fieldLabel : 'Schedule',
 				width : '40%',
 				maxWidth : 300,
@@ -52,7 +54,8 @@ Ext.define('CapsPay.view.adminview.rules.mpruleassignment.MPRuleAssignmentForm',
 //				},
 				name : 'idschedule'
 			}, {
-				xtype : 'customcombo',
+				xtype : 'combo',
+				selectOnFocus : true,
 				fieldLabel : 'Occ Code',
 				anchor : '40%',
 				maxWidth : 300,
@@ -61,7 +64,8 @@ Ext.define('CapsPay.view.adminview.rules.mpruleassignment.MPRuleAssignmentForm',
 //				},
 				name : 'idscheduleoccupation'
 			}, {
-				xtype : 'customcombo',
+				xtype : 'combo',
+				selectOnFocus : true,
 				fieldLabel : 'Budget',
 				anchor : '40%',
 				maxWidth : 300,
@@ -88,7 +92,8 @@ Ext.define('CapsPay.view.adminview.rules.mpruleassignment.MPRuleAssignmentForm',
 		} ]
 
 	}, {
-		xtype : 'customcombo',
+		xtype : 'combo',
+		selectOnFocus : true,
 		fieldLabel : 'Special Rule',
 		anchor : '40%',
 		maxWidth : 300,
@@ -104,7 +109,8 @@ Ext.define('CapsPay.view.adminview.rules.mpruleassignment.MPRuleAssignmentForm',
 		},
 		name : 'projectSpecialRule'
 	}, {
-		xtype : 'customcombo',
+		xtype : 'combo',
+		selectOnFocus : true,
 		fieldLabel : 'Work State',
 		anchor : '30%',
 		maxWidth : 300,
@@ -119,7 +125,8 @@ Ext.define('CapsPay.view.adminview.rules.mpruleassignment.MPRuleAssignmentForm',
 		queryMode : 'local',
 		name : 'workState'
 	}, {
-		xtype : 'customcombo',
+		xtype : 'combo',
+		selectOnFocus : true,
 		fieldLabel : 'Project Category',
 		anchor : '30%',
 		maxWidth : 300,
@@ -135,7 +142,8 @@ Ext.define('CapsPay.view.adminview.rules.mpruleassignment.MPRuleAssignmentForm',
 		},
 		name : 'projectCategory'
 	}, {
-		xtype : 'customcombo',
+		xtype : 'combo',
+		selectOnFocus : true,
 		fieldLabel : 'Work Zone',
 		anchor : '30%',
 		maxWidth : 300,
@@ -144,7 +152,8 @@ Ext.define('CapsPay.view.adminview.rules.mpruleassignment.MPRuleAssignmentForm',
 //		},
 		name : 'workZone'
 	}, {
-		xtype : 'customcombo',
+		xtype : 'combo',
+		selectOnFocus : true,
 		fieldLabel : 'Prod',
 		anchor : '30%',
 		maxWidth : 200,
@@ -159,7 +168,8 @@ Ext.define('CapsPay.view.adminview.rules.mpruleassignment.MPRuleAssignmentForm',
 		},
 		name : 'prod'
 	}, {
-		xtype : 'customcombo',
+		xtype : 'combo',
+		selectOnFocus : true,
 		fieldLabel : 'MP Penalty Rule',
 		anchor : '40%',
 		valueField : 'id',

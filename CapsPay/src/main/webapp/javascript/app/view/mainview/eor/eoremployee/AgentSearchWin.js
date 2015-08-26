@@ -23,6 +23,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.AgentSearchWin', {
 		margin : 10,
 		items : [ {
 			xtype : 'combo',
+			selectOnFocus : true,
 			valueField : 'id',
 			displayField : 'value',
 			queryMode : 'local',

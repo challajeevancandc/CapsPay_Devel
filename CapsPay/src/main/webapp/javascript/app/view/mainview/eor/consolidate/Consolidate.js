@@ -52,6 +52,7 @@ Ext.define('CapsPay.view.mainview.eor.consolidate.Consolidate', {
 				maxWidth : 250,
 				items : [ {
 					xtype : 'combo',
+					selectOnFocus : true,
 					fieldLabel : 'Invoice Office',
 					valueField : 'id',
 					displayField : 'processCenterName',
@@ -109,6 +110,7 @@ Ext.define('CapsPay.view.mainview.eor.consolidate.Consolidate', {
 				maxWidth : 250,
 				items : [ {
 					xtype : 'combo',
+					selectOnFocus : true,
 					fieldLabel : 'Client Parent',
 					valueField : 'id',
 					displayField : 'value',
@@ -125,6 +127,7 @@ Ext.define('CapsPay.view.mainview.eor.consolidate.Consolidate', {
 					}
 				}, {
 					xtype : 'combo',
+					selectOnFocus : true,
 					fieldLabel : 'Billing Pool',
 					valueField : 'id',
 					displayField : 'value',

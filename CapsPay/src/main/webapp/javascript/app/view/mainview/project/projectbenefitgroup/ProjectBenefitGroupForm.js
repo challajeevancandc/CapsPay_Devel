@@ -39,6 +39,7 @@ Ext.define('CapsPay.view.mainview.project.projectbenefitgroup.ProjectBenefitGrou
 				layout : 'hbox',
 				items : [ {
 					xtype : 'combo',
+					selectOnFocus : true,
 					fieldLabel : 'Benefit Group',
 					valueField : 'id',
 					displayField : 'benefitGroup',
@@ -92,12 +93,14 @@ Ext.define('CapsPay.view.mainview.project.projectbenefitgroup.ProjectBenefitGrou
 				name : 'otherRate'
 			}, {
 				xtype : 'combo',
+				selectOnFocus : true,
 				fieldLabel : 'Benefit Project',
 				maxWidth : 250,
 				width : '25%',
 				name : 'benefitProject'
 			}, {
 				xtype : 'combo',
+				selectOnFocus : true,
 				fieldLabel : 'Benefit Sub Project',
 				maxWidth : 250,
 				width : '25%',

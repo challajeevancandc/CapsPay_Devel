@@ -73,6 +73,7 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsForm', {
 		},
 		items : [ {
 			xtype : 'combo',
+			selectOnFocus : true,
 			fieldLabel : 'Project Type',
 			labelWidth : 160,
 			width : '40%',
@@ -102,6 +103,7 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsForm', {
 		layout : 'hbox',
 		items : [ {
 			xtype : 'combo',
+			selectOnFocus : true,
 			fieldLabel : 'Project Location 1',
 			labelWidth : 160,
 			width : '30%',
@@ -119,6 +121,7 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsForm', {
 			name : ''
 		}, {
 			xtype : 'combo',
+			selectOnFocus : true,
 			fieldLabel : 'Project Location 2',
 			labelWidth : 120,
 			width : '30%',
@@ -142,6 +145,7 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsForm', {
 		layout : 'hbox',
 		items : [ {
 			xtype : 'combo',
+			selectOnFocus : true,
 			fieldLabel : 'Project Location 3',
 			labelWidth : 160,
 			width : '30%',
@@ -159,6 +163,7 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsForm', {
 			name : ''
 		}, {
 			xtype : 'combo',
+			selectOnFocus : true,
 			fieldLabel : 'Project Location 4',
 			labelWidth : 120,
 			width : '30%',
@@ -528,6 +533,7 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsForm', {
 		},
 		items : [ {
 			xtype : 'combo',
+			selectOnFocus : true,
 			fieldLabel : 'Wc Group',
 			labelWidth : 140,
 			width : '56%',

@@ -52,6 +52,7 @@ Ext.define('CapsPay.view.mainview.inquiry.payrollhistory.PayrollHistory',
 																{
 																	columnWidth : .02,
 																	xtype : 'combo',
+																	selectOnFocus : true,
 																	valueField : 'empSearch',
 																	displayField : 'empSearchParam',
 																	reference : 'empSearchCmb',
@@ -229,6 +230,7 @@ Ext.define('CapsPay.view.mainview.inquiry.payrollhistory.PayrollHistory',
 														items : [
 																{
 																	xtype : 'combo',
+																	selectOnFocus : true,
 																	fieldLabel : 'Tax Year',
 																	reference : 'cmbTaxYear',
 																	queryMode : 'local',

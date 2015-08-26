@@ -88,6 +88,7 @@ Ext.define('CapsPay.view.mainview.eor.agentmaintenance.AgentMaintenanceForm', {
 		},
 		items : [ {
 			xtype : 'combo',
+			selectOnFocus : true,
 			fieldLabel : 'State',
 			bind : {
 				store : '{stateList}'
@@ -118,6 +119,7 @@ Ext.define('CapsPay.view.mainview.eor.agentmaintenance.AgentMaintenanceForm', {
 		} ]
 	}, {
 		xtype : 'combo',
+		selectOnFocus : true,
 		fieldLabel : 'Country',
 		allowBlank : false,
 		maxWidth : 300,

@@ -52,6 +52,7 @@ Ext.define('CapsPay.view.mainview.inquiry.employeeworkedbystate.EmployeeWorkedBy
 				items : [ {
 					columnWidth : .02,
 					xtype : 'combo',
+					selectOnFocus : true,
 					valueField : 'empSearch',
 					displayField : 'empSearchParam',
 					reference : 'empSearchCmb',
@@ -129,6 +130,7 @@ Ext.define('CapsPay.view.mainview.inquiry.employeeworkedbystate.EmployeeWorkedBy
 				labelStyle : 'visibility:hidden;'
 			}, {
 				xtype : 'combo',
+				selectOnFocus : true,
 				fieldLabel : 'Drill Down to',
 				labelWidth : 100,
 				valueField : 'drillId',
@@ -206,6 +208,7 @@ Ext.define('CapsPay.view.mainview.inquiry.employeeworkedbystate.EmployeeWorkedBy
 			},
 			items : [ {
 				xtype : 'combo',
+				selectOnFocus : true,
 				fieldLabel : 'Office',
 				anchor : '35%',
 				maxWidth : 400,
@@ -267,6 +270,7 @@ Ext.define('CapsPay.view.mainview.inquiry.employeeworkedbystate.EmployeeWorkedBy
 			},
 			items : [ {
 				xtype : 'combo',
+				selectOnFocus : true,
 				fieldLabel : 'State',
 				anchor : '25%',
 				maxWidth : 150,

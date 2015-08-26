@@ -53,6 +53,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployee', {
 				},
 				items : [ {
 					xtype : 'combo',
+					selectOnFocus : true,
 					valueField : 'empSearch',
 					displayField : 'empSearchParam',
 					reference : 'empSearchCmb',

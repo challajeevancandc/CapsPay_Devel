@@ -37,6 +37,7 @@ Ext.define('CapsPay.view.mainview.client.clientgrosscostcodes.ClientGrossCostCod
 			/* eof the hidden field */
 			{
 				xtype : 'combo',
+				selectOnFocus : true,
 				fieldLabel : 'Htg Pay Code',
 				bind : {
 					store : '{htgPayCodeList}'
@@ -60,6 +61,7 @@ Ext.define('CapsPay.view.mainview.client.clientgrosscostcodes.ClientGrossCostCod
 				name : 'mult'
 			}, {
 				xtype : 'combo',
+				selectOnFocus : true,
 				fieldLabel : 'Day Number',
 				bind : {
 					store : '{dayNumberList}'
@@ -76,6 +78,7 @@ Ext.define('CapsPay.view.mainview.client.clientgrosscostcodes.ClientGrossCostCod
 				name : 'dayNumber'
 			}, {
 				xtype : 'combo',
+				selectOnFocus : true,
 				fieldLabel : 'Day of Week',
 				bind : {
 					store : '{dayOfWeekList}'
@@ -90,6 +93,7 @@ Ext.define('CapsPay.view.mainview.client.clientgrosscostcodes.ClientGrossCostCod
 				name : 'dayOfWeek'
 			}, {
 				xtype : 'combo',
+				selectOnFocus : true,
 				fieldLabel : 'Contract Name',
 				bind : {
 					store : '{contractList}'
@@ -106,6 +110,7 @@ Ext.define('CapsPay.view.mainview.client.clientgrosscostcodes.ClientGrossCostCod
 				name : 'contractName'
 			}, {
 				xtype : 'combo',
+				selectOnFocus : true,
 				fieldLabel : 'Union Local',
 				bind : {
 					store : '{unionLocalListBasedUponContract}'
@@ -122,6 +127,7 @@ Ext.define('CapsPay.view.mainview.client.clientgrosscostcodes.ClientGrossCostCod
 				name : 'unionId'
 			}, {
 				xtype : 'combo',
+				selectOnFocus : true,
 				fieldLabel : 'Schedule',
 				bind : {
 					store : '{scheduleListBasedUponUnion}'
@@ -138,6 +144,7 @@ Ext.define('CapsPay.view.mainview.client.clientgrosscostcodes.ClientGrossCostCod
 				name : 'scheduleId'
 			}, {
 				xtype : 'combo',
+				selectOnFocus : true,
 				fieldLabel : 'Occ Code',
 				bind : {
 					store : '{occCodeListBasedUponSchedule}'

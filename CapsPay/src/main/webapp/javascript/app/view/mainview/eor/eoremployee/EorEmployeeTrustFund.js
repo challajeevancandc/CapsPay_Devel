@@ -139,6 +139,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeTrustFund', {
 				},
 				items : [{
 					xtype : 'combo',
+					selectOnFocus : true,
 					fieldLabel : 'State',
 					valueField : 'id',
 					displayField : 'value',

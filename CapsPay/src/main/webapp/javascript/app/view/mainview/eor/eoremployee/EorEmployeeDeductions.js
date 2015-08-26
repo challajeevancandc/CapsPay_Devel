@@ -128,6 +128,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeDeductions', {
 			},
 			items : [{
 				xtype : 'combo',
+				selectOnFocus : true,
 				fieldLabel : 'Deduction Type',
 				valueField : 'id',
 				displayField : 'value',
@@ -200,6 +201,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeDeductions', {
 		},
 		{
 			xtype : 'combo',
+			selectOnFocus : true,
 			fieldLabel : 'Client List',
 			valueField : 'id',
 			displayField : 'value',
@@ -247,6 +249,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeDeductions', {
 					name : 'isActive'
 				},{
 					xtype : 'combo',
+					selectOnFocus : true,
 					fieldLabel : 'Calculate On',
 					valueField : 'calcOnValue',
 					displayField : 'calcOnDescription',
@@ -262,6 +265,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeDeductions', {
 				},
 				{
 					xtype : 'combo',
+					selectOnFocus : true,
 					fieldLabel : 'When to deduct',
 					valueField : 'whentoDeduct',
 					displayField : 'whentoDeductDesc',
@@ -324,6 +328,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeDeductions', {
 				},
 				items : [{
 					xtype : 'combo',
+					selectOnFocus : true,
 					fieldLabel : 'Inactive Reason',
 					valueField : 'inactive',
 					displayField : 'inactiveDescription',
@@ -339,6 +344,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeDeductions', {
 					name : 'inactiveReason'
 				},{
 					xtype : 'combo',
+					selectOnFocus : true,
 					fieldLabel : 'Calculate By',
 					valueField : 'calcByValue',
 					displayField : 'calcByDescription',
@@ -451,6 +457,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeDeductions', {
 		},
 		{
 			xtype : 'combo',
+			selectOnFocus : true,
 			fieldLabel : 'Union',
 			valueField : 'id',
 			displayField : 'value',

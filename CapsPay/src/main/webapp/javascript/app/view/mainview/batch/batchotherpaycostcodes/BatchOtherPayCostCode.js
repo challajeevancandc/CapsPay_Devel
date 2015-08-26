@@ -31,7 +31,8 @@ Ext.define('CapsPay.view.mainview.batch.batchotherpaycostcodes.BatchOtherPayCost
 					items : [ {
 						xtype : 'customgrid',
 						reference : 'batchOtherPayCostCodeGrid',
-						 tbar : [ { xtype : 'combo', 
+						 tbar : [ { xtype : 'combo',
+								selectOnFocus : true, 
 							  fieldLabel : 'Contract Name', 
 							  cls : 'tbLblCls',
 							  valueField : 'id',

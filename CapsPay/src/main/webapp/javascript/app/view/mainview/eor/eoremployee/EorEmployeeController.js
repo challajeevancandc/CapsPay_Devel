@@ -435,7 +435,8 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController',
 		for(var i = 0; i< paramsList.length;i++){
 			if(paramsList[i].listValues != null && paramsList[i].listValues != ''){
 				fieldSet.add({
-					xtype:'combo',
+					xtype : 'combo',
+					selectOnFocus : true,
 					valueField:'id',
 					displayField:'value',
 					queryMode:'local',

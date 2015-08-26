@@ -52,6 +52,7 @@ Ext.define('CapsPay.view.mainview.inquiry.employeecheck.EmployeeCheck', {
 				items : [ {
 					columnWidth : .02,
 					xtype : 'combo',
+					selectOnFocus : true,
 					valueField : 'empSearch',
 					displayField : 'empSearchParam',
 					reference : 'empSearchCmb',
@@ -129,6 +130,7 @@ Ext.define('CapsPay.view.mainview.inquiry.employeecheck.EmployeeCheck', {
 				labelStyle : 'visibility:hidden;'
 			}, {
 				xtype : 'combo',
+				selectOnFocus : true,
 				fieldLabel : 'Drill Down to',
 				labelWidth : 100,
 				valueField : 'drillId',
@@ -251,6 +253,7 @@ Ext.define('CapsPay.view.mainview.inquiry.employeecheck.EmployeeCheck', {
 				width : 50
 			}, {
 				xtype : 'combo',
+				selectOnFocus : true,
 				margin : '0 0 0 10',
 				labelWidth : 80,
 //				labelAlign : 'right',
@@ -266,6 +269,7 @@ Ext.define('CapsPay.view.mainview.inquiry.employeecheck.EmployeeCheck', {
 				value : '2015'
 			}, /*{
 				xtype : 'combo',
+				selectOnFocus : true,
 				fieldLabel : '',
 				anchor : '35%',
 				maxWidth : 100,

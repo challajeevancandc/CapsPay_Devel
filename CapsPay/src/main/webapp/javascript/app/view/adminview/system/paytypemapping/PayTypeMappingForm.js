@@ -11,7 +11,8 @@ Ext.define('CapsPay.view.adminview.system.paytypemapping.PayTypeMappingForm',{
 	autoScroll:true,
 	bodyPadding:10,
 	defaults:{
-		xtype:'combobox',
+		xtype : 'combo',
+		selectOnFocus : true,
 		layout:'anchor'//,
 		//maxWidth :400,
 		//labelWidth:150

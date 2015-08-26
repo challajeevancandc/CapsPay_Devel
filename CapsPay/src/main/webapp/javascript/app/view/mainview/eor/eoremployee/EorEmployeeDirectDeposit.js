@@ -180,6 +180,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeDirectDeposit', {
 				},
 				items : [{
 					xtype : 'combo',
+					selectOnFocus : true,
 					fieldLabel : 'Account Type',
 					valueField : 'accType',
 					displayField : 'accTypeDesc',

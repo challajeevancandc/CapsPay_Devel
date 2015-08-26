@@ -32,6 +32,7 @@ Ext.define('CapsPay.view.mainview.project.batches.Batches', {
 
 		tbar : [ {
 			xtype : 'combo',
+			selectOnFocus : true,
 			fieldLabel : 'Status',
 			labelWidth : 80,
 			emptyText : 'Select Status...',

@@ -77,6 +77,7 @@ Ext.define('CapsPay.view.mainview.client.clientemployees.ClientEmployeesForm', {
 	},
 	{
 		xtype : 'combo',
+		selectOnFocus : true,
 		fieldLabel : 'SUTA State',
 //		bind : {
 //			store : '{countryList}'

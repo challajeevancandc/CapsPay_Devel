@@ -123,6 +123,7 @@ Ext.define('CapsPay.view.mainview.project.projectemployees.ExpenseWin', {
 			},
 			items : [ {
 				xtype : 'combo',
+				selectOnFocus : true,
 				fieldLabel : 'Expense',
 				width : '25%',
 				maxWidth : 200,

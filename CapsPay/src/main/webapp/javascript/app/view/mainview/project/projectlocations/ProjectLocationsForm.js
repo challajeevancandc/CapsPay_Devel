@@ -33,7 +33,8 @@ Ext.define('CapsPay.view.mainview.project.projectlocations.ProjectLocationsForm'
 	},
 	/* end */
 	{
-		xtype:'combo',
+		xtype : 'combo',
+		selectOnFocus : true,
 		fieldLabel : 'Loc Code',
 		anchor : '40%',
 		maxLength : 15,

@@ -36,6 +36,7 @@ Ext.define('CapsPay.view.mainview.project.projectcontract.ProjectContractForm', 
 	/* eof the hidden field */
 	{
 		xtype : 'combo',
+		selectOnFocus : true,
 		fieldLabel : 'Contract',
 		hidden : false,
 		reference : 'contractCmb',
@@ -59,6 +60,7 @@ Ext.define('CapsPay.view.mainview.project.projectcontract.ProjectContractForm', 
 		layout : 'hbox',
 		items : [ {
 			xtype : 'combo',
+			selectOnFocus : true,
 			fieldLabel : 'Copy these Contracts to this Project ==>',
 			reference : 'clientCmb',
 //			bind : {

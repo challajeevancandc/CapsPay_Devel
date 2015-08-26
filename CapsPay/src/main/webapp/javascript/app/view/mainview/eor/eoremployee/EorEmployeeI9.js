@@ -40,6 +40,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeI9', {
 				},
 				{
 					xtype : 'combo',
+					selectOnFocus : true,
 					fieldLabel : 'List A Document',
 					valueField : 'id',
 					displayField : 'value',
@@ -105,6 +106,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeI9', {
 				},
 				{
 					xtype : 'combo',
+					selectOnFocus : true,
 					fieldLabel : 'List B Document',
 					valueField : 'id',
 					displayField : 'value',
@@ -151,6 +153,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeI9', {
 				},
 				{
 					xtype : 'combo',
+					selectOnFocus : true,
 					fieldLabel : 'List C Document',
 					valueField : 'id',
 					displayField : 'value',

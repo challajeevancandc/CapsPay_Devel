@@ -40,6 +40,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeStateW4', {
 			},
 			items : [ {
 				xtype : 'combo',
+				selectOnFocus : true,
 				fieldLabel : 'State',
 				labelWidth : 80,
 				valueField : 'id',

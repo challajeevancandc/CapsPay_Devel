@@ -74,7 +74,8 @@ Ext.define('CapsPay.view.adminview.setup.contracts.ContractsForm', {
 				uncheckedValue : 0
 			},
 			items : [ {
-				xtype : 'customcombo',
+				xtype : 'combo',
+				selectOnFocus : true,
 				bind : {
 					store : '{contractTypeList}'
 				},

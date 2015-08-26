@@ -170,6 +170,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardForm', {
 		} ]
 	}, {
 		xtype : 'combo',
+		selectOnFocus : true,
 		fieldLabel : 'Occ Code',
 		valueField : 'id',
 		displayField : 'value',

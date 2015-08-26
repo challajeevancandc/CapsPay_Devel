@@ -31,6 +31,7 @@ Ext.define('CapsPay.view.mainview.client.truckloadingdates.TruckLoadingDate', {
 		reference : 'truckLoadingDateGrid',
 		tbar : [ {
 			xtype : 'combo',
+			selectOnFocus : true,
 			fieldLabel : 'Year',
 			valueField : 'year',
 			displayField : 'year',

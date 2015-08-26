@@ -30,6 +30,7 @@ Ext.define('CapsPay.view.mainview.reports.reportmanager.ReportManager', {
 		reference : 'reportManagerGrid',
 		tbar : [ {
 			xtype : 'combo',
+			selectOnFocus : true,
 			fieldLabel : 'Report interval',
 			labelWidth : 100,
 			labelAlign : 'top',
@@ -53,6 +54,7 @@ Ext.define('CapsPay.view.mainview.reports.reportmanager.ReportManager', {
 			layout : 'hbox',
 			items : [ {
 				xtype : 'combo',
+				selectOnFocus : true,
 				maxWidth : 100,
 				reference : 'gridSearchOptionCmb',
 				valueField : 'option',
@@ -74,6 +76,7 @@ Ext.define('CapsPay.view.mainview.reports.reportmanager.ReportManager', {
 			} ]
 		}, {
 			xtype : 'combo',
+			selectOnFocus : true,
 			fieldLabel : 'Report types',
 			labelWidth : 90,
 			labelAlign : 'top',
@@ -90,6 +93,7 @@ Ext.define('CapsPay.view.mainview.reports.reportmanager.ReportManager', {
 			name : 'reportTypes'
 		}, {
 			xtype : 'combo',
+			selectOnFocus : true,
 			fieldLabel : 'Program types',
 			labelWidth : 100,
 			labelAlign : 'top',

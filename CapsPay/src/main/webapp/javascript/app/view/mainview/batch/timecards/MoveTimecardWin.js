@@ -41,6 +41,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.MoveTimecardWin',
 								},
 								{
 									xtype : 'combo',
+									selectOnFocus : true,
 									fieldLabel : 'Target batch',
 									valueField : 'id',
 									displayField : 'value',

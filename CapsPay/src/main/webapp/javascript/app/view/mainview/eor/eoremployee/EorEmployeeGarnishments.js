@@ -99,6 +99,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeGarnishments', {
 				width : 50
 			},{
 				xtype : 'combo',
+				selectOnFocus : true,
 				valueField : 'garnishType',
 				displayField : 'garnishTypeDesc',
 				queryMode : 'local',
@@ -212,6 +213,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeGarnishments', {
 					name : 'exemptAmount'
 				},{
 					xtype : 'combo',
+					selectOnFocus : true,
 					fieldLabel : 'Pay Cycle',
 					valueField : 'idPay',
 					displayField : 'valuePay',
@@ -235,6 +237,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeGarnishments', {
 					name : 'additionalStandardDeduction'
 				},{
 					xtype : 'combo',
+					selectOnFocus : true,
 					fieldLabel : 'Filing Status',
 					valueField : 'filingStatus',
 					displayField : 'filingStatusDesc',
@@ -308,6 +311,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeGarnishments', {
 					name : 'outstandingCredit'
 				},{
 					xtype : 'combo',
+					selectOnFocus : true,
 					fieldLabel : 'Inactive Reason',
 					valueField : 'inactive',
 					displayField : 'inactiveDescription',
@@ -443,6 +447,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeGarnishments', {
 					name : 'effectiveDate'
 				},{
 					xtype : 'combo',
+					selectOnFocus : true,
 					fieldLabel : 'State',
 					valueField : 'state',
 					displayField : 'name',
@@ -474,6 +479,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeGarnishments', {
 					name : 'docTrackingId'
 				},{
 					xtype : 'combo',
+					selectOnFocus : true,
 					fieldLabel : 'Pay Cycle',
 					valueField : 'idPay',
 					displayField : 'valuePay',
@@ -571,6 +577,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeGarnishments', {
 					name : 'outstandingCredit'
 				},{
 					xtype : 'combo',
+					selectOnFocus : true,
 					fieldLabel : 'Inactive Reason',
 					valueField : 'inactive',
 					displayField : 'inactiveDescription',
@@ -771,6 +778,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeGarnishments', {
 					name : 'outstandingCredit'
 				},{
 					xtype : 'combo',
+					selectOnFocus : true,
 					fieldLabel : 'Inactive Reason',
 					valueField : 'inactive',
 					displayField : 'inactiveDescription',
@@ -895,6 +903,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeGarnishments', {
 					name : 'amountDue'
 				},{
 					xtype : 'combo',
+					selectOnFocus : true,
 					fieldLabel : 'Pay Cycle',
 					valueField : 'idPay',
 					displayField : 'valuePay',
@@ -973,6 +982,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeGarnishments', {
 				},
 				items : [{
 					xtype : 'combo',
+					selectOnFocus : true,
 					fieldLabel : 'State',
 					valueField : 'state',
 					displayField : 'value',
@@ -997,6 +1007,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeGarnishments', {
 					name : 'identifier'
 				},{
 					xtype : 'combo',
+					selectOnFocus : true,
 					fieldLabel : 'Inactive Reason',
 					valueField : 'inactive',
 					displayField : 'inactiveDescription',
@@ -1133,6 +1144,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeGarnishments', {
 					name : 'amountDue'
 				},{
 					xtype : 'combo',
+					selectOnFocus : true,
 					fieldLabel : 'Pay Cycle',
 					valueField : 'idPay',
 					displayField : 'valuePay',
@@ -1218,6 +1230,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeGarnishments', {
 					name : 'outstandingCredit'
 				},{
 					xtype : 'combo',
+					selectOnFocus : true,
 					fieldLabel : 'Inactive Reason',
 					valueField : 'inactive',
 					displayField : 'inactiveDescription',
@@ -1398,6 +1411,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeGarnishments', {
 					name : 'effectiveDate'
 				},{
 					xtype : 'combo',
+					selectOnFocus : true,
 					fieldLabel : 'Garnishment Type',
 					valueField : 'garnishType',
 					displayField : 'garnishTypeDesc',
@@ -1490,6 +1504,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeGarnishments', {
 					name : 'effectiveDate'
 				},{
 					xtype : 'combo',
+					selectOnFocus : true,
 					fieldLabel : 'State',
 					valueField : 'state',
 					displayField : 'name',
@@ -1521,6 +1536,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeGarnishments', {
 					name : 'docTrackingId'
 				},{
 					xtype : 'combo',
+					selectOnFocus : true,
 					fieldLabel : 'Pay Cycle',
 					valueField : 'idPay',
 					displayField : 'valuePay',
@@ -1618,6 +1634,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeGarnishments', {
 					name : 'outstandingCredit'
 				},{
 					xtype : 'combo',
+					selectOnFocus : true,
 					fieldLabel : 'Inactive Reason',
 					valueField : 'inactive',
 					displayField : 'inactiveDescription',

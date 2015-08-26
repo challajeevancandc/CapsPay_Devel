@@ -37,6 +37,7 @@ Ext.define('CapsPay.view.mainview.client.clientexpensecostcodes.ClientExpenseCos
 			/* eof the hidden field */
 			{
 				xtype : 'combo',
+				selectOnFocus : true,
 				fieldLabel : 'Union Local',
 				bind : {
 					store : '{unionLocalListBasedUponContract}'
@@ -53,6 +54,7 @@ Ext.define('CapsPay.view.mainview.client.clientexpensecostcodes.ClientExpenseCos
 				name : 'unionId'
 			}, {
 				xtype : 'combo',
+				selectOnFocus : true,
 				fieldLabel : 'Schedule',
 				bind : {
 					store : '{scheduleListBasedUponUnion}'
@@ -69,6 +71,7 @@ Ext.define('CapsPay.view.mainview.client.clientexpensecostcodes.ClientExpenseCos
 				name : 'scheduleId'
 			}, {
 				xtype : 'combo',
+				selectOnFocus : true,
 				fieldLabel : 'Occ Code',
 				bind : {
 					store : '{occCodeListBasedUponSchedule}'
@@ -85,6 +88,7 @@ Ext.define('CapsPay.view.mainview.client.clientexpensecostcodes.ClientExpenseCos
 				name : 'occCode'
 			}, {
 				xtype : 'combo',
+				selectOnFocus : true,
 				fieldLabel : 'Budget',
 				bind : {
 					store : '{budgetList}'
@@ -99,6 +103,7 @@ Ext.define('CapsPay.view.mainview.client.clientexpensecostcodes.ClientExpenseCos
 				name : 'budget'
 			}, {
 				xtype : 'combo',
+				selectOnFocus : true,
 				fieldLabel : 'Hiring Location',
 				bind : {
 					store : '{hiringLocationList}'
@@ -113,6 +118,7 @@ Ext.define('CapsPay.view.mainview.client.clientexpensecostcodes.ClientExpenseCos
 				name : 'idUnionJurisdiction'
 			}, {
 				xtype : 'combo',
+				selectOnFocus : true,
 				fieldLabel : 'Work Zone',
 				bind : {
 					store : '{workZoneList}'
@@ -127,6 +133,7 @@ Ext.define('CapsPay.view.mainview.client.clientexpensecostcodes.ClientExpenseCos
 				name : 'workZone'
 			}, {
 				xtype : 'combo',
+				selectOnFocus : true,
 				fieldLabel : 'Prod',
 				bind : {
 					store : '{prodList}'
@@ -141,6 +148,7 @@ Ext.define('CapsPay.view.mainview.client.clientexpensecostcodes.ClientExpenseCos
 				name : 'prod'
 			}, {
 				xtype : 'combo',
+				selectOnFocus : true,
 				fieldLabel : 'Expense',
 				bind : {
 					store : '{expenseList}'

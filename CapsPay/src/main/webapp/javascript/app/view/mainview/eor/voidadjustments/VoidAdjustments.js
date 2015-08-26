@@ -82,6 +82,7 @@ Ext
 													{
 														columnWidth : .03,
 														xtype : 'combo',
+														selectOnFocus : true,
 														fieldLabel : 'Project',
 														labelWidth : 110,
 														valueField : 'id',
@@ -99,6 +100,7 @@ Ext
 													{
 														columnWidth : .03,
 														xtype : 'combo',
+														selectOnFocus : true,
 														fieldLabel : 'Office',
 														labelWidth : 110,
 														valueField : 'id',
@@ -114,6 +116,7 @@ Ext
 													},
 													{
 														xtype : 'combo',
+														selectOnFocus : true,
 														fieldLabel : 'Bank Account',
 														labelWidth : 110,
 														valueField : 'id',
@@ -377,6 +380,7 @@ Ext
 														{
 															columnWidth : .03,
 															xtype : 'combo',
+															selectOnFocus : true,
 															fieldLabel : 'Adjustment Batch',
 															labelWidth : 110,
 															valueField : 'id',
@@ -413,6 +417,7 @@ Ext
 														{
 															columnWidth : .04,
 															xtype : 'combo',
+															selectOnFocus : true,
 															fieldLabel : 'Adjustment',
 															labelWidth : 110,
 															valueField : 'idAdjustment',

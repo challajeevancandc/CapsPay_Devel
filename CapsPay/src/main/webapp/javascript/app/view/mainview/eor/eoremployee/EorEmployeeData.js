@@ -84,6 +84,7 @@ Ext
 														},
 														{
 															xtype : 'combo',
+															selectOnFocus : true,
 															fieldLabel : 'Gender',
 															valueField : 'idGender',
 															displayField : 'valueGender',
@@ -177,6 +178,7 @@ Ext
 														},
 														{
 															xtype : 'combo',
+															selectOnFocus : true,
 															fieldLabel : 'Pay Frequency',
 															valueField : 'idPay',
 															displayField : 'valuePay',
@@ -202,6 +204,7 @@ Ext
 														},
 														{
 															xtype : 'combo',
+															selectOnFocus : true,
 															fieldLabel : 'Client',
 															valueField : 'id',
 															displayField : 'value',
@@ -240,6 +243,7 @@ Ext
 												items : [
 														{
 															xtype : 'combo',
+															selectOnFocus : true,
 															fieldLabel : 'Status',
 															valueField : 'idStatus',
 															displayField : 'valueStatus',
@@ -268,6 +272,7 @@ Ext
 														},
 														{
 															xtype : 'combo',
+															selectOnFocus : true,
 															fieldLabel : 'Citizen Status',
 															valueField : 'idCitizen',
 															displayField : 'valueCitizen',
@@ -407,6 +412,7 @@ Ext
 														},
 														{
 															xtype : 'combo',
+															selectOnFocus : true,
 															fieldLabel : 'Employee Type',
 															valueField : 'employeeType',
 															displayField : 'description',
@@ -430,6 +436,7 @@ Ext
 														},
 														{
 															xtype : 'combo',
+															selectOnFocus : true,
 															fieldLabel : 'Ethnicity',
 															valueField : 'idEthnicity',
 															displayField : 'valueEthnicity',
@@ -593,6 +600,7 @@ Ext
 																items : [
 																		{
 																			xtype : 'combo',
+																			selectOnFocus : true,
 																			fieldLabel : 'State',
 																			valueField : 'state',
 																			displayField : 'name',
@@ -611,6 +619,7 @@ Ext
 																		},
 																		{
 																			xtype : 'combo',
+																			selectOnFocus : true,
 																			fieldLabel : 'Country',
 																			labelWidth : 60,
 																			valueField : 'iso',
@@ -765,6 +774,7 @@ Ext
 																items : [
 																		{
 																			xtype : 'combo',
+																			selectOnFocus : true,
 																			fieldLabel : 'State',
 																			valueField : 'state',
 																			displayField : 'name',
@@ -783,6 +793,7 @@ Ext
 																		},
 																		{
 																			xtype : 'combo',
+																			selectOnFocus : true,
 																			fieldLabel : 'Country',
 																			labelWidth : 60,
 																			valueField : 'iso',
@@ -864,6 +875,7 @@ Ext
 													items : [
 															{
 																xtype : 'combo',
+																selectOnFocus : true,
 																fieldLabel : 'Filing Status',
 																valueField : 'filingStatus',
 																displayField : 'filingStatusDesc',
@@ -1000,6 +1012,7 @@ Ext
 															},
 															{
 																xtype : 'combo',
+																selectOnFocus : true,
 																fieldLabel : 'Sui State',
 																valueField : 'state',
 																displayField : 'name',

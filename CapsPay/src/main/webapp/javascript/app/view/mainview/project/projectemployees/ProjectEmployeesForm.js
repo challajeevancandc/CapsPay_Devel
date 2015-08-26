@@ -89,6 +89,7 @@ Ext.define('CapsPay.view.mainview.project.projectemployees.ProjectEmployeesForm'
 			layout : 'hbox',
 			items : [ {
 				xtype : 'combo',
+				selectOnFocus : true,
 				fieldLabel : 'Contract',
 				labelWidth : 130,
 				// margin : '0 0 0 10',
@@ -97,6 +98,7 @@ Ext.define('CapsPay.view.mainview.project.projectemployees.ProjectEmployeesForm'
 				name : 'idcontract'
 			}, {
 				xtype : 'combo',
+				selectOnFocus : true,
 				fieldLabel : 'Union Local',
 				labelWidth : 130,
 				margin : '0 0 0 10',
@@ -105,6 +107,7 @@ Ext.define('CapsPay.view.mainview.project.projectemployees.ProjectEmployeesForm'
 				name : 'idunioncontract'
 			}, {
 				xtype : 'combo',
+				selectOnFocus : true,
 				fieldLabel : 'Schedule',
 				labelWidth : 130,
 				margin : '0 0 0 10',
@@ -118,6 +121,7 @@ Ext.define('CapsPay.view.mainview.project.projectemployees.ProjectEmployeesForm'
 			layout : 'hbox',
 			items : [ {
 				xtype : 'combo',
+				selectOnFocus : true,
 				fieldLabel : 'Hire Location',
 				labelWidth : 130,
 				// margin : '0 0 0 10',
@@ -140,6 +144,7 @@ Ext.define('CapsPay.view.mainview.project.projectemployees.ProjectEmployeesForm'
 				}
 			}, {
 				xtype : 'combo',
+				selectOnFocus : true,
 				fieldLabel : 'AM Dept',
 				labelWidth : 130,
 				margin : '0 0 0 10',
@@ -277,6 +282,7 @@ Ext.define('CapsPay.view.mainview.project.projectemployees.ProjectEmployeesForm'
 		}, {
 			columnWidth : .15,
 			xtype : 'combo',
+			selectOnFocus : true,
 			padding : '0 0 0 5',
 			name : 'idscheduleoccupation',
 		}, {
@@ -289,6 +295,7 @@ Ext.define('CapsPay.view.mainview.project.projectemployees.ProjectEmployeesForm'
 		}, {
 			columnWidth : .05,
 			xtype : 'combo',
+			selectOnFocus : true,
 			padding : '0 0 0 5',
 			name : 'rateUnits',
 		}, {

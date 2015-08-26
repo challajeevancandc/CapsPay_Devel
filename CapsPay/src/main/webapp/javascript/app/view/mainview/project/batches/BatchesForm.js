@@ -147,6 +147,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesForm', {
 				name : ''
 			}, {
 				xtype : 'combo',
+				selectOnFocus : true,
 				fieldLabel : 'Shoot Days',
 				labelWidth : 120,
 				anchor : '35%',
@@ -277,6 +278,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesForm', {
 		layout : 'hbox',
 		items : [ {
 			xtype : 'combo',
+			selectOnFocus : true,
 			fieldLabel : 'Loction',
 			labelWidth : 120,
 			anchor : '35%',
@@ -294,6 +296,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesForm', {
 			name : ''
 		},{
 			xtype : 'combo',
+			selectOnFocus : true,
 			fieldLabel : 'Processing Office',
 			labelWidth : 130,
 			anchor : '35%',
@@ -312,6 +315,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesForm', {
 			name : ''
 		},{
 			xtype : 'combo',
+			selectOnFocus : true,
 			fieldLabel : 'Office for Invoice',
 			labelWidth : 120,
 			anchor : '35%',
@@ -336,6 +340,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesForm', {
 		layout : 'hbox',
 		items : [ {
 			xtype : 'combo',
+			selectOnFocus : true,
 			fieldLabel : 'Batch Type',
 			labelWidth : 120,
 			anchor : '35%',
@@ -353,6 +358,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesForm', {
 			name : ''
 		},{
 			xtype : 'combo',
+			selectOnFocus : true,
 			fieldLabel : 'Project Special Rule',
 			labelWidth : 130,
 			anchor : '35%',
@@ -399,6 +405,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesForm', {
 			name : ''
 		},{
 			xtype : 'combo',
+			selectOnFocus : true,
 			fieldLabel : 'Work Zone',
 			labelWidth : 120,
 			anchor : '35%',
@@ -562,6 +569,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesForm', {
 		layout : 'hbox',
 		items : [ {
 			xtype : 'combo',
+			selectOnFocus : true,
 			fieldLabel : 'Client/Production Job Number',
 			labelWidth : 120,
 			anchor : '30%',

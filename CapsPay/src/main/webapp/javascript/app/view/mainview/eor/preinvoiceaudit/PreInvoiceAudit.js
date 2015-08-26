@@ -68,6 +68,7 @@ Ext
 												items : [
 														{
 															xtype : 'combo',
+															selectOnFocus : true,
 															fieldLabel : 'Office',
 															valueField : 'id',
 															displayField : 'processCenterName',

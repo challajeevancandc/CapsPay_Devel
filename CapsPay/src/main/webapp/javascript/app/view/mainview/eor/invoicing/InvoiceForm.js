@@ -45,6 +45,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceForm', {
 		},
 		items : [ {
 			xtype : 'combo',
+			selectOnFocus : true,
 			fieldLabel : 'Report Printer',
 			valueField : 'idPrinter',
 			displayField : 'printerName',
@@ -66,6 +67,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceForm', {
 		},
 		items : [ {
 			xtype : 'combo',
+			selectOnFocus : true,
 			fieldLabel : 'Check Printer',
 			valueField : 'idPrinter',
 			displayField : 'printerName',
@@ -77,6 +79,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceForm', {
 			name : 'idPrinter'
 		}, {
 			xtype : 'combo',
+			selectOnFocus : true,
 			fieldLabel : 'Check Sort Order',
 			valueField : 'checkSortOrder',
 			displayField : 'description',
@@ -99,6 +102,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceForm', {
 		},
 		items : [ {
 			xtype : 'combo',
+			selectOnFocus : true,
 			fieldLabel : 'Bank Account',
 			valueField : 'idbank',
 			displayField : 'display',

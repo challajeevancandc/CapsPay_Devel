@@ -30,6 +30,7 @@ Ext.define('CapsPay.view.mainview.reports.submitreports.SubmitReport',
 					text : 'Select a Report Name,fill in the parameters,then click submit'
 				}, {
 					xtype : 'combo',
+					selectOnFocus : true,
 					margin : '20 0 20 0',
 					fieldLabel : 'Report Name',
 					valueField : 'id',

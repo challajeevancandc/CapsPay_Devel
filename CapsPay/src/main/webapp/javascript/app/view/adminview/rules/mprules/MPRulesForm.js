@@ -137,7 +137,8 @@ Ext.define('CapsPay.view.adminview.rules.mprules.MPRulesForm', {
 			fieldLabel : 'Only 1 Meal Within(Hours)',
 			layout : 'hbox',
 			items : [ {
-				xtype : 'customcombo',
+				xtype : 'combo',
+				selectOnFocus : true,
 				maxWidth :55,
 				valueField : 'id',
 				displayField : 'value',
@@ -627,7 +628,8 @@ Ext.define('CapsPay.view.adminview.rules.mprules.MPRulesForm', {
 			value : '0'
 		}, {
 			columnWidth : .07,
-			xtype : 'customcombo',
+			xtype : 'combo',
+			selectOnFocus : true,
 			valueField : 'id',
 			displayField : 'value',
 			queryMode : 'local',
@@ -651,7 +653,8 @@ Ext.define('CapsPay.view.adminview.rules.mprules.MPRulesForm', {
 			name : 'mealInterval1PayHour'
 		}, {
 			columnWidth : .07,
-			xtype : 'customcombo',
+			xtype : 'combo',
+			selectOnFocus : true,
 			valueField : 'id',
 			displayField : 'value',
 			queryMode : 'local',
@@ -675,7 +678,8 @@ Ext.define('CapsPay.view.adminview.rules.mprules.MPRulesForm', {
 			name : 'mealInterval2PayHour'
 		}, {
 			columnWidth : .07,
-			xtype : 'customcombo',
+			xtype : 'combo',
+			selectOnFocus : true,
 			valueField : 'id',
 			displayField : 'value',
 			queryMode : 'local',
@@ -699,7 +703,8 @@ Ext.define('CapsPay.view.adminview.rules.mprules.MPRulesForm', {
 			name : 'mealInterval3PayHour'
 		}, {
 			columnWidth : .07,
-			xtype : 'customcombo',
+			xtype : 'combo',
+			selectOnFocus : true,
 			valueField : 'id',
 			displayField : 'value',
 			queryMode : 'local',
@@ -723,7 +728,8 @@ Ext.define('CapsPay.view.adminview.rules.mprules.MPRulesForm', {
 			name : 'mealInterval4PayHour'
 		}, {
 			columnWidth : .07,
-			xtype : 'customcombo',
+			xtype : 'combo',
+			selectOnFocus : true,
 			valueField : 'id',
 			displayField : 'value',
 			queryMode : 'local',
@@ -802,7 +808,8 @@ Ext.define('CapsPay.view.adminview.rules.mprules.MPRulesForm', {
 			value : '0'
 		}, {
 			columnWidth : .07,
-			xtype : 'customcombo',
+			xtype : 'combo',
+			selectOnFocus : true,
 			valueField : 'id',
 			displayField : 'value',
 			queryMode : 'local',
@@ -826,7 +833,8 @@ Ext.define('CapsPay.view.adminview.rules.mprules.MPRulesForm', {
 			name : 'mealInterval1PayHour'
 		}, {
 			columnWidth : .07,
-			xtype : 'customcombo',
+			xtype : 'combo',
+			selectOnFocus : true,
 			valueField : 'id',
 			displayField : 'value',
 			queryMode : 'local',
@@ -850,7 +858,8 @@ Ext.define('CapsPay.view.adminview.rules.mprules.MPRulesForm', {
 			name : 'mealInterval2PayHour'
 		}, {
 			columnWidth : .07,
-			xtype : 'customcombo',
+			xtype : 'combo',
+			selectOnFocus : true,
 			valueField : 'id',
 			displayField : 'value',
 			queryMode : 'local',
@@ -874,7 +883,8 @@ Ext.define('CapsPay.view.adminview.rules.mprules.MPRulesForm', {
 			name : 'mealInterval3PayHour'
 		}, {
 			columnWidth : .07,
-			xtype : 'customcombo',
+			xtype : 'combo',
+			selectOnFocus : true,
 			valueField : 'id',
 			displayField : 'value',
 			queryMode : 'local',
@@ -898,7 +908,8 @@ Ext.define('CapsPay.view.adminview.rules.mprules.MPRulesForm', {
 			name : 'mealInterval4PayHour'
 		}, {
 			columnWidth : .07,
-			xtype : 'customcombo',
+			xtype : 'combo',
+			selectOnFocus : true,
 			valueField : 'id',
 			displayField : 'value',
 			queryMode : 'local',
@@ -978,7 +989,8 @@ Ext.define('CapsPay.view.adminview.rules.mprules.MPRulesForm', {
 			value : '0'
 		}, {
 			columnWidth : .07,
-			xtype : 'customcombo',
+			xtype : 'combo',
+			selectOnFocus : true,
 			bind : {
 				store : '{intervalsList}'
 			},
@@ -998,7 +1010,8 @@ Ext.define('CapsPay.view.adminview.rules.mprules.MPRulesForm', {
 			name : 'mealInterval1PayHour'
 		}, {
 			columnWidth : .07,
-			xtype : 'customcombo',
+			xtype : 'combo',
+			selectOnFocus : true,
 			bind : {
 				store : '{intervalsList}'
 			},
@@ -1018,7 +1031,8 @@ Ext.define('CapsPay.view.adminview.rules.mprules.MPRulesForm', {
 			name : 'mealInterval2PayHour'
 		}, {
 			columnWidth : .07,
-			xtype : 'customcombo',
+			xtype : 'combo',
+			selectOnFocus : true,
 			bind : {
 				store : '{intervalsList}'
 			},
@@ -1038,7 +1052,8 @@ Ext.define('CapsPay.view.adminview.rules.mprules.MPRulesForm', {
 			name : 'mealInterval3PayHour'
 		}, {
 			columnWidth : .07,
-			xtype : 'customcombo',
+			xtype : 'combo',
+			selectOnFocus : true,
 			bind : {
 				store : '{intervalsList}'
 			},
@@ -1058,7 +1073,8 @@ Ext.define('CapsPay.view.adminview.rules.mprules.MPRulesForm', {
 			name : 'mealInterval4PayHour'
 		}, {
 			columnWidth : .07,
-			xtype : 'customcombo',
+			xtype : 'combo',
+			selectOnFocus : true,
 			bind : {
 				store : '{intervalsList}'
 			},
