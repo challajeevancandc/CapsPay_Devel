@@ -11,7 +11,7 @@ Ext
 					extend : 'CapsPay.view.common.CustomForm',
 					requires : [ 'CapsPay.view.common.CustomForm' ],
 					xtype : 'client-clientform',
-					bodyPadding : '20 10 20 10',
+					bodyPadding : '5 10 5 10',
 					autoScroll : true,
 					layout : {
 						type : 'vbox',
@@ -84,6 +84,7 @@ Ext
 													},
 													{
 														xtype : 'combo',
+														selectOnFocus : true,
 														fieldLabel : 'Client Type',
 														name : 'clientType',
 														valueField : 'id',
@@ -99,6 +100,7 @@ Ext
 													},
 													{
 														xtype : 'combo',
+														selectOnFocus : true,
 														fieldLabel : 'Tracking Key Set',
 														name : 'trackingKeySetType',
 														valueField : 'id',
@@ -116,7 +118,11 @@ Ext
 														xtype : 'fieldcontainer',
 														width : '100%',
 														maxWidth : 470,
-														layout : 'hbox',
+														layout : {
+															type : 'hbox',
+															align : 'stretch',
+															pack : 'start'
+														},
 														defaults : {
 															labelWidth : 140,
 															width : '50%'
@@ -124,11 +130,13 @@ Ext
 														items : [
 																{
 																	xtype : 'combo',
+																	selectOnFocus : true,
 																	fieldLabel : 'Default Department',
 																	name : 'defaultDepartment',
 																	valueField : 'id',
 																	displayField : 'value',
-																	maxWidth : 300,
+																	//maxWidth : 300,
+																	maxWidth : 220,
 																	listConfig : {
 																		minWidth : 400
 																	},
@@ -140,10 +148,10 @@ Ext
 																{
 																	xtype : 'customtextfield',
 																	fieldLabel : 'User Id Prefix',
-																	margin : '0 0 0 20',
+																	margin : '0 0 0 10',
 																	labelWidth : 100,
 																	maxLength : 9,
-																	// flex:1,
+																    flex:1,
 																	//maxWidth : 220,
 																	name : 'userIdPrefix'
 																}
@@ -180,6 +188,7 @@ Ext
 																	xtype : 'checkbox',
 																	labelWidth : 160,
 																	width : 180,
+																	labelAlign : 'right',
 																	fieldLabel : 'Use CostCode Mapping',
 																	name : 'isUseCostCodeMapping'
 																}
@@ -215,6 +224,7 @@ Ext
 																	name : 'inclGoldHrsinWeekGty',
 																	margin : '0 0 0 10',
 																	width : 180,
+																	labelAlign : 'right',
 																	// flex:1,
 																	labelWidth : 160,
 																	inputValue : 1,
@@ -263,6 +273,7 @@ Ext
 																	// '65%',
 																	labelWidth : 240,
 																	width : 260,
+																	labelAlign : 'right',
 																	// flex:1,
 																	fieldLabel : 'Unlock Commercial Job-title Pay-Rates',
 																	checked : true,
@@ -275,6 +286,7 @@ Ext
 													},
 													{
 														xtype : 'combo',
+														selectOnFocus : true,
 														fieldLabel : 'Report Group',
 														name : 'reportGroup',
 														allowBlank : false,
@@ -291,6 +303,7 @@ Ext
 													},
 													{
 														xtype : 'combo',
+														selectOnFocus : true,
 														fieldLabel : 'Disk Format',
 														name : 'diskFormat',
 														valueField : 'id',
@@ -306,6 +319,7 @@ Ext
 													},
 													{
 														xtype : 'combo',
+														selectOnFocus : true,
 														fieldLabel : 'Cost Group',
 														name : 'idCostGroup',
 														valueField : 'id',
@@ -330,6 +344,7 @@ Ext
 													},
 													{
 														xtype : 'combo',
+														selectOnFocus : true,
 														fieldLabel : 'Client Parent',
 														name : 'clientParent',
 														valueField : 'id',
@@ -405,7 +420,7 @@ Ext
 																	name : 'externalClientIdLen',
 																	flex : 1,
 																	maxLength : 40,
-																	maxWidth : 220,
+																	//maxWidth : 220,
 																	margin : '0 0 0 20'
 																}
 
@@ -514,6 +529,7 @@ Ext
 													},
 													{
 														xtype : 'combo',
+														selectOnFocus : true,
 														fieldLabel : 'Default Project Special Rule',
 														name : 'defaultProjectSpecialRule',
 														valueField : 'id',
@@ -529,6 +545,7 @@ Ext
 													},
 													{
 														xtype : 'combo',
+														selectOnFocus : true,
 														fieldLabel : 'Time Card SOW',
 														name : 'timecardSOW',
 														valueField : 'id',
@@ -544,6 +561,7 @@ Ext
 													},
 													{
 														xtype : 'combo',
+														selectOnFocus : true,
 														fieldLabel : 'Producers Week SOW',
 														name : 'producersWeekSOW',
 														valueField : 'id',
@@ -580,6 +598,7 @@ Ext
 																},
 																{
 																	xtype : 'combo',
+																	selectOnFocus : true,
 																	fieldLabel : 'Premium OT',
 																	name : 'premiumOT',
 																	valueField : 'id',
@@ -598,6 +617,7 @@ Ext
 													},
 													{
 														xtype : 'combo',
+														selectOnFocus : true,
 														fieldLabel : 'Billing Pool',
 														name : 'clientBillingPool',
 														valueField : 'id',
@@ -613,6 +633,7 @@ Ext
 													},
 													{
 														xtype : 'combo',
+														selectOnFocus : true,
 														fieldLabel : 'Product Line',
 														name : 'productLine',
 														allowBlank : false,
@@ -629,6 +650,7 @@ Ext
 													},
 													{
 														xtype : 'combo',
+														selectOnFocus : true,
 														fieldLabel : 'Wc Group',
 														name : 'wcGroup',
 														valueField : 'id',
@@ -644,6 +666,7 @@ Ext
 													},
 													{
 														xtype : 'combo',
+														selectOnFocus : true,
 														fieldLabel : 'Check Stub Detail',
 														name : 'checkSubDetail',
 														valueField : 'id',
@@ -689,6 +712,7 @@ Ext
 																},
 																{
 																	xtype : 'combo',
+																	selectOnFocus : true,
 																	fieldLabel : 'Credit Terms',
 																	allowBlank : false,
 																	name : 'creditTerm',
@@ -815,7 +839,7 @@ Ext
 							{
 								xtype : 'container',
 								layout : 'hbox',
-								padding : '5 5 0 0',
+								padding : '0 5 0 0',
 								items : [ {
 									xtype : 'displayfield',
 									fieldLabel : 'Last updated By'

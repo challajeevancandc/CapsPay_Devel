@@ -353,7 +353,7 @@ Ext.define('CapsPay.view.adminview.client.clients.ClientDetail', {
 		xtype : 'client-clientform',
 		region : 'south',
 		url : '',
-		flex : 1,
+		flex : 3,
 		split : true,
 		collapsible : true,
 		hideCollapseTool : true,
