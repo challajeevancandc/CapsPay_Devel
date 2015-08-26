@@ -9,7 +9,7 @@ Ext.define('CapsPay.view.adminview.rules.otrules.OTRulesForm', {
 	// extend:'Ext.form.Panel',
 	requires : [ 'CapsPay.view.common.CustomForm' ],
 	xtype : 'rules-otrulesform',
-	bodyPadding : '20 0 20 0',
+	bodyPadding : '5 0 5 0',
 	autoScroll : true,
 	isDuplicateBtn : true,
 	layout : {
@@ -238,7 +238,7 @@ Ext.define('CapsPay.view.adminview.rules.otrules.OTRulesForm', {
 				        	},
 				        	margin : '0 0 0 10',
 				        	defaults : {
-				        		labelWidth : 150
+				        		labelWidth : 140
 				        	},
 				        	items : [{
 				        		xtype : 'textfield',
@@ -580,7 +580,7 @@ Ext.define('CapsPay.view.adminview.rules.otrules.OTRulesForm', {
 {
 		xtype : 'container',
 		defaults : {
-			padding : '5 0 0 10'
+			padding : '0 0 0 10'
 		},
 		layout : {
 			type : 'column',
@@ -641,7 +641,7 @@ Ext.define('CapsPay.view.adminview.rules.otrules.OTRulesForm', {
 		}, {
 			columnWidth : .04,
 			xtype : 'label',
-			padding : '39 0 0 2',
+			padding : '42 0 0 5',
 			text : 'Gold after'
 		}, {
 			columnWidth : .05,
