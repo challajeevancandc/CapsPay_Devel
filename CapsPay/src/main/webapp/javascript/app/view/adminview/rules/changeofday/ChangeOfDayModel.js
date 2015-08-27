@@ -6,8 +6,7 @@
  */
 Ext.define('CapsPay.view.adminview.rules.changeofday.ChangeOfDayModel', {
 	extend : 'Ext.app.ViewModel',
-	requires : [ 'CapsPay.model.rules.ChangeOfDay',
-			'CapsPay.model.rules.ChangeOfDayDetail' ],
+	requires : [ 'CapsPay.model.rules.ChangeOfDay' ],
 	alias : 'viewmodel.rules-changeofday-viewmodel',
 	stores : {
 		/* ChangeOfDay store declaration */
