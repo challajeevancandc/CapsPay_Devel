@@ -3,40 +3,52 @@ Ext.define('CapsPay.model.rules.OTLongDayRule', {
 	fields : [
 			/* OTLongDayRule model for grid store */
 			{
-				name : 'id'
+				name : 'id',
+				type : 'int'
 			},
 			{
-				name : 'longDayName'
+				name : 'longDayName',
+				type : 'string'
 			},
 			{
-				name : 'description'
+				name : 'description',
+				type : 'string'
 			},
 			{
-				name : 'numberOfHours'
+				name : 'numberOfHours',
+				type : 'float'
 			},
 			{
-				name : 'penaltyStartHours'
+				name : 'penaltyStartHours',
+				type : 'float'
 			},
 			{
-				name : 'elapsedHours'
+				name : 'elapsedHours',
+				type : 'int'
 			},
 			{
-				name : 'includeTravel'
+				name : 'includeTravel',
+				type : 'int'
 			},
 			{
-				name : 'replaceHoursAfterPenalty'
+				name : 'replaceHoursAfterPenalty',
+				type : 'int'
 			},
 			{
-				name : 'isActive'
+				name : 'isActive',
+				type : 'int'
 			},
 			{
-				name : 'deleted'
+				name : 'deleted',
+				type : 'int'
 			},
 			{
-				name : 'updateCount'
+				name : 'updateCount',
+				type : 'int'
 			},
 			{
-				name : 'updateUser'
+				name : 'updateUser',
+				type : 'int'
 			},
 			{
 				name : 'updateDatetime',
@@ -52,40 +64,52 @@ Ext.define('CapsPay.model.rules.OTLongDayRule', {
 
 			/* OTLongDayRule details rules model */
 			{
-				name : 'effectiveDate'
+				name : 'effectiveDate',
+				type : 'date'
 			},
 			{
-				name : 'bandNum'
+				name : 'bandNum',
+				type : 'int'
 			},
 			{
-				name : 'intervals'
+				name : 'intervals',
+				type : 'int'
 			},
 			{
-				name : 'lengthMins'
+				name : 'lengthMins',
+				type : 'int'
 			},
 			{
-				name : 'day5Type'
+				name : 'day5Type',
+				type : 'string'
 			},
 			{
-				name : 'day5Penalty'
+				name : 'day5Penalty',
+				type : 'string'
 			},
 			{
-				name : 'day6Type'
+				name : 'day6Type',
+				type : 'string'
 			},
 			{
-				name : 'day6Penalty'
+				name : 'day6Penalty',
+				type : 'string'
 			},
 			{
-				name : 'day7Type'
+				name : 'day7Type',
+				type : 'string'
 			},
 			{
-				name : 'day7Penalty'
+				name : 'day7Penalty',
+				type : 'string'
 			},
 			{
-				name : 'holType'
+				name : 'holType',
+				type : 'string'
 			},
 			{
-				name : 'holPenalty'
+				name : 'holPenalty',
+				type : 'string'
 			}
 			]
 

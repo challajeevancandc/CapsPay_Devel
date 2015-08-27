@@ -3,25 +3,32 @@ Ext.define('CapsPay.model.rules.MPRules', {
 	fields : [
 			/* ot rules model for grid store */
 			{
-				name : 'id'
+				name : 'id',
+				type : 'int'
 			},
 			{
-				name : 'mpRuleNum'
+				name : 'mpRuleNum',
+				type : 'int'
 			},
 			{
-				name : 'mpName'
+				name : 'mpName',
+				type : 'string'
 			},
 			{
-				name : 'description'
+				name : 'description',
+				type : 'string'
 			},
 			{
-				name : 'deleted'
+				name : 'deleted',
+				type : 'int'
 			},
 			{
-				name : 'updateCount'
+				name : 'updateCount',
+				type : 'int'
 			},
 			{
-				name : 'updateUser'
+				name : 'updateUser',
+				type : 'int'
 			},
 			{
 				name : 'updateDatetime',
@@ -35,177 +42,239 @@ Ext.define('CapsPay.model.rules.MPRules', {
 			
 			/* MP rules details model */
 			{
-				name : 'effectiveDate'
+				name : 'effectiveDate',
+				type : 'date',
+				convert : function(v, record) {
+					return Ext.util.Format.date(new Date(
+							record.data.effectiveDate), Helper
+							.getDefaultDateFormat());
+				}
 			},
 			{
-				name : 'mealLenMin'
+				name : 'mealLenMin',
+				type : 'float'
 			},
 			{
-				name : 'mealLenMax'
+				name : 'mealLenMax',
+				type : 'float'
 			},
 			{
-				name : 'only1MealWithinCode'
+				name : 'only1MealWithinCode',
+				type : 'string'
 			},
 			{
-				name : 'only1MealWithinAmt'
+				name : 'only1MealWithinAmt',
+				type : 'float'
 			},
 			{
-				name : 'maxMealsWithPenalty'
+				name : 'maxMealsWithPenalty',
+				type : 'int'
 			},
 			{
-				name : 'lastMealMinHrsCode'
+				name : 'lastMealMinHrsCode',
+				type : 'string'
 			},
 			{
-				name : 'lastMealMinHrsAmt'
+				name : 'lastMealMinHrsAmt',
+				type : 'float'
 			},
 			{
-				name : 'lastMealTotalWorkMin'
+				name : 'lastMealTotalWorkMin',
+				type : 'float'
 			},
 			{
-				name : 'gracePeriod'
+				name : 'gracePeriod',
+				type : 'int'
 			},
 			{
-				name : 'gracePeriod2Diff'
+				name : 'gracePeriod2Diff',
+				type : 'int'
 			},
 			{
-				name : 'gracePeriod2'
+				name : 'gracePeriod2',
+				type : 'int'
 			},
 			{
-				name : 'wrapGracePeriod'
+				name : 'wrapGracePeriod',
+				type : 'int'
 			},
 			{
-				name : 'intervalMins'
+				name : 'intervalMins',
+				type : 'int'
 			},
 			{
-				name : 'intervalMins2'
+				name : 'intervalMins2',
+				type : 'int'
 			},
 			{
-				name : 'meal2SameAsMeal1'
+				name : 'meal2SameAsMeal1',
+				type : 'int'
 			},
 			{
-				name : 'allowFrenchHours'
+				name : 'allowFrenchHours',
+				type : 'int'
 			},
 			{
-				name : 'lastMealWalkingAllowed'
+				name : 'lastMealWalkingAllowed',
+				type : 'int'
 			},
 			{
-				name : 'lastMealWalkingGracePeriod'
+				name : 'lastMealWalkingGracePeriod',
+				type : 'float'
 			},
 			{
-				name : 'payLastMealTimeCode'
+				name : 'payLastMealTimeCode',
+				type : 'string'
 			},
 			{
-				name : 'mealsNd'
+				name : 'mealsNd',
+				type : 'int'
 			},
 			{
-				name : 'mealNdInGoldTime'
+				name : 'mealNdInGoldTime',
+				type : 'int'
 			},
 			{
-				name : 'subtractMealInGoldTime'
+				name : 'subtractMealInGoldTime',
+				type : 'int'
 			},
 			{
-				name : 'mpBuyoutAmt'
+				name : 'mpBuyoutAmt',
+				type : 'float'
 			},
 			{
-				name : 'penaltyTimeMin'
+				name : 'penaltyTimeMin',
+				type : 'float'
 			},
 			{
-				name : 'penaltyTimeMax'
+				name : 'penaltyTimeMax',
+				type : 'float'
 			},
 			{
-				name : 'penaltyIncrementMins'
+				name : 'penaltyIncrementMins',
+				type : 'int'
 			},
 			{
-				name : 'penaltyMeal1Rate'
+				name : 'penaltyMeal1Rate',
+				type : 'float'
 			},
 			{
-				name : 'penaltyMeal1Code'
+				name : 'penaltyMeal1Code',
+				type : 'string'
 			},
 			{
-				name : 'ndbCutoffInterval'
+				name : 'ndbCutoffInterval',
+				type : 'float'
 			},
 			{
-				name : 'portalToPortal'
+				name : 'portalToPortal',
+				type : 'int'
 			},
 			{
-				name : 'inclTravelAM'
+				name : 'inclTravelAM',
+				type : 'int'
 			},
 			{
-				name : 'inclTravelPM'
+				name : 'inclTravelPM',
+				type : 'int'
 			},
 			{
-				name : 'inclMkupAM'
+				name : 'inclMkupAM',
+				type : 'int'
 			},
 			{
-				name : 'inclMkupPM'
+				name : 'inclMkupPM',
+				type : 'int'
 			},
 			
 			/* Meal penalty meal model */
 			{
-				name : 'mealNumber'
+				name : 'mealNumber',
+				type : 'int'
 			},
 			{
-				name : 'mealIntervals'
+				name : 'mealIntervals',
+				type : 'int'
 			},
 			{
-				name : 'mealInterval1Code'
+				name : 'mealInterval1Code',
+				type : 'string'
 			},
 			{
-				name : 'mealInterval1Amt'
+				name : 'mealInterval1Amt',
+				type : 'float'
 			},
 			{
-				name : 'mealInterval1PayHour'
+				name : 'mealInterval1PayHour',
+				type : 'int'
 			},
 			{
-				name : 'mealInterval2Code'
+				name : 'mealInterval2Code',
+				type : 'string'
 			},
 			{
-				name : 'mealInterval2Amt'
+				name : 'mealInterval2Amt',
+				type : 'float'
 			},
 			{
-				name : 'mealInterval2PayHour'
+				name : 'mealInterval2PayHour',
+				type : 'int'
 			},
 			{
-				name : 'mealInterval3Code'
+				name : 'mealInterval3Code',
+				type : 'string'
 			},
 			{
-				name : 'mealInterval3Amt'
+				name : 'mealInterval3Amt',
+				type : 'float'
 			},
 			{
-				name : 'mealInterval3PayHour'
+				name : 'mealInterval3PayHour',
+				type : 'int'
 			},
 			{
-				name : 'mealInterval4Code'
+				name : 'mealInterval4Code',
+				type : 'string'
 			},
 			{
-				name : 'mealInterval4Amt'
+				name : 'mealInterval4Amt',
+				type : 'float'
 			},
 			{
-				name : 'mealInterval4PayHour'
+				name : 'mealInterval4PayHour',
+				type : 'int'
 			},
 			{
-				name : 'mealInterval5Code'
+				name : 'mealInterval5Code',
+				type : 'string'
 			},
 			{
-				name : 'mealInterval5Amt'
+				name : 'mealInterval5Amt',
+				type : 'float'
 			},
 			{
-				name : 'mealInterval5PayHour'
+				name : 'mealInterval5PayHour',
+				type : 'int'
 			},
 			{
-				name : 'mealIntervalXMax'
+				name : 'mealIntervalXMax',
+				type : 'int'
 			},
 			{
-				name : 'mealElapsedMin'
+				name : 'mealElapsedMin',
+				type : 'float'
 			},
 			{
-				name : 'mealElapsedMax'
+				name : 'mealElapsedMax',
+				type : 'float'
 			},
 			{
-				name : 'mealLateFlat'
+				name : 'mealLateFlat',
+				type : 'float'
 			},
 			{
-				name : 'mealMissedFlat'
+				name : 'mealMissedFlat',
+				type : 'float'
 			}		
 	
 	]

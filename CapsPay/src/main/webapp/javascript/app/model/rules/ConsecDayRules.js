@@ -3,46 +3,60 @@ Ext.define('CapsPay.model.rules.ConsecDayRules', {
 	fields : [
 			/* consec day rule model for grid store */
 			{
-				name : 'id'
+				name : 'id',
+				type : 'int'
 			},
 			{
-				name : 'ruleName'
+				name : 'ruleName',
+				type : 'string'
 			},
 			{
-				name : 'description'
+				name : 'description',
+				type : 'string'
 			},
 			{
-				name : 'any2IdleDaysBreakWk'
+				name : 'any2IdleDaysBreakWk',
+				type : 'int'
 			},
 			{
-				name : 'mustWorkBefore'
+				name : 'mustWorkBefore',
+				type : 'int'
 			},
 			{
-				name : 'mustWorkAfter'
+				name : 'mustWorkAfter',
+				type : 'int'
 			},
 			{
-				name : 'idleBeforeAfterOK'
+				name : 'idleBeforeAfterOK',
+				type : 'int'
 			},
 			{
-				name : 'mustBeDay15'
+				name : 'mustBeDay15',
+				type : 'int'
 			},
 			{
-				name : 'roundingMins'
+				name : 'roundingMins',
+				type : 'int'
 			},
 			{
-				name : 'isWork'
+				name : 'isWork',
+				type : 'int'
 			},
 			{
-				name : 'isActive'
+				name : 'isActive',
+				type : 'int'
 			},
 			{
-				name : 'deleted'
+				name : 'deleted',
+				type : 'int'
 			},
 			{
-				name : 'updateCount'
+				name : 'updateCount',
+				type : 'int'
 			},
 			{
-				name : 'updateUser'
+				name : 'updateUser',
+				type : 'int'
 			},
 			{
 				name : 'updateDatetime',
@@ -57,43 +71,56 @@ Ext.define('CapsPay.model.rules.ConsecDayRules', {
 			
 			/* consec day rules details model for grid store */
 			{
-				name:'dayType'
+				name:'dayType',
+				type : 'int'
 			},
 			{
-				name:'countsToConsec'
+				name:'countsToConsec',
+				type : 'int'
 			},
 			{
-				name:'countsToWorkweek'
+				name:'countsToWorkweek',
+				type : 'int'
 			},
 			{
-				name:'countsTo2ConsecIdle'
+				name:'countsTo2ConsecIdle',
+				type : 'int'
 			},
 			{
-				name:'includeInWklyOtTotal'
+				name:'includeInWklyOtTotal',
+				type : 'int'
 			},
 			{
-				name:'includeDayInWklyGuar'
+				name:'includeDayInWklyGuar',
+				type : 'int'
 			},
 			{
-				name:'payCode'
+				name:'payCode',
+				type : 'string'
 			},
 			{
-				name:'payRateSrc'
+				name:'payRateSrc',
+				type : 'string'
 			},
 			{
-				name:'idconsecDayPayBand'
+				name:'idconsecDayPayBand',
+				type : 'int'
 			},
 			{
-				name:'payHours'
+				name:'payHours',
+				type : 'float'
 			},
 			{
-				name:'otPremium'
+				name:'otPremium',
+				type : 'float'
 			},
 			{
-				name:'pensionCode'
+				name:'pensionCode',
+				type : 'string'
 			},
 			{
-				name:'pensionHours'
+				name:'pensionHours',
+				type : 'float'
 			},
 			{
 				name:'effectiveDate',

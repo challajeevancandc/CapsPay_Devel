@@ -3,28 +3,36 @@ Ext.define('CapsPay.model.rules.OTRules', {
 	fields : [
 			/* ot rules model for grid store */
 			{
-				name : 'id'
+				name : 'id',
+				type : 'int'
 			},
 			{
-				name : 'ruleName'
+				name : 'ruleName',
+				type : 'string'
 			},
 			{
-				name : 'description'
+				name : 'description',
+				type : 'string'
 			},
 			{
-				name : 'isStandardRule'
+				name : 'isStandardRule',
+				type : 'int'
 			},
 			{
-				name : 'isActive'
+				name : 'isActive',
+				type : 'int'
 			},
 			{
-				name : 'deleted'
+				name : 'deleted',
+				type : 'int'
 			},
 			{
-				name : 'updateCount'
+				name : 'updateCount',
+				type : 'int'
 			},
 			{
-				name : 'updateUser'
+				name : 'updateUser',
+				type : 'int'
 			},
 			{
 				name : 'updateDatetime',
@@ -38,133 +46,180 @@ Ext.define('CapsPay.model.rules.OTRules', {
 
 			/* ot rules header model */
 			{
-				name : 'idRuleLongDay'
+				name : 'idRuleLongDay',
+				type : 'int'
 			},
 			{
-				name : 'effectiveDate'
+				name : 'effectiveDate',
+				type : 'date',
+				convert : function(v, record) {
+					return Ext.util.Format.date(new Date(
+							record.data.effectiveDate), Helper
+							.getDefaultDateFormat());
+				}
 			},
 			{
-				name : 'wkTot1x'
+				name : 'wkTot1x',
+				type : 'float'
 			},
 			{
-				name : 'wkTotCalcMethod'
+				name : 'wkTotCalcMethod',
+				type : 'string'
 			},
 			{
-				name : 'ruleCalcMethod'
+				name : 'ruleCalcMethod',
+				type : 'string'
 			},
 			{
-				name : 'otCalcElapsed'
+				name : 'otCalcElapsed',
+				type : 'int'
 			},
 			{
-				name : 'goldCalcElapsed'
+				name : 'goldCalcElapsed',
+				type : 'int'
 			},
 			{
-				name : 'wkTotDaysToCount'
+				name : 'wkTotDaysToCount',
+				type : 'string'
 			},
 			{
-				name : 'wkTotIncludeTravel'
+				name : 'wkTotIncludeTravel',
+				type : 'int'
 			},
 			{
-				name : 'dailyUnpaidTravel'
+				name : 'dailyUnpaidTravel',
+				type : 'float'
 			},
 			{
-				name : 'default100X'
+				name : 'default100X',
+				type : 'float'
 			},
 			{
-				name : 'default150X'
+				name : 'default150X',
+				type : 'float'
 			},
 			{
-				name : 'default200X'
+				name : 'default200X',
+				type : 'float'
 			},
 //			{
-//				name : 'prevWkConsecDays'
+//				name : 'prevWkConsecDays',
+//				type : 'int'
 //			},
 //			{
-//				name : 'sundayIsDay7'
+//				name : 'sundayIsDay7',
+//				type : 'int'
 //			},
 			
 			
 			/* ot rules details model */
 			{
-				name : 'dayCode'
+				name : 'dayCode',
+				type : 'string'
 			},
 			{
-				name : 'r1100x'
+				name : 'r1100x',
+				type : 'float'
 			},
 			{
-				name : 'r2150x'
+				name : 'r2150x',
+				type : 'float'
 			},
 			{
-				name : 'r3200x'
+				name : 'r3200x',
+				type : 'float'
 			},
 			{
-				name : 'r4Mult'
+				name : 'r4Mult',
+				type : 'int'
 			},
 			{
-				name : 'r4Hours'
+				name : 'r4Hours',
+				type : 'float'
 			},
 			{
-				name : 'r5Mult'
+				name : 'r5Mult',
+				type : 'int'
 			},
 			{
-				name : 'r5Hours'
+				name : 'r5Hours',
+				type : 'float'
 			},
 			{
-				name : 'r6Mult'
+				name : 'r6Mult',
+				type : 'int'
 			},
 			{
-				name : 'r6Hours'
+				name : 'r6Hours',
+				type : 'float'
 			},
 			{
-				name : 'r7Mult'
+				name : 'r7Mult',
+				type : 'int'
 			},
 			{
-				name : 'r7Hours'
+				name : 'r7Hours',
+				type : 'float'
 			},
 			{
-				name : 'r8Mult'
+				name : 'r8Mult',
+				type : 'int'
 			},
 			{
-				name : 'r8Hours'
+				name : 'r8Hours',
+				type : 'float'
 			},
 			{
-				name : 'goldTimeAfter'
+				name : 'goldTimeAfter',
+				type : 'float'
 			},
 			{
-				name : 'goldTimeRound1stHour'
+				name : 'goldTimeRound1stHour',
+				type : 'int'
 			},
 //			{
-//				name : 'gold_time_meal_ded_ind'
+//				name : 'gold_time_meal_ded_ind',
+//				type : 'string'
 //			},
 			{
-				name : 'applyOTCeiling'
+				name : 'applyOTCeiling',
+				type : 'int'
 			},
 			{
-				name : 'midnightChangeIn'
+				name : 'midnightChangeIn',
+				type : 'int'
 			},
 			{
-				name : 'midnightChangeOut'
+				name : 'midnightChangeOut',
+				type : 'int'
 			},
 			{
-				name : 'pastMidnightPercent'
+				name : 'pastMidnightPercent',
+				type : 'float'
 			},
 			{
-				name : 'travelMinMult'
+				name : 'travelMinMult',
+				type : 'int'
 			},
 			{
-				name : 'travelMaxMult'
+				name : 'travelMaxMult',
+				type : 'int'
 			},
 			{
-				name : 'travelIncludedInMinCall'
+				name : 'travelIncludedInMinCall',
+				type : 'int'
 			},
 			{
-				name : 'otPremium'
+				name : 'otPremium',
+				type : 'float'
 			},
 			{
-				name : 'travelOutsideMcCountsToGold'
+				name : 'travelOutsideMcCountsToGold',
+				type : 'int'
 			},
 			{
-				name : 'shortWeekProrationPercent'
+				name : 'shortWeekProrationPercent',
+				type : 'float'
 			}
 			
 	

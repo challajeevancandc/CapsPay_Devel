@@ -3,73 +3,96 @@ Ext.define('CapsPay.model.rules.OTRuleAssignment', {
 	fields : [
 			/* OTRuleAssignment model for grid store */
 			{
-				name : 'id'
+				name : 'id',
+				type : 'int'
 			},
 			{
-				name : 'idcontract'
+				name : 'idcontract',
+				type : 'int'
 			},
 			{
-				name : 'idunioncontract'
+				name : 'idunioncontract',
+				type : 'int'
 			},
 			{
-				name : 'idschedule'
+				name : 'idschedule',
+				type : 'int'
 			},
 			{
-				name : 'idscheduleoccupation'
+				name : 'idscheduleoccupation',
+				type : 'int'
 			},
 			{
-				name : 'idUnionjurisdiction'
+				name : 'idUnionjurisdiction',
+				type : 'int'
 			},
 			{
-				name : 'contractType'
+				name : 'contractType',
+				type : 'string'
 			},
 			{
-				name : 'holidayCode'
+				name : 'holidayCode',
+				type : 'string'
 			},
 			{
-				name : 'workZone'
+				name : 'workZone',
+				type : 'string'
 			},
 			{
-				name : 'workState'
+				name : 'workState',
+				type : 'string'
 			},
 			{
-				name : 'prod'
+				name : 'prod',
+				type : 'string'
 			},
 			{
-				name : 'budget'
+				name : 'budget',
+				type : 'string'
 			},
 			{
-				name : 'projectCategory'
+				name : 'projectCategory',
+				type : 'string'
 			},
 			{
-				name : 'projectSpecialRule'
+				name : 'projectSpecialRule',
+				type : 'string'
 			},
 			{
-				name : 'numberOfDaysWorked'
+				name : 'numberOfDaysWorked',
+				type : 'int'
 			},
 			{
-				name : 'dayNumber'
+				name : 'dayNumber',
+				type : 'string'
 			},
 			{
-				name : 'dayOfWeek'
+				name : 'dayOfWeek',
+				type : 'string'
 			},
 			{
-				name : 'dayType'
+				name : 'dayType',
+				type : 'string'
 			},
 			{
-				name : 'workStatusDesc'
+				name : 'workStatusDesc',
+				type : 'string'
 			},
 			{
-				name : 'idhgRule'
+				name : 'idhgRule',
+				type : 'int'
 			},
 			{
-				name : 'deleted'
+				name : 'deleted',
+				type : 'int'
 			},
 			{
-				name : 'updateCount'
+				name : 'updateCount',
+				type : 'int'
 			},
 			{
-				name : 'updateUser'
+				name : 'updateUser',
+				type : 'int'
 			},
 			{
 				name : 'updateDatetime',

@@ -3,25 +3,32 @@ Ext.define('CapsPay.model.rules.ConsecDayPayBand', {
 	fields : [
 			/* consec day pay band model for grid store */
 			{
-				name : 'id'
+				name : 'id',
+				type : 'int'
 			},
 			{
-				name : 'payBandName'
+				name : 'payBandName',
+				type : 'string'
 			},
 			{
-				name : 'description'
+				name : 'description',
+				type : 'string'
 			},
 			{
-				name : 'isActive'
+				name : 'isActive',
+				type : 'int'
 			},
 			{
-				name : 'deleted'
+				name : 'deleted',
+				type : 'int'
 			},
 			{
-				name : 'updateCount'
+				name : 'updateCount',
+				type : 'int'
 			},
 			{
-				name : 'updateUser'
+				name : 'updateUser',
+				type : 'int'
 			},
 			{
 				name : 'updateDatetime',
@@ -36,31 +43,40 @@ Ext.define('CapsPay.model.rules.ConsecDayPayBand', {
 			
 			/* consec day pay band details model for grid store */
 			{
-				name:'bandNum'
+				name:'bandNum',
+				type : 'int'
 			},
 			{
-				name:'bandRepeatCount'
+				name:'bandRepeatCount',
+				type : 'int'
 			},
 			{
-				name:'elapsedHrs'
+				name:'elapsedHrs',
+				type : 'float'
 			},
 			{
-				name:'payCode'
+				name:'payCode',
+				type : 'string'
 			},
 			{
-				name:'payRateSrc'
+				name:'payRateSrc',
+				type : 'string'
 			},
 			{
-				name:'payHours'
+				name:'payHours',
+				type : 'float'
 			},
 			{
-				name:'pensionCode'
+				name:'pensionCode',
+				type : 'string'
 			},
 			{
-				name:'pensionHours'
+				name:'pensionHours',
+				type : 'float'
 			},
 			{
-				name:'idconsecDayPayBand'
+				name:'idconsecDayPayBand',
+				type : 'int'
 			},
 			{
 				name:'effectiveDate',
