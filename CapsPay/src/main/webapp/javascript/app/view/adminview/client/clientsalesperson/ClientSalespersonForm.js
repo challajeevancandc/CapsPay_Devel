@@ -8,7 +8,7 @@ Ext.define('CapsPay.view.adminview.client.clientsalesperson.ClientSalespersonFor
 	extend : 'CapsPay.view.common.CustomForm',
 	requires : [ 'CapsPay.view.common.CustomForm' ],
 	xtype : 'client-clientsalespersonform',
-	bodyPadding : '20 10 20 10',
+	bodyPadding : '5 10 5 10',
 	autoScroll : true,
 	layout : {
 		type : 'anchor',

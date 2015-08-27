@@ -9,7 +9,7 @@ Ext.define('CapsPay.view.adminview.client.clienttruckloadingdates.ClientTruckLoa
 					extend : 'CapsPay.view.common.CustomForm',
 					requires : [ 'CapsPay.view.common.CustomForm' ],
 					xtype : 'client-clienttruckloadingdateForm',
-					bodyPadding : '20 10 20 10',
+					bodyPadding : '5 10 5 10',
 					autoScroll : true,
 					layout : {
 						type : 'anchor',
@@ -42,7 +42,7 @@ Ext.define('CapsPay.view.adminview.client.clienttruckloadingdates.ClientTruckLoa
 					{
 						xtype : 'datefield',
 						fieldLabel : 'Truck Load Date',
-						maxWidth : 210,
+						maxWidth : 230,
 						allowBlank : false,
 						forceSelection : true,
 						format : Helper.getDefaultDateFormat(),

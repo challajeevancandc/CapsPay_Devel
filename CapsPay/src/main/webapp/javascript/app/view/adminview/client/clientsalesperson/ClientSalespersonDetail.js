@@ -98,6 +98,7 @@ Ext.define('CapsPay.view.adminview.client.clientsalesperson.ClientSalespersonDet
 						url : '',
 						region : 'south',
 						flex : 1,
+						maxHeight : 250,
 						split : true,
 						collapsible : true,
 						hideCollapseTool : true,

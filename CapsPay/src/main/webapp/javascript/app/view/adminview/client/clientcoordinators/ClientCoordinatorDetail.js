@@ -74,6 +74,7 @@ Ext.define('CapsPay.view.adminview.client.clientcoordinators.ClientCoordinatorDe
 						url : '',
 						region : 'south',
 						flex : 1,
+						maxHeight : 120,
 						split : true,
 						collapsible : true,
 						hideCollapseTool : true,

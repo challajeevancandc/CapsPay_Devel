@@ -161,6 +161,7 @@ Ext.define('CapsPay.view.adminview.client.clientbillingcontact.ClientBillingCont
 						url : '',
 						region : 'south',
 						flex : 2,
+						maxHeight : 510,
 						split : true,
 						collapsible : true,
 						hideCollapseTool : true,

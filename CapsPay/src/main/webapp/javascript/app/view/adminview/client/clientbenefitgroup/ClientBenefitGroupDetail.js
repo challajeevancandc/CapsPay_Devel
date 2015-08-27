@@ -72,6 +72,7 @@ Ext.define('CapsPay.view.adminview.client.clientbenefitgroup.ClientBenefitGroupD
 						url : '',
 						region : 'south',
 						flex : 1,
+						maxHeight : 150,
 						split : true,
 						collapsible : true,
 						hideCollapseTool : true,

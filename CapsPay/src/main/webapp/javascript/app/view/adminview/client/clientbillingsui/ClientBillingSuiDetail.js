@@ -115,6 +115,7 @@ Ext.define('CapsPay.view.adminview.client.clientbillingsui.ClientBillingSuiDetai
 		url : 'clientBillingSuiController/saveOrUpdateClientBillingSui',
 		region : 'south',
 		flex : 1,
+		maxHeight : 190,
 		split : true,
 		collapsible : true,
 		hideCollapseTool : true,

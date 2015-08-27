@@ -97,6 +97,7 @@ Ext.define('CapsPay.view.adminview.client.clienttruckloadingdates.ClientTruckLoa
 		url : '',
 		region : 'south',
 		flex : 1,
+		maxHeight : 120,
 		split : true,
 		collapsible : true,
 		hideCollapseTool : true,

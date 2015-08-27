@@ -85,6 +85,7 @@ Ext.define('CapsPay.view.adminview.client.clientprodjobnumber.ClientProdJobNumbe
 						url : '',
 						region : 'south',
 						flex : 1,
+						maxHeight : 150,
 						split : true,
 						collapsible : true,
 						hideCollapseTool : true,
