@@ -8,10 +8,20 @@ Ext.define('CapsPay.model.client.ClientTruckLoadingDate', {
 	extend : 'Ext.data.Model',
 	fields : [
 			{
-				name : 'id'
+				name : 'id',
+				type : 'int'
 			},
 			{
-				name : 'loadDate'
+				name : 'idClient',
+				type : 'int'
+			},
+			{
+				name : 'loadDate',
+				type : 'date'
+			},
+			{
+				name : 'deleted',
+				type : 'int'
 			},
 			{
 				name : 'updateDatetime',
@@ -22,8 +32,10 @@ Ext.define('CapsPay.model.client.ClientTruckLoadingDate', {
 							.getDefaultDateTimeFormat());
 				}
 			}, {
-				name : 'updateCount'
+				name : 'updateCount',
+				type : 'int'
 			}, {
-				name : 'updateUser'
+				name : 'updateUser',
+				type : 'int'
 			} ]
 });

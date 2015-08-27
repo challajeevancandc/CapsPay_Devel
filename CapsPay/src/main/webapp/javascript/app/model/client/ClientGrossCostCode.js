@@ -8,73 +8,96 @@ Ext.define('CapsPay.model.client.ClientGrossCostCode', {
 	extend : 'Ext.data.Model',
 	fields : [
 			{
-				name : 'id'
+				name : 'id',
+				type : 'int'
 			},
 			{
-				name : 'idContract'
+				name : 'idContract',
+				type : 'int'
 			},
 			{
-				name : 'idUnionContract'
+				name : 'idUnionContract',
+				type : 'int'
 			},
 			{
-				name : 'idSchedule'
+				name : 'idSchedule',
+				type : 'int'
 			},
 			{
-				name : 'idScheduleOccupation'
+				name : 'idScheduleOccupation',
+				type : 'int'
 			},
 			{
-				name : 'htgPayCode'
+				name : 'htgPayCode',
+				type : 'string'
 			},
 			{
-				name : 'mult'
+				name : 'mult',
+				type : 'int'
 			},
 			{
-				name : 'contractName'
+				name : 'contractName',
+				type : 'string'
 			},
 			{
-				name : 'unionId'
+				name : 'unionId',
+				type : 'int'
 			},
 			{
-				name : 'schedule'
+				name : 'schedule',
+				type : 'string'
 			},
 			{
-				name : 'occCode'
+				name : 'occCode',
+				type : 'string'
 			},
 			{
-				name : 'dayNumber'
+				name : 'dayNumber',
+				type : 'string'
 			},
 			{
-				name : 'dayOfWeek'
+				name : 'dayOfWeek',
+				type : 'string'
 			},
 			{
-				name : 'tk1Val'
+				name : 'tk1Val',
+				type : 'string'
 			},
 			{
-				name : 'tk2Val'
+				name : 'tk2Val',
+				type : 'string'
 			},
 			{
-				name : 'tk3Val'
+				name : 'tk3Val',
+				type : 'string'
 			},
 			{
-				name : 'tk4Val'
+				name : 'tk4Val',
+				type : 'string'
 			},
 			{
-				name : 'tk6Val'
+				name : 'tk6Val',
+				type : 'string'
 			},
 			{
-				name : 'tk7Val'
+				name : 'tk7Val',
+				type : 'string'
 			},
 			{
-				name : 'tk8Val'
+				name : 'tk8Val',
+				type : 'string'
 			},
 			{
-				name : 'tk9Val'
+				name : 'tk9Val',
+				type : 'string'
 			},
 			{
-				name : 'tk10Val'
+				name : 'tk10Val',
+				type : 'string'
 			},
 			{
-				name : 'sortOrder'
+				name : 'deleted',
+				type : 'int'
 			},
 			{
 				name : 'updateDatetime',
@@ -85,8 +108,10 @@ Ext.define('CapsPay.model.client.ClientGrossCostCode', {
 							.getDefaultDateTimeFormat());
 				}
 			}, {
-				name : 'updateCount'
+				name : 'updateCount',
+				type : 'int'
 			}, {
-				name : 'updateUser'
+				name : 'updateUser',
+				type : 'int'
 			} ]
 });

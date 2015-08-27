@@ -8,22 +8,32 @@ Ext.define('CapsPay.model.client.ClientOtPremiumMultiplier', {
 	extend : 'Ext.data.Model',
 	fields : [
 			{
-				name : 'id'
+				name : 'id',
+				type : 'int'
 			},
 			{
-				name : 'idClient'
+				name : 'idClient',
+				type : 'int'
 			},
 			{
-				name : 'otPremiumBasedOn'
+				name : 'otPremiumBasedOn',
+				type : 'int'
 			},
 			{
-				name : 'htgMult'
+				name : 'htgMult',
+				type : 'int'
 			},
 			{
-				name : 'otPremiumMult'
+				name : 'otPremiumMult',
+				type : 'int'
 			},
 			{
-				name : 'otPremiumMultDecimal'
+				name : 'otPremiumMultDecimal',
+				type : 'float'
+			},
+			{
+				name : 'deleted',
+				type : 'int'
 			},
 			{
 				name : 'updateDatetime',
@@ -34,8 +44,10 @@ Ext.define('CapsPay.model.client.ClientOtPremiumMultiplier', {
 							.getDefaultDateTimeFormat());
 				}
 			}, {
-				name : 'updateCount'
+				name : 'updateCount',
+				type : 'int'
 			}, {
-				name : 'updateUser'
+				name : 'updateUser',
+				type : 'int'
 			} ]
 });

@@ -8,61 +8,84 @@ Ext.define('CapsPay.model.client.ClientBillingContact', {
 	extend : 'Ext.data.Model',
 	fields : [
 			{
-				name : 'id'
+				name : 'id',
+				type : 'int'
 			},
 			{
-				name : 'type'
+				name : 'type',
+				type : 'string'
 			},
 			{
-				name : 'idClient'
+				name : 'idClient',
+				type : 'int'
 			},
 			{
-				name : 'clientName'
+				name : 'clientName',
+				type : 'string'
 			},
 			{
-				name : 'amCustomerNum'
+				name : 'amCustomerNum',
+				type : 'string'
 			},
 			{
-				name : 'contactDear'
+				name : 'contactDear',
+				type : 'string'
 			},
 			{
-				name : 'contactFirst'
+				name : 'contactFirst',
+				type : 'string'
 			},
 			{
-				name : 'contactLast'
+				name : 'contactLast',
+				type : 'string'
 			},
 			{
-				name : 'address1'
+				name : 'address1',
+				type : 'string'
 			},
 			{
-				name : 'address2'
+				name : 'address2',
+				type : 'string'
 			},
 			{
-				name : 'addressType'
+				name : 'addressType',
+				type : 'string'
 			},
 			{
-				name : 'city'
+				name : 'city',
+				type : 'string'
 			},
 			{
-				name : 'state'
+				name : 'state',
+				type : 'string'
 			},
 			{
-				name : 'zip'
+				name : 'zip',
+				type : 'string'
 			},
 			{
-				name : 'iso'
+				name : 'iso',
+				type : 'string'
 			},
 			{
-				name : 'phone1'
+				name : 'phone1',
+				type : 'string'
 			},
 			{
-				name : 'phone2'
+				name : 'phone2',
+				type : 'string'
 			},
 			{
-				name : 'fax'
+				name : 'fax',
+				type : 'string'
 			},
 			{
-				name : 'email'
+				name : 'email',
+				type : 'string'
+			},
+			{
+				name : 'deleted',
+				type : 'int'
 			},
 			{
 				name : 'updateDatetime',
@@ -73,8 +96,10 @@ Ext.define('CapsPay.model.client.ClientBillingContact', {
 							.getDefaultDateTimeFormat());
 				}
 			}, {
-				name : 'updateCount'
+				name : 'updateCount',
+				type : 'int'
 			}, {
-				name : 'updateUser'
+				name : 'updateUser',
+				type : 'int'
 			} ]
 });

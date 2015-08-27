@@ -8,19 +8,28 @@ Ext.define('CapsPay.model.client.ClientCoordinator', {
 	extend : 'Ext.data.Model',
 	fields : [
 			{
-				name : 'id'
+				name : 'id',
+				type : 'int'
 			},
 			{
-				name : 'coordinatorName'
+				name : 'coordinatorName',
+				type : 'string'
 			},
 			{
-				name : 'userId'
+				name : 'userId',
+				type : 'int'
 			},
 			{
-				name : 'clientId'
+				name : 'idClient',
+				type : 'int'
 			},
 			{
-				name : 'clientName'
+				name : 'clientName',
+				type : 'string'
+			},
+			{
+				name : 'deleted',
+				type : 'int'
 			},
 			{
 				name : 'updateDatetime',
@@ -31,8 +40,10 @@ Ext.define('CapsPay.model.client.ClientCoordinator', {
 							.getDefaultDateTimeFormat());
 				}
 			}, {
-				name : 'updateCount'
+				name : 'updateCount',
+				type : 'int'
 			}, {
-				name : 'updateUser'
+				name : 'updateUser',
+				type : 'int'
 			} ]
 });

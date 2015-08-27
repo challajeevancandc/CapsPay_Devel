@@ -8,73 +8,100 @@ Ext.define('CapsPay.model.client.ClientFee', {
 	extend : 'Ext.data.Model',
 	fields : [
 			{
-				name : 'id'
+				name : 'id',
+				type : 'int'
 			},
 			{
-				name : 'feeType'
+				name : 'feeType',
+				type : 'string'
 			},
 			{
-				name : 'description'
+				name : 'description',
+				type : 'string'
 			},
 			{
-				name : 'costCode'
+				name : 'costCode',
+				type : 'string'
 			},
 			{
-				name : 'rate'
+				name : 'rate',
+				type : 'float'
 			},
 			{
-				name : 'isDefault'
+				name : 'isDefault',
+				type : 'int'
 			},
 			{
-				name : 'createDatetime'
+				name : 'createDatetime',
+				type : 'date'
 			},
 			{
-				name : 'idClientFee'
+				name : 'idClient',
+				type : 'int'
 			},
 			{
-				name : 'idFeeType'
+				name : 'idFeeType',
+				type : 'int'
 			},
 			{
-				name : 'defaultRate'
+				name : 'defaultRate',
+				type : 'float'
 			},
 			{
-				name : 'notBeforeClientPayrollWeeks'
+				name : 'notBeforeClientPayrollWeeks',
+				type : 'int'
 			},
 			{
-				name : 'notBeforeClientTotalGross'
+				name : 'notBeforeClientTotalGross',
+				type : 'float'
 			},
 			{
-				name : 'minPersonInvoiceAmt'
+				name : 'minPersonInvoiceAmt',
+				type : 'float'
 			},
 			{
-				name : 'capPersonInvoiceAmt'
+				name : 'capPersonInvoiceAmt',
+				type : 'float'
 			},
 			{
-				name : 'minPersonDayInvoiceAmt'
+				name : 'minPersonDayInvoiceAmt',
+				type : 'float'
 			},
 			{
-				name : 'capPersonDayInvoiceAmt'
+				name : 'capPersonDayInvoiceAmt',
+				type : 'float'
 			},
 			{
-				name : 'minPersonPeriodInvoiceAmt'
+				name : 'minPersonPeriodInvoiceAmt',
+				type : 'float'
 			},
 			{
-				name : 'capPersonPeriodInvoiceAmt'
+				name : 'capPersonPeriodInvoiceAmt',
+				type : 'float'
 			},
 			{
-				name : 'minInvoiceAmt'
+				name : 'minInvoiceAmt',
+				type : 'float'
 			},
 			{
-				name : 'capTotalInvoiceAmt'
+				name : 'capTotalInvoiceAmt',
+				type : 'float'
 			},
 			{
-				name : 'notBeforePayDate'
+				name : 'notBeforePayDate',
+				type : 'date'
 			},
 			{
-				name : 'updateUser'
+				name : 'updateUser',
+				type : 'int'
 			},
 			{
-				name : 'updateCount'
+				name : 'updateCount',
+				type : 'int'
+			},
+			{
+				name : 'deleted',
+				type : 'int'
 			},
 			{
 				name : 'updateDatetime',

@@ -8,19 +8,24 @@ Ext.define('CapsPay.model.client.ClientContract', {
 	extend : 'Ext.data.Model',
 	fields : [
 			{
-				name : 'id'
+				name : 'id',
+				type : 'int'
 			},
 			{
-				name : 'coontractName'
+				name : 'coontractName',
+				type : 'string'
 			},
 			{
-				name : 'contractType'
+				name : 'contractType',
+				type : 'string'
 			},
 			{
-				name : 'clientId'
+				name : 'idClient',
+				type : 'int'
 			},
 			{
-				name : 'contractId'
+				name : 'contractId',
+				type : 'int'
 			},
 			{
 				name : 'updateDatetime',
@@ -31,8 +36,10 @@ Ext.define('CapsPay.model.client.ClientContract', {
 							.getDefaultDateTimeFormat());
 				}
 			}, {
-				name : 'updateCount'
+				name : 'updateCount',
+				type : 'int'
 			}, {
-				name : 'updateUser'
+				name : 'updateUser',
+				type : 'int'
 			} ]
 });

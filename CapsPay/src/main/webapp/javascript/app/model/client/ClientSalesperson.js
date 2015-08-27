@@ -8,25 +8,36 @@ Ext.define('CapsPay.model.client.ClientSalesperson', {
 	extend : 'Ext.data.Model',
 	fields : [
 			{
-				name : 'id'
+				name : 'id',
+				type : 'int'
 			},
 			{
-				name : 'idClientSalesperson'
+				name : 'idClient',
+				type : 'int'
 			},
 			{
-				name : 'salespersonCode'
+				name : 'idClientSalesperson',
+				type : 'int'
 			},
 			{
-				name : 'salespersonName'
+				name : 'salespersonCode',
+				type : 'int'
 			},
 			{
-				name : 'rateYear1'
+				name : 'salespersonName',
+				type : 'int'
 			},
 			{
-				name : 'rateYear2'
+				name : 'rateYear1',
+				type : 'float'
 			},
 			{
-				name : 'rateYear3'
+				name : 'rateYear2',
+				type : 'float'
+			},
+			{
+				name : 'rateYear3',
+				type : 'float'
 			},
 			{
 				name : 'effectiveDate',
@@ -38,6 +49,10 @@ Ext.define('CapsPay.model.client.ClientSalesperson', {
 				}
 			},
 			{
+				name : 'deleted',
+				type : 'int'
+			},
+			{
 				name : 'updateDatetime',
 				type : 'date',
 				convert : function(v, record) {
@@ -46,8 +61,10 @@ Ext.define('CapsPay.model.client.ClientSalesperson', {
 							.getDefaultDateTimeFormat());
 				}
 			}, {
-				name : 'updateCount'
+				name : 'updateCount',
+				type : 'int'
 			}, {
-				name : 'updateUser'
+				name : 'updateUser',
+				type : 'int'
 			} ]
 });
