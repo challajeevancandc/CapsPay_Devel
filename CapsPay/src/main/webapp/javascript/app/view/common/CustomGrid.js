@@ -8,6 +8,8 @@ Ext.define('CapsPay.view.common.CustomGrid', {
 	extend : 'Ext.grid.Panel',
 	xtype : 'customgrid',
 	requires : [ 'Ext.grid.Panel', 'CapsPay.util.Searching' ],
+	rowLines : true ,
+	columnLines : true ,
 	/* Configurable properties */
 	enableGridSearch : false,
 	gridMode : 'local',
