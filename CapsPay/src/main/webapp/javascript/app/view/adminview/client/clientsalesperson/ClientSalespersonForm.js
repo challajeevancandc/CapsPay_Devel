@@ -47,7 +47,7 @@ Ext.define('CapsPay.view.adminview.client.clientsalesperson.ClientSalespersonFor
 		listConfig : {
 			minWidth : 300
 		},
-		maxWidth : 400,
+		maxWidth : 350,
 		allowBlank : false,
 		forceSelection : true,
 		valueField : 'salespersonCode',
@@ -57,7 +57,7 @@ Ext.define('CapsPay.view.adminview.client.clientsalesperson.ClientSalespersonFor
 	}, {
 		xtype : 'customnumberfield',
 		fieldLabel : 'Rate Year 1',
-		maxWidth : 250,
+		maxWidth : 230,
 		maxLength : 9,
 		decimalPrecision : 2,
 		minValue : 0,
@@ -66,7 +66,7 @@ Ext.define('CapsPay.view.adminview.client.clientsalesperson.ClientSalespersonFor
 	}, {
 		xtype : 'customnumberfield',
 		fieldLabel : 'Rate Year 2',
-		maxWidth : 250,
+		maxWidth : 230,
 		maxLength : 9,
 		decimalPrecision : 2,
 		minValue : 0,
@@ -75,7 +75,7 @@ Ext.define('CapsPay.view.adminview.client.clientsalesperson.ClientSalespersonFor
 	}, {
 		xtype : 'customnumberfield',
 		fieldLabel : 'Rate Year 3',
-		maxWidth : 250,
+		maxWidth : 230,
 		maxLength : 9,
 		decimalPrecision : 2,
 		minValue : 0,
@@ -84,8 +84,7 @@ Ext.define('CapsPay.view.adminview.client.clientsalesperson.ClientSalespersonFor
 	}, {
 		xtype : 'datefield',
 		fieldLabel : 'Effective Date',
-		maxWidth : 250,
-		value : new Date(),
+		maxWidth : 230,
 		format : Helper.getDefaultDateFormat(),
 		allowBlank : false,
 		name : 'effectiveDate'

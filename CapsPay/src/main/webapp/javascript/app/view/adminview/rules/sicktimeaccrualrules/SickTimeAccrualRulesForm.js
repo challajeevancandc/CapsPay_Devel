@@ -127,7 +127,6 @@ Ext
 								//margin : '0 0 0 10',
 								//width : '35%',
 								maxWidth : 250,
-								value : new Date(),
 								format : Helper.getDefaultDateFormat(),
 								name : 'effectiveDate'
 							}, {

@@ -337,9 +337,7 @@ Ext
 														xtype : 'datefield',
 														fieldLabel : 'Start Of 1st WorkPeriod (blank or start of 2013)',
 														name : 'startOfWorkPeriod',
-														value : new Date(),
-														format : Helper
-																.getDefaultDateFormat(),
+														format : Helper.getDefaultDateFormat(),
 														maxWidth : 250
 													},
 													{

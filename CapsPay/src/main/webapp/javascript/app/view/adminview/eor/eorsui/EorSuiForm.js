@@ -84,7 +84,6 @@ Ext.define('CapsPay.view.adminview.eor.eorsui.EorSuiForm', {
 		xtype : 'datefield',
 		fieldLabel : 'Effective Date',
 		maxWidth : 210,
-		value : new Date(),
 		format : Helper.getDefaultDateFormat(),
 		name : 'effectiveDate'
 	}, {

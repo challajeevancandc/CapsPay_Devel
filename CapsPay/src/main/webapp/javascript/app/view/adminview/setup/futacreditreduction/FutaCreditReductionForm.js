@@ -80,7 +80,6 @@ Ext.define('CapsPay.view.adminview.setup.futacreditreduction.FutaCreditReduction
 		anchor : '70%',
 		maxWidth : 210,
 		format : Helper.getDefaultDateFormat(),
-		value : new Date(),
 		maxLength : 10,
 		name : 'effectiveDate'
 	}, {

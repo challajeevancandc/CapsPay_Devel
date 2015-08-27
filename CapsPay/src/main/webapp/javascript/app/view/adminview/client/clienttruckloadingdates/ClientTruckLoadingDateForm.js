@@ -42,10 +42,9 @@ Ext.define('CapsPay.view.adminview.client.clienttruckloadingdates.ClientTruckLoa
 					{
 						xtype : 'datefield',
 						fieldLabel : 'Truck Load Date',
-						maxWidth : 300,
+						maxWidth : 210,
 						allowBlank : false,
 						forceSelection : true,
-						value : new Date(),
 						format : Helper.getDefaultDateFormat(),
 						name : 'loadDate'
 					}, {

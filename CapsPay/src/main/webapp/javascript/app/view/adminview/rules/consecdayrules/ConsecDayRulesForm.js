@@ -158,6 +158,8 @@ Ext.define('CapsPay.view.adminview.rules.consecdayrules.ConsecDayRulesForm', {
 				items : [ {
 					xtype : 'datefield',
 					width : 100,
+					allowBlank : false,
+					format : Helper.getDefaultDateFormat(),
 					// padding : '0 0 0 0',
 					name : 'effectiveDate'
 				}, {

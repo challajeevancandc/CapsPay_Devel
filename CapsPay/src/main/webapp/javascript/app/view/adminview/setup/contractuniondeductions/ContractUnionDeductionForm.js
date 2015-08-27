@@ -67,6 +67,8 @@ Ext.define(	'CapsPay.view.adminview.setup.contractuniondeductions.ContractUnionD
 			}, {
 				xtype : 'datefield',
 				fieldLabel : 'Effective Date',
+				maxWidth : 260,
+				format : Helper.getDefaultDateFormat(),
 				name : 'effectiveDate'
 			}, {
 				xtype : 'checkbox',

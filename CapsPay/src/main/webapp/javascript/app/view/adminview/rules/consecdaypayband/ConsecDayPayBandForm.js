@@ -62,8 +62,7 @@ Ext.define('CapsPay.view.adminview.rules.consecdaypayband.ConsecDayPayBandForm',
 				xtype : 'datefield',
 				//width : '15%',
 				width : 100,
-				value : new Date(),
-				format : 'm/d/Y',
+				format : Helper.getDefaultDateFormat(),
 				padding : '0 0 0 0',
 				name : 'effectiveDate'
 			}, {

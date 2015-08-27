@@ -94,7 +94,6 @@ Ext
 								xtype : 'datefield',
 								maxWidth : 260,
 								fieldLabel : 'Effective Date',
-								value : new Date(),
 								format : Helper.getDefaultDateFormat(),
 								name : 'effectiveDate'
 							}, {

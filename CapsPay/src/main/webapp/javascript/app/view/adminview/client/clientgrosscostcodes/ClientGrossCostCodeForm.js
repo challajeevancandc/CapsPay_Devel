@@ -59,7 +59,6 @@ Ext.define('CapsPay.view.adminview.client.clientgrosscostcodes.ClientGrossCostCo
 				xtype : 'customtextfield',
 				fieldLabel : 'Multiplier',
 				maxLength : 5,
-				allowBlank : false,
 				maxWidth : 250,
 				name : 'mult'
 			}, {
@@ -73,7 +72,6 @@ Ext.define('CapsPay.view.adminview.client.clientgrosscostcodes.ClientGrossCostCo
 					minWidth : 300
 				},
 				maxWidth : 400,
-				allowBlank : false,
 				forceSelection : true,
 				valueField : 'id',
 				displayField : 'dayNumber',
@@ -105,7 +103,6 @@ Ext.define('CapsPay.view.adminview.client.clientgrosscostcodes.ClientGrossCostCo
 					minWidth : 300
 				},
 				maxWidth : 400,
-				allowBlank : false,
 				forceSelection : true,
 				valueField : 'id',
 				displayField : 'contractName',
@@ -122,7 +119,6 @@ Ext.define('CapsPay.view.adminview.client.clientgrosscostcodes.ClientGrossCostCo
 					minWidth : 300
 				},
 				maxWidth : 400,
-				allowBlank : false,
 				forceSelection : true,
 				valueField : 'unionId',
 				displayField : 'unionName',
@@ -139,7 +135,6 @@ Ext.define('CapsPay.view.adminview.client.clientgrosscostcodes.ClientGrossCostCo
 					minWidth : 300
 				},
 				maxWidth : 400,
-				allowBlank : false,
 				forceSelection : true,
 				valueField : 'scheduleId',
 				displayField : 'schedule',
@@ -156,7 +151,6 @@ Ext.define('CapsPay.view.adminview.client.clientgrosscostcodes.ClientGrossCostCo
 					minWidth : 300
 				},
 				maxWidth : 400,
-				allowBlank : false,
 				forceSelection : true,
 				valueField : 'occCode',
 				displayField : 'occName',

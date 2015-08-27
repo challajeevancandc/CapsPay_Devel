@@ -32,7 +32,7 @@ Ext.define('CapsPay.view.adminview.rules.changeofday.ChangeOfDay', {
 		// upon model data type
 		modelName : 'CapsPay.model.rules.ChangeOfDay',
 		reference : 'changeOfDayGrid',
-		titleText : 'Change Of Day Rule',
+//		titleText : 'Change Of Day Rule',
 		columns : [ {
 			xtype : 'rownumberer',
 			width : 40

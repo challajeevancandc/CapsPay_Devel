@@ -255,7 +255,7 @@ Ext.define(
 				valueField : 'id',
 				fieldLabel : 'Rule Name',
 				anchor : '100%',
-				maxWidth : 300,
+				maxWidth : 470,
 				forceSelection : true,
 				bind : {
 					store : '{otRulesComboList}'

@@ -59,7 +59,7 @@ Ext.define('CapsPay.view.adminview.setup.contractunionbenefits.ContractUnionBene
 				minWidth : 200
 			},
 			width : '25%',
-			maxWidth : 250,
+			maxWidth : 210,
 			queryMode : 'local',
 			reference : 'benefitGroupCmb',
 			forceSelection : true,
@@ -84,9 +84,9 @@ Ext.define('CapsPay.view.adminview.setup.contractunionbenefits.ContractUnionBene
 	{
 		xtype : 'datefield',
 		fieldLabel : 'Effective Date',
-		maxWidth : 250,
+		maxWidth : 210,
 		width : '25%',
-		value : new Date(),
+		format : Helper.getDefaultDateFormat(),
 		name : 'effectiveDate'
 	}, {
 		xtype : 'fieldcontainer',
@@ -96,7 +96,7 @@ Ext.define('CapsPay.view.adminview.setup.contractunionbenefits.ContractUnionBene
 			xtype : 'textfield',
 			fieldLabel : 'Union Code',
 			width : '25%',
-			maxWidth : 250,
+			maxWidth : 210,
 			name : 'unionCode'
 		}, {
 			xtype : 'textfield',

@@ -54,9 +54,9 @@ Ext.define('CapsPay.view.adminview.client.clientbillingsui.ClientBillingSuiForm'
 				store : '{stateList}'
 			},
 			listConfig : {
-				minWidth : 300
+				minWidth : 250
 			},
-			maxWidth : 250,
+			maxWidth : 210,
 			valueField : 'state',
 			displayField : 'name',
 			queryMode : 'local',
@@ -77,15 +77,14 @@ Ext.define('CapsPay.view.adminview.client.clientbillingsui.ClientBillingSuiForm'
 		fieldLabel : 'Rate',
 		allowBlank : false,
 		decimalPrecision : 6,
-		maxWidth : 250,
+		maxWidth : 210,
 		maxLength : 11,
 		maxValue : 999,
 		name : 'rate'
 	}, {
 		xtype : 'datefield',
 		fieldLabel : 'Effective Date',
-		maxWidth : 250,
-		value : new Date(),
+		maxWidth : 210,
 		format : Helper.getDefaultDateFormat(),
 		name : 'effectiveDate'
 	}, {

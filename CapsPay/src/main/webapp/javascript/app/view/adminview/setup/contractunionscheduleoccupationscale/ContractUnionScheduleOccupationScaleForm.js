@@ -51,10 +51,9 @@ Ext.define('CapsPay.view.adminview.setup.contractunionscheduleoccupationscale.Co
 						name : 'prod'
 					}, {
 						xtype : 'datefield',
-						value : new Date(),
 						format : Helper.getDefaultDateFormat(),
 						fieldLabel : 'Effective Date',
-						maxWidth : 300,
+						maxWidth : 260,
 						labelWidth:150,
 						width : '50%',
 						name : 'effectiveDate'

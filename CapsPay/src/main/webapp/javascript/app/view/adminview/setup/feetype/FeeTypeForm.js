@@ -338,7 +338,7 @@ Ext.define('CapsPay.view.adminview.setup.feetype.FeeTypeForm', {
 					name : 'notBeforeClientTotalGross'
 				}, {
 					xtype : 'datefield',
-					value : new Date(),
+					maxWidth : 120,
 					format : Helper.getDefaultDateFormat(),
 					margin : '0 0 0 10',
 					fieldLabel : 'Not Before Pay Date',

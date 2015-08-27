@@ -12,7 +12,7 @@ Ext.define('CapsPay.view.adminview.setup.holidaydates.HolidayDateForm', {
 	autoScroll : true,
 	layout : {
 		type : 'anchor',
-		align : 'stretch',
+//		align : 'stretch',
 		pack : 'start'
 	},
 	fieldDefaults :{
@@ -41,8 +41,9 @@ Ext.define('CapsPay.view.adminview.setup.holidaydates.HolidayDateForm', {
 		xtype : 'datefield',
 		fieldLabel : 'Holiday Date',
 		labelWidth : 100,
-		maxWidth : 300,
-		value : new Date(),
+		anchor : '40%',
+		maxWidth : 210,
+		format : Helper.getDefaultDateFormat(),
 		name : 'holidayDate'
 	}, {
 		xtype : 'combo',

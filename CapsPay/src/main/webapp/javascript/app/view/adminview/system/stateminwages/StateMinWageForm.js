@@ -57,14 +57,13 @@ Ext.define('CapsPay.view.adminview.system.stateminwages.StateMinWageForm',{
 		decimalPrecision : 2,
 		allowBlank : false ,
 		maxLength : 9,
-		maxWidth : 200,
+		maxWidth : 210,
 		name : 'minWage'
 	}, {
 		xtype : 'datefield',
 		fieldLabel : 'Effective Date',
 		allowBlank : false ,
 		format : Helper.getDefaultDateFormat(),
-		value : new Date(),
 		maxWidth : 210,
 		name : 'effectiveDate'
 	},

@@ -55,7 +55,7 @@ Ext.define('CapsPay.view.adminview.setup.wcgroupdetails.WcGroupDetailsForm', {
 			bind : {
 				store : '{wCCodeList}'
 			},
-			maxWidth : 250,
+			maxWidth : 210,
 			width : '40%',
 			name : 'wcCode',
 			listeners : {
@@ -79,8 +79,8 @@ Ext.define('CapsPay.view.adminview.setup.wcgroupdetails.WcGroupDetailsForm', {
 			xtype : 'datefield',
 			fieldLabel : 'Effective Date',
 			allowBlank : false,
-			value : new Date(),
-			maxWidth : 250,
+			format : Helper.getDefaultDateFormat(),
+			maxWidth : 210,
 			width : '40%',
 			name : 'effectiveDate'
 		}, {
@@ -106,7 +106,7 @@ Ext.define('CapsPay.view.adminview.setup.wcgroupdetails.WcGroupDetailsForm', {
 			maxLength : 16,
 			fieldLabel : 'Rate',
 			allowBlank : false,
-			maxWidth : 250,
+			maxWidth : 210,
 			width : '40%',
 			name : 'rate'
 		}, {
@@ -123,7 +123,7 @@ Ext.define('CapsPay.view.adminview.setup.wcgroupdetails.WcGroupDetailsForm', {
 		maxLength : 16,
 		fieldLabel : 'Limit',
 		allowBlank : false,
-		maxWidth : 250,
+		maxWidth : 210,
 		width : '40%',
 		name : 'limit'
 	}, {

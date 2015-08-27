@@ -120,7 +120,8 @@ Ext.define('CapsPay.view.adminview.rules.otlongdayrule.OTLongDayRuleForm', {
 			layout : 'hbox',
 			items : [ {
 				xtype : 'datefield',
-				width :100,				
+				width :100,
+				format : Helper.getDefaultDateFormat(),
 				name : 'effectiveDate'
 			}, {
 				xtype : 'combo',
