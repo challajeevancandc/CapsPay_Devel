@@ -76,3 +76,55 @@
   font-family: helvetica,arial,verdana,sans-serif;
   line-height: 16px;
 }
+
+/* Font sizes modification in neptune theme*/
+
+.x-form-item-label-default {
+    color: #000;
+    font: normal 12px/17px helvetica, arial, verdana, sans-serif !important;
+    min-height: 24px;
+    padding-top: 4px;
+    padding-right: 5px;
+}
+
+.x-form-text-default {
+    color: #000;
+    padding: 4px 6px 3px;
+    background-color: #fff;
+    font: normal 12px/15px helvetica, arial, verdana, sans-serif !important;
+    min-height: 22px;
+}
+
+.x-form-display-field-default {
+    min-height: 24px;
+    font: normal 12px/17px helvetica, arial, verdana, sans-serif !important;
+    color: #000;
+    margin-top: 4px;
+}
+
+label {
+font: normal 12px/17px helvetica, arial, verdana, sans-serif !important;
+}
+
+.x-grid-item {
+    color: #000;
+    font: normal 12px/15px helvetica, arial, verdana, sans-serif !important;
+    background-color: #fff;
+}
+
+.x-btn-inner-default-toolbar-small {
+    font: bold 11px/16px helvetica, arial, verdana, sans-serif !important;
+    color: #666;
+    padding: 0 5px;
+    max-width: 100%;
+}
+
+.x-column-header {
+    border-right: 1px solid #c2c2c2;
+    color: #666;
+    font: bold 12px/15px helvetica, arial, verdana, sans-serif !important;
+    outline: 0;
+    background-color: #f5f5f5;
+}
+
+/* End of Font sizes modification in neptune theme*/
