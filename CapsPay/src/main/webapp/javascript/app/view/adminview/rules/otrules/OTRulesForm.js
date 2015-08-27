@@ -645,36 +645,36 @@ Ext.define('CapsPay.view.adminview.rules.otrules.OTRulesForm', {
 			text : 'Gold after'
 		}, {
 			columnWidth : .05,
-			xtype : 'label',
-			text : 'Gold Rnd 1st Hr'
+			xtype : 'displayfield',
+			value : 'Gold<br> Rnd <br>1st Hr'
 		}, {
 			columnWidth : .05,
-			xtype : 'label',
-			text : 'Apply OT Ceiling'
+			xtype : 'displayfield',
+			value : 'Apply<br> OT<br> Ceiling'
 		}, {
 			columnWidth : .04,
 			xtype : 'label',
 			text : ''
 		}, {
 			columnWidth : .06,
-			xtype : 'label',
-			text : 'Short Week Proration %'
+			xtype : 'displayfield',
+			value : 'Short<br> Week<br> Proration <br>%'
 		}, {
 			columnWidth : .05,
-			xtype : 'label',
-			text : 'Travel Min Mult'
+			xtype : 'displayfield',
+			value : 'Travel<br> Min <br>Mult'
 		}, {
 			columnWidth : .05,
-			xtype : 'label',
-			text : 'Travel Max Mult'
+			xtype : 'displayfield',
+			value : 'Travel <br>Max<br> Mult'
 		}, {
 			columnWidth : .07,
-			xtype : 'label',
-			text : 'Travel Incl. In Min Call'
+			xtype : 'displayfield',
+			value : 'Travel <br>Incl. In<br> Min Call'
 		}, {
 			columnWidth : .07,
-			xtype : 'label',
-			text : 'Travel > MC Cnts To Gold'
+			xtype : 'displayfield',
+			value : 'Travel > <br>MC Cnts <br>To Gold'
 		}, {
 			columnWidth : .07,
 			width : 100,
@@ -1287,7 +1287,7 @@ Ext.define('CapsPay.view.adminview.rules.otrules.OTRulesForm', {
 	{
 		xtype : 'container',
 		layout : 'hbox',
-		padding : '5 5 0 10',
+		padding : '0 5 0 10',
 		items : [ {
 			xtype : 'displayfield',
 			labelWidth : 110,
@@ -1298,8 +1298,8 @@ Ext.define('CapsPay.view.adminview.rules.otrules.OTRulesForm', {
 		}, {
 			xtype : 'displayfield',
 			labelSeparator : '',
-			margin : '0 0 0 0',
-			labelWidth : 15,
+			margin : '0 0 0 10',
+			labelWidth : 10,
 			fieldLabel : ' @ '
 		}, {
 			xtype : 'displayfield',
