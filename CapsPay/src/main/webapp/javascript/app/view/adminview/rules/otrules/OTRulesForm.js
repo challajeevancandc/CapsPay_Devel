@@ -580,7 +580,7 @@ Ext.define('CapsPay.view.adminview.rules.otrules.OTRulesForm', {
 {
 		xtype : 'container',
 		defaults : {
-			padding : '0 0 0 10'
+			padding : '5 0 0 10'
 		},
 		layout : {
 			type : 'column',
