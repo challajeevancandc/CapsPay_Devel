@@ -11,7 +11,7 @@ Ext
 					extend : 'CapsPay.view.common.CustomForm',
 					requires : [ 'CapsPay.view.common.CustomForm' ],
 					xtype : 'rules-sicktimeaccrualrulesform',
-					bodyPadding : '10 10 20 10',
+					bodyPadding : '5 0 5 10',
 					isDuplicateBtn : true,
 					autoScroll : true,
 					/*defaults : {

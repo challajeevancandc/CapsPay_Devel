@@ -33,7 +33,7 @@ Ext.define('CapsPay.view.adminview.rules.mprules.MPRules', {
 		// upon model data type
 		modelName : 'CapsPay.model.rules.MPRules',
 		reference : 'mpRulesGrid',
-		titleText : 'Meal Penalties',
+//		titleText : 'Meal Penalties',
 		columns : [ {
 			xtype : 'rownumberer',
 			width : 40
@@ -71,6 +71,7 @@ Ext.define('CapsPay.view.adminview.rules.mprules.MPRules', {
 		region : 'south',
 		url : '',
 		flex : 3,
+		maxHeight : 520,
 		split : true,
 		collapsible : true,
 		hideCollapseTool : true,

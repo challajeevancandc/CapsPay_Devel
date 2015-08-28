@@ -8,7 +8,7 @@ Ext.define('CapsPay.view.adminview.rules.consecdayrules.ConsecDayRulesForm', {
 	extend : 'CapsPay.view.common.CustomForm',
 	requires : [ 'CapsPay.view.common.CustomForm' ],
 	xtype : 'rules-consecdayrulesform',
-	bodyPadding : '10 10 10 10',
+	bodyPadding : '5 0 5 10',
 	autoScroll : true,
 	isDuplicateBtn : true,
 	layout : {
@@ -944,7 +944,7 @@ Ext.define('CapsPay.view.adminview.rules.consecdayrules.ConsecDayRulesForm', {
 		{
 			xtype : 'container',
 			layout : 'hbox',
-			padding : '5 5 0 0',
+			padding : '5 5 0 10',
 			items : [ {
 				xtype : 'displayfield',
 				fieldLabel : 'Last updated By'

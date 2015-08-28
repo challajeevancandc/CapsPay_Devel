@@ -80,6 +80,7 @@ Ext.define('CapsPay.view.adminview.rules.fringerule.FringeRule', {
 		region : 'south',
 		url : 'fringeRuleController/saveOrUpdateFringeRule',
 		flex : 1,
+		maxHeight : 250,
 		split : true,
 		collapsible : true,
 		hideCollapseTool : true,

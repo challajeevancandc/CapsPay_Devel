@@ -8,7 +8,7 @@ Ext.define('CapsPay.view.adminview.rules.otlongdayrule.OTLongDayRuleForm', {
 	extend : 'CapsPay.view.common.CustomForm',
 	requires : [ 'CapsPay.view.common.CustomForm' ],
 	xtype : 'rules-otlongdayruleform',
-	bodyPadding : '20 0 20 0',
+	bodyPadding : '5 0 5 0',
 	autoScroll : true,
 	isDuplicateBtn : true,
 	layout : {

@@ -9,7 +9,7 @@ Ext.define('CapsPay.view.adminview.rules.mpruleassignment.MPRuleAssignmentForm',
 	requires : [ 'CapsPay.view.common.CustomForm',
 			'CapsPay.view.common.CustomCombo' ],
 	xtype : 'rules-mpruleassignmentform',
-	bodyPadding : '10 10 10 10',
+	bodyPadding : '5 0 5 10',
 	autoScroll : true,
 	isDuplicateBtn : false,
 	defaults : {

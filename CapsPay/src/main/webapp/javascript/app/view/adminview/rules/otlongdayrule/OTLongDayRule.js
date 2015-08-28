@@ -34,7 +34,7 @@ Ext.define('CapsPay.view.adminview.rules.otlongdayrule.OTLongDayRule', {
 		modelName : 'CapsPay.model.rules.OTLongDayRule',
 		reference : 'otLongDayRuleGrid',
 		autoScroll : true,
-		titleText : 'Long Day Rules',
+//		titleText : 'Long Day Rules',
 		columns : [ {
 			xtype : 'rownumberer',
 			width : 40
@@ -104,6 +104,7 @@ Ext.define('CapsPay.view.adminview.rules.otlongdayrule.OTLongDayRule', {
 		region : 'south',
 		url : '',
 		flex : 2,
+		maxHeight : 500,
 		split : true,
 		collapsible : true,
 		hideCollapseTool : true,

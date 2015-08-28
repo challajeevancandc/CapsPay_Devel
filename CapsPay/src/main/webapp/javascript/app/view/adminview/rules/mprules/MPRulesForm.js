@@ -10,7 +10,7 @@ Ext.define('CapsPay.view.adminview.rules.mprules.MPRulesForm', {
 	requires : [ 'CapsPay.view.common.CustomForm',
 			'CapsPay.view.common.CustomCombo' ],
 	xtype : 'rules-mprulesform',
-	bodyPadding : '20 0 20 0',
+	bodyPadding : '5 0 10 0',
 	autoScroll : true,
 	isDuplicateBtn : true,
 	layout : {
@@ -484,7 +484,7 @@ Ext.define('CapsPay.view.adminview.rules.mprules.MPRulesForm', {
 	{
 		xtype : 'container',
 		defaults : {
-			padding : '5 0 0 5',
+			padding : '5 0 0 0',
 			labelSeparator : ''
 		},
 		layout : {
@@ -587,7 +587,7 @@ Ext.define('CapsPay.view.adminview.rules.mprules.MPRulesForm', {
 	{
 		xtype : 'container',
 		defaults : {
-			padding : '5 0 0 5',
+			padding : '5 0 0 0',
 			labelSeparator : ''
 		},
 		layout : {
@@ -767,7 +767,7 @@ Ext.define('CapsPay.view.adminview.rules.mprules.MPRulesForm', {
 	{
 		xtype : 'container',
 		defaults : {
-			padding : '5 0 0 5',
+			padding : '5 0 0 0',
 			labelSeparator : ''
 		},
 		layout : {
@@ -948,7 +948,7 @@ Ext.define('CapsPay.view.adminview.rules.mprules.MPRulesForm', {
 	{
 		xtype : 'container',
 		defaults : {
-			padding : '5 0 0 5',
+			padding : '5 0 0 0',
 			labelSeparator : ''
 		},
 		layout : {
@@ -1107,7 +1107,7 @@ Ext.define('CapsPay.view.adminview.rules.mprules.MPRulesForm', {
 	{
 		xtype : 'container',
 		layout : 'hbox',
-		padding : '5 0 0 5',
+		padding : '5 0 0 10',
 		items : [ {
 			xtype : 'displayfield',
 			fieldLabel : 'Last updated By'

@@ -29,7 +29,7 @@ Ext.define('CapsPay.view.adminview.rules.otrules.OTRules', {
 	items : [ {
 		region : 'center',
 		xtype : 'customgrid',
-		titleText : 'Overtime Rule',
+//		titleText : 'Overtime Rule',
 		reference : 'otRulesGrid',
 		columns : [ {
 			xtype : 'rownumberer',

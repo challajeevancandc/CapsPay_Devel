@@ -175,6 +175,7 @@ Ext.define('CapsPay.view.adminview.rules.nightpremiumassignment.NightPremiumAssi
 		region : 'south',
 		url : '',
 		flex : 1,
+		maxHeight : 350,
 		split : true,
 		collapsible : true,
 		hideCollapseTool : true,

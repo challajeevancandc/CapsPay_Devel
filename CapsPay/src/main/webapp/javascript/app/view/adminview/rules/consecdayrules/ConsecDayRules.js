@@ -34,7 +34,7 @@ Ext.define('CapsPay.view.adminview.rules.consecdayrules.ConsecDayRules', {
 		modelName : 'CapsPay.model.rules.ConsecDayRules',
 		reference : 'consecDayRulesGrid',
 		autoScroll : true,
-		titleText : 'Consecutive Day Rules',
+//		titleText : 'Consecutive Day Rules',
 		columns : [ {
 			xtype : 'rownumberer',
 			width : 40
@@ -115,7 +115,8 @@ Ext.define('CapsPay.view.adminview.rules.consecdayrules.ConsecDayRules', {
 		xtype : 'rules-consecdayrulesform',
 		region : 'south',
 		url : '',
-		flex : 1,
+		flex : 2,
+		maxHeight : 500,
 		split : true,
 		collapsible : true,
 		hideCollapseTool : true,

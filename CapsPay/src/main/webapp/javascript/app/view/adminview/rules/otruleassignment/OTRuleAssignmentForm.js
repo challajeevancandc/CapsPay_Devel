@@ -9,7 +9,7 @@ Ext.define(
 			extend : 'CapsPay.view.common.CustomForm',
 			requires : [ 'CapsPay.view.common.CustomForm' ],
 			xtype : 'rules-otruleassignmentform',
-			bodyPadding : '10 10 10 10',
+			bodyPadding : '5 10 5 10',
 			autoScroll : true,
 			isDuplicateBtn : false,
 			fieldDefaults : {
