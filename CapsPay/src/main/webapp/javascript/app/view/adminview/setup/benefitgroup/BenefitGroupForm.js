@@ -8,7 +8,7 @@ Ext.define('CapsPay.view.adminview.setup.benefitgroup.BenefitGroupForm', {
 	extend : 'CapsPay.view.common.CustomForm',
 	requires : [ 'CapsPay.view.common.CustomForm' ],
 	xtype : 'setup-benefitgroupform',
-	bodyPadding : '20 10 20 10',
+	bodyPadding : '5 0 5 10',
 	autoScroll : true,
 	layout : {
 		type : 'anchor',
@@ -73,7 +73,8 @@ Ext.define('CapsPay.view.adminview.setup.benefitgroup.BenefitGroupForm', {
 		maxWidth : 300,
 		name : 'city'
 	}, {
-		xtype : 'fieldcontainer',
+		xtype : 'container',
+		margin : '0 0 5 0',
 		layout : 'hbox',
 		anchor : '80%',
 		defaults : {
@@ -122,7 +123,8 @@ Ext.define('CapsPay.view.adminview.setup.benefitgroup.BenefitGroupForm', {
 		maxWidth : 300,
 		name : 'country'
 	}, {
-		xtype : 'fieldcontainer',
+		xtype : 'container',
+		margin : '0 0 5 0',
 		layout : 'hbox',
 		anchor : '80%',
 		defaults : {

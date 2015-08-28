@@ -88,6 +88,7 @@ Ext.define('CapsPay.view.adminview.setup.categorytype.CategoryTypeDetail', {
 		region : 'south',
 		url : 'categoryTypeController/saveOrUpdateCategoryType',
 		flex : 1,
+		maxHeight : 170,
 		split : true,
 		collapsible : true,
 		hideCollapseTool : true,

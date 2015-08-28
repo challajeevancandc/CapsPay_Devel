@@ -12,7 +12,7 @@ Ext.define('CapsPay.view.adminview.setup.signatorymaintenance.SignatoryMaintenan
 	xtype : 'setup-signatorymaintenanceform',
 	isDuplicateBtn : false,
 	autoScroll : true,
-	bodyPadding : 10,
+	bodyPadding : '5 0 5 10',
 	layout : {
 		type : 'anchor',
 		align : 'stretch',
@@ -60,7 +60,8 @@ Ext.define('CapsPay.view.adminview.setup.signatorymaintenance.SignatoryMaintenan
 		maxWidth : 350,
 		name : 'address2'
 	}, {
-		xtype : 'fieldcontainer',
+		xtype : 'container',
+		margin : '0 0 5 0',
 		layout : {
 			type : 'hbox',
 			align : 'stretchmax',
@@ -99,7 +100,8 @@ Ext.define('CapsPay.view.adminview.setup.signatorymaintenance.SignatoryMaintenan
 		maxWidth : 250,
 		name : 'country'
 	}, {
-		xtype : 'fieldcontainer',
+		xtype : 'container',
+		margin : '0 0 5 0',
 		layout : {
 			type : 'hbox',
 			align : 'stretchmax',

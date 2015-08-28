@@ -33,7 +33,7 @@ Ext.define('CapsPay.view.adminview.setup.deductiontypes.DeductionTypeDetail', {
 		// upon model data type
 		modelName : 'CapsPay.model.setup.DeductionType',
 		//enablePaging:{storeName : '{setupDeductionTypeList}'},
-		titleText : 'Deduction Types',
+//		titleText : 'Deduction Types',
 		reference : 'deductionTypeGrid',
 		columns : [ {
 			xtype : 'rownumberer',
@@ -177,7 +177,8 @@ Ext.define('CapsPay.view.adminview.setup.deductiontypes.DeductionTypeDetail', {
 		xtype : 'setup-deductiontypeform',
 		region : 'south',
 		url : '',
-		flex : 1,
+		flex : 3,
+		maxHeight : 330,
 		split : true,
 		collapsible : true,
 		hideCollapseTool : true,

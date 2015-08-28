@@ -11,7 +11,7 @@ Ext.define('CapsPay.view.adminview.setup.offices.OfficeForm', {
 	xtype : 'setup-officeform',
 	isDuplicateBtn : false,
 	autoScroll : true,
-	bodyPadding : 10,
+	bodyPadding : '5 0 5 10',
 	layout : 'anchor',
 	fieldDefaults :{
 		labelWidth : 150,
@@ -58,7 +58,7 @@ Ext.define('CapsPay.view.adminview.setup.offices.OfficeForm', {
 		maxLength : 45,
 		name : 'city'
 	}, {
-		xtype : 'fieldcontainer',
+		xtype : 'container',
 		layout : 'column',
 		items : [ {
 			columnWidth : .5,

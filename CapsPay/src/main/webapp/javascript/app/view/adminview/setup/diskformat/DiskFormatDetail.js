@@ -81,6 +81,7 @@ Ext.define('CapsPay.view.adminview.setup.diskformat.DiskFormatDetail', {
 		region : 'south',
 		url : 'diskFormatController/saveOrUpdateDiskFormat',
 		flex : 1,
+		maxHeight : 130,
 		split : true,
 		collapsible : true,
 		hideCollapseTool : true,

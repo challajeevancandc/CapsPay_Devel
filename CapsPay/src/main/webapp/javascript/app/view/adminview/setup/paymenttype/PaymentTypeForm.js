@@ -8,7 +8,7 @@ Ext.define('CapsPay.view.adminview.setup.paymenttype.PaymentTypeForm', {
 	extend : 'CapsPay.view.common.CustomForm',
 	requires : [ 'CapsPay.view.common.CustomForm' ],
 	xtype : 'setup-paymenttypeform',
-	bodyPadding : '20 10 20 10',
+	bodyPadding : '5 0 5 10',
 	autoScroll : true,
 	layout : {
 		type : 'anchor',
@@ -51,12 +51,12 @@ Ext.define('CapsPay.view.adminview.setup.paymenttype.PaymentTypeForm', {
 		maxLength : 20,
 		name : 'payType'
 	}, {
-		xtype : 'fieldcontainer',
+		xtype : 'container',
 		layout : 'hbox',
 		anchor : '100%',
 		defaults : {
 			labelWidth : 130,
-			margin : '0 0 0 10'
+			margin : '0 0 5 10'
 		},
 		items : [ {
 			xtype : 'customtextfield',
@@ -87,12 +87,12 @@ Ext.define('CapsPay.view.adminview.setup.paymenttype.PaymentTypeForm', {
 
 		]
 	}, {
-		xtype : 'fieldcontainer',
+		xtype : 'container',
 		layout : 'hbox',
 		anchor : '100%',
 		defaults : {
 			labelWidth : 130,
-			margin : '0 0 0 10'
+			margin : '0 0 5 10'
 		},
 		items : [ {
 			xtype : 'customnumberfield',
@@ -125,12 +125,12 @@ Ext.define('CapsPay.view.adminview.setup.paymenttype.PaymentTypeForm', {
 
 		]
 	}, {
-		xtype : 'fieldcontainer',
+		xtype : 'container',
 		layout : 'hbox',
 		anchor : '100%',
 		defaults : {
 			labelWidth : 130,
-			margin : '0 0 0 10'
+			margin : '0 0 5 10'
 		},
 		items : [ {
 			xtype : 'customtextfield',
@@ -152,12 +152,12 @@ Ext.define('CapsPay.view.adminview.setup.paymenttype.PaymentTypeForm', {
 			name : 'revMaskCorp'
 		} ]
 	}, {
-		xtype : 'fieldcontainer',
+		xtype : 'container',
 		layout : 'hbox',
 		anchor : '100%',
 		defaults : {
 			labelWidth : 130,
-			margin : '0 0 0 10'
+			margin : '0 0 5 10'
 		},
 		items : [ {
 			xtype : 'customtextfield',
@@ -180,10 +180,11 @@ Ext.define('CapsPay.view.adminview.setup.paymenttype.PaymentTypeForm', {
 		} ]
 	}, {
 		xtype : 'tbspacer',
-		height : 30,
+		height : 10,
 		anchor : '100%'
 	}, {
-		xtype : 'fieldcontainer',
+		xtype : 'container',
+		margin : '0 0 5 0',
 		layout : 'hbox',
 		anchor : '100%',
 		defaults : {
@@ -230,7 +231,8 @@ Ext.define('CapsPay.view.adminview.setup.paymenttype.PaymentTypeForm', {
 			name : 'isRegularPay'
 		} ]
 	}, {
-		xtype : 'fieldcontainer',
+		xtype : 'container',
+		margin : '0 0 5 0',
 		layout : 'hbox',
 		anchor : '100%',
 		defaults : {
@@ -277,7 +279,8 @@ Ext.define('CapsPay.view.adminview.setup.paymenttype.PaymentTypeForm', {
 			name : 'isOvertimePay'
 		} ]
 	}, {
-		xtype : 'fieldcontainer',
+		xtype : 'container',
+		margin : '0 0 5 0',
 		layout : 'hbox',
 		anchor : '100%',
 		defaults : {
@@ -324,7 +327,8 @@ Ext.define('CapsPay.view.adminview.setup.paymenttype.PaymentTypeForm', {
 			name : 'isSupplementalPay'
 		} ]
 	}, {
-		xtype : 'fieldcontainer',
+		xtype : 'container',
+		margin : '0 0 5 0',
 		layout : 'hbox',
 		anchor : '100%',
 		defaults : {
@@ -363,11 +367,11 @@ Ext.define('CapsPay.view.adminview.setup.paymenttype.PaymentTypeForm', {
 			maxWidth : 150,
 			name : 'isSickTimeAccrual'
 		} ]
-	}, {
+	},/* {
 		xtype : 'tbspacer',
-		height : 10,
+		height : 5,
 		anchor : '100%'
-	}, {
+	},*/ {
 		xtype : 'container',
 		layout : 'hbox',
 		padding : '5 5 0 10',

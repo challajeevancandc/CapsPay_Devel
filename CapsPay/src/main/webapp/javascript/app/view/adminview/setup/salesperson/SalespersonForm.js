@@ -11,7 +11,7 @@ Ext.define('CapsPay.view.adminview.setup.salesperson.SalespersonForm', {
 	xtype : 'setup-salespersonform',
 	isDuplicateBtn : false,
 	autoScroll : true,
-	bodyPadding : 10,
+	bodyPadding : '5 0 5 10',
 	fieldDefaults :{
 		labelWidth : 130,
 		labelSeparator : ''

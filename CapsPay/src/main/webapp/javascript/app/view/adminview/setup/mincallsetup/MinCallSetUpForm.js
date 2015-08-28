@@ -11,7 +11,7 @@ Ext.define('CapsPay.view.adminview.setup.mincallsetup.MinCallSetUpForm', {
 	xtype : 'setup-mincallsetupform',
 	isDuplicateBtn : false,
 	autoScroll : true,
-	bodyPadding : 10,
+	bodyPadding : '5 0 5 10',
 	layout : 'anchor',
 	defaults : {
 		xtype : 'customtextfield',
@@ -218,7 +218,7 @@ Ext.define('CapsPay.view.adminview.setup.mincallsetup.MinCallSetUpForm', {
 		decimalPrecision : 2,
 		name : 'minCallHours'
 	}, {
-		xtype : 'fieldcontainer',
+		xtype : 'container',
 		layout : 'hbox',
 		defaults : {
 			labelWidth : 150,

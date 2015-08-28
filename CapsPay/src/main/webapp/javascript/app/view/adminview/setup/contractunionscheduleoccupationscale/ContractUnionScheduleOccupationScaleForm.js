@@ -13,7 +13,7 @@ Ext.define('CapsPay.view.adminview.setup.contractunionscheduleoccupationscale.Co
 					isImportBtn : true,
 					isExportBtn : true,
 					autoScroll : true,
-					bodyPadding : 10,
+					bodyPadding : '5 0 5 10',
 					defaults : {
 						xtype : 'customtextfield',
 						layout : 'anchor'

@@ -12,7 +12,7 @@ Ext.define('CapsPay.view.adminview.setup.deductiontypes.DeductionTypeDetailModel
 		/* DeductionType store declaration */
 		setupDeductionTypeList : {
 			model : 'CapsPay.model.setup.DeductionType',
-			autoLoad : true,
+			autoLoad : false,
 			autoDestroy : true,
 			remoteSort : true,
 			pageSize : Helper.getDefaultPageSize(),
@@ -49,40 +49,6 @@ Ext.define('CapsPay.view.adminview.setup.deductiontypes.DeductionTypeDetailModel
 			proxy : {
 				type : 'ajax',
 				url : 'commonController/getDeductionClassList',
-				reader : {
-					type : 'json',
-					rootProperty : ''
-				}
-			}
-		},
-		calculatedOnList : {
-			model : 'CapsPay.model.setup.DeductionType',
-			autoLoad : true,
-			autoDestroy : true,
-			proxy : {
-				type : 'ajax',
-				url : 'deductionTypeController/getCalculatedOnList',
-				actionMethods : {
-					read : 'GET'
-				},
-				jsonData : true,
-				reader : {
-					type : 'json',
-					rootProperty : ''
-				}
-			}
-		},
-		calculatedByList : {
-			model : 'CapsPay.model.setup.DeductionType',
-			autoLoad : true,
-			autoDestroy : true,
-			proxy : {
-				type : 'ajax',
-				url : 'deductionTypeController/getCalculatedByList',
-				actionMethods : {
-					read : 'GET'
-				},
-				jsonData : true,
 				reader : {
 					type : 'json',
 					rootProperty : ''

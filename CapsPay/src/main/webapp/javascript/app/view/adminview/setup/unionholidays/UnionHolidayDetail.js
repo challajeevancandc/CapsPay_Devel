@@ -138,6 +138,7 @@ Ext.define('CapsPay.view.adminview.setup.unionholidays.UnionHolidayDetail', {
 		region : 'south',
 		url : '',
 		flex : 1,
+		maxHeight : 140,
 		split : true,
 		collapsible : true,
 		hideCollapseTool : true,

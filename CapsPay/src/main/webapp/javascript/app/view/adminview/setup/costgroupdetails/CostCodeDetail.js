@@ -112,7 +112,8 @@ Ext.define('CapsPay.view.adminview.setup.costgroupdetails.CostCodeDetail', {
 		xtype : 'customform',
 		region : 'south',
 		url : 'costCodeController/saveOrUpdateCostCode',
-		flex : 1,
+		flex : 2,
+		maxHeight : 210,
 		split : true,
 		collapsible : true,
 		hideCollapseTool : true,
@@ -125,7 +126,8 @@ Ext.define('CapsPay.view.adminview.setup.costgroupdetails.CostCodeDetail', {
 			labelSeparator : ''
 		},
 		items : [ {
-			xtype : 'fieldcontainer',
+			xtype : 'container',
+			margin : '0 0 5 0',
 			layout : 'hbox',
 			anchor : '100%',
 			items : [ {

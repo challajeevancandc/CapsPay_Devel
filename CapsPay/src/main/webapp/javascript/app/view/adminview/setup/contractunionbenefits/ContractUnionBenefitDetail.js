@@ -177,6 +177,7 @@ Ext.define('CapsPay.view.adminview.setup.contractunionbenefits.ContractUnionBene
 				url : 'contractUnionBenefitController/saveOrUpdateContractUnionBenefit',// CapsPay.util.Helper.getServicePath()+'Employees.json',
 				region : 'south',
 				flex : 1,
+				maxHeight : 170,
 				split : true,
 				collapsible : true,
 				hideCollapseTool : true,

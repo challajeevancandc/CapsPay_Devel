@@ -33,7 +33,8 @@ Ext.define('CapsPay.view.adminview.setup.costgroupdetails.CostGroupDetails', {
 		bodyPadding : 10,
 		flex : 1,
 		items : [ {
-			xtype : 'fieldcontainer',
+			xtype : 'container',
+			margin : '0 0 5 0',
 			layout : 'hbox',
 			defaults : {
 				labelWidth : 100

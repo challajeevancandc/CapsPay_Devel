@@ -11,7 +11,7 @@ Ext.define('CapsPay.view.adminview.setup.mincallsetup.MinCallSetUpDetailModel', 
 	stores : {
 		minCallSetUpList : {
 			model : 'CapsPay.model.setup.MinCallSetUp',
-			autoLoad : true,
+			autoLoad : false,
 			proxy : {
 				type : 'ajax',
 				url : 'minCallSetUpController/getMinCallSetUpList',
@@ -23,7 +23,7 @@ Ext.define('CapsPay.view.adminview.setup.mincallsetup.MinCallSetUpDetailModel', 
 		},
 		unionLocalList : {
 			model : 'CapsPay.model.setup.MinCallSetUp',
-			autoLoad : true,
+			autoLoad : false,
 			proxy : {
 				type : 'ajax',
 				url : 'minCallSetUpController/getUnionLocalList',
@@ -35,7 +35,7 @@ Ext.define('CapsPay.view.adminview.setup.mincallsetup.MinCallSetUpDetailModel', 
 		},
 		scheduleList : {
 			model : 'CapsPay.model.setup.MinCallSetUp',
-			autoLoad : true,
+			autoLoad : false,
 			proxy : {
 				type : 'ajax',
 				url : 'minCallSetUpController/getScheduleList',
@@ -47,7 +47,7 @@ Ext.define('CapsPay.view.adminview.setup.mincallsetup.MinCallSetUpDetailModel', 
 		},
 		occCodeList : {
 			model : 'CapsPay.model.setup.MinCallSetUp',
-			autoLoad : true,
+			autoLoad : false,
 			proxy : {
 				type : 'ajax',
 				url : 'minCallSetUpController/getOccCodeList',
@@ -107,7 +107,7 @@ Ext.define('CapsPay.view.adminview.setup.mincallsetup.MinCallSetUpDetailModel', 
 		},
 		workZoneList : {
 			model : 'CapsPay.model.setup.MinCallSetUp',
-			autoLoad : true,
+			autoLoad : false,
 			proxy : {
 				type : 'ajax',
 				url : 'minCallSetUpController/getWorkZoneList',
@@ -120,7 +120,7 @@ Ext.define('CapsPay.view.adminview.setup.mincallsetup.MinCallSetUpDetailModel', 
 		
 		dayTypeList : {
 			model : 'CapsPay.model.setup.MinCallSetUp',
-			autoLoad : true,
+			autoLoad : false,
 			proxy : {
 				type : 'ajax',
 				url : 'minCallSetUpController/getDayTypeList',

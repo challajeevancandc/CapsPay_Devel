@@ -24,10 +24,10 @@ Ext.define('CapsPay.view.adminview.setup.unionholidays.UnionHolidayDetailModel',
 		
 		setupContractUnionLocals : {
 			model : 'CapsPay.model.setup.ContractUnionBenefit',
-			autoLoad : true,
+			autoLoad : false,
 			proxy : {
 				type : 'ajax',
-				url :'contractUnionBenefitController/getContractUnionLocalList',// CapsPay.util.Helper.getServicePath()+'Employees.json',
+				url :'contractUnionBenefitController/getContractUnionLocalList',
 				reader : {
 					type : 'json',
 					rootProperty : ''

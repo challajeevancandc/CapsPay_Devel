@@ -11,7 +11,7 @@ Ext.define('CapsPay.view.adminview.setup.contractunionbenefits.ContractUnionBene
 	stores : {
 		setupContractUnionBenefitGroups : {
 			model : 'CapsPay.model.setup.ContractUnionBenefit',
-			autoLoad : true,
+			autoLoad : false,
 			proxy : {
 				type : 'ajax',
 				url :'contractUnionBenefitController/getContractUnionBenefitGroupsList',// CapsPay.util.Helper.getServicePath()+'Employees.json',
@@ -23,7 +23,7 @@ Ext.define('CapsPay.view.adminview.setup.contractunionbenefits.ContractUnionBene
 		},
 		setupContractUnionLocals : {
 			model : 'CapsPay.model.setup.ContractUnionBenefit',
-			autoLoad : true,
+			autoLoad : false,
 			proxy : {
 				type : 'ajax',
 				url :'contractUnionBenefitController/getContractUnionLocalList',// CapsPay.util.Helper.getServicePath()+'Employees.json',

@@ -12,7 +12,7 @@ Ext.define('CapsPay.view.adminview.setup.contractunionbenefits.ContractUnionBene
 	xtype : 'setup-contractunionbenefitform',
 	isDuplicateBtn : false,
 	autoScroll : true,
-	bodyPadding : 10,
+	bodyPadding : '5 0 5 10',
 	fieldDefaults :{
 		labelSeparator : ''
 	},
@@ -42,7 +42,7 @@ Ext.define('CapsPay.view.adminview.setup.contractunionbenefits.ContractUnionBene
 	/* end hidden field */
 
 	{
-		xtype : 'fieldcontainer',
+		xtype : 'container',
 		anchor : '100%',
 		// maxWidth:500,
 		layout : 'hbox',
@@ -89,7 +89,7 @@ Ext.define('CapsPay.view.adminview.setup.contractunionbenefits.ContractUnionBene
 		format : Helper.getDefaultDateFormat(),
 		name : 'effectiveDate'
 	}, {
-		xtype : 'fieldcontainer',
+		xtype : 'container',
 		anchor : '100%',
 		layout : 'hbox',
 		items : [ {

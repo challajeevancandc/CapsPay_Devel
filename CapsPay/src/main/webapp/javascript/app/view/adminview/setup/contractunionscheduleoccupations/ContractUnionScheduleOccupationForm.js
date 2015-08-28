@@ -11,7 +11,7 @@ Ext.define('CapsPay.view.adminview.setup.contractunionscheduleoccupations.Contra
 	xtype : 'setup-contractunionscheduleoccupationform',
 	isDuplicateBtn : false,
 	autoScroll : true,
-	bodyPadding : 10,
+	bodyPadding : '5 0 5 10',
 	defaults : {
 		xtype : 'customtextfield',
 		layout : 'anchor'
@@ -34,7 +34,8 @@ Ext.define('CapsPay.view.adminview.setup.contractunionscheduleoccupations.Contra
 	/* end hidden field */
 
 	{
-		xtype : 'fieldcontainer',
+		xtype : 'container',
+		margin : '0 0 5 0',
 		anchor : '100%',
 		layout : 'hbox',
 		defaults : {
@@ -42,7 +43,7 @@ Ext.define('CapsPay.view.adminview.setup.contractunionscheduleoccupations.Contra
 			width : '50%'
 		},
 		items : [ {
-			xtype : 'fieldcontainer',
+			xtype : 'container',
 			maxWidth : 300,
 			layout : {
 				type : 'hbox',
@@ -52,7 +53,9 @@ Ext.define('CapsPay.view.adminview.setup.contractunionscheduleoccupations.Contra
 			items : [ {
 				xtype : 'customtextfield',
 				allowBlank : false,
-				flex : 1
+				flex : 1,
+				fieldLabel : 'Occ Code',
+				name : 'vendorNumber'
 			}, {
 				xtype : 'button',
 				width : 20,
@@ -60,9 +63,8 @@ Ext.define('CapsPay.view.adminview.setup.contractunionscheduleoccupations.Contra
 				listeners : {
 					click : 'openCostCodeSearchWin'
 				}
-			} ],
-			fieldLabel : 'Occ Code',
-			name : 'vendorNumber'
+			} ]
+			
 		},
 
 		{

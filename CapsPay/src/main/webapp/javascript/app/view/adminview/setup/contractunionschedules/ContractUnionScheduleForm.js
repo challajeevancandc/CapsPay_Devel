@@ -12,7 +12,7 @@ Ext.define('CapsPay.view.adminview.setup.contractunionschedules.ContractUnionSch
 	xtype : 'setup-contractunionscheduleform',
 	isDuplicateBtn : false,
 	autoScroll : true,
-	bodyPadding : 10,
+	bodyPadding : '5 0 5 10',
 	fieldDefaults :{
 		labelSeparator : ''
 	},
@@ -39,7 +39,7 @@ Ext.define('CapsPay.view.adminview.setup.contractunionschedules.ContractUnionSch
 			/* end hidden field */
 
 			{
-				xtype : 'fieldcontainer',
+				xtype : 'container',
 				anchor : '100%',
 				layout : 'column',
 				defaults : {
@@ -53,7 +53,8 @@ Ext.define('CapsPay.view.adminview.setup.contractunionschedules.ContractUnionSch
 						anchor : '100%'
 					},
 					items : [ {
-						xtype : 'fieldcontainer',
+						xtype : 'container',
+						margin : '0 0 5 0',
 						layout : 'hbox',
 						items : [ {
 							xtype : 'customtextfield',
@@ -115,7 +116,7 @@ Ext.define('CapsPay.view.adminview.setup.contractunionschedules.ContractUnionSch
 
 				}, {
 					columnWidth : .4,
-					xtype : 'fieldcontainer',
+					xtype : 'container',
 					layout : 'column',
 					items : [ {
 						// columnWidth:.25,
@@ -189,7 +190,7 @@ Ext.define('CapsPay.view.adminview.setup.contractunionschedules.ContractUnionSch
 				name : 'description'
 			},
 			{
-				xtype : 'fieldcontainer',
+				xtype : 'container',
 				anchor : '100%',
 				layout : 'hbox',
 				defaults : {
@@ -199,7 +200,7 @@ Ext.define('CapsPay.view.adminview.setup.contractunionschedules.ContractUnionSch
 					maxWidth : 350
 				},
 				items : [ {
-					xtype : 'fieldcontainer',
+					xtype : 'container',
 					layout : 'hbox',
 					width : '40%',
 					maxWidth : 310,
@@ -249,7 +250,8 @@ Ext.define('CapsPay.view.adminview.setup.contractunionschedules.ContractUnionSch
 				} ]
 			},
 			{
-				xtype : 'fieldcontainer',
+				xtype : 'container',
+				margin : '0 0 5 0',
 				anchor : '100%',
 				layout : 'hbox',
 				defaults : {
@@ -299,7 +301,8 @@ Ext.define('CapsPay.view.adminview.setup.contractunionschedules.ContractUnionSch
 				} ]
 			},
 			{
-				xtype : 'fieldcontainer',
+				xtype : 'container',
+				margin : '0 0 5 0',
 				anchor : '100%',
 				layout : 'hbox',
 				defaults : {
@@ -346,7 +349,8 @@ Ext.define('CapsPay.view.adminview.setup.contractunionschedules.ContractUnionSch
 				} ]
 			},
 			{
-				xtype : 'fieldcontainer',
+				xtype : 'container',
+				margin : '0 0 5 0',
 				anchor : '100%',
 				layout : 'hbox',
 				defaults : {
@@ -395,7 +399,8 @@ Ext.define('CapsPay.view.adminview.setup.contractunionschedules.ContractUnionSch
 				} ]
 			},
 			{
-				xtype : 'fieldcontainer',
+				xtype : 'container',
+				margin : '0 0 5 0',
 				anchor : '100%',
 				layout : 'hbox',
 				defaults : {
@@ -443,7 +448,8 @@ Ext.define('CapsPay.view.adminview.setup.contractunionschedules.ContractUnionSch
 				} ]
 			},
 			{
-				xtype : 'fieldcontainer',
+				xtype : 'container',
+				margin : '0 0 5 0',
 				anchor : '100%',
 				layout : 'hbox',
 				defaults : {
@@ -492,7 +498,8 @@ Ext.define('CapsPay.view.adminview.setup.contractunionschedules.ContractUnionSch
 						} ]
 			},
 			{
-				xtype : 'fieldcontainer',
+				xtype : 'container',
+				margin : '0 0 5 0',
 				anchor : '100%',
 				layout : 'hbox',
 				defaults : {
@@ -538,7 +545,8 @@ Ext.define('CapsPay.view.adminview.setup.contractunionschedules.ContractUnionSch
 				} ]
 			},
 			{
-				xtype : 'fieldcontainer',
+				xtype : 'container',
+				margin : '0 0 5 0',
 				anchor : '100%',
 				layout : 'hbox',
 				defaults : {
@@ -578,7 +586,8 @@ Ext.define('CapsPay.view.adminview.setup.contractunionschedules.ContractUnionSch
 				} ]
 			},
 			{
-				xtype : 'fieldcontainer',
+				xtype : 'container',
+				margin : '0 0 5 0',
 				anchor : '100%',
 				layout : 'hbox',
 				defaults : {
@@ -590,18 +599,19 @@ Ext.define('CapsPay.view.adminview.setup.contractunionschedules.ContractUnionSch
 							xtype : 'label',
 							text : '(Scale Rate mult. when 5 or less, else actual Rate Cap)',
 							width : '40%',
-							maxWidth : 340
+							maxWidth : 320
 						}, {
 							xtype : 'checkbox',
 							inputValue : 1,
 							uncheckedValue : 0,
+							labelWidth : 200,
 							// maxWidth : 300,
 							fieldLabel : 'Pay Short Wk Studio',
 							width : '20%',
 							name : 'payShortWkStudio'
 						} ]
 			}, {
-				xtype : 'fieldcontainer',
+				xtype : 'container',
 				anchor : '100%',
 				layout : 'hbox',
 				defaults : {
@@ -643,7 +653,7 @@ Ext.define('CapsPay.view.adminview.setup.contractunionschedules.ContractUnionSch
 					name : 'oneidledaybreaksweek'
 				} ]
 			}, {
-				xtype : 'fieldcontainer',
+				xtype : 'container',
 				anchor : '100%',
 				layout : 'hbox',
 				defaults : {
@@ -681,7 +691,7 @@ Ext.define('CapsPay.view.adminview.setup.contractunionschedules.ContractUnionSch
 					name : 'stayOnDay7UntilBreak'
 				} ]
 			}, {
-				xtype : 'fieldcontainer',
+				xtype : 'container',
 				anchor : '100%',
 				layout : 'hbox',
 				defaults : {

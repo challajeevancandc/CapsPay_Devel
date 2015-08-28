@@ -110,9 +110,10 @@ Ext.define('CapsPay.view.adminview.setup.contractunions.ContractUnionDetail', {
 		split : true
 	}, {
 		xtype : 'setup-contractunionform',
-		url : 'contractUnionController/saveOrUpdateContractUnion',// CapsPay.util.Helper.getServicePath()+'Employees.json',
+		url : 'contractUnionController/saveOrUpdateContractUnion',
 		region : 'south',
 		flex : 1,
+		maxHeight : 150,
 		split : true,
 		collapsible : true,
 		hideCollapseTool : true,

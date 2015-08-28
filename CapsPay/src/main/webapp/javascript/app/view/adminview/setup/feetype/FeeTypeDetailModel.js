@@ -12,7 +12,7 @@ Ext.define('CapsPay.view.adminview.setup.feetype.FeeTypeDetailModel', {
 		/* FeeType store declaration */
 		setupFeeTypeList : {
 			model : 'CapsPay.model.setup.FeeType',
-			autoLoad : true,
+			autoLoad : false,
 			autoDestroy : true,
 			remoteSort : true,
 			pageSize : Helper.getDefaultPageSize(),

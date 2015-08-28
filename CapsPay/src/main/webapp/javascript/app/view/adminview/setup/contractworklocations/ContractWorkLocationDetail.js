@@ -99,6 +99,7 @@ Ext.define('CapsPay.view.adminview.setup.contractworklocations.ContractWorkLocat
 				region : 'south',
 				url : 'contractWorkLocationController/saveOrUpdateContractWorkLocation',
 				flex : 1,
+				maxHeight : 140,
 				split : true,
 				collapsible : true,
 				hideCollapseTool : true,

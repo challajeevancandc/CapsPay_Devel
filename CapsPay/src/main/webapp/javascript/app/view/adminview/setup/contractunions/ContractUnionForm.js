@@ -11,7 +11,7 @@ Ext.define('CapsPay.view.adminview.setup.contractunions.ContractUnionForm', {
 	xtype : 'setup-contractunionform',
 	isDuplicateBtn : false,
 	autoScroll : true,
-	bodyPadding : 10,
+	bodyPadding : '5 0 5 10',
 	layout : 'anchor',
 	fieldDefaults :{
 		labelWidth : 100,
@@ -35,7 +35,7 @@ Ext.define('CapsPay.view.adminview.setup.contractunions.ContractUnionForm', {
 	/* end hidden field */
 
 	{
-		xtype : 'fieldcontainer',
+		xtype : 'container',
 		layout : 'column',
 		defaults : {
 			maxWidth : 400

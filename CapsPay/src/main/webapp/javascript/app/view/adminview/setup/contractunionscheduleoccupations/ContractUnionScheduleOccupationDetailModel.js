@@ -12,7 +12,7 @@ Ext.define('CapsPay.view.adminview.setup.contractunionscheduleoccupations.Contra
 	stores : {
 		setupContractUnionScheduleOccupationList : {
 			model : 'CapsPay.model.setup.ContractUnionScheduleOccupation',
-			autoLoad : true,
+			autoLoad : false,
 			proxy : {
 				type : 'ajax',
 				url : 'contractUnionScheduleOccupationController/getContractUnionScheduleOccupationsList',
@@ -24,7 +24,7 @@ Ext.define('CapsPay.view.adminview.setup.contractunionscheduleoccupations.Contra
 		},
 		setupContractUnionLocalScheduleList : {
 			model : 'CapsPay.model.setup.ContractUnionScheduleOccupation',
-			autoLoad : true,
+			autoLoad : false,
 			proxy : {
 				type : 'ajax',
 				url : 'contractUnionScheduleOccupationController/getContractUnionSchedulesList',
@@ -36,7 +36,7 @@ Ext.define('CapsPay.view.adminview.setup.contractunionscheduleoccupations.Contra
 		},
 		setupContractUnionLocalList : {
 			model : 'CapsPay.model.setup.ContractUnionScheduleOccupation',
-			autoLoad : true,
+			autoLoad : false,
 			proxy : {
 				type : 'ajax',
 				url : 'contractUnionScheduleOccupationController/getContractUnionLocalList',
@@ -48,7 +48,7 @@ Ext.define('CapsPay.view.adminview.setup.contractunionscheduleoccupations.Contra
 		},
 		setupWCompTypeList : {
 			model : 'CapsPay.model.setup.ContractUnionScheduleOccupation',
-			autoLoad : true,
+			autoLoad : false,
 			proxy : {
 				type : 'ajax',
 				url : 'contractUnionScheduleOccupationController/getWCompTypeList',
