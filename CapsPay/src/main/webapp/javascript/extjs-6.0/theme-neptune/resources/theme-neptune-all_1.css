@@ -128,3 +128,9 @@ font: normal 12px/17px helvetica, arial, verdana, sans-serif !important;
 }
 
 /* End of Font sizes modification in neptune theme*/
+
+/*field set border size */
+fieldset {
+	border-radius : 5px;
+	margin-bottom : 5px !important;
+}
