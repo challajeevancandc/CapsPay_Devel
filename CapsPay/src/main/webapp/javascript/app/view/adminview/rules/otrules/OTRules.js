@@ -71,9 +71,19 @@ Ext.define('CapsPay.view.adminview.rules.otrules.OTRules', {
 	}, {
 		xtype : 'rules-otrulesform',
 		region : 'south',
+		 plugins: 'responsive',
+		 responsiveConfig: {
+             'height < 768': {
+            	 maxHeight : 500
+             },
+
+             'height >= 800': {
+            	 maxHeight : 600
+             }
+         },
 		url : '',
 		flex : 4,
-		maxHeight : 500,
+		//maxHeight : 500,
 		split : true,
 		collapsible : true,
 		hideCollapseTool : true,

@@ -17,6 +17,7 @@ Ext.define('CapsPay.view.adminview.rules.mprules.MPRules', {
 	viewModel : {
 		type : 'rules-mprules-viewmodel'
 	},
+	 plugins: 'responsive',
 	//added property to get the grid object and form dynamically
 	gridReference : 'mpRulesGrid',
 	formReference : 'mpRulesForm',
@@ -69,9 +70,19 @@ Ext.define('CapsPay.view.adminview.rules.mprules.MPRules', {
 	}, {
 		xtype : 'rules-mprulesform',
 		region : 'south',
+		
+		 responsiveConfig: {
+             'height < 600': {
+            	 maxHeight : 650
+             },
+
+             'height >= 600': {
+            	 maxHeight : 700
+             }
+         },
+		flex : 5,
 		url : '',
-		flex : 3,
-		maxHeight : 520,
+		//maxHeight : 520,
 		split : true,
 		collapsible : true,
 		hideCollapseTool : true,

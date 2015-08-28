@@ -19,6 +19,7 @@ Ext.define('CapsPay.view.adminview.rules.restviolationrules.RestViolationRules',
 					viewModel : {
 						type : 'rules-restviolationrules-viewmodel'
 					},
+					plugins: 'responsive',
 					// added property to get the grid object and form xtype
 					// dynamically
 					gridReference : 'restViolationRulesGrid',
@@ -73,8 +74,17 @@ Ext.define('CapsPay.view.adminview.rules.restviolationrules.RestViolationRules',
 						xtype : 'rules-restviolationrulesform',
 						region : 'south',
 						url : '',
-						flex : 3,
-						maxHeight : 520,
+						
+						 responsiveConfig: {
+				             'height < 600': {
+				            	 maxHeight : 650
+				             },
+
+				             'height >= 600': {
+				            	 maxHeight : 700
+				             }
+				         },
+						flex : 5,
 						split : true,
 						collapsible : true,
 						hideCollapseTool : true,
