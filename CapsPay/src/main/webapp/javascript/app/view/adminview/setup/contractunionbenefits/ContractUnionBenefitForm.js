@@ -72,6 +72,7 @@ Ext.define('CapsPay.view.adminview.setup.contractunionbenefits.ContractUnionBene
 			xtype : 'displayfield',
 			margin : '0 0 0 20',
 			fieldLabel : 'Description',
+			labelWidth : 80,
 			allowBlank : false,
 			width : '55%',
 			name : 'description',
@@ -101,6 +102,7 @@ Ext.define('CapsPay.view.adminview.setup.contractunionbenefits.ContractUnionBene
 		}, {
 			xtype : 'textfield',
 			fieldLabel : 'Rate Group',
+			labelWidth : 80,
 			margin : '0 0 0 20',
 			width : '25%',
 			maxWidth : 250,

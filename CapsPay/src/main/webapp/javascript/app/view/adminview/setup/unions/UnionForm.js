@@ -36,7 +36,7 @@ Ext.define('CapsPay.view.adminview.setup.unions.UnionForm', {
 	/* end hidden field */
 	{
 		fieldLabel : 'Union Id',
-		maxWidth : 350,
+		maxWidth : 300,
 		allowBlank : false,
 		maxLength : 20,
 		name : 'unionId'
@@ -49,6 +49,7 @@ Ext.define('CapsPay.view.adminview.setup.unions.UnionForm', {
 	}, {
 		fieldLabel : 'Parent Union',
 		maxLength : 45,
+		maxWidth : 300,
 		name : 'parentUnion'
 	}, {
 		xtype : 'checkbox',

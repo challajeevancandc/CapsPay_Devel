@@ -64,20 +64,23 @@ Ext.define('CapsPay.view.adminview.setup.contracthirelocations.ContractHireLocat
 			xtype : 'rownumberer',
 			width : 40
 		}, {
+			text : 'Loc Code',
+			width : 100,
+			flex : 1,
+			dataIndex : 'hireLocationCode'
+		}, {
 			text : 'Loc Name',
 			flex : 1,
 			dataIndex : 'hireLocationName'
 		}, {
-			text : 'Loc Code',
-			width : 100,
-			dataIndex : 'hireLocationCode'
-		}, {
 			text : 'IdUnionJurisdiction',
 			width : 100,
+			hidden : true,
 			dataIndex : 'id'
 		}, {
 			text : 'IdContractLocation',
 			width : 100,
+			hidden : true,
 			dataIndex : 'idContract'
 		}, {
 			text : 'Update Count',

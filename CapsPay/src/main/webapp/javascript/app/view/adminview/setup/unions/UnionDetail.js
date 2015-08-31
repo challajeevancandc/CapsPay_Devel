@@ -73,7 +73,6 @@ Ext.define('CapsPay.view.adminview.setup.unions.UnionDetail', {
 			text : 'Allow Premium OT',
 			dataIndex : 'allowPremiumOT',
 			minWidth : 150,
-			hidden : true,
 			flex : 1
 		}, {
 			text : 'Address 1',

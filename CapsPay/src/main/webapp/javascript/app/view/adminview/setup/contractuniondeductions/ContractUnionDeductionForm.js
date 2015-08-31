@@ -76,6 +76,7 @@ Ext.define(	'CapsPay.view.adminview.setup.contractuniondeductions.ContractUnionD
 				inputValue : 1,
 				uncheckedValue : 0,
 				checked : true,
+				reference : 'cbIsActive',
 				name : 'isActive'
 			}, {
 				xtype : 'combo',
@@ -106,18 +107,21 @@ Ext.define(	'CapsPay.view.adminview.setup.contractuniondeductions.ContractUnionD
 				fieldLabel : 'Cap Lifetime Amount',
 				maxLength : 9,
 				decimalPrecision : 2,
+				maxWidth : 260,
 				name : 'capLifeTimeAmount'
 			}, {
 				xtype : 'customnumberfield',
 				fieldLabel : 'Cap Month Amount',
 				maxLength : 9,
 				decimalPrecision : 2,
+				maxWidth : 260,
 				name : 'capMonthAmount'
 			}, {
 				xtype : 'customnumberfield',
 				fieldLabel : 'Employer Match Amount',
 				maxLength : 9,
 				decimalPrecision : 2,
+				maxWidth : 260,
 				name : 'employerMatchAmount'
 			}, {
 				xtype : 'textfield',
@@ -162,6 +166,7 @@ Ext.define(	'CapsPay.view.adminview.setup.contractuniondeductions.ContractUnionD
 			items : [ {
 				xtype : 'displayfield',
 				fieldLabel : 'Description',
+				cls : 'displayfieldCls',
 				name : 'description'
 			}, {
 				xtype : 'numberfield',
@@ -179,9 +184,10 @@ Ext.define(	'CapsPay.view.adminview.setup.contractuniondeductions.ContractUnionD
 				listConfig : {
 					minWidth : 300
 				},
-				/*
-				 * bind : { store : '{contractList}' },
-				 */
+				bind : {
+					disabled : '{cbIsActive.checked}'//,
+					//store : '{contractList}' 
+				},
 				valueField : 'id',
 				displayField : 'value',
 				queryMode : 'local',
@@ -203,23 +209,27 @@ Ext.define(	'CapsPay.view.adminview.setup.contractuniondeductions.ContractUnionD
 				fieldLabel : 'Net Check Minimum',
 				maxLength : 9,
 				decimalPrecision : 2,
+				maxWidth : 260,
 				name : 'netCheckMinimum'
 			}, {
 				xtype : 'customnumberfield',
 				fieldLabel : 'Cap YTD Amount',
 				maxLength : 9,
 				decimalPrecision : 2,
+				maxWidth : 260,
 				name : 'capYTDAmount'
 			}, {
 				xtype : 'customnumberfield',
 				fieldLabel : 'Cap Check Amount',
 				maxLength : 9,
 				decimalPrecision : 2,
+				maxWidth : 260,
 				name : 'capCheckAmount'
 			}, {
 				xtype : 'customnumberfield',
 				fieldLabel : 'Employer Match Percent',
 				decimalPrecision : 4,
+				maxWidth : 260,
 				name : 'employerMatchPercent'
 			}, {
 				xtype : 'textfield',
@@ -241,14 +251,16 @@ Ext.define(	'CapsPay.view.adminview.setup.contractuniondeductions.ContractUnionD
 			margin : '0 0 0 20',
 			defaults : {
 				labelWidth : 180,
-				maxWidth : 300,
+				maxWidth : 260,
 				anchor : '100%'
 			},
 			items : [ {
 				xtype : 'displayfield',
+				cls : 'displayfieldCls',
 				fieldLabel : ''
 			}, {
 				xtype : 'displayfield',
+				cls : 'displayfieldCls',
 				fieldLabel : ''
 			}, {
 				xtype : 'checkbox',

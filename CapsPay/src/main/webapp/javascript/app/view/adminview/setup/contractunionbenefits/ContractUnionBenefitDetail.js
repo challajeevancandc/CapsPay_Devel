@@ -64,9 +64,10 @@ Ext.define('CapsPay.view.adminview.setup.contractunionbenefits.ContractUnionBene
 					   cls : 'tbLblCls',
 					   labelSeparator : '',
 					   labelWidth:80,
-					   bind:{
-						   store:'{setupContractUnionLocals}' 
-					  },
+					   margin : '0 0 0 10',
+//					   bind:{
+//						   store:'{setupContractUnionLocals}' 
+//					  },
 					  valueField:'id', 
 					  displayField:'value',
 					  queryMode:'local', 

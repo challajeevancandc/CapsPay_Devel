@@ -125,6 +125,7 @@ Ext.define('CapsPay.view.adminview.setup.contractunionschedules.ContractUnionSch
 						items : [ {
 							xtype : 'displayfield',
 							labelSeparator : '',
+							cls : 'contractunionscheduleCls',
 							fieldLabel : 'Hourly Pay'
 						}, {
 							xtype : 'checkbox',
@@ -140,6 +141,7 @@ Ext.define('CapsPay.view.adminview.setup.contractunionschedules.ContractUnionSch
 						items : [ {
 							xtype : 'displayfield',
 							labelSeparator : '',
+							cls : 'contractunionscheduleCls',
 							fieldLabel : 'Daily Pay'
 						}, {
 							xtype : 'checkbox',
@@ -155,6 +157,7 @@ Ext.define('CapsPay.view.adminview.setup.contractunionschedules.ContractUnionSch
 						items : [ {
 							xtype : 'displayfield',
 							labelSeparator : '',
+							cls : 'contractunionscheduleCls',
 							fieldLabel : 'Weekly Pay'
 						}, {
 							xtype : 'checkbox',
@@ -169,6 +172,7 @@ Ext.define('CapsPay.view.adminview.setup.contractunionschedules.ContractUnionSch
 						items : [ {
 							xtype : 'displayfield',
 							labelSeparator : '',
+							cls : 'contractunionscheduleCls',
 							labelWidth : 150,
 							fieldLabel : 'Hourly Guarantees'
 						}, {

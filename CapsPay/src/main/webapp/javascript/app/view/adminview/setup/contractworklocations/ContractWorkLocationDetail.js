@@ -66,13 +66,13 @@ Ext.define('CapsPay.view.adminview.setup.contractworklocations.ContractWorkLocat
 				}, {
 					text : 'Loc Code',
 					width : 100,
+					flex : 1,
 					dataIndex : 'locCode'
 				}, {
 					text : 'Loc Name',
 					flex : 1,
 					dataIndex : 'locName'
 				},
-
 				{
 					text : 'IdUnionJurisdiction',
 					width : 100,

@@ -36,7 +36,7 @@ Ext.define('CapsPay.view.adminview.setup.offices.OfficeForm', {
 	/* end hidden field */
 	{
 		fieldLabel : 'Abrev',
-		maxWidth : 400,
+		maxWidth : 300,
 		allowBlank : false,
 		maxLength : 9,
 		name : 'officeAbrev'
