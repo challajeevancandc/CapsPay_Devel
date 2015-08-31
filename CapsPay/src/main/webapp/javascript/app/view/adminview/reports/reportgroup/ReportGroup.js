@@ -89,6 +89,7 @@ Ext.define('CapsPay.view.adminview.reports.reportgroup.ReportGroup', {
 		xtype : 'reports-reportgroupform',
 		url : 'reportGroupController/saveOrUpdateReportGroup',
 		region : 'south',
+		maxHeight : 250,
 		flex : 1,
 		split : true,
 		collapsible : true,

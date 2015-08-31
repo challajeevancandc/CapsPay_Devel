@@ -8,7 +8,7 @@ Ext.define('CapsPay.view.adminview.reports.reportgroup.ReportGroupForm', {
 	extend : 'CapsPay.view.common.CustomForm',
 	requires : [ 'CapsPay.view.common.CustomForm' ],
 	xtype : 'reports-reportgroupform',
-	bodyPadding : '20 10 20 10',
+	bodyPadding : '5 10 5 10',
 	autoScroll : true,
 	layout : {
 		type : 'anchor'
