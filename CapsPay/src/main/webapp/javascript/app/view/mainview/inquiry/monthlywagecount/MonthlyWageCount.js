@@ -31,129 +31,133 @@ Ext.define('CapsPay.view.mainview.inquiry.monthlywagecount.MonthlyWageCount', {
 		region : 'center',
 		reference : 'monthlyWageCountGrid',
 		tbar : [ {
-			xtype : 'fieldcontainer',
-			anchor : '100%',
+			xtype : 'container',
 			layout : 'vbox',
-			items : [ {
+			items : [
+			{
 				xtype : 'fieldcontainer',
-				anchor : '100%',
+				fieldLabel : 'Work Date',
+				cls : 'fieldContainerCls tbLblCls',
 				layout : 'hbox',
-				defaults : {
-					xtype : 'displayfield'
-				},
+				labelSeparator : '',
 				items : [ {
-					fieldLabel : 'Blank',
-					labelStyle : 'visibility:hidden;'
-				}, {
+					xtype : 'checkbox',
+					width : 20,
+					inputValue : 1,
+					uncheckedValue : 0,
+					checked : true,
+					name : 'isWorkDate',
 					fieldLabel : 'All',
+					cls : 'tbLblCls',
+					labelSeparator : '',
+					labelAlign : 'top',
+					reference : 'cbWorkDate',
+					listeners : {
+						change : 'onWorkDateChange'
+					}
 				}, {
+					xtype : 'datefield',
+					bind:{
+						disabled:'{cbWorkDate.checked}'
+					},
+					disabled: true,
+					maxWidth : 110,
+					padding : '0 0 0 10',
 					fieldLabel : 'From',
+					cls : 'tbLblCls',
+					labelSeparator : '',
+					labelAlign : 'top',
+					format : Helper.getDefaultDateFormat(),
+					//value : new Date(),
+					reference : 'fromWorkDate',
+					name : 'fromWorkDate'
 				}, {
+					xtype : 'datefield',
+					bind:{
+						disabled:'{cbWorkDate.checked}'
+					},
+					maxWidth : 110,
 					fieldLabel : 'To',
-					margin : '0 0 0 30',
+					labelAlign : 'top',
+					cls : 'tbLblCls',
+					labelSeparator : '',
+					disabled: true,
+					format : Helper.getDefaultDateFormat(),
+					//value : new Date(),
+					padding : '0 0 0 10',
+					reference : 'toWorkDate',
+					name : 'toWorkDate'
 				} ]
 			}, {
 				xtype : 'fieldcontainer',
-				fieldLabel : 'Work Date',
-				// labelWidth : 100,
-				layout : 'hbox',
-				defaults : {
-				// padding : '0 0 0 10'
-				},
-				items : [ {
-					xtype : 'checkbox',
-					anchor : '15%',
-					inputValue : 1,
-					uncheckedValue : 0,
-					checked : true,
-					name : '',
-					reference : 'cbWorkDate'
-				}, {
-					xtype : 'datefield',
-					bind:{
-						disabled:'{cbWorkDate.checked}'
-					},
-					anchor : '10%',
-					disabled: true,
-					maxWidth : 200,
-					margin : '0 0 0 10',
-					format : Helper.getDefaultDateFormat(),
-					value : new Date(),
-					name : ''
-				}, {
-					xtype : 'datefield',
-					bind:{
-						disabled:'{cbWorkDate.checked}'
-					},
-					anchor : '10%',
-					maxWidth : 200,
-					disabled: true,
-					format : Helper.getDefaultDateFormat(),
-					value : new Date(),
-					margin : '0 0 0 10',
-					name : ''
-				}, ]
-			}, {
-				xtype : 'fieldcontainer',
 				fieldLabel : 'Check Date',
-				// labelWidth : 100,
+				cls : 'tbLblCls',
+				labelSeparator : '',
 				layout : 'hbox',
-				defaults : {
-				// padding : '0 0 0 10'
-				},
 				items : [ {
 					xtype : 'checkbox',
+					width : 20,
 					inputValue : 1,
 					uncheckedValue : 0,
 					checked : true,
-					anchor : '15%',
-					name : '',
-					reference : 'cbCheckDate'
+					name : 'isCheckDate',
+					labelAlign : 'top',
+					reference : 'cbCheckDate',
+					listeners : {
+						change : 'onCheckDateChange'
+					}
 				}, {
 					xtype : 'datefield',
 					bind:{
 						disabled:'{cbCheckDate.checked}'
 					},
-					anchor : '10%',
-					maxWidth : 200,
+					maxWidth : 110,
 					disabled: true,
 					format : Helper.getDefaultDateFormat(),
-					value : new Date(),
-					margin : '0 0 0 10',
-					name : ''
+					//value : new Date(),
+					padding : '0 0 0 10',
+					reference : 'fromCheckDate',
+					name : 'fromCheckDate'
 				}, {
 					xtype : 'datefield',
 					bind:{
 						disabled:'{cbCheckDate.checked}'
 					},
-					anchor : '10%',
-					maxWidth : 200,
+					maxWidth : 110,
 					disabled: true,
 					format : Helper.getDefaultDateFormat(),
-					value : new Date(),
+					//value : new Date(),
+					padding : '0 0 0 10',
+					reference : 'toCheckDate',
+					name : 'toCheckDate'
+				} ,{
+					xtype : 'button',
+					text : 'Search',
+					cls : 'tbLblCls',
 					margin : '0 0 0 10',
-					name : ''
-				}, ]
+					listeners : {
+						click : 'onSearchBtnClick'
+					}
+				}, {
+					xtype : 'button',
+					text : 'Clear',
+					cls : 'tbLblCls',
+					margin : '0 0 0 10',
+					listeners : {
+						click : 'onClearBtnClick'
+					}
+				}, {
+					xtype : 'button',
+					text : 'CSV',
+					cls : 'tbLblCls',
+					margin : '0 0 0 10',
+					listeners : {
+						click : 'onCSVBtnClick'
+					}
+				}]
 			} ]
-		}, {
-			xtype : 'button',
-			text : 'Search',
-			listeners : {
-				click : 'onSearchBtnClick'
-			}
-		}, {
-			xtype : 'button',
-			text : 'Clear',
-			listeners : {
-				click : 'onClearBtnClick'
-			}
-		}, {
-			xtype : 'button',
-			text : 'CSV',
-			listeners : {
-				click : 'onCSVBtnClick'
-			}
-		}, '-' ],
+		}		
+		],
 		dockedItems:[{
 			xtype : 'toolbar',
 			dock:'bottom',
@@ -161,31 +165,21 @@ Ext.define('CapsPay.view.mainview.inquiry.monthlywagecount.MonthlyWageCount', {
 			style:'background-color:white;',
 			padding : '5 5 0 0',
 			// anchor : '80%',
-			items : [ {
-				xtype : 'tbspacer',
-				width : 50
-			},{
+			items : [
+			{
 				xtype : 'displayfield',
+				margin : '0 0 0 5',
+				labelSeparator : '',
+				cls : 'titleTextCls',
+				reference : 'dspTotalGross',
 				fieldLabel : 'Total Gross'
 			}, {
-				xtype : 'tbspacer',
-				width : 5
-			}, {
 				xtype : 'displayfield',
-				name : ''
-			}, {
-				xtype : 'tbspacer',
-				width : 50
-			}, {
-				xtype : 'displayfield',
+				margin : '0 0 0 20',
+				labelSeparator : '',
+				cls : 'titleTextCls',
+				reference : 'dspTotalCount',
 				fieldLabel : 'Total Count'
-			}, {
-				xtype : 'tbspacer',
-				width : 5
-			}, {
-				xtype : 'displayfield',
-				fieldLabel : '',
-				name : ''
 			} ]
 		}],
 		columns : [ {
@@ -219,17 +213,17 @@ Ext.define('CapsPay.view.mainview.inquiry.monthlywagecount.MonthlyWageCount', {
 			text : 'Work State',
 			dataIndex : 'workState',
 			flex : 1,
-			minWidth : 100,
+			minWidth : 100
 		}, {
 			text : 'Month To Date Gross',
 			dataIndex : 'monthGross',
 			flex : 1,
-			minWidth : 100,
+			minWidth : 100
 		}, {
 			text : 'Month To Date Count',
 			dataIndex : 'monthCount',
 			flex : 1,
-			minWidth : 100,
+			minWidth : 100
 		} ],
 		bind : {
 			store : '{monthlyWageCountList}'
@@ -237,16 +231,5 @@ Ext.define('CapsPay.view.mainview.inquiry.monthlywagecount.MonthlyWageCount', {
 		flex : 1,
 		split : true
 	}
-	// {
-	// xtype : 'project-projectaccruedform',
-	// url : '',
-	// region : 'south',
-	// flex : 1,
-	// split : true,
-	// collapsible : true,
-	// hideCollapseTool : true,
-	// header : false,
-	// reference : 'projectAccruedForm'
-	// }
  ]
 });
