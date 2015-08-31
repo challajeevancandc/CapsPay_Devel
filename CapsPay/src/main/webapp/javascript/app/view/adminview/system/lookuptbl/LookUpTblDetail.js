@@ -56,8 +56,7 @@ Ext.define('CapsPay.view.adminview.system.lookuptbl.LookUpTblDetail',
 						}, {
 							text : 'Value Number',
 							dataIndex : 'valueNumber',
-							minWidth : 100,
-							flex : 1
+							minWidth : 120
 						}, {
 							text : 'Description',
 							dataIndex : 'description',

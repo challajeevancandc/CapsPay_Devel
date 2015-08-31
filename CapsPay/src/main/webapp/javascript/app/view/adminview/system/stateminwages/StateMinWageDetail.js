@@ -30,7 +30,7 @@ Ext.define('CapsPay.view.adminview.system.stateminwages.StateMinWageDetail', {
 		modelName : 'CapsPay.model.system.StateMinWage',
 		region : 'center',
 		reference : 'stateMinWageGrid',
-		titleText : 'State Minimum Wage',
+		//titleText : 'State Minimum Wage',
 		columns : [ {
 			xtype : 'rownumberer',
 			width : 40

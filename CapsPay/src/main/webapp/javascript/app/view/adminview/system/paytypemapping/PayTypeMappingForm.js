@@ -9,7 +9,7 @@ Ext.define('CapsPay.view.adminview.system.paytypemapping.PayTypeMappingForm',{
 	xtype:'system-paytypemappingform',
 	isDuplicateBtn:false,
 	autoScroll:true,
-	bodyPadding:10,
+	bodyPadding : '5 10 5 10',
 	defaults:{
 		xtype : 'combo',
 		selectOnFocus : true,

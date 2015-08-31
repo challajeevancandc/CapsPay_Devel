@@ -9,7 +9,7 @@ Ext.define('CapsPay.view.adminview.system.trackingkeysets.TrackingKeySetForm',{
 	xtype:'system-trackingkeysetform',
 	isDuplicateBtn:false,
 	autoScroll:true,
-	bodyPadding : '10 10 10 10',
+	bodyPadding : '5 10 5 10',
 	defaults:{
 		xtype:'customtextfield',
 		layout:'anchor'
@@ -47,7 +47,8 @@ Ext.define('CapsPay.view.adminview.system.trackingkeysets.TrackingKeySetForm',{
 			fieldLabel : 'Set Name',
 			name : 'setName',
 			maxLength : 45,
-			width : '40%',
+			maxWidth : 300,
+			width : '100%',
 			allowBlank:false
 		}
 		         ]

@@ -10,7 +10,7 @@ Ext.define('CapsPay.view.adminview.system.nonsymmetrytax.NonSymmetryTaxForm', {
 	xtype : 'system-nonsymmetrytaxform',
 	isDuplicateBtn : false,
 	autoScroll : true,
-	bodyPadding : 10,
+	bodyPadding : '5 10 5 10',
 	layout : {
 		type : 'vbox',
 		align : 'stretch'
@@ -72,12 +72,13 @@ Ext.define('CapsPay.view.adminview.system.nonsymmetrytax.NonSymmetryTaxForm', {
 					fieldLabel : 'Is Active',
 					inputValue : 1,
 					uncheckedValue : 0,
-					flex : 1,
+					width : 235,
+					
 					checked : true
 				}, {
 					xtype : 'datefield',
 					allowBlank : false,
-					width : 210,
+					flex : 1,
 					labelWidth : 100,
 					format : Helper.getDefaultDateFormat(),
 					fieldLabel : 'Effective Date'
@@ -185,6 +186,7 @@ Ext.define('CapsPay.view.adminview.system.nonsymmetrytax.NonSymmetryTaxForm', {
 				xtype : 'grid',
 				width : 382,
 				height : 100,
+				margin : '5 0 0 0',
 				border : true,
 				autoScroll : true,
 				columns : [ {
