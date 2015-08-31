@@ -4,24 +4,24 @@
  * @author kshahu
  */
 
-Ext.define('CapsPay.view.adminview.client.clientcontracts.ClientContractDetail',
+Ext.define('CapsPay.view.adminview.client.clientcontracts.ClientContracts',
 				{
 					extend : 'Ext.container.Container',
-					xtype : 'client-clientcontractdetail',
+					xtype : 'client-clientcontracts',
 					title : 'Client Contracts',
 					requires : [
 							'Ext.container.Container',
-							'CapsPay.view.adminview.client.clientcontracts.ClientContractDetailModel',
-							'CapsPay.view.adminview.client.clientcontracts.ClientContractDetailController',
-							'CapsPay.view.adminview.client.clientcontracts.ClientContractForm' ],
-					controller : 'client-clientcontractdetail-viewctrl',
+							'CapsPay.view.adminview.client.clientcontracts.ClientContractsModel',
+							'CapsPay.view.adminview.client.clientcontracts.ClientContractsController',
+							'CapsPay.view.adminview.client.clientcontracts.ClientContractsForm' ],
+					controller : 'client-clientcontracts-viewctrl',
 					viewModel : {
-						type : 'client-clientcontractdetail-viewmodel'
+						type : 'client-clientcontracts-viewmodel'
 					},
 					// added property to get the grid object and form
 					// dynamically
-					gridReference : 'clientContractGrid',
-					formReference : 'clientContractForm',
+					gridReference : 'clientContractsGrid',
+					formReference : 'clientContractsForm',
 					// End
 					layout : {
 						type : 'border',
@@ -33,7 +33,7 @@ Ext.define('CapsPay.view.adminview.client.clientcontracts.ClientContractDetail',
 						// this model name property is used to add column level filter based
 						// upon model data type
 						modelName : 'CapsPay.model.client.ClientContract',
-						reference : 'clientContractGrid',
+						reference : 'clientContractsGrid',
 						columns : [ {
 							xtype : 'rownumberer'
 						}, {
@@ -75,7 +75,7 @@ Ext.define('CapsPay.view.adminview.client.clientcontracts.ClientContractDetail',
 						flex : 2,
 						split : true
 					}, {
-						xtype : 'client-clientcontractform',
+						xtype : 'client-clientcontractsform',
 						url : '',
 						region : 'south',
 						flex : 1,
@@ -85,7 +85,7 @@ Ext.define('CapsPay.view.adminview.client.clientcontracts.ClientContractDetail',
 						hideCollapseTool : true,
 						header : false,
 						isCopyContractBtn : true,
-						reference : 'clientContractForm'
+						reference : 'clientContractsForm'
 					}
 
 					]

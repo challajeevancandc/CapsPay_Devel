@@ -4,18 +4,18 @@
  * @author kshahu
  */
 
-Ext.define('CapsPay.view.adminview.client.clientcontracts.ClientContractDetailController', {
+Ext.define('CapsPay.view.adminview.client.clientcontracts.ClientContractsController', {
 			extend : 'Ext.app.ViewController',
 			/*
 			 * this mixin provides the save/delete/update/clear/refresh
 			 * functionality on respective button click
 			 */
 			mixins : [ 'CapsPay.util.CommonToolbarFunction' ],
-			alias : 'controller.client-clientcontractdetail-viewctrl',
+			alias : 'controller.client-clientcontracts-viewctrl',
 			onClearBtnClick : function() {
 				this
 						.resetFormFields(this
-								.lookupReference('clientContractForm'));
+								.lookupReference('clientContractsForm'));
 				this.lookupReference('contractCmb').show();
 				this.lookupReference('copyContractsFieldContainer').hide();
 			},

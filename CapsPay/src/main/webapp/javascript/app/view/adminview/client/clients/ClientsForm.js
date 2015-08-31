@@ -6,11 +6,11 @@
 
 Ext
 		.define(
-				'CapsPay.view.adminview.client.clients.ClientForm',
+				'CapsPay.view.adminview.client.clients.ClientsForm',
 				{
 					extend : 'CapsPay.view.common.CustomForm',
 					requires : [ 'CapsPay.view.common.CustomForm' ],
-					xtype : 'client-clientform',
+					xtype : 'client-clientsform',
 					bodyPadding : '5 0 5 10',
 					autoScroll : true,
 					layout : {

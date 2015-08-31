@@ -1,11 +1,11 @@
 /**
- * Client - clients detail viewmodel
+ * Client - clients viewmodel
  * @author kshahu
  */
-Ext.define('CapsPay.view.adminview.client.clients.ClientDetailModel', {
+Ext.define('CapsPay.view.adminview.client.clients.ClientsModel', {
 	extend : 'Ext.app.ViewModel',
 	requires : [ 'CapsPay.model.client.Clients' ],
-	alias : 'viewmodel.client-clientdetail-viewmodel',
+	alias : 'viewmodel.client-clients-viewmodel',
 	stores : {
 		/*Clients store declaration*/
 		clientList : {

@@ -3,22 +3,22 @@
  * @author kshahu
  */
 
-Ext.define('CapsPay.view.adminview.client.clients.ClientDetail', {
+Ext.define('CapsPay.view.adminview.client.clients.Clients', {
 	extend : 'Ext.container.Container',
-	xtype : 'client-clientdetail',
+	xtype : 'client-clients',
 	title : 'Clients',
 	requires : [ 'Ext.container.Container',
-			'CapsPay.view.adminview.client.clients.ClientDetailController',
-			'CapsPay.view.adminview.client.clients.ClientDetailModel',
-			'CapsPay.view.adminview.client.clients.ClientForm',
+			'CapsPay.view.adminview.client.clients.ClientsController',
+			'CapsPay.view.adminview.client.clients.ClientsModel',
+			'CapsPay.view.adminview.client.clients.ClientsForm',
 			'CapsPay.view.common.CustomGrid' ],
-	controller : 'client-clientdetail-viewctrl',
+	controller : 'client-clients-viewctrl',
 	viewModel : {
-		type : 'client-clientdetail-viewmodel'
+		type : 'client-clients-viewmodel'
 	},
 	//added property to get the grid object and form xtype dynamically
-	gridReference : 'clientGrid',
-	formReference : 'clientForm',
+	gridReference : 'clientsGrid',
+	formReference : 'clientsForm',
 	//End
 	layout : {
 		type : 'border',
@@ -32,7 +32,7 @@ Ext.define('CapsPay.view.adminview.client.clients.ClientDetail', {
 		// upon model data type
 		modelName : 'CapsPay.model.client.Clients',
 	    enablePaging:{storeName : '{clientList}'},
-		reference : 'clientGrid',
+		reference : 'clientsGrid',
 		columns : [ {
 			xtype : 'rownumberer'
 		}, {
@@ -350,7 +350,7 @@ Ext.define('CapsPay.view.adminview.client.clients.ClientDetail', {
 		},
 		flex : 1
 	}, {
-		xtype : 'client-clientform',
+		xtype : 'client-clientsform',
 		region : 'south',
 		url : '',
 		flex : 3,
@@ -359,7 +359,7 @@ Ext.define('CapsPay.view.adminview.client.clients.ClientDetail', {
 		collapsible : true,
 		hideCollapseTool : true,
 		header : false,
-		reference : 'clientForm'
+		reference : 'clientsForm'
 	}
 
 	]

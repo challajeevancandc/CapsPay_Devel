@@ -4,10 +4,10 @@
  * @author kshahu
  */
 
-Ext.define('CapsPay.view.adminview.client.clientcontracts.ClientContractForm', {
+Ext.define('CapsPay.view.adminview.client.clientcontracts.ClientContractsForm', {
 	extend : 'CapsPay.view.common.CustomForm',
 	requires : [ 'CapsPay.view.common.CustomForm' ],
-	xtype : 'client-clientcontractform',
+	xtype : 'client-clientcontractsform',
 	bodyPadding : '5 10 5 10',
 	autoScroll : true,
 	layout : {

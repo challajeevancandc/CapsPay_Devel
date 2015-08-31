@@ -4,10 +4,10 @@
  * @author kshahu
  */
 
-Ext.define('CapsPay.view.adminview.client.clientcontracts.ClientContractDetailModel',
+Ext.define('CapsPay.view.adminview.client.clientcontracts.ClientContractsModel',
 		{
 			extend : 'Ext.app.ViewModel',
-			alias : 'viewmodel.client-clientcontractdetail-viewmodel',
+			alias : 'viewmodel.client-clientcontracts-viewmodel',
 			requires : [ 'CapsPay.model.client.ClientContract','CapsPay.model.setup.Contracts' ],
 			stores : {
 				clientContractList : {
