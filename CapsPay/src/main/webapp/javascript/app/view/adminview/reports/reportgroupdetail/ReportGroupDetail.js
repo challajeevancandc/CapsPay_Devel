@@ -6,7 +6,8 @@
 
 Ext.define('CapsPay.view.adminview.reports.reportgroupdetail.ReportGroupDetail',
 {
-	extend : 'Ext.container.Container',
+	//extend : 'Ext.container.Container',
+	extend : 'Ext.form.Panel',
 	xtype : 'reports-reportgroupdetail',
 	title : 'Report Group',
 	requires : [
@@ -47,8 +48,8 @@ Ext.define('CapsPay.view.adminview.reports.reportgroupdetail.ReportGroupDetail',
 			queryMode : 'local',
 			labelSeparator : '',
 			width : '60%',
-			labelWidth : 100,
-			maxWidth : 400,
+			labelWidth : 80,
+			maxWidth : 300,
 			bind : {
 				store : '{reportGroupList}'
 			},

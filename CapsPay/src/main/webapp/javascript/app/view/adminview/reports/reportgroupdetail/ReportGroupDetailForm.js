@@ -58,13 +58,14 @@ Ext.define('CapsPay.view.adminview.reports.reportgroupdetail.ReportGroupDetailFo
 		xtype : 'numberfield',
 		fieldLabel : 'Report Order',
 		allowBlank : false,
-		maxWidth : 190,
+		maxWidth : 180,
 		minValue : 0, // prevents negative numbers
 		// Remove spinner buttons, and arrow key and mouse wheel listeners
 		hideTrigger : true,
 		keyNavEnabled : false,
 		mouseWheelEnabled : false,
 		maxLength : 2,
+		allowDecimals : false,
 		name : 'reportOrder'
 	},
 
@@ -86,7 +87,8 @@ Ext.define('CapsPay.view.adminview.reports.reportgroupdetail.ReportGroupDetailFo
 			mouseWheelEnabled : false,
 			maxLength : 2,
 			allowBlank : false,
-			maxWidth : 50,
+			allowDecimals : false,
+			maxWidth : 35,
 			width : '30%'
 		},
 		items : [ {
