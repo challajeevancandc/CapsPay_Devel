@@ -90,12 +90,12 @@ Ext
 														valueField : 'id',
 														displayField : 'value',
 														queryMode : 'local',
-														listConfig : {
-															minWidth : 400
-														},
-														bind : {
-															store : '{clietTypeList}'
-														},
+//														listConfig : {
+//															minWidth : 400
+//														},
+//														bind : {
+//															store : '{clietTypeList}'
+//														},
 														maxWidth : 300
 													},
 													{
@@ -106,12 +106,12 @@ Ext
 														valueField : 'id',
 														displayField : 'value',
 														queryMode : 'local',
-														listConfig : {
-															minWidth : 400
-														},
-														bind : {
-															store : '{trackingKeySetList}'
-														},
+//														listConfig : {
+//															minWidth : 400
+//														},
+//														bind : {
+//															store : '{trackingKeySetList}'
+//														},
 														maxWidth : 300
 													},
 													{
@@ -140,10 +140,10 @@ Ext
 																	listConfig : {
 																		minWidth : 400
 																	},
-																	queryMode : 'local',
-																	bind : {
+																	queryMode : 'local'//,
+																	/*bind : {
 																		store : '{defaultDepartmentList}'
-																	}
+																	}*/
 																},
 																{
 																	xtype : 'customtextfield',
@@ -549,12 +549,12 @@ Ext
 														valueField : 'id',
 														displayField : 'value',
 														queryMode : 'local',
-														listConfig : {
-															minWidth : 500
-														},
-														bind : {
-															store : '{timecardSOWList}'
-														},
+//														listConfig : {
+//															minWidth : 500
+//														},
+//														bind : {
+//															store : '{timecardSOWList}'
+//														},
 														maxWidth : 500
 													},
 													{
