@@ -100,8 +100,6 @@ Ext.define('CapsPay.view.adminview.security.roles.RoleDetail', {
 			selType : 'checkboxmodel',
 			flex : 1,
 			columns : [ {
-				xtype : 'rownumberer'
-			}, {
 				text : 'IdSysSecurity Role Secureable',
 				minWidth : 100,
 				hidden : true,

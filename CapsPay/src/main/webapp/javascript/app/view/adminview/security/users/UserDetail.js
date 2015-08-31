@@ -185,8 +185,6 @@ Ext.define('CapsPay.view.adminview.security.users.UserDetail', {
 			selType : 'checkboxmodel',
 			flex : 1,
 			columns : [ {
-				xtype : 'rownumberer'
-			},  {
 				text : 'Idsecurity Role',
 				minWidth : 100,
 				hidden : true,

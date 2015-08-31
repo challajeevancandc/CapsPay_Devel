@@ -8,7 +8,7 @@ Ext.define('CapsPay.view.adminview.security.users.UserForm', {
 	extend : 'CapsPay.view.common.CustomForm',
 	requires : [ 'CapsPay.view.common.CustomForm' ],
 	xtype : 'security-userform',
-	bodyPadding : '20 10 20 10',
+	bodyPadding : '5 0 5 10',
 	autoScroll : true,
 	layout : {
 		type : 'anchor'
@@ -145,15 +145,15 @@ Ext.define('CapsPay.view.adminview.security.users.UserForm', {
 				maxWidth : 200,
 				width : '50%',
 			},
-			bind : {
-				disabled : '{!cbIsAttachToClient.checked}'
-			},
 			items : [ {
 				xtype : 'checkbox',
 				fieldLabel : 'Lock to Project',
+//				disabledCls: 'ux-item-disabled',
 				name : 'isLockToProject',
 				labelWidth : 120,
-				
+				bind : {
+					disabled : '{!cbIsAttachToClient.checked}'
+				},
 				maxWidth : 150
 			}, {
 				xtype : 'displayfield',
