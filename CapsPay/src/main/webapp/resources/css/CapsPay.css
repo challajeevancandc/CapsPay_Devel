@@ -357,3 +357,15 @@ img.logoImg {
 }
 
 
+.displayfieldCls .x-form-display-field-default {
+	min-height : 20px !important;
+}
+
+.contractunionscheduleCls .x-form-display-field-default {
+	min-height : 18px !important;
+} 
+
+.ux-item-disabled .x-form-field, .ux-item-disabled .x-form-display-field, .ux-item-disabled .x-form-trigger {
+       filter: alpha(opacity=30);
+       opacity: .3;
+}
