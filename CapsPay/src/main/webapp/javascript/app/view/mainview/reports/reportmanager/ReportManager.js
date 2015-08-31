@@ -34,7 +34,8 @@ Ext.define('CapsPay.view.mainview.reports.reportmanager.ReportManager', {
 			fieldLabel : 'Report interval',
 			labelWidth : 100,
 			labelAlign : 'top',
-			maxWidth : 250,
+			cls : 'tbLblCls',
+			maxWidth : 120,
 			emptyText : 'Select Report Interval...',
 			reference : 'gridReportIntervalCmb',
 			valueField : 'interval',
@@ -42,6 +43,7 @@ Ext.define('CapsPay.view.mainview.reports.reportmanager.ReportManager', {
 			value : 'DAY_5',
 			queryMode : 'local',
 			forceSelection : true,
+			labelSeparator : '',
 			bind : {
 				store : '{reportIntervalComboList}'
 			},
@@ -49,13 +51,15 @@ Ext.define('CapsPay.view.mainview.reports.reportmanager.ReportManager', {
 		}, {
 			xtype : 'fieldcontainer',
 			fieldLabel : 'Search options',
+			cls : 'tbLblCls',
+			labelSeparator : '',
 			labelWidth : 100,
 			labelAlign : 'top',
 			layout : 'hbox',
 			items : [ {
 				xtype : 'combo',
 				selectOnFocus : true,
-				maxWidth : 100,
+				maxWidth : 120,
 				reference : 'gridSearchOptionCmb',
 				valueField : 'option',
 				displayField : 'optionDescription',
@@ -78,9 +82,11 @@ Ext.define('CapsPay.view.mainview.reports.reportmanager.ReportManager', {
 			xtype : 'combo',
 			selectOnFocus : true,
 			fieldLabel : 'Report types',
+			labelSeparator : '',
+			cls : 'tbLblCls',
 			labelWidth : 90,
 			labelAlign : 'top',
-			maxWidth : 200,
+			maxWidth : 120,
 			reference : 'gridReportTypesCmb',
 			valueField : 'reportTypes',
 			displayField : 'reportTypesDescription',
@@ -95,9 +101,11 @@ Ext.define('CapsPay.view.mainview.reports.reportmanager.ReportManager', {
 			xtype : 'combo',
 			selectOnFocus : true,
 			fieldLabel : 'Program types',
+			cls : 'tbLblCls',
+			labelSeparator : '',
 			labelWidth : 100,
 			labelAlign : 'top',
-			maxWidth : 200,
+			maxWidth : 100,
 			reference : 'gridProgramTypesCmb',
 			valueField : 'programTypes',
 			displayField : 'programTypesDescription',
@@ -108,15 +116,24 @@ Ext.define('CapsPay.view.mainview.reports.reportmanager.ReportManager', {
 				store : '{programTypesComboList}'
 			},
 			name : 'programTypes'
-		},{
-			xtype : 'button',
-			text : 'Refresh List',
-			margin : '0 0 0 10',
-			reference : 'searchReportManagerbtn',
-			listeners : {
-				click : 'onRefreshBtnClick'
-			}
-		}, '-' ],
+		},
+		{
+			xtype : 'fieldcontainer',
+			layout : 'vbox',
+			fieldLabel : 'dummy',
+			labelAlign : 'top',
+			labelStyle : 'visibility:hidden;',
+			items : [ {
+				xtype : 'button',
+				text : 'Refresh List',
+				iconCls : 'refresh-icon',
+				margin : '0 0 0 10',
+				reference : 'searchReportManagerbtn',
+				listeners : {
+					click : 'onRefreshBtnClick'
+				}
+			} ]
+		} ],
 
 		columns : [ {
 			xtype : 'rownumberer',
@@ -130,45 +147,45 @@ Ext.define('CapsPay.view.mainview.reports.reportmanager.ReportManager', {
 			text : 'Report Name',
 			dataIndex : 'idReportName',
 			minWidth : 200,
-			flex : 1,
+			flex : 1
 		}, {
 			text : 'Type',
 			dataIndex : 'fileExt',
-			minWidth : 100,
+			minWidth : 100
 		}, {
 			text : 'Date',
 			dataIndex : 'createDatetime',
-			minWidth : 100,
+			minWidth : 100
 		}, {
 			text : 'File Name',
 			dataIndex : 'fileName',
-			minWidth : 100,
+			minWidth : 100
 		}, {
 			text : 'Report Type',
 			dataIndex : 'reportSubmitType',
-			minWidth : 100,
+			minWidth : 100
 		}, {
 			text : 'Program',
 			dataIndex : 'isCrystal',
-			minWidth : 100,
+			minWidth : 100
 		}, {
 			text : 'Parameters',
 			dataIndex : 'params',
 			renderer: function(value,metaTd){
 				return "<span onmouseover='javascript:showParams(this);' onmouseout='javascript:hideParams(this)'>"+value+"</span>";
 			},
-			minWidth : 100,
+			minWidth : 100
 		}, {
-			text : '',
+			text : 'Error',
 			dataIndex : 'isError',
-			minWidth : 100,
+			width : 60
 		}, {
 			text : '',
 			dataIndex : '',
 			renderer: function(value,metaTd){
 				return "<img id='trash' alt = 'Delete' src='images/trash.jpg' width=16 height=16 />";
 			},
-			minWidth : 100,
+			width : 40
 		}, ],
 		bind : {
 			store : '{reportManagerList}'
