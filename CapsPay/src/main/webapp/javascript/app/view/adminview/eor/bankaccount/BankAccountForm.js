@@ -134,7 +134,7 @@ Ext.define('CapsPay.view.adminview.eor.bankaccount.BankAccountForm', {
 			name : 'branchNumber',
 			margin : '0 0 0 10',
 			labelWidth : 80,
-			maxWidth : 240,
+			maxWidth : 250,
 			allowBlank : false,
 			maxLength : 4//,
 			//flex : 1

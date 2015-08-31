@@ -234,7 +234,7 @@ Ext.define('CapsPay.view.adminview.eor.bankaccount.BankAccountDetail', {
 		xtype : 'eor-bankaccountform',
 		url : '',
 		region : 'south',
-		flex : 3,
+		flex : 5,
 		split : true,
 		collapsible : true,
 		hideCollapseTool : true,

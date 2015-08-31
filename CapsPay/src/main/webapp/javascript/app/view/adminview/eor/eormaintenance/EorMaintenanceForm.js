@@ -9,7 +9,7 @@ Ext.define('CapsPay.view.adminview.eor.eormaintenance.EorMaintenanceForm', {
 	requires : [ 'CapsPay.view.common.CustomForm' ],
 	xtype : 'eor-maintenanceform',
 	autoScroll : true,
-	bodyPadding : 10,
+	bodyPadding : '5 10 5 10',
 
 	layout : {
 		type : 'column'

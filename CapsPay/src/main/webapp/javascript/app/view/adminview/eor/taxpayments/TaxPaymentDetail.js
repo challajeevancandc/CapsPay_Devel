@@ -187,7 +187,7 @@ Ext.define('CapsPay.view.adminview.eor.taxpayments.TaxPaymentDetail', {
 			xtype : 'eor-taxpaymentform',
 			url : '',
 			region : 'south',
-			flex : 1,
+			flex : 3,
 			split : true,
 			collapsible : true,
 			hideCollapseTool : true,

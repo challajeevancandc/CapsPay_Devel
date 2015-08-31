@@ -147,7 +147,7 @@ Ext.define('CapsPay.view.adminview.eor.eormaintenance.EorMaintenanceDetail',
 								bind : {
 									store : '{eorMaintenanceList}'
 								},
-								flex : 1,
+								flex : 0.5,
 								split : true
 							},
 							{
@@ -155,7 +155,8 @@ Ext.define('CapsPay.view.adminview.eor.eormaintenance.EorMaintenanceDetail',
 								url : CapsPay.util.Helper.getServicePath()
 										+ 'Employees.json',
 								region : 'south',
-								flex : 4,
+								flex : 7.5,
+								maxHeight : 610,
 								split : true,
 								collapsible : true,
 								hideCollapseTool : true,
