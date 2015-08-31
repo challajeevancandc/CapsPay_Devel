@@ -29,23 +29,23 @@ Ext.define('CapsPay.model.setup.PaymentType', {
 			},
 			{
 				name : 'status',
-				type : 'int'
+				type : 'string'
 			},
 			{
 				name : 'expMask',
-				type : 'int'
+				type : 'string'
 			},
 			{
 				name : 'expMaskCorp',
-				type : 'int'
+				type : 'string'
 			},
 			{
 				name : 'revMask',
-				type : 'int'
+				type : 'string'
 			},
 			{
 				name : 'revMaskCorp',
-				type : 'int'
+				type : 'string'
 			},
 			{
 				name : 'isVacation',
