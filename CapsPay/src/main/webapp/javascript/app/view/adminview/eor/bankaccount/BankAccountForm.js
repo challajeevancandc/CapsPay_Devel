@@ -61,8 +61,8 @@ Ext.define('CapsPay.view.adminview.eor.bankaccount.BankAccountForm', {
 			maxWidth : 240,
 			margin : '0 0 0 10',
 			allowBlank : false,
-			maxLength : 45//,
-			//flex : 1
+			maxLength : 45,
+			flex : 1
 		}, {
 			xtype : 'displayfield',
 			fieldLabel : 'This Account is used for  ',
@@ -127,17 +127,16 @@ Ext.define('CapsPay.view.adminview.eor.bankaccount.BankAccountForm', {
 			name : 'bankRouteNumber',
 			maxWidth : 280,
 			maxLength : 9,
-			allowBlank : false//,
-			//flex : 1
+			allowBlank : false
 		}, {
 			fieldLabel : 'Branch #',
 			name : 'branchNumber',
 			margin : '0 0 0 10',
 			labelWidth : 80,
-			maxWidth : 250,
+			maxWidth : 240,
 			allowBlank : false,
-			maxLength : 4//,
-			//flex : 1
+			maxLength : 4,
+			flex : 1
 		} ]
 	}, {
 		xtype : 'fieldcontainer',
@@ -165,6 +164,7 @@ Ext.define('CapsPay.view.adminview.eor.bankaccount.BankAccountForm', {
 			labelWidth : 80,
 			maxWidth : 240,
 			allowBlank : false,
+			flex : 1,
 			maxLength : 4
 		}, {
 			xtype : 'combo',
@@ -219,12 +219,12 @@ Ext.define('CapsPay.view.adminview.eor.bankaccount.BankAccountForm', {
 	}, {
 		fieldLabel : 'AP Positive Pay Directory',
 		maxLength : 200,
-		maxWidth : 800,
+		maxWidth : 810,
 		name : 'apPositivePayDir'
 	}, {
 		fieldLabel : 'PR Positive Pay Directory',
 		maxLength : 200,
-		maxWidth : 800,
+		maxWidth : 810,
 		name : 'prPositivePayDir'
 	}, {
 		fieldLabel : 'Positive Pay Prefix',
