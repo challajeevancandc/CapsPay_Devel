@@ -4,19 +4,19 @@
  * @author kshahu
  */
 
-Ext.define('CapsPay.view.adminview.client.clientprodjobnumber.ClientProdJobNumberDetail',
+Ext.define('CapsPay.view.adminview.client.clientprodjobnumber.ClientProdJobNumber',
 				{
 					extend : 'Ext.container.Container',
-					xtype : 'client-clientprodjobnumberdetail',
+					xtype : 'client-clientprodjobnumber',
 					title : 'Client Prod Job Number',
 					requires : [
 							'Ext.container.Container',
-							'CapsPay.view.adminview.client.clientprodjobnumber.ClientProdJobNumberDetailModel',
-							'CapsPay.view.adminview.client.clientprodjobnumber.ClientProdJobNumberDetailController',
+							'CapsPay.view.adminview.client.clientprodjobnumber.ClientProdJobNumberModel',
+							'CapsPay.view.adminview.client.clientprodjobnumber.ClientProdJobNumberController',
 							'CapsPay.view.adminview.client.clientprodjobnumber.ClientProdJobNumberForm' ],
-					controller : 'client-clientprodjobnumberdetail-viewctrl',
+					controller : 'client-clientprodjobnumber-viewctrl',
 					viewModel : {
-						type : 'client-clientprodjobnumberdetail-viewmodel'
+						type : 'client-clientprodjobnumber-viewmodel'
 					},
 					// added property to get the grid object and form
 					// dynamically

@@ -1,10 +1,10 @@
 /**
- * Client - Client Coordinator detail ViewController.
+ * Client - Client Prod Job Number detail ViewController.
  * 
  * @author kshahu
  */
 
-Ext.define('CapsPay.view.adminview.client.clientcoordinators.ClientCoordinatorDetailController',
+Ext.define('CapsPay.view.adminview.client.clientprodjobnumber.ClientProdJobNumberController',
 				{
 					extend : 'Ext.app.ViewController',
 					/*
@@ -12,5 +12,5 @@ Ext.define('CapsPay.view.adminview.client.clientcoordinators.ClientCoordinatorDe
 					 * functionality on respective button click
 					 */
 					mixins : [ 'CapsPay.util.CommonToolbarFunction' ],
-					alias : 'controller.client-clientcoordinatordetail-viewctrl'
+					alias : 'controller.client-clientprodjobnumber-viewctrl'
 				});

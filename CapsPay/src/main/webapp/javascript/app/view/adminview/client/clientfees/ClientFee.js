@@ -4,17 +4,17 @@
  * @author kshahu
  */
 
-Ext.define('CapsPay.view.adminview.client.clientfees.ClientFeeDetail', {
+Ext.define('CapsPay.view.adminview.client.clientfees.ClientFee', {
 	extend : 'Ext.container.Container',
-	xtype : 'client-clientfeedetail',
+	xtype : 'client-clientfee',
 	title : 'Client Fees',
 	requires : [ 'Ext.container.Container',
-			'CapsPay.view.adminview.client.clientfees.ClientFeeDetailModel',
-			'CapsPay.view.adminview.client.clientfees.ClientFeeDetailController',
+			'CapsPay.view.adminview.client.clientfees.ClientFeeModel',
+			'CapsPay.view.adminview.client.clientfees.ClientFeeController',
 			'CapsPay.view.adminview.client.clientfees.ClientFeeForm' ],
-	controller : 'client-clientfeedetail-viewctrl',
+	controller : 'client-clientfee-viewctrl',
 	viewModel : {
-		type : 'client-clientfeedetail-viewmodel'
+		type : 'client-clientfee-viewmodel'
 	},
 	// added property to get the grid object and form
 	// dynamically

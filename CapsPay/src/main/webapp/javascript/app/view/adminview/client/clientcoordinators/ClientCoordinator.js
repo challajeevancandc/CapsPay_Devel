@@ -4,19 +4,19 @@
  * @author kshahu
  */
 
-Ext.define('CapsPay.view.adminview.client.clientcoordinators.ClientCoordinatorDetail',
+Ext.define('CapsPay.view.adminview.client.clientcoordinators.ClientCoordinator',
 				{
 					extend : 'Ext.container.Container',
-					xtype : 'client-clientcoordinatordetail',
+					xtype : 'client-clientcoordinator',
 					title : 'Client Coordinators',
 					requires : [
 							'Ext.container.Container',
-							'CapsPay.view.adminview.client.clientcoordinators.ClientCoordinatorDetailModel',
-							'CapsPay.view.adminview.client.clientcoordinators.ClientCoordinatorDetailController',
+							'CapsPay.view.adminview.client.clientcoordinators.ClientCoordinatorModel',
+							'CapsPay.view.adminview.client.clientcoordinators.ClientCoordinatorController',
 							'CapsPay.view.adminview.client.clientcoordinators.ClientCoordinatorForm' ],
-					controller : 'client-clientcoordinatordetail-viewctrl',
+					controller : 'client-clientcoordinator-viewctrl',
 					viewModel : {
-						type : 'client-clientcoordinatordetail-viewmodel'
+						type : 'client-clientcoordinator-viewmodel'
 					},
 					// added property to get the grid object and form
 					// dynamically

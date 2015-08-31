@@ -40,7 +40,8 @@ Ext.define('CapsPay.view.adminview.client.clientbillingsui.ClientBillingSuiForm'
 	/* eof the hidden field */
 
 	{
-		xtype : 'fieldcontainer',
+		xtype : 'container',
+		margin : '0 0 5 0',
 		layout : 'hbox',
 		defaults : {
 			labelWidth : 100,

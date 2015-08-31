@@ -4,10 +4,10 @@
  * @author kshahu
  */
 
-Ext.define('CapsPay.view.adminview.client.clientprodjobnumber.ClientProdJobNumberDetailModel',
+Ext.define('CapsPay.view.adminview.client.clientprodjobnumber.ClientProdJobNumberModel',
 		{
 			extend : 'Ext.app.ViewModel',
-			alias : 'viewmodel.client-clientprodjobnumberdetail-viewmodel',
+			alias : 'viewmodel.client-clientprodjobnumber-viewmodel',
 			requires : [ 'CapsPay.model.client.ClientProdJobNumber' ],
 			stores : {
 				clientProdJobNumberList : {

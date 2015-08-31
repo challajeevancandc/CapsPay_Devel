@@ -4,9 +4,9 @@
  * @author kshahu
  */
 
-Ext.define('CapsPay.view.adminview.client.clientfees.ClientFeeDetailModel', {
+Ext.define('CapsPay.view.adminview.client.clientfees.ClientFeeModel', {
 	extend : 'Ext.app.ViewModel',
-	alias : 'viewmodel.client-clientfeedetail-viewmodel',
+	alias : 'viewmodel.client-clientfee-viewmodel',
 	requires : [ 'CapsPay.model.client.ClientFee',
 			'CapsPay.model.setup.FeeType' ],
 	stores : {
@@ -24,7 +24,7 @@ Ext.define('CapsPay.view.adminview.client.clientfees.ClientFeeDetailModel', {
 		},
 		feeTypeList : {
 			model : 'CapsPay.model.setup.FeeType',
-			autoLoad : true,
+			autoLoad : false,
 			proxy : {
 				type : 'ajax',
 				url : '',

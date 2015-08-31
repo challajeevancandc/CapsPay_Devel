@@ -1,10 +1,10 @@
 /**
- * Client - Client Benefit Group detail ViewController.
+ * Client - Client Coordinator detail ViewController.
  * 
  * @author kshahu
  */
 
-Ext.define('CapsPay.view.adminview.client.clientbenefitgroup.ClientBenefitGroupDetailController',
+Ext.define('CapsPay.view.adminview.client.clientcoordinators.ClientCoordinatorController',
 				{
 					extend : 'Ext.app.ViewController',
 					/*
@@ -12,5 +12,5 @@ Ext.define('CapsPay.view.adminview.client.clientbenefitgroup.ClientBenefitGroupD
 					 * functionality on respective button click
 					 */
 					mixins : [ 'CapsPay.util.CommonToolbarFunction' ],
-					alias : 'controller.client-clientbenefitgroupdetail-viewctrl'
+					alias : 'controller.client-clientcoordinator-viewctrl'
 				});

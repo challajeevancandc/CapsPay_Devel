@@ -4,19 +4,19 @@
  * @author kshahu
  */
 
-Ext.define('CapsPay.view.adminview.client.clientbenefitgroup.ClientBenefitGroupDetail',
+Ext.define('CapsPay.view.adminview.client.clientbenefitgroup.ClientBenefitGroup',
 				{
 					extend : 'Ext.container.Container',
-					xtype : 'client-clientbenefitgroupdetail',
+					xtype : 'client-clientbenefitgroup',
 					title : 'Client Benefit Group',
 					requires : [
 							'Ext.container.Container',
-							'CapsPay.view.adminview.client.clientbenefitgroup.ClientBenefitGroupDetailModel',
-							'CapsPay.view.adminview.client.clientbenefitgroup.ClientBenefitGroupDetailController',
+							'CapsPay.view.adminview.client.clientbenefitgroup.ClientBenefitGroupModel',
+							'CapsPay.view.adminview.client.clientbenefitgroup.ClientBenefitGroupController',
 							'CapsPay.view.adminview.client.clientbenefitgroup.ClientBenefitGroupForm' ],
-					controller : 'client-clientbenefitgroupdetail-viewctrl',
+					controller : 'client-clientbenefitgroup-viewctrl',
 					viewModel : {
-						type : 'client-clientbenefitgroupdetail-viewmodel'
+						type : 'client-clientbenefitgroup-viewmodel'
 					},
 					// added property to get the grid object and form
 					// dynamically

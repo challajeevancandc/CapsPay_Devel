@@ -4,9 +4,9 @@
  * @author kshahu 
  */
 
-Ext.define('CapsPay.view.adminview.client.clienttruckloadingdates.ClientTruckLoadingDateDetailModel', {
+Ext.define('CapsPay.view.adminview.client.clienttruckloadingdates.ClientTruckLoadingDateModel', {
 	extend : 'Ext.app.ViewModel',
-	alias : 'viewmodel.client-clienttruckloadingdatedetail-viewmodel',
+	alias : 'viewmodel.client-clienttruckloadingdate-viewmodel',
 	requires : [ 'CapsPay.model.client.ClientTruckLoadingDate' ],
 	stores : {
 		clientTruckLoadingDateList : {

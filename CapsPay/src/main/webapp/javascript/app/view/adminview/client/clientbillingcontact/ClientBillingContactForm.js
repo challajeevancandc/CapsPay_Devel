@@ -96,7 +96,8 @@ Ext.define('CapsPay.view.adminview.client.clientbillingcontact.ClientBillingCont
 				allowBlank:false,
 				maxLength : 30
 			}, {
-				xtype : 'fieldcontainer',
+				xtype : 'container',
+				margin : '0 0 5 0',
 				layout : 'hbox',
 				items : [ {
 					xtype : 'combo',

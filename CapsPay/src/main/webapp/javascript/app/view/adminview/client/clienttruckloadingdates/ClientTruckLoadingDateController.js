@@ -4,7 +4,7 @@
  * @author kshahu
  */
 
-Ext.define('CapsPay.view.adminview.client.clienttruckloadingdates.ClientTruckLoadingDateDetailController',
+Ext.define('CapsPay.view.adminview.client.clienttruckloadingdates.ClientTruckLoadingDateController',
 				{
 					extend : 'Ext.app.ViewController',
 					/*
@@ -12,7 +12,7 @@ Ext.define('CapsPay.view.adminview.client.clienttruckloadingdates.ClientTruckLoa
 					 * functionality on respective button click
 					 */
 					mixins : [ 'CapsPay.util.CommonToolbarFunction' ],
-					alias : 'controller.client-clienttruckloadingdatedetail-viewctrl',
+					alias : 'controller.client-clienttruckloadingdate-viewctrl',
 
 					// For year combo store
 					populateYearCombo : function() {

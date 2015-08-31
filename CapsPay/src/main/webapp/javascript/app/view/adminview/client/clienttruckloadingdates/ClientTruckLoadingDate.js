@@ -1,24 +1,24 @@
 /**
- * Client - Client Billing Sui detail view .
+ * Client - Client Truck Loading Date detail view .
  * 
  * @author kshahu
  */ 
 
-Ext.define('CapsPay.view.adminview.client.clientbillingsui.ClientBillingSuiDetail', {
+Ext.define('CapsPay.view.adminview.client.clienttruckloadingdates.ClientTruckLoadingDate', {
 	extend : 'Ext.container.Container',
-	xtype : 'client-clientbillingsuidetail',
-	title : 'EOR SUI',
+	xtype : 'client-clienttruckloadingdate',
+	title : 'Client Truck-loading Dates',
 	requires : [ 'Ext.container.Container',
-			'CapsPay.view.adminview.client.clientbillingsui.ClientBillingSuiDetailModel',
-			'CapsPay.view.adminview.client.clientbillingsui.ClientBillingSuiDetailController',
-			'CapsPay.view.adminview.client.clientbillingsui.ClientBillingSuiForm' ],
-	controller : 'client-clientbillingsuidetail-viewctrl',
+			'CapsPay.view.adminview.client.clienttruckloadingdates.ClientTruckLoadingDateModel',
+			'CapsPay.view.adminview.client.clienttruckloadingdates.ClientTruckLoadingDateController',
+			'CapsPay.view.adminview.client.clienttruckloadingdates.ClientTruckLoadingDateForm' ],
+	controller : 'client-clienttruckloadingdate-viewctrl',
 	viewModel : {
-		type : 'client-clientbillingsuidetail-viewmodel'
+		type : 'client-clienttruckloadingdate-viewmodel'
 	},
 	// added property to get the grid object and form xtype dynamically
-	gridReference : 'clientBillingSuiGrid',
-	formReference : 'clientBillingSuiForm',
+	gridReference : 'clientTruckLoadingDateGrid',
+	formReference : 'clientTruckLoadingDateForm',
 	// End
 	layout : {
 		type : 'border',
@@ -30,8 +30,8 @@ Ext.define('CapsPay.view.adminview.client.clientbillingsui.ClientBillingSuiDetai
 		xtype : 'customgrid',
 		// this model name property is used to add column level filter based
 		// upon model data type
-		modelName : 'CapsPay.model.eor.BillingSui',
-		reference : 'clientBillingSuiGrid',
+		modelName : 'CapsPay.model.client.ClientTruckLoadingDate',
+		reference : 'clientTruckLoadingDateGrid',
 		tbar : [ {
 			xtype : 'combo',
 			selectOnFocus : true,
@@ -41,16 +41,16 @@ Ext.define('CapsPay.view.adminview.client.clientbillingsui.ClientBillingSuiDetai
 			valueField : 'year',
 			displayField : 'year',
 			emptyText : 'Select year...',
-			reference : 'clientBillingSuiYearCmb',
+			reference : 'yearCmbForClientTruckLoadingDate',
 			queryMode : 'local',
 			width : '60%',
 			labelWidth : 50,
 			maxWidth : 200,
 			editable : true,
 			maxLength : 4,
-			bind : {
+			/*bind : {
 				store : '{yearList}'
-			},
+			},*/
 			listeners : {
 				select : 'onYearSelect'
 			}
@@ -59,33 +59,16 @@ Ext.define('CapsPay.view.adminview.client.clientbillingsui.ClientBillingSuiDetai
 		columns : [ {
 			xtype : 'rownumberer'
 		}, {
-			text : 'Ideor Sui',
-			minWidth : 100,
+			text : 'IdclientVenueLoadDate',
+			minWidth : 130,
 			hidden : true,
 			dataIndex : 'id'
 		}, {
-			text : 'State',
+			text : 'Load Date',
 			minWidth : 100,
-			dataIndex : 'state'
-		}, {
-			text : 'Rate',
-			minWidth : 150,
-			dataIndex : 'rate'
-		}, {
-			text : 'Year',
-			minWidth : 100,
-			dataIndex : 'year'
-		}, {
-			text : 'Effective Date',
-			minWidth : 120,
-			flex : 1,
-			dataIndex : 'effectiveDate'
-		}, {
-			text : 'Include Other States',
-			minWidth : 150,
-			flex : 1,
-			dataIndex : 'includeOtherStateSuiWagesInYtd'
-		}, {
+			flex:1,
+			dataIndex : 'loadDate'
+		},{
 			text : 'Update Count',
 			minWidth : 100,
 			hidden : true,
@@ -102,27 +85,24 @@ Ext.define('CapsPay.view.adminview.client.clientbillingsui.ClientBillingSuiDetai
 			dataIndex : 'updateDatetime',
 			flex : 1
 		}
-
 		],
 		region : 'center',
 		bind : {
-			store : '{clientBillingSuiList}'
+			store : '{clientTruckLoadingDateList}'
 		},
-		flex : 1,
+		flex : 2,
 		split : true
 	}, {
-		xtype : 'client-clientbillingsuiform',
-		url : 'clientBillingSuiController/saveOrUpdateClientBillingSui',
+		xtype : 'client-clienttruckloadingdateForm',
+		url : '',
 		region : 'south',
 		flex : 1,
-		maxHeight : 190,
+		maxHeight : 120,
 		split : true,
 		collapsible : true,
 		hideCollapseTool : true,
 		header : false,
-		isExportBtn : true,
-		isImportBtn : true,
-		reference : 'clientBillingSuiForm'
+		reference : 'clientTruckLoadingDateForm'
 	}
 
 	],

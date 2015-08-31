@@ -4,7 +4,7 @@
  * @author kshahu
  */
 
-Ext.define('CapsPay.view.adminview.client.clientotpremiummultipliers.ClientOtPremiumMultiplierDetailController',
+Ext.define('CapsPay.view.adminview.client.clientotpremiummultipliers.ClientOtPremiumMultiplierController',
 				{
 					extend : 'Ext.app.ViewController',
 					/*
@@ -12,7 +12,7 @@ Ext.define('CapsPay.view.adminview.client.clientotpremiummultipliers.ClientOtPre
 					 * functionality on respective button click
 					 */
 					mixins : [ 'CapsPay.util.CommonToolbarFunction' ],
-					alias : 'controller.client-clientotpremiummultiplierdetail-viewctrl',
+					alias : 'controller.client-clientotpremiummultiplier-viewctrl',
 
 					// For  ot based on hours combo store
 					populateOtBasedOnHours : function() {

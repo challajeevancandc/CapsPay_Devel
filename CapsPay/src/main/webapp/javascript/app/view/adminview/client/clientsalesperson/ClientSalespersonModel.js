@@ -4,10 +4,10 @@
  * @author kshahu
  */
 
-Ext.define('CapsPay.view.adminview.client.clientsalesperson.ClientSalespersonDetailModel',
+Ext.define('CapsPay.view.adminview.client.clientsalesperson.ClientSalespersonModel',
 		{
 			extend : 'Ext.app.ViewModel',
-			alias : 'viewmodel.client-clientsalespersondetail-viewmodel',
+			alias : 'viewmodel.client-clientsalesperson-viewmodel',
 			requires : [ 'CapsPay.model.client.ClientSalesperson' ],
 			stores : {
 				clientSalespersonList : {
@@ -24,7 +24,7 @@ Ext.define('CapsPay.view.adminview.client.clientsalesperson.ClientSalespersonDet
 				},
 				salespersonList : {
 					model : 'CapsPay.model.client.ClientSalesperson',
-					autoLoad : true,
+					autoLoad : false,
 					proxy : {
 						type : 'ajax',
 						url : '',

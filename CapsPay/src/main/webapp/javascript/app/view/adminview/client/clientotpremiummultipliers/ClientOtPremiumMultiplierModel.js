@@ -4,9 +4,9 @@
  * @author kshahu 
  */
 
-Ext.define('CapsPay.view.adminview.client.clientotpremiummultipliers.ClientOtPremiumMultiplierDetailModel', {
+Ext.define('CapsPay.view.adminview.client.clientotpremiummultipliers.ClientOtPremiumMultiplierModel', {
 	extend : 'Ext.app.ViewModel',
-	alias : 'viewmodel.client-clientotpremiummultiplierdetail-viewmodel',
+	alias : 'viewmodel.client-clientotpremiummultiplier-viewmodel',
 	requires : [ 'CapsPay.model.client.ClientOtPremiumMultiplier' ],
 	stores : {
 		clientOtPremiumMultiplierList : {
@@ -23,7 +23,7 @@ Ext.define('CapsPay.view.adminview.client.clientotpremiummultipliers.ClientOtPre
 		},
 		clientOtBasedOnHoursList : {
 			model : 'CapsPay.model.client.ClientOtPremiumMultiplier',
-			autoLoad : true,
+			autoLoad : false,
 			autoDestroy : true,
 			proxy : {
 				type : 'ajax',

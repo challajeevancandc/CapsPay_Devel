@@ -4,14 +4,14 @@
  * @author kshahu 
  */
 
-Ext.define('CapsPay.view.adminview.client.clientbillingsui.ClientBillingSuiDetailController', {
+Ext.define('CapsPay.view.adminview.client.clientbillingsui.ClientBillingSuiController', {
 	extend : 'Ext.app.ViewController',
 	/*
 	 * this mixin provides the save/delete/update/clear/refresh functionality on
 	 * respective button click
 	 */
 	mixins : [ 'CapsPay.util.CommonToolbarFunction' ],
-	alias : 'controller.client-clientbillingsuidetail-viewctrl',
+	alias : 'controller.client-clientbillingsui-viewctrl',
 	
 	// For year combo store
 	populateYearCombo : function() {

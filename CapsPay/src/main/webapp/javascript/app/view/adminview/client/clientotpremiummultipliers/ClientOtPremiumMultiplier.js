@@ -4,19 +4,19 @@
  * @author kshahu
  */
 
-Ext.define('CapsPay.view.adminview.client.clientotpremiummultipliers.ClientOtPremiumMultiplierDetail',
+Ext.define('CapsPay.view.adminview.client.clientotpremiummultipliers.ClientOtPremiumMultiplier',
 				{
 					extend : 'Ext.container.Container',
-					xtype : 'client-clientotpremiummultiplierdetail',
+					xtype : 'client-clientotpremiummultiplier',
 					title : 'Client OT Premium Multipliers',
 					requires : [
 							'Ext.container.Container',
-							'CapsPay.view.adminview.client.clientotpremiummultipliers.ClientOtPremiumMultiplierDetailModel',
-							'CapsPay.view.adminview.client.clientotpremiummultipliers.ClientOtPremiumMultiplierDetailController',
+							'CapsPay.view.adminview.client.clientotpremiummultipliers.ClientOtPremiumMultiplierModel',
+							'CapsPay.view.adminview.client.clientotpremiummultipliers.ClientOtPremiumMultiplierController',
 							'CapsPay.view.adminview.client.clientotpremiummultipliers.ClientOtPremiumMultiplierForm' ],
-					controller : 'client-clientotpremiummultiplierdetail-viewctrl',
+					controller : 'client-clientotpremiummultiplier-viewctrl',
 					viewModel : {
-						type : 'client-clientotpremiummultiplierdetail-viewmodel'
+						type : 'client-clientotpremiummultiplier-viewmodel'
 					},
 					// added property to get the grid object and form 
 					// dynamically

@@ -1,17 +1,17 @@
 /**
- * Client - Client Coordinator detail viewmodel.
+ * Client -  Client Benefit Group detail viewmodel.
  * 
  * @author kshahu
  */
 
-Ext.define('CapsPay.view.adminview.client.clientcoordinators.ClientCoordinatorDetailModel',
+Ext.define('CapsPay.view.adminview.client.clientbenefitgroup.ClientBenefitGroupModel',
 		{
 			extend : 'Ext.app.ViewModel',
-			alias : 'viewmodel.client-clientcoordinatordetail-viewmodel',
-			requires : [ 'CapsPay.model.client.ClientCoordinator' ],
+			alias : 'viewmodel.client-clientbenefitgroup-viewmodel',
+			requires : [ 'CapsPay.model.client.ClientBenefitGroup' ],
 			stores : {
-				clientCoordinatorList : {
-					model : 'CapsPay.model.client.ClientCoordinator',
+				clientBenefitGroupList : {
+					model : 'CapsPay.model.client.ClientBenefitGroup',
 					autoLoad : false,
 					proxy : {
 						type : 'ajax',
@@ -22,8 +22,8 @@ Ext.define('CapsPay.view.adminview.client.clientcoordinators.ClientCoordinatorDe
 						}
 					}
 				},
-				coordinatorList : {
-					model : 'CapsPay.model.client.ClientCoordinator',
+				benefitGroupList : {
+					model : 'CapsPay.model.client.ClientBenefitGroup',
 					autoLoad : true,
 					proxy : {
 						type : 'ajax',

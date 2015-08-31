@@ -4,9 +4,9 @@
  * @author kshahu 
  */
 
-Ext.define('CapsPay.view.adminview.client.clientbillingsui.ClientBillingSuiDetailModel', {
+Ext.define('CapsPay.view.adminview.client.clientbillingsui.ClientBillingSuiModel', {
 	extend : 'Ext.app.ViewModel',
-	alias : 'viewmodel.client-clientbillingsuidetail-viewmodel',
+	alias : 'viewmodel.client-clientbillingsui-viewmodel',
 	requires : [ 'CapsPay.model.eor.BillingSui' ],
 	stores : {
 		clientBillingSuiList : {
