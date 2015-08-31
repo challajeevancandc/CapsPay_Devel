@@ -1,0 +1,22 @@
+/**
+ * set up contract hire locations detail view controller
+ * 
+ * @author kshahu
+ */
+
+Ext.define('CapsPay.view.adminview.setup.contracthirelocations.ContractHireLocationController',
+{
+	extend : 'Ext.app.ViewController',
+	alias : 'controller.setup-contracthirelocations-viewctrl',
+	/*
+	 * this mixin provides the save/delete/update/clear/refresh
+	 * functionality on respective button click
+	 */
+	mixins : [ 'CapsPay.util.CommonToolbarFunction' ],
+	onHireLocationNameSelect : function(field, newValue,
+			oldValue) {
+		this.lookupReference('hireLocationCode').setValue(
+				field.getValue());
+	}
+
+});

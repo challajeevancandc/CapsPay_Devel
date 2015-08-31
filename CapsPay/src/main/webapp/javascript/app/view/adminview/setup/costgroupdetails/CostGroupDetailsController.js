@@ -12,7 +12,7 @@ Ext.define('CapsPay.view.adminview.setup.costgroupdetails.CostGroupDetailsContro
 	 * respective button click
 	 */
 	mixins : [ 'CapsPay.util.CommonToolbarFunction' ],
-	requires : [ 'CapsPay.view.adminview.setup.costgroupdetails.CostCodeSearchWin' ],
+	requires : [ 'CapsPay.view.adminview.setup.costgroupdetails.CostCodeSearchWindow' ],
 
 	// For cost group combo store
 	onCostGroupViewRender : function() {
@@ -46,6 +46,6 @@ Ext.define('CapsPay.view.adminview.setup.costgroupdetails.CostGroupDetailsContro
 
 	},
 	openCostCodeSearchWin : function(btn) {
-		Ext.create('CapsPay.view.adminview.setup.costgroupdetails.CostCodeSearchWin');
+		Ext.create('CapsPay.view.adminview.setup.costgroupdetails.CostCodeSearchWindow');
 	}
 });
