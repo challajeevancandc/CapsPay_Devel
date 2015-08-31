@@ -432,20 +432,24 @@ Ext.define('CapsPay.view.adminview.rules.fringerulelines.FringeRuleLinesForm', {
 			xtype : 'displayfield',
 			width : '20%',
 			maxWidth : 120,
+			cls : 'fringelineruleCls',
 			fieldLabel : 'Last updated By'
 		}, {
 			xtype : 'displayfield',
 			margin : '0 0 0 10',
-			name : 'updateUser'
+			name : 'updateUser',
+			cls : 'fringelineruleCls'
 		}, {
 			xtype : 'displayfield',
 			labelSeparator : '',
 			margin : '0 0 0 10',
 			labelWidth : 15,
+			cls : 'fringelineruleCls',
 			fieldLabel : ' @ '
 		}, {
 			xtype : 'displayfield',
 			margin : '0 0 0 10',
+			cls : 'fringelineruleCls',
 			name : 'updateDatetime'
 		} ]
 	} ]
