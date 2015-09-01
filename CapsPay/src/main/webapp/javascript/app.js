@@ -4,6 +4,8 @@
  * Sencha Cmd when upgrading.
  */
 Ext.Loader.setPath('CapsPay', 'javascript/app');
+Ext.enableAriaButtons = false;
+Ext.enableAriaPanels = false;
 Ext.application({
     name: 'CapsPay',
     
