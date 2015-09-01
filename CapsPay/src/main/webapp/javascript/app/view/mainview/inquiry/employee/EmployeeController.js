@@ -12,7 +12,35 @@ Ext.define('CapsPay.view.mainview.inquiry.employee.EmployeeController', {
 	 */
 	mixins : [ 'CapsPay.util.CommonToolbarFunction' ],
 	alias : 'controller.inquiry-employee-viewctrl',
-
+	onWorkStartDateChange : function(field,newVal,oldVal,eOpts){
+		if(!field.getValue()){
+			this.lookupReference('fromWorkStartDate').setValue(new Date());
+    		this.lookupReference('toWorkStartDate').setValue(new Date());
+		}else{
+			this.lookupReference('fromWorkStartDate').setValue('');
+    		this.lookupReference('toWorkStartDate').setValue('');
+		}
+		
+	},
+	onCheckDateChange : function(field,newVal,oldVal,eOpts){
+		if(!field.getValue()){
+			this.lookupReference('fromCheckDate').setValue(new Date());
+    		this.lookupReference('toCheckDate').setValue(new Date());
+		}else{
+			this.lookupReference('fromCheckDate').setValue('');
+    		this.lookupReference('toCheckDate').setValue('');
+		}
+		
+	},
+	onClearBtnClick : function(btn){
+		this.lookupReference('employeeForm').reset();
+	},
+	onSearchBtnClick : function(btn){
+		
+	},
+	onCSVBtnClick : function(btn){
+		
+	},
 	onSelectConsolidateBy : function(){
 		Helper.showMsg("Error","You must eneter either SSN or a check number or a batch number.",Ext.MessageBox.INFO);
     },
