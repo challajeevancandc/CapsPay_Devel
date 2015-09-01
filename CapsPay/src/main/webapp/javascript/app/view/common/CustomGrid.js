@@ -127,7 +127,7 @@ Ext.define('CapsPay.view.common.CustomGrid', {
 		if(me.titleText != ''){
 			gridToolBarItems.push({
 				xtype : 'tbtext',
-				cls : 'titleTextCls',
+				cls : 'lblCls',
 				reference : 'titleInfo',
 				hidden:me.titleText != '' ? false : true,
 				text : me.titleText

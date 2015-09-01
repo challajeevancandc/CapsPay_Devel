@@ -170,14 +170,14 @@ Ext.define('CapsPay.view.mainview.inquiry.monthlywagecount.MonthlyWageCount', {
 				xtype : 'displayfield',
 				margin : '0 0 0 5',
 				labelSeparator : '',
-				cls : 'titleTextCls',
+				labelCls : 'labelCls',
 				reference : 'dspTotalGross',
 				fieldLabel : 'Total Gross'
 			}, {
 				xtype : 'displayfield',
 				margin : '0 0 0 20',
 				labelSeparator : '',
-				cls : 'titleTextCls',
+				labelCls : 'labelCls',
 				reference : 'dspTotalCount',
 				fieldLabel : 'Total Count'
 			} ]
