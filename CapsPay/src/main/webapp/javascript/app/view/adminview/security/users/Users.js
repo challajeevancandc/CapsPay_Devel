@@ -4,21 +4,21 @@
  * @author kshahu
  */
 
-Ext.define('CapsPay.view.adminview.security.users.UserDetail', {
+Ext.define('CapsPay.view.adminview.security.users.Users', {
 	extend : 'Ext.container.Container',
-	xtype : 'security-userdetail',
+	xtype : 'security-users',
 	title : 'Users',
 	requires : [ 'Ext.container.Container',
-			'CapsPay.view.adminview.security.users.UserDetailModel',
-			'CapsPay.view.adminview.security.users.UserDetailController',
-			'CapsPay.view.adminview.security.users.UserForm' ],
-	controller : 'security-userdetail-viewctrl',
+			'CapsPay.view.adminview.security.users.UsersModel',
+			'CapsPay.view.adminview.security.users.UsersController',
+			'CapsPay.view.adminview.security.users.UsersForm' ],
+	controller : 'security-users-viewctrl',
 	viewModel : {
-		type : 'security-userdetail-viewmodel'
+		type : 'security-users-viewmodel'
 	},
 	// added property to get the grid object and form dynamically
-	gridReference : 'userDetailGrid',
-	formReference : 'userDetailForm',
+	gridReference : 'usersGrid',
+	formReference : 'usersForm',
 	// End
 
 	layout : {
@@ -43,7 +43,7 @@ Ext.define('CapsPay.view.adminview.security.users.UserDetail', {
 			maxWidth : 180
 		}],
 		region : 'center',
-		reference : 'userDetailGrid',
+		reference : 'usersGrid',
 		columns : [ {
 			xtype : 'rownumberer'
 		}, {
@@ -175,10 +175,10 @@ Ext.define('CapsPay.view.adminview.security.users.UserDetail', {
 		},
 		items : [ {
 			region : 'north',
-			xtype : 'security-userform',
+			xtype : 'security-usersform',
 			isResetPassword:true,
 			height : 300,
-			reference : 'userDetailForm'
+			reference : 'usersForm'
 		}, {
 			region : 'center',
 			xtype : 'grid',

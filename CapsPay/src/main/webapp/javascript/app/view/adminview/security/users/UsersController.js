@@ -4,14 +4,14 @@
  * @author kshahu
  */
 
-Ext.define('CapsPay.view.adminview.security.users.UserDetailController', {
+Ext.define('CapsPay.view.adminview.security.users.UsersController', {
 	extend : 'Ext.app.ViewController',
 	/*
 	 * this mixin provides the save/delete/update/clear/refresh functionality on
 	 * respective button click
 	 */
 	mixins : [ 'CapsPay.util.CommonToolbarFunction' ],
-	alias : 'controller.security-userdetail-viewctrl',
+	alias : 'controller.security-users-viewctrl',
 
 	onClientChecked : function(checkbox, newValue, oldValue, eOpts) {
 		var clientCmb = Ext.ComponentQuery.query('#cmbHeaderClientListId')[0];

@@ -4,10 +4,10 @@
  * @author kshahu
  */
 
-Ext.define('CapsPay.view.adminview.security.users.UserDetailModel',
+Ext.define('CapsPay.view.adminview.security.users.UsersModel',
 {
 	extend : 'Ext.app.ViewModel',
-	alias : 'viewmodel.security-userdetail-viewmodel',
+	alias : 'viewmodel.security-users-viewmodel',
 	requires : [ 'CapsPay.model.security.Role',
 			'CapsPay.model.security.User' ],
 	stores : {

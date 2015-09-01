@@ -4,10 +4,10 @@
  * @author kshahu
  */
 
-Ext.define('CapsPay.view.adminview.security.users.UserForm', {
+Ext.define('CapsPay.view.adminview.security.users.UsersForm', {
 	extend : 'CapsPay.view.common.CustomForm',
 	requires : [ 'CapsPay.view.common.CustomForm' ],
-	xtype : 'security-userform',
+	xtype : 'security-usersform',
 	bodyPadding : '5 0 5 10',
 	autoScroll : true,
 	layout : {

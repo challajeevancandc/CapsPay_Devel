@@ -4,21 +4,21 @@
  * @author kshahu
  */
 
-Ext.define('CapsPay.view.adminview.security.roles.RoleDetail', {
+Ext.define('CapsPay.view.adminview.security.roles.Roles', {
 	extend : 'Ext.container.Container',
-	xtype : 'security-roledetail',
+	xtype : 'security-roles',
 	title : 'Roles',
 	requires : [ 'Ext.container.Container',
-			'CapsPay.view.adminview.security.roles.RoleDetailModel',
-			'CapsPay.view.adminview.security.roles.RoleDetailController',
-			'CapsPay.view.adminview.security.roles.RoleForm' ],
-	controller : 'security-roledetail-viewctrl',
+			'CapsPay.view.adminview.security.roles.RolesModel',
+			'CapsPay.view.adminview.security.roles.RolesController',
+			'CapsPay.view.adminview.security.roles.RolesForm' ],
+	controller : 'security-roles-viewctrl',
 	viewModel : {
-		type : 'security-roledetail-viewmodel'
+		type : 'security-roles-viewmodel'
 	},
 	// added property to get the grid object and form dynamically
-	gridReference : 'roleDetailGrid',
-	formReference : 'roleDetailForm',
+	gridReference : 'rolesGrid',
+	formReference : 'rolesForm',
 	// End
 
 	layout : {
@@ -32,7 +32,7 @@ Ext.define('CapsPay.view.adminview.security.roles.RoleDetail', {
 		// upon model data type
 		modelName : 'CapsPay.model.security.Role',
 		region : 'center',
-		reference : 'roleDetailGrid',
+		reference : 'rolesGrid',
 		columns : [ {
 			xtype : 'rownumberer'
 		}, {
@@ -90,10 +90,10 @@ Ext.define('CapsPay.view.adminview.security.roles.RoleDetail', {
 		},
 		items : [ {
 			region : 'north',
-			xtype : 'security-roleform',
+			xtype : 'security-rolesform',
 			isCopyBtn : false,
 			height : 210,
-			reference : 'roleDetailForm'
+			reference : 'rolesForm'
 		}, {
 			region : 'center',
 			xtype : 'grid',

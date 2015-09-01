@@ -4,10 +4,10 @@
  * @author kshahu
  */
 
-Ext.define('CapsPay.view.adminview.security.roles.RoleForm', {
+Ext.define('CapsPay.view.adminview.security.roles.RolesForm', {
 	extend : 'CapsPay.view.common.CustomForm',
 	requires : [ 'CapsPay.view.common.CustomForm' ],
-	xtype : 'security-roleform',
+	xtype : 'security-rolesform',
 	bodyPadding : '20 10 20 10',
 	autoScroll : true,
 	layout : {

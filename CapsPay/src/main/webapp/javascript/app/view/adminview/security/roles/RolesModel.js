@@ -4,16 +4,16 @@
  * @author kshahu
  */
 
-Ext.define('CapsPay.view.adminview.security.roles.RoleDetailModel',
+Ext.define('CapsPay.view.adminview.security.roles.RolesModel',
 {
 	extend : 'Ext.app.ViewModel',
-	alias : 'viewmodel.security-roledetail-viewmodel',
+	alias : 'viewmodel.security-roles-viewmodel',
 	requires : [ 'CapsPay.model.security.Role',
 			'CapsPay.model.security.Priviledge' ],
 	stores : {
 		roleList : {
 			model : 'CapsPay.model.security.Role',
-			autoLoad : true,
+			autoLoad : false,
 			autoDestroy : true,
 			proxy : {
 				type : 'ajax',
