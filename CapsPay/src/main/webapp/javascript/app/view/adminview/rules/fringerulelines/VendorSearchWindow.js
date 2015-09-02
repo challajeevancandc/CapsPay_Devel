@@ -4,7 +4,7 @@
  * @author svangara
  */
 
-Ext.define('CapsPay.view.adminview.rules.fringerulelines.VendorSearchWin', {
+Ext.define('CapsPay.view.adminview.rules.fringerulelines.VendorSearchWindow', {
 	extend : 'Ext.window.Window',
 	layout : 'border',
 	modal : true,

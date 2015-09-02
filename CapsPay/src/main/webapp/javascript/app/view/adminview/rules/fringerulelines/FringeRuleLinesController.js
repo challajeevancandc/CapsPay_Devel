@@ -13,10 +13,10 @@ Ext.define('CapsPay.view.adminview.rules.fringerulelines.FringeRuleLinesControll
 	 */
 	mixins : [ 'CapsPay.util.CommonToolbarFunction' ],
 	
-	requires : ['CapsPay.view.adminview.rules.fringerulelines.VendorSearchWin'],
+	requires : ['CapsPay.view.adminview.rules.fringerulelines.VendorSearchWindow'],
 	onFindVendorBtnClick : function(btn){
     	//open tax type search window
-    	Ext.create('CapsPay.view.adminview.rules.fringerulelines.VendorSearchWin');
+    	Ext.create('CapsPay.view.adminview.rules.fringerulelines.VendorSearchWindow');
     }
 
 });

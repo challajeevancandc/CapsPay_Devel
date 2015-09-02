@@ -13,6 +13,7 @@ Ext.define('CapsPay.view.adminview.reports.reportgroupdetail.ReportGroupDetailCo
 			mixins : [ 'CapsPay.util.CommonToolbarFunction' ],
 			alias : 'controller.reports-reportgroupdetail-viewctrl',
 			onReportGroupSelect : function(cmb, rec, eOpts) {
+				debugger;
 				var store = this.getStore('reportListBasedUponReportGroup');
 				// load report list based upon report group
 				Helper.getStoreRecordsBasedUponId(store, cmb);
