@@ -29,13 +29,13 @@ Ext.define('CapsPay.view.header.HeaderController',
 				
 				// Ext.Msg.alert('EOR', cmb.getRawValue());
 				var costGroupForm = Ext.ComponentQuery
-						.query('setup-costgroupdetail')[0];
+						.query('setup-costgroup')[0];
 				var categorytypeForm = Ext.ComponentQuery
-						.query('setup-categorytypedetail')[0];
+						.query('setup-categorytype')[0];
 				var signatoryMaintenanceForm = Ext.ComponentQuery
-						.query('setup-signatorymaintenancedetail')[0];
+						.query('setup-signatorymaintenance')[0];
 				var overHeadTypeForm = Ext.ComponentQuery
-						.query('setup-overheadtypedetail')[0];
+						.query('setup-overheadtype')[0];
 				var costGroupDetailsForm = Ext.ComponentQuery
 						.query('setup-costgroupdetails')[0];
 				var glAccountForm = Ext.ComponentQuery
@@ -63,7 +63,7 @@ Ext.define('CapsPay.view.header.HeaderController',
 			},
 			// Client Selection Code
 			onClientChange : function(field, newVal, oldVal, eOpts) {
-				Ext.Msg.alert('Client', newVal);
+				//Ext.Msg.alert('Client', newVal);
 			},
 			// Project Selection Code
 			onProjectChange : function(field, newVal, oldVal, eOpts) {
