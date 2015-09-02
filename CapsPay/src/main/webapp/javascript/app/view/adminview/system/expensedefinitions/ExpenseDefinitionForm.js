@@ -1,14 +1,14 @@
 /**
- * This is OtherPayDefinition form
+ * This is ExpDefinition form
  * 
  * @author svangara
  */
 
-Ext.define('CapsPay.view.adminview.system.otherpaydefinition.OtherPayDefForm', {
+Ext.define('CapsPay.view.adminview.system.expensedefinitions.ExpenseDefinitionForm', {
 	extend : 'CapsPay.view.common.CustomForm',
 	requires : [ 'CapsPay.view.common.CustomForm',
 			'CapsPay.view.common.CustomCombo' ],
-	xtype : 'system-otherpaydefform',
+	xtype : 'system-expensedefinitionform',
 	isDuplicateBtn : false,
 	autoScroll : true,
 	bodyPadding : 10,
@@ -18,25 +18,32 @@ Ext.define('CapsPay.view.adminview.system.otherpaydefinition.OtherPayDefForm', {
 	},
 	fieldDefaults : {
 		//msgTarget : 'side',
-		labelSeparator : '',
 		labelWidth : 150,
+		labelSeparator : '',
 		anchor : '100%'
 	},
 	items : [ {
-		fieldLabel : 'Idother Pay Definition',
+		fieldLabel : 'IdexpenseDefinition',
+		//anchor : '40%',
+		maxWidth : 240,
 		maxLength : 15,
 		hidden : true,
 		name : 'id'
 	}, {
-		fieldLabel : 'Other Pay Code',
+		fieldLabel : 'Expense Code',
 		maxWidth : 240,
+		maxLength : 15,
+		name : 'expenseCode'
+	}, {
+		fieldLabel : 'Expense Name',
+		maxWidth : 450,
 		maxLength : 45,
-		name : 'otherPayCode'
+		name : 'expenseName'
 	}, {
 		xtype : 'customtextarea',
-		fieldLabel : 'Description',
-		maxWidth : 500,
-		name : 'description'
+		fieldLabel : 'Expense Description',
+		maxWidth : 450,
+		name : 'expenseDescription'
 	}, {
 		fieldLabel : 'Am Pay Code',
 		maxWidth : 240,
@@ -46,24 +53,32 @@ Ext.define('CapsPay.view.adminview.system.otherpaydefinition.OtherPayDefForm', {
 		xtype : 'customnumberfield',
 		fieldLabel : 'Scale Rate',
 		maxWidth : 240,
-		decimalPrecision : 2,
+		decimalPrecision : 3,
 		maxLength : 9,
 		name : 'scaleRate'
 	}, {
-		xtype : 'checkbox',
-		fieldLabel : 'Affects Ot Rate',
-		name : 'affectsOtRate'
+		xtype : 'fieldcontainer',
+		anchor : '80%',
+		layout : 'hbox',
+		items : [ {
+			xtype : 'checkbox',
+			fieldLabel : 'Taxable',
+			labelWidth : 150,
+			width : 190,
+			name : 'taxable'
+		}, {
+			xtype : 'checkbox',
+			fieldLabel : 'Can Pay Expense on a Seperate Check',
+			// width:'25%',
+			margin : '0 0 0 20',
+			labelWidth : 240,
+			// maxLength:8,
+			name : 'paySepCheck'
+		} ]
 	}, {
 		xtype : 'checkbox',
-		fieldLabel : 'Pay x Daily Rate',
-		// anchor:'40%',
-		name : 'payUsingOccScaleRate'
-	}, {
-		xtype : 'checkbox',
-		labelWidth : 150,
-		fieldLabel : 'Is Supplemental Pay',
-		// anchor:'40%',
-		name : 'suplPay'
+		fieldLabel : 'Fringeable',
+		name : 'fringeable'
 	}, {
 		xtype : 'fieldcontainer',
 		anchor : '80%',
@@ -75,8 +90,9 @@ Ext.define('CapsPay.view.adminview.system.otherpaydefinition.OtherPayDefForm', {
 			valueField : 'id',
 			displayField : 'contractName',
 			// reference : 'gridComboItemId',
-			width : '40%',
+			width : 300,
 			labelWidth : 150,
+			queryMode :'local',
 			listConfig : {
 				minWidth : 350
 			},
@@ -85,23 +101,14 @@ Ext.define('CapsPay.view.adminview.system.otherpaydefinition.OtherPayDefForm', {
 			}
 		}, {
 			xtype : 'customnumberfield',
-			width : '25%',
-			labelWidth : 120,
-			margin : '0 0 0 20',
-			decimalPrecision : 2,
-			// labelAlign:'top',
 			fieldLabel : 'Contract Scale Rate',
+			decimalPrecision : 4,
+			width : '30%',
+			margin : '0 0 0 20',
+			labelWidth : 130,
 			maxLength : 9,
 			name : 'contractScaleRate'
-		}, {
-			xtype : 'checkbox',
-			labelWidth : 100,
-			fieldLabel : 'Affects Ot Rule',
-			margin : '0 0 0 20',
-			name : 'contractAffectsOtRate'
-		}
-
-		]
+		} ]
 	},
 	{
 		xtype : 'container',

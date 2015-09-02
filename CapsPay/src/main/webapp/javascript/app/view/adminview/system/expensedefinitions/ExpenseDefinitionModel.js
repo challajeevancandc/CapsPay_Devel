@@ -3,13 +3,13 @@
  * @author svangara
  */
 
-Ext.define('CapsPay.view.adminview.system.expdefinitions.ExpDefinitionDetailModel', {
+Ext.define('CapsPay.view.adminview.system.expensedefinitions.ExpenseDefinitionModel', {
     extend: 'Ext.app.ViewModel',
-    alias: 'viewmodel.system-expdefinition-viewmodel',
-    requires:['CapsPay.model.system.ExpDefinition'],
+    alias: 'viewmodel.system-expensedefinition-viewmodel',
+    requires:['CapsPay.model.system.ExpenseDefinition'],
 	stores:{
-		systemExpDefinition:{
-			 model:'CapsPay.model.system.ExpDefinition',
+		systemExpenseDefinition:{
+			 model:'CapsPay.model.system.ExpenseDefinition',
 			 autoLoad: false,
 			 proxy: {
 		            type: 'ajax',

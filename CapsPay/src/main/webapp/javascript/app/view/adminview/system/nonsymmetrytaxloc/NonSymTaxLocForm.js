@@ -29,8 +29,10 @@ Ext.define('CapsPay.view.adminview.system.nonsymmetrytaxloc.NonSymTaxLocForm',
 					align : 'stretch'
 				},
 				items : [ {
-					xtype : 'combobox',
+					xtype : 'combo',
+					selectOnFocus : true,
 					fieldLabel : 'Non-Symmetry Tax',
+					allowBlank : false,
 					maxWidth : 400,
 					width : '70%',
 					name : 'description'
@@ -38,6 +40,7 @@ Ext.define('CapsPay.view.adminview.system.nonsymmetrytaxloc.NonSymTaxLocForm',
 					xtype : 'combo',
 					selectOnFocus : true,
 					fieldLabel : 'Location',
+					allowBlank : false,
 					bind : {
 						store : '{locationCodeList}'
 					},

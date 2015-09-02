@@ -31,6 +31,7 @@ Ext.define('CapsPay.view.adminview.system.systemprinters.SystemPrinterForm', {
 		fieldLabel : 'Printer Name',
 		maxWidth : 300,
 		labelWidth : 100,
+		allowBlank : false,
 		maxLength : 15,
 		name : 'printerName'
 	}, {

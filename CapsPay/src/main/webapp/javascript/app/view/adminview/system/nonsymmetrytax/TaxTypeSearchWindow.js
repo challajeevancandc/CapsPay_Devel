@@ -4,7 +4,7 @@
  * @author kamal
  */
 
-Ext.define('CapsPay.view.adminview.system.nonsymmetrytax.TaxTypeSearchWin', {
+Ext.define('CapsPay.view.adminview.system.nonsymmetrytax.TaxTypeSearchWindow', {
 	extend : 'Ext.window.Window',
 	layout : 'border',
 	modal : true,

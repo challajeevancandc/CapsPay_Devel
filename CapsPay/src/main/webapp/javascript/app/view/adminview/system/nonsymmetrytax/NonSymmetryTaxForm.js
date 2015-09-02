@@ -50,7 +50,7 @@ Ext.define('CapsPay.view.adminview.system.nonsymmetrytax.NonSymmetryTaxForm', {
 						store : '{symmetryTaxTypelist}'
 					},
 					flex : 1,
-					allowBlank : false,
+					reference : 'cmbTaxType',
 					fieldLabel : 'Tax Type'
 				}, {
 					xtype : 'button',
@@ -81,6 +81,7 @@ Ext.define('CapsPay.view.adminview.system.nonsymmetrytax.NonSymmetryTaxForm', {
 					flex : 1,
 					labelWidth : 100,
 					format : Helper.getDefaultDateFormat(),
+					reference : 'dtEffectiveDate',
 					fieldLabel : 'Effective Date'
 				} ]
 			},
@@ -167,6 +168,7 @@ Ext.define('CapsPay.view.adminview.system.nonsymmetrytax.NonSymmetryTaxForm', {
 						store : '{symmetryTaxTypelist}'
 					},
 					flex : 1,
+					reference : 'cmbTaxTypeReplace',
 					fieldLabel : 'Tax Type to Replace'
 				}, {
 					xtype : 'button',
@@ -243,6 +245,7 @@ Ext.define('CapsPay.view.adminview.system.nonsymmetrytax.NonSymmetryTaxForm', {
 				xtype : 'customnumberfield',
 				maxWidth : 215,
 				decimalPrecision : 6,
+				reference : 'nfTaxRate',
 				fieldLabel : 'Tax Rate'
 			}, {
 				xtype : 'container',

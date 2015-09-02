@@ -18,6 +18,13 @@ Ext.define('CapsPay.view.adminview.system.wctypes.WcTypeDetailController', {
 		var store = this.getStore('systemWcTypeList');
 		// reload records based upon id selection
 		Helper.getStoreRecordsBasedUponId(store, cmb);
+		// Searching the save button
+		var saveBtn = Ext.ComponentQuery.query('button[text="Save"]',
+				this.getView())[0];
+		if (saveBtn) {
+			// enabling save button
+			saveBtn.setDisabled(false);
+		}
 	},
 
 	// overriding save functionality
@@ -36,6 +43,17 @@ Ext.define('CapsPay.view.adminview.system.wctypes.WcTypeDetailController', {
 					.lookupReference(this.getView().gridReference),
 					this.currentForm, formFieldValues, false);
 		}
+	},
+	
+	/*
+	 * used this viewmodel initialization function to disable the save
+	 * button when viewmodel is initializing
+	 */
+	initViewModel : function(viewModel) {
+		var saveBtn = Ext.ComponentQuery.query('button[text="Save"]',
+				this.getView())[0];
+		if (saveBtn != undefined)
+			saveBtn.setDisabled(true);
 	}
 
 });

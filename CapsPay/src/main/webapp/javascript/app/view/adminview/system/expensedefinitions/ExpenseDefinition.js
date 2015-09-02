@@ -1,25 +1,25 @@
 /**
- * system's ExpDefinition details
+ * system's ExpenseDefinition details
  * 
  * @author svangara
  */
 
-Ext.define('CapsPay.view.adminview.system.expdefinitions.ExpDefinitionDetail', {
+Ext.define('CapsPay.view.adminview.system.expensedefinitions.ExpenseDefinition', {
 	extend : 'Ext.container.Container',
-	xtype : 'system-expdefinitiondetail',
+	xtype : 'system-expensedefinition',
 	title : 'Expense Definition',
 
 	requires : [ 'Ext.container.Container',
-			'CapsPay.view.adminview.system.expdefinitions.ExpDefinitionDetailModel',
-			'CapsPay.view.adminview.system.expdefinitions.ExpDefinitionDetailController',
-			'CapsPay.view.adminview.system.expdefinitions.ExpDefinitionForm' ],
-	controller : 'system-expdefinition-viewctrl',
+			'CapsPay.view.adminview.system.expensedefinitions.ExpenseDefinitionModel',
+			'CapsPay.view.adminview.system.expensedefinitions.ExpenseDefinitionController',
+			'CapsPay.view.adminview.system.expensedefinitions.ExpenseDefinitionForm' ],
+	controller : 'system-expensedefinition-viewctrl',
 	viewModel : {
-		type : 'system-expdefinition-viewmodel'
+		type : 'system-expensedefinition-viewmodel'
 	},
 	// added property to get the grid object and form xtype dynamically
-	gridReference : 'expDefinitionGrid',
-	formReference : 'expDefinitionForm',
+	gridReference : 'expenseDefinitionGrid',
+	formReference : 'expenseDefinitionForm',
 	// End
 	layout : {
 		type : 'border',
@@ -29,9 +29,9 @@ Ext.define('CapsPay.view.adminview.system.expdefinitions.ExpDefinitionDetail', {
 	items : [ {
 		xtype : 'customgrid',
 		//this model  name property is used to add  column level filter based upon model data type
-		modelName : 'CapsPay.model.system.ExpDefinition',
+		modelName : 'CapsPay.model.system.ExpenseDefinition',
 		//titleText : 'Expense Definition',
-		reference : 'expDefinitionGrid',
+		reference : 'expenseDefinitionGrid',
 		region : 'center',
 		columns : [ {
 			xtype : 'rownumberer',
@@ -93,15 +93,15 @@ Ext.define('CapsPay.view.adminview.system.expdefinitions.ExpDefinitionDetail', {
 
 		],
 		bind : {
-			store : '{systemExpDefinition}'
+			store : '{systemExpenseDefinition}'
 		},
 		flex : 1,
 		split : true,
 		listeners : {
-			itemclick : 'onExpDefinitionSelect'
+			itemclick : 'onExpenseDefinitionSelect'
 		}
 	}, {
-		xtype : 'system-expdefinitionform',
+		xtype : 'system-expensedefinitionform',
 		url : '',// CapsPay.util.Helper.getServicePath()+'Employees.json',
 		region : 'south',
 		flex : 2,
@@ -109,7 +109,7 @@ Ext.define('CapsPay.view.adminview.system.expdefinitions.ExpDefinitionDetail', {
 		collapsible : true,
 		hideCollapseTool : true,
 		header : false,
-		reference : 'expDefinitionForm'
+		reference : 'expenseDefinitionForm'
 	}
 
 	]

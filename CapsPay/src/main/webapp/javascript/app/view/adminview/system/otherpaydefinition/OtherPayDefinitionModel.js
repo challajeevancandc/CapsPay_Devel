@@ -5,14 +5,14 @@
  * @author svangara
  */
 
-Ext.define('CapsPay.view.adminview.system.otherpaydefinition.OtherPayDefDetailModel',
+Ext.define('CapsPay.view.adminview.system.otherpaydefinition.OtherPayDefinitionModel',
 				{
 					extend : 'Ext.app.ViewModel',
-					alias : 'viewmodel.system-otherpaydef-viewmodel',
-					requires : [ 'CapsPay.model.system.OtherPayDef' ],
+					alias : 'viewmodel.system-otherpaydefinition-viewmodel',
+					requires : [ 'CapsPay.model.system.OtherPayDefinition' ],
 					stores : {
-						systemOtherPayDef : {
-							model : 'CapsPay.model.system.OtherPayDef',
+						systemOtherPayDefinition : {
+							model : 'CapsPay.model.system.OtherPayDefinition',
 							autoLoad : false,
 							proxy : {
 								type : 'ajax',

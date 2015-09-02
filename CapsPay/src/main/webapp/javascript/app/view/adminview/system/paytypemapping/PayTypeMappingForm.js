@@ -34,6 +34,7 @@ Ext.define('CapsPay.view.adminview.system.paytypemapping.PayTypeMappingForm',{
 		   },
 	       {
 			fieldLabel:'Htg Pay Code',
+			allowBlank : false,
 			//anchor:'40%',
 //			maxLength:20,
 			name:'htgPayCode'
@@ -54,6 +55,7 @@ Ext.define('CapsPay.view.adminview.system.paytypemapping.PayTypeMappingForm',{
 	       {
 	    	   xtype:'numberfield',
 	    	   fieldLabel:'Multiplier',
+	    	   allowBlank : false,
 	    	   //anchor:'25%',
 	    	   maxWidth : 250,
 	    	   hideTrigger:true,
@@ -130,6 +132,7 @@ Ext.define('CapsPay.view.adminview.system.paytypemapping.PayTypeMappingForm',{
 	    	   fieldLabel:'Sort Order',
 	    	  // anchor:'22%',
 	    	   maxWidth : 250,
+	    	   allowBlank : false,
 	    	   hideTrigger:true,
 	    	   maxLength:5,
 	    	   name:'sortOrder'
@@ -138,6 +141,7 @@ Ext.define('CapsPay.view.adminview.system.paytypemapping.PayTypeMappingForm',{
 	    	   xtype:'customtextfield',
 	    	   hideTrigger:true,
 	    	   fieldLabel:'A/M Pay Type Code',
+	    	   allowBlank : false,
 	    	   maxWidth : 250,
 	    	   maxLength:5,
 	    	   name:'payTypeCode'

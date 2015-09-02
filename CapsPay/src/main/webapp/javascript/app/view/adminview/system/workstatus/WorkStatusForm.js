@@ -27,15 +27,18 @@ Ext.define('CapsPay.view.adminview.system.workstatus.WorkStatusForm', {
 	}, {
 		fieldLabel : 'Status shown in list',
 		maxWidth : 300,
+		allowBlank : false,
 		name : 'workStatusDesc'
 	}, {
 		xtype : 'combobox',
 		fieldLabel : 'Internal Status Code',
+		allowBlank : false,
 		maxWidth : 350,
 		maxLength : 15,
 		name : 'workStatus'
 	}, {
 		fieldLabel : 'Sort Order',
+		allowBlank : false,
 		maxWidth : 200,
 		maxLength : 4,
 		name : 'workStatusOrder'

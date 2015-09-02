@@ -3,25 +3,25 @@
  * 
  * @author svangara
  */
-Ext.define('CapsPay.view.adminview.system.otherpaydefinition.OtherPayDefDetail',
+Ext.define('CapsPay.view.adminview.system.otherpaydefinition.OtherPayDefinition',
 	{
 		extend : 'Ext.container.Container',
-		xtype : 'system-otherpaydefdetail',
+		xtype : 'system-otherpaydefinition',
 		title : 'Other Pay Definition',
 
 		requires : [
 				'Ext.container.Container',
-				'CapsPay.view.adminview.system.otherpaydefinition.OtherPayDefDetailModel',
-				'CapsPay.view.adminview.system.otherpaydefinition.OtherPayDefDetailController',
-				'CapsPay.view.adminview.system.otherpaydefinition.OtherPayDefForm' ],
-		controller : 'system-otherpaydef-viewctrl',
+				'CapsPay.view.adminview.system.otherpaydefinition.OtherPayDefinitionModel',
+				'CapsPay.view.adminview.system.otherpaydefinition.OtherPayDefinitionController',
+				'CapsPay.view.adminview.system.otherpaydefinition.OtherPayDefinitionForm' ],
+		controller : 'system-otherpaydefinition-viewctrl',
 		viewModel : {
-			type : 'system-otherpaydef-viewmodel'
+			type : 'system-otherpaydefinition-viewmodel'
 		},
 		// added property to get the grid object and form
 		// dynamically
-		gridReference : 'otherPayDefGrid',
-		formReference : 'otherPayDefForm',
+		gridReference : 'otherPayDefinitionGrid',
+		formReference : 'otherPayDefinitionForm',
 		// End
 		layout : {
 			type : 'border',
@@ -31,9 +31,9 @@ Ext.define('CapsPay.view.adminview.system.otherpaydefinition.OtherPayDefDetail',
 		items : [ {
 			xtype : 'customgrid',
 			//this model  name property is used to add  column level filter based upon model data type
-			modelName : 'CapsPay.model.system.OtherPayDef',
+			modelName : 'CapsPay.model.system.OtherPayDefinition',
 			//titleText : 'Other Pay Definition',
-			reference : 'otherPayDefGrid',
+			reference : 'otherPayDefinitionGrid',
 			region : 'center',
 			columns : [ {
 				xtype : 'rownumberer',
@@ -90,15 +90,15 @@ Ext.define('CapsPay.view.adminview.system.otherpaydefinition.OtherPayDefDetail',
 
 			],
 			bind : {
-				store : '{systemOtherPayDef}'
+				store : '{systemOtherPayDefinition}'
 			},
 			flex : 1,
 			split : true,
 			listeners : {
-				itemclick : 'onOtherPayDefSelect'
+				itemclick : 'onOtherPayDefinitionSelect'
 			}
 		}, {
-			xtype : 'system-otherpaydefform',
+			xtype : 'system-otherpaydefinitionform',
 			url : '',//CapsPay.util.Helper.getServicePath()+'Employees.json',
 			region : 'south',
 			flex : 2,
@@ -106,7 +106,7 @@ Ext.define('CapsPay.view.adminview.system.otherpaydefinition.OtherPayDefDetail',
 			collapsible : true,
 			hideCollapseTool : true,
 			header : false,
-			reference : 'otherPayDefForm'
+			reference : 'otherPayDefinitionForm'
 		}
 
 		]

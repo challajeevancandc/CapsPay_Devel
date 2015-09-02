@@ -26,16 +26,19 @@ Ext.define('CapsPay.view.adminview.system.workzones.WorkZoneForm', {
 		name : 'idworkZone'
 	}, {
 		fieldLabel : 'Work Zone shown in list',
+		allowBlank : false,
 		maxWidth : 300,
 		maxLength : 20,
 		name : 'workZoneDesc'
 	}, {
 		fieldLabel : 'Internal work zone code',
+		allowBlank : false,
 		maxWidth : 300,
 		maxLength : 15,
 		name : 'workZone'
 	}, {
 		fieldLabel : 'Sort Order',
+		allowBlank : false,
 		maxWidth : 200,
 		maxLength : 4,
 		name : 'workZoneOrder'
