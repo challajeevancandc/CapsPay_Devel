@@ -11,7 +11,6 @@ Ext.define('CapsPay.view.adminview.rules.mprules.MPRulesForm', {
 			'CapsPay.view.common.CustomCombo' ],
 	xtype : 'rules-mprulesform',
 	bodyPadding : '5 5 5 5',
-	autoScroll : true,
 	isDuplicateBtn : true,
 	layout : {
 		type : 'vbox',
@@ -40,13 +39,6 @@ Ext.define('CapsPay.view.adminview.rules.mprules.MPRulesForm', {
 			name : 'updateCount'
 		},
 		{
-			xtype : 'fieldcontainer',
-			layout : {
-				type : 'hbox',
-				//align :'stretch',
-				pack : 'start'
-			},
-			items : [		{
 			xtype : 'textfield',
 			fieldLabel : 'Mp Name',
 			maxWidth : 510,
@@ -56,15 +48,14 @@ Ext.define('CapsPay.view.adminview.rules.mprules.MPRulesForm', {
 		}, {
 			xtype : 'customtextarea',
 			fieldLabel : 'Description',
-			margin : '0 0 0 10',
+			//margin : '0 0 0 10',
 			grow      : true,
-			labelWidth : 160,
+			//labelWidth : 160,
 			height : 40,
 			maxWidth : 510,
 			maxLength : 255,
 			width : '50%',
 			name : 'description'
-		}]
 		}
 		/*
 		{

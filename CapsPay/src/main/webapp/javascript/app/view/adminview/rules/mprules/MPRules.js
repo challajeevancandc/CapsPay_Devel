@@ -17,15 +17,15 @@ Ext.define('CapsPay.view.adminview.rules.mprules.MPRules', {
 	viewModel : {
 		type : 'rules-mprules-viewmodel'
 	},
-	 plugins: 'responsive',
+	// plugins: 'responsive',
 	//added property to get the grid object and form dynamically
 	gridReference : 'mpRulesGrid',
 	formReference : 'mpRulesForm',
 	//End
 	layout : {
 		type : 'border',
-		align : 'stretch',
-		pack : 'start'
+		//align : 'stretch',
+		//pack : 'start'
 	},
 	items : [ {
 		region : 'center',
@@ -66,11 +66,10 @@ Ext.define('CapsPay.view.adminview.rules.mprules.MPRules', {
 		bind : {
 			store : '{mpRulesList}'
 		},
-		flex : 1
+		//flex : 1
 	}, {
 		xtype : 'rules-mprulesform',
 		region : 'south',
-		 plugins: 'responsive',
 		 responsiveConfig: {
              'height < 800': {
             	 maxHeight : 500,
@@ -78,7 +77,7 @@ Ext.define('CapsPay.view.adminview.rules.mprules.MPRules', {
              },
 
              'height >= 800': {
-            	 maxHeight : 700//,
+            	 maxHeight : 700,
             	// flex : 5
              }
          },
