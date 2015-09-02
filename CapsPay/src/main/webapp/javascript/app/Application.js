@@ -24,7 +24,7 @@ Ext.define('CapsPay.Application', {
               'CapsPay.util.Validation',
               'CapsPay.util.InputTextMask',
               'CapsPay.util.MultiCheckBoxCombo',
-              'CapsPay.util.CheckCombo',
+              //'CapsPay.util.CheckCombo',
               /*Common views*/
               'CapsPay.view.common.CustomNumberField',
               'CapsPay.view.common.CustomForm',
