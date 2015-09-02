@@ -9,7 +9,7 @@ Ext.define('CapsPay.view.adminview.rules.otrules.OTRulesForm', {
 	// extend:'Ext.form.Panel',
 	requires : [ 'CapsPay.view.common.CustomForm' ],
 	xtype : 'rules-otrulesform',
-	bodyPadding : '5 0 5 0',
+	bodyPadding : '5 5 5 5',
 	autoScroll : true,
 	isDuplicateBtn : true,
 	layout : {
@@ -22,8 +22,7 @@ Ext.define('CapsPay.view.adminview.rules.otrules.OTRulesForm', {
 	},
 	items : [ {
 		xtype : 'fieldset',
-		border : '0 0 1 0',
-		//border : false ,
+		border : false ,
 		layout : {
 			type : 'column'
 		},
@@ -94,10 +93,13 @@ Ext.define('CapsPay.view.adminview.rules.otrules.OTRulesForm', {
 	},
 	
 	/////////////////////////////////////////////////////////////////////////////////////////////////////
-		
 	{
 		xtype : 'fieldset',
-		border : '0 0 1 0',
+		style : 'padding-top : 5px;',
+		items : [	
+	{
+		xtype : 'fieldcontainer',
+		border : false,
 		autoHeight : true,
 		layout : 'column',
 		items : [
@@ -362,215 +364,11 @@ Ext.define('CapsPay.view.adminview.rules.otrules.OTRulesForm', {
 		        
 		]
 	},
-	
-	
-	
-	/////////////////////////////////////////////////////////////////////////////////////////////////////
-	
-	
-	
-	/* first Row 
-	{
-		xtype : 'container',
-		defaults : {
-			padding : '0 0 0 10'
-		},
-		layout : {
-			type : 'column',
-			pack : 'start'
-		},
-		items : [ {
-			columnWidth : .25,
-			xtype : 'datefield',
-			fieldLabel : 'Effective Date',
-			labelWidth : 110,
-			name : 'effectiveDate'
-		}, {
-			columnWidth : .3,
-			xtype : 'combo',
-														selectOnFocus : true,
-			labelWidth : 140,
-			fieldLabel : 'Effective-Dated Rows',
-			name : 'effectiveDate'
-		}, {
-			columnWidth : .1,
-			xtype : 'label',
-			labelWidth : 100,
-			text : 'Default Grid'
-		}, {
-			columnWidth : .1,
-			xtype : 'numberfield',
-			hideTrigger : true,
-			labelWidth : 20,
-			labelSeparator : '',
-			fieldLabel : '100',
-			name : 'default100X'
-		}, {
-			columnWidth : .1,
-			xtype : 'numberfield',
-			hideTrigger : true,
-			labelWidth : 20,
-			labelSeparator : '',
-			fieldLabel : '150',
-			name : 'default150X'
-		}, {
-			columnWidth : .1,
-			xtype : 'numberfield',
-			hideTrigger : true,
-			labelWidth : 20,
-			labelSeparator : '',
-			fieldLabel : '200',
-			name : 'default200X'
-		} ]
-	},
-	 end of first Row 
 
-	 second Row 
-
-	{
-		xtype : 'container',
-		defaults : {
-			padding : '5 0 0 10'
-		},
-		layout : {
-			type : 'column',
-			pack : 'start'
-		},
-		items : [ {
-			columnWidth : .25,
-			xtype : 'combo',
-														selectOnFocus : true,
-			fieldLabel : 'Rule Calc Method',
-			labelWidth : 110,
-			valueField : 'ruleCalcValue',
-			displayField : 'ruleCalcValue',
-			queryMode : 'local',
-			// listConfig : {
-			// minWidth : 200
-			// },
-			bind : {
-				store : '{ruleCalcList}'
-			},
-			name : 'ruleCalcMethod'
-		}, {
-			columnWidth : .20,
-			xtype : 'numberfield',
-			labelWidth : 140,
-			maxLength : 9,
-			hideTrigger : true,
-			fieldLabel : 'Week OT after',
-			name : 'wkTot1x'
-		}, {
-			columnWidth : .22,
-			xtype : 'combo',
-														selectOnFocus : true,
-			labelWidth : 150,
-			fieldLabel : 'Week-total Calc Method',
-			valueField : 'weekTotalValue',
-			displayField : 'weekTotalValue',
-			queryMode : 'local',
-			// listConfig : {
-			// minWidth : 200
-			// },
-			bind : {
-				store : '{weekTotalList}'
-			},
-			name : 'wkTotCalcMethod'
-		}, {
-			columnWidth : .22,
-			xtype : 'combo',
-														selectOnFocus : true,
-			labelWidth : 150,
-			fieldLabel : 'Days to Count for Work',
-			valueField : 'daysToCountValue',
-			displayField : 'daysToCountValue',
-			queryMode : 'local',
-			// listConfig : {
-			// minWidth : 200
-			// },
-			bind : {
-				store : '{daysToCountList}'
-			},
-			name : 'wkTotDaysToCount'
-		} ]
-	},
-
-	 end of second Row 
-
-	 third Row 
-
-	{
-		xtype : 'container',
-		defaults : {
-			padding : '5 0 0 10'
-		},
-		layout : {
-			type : 'column',
-			pack : 'start'
-		},
-		items : [ {
-			columnWidth : .25,
-			xtype : 'combo',
-														selectOnFocus : true,
-			fieldLabel : 'Long Day Rule',
-			labelWidth : 110,
-			valueField : 'id',
-			displayField : 'longDayName',
-			queryMode : 'local',
-			listConfig : {
-				minWidth : 300
-			},
-			bind : {
-				store : '{otLongDayRulesList}'
-			},
-			name : 'idRuleLongDay'
-		}, {
-			columnWidth : .12,
-			xtype : 'checkbox',
-			labelWidth : 100,
-			inputValue : 1,
-			uncheckedValue : 0,
-			fieldLabel : 'OT on Elapsed',
-			name : 'otCalcElapsed'
-		},
-
-		{
-			columnWidth : .13,
-			xtype : 'checkbox',
-			labelWidth : 100,
-			inputValue : 1,
-			uncheckedValue : 0,
-			fieldLabel : 'Gold on Elapsed',
-			name : 'goldCalcElapsed'
-		}, {
-			columnWidth : .2,
-			xtype : 'checkbox',
-			labelWidth : 170,
-			fieldLabel : 'Include Travel in Work Total',
-			name : 'wkTotIncludeTravel'
-		}, {
-			columnWidth : .2,
-			xtype : 'numberfield',
-			maxLength : 5,
-			hideTrigger : true,
-			labelWidth : 120,
-			fieldLabel : 'Daily Unpaid Travel',
-			name : 'dailyUnpaidTravel'
-		} ]
-	},*/
-
-	/* end of third Row */
-
-	/* forth Row */
-
-	
-	
     /////////////////////////////////////////Rule Grid//////////////////////////////////////////////////////
 	{
-		xtype : 'fieldset',
-		//frame : true ,
-		border : '0 0 1 0',
-		//border : false,
+		xtype : 'fieldcontainer',
+		border : false,
 		layout :{
 			type : 'vbox',
 			align : 'stretch'
@@ -1279,7 +1077,8 @@ Ext.define('CapsPay.view.adminview.rules.otrules.OTRulesForm', {
 	}
 		         
 		         ]
-	},
+	}
+	]},
 	
 	//////////////////////////////////////////End of Rule Grid //////////////////////////////////////////////
 	

@@ -47,7 +47,7 @@ Ext
 					 */
 					// ////////////////////////////////////// fieldset
 					// ////////////////////////////////////////////////////////
-					{
+					/*{
 						xtype : 'fieldset',
 						border : false,
 						layout : {
@@ -71,7 +71,56 @@ Ext
 							fieldLabel : 'Is Active',
 							name : 'isActive'
 						} ]
-					}, {
+					},*/
+					
+					{
+						xtype : 'fieldset',
+						border : false,
+						layout : {
+							type : 'column',
+							align : 'stretch'
+						},
+						items : [ {
+							columnWidth : 0.5,
+							maxWidth : 530,
+							xtype : 'container',
+							items : [{
+								xtype : 'customtextfield',
+							fieldLabel : 'Rule Name',
+							width : '100%',
+							maxWidth : 530,
+							name : 'ruleName'
+							},{
+								xtype : 'checkbox',
+								fieldLabel : 'Is Active',
+								name : 'isActive',
+								inputValue : 1,
+								uncheckedValue : 0
+							}]
+							/*xtype : 'customtextfield',
+							fieldLabel : 'Rule Name',
+							width : '100%',
+							maxWidth : 600,
+							name : 'ruleName'*/
+						}, {
+							columnWidth : 0.5,
+							xtype : 'customtextarea',
+							fieldLabel : 'Description',
+							labelWidth : 100,
+							margin : '0 0 0 20',
+							width : '100%',
+							maxWidth : 600,
+							name : 'description'
+						}
+						/*, {
+							xtype : 'checkbox',
+							fieldLabel : 'Is Active',
+							name : 'isActive'
+						} */
+						]
+					}, 
+					
+					{
 						xtype : 'fieldset',
 						//border : '1 0 0 0',
 						style : 'padding-top : 5px;',

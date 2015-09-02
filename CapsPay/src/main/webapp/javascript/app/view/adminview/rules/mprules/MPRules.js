@@ -70,17 +70,19 @@ Ext.define('CapsPay.view.adminview.rules.mprules.MPRules', {
 	}, {
 		xtype : 'rules-mprulesform',
 		region : 'south',
-		
+		 plugins: 'responsive',
 		 responsiveConfig: {
-             'height < 600': {
-            	 maxHeight : 650
+             'height < 800': {
+            	 maxHeight : 500,
+            	 flex : 5
              },
 
-             'height >= 600': {
-            	 maxHeight : 700
+             'height >= 800': {
+            	 maxHeight : 700//,
+            	// flex : 5
              }
          },
-		flex : 5,
+		//flex : 5,
 		url : '',
 		//maxHeight : 520,
 		split : true,

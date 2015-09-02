@@ -84,7 +84,7 @@ Ext.define('CapsPay.view.adminview.rules.restviolationrules.RestViolationRules',
 				            	 maxHeight : 700
 				             }
 				         },
-						flex : 5,
+						//flex : 5,
 						split : true,
 						collapsible : true,
 						hideCollapseTool : true,

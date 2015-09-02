@@ -10,7 +10,7 @@ Ext.define('CapsPay.view.adminview.rules.mprules.MPRulesForm', {
 	requires : [ 'CapsPay.view.common.CustomForm',
 			'CapsPay.view.common.CustomCombo' ],
 	xtype : 'rules-mprulesform',
-	bodyPadding : '5 0 10 0',
+	bodyPadding : '5 5 5 5',
 	autoScroll : true,
 	isDuplicateBtn : true,
 	layout : {
@@ -25,7 +25,7 @@ Ext.define('CapsPay.view.adminview.rules.mprules.MPRulesForm', {
 	},
 	items : [ {
 		xtype : 'fieldset',
-		border : '0 0 1 0',
+		border : false,
 		items : [ {
 			xtype : 'textfield',
 			fieldLabel : 'Id Meal Penalty',
@@ -38,7 +38,36 @@ Ext.define('CapsPay.view.adminview.rules.mprules.MPRulesForm', {
 			width : '40%',
 			hidden : true,
 			name : 'updateCount'
+		},
+		{
+			xtype : 'fieldcontainer',
+			layout : {
+				type : 'hbox',
+				//align :'stretch',
+				pack : 'start'
+			},
+			items : [		{
+			xtype : 'textfield',
+			fieldLabel : 'Mp Name',
+			maxWidth : 510,
+			width : '50%',
+			maxLength : 45,
+			name : 'mpName'
 		}, {
+			xtype : 'customtextarea',
+			fieldLabel : 'Description',
+			margin : '0 0 0 10',
+			grow      : true,
+			labelWidth : 160,
+			height : 40,
+			maxWidth : 510,
+			maxLength : 255,
+			width : '50%',
+			name : 'description'
+		}]
+		}
+		/*
+		{
 			xtype : 'textfield',
 			fieldLabel : 'Mp Name',
 			maxWidth : 510,
@@ -47,15 +76,19 @@ Ext.define('CapsPay.view.adminview.rules.mprules.MPRulesForm', {
 		}, {
 			xtype : 'customtextarea',
 			fieldLabel : 'Description',
+			grow      : true,
+			height : 40,
 			maxWidth : 510,
 			maxLength : 255,
 			name : 'description'
-		} ]
+		} */
+		
+		]
 	},
 	/* first Row */
 	{
 		xtype : 'fieldset',
-		border : '0 0 1 0',
+		style : 'padding-top : 5px;',
 		items : [
 	{
 		xtype : 'fieldcontainer',
@@ -90,7 +123,7 @@ Ext.define('CapsPay.view.adminview.rules.mprules.MPRulesForm', {
 			hideTrigger : true,
 			maxLength : 6,
 			maxWidth : 135,
-			width : '30%',
+			width : '20%',
 			margin : '0 0 0 10',
 			name : 'mpBuyoutAmt'
 		} ]
@@ -410,7 +443,7 @@ Ext.define('CapsPay.view.adminview.rules.mprules.MPRulesForm', {
 			fieldLabel : 'Portal to Portal',
 			inputValue : 1,
 			uncheckedValue : 0,
-			width : '50%',
+			width : '20%',
 			maxWidth : 200,
 			name : 'portalToPortal'
 		}, {
@@ -423,7 +456,7 @@ Ext.define('CapsPay.view.adminview.rules.mprules.MPRulesForm', {
 			inputValue : 1,
 			uncheckedValue : 0,
 			margin : '0 0 0 10',
-			width : '30%',
+			width : '20%',
 			maxWidth : 200,
 			name : 'inclTravelAM'
 		},{
@@ -436,12 +469,31 @@ Ext.define('CapsPay.view.adminview.rules.mprules.MPRulesForm', {
 			inputValue : 1,
 			uncheckedValue : 0,
 			margin : '0 0 0 10',
-			width : '30%',
+			width : '20%',
 			maxWidth : 200,
 			name : 'inclTravelPM'
-		}  ]
+		},{
+			xtype : 'checkbox',
+			fieldLabel : 'Include Makeup AM',
+			inputValue : 1,
+			uncheckedValue : 0,
+			width : '20%',
+			maxWidth : 160,
+			labelWidth : 120,
+			name : 'inclMkupAM'
+		} ,{
+			xtype : 'checkbox',
+			fieldLabel : 'Include Makeup PM',
+			labelWidth : 120,
+			inputValue : 1,
+			uncheckedValue : 0,
+			margin : '0 0 0 10',
+			width : '20%',
+			maxWidth : 140,
+			name : 'inclMkupPM'
+		}   ]
 	},
-	{
+	/*{
 		xtype : 'fieldcontainer',
 		layout : 'hbox',
 		items : [ {
@@ -466,21 +518,8 @@ Ext.define('CapsPay.view.adminview.rules.mprules.MPRulesForm', {
 			maxWidth : 200,
 			name : 'inclMkupPM'
 		} ]
-	}
-	/* end of second Row */
-
-	/* third Row */
-
-		/* end of third Row */
-
-	/* forth Row */
-	/* end of forth Row */
-	]},
-	/* fifth Row */
-	{
-		xtype : 'fieldset',
-		border : '0 0 0 0',
-		items : [
+	}*/
+	
 	{
 		xtype : 'container',
 		defaults : {
@@ -1107,7 +1146,7 @@ Ext.define('CapsPay.view.adminview.rules.mprules.MPRulesForm', {
 	{
 		xtype : 'container',
 		layout : 'hbox',
-		padding : '5 0 0 10',
+		padding : '2 0 0 10',
 		items : [ {
 			xtype : 'displayfield',
 			fieldLabel : 'Last updated By'

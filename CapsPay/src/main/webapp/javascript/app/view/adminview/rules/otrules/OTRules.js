@@ -82,7 +82,7 @@ Ext.define('CapsPay.view.adminview.rules.otrules.OTRules', {
              }
          },
 		url : '',
-		flex : 4,
+//		flex : 4,
 		//maxHeight : 500,
 		split : true,
 		collapsible : true,
