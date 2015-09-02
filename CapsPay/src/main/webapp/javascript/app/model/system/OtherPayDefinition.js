@@ -1,10 +1,10 @@
 /**
- * This is ExpDefinition model
+ * This is Other Pay Def model
  * 
  * @author svangara
  */
 
-Ext.define('CapsPay.model.system.ExpDefinition', {
+Ext.define('CapsPay.model.system.OtherPayDefinition', {
 	extend : 'Ext.data.Model',
 	fields : [
 			{
@@ -12,15 +12,11 @@ Ext.define('CapsPay.model.system.ExpDefinition', {
 				type : 'int'
 			},
 			{
-				name : 'expenseCode',
+				name : 'otherPayCode',
 				type : 'string'
 			},
 			{
-				name : 'expenseName',
-				type : 'string'
-			},
-			{
-				name : 'expenseDescription',
+				name : 'description',
 				type : 'string'
 			},
 			{
@@ -32,15 +28,15 @@ Ext.define('CapsPay.model.system.ExpDefinition', {
 				type : 'float'
 			},
 			{
-				name : 'taxable',
+				name : 'affectsOtRate',
 				type : 'int'
 			},
 			{
-				name : 'fringeable',
+				name : 'payUsingOccScaleRate',
 				type : 'int'
 			},
 			{
-				name : 'paySepCheck',
+				name : 'suplPay',
 				type : 'int'
 			},
 			{
@@ -64,12 +60,15 @@ Ext.define('CapsPay.model.system.ExpDefinition', {
 							.getDefaultDateTimeFormat());
 				}
 			},
-			/* Expense Scale Rate Details */
+			/* Other Pay Scale Rate Details */
 			{
 				name : 'idcontract',
 				type : 'int'
 			}, {
 				name : 'contractScaleRate',
 				type : 'float'
+			}, {
+				name : 'contractAffectsOtRate',
+				type : 'int'
 			} ]
 });
