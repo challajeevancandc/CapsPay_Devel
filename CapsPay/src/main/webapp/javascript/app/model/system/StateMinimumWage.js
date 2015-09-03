@@ -1,10 +1,10 @@
 /**
- * System's Non-Symmetry Tax Location model
+ * This is State Minimum Wage model
  * 
  * @author svangara
  */
 
-Ext.define('CapsPay.model.system.NonSymTaxLoc', {
+Ext.define('CapsPay.model.system.StateMinimumWage', {
 	extend : 'Ext.data.Model',
 	fields : [
 			{
@@ -12,8 +12,8 @@ Ext.define('CapsPay.model.system.NonSymTaxLoc', {
 				type : 'int'
 			},
 			{
-				name : 'idtaxNonSymmetry',
-				type : 'int'
+				name : 'stateCode',
+				type : 'string'
 			},
 			{
 				name : 'idlocation',
@@ -24,12 +24,17 @@ Ext.define('CapsPay.model.system.NonSymTaxLoc', {
 				type : 'string'
 			},
 			{
-				name : 'locName',
-				type : 'string'
+				name : 'minWage',
+				type : 'float'
 			},
 			{
-				name : 'LocationLvl',
-				type : 'int'
+				name : 'effectiveDate',
+				type : 'date',
+				convert : function(v, record) {
+					return Ext.util.Format.date(new Date(
+							record.data.effectiveDate), Helper
+							.getDefaultDateFormat());
+				}
 			},
 			{
 				name : 'deleted',
@@ -52,5 +57,4 @@ Ext.define('CapsPay.model.system.NonSymTaxLoc', {
 							.getDefaultDateTimeFormat());
 				}
 			} ]
-
 });
