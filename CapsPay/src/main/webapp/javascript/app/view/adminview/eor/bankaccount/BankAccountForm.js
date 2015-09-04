@@ -52,7 +52,6 @@ Ext.define('CapsPay.view.adminview.eor.bankaccount.BankAccountForm', {
 			name : 'bankNumber',
 			maxLength : 20,
 			maxWidth : 280,
-			allowBlank : false//,
 			//flex : 1
 		}, {
 			fieldLabel : 'Bank Name',
@@ -60,7 +59,6 @@ Ext.define('CapsPay.view.adminview.eor.bankaccount.BankAccountForm', {
 			labelWidth : 80,
 			maxWidth : 240,
 			margin : '0 0 0 10',
-			allowBlank : false,
 			maxLength : 45,
 			flex : 1
 		}, {
@@ -86,7 +84,6 @@ Ext.define('CapsPay.view.adminview.eor.bankaccount.BankAccountForm', {
 			name : 'AccountDescription',
 			maxLength : 35,
 			maxWidth : 530,
-			allowBlank : false,
 			flex : 1
 		}, {
 			xtype : 'combo',
@@ -102,14 +99,12 @@ Ext.define('CapsPay.view.adminview.eor.bankaccount.BankAccountForm', {
 			margin : '0 0 0 10',
 			labelWidth : 100,
 			maxWidth : 200,
-			allowBlank : false,
 			forceSelection : true
 		} ]
 	}, {
 		fieldLabel : 'Account #',
 		maxLength : 40,
 		maxWidth : 530,
-		allowBlank : false,
 		name : 'bankAccountNumber'
 	}, {
 		xtype : 'fieldcontainer',
@@ -127,6 +122,7 @@ Ext.define('CapsPay.view.adminview.eor.bankaccount.BankAccountForm', {
 			name : 'bankRouteNumber',
 			maxWidth : 280,
 			maxLength : 9,
+			//flex : 1
 			allowBlank : false
 		}, {
 			fieldLabel : 'Branch #',
@@ -155,8 +151,8 @@ Ext.define('CapsPay.view.adminview.eor.bankaccount.BankAccountForm', {
 			name : 'bankRouteNumber',
 			maxLength : 9,
 			maxWidth : 280,
+			allowBlank : false//,
 			//flex : 1,
-			allowBlank : false
 		}, {
 			fieldLabel : 'Bank City',
 			name : 'city',
@@ -164,8 +160,8 @@ Ext.define('CapsPay.view.adminview.eor.bankaccount.BankAccountForm', {
 			labelWidth : 80,
 			maxWidth : 240,
 			allowBlank : false,
-			flex : 1,
-			maxLength : 4
+			maxLength : 20,
+			flex : 1
 		}, {
 			xtype : 'combo',
 			selectOnFocus : true,
@@ -181,55 +177,71 @@ Ext.define('CapsPay.view.adminview.eor.bankaccount.BankAccountForm', {
 				minWidth : 250
 			},
 			fieldLabel : 'Bank State',
+			reference : 'cmbState',
 			name : 'state',
 			margin : '0 0 0 10',
 			allowBlank : false,
 			forceSelection : true
 		}, {
 			fieldLabel : 'Zip',
+			reference : 'txtZip',
 			name : 'zip',
 			margin : '0 0 0 10',
 			maxWidth : 100,
 			labelWidth : 20,
 			allowBlank : false,
 			maxLength : 10
-		} ]
+		},
+		{
+			fieldLabel : 'Country',
+			reference : 'txtCountry',
+			name : 'country',
+			hidden : true,
+			margin : '0 0 0 10',
+			maxWidth : 100,
+			labelWidth : 20,
+			value : 'USA',
+			maxLength : 10
+		}]
 	}, {
 		fieldLabel : 'GL Account ID',
 		maxLength : 30,
 		maxWidth : 530,
-		allowBlank : false,
 		name : 'glAccount'
 	}, {
 		fieldLabel : 'Currency Code',
 		maxLength : 3,
 		maxWidth : 300,
-		allowBlank : false,
 		name : 'currencyCode'
 	}, {
 		fieldLabel : 'Bank Signature',
 		maxLength : 50,
 		maxWidth : 530,
+		allowBlank : false,
 		name : 'bankSignature'
 	}, {
 		fieldLabel : 'Positive Pay Format',
 		maxLength : 20,
 		maxWidth : 530,
+		allowBlank : false,
 		name : 'positivePayFormat'
 	}, {
 		fieldLabel : 'AP Positive Pay Directory',
 		maxLength : 200,
 		maxWidth : 810,
+		allowBlank : false,
 		name : 'apPositivePayDir'
 	}, {
 		fieldLabel : 'PR Positive Pay Directory',
 		maxLength : 200,
 		maxWidth : 810,
+		allowBlank : false,
 		name : 'prPositivePayDir'
 	}, {
 		fieldLabel : 'Positive Pay Prefix',
 		maxLength : 50,
 		maxWidth : 530,
+		allowBlank : false,
 		name : 'positivePayPrefix'
 	}, {
 		xtype : 'fieldcontainer',
@@ -271,6 +283,7 @@ Ext.define('CapsPay.view.adminview.eor.bankaccount.BankAccountForm', {
 		fieldLabel : 'Direct Deposit Directory',
 		maxWidth : 530,
 		maxLength : 200,
+		allowBlank : false,
 		name : 'directDepositDir'
 	}, {
 		xtype : 'container',
@@ -356,6 +369,7 @@ Ext.define('CapsPay.view.adminview.eor.bankaccount.BankAccountForm', {
 			items : [ {
 				fieldLabel : 'Max Computer Check',
 				maxWidth : 280,
+				allowBlank : false,
 				name : 'maxComputerWrittenCheck'
 			},
 			{
@@ -379,6 +393,7 @@ Ext.define('CapsPay.view.adminview.eor.bankaccount.BankAccountForm', {
 		hideTrigger : true,
 		keyNavEnabled : false,
 		mouseWheelEnabled : false,
+		allowBlank : false,
 		name : 'nextComputerWrittenCheckNumber',
 		maxLength : 15
 	}, {
