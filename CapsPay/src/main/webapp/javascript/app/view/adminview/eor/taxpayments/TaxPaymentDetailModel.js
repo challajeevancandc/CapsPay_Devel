@@ -28,10 +28,10 @@ Ext.define('CapsPay.view.adminview.eor.taxpayments.TaxPaymentDetailModel', {
 				name : 'name'
 			} ],
 			data : [ {
-				type : 'APCheck',
+				type : 'C',
 				name : 'AP Check'
 			}, {
-				type : 'EFT',
+				type : 'E',
 				name : 'EFT'
 			} ]
 		},

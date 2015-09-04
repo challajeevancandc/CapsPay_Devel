@@ -71,8 +71,7 @@ Ext.define('CapsPay.view.adminview.eor.taxpayments.TaxPaymentForm', {
 			width : '40%',
 			allowBlank : false,
 			disabled : true,
-			reference : 'rfSettlementDate',
-			maxLength : 9
+			reference : 'dtSettlementDate'
 		}, {
 			xtype : 'displayfield',
 			fieldLabel : 'Pmt Year/Month',
@@ -98,7 +97,7 @@ Ext.define('CapsPay.view.adminview.eor.taxpayments.TaxPaymentForm', {
 		format : Helper.getDefaultDateFormat(),
 		allowBlank : false,
 		disabled : true,
-		reference : 'rfLiabilityDate',
+		reference : 'dtLiabilityDate',
 		name : 'liabilityDate'
 	}, {
 		xtype : 'fieldcontainer',
@@ -121,16 +120,13 @@ Ext.define('CapsPay.view.adminview.eor.taxpayments.TaxPaymentForm', {
 			bind : {
 				store : '{checkTypeList}'
 			},
-			listConfig : {
-				minWidth : 250
-			},
 			maxWidth : 240,
 			width : '50%',
 			fieldLabel : 'Check Type',
 			name : 'checkType',
 			allowBlank : false,
 			disabled : true,
-			reference : 'rfCheckType',
+			reference : 'cmbCheckType',
 			forceSelection : true,
 			listeners : {
 				change : 'cmbCheckTypeSelect'
@@ -143,7 +139,7 @@ Ext.define('CapsPay.view.adminview.eor.taxpayments.TaxPaymentForm', {
 			maxWidth : 300,
 			width : '50%',
 			disabled : true,
-			reference : 'rfIsSentToGl',
+			reference : 'cbIsSentToGl',
 			margin : '0 0 0 20'
 		} ]
 	}, {
@@ -152,9 +148,9 @@ Ext.define('CapsPay.view.adminview.eor.taxpayments.TaxPaymentForm', {
 		maxWidth : 240,
 		width : '100%',
 		maxLength : 10,
-		allowBlank : false,
+//		allowBlank : false,
 		disabled : true,
-		reference : 'rfCheckNumber',
+		reference : 'txtCheckNumber',
 		name : 'checkNumber'
 	}, {
 		xtype : 'combo',
@@ -172,9 +168,9 @@ Ext.define('CapsPay.view.adminview.eor.taxpayments.TaxPaymentForm', {
 		width : '100%',
 		fieldLabel : 'Bank',
 		name : 'bank',
-		allowBlank : false,
+//		allowBlank : false,
 		disabled : true,
-		reference : 'rfBank',
+		reference : 'cmbBank',
 		forceSelection : true
 	}, {
 		xtype : 'customnumberfield',
@@ -186,7 +182,7 @@ Ext.define('CapsPay.view.adminview.eor.taxpayments.TaxPaymentForm', {
 		readOnly : true,
 		maxLength : 10,
 		disabled : true,
-		reference : 'rfAmount',
+		reference : 'nfAmount',
 		name : 'amount'
 	}, {
 		xtype : 'customtextarea',
@@ -195,7 +191,7 @@ Ext.define('CapsPay.view.adminview.eor.taxpayments.TaxPaymentForm', {
 		width : '100%',
 		maxLength : 10,
 		disabled : true,
-		reference : 'rfPaymentComment',
+		reference : 'txtPaymentComment',
 		name : 'paymentComment'
 	}, {
 		xtype : 'container',
