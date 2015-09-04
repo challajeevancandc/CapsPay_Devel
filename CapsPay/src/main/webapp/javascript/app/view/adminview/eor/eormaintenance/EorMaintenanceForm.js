@@ -62,14 +62,12 @@ Ext.define('CapsPay.view.adminview.eor.eormaintenance.EorMaintenanceForm', {
 				maxLength : 8,
 				labelWidth : 130,
 				maxWidth : 220,
-				allowBlank : false,
 				flex : 1
 			}, {
 				fieldLabel : 'MasterTax Code',
 				xtype : 'customtextfield',
 				name : 'MasterTaxCode',
 				margin : '0 0 0 10',
-				allowBlank : false,
 				maxWidth : 250,
 				labelWidth : 110,
 				maxLength : 8,
@@ -79,7 +77,6 @@ Ext.define('CapsPay.view.adminview.eor.eormaintenance.EorMaintenanceForm', {
 		}, {
 			fieldLabel : 'Corp Name',
 			maxLength : 45,
-			allowBlank : false,
 			maxWidth : 480,
 			name : 'corpName'
 		}, {
@@ -89,7 +86,6 @@ Ext.define('CapsPay.view.adminview.eor.eormaintenance.EorMaintenanceForm', {
 			name : 'dbaName'
 		}, {
 			fieldLabel : 'Fed Id',
-			allowBlank : false,
 			maxLength : 10,
 			maxWidth : 250,
 			name : 'fedId'
@@ -119,14 +115,15 @@ Ext.define('CapsPay.view.adminview.eor.eormaintenance.EorMaintenanceForm', {
 				store : '{stateList}'
 			},
 			maxWidth : 350,
-			allowBlank : false,
 			forceSelection : true,
+			reference : 'cmbState',
 			name : 'state'
 		}, {
 			fieldLabel : 'Zip',
 			maxLength : 10,
 			maxWidth : 220,
 			allowBlank : false,
+			reference : 'txtZip',
 			name : 'zip'
 		}, {
 			xtype : 'combo',
@@ -141,13 +138,13 @@ Ext.define('CapsPay.view.adminview.eor.eormaintenance.EorMaintenanceForm', {
 			maxWidth : 350,
 			allowBlank : false,
 			forceSelection : true,
+			reference : 'cmbCountry',
 			name : 'iso'
 		}, {
 			xtype : 'customnumberfield',
 			decimalPrecision : 2,
 			minValue : 0,
 			fieldLabel : 'Max Pmt Amt',
-			allowBlank : false,
 			maxLength : 10,
 			maxValue : 9999999,
 			maxWidth : 220,
