@@ -35,12 +35,12 @@ Ext.define('CapsPay.Application', {
               /*Header view*/
               'CapsPay.view.header.Header',
               /*EOR detail view*/
-              'CapsPay.view.adminview.eor.eormaintenance.EorMaintenanceDetail',
-              'CapsPay.view.adminview.eor.glaccount.GLAccountDetail',
-              'CapsPay.view.adminview.eor.eorsui.EorSuiDetail',
-              'CapsPay.view.adminview.eor.billingsui.BillingSuiDetail',
-              'CapsPay.view.adminview.eor.bankaccount.BankAccountDetail',
-              'CapsPay.view.adminview.eor.taxpayments.TaxPaymentDetail',
+              'CapsPay.view.adminview.eor.eormaintenance.EorMaintenance',
+              'CapsPay.view.adminview.eor.glaccount.GLAccount',
+              'CapsPay.view.adminview.eor.eorsui.EorSui',
+              'CapsPay.view.adminview.eor.billingsui.BillingSui',
+              'CapsPay.view.adminview.eor.bankaccount.BankAccount',
+              'CapsPay.view.adminview.eor.taxpayments.TaxPayment',
               /*Client*/
               'CapsPay.view.adminview.client.clients.Clients',
               'CapsPay.view.adminview.client.clientcoordinators.ClientCoordinator',

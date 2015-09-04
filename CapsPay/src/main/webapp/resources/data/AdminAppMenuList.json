@@ -92,12 +92,12 @@
 },
 {'text':"EOR",'iconCls':"content-icon","expanded":true,
 	'children':[
-	{'text':"EOR Maintenance",'leaf':true,'iconCls':"table-icon",'xtype':'eor-maintenancedetail'},
-	{'text':"Bank Account",'leaf':true,'iconCls':"table-icon",'xtype':'eor-bankaccountdetail'},
-	{'text':"Eor SUI",'leaf':true,'iconCls':"table-icon",'xtype':'eor-suidetail'},
-	{'text':"Billing SUI",'leaf':true,'iconCls':"table-icon",'xtype':'eor-billingsuidetail'},
-	{'text':"GL Account",'leaf':true,'iconCls':"table-icon",'xtype':'eor-glaccountdetail'},
-	{'text':"Tax Payments",'leaf':true,'iconCls':"table-icon",'xtype':'eor-taxpaymentdetail'}
+	{'text':"EOR Maintenance",'leaf':true,'iconCls':"table-icon",'xtype':'eor-maintenance'},
+	{'text':"Bank Account",'leaf':true,'iconCls':"table-icon",'xtype':'eor-bankaccount'},
+	{'text':"Eor SUI",'leaf':true,'iconCls':"table-icon",'xtype':'eor-sui'},
+	{'text':"Billing SUI",'leaf':true,'iconCls':"table-icon",'xtype':'eor-billingsui'},
+	{'text':"GL Account",'leaf':true,'iconCls':"table-icon",'xtype':'eor-glaccount'},
+	{'text':"Tax Payments",'leaf':true,'iconCls':"table-icon",'xtype':'eor-taxpayment'}
 	]
 },
 {'text':"System",'iconCls':"content-icon","expanded":true,
