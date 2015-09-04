@@ -56,6 +56,7 @@ Ext.define('CapsPay.view.adminview.setup.contractunionscheduleoccupationscale.Co
 						maxWidth : 260,
 						labelWidth:150,
 						width : '50%',
+						allowBlank : false,
 						name : 'effectiveDate'
 					}, {
 						xtype : 'container',

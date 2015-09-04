@@ -35,7 +35,7 @@ Ext.define('CapsPay.view.adminview.setup.paymenttype.PaymentType', {
 		enablePaging : {
 			storeName : '{setupPaymentTypeList}'
 		},
-		titleText : 'Payment Type Maintenance',
+//		titleText : 'Payment Type Maintenance',
 		reference : 'paymentTypeGrid',
 		columns : [ {
 			xtype : 'rownumberer',

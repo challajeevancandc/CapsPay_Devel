@@ -40,6 +40,7 @@ Ext.define('CapsPay.view.adminview.setup.clientbillingpool.ClientBillingPoolForm
 	{
 		xtype : 'customtextfield',
 		fieldLabel : 'Pool Name',
+		allowBlank : false,
 		labelWidth : 100,
 		maxWidth : 300,
 		name : 'poolName'

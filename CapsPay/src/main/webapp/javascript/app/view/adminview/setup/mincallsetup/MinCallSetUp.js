@@ -43,6 +43,7 @@ Ext.define('CapsPay.view.adminview.setup.mincallsetup.MinCallSetUp', {
 			emptyText : 'Select Contract...',
 			reference : 'gridMinCallSetUpCmb',
 			queryMode : 'local',
+			allowBlank : false,
 			maxWidth : 300,
 			width : '50%',
 			listConfig : {

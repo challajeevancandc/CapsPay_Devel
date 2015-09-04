@@ -38,5 +38,53 @@ Ext.define('CapsPay.view.adminview.setup.contractuniondeductions.ContractUnionDe
 				.getView())[0];
 		if (saveBtn != undefined)
 			saveBtn.setDisabled(true);
-	}
+	},
+	
+
+	// Saving/Updating the form
+	onSaveBtnClick : function(btn) {
+		this.currentForm = this.lookupReference('contractUnionDeductionForm');
+		var formFieldValues = this.currentForm.getValues();
+		if(this.currentForm.isValid() && this.isContractUnionDeductionValid(this.lookupReference('cbIsActive'),
+				this.lookupReference('cmbInActiveReason'),this.lookupReference('cbZeroNetCheck'),
+				this.lookupReference('nfNetCheckMinimum'),this.lookupReference('txtBankRoute'),this.lookupReference('txtBankAccount'))){
+			if (formFieldValues.id != null && formFieldValues.id != '') { // update the record
+				this.saveFormDetails(this
+						.lookupReference('contractUnionDeductionGrid'),
+						this.currentForm, formFieldValues, true);
+			} else { // new record saving
+				this.saveFormDetails(this
+						.lookupReference('contractUnionDeductionGrid'),
+						this.currentForm, formFieldValues, false);
+			}
+		}
+	},
+	
+	isContractUnionDeductionValid : function(cbIsActive, cmbInActiveReason,
+			cbZeroNetCheck, nfNetCheckMinimum, txtBankRoute, txtBankAccount) {
+			debugger;
+		if(!cbIsActive.getValue()) {
+			if(cmbInActiveReason.getValue() == null) {
+				Helper.showMsg('Deduction Error','An Inactive Reason needs to be selected if Is Active is not checked!',null,Ext.MessageBox.ERROR);
+				cmbInActiveReason.focus();
+				return false;
+			}
+		}
+		if(cbZeroNetCheck.getValue() && (nfNetCheckMinimum.getValue() == null || nfNetCheckMinimum.getValue() != 0)) {
+			Helper.showMsg('Deduction Error','Net Check Minimum must be 0.00 if Zero Net Check is checked.',null,Ext.MessageBox.ERROR);
+			nfNetCheckMinimum.focus();
+			return false;
+		}
+		if(txtBankAccount.getValue() != "" && txtBankRoute.getValue() == "") {
+			Helper.showMsg('Deduction Error','Bank Route cannot be blank if Bank Account is not blank.',null,Ext.MessageBox.ERROR);
+			txtBankRoute.focus();
+			return false;
+		}
+		if(txtBankRoute.getValue() != "" && txtBankAccount.getValue() == "") {
+			Helper.showMsg('Deduction Error','Bank Account cannot be blank if Bank Route is not blank.',null,Ext.MessageBox.ERROR);
+			txtBankAccount.focus();
+			return false;
+		}
+		return true;
+	},
 });

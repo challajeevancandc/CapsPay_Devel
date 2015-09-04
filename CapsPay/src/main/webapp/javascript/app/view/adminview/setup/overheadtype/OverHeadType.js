@@ -36,7 +36,7 @@ Ext.define('CapsPay.view.adminview.setup.overheadtype.OverHeadType',
 				// this model name property is used to add column level filter based
 				// upon model data type
 				modelName : 'CapsPay.model.setup.OverHeadType',
-				titleText : 'Overhead Type',
+//				titleText : 'Overhead Type',
 				reference : 'overheadTypeGrid',
 				columns : [
 						{

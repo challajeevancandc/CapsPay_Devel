@@ -74,7 +74,6 @@ Ext.define('CapsPay.view.adminview.setup.feetype.FeeTypeForm', {
 				valueField : 'id',
 				displayField : 'contractName',
 				queryMode : 'local',
-				allowBlank : false,
 				forceSelection : true,
 				name : 'idContract'
 			}, {
@@ -91,7 +90,6 @@ Ext.define('CapsPay.view.adminview.setup.feetype.FeeTypeForm', {
 				valueField : 'glAcct',
 				displayField : 'glAcctName',
 				queryMode : 'local',
-				allowBlank : false,
 				forceSelection : true,
 				name : 'acctCode'
 			}, {
@@ -141,6 +139,7 @@ Ext.define('CapsPay.view.adminview.setup.feetype.FeeTypeForm', {
 				valueField : 'overheadType',
 				displayField : 'overheadTypeDesc',
 				queryMode : 'local',
+				allowBlank : false,
 				forceSelection : true,
 				name : 'overheadType'
 			}, {
@@ -154,6 +153,7 @@ Ext.define('CapsPay.view.adminview.setup.feetype.FeeTypeForm', {
 				valueField : 'overheadType',
 				displayField : 'overheadTypeDesc',
 				queryMode : 'local',
+				allowBlank : false,
 				forceSelection : true,
 				name : 'overheadTypeCc'
 			}, {
@@ -167,6 +167,7 @@ Ext.define('CapsPay.view.adminview.setup.feetype.FeeTypeForm', {
 				valueField : 'overheadType',
 				displayField : 'overheadTypeDesc',
 				queryMode : 'local',
+				allowBlank : false,
 				forceSelection : true,
 				name : 'overheadTypeUf'
 			}, {
@@ -181,6 +182,7 @@ Ext.define('CapsPay.view.adminview.setup.feetype.FeeTypeForm', {
 				displayField : 'value',
 				value : 'A',
 				queryMode : 'local',
+				allowBlank : false,
 				forceSelection : true,
 				name : 'status'
 			}, {
@@ -541,6 +543,7 @@ Ext.define('CapsPay.view.adminview.setup.feetype.FeeTypeForm', {
 		items : [ {
 			xtype : 'combo',
 			selectOnFocus : true,
+			reference : 'cmbWCompType1',
 			name : 'wcompType1'
 		}, {
 			xtype : 'combo',

@@ -86,9 +86,10 @@ Ext.define('CapsPay.view.adminview.setup.offices.OfficeForm', {
 				valueField : 'state',
 				displayField : 'name',
 				queryMode : 'local',
+				reference : 'cmbState',
 				name : 'state'
 			}, {
-				xtype : 'numberfield',
+				xtype : 'customtextfield',
 				minValue : 0, // prevents negative numbers
 				// Remove spinner buttons, and arrow key and mouse wheel
 				// listeners
@@ -96,7 +97,9 @@ Ext.define('CapsPay.view.adminview.setup.offices.OfficeForm', {
 				keyNavEnabled : false,
 				mouseWheelEnabled : false,
 				fieldLabel : 'Zip',
-				maxLength : 9,
+				maxLength : 10,
+				minLength : 5,
+				reference : 'txtZip',
 				name : 'zip'
 			}, {
 				xtype : 'combo',
@@ -113,6 +116,7 @@ Ext.define('CapsPay.view.adminview.setup.offices.OfficeForm', {
 				valueField : 'iso',
 				displayField : 'name',
 				queryMode : 'local',
+				reference : 'cmbCountry',
 				name : 'country'
 			} ]
 		}, {

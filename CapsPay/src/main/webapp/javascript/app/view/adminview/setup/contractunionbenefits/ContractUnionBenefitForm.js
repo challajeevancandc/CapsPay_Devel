@@ -87,6 +87,8 @@ Ext.define('CapsPay.view.adminview.setup.contractunionbenefits.ContractUnionBene
 		fieldLabel : 'Effective Date',
 		maxWidth : 210,
 		width : '25%',
+		allowBlank : false,
+		value : new Date(),
 		format : Helper.getDefaultDateFormat(),
 		name : 'effectiveDate'
 	}, {

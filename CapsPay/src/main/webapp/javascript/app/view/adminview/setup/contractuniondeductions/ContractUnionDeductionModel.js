@@ -14,7 +14,7 @@ Ext.define('CapsPay.view.adminview.setup.contractuniondeductions.ContractUnionDe
 			autoLoad : false,
 			proxy : {
 				type : 'ajax',
-				url :'contractUnionDeductionController/getContractUnionDeductionsList',// CapsPay.util.Helper.getServicePath()+'Employees.json',
+				url :'contractUnionDeductionController/getContractUnionDeductionsList',
 				reader : {
 					type : 'json',
 					rootProperty : ''
@@ -26,7 +26,7 @@ Ext.define('CapsPay.view.adminview.setup.contractuniondeductions.ContractUnionDe
 			autoLoad : false,
 			proxy : {
 				type : 'ajax',
-				url :'contractUnionDeductionController/getContractUnionLocalList',// CapsPay.util.Helper.getServicePath()+'Employees.json',
+				url :'contractUnionDeductionController/getContractUnionLocalList',
 				reader : {
 					type : 'json',
 					rootProperty : ''

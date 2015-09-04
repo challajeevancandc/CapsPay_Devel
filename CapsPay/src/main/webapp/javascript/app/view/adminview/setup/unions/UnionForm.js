@@ -44,7 +44,6 @@ Ext.define('CapsPay.view.adminview.setup.unions.UnionForm', {
 		xtype : 'customtextarea',
 		fieldLabel : 'Description',
 		maxLength : 250,
-		allowBlank : false,
 		name : 'description'
 	}, {
 		fieldLabel : 'Parent Union',
@@ -104,6 +103,7 @@ Ext.define('CapsPay.view.adminview.setup.unions.UnionForm', {
 				valueField : 'state',
 				displayField : 'name',
 				queryMode : 'local',
+				reference : 'cmbState',
 				name : 'state'
 			}, {
 				xtype : 'numberfield',
@@ -115,6 +115,7 @@ Ext.define('CapsPay.view.adminview.setup.unions.UnionForm', {
 				mouseWheelEnabled : false,
 				fieldLabel : 'Zip',
 				maxLength : 10,
+				reference : 'txtZip',
 				allowBlank : false,
 				name : 'zip'
 			}, {
@@ -132,6 +133,7 @@ Ext.define('CapsPay.view.adminview.setup.unions.UnionForm', {
 				valueField : 'iso',
 				displayField : 'name',
 				queryMode : 'local',
+				reference : 'cmbCountry',
 				name : 'country'
 			} ]
 		}, {

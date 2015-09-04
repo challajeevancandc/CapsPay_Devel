@@ -291,6 +291,7 @@ Ext.define('CapsPay.view.adminview.setup.contractunionschedules.ContractUnionSch
 					bind : {
 						disabled : '{!cbOnCallInd.checked}'
 					},
+					reference : 'cbPaySameAsNonExempt',
 					name : 'paySameAsNonExempt'
 				}, {
 					xtype : 'checkbox',
@@ -339,6 +340,7 @@ Ext.define('CapsPay.view.adminview.setup.contractunionschedules.ContractUnionSch
 					bind : {
 						disabled : '{!cbOnCallInd.checked}'
 					},
+					reference : 'cbPayGoldOTOnly',
 					name : 'payGoldOTOnly'
 				}, {
 					xtype : 'checkbox',
@@ -362,12 +364,11 @@ Ext.define('CapsPay.view.adminview.setup.contractunionschedules.ContractUnionSch
 					maxWidth : 350
 				},
 				items : [ {
-					xtype : 'checkbox',
-					inputValue : 1,
-					uncheckedValue : 0,
+					xtype : 'customnumberfield',
 					fieldLabel : 'Guarantee Hrs',
 					width : '40%',
 					maxWidth : 310,
+					reference : 'nfGuaranteeHrs',
 					name : 'guaranteeHrs'
 				}, {
 					xtype : 'customtextfield',
@@ -389,6 +390,7 @@ Ext.define('CapsPay.view.adminview.setup.contractunionschedules.ContractUnionSch
 					bind : {
 						disabled : '{!cbOnCallInd.checked}'
 					},
+					reference : 'cbPayMP',
 					name : 'payMP'
 				}, {
 					xtype : 'checkbox',
@@ -438,6 +440,7 @@ Ext.define('CapsPay.view.adminview.setup.contractunionschedules.ContractUnionSch
 					bind : {
 						disabled : '{!cbOnCallInd.checked}'
 					},
+					reference : 'cbPayNP',
 					name : 'payNP'
 				}, {
 					xtype : 'checkbox',
@@ -489,6 +492,7 @@ Ext.define('CapsPay.view.adminview.setup.contractunionschedules.ContractUnionSch
 							bind : {
 								disabled : '{!cbOnCallInd.checked}'
 							},
+							reference : 'cbPayRV',
 							name : 'payRV'
 						},
 						{
@@ -535,6 +539,7 @@ Ext.define('CapsPay.view.adminview.setup.contractunionschedules.ContractUnionSch
 					bind : {
 						disabled : '{!cbOnCallInd.checked}'
 					},
+					reference : 'cbPayLD',
 					name : 'payLD'
 				}, {
 					xtype : 'checkbox',
@@ -637,6 +642,7 @@ Ext.define('CapsPay.view.adminview.setup.contractunionschedules.ContractUnionSch
 					margin : '0 0 0 10',
 					fieldLabel : 'Hide Guarantee Hrs',
 					width : '30%',
+					reference : 'cbHideGuaranteeHrs',
 					name : 'hideGuaranteeHrs'
 				}, {
 					xtype : 'checkbox',

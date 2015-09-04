@@ -31,7 +31,7 @@ Ext.define('CapsPay.view.adminview.setup.costgroup.CostGroup', {
 		// upon model data type
 		modelName : 'CapsPay.model.setup.CostGroup',
 		reference : 'costGroupGrid',
-		titleText : 'Cost Group',
+//		titleText : 'Cost Group',
 	    enablePaging:{storeName : '{setupCostGroupList}'},
 		columns : [ {
 			xtype : 'rownumberer',

@@ -48,6 +48,7 @@ Ext.define('CapsPay.view.adminview.setup.wcgroupdetails.WcGroupDetailsForm', {
 			xtype : 'combo',
 			selectOnFocus : true,
 			fieldLabel : 'W/C Code',
+			allowBlank : false,
 			forceSelection : true,
 			valueField : 'wcCode',
 			displayField : 'wcCode',
@@ -107,7 +108,6 @@ Ext.define('CapsPay.view.adminview.setup.wcgroupdetails.WcGroupDetailsForm', {
 			decimalPrecision : 4,
 			maxLength : 16,
 			fieldLabel : 'Rate',
-			allowBlank : false,
 			maxWidth : 210,
 			width : '40%',
 			name : 'rate'
@@ -124,7 +124,6 @@ Ext.define('CapsPay.view.adminview.setup.wcgroupdetails.WcGroupDetailsForm', {
 		decimalPrecision : 4,
 		maxLength : 16,
 		fieldLabel : 'Limit',
-		allowBlank : false,
 		maxWidth : 210,
 		width : '40%',
 		name : 'limit'

@@ -36,7 +36,7 @@ Ext.define('CapsPay.view.adminview.setup.clientbillingpool.ClientBillingPool',
 		// upon model data type
 		modelName : 'CapsPay.model.setup.ClientBillingPool',
 		reference : 'clientBillingPoolGrid',
-		titleText : 'Client Billing Pool',
+//		titleText : 'Client Billing Pool',
 		columns : [ {
 			xtype : 'rownumberer',
 			width : 40

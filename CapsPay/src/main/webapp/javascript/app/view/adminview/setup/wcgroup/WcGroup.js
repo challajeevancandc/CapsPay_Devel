@@ -31,7 +31,7 @@ Ext.define('CapsPay.view.adminview.setup.wcgroup.WcGroup', {
 		// upon model data type
 		modelName : 'CapsPay.model.setup.WcGroup',
 		reference  : 'wcGroupGrid',
-		titleText : 'W/C Group',
+//		titleText : 'W/C Group',
 		columns : [ {
 			xtype : 'rownumberer',
 			width : 40

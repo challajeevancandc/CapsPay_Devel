@@ -80,6 +80,7 @@ Ext.define('CapsPay.view.adminview.setup.signatorymaintenance.SignatoryMaintenan
 			maxWidth : 120,
 			labelWidth : 35,
 			margin : '0 0 0 20',
+			reference : 'txtState',
 			name : 'state'
 		}, {
 			xtype : 'numberfield',
@@ -87,17 +88,17 @@ Ext.define('CapsPay.view.adminview.setup.signatorymaintenance.SignatoryMaintenan
 			maxWidth : 130,
 			labelWidth : 30,
 			margin : '0 0 0 20',
-			allowBlank : false,
-			minLength : 5,
-			maxLength : 8,
+			maxLength : 10,
 			hideTrigger : true,
 			keyNavEnabled : false,
 			mouseWheelEnabled : false,
+			reference : 'txtZip',
 			name : 'zip'
 		} ]
 	}, {
 		fieldLabel : 'Country',
 		maxWidth : 250,
+		reference : 'txtCountry',
 		name : 'country'
 	}, {
 		xtype : 'container',

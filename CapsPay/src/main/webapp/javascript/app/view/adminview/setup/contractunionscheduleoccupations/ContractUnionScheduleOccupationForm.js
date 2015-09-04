@@ -52,7 +52,6 @@ Ext.define('CapsPay.view.adminview.setup.contractunionscheduleoccupations.Contra
 			},
 			items : [ {
 				xtype : 'customtextfield',
-				allowBlank : false,
 				flex : 1,
 				fieldLabel : 'Occ Code',
 				name : 'vendorNumber'
@@ -73,14 +72,12 @@ Ext.define('CapsPay.view.adminview.setup.contractunionscheduleoccupations.Contra
 			maxLength : 20,
 			maxWidth : 250,
 			margin : '0 0 0 20',
-			allowBlank : false,
 			name : 'unionOccupationCode'
 		} ]
 	}, {
 		xtype : 'customtextarea',
 		anchor : '100%',
 		fieldLabel : 'Description',
-		allowBlank : false,
 		labelWidth : 150,
 		maxWidth : 570,
 		maxLength : 255,
@@ -111,7 +108,6 @@ Ext.define('CapsPay.view.adminview.setup.contractunionscheduleoccupations.Contra
 				keyNavEnabled : false,
 				mouseWheelEnabled : false,
 				maxWidth : 220,
-				allowBlank : false,
 				name : 'gtyDays'
 			}, {
 				xtype : 'numberfield',
@@ -123,7 +119,6 @@ Ext.define('CapsPay.view.adminview.setup.contractunionscheduleoccupations.Contra
 				keyNavEnabled : false,
 				mouseWheelEnabled : false,
 				maxWidth : 220,
-				allowBlank : false,
 				name : 'distGtyDays'
 			}, {
 				xtype : 'combo',

@@ -36,7 +36,7 @@ Ext.define('CapsPay.view.adminview.setup.futacreditreduction.FutaCreditReduction
 				// this model name property is used to add column level filter based
 				// upon model data type
 				modelName : 'CapsPay.model.setup.FutaCreditReduction',
-				titleText : 'FUTA Credit Reduction',
+//				titleText : 'FUTA Credit Reduction',
 				reference : 'futaCreditReductionGrid',
 				columns : [
 						{

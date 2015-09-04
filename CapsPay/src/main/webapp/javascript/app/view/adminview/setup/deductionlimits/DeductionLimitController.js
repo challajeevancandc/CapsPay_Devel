@@ -12,5 +12,37 @@ Ext.define('CapsPay.view.adminview.setup.deductionlimits.DeductionLimitControlle
 			 * this mixin provides the save/delete/update/clear/refresh
 			 * functionality on respective button click
 			 */
-			mixins : [ 'CapsPay.util.CommonToolbarFunction' ]
+			mixins : [ 'CapsPay.util.CommonToolbarFunction' ],
+			// Saving/Updating the form
+			onSaveBtnClick : function(btn) {
+				this.currentForm = this.lookupReference('deductionLimitForm');
+				var formFieldValues = this.currentForm.getValues();
+				if(this.currentForm.isValid() && this.isDeductionLimitValid(this.lookupReference('cmbDeductionClass'),this.lookupReference('nfMinAgeForCatchUp'),this.lookupReference('nfCatchUpLimit'))){
+					if (formFieldValues.id != null && formFieldValues.id != '') { // update the record
+						this.saveFormDetails(this
+								.lookupReference('deductionLimitGrid'),
+								this.currentForm, formFieldValues, true);
+					} else { // new record saving
+						this.saveFormDetails(this
+								.lookupReference('deductionLimitGrid'),
+								this.currentForm, formFieldValues, false);
+					}
+				}
+			},
+			
+			isDeductionLimitValid : function(cmbDeductionClass, nfMinAgeForCatchUp, nfCatchUpLimit) {
+				if(cmbDeductionClass.getRawValue()==='401K') {
+					if(nfMinAgeForCatchUp.getValue() == null || nfMinAgeForCatchUp.getValue() == 0) {
+						Helper.showMsg('Error','You must enter a non-zero Min Age For Catch Up before saving a 401K deduction class',null,Ext.MessageBox.ERROR);
+						nfMinAgeForCatchUp.focus();
+						return false;
+					}
+					if(nfCatchUpLimit.getValue() == null || nfCatchUpLimit.getValue() == 0) {
+						Helper.showMsg('Error','You must enter a non-zero Catch Up Limit before saving a 401K deduction class',null,Ext.MessageBox.ERROR);
+						nfCatchUpLimit.focus();
+						return false;
+					}
+				}
+				return true;
+			}
 		});

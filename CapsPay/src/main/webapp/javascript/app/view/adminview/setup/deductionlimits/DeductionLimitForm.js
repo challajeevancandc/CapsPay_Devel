@@ -49,10 +49,12 @@ Ext.define('CapsPay.view.adminview.setup.deductionlimits.DeductionLimitForm', {
 		bind : {
 			store : '{deductionClassList}'
 		},
+		reference : 'cmbDeductionClass',
 		name : 'deductionClass'
 	}, {
 		xtype : 'numberfield',
 		fieldLabel : 'Year',
+		allowBlank : false,
 		allowDecimals : false,
 		hideTrigger : true,
 		keyNavEnabled : false,
@@ -64,6 +66,7 @@ Ext.define('CapsPay.view.adminview.setup.deductionlimits.DeductionLimitForm', {
 	}, {
 		xtype : 'customnumberfield',
 		fieldLabel : 'Ytd Limit',
+		allowBlank : false,
 		decimalPrecision : 2,
 		anchor : '70%',
 		maxWidth : 250,
@@ -80,14 +83,20 @@ Ext.define('CapsPay.view.adminview.setup.deductionlimits.DeductionLimitForm', {
 		anchor : '70%',
 		maxWidth : 250,
 		maxLength : 4,
+		reference : 'nfMinAgeForCatchUp',
 		name : 'minAgeForCatchUp'
 	}, {
-		xtype : 'customnumberfield',
+		xtype : 'numberfield',
 		fieldLabel : 'Catch Up Limit',
-		decimalPrecision : 2,
+		allowDecimals : false,
+		hideTrigger : true,
+		keyNavEnabled : false,
+		mouseWheelEnabled : false,
+		hideTriggers : true,
 		anchor : '70%',
 		maxWidth : 250,
 		maxLength : 16,
+		reference : 'nfCatchUpLimit',
 		name : 'catchUpLimit'
 	}, {
 		xtype : 'container',

@@ -14,6 +14,56 @@ Ext.define('CapsPay.view.adminview.setup.contractunionschedules.ContractUnionSch
 	mixins : [ 'CapsPay.util.CommonToolbarFunction' ],
 	alias : 'controller.setup-contractunionschedule-viewctrl',
 	
+	// Saving/Updating the form
+	onSaveBtnClick : function(btn) {
+		this.currentForm = this.lookupReference('contractUnionScheduleForm');
+		var formFieldValues = this.currentForm.getValues();
+		if(this.currentForm.isValid() && this.isContractUnionScheduleValid(this.lookupReference('nfGuaranteeHrs'),
+				this.lookupReference('cbHideGuaranteeHrs'),this.lookupReference('cbOnCallInd'),
+				this.lookupReference('cbPaySameAsNonExempt'),this.lookupReference('cbPayGoldOTOnly'),
+				this.lookupReference('cbPayMP'),this.lookupReference('cbPayNP'),
+				this.lookupReference('cbPayRV'),this.lookupReference('cbPayLD'),
+				this.lookupReference('cbVenueMaintCostcodeTime'),this.lookupReference('cbVenueMaintCostcodeValue'))){
+			if (formFieldValues.id != null && formFieldValues.id != '') { // update the record
+				this.saveFormDetails(this
+						.lookupReference('contractUnionScheduleGrid'),
+						this.currentForm, formFieldValues, true);
+			} else { // new record saving
+				this.saveFormDetails(this
+						.lookupReference('contractUnionScheduleGrid'),
+						this.currentForm, formFieldValues, false);
+			}
+		}
+	},
+	
+	isContractUnionScheduleValid : function(nfGuaranteeHrs, cbHideGuaranteeHrs, cbOnCallInd,
+			cbPaySameAsNonExempt, cbPayGoldOTOnly, cbPayMP, cbPayNP, cbPayRV, cbPayLD,
+			cbVenueMaintCostcodeTime, cbVenueMaintCostcodeValue) {
+			debugger;
+		if(nfGuaranteeHrs.getValue() < 1.0 && cbHideGuaranteeHrs.getValue()) {
+			Helper.showMsg('Error','If you set "Hide Guarantee Hrs", you must enter "Guarantee Hrs"',null,Ext.MessageBox.ERROR);
+			nfGuaranteeHrs.focus();
+			return false;
+		}
+		if(cbOnCallInd.getValue()) {
+			if(cbPaySameAsNonExempt.getValue() 
+					&& (cbPayGoldOTOnly.getValue() || cbPayMP.getValue() 
+							|| cbPayNP.getValue() || cbPayRV.getValue() || cbPayLD.getValue())) {
+				Helper.showMsg('Error','Pay Same as Non Exempt is mutually exclusive with all other On Call options',null,Ext.MessageBox.ERROR);
+				
+				return false;
+			}
+		}
+		if(cbVenueMaintCostcodeTime.getValue()) {
+			if(cbVenueMaintCostcodeValue.getValue().length <= 0) {
+				Helper.showMsg('Error','Venue Maint Costcode Value must be entered',null,Ext.MessageBox.ERROR);
+				cbVenueMaintCostcodeValue.focus();
+				return false;
+			}
+		}
+		return true;
+	},
+	
 	//Based on combo slection some checkbox is enable and disabled
 	onTimeCardTypeComboSelect : function(cmb, record, eOpts) {
 

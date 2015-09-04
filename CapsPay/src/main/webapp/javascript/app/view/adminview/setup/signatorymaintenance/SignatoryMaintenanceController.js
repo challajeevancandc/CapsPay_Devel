@@ -28,6 +28,8 @@ Ext.define('CapsPay.view.adminview.setup.signatorymaintenance.SignatoryMaintenan
 		var formFieldValues = this.currentForm.getValues();
 		formFieldValues.ideor = eorCmb.getValue();
 		//Mixin - function to save the form
+		if(this.currentForm.isValid() && Validation.isValidZipCode(this.lookupReference('txtCountry'),this.lookupReference('txtState'),this.lookupReference('txtZip'))){
+//		if(this.currentForm.isValid() && this.isValidZipCode(this.lookupReference('txtCountry'),this.lookupReference('txtZip'))){
 		if (formFieldValues.id != null && formFieldValues.id != '') { // update the record
 			this.saveFormDetails(this.lookupReference(this.getView().gridReference),
 					this.currentForm, formFieldValues, true);
@@ -35,5 +37,15 @@ Ext.define('CapsPay.view.adminview.setup.signatorymaintenance.SignatoryMaintenan
 			this.saveFormDetails(this.lookupReference(this.getView().gridReference),
 					this.currentForm, formFieldValues, false);
 		}
+		}
 	}
+	
+//	isValidZipCode : function(txtCountry, txtZip) {
+//		if(countryField.getValue() === "USA" && zipField.getValue().length < 5){
+//			Helper.showMsg('Zip Error','Zip code should be atleast of 5 digits.',null,Ext.MessageBox.ERROR);
+//			zipField.focus();
+//			return false;
+//		}
+//		return true;
+//	}
 });

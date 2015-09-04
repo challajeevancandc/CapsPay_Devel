@@ -133,6 +133,7 @@ Ext.define('CapsPay.view.adminview.setup.costgroupdetails.CostCodeDetail', {
 			items : [ {
 				xtype : 'customtextfield',
 				fieldLabel : 'TK1',
+				allowBlank : false,
 				name : 'tk1'
 
 			}, {
@@ -148,6 +149,7 @@ Ext.define('CapsPay.view.adminview.setup.costgroupdetails.CostCodeDetail', {
 			anchor : '100%',
 			maxWidth : 400,
 			fieldLabel : 'Description',
+			allowBlank : false,
 			name : 'description'
 		}, {
 			xtype : 'combo',
@@ -157,6 +159,7 @@ Ext.define('CapsPay.view.adminview.setup.costgroupdetails.CostCodeDetail', {
 			valueField : 'catType',
 			displayField : 'catTypeDes',
 			queryMode : 'local',
+			allowBlank : false,
 			bind : {
 				store : '{categoryList}'
 			},

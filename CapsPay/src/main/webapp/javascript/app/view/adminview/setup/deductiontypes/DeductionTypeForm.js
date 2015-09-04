@@ -52,21 +52,18 @@ Ext.define('CapsPay.view.adminview.setup.deductiontypes.DeductionTypeForm', {
 				fieldLabel : 'Deduction Type',
 				maxWidth : 300,
 				maxLength : 20,
-				allowBlank : false,
 				name : 'deductionType'
 			}, {
 				xtype : 'customtextfield',
 				fieldLabel : 'Short Description',
 				maxWidth : 250,
 				maxLength : 16,
-				allowBlank : false,
 				name : 'shortDescription'
 			}, {
 				xtype : 'customtextfield',
 				fieldLabel : 'Description',
 				maxWidth : 500,
 				maxLength : 50,
-				allowBlank : false,
 				name : 'description'
 			}, {
 				xtype : 'combo',

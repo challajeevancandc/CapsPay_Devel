@@ -55,6 +55,7 @@ Ext.define('CapsPay.view.adminview.setup.benefitgroup.BenefitGroupForm', {
 		xtype : 'customtextfield',
 		fieldLabel : 'Address 1',
 		anchor : '70%',
+		allowBlank : false,
 		maxLength : 40,
 		maxWidth : 520,
 		name : 'address1'
@@ -69,6 +70,7 @@ Ext.define('CapsPay.view.adminview.setup.benefitgroup.BenefitGroupForm', {
 		xtype : 'customtextfield',
 		fieldLabel : 'City',
 		anchor : '70%',
+		allowBlank : false,
 		maxLength : 20,
 		maxWidth : 300,
 		name : 'city'
@@ -95,6 +97,7 @@ Ext.define('CapsPay.view.adminview.setup.benefitgroup.BenefitGroupForm', {
 			queryMode : 'local',
 			width : '50%',
 			maxWidth : 300,
+			reference : 'cmbState',
 			name : 'state'
 		}, {
 			xtype : 'customtextfield',
@@ -104,6 +107,7 @@ Ext.define('CapsPay.view.adminview.setup.benefitgroup.BenefitGroupForm', {
 			labelWidth : 60,
 			maxLength : 10,
 			width : '50%',
+			reference : 'txtZip',
 			name : 'zip'
 		} ]
 	}, {
@@ -116,11 +120,13 @@ Ext.define('CapsPay.view.adminview.setup.benefitgroup.BenefitGroupForm', {
 		listConfig : {
 			minWidth : 300
 		},
+		allowBlank : false,
 		valueField : 'iso',
 		displayField : 'name',
 		queryMode : 'local',
 		width : '50%',
 		maxWidth : 300,
+		reference : 'cmbCountry',
 		name : 'country'
 	}, {
 		xtype : 'container',

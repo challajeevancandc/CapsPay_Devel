@@ -145,6 +145,7 @@ Ext.define('CapsPay.view.adminview.setup.costgroupdetails.OverheadTypeDetail', {
 			maxWidth : 400,
 			valueField : 'overheadType',
 			displayField : 'overheadTypeDesc',
+			allowBlank : false,
 			queryMode : 'local',
 			bind : {
 				store : '{overheadTypeList}'

@@ -30,7 +30,7 @@ Ext.define('CapsPay.view.adminview.setup.salesperson.Salesperson', {
 		// upon model data type
 		modelName : 'CapsPay.model.setup.Salesperson',
 		reference : 'salesPersonGrid',
-		titleText : 'Salesperson',
+//		titleText : 'Salesperson',
 		//gridSearchEnabled : false,
 		columns : [ 
 		        {xtype: 'rownumberer',width:40},

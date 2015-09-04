@@ -36,7 +36,7 @@ Ext.define('CapsPay.view.adminview.setup.feetype.FeeType', {
 		enablePaging : {
 			storeName : '{setupFeeTypeList}'
 		},
-		titleText : 'Fee Type',
+//		titleText : 'Fee Type',
 		reference : 'feeTypeGrid',
 		columns : [ {
 			xtype : 'rownumberer',
@@ -291,9 +291,5 @@ Ext.define('CapsPay.view.adminview.setup.feetype.FeeType', {
 		header : false,
 		isCopyBtn : false,
 		reference : 'feeTypeForm'
-	} ],
-	
-	listeners:{
-		afterrender : 'onOverheadTypeViewRender'
-	}
+	} ]
 });

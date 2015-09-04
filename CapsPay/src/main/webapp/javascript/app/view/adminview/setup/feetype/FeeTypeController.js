@@ -13,10 +13,30 @@ Ext.define('CapsPay.view.adminview.setup.feetype.FeeTypeController', {
 	 */
 	mixins : [ 'CapsPay.util.CommonToolbarFunction' ],
 	
-	onOverheadTypeViewRender : function() {
-		var eorCmb = Ext.ComponentQuery.query('#cmbHeaderEorListId')[0];
-		var store = this.getStore('overheadTypeList');
-		// load cost group combo based on eor selection header combo
-		Helper.getStoreRecordsBasedUponId(store, eorCmb);
+	
+	// Saving/Updating the form
+	onSaveBtnClick : function(btn) {
+		this.currentForm = this.lookupReference('feeTypeForm');
+		var formFieldValues = this.currentForm.getValues();
+		if(this.currentForm.isValid() && this.isFeeTypeValid(this.lookupReference('cbBasedOnWcomp'),this.lookupReference('cmbWCompType1'))){
+			if (formFieldValues.id != null && formFieldValues.id != '') { // update the record
+				this.saveFormDetails(this
+						.lookupReference('feeTypeGrid'),
+						this.currentForm, formFieldValues, true);
+			} else { // new record saving
+				this.saveFormDetails(this
+						.lookupReference('feeTypeGrid'),
+						this.currentForm, formFieldValues, false);
+			}
+		}
 	},
+	
+	isFeeTypeValid : function(cbBasedOnWcomp, cmbWCompType1) {
+		if(cbBasedOnWcomp.getValue() && cmbWCompType1.getValue() == null) {
+			Helper.showMsg('Error','You must select at least one WComp code',null,Ext.MessageBox.ERROR);
+			cmbWCompType1.focus();
+			return false;
+		}
+		return true;
+	}
 });

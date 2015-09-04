@@ -63,6 +63,7 @@ Ext.define('CapsPay.view.adminview.setup.contractunions.ContractUnionForm', {
 				valueField : 'id',
 				displayField : 'value',
 				queryMode : 'local',
+				allowBlank : false,
 				name : 'unionLocal'
 			} ]
 		}, {

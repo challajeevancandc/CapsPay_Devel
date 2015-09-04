@@ -14,7 +14,7 @@ Ext.define('CapsPay.view.adminview.setup.contractunionschedules.ContractUnionSch
 			autoLoad : false,
 			proxy : {
 				type : 'ajax',
-				url :'contractUnionScheduleController/getContractUnionSchedulesList',// CapsPay.util.Helper.getServicePath()+'Employees.json',
+				url :'contractUnionScheduleController/getContractUnionSchedulesList',
 				reader : {
 					type : 'json',
 					rootProperty : ''
@@ -26,7 +26,7 @@ Ext.define('CapsPay.view.adminview.setup.contractunionschedules.ContractUnionSch
 			autoLoad : false,
 			proxy : {
 				type : 'ajax',
-				url :'contractUnionScheduleController/getContractUnionLocalList',// CapsPay.util.Helper.getServicePath()+'Employees.json',
+				url :'',//'contractUnionScheduleController/getContractUnionLocalList',
 				reader : {
 					type : 'json',
 					rootProperty : ''

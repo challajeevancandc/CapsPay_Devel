@@ -36,7 +36,7 @@ Ext.define('CapsPay.view.adminview.setup.benefitgroup.BenefitGroup',
 				// this model name property is used to add column level filter based
 				// upon model data type
 				modelName : 'CapsPay.model.setup.BenefitGroup',
-				titleText : 'Benefit Group',
+//				titleText : 'Benefit Group',
 				reference : 'benefitGroupGrid',
 				columns : [
 						{
