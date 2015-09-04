@@ -10,7 +10,6 @@ Ext.define('CapsPay.view.adminview.system.lookuptable.LookUpTableController', {
 	alias : 'controller.system-lookuptable-viewctrl',
 		// Saving/Updating the form
 		onSaveBtnClick : function(btn) {
-			debugger;
 			this.currentForm = this.lookupReference('lookUpTableForm');
 			var formFieldValues = this.currentForm.getValues();
 			if(this.currentForm.isValid() && this.isLookupTableValid(this.lookupReference('txtLookupName'),this.lookupReference('txtValue'))){
@@ -27,7 +26,6 @@ Ext.define('CapsPay.view.adminview.system.lookuptable.LookUpTableController', {
 		},
 		
 		isLookupTableValid : function(txtLookupName, txtValue) {
-			debugger;
 			if(txtLookupName.getValue()==='PROJECT-SPECIAL-RULE' && txtValue.getValue().trim().length > 20) {
 				Helper.showMsg('Error','For lookup name PROJECT-SPECIAL-RULE, the value must not exceed 20 characters',null,Ext.MessageBox.ERROR);
 				this.lookupReference('txtValue').focus();
