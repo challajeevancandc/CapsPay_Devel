@@ -3,11 +3,11 @@
  *@author kshahu
  */
 
-Ext.define('CapsPay.view.adminview.eor.bankaccount.BankAccountDetailController', {
+Ext.define('CapsPay.view.adminview.eor.bankaccount.BankAccountController', {
 	extend : 'Ext.app.ViewController',
 	/*this mixin provides the save/delete/update/clear/refresh functionality on respective button click*/
 	mixins : [ 'CapsPay.util.CommonToolbarFunction' ],
-	alias : 'controller.eor-bankaccountdetail-viewctrl',
+	alias : 'controller.eor-bankaccount-viewctrl',
 	
 	  // Saving/Updating the form
 	onSaveBtnClick : function(btn) {

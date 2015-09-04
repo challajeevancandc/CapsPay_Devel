@@ -4,17 +4,17 @@
  * @author kshahu
  */
 
-Ext.define('CapsPay.view.adminview.eor.bankaccount.BankAccountDetail', {
+Ext.define('CapsPay.view.adminview.eor.bankaccount.BankAccount', {
 	extend : 'Ext.container.Container',
-	xtype : 'eor-bankaccountdetail',
+	xtype : 'eor-bankaccount',
 	title : 'Bank Account',
 	requires : [ 'Ext.container.Container',
-			'CapsPay.view.adminview.eor.bankaccount.BankAccountDetailModel',
-			'CapsPay.view.adminview.eor.bankaccount.BankAccountDetailController',
+			'CapsPay.view.adminview.eor.bankaccount.BankAccountModel',
+			'CapsPay.view.adminview.eor.bankaccount.BankAccountController',
 			'CapsPay.view.adminview.eor.bankaccount.BankAccountForm' ],
-	controller : 'eor-bankaccountdetail-viewctrl',
+	controller : 'eor-bankaccount-viewctrl',
 	viewModel : {
-		type : 'eor-bankaccountdetail-viewmodel'
+		type : 'eor-bankaccount-viewmodel'
 	},
 	// added property to get the grid object and form dynamically
 	gridReference : 'bankAccountGrid',

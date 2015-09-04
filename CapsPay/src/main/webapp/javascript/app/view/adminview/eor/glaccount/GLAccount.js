@@ -3,17 +3,17 @@
  * @author svangara
  */
 
-Ext.define('CapsPay.view.adminview.eor.glaccount.GLAccountDetail', {
+Ext.define('CapsPay.view.adminview.eor.glaccount.GLAccount', {
 	extend : 'Ext.container.Container',
-	xtype : 'eor-glaccountdetail',
+	xtype : 'eor-glaccount',
 	title : 'GL Account',
 	requires : [ 'Ext.container.Container', 'Ext.grid.filters.Filters',
-			'CapsPay.view.adminview.eor.glaccount.GLAccountDetailController',
-			'CapsPay.view.adminview.eor.glaccount.GLAccountDetailModel',
+			'CapsPay.view.adminview.eor.glaccount.GLAccountController',
+			'CapsPay.view.adminview.eor.glaccount.GLAccountModel',
 			'CapsPay.view.adminview.eor.glaccount.GLAccountForm' ],
-	controller : 'eor-glaccountdetail-viewctrl',
+	controller : 'eor-glaccount-viewctrl',
 	viewModel : {
-		type : 'eor-glaccountdetail-viewmodel'
+		type : 'eor-glaccount-viewmodel'
 	},
 	//added property to get the grid object and form xtype dynamically
 	gridReference : 'glAccountGrid',
@@ -30,7 +30,7 @@ Ext.define('CapsPay.view.adminview.eor.glaccount.GLAccountDetail', {
 		//this model  name property is used to add  column level filter based upon model data type
 		modelName : 'CapsPay.model.eor.GLAccount',
 		enablePaging : {
-			storeName : '{eorGlAccountDetailList}'
+			storeName : '{eorGlAccountList}'
 		},
 		reference : 'glAccountGrid',
 		//titleText : 'GL Account',
@@ -73,7 +73,7 @@ Ext.define('CapsPay.view.adminview.eor.glaccount.GLAccountDetail', {
 			dataIndex : 'updateCount'
 		} ],
 		bind : {
-			store : '{eorGlAccountDetailList}'
+			store : '{eorGlAccountList}'
 		},
 		flex : 2
 	}, {

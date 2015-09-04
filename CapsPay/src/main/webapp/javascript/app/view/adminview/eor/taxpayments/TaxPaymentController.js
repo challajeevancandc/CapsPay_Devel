@@ -3,11 +3,11 @@
  *@author kshahu
  */
 
-Ext.define('CapsPay.view.adminview.eor.taxpayments.TaxPaymentDetailController', {
+Ext.define('CapsPay.view.adminview.eor.taxpayments.TaxPaymentController', {
 	extend : 'Ext.app.ViewController',
 	/*this mixin provides the save/delete/update/clear/refresh functionality on respective button click*/
 	mixins : [ 'CapsPay.util.CommonToolbarFunction' ],
-	alias : 'controller.eor-taxpaymentdetail-viewctrl',
+	alias : 'controller.eor-taxpayment-viewctrl',
 	
 	// Saving/Updating the form
 	onSaveBtnClick : function(btn) {

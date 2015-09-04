@@ -4,9 +4,9 @@
  * @author kshahu
  */
 
-Ext.define('CapsPay.view.adminview.eor.eorsui.EorSuiDetailModel', {
+Ext.define('CapsPay.view.adminview.eor.eorsui.EorSuiModel', {
 	extend : 'Ext.app.ViewModel',
-	alias : 'viewmodel.eor-suidetail-viewmodel',
+	alias : 'viewmodel.eor-sui-viewmodel',
 	requires : [ 'CapsPay.model.eor.EorSui' ],
 	stores : {
 		eorSuiList : {

@@ -4,13 +4,13 @@
  * @author svangara
  * 
  */
-Ext.define('CapsPay.view.adminview.eor.glaccount.GLAccountDetailModel', {
+Ext.define('CapsPay.view.adminview.eor.glaccount.GLAccountModel', {
 	extend : 'Ext.app.ViewModel',
 	requires : [ 'CapsPay.model.eor.GLAccount' ],
-	alias : 'viewmodel.eor-glaccountdetail-viewmodel',
+	alias : 'viewmodel.eor-glaccount-viewmodel',
 	stores : {
 		/* GLAccount store declaration */
-		eorGlAccountDetailList : {
+		eorGlAccountList : {
 			model : 'CapsPay.model.eor.GLAccount',
 			autoLoad : true,
 			autoDestroy : true,

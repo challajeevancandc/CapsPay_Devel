@@ -4,17 +4,17 @@
  * @author kshahu
  */
 
-Ext.define('CapsPay.view.adminview.eor.taxpayments.TaxPaymentDetail', {
+Ext.define('CapsPay.view.adminview.eor.taxpayments.TaxPayment', {
 	extend : 'Ext.container.Container',
-	xtype : 'eor-taxpaymentdetail',
+	xtype : 'eor-taxpayment',
 	title : 'Tax Payments',
 	requires : [ 'Ext.container.Container',
-			'CapsPay.view.adminview.eor.taxpayments.TaxPaymentDetailModel',
-			'CapsPay.view.adminview.eor.taxpayments.TaxPaymentDetailController',
+			'CapsPay.view.adminview.eor.taxpayments.TaxPaymentModel',
+			'CapsPay.view.adminview.eor.taxpayments.TaxPaymentController',
 			'CapsPay.view.adminview.eor.taxpayments.TaxPaymentForm' ],
-	controller : 'eor-taxpaymentdetail-viewctrl',
+	controller : 'eor-taxpayment-viewctrl',
 	viewModel : {
-		type : 'eor-taxpaymentdetail-viewmodel'
+		type : 'eor-taxpayment-viewmodel'
 	},
 	// added property to get the grid object and form dynamically
 	gridReference : 'taxPaymentGrid',

@@ -4,9 +4,9 @@
  * @author kshahu
  */
 
-Ext.define('CapsPay.view.adminview.eor.taxpayments.TaxPaymentDetailModel', {
+Ext.define('CapsPay.view.adminview.eor.taxpayments.TaxPaymentModel', {
 	extend : 'Ext.app.ViewModel',
-	alias : 'viewmodel.eor-taxpaymentdetail-viewmodel',
+	alias : 'viewmodel.eor-taxpayment-viewmodel',
 	requires : [ 'CapsPay.model.eor.TaxPayment' ],
 	stores : {
 		taxPaymentList : {

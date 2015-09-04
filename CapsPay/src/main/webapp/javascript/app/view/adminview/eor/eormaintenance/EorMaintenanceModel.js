@@ -4,9 +4,9 @@
  * @author kshahu
  */
 
-Ext.define('CapsPay.view.adminview.eor.eormaintenance.EorMaintenanceDetailModel', {
+Ext.define('CapsPay.view.adminview.eor.eormaintenance.EorMaintenanceModel', {
 	extend : 'Ext.app.ViewModel',
-	alias : 'viewmodel.eor-maintenancedetail-viewmodel',
+	alias : 'viewmodel.eor-maintenance-viewmodel',
 	requires : [ 'CapsPay.model.eor.Eor' ],
 	stores : {
 		eorMaintenanceList : {

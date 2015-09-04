@@ -4,19 +4,19 @@
  * @author kshahu
  */
 
-Ext.define('CapsPay.view.adminview.eor.eormaintenance.EorMaintenanceDetail',
+Ext.define('CapsPay.view.adminview.eor.eormaintenance.EorMaintenance',
 				{
 					extend : 'Ext.container.Container',
-					xtype : 'eor-maintenancedetail',
+					xtype : 'eor-maintenance',
 					title : 'EOR Maintenance',
 					requires : [
 							'Ext.container.Container',
-							'CapsPay.view.adminview.eor.eormaintenance.EorMaintenanceDetailModel',
-							'CapsPay.view.adminview.eor.eormaintenance.EorMaintenanceDetailController',
+							'CapsPay.view.adminview.eor.eormaintenance.EorMaintenanceModel',
+							'CapsPay.view.adminview.eor.eormaintenance.EorMaintenanceController',
 							'CapsPay.view.adminview.eor.eormaintenance.EorMaintenanceForm' ],
-					controller : 'eor-maintenancedetail-viewctrl',
+					controller : 'eor-maintenance-viewctrl',
 					viewModel : {
-						type : 'eor-maintenancedetail-viewmodel'
+						type : 'eor-maintenance-viewmodel'
 					},
 					// added property to get the grid object and form xtype
 					// dynamically

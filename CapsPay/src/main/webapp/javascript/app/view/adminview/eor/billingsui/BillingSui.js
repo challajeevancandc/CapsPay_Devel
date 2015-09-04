@@ -1,24 +1,24 @@
 /**
- * Eor - Eor SUI detail view .
+ * Eor - Billing SUI detail view .
  * 
  * @author kshahu
  */
 
-Ext.define('CapsPay.view.adminview.eor.eorsui.EorSuiDetail', {
+Ext.define('CapsPay.view.adminview.eor.billingsui.BillingSui', {
 	extend : 'Ext.container.Container',
-	xtype : 'eor-suidetail',
+	xtype : 'eor-billingsui',
 	title : 'EOR SUI',
 	requires : [ 'Ext.container.Container',
-			'CapsPay.view.adminview.eor.eorsui.EorSuiDetailModel',
-			'CapsPay.view.adminview.eor.eorsui.EorSuiDetailController',
-			'CapsPay.view.adminview.eor.eorsui.EorSuiForm' ],
-	controller : 'eor-suidetail-viewctrl',
+			'CapsPay.view.adminview.eor.billingsui.BillingSuiModel',
+			'CapsPay.view.adminview.eor.billingsui.BillingSuiController',
+			'CapsPay.view.adminview.eor.billingsui.BillingSuiForm' ],
+	controller : 'eor-billingsui-viewctrl',
 	viewModel : {
-		type : 'eor-suidetail-viewmodel'
+		type : 'eor-billingsui-viewmodel'
 	},
 	// added property to get the grid object and form xtype dynamically
-	gridReference : 'eorSuiGrid',
-	formReference : 'eorSuiForm',
+	gridReference : 'billingSuiGrid',
+	formReference : 'billingSuiForm',
 	// End
 	layout : {
 		type : 'border',
@@ -29,8 +29,8 @@ Ext.define('CapsPay.view.adminview.eor.eorsui.EorSuiDetail', {
 	items : [ {
 		xtype : 'customgrid',
 		//this model  name property is used to add  column level filter based upon model data type
-		modelName : 'CapsPay.model.eor.EorSui',
-		reference : 'eorSuiGrid',
+		modelName : 'CapsPay.model.eor.BillingSui',
+		reference : 'billingSuiGrid',
 		tbar : [ {
 			xtype : 'combo',
 			selectOnFocus : true,
@@ -39,11 +39,10 @@ Ext.define('CapsPay.view.adminview.eor.eorsui.EorSuiDetail', {
 			valueField : 'year',
 			displayField : 'year',
 			emptyText : 'Select year...',
-			reference : 'gridEorSuiYearCmb',
+			reference : 'gridBillingSuiYearCmb',
 			queryMode : 'local',
-			labelSeparator : '',
-//			name:'year',
 			width : '60%',
+			labelSeparator : '',
 			labelWidth : 50,
 			maxWidth : 200,
 			editable : true,
@@ -106,13 +105,13 @@ Ext.define('CapsPay.view.adminview.eor.eorsui.EorSuiDetail', {
 		],
 		region : 'center',
 		bind : {
-			store : '{eorSuiList}'
+			store : '{billingSuiList}'
 		},
 		flex : 2,
 		split : true
 	}, {
-		xtype : 'eor-suiform',
-		url : 'eorSUIController/saveOrUpdateEorSUI',
+		xtype : 'eor-billingsuiform',
+		url : 'billingSuiController/saveOrUpdateBillingSui',
 		region : 'south',
 		flex : 1,
 		split : true,
@@ -121,7 +120,7 @@ Ext.define('CapsPay.view.adminview.eor.eorsui.EorSuiDetail', {
 		header : false,
 		isExportBtn : true,
 		isImportBtn : true,
-		reference : 'eorSuiForm'
+		reference : 'billingSuiForm'
 	}
 
 	],

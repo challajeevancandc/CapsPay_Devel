@@ -4,9 +4,9 @@
  * @author kshahu
  */
 
-Ext.define('CapsPay.view.adminview.eor.bankaccount.BankAccountDetailModel', {
+Ext.define('CapsPay.view.adminview.eor.bankaccount.BankAccountModel', {
 	extend : 'Ext.app.ViewModel',
-	alias : 'viewmodel.eor-bankaccountdetail-viewmodel',
+	alias : 'viewmodel.eor-bankaccount-viewmodel',
 	requires : [ 'CapsPay.model.eor.BankAccount' ],
 	stores : {
 		bankAccountList : {

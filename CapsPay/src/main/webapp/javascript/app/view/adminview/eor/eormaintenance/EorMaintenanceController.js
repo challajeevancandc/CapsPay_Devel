@@ -3,11 +3,11 @@
  *@author kshahu
  */
 
-Ext.define('CapsPay.view.adminview.eor.eormaintenance.EorMaintenanceDetailController', {
+Ext.define('CapsPay.view.adminview.eor.eormaintenance.EorMaintenanceController', {
 	extend : 'Ext.app.ViewController',
 	/*this mixin provides the save/delete/update/clear/refresh functionality on respective button click*/
 	mixins : [ 'CapsPay.util.CommonToolbarFunction' ],
-	alias : 'controller.eor-maintenancedetail-viewctrl',
+	alias : 'controller.eor-maintenance-viewctrl',
 	//Overiding the mixin function to provide diferent functionality
 	onGridRecordSelect : function(view, selectedRecord, item, index, event) {
 		if (selectedRecord != undefined) {

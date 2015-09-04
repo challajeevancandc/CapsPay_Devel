@@ -1,18 +1,19 @@
 /**
- * Eor - Billing SUI detail ViewController.
+ * Eor - Eor SUI detail ViewController.
  * 
  * @author kshahu
  */
 
-Ext.define('CapsPay.view.adminview.eor.billingsui.BillingSuiDetailController', {
+Ext.define('CapsPay.view.adminview.eor.eorsui.EorSuiController',
+{
 	extend : 'Ext.app.ViewController',
 	/*
-	 * this mixin provides the save/delete/update/clear/refresh functionality on
-	 * respective button click
+	 * this mixin provides the save/delete/update/clear/refresh
+	 * functionality on respective button click
 	 */
 	mixins : [ 'CapsPay.util.CommonToolbarFunction' ],
-	alias : 'controller.eor-billingsuidetail-viewctrl',
-	
+	alias : 'controller.eor-sui-viewctrl',
+
 	// For year combo store
 	onYearViewRender : function() {
 		var eorCmb = Ext.ComponentQuery.query('#cmbHeaderEorListId')[0];
@@ -23,7 +24,7 @@ Ext.define('CapsPay.view.adminview.eor.billingsui.BillingSuiDetailController', {
 
 	onYearSelect : function(cmb, rec, eOpts) {
 		// reload eor sui list based upon year
-		var store = this.getStore('billingSuiList');
+		var store = this.getStore('eorSuiList');
 		var eorCmb = Ext.ComponentQuery.query('#cmbHeaderEorListId')[0];
 		if (eorCmb) {
 			store.getProxy().setExtraParams({
@@ -35,43 +36,44 @@ Ext.define('CapsPay.view.adminview.eor.billingsui.BillingSuiDetailController', {
 		// reload eor sui list based upon year
 		// Helper.getStoreRecordsBasedUponId(store, cmb);
 		// Searching the save button
-		var saveBtn = Ext.ComponentQuery.query('button[text="Save"]', cmb.up(
-				'tabpanel').getActiveTab())[0];
+		var saveBtn = Ext.ComponentQuery.query('button[text="Save"]',
+				this.getView())[0];
 		if (saveBtn) {
 			// enabling save button
 			saveBtn.setDisabled(false);
 		}
 	},
-	
-	//overriding save functionality
+
+	// overriding save functionality
 	onSaveBtnClick : function(btn) {
-		this.currentForm = this.lookupReference(this.getView().formReference);
+		this.currentForm = this.lookupReference('eorSuiForm');
 		var eorCmb = Ext.ComponentQuery.query('#cmbHeaderEorListId')[0];
 		var formFieldValues = this.currentForm.getValues();
-		formFieldValues.year = this.lookupReference('gridBillingSuiYearCmb').getValue();
+		formFieldValues.year = this
+				.lookupReference('gridEorSuiYearCmb').getValue();
 		formFieldValues.ideor = eorCmb.getValue();
-		//Mixin - function to save the form
+		// Mixin - function to save the form
 		if (formFieldValues.id != null && formFieldValues.id != '') { // update the record
-			this.saveFormDetails(this.lookupReference(this.getView().gridReference),
+			this.saveFormDetails(this.lookupReference('eorSuiGrid'),
 					this.currentForm, formFieldValues, true);
 		} else { // new record saving
-			this.saveFormDetails(this.lookupReference(this.getView().gridReference),
+			this.saveFormDetails(this.lookupReference('eorSuiGrid'),
 					this.currentForm, formFieldValues, false);
 		}
 	},
-	
-	/* used this viewmodel initialization function to disable the save button when viewmodel is initializing */
-	initViewModel : function(viewModel) { 
-		var saveBtn = Ext.ComponentQuery.query('button[text="Save"]', this
-				.getView())[0];
+	/*
+	 * used this viewmodel initialization function to disable the save
+	 * button when viewmodel is initializing
+	 */
+	initViewModel : function(viewModel) {
+		var saveBtn = Ext.ComponentQuery.query('button[text="Save"]',
+				this.getView())[0];
 		if (saveBtn != undefined)
 			saveBtn.setDisabled(true);
 	},
 	// Reseting the form
 	onClearBtnClick : function(btn) {
-		this
-				.resetFormFields(this
-						.lookupReference(this.getView().formReference));
+		this.resetFormFields(this.lookupReference('eorSuiForm'));
 		this.lookupReference('fileUpload').hide();
 	},
 	onExportBtnClick : function(btn) {
