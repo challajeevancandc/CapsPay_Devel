@@ -25,7 +25,344 @@ Ext.define('CapsPay.view.mainview.inquiry.employeecheck.EmployeeCheck', {
 		align : 'stretch',
 		pack : 'start'
 	},
-	items : [ {
+	items : [ 
+	          
+		       {
+		    	   region : 'north',
+		    	   xtype : 'form',
+		    	   reference : 'employeeCheckForm',
+		    	   layout : 'column',
+		    	  fieldDefaults :{
+		    		  labelSeparator : ''
+		    	  },
+		    	  bodyPadding : 5,
+		    	   items : [
+		    	            //////////////////////////////First column starts here //////////////////////////////////////////  
+		    	            {
+		    		   columnWidth : 0.40,
+		    		   xtype : 'container',
+		    		  // margin : '5 0 0 10',
+		    		   maxWidth : 400,
+		    		   layout : {
+		    			   type : 'vbox',
+		    			   align : 'stretch',
+		    			   pack : 'start'
+		    		   },
+		    		   items : [{
+		   				xtype : 'fieldcontainer',
+						layout : {
+							type : 'column',
+							pack : 'start'
+						},
+						items : [ {
+							columnWidth : .50,
+							xtype : 'combo',
+							selectOnFocus : true,
+							valueField : 'empSearch',
+							displayField : 'empSearchParam',
+							reference : 'empSearchCmb',
+							value : 'SSN',
+							queryMode : 'local',
+							forceSelection : true,
+							bind : {
+								store : '{empSearchComboList}'
+							},
+							name : '',
+							listeners : {
+								select : 'onEmpSearchComboSelect'
+							}
+						}, {
+							columnWidth : .20,
+							//width : 100,
+							xtype : 'textfield',
+							margin : '0 0 0 10',
+							reference : 'txtSSN',
+//							vtype : 'ssn',
+//							plugins: [new Ux.InputTextMask('(99) 9999-9999')]
+							//value:'___-__-____',
+							width : '100%',
+							maxWidth : 100,
+							name : '',
+							plugins: [new CapsPay.util.InputTextMask('999-99-9999')]
+						},{
+							columnWidth : .20,
+							xtype : 'textfield',
+							margin : '0 0 0 10',
+							reference : 'txtEmployee',
+							hidden : true,
+							width : '100%',
+							maxWidth : 100,
+							name : ''
+						},{
+							columnWidth : .20,
+							xtype : 'textfield',
+							margin : '0 0 0 10',
+							reference : 'txtEmployee1',
+							hidden : true,
+							width : '100%',
+							maxWidth : 100,
+							name : ''
+						} ]
+					},
+					{
+						xtype : 'displayfield',
+						fieldLabel : 'Blank',
+						margin : '-5 0 0 0',
+					    style : 'visibility:hidden;'
+					},
+					{
+		    			xtype:'customtextfield',
+		    			fieldLabel:'Check #',
+		    			width : '100%',
+						maxWidth : 200,
+						labelWidth : 80,
+		    			name : 'check'
+		    		},
+		    		{
+						xtype : 'radiogroup',
+						width : '100%',
+						fieldLabel : '',
+						layout : 'hbox',
+						items : [ {
+							boxLabel : 'All Checks',
+							name : 'checks',
+							inputValue : 'allChecks',
+							checked : true
+						}, {
+							boxLabel : 'Active Checks',
+							name : 'checks',
+							margin : '0 0 0 10',
+							inputValue : 'activeChecks'
+						}, {
+							boxLabel : 'Voided Checks',
+							name : 'checks',
+							margin : '0 0 0 10',
+							inputValue : 'voidedChecks'
+						} ]
+					},
+					{
+						xtype : 'radiogroup',
+						width : '100%',
+						fieldLabel : '',
+						layout : 'hbox',
+						items : [ {
+							boxLabel : 'Display W-2 Adj',
+							name : 'displayw2',
+							inputValue : 'displayw2Adj',
+							checked : true
+						}, {
+							boxLabel : 'Do not Display W-2 Adj',
+							name : 'displayw2',
+							margin : '0 0 0 10',
+							inputValue : 'notdisplayw2Adj'
+						} ]
+					}]
+		    		  
+		    	   },
+		    	   
+		    	   //////////////////////////////Second column starts here //////////////////////////////////////////
+		    	   {
+		    		   columnWidth : 0.60,
+		    		   xtype : 'container',
+		    		   margin : '0 0 0 10',
+		    		   //maxWidth : 500,
+		    		   layout : {
+		    			   type : 'vbox',
+		    			   align : 'stretch',
+		    			   pack : 'start'
+		    		   },
+		    		   items : [
+		    		            {
+		    		            	xtype : 'container',
+		    		            	layout : 'column',
+		    		            	items : [{
+		    		            		columnWidth :1.0,
+		    		            		maxWidth : 300,
+		    		            		xtype : 'fieldcontainer',
+		    							//margin:'0 0 0 20',
+		    							layout : 'vbox',
+		    							defaults : {
+		    								// labelWidth : 100,
+		    								xtype : 'combo'
+		    							},
+		    							items : [ {
+		    								xtype : 'displayfield',
+		    								fieldLabel : 'Current Employee',
+		    								labelWidth : 120,
+		    								name : 'currentEmployee'
+		    							// labelStyle : 'visibility:hidden;'
+		    							}, {
+		    								xtype : 'displayfield',
+		    								fieldLabel : 'Current Corporation',
+		    								labelWidth : 120,
+		    								margin : '-5 0 0 0',
+		    								name : 'currentCorporation'
+		    							// labelStyle : 'visibility:hidden;'
+		    							} ]
+		    		            	},{
+		    		            		width : 300,
+		    		            		margin : '0 0 0 10',
+		    		            		xtype : 'combo',
+		    		    				selectOnFocus : true,
+		    		    				fieldLabel : 'Drill Down to',
+		    		    				labelWidth : 80,
+		    		    				valueField : 'drillId',
+		    		    				displayField : 'drillIdDescription',
+		    		    				reference : 'drillIdCmb',
+		    		    				value : '1',
+		    		    				queryMode : 'local',
+		    		    				forceSelection : true,
+		    		    				bind : {
+		    		    					store : '{drillIdComboList}'
+		    		    				},
+		    		    				name : 'drillId'
+		    		            	}]
+		    		            },  		            
+
+					{
+						xtype : 'fieldcontainer',
+						fieldLabel : 'Check Date',
+						//cls : 'tbLblCls',
+						cls : 'fieldContainerCls',
+						labelWidth : 120,
+						labelSeparator : '',
+						layout : 'hbox',
+						items : [ {
+							xtype : 'checkbox',
+							width : 20,
+							inputValue : 1,
+							uncheckedValue : 0,
+							checked : true,
+							fieldLabel : 'All',
+							name : 'isCheckDate',
+							labelAlign : 'top',
+							reference : 'cbCheckDate',
+							listeners : {
+								change : 'onCheckDateChange'
+							}
+						}, {
+							xtype : 'datefield',
+							bind:{
+								disabled:'{cbCheckDate.checked}'
+							},
+							maxWidth : 100,
+							disabled: true,
+							format : Helper.getDefaultDateFormat(),
+							//value : new Date(),
+							fieldLabel : 'From',
+							labelAlign : 'top',
+							padding : '0 0 0 5',
+							reference : 'fromCheckDate',
+							name : 'fromCheckDate'
+						}, {
+							xtype : 'datefield',
+							bind:{
+								disabled:'{cbCheckDate.checked}'
+							},
+							maxWidth : 100,
+							disabled: true,
+							format : Helper.getDefaultDateFormat(),
+							//value : new Date(),
+							fieldLabel : 'To',
+							labelAlign : 'top',
+							padding : '0 0 0 10',
+							reference : 'toCheckDate',
+							name : 'toCheckDate'
+						} ]
+					},
+					{
+						xtype : 'fieldcontainer',
+						defaultType : 'radiofield',
+						//width:'60%',
+						defaults : {
+							maxWidth:40
+						},
+						layout : 'hbox',
+						items : [{
+							xtype : 'combo',
+							selectOnFocus : true,
+							labelWidth : 120,
+							fieldLabel : 'Tax Year',
+							width : '35%',
+							maxWidth : 200,
+							valueField : 'yearId',
+							displayField : 'yearValue',
+							bind : {
+								store : '{taxYearList}'
+							},
+							name : '',
+							value : '2015'
+						} ,{
+							boxLabel : 'YTD',
+							name : 'taxCalPeriod',
+							margin : '0 0 0 10',
+							checked : true,
+							inputValue : 1,
+							maxWidth:50
+						}, {
+							xtype : 'displayfield',
+							width : null,
+							labelWidth : 25,
+							margin : '0 0 0 10',
+							fieldLabel : 'QTR'
+						}, {
+							boxLabel : '1st',
+							name : 'taxCalPeriod',
+							margin : '0 0 0 10',
+							inputValue : 2
+						}, {
+							boxLabel : '2nd',
+							name : 'taxCalPeriod',
+							inputValue : 3,
+							margin : '0 0 0 10'
+						}, {
+							boxLabel : '3rd',
+							name : 'taxCalPeriod',
+							margin : '0 0 0 10',
+							inputValue : 4
+						}, {
+							boxLabel : '4th',
+							name : 'taxCalPeriod',
+							margin : '0 0 0 10',
+							inputValue : 5
+						} ]
+					},{
+						xtype : 'container',
+						items :[{xtype : 'button',
+						text : 'Check Stub',
+						listeners : {
+							click : 'onCheckStubBtnClick'
+						}}]
+						
+					}
+					]
+		    		  
+		    	   }
+		    	   ],
+		    	   bbar : [ {
+		   			xtype : 'button',
+		   			text : 'Search',
+		   			listeners : {
+		   				click : 'onSearchBtnClick'
+		   			}
+		   		}, {
+		   			xtype : 'button',
+		   			text : 'Clear',
+		   			listeners : {
+		   				click : 'onClearBtnClick'
+		   			}
+		   		}, {
+		   			xtype : 'button',
+		   			text : 'CSV',
+		   			listeners : {
+		   				click : 'onCSVBtnClick'
+		   			}
+		   		} ]
+		   		}, 
+	          
+	       ///////kamal//////   
+	          
+	         /* {
 		region : 'north',
 		maxHeight : 210,
 		height : '40%',
@@ -267,7 +604,7 @@ Ext.define('CapsPay.view.mainview.inquiry.employeecheck.EmployeeCheck', {
 				},
 				name : '',
 				value : '2015'
-			}, /*{
+			}, {
 				xtype : 'combo',
 				selectOnFocus : true,
 				fieldLabel : '',
@@ -275,7 +612,7 @@ Ext.define('CapsPay.view.mainview.inquiry.employeecheck.EmployeeCheck', {
 				maxWidth : 100,
 				name : '',
 				value : '2015'
-			},*/ 
+			}, 
 			{
 				xtype : 'fieldcontainer',
 				defaultType : 'radiofield',
@@ -286,7 +623,23 @@ Ext.define('CapsPay.view.mainview.inquiry.employeecheck.EmployeeCheck', {
 					margin : '0 0 0 10'
 				},
 				layout : 'hbox',
-				items : [ {
+				items : [{
+					xtype : 'combo',
+					selectOnFocus : true,
+					margin : '0 0 0 10',
+					labelWidth : 80,
+//					labelAlign : 'right',
+					fieldLabel : 'Tax Year',
+					width : '25%',
+					maxWidth : 150,
+					valueField : 'yearId',
+					displayField : 'yearValue',
+					bind : {
+						store : '{taxYearList}'
+					},
+					name : '',
+					value : '2015'
+				} ,{
 					boxLabel : 'YTD',
 					name : 'taxCalPeriod',
 					checked : true,
@@ -359,33 +712,17 @@ Ext.define('CapsPay.view.mainview.inquiry.employeecheck.EmployeeCheck', {
 				}
 			} ]
 		} ]
-	}, {
+	},*/
+	
+	/*List  Grid starts here*/
+	{
 		xtype : 'customgrid',
 		region : 'center',
 		reference : 'employeeGrid',
 		enablePaging : {
 			storeName : '{employeeCheckList}',
 		},
-		tbar : [ {
-			xtype : 'button',
-			text : 'Search',
-			listeners : {
-				click : 'onSearchBtnClick'
-			}
-		}, {
-			xtype : 'button',
-			text : 'Clear',
-			listeners : {
-				click : 'onClearBtnClick'
-			}
-		}, {
-			xtype : 'button',
-			text : 'CSV',
-			listeners : {
-				click : 'onCSVBtnClick'
-			}
-		}, '-' ],
-
+		
 		dockedItems : [ {
 			xtype : 'toolbar',
 			dock : 'bottom',
@@ -394,7 +731,7 @@ Ext.define('CapsPay.view.mainview.inquiry.employeecheck.EmployeeCheck', {
 			//padding : '5 0 0 0',
 			// anchor : '80%',
 			layout:{
-				pack:'center'
+				pack:'left'
 			},
 			items : [ {
 				xtype : 'displayfield',
@@ -463,10 +800,10 @@ Ext.define('CapsPay.view.mainview.inquiry.employeecheck.EmployeeCheck', {
 			// flex : 1,
 			minWidth : 30
 		}, {
-			text : 'Paid Date',
-			dataIndex : 'paidDate',
+			text : 'Cleared Date',
+			dataIndex : 'clearedDate',
 			// flex : 1,
-			minWidth : 80
+			minWidth : 100
 		}, {
 			text : 'Voided',
 			dataIndex : 'voided',
@@ -514,11 +851,6 @@ Ext.define('CapsPay.view.mainview.inquiry.employeecheck.EmployeeCheck', {
 			// flex : 1,
 			minWidth : 120,
 			hidden : true
-		}, {
-			text : 'Cleared Date',
-			dataIndex : 'clearedDate',
-			// flex : 1,
-			minWidth : 100
 		} ],
 		bind : {
 			store : '{employeeCheckList}'

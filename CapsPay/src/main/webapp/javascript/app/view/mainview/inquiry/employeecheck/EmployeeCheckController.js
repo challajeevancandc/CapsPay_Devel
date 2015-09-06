@@ -16,7 +16,27 @@ Ext.define('CapsPay.view.mainview.inquiry.employeecheck.EmployeeCheckController'
 	onCheckStubBtnClick : function(btn){
 		Helper.showMsg("No Selection","Please select a check in the list below",btn,Ext.MessageBox.INFO);
     },
-    
+    onCheckDateChange : function(field,newVal,oldVal,eOpts){
+		this.enableDateField(field,'fromCheckDate','toCheckDate');
+	},
+	enableDateField : function(field,fromRef,toRef){
+		if(!field.getValue()){
+			this.lookupReference(fromRef).setValue(new Date());
+    		this.lookupReference(toRef).setValue(new Date());
+		}else{
+			this.lookupReference(fromRef).setValue('');
+    		this.lookupReference(toRef).setValue('');
+		}
+	},
+	onClearBtnClick : function(btn){
+		this.lookupReference('employeeCheckForm').reset();
+	},
+	onSearchBtnClick : function(btn){
+		
+	},
+	onCSVBtnClick : function(btn){
+		
+	},
 	onEmpSearchComboSelect : function(cmb, record, eOpts) {
 
 		var empSerch = cmb.getValue();
