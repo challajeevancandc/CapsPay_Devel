@@ -13,24 +13,19 @@ Ext.define('CapsPay.view.mainview.inquiry.employee.EmployeeController', {
 	mixins : [ 'CapsPay.util.CommonToolbarFunction' ],
 	alias : 'controller.inquiry-employee-viewctrl',
 	onWorkStartDateChange : function(field,newVal,oldVal,eOpts){
-		if(!field.getValue()){
-			this.lookupReference('fromWorkStartDate').setValue(new Date());
-    		this.lookupReference('toWorkStartDate').setValue(new Date());
-		}else{
-			this.lookupReference('fromWorkStartDate').setValue('');
-    		this.lookupReference('toWorkStartDate').setValue('');
-		}
-		
+		this.enableDateField(field,'fromWorkStartDate','toWorkStartDate');
 	},
 	onCheckDateChange : function(field,newVal,oldVal,eOpts){
+		this.enableDateField(field,'fromCheckDate','toCheckDate');
+	},
+	enableDateField : function(field,fromRef,toRef){
 		if(!field.getValue()){
-			this.lookupReference('fromCheckDate').setValue(new Date());
-    		this.lookupReference('toCheckDate').setValue(new Date());
+			this.lookupReference(fromRef).setValue(new Date());
+    		this.lookupReference(toRef).setValue(new Date());
 		}else{
-			this.lookupReference('fromCheckDate').setValue('');
-    		this.lookupReference('toCheckDate').setValue('');
+			this.lookupReference(fromRef).setValue('');
+    		this.lookupReference(toRef).setValue('');
 		}
-		
 	},
 	onClearBtnClick : function(btn){
 		this.lookupReference('employeeForm').reset();

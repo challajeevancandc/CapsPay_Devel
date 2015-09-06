@@ -28,248 +28,265 @@ Ext.define('CapsPay.view.mainview.inquiry.batch.Batch', {
 	},
 	items : [ {
 		region : 'north',
-		maxHeight : 150,
-		height : '30%',
-		layout : 'vbox',
-		defaults : {
-			// labelWidth : 100,
-			width : '100%'
+		xtype : 'form',
+		// xtype : 'container',
+		reference : 'batchForm',
+		layout : 'column',
+		fieldDefaults : {
+			labelSeparator : ''
 		},
-		bodyPadding : 10,
-		flex : 1,
+		bodyPadding : '5 0 0 5',
 		items : [ {
-			xtype : 'fieldcontainer',
-			layout : 'hbox',
-			defaults : {
-				// labelWidth : 100,
-				xtype : 'combo'
+			columnWidth : 0.60,
+			maxWidth : 650,
+			layout : {
+				type : 'vbox',
+				align : 'stretch'
 			},
+			xtype : 'container',
+			layout : 'column',
 			items : [ {
-				fieldLabel : 'Client',
-				anchor : '35%',
-				maxWidth : 300,
-				name : 'idClient'
-			}, {
-				fieldLabel : 'Office',
-				anchor : '30%',
-				margin : '0 0 0 10',
-				maxWidth : 250,
-				name : 'idOffice'
-			}, {
-				xtype : 'displayfield',
-				fieldLabel : 'Blank',
-				labelWidth : 100,
-				labelStyle : 'visibility:hidden;'
-			}, {
-				xtype : 'displayfield',
-				margin : '0 0 0 10',
-				fieldLabel : 'All'
-			}, {
-				xtype : 'displayfield',
-				labelWidth : 80,
-				fieldLabel : 'From'
+				columnWidth : 0.60,
+				xtype : 'container',
+				layout : {
+					type : 'vbox',
+					align : 'stretch'
+				},
+				items : [ {
+					xtype : 'combo',
+					fieldLabel : 'Client',
+					width : '100%',
+					//maxWidth : 330,
+					valueField : 'id',
+					displayField : 'value',
+					queryMode : 'local',
+					name : 'idClient'
+				}, {
+					xtype : 'combo',
+					fieldLabel : 'Project',
+					width : '100%',
+					valueField : 'id',
+					displayField : 'value',
+					queryMode : 'local',
+					name : 'idProject'
+				}, {
+					xtype : 'customtextfield',
+					fieldLabel : 'Invoice #',
+					width : '100%',
+					maxWidth : 220,
+					name : 'invoiceNum'
+				}, {
+					xtype : 'customtextfield',
+					fieldLabel : 'Batch #',
+					width : '100%',
+					maxWidth : 220,
+					name : 'idBatch'
+				} ]
 
 			}, {
-				xtype : 'displayfield',
+				columnWidth : 0.40,
+				xtype : 'container',
 				margin : '0 0 0 10',
-				fieldLabel : 'To'
+				layout : {
+					type : 'vbox',
+					align : 'stretch'
+				},
+				items : [ {
+					xtype : 'combo',
+					fieldLabel : 'Office',
+					width : '100%',
+					valueField : 'id',
+					displayField : 'value',
+					queryMode : 'local',
+					maxWidth : 250,
+					name : 'idOffice'
+				}, {
+					xtype : 'combo',
+					fieldLabel : 'Job Status',
+					width : '100%',
+					maxWidth : 250,
+					valueField : 'batchStatus',
+					displayField : 'batchStatusDescription',
+					reference : 'batchStatusCmb',
+					queryMode : 'local',
+					forceSelection : true,
+					listConfig : {
+						minWidth : 200
+					},
+					bind : {
+						store : '{batchStatusComboList}'
+					},
+					name : 'batchStatus'
+				} ]
 
 			} ]
 		}, {
-			xtype : 'fieldcontainer',
-			layout : 'hbox',
-			defaults : {
-				// labelWidth : 100,
-				xtype : 'combo'
+			columnWidth : 0.40,
+			margin : '0 0 0 10',
+			layout : {
+				type : 'vbox',
+				align : 'stretch'
 			},
+			xtype : 'container',
 			items : [ {
-				fieldLabel : 'Project',
-				anchor : '35%',
-				maxWidth : 300,
-				name : 'idProject'
-			}, {
-				fieldLabel : 'Job Status',
-				anchor : '30%',
-				maxWidth : 250,
-				margin : '0 0 0 10',
-				valueField : 'batchStatus',
-				displayField : 'batchStatusDescription',
-				reference : 'batchStatusCmb',
-				queryMode : 'local',
-				forceSelection : true,
-				listConfig : {
-					minWidth : 200
-				},
-				bind : {
-					store : '{batchStatusComboList}'
-				},
-				name : 'batchStatus'
-			}, {
-				xtype : 'displayfield',
-				margin : '0 0 0 10',
+				xtype : 'fieldcontainer',
+				fieldLabel : 'Invoice',
 				labelWidth : 100,
-				labelAlign : 'right',
-				fieldLabel : 'Invoice'
-
+				cls : 'fieldContainerCls',
+				layout : 'hbox',
+				labelSeparator : '',
+				items : [ {
+					xtype : 'checkbox',
+					width : 20,
+					inputValue : 1,
+					uncheckedValue : 0,
+					checked : true,
+					name : 'isInvoice',
+					fieldLabel : 'All',
+					//cls : 'tbLblCls',
+					labelSeparator : '',
+					labelAlign : 'top',
+					reference : 'cbInvoice',
+					listeners : {
+						change : 'onInvoiceChange'
+					}
+				}, {
+					xtype : 'datefield',
+					bind : {
+						disabled : '{cbInvoice.checked}'
+					},
+					disabled : true,
+					maxWidth : 100,
+					padding : '0 0 0 5',
+					fieldLabel : 'From',
+					//cls : 'tbLblCls',
+					labelSeparator : '',
+					labelAlign : 'top',
+					format : Helper.getDefaultDateFormat(),
+					//value : new Date(),
+					reference : 'fromInvoiceDate',
+					name : 'fromInvoiceDate'
+				}, {
+					xtype : 'datefield',
+					bind : {
+						disabled : '{cbInvoice.checked}'
+					},
+					maxWidth : 100,
+					fieldLabel : 'To',
+					labelAlign : 'top',
+					//cls : 'tbLblCls',
+					labelSeparator : '',
+					disabled : true,
+					format : Helper.getDefaultDateFormat(),
+					//value : new Date(),
+					padding : '0 0 0 10',
+					reference : 'toInvoiceDate',
+					name : 'toInvoiceDate'
+				} ]
 			}, {
-				xtype : 'checkbox',
-				fieldLabel : '',
-				checked : true,
-				inputValue : 1,
-				uncheckedValue : 0,
-				name : '',
-				reference : 'cbInvoice'
-			}, {
-				xtype : 'datefield',
-				fieldLabel : '',
-				bind:{
-					disabled:'{cbInvoice.checked}'
-				},
-				anchor : '10%',
-				maxWidth : 200,
-				disabled: true,
-				format : Helper.getDefaultDateFormat(),
-				value : new Date(),
-				name : ''
-			}, {
-				xtype : 'datefield',
-				fieldLabel : '',
-				bind:{
-					disabled:'{cbInvoice.checked}'
-				},
-				anchor : '10%',
-				maxWidth : 200,
-				disabled: true,
-				format : Helper.getDefaultDateFormat(),
-				value : new Date(),
-				name : ''
-			} ]
-		}, {
-			xtype : 'fieldcontainer',
-			layout : 'hbox',
-			defaults : {
-			// labelWidth : 100,
-			// xtype : 'customtextfield'
-			},
-			items : [ {
-				xtype : 'customtextfield',
-				fieldLabel : 'Invoice #',
-				anchor : '25%',
-				maxWidth : 220,
-				name : 'invoiceNum'
-			}, {
-				xtype : 'displayfield',
-				fieldLabel : 'Blank',
-				labelWidth : 210,
-				labelStyle : 'visibility:hidden;'
-			}, {
-				xtype : 'tbspacer',
-				width : 100
-			}, {
-				xtype : 'displayfield',
-				margin : '0 0 0 10',
+				xtype : 'fieldcontainer',
+				fieldLabel : 'Batch Created',
 				labelWidth : 100,
-				labelAlign : 'right',
-				fieldLabel : 'Batch Created'
-
+				cls : 'fieldContainerCls',
+				layout : 'hbox',
+				labelSeparator : '',
+				items : [ {
+					xtype : 'checkbox',
+					width : 20,
+					inputValue : 1,
+					uncheckedValue : 0,
+					checked : true,
+					name : 'isBatchCreated',
+					//fieldLabel : 'All',
+					//cls : 'tbLblCls',
+					labelSeparator : '',
+					labelAlign : 'top',
+					reference : 'cbBatchCreated',
+					listeners : {
+						change : 'onBatchCreatedChange'
+					}
+				}, {
+					xtype : 'datefield',
+					bind : {
+						disabled : '{cbBatchCreated.checked}'
+					},
+					disabled : true,
+					maxWidth : 100,
+					padding : '0 0 0 5',
+					//fieldLabel : 'From',
+					//cls : 'tbLblCls',
+					labelSeparator : '',
+					labelAlign : 'top',
+					format : Helper.getDefaultDateFormat(),
+					//value : new Date(),
+					reference : 'fromBatchCreatedDate',
+					name : 'fromBatchCreatedDate'
+				}, {
+					xtype : 'datefield',
+					bind : {
+						disabled : '{cbBatchCreated.checked}'
+					},
+					maxWidth : 100,
+					//fieldLabel : 'To',
+					labelAlign : 'top',
+					//cls : 'tbLblCls',
+					labelSeparator : '',
+					disabled : true,
+					format : Helper.getDefaultDateFormat(),
+					//value : new Date(),
+					padding : '0 0 0 10',
+					reference : 'toBatchCreatedDate',
+					name : 'toBatchCreatedDate'
+				} ]
 			}, {
-				xtype : 'checkbox',
-				fieldLabel : '',
-				checked : true,
-				inputValue : 1,
-				uncheckedValue : 0,
-				name : '',
-				reference : 'cbBatchCreated'
-			}, {
-				xtype : 'datefield',
-				fieldLabel : '',
-				bind:{
-					disabled:'{cbBatchCreated.checked}'
-				},
-				anchor : '10%',
-				maxWidth : 200,
-				disabled: true,
-				format : Helper.getDefaultDateFormat(),
-				value : new Date(),
-				name : ''
-			}, {
-				xtype : 'datefield',
-				fieldLabel : '',
-				bind:{
-					disabled:'{cbBatchCreated.checked}'
-				},
-				anchor : '10%',
-				maxWidth : 200,
-				disabled: true,
-				format : Helper.getDefaultDateFormat(),
-				value : new Date(),
-				name : ''
-			} ]
-		},
-		{
-			xtype : 'fieldcontainer',
-			layout : 'hbox',
-			defaults : {
-			// labelWidth : 100,
-			// xtype : 'customtextfield'
-			},
-			items : [ {
-				xtype : 'customtextfield',
-				fieldLabel : 'Batch #',
-				anchor : '25%',
-				maxWidth : 220,
-				name : 'idBatch'
-			}, {
-				xtype : 'displayfield',
-				fieldLabel : 'Blank',
-				labelWidth : 210,
-				labelStyle : 'visibility:hidden;'
-			}, {
-				xtype : 'tbspacer',
-				width : 100
-			}, {
-				xtype : 'displayfield',
-				margin : '0 0 0 10',
+				xtype : 'fieldcontainer',
+				fieldLabel : 'Due',
+				//cls : 'tbLblCls',
 				labelWidth : 100,
-				labelAlign : 'right',
-				fieldLabel : 'Due'
-
-			}, {
-				xtype : 'checkbox',
-				fieldLabel : '',
-				checked : true,
-				inputValue : 1,
-				uncheckedValue : 0,
-				name : '',
-				reference : 'cbDue'
-			}, {
-				xtype : 'datefield',
-				fieldLabel : '',
-				bind:{
-					disabled:'{cbDue.checked}'
-				},
-				anchor : '10%',
-				maxWidth : 200,
-				disabled: true,
-				format : Helper.getDefaultDateFormat(),
-				value : new Date(),
-				name : ''
-			}, {
-				xtype : 'datefield',
-				fieldLabel : '',
-				bind:{
-					disabled:'{cbDue.checked}'
-				},
-				anchor : '10%',
-				maxWidth : 200,
-				disabled: true,
-				format : Helper.getDefaultDateFormat(),
-				value : new Date(),
-				name : ''
+				labelSeparator : '',
+				layout : 'hbox',
+				items : [ {
+					xtype : 'checkbox',
+					width : 20,
+					inputValue : 1,
+					uncheckedValue : 0,
+					checked : true,
+					name : 'isDue',
+					labelAlign : 'top',
+					reference : 'cbDue',
+					listeners : {
+						change : 'onDueChange'
+					}
+				}, {
+					xtype : 'datefield',
+					bind : {
+						disabled : '{cbDue.checked}'
+					},
+					maxWidth : 100,
+					disabled : true,
+					format : Helper.getDefaultDateFormat(),
+					//value : new Date(),
+					padding : '0 0 0 5',
+					reference : 'fromDueDate',
+					name : 'fromDueDate'
+				}, {
+					xtype : 'datefield',
+					bind : {
+						disabled : '{cbDue.checked}'
+					},
+					maxWidth : 100,
+					disabled : true,
+					format : Helper.getDefaultDateFormat(),
+					//value : new Date(),
+					padding : '0 0 0 10',
+					reference : 'toDueDate',
+					name : 'toDueDate'
+				} ]
 			} ]
-		}
-		]
-	}, {
+		} ]
+	},
+
+	{
 		xtype : 'customgrid',
 		region : 'center',
 		reference : 'batchGrid',
@@ -294,52 +311,30 @@ Ext.define('CapsPay.view.mainview.inquiry.batch.Batch', {
 			listeners : {
 				click : 'onCSVBtnClick'
 			}
-		}, '-' ],
-		
-		dockedItems:[{
+		} ],
+
+		dockedItems : [ {
 			xtype : 'toolbar',
-			dock:'bottom',
+			dock : 'bottom',
 			layout : 'hbox',
-			style:'background-color:white;',
+			style : 'background-color:white;',
 			padding : '5 0 0 0',
-			// anchor : '80%',
+			/*defaults:{
+				labelSeparator : ''
+			},*/
 			items : [ {
 				xtype : 'displayfield',
 				fieldLabel : 'Total Payrolled'
 			}, {
-				xtype : 'tbspacer',
-				width : 5
-			}, {
 				xtype : 'displayfield',
-				name : ''
-			}, {
-				xtype : 'tbspacer',
-				width : 50
-			}, {
-				xtype : 'displayfield',
+				margin : '0 0 0 20',
 				fieldLabel : 'Total Invoiced'
 			}, {
-				xtype : 'tbspacer',
-				width : 5
-			}, {
 				xtype : 'displayfield',
-				fieldLabel : '',
-				name : ''
-			},{
-				xtype : 'tbspacer',
-				width : 50
-			}, {
-				xtype : 'displayfield',
+				margin : '0 0 0 20',
 				fieldLabel : 'Total Paid'
-			}, {
-				xtype : 'tbspacer',
-				width : 5
-			}, {
-				xtype : 'displayfield',
-				fieldLabel : '',
-				name : ''
 			} ]
-		}],
+		} ],
 		columns : [ {
 			xtype : 'rownumberer',
 			minWidth : 40
@@ -352,7 +347,7 @@ Ext.define('CapsPay.view.mainview.inquiry.batch.Batch', {
 		}, {
 			text : 'Project',
 			dataIndex : 'projectName',
-			 flex : 1,
+			flex : 1,
 			minWidth : 200
 		}, {
 			text : 'Batch',
@@ -364,17 +359,17 @@ Ext.define('CapsPay.view.mainview.inquiry.batch.Batch', {
 			dataIndex : 'batchStatus',
 			// flex : 1,
 			minWidth : 80
-		},{
+		}, {
 			text : 'Batch Created',
 			dataIndex : 'batchCreated',
 			// flex : 1,
-			minWidth : 100
-		},{
+			minWidth : 120
+		}, {
 			text : 'Invoice Date',
 			dataIndex : 'invoiceDate',
 			// flex : 1,
 			minWidth : 100,
-		},{
+		}, {
 			text : 'Due Date',
 			dataIndex : 'dueDate',
 			// flex : 1,
@@ -383,13 +378,13 @@ Ext.define('CapsPay.view.mainview.inquiry.batch.Batch', {
 			text : 'Customer Number',
 			dataIndex : 'amCustomerNum',
 			// flex : 1,
-			minWidth : 100,
+			minWidth : 150,
 		}, {
 			text : 'Invoice Number',
 			dataIndex : 'invoiceNum',
 			// flex : 1,
-			minWidth : 100,
-		},{
+			minWidth : 150,
+		}, {
 			text : 'P/R Total',
 			dataIndex : 'prTotal',
 			// flex : 1,
@@ -404,10 +399,10 @@ Ext.define('CapsPay.view.mainview.inquiry.batch.Batch', {
 			dataIndex : 'amountPaid',
 			// flex : 1,
 			minWidth : 70,
-		},  {
+		}, {
 			text : 'Client Name',
 			dataIndex : 'clientName',
-			 flex : 1,
+			flex : 1,
 			minWidth : 200,
 		}, {
 			text : 'Job Product',
@@ -425,43 +420,42 @@ Ext.define('CapsPay.view.mainview.inquiry.batch.Batch', {
 			dataIndex : 'signatory',
 			// flex : 1,
 			minWidth : 70,
-		},{
+		}, {
 			text : 'Company',
 			dataIndex : 'company',
 			// flex : 1,
-			hidden:true,
+			hidden : true,
 			minWidth : 70,
 		}, {
 			text : 'Taxable Wages',
 			dataIndex : 'taxableWages',
 			// flex : 1,
-			minWidth : 90,
+			minWidth : 120,
 		}, {
 			text : 'Non-Taxable Wages',
 			dataIndex : 'nonTaxableWages',
 			// flex : 1,
-			minWidth : 110,
+			minWidth : 150,
 		}, {
 			text : 'Corporate Wages',
 			dataIndex : 'corporateWages',
 			// flex : 1,
-			minWidth : 90,
+			minWidth : 140,
 		}, {
 			text : 'First Work Date',
 			dataIndex : 'firstWorkDate',
 			// flex : 1,
-			minWidth : 100,
-		},{
+			minWidth : 140,
+		}, {
 			text : 'Last Work Date',
 			dataIndex : 'lastWorkDate',
 			// flex : 1,
-			minWidth : 100,
-		},  ],
+			minWidth : 140,
+		}, ],
 		bind : {
 			store : '{batchList}'
 		},
 		flex : 1,
 		split : true
-	}
-	]
+	} ]
 });
