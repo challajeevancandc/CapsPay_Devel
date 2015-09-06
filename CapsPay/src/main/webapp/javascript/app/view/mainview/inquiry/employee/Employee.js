@@ -37,10 +37,10 @@ Ext.define('CapsPay.view.mainview.inquiry.employee.Employee', {
 	    	   items : [
 	    	            //////////////////////////////First column starts here //////////////////////////////////////////  
 	    	            {
-	    		   columnWidth : 0.40,
+	    		   columnWidth : 0.50,
 	    		   xtype : 'container',
 	    		   margin : '5 0 0 10',
-	    		   maxWidth : 500,
+	    		   maxWidth : 430,
 	    		   layout : {
 	    			   type : 'vbox',
 	    			   align : 'stretch',
@@ -53,7 +53,7 @@ Ext.define('CapsPay.view.mainview.inquiry.employee.Employee', {
 						pack : 'start'
 					},
 					items : [ {
-						columnWidth : .40,
+						columnWidth : .50,
 						xtype : 'combo',
 						selectOnFocus : true,
 						valueField : 'empSearch',
@@ -105,7 +105,8 @@ Ext.define('CapsPay.view.mainview.inquiry.employee.Employee', {
 				{
 					xtype : 'displayfield',
 					fieldLabel : 'Blank',
-				    labelStyle : 'visibility:hidden;'
+					margin : '-5 0 0 0',
+				    style : 'visibility:hidden;'
 				},
 				{
 					xtype : 'combo',

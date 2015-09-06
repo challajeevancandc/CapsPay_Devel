@@ -12,10 +12,30 @@ Ext.define('CapsPay.view.mainview.inquiry.employeeworkedbystate.EmployeeWorkedBy
 	 */
 	mixins : [ 'CapsPay.util.CommonToolbarFunction' ],
 	alias : 'controller.inquiry-employeeworkedbystate-viewctrl',
-
-	onSelectConsolidateBy : function(){
-		Helper.showMsg("Error","You must eneter either SSN or a check number or a batch number.",Ext.MessageBox.INFO);
-    },
+	onWorkStartDateChange : function(field,newVal,oldVal,eOpts){
+		this.enableDateField(field,'fromWorkStartDate','toWorkStartDate');
+	},
+	onCheckDateChange : function(field,newVal,oldVal,eOpts){
+		this.enableDateField(field,'fromCheckDate','toCheckDate');
+	},
+	enableDateField : function(field,fromRef,toRef){
+		if(!field.getValue()){
+			this.lookupReference(fromRef).setValue(new Date());
+    		this.lookupReference(toRef).setValue(new Date());
+		}else{
+			this.lookupReference(fromRef).setValue('');
+    		this.lookupReference(toRef).setValue('');
+		}
+	},
+	onClearBtnClick : function(btn){
+		this.lookupReference('employeeWorkedByStateForm').reset();
+	},
+	onSearchBtnClick : function(btn){
+		
+	},
+	onCSVBtnClick : function(btn){
+		
+	},
     
 	onEmpSearchComboSelect : function(cmb, record, eOpts) {
 

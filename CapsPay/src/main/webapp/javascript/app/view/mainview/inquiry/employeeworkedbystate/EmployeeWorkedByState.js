@@ -25,471 +25,388 @@ Ext.define('CapsPay.view.mainview.inquiry.employeeworkedbystate.EmployeeWorkedBy
 		align : 'stretch',
 		pack : 'start'
 	},
-	items : [ {
-		region : 'north',
-		maxHeight : 230,
-		height : '40%',
-		layout : 'vbox',
-		defaults : {
-			// labelWidth : 100,
-			width : '100%'
-		},
-		bodyPadding : 10,
-		flex : 1,
-		items : [ {
-			xtype : 'fieldcontainer',
-			layout : 'hbox',
-			defaults : {
-				// labelWidth : 100,
-				xtype : 'combo'
-			},
-			items : [ {
-				xtype : 'fieldcontainer',
-				layout : {
-					type : 'column',
-					pack : 'start'
-				},
-				items : [ {
-					columnWidth : .02,
-					xtype : 'combo',
-					selectOnFocus : true,
-					valueField : 'empSearch',
-					displayField : 'empSearchParam',
-					reference : 'empSearchCmb',
-					value : 'SSN',
-					queryMode : 'local',
-					forceSelection : true,
-					listConfig : {
-						minWidth : 300
+	items : [
+	         
+		       {
+		    	   region : 'north',
+		    	   xtype : 'form',
+		    	   reference : 'employeeWorkedByStateForm',
+		    	   layout : 'column',
+		    	  fieldDefaults :{
+		    		  labelSeparator : ''
+		    	  },
+		    	   items : [
+		    	            //////////////////////////////First column starts here //////////////////////////////////////////  
+		    	            {
+		    		   columnWidth : 0.40,
+		    		   xtype : 'container',
+		    		   margin : '5 0 0 10',
+		    		   maxWidth : 400,
+		    		   layout : {
+		    			   type : 'vbox',
+		    			   align : 'stretch',
+		    			   pack : 'start'
+		    		   },
+		    		   items : [{
+		   				xtype : 'fieldcontainer',
+						layout : {
+							type : 'column',
+							pack : 'start'
+						},
+						items : [ {
+							columnWidth : .50,
+							xtype : 'combo',
+							selectOnFocus : true,
+							valueField : 'empSearch',
+							displayField : 'empSearchParam',
+							reference : 'empSearchCmb',
+							value : 'SSN',
+							queryMode : 'local',
+							forceSelection : true,
+							bind : {
+								store : '{empSearchComboList}'
+							},
+							name : '',
+							listeners : {
+								select : 'onEmpSearchComboSelect'
+							}
+						}, {
+							columnWidth : .20,
+							//width : 100,
+							xtype : 'textfield',
+							margin : '0 0 0 10',
+							reference : 'txtSSN',
+//							vtype : 'ssn',
+//							plugins: [new Ux.InputTextMask('(99) 9999-9999')]
+							//value:'___-__-____',
+							width : '100%',
+							maxWidth : 100,
+							name : '',
+							plugins: [new CapsPay.util.InputTextMask('999-99-9999')]
+						},{
+							columnWidth : .20,
+							xtype : 'textfield',
+							margin : '0 0 0 10',
+							reference : 'txtEmployee',
+							hidden : true,
+							width : '100%',
+							maxWidth : 100,
+							name : ''
+						},{
+							columnWidth : .20,
+							xtype : 'textfield',
+							margin : '0 0 0 10',
+							reference : 'txtEmployee1',
+							hidden : true,
+							width : '100%',
+							maxWidth : 100,
+							name : ''
+						} ]
 					},
-					bind : {
-						store : '{empSearchComboList}'
+					{
+						xtype : 'displayfield',
+						fieldLabel : 'Blank',
+						margin : '-5 0 0 0',
+					    style : 'visibility:hidden;'
 					},
-					name : '',
-					listeners : {
-						select : 'onEmpSearchComboSelect'
-					}
-				}, {
-					columnWidth : .01,
-					//width : 100,
-					xtype : 'textfield',
-					margin : '0 0 0 10',
-					reference : 'txtSSN',
-//					vtype : 'ssn',
-//					plugins: [new Ux.InputTextMask('(99) 9999-9999')]
-					//value:'___-__-____',
-					width : '100%',
-					maxWidth : 100,
-					name : '',
-					plugins: [new CapsPay.util.InputTextMask('999-99-9999')]
-				},{
-					columnWidth : .01,
-					xtype : 'textfield',
-					margin : '0 0 0 10',
-					reference : 'txtEmployee',
-					hidden : true,
-					width : '100%',
-					maxWidth : 100,
-					name : ''
-				},{
-					columnWidth : .01,
-					xtype : 'textfield',
-					margin : '0 0 0 10',
-					reference : 'txtEmployee1',
-					hidden : true,
-					width : '100%',
-					maxWidth : 100,
-					name : ''
-				}, ]
-			}, {
-				xtype : 'fieldcontainer',
-				margin:'0 0 0 20',
-				layout : 'vbox',
-				defaults : {
-					// labelWidth : 100,
-					xtype : 'combo'
-				},
-				items : [ {
-					xtype : 'displayfield',
-					fieldLabel : 'Current Employee',
-					labelWidth : 130,
-					name : ''
-				// labelStyle : 'visibility:hidden;'
-				}, {
-					xtype : 'displayfield',
-					fieldLabel : 'Current Corporation',
-					labelWidth : 130,
-					margin : '-10 0 0 0',
-					name : ''
-				// labelStyle : 'visibility:hidden;'
-				} ]
-			}, {
-				xtype : 'displayfield',
-				fieldLabel : 'Blank',
-				labelWidth : 100,
-				labelStyle : 'visibility:hidden;'
-			}, {
-				xtype : 'combo',
-				selectOnFocus : true,
-				fieldLabel : 'Drill Down to',
-				labelWidth : 100,
-				valueField : 'drillId',
-				displayField : 'drillIdDescription',
-				reference : 'drillIdCmb',
-				value : '1',
-				queryMode : 'local',
-				forceSelection : true,
-				listConfig : {
-					minWidth : 300
-				},
-				bind : {
-					store : '{drillIdComboList}'
-				},
-				name : ''
-			}, {
-				xtype : 'displayfield',
-				fieldLabel : 'Blank',
-				labelWidth : 100,
-				labelStyle : 'visibility:hidden;'
-			}, {
-				xtype : 'displayfield',
-				fieldLabel : 'Blank',
-				labelWidth : 100,
-				labelStyle : 'visibility:hidden;'
-			} ]
-		}, {
-			xtype : 'fieldcontainer',
-			layout : 'hbox',
-			defaults : {
-				// labelWidth : 100,
-				xtype : 'combo'
-			},
-			items : [ {
-				xtype : 'displayfield',
-				fieldLabel : 'Blank',
-				labelWidth : 100,
-				labelStyle : 'visibility:hidden;'
-			}, {
-				xtype : 'displayfield',
-				fieldLabel : 'Blank',
-				labelWidth : 100,
-				labelStyle : 'visibility:hidden;'
-			}, {
-				xtype : 'displayfield',
-				fieldLabel : 'Blank',
-				labelWidth : 210,
-				labelStyle : 'visibility:hidden;'
-			},{
-				xtype : 'tbspacer',
-				width : 110
-			}, {
-				xtype : 'displayfield',
-				fieldLabel : 'All',
-				labelWidth : 100
-			// labelStyle : 'visibility:hidden;'
-			}, {
-				xtype : 'displayfield',
-				fieldLabel : 'From',
-				labelWidth : 100
-			// labelStyle : 'visibility:hidden;'
-			}, {
-				xtype : 'displayfield',
-				fieldLabel : 'To',
-				labelWidth : 130,
-				margin : '0 0 0 20'
-			// labelStyle : 'visibility:hidden;'
-			} ]
-		}, {
-			xtype : 'fieldcontainer',
-			layout : 'hbox',
-			defaults : {
-			// labelWidth : 100,
-			// xtype : 'customtextfield'
-			},
-			items : [ {
-				xtype : 'combo',
-				selectOnFocus : true,
-				fieldLabel : 'Office',
-				anchor : '35%',
-				maxWidth : 400,
-				name : ''
-			}, {
-				xtype : 'displayfield',
-				fieldLabel : 'Blank',
-				labelWidth : 118,
-				labelStyle : 'visibility:hidden;'
-			}, {
-				xtype : 'tbspacer',
-				width : 25
-			}, {
-				xtype : 'displayfield',
-				margin : '0 0 0 10',
-				labelWidth : 100,
-				labelAlign : 'right',
-				fieldLabel : 'Work Start Date'
+					{
+						xtype : 'combo',
+						selectOnFocus : true,
+						fieldLabel : 'Office',
+						valueField : 'id',
+						displayField : 'value',
+						queryMode : 'local',
+						width : '100%',
+						maxWidth : 350,
+						name : 'officeId'
+					},
+					{
+						xtype : 'combo',
+						selectOnFocus : true,
+						fieldLabel : 'State',
+						valueField : 'id',
+						displayField : 'value',
+						queryMode : 'local',
+						width : '100%',
+						maxWidth : 250,
+						name : 'state'
+					},
 
-			}, {
-				xtype : 'checkbox',
-				fieldLabel : '',
-				checked : true,
-				inputValue : 1,
-				uncheckedValue : 0,
-				name : '',
-				reference : 'cbWorkStartDate'
-			}, {
-				xtype : 'datefield',
-				fieldLabel : '',
-				bind : {
-					disabled : '{cbWorkStartDate.checked}'
-				},
-				anchor : '10%',
-				maxWidth : 200,
-				disabled : true,
-				format : Helper.getDefaultDateFormat(),
-				value : new Date(),
-				name : ''
-			}, {
-				xtype : 'datefield',
-				fieldLabel : '',
-				bind : {
-					disabled : '{cbWorkStartDate.checked}'
-				},
-				anchor : '10%',
-				maxWidth : 200,
-				disabled : true,
-				format : Helper.getDefaultDateFormat(),
-				value : new Date(),
-				name : ''
-			} ]
-		}, {
-			xtype : 'fieldcontainer',
-			layout : 'hbox',
-			defaults : {
-			// labelWidth : 100,
-			// xtype : 'customtextfield'
-			},
-			items : [ {
-				xtype : 'combo',
-				selectOnFocus : true,
-				fieldLabel : 'State',
-				anchor : '25%',
-				maxWidth : 150,
-				name : ''
-			}, {
-				xtype : 'displayfield',
-				fieldLabel : 'Blank',
-				labelWidth : 180,
-				labelStyle : 'visibility:hidden;'
-			}, {
-				xtype : 'tbspacer',
-				width : 88
-			}, {
-				xtype : 'displayfield',
-				margin : '0 0 0 10',
-				labelWidth : 100,
-				labelAlign : 'right',
-				fieldLabel : 'Check Date'
-
-			}, {
-				xtype : 'checkbox',
-				fieldLabel : '',
-				checked : true,
-				inputValue : 1,
-				uncheckedValue : 0,
-				name : '',
-				reference : 'cbCheckDate'
-			}, {
-				xtype : 'datefield',
-				fieldLabel : '',
-				bind : {
-					disabled : '{cbCheckDate.checked}'
-				},
-				anchor : '10%',
-				maxWidth : 200,
-				disabled : true,
-				format : Helper.getDefaultDateFormat(),
-				value : new Date(),
-				name : ''
-			}, {
-				xtype : 'datefield',
-				fieldLabel : '',
-				bind : {
-					disabled : '{cbCheckDate.checked}'
-				},
-				anchor : '10%',
-				maxWidth : 200,
-				disabled : true,
-				format : Helper.getDefaultDateFormat(),
-				value : new Date(),
-				name : ''
-			} ]
-		}, {
-			xtype : 'fieldcontainer',
-			layout : 'hbox',
-			defaults : {
-				// labelWidth : 100,
-				xtype : 'combo'
-			},
-			items : [ {
-				xtype : 'radiogroup',
-				anchor : '35%',
-				fieldLabel : '',
-				// Arrange radio buttons into two columns, distributed
-				// vertically
-				columns : 2,
-				vertical : true,
-				items : [ {
-					boxLabel : 'Show Daily Totals',
-					name : 'showTotals',
-					inputValue : 'shoeDailyTotal',
-					checked : true
-				}, {
-					boxLabel : 'Show Weekly Total',
-					name : 'showTotals',
-					inputValue : 'showWeeklyTotal'
-				}]
-			}, {
-				xtype : 'displayfield',
-				fieldLabel : 'Blank',
-				labelWidth : 100,
-				labelStyle : 'visibility:hidden;'
-			},{
-				xtype : 'tbspacer',
-				width : 88
-			}, {
-				xtype : 'radiogroup',
-				anchor : '35%',
-				fieldLabel : 'End of Week',
-				labelWidth:80,
-				// Arrange radio buttons into two columns, distributed
-				// vertically
-				columns : 2,
-				vertical : true,
-				items : [ {
-					boxLabel : 'Sunday',
-					name : 'endOfWeek',
-					inputValue : 'sunday',
-					checked : true
-				}, {
-					boxLabel : 'Saturday',
-					name : 'endOfWeek',
-					inputValue : 'saturday'
-				}]
-			},  {
-				xtype : 'displayfield',
-				fieldLabel : 'Blank',
-				labelWidth : 100,
-				labelStyle : 'visibility:hidden;'
-			}, {
-				xtype : 'displayfield',
-				fieldLabel : 'Blank',
-				labelWidth : 100,
-				labelStyle : 'visibility:hidden;'
-			}, {
-				xtype : 'displayfield',
-				fieldLabel : 'Blank',
-				labelWidth : 100,
-				labelStyle : 'visibility:hidden;'
-			} ]
-		} ]
-	}, {
+					{
+						xtype : 'radiogroup',
+						//anchor : '35%',
+						fieldLabel : 'None',
+						labelStyle : 'visibility : hidden;',
+						// Arrange radio buttons into 3 columns, distributed
+						// vertically
+						//columns : 3,
+						//vertical : true,
+						layout : 'hbox',
+						items : [ {
+							boxLabel : 'Show Daily Totals',
+							name : 'showTotals',
+							inputValue : 'shoeDailyTotal',
+							checked : true
+						}, {
+							boxLabel : 'Show Weekly Total',
+							name : 'showTotals',
+							inputValue : 'showWeeklyTotal',
+							margin : '0 0 0 10'
+						}]
+					}]
+		    		  
+		    	   },
+		    	   
+		    	   //////////////////////////////Second column starts here //////////////////////////////////////////
+		    	   {
+		    		   columnWidth : 0.60,
+		    		   xtype : 'container',
+		    		   margin : '5 0 0 10',
+		    		   //maxWidth : 500,
+		    		   layout : {
+		    			   type : 'vbox',
+		    			   align : 'stretch',
+		    			   pack : 'start'
+		    		   },
+		    		   items : [
+		    		            {
+		    		            	xtype : 'container',
+		    		            	layout : 'column',
+		    		            	items : [{
+		    		            		columnWidth :1.0,
+		    		            		maxWidth : 300,
+		    		            		xtype : 'fieldcontainer',
+		    							//margin:'0 0 0 20',
+		    							layout : 'vbox',
+		    							defaults : {
+		    								// labelWidth : 100,
+		    								xtype : 'combo'
+		    							},
+		    							items : [ {
+		    								xtype : 'displayfield',
+		    								fieldLabel : 'Current Employee',
+		    								labelWidth : 120,
+		    								name : 'currentEmployee'
+		    							// labelStyle : 'visibility:hidden;'
+		    							}, {
+		    								xtype : 'displayfield',
+		    								fieldLabel : 'Current Corporation',
+		    								labelWidth : 120,
+		    								margin : '-5 0 0 0',
+		    								name : 'currentCorporation'
+		    							// labelStyle : 'visibility:hidden;'
+		    							} ]
+		    		            	},{
+		    		            		width : 300,
+		    		            		margin : '0 0 0 10',
+		    		            		xtype : 'combo',
+		    		    				selectOnFocus : true,
+		    		    				fieldLabel : 'Drill Down to',
+		    		    				labelWidth : 80,
+		    		    				valueField : 'drillId',
+		    		    				displayField : 'drillIdDescription',
+		    		    				reference : 'drillIdCmb',
+		    		    				value : '1',
+		    		    				queryMode : 'local',
+		    		    				forceSelection : true,
+		    		    				bind : {
+		    		    					store : '{drillIdComboList}'
+		    		    				},
+		    		    				name : 'drillId'
+		    		            	}]
+		    		            },
+		    		            
+		    		           
+					{
+						xtype : 'fieldcontainer',
+						fieldLabel : 'Work Start Date',
+						labelWidth : 120,
+						cls : 'fieldContainerCls',
+						layout : 'hbox',
+						labelSeparator : '',
+						items : [ {
+							xtype : 'checkbox',
+							width : 20,
+							inputValue : 1,
+							uncheckedValue : 0,
+							checked : true,
+							name : 'isWorkStartDate',
+							fieldLabel : 'All',
+							//cls : 'tbLblCls',
+							labelSeparator : '',
+							labelAlign : 'top',
+							reference : 'cbWorkStartDate',
+							listeners : {
+								change : 'onWorkStartDateChange'
+							}
+						}, {
+							xtype : 'datefield',
+							bind:{
+								disabled:'{cbWorkStartDate.checked}'
+							},
+							disabled: true,
+							maxWidth : 100,
+							padding : '0 0 0 5',
+							fieldLabel : 'From',
+							//cls : 'tbLblCls',
+							labelSeparator : '',
+							labelAlign : 'top',
+							format : Helper.getDefaultDateFormat(),
+							//value : new Date(),
+							reference : 'fromWorkStartDate',
+							name : 'fromWorkStartDate'
+						}, {
+							xtype : 'datefield',
+							bind:{
+								disabled:'{cbWorkStartDate.checked}'
+							},
+							maxWidth : 100,
+							fieldLabel : 'To',
+							labelAlign : 'top',
+							//cls : 'tbLblCls',
+							labelSeparator : '',
+							disabled: true,
+							format : Helper.getDefaultDateFormat(),
+							//value : new Date(),
+							padding : '0 0 0 10',
+							reference : 'toWorkStartDate',
+							name : 'toWorkStartDate'
+						} ]
+					},
+					{
+						xtype : 'fieldcontainer',
+						fieldLabel : 'Check Date',
+						//cls : 'tbLblCls',
+						labelWidth : 120,
+						labelSeparator : '',
+						layout : 'hbox',
+						items : [ {
+							xtype : 'checkbox',
+							width : 20,
+							inputValue : 1,
+							uncheckedValue : 0,
+							checked : true,
+							name : 'isCheckDate',
+							labelAlign : 'top',
+							reference : 'cbCheckDate',
+							listeners : {
+								change : 'onCheckDateChange'
+							}
+						}, {
+							xtype : 'datefield',
+							bind:{
+								disabled:'{cbCheckDate.checked}'
+							},
+							maxWidth : 100,
+							disabled: true,
+							format : Helper.getDefaultDateFormat(),
+							//value : new Date(),
+							padding : '0 0 0 5',
+							reference : 'fromCheckDate',
+							name : 'fromCheckDate'
+						}, {
+							xtype : 'datefield',
+							bind:{
+								disabled:'{cbCheckDate.checked}'
+							},
+							maxWidth : 100,
+							disabled: true,
+							format : Helper.getDefaultDateFormat(),
+							//value : new Date(),
+							padding : '0 0 0 10',
+							reference : 'toCheckDate',
+							name : 'toCheckDate'
+						} ]
+					},
+					{
+						xtype : 'radiogroup',
+						//anchor : '35%',
+						fieldLabel : 'End of Week',
+						labelWidth : 120,
+						layout : 'hbox',
+						items : [ {
+							boxLabel : 'Sunday',
+							name : 'endOfWeek',
+							inputValue : 'sunday',
+							checked : true
+						}, {
+							boxLabel : 'Saturday',
+							margin : '0 0 0 10',
+							name : 'endOfWeek',
+							inputValue : 'saturday'
+						}]
+					}]
+		    		  
+		    	   }
+		    	   ],
+		    	   bbar : [ {
+		   			xtype : 'button',
+		   			text : 'Search',
+		   			listeners : {
+		   				click : 'onSearchBtnClick'
+		   			}
+		   		}, {
+		   			xtype : 'button',
+		   			text : 'Clear',
+		   			listeners : {
+		   				click : 'onClearBtnClick'
+		   			}
+		   		}, {
+		   			xtype : 'button',
+		   			text : 'CSV',
+		   			listeners : {
+		   				click : 'onCSVBtnClick'
+		   			}
+		   		} ]
+		   		},  
+	         
+	/*Grid List Starts here*/
+	     {
 		xtype : 'customgrid',
 		region : 'center',
+		titleText : 'Employee Worked By State Inquiry',
 		reference : 'employeeWorkedByStateGrid',
 		enablePaging : {
 			storeName : '{employeeWorkedByStateList}',
 		},
-		tbar : [ {
-			xtype : 'button',
-			text : 'Search',
-			listeners : {
-				click : 'onSearchBtnClick'
-			}
-		}, {
-			xtype : 'button',
-			text : 'Clear',
-			listeners : {
-				click : 'onClearBtnClick'
-			}
-		}, {
-			xtype : 'button',
-			text : 'CSV',
-			listeners : {
-				click : 'onCSVBtnClick'
-			}
-		}, '-' ],
-
+		
 		dockedItems : [ {
 			xtype : 'toolbar',
 			dock : 'bottom',
 			layout : 'hbox',
 			style : 'background-color:white;',
 			padding : '5 0 0 0',
-			// anchor : '80%',
+			defaults:{
+				labelSeparator : ''
+			},
 			items : [ {
 				xtype : 'displayfield',
-				fieldLabel : 'Total Units'
-			}, {
-				xtype : 'tbspacer',
-				width : 5
+				fieldLabel : 'Total Units',
+				reference : 'dspTotalUnits'
 			}, {
 				xtype : 'displayfield',
-				name : ''
-			}, {
-				xtype : 'tbspacer',
-				width : 50
-			}, {
-				xtype : 'displayfield',
-				labelWidth : 100,
-				fieldLabel : 'Total Days'
-			}, {
-				xtype : 'tbspacer',
-				width : 5
+				margin : '0 0 0 20',
+				labelWidth : 150,
+				fieldLabel : 'Total Days',
+				reference : 'dspTotalDays'
 			}, {
 				xtype : 'displayfield',
-				fieldLabel : '',
-				name : ''
-			}, {
-				xtype : 'tbspacer',
-				width : 50
+				margin : '0 0 0 20',
+				fieldLabel : 'Gross',
+				reference : 'dspGross'
 			}, {
 				xtype : 'displayfield',
-				fieldLabel : 'Gross'
-			}, {
-				xtype : 'tbspacer',
-				width : 5
-			}, {
-				xtype : 'displayfield',
-				fieldLabel : '',
-				name : ''
-			}, {
-				xtype : 'tbspacer',
-				width : 50
+				margin : '0 0 0 20',
+				fieldLabel : 'Taxable',
+				reference : 'dspTaxable'
 			}, {
 				xtype : 'displayfield',
-				fieldLabel : 'Taxable'
-			}, {
-				xtype : 'tbspacer',
-				width : 5
-			}, {
-				xtype : 'displayfield',
-				fieldLabel : '',
-				name : ''
-			}, {
-				xtype : 'tbspacer',
-				width : 50
-			}, {
-				xtype : 'displayfield',
-				fieldLabel : 'Non-Taxable'
-			}, {
-				xtype : 'tbspacer',
-				width : 5
-			}, {
-				xtype : 'displayfield',
-				fieldLabel : '',
-				name : ''
+				margin : '0 0 0 20',
+				fieldLabel : 'Non-Taxable',
+				reference : 'dspNonTaxable'
 			} ]
 		} ],
+		
 		columns : [ {
 			xtype : 'rownumberer',
 			minWidth : 40
@@ -548,13 +465,13 @@ Ext.define('CapsPay.view.mainview.inquiry.employeeworkedbystate.EmployeeWorkedBy
 		}, {
 			text : 'Non-Taxable Gross',
 			dataIndex : 'nonTaxableGross',
-			// flex : 1,
+		    flex : 1,
 			minWidth : 140,
 		}],
 		bind : {
 			store : '{employeeWorkedByStateList}'
 		},
-		flex : 1,
+		//flex : 1,
 		split : true
 	} ]
 });
