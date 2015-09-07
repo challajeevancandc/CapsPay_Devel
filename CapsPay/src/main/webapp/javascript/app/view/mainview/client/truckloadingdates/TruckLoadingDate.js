@@ -32,6 +32,8 @@ Ext.define('CapsPay.view.mainview.client.truckloadingdates.TruckLoadingDate', {
 		tbar : [ {
 			xtype : 'combo',
 			selectOnFocus : true,
+			labelSeparator : '',
+			cls : 'tbLblCls',
 			fieldLabel : 'Year',
 			valueField : 'year',
 			displayField : 'year',
@@ -39,8 +41,8 @@ Ext.define('CapsPay.view.mainview.client.truckloadingdates.TruckLoadingDate', {
 			reference : 'yearCmbForTruckLoadingDate',
 			queryMode : 'local',
 			width : '60%',
-			labelWidth : 50,
-			maxWidth : 200,
+			labelWidth : 40,
+			maxWidth : 150,
 			editable : true,
 			maxLength : 4,
 			/*bind : {
@@ -50,8 +52,6 @@ Ext.define('CapsPay.view.mainview.client.truckloadingdates.TruckLoadingDate', {
 				select : 'onYearSelect'
 			}
 
-		}, {
-			xtype : 'tbseparator'
 		} ],
 		columns : [ {
 			xtype : 'rownumberer'
@@ -94,6 +94,7 @@ Ext.define('CapsPay.view.mainview.client.truckloadingdates.TruckLoadingDate', {
 		url : '',
 		region : 'south',
 		flex : 1,
+		maxHeight : 100,
 		split : true,
 		collapsible : true,
 		hideCollapseTool : true,

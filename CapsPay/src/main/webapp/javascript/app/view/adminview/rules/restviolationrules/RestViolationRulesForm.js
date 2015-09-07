@@ -15,8 +15,8 @@ Ext
 					isDuplicateBtn : true,
 					autoScroll : true,
 					defaults : {
-						xtype : 'customtextfield',
-						layout : 'anchor'// ,
+						xtype : 'customtextfield'//,
+						//layout : 'anchor'// ,
 					// labelWidth : 150
 					},
 					fieldDefaults : {
@@ -24,43 +24,35 @@ Ext
 						labelSeparator : ''
 					},
 					items : [
-
-					// {
-					// xtype : 'form',
-					// border : false,
-					// reference : 'restviolationrulesdetailsform',
-					// items : []
-					//
-					// },
-
-					/*
-					 * { xtype : 'form', border : false, reference :
-					 * 'restviolationrulesform', items : [ { xtype :
-					 * 'customtextfield', fieldLabel : 'Rule Name', style :
-					 * 'width:60% !important', labelWidth : 130, name :
-					 * 'ruleName' }, { xtype : 'customtextarea', fieldLabel :
-					 * 'Description', style : 'width:60% !important', labelWidth :
-					 * 130, name : 'description' }, { xtype : 'checkbox',
-					 * fieldLabel : 'Is Active', labelWidth : 130, name :
-					 * 'isActive' } ]
-					 *  },
-					 */
-					// ////////////////////////////////////// fieldset
-					// ////////////////////////////////////////////////////////
 					{
 						xtype : 'fieldset',
+						width : 900,
 						border : false,
 						layout : {
 							type : 'vbox',
 							align : 'stretch'
 						},
-						items : [ {
-							xtype : 'customtextfield',
-							fieldLabel : 'Rule Name',
-							width : '100%',
-							maxWidth : 600,
-							name : 'ruleName'
-						}, {
+						items : [
+						         {
+						        	 xtype : 'fieldcontainer',
+						        	 layout : 'hbox',
+						        	 items : [{
+						        		 	xtype : 'customtextfield',
+											fieldLabel : 'Rule Name',
+											width : '100%',
+											maxWidth : 600,
+											name : 'ruleName' 
+						        	 },{
+						        		 xtype : 'checkbox',
+						        		 margin : '0 0 0 20',
+						        		 labelWidth :60,
+										 fieldLabel : 'Is Active',
+										 inputValue : 1,
+										 uncheckedValue  : 0,
+										 name : 'isActive'
+						        	 }]
+						         },
+						         {
 							xtype : 'customtextarea',
 							fieldLabel : 'Description',
 							grow      : true,
@@ -68,67 +60,600 @@ Ext
 							width : '100%',
 							maxWidth : 600,
 							name : 'description'
-						}, {
-							xtype : 'checkbox',
-							fieldLabel : 'Is Active',
-							name : 'isActive'
 						} ]
 					},
-					
-					/*{
-						xtype : 'fieldset',
-						border : false,
-						layout : {
-							type : 'column',
-							align : 'stretch'
-						},
-						items : [ {
-							columnWidth : 0.5,
-							maxWidth : 530,
-							xtype : 'container',
-							items : [{
-								xtype : 'customtextfield',
-							fieldLabel : 'Rule Name',
-							width : '100%',
-							maxWidth : 530,
-							name : 'ruleName'
-							},{
-								xtype : 'checkbox',
-								fieldLabel : 'Is Active',
-								name : 'isActive',
-								inputValue : 1,
-								uncheckedValue : 0
-							}]
-							xtype : 'customtextfield',
-							fieldLabel : 'Rule Name',
-							width : '100%',
-							maxWidth : 600,
-							name : 'ruleName'
-						}, {
-							columnWidth : 0.5,
-							xtype : 'customtextarea',
-							fieldLabel : 'Description',
-							labelWidth : 100,
-							margin : '0 0 0 20',
-							width : '100%',
-							maxWidth : 600,
-							name : 'description'
-						}
-						, {
-							xtype : 'checkbox',
-							fieldLabel : 'Is Active',
-							name : 'isActive'
-						} 
-						]
-					}, */
-					
 					{
 						xtype : 'fieldset',
+						//bodyStyle : 'margin-top : 2px;',
+						width : 900,
+						layout : {
+							type : 'vbox',
+							align : 'stretch'
+						},
+						items :[{
+							xtype : 'fieldcontainer',
+							margin :'2 0 0 0',
+							layout : 'column',
+							items : [{
+								columnWidth : .30,
+								xtype : 'container',
+								//margin : '0 0 0 10',
+								layout : {
+									type : 'vbox',
+									align : 'stretch'
+								},
+								defaults : {
+									maxWidth : 200
+								},
+								items : [{
+									xtype : 'datefield',
+									maxWidth : 260,
+									fieldLabel : 'Effective Date',
+									format : Helper.getDefaultDateFormat(),
+									name : 'effectiveDate'
+								}, {
+									xtype : 'numberfield',
+									hideTrigger : true,
+									maxLength : 4,
+									minValue : 0,
+									allowDecimals : false,
+									fieldLabel : 'Interval',
+									name : 'interval'
+								}, {
+									xtype : 'checkbox',
+									fieldLabel : 'Allow Overrides',
+									inputValue : 1,
+									uncheckedValue : 0,
+									name : 'allowOverrides'
+								}]
+							},{
+								columnWidth : .30,
+								xtype : 'container',
+								margin : '0 0 0 10',
+								layout : {
+									type : 'vbox',
+									align : 'stretch'
+								},
+								items : [ {
+									xtype : 'combo',
+									selectOnFocus : true,
+									maxWidth : 250,
+									fieldLabel : 'blank',
+									labelStyle : 'visibility:hidden',
+									labelWidth : 110
+								}, {
+									xtype : 'customnumberfield',
+									hideTrigger : true,
+									fieldLabel : 'RV Cap',
+									labelWidth : 110,
+									// anchor : '35%',
+									maxWidth : 220,
+									maxLength : 10,
+									minValue : 0,
+									name : 'rvTotalCap'
+								}, {
+									xtype : 'combo',
+									selectOnFocus : true,
+									fieldLabel : 'RV Multiplier Cap',
+									labelWidth : 110,
+									// anchor : '35%',
+									maxWidth : 200,
+									valueField : 'rvMultiplierCap',
+									displayField : 'rvMultiplierCapDesc',
+									queryMode : 'local',
+									forceSelection : true,
+									bind : {
+										store : '{rvMultiplierCapList}'
+									},
+									// listConfig : {
+									// minWidth : 200
+									// },
+									name : 'rvMultiplierCap'
+								}]
+							},{
+								columnWidth : .30,
+								xtype : 'container',
+								margin : '0 0 0 10',
+								layout : {
+									type : 'vbox',
+									align : 'stretch'
+								},
+								items : [{
+									xtype : 'container',
+									layout : 'column',
+									items : [ {
+										columnWidth : .25,
+										xtype : 'container',
+										maxWidth : 70,
+										// margin : '0 0 0 10',
+										layout : {
+											type : 'vbox',
+											align : 'stretch'
+										},
+										items : [
+
+										{
+											xtype : 'displayfield',
+											//margin : '0 0 2 0',
+											
+											labelWidth : 62,
+											height : 20,
+											fieldLabel : 'Incl Travel'
+										}, {
+											xtype : 'checkbox',
+											fieldLabel : 'AM',
+											labelWidth : 20,
+											inputValue : 1,
+											uncheckedValue : 0,
+											name : 'isInclTravelAM'
+										}, {
+											xtype : 'checkbox',
+											fieldLabel : 'PM',
+											labelWidth : 20,
+											inputValue : 1,
+											uncheckedValue : 0,
+											name : 'isInclTravelPM'
+										}
+
+										]
+									}, {
+										columnWidth : .35,
+										xtype : 'container',
+										maxWidth : 75,
+										margin : '0 0 0 10',
+										layout : {
+											type : 'vbox',
+											align : 'stretch'
+										},
+										items : [
+
+										{
+											xtype : 'displayfield',
+											//margin : '0 0 2 0',
+											height : 20,
+											fieldLabel : 'Incl Makeup'
+										}, {
+											xtype : 'checkbox',
+											inputValue : 1,
+											uncheckedValue : 0,
+											name : ''
+										}, {
+											xtype : 'checkbox',
+											inputValue : 1,
+											uncheckedValue : 0,
+											name : ''
+										}
+
+										]
+									}, {
+										columnWidth : .30,
+										xtype : 'container',
+										maxWidth : 70,
+										margin : '0 0 0 10',
+										layout : {
+											type : 'vbox',
+											align : 'stretch'
+										},
+										items : [
+
+										{
+											xtype : 'displayfield',
+											height : 20,
+											//margin : '0 0 2 0',
+											fieldLabel : 'Adj Hrs'
+										}, {
+											xtype : 'customnumberfield',
+											hideTrigger : true,
+											maxLength : 6,
+											minValue :  0,
+											name : ''
+										}, {
+											xtype : 'customnumberfield',
+											hideTrigger : true,
+											maxLength : 6,
+											minValue :  0,
+											name : ''
+										}
+
+										]
+									}
+
+									]
+								}]
+							}]
+						},{
+							xtype : 'fieldcontainer',
+							layout : 'column',
+							items : [{
+								columnWidth : .30,
+								xtype : 'container',
+								//margin : '0 0 0 10',
+								layout : {
+									type : 'vbox',
+									align : 'stretch'
+								},
+								items : [{
+									xtype : 'checkbox',
+									fieldLabel : 'Calc On Elapsed',
+									inputValue : 1,
+									uncheckedValue : 0,
+									name : 'isCalcOnElapsed'
+								}]
+							},{
+								columnWidth : .30,
+								xtype : 'container',
+								margin : '0 0 0 10',
+								layout : {
+									type : 'vbox',
+									align : 'stretch'
+								},
+								items : [{
+									xtype : 'checkbox',
+									fieldLabel : 'Portal to Portal',
+									labelWidth : 110,
+									// anchor : '35%',
+									// maxWidth : 250,
+									inputValue : 1,
+									uncheckedValue : 0,
+									name : 'isPortalToPortal'
+								}]
+							},{
+								columnWidth : .30,
+								xtype : 'container',
+								margin : '0 0 0 10',
+								layout : {
+									type : 'vbox',
+									align : 'stretch'
+								},
+								items : [{
+									xtype : 'checkbox',
+									fieldLabel : 'Commercial Multi-Band',
+									labelWidth : 140,
+									inputValue : 1,
+									uncheckedValue : 0,
+									name : 'isCommercialMultiBand'
+								}]
+							}]
+						},{
+							xtype : 'fieldcontainer',
+							layout : 'column',
+							items : [{
+								columnWidth : .30,
+								xtype : 'container',
+								//margin : '0 0 0 10',
+								layout : {
+									type : 'vbox',
+									align : 'stretch'
+								},
+								defaults : {
+									maxWidth : 200
+								},
+								items : [{
+									xtype : 'displayfield',
+									maxWidth : 220,
+									fieldLabel : 'blank',
+									labelStyle : 'visibility : hidden;',
+									value : 'Period Hrs'
+								}, {
+									xtype : 'customnumberfield',
+									fieldLabel : 'Daily Band 1',
+									hideTrigger : true,
+									maxValue: 99,
+									maxLength : 5,
+									minValue : 0
+								}, {
+									xtype : 'customnumberfield',
+									fieldLabel : 'Daily Band 2',
+									hideTrigger : true,
+									maxValue: 99,
+									maxLength : 5,
+									minValue : 0
+								}, {
+									xtype : 'customnumberfield',
+									fieldLabel : 'Daily Band 3',
+									hideTrigger : true,
+									maxValue: 99,
+									maxLength : 5,
+									minValue : 0
+								}]
+							},{
+								columnWidth : .30,
+								xtype : 'container',
+								margin : '0 0 0 10',
+								layout : {
+									type : 'vbox',
+									align : 'stretch'
+								},
+								items : [{
+									xtype : 'displayfield',
+									fieldLabel : 'Penalty Dur'
+								}, {
+									xtype : 'combo',
+									selectOnFocus : true,
+									valueField : 'duration',
+									displayField : 'durationDesc',
+									queryMode : 'local',
+									forceSelection : true,
+									bind : {
+										store : '{restViolationDurationList}'
+									},
+									listConfig : {
+										minWidth : 600
+									},
+									name : 'duration'
+								}, {
+									xtype : 'combo',
+									selectOnFocus : true,
+									valueField : 'duration',
+									displayField : 'durationDesc',
+									queryMode : 'local',
+									forceSelection : true,
+									bind : {
+										store : '{restViolationDurationList}'
+									},
+									listConfig : {
+										minWidth : 600
+									},
+									name : 'duration'
+								}, {
+									xtype : 'combo',
+									selectOnFocus : true,
+									valueField : 'duration',
+									displayField : 'durationDesc',
+									queryMode : 'local',
+									forceSelection : true,
+									bind : {
+										store : '{restViolationDurationList}'
+									},
+									listConfig : {
+										minWidth : 600
+									},
+									name : 'duration'
+								}]
+							},{
+								columnWidth : .30,
+								xtype : 'container',
+								margin : '0 0 0 10',
+								layout : {
+									type : 'vbox',
+									align : 'stretch'
+								},
+								items : [{
+									xtype : 'displayfield',
+									fieldLabel : 'Penalty Pymt'
+								}, {
+									xtype : 'combo',
+									//margin : '5 0 0 0',
+									selectOnFocus : true,
+									maxWidth : 250,
+									valueField : 'penalty',
+									displayField : 'penaltyDesc',
+									queryMode : 'local',
+									forceSelection : true,
+									bind : {
+										store : '{restViolationPenaltyList}'
+									},
+									listConfig : {
+										minWidth : 550
+									},
+									name : 'penalty'
+								}, {
+									xtype : 'combo',
+									selectOnFocus : true,
+									maxWidth : 250,
+									valueField : 'penalty',
+									displayField : 'penaltyDesc',
+									queryMode : 'local',
+									forceSelection : true,
+									bind : {
+										store : '{restViolationPenaltyList}'
+									},
+									listConfig : {
+										minWidth : 550
+									},
+									name : 'penalty'
+								}, {
+									xtype : 'combo',
+									selectOnFocus : true,
+									maxWidth : 250,
+									valueField : 'penalty',
+									displayField : 'penaltyDesc',
+									queryMode : 'local',
+									forceSelection : true,
+									bind : {
+										store : '{restViolationPenaltyList}'
+									},
+									listConfig : {
+										minWidth : 550
+									},
+									name : 'penalty'
+								}]
+							}]
+						},{
+							xtype : 'fieldcontainer',
+							layout : 'column',
+							items : [{
+								columnWidth : .30,
+								xtype : 'container',
+								//margin : '0 0 0 10',
+								layout : {
+									type : 'vbox',
+									align : 'stretch'
+								},
+								defaults :{
+									maxWidth : 200
+								},
+								items : [{
+									xtype : 'displayfield',
+									fieldLabel : 'Duration',
+									style : 'visibility : hidden',
+									value : 'Duration'
+								}, {
+									fieldLabel : 'Weekly 5day Band 1',
+									xtype : 'numberfield',
+									hideTrigger : true,
+									maxLength : 4,
+									maxValue : 99,
+									allowDecimals : false,
+									minValue : 0
+								}, {
+									fieldLabel : 'Weekly 5day Band 2',
+									xtype : 'numberfield',
+									hideTrigger : true,
+									maxLength : 4,
+									maxValue : 99,
+									allowDecimals : false,
+									minValue : 0
+								}, {
+									fieldLabel : 'Weekly 6day Band',
+									xtype : 'numberfield',
+									hideTrigger : true,
+									maxLength : 5,
+									allowDecimals : false,
+									minValue : 0
+								}, {
+									fieldLabel : 'Weekly 7day Band',
+									xtype : 'numberfield',
+									hideTrigger : true,
+									maxLength : 5,
+									allowDecimals : false,
+									minValue : 0
+								}, {
+									fieldLabel : 'Weekly Day1 Start Time',
+									xtype : 'customnumberfield',
+									hideTrigger : true,
+									maxLength : 5,
+									maxValue : 99,
+									minValue : 0
+								}]
+							},{
+								columnWidth : .30,
+								xtype : 'container',
+								margin : '0 0 0 10',
+								layout : {
+									type : 'vbox',
+									align : 'stretch'
+								},
+								items : [{
+									xtype : 'displayfield',
+									fieldLabel : 'Payment'
+								}, {
+									xtype : 'combo',
+									selectOnFocus : true,
+									valueField : 'penalty',
+									displayField : 'penaltyDesc',
+									queryMode : 'local',
+									forceSelection : true,
+									bind : {
+										store : '{restViolationPenaltyList}'
+									},
+									listConfig : {
+										minWidth : 550
+									},
+									name : 'penalty'
+								}, {
+									xtype : 'combo',
+									selectOnFocus : true,
+									valueField : 'penalty',
+									displayField : 'penaltyDesc',
+									queryMode : 'local',
+									forceSelection : true,
+									bind : {
+										store : '{restViolationPenaltyList}'
+									},
+									listConfig : {
+										minWidth : 550
+									},
+									name : 'penalty'
+								}, {
+									xtype : 'combo',
+									selectOnFocus : true,
+									valueField : 'penalty',
+									displayField : 'penaltyDesc',
+									queryMode : 'local',
+									forceSelection : true,
+									bind : {
+										store : '{restViolationPenaltyList}'
+									},
+									listConfig : {
+										minWidth : 550
+									},
+									name : 'penalty'
+								}, {
+									xtype : 'combo',
+									selectOnFocus : true,
+									valueField : 'penalty',
+									displayField : 'penaltyDesc',
+									queryMode : 'local',
+									forceSelection : true,
+									bind : {
+										store : '{restViolationPenaltyList}'
+									},
+									listConfig : {
+										minWidth : 550
+									},
+									name : 'penalty'
+								}]
+							},{
+								columnWidth : .30,
+								xtype : 'container',
+								margin : '0 0 0 10',
+								layout : {
+									type : 'vbox',
+									align : 'stretch'
+								},
+								items : [{
+									xtype : 'displayfield',
+									fieldLabel : 'Length'
+								}, {
+									xtype : 'customnumberfield',
+									hideTrigger : true,
+									maxWidth : 45,
+									maxLength : 5,
+									maxValue : 99,
+									minValue : 0
+								}, {
+									xtype : 'customnumberfield',
+									hideTrigger : true,
+									maxWidth : 45,
+									maxLength : 5,
+									maxValue : 99,
+									minValue : 0
+								}, {
+									xtype : 'customnumberfield',
+									hideTrigger : true,
+									maxWidth : 45,
+									maxLength : 5,
+									maxValue : 99,
+									minValue : 0
+								}, {
+									xtype : 'customnumberfield',
+									hideTrigger : true,
+									maxWidth : 45,
+									maxLength : 5,
+									maxValue : 99,
+									minValue : 0
+								}]
+							}]
+						}]
+						
+					},
+					
+					
+					
+			/////////////////kamal////////////////////////////		
+					
+					
+/*					
+					{
+						xtype : 'fieldset',
+						width : 900,
+						//hidden : true,
 						//border : '1 0 0 0',
 						style : 'padding-top : 5px;',
-						/*
+						
 						 * bodyStyle : { paddingTop : 10 },
-						 */
+						 
 						layout : 'column',
 						items : [ {
 							columnWidth : .30,
@@ -579,7 +1104,9 @@ Ext
 								value : '0.00'
 							} ]
 						} ]
-					}, {
+					},*/
+					
+					{
 						xtype : 'container',
 						layout : 'hbox',
 						padding : '0 5 0 10',

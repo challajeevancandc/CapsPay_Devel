@@ -76,16 +76,14 @@ Ext.define('CapsPay.view.adminview.rules.restviolationrules.RestViolationRules',
 						url : '',
 						 responsiveConfig: {
 				             'height < 800': {
-				            	 maxHeight : 500,
-				            	 flex : 5
+				            	 maxHeight : 400,
+				            	 flex : 3
 				             },
 
 				             'height >= 800': {
-				            	 maxHeight : 700,
-				            	// flex : 5
+				            	 maxHeight : 700
 				             }
 				         },
-						//flex : 5,
 						split : true,
 						collapsible : true,
 						hideCollapseTool : true,

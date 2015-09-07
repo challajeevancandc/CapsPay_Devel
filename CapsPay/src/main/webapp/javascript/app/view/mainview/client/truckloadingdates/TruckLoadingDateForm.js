@@ -9,7 +9,7 @@ Ext.define('CapsPay.view.mainview.client.truckloadingdates.TruckLoadingDateForm'
 					extend : 'CapsPay.view.common.CustomForm',
 					requires : [ 'CapsPay.view.common.CustomForm' ],
 					xtype : 'client-truckloadingdateForm',
-					bodyPadding : '20 10 20 10',
+					bodyPadding : '5 10 5 10',
 					autoScroll : true,
 					layout : {
 						type : 'anchor',
@@ -17,7 +17,7 @@ Ext.define('CapsPay.view.mainview.client.truckloadingdates.TruckLoadingDateForm'
 						pack : 'start'
 					},
 					defaults : {
-						labelWidth : 120,
+						labelWidth : 100,
 						anchor : '100%',
 						maxWidth : 700
 					},
@@ -38,10 +38,10 @@ Ext.define('CapsPay.view.mainview.client.truckloadingdates.TruckLoadingDateForm'
 					{
 						xtype : 'datefield',
 						fieldLabel : 'Truck Load Date',
-						maxWidth : 300,
+						maxWidth : 210,
 						allowBlank : false,
 						forceSelection : true,
-						value : new Date(),
+						//value : new Date(),
 						format : Helper.getDefaultDateFormat(),
 						name : 'loadDate'
 					}, {
@@ -52,23 +52,17 @@ Ext.define('CapsPay.view.mainview.client.truckloadingdates.TruckLoadingDateForm'
 							xtype : 'displayfield',
 							fieldLabel : 'Last updated By'
 						}, {
-							xtype : 'tbspacer',
-							width : 5
-						}, {
 							xtype : 'displayfield',
 							name : 'updateUser'
 						}, {
-							xtype : 'tbspacer',
-							width : 50
-						}, {
-							xtype : 'label',
-							text : ' @ '
-						}, {
-							xtype : 'tbspacer',
-							width : 5
+							xtype : 'displayfield',
+							labelSeparator : '',
+							margin : '0 0 0 10',
+							labelWidth : 15,
+							fieldLabel : ' @ '
 						}, {
 							xtype : 'displayfield',
-							fieldLabel : '',
+							margin : '0 0 0 10',
 							name : 'updateDatetime'
 						} ]
 					} ]

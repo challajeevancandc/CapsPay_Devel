@@ -16,7 +16,7 @@ Ext.define('CapsPay.view.common.CustomForm', {
 	plugins : 'responsive',
 	fieldDefaults : {
 		labelSeparator : '',
-		selectOnFocus : true,
+		selectOnFocus : true
 	},
 	/* buttons in toolbar */
 	isClearBtn : true,

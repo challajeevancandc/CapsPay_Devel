@@ -10,11 +10,11 @@ Ext.define('CapsPay.view.mainview.client.clientemployees.ClientEmployeesForm', {
 			'CapsPay.view.common.CustomCombo' ],
 	xtype : 'client-clientemployeesform',
 	autoScroll : true,
-	bodyPadding : 10,
+	bodyPadding : '5 10 5 10',
 	defaults : {
 		xtype : 'customtextfield',
 		layout : 'anchor',
-		labelWidth : 150
+		labelWidth : 125
 	},
 	items : [
 	/* hidden field value is used to save the form */
@@ -35,7 +35,7 @@ Ext.define('CapsPay.view.mainview.client.clientemployees.ClientEmployeesForm', {
 		xtype : 'customtextfield',
 		fieldLabel : 'Last Name',
 		maxWidth : 500,
-		width:'35%',
+		width:'100%',
 		allowBlank:false,
 		name : 'lastName',
 		maxLength : 30
@@ -43,7 +43,7 @@ Ext.define('CapsPay.view.mainview.client.clientemployees.ClientEmployeesForm', {
 		xtype : 'customtextfield',
 		fieldLabel : 'First Name',
 		maxWidth : 500,
-		width:'35%',
+		width:'100%',
 		allowBlank:false,
 		name : 'firstName',
 		maxLength : 30
@@ -55,7 +55,7 @@ Ext.define('CapsPay.view.mainview.client.clientemployees.ClientEmployeesForm', {
 			fieldLabel : 'SSN',
 			maxWidth : 250,
 			width : '35%',
-			labelWidth : 150,
+			labelWidth : 125,
 			allowBlank : false,
 			name : 'ssn'
 		}, {
@@ -86,7 +86,7 @@ Ext.define('CapsPay.view.mainview.client.clientemployees.ClientEmployeesForm', {
 //			minWidth : 300
 //		},
 		maxWidth : 250,
-		width : '30%',
+		width : '100%',
 		valueField : 'iso',
 		displayField : 'name',
 		queryMode : 'local',
@@ -94,8 +94,8 @@ Ext.define('CapsPay.view.mainview.client.clientemployees.ClientEmployeesForm', {
 	},{
 		xtype : 'customtextfield',
 		fieldLabel : 'A/M Emp Num (SSN)',
-		maxWidth : 350,
-		width:'35%',
+		maxWidth : 250,
+		width:'100%',
 		name : 'phone1',
 		maxLength : 20
 	},
@@ -103,29 +103,24 @@ Ext.define('CapsPay.view.mainview.client.clientemployees.ClientEmployeesForm', {
 		xtype : 'container',
 		layout : 'hbox',
 		padding : '5 5 0 0',
-		// anchor : '80%',
 		items : [ {
 			xtype : 'displayfield',
+			labelWidth : 125,
 			fieldLabel : 'Last updated By'
-		}, {
-			xtype : 'tbspacer',
-			width : 5
 		}, {
 			xtype : 'displayfield',
 			name : 'updateUser'
 		}, {
-			xtype : 'tbspacer',
-			width : 50
-		}, {
-			xtype : 'label',
-			text : ' @ '
-		}, {
-			xtype : 'tbspacer',
-			width : 5
+			xtype : 'displayfield',
+			labelSeparator : '',
+			margin : '0 0 0 10',
+			labelWidth : 15,
+			fieldLabel : ' @ '
 		}, {
 			xtype : 'displayfield',
-			fieldLabel : '',
+			margin : '0 0 0 10',
 			name : 'updateDatetime'
 		} ]
-	} ]
+	}
+ ]
 });
