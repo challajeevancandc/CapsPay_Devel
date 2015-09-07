@@ -10,6 +10,8 @@ import javax.persistence.GeneratedValue;
 import javax.persistence.GenerationType;
 import javax.persistence.Id;
 import javax.persistence.JoinColumn;
+import javax.persistence.NamedQueries;
+import javax.persistence.NamedQuery;
 import javax.persistence.OneToOne;
 import javax.persistence.Table;
 
@@ -18,27 +20,28 @@ import com.capspay.model.system.Location;
 /**
  * model for set up Contract Work Location
  * 
- * @author svangara
+ * @author pdevi
  * 
  */
+@NamedQueries({ @NamedQuery(name = "ContractWorkLocation.getContractWorkLocationList", query = "SELECT contwloc FROM ContractWorkLocation contwloc WHERE contwloc.deleted = 0  ") })
 @Entity
 @Table(name = "hg_contract_work_location")
 public class ContractWorkLocation implements Serializable {
 
 	private static final long serialVersionUID = 6669989610937487808L;
-
+	public static final String GET_CONTRACT_WORK_LOCATION_LIST = "ContractWorkLocation.getContractWorkLocationList";
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
 	@Column(name = "IDCONTRACT_WORK_LOCATION")
 	private Long id;
 
-//	@Column(name = "LOC_CODE")
+	// @Column(name = "LOC_CODE")
 	private String locCode;
 
 	@Column(name = "LOC_NAME")
 	private String locName;
 
-	 @Column(name = "IDLOCATION")
+	@Column(name = "IDLOCATION")
 	private Integer idLocation;
 
 	@Column(name = "IDCONTRACT")

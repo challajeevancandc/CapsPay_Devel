@@ -8,20 +8,23 @@ import javax.persistence.Entity;
 import javax.persistence.GeneratedValue;
 import javax.persistence.GenerationType;
 import javax.persistence.Id;
+import javax.persistence.NamedQueries;
+import javax.persistence.NamedQuery;
 import javax.persistence.Table;
 
 /**
  * model for set up FutaCreditReduction
  * 
- * @author svangara
+ * @author pdevi
  * 
  */
-
+@NamedQueries({ @NamedQuery(name = "FutaCreditReduction.getFutaCreditReductionList", query = "SELECT fcreduction FROM FutaCreditReduction fcreduction WHERE fcreduction.deleted = 0  ") })
 @Entity
 @Table(name = "pr_futa_credit_reduction")
 public class FutaCreditReduction implements Serializable {
 
 	private static final long serialVersionUID = -2792541879744772801L;
+	public static final String GET_FUTA_CREDIT_REDUCTION_LIST = "FutaCreditReduction.getFutaCreditReductionList";
 
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)

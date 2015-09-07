@@ -2,12 +2,13 @@ package com.capspay.model.setup;
 
 import java.io.Serializable;
 import java.util.Date;
-
 import javax.persistence.Column;
 import javax.persistence.Entity;
 import javax.persistence.GeneratedValue;
 import javax.persistence.GenerationType;
 import javax.persistence.Id;
+import javax.persistence.NamedQueries;
+import javax.persistence.NamedQuery;
 import javax.persistence.Table;
 
 /**
@@ -17,11 +18,16 @@ import javax.persistence.Table;
  * 
  */
 
+@NamedQueries({
+		@NamedQuery(name = "Office.getOfficeList", query = "SELECT ofce FROM Office ofce WHERE ofce.deleted = 0  "),
+		@NamedQuery(name = "Office.getOfficeComboList", query = "SELECT id,officeName FROM Office ofce WHERE ofce.deleted = 0 AND ideor = 1 ORDER BY officeName ") })
 @Entity
 @Table(name = "ax_office")
 public class Office implements Serializable {
 
 	private static final long serialVersionUID = -6510368946599596199L;
+	public static final String GET_OFFICE_LIST = "Office.getOfficeList";
+	public static final String GET_OFFICE_COMBO_LIST = "BillingSui.getOfficeComboList";
 
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)

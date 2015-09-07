@@ -8,20 +8,27 @@ import javax.persistence.Entity;
 import javax.persistence.GeneratedValue;
 import javax.persistence.GenerationType;
 import javax.persistence.Id;
+import javax.persistence.NamedQueries;
+import javax.persistence.NamedQuery;
 import javax.persistence.Table;
 
 /**
  * model for set up Overhead Type
  * 
- * @author svangara
+ * @author pdevi
  * 
  */
 
+@NamedQueries({
+	@NamedQuery(name = "OverheadType.getOverheadTypeList", query = "SELECT overheadType FROM OverheadType overheadType WHERE overheadType.deleted = 0  "),
+	@NamedQuery(name = "OverheadType.getOverheadTypeComboList", query = "SELECT id,overheadType FROM OverheadType overheadType WHERE overheadType.deleted = 0 AND ideor = 1 ORDER BY overheadType ") })
 @Entity
 @Table(name = "cc_overhead_type")
 public class OverheadType implements Serializable {
 
 	private static final long serialVersionUID = -2412633387918183957L;
+	public static final String GET_OVERHEAD_TYPE_LIST = "OverheadType.getOverheadTypeList";
+	public static final String GET_OVERHEAD_TYPE_COMBO_LIST = "OverheadType.getOverheadTypeComboList";
 
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)

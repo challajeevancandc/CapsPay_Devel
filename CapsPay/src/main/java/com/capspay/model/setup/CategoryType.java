@@ -8,20 +8,26 @@ import javax.persistence.Entity;
 import javax.persistence.GeneratedValue;
 import javax.persistence.GenerationType;
 import javax.persistence.Id;
+import javax.persistence.NamedQueries;
+import javax.persistence.NamedQuery;
 import javax.persistence.Table;
 
 /**
  * model for set up CategoryType
  * 
- * @author svangara
+ * @author pdevi
  * 
  */
-
+@NamedQueries({
+		@NamedQuery(name = "CategoryType.getCategoryTypeList", query = "SELECT cateType FROM CategoryType cateType WHERE cateType.deleted = 0  "),
+		@NamedQuery(name = "CategoryType.getCategoryTypeComboList", query = "SELECT id,catType FROM CategoryType cateType WHERE cateType.deleted = 0 AND ideor = 1 ORDER BY catType ") })
 @Entity
 @Table(name = "cc_cat_type")
 public class CategoryType implements Serializable {
 
 	private static final long serialVersionUID = 3390364342172578954L;
+	public static final String GET_CATEGORY_TYPE_LIST = "CategoryType.getCategoryTypeList";
+	public static final String GET_CATEGORY_TYPE_COMBO_LIST = "CategoryType.getCategoryTypeComboList";
 
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)

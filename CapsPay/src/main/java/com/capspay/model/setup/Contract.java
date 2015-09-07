@@ -8,19 +8,26 @@ import javax.persistence.Entity;
 import javax.persistence.GeneratedValue;
 import javax.persistence.GenerationType;
 import javax.persistence.Id;
+import javax.persistence.NamedQueries;
+import javax.persistence.NamedQuery;
 import javax.persistence.Table;
 
 /**
  * model for set up contracts
  * 
- * @author kshahu
+ * @author pdevi
  * 
  */
 
+@NamedQueries({
+		@NamedQuery(name = "Contract.getContractList", query = "SELECT contract FROM Contract contract WHERE contract.deleted = 0  "),
+		@NamedQuery(name = "Contract.getContractComboList", query = "SELECT id,contractName FROM Contract contract WHERE contract.deleted = 0 AND ideor = 1 ORDER BY contract_name ") })
 @Entity
 @Table(name = "hg_contract")
 public class Contract implements Serializable {
 
+	public static final String GET_CONTRACT_LIST = "Contract.getContractList";
+	public static final String GET_CONTRACT_COMBO_LIST = "Contract.getContractComboList";
 	private static final long serialVersionUID = -2747109586129976240L;
 
 	@Id

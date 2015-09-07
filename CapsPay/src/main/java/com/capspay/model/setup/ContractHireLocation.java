@@ -8,6 +8,8 @@ import javax.persistence.Entity;
 import javax.persistence.GeneratedValue;
 import javax.persistence.GenerationType;
 import javax.persistence.Id;
+import javax.persistence.NamedQueries;
+import javax.persistence.NamedQuery;
 import javax.persistence.Table;
 
 /**
@@ -16,11 +18,14 @@ import javax.persistence.Table;
  * @author svangara
  * 
  */
+@NamedQueries({
+	@NamedQuery(name = "ContractHireLocation.getContractHireLocationList", query = "SELECT contlocation FROM ContractHireLocation contlocation WHERE contlocation.deleted = 0  ") })
 @Entity
 @Table(name = "hg_contract_hire_location")
 public class ContractHireLocation implements Serializable {
 
 	private static final long serialVersionUID = -5914936624669612288L;
+	public static final String GET_CONTRACT_HIRE_LOCATION_LIST = "ContractHireLocation.getContractHireLocationList";
 
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
