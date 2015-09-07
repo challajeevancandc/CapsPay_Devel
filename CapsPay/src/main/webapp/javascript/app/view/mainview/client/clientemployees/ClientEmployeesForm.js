@@ -61,8 +61,8 @@ Ext.define('CapsPay.view.mainview.client.clientemployees.ClientEmployeesForm', {
 		}, {
 			xtype : 'textfield',
 			fieldLabel : 'Email',
-			margin : '0 0 0 20',
-			maxWidth : 300,
+			margin : '0 0 0 10',
+			maxWidth : 240,
 			labelWidth : 40,
 			name : 'email',
 			vtype:'email',

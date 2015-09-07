@@ -9,7 +9,7 @@ Ext.define('CapsPay.view.mainview.client.clientotherpaycostcodes.ClientOtherPayC
 			extend : 'CapsPay.view.common.CustomForm',
 			requires : [ 'CapsPay.view.common.CustomForm' ],
 			xtype : 'mainclient-clientotherpaycostcodeform',
-			bodyPadding : '20 10 20 10',
+			bodyPadding : '5 10 5 10',
 			autoScroll : true,
 			layout : {
 				type : 'anchor',
@@ -17,7 +17,7 @@ Ext.define('CapsPay.view.mainview.client.clientotherpaycostcodes.ClientOtherPayC
 				pack : 'start'
 			},
 			defaults : {
-				labelWidth : 120,
+				labelWidth : 100,
 				anchor : '100%'
 //				maxWidth : 700
 			},
@@ -42,10 +42,7 @@ Ext.define('CapsPay.view.mainview.client.clientotherpaycostcodes.ClientOtherPayC
 				bind : {
 					store : '{unionLocalListBasedUponContract}'
 				},
-				listConfig : {
-					minWidth : 300
-				},
-				maxWidth : 400,
+				maxWidth : 250,
 				allowBlank : false,
 				forceSelection : true,
 				valueField : 'unionId',
@@ -59,10 +56,8 @@ Ext.define('CapsPay.view.mainview.client.clientotherpaycostcodes.ClientOtherPayC
 				bind : {
 					store : '{scheduleListBasedUponUnion}'
 				},
-				listConfig : {
-					minWidth : 300
-				},
-				maxWidth : 400,
+				
+				maxWidth : 250,
 				allowBlank : false,
 				forceSelection : true,
 				valueField : 'scheduleId',
@@ -76,10 +71,7 @@ Ext.define('CapsPay.view.mainview.client.clientotherpaycostcodes.ClientOtherPayC
 				bind : {
 					store : '{occCodeListBasedUponSchedule}'
 				},
-				listConfig : {
-					minWidth : 300
-				},
-				maxWidth : 400,
+				maxWidth : 250,
 				allowBlank : false,
 				forceSelection : true,
 				valueField : 'occCode',
@@ -93,10 +85,7 @@ Ext.define('CapsPay.view.mainview.client.clientotherpaycostcodes.ClientOtherPayC
 				bind : {
 					store : '{budgetList}'
 				},
-				listConfig : {
-					minWidth : 300
-				},
-				maxWidth : 400,
+				maxWidth : 250,
 				valueField : 'budget',
 				displayField : 'budget',
 				queryMode : 'local',
@@ -108,10 +97,7 @@ Ext.define('CapsPay.view.mainview.client.clientotherpaycostcodes.ClientOtherPayC
 				bind : {
 					store : '{hiringLocationList}'
 				},
-				listConfig : {
-					minWidth : 300
-				},
-				maxWidth : 400,
+				maxWidth : 350,
 				valueField : 'idUnionJurisdiction',
 				displayField : 'name',
 				queryMode : 'local',
@@ -123,10 +109,7 @@ Ext.define('CapsPay.view.mainview.client.clientotherpaycostcodes.ClientOtherPayC
 				bind : {
 					store : '{workZoneList}'
 				},
-				listConfig : {
-					minWidth : 300
-				},
-				maxWidth : 400,
+				maxWidth : 350,
 				valueField : 'workZone',
 				displayField : 'workZone',
 				queryMode : 'local',
@@ -138,10 +121,7 @@ Ext.define('CapsPay.view.mainview.client.clientotherpaycostcodes.ClientOtherPayC
 				bind : {
 					store : '{prodList}'
 				},
-				listConfig : {
-					minWidth : 300
-				},
-				maxWidth : 250,
+				maxWidth : 200,
 				valueField : 'prod',
 				displayField : 'prod',
 				queryMode : 'local',
@@ -153,10 +133,7 @@ Ext.define('CapsPay.view.mainview.client.clientotherpaycostcodes.ClientOtherPayC
 				bind : {
 					store : '{otherPayList}'
 				},
-				listConfig : {
-					minWidth : 300
-				},
-				maxWidth : 400,
+				maxWidth : 250,
 				allowBlank : false,
 				forceSelection : true,
 				valueField : 'otherPayCode',
@@ -259,25 +236,19 @@ Ext.define('CapsPay.view.mainview.client.clientotherpaycostcodes.ClientOtherPayC
 					xtype : 'displayfield',
 					fieldLabel : 'Last updated By'
 				}, {
-					xtype : 'tbspacer',
-					width : 5
-				}, {
 					xtype : 'displayfield',
 					name : 'updateUser'
 				}, {
-					xtype : 'tbspacer',
-					width : 50
-				}, {
-					xtype : 'label',
-					text : ' @ '
-				}, {
-					xtype : 'tbspacer',
-					width : 5
+					xtype : 'displayfield',
+					labelSeparator : '',
+					margin : '0 0 0 10',
+					labelWidth : 15,
+					fieldLabel : ' @ '
 				}, {
 					xtype : 'displayfield',
-					fieldLabel : '',
+					margin : '0 0 0 10',
 					name : 'updateDatetime'
 				} ]
-			} ]
+			}]
 
 		});
