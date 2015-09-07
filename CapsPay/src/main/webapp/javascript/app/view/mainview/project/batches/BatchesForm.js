@@ -10,7 +10,10 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesForm', {
 			'CapsPay.view.common.CustomTextField' ],
 	xtype : 'project-batchesform',
 	autoScroll : true,
-	bodyPadding : 10,
+	bodyPadding : '5 10 5 10',
+	fieldDefaults : {
+		labelSeparator : ''
+	},
 	dockedItems : [ {
 		xtype : 'toolbar',
 		dock : 'top',
@@ -608,29 +611,24 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesForm', {
 		xtype : 'container',
 		layout : 'hbox',
 		padding : '5 5 0 0',
-		// anchor : '80%',
 		items : [ {
 			xtype : 'displayfield',
+			labelWidth : 120,
 			fieldLabel : 'Last updated By'
-		}, {
-			xtype : 'tbspacer',
-			width : 5
 		}, {
 			xtype : 'displayfield',
 			name : 'updateUser'
 		}, {
-			xtype : 'tbspacer',
-			width : 50
-		}, {
-			xtype : 'label',
-			text : ' @ '
-		}, {
-			xtype : 'tbspacer',
-			width : 5
+			xtype : 'displayfield',
+			labelSeparator : '',
+			margin : '0 0 0 10',
+			labelWidth : 15,
+			fieldLabel : ' @ '
 		}, {
 			xtype : 'displayfield',
-			fieldLabel : '',
+			margin : '0 0 0 10',
 			name : 'updateDatetime'
 		} ]
-	} ]
+	}
+ ]
 });

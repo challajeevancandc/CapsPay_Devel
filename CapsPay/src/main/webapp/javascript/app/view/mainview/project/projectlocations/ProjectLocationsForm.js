@@ -11,11 +11,11 @@ Ext.define('CapsPay.view.mainview.project.projectlocations.ProjectLocationsForm'
 	xtype : 'project-projectlocationsform',
 	isAddAllLocationsBtn : true,
 	autoScroll : true,
-	bodyPadding : 10,
+	bodyPadding : '5 10 5 10',
 	defaults : {
 		xtype : 'customtextfield',
 		layout : 'anchor',
-		labelWidth : 150
+		labelWidth : 100
 	},
 	items : [
 	/* hidden field value is used to save the form */
@@ -85,7 +85,6 @@ Ext.define('CapsPay.view.mainview.project.projectlocations.ProjectLocationsForm'
 			displayField : 'name',
 			queryMode : 'local',
 			// name : 'state',
-			labelWidth : 150,
 			reference : 'stateCmb',
 			width : '40%',
 			name : 'locState',
@@ -93,6 +92,7 @@ Ext.define('CapsPay.view.mainview.project.projectlocations.ProjectLocationsForm'
 		}, {
 			xtype : 'customtextfield',
 			fieldLabel : 'Zip',
+			maxWidth : 120,
 			width : '25%',
 			reference : 'zipCmb',
 			padding : '0 0 0 15px',
@@ -122,32 +122,27 @@ Ext.define('CapsPay.view.mainview.project.projectlocations.ProjectLocationsForm'
 		anchor : '50%',
 		reference : 'geoCodeCmb',
 		name : 'geocode'
-	}, {
+	},
+	{
 		xtype : 'container',
 		layout : 'hbox',
 		padding : '5 5 0 0',
-		// anchor : '80%',
 		items : [ {
 			xtype : 'displayfield',
+			labelWidth : 100,
 			fieldLabel : 'Last updated By'
-		}, {
-			xtype : 'tbspacer',
-			width : 5
 		}, {
 			xtype : 'displayfield',
 			name : 'updateUser'
 		}, {
-			xtype : 'tbspacer',
-			width : 50
-		}, {
-			xtype : 'label',
-			text : ' @ '
-		}, {
-			xtype : 'tbspacer',
-			width : 5
+			xtype : 'displayfield',
+			labelSeparator : '',
+			margin : '0 0 0 10',
+			labelWidth : 15,
+			fieldLabel : ' @ '
 		}, {
 			xtype : 'displayfield',
-			fieldLabel : '',
+			margin : '0 0 0 10',
 			name : 'updateDatetime'
 		} ]
 	} ]

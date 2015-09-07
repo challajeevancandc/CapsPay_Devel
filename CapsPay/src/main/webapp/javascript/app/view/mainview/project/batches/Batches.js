@@ -33,6 +33,7 @@ Ext.define('CapsPay.view.mainview.project.batches.Batches', {
 		tbar : [ {
 			xtype : 'combo',
 			selectOnFocus : true,
+			cls : 'tbLblCls',
 			fieldLabel : 'Status',
 			labelWidth : 80,
 			emptyText : 'Select Status...',
@@ -54,6 +55,7 @@ Ext.define('CapsPay.view.mainview.project.batches.Batches', {
 		// }
 		}, {
 			xtype : 'checkbox',
+			cls : 'tbLblCls',
 			fieldLabel : 'Show Batches from all projects',
 			labelWidth:190,
 			labelSeparator : '',
@@ -61,7 +63,7 @@ Ext.define('CapsPay.view.mainview.project.batches.Batches', {
 			inputValue : 1,
 			uncheckedValue : 0,
 			name : 'showBatches'
-		}, '-' ],
+		} ],
 
 		columns : [ {
 			xtype : 'rownumberer',

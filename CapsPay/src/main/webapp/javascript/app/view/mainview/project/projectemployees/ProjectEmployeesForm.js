@@ -8,7 +8,7 @@ Ext.define('CapsPay.view.mainview.project.projectemployees.ProjectEmployeesForm'
 	extend : 'CapsPay.view.common.CustomForm',
 	requires : [ 'CapsPay.view.common.CustomForm' ],
 	xtype : 'project-projectemployeesform',
-	bodyPadding : '10 10 20 10',
+	bodyPadding : '5 10 5 10',
 	isClientEmpBtn : true,
 	isEOREmpBtn : true,
 	autoScroll : true,
@@ -66,22 +66,32 @@ Ext.define('CapsPay.view.mainview.project.projectemployees.ProjectEmployeesForm'
 				width : '25%',
 				maxWidth : 100,
 				name : 'ssn'
-			}, {
-				xtype : 'button',
-				text : 'Lookup Employee',
-				margin : '25 10 0 10',
-				listeners : {
-					click : 'onLookupEmployeeBtnClick'
-				}
-			}, {
-				xtype : 'button',
-				text : 'Reimbursements',
-				margin : '25 0 0 10',
-				reference : 'reimbursementbtn',
-//				hidden : true,
-				listeners : {
-					click : 'onReimbursementsBtnClick'
-				}
+			},
+			 {
+				xtype : 'fieldcontainer',
+				margin : '0 0 0 10',
+				layout : 'vbox',
+				fieldLabel : 'dummy',
+				labelStyle : 'visibility:hidden;',
+				items : [ {
+					xtype : 'button',
+					text : 'Lookup Employee',
+					reference : 'btnLookupEmployee',
+					handler : 'onLookupEmployeeBtnClick'
+				} ]
+			},
+			 {
+				xtype : 'fieldcontainer',
+				margin : '0 0 0 10',
+				layout : 'vbox',
+				fieldLabel : 'dummy',
+				labelStyle : 'visibility:hidden;',
+				items : [ {
+					xtype : 'button',
+					text : 'Reimbursements',
+					reference : 'btnReimbursement',
+					handler : 'onReimbursementsBtnClick'
+				} ]
 			} ]
 		}, {
 			xtype : 'fieldcontainer',
@@ -622,30 +632,29 @@ Ext.define('CapsPay.view.mainview.project.projectemployees.ProjectEmployeesForm'
 		xtype : 'container',
 		layout : 'hbox',
 		padding : '5 5 0 0',
-		// anchor : '80%',
+		fieldDefaults : {
+			labelAlign : 'left',
+			labelSeparator : ''
+		},
 		items : [ {
 			xtype : 'displayfield',
+			labelWidth : 100,
 			fieldLabel : 'Last updated By'
-		}, {
-			xtype : 'tbspacer',
-			width : 5
 		}, {
 			xtype : 'displayfield',
 			name : 'updateUser'
 		}, {
-			xtype : 'tbspacer',
-			width : 50
-		}, {
-			xtype : 'label',
-			text : ' @ '
-		}, {
-			xtype : 'tbspacer',
-			width : 5
+			xtype : 'displayfield',
+			labelSeparator : '',
+			margin : '0 0 0 10',
+			labelWidth : 15,
+			fieldLabel : ' @ '
 		}, {
 			xtype : 'displayfield',
-			fieldLabel : '',
+			margin : '0 0 0 10',
 			name : 'updateDatetime'
 		} ]
-	} ]
+	}
+ ]
 
 });

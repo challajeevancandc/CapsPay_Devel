@@ -37,9 +37,7 @@ Ext.define('CapsPay.view.mainview.project.reportgroupdetail.ReportGroupDetail',
 			xtype : 'displayfield',
 			fieldLabel : 'Report Group',
 			name:''
-		}, {
-			xtype : 'tbseparator'
-		} ],
+		}],
 		columns : [ {
 			xtype : 'rownumberer'
 		}, {

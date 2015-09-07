@@ -33,7 +33,7 @@ Ext.define('CapsPay.view.mainview.project.projectemployees.ProjectEmployees',
 		region : 'center',
 		xtype : 'customgrid',
 		reference : 'projectEmployeesGrid',
-		titleText : 'Project Employees',
+		//titleText : 'Project Employees',
 		columns : [ {
 			xtype : 'rownumberer',
 			width : 40

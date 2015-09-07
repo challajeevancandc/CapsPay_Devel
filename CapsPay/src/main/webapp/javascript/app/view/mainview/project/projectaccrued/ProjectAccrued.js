@@ -24,8 +24,79 @@ Ext.define('CapsPay.view.mainview.project.projectaccrued.ProjectAccrued', {
 		align : 'stretch',
 		pack : 'start'
 	},
-	items : [ {
+	items : [{
+		region : 'north',
+		xtype : 'container',
+		margin : '5 5 5 5',
+		layout : 'hbox',
+		
+		items : [{
+			xtype : 'datefield',
+			cls : 'tbLblCls',
+			labelSeparator : '',
+			fieldLabel : 'From Date',
+			width : '20%',
+			labelWidth : 70,
+			maxWidth : 180,
+		}, {
+			xtype : 'datefield',
+			cls : 'tbLblCls',
+			margin : '0 0 0 10',
+			labelSeparator : '',
+			fieldLabel : 'To Date',
+			labelWidth : 55,
+			width : '20%',
+			maxWidth : 160,
+		}, {
+			xtype : 'combo',
+			cls : 'tbLblCls',
+			margin : '0 0 0 10',
+			labelSeparator : '',
+			selectOnFocus : true,
+			fieldLabel : 'Fringe Type',
+			labelWidth : 80,
+			width : '20%',
+			maxWidth : 250,
+			emptyText : 'Select Fringe Type...',
+			reference : 'gridFringeTypeCmb',
+			valueField : 'id',
+			displayField : 'fringeTypes',
+			queryMode : 'local',
+			forceSelection : true,
+			// listConfig : {
+			// minWidth : 350
+			// },
+			// bind : {
+			// store : '{fringeTypeList}'
+			// },
+			name : 'idfrFringeType'
+		// listeners : {
+		// select : 'onFringeTypeSelect'
+		// }
+		}, {
+			xtype : 'checkbox',
+			cls : 'tbLblCls',
+			margin : '0 0 0 10',
+			labelSeparator : '',
+			fieldLabel : 'Show Pending',
+			width : '20%',
+			maxWidth : 120,
+			inputValue : 1,
+			uncheckedValue : 0
+		}, {
+			xtype : 'button',
+			margin : '0 0 0 10',
+			text : 'Search',
+			// margin : '25 0 0 10',
+			reference : 'btnSearchProjectAccrued',
+			// hidden : true,
+			listeners : {
+				click : 'onProjectAccruedBtnClick'
+			}
+		}]
+	}, {
 		xtype : 'customgrid',
+		titleText : 'Unpaid Accrued Fringes for Project',
 		region : 'center',
 		reference : 'projectAccruedGrid',
 		enablePaging : {
@@ -47,56 +118,7 @@ Ext.define('CapsPay.view.mainview.project.projectaccrued.ProjectAccrued', {
 			}
 			]
 		},
-		tbar : [ {
-			xtype : 'datefield',
-			fieldLabel : 'From Date',
-			width : '20%',
-			labelWidth : 70,
-			maxwidth : 200,
-		}, {
-			xtype : 'datefield',
-			fieldLabel : 'To Date',
-			labelWidth : 55,
-			width : '20%',
-			maxwidth : 150,
-		}, {
-			xtype : 'combo',
-			selectOnFocus : true,
-			fieldLabel : 'Fringe Type',
-			labelWidth : 80,
-			emptyText : 'Select Fringe Type...',
-			reference : 'gridFringeTypeCmb',
-			valueField : 'id',
-			displayField : 'fringeTypes',
-			queryMode : 'local',
-			forceSelection : true,
-			// listConfig : {
-			// minWidth : 350
-			// },
-			// bind : {
-			// store : '{fringeTypeList}'
-			// },
-			name : 'idfrFringeType'
-		// listeners : {
-		// select : 'onFringeTypeSelect'
-		// }
-		}, {
-			xtype : 'checkbox',
-			fieldLabel : 'Show Pending',
-			inputValue : 1,
-			uncheckedValue : 0
-		}, {
-			xtype : 'button',
-			text : 'Search',
-			// margin : '25 0 0 10',
-			reference : 'searchProjectAccruedbtn',
-			// hidden : true,
-			listeners : {
-				click : 'onProjectAccruedBtnClick'
-			}
-		}, '-' ],
-		
-		
+				
 		columns : [ {
 			xtype : 'rownumberer',
 			minWidth : 40
@@ -155,19 +177,8 @@ Ext.define('CapsPay.view.mainview.project.projectaccrued.ProjectAccrued', {
 		bind : {
 			store : '{projectAccruedList}'
 		},
-		flex : 1,
+		//flex : 1,
 		split : true
-	},
-	// {
-	// xtype : 'project-projectaccruedform',
-	// url : '',
-	// region : 'south',
-	// flex : 1,
-	// split : true,
-	// collapsible : true,
-	// hideCollapseTool : true,
-	// header : false,
-	// reference : 'projectAccruedForm'
-	// }
+	}
 	]
 });
