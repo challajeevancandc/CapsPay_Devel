@@ -10,5 +10,5 @@ public interface NightPremiumDao {
 
 	NightPremium saveOrUpdateNightPremium(NightPremium nightPremium);
 	
-	List<Object[]> getNightPremiumComboList();
+	List<NightPremium> getNightPremiumComboList();
 }

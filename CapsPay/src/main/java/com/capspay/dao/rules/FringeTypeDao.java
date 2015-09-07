@@ -10,5 +10,5 @@ public interface FringeTypeDao {
 
 	FringeType saveOrUpdateFringeType(FringeType fringeType);
 	
-	List<Object[]> getFringeTypeComboList();
+	List<FringeType> getFringeTypeComboList();
 }

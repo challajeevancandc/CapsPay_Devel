@@ -1,18 +1,13 @@
 package com.capspay.dao.rules.impl;
 
-import java.io.Serializable;
 import java.util.ArrayList;
-import java.util.Iterator;
 import java.util.List;
 
-import org.hibernate.Session;
-import org.hibernate.SessionFactory;
-import org.hibernate.criterion.Order;
-import org.hibernate.criterion.Projections;
-import org.hibernate.criterion.Restrictions;
+import javax.persistence.EntityManager;
+import javax.persistence.PersistenceContext;
+
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Repository;
 
 import com.capspay.dao.rules.NightPremiumDao;
@@ -29,8 +24,8 @@ public class NightPremiumDaoImpl implements NightPremiumDao {
 	private static final Logger logger = LoggerFactory
 			.getLogger(NightPremiumDaoImpl.class);
 
-	@Autowired
-	SessionFactory sessionFactory;
+	@PersistenceContext
+	private EntityManager entityManager;
 
 	/**
 	 * Get Night Premium list
@@ -39,11 +34,14 @@ public class NightPremiumDaoImpl implements NightPremiumDao {
 	@SuppressWarnings("unchecked")
 	public List<NightPremium> getNightPremiumList() {
 		logger.info("NightPremiumDaoImpl -> getNightPremiumList");
+		return (List<NightPremium>) entityManager.createNamedQuery(NightPremium.GET_NIGHT_PREMIUM_LIST_BY_RULES);
+		
+		/*logger.info("NightPremiumDaoImpl -> getNightPremiumList");
 		return (List<NightPremium>) this.sessionFactory.getCurrentSession()
 				.createCriteria(NightPremium.class)
 				.add(Restrictions.ne("deleted", 1))
 				.addOrder(Order.asc("npName"))
-				.addOrder(Order.asc("description")).list();
+				.addOrder(Order.asc("description")).list();*/
 	}
 
 	/**
@@ -51,7 +49,7 @@ public class NightPremiumDaoImpl implements NightPremiumDao {
 	 */
 	@Override
 	public NightPremium saveOrUpdateNightPremium(NightPremium nightPremium) {
-		Serializable idnightPremium = null;
+		/*Serializable idnightPremium = null;
 		Session session = this.sessionFactory.getCurrentSession();
 		logger.info("NightPremiumDaoImpl -> saveOrUpdateNightPremium");
 		try {
@@ -69,7 +67,9 @@ public class NightPremiumDaoImpl implements NightPremiumDao {
 		}
 		Object obj = session.get(NightPremium.class, idnightPremium);
 		NightPremium nightPremiumObj = (NightPremium) obj;
-		return nightPremiumObj;
+		return nightPremiumObj;*/
+		
+		return null;
 	}
 
 	/**
@@ -78,8 +78,17 @@ public class NightPremiumDaoImpl implements NightPremiumDao {
 
 	@Override
 	@SuppressWarnings("unchecked")
-	public List<Object[]> getNightPremiumComboList() {
+	public List<NightPremium> getNightPremiumComboList() {
+		List<NightPremium> nightPremiumComboList = new ArrayList<NightPremium>();
 		logger.info("NightPremiumDaoImpl -> getNightPremiumComboList");
+		try {
+			return (List<NightPremium>) entityManager.createNamedQuery(NightPremium.GET_NIGHT_PREMIUM_COMBO_LIST_BY_RULES);
+		} catch (Exception e) {
+			e.printStackTrace();
+		}
+		return nightPremiumComboList;
+		
+		/*logger.info("NightPremiumDaoImpl -> getNightPremiumComboList");
 		ArrayList<Object[]> nightPremiumArray = new ArrayList<Object[]>();
 		try {
 			List<Object[]> nightPremiumList = this.sessionFactory
@@ -100,10 +109,10 @@ public class NightPremiumDaoImpl implements NightPremiumDao {
 		} catch (Exception e) {
 			e.printStackTrace();
 		}
-		return nightPremiumArray;
+		return nightPremiumArray;*/
 	}
 
-	public void setSessionFactory(SessionFactory sessionFactory) {
-		this.sessionFactory = sessionFactory;
+	public void setEntityManager(EntityManager entityManager) {
+		this.entityManager = entityManager;
 	}
 }

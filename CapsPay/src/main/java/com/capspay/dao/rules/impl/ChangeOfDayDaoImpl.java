@@ -1,16 +1,13 @@
 package com.capspay.dao.rules.impl;
 
 import java.util.ArrayList;
-import java.util.Iterator;
 import java.util.List;
 
-import org.hibernate.SessionFactory;
-import org.hibernate.criterion.Order;
-import org.hibernate.criterion.Projections;
-import org.hibernate.criterion.Restrictions;
+import javax.persistence.EntityManager;
+import javax.persistence.PersistenceContext;
+
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Repository;
 
 import com.capspay.dao.rules.ChangeOfDayDao;
@@ -27,8 +24,8 @@ public class ChangeOfDayDaoImpl implements ChangeOfDayDao {
 	private static final Logger logger = LoggerFactory
 			.getLogger(ChangeOfDayDaoImpl.class);
 
-	@Autowired
-	SessionFactory sessionFactory;
+	@PersistenceContext
+	private EntityManager entityManager;
 
 	/**
 	 * Get ChangeOfDay list for combo
@@ -36,8 +33,17 @@ public class ChangeOfDayDaoImpl implements ChangeOfDayDao {
 
 	@Override
 	@SuppressWarnings("unchecked")
-	public List<Object[]> getChangeOfDayComboList() {
+	public List<ChangeOfDay> getChangeOfDayComboList() {
+		List<ChangeOfDay> changeOfDayComboList = new ArrayList<ChangeOfDay>();
 		logger.info("ChangeOfDayDaoImpl -> getChangeOfDayComboList");
+		try {
+			return (List<ChangeOfDay>) entityManager.createNamedQuery(ChangeOfDay.GET_CHANGE_OF_DAY_COMBO_LIST_BY_RULES);
+		} catch (Exception e) {
+			e.printStackTrace();
+		}
+		return changeOfDayComboList;
+		
+		/*logger.info("ChangeOfDayDaoImpl -> getChangeOfDayComboList");
 		ArrayList<Object[]> changeOfDayArray = new ArrayList<Object[]>();
 		try {
 			List<Object[]> changeOfDayList = this.sessionFactory
@@ -59,10 +65,10 @@ public class ChangeOfDayDaoImpl implements ChangeOfDayDao {
 		} catch (Exception e) {
 			e.printStackTrace();
 		}
-		return changeOfDayArray;
+		return changeOfDayArray;*/
 	}
 
-	public void setSessionFactory(SessionFactory sessionFactory) {
-		this.sessionFactory = sessionFactory;
+	public void setEntityManager(EntityManager entityManager) {
+		this.entityManager = entityManager;
 	}
 }

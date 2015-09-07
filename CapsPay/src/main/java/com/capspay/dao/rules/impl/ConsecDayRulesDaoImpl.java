@@ -1,16 +1,13 @@
 package com.capspay.dao.rules.impl;
 
 import java.util.ArrayList;
-import java.util.Iterator;
 import java.util.List;
 
-import org.hibernate.SessionFactory;
-import org.hibernate.criterion.Order;
-import org.hibernate.criterion.Projections;
-import org.hibernate.criterion.Restrictions;
+import javax.persistence.EntityManager;
+import javax.persistence.PersistenceContext;
+
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Repository;
 
 import com.capspay.dao.rules.ConsecDayRulesDao;
@@ -27,8 +24,8 @@ public class ConsecDayRulesDaoImpl implements ConsecDayRulesDao {
 	private static final Logger logger = LoggerFactory
 			.getLogger(ConsecDayPayBandDaoImpl.class);
 
-	@Autowired
-	SessionFactory sessionFactory;
+	@PersistenceContext
+	private EntityManager entityManager;
 
 	/**
 	 * Get Consec Day Rules list for combo
@@ -36,8 +33,17 @@ public class ConsecDayRulesDaoImpl implements ConsecDayRulesDao {
 
 	@Override
 	@SuppressWarnings("unchecked")
-	public List<Object[]> getConsecDayRulesComboList() {
+	public List<ConsecDayRules> getConsecDayRulesComboList() {
+		List<ConsecDayRules> consecDayRulesComboList = new ArrayList<ConsecDayRules>();
 		logger.info("ConsecDayRulesDaoImpl -> getConsecDayRulesComboList");
+		try {
+			return (List<ConsecDayRules>) entityManager.createNamedQuery(ConsecDayRules.GET_CONSEC_DAY_RULES_COMBO_LIST_BY_RULES);
+		} catch (Exception e) {
+			e.printStackTrace();
+		}
+		return consecDayRulesComboList;
+		
+		/*logger.info("ConsecDayRulesDaoImpl -> getConsecDayRulesComboList");
 		ArrayList<Object[]> consecDayRulesArray = new ArrayList<Object[]>();
 		try {
 			List<Object[]> consecDayRulesList = this.sessionFactory
@@ -61,10 +67,10 @@ public class ConsecDayRulesDaoImpl implements ConsecDayRulesDao {
 		} catch (Exception e) {
 			e.printStackTrace();
 		}
-		return consecDayRulesArray;
+		return consecDayRulesArray;*/
 	}
 
-	public void setSessionFactory(SessionFactory sessionFactory) {
-		this.sessionFactory = sessionFactory;
+	public void setEntityManager(EntityManager entityManager) {
+		this.entityManager = entityManager;
 	}
 }
