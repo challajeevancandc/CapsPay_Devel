@@ -1,18 +1,13 @@
 package com.capspay.dao.setup.impl;
 
-import java.io.Serializable;
 import java.util.ArrayList;
-import java.util.Iterator;
 import java.util.List;
 
-import org.hibernate.Session;
-import org.hibernate.SessionFactory;
-import org.hibernate.criterion.Order;
-import org.hibernate.criterion.Projections;
-import org.hibernate.criterion.Restrictions;
+import javax.persistence.EntityManager;
+import javax.persistence.PersistenceContext;
+
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Repository;
 
 import com.capspay.dao.setup.CostGroupDao;
@@ -21,7 +16,7 @@ import com.capspay.model.setup.CostGroup;
 /**
  * DB layer for cc_cost_group(CostGroup) table
  * 
- * @author svangara
+ * @author pdevi
  * 
  */
 @Repository
@@ -29,20 +24,22 @@ public class CostGroupDaoImpl implements CostGroupDao {
 	private static final Logger logger = LoggerFactory
 			.getLogger(CostGroupDaoImpl.class);
 
-	@Autowired
-	SessionFactory sessionFactory;
+	@PersistenceContext
+	private EntityManager entityManager;
 
 	@Override
 	@SuppressWarnings("unchecked")
 	public List<CostGroup> getCostGroupList(Long ideor) {
 		logger.info("CostGroupDaoImpl -> getCostGroupList");
-		return (List<CostGroup>) this.sessionFactory.getCurrentSession()
+		return (List<CostGroup>) entityManager
+				.createNamedQuery(CostGroup.GET_COST_GROUP_LIST);
+		/*return (List<CostGroup>) this.sessionFactory.getCurrentSession()
 				.createCriteria(CostGroup.class)
 				.add(Restrictions.ne("deleted", 1))
 				.add(Restrictions.eq("ideor", ideor))
 				.addOrder(Order.asc("costGroup"))
 				.addOrder(Order.asc("description"))
-				.addOrder(Order.asc("acctType")).list();
+				.addOrder(Order.asc("acctType")).list();*/
 	}
 
 	/**
@@ -50,7 +47,7 @@ public class CostGroupDaoImpl implements CostGroupDao {
 	 */
 	@Override
 	public CostGroup saveOrUpdateCostGroup(CostGroup costGroup) {
-		Serializable idcostgroup = null;
+		/*Serializable idcostgroup = null;
 		Session session = this.sessionFactory.getCurrentSession();
 		logger.info("CostGroupDaoImpl -> saveOrUpdateCostGroup");
 		try {
@@ -67,8 +64,8 @@ public class CostGroupDaoImpl implements CostGroupDao {
 			e.printStackTrace();
 		}
 		Object obj = session.get(CostGroup.class, idcostgroup);
-		CostGroup costGroupObj = (CostGroup) obj;
-		return costGroupObj;
+		CostGroup costGroupObj = (CostGroup) obj;*/
+		return null;
 	}
 
 	/**
@@ -83,7 +80,11 @@ public class CostGroupDaoImpl implements CostGroupDao {
 		ArrayList<Object[]> costGroupArray = new ArrayList<Object[]>();
 		logger.info("CostGroupDaoImpl -> getCostGroupComboList");
 		try {
-			List<Object[]> costGroupList = this.sessionFactory
+			
+
+			return (List<Object[]>) entityManager
+					.createNamedQuery(CostGroup.GET_COST_GROUP_COMBO_LIST);
+			/*List<Object[]> costGroupList = this.sessionFactory
 					.getCurrentSession()
 					.createCriteria(CostGroup.class)
 					.setProjection(
@@ -99,14 +100,14 @@ public class CostGroupDaoImpl implements CostGroupDao {
 			while (it.hasNext()) {
 				Object[] costGroupObj = (Object[]) it.next();
 				costGroupArray.add(costGroupObj);
-			}
+			}*/
 		} catch (Exception e) {
 			e.printStackTrace();
 		}
 		return costGroupArray;
 	}
 
-	public void setSessionFactory(SessionFactory sessionFactory) {
-		this.sessionFactory = sessionFactory;
+	public void setEntityManager(EntityManager entityManager) {
+		this.entityManager = entityManager;
 	}
 }
