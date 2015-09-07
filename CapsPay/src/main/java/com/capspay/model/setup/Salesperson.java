@@ -8,21 +8,23 @@ import javax.persistence.Entity;
 import javax.persistence.GeneratedValue;
 import javax.persistence.GenerationType;
 import javax.persistence.Id;
+import javax.persistence.NamedQueries;
+import javax.persistence.NamedQuery;
 import javax.persistence.Table;
 
 /**
  * model for set up Salesperson
  * 
- * @author svangara
+ * @author pdevi
  * 
  */
-
+@NamedQueries({ @NamedQuery(name = "Salesperson.getSalespersonList", query = "SELECT salsesPerson FROM Salesperson salsesPerson WHERE salsesPerson.deleted = 0  ") })
 @Entity
 @Table(name = "ax_salesperson")
 public class Salesperson implements Serializable {
 
 	private static final long serialVersionUID = 6133259940667012450L;
-
+	public static final String GET_SALES_PERSON_LIST = "Salesperson.getSalespersonList";
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
 	@Column(name = "idSalesperson")

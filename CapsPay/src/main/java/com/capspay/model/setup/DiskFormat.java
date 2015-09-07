@@ -8,20 +8,24 @@ import javax.persistence.Entity;
 import javax.persistence.GeneratedValue;
 import javax.persistence.GenerationType;
 import javax.persistence.Id;
+import javax.persistence.NamedQueries;
+import javax.persistence.NamedQuery;
 import javax.persistence.Table;
 
 /**
  * model for set up DiskFormat
  * 
- * @author svangara
+ * @author pdevi
  * 
  */
 
+@NamedQueries({ @NamedQuery(name = "DiskFormat.getDiskFormatList", query = "SELECT diskFormat FROM DiskFormat diskFormat WHERE diskFormat.deleted = 0  ") })
 @Entity
 @Table(name = "ax_disk_format")
 public class DiskFormat implements Serializable {
 
 	private static final long serialVersionUID = -4170488235785232599L;
+	public static final String GET_DISK_FORMAT_LIST = "DiskFormat.getDiskFormatList";
 
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)

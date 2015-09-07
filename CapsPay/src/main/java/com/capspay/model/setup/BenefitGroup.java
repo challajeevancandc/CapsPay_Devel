@@ -8,20 +8,26 @@ import javax.persistence.Entity;
 import javax.persistence.GeneratedValue;
 import javax.persistence.GenerationType;
 import javax.persistence.Id;
+import javax.persistence.NamedQueries;
+import javax.persistence.NamedQuery;
 import javax.persistence.Table;
 
 /**
  * model for set up BenefitGroup
  * 
- * @author svangara
+ * @author pdevi
  * 
  */
-
+@NamedQueries({
+		@NamedQuery(name = "BenefitGroup.getBenefitGroupList", query = "SELECT benGroup FROM BenefitGroup benGroup WHERE benGroup.deleted = 0  "),
+		@NamedQuery(name = "BenefitGroup.getBenefitGroupComboList", query = "SELECT id,benefitGroup FROM BenefitGroup benGroup WHERE benGroup.deleted = 0 AND ideor = 1 ORDER BY benefitGroup ") })
 @Entity
 @Table(name = "cc_benefit_group")
 public class BenefitGroup implements Serializable {
 
 	private static final long serialVersionUID = -958251371501648570L;
+	public static final String GET_BENEFIT_GROUP_LIST = "BenefitGroup.getBenefitGroupList";
+	public static final String GET_BENEFIT_GROUP_COMBO_LIST = "BenefitGroup.getBenefitGroupComboList";
 
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)

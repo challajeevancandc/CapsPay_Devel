@@ -8,20 +8,24 @@ import javax.persistence.Entity;
 import javax.persistence.GeneratedValue;
 import javax.persistence.GenerationType;
 import javax.persistence.Id;
+import javax.persistence.NamedQueries;
+import javax.persistence.NamedQuery;
 import javax.persistence.Table;
 
 /**
  * model for set up PaymentType
  * 
- * @author svangara
+ * @author pdevi
  * 
  */
 
+@NamedQueries({ @NamedQuery(name = "PaymentType.getPaymentTypeList", query = "SELECT paytType FROM PaymentType paytType WHERE paytType.deleted = 0  ") })
 @Entity
 @Table(name = "pr_pay_type")
 public class PaymentType implements Serializable {
 
 	private static final long serialVersionUID = -6919380619953338237L;
+	public static final String GET_PAYMENT_TYPE_LIST = "PaymentType.getPaymentTypeList";
 
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)

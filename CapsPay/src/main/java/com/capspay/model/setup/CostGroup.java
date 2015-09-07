@@ -8,21 +8,27 @@ import javax.persistence.Entity;
 import javax.persistence.GeneratedValue;
 import javax.persistence.GenerationType;
 import javax.persistence.Id;
+import javax.persistence.NamedQueries;
+import javax.persistence.NamedQuery;
 import javax.persistence.Table;
 
 /**
  * model for set up Cost Group
  * 
- * @author svangara
+ * @author pdevi
  * 
  */
 
+@NamedQueries({
+	@NamedQuery(name = "CostGroup.getCostGroupList", query = "SELECT costGrp FROM CostGroup costGrp WHERE costGrp.deleted = 0  "),
+	@NamedQuery(name = "CostGroup.getCostGroupComboList", query = "SELECT id,costGroup FROM CostGroup costGrp WHERE costGrp.deleted = 0 AND ideor = 1 ORDER BY costGroup ") })
 @Entity
 @Table(name = "cc_cost_group")
 public class CostGroup implements Serializable {
 
 	private static final long serialVersionUID = 271664276512419297L;
-
+	public static final String GET_COST_GROUP_LIST = "CostGroup.getCostGroupList";
+	public static final String GET_COST_GROUP_COMBO_LIST = "CostGroup.getCostGroupComboList";
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
 	@Column(name = "idcost_group")

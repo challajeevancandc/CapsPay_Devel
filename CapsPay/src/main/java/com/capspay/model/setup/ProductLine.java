@@ -8,20 +8,24 @@ import javax.persistence.Entity;
 import javax.persistence.GeneratedValue;
 import javax.persistence.GenerationType;
 import javax.persistence.Id;
+import javax.persistence.NamedQueries;
+import javax.persistence.NamedQuery;
 import javax.persistence.Table;
 
 /**
  * model for set up Product Line
  * 
- * @author svangara
+ * @author pdevi
  * 
  */
 
+@NamedQueries({ @NamedQuery(name = "ProductLine.getProductLineList", query = "SELECT prodLine FROM ProductLine prodLine WHERE prodLine.deleted = 0  ") })
 @Entity
 @Table(name = "ax_product_line")
 public class ProductLine implements Serializable {
 
 	private static final long serialVersionUID = 346625109022104391L;
+	public static final String GET_PRODUCT_LINE_LIST = "ProductLine.getProductLineList";
 
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
