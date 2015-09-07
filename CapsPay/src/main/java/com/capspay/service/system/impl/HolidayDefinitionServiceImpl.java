@@ -74,19 +74,19 @@ public class HolidayDefinitionServiceImpl implements HolidayDefinitionService {
 	@Override
 	public List<HolidayDefinitionComboDto> getHolidayDefinitionComboList(
 			String filterParam) {
-		List<Object[]> holidayDefinitionList = holidayDefinitionDao
+		List<HolidayDefinition> holidayDefinitionList = holidayDefinitionDao
 				.getHolidayDefinitionComboList(filterParam);
 		logger.info("HolidayDefinitionServiceImpl -> getHolidayDefinitionComboList");
 		List<HolidayDefinitionComboDto> holidayDefinitionComboDtoList = new ArrayList<HolidayDefinitionComboDto>();
-		for (Object[] holidayDefinition : holidayDefinitionList) {
+		for (HolidayDefinition holidayDefinition : holidayDefinitionList) {
 			HolidayDefinitionComboDto holidayDefinitionComboDto = new HolidayDefinitionComboDto();
-			holidayDefinitionComboDto.setId((Long) holidayDefinition[0]);
+			holidayDefinitionComboDto.setId(holidayDefinition.getId());
 			holidayDefinitionComboDto
-					.setHolidayCode((String) holidayDefinition[1]);
+					.setHolidayCode(holidayDefinition.getHolidayCode());
 			holidayDefinitionComboDto
-					.setHolidayName((String) holidayDefinition[2]);
+					.setHolidayName(holidayDefinition.getHolidayName());
 			holidayDefinitionComboDto
-					.setHolidayOrder((String) holidayDefinition[3]);
+					.setHolidayOrder(holidayDefinition.getHolidayOrder());
 			holidayDefinitionComboDtoList.add(holidayDefinitionComboDto);
 		}
 		return holidayDefinitionComboDtoList;

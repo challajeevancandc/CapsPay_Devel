@@ -8,18 +8,32 @@ import javax.persistence.Entity;
 import javax.persistence.GeneratedValue;
 import javax.persistence.GenerationType;
 import javax.persistence.Id;
+import javax.persistence.NamedQueries;
+import javax.persistence.NamedQuery;
 import javax.persistence.Table;
 
 /**
  * model for System Lookup Table
  * 
- * @author svangara
+ * @author apuppala
  * 
  */
+
+
+@NamedQueries({
+	@NamedQuery(name="Lookup.getLookupListByEor" , 
+	                      query="SELECT l FROM Lookup l WHERE l.deleted = 0"),
+  	@NamedQuery(name="Lookup.getLookupComboList" , 
+  	                      query="SELECT l.id,l.lookupName,l.value,l.description FROM Lookup l WHERE l.deleted = 0 ORDER BY lookupName,lookupName")	                      
+})
+
 @Entity
 @Table(name = "SU_LOOKUP")
 public class Lookup implements Serializable {
 	private static final long serialVersionUID = -6858006300379165373L;
+	
+	public static final String GET_LOOK_UP_LIST_BY_EOR = "BillingSui.getLookupListByEor";
+	public static final String GET_LOOK_UP_COMBO_LIST_BY_EOR = "BillingSui.getLookupComboList";
 
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)

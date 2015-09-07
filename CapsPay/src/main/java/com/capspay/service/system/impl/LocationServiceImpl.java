@@ -66,14 +66,14 @@ public class LocationServiceImpl implements LocationService {
 	 */
 	@Override
 	public List<LocationComboDto> getLocationComboList(String filterParam) {
-		List<Object[]> locationList = locationDao.getLocationComboList(filterParam);
+		List<Location> locationList = locationDao.getLocationComboList(filterParam);
 		logger.info("LocationServiceImpl -> getLocationComboList");
 		List<LocationComboDto> locationComboDtoList = new ArrayList<LocationComboDto>();
-		for (Object[] location : locationList) {
+		for (Location location : locationList) {
 			LocationComboDto locationComboDto = new LocationComboDto();
-			locationComboDto.setId((Long) location[0]);
-			locationComboDto.setLocCode((String) location[1]);
-			locationComboDto.setLocName((String) location[2]);
+			locationComboDto.setId(location.getId());
+			locationComboDto.setLocCode(location.getLocCode());
+			locationComboDto.setLocName(location.getLocName());
 			locationComboDtoList.add(locationComboDto);
 		}
 		return locationComboDtoList;

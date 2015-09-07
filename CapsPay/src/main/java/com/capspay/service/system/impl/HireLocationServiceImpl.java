@@ -70,15 +70,15 @@ public class HireLocationServiceImpl implements HireLocationService {
 	
 	@Override
 	public List<HireLocationComboDto> getHireLocationComboList(String filterParam) {
-		List<Object[]> hireLocationList = hireLocationDao
+		List<HireLocation> hireLocationList = hireLocationDao
 				.getHireLocationComboList(filterParam);
 		logger.info("HireLocationServiceImpl -> getHireLocationComboList");
 		List<HireLocationComboDto> hireLocationComboDtoList = new ArrayList<HireLocationComboDto>();
-		for (Object[] hireLocation : hireLocationList) {
+		for (HireLocation hireLocation : hireLocationList) {
 			HireLocationComboDto hireLocationComboDto = new HireLocationComboDto();
-			hireLocationComboDto.setId((Long) hireLocation[0]);
-			hireLocationComboDto.setHireLocationCode((String) hireLocation[1]);
-			hireLocationComboDto.setHireLocationName((String) hireLocation[2]);
+			hireLocationComboDto.setId(hireLocation.getId());
+			hireLocationComboDto.setHireLocationCode(hireLocation.getHireLocationCode());
+			hireLocationComboDto.setHireLocationName(hireLocation.getHireLocationName());
 			hireLocationComboDtoList.add(hireLocationComboDto);
 		}
 		return hireLocationComboDtoList;
