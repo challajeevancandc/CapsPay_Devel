@@ -8,6 +8,8 @@ import javax.persistence.Entity;
 import javax.persistence.GeneratedValue;
 import javax.persistence.GenerationType;
 import javax.persistence.Id;
+import javax.persistence.NamedQueries;
+import javax.persistence.NamedQuery;
 import javax.persistence.Table;
 
 /**
@@ -16,12 +18,19 @@ import javax.persistence.Table;
  * @author svangara
  * 
  */
+@NamedQueries({
+  	@NamedQuery(name="OTRules.getOTRulesComboListByRules" , 
+  	                      query="SELECT ot FROM OTRules ot WHERE ot.deleted = 0 ORDER BY ruleName ")	                      
+})
+
 
 @Entity
 @Table(name = "hg_rule")
 public class OTRules implements Serializable {
 
 	private static final long serialVersionUID = -9160397323391209881L;
+	
+	public static final String GET_OT_RULES_COMBO_LIST_BY_RULES = "OTRules.getOTRulesComboListByRules";
 
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)

@@ -8,6 +8,8 @@ import javax.persistence.Entity;
 import javax.persistence.GeneratedValue;
 import javax.persistence.GenerationType;
 import javax.persistence.Id;
+import javax.persistence.NamedQueries;
+import javax.persistence.NamedQuery;
 import javax.persistence.Table;
 
 /**
@@ -16,6 +18,11 @@ import javax.persistence.Table;
  * @author svangara
  * 
  */
+@NamedQueries({
+  	@NamedQuery(name="OTLongDayRule.getOTLongDayRuleComboListByRules" , 
+  	                      query="SELECT ot FROM OTLongDayRule ot WHERE ot.deleted = 0 ORDER BY longDayName, description ")	                      
+})
+
 
 @Entity
 @Table(name = "hg_rule_long_day")
@@ -23,6 +30,9 @@ public class OTLongDayRule implements Serializable {
 
 	private static final long serialVersionUID = 4224142993718574179L;
 
+	public static final String GET_OT_LONG_DAY_RULE_COMBO_LIST_BY_RULES = "OTLongDayRule.getOTLongDayRuleComboListByRules";
+	
+	
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
 	@Column(name = "idrule_long_day")

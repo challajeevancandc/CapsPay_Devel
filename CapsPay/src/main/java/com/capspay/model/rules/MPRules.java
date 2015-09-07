@@ -8,6 +8,8 @@ import javax.persistence.Entity;
 import javax.persistence.GeneratedValue;
 import javax.persistence.GenerationType;
 import javax.persistence.Id;
+import javax.persistence.NamedQueries;
+import javax.persistence.NamedQuery;
 import javax.persistence.Table;
 
 /**
@@ -16,6 +18,11 @@ import javax.persistence.Table;
  * @author svangara
  * 
  */
+@NamedQueries({
+  	@NamedQuery(name="MPRules.getMPRulesComboListByRules" , 
+  	                      query="SELECT mp FROM MPRules mp WHERE mp.deleted = 0 ORDER BY id, mpName, description ")	                      
+})
+
 
 @Entity
 @Table(name = "hg_meal_penalty")
@@ -23,6 +30,9 @@ public class MPRules implements Serializable {
 
 	private static final long serialVersionUID = -4350255799729862323L;
 
+	public static final String GET_MP_RULES_COMBO_LIST_BY_RULES = "MPRules.getMPRulesComboListByRules";
+	
+	
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
 	@Column(name = "idMeal_penalty")
