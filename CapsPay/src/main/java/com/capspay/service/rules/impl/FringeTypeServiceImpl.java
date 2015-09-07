@@ -79,14 +79,14 @@ public class FringeTypeServiceImpl implements FringeTypeService {
 	@Override
 	public List<FringeTypeComboDto> getFringeTypeComboList() {
 		logger.info("FringeTypeServiceImpl -> getFringeTypeComboList");
-		List<Object[]> fringeTypeArray = this.fringeTypeDao
+		List<FringeType> fringeTypeArray = this.fringeTypeDao
 				.getFringeTypeComboList();
 		List<FringeTypeComboDto> fringeTypeComboDtoList = new ArrayList<FringeTypeComboDto>();
-		for (Object[] fringeType : fringeTypeArray) {
+		for (FringeType fringeType : fringeTypeArray) {
 			FringeTypeComboDto fringeTypeComboDto = new FringeTypeComboDto();
-			fringeTypeComboDto.setId((Long) fringeType[0]);
-			fringeTypeComboDto.setFringeType((String) fringeType[1]);
-			fringeTypeComboDto.setFringeSubType((String) fringeType[2]);
+			fringeTypeComboDto.setId(fringeType.getId());
+			fringeTypeComboDto.setFringeType(fringeType.getFringeType());
+			fringeTypeComboDto.setFringeSubType(fringeType.getFringeSubType());
 			fringeTypeComboDtoList.add(fringeTypeComboDto);
 		}
 		return fringeTypeComboDtoList;

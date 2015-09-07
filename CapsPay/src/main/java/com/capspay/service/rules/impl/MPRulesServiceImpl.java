@@ -12,6 +12,7 @@ import org.springframework.stereotype.Service;
 
 import com.capspay.dao.rules.MPRulesDao;
 import com.capspay.dto.combo.MPRulesComboDto;
+import com.capspay.model.rules.MPRules;
 import com.capspay.service.rules.MPRulesService;
 
 /**
@@ -38,13 +39,13 @@ public class MPRulesServiceImpl implements MPRulesService {
 	@Override
 	public List<MPRulesComboDto> getMPRulesComboList() {
 		logger.info("MPRulesServiceImpl -> getMPRulesComboList");
-		List<Object[]> mpRulesArray = this.mpRulesDao.getMPRulesComboList();
+		List<MPRules> mpRulesArray = this.mpRulesDao.getMPRulesComboList();
 		List<MPRulesComboDto> mpRulesComboDtoList = new ArrayList<MPRulesComboDto>();
-		for (Object[] mpRules : mpRulesArray) {
+		for (MPRules mpRules : mpRulesArray) {
 			MPRulesComboDto mpRulesComboDto = new MPRulesComboDto();
-			mpRulesComboDto.setId((Long) mpRules[0]);
-			mpRulesComboDto.setMpName((String) mpRules[1]);
-			mpRulesComboDto.setDescription((String) mpRules[2]);
+			mpRulesComboDto.setId(mpRules.getId());
+			mpRulesComboDto.setMpName(mpRules.getMpName());
+			mpRulesComboDto.setDescription(mpRules.getDescription());
 			mpRulesComboDtoList.add(mpRulesComboDto);
 		}
 		return mpRulesComboDtoList;

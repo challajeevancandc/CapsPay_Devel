@@ -12,6 +12,7 @@ import org.springframework.stereotype.Service;
 
 import com.capspay.dao.rules.RestViolationRulesDao;
 import com.capspay.dto.combo.RestViolationRulesComboDto;
+import com.capspay.model.rules.RestViolationRules;
 import com.capspay.service.rules.RestViolationRulesService;
 
 /**
@@ -39,16 +40,14 @@ public class RestViolationRulesServiceImpl implements RestViolationRulesService 
 	@Override
 	public List<RestViolationRulesComboDto> getRestViolationRulesComboList() {
 		logger.info("RestViolationRulesServiceImpl -> getRestViolationRulesComboList");
-		List<Object[]> restViolationRulesArray = this.restViolationRulesDao
+		List<RestViolationRules> restViolationRulesArray = this.restViolationRulesDao
 				.getRestViolationRulesComboList();
 		List<RestViolationRulesComboDto> restViolationRulesComboDtoList = new ArrayList<RestViolationRulesComboDto>();
-		for (Object[] restViolationRules : restViolationRulesArray) {
+		for (RestViolationRules restViolationRules : restViolationRulesArray) {
 			RestViolationRulesComboDto restViolationRulesComboDto = new RestViolationRulesComboDto();
-			restViolationRulesComboDto.setId((Long) restViolationRules[0]);
-			restViolationRulesComboDto
-					.setRuleName((String) restViolationRules[1]);
-			restViolationRulesComboDto
-					.setDescription((String) restViolationRules[2]);
+			restViolationRulesComboDto.setId(restViolationRules.getId());
+			restViolationRulesComboDto.setRuleName(restViolationRules.getRuleName());
+			restViolationRulesComboDto.setDescription(restViolationRules.getDescription());
 			restViolationRulesComboDtoList.add(restViolationRulesComboDto);
 		}
 		return restViolationRulesComboDtoList;

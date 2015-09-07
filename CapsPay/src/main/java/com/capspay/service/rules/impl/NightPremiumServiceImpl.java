@@ -74,14 +74,14 @@ public class NightPremiumServiceImpl implements NightPremiumService {
 	@Override
 	public List<NightPremiumComboDto> getNightPremiumComboList() {
 		logger.info("NightPremiumServiceImpl -> getNightPremiumComboList");
-		List<Object[]> nightPremiumArray = this.nightPremiumDao
+		List<NightPremium> nightPremiumArray = this.nightPremiumDao
 				.getNightPremiumComboList();
 		List<NightPremiumComboDto> nightPremiumComboDtoList = new ArrayList<NightPremiumComboDto>();
-		for (Object[] nightPremium : nightPremiumArray) {
+		for (NightPremium nightPremium : nightPremiumArray) {
 			NightPremiumComboDto nightPremiumComboDto = new NightPremiumComboDto();
-			nightPremiumComboDto.setId((Long) nightPremium[0]);
-			nightPremiumComboDto.setNpName((String) nightPremium[1]);
-			nightPremiumComboDto.setDescription((String) nightPremium[2]);
+			nightPremiumComboDto.setId(nightPremium.getId());
+			nightPremiumComboDto.setNpName(nightPremium.getNpName());
+			nightPremiumComboDto.setDescription(nightPremium.getDescription());
 			nightPremiumComboDtoList.add(nightPremiumComboDto);
 		}
 		return nightPremiumComboDtoList;

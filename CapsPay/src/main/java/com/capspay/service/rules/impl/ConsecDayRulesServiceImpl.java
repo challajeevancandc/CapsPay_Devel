@@ -12,6 +12,7 @@ import org.springframework.stereotype.Service;
 
 import com.capspay.dao.rules.ConsecDayRulesDao;
 import com.capspay.dto.combo.ConsecDayRulesComboDto;
+import com.capspay.model.rules.ConsecDayRules;
 import com.capspay.service.rules.ConsecDayRulesService;
 
 /**
@@ -39,16 +40,16 @@ public class ConsecDayRulesServiceImpl implements ConsecDayRulesService {
 	@Override
 	public List<ConsecDayRulesComboDto> getConsecDayRulesComboList() {
 		logger.info("ConsecDayRulesServiceImpl -> getConsecDayRulesComboList");
-		List<Object[]> consecDayRulesArray = this.consecDayRulesDao
+		List<ConsecDayRules> consecDayRulesArray = this.consecDayRulesDao
 				.getConsecDayRulesComboList();
 		List<ConsecDayRulesComboDto> consecDayRulesComboDtoList = new ArrayList<ConsecDayRulesComboDto>();
-		for (Object[] consecDayRules : consecDayRulesArray) {
+		for (ConsecDayRules consecDayRules : consecDayRulesArray) {
 			ConsecDayRulesComboDto consecDayRulesComboDto = new ConsecDayRulesComboDto();
-			consecDayRulesComboDto.setId((Long) consecDayRules[0]);
-			consecDayRulesComboDto.setRuleName((String) consecDayRules[1]);
-			consecDayRulesComboDto.setDescription((String) consecDayRules[2]);
+			consecDayRulesComboDto.setId(consecDayRules.getId());
+			consecDayRulesComboDto.setRuleName(consecDayRules.getRuleName());
+			consecDayRulesComboDto.setDescription(consecDayRules.getDescription());
 			consecDayRulesComboDto
-					.setAny2IdleDaysBreakWk((Integer) consecDayRules[3]);
+					.setAny2IdleDaysBreakWk(consecDayRules.getAny2IdleDaysBreakWk());
 			consecDayRulesComboDtoList.add(consecDayRulesComboDto);
 		}
 		return consecDayRulesComboDtoList;
