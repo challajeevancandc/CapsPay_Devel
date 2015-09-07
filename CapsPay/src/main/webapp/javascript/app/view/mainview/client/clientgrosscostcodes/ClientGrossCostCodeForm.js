@@ -9,7 +9,7 @@ Ext.define('CapsPay.view.mainview.client.clientgrosscostcodes.ClientGrossCostCod
 			extend : 'CapsPay.view.common.CustomForm',
 			requires : [ 'CapsPay.view.common.CustomForm' ],
 			xtype : 'mainclient-clientgrosscostcodeform',
-			bodyPadding : '20 10 20 10',
+			bodyPadding : '5 10 5 10',
 			autoScroll : true,
 			layout : {
 				type : 'anchor',
@@ -17,7 +17,7 @@ Ext.define('CapsPay.view.mainview.client.clientgrosscostcodes.ClientGrossCostCod
 				pack : 'start'
 			},
 			defaults : {
-				labelWidth : 120,
+				labelWidth : 100,
 				anchor : '100%'
 //				maxWidth : 700
 			},
@@ -45,7 +45,7 @@ Ext.define('CapsPay.view.mainview.client.clientgrosscostcodes.ClientGrossCostCod
 				listConfig : {
 					minWidth : 300
 				},
-				maxWidth : 400,
+				maxWidth : 350,
 				allowBlank : false,
 				forceSelection : true,
 				valueField : 'htgPayCode',
@@ -57,7 +57,7 @@ Ext.define('CapsPay.view.mainview.client.clientgrosscostcodes.ClientGrossCostCod
 				fieldLabel : 'Multiplier',
 				maxLength : 5,
 				allowBlank : false,
-				maxWidth : 250,
+				maxWidth : 150,
 				name : 'mult'
 			}, {
 				xtype : 'combo',
@@ -66,10 +66,8 @@ Ext.define('CapsPay.view.mainview.client.clientgrosscostcodes.ClientGrossCostCod
 				bind : {
 					store : '{dayNumberList}'
 				},
-				listConfig : {
-					minWidth : 300
-				},
-				maxWidth : 400,
+				
+				maxWidth : 250,
 				allowBlank : false,
 				forceSelection : true,
 				valueField : 'id',
@@ -83,10 +81,7 @@ Ext.define('CapsPay.view.mainview.client.clientgrosscostcodes.ClientGrossCostCod
 				bind : {
 					store : '{dayOfWeekList}'
 				},
-				listConfig : {
-					minWidth : 300
-				},
-				maxWidth : 400,
+				maxWidth : 250,
 				valueField : 'dayOfWeek',
 				displayField : 'dayOfWeek',
 				queryMode : 'local',
@@ -101,7 +96,7 @@ Ext.define('CapsPay.view.mainview.client.clientgrosscostcodes.ClientGrossCostCod
 				listConfig : {
 					minWidth : 300
 				},
-				maxWidth : 400,
+				maxWidth : 350,
 				allowBlank : false,
 				forceSelection : true,
 				valueField : 'id',
@@ -115,10 +110,8 @@ Ext.define('CapsPay.view.mainview.client.clientgrosscostcodes.ClientGrossCostCod
 				bind : {
 					store : '{unionLocalListBasedUponContract}'
 				},
-				listConfig : {
-					minWidth : 300
-				},
-				maxWidth : 400,
+				
+				maxWidth : 250,
 				allowBlank : false,
 				forceSelection : true,
 				valueField : 'unionId',
@@ -132,10 +125,8 @@ Ext.define('CapsPay.view.mainview.client.clientgrosscostcodes.ClientGrossCostCod
 				bind : {
 					store : '{scheduleListBasedUponUnion}'
 				},
-				listConfig : {
-					minWidth : 300
-				},
-				maxWidth : 400,
+				
+				maxWidth : 250,
 				allowBlank : false,
 				forceSelection : true,
 				valueField : 'scheduleId',
@@ -149,10 +140,8 @@ Ext.define('CapsPay.view.mainview.client.clientgrosscostcodes.ClientGrossCostCod
 				bind : {
 					store : '{occCodeListBasedUponSchedule}'
 				},
-				listConfig : {
-					minWidth : 300
-				},
-				maxWidth : 400,
+				
+				maxWidth : 250,
 				allowBlank : false,
 				forceSelection : true,
 				valueField : 'occCode',
@@ -254,23 +243,17 @@ Ext.define('CapsPay.view.mainview.client.clientgrosscostcodes.ClientGrossCostCod
 					xtype : 'displayfield',
 					fieldLabel : 'Last updated By'
 				}, {
-					xtype : 'tbspacer',
-					width : 5
-				}, {
 					xtype : 'displayfield',
 					name : 'updateUser'
 				}, {
-					xtype : 'tbspacer',
-					width : 50
-				}, {
-					xtype : 'label',
-					text : ' @ '
-				}, {
-					xtype : 'tbspacer',
-					width : 5
+					xtype : 'displayfield',
+					labelSeparator : '',
+					margin : '0 0 0 10',
+					labelWidth : 15,
+					fieldLabel : ' @ '
 				}, {
 					xtype : 'displayfield',
-					fieldLabel : '',
+					margin : '0 0 0 10',
 					name : 'updateDatetime'
 				} ]
 			} ]

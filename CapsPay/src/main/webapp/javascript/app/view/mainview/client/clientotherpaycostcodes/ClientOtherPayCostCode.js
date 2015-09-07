@@ -35,6 +35,7 @@ Ext.define('CapsPay.view.mainview.client.clientotherpaycostcodes.ClientOtherPayC
 								selectOnFocus : true, 
 							  fieldLabel : 'Contract Name', 
 							  cls : 'tbLblCls',
+							  labelSeparator : '',
 							  valueField : 'id',
 							  displayField : 'contractName', 
 							  emptyText : 'Select Contract...', 
@@ -51,7 +52,7 @@ Ext.define('CapsPay.view.mainview.client.clientotherpaycostcodes.ClientOtherPayC
 								 listeners : { 
 									 select : 'onContractSelect'
 								}
-						   },'-' ],
+						   } ],
 						columns : [ {
 							xtype : 'rownumberer'
 						}, {

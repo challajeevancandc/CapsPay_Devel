@@ -28,8 +28,11 @@ Ext.define('CapsPay.view.mainview.client.clients.Client', {
 	items : [ {
 		region : 'center',
 		xtype : 'customgrid',
+		// this model name property is used to add column level filter based
+		// upon model data type
+		modelName : 'CapsPay.model.client.Clients',
 	    enablePaging:{storeName : '{clientList}'},
-		reference : 'clientGrid',
+		reference : 'clientsGrid',
 		columns : [ {
 			xtype : 'rownumberer'
 		}, {
@@ -37,11 +40,6 @@ Ext.define('CapsPay.view.mainview.client.clients.Client', {
 			minWidth:100,
 			hidden:true,
 			dataIndex : 'idClient'
-		}, {
-			text : 'Client Name',
-			minWidth:200,
-			flex : 1,
-			dataIndex : 'clientDescription'
 		}, {
 			text : 'Client Name',
 			minWidth:200,
@@ -352,15 +350,16 @@ Ext.define('CapsPay.view.mainview.client.clients.Client', {
 		},
 		flex : 1
 	}, {
-		xtype : 'mainclient-clientform',
+		xtype : 'client-clientsform',
 		region : 'south',
 		url : '',
-		flex : 1,
+		flex : 3,
+		maxHeight : 500,
 		split : true,
 		collapsible : true,
 		hideCollapseTool : true,
 		header : false,
-		reference : 'clientForm'
+		reference : 'clientsForm'
 	}
 
 	]
