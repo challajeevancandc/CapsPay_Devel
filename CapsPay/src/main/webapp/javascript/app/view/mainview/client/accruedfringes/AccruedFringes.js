@@ -24,25 +24,18 @@ Ext.define('CapsPay.view.mainview.client.accruedfringes.AccruedFringes', {
 		align : 'stretch',
 		pack : 'start'
 	},
-	items : [ {
-		xtype : 'customgrid',
-		region : 'center',
-		reference : 'accruedFringesGrid',
-		enablePaging : {
-			storeName : '{accruedFringesList}',
-			buttons : [ {
-				xtype : 'button',
-				text : 'Report',
-				iconCls : '',
-				handler : 'onReportBtnClick'
-			}, {
-				xtype : 'tbseparator'
-			} ]
+	items : [{
+		region : 'north',
+		xtype : 'container',
+		margin : '5 5 5 5',
+		layout : {
+			type : 'hbox'
 		},
-		tbar : [ {
+		items : [ {
 			xtype : 'combo',
 			selectOnFocus : true,
 			fieldLabel : 'Fringe Type',
+			cls : 'tbLblCls',
 			labelWidth : 80,
 			emptyText : 'Select Fringe Type...',
 			reference : 'gridFringeTypeCmb',
@@ -50,6 +43,9 @@ Ext.define('CapsPay.view.mainview.client.accruedfringes.AccruedFringes', {
 			displayField : 'fringeTypes',
 			queryMode : 'local',
 			forceSelection : true,
+			width : '30%',
+			maxWidth : 250,
+			labelSeparator : '',
 			// listConfig : {
 			// minWidth : 350
 			// },
@@ -63,15 +59,40 @@ Ext.define('CapsPay.view.mainview.client.accruedfringes.AccruedFringes', {
 		}, {
 			xtype : 'checkbox',
 			fieldLabel : 'Show all Clients',
+			cls : 'tbLblCls',
+			width : '20%',
+			maxWidth : 130,
+			labelSeparator : '',
+			margin : '0 0 0 10',
 			inputValue : 1,
 			uncheckedValue : 0
 		}, {
 			xtype : 'checkbox',
 			fieldLabel : 'Show Pending',
+			cls : 'tbLblCls',
+			width : '20%',
+			maxWidth : 130,
+			labelSeparator : '',
+			margin : '0 0 0 10',
 			inputValue : 1,
 			uncheckedValue : 0
-		}, '-' ],
-
+		}]
+	}, {
+		xtype : 'customgrid',
+		titleText : 'Projects with Unpaid Accrued Fringes',
+		region : 'center',
+		reference : 'accruedFringesGrid',
+		enablePaging : {
+			storeName : '{accruedFringesList}',
+			buttons : [ {
+				xtype : 'button',
+				text : 'Report',
+				iconCls : '',
+				handler : 'onReportBtnClick'
+			}, {
+				xtype : 'tbseparator'
+			} ]
+		},
 		columns : [ {
 			xtype : 'rownumberer',
 			minWidth : 40
@@ -122,19 +143,8 @@ Ext.define('CapsPay.view.mainview.client.accruedfringes.AccruedFringes', {
 		bind : {
 			store : '{accruedFringesList}'
 		},
-		flex : 1,
+		//flex : 1,
 		split : true
-	},
-	// {
-	// xtype : 'client-accruedfringesform',
-	// url : '',
-	// region : 'south',
-	// flex : 1,
-	// split : true,
-	// collapsible : true,
-	// hideCollapseTool : true,
-	// header : false,
-	// reference : 'accruedFringesForm'
-	// }
+	}
 	]
 });

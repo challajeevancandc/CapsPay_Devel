@@ -30,15 +30,7 @@ Ext.define('CapsPay.view.mainview.client.clientemployees.ClientEmployees', {
 		region : 'center',
 		reference : 'clientEmployeesGrid',
 		enablePaging : {
-			storeName : '{clientEmployeesList}',
-			buttons : [ {
-				xtype : 'button',
-				text : 'EOR-Emp',
-				iconCls : '',
-				handler : 'onEOREmpBtnClick'
-			}, {
-				xtype : 'tbseparator'
-			} ]
+			storeName : '{clientEmployeesList}'
 		},
 
 		columns : [ {
@@ -86,6 +78,7 @@ Ext.define('CapsPay.view.mainview.client.clientemployees.ClientEmployees', {
 		}, {
 			text : 'Suta State',
 			dataIndex : 'sutaState',
+			flex : 1,
 			minWidth : 150
 		}, {
 			text : 'W-comp Type',
@@ -112,6 +105,7 @@ Ext.define('CapsPay.view.mainview.client.clientemployees.ClientEmployees', {
 		collapsible : true,
 		hideCollapseTool : true,
 		header : false,
+		isEOREmpBtn : true,
 		reference : 'clientEmployeesForm'
 	} ]
 });
