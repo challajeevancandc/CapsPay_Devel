@@ -5,6 +5,9 @@ import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.List;
 
+import javax.persistence.EntityManager;
+import javax.persistence.PersistenceContext;
+
 import org.hibernate.Session;
 import org.hibernate.SessionFactory;
 import org.hibernate.criterion.Order;
@@ -29,16 +32,14 @@ public class HireLocationDaoImpl implements HireLocationDao {
 	private static final Logger logger = LoggerFactory
 			.getLogger(HireLocationDaoImpl.class);
 
-	@Autowired
-	private SessionFactory sessionFactory;
+	@PersistenceContext
+	private EntityManager entityManager;
 
 	@Override
 	@SuppressWarnings("unchecked")
 	public List<HireLocation> getAllHireLocationsDetails() {
 		logger.info("HireLocationDaoImpl -> getAllHireLocationsDetails");
-		return (List<HireLocation>) this.sessionFactory.getCurrentSession()
-				.createCriteria(HireLocation.class)
-				.add(Restrictions.ne("deleted", 1)).list();
+		return (List<HireLocation>) entityManager.createNamedQuery(HireLocation.GET_HIRE_LOCATION_DETAILS_LIST);
 	}
 
 	/**
@@ -47,7 +48,7 @@ public class HireLocationDaoImpl implements HireLocationDao {
 	@Override
 	public HireLocation saveOrUpdateHireLocation(HireLocation hireLocation) {
 
-		Serializable idHireLocation = null;
+		/*Serializable idHireLocation = null;
 		logger.info("HireLocationDaoImpl -> saveOrUpdateHireLocation");
 		Session session = this.sessionFactory.getCurrentSession();
 		try {
@@ -66,7 +67,8 @@ public class HireLocationDaoImpl implements HireLocationDao {
 		}
 		Object obj = session.get(HireLocation.class, idHireLocation);
 		HireLocation hireLocationObj = (HireLocation) obj;
-		return hireLocationObj;
+		return hireLocationObj;*/
+		return null;
 	}
 
 	/**
@@ -77,10 +79,12 @@ public class HireLocationDaoImpl implements HireLocationDao {
 
 	@Override
 	@SuppressWarnings("unchecked")
-	public List<Object[]> getHireLocationComboList(String filterParam) {
-		ArrayList<Object[]> hireLocationArray = new ArrayList<Object[]>();
+	public List<HireLocation> getHireLocationComboList(String filterParam) {
+		List<HireLocation> hireLocationArray = new ArrayList<HireLocation>();
 		logger.info("HireLocationDaoImpl -> getHireLocationComboList");
 		try {
+			return (List<HireLocation>) entityManager.createNamedQuery(HireLocation.GET_HIRE_LOCATION_COMBO_LIST);
+			/*
 			List<Object[]> hireLocationList = this.sessionFactory
 					.getCurrentSession()
 					.createCriteria(HireLocation.class)
@@ -99,14 +103,11 @@ public class HireLocationDaoImpl implements HireLocationDao {
 			while (it.hasNext()) {
 				Object[] hireLocationObj = (Object[]) it.next();
 				hireLocationArray.add(hireLocationObj);
-			}
+			}*/
 		} catch (Exception e) {
 			e.printStackTrace();
 		}
 		return hireLocationArray;
 	}
 
-	public void setSessionFactory(SessionFactory sessionFactory) {
-		this.sessionFactory = sessionFactory;
-	}
 }

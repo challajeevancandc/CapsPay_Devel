@@ -5,6 +5,9 @@ import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.List;
 
+import javax.persistence.EntityManager;
+import javax.persistence.PersistenceContext;
+
 import org.hibernate.Session;
 import org.hibernate.SessionFactory;
 import org.hibernate.criterion.Order;
@@ -17,6 +20,7 @@ import org.springframework.stereotype.Repository;
 
 import com.capspay.dao.system.HolidayDefinitionDao;
 import com.capspay.model.system.HolidayDefinition;
+import com.capspay.model.system.Lookup;
 
 /**
  * DB layer for the su_holiday_def
@@ -29,16 +33,14 @@ public class HolidayDefinitionDaoImpl implements HolidayDefinitionDao {
 
 	private static final Logger logger = LoggerFactory
 			.getLogger(HolidayDefinitionDaoImpl.class);
-	@Autowired
-	private SessionFactory sessionFactory;
+	@PersistenceContext
+	private EntityManager entityManager;
 
 	@Override
 	@SuppressWarnings("unchecked")
 	public List<HolidayDefinition> getAllHolidayDetails() {
 		logger.info("HolidayDefinitionDaoImpl -> getAllHolidayDetails");
-		return (List<HolidayDefinition>) this.sessionFactory
-				.getCurrentSession().createCriteria(HolidayDefinition.class)
-				.add(Restrictions.eq("deleted", 0)).list();
+		return (List<HolidayDefinition>) entityManager.createNamedQuery(HolidayDefinition.GET_HOLIDAY_LIST_BY_EOR);
 	}
 
 	/**
@@ -49,7 +51,7 @@ public class HolidayDefinitionDaoImpl implements HolidayDefinitionDao {
 			HolidayDefinition holidayDefinition) {
 		logger.info("HolidayDefinitionDaoImpl -> addHolidayDefinition");
 
-		Serializable idHolidayDefinition = null;
+		/*Serializable idHolidayDefinition = null;
 		Session session = this.sessionFactory.getCurrentSession();
 		try {
 			// To update/delete holiday definition if holiday definition id is
@@ -67,7 +69,8 @@ public class HolidayDefinitionDaoImpl implements HolidayDefinitionDao {
 		}
 		Object obj = session.get(HolidayDefinition.class, idHolidayDefinition);
 		HolidayDefinition holidayDefinitionObj = (HolidayDefinition) obj;
-		return holidayDefinitionObj;
+		return holidayDefinitionObj;*/
+		return null;
 	}
 
 	/**
@@ -78,11 +81,12 @@ public class HolidayDefinitionDaoImpl implements HolidayDefinitionDao {
 
 	@Override
 	@SuppressWarnings("unchecked")
-	public List<Object[]> getHolidayDefinitionComboList(String filterParam) {
-		ArrayList<Object[]> holidayArray = new ArrayList<Object[]>();
+	public List<HolidayDefinition> getHolidayDefinitionComboList(String filterParam) {
+		List<HolidayDefinition> holidayArray = new ArrayList<HolidayDefinition>();
 		logger.info("HolidayDefinitionDaoImpl -> getHolidayDefinitionComboList");
 		try {
-			List<Object[]> holidayList = this.sessionFactory
+			return (List<HolidayDefinition>) entityManager.createNamedQuery(HolidayDefinition.GET_HOLIDAY_COMBO_LIST);
+			/*List<Object[]> holidayList = this.sessionFactory
 					.getCurrentSession()
 					.createCriteria(HolidayDefinition.class)
 					.setProjection(
@@ -97,15 +101,11 @@ public class HolidayDefinitionDaoImpl implements HolidayDefinitionDao {
 			while (it.hasNext()) {
 				Object[] holidayObj = (Object[]) it.next();
 				holidayArray.add(holidayObj);
-			}
+			}*/
 		} catch (Exception e) {
 			e.printStackTrace();
 		}
 		return holidayArray;
-	}
-
-	public void setSessionFactory(SessionFactory sessionFactory) {
-		this.sessionFactory = sessionFactory;
 	}
 
 }

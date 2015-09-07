@@ -5,6 +5,9 @@ import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.List;
 
+import javax.persistence.EntityManager;
+import javax.persistence.PersistenceContext;
+
 import org.hibernate.Session;
 import org.hibernate.SessionFactory;
 import org.hibernate.criterion.Order;
@@ -16,35 +19,38 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Repository;
 
 import com.capspay.dao.system.LookupDao;
+import com.capspay.model.eor.BillingSui;
 import com.capspay.model.system.Lookup;
 
 /**
  * DB layer for the su_lookup table
  * 
- * @author bpatil
+ * @author apuppala
  * 
  */
 @Repository
 public class LookupDaoImpl implements LookupDao {
 	private static final Logger logger = LoggerFactory
 			.getLogger(LookupDaoImpl.class);
-	@Autowired
-	private SessionFactory sessionFactory;
+	
+	@PersistenceContext
+	private EntityManager entityManager;
 
 	@Override
 	@SuppressWarnings("unchecked")
 	public List<Lookup> getAllLookupDetails() {
 		logger.info("LookupDaoImpl -> getAllLookupDetails");
-		return (List<Lookup>) this.sessionFactory.getCurrentSession()
+		return (List<Lookup>) entityManager.createNamedQuery(Lookup.GET_LOOK_UP_LIST_BY_EOR);
+		/*return (List<Lookup>) this.sessionFactory.getCurrentSession()
 				.createCriteria(Lookup.class)
-				.add(Restrictions.ne("deleted", 1)).list();
+				.add(Restrictions.ne("deleted", 1)).list();*/
 	}
 
 	/**
 	 * saving or update lookup data to database .
 	 */
 	@Override
-	public Lookup addLookupForm(Lookup lookup) {
+	public Lookup addLookupForm(Lookup lookup) {/*
 		Serializable idLookup = null;
 		logger.info("LookupDaoImpl -> addLookupForm");
 		Session session = this.sessionFactory.getCurrentSession();
@@ -62,8 +68,8 @@ public class LookupDaoImpl implements LookupDao {
 			e.printStackTrace();
 		}
 		Object obj = session.get(Lookup.class, idLookup);
-		Lookup lookupObj = (Lookup) obj;
-		return lookupObj;
+		Lookup lookupObj = (Lookup) obj;*/
+		return null;
 	}
 
 	/**
@@ -75,36 +81,15 @@ public class LookupDaoImpl implements LookupDao {
 
 	@Override
 	@SuppressWarnings("unchecked")
-	public List<Object[]> getLookupComboList(String filterParam) {
-		ArrayList<Object[]> lookupArray = new ArrayList<Object[]>();
+	public List<Lookup> getLookupComboList(String filterParam) {
+		List<Lookup> lookupArray = new ArrayList<Lookup>();
 		logger.info("LookupDaoImpl -> getLookupComboList");
 		try {
-			List<Object[]> lookupList = this.sessionFactory
-					.getCurrentSession()
-					.createCriteria(Lookup.class)
-					.setProjection(
-							Projections.projectionList()
-									.add(Projections.property("id"))
-									.add(Projections.property("lookupName"))
-									.add(Projections.property("value"))
-									.add(Projections.property("description")))
-					.add(Restrictions.ne("deleted", 1))
-					.add(Restrictions.eq("lookupName", filterParam))
-					.addOrder(Order.asc("lookupName"))
-					.addOrder(Order.asc("value")).list();
-			Iterator<Object[]> it = lookupList.iterator();
-			while (it.hasNext()) {
-				Object[] lookupObj = (Object[]) it.next();
-				lookupArray.add(lookupObj);
-			}
+			return (List<Lookup>) entityManager.createNamedQuery(Lookup.GET_LOOK_UP_COMBO_LIST_BY_EOR);
 		} catch (Exception e) {
 			e.printStackTrace();
 		}
 		return lookupArray;
-	}
-
-	public void setSessionFactory(SessionFactory sessionFactory) {
-		this.sessionFactory = sessionFactory;
 	}
 
 }
