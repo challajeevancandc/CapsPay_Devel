@@ -74,14 +74,14 @@ public class FringeRuleServiceImpl implements FringeRuleService {
 	@Override
 	public List<FringeRuleComboDto> getFringeRuleComboList() {
 		logger.info("FringeRuleServiceImpl -> getFringeRuleComboList");
-		List<Object[]> fringeRuleArray = this.fringeRuleDao
+		List<FringeRule> fringeRuleArray = this.fringeRuleDao
 				.getFringeRuleComboList();
 		List<FringeRuleComboDto> fringeRuleComboDtoList = new ArrayList<FringeRuleComboDto>();
-		for (Object[] fringeRule : fringeRuleArray) {
+		for (FringeRule fringeRule : fringeRuleArray) {
 			FringeRuleComboDto fringeRuleComboDto = new FringeRuleComboDto();
-			fringeRuleComboDto.setId((Long) fringeRule[0]);
-			fringeRuleComboDto.setFringeCode((String) fringeRule[1]);
-			fringeRuleComboDto.setFringeDescription((String) fringeRule[2]);
+			fringeRuleComboDto.setId(fringeRule.getId());
+			fringeRuleComboDto.setFringeCode(fringeRule.getFringeCode());
+			fringeRuleComboDto.setFringeDescription(fringeRule.getFringeDescription());
 			fringeRuleComboDtoList.add(fringeRuleComboDto);
 		}
 		return fringeRuleComboDtoList;

@@ -12,6 +12,7 @@ import org.springframework.stereotype.Service;
 
 import com.capspay.dao.rules.ConsecDayPayBandDao;
 import com.capspay.dto.combo.ConsecDayPayBandComboDto;
+import com.capspay.model.rules.ConsecDayPayBand;
 import com.capspay.service.rules.ConsecDayPayBandService;
 
 /**
@@ -39,16 +40,14 @@ public class ConsecDayPayBandServiceImpl implements ConsecDayPayBandService {
 	@Override
 	public List<ConsecDayPayBandComboDto> getConsecDayPayBandComboList() {
 		logger.info("ConsecDayPayBandServiceImpl -> getConsecDayPayBandComboList");
-		List<Object[]> consecDayPayBandArray = this.consecDayPayBandDao
+		List<ConsecDayPayBand> consecDayPayBandArray = this.consecDayPayBandDao
 				.getConsecDayPayBandComboList();
 		List<ConsecDayPayBandComboDto> consecDayPayBandComboDtoList = new ArrayList<ConsecDayPayBandComboDto>();
-		for (Object[] consecDayPayBand : consecDayPayBandArray) {
+		for (ConsecDayPayBand consecDayPayBand : consecDayPayBandArray) {
 			ConsecDayPayBandComboDto consecDayPayBandComboDto = new ConsecDayPayBandComboDto();
-			consecDayPayBandComboDto.setId((Long) consecDayPayBand[0]);
-			consecDayPayBandComboDto
-					.setPayBandName((String) consecDayPayBand[1]);
-			consecDayPayBandComboDto
-					.setDescription((String) consecDayPayBand[2]);
+			consecDayPayBandComboDto.setId(consecDayPayBand.getId());
+			consecDayPayBandComboDto.setPayBandName(consecDayPayBand.getPayBandName());
+			consecDayPayBandComboDto.setDescription(consecDayPayBand.getDescription());
 			consecDayPayBandComboDtoList.add(consecDayPayBandComboDto);
 		}
 		return consecDayPayBandComboDtoList;

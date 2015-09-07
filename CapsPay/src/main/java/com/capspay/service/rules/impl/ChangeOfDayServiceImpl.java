@@ -12,6 +12,7 @@ import org.springframework.stereotype.Service;
 
 import com.capspay.dao.rules.ChangeOfDayDao;
 import com.capspay.dto.combo.ChangeOfDayComboDto;
+import com.capspay.model.rules.ChangeOfDay;
 import com.capspay.service.rules.ChangeOfDayService;
 
 /**
@@ -39,14 +40,14 @@ public class ChangeOfDayServiceImpl implements ChangeOfDayService {
 	@Override
 	public List<ChangeOfDayComboDto> getChangeOfDayComboList() {
 		logger.info("ChangeOfDayServiceImpl -> getChangeOfDayComboList");
-		List<Object[]> changeOfDayArray = this.changeOfDayDao
+		List<ChangeOfDay> changeOfDayArray = this.changeOfDayDao
 				.getChangeOfDayComboList();
 		List<ChangeOfDayComboDto> changeOfDayComboDtoList = new ArrayList<ChangeOfDayComboDto>();
-		for (Object[] changeOfDay : changeOfDayArray) {
+		for (ChangeOfDay changeOfDay : changeOfDayArray) {
 			ChangeOfDayComboDto changeOfDayComboDto = new ChangeOfDayComboDto();
-			changeOfDayComboDto.setId((Long) changeOfDay[0]);
-			changeOfDayComboDto.setRuleName((String) changeOfDay[1]);
-			changeOfDayComboDto.setDescription((String) changeOfDay[2]);
+			changeOfDayComboDto.setId(changeOfDay.getId());
+			changeOfDayComboDto.setRuleName(changeOfDay.getRuleName());
+			changeOfDayComboDto.setDescription(changeOfDay.getDescription());
 			changeOfDayComboDtoList.add(changeOfDayComboDto);
 		}
 		return changeOfDayComboDtoList;

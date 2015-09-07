@@ -12,6 +12,7 @@ import org.springframework.stereotype.Service;
 
 import com.capspay.dao.rules.OTRulesDao;
 import com.capspay.dto.combo.OTRulesComboDto;
+import com.capspay.model.rules.OTRules;
 import com.capspay.service.rules.OTRulesService;
 
 /**
@@ -37,13 +38,13 @@ public class OTRulesServiceImpl implements OTRulesService {
 	@Override
 	public List<OTRulesComboDto> getOTRulesComboList() {
 		logger.info("OTRulesServiceImpl -> getOTRulesComboList");
-		List<Object[]> otRulesArray = this.otRulesDao.getOTRulesComboList();
+		List<OTRules> otRulesArray = this.otRulesDao.getOTRulesComboList();
 		List<OTRulesComboDto> otRulesComboDtoList = new ArrayList<OTRulesComboDto>();
-		for (Object[] otRules : otRulesArray) {
+		for (OTRules otRules : otRulesArray) {
 			OTRulesComboDto otRulesComboDto = new OTRulesComboDto();
-			otRulesComboDto.setId((Long) otRules[0]);
-			otRulesComboDto.setRuleName((String) otRules[1]);
-			otRulesComboDto.setDescription((String) otRules[2]);
+			otRulesComboDto.setId(otRules.getId());
+			otRulesComboDto.setRuleName(otRules.getRuleName());
+			otRulesComboDto.setDescription(otRules.getDescription());
 			otRulesComboDtoList.add(otRulesComboDto);
 		}
 		return otRulesComboDtoList;

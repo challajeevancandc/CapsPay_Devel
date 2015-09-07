@@ -12,6 +12,7 @@ import org.springframework.stereotype.Service;
 
 import com.capspay.dao.rules.OTLongDayRuleDao;
 import com.capspay.dto.combo.OTLongDayRuleComboDto;
+import com.capspay.model.rules.OTLongDayRule;
 import com.capspay.service.rules.OTLongDayRuleService;
 
 /**
@@ -39,14 +40,14 @@ public class OTLongDayRuleServiceImpl implements OTLongDayRuleService {
 	@Override
 	public List<OTLongDayRuleComboDto> getOTLongDayRuleComboList() {
 		logger.info("OTLongDayRuleServiceImpl -> getOTLongDayRuleComboList");
-		List<Object[]> otLongDayRuleArray = this.otLongDayRuleDao
+		List<OTLongDayRule> otLongDayRuleArray = this.otLongDayRuleDao
 				.getOTLongDayRuleComboList();
 		List<OTLongDayRuleComboDto> otLongDayRuleComboDtoList = new ArrayList<OTLongDayRuleComboDto>();
-		for (Object[] otLongDayRule : otLongDayRuleArray) {
+		for (OTLongDayRule otLongDayRule : otLongDayRuleArray) {
 			OTLongDayRuleComboDto otLongDayRuleComboDto = new OTLongDayRuleComboDto();
-			otLongDayRuleComboDto.setId((Long) otLongDayRule[0]);
-			otLongDayRuleComboDto.setLongDayName((String) otLongDayRule[1]);
-			otLongDayRuleComboDto.setDescription((String) otLongDayRule[2]);
+			otLongDayRuleComboDto.setId(otLongDayRule.getId());
+			otLongDayRuleComboDto.setLongDayName(otLongDayRule.getLongDayName());
+			otLongDayRuleComboDto.setDescription(otLongDayRule.getDescription());
 			otLongDayRuleComboDtoList.add(otLongDayRuleComboDto);
 		}
 		return otLongDayRuleComboDtoList;
