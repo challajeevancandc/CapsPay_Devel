@@ -144,11 +144,11 @@
 	vertical-align: bottom !important;
 }
 
-.titleTextCls {
-	font-size: 13px;
-	font-weight: bold;
-	font-family: helvetica, arial, verdana, sans-serif;
-	line-height: 16px;
+.labelCls {
+	font-size: 13px !important;
+	font-weight: bold !important;
+	font-family: helvetica, arial, verdana, sans-serif !important;
+	line-height: 16px !important;
 }
 
 .buttonVerticalAlign .x-panel-body-default .x-autocontainer-outerCt .x-autocontainer-innerCt
@@ -326,9 +326,33 @@ img.logoImg {
 
 /* End Scrollin text css*/
 
+/* check combo */ 
+.x-combo-checker {
+	background-position: 50% -2px;
+	 margin-left: 1px; 
+	/* // background-color: transparent;  */
+	 background-image: url("../../javascript/extjs-6.0/theme-classic/resources/images/menu/default-unchecked.gif"); 
+	 background-position: -1px -1px; 
+	 background-repeat: no-repeat; 
+	 height: 14px; 
+	 width: 14px; 
+	 display: inline-block; 
+	 } 
+.x-boundlist-selected .x-combo-checker { 
+	background:url("../../javascript/extjs-6.0/theme-classic/resources/images/menu/default-checked.gif"); 
+	}
 
-
-
+.x-boundlist-item img.chkCombo {
+	width : 16px;
+	height : 16px;
+    background: transparent url('../../javascript/extjs-6.0/theme-classic/resources/images/menu/default-unchecked.gif');
+}
+.x-boundlist-selected img.chkCombo{
+    /*background: transparent url('../../resources/images/checked.gif');*/
+    width : 16px;
+	height : 16px;
+    background:transparent url('../../resources/images/checked.gif');
+}
 
 .ux-lovcombo-icon {
 	width:16px;
