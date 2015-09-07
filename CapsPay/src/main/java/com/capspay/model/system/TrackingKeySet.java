@@ -8,6 +8,8 @@ import javax.persistence.Entity;
 import javax.persistence.GeneratedValue;
 import javax.persistence.GenerationType;
 import javax.persistence.Id;
+import javax.persistence.NamedQueries;
+import javax.persistence.NamedQuery;
 import javax.persistence.Table;
 
 /**
@@ -16,11 +18,19 @@ import javax.persistence.Table;
  * @author svangara
  * 
  */
+
+@NamedQueries({
+	@NamedQuery(name="TrackingKeySet.getTrackingKeySetList" , 
+	                      query="SELECT t FROM TrackingKeySet t WHERE t.deleted = 0 ORDER BY t.setName,t.tk1Name")
+})
+
 @Entity
 @Table(name = "su_tracking_key_set")
 public class TrackingKeySet implements Serializable {
 
 	private static final long serialVersionUID = -3573968378427817694L;
+	
+	public static final String GET_TRACKING_KEY_SET_LIST_BY_EOR = "TrackingKeySet.getTrackingKeySetList";
 
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)

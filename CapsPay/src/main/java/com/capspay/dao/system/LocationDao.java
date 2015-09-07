@@ -10,5 +10,5 @@ public interface LocationDao {
 
 	Location saveOrUpdateLocation(Location location);
 	
-	List<Object[]> getLocationComboList(String filterParam);
+	List<Location> getLocationComboList(String filterParam);
 }

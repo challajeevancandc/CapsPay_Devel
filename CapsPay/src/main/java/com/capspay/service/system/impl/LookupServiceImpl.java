@@ -64,15 +64,16 @@ public class LookupServiceImpl implements LookupService {
 	@Override
 	public List<LookupComboDto> getLookupComboList(String filterParam) {
 
-		List<Object[]> lookupList = lookupDao.getLookupComboList(filterParam);
+		List<Lookup> lookupList = lookupDao.getLookupComboList(filterParam);
 		logger.info("LookupServiceImpl -> getLookupComboList");
 		List<LookupComboDto> lookupComboDtoList = new ArrayList<LookupComboDto>();
-		for (Object[] lookup : lookupList) {
+		for (Lookup lookup : lookupList) {
 			LookupComboDto lookupComboDto = new LookupComboDto();
-			lookupComboDto.setId((Long) lookup[0]);
-			lookupComboDto.setLookupName((String) lookup[1]);
-			lookupComboDto.setValue((String) lookup[2]);
-			lookupComboDto.setDescription((String) lookup[3]);
+			
+			lookupComboDto.setId(lookup.getId());
+			lookupComboDto.setLookupName(lookup.getLookupName());
+			lookupComboDto.setValue(lookup.getValue());
+			lookupComboDto.setDescription(lookup.getDescription());
 			lookupComboDtoList.add(lookupComboDto);
 		}
 		return lookupComboDtoList;

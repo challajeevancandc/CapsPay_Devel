@@ -10,5 +10,5 @@ public interface HireLocationDao {
 
 	HireLocation saveOrUpdateHireLocation(HireLocation hireLocation);
 	
-	List<Object[]> getHireLocationComboList(String filterParam);
+	List<HireLocation> getHireLocationComboList(String filterParam);
 }

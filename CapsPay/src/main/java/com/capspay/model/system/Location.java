@@ -8,6 +8,8 @@ import javax.persistence.Entity;
 import javax.persistence.GeneratedValue;
 import javax.persistence.GenerationType;
 import javax.persistence.Id;
+import javax.persistence.NamedQueries;
+import javax.persistence.NamedQuery;
 import javax.persistence.Table;
 
 /**
@@ -16,10 +18,18 @@ import javax.persistence.Table;
  * @author svangara
  * 
  */
+
+@NamedQueries({
+		@NamedQuery(name = "Location.getAllLocationDetails", query = "SELECT l FROM Location l WHERE l.deleted = 0 ORDER BY l.locCode,l.locName,l.locState,l.locLocalTaxCode"),
+		@NamedQuery(name = "Location.getLocationComboList", query = "SELECT l.id,l.locCode,l.locName FROM Location l WHERE l.deleted = 0 AND ideor = 1 ORDER BY l.locCode, l.locName") })
+
 @Entity
 @Table(name = "su_location")
 public class Location implements Serializable {
 	private static final long serialVersionUID = 2055626922012384863L;
+	
+	public static final String GET_LOCATION_LIST_BY_EOR = "Location.getAllLocationDetails";
+	public static final String GET_LOCATION_COMBO_LIST_BY_EOR = "Location.getLocationComboList";
 
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
