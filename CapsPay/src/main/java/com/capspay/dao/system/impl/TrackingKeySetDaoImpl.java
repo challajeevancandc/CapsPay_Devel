@@ -3,6 +3,9 @@ package com.capspay.dao.system.impl;
 import java.io.Serializable;
 import java.util.List;
 
+import javax.persistence.EntityManager;
+import javax.persistence.PersistenceContext;
+
 import org.hibernate.Session;
 import org.hibernate.SessionFactory;
 import org.hibernate.criterion.Order;
@@ -13,6 +16,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Repository;
 
 import com.capspay.dao.system.TrackingKeySetDao;
+import com.capspay.model.eor.BillingSui;
 import com.capspay.model.system.TrackingKeySet;
 
 /**
@@ -25,18 +29,20 @@ import com.capspay.model.system.TrackingKeySet;
 public class TrackingKeySetDaoImpl implements TrackingKeySetDao {
 	private static final Logger logger = LoggerFactory
 			.getLogger(TrackingKeySetDaoImpl.class);
-	@Autowired
-	private SessionFactory sessionFactory;
+	@PersistenceContext
+	private EntityManager entityManager;
 
 	@Override
 	@SuppressWarnings("unchecked")
 	public List<TrackingKeySet> getTrackingKeySetList() {
 		logger.info("TrackingKeySetDaoImpl -> getTrackingKeySetList");
-		return (List<TrackingKeySet>) this.sessionFactory.getCurrentSession()
+		return (List<TrackingKeySet>) entityManager.createNamedQuery(TrackingKeySet.GET_TRACKING_KEY_SET_LIST_BY_EOR);
+				
+				/*(List<TrackingKeySet>) this.sessionFactory.getCurrentSession()
 				.createCriteria(TrackingKeySet.class)
 				.add(Restrictions.ne("deleted", 1))
 				.addOrder(Order.asc("setName")).addOrder(Order.asc("tk1Name"))
-				.list();
+				.list();*/
 	}
 
 	/**
@@ -44,7 +50,7 @@ public class TrackingKeySetDaoImpl implements TrackingKeySetDao {
 	 */
 	@Override
 	public TrackingKeySet saveOrUpdateTrackingKeySet(
-			TrackingKeySet trackingKeySet) {
+			TrackingKeySet trackingKeySet) {/*
 		Serializable idtrackingKeySet = null;
 		logger.info("TrackingKeySetDaoImpl -> saveOrUpdateTrackingKeySet");
 		Session session = this.sessionFactory.getCurrentSession();
@@ -63,12 +69,9 @@ public class TrackingKeySetDaoImpl implements TrackingKeySetDao {
 			e.printStackTrace();
 		}
 		Object obj = session.get(TrackingKeySet.class, idtrackingKeySet);
-		TrackingKeySet trackingKeySetObj = (TrackingKeySet) obj;
-		return trackingKeySetObj;
+		TrackingKeySet trackingKeySetObj = (TrackingKeySet) obj;*/
+		return null;
 	}
 
-	public void setSessionFactory(SessionFactory sessionFactory) {
-		this.sessionFactory = sessionFactory;
-	}
 
 }

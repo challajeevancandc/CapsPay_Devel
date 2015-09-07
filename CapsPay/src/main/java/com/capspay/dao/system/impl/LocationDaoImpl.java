@@ -5,6 +5,9 @@ import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.List;
 
+import javax.persistence.EntityManager;
+import javax.persistence.PersistenceContext;
+
 import org.hibernate.Session;
 import org.hibernate.SessionFactory;
 import org.hibernate.criterion.Order;
@@ -16,6 +19,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Repository;
 
 import com.capspay.dao.system.LocationDao;
+import com.capspay.model.eor.BillingSui;
 import com.capspay.model.system.Location;
 
 /**
@@ -29,19 +33,20 @@ import com.capspay.model.system.Location;
 public class LocationDaoImpl implements LocationDao {
 	private static final Logger logger = LoggerFactory
 			.getLogger(LocationDaoImpl.class);
-	@Autowired
-	private SessionFactory sessionFactory;
+	@PersistenceContext
+	private EntityManager entityManager;
 
 	@Override
 	@SuppressWarnings("unchecked")
 	public List<Location> getAllLocationDetails() {
 		logger.info("LocationDaoImpl -> getAllLocationDetails");
-		return (List<Location>) this.sessionFactory.getCurrentSession()
+		return (List<Location>) entityManager.createNamedQuery(Location.GET_LOCATION_LIST_BY_EOR);
+		/*return (List<Location>) this.sessionFactory.getCurrentSession()
 				.createCriteria(Location.class)
 				.add(Restrictions.ne("deleted", 1))
 				.addOrder(Order.asc("locCode")).addOrder(Order.asc("locName"))
 				.addOrder(Order.asc("locState"))
-				.addOrder(Order.asc("locLocalTaxCode")).list();
+				.addOrder(Order.asc("locLocalTaxCode")).list();*/
 	}
 
 	/**
@@ -49,7 +54,7 @@ public class LocationDaoImpl implements LocationDao {
 	 */
 	@Override
 	public Location saveOrUpdateLocation(Location location) {
-		Serializable idLocation = null;
+		/*Serializable idLocation = null;
 		logger.info("LocationDaoImpl -> saveOrUpdateLocation");
 		Session session = this.sessionFactory.getCurrentSession();
 		try {
@@ -68,7 +73,8 @@ public class LocationDaoImpl implements LocationDao {
 		}
 		Object obj = session.get(Location.class, idLocation);
 		Location locationObj = (Location) obj;
-		return locationObj;
+		return locationObj;*/
+		return null;
 	}
 
 	/**
@@ -79,34 +85,16 @@ public class LocationDaoImpl implements LocationDao {
 
 	@Override
 	@SuppressWarnings("unchecked")
-	public List<Object[]> getLocationComboList(String filterParam) {
-		ArrayList<Object[]> arrayLocation = new ArrayList<Object[]>();
+	public List<Location> getLocationComboList(String filterParam) {
+		List<Location> arrayLocation = new ArrayList<Location>();
 		logger.info("LocationDaoImpl -> getLocationComboList");
 		try {
-			List<Object[]> locationList = this.sessionFactory
-					.getCurrentSession()
-					.createCriteria(Location.class)
-					.setProjection(
-							Projections.projectionList()
-									.add(Projections.property("id"))
-									.add(Projections.property("locCode"))
-									.add(Projections.property("locName")))
-					.add(Restrictions.ne("deleted", 1))
-					.addOrder(Order.asc("locCode"))
-					.addOrder(Order.asc("locName")).list();
-			Iterator<Object[]> it = locationList.iterator();
-			while (it.hasNext()) {
-				Object[] locationObj = (Object[]) it.next();
-				arrayLocation.add(locationObj);
-			}
+			return (List<Location>) entityManager.createNamedQuery(Location.GET_LOCATION_COMBO_LIST_BY_EOR);
 		} catch (Exception e) {
 			e.printStackTrace();
 		}
 		return arrayLocation;
 	}
 
-	public void setSessionFactory(SessionFactory sessionFactory) {
-		this.sessionFactory = sessionFactory;
-	}
 
 }
