@@ -484,7 +484,7 @@ Ext
 													 *  ] },
 													 */
 													{
-														xtype : 'container',
+														xtype : 'fieldcontainer',
 														layout : {
 															type : 'hbox',
 															align : 'stretch',
