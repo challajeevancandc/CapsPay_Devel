@@ -8,6 +8,8 @@ import javax.persistence.Entity;
 import javax.persistence.GeneratedValue;
 import javax.persistence.GenerationType;
 import javax.persistence.Id;
+import javax.persistence.NamedQueries;
+import javax.persistence.NamedQuery;
 import javax.persistence.Table;
 
 /**
@@ -17,11 +19,21 @@ import javax.persistence.Table;
  * 
  */
 
+@NamedQueries({
+	@NamedQuery(name="GLAccount.getGLAccountListByEor" , 
+	                      query="SELECT g FROM GLAccount g WHERE g.deleted = 0  "),
+  	@NamedQuery(name="GLAccount.getGLAccountComboList" , 
+  	                      query="SELECT g FROM GLAccount g WHERE g.deleted = 0 ORDER BY glAcct, description ")	                      
+})
+
 @Entity
 @Table(name = "pr_gl_acct")
 public class GLAccount implements Serializable {
 
 	private static final long serialVersionUID = -6357317823198387167L;
+	
+	public static final String GET_GLACCOUNT_LIST_BY_EOR = "GLAccount.getGLAccountListByEor";
+	public static final String GET_GLACCOUNT_COMBO_LIST_BY_EOR = "GLAccount.getGLAccountComboList";
 
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
