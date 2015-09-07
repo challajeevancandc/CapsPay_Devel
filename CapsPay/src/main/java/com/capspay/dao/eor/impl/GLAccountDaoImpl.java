@@ -1,29 +1,17 @@
 package com.capspay.dao.eor.impl;
 
-import java.io.Serializable;
 import java.util.ArrayList;
-import java.util.Iterator;
 import java.util.List;
 
-import org.hibernate.Criteria;
-import org.hibernate.Session;
-import org.hibernate.SessionFactory;
-import org.hibernate.criterion.MatchMode;
-import org.hibernate.criterion.Order;
-import org.hibernate.criterion.ProjectionList;
-import org.hibernate.criterion.Projections;
-import org.hibernate.criterion.Restrictions;
+import javax.persistence.EntityManager;
+import javax.persistence.PersistenceContext;
+
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Repository;
 
 import com.capspay.dao.eor.GLAccountDao;
 import com.capspay.model.eor.GLAccount;
-import com.google.gson.JsonArray;
-import com.google.gson.JsonElement;
-import com.google.gson.JsonObject;
-import com.google.gson.JsonParser;
 
 /**
  * DB layer for pr_gl_acct(GLAccount) table
@@ -36,8 +24,8 @@ public class GLAccountDaoImpl implements GLAccountDao {
 	private static final Logger logger = LoggerFactory
 			.getLogger(GLAccountDaoImpl.class);
 
-	@Autowired
-	SessionFactory sessionFactory;
+	@PersistenceContext
+	private EntityManager entityManager;
 
 	@Override
 	@SuppressWarnings("unchecked")
@@ -46,7 +34,7 @@ public class GLAccountDaoImpl implements GLAccountDao {
 			String filter) {
 		logger.info("GLAccountDaoImpl -> getGLAccountList");
 
-		Criteria criteria = this.sessionFactory.getCurrentSession()
+		/*Criteria criteria = this.sessionFactory.getCurrentSession()
 				.createCriteria(GLAccount.class);
 		criteria.add(Restrictions.ne("deleted", 1));
 
@@ -76,11 +64,17 @@ public class GLAccountDaoImpl implements GLAccountDao {
 		criteria.setMaxResults(pageSize);
 
 		return (List<GLAccount>) criteria.list();
+		*/
+//		Criteria criteria = null;
+//		criteria.setFirstResult(startIndex);
+//		criteria.setMaxResults(pageSize);
+
+		return null;
 
 	}
 
 	public Long getTotalGLAccount(String filter) {
-		Session session = this.sessionFactory.getCurrentSession();
+		/*Session session = this.sessionFactory.getCurrentSession();
 		Criteria criteria = session.createCriteria(GLAccount.class);
 		criteria.add(Restrictions.ne("deleted", 1));
 		if (filter != null) {
@@ -99,8 +93,9 @@ public class GLAccountDaoImpl implements GLAccountDao {
 		logger.info("GLAccountDaoImpl -> getTotalGLAccount");
 		Long totalResult = ((Long) criteria.setProjection(
 				Projections.rowCount()).uniqueResult()).longValue();
-		return totalResult;
+		return totalResult;*/
 
+		return null;
 	}
 
 	/**
@@ -108,7 +103,7 @@ public class GLAccountDaoImpl implements GLAccountDao {
 	 */
 	@Override
 	public GLAccount saveOrUpdateGLAccount(GLAccount glAccount) {
-		Serializable idglacct = null;
+	/*	Serializable idglacct = null;
 		Session session = this.sessionFactory.getCurrentSession();
 		logger.info("GLAccountDaoImpl -> saveOrUpdateGLAccount");
 		try {
@@ -126,7 +121,9 @@ public class GLAccountDaoImpl implements GLAccountDao {
 		}
 		Object obj = session.get(GLAccount.class, idglacct);
 		GLAccount glAccountObj = (GLAccount) obj;
-		return glAccountObj;
+		return glAccountObj;*/
+		
+		return null;
 	}
 
 	/**
@@ -137,8 +134,17 @@ public class GLAccountDaoImpl implements GLAccountDao {
 
 	@Override
 	@SuppressWarnings("unchecked")
-	public List<Object[]> getGLAccountComboList(String filterParam) {
-		ArrayList<Object[]> glAccountArray = new ArrayList<Object[]>();
+	public List<GLAccount> getGLAccountComboList(String filterParam) {
+		List<GLAccount> glAccountComboList = new ArrayList<GLAccount>();
+		logger.info("BillingSuiDaoImpl -> getYearBillingSuiComboList");
+		try {
+			return (List<GLAccount>) entityManager.createNamedQuery(GLAccount.GET_GLACCOUNT_COMBO_LIST_BY_EOR);
+		} catch (Exception e) {
+			e.printStackTrace();
+		}
+		return glAccountComboList;
+		
+		/*ArrayList<Object[]> glAccountArray = new ArrayList<Object[]>();
 		logger.info("GLAccountDaoImpl -> getGLAccountComboList");
 		try {
 			ProjectionList projectionList = Projections.projectionList();
@@ -162,10 +168,10 @@ public class GLAccountDaoImpl implements GLAccountDao {
 		} catch (Exception e) {
 			e.printStackTrace();
 		}
-		return glAccountArray;
+		return glAccountArray;*/
 	}
 
-	public void setSessionFactory(SessionFactory sessionFactory) {
-		this.sessionFactory = sessionFactory;
+	public void setEntityManager(EntityManager entityManager) {
+		this.entityManager = entityManager;
 	}
 }

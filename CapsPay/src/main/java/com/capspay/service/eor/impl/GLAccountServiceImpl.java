@@ -85,14 +85,14 @@ public class GLAccountServiceImpl implements GLAccountService {
 
 	@Override
 	public List<GLAccountComboDto> getGLAccountComboList(String filterParam) {
-		List<Object[]> glAccountList = glAccountDao.getGLAccountComboList(filterParam);
+		List<GLAccount> glAccountList = glAccountDao.getGLAccountComboList(filterParam);
 		logger.info("GLAccountServiceImpl -> getGLAccountComboList");
 		List<GLAccountComboDto> glAccountComboDtoList = new ArrayList<GLAccountComboDto>();
-		for (Object[] glAccount : glAccountList) {
+		for (GLAccount glAccount : glAccountList) {
 			GLAccountComboDto glAccountComboDto = new GLAccountComboDto();
 			// workStatusComboDto.setId((Long) workStatus[0]);
-			glAccountComboDto.setGlAcct((String) glAccount[0]);
-			glAccountComboDto.setDescription((String) glAccount[1]);
+			glAccountComboDto.setGlAcct(glAccount.getGlAcct());
+			glAccountComboDto.setDescription(glAccount.getDescription());
 			glAccountComboDtoList.add(glAccountComboDto);
 		}
 		return glAccountComboDtoList;

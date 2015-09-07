@@ -1,23 +1,13 @@
 package com.capspay.dao.eor.impl;
 
-import java.io.Serializable;
 import java.util.ArrayList;
-import java.util.Date;
-import java.util.Iterator;
 import java.util.List;
 
 import javax.persistence.EntityManager;
 import javax.persistence.PersistenceContext;
 
-import org.hibernate.Session;
-import org.hibernate.SessionFactory;
-import org.hibernate.criterion.Order;
-import org.hibernate.criterion.ProjectionList;
-import org.hibernate.criterion.Projections;
-import org.hibernate.criterion.Restrictions;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Repository;
 
 import com.capspay.dao.eor.EorSUIDao;
@@ -39,7 +29,11 @@ public class EorSUIDaoImpl implements EorSUIDao {
 
 	@Override
 	@SuppressWarnings("unchecked")
-	public List<EorSUI> getEorSUIList(Long ideor, Integer year) {/*
+	public List<EorSUI> getEorSUIList(Long ideor, Integer year) {
+		logger.info("EorSUIDaoImpl -> getEorSUIList");
+		return (List<EorSUI>) entityManager.createNamedQuery(EorSUI.GET_EOR_SUI_LIST_BY_EOR);
+		
+		/*
 		logger.info("EorSUIDaoImpl -> getEorSUIList");
 		return (List<EorSUI>) this.sessionFactory.getCurrentSession()
 				.createCriteria(EorSUI.class)
@@ -50,7 +44,6 @@ public class EorSUIDaoImpl implements EorSUIDao {
 				.addOrder(Order.asc("effectiveDate"))
 				.addOrder(Order.asc("updateDatetime")).list();
 	*/
-		return null;
 	}
 
 	/**
@@ -91,7 +84,18 @@ public class EorSUIDaoImpl implements EorSUIDao {
 
 	@Override
 	@SuppressWarnings("unchecked")
-	public List<Object[]> getYearComboList(Long ideor, String filterParam) {/*
+	public List<EorSUI> getYearComboList(Long ideor, String filterParam) {
+		
+		List<EorSUI> eorSuiComboList = new ArrayList<EorSUI>();
+		logger.info("EorSUIDaoImpl -> getYearEorSUIComboList");
+		try {
+			return (List<EorSUI>) entityManager.createNamedQuery(EorSUI.GET_Eor_COMBO_LIST_BY_EOR);
+		} catch (Exception e) {
+			e.printStackTrace();
+		}
+		return eorSuiComboList;
+		
+		/*
 		ArrayList<Object[]> yearArray = new ArrayList<Object[]>();
 		logger.info("EorSUIDaoImpl -> getYearComboList");
 		try {
@@ -116,7 +120,6 @@ public class EorSUIDaoImpl implements EorSUIDao {
 		}
 		return yearArray;
 	*/
-		return null;
 	}
 
 }

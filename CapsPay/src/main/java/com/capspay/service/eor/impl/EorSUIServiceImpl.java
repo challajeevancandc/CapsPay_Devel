@@ -71,12 +71,12 @@ public class EorSUIServiceImpl implements EorSUIService {
 
 	@Override
 	public List<EorSUIDto> getYearComboList(Long ideor, String filterParam) {
-		List<Object[]> yearList = eorSUIDao
+		List<EorSUI> yearList = eorSUIDao
 				.getYearComboList(ideor, filterParam);
 		List<EorSUIDto> eorSUIDtoYearList = new ArrayList<EorSUIDto>();
-		for (Object[] year : yearList) {
+		for (EorSUI eorSUI : yearList) {
 			EorSUIDto eorSUIDto = new EorSUIDto();
-			eorSUIDto.setYear((Integer) year[0]);
+			eorSUIDto.setYear(eorSUI.getYear());
 			eorSUIDtoYearList.add(eorSUIDto);
 		}
 		return eorSUIDtoYearList;

@@ -10,5 +10,5 @@ public interface EorSUIDao {
 
 	EorSUI saveOrUpdateEorSUI(EorSUI eorSUI);
 
-	List<Object[]> getYearComboList(Long ideor, String filterParam);
+	List<EorSUI> getYearComboList(Long ideor, String filterParam);
 }
