@@ -40,12 +40,12 @@
     <bean id="jsonMessageConverter" class="org.springframework.http.converter.json.MappingJackson2HttpMessageConverter">
     </bean>   
      
-	<bean id="dataSource" class="org.springframework.jndi.JndiObjectFactoryBean">
+	<bean id="adminDataSource" class="org.springframework.jndi.JndiObjectFactoryBean">
         <property name="jndiName" value="java:comp/env/jdbc/capspayAdmin"/>
     </bean>
     
          <!-- Hibernate SessionFactory -->
-    <bean id="sessionFactory" class="org.springframework.orm.hibernate4.LocalSessionFactoryBean">
+<!--     <bean id="sessionFactory" class="org.springframework.orm.hibernate4.LocalSessionFactoryBean">
         <property name="packagesToScan" value="com.capspay.model" /> 
         <property name="dataSource" ref="dataSource"/> 
         <property name="hibernateProperties">
@@ -55,11 +55,30 @@
 				<prop key="hibernate.hbm2ddl.auto">update</prop>
 	        </props>
         </property>
-    </bean>
+    </bean> -->
 	
+	<bean id="capspayAdminEntityManagerFactory" class="org.springframework.orm.jpa.LocalContainerEntityManagerFactoryBean">
+      <property name="packagesToScan" value="com.capspay.model" /> 
+      <property name="dataSource" ref="adminDataSource"/> 
+      <property name="jpaVendorAdapter">
+         <bean class="org.springframework.orm.jpa.vendor.HibernateJpaVendorAdapter" />
+      </property>
+      <property name="jpaProperties">
+         <props>
+            <prop key="hibernate.dialect">org.hibernate.dialect.SQLServer2012Dialect</prop>
+            <prop key="hibernate.show_sql">false</prop>
+			<prop key="hibernate.hbm2ddl.auto">update</prop>
+         </props>
+      </property>
+   </bean>
+   
 	<!-- Transaction manager for a single Hibernate SessionFactory (alternative to JTA) -->
-	<bean id="transactionManager"  class="org.springframework.orm.hibernate4.HibernateTransactionManager">
+<!-- 	<bean id="transactionManager"  class="org.springframework.orm.hibernate4.HibernateTransactionManager">
         <property name="sessionFactory" ref="sessionFactory" />
+    </bean> -->
+    
+   	<bean id="transactionManager"  class="org.springframework.orm.jpa.JpaTransactionManager">
+        <property name="entityManagerFactory" ref="capspayAdminEntityManagerFactory" />
     </bean>
     
     <bean id="persistenceExceptionTranslationPostProcessor"

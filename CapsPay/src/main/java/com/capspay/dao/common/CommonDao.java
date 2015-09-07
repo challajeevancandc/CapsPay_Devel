@@ -2,11 +2,14 @@ package com.capspay.dao.common;
 
 import java.util.List;
 
+import com.capspay.model.common.Country;
+import com.capspay.model.common.State;
+
 public interface CommonDao {
 
-	List<Object[]> getCountryList(String filterParam);
+	List<Country> getCountryList(String filterParam);
 
-	List<Object[]> getStateList(String filterParam);
+	List<State> getStateList(String filterParam);
 
 	List<Object[]> getDeductionClassList(String filterParam);
 	

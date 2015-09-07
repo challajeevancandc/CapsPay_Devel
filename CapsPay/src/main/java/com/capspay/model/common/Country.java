@@ -7,13 +7,24 @@ import javax.persistence.Entity;
 import javax.persistence.GeneratedValue;
 import javax.persistence.GenerationType;
 import javax.persistence.Id;
+import javax.persistence.NamedQueries;
+import javax.persistence.NamedQuery;
 import javax.persistence.Table;
+
+
+@NamedQueries({
+	@NamedQuery(name="Country.getCountryList" , 
+	                      query="SELECT c FROM Country c")
+})
+
 
 @Entity
 @Table(name = "sys_iso_country")
 public class Country implements Serializable {
 
 	private static final long serialVersionUID = 4113771064316503662L;
+	
+	public static final String GET_COUNTRY_LIST = "Country.getCountryList";
 
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)

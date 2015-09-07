@@ -8,6 +8,8 @@ import javax.persistence.Entity;
 import javax.persistence.GeneratedValue;
 import javax.persistence.GenerationType;
 import javax.persistence.Id;
+import javax.persistence.NamedQueries;
+import javax.persistence.NamedQuery;
 import javax.persistence.Table;
 
 /**
@@ -16,12 +18,23 @@ import javax.persistence.Table;
  * @author svangara
  * 
  */
+@NamedQueries({
+	@NamedQuery(name="BillingSui.getBillingSuiListByEor" , 
+	                      query="SELECT b FROM BillingSui b WHERE b.deleted = 0  "),
+  	@NamedQuery(name="BillingSui.getYearBillingSuiComboList" , 
+  	                      query="SELECT b FROM BillingSui b WHERE b.deleted = 0 AND ideor = 1 ORDER BY year ")	                      
+})
+
 
 @Entity
 @Table(name = "cl_client_sui")
 public class BillingSui implements Serializable {
 
 	private static final long serialVersionUID = -7310451678450931898L;
+	
+	public static final String GET_BILLING_SUI_LIST_BY_EOR = "BillingSui.getBillingSuiListByEor";
+	public static final String GET_BILLING_COMBO_LIST_BY_EOR = "BillingSui.getYearBillingSuiComboList";
+	
 
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)

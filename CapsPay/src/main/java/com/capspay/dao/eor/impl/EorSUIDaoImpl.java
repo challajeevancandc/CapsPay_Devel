@@ -6,6 +6,9 @@ import java.util.Date;
 import java.util.Iterator;
 import java.util.List;
 
+import javax.persistence.EntityManager;
+import javax.persistence.PersistenceContext;
+
 import org.hibernate.Session;
 import org.hibernate.SessionFactory;
 import org.hibernate.criterion.Order;
@@ -31,8 +34,8 @@ public class EorSUIDaoImpl implements EorSUIDao {
 	private static final Logger logger = LoggerFactory
 			.getLogger(EorSUIDaoImpl.class);
 
-	@Autowired
-	SessionFactory sessionFactory;
+	@PersistenceContext
+	private EntityManager entityManager;
 
 	@Override
 	@SuppressWarnings("unchecked")

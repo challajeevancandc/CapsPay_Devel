@@ -2,7 +2,8 @@ package com.capspay.dao.client;
 
 import java.util.List;
 
-public interface ClientsDao {
+import com.capspay.model.client.Client;
 
-	List<Object[]> getClientsComboList(Long ideor);
+public interface ClientsDao {
+	List<Client> getClientsComboList(Long ideor);
 }

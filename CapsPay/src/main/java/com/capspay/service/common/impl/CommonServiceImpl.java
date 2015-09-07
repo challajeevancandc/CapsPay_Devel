@@ -13,6 +13,8 @@ import com.capspay.dto.combo.DeductionClassComboDto;
 import com.capspay.dto.combo.EmployeeTypeComboDto;
 import com.capspay.dto.common.CountryDto;
 import com.capspay.dto.common.StateDto;
+import com.capspay.model.common.Country;
+import com.capspay.model.common.State;
 import com.capspay.service.common.CommonService;
 
 /**
@@ -31,13 +33,13 @@ public class CommonServiceImpl implements CommonService {
 
 	@Override
 	public List<CountryDto> getCountryList(String filterParam) {
-		List<Object[]> countryList = commonDao.getCountryList(filterParam);
+		List<Country> countryList = commonDao.getCountryList(filterParam);
 		List<CountryDto> countryDtoList = new ArrayList<CountryDto>();
-		for (Object[] country : countryList) {
+		for (Country country : countryList) {
 			CountryDto countryDto = new CountryDto();
-			countryDto.setId((Long) country[0]);
-			countryDto.setIso((String) country[1]);
-			countryDto.setName((String) country[2]);
+			countryDto.setId(country.getId());
+			countryDto.setIso(country.getIso());
+			countryDto.setName(country.getName());
 			countryDtoList.add(countryDto);
 		}
 		return countryDtoList;
@@ -45,13 +47,13 @@ public class CommonServiceImpl implements CommonService {
 
 	@Override
 	public List<StateDto> getStateList(String filterParam) {
-		List<Object[]> stateList = commonDao.getStateList(filterParam);
+		List<State> stateList = commonDao.getStateList(filterParam);
 		List<StateDto> stateDtoList = new ArrayList<StateDto>();
-		for (Object[] state : stateList) {
+		for (State state : stateList) {
 			StateDto stateDto = new StateDto();
-			stateDto.setId((Long) state[0]);
-			stateDto.setState((String) state[1]);
-			stateDto.setName((String) state[2]);
+			stateDto.setId(state.getId());
+			stateDto.setState(state.getState());
+			stateDto.setName(state.getName());
 			stateDtoList.add(stateDto);
 		}
 		return stateDtoList;

@@ -1,20 +1,13 @@
 package com.capspay.dao.eor.impl;
 
-import java.io.Serializable;
 import java.util.ArrayList;
-import java.util.Date;
-import java.util.Iterator;
 import java.util.List;
 
-import org.hibernate.Session;
-import org.hibernate.SessionFactory;
-import org.hibernate.criterion.Order;
-import org.hibernate.criterion.ProjectionList;
-import org.hibernate.criterion.Projections;
-import org.hibernate.criterion.Restrictions;
+import javax.persistence.EntityManager;
+import javax.persistence.PersistenceContext;
+
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Repository;
 
 import com.capspay.dao.eor.BillingSuiDao;
@@ -23,7 +16,7 @@ import com.capspay.model.eor.BillingSui;
 /**
  * DB layer for cl_client_sui(BillingSui) table
  * 
- * @author svangara
+ * @author bpatil
  * 
  */
 @Repository
@@ -31,14 +24,16 @@ public class BillingSuiDaoImpl implements BillingSuiDao {
 	private static final Logger logger = LoggerFactory
 			.getLogger(BillingSuiDaoImpl.class);
 
-	@Autowired
-	SessionFactory sessionFactory;
-
+	@PersistenceContext
+	private EntityManager entityManager;
+	
 	@Override
 	@SuppressWarnings("unchecked")
 	public List<BillingSui> getBillingSuiList(Long ideor, Integer year) {
 		logger.info("BillingSuiDaoImpl -> getBillingSuiList");
-		return (List<BillingSui>) this.sessionFactory.getCurrentSession()
+		return (List<BillingSui>) entityManager.createNamedQuery(BillingSui.GET_BILLING_SUI_LIST_BY_EOR);
+		
+/*		return (List<BillingSui>) this.sessionFactory.getCurrentSession()
 				.createCriteria(BillingSui.class)
 				.add(Restrictions.ne("deleted", 1))
 				.add(Restrictions.isNull("idclient"))
@@ -46,14 +41,14 @@ public class BillingSuiDaoImpl implements BillingSuiDao {
 				.add(Restrictions.eq("year", year))
 				.addOrder(Order.asc("state")).addOrder(Order.asc("year"))
 				.addOrder(Order.asc("effectiveDate"))
-				.addOrder(Order.asc("updateDatetime")).list();
+				.addOrder(Order.asc("updateDatetime")).list();*/
 	}
 
 	/**
 	 * saving or update BillingSui data to database .
 	 */
 	@Override
-	public BillingSui saveOrUpdateBillingSui(BillingSui billingSui) {
+	public BillingSui saveOrUpdateBillingSui(BillingSui billingSui) {/*
 		Serializable idclientSui = null;
 		Session session = this.sessionFactory.getCurrentSession();
 		logger.info("BillingSuiDaoImpl -> saveOrUpdateBillingSui");
@@ -75,6 +70,8 @@ public class BillingSuiDaoImpl implements BillingSuiDao {
 		Object obj = session.get(BillingSui.class, idclientSui);
 		BillingSui eorSUIObj = (BillingSui) obj;
 		return eorSUIObj;
+	*/
+		return null;
 	}
 
 	/**
@@ -84,34 +81,22 @@ public class BillingSuiDaoImpl implements BillingSuiDao {
 	 */
 	@Override
 	@SuppressWarnings("unchecked")
-	public List<Object[]> getYearBillingSuiComboList(Long ideor,
+	public List<BillingSui> getYearBillingSuiComboList(Long ideor,
 			String filterParam) {
-		ArrayList<Object[]> yearArray = new ArrayList<Object[]>();
+		List<BillingSui> billingSuiComboList = new ArrayList<BillingSui>();
 		logger.info("BillingSuiDaoImpl -> getYearBillingSuiComboList");
 		try {
-			ProjectionList projectionList = Projections.projectionList();
-			projectionList.add(Projections.property("year"));
-			projectionList.add(Projections.property("deleted"));
-
-			List<Object[]> yearList = this.sessionFactory.getCurrentSession()
-					.createCriteria(BillingSui.class)
-					.setProjection(Projections.distinct(projectionList))
-					.add(Restrictions.ne("deleted", 1))
-					.add(Restrictions.eq("ideor", ideor))
-					.addOrder(Order.asc("year")).list();
-
-			Iterator<Object[]> it = yearList.iterator();
-			while (it.hasNext()) {
-				Object[] yearObj = (Object[]) it.next();
-				yearArray.add(yearObj);
-			}
+			return (List<BillingSui>) entityManager.createNamedQuery(BillingSui.GET_BILLING_SUI_LIST_BY_EOR);
 		} catch (Exception e) {
 			e.printStackTrace();
 		}
-		return yearArray;
+		return billingSuiComboList;
+	}
+	
+
+	public void setEntityManager(EntityManager entityManager) {
+		this.entityManager = entityManager;
 	}
 
-	public void setSessionFactory(SessionFactory sessionFactory) {
-		this.sessionFactory = sessionFactory;
-	}
+
 }

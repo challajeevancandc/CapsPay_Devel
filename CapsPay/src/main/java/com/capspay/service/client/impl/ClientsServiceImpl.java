@@ -12,6 +12,7 @@ import org.springframework.stereotype.Service;
 
 import com.capspay.dao.client.ClientsDao;
 import com.capspay.dto.combo.ClientsComboDto;
+import com.capspay.model.client.Client;
 import com.capspay.service.client.ClientsService;
 
 /**
@@ -38,15 +39,17 @@ public class ClientsServiceImpl implements ClientsService {
 	@Override
 	public List<ClientsComboDto> getClientsComboList(Long ideor) {
 		logger.info("ClientsServiceImpl -> getClientsComboList");
-		List<Object[]> clientsArray = this.clientsDao.getClientsComboList(ideor);
+		List<Client> clientComboResultList = this.clientsDao.getClientsComboList(ideor);
 		List<ClientsComboDto> clientsComboDtoList = new ArrayList<ClientsComboDto>();
-		for (Object[] clients : clientsArray) {
-			ClientsComboDto clientsComboDto = new ClientsComboDto();
-			clientsComboDto.setId((Long) clients[0]);
-			clientsComboDto.setClientName((String) clients[1]);
-			clientsComboDto.setAmCustomerNum((String) clients[2]);
-			clientsComboDto.setIdTrackingKeySet((Integer) clients[3]);
-			clientsComboDtoList.add(clientsComboDto);
+		if (clientsComboDtoList != null && clientsComboDtoList.isEmpty()) {
+			for (Client clients : clientComboResultList) {
+				ClientsComboDto clientsComboDto = new ClientsComboDto();
+				clientsComboDto.setId(clients.getId());
+				clientsComboDto.setClientName(clients.getClientName());
+				clientsComboDto.setAmCustomerNum(clients.getAmCustomerNum());
+				clientsComboDto.setIdTrackingKeySet(clients.getIdTrackingKeySet());
+				clientsComboDtoList.add(clientsComboDto);
+			}
 		}
 		return clientsComboDtoList;
 	}

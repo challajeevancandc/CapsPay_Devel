@@ -43,7 +43,7 @@
       auth="Container"
       type="javax.sql.DataSource"
       driverClassName="net.sourceforge.jtds.jdbc.Driver"
-      url="jdbc:jtds:sqlserver://127.0.0.1:1433;DatabaseName=caps_pay_payroll_r15_DEV2"
+      url="jdbc:jtds:sqlserver://el-sql-dev-01:1433;instance=Capspay;DatabaseName=caps_pay_payroll_DEV"
       username="jndi1"
       password="c@ps2015"
       maxActive="100"

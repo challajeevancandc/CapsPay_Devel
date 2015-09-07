@@ -1,27 +1,22 @@
 package com.capspay.dao.common.impl;
 
 import java.util.ArrayList;
-import java.util.Iterator;
 import java.util.List;
 
-import org.hibernate.SessionFactory;
-import org.hibernate.criterion.Order;
-import org.hibernate.criterion.Projections;
-import org.hibernate.criterion.Restrictions;
-import org.springframework.beans.factory.annotation.Autowired;
+import javax.persistence.EntityManager;
+import javax.persistence.PersistenceContext;
+
 import org.springframework.stereotype.Repository;
 
 import com.capspay.dao.common.CommonDao;
 import com.capspay.model.common.Country;
-import com.capspay.model.common.DeductionClass;
-import com.capspay.model.common.EmployeeType;
 import com.capspay.model.common.State;
 
 @Repository
 public class CommonDaoImpl implements CommonDao {
 
-	@Autowired
-	private SessionFactory sessionFactory;
+	@PersistenceContext
+	private EntityManager entityManager;
 
 	/**
 	 * to get the all country list
@@ -31,26 +26,14 @@ public class CommonDaoImpl implements CommonDao {
 
 	@Override
 	@SuppressWarnings("unchecked")
-	public List<Object[]> getCountryList(String filterParam) {
-		ArrayList<Object[]> countryArray = new ArrayList<Object[]>();
+	public List<Country> getCountryList(String filterParam) {
+		List<Country> countryList = new ArrayList<Country>();
 		try {
-			List<Object[]> countryList = this.sessionFactory
-					.getCurrentSession()
-					.createCriteria(Country.class)
-					.setProjection(
-							Projections.projectionList()
-									.add(Projections.property("id"))
-									.add(Projections.property("iso"))
-									.add(Projections.property("name"))).list();
-			Iterator<Object[]> it = countryList.iterator();
-			while (it.hasNext()) {
-				Object[] countryObj = (Object[]) it.next();
-				countryArray.add(countryObj);
-			}
+			countryList =  this.entityManager.createNamedQuery(Country.GET_COUNTRY_LIST).getResultList();
 		} catch (Exception e) {
 			e.printStackTrace();
 		}
-		return countryArray;
+		return countryList;
 	}
 
 	/**
@@ -61,26 +44,14 @@ public class CommonDaoImpl implements CommonDao {
 
 	@Override
 	@SuppressWarnings("unchecked")
-	public List<Object[]> getStateList(String filterParam) {
-		ArrayList<Object[]> stateArray = new ArrayList<Object[]>();
+	public List<State> getStateList(String filterParam) {
+		List<State> stateList = new ArrayList<State>();
 		try {
-			List<Object[]> stateList = this.sessionFactory
-					.getCurrentSession()
-					.createCriteria(State.class)
-					.setProjection(
-							Projections.projectionList()
-									.add(Projections.property("id"))
-									.add(Projections.property("state"))
-									.add(Projections.property("name"))).list();
-			Iterator<Object[]> it = stateList.iterator();
-			while (it.hasNext()) {
-				Object[] stateObj = (Object[]) it.next();
-				stateArray.add(stateObj);
-			}
+			stateList = this.entityManager.createNamedQuery(State.GET_STATE_LIST).getResultList();
 		} catch (Exception e) {
 			e.printStackTrace();
 		}
-		return stateArray;
+		return stateList;
 	}
 
 	/**
@@ -89,7 +60,7 @@ public class CommonDaoImpl implements CommonDao {
 	 * @author svangara
 	 */
 
-	@Override
+	/*@Override
 	@SuppressWarnings("unchecked")
 	public List<Object[]> getDeductionClassList(String filterParam) {
 		ArrayList<Object[]> deductionClassArray = new ArrayList<Object[]>();
@@ -117,11 +88,11 @@ public class CommonDaoImpl implements CommonDao {
 		return deductionClassArray;
 	}
 	
-	/**
+	*//**
 	 * to get the all EmployeeType combo list
 	 * 
 	 * @author svangara
-	 */
+	 *//*
 
 	@Override
 	@SuppressWarnings("unchecked")
@@ -147,10 +118,22 @@ public class CommonDaoImpl implements CommonDao {
 			e.printStackTrace();
 		}
 		return employeeTypeArray;
+	}*/
+
+	@Override
+	public List<Object[]> getDeductionClassList(String filterParam) {
+		// TODO Auto-generated method stub
+		return null;
 	}
 
-	public void setSessionFactory(SessionFactory sessionFactory) {
-		this.sessionFactory = sessionFactory;
+	@Override
+	public List<Object[]> getEmployeeTypeComboList(String filterParam) {
+		// TODO Auto-generated method stub
+		return null;
+	}
+
+	public void setEntityManager(EntityManager entityManager) {
+		this.entityManager = entityManager;
 	}
 
 }

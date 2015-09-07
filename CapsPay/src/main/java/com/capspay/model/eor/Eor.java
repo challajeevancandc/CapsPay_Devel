@@ -7,13 +7,23 @@ import javax.persistence.Entity;
 import javax.persistence.GeneratedValue;
 import javax.persistence.GenerationType;
 import javax.persistence.Id;
+import javax.persistence.NamedQueries;
+import javax.persistence.NamedQuery;
 import javax.persistence.Table;
+
+@NamedQueries({
+	@NamedQuery(name="Eor.getAllEorsForCombo" , 
+	                      query="SELECT eor FROM Eor eor WHERE eor.deleted = 0")
+})
+
 
 @Entity
 @Table(name = "aa_eor")
 public class Eor implements Serializable {
 
 	private static final long serialVersionUID = -7362318275350034038L;
+	
+	public static String GET_ALL_EORS_FOR_COMBO = "Eor.getAllEorsForCombo";
 
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)

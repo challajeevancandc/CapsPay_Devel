@@ -74,12 +74,12 @@ public class BillingSuiServiceImpl implements BillingSuiService {
 	@Override
 	public List<BillingSuiDto> getYearBillingSuiComboList(Long ideor,
 			String filterParam) {
-		List<Object[]> yearList = billingSuiDao.getYearBillingSuiComboList(
+		List<BillingSui> billingSuiComboList = billingSuiDao.getYearBillingSuiComboList(
 				ideor, filterParam);
 		List<BillingSuiDto> billingSuiDtoYearList = new ArrayList<BillingSuiDto>();
-		for (Object[] year : yearList) {
+		for (BillingSui billingSui : billingSuiComboList) {
 			BillingSuiDto billingSuiDto = new BillingSuiDto();
-			billingSuiDto.setYear((Integer) year[0]);
+			billingSuiDto.setYear(billingSui.getYear());
 			billingSuiDtoYearList.add(billingSuiDto);
 		}
 		return billingSuiDtoYearList;
