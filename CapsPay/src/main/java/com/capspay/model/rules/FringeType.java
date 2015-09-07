@@ -8,6 +8,8 @@ import javax.persistence.Entity;
 import javax.persistence.GeneratedValue;
 import javax.persistence.GenerationType;
 import javax.persistence.Id;
+import javax.persistence.NamedQueries;
+import javax.persistence.NamedQuery;
 import javax.persistence.Table;
 
 /**
@@ -16,12 +18,22 @@ import javax.persistence.Table;
  * @author svangara
  * 
  */
+@NamedQueries({
+	@NamedQuery(name="FringeType.getFringeTypeListByRules" , 
+	                      query="SELECT ft FROM FringeType ft WHERE ft.deleted = 0 ORDER BY fringeType, fringeSubType, printOrder "),
+  	@NamedQuery(name="FringeType.getFringeTypeComboListByRules" , 
+  	                      query="SELECT ft FROM FringeType ft WHERE ft.deleted = 0 ORDER BY fringeType, fringeSubType ")	                      
+})
+
 
 @Entity
 @Table(name = "fr_fringe_type")
 public class FringeType implements Serializable {
 
 	private static final long serialVersionUID = 8278414424838695680L;
+	
+	public static final String GET_FRINGE_TYPE_LIST_BY_RULES = "FringeType.getFringeTypeListByRules";
+	public static final String GET_FRINGE_TYPE_COMBO_LIST_BY_RULES = "FringeType.getFringeTypeComboListByRules";
 
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)

@@ -8,6 +8,8 @@ import javax.persistence.Entity;
 import javax.persistence.GeneratedValue;
 import javax.persistence.GenerationType;
 import javax.persistence.Id;
+import javax.persistence.NamedQueries;
+import javax.persistence.NamedQuery;
 import javax.persistence.Table;
 
 /**
@@ -16,6 +18,11 @@ import javax.persistence.Table;
  * @author svangara
  * 
  */
+@NamedQueries({
+  	@NamedQuery(name="ConsecDayRules.getConsecDayRulesComboListByRules" , 
+  	                      query="SELECT cd FROM ConsecDayRules cd WHERE cd.deleted = 0 ORDER BY ruleName ")	                      
+})
+
 
 @Entity
 @Table(name = "hg_consec_day_rule")
@@ -23,6 +30,9 @@ public class ConsecDayRules implements Serializable {
 
 	private static final long serialVersionUID = 3642837262218458153L;
 
+	public static final String GET_CONSEC_DAY_RULES_COMBO_LIST_BY_RULES = "ConsecDayRules.getConsecDayRulesComboListByRules";
+	
+	
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
 	@Column(name = "idhg_consec_day_rule")

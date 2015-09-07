@@ -8,6 +8,8 @@ import javax.persistence.Entity;
 import javax.persistence.GeneratedValue;
 import javax.persistence.GenerationType;
 import javax.persistence.Id;
+import javax.persistence.NamedQueries;
+import javax.persistence.NamedQuery;
 import javax.persistence.Table;
 
 /**
@@ -16,6 +18,11 @@ import javax.persistence.Table;
  * @author svangara
  * 
  */
+@NamedQueries({
+  	@NamedQuery(name="ConsecDayPayBand.getConsecDayPayBandComboListByRules" , 
+  	                      query="SELECT cpb FROM ConsecDayPayBand cpb WHERE cpb.deleted = 0 ORDER BY id, payBandName, description ")
+})
+
 
 @Entity
 @Table(name = "hg_consec_day_pay_band")
@@ -23,6 +30,9 @@ public class ConsecDayPayBand implements Serializable {
 
 	private static final long serialVersionUID = 455605796696167995L;
 
+	public static final String GET_CONSEC_DAY_PAY_BAND_COMBO_LIST_BY_RULES = "ConsecDayPayBand.getConsecDayPayBandComboListByRules";
+	
+	
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
 	@Column(name = "idconsec_day_pay_band")

@@ -8,6 +8,8 @@ import javax.persistence.Entity;
 import javax.persistence.GeneratedValue;
 import javax.persistence.GenerationType;
 import javax.persistence.Id;
+import javax.persistence.NamedQueries;
+import javax.persistence.NamedQuery;
 import javax.persistence.Table;
 
 /**
@@ -16,6 +18,11 @@ import javax.persistence.Table;
  * @author svangara
  * 
  */
+@NamedQueries({
+  	@NamedQuery(name="ChangeOfDay.getChangeOfDayComboListByRules" , 
+  	                      query="SELECT c FROM ChangeOfDay c WHERE c.deleted = 0 ORDER BY ruleName, description ")	                      
+})
+
 
 @Entity
 @Table(name = "hg_change_of_day_rule")
@@ -23,6 +30,9 @@ public class ChangeOfDay implements Serializable {
 
 	private static final long serialVersionUID = 5718465548263712175L;
 
+	public static final String GET_CHANGE_OF_DAY_COMBO_LIST_BY_RULES = "ChangeOfDay.getChangeOfDayComboListByRules";
+	
+	
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
 	@Column(name = "idhg_change_of_day_rule")

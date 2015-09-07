@@ -8,6 +8,8 @@ import javax.persistence.Entity;
 import javax.persistence.GeneratedValue;
 import javax.persistence.GenerationType;
 import javax.persistence.Id;
+import javax.persistence.NamedQueries;
+import javax.persistence.NamedQuery;
 import javax.persistence.Table;
 
 /**
@@ -16,12 +18,20 @@ import javax.persistence.Table;
  * @author svangara
  * 
  */
+@NamedQueries({
+	@NamedQuery(name="NightPremiumDetail.getNightPremiumDetailListByRules" , 
+	                      query="SELECT npd FROM NightPremiumDetail npd WHERE npd.deleted = 0 ORDER BY calledToWorkBegin, calledToWorkEnd, workDayStartBegin, workDayStartEnd ")
+})
+
 
 @Entity
 @Table(name = "hg_night_premium_detail")
 public class NightPremiumDetail implements Serializable {
 
 	private static final long serialVersionUID = -9100571399530959822L;
+	
+	public static final String GET_NIGHT_PREMIUM_DETAIL_LIST_BY_RULES = "NightPremiumDetail.getNightPremiumDetailListByRules";
+	
 
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)

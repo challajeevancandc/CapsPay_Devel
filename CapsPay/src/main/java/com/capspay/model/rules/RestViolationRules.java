@@ -8,6 +8,8 @@ import javax.persistence.Entity;
 import javax.persistence.GeneratedValue;
 import javax.persistence.GenerationType;
 import javax.persistence.Id;
+import javax.persistence.NamedQueries;
+import javax.persistence.NamedQuery;
 import javax.persistence.Table;
 
 /**
@@ -16,6 +18,11 @@ import javax.persistence.Table;
  * @author svangara
  * 
  */
+@NamedQueries({
+  	@NamedQuery(name="RestViolationRules.getRestViolationRulesComboListByRules" , 
+  	                      query="SELECT r FROM RestViolationRules r WHERE r.deleted = 0 ORDER BY ruleName ")	                      
+})
+
 
 @Entity
 @Table(name = "hg_rest_violation_rule")
@@ -23,6 +30,9 @@ public class RestViolationRules implements Serializable {
 
 	private static final long serialVersionUID = -3962332905070495126L;
 
+	public static final String GET_REST_VIOLATION_RULES_COMBO_LIST_BY_RULES = "RestViolationRules.getRestViolationRulesComboListByRules";
+	
+	
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
 	@Column(name = "idhg_rest_violation_rule")
