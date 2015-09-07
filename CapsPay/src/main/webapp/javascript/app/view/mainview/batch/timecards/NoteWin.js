@@ -90,6 +90,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.NoteWin', {
 		items : [ {
 			xtype : 'customtextarea',
 			fieldLabel : 'Note',
+			labelSeparator : '',
 			allowBlank : false,
 			width : '80%'
 		} ]

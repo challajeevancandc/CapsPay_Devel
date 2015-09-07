@@ -75,9 +75,11 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController',
 						// write code for show errors
 						Ext.create('Ext.window.Window', {
 							width : 400,
-							maxHeight : 400,
+							height : 400,
 							autoShow : true,
 							scrollable : true,
+							modal : true,
+							title : 'Calc Billing Messages',
 							items : [ {
 								xtype : 'label',
 								reference : 'lblErrors'

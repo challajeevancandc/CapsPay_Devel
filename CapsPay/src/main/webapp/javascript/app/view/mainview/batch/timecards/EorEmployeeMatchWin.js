@@ -16,6 +16,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.EorEmployeeMatchWin', {
 	autoShow : true,
 	width : 800,
 	height : 600,
+	
 	title : 'Eor Employee Match',
 	layout : {
 		type : 'vbox',
@@ -55,13 +56,16 @@ Ext.define('CapsPay.view.mainview.batch.timecards.EorEmployeeMatchWin', {
 		title : 'Possible EorEmployee matches',
 		tbar : [ {
 			xtype : 'checkbox',
+			width : 18,
 			name : 'eorEmployeeMatch',
 			reference : 'cbFirstName'
 		}, {
 			xtype : 'customtextfield',
 			fieldLabel : 'First Name',
+			labelSeparator : '',
 			labelWidth : 70,
 			width : '25%',
+			maxWidth : 180,
 			bind : {
 				disabled : '{!cbFirstName.checked}'
 			},
@@ -70,13 +74,16 @@ Ext.define('CapsPay.view.mainview.batch.timecards.EorEmployeeMatchWin', {
 			xtype : 'tbseparator'
 		}, {
 			xtype : 'checkbox',
+			width : 18,
 			name : 'eorEmployeeMatch',
 			reference : 'cbLastName'
 		}, {
 			xtype : 'customtextfield',
 			fieldLabel : 'Last Name',
+			labelSeparator : '',
 			labelWidth : 70,
 			width : '25%',
+			maxWidth : 180,
 			bind : {
 				disabled : '{!cbLastName.checked}'
 			},
@@ -85,14 +92,17 @@ Ext.define('CapsPay.view.mainview.batch.timecards.EorEmployeeMatchWin', {
 			xtype : 'tbseparator'
 		}, {
 			xtype : 'checkbox',
+			width : 18,
 			checked : true,
 			name : 'eorEmployeeMatch',
 			reference : 'cbSsn'
 		}, {
 			xtype : 'customtextfield',
 			fieldLabel : 'SSN',
+			labelSeparator : '',
 			labelWidth : 30,
 			width : '22%',
+			maxWidth : 180,
 			bind : {
 				disabled : '{!cbSsn.checked}'
 			},
@@ -145,6 +155,9 @@ Ext.define('CapsPay.view.mainview.batch.timecards.EorEmployeeMatchWin', {
 		items : [ {
 			columnWidth : 0.3,
 			xtype : 'container',
+			defaults : {
+				labelSeparator : ''
+			},
 			items : [ {
 				xtype : 'displayfield',
 				fieldLabel : 'SSN',
@@ -169,6 +182,9 @@ Ext.define('CapsPay.view.mainview.batch.timecards.EorEmployeeMatchWin', {
 		}, {
 			columnWidth : 0.3,
 			xtype : 'container',
+			defaults : {
+				labelSeparator : ''
+			},
 			items : [ {
 				xtype : 'displayfield',
 				fieldLabel : 'Employee Type',
@@ -194,6 +210,9 @@ Ext.define('CapsPay.view.mainview.batch.timecards.EorEmployeeMatchWin', {
 		}, {
 			columnWidth : 0.3,
 			xtype : 'container',
+			defaults : {
+				labelSeparator : ''
+			},
 			items : [ {
 				xtype : 'displayfield',
 				fieldLabel : 'Pay Frequency',

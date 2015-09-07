@@ -164,7 +164,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardForm', {
 		labelStyle : 'visibility:hidden;',
 		items : [ {
 			xtype : 'button',
-			text : 'lookup Employee',
+			text : 'Lookup Employee',
 			reference : '',
 			handler : 'onLookupEmployeeBtnClick'
 		} ]

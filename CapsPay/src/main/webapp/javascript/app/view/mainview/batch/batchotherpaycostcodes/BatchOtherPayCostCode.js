@@ -34,6 +34,7 @@ Ext.define('CapsPay.view.mainview.batch.batchotherpaycostcodes.BatchOtherPayCost
 						 tbar : [ { xtype : 'combo',
 								selectOnFocus : true, 
 							  fieldLabel : 'Contract Name', 
+							  labelSeparator : '',
 							  cls : 'tbLblCls',
 							  valueField : 'id',
 							  displayField : 'contractName', 
@@ -51,7 +52,7 @@ Ext.define('CapsPay.view.mainview.batch.batchotherpaycostcodes.BatchOtherPayCost
 								 listeners : { 
 									 select : 'onContractSelect'
 								}
-						   },'-' ],
+						   } ],
 						columns : [ {
 							xtype : 'rownumberer'
 						}, {
