@@ -39,7 +39,7 @@ public class EorSUIDaoImpl implements EorSUIDao {
 
 	@Override
 	@SuppressWarnings("unchecked")
-	public List<EorSUI> getEorSUIList(Long ideor, Integer year) {
+	public List<EorSUI> getEorSUIList(Long ideor, Integer year) {/*
 		logger.info("EorSUIDaoImpl -> getEorSUIList");
 		return (List<EorSUI>) this.sessionFactory.getCurrentSession()
 				.createCriteria(EorSUI.class)
@@ -49,13 +49,15 @@ public class EorSUIDaoImpl implements EorSUIDao {
 				.addOrder(Order.asc("state")).addOrder(Order.asc("year"))
 				.addOrder(Order.asc("effectiveDate"))
 				.addOrder(Order.asc("updateDatetime")).list();
+	*/
+		return null;
 	}
 
 	/**
 	 * saving or update EorSUI data to database .
 	 */
 	@Override
-	public EorSUI saveOrUpdateEorSUI(EorSUI eorSUI) {
+	public EorSUI saveOrUpdateEorSUI(EorSUI eorSUI) {/*
 		Serializable ideorSui = null;
 		Session session = this.sessionFactory.getCurrentSession();
 		logger.info("EorSUIDaoImpl -> saveOrUpdateEorSUI");
@@ -77,6 +79,8 @@ public class EorSUIDaoImpl implements EorSUIDao {
 		Object obj = session.get(EorSUI.class, ideorSui);
 		EorSUI eorSUIObj = (EorSUI) obj;
 		return eorSUIObj;
+	*/
+		return null;
 	}
 
 	/**
@@ -87,7 +91,7 @@ public class EorSUIDaoImpl implements EorSUIDao {
 
 	@Override
 	@SuppressWarnings("unchecked")
-	public List<Object[]> getYearComboList(Long ideor, String filterParam) {
+	public List<Object[]> getYearComboList(Long ideor, String filterParam) {/*
 		ArrayList<Object[]> yearArray = new ArrayList<Object[]>();
 		logger.info("EorSUIDaoImpl -> getYearComboList");
 		try {
@@ -111,9 +115,8 @@ public class EorSUIDaoImpl implements EorSUIDao {
 			e.printStackTrace();
 		}
 		return yearArray;
+	*/
+		return null;
 	}
 
-	public void setSessionFactory(SessionFactory sessionFactory) {
-		this.sessionFactory = sessionFactory;
-	}
 }
