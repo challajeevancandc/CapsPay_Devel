@@ -11,5 +11,5 @@ public interface FringeRuleDao {
 
 	FringeRule saveOrUpdateFringeRule(FringeRule fringeRule);
 	
-	List<Object[]> getFringeRuleComboList();
+	List<FringeRule> getFringeRuleComboList();
 }

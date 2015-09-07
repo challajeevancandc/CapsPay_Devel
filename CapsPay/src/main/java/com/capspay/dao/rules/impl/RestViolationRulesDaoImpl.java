@@ -1,16 +1,13 @@
 package com.capspay.dao.rules.impl;
 
 import java.util.ArrayList;
-import java.util.Iterator;
 import java.util.List;
 
-import org.hibernate.SessionFactory;
-import org.hibernate.criterion.Order;
-import org.hibernate.criterion.Projections;
-import org.hibernate.criterion.Restrictions;
+import javax.persistence.EntityManager;
+import javax.persistence.PersistenceContext;
+
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Repository;
 
 import com.capspay.dao.rules.RestViolationRulesDao;
@@ -27,8 +24,8 @@ public class RestViolationRulesDaoImpl implements RestViolationRulesDao {
 	private static final Logger logger = LoggerFactory
 			.getLogger(RestViolationRulesDaoImpl.class);
 
-	@Autowired
-	SessionFactory sessionFactory;
+	@PersistenceContext
+	private EntityManager entityManager;
 
 	/**
 	 * Get Rest Violation Rules list for combo
@@ -36,8 +33,18 @@ public class RestViolationRulesDaoImpl implements RestViolationRulesDao {
 
 	@Override
 	@SuppressWarnings("unchecked")
-	public List<Object[]> getRestViolationRulesComboList() {
+	public List<RestViolationRules> getRestViolationRulesComboList() {
+		List<RestViolationRules> restViolationRulesComboList = new ArrayList<RestViolationRules>();
 		logger.info("RestViolationRulesDaoImpl -> getRestViolationRulesComboList");
+		
+		try {
+			return (List<RestViolationRules>) entityManager.createNamedQuery(RestViolationRules.GET_REST_VIOLATION_RULES_COMBO_LIST_BY_RULES);
+		} catch (Exception e) {
+			e.printStackTrace();
+		}
+		return restViolationRulesComboList;
+		
+		/*logger.info("RestViolationRulesDaoImpl -> getRestViolationRulesComboList");
 		ArrayList<Object[]> restViolationRulesArray = new ArrayList<Object[]>();
 		try {
 			List<Object[]> restViolationRulesList = this.sessionFactory
@@ -59,10 +66,10 @@ public class RestViolationRulesDaoImpl implements RestViolationRulesDao {
 		} catch (Exception e) {
 			e.printStackTrace();
 		}
-		return restViolationRulesArray;
+		return restViolationRulesArray;*/
 	}
 
-	public void setSessionFactory(SessionFactory sessionFactory) {
-		this.sessionFactory = sessionFactory;
+	public void setEntityManager(EntityManager entityManager) {
+		this.entityManager = entityManager;
 	}
 }

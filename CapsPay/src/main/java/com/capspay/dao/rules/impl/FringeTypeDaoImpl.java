@@ -1,18 +1,13 @@
 package com.capspay.dao.rules.impl;
 
-import java.io.Serializable;
 import java.util.ArrayList;
-import java.util.Iterator;
 import java.util.List;
 
-import org.hibernate.Session;
-import org.hibernate.SessionFactory;
-import org.hibernate.criterion.Order;
-import org.hibernate.criterion.Projections;
-import org.hibernate.criterion.Restrictions;
+import javax.persistence.EntityManager;
+import javax.persistence.PersistenceContext;
+
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Repository;
 
 import com.capspay.dao.rules.FringeTypeDao;
@@ -29,8 +24,8 @@ public class FringeTypeDaoImpl implements FringeTypeDao {
 	private static final Logger logger = LoggerFactory
 			.getLogger(FringeTypeDaoImpl.class);
 
-	@Autowired
-	SessionFactory sessionFactory;
+	@PersistenceContext
+	private EntityManager entityManager;
 
 	/**
 	 * Get Fringe Type list
@@ -39,12 +34,14 @@ public class FringeTypeDaoImpl implements FringeTypeDao {
 	@SuppressWarnings("unchecked")
 	public List<FringeType> getFringeTypeList() {
 		logger.info("FringeTypeDaoImpl -> getFringeTypeList");
-		return (List<FringeType>) this.sessionFactory.getCurrentSession()
+		return (List<FringeType>) entityManager.createNamedQuery(FringeType.GET_FRINGE_TYPE_LIST_BY_RULES);
+		
+		/*return (List<FringeType>) this.sessionFactory.getCurrentSession()
 				.createCriteria(FringeType.class)
 				.add(Restrictions.ne("deleted", 1))
 				.addOrder(Order.asc("fringeType"))
 				.addOrder(Order.asc("fringeSubType"))
-				.addOrder(Order.asc("printOrder")).list();
+				.addOrder(Order.asc("printOrder")).list();*/
 	}
 
 	/**
@@ -52,7 +49,7 @@ public class FringeTypeDaoImpl implements FringeTypeDao {
 	 */
 	@Override
 	public FringeType saveOrUpdateFringeType(FringeType fringeType) {
-		Serializable idfrFringeType = null;
+		/*Serializable idfrFringeType = null;
 		Session session = this.sessionFactory.getCurrentSession();
 		logger.info("FringeTypeDaoImpl -> saveOrUpdateFringeType");
 		try {
@@ -70,7 +67,9 @@ public class FringeTypeDaoImpl implements FringeTypeDao {
 		}
 		Object obj = session.get(FringeType.class, idfrFringeType);
 		FringeType fringeTypeObj = (FringeType) obj;
-		return fringeTypeObj;
+		return fringeTypeObj;*/
+		
+		return null;
 	}
 
 	/**
@@ -79,8 +78,17 @@ public class FringeTypeDaoImpl implements FringeTypeDao {
 
 	@Override
 	@SuppressWarnings("unchecked")
-	public List<Object[]> getFringeTypeComboList() {
+	public List<FringeType> getFringeTypeComboList() {
+		List<FringeType> fringeTypeComboList = new ArrayList<FringeType>();
 		logger.info("FringeTypeDaoImpl -> getFringeTypeComboList");
+		try {
+			return (List<FringeType>) entityManager.createNamedQuery(FringeType.GET_FRINGE_TYPE_COMBO_LIST_BY_RULES);
+		} catch (Exception e) {
+			e.printStackTrace();
+		}
+		return fringeTypeComboList;
+		
+		/*logger.info("FringeTypeDaoImpl -> getFringeTypeComboList");
 		ArrayList<Object[]> fringeTypeArray = new ArrayList<Object[]>();
 		try {
 			List<Object[]> fringeTypeList = this.sessionFactory
@@ -102,10 +110,10 @@ public class FringeTypeDaoImpl implements FringeTypeDao {
 		} catch (Exception e) {
 			e.printStackTrace();
 		}
-		return fringeTypeArray;
+		return fringeTypeArray;*/
 	}
 
-	public void setSessionFactory(SessionFactory sessionFactory) {
-		this.sessionFactory = sessionFactory;
+	public void setEntityManager(EntityManager entityManager) {
+		this.entityManager = entityManager;
 	}
 }

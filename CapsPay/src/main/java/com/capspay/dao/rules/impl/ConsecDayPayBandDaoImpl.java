@@ -1,16 +1,13 @@
 package com.capspay.dao.rules.impl;
 
 import java.util.ArrayList;
-import java.util.Iterator;
 import java.util.List;
 
-import org.hibernate.SessionFactory;
-import org.hibernate.criterion.Order;
-import org.hibernate.criterion.Projections;
-import org.hibernate.criterion.Restrictions;
+import javax.persistence.EntityManager;
+import javax.persistence.PersistenceContext;
+
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Repository;
 
 import com.capspay.dao.rules.ConsecDayPayBandDao;
@@ -27,8 +24,8 @@ public class ConsecDayPayBandDaoImpl implements ConsecDayPayBandDao {
 	private static final Logger logger = LoggerFactory
 			.getLogger(ConsecDayPayBandDaoImpl.class);
 
-	@Autowired
-	SessionFactory sessionFactory;
+	@PersistenceContext
+	private EntityManager entityManager;
 
 	/**
 	 * Get Consec Day Pay Band list for combo
@@ -36,8 +33,17 @@ public class ConsecDayPayBandDaoImpl implements ConsecDayPayBandDao {
 
 	@Override
 	@SuppressWarnings("unchecked")
-	public List<Object[]> getConsecDayPayBandComboList() {
+	public List<ConsecDayPayBand> getConsecDayPayBandComboList() {
+		List<ConsecDayPayBand> consecDayPayBandComboList = new ArrayList<ConsecDayPayBand>();
 		logger.info("ConsecDayPayBandDaoImpl -> getConsecDayPayBandComboList");
+		try {
+			return (List<ConsecDayPayBand>) entityManager.createNamedQuery(ConsecDayPayBand.GET_CONSEC_DAY_PAY_BAND_COMBO_LIST_BY_RULES);
+		} catch (Exception e) {
+			e.printStackTrace();
+		}
+		return consecDayPayBandComboList;
+		
+		/*logger.info("ConsecDayPayBandDaoImpl -> getConsecDayPayBandComboList");
 		ArrayList<Object[]> consecDayPayBandArray = new ArrayList<Object[]>();
 		try {
 			List<Object[]> consecDayPayBandList = this.sessionFactory
@@ -60,10 +66,10 @@ public class ConsecDayPayBandDaoImpl implements ConsecDayPayBandDao {
 		} catch (Exception e) {
 			e.printStackTrace();
 		}
-		return consecDayPayBandArray;
+		return consecDayPayBandArray;*/
 	}
 
-	public void setSessionFactory(SessionFactory sessionFactory) {
-		this.sessionFactory = sessionFactory;
+	public void setEntityManager(EntityManager entityManager) {
+		this.entityManager = entityManager;
 	}
 }

@@ -1,16 +1,13 @@
 package com.capspay.dao.rules.impl;
 
 import java.util.ArrayList;
-import java.util.Iterator;
 import java.util.List;
 
-import org.hibernate.SessionFactory;
-import org.hibernate.criterion.Order;
-import org.hibernate.criterion.Projections;
-import org.hibernate.criterion.Restrictions;
+import javax.persistence.EntityManager;
+import javax.persistence.PersistenceContext;
+
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Repository;
 
 import com.capspay.dao.rules.OTRulesDao;
@@ -27,8 +24,8 @@ public class OTRulesDaoImpl implements OTRulesDao {
 	private static final Logger logger = LoggerFactory
 			.getLogger(OTRulesDaoImpl.class);
 
-	@Autowired
-	SessionFactory sessionFactory;
+	@PersistenceContext
+	private EntityManager entityManager;
 
 	/**
 	 * Get OT Rules list for combo
@@ -36,8 +33,17 @@ public class OTRulesDaoImpl implements OTRulesDao {
 
 	@Override
 	@SuppressWarnings("unchecked")
-	public List<Object[]> getOTRulesComboList() {
+	public List<OTRules> getOTRulesComboList() {
+		List<OTRules> otRulesComboList = new ArrayList<OTRules>();
 		logger.info("OTRulesDaoImpl -> getOTRulesComboList");
+		try {
+			return (List<OTRules>) entityManager.createNamedQuery(OTRules.GET_OT_RULES_COMBO_LIST_BY_RULES);
+		} catch (Exception e) {
+			e.printStackTrace();
+		}
+		return otRulesComboList;
+
+		/*logger.info("OTRulesDaoImpl -> getOTRulesComboList");
 		ArrayList<Object[]> otRulesArray = new ArrayList<Object[]>();
 		try {
 			List<Object[]> otRulesList = this.sessionFactory
@@ -58,10 +64,10 @@ public class OTRulesDaoImpl implements OTRulesDao {
 		} catch (Exception e) {
 			e.printStackTrace();
 		}
-		return otRulesArray;
+		return otRulesArray;*/
 	}
 
-	public void setSessionFactory(SessionFactory sessionFactory) {
-		this.sessionFactory = sessionFactory;
+	public void setEntityManager(EntityManager entityManager) {
+		this.entityManager = entityManager;
 	}
 }

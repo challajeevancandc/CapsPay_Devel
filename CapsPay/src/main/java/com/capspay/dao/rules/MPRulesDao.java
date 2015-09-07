@@ -2,7 +2,9 @@ package com.capspay.dao.rules;
 
 import java.util.List;
 
+import com.capspay.model.rules.MPRules;
+
 public interface MPRulesDao {
 
-	List<Object[]> getMPRulesComboList();
+	List<MPRules> getMPRulesComboList();
 }
