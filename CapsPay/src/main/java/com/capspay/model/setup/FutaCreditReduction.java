@@ -29,7 +29,7 @@ public class FutaCreditReduction implements Serializable {
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
 	@Column(name = "idfuta_credit_reduction")
-	private Long id;
+	private Long futaCreditReductionId;
 
 	@Column(name = "state")
 	private String state;
@@ -58,12 +58,14 @@ public class FutaCreditReduction implements Serializable {
 	@Column(name = "update_user")
 	private Long updateUser;
 
-	public Long getId() {
-		return id;
+	
+
+	public Long getFutaCreditReductionId() {
+		return futaCreditReductionId;
 	}
 
-	public void setId(Long id) {
-		this.id = id;
+	public void setFutaCreditReductionId(Long futaCreditReductionId) {
+		this.futaCreditReductionId = futaCreditReductionId;
 	}
 
 	public String getState() {
