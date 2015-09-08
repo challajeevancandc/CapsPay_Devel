@@ -29,8 +29,8 @@ Ext.define('CapsPay.view.adminview.setup.costgroupdetails.OverheadTypeDetail', {
 			xtype : 'combo',
 			selectOnFocus : true,
 			fieldLabel : 'Category',
-			valueField : 'catType',
-			displayField : 'catTypeDes',
+			valueField : 'categoryType',
+			displayField : 'categoryTypeDescription',
 			emptyText : 'Select Category...',
 			reference : 'categoryCmb',
 			queryMode : 'local',
@@ -44,17 +44,15 @@ Ext.define('CapsPay.view.adminview.setup.costgroupdetails.OverheadTypeDetail', {
 				store : '{categoryList}'
 			}
 
-		}, {
-			xtype : 'tbseparator'
 		} ],
 		columns : [ {
 			xtype : 'rownumberer',
 			width : 40
 		}, {
-			text : 'IdCost Overhead',
+			text : 'Cost Overhead Id',
 			hidden : true,
 			minWidth : 100,
-			dataIndex : 'id'
+			dataIndex : 'costGroupOverheadTypeId'
 		}, {
 			text : 'Overhead Type',
 			minWidth : 200,
@@ -88,15 +86,15 @@ Ext.define('CapsPay.view.adminview.setup.costgroupdetails.OverheadTypeDetail', {
 			hidden : true,
 			dataIndex : 'tk5'
 		}, {
-			text : 'IdCost Group',
+			text : 'Cost Group Id',
 			minWidth : 150,
 			hidden : true,
-			dataIndex : 'idCostGroup'
+			dataIndex : 'costGroupId'
 		}, {
-			text : 'IdOverhead Type',
+			text : 'Overhead Type Id',
 			minWidth : 130,
 			hidden : true,
-			dataIndex : 'idOverheadType'
+			dataIndex : 'overheadTypeId'
 		}, {
 			text : 'Update User',
 			minWidth : 130,
@@ -118,7 +116,7 @@ Ext.define('CapsPay.view.adminview.setup.costgroupdetails.OverheadTypeDetail', {
 			dataIndex : 'updateCount'
 		} ],
 		bind : {
-			store : '{setupOverheadTypeList}'
+			store : '{costGroupOverheadTypeList}'
 		},
 		flex : 1
 	}, {

@@ -6,6 +6,13 @@
 
 Ext.define('CapsPay.view.adminview.setup.costgroupdetails.CostCodeSearchWindow', {
 	extend : 'Ext.window.Window',
+	requires : [
+	 			'CapsPay.view.adminview.setup.costgroupdetails.CostGroupDetailsController',
+	 			'CapsPay.view.adminview.setup.costgroupdetails.CostGroupDetailsModel' ],
+	controller : 'setup-costgroupdetails-viewctrl',
+	viewModel : {
+		type : 'setup-costgroupdetails-viewmodel'
+	},
 	layout : 'border',
 	align : 'center',
 	modal : true,

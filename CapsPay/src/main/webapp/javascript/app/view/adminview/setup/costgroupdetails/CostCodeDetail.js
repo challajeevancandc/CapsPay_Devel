@@ -28,10 +28,10 @@ Ext.define('CapsPay.view.adminview.setup.costgroupdetails.CostCodeDetail', {
 			xtype : 'rownumberer',
 			width : 40
 		}, {
-			text : 'IdCost Code',
+			text : 'Cost Code Id',
 			hidden : true,
 			minWidth : 100,
-			dataIndex : 'id'
+			dataIndex : 'costCodeId'
 		}, {
 			text : 'TK1',
 			minWidth : 100,
@@ -73,17 +73,17 @@ Ext.define('CapsPay.view.adminview.setup.costgroupdetails.CostCodeDetail', {
 			text : 'Acct Type',
 			minWidth : 100,
 			hidden : true,
-			dataIndex : 'acctType'
+			dataIndex : 'accountType'
 		}, {
-			text : 'IdCost Group Detail',
+			text : 'Cost Group Detail Id',
 			minWidth : 200,
 			hidden : true,
-			dataIndex : 'idCostGroupDetail'
+			dataIndex : 'costGroupDetailId'
 		}, {
-			text : 'IdCat Type',
-			minWidth : 100,
+			text : 'Category Type Id',
+			minWidth : 120,
 			hidden : true,
-			dataIndex : 'idCatType'
+			dataIndex : 'categoryTypeId'
 		}, {
 			text : 'Update User',
 			minWidth : 130,
@@ -105,7 +105,7 @@ Ext.define('CapsPay.view.adminview.setup.costgroupdetails.CostCodeDetail', {
 			dataIndex : 'updateCount'
 		} ],
 		bind : {
-			store : '{setupCostCodeList}'
+			store : '{costGroupCostCodeList}'
 		},
 		flex : 1
 	}, {

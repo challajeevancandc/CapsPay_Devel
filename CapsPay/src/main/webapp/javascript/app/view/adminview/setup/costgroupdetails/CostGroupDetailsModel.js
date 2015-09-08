@@ -11,7 +11,7 @@ Ext.define('CapsPay.view.adminview.setup.costgroupdetails.CostGroupDetailsModel'
 	alias : 'viewmodel.setup-costgroupdetails-viewmodel',
 	stores : {
 		/* CostGroupDetails store declaration */
-		CostGroupCostCodeList : {
+		costGroupCostCodeList : {
 			model : 'CapsPay.model.setup.CostGroupDetail',
 			autoLoad : false,
 			remoteSort : true,
@@ -26,7 +26,7 @@ Ext.define('CapsPay.view.adminview.setup.costgroupdetails.CostGroupDetailsModel'
 				}
 			}
 		},
-		CostGroupOverheadTypeList : {
+		costGroupOverheadTypeList : {
 			model : 'CapsPay.model.setup.CostGroupDetail',
 			autoLoad : false,
 			remoteSort : true,
