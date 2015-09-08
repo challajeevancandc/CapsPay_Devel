@@ -21,7 +21,7 @@ import com.capspay.service.setup.ContractsService;
  * This service class performs CRUD operation for the hg_contract(setup
  * contracts) table
  * 
- * @author kshahu
+ * @author pdevi
  * 
  */
 @Service(value = "contractService")
@@ -87,7 +87,7 @@ public class ContractServiceImpl implements ContractsService {
 		List<ContractComboDto> contractComboDtoList = new ArrayList<ContractComboDto>();
 		for (Object[] contract : contractList) {
 			ContractComboDto contractComboDto = new ContractComboDto();
-			contractComboDto.setId((Long) contract[0]);
+			contractComboDto.setContractId((Long) contract[0]);
 			contractComboDto.setContractName((String) contract[1]);
 			contractComboDto.setContractType((String) contract[2]);
 			contractComboDto.setIsHideDriveTime((Integer) contract[3]);
