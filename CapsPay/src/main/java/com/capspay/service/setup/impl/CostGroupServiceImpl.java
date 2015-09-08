@@ -80,7 +80,7 @@ public class CostGroupServiceImpl implements CostGroupService {
 		List<CostGroupComboDto> costGroupComboDtoList = new ArrayList<CostGroupComboDto>();
 		for (Object[] costGroup : costGroupList) {
 			CostGroupComboDto costGroupComboDto = new CostGroupComboDto();
-			costGroupComboDto.setId((Long) costGroup[0]);
+			costGroupComboDto.setCostGroupid((Long) costGroup[0]);
 			costGroupComboDto.setCostGroup((String) costGroup[1]);
 			costGroupComboDto.setDescription((String) costGroup[2]);
 			costGroupComboDto.setAcctType((String) costGroup[3]);
