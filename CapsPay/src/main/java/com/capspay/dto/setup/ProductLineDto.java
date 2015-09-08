@@ -7,7 +7,7 @@ public class ProductLineDto implements Serializable {
 
 	private static final long serialVersionUID = -7771869229454328274L;
 
-	private Long id;
+	private Long productLineId;
 	private String productLine;
 	private String description;
 	private String status;
@@ -19,14 +19,15 @@ public class ProductLineDto implements Serializable {
 	private Long updateUser;
 	private Boolean success = false;
 
-	public Long getId() {
-		return id;
+
+	public Long getProductLineId() {
+		return productLineId;
 	}
 
-	public void setId(Long id) {
-		this.id = id;
+	public void setProductLineId(Long productLineId) {
+		this.productLineId = productLineId;
 	}
-
+	
 	public String getProductLine() {
 		return productLine;
 	}
