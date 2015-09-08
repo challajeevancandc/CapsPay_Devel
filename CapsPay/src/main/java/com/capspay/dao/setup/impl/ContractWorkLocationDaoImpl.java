@@ -14,8 +14,7 @@ import com.capspay.model.setup.ContractWorkLocation;
 
 @Repository
 public class ContractWorkLocationDaoImpl implements ContractWorkLocationDao {
-	private static final Logger logger = LoggerFactory
-			.getLogger(ContractWorkLocationDaoImpl.class);
+	private static final Logger logger = LoggerFactory.getLogger(ContractWorkLocationDaoImpl.class);
 
 	@PersistenceContext
 	private EntityManager entityManager;
@@ -25,8 +24,7 @@ public class ContractWorkLocationDaoImpl implements ContractWorkLocationDao {
 	public List<ContractWorkLocation> getContractWorkLocationsList(int id,
 			String filterByParam, String orderByParam) {
 		logger.info("ContractWorkLocationDaoImpl -> getContractWorkLocationsList");
-		return (List<ContractWorkLocation>) entityManager
-				.createNamedQuery(ContractWorkLocation.GET_CONTRACT_WORK_LOCATION_LIST);
+		return (List<ContractWorkLocation>) entityManager.createNamedQuery(ContractWorkLocation.GET_CONTRACT_WORK_LOCATION_LIST);
 		/*
 		 * return (List<ContractWorkLocation>) this.sessionFactory
 		 * .getCurrentSession().createCriteria(ContractWorkLocation.class)

@@ -23,7 +23,11 @@ import com.capspay.model.system.Location;
  * @author pdevi
  * 
  */
-@NamedQueries({ @NamedQuery(name = "ContractWorkLocation.getContractWorkLocationList", query = "SELECT contwloc FROM ContractWorkLocation contwloc WHERE contwloc.deleted = 0  ") })
+@NamedQueries({
+	@NamedQuery(name = "ContractWorkLocation.getContractWorkLocationList",
+											query = "SELECT c FROM ContractWorkLocation c WHERE c.deleted = 0 ") 
+})
+
 @Entity
 @Table(name = "hg_contract_work_location")
 public class ContractWorkLocation implements Serializable {
@@ -33,7 +37,7 @@ public class ContractWorkLocation implements Serializable {
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
 	@Column(name = "IDCONTRACT_WORK_LOCATION")
-	private Long id;
+	private Long contractWorkLocationId;
 
 	// @Column(name = "LOC_CODE")
 	private String locCode;
@@ -42,10 +46,10 @@ public class ContractWorkLocation implements Serializable {
 	private String locName;
 
 	@Column(name = "IDLOCATION")
-	private Integer idLocation;
+	private Integer locationId;
 
 	@Column(name = "IDCONTRACT")
-	private Integer idContract;
+	private Integer contractId;
 
 	@Column(name = "DELETED")
 	private Integer deleted = 0;
@@ -60,7 +64,7 @@ public class ContractWorkLocation implements Serializable {
 	private Long updateUser;
 
 	@OneToOne(targetEntity = Location.class, cascade = CascadeType.ALL)
-	@JoinColumn(name = "idLocation", referencedColumnName = "idLocation", insertable = false, updatable = false)
+	@JoinColumn(name = "locationId", referencedColumnName = "locationId", insertable = false, updatable = false)
 	private Location location;
 
 	public Location getLocation() {
@@ -71,12 +75,12 @@ public class ContractWorkLocation implements Serializable {
 		this.location = location;
 	}
 
-	public Long getId() {
-		return id;
+	public Long getContractWorkLocationId() {
+		return contractWorkLocationId;
 	}
 
-	public void setId(Long id) {
-		this.id = id;
+	public void setContractWorkLocationId(Long contractWorkLocationId) {
+		this.contractWorkLocationId = contractWorkLocationId;
 	}
 
 	public String getLocCode() {
@@ -95,20 +99,20 @@ public class ContractWorkLocation implements Serializable {
 		this.locName = locName;
 	}
 
-	public Integer getIdLocation() {
-		return idLocation;
+	public Integer getLocationId() {
+		return locationId;
 	}
 
-	public void setIdLocation(Integer idLocation) {
-		this.idLocation = idLocation;
+	public void setLocationId(Integer locationId) {
+		this.locationId = locationId;
 	}
 
-	public Integer getIdContract() {
-		return idContract;
+	public Integer getContractId() {
+		return contractId;
 	}
 
-	public void setIdContract(Integer idContract) {
-		this.idContract = idContract;
+	public void setContractId(Integer contractId) {
+		this.contractId = contractId;
 	}
 
 	public Integer getDeleted() {
