@@ -8,7 +8,7 @@ Ext.define('CapsPay.model.reports.Report', {
 	extend : 'Ext.data.Model',
 	fields : [
 			{
-				name : 'id', // idReport
+				name : 'reportId', // idReport
 				type : 'int'
 			},
 			{
@@ -28,7 +28,7 @@ Ext.define('CapsPay.model.reports.Report', {
 				type : 'int'
 			},
 			{
-				name : 'isUserCol',
+				name : 'isUserColumn',
 				type : 'int'
 			},
 			{
@@ -36,7 +36,7 @@ Ext.define('CapsPay.model.reports.Report', {
 				type : 'int'
 			},
 			{
-				name : 'exportDir',
+				name : 'exportDirectory',
 				type : 'string'
 			},
 			{
@@ -48,7 +48,7 @@ Ext.define('CapsPay.model.reports.Report', {
 				type : 'string'
 			},
 			{
-				name : 'sproc',
+				name : 'storeProcedureName',
 				type : 'string'
 			},
 			{

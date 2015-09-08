@@ -55,7 +55,8 @@ Ext.define('CapsPay.view.adminview.reports.reportgroupdetail.ReportGroupDetail',
 			},
 			listeners : {
 				select : 'onReportGroupSelect'
-			}
+			},
+			name : 'reportGroupId'
 
 		} ],
 		columns : [ {
@@ -64,7 +65,7 @@ Ext.define('CapsPay.view.adminview.reports.reportgroupdetail.ReportGroupDetail',
 			text : 'Idreport Group Detail',
 			minWidth : 120,
 			hidden : true,
-			dataIndex : 'id'
+			dataIndex : 'reportGroupDetailId'
 		}, {
 			text : 'Report Name',
 			minWidth : 200,

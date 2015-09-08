@@ -11,6 +11,8 @@ import javax.persistence.GenerationType;
 import javax.persistence.Id;
 import javax.persistence.JoinColumn;
 import javax.persistence.ManyToOne;
+import javax.persistence.NamedQueries;
+import javax.persistence.NamedQuery;
 import javax.persistence.Table;
 
 import com.capspay.model.security.User;
@@ -21,6 +23,11 @@ import com.capspay.model.security.User;
  * @author kshahu
  *
  */
+@NamedQueries({
+	@NamedQuery(name="Report.getReportComboList" , 
+  	                      query="SELECT r FROM Report r WHERE r.deleted = 0  ORDER BY r.reportName ")	                      
+})
+
 
 @Entity
 @Table(name = "rp_report")
@@ -28,10 +35,13 @@ public class Report implements Serializable {
 
 	private static final long serialVersionUID = 5158496055752954903L;
 
+	public static final String GET_REPORT_COMBO_LIST_BY_REPORTS = "Report.getReportComboList";
+	
+	
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
 	@Column(name = "idreport")
-	private Long id;
+	private Long reportId;
 
 	@Column(name = "report_code")
 	private String reportCode;
@@ -43,7 +53,7 @@ public class Report implements Serializable {
 	private Integer isKodakReport;
 
 	@Column(name = "is_usercol")
-	private Integer isUserCol;
+	private Integer isUserColumn;
 
 	@Column(name = "is_exportPDF")
 	private Integer isExportPdf;
@@ -52,7 +62,7 @@ public class Report implements Serializable {
 	private Integer deleted;
 
 	@Column(name = "export_dir")
-	private String exportDir;
+	private String exportDirectory;
 	
 	@Column(name = "IS_CRYSTAL")
 	private Integer isCrystal;
@@ -64,7 +74,7 @@ public class Report implements Serializable {
 	private String reportFormats;
 	
 	@Column(name = "sproc")
-	private String sproc;
+	private String storeProcedureName;
 	
 	@Column(name = "UPDATE_COUNT")
 	private Integer updateCount;
@@ -88,12 +98,12 @@ public class Report implements Serializable {
 		this.deleted = deleted;
 	}
 
-	public Long getId() {
-		return id;
+	public Long getReportId() {
+		return reportId;
 	}
 
-	public void setId(Long id) {
-		this.id = id;
+	public void setReportId(Long reportId) {
+		this.reportId = reportId;
 	}
 
 	public String getReportCode() {
@@ -120,12 +130,12 @@ public class Report implements Serializable {
 		this.isKodakReport = isKodakReport;
 	}
 
-	public Integer getIsUserCol() {
-		return isUserCol;
+	public Integer getIsUserColumn() {
+		return isUserColumn;
 	}
 
-	public void setIsUserCol(Integer isUserCol) {
-		this.isUserCol = isUserCol;
+	public void setIsUserColumn(Integer isUserColumn) {
+		this.isUserColumn = isUserColumn;
 	}
 
 	public Integer getIsExportPdf() {
@@ -136,12 +146,12 @@ public class Report implements Serializable {
 		this.isExportPdf = isExportPdf;
 	}
 
-	public String getExportDir() {
-		return exportDir;
+	public String getExportDirectory() {
+		return exportDirectory;
 	}
 
-	public void setExportDir(String exportDir) {
-		this.exportDir = exportDir;
+	public void setExportDirectory(String exportDirectory) {
+		this.exportDirectory = exportDirectory;
 	}
 
 }

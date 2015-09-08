@@ -25,7 +25,7 @@ Ext.define('CapsPay.view.adminview.reports.reportgroupdetail.ReportGroupDetailFo
 		xtype : 'customtextfield',
 		fieldLabel : 'Idreport Group Detail',
 		hidden : true,
-		name : 'id'
+		name : 'reportGroupDetailId'
 	}, {
 		xtype : 'customtextfield',
 		fieldLabel : 'UpdateCount',

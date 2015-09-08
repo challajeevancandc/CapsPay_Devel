@@ -1,18 +1,13 @@
 package com.capspay.dao.reports.impl;
 
-import java.io.Serializable;
+import java.util.ArrayList;
 import java.util.List;
 
-import org.hibernate.Criteria;
-import org.hibernate.Query;
-import org.hibernate.Session;
-import org.hibernate.SessionFactory;
-import org.hibernate.criterion.Order;
-import org.hibernate.criterion.Restrictions;
-import org.hibernate.sql.JoinType;
+import javax.persistence.EntityManager;
+import javax.persistence.PersistenceContext;
+
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Repository;
 
 import com.capspay.dao.reports.ReportGroupDetailDao;
@@ -25,8 +20,8 @@ public class ReportGroupDetailDaoImpl implements ReportGroupDetailDao {
 	public static final Logger logger = LoggerFactory
 			.getLogger(ReportGroupDetailDaoImpl.class);
 
-	@Autowired
-	SessionFactory sessionFactory;
+	@PersistenceContext
+	private EntityManager entityManager;
 
 	/**
 	 * Get report list for report detail page (Admin's reports section)
@@ -37,19 +32,27 @@ public class ReportGroupDetailDaoImpl implements ReportGroupDetailDao {
 	@SuppressWarnings("unchecked")
 	@Override
 	public List<Report> getReportComboList() {
+		List<Report> reportComboList = new ArrayList<Report>();
 		logger.info("ReportGroupDetailDaoImpl -> getReportComboList");
+		try {
+			return (List<Report>) entityManager.createNamedQuery(Report.GET_REPORT_COMBO_LIST_BY_REPORTS);
+		} catch (Exception e) {
+			e.printStackTrace();
+		}
+		return reportComboList;
+		
+		/*logger.info("ReportGroupDetailDaoImpl -> getReportComboList");
 		Criteria criteria = this.sessionFactory.getCurrentSession()
 				.createCriteria(Report.class);
 		criteria.add(Restrictions.ne("deleted", new Integer(1)));
 		criteria.addOrder(Order.asc("reportName"));
-		return (List<Report>) criteria.list();
+		return (List<Report>) criteria.list();*/
 	}
 
 	@SuppressWarnings("unchecked")
 	@Override
-	public List<ReportGroupDetail> getReportListBasedUponReportGroup(
-			Long reportGroupId) {
-		logger.info("ReportGroupDetailDaoImpl -> getReportListBasedUponReportGroup");
+	public List<ReportGroupDetail> getReportListBasedUponReportGroup(Long reportGroupId) {
+		/*logger.info("ReportGroupDetailDaoImpl -> getReportListBasedUponReportGroup");
 		Criteria criteria = this.sessionFactory.getCurrentSession()
 				.createCriteria(ReportGroupDetail.class, "reportGroupDetail");
 		criteria.createAlias("reports", "report", JoinType.LEFT_OUTER_JOIN,
@@ -62,8 +65,9 @@ public class ReportGroupDetailDaoImpl implements ReportGroupDetailDao {
 				new Long(reportGroupId)));
 		criteria.addOrder(Order.asc("reportGroupDetail.reportOrder"));
 		criteria.addOrder(Order.asc("report.reportName"));
-		return (List<ReportGroupDetail>) criteria.list();
+		return (List<ReportGroupDetail>) criteria.list();*/
 
+		return null;
 	}
 
 	/**
@@ -75,7 +79,7 @@ public class ReportGroupDetailDaoImpl implements ReportGroupDetailDao {
 	@SuppressWarnings("unchecked")
 	@Override
 	public List<Object[]> getReportListBasedUponReportGroup1(Long reportGroupId) {
-		logger.info("ReportGroupDetailDaoImpl -> getReportListBasedUponReportGroup");
+		/*logger.info("ReportGroupDetailDaoImpl -> getReportListBasedUponReportGroup");
 		Query query = this.sessionFactory
 				.getCurrentSession()
 				.createQuery(
@@ -88,7 +92,9 @@ public class ReportGroupDetailDaoImpl implements ReportGroupDetailDao {
 								+ "  order by t1.reportOrder,t2.reportName ");
 
 		query.setParameter("reportGroupId", reportGroupId);
-		return query.list();
+		return query.list();*/
+		
+		return null;
 
 	}
 
@@ -101,7 +107,9 @@ public class ReportGroupDetailDaoImpl implements ReportGroupDetailDao {
 	@SuppressWarnings("unchecked")
 	@Override
 	public Object[] saveOrUpdateReportInReportGroup(ReportGroupDetail reportGroupDetail) {
-		logger.info("ReportGroupDetailDaoImpl -> saveOrUpdateReportInReportGroup");
+		
+		return null;
+		/*logger.info("ReportGroupDetailDaoImpl -> saveOrUpdateReportInReportGroup");
 		 Object[] resObj= new Object[1];
 		 resObj[0]=null;
 		try{
@@ -134,13 +142,7 @@ public class ReportGroupDetailDaoImpl implements ReportGroupDetailDao {
 		query.setParameter("id", idReportGroupDetail);
 		query.setParameter("deleted", reportGroupDetail.getDeleted());
 		
-		/*List<Object[]> l = query.list();//.get(0);
-		Iterator<Object[]> obs1 = l.iterator();
 		
-		while(obs1.hasNext()){
-			Object[] lookupObj = (Object[]) obs1.next();
-			resObj[0]=lookupObj;
-		}*/
 		
 		return (Object[]) query.list().get(0);
 		}
@@ -148,8 +150,15 @@ public class ReportGroupDetailDaoImpl implements ReportGroupDetailDao {
 			e.printStackTrace();
 		}
 		
-		return resObj;
+		return resObj;*/
 		
+		/*List<Object[]> l = query.list();//.get(0);
+		Iterator<Object[]> obs1 = l.iterator();
+		
+		while(obs1.hasNext()){
+			Object[] lookupObj = (Object[]) obs1.next();
+			resObj[0]=lookupObj;
+		}*/
 		/*if(!isExist){
 			Query query = session.createQuery(
 					"select t1.id,t1.reportGroupId,t1.reportId,t2.reportCode,t2.reportName,t1.reportOrder,"
@@ -174,8 +183,8 @@ public class ReportGroupDetailDaoImpl implements ReportGroupDetailDao {
 		//return resObj;
 	}
 
-	public void setSessionFactory(SessionFactory sessionFactory) {
-		this.sessionFactory = sessionFactory;
+	public void setEntityManager(EntityManager entityManager) {
+		this.entityManager = entityManager;
 	}
 
 }

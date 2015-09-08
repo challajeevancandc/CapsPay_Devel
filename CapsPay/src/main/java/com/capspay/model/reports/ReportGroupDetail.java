@@ -25,7 +25,7 @@ public class ReportGroupDetail implements Serializable {
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
 	@Column(name = "idReport_group_detail")
-	private Long id;
+	private Long reportGroupDetailId;
 
 	@Column(name = "idReport_group")
 	private Long reportGroupId;
@@ -84,12 +84,12 @@ public class ReportGroupDetail implements Serializable {
 		this.reports = reports;
 	}
 
-	public Long getId() {
-		return id;
+	public Long getReportGroupDetailId() {
+		return reportGroupDetailId;
 	}
 
-	public void setId(Long id) {
-		this.id = id;
+	public void setReportGroupDetailId(Long reportGroupDetailId) {
+		this.reportGroupDetailId = reportGroupDetailId;
 	}
 
 	public Long getReportGroupId() {

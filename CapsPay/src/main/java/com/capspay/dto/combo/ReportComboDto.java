@@ -14,7 +14,7 @@ public class ReportComboDto implements Serializable {
 	
 	private static final long serialVersionUID = 8038620491540354101L;
 
-	private Long id;
+	private Long reportId;
 	
 	private String reportCode;
 	
@@ -22,11 +22,11 @@ public class ReportComboDto implements Serializable {
 	
 	private Integer isKodakReport;
 	
-	private Integer isUserCol;
+	private Integer isUserColumn;
 	
 	private Integer isExportPdf;
 	
-	private String exportDir;
+	private String exportDirectory;
 	
 	private Integer isCrystal;
 	
@@ -34,7 +34,7 @@ public class ReportComboDto implements Serializable {
 	
 	private String reportFormats;
 	
-	private String sproc;
+	private String storeProcedureName;
 	
 	private Integer updateCount;
 	
@@ -46,12 +46,12 @@ public class ReportComboDto implements Serializable {
 	
 	private Integer deleted;
 
-	public Long getId() {
-		return id;
+	public Long getReportId() {
+		return reportId;
 	}
 
-	public void setId(Long id) {
-		this.id = id;
+	public void setReportId(Long reportId) {
+		this.reportId = reportId;
 	}
 
 	public String getReportCode() {
@@ -78,12 +78,12 @@ public class ReportComboDto implements Serializable {
 		this.isKodakReport = isKodakReport;
 	}
 
-	public Integer getIsUserCol() {
-		return isUserCol;
+	public Integer getIsUserColumn() {
+		return isUserColumn;
 	}
 
-	public void setIsUserCol(Integer isUserCol) {
-		this.isUserCol = isUserCol;
+	public void setIsUserColumn(Integer isUserColumn) {
+		this.isUserColumn = isUserColumn;
 	}
 
 	public Integer getIsExportPdf() {
@@ -94,12 +94,12 @@ public class ReportComboDto implements Serializable {
 		this.isExportPdf = isExportPdf;
 	}
 
-	public String getExportDir() {
-		return exportDir;
+	public String getExportDirectory() {
+		return exportDirectory;
 	}
 
-	public void setExportDir(String exportDir) {
-		this.exportDir = exportDir;
+	public void setExportDirectory(String exportDirectory) {
+		this.exportDirectory = exportDirectory;
 	}
 
 	public Integer getIsCrystal() {
@@ -126,12 +126,12 @@ public class ReportComboDto implements Serializable {
 		this.reportFormats = reportFormats;
 	}
 
-	public String getSproc() {
-		return sproc;
+	public String getStoreProcedureName() {
+		return storeProcedureName;
 	}
 
-	public void setSproc(String sproc) {
-		this.sproc = sproc;
+	public void setStoreProcedureName(String storeProcedureName) {
+		this.storeProcedureName = storeProcedureName;
 	}
 
 	public Integer getUpdateCount() {
