@@ -8,45 +8,73 @@ public class PaymentTypeDto implements Serializable {
 	private static final long serialVersionUID = -3322818979678751082L;
 
 	private Long paymentTypeId;
+	
 	private String payType;
+	
 	private String description;
 
 	private Integer sortOrder;
+	
 	private Integer isMultiple;
+	
 	private Integer isUsage;
+	
 	private Integer isSession;
 
 	private Double scale;
 
 	private Integer isVacation;
+	
 	private Integer isHoliday;
+	
 	private Integer isMisc;
+	
 	private Integer isExpense;
+	
 	private Integer isTaxable;
+	
 	private Integer isCompable;
+	
 	private Integer isFringeable;
+	
 	private Integer isCommissionable;
+	
 	private Integer isFeesable;
+	
 	private Integer isRegularPay;
+	
 	private Integer isOvertimePay;
+	
 	private Integer isSupplementalPay;
-
-	private String revMask;
-	private String expMask;
-	private String revMaskCorp;
-	private String expMaskCorp;
+	
+	private String revenueMask;
+	
+	private String expenseMask;
+	
+	private String revenueMaskCorp;
+	
+	private String expenseMaskCorp;
+	
 	private String status;
 
 	private Integer isArtist;
+	
 	private Integer isShowHours;
+	
 	private Integer isShowLocation;
+	
 	private Integer isSickTimeAccrual;
 
 	private Integer deleted = 0;
+	
 	private Integer updateCount = 0;
+	
 	private Date updateDatetime;
+	
 	private Date createDatetime;
+	
 	private Long updateUser;
+	
 	private Boolean success = false;
 
 	
@@ -210,39 +238,7 @@ public class PaymentTypeDto implements Serializable {
 	public void setIsSupplementalPay(Integer isSupplementalPay) {
 		this.isSupplementalPay = isSupplementalPay;
 	}
-
-	public String getRevMask() {
-		return revMask;
-	}
-
-	public void setRevMask(String revMask) {
-		this.revMask = revMask;
-	}
-
-	public String getExpMask() {
-		return expMask;
-	}
-
-	public void setExpMask(String expMask) {
-		this.expMask = expMask;
-	}
-
-	public String getRevMaskCorp() {
-		return revMaskCorp;
-	}
-
-	public void setRevMaskCorp(String revMaskCorp) {
-		this.revMaskCorp = revMaskCorp;
-	}
-
-	public String getExpMaskCorp() {
-		return expMaskCorp;
-	}
-
-	public void setExpMaskCorp(String expMaskCorp) {
-		this.expMaskCorp = expMaskCorp;
-	}
-
+	
 	public String getStatus() {
 		return status;
 	}
@@ -281,6 +277,38 @@ public class PaymentTypeDto implements Serializable {
 
 	public void setIsSickTimeAccrual(Integer isSickTimeAccrual) {
 		this.isSickTimeAccrual = isSickTimeAccrual;
+	}
+
+	public String getRevenueMask() {
+		return revenueMask;
+	}
+
+	public void setRevenueMask(String revenueMask) {
+		this.revenueMask = revenueMask;
+	}
+
+	public String getExpenseMask() {
+		return expenseMask;
+	}
+
+	public void setExpenseMask(String expenseMask) {
+		this.expenseMask = expenseMask;
+	}
+
+	public String getRevenueMaskCorp() {
+		return revenueMaskCorp;
+	}
+
+	public void setRevenueMaskCorp(String revenueMaskCorp) {
+		this.revenueMaskCorp = revenueMaskCorp;
+	}
+
+	public String getExpenseMaskCorp() {
+		return expenseMaskCorp;
+	}
+
+	public void setExpenseMaskCorp(String expenseMaskCorp) {
+		this.expenseMaskCorp = expenseMaskCorp;
 	}
 
 	public Integer getDeleted() {
