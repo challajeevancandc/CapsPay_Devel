@@ -129,12 +129,33 @@ Ext.define('CapsPay.util.Helper', {
 		// reload store
 		store.load();
 	},
+	
+	// function to remove the tabitem based upon header eor/client combo selection 
+	removeDependentTabItem : function (dependencyValue) {
+		// get tabPanel object
+		var tabPanel = Ext.ComponentQuery.query('#centerTabPanelItemId')[0];
+		// get the navigation panel store(treepanel) and remove the dependent pages based upon Eor selection
+		var menuListStore = Ext.ComponentQuery.query('#menuList')[0].getStore();
+		var menuItemCount = menuListStore.getCount();
+		for(var i = 0 ; i < menuItemCount ; i++){
+			var record =  menuListStore.getAt(i);
+			if(record.get(dependencyValue)){
+				var itemSelector = record.get('xtype');
+				// get the tabitem and remove it from tabpanel after eor change
+				var currentTabItem = Ext.ComponentQuery.query(itemSelector,tabPanel)[0];
+				if (currentTabItem != undefined) {
+					tabPanel.remove(currentTabItem);
+				}
+			}
+		}
+	},
+	
 	/* Common code to display the msg like informational/error/warning/question
 	 *  like information ->  Ext.MessageBox.INFO
 	 *  error -> Ext.MessageBox.ERROR
 	 *  warning -> Ext.MessageBox.WARNING
 	 * */
-	showMsg : function(titleText, infoMsg, btn, showIcon) {
+	showMessage : function(titleText, infoMsg, btn, showIcon) {
 		Ext.MessageBox.show({
 			title : titleText,
 			msg : infoMsg,

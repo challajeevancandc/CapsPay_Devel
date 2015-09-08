@@ -61,23 +61,23 @@ Ext.define('CapsPay.util.Validation', {
 		
 		//Require a valid State if the country is either US or CA.
 		if((countryValue.indexOf('US') != -1 || countryValue.indexOf('CA') != -1) && stateValue.trim().length == 0){
-			Helper.showMsg('State Error','State must not be blank if the country is either USA or Canada.',null,Ext.MessageBox.ERROR);
+			Helper.showMessage('State Error','State must not be blank if the country is either USA or Canada.',null,Ext.MessageBox.ERROR);
 			stateField.focus();
 			return false;
 		}
 		if((countryValue.indexOf('US') != -1 || countryValue.indexOf('USA') != -1) && zipValue.trim().length < 5){
-			Helper.showMsg('Zip Error','Zip code should be atleast of 5 digits.',null,Ext.MessageBox.ERROR);
+			Helper.showMessage('Zip Error','Zip code should be atleast of 5 digits.',null,Ext.MessageBox.ERROR);
 			zipField.focus();
 			return false;
 		}
 		//Require a valid ZIP if the country is US
 		if(countryValue.indexOf('US') != -1 && !(regExp1.test(zipValue.trim()) || regExp2.test(zipValue.trim()))){
-			Helper.showMsg('Zip Error','Zip is not valid for a '+countryField.getRawValue()+' address.',null,Ext.MessageBox.ERROR);
+			Helper.showMessage('Zip Error','Zip is not valid for a '+countryField.getRawValue()+' address.',null,Ext.MessageBox.ERROR);
 			zipField.focus();
 			return false;
 		}
 		else if((countryValue.indexOf('CA') != -1 || countryValue.indexOf('GB') != -1) && zipValue.trim().length == 0){
-			Helper.showMsg('Zip Error','Zip must not be blank.',null,Ext.MessageBox.ERROR);
+			Helper.showMessage('Zip Error','Zip must not be blank.',null,Ext.MessageBox.ERROR);
 			zipField.focus();
 			return false;
 		}

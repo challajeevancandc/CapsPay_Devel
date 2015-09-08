@@ -4,10 +4,10 @@
  * @author kshahu
  */
 
-Ext.define('CapsPay.view.navigation.NavPanelController',
+Ext.define('CapsPay.view.navigation.NavigationPanelController',
 {
 	extend : 'Ext.app.ViewController',
-	alias : 'controller.navpanelctrl',
+	alias : 'controller.navigationctrl',
 	onThemeComboRender : function() {
 		this.lookupReference('themeCmb').setValue(
 				sessionStorage.getItem('newTheme'));
@@ -19,43 +19,40 @@ Ext.define('CapsPay.view.navigation.NavPanelController',
 		// reload page after the change
 		window.location.reload();
 	},
-	onMenuItemClick : function(view, rec, item, index, e,
-			eventArgs) {
-		
-		if (rec.get('parentId') === "root"
-				&& rec.get('text') == "Main App") {
+	onMenuItemClick : function(view, record, item, index, e, eventArgs) {
+		// get tabPanel object
+		var tabPanel = Ext.ComponentQuery.query('#centerTabPanelItemId')[0];
+		// show message if client header combo is not selected
+		if(record.get('isClientHeaderDependent')){
+			if(Ext.ComponentQuery.query('#cmbHeaderClientListId')[0].getValue() == undefined ){
+				Helper.showMessage('Information','You must select a client in the header.',null,Ext.MessageBox.INFO);
+				return ;
+			}
+		}
+		if (record.get('parentId') === "root" && record.get('text') == "Main App") {
 			//Redirect to Main App
 			this.redirectToApp(0);
-		} else if (rec.get('parentId') === "root"
-				&& rec.get('text') == "Admin App") {
+		} else if (record.get('parentId') === "root" && record.get('text') == "Admin App") {
 			//Redirect to Admin App
 			this.redirectToApp(1);
 		} else {
-			if (rec.get('parentId') != "root") {
+			if (record.get('parentId') != "root") {
 				// code to update hash in url for routing
-				var titleText = rec.get('text');
-				var icon = rec.get('iconCls');
-				var nodeText = rec.get('text')
-						.replace(/ /g, '').replace('/', '');
+				var titleText = record.get('text');
+				var icon = record.get('iconCls');
+				var nodeText = record.get('text').replace(/ /g, '').replace('/', '');
 				var hash = '!' + (nodeText || 'home');
 				var itemSelector = '#' + nodeText;
-				var tabPanelObj = this.getView().up().down(
-						'#centerTabPanelItemId');
-				if (Ext.ComponentQuery.query(itemSelector,
-						tabPanelObj)[0] != undefined) {
+				if (Ext.ComponentQuery.query(itemSelector,tabPanel)[0] != undefined) {
 					// updating the url for routing
 					this.redirectTo(hash);
 				} else {
-					var xtypeOfView = rec.get('xtype');
-					if (xtypeOfView != ''
-							&& xtypeOfView != undefined && rec.get('isWin') == undefined) {
+					var xtypeOfView = record.get('xtype');
+					if (xtypeOfView != '' && xtypeOfView != undefined && record.get('isWin') == undefined) {
 						// code to open the new tab in tabpanel
 						// if not exist in tabpanel
-						this.openScreenAsTabItem(nodeText, titleText,
-								icon, xtypeOfView, tabPanelObj);
+						this.openScreenAsTabItem(nodeText, titleText,icon, xtypeOfView, tabPanel);
 					} else {
-						/*this.openScreenAsTabItem(nodeText, titleText,
-								'employeedetail', tabPanelObj);*/
 						//Show popup window instead of tab item if IsWin =true
 						 Ext.widget(xtypeOfView);
 						
@@ -67,9 +64,9 @@ Ext.define('CapsPay.view.navigation.NavPanelController',
 		}
 
 	},
-	openScreenAsTabItem : function(nodeText, titleText, icon,
-			xtypeofview, tabPanelObj) { // function to open new
-										// tab in tabpanel
+	
+	// function to open new tab in tabpanel
+	openScreenAsTabItem : function(nodeText, titleText, icon,xtypeofview, tabPanelObj) { 
 		tabPanelObj.add({
 			title : titleText,
 			iconCls : icon,
@@ -78,17 +75,9 @@ Ext.define('CapsPay.view.navigation.NavPanelController',
 			closable : true
 		}).show();
 	},
-	/*
-	 * expandAllOnClick:function(){
-	 * this.getView().down('treepanel').expandAll(); },
-	 * collapseAllOnClick:function(){ var
-	 * treePanel=this.getView().down('treepanel');
-	 * treePanel.collapseAll(function(){
-	 * if(treePanel.getRootNode()){ var
-	 * rootNode=treePanel.getRootNode();
-	 * treePanel.expandNode(rootNode); } }); },
-	 */
-	expandAndCollapseMenuList : function(btn, pressed, eOpts) { // function to collapse or expand the menulist
+	
+	// function to collapse or expand the menulist
+	expandAndCollapseMenuList : function(btn, pressed, eOpts) { 
 		if (pressed) {
 			btn.setIconCls('collapse-icon');
 			btn.setTooltip('Collapse All');
@@ -140,11 +129,7 @@ Ext.define('CapsPay.view.navigation.NavPanelController',
 							// As soon as we find a visible
 							// child, this branch node must be
 							// visible.
-							for (i = 0; i < len
-									&& !(visible = children[i]
-											.get('visible')); i++)
-								;
-
+							for (i = 0; i < len	&& !(visible = children[i].get('visible')); i++)
 							if (visible && node.isLeaf()) {
 								matches++;
 							}

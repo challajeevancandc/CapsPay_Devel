@@ -33,7 +33,7 @@ Ext.define('CapsPay.view.adminview.setup.feetype.FeeTypeController', {
 	
 	isFeeTypeValid : function(cbBasedOnWcomp, cmbWCompType1) {
 		if(cbBasedOnWcomp.getValue() && cmbWCompType1.getValue() == null) {
-			Helper.showMsg('Error','You must select at least one WComp code',null,Ext.MessageBox.ERROR);
+			Helper.showMessage('Error','You must select at least one WComp code',null,Ext.MessageBox.ERROR);
 			cmbWCompType1.focus();
 			return false;
 		}

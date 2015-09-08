@@ -37,7 +37,7 @@ Ext.define('CapsPay.view.mainview.inquiry.employee.EmployeeController', {
 		
 	},
 	onSelectConsolidateBy : function(){
-		Helper.showMsg("Error","You must eneter either SSN or a check number or a batch number.",Ext.MessageBox.INFO);
+		Helper.showMessage("Error","You must eneter either SSN or a check number or a batch number.",Ext.MessageBox.INFO);
     },
     
 	onEmpSearchComboSelect : function(cmb, record, eOpts) {

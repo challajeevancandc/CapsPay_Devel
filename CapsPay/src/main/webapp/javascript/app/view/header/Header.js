@@ -1,219 +1,234 @@
 /*
  * Header view of the application
+ * 
  * @author kshahu
  * */
 
-Ext.define('CapsPay.view.header.Header', {
-	extend : 'Ext.toolbar.Toolbar',
-	requires : [ 'Ext.toolbar.Toolbar', 'Ext.button.Button',
-			'Ext.form.field.ComboBox', 'Ext.button.Cycle',
-			'CapsPay.view.header.HeaderController',
-			'CapsPay.view.header.HeaderModel'
-			],
-	xtype : 'app-header',
-	controller : 'headerctrl',
-	viewModel : {
-		type : 'headerviewmodel'
-	},
-	layout : {
-		type : 'hbox',
-		pack : 'start',
-		align : 'stretch'
-	},
-	// enableOverflow:true,
-	items : [ {
-		xtype : 'panel',
-		width : 250,
-		cls : 'logoCls',
-		items : [ {
-			xtype : 'image',
-			alt : 'Company Logo',
-			width : 150,
-			src : Helper.getAppLogo()
-		} ]
+Ext.define('CapsPay.view.header.Header',{
+					extend : 'Ext.toolbar.Toolbar',
+					requires : [ 'Ext.toolbar.Toolbar', 'Ext.button.Button',
+							'Ext.form.field.ComboBox', 'Ext.button.Cycle',
+							'CapsPay.view.header.HeaderController',
+							'CapsPay.view.header.HeaderModel' ],
+					xtype : 'app-header',
+					controller : 'headerctrl',
+					viewModel : {
+						type : 'headerviewmodel'
+					},
+					layout : {
+						type : 'hbox',
+						pack : 'start',
+						align : 'stretch'
+					},
+					// enableOverflow:true,
+					items : [
+							{
+								xtype : 'panel',
+								width : 250,
+								cls : 'logoCls',
+								items : [ {
+									xtype : 'image',
+									alt : 'Company Logo',
+									width : 150,
+									src : Helper.getAppLogo()
+								} ]
 
-	}, {
-		xtype : 'panel',
-		border : false,
-		flex : 1,
-		layout : {
-			type : 'vbox',
-			align : 'stretch',
-			pack : 'start'
-		},
-		items : [ {
-			xtype : 'toolbar',
-			cls : 'appMainHeaderId',
-			layout : {
-				type : 'hbox',
-				align : 'stretch',
-				pack : 'start'
-			},
-			enableOverflow : true,
-			items : [
-			         // change label to display the maintenance message
-			         {
-			        	 xtype : 'label',
-			        	 flex : 1,
-			        	 html: '<p id="prodMaintenanceMsg" class="capspay marquee"><span>System will be down for a scheduled maintenance from 1st September 2015, 9.00 PM to 3rd September, 2015 9.AM</span></p>'
-			         },
+							},
+							{
+								xtype : 'panel',
+								border : false,
+								flex : 1,
+								layout : {
+									type : 'vbox',
+									align : 'stretch',
+									pack : 'start'
+								},
+								items : [
+										{
+											xtype : 'toolbar',
+											cls : 'appMainHeaderId',
+											layout : {
+												type : 'hbox',
+												align : 'stretch',
+												pack : 'start'
+											},
+											enableOverflow : true,
+											items : [
+													// change label to display
+													// the maintenance message
+													{
+														xtype : 'label',
+														flex : 1,
+														html : '<p id="prodMaintenanceMsg" class="capspay marquee"><span>System will be down for a scheduled maintenance from 1st September 2015, 9.00 PM to 3rd September, 2015 9.AM</span></p>'
+													},
 
-			//'->',
-			{
-				xtype : 'label',
-				cls : 'fieldLbl',
-				text : 'Welcome : '
-			}, {
-				xtype : 'label',
-				cls : 'fieldLbl',
-				itemId : 'loggedInUserDisplayLbl',
-				text : 'userName'
-			}, {
-				xtype : 'tbspacer',
-				width : 10
-			}, {
-				xtype : 'button',
-				iconCls : 'logout-icon',
-				tooltip : 'click to log off',
-				listeners : {
-					click : 'onLogOffBtnClick'
-				}
-			}, {
-				xtype : 'tbspacer'
-			}, {
-				xtype : 'button',
-				iconCls : 'help-icon',
-				tooltip : 'click to see user guide',
-				listeners : {
-					click : 'onHelpBtnClick'
-				}
-			}
+													// '->',
+													{
+														xtype : 'label',
+														cls : 'fieldLbl',
+														text : 'Welcome : '
+													},
+													{
+														xtype : 'label',
+														cls : 'fieldLbl',
+														itemId : 'loggedInUserDisplayLbl',
+														text : 'userName'
+													},
+													{
+														xtype : 'tbspacer',
+														width : 10
+													},
+													{
+														xtype : 'button',
+														iconCls : 'logout-icon',
+														tooltip : 'click to log off',
+														listeners : {
+															click : 'onLogOffBtnClick'
+														}
+													},
+													{
+														xtype : 'tbspacer'
+													},
+													{
+														xtype : 'button',
+														iconCls : 'help-icon',
+														tooltip : 'click to see user guide',
+														listeners : {
+															click : 'onHelpBtnClick'
+														}
+													}
 
-			]
-		}, {
-			xtype : 'toolbar',
-			cls : 'appMainHeaderId',
-			enableOverflow : true,
-			// border:false,
-			items : [ {
-				xtype : 'combo',
-				selectOnFocus : true,
-				fieldLabel : 'EOR',
-				labelSeparator : '',
-				valueField : 'id',
-				forceSelection : true,
-				labelWidth : 30,
-				margin : '0 0 0 10',
-				flex : 1,
-				maxWidth : 130,
-				displayField : 'corpCode',
-				queryMode : 'local',
-				itemId : 'cmbHeaderEorListId',
-				reference : 'cmbHeaderEorList',
-				bind : {
-					store : '{eorList}'
-				},
-				listeners : {
-					select : 'onEORSelection'
-				}
-			}, {
-				xtype : 'combo',
-				selectOnFocus : true,
-				fieldLabel : 'Client',
-				labelSeparator : '',
-				labelWidth : 35,
-				margin : '0 0 0 10',
-				flex : 2,
-				valueField : 'id',
-				displayField : 'clientName',
-				queryMode : 'local',
-				forceSelection : true,
-				itemId : 'cmbHeaderClientListId',
-				reference : 'cmbHeaderClientList',
-				bind : {
-					store : '{clientComboList}'
-				},
-				listeners : {
-					change : 'onClientChange'
-				}
-			}, {
-				xtype : 'combo',
-				selectOnFocus : true,
-				labelSeparator : '',
-				fieldLabel : 'Project',
-				margin : '0 0 0 10',
-				valueField : 'id',
-				labelWidth : 45,
-				flex : 1.5,
-				displayField : 'name',
-				queryMode : 'local',
-				itemId : 'cmbHeaderProjectListId',
-				reference : 'cmbHeaderProjectList',
-				bind : {
-					store : '{projectList}'
-				},
-				listeners : {
-					change : 'onProjectChange'
-				}
-			}, {
-				xtype : 'combo',
-				selectOnFocus : true,
-				labelSeparator : '',
-				fieldLabel : 'Batch',
-				margin : '0 0 0 10',
-				valueField : 'id',
-				displayField : 'name',
-				labelWidth : 40,
-				maxWidth : 180,
-				flex : 1,
-				value : 'All Batches',
-				queryMode : 'local',
-				itemId : 'cmbHeaderBatchTypeListId',
-				reference : 'cmbHeaderBatchType',
-				bind : {
-					store : '{batchTypeComboList}'
-				},
-				listeners : {
-					change : 'onBatchSelectionChange'
-				}
-				
-				/*xtype : 'cycle',
-				showText : true,
-				menu : {
-					items : [ {
-						text : 'all batches',
-						checked : true
-					}, {
-						text : 'open batches'
-					} ]
-				},
-				changeHandler : 'onBatchSelectionChange'*/
-			}, {
-				xtype : 'combo',
-				selectOnFocus : true,
-				labelSeparator : '',
-				margin : '0 0 0 10',
-				valueField : 'id',
-				flex : 1,
-				maxWidth : 250,
-				displayField : 'value',
-				queryMode : 'local',
-				itemId : 'cmbHeaderBatchListId',
-				reference : 'cmbHeaderBatchList',
-				bind : {
-					store : '{batchList}'
-				},
-				listeners : {
-					change : 'onBatchChange'
-				}
-			}
+											]
+										},
+										{
+											xtype : 'toolbar',
+											cls : 'appMainHeaderId',
+											enableOverflow : true,
+											// border:false,
+											items : [
+													{
+														xtype : 'combo',
+														selectOnFocus : true,
+														fieldLabel : 'EOR',
+														labelSeparator : '',
+														valueField : 'id',
+														forceSelection : true,
+														labelWidth : 30,
+														margin : '0 0 0 10',
+														flex : 1,
+														maxWidth : 130,
+														displayField : 'corpCode',
+														queryMode : 'local',
+														itemId : 'cmbHeaderEorListId',
+														reference : 'cmbHeaderEorList',
+														bind : {
+															store : '{eorList}'
+														},
+														listeners : {
+															select : 'onEorSelection'
+														}
+													},
+													{
+														xtype : 'combo',
+														selectOnFocus : true,
+														fieldLabel : 'Client',
+														labelSeparator : '',
+														labelWidth : 35,
+														margin : '0 0 0 10',
+														flex : 2,
+														valueField : 'id',
+														displayField : 'clientName',
+														queryMode : 'local',
+														forceSelection : true,
+														itemId : 'cmbHeaderClientListId',
+														reference : 'cmbHeaderClientList',
+														bind : {
+															store : '{clientComboList}'
+														},
+														listeners : {
+															change : 'onClientChange'
+														}
+													},
+													{
+														xtype : 'combo',
+														selectOnFocus : true,
+														labelSeparator : '',
+														fieldLabel : 'Project',
+														margin : '0 0 0 10',
+														valueField : 'id',
+														labelWidth : 45,
+														flex : 1.5,
+														displayField : 'name',
+														queryMode : 'local',
+														itemId : 'cmbHeaderProjectListId',
+														reference : 'cmbHeaderProjectList',
+														bind : {
+															store : '{projectList}'
+														},
+														listeners : {
+															change : 'onProjectChange'
+														}
+													},
+													{
+														xtype : 'combo',
+														selectOnFocus : true,
+														labelSeparator : '',
+														fieldLabel : 'Batch',
+														margin : '0 0 0 10',
+														valueField : 'id',
+														displayField : 'name',
+														labelWidth : 40,
+														maxWidth : 180,
+														flex : 1,
+														value : 'All Batches',
+														queryMode : 'local',
+														itemId : 'cmbHeaderBatchTypeListId',
+														reference : 'cmbHeaderBatchType',
+														bind : {
+															store : '{batchTypeComboList}'
+														},
+														listeners : {
+															change : 'onBatchSelectionChange'
+														}
 
-			]
-		}
+													/*xtype : 'cycle',
+													showText : true,
+													menu : {
+														items : [ {
+															text : 'all batches',
+															checked : true
+														}, {
+															text : 'open batches'
+														} ]
+													},
+													changeHandler : 'onBatchSelectionChange'*/
+													},
+													{
+														xtype : 'combo',
+														selectOnFocus : true,
+														labelSeparator : '',
+														margin : '0 0 0 10',
+														valueField : 'id',
+														flex : 1,
+														maxWidth : 250,
+														displayField : 'value',
+														queryMode : 'local',
+														itemId : 'cmbHeaderBatchListId',
+														reference : 'cmbHeaderBatchList',
+														bind : {
+															store : '{batchList}'
+														},
+														listeners : {
+															change : 'onBatchChange'
+														}
+													}
 
-		]
-	}
+											]
+										}
 
-	]
+								]
+							}
 
-});
+					]
+
+				});

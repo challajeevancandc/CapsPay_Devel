@@ -14,7 +14,7 @@ Ext.define('CapsPay.view.mainview.inquiry.employeecheck.EmployeeCheckController'
 	alias : 'controller.inquiry-employeecheck-viewctrl',
 
 	onCheckStubBtnClick : function(btn){
-		Helper.showMsg("No Selection","Please select a check in the list below",btn,Ext.MessageBox.INFO);
+		Helper.showMessage("No Selection","Please select a check in the list below",btn,Ext.MessageBox.INFO);
     },
     onCheckDateChange : function(field,newVal,oldVal,eOpts){
 		this.enableDateField(field,'fromCheckDate','toCheckDate');

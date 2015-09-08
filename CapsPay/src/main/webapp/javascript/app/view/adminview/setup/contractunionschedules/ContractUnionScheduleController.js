@@ -39,9 +39,8 @@ Ext.define('CapsPay.view.adminview.setup.contractunionschedules.ContractUnionSch
 	isContractUnionScheduleValid : function(nfGuaranteeHrs, cbHideGuaranteeHrs, cbOnCallInd,
 			cbPaySameAsNonExempt, cbPayGoldOTOnly, cbPayMP, cbPayNP, cbPayRV, cbPayLD,
 			cbVenueMaintCostcodeTime, cbVenueMaintCostcodeValue) {
-			debugger;
 		if(nfGuaranteeHrs.getValue() < 1.0 && cbHideGuaranteeHrs.getValue()) {
-			Helper.showMsg('Error','If you set "Hide Guarantee Hrs", you must enter "Guarantee Hrs"',null,Ext.MessageBox.ERROR);
+			Helper.showMessage('Error','If you set "Hide Guarantee Hrs", you must enter "Guarantee Hrs"',null,Ext.MessageBox.ERROR);
 			nfGuaranteeHrs.focus();
 			return false;
 		}
@@ -49,14 +48,14 @@ Ext.define('CapsPay.view.adminview.setup.contractunionschedules.ContractUnionSch
 			if(cbPaySameAsNonExempt.getValue() 
 					&& (cbPayGoldOTOnly.getValue() || cbPayMP.getValue() 
 							|| cbPayNP.getValue() || cbPayRV.getValue() || cbPayLD.getValue())) {
-				Helper.showMsg('Error','Pay Same as Non Exempt is mutually exclusive with all other On Call options',null,Ext.MessageBox.ERROR);
+				Helper.showMessage('Error','Pay Same as Non Exempt is mutually exclusive with all other On Call options',null,Ext.MessageBox.ERROR);
 				
 				return false;
 			}
 		}
 		if(cbVenueMaintCostcodeTime.getValue()) {
 			if(cbVenueMaintCostcodeValue.getValue().length <= 0) {
-				Helper.showMsg('Error','Venue Maint Costcode Value must be entered',null,Ext.MessageBox.ERROR);
+				Helper.showMessage('Error','Venue Maint Costcode Value must be entered',null,Ext.MessageBox.ERROR);
 				cbVenueMaintCostcodeValue.focus();
 				return false;
 			}

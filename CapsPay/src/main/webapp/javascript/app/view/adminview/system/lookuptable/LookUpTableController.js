@@ -27,7 +27,7 @@ Ext.define('CapsPay.view.adminview.system.lookuptable.LookUpTableController', {
 		
 		isLookupTableValid : function(txtLookupName, txtValue) {
 			if(txtLookupName.getValue()==='PROJECT-SPECIAL-RULE' && txtValue.getValue().trim().length > 20) {
-				Helper.showMsg('Error','For lookup name PROJECT-SPECIAL-RULE, the value must not exceed 20 characters',null,Ext.MessageBox.ERROR);
+				Helper.showMessage('Error','For lookup name PROJECT-SPECIAL-RULE, the value must not exceed 20 characters',null,Ext.MessageBox.ERROR);
 				this.lookupReference('txtValue').focus();
 				return false;
 			}

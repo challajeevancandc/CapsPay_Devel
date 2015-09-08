@@ -27,9 +27,8 @@ Ext.define('CapsPay.view.adminview.eor.taxpayments.TaxPaymentController', {
 	},
 	
 	isTaxPaymentValid : function(cmbCheckType, txtCheckNumber) {
-		debugger;
 		if(txtCheckNumber.getValue().length < 1 && cmbCheckType.getRawValue() != "EFT") {
-			Helper.showMsg('Error','You must enter a Check Number before saving',null,Ext.MessageBox.ERROR);
+			Helper.showMessage('Error','You must enter a Check Number before saving',null,Ext.MessageBox.ERROR);
 			txtCheckNumber.focus();
 			return false;
 		}
