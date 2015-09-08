@@ -47,7 +47,7 @@ public class WcGroup implements Serializable {
 	private String expenseGlAcct;
 
 	@Column(name = "lia_gl_acct")
-	private String liaGlAcct;
+	private String liableGlAcct;
 
 	@Column(name = "rev_gl_acct")
 	private String revenueGlAcct;
@@ -133,14 +133,15 @@ public class WcGroup implements Serializable {
 		this.revenueGlAcct = revenueGlAcct;
 	}
 
-	public String getLiaGlAcct() {
-		return liaGlAcct;
+
+
+	public String getLiableGlAcct() {
+		return liableGlAcct;
 	}
 
-	public void setLiaGlAcct(String liaGlAcct) {
-		this.liaGlAcct = liaGlAcct;
+	public void setLiableGlAcct(String liableGlAcct) {
+		this.liableGlAcct = liableGlAcct;
 	}
-
 
 	public Integer getIsActive() {
 		return isActive;

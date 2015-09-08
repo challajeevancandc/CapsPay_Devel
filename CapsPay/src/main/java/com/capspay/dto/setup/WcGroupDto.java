@@ -14,7 +14,7 @@ public class WcGroupDto implements Serializable {
 	private Integer isExcludeCorp;
 	private Double expenseRatio;
 	private String expenseGlAcct;
-	private String liaGlAcct;
+	private String liableGlAcct;
 	private String revenueGlAcct;
 	private Integer isActive;
 	private Integer deleted = 0;
@@ -89,12 +89,12 @@ public class WcGroupDto implements Serializable {
 		this.revenueGlAcct = revenueGlAcct;
 	}
 
-	public String getLiaGlAcct() {
-		return liaGlAcct;
+	public String getLiableGlAcct() {
+		return liableGlAcct;
 	}
 
-	public void setLiaGlAcct(String liaGlAcct) {
-		this.liaGlAcct = liaGlAcct;
+	public void setLiableGlAcct(String liableGlAcct) {
+		this.liableGlAcct = liableGlAcct;
 	}
 
 	public Integer getIsActive() {
