@@ -8,7 +8,7 @@ Ext.define('CapsPay.model.setup.CostGroupDetail', {
 	extend : 'Ext.data.Model',
 	fields : [
 			{
-				name : 'id',
+				name : 'costGroupOverheadTypeId',
 				type : 'int'
 			},
 			{
@@ -35,40 +35,21 @@ Ext.define('CapsPay.model.setup.CostGroupDetail', {
 				name : 'tk5',
 				type : 'string'
 			},
-			{
-				name : 'tk6',
-				type : 'string'
-			},
-			{
-				name : 'tk7',
-				type : 'string'
-			},
-			{
-				name : 'tk8',
-				type : 'string'
-			},
-			{
-				name : 'tk9',
-				type : 'string'
-			},
-			{
-				name : 'tk10',
-				type : 'string'
-			},
+			
 			{
 				name : 'category',
 				type : 'string'
 			},
 			{
-				name : 'acctType',
+				name : 'accountType',
 				type : 'string'
 			},
 			{
-				name : 'idCostGroupDetail',
+				name : 'costGroupDetailId',
 				type : 'int'
 			},
 			{
-				name : 'idCatType',
+				name : 'categoryTypeId',
 				type : 'int'
 			},
 
@@ -77,11 +58,11 @@ Ext.define('CapsPay.model.setup.CostGroupDetail', {
 				type : 'string'
 			},
 			{
-				name : 'idCostGroup',
+				name : 'costGroupId',
 				type : 'int'
 			},
 			{
-				name : 'idOverheadType',
+				name : 'overheadTypeId',
 				type : 'int'
 			},
 			{
@@ -100,9 +81,7 @@ Ext.define('CapsPay.model.setup.CostGroupDetail', {
 				name : 'updateDatetime',
 				type : 'date',
 				convert : function(v, record) {
-					return Ext.util.Format.date(new Date(
-							record.data.updateDatetime), Helper
-							.getDefaultDateTimeFormat());
+					return Ext.util.Format.date(new Date(record.data.updateDatetime), Helper.getDefaultDateTimeFormat());
 				}
 			} ]
 
