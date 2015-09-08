@@ -6,7 +6,7 @@ import java.util.Date;
 /**
  * setup contract dto
  * 
- * @author kshahu
+ * @author pdevi
  * 
  */
 
@@ -14,7 +14,7 @@ public class ContractDto implements Serializable {
 
 	private static final long serialVersionUID = -217819670432492557L;
 
-	private Long id;
+	private Long contractId;
 	private String contractName;
 	private String description;
 	private String contractType;
@@ -49,12 +49,13 @@ public class ContractDto implements Serializable {
 		this.success = success;
 	}
 
-	public Long getId() {
-		return id;
+	
+	public Long getContractId() {
+		return contractId;
 	}
 
-	public void setId(Long id) {
-		this.id = id;
+	public void setContractId(Long contractId) {
+		this.contractId = contractId;
 	}
 
 	public String getContractName() {
