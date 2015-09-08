@@ -5,21 +5,21 @@
 {"text":"Main App",'leaf':true,"iconCls":"app-icon"},
 {'text':"Client",'iconCls':"content-icon","expanded":true,
 	'children':[
-	{'text':"Clients",'leaf':true,'iconCls':"clients-icon","xtype":"client-clients"},
-	{'text':"Client Contracts",'leaf':true,'iconCls':"table-icon",'xtype':'client-clientcontracts'},
-	{'text':"Client Expense CostCodes",'leaf':true,'iconCls':"table-icon",'xtype':'client-clientexpensecostcodedetail'},
-	{'text':"Client Other Pay CostCodes",'leaf':true,'iconCls':"table-icon",'xtype':'client-clientotherpaycostcodedetail'},
-	{'text':"Client Gross CostCodes",'leaf':true,'iconCls':"table-icon",'xtype':'client-clientgrosscostcodedetail'},
-	{'text':"Client Fringe Mapping",'leaf':true,'iconCls':"table-icon",'xtype':'client-clientfringemappingdetail'},
-	{'text':"Client Truck-loading Dates",'leaf':true,'iconCls':"table-icon",'xtype':'client-clienttruckloadingdate'},
-	{'text':"Client OT Premium Multipliers",'leaf':true,'iconCls':"table-icon",'xtype':'client-clientotpremiummultiplier'},
-	{'text':"Client Billing SUI",'leaf':true,'iconCls':"table-icon",'xtype':'client-clientbillingsui'},
-	{'text':"Client Fees",'leaf':true,'iconCls':"table-icon",'xtype':'client-clientfee'},
-	{'text':"Client Billing Contact",'leaf':true,'iconCls':"table-icon",'xtype':'client-clientbillingcontactdetail'},
-	{'text':"Client Benefit Group",'leaf':true,'iconCls':"table-icon",'xtype':'client-clientbenefitgroup'},
-	{'text':"Client Salesperson",'leaf':true,'iconCls':"table-icon",'xtype':'client-clientsalesperson'},
-	{'text':"Client Prod Job Number",'leaf':true,'iconCls':"table-icon",'xtype':'client-clientprodjobnumber'},
-	{'text':"Client Coordinators",'leaf':true,'iconCls':"table-icon",'xtype':'client-clientcoordinator'}
+	{'text':"Clients",'leaf':true,'iconCls':"clients-icon","xtype":"client-clients",isEorHeaderDependent : true,isClientHeaderDependent : false},
+	{'text':"Client Contracts",'leaf':true,'iconCls':"table-icon",'xtype':'client-clientcontracts',isEorHeaderDependent : true,isClientHeaderDependent : true},
+	{'text':"Client Expense CostCodes",'leaf':true,'iconCls':"table-icon",'xtype':'client-clientexpensecostcodedetail',isEorHeaderDependent : true,isClientHeaderDependent : true},
+	{'text':"Client Other Pay CostCodes",'leaf':true,'iconCls':"table-icon",'xtype':'client-clientotherpaycostcodedetail',isEorHeaderDependent : true,isClientHeaderDependent : true},
+	{'text':"Client Gross CostCodes",'leaf':true,'iconCls':"table-icon",'xtype':'client-clientgrosscostcodedetail',isEorHeaderDependent : true,isClientHeaderDependent : true},
+	{'text':"Client Fringe Mapping",'leaf':true,'iconCls':"table-icon",'xtype':'client-clientfringemappingdetail',isEorHeaderDependent : true,isClientHeaderDependent : true},
+	{'text':"Client Truck-loading Dates",'leaf':true,'iconCls':"table-icon",'xtype':'client-clienttruckloadingdate',isEorHeaderDependent : true,isClientHeaderDependent : true},
+	{'text':"Client OT Premium Multipliers",'leaf':true,'iconCls':"table-icon",'xtype':'client-clientotpremiummultiplier',isEorHeaderDependent : true,isClientHeaderDependent : true},
+	{'text':"Client Billing SUI",'leaf':true,'iconCls':"table-icon",'xtype':'client-clientbillingsui',isEorHeaderDependent : true,isClientHeaderDependent : true},
+	{'text':"Client Fees",'leaf':true,'iconCls':"table-icon",'xtype':'client-clientfee',isEorHeaderDependent : true,isClientHeaderDependent : true},
+	{'text':"Client Billing Contact",'leaf':true,'iconCls':"table-icon",'xtype':'client-clientbillingcontactdetail',isEorHeaderDependent : true,isClientHeaderDependent : true},
+	{'text':"Client Benefit Group",'leaf':true,'iconCls':"table-icon",'xtype':'client-clientbenefitgroup',isEorHeaderDependent : true,isClientHeaderDependent : true},
+	{'text':"Client Salesperson",'leaf':true,'iconCls':"table-icon",'xtype':'client-clientsalesperson',isEorHeaderDependent : true,isClientHeaderDependent : true},
+	{'text':"Client Prod Job Number",'leaf':true,'iconCls':"table-icon",'xtype':'client-clientprodjobnumber',isEorHeaderDependent : true,isClientHeaderDependent : true},
+	{'text':"Client Coordinators",'leaf':true,'iconCls':"table-icon",'xtype':'client-clientcoordinator',isEorHeaderDependent : true,isClientHeaderDependent : true}
 	]
 },
 
@@ -67,8 +67,8 @@
 	{'text':"Client Billing Pool",'leaf':true,'iconCls':"table-icon", 'xtype':'setup-clientbillingpool'},
 	{'text':"Product Line",'leaf':true,'iconCls':"table-icon",'xtype':'setup-productline'},
 	{'text':"Disk Format",'leaf':true,'iconCls':"table-icon",'xtype':'setup-diskformat'},
-	{'text':"Cost Group",'leaf':true,'iconCls':"table-icon",'xtype':'setup-costgroup'},
-	{'text':"Cost Group Details",'leaf':true,'iconCls':"table-icon",'xtype':'setup-costgroupdetails'},
+	{'text':"Cost Group",'leaf':true,'iconCls':"table-icon",'xtype':'setup-costgroup',isEorHeaderDependent : true},
+	{'text':"Cost Group Details",'leaf':true,'iconCls':"table-icon",'xtype':'setup-costgroupdetails',isEorHeaderDependent : true},
 	{'text':"W/C Group",'leaf':true,'iconCls':"table-icon",'xtype':'setup-wcgroup'},
 	{'text':"W/C Group Details",'leaf':true,'iconCls':"table-icon",'xtype':'setup-wcgroupdetails'},
 	{'text':"W/C Code",'leaf':true,'iconCls':"table-icon",'xtype':'setup-wccode'},
@@ -77,10 +77,10 @@
 	{'text':"Deduction Limits",'leaf':true,'iconCls':"table-icon",'xtype':'setup-deductionlimit'},
 	{'text':"Payment Type",'leaf':true,'iconCls':"table-icon",'xtype':'setup-paymenttype'},
 	{'text':"FUTA Credit Reduction",'leaf':true,'iconCls':"table-icon",'xtype':'setup-futacreditreduction'},
-	{'text':"Overhead Type",'leaf':true,'iconCls':"table-icon",'xtype':'setup-overheadtype'},
+	{'text':"Overhead Type",'leaf':true,'iconCls':"table-icon",'xtype':'setup-overheadtype',isEorHeaderDependent : true},
 	{'text':"Benefit Group",'leaf':true,'iconCls':"table-icon",'xtype':'setup-benefitgroup'},
-	{'text':"Category Type",'leaf':true,'iconCls':"table-icon",'xtype':'setup-categorytype'},
-	{'text':"Signatory Maintenance",'leaf':true,'iconCls':"table-icon",'xtype':'setup-signatorymaintenance'},
+	{'text':"Category Type",'leaf':true,'iconCls':"table-icon",'xtype':'setup-categorytype',isEorHeaderDependent : true},
+	{'text':"Signatory Maintenance",'leaf':true,'iconCls':"table-icon",'xtype':'setup-signatorymaintenance',isEorHeaderDependent : true},
 	{'text':"Salesperson",'leaf':true,'iconCls':"table-icon",'xtype':'setup-salesperson'}
 	]
 },
@@ -93,11 +93,11 @@
 {'text':"EOR",'iconCls':"content-icon","expanded":true,
 	'children':[
 	{'text':"EOR Maintenance",'leaf':true,'iconCls':"table-icon",'xtype':'eor-maintenance'},
-	{'text':"Bank Account",'leaf':true,'iconCls':"table-icon",'xtype':'eor-bankaccount'},
-	{'text':"Eor SUI",'leaf':true,'iconCls':"table-icon",'xtype':'eor-sui'},
-	{'text':"Billing SUI",'leaf':true,'iconCls':"table-icon",'xtype':'eor-billingsui'},
-	{'text':"GL Account",'leaf':true,'iconCls':"table-icon",'xtype':'eor-glaccount'},
-	{'text':"Tax Payments",'leaf':true,'iconCls':"table-icon",'xtype':'eor-taxpayment'}
+	{'text':"Bank Account",'leaf':true,'iconCls':"table-icon",'xtype':'eor-bankaccount',isEorHeaderDependent : true},
+	{'text':"Eor SUI",'leaf':true,'iconCls':"table-icon",'xtype':'eor-sui',isEorHeaderDependent : true},
+	{'text':"Billing SUI",'leaf':true,'iconCls':"table-icon",'xtype':'eor-billingsui',isEorHeaderDependent : true},
+	{'text':"GL Account",'leaf':true,'iconCls':"table-icon",'xtype':'eor-glaccount',isEorHeaderDependent : true},
+	{'text':"Tax Payments",'leaf':true,'iconCls':"table-icon",'xtype':'eor-taxpayment',isEorHeaderDependent : true}
 	]
 },
 {'text':"System",'iconCls':"content-icon","expanded":true,
