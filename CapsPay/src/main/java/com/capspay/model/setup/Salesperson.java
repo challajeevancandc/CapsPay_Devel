@@ -15,11 +15,11 @@ import javax.persistence.Table;
 /**
  * model for set up Salesperson
  * 
- * @author pdevi
+ * @author apuppala
  * 
  */
 @NamedQueries({ @NamedQuery(name = "Salesperson.getSalespersonList",
-									 	query = "SELECT salsesPerson FROM Salesperson salsesPerson WHERE salsesPerson.deleted = 0  ") })
+									 	query = "SELECT s FROM Salesperson s WHERE s.deleted = 0  ") })
 @Entity
 @Table(name = "ax_salesperson")
 public class Salesperson implements Serializable {

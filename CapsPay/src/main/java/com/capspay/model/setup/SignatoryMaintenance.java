@@ -13,7 +13,7 @@ import javax.persistence.Table;
 /**
  * model for set up SignatoryMaintenance
  * 
- * @author svangara
+ * @author apuppala
  * 
  */
 

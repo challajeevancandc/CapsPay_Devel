@@ -7,7 +7,7 @@ public class FutaCreditReductionDto implements Serializable {
 
 	private static final long serialVersionUID = 2556185271932164174L;
 
-	private Long id;
+	private Long futaCreditReductionId;
 	private String state;
 	private Integer year;
 	private Double rate;
@@ -19,12 +19,14 @@ public class FutaCreditReductionDto implements Serializable {
 	private Long updateUser;
 	private Boolean success = false;
 
-	public Long getId() {
-		return id;
+	
+
+	public Long getFutaCreditReductionId() {
+		return futaCreditReductionId;
 	}
 
-	public void setId(Long id) {
-		this.id = id;
+	public void setFutaCreditReductionId(Long futaCreditReductionId) {
+		this.futaCreditReductionId = futaCreditReductionId;
 	}
 
 	public String getState() {
