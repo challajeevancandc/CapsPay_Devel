@@ -27,7 +27,7 @@ Ext.define('CapsPay.view.adminview.eor.billingsui.BillingSuiController', {
 		var eorCmb = Ext.ComponentQuery.query('#cmbHeaderEorListId')[0];
 		if (eorCmb) {
 			store.getProxy().setExtraParams({
-				'ideor' : eorCmb.getValue(),
+				'eorId' : eorCmb.getValue(),
 				'year' : cmb.getValue()
 			});
 			store.load();
@@ -49,9 +49,9 @@ Ext.define('CapsPay.view.adminview.eor.billingsui.BillingSuiController', {
 		var eorCmb = Ext.ComponentQuery.query('#cmbHeaderEorListId')[0];
 		var formFieldValues = this.currentForm.getValues();
 		formFieldValues.year = this.lookupReference('gridBillingSuiYearCmb').getValue();
-		formFieldValues.ideor = eorCmb.getValue();
+		formFieldValues.eorId = eorCmb.getValue();
 		//Mixin - function to save the form
-		if (formFieldValues.id != null && formFieldValues.id != '') { // update the record
+		if (formFieldValues.billingSuiId != null && formFieldValues.billingSuiId != '') { // update the record
 			this.saveFormDetails(this.lookupReference(this.getView().gridReference),
 					this.currentForm, formFieldValues, true);
 		} else { // new record saving

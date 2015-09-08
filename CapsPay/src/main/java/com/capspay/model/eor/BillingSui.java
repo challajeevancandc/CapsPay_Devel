@@ -22,7 +22,7 @@ import javax.persistence.Table;
 	@NamedQuery(name="BillingSui.getBillingSuiListByEor" , 
 	                      query="SELECT b FROM BillingSui b WHERE b.deleted = 0  "),
   	@NamedQuery(name="BillingSui.getYearBillingSuiComboList" , 
-  	                      query="SELECT b FROM BillingSui b WHERE b.deleted = 0 AND ideor = 1 ORDER BY year ")	                      
+  	                      query="SELECT b FROM BillingSui b WHERE b.deleted = 0 AND b.eorId = 1 ORDER BY b.year ")	                      
 })
 
 
@@ -39,13 +39,13 @@ public class BillingSui implements Serializable {
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
 	@Column(name = "idClient_sui")
-	private Long id;
+	private Long billingSuiId;
 
 	@Column(name = "ideor")
-	private Long ideor;
+	private Long eorId;
 
 	@Column(name = "idClient")
-	private Long idclient;
+	private Long clientId;
 
 	@Column(name = "state")
 	private String state;
@@ -82,29 +82,29 @@ public class BillingSui implements Serializable {
 
 	@Column(name = "update_user")
 	private Long updateUser;
-
-	public Long getId() {
-		return id;
+	
+	public Long getBillingSuiId() {
+		return billingSuiId;
 	}
 
-	public void setId(Long id) {
-		this.id = id;
+	public void setBillingSuiId(Long billingSuiId) {
+		this.billingSuiId = billingSuiId;
 	}
 
-	public Long getIdeor() {
-		return ideor;
+	public Long getEorId() {
+		return eorId;
 	}
 
-	public void setIdeor(Long ideor) {
-		this.ideor = ideor;
+	public void setEorId(Long eorId) {
+		this.eorId = eorId;
 	}
 
-	public Long getIdclient() {
-		return idclient;
+	public Long getClientId() {
+		return clientId;
 	}
 
-	public void setIdclient(Long idclient) {
-		this.idclient = idclient;
+	public void setClientId(Long clientId) {
+		this.clientId = clientId;
 	}
 
 	public String getState() {

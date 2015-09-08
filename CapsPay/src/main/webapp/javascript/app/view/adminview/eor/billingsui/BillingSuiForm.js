@@ -29,7 +29,7 @@ Ext.define('CapsPay.view.adminview.eor.billingsui.BillingSuiForm', {
 		xtype : 'customtextfield',
 		fieldLabel : 'Idclient Sui',
 		hidden : true,
-		name : 'id'
+		name : 'billingSuiId'
 	}, {
 		xtype : 'customtextfield',
 		fieldLabel : 'UpdateCount',

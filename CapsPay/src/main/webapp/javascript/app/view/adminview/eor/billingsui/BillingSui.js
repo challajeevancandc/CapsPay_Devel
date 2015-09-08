@@ -52,16 +52,16 @@ Ext.define('CapsPay.view.adminview.eor.billingsui.BillingSui', {
 			},
 			listeners : {
 				select : 'onYearSelect'
-			}
-
+			},
+			name : 'year'
 		} ],
 		columns : [ {
 			xtype : 'rownumberer'
 		}, {
-			text : 'Ideor Sui',
+			text : 'IdBilling Sui',
 			minWidth : 100,
 			hidden : true,
-			dataIndex : 'id'
+			dataIndex : 'billingSuiId'
 		}, {
 			text : 'State',
 			minWidth : 100,
