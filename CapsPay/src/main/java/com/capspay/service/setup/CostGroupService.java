@@ -7,9 +7,9 @@ import com.capspay.dto.setup.CostGroupDto;
 
 public interface CostGroupService {
 
-	List<CostGroupDto> getCostGroupList(Long ideor);
+	List<CostGroupDto> getCostGroupList(Long eorId);
 
 	CostGroupDto saveOrUpdateCostGroup(CostGroupDto costGroupDto);
 
-	List<CostGroupComboDto> getCostGroupComboList(Long ideor, String filterParam);
+	List<CostGroupComboDto> getCostGroupComboList(Long eorId, String filterParam);
 }
