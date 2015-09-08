@@ -76,7 +76,7 @@ public class HireLocationServiceImpl implements HireLocationService {
 		List<HireLocationComboDto> hireLocationComboDtoList = new ArrayList<HireLocationComboDto>();
 		for (HireLocation hireLocation : hireLocationList) {
 			HireLocationComboDto hireLocationComboDto = new HireLocationComboDto();
-			hireLocationComboDto.setId(hireLocation.getId());
+			hireLocationComboDto.setHireLocationId(hireLocation.getId());
 			hireLocationComboDto.setHireLocationCode(hireLocation.getHireLocationCode());
 			hireLocationComboDto.setHireLocationName(hireLocation.getHireLocationName());
 			hireLocationComboDtoList.add(hireLocationComboDto);

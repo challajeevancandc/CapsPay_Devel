@@ -71,7 +71,7 @@ public class LocationServiceImpl implements LocationService {
 		List<LocationComboDto> locationComboDtoList = new ArrayList<LocationComboDto>();
 		for (Location location : locationList) {
 			LocationComboDto locationComboDto = new LocationComboDto();
-			locationComboDto.setId(location.getId());
+			locationComboDto.setLocationId(location.getLocationId());
 			locationComboDto.setLocCode(location.getLocCode());
 			locationComboDto.setLocName(location.getLocName());
 			locationComboDtoList.add(locationComboDto);

@@ -8,7 +8,7 @@ Ext.define('CapsPay.model.system.Location', {
 	extend : 'Ext.data.Model',
 	fields : [
 			{
-				name : 'id',
+				name : 'locationId',
 				type : 'int'
 			},
 			{
