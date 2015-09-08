@@ -15,11 +15,14 @@ import javax.persistence.Table;
 /**
  * model for set up Contract Hire Location
  * 
- * @author svangara
+ * @author pdevi
  * 
  */
 @NamedQueries({
-	@NamedQuery(name = "ContractHireLocation.getContractHireLocationList", query = "SELECT contlocation FROM ContractHireLocation contlocation WHERE contlocation.deleted = 0  ") })
+	@NamedQuery(name = "ContractHireLocation.getContractHireLocationList", 
+							query = "SELECT c FROM ContractHireLocation c WHERE c.deleted = 0  ") 
+})
+
 @Entity
 @Table(name = "hg_contract_hire_location")
 public class ContractHireLocation implements Serializable {
@@ -30,7 +33,7 @@ public class ContractHireLocation implements Serializable {
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
 	@Column(name = "IDCONTRACT_HIRE_LOCATION")
-	private Long id;
+	private Long contractHireLocationId;
 
 	@Column(name = "uj_CODE")
 	private String locCode;
@@ -39,10 +42,10 @@ public class ContractHireLocation implements Serializable {
 	private String locName;
 
 	@Column(name = "idunion_Jurisdiction")
-	private Integer idunionJurisdiction;
+	private Integer unionJurisdictionId;
 
 	@Column(name = "IDCONTRACT")
-	private Integer idcontract;
+	private Integer contractId;
 
 	@Column(name = "DELETED")
 	private Integer deleted = 0;
@@ -56,12 +59,12 @@ public class ContractHireLocation implements Serializable {
 	@Column(name = "UPDATE_USER")
 	private Long updateUser;
 
-	public Long getId() {
-		return id;
+	public Long getContractHireLocationId() {
+		return contractHireLocationId;
 	}
 
-	public void setId(Long id) {
-		this.id = id;
+	public void setContractHireLocationId(Long contractHireLocationId) {
+		this.contractHireLocationId = contractHireLocationId;
 	}
 
 	public String getLocCode() {
@@ -80,20 +83,20 @@ public class ContractHireLocation implements Serializable {
 		this.locName = locName;
 	}
 
-	public Integer getIdunionJurisdiction() {
-		return idunionJurisdiction;
+	public Integer getUnionJurisdictionId() {
+		return unionJurisdictionId;
 	}
 
-	public void setIdunionJurisdiction(Integer idunionJurisdiction) {
-		this.idunionJurisdiction = idunionJurisdiction;
+	public void setUnionJurisdictionId(Integer unionJurisdictionId) {
+		this.unionJurisdictionId = unionJurisdictionId;
 	}
 
-	public Integer getIdcontract() {
-		return idcontract;
+	public Integer getContractId() {
+		return contractId;
 	}
 
-	public void setIdcontract(Integer idcontract) {
-		this.idcontract = idcontract;
+	public void setContractId(Integer contractId) {
+		this.contractId = contractId;
 	}
 
 	public Integer getDeleted() {
