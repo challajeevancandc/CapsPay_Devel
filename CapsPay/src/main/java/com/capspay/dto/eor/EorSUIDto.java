@@ -7,8 +7,8 @@ public class EorSUIDto implements Serializable {
 
 	private static final long serialVersionUID = -7209188524098139600L;
 
-	private Long id;
-	private Long ideor;
+	private Long eorSuiId;
+	private Long eorId;
 	private String state;
 	private Integer year;
 	private Double rate;
@@ -23,20 +23,20 @@ public class EorSUIDto implements Serializable {
 	private Long updateUser;
 	private Boolean success = false;
 
-	public Long getId() {
-		return id;
+	public Long getEorSuiId() {
+		return eorSuiId;
 	}
 
-	public void setId(Long id) {
-		this.id = id;
+	public void setEorSuiId(Long eorSuiId) {
+		this.eorSuiId = eorSuiId;
 	}
 
-	public Long getIdeor() {
-		return ideor;
+	public Long getEorId() {
+		return eorId;
 	}
 
-	public void setIdeor(Long ideor) {
-		this.ideor = ideor;
+	public void setEorId(Long eorId) {
+		this.eorId = eorId;
 	}
 
 	public String getState() {

@@ -38,9 +38,9 @@ public class EorSUIController {
 	 */
 	@RequestMapping(value = "/eorSUIController/getEorSUIList", method = RequestMethod.GET)
 	@ResponseBody
-	public List<EorSUIDto> getEorSUIList(Long ideor, Integer year) {
+	public List<EorSUIDto> getEorSUIList(Long eorId, Integer year) {
 		logger.info("EorSUIController -> getEorSUIList");
-		List<EorSUIDto> eorSUIDtos = eorSUIService.getEorSUIList(ideor, year);
+		List<EorSUIDto> eorSUIDtos = eorSUIService.getEorSUIList(eorId, year);
 		return eorSUIDtos;
 	}
 
@@ -71,9 +71,9 @@ public class EorSUIController {
 
 	@RequestMapping(value = "/eorSUIController/getYearComboList", method = RequestMethod.GET)
 	public @ResponseBody
-	List<EorSUIDto> getYearComboList(Long id, String filterParam) {
+	List<EorSUIDto> getYearComboList(Long eorId, String filterParam) {
 		logger.info("eorSUIController -> getYearComboList");
-		List<EorSUIDto> eorSUIDto = this.eorSUIService.getYearComboList(id,
+		List<EorSUIDto> eorSUIDto = this.eorSUIService.getYearComboList(eorId,
 				filterParam);
 		return eorSUIDto;
 	}

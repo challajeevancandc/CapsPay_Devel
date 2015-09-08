@@ -29,7 +29,7 @@ Ext.define('CapsPay.view.adminview.eor.eorsui.EorSuiForm', {
 		xtype : 'customtextfield',
 		fieldLabel : 'Ideor Sui',
 		hidden : true,
-		name : 'id'
+		name : 'eorSuiId'
 	}, {
 		xtype : 'customtextfield',
 		fieldLabel : 'UpdateCount',
