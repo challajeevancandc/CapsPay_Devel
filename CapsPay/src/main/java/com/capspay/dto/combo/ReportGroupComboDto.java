@@ -6,15 +6,15 @@ public class ReportGroupComboDto implements Serializable {
 
 	private static final long serialVersionUID = -431543321004364909L;
 
-	private Long id;
+	private Long reportGroupId;
 	private String reportGroupCode;
 
-	public Long getId() {
-		return id;
+	public Long getReportGroupId() {
+		return reportGroupId;
 	}
 
-	public void setId(Long id) {
-		this.id = id;
+	public void setReportGroupId(Long reportGroupId) {
+		this.reportGroupId = reportGroupId;
 	}
 
 	public String getReportGroupCode() {

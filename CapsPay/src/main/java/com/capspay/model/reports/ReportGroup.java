@@ -8,6 +8,8 @@ import javax.persistence.Entity;
 import javax.persistence.GeneratedValue;
 import javax.persistence.GenerationType;
 import javax.persistence.Id;
+import javax.persistence.NamedQueries;
+import javax.persistence.NamedQuery;
 import javax.persistence.Table;
 
 /**
@@ -16,6 +18,13 @@ import javax.persistence.Table;
  * @author kshahu
  * 
  */
+@NamedQueries({
+	@NamedQuery(name="ReportGroup.getReportGroupListByReports" , 
+	                      query="SELECT r FROM ReportGroup r WHERE r.deleted = 0 ORDER BY r.reportGroupCode, r.description, r.editCopies, r.invoiceCopies "),
+  	@NamedQuery(name="ReportGroup.getReportGroupComboList" , 
+  	                      query="SELECT r FROM ReportGroup r WHERE r.deleted = 0  ORDER BY r.reportGroupCode ")	                      
+})
+
 
 @Entity
 @Table(name = "rp_report_group")
@@ -23,10 +32,14 @@ public class ReportGroup implements Serializable {
 
 	private static final long serialVersionUID = 6846005569907247160L;
 
+	public static final String GET_REPORT_GROUP_LIST_BY_REPORTS = "ReportGroup.getReportGroupListByReports";
+	public static final String GET_REPORT_GROUP_COMBO_LIST_BY_REPORTS = "ReportGroup.getReportGroupComboList";
+	
+	
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
 	@Column(name = "idReport_group")
-	private Long id;
+	private Long reportGroupId;
 
 	@Column(name = "report_group_code")
 	private String reportGroupCode;
@@ -41,7 +54,7 @@ public class ReportGroup implements Serializable {
 	private Integer invoiceCopies;
 
 	@Column(name = "is_break_on_cpjn")
-	private Integer isBreakOnCPJN;
+	private Integer isBreakOnCpjn;
 
 	@Column(name = "Deleted")
 	private Integer deleted = 0;
@@ -55,12 +68,12 @@ public class ReportGroup implements Serializable {
 	@Column(name = "update_user")
 	private Long updateUser;
 
-	public Long getId() {
-		return id;
+	public Long getReportGroupId() {
+		return reportGroupId;
 	}
 
-	public void setId(Long id) {
-		this.id = id;
+	public void setReportGroupId(Long reportGroupId) {
+		this.reportGroupId = reportGroupId;
 	}
 
 	public String getReportGroupCode() {
@@ -95,12 +108,12 @@ public class ReportGroup implements Serializable {
 		this.invoiceCopies = invoiceCopies;
 	}
 
-	public Integer getIsBreakOnCPJN() {
-		return isBreakOnCPJN;
+	public Integer getIsBreakOnCpjn() {
+		return isBreakOnCpjn;
 	}
 
-	public void setIsBreakOnCPJN(Integer isBreakOnCPJN) {
-		this.isBreakOnCPJN = isBreakOnCPJN;
+	public void setIsBreakOnCpjn(Integer isBreakOnCpjn) {
+		this.isBreakOnCpjn = isBreakOnCpjn;
 	}
 
 	public Integer getDeleted() {

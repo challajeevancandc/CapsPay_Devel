@@ -16,11 +16,11 @@ Ext.define('CapsPay.view.adminview.reports.reportgroup.ReportGroupController',
 			/* function to provide the copy functionality */
 			onCopyBtnClick : function(btn) {
 				// getting value
-				var reportGroupCode = this.lookupReference('reportGroupCode')
+				var reportGroupCode = this.lookupReference('txtReportGroupCode')
 						.getValue()
 						+ " - Copy";
 				var reportGroupDescription = this
-						.lookupReference('description').getValue()
+						.lookupReference('txtDescription').getValue()
 						+ " - Copy";
 				// Getting the form Object
 				var reportGroupForm = this.lookupReference('reportGroupForm')

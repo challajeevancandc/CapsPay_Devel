@@ -74,13 +74,13 @@ public class ReportGroupServiceImpl implements ReportGroupService {
 	@Override
 	public List<ReportGroupComboDto> getReportGroupComboList() {
 		logger.info("ReportGroupServiceImpl -> getReportGroupComboList");
-		List<Object[]> reportGroupArray = this.reportGroupDao
+		List<ReportGroup> reportGroupArray = this.reportGroupDao
 				.getReportGroupComboList();
 		List<ReportGroupComboDto> reportGroupComboDtoList = new ArrayList<ReportGroupComboDto>();
-		for (Object[] reportGroup : reportGroupArray) {
+		for (ReportGroup reportGroup : reportGroupArray) {
 			ReportGroupComboDto reportGroupComboDto = new ReportGroupComboDto();
-			reportGroupComboDto.setId((Long) reportGroup[0]);
-			reportGroupComboDto.setReportGroupCode((String) reportGroup[1]);
+			reportGroupComboDto.setReportGroupId(reportGroup.getReportGroupId());
+			reportGroupComboDto.setReportGroupCode(reportGroup.getReportGroupCode());
 			reportGroupComboDtoList.add(reportGroupComboDto);
 		}
 		return reportGroupComboDtoList;

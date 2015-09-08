@@ -1,20 +1,13 @@
 package com.capspay.dao.reports.impl;
 
-import java.io.Serializable;
 import java.util.ArrayList;
-import java.util.Iterator;
 import java.util.List;
 
-import org.hibernate.Criteria;
-import org.hibernate.Session;
-import org.hibernate.SessionFactory;
-import org.hibernate.criterion.Order;
-import org.hibernate.criterion.ProjectionList;
-import org.hibernate.criterion.Projections;
-import org.hibernate.criterion.Restrictions;
+import javax.persistence.EntityManager;
+import javax.persistence.PersistenceContext;
+
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Repository;
 
 import com.capspay.dao.reports.ReportGroupDao;
@@ -26,8 +19,8 @@ public class ReportGroupDaoImpl implements ReportGroupDao {
 	public static final Logger logger = LoggerFactory
 			.getLogger(ReportGroupDaoImpl.class);
 
-	@Autowired
-	SessionFactory sessionFactory;
+	@PersistenceContext
+	private EntityManager entityManager;
 
 	/**
 	 * Get all report groups
@@ -36,6 +29,9 @@ public class ReportGroupDaoImpl implements ReportGroupDao {
 	@Override
 	public List<ReportGroup> getReportGroupList() {
 		logger.info("ReportGroupDaoImpl -> getReportGroupList");
+		return (List<ReportGroup>) entityManager.createNamedQuery(ReportGroup.GET_REPORT_GROUP_LIST_BY_REPORTS);
+		
+		/*logger.info("ReportGroupDaoImpl -> getReportGroupList");
 		Criteria criteria = this.sessionFactory.getCurrentSession()
 				.createCriteria(ReportGroup.class);
 		criteria.add(Restrictions.ne("deleted", new Integer(1)));
@@ -43,7 +39,7 @@ public class ReportGroupDaoImpl implements ReportGroupDao {
 		criteria.addOrder(Order.asc("description"));
 		criteria.addOrder(Order.asc("editCopies"));
 		criteria.addOrder(Order.asc("invoiceCopies"));
-		return (List<ReportGroup>) criteria.list();
+		return (List<ReportGroup>) criteria.list();*/
 	}
 
 	/**
@@ -52,7 +48,7 @@ public class ReportGroupDaoImpl implements ReportGroupDao {
 
 	@Override
 	public ReportGroup saveOrUpdateReportGroup(ReportGroup reportGroup) {
-		logger.info("ReportGroupDaoImpl -> saveOrUpdateReportGroup");
+		/*logger.info("ReportGroupDaoImpl -> saveOrUpdateReportGroup");
 		Session session = this.sessionFactory.getCurrentSession();
 		Serializable idReportGroup = null;
 		try {
@@ -70,7 +66,9 @@ public class ReportGroupDaoImpl implements ReportGroupDao {
 		}
 		Object obj = session.get(ReportGroup.class, idReportGroup);
 		reportGroup = (ReportGroup) obj;
-		return reportGroup;
+		return reportGroup;*/
+		
+		return null;
 	}
 
 	/**
@@ -79,8 +77,18 @@ public class ReportGroupDaoImpl implements ReportGroupDao {
 
 	@SuppressWarnings("unchecked")
 	@Override
-	public List<Object[]> getReportGroupComboList() {
+	public List<ReportGroup> getReportGroupComboList() {
+		
+		List<ReportGroup> reportGroupComboList = new ArrayList<ReportGroup>();
 		logger.info("ReportGroupDaoImpl -> getReportGroupComboList");
+		try {
+			return (List<ReportGroup>) entityManager.createNamedQuery(ReportGroup.GET_REPORT_GROUP_COMBO_LIST_BY_REPORTS);
+		} catch (Exception e) {
+			e.printStackTrace();
+		}
+		return reportGroupComboList;
+		
+		/*logger.info("ReportGroupDaoImpl -> getReportGroupComboList");
 		ArrayList<Object[]> reportGroupArray = new ArrayList<Object[]>();
 		try {
 			ProjectionList projectionList = Projections.projectionList();
@@ -101,11 +109,11 @@ public class ReportGroupDaoImpl implements ReportGroupDao {
 		} catch (Exception e) {
 			e.printStackTrace();
 		}
-		return reportGroupArray;
+		return reportGroupArray;*/
 	}
 
-	public void setSessionFactory(SessionFactory sessionFactory) {
-		this.sessionFactory = sessionFactory;
+	public void setEntityManager(EntityManager entityManager) {
+		this.entityManager = entityManager;
 	}
 
 }

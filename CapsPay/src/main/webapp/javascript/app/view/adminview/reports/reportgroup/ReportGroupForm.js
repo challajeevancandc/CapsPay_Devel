@@ -27,7 +27,7 @@ Ext.define('CapsPay.view.adminview.reports.reportgroup.ReportGroupForm', {
 		xtype : 'customtextfield',
 		fieldLabel : 'Idreport Group',
 		hidden : true,
-		name : 'id'
+		name : 'reportGroupId'
 	}, {
 		xtype : 'customtextfield',
 		fieldLabel : 'UpdateCount',
@@ -41,7 +41,7 @@ Ext.define('CapsPay.view.adminview.reports.reportgroup.ReportGroupForm', {
 		allowBlank : false,
 		maxWidth : 300,
 		maxLength : 20,
-		reference : 'reportGroupCode',
+		reference : 'txtReportGroupCode',
 		name : 'reportGroupCode'
 	}, {
 		xtype : 'customtextfield',
@@ -49,7 +49,7 @@ Ext.define('CapsPay.view.adminview.reports.reportgroup.ReportGroupForm', {
 		allowBlank : false,
 		maxWidth : 500,
 		maxLength : 50,
-		reference : 'description',
+		reference : 'txtDescription',
 		name : 'description'
 	}, {
 		xtype : 'numberfield',
@@ -81,7 +81,7 @@ Ext.define('CapsPay.view.adminview.reports.reportgroup.ReportGroupForm', {
 		maxWidth : 120,
 		inputValue : 1,
 		uncheckedValue : 0,
-		name : 'isBreakOnCPJN'
+		name : 'isBreakOnCpjn'
 	}, {
 		xtype : 'container',
 		layout : 'hbox',
