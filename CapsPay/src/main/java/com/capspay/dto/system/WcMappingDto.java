@@ -7,29 +7,39 @@ public class WcMappingDto implements Serializable {
 
 	private static final long serialVersionUID = -3295124501222541738L;
 
-	private Long id;
-	private Long idaxWorkCompDef;
+	private Long workersCompenastionMappingId;
+	private Long workersCompensationDefinitionId;
 	private String state;
-	private String amWcompCode;
+	private String workersCompensationCode;
 	private Integer deleted;
 	private Integer updateCount;
 	private Date updateDatetime;
 	private Long updateUser;
 
-	public Long getId() {
-		return id;
+
+	public Long getWorkersCompenastionMappingId() {
+		return workersCompenastionMappingId;
 	}
 
-	public void setId(Long id) {
-		this.id = id;
+	public void setWorkersCompenastionMappingId(Long workersCompenastionMappingId) {
+		this.workersCompenastionMappingId = workersCompenastionMappingId;
 	}
 
-	public Long getIdaxWorkCompDef() {
-		return idaxWorkCompDef;
+	public Long getWorkersCompensationDefinitionId() {
+		return workersCompensationDefinitionId;
 	}
 
-	public void setIdaxWorkCompDef(Long idaxWorkCompDef) {
-		this.idaxWorkCompDef = idaxWorkCompDef;
+	public void setWorkersCompensationDefinitionId(
+			Long workersCompensationDefinitionId) {
+		this.workersCompensationDefinitionId = workersCompensationDefinitionId;
+	}
+
+	public String getWorkersCompensationCode() {
+		return workersCompensationCode;
+	}
+
+	public void setWorkersCompensationCode(String workersCompensationCode) {
+		this.workersCompensationCode = workersCompensationCode;
 	}
 
 	public String getState() {
@@ -40,13 +50,6 @@ public class WcMappingDto implements Serializable {
 		this.state = state;
 	}
 
-	public String getAmWcompCode() {
-		return amWcompCode;
-	}
-
-	public void setAmWcompCode(String amWcompCode) {
-		this.amWcompCode = amWcompCode;
-	}
 
 	public Integer getDeleted() {
 		return deleted;
