@@ -22,8 +22,7 @@ import com.capspay.service.client.ClientsService;
 @RestController
 public class ClientsController {
 
-	private static final Logger logger = LoggerFactory
-			.getLogger(ClientsController.class);
+	private static final Logger logger = LoggerFactory.getLogger(ClientsController.class);
 
 	@Autowired
 	private ClientsService clientsService;

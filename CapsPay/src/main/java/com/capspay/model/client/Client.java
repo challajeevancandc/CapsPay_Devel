@@ -22,7 +22,7 @@ import javax.persistence.Table;
 
 @NamedQueries({
 	@NamedQuery(name="Client.getAllClientsForCombo" , 
-	                      query="SELECT cl FROM Client cl WHERE cl.eorId= :eorId")
+	                      query="SELECT cl FROM Client cl WHERE cl.deleted = 0 AND cl.eorId= :eorId")
 })
 
 
@@ -147,8 +147,6 @@ public class Client implements Serializable {
 	@Column(name = "credit_limit")
 	private String creditLimit;
 
-	@Column(name = "ideor")
-	private Long ideor;
 
 	@Column(name = "idClient_Parent")
 	private Long idclientParent;
@@ -508,14 +506,6 @@ public class Client implements Serializable {
 
 	public void setCreditLimit(String creditLimit) {
 		this.creditLimit = creditLimit;
-	}
-
-	public Long getIdeor() {
-		return ideor;
-	}
-
-	public void setIdeor(Long ideor) {
-		this.ideor = ideor;
 	}
 
 	public Long getIdclientParent() {
