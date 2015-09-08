@@ -44,13 +44,13 @@ public class WcGroup implements Serializable {
 	private Double expenseRatio;
 
 	@Column(name = "exp_gl_acct")
-	private String expenseGlAcct;
+	private String expenseGlAccount;
 
 	@Column(name = "lia_gl_acct")
-	private String liableGlAcct;
+	private String liableGlAccount;
 
 	@Column(name = "rev_gl_acct")
-	private String revenueGlAcct;
+	private String revenueGlAccount;
 
 	@Column(name = "is_active")
 	private Integer isActive;
@@ -116,31 +116,29 @@ public class WcGroup implements Serializable {
 	public void setExpenseRatio(Double expenseRatio) {
 		this.expenseRatio = expenseRatio;
 	}
-
-	public String getExpenseGlAcct() {
-		return expenseGlAcct;
+		
+	public String getExpenseGlAccount() {
+		return expenseGlAccount;
 	}
 
-	public void setExpenseGlAcct(String expenseGlAcct) {
-		this.expenseGlAcct = expenseGlAcct;
+	public void setExpenseGlAccount(String expenseGlAccount) {
+		this.expenseGlAccount = expenseGlAccount;
 	}
 
-	public String getRevenueGlAcct() {
-		return revenueGlAcct;
+	public String getLiableGlAccount() {
+		return liableGlAccount;
 	}
 
-	public void setRevenueGlAcct(String revenueGlAcct) {
-		this.revenueGlAcct = revenueGlAcct;
+	public void setLiableGlAccount(String liableGlAccount) {
+		this.liableGlAccount = liableGlAccount;
 	}
 
-
-
-	public String getLiableGlAcct() {
-		return liableGlAcct;
+	public String getRevenueGlAccount() {
+		return revenueGlAccount;
 	}
 
-	public void setLiableGlAcct(String liableGlAcct) {
-		this.liableGlAcct = liableGlAcct;
+	public void setRevenueGlAccount(String revenueGlAccount) {
+		this.revenueGlAccount = revenueGlAccount;
 	}
 
 	public Integer getIsActive() {

@@ -8,20 +8,35 @@ public class WcGroupDto implements Serializable {
 	private static final long serialVersionUID = -1786620535262964143L;
 
 	private Long wcGroupId;
+	
 	private String wcGroup;
+	
 	private String description;
+	
 	private Integer isOtPremium;
+	
 	private Integer isExcludeCorp;
+	
 	private Double expenseRatio;
-	private String expenseGlAcct;
-	private String liableGlAcct;
-	private String revenueGlAcct;
+	
+	private String expenseGlAccount;
+	
+	private String liableGlAccount;
+	
+	private String revenueGlAccount;
+	
 	private Integer isActive;
+	
 	private Integer deleted = 0;
+	
 	private Integer updateCount = 0;
+	
 	private Date updateDatetime;
+	
 	private Long updateUser;
+	
 	private String wcGroupDesc;
+	
 	private Boolean success = false;
 
 	public Long getWcGroupId() {
@@ -73,28 +88,28 @@ public class WcGroupDto implements Serializable {
 		this.expenseRatio = expenseRatio;
 	}
 
-	public String getExpenseGlAcct() {
-		return expenseGlAcct;
+	public String getExpenseGlAccount() {
+		return expenseGlAccount;
 	}
 
-	public void setExpenseGlAcct(String expenseGlAcct) {
-		this.expenseGlAcct = expenseGlAcct;
+	public void setExpenseGlAccount(String expenseGlAccount) {
+		this.expenseGlAccount = expenseGlAccount;
 	}
 
-	public String getRevenueGlAcct() {
-		return revenueGlAcct;
+	public String getLiableGlAccount() {
+		return liableGlAccount;
 	}
 
-	public void setRevenueGlAcct(String revenueGlAcct) {
-		this.revenueGlAcct = revenueGlAcct;
+	public void setLiableGlAccount(String liableGlAccount) {
+		this.liableGlAccount = liableGlAccount;
 	}
 
-	public String getLiableGlAcct() {
-		return liableGlAcct;
+	public String getRevenueGlAccount() {
+		return revenueGlAccount;
 	}
 
-	public void setLiableGlAcct(String liableGlAcct) {
-		this.liableGlAcct = liableGlAcct;
+	public void setRevenueGlAccount(String revenueGlAccount) {
+		this.revenueGlAccount = revenueGlAccount;
 	}
 
 	public Integer getIsActive() {
