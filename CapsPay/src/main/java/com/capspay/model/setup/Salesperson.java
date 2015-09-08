@@ -18,8 +18,12 @@ import javax.persistence.Table;
  * @author apuppala
  * 
  */
-@NamedQueries({ @NamedQuery(name = "Salesperson.getSalespersonList",
-									 	query = "SELECT s FROM Salesperson s WHERE s.deleted = 0  ") })
+@NamedQueries({ 
+	@NamedQuery(name = "Salesperson.getSalespersonList",
+							query = "SELECT s FROM Salesperson s WHERE s.deleted = 0  ") 
+})
+
+
 @Entity
 @Table(name = "ax_salesperson")
 public class Salesperson implements Serializable {
