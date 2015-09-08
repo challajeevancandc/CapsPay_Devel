@@ -17,15 +17,15 @@ public class ReportParamsDto implements Serializable {
 
 	private String reportCode;
 
-	private Long idParam;
+	private Long parameterId;
 
 	private Integer displayOrder;
 
-	private String paramName;
+	private String parameterName;
 
-	private String paramType;
+	private String parameterType;
 
-	private String paramPrompt;
+	private String parameterPrompt;
 
 	private String sourceSql;
 
@@ -37,9 +37,9 @@ public class ReportParamsDto implements Serializable {
 
 	private String filter;
 
-	private String dependency;
+	private String parameterDependency;
 
-	private Integer isFixed;
+	private Integer isFixedDependent;
 
 	private Integer ignoreIfEmpty;
 
@@ -61,12 +61,12 @@ public class ReportParamsDto implements Serializable {
 		this.reportCode = reportCode;
 	}
 
-	public Long getIdParam() {
-		return idParam;
+	public Long getParameterId() {
+		return parameterId;
 	}
 
-	public void setIdParam(Long idParam) {
-		this.idParam = idParam;
+	public void setParameterId(Long parameterId) {
+		this.parameterId = parameterId;
 	}
 
 	public Integer getDisplayOrder() {
@@ -77,28 +77,28 @@ public class ReportParamsDto implements Serializable {
 		this.displayOrder = displayOrder;
 	}
 
-	public String getParamName() {
-		return paramName;
+	public String getParameterName() {
+		return parameterName;
 	}
 
-	public void setParamName(String paramName) {
-		this.paramName = paramName;
+	public void setParameterName(String parameterName) {
+		this.parameterName = parameterName;
 	}
 
-	public String getParamType() {
-		return paramType;
+	public String getParameterType() {
+		return parameterType;
 	}
 
-	public void setParamType(String paramType) {
-		this.paramType = paramType;
+	public void setParameterType(String parameterType) {
+		this.parameterType = parameterType;
 	}
 
-	public String getParamPrompt() {
-		return paramPrompt;
+	public String getParameterPrompt() {
+		return parameterPrompt;
 	}
 
-	public void setParamPrompt(String paramPrompt) {
-		this.paramPrompt = paramPrompt;
+	public void setParameterPrompt(String parameterPrompt) {
+		this.parameterPrompt = parameterPrompt;
 	}
 
 	public String getSourceSql() {
@@ -141,20 +141,20 @@ public class ReportParamsDto implements Serializable {
 		this.filter = filter;
 	}
 
-	public String getDependency() {
-		return dependency;
+	public String getParameterDependency() {
+		return parameterDependency;
 	}
 
-	public void setDependency(String dependency) {
-		this.dependency = dependency;
+	public void setParameterDependency(String parameterDependency) {
+		this.parameterDependency = parameterDependency;
 	}
 
-	public Integer getIsFixed() {
-		return isFixed;
+	public Integer getIsFixedDependent() {
+		return isFixedDependent;
 	}
 
-	public void setIsFixed(Integer isFixed) {
-		this.isFixed = isFixed;
+	public void setIsFixedDependent(Integer isFixedDependent) {
+		this.isFixedDependent = isFixedDependent;
 	}
 
 	public Integer getIgnoreIfEmpty() {
@@ -172,4 +172,5 @@ public class ReportParamsDto implements Serializable {
 	public void setDefaultSql(String defaultSql) {
 		this.defaultSql = defaultSql;
 	}
+
 }

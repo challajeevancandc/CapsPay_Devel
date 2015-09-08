@@ -48,9 +48,9 @@ Ext
 								.lookupReference('fieldSetReportParameters');
 
 						for (var i = 0; i < paramsList.length; i++) {
-							var paramType = paramsList[i].get('paramType');
+							var parameterType = paramsList[i].get('parameterType');
 							var fields = null;
-							switch (paramType) {
+							switch (parameterType) {
 							case 'LOOKUPRANGE':
 							case 'LOOKUPRANGEV':
 								fields = this
@@ -167,7 +167,7 @@ Ext
 														xtype : 'displayfield',
 														labelSeparator : '',
 														fieldLabel : record
-																.get('paramPrompt')
+																.get('parameterPrompt')
 													},
 													{
 														columnWidth : 0.10,
@@ -299,7 +299,7 @@ if(defaultValues == null){
 								maxWidth : 150,
 								xtype : 'displayfield',
 								labelSeparator : '',
-								fieldLabel : record.get('paramPrompt')
+								fieldLabel : record.get('parameterPrompt')
 							}, {
 								columnWidth : 0.10,
 								maxWidth : 15,
@@ -371,7 +371,7 @@ if(defaultValues == null){
 														xtype : 'displayfield',
 														labelSeparator : '',
 														fieldLabel : record
-																.get('paramPrompt')
+																.get('parameterPrompt')
 													},
 													{
 														columnWidth : 0.10,
@@ -454,7 +454,7 @@ if(defaultValues == null){
 					createRadioGroup : function(record, i, defaultValues) {
 						debugger;
 						var radioGrp = Ext.create('Ext.form.FieldSet', {
-							title : record.get('paramPrompt'),
+							title : record.get('parameterPrompt'),
 							autoHeight : true,
 							layout : 'hbox',
 							items : [ {
@@ -496,7 +496,7 @@ if(defaultValues == null){
 														// xtype :'radio',
 														margin : '0 0 0 20',
 														name : record
-																.get('paramName'),
+																.get('parameterName'),
 														boxLabel : records[i]
 																.get('sourceDisplayValue'),
 														inputValue : records[i]
@@ -558,7 +558,7 @@ if(defaultValues == null){
 														xtype : 'displayfield',
 														labelSeparator : '',
 														fieldLabel : record
-																.get('paramPrompt')
+																.get('parameterType')
 													},
 													{
 														columnWidth : 0.10,
@@ -634,7 +634,7 @@ if(defaultValues == null){
 														xtype : 'displayfield',
 														labelSeparator : '',
 														fieldLabel : record
-																.get('paramPrompt')
+																.get('parameterType')
 													},
 													{
 														columnWidth : 0.10,

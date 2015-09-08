@@ -8,31 +8,31 @@ Ext.define('CapsPay.model.reports.ReportManager', {
 	extend : 'Ext.data.Model',
 	fields : [
 			{
-				name : 'id'
+				name : 'reportManagerId'
 			},
 			{
 				name : 'fileName'
 			},
 			{
-				name : 'fileExt'
+				name : 'fileExtension'
 			},
 			{
-				name : 'idReport'
+				name : 'reportId'
 			},
 			{
-				name : 'idReportName'
+				name : 'reportName'
 			},
 			{
-				name : 'idUser' 	//idSecurity_user
+				name : 'userId' 	//idSecurity_user
 			},
 			{
-				name : 'ideor'
+				name : 'eorId'
 			},
 			{
-				name : 'idInvoiceGroup'
+				name : 'invoiceGroupId'
 			},
 			{
-				name : 'params'
+				name : 'parameters'
 			},
 			{
 				name : 'createDatetime'
@@ -44,7 +44,7 @@ Ext.define('CapsPay.model.reports.ReportManager', {
 				name : 'buildElapTime'
 			},
 			{
-				name : 'idFileServer'
+				name : 'fileServerId'
 			},
 			{
 				name : 'reportSubmitType'
@@ -62,7 +62,7 @@ Ext.define('CapsPay.model.reports.ReportManager', {
 				name : 'viewedDateTime'
 			},
 			{
-				name : 'idViewer'
+				name : 'viewerId'
 			},
 			{
 				name : 'viewedCount'
@@ -71,13 +71,13 @@ Ext.define('CapsPay.model.reports.ReportManager', {
 				name : 'removeDatetime'
 			},
 			{
-				name : 'idReportGroup'
+				name : 'reportGroupId'
 			},
 			{
-				name : 'idProject'
+				name : 'projectId'
 			},
 			{
-				name : 'idBatch'
+				name : 'batchId'
 			},
 			{
 				name : 'isError'
