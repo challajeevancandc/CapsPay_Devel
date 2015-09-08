@@ -27,7 +27,7 @@ Ext.define('CapsPay.view.adminview.system.hirelocation.HireLocationForm', {
 		fieldLabel : 'IdUnionJurisdiction',
 		//anchor : '40%',
 		hidden : true,
-		name : 'id'
+		name : 'hireLocationId'
 	}, {
 		fieldLabel : 'UpdateCount',
 		hidden : true,

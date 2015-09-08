@@ -23,7 +23,7 @@ import javax.persistence.Table;
 	@NamedQuery(name="HireLocation.getAllHireLocationsDetails" , 
 	                      query="SELECT h FROM HireLocation h WHERE h.deleted = 0"),
   	@NamedQuery(name="HireLocation.getHireLocationComboList" , 
-  	                      query="SELECT h.id,h.hireLocationCode,h.hireLocationName"
+  	                      query="SELECT h.hireLocationId,h.hireLocationCode,h.hireLocationName"
   	                      		+ " FROM HireLocation h WHERE h.deleted = 0 ORDER BY h.hireLocationCode,h.hireLocationName")	                      
 })
 
@@ -39,7 +39,7 @@ public class HireLocation implements Serializable {
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
 	@Column(name = "idUnion_jurisdiction")
-	private Long id;
+	private Long hireLocationId;
 
 	@Column(name = "uj_code")
 	private String hireLocationCode;
@@ -59,12 +59,13 @@ public class HireLocation implements Serializable {
 	@Column(name = "update_user")
 	private Long updateUser;
 
-	public Long getId() {
-		return id;
+
+	public Long getHireLocationId() {
+		return hireLocationId;
 	}
 
-	public void setId(Long id) {
-		this.id = id;
+	public void setHireLocationId(Long hireLocationId) {
+		this.hireLocationId = hireLocationId;
 	}
 
 	public String getHireLocationCode() {

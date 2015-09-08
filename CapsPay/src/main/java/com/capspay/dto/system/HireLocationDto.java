@@ -11,7 +11,7 @@ public class HireLocationDto implements Serializable {
 	private static final long serialVersionUID = 4981108265663493036L;
 	// private static final long serialVersionUID = -4504815065398877188L;
 
-	private Long id;
+	private Long hireLocationId;
 	private String hireLocationCode;
 	private String hireLocationName;
 	private Integer deleted;
@@ -20,20 +20,20 @@ public class HireLocationDto implements Serializable {
 	private Long updateUser;
 	private Boolean success = false;
 
+	public Long getHireLocationId() {
+		return hireLocationId;
+	}
+
+	public void setHireLocationId(Long hireLocationId) {
+		this.hireLocationId = hireLocationId;
+	}
+
 	public Boolean getSuccess() {
 		return success;
 	}
 
 	public void setSuccess(Boolean success) {
 		this.success = success;
-	}
-
-	public Long getId() {
-		return id;
-	}
-
-	public void setId(Long id) {
-		this.id = id;
 	}
 
 	public String getHireLocationCode() {
