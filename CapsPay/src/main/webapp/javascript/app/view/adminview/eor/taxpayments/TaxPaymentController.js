@@ -14,7 +14,7 @@ Ext.define('CapsPay.view.adminview.eor.taxpayments.TaxPaymentController', {
 		this.currentForm = this.lookupReference('taxPaymentForm');
 		var formFieldValues = this.currentForm.getValues();
 		if(this.currentForm.isValid() && this.isTaxPaymentValid(this.lookupReference('cmbCheckType'),this.lookupReference('txtCheckNumber'))){
-			if (formFieldValues.id != null && formFieldValues.id != '') { // update the record
+			if (formFieldValues.taxPaymentId != null && formFieldValues.taxPaymentId != '') { // update the record
 				this.saveFormDetails(this
 						.lookupReference('taxPaymentGrid'),
 						this.currentForm, formFieldValues, true);

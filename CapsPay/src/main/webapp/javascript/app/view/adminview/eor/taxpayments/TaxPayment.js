@@ -131,7 +131,7 @@ Ext.define('CapsPay.view.adminview.eor.taxpayments.TaxPayment', {
 				text : 'IdTax Type',
 				minWidth : 100,
 				hidden : true,
-				dataIndex : 'id'
+				dataIndex : 'taxPaymentId'
 			}, {
 				text : 'State',
 				minWidth : 100,
