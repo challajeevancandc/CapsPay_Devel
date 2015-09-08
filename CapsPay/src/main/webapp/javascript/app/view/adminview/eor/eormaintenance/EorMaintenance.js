@@ -91,7 +91,7 @@ Ext.define('CapsPay.view.adminview.eor.eormaintenance.EorMaintenance',
 								}, {
 									text : 'Max Pmt Amt',
 									minWidth : 150,
-									dataIndex : 'maxPmtAmt'
+									dataIndex : 'maximumPaymentAmount'
 								}, {
 									text : 'Logo Path',
 									minWidth : 150,
@@ -101,12 +101,12 @@ Ext.define('CapsPay.view.adminview.eor.eormaintenance.EorMaintenance',
 									text : 'Export Dir',
 									minWidth : 150,
 									hidden : true,
-									dataIndex : 'exportDir'
+									dataIndex : 'exportDirectory'
 								}, {
 									text : 'Employer No',
 									minWidth : 100,
 									hidden : true,
-									dataIndex : 'employerNo'
+									dataIndex : 'employerNumber'
 								}, {
 									text : 'Accountmate Db',
 									minWidth : 150,

@@ -40,7 +40,7 @@ Ext.define('CapsPay.view.adminview.eor.eormaintenance.EorMaintenanceForm', {
 			xtype : 'customtextfield',
 			hidden : true,
 			fieldLabel : 'Ideor',
-			name : 'id'
+			name : 'eorId'
 		}, {
 			xtype : 'customtextfield',
 			hidden : true,
@@ -148,7 +148,7 @@ Ext.define('CapsPay.view.adminview.eor.eormaintenance.EorMaintenanceForm', {
 			maxLength : 10,
 			maxValue : 9999999,
 			maxWidth : 220,
-			name : 'maxPmtAmt'
+			name : 'maximumPaymentAmount'
 		}, {
 			fieldLabel : 'Logo Path',
 			maxLength : 200,
@@ -159,7 +159,7 @@ Ext.define('CapsPay.view.adminview.eor.eormaintenance.EorMaintenanceForm', {
 			allowBlank : false,
 			maxLength : 200,
 			maxWidth : 480,
-			name : 'exportDir'
+			name : 'exportDirectory'
 		}, {
 			fieldLabel : 'Accountmate Db',
 			maxLength : 45,
@@ -169,7 +169,7 @@ Ext.define('CapsPay.view.adminview.eor.eormaintenance.EorMaintenanceForm', {
 			fieldLabel : 'Employer Number',
 			maxLength : 10,
 			maxWidth : 480,
-			name : 'employerNo'
+			name : 'employerNumber'
 		}, {
 			xtype : 'displayfield',
 			fieldLabel : 'Last Invoice No.',

@@ -28,7 +28,7 @@ public class Eor implements Serializable {
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
 	@Column(name = "ideor")
-	private Long id;
+	private Long eorId;
 
 	@Column(name = "corp_code")
 	private String corpCode;
@@ -48,12 +48,12 @@ public class Eor implements Serializable {
 	@Column(name = "update_user")
 	private Long updateUser;
 
-	public Long getId() {
-		return id;
+	public Long getEorId() {
+		return eorId;
 	}
 
-	public void setId(Long id) {
-		this.id = id;
+	public void setEorId(Long eorId) {
+		this.eorId = eorId;
 	}
 
 	public String getCorpCode() {
