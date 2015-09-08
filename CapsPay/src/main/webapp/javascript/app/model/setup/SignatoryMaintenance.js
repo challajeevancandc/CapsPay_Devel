@@ -8,11 +8,11 @@ Ext.define('CapsPay.model.setup.SignatoryMaintenance', {
 	extend : 'Ext.data.Model',
 	fields : [
 			{
-				name : 'id',
+				name : 'signatoryId',
 				type : 'int'
 			},
 			{
-				name : 'ideor',
+				name : 'eorId',
 				type : 'int'
 			},
 			{

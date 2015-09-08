@@ -50,10 +50,10 @@ public class SignatoryMaintenanceDaoImpl implements SignatoryMaintenanceDao {
 		logger.info("SignatoryMaintenanceDaoImpl -> saveOrUpdateSignatoryMaintenance");
 		try {
 			// To update/delete signatory if idsignatory is already exist
-			if (signatoryMaintenance.getId() != null) {
+			if (signatoryMaintenance.getSignatoryId() != null) {
 				logger.info("SignatoryMaintenanceDaoImpl -> Update SignatoryMaintenance");
 				session.update(signatoryMaintenance);
-				idsignatory = signatoryMaintenance.getId();
+				idsignatory = signatoryMaintenance.getSignatoryId();
 			} else { // save signatory in case of new or copy
 				logger.info("SignatoryMaintenanceDaoImpl -> save SignatoryMaintenance");
 				Date today = new Date();

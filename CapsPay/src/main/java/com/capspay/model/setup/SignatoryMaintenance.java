@@ -26,10 +26,10 @@ public class SignatoryMaintenance implements Serializable {
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
 	@Column(name = "idsignatory")
-	private Long id;
+	private Long signatoryId;
 
 	@Column(name = "ideor")
-	private Long ideor;
+	private Long eorId;
 
 	@Column(name = "signatory_number")
 	private String signatoryNumber;
@@ -82,20 +82,21 @@ public class SignatoryMaintenance implements Serializable {
 	@Column(name = "update_user")
 	private Long updateUser;
 
-	public Long getId() {
-		return id;
+	
+	public Long getSignatoryId() {
+		return signatoryId;
 	}
 
-	public void setId(Long id) {
-		this.id = id;
+	public void setSignatoryId(Long signatoryId) {
+		this.signatoryId = signatoryId;
 	}
 
-	public Long getIdeor() {
-		return ideor;
+	public Long getEorId() {
+		return eorId;
 	}
 
-	public void setIdeor(Long ideor) {
-		this.ideor = ideor;
+	public void setEorId(Long eorId) {
+		this.eorId = eorId;
 	}
 
 	public String getSignatoryNumber() {
