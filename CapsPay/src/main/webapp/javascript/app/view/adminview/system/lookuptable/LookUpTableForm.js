@@ -27,7 +27,7 @@ Ext.define('CapsPay.view.adminview.system.lookuptable.LookUpTableForm', {
 		fieldLabel : 'IdLookUp',
 		maxLength : 45,
 		hidden : true,
-		name : 'id'
+		name : 'lookupId'
 	}, {
 		xtype : 'numberfield',
 		fieldLabel : 'UpdateCount',

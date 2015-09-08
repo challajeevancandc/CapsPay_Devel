@@ -40,7 +40,7 @@ Ext.define('CapsPay.view.adminview.system.lookuptable.LookUpTable',
 							width : 40
 						}, {
 							text : 'IdLookUp',
-							dataIndex : 'id',
+							dataIndex : 'lookupId',
 							minWidth : 100,
 							hidden : true
 						}, {
