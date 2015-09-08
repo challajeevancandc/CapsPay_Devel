@@ -19,8 +19,7 @@ import com.capspay.model.setup.Office;
 
 @Repository
 public class OfficeDaoImpl implements OfficeDao {
-	private static final Logger logger = LoggerFactory
-			.getLogger(OfficeDaoImpl.class);
+	private static final Logger logger = LoggerFactory.getLogger(OfficeDaoImpl.class);
 
 	@PersistenceContext
 	private EntityManager entityManager;
@@ -29,12 +28,11 @@ public class OfficeDaoImpl implements OfficeDao {
 	@SuppressWarnings("unchecked")
 	public List<Office> getOfficeList() {
 		logger.info("OfficeDaoImpl -> getOfficeList");
-		return (List<Office>) entityManager
-				.createNamedQuery(Office.GET_OFFICE_LIST);
+		return (List<Office>) entityManager.createNamedQuery(Office.GET_OFFICE_LIST);
 		/*
-		 * return (List<Office>) this.sessionFactory.getCurrentSession()
-		 * .createCriteria(Office.class) .add(Restrictions.ne("deleted", 1))
-		 * .addOrder(Order.asc("officeAbrev")).list();
+		  return (List<Office>) this.sessionFactory.getCurrentSession()
+		 .createCriteria(Office.class) .add(Restrictions.ne("deleted", 1))
+		 .addOrder(Order.asc("officeAbrev")).list();
 		 */
 	}
 
@@ -72,8 +70,7 @@ public class OfficeDaoImpl implements OfficeDao {
 		ArrayList<Object[]> officeArray = new ArrayList<Object[]>();
 		logger.info("OfficeDaoImpl -> getOfficeComboList");
 		try {
-			return (List<Object[]>) entityManager
-					.createNamedQuery(Office.GET_OFFICE_COMBO_LIST);
+			return (List<Object[]>) entityManager.createNamedQuery(Office.GET_OFFICE_COMBO_LIST);
 			// return (officeArray)
 			// entityManager.createNamedQuery(officeArray.GET_OFFICE_COMBO_LIST);
 			/*

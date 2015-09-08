@@ -14,34 +14,40 @@ import javax.persistence.Table;
 /**
  * model for set up office
  * 
- * @author kshahu
+ * @author pdevi
  * 
  */
 
 @NamedQueries({
-		@NamedQuery(name = "Office.getOfficeList", query = "SELECT ofce FROM Office ofce WHERE ofce.deleted = 0  "),
-		@NamedQuery(name = "Office.getOfficeComboList", query = "SELECT id,officeName FROM Office ofce WHERE ofce.deleted = 0 AND ideor = 1 ORDER BY officeName ") })
+	@NamedQuery(name = "Office.getOfficeList", 
+				            query = "SELECT f FROM Office f WHERE f.deleted = 0  "),
+	@NamedQuery(name = "Office.getOfficeComboList", 
+		                    query = "SELECT f.id,f.officeName FROM Office f WHERE f.deleted = 0 ORDER BY f.officeName ") 
+		
+})
+
+
 @Entity
 @Table(name = "ax_office")
 public class Office implements Serializable {
 
 	private static final long serialVersionUID = -6510368946599596199L;
 	public static final String GET_OFFICE_LIST = "Office.getOfficeList";
-	public static final String GET_OFFICE_COMBO_LIST = "BillingSui.getOfficeComboList";
+	public static final String GET_OFFICE_COMBO_LIST = "Office.getOfficeComboList";
 
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
 	@Column(name = "idOffice")
-	private Long id;
+	private Long officeId;
 
 	@Column(name = "Process_Center_Name")
 	private String officeName;
 
 	@Column(name = "Addr_Line_1")
-	private String line1;
+	private String addressLine1 ;
 
 	@Column(name = "Addr_Line_2")
-	private String line2;
+	private String addressLine2 ;
 
 	@Column(name = "Addr_City")
 	private String city;
@@ -77,7 +83,7 @@ public class Office implements Serializable {
 	private String email;
 
 	@Column(name = "is_virtual_office")
-	private Integer virtualOffice = 0;
+	private Integer isVirtualOffice = 0;
 
 	@Column(name = "check_memo")
 	private String checkMemo;
@@ -85,12 +91,14 @@ public class Office implements Serializable {
 	@Column(name = "update_user")
 	private Long updateUser;
 
-	public Long getId() {
-		return id;
+	
+
+	public Long getOfficeId() {
+		return officeId;
 	}
 
-	public void setId(Long id) {
-		this.id = id;
+	public void setOfficeId(Long officeId) {
+		this.officeId = officeId;
 	}
 
 	public String getOfficeName() {
@@ -101,20 +109,20 @@ public class Office implements Serializable {
 		this.officeName = officeName;
 	}
 
-	public String getLine1() {
-		return line1;
+	public String getAddressLine1() {
+		return addressLine1;
 	}
 
-	public void setLine1(String line1) {
-		this.line1 = line1;
+	public void setAddressLine1(String addressLine1) {
+		this.addressLine1 = addressLine1;
 	}
 
-	public String getLine2() {
-		return line2;
+	public String getAddressLine2() {
+		return addressLine2;
 	}
 
-	public void setLine2(String line2) {
-		this.line2 = line2;
+	public void setAddressLine2(String addressLine2) {
+		this.addressLine2 = addressLine2;
 	}
 
 	public String getCity() {
@@ -218,12 +226,12 @@ public class Office implements Serializable {
 		this.email = email;
 	}
 
-	public Integer getVirtualOffice() {
-		return virtualOffice;
+	public Integer getIsVirtualOffice() {
+		return isVirtualOffice;
 	}
 
-	public void setVirtualOffice(Integer virtualOffice) {
-		this.virtualOffice = virtualOffice;
+	public void setIsVirtualOffice(Integer isVirtualOffice) {
+		this.isVirtualOffice = isVirtualOffice;
 	}
 
 	public String getCheckMemo() {
