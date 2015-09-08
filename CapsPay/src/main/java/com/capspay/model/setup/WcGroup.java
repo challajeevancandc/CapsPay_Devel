@@ -41,16 +41,16 @@ public class WcGroup implements Serializable {
 	private Integer isExcludeCorp;
 
 	@Column(name = "exp_ratio")
-	private Double expRatio;
+	private Double expenseRatio;
 
 	@Column(name = "exp_gl_acct")
-	private String expGlAcct;
+	private String expenseGlAcct;
 
 	@Column(name = "lia_gl_acct")
 	private String liaGlAcct;
 
 	@Column(name = "rev_gl_acct")
-	private String revGlAcct;
+	private String revenueGlAcct;
 
 	@Column(name = "is_active")
 	private Integer isActive;
@@ -109,20 +109,28 @@ public class WcGroup implements Serializable {
 		this.isExcludeCorp = isExcludeCorp;
 	}
 
-	public Double getExpRatio() {
-		return expRatio;
+	public Double getExpenseRatio() {
+		return expenseRatio;
 	}
 
-	public void setExpRatio(Double expRatio) {
-		this.expRatio = expRatio;
+	public void setExpenseRatio(Double expenseRatio) {
+		this.expenseRatio = expenseRatio;
 	}
 
-	public String getExpGlAcct() {
-		return expGlAcct;
+	public String getExpenseGlAcct() {
+		return expenseGlAcct;
 	}
 
-	public void setExpGlAcct(String expGlAcct) {
-		this.expGlAcct = expGlAcct;
+	public void setExpenseGlAcct(String expenseGlAcct) {
+		this.expenseGlAcct = expenseGlAcct;
+	}
+
+	public String getRevenueGlAcct() {
+		return revenueGlAcct;
+	}
+
+	public void setRevenueGlAcct(String revenueGlAcct) {
+		this.revenueGlAcct = revenueGlAcct;
 	}
 
 	public String getLiaGlAcct() {
@@ -133,13 +141,6 @@ public class WcGroup implements Serializable {
 		this.liaGlAcct = liaGlAcct;
 	}
 
-	public String getRevGlAcct() {
-		return revGlAcct;
-	}
-
-	public void setRevGlAcct(String revGlAcct) {
-		this.revGlAcct = revGlAcct;
-	}
 
 	public Integer getIsActive() {
 		return isActive;

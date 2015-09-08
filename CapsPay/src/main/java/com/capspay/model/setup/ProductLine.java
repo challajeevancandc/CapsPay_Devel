@@ -47,7 +47,7 @@ public class ProductLine implements Serializable {
 	private String status;
 
 	@Column(name = "acct_mask")
-	private String acctMask;
+	private String accountMask;
 
 	@Column(name = "Deleted")
 	private Integer deleted = 0;
@@ -98,12 +98,13 @@ public class ProductLine implements Serializable {
 		this.status = status;
 	}
 
-	public String getAcctMask() {
-		return acctMask;
+
+	public String getAccountMask() {
+		return accountMask;
 	}
 
-	public void setAcctMask(String acctMask) {
-		this.acctMask = acctMask;
+	public void setAccountMask(String accountMask) {
+		this.accountMask = accountMask;
 	}
 
 	public Integer getDeleted() {

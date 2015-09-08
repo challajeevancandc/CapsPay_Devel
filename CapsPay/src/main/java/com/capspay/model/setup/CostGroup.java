@@ -39,7 +39,7 @@ public class CostGroup implements Serializable {
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
 	@Column(name = "idcost_group")
-	private Long costGroupid;
+	private Long costGroupId;
 
 	@Column(name = "idEor")
 	private Long eorId;
@@ -51,7 +51,7 @@ public class CostGroup implements Serializable {
 	private String description;
 
 	@Column(name = "acct_type")
-	private String acctType;
+	private String accountType;
 
 	@Column(name = "Deleted")
 	private Integer deleted = 0;
@@ -67,12 +67,12 @@ public class CostGroup implements Serializable {
 
 	
 
-	public Long getCostGroupid() {
-		return costGroupid;
+	public Long getCostGroupId() {
+		return costGroupId;
 	}
 
-	public void setCostGroupid(Long costGroupid) {
-		this.costGroupid = costGroupid;
+	public void setCostGroupId(Long costGroupId) {
+		this.costGroupId = costGroupId;
 	}
 
 	public Long getEorId() {
@@ -99,13 +99,6 @@ public class CostGroup implements Serializable {
 		this.description = description;
 	}
 
-	public String getAcctType() {
-		return acctType;
-	}
-
-	public void setAcctType(String acctType) {
-		this.acctType = acctType;
-	}
 
 	public Integer getDeleted() {
 		return deleted;
