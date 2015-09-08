@@ -198,6 +198,11 @@ Ext.define('CapsPay.Application', {
     ],
     
     launch: function () {
+    	// function is used to update the layout after window resize
+    	Ext.on('resize',function(){
+    		Ext.ComponentQuery.query('#centerTabPanelItemId')[0].updateLayout();
+    	});
+    	
         // TODO - Launch the application
 
     	// It's important to note that this type of application could use
