@@ -31,7 +31,7 @@ Ext.define('CapsPay.view.adminview.system.trackingkeysets.TrackingKeySetForm',{
 		{
 			xtype : 'customtextfield',
 			fieldLabel : 'idtrackingKeySet',
-			name : 'id',
+			name : 'trackingKeySetId',
 			hidden:true,
 			width : '50%'
 		},
