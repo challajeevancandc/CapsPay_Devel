@@ -37,7 +37,7 @@ public class MPRulesDaoImpl implements MPRulesDao {
 		List<MPRules> mpRulesComboList = new ArrayList<MPRules>();
 		logger.info("MPRulesDaoImpl -> getMPRulesComboList");
 		try {
-			return (List<MPRules>) entityManager.createNamedQuery(MPRules.GET_MP_RULES_COMBO_LIST_BY_RULES);
+			return (List<MPRules>) entityManager.createNamedQuery(MPRules.GET_MP_RULES_COMBO_LIST_BY_RULES).getResultList();
 		} catch (Exception e) {
 			e.printStackTrace();
 		}

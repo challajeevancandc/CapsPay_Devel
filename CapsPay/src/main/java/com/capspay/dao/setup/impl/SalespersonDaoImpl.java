@@ -30,8 +30,7 @@ public class SalespersonDaoImpl implements SalespersonDao {
 	@SuppressWarnings("unchecked")
 	public List<Salesperson> getSalespersonList() {
 		logger.info("SalespersonDaoImpl -> getSalespersonList");
-		return (List<Salesperson>) entityManager
-				.createNamedQuery(Salesperson.GET_SALES_PERSON_LIST);
+		return (List<Salesperson>) entityManager.createNamedQuery(Salesperson.GET_SALES_PERSON_LIST).getResultList();
 		/*
 		 * return (List<Salesperson>) this.sessionFactory.getCurrentSession()
 		 * .createCriteria(Salesperson.class) .add(Restrictions.ne("deleted",

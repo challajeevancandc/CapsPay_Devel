@@ -29,7 +29,7 @@ public class TrackingKeySetDaoImpl implements TrackingKeySetDao {
 	@SuppressWarnings("unchecked")
 	public List<TrackingKeySet> getTrackingKeySetList() {
 		logger.info("TrackingKeySetDaoImpl -> getTrackingKeySetList");
-		return (List<TrackingKeySet>) entityManager.createNamedQuery(TrackingKeySet.GET_TRACKING_KEY_SET_LIST_BY_EOR);
+		return (List<TrackingKeySet>) entityManager.createNamedQuery(TrackingKeySet.GET_TRACKING_KEY_SET_LIST_BY_EOR).getResultList();
 				
 				/*(List<TrackingKeySet>) this.sessionFactory.getCurrentSession()
 				.createCriteria(TrackingKeySet.class)

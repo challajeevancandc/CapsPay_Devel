@@ -22,7 +22,7 @@ import javax.persistence.Table;
 	@NamedQuery(name = "Office.getOfficeList", 
 				            query = "SELECT f FROM Office f WHERE f.deleted = 0  "),
 	@NamedQuery(name = "Office.getOfficeComboList", 
-		                    query = "SELECT f.id,f.officeName FROM Office f WHERE f.deleted = 0 ORDER BY f.officeName ") 
+		                    query = "SELECT f FROM Office f WHERE f.deleted = 0 ORDER BY f.officeName ") 
 		
 })
 

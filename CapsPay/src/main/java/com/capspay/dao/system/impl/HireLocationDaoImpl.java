@@ -31,7 +31,7 @@ public class HireLocationDaoImpl implements HireLocationDao {
 	@SuppressWarnings("unchecked")
 	public List<HireLocation> getAllHireLocationsDetails() {
 		logger.info("HireLocationDaoImpl -> getAllHireLocationsDetails");
-		return (List<HireLocation>) entityManager.createNamedQuery(HireLocation.GET_HIRE_LOCATION_DETAILS_LIST);
+		return (List<HireLocation>) entityManager.createNamedQuery(HireLocation.GET_HIRE_LOCATION_DETAILS_LIST).getResultList();
 	}
 
 	/**
@@ -75,7 +75,7 @@ public class HireLocationDaoImpl implements HireLocationDao {
 		List<HireLocation> hireLocationArray = new ArrayList<HireLocation>();
 		logger.info("HireLocationDaoImpl -> getHireLocationComboList");
 		try {
-			return (List<HireLocation>) entityManager.createNamedQuery(HireLocation.GET_HIRE_LOCATION_COMBO_LIST);
+			return (List<HireLocation>) entityManager.createNamedQuery(HireLocation.GET_HIRE_LOCATION_COMBO_LIST).getResultList();
 			/*
 			List<Object[]> hireLocationList = this.sessionFactory
 					.getCurrentSession()

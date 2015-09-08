@@ -28,7 +28,7 @@ public class EorDaoImpl implements EorDao {
 	@Override
 	@SuppressWarnings("unchecked")
 	public List<Eor> getEorComboList(String filterParam) {
-		return (List<Eor>) entityManager.createNamedQuery(Eor.GET_ALL_EORS_FOR_COMBO);
+		return (List<Eor>) entityManager.createNamedQuery(Eor.GET_ALL_EORS_FOR_COMBO).getResultList();
 	}
 
 	public void setEntityManager(EntityManager entityManager) {

@@ -34,7 +34,7 @@ public class FringeRuleDaoImpl implements FringeRuleDao {
 	@SuppressWarnings("unchecked")
 	public List<FringeRule> getFringeRuleList() {
 		logger.info("FringeRuleDaoImpl -> getFringeRuleList");
-		return (List<FringeRule>) entityManager.createNamedQuery(FringeRule.GET_FRINGE_RULE_LIST_BY_RULES);
+		return (List<FringeRule>) entityManager.createNamedQuery(FringeRule.GET_FRINGE_RULE_LIST_BY_RULES).getResultList();
 		
 		/*return (List<FringeRule>) this.sessionFactory.getCurrentSession()
 				.createCriteria(FringeRule.class)

@@ -22,7 +22,7 @@ import javax.persistence.Table;
 	@NamedQuery(name = "CostGroup.getCostGroupList",
 									query = "SELECT c FROM CostGroup c WHERE c.deleted = 0  "),
 	@NamedQuery(name = "CostGroup.getCostGroupComboList", 
-									query = "SELECT c.costGroupid,c.costGroup FROM CostGroup c WHERE c.deleted = 0 AND c.eorId = 1 ORDER BY c.costGroup ") 
+									query = "SELECT c.costGroupId,c.costGroup FROM CostGroup c WHERE c.deleted = 0 AND c.eorId = 1 ORDER BY c.costGroup ") 
 })
 
 
@@ -143,6 +143,14 @@ public class CostGroup implements Serializable {
 
 	public void setUpdateUser(Long updateUser) {
 		this.updateUser = updateUser;
+	}
+
+	public String getAccountType() {
+		return accountType;
+	}
+
+	public void setAccountType(String accountType) {
+		this.accountType = accountType;
 	}
 
 }

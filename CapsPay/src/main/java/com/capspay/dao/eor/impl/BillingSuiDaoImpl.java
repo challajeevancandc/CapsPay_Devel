@@ -31,7 +31,7 @@ public class BillingSuiDaoImpl implements BillingSuiDao {
 	@SuppressWarnings("unchecked")
 	public List<BillingSui> getBillingSuiList(Long ideor, Integer year) {
 		logger.info("BillingSuiDaoImpl -> getBillingSuiList");
-		return (List<BillingSui>) entityManager.createNamedQuery(BillingSui.GET_BILLING_SUI_LIST_BY_EOR);
+		return (List<BillingSui>) entityManager.createNamedQuery(BillingSui.GET_BILLING_SUI_LIST_BY_EOR).getResultList();
 		
 /*		return (List<BillingSui>) this.sessionFactory.getCurrentSession()
 				.createCriteria(BillingSui.class)
@@ -86,7 +86,7 @@ public class BillingSuiDaoImpl implements BillingSuiDao {
 		List<BillingSui> billingSuiComboList = new ArrayList<BillingSui>();
 		logger.info("BillingSuiDaoImpl -> getYearBillingSuiComboList");
 		try {
-			return (List<BillingSui>) entityManager.createNamedQuery(BillingSui.GET_BILLING_SUI_LIST_BY_EOR);
+			return (List<BillingSui>) entityManager.createNamedQuery(BillingSui.GET_BILLING_SUI_LIST_BY_EOR).getResultList();
 		} catch (Exception e) {
 			e.printStackTrace();
 		}

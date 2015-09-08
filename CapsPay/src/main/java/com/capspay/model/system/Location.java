@@ -20,9 +20,9 @@ import javax.persistence.Table;
  */
 @NamedQueries({
 		@NamedQuery(name = "Location.getAllLocationDetails", 
-							 	query = "SELECT l FROM Location l WHERE l.deleted = 0 ORDER BY l.locCode,l.locName,l.locationState,l.locationLocalTaxCode"),
+							 	query = "SELECT l FROM Location l WHERE l.deleted = 0 ORDER BY l.locationCode, l.locationName, l.locationState, l.locationLocalTaxCode"),
 		@NamedQuery(name = "Location.getLocationComboList", 
-								query = "SELECT l.locationId,l.locationCode,l.locationName FROM Location l WHERE l.deleted = 0 ORDER BY l.locationCode, l.locationName") 
+								query = "SELECT l FROM Location l WHERE l.deleted = 0 ORDER BY l.locationCode, l.locationName") 
 		})
 
 @Entity

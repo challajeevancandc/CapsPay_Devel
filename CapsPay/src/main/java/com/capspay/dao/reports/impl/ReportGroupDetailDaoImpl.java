@@ -35,7 +35,7 @@ public class ReportGroupDetailDaoImpl implements ReportGroupDetailDao {
 		List<Report> reportComboList = new ArrayList<Report>();
 		logger.info("ReportGroupDetailDaoImpl -> getReportComboList");
 		try {
-			return (List<Report>) entityManager.createNamedQuery(Report.GET_REPORT_COMBO_LIST_BY_REPORTS);
+			return (List<Report>) entityManager.createNamedQuery(Report.GET_REPORT_COMBO_LIST_BY_REPORTS).getResultList();
 		} catch (Exception e) {
 			e.printStackTrace();
 		}
@@ -49,7 +49,6 @@ public class ReportGroupDetailDaoImpl implements ReportGroupDetailDao {
 		return (List<Report>) criteria.list();*/
 	}
 
-	@SuppressWarnings("unchecked")
 	@Override
 	public List<ReportGroupDetail> getReportListBasedUponReportGroup(Long reportGroupId) {
 		/*logger.info("ReportGroupDetailDaoImpl -> getReportListBasedUponReportGroup");
@@ -76,7 +75,6 @@ public class ReportGroupDetailDaoImpl implements ReportGroupDetailDao {
 	 * @author kshahu
 	 */
 
-	@SuppressWarnings("unchecked")
 	@Override
 	public List<Object[]> getReportListBasedUponReportGroup1(Long reportGroupId) {
 		/*logger.info("ReportGroupDetailDaoImpl -> getReportListBasedUponReportGroup");
@@ -104,7 +102,6 @@ public class ReportGroupDetailDaoImpl implements ReportGroupDetailDao {
 	 * @author kshahu
 	 */
 
-	@SuppressWarnings("unchecked")
 	@Override
 	public Object[] saveOrUpdateReportInReportGroup(ReportGroupDetail reportGroupDetail) {
 		

@@ -24,7 +24,7 @@ import javax.persistence.Table;
 	@NamedQuery(name="Lookup.getLookupListByEor" , 
 	                      query="SELECT l FROM Lookup l WHERE l.deleted = 0"),
   	@NamedQuery(name="Lookup.getLookupComboList" , 
-  	                      query="SELECT l.id,l.lookupName,l.value,l.description FROM Lookup l WHERE l.deleted = 0 ORDER BY l.lookupName,lookupName")	                      
+  	                      query="SELECT l.lookupId,l.lookupName,l.value,l.description FROM Lookup l WHERE l.deleted = 0 ORDER BY l.lookupName")	                      
 })
 
 @Entity
@@ -32,8 +32,8 @@ import javax.persistence.Table;
 public class Lookup implements Serializable {
 	private static final long serialVersionUID = -6858006300379165373L;
 	
-	public static final String GET_LOOK_UP_LIST_BY_EOR = "BillingSui.getLookupListByEor";
-	public static final String GET_LOOK_UP_COMBO_LIST_BY_EOR = "BillingSui.getLookupComboList";
+	public static final String GET_LOOK_UP_LIST_BY_EOR = "Lookup.getLookupListByEor";
+	public static final String GET_LOOK_UP_COMBO_LIST_BY_EOR = "Lookup.getLookupComboList";
 
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)

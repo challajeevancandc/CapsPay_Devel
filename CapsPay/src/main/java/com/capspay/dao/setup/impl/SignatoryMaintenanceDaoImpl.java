@@ -1,15 +1,13 @@
 package com.capspay.dao.setup.impl;
 
-import java.io.Serializable;
-import java.util.Date;
 import java.util.List;
 
-import org.hibernate.Session;
-import org.hibernate.SessionFactory;
-import org.hibernate.criterion.Restrictions;
+import javax.persistence.EntityManager;
+import javax.persistence.PersistenceContext;
+import javax.persistence.Query;
+
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Repository;
 
 import com.capspay.dao.setup.SignatoryMaintenanceDao;
@@ -26,17 +24,16 @@ public class SignatoryMaintenanceDaoImpl implements SignatoryMaintenanceDao {
 	private static final Logger logger = LoggerFactory
 			.getLogger(SignatoryMaintenanceDaoImpl.class);
 
-	@Autowired
-	SessionFactory sessionFactory;
+	@PersistenceContext
+	private EntityManager entityManager;
 
 	@Override
 	@SuppressWarnings("unchecked")
-	public List<SignatoryMaintenance> getSignatoryMaintenanceList(Long ideor) {
+	public List<SignatoryMaintenance> getSignatoryMaintenanceList(Long eorId) {
 		logger.info("SignatoryMaintenanceDaoImpl -> getSignatoryMaintenanceList");
-		return (List<SignatoryMaintenance>) this.sessionFactory
-				.getCurrentSession().createCriteria(SignatoryMaintenance.class)
-				.add(Restrictions.ne("deleted", 1))
-				.add(Restrictions.eq("ideor", ideor)).list();
+		Query resultQuery = entityManager.createNamedQuery(SignatoryMaintenance.GET_SIGNATORY_MAINTENANCE_LIST);
+		resultQuery.setParameter("eorId", eorId);
+		return (List<SignatoryMaintenance>) resultQuery.getResultList();
 	}
 
 	/**
@@ -45,7 +42,7 @@ public class SignatoryMaintenanceDaoImpl implements SignatoryMaintenanceDao {
 	@Override
 	public SignatoryMaintenance saveOrUpdateSignatoryMaintenance(
 			SignatoryMaintenance signatoryMaintenance) {
-		Serializable idsignatory = null;
+		/*Serializable idsignatory = null;
 		Session session = this.sessionFactory.getCurrentSession();
 		logger.info("SignatoryMaintenanceDaoImpl -> saveOrUpdateSignatoryMaintenance");
 		try {
@@ -65,10 +62,11 @@ public class SignatoryMaintenanceDaoImpl implements SignatoryMaintenanceDao {
 		}
 		Object obj = session.get(SignatoryMaintenance.class, idsignatory);
 		SignatoryMaintenance signatoryMaintenanceObj = (SignatoryMaintenance) obj;
-		return signatoryMaintenanceObj;
+		return signatoryMaintenanceObj;*/
+		return null;
 	}
 
-	public void setSessionFactory(SessionFactory sessionFactory) {
-		this.sessionFactory = sessionFactory;
+	public void setEntityManager(EntityManager entityManager) {
+		this.entityManager = entityManager;
 	}
 }

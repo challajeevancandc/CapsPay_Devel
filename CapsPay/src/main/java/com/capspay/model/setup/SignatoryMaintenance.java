@@ -8,6 +8,8 @@ import javax.persistence.Entity;
 import javax.persistence.GeneratedValue;
 import javax.persistence.GenerationType;
 import javax.persistence.Id;
+import javax.persistence.NamedQueries;
+import javax.persistence.NamedQuery;
 import javax.persistence.Table;
 
 /**
@@ -17,11 +19,19 @@ import javax.persistence.Table;
  * 
  */
 
+@NamedQueries({
+	@NamedQuery(name = "SignatoryMaintenance.getSignatoryMaintenanceList", 
+							query = "SELECT s FROM SignatoryMaintenance s WHERE s.deleted = 0  AND s.eorId = :eorId  ") 
+})
+
+
 @Entity
 @Table(name = "aa_signatory")
 public class SignatoryMaintenance implements Serializable {
 
 	private static final long serialVersionUID = -6128219060430113425L;
+	
+	public static final String GET_SIGNATORY_MAINTENANCE_LIST = "SignatoryMaintenance.getSignatoryMaintenanceList";
 
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)

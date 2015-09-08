@@ -14,6 +14,6 @@ public interface ContractDao {
 
 	Long getTotalContracts(String filter);
 
-	List<Object[]> getContractComboList(String filterByParam,
+	List<Contract> getContractComboList(String filterByParam,
 			String orderByParam1, String orderByParam2);
 }

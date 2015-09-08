@@ -1,6 +1,5 @@
 package com.capspay.dao.setup.impl;
 
-import java.util.ArrayList;
 import java.util.List;
 
 import javax.persistence.EntityManager;
@@ -31,8 +30,7 @@ public class CostGroupDaoImpl implements CostGroupDao {
 	@SuppressWarnings("unchecked")
 	public List<CostGroup> getCostGroupList(Long ideor) {
 		logger.info("CostGroupDaoImpl -> getCostGroupList");
-		return (List<CostGroup>) entityManager
-				.createNamedQuery(CostGroup.GET_COST_GROUP_LIST);
+		return (List<CostGroup>) entityManager.createNamedQuery(CostGroup.GET_COST_GROUP_LIST).getResultList();
 		/*return (List<CostGroup>) this.sessionFactory.getCurrentSession()
 				.createCriteria(CostGroup.class)
 				.add(Restrictions.ne("deleted", 1))
@@ -76,14 +74,12 @@ public class CostGroupDaoImpl implements CostGroupDao {
 
 	@Override
 	@SuppressWarnings("unchecked")
-	public List<Object[]> getCostGroupComboList(Long ideor, String filterParam) {
-		ArrayList<Object[]> costGroupArray = new ArrayList<Object[]>();
+	public List<CostGroup> getCostGroupComboList(Long ideor, String filterParam) {
 		logger.info("CostGroupDaoImpl -> getCostGroupComboList");
 		try {
 			
 
-			return (List<Object[]>) entityManager
-					.createNamedQuery(CostGroup.GET_COST_GROUP_COMBO_LIST);
+			return (List<CostGroup>) entityManager.createNamedQuery(CostGroup.GET_COST_GROUP_COMBO_LIST).getResultList();
 			/*List<Object[]> costGroupList = this.sessionFactory
 					.getCurrentSession()
 					.createCriteria(CostGroup.class)
@@ -104,7 +100,7 @@ public class CostGroupDaoImpl implements CostGroupDao {
 		} catch (Exception e) {
 			e.printStackTrace();
 		}
-		return costGroupArray;
+		return null;
 	}
 
 	public void setEntityManager(EntityManager entityManager) {

@@ -34,7 +34,7 @@ public class NightPremiumDetailDaoImpl implements NightPremiumDetailDao {
 	public List<NightPremiumDetail> getNightPremiumDetailList(
 			Long idnightPremium) {
 		logger.info("NightPremiumDetailDaoImpl -> getNightPremiumDetailList");
-		return (List<NightPremiumDetail>) entityManager.createNamedQuery(NightPremiumDetail.GET_NIGHT_PREMIUM_DETAIL_LIST_BY_RULES);
+		return (List<NightPremiumDetail>) entityManager.createNamedQuery(NightPremiumDetail.GET_NIGHT_PREMIUM_DETAIL_LIST_BY_RULES).getResultList();
 		
 		/*logger.info("NightPremiumDetailDaoImpl -> getNightPremiumDetailList");
 		return (List<NightPremiumDetail>) this.sessionFactory

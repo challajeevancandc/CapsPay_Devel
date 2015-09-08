@@ -1,12 +1,14 @@
 package com.capspay.dao.setup.impl;
 
-import java.util.ArrayList;
 import java.util.List;
+
 import javax.persistence.EntityManager;
 import javax.persistence.PersistenceContext;
+
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Repository;
+
 import com.capspay.dao.setup.ContractDao;
 import com.capspay.model.setup.Contract;
 
@@ -30,7 +32,7 @@ public class ContractDaoImpl implements ContractDao {
 			String filter) {
 
 		logger.info("ContractDaoImpl -> getContractList");
-		return (List<Contract>) entityManager.createNamedQuery(Contract.GET_CONTRACT_LIST);
+		return (List<Contract>) entityManager.createNamedQuery(Contract.GET_CONTRACT_LIST).getResultList();
 		/*
 		 * Criteria criteria = this.sessionFactory.getCurrentSession()
 		 * .createCriteria(Contract.class);
@@ -117,12 +119,11 @@ public class ContractDaoImpl implements ContractDao {
 
 	@SuppressWarnings("unchecked")
 	@Override
-	public List<Object[]> getContractComboList(String filterByParam,
+	public List<Contract> getContractComboList(String filterByParam,
 			String orderByParam1, String orderByParam2) {
-		ArrayList<Object[]> contractArray = new ArrayList<Object[]>();
 		logger.info("ContractDaoImpl -> getContractComboList");
 		try {
-			return (List<Object[]>) entityManager.createNamedQuery(Contract.GET_CONTRACT_COMBO_LIST);
+			return (List<Contract>) entityManager.createNamedQuery(Contract.GET_CONTRACT_COMBO_LIST).getResultList();
 			/*
 			 * List<Object[]> contractList = this.sessionFactory
 			 * .getCurrentSession() .createCriteria(Contract.class)
@@ -141,7 +142,7 @@ public class ContractDaoImpl implements ContractDao {
 		} catch (Exception e) {
 			e.printStackTrace();
 		}
-		return contractArray;
+		return null;
 	}
 
 	public void setEntityManager(EntityManager entityManager) {

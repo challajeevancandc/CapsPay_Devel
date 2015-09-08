@@ -73,16 +73,15 @@ public class WcGroupServiceImpl implements WcGroupService {
 
 	@Override
 	public List<WcGroupComboDto> getWcGroupComboList(String filterParam) {
-		List<Object[]> wcGroupList = wcGroupDao
-				.getWcGroupComboList(filterParam);
+		List<WcGroup> wcGroupList = wcGroupDao.getWcGroupComboList(filterParam);
 		logger.info("WcGroupServiceImpl -> getWcGroupComboList");
 		List<WcGroupComboDto> wcGroupComboDtoList = new ArrayList<WcGroupComboDto>();
-		for (Object[] wcGroup : wcGroupList) {
+		for (WcGroup wcGroup : wcGroupList) {
 			WcGroupComboDto wcGroupComboDto = new WcGroupComboDto();
-			wcGroupComboDto.setWcGroupId((Long) wcGroup[0]);
-			wcGroupComboDto.setWcGroup((String) wcGroup[1]);
-			wcGroupComboDto.setDescription((String) wcGroup[2]);
-			wcGroupComboDto.setIsExcludeCorp((Integer) wcGroup[3]);
+			wcGroupComboDto.setWcGroupId(wcGroup.getWcGroupId());
+			wcGroupComboDto.setWcGroup(wcGroup.getWcGroup());
+			wcGroupComboDto.setDescription(wcGroup.getDescription());
+			wcGroupComboDto.setIsExcludeCorp(wcGroup.getIsExcludeCorp());
 			wcGroupComboDtoList.add(wcGroupComboDto);
 		}
 		return wcGroupComboDtoList;

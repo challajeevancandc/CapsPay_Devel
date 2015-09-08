@@ -24,7 +24,7 @@ public class ContractWorkLocationDaoImpl implements ContractWorkLocationDao {
 	public List<ContractWorkLocation> getContractWorkLocationsList(int id,
 			String filterByParam, String orderByParam) {
 		logger.info("ContractWorkLocationDaoImpl -> getContractWorkLocationsList");
-		return (List<ContractWorkLocation>) entityManager.createNamedQuery(ContractWorkLocation.GET_CONTRACT_WORK_LOCATION_LIST);
+		return (List<ContractWorkLocation>) entityManager.createNamedQuery(ContractWorkLocation.GET_CONTRACT_WORK_LOCATION_LIST).getResultList();
 		/*
 		 * return (List<ContractWorkLocation>) this.sessionFactory
 		 * .getCurrentSession().createCriteria(ContractWorkLocation.class)

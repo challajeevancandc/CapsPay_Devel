@@ -38,7 +38,7 @@ public class RestViolationRulesDaoImpl implements RestViolationRulesDao {
 		logger.info("RestViolationRulesDaoImpl -> getRestViolationRulesComboList");
 		
 		try {
-			return (List<RestViolationRules>) entityManager.createNamedQuery(RestViolationRules.GET_REST_VIOLATION_RULES_COMBO_LIST_BY_RULES);
+			return (List<RestViolationRules>) entityManager.createNamedQuery(RestViolationRules.GET_REST_VIOLATION_RULES_COMBO_LIST_BY_RULES).getResultList();
 		} catch (Exception e) {
 			e.printStackTrace();
 		}

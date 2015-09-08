@@ -1,9 +1,11 @@
 package com.capspay.dao.client.impl;
 
+import java.util.ArrayList;
 import java.util.List;
 
 import javax.persistence.EntityManager;
 import javax.persistence.PersistenceContext;
+import javax.persistence.Query;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -31,14 +33,17 @@ public class ClientsDaoImpl implements ClientsDao {
 	 */
 	@Override
 	@SuppressWarnings("unchecked")
-	public List<Client> getClientsComboList(Long ideor) {
+	public List<Client> getClientsComboList(Long eorId) {
 		logger.info("ClientsDaoIpml -> getClientsComboList");
+		List<Client> clientList = new ArrayList<Client>();
 		try {
-			return entityManager.createNamedQuery(Client.GET_ALL_CLIENTS_FOR_COMBO).getResultList();
+			Query resultQuery = entityManager.createNamedQuery(Client.GET_ALL_CLIENTS_FOR_COMBO);
+			resultQuery.setParameter("eorId", eorId);
+			clientList =  resultQuery.getResultList();
 		} catch (Exception e) {
 			e.printStackTrace();
 		}
-		return null;
+		return clientList;
 	}
 
 	public void setEntityManager(EntityManager entityManager) {

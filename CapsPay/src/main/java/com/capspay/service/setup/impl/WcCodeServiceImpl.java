@@ -72,14 +72,14 @@ public class WcCodeServiceImpl implements WcCodeService {
 
 	@Override
 	public List<WcCodeComboDto> getWcCodeComboList(String filterParam) {
-		List<Object[]> wcCodeList = wcCodeDao.getWcCodeComboList(filterParam);
+		List<WcCode> wcCodeList = wcCodeDao.getWcCodeComboList(filterParam);
 		logger.info("WcCodeServiceImpl -> getWcCodeComboList");
 		List<WcCodeComboDto> wcCodeComboDtoList = new ArrayList<WcCodeComboDto>();
-		for (Object[] wcCode : wcCodeList) {
+		for (WcCode wcCode : wcCodeList) {
 			WcCodeComboDto wcCodeComboDto = new WcCodeComboDto();
-			wcCodeComboDto.setWcCodeId((Long) wcCode[0]);
-			wcCodeComboDto.setWcCode((String) wcCode[1]);
-			wcCodeComboDto.setDescription((String) wcCode[2]);
+			wcCodeComboDto.setWcCodeId(wcCode.getWcCodeId());
+			wcCodeComboDto.setWcCode(wcCode.getWcCode());
+			wcCodeComboDto.setDescription(wcCode.getDescription());
 			wcCodeComboDtoList.add(wcCodeComboDto);
 		}
 		return wcCodeComboDtoList;

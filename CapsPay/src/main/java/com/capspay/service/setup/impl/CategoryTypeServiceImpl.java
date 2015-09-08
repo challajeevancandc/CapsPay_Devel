@@ -77,15 +77,15 @@ public class CategoryTypeServiceImpl implements CategoryTypeService {
 	@Override
 	public List<CategoryTypeComboDto> getCategoryTypeComboList(Long ideor,
 			String filterParam) {
-		List<Object[]> categoryTypeList = categoryTypeDao.getCategoryTypeComboList(ideor,
+		List<CategoryType> categoryTypeList = categoryTypeDao.getCategoryTypeComboList(ideor,
 				filterParam);
 		logger.info("CategoryTypeServiceImpl -> getCategoryTypeComboList");
 		List<CategoryTypeComboDto> categoryTypeComboDtoList = new ArrayList<CategoryTypeComboDto>();
-		for (Object[] categoryType : categoryTypeList) {
+		for (CategoryType categoryType : categoryTypeList) {
 			CategoryTypeComboDto categoryTypeComboDto = new CategoryTypeComboDto();
-			categoryTypeComboDto.setCategoryTypeId((Long) categoryType[0]);
-			categoryTypeComboDto.setCategoryType((String) categoryType[1]);
-			categoryTypeComboDto.setDescription((String) categoryType[2]);
+			categoryTypeComboDto.setCategoryTypeId(categoryType.getCategoryTypeId());
+			categoryTypeComboDto.setCategoryType(categoryType.getCategoryType());
+			categoryTypeComboDto.setDescription(categoryType.getDescription());
 			categoryTypeComboDtoList.add(categoryTypeComboDto);
 		}
 		return categoryTypeComboDtoList;

@@ -23,7 +23,7 @@ import javax.persistence.Table;
 	@NamedQuery(name = "Contract.getContractList",
 				                 query = "SELECT contract FROM Contract contract WHERE contract.deleted = 0  "),
 	@NamedQuery(name = "Contract.getContractComboList",
-		                         query = "SELECT contract.id,contract.contractName FROM Contract contract WHERE contract.deleted = 0 ORDER BY contract.contractName ") 
+		                         query = "SELECT c FROM Contract c WHERE c.deleted = 0 ORDER BY c.contractName ") 
 		
 })
 

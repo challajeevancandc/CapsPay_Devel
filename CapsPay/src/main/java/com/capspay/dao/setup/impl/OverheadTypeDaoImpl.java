@@ -1,6 +1,5 @@
 package com.capspay.dao.setup.impl;
 
-import java.util.ArrayList;
 import java.util.List;
 
 import javax.persistence.EntityManager;
@@ -31,8 +30,7 @@ public class OverheadTypeDaoImpl implements OverheadTypeDao {
 	@SuppressWarnings("unchecked")
 	public List<OverheadType> getOverheadTypeList(Long eorId) {
 		logger.info("OverheadTypeDaoImpl -> getOverheadTypeList");
-		return (List<OverheadType>) entityManager
-				.createNamedQuery(OverheadType.GET_OVERHEAD_TYPE_LIST);
+		return (List<OverheadType>) entityManager.createNamedQuery(OverheadType.GET_OVERHEAD_TYPE_LIST).getResultList();
 		/*
 		 * return (List<OverheadType>) this.sessionFactory.getCurrentSession()
 		 * .createCriteria(OverheadType.class) .add(Restrictions.ne("deleted",
@@ -72,14 +70,12 @@ public class OverheadTypeDaoImpl implements OverheadTypeDao {
 
 	@Override
 	@SuppressWarnings("unchecked")
-	public List<Object[]> getOverheadTypeComboList(Long eorId,
+	public List<OverheadType> getOverheadTypeComboList(Long eorId,
 			String filterParam) {
-		ArrayList<Object[]> overheadTypeArray = new ArrayList<Object[]>();
 		logger.info("OverheadTypeDaoImpl -> getOverheadTypeComboList");
 		try {
 
-			return (List<Object[]>) entityManager
-					.createNamedQuery(OverheadType.GET_OVERHEAD_TYPE_COMBO_LIST);
+			return (List<OverheadType>) entityManager.createNamedQuery(OverheadType.GET_OVERHEAD_TYPE_COMBO_LIST).getResultList();
 			/*
 			 * List<Object[]> overheadTypeList = this.sessionFactory
 			 * .getCurrentSession() .createCriteria(OverheadType.class)
@@ -98,7 +94,7 @@ public class OverheadTypeDaoImpl implements OverheadTypeDao {
 			e.printStackTrace();
 		}
 
-		return overheadTypeArray;
+		return null;
 	}
 
 	public void setEntityManager(EntityManager entityManager) {

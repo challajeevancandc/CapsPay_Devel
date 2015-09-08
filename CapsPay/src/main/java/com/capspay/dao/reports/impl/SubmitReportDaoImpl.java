@@ -17,8 +17,7 @@ import com.capspay.model.reports.ReportParam;
 @Repository
 public class SubmitReportDaoImpl implements SubmitReportDao {
 
-	public static final Logger logger = LoggerFactory
-			.getLogger(SubmitReportDaoImpl.class);
+	public static final Logger logger = LoggerFactory.getLogger(SubmitReportDaoImpl.class);
 
 	@PersistenceContext
 	private EntityManager entityManager;
@@ -35,7 +34,7 @@ public class SubmitReportDaoImpl implements SubmitReportDao {
 		logger.info("SubmitReportDaoImpl -> getSubmitReportComboList");
 		List<Report> reportComboList = new ArrayList<Report>();
 		try {
-			return (List<Report>) entityManager.createNamedQuery(Report.GET_REPORT_COMBO_LIST_BY_REPORTS);
+			return (List<Report>) entityManager.createNamedQuery(Report.GET_REPORT_COMBO_LIST_BY_REPORTS).getResultList();
 		} catch (Exception e) {
 			e.printStackTrace();
 		}
@@ -54,7 +53,6 @@ public class SubmitReportDaoImpl implements SubmitReportDao {
 		
 	}
 	
-	@SuppressWarnings("unchecked")
 	@Override
 	public List<Object[]> getSubmitReportComboList1() {
 		
@@ -81,7 +79,6 @@ public class SubmitReportDaoImpl implements SubmitReportDao {
 	 * @author kshahu
 	 */
 
-	@SuppressWarnings("unchecked")
 	@Override
 	public List<ReportParam> getSubmitReportParams(String reportCode) {
 		/*logger.info("SubmitReportDaoImpl -> getSubmitReportParams");
@@ -102,7 +99,6 @@ public class SubmitReportDaoImpl implements SubmitReportDao {
 		return null;
 	}
 	
-	@SuppressWarnings("unchecked")
 	@Override
 	public List<Object[]> getSubmitReportParams1(String reportCode) {
 		/*logger.info("SubmitReportDaoImpl -> getSubmitReportParams");

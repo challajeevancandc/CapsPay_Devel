@@ -10,5 +10,5 @@ public interface CostGroupDao {
 
 	CostGroup saveOrUpdateCostGroup(CostGroup costGroup);
 
-	List<Object[]> getCostGroupComboList(Long eorId, String filterParam);
+	List<CostGroup> getCostGroupComboList(Long eorId, String filterParam);
 }

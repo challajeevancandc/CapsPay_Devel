@@ -8,20 +8,34 @@ import javax.persistence.Entity;
 import javax.persistence.GeneratedValue;
 import javax.persistence.GenerationType;
 import javax.persistence.Id;
+import javax.persistence.NamedQueries;
+import javax.persistence.NamedQuery;
 import javax.persistence.Table;
 
 /**
  * model for set up WcCode
  * 
- * @author svangara
+ * @author bpatil
  * 
  */
+
+@NamedQueries({
+	@NamedQuery(name = "WcCode.getWcCodeList", 
+							query = "SELECT wc FROM WcCode wc WHERE wc.deleted = 0  ORDER BY wc.wcCodeId, wc.wcCode, wc.description  "),
+	@NamedQuery(name = "WcCode.getWcCodeComboList", 
+							query = "SELECT wc FROM WcCode wc WHERE wc.deleted = 0  ORDER BY wc.wcCodeId, wc.wcCode, wc.description  ") 							
+})
+
 
 @Entity
 @Table(name = "cf_wc_code")
 public class WcCode implements Serializable {
 
 	private static final long serialVersionUID = -1317945505018898124L;
+
+	public static final String GET_WC_CODE_LIST = "WcCode.getWcCodeList";
+	public static final String GET_WC_CODE_COMBO_LIST = "WcCode.getWcCodeComboList";
+
 
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)

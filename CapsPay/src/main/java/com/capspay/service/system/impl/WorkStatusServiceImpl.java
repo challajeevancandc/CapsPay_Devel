@@ -11,6 +11,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import com.capspay.dao.system.WorkStatusDao;
 import com.capspay.dto.combo.WorkStatusComboDto;
+import com.capspay.model.system.WorkStatus;
 import com.capspay.service.system.WorkStatusService;
 
 /**
@@ -37,15 +38,14 @@ public class WorkStatusServiceImpl implements WorkStatusService {
 	@Override
 	public List<WorkStatusComboDto> getWorkStatusComboListByDistinctStatus(
 			String filterParam) {
-		List<Object[]> workStatusList = workStatusDao
-				.getWorkStatusComboListByDistinctStatus(filterParam);
+		List<WorkStatus> workStatusList = workStatusDao.getWorkStatusComboListByDistinctStatus(filterParam);
 		logger.info("WorkStatusServiceImpl -> getWorkStatusComboListByDistinctStatus");
 		List<WorkStatusComboDto> workStatusComboDtoList = new ArrayList<WorkStatusComboDto>();
-		for (Object[] workStatus : workStatusList) {
+		for (WorkStatus workStatus : workStatusList) {
 			WorkStatusComboDto workStatusComboDto = new WorkStatusComboDto();
 			// workStatusComboDto.setId((Long) workStatus[0]);
-			workStatusComboDto.setWorkStatusDesc((String) workStatus[0]);
-			workStatusComboDto.setWorkStatus((String) workStatus[1]);
+			workStatusComboDto.setWorkStatusDesc(workStatus.getWorkStatusDesc());
+			workStatusComboDto.setWorkStatus(workStatus.getWorkStatus());
 			workStatusComboDtoList.add(workStatusComboDto);
 		}
 		return workStatusComboDtoList;

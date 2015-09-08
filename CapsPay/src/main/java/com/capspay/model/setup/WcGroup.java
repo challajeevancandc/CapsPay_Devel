@@ -8,6 +8,8 @@ import javax.persistence.Entity;
 import javax.persistence.GeneratedValue;
 import javax.persistence.GenerationType;
 import javax.persistence.Id;
+import javax.persistence.NamedQueries;
+import javax.persistence.NamedQuery;
 import javax.persistence.Table;
 
 /**
@@ -17,11 +19,22 @@ import javax.persistence.Table;
  * 
  */
 
+@NamedQueries({
+	@NamedQuery(name = "WcGroup.getWcGroupList", 
+							query = "SELECT wg FROM WcGroup wg WHERE wg.deleted = 0  ORDER BY wg.wcGroupId, wg.wcGroup, wg.description, wg.revenueGlAccount"),
+	@NamedQuery(name = "WcGroup.getWcGroupComboList", 
+							query = "SELECT wg FROM WcGroup wg WHERE wg.deleted = 0  ORDER BY wg.wcGroupId, wg.wcGroup") 							
+})
+
+
 @Entity
 @Table(name = "cf_wc_group")
 public class WcGroup implements Serializable {
 
 	private static final long serialVersionUID = -6740122510099754225L;
+	
+	public static final String GET_WC_GROUP_LIST = "WcCode.getWcGroupList";
+	public static final String GET_WC_GROUP_COMBO_LIST = "WcCode.getWcGroupComboList";
 
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)

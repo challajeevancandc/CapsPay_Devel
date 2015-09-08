@@ -31,7 +31,7 @@ public class EorSUIDaoImpl implements EorSUIDao {
 	@SuppressWarnings("unchecked")
 	public List<EorSUI> getEorSUIList(Long ideor, Integer year) {
 		logger.info("EorSUIDaoImpl -> getEorSUIList");
-		return (List<EorSUI>) entityManager.createNamedQuery(EorSUI.GET_EOR_SUI_LIST_BY_EOR);
+		return (List<EorSUI>) entityManager.createNamedQuery(EorSUI.GET_EOR_SUI_LIST_BY_EOR).getResultList();
 		
 		/*
 		logger.info("EorSUIDaoImpl -> getEorSUIList");
@@ -89,7 +89,7 @@ public class EorSUIDaoImpl implements EorSUIDao {
 		List<EorSUI> eorSuiComboList = new ArrayList<EorSUI>();
 		logger.info("EorSUIDaoImpl -> getYearEorSUIComboList");
 		try {
-			return (List<EorSUI>) entityManager.createNamedQuery(EorSUI.GET_Eor_COMBO_LIST_BY_EOR);
+			return (List<EorSUI>) entityManager.createNamedQuery(EorSUI.GET_Eor_COMBO_LIST_BY_EOR).getResultList();
 		} catch (Exception e) {
 			e.printStackTrace();
 		}

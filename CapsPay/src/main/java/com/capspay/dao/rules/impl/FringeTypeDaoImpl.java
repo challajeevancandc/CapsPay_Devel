@@ -34,7 +34,7 @@ public class FringeTypeDaoImpl implements FringeTypeDao {
 	@SuppressWarnings("unchecked")
 	public List<FringeType> getFringeTypeList() {
 		logger.info("FringeTypeDaoImpl -> getFringeTypeList");
-		return (List<FringeType>) entityManager.createNamedQuery(FringeType.GET_FRINGE_TYPE_LIST_BY_RULES);
+		return (List<FringeType>) entityManager.createNamedQuery(FringeType.GET_FRINGE_TYPE_LIST_BY_RULES).getResultList();
 		
 		/*return (List<FringeType>) this.sessionFactory.getCurrentSession()
 				.createCriteria(FringeType.class)

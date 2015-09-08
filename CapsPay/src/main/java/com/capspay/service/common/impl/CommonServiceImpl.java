@@ -67,8 +67,7 @@ public class CommonServiceImpl implements CommonService {
 
 	@Override
 	public List<DeductionClassComboDto> getDeductionClassList(String filterParam) {
-		List<Object[]> deductionClassList = commonDao
-				.getDeductionClassList(filterParam);
+		List<Object[]> deductionClassList = commonDao.getDeductionClassList(filterParam);
 		List<DeductionClassComboDto> deductionClassComboDtoList = new ArrayList<DeductionClassComboDto>();
 		for (Object[] deductionClass : deductionClassList) {
 			DeductionClassComboDto deductionClassComboDto = new DeductionClassComboDto();

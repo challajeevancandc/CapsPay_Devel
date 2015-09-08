@@ -74,16 +74,16 @@ public class CostGroupServiceImpl implements CostGroupService {
 	@Override
 	public List<CostGroupComboDto> getCostGroupComboList(Long ideor,
 			String filterParam) {
-		List<Object[]> costGroupList = costGroupDao.getCostGroupComboList(
+		List<CostGroup> costGroupList = costGroupDao.getCostGroupComboList(
 				ideor, filterParam);
 		logger.info("CostGroupServiceImpl -> getCostGroupComboList");
 		List<CostGroupComboDto> costGroupComboDtoList = new ArrayList<CostGroupComboDto>();
-		for (Object[] costGroup : costGroupList) {
+		for (CostGroup costGroup : costGroupList) {
 			CostGroupComboDto costGroupComboDto = new CostGroupComboDto();
-			costGroupComboDto.setCostGroupid((Long) costGroup[0]);
-			costGroupComboDto.setCostGroup((String) costGroup[1]);
-			costGroupComboDto.setDescription((String) costGroup[2]);
-			costGroupComboDto.setAcctType((String) costGroup[3]);
+			costGroupComboDto.setCostGroupid(costGroup.getCostGroupId());
+			costGroupComboDto.setCostGroup(costGroup.getCostGroup());
+			costGroupComboDto.setDescription(costGroup.getDescription());
+			costGroupComboDto.setAcctType(costGroup.getAccountType());
 			costGroupComboDtoList.add(costGroupComboDto);
 		}
 		return costGroupComboDtoList;

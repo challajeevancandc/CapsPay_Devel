@@ -3,19 +3,14 @@ package com.capspay.model.setup;
 import java.io.Serializable;
 import java.util.Date;
 
-import javax.persistence.CascadeType;
 import javax.persistence.Column;
 import javax.persistence.Entity;
 import javax.persistence.GeneratedValue;
 import javax.persistence.GenerationType;
 import javax.persistence.Id;
-import javax.persistence.JoinColumn;
 import javax.persistence.NamedQueries;
 import javax.persistence.NamedQuery;
-import javax.persistence.OneToOne;
 import javax.persistence.Table;
-
-import com.capspay.model.system.Location;
 
 /**
  * model for set up Contract Work Location
@@ -63,18 +58,18 @@ public class ContractWorkLocation implements Serializable {
 	@Column(name = "UPDATE_USER")
 	private Long updateUser;
 
-	@OneToOne(targetEntity = Location.class, cascade = CascadeType.ALL)
+	/*@OneToOne(targetEntity = Location.class, cascade = CascadeType.ALL)
 	@JoinColumn(name = "locationId", referencedColumnName = "locationId", insertable = false, updatable = false)
 	private Location location;
-
-	public Location getLocation() {
+*/
+	/*public Location getLocation() {
 		return location;
 	}
 
 	public void setLocation(Location location) {
 		this.location = location;
 	}
-
+*/
 	public Long getContractWorkLocationId() {
 		return contractWorkLocationId;
 	}

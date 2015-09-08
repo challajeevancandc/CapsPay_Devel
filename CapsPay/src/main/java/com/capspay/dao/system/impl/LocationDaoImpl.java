@@ -31,7 +31,7 @@ public class LocationDaoImpl implements LocationDao {
 	@SuppressWarnings("unchecked")
 	public List<Location> getAllLocationDetails() {
 		logger.info("LocationDaoImpl -> getAllLocationDetails");
-		return (List<Location>) entityManager.createNamedQuery(Location.GET_LOCATION_LIST_BY_EOR);
+		return (List<Location>) entityManager.createNamedQuery(Location.GET_LOCATION_LIST_BY_EOR).getResultList();
 		/*return (List<Location>) this.sessionFactory.getCurrentSession()
 				.createCriteria(Location.class)
 				.add(Restrictions.ne("deleted", 1))
@@ -80,7 +80,7 @@ public class LocationDaoImpl implements LocationDao {
 		List<Location> arrayLocation = new ArrayList<Location>();
 		logger.info("LocationDaoImpl -> getLocationComboList");
 		try {
-			return (List<Location>) entityManager.createNamedQuery(Location.GET_LOCATION_COMBO_LIST_BY_EOR);
+			return (List<Location>) entityManager.createNamedQuery(Location.GET_LOCATION_COMBO_LIST_BY_EOR).getResultList();
 		} catch (Exception e) {
 			e.printStackTrace();
 		}
