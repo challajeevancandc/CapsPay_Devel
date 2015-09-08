@@ -26,7 +26,7 @@ Ext.define('CapsPay.view.adminview.system.holidaydefinitions.HolidayDefinitionFo
 		fieldLabel : 'Idholiday Def',
 		maxLength : 15,
 		hidden : true,
-		name : 'id'
+		name : 'holidayDefinitionId'
 	}, {
 		fieldLabel : 'Update Count',
 		maxLength : 15,

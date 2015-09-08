@@ -42,7 +42,7 @@ Ext.define('CapsPay.view.adminview.system.holidaydefinitions.HolidayDefinition',
 						width : 40
 					}, {
 						text : 'Idholiday Def',
-						dataIndex : 'idholidayDef',
+						dataIndex : 'holidayDefinitionId',
 						minWidth : 100,
 						flex : 1,
 						hidden : true
