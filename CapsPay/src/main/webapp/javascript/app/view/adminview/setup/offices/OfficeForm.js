@@ -27,7 +27,7 @@ Ext.define('CapsPay.view.adminview.setup.offices.OfficeForm', {
 	{
 		fieldLabel : 'IdOffice',
 		hidden : true,
-		name : 'id'
+		name : 'officeId'
 	}, {
 		fieldLabel : 'UpdateCount',
 		hidden : true,
@@ -48,11 +48,11 @@ Ext.define('CapsPay.view.adminview.setup.offices.OfficeForm', {
 	}, {
 		fieldLabel : 'Line 1',
 		maxLength : 45,
-		name : 'line1'
+		name : 'addressLine1'
 	}, {
 		fieldLabel : 'Line 2',
 		maxLength : 45,
-		name : 'line2'
+		name : 'addressLine2'
 	}, {
 		fieldLabel : 'City',
 		maxLength : 45,

@@ -8,7 +8,7 @@ Ext.define('CapsPay.model.setup.Office', {
 	extend : 'Ext.data.Model',
 	fields : [
 			{
-				name : 'id',
+				name : 'officeId',
 				type : 'int'
 			},
 			{
@@ -52,11 +52,11 @@ Ext.define('CapsPay.model.setup.Office', {
 				type : 'string'
 			},
 			{
-				name : 'line1',
+				name : 'addressLine1',
 				type : 'string'
 			},
 			{
-				name : 'line2',
+				name : 'addressLine2',
 				type : 'string'
 			},
 			{
