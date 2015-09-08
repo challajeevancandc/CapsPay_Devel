@@ -18,10 +18,12 @@ import javax.persistence.Table;
  * @author svangara
  * 
  */
-
 @NamedQueries({
-		@NamedQuery(name = "Location.getAllLocationDetails", query = "SELECT l FROM Location l WHERE l.deleted = 0 ORDER BY l.locCode,l.locName,l.locState,l.locLocalTaxCode"),
-		@NamedQuery(name = "Location.getLocationComboList", query = "SELECT l.id,l.locCode,l.locName FROM Location l WHERE l.deleted = 0 AND ideor = 1 ORDER BY l.locCode, l.locName") })
+		@NamedQuery(name = "Location.getAllLocationDetails", 
+							 	query = "SELECT l FROM Location l WHERE l.deleted = 0 ORDER BY l.locCode,l.locName,l.locState,l.locLocalTaxCode"),
+		@NamedQuery(name = "Location.getLocationComboList", 
+								query = "SELECT l.locationId,l.locCode,l.locName FROM Location l WHERE l.deleted = 0 ORDER BY l.locCode, l.locName") 
+		})
 
 @Entity
 @Table(name = "su_location")
@@ -34,7 +36,7 @@ public class Location implements Serializable {
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
 	@Column(name = "idLocation")
-	private Long id;
+	private Long locationId;
 
 	@Column(name = "loc_code")
 	private String locCode;
@@ -90,20 +92,20 @@ public class Location implements Serializable {
 	@Column(name = "update_user")
 	private Long updateUser;
 
-	public Long getId() {
-		return id;
+	public Long getLocationId() {
+		return locationId;
 	}
 
-	public void setId(Long id) {
-		this.id = id;
-	}
-
-	public String getLocCode() {
-		return locCode;
+	public void setLocationId(Long locationId) {
+		this.locationId = locationId;
 	}
 
 	public void setLocCode(String locCode) {
 		this.locCode = locCode;
+	}
+
+	public String getLocCode() {
+		return locCode;
 	}
 
 	public String getLocName() {

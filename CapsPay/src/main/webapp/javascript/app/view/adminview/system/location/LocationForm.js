@@ -28,7 +28,7 @@ Ext.define('CapsPay.view.adminview.system.location.LocationForm', {
 		maxWidth : 420,
 		maxLength : 15,
 		hidden : true,
-		name : 'id'
+		name : 'locationId'
 	}, {
 		xtype : 'customtextfield',
 		fieldLabel : 'UpdateCount',

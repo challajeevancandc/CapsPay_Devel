@@ -36,7 +36,7 @@ Ext.define('CapsPay.view.adminview.system.location.Location', {
 			minWidth : 40
 		}, {
 			text : 'idlocation',
-			dataIndex : 'id',
+			dataIndex : 'locationId',
 			minWidth : 100,
 			flex : 1,
 			hidden : true
