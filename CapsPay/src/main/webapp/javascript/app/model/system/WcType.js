@@ -8,11 +8,11 @@ Ext.define('CapsPay.model.system.WcType', {
 	extend : 'Ext.data.Model',
 	fields : [
 			{
-				name : 'id',
+				name : 'workersCompensationId',
 				type : 'int'
 			},
 			{
-				name : 'workCompType',
+				name : 'workersCompensationDefinitionId',
 				type : 'string'
 			},
 			{

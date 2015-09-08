@@ -34,7 +34,7 @@ Ext.define('CapsPay.view.adminview.system.wctypes.WcTypeController', {
 		formFieldValues.contractType = this.lookupReference(
 				'wcTypeContractType').getValue();
 		// Mixin - function to save the form
-		if (formFieldValues.id != null && formFieldValues.id != '') { // update the record
+		if (formFieldValues.workersCompensationId != null && formFieldValues.workersCompensationId != '') { // update the record
 			this.saveFormDetails(this
 					.lookupReference(this.getView().gridReference),
 					this.currentForm, formFieldValues, true);
