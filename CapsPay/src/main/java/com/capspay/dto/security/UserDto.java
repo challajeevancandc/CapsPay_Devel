@@ -7,25 +7,25 @@ public class UserDto implements Serializable {
 
 	private static final long serialVersionUID = 5563404975730575354L;
 
-	private Long id;// userId
-	private Long idOffice;
-	private Long idClient;
-	private Long idProject;
+	private Long securityUserId ;// userId
+	private Long officeId;
+	private Long clientId;
+	private Long projectId;
 	private String userId; // userName
 	private String firstName;
 	private String lastName;
 	private String email;
 	private String phone;
 	private Integer isSupervisorFlag;
-	private Integer isClientCoord;
+	private Integer isClientCoordinator;
 	private Integer supervisorUserKey;
 	private Integer isActive;
 	private Integer isEnforcePasswordExpire;
 	private Integer isInternalOps;
 	private Integer isLocked;
-	private Date lastPwdUpdatedDate;
+	private Date lastPasswordUpdatedDate;
 	private Integer numOfFailedAttempts;
-	private Date pwdExpiryDate;
+	private Date passwordExpiryDate;
 	private String salt;
 	private String passwordHash;
 	private Integer deleted;
@@ -33,36 +33,36 @@ public class UserDto implements Serializable {
 	private Date updateDatetime;
 	private Long updateUser;
 
-	public Long getId() {
-		return id;
+	public Long getSecurityUserId() {
+		return securityUserId;
 	}
 
-	public void setId(Long id) {
-		this.id = id;
+	public void setSecurityUserId(Long securityUserId) {
+		this.securityUserId = securityUserId;
 	}
 
-	public Long getIdOffice() {
-		return idOffice;
+	public Long getOfficeId() {
+		return officeId;
 	}
 
-	public void setIdOffice(Long idOffice) {
-		this.idOffice = idOffice;
+	public void setOfficeId(Long officeId) {
+		this.officeId = officeId;
 	}
 
-	public Long getIdClient() {
-		return idClient;
+	public Long getClientId() {
+		return clientId;
 	}
 
-	public void setIdClient(Long idClient) {
-		this.idClient = idClient;
+	public void setClientId(Long clientId) {
+		this.clientId = clientId;
 	}
 
-	public Long getIdProject() {
-		return idProject;
+	public Long getProjectId() {
+		return projectId;
 	}
 
-	public void setIdProject(Long idProject) {
-		this.idProject = idProject;
+	public void setProjectId(Long projectId) {
+		this.projectId = projectId;
 	}
 
 	public String getUserId() {
@@ -113,12 +113,12 @@ public class UserDto implements Serializable {
 		this.isSupervisorFlag = isSupervisorFlag;
 	}
 
-	public Integer getIsClientCoord() {
-		return isClientCoord;
+	public Integer getIsClientCoordinator() {
+		return isClientCoordinator;
 	}
 
-	public void setIsClientCoord(Integer isClientCoord) {
-		this.isClientCoord = isClientCoord;
+	public void setIsClientCoordinator(Integer isClientCoordinator) {
+		this.isClientCoordinator = isClientCoordinator;
 	}
 
 	public Integer getSupervisorUserKey() {
@@ -161,12 +161,12 @@ public class UserDto implements Serializable {
 		this.isLocked = isLocked;
 	}
 
-	public Date getLastPwdUpdatedDate() {
-		return lastPwdUpdatedDate;
+	public Date getLastPasswordUpdatedDate() {
+		return lastPasswordUpdatedDate;
 	}
 
-	public void setLastPwdUpdatedDate(Date lastPwdUpdatedDate) {
-		this.lastPwdUpdatedDate = lastPwdUpdatedDate;
+	public void setLastPasswordUpdatedDate(Date lastPasswordUpdatedDate) {
+		this.lastPasswordUpdatedDate = lastPasswordUpdatedDate;
 	}
 
 	public Integer getNumOfFailedAttempts() {
@@ -177,12 +177,12 @@ public class UserDto implements Serializable {
 		this.numOfFailedAttempts = numOfFailedAttempts;
 	}
 
-	public Date getPwdExpiryDate() {
-		return pwdExpiryDate;
+	public Date getPasswordExpiryDate() {
+		return passwordExpiryDate;
 	}
 
-	public void setPwdExpiryDate(Date pwdExpiryDate) {
-		this.pwdExpiryDate = pwdExpiryDate;
+	public void setPasswordExpiryDate(Date passwordExpiryDate) {
+		this.passwordExpiryDate = passwordExpiryDate;
 	}
 
 	public String getSalt() {

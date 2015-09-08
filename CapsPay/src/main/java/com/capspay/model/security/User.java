@@ -9,6 +9,13 @@ import javax.persistence.GeneratedValue;
 import javax.persistence.GenerationType;
 import javax.persistence.Id;
 import javax.persistence.Table;
+/**
+ * model for User
+ * 
+ * @author svangara
+ * 
+ */
+
 
 @Entity
 @Table(name = "sys_security_user")
@@ -19,19 +26,19 @@ public class User implements Serializable {
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
 	@Column(name = "idSecurity_user")
-	private Long id;// userId
+	private Long securityUserId ;
 
 	@Column(name = "idOffice")
-	private Long idOffice;
+	private Long officeId;
 
 	@Column(name = "idClient")
-	private Long idClient;
+	private Long clientId;
 
 	@Column(name = "idProject")
-	private Long idProject;
+	private Long projectId;
 
 	@Column(name = "user_id")
-	private String userId; // userName
+	private String userId;
 
 	@Column(name = "first_name")
 	private String firstName;
@@ -49,7 +56,7 @@ public class User implements Serializable {
 	private Integer isSupervisorFlag;
 
 	@Column(name = "is_client_coordinator")
-	private Integer isClientCoord;
+	private Integer isClientCoordinator;
 
 	@Column(name = "supervisor_user_key")
 	private Integer supervisorUserKey;
@@ -67,13 +74,13 @@ public class User implements Serializable {
 	private Integer isLocked;
 
 	@Column(name = "last_pwd_updated_date")
-	private Date lastPwdUpdatedDate;
+	private Date lastPasswordUpdatedDate;
 
 	@Column(name = "num_of_failed_attempts")
 	private Integer numOfFailedAttempts;
 
 	@Column(name = "password_expiry_date")
-	private Date pwdExpiryDate;
+	private Date passwordExpiryDate;
 
 	@Column(name = "salt")
 	private String salt;
@@ -93,36 +100,36 @@ public class User implements Serializable {
 	@Column(name = "update_user")
 	private Long updateUser;
 
-	public Long getId() {
-		return id;
+	public Long getSecurityUserId() {
+		return securityUserId;
 	}
 
-	public void setId(Long id) {
-		this.id = id;
+	public void setSecurityUserId(Long securityUserId) {
+		this.securityUserId = securityUserId;
 	}
 
-	public Long getIdOffice() {
-		return idOffice;
+	public Long getOfficeId() {
+		return officeId;
 	}
 
-	public void setIdOffice(Long idOffice) {
-		this.idOffice = idOffice;
+	public void setOfficeId(Long officeId) {
+		this.officeId = officeId;
 	}
 
-	public Long getIdClient() {
-		return idClient;
+	public Long getClientId() {
+		return clientId;
 	}
 
-	public void setIdClient(Long idClient) {
-		this.idClient = idClient;
+	public void setClientId(Long clientId) {
+		this.clientId = clientId;
 	}
 
-	public Long getIdProject() {
-		return idProject;
+	public Long getProjectId() {
+		return projectId;
 	}
 
-	public void setIdProject(Long idProject) {
-		this.idProject = idProject;
+	public void setProjectId(Long projectId) {
+		this.projectId = projectId;
 	}
 
 	public String getUserId() {
@@ -173,12 +180,12 @@ public class User implements Serializable {
 		this.isSupervisorFlag = isSupervisorFlag;
 	}
 
-	public Integer getIsClientCoord() {
-		return isClientCoord;
+	public Integer getIsClientCoordinator() {
+		return isClientCoordinator;
 	}
 
-	public void setIsClientCoord(Integer isClientCoord) {
-		this.isClientCoord = isClientCoord;
+	public void setIsClientCoordinator(Integer isClientCoordinator) {
+		this.isClientCoordinator = isClientCoordinator;
 	}
 
 	public Integer getSupervisorUserKey() {
@@ -221,12 +228,12 @@ public class User implements Serializable {
 		this.isLocked = isLocked;
 	}
 
-	public Date getLastPwdUpdatedDate() {
-		return lastPwdUpdatedDate;
+	public Date getLastPasswordUpdatedDate() {
+		return lastPasswordUpdatedDate;
 	}
 
-	public void setLastPwdUpdatedDate(Date lastPwdUpdatedDate) {
-		this.lastPwdUpdatedDate = lastPwdUpdatedDate;
+	public void setLastPasswordUpdatedDate(Date lastPasswordUpdatedDate) {
+		this.lastPasswordUpdatedDate = lastPasswordUpdatedDate;
 	}
 
 	public Integer getNumOfFailedAttempts() {
@@ -237,12 +244,12 @@ public class User implements Serializable {
 		this.numOfFailedAttempts = numOfFailedAttempts;
 	}
 
-	public Date getPwdExpiryDate() {
-		return pwdExpiryDate;
+	public Date getPasswordExpiryDate() {
+		return passwordExpiryDate;
 	}
 
-	public void setPwdExpiryDate(Date pwdExpiryDate) {
-		this.pwdExpiryDate = pwdExpiryDate;
+	public void setPasswordExpiryDate(Date passwordExpiryDate) {
+		this.passwordExpiryDate = passwordExpiryDate;
 	}
 
 	public String getSalt() {
