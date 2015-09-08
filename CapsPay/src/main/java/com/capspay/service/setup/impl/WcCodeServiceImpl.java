@@ -77,7 +77,7 @@ public class WcCodeServiceImpl implements WcCodeService {
 		List<WcCodeComboDto> wcCodeComboDtoList = new ArrayList<WcCodeComboDto>();
 		for (Object[] wcCode : wcCodeList) {
 			WcCodeComboDto wcCodeComboDto = new WcCodeComboDto();
-			wcCodeComboDto.setId((Long) wcCode[0]);
+			wcCodeComboDto.setWcCodeId((Long) wcCode[0]);
 			wcCodeComboDto.setWcCode((String) wcCode[1]);
 			wcCodeComboDto.setDescription((String) wcCode[2]);
 			wcCodeComboDtoList.add(wcCodeComboDto);

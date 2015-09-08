@@ -26,7 +26,7 @@ public class WcCode implements Serializable {
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
 	@Column(name = "idwc_code")
-	private Long id;
+	private Long wcCodeId;
 
 	@Column(name = "wc_code")
 	private String wcCode;
@@ -46,12 +46,14 @@ public class WcCode implements Serializable {
 	@Column(name = "update_user")
 	private Long updateUser;
 
-	public Long getId() {
-		return id;
+	
+
+	public Long getWcCodeId() {
+		return wcCodeId;
 	}
 
-	public void setId(Long id) {
-		this.id = id;
+	public void setWcCodeId(Long wcCodeId) {
+		this.wcCodeId = wcCodeId;
 	}
 
 	public String getWcCode() {

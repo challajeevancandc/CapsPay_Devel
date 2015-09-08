@@ -6,17 +6,17 @@ public class WcGroupComboDto implements Serializable {
 
 	private static final long serialVersionUID = 8375658228154195479L;
 
-	private Long id;
+	private Long wcGroupId;
 	private String wcGroup;
 	private String description;
 	private Integer isExcludeCorp;
 
-	public Long getId() {
-		return id;
+	public Long getWcGroupId() {
+		return wcGroupId;
 	}
 
-	public void setId(Long id) {
-		this.id = id;
+	public void setWcGroupId(Long wcGroupId) {
+		this.wcGroupId = wcGroupId;
 	}
 
 	public String getWcGroup() {

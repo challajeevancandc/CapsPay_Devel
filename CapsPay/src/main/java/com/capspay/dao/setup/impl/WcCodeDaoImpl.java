@@ -48,23 +48,23 @@ public class WcCodeDaoImpl implements WcCodeDao {
 	 */
 	@Override
 	public WcCode saveOrUpdateWcCode(WcCode wcCode) {
-		Serializable idwcCode = null;
+		Serializable wcCodeId = null;
 		Session session = this.sessionFactory.getCurrentSession();
 		logger.info("WcCodeDaoImpl -> saveOrUpdateWcCode");
 		try {
 			// To update/delete WcCode if idwcCode is already exist
-			if (wcCode.getId() != null) {
+			if (wcCode.getWcCodeId() != null) {
 				logger.info("WcCodeDaoImpl -> Update WcCode");
 				session.update(wcCode);
-				idwcCode = wcCode.getId();
+				wcCodeId = wcCode.getWcCodeId();
 			} else { // save WcCode in case of new or copy
 				logger.info("WcCodeDaoImpl -> save WcCode");
-				idwcCode = session.save(wcCode);
+				wcCodeId = session.save(wcCode);
 			}
 		} catch (Exception e) {
 			e.printStackTrace();
 		}
-		Object obj = session.get(WcCode.class, idwcCode);
+		Object obj = session.get(WcCode.class, wcCodeId);
 		WcCode wcCodeObj = (WcCode) obj;
 		return wcCodeObj;
 	}

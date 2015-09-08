@@ -19,7 +19,8 @@ import javax.persistence.Table;
  * 
  */
 
-@NamedQueries({ @NamedQuery(name = "PaymentType.getPaymentTypeList", query = "SELECT paytType FROM PaymentType paytType WHERE paytType.deleted = 0  ") })
+@NamedQueries({ @NamedQuery(name = "PaymentType.getPaymentTypeList", 
+	query = "SELECT paytType FROM PaymentType paytType WHERE paytType.deleted = 0  ") })
 @Entity
 @Table(name = "pr_pay_type")
 public class PaymentType implements Serializable {
@@ -30,7 +31,7 @@ public class PaymentType implements Serializable {
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
 	@Column(name = "idPay_type")
-	private Long id;
+	private Long paymentTypeId;
 
 	@Column(name = "pay_type")
 	private String payType;
@@ -131,13 +132,7 @@ public class PaymentType implements Serializable {
 	@Column(name = "update_user")
 	private Long updateUser;
 
-	public Long getId() {
-		return id;
-	}
-
-	public void setId(Long id) {
-		this.id = id;
-	}
+	
 
 	public String getPayType() {
 		return payType;

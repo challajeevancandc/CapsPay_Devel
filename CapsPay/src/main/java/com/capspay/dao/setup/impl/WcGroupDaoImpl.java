@@ -54,10 +54,10 @@ public class WcGroupDaoImpl implements WcGroupDao {
 		logger.info("WcGroupDaoImpl -> saveOrUpdateWcGroup");
 		try {
 			// To update/delete WcGroup if idwcGroup is already exist
-			if (wcGroup.getId() != null) {
+			if (wcGroup.getWcGroupId() != null) {
 				logger.info("WcGroupDaoImpl -> Update WcGroup");
 				session.update(wcGroup);
-				idwcGroup = wcGroup.getId();
+				idwcGroup = wcGroup.getWcGroupId();
 			} else { // save WcGroup in case of new or copy
 				logger.info("WcGroupDaoImpl -> save WcGroup");
 				idwcGroup = session.save(wcGroup);
@@ -87,7 +87,7 @@ public class WcGroupDaoImpl implements WcGroupDao {
 					.createCriteria(WcGroup.class)
 					.setProjection(
 							Projections.projectionList()
-									.add(Projections.property("id"))
+									.add(Projections.property("wcGroupId"))
 									.add(Projections.property("wcGroup"))
 									.add(Projections.property("description"))
 									.add(Projections.property("isExcludeCorp")))
