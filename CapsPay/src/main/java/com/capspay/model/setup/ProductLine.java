@@ -15,11 +15,16 @@ import javax.persistence.Table;
 /**
  * model for set up Product Line
  * 
- * @author pdevi
+ * @author apuppala
  * 
  */
 
-@NamedQueries({ @NamedQuery(name = "ProductLine.getProductLineList", query = "SELECT prodLine FROM ProductLine prodLine WHERE prodLine.deleted = 0  ") })
+@NamedQueries({ 
+	@NamedQuery(name = "ProductLine.getProductLineList", 
+							query = "SELECT p FROM ProductLine p WHERE p.deleted = 0  ") 
+})
+
+
 @Entity
 @Table(name = "ax_product_line")
 public class ProductLine implements Serializable {
@@ -30,7 +35,7 @@ public class ProductLine implements Serializable {
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
 	@Column(name = "idProduct_line")
-	private Long id;
+	private Long productLineId;
 
 	@Column(name = "product_line")
 	private String productLine;
@@ -59,12 +64,14 @@ public class ProductLine implements Serializable {
 	@Column(name = "update_user")
 	private Long updateUser;
 
-	public Long getId() {
-		return id;
+	
+
+	public Long getProductLineId() {
+		return productLineId;
 	}
 
-	public void setId(Long id) {
-		this.id = id;
+	public void setProductLineId(Long productLineId) {
+		this.productLineId = productLineId;
 	}
 
 	public String getProductLine() {
