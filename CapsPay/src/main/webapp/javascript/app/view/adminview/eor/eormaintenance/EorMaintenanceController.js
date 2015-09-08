@@ -29,7 +29,7 @@ Ext.define('CapsPay.view.adminview.eor.eormaintenance.EorMaintenanceController',
 		this.currentForm = this.lookupReference(this.getView().formReference);
 		var formFieldValues = this.currentForm.getValues();
 		if(this.currentForm.isValid() && Validation.isValidZipCode(this.lookupReference('cmbCountry'),this.lookupReference('cmbState'),this.lookupReference('txtZip'))){
-			if (formFieldValues.id != null && formFieldValues.id != '') { // update the record
+			if (formFieldValues.eorId != null && formFieldValues.eorId != '') { // update the record
 				this.saveFormDetails(this
 						.lookupReference(this.getView().gridReference),
 						this.currentForm, formFieldValues, true);

@@ -6,7 +6,7 @@ public class EorDto implements Serializable {
 
 	private static final long serialVersionUID = 3306151670891795224L;
 
-	private Long id;
+	private Long eorId;
 	private String corpCode;
 	private String corpName;
 	private String accountmateDb;
@@ -14,12 +14,12 @@ public class EorDto implements Serializable {
 	private Integer updateCount;
 	private Long updateUser;
 
-	public Long getId() {
-		return id;
+	public Long getEorId() {
+		return eorId;
 	}
 
-	public void setId(Long id) {
-		this.id = id;
+	public void setEorId(Long eorId) {
+		this.eorId = eorId;
 	}
 
 	public String getCorpCode() {

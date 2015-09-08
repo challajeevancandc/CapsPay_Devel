@@ -8,7 +8,7 @@ Ext.define('CapsPay.model.eor.Eor', {
 	extend : 'Ext.data.Model',
 	fields : [
 			{
-				name : 'id',
+				name : 'eorId',
 				type : 'int'
 			},
 			{
@@ -68,7 +68,7 @@ Ext.define('CapsPay.model.eor.Eor', {
 				type : 'int'
 			},
 			{
-				name : 'maxPmtAmt',
+				name : 'maximumPaymentAmount',
 				type : 'float'
 			},
 			{
@@ -76,11 +76,11 @@ Ext.define('CapsPay.model.eor.Eor', {
 				type : 'string'
 			},
 			{
-				name : 'exportDir',
+				name : 'exportDirectory',
 				type : 'string'
 			},
 			{
-				name : 'employerNo',
+				name : 'employerNumber',
 				type : 'string'
 			},
 			{
