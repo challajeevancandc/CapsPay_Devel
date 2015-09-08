@@ -23,9 +23,9 @@ Ext.define('CapsPay.view.adminview.setup.overheadtype.OverHeadTypeForm', {
 	/* hidden field is used to save the form */
 	{
 		xtype : 'customtextfield',
-		fieldLabel : 'IdOverHead Type',
+		fieldLabel : 'OverheadTypeId',
 		hidden : true,
-		name : 'id',
+		name : 'overheadTypeId',
 		anchor : '70%'
 	}, {
 		xtype : 'customtextfield',

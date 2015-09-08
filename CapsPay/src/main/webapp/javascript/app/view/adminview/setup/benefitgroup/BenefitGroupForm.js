@@ -23,9 +23,9 @@ Ext.define('CapsPay.view.adminview.setup.benefitgroup.BenefitGroupForm', {
 	/* hidden field is used to save the form */
 	{
 		xtype : 'customtextfield',
-		fieldLabel : 'IdBenefit Group',
+		fieldLabel : 'BenefitGroupId',
 		hidden : true,
-		name : 'id',
+		name : 'benefitGroupId',
 		anchor : '70%'
 	}, {
 		xtype : 'customtextfield',
@@ -186,7 +186,7 @@ Ext.define('CapsPay.view.adminview.setup.benefitgroup.BenefitGroupForm', {
 		}, {
 			xtype : 'displayfield',
 			margin : '0 0 0 10',
-			name : 'updateDatetime'
+			name : 'updateDateTime'
 		} ]
 	} ]
 });

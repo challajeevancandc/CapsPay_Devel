@@ -39,51 +39,42 @@ Ext.define('CapsPay.view.adminview.setup.deductiontypes.DeductionType', {
 			xtype : 'rownumberer',
 			width : 40
 		}, {
-			text : 'IdDeduction Type',
+			text : 'Deduction Type Id',
 			hidden : true,
 			minWidth : 200,
-			//flex : 1,
-			dataIndex : 'id'
+			dataIndex : 'deductionTypeId'
 		}, {
 			text : 'Deduction Type',
 			minWidth : 150,
-			// flex : 1,
 			dataIndex : 'deductionType'
 		}, {
 			text : 'Deduction Class',
 			minWidth : 150,
-			// flex : 1,
 			dataIndex : 'deductionClass'
 		}, {
 			text : 'Short Description',
 			minWidth : 200,
-			// flex : 1,
 			dataIndex : 'shortDescription'
 		}, {
 			text : 'CapWorkPeriodAmt',
 			minWidth : 200,
 			hidden : true,
-			// flex : 1,
-			dataIndex : 'capWorkPeriodAmt'
+			dataIndex : 'capWorkPeriodAmount'
 		}, {
 			text : 'Calc Rate',
 			minWidth : 100,
-			// flex : 1,
-			dataIndex : 'calcRate'
+			dataIndex : 'calculateRate'
 		}, {
 			text : 'Calc On',
 			minWidth : 100,
-			// flex : 1,
-			dataIndex : 'calcOn'
+			dataIndex : 'calculateOn'
 		}, {
 			text : 'Calc By',
 			minWidth : 100,
-			// flex : 1,
-			dataIndex : 'calcBy'
+			dataIndex : 'calculateBy'
 		}, {
 			text : 'Payable Account',
 			minWidth : 200,
-			// flex : 1,
 			dataIndex : 'payableAccount'
 		}, {
 			text : 'Description',
@@ -94,79 +85,66 @@ Ext.define('CapsPay.view.adminview.setup.deductiontypes.DeductionType', {
 			text : 'IdDeductionClass',
 			minWidth : 150,
 			hidden : true,
-			//flex : 1,
-			dataIndex : 'idDeductionClass'
+			dataIndex : 'deductionClassId'
 		}, {
-			text : 'CapLifetimeAmt',
+			text : 'CapLifeTimeAmt',
 			minWidth : 150,
 			hidden : true,
-			//flex : 1,
-			dataIndex : 'capLifetimeAmt'
+			dataIndex : 'capLifeTimeAmount'
 		}, {
 			text : 'CapYtdAmt',
 			minWidth : 150,
 			hidden : true,
-			//flex : 1,
-			dataIndex : 'capYtdAmt'
+			dataIndex : 'capYtdAmount'
 		}, {
 			text : 'CapMonthAmt',
 			minWidth : 150,
 			hidden : true,
-			//flex : 1,
-			dataIndex : 'capMonthAmt'
+			dataIndex : 'capMonthAmount'
 		}, {
 			text : 'CapCheckAmt',
 			minWidth : 150,
 			hidden : true,
-			//flex : 1,
-			dataIndex : 'capCheckAmt'
+			dataIndex : 'capCheckAmount'
 		}, {
 			text : 'IsUnionDeduction',
 			minWidth : 150,
 			hidden : true,
-			//flex : 1,
 			dataIndex : 'isUnionDeduction'
 		}, {
 			text : 'IsBillableDeduction',
 			minWidth : 150,
 			hidden : true,
-			//flex : 1,
 			dataIndex : 'isBillableDeduction'
 		}, {
 			text : 'IsAllowForBatch',
 			minWidth : 150,
 			hidden : true,
-			//flex : 1,
 			dataIndex : 'isAllowForBatch'
 		}, {
 			text : 'IsAllowForTc',
 			minWidth : 150,
 			hidden : true,
-			//flex : 1,
 			dataIndex : 'isAllowForTc'
 		}, {
 			text : 'IsDGAEmployeePension',
 			minWidth : 200,
 			hidden : true,
-			//flex : 1,
-			dataIndex : 'isDGAEPension'
+			dataIndex : 'isDgaEmployeePension'
 		}, {
 			text : 'Update User',
 			minWidth : 130,
 			hidden : true,
-			// flex : 1,
 			dataIndex : 'updateUser'
 		}, {
 			text : 'updateDateTime',
 			minWidth : 130,
 			hidden : true,
-			// flex : 1,
 			dataIndex : 'UpdateDateTime'
 		}, {
 			text : 'Update Count',
 			minWidth : 130,
 			hidden : true,
-			// flex : 1,
 			dataIndex : 'updateCount'
 		} ],
 		bind : {

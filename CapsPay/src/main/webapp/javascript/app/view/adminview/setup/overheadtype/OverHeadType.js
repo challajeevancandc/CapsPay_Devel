@@ -44,11 +44,11 @@ Ext.define('CapsPay.view.adminview.setup.overheadtype.OverHeadType',
 							width : 40
 						},
 						{
-							text : 'Idoverhead Type',
+							text : 'OverheadTypeId',
 							hidden : true,
 							minWidth : 200,
 							//flex : 1,
-							dataIndex : 'id'
+							dataIndex : 'overheadTypeId'
 						},
 						{
 							text : 'Overhead Type',
@@ -73,7 +73,7 @@ Ext.define('CapsPay.view.adminview.setup.overheadtype.OverHeadType',
 							minWidth : 130,
 							hidden : true,
 							// flex : 1,
-							dataIndex : 'updateDatetime'
+							dataIndex : 'updateDateTime'
 						}, {
 							text : 'Update Count',
 							minWidth : 130,

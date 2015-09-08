@@ -13,19 +13,18 @@ Ext.define('CapsPay.view.adminview.setup.deductionlimits.DeductionLimitControlle
 			 * functionality on respective button click
 			 */
 			mixins : [ 'CapsPay.util.CommonToolbarFunction' ],
+			
 			// Saving/Updating the form
 			onSaveBtnClick : function(btn) {
 				this.currentForm = this.lookupReference('deductionLimitForm');
+				this.currentGrid = this.lookupReference('deductionLimitGrid');
 				var formFieldValues = this.currentForm.getValues();
 				if(this.currentForm.isValid() && this.isDeductionLimitValid(this.lookupReference('cmbDeductionClass'),this.lookupReference('nfMinAgeForCatchUp'),this.lookupReference('nfCatchUpLimit'))){
-					if (formFieldValues.id != null && formFieldValues.id != '') { // update the record
-						this.saveFormDetails(this
-								.lookupReference('deductionLimitGrid'),
-								this.currentForm, formFieldValues, true);
+					 // update the record
+					if (formFieldValues.deductionLimitId != null && formFieldValues.deductionLimitId != '') {
+						this.saveFormDetails(this.currentGrid, this.currentForm, formFieldValues, true);
 					} else { // new record saving
-						this.saveFormDetails(this
-								.lookupReference('deductionLimitGrid'),
-								this.currentForm, formFieldValues, false);
+						this.saveFormDetails(this.currentGrid, this.currentForm, formFieldValues, false);
 					}
 				}
 			},

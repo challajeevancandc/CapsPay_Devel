@@ -41,16 +41,16 @@ Ext.define('CapsPay.view.adminview.setup.paymenttype.PaymentType', {
 			xtype : 'rownumberer',
 			width : 40
 		}, {
-			text : 'IdPay Type',
+			text : 'PaymentTypeId',
 			hidden : true,
 			minWidth : 200,
 			// flex : 1,
-			dataIndex : 'id'
+			dataIndex : 'paymentTypeId'
 		}, {
 			text : 'Pay Type',
 			minWidth : 100,
 			// flex : 1,
-			dataIndex : 'payType'
+			dataIndex : 'paymentType'
 		}, {
 			text : 'Description',
 			minWidth : 200,
@@ -76,22 +76,22 @@ Ext.define('CapsPay.view.adminview.setup.paymenttype.PaymentType', {
 			text : 'Exp Mask',
 			minWidth : 150,
 			// flex : 1,
-			dataIndex : 'expMask'
+			dataIndex : 'expenseMask'
 		}, {
 			text : 'Exp Mask Corp',
 			minWidth : 150,
 			// flex : 1,
-			dataIndex : 'expMaskCorp'
+			dataIndex : 'expenseMaskCorp'
 		}, {
 			text : 'Rev Mask',
 			minWidth : 100,
 			// flex : 1,
-			dataIndex : 'revMask'
+			dataIndex : 'revenueMask'
 		}, {
 			text : 'Rev Mask Corp',
 			minWidth : 150,
 			// flex : 1,
-			dataIndex : 'revMaskCorp'
+			dataIndex : 'revenueMaskCorp'
 		}, {
 			text : 'Is Vacation',
 			minWidth : 100,

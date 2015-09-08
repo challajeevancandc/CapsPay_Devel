@@ -11,5 +11,19 @@ Ext.define('CapsPay.view.adminview.setup.deductiontypes.DeductionTypeController'
 	 * this mixin provides the save/delete/update/clear/refresh
 	 * functionality on respective button click
 	 */
-	mixins : [ 'CapsPay.util.CommonToolbarFunction' ]
+	mixins : [ 'CapsPay.util.CommonToolbarFunction' ] ,
+	
+	//saving/updating the form
+	onSaveBtnClick : function(btn) {
+		this.currentForm = this.lookupReference('deductionTypeForm');
+		this.currentGrid = this.lookupReference('deductionTypeGrid');
+		var formFieldValues = this.currentForm.getValues();
+		// update the record
+		if (formFieldValues.deductionTypeId != null && formFieldValues.deductionTypeId != '') { 
+			this.saveFormDetails(this.currentGrid, this.currentForm, formFieldValues, true);
+		} else { // new record saving
+			this.saveFormDetails(this.currentGrid, this.currentForm, formFieldValues, false);
+		}
+	
+	}
 });

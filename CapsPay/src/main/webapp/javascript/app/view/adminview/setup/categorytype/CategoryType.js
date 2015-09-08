@@ -34,28 +34,27 @@ Ext.define('CapsPay.view.adminview.setup.categorytype.CategoryType', {
 		// upon model data type
 		modelName : 'CapsPay.model.setup.CategoryType',
 		reference : 'categoryTypeGrid',
-//		titleText : 'Category Type',
 		columns : [ {
 			xtype : 'rownumberer',
 			width : 40
 		}, {
-			text : 'Idcat Type',
+			text : 'CategoryTypeId',
 			hidden : true,
 			minWidth : 100,
 			flex : 1,
-			dataIndex : 'id'
+			dataIndex : 'categoryTypeId'
 		}, {
-			text : 'Ideor',
+			text : 'EorId',
 			hidden : true,
 			minWidth : 100,
 			flex : 1,
-			dataIndex : 'id'
+			dataIndex : 'eorId'
 		}, {
 			text : 'updateDateTime',
 			minWidth : 130,
 			hidden : true,
 			flex : 1,
-			dataIndex : 'updateDatetime'
+			dataIndex : 'updateDateTime'
 		}, {
 			text : 'Update User',
 			minWidth : 130,
@@ -71,8 +70,7 @@ Ext.define('CapsPay.view.adminview.setup.categorytype.CategoryType', {
 		}, {
 			text : 'Category Type',
 			minWidth : 200,
-			// flex : 1,
-			dataIndex : 'catType'
+			dataIndex : 'categoryType'
 		}, {
 			text : 'Description',
 			minWidth : 400,

@@ -23,9 +23,9 @@ Ext.define('CapsPay.view.adminview.setup.deductiontypes.DeductionTypeForm', {
 	/* hidden field is used to save the form */
 	{
 		xtype : 'customtextfield',
-		fieldLabel : 'IdDeduction Type',
+		fieldLabel : 'Deduction Type Id',
 		hidden : true,
-		name : 'id',
+		name : 'deductionTypeId',
 		anchor : '70%'
 	}, {
 		xtype : 'customtextfield',
@@ -87,34 +87,34 @@ Ext.define('CapsPay.view.adminview.setup.deductiontypes.DeductionTypeForm', {
 				maxValue : 99999999,
 				decimalPrecision : 2,
 				minValue : 0,
-				name : 'calcRate'
+				name : 'calculateRate'
 			}, {
 				xtype : 'combo',
 				selectOnFocus : true,
 				fieldLabel : 'Calc On',
 				maxWidth : 300,
 				bind : {
-					store : '{calcOnList}'
+					store : '{calculateOnList}'
 				},
-				valueField : 'calcOnValue',
-				displayField : 'calcOnDescription',
+				valueField : 'calculateOnValue',
+				displayField : 'calculateOnDescription',
 				queryMode : 'local',
 				forceSelection : true,
-				name : 'calcOn'
+				name : 'calculateOn'
 			}, {
 				xtype : 'combo',
 				selectOnFocus : true,
 				fieldLabel : 'Calc By',
 				maxWidth : 400,
 				bind : {
-					store : '{calcByList}'
+					store : '{calculateByList}'
 				},
 				allowBlank : false,
 				forceSelection : true,
-				valueField : 'calcByValue',
-				displayField : 'calcByDescription',
+				valueField : 'calculateByValue',
+				displayField : 'calculateByDescription',
 				queryMode : 'local',
-				name : 'calcBy'
+				name : 'calculateBy'
 			}, {
 				xtype : 'combo',
 				selectOnFocus : true,
@@ -145,27 +145,27 @@ Ext.define('CapsPay.view.adminview.setup.deductiontypes.DeductionTypeForm', {
 				xtype : 'customnumberfield',
 				fieldLabel : 'Cap Work Period Amt',
 				maxWidth : 300,
-				name : 'capWorkPeriodAmt'
+				name : 'capWorkPeriodAmount'
 			}, {
 				xtype : 'customnumberfield',
 				fieldLabel : 'Cap Check Amt',
 				maxWidth : 300,
-				name : 'capCheckAmt'
+				name : 'capCheckAmount'
 			}, {
 				xtype : 'customnumberfield',
 				fieldLabel : 'Cap Month Amt',
 				maxWidth : 300,
-				name : 'capMonthAmt'
+				name : 'capMonthAmount'
 			}, {
 				xtype : 'customnumberfield',
 				fieldLabel : 'Cap YTD Amt',
 				maxWidth : 300,
-				name : 'capYtdAmt'
+				name : 'capYtdAmount'
 			}, {
 				xtype : 'customnumberfield',
 				fieldLabel : 'Cap Lifetime Amt',
 				maxWidth : 300,
-				name : 'capLifetimeAmt'
+				name : 'capLifeTimeAmount'
 			},
 //			{
 //				xtype:'tbspacer',
@@ -195,7 +195,7 @@ Ext.define('CapsPay.view.adminview.setup.deductiontypes.DeductionTypeForm', {
 					maxWidth : 300,
 					margin : '0 0 0 10',
 					labelWidth : 150,
-					name : 'isDGAEPension'
+					name : 'isDgaEmployeePension'
 				} ]
 			}, {
 				xtype : 'container',

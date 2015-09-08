@@ -15,16 +15,15 @@ Ext.define('CapsPay.view.adminview.setup.benefitgroup.BenefitGroupController',
 	mixins : [ 'CapsPay.util.CommonToolbarFunction' ],
 	//overriding save functionality
 	onSaveBtnClick : function(btn) {
-		this.currentForm = this.lookupReference(this.getView().formReference);
+		this.currentForm = this.lookupReference('benefitGroupGrid');
+		this.currentGrid = this.lookupReference('benefitGroupform');
 		var formFieldValues = this.currentForm.getValues();
 		//Mixin - function to save the form
 		if(this.currentForm.isValid() && Validation.isValidZipCode(this.lookupReference('cmbCountry'),this.lookupReference('cmbState'),this.lookupReference('txtZip'))){
-		if (formFieldValues.id != null && formFieldValues.id != '') { // update the record
-			this.saveFormDetails(this.lookupReference(this.getView().gridReference),
-					this.currentForm, formFieldValues, true);
+		if (formFieldValues.benefitGroupId != null && formFieldValues.benefitGroupId != '') { // update the record
+			this.saveFormDetails(this.currentGrid, this.currentForm, formFieldValues, true);
 		} else { // new record saving
-			this.saveFormDetails(this.lookupReference(this.getView().gridReference),
-					this.currentForm, formFieldValues, false);
+			this.saveFormDetails(this.currentGrid, this.currentForm, formFieldValues, false);
 		}
 		}
 	}

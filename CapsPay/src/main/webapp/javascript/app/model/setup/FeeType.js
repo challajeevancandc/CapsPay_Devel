@@ -8,7 +8,7 @@ Ext.define('CapsPay.model.setup.FeeType', {
 	extend : 'Ext.data.Model',
 	fields : [
 			{
-				name : 'id',
+				name : 'feeTypeId',
 				type : 'int'
 			},
 			{
@@ -20,15 +20,15 @@ Ext.define('CapsPay.model.setup.FeeType', {
 				type : 'int'
 			},
 			{
-				name : 'acctId',
+				name : 'accountId',
 				type : 'int'
 			},
 			{
-				name : 'acctCode',
+				name : 'accounttCode',
 				type : 'string'
 			},
 			{
-				name : 'glAcctId',
+				name : 'glAccounttId',
 				type : 'int'
 			},
 			{
@@ -48,55 +48,63 @@ Ext.define('CapsPay.model.setup.FeeType', {
 				type : 'string'
 			},
 			{
-				name : 'idOverheadType',
+				name : 'overheadTypeId',
 				type : 'int'
 			},
 			{
-				name : 'idOverheadTypeCc',
+				name : 'costCodeOverheadTypeId',
 				type : 'int'
 			},
 			{
-				name : 'idOverheadTypeUf',
+				name : 'uploadFilesOverheadTypeId',
 				type : 'int'
 			},
 			{
-				name : 'idUnionLocal',
+				name : 'unionLocalId',
 				type : 'int'
 			},
 			{
-				name : 'idContract',
+				name : 'contractId',
 				type : 'int'
 			},
 			{
-				name : 'isCalcTaxableGross',
+				name : 'isCalculateOnTaxableGross',
 				type : 'int'
 			},
 			{
-				name : 'isCalcNonTaxGross',
+				name : 'isCalculateOnNonTaxGross',
 				type : 'int'
 			},
 			{
-				name : 'isCalcTaxableExpenses',
+				name : 'isCalculateOnTaxableExpenses',
 				type : 'int'
 			},
 			{
-				name : 'isCalcNonTaxExpenses',
+				name : 'isCalculateOnNonTaxExpenses',
 				type : 'int'
 			},
 			{
-				name : 'isCalcTaxes',
+				name : 'isCalculateOnTaxes',
 				type : 'int'
 			},
 			{
-				name : 'isCalcUnion',
+				name : 'isCalculateOnUnion',
 				type : 'int'
 			},
 			{
-				name : 'isCalcWc',
+				name : 'isCalculateOnInvoiceTotal',
 				type : 'int'
 			},
 			{
-				name : 'isBasedOnWc',
+				name : 'isCalculateOnFringes',
+				type : 'int'
+			},
+			{
+				name : 'isCalculateOnWorkersCompensation',
+				type : 'int'
+			},
+			{
+				name : 'isBasedOnWorkersCompensationType',
 				type : 'int'
 			},
 			{
@@ -116,35 +124,35 @@ Ext.define('CapsPay.model.setup.FeeType', {
 				type : 'int'
 			},
 			{
-				name : 'minPersonInvoiceAmt',
+				name : 'minPersonInvoiceAmount',
 				type : 'float'
 			},
 			{
-				name : 'capPersonInvoiceAmt',
+				name : 'capPersonInvoiceAmount',
 				type : 'float'
 			},
 			{
-				name : 'minPersonDayInvoiceAmt',
+				name : 'minPersonDayInvoiceAmount',
 				type : 'float'
 			},
 			{
-				name : 'capPersonDayInvoiceAmt',
+				name : 'capPersonDayInvoiceAmount',
 				type : 'float'
 			},
 			{
-				name : 'minPersonPeriodInvoiceAmt',
+				name : 'minPersonPeriodInvoiceAmount',
 				type : 'float'
 			},
 			{
-				name : 'capPersonPeriodInvoiceAmt',
+				name : 'capPersonPeriodInvoiceAmount',
 				type : 'float'
 			},
 			{
-				name : 'minInvoiceAmt',
+				name : 'minInvoiceAmount',
 				type : 'float'
 			},
 			{
-				name : 'capTotalInvoiceAmt',
+				name : 'capTotalInvoiceAmount',
 				type : 'float'
 			},
 			{
@@ -156,7 +164,7 @@ Ext.define('CapsPay.model.setup.FeeType', {
 				type : 'int'
 			},
 			{
-				name : 'notBeforePayDateCol',
+				name : 'notBeforePayDate',
 				type : 'date'
 			},
 			{
@@ -179,9 +187,7 @@ Ext.define('CapsPay.model.setup.FeeType', {
 				name : 'updateDatetime',
 				type : 'date',
 				convert : function(v, record) {
-					return Ext.util.Format.date(new Date(
-							record.data.updateDatetime), Helper
-							.getDefaultDateTimeFormat());
+					return Ext.util.Format.date(new Date(record.data.updateDatetime), Helper.getDefaultDateTimeFormat());
 				}
 			} ]
 

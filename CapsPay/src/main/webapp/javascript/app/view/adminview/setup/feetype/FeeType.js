@@ -36,21 +36,18 @@ Ext.define('CapsPay.view.adminview.setup.feetype.FeeType', {
 		enablePaging : {
 			storeName : '{setupFeeTypeList}'
 		},
-//		titleText : 'Fee Type',
 		reference : 'feeTypeGrid',
 		columns : [ {
 			xtype : 'rownumberer',
 			width : 40
 		}, {
-			text : 'IdFee Type',
+			text : 'Fee Type Id',
 			hidden : true,
 			minWidth : 100,
-			//flex : 1,
-			dataIndex : 'id'
+			dataIndex : 'feeTypeId'
 		}, {
 			text : 'Fee Type',
 			minWidth : 200,
-			// flex : 1,
 			dataIndex : 'feeType'
 		}, {
 			text : 'Description',
@@ -61,8 +58,7 @@ Ext.define('CapsPay.view.adminview.setup.feetype.FeeType', {
 			text : 'Acct Code',
 			minWidth : 100,
 			align : 'right',
-			//flex : 1,
-			dataIndex : 'acctCode'
+			dataIndex : 'accountCode'
 		}, {
 			text : 'Rate',
 			minWidth : 100,
@@ -82,60 +78,60 @@ Ext.define('CapsPay.view.adminview.setup.feetype.FeeType', {
 			text : 'Overhead Type CC',
 			minWidth : 150,
 			//flex : 1,
-			dataIndex : 'overheadTypeCc'
+			dataIndex : 'costCodeOverheadType'
 		}, {
 			text : 'Overhead Type UF',
 			minWidth : 100,
 			//flex : 1,
-			dataIndex : 'overheadTypeUf'
+			dataIndex : 'uploadFilesOverheadType'
 		}, {
 			text : 'Is Calc Taxable Gross',
 			minWidth : 150,
 			hidden : true,
 			//flex : 1,
-			dataIndex : 'isCalcTaxableGross'
+			dataIndex : 'isCalculateOnTaxableGross'
 		}, {
 			text : 'Is Calc NonTax Gross',
 			minWidth : 150,
 			hidden : true,
 			//flex : 1,
-			dataIndex : 'isCalcNonTaxGross'
+			dataIndex : 'isCalculateOnNonTaxGross'
 		}, {
 			text : 'Is Calc Taxable Expenses',
 			minWidth : 150,
 			hidden : true,
 			//flex : 1,
-			dataIndex : 'isCalcTaxableExpenses'
+			dataIndex : 'isCalculateOnTaxableExpenses'
 		}, {
 			text : 'Is Calc NonTax Expenses',
 			minWidth : 150,
 			hidden : true,
 			//flex : 1,
-			dataIndex : 'isCalcNonTaxExpenses'
+			dataIndex : 'isCalculateOnNonTaxExpenses'
 		}, {
 			text : 'Is Calc Taxes',
 			minWidth : 100,
 			hidden : true,
 			//flex : 1,
-			dataIndex : 'isCalcTaxes'
+			dataIndex : 'isCalculateOnTaxes'
 		}, {
 			text : 'Is Calc Union',
 			minWidth : 100,
 			hidden : true,
 			//flex : 1,
-			dataIndex : 'isCalcUnion'
+			dataIndex : 'isCalculateOnUnion'
 		}, {
 			text : 'Is Calc Wc',
 			minWidth : 100,
 			hidden : true,
 			//flex : 1,
-			dataIndex : 'isCalcWc'
+			dataIndex : 'isCalculateOnWorkersCompensation'
 		}, {
 			text : 'Is Based on WC',
 			minWidth : 100,
 			hidden : true,
 			//flex : 1,
-			dataIndex : 'isBasedOnWc'
+			dataIndex : 'isBasedOnWorkersCompensationType'
 		}, {
 			text : 'Is Local',
 			minWidth : 100,
@@ -165,49 +161,49 @@ Ext.define('CapsPay.view.adminview.setup.feetype.FeeType', {
 			minWidth : 200,
 			hidden : true,
 			//flex : 1,
-			dataIndex : 'minPersonInvoiceAmt'
+			dataIndex : 'minPersonInvoiceAmount'
 		}, {
 			text : 'Cap Person Invoice Amt',
 			minWidth : 120,
 			hidden : true,
 			//flex : 1,
-			dataIndex : 'capPersonInvoiceAmt'
+			dataIndex : 'capPersonInvoiceAmount'
 		}, {
 			text : 'Min Person Day Invoice Amt',
 			minWidth : 200,
 			hidden : true,
 			//flex : 1,
-			dataIndex : 'minPersonDayInvoiceAmt'
+			dataIndex : 'minPersonDayInvoiceAmount'
 		}, {
 			text : 'Cap Person Day Invoice Amt',
 			minWidth : 200,
 			hidden : true,
 			//flex : 1,
-			dataIndex : 'capPersonDayInvoiceAmt'
+			dataIndex : 'capPersonDayInvoiceAmount'
 		}, {
 			text : 'Min Person Period Invoice Amt',
 			minWidth : 200,
 			hidden : true,
 			//flex : 1,
-			dataIndex : 'minPersonPeriodInvoiceAmt'
+			dataIndex : 'minPersonPeriodInvoiceAmount'
 		}, {
 			text : 'Cap Person Period Invoice Amt',
 			minWidth : 200,
 			hidden : true,
 			//flex : 1,
-			dataIndex : 'capPersonPeriodInvoiceAmt'
+			dataIndex : 'capPersonPeriodInvoiceAmount'
 		}, {
 			text : 'Min Invoice Amt',
 			minWidth : 120,
 			hidden : true,
 			//flex : 1,
-			dataIndex : 'minInvoiceAmt'
+			dataIndex : 'minInvoiceAmount'
 		}, {
 			text : 'Cap Total Invoice Amt',
 			minWidth : 150,
 			hidden : true,
 			// flex : 1,
-			dataIndex : 'capTotalInvoiceAmt'
+			dataIndex : 'capTotalInvoiceAmount'
 		}, {
 			text : 'Status',
 			minWidth : 100,
@@ -227,23 +223,23 @@ Ext.define('CapsPay.view.adminview.setup.feetype.FeeType', {
 			// flex : 1,
 			dataIndex : 'isCalcFlatPercent'
 		}, {
-			text : 'Id Union Local',
+			text : 'Union Local Id',
 			minWidth : 100,
 			hidden : true,
 			// flex : 1,
-			dataIndex : 'idUnionLocal'
+			dataIndex : 'unionLocalId'
 		}, {
-			text : 'Id Contract',
+			text : 'Contract Id',
 			minWidth : 100,
 			hidden : true,
 			// flex : 1,
-			dataIndex : 'idContract'
+			dataIndex : 'contractId'
 		}, {
 			text : 'NotBeforePayDateCol',
 			minWidth : 150,
 			hidden : true,
 			// flex : 1,
-			dataIndex : 'notBeforePayDateCol'
+			dataIndex : 'notBeforePayDate'
 		}, {
 			text : 'Is Allow For Batch',
 			minWidth : 150,

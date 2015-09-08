@@ -22,9 +22,9 @@ Ext.define('CapsPay.view.adminview.setup.feetype.FeeTypeForm', {
 	/* hidden field is used to save the form */
 	{
 		xtype : 'customtextfield',
-		fieldLabel : 'IdFee Type',
+		fieldLabel : 'Fee Type Id',
 		hidden : true,
-		name : 'id',
+		name : 'feeTypeId',
 		anchor : '70%'
 	}, {
 		xtype : 'customtextfield',
@@ -75,7 +75,7 @@ Ext.define('CapsPay.view.adminview.setup.feetype.FeeTypeForm', {
 				displayField : 'contractName',
 				queryMode : 'local',
 				forceSelection : true,
-				name : 'idContract'
+				name : 'contractId'
 			}, {
 				xtype : 'combo',
 				selectOnFocus : true,
@@ -87,11 +87,11 @@ Ext.define('CapsPay.view.adminview.setup.feetype.FeeTypeForm', {
 				listConfig : {
 					minWidth : 350
 				},
-				valueField : 'glAcct',
-				displayField : 'glAcctName',
+				valueField : 'glAccount',
+				displayField : 'glAccountName',
 				queryMode : 'local',
 				forceSelection : true,
-				name : 'acctCode'
+				name : 'accounttCode'
 			}, {
 				xtype : 'customnumberfield',
 				fieldLabel : 'Rate',
@@ -155,7 +155,7 @@ Ext.define('CapsPay.view.adminview.setup.feetype.FeeTypeForm', {
 				queryMode : 'local',
 				allowBlank : false,
 				forceSelection : true,
-				name : 'overheadTypeCc'
+				name : 'costCodeOverheadTypeId'
 			}, {
 				xtype : 'combo',
 				selectOnFocus : true,
@@ -169,7 +169,7 @@ Ext.define('CapsPay.view.adminview.setup.feetype.FeeTypeForm', {
 				queryMode : 'local',
 				allowBlank : false,
 				forceSelection : true,
-				name : 'overheadTypeUf'
+				name : 'uploadFilesOverheadTypeId'
 			}, {
 				xtype : 'combo',
 				selectOnFocus : true,
@@ -204,7 +204,7 @@ Ext.define('CapsPay.view.adminview.setup.feetype.FeeTypeForm', {
 				inputValue : 1,
 				uncheckedValue : 0,
 				reference : 'cbBasedOnWcomp',
-				name : 'isBasedOnWc'
+				name : 'isBasedOnWorkersCompensationType'
 			} ]
 		}, {
 			columnWidth : 0.6,
@@ -227,11 +227,11 @@ Ext.define('CapsPay.view.adminview.setup.feetype.FeeTypeForm', {
 				items : [ {
 					xtype : 'checkbox',
 					fieldLabel : 'Calc on taxable gross',
-					name : 'isCalcTaxableGross'
+					name : 'isCalculateOnTaxableGross'
 				}, {
 					xtype : 'checkbox',
 					fieldLabel : 'Calc on non-tax gross',
-					name : 'isCalcNonTaxGross'
+					name : 'isCalculateOnNonTaxGross'
 				} ]
 			}, {
 				xtype : 'container',
@@ -248,11 +248,11 @@ Ext.define('CapsPay.view.adminview.setup.feetype.FeeTypeForm', {
 				items : [ {
 					xtype : 'checkbox',
 					fieldLabel : 'Calc on taxable expenses',
-					name : 'isCalcTaxableExpenses'
+					name : 'isCalculateOnTaxableExpenses'
 				}, {
 					xtype : 'checkbox',
 					fieldLabel : 'Calc on non-tax Expenses',
-					name : 'isCalcNonTaxExpenses'
+					name : 'isCalculateOnNonTaxExpenses'
 				} ]
 			}, {
 				xtype : 'container',
@@ -269,11 +269,11 @@ Ext.define('CapsPay.view.adminview.setup.feetype.FeeTypeForm', {
 				items : [ {
 					xtype : 'checkbox',
 					fieldLabel : 'Calc on WComp',
-					name : 'isCalcWc'
+					name : 'isCalculateOnWorkersCompensation'
 				}, {
 					xtype : 'checkbox',
 					fieldLabel : 'Calc on Inv Total',
-					name : ''
+					name : 'isCalculateOnInvoiceTotal'
 				} ]
 			}, {
 				xtype : 'container',
@@ -290,11 +290,11 @@ Ext.define('CapsPay.view.adminview.setup.feetype.FeeTypeForm', {
 				items : [ {
 					xtype : 'checkbox',
 					fieldLabel : 'Calc on Taxes',
-					name : 'isCalcTaxes'
+					name : 'isCalculateOnTaxes'
 				}, {
 					xtype : 'checkbox',
 					fieldLabel : 'Calc on Fringes',
-					name : ''
+					name : 'isCalculateOnFringes'
 				} ]
 			}, {
 				xtype : 'checkbox',
@@ -350,7 +350,7 @@ Ext.define('CapsPay.view.adminview.setup.feetype.FeeTypeForm', {
 					fieldLabel : 'Not Before Pay Date',
 					labelAlign : 'top',
 					labelSeparator : '',
-					name : 'notBeforePayDateCol'
+					name : 'notBeforePayDate'
 				}
 
 				]
@@ -399,14 +399,14 @@ Ext.define('CapsPay.view.adminview.setup.feetype.FeeTypeForm', {
 					decimalPrecision : 2,
 					maxLength : 16,
 					maxValue : 9999999,
-					name : 'minPersonInvoiceAmt'
+					name : 'minPersonInvoiceAmount'
 				}, {
 					xtype : 'customnumberfield',
 					margin : '0 0 0 10',
 					decimalPrecision : 2,
 					maxLength : 16,
 					maxValue : 9999999,
-					name : 'capPersonInvoiceAmt'
+					name : 'capPersonInvoiceAmount'
 				} ]
 			}, {
 				xtype : 'fieldcontainer',
@@ -428,14 +428,14 @@ Ext.define('CapsPay.view.adminview.setup.feetype.FeeTypeForm', {
 					decimalPrecision : 2,
 					maxLength : 16,
 					maxValue : 9999999,
-					name : 'minPersonDayInvoiceAmt'
+					name : 'minPersonDayInvoiceAmount'
 				}, {
 					xtype : 'customnumberfield',
 					margin : '0 0 0 10',
 					decimalPrecision : 2,
 					maxLength : 16,
 					maxValue : 9999999,
-					name : 'capPersonDayInvoiceAmt'
+					name : 'capPersonDayInvoiceAmount'
 				} ]
 			}, {
 				xtype : 'fieldcontainer',
@@ -454,14 +454,14 @@ Ext.define('CapsPay.view.adminview.setup.feetype.FeeTypeForm', {
 					decimalPrecision : 2,
 					maxLength : 16,
 					maxValue : 9999999,
-					name : 'minPersonPeriodInvoiceAmt'
+					name : 'minPersonPeriodInvoiceAmount'
 				}, {
 					xtype : 'customnumberfield',
 					margin : '0 0 0 10',
 					decimalPrecision : 2,
 					maxLength : 16,
 					maxValue : 9999999,
-					name : 'capPersonPeriodInvoiceAmt'
+					name : 'capPersonPeriodInvoiceAmount'
 				} ]
 			}, {
 				xtype : 'fieldcontainer',
@@ -507,14 +507,14 @@ Ext.define('CapsPay.view.adminview.setup.feetype.FeeTypeForm', {
 					decimalPrecision : 2,
 					maxLength : 16,
 					maxValue : 9999999,
-					name : 'minInvoiceAmt'
+					name : 'minInvoiceAmount'
 				}, {
 					xtype : 'customnumberfield',
 					margin : '0 0 0 10',
 					decimalPrecision : 2,
 					maxLength : 16,
 					maxValue : 9999999,
-					name : 'capTotalInvoiceAmt'
+					name : 'capTotalInvoiceAmount'
 				} ]
 			} ]
 		}

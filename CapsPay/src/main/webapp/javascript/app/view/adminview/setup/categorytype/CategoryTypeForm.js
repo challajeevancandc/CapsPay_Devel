@@ -23,9 +23,9 @@ Ext.define('CapsPay.view.adminview.setup.categorytype.CategoryTypeForm', {
 	/* hidden field is used to save the form */
 	{
 		xtype : 'customtextfield',
-		fieldLabel : 'Idcat Type',
+		fieldLabel : 'CategoryTypeId',
 		hidden : true,
-		name : 'id',
+		name : 'categoryTypeId',
 		anchor : '70%'
 	}, {
 		xtype : 'customtextfield',
@@ -42,7 +42,7 @@ Ext.define('CapsPay.view.adminview.setup.categorytype.CategoryTypeForm', {
 		anchor : '70%',
 		maxLength : 10,
 		maxWidth : 200,
-		name : 'catType'
+		name : 'categoryType'
 	}, {
 		xtype : 'customtextfield',
 		fieldLabel : 'Description',
@@ -70,7 +70,7 @@ Ext.define('CapsPay.view.adminview.setup.categorytype.CategoryTypeForm', {
 		}, {
 			xtype : 'displayfield',
 			margin : '0 0 0 10',
-			name : 'updateDatetime'
+			name : 'updateDateTime'
 		} ]
 	} ]
 });

@@ -11,5 +11,19 @@ Ext.define('CapsPay.view.adminview.setup.paymenttype.PaymentTypeController', {
 	 * this mixin provides the save/delete/update/clear/refresh
 	 * functionality on respective button click
 	 */
-	mixins : [ 'CapsPay.util.CommonToolbarFunction' ]
+	mixins : [ 'CapsPay.util.CommonToolbarFunction' ],
+	
+	//Saving/Updating the form
+	onSaveBtnClick : function(btn) {
+		this.currentForm = this.lookupReference('paymentTypeForm');
+		this.currentGrid = this.lookupReference('paymentTypeGrid');
+		var formFieldValues = this.currentForm.getValues();
+		// update the record
+		if (formFieldValues.paymentTypeId != null && formFieldValues.paymentTypeId != '') { 
+			this.saveFormDetails(this.currentGrid, this.currentForm, formFieldValues, true);
+		} else { // new record saving
+			this.saveFormDetails(this.currentGrid, this.currentForm, formFieldValues, false);
+		}
+	
+	}
 });

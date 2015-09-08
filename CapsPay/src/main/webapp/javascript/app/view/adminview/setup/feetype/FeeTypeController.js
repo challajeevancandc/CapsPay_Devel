@@ -17,16 +17,14 @@ Ext.define('CapsPay.view.adminview.setup.feetype.FeeTypeController', {
 	// Saving/Updating the form
 	onSaveBtnClick : function(btn) {
 		this.currentForm = this.lookupReference('feeTypeForm');
+		this.currentGrid = this.lookupReference('feeTypeGrid');
 		var formFieldValues = this.currentForm.getValues();
 		if(this.currentForm.isValid() && this.isFeeTypeValid(this.lookupReference('cbBasedOnWcomp'),this.lookupReference('cmbWCompType1'))){
-			if (formFieldValues.id != null && formFieldValues.id != '') { // update the record
-				this.saveFormDetails(this
-						.lookupReference('feeTypeGrid'),
-						this.currentForm, formFieldValues, true);
+			// update the record
+			if (formFieldValues.feeTypeId != null && formFieldValues.feeTypeId != '') { 
+				this.saveFormDetails(this.currentGrid, this.currentForm, formFieldValues, true);
 			} else { // new record saving
-				this.saveFormDetails(this
-						.lookupReference('feeTypeGrid'),
-						this.currentForm, formFieldValues, false);
+				this.saveFormDetails(this.currentGrid, this.currentForm, formFieldValues, false);
 			}
 		}
 	},

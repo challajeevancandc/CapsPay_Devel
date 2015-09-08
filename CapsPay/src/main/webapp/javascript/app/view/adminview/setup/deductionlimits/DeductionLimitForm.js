@@ -23,9 +23,9 @@ Ext.define('CapsPay.view.adminview.setup.deductionlimits.DeductionLimitForm', {
 	/* hidden field is used to save the form */
 	{
 		xtype : 'customtextfield',
-		fieldLabel : 'IdDeduction Limit',
+		fieldLabel : 'Deduction Limit Id',
 		hidden : true,
-		name : 'id',
+		name : 'deductionLimitId',
 		anchor : '70%'
 	}, {
 		xtype : 'customtextfield',
