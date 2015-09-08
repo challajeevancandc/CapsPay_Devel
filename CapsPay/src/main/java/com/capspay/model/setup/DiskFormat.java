@@ -19,7 +19,12 @@ import javax.persistence.Table;
  * 
  */
 
-@NamedQueries({ @NamedQuery(name = "DiskFormat.getDiskFormatList", query = "SELECT diskFormat FROM DiskFormat diskFormat WHERE diskFormat.deleted = 0  ") })
+@NamedQueries({ 
+	@NamedQuery(name = "DiskFormat.getDiskFormatList", 
+							query = "SELECT d FROM DiskFormat d WHERE d.deleted = 0  ORDER BY d.diskFormat,d.amCustomerNumber") 
+	})
+
+
 @Entity
 @Table(name = "ax_disk_format")
 public class DiskFormat implements Serializable {
@@ -30,7 +35,7 @@ public class DiskFormat implements Serializable {
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
 	@Column(name = "idDisk_format")
-	private Long id;
+	private Long diskFormatId;
 
 	@Column(name = "disk_format")
 	private String diskFormat;
@@ -50,12 +55,14 @@ public class DiskFormat implements Serializable {
 	@Column(name = "update_user")
 	private Long updateUser;
 
-	public Long getId() {
-		return id;
+	
+
+	public Long getDiskFormatId() {
+		return diskFormatId;
 	}
 
-	public void setId(Long id) {
-		this.id = id;
+	public void setDiskFormatId(Long diskFormatId) {
+		this.diskFormatId = diskFormatId;
 	}
 
 	public String getDiskFormat() {
