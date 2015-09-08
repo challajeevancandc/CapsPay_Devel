@@ -69,27 +69,27 @@ Ext.define('CapsPay.view.adminview.setup.deductiontypes.DeductionTypeModel', {
 			}
 		},
 		//for Calculate On Combo list
-		calcOnList:{
-			fields: ['calcOnValue', 'calcOnDescription'],
+		calculateOnList:{
+			fields: ['calculateOnValue', 'calculateOnDescription'],
 		    data : [
-		        {"calcOnValue":"G", "calcOnDescription":"Gross"},
-		        {"calcOnValue":"TG", "calcOnDescription":"Taxable Gross"},
-		        {"calcOnValue":"PG", "calcOnDescription":"Pensionable Gross"},
-		        {"calcOnValue":"SG", "calcOnDescription":"Scale Gross"},
-		        {"calcOnValue":"STG", "calcOnDescription":"Straight Time Gross"},
-		        {"calcOnValue":"STH", "calcOnDescription":"Straight Time Hours"},
-		        {"calcOnValue":"H", "calcOnDescription":"Hours"},
-		        {"calcOnValue":"D", "calcOnDescription":"Day"},
-		        {"calcOnValue":"F", "calcOnDescription":"Flat"}
+		        {"calculateOnValue":"G", "calculateOnDescription":"Gross"},
+		        {"calculateOnValue":"TG", "calculateOnDescription":"Taxable Gross"},
+		        {"calculateOnValue":"PG", "calculateOnDescription":"Pensionable Gross"},
+		        {"calculateOnValue":"SG", "calculateOnDescription":"Scale Gross"},
+		        {"calculateOnValue":"STG", "calculateOnDescription":"Straight Time Gross"},
+		        {"calculateOnValue":"STH", "calculateOnDescription":"Straight Time Hours"},
+		        {"calculateOnValue":"H", "calculateOnDescription":"Hours"},
+		        {"calculateOnValue":"D", "calculateOnDescription":"Day"},
+		        {"calculateOnValue":"F", "calculateOnDescription":"Flat"}
 		        //...
 		    ]
 		},
 		//for Calculate By Combo list
-		calcByList:{
-			fields: ['calcByValue', 'calcByDescription'],
+		calculateByList:{
+			fields: ['calculateByValue', 'calculateByDescription'],
 		    data : [
-		        {"calcByValue":"F", "calcByDescription":"Flat rate calculation"},
-		        {"calcByValue":"P", "calcByDescription":"Calculation based on the given rate"}
+		        {"calculateByValue":"F", "calculateByDescription":"Flat rate calculation"},
+		        {"calculateByValue":"P", "calculateByDescription":"calculation based on the given rate"}
 		        //...
 		    ]
 		}

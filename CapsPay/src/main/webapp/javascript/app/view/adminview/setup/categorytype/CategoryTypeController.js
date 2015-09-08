@@ -17,7 +17,7 @@ Ext.define('CapsPay.view.adminview.setup.categorytype.CategoryTypeController', {
 		var eorCmb = Ext.ComponentQuery.query('#cmbHeaderEorListId')[0];
 		if (eorCmb) {
 			store.getProxy().setExtraParams({
-				'ideor' : eorCmb.getValue()
+				'eorId' : eorCmb.getValue()
 			});
 			store.load();
 		}
@@ -26,19 +26,16 @@ Ext.define('CapsPay.view.adminview.setup.categorytype.CategoryTypeController', {
 
 	// overriding save functionality
 	onSaveBtnClick : function(btn) {
-		this.currentForm = this.lookupReference(this.getView().formReference);
+		this.currentForm = this.lookupReference('categoryTypeForm');
+		this.currentGrid = this.lookupReference('categoryTypeGrid');
 		var eorCmb = Ext.ComponentQuery.query('#cmbHeaderEorListId')[0];
 		var formFieldValues = this.currentForm.getValues();
-		formFieldValues.ideor = eorCmb.getValue();
+		formFieldValues.eorId = eorCmb.getValue();
 		// Mixin - function to save the form
-		if (formFieldValues.id != null && formFieldValues.id != '') { // update the record
-			this.saveFormDetails(this
-					.lookupReference(this.getView().gridReference),
-					this.currentForm, formFieldValues, true);
+		if (formFieldValues.categoryTypeId != null && formFieldValues.categoryTypeId != '') { // update the record
+			this.saveFormDetails(this.currentGrid, this.currentForm, formFieldValues, true);
 		} else { // new record saving
-			this.saveFormDetails(this
-					.lookupReference(this.getView().gridReference),
-					this.currentForm, formFieldValues, false);
+			this.saveFormDetails(this.currentGrid, this.currentForm, formFieldValues, false);
 		}
 	}
 

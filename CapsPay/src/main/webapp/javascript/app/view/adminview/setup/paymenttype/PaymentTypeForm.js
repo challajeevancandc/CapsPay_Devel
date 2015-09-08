@@ -26,9 +26,9 @@ Ext.define('CapsPay.view.adminview.setup.paymenttype.PaymentTypeForm', {
 	/* hidden field is used to save the form */
 	{
 		xtype : 'customtextfield',
-		fieldLabel : 'IdPayType',
+		fieldLabel : 'PaymentTypeId',
 		hidden : true,
-		name : 'id',
+		name : 'paymentTypeId',
 		anchor : '70%'
 	}, {
 		xtype : 'customtextfield',
@@ -49,7 +49,7 @@ Ext.define('CapsPay.view.adminview.setup.paymenttype.PaymentTypeForm', {
 		},
 		marginLeft : '10',
 		maxLength : 20,
-		name : 'payType'
+		name : 'paymentType'
 	}, {
 		xtype : 'container',
 		layout : 'hbox',
@@ -140,7 +140,7 @@ Ext.define('CapsPay.view.adminview.setup.paymenttype.PaymentTypeForm', {
 			allowBlank : false,
 			maxLength : 30,
 			maxWidth : 400,
-			name : 'revMask'
+			name : 'revenueMask'
 		}, {
 			xtype : 'customtextfield',
 			fieldLabel : 'Corporate Revenue Mask',
@@ -149,7 +149,7 @@ Ext.define('CapsPay.view.adminview.setup.paymenttype.PaymentTypeForm', {
 			allowBlank : false,
 			maxWidth : 300,
 			labelWidth : 160,
-			name : 'revMaskCorp'
+			name : 'revenueMaskCorp'
 		} ]
 	}, {
 		xtype : 'container',
@@ -167,7 +167,7 @@ Ext.define('CapsPay.view.adminview.setup.paymenttype.PaymentTypeForm', {
 			allowBlank : false,
 			maxLength : 30,
 			maxWidth : 400,
-			name : 'expMask'
+			name : 'expenseMask'
 		}, {
 			xtype : 'customtextfield',
 			fieldLabel : 'Corporate Expense Mask',
@@ -176,7 +176,7 @@ Ext.define('CapsPay.view.adminview.setup.paymenttype.PaymentTypeForm', {
 			labelWidth : 160,
 			allowBlank : false,
 			maxWidth : 300,
-			name : 'expMaskCorp'
+			name : 'expenseMaskCorp'
 		} ]
 	}, {
 		xtype : 'tbspacer',

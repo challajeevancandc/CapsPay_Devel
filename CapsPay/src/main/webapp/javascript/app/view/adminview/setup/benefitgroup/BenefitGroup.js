@@ -44,11 +44,11 @@ Ext.define('CapsPay.view.adminview.setup.benefitgroup.BenefitGroup',
 							width : 40
 						},
 						{
-							text : 'Idbenefit Group',
+							text : 'BenefitGroupId',
 							hidden : true,
 							minWidth : 200,
 							//flex : 1,
-							dataIndex : 'id'
+							dataIndex : 'benefitGroupId'
 						},
 						{
 							text : 'Benefit Group',
@@ -150,7 +150,7 @@ Ext.define('CapsPay.view.adminview.setup.benefitgroup.BenefitGroup',
 							minWidth : 130,
 							hidden : true,
 							// flex : 1,
-							dataIndex : 'updateDatetime'
+							dataIndex : 'updateDateTime'
 						}, {
 							text : 'Update Count',
 							minWidth : 130,

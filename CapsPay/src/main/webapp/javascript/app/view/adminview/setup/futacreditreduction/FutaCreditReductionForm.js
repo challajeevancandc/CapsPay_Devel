@@ -26,10 +26,10 @@ Ext.define('CapsPay.view.adminview.setup.futacreditreduction.FutaCreditReduction
 	/* hidden field is used to save the form */
 	{
 		xtype : 'customtextfield',
-		fieldLabel : 'Idfuta Credit Reduction Billing',
+		fieldLabel : 'Futa Credit Reduction Billing Id',
 		hidden : true,
 		allowBlank : true,
-		name : 'id',
+		name : 'futaCreditReductionId',
 		anchor : '70%'
 	}, {
 		xtype : 'customtextfield',

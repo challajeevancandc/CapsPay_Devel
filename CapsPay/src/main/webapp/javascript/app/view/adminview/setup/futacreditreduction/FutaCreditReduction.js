@@ -44,11 +44,11 @@ Ext.define('CapsPay.view.adminview.setup.futacreditreduction.FutaCreditReduction
 							width : 40
 						},
 						{
-							text : 'Idfuta Credit Reduction Billing',
+							text : 'Futa Credit Reduction Billing Id',
 							hidden : true,
 							minWidth : 300,
 							//flex : 1,
-							dataIndex : 'id'
+							dataIndex : 'futaCreditReductionId'
 						},
 						{
 							text : 'State',

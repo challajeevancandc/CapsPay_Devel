@@ -8,11 +8,11 @@ Ext.define('CapsPay.model.setup.OverHeadType', {
 	extend : 'Ext.data.Model',
 	fields : [
 			{
-				name : 'id',
+				name : 'overheadTypeId',
 				type : 'int'
 			},
 			{
-				name : 'ideor',
+				name : 'eorId',
 				type : 'int'
 			},
 			{
@@ -39,17 +39,14 @@ Ext.define('CapsPay.model.setup.OverHeadType', {
 				name : 'updateDatetime',
 				type : 'date',
 				convert : function(v, record) {
-					return Ext.util.Format.date(new Date(
-							record.data.updateDatetime), Helper
-							.getDefaultDateTimeFormat());
+					return Ext.util.Format.date(new Date(record.data.updateDatetime), Helper.getDefaultDateTimeFormat());
 				}
 			},
 			{
 				name : 'overheadTypeDesc',
 				type : 'string',
 				convert : function(v, record) {
-					return record.get('overheadType') + ' - '
-							+ record.get('description')
+					return record.get('overheadType') + ' - ' + record.get('description');
 				}
 			} ]
 

@@ -8,7 +8,7 @@ Ext.define('CapsPay.model.setup.DeductionLimit', {
 	extend : 'Ext.data.Model',
 	fields : [
 			{
-				name : 'id',
+				name : 'deductionLimitId',
 				type : 'int'
 			},
 			{
@@ -16,7 +16,7 @@ Ext.define('CapsPay.model.setup.DeductionLimit', {
 				type : 'int'
 			},
 			{
-				name : 'class',
+				name : 'deductionClass',
 				type : 'int'
 			},
 			{
@@ -55,9 +55,7 @@ Ext.define('CapsPay.model.setup.DeductionLimit', {
 				name : 'updateDatetime',
 				type : 'date',
 				convert : function(v, record) {
-					return Ext.util.Format.date(new Date(
-							record.data.updateDatetime), Helper
-							.getDefaultDateTimeFormat());
+					return Ext.util.Format.date(new Date(record.data.updateDatetime), Helper.getDefaultDateTimeFormat());
 				}
 			} ]
 

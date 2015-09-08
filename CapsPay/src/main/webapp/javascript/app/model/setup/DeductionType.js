@@ -8,11 +8,12 @@ Ext.define('CapsPay.model.setup.DeductionType', {
 	extend : 'Ext.data.Model',
 	fields : [
 			{
-				name : 'id',
+				name : 'deductionTypeId',
 				type : 'int'
 			},
 			{
-				name : 'idDeductionClass'
+				name : 'deductionClassId',
+				type : 'string'
 			},
 			{
 				name : 'deductionClass',
@@ -31,19 +32,19 @@ Ext.define('CapsPay.model.setup.DeductionType', {
 				type : 'string'
 			},
 			{
-				name : 'capWorkPeriodAmt',
+				name : 'capWorkPeriodAmount',
 				type : 'float'
 			},
 			{
-				name : 'calcRate',
+				name : 'calculateRate',
 				type : 'float'
 			},
 			{
-				name : 'calcOn',
+				name : 'calculateOn',
 				type : 'string'
 			},
 			{
-				name : 'calcBy',
+				name : 'calculateBy',
 				type : 'string'
 			},
 			{
@@ -51,19 +52,19 @@ Ext.define('CapsPay.model.setup.DeductionType', {
 				type : 'string'
 			},
 			{
-				name : 'capLifetimeAmt',
+				name : 'capLifeTimeAmount',
 				type : 'float'
 			},
 			{
-				name : 'capYtdAmt',
+				name : 'capYtdAmount',
 				type : 'float'
 			},
 			{
-				name : 'capMonthAmt',
+				name : 'capMonthAmount',
 				type : 'float'
 			},
 			{
-				name : 'capCheckAmt',
+				name : 'capCheckAmount',
 				type : 'float'
 			},
 			{
@@ -83,7 +84,7 @@ Ext.define('CapsPay.model.setup.DeductionType', {
 				type : 'int'
 			},
 			{
-				name : 'isDGAEPension',
+				name : 'isDgaEmployeePension',
 				type : 'int'
 			},
 			{
@@ -106,9 +107,7 @@ Ext.define('CapsPay.model.setup.DeductionType', {
 				name : 'updateDatetime',
 				type : 'date',
 				convert : function(v, record) {
-					return Ext.util.Format.date(new Date(
-							record.data.updateDatetime), Helper
-							.getDefaultDateTimeFormat());
+					return Ext.util.Format.date(new Date(record.data.updateDatetime), Helper.getDefaultDateTimeFormat());
 				}
 			} ]
 

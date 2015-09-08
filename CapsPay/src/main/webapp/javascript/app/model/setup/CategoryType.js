@@ -8,15 +8,15 @@ Ext.define('CapsPay.model.setup.CategoryType', {
 	extend : 'Ext.data.Model',
 	fields : [
 			{
-				name : 'id',
+				name : 'categoryTypeId',
 				type : 'int'
 			},
 			{
-				name : 'ideor',
+				name : 'eorId',
 				type : 'int'
 			},
 			{
-				name : 'catType',
+				name : 'categoryType',
 				type : 'string'
 			},
 			{
@@ -36,20 +36,17 @@ Ext.define('CapsPay.model.setup.CategoryType', {
 				type : 'int'
 			},
 			{
-				name : 'updateDatetime',
+				name : 'updateDateTime',
 				type : 'date',
 				convert : function(v, record) {
-					return Ext.util.Format.date(new Date(
-							record.data.updateDatetime), Helper
-							.getDefaultDateTimeFormat());
+					return Ext.util.Format.date(new Date(record.data.updateDateTime), Helper.getDefaultDateTimeFormat());
 				}
 			},
 			{
-				name : 'catTypeDes',
+				name : 'categoryTypeDescription',
 				type : 'string',
 				convert : function(v, record) {
-					return record.get('catType') + ' - '
-							+ record.get('description')
+					return record.get('categoryType') + ' - ' + record.get('description');
 				}
 			} ]
 

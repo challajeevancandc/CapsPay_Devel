@@ -8,11 +8,11 @@ Ext.define('CapsPay.model.setup.PaymentType', {
 	extend : 'Ext.data.Model',
 	fields : [
 			{
-				name : 'id',
+				name : 'paymentTypeId',
 				type : 'int'
 			},
 			{
-				name : 'payType',
+				name : 'paymentType',
 				type : 'string'
 			},
 			{
@@ -32,19 +32,19 @@ Ext.define('CapsPay.model.setup.PaymentType', {
 				type : 'string'
 			},
 			{
-				name : 'expMask',
+				name : 'expenseMask',
 				type : 'string'
 			},
 			{
-				name : 'expMaskCorp',
+				name : 'expenseMaskCorp',
 				type : 'string'
 			},
 			{
-				name : 'revMask',
+				name : 'revenueMask',
 				type : 'string'
 			},
 			{
-				name : 'revMaskCorp',
+				name : 'revenueMaskCorp',
 				type : 'string'
 			},
 			{
@@ -143,9 +143,7 @@ Ext.define('CapsPay.model.setup.PaymentType', {
 				name : 'updateDatetime',
 				type : 'date',
 				convert : function(v, record) {
-					return Ext.util.Format.date(new Date(
-							record.data.updateDatetime), Helper
-							.getDefaultDateTimeFormat());
+					return Ext.util.Format.date(new Date(record.data.updateDatetime), Helper.getDefaultDateTimeFormat());
 				}
 			} ]
 

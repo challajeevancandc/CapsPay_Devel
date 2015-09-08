@@ -36,64 +36,55 @@ Ext.define('CapsPay.view.adminview.setup.deductionlimits.DeductionLimit',
 						// upon model data type
 						modelName : 'CapsPay.model.setup.DeductionLimit',
 						reference : 'deductionLimitGrid',
-//						titleText : 'Deduction Limits',
 						columns : [ {
 							xtype : 'rownumberer',
 							width : 40
 						}, {
-							text : 'IdDeduction Limit',
+							text : 'DeductionLimitId',
 							hidden : true,
-							minWidth : 100,
+							minWidth : 120,
 							flex : 1,
-							dataIndex : 'id'
+							dataIndex : 'deductionLimitId'
 						}, {
 							text : 'Symmetry Tax Id',
 							minWidth : 200,
 							hidden : true,
-							// flex : 1,
 							dataIndex : 'symmetryTaxId'
 						}, {
 							text : 'Class',
 							minWidth : 400,
 							flex : 1,
-							dataIndex : 'class'
+							dataIndex : 'deductionClass'
 						}, {
 							text : 'Year',
 							minWidth : 100,
-							// flex : 1,
 							dataIndex : 'year'
 						}, {
 							text : 'Ytd Limit',
 							minWidth : 200,
-							// flex : 1,
 							dataIndex : 'ytdLimit'
 						}, {
 							text : 'Min Age For Catch Up',
 							minWidth : 200,
-							// flex : 1,
 							dataIndex : 'minAgeForCatchUp'
 						}, {
 							text : 'Catch Up Limit',
 							minWidth : 200,
-							// flex : 1,
 							dataIndex : 'catchUpLimit'
 						}, {
 							text : 'Update User',
 							minWidth : 130,
 							hidden : true,
-							// flex : 1,
 							dataIndex : 'updateUser'
 						}, {
 							text : 'updateDateTime',
 							minWidth : 130,
 							hidden : true,
-							// flex : 1,
 							dataIndex : 'updateDatetime'
 						}, {
 							text : 'Update Count',
 							minWidth : 130,
 							hidden : true,
-							// flex : 1,
 							dataIndex : 'updateCount'
 						} ],
 						bind : {
