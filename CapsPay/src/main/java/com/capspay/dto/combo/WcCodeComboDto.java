@@ -6,16 +6,18 @@ public class WcCodeComboDto implements Serializable {
 
 	private static final long serialVersionUID = 4777671670258996237L;
 
-	private Long id;
+	private Long wcCodeId;
 	private String wcCode;
 	private String description;
 
-	public Long getId() {
-		return id;
+	
+
+	public Long getWcCodeId() {
+		return wcCodeId;
 	}
 
-	public void setId(Long id) {
-		this.id = id;
+	public void setWcCodeId(Long wcCodeId) {
+		this.wcCodeId = wcCodeId;
 	}
 
 	public String getWcCode() {

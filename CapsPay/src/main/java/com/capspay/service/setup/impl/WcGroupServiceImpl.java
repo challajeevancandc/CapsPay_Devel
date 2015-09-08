@@ -79,7 +79,7 @@ public class WcGroupServiceImpl implements WcGroupService {
 		List<WcGroupComboDto> wcGroupComboDtoList = new ArrayList<WcGroupComboDto>();
 		for (Object[] wcGroup : wcGroupList) {
 			WcGroupComboDto wcGroupComboDto = new WcGroupComboDto();
-			wcGroupComboDto.setId((Long) wcGroup[0]);
+			wcGroupComboDto.setWcGroupId((Long) wcGroup[0]);
 			wcGroupComboDto.setWcGroup((String) wcGroup[1]);
 			wcGroupComboDto.setDescription((String) wcGroup[2]);
 			wcGroupComboDto.setIsExcludeCorp((Integer) wcGroup[3]);

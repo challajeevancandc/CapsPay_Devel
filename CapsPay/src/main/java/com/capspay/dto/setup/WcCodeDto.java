@@ -7,7 +7,7 @@ public class WcCodeDto implements Serializable {
 
 	private static final long serialVersionUID = -3755974183564982769L;
 
-	private Long id;
+	private Long wcCodeId;
 	private String wcCode;
 	private String description;
 	private Integer deleted = 0;
@@ -16,12 +16,14 @@ public class WcCodeDto implements Serializable {
 	private Long updateUser;
 	private Boolean success = false;
 
-	public Long getId() {
-		return id;
+	
+
+	public Long getWcCodeId() {
+		return wcCodeId;
 	}
 
-	public void setId(Long id) {
-		this.id = id;
+	public void setWcCodeId(Long wcCodeId) {
+		this.wcCodeId = wcCodeId;
 	}
 
 	public String getWcCode() {

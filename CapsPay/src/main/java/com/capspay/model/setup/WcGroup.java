@@ -26,7 +26,7 @@ public class WcGroup implements Serializable {
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
 	@Column(name = "idwc_group")
-	private Long id;
+	private Long wcGroupId;
 
 	@Column(name = "wc_group")
 	private String wcGroup;
@@ -67,12 +67,14 @@ public class WcGroup implements Serializable {
 	@Column(name = "update_user")
 	private Long updateUser;
 
-	public Long getId() {
-		return id;
+	
+
+	public Long getWcGroupId() {
+		return wcGroupId;
 	}
 
-	public void setId(Long id) {
-		this.id = id;
+	public void setWcGroupId(Long wcGroupId) {
+		this.wcGroupId = wcGroupId;
 	}
 
 	public String getWcGroup() {

@@ -83,8 +83,8 @@ public class CategoryTypeServiceImpl implements CategoryTypeService {
 		List<CategoryTypeComboDto> categoryTypeComboDtoList = new ArrayList<CategoryTypeComboDto>();
 		for (Object[] categoryType : categoryTypeList) {
 			CategoryTypeComboDto categoryTypeComboDto = new CategoryTypeComboDto();
-			categoryTypeComboDto.setId((Long) categoryType[0]);
-			categoryTypeComboDto.setCatType((String) categoryType[1]);
+			categoryTypeComboDto.setCategoryTypeId((Long) categoryType[0]);
+			categoryTypeComboDto.setCategoryType((String) categoryType[1]);
 			categoryTypeComboDto.setDescription((String) categoryType[2]);
 			categoryTypeComboDtoList.add(categoryTypeComboDto);
 		}
