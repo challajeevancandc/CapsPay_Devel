@@ -41,11 +41,11 @@ Ext.define('CapsPay.view.adminview.setup.signatorymaintenance.SignatoryMaintenan
 			width : 40
 		}, {
 			text : 'Idsignatory',
-			dataIndex : 'idsignatory',
+			dataIndex : 'signatoryId',
 			hidden : true
 		}, {
 			text : 'Ideor',
-			dataIndex : 'ideor',
+			dataIndex : 'eorId',
 			hidden : true
 		}, {
 			text : 'Signatory Number',
