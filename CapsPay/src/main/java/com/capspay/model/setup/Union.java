@@ -8,25 +8,36 @@ import javax.persistence.Entity;
 import javax.persistence.GeneratedValue;
 import javax.persistence.GenerationType;
 import javax.persistence.Id;
+import javax.persistence.NamedQueries;
+import javax.persistence.NamedQuery;
 import javax.persistence.Table;
 
 /**
  * model for set up Union
  * 
- * @author svangara
+ * @author pdevi
  * 
  */
+@NamedQueries({
+	@NamedQuery(name = "Union.getUnionList", 
+				            query = "SELECT u FROM Union u WHERE u.deleted = 0  "),
+	@NamedQuery(name = "Union.getUnionComboList", 
+		                    query = "SELECT u.unionId,u.description FROM Union u WHERE u.deleted = 0 ORDER BY u.unionId ") 
+		
+})
 
 @Entity
 @Table(name = "ax_union_local")
 public class Union implements Serializable {
 
 	private static final long serialVersionUID = -1886606832187395987L;
+	public static final String GET_UNION_LIST = "Union.getUnionList";
+	public static final String GET_UNION_COMBO_LIST = "Union.getUnionComboList";
 
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
 	@Column(name = "idUnionLocal")
-	private Long id;
+	private Long unionLocalId;
 
 	@Column(name = "union_id")
 	private String unionId;
@@ -85,12 +96,12 @@ public class Union implements Serializable {
 	@Column(name = "update_user")
 	private Long updateUser;
 
-	public Long getId() {
-		return id;
+	public Long getUnionLocalId() {
+		return unionLocalId;
 	}
 
-	public void setId(Long id) {
-		this.id = id;
+	public void setUnionLocalId(Long unionLocalId) {
+		this.unionLocalId = unionLocalId;
 	}
 
 	public String getUnionId() {
