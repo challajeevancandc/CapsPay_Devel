@@ -37,7 +37,7 @@ public class PaymentType implements Serializable {
 	private Long paymentTypeId;
 
 	@Column(name = "pay_type")
-	private String payType;
+	private String paymentType;
 
 	@Column(name = "description")
 	private String description;
@@ -137,12 +137,12 @@ public class PaymentType implements Serializable {
 
 	
 
-	public String getPayType() {
-		return payType;
+	public String getPaymentType() {
+		return paymentType;
 	}
 
-	public void setPayType(String payType) {
-		this.payType = payType;
+	public void setPaymentType(String payType) {
+		this.paymentType = payType;
 	}
 
 	public String getDescription() {
