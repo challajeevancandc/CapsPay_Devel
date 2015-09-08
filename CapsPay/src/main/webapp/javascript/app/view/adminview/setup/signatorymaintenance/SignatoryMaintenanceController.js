@@ -23,19 +23,16 @@ Ext.define('CapsPay.view.adminview.setup.signatorymaintenance.SignatoryMaintenan
 	},
 	//overriding save functionality
 	onSaveBtnClick : function(btn) {
-		this.currentForm = this.lookupReference(this.getView().formReference);
+		this.currentForm = this.lookupReference('signatoryMaintenanceForm');
 		var eorCmb = Ext.ComponentQuery.query('#cmbHeaderEorListId')[0];
 		var formFieldValues = this.currentForm.getValues();
-		formFieldValues.ideor = eorCmb.getValue();
+		formFieldValues.eorId = eorCmb.getValue();
 		//Mixin - function to save the form
 		if(this.currentForm.isValid() && Validation.isValidZipCode(this.lookupReference('txtCountry'),this.lookupReference('txtState'),this.lookupReference('txtZip'))){
-//		if(this.currentForm.isValid() && this.isValidZipCode(this.lookupReference('txtCountry'),this.lookupReference('txtZip'))){
-		if (formFieldValues.id != null && formFieldValues.id != '') { // update the record
-			this.saveFormDetails(this.lookupReference(this.getView().gridReference),
-					this.currentForm, formFieldValues, true);
+		if (formFieldValues.signatoryId != null && formFieldValues.signatoryId != '') { // update the record
+			this.saveFormDetails(this.lookupReference('signatoryMaintenanceGrid'), this.currentForm, formFieldValues, true);
 		} else { // new record saving
-			this.saveFormDetails(this.lookupReference(this.getView().gridReference),
-					this.currentForm, formFieldValues, false);
+			this.saveFormDetails(this.lookupReference('signatoryMaintenanceGrid'), this.currentForm, formFieldValues, false);
 		}
 		}
 	}
