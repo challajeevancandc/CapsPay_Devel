@@ -26,7 +26,7 @@ public class CategoryTypeDaoImpl implements CategoryTypeDao {
 
 	@Override
 	@SuppressWarnings("unchecked")
-	public List<CategoryType> getCategoryTypeList(Long ideor) {
+	public List<CategoryType> getCategoryTypeList(Long eorId) {
 		logger.info("CategoryTypeDaoImpl -> getCategoryTypeList");
 		return (List<CategoryType>) entityManager
 				.createNamedQuery(CategoryType.GET_CATEGORY_TYPE_LIST);
@@ -69,7 +69,7 @@ public class CategoryTypeDaoImpl implements CategoryTypeDao {
 
 	@Override
 	@SuppressWarnings("unchecked")
-	public List<Object[]> getCategoryTypeComboList(Long ideor,
+	public List<Object[]> getCategoryTypeComboList(Long eorId,
 			String filterParam) {
 		ArrayList<Object[]> categoryTypeArray = new ArrayList<Object[]>();
 		logger.info("CategoryTypeDaoImpl -> getCategoryTypeComboList");

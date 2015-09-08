@@ -15,27 +15,34 @@ import javax.persistence.Table;
 /**
  * model for set up Cost Group
  * 
- * @author pdevi
+ * @author apuppala
  * 
  */
-
 @NamedQueries({
-	@NamedQuery(name = "CostGroup.getCostGroupList", query = "SELECT costGrp FROM CostGroup costGrp WHERE costGrp.deleted = 0  "),
-	@NamedQuery(name = "CostGroup.getCostGroupComboList", query = "SELECT id,costGroup FROM CostGroup costGrp WHERE costGrp.deleted = 0 AND ideor = 1 ORDER BY costGroup ") })
+	@NamedQuery(name = "CostGroup.getCostGroupList",
+									query = "SELECT c FROM CostGroup c WHERE c.deleted = 0  "),
+	@NamedQuery(name = "CostGroup.getCostGroupComboList", 
+									query = "SELECT c.costGroupid,c.costGroup FROM CostGroup c WHERE c.deleted = 0 AND c.eorId = 1 ORDER BY c.costGroup ") 
+})
+
+
 @Entity
 @Table(name = "cc_cost_group")
 public class CostGroup implements Serializable {
 
 	private static final long serialVersionUID = 271664276512419297L;
+	
 	public static final String GET_COST_GROUP_LIST = "CostGroup.getCostGroupList";
 	public static final String GET_COST_GROUP_COMBO_LIST = "CostGroup.getCostGroupComboList";
+	
+	
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
 	@Column(name = "idcost_group")
-	private Long id;
+	private Long costGroupid;
 
 	@Column(name = "idEor")
-	private Long ideor;
+	private Long eorId;
 
 	@Column(name = "cost_group")
 	private String costGroup;
@@ -58,20 +65,22 @@ public class CostGroup implements Serializable {
 	@Column(name = "update_user")
 	private Long updateUser;
 
-	public Long getId() {
-		return id;
+	
+
+	public Long getCostGroupid() {
+		return costGroupid;
 	}
 
-	public void setId(Long id) {
-		this.id = id;
+	public void setCostGroupid(Long costGroupid) {
+		this.costGroupid = costGroupid;
 	}
 
-	public Long getIdeor() {
-		return ideor;
+	public Long getEorId() {
+		return eorId;
 	}
 
-	public void setIdeor(Long ideor) {
-		this.ideor = ideor;
+	public void setEorId(Long eorId) {
+		this.eorId = eorId;
 	}
 
 	public String getCostGroup() {
