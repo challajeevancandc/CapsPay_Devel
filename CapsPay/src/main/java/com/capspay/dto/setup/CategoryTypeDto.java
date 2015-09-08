@@ -7,39 +7,57 @@ public class CategoryTypeDto implements Serializable {
 
 	private static final long serialVersionUID = 882420048353132419L;
 
-	private Long id;
-	private Long ideor;
-	private String catType;
+	private Long categoryTypeId;
+	private Long eorId;
+	private String categoryType;
 	private String description;
 	private Integer deleted = 0;
 	private Integer updateCount = 0;
-	private Date updateDatetime;
+	private Date updateDateTime;
 	private Long updateUser;
-	private String catTypeDes;
+	private String categoryTypeDescription;
 	private Boolean success = false;
 
-	public Long getId() {
-		return id;
+	
+
+	public Long getCategoryTypeId() {
+		return categoryTypeId;
 	}
 
-	public void setId(Long id) {
-		this.id = id;
+	public void setCategoryTypeId(Long categoryTypeId) {
+		this.categoryTypeId = categoryTypeId;
 	}
 
-	public Long getIdeor() {
-		return ideor;
+	public Long getEorId() {
+		return eorId;
 	}
 
-	public void setIdeor(Long ideor) {
-		this.ideor = ideor;
+	public void setEorId(Long eorId) {
+		this.eorId = eorId;
 	}
 
-	public String getCatType() {
-		return catType;
+	public String getCategoryType() {
+		return categoryType;
 	}
 
-	public void setCatType(String catType) {
-		this.catType = catType;
+	public void setCategoryType(String categoryType) {
+		this.categoryType = categoryType;
+	}
+
+	public Date getUpdateDateTime() {
+		return updateDateTime;
+	}
+
+	public void setUpdateDateTime(Date updateDateTime) {
+		this.updateDateTime = updateDateTime;
+	}
+
+	public String getCategoryTypeDescription() {
+		return categoryTypeDescription;
+	}
+
+	public void setCategoryTypeDescription(String categoryTypeDescription) {
+		this.categoryTypeDescription = categoryTypeDescription;
 	}
 
 	public String getDescription() {
@@ -66,28 +84,12 @@ public class CategoryTypeDto implements Serializable {
 		this.updateCount = updateCount;
 	}
 
-	public Date getUpdateDatetime() {
-		return updateDatetime;
-	}
-
-	public void setUpdateDatetime(Date updateDatetime) {
-		this.updateDatetime = updateDatetime;
-	}
-
 	public Long getUpdateUser() {
 		return updateUser;
 	}
 
 	public void setUpdateUser(Long updateUser) {
 		this.updateUser = updateUser;
-	}
-
-	public String getCatTypeDes() {
-		return catTypeDes;
-	}
-
-	public void setCatTypeDes(String catTypeDes) {
-		this.catTypeDes = catTypeDes;
 	}
 
 	public Boolean getSuccess() {

@@ -15,12 +15,14 @@ import javax.persistence.Table;
 /**
  * model for set up CategoryType
  * 
- * @author pdevi
+ * @author apuppala
  * 
  */
 @NamedQueries({
-		@NamedQuery(name = "CategoryType.getCategoryTypeList", query = "SELECT cateType FROM CategoryType cateType WHERE cateType.deleted = 0  "),
-		@NamedQuery(name = "CategoryType.getCategoryTypeComboList", query = "SELECT id,catType FROM CategoryType cateType WHERE cateType.deleted = 0 AND ideor = 1 ORDER BY catType ") })
+		@NamedQuery(name = "CategoryType.getCategoryTypeList",
+				query = "SELECT c FROM CategoryType c WHERE c.deleted = 0  "),
+		@NamedQuery(name = "CategoryType.getCategoryTypeComboList", 
+					query = "SELECT c.categoryTypeId,c.categoryType FROM CategoryType c WHERE c.deleted = 0 AND c.eorId = 1 ORDER BY c.categoryType ") })
 @Entity
 @Table(name = "cc_cat_type")
 public class CategoryType implements Serializable {
@@ -32,13 +34,13 @@ public class CategoryType implements Serializable {
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
 	@Column(name = "idcat_type")
-	private Long id;
+	private Long categoryTypeId;
 
 	@Column(name = "idEor")
-	private Long ideor;
+	private Long eorId;
 
 	@Column(name = "cat_type")
-	private String catType;
+	private String categoryType;
 
 	@Column(name = "description")
 	private String description;
@@ -50,33 +52,48 @@ public class CategoryType implements Serializable {
 	private Integer updateCount = 0;
 
 	@Column(name = "update_datetime")
-	private Date updateDatetime = new Date();
+	private Date updateDateTime = new Date();
 
 	@Column(name = "update_user")
 	private Long updateUser;
 
-	public Long getId() {
-		return id;
+	
+	
+	public Long getCategoryTypeId() {
+		return categoryTypeId;
 	}
 
-	public void setId(Long id) {
-		this.id = id;
+	public void setCategoryTypeId(Long categoryTypeId) {
+		this.categoryTypeId = categoryTypeId;
 	}
 
-	public Long getIdeor() {
-		return ideor;
+	public Long getEorId() {
+		return eorId;
 	}
 
-	public void setIdeor(Long ideor) {
-		this.ideor = ideor;
+	public void setEorId(Long eorId) {
+		this.eorId = eorId;
 	}
 
-	public String getCatType() {
-		return catType;
+	public String getCategoryType() {
+		return categoryType;
 	}
 
-	public void setCatType(String catType) {
-		this.catType = catType;
+	public void setCategoryType(String categoryType) {
+		this.categoryType = categoryType;
+	}
+
+	public Date getUpdateDateTime() {
+		return updateDateTime;
+	}
+	
+	public void setUpdateDateTime(Date updateDateTime) {
+		Date today = new Date();
+		if (updateDateTime == null) {
+			this.updateDateTime = today;
+		}else{
+			this.updateDateTime = updateDateTime;
+		}
 	}
 
 	public String getDescription() {
@@ -111,11 +128,7 @@ public class CategoryType implements Serializable {
 		}
 	}
 
-	public Date getUpdateDatetime() {
-		return updateDatetime;
-	}
-
-	public void setUpdateDatetime(Date updateDatetime) {
+	/*public void setUpdateDatetime(Date updateDatetime) {
 		Date today = new Date();
 		if (updateDatetime == null) {
 			this.updateDatetime = today;
@@ -123,7 +136,7 @@ public class CategoryType implements Serializable {
 			this.updateDatetime = updateDatetime;
 		}
 	}
-
+*/
 	public Long getUpdateUser() {
 		return updateUser;
 	}
