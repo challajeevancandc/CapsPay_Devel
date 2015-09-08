@@ -33,7 +33,10 @@ Ext.define('CapsPay.view.mainview.inquiry.payrollhistory.PayrollHistory',
 								defaults : {
 									width : '100%'
 								},
-								bodyPadding : 10,
+								fieldDefaults : {
+									labelSeparator : ''
+								},
+								bodyPadding : 5,
 								// flex : 1,
 								split : true,
 								items : [
