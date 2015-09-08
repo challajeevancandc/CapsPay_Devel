@@ -5,35 +5,44 @@ import java.util.Date;
 
 public class CostGroupDto implements Serializable {
 
+
 	private static final long serialVersionUID = 4308930145953730965L;
 
-	private Long id;
-	private Long ideor;
+	private Long costGroupid;
+	private Long eorId;
 	private String costGroup;
 	private String description;
-	private String acctType;
+	private String accountType;
 	private Integer deleted = 0;
 	private Integer updateCount = 0;
 	private Date updateDatetime;
 	private Long updateUser;
 	private Boolean success = false;
 
-	public Long getId() {
-		return id;
+	public Long getCostGroupid() {
+		return costGroupid;
 	}
 
-	public void setId(Long id) {
-		this.id = id;
+	public void setCostGroupid(Long costGroupid) {
+		this.costGroupid = costGroupid;
 	}
 
-	public Long getIdeor() {
-		return ideor;
+	public Long getEorId() {
+		return eorId;
 	}
 
-	public void setIdeor(Long ideor) {
-		this.ideor = ideor;
+	public void setEorId(Long eorId) {
+		this.eorId = eorId;
 	}
 
+	public String getAccountType() {
+		return accountType;
+	}
+
+	public void setAccountType(String accountType) {
+		this.accountType = accountType;
+	}
+	
 	public String getCostGroup() {
 		return costGroup;
 	}
@@ -48,14 +57,6 @@ public class CostGroupDto implements Serializable {
 
 	public void setDescription(String description) {
 		this.description = description;
-	}
-
-	public String getAcctType() {
-		return acctType;
-	}
-
-	public void setAcctType(String acctType) {
-		this.acctType = acctType;
 	}
 
 	public Integer getDeleted() {
