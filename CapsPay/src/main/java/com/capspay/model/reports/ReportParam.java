@@ -29,19 +29,19 @@ public class ReportParam implements Serializable {
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
 	@Column(name = "idreport_param")
-	private Long idReportParam;
+	private Long reportParameterId;
 
 	@Column(name = "idreport")
-	private Long idReport;
+	private Long reportId;
 
 	@Column(name = "idParam")
-	private Long idParam;
+	private Long parameterId;
 
 	@Column(name = "display_order")
 	private Integer displayOrder;
 
 	@Column(name = "param_prompt")
-	private String paramPrompt;
+	private String parameterPrompt;
 
 	@Column(name = "source_sql")
 	private String sourceSql;
@@ -63,12 +63,28 @@ public class ReportParam implements Serializable {
 	@JoinColumn(name = "idreport", referencedColumnName = "idreport", insertable = false, updatable = false)
 	private Report report;
 
-	public Long getIdParam() {
-		return idParam;
+	public Long getReportParameterId() {
+		return reportParameterId;
 	}
 
-	public void setIdParam(Long idParam) {
-		this.idParam = idParam;
+	public void setReportParameterId(Long reportParameterId) {
+		this.reportParameterId = reportParameterId;
+	}
+
+	public Long getReportId() {
+		return reportId;
+	}
+
+	public void setReportId(Long reportId) {
+		this.reportId = reportId;
+	}
+
+	public Long getParameterId() {
+		return parameterId;
+	}
+
+	public void setParameterId(Long parameterId) {
+		this.parameterId = parameterId;
 	}
 
 	public Integer getDisplayOrder() {
@@ -79,12 +95,12 @@ public class ReportParam implements Serializable {
 		this.displayOrder = displayOrder;
 	}
 
-	public String getParamPrompt() {
-		return paramPrompt;
+	public String getParameterPrompt() {
+		return parameterPrompt;
 	}
 
-	public void setParamPrompt(String paramPrompt) {
-		this.paramPrompt = paramPrompt;
+	public void setParameterPrompt(String parameterPrompt) {
+		this.parameterPrompt = parameterPrompt;
 	}
 
 	public String getSourceSql() {
@@ -109,22 +125,6 @@ public class ReportParam implements Serializable {
 
 	public void setDefaultSql(String defaultSql) {
 		this.defaultSql = defaultSql;
-	}
-
-	public Long getIdReportParam() {
-		return idReportParam;
-	}
-
-	public void setIdReportParam(Long idReportParam) {
-		this.idReportParam = idReportParam;
-	}
-
-	public Long getIdReport() {
-		return idReport;
-	}
-
-	public void setIdReport(Long idReport) {
-		this.idReport = idReport;
 	}
 
 	public Integer getDeleted() {

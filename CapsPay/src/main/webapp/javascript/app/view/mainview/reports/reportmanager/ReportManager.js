@@ -96,7 +96,7 @@ Ext.define('CapsPay.view.mainview.reports.reportmanager.ReportManager', {
 			bind : {
 				store : '{reportTypesComboList}'
 			},
-			name : 'reportTypes'
+			name : 'reportSubmitType'
 		}, {
 			xtype : 'combo',
 			selectOnFocus : true,
@@ -115,7 +115,7 @@ Ext.define('CapsPay.view.mainview.reports.reportmanager.ReportManager', {
 			bind : {
 				store : '{programTypesComboList}'
 			},
-			name : 'programTypes'
+			name : 'isCrystal'
 		},
 		{
 			xtype : 'fieldcontainer',
@@ -140,17 +140,17 @@ Ext.define('CapsPay.view.mainview.reports.reportmanager.ReportManager', {
 			minWidth : 40
 		}, {
 			text : 'IdReportAudit',
-			dataIndex : 'id',
+			dataIndex : 'reportManagerId',
 			minWidth : 100,
 			hidden : true
 		}, {
 			text : 'Report Name',
-			dataIndex : 'idReportName',
+			dataIndex : 'reportName',
 			minWidth : 200,
 			flex : 1
 		}, {
 			text : 'Type',
-			dataIndex : 'fileExt',
+			dataIndex : 'fileExtension',
 			minWidth : 100
 		}, {
 			text : 'Date',
@@ -170,7 +170,7 @@ Ext.define('CapsPay.view.mainview.reports.reportmanager.ReportManager', {
 			minWidth : 100
 		}, {
 			text : 'Parameters',
-			dataIndex : 'params',
+			dataIndex : 'parameters',
 			renderer: function(value,metaTd){
 				return "<span onmouseover='javascript:showParams(this);' onmouseout='javascript:hideParams(this)'>"+value+"</span>";
 			},

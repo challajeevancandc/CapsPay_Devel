@@ -45,7 +45,8 @@ Ext.define('CapsPay.view.mainview.reports.submitreports.SubmitReport',
 					reference : 'cmbReportList',
 					listeners:{
 						select : 'onReportComboSelect'
-					}
+					},
+					name : 'reportId'
 				},
 				{
 					xtype : 'fieldset',

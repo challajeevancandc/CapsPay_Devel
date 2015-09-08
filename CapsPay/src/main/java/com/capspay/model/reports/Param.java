@@ -25,16 +25,16 @@ public class Param implements Serializable {
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
 	@Column(name = "idparam")
-	private Long idParam;
+	private Long parameterId;
 
 	@Column(name = "param_name")
-	private String paramName;
+	private String parameterName;
 
 	@Column(name = "param_type")
-	private String paramType;
+	private String parameterType;
 
 	@Column(name = "param_prompt")
-	private String paramPrompt;
+	private String parameterPrompt;
 
 	@Column(name = "source_sql")
 	private String sourceSql;
@@ -52,10 +52,10 @@ public class Param implements Serializable {
 	private String filter;
 
 	@Column(name = "param_dependent")
-	private String dependency;
+	private String parameterDependency;
 
 	@Column(name = "is_fixed_dependent")
-	private Integer isFixed;
+	private Integer isFixedDependent;
 
 	@Column(name = "ignore_if_empty")
 	private Integer ignoreIfEmpty;
@@ -66,28 +66,36 @@ public class Param implements Serializable {
 	@Column(name = "deleted")
 	private Integer deleted;
 
-	public String getParamName() {
-		return paramName;
+	public Long getParameterId() {
+		return parameterId;
 	}
 
-	public void setParamName(String paramName) {
-		this.paramName = paramName;
+	public void setParameterId(Long parameterId) {
+		this.parameterId = parameterId;
 	}
 
-	public String getParamType() {
-		return paramType;
+	public String getParameterName() {
+		return parameterName;
 	}
 
-	public void setParamType(String paramType) {
-		this.paramType = paramType;
+	public void setParameterName(String parameterName) {
+		this.parameterName = parameterName;
 	}
 
-	public String getParamPrompt() {
-		return paramPrompt;
+	public String getParameterType() {
+		return parameterType;
 	}
 
-	public void setParamPrompt(String paramPrompt) {
-		this.paramPrompt = paramPrompt;
+	public void setParameterType(String parameterType) {
+		this.parameterType = parameterType;
+	}
+
+	public String getParameterPrompt() {
+		return parameterPrompt;
+	}
+
+	public void setParameterPrompt(String parameterPrompt) {
+		this.parameterPrompt = parameterPrompt;
 	}
 
 	public String getSourceSql() {
@@ -130,20 +138,20 @@ public class Param implements Serializable {
 		this.filter = filter;
 	}
 
-	public String getDependency() {
-		return dependency;
+	public String getParameterDependency() {
+		return parameterDependency;
 	}
 
-	public void setDependency(String dependency) {
-		this.dependency = dependency;
+	public void setParameterDependency(String parameterDependency) {
+		this.parameterDependency = parameterDependency;
 	}
 
-	public Integer getIsFixed() {
-		return isFixed;
+	public Integer getIsFixedDependent() {
+		return isFixedDependent;
 	}
 
-	public void setIsFixed(Integer isFixed) {
-		this.isFixed = isFixed;
+	public void setIsFixedDependent(Integer isFixedDependent) {
+		this.isFixedDependent = isFixedDependent;
 	}
 
 	public Integer getIgnoreIfEmpty() {
@@ -160,14 +168,6 @@ public class Param implements Serializable {
 
 	public void setDefaultSql(String defaultSql) {
 		this.defaultSql = defaultSql;
-	}
-
-	public Long getIdParam() {
-		return idParam;
-	}
-
-	public void setIdParam(Long idParam) {
-		this.idParam = idParam;
 	}
 
 	public Integer getDeleted() {

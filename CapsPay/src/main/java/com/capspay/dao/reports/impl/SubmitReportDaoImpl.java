@@ -1,12 +1,13 @@
 package com.capspay.dao.reports.impl;
 
+import java.util.ArrayList;
 import java.util.List;
 
-import org.hibernate.Query;
-import org.hibernate.SessionFactory;
+import javax.persistence.EntityManager;
+import javax.persistence.PersistenceContext;
+
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Repository;
 
 import com.capspay.dao.reports.SubmitReportDao;
@@ -19,8 +20,8 @@ public class SubmitReportDaoImpl implements SubmitReportDao {
 	public static final Logger logger = LoggerFactory
 			.getLogger(SubmitReportDaoImpl.class);
 
-	@Autowired
-	SessionFactory sessionFactory;
+	@PersistenceContext
+	private EntityManager entityManager;
 
 	/**
 	 * Get report list combo for submit reports page
@@ -32,8 +33,14 @@ public class SubmitReportDaoImpl implements SubmitReportDao {
 	@Override
 	public List<Report> getSubmitReportComboList() {
 		logger.info("SubmitReportDaoImpl -> getSubmitReportComboList");
-		
-		Query query = this.sessionFactory
+		List<Report> reportComboList = new ArrayList<Report>();
+		try {
+			return (List<Report>) entityManager.createNamedQuery(Report.GET_REPORT_COMBO_LIST_BY_REPORTS);
+		} catch (Exception e) {
+			e.printStackTrace();
+		}
+		return reportComboList;
+		/*Query query = this.sessionFactory
 				.getCurrentSession()
 				.createQuery(
 						"select t1.id,t1.reportCode,t1.reportName,t1.isUserCol,t1.isKodakReport,t1.exportDir,"
@@ -43,15 +50,17 @@ public class SubmitReportDaoImpl implements SubmitReportDao {
 								+ "left join t1.user t2 "
 								+ "where t1.deleted = 0 "
 								+ "  order by t1.reportName ");
-		return (List<Report>) query.list();
+		return (List<Report>) query.list();*/
+		
 	}
 	
 	@SuppressWarnings("unchecked")
 	@Override
 	public List<Object[]> getSubmitReportComboList1() {
-		logger.info("SubmitReportDaoImpl -> getSubmitReportComboList");
 		
-		Query query = this.sessionFactory
+		
+		/*logger.info("SubmitReportDaoImpl -> getSubmitReportComboList");
+		  Query query = this.sessionFactory
 				.getCurrentSession()
 				.createQuery(
 						"select t1.id,t1.reportCode,t1.reportName,t1.isUserCol,t1.isKodakReport,t1.exportDir,"
@@ -61,7 +70,9 @@ public class SubmitReportDaoImpl implements SubmitReportDao {
 								+ "left join t1.user t2 "
 								+ "where t1.deleted = 0 "
 								+ "  order by t1.reportName ");
-		return (List<Object[]>) query.list();
+		return (List<Object[]>) query.list();*/
+		
+		return null;
 	}
 	
 	/**
@@ -73,7 +84,7 @@ public class SubmitReportDaoImpl implements SubmitReportDao {
 	@SuppressWarnings("unchecked")
 	@Override
 	public List<ReportParam> getSubmitReportParams(String reportCode) {
-		logger.info("SubmitReportDaoImpl -> getSubmitReportParams");
+		/*logger.info("SubmitReportDaoImpl -> getSubmitReportParams");
 		Query query = this.sessionFactory
 				.getCurrentSession()
 				.createQuery(
@@ -86,14 +97,15 @@ public class SubmitReportDaoImpl implements SubmitReportDao {
 								+ "  order by rpt.reportCode,t1.displayOrder ");
 
 		query.setParameter("reportCode", reportCode);
-		return query.list();
-
+		return query.list();*/
+		
+		return null;
 	}
 	
 	@SuppressWarnings("unchecked")
 	@Override
 	public List<Object[]> getSubmitReportParams1(String reportCode) {
-		logger.info("SubmitReportDaoImpl -> getSubmitReportParams");
+		/*logger.info("SubmitReportDaoImpl -> getSubmitReportParams");
 		Query query = this.sessionFactory
 				.getCurrentSession()
 				.createQuery(
@@ -106,13 +118,14 @@ public class SubmitReportDaoImpl implements SubmitReportDao {
 								+ "  order by rpt.reportCode,t1.displayOrder ");
 		//+ "inner join t1.report rpt with rpt.deleted = 0  where rpt.reportCode = :reportCode and t1.deleted = 0 "
 		//query.setParameter("reportCode", reportCode);
-		return query.list();
+		return query.list();*/
 
+		return null;
 	}
 
 	
-	public void setSessionFactory(SessionFactory sessionFactory) {
-		this.sessionFactory = sessionFactory;
+	public void setEntityManager(EntityManager entityManager) {
+		this.entityManager = entityManager;
 	}
 
 }

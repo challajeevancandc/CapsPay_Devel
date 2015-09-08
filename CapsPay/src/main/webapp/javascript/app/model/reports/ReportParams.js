@@ -7,36 +7,52 @@
 Ext.define('CapsPay.model.reports.ReportParams', {
 	extend : 'Ext.data.Model',
 	fields : [ {
-		name : 'reportName'
+		name : 'reportName',
+		type : 'string'
 	}, {
-		name : 'reportCode'
+		name : 'reportCode',
+		type : 'string'
 	}, {
-		name : 'idParam'
+		name : 'parameterId',
+		type : 'int'
 	}, {
-		name : 'displayOrder'
+		name : 'displayOrder',
+		type : 'int'
 	}, {
-		name : 'paramName'
+		name : 'parameterName',
+		type : 'string'
 	}, {
-		name : 'paramType'
+		name : 'parameterType',
+		type : 'string'
 	}, {
-		name : 'paramPrompt'
+		name : 'parameterPrompt',
+		type : 'string'
 	}, {
-		name : 'sourceSql'
+		name : 'sourceSql',
+		type : 'string'
 	}, {
-		name : 'sourceTable'
+		name : 'sourceTable',
+		type : 'string'
 	}, {
-		name : 'sourceDisplayValue'
+		name : 'sourceDisplayValue',
+		type : 'string'
 	}, {
-		name : 'sourceReportValue'
+		name : 'sourceReportValue',
+		type : 'string'
 	}, {
-		name : 'filter'
+		name : 'filter',
+		type : 'string'
 	}, {
-		name : 'dependency'
+		name : 'parameterDependency',
+		type : 'string'
 	}, {
-		name : 'isFixed'
+		name : 'isFixedDependent',
+		type : 'int'
 	}, {
-		name : 'ignoreIfEmpty'
+		name : 'ignoreIfEmpty',
+		type : 'int'
 	}, {
-		name : 'defaultSql'
+		name : 'defaultSql',
+		type : 'string'
 	} ]
 });
