@@ -33,7 +33,7 @@ Ext.define('CapsPay.view.adminview.reports.reportgroupdetail.ReportGroupDetailCo
 				formFieldValues.reportGroupId = this.lookupReference('gridReportGroupCmb').getValue();
 				formFieldValues.updateUser = 8818;
 				//Mixin - function to save the form
-				if (formFieldValues.id != null && formFieldValues.id != '') { // update the record
+				if (formFieldValues.reportGroupDetailId != null && formFieldValues.reportGroupDetailId != '') { // update the record
 					this.saveFormDetails(this.lookupReference('reportGroupDetailGrid'),
 							this.currentForm, formFieldValues, true);
 				} else { // new record saving

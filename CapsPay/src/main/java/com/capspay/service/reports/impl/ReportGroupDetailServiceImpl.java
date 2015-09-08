@@ -76,7 +76,7 @@ public class ReportGroupDetailServiceImpl implements ReportGroupDetailService {
 		List<ReportGroupDetailDto> reportGroupDetailDtoList = new ArrayList<ReportGroupDetailDto>();
 		for (Object[] reportGroupDetail : reportGroupDetailList) {
 			ReportGroupDetailDto reportGroupDetailDto = new ReportGroupDetailDto();
-			reportGroupDetailDto.setId((Long) reportGroupDetail[0]);
+			reportGroupDetailDto.setReportGroupDetailId((Long) reportGroupDetail[0]);
 			reportGroupDetailDto.setReportGroupId((Long) reportGroupDetail[1]);
 			reportGroupDetailDto.setReportId((Long) reportGroupDetail[2]);
 			reportGroupDetailDto.setReportCode((String) reportGroupDetail[3]);
@@ -116,7 +116,7 @@ public class ReportGroupDetailServiceImpl implements ReportGroupDetailService {
 		Object[] reportGroupDetailObj = this.reportGroupDetailDao
 				.saveOrUpdateReportInReportGroup(reportGroupDetail);
 		if(reportGroupDetailObj != null){
-			reportGroupDetailDto.setId((Long) reportGroupDetailObj[0]);
+			reportGroupDetailDto.setReportGroupDetailId((Long) reportGroupDetailObj[0]);
 			reportGroupDetailDto.setReportGroupId((Long) reportGroupDetailObj[1]);
 			reportGroupDetailDto.setReportId((Long) reportGroupDetailObj[2]);
 			reportGroupDetailDto.setReportCode((String) reportGroupDetailObj[3]);

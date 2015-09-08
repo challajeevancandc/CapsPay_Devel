@@ -7,7 +7,7 @@ public class ReportGroupDetailDto implements Serializable {
 
 	private static final long serialVersionUID = 3999124220098002190L;
 
-	private Long id;
+	private Long reportGroupDetailId;
 
 	private Long reportGroupId;
 
@@ -71,12 +71,12 @@ public class ReportGroupDetailDto implements Serializable {
 		this.userId = userId;
 	}
 
-	public Long getId() {
-		return id;
+	public Long getReportGroupDetailId() {
+		return reportGroupDetailId;
 	}
 
-	public void setId(Long id) {
-		this.id = id;
+	public void setReportGroupDetailId(Long reportGroupDetailId) {
+		this.reportGroupDetailId = reportGroupDetailId;
 	}
 
 	public Long getReportGroupId() {
