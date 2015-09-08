@@ -35,8 +35,8 @@ Ext.define('CapsPay.view.adminview.setup.offices.Office', {
 			xtype : 'rownumberer',
 			width : 40
 		}, {
-			text : 'IdOffice',
-			dataIndex : 'id',
+			text : 'Office Id',
+			dataIndex : 'officeId',
 			hidden : true
 		}, {
 			text : 'UpdateCount',
@@ -51,11 +51,11 @@ Ext.define('CapsPay.view.adminview.setup.offices.Office', {
 			flex : 1
 		}, {
 			text : 'Line 1',
-			dataIndex : 'line1',
+			dataIndex : 'addressLine1',
 			hidden : true
 		}, {
 			text : 'Line 2',
-			dataIndex : 'line2',
+			dataIndex : 'addressLine2',
 			flex : 1
 		}, {
 			text : 'Check Memo',
