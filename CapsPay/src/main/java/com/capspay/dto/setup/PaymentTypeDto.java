@@ -9,7 +9,7 @@ public class PaymentTypeDto implements Serializable {
 
 	private Long paymentTypeId;
 	
-	private String payType;
+	private String paymentType;
 	
 	private String description;
 
@@ -87,12 +87,12 @@ public class PaymentTypeDto implements Serializable {
 		this.paymentTypeId = paymentTypeId;
 	}
 
-	public String getPayType() {
-		return payType;
+	public String getPaymentType() {
+		return paymentType;
 	}
 
-	public void setPayType(String payType) {
-		this.payType = payType;
+	public void setPaymentType(String payType) {
+		this.paymentType = payType;
 	}
 
 	public String getDescription() {
