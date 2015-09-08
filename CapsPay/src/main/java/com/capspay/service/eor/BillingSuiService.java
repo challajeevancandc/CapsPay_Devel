@@ -6,10 +6,10 @@ import com.capspay.dto.eor.BillingSuiDto;
 
 public interface BillingSuiService {
 
-	List<BillingSuiDto> getBillingSuiList(Long ideor, Integer year);
+	List<BillingSuiDto> getBillingSuiList(Long eorId, Integer year);
 
 	BillingSuiDto saveOrUpdateBillingSui(BillingSuiDto billingSuiDto);
 
-	List<BillingSuiDto> getYearBillingSuiComboList(Long ideor,
+	List<BillingSuiDto> getYearBillingSuiComboList(Long eorId,
 			String filterParam);
 }
