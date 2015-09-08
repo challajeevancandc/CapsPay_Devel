@@ -5,10 +5,7 @@ import java.util.List;
 import com.capspay.model.setup.WcGroup;
 
 public interface WcGroupDao {
-
 	List<WcGroup> getWcGroupList();
-
 	WcGroup saveOrUpdateWcGroup(WcGroup wcGroup);
-	
-	List<Object[]> getWcGroupComboList(String filterParam);
+	List<WcGroup> getWcGroupComboList(String filterParam);
 }

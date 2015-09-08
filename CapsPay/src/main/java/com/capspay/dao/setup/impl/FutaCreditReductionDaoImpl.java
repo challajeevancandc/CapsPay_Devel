@@ -30,8 +30,7 @@ public class FutaCreditReductionDaoImpl implements FutaCreditReductionDao {
 	@SuppressWarnings("unchecked")
 	public List<FutaCreditReduction> getFutaCreditReductionList() {
 		logger.info("FutaCreditReductionDaoImpl -> getFutaCreditReductionList");
-		return (List<FutaCreditReduction>) entityManager
-				.createNamedQuery(FutaCreditReduction.GET_FUTA_CREDIT_REDUCTION_LIST);
+		return (List<FutaCreditReduction>) entityManager.createNamedQuery(FutaCreditReduction.GET_FUTA_CREDIT_REDUCTION_LIST).getResultList();
 		/*
 		 * return (List<FutaCreditReduction>) this.sessionFactory
 		 * .getCurrentSession().createCriteria(FutaCreditReduction.class)

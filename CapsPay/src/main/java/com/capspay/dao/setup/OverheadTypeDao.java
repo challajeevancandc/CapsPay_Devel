@@ -10,5 +10,5 @@ public interface OverheadTypeDao {
 
 	OverheadType saveOrUpdateOverheadType(OverheadType overheadType);
 
-	List<Object[]> getOverheadTypeComboList(Long ideor, String filterParam);
+	List<OverheadType> getOverheadTypeComboList(Long ideor, String filterParam);
 }

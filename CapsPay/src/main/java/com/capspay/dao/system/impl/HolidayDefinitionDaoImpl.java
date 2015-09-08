@@ -1,26 +1,17 @@
 package com.capspay.dao.system.impl;
 
-import java.io.Serializable;
 import java.util.ArrayList;
-import java.util.Iterator;
 import java.util.List;
 
 import javax.persistence.EntityManager;
 import javax.persistence.PersistenceContext;
 
-import org.hibernate.Session;
-import org.hibernate.SessionFactory;
-import org.hibernate.criterion.Order;
-import org.hibernate.criterion.Projections;
-import org.hibernate.criterion.Restrictions;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Repository;
 
 import com.capspay.dao.system.HolidayDefinitionDao;
 import com.capspay.model.system.HolidayDefinition;
-import com.capspay.model.system.Lookup;
 
 /**
  * DB layer for the su_holiday_def
@@ -40,7 +31,7 @@ public class HolidayDefinitionDaoImpl implements HolidayDefinitionDao {
 	@SuppressWarnings("unchecked")
 	public List<HolidayDefinition> getAllHolidayDetails() {
 		logger.info("HolidayDefinitionDaoImpl -> getAllHolidayDetails");
-		return (List<HolidayDefinition>) entityManager.createNamedQuery(HolidayDefinition.GET_HOLIDAY_LIST_BY_EOR);
+		return (List<HolidayDefinition>) entityManager.createNamedQuery(HolidayDefinition.GET_HOLIDAY_LIST_BY_EOR).getResultList();
 	}
 
 	/**
@@ -85,7 +76,7 @@ public class HolidayDefinitionDaoImpl implements HolidayDefinitionDao {
 		List<HolidayDefinition> holidayArray = new ArrayList<HolidayDefinition>();
 		logger.info("HolidayDefinitionDaoImpl -> getHolidayDefinitionComboList");
 		try {
-			return (List<HolidayDefinition>) entityManager.createNamedQuery(HolidayDefinition.GET_HOLIDAY_COMBO_LIST);
+			return (List<HolidayDefinition>) entityManager.createNamedQuery(HolidayDefinition.GET_HOLIDAY_COMBO_LIST).getResultList();
 			/*List<Object[]> holidayList = this.sessionFactory
 					.getCurrentSession()
 					.createCriteria(HolidayDefinition.class)

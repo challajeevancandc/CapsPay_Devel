@@ -1,12 +1,14 @@
 package com.capspay.dao.setup.impl;
 
-import java.util.ArrayList;
 import java.util.List;
+
 import javax.persistence.EntityManager;
 import javax.persistence.PersistenceContext;
+
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Repository;
+
 import com.capspay.dao.setup.BenefitGroupDao;
 import com.capspay.model.setup.BenefitGroup;
 
@@ -28,8 +30,7 @@ public class BenefitGroupDaoImpl implements BenefitGroupDao {
 	@SuppressWarnings("unchecked")
 	public List<BenefitGroup> getBenefitGroupList() {
 		logger.info("BenefitGroupDaoImpl -> getBenefitGroupList");
-		return (List<BenefitGroup>) entityManager
-				.createNamedQuery(BenefitGroup.GET_BENEFIT_GROUP_LIST);
+		return (List<BenefitGroup>) entityManager.createNamedQuery(BenefitGroup.GET_BENEFIT_GROUP_LIST).getResultList();
 		/*
 		 * return (List<BenefitGroup>) this.sessionFactory.getCurrentSession()
 		 * .createCriteria(BenefitGroup.class) .add(Restrictions.ne("deleted",
@@ -68,13 +69,11 @@ public class BenefitGroupDaoImpl implements BenefitGroupDao {
 
 	@Override
 	@SuppressWarnings("unchecked")
-	public List<Object[]> getBenefitGroupComboList(String filterParam) {
-		ArrayList<Object[]> benefitGroupArray = new ArrayList<Object[]>();
+	public List<BenefitGroup> getBenefitGroupComboList(String filterParam) {
 		logger.info("BenefitGroupDaoImpl -> getBenefitGroupComboList");
 		try {
 
-			return (List<Object[]>) entityManager
-					.createNamedQuery(BenefitGroup.GET_BENEFIT_GROUP_COMBO_LIST);
+			return (List<BenefitGroup>) entityManager.createNamedQuery(BenefitGroup.GET_BENEFIT_GROUP_COMBO_LIST).getResultList();
 			/*
 			 * List<Object[]> benefitGroupList = this.sessionFactory
 			 * .getCurrentSession() .createCriteria(BenefitGroup.class)
@@ -93,7 +92,7 @@ public class BenefitGroupDaoImpl implements BenefitGroupDao {
 		} catch (Exception e) {
 			e.printStackTrace();
 		}
-		return benefitGroupArray;
+		return null;
 	}
 
 	public void setEntityManager(EntityManager entityManager) {

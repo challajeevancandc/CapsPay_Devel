@@ -21,9 +21,9 @@ import javax.persistence.Table;
 
 @NamedQueries({
 	@NamedQuery(name="HolidayDefinition.getAllHolidayDetails" , 
-	                      query="SELECT l FROM HolidayDefinition h WHERE h.deleted = 0"),
+	                      query="SELECT h FROM HolidayDefinition h WHERE h.deleted = 0"),
   	@NamedQuery(name="HolidayDefinition.getHolidayDefinitionComboList" , 
-  	                      query="SELECT h.holidayDefinitionId,h.holidayCode,h.holidayName,h.holidayOrder FROM HolidayDefinition h WHERE h.deleted = 0 ORDER BY h.holidayOrder")	                      
+  	                      query="SELECT h FROM HolidayDefinition h WHERE h.deleted = 0 ORDER BY h.holidayOrder")	                      
 })
 
 @Entity

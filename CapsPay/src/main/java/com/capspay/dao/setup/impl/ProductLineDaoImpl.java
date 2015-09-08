@@ -30,8 +30,7 @@ public class ProductLineDaoImpl implements ProductLineDao {
 	@SuppressWarnings("unchecked")
 	public List<ProductLine> getProductLineList() {
 		logger.info("ProductLineDaoImpl -> getProductLineList");
-		return (List<ProductLine>) entityManager
-				.createNamedQuery(ProductLine.GET_PRODUCT_LINE_LIST);
+		return (List<ProductLine>) entityManager.createNamedQuery(ProductLine.GET_PRODUCT_LINE_LIST).getResultList();
 		/*
 		 * return (List<ProductLine>) this.sessionFactory.getCurrentSession()
 		 * .createCriteria(ProductLine.class) .add(Restrictions.ne("deleted",

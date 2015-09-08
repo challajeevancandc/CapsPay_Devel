@@ -20,11 +20,10 @@ import javax.persistence.Table;
  */
 @NamedQueries({
 		@NamedQuery(name = "BenefitGroup.getBenefitGroupList", 
-								query = "SELECT b FROM BenefitGroup b WHERE b.deleted = 0  "),
+				query = "SELECT b FROM BenefitGroup b WHERE b.deleted = 0  "),
 		@NamedQuery(name = "BenefitGroup.getBenefitGroupComboList", 
-								query = "SELECT b.benefitGroupid,b.benefitGroup FROM BenefitGroup b WHERE b.deleted = 0 ORDER BY b.benefitGroup,b.description ") 
+				query = "SELECT b FROM BenefitGroup b WHERE b.deleted = 0 ORDER BY b.benefitGroup,b.description ") 
 })
-
 
 @Entity
 @Table(name = "cc_benefit_group")

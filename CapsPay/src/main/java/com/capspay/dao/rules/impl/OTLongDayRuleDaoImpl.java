@@ -37,7 +37,7 @@ public class OTLongDayRuleDaoImpl implements OTLongDayRuleDao {
 		List<OTLongDayRule> otLongDayRuleComboList = new ArrayList<OTLongDayRule>();
 		logger.info("OTLongDayRuleDaoImpl -> getOTLongDayRuleComboList");
 		try {
-			return (List<OTLongDayRule>) entityManager.createNamedQuery(OTLongDayRule.GET_OT_LONG_DAY_RULE_COMBO_LIST_BY_RULES);
+			return (List<OTLongDayRule>) entityManager.createNamedQuery(OTLongDayRule.GET_OT_LONG_DAY_RULE_COMBO_LIST_BY_RULES).getResultList();
 		} catch (Exception e) {
 			e.printStackTrace();
 		}

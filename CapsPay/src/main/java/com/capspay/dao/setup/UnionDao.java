@@ -10,5 +10,5 @@ public interface UnionDao {
 
 	Union saveOrUpdateUnion(Union union);
 
-	List<Object[]> getUnionComboList(String filterParam);
+	List<Union> getUnionComboList(String filterParam);
 }

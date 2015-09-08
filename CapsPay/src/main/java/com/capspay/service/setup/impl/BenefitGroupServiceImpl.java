@@ -77,15 +77,14 @@ public class BenefitGroupServiceImpl implements BenefitGroupService {
 	@Override
 	public List<BenefitGroupComboDto> getBenefitGroupComboList(
 			String filterParam) {
-		List<Object[]> benefitGroupList = benefitGroupDao
-				.getBenefitGroupComboList(filterParam);
+		List<BenefitGroup> benefitGroupList = benefitGroupDao.getBenefitGroupComboList(filterParam);
 		logger.info("BenefitGroupServiceImpl -> getBenefitGroupComboList");
 		List<BenefitGroupComboDto> benefitGroupComboDtoList = new ArrayList<BenefitGroupComboDto>();
-		for (Object[] benefitGroup : benefitGroupList) {
+		for (BenefitGroup benefitGroup : benefitGroupList) {
 			BenefitGroupComboDto benefitGroupComboDto = new BenefitGroupComboDto();
-			benefitGroupComboDto.setBenefitGroupid((Long) benefitGroup[0]);
-			benefitGroupComboDto.setBenefitGroup((String) benefitGroup[1]);
-			benefitGroupComboDto.setDescription((String) benefitGroup[2]);
+			benefitGroupComboDto.setBenefitGroupid(benefitGroup.getBenefitGroupId());
+			benefitGroupComboDto.setBenefitGroup(benefitGroup.getBenefitGroup());
+			benefitGroupComboDto.setDescription(benefitGroup.getDescription());
 			benefitGroupComboDtoList.add(benefitGroupComboDto);
 		}
 		return benefitGroupComboDtoList;

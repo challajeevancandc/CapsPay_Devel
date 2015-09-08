@@ -26,8 +26,7 @@ import com.capspay.service.client.ClientsService;
 @Transactional
 public class ClientsServiceImpl implements ClientsService {
 
-	private static final Logger logger = LoggerFactory
-			.getLogger(ClientsServiceImpl.class);
+	private static final Logger logger = LoggerFactory.getLogger(ClientsServiceImpl.class);
 
 	@Autowired
 	ClientsDao clientsDao;
@@ -37,14 +36,14 @@ public class ClientsServiceImpl implements ClientsService {
 	 */
 
 	@Override
-	public List<ClientsComboDto> getClientsComboList(Long ideor) {
+	public List<ClientsComboDto> getClientsComboList(Long eorId) {
 		logger.info("ClientsServiceImpl -> getClientsComboList");
-		List<Client> clientComboResultList = this.clientsDao.getClientsComboList(ideor);
+		List<Client> clientComboResultList = this.clientsDao.getClientsComboList(eorId);
 		List<ClientsComboDto> clientsComboDtoList = new ArrayList<ClientsComboDto>();
 		if (clientsComboDtoList != null && clientsComboDtoList.isEmpty()) {
 			for (Client clients : clientComboResultList) {
 				ClientsComboDto clientsComboDto = new ClientsComboDto();
-				clientsComboDto.setId(clients.getId());
+				clientsComboDto.setId(clients.getClientId());
 				clientsComboDto.setClientName(clients.getClientName());
 				clientsComboDto.setAmCustomerNum(clients.getAmCustomerNum());
 				clientsComboDto.setIdTrackingKeySet(clients.getIdTrackingKeySet());

@@ -8,6 +8,8 @@ import javax.persistence.Entity;
 import javax.persistence.GeneratedValue;
 import javax.persistence.GenerationType;
 import javax.persistence.Id;
+import javax.persistence.NamedQueries;
+import javax.persistence.NamedQuery;
 import javax.persistence.Table;
 
 /**
@@ -16,6 +18,11 @@ import javax.persistence.Table;
  * @author svangara
  * 
  */
+@NamedQueries({
+	@NamedQuery(name = "WorkStatus.getWorkStatusComboListByDistinctStatus", 
+							query = "SELECT ws FROM WorkStatus ws WHERE ws.deleted = 0  ORDER BY ws.workStatusDesc") 
+})
+
 
 @Entity
 @Table(name = "su_work_status")
@@ -23,10 +30,12 @@ public class WorkStatus implements Serializable {
 
 	private static final long serialVersionUID = -8682682514627003566L;
 
+	public static final String GET_WORK_STATUS_COMBO_LIST = "WorkStatus.getWorkStatusComboListByDistinctStatus";
+	
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
 	@Column(name = "idWork_status")
-	private Long id;
+	private Long workStatusId;
 
 	@Column(name = "contract_type")
 	private String contractType;
@@ -55,12 +64,12 @@ public class WorkStatus implements Serializable {
 	@Column(name = "update_user")
 	private Long updateUser;
 
-	public Long getId() {
-		return id;
+	public Long getWorkStatusId() {
+		return workStatusId;
 	}
 
-	public void setId(Long id) {
-		this.id = id;
+	public void setWorkStatusId(Long workStatusId) {
+		this.workStatusId = workStatusId;
 	}
 
 	public String getContractType() {
@@ -134,5 +143,4 @@ public class WorkStatus implements Serializable {
 	public void setUpdateUser(Long updateUser) {
 		this.updateUser = updateUser;
 	}
-
 }

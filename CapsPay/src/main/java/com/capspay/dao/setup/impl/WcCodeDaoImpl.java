@@ -1,18 +1,12 @@
 package com.capspay.dao.setup.impl;
 
-import java.io.Serializable;
-import java.util.ArrayList;
-import java.util.Iterator;
 import java.util.List;
 
-import org.hibernate.Session;
-import org.hibernate.SessionFactory;
-import org.hibernate.criterion.Order;
-import org.hibernate.criterion.Projections;
-import org.hibernate.criterion.Restrictions;
+import javax.persistence.EntityManager;
+import javax.persistence.PersistenceContext;
+
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Repository;
 
 import com.capspay.dao.setup.WcCodeDao;
@@ -29,25 +23,21 @@ public class WcCodeDaoImpl implements WcCodeDao {
 	private static final Logger logger = LoggerFactory
 			.getLogger(WcCodeDaoImpl.class);
 
-	@Autowired
-	SessionFactory sessionFactory;
+	@PersistenceContext
+	private EntityManager entityManager;
 
 	@Override
 	@SuppressWarnings("unchecked")
 	public List<WcCode> getWcCodeList() {
 		logger.info("WcCodeDaoImpl -> getWcCodeList");
-		return (List<WcCode>) this.sessionFactory.getCurrentSession()
-				.createCriteria(WcCode.class)
-				.add(Restrictions.ne("deleted", 1)).addOrder(Order.asc("id"))
-				.addOrder(Order.asc("wcCode"))
-				.addOrder(Order.asc("description")).list();
+		return  (List<WcCode>) entityManager.createNamedQuery(WcCode.GET_WC_CODE_LIST).getResultList();
 	}
 
 	/**
 	 * saving or update WcCode data to database .
 	 */
 	@Override
-	public WcCode saveOrUpdateWcCode(WcCode wcCode) {
+	public WcCode saveOrUpdateWcCode(WcCode wcCode) {/*
 		Serializable wcCodeId = null;
 		Session session = this.sessionFactory.getCurrentSession();
 		logger.info("WcCodeDaoImpl -> saveOrUpdateWcCode");
@@ -67,6 +57,8 @@ public class WcCodeDaoImpl implements WcCodeDao {
 		Object obj = session.get(WcCode.class, wcCodeId);
 		WcCode wcCodeObj = (WcCode) obj;
 		return wcCodeObj;
+	*/
+		return null;
 	}
 
 	/**
@@ -77,33 +69,18 @@ public class WcCodeDaoImpl implements WcCodeDao {
 
 	@Override
 	@SuppressWarnings("unchecked")
-	public List<Object[]> getWcCodeComboList(String filterParam) {
-		ArrayList<Object[]> wcCodeArray = new ArrayList<Object[]>();
+	public List<WcCode> getWcCodeComboList(String filterParam) {
 		logger.info("WcCodeDaoImpl -> getWcCodeComboList");
 		try {
-			List<Object[]> wcCodeList = this.sessionFactory
-					.getCurrentSession()
-					.createCriteria(WcCode.class)
-					.setProjection(
-							Projections.projectionList()
-									.add(Projections.property("id"))
-									.add(Projections.property("wcCode"))
-									.add(Projections.property("description")))
-					.add(Restrictions.ne("deleted", 1))
-					.addOrder(Order.asc("wcCode"))
-					.addOrder(Order.asc("description")).list();
-			Iterator<Object[]> it = wcCodeList.iterator();
-			while (it.hasNext()) {
-				Object[] wcCodeObj = (Object[]) it.next();
-				wcCodeArray.add(wcCodeObj);
-			}
+			logger.info("WcCodeDaoImpl -> getWcCodeList");
+			return  (List<WcCode>) entityManager.createNamedQuery(WcCode.GET_WC_CODE_COMBO_LIST).getResultList();
 		} catch (Exception e) {
 			e.printStackTrace();
 		}
-		return wcCodeArray;
+		return null;
 	}
 
-	public void setSessionFactory(SessionFactory sessionFactory) {
-		this.sessionFactory = sessionFactory;
+	public void setEntityManager(EntityManager entityManager) {
+		this.entityManager = entityManager;
 	}
 }

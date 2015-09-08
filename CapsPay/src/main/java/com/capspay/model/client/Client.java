@@ -22,7 +22,7 @@ import javax.persistence.Table;
 
 @NamedQueries({
 	@NamedQuery(name="Client.getAllClientsForCombo" , 
-	                      query="SELECT cl FROM Client cl WHERE cl.ideor=1")
+	                      query="SELECT cl FROM Client cl WHERE cl.eorId= :eorId")
 })
 
 
@@ -37,7 +37,10 @@ public class Client implements Serializable {
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
 	@Column(name = "idClient")
-	private Long id;
+	private Long clientId;
+	
+	@Column(name = "ideor")
+	private Long eorId;
 
 	@Column(name = "Client_Name")
 	private String clientName;
@@ -210,12 +213,21 @@ public class Client implements Serializable {
 	@Column(name = "update_user")
 	private Long updateUser;
 
-	public Long getId() {
-		return id;
+
+	public Long getClientId() {
+		return clientId;
 	}
 
-	public void setId(Long id) {
-		this.id = id;
+	public void setClientId(Long clientId) {
+		this.clientId = clientId;
+	}
+
+	public Long getEorId() {
+		return eorId;
+	}
+
+	public void setEorId(Long eorId) {
+		this.eorId = eorId;
 	}
 
 	public String getClientName() {

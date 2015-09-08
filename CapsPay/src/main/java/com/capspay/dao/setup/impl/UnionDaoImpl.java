@@ -1,6 +1,5 @@
 package com.capspay.dao.setup.impl;
 
-import java.util.ArrayList;
 import java.util.List;
 
 import javax.persistence.EntityManager;
@@ -31,7 +30,7 @@ public class UnionDaoImpl implements UnionDao {
 	@SuppressWarnings("unchecked")
 	public List<Union> getUnionList() {
 		logger.info("UnionDaoImpl -> getUnionList");
-		return (List<Union>) entityManager.createNamedQuery(Union.GET_UNION_LIST);
+		return (List<Union>) entityManager.createNamedQuery(Union.GET_UNION_LIST).getResultList();
 		/*
 		 * return (List<Union>) this.sessionFactory.getCurrentSession()
 		 * .createCriteria(Union.class).add(Restrictions.ne("deleted", 1))
@@ -69,15 +68,14 @@ public class UnionDaoImpl implements UnionDao {
 
 	@Override
 	@SuppressWarnings("unchecked")
-	public List<Object[]> getUnionComboList(String filterParam) {
-		ArrayList<Object[]> unionArray = new ArrayList<Object[]>();
+	public List<Union> getUnionComboList(String filterParam) {
 		logger.info("UnionDaoImpl -> getUnionComboList");
 		try {
-			return (List<Object[]>) entityManager.createNamedQuery(Union.GET_UNION_COMBO_LIST);
+			return (List<Union>) entityManager.createNamedQuery(Union.GET_UNION_COMBO_LIST).getResultList();
 		} catch (Exception e) {
 			e.printStackTrace();
 		}
-		return unionArray;
+		return null;
 	}
 
 	public void setEntityManager(EntityManager entityManager) {

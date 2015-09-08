@@ -81,16 +81,16 @@ public class ContractServiceImpl implements ContractsService {
 	@Override
 	public List<ContractComboDto> getContractComboList(String filterByParam,
 			String orderByParam1, String orderByParam2) {
-		List<Object[]> contractList = contractDao.getContractComboList(
+		List<Contract> contractList = contractDao.getContractComboList(
 				filterByParam, orderByParam1, orderByParam2);
 		logger.info("contractsServiceImpl -> getContractComboList");
 		List<ContractComboDto> contractComboDtoList = new ArrayList<ContractComboDto>();
-		for (Object[] contract : contractList) {
+		for (Contract contract : contractList) {
 			ContractComboDto contractComboDto = new ContractComboDto();
-			contractComboDto.setContractId((Long) contract[0]);
-			contractComboDto.setContractName((String) contract[1]);
-			contractComboDto.setContractType((String) contract[2]);
-			contractComboDto.setIsHideDriveTime((Integer) contract[3]);
+			contractComboDto.setContractId(contract.getContractId());
+			contractComboDto.setContractName(contract.getContractName());
+			contractComboDto.setContractType(contract.getContractType());
+			contractComboDto.setIsHideDriveTime(contract.getIsHideDriveTime());
 			contractComboDtoList.add(contractComboDto);
 		}
 		return contractComboDtoList;

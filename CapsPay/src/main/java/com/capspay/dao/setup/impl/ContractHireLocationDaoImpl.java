@@ -24,7 +24,7 @@ public class ContractHireLocationDaoImpl implements ContractHireLocationDao {
 	public List<ContractHireLocation> getContractHireLocationsList(
 			String filterByParam, String orderByParam) {
 		logger.info("ContractHireLocationDaoImpl -> getContractHireLocationsList");
-		return (List<ContractHireLocation>) entityManager.createNamedQuery(ContractHireLocation.GET_CONTRACT_HIRE_LOCATION_LIST);
+		return (List<ContractHireLocation>) entityManager.createNamedQuery(ContractHireLocation.GET_CONTRACT_HIRE_LOCATION_LIST).getResultList();
 		/*
 		 * return (List<ContractHireLocation>) this.sessionFactory
 		 * .getCurrentSession().createCriteria(ContractHireLocation.class)
@@ -40,13 +40,6 @@ public class ContractHireLocationDaoImpl implements ContractHireLocationDao {
 	@Override
 	public void saveOrUpdateContractHireLocation(
 			ContractHireLocation contractHireLocation) {
-		/*
-		 * Session session = this.sessionFactory.getCurrentSession();
-		 * session.saveOrUpdate(contractHireLocation); }
-		 * 
-		 * public void setSessionFactory(SessionFactory sessionFactory) {
-		 * this.sessionFactory = sessionFactory; }
-		 */
 
 	}
 

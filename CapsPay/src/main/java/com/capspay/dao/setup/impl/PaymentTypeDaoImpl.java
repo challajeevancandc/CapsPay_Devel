@@ -32,8 +32,7 @@ public class PaymentTypeDaoImpl implements PaymentTypeDao {
 			Integer startIndex, Integer pageSize, String sortColumn,
 			String sortDirection, String filter) {
 		logger.info("PaymentTypeDaoImpl -> getPaymentTypeList");
-		return (List<PaymentType>) entityManager
-				.createNamedQuery(PaymentType.GET_PAYMENT_TYPE_LIST);
+		return (List<PaymentType>) entityManager.createNamedQuery(PaymentType.GET_PAYMENT_TYPE_LIST).getResultList();
 
 		/*
 		 * Criteria criteria = this.sessionFactory.getCurrentSession()

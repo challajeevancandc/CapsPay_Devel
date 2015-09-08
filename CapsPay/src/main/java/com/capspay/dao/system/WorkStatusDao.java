@@ -2,6 +2,8 @@ package com.capspay.dao.system;
 
 import java.util.List;
 
+import com.capspay.model.system.WorkStatus;
+
 /**
  * DB layer to access the all system WorkStatus list
  * 
@@ -10,5 +12,5 @@ import java.util.List;
  */
 public interface WorkStatusDao {
 
-	List<Object[]> getWorkStatusComboListByDistinctStatus(String filterParam);
+	List<WorkStatus> getWorkStatusComboListByDistinctStatus(String filterParam);
 }

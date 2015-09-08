@@ -20,7 +20,7 @@ import javax.persistence.Table;
  */
 @NamedQueries({
 	@NamedQuery(name="WcMapping.getAllWcMappingList" , 
-	                      query="SELECT wm FROM WcMapping wm WHERE wm.deleted = 0 and wm.workersCompensationDefinitionId =:workersCompensationDefinitionId ")                      
+	                      query="SELECT wm FROM WcMapping wm WHERE wm.deleted = 0 and wm.workersCompensationDefinitionId = :workersCompensationDefinitionId ")                      
 })
 
 

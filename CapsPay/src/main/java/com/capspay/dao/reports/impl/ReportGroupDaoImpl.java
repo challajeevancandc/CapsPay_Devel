@@ -29,7 +29,7 @@ public class ReportGroupDaoImpl implements ReportGroupDao {
 	@Override
 	public List<ReportGroup> getReportGroupList() {
 		logger.info("ReportGroupDaoImpl -> getReportGroupList");
-		return (List<ReportGroup>) entityManager.createNamedQuery(ReportGroup.GET_REPORT_GROUP_LIST_BY_REPORTS);
+		return (List<ReportGroup>) entityManager.createNamedQuery(ReportGroup.GET_REPORT_GROUP_LIST_BY_REPORTS).getResultList();
 		
 		/*logger.info("ReportGroupDaoImpl -> getReportGroupList");
 		Criteria criteria = this.sessionFactory.getCurrentSession()
@@ -82,7 +82,7 @@ public class ReportGroupDaoImpl implements ReportGroupDao {
 		List<ReportGroup> reportGroupComboList = new ArrayList<ReportGroup>();
 		logger.info("ReportGroupDaoImpl -> getReportGroupComboList");
 		try {
-			return (List<ReportGroup>) entityManager.createNamedQuery(ReportGroup.GET_REPORT_GROUP_COMBO_LIST_BY_REPORTS);
+			return (List<ReportGroup>) entityManager.createNamedQuery(ReportGroup.GET_REPORT_GROUP_COMBO_LIST_BY_REPORTS).getResultList();
 		} catch (Exception e) {
 			e.printStackTrace();
 		}

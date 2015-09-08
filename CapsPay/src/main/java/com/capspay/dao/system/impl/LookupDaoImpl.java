@@ -1,25 +1,16 @@
 package com.capspay.dao.system.impl;
 
-import java.io.Serializable;
 import java.util.ArrayList;
-import java.util.Iterator;
 import java.util.List;
 
 import javax.persistence.EntityManager;
 import javax.persistence.PersistenceContext;
 
-import org.hibernate.Session;
-import org.hibernate.SessionFactory;
-import org.hibernate.criterion.Order;
-import org.hibernate.criterion.Projections;
-import org.hibernate.criterion.Restrictions;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Repository;
 
 import com.capspay.dao.system.LookupDao;
-import com.capspay.model.eor.BillingSui;
 import com.capspay.model.system.Lookup;
 
 /**
@@ -40,7 +31,7 @@ public class LookupDaoImpl implements LookupDao {
 	@SuppressWarnings("unchecked")
 	public List<Lookup> getAllLookupDetails() {
 		logger.info("LookupDaoImpl -> getAllLookupDetails");
-		return (List<Lookup>) entityManager.createNamedQuery(Lookup.GET_LOOK_UP_LIST_BY_EOR);
+		return (List<Lookup>) entityManager.createNamedQuery(Lookup.GET_LOOK_UP_LIST_BY_EOR).getResultList();
 		/*return (List<Lookup>) this.sessionFactory.getCurrentSession()
 				.createCriteria(Lookup.class)
 				.add(Restrictions.ne("deleted", 1)).list();*/
@@ -85,7 +76,7 @@ public class LookupDaoImpl implements LookupDao {
 		List<Lookup> lookupArray = new ArrayList<Lookup>();
 		logger.info("LookupDaoImpl -> getLookupComboList");
 		try {
-			return (List<Lookup>) entityManager.createNamedQuery(Lookup.GET_LOOK_UP_COMBO_LIST_BY_EOR);
+			return (List<Lookup>) entityManager.createNamedQuery(Lookup.GET_LOOK_UP_COMBO_LIST_BY_EOR).getResultList();
 		} catch (Exception e) {
 			e.printStackTrace();
 		}

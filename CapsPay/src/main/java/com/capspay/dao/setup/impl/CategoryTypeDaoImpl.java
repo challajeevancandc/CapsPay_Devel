@@ -1,12 +1,14 @@
 package com.capspay.dao.setup.impl;
 
-import java.util.ArrayList;
 import java.util.List;
+
 import javax.persistence.EntityManager;
 import javax.persistence.PersistenceContext;
+
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Repository;
+
 import com.capspay.dao.setup.CategoryTypeDao;
 import com.capspay.model.setup.CategoryType;
 
@@ -28,8 +30,7 @@ public class CategoryTypeDaoImpl implements CategoryTypeDao {
 	@SuppressWarnings("unchecked")
 	public List<CategoryType> getCategoryTypeList(Long eorId) {
 		logger.info("CategoryTypeDaoImpl -> getCategoryTypeList");
-		return (List<CategoryType>) entityManager
-				.createNamedQuery(CategoryType.GET_CATEGORY_TYPE_LIST);
+		return (List<CategoryType>) entityManager.createNamedQuery(CategoryType.GET_CATEGORY_TYPE_LIST).getResultList();
 		/*
 		 * return (List<CategoryType>) this.sessionFactory.getCurrentSession()
 		 * .createCriteria(CategoryType.class) .add(Restrictions.ne("deleted",
@@ -69,13 +70,11 @@ public class CategoryTypeDaoImpl implements CategoryTypeDao {
 
 	@Override
 	@SuppressWarnings("unchecked")
-	public List<Object[]> getCategoryTypeComboList(Long eorId,
+	public List<CategoryType> getCategoryTypeComboList(Long eorId,
 			String filterParam) {
-		ArrayList<Object[]> categoryTypeArray = new ArrayList<Object[]>();
 		logger.info("CategoryTypeDaoImpl -> getCategoryTypeComboList");
 		try {
-			return (List<Object[]>) entityManager
-					.createNamedQuery(CategoryType.GET_CATEGORY_TYPE_COMBO_LIST);
+			return (List<CategoryType>) entityManager.createNamedQuery(CategoryType.GET_CATEGORY_TYPE_COMBO_LIST).getResultList();
 			/*
 			 * List<Object[]> categoryTypeList = this.sessionFactory
 			 * .getCurrentSession() .createCriteria(CategoryType.class)
@@ -94,7 +93,7 @@ public class CategoryTypeDaoImpl implements CategoryTypeDao {
 		} catch (Exception e) {
 			e.printStackTrace();
 		}
-		return categoryTypeArray;
+		return null;
 	}
 
 	public void setEntityManager(EntityManager entityManager) {

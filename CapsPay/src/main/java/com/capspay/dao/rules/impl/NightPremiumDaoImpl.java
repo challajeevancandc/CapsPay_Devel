@@ -34,7 +34,7 @@ public class NightPremiumDaoImpl implements NightPremiumDao {
 	@SuppressWarnings("unchecked")
 	public List<NightPremium> getNightPremiumList() {
 		logger.info("NightPremiumDaoImpl -> getNightPremiumList");
-		return (List<NightPremium>) entityManager.createNamedQuery(NightPremium.GET_NIGHT_PREMIUM_LIST_BY_RULES);
+		return (List<NightPremium>) entityManager.createNamedQuery(NightPremium.GET_NIGHT_PREMIUM_LIST_BY_RULES).getResultList();
 		
 		/*logger.info("NightPremiumDaoImpl -> getNightPremiumList");
 		return (List<NightPremium>) this.sessionFactory.getCurrentSession()

@@ -37,7 +37,7 @@ public class ConsecDayRulesDaoImpl implements ConsecDayRulesDao {
 		List<ConsecDayRules> consecDayRulesComboList = new ArrayList<ConsecDayRules>();
 		logger.info("ConsecDayRulesDaoImpl -> getConsecDayRulesComboList");
 		try {
-			return (List<ConsecDayRules>) entityManager.createNamedQuery(ConsecDayRules.GET_CONSEC_DAY_RULES_COMBO_LIST_BY_RULES);
+			return (List<ConsecDayRules>) entityManager.createNamedQuery(ConsecDayRules.GET_CONSEC_DAY_RULES_COMBO_LIST_BY_RULES).getResultList();
 		} catch (Exception e) {
 			e.printStackTrace();
 		}

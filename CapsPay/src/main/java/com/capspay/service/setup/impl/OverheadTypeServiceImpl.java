@@ -77,15 +77,15 @@ public class OverheadTypeServiceImpl implements OverheadTypeService {
 	@Override
 	public List<OverheadTypeComboDto> getOverheadTypeComboList(Long ideor,
 			String filterParam) {
-		List<Object[]> overheadTypeList = overheadTypeDao.getOverheadTypeComboList(ideor,
+		List<OverheadType> overheadTypeList = overheadTypeDao.getOverheadTypeComboList(ideor,
 				filterParam);
 		logger.info("OverheadTypeServiceImpl -> getOverheadTypeComboList");
 		List<OverheadTypeComboDto> overheadTypeComboDtoList = new ArrayList<OverheadTypeComboDto>();
-		for (Object[] overheadType : overheadTypeList) {
+		for (OverheadType overheadType : overheadTypeList) {
 			OverheadTypeComboDto overheadTypeComboDto = new OverheadTypeComboDto();
-			overheadTypeComboDto.setId((Long) overheadType[0]);
-			overheadTypeComboDto.setOverheadType((String) overheadType[1]);
-			overheadTypeComboDto.setDescription((String) overheadType[2]);
+			overheadTypeComboDto.setId(overheadType.getOverheadTypeId());
+			overheadTypeComboDto.setOverheadType(overheadType.getOverheadType());
+			overheadTypeComboDto.setDescription(overheadType.getDescription());
 			overheadTypeComboDtoList.add(overheadTypeComboDto);
 		}
 		return overheadTypeComboDtoList;

@@ -37,7 +37,7 @@ public class OTRulesDaoImpl implements OTRulesDao {
 		List<OTRules> otRulesComboList = new ArrayList<OTRules>();
 		logger.info("OTRulesDaoImpl -> getOTRulesComboList");
 		try {
-			return (List<OTRules>) entityManager.createNamedQuery(OTRules.GET_OT_RULES_COMBO_LIST_BY_RULES);
+			return (List<OTRules>) entityManager.createNamedQuery(OTRules.GET_OT_RULES_COMBO_LIST_BY_RULES).getResultList();
 		} catch (Exception e) {
 			e.printStackTrace();
 		}

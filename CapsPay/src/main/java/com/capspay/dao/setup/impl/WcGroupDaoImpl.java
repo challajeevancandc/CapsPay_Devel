@@ -1,18 +1,12 @@
 package com.capspay.dao.setup.impl;
 
-import java.io.Serializable;
-import java.util.ArrayList;
-import java.util.Iterator;
 import java.util.List;
 
-import org.hibernate.Session;
-import org.hibernate.SessionFactory;
-import org.hibernate.criterion.Order;
-import org.hibernate.criterion.Projections;
-import org.hibernate.criterion.Restrictions;
+import javax.persistence.EntityManager;
+import javax.persistence.PersistenceContext;
+
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Repository;
 
 import com.capspay.dao.setup.WcGroupDao;
@@ -26,22 +20,17 @@ import com.capspay.model.setup.WcGroup;
  */
 @Repository
 public class WcGroupDaoImpl implements WcGroupDao {
-	private static final Logger logger = LoggerFactory
-			.getLogger(WcGroupDaoImpl.class);
+	
+	private static final Logger logger = LoggerFactory.getLogger(WcGroupDaoImpl.class);
 
-	@Autowired
-	SessionFactory sessionFactory;
-
+	@PersistenceContext
+	private EntityManager entityManager;
+	
 	@Override
 	@SuppressWarnings("unchecked")
 	public List<WcGroup> getWcGroupList() {
 		logger.info("WcGroupDaoImpl -> getWcGroupList");
-		return (List<WcGroup>) this.sessionFactory.getCurrentSession()
-				.createCriteria(WcGroup.class)
-				.add(Restrictions.ne("deleted", 1))
-				.addOrder(Order.asc("wcGroup"))
-				.addOrder(Order.asc("description"))
-				.addOrder(Order.asc("revGlAcct")).list();
+		return  (List<WcGroup>) entityManager.createNamedQuery(WcGroup.GET_WC_GROUP_LIST).getResultList();
 	}
 
 	/**
@@ -49,7 +38,7 @@ public class WcGroupDaoImpl implements WcGroupDao {
 	 */
 	@Override
 	public WcGroup saveOrUpdateWcGroup(WcGroup wcGroup) {
-		Serializable idwcGroup = null;
+		/*Serializable idwcGroup = null;
 		Session session = this.sessionFactory.getCurrentSession();
 		logger.info("WcGroupDaoImpl -> saveOrUpdateWcGroup");
 		try {
@@ -67,7 +56,8 @@ public class WcGroupDaoImpl implements WcGroupDao {
 		}
 		Object obj = session.get(WcGroup.class, idwcGroup);
 		WcGroup wcGroupObj = (WcGroup) obj;
-		return wcGroupObj;
+		return wcGroupObj;*/
+		return null;
 	}
 
 	/**
@@ -78,33 +68,17 @@ public class WcGroupDaoImpl implements WcGroupDao {
 
 	@Override
 	@SuppressWarnings("unchecked")
-	public List<Object[]> getWcGroupComboList(String filterParam) {
-		ArrayList<Object[]> wcGroupArray = new ArrayList<Object[]>();
+	public List<WcGroup> getWcGroupComboList(String filterParam) {
 		logger.info("WcGroupDaoImpl -> getWcGroupComboList");
 		try {
-			List<Object[]> wcGroupList = this.sessionFactory
-					.getCurrentSession()
-					.createCriteria(WcGroup.class)
-					.setProjection(
-							Projections.projectionList()
-									.add(Projections.property("wcGroupId"))
-									.add(Projections.property("wcGroup"))
-									.add(Projections.property("description"))
-									.add(Projections.property("isExcludeCorp")))
-					.add(Restrictions.ne("deleted", 1))
-					.addOrder(Order.asc("wcGroup")).list();
-			Iterator<Object[]> it = wcGroupList.iterator();
-			while (it.hasNext()) {
-				Object[] wcGroupObj = (Object[]) it.next();
-				wcGroupArray.add(wcGroupObj);
-			}
+			return (List<WcGroup>) entityManager.createNamedQuery(WcGroup.GET_WC_GROUP_COMBO_LIST).getResultList();
 		} catch (Exception e) {
 			e.printStackTrace();
 		}
-		return wcGroupArray;
+		return null;
 	}
 
-	public void setSessionFactory(SessionFactory sessionFactory) {
-		this.sessionFactory = sessionFactory;
+	public void setEntityManager(EntityManager entityManager) {
+		this.entityManager = entityManager;
 	}
 }
