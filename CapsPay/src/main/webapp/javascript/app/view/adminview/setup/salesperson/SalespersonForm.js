@@ -27,7 +27,7 @@ Ext.define('CapsPay.view.adminview.setup.salesperson.SalespersonForm', {
 		anchor : '30%',
 		maxLength : 15,
 		hidden : true,
-		name : 'id'
+		name : 'salesPersonId'
 	}, {
 		fieldLabel : 'UpdateCount',
 		hidden : true,

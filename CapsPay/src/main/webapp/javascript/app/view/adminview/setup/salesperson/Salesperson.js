@@ -34,7 +34,7 @@ Ext.define('CapsPay.view.adminview.setup.salesperson.Salesperson', {
 		//gridSearchEnabled : false,
 		columns : [ 
 		        {xtype: 'rownumberer',width:40},
-				{text:'Idsalesperson',dataIndex:'id',hidden:true},
+				{text:'Idsalesperson',dataIndex:'salesPersonId',hidden:true},
 				{text:'UpdateDateTime',dataIndex:'updateDatetime',hidden:true},
 				{text:'Update User',dataIndex:'updateUser',hidden:true},
 				{text:'UpdateCount',dataIndex:'updateCount',hidden:true},

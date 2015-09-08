@@ -7,7 +7,7 @@ public class SalespersonDto implements Serializable {
 
 	private static final long serialVersionUID = 7826538934562407253L;
 
-	private Long id;
+	private Long salesPersonId;
 	private String salespersonCode;
 	private String name;
 	private Integer isActive;
@@ -25,13 +25,13 @@ public class SalespersonDto implements Serializable {
 	public void setSuccess(Boolean success) {
 		this.success = success;
 	}
-
-	public Long getId() {
-		return id;
+	
+	public Long getSalesPersonId() {
+		return salesPersonId;
 	}
 
-	public void setId(Long id) {
-		this.id = id;
+	public void setSalesPersonId(Long salesPersonId) {
+		this.salesPersonId = salesPersonId;
 	}
 
 	public String getSalespersonCode() {
