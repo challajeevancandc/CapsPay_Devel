@@ -8,7 +8,7 @@ Ext.define('CapsPay.model.setup.Salesperson', {
 	extend : 'Ext.data.Model',
 	fields : [
 			{
-				name : 'id',
+				name : 'salesPersonId',
 				type : 'int'
 			},
 			{

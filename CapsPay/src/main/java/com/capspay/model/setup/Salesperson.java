@@ -18,7 +18,8 @@ import javax.persistence.Table;
  * @author pdevi
  * 
  */
-@NamedQueries({ @NamedQuery(name = "Salesperson.getSalespersonList", query = "SELECT salsesPerson FROM Salesperson salsesPerson WHERE salsesPerson.deleted = 0  ") })
+@NamedQueries({ @NamedQuery(name = "Salesperson.getSalespersonList",
+									 	query = "SELECT salsesPerson FROM Salesperson salsesPerson WHERE salsesPerson.deleted = 0  ") })
 @Entity
 @Table(name = "ax_salesperson")
 public class Salesperson implements Serializable {
@@ -28,7 +29,7 @@ public class Salesperson implements Serializable {
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
 	@Column(name = "idSalesperson")
-	private Long id;
+	private Long salesPersonId;
 
 	@Column(name = "salesperson_code")
 	private String salespersonCode;
@@ -54,12 +55,12 @@ public class Salesperson implements Serializable {
 	@Column(name = "update_user")
 	private Long updateUser;
 
-	public Long getId() {
-		return id;
+	public Long getSalesPersonId() {
+		return salesPersonId;
 	}
 
-	public void setId(Long id) {
-		this.id = id;
+	public void setSalesPersonId(Long salesPersonId) {
+		this.salesPersonId = salesPersonId;
 	}
 
 	public String getSalespersonCode() {
