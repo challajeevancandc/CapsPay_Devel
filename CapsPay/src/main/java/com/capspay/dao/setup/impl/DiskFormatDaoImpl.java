@@ -29,8 +29,7 @@ public class DiskFormatDaoImpl implements DiskFormatDao {
 	@SuppressWarnings("unchecked")
 	public List<DiskFormat> getDiskFormatList() {
 		logger.info("DiskFormatDaoImpl -> getDiskFormatList");
-		return (List<DiskFormat>) entityManager
-				.createNamedQuery(DiskFormat.GET_DISK_FORMAT_LIST);
+		return (List<DiskFormat>) entityManager.createNamedQuery(DiskFormat.GET_DISK_FORMAT_LIST);
 		/*
 		 * return (List<DiskFormat>) this.sessionFactory.getCurrentSession()
 		 * .createCriteria(DiskFormat.class) .add(Restrictions.ne("deleted", 1))

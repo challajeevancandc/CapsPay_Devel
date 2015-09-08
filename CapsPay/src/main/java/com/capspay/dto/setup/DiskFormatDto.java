@@ -7,7 +7,7 @@ public class DiskFormatDto implements Serializable {
 
 	private static final long serialVersionUID = -6302171295992956960L;
 
-	private Long id;
+	private Long diskFormatId;
 	private String diskFormat;
 	private String amCustomerNumber;
 	private Integer deleted = 0;
@@ -16,12 +16,14 @@ public class DiskFormatDto implements Serializable {
 	private Long updateUser;
 	private Boolean success = false;
 
-	public Long getId() {
-		return id;
+	
+
+	public Long getDiskFormatId() {
+		return diskFormatId;
 	}
 
-	public void setId(Long id) {
-		this.id = id;
+	public void setDiskFormatId(Long diskFormatId) {
+		this.diskFormatId = diskFormatId;
 	}
 
 	public String getDiskFormat() {
