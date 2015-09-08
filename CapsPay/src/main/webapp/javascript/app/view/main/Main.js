@@ -17,7 +17,7 @@ Ext.define('CapsPay.view.main.Main',
 					'CapsPay.view.main.MainModel',
 					'CapsPay.view.header.Header',
 					'CapsPay.util.TabCloseMenu',
-					'CapsPay.view.navigation.NavPanel' ],
+					'CapsPay.view.navigation.NavigationPanel' ],
 
 			xtype : 'app-main',
 
@@ -36,7 +36,7 @@ Ext.define('CapsPay.view.main.Main',
 			}],
 
 			items : [ {
-				xtype : 'navpanel',
+				xtype : 'navigationpanel',
 				bind : {
 					title : '{name}'
 				},

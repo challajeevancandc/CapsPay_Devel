@@ -3,13 +3,13 @@
  * @author kshahu
  */
 
-Ext.define('CapsPay.view.navigation.NavPanel', {
+Ext.define('CapsPay.view.navigation.NavigationPanel', {
 	extend : 'Ext.panel.Panel',
 	requires : [ 'Ext.panel.Panel', 'Ext.tree.Panel',
-			'CapsPay.view.navigation.NavPanelController' ],
-	xtype : 'navpanel',
+			'CapsPay.view.navigation.NavigationPanelController' ],
+	xtype : 'navigationpanel',
 	title : 'Navigation',
-	controller : 'navpanelctrl',
+	controller : 'navigationctrl',
 	layout : {
 		type : 'vbox',
 		align : 'stretch'
@@ -40,6 +40,7 @@ Ext.define('CapsPay.view.navigation.NavPanel', {
 		rootVisible : false,
 		//border:true,
 		reference : 'treeMenuList',
+		itemId : 'menuList',
 		autoScroll : true,
 		dockedItems : [ {
 			xtype : 'toolbar',

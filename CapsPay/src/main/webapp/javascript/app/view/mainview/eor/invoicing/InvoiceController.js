@@ -154,7 +154,7 @@ Ext
 								'invoiceGroupListGrid').getSelectionModel()
 								.getSelection();
 						if (selectedInvoiceGrp.length > 0) {
-							Helper.showMsg('', "Invoice Group"
+							Helper.showMessage('', "Invoice Group"
 									+ selectedInvoiceGrp[0].data.idInvoiceGroup
 									+ " has been submitted for processing."
 									+ " When the status has updated to "
@@ -181,7 +181,7 @@ Ext
 					},*/
 					/*finalizeInvoiceGrp : function(invoiceGrpId) {
 						Helper
-								.showMsg(
+								.showMessage(
 										'',
 										"Invoice Group"
 												+ invoiceGrpId

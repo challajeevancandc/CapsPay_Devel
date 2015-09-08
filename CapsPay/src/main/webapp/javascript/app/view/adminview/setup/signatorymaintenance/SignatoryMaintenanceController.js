@@ -39,13 +39,5 @@ Ext.define('CapsPay.view.adminview.setup.signatorymaintenance.SignatoryMaintenan
 		}
 		}
 	}
-	
-//	isValidZipCode : function(txtCountry, txtZip) {
-//		if(countryField.getValue() === "USA" && zipField.getValue().length < 5){
-//			Helper.showMsg('Zip Error','Zip code should be atleast of 5 digits.',null,Ext.MessageBox.ERROR);
-//			zipField.focus();
-//			return false;
-//		}
-//		return true;
-//	}
+
 });

@@ -106,10 +106,7 @@ Ext
 								'preInvoiceAuditListGrid').getSelectionModel()
 								.getSelection();
 						if (selectedInvoiceGrp.length > 0) {
-							Helper
-									.showMsg(
-											'',
-											"Invoice Group"
+							Helper.showMessage('', "Invoice Group"
 													+ selectedInvoiceGrp[0].data.idInvoiceGroup
 													+ " has been submitted for processing. When the status has updated to 'Processed' the report can be viewed from Display Report.",
 											btn, Ext.Msg.INFO);
@@ -132,10 +129,7 @@ Ext
 						}
 					},
 					finalizeInvoiceGrp : function(invoiceGrpId) {
-						Helper
-								.showMsg(
-										'',
-										"Invoice Group"
+						Helper.showMessage('', "Invoice Group"
 												+ invoiceGrpId
 												+ " has been submitted for finalization. When the process is completed the Invoice Group will appear in Invoicing.",
 										btn, Ext.Msg.INFO);

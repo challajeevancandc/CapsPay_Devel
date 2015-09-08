@@ -53,10 +53,7 @@ Ext.define('CapsPay.view.mainview.project.batches.PopupWinController', {
 		} else if (isChecked == undefined) {
 			return;
 		} else {
-			Helper
-					.showMsg(
-							"Information",
-							"At least one parameter must be selected and its value cannot be blank.",
+			Helper.showMessage("Information","At least one parameter must be selected and its value cannot be blank.",
 							btn, Ext.MessageBox.INFO);
 		}
 	},
@@ -67,9 +64,7 @@ Ext.define('CapsPay.view.mainview.project.batches.PopupWinController', {
 			isChecked = true;
 			return isChecked;
 		} else {
-			Helper.showMsg("Information", fieldName
-					+ " cannot be blank if selected", btn,
-					Ext.MessageBox.INFO);
+			Helper.showMessage("Information", fieldName	+ " cannot be blank if selected", btn,Ext.MessageBox.INFO);
 			return;
 		}
 

@@ -33,12 +33,12 @@ Ext.define('CapsPay.view.adminview.setup.deductionlimits.DeductionLimitControlle
 			isDeductionLimitValid : function(cmbDeductionClass, nfMinAgeForCatchUp, nfCatchUpLimit) {
 				if(cmbDeductionClass.getRawValue()==='401K') {
 					if(nfMinAgeForCatchUp.getValue() == null || nfMinAgeForCatchUp.getValue() == 0) {
-						Helper.showMsg('Error','You must enter a non-zero Min Age For Catch Up before saving a 401K deduction class',null,Ext.MessageBox.ERROR);
+						Helper.showMessage('Error','You must enter a non-zero Min Age For Catch Up before saving a 401K deduction class',null,Ext.MessageBox.ERROR);
 						nfMinAgeForCatchUp.focus();
 						return false;
 					}
 					if(nfCatchUpLimit.getValue() == null || nfCatchUpLimit.getValue() == 0) {
-						Helper.showMsg('Error','You must enter a non-zero Catch Up Limit before saving a 401K deduction class',null,Ext.MessageBox.ERROR);
+						Helper.showMessage('Error','You must enter a non-zero Catch Up Limit before saving a 401K deduction class',null,Ext.MessageBox.ERROR);
 						nfCatchUpLimit.focus();
 						return false;
 					}

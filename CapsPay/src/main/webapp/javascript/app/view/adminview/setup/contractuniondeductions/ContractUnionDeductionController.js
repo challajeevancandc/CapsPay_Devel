@@ -60,28 +60,26 @@ Ext.define('CapsPay.view.adminview.setup.contractuniondeductions.ContractUnionDe
 		}
 	},
 	
-	isContractUnionDeductionValid : function(cbIsActive, cmbInActiveReason,
-			cbZeroNetCheck, nfNetCheckMinimum, txtBankRoute, txtBankAccount) {
-			debugger;
+	isContractUnionDeductionValid : function(cbIsActive, cmbInActiveReason,	cbZeroNetCheck, nfNetCheckMinimum, txtBankRoute, txtBankAccount) {
 		if(!cbIsActive.getValue()) {
 			if(cmbInActiveReason.getValue() == null) {
-				Helper.showMsg('Deduction Error','An Inactive Reason needs to be selected if Is Active is not checked!',null,Ext.MessageBox.ERROR);
+				Helper.showMessage('Deduction Error','An Inactive Reason needs to be selected if Is Active is not checked!',null,Ext.MessageBox.ERROR);
 				cmbInActiveReason.focus();
 				return false;
 			}
 		}
 		if(cbZeroNetCheck.getValue() && (nfNetCheckMinimum.getValue() == null || nfNetCheckMinimum.getValue() != 0)) {
-			Helper.showMsg('Deduction Error','Net Check Minimum must be 0.00 if Zero Net Check is checked.',null,Ext.MessageBox.ERROR);
+			Helper.showMessage('Deduction Error','Net Check Minimum must be 0.00 if Zero Net Check is checked.',null,Ext.MessageBox.ERROR);
 			nfNetCheckMinimum.focus();
 			return false;
 		}
 		if(txtBankAccount.getValue() != "" && txtBankRoute.getValue() == "") {
-			Helper.showMsg('Deduction Error','Bank Route cannot be blank if Bank Account is not blank.',null,Ext.MessageBox.ERROR);
+			Helper.showMessage('Deduction Error','Bank Route cannot be blank if Bank Account is not blank.',null,Ext.MessageBox.ERROR);
 			txtBankRoute.focus();
 			return false;
 		}
 		if(txtBankRoute.getValue() != "" && txtBankAccount.getValue() == "") {
-			Helper.showMsg('Deduction Error','Bank Account cannot be blank if Bank Route is not blank.',null,Ext.MessageBox.ERROR);
+			Helper.showMessage('Deduction Error','Bank Account cannot be blank if Bank Route is not blank.',null,Ext.MessageBox.ERROR);
 			txtBankAccount.focus();
 			return false;
 		}
