@@ -7,22 +7,23 @@ public class ContractHireLocationDto implements Serializable {
 
 	private static final long serialVersionUID = -5089227871412995005L;
 
-	private Long id;
+	private Long contractHireLocationId;
 	private String locCode;
 	private String locName;
-	private Integer idunionJurisdiction;
-	private Integer idcontract;
+	private Integer unionJurisdictionId;
+	private Integer contractId;
 	private Integer deleted;
 	private Integer updateCount;
 	private Date updateDatetime;
 	private Long updateUser;
 
-	public Long getId() {
-		return id;
+
+	public Long getContractHireLocationId() {
+		return contractHireLocationId;
 	}
 
-	public void setId(Long id) {
-		this.id = id;
+	public void setContractHireLocationId(Long contractHireLocationId) {
+		this.contractHireLocationId = contractHireLocationId;
 	}
 
 	public String getLocCode() {
@@ -41,20 +42,20 @@ public class ContractHireLocationDto implements Serializable {
 		this.locName = locName;
 	}
 
-	public Integer getIdunionJurisdiction() {
-		return idunionJurisdiction;
+	public Integer getUnionJurisdictionId() {
+		return unionJurisdictionId;
 	}
 
-	public void setIdunionJurisdiction(Integer idunionJurisdiction) {
-		this.idunionJurisdiction = idunionJurisdiction;
+	public void setUnionJurisdictionId(Integer unionJurisdictionId) {
+		this.unionJurisdictionId = unionJurisdictionId;
 	}
 
-	public Integer getIdcontract() {
-		return idcontract;
+	public Integer getContractId() {
+		return contractId;
 	}
 
-	public void setIdcontract(Integer idcontract) {
-		this.idcontract = idcontract;
+	public void setContractId(Integer contractId) {
+		this.contractId = contractId;
 	}
 
 	public Integer getDeleted() {

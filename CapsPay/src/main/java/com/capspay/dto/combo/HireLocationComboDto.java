@@ -6,16 +6,18 @@ public class HireLocationComboDto implements Serializable {
 
 	private static final long serialVersionUID = 2209088340104516120L;
 
-	private Long id;
+	private Long hireLocationId;
 	private String hireLocationCode;
 	private String hireLocationName;
 
-	public Long getId() {
-		return id;
+	
+
+	public Long getHireLocationId() {
+		return hireLocationId;
 	}
 
-	public void setId(Long id) {
-		this.id = id;
+	public void setHireLocationId(Long hireLocationId) {
+		this.hireLocationId = hireLocationId;
 	}
 
 	public String getHireLocationCode() {
