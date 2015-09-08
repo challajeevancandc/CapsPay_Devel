@@ -18,7 +18,11 @@ import javax.persistence.Table;
  * @author pdevi
  * 
  */
-@NamedQueries({ @NamedQuery(name = "FutaCreditReduction.getFutaCreditReductionList", query = "SELECT fcreduction FROM FutaCreditReduction fcreduction WHERE fcreduction.deleted = 0  ") })
+@NamedQueries({
+	@NamedQuery(name = "FutaCreditReduction.getFutaCreditReductionList", 
+			query = "SELECT fcreduction FROM FutaCreditReduction fcreduction WHERE fcreduction.deleted = 0  ") 
+	})
+
 @Entity
 @Table(name = "pr_futa_credit_reduction")
 public class FutaCreditReduction implements Serializable {
