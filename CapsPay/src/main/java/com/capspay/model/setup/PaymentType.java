@@ -94,16 +94,16 @@ public class PaymentType implements Serializable {
 	private Integer isSupplementalPay;
 
 	@Column(name = "rev_mask")
-	private String revMask;
+	private String revenueMask;
 
 	@Column(name = "exp_mask")
-	private String expMask;
+	private String expenseMask;
 
 	@Column(name = "rev_mask_corp")
-	private String revMaskCorp;
+	private String revenueMaskCorp;
 
 	@Column(name = "exp_mask_corp")
-	private String expMaskCorp;
+	private String expenseMaskCorp;
 
 	@Column(name = "status")
 	private String status;
@@ -289,36 +289,44 @@ public class PaymentType implements Serializable {
 		this.isSupplementalPay = isSupplementalPay;
 	}
 
-	public String getRevMask() {
-		return revMask;
+	public Long getPaymentTypeId() {
+		return paymentTypeId;
 	}
 
-	public void setRevMask(String revMask) {
-		this.revMask = revMask;
+	public void setPaymentTypeId(Long paymentTypeId) {
+		this.paymentTypeId = paymentTypeId;
 	}
 
-	public String getExpMask() {
-		return expMask;
+	public String getRevenueMask() {
+		return revenueMask;
 	}
 
-	public void setExpMask(String expMask) {
-		this.expMask = expMask;
+	public void setRevenueMask(String revenueMask) {
+		this.revenueMask = revenueMask;
 	}
 
-	public String getRevMaskCorp() {
-		return revMaskCorp;
+	public String getExpenseMask() {
+		return expenseMask;
 	}
 
-	public void setRevMaskCorp(String revMaskCorp) {
-		this.revMaskCorp = revMaskCorp;
+	public void setExpenseMask(String expenseMask) {
+		this.expenseMask = expenseMask;
 	}
 
-	public String getExpMaskCorp() {
-		return expMaskCorp;
+	public String getRevenueMaskCorp() {
+		return revenueMaskCorp;
 	}
 
-	public void setExpMaskCorp(String expMaskCorp) {
-		this.expMaskCorp = expMaskCorp;
+	public void setRevenueMaskCorp(String revenueMaskCorp) {
+		this.revenueMaskCorp = revenueMaskCorp;
+	}
+
+	public String getExpenseMaskCorp() {
+		return expenseMaskCorp;
+	}
+
+	public void setExpenseMaskCorp(String expenseMaskCorp) {
+		this.expenseMaskCorp = expenseMaskCorp;
 	}
 
 	public String getStatus() {
