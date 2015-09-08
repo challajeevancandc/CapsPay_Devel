@@ -19,7 +19,7 @@ Ext.define('CapsPay.view.navigation.NavPanelController',
 		// reload page after the change
 		window.location.reload();
 	},
-	onNavMenuItemClick : function(view, rec, item, index, e,
+	onMenuItemClick : function(view, rec, item, index, e,
 			eventArgs) {
 		
 		if (rec.get('parentId') === "root"

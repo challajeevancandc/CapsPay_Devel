@@ -109,7 +109,7 @@ Ext.define('CapsPay.view.navigation.NavPanel', {
 			store : '{navigationMenuList}'
 		},
 		listeners : {
-			itemclick : 'onNavMenuItemClick'
+			itemclick : 'onMenuItemClick'
 		}
 	} ]
 
