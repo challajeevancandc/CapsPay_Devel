@@ -8,27 +8,27 @@ Ext.define('CapsPay.model.security.User', {
 	extend : 'Ext.data.Model',
 	fields : [
 			{
-				name : 'id',
+				name : 'securityUserId',
 				type : 'int'
 			},
 			{
-				name : 'idOffice',
+				name : 'officeId',
 				type : 'int'
 			},
 			{
-				name : 'idClient',
+				name : 'clientId',
 				type : 'int'
 			},
 			{
-				name : 'client',
+				name : 'clientName',
 				type : 'string'
 			},
 			{
-				name : 'idProject',
+				name : 'projectId',
 				type : 'int'
 			},
 			{
-				name : 'project',
+				name : 'projectName',
 				type : 'string'
 			},
 			{

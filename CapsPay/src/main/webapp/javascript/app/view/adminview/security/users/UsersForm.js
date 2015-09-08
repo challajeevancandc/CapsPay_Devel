@@ -27,7 +27,7 @@ Ext.define('CapsPay.view.adminview.security.users.UsersForm', {
 	{
 		fieldLabel : 'Idsecurity User',
 		hidden : true,
-		name : 'id'
+		name : 'securityUserId'
 	}, {
 		fieldLabel : 'UpdateCount',
 		hidden : true,
@@ -76,7 +76,7 @@ Ext.define('CapsPay.view.adminview.security.users.UsersForm', {
 			bind : {
 				store : '{officeList}'
 			},
-			name : 'office'
+			name : 'officeId'
 		}, {
 			xtype : 'checkbox',
 			fieldLabel : 'CAPS Client Coordinator',
@@ -118,7 +118,7 @@ Ext.define('CapsPay.view.adminview.security.users.UsersForm', {
 				fieldLabel : '',
 				labelSeparator : '',
 				reference :'refClient',
-				name : 'client'
+				name : 'clientName'
 			} ]
 		}, {
 			xtype : 'checkbox',
@@ -159,7 +159,7 @@ Ext.define('CapsPay.view.adminview.security.users.UsersForm', {
 				xtype : 'displayfield',
 				fieldLabel : '',
 				labelSeparator : '',
-				name : 'project'
+				name : 'projectName'
 			} ]
 		}, {
 			xtype : 'checkbox',

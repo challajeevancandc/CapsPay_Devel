@@ -50,13 +50,13 @@ Ext.define('CapsPay.view.adminview.security.users.Users', {
 			text : 'Idsecurity User',
 			minWidth : 100,
 			hidden : true,
-			dataIndex : 'id'
+			dataIndex : 'securityUserId'
 		},
 		{
 			text : 'IdProject',
 			minWidth : 100,
 			hidden : true,
-			dataIndex : 'idProject'
+			dataIndex : 'projectId'
 		},
 		{
 			text : 'Flag',
@@ -98,24 +98,24 @@ Ext.define('CapsPay.view.adminview.security.users.Users', {
 			text : 'Client',
 			minWidth : 150,
 			flex:1,
-			dataIndex : 'client'
+			dataIndex : 'clientName'
 		},
 		 {
 			text : 'Project',
 			minWidth : 150,
 			flex:1,
-			dataIndex : 'project'
+			dataIndex : 'projectName'
 		},
 		{
 			text : 'IdOffice',
 			minWidth : 100,
 			hidden : true,
-			dataIndex : 'idOffice'
+			dataIndex : 'officeId'
 		}, {
 			text : 'IdClient',
 			minWidth : 100,
 			hidden : true,
-			dataIndex : 'idClient'
+			dataIndex : 'clientId'
 		},
 		 {
 			text : 'Is Active',
