@@ -8,15 +8,15 @@ Ext.define('CapsPay.model.setup.WcGroupDetail', {
 	extend : 'Ext.data.Model',
 	fields : [
 			{
-				name : 'id',
+				name : 'wcGroupDetailId',
 				type : 'int'
 			},
 			{
-				name : 'IdWcCode',
+				name : 'wcCodeId',
 				type : 'int'
 			},
 			{
-				name : 'IdWcGroup',
+				name : 'wcGroupId',
 				type : 'int'
 			},
 			{
@@ -28,11 +28,11 @@ Ext.define('CapsPay.model.setup.WcGroupDetail', {
 				type : 'string'
 			},
 			{
-				name : 'basedOnHours',
+				name : 'isBasedOnHours',
 				type : 'int'
 			},
 			{
-				name : 'excludeCorps',
+				name : 'isExcludeCorps',
 				type : 'int'
 			},
 			{
@@ -47,13 +47,11 @@ Ext.define('CapsPay.model.setup.WcGroupDetail', {
 				name : 'effectiveDate',
 				type : 'date',
 				convert : function(v, record) {
-					return Ext.util.Format.date(new Date(
-							record.data.effectiveDate), Helper
-							.getDefaultDateFormat());
+					return Ext.util.Format.date(new Date(record.data.effectiveDate), Helper.getDefaultDateFormat());
 				}
 			},
 			{
-				name : 'IdWcState',
+				name : 'wcStateId',
 				type : 'int'
 			},
 			{
@@ -72,9 +70,7 @@ Ext.define('CapsPay.model.setup.WcGroupDetail', {
 				name : 'updateDatetime',
 				type : 'date',
 				convert : function(v, record) {
-					return Ext.util.Format.date(new Date(
-							record.data.updateDatetime), Helper
-							.getDefaultDateTimeFormat());
+					return Ext.util.Format.date(new Date(record.data.updateDatetime), Helper.getDefaultDateTimeFormat());
 				}
 			} ]
 

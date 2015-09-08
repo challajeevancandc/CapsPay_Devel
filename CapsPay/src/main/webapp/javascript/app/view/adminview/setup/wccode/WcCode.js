@@ -31,20 +31,18 @@ Ext.define('CapsPay.view.adminview.setup.wccode.WcCode', {
 		// upon model data type
 		modelName : 'CapsPay.model.setup.WcCode',
 		reference : 'wcCodeGrid',
-//		titleText : 'W/C Code Details',
 		columns : [ {
 			xtype : 'rownumberer',
 			width : 40
 		}, {
-			text : 'IdWc Code',
+			text : 'WcCode Id',
 			hidden : true,
 			minWidth : 100,
 			flex : 1,
-			dataIndex : 'id'
+			dataIndex : 'wcCodeId'
 		}, {
 			text : 'Wc Code',
 			minWidth : 200,
-			//flex : 1,
 			dataIndex : 'wcCode'
 		}, {
 			text : 'Description',

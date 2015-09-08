@@ -25,9 +25,9 @@ Ext.define('CapsPay.view.adminview.setup.wcgroupdetails.WcGroupDetailsForm', {
 	/* hidden field is used to save the form */
 	{
 		xtype : 'customtextfield',
-		fieldLabel : 'IdWcGroupDetail',
+		fieldLabel : 'WcGroupDetailId',
 		hidden : true,
-		name : 'id',
+		name : 'wcGroupDetailId',
 		anchor : '70%'
 	}, {
 		xtype : 'customtextfield',
@@ -54,7 +54,7 @@ Ext.define('CapsPay.view.adminview.setup.wcgroupdetails.WcGroupDetailsForm', {
 			displayField : 'wcCode',
 			queryMode : 'local',
 			bind : {
-				store : '{wCCodeList}'
+				store : '{wcCodeList}'
 			},
 			maxWidth : 210,
 			width : '40%',
@@ -91,7 +91,7 @@ Ext.define('CapsPay.view.adminview.setup.wcgroupdetails.WcGroupDetailsForm', {
 			margin : '0 0 0 20',
 			inputValue : 1,
 			uncheckedValue : 0,
-			name : 'basedOnHours'
+			name : 'isBasedOnHours'
 		}
 
 		]
@@ -117,7 +117,7 @@ Ext.define('CapsPay.view.adminview.setup.wcgroupdetails.WcGroupDetailsForm', {
 			margin : '0 0 0 20',
 			inputValue : 1,
 			uncheckedValue : 0,
-			name : 'excludeCorps'
+			name : 'isExcludeCorps'
 		} ]
 	}, {
 		xtype : 'customnumberfield',

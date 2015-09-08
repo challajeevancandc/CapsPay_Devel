@@ -23,7 +23,7 @@ Ext.define('CapsPay.view.adminview.setup.wcgroupdetails.WcGroupDetailsModel', {
 				}
 			}
 		},
-		wCGroupList : {
+		wcGroupList : {
 			model : 'CapsPay.model.setup.WcGroup',
 			autoLoad : true,
 			autoDestroy : true,
@@ -36,7 +36,7 @@ Ext.define('CapsPay.view.adminview.setup.wcgroupdetails.WcGroupDetailsModel', {
 				}
 			}
 		},
-		wCCodeList : {
+		wcCodeList : {
 			model : 'CapsPay.model.setup.WcCode',
 			autoLoad : true,
 			autoDestroy : true,

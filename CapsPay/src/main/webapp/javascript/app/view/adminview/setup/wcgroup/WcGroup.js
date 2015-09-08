@@ -31,17 +31,15 @@ Ext.define('CapsPay.view.adminview.setup.wcgroup.WcGroup', {
 		// upon model data type
 		modelName : 'CapsPay.model.setup.WcGroup',
 		reference  : 'wcGroupGrid',
-//		titleText : 'W/C Group',
 		columns : [ {
 			xtype : 'rownumberer',
 			width : 40
 		}, {
-			text : 'IdWC Group',
-			flex : 1,
+			text : 'WC Group Id',
 			hidden : true,
 			minWidth : 100,
 			flex : 1,
-			dataIndex : 'id'
+			dataIndex : 'wcGroupId'
 		}, {
 			text : 'Wc Group',
 			minWidth : 200,
@@ -56,12 +54,12 @@ Ext.define('CapsPay.view.adminview.setup.wcgroup.WcGroup', {
 			text : 'Rev Gl Acct',
 			minWidth : 200,
 			flex : 1,
-			dataIndex : 'revGlAcct'
+			dataIndex : 'revenueGlAccount'
 		}, {
 			text : 'Exp Ratio',
 			minWidth : 200,
 			flex : 1,
-			dataIndex : 'expRatio'
+			dataIndex : 'expenseRatio'
 		}, {
 			text : 'Is Ot Premium',
 			minWidth : 130,

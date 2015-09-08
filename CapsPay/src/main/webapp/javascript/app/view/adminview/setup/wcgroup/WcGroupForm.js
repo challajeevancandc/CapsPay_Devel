@@ -23,9 +23,9 @@ Ext.define('CapsPay.view.adminview.setup.wcgroup.WcGroupForm', {
 	/* hidden field is used to save the form */
 	{
 		xtype : 'customtextfield',
-		fieldLabel : 'IdWc Group',
+		fieldLabel : 'Wc Group Id',
 		hidden : true,
-		name : 'id',
+		name : 'wcGroupId',
 		anchor : '70%'
 	}, {
 		xtype : 'customtextfield',
@@ -57,8 +57,8 @@ Ext.define('CapsPay.view.adminview.setup.wcgroup.WcGroupForm', {
 		fieldLabel : 'Revenue GL Account',
 		maxWidth : 400,
 		anchor : '70%',
-		valueField : 'glAcct',
-		displayField : 'glAcctName',
+		valueField : 'glAccount',
+		displayField : 'glAccountName',
 		queryMode : 'local',
 		bind : {
 			store : '{revenueGlAccountList}'
@@ -66,7 +66,7 @@ Ext.define('CapsPay.view.adminview.setup.wcgroup.WcGroupForm', {
 		listConfig : {
 			minWidth : 350
 		},
-		name : 'revGlAcct'
+		name : 'revenueGlAccount'
 	}, {
 		xtype : 'customnumberfield',
 		fieldLabel : 'Expense Ratio',
@@ -74,7 +74,7 @@ Ext.define('CapsPay.view.adminview.setup.wcgroup.WcGroupForm', {
 		decimalPrecision : 2,
 		maxWidth : 300,
 		anchor : '70%',
-		name : 'expRatio'
+		name : 'expenseRatio'
 	}, {
 		xtype : 'container',
 		layout : 'hbox',
