@@ -7,40 +7,40 @@ public class GLAccountDto implements Serializable {
 
 	private static final long serialVersionUID = 4178503375072272763L;
 
-	private Long id;
-	private Long ideor;
-	private String glAcct;
+	private Long glAccountId;
+	private Long eorId;
+	private String glAccount;
 	private String description;
-	private Long idoverheadType;
+	private Long overheadTypeId;
 	private Integer deleted = 0;
 	private Integer updateCount = 0;
 	private Date updateDatetime;
 	private Long updateUser;
-	private String glAcctName;
+	private String glAccountName;
 	private Boolean success = false;
 
-	public Long getId() {
-		return id;
+	public Long getGlAccountId() {
+		return glAccountId;
 	}
 
-	public void setId(Long id) {
-		this.id = id;
+	public void setGlAccountId(Long glAccountId) {
+		this.glAccountId = glAccountId;
 	}
 
-	public Long getIdeor() {
-		return ideor;
+	public Long getEorId() {
+		return eorId;
 	}
 
-	public void setIdeor(Long ideor) {
-		this.ideor = ideor;
+	public void setEorId(Long eorId) {
+		this.eorId = eorId;
 	}
 
-	public String getGlAcct() {
-		return glAcct;
+	public String getGlAccount() {
+		return glAccount;
 	}
 
-	public void setGlAcct(String glAcct) {
-		this.glAcct = glAcct;
+	public void setGlAccount(String glAccount) {
+		this.glAccount = glAccount;
 	}
 
 	public String getDescription() {
@@ -51,12 +51,12 @@ public class GLAccountDto implements Serializable {
 		this.description = description;
 	}
 
-	public Long getIdoverheadType() {
-		return idoverheadType;
+	public Long getOverheadTypeId() {
+		return overheadTypeId;
 	}
 
-	public void setIdoverheadType(Long idoverheadType) {
-		this.idoverheadType = idoverheadType;
+	public void setOverheadTypeId(Long overheadTypeId) {
+		this.overheadTypeId = overheadTypeId;
 	}
 
 	public Integer getDeleted() {
@@ -91,12 +91,12 @@ public class GLAccountDto implements Serializable {
 		this.updateUser = updateUser;
 	}
 
-	public String getGlAcctName() {
-		return glAcctName;
+	public String getGlAccountName() {
+		return glAccountName;
 	}
 
-	public void setGlAcctName(String glAcctName) {
-		this.glAcctName = glAcctName;
+	public void setGlAccountName(String glAccountName) {
+		this.glAccountName = glAccountName;
 	}
 
 	public Boolean getSuccess() {

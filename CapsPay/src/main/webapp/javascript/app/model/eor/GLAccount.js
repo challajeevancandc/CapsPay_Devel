@@ -8,15 +8,15 @@ Ext.define('CapsPay.model.eor.GLAccount', {
 	extend : 'Ext.data.Model',
 	fields : [
 			{
-				name : 'id',
+				name : 'glAccountId',
 				type : 'int'
 			},
 			{
-				name : 'ideor',
+				name : 'eorId',
 				type : 'int'
 			},
 			{
-				name : 'glAcct',
+				name : 'glAccount',
 				type : 'string'
 			},
 			{
@@ -24,7 +24,7 @@ Ext.define('CapsPay.model.eor.GLAccount', {
 				type : 'string'
 			},
 			{
-				name : 'idoverheadType',
+				name : 'overheadTypeId',
 				type : 'int'
 			},
 			{
@@ -49,10 +49,10 @@ Ext.define('CapsPay.model.eor.GLAccount', {
 				}
 			},
 			{
-				name : 'glAcctName',
+				name : 'glAccountName',
 				type : 'string',
 				convert : function(v, record) {
-					return record.get('glAcct') + ' : '
+					return record.get('glAccount') + ' : '
 							+ record.get('description');
 				}
 			} ]

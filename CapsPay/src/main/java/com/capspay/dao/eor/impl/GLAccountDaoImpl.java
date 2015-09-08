@@ -136,7 +136,7 @@ public class GLAccountDaoImpl implements GLAccountDao {
 	@SuppressWarnings("unchecked")
 	public List<GLAccount> getGLAccountComboList(String filterParam) {
 		List<GLAccount> glAccountComboList = new ArrayList<GLAccount>();
-		logger.info("BillingSuiDaoImpl -> getYearBillingSuiComboList");
+		logger.info("GLAccountDaoImpl -> getGLAccountComboList");
 		try {
 			return (List<GLAccount>) entityManager.createNamedQuery(GLAccount.GET_GLACCOUNT_COMBO_LIST_BY_EOR);
 		} catch (Exception e) {

@@ -91,7 +91,7 @@ public class GLAccountServiceImpl implements GLAccountService {
 		for (GLAccount glAccount : glAccountList) {
 			GLAccountComboDto glAccountComboDto = new GLAccountComboDto();
 			// workStatusComboDto.setId((Long) workStatus[0]);
-			glAccountComboDto.setGlAcct(glAccount.getGlAcct());
+			glAccountComboDto.setGlAccount(glAccount.getGlAccount());
 			glAccountComboDto.setDescription(glAccount.getDescription());
 			glAccountComboDtoList.add(glAccountComboDto);
 		}

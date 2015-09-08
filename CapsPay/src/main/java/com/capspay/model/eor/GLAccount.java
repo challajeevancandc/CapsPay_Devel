@@ -23,7 +23,7 @@ import javax.persistence.Table;
 	@NamedQuery(name="GLAccount.getGLAccountListByEor" , 
 	                      query="SELECT g FROM GLAccount g WHERE g.deleted = 0  "),
   	@NamedQuery(name="GLAccount.getGLAccountComboList" , 
-  	                      query="SELECT g FROM GLAccount g WHERE g.deleted = 0 ORDER BY glAcct, description ")	                      
+  	                      query="SELECT g FROM GLAccount g WHERE g.deleted = 0 ORDER BY g.glAccount, g.description ")	                      
 })
 
 @Entity
@@ -38,19 +38,19 @@ public class GLAccount implements Serializable {
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
 	@Column(name = "idglacct")
-	private Long id;
+	private Long glAccountId;
 
 	@Column(name = "ideor")
-	private Long ideor;
+	private Long eorId;
 
 	@Column(name = "gl_acct")
-	private String glAcct;
+	private String glAccount;
 
 	@Column(name = "description")
 	private String description;
 
 	@Column(name = "idoverhead_type")
-	private Long idoverheadType;
+	private Long overheadTypeId;
 
 	@Column(name = "Deleted")
 	private Integer deleted = 0;
@@ -64,28 +64,28 @@ public class GLAccount implements Serializable {
 	@Column(name = "update_user")
 	private Long updateUser;
 
-	public Long getId() {
-		return id;
+	public Long getGlAccountId() {
+		return glAccountId;
 	}
 
-	public void setId(Long id) {
-		this.id = id;
+	public void setGlAccountId(Long glAccountId) {
+		this.glAccountId = glAccountId;
 	}
 
-	public Long getIdeor() {
-		return ideor;
+	public Long getEorId() {
+		return eorId;
 	}
 
-	public void setIdeor(Long ideor) {
-		this.ideor = ideor;
+	public void setEorId(Long eorId) {
+		this.eorId = eorId;
 	}
 
-	public String getGlAcct() {
-		return glAcct;
+	public String getGlAccount() {
+		return glAccount;
 	}
 
-	public void setGlAcct(String glAcct) {
-		this.glAcct = glAcct;
+	public void setGlAccount(String glAccount) {
+		this.glAccount = glAccount;
 	}
 
 	public String getDescription() {
@@ -96,12 +96,12 @@ public class GLAccount implements Serializable {
 		this.description = description;
 	}
 
-	public Long getIdoverheadType() {
-		return idoverheadType;
+	public Long getOverheadTypeId() {
+		return overheadTypeId;
 	}
 
-	public void setIdoverheadType(Long idoverheadType) {
-		this.idoverheadType = idoverheadType;
+	public void setOverheadTypeId(Long overheadTypeId) {
+		this.overheadTypeId = overheadTypeId;
 	}
 
 	public Integer getDeleted() {
