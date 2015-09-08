@@ -29,7 +29,7 @@ Ext.define('CapsPay.view.adminview.eor.taxpayments.TaxPaymentForm', {
 		xtype : 'textfield',
 		hidden : true,
 		fieldLabel : 'IdTax Type',
-		name : 'id'
+		name : 'taxPaymentId'
 	}, {
 		xtype : 'textfield',
 		hidden : true,
@@ -41,7 +41,7 @@ Ext.define('CapsPay.view.adminview.eor.taxpayments.TaxPaymentForm', {
 		xtype : 'displayfield',
 		fieldLabel : 'Tax Type',
 		width : '100%',
-		name : 'taxtType'
+		name : 'taxType'
 	}, {
 		xtype : 'displayfield',
 		fieldLabel : 'Description',
