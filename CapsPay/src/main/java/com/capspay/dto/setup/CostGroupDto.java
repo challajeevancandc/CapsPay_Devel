@@ -8,7 +8,7 @@ public class CostGroupDto implements Serializable {
 
 	private static final long serialVersionUID = 4308930145953730965L;
 
-	private Long costGroupid;
+	private Long costGroupId;
 	private Long eorId;
 	private String costGroup;
 	private String description;
@@ -19,12 +19,14 @@ public class CostGroupDto implements Serializable {
 	private Long updateUser;
 	private Boolean success = false;
 
-	public Long getCostGroupid() {
-		return costGroupid;
+	
+
+	public Long getCostGroupId() {
+		return costGroupId;
 	}
 
-	public void setCostGroupid(Long costGroupid) {
-		this.costGroupid = costGroupid;
+	public void setCostGroupId(Long costGroupId) {
+		this.costGroupId = costGroupId;
 	}
 
 	public Long getEorId() {

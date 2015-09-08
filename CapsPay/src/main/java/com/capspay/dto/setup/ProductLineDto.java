@@ -11,7 +11,7 @@ public class ProductLineDto implements Serializable {
 	private String productLine;
 	private String description;
 	private String status;
-	private String acctMask;
+	private String accountMask;
 	private Integer deleted = 0;
 	private Integer updateCount = 0;
 	private Date createDatetime;
@@ -52,12 +52,12 @@ public class ProductLineDto implements Serializable {
 		this.status = status;
 	}
 
-	public String getAcctMask() {
-		return acctMask;
+	public String getAccountMask() {
+		return accountMask;
 	}
 
-	public void setAcctMask(String acctMask) {
-		this.acctMask = acctMask;
+	public void setAccountMask(String accountMask) {
+		this.accountMask = accountMask;
 	}
 
 	public Integer getDeleted() {

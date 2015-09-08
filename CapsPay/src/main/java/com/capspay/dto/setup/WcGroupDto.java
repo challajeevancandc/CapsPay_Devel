@@ -12,10 +12,10 @@ public class WcGroupDto implements Serializable {
 	private String description;
 	private Integer isOtPremium;
 	private Integer isExcludeCorp;
-	private Double expRatio;
-	private String expGlAcct;
+	private Double expenseRatio;
+	private String expenseGlAcct;
 	private String liaGlAcct;
-	private String revGlAcct;
+	private String revenueGlAcct;
 	private Integer isActive;
 	private Integer deleted = 0;
 	private Integer updateCount = 0;
@@ -64,20 +64,29 @@ public class WcGroupDto implements Serializable {
 		this.isExcludeCorp = isExcludeCorp;
 	}
 
-	public Double getExpRatio() {
-		return expRatio;
+
+	public Double getExpenseRatio() {
+		return expenseRatio;
 	}
 
-	public void setExpRatio(Double expRatio) {
-		this.expRatio = expRatio;
+	public void setExpenseRatio(Double expenseRatio) {
+		this.expenseRatio = expenseRatio;
 	}
 
-	public String getExpGlAcct() {
-		return expGlAcct;
+	public String getExpenseGlAcct() {
+		return expenseGlAcct;
 	}
 
-	public void setExpGlAcct(String expGlAcct) {
-		this.expGlAcct = expGlAcct;
+	public void setExpenseGlAcct(String expenseGlAcct) {
+		this.expenseGlAcct = expenseGlAcct;
+	}
+
+	public String getRevenueGlAcct() {
+		return revenueGlAcct;
+	}
+
+	public void setRevenueGlAcct(String revenueGlAcct) {
+		this.revenueGlAcct = revenueGlAcct;
 	}
 
 	public String getLiaGlAcct() {
@@ -86,14 +95,6 @@ public class WcGroupDto implements Serializable {
 
 	public void setLiaGlAcct(String liaGlAcct) {
 		this.liaGlAcct = liaGlAcct;
-	}
-
-	public String getRevGlAcct() {
-		return revGlAcct;
-	}
-
-	public void setRevGlAcct(String revGlAcct) {
-		this.revGlAcct = revGlAcct;
 	}
 
 	public Integer getIsActive() {
