@@ -33,10 +33,10 @@ public class OverheadType implements Serializable {
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
 	@Column(name = "idoverhead_type")
-	private Long id;
+	private Long overheadTypeId;
 
 	@Column(name = "idEor")
-	private Long ideor;
+	private Long eorId;
 
 	@Column(name = "overhead_type")
 	private String overheadType;
@@ -56,20 +56,22 @@ public class OverheadType implements Serializable {
 	@Column(name = "update_user")
 	private Long updateUser;
 
-	public Long getId() {
-		return id;
+	
+
+	public Long getOverheadTypeId() {
+		return overheadTypeId;
 	}
 
-	public void setId(Long id) {
-		this.id = id;
+	public void setOverheadTypeId(Long overheadTypeId) {
+		this.overheadTypeId = overheadTypeId;
 	}
 
-	public Long getIdeor() {
-		return ideor;
+	public Long getEorId() {
+		return eorId;
 	}
 
-	public void setIdeor(Long ideor) {
-		this.ideor = ideor;
+	public void setEorId(Long eorId) {
+		this.eorId = eorId;
 	}
 
 	public String getOverheadType() {
