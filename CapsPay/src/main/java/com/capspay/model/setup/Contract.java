@@ -20,8 +20,13 @@ import javax.persistence.Table;
  */
 
 @NamedQueries({
-		@NamedQuery(name = "Contract.getContractList", query = "SELECT contract FROM Contract contract WHERE contract.deleted = 0  "),
-		@NamedQuery(name = "Contract.getContractComboList", query = "SELECT id,contractName FROM Contract contract WHERE contract.deleted = 0 AND ideor = 1 ORDER BY contract_name ") })
+	@NamedQuery(name = "Contract.getContractList",
+				                 query = "SELECT contract FROM Contract contract WHERE contract.deleted = 0  "),
+	@NamedQuery(name = "Contract.getContractComboList",
+		                         query = "SELECT contract.id,contract.contractName FROM Contract contract WHERE contract.deleted = 0 ORDER BY contract.contractName ") 
+		
+})
+
 @Entity
 @Table(name = "hg_contract")
 public class Contract implements Serializable {
@@ -33,7 +38,7 @@ public class Contract implements Serializable {
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
 	@Column(name = "idContract")
-	private Long id;
+	private Long contractId;
 
 	@Column(name = "contract_name")
 	private String contractName;
@@ -107,12 +112,12 @@ public class Contract implements Serializable {
 	@Column(name = "Deleted")
 	private Integer deleted = 0;
 
-	public Long getId() {
-		return id;
+	public Long getContractId() {
+		return contractId;
 	}
 
-	public void setId(Long id) {
-		this.id = id;
+	public void setContractId(Long contractId) {
+		this.contractId = contractId;
 	}
 
 	public String getContractName() {

@@ -18,8 +18,7 @@ import com.capspay.model.setup.Contract;
  */
 @Repository
 public class ContractDaoImpl implements ContractDao {
-	private static final Logger logger = LoggerFactory
-			.getLogger(ContractDaoImpl.class);
+	private static final Logger logger = LoggerFactory.getLogger(ContractDaoImpl.class);
 
 	@PersistenceContext
 	private EntityManager entityManager;
@@ -30,6 +29,8 @@ public class ContractDaoImpl implements ContractDao {
 			Integer pageSize, String sortColumn, String sortDirection,
 			String filter) {
 
+		logger.info("ContractDaoImpl -> getContractList");
+		return (List<Contract>) entityManager.createNamedQuery(Contract.GET_CONTRACT_LIST);
 		/*
 		 * Criteria criteria = this.sessionFactory.getCurrentSession()
 		 * .createCriteria(Contract.class);
@@ -55,9 +56,7 @@ public class ContractDaoImpl implements ContractDao {
 		 * (List<Contract>) criteria.list();
 		 */
 
-		logger.info("ContractDaoImpl -> getContractList");
-		return (List<Contract>) entityManager
-				.createNamedQuery(Contract.GET_CONTRACT_LIST);
+		
 		/*
 		 * return (List<Contract>) this.sessionFactory.getCurrentSession()
 		 * .createCriteria(Contract.class) .add(Restrictions.ne("deleted", 1))
@@ -123,8 +122,7 @@ public class ContractDaoImpl implements ContractDao {
 		ArrayList<Object[]> contractArray = new ArrayList<Object[]>();
 		logger.info("ContractDaoImpl -> getContractComboList");
 		try {
-			return (List<Object[]>) entityManager
-					.createNamedQuery(Contract.GET_CONTRACT_COMBO_LIST);
+			return (List<Object[]>) entityManager.createNamedQuery(Contract.GET_CONTRACT_COMBO_LIST);
 			/*
 			 * List<Object[]> contractList = this.sessionFactory
 			 * .getCurrentSession() .createCriteria(Contract.class)
