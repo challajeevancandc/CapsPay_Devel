@@ -25,9 +25,9 @@ Ext.define('CapsPay.view.adminview.setup.wccode.WcCodeForm', {
 	/* hidden field is used to save the form */
 	{
 		xtype : 'customtextfield',
-		fieldLabel : 'IdWc Code',
+		fieldLabel : 'WcCode Id',
 		hidden : true,
-		name : 'id',
+		name : 'wcCodeId',
 		anchor : '70%'
 	}, {
 		xtype : 'customtextfield',

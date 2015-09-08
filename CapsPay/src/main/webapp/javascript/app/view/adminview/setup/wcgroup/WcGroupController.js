@@ -11,5 +11,19 @@ Ext.define('CapsPay.view.adminview.setup.wcgroup.WcGroupController', {
 	 * this mixin provides the save/delete/update/clear/refresh functionality on
 	 * respective button click
 	 */
-	mixins : [ 'CapsPay.util.CommonToolbarFunction' ]
+	mixins : [ 'CapsPay.util.CommonToolbarFunction' ],
+	
+	//saving/updating the form
+	onSaveBtnClick : function(btn) {
+		this.currentForm = this.lookupReference('wcGroupForm');
+		this.currentGrid = this.lookupReference('wcGroupGrid');
+		var formFieldValues = this.currentForm.getValues();
+		// update the record
+		if (formFieldValues.wcGroupId != null && formFieldValues.wcGroupId != '') { 
+			this.saveFormDetails(this.currentGrid, this.currentForm, formFieldValues, true);
+		} else { // new record saving
+			this.saveFormDetails(this.currentGrid, this.currentForm, formFieldValues, false);
+		}
+	
+	}
 });

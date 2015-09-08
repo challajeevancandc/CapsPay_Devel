@@ -40,9 +40,9 @@ Ext.define('CapsPay.view.adminview.setup.wcgroupdetails.WcGroupDetails', {
 			labelSeparator : '',
 			valueField : 'wcGroup',
 			displayField : 'wcGroupDesc',
-			name:'wcGroup',
+			name:'wcGroupId',
 			emptyText : 'Select Group...',
-			reference : 'gridWcGroupCmb',
+			reference : 'wcGroupCmb',
 			queryMode : 'local',
 			width : '50%',
 			maxWidth : 350,
@@ -51,7 +51,7 @@ Ext.define('CapsPay.view.adminview.setup.wcgroupdetails.WcGroupDetails', {
 				minWidth : 400
 			},
 			bind : {
-				store : '{wCGroupList}'
+				store : '{wcGroupList}'
 			}
 		// ,
 		// listeners : {
@@ -68,7 +68,7 @@ Ext.define('CapsPay.view.adminview.setup.wcgroupdetails.WcGroupDetails', {
 			displayField : 'name',
 			name:'state',
 			emptyText : 'Select State...',
-			reference : 'gridWcGroupStateCmb',
+			reference : 'wcGroupStateCmb',
 			queryMode : 'local',
 			width : '50%',
 			maxWidth : 150,
@@ -101,12 +101,12 @@ Ext.define('CapsPay.view.adminview.setup.wcgroupdetails.WcGroupDetails', {
 			text : 'Based On Hours',
 			minWidth : 150,
 			flex : 1,
-			dataIndex : 'basedOnHours'
+			dataIndex : 'isBasedOnHours'
 		}, {
 			text : 'Exclude Corps',
 			minWidth : 120,
 			flex : 1,
-			dataIndex : 'excludeCorps'
+			dataIndex : 'isExcludeCorps'
 		}, {
 			text : 'Rate',
 			minWidth : 200,
@@ -124,17 +124,17 @@ Ext.define('CapsPay.view.adminview.setup.wcgroupdetails.WcGroupDetails', {
 			renderer : Ext.util.Format.dateRenderer('Y-m-d'),
 			dataIndex : 'effectiveDate'
 		}, {
-			text : 'Idwc State',
+			text : 'Wc State Id',
 			minWidth : 100,
 			hidden : true,
 			flex : 1,
-			dataIndex : 'IdWcState'
+			dataIndex : 'wcStateId'
 		}, {
-			text : 'Idwc Code',
+			text : 'Wc Code Id',
 			minWidth : 100,
 			hidden : true,
 			flex : 1,
-			dataIndex : 'IdWcCode'
+			dataIndex : 'wcCodeId'
 		}, {
 			text : 'Update User',
 			minWidth : 130,

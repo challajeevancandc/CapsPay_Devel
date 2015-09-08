@@ -8,7 +8,7 @@ Ext.define('CapsPay.model.setup.WcCode', {
 	extend : 'Ext.data.Model',
 	fields : [
 			{
-				name : 'id',
+				name : 'wcCodeId',
 				type : 'int'
 			},
 			{
@@ -35,9 +35,7 @@ Ext.define('CapsPay.model.setup.WcCode', {
 				name : 'updateDatetime',
 				type : 'date',
 				convert : function(v, record) {
-					return Ext.util.Format.date(new Date(
-							record.data.updateDatetime), Helper
-							.getDefaultDateTimeFormat());
+					return Ext.util.Format.date(new Date(record.data.updateDatetime), Helper.getDefaultDateTimeFormat());
 				}
 			} ]
 

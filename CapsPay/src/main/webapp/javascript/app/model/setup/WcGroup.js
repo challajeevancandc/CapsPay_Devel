@@ -8,7 +8,7 @@ Ext.define('CapsPay.model.setup.WcGroup', {
 	extend : 'Ext.data.Model',
 	fields : [
 			{
-				name : 'id',
+				name : 'wcGroupId',
 				type : 'int'
 			},
 			{
@@ -28,19 +28,19 @@ Ext.define('CapsPay.model.setup.WcGroup', {
 				type : 'int'
 			},
 			{
-				name : 'expRatio',
+				name : 'expenseRatio',
 				type : 'float'
 			},
 			{
-				name : 'expGlAcct',
+				name : 'expenseGlAccount',
 				type : 'string'
 			},
 			{
-				name : 'liaGlAcct',
+				name : 'liableGlAccount',
 				type : 'string'
 			},
 			{
-				name : 'revGlAcct',
+				name : 'revenueGlAccount',
 				type : 'string'
 			},
 			{
@@ -63,16 +63,13 @@ Ext.define('CapsPay.model.setup.WcGroup', {
 				name : 'updateDatetime',
 				type : 'date',
 				convert : function(v, record) {
-					return Ext.util.Format.date(new Date(
-							record.data.updateDatetime), Helper
-							.getDefaultDateTimeFormat());
+					return Ext.util.Format.date(new Date(record.data.updateDatetime), Helper.getDefaultDateTimeFormat());
 				}
 			},{
 				name : 'wcGroupDesc',
 				type : 'string',
 				convert : function(v, record) {
-					return record.get('wcGroup') + ' - '
-							+ record.get('description')
+					return record.get('wcGroup') + ' - ' + record.get('description');
 				}
 			} ]
 
