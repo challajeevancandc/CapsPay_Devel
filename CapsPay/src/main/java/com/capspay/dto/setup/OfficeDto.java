@@ -6,17 +6,17 @@ import java.util.Date;
 /**
  * setup - office Dto
  * 
- * @author kshahu
+ * @author pdevi
  * 
  */
 public class OfficeDto implements Serializable {
 
 	private static final long serialVersionUID = 4008043195507950356L;
 
-	private Long id;
+	private Long officeId;
 	private String officeName;
-	private String line1;
-	private String line2;
+	private String addressLine1;
+	private String addressLine2;
 	private String city;
 	private String state;
 	private String zip;
@@ -28,7 +28,7 @@ public class OfficeDto implements Serializable {
 	private String phone;
 	private String fax;
 	private String email;
-	private Integer virtualOffice = 0;
+	private Integer isVirtualOffice = 0;
 	private String checkMemo;
 	private String processCenterName;
 	private Long updateUser;
@@ -42,12 +42,12 @@ public class OfficeDto implements Serializable {
 		this.success = success;
 	}
 
-	public Long getId() {
-		return id;
+	public Long getOfficeId() {
+		return officeId;
 	}
 
-	public void setId(Long id) {
-		this.id = id;
+	public void setOfficeId(Long officeId) {
+		this.officeId = officeId;
 	}
 
 	public String getOfficeName() {
@@ -58,20 +58,20 @@ public class OfficeDto implements Serializable {
 		this.officeName = officeName;
 	}
 
-	public String getLine1() {
-		return line1;
+	public String getAddressLine1() {
+		return addressLine1;
 	}
 
-	public void setLine1(String line1) {
-		this.line1 = line1;
+	public void setAddressLine1(String addressLine1) {
+		this.addressLine1 = addressLine1;
 	}
 
-	public String getLine2() {
-		return line2;
+	public String getAddressLine2() {
+		return addressLine2;
 	}
 
-	public void setLine2(String line2) {
-		this.line2 = line2;
+	public void setAddressLine2(String addressLine2) {
+		this.addressLine2 = addressLine2;
 	}
 
 	public String getCity() {
@@ -162,12 +162,12 @@ public class OfficeDto implements Serializable {
 		this.email = email;
 	}
 
-	public Integer getVirtualOffice() {
-		return virtualOffice;
+	public Integer getIsVirtualOffice() {
+		return isVirtualOffice;
 	}
 
-	public void setVirtualOffice(Integer virtualOffice) {
-		this.virtualOffice = virtualOffice;
+	public void setIsVirtualOffice(Integer isVirtualOffice) {
+		this.isVirtualOffice = isVirtualOffice;
 	}
 
 	public String getCheckMemo() {
