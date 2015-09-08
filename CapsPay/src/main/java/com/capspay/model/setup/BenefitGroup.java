@@ -39,7 +39,7 @@ public class BenefitGroup implements Serializable {
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
 	@Column(name = "idbenefit_group")
-	private Long benefitGroupid;
+	private Long benefitGroupId;
 
 	@Column(name = "benefit_group")
 	private String benefitGroup;
@@ -89,12 +89,12 @@ public class BenefitGroup implements Serializable {
 	@Column(name = "update_user")
 	private Long updateUser;
 
-	public Long getBenefitGroupid() {
-		return benefitGroupid;
+	public Long getBenefitGroupId() {
+		return benefitGroupId;
 	}
 
-	public void setBenefitGroupid(Long benefitGroupid) {
-		this.benefitGroupid = benefitGroupid;
+	public void setBenefitGroupId(Long benefitGroupid) {
+		this.benefitGroupId = benefitGroupid;
 	}
 
 	public String getBenefitGroup() {

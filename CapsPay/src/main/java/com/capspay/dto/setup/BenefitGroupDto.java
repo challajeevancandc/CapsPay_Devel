@@ -7,7 +7,7 @@ public class BenefitGroupDto implements Serializable {
 
 	private static final long serialVersionUID = 1242739385314998085L;
 
-	private Long benefitGroupid;
+	private Long benefitGroupId;
 	private String benefitGroup;
 	private String description;
 	private String address1;
@@ -28,12 +28,12 @@ public class BenefitGroupDto implements Serializable {
 
 	
 
-	public Long getBenefitGroupid() {
-		return benefitGroupid;
+	public Long getBenefitGroupId() {
+		return benefitGroupId;
 	}
 
 	public void setBenefitGroupid(Long benefitGroupid) {
-		this.benefitGroupid = benefitGroupid;
+		this.benefitGroupId = benefitGroupid;
 	}
 
 	public String getBenefitGroup() {
