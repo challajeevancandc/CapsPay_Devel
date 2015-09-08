@@ -180,6 +180,8 @@ Ext
 																: true,
 														reference : 'cbRange'
 																+ i,
+														itemId : 'cbRange'
+																	+ i,
 														listeners : {
 															change : 'onLookupRangeComboCheckBoxClick'
 														}
@@ -263,7 +265,10 @@ Ext
 
 													} ]
 										});
-
+if(defaultValues == null){
+	debugger;
+	Ext.ComponentQuery.query('#cbRange'+i)[0].setValue(false);
+}
 						return lookupRangeCmb;
 					},
 					onLookupRangeComboCheckBoxClick : function(field, newValue,

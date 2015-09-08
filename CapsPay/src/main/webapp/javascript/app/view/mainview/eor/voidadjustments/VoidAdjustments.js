@@ -35,12 +35,15 @@ Ext
 							{
 								region : 'north',
 								xtype : 'form',
+								fieldDefaults : {
+									labelSeparator : ''
+								},
 								reference : 'northVoidAdjustmentForm',
 								layout : 'column',
 								defaults : {
 									width : '100%'
 								},
-								bodyPadding : 10,
+								bodyPadding : 5,
 								// flex : 1,
 								split : true,
 								items : [
@@ -154,6 +157,7 @@ Ext
 																	{
 																		xtype : 'displayfield',
 																		fieldLabel : 'Current Corporation',
+																		style : 'margin-top : -10px ; ',
 																		reference : 'dspCurrentCorporation'
 																	} ]
 														} ]
@@ -284,11 +288,9 @@ Ext
 									listeners : {
 										click : 'onRefreshBtnClick'
 									}
-								},'-'],
+								}],
 								selType : 'checkboxmodel', // for checkbox selection model
 								columns : [ {
-									xtype : 'rownumberer'
-								}, {
 									text : 'Bank Name',
 									minWidth : 100,
 									flex : 1,
@@ -366,6 +368,9 @@ Ext
 								layout : 'vbox',
 								defaults : {
 									width : '100%'
+								},
+								fieldDefaults : {
+									labelSeparator : ''
 								},
 								bodyPadding : 10,
 								items : [{
@@ -474,6 +479,61 @@ Ext
 														},
 														{
 															xtype : 'fieldcontainer',
+															layout : 'column',
+															fieldLabel : '',
+															labelWidth : 110,
+//															cls : 'fieldContainerCls',
+															defaults : {
+																xtype : 'checkbox',
+																labelSeparator : ''
+															// labelAlign : 'top'
+															},
+															items : [
+															        {   columnWidth : 0.20,
+															        	xtype : 'checkbox',
+															        	fieldLabel : 'Net Required?',
+															        	labelWidth : 110,
+															        	width : 130,
+															        	inputValue : 1,
+																		uncheckedValue : 0,
+																		name : 'netRequired',
+																		reference : 'cbNetRequired',
+																		bind : {
+															        		hidden : '{!rdCheckCashedCorrect.checked}'
+															        	}
+															        },
+															        {
+															        	xtype : 'displayfield',
+															        	fieldLabel : 'Blank',
+															        	labelWidth : 82,
+															        	width : 82,
+															        	reference : 'dspBlank',
+															        	labelStyle : 'visibility:hidden;'
+															        	/*	,
+															        	bind : {
+															        		hidden : '{rdCheckCashedCorrect.checked}'
+															        	}*/
+															        },
+																	{   columnWidth : 0.30,
+															        	xtype : 'checkbox',
+																		boxLabel : 'Reduce FWT To Avoid Recoup',
+																		name : 'reduceAvoidRecoup',
+																		reference : 'cbReduceFwtToAvoidRecoup',
+																		checked : true,
+																		inputValue : '1'
+																	},
+																	{   columnWidth : 0.30,
+																		xtype : 'checkbox',
+																		boxLabel : 'Reduce SWT To Avoid Recoup',
+																		name : 'reduceAvoidRecoup',
+																		reference : 'cbReduceSwtToAvoidRecoup',
+																		checked : true,
+																		inputValue : '2',
+																		margin : '0 0 0 10'
+																	} ]	
+														},
+														{
+															xtype : 'fieldcontainer',
 															layout : 'hbox',
 															fieldLabel : '',
 															labelWidth : 110,
@@ -488,6 +548,7 @@ Ext
 															        	xtype : 'checkbox',
 															        	fieldLabel : 'Net Required?',
 															        	labelWidth : 110,
+															        	width : 130,
 															        	inputValue : 1,
 																		uncheckedValue : 0,
 																		name : 'netRequired',
@@ -499,14 +560,17 @@ Ext
 															        {
 															        	xtype : 'displayfield',
 															        	fieldLabel : 'Blank',
-															        	labelWidth : 140,
+															        	labelWidth : 82,
+															        	width : 82,
 															        	reference : 'dspBlank',
-															        	labelStyle : 'visibility:hidden;',
+															        	labelStyle : 'visibility:hidden;'
+															        	/*	,
 															        	bind : {
 															        		hidden : '{rdCheckCashedCorrect.checked}'
-															        	}
+															        	}*/
 															        },
 																	{
+															        	xtype : 'checkbox',
 																		boxLabel : 'Reduce FWT To Avoid Recoup',
 																		name : 'reduceAvoidRecoup',
 																		reference : 'cbReduceFwtToAvoidRecoup',
@@ -514,6 +578,7 @@ Ext
 																		inputValue : '1'
 																	},
 																	{
+																		xtype : 'checkbox',
 																		boxLabel : 'Reduce SWT To Avoid Recoup',
 																		name : 'reduceAvoidRecoup',
 																		reference : 'cbReduceSwtToAvoidRecoup',
@@ -534,6 +599,7 @@ Ext
 															items : [
 																	{
 																		boxLabel : 'Billing',
+																		width : 180,
 																		//name : 'typeofAdjustment',
 																		inputValue : '1',
 																		disabled : true,
@@ -542,6 +608,7 @@ Ext
 																	},
 																	{
 																		boxLabel : 'Use Original Fed/State W4s',
+																		width : 180,
 																		//name : 'typeofAdjustment',
 																		inputValue : '4',
 																		disabled : true,
@@ -550,6 +617,7 @@ Ext
 																	},
 																	{
 																		boxLabel : 'EOR',
+																		width : 190,
 																		//name : 'typeofAdjustment',
 																		inputValue : '2',
 																		disabled : true,
@@ -557,12 +625,14 @@ Ext
 																		checked : true
 																	},{
 																		boxLabel : 'Refund Original Handling Fees',
+																		width : 190,
 																		//name : 'typeofAdjustment',
 																		disabled : true,
 																		reference : 'cbRefundOrigFees',
 																		inputValue : '5'
 																	},{
 																		boxLabel : 'Use Original Resident Address',
+																		width : 190,
 																		//name : 'typeofAdjustment',
 																		inputValue : '3',
 																		disabled : true,
@@ -632,6 +702,8 @@ Ext
 															fieldLabel : 'Batch Notes',
 															labelWidth : 110,
 															labelAlign : 'top',
+															grow : true,
+															height : 60,
 															width : '100%',
 															maxWidth : 500,
 															name : 'batchNotes'
@@ -654,6 +726,8 @@ Ext
 															fieldLabel : 'Customer Notes',
 															labelWidth : 110,
 															labelAlign : 'top',
+															grow : true,
+															height : 60,
 															width : '100%',
 															maxWidth : 500,
 															name : 'customerNotes'
