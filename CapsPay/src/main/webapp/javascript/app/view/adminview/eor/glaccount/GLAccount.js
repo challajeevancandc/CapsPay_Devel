@@ -42,12 +42,12 @@ Ext.define('CapsPay.view.adminview.eor.glaccount.GLAccount', {
 			hidden : true,
 			minWidth : 100,
 			flex : 1,
-			dataIndex : 'id'
+			dataIndex : 'glAccountId'
 		}, {
 			text : 'Gl Acct',
 			minWidth : 200,
 			//flex : 1,
-			dataIndex : 'glAcct'
+			dataIndex : 'glAccount'
 		}, {
 			text : 'Description',
 			minWidth : 400,

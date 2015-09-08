@@ -6,15 +6,15 @@ public class GLAccountComboDto implements Serializable {
 
 	private static final long serialVersionUID = -2625617399049348070L;
 
-	private String glAcct;
+	private String glAccount;
 	private String description;
 
-	public String getGlAcct() {
-		return glAcct;
+	public String getGlAccount() {
+		return glAccount;
 	}
 
-	public void setGlAcct(String glAcct) {
-		this.glAcct = glAcct;
+	public void setGlAccount(String glAccount) {
+		this.glAccount = glAccount;
 	}
 
 	public String getDescription() {

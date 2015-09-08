@@ -27,7 +27,7 @@ Ext.define('CapsPay.view.adminview.eor.glaccount.GLAccountForm', {
 		xtype : 'customtextfield',
 		fieldLabel : 'Id GlAccount',
 		hidden : true,
-		name : 'id',
+		name : 'glAccountId',
 		anchor : '70%'
 	}, {
 		xtype : 'customtextfield',
@@ -44,7 +44,7 @@ Ext.define('CapsPay.view.adminview.eor.glaccount.GLAccountForm', {
 		anchor : '70%',
 		maxLength : 30,
 		maxWidth : 200,
-		name : 'glAcct'
+		name : 'glAccount'
 	}, {
 		xtype : 'customtextfield',
 		fieldLabel : 'Description',
