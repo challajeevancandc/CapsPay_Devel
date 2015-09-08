@@ -24,7 +24,7 @@ import javax.persistence.Table;
 	@NamedQuery(name="EorSUI.getEorSuiListByEor" , 
 	                      query="SELECT e FROM EorSUI e WHERE e.deleted = 0  "),
   	@NamedQuery(name="EorSUI.getYearComboList" , 
-  	                      query="SELECT e FROM EorSUI e WHERE e.deleted = 0 AND ideor = 1 ORDER BY year ")	                      
+  	                      query="SELECT e FROM EorSUI e WHERE e.deleted = 0 AND e.eorId = 1 ORDER BY e.year ")	                      
 })
 
 
@@ -40,10 +40,10 @@ public class EorSUI implements Serializable {
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
 	@Column(name = "ideor_sui")
-	private Long id;
+	private Long eorSuiId;
 
 	@Column(name = "ideor")
-	private Long ideor;
+	private Long eorId;
 
 	@Column(name = "state")
 	private String state;
@@ -81,20 +81,20 @@ public class EorSUI implements Serializable {
 	@Column(name = "update_user")
 	private Long updateUser;
 
-	public Long getId() {
-		return id;
+	public Long getEorSuiId() {
+		return eorSuiId;
 	}
 
-	public void setId(Long id) {
-		this.id = id;
+	public void setEorSuiId(Long eorSuiId) {
+		this.eorSuiId = eorSuiId;
 	}
 
-	public Long getIdeor() {
-		return ideor;
+	public Long getEorId() {
+		return eorId;
 	}
 
-	public void setIdeor(Long ideor) {
-		this.ideor = ideor;
+	public void setEorId(Long eorId) {
+		this.eorId = eorId;
 	}
 
 	public String getState() {

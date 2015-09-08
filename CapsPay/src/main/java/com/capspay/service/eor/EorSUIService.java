@@ -6,9 +6,9 @@ import com.capspay.dto.eor.EorSUIDto;
 
 public interface EorSUIService {
 
-	List<EorSUIDto> getEorSUIList(Long ideor, Integer year);
+	List<EorSUIDto> getEorSUIList(Long eorId, Integer year);
 
 	EorSUIDto saveOrUpdateEorSUI(EorSUIDto eorSUIDto);
 
-	List<EorSUIDto> getYearComboList(Long ideor, String filterParam);
+	List<EorSUIDto> getYearComboList(Long eorId, String filterParam);
 }

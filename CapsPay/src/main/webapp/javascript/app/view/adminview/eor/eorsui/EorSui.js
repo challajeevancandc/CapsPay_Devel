@@ -53,8 +53,8 @@ Ext.define('CapsPay.view.adminview.eor.eorsui.EorSui', {
 			},
 			listeners : {
 				select : 'onYearSelect'
-			}
-
+			},
+			name : 'year'
 		} ],
 		columns : [ {
 			xtype : 'rownumberer'
@@ -62,7 +62,7 @@ Ext.define('CapsPay.view.adminview.eor.eorsui.EorSui', {
 			text : 'Ideor Sui',
 			minWidth : 100,
 			hidden : true,
-			dataIndex : 'id'
+			dataIndex : 'eorSuiId'
 		}, {
 			text : 'State',
 			minWidth : 100,
