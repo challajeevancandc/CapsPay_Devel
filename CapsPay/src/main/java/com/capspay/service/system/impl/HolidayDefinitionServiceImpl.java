@@ -80,7 +80,7 @@ public class HolidayDefinitionServiceImpl implements HolidayDefinitionService {
 		List<HolidayDefinitionComboDto> holidayDefinitionComboDtoList = new ArrayList<HolidayDefinitionComboDto>();
 		for (HolidayDefinition holidayDefinition : holidayDefinitionList) {
 			HolidayDefinitionComboDto holidayDefinitionComboDto = new HolidayDefinitionComboDto();
-			holidayDefinitionComboDto.setId(holidayDefinition.getId());
+			holidayDefinitionComboDto.setHolidayDefinitionId(holidayDefinition.getHolidayDefinitionId());
 			holidayDefinitionComboDto
 					.setHolidayCode(holidayDefinition.getHolidayCode());
 			holidayDefinitionComboDto

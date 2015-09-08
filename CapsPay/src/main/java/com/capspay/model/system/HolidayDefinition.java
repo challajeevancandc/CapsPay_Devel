@@ -23,7 +23,7 @@ import javax.persistence.Table;
 	@NamedQuery(name="HolidayDefinition.getAllHolidayDetails" , 
 	                      query="SELECT l FROM HolidayDefinition h WHERE h.deleted = 0"),
   	@NamedQuery(name="HolidayDefinition.getHolidayDefinitionComboList" , 
-  	                      query="SELECT h.id,h.holidayCode,h.holidayName,h.holidayOrder FROM HolidayDefinitio h WHERE h.deleted = 0 ORDER BY h.holidayOrder")	                      
+  	                      query="SELECT h.holidayDefinitionId,h.holidayCode,h.holidayName,h.holidayOrder FROM HolidayDefinition h WHERE h.deleted = 0 ORDER BY h.holidayOrder")	                      
 })
 
 @Entity
@@ -37,7 +37,7 @@ public class HolidayDefinition implements Serializable {
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
 	@Column(name = "idHoliday_def")
-	private Long id;
+	private Long holidayDefinitionId;
 
 	@Column(name = "holiday_code")
 	private String holidayCode;
@@ -63,14 +63,16 @@ public class HolidayDefinition implements Serializable {
 	@Column(name = "update_user")
 	private Long updateUser;
 
-	public Long getId() {
-		return id;
+	
+
+	public Long getHolidayDefinitionId() {
+		return holidayDefinitionId;
 	}
 
-	public void setId(Long id) {
-		this.id = id;
+	public void setHolidayDefinitionId(Long holidayDefinitionId) {
+		this.holidayDefinitionId = holidayDefinitionId;
 	}
-
+	
 	public String getHolidayCode() {
 		return holidayCode;
 	}
