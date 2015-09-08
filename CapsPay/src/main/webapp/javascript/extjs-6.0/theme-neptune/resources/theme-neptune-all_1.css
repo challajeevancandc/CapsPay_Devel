@@ -181,6 +181,10 @@ font: normal 12px/16px helvetica, arial, verdana, sans-serif !important;
     background-color: #f5f5f5;
 }
 
+.x-panel-header-default-horizontal {
+    padding: 3px 9px 4px !important;
+}
+
 /* End of Font sizes modification in neptune theme*/
 
 /*field set border size */
