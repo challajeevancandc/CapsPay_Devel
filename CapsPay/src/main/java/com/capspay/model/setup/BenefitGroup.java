@@ -15,22 +15,27 @@ import javax.persistence.Table;
 /**
  * model for set up BenefitGroup
  * 
- * @author pdevi
+ * @author apuppala
  * 
  */
 @NamedQueries({
 		@NamedQuery(name = "BenefitGroup.getBenefitGroupList", 
 								query = "SELECT b FROM BenefitGroup b WHERE b.deleted = 0  "),
 		@NamedQuery(name = "BenefitGroup.getBenefitGroupComboList", 
-								query = "SELECT b.benefitGroupid,b.benefitGroup FROM BenefitGroup b WHERE b.deleted = 0 AND b.ideor = 1 ORDER BY b.benefitGroup ") })
+								query = "SELECT b.benefitGroupid,b.benefitGroup FROM BenefitGroup b WHERE b.deleted = 0 ORDER BY b.benefitGroup,b.description ") 
+})
+
+
 @Entity
 @Table(name = "cc_benefit_group")
 public class BenefitGroup implements Serializable {
 
 	private static final long serialVersionUID = -958251371501648570L;
+	
 	public static final String GET_BENEFIT_GROUP_LIST = "BenefitGroup.getBenefitGroupList";
 	public static final String GET_BENEFIT_GROUP_COMBO_LIST = "BenefitGroup.getBenefitGroupComboList";
 
+	
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
 	@Column(name = "idbenefit_group")

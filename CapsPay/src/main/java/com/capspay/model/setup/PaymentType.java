@@ -18,9 +18,12 @@ import javax.persistence.Table;
  * @author pdevi
  * 
  */
+@NamedQueries({ 
+	@NamedQuery(name = "PaymentType.getPaymentTypeList", 
+							query = "SELECT paytType FROM PaymentType paytType WHERE paytType.deleted = 0  ") 
+})
 
-@NamedQueries({ @NamedQuery(name = "PaymentType.getPaymentTypeList", 
-	query = "SELECT paytType FROM PaymentType paytType WHERE paytType.deleted = 0  ") })
+
 @Entity
 @Table(name = "pr_pay_type")
 public class PaymentType implements Serializable {
