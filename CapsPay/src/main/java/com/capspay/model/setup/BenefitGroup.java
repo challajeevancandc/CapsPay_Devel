@@ -19,8 +19,10 @@ import javax.persistence.Table;
  * 
  */
 @NamedQueries({
-		@NamedQuery(name = "BenefitGroup.getBenefitGroupList", query = "SELECT benGroup FROM BenefitGroup benGroup WHERE benGroup.deleted = 0  "),
-		@NamedQuery(name = "BenefitGroup.getBenefitGroupComboList", query = "SELECT id,benefitGroup FROM BenefitGroup benGroup WHERE benGroup.deleted = 0 AND ideor = 1 ORDER BY benefitGroup ") })
+		@NamedQuery(name = "BenefitGroup.getBenefitGroupList", 
+								query = "SELECT b FROM BenefitGroup b WHERE b.deleted = 0  "),
+		@NamedQuery(name = "BenefitGroup.getBenefitGroupComboList", 
+								query = "SELECT b.benefitGroupid,b.benefitGroup FROM BenefitGroup b WHERE b.deleted = 0 AND b.ideor = 1 ORDER BY b.benefitGroup ") })
 @Entity
 @Table(name = "cc_benefit_group")
 public class BenefitGroup implements Serializable {
@@ -32,7 +34,7 @@ public class BenefitGroup implements Serializable {
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
 	@Column(name = "idbenefit_group")
-	private Long id;
+	private Long benefitGroupid;
 
 	@Column(name = "benefit_group")
 	private String benefitGroup;
@@ -82,12 +84,12 @@ public class BenefitGroup implements Serializable {
 	@Column(name = "update_user")
 	private Long updateUser;
 
-	public Long getId() {
-		return id;
+	public Long getBenefitGroupid() {
+		return benefitGroupid;
 	}
 
-	public void setId(Long id) {
-		this.id = id;
+	public void setBenefitGroupid(Long benefitGroupid) {
+		this.benefitGroupid = benefitGroupid;
 	}
 
 	public String getBenefitGroup() {
