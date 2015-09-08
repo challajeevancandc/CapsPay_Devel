@@ -62,7 +62,7 @@ Ext.define('CapsPay.view.adminview.system.wctypes.WcType', {
 			xtype : 'rownumberer'
 		}, {
 			text : 'Idax Work Comp Def',
-			dataIndex : 'id',
+			dataIndex : 'workersCompensationId',
 			minWidth : 150,
 			flex : 1,
 			hidden : true
@@ -80,7 +80,7 @@ Ext.define('CapsPay.view.adminview.system.wctypes.WcType', {
 			hidden : true
 		}, {
 			text : 'Work Comp Type',
-			dataIndex : 'workCompType',
+			dataIndex : 'workersCompensationDefinitionId',
 			flex : 1,
 			minWidth : 260,
 			allowBlank : false

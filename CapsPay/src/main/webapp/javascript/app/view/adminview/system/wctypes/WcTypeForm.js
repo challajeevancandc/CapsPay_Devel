@@ -25,7 +25,7 @@ Ext.define('CapsPay.view.adminview.system.wctypes.WcTypeForm', {
 		fieldLabel : 'idaxWorkCompDef',
 		maxLength : 15,
 		hidden : true,
-		name : 'id'
+		name : 'workersCompensationId'
 	}, {
 		fieldLabel : 'UpdateCount',
 		hidden : true,
@@ -38,7 +38,7 @@ Ext.define('CapsPay.view.adminview.system.wctypes.WcTypeForm', {
 		fieldLabel : 'Work Comp Type',
 		maxWidth : 350,
 		maxLength : 20,
-		name : 'workCompType'
+		name : 'workersCompensationDefinitionId'
 	}, {
 		xtype : 'customtextarea',
 		fieldLabel : 'Description',

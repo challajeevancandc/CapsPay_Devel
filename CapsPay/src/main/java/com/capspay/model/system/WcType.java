@@ -8,6 +8,8 @@ import javax.persistence.Entity;
 import javax.persistence.GeneratedValue;
 import javax.persistence.GenerationType;
 import javax.persistence.Id;
+import javax.persistence.NamedQueries;
+import javax.persistence.NamedQuery;
 import javax.persistence.Table;
 
 /**
@@ -16,19 +18,27 @@ import javax.persistence.Table;
  * @author svangara
  * 
  */
+@NamedQueries({
+	@NamedQuery(name="WcType.getAllWcTypeList" , 
+	                      query="SELECT w FROM WcType w WHERE w.deleted = 0 and w.contractType =:contractType ")                      
+})
+
+
 @Entity
 @Table(name = "ax_work_comp_def")
 public class WcType implements Serializable {
 
 	private static final long serialVersionUID = 882937399422258558L;
+	
+	public static final String GET_WC_TYPE_LIST = "WcType.getAllWcTypeList";
 
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
 	@Column(name = "idax_work_comp_def")
-	private Long id;
+	private Long workersCompensationDefinitionId;
 
 	@Column(name = "work_comp_type")
-	private String workCompType;
+	private String workersCompensationType;
 
 	@Column(name = "description")
 	private String description;
@@ -48,21 +58,6 @@ public class WcType implements Serializable {
 	@Column(name = "update_user")
 	private Long updateUser;
 
-	public Long getId() {
-		return id;
-	}
-
-	public void setId(Long id) {
-		this.id = id;
-	}
-
-	public String getWorkCompType() {
-		return workCompType;
-	}
-
-	public void setWorkCompType(String workCompType) {
-		this.workCompType = workCompType;
-	}
 
 	public String getDescription() {
 		return description;
@@ -70,6 +65,23 @@ public class WcType implements Serializable {
 
 	public void setDescription(String description) {
 		this.description = description;
+	}
+
+	public Long getWorkersCompensationDefinitionId() {
+		return workersCompensationDefinitionId;
+	}
+
+	public void setWorkersCompensationDefinitionId(
+			Long workersCompensationDefinitionId) {
+		this.workersCompensationDefinitionId = workersCompensationDefinitionId;
+	}
+
+	public String getWorkersCompensationType() {
+		return workersCompensationType;
+	}
+
+	public void setWorkersCompensationType(String workersCompensationType) {
+		this.workersCompensationType = workersCompensationType;
 	}
 
 	public String getContractType() {

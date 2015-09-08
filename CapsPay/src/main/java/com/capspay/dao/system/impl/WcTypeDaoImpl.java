@@ -1,14 +1,13 @@
 package com.capspay.dao.system.impl;
 
-import java.io.Serializable;
 import java.util.List;
 
-import org.hibernate.Session;
-import org.hibernate.SessionFactory;
-import org.hibernate.criterion.Restrictions;
+import javax.persistence.EntityManager;
+import javax.persistence.PersistenceContext;
+import javax.persistence.Query;
+
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Repository;
 
 import com.capspay.dao.system.WcTypeDao;
@@ -26,17 +25,24 @@ public class WcTypeDaoImpl implements WcTypeDao {
 
 	private static final Logger logger = LoggerFactory
 			.getLogger(WcTypeDaoImpl.class);
-	@Autowired
-	private SessionFactory sessionFactory;
+	
+	@PersistenceContext
+	private EntityManager entityManager;
 
 	@Override
 	@SuppressWarnings("unchecked")
 	public List<WcType> getAllWcTypeList(String contractType) {
+
 		logger.info("WcTypeDaoImpl -> getAllWcTypeList");
-		return (List<WcType>) this.sessionFactory.getCurrentSession()
-				.createCriteria(WcType.class)
-				.add(Restrictions.ne("deleted", 1))
-				.add(Restrictions.eq("contractType", contractType)).list();
+		Query query = entityManager.createNamedQuery(WcType.GET_WC_TYPE_LIST, WcType.class);
+		query.setParameter("contractType", contractType);
+		return (List<WcType>) query.getResultList();
+
+		/*
+		 * return (List<WcType>) this.sessionFactory.getCurrentSession()
+		 * .createCriteria(WcType.class) .add(Restrictions.ne("deleted", 1))
+		 * .add(Restrictions.eq("contractType", contractType)).list();
+		 */
 	}
 
 	/**
@@ -44,7 +50,7 @@ public class WcTypeDaoImpl implements WcTypeDao {
 	 */
 	@Override
 	public WcType saveOrUpdateWcType(WcType wcType) {
-		Serializable idWorkCompdef = null;
+		/*Serializable idWorkCompdef = null;
 		logger.info("WcTypeDaoImpl -> saveOrUpdateWcType");
 		Session session = this.sessionFactory.getCurrentSession();
 		try {
@@ -62,11 +68,8 @@ public class WcTypeDaoImpl implements WcTypeDao {
 		}
 		Object obj = session.get(WcType.class, idWorkCompdef);
 		WcType wcTypeObj = (WcType) obj;
-		return wcTypeObj;
-	}
-
-	public void setSessionFactory(SessionFactory sessionFactory) {
-		this.sessionFactory = sessionFactory;
+		return wcTypeObj;*/
+		return null;
 	}
 
 }
