@@ -35,10 +35,10 @@ Ext.define('CapsPay.view.adminview.reports.reportgroup.ReportGroup', {
 		columns : [ {
 			xtype : 'rownumberer'
 		}, {
-			text : 'Idreport Group',
+			text : 'IdReport Group',
 			minWidth : 100,
 			hidden : true,
-			dataIndex : 'id'
+			dataIndex : 'reportGroupId'
 		}, {
 			text : 'Report Group Code',
 			minWidth : 200,
@@ -59,7 +59,7 @@ Ext.define('CapsPay.view.adminview.reports.reportgroup.ReportGroup', {
 		}, {
 			text : 'Break On CPJN',
 			minWidth : 150,
-			dataIndex : 'isBreakOnCPJN'
+			dataIndex : 'isBreakOnCpjn'
 		}, {
 			text : 'Update Count',
 			minWidth : 100,

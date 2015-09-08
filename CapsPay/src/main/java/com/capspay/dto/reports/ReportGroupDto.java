@@ -14,24 +14,24 @@ public class ReportGroupDto implements Serializable {
 
 	private static final long serialVersionUID = 5517943363981935478L;
 
-	private Long id;
+	private Long reportGroupId;
 	private String reportGroupCode;
 	private String description;
 	private Integer editCopies;
 	private Integer invoiceCopies;
-	private Integer isBreakOnCPJN;
+	private Integer isBreakOnCpjn;
 	private Integer deleted = 0;
 	private Integer updateCount;
 	private Date updateDatetime;
 	private Long updateUser;
 	private Boolean success = false;
 
-	public Long getId() {
-		return id;
+	public Long getReportGroupId() {
+		return reportGroupId;
 	}
 
-	public void setId(Long id) {
-		this.id = id;
+	public void setReportGroupId(Long reportGroupId) {
+		this.reportGroupId = reportGroupId;
 	}
 
 	public String getReportGroupCode() {
@@ -66,12 +66,12 @@ public class ReportGroupDto implements Serializable {
 		this.invoiceCopies = invoiceCopies;
 	}
 
-	public Integer getIsBreakOnCPJN() {
-		return isBreakOnCPJN;
+	public Integer getIsBreakOnCpjn() {
+		return isBreakOnCpjn;
 	}
 
-	public void setIsBreakOnCPJN(Integer isBreakOnCPJN) {
-		this.isBreakOnCPJN = isBreakOnCPJN;
+	public void setIsBreakOnCpjn(Integer isBreakOnCpjn) {
+		this.isBreakOnCpjn = isBreakOnCpjn;
 	}
 
 	public Integer getDeleted() {
