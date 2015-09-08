@@ -6,17 +6,18 @@ public class UnionComboDto implements Serializable {
 
 	private static final long serialVersionUID = -2530497879448522980L;
 
-	private Long id;
+	private Long unionLocalId;
 	private String unionId;
 	private String description;
 	private String parentUnion;
 
-	public Long getId() {
-		return id;
+	
+	public Long getUnionLocalId() {
+		return unionLocalId;
 	}
 
-	public void setId(Long id) {
-		this.id = id;
+	public void setUnionLocalId(Long unionLocalId) {
+		this.unionLocalId = unionLocalId;
 	}
 
 	public String getUnionId() {
