@@ -70,7 +70,7 @@ public class LookupServiceImpl implements LookupService {
 		for (Lookup lookup : lookupList) {
 			LookupComboDto lookupComboDto = new LookupComboDto();
 			
-			lookupComboDto.setId(lookup.getId());
+			lookupComboDto.setLookupId(lookup.getLookupId());
 			lookupComboDto.setLookupName(lookup.getLookupName());
 			lookupComboDto.setValue(lookup.getValue());
 			lookupComboDto.setDescription(lookup.getDescription());

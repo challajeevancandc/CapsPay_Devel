@@ -9,7 +9,7 @@ Ext.define('CapsPay.model.system.LookUpTable', {
 	fields : [
 			// {name:'lookupId'},
 			{
-				name : 'id',
+				name : 'lookupId',
 				type : 'int'
 			},
 			{
