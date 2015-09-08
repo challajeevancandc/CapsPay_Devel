@@ -12,19 +12,19 @@ Ext.define('CapsPay.model.system.Location', {
 				type : 'int'
 			},
 			{
-				name : 'locCode',
+				name : 'locationCode',
 				type : 'string'
 			},
 			{
-				name : 'locName',
+				name : 'locationName',
 				type : 'string'
 			},
 			{
-				name : 'locState',
+				name : 'locationState',
 				type : 'string'
 			},
 			{
-				name : 'locLocalTaxCode',
+				name : 'locationLocalTaxCode',
 				type : 'string'
 			},
 			{

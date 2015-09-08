@@ -41,18 +41,18 @@ Ext.define('CapsPay.view.adminview.system.location.LocationForm', {
 		maxWidth : 300,
 		maxLength : 15,
 		allowBlank : false,
-		name : 'locCode'
+		name : 'locationCode'
 	}, {
 		fieldLabel : 'Loc Name',
 		maxWidth : 420,
 		maxLength : 45,
 		allowBlank : false,
-		name : 'locName'
+		name : 'locationName'
 	}, {
 		fieldLabel : 'Loc Local Tax Code',
 		maxWidth : 300,
 		maxLength : 15,
-		name : 'locLocalTaxCode'
+		name : 'locationLocalTaxCode'
 	}, {
 		fieldLabel : 'Address1',
 		maxWidth : 420,
