@@ -7,8 +7,8 @@ public class OverheadTypeDto implements Serializable {
 
 	private static final long serialVersionUID = -2887952816402336690L;
 
-	private Long id;
-	private Long ideor;
+	private Long overheadTypeId;
+	private Long eorId;
 	private String overheadType;
 	private String description;
 	private Integer deleted = 0;
@@ -18,20 +18,22 @@ public class OverheadTypeDto implements Serializable {
 	private String overheadTypeDesc;
 	private Boolean success = false;
 
-	public Long getId() {
-		return id;
+	
+
+	public Long getOverheadTypeId() {
+		return overheadTypeId;
 	}
 
-	public void setId(Long id) {
-		this.id = id;
+	public void setOverheadTypeId(Long overheadTypeId) {
+		this.overheadTypeId = overheadTypeId;
 	}
 
-	public Long getIdeor() {
-		return ideor;
+	public Long getEorId() {
+		return eorId;
 	}
 
-	public void setIdeor(Long ideor) {
-		this.ideor = ideor;
+	public void setEorId(Long eorId) {
+		this.eorId = eorId;
 	}
 
 	public String getOverheadType() {
