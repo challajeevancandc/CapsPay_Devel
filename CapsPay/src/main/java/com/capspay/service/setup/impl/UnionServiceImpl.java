@@ -77,7 +77,7 @@ public class UnionServiceImpl implements UnionService {
 		List<UnionComboDto> unionComboDtoList = new ArrayList<UnionComboDto>();
 		for (Object[] union : unionList) {
 			UnionComboDto unionComboDto = new UnionComboDto();
-			unionComboDto.setId((Long) union[0]);
+			unionComboDto.setUnionLocalId((Long) union[0]);
 			unionComboDto.setUnionId((String) union[1]);
 			unionComboDto.setDescription((String) union[2]);
 			unionComboDto.setParentUnion((String) union[3]);
