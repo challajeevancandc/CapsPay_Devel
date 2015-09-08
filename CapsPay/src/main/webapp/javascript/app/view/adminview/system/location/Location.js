@@ -48,22 +48,22 @@ Ext.define('CapsPay.view.adminview.system.location.Location', {
 			hidden : true
 		}, {
 			text : 'Loc Code',
-			dataIndex : 'locCode',
+			dataIndex : 'locationCode',
 			minWidth : 200,
 			flex : 1
 		}, {
 			text : 'Loc Name',
-			dataIndex : 'locName',
+			dataIndex : 'locationName',
 			minWidth : 400,
 			flex : 1
 		}, {
 			text : 'Loc State',
-			dataIndex : 'locState',
+			dataIndex : 'locationState',
 			minWidth : 100,
 			flex : 1
 		}, {
 			text : 'Loc Local Tax Code',
-			dataIndex : 'locLocalTaxCode',
+			dataIndex : 'locationLocalTaxCode',
 			minWidth : 180,
 			flex : 1
 		}, {

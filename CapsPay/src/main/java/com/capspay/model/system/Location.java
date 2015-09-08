@@ -20,9 +20,9 @@ import javax.persistence.Table;
  */
 @NamedQueries({
 		@NamedQuery(name = "Location.getAllLocationDetails", 
-							 	query = "SELECT l FROM Location l WHERE l.deleted = 0 ORDER BY l.locCode,l.locName,l.locState,l.locLocalTaxCode"),
+							 	query = "SELECT l FROM Location l WHERE l.deleted = 0 ORDER BY l.locCode,l.locName,l.locationState,l.locationLocalTaxCode"),
 		@NamedQuery(name = "Location.getLocationComboList", 
-								query = "SELECT l.locationId,l.locCode,l.locName FROM Location l WHERE l.deleted = 0 ORDER BY l.locCode, l.locName") 
+								query = "SELECT l.locationId,l.locationCode,l.locationName FROM Location l WHERE l.deleted = 0 ORDER BY l.locationCode, l.locationName") 
 		})
 
 @Entity
@@ -39,16 +39,16 @@ public class Location implements Serializable {
 	private Long locationId;
 
 	@Column(name = "loc_code")
-	private String locCode;
+	private String locationCode;
 
 	@Column(name = "loc_name")
-	private String locName;
+	private String locationName;
 
 	@Column(name = "loc_state")
-	private String locState;
+	private String locationState;
 
 	@Column(name = "loc_local_tax_code")
-	private String locLocalTaxCode;
+	private String locationLocalTaxCode;
 
 	@Column(name = "address_1")
 	private String address1;
@@ -100,36 +100,36 @@ public class Location implements Serializable {
 		this.locationId = locationId;
 	}
 
-	public void setLocCode(String locCode) {
-		this.locCode = locCode;
+	public String getLocationCode() {
+		return locationCode;
 	}
 
-	public String getLocCode() {
-		return locCode;
+	public void setLocationCode(String locationCode) {
+		this.locationCode = locationCode;
 	}
 
-	public String getLocName() {
-		return locName;
+	public String getLocationName() {
+		return locationName;
 	}
 
-	public void setLocName(String locName) {
-		this.locName = locName;
+	public void setLocationName(String locationName) {
+		this.locationName = locationName;
 	}
 
-	public String getLocState() {
-		return locState;
+	public String getLocationState() {
+		return locationState;
 	}
 
-	public void setLocState(String locState) {
-		this.locState = locState;
+	public void setLocationState(String locationState) {
+		this.locationState = locationState;
 	}
 
-	public String getLocLocalTaxCode() {
-		return locLocalTaxCode;
+	public String getLocationLocalTaxCode() {
+		return locationLocalTaxCode;
 	}
 
-	public void setLocLocalTaxCode(String locLocalTaxCode) {
-		this.locLocalTaxCode = locLocalTaxCode;
+	public void setLocationLocalTaxCode(String locationLocalTaxCode) {
+		this.locationLocalTaxCode = locationLocalTaxCode;
 	}
 
 	public String getAddress1() {

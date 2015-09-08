@@ -6,11 +6,11 @@ public class LocationDto implements Serializable {
 
 	private static final long serialVersionUID = 4498128237127791498L;
 
-	private Long id;
-	private String locCode;
-	private String locName;
-	private String locState;
-	private String locLocalTaxCode;
+	private Long locationId;
+	private String locationCode;
+	private String locationName;
+	private String locationState;
+	private String locationLocalTaxCode;
 	private String address1;
 	private String city;
 	private String state;
@@ -27,6 +27,46 @@ public class LocationDto implements Serializable {
 	private Long updateUser;
 	private Boolean success = false;
 
+	public Long getLocationId() {
+		return locationId;
+	}
+
+	public void setLocationId(Long locationId) {
+		this.locationId = locationId;
+	}
+
+	public String getLocationCode() {
+		return locationCode;
+	}
+
+	public void setLocationCode(String locationCode) {
+		this.locationCode = locationCode;
+	}
+
+	public String getLocationName() {
+		return locationName;
+	}
+
+	public void setLocationName(String locationName) {
+		this.locationName = locationName;
+	}
+
+	public String getLocationState() {
+		return locationState;
+	}
+
+	public void setLocationState(String locationState) {
+		this.locationState = locationState;
+	}
+
+	public String getLocationLocalTaxCode() {
+		return locationLocalTaxCode;
+	}
+
+	public void setLocationLocalTaxCode(String locationLocalTaxCode) {
+		this.locationLocalTaxCode = locationLocalTaxCode;
+	}
+
 	public Boolean getSuccess() {
 		return success;
 	}
@@ -35,45 +75,6 @@ public class LocationDto implements Serializable {
 		this.success = success;
 	}
 
-	public Long getId() {
-		return id;
-	}
-
-	public void setId(Long id) {
-		this.id = id;
-	}
-
-	public String getLocCode() {
-		return locCode;
-	}
-
-	public void setLocCode(String locCode) {
-		this.locCode = locCode;
-	}
-
-	public String getLocName() {
-		return locName;
-	}
-
-	public void setLocName(String locName) {
-		this.locName = locName;
-	}
-
-	public String getLocState() {
-		return locState;
-	}
-
-	public void setLocState(String locState) {
-		this.locState = locState;
-	}
-
-	public String getLocLocalTaxCode() {
-		return locLocalTaxCode;
-	}
-
-	public void setLocLocalTaxCode(String locLocalTaxCode) {
-		this.locLocalTaxCode = locLocalTaxCode;
-	}
 
 	public String getAddress1() {
 		return address1;

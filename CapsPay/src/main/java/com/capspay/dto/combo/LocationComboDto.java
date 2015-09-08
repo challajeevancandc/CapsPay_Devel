@@ -7,8 +7,8 @@ public class LocationComboDto implements Serializable {
 	private static final long serialVersionUID = 1170880850713159363L;
 
 	private Long locationId;
-	private String locCode;
-	private String locName;
+	private String locationCode;
+	private String locationName;
 
 	public Long getLocationId() {
 		return locationId;
@@ -18,20 +18,21 @@ public class LocationComboDto implements Serializable {
 		this.locationId = locationId;
 	}
 
-	public String getLocCode() {
-		return locCode;
+	public String getLocationCode() {
+		return locationCode;
 	}
 
-	public void setLocCode(String locCode) {
-		this.locCode = locCode;
+	public void setLocationCode(String locationCode) {
+		this.locationCode = locationCode;
 	}
 
-	public String getLocName() {
-		return locName;
+	public String getLocationName() {
+		return locationName;
 	}
 
-	public void setLocName(String locName) {
-		this.locName = locName;
+	public void setLocationName(String locationName) {
+		this.locationName = locationName;
 	}
+
 
 }
