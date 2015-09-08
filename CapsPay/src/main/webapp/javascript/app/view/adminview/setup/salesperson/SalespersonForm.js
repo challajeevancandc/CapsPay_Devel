@@ -23,7 +23,7 @@ Ext.define('CapsPay.view.adminview.setup.salesperson.SalespersonForm', {
 	items : [
 	/* hidden field is used to save/update/delete the form */
 	{
-		fieldLabel : 'idsalesperson',
+		fieldLabel : 'salesPersonId',
 		anchor : '30%',
 		maxLength : 15,
 		hidden : true,
