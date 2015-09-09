@@ -54,8 +54,8 @@ Ext.define('CapsPay.view.adminview.setup.mincallsetup.MinCallSetUp', {
 			},
 			listeners : {
 				select : 'onContractSelect'
-			}
-
+			},
+			name : 'contractId'
 		}],
 
 		// gridSearchEnabled : false,
@@ -63,8 +63,8 @@ Ext.define('CapsPay.view.adminview.setup.mincallsetup.MinCallSetUp', {
 			xtype : 'rownumberer',
 			width : 40
 		}, {
-			text : 'IdhgRVRuleAssignment',
-			dataIndex : 'id',
+			text : 'RV Rule Assignment Id',
+			dataIndex : 'minimumCallSetUpId',
 			minWidth : 150,
 			//flex : 1,
 			hidden : true
@@ -130,42 +130,41 @@ Ext.define('CapsPay.view.adminview.setup.mincallsetup.MinCallSetUp', {
 			minWidth : 150
 		}, {
 			text : 'Min Call Hours',
-			dataIndex : 'minCallHours',
+			dataIndex : 'minimumCallHours',
 			//flex : 1,
 			minWidth : 150
 		}, {
 			text : 'RPV Min Call Hours',
-			dataIndex : 'rpvMinCallHours',
+			dataIndex : 'rpvMinimumCallHours',
 			//flex : 1,
 			minWidth : 150
 		}, {
 			text : 'RPV Min Call Mult',
-			dataIndex : 'rpvMinCallMult',
+			dataIndex : 'rpvMinimumCallMult',
 			//flex : 1,
 			minWidth : 200
 		},
-
 		{
-			text : 'IdContract',
-			dataIndex : 'idContract',
+			text : 'Contract Id',
+			dataIndex : 'contractId',
 			hidden : true,
 			//flex : 1,
 			minWidth : 100
 		}, {
-			text : 'IdUnionContract',
-			dataIndex : 'idUnionContract',
+			text : 'UnionContract Id',
+			dataIndex : 'unionContractId',
 			hidden : true,
 			//flex : 1,
 			minWidth : 120
 		}, {
-			text : 'IdSchedule',
-			dataIndex : 'idSchedule',
+			text : 'Schedule Id',
+			dataIndex : 'scheduleId',
 			hidden : true,
 			//flex : 1,
 			minWidth : 120
 		}, {
-			text : 'IdScheduleOccupation',
-			dataIndex : 'idScheduleOccupation',
+			text : 'ScheduleOccupation Id',
+			dataIndex : 'scheduleOccupationId',
 			hidden : true,
 			//flex : 1,
 			minWidth : 120
