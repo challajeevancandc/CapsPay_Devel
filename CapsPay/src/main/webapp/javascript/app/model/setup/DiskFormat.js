@@ -8,7 +8,7 @@ Ext.define('CapsPay.model.setup.DiskFormat', {
 	extend : 'Ext.data.Model',
 	fields : [
 			{
-				name : 'id',
+				name : 'diskFormatId',
 				type : 'int'
 			},
 			{

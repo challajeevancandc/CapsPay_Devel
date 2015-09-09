@@ -24,8 +24,7 @@ import com.capspay.service.setup.DiskFormatService;
 
 @RestController
 public class DiskFormatController {
-	private static final Logger logger = LoggerFactory
-			.getLogger(DiskFormatController.class);
+	private static final Logger logger = LoggerFactory.getLogger(DiskFormatController.class);
 
 	@Autowired
 	private DiskFormatService diskFormatService;
@@ -39,8 +38,7 @@ public class DiskFormatController {
 	@ResponseBody
 	public List<DiskFormatDto> getDiskFormatList() {
 		logger.info("DiskFormatController -> getDiskFormatList");
-		List<DiskFormatDto> diskFormatDtos = diskFormatService
-				.getDiskFormatList();
+		List<DiskFormatDto> diskFormatDtos = diskFormatService.getDiskFormatList();
 		return diskFormatDtos;
 	}
 
@@ -48,12 +46,10 @@ public class DiskFormatController {
 	// ax_disk_format(DiskFormat) table data
 	@RequestMapping(value = "/diskFormatController/saveOrUpdateDiskFormat", method = RequestMethod.POST, headers = "Accept=application/json")
 	public @ResponseBody
-	DiskFormatDto saveOrUpdateDiskFormat(
-			@RequestBody DiskFormatDto diskFormatDto) {
+	DiskFormatDto saveOrUpdateDiskFormat(@RequestBody DiskFormatDto diskFormatDto) {
 		try {
 			logger.info("DiskFormatController -> saveOrUpdateDiskFormat");
-			diskFormatDto = this.diskFormatService
-					.saveOrUpdateDiskFormat(diskFormatDto);
+			diskFormatDto = this.diskFormatService.saveOrUpdateDiskFormat(diskFormatDto);
 			diskFormatDto.setSuccess(true);
 			return diskFormatDto;
 		} catch (Exception e) {

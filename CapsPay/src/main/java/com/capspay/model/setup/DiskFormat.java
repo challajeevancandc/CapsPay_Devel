@@ -15,13 +15,13 @@ import javax.persistence.Table;
 /**
  * model for set up DiskFormat
  * 
- * @author pdevi
+ * @author svangara
  * 
  */
 
 @NamedQueries({ 
 	@NamedQuery(name = "DiskFormat.getDiskFormatList", 
-							query = "SELECT d FROM DiskFormat d WHERE d.deleted = 0  ORDER BY d.diskFormat,d.amCustomerNumber") 
+							query = "SELECT d FROM DiskFormat d WHERE d.deleted = 0 ORDER BY d.diskFormat, d.amCustomerNumber ") 
 	})
 
 
@@ -54,8 +54,6 @@ public class DiskFormat implements Serializable {
 
 	@Column(name = "update_user")
 	private Long updateUser;
-
-	
 
 	public Long getDiskFormatId() {
 		return diskFormatId;
