@@ -6,81 +6,107 @@
 
 Ext.define('CapsPay.model.reports.ReportManager', {
 	extend : 'Ext.data.Model',
+	idProperty : 'reportManagerId',
 	fields : [
 			{
-				name : 'reportManagerId'
+				name : 'reportManagerId',
+				type : 'int'
 			},
 			{
-				name : 'fileName'
+				name : 'fileName',
+				type : 'string'
 			},
 			{
-				name : 'fileExtension'
+				name : 'fileExtension',
+				type : 'string'
 			},
 			{
-				name : 'reportId'
+				name : 'reportId',
+				type : 'string'
 			},
 			{
-				name : 'reportName'
+				name : 'reportName',
+				type : 'string'
 			},
 			{
-				name : 'userId' 	//idSecurity_user
+				name : 'userId' ,//idSecurity_user
+				type : 'string' 
 			},
 			{
-				name : 'eorId'
+				name : 'eorId',
+				type : 'string' 
 			},
 			{
-				name : 'invoiceGroupId'
+				name : 'invoiceGroupId',
+				type : 'string' 
 			},
 			{
-				name : 'parameters'
+				name : 'parameters',
+				type : 'string' 
 			},
 			{
-				name : 'createDatetime'
+				name : 'createDatetime',
+				type : 'date' 
 			},
 			{
-				name : 'reportCompleteDatetime'
+				name : 'reportCompleteDatetime',
+				type : 'date' 
 			},
 			{
-				name : 'buildElapTime'
+				name : 'buildElapTime',
+				type : 'string' 
 			},
 			{
-				name : 'fileServerId'
+				name : 'fileServerId',
+				type : 'string' 
 			},
 			{
-				name : 'reportSubmitType'
+				name : 'reportSubmitType',
+				type : 'string' 
 			},
 			{
-				name : 'isCrystal'
+				name : 'isCrystal',
+				type : 'int' 
 			},
 			{
-				name : 'pdfOnly'
+				name : 'pdfOnly',
+				type : 'int'
 			},
 			{
-				name : 'userViewable'
+				name : 'userViewable',
+				type : 'int'
 			},
 			{
-				name : 'viewedDateTime'
+				name : 'viewedDateTime',
+				type : 'date' 
 			},
 			{
-				name : 'viewerId'
+				name : 'viewerId',
+				type : 'int' 
 			},
 			{
-				name : 'viewedCount'
+				name : 'viewedCount',
+				type : 'int' 
 			},
 			{
-				name : 'removeDatetime'
+				name : 'removeDatetime',
+				type : 'date' 
 			},
 			{
-				name : 'reportGroupId'
+				name : 'reportGroupId',
+				type : 'int' 
 			},
 			{
-				name : 'projectId'
+				name : 'projectId',
+				type : 'int' 
 			},
 			{
-				name : 'batchId'
+				name : 'batchId',
+				type : 'int' 
 			},
 			{
-				name : 'isError'
+				name : 'isError',
+				type : 'int' 
 			}]
 
 });

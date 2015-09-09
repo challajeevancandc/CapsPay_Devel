@@ -6,9 +6,11 @@
 
 Ext.define('CapsPay.model.reports.ReportGroup', {
 	extend : 'Ext.data.Model',
+	idProperty : 'reportGroupId',
 	fields : [
 			{
 				name : 'reportGroupId',
+				defaultValue : 0,
 				type : 'int'
 			},
 			{
