@@ -27,7 +27,7 @@ public class StateDto implements Serializable {
 	}
 
 	public String getName() {
-		return this.state + " - " + name;
+		return name;
 	}
 
 	public void setName(String name) {
