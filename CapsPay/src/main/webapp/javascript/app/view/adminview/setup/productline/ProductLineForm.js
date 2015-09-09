@@ -23,10 +23,10 @@ Ext.define('CapsPay.view.adminview.setup.productline.ProductLineForm', {
 	/* hidden field is used to save the form */
 	{
 		xtype : 'customtextfield',
-		fieldLabel : 'IdProduct Line',
+		fieldLabel : 'Product Line Id',
 		hidden : true,
 		labelWidth : 180,
-		name : 'id',
+		name : 'productLineId',
 		anchor : '70%'
 	}, {
 		xtype : 'customtextfield',
@@ -69,7 +69,7 @@ Ext.define('CapsPay.view.adminview.setup.productline.ProductLineForm', {
 		labelWidth : 100,
 		maxLength : 30,
 		anchor : '70%',
-		name : 'acctMask'
+		name : 'accountMask'
 	}, {
 		xtype : 'container',
 		layout : 'hbox',

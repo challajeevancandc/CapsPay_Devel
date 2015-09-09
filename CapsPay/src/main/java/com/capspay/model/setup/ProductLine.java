@@ -21,7 +21,7 @@ import javax.persistence.Table;
 
 @NamedQueries({ 
 	@NamedQuery(name = "ProductLine.getProductLineList", 
-							query = "SELECT p FROM ProductLine p WHERE p.deleted = 0  ") 
+					query = "SELECT p FROM ProductLine p WHERE p.deleted = 0 ORDER BY p.productLine, p.description, p.status, p.accountMask ") 
 })
 
 
@@ -30,6 +30,7 @@ import javax.persistence.Table;
 public class ProductLine implements Serializable {
 
 	private static final long serialVersionUID = 346625109022104391L;
+	
 	public static final String GET_PRODUCT_LINE_LIST = "ProductLine.getProductLineList";
 
 	@Id

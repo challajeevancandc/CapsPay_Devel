@@ -8,7 +8,7 @@ Ext.define('CapsPay.model.setup.ProductLine', {
 	extend : 'Ext.data.Model',
 	fields : [
 			{
-				name : 'id',
+				name : 'productLineId',
 				type : 'int'
 			},
 			{
@@ -24,7 +24,7 @@ Ext.define('CapsPay.model.setup.ProductLine', {
 				type : 'string'
 			},
 			{
-				name : 'acctMask',
+				name : 'accountMask',
 				type : 'string'
 			},
 			{
