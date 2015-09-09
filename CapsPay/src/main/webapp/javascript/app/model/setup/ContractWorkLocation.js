@@ -8,23 +8,23 @@ Ext.define('CapsPay.model.setup.ContractWorkLocation', {
 	extend : 'Ext.data.Model',
 	fields : [
 			{
-				name : 'id',
+				name : 'contractWorkLocationId',
 				type : 'int'
 			},
 			{
-				name : 'locCode',
+				name : 'locationCode',
 				type : 'string'
 			},
 			{
-				name : 'locName',
+				name : 'locationName',
 				type : 'string'
 			},
 			{
-				name : 'idLocation',
+				name : 'locationId',
 				type : 'int'
 			},
 			{
-				name : 'idContract',
+				name : 'contractId',
 				type : 'int'
 			},
 			{

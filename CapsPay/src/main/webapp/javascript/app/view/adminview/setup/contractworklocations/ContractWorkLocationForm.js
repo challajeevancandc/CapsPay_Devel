@@ -29,15 +29,15 @@ Ext.define('CapsPay.view.adminview.setup.contractworklocations.ContractWorkLocat
 	/* hidden field value is used to save the form */
 	{
 		xtype : 'customtextfield',
-		fieldLabel : 'IdContractWork Locaion',
+		fieldLabel : 'ContractWork Locaion Id',
 		hidden : true,
-		name : 'id'
+		name : 'contractWorkLocationId'
 	}, {
 		xtype : 'customtextfield',
-		fieldLabel : 'IdContract',
+		fieldLabel : 'ContractId',
 		hidden : true,
 		reference : 'relatedContractId',
-		name : 'idContract',
+		name : 'contractId',
 		allowblank : false
 	},
 	/* end of hidden */
@@ -46,13 +46,13 @@ Ext.define('CapsPay.view.adminview.setup.contractworklocations.ContractWorkLocat
 		selectOnFocus : true,
 		fieldLabel : 'Work Loc Name',
 		allowBlank : false,
-		name : 'idLocation',
+		name : 'locationId',
 		reference : 'workLocationName',
 		bind : {
 			store : '{locationCodeList}'
 		},
-		valueField : 'id',
-		displayField : 'locName',
+		valueField : 'id',//<------------------
+		displayField : 'locationName',
 		queryMode : 'local',
 		listeners : {
 			select : 'onWorkLocationNameSelect'

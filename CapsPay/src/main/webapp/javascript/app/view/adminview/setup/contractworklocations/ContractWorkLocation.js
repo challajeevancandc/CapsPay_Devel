@@ -41,7 +41,7 @@ Ext.define('CapsPay.view.adminview.setup.contractworklocations.ContractWorkLocat
 					fieldLabel : 'Contract Name',
 					cls : 'tbLblCls',
 					labelSeparator : '',
-					valueField : 'id',
+					valueField : 'contractId',
 					displayField : 'contractName',
 					emptyText : 'Select Contract...',
 					reference : 'gridContractWorkLocationCmb',
@@ -67,21 +67,21 @@ Ext.define('CapsPay.view.adminview.setup.contractworklocations.ContractWorkLocat
 					text : 'Loc Code',
 					width : 100,
 					flex : 1,
-					dataIndex : 'locCode'
+					dataIndex : 'locationCode'
 				}, {
 					text : 'Loc Name',
 					flex : 1,
-					dataIndex : 'locName'
+					dataIndex : 'locationName'
 				},
 				{
-					text : 'IdUnionJurisdiction',
+					text : 'UnionJurisdictionId',
 					width : 100,
-					dataIndex : 'id',
+					dataIndex : 'id',//<-----------------------------------------need to change
 					hidden : true
 				}, {
-					text : 'IdContractLocation',
+					text : 'ContractLocationId',
 					width : 100,
-					dataIndex : 'idContract',
+					dataIndex : 'contractId',
 					hidden : true
 				}, {
 					text : 'Update Count',

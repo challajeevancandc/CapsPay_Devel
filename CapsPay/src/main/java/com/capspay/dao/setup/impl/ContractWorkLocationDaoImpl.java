@@ -1,9 +1,11 @@
 package com.capspay.dao.setup.impl;
 
+import java.util.ArrayList;
 import java.util.List;
 
 import javax.persistence.EntityManager;
 import javax.persistence.PersistenceContext;
+import javax.persistence.Query;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -21,10 +23,21 @@ public class ContractWorkLocationDaoImpl implements ContractWorkLocationDao {
 
 	@Override
 	@SuppressWarnings("unchecked")
-	public List<ContractWorkLocation> getContractWorkLocationsList(int id,
+	public List<ContractWorkLocation> getContractWorkLocationsList(int contractId,
 			String filterByParam, String orderByParam) {
 		logger.info("ContractWorkLocationDaoImpl -> getContractWorkLocationsList");
-		return (List<ContractWorkLocation>) entityManager.createNamedQuery(ContractWorkLocation.GET_CONTRACT_WORK_LOCATION_LIST).getResultList();
+		List<ContractWorkLocation> contractWorkLocationList = new ArrayList<ContractWorkLocation>();
+		Query query;
+		try {
+			query = entityManager.createNamedQuery(ContractWorkLocation.GET_CONTRACT_WORK_LOCATION_LIST,ContractWorkLocation.class);
+			query.setParameter("contractId", contractId);
+			contractWorkLocationList = query.getResultList();
+		} catch (Exception e) {
+			// TODO Auto-generated catch block
+			e.printStackTrace();
+		}
+		
+		return contractWorkLocationList;
 		/*
 		 * return (List<ContractWorkLocation>) this.sessionFactory
 		 * .getCurrentSession().createCriteria(ContractWorkLocation.class)
