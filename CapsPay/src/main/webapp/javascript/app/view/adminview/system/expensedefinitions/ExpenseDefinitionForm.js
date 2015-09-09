@@ -23,12 +23,11 @@ Ext.define('CapsPay.view.adminview.system.expensedefinitions.ExpenseDefinitionFo
 		anchor : '100%'
 	},
 	items : [ {
-		fieldLabel : 'IdexpenseDefinition',
-		//anchor : '40%',
+		fieldLabel : 'ExpenseDefinitionId',
 		maxWidth : 240,
 		maxLength : 15,
 		hidden : true,
-		name : 'id'
+		name : 'expenseDefinitionId'
 	}, {
 		fieldLabel : 'Expense Code',
 		maxWidth : 240,

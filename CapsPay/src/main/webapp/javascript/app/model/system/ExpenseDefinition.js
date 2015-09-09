@@ -6,9 +6,10 @@
 
 Ext.define('CapsPay.model.system.ExpenseDefinition', {
 	extend : 'Ext.data.Model',
+	idProperty : 'expenseDefinitionId',
 	fields : [
 			{
-				name : 'id',
+				name : 'expenseDefinitionId',
 				type : 'int'
 			},
 			{
@@ -59,9 +60,7 @@ Ext.define('CapsPay.model.system.ExpenseDefinition', {
 				name : 'updateDatetime',
 				type : 'date',
 				convert : function(v, record) {
-					return Ext.util.Format.date(new Date(
-							record.data.updateDatetime), Helper
-							.getDefaultDateTimeFormat());
+					return Ext.util.Format.date(new Date(record.data.updateDatetime), Helper.getDefaultDateTimeFormat());
 				}
 			},
 			/* Expense Scale Rate Details */
