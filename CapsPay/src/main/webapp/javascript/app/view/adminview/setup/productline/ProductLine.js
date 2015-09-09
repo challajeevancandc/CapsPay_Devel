@@ -36,12 +36,12 @@ Ext.define('CapsPay.view.adminview.setup.productline.ProductLine', {
 			xtype : 'rownumberer',
 			width : 40
 		}, {
-			text : 'IdProduct Line',
+			text : 'Product Line Id',
 			flex : 1,
 			hidden : true,
 			minWidth : 100,
 			flex : 1,
-			dataIndex : 'id'
+			dataIndex : 'productLineId'
 		}, {
 			text : 'Product Line',
 			minWidth : 200,
@@ -61,7 +61,7 @@ Ext.define('CapsPay.view.adminview.setup.productline.ProductLine', {
 			text : 'Acct Mask',
 			minWidth : 100,
 			flex : 1,
-			dataIndex : 'acctMask'
+			dataIndex : 'accountMask'
 		}, {
 			text : 'Update User',
 			minWidth : 130,

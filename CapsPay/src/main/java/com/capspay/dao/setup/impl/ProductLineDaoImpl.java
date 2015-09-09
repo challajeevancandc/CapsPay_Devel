@@ -1,9 +1,11 @@
 package com.capspay.dao.setup.impl;
 
+import java.util.ArrayList;
 import java.util.List;
 
 import javax.persistence.EntityManager;
 import javax.persistence.PersistenceContext;
+import javax.persistence.Query;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -15,13 +17,12 @@ import com.capspay.model.setup.ProductLine;
 /**
  * DB layer for ax_product_line(Productline) table
  * 
- * @author pdevi
+ * @author svangara
  * 
  */
 @Repository
 public class ProductLineDaoImpl implements ProductLineDao {
-	private static final Logger logger = LoggerFactory
-			.getLogger(ProductLineDaoImpl.class);
+	private static final Logger logger = LoggerFactory.getLogger(ProductLineDaoImpl.class);
 
 	@PersistenceContext
 	private EntityManager entityManager;
@@ -30,15 +31,14 @@ public class ProductLineDaoImpl implements ProductLineDao {
 	@SuppressWarnings("unchecked")
 	public List<ProductLine> getProductLineList() {
 		logger.info("ProductLineDaoImpl -> getProductLineList");
-		return (List<ProductLine>) entityManager.createNamedQuery(ProductLine.GET_PRODUCT_LINE_LIST).getResultList();
-		/*
-		 * return (List<ProductLine>) this.sessionFactory.getCurrentSession()
-		 * .createCriteria(ProductLine.class) .add(Restrictions.ne("deleted",
-		 * 1)) .addOrder(Order.asc("productLine"))
-		 * .addOrder(Order.asc("description"))
-		 * .addOrder(Order.asc("status")).addOrder(Order.asc("acctMask"))
-		 * .list();
-		 */
+		List<ProductLine> productLineList = new ArrayList<ProductLine>();
+		try {
+			Query resultQuery = entityManager.createNamedQuery(ProductLine.GET_PRODUCT_LINE_LIST);
+			productLineList =  resultQuery.getResultList();
+		} catch (Exception e) {
+			e.printStackTrace();
+		}
+		return productLineList;
 	}
 
 	/**

@@ -24,8 +24,7 @@ import com.capspay.service.setup.ProductLineService;
 
 @RestController
 public class ProductLineController {
-	private static final Logger logger = LoggerFactory
-			.getLogger(ProductLineController.class);
+	private static final Logger logger = LoggerFactory.getLogger(ProductLineController.class);
 
 	@Autowired
 	private ProductLineService productLineService;
@@ -39,8 +38,7 @@ public class ProductLineController {
 	@ResponseBody
 	public List<ProductLineDto> getProductLineList() {
 		logger.info("ProductLineController -> getProductLineList");
-		List<ProductLineDto> productLineDtos = productLineService
-				.getProductLineList();
+		List<ProductLineDto> productLineDtos = productLineService.getProductLineList();
 		return productLineDtos;
 	}
 
@@ -48,12 +46,10 @@ public class ProductLineController {
 	// ax_product_line(ProductLine) table data
 	@RequestMapping(value = "/productLineController/saveOrUpdateProductLine", method = RequestMethod.POST, headers = "Accept=application/json")
 	public @ResponseBody
-	ProductLineDto saveOrUpdateProductLine(
-			@RequestBody ProductLineDto productLineDto) {
+	ProductLineDto saveOrUpdateProductLine(@RequestBody ProductLineDto productLineDto) {
 		try {
 			logger.info("ProductLineController -> saveOrUpdateProductLine");
-			productLineDto = this.productLineService
-					.saveOrUpdateProductLine(productLineDto);
+			productLineDto = this.productLineService.saveOrUpdateProductLine(productLineDto);
 			productLineDto.setSuccess(true);
 			return productLineDto;
 		} catch (Exception e) {

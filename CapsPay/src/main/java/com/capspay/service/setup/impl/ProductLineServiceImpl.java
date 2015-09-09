@@ -26,8 +26,7 @@ import com.capspay.service.setup.ProductLineService;
 @Service(value = "productLineService")
 @Transactional
 public class ProductLineServiceImpl implements ProductLineService {
-	private static final Logger logger = LoggerFactory
-			.getLogger(ProductLineServiceImpl.class);
+	private static final Logger logger = LoggerFactory.getLogger(ProductLineServiceImpl.class);
 
 	@Autowired
 	ProductLineDao productLineDao;
