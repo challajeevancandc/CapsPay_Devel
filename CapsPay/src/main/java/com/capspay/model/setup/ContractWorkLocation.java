@@ -19,7 +19,7 @@ import javax.persistence.Table;
  * 
  */
 @NamedQueries({
-	@NamedQuery(name = "ContractWorkLocation.getContractWorkLocationList",
+	@NamedQuery(name = "ContractWorkLocation.getContractWorkLocationsList",
 											query = "SELECT c FROM ContractWorkLocation c WHERE c.deleted = 0 ") 
 })
 
@@ -28,17 +28,17 @@ import javax.persistence.Table;
 public class ContractWorkLocation implements Serializable {
 
 	private static final long serialVersionUID = 6669989610937487808L;
-	public static final String GET_CONTRACT_WORK_LOCATION_LIST = "ContractWorkLocation.getContractWorkLocationList";
+	public static final String GET_CONTRACT_WORK_LOCATION_LIST = "ContractWorkLocation.getContractWorkLocationsList";
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
 	@Column(name = "IDCONTRACT_WORK_LOCATION")
 	private Long contractWorkLocationId;
 
 	// @Column(name = "LOC_CODE")
-	private String locCode;
+	private String locationCode;
 
 	@Column(name = "LOC_NAME")
-	private String locName;
+	private String locationName;
 
 	@Column(name = "IDLOCATION")
 	private Integer locationId;
@@ -58,6 +58,22 @@ public class ContractWorkLocation implements Serializable {
 	@Column(name = "UPDATE_USER")
 	private Long updateUser;
 
+	public String getLocationCode() {
+		return locationCode;
+	}
+
+	public void setLocationCode(String locationCode) {
+		this.locationCode = locationCode;
+	}
+
+	public String getLocationName() {
+		return locationName;
+	}
+
+	public void setLocationName(String locationName) {
+		this.locationName = locationName;
+	}
+
 	/*@OneToOne(targetEntity = Location.class, cascade = CascadeType.ALL)
 	@JoinColumn(name = "locationId", referencedColumnName = "locationId", insertable = false, updatable = false)
 	private Location location;
@@ -76,22 +92,6 @@ public class ContractWorkLocation implements Serializable {
 
 	public void setContractWorkLocationId(Long contractWorkLocationId) {
 		this.contractWorkLocationId = contractWorkLocationId;
-	}
-
-	public String getLocCode() {
-		return locCode;
-	}
-
-	public void setLocCode(String locCode) {
-		this.locCode = locCode;
-	}
-
-	public String getLocName() {
-		return locName;
-	}
-
-	public void setLocName(String locName) {
-		this.locName = locName;
 	}
 
 	public Integer getLocationId() {

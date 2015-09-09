@@ -20,23 +20,19 @@ import com.capspay.service.setup.ContractWorkLocationService;
 @Transactional
 public class ContractWorkLocationServiceImpl implements
 		ContractWorkLocationService {
-	private static final Logger logger = LoggerFactory
-			.getLogger(ContractWorkLocationServiceImpl.class);
+	private static final Logger logger = LoggerFactory.getLogger(ContractWorkLocationServiceImpl.class);
 
 	@Autowired
 	ContractWorkLocationDao contractWorkLocationDao;
 
 	@Override
-	public List<ContractWorkLocationDto> getContractWorkLocationsList(int id,
-			String filterByParam, String orderByParam) {
-		List<ContractWorkLocation> contractWorkLocationsList = contractWorkLocationDao
-				.getContractWorkLocationsList(id, filterByParam, orderByParam);
+	public List<ContractWorkLocationDto> getContractWorkLocationsList(int contractId,String filterByParam, String orderByParam) {
+		List<ContractWorkLocation> contractWorkLocationsList = contractWorkLocationDao.getContractWorkLocationsList(contractId, filterByParam, orderByParam);
 		logger.info("ContractWorkLocationServiceImpl -> getContractWorkLocationsList");
 		List<ContractWorkLocationDto> result = new ArrayList<ContractWorkLocationDto>();
 		for (ContractWorkLocation contractWorkLocation : contractWorkLocationsList) {
 			ContractWorkLocationDto contractWorkLocationDto = new ContractWorkLocationDto();
-			BeanUtils.copyProperties(contractWorkLocation,
-					contractWorkLocationDto);
+			BeanUtils.copyProperties(contractWorkLocation,contractWorkLocationDto);
 			result.add(contractWorkLocationDto);
 		}
 		return result;
@@ -54,8 +50,7 @@ public class ContractWorkLocationServiceImpl implements
 		contractWorkLocationDto.setUpdateUser(7003L);
 		ContractWorkLocation contractWorkLocation = new ContractWorkLocation();
 		BeanUtils.copyProperties(contractWorkLocationDto, contractWorkLocation);
-		contractWorkLocation = this.contractWorkLocationDao
-				.saveOrUpdateContractWorkLocation(contractWorkLocation);
+		contractWorkLocation = this.contractWorkLocationDao.saveOrUpdateContractWorkLocation(contractWorkLocation);
 		logger.info("ContractWorkLocationServiceImpl -> saveOrUpdateContractWorkLocation");
 		BeanUtils.copyProperties(contractWorkLocation, contractWorkLocationDto);
 		return contractWorkLocationDto;
