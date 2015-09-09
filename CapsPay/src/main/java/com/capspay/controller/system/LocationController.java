@@ -34,8 +34,7 @@ public class LocationController {
 	@ResponseBody
 	public List<LocationDto> getAllLocationValues() {
 		logger.info("LocationController -> getAllLocationValues");
-		List<LocationDto> locationDtos = locationService
-				.getAllLocationDetails();
+		List<LocationDto> locationDtos = locationService.getAllLocationDetails();
 		return locationDtos;
 	}
 
@@ -68,8 +67,7 @@ public class LocationController {
 		List<LocationComboDto> locationComboDtoList = null;
 		try {
 			logger.info("LocationController -> getLocationComboList");
-			locationComboDtoList = this.locationService
-					.getLocationComboList(filterParam);
+			locationComboDtoList = this.locationService.getLocationComboList(filterParam);
 		} catch (Exception e) {
 			e.printStackTrace();
 		}

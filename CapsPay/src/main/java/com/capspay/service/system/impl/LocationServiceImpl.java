@@ -25,8 +25,8 @@ import com.capspay.service.system.LocationService;
 @Service(value = "locationService")
 @Transactional
 public class LocationServiceImpl implements LocationService {
-	private static final Logger logger = LoggerFactory
-			.getLogger(LocationServiceImpl.class);
+	private static final Logger logger = LoggerFactory.getLogger(LocationServiceImpl.class);
+	
 	@Autowired
 	LocationDao locationDao;
 

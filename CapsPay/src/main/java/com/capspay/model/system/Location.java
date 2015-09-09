@@ -30,8 +30,8 @@ import javax.persistence.Table;
 public class Location implements Serializable {
 	private static final long serialVersionUID = 2055626922012384863L;
 	
-	public static final String GET_LOCATION_LIST_BY_EOR = "Location.getAllLocationDetails";
-	public static final String GET_LOCATION_COMBO_LIST_BY_EOR = "Location.getLocationComboList";
+	public static final String GET_LOCATION_LIST = "Location.getAllLocationDetails";
+	public static final String GET_LOCATION_COMBO_LIST = "Location.getLocationComboList";
 
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)

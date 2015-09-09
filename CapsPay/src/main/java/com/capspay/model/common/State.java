@@ -52,6 +52,7 @@ public class State implements Serializable {
 	}
 
 	public String getName() {
+		
 		return this.state+" - "+name;
 	}
 
