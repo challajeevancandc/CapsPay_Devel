@@ -8,7 +8,7 @@ Ext.define('CapsPay.model.setup.ClientBillingPool', {
 	extend : 'Ext.data.Model',
 	fields : [
 			{
-				name : 'id',
+				name : 'clientBillingPoolId',
 				type : 'int'
 			},
 			{
@@ -24,7 +24,7 @@ Ext.define('CapsPay.model.setup.ClientBillingPool', {
 				type : 'int'
 			},
 			{
-				name : 'idEor',
+				name : 'eorId',
 				type : 'int'
 			},
 			{

@@ -41,12 +41,12 @@ Ext.define('CapsPay.view.adminview.setup.clientbillingpool.ClientBillingPool',
 			xtype : 'rownumberer',
 			width : 40
 		}, {
-			text : 'IdClient Billing Pool',
+			text : 'Client Billing Pool Id',
 			flex : 1,
 			hidden : true,
 			minWidth : 100,
 			flex : 1,
-			dataIndex : 'idClientBillingPool'
+			dataIndex : 'clientBillingPoolId'
 		}, {
 			text : 'Update Count',
 			minWidth : 130,
@@ -69,11 +69,11 @@ Ext.define('CapsPay.view.adminview.setup.clientbillingpool.ClientBillingPool',
 			flex : 1,
 			dataIndex : 'isActive'
 		}, {
-			text : 'Id Eor',
+			text : 'Eor Id',
 			minWidth : 100,
 			hidden : true,
 			flex : 1,
-			dataIndex : 'idEor'
+			dataIndex : 'eorId'
 		}, {
 			text : 'updateDateTime',
 			minWidth : 130,
