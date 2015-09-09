@@ -22,8 +22,7 @@ import com.capspay.model.system.Location;
 
 @Repository
 public class LocationDaoImpl implements LocationDao {
-	private static final Logger logger = LoggerFactory
-			.getLogger(LocationDaoImpl.class);
+	private static final Logger logger = LoggerFactory.getLogger(LocationDaoImpl.class);
 	@PersistenceContext
 	private EntityManager entityManager;
 
@@ -31,7 +30,7 @@ public class LocationDaoImpl implements LocationDao {
 	@SuppressWarnings("unchecked")
 	public List<Location> getAllLocationDetails() {
 		logger.info("LocationDaoImpl -> getAllLocationDetails");
-		return (List<Location>) entityManager.createNamedQuery(Location.GET_LOCATION_LIST_BY_EOR).getResultList();
+		return (List<Location>) entityManager.createNamedQuery(Location.GET_LOCATION_LIST).getResultList();
 	}
 
 	/**
@@ -56,7 +55,7 @@ public class LocationDaoImpl implements LocationDao {
 		List<Location> arrayLocation = new ArrayList<Location>();
 		logger.info("LocationDaoImpl -> getLocationComboList");
 		try {
-			return (List<Location>) entityManager.createNamedQuery(Location.GET_LOCATION_COMBO_LIST_BY_EOR).getResultList();
+			return (List<Location>) entityManager.createNamedQuery(Location.GET_LOCATION_COMBO_LIST).getResultList();
 		} catch (Exception e) {
 			e.printStackTrace();
 		}
