@@ -24,9 +24,9 @@ Ext.define('CapsPay.view.adminview.setup.mincallsetup.MinCallSetUpForm', {
 	items : [
 	/* hidden field is used to save/update/delete the form */
 	{
-		fieldLabel : 'idhgRVRuleAssignment',
+		fieldLabel : 'RV Rule Assignment Id',
 		hidden : true,
-		name : 'id'
+		name : 'minimumCallSetUpId'
 	}, {
 		fieldLabel : 'UpdateCount',
 		hidden : true,
@@ -56,7 +56,7 @@ Ext.define('CapsPay.view.adminview.setup.mincallsetup.MinCallSetUpForm', {
 		bind : {
 			store : '{scheduleList}'
 		},
-		name : 'schedule'
+		name : 'scheduleId'
 	}, {
 		xtype : 'combo',
 		selectOnFocus : true,
@@ -216,7 +216,7 @@ Ext.define('CapsPay.view.adminview.setup.mincallsetup.MinCallSetUpForm', {
 		minValue : 0,
 		allowBlank : false,
 		decimalPrecision : 2,
-		name : 'minCallHours'
+		name : 'minimumCallHours'
 	}, {
 		xtype : 'container',
 		layout : 'hbox',
@@ -233,7 +233,7 @@ Ext.define('CapsPay.view.adminview.setup.mincallsetup.MinCallSetUpForm', {
 			minValue : 0,
 			decimalPrecision : 2,
 			allowBlank : false,
-			name : 'rpvMinCallHours'
+			name : 'rpvMinimumCallHours'
 		}, {
 			xtype : 'numberfield',
 			fieldLabel : 'RPV Min Call Mult(100 = 1x)',
@@ -247,7 +247,7 @@ Ext.define('CapsPay.view.adminview.setup.mincallsetup.MinCallSetUpForm', {
 			keyNavEnabled : false,
 			mouseWheelEnabled : false,
 			allowBlank : false,
-			name : 'rpvMinCallMult'
+			name : 'rpvMinimumCallMult'
 		} ]
 	}, {
 		xtype : 'container',

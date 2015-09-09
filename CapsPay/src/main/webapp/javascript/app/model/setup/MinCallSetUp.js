@@ -8,11 +8,11 @@ Ext.define('CapsPay.model.setup.MinCallSetUp', {
 	extend : 'Ext.data.Model',
 	fields : [
 			{
-				name : 'id',
+				name : 'minimumCallSetUpId',
 				type : 'int'
 			},
 			{
-				name : 'idContract',
+				name : 'contractId',
 				type : 'int'
 			},
 			{
@@ -64,27 +64,27 @@ Ext.define('CapsPay.model.setup.MinCallSetUp', {
 				type : 'int'
 			},
 			{
-				name : 'minCallHours',
+				name : 'minimumCallHours',
 				type : 'float'
 			},
 			{
-				name : 'rpvMinCallHours',
+				name : 'rpvMinimumCallHours',
 				type : 'float'
 			},
 			{
-				name : 'rpvMinCallMult',
+				name : 'rpvMinimumCallMult',
 				type : 'float'
 			},
 			{
-				name : 'idUnionContract',
+				name : 'unionContractId',
 				type : 'int'
 			},
 			{
-				name : 'idSchedule',
+				name : 'scheduleId',
 				type : 'int'
 			},
 			{
-				name : 'idScheduleOccupation',
+				name : 'scheduleOccupationId',
 				type : 'int'
 			},
 			{
