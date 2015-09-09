@@ -26,8 +26,7 @@ import com.capspay.service.setup.CostGroupService;
 @RestController
 public class CostGroupController {
 
-	private static final Logger logger = LoggerFactory
-			.getLogger(CostGroupController.class);
+	private static final Logger logger = LoggerFactory.getLogger(CostGroupController.class);
 
 	@Autowired
 	private CostGroupService costGroupService;
@@ -39,10 +38,9 @@ public class CostGroupController {
 	 */
 	@RequestMapping(value = "/costGroupController/getCostGroupList", method = RequestMethod.GET)
 	@ResponseBody
-	public List<CostGroupDto> getCostGroupList(Long ideor) {
+	public List<CostGroupDto> getCostGroupList(Long eorId) {
 		logger.info("CostGroupController -> getCostGroupList");
-		List<CostGroupDto> costGroupDtos = costGroupService
-				.getCostGroupList(ideor);
+		List<CostGroupDto> costGroupDtos = costGroupService.getCostGroupList(eorId);
 		return costGroupDtos;
 	}
 
@@ -53,8 +51,7 @@ public class CostGroupController {
 	CostGroupDto saveOrUpdateCostGroup(@RequestBody CostGroupDto costGroupDto) {
 		try {
 			logger.info("CostGroupController -> saveOrUpdateCostGroup");
-			costGroupDto = this.costGroupService
-					.saveOrUpdateCostGroup(costGroupDto);
+			costGroupDto = this.costGroupService.saveOrUpdateCostGroup(costGroupDto);
 			costGroupDto.setSuccess(true);
 			return costGroupDto;
 		} catch (Exception e) {
@@ -71,10 +68,9 @@ public class CostGroupController {
 
 	@RequestMapping(value = "/costGroupController/getCostGroupComboList", method = RequestMethod.GET)
 	public @ResponseBody
-	List<CostGroupComboDto> getCostGroupComboList(Long id, String filterParam) {
+	List<CostGroupComboDto> getCostGroupComboList(Long eorId, String filterParam) {
 		logger.info("CostGroupController -> getCostGroupComboList");
-		List<CostGroupComboDto> costGroupComboDtoList = this.costGroupService
-				.getCostGroupComboList(id, filterParam);
+		List<CostGroupComboDto> costGroupComboDtoList = this.costGroupService.getCostGroupComboList(eorId, filterParam);
 		return costGroupComboDtoList;
 	}
 

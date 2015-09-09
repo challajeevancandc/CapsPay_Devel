@@ -37,12 +37,12 @@ Ext.define('CapsPay.view.adminview.setup.costgroup.CostGroup', {
 			xtype : 'rownumberer',
 			width : 40
 		}, {
-			text : 'IdCost Group',
+			text : 'Cost Group Id',
 			flex : 1,
 			hidden : true,
 			minWidth : 100,
 			flex : 1,
-			dataIndex : 'id'
+			dataIndex : 'costGroupId'
 		}, {
 			text : 'Cost Group',
 			minWidth : 200,
@@ -57,7 +57,7 @@ Ext.define('CapsPay.view.adminview.setup.costgroup.CostGroup', {
 			text : 'Acct Type',
 			minWidth : 200,
 			flex : 1,
-			dataIndex : 'acctType'
+			dataIndex : 'accountType'
 		}, {
 			text : 'Update User',
 			minWidth : 130,

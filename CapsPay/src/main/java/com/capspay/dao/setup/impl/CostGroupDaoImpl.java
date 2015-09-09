@@ -1,9 +1,11 @@
 package com.capspay.dao.setup.impl;
 
+import java.util.ArrayList;
 import java.util.List;
 
 import javax.persistence.EntityManager;
 import javax.persistence.PersistenceContext;
+import javax.persistence.Query;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -15,7 +17,7 @@ import com.capspay.model.setup.CostGroup;
 /**
  * DB layer for cc_cost_group(CostGroup) table
  * 
- * @author pdevi
+ * @author svangara
  * 
  */
 @Repository
@@ -28,16 +30,17 @@ public class CostGroupDaoImpl implements CostGroupDao {
 
 	@Override
 	@SuppressWarnings("unchecked")
-	public List<CostGroup> getCostGroupList(Long ideor) {
+	public List<CostGroup> getCostGroupList(Long eorId) {
 		logger.info("CostGroupDaoImpl -> getCostGroupList");
-		return (List<CostGroup>) entityManager.createNamedQuery(CostGroup.GET_COST_GROUP_LIST).getResultList();
-		/*return (List<CostGroup>) this.sessionFactory.getCurrentSession()
-				.createCriteria(CostGroup.class)
-				.add(Restrictions.ne("deleted", 1))
-				.add(Restrictions.eq("ideor", ideor))
-				.addOrder(Order.asc("costGroup"))
-				.addOrder(Order.asc("description"))
-				.addOrder(Order.asc("acctType")).list();*/
+		List<CostGroup> costGroupList = new ArrayList<CostGroup>();
+		try {
+			Query resultQuery = entityManager.createNamedQuery(CostGroup.GET_COST_GROUP_LIST_BY_EOR);
+			resultQuery.setParameter("eorId", eorId);
+			costGroupList =  resultQuery.getResultList();
+		} catch (Exception e) {
+			e.printStackTrace();
+		}
+		return costGroupList;
 	}
 
 	/**
@@ -74,33 +77,18 @@ public class CostGroupDaoImpl implements CostGroupDao {
 
 	@Override
 	@SuppressWarnings("unchecked")
-	public List<CostGroup> getCostGroupComboList(Long ideor, String filterParam) {
+	public List<CostGroup> getCostGroupComboList(Long eorId, String filterParam) {
 		logger.info("CostGroupDaoImpl -> getCostGroupComboList");
+		
+		List<CostGroup> costGroupComboList = new ArrayList<CostGroup>();
 		try {
-			
-
-			return (List<CostGroup>) entityManager.createNamedQuery(CostGroup.GET_COST_GROUP_COMBO_LIST).getResultList();
-			/*List<Object[]> costGroupList = this.sessionFactory
-					.getCurrentSession()
-					.createCriteria(CostGroup.class)
-					.setProjection(
-							Projections.projectionList()
-									.add(Projections.property("id"))
-									.add(Projections.property("costGroup"))
-									.add(Projections.property("description"))
-									.add(Projections.property("acctType")))
-					.add(Restrictions.eq("ideor", ideor))
-					.add(Restrictions.ne("deleted", 1))
-					.addOrder(Order.asc("costGroup")).list();
-			Iterator<Object[]> it = costGroupList.iterator();
-			while (it.hasNext()) {
-				Object[] costGroupObj = (Object[]) it.next();
-				costGroupArray.add(costGroupObj);
-			}*/
+			Query resultQuery = entityManager.createNamedQuery(CostGroup.GET_COST_GROUP_COMBO_LIST_BY_EOR);
+			resultQuery.setParameter("eorId", eorId);
+			costGroupComboList =  resultQuery.getResultList();
 		} catch (Exception e) {
 			e.printStackTrace();
 		}
-		return null;
+		return costGroupComboList;
 	}
 
 	public void setEntityManager(EntityManager entityManager) {

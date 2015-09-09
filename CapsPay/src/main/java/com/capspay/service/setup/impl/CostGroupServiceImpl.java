@@ -38,8 +38,8 @@ public class CostGroupServiceImpl implements CostGroupService {
 	 * dtos.
 	 */
 	@Override
-	public List<CostGroupDto> getCostGroupList(Long ideor) {
-		List<CostGroup> costGroupList = costGroupDao.getCostGroupList(ideor);
+	public List<CostGroupDto> getCostGroupList(Long eorId) {
+		List<CostGroup> costGroupList = costGroupDao.getCostGroupList(eorId);
 		logger.info("CostGroupServiceImpl -> getCostGroupList");
 		List<CostGroupDto> result = new ArrayList<CostGroupDto>();
 		for (CostGroup costGroup : costGroupList) {
@@ -72,10 +72,10 @@ public class CostGroupServiceImpl implements CostGroupService {
 	 */
 
 	@Override
-	public List<CostGroupComboDto> getCostGroupComboList(Long ideor,
+	public List<CostGroupComboDto> getCostGroupComboList(Long eorId,
 			String filterParam) {
 		List<CostGroup> costGroupList = costGroupDao.getCostGroupComboList(
-				ideor, filterParam);
+				eorId, filterParam);
 		logger.info("CostGroupServiceImpl -> getCostGroupComboList");
 		List<CostGroupComboDto> costGroupComboDtoList = new ArrayList<CostGroupComboDto>();
 		for (CostGroup costGroup : costGroupList) {

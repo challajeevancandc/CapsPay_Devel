@@ -17,7 +17,7 @@ Ext.define('CapsPay.view.adminview.setup.costgroup.CostGroupController', {
 		var store=viewModel.getStore('setupCostGroupList');
 		var eorCmb=Ext.ComponentQuery.query('#cmbHeaderEorListId')[0];
 		if(eorCmb){
-			store.getProxy().setExtraParams({'ideor':eorCmb.getValue()});
+			store.getProxy().setExtraParams({'eorId':eorCmb.getValue()});
 			store.load();
 		}
 		
@@ -28,9 +28,9 @@ Ext.define('CapsPay.view.adminview.setup.costgroup.CostGroupController', {
 		this.currentForm = this.lookupReference(this.getView().formReference);
 		var eorCmb = Ext.ComponentQuery.query('#cmbHeaderEorListId')[0];
 		var formFieldValues = this.currentForm.getValues();
-		formFieldValues.ideor = eorCmb.getValue();
+		formFieldValues.eorId = eorCmb.getValue();
 		//Mixin - function to save the form
-		if (formFieldValues.id != null && formFieldValues.id != '') { // update the record
+		if (formFieldValues.costGroupId != null && formFieldValues.costGroupId != '') { // update the record
 			this.saveFormDetails(this.lookupReference(this.getView().gridReference),
 					this.currentForm, formFieldValues, true);
 		} else { // new record saving

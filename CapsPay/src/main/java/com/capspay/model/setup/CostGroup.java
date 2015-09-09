@@ -19,10 +19,10 @@ import javax.persistence.Table;
  * 
  */
 @NamedQueries({
-	@NamedQuery(name = "CostGroup.getCostGroupList",
-									query = "SELECT c FROM CostGroup c WHERE c.deleted = 0  "),
-	@NamedQuery(name = "CostGroup.getCostGroupComboList", 
-									query = "SELECT c.costGroupId,c.costGroup FROM CostGroup c WHERE c.deleted = 0 AND c.eorId = 1 ORDER BY c.costGroup ") 
+	@NamedQuery(name = "CostGroup.getCostGroupListByEor",
+			query = "SELECT c FROM CostGroup c WHERE c.deleted = 0 AND c.eorId = 1 ORDER BY c.costGroup, c.description, c.accountType "),
+	@NamedQuery(name = "CostGroup.getCostGroupComboListByEor",
+			query = "SELECT c.costGroupId,c.costGroup FROM CostGroup c WHERE c.deleted = 0 AND c.eorId = 1 ORDER BY c.costGroup ") 
 })
 
 
@@ -32,8 +32,8 @@ public class CostGroup implements Serializable {
 
 	private static final long serialVersionUID = 271664276512419297L;
 	
-	public static final String GET_COST_GROUP_LIST = "CostGroup.getCostGroupList";
-	public static final String GET_COST_GROUP_COMBO_LIST = "CostGroup.getCostGroupComboList";
+	public static final String GET_COST_GROUP_LIST_BY_EOR = "CostGroup.getCostGroupListByEor";
+	public static final String GET_COST_GROUP_COMBO_LIST_BY_EOR = "CostGroup.getCostGroupComboListByEor";
 	
 	
 	@Id
