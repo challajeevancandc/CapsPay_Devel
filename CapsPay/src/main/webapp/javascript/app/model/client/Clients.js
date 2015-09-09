@@ -8,7 +8,7 @@ Ext.define('CapsPay.model.client.Clients', {
 	extend : 'Ext.data.Model',
 	fields : [
 			{
-				name : 'id',
+				name : 'clientId',
 				type : 'int'
 			},
 			{
@@ -24,7 +24,7 @@ Ext.define('CapsPay.model.client.Clients', {
 				type : 'string'
 			},
 			{
-				name : 'idTrackingKeySet',
+				name : 'trackingKeySetId',
 				type : 'int'
 			},
 			{
@@ -36,7 +36,7 @@ Ext.define('CapsPay.model.client.Clients', {
 				type : 'string'
 			},
 			{
-				name : 'timecardSOW',
+				name : 'timeCardSow',
 				type : 'string'
 			},
 			{
@@ -52,7 +52,7 @@ Ext.define('CapsPay.model.client.Clients', {
 				type : 'int'
 			},
 			{
-				name : 'isWaiveMp',
+				name : 'waiveMp',
 				type : 'int'
 			},
 			{
@@ -68,7 +68,7 @@ Ext.define('CapsPay.model.client.Clients', {
 				type : 'int'
 			},
 			{
-				name : 'isAllowClientUse',
+				name : 'allowClientUse',
 				type : 'int'
 			},
 			{
@@ -80,23 +80,19 @@ Ext.define('CapsPay.model.client.Clients', {
 				type : 'string'
 			},
 			{
-				name : 'capsCoordinatorEmail',
+				name : 'producersWeekSow',
 				type : 'string'
 			},
 			{
-				name : 'producersWeekSOW',
-				type : 'string'
-			},
-			{
-				name : 'inclGoldHrsinWeekGty',
+				name : 'inclGoldHrsInWeeklyGty',
 				type : 'int'
 			},
 			{
-				name : 'isUseCostCodeMapping',
+				name : 'useCostcodeMapping',
 				type : 'int'
 			},
 			{
-				name : 'isHideGrossFromProjectUser',
+				name : 'hideGrossFromProjectUser',
 				type : 'int'
 			},
 			{
@@ -108,35 +104,35 @@ Ext.define('CapsPay.model.client.Clients', {
 				type : 'date'
 			},
 			{
-				name : 'isUnlockCommercialOccPayRates',
+				name : 'unlockCommercialOccPayRates',
 				type : 'int'
 			},
 			{
-				name : 'idEor',
+				name : 'eorId',
 				type : 'int'
 			},
 			{
-				name : 'clientBillingPool',
+				name : 'clientBillingPoolId',
 				type : 'int'
 			},
 			{
-				name : 'reportGroup',
+				name : 'reportGroupId',
 				type : 'int'
 			},
 			{
-				name : 'productLine',
+				name : 'productLineId',
 				type : 'int'
 			},
 			{
-				name : 'diskFormat',
+				name : 'diskFormatId',
 				type : 'int'
 			},
 			{
-				name : 'costGroup',
+				name : 'costGroupId',
 				type : 'int'
 			},
 			{
-				name : 'wcGroup',
+				name : 'wcGroupId',
 				type : 'int'
 			},
 			{
@@ -148,11 +144,11 @@ Ext.define('CapsPay.model.client.Clients', {
 				type : 'int'
 			},
 			{
-				name : 'isUseShow',
+				name : 'isUseShowMaint',
 				type : 'int'
 			},
 			{
-				name : 'checkSubDetail',
+				name : 'checkStubDetail',
 				type : 'string'
 			},
 			{
@@ -160,7 +156,7 @@ Ext.define('CapsPay.model.client.Clients', {
 				type : 'int'
 			},
 			{
-				name : 'idClientParent',
+				name : 'clientParentId',
 				type : 'int'
 			},
 			{
@@ -168,7 +164,7 @@ Ext.define('CapsPay.model.client.Clients', {
 				type : 'int'
 			},
 			{
-				name : 'isForceSUIOnRes',
+				name : 'isForceSuiOnRes',
 				type : 'int'
 			},
 			{
@@ -180,7 +176,7 @@ Ext.define('CapsPay.model.client.Clients', {
 				type : 'int'
 			},
 			{
-				name : 'isDontBillFutaCR',
+				name : 'isNoBillFutaCr',
 				type : 'int'
 			},
 			{
@@ -192,7 +188,7 @@ Ext.define('CapsPay.model.client.Clients', {
 				type : 'string'
 			},
 			{
-				name : 'creditTerm',
+				name : 'creditTerms',
 				type : 'string'
 			},
 			{
@@ -200,7 +196,7 @@ Ext.define('CapsPay.model.client.Clients', {
 				type : 'float'
 			},
 			{
-				name : 'createdDate',
+				name : 'createDate',
 				type : 'date'
 			},
 			{
@@ -208,15 +204,11 @@ Ext.define('CapsPay.model.client.Clients', {
 				type : 'date'
 			},
 			{
-				name : 'capsCoordinator2',
-				type : 'int'
-			},
-			{
 				name : 'invoiceGroupCount',
 				type : 'int'
 			},
 			{
-				name : 'isWageBasePerClient',
+				name : 'wageBasePerClient',
 				type : 'int'
 			},
 			{

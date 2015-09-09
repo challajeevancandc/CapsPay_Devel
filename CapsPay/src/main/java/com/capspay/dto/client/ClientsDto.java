@@ -7,18 +7,16 @@ public class ClientsDto implements Serializable {
 
 	private static final long serialVersionUID = -2803278282604964047L;
 
-	private Long id;
+	private Long clientId;
 	private String clientName;
 	private String clientType;
-	private Integer idTrackingKeySet;
+	private Integer trackingKeySetId;
 	private String wcompTypeCode;
 	private String amDept;
 	private String userIdPrefix;
-	private String timeCardSOW;
+	private String timeCardSow;
 	private String producersWeekSow;
 	private String clientCoordinatorEmail;
-	private Long capsCoordinatorEmail1; // capsCoordinatorEmail
-	private Long capsCoordinatorEmail2;
 	private String amCustomerNum;
 	private Integer waiveMp;
 	private Integer ignorePremiumOt;
@@ -32,9 +30,9 @@ public class ClientsDto implements Serializable {
 	private Integer hideGrossFromProjectUser;
 	private Date startOfProducersWeek;
 	private Date startOfWorkPeriod;
-	private Integer unlockCommOccPayRates;
+	private Integer unlockCommercialOccPayRates;
 	private Integer isAutoTimecardRefresh;
-	private Integer isEmployeePunches;
+	private Integer isAllowEmployeePunch;
 	private Integer isForceSuiOnRes;
 	private Integer isForceWcOnRes;
 	private Integer isForceNoFringeCalc;
@@ -44,22 +42,22 @@ public class ClientsDto implements Serializable {
 	private String checkStubDetail;
 	private String creditTerms;
 	private String creditLimit;
-	private Long ideor;
-	private Long idclientParent;
+	private Long eorId;
+	private Long clientParentId;
 
 	private Integer isUseShowMaint;
 	private Integer isCalcFlatPercent;
 	private Integer isActive;
-	private Long idreportGroup;
-	private Long iddiskFormat;
-	private Long idcostGroup;
-	private Long idproductLine;
-	private Long idwcGroup;
+	private Long reportGroupId;
+	private Long diskFormatId;
+	private Long costGroupId;
+	private Long productLineId;
+	private Long wcGroupId;
 
 	private String homeVenue;
 	private String externalClientId;
 	private Integer externalClientIdLen;
-	private Long idClientBillingPool;
+	private Long clientBillingPoolId;
 
 	private Date createDate;
 
@@ -72,12 +70,12 @@ public class ClientsDto implements Serializable {
 	private Date updateDatetime;
 	private Long updateUser;
 
-	public Long getId() {
-		return id;
+	public Long getClientId() {
+		return clientId;
 	}
 
-	public void setId(Long id) {
-		this.id = id;
+	public void setClientId(Long clientId) {
+		this.clientId = clientId;
 	}
 
 	public String getClientName() {
@@ -96,12 +94,12 @@ public class ClientsDto implements Serializable {
 		this.clientType = clientType;
 	}
 
-	public Integer getIdTrackingKeySet() {
-		return idTrackingKeySet;
+	public Integer getTrackingKeySetId() {
+		return trackingKeySetId;
 	}
 
-	public void setIdTrackingKeySet(Integer idTrackingKeySet) {
-		this.idTrackingKeySet = idTrackingKeySet;
+	public void setTrackingKeySetId(Integer trackingKeySetId) {
+		this.trackingKeySetId = trackingKeySetId;
 	}
 
 	public String getWcompTypeCode() {
@@ -128,12 +126,12 @@ public class ClientsDto implements Serializable {
 		this.userIdPrefix = userIdPrefix;
 	}
 
-	public String getTimeCardSOW() {
-		return timeCardSOW;
+	public String getTimeCardSow() {
+		return timeCardSow;
 	}
 
-	public void setTimeCardSOW(String timeCardSOW) {
-		this.timeCardSOW = timeCardSOW;
+	public void setTimeCardSow(String timeCardSow) {
+		this.timeCardSow = timeCardSow;
 	}
 
 	public String getProducersWeekSow() {
@@ -150,22 +148,6 @@ public class ClientsDto implements Serializable {
 
 	public void setClientCoordinatorEmail(String clientCoordinatorEmail) {
 		this.clientCoordinatorEmail = clientCoordinatorEmail;
-	}
-
-	public Long getCapsCoordinatorEmail1() {
-		return capsCoordinatorEmail1;
-	}
-
-	public void setCapsCoordinatorEmail1(Long capsCoordinatorEmail1) {
-		this.capsCoordinatorEmail1 = capsCoordinatorEmail1;
-	}
-
-	public Long getCapsCoordinatorEmail2() {
-		return capsCoordinatorEmail2;
-	}
-
-	public void setCapsCoordinatorEmail2(Long capsCoordinatorEmail2) {
-		this.capsCoordinatorEmail2 = capsCoordinatorEmail2;
 	}
 
 	public String getAmCustomerNum() {
@@ -264,12 +246,12 @@ public class ClientsDto implements Serializable {
 		this.startOfWorkPeriod = startOfWorkPeriod;
 	}
 
-	public Integer getUnlockCommOccPayRates() {
-		return unlockCommOccPayRates;
+	public Integer getUnlockCommercialOccPayRates() {
+		return unlockCommercialOccPayRates;
 	}
 
-	public void setUnlockCommOccPayRates(Integer unlockCommOccPayRates) {
-		this.unlockCommOccPayRates = unlockCommOccPayRates;
+	public void setUnlockCommercialOccPayRates(Integer unlockCommercialOccPayRates) {
+		this.unlockCommercialOccPayRates = unlockCommercialOccPayRates;
 	}
 
 	public Integer getIsAutoTimecardRefresh() {
@@ -280,12 +262,12 @@ public class ClientsDto implements Serializable {
 		this.isAutoTimecardRefresh = isAutoTimecardRefresh;
 	}
 
-	public Integer getIsEmployeePunches() {
-		return isEmployeePunches;
+	public Integer getIsAllowEmployeePunch() {
+		return isAllowEmployeePunch;
 	}
 
-	public void setIsEmployeePunches(Integer isEmployeePunches) {
-		this.isEmployeePunches = isEmployeePunches;
+	public void setIsAllowEmployeePunch(Integer isAllowEmployeePunch) {
+		this.isAllowEmployeePunch = isAllowEmployeePunch;
 	}
 
 	public Integer getIsForceSuiOnRes() {
@@ -360,20 +342,20 @@ public class ClientsDto implements Serializable {
 		this.creditLimit = creditLimit;
 	}
 
-	public Long getIdeor() {
-		return ideor;
+	public Long getEorId() {
+		return eorId;
 	}
 
-	public void setIdeor(Long ideor) {
-		this.ideor = ideor;
+	public void setEorId(Long eorId) {
+		this.eorId = eorId;
 	}
 
-	public Long getIdclientParent() {
-		return idclientParent;
+	public Long getClientParentId() {
+		return clientParentId;
 	}
 
-	public void setIdclientParent(Long idclientParent) {
-		this.idclientParent = idclientParent;
+	public void setClientParentId(Long clientParentId) {
+		this.clientParentId = clientParentId;
 	}
 
 	public Integer getIsUseShowMaint() {
@@ -400,44 +382,44 @@ public class ClientsDto implements Serializable {
 		this.isActive = isActive;
 	}
 
-	public Long getIdreportGroup() {
-		return idreportGroup;
+	public Long getReportGroupId() {
+		return reportGroupId;
 	}
 
-	public void setIdreportGroup(Long idreportGroup) {
-		this.idreportGroup = idreportGroup;
+	public void setReportGroupId(Long reportGroupId) {
+		this.reportGroupId = reportGroupId;
 	}
 
-	public Long getIddiskFormat() {
-		return iddiskFormat;
+	public Long getDiskFormatId() {
+		return diskFormatId;
 	}
 
-	public void setIddiskFormat(Long iddiskFormat) {
-		this.iddiskFormat = iddiskFormat;
+	public void setDiskFormatId(Long diskFormatId) {
+		this.diskFormatId = diskFormatId;
 	}
 
-	public Long getIdcostGroup() {
-		return idcostGroup;
+	public Long getCostGroupId() {
+		return costGroupId;
 	}
 
-	public void setIdcostGroup(Long idcostGroup) {
-		this.idcostGroup = idcostGroup;
+	public void setCostGroupId(Long costGroupId) {
+		this.costGroupId = costGroupId;
 	}
 
-	public Long getIdproductLine() {
-		return idproductLine;
+	public Long getProductLineId() {
+		return productLineId;
 	}
 
-	public void setIdproductLine(Long idproductLine) {
-		this.idproductLine = idproductLine;
+	public void setProductLineId(Long productLineId) {
+		this.productLineId = productLineId;
 	}
 
-	public Long getIdwcGroup() {
-		return idwcGroup;
+	public Long getWcGroupId() {
+		return wcGroupId;
 	}
 
-	public void setIdwcGroup(Long idwcGroup) {
-		this.idwcGroup = idwcGroup;
+	public void setWcGroupId(Long wcGroupId) {
+		this.wcGroupId = wcGroupId;
 	}
 
 	public String getHomeVenue() {
@@ -464,12 +446,12 @@ public class ClientsDto implements Serializable {
 		this.externalClientIdLen = externalClientIdLen;
 	}
 
-	public Long getIdClientBillingPool() {
-		return idClientBillingPool;
+	public Long getClientBillingPoolId() {
+		return clientBillingPoolId;
 	}
 
-	public void setIdClientBillingPool(Long idClientBillingPool) {
-		this.idClientBillingPool = idClientBillingPool;
+	public void setClientBillingPoolId(Long clientBillingPoolId) {
+		this.clientBillingPoolId = clientBillingPoolId;
 	}
 
 	public Date getCreateDate() {

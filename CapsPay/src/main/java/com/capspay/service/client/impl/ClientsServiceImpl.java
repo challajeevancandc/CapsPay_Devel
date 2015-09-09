@@ -43,10 +43,10 @@ public class ClientsServiceImpl implements ClientsService {
 		if (clientsComboDtoList != null && clientsComboDtoList.isEmpty()) {
 			for (Client clients : clientComboResultList) {
 				ClientsComboDto clientsComboDto = new ClientsComboDto();
-				clientsComboDto.setId(clients.getClientId());
+				clientsComboDto.setClientId(clients.getClientId());
 				clientsComboDto.setClientName(clients.getClientName());
 				clientsComboDto.setAmCustomerNum(clients.getAmCustomerNum());
-				clientsComboDto.setIdTrackingKeySet(clients.getIdTrackingKeySet());
+				clientsComboDto.setTrackingKeySetId(clients.getTrackingKeySetId());
 				clientsComboDtoList.add(clientsComboDto);
 			}
 		}
