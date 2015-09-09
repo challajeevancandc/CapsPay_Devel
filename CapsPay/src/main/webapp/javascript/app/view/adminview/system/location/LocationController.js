@@ -8,19 +8,18 @@ Ext.define('CapsPay.view.adminview.system.location.LocationController', {
     /*this mixin provides the save/delete/update/clear/refresh functionality on respective button click*/
     mixins : [ 'CapsPay.util.CommonToolbarFunction' ],
     alias: 'controller.system-location-viewctrl',
-    // Saving/Updating the form
+   
+	//saving/updating the form
 	onSaveBtnClick : function(btn) {
-		this.currentForm = this.lookupReference(this.getView().formReference);
+		this.currentForm = this.lookupReference('locationForm');
+		this.currentGrid = this.lookupReference('locationGrid');
 		var formFieldValues = this.currentForm.getValues();
-		if(this.currentForm.isValid() && Validation.isValidZipCode(this.lookupReference('cmbCountry'),this.lookupReference('cmbState'),this.lookupReference('txtZip'))){
-			if (formFieldValues.locationId != null && formFieldValues.locationId != '') { // update the record
-				this.saveFormDetails(this
-						.lookupReference(this.getView().gridReference),
-						this.currentForm, formFieldValues, true);
+		if(this.currentForm.isValid() && Validation.isValidZipCode(this.lookupReference('cmbCountry'), this.lookupReference('cmbState'), this.lookupReference('txtZip'))){
+			// update the record
+			if (formFieldValues.locationId != null && formFieldValues.locationId != '') { 
+				this.saveFormDetails(this.currentGrid, this.currentForm, formFieldValues, true);
 			} else { // new record saving
-				this.saveFormDetails(this
-						.lookupReference(this.getView().gridReference),
-						this.currentForm, formFieldValues, false);
+				this.saveFormDetails(this.currentGrid, this.currentForm, formFieldValues, false);
 			}
 		}
 	}

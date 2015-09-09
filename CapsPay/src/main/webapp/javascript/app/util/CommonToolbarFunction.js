@@ -8,9 +8,7 @@ Ext.define('CapsPay.util.CommonToolbarFunction', {
 
 	// Reseting the form
 	onClearBtnClick : function(btn) {
-		this
-				.resetFormFields(this
-						.lookupReference(this.getView().formReference));
+		this.resetFormFields(this.lookupReference(this.getView().formReference));
 	},
 	// Deleting the form
 	onDeleteBtnClick : function(btn) {
@@ -18,37 +16,31 @@ Ext.define('CapsPay.util.CommonToolbarFunction', {
 		this.currentGrid = this.lookupReference(this.getView().gridReference);
 		var selectedRecord  = this.currentGrid.getSelectionModel().getSelection()[0].data;
 		selectedRecord.updateDatetime = null;
-		this.deleteFormDetails(this.lookupReference(this.getView().gridReference),
-				this.currentForm, selectedRecord);
+		this.deleteFormDetails(this.currentGrid, this.currentForm, selectedRecord);
 	},
 	// Refreshing the grid data
 	onRefreshBtnClick : function(btn) {
-		this.reloadGrid(this.lookupReference(this.getView().gridReference),
-				this.lookupReference(this.getView().formReference));
+		this.reloadGrid(this.lookupReference(this.getView().gridReference),	this.lookupReference(this.getView().formReference));
 	},
 	// Saving/Updating the form
 	onSaveBtnClick : function(btn) {
 		this.currentForm = this.lookupReference(this.getView().formReference);
+		this.currentGrid = this.lookupReference(this.getView().gridReference);
 		var formFieldValues = this.currentForm.getValues();
 		if (formFieldValues.id != null && formFieldValues.id != '') { // update the record
-			this.saveFormDetails(this
-					.lookupReference(this.getView().gridReference),
-					this.currentForm, formFieldValues, true);
+			this.saveFormDetails(this.currentGrid, this.currentForm, formFieldValues, true);
 		} else { // new record saving
-			this.saveFormDetails(this
-					.lookupReference(this.getView().gridReference),
-					this.currentForm, formFieldValues, false);
+			this.saveFormDetails(this.currentGrid, this.currentForm, formFieldValues, false);
 		}
 
 	},
 	//Duplicating the form data
 	onDuplicateBtnClick : function(btn) {
 		this.currentForm = this.lookupReference(this.getView().formReference);
+		this.currentGrid = this.lookupReference(this.getView().gridReference);
 		var formFieldValues = this.currentForm.getValues();
 		formFieldValues.id = "";
-		this.addDuplicateRecord(this
-				.lookupReference(this.getView().gridReference),
-				this.currentForm, formFieldValues);
+		this.addDuplicateRecord(this.currentGrid, this.currentForm, formFieldValues);
 	},
 	onExportBtnClick : function(btn){
 		//export code will go here
@@ -60,8 +52,7 @@ Ext.define('CapsPay.util.CommonToolbarFunction', {
 	onGridRecordSelect : function(view, selectedRecord, item, index, event) {
 		if (selectedRecord != undefined) {
 			//Getting the current form object
-			this.currentForm = this
-					.lookupReference(this.getView().formReference);
+			this.currentForm = this.lookupReference(this.getView().formReference);
 			// load record in form
 			this.currentForm.loadRecord(selectedRecord);
 			// calling this mixin function to enable the toolbar
@@ -77,8 +68,7 @@ Ext.define('CapsPay.util.CommonToolbarFunction', {
 		this.disableButtonsOnListReload(currentForm);
 	},
 	//common function to save/update the form
-	saveFormDetails : function(currentGrid, currentForm, formFieldValues,
-			isUpdate) {
+	saveFormDetails : function(currentGrid, currentForm, formFieldValues, isUpdate) {
 		if (!currentForm.isValid()) {
 			return;
 		}
@@ -90,8 +80,7 @@ Ext.define('CapsPay.util.CommonToolbarFunction', {
 			this.showProgressWindow('Saving, please wait...', 'Saving...');
 		}
 		//code to save record(create/update operation)
-		this.submitFormDetails(Helper.CREATE_OPERATION, currentGrid,
-				currentForm, formFieldValues);
+		this.submitFormDetails(Helper.CREATE_OPERATION, currentGrid, currentForm, formFieldValues);
 	},
 
 	/*common code is used to provide the delete functionality in the any form*/
@@ -100,30 +89,24 @@ Ext.define('CapsPay.util.CommonToolbarFunction', {
 			return;
 		}
 		formFieldValues.deleted = 1;
-		this.showConfirmation('Are you sure you want to delete this row?',
-				'Confirm?', Helper.DELETE_OPERATION, currentGrid, currentForm,
-				formFieldValues);
+		this.showConfirmation('Are you sure you want to delete this row?', 'Confirm?', Helper.DELETE_OPERATION, currentGrid, currentForm, formFieldValues);
 
 	},
 
 	//Common code to display the confirmation message before submision of form
-	showConfirmation : function(confirmationMsg, title, operation, currentGrid,
-			currentForm, formFieldValues) {
+	showConfirmation : function(confirmationMsg, title, operation, currentGrid,	currentForm, formFieldValues) {
 		var me = this;
 		Ext.Msg.show({
 			title : (title != "") ? title : 'Confirm?',
-			msg : (confirmationMsg != "") ? confirmationMsg
-					: 'Are you sure you want to delete this row?',
+			msg : (confirmationMsg != "") ? confirmationMsg	: 'Are you sure you want to delete this row?',
 			buttons : Ext.Msg.YESNO,
 			icon : Ext.Msg.QUESTION,
 			fn : function(btn) {
 				if (btn === 'yes') {
 					//Showing the progress bar
-					me.showProgressWindow('Updating, please wait...',
-							'Updating...');
+					me.showProgressWindow('Updating, please wait...', 'Updating...');
 					//submiting the record
-					me.submitFormDetails(operation, currentGrid, currentForm,
-							formFieldValues);
+					me.submitFormDetails(operation, currentGrid, currentForm, formFieldValues);
 				} else {
 					return;
 				}
@@ -137,8 +120,7 @@ Ext.define('CapsPay.util.CommonToolbarFunction', {
 		//Showing the progress bar
 		this.showProgressWindow('Updating, please wait...', 'Updating...');
 		//code to save record(create/update operation)
-		this.submitFormDetails(Helper.DUPLICATE_OPERATION, currentGrid,
-				currentForm, formFieldValues);
+		this.submitFormDetails(Helper.DUPLICATE_OPERATION, currentGrid, currentForm, formFieldValues);
 	},
 
 	/*common code is used to provide the refresh ( grid list) functionality in the any form*/
@@ -164,17 +146,13 @@ Ext.define('CapsPay.util.CommonToolbarFunction', {
 	enableButtonsOnRecordSelection : function(currentForm) {
 		if (currentForm) {
 			//Searching the delete button
-			var deleteBtn = Ext.ComponentQuery.query('button[text="Delete"]',
-					currentForm)[0];
+			var deleteBtn = Ext.ComponentQuery.query('button[text="Delete"]', currentForm)[0];
 			//Searching the duplicate button
-			var duplicateBtn = Ext.ComponentQuery.query(
-					'button[text="Duplicate"]', currentForm)[0];
+			var duplicateBtn = Ext.ComponentQuery.query('button[text="Duplicate"]', currentForm)[0];
 			//Searching the copy button
-			var copyBtn = Ext.ComponentQuery.query('button[text="Copy"]',
-					currentForm)[0];
+			var copyBtn = Ext.ComponentQuery.query('button[text="Copy"]', currentForm)[0];
 			//Searching the notes button
-			var noteBtn = Ext.ComponentQuery.query('button[text="Notes"]',
-					currentForm)[0];
+			var noteBtn = Ext.ComponentQuery.query('button[text="Notes"]', currentForm)[0];
 			if (deleteBtn) {
 				//enabling delete button
 				deleteBtn.setDisabled(false);
@@ -199,17 +177,13 @@ Ext.define('CapsPay.util.CommonToolbarFunction', {
 	disableButtonsOnListReload : function(currentForm) {
 		if (currentForm) {
 			//Searching the delete button
-			var deleteBtn = Ext.ComponentQuery.query('button[text="Delete"]',
-					currentForm)[0];
+			var deleteBtn = Ext.ComponentQuery.query('button[text="Delete"]', currentForm)[0];
 			//Searching the duplicate button
-			var duplicateBtn = Ext.ComponentQuery.query(
-					'button[text="Duplicate"]', currentForm)[0];
+			var duplicateBtn = Ext.ComponentQuery.query('button[text="Duplicate"]', currentForm)[0];
 			//Searching the copy button
-			var copyBtn = Ext.ComponentQuery.query('button[text="Copy"]',
-					currentForm)[0];
+			var copyBtn = Ext.ComponentQuery.query('button[text="Copy"]', currentForm)[0];
 			//Searching the notes button
-			var noteBtn = Ext.ComponentQuery.query('button[text="Notes"]',
-					currentForm)[0];
+			var noteBtn = Ext.ComponentQuery.query('button[text="Notes"]', currentForm)[0];
 			if (deleteBtn) {
 				//Disabling delete button
 				deleteBtn.setDisabled(true);
@@ -231,8 +205,7 @@ Ext.define('CapsPay.util.CommonToolbarFunction', {
 	},
 
 	/*function is called to save/delete/update/duplicate the form */
-	submitFormDetails : function(operation, currentGrid, currentForm,
-			formValues) {
+	submitFormDetails : function(operation, currentGrid, currentForm, formValues) {
 		var me = this;
 		//Validating form data
 		if (!currentForm.isValid()) {
@@ -246,8 +219,7 @@ Ext.define('CapsPay.util.CommonToolbarFunction', {
 				try {
 					var record = Ext.decode(response.responseText);
 					if (record != undefined) {
-						me.updateStoreRecord(operation, record, currentGrid,
-								currentForm);
+						me.updateStoreRecord(operation, record, currentGrid, currentForm);
 					}
 				} catch (ex) {
 					//Hide the progress bar upon success of operation
