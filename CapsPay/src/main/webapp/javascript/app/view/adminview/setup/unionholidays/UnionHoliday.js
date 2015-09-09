@@ -76,12 +76,12 @@ Ext.define('CapsPay.view.adminview.setup.unionholidays.UnionHoliday', {
 			xtype : 'rownumberer',
 			width : 40
 		}, {
-			text : 'IdUnionHoliday',
+			text : 'UnionHoliday Id',
 			flex : 1,
 			hidden : true,
 			minWidth : 100,
 			flex : 1,
-			dataIndex : 'idUnionHoliday'
+			dataIndex : 'unionHolidayId'
 		}, {
 			text : 'Holiday Code',
 			minWidth : 300,
@@ -93,23 +93,23 @@ Ext.define('CapsPay.view.adminview.setup.unionholidays.UnionHoliday', {
 			flex : 1,
 			dataIndex : 'holidayName'
 		}, {
-			text : 'IdContract',
+			text : 'Contract Id',
 			minWidth : 100,
 			hidden : true,
 			flex : 1,
-			dataIndex : 'idContract'
+			dataIndex : 'contractId'
 		}, {
-			text : 'IdUnionLocal',
+			text : 'UnionLocal Id',
 			minWidth : 100,
 			hidden : true,
 			flex : 1,
-			dataIndex : 'idUnionLocal'
+			dataIndex : 'unionLocalId'
 		}, {
-			text : 'IdHolidayDef',
+			text : 'HolidayDefinition Id',
 			minWidth : 100,
 			hidden : true,
 			flex : 1,
-			dataIndex : 'idHolidayDef'
+			dataIndex : 'holidayDefinitionId'
 		}, {
 			text : 'updateDateTime',
 			minWidth : 130,

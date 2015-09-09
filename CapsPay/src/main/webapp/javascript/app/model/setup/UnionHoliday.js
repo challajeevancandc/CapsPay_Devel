@@ -8,7 +8,7 @@ Ext.define('CapsPay.model.setup.UnionHoliday', {
 	extend : 'Ext.data.Model',
 	fields : [
 			{
-				name : 'id',
+				name : 'unionHolidayId',
 				type : 'int'
 			},
 			{
@@ -20,15 +20,15 @@ Ext.define('CapsPay.model.setup.UnionHoliday', {
 				type : 'string'
 			},
 			{
-				name : 'idContract',
+				name : 'contractId',
 				type : 'int'
 			},
 			{
-				name : 'idUnionLocal',
+				name : 'unionLocalId',
 				type : 'int'
 			},
 			{
-				name : 'idHolidayDef',
+				name : 'holidayDefinitionId',
 				type : 'int'
 			},
 			{
