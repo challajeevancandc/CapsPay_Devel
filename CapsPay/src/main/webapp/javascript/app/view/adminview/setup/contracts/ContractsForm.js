@@ -27,9 +27,9 @@ Ext.define('CapsPay.view.adminview.setup.contracts.ContractsForm', {
 	/* hidden field is used to save/update/delete the form */
 	{
 		xtype : 'customtextfield',
-		fieldLabel : 'IdContract',
+		fieldLabel : 'ContractId',
 		hidden : true,
-		name : 'id'
+		name : 'contractId'
 	}, {
 		fieldLabel : 'UpdateCount',
 		hidden : true,
@@ -130,20 +130,20 @@ Ext.define('CapsPay.view.adminview.setup.contracts.ContractsForm', {
 			}, {
 				xtype : 'checkbox',
 				fieldLabel : 'Consec Days from Pev Week',
-				name : 'prevWkConsecDays'
+				name : 'isPrevWeekConsecDays'
 			}, {
 				xtype : 'checkbox',
 				fieldLabel : 'Sunday is Day 7',
-				name : 'sundayIsDay7'
+				name : 'isSundayIsDay7'
 			}, {
 				xtype : 'checkbox',
 				fieldLabel : 'Calc Fringes',
 				checked : true,
-				name : 'calcFringes'
+				name : 'isCalcFringes'
 			}, {
 				xtype : 'checkbox',
 				fieldLabel : 'Does Not Require Hire Loc',
-				name : 'doesNotRequireHireLocations'
+				name : 'isDoesNotRequireHireLocations'
 			}, {
 				xtype : 'customtextfield',
 				fieldLabel : 'AM Contract Type',
@@ -202,11 +202,11 @@ Ext.define('CapsPay.view.adminview.setup.contracts.ContractsForm', {
 			}, {
 				xtype : 'checkbox',
 				fieldLabel : 'Same OT Bump rate on premium days',
-				name : 'sameBumpOnPremiumDays'
+				name : 'isSameBumpOnPremiumDays'
 			}, {
 				xtype : 'checkbox',
 				fieldLabel : 'NDB Allowed',
-				name : 'ndbAllowed'
+				name : 'isNdbAllowed'
 			}, {
 				xtype : 'checkbox',
 				fieldLabel : 'Force Prem OT Based on 10',
