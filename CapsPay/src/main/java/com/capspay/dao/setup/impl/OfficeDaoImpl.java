@@ -31,11 +31,6 @@ public class OfficeDaoImpl implements OfficeDao {
 	public List<Office> getOfficeList() {
 		logger.info("OfficeDaoImpl -> getOfficeList");
 		return (List<Office>) entityManager.createNamedQuery(Office.GET_OFFICE_LIST).getResultList();
-		/*
-		  return (List<Office>) this.sessionFactory.getCurrentSession()
-		 .createCriteria(Office.class) .add(Restrictions.ne("deleted", 1))
-		 .addOrder(Order.asc("officeAbrev")).list();
-		 */
 	}
 
 	/**

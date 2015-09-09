@@ -8,7 +8,7 @@ public class OfficeComboDto implements Serializable {
 
 	private Long officeId;
 	private String officeName;
-	private String officeAbrev;
+	private String officeAbbreviation;
 	private Integer isVirtualOffice = 0;
 
 
@@ -28,12 +28,12 @@ public class OfficeComboDto implements Serializable {
 		this.officeName = officeName;
 	}
 
-	public String getOfficeAbrev() {
-		return officeAbrev;
+	public String getOfficeAbbreviation() {
+		return officeAbbreviation;
 	}
 
-	public void setOfficeAbrev(String officeAbrev) {
-		this.officeAbrev = officeAbrev;
+	public void setOfficeAbbreviation(String officeAbbreviation) {
+		this.officeAbbreviation = officeAbbreviation;
 	}
 
 	public Integer getIsVirtualOffice() {

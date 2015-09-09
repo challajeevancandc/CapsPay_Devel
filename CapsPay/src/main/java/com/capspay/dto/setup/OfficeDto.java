@@ -24,7 +24,7 @@ public class OfficeDto implements Serializable {
 	private Integer deleted = 0;
 	private Integer updateCount = 0;
 	private Date updateDatetime = new Date();
-	private String officeAbrev;
+	private String officeAbbreviation;
 	private String phone;
 	private String fax;
 	private String email;
@@ -130,12 +130,12 @@ public class OfficeDto implements Serializable {
 		this.updateDatetime = updateDatetime;
 	}
 
-	public String getOfficeAbrev() {
-		return officeAbrev;
+	public String getOfficeAbbreviation() {
+		return officeAbbreviation;
 	}
 
-	public void setOfficeAbrev(String officeAbrev) {
-		this.officeAbrev = officeAbrev;
+	public void setOfficeAbbreviation(String officeAbbreviation) {
+		this.officeAbbreviation = officeAbbreviation;
 	}
 
 	public String getPhone() {
