@@ -9,7 +9,7 @@ Ext.define('CapsPay.view.adminview.setup.unionholidays.UnionHolidayController', 
 	/*this mixin provides the save/delete/update/clear/refresh functionality on respective button click*/
 	mixins : [ 'CapsPay.util.CommonToolbarFunction' ],
 	onHolidaySelect : function(field, newValue, oldValue) {
-		this.lookupReference('holidayNameCmb').setValue(field.getValue());
+		this.lookupReference('cmbHolidayName').setValue(field.getValue());
 	},
 	onContractSelect : function(cmb, rec, eOpts) {
 		var store = this.getStore('setupContractUnionLocals');
