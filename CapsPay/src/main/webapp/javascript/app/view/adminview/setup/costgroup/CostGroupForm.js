@@ -26,9 +26,9 @@ Ext.define('CapsPay.view.adminview.setup.costgroup.CostGroupForm', {
 	/* hidden field is used to save the form */
 	{
 		xtype : 'customtextfield',
-		fieldLabel : 'IdCost Group',
+		fieldLabel : 'Cost Group Id',
 		hidden : true,
-		name : 'id',
+		name : 'costGroupId',
 		anchor : '70%'
 	}, {
 		xtype : 'customtextfield',
@@ -62,7 +62,7 @@ Ext.define('CapsPay.view.adminview.setup.costgroup.CostGroupForm', {
 		anchor : '70%',
 		maxLength : 10,
 		allowBlank : false,
-		name : 'acctType'
+		name : 'accountType'
 	}, {
 		xtype : 'container',
 		layout : 'hbox',

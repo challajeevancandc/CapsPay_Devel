@@ -8,7 +8,7 @@ Ext.define('CapsPay.model.setup.CostGroup', {
 	extend : 'Ext.data.Model',
 	fields : [
 			{
-				name : 'id',
+				name : 'costGroupId',
 				type : 'int'
 			},
 			{
@@ -20,7 +20,7 @@ Ext.define('CapsPay.model.setup.CostGroup', {
 				type : 'string'
 			},
 			{
-				name : 'acctType',
+				name : 'accountType',
 				type : 'string'
 			},
 			{
