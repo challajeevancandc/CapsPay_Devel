@@ -40,7 +40,13 @@ Ext
 												labelWidth : 140,
 												width : '100%'
 											},
-											items : [
+											items : [{
+												xtype : 'customtextfield',
+												fieldLabel : 'Id Client',
+												//anchor : '40%',
+												hidden : true,
+												name : 'clientId'
+											},
 													{
 														xtype : 'customtextfield',
 														fieldLabel : 'Client Name',
@@ -102,7 +108,7 @@ Ext
 														xtype : 'combo',
 														selectOnFocus : true,
 														fieldLabel : 'Tracking Key Set',
-														name : 'trackingKeySetType',
+														name : 'trackingKeySetId',
 														valueField : 'id',
 														displayField : 'value',
 														queryMode : 'local',
@@ -175,7 +181,7 @@ Ext
 																{
 																	xtype : 'checkbox',
 																	fieldLabel : 'Waive Mp',
-																	name : 'isWaiveMp',
+																	name : 'waiveMp',
 																	labelWidth : 140,
 																	width : 177
 																},
@@ -190,7 +196,7 @@ Ext
 																	width : 180,
 																	labelAlign : 'right',
 																	fieldLabel : 'Use CostCode Mapping',
-																	name : 'isUseCostCodeMapping'
+																	name : 'useCostcodeMapping'
 																}
 
 														]
@@ -221,7 +227,7 @@ Ext
 																{
 																	xtype : 'checkbox',
 																	fieldLabel : 'Incl Gold Hrs In Week Gty',
-																	name : 'inclGoldHrsinWeekGty',
+																	name : 'inclGoldHrsInWeeklyGty',
 																	margin : '0 0 0 10',
 																	width : 180,
 																	labelAlign : 'right',
@@ -277,7 +283,7 @@ Ext
 																	// flex:1,
 																	fieldLabel : 'Unlock Commercial Job-title Pay-Rates',
 																	checked : true,
-																	name : 'isUnlockCommercialOccPayRates'// ,
+																	name : 'unlockCommercialOccPayRates'// ,
 																// margin : '0 0
 																// 0 20'
 																}
@@ -288,7 +294,7 @@ Ext
 														xtype : 'combo',
 														selectOnFocus : true,
 														fieldLabel : 'Report Group',
-														name : 'reportGroup',
+														name : 'reportGroupId',
 														allowBlank : false,
 														valueField : 'id',
 														displayField : 'value',
@@ -305,7 +311,7 @@ Ext
 														xtype : 'combo',
 														selectOnFocus : true,
 														fieldLabel : 'Disk Format',
-														name : 'diskFormat',
+														name : 'diskFormatId',
 														valueField : 'id',
 														displayField : 'value',
 														queryMode : 'local',
@@ -321,7 +327,7 @@ Ext
 														xtype : 'combo',
 														selectOnFocus : true,
 														fieldLabel : 'Cost Group',
-														name : 'idCostGroup',
+														name : 'costGroupId',
 														valueField : 'id',
 														displayField : 'value',
 														queryMode : 'local',
@@ -344,7 +350,7 @@ Ext
 														xtype : 'combo',
 														selectOnFocus : true,
 														fieldLabel : 'Client Parent',
-														name : 'clientParent',
+														name : 'clientParentId',
 														valueField : 'id',
 														displayField : 'value',
 														queryMode : 'local',
@@ -386,7 +392,7 @@ Ext
 																{
 																	xtype : 'checkbox',
 																	fieldLabel : 'Use Show/Maint',
-																	name : 'isUseShow',
+																	name : 'isUseShowMaint',
 																	margin : '0 0 0 20'
 																}
 
@@ -447,7 +453,7 @@ Ext
 														fieldLabel : 'Client Email',
 														maxLength : 50,
 														vtype : 'email',
-														name : 'clientEmail',
+														name : 'clientCoordinatorEmail',
 														maxWidth : 500
 
 													},
@@ -500,7 +506,7 @@ Ext
 																{
 																	xtype : 'checkbox',
 																	fieldLabel : 'Allow External Use',
-																	name : 'isAllowExternalUse',
+																	name : 'allowClientUse',
 																	bind : {
 																		disabled : '{!rfActive.checked}'
 																	},
@@ -509,7 +515,7 @@ Ext
 																{
 																	xtype : 'checkbox',
 																	fieldLabel : 'Hide Gross From Project User',
-																	name : 'isHideGrossFromProjectUser',
+																	name : 'hideGrossFromProjectUser',
 																	margin : '0 0 0 15',
 																	labelWidth : 185,
 																	maxWidth : 220
@@ -529,7 +535,7 @@ Ext
 														xtype : 'combo',
 														selectOnFocus : true,
 														fieldLabel : 'Default Project Special Rule',
-														name : 'defaultProjectSpecialRule',
+														name : 'projectSpecialRule',
 														valueField : 'id',
 														displayField : 'value',
 														queryMode : 'local',
@@ -545,7 +551,7 @@ Ext
 														xtype : 'combo',
 														selectOnFocus : true,
 														fieldLabel : 'Time Card SOW',
-														name : 'timecardSOW',
+														name : 'timeCardSow',
 														valueField : 'id',
 														displayField : 'value',
 														queryMode : 'local',
@@ -561,7 +567,7 @@ Ext
 														xtype : 'combo',
 														selectOnFocus : true,
 														fieldLabel : 'Producers Week SOW',
-														name : 'producersWeekSOW',
+														name : 'producersWeekSow',
 														valueField : 'id',
 														displayField : 'value',
 														queryMode : 'local',
@@ -598,7 +604,7 @@ Ext
 																	xtype : 'combo',
 																	selectOnFocus : true,
 																	fieldLabel : 'Premium OT',
-																	name : 'premiumOT',
+																	name : 'ignorePremiumOt',
 																	valueField : 'id',
 																	displayField : 'value',
 																	queryMode : 'local',
@@ -617,7 +623,7 @@ Ext
 														xtype : 'combo',
 														selectOnFocus : true,
 														fieldLabel : 'Billing Pool',
-														name : 'clientBillingPool',
+														name : 'clientBillingPoolId',
 														valueField : 'id',
 														displayField : 'value',
 														queryMode : 'local',
@@ -633,7 +639,7 @@ Ext
 														xtype : 'combo',
 														selectOnFocus : true,
 														fieldLabel : 'Product Line',
-														name : 'productLine',
+														name : 'productLineId',
 														allowBlank : false,
 														valueField : 'id',
 														displayField : 'value',
@@ -650,7 +656,7 @@ Ext
 														xtype : 'combo',
 														selectOnFocus : true,
 														fieldLabel : 'Wc Group',
-														name : 'wcGroup',
+														name : 'wcGroupId',
 														valueField : 'id',
 														displayField : 'value',
 														queryMode : 'local',
@@ -666,7 +672,7 @@ Ext
 														xtype : 'combo',
 														selectOnFocus : true,
 														fieldLabel : 'Check Stub Detail',
-														name : 'checkSubDetail',
+														name : 'checkStubDetail',
 														valueField : 'id',
 														displayField : 'value',
 														queryMode : 'local',
@@ -713,7 +719,7 @@ Ext
 																	selectOnFocus : true,
 																	fieldLabel : 'Credit Terms',
 																	allowBlank : false,
-																	name : 'creditTerm',
+																	name : 'creditTerms',
 																	valueField : 'id',
 																	displayField : 'value',
 																	queryMode : 'local',
@@ -750,7 +756,7 @@ Ext
 																{
 																	xtype : 'checkbox',
 																	fieldLabel : "Don't Bill FUTA CR",
-																	name : 'isDontBillFutaCR',
+																	name : 'isNoBillFutaCr',
 																	inputValue : 1,
 																	uncheckedValue : 0,
 																	margin : '0 0 0 10',
@@ -800,7 +806,7 @@ Ext
 																{
 																	xtype : 'checkbox',
 																	fieldLabel : "Wage Base Per Client",
-																	name : 'isWageBasePerClient',
+																	name : 'wageBasePerClient',
 																	margin : '0 0 0 5',
 																	labelWidth : 135,
 																	maxWidth : 320

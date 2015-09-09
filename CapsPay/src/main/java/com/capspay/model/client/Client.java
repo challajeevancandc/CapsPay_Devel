@@ -22,7 +22,7 @@ import javax.persistence.Table;
 
 @NamedQueries({
 	@NamedQuery(name="Client.getAllClientsForCombo" , 
-	                      query="SELECT cl FROM Client cl WHERE cl.deleted = 0 AND cl.eorId= :eorId")
+	                      query="SELECT cl FROM Client cl WHERE cl.eorId=1")
 })
 
 
@@ -38,9 +38,6 @@ public class Client implements Serializable {
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
 	@Column(name = "idClient")
 	private Long clientId;
-	
-	@Column(name = "ideor")
-	private Long eorId;
 
 	@Column(name = "Client_Name")
 	private String clientName;
@@ -49,7 +46,7 @@ public class Client implements Serializable {
 	private String clientType;
 
 	@Column(name = "idTracking_key_set")
-	private Integer idTrackingKeySet;
+	private Integer trackingKeySetId;
 
 	@Column(name = "wcomp_type_code")
 	private String wcompTypeCode;
@@ -61,19 +58,13 @@ public class Client implements Serializable {
 	private String userIdPrefix;
 
 	@Column(name = "time_card_sow")
-	private String timeCardSOW;
+	private String timeCardSow;
 
 	@Column(name = "producers_week_sow")
 	private String producersWeekSow;
 
 	@Column(name = "client_coordinator_email")
 	private String clientCoordinatorEmail;
-
-	@Column(name = "caps_coordinator_idUser")
-	private Long capsCoordinatorEmail1; // capsCoordinatorEmail
-
-	@Column(name = "caps_coordinator_idUser2")
-	private Long capsCoordinatorEmail2;
 
 	@Column(name = "am_customer_num")
 	private String amCustomerNum;
@@ -112,13 +103,13 @@ public class Client implements Serializable {
 	private Date startOfWorkPeriod;
 
 	@Column(name = "unlock_comm_occ_pay_rates")
-	private Integer unlockCommOccPayRates;
+	private Integer unlockCommercialOccPayRates;
 
 	@Column(name = "is_auto_timecard_refresh")
 	private Integer isAutoTimecardRefresh;
 
 	@Column(name = "is_allow_employee_punches")
-	private Integer isEmployeePunches;
+	private Integer isAllowEmployeePunch;
 
 	@Column(name = "is_force_sui_on_res")
 	private Integer isForceSuiOnRes;
@@ -147,9 +138,11 @@ public class Client implements Serializable {
 	@Column(name = "credit_limit")
 	private String creditLimit;
 
+	@Column(name = "ideor")
+	private Long eorId;
 
 	@Column(name = "idClient_Parent")
-	private Long idclientParent;
+	private Long clientParentId;
 
 	@Column(name = "is_use_show_maint")
 	private Integer isUseShowMaint;
@@ -161,19 +154,19 @@ public class Client implements Serializable {
 	private Integer isActive;
 
 	@Column(name = "idreport_group")
-	private Long idreportGroup;
+	private Long reportGroupId;
 
 	@Column(name = "iddisk_format")
-	private Long iddiskFormat;
+	private Long diskFormatId;
 
 	@Column(name = "idcost_group")
-	private Long idcostGroup;
+	private Long costGroupId;
 
 	@Column(name = "idproduct_line")
-	private Long idproductLine;
+	private Long productLineId;
 
 	@Column(name = "idwc_group")
-	private Long idwcGroup;
+	private Long wcGroupId;
 
 	@Column(name = "home_venue")
 	private String homeVenue;
@@ -185,7 +178,7 @@ public class Client implements Serializable {
 	private Integer externalClientIdLen;
 
 	@Column(name = "idClient_billing_pool")
-	private Long idClientBillingPool;
+	private Long clientBillingPoolId;
 
 	@Column(name = "create_date")
 	private Date createDate;
@@ -211,21 +204,12 @@ public class Client implements Serializable {
 	@Column(name = "update_user")
 	private Long updateUser;
 
-
 	public Long getClientId() {
 		return clientId;
 	}
 
 	public void setClientId(Long clientId) {
 		this.clientId = clientId;
-	}
-
-	public Long getEorId() {
-		return eorId;
-	}
-
-	public void setEorId(Long eorId) {
-		this.eorId = eorId;
 	}
 
 	public String getClientName() {
@@ -244,12 +228,12 @@ public class Client implements Serializable {
 		this.clientType = clientType;
 	}
 
-	public Integer getIdTrackingKeySet() {
-		return idTrackingKeySet;
+	public Integer getTrackingKeySetId() {
+		return trackingKeySetId;
 	}
 
-	public void setIdTrackingKeySet(Integer idTrackingKeySet) {
-		this.idTrackingKeySet = idTrackingKeySet;
+	public void setTrackingKeySetId(Integer trackingKeySetId) {
+		this.trackingKeySetId = trackingKeySetId;
 	}
 
 	public String getWcompTypeCode() {
@@ -276,12 +260,12 @@ public class Client implements Serializable {
 		this.userIdPrefix = userIdPrefix;
 	}
 
-	public String getTimeCardSOW() {
-		return timeCardSOW;
+	public String getTimeCardSow() {
+		return timeCardSow;
 	}
 
-	public void setTimeCardSOW(String timeCardSOW) {
-		this.timeCardSOW = timeCardSOW;
+	public void setTimeCardSow(String timeCardSow) {
+		this.timeCardSow = timeCardSow;
 	}
 
 	public String getProducersWeekSow() {
@@ -298,22 +282,6 @@ public class Client implements Serializable {
 
 	public void setClientCoordinatorEmail(String clientCoordinatorEmail) {
 		this.clientCoordinatorEmail = clientCoordinatorEmail;
-	}
-
-	public Long getCapsCoordinatorEmail1() {
-		return capsCoordinatorEmail1;
-	}
-
-	public void setCapsCoordinatorEmail1(Long capsCoordinatorEmail1) {
-		this.capsCoordinatorEmail1 = capsCoordinatorEmail1;
-	}
-
-	public Long getCapsCoordinatorEmail2() {
-		return capsCoordinatorEmail2;
-	}
-
-	public void setCapsCoordinatorEmail2(Long capsCoordinatorEmail2) {
-		this.capsCoordinatorEmail2 = capsCoordinatorEmail2;
 	}
 
 	public String getAmCustomerNum() {
@@ -412,12 +380,12 @@ public class Client implements Serializable {
 		this.startOfWorkPeriod = startOfWorkPeriod;
 	}
 
-	public Integer getUnlockCommOccPayRates() {
-		return unlockCommOccPayRates;
+	public Integer getUnlockCommercialOccPayRates() {
+		return unlockCommercialOccPayRates;
 	}
 
-	public void setUnlockCommOccPayRates(Integer unlockCommOccPayRates) {
-		this.unlockCommOccPayRates = unlockCommOccPayRates;
+	public void setUnlockCommercialOccPayRates(Integer unlockCommercialOccPayRates) {
+		this.unlockCommercialOccPayRates = unlockCommercialOccPayRates;
 	}
 
 	public Integer getIsAutoTimecardRefresh() {
@@ -428,12 +396,12 @@ public class Client implements Serializable {
 		this.isAutoTimecardRefresh = isAutoTimecardRefresh;
 	}
 
-	public Integer getIsEmployeePunches() {
-		return isEmployeePunches;
+	public Integer getIsAllowEmployeePunch() {
+		return isAllowEmployeePunch;
 	}
 
-	public void setIsEmployeePunches(Integer isEmployeePunches) {
-		this.isEmployeePunches = isEmployeePunches;
+	public void setIsAllowEmployeePunch(Integer isAllowEmployeePunch) {
+		this.isAllowEmployeePunch = isAllowEmployeePunch;
 	}
 
 	public Integer getIsForceSuiOnRes() {
@@ -508,12 +476,20 @@ public class Client implements Serializable {
 		this.creditLimit = creditLimit;
 	}
 
-	public Long getIdclientParent() {
-		return idclientParent;
+	public Long getEorId() {
+		return eorId;
 	}
 
-	public void setIdclientParent(Long idclientParent) {
-		this.idclientParent = idclientParent;
+	public void setEorId(Long eorId) {
+		this.eorId = eorId;
+	}
+
+	public Long getClientParentId() {
+		return clientParentId;
+	}
+
+	public void setClientParentId(Long clientParentId) {
+		this.clientParentId = clientParentId;
 	}
 
 	public Integer getIsUseShowMaint() {
@@ -540,44 +516,44 @@ public class Client implements Serializable {
 		this.isActive = isActive;
 	}
 
-	public Long getIdreportGroup() {
-		return idreportGroup;
+	public Long getReportGroupId() {
+		return reportGroupId;
 	}
 
-	public void setIdreportGroup(Long idreportGroup) {
-		this.idreportGroup = idreportGroup;
+	public void setReportGroupId(Long reportGroupId) {
+		this.reportGroupId = reportGroupId;
 	}
 
-	public Long getIddiskFormat() {
-		return iddiskFormat;
+	public Long getDiskFormatId() {
+		return diskFormatId;
 	}
 
-	public void setIddiskFormat(Long iddiskFormat) {
-		this.iddiskFormat = iddiskFormat;
+	public void setDiskFormatId(Long diskFormatId) {
+		this.diskFormatId = diskFormatId;
 	}
 
-	public Long getIdcostGroup() {
-		return idcostGroup;
+	public Long getCostGroupId() {
+		return costGroupId;
 	}
 
-	public void setIdcostGroup(Long idcostGroup) {
-		this.idcostGroup = idcostGroup;
+	public void setCostGroupId(Long costGroupId) {
+		this.costGroupId = costGroupId;
 	}
 
-	public Long getIdproductLine() {
-		return idproductLine;
+	public Long getProductLineId() {
+		return productLineId;
 	}
 
-	public void setIdproductLine(Long idproductLine) {
-		this.idproductLine = idproductLine;
+	public void setProductLineId(Long productLineId) {
+		this.productLineId = productLineId;
 	}
 
-	public Long getIdwcGroup() {
-		return idwcGroup;
+	public Long getWcGroupId() {
+		return wcGroupId;
 	}
 
-	public void setIdwcGroup(Long idwcGroup) {
-		this.idwcGroup = idwcGroup;
+	public void setWcGroupId(Long wcGroupId) {
+		this.wcGroupId = wcGroupId;
 	}
 
 	public String getHomeVenue() {
@@ -604,12 +580,12 @@ public class Client implements Serializable {
 		this.externalClientIdLen = externalClientIdLen;
 	}
 
-	public Long getIdClientBillingPool() {
-		return idClientBillingPool;
+	public Long getClientBillingPoolId() {
+		return clientBillingPoolId;
 	}
 
-	public void setIdClientBillingPool(Long idClientBillingPool) {
-		this.idClientBillingPool = idClientBillingPool;
+	public void setClientBillingPoolId(Long clientBillingPoolId) {
+		this.clientBillingPoolId = clientBillingPoolId;
 	}
 
 	public Date getCreateDate() {

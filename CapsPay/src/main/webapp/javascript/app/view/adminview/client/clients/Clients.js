@@ -53,7 +53,7 @@ Ext.define('CapsPay.view.adminview.client.clients.Clients', {
 			text : 'IdTrackingKeySet',
 			minWidth : 120,
 			hidden : true,
-			dataIndex : 'idTrackingKeySet'
+			dataIndex : 'trackingKeySetId'
 		}, {
 			text : 'AM Dept',
 			minWidth:150,
@@ -65,13 +65,13 @@ Ext.define('CapsPay.view.adminview.client.clients.Clients', {
 		}, {
 			text : 'SOW',
 			minWidth:100,
-			dataIndex : 'timecardSOW'
+			dataIndex : 'timeCardSow'
 		}, {
 			text : 'Waive Mp',
 			minWidth : 100,
 			hidden : true,
 			align : 'center',
-			dataIndex : 'isWaiveMp'
+			dataIndex : 'waiveMp'
 		}, {
 			text : 'IgnorePremiumOt',
 			minWidth : 100,
@@ -94,7 +94,7 @@ Ext.define('CapsPay.view.adminview.client.clients.Clients', {
 			minWidth : 100,
 			hidden : true,
 			align : 'center',
-			dataIndex : 'isAllowClientUse'
+			dataIndex : 'allowClientUse'
 		}, {
 			text : 'Client Number',
 			minWidth : 100,
@@ -108,29 +108,23 @@ Ext.define('CapsPay.view.adminview.client.clients.Clients', {
 			align : 'center',
 			dataIndex : 'clientCoordinatorEmail'
 		}, {
-			text : 'Caps Coordinator Email',
-			minWidth : 150,
-			hidden : true,
-			align : 'center',
-			dataIndex : 'capsCoordinatorEmail'
-		}, {
 			text : 'ProducersWeek Sow',
 			minWidth : 120,
 			hidden : true,
 			align : 'center',
-			dataIndex : 'producersWeekSOW'
+			dataIndex : 'producersWeekSow'
 		}, {
 			text : 'Incl Gold Hrs In Weekly Gty',
 			flex : 1,
 			minWidth : 150,
 			hidden : true,
-			dataIndex : 'inclGoldHrsinWeekGty'
+			dataIndex : 'inclGoldHrsInWeeklyGty'
 		}, {
 			text : 'Costcode Mapping',
 			hidden : true,
 			minWidth : 120,
 			align : 'center',
-			dataIndex : 'isUseCostCodeMapping'
+			dataIndex : 'useCostcodeMapping'
 		}, {
 			text : 'Active',
 			minWidth : 100,
@@ -142,7 +136,7 @@ Ext.define('CapsPay.view.adminview.client.clients.Clients', {
 			minWidth : 150,
 			hidden : true,
 			align : 'center',
-			dataIndex : 'isHideGrossFromProjectUser'
+			dataIndex : 'hideGrossFromProjectUser'
 		}, {
 			text : 'Start Of Producers Week',
 			minWidth : 120,
@@ -154,48 +148,48 @@ Ext.define('CapsPay.view.adminview.client.clients.Clients', {
 			flex : 1,
 			minWidth : 150,
 			hidden : true,
-			dataIndex : 'isUnlockCommercialOccPayRates'
+			dataIndex : 'unlockCommercialOccPayRates'
 		}, {
 			text : 'Id Eor',
 			minWidth : 100,
 			hidden : true,
 			align : 'center',
-			dataIndex : 'idEor'
+			dataIndex : 'eorId'
 		}, {
 			text : 'ClientBillingPool',
 			minWidth : 150,
 			hidden : true,
 			align : 'center',
-			dataIndex : 'ClientBillingPool'
+			dataIndex : 'clientParentId'
 		}, {
 			text : 'ReportGroup',
 			minWidth : 150,
 			hidden : true,
 			align : 'center',
-			dataIndex : 'reportGroup'
+			dataIndex : 'reportGroupId'
 		}, {
 			text : 'ProductLine',
 			minWidth : 120,
 			hidden : true,
 			align : 'center',
-			dataIndex : 'productLine'
+			dataIndex : 'productLineId'
 		}, {
 			text : 'DiskFormat',
 			minWidth : 150,
 			hidden : true,
-			dataIndex : 'diskFormat'
+			dataIndex : 'diskFormatId'
 		}, {
 			text : 'CostGroup',
 			minWidth : 100,
 			hidden : true,
 			align : 'center',
-			dataIndex : 'costGroup'
+			dataIndex : 'costGroupId'
 		}, {
 			text : 'WcGroup',
 			minWidth : 150,
 			hidden : true,
 			align : 'center',
-			dataIndex : 'wcGroup'
+			dataIndex : 'wcGroupId'
 		}, {
 			text : 'HomeVenue',
 			minWidth : 150,
@@ -218,7 +212,7 @@ Ext.define('CapsPay.view.adminview.client.clients.Clients', {
 			hidden : true,
 			minWidth : 100,
 			align : 'center',
-			dataIndex : 'isUseShow'
+			dataIndex : 'isUseShowMaint'
 		}, {
 			text : 'Send Check To Client',
 			minWidth : 150,
@@ -228,7 +222,7 @@ Ext.define('CapsPay.view.adminview.client.clients.Clients', {
 			minWidth : 150,
 			hidden : true,
 			align : 'center',
-			dataIndex : 'checkSubDetail'
+			dataIndex : 'checkStubDetail'
 		}, {
 			text : 'Is No Billing Cutoffs',
 			minWidth : 150,
@@ -240,7 +234,7 @@ Ext.define('CapsPay.view.adminview.client.clients.Clients', {
 			hidden : true,
 			minWidth : 120,
 			align : 'center',
-			dataIndex : 'idClientParent'
+			dataIndex : 'clientParentId'
 		}, {
 			text : 'Employee Punches',
 			minWidth : 120,
@@ -268,7 +262,7 @@ Ext.define('CapsPay.view.adminview.client.clients.Clients', {
 			minWidth : 150,
 			hidden : true,
 			align : 'center',
-			dataIndex : 'isDontBillFutaCR'
+			dataIndex : 'isNoBillFutaCr'
 		}, {
 			text : 'External Client Id',
 			minWidth : 120,
@@ -285,7 +279,7 @@ Ext.define('CapsPay.view.adminview.client.clients.Clients', {
 			minWidth : 100,
 			hidden : true,
 			align : 'center',
-			dataIndex : 'creditTerm'
+			dataIndex : 'creditTerms'
 		}, {
 			text : 'Credit Limit',
 			hidden : true,
@@ -296,19 +290,13 @@ Ext.define('CapsPay.view.adminview.client.clients.Clients', {
 			minWidth : 100,
 			hidden : true,
 			align : 'center',
-			dataIndex : 'createdDate'
+			dataIndex : 'createDate'
 		}, {
 			text : 'Start Work Period',
 			minWidth : 150,
 			hidden : true,
 			align : 'center',
 			dataIndex : 'startOfWorkPeriod'
-		}, {
-			text : 'Caps Cordinator Email 2',
-			minWidth : 150,
-			align : 'center',
-			hidden : true,
-			dataIndex : 'capsCoordinator2'
 		}, {
 			text : 'InvoiceGroupCount',
 			minWidth : 120,
@@ -319,7 +307,7 @@ Ext.define('CapsPay.view.adminview.client.clients.Clients', {
 			minWidth : 120,
 			align : 'center',
 			hidden : true,
-			dataIndex : 'isWageBasePerClient'
+			dataIndex : 'wageBasePerClient'
 		}, {
 			text : 'FEIN Number',
 			minWidth : 120,

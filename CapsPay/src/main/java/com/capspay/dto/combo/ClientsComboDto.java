@@ -6,17 +6,17 @@ public class ClientsComboDto implements Serializable {
 
 	private static final long serialVersionUID = -6649253854199410527L;
 
-	private Long id;
+	private Long clientId;
 	private String clientName;
 	private String amCustomerNum;
-	private Integer idTrackingKeySet;
+	private Integer trackingKeySetId;
 
-	public Long getId() {
-		return id;
+	public Long getClientId() {
+		return clientId;
 	}
 
-	public void setId(Long id) {
-		this.id = id;
+	public void setClientId(Long clientId) {
+		this.clientId = clientId;
 	}
 
 	public String getClientName() {
@@ -35,12 +35,12 @@ public class ClientsComboDto implements Serializable {
 		this.amCustomerNum = amCustomerNum;
 	}
 
-	public Integer getIdTrackingKeySet() {
-		return idTrackingKeySet;
+	public Integer getTrackingKeySetId() {
+		return trackingKeySetId;
 	}
 
-	public void setIdTrackingKeySet(Integer idTrackingKeySet) {
-		this.idTrackingKeySet = idTrackingKeySet;
+	public void setTrackingKeySetId(Integer trackingKeySetId) {
+		this.trackingKeySetId = trackingKeySetId;
 	}
 
 }
