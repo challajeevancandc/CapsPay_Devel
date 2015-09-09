@@ -23,10 +23,10 @@ Ext.define('CapsPay.view.adminview.setup.clientbillingpool.ClientBillingPoolForm
 	/* hidden field is used to save the form */
 	{
 		xtype : 'customtextfield',
-		fieldLabel : 'IdClientBillingPool',
+		fieldLabel : 'ClientBillingPool Id',
 		hidden : true,
 		labelWidth : 180,
-		name : 'id',
+		name : 'clientBillingPoolId',
 		anchor : '70%'
 	}, {
 		xtype : 'customtextfield',
