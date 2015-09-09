@@ -37,8 +37,8 @@ Ext.define('CapsPay.view.adminview.system.expensedefinitions.ExpenseDefinition',
 			xtype : 'rownumberer',
 			width : 40
 		}, {
-			text : 'Idexpense Definition',
-			dataIndex : 'id',
+			text : 'Expense Definition Id',
+			dataIndex : 'expenseDefinitionId',
 			minWidth : 200,
 			flex : 1,
 			hidden : true
