@@ -36,10 +36,10 @@ public class ContractHireLocation implements Serializable {
 	private Long contractHireLocationId;
 
 	@Column(name = "uj_CODE")
-	private String locCode;
+	private String locationCode;
 
 	@Column(name = "uj_NAME")
-	private String locName;
+	private String locationName;
 
 	@Column(name = "idunion_Jurisdiction")
 	private Integer unionJurisdictionId;
@@ -65,22 +65,6 @@ public class ContractHireLocation implements Serializable {
 
 	public void setContractHireLocationId(Long contractHireLocationId) {
 		this.contractHireLocationId = contractHireLocationId;
-	}
-
-	public String getLocCode() {
-		return locCode;
-	}
-
-	public void setLocCode(String locCode) {
-		this.locCode = locCode;
-	}
-
-	public String getLocName() {
-		return locName;
-	}
-
-	public void setLocName(String locName) {
-		this.locName = locName;
 	}
 
 	public Integer getUnionJurisdictionId() {
@@ -110,6 +94,22 @@ public class ContractHireLocation implements Serializable {
 			this.deleted = deleted;
 		}
 
+	}
+
+	public String getLocationCode() {
+		return locationCode;
+	}
+
+	public void setLocationCode(String locationCode) {
+		this.locationCode = locationCode;
+	}
+
+	public String getLocationName() {
+		return locationName;
+	}
+
+	public void setLocationName(String locationName) {
+		this.locationName = locationName;
 	}
 
 	public Integer getUpdateCount() {

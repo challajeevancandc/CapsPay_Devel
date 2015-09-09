@@ -13,10 +13,8 @@ Ext.define('CapsPay.view.adminview.setup.contracthirelocations.ContractHireLocat
 	 * functionality on respective button click
 	 */
 	mixins : [ 'CapsPay.util.CommonToolbarFunction' ],
-	onHireLocationNameSelect : function(field, newValue,
-			oldValue) {
-		this.lookupReference('hireLocationCode').setValue(
-				field.getValue());
+	onHireLocationNameSelect : function(field, newValue,oldValue) {
+		this.lookupReference('hireLocationCode').setValue(field.getValue());
 	}
 
 });
