@@ -43,8 +43,8 @@ Ext.define('CapsPay.view.adminview.setup.offices.Office', {
 			dataIndex : 'updateCount',
 			hidden : true
 		}, {
-			text : 'Abrev',
-			dataIndex : 'officeAbrev'
+			text : 'Abbreviation',
+			dataIndex : 'officeAbbreviation'
 		}, {
 			text : 'Name',
 			dataIndex : 'officeName',

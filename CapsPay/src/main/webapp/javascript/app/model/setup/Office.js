@@ -12,7 +12,7 @@ Ext.define('CapsPay.model.setup.Office', {
 				type : 'int'
 			},
 			{
-				name : 'officeAbrev',
+				name : 'officeAbbreviation',
 				type : 'string'
 			},
 			{

@@ -71,7 +71,7 @@ public class Office implements Serializable {
 	private Date updateDatetime = new Date();
 
 	@Column(name = "office_abrev")
-	private String officeAbrev;
+	private String officeAbbreviation;
 
 	@Column(name = "phone")
 	private String phone;
@@ -194,14 +194,6 @@ public class Office implements Serializable {
 		}
 	}
 
-	public String getOfficeAbrev() {
-		return officeAbrev;
-	}
-
-	public void setOfficeAbrev(String officeAbrev) {
-		this.officeAbrev = officeAbrev;
-	}
-
 	public String getPhone() {
 		return phone;
 	}
@@ -248,6 +240,14 @@ public class Office implements Serializable {
 
 	public void setUpdateUser(Long updateUser) {
 		this.updateUser = updateUser;
+	}
+
+	public String getOfficeAbbreviation() {
+		return officeAbbreviation;
+	}
+
+	public void setOfficeAbbreviation(String officeAbbreviation) {
+		this.officeAbbreviation = officeAbbreviation;
 	}
 
 }

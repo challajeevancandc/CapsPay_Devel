@@ -25,7 +25,7 @@ Ext.define('CapsPay.view.adminview.setup.offices.OfficeForm', {
 	items : [
 	/* hidden field is used to save/update/delete the form */
 	{
-		fieldLabel : 'IdOffice',
+		fieldLabel : 'OfficeId',
 		hidden : true,
 		name : 'officeId'
 	}, {
@@ -35,11 +35,11 @@ Ext.define('CapsPay.view.adminview.setup.offices.OfficeForm', {
 	},
 	/* end hidden field */
 	{
-		fieldLabel : 'Abrev',
+		fieldLabel : 'Abbreviation',
 		maxWidth : 300,
 		allowBlank : false,
 		maxLength : 9,
-		name : 'officeAbrev'
+		name : 'officeAbbreviation'
 	}, {
 		fieldLabel : 'Office Name',
 		maxLength : 45,

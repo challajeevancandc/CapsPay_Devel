@@ -66,7 +66,7 @@ public class OfficeServiceImpl implements OfficeService {
 		for (Office office : officeList) {
 			OfficeComboDto officeComboDto = new OfficeComboDto();
 			officeComboDto.setOfficeId(office.getOfficeId());
-			officeComboDto.setOfficeAbrev(office.getOfficeAbrev());
+			officeComboDto.setOfficeAbbreviation(office.getOfficeAbbreviation());
 			officeComboDto.setOfficeName(office.getOfficeName());
 			officeComboDto.setIsVirtualOffice(office.getIsVirtualOffice());
 			officeComboDtoList.add(officeComboDto);
