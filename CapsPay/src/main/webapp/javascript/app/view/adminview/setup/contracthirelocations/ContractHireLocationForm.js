@@ -27,14 +27,14 @@ Ext.define('CapsPay.view.adminview.setup.contracthirelocations.ContractHireLocat
 			/* hiiden for field is used to save the form*/
 			{
 				xtype : 'customtextfield',
-				fieldLabel : 'IdLocation',
+				fieldLabel : 'ContractLocationId',
 				hidden : true,
-				name : 'id'
+				name : 'contractLocationId'
 			}, {
 				xtype : 'customtextfield',
-				fieldLabel : 'IdContractLocation',
+				fieldLabel : 'ContractId',
 				hidden : true,
-				name : 'idContract'
+				name : 'contractId'
 			},
 			/*eof of hidden field*/
 			{

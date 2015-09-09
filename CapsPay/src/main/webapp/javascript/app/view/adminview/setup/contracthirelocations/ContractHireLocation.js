@@ -73,12 +73,12 @@ Ext.define('CapsPay.view.adminview.setup.contracthirelocations.ContractHireLocat
 			flex : 1,
 			dataIndex : 'hireLocationName'
 		}, {
-			text : 'IdUnionJurisdiction',
+			text : 'UnionJurisdictionId',
 			width : 100,
 			hidden : true,
-			dataIndex : 'id'
+			dataIndex : 'contractHireLocationId'
 		}, {
-			text : 'IdContractLocation',
+			text : 'ContractId',
 			width : 100,
 			hidden : true,
 			dataIndex : 'idContract'
