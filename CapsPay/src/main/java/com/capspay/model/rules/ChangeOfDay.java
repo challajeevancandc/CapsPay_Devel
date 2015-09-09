@@ -20,7 +20,7 @@ import javax.persistence.Table;
  */
 @NamedQueries({
   	@NamedQuery(name="ChangeOfDay.getChangeOfDayComboListByRules" , 
-  	                      query="SELECT c FROM ChangeOfDay c WHERE c.deleted = 0 ORDER BY ruleName, description ")	                      
+  	                      query="SELECT c FROM ChangeOfDay c WHERE c.deleted = 0 ORDER BY c.ruleName, c.description ")	                      
 })
 
 
@@ -36,7 +36,7 @@ public class ChangeOfDay implements Serializable {
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
 	@Column(name = "idhg_change_of_day_rule")
-	private Long id;
+	private Long changeOfDayId;
 
 	@Column(name = "rule_name")
 	private String ruleName;
@@ -59,12 +59,12 @@ public class ChangeOfDay implements Serializable {
 	@Column(name = "update_user")
 	private Long updateUser;
 
-	public Long getId() {
-		return id;
+	public Long getChangeOfDayId() {
+		return changeOfDayId;
 	}
 
-	public void setId(Long id) {
-		this.id = id;
+	public void setChangeOfDayId(Long changeOfDayId) {
+		this.changeOfDayId = changeOfDayId;
 	}
 
 	public String getRuleName() {

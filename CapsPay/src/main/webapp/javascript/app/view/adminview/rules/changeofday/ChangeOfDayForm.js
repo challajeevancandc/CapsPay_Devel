@@ -28,9 +28,9 @@ Ext.define('CapsPay.view.adminview.rules.changeofday.ChangeOfDayForm', {
 	/* hidden field is used to save the form */
 	{
 		xtype : 'customtextfield',
-		fieldLabel : 'IdhgChangeOfDayRule',
+		fieldLabel : 'ChangeOfDayRule Id',
 		hidden : true,
-		name : 'id'
+		name : 'changeOfDayId'
 	}, {
 		xtype : 'customtextfield',
 		fieldLabel : 'UpdateCount',
@@ -85,7 +85,7 @@ Ext.define('CapsPay.view.adminview.rules.changeofday.ChangeOfDayForm', {
 			valueField : 'id',
 			displayField : 'value',
 			queryMode : 'local',
-			name : ''
+			name : 'effectiveDate'
 		} ]
 	},
 	{
@@ -114,7 +114,7 @@ Ext.define('CapsPay.view.adminview.rules.changeofday.ChangeOfDayForm', {
 			width : '30%',
 			maxLength : 9,
 			maxWidth : 200,
-			name : 'elapsedHrs'
+			name : 'elapsedHours'
 		}, {
 			xtype : 'combo',
 			selectOnFocus : true,
@@ -132,7 +132,7 @@ Ext.define('CapsPay.view.adminview.rules.changeofday.ChangeOfDayForm', {
 			bind : {
 				store : '{elapsedHrConditionList}'
 			},
-			name : 'elapsedHrsCondition'
+			name : 'elapsedHoursCondition'
 		}
 		]
 	},
