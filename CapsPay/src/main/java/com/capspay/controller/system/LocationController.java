@@ -46,8 +46,7 @@ public class LocationController {
 	LocationDto saveOrUpdateLocation(@RequestBody LocationDto locationDto) {
 		try {
 			logger.info("LocationController -> saveOrUpdateLocation");
-			locationDto = this.locationService
-					.saveOrUpdateLocation(locationDto);
+			locationDto = this.locationService.saveOrUpdateLocation(locationDto);
 			locationDto.setSuccess(true);
 			return locationDto;
 		} catch (Exception e) {
