@@ -21,7 +21,7 @@ import javax.persistence.Table;
 
 @NamedQueries({
 	@NamedQuery(name = "Contract.getContractList",
-				                 query = "SELECT contract FROM Contract contract WHERE contract.deleted = 0  "),
+				                 query = "SELECT c FROM Contract c WHERE c.deleted = 0  "),
 	@NamedQuery(name = "Contract.getContractComboList",
 		                         query = "SELECT c FROM Contract c WHERE c.deleted = 0 ORDER BY c.contractName ") 
 		
@@ -71,22 +71,22 @@ public class Contract implements Serializable {
 	private String amContractType;
 
 	@Column(name = "prev_wk_consec_days")
-	private Integer prevWkConsecDays = 0;
+	private Integer isPrevWeekConsecDays = 0;
 
 	@Column(name = "sunday_is_day_7")
-	private Integer sundayIsDay7 = 0;
+	private Integer isSundayIsDay7 = 0;
 
 	@Column(name = "calc_fringes")
-	private Integer calcFringes = 0;
+	private Integer isCalcFringes = 0;
 
 	@Column(name = "does_not_require_hire_locations")
-	private Integer doesNotRequireHireLocations = 0;
+	private Integer isDoesNotRequireHireLocations = 0;
 
 	@Column(name = "same_bump_on_premium_day")
-	private Integer sameBumpOnPremiumDays = 0;
+	private Integer isSameBumpOnPremiumDays = 0;
 
 	@Column(name = "ndb_allowed")
-	private Integer ndbAllowed = 0;
+	private Integer isNdbAllowed = 0;
 
 	@Column(name = "is_half_day_allowed")
 	private Integer isHalfDayAllowed = 0;
@@ -118,6 +118,55 @@ public class Contract implements Serializable {
 
 	public void setContractId(Long contractId) {
 		this.contractId = contractId;
+	}
+
+	public Integer getIsPrevWeekConsecDays() {
+		return isPrevWeekConsecDays;
+	}
+
+	public void setIsPrevWeekConsecDays(Integer isPrevWeekConsecDays) {
+		this.isPrevWeekConsecDays = isPrevWeekConsecDays;
+	}
+
+	public Integer getIsSundayIsDay7() {
+		return isSundayIsDay7;
+	}
+
+	public void setIsSundayIsDay7(Integer isSundayIsDay7) {
+		this.isSundayIsDay7 = isSundayIsDay7;
+	}
+
+	public Integer getIsCalcFringes() {
+		return isCalcFringes;
+	}
+
+	public void setIsCalcFringes(Integer isCalcFringes) {
+		this.isCalcFringes = isCalcFringes;
+	}
+
+	public Integer getIsDoesNotRequireHireLocations() {
+		return isDoesNotRequireHireLocations;
+	}
+
+	public void setIsDoesNotRequireHireLocations(
+			Integer isDoesNotRequireHireLocations) {
+		this.isDoesNotRequireHireLocations = isDoesNotRequireHireLocations;
+	}
+
+	public Integer getIsSameBumpOnPremiumDays() {
+		return isSameBumpOnPremiumDays;
+	}
+
+	public void setIsSameBumpOnPremiumDays(Integer isSameBumpOnPremiumDays) {
+		this.isSameBumpOnPremiumDays = isSameBumpOnPremiumDays;
+	}
+
+	public Integer getIsNdbAllowed() {
+		return isNdbAllowed;
+	}
+
+	public void setIsNdbAllowed(Integer isNdbAllowed) {
+		this.isNdbAllowed = isNdbAllowed;
 	}
 
 	public String getContractName() {
@@ -200,54 +249,7 @@ public class Contract implements Serializable {
 		this.amContractType = amContractType;
 	}
 
-	public Integer getPrevWkConsecDays() {
-		return prevWkConsecDays;
-	}
-
-	public void setPrevWkConsecDays(Integer prevWkConsecDays) {
-		this.prevWkConsecDays = prevWkConsecDays;
-	}
-
-	public Integer getSundayIsDay7() {
-		return sundayIsDay7;
-	}
-
-	public void setSundayIsDay7(Integer sundayIsDay7) {
-		this.sundayIsDay7 = sundayIsDay7;
-	}
-
-	public Integer getCalcFringes() {
-		return calcFringes;
-	}
-
-	public void setCalcFringes(Integer calcFringes) {
-		this.calcFringes = calcFringes;
-	}
-
-	public Integer getDoesNotRequireHireLocations() {
-		return doesNotRequireHireLocations;
-	}
-
-	public void setDoesNotRequireHireLocations(
-			Integer doesNotRequireHireLocations) {
-		this.doesNotRequireHireLocations = doesNotRequireHireLocations;
-	}
-
-	public Integer getSameBumpOnPremiumDays() {
-		return sameBumpOnPremiumDays;
-	}
-
-	public void setSameBumpOnPremiumDays(Integer sameBumpOnPremiumDays) {
-		this.sameBumpOnPremiumDays = sameBumpOnPremiumDays;
-	}
-
-	public Integer getNdbAllowed() {
-		return ndbAllowed;
-	}
-
-	public void setNdbAllowed(Integer ndbAllowed) {
-		this.ndbAllowed = ndbAllowed;
-	}
+	
 
 	public Integer getIsHalfDayAllowed() {
 		return isHalfDayAllowed;
