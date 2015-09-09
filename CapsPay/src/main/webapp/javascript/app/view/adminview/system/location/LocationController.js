@@ -16,7 +16,7 @@ Ext.define('CapsPay.view.adminview.system.location.LocationController', {
 		var formFieldValues = this.currentForm.getValues();
 		if(this.currentForm.isValid() && Validation.isValidZipCode(this.lookupReference('cmbCountry'), this.lookupReference('cmbState'), this.lookupReference('txtZip'))){
 			// update the record
-			if (formFieldValues.locationId != null && formFieldValues.locationId != '') { 
+			if (formFieldValues.locationId != 0) { 
 				this.saveFormDetails(this.currentGrid, this.currentForm, formFieldValues, true);
 			} else { // new record saving
 				this.saveFormDetails(this.currentGrid, this.currentForm, formFieldValues, false);

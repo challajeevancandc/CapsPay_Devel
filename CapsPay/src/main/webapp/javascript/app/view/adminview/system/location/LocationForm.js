@@ -24,10 +24,11 @@ Ext.define('CapsPay.view.adminview.system.location.LocationForm', {
 	items : [
 	/* hidden field value is used to save the form */
 	{
-		fieldLabel : 'IdLocation',
+		fieldLabel : 'Location Id',
 		maxWidth : 420,
 		maxLength : 15,
 		hidden : true,
+		value : 0,
 		name : 'locationId'
 	}, {
 		xtype : 'customtextfield',
@@ -81,9 +82,9 @@ Ext.define('CapsPay.view.adminview.system.location.LocationForm', {
 			labelWidth : 150,
 			maxWidth : 300,
 			width : '40%',
-			name : 'locState',
-			reference : 'cmbState',
-			allowBlank : false
+			name : 'locationState',
+			reference : 'cmbState'//,
+			//allowBlank : false
 		}, {
 			xtype : 'customtextfield',
 			fieldLabel : 'Zip',
@@ -92,17 +93,18 @@ Ext.define('CapsPay.view.adminview.system.location.LocationForm', {
 			padding : '0 0 0 15',
 			labelWidth : 30,
 			maxLength : 10,
-			minLength : 5,
+			//minLength : 5,
 			name : 'zip',
-			reference : 'txtZip',
-			allowBlank : false
+			reference : 'txtZip'//,
+			//allowBlank : false
 		} ]
 	}, {
 		xtype : 'combo',
 		selectOnFocus : true,
 		fieldLabel : 'Country',
 		allowBlank : false,
-		forceSelection : true,
+		//forceSelection : true,
+		value : Helper.getDefaultCountry(),
 		bind : {
 			store : '{countryList}'
 		},
