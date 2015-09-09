@@ -26,8 +26,7 @@ import com.capspay.service.rules.ChangeOfDayService;
 @Service(value = "changeOfDayService")
 @Transactional
 public class ChangeOfDayServiceImpl implements ChangeOfDayService {
-	private static final Logger logger = LoggerFactory
-			.getLogger(ChangeOfDayServiceImpl.class);
+	private static final Logger logger = LoggerFactory.getLogger(ChangeOfDayServiceImpl.class);
 
 	@Autowired
 	ChangeOfDayDao changeOfDayDao;
@@ -40,12 +39,11 @@ public class ChangeOfDayServiceImpl implements ChangeOfDayService {
 	@Override
 	public List<ChangeOfDayComboDto> getChangeOfDayComboList() {
 		logger.info("ChangeOfDayServiceImpl -> getChangeOfDayComboList");
-		List<ChangeOfDay> changeOfDayArray = this.changeOfDayDao
-				.getChangeOfDayComboList();
+		List<ChangeOfDay> changeOfDayArray = this.changeOfDayDao.getChangeOfDayComboList();
 		List<ChangeOfDayComboDto> changeOfDayComboDtoList = new ArrayList<ChangeOfDayComboDto>();
 		for (ChangeOfDay changeOfDay : changeOfDayArray) {
 			ChangeOfDayComboDto changeOfDayComboDto = new ChangeOfDayComboDto();
-			changeOfDayComboDto.setId(changeOfDay.getId());
+			changeOfDayComboDto.setChangeOfDayId(changeOfDay.getChangeOfDayId());
 			changeOfDayComboDto.setRuleName(changeOfDay.getRuleName());
 			changeOfDayComboDto.setDescription(changeOfDay.getDescription());
 			changeOfDayComboDtoList.add(changeOfDayComboDto);

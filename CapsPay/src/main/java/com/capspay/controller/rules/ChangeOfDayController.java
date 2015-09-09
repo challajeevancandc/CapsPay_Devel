@@ -21,8 +21,7 @@ import com.capspay.service.rules.ChangeOfDayService;
  */
 @RestController
 public class ChangeOfDayController {
-	private static final Logger logger = LoggerFactory
-			.getLogger(ChangeOfDayController.class);
+	private static final Logger logger = LoggerFactory.getLogger(ChangeOfDayController.class);
 
 	@Autowired
 	private ChangeOfDayService changeOfDayService;
@@ -39,8 +38,7 @@ public class ChangeOfDayController {
 	public @ResponseBody
 	List<ChangeOfDayComboDto> getChangeOfDayComboList() {
 		logger.info("ChangeOfDayController -> getChangeOfDayComboList");
-		List<ChangeOfDayComboDto> changeOfDayComboDtos = this.changeOfDayService
-				.getChangeOfDayComboList();
+		List<ChangeOfDayComboDto> changeOfDayComboDtos = this.changeOfDayService.getChangeOfDayComboList();
 		return changeOfDayComboDtos;
 	}
 

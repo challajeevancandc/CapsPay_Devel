@@ -8,7 +8,7 @@ Ext.define('CapsPay.model.rules.ChangeOfDay', {
 	extend : 'Ext.data.Model',
 	fields : [
 			{
-				name : 'id',
+				name : 'changeOfDayId',
 				type : 'int'
 			},
 			{
@@ -62,11 +62,11 @@ Ext.define('CapsPay.model.rules.ChangeOfDay', {
 				type : 'int'
 			},
 			{
-				name : 'elapsedHrs',
+				name : 'elapsedHours',
 				type : 'int'
 			},
 			{
-				name : 'elapsedHrsCondition',
+				name : 'elapsedHoursCondition',
 				type : 'string'
 			},
 			{

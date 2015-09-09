@@ -37,11 +37,11 @@ Ext.define('CapsPay.view.adminview.rules.changeofday.ChangeOfDay', {
 			xtype : 'rownumberer',
 			width : 40
 		}, {
-			text : 'IdhgChangeOfDayRule',
+			text : 'ChangeOfDayRule Id',
 			hidden : true,
 			minWidth : 100,
 			flex : 1,
-			dataIndex : 'id'
+			dataIndex : 'changeOfDayId'
 		}, {
 			text : 'Update Count',
 			minWidth : 130,
