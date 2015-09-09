@@ -25,7 +25,7 @@ Ext.define('CapsPay.view.adminview.reports.reportgroup.ReportGroupForm', {
 	/* hidden field is used to save the form */
 	{
 		xtype : 'customtextfield',
-		fieldLabel : 'Idreport Group',
+		fieldLabel : 'Report Group Id',
 		hidden : true,
 		name : 'reportGroupId'
 	}, {

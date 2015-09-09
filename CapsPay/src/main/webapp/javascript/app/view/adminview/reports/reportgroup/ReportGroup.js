@@ -35,7 +35,7 @@ Ext.define('CapsPay.view.adminview.reports.reportgroup.ReportGroup', {
 		columns : [ {
 			xtype : 'rownumberer'
 		}, {
-			text : 'IdReport Group',
+			text : 'Report Group Id',
 			minWidth : 100,
 			hidden : true,
 			dataIndex : 'reportGroupId'

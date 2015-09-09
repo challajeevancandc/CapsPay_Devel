@@ -23,7 +23,7 @@ Ext.define('CapsPay.view.adminview.reports.reportgroupdetail.ReportGroupDetailFo
 	/* hidden field is used to save the form */
 	{
 		xtype : 'customtextfield',
-		fieldLabel : 'Idreport Group Detail',
+		fieldLabel : 'Report Group Detail Id',
 		hidden : true,
 		name : 'reportGroupDetailId'
 	}, {
@@ -40,7 +40,7 @@ Ext.define('CapsPay.view.adminview.reports.reportgroupdetail.ReportGroupDetailFo
 		forceSelection : true,
 		allowBlank : false,
 		maxWidth : 400,
-		valueField : 'id',
+		valueField : 'reportId',
 		displayField : 'reportName',
 		queryMode : 'local',
 		bind : {

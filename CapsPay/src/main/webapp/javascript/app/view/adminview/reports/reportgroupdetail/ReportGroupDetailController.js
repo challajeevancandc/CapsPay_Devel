@@ -13,13 +13,12 @@ Ext.define('CapsPay.view.adminview.reports.reportgroupdetail.ReportGroupDetailCo
 			mixins : [ 'CapsPay.util.CommonToolbarFunction' ],
 			alias : 'controller.reports-reportgroupdetail-viewctrl',
 			onReportGroupSelect : function(cmb, rec, eOpts) {
-				debugger;
+				//get the store object
 				var store = this.getStore('reportListBasedUponReportGroup');
 				// load report list based upon report group
 				Helper.getStoreRecordsBasedUponId(store, cmb);
 				// Searching the save button
-				var saveBtn = Ext.ComponentQuery.query('button[text="Save"]',
-						this.getView())[0];
+				var saveBtn = Ext.ComponentQuery.query('button[text="Save"]',this.getView())[0];
 				if (saveBtn) {
 					// enabling save button
 					saveBtn.setDisabled(false);
@@ -29,16 +28,16 @@ Ext.define('CapsPay.view.adminview.reports.reportgroupdetail.ReportGroupDetailCo
 			//overriding save functionality
 			onSaveBtnClick : function(btn) {
 				this.currentForm = this.lookupReference('reportGroupDetailForm');
+				this.currentGrid = this.lookupReference('reportGroupDetailGrid');
 				var formFieldValues = this.currentForm.getValues();
 				formFieldValues.reportGroupId = this.lookupReference('gridReportGroupCmb').getValue();
 				formFieldValues.updateUser = 8818;
 				//Mixin - function to save the form
-				if (formFieldValues.reportGroupDetailId != null && formFieldValues.reportGroupDetailId != '') { // update the record
-					this.saveFormDetails(this.lookupReference('reportGroupDetailGrid'),
-							this.currentForm, formFieldValues, true);
+				// update the record
+				if (formFieldValues.reportGroupDetailId != null && formFieldValues.reportGroupDetailId != '') { 
+					this.saveFormDetails(this.currentGrid, this.currentForm, formFieldValues, true);
 				} else { // new record saving
-					this.saveFormDetails(this.lookupReference('reportGroupDetailGrid'),
-							this.currentForm, formFieldValues, false);
+					this.saveFormDetails(this.currentGrid, this.currentForm, formFieldValues, false);
 				}
 			},
 			/*
@@ -46,8 +45,7 @@ Ext.define('CapsPay.view.adminview.reports.reportgroupdetail.ReportGroupDetailCo
 			 * button when viewmodel is initializing
 			 */
 			initViewModel : function(viewModel) {
-				var saveBtn = Ext.ComponentQuery.query('button[text="Save"]',
-						this.getView())[0];
+				var saveBtn = Ext.ComponentQuery.query('button[text="Save"]', this.getView())[0];
 				if (saveBtn != undefined)
 					saveBtn.setDisabled(true);
 			}

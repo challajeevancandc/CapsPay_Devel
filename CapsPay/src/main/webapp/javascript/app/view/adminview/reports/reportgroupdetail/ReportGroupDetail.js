@@ -41,10 +41,10 @@ Ext.define('CapsPay.view.adminview.reports.reportgroupdetail.ReportGroupDetail',
 			selectOnFocus : true,
 			fieldLabel : 'Report Group',
 			cls : 'tbLblCls',
-			valueField : 'id',
+			valueField : 'reportGroupId',
 			displayField : 'reportGroupCode',
 			emptyText : 'Select report group...',
-			reference : 'gridReportGroupCmb',
+			reference : 'reportGroupCmb',
 			queryMode : 'local',
 			labelSeparator : '',
 			width : '60%',
@@ -62,7 +62,7 @@ Ext.define('CapsPay.view.adminview.reports.reportgroupdetail.ReportGroupDetail',
 		columns : [ {
 			xtype : 'rownumberer'
 		}, {
-			text : 'Idreport Group Detail',
+			text : 'Report Group Detail Id',
 			minWidth : 120,
 			hidden : true,
 			dataIndex : 'reportGroupDetailId'
