@@ -36,12 +36,12 @@ Ext.define('CapsPay.view.adminview.setup.diskformat.DiskFormat', {
 			xtype : 'rownumberer',
 			width : 40
 		}, {
-			text : 'IdDisk Format',
+			text : 'Disk Format Id',
 			flex : 1,
 			hidden : true,
 			minWidth : 100,
 			flex : 1,
-			dataIndex : 'id'
+			dataIndex : 'diskFormatId'
 		}, {
 			text : 'Disk Format',
 			minWidth : 400,

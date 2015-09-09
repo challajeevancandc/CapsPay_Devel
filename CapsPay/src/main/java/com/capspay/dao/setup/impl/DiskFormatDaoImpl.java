@@ -1,9 +1,11 @@
 package com.capspay.dao.setup.impl;
 
+import java.util.ArrayList;
 import java.util.List;
 
 import javax.persistence.EntityManager;
 import javax.persistence.PersistenceContext;
+import javax.persistence.Query;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -15,13 +17,13 @@ import com.capspay.model.setup.DiskFormat;
 /**
  * DB layer for ax_disk_format(DiskFormat) table
  * 
- * @author pdevi
+ * @author svangara
  * 
  */
 @Repository
 public class DiskFormatDaoImpl implements DiskFormatDao {
-	private static final Logger logger = LoggerFactory
-			.getLogger(DiskFormatDaoImpl.class);
+	private static final Logger logger = LoggerFactory.getLogger(DiskFormatDaoImpl.class);
+	
 	@PersistenceContext
 	private EntityManager entityManager;
 
@@ -29,13 +31,14 @@ public class DiskFormatDaoImpl implements DiskFormatDao {
 	@SuppressWarnings("unchecked")
 	public List<DiskFormat> getDiskFormatList() {
 		logger.info("DiskFormatDaoImpl -> getDiskFormatList");
-		return (List<DiskFormat>) entityManager.createNamedQuery(DiskFormat.GET_DISK_FORMAT_LIST).getResultList();
-		/*
-		 * return (List<DiskFormat>) this.sessionFactory.getCurrentSession()
-		 * .createCriteria(DiskFormat.class) .add(Restrictions.ne("deleted", 1))
-		 * .addOrder(Order.asc("diskFormat"))
-		 * .addOrder(Order.asc("amCustomerNumber")).list();
-		 */
+		List<DiskFormat> diskFormatList = new ArrayList<DiskFormat>();
+		try {
+			Query resultQuery = entityManager.createNamedQuery(DiskFormat.GET_DISK_FORMAT_LIST);
+			diskFormatList =  resultQuery.getResultList();
+		} catch (Exception e) {
+			e.printStackTrace();
+		}
+		return diskFormatList;
 	}
 
 	/**

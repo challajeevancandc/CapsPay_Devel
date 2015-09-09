@@ -26,8 +26,7 @@ import com.capspay.service.setup.DiskFormatService;
 @Service(value = "diskFormatService")
 @Transactional
 public class DiskFormatServiceImpl implements DiskFormatService {
-	private static final Logger logger = LoggerFactory
-			.getLogger(DiskFormatServiceImpl.class);
+	private static final Logger logger = LoggerFactory.getLogger(DiskFormatServiceImpl.class);
 
 	@Autowired
 	DiskFormatDao diskFormatDao;

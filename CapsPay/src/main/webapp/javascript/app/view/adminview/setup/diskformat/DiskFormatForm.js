@@ -22,10 +22,10 @@ Ext.define('CapsPay.view.adminview.setup.diskformat.DiskFormatForm', {
 	/* hidden field is used to save the form */
 	{
 		xtype : 'customtextfield',
-		fieldLabel : 'IdDiskFormat',
+		fieldLabel : 'Disk Format Id',
 		hidden : true,
 		labelWidth : 180,
-		name : 'id',
+		name : 'diskFormatId',
 		anchor : '70%'
 	}, {
 		xtype : 'customtextfield',
