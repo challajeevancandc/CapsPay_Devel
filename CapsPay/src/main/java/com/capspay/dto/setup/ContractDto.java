@@ -25,12 +25,12 @@ public class ContractDto implements Serializable {
 	private String travelHoursMin;
 	private String travelHoursMax;
 	private String amContractType;
-	private Integer prevWkConsecDays = 0;
-	private Integer sundayIsDay7 = 0;
-	private Integer calcFringes = 0;
-	private Integer doesNotRequireHireLocations = 0;
-	private Integer sameBumpOnPremiumDays = 0;
-	private Integer ndbAllowed = 0;
+	private Integer isPrevWeekConsecDays = 0;
+	private Integer isSundayIsDay7 = 0;
+	private Integer isCalcFringes = 0;
+	private Integer isdoesNotRequireHireLocations = 0;
+	private Integer issameBumpOnPremiumDays = 0;
+	private Integer isNdbAllowed = 0;
 	private Integer isHalfDayAllowed = 0;
 	private Integer isForcePremOtBased10 = 0;
 	private Integer isHideDriveTime = 0;
@@ -52,6 +52,39 @@ public class ContractDto implements Serializable {
 	
 	public Long getContractId() {
 		return contractId;
+	}
+
+	public Integer getIsPrevWeekConsecDays() {
+		return isPrevWeekConsecDays;
+	}
+
+	public void setIsPrevWeekConsecDays(Integer isPrevWeekConsecDays) {
+		this.isPrevWeekConsecDays = isPrevWeekConsecDays;
+	}
+
+	public Integer getIsSundayIsDay7() {
+		return isSundayIsDay7;
+	}
+
+	public void setIsSundayIsDay7(Integer isSundayIsDay7) {
+		this.isSundayIsDay7 = isSundayIsDay7;
+	}
+
+	public Integer getIsdoesNotRequireHireLocations() {
+		return isdoesNotRequireHireLocations;
+	}
+
+	public void setIsdoesNotRequireHireLocations(
+			Integer isdoesNotRequireHireLocations) {
+		this.isdoesNotRequireHireLocations = isdoesNotRequireHireLocations;
+	}
+
+	public Integer getIssameBumpOnPremiumDays() {
+		return issameBumpOnPremiumDays;
+	}
+
+	public void setIssameBumpOnPremiumDays(Integer issameBumpOnPremiumDays) {
+		this.issameBumpOnPremiumDays = issameBumpOnPremiumDays;
 	}
 
 	public void setContractId(Long contractId) {
@@ -80,6 +113,14 @@ public class ContractDto implements Serializable {
 
 	public void setContractType(String contractType) {
 		this.contractType = contractType;
+	}
+
+	public Integer getIsNdbAllowed() {
+		return isNdbAllowed;
+	}
+
+	public void setIsNdbAllowed(Integer isNdbAllowed) {
+		this.isNdbAllowed = isNdbAllowed;
 	}
 
 	public Integer getGoldTimeSupported() {
@@ -136,55 +177,6 @@ public class ContractDto implements Serializable {
 
 	public void setAmContractType(String amContractType) {
 		this.amContractType = amContractType;
-	}
-
-	public Integer getPrevWkConsecDays() {
-		return prevWkConsecDays;
-	}
-
-	public void setPrevWkConsecDays(Integer prevWkConsecDays) {
-		this.prevWkConsecDays = prevWkConsecDays;
-	}
-
-	public Integer getSundayIsDay7() {
-		return sundayIsDay7;
-	}
-
-	public void setSundayIsDay7(Integer sundayIsDay7) {
-		this.sundayIsDay7 = sundayIsDay7;
-	}
-
-	public Integer getCalcFringes() {
-		return calcFringes;
-	}
-
-	public void setCalcFringes(Integer calcFringes) {
-		this.calcFringes = calcFringes;
-	}
-
-	public Integer getDoesNotRequireHireLocations() {
-		return doesNotRequireHireLocations;
-	}
-
-	public void setDoesNotRequireHireLocations(
-			Integer doesNotRequireHireLocations) {
-		this.doesNotRequireHireLocations = doesNotRequireHireLocations;
-	}
-
-	public Integer getSameBumpOnPremiumDays() {
-		return sameBumpOnPremiumDays;
-	}
-
-	public void setSameBumpOnPremiumDays(Integer sameBumpOnPremiumDays) {
-		this.sameBumpOnPremiumDays = sameBumpOnPremiumDays;
-	}
-
-	public Integer getNdbAllowed() {
-		return ndbAllowed;
-	}
-
-	public void setNdbAllowed(Integer ndbAllowed) {
-		this.ndbAllowed = ndbAllowed;
 	}
 
 	public Integer getIsHalfDayAllowed() {
@@ -249,5 +241,13 @@ public class ContractDto implements Serializable {
 
 	public void setDeleted(Integer deleted) {
 		this.deleted = deleted;
+	}
+
+	public Integer getIsCalcFringes() {
+		return isCalcFringes;
+	}
+
+	public void setIsCalcFringes(Integer isCalcFringes) {
+		this.isCalcFringes = isCalcFringes;
 	}
 }

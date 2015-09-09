@@ -8,7 +8,7 @@ Ext.define('CapsPay.model.setup.Contracts', {
 	extend : 'Ext.data.Model',
 	fields : [
 			{
-				name : 'id',
+				name : 'contractId',
 				type : 'int'
 			},
 			{
@@ -56,15 +56,15 @@ Ext.define('CapsPay.model.setup.Contracts', {
 				type : 'int'
 			},
 			{
-				name : 'prevWkConsecDays',
+				name : 'isPrevWeekConsecDays',
 				type : 'int'
 			},
 			{
-				name : 'sundayIsDay7',
+				name : 'isSundayIsDay7',
 				type : 'int'
 			},
 			{
-				name : 'calcFringes',
+				name : 'isCalcFringes',
 				type : 'int'
 			},
 			{
@@ -72,11 +72,11 @@ Ext.define('CapsPay.model.setup.Contracts', {
 				type : 'int'
 			},
 			{
-				name : 'sameBumpOnPremiumDays',
+				name : 'isSameBumpOnPremiumDays',
 				type : 'int'
 			},
 			{
-				name : 'ndbAllowed',
+				name : 'isNdbAllowed',
 				type : 'int'
 			},
 			{

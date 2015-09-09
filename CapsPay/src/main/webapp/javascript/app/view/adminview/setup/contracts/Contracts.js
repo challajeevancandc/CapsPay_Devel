@@ -67,11 +67,11 @@ Ext.define('CapsPay.view.adminview.setup.contracts.Contracts', {
 			// resizable : false,
 			dataIndex : 'timeRoundingPunchMins'
 		}, {
-			text : 'IdContract',
+			text : 'ContractId',
 			minWidth : 110,
 			flex : 1,
 			hidden : true,
-			dataIndex : 'id'
+			dataIndex : 'contractId'
 		}, {
 			text : 'AM Contract Type',
 			minWidth : 130,
@@ -113,7 +113,7 @@ Ext.define('CapsPay.view.adminview.setup.contracts.Contracts', {
 			minWidth : 200,
 			flex : 1,
 			hidden : true,
-			dataIndex : 'prevWkConsecDays'
+			dataIndex : 'isPrevWeekConsecDays'
 		}, {
 			text : 'Sunday is Day 7',
 			minWidth : 130,
@@ -125,25 +125,25 @@ Ext.define('CapsPay.view.adminview.setup.contracts.Contracts', {
 			minWidth : 110,
 			flex : 1,
 			hidden : true,
-			dataIndex : 'calcFringes'
+			dataIndex : 'isCalcFringes'
 		}, {
 			text : 'Does Not Require Hire Locations',
 			minWidth : 220,
 			flex : 1,
 			hidden : true,
-			dataIndex : 'doesNotRequireHireLocations'
+			dataIndex : 'isdoesNotRequireHireLocations'
 		}, {
 			text : 'Same Bump On Premium Days',
 			minWidth : 220,
 			flex : 1,
 			hidden : true,
-			dataIndex : 'sameBumpOnPremiumDays'
+			dataIndex : 'isSameBumpOnPremiumDays'
 		}, {
 			text : 'NDB Allowed',
 			minWidth : 100,
 			flex : 1,
 			hidden : true,
-			dataIndex : 'ndbAllowed'
+			dataIndex : 'isNdbAllowed'
 		}, {
 			text : 'Force Prem Ot Based 10',
 			minWidth : 200,
