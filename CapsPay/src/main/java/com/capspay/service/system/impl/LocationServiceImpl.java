@@ -55,6 +55,9 @@ public class LocationServiceImpl implements LocationService {
 		locationDto.setUpdateUser(8264L);
 		Location location = new Location();
 		BeanUtils.copyProperties(locationDto, location);
+		if (location.getLocationId() <= 0) {
+			location.setLocationId(null);
+		}
 		location = this.locationDao.saveOrUpdateLocation(location);
 		logger.info("LocationServiceImpl -> saveOrUpdateLocation");
 		BeanUtils.copyProperties(location, locationDto);

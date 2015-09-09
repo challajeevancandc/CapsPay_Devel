@@ -32,12 +32,6 @@ public class LocationDaoImpl implements LocationDao {
 	public List<Location> getAllLocationDetails() {
 		logger.info("LocationDaoImpl -> getAllLocationDetails");
 		return (List<Location>) entityManager.createNamedQuery(Location.GET_LOCATION_LIST_BY_EOR).getResultList();
-		/*return (List<Location>) this.sessionFactory.getCurrentSession()
-				.createCriteria(Location.class)
-				.add(Restrictions.ne("deleted", 1))
-				.addOrder(Order.asc("locCode")).addOrder(Order.asc("locName"))
-				.addOrder(Order.asc("locState"))
-				.addOrder(Order.asc("locLocalTaxCode")).list();*/
 	}
 
 	/**
@@ -45,27 +39,9 @@ public class LocationDaoImpl implements LocationDao {
 	 */
 	@Override
 	public Location saveOrUpdateLocation(Location location) {
-		/*Serializable idLocation = null;
-		logger.info("LocationDaoImpl -> saveOrUpdateLocation");
-		Session session = this.sessionFactory.getCurrentSession();
-		try {
-			// To update/delete Location if idLocation is already
-			// exist
-			if (location.getId() != null) {
-				logger.info("LocationDaoImpl -> Update Location");
-				session.update(location);
-				idLocation = location.getId();
-			} else { // save Location in case of new or copy
-				logger.info("LocationDaoImpl -> save Location");
-				idLocation = session.save(location);
-			}
-		} catch (Exception e) {
-			e.printStackTrace();
-		}
-		Object obj = session.get(Location.class, idLocation);
-		Location locationObj = (Location) obj;
-		return locationObj;*/
-		return null;
+		entityManager.persist(location);
+		entityManager.flush();
+		return location;
 	}
 
 	/**
