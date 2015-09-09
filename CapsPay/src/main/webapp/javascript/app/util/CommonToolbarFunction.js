@@ -219,7 +219,18 @@ Ext.define('CapsPay.util.CommonToolbarFunction', {
 				try {
 					var record = Ext.decode(response.responseText);
 					if (record != undefined) {
-						me.updateStoreRecord(operation, record, currentGrid, currentForm);
+						if(currentGrid.modelName != undefined){
+							var modelObj = Ext.create(currentGrid.modelName);
+							// copy all record data to model object
+							Ext.apply(modelObj.data,record);
+							var uniqueFieldNameToSearch = modelObj.getIdProperty();
+							var uniqueValueToSearch = modelObj.get(uniqueFieldNameToSearch);
+							me.updateStoreRecord(operation, record, currentGrid, currentForm,uniqueFieldNameToSearch,uniqueValueToSearch);
+						}
+						else{
+							//Hide the progress bar upon success of operation
+							Ext.MessageBox.hide();
+						}
 					}
 				} catch (ex) {
 					//Hide the progress bar upon success of operation
@@ -234,16 +245,16 @@ Ext.define('CapsPay.util.CommonToolbarFunction', {
 		});
 	},
 
-	updateStoreRecord : function(operation, record, currentGrid, currentForm) {
+	updateStoreRecord : function(operation, record, currentGrid, currentForm, fieldName, fieldValue) {
 		var gridStore = currentGrid.getStore();
 		if (operation == Helper.DELETE_OPERATION) { //To Remove the record from grid store after delete operation success
-			var recordIndex = gridStore.findExact('id', record.id);
+			var recordIndex = gridStore.findExact(fieldName, fieldValue);
 			gridStore.removeAt(recordIndex);
 		} else {//To add the record into the grid store after save/update/copy/duplicate operation success in form
-			var recordIndex = gridStore.findExact('id', record.id);
+			var recordIndex = gridStore.findExact(fieldName, fieldValue);
 			if (recordIndex == -1) { //Add new record if record does not exist
 				gridStore.add(record);
-				recordIndex = gridStore.findExact('id', record.id);
+				recordIndex = gridStore.findExact(fieldName, fieldValue);
 				//select record after insertion
 				currentGrid.getSelectionModel().select(recordIndex);
 			} else { //updating record
