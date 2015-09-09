@@ -14,7 +14,7 @@ Ext.define('CapsPay.view.adminview.setup.holidaydates.HolidayDateController', {
 	mixins : [ 'CapsPay.util.CommonToolbarFunction' ],
 
 	onHolidaySelect : function(field, newValue, oldValue) {
-		this.lookupReference('holidayDescriptionCmb').setValue(
+		this.lookupReference('cmbHolidayName').setValue(
 				field.getSelectedRecord().get('holidayName'));
 	},
 	

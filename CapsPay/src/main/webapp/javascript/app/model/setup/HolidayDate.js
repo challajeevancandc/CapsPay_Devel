@@ -8,7 +8,7 @@ Ext.define('CapsPay.model.setup.HolidayDate', {
 	extend : 'Ext.data.Model',
 	fields : [
 			{
-				name : 'id',
+				name : 'holidayDateId',
 				type : 'int'
 			},
 			{
@@ -24,7 +24,11 @@ Ext.define('CapsPay.model.setup.HolidayDate', {
 				type : 'date'
 			},
 			{
-				name : 'idHolidayDef',
+				name : 'holidayDefinitionId',
+				type : 'int'
+			},
+			{
+				name : 'year',
 				type : 'int'
 			},
 			{

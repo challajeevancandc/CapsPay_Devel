@@ -23,10 +23,10 @@ Ext.define('CapsPay.view.adminview.setup.holidaydates.HolidayDateForm', {
 	/* hidden field is used to save the form */
 	{
 		xtype : 'customtextfield',
-		fieldLabel : 'IdHoliday Date',
+		fieldLabel : 'Holiday Date Id',
 		hidden : true,
 		labelWidth : 180,
-		name : 'id',
+		name : 'holidayDateId',
 		anchor : '70%'
 	}, {
 		xtype : 'customtextfield',
@@ -60,7 +60,7 @@ Ext.define('CapsPay.view.adminview.setup.holidaydates.HolidayDateForm', {
 		forceSelection : true,
 		valueField : 'holidayCode',
 		displayField : 'holidayCode',
-		name : 'holidayName',
+		name : 'holidayDefinitionId',
 		reference : 'holidayCmb',
 		anchor : '70%',
 		listeners : {
@@ -72,8 +72,8 @@ Ext.define('CapsPay.view.adminview.setup.holidaydates.HolidayDateForm', {
 		maxWidth : 400,
 		labelWidth : 100,
 		anchor : '70%',
-		reference : 'holidayDescriptionCmb',
-		name : 'holidayDescription'
+		reference : 'cmbHolidayName',
+		name : 'holidayName'
 	}, {
 		xtype : 'container',
 		layout : 'hbox',

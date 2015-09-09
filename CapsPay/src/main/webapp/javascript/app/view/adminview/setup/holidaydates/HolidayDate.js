@@ -63,12 +63,12 @@ Ext.define('CapsPay.view.adminview.setup.holidaydates.HolidayDate', {
 			xtype : 'rownumberer',
 			width : 40
 		}, {
-			text : 'IdHoliday Date',
+			text : 'Holiday Date Id',
 			flex : 1,
 			hidden : true,
 			minWidth : 100,
 			flex : 1,
-			dataIndex : 'idHolidayDate'
+			dataIndex : 'holidayDateId'
 		}, {
 			text : 'Holiday Code',
 			minWidth : 200,
@@ -87,11 +87,11 @@ Ext.define('CapsPay.view.adminview.setup.holidaydates.HolidayDate', {
 			flex : 1,
 			dataIndex : 'holidayName'
 		}, {
-			text : 'IdHoliday Def',
-			minWidth : 100,
+			text : 'Holiday Definition Id',
+			minWidth : 140,
 			hidden : true,
 			flex : 1,
-			dataIndex : 'idHolidayDef'
+			dataIndex : 'holidayDefinitionId'
 		}, {
 			text : 'updateDateTime',
 			minWidth : 130,
