@@ -13,7 +13,7 @@ Ext.define('CapsPay.view.adminview.system.lookuptable.LookUpTableController', {
 			this.currentForm = this.lookupReference('lookUpTableForm');
 			var formFieldValues = this.currentForm.getValues();
 			if(this.currentForm.isValid() && this.isLookupTableValid(this.lookupReference('txtLookupName'),this.lookupReference('txtValue'))){
-				if (formFieldValues.id != null && formFieldValues.id != '') { // update the record
+				if (formFieldValues.lookupId != null && formFieldValues.lookupId != '') { // update the record
 					this.saveFormDetails(this
 							.lookupReference('lookUpTableGrid'),
 							this.currentForm, formFieldValues, true);

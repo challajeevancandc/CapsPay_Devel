@@ -24,9 +24,9 @@ Ext.define('CapsPay.view.adminview.setup.contractunions.ContractUnionForm', {
 	items : [
 	/* hidden field is used to save/update/delete the form */
 	{
-		fieldLabel : 'idunioncontract',
+		fieldLabel : 'UnioncontractId',
 		hidden : true,
-		name : 'id'
+		name : 'contractUnionId'
 	}, {
 		fieldLabel : 'UpdateCount',
 		hidden : true,
@@ -90,10 +90,10 @@ Ext.define('CapsPay.view.adminview.setup.contractunions.ContractUnionForm', {
 				bind : {
 					store : '{contractList}'
 				},
-				valueField : 'id',
+				valueField : 'contractId',
 				displayField : 'contractName',
 				queryMode : 'local',
-				name : 'idContract'
+				name : 'contractId'
 			}, {
 				xtype : 'combo',
 				selectOnFocus : true,

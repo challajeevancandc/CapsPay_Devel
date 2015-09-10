@@ -62,8 +62,8 @@ Ext.define('CapsPay.view.adminview.setup.contractunions.ContractUnion', {
 			xtype : 'rownumberer',
 			width : 40
 		}, {
-			text : 'Idunioncontract',
-			dataIndex : 'id',
+			text : 'unioncontractId',
+			dataIndex : 'contractUnionId',
 			minWidth : 150,
 			hidden : true,
 			flex : 1
@@ -90,14 +90,14 @@ Ext.define('CapsPay.view.adminview.setup.contractunions.ContractUnion', {
 			hidden : true,
 			flex : 1
 		}, {
-			text : 'Id Contract',
-			dataIndex : 'idContract',
+			text : 'Contract Id',
+			dataIndex : 'contractId',
 			minWidth : 100,
 			hidden : true,
 			flex : 1
 		}, {
 			text : 'IdUnionLocal',
-			dataIndex : 'idUnionLocal',
+			dataIndex : 'unionLocalId',
 			minWidth : 150,
 			hidden : true,
 			flex : 1

@@ -42,7 +42,7 @@ Ext.define('CapsPay.view.adminview.setup.contractuniondeductions.ContractUnionDe
 							fieldLabel : 'Contract Name',
 							cls : 'tbLblCls',
 							labelSeparator : '',
-							valueField : 'id',
+							valueField : 'contractId',
 							displayField : 'contractName',
 							emptyText : 'Select Contract...',
 							reference : 'gridContractUnionDeductionCmb',
@@ -73,7 +73,7 @@ Ext.define('CapsPay.view.adminview.setup.contractuniondeductions.ContractUnionDe
 							bind : {
 								store : '{setupContractUnionLocals}'
 							},
-							valueField : 'id',
+							valueField : 'unionLocalId',
 							displayField : 'value',
 							queryMode : 'local',
 							name : 'unionLocal',
@@ -109,8 +109,8 @@ Ext.define('CapsPay.view.adminview.setup.contractuniondeductions.ContractUnionDe
 					minWidth : 150,
 					flex : 1
 				}, {
-					text : 'Id Contract',
-					dataIndex : 'idContract',
+					text : 'Contract Id',
+					dataIndex : 'contractId',
 					minWidth : 100,
 					hidden : true,
 					flex : 1

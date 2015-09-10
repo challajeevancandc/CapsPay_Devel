@@ -43,7 +43,7 @@ Ext.define('CapsPay.view.adminview.setup.contractunionschedules.ContractUnionSch
 					fieldLabel : 'Contract Name',
 					cls : 'tbLblCls',
 					labelSeparator : '',
-					valueField : 'id',
+					valueField : 'contractId',
 					displayField : 'contractName',
 					emptyText : 'Select Contract...',
 					reference : 'gridContractUnionScheduleCmb',
@@ -69,7 +69,7 @@ Ext.define('CapsPay.view.adminview.setup.contractunionschedules.ContractUnionSch
 //					bind : {
 //						store : '{setupContractUnionLocals}'
 //					},
-					valueField : 'id',
+					valueField : 'contractUnionLocalId',
 					displayField : 'value',
 					queryMode : 'local',
 					padding : '5 5 0 0',
@@ -98,8 +98,8 @@ Ext.define('CapsPay.view.adminview.setup.contractunionschedules.ContractUnionSch
 					minWidth : 350,
 					flex : 1
 				}, {
-					text : 'IdSchedule',
-					dataIndex : 'idSchedule',
+					text : 'ScheduleId',
+					dataIndex : 'scheduleId',
 					hidden : true,
 					minWidth : 100,
 					flex : 1
