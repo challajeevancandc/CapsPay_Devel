@@ -46,26 +46,9 @@ public class LookupDaoImpl implements LookupDao {
 	 * saving or update lookup data to database .
 	 */
 	@Override
-	public Lookup addLookupForm(Lookup lookup) {/*
-		Serializable idLookup = null;
-		logger.info("LookupDaoImpl -> addLookupForm");
-		Session session = this.sessionFactory.getCurrentSession();
-		try {
-			// To update/delete lookup if lookup id is already exist
-			if (lookup.getId() != null) {
-				logger.info("LookupDaoImpl -> update Lookup table");
-				session.update(lookup);
-				idLookup = lookup.getId();
-			} else { // save lookup in case of new or copy
-				logger.info("LookupDaoImpl -> save Lookup table");
-				idLookup = session.save(lookup);
-			}
-		} catch (Exception e) {
-			e.printStackTrace();
-		}
-		Object obj = session.get(Lookup.class, idLookup);
-		Lookup lookupObj = (Lookup) obj;*/
-		return null;
+	public Lookup addLookupForm(Lookup lookup) {
+		lookup = entityManager.merge(lookup);
+		return lookup;
 	}
 
 	/**
