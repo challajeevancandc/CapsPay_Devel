@@ -48,7 +48,7 @@ Ext.define('CapsPay.view.adminview.setup.contractuniondeductions.ContractUnionDe
 		if(this.currentForm.isValid() && this.isContractUnionDeductionValid(this.lookupReference('cbIsActive'),
 				this.lookupReference('cmbInActiveReason'),this.lookupReference('cbZeroNetCheck'),
 				this.lookupReference('nfNetCheckMinimum'),this.lookupReference('txtBankRoute'),this.lookupReference('txtBankAccount'))){
-			if (formFieldValues.id != null && formFieldValues.id != '') { // update the record
+			if (formFieldValues.contractUnionDeductionId != null && formFieldValues.contractUnionDeductionId != '') { // update the record
 				this.saveFormDetails(this
 						.lookupReference('contractUnionDeductionGrid'),
 						this.currentForm, formFieldValues, true);

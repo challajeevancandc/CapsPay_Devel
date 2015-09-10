@@ -25,9 +25,9 @@ Ext.define('CapsPay.view.mainview.client.clientexpensecostcodes.ClientExpenseCos
 			/* hidden field is used to save the form */
 			{
 				xtype : 'customtextfield',
-				fieldLabel : 'IdhgRVRuleAssignment',
+				fieldLabel : 'HgRVRuleAssignmentId',
 				hidden : true,
-				name : 'id'
+				name : 'hgRvRuleAssignmentId'
 			}, {
 				xtype : 'customtextfield',
 				fieldLabel : 'UpdateCount',
@@ -77,7 +77,7 @@ Ext.define('CapsPay.view.mainview.client.clientexpensecostcodes.ClientExpenseCos
 				valueField : 'occCode',
 				displayField : 'occName',
 				queryMode : 'local',
-				name : 'occCode'
+				name : 'occupationCode'
 			}, {
 				xtype : 'combo',
 				selectOnFocus : true,
@@ -98,10 +98,10 @@ Ext.define('CapsPay.view.mainview.client.clientexpensecostcodes.ClientExpenseCos
 					store : '{hiringLocationList}'
 				},
 				maxWidth : 350,
-				valueField : 'idUnionJurisdiction',
+				valueField : 'UnionJurisdictionId',
 				displayField : 'name',
 				queryMode : 'local',
-				name : 'idUnionJurisdiction'
+				name : 'unionJurisdictionId'
 			}, {
 				xtype : 'combo',
 				selectOnFocus : true,

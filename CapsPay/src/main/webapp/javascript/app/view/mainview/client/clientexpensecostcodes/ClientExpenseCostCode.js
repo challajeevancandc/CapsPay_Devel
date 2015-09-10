@@ -56,35 +56,35 @@ Ext.define('CapsPay.view.mainview.client.clientexpensecostcodes.ClientExpenseCos
 						columns : [ {
 							xtype : 'rownumberer'
 						}, {
-							text : 'IdhgRVRuleAssignment',
+							text : 'HgRvRuleAssignmentId',
 							minWidth : 120,
 							hidden : true,
-							dataIndex : 'id'
+							dataIndex : 'hgRvRuleAssignmentId'
 						}, {
 							text : 'IdContract',
 							minWidth : 100,
 							hidden : true,
 							dataIndex : 'idContract'
 						}, {
-							text : 'IdUnionContract',
+							text : 'UnionContractId',
 							minWidth : 100,
 							hidden : true,
-							dataIndex : 'idUnionContract'
+							dataIndex : 'unionContractId'
 						}, {
-							text : 'IdSchedule',
+							text : 'ScheduleId',
 							minWidth : 200,
 							hidden : true,
-							dataIndex : 'idSchedule'
+							dataIndex : 'scheduleId'
 						}, {
-							text : 'IdScheduleOccupation',
+							text : 'ScheduleOccupationId',
 							minWidth : 150,
 							hidden : true,
-							dataIndex : 'idScheduleOccupation'
+							dataIndex : 'scheduleOccupationId'
 						}, {
-							text : 'IdUnionJurisdiction',
+							text : 'UnionJurisdictionId',
 							minWidth : 150,
 							hidden : true,
-							dataIndex : 'idUnionJurisdiction'
+							dataIndex : 'unionJurisdictionId'
 						}, {
 							text : 'Union Id',
 							minWidth : 100,
@@ -191,10 +191,10 @@ Ext.define('CapsPay.view.mainview.client.clientexpensecostcodes.ClientExpenseCos
 							hidden : true,
 							dataIndex : 'updateCount'
 						}, {
-							text : 'UpdateDatetime',
+							text : 'UpdateDateTime',
 							minWidth : 120,
 							hidden : true,
-							dataIndex : 'updateDatetime'
+							dataIndex : 'updateDateTime'
 						} ],
 						region : 'center',
 						bind : {

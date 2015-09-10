@@ -17,16 +17,14 @@ Ext.define('CapsPay.view.adminview.setup.contractunions.ContractUnionController'
 		//reload records based upon id selection
 		Helper.getStoreRecordsBasedUponId(store, cmb);
 		//Searching the save button
-		var saveBtn = Ext.ComponentQuery.query('button[text="Save"]', cmb.up(
-				'tabpanel').getActiveTab())[0];
+		var saveBtn = Ext.ComponentQuery.query('button[text="Save"]', cmb.up('tabpanel').getActiveTab())[0];
 		if (saveBtn) {
 			//enabling save button
 			saveBtn.setDisabled(false);
 		}
 	},
 	initViewModel : function(viewModel) { //used this viewmodel initialization function to disable the save button when viewmodel is initializing
-		var saveBtn = Ext.ComponentQuery.query('button[text="Save"]', this
-				.getView())[0];
+		var saveBtn = Ext.ComponentQuery.query('button[text="Save"]', this.getView())[0];
 		if (saveBtn != undefined)
 			saveBtn.setDisabled(true);
 	}

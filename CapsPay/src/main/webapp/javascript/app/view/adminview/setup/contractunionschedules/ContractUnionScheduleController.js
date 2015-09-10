@@ -24,7 +24,7 @@ Ext.define('CapsPay.view.adminview.setup.contractunionschedules.ContractUnionSch
 				this.lookupReference('cbPayMP'),this.lookupReference('cbPayNP'),
 				this.lookupReference('cbPayRV'),this.lookupReference('cbPayLD'),
 				this.lookupReference('cbVenueMaintCostcodeTime'),this.lookupReference('cbVenueMaintCostcodeValue'))){
-			if (formFieldValues.id != null && formFieldValues.id != '') { // update the record
+			if (formFieldValues.contractUnionScheduleId != null && formFieldValues.contractUnionScheduleId != '') { // update the record
 				this.saveFormDetails(this
 						.lookupReference('contractUnionScheduleGrid'),
 						this.currentForm, formFieldValues, true);

@@ -29,7 +29,7 @@ Ext.define('CapsPay.view.adminview.setup.contractunionschedules.ContractUnionSch
 			{
 				fieldLabel : '',
 				hidden : true,
-				name : 'id'
+				name : 'contractUnionScheduleId'
 			},
 			{
 				fieldLabel : 'UpdateCount',

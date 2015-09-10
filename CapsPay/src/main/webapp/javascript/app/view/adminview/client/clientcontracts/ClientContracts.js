@@ -37,10 +37,10 @@ Ext.define('CapsPay.view.adminview.client.clientcontracts.ClientContracts',
 						columns : [ {
 							xtype : 'rownumberer'
 						}, {
-							text : 'Id Client Contract',
+							text : 'Client Contract Id',
 							minWidth : 120,
 							hidden : true,
-							dataIndex : 'id'
+							dataIndex : 'clientContractId'
 						}, {
 							text : 'Contract Name',
 							minWidth : 300,

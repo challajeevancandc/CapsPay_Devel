@@ -36,7 +36,7 @@ Ext.define('CapsPay.view.mainview.client.clientotherpaycostcodes.ClientOtherPayC
 							  fieldLabel : 'Contract Name', 
 							  cls : 'tbLblCls',
 							  labelSeparator : '',
-							  valueField : 'id',
+							  valueField : 'contractId',
 							  displayField : 'contractName', 
 							  emptyText : 'Select Contract...', 
 							  reference : 'contractComboForClientOtherPayCostCode', 
@@ -56,15 +56,15 @@ Ext.define('CapsPay.view.mainview.client.clientotherpaycostcodes.ClientOtherPayC
 						columns : [ {
 							xtype : 'rownumberer'
 						}, {
-							text : 'IdhgRVRuleAssignment',
+							text : 'HgRvRuleAssignmentId',
 							minWidth : 120,
 							hidden : true,
-							dataIndex : 'id'
+							dataIndex : 'hgRvRuleAssignmentId'
 						}, {
-							text : 'IdContract',
+							text : 'ContractId',
 							minWidth : 100,
 							hidden : true,
-							dataIndex : 'idContract'
+							dataIndex : 'contractId'
 						}, {
 							text : 'IdUnionContract',
 							minWidth : 100,
