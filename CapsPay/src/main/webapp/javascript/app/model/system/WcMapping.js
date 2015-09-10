@@ -6,13 +6,15 @@
 
 Ext.define('CapsPay.model.system.WcMapping', {
 	extend : 'Ext.data.Model',
+	idProperty : 'workersCompenastionMappingId',
 	fields : [
 			{
-				name : 'id',
+				name : 'workersCompenastionMappingId',
+				defaultValue : 0,
 				type : 'int'
 			},
 			{
-				name : 'idaxWorkCompDef',
+				name : 'workersCompensationDefinitionId',
 				type : 'int'
 			},
 			{
@@ -20,7 +22,7 @@ Ext.define('CapsPay.model.system.WcMapping', {
 				type : 'string'
 			},
 			{
-				name : 'amWcompCode',
+				name : 'workersCompensationCode',
 				type : 'string'
 			},
 			{
@@ -39,9 +41,7 @@ Ext.define('CapsPay.model.system.WcMapping', {
 				name : 'updateDatetime',
 				type : 'date',
 				convert : function(v, record) {
-					return Ext.util.Format.date(new Date(
-							record.data.updateDatetime), Helper
-							.getDefaultDateTimeFormat());
+					return Ext.util.Format.date(new Date(record.data.updateDatetime), Helper.getDefaultDateTimeFormat());
 				}
 			}
 
