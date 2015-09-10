@@ -34,8 +34,7 @@ public class TrackingKeySetController {
 	@ResponseBody
 	public List<TrackingKeySetDto> getTrackingKeySetList() {
 		logger.info("TrackingKeySetController -> getTrackingKeySetList");
-		List<TrackingKeySetDto> trackingKeySetDtos = trackingKeySetService
-				.getTrackingKeySetList();
+		List<TrackingKeySetDto> trackingKeySetDtos = trackingKeySetService.getTrackingKeySetList();
 		return trackingKeySetDtos;
 	}
 
@@ -43,12 +42,10 @@ public class TrackingKeySetController {
 	// su_tracking_key_set(tracking key set) table data
 	@RequestMapping(value = "/trackingKeySetController/saveOrUpdateTrackingKeySet", method = RequestMethod.POST, headers = "Accept=application/json")
 	public @ResponseBody
-	TrackingKeySetDto saveOrUpdateTrackingKeySet(
-			@RequestBody TrackingKeySetDto trackingKeySetDto) {
+	TrackingKeySetDto saveOrUpdateTrackingKeySet(@RequestBody TrackingKeySetDto trackingKeySetDto) {
 		try {
 			logger.info("TrackingKeySetController -> saveOrUpdateTrackingKeySet");
-			trackingKeySetDto = this.trackingKeySetService
-					.saveOrUpdateTrackingKeySet(trackingKeySetDto);
+			trackingKeySetDto = this.trackingKeySetService.saveOrUpdateTrackingKeySet(trackingKeySetDto);
 			trackingKeySetDto.setSuccess(true);
 			return trackingKeySetDto;
 		} catch (Exception e) {

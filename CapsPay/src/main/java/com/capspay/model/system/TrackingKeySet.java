@@ -148,7 +148,11 @@ public class TrackingKeySet implements Serializable {
 	}
 
 	public void setTrackingKeySetId(Long trackingKeySetId) {
-		this.trackingKeySetId = trackingKeySetId;
+		if(trackingKeySetId == null){
+			this.trackingKeySetId = 0L;
+		}else{
+			this.trackingKeySetId = trackingKeySetId;
+		}
 	}
 
 	public String getSetName() {
@@ -324,7 +328,11 @@ public class TrackingKeySet implements Serializable {
 	}
 
 	public void setTk1Req(Integer tk1Req) {
-		this.tk1Req = tk1Req;
+		if (tk1Req == null) {
+			this.tk1Req = 0;
+		} else {
+			this.tk1Req = tk1Req;
+		}
 	}
 
 	public Integer getTk2Req() {
@@ -332,7 +340,11 @@ public class TrackingKeySet implements Serializable {
 	}
 
 	public void setTk2Req(Integer tk2Req) {
-		this.tk2Req = tk2Req;
+		if (tk2Req == null) {
+			this.tk2Req = 0;
+		} else {
+			this.tk2Req = tk2Req;
+		}
 	}
 
 	public Integer getTk3Req() {
@@ -340,7 +352,11 @@ public class TrackingKeySet implements Serializable {
 	}
 
 	public void setTk3Req(Integer tk3Req) {
-		this.tk3Req = tk3Req;
+		if (tk3Req == null) {
+			this.tk3Req = 0;
+		} else {
+			this.tk3Req = tk3Req;
+		}
 	}
 
 	public Integer getTk4Req() {
@@ -348,7 +364,11 @@ public class TrackingKeySet implements Serializable {
 	}
 
 	public void setTk4Req(Integer tk4Req) {
-		this.tk4Req = tk4Req;
+		if (tk4Req == null) {
+			this.tk4Req = 0;
+		} else {
+			this.tk4Req = tk4Req;
+		}
 	}
 
 	public Integer getTk5Req() {
@@ -356,7 +376,11 @@ public class TrackingKeySet implements Serializable {
 	}
 
 	public void setTk5Req(Integer tk5Req) {
-		this.tk5Req = tk5Req;
+		if (tk5Req == null) {
+			this.tk5Req = 0;
+		} else {
+			this.tk5Req = tk5Req;
+		}
 	}
 
 	public Integer getTk6Req() {
@@ -364,7 +388,11 @@ public class TrackingKeySet implements Serializable {
 	}
 
 	public void setTk6Req(Integer tk6Req) {
-		this.tk6Req = tk6Req;
+		if (tk6Req == null) {
+			this.tk6Req = 0;
+		} else {
+			this.tk6Req = tk6Req;
+		}
 	}
 
 	public Integer getTk7Req() {
@@ -372,7 +400,11 @@ public class TrackingKeySet implements Serializable {
 	}
 
 	public void setTk7Req(Integer tk7Req) {
-		this.tk7Req = tk7Req;
+		if (tk7Req == null) {
+			this.tk7Req = 0;
+		} else {
+			this.tk7Req = tk7Req;
+		}
 	}
 
 	public Integer getTk8Req() {
@@ -380,7 +412,11 @@ public class TrackingKeySet implements Serializable {
 	}
 
 	public void setTk8Req(Integer tk8Req) {
-		this.tk8Req = tk8Req;
+		if (tk8Req == null) {
+			this.tk8Req = 0;
+		} else {
+			this.tk8Req = tk8Req;
+		}
 	}
 
 	public Integer getTk9Req() {
@@ -388,7 +424,11 @@ public class TrackingKeySet implements Serializable {
 	}
 
 	public void setTk9Req(Integer tk9Req) {
-		this.tk9Req = tk9Req;
+		if (tk9Req == null) {
+			this.tk9Req = 0;
+		} else {
+			this.tk9Req = tk9Req;
+		}
 	}
 
 	public Integer getTk10Req() {
@@ -396,7 +436,11 @@ public class TrackingKeySet implements Serializable {
 	}
 
 	public void setTk10Req(Integer tk10Req) {
-		this.tk10Req = tk10Req;
+		if (tk10Req == null) {
+			this.tk10Req = 0;
+		} else {
+			this.tk10Req = tk10Req;
+		}
 	}
 
 	public Integer getDeleted() {

@@ -52,13 +52,14 @@ public class TrackingKeySetServiceImpl implements TrackingKeySetService {
 	 * adding tracking key set values to database.
 	 */
 	@Override
-	public TrackingKeySetDto saveOrUpdateTrackingKeySet(
-			TrackingKeySetDto trackingKeySetDto) {
-		trackingKeySetDto.setUpdateUser(8264L);
+	public TrackingKeySetDto saveOrUpdateTrackingKeySet(TrackingKeySetDto trackingKeySetDto) {
+		//trackingKeySetDto.setUpdateUser(8264L);
 		TrackingKeySet trackingKeySet = new TrackingKeySet();
 		BeanUtils.copyProperties(trackingKeySetDto, trackingKeySet);
-		trackingKeySet = this.trackingKeySetDao
-				.saveOrUpdateTrackingKeySet(trackingKeySet);
+		if(trackingKeySet.getTrackingKeySetId()<=0){
+			trackingKeySet.setTrackingKeySetId(null);
+		}
+		trackingKeySet = this.trackingKeySetDao.saveOrUpdateTrackingKeySet(trackingKeySet);
 		logger.info("TrackingKeySetServiceImpl -> saveOrUpdateTrackingKeySet");
 		BeanUtils.copyProperties(trackingKeySet, trackingKeySetDto);
 		return trackingKeySetDto;
