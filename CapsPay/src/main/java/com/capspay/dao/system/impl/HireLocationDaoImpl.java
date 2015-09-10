@@ -21,8 +21,7 @@ import com.capspay.model.system.HireLocation;
  */
 @Repository
 public class HireLocationDaoImpl implements HireLocationDao {
-	private static final Logger logger = LoggerFactory
-			.getLogger(HireLocationDaoImpl.class);
+	private static final Logger logger = LoggerFactory.getLogger(HireLocationDaoImpl.class);
 
 	@PersistenceContext
 	private EntityManager entityManager;
@@ -30,8 +29,14 @@ public class HireLocationDaoImpl implements HireLocationDao {
 	@Override
 	@SuppressWarnings("unchecked")
 	public List<HireLocation> getAllHireLocationsDetails() {
+		List<HireLocation> arrayHireLocation = new ArrayList<HireLocation>();
 		logger.info("HireLocationDaoImpl -> getAllHireLocationsDetails");
-		return (List<HireLocation>) entityManager.createNamedQuery(HireLocation.GET_HIRE_LOCATION_DETAILS_LIST).getResultList();
+		try {
+			arrayHireLocation = entityManager.createNamedQuery(HireLocation.GET_HIRE_LOCATION_DETAILS_LIST).getResultList();
+		} catch (Exception e) {
+			e.printStackTrace();
+		}
+		return arrayHireLocation;
 	}
 
 	/**
@@ -39,28 +44,13 @@ public class HireLocationDaoImpl implements HireLocationDao {
 	 */
 	@Override
 	public HireLocation saveOrUpdateHireLocation(HireLocation hireLocation) {
-
-		/*Serializable idHireLocation = null;
 		logger.info("HireLocationDaoImpl -> saveOrUpdateHireLocation");
-		Session session = this.sessionFactory.getCurrentSession();
 		try {
-			// To update/delete hire location if hirelocation id is already
-			// exist
-			if (hireLocation.getId() != null) {
-				logger.info("HireLocationDaoImpl -> Update HireLocation");
-				session.update(hireLocation);
-				idHireLocation = hireLocation.getId();
-			} else { // save hire location in case of new or copy
-				logger.info("HireLocationDaoImpl -> save HireLocation");
-				idHireLocation = session.save(hireLocation);
-			}
+			hireLocation = entityManager.merge(hireLocation);
 		} catch (Exception e) {
 			e.printStackTrace();
 		}
-		Object obj = session.get(HireLocation.class, idHireLocation);
-		HireLocation hireLocationObj = (HireLocation) obj;
-		return hireLocationObj;*/
-		return null;
+		return hireLocation;
 	}
 
 	/**
@@ -75,27 +65,7 @@ public class HireLocationDaoImpl implements HireLocationDao {
 		List<HireLocation> hireLocationArray = new ArrayList<HireLocation>();
 		logger.info("HireLocationDaoImpl -> getHireLocationComboList");
 		try {
-			return (List<HireLocation>) entityManager.createNamedQuery(HireLocation.GET_HIRE_LOCATION_COMBO_LIST).getResultList();
-			/*
-			List<Object[]> hireLocationList = this.sessionFactory
-					.getCurrentSession()
-					.createCriteria(HireLocation.class)
-					.setProjection(
-							Projections
-									.projectionList()
-									.add(Projections.property("id"))
-									.add(Projections
-											.property("hireLocationCode"))
-									.add(Projections
-											.property("hireLocationName")))
-					.add(Restrictions.ne("deleted", 1))
-					.addOrder(Order.asc("hireLocationName"))
-					.addOrder(Order.asc("hireLocationCode")).list();
-			Iterator<Object[]> it = hireLocationList.iterator();
-			while (it.hasNext()) {
-				Object[] hireLocationObj = (Object[]) it.next();
-				hireLocationArray.add(hireLocationObj);
-			}*/
+			hireLocationArray = entityManager.createNamedQuery(HireLocation.GET_HIRE_LOCATION_COMBO_LIST).getResultList();
 		} catch (Exception e) {
 			e.printStackTrace();
 		}

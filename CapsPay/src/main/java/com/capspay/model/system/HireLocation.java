@@ -64,7 +64,11 @@ public class HireLocation implements Serializable {
 	}
 
 	public void setHireLocationId(Long hireLocationId) {
-		this.hireLocationId = hireLocationId;
+		if (hireLocationId == null) {
+			this.hireLocationId = 0L;
+		} else {
+			this.hireLocationId = hireLocationId;
+		}
 	}
 
 	public String getHireLocationCode() {
