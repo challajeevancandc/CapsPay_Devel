@@ -20,8 +20,7 @@ import com.capspay.model.system.TrackingKeySet;
  */
 @Repository
 public class TrackingKeySetDaoImpl implements TrackingKeySetDao {
-	private static final Logger logger = LoggerFactory
-			.getLogger(TrackingKeySetDaoImpl.class);
+	private static final Logger logger = LoggerFactory.getLogger(TrackingKeySetDaoImpl.class);
 	@PersistenceContext
 	private EntityManager entityManager;
 
@@ -30,40 +29,19 @@ public class TrackingKeySetDaoImpl implements TrackingKeySetDao {
 	public List<TrackingKeySet> getTrackingKeySetList() {
 		logger.info("TrackingKeySetDaoImpl -> getTrackingKeySetList");
 		return (List<TrackingKeySet>) entityManager.createNamedQuery(TrackingKeySet.GET_TRACKING_KEY_SET_LIST_BY_EOR).getResultList();
-				
-				/*(List<TrackingKeySet>) this.sessionFactory.getCurrentSession()
-				.createCriteria(TrackingKeySet.class)
-				.add(Restrictions.ne("deleted", 1))
-				.addOrder(Order.asc("setName")).addOrder(Order.asc("tk1Name"))
-				.list();*/
 	}
 
 	/**
 	 * saving or update tracking key set data to database .
 	 */
 	@Override
-	public TrackingKeySet saveOrUpdateTrackingKeySet(
-			TrackingKeySet trackingKeySet) {/*
-		Serializable idtrackingKeySet = null;
-		logger.info("TrackingKeySetDaoImpl -> saveOrUpdateTrackingKeySet");
-		Session session = this.sessionFactory.getCurrentSession();
-		try {
-			// To update/delete tracking key set if idtrackingKeySet is already
-			// exist
-			if (trackingKeySet.getId() != null) {
-				logger.info("TrackingKeySetDaoImpl -> Update TrackingKeySet");
-				session.update(trackingKeySet);
-				idtrackingKeySet = trackingKeySet.getId();
-			} else { // save tracking Key Set in case of new or copy
-				logger.info("TrackingKeySetDaoImpl -> save TrackingKeySet");
-				idtrackingKeySet = session.save(trackingKeySet);
-			}
-		} catch (Exception e) {
-			e.printStackTrace();
-		}
-		Object obj = session.get(TrackingKeySet.class, idtrackingKeySet);
-		TrackingKeySet trackingKeySetObj = (TrackingKeySet) obj;*/
-		return null;
+	public TrackingKeySet saveOrUpdateTrackingKeySet(TrackingKeySet trackingKeySet) {
+		trackingKeySet = entityManager.merge(trackingKeySet);
+		return trackingKeySet;
+	}
+
+	public void setEntityManager(EntityManager entityManager) {
+		this.entityManager = entityManager;
 	}
 
 

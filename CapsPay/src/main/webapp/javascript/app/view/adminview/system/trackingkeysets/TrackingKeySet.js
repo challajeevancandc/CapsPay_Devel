@@ -41,7 +41,7 @@ Ext.define('CapsPay.view.adminview.system.trackingkeysets.TrackingKeySet',
 						xtype : 'rownumberer',
 						width : 40
 					}, {
-						text : 'Idtracking Key Set',
+						text : 'Tracking Key SetId',
 						dataIndex : 'trackingKeySetId',
 						hidden : true
 					}, {
