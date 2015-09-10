@@ -30,8 +30,7 @@ Ext.define('CapsPay.util.CommonToolbarFunction', {
 		this.currentGrid = this.lookupReference(this.getView().gridReference);
 		// get the current form values 
 		var formFieldValues = this.currentForm.getValues();
-		// add login user id
-		formFieldValues.updateUser = Helper.getLoginUserId();
+		
 		var uniqueFieldName = '';
 		var uniqueFieldValue = '';
 		if(this.currentGrid.modelName != undefined){
@@ -86,6 +85,7 @@ Ext.define('CapsPay.util.CommonToolbarFunction', {
 	},
 	//common function to save/update the form
 	saveFormDetails : function(currentGrid, currentForm, formFieldValues, isUpdate) {
+		
 		if (!currentForm.isValid()) {
 			return;
 		}
@@ -223,6 +223,8 @@ Ext.define('CapsPay.util.CommonToolbarFunction', {
 
 	/*function is called to save/delete/update/duplicate the form */
 	submitFormDetails : function(operation, currentGrid, currentForm, formValues) {
+		// add login user id
+		formValues.updateUser = Helper.getLoginUserId();
 		var me = this;
 		//Validating form data
 		if (!currentForm.isValid()) {
