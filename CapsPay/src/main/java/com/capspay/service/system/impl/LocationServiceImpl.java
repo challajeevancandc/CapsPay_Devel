@@ -52,7 +52,6 @@ public class LocationServiceImpl implements LocationService {
 	 */
 	@Override
 	public LocationDto saveOrUpdateLocation(LocationDto locationDto) {
-		//locationDto.setUpdateUser(8264L);
 		Location location = new Location();
 		BeanUtils.copyProperties(locationDto, location);
 		if (location.getLocationId() <= 0) {

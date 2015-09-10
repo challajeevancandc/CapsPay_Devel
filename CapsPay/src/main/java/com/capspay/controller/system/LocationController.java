@@ -1,5 +1,6 @@
 package com.capspay.controller.system;
 
+import java.util.ArrayList;
 import java.util.List;
 
 import org.slf4j.Logger;
@@ -24,8 +25,7 @@ import com.capspay.service.system.LocationService;
 
 @RestController
 public class LocationController {
-	private static final Logger logger = LoggerFactory
-			.getLogger(LocationController.class);
+	private static final Logger logger = LoggerFactory.getLogger(LocationController.class);
 
 	@Autowired
 	private LocationService locationService;
@@ -33,8 +33,13 @@ public class LocationController {
 	@RequestMapping(value = "/locationController/getAllLocationValues", method = RequestMethod.GET)
 	@ResponseBody
 	public List<LocationDto> getAllLocationValues() {
+		List<LocationDto> locationDtos = new ArrayList<LocationDto>();
 		logger.info("LocationController -> getAllLocationValues");
-		List<LocationDto> locationDtos = locationService.getAllLocationDetails();
+		try {
+			locationDtos = locationService.getAllLocationDetails();
+		} catch (Exception e) {
+			e.printStackTrace();
+		}
 		return locationDtos;
 	}
 
@@ -46,7 +51,6 @@ public class LocationController {
 		try {
 			logger.info("LocationController -> saveOrUpdateLocation");
 			locationDto = this.locationService.saveOrUpdateLocation(locationDto);
-			locationDto.setSuccess(true);
 			return locationDto;
 		} catch (Exception e) {
 			e.printStackTrace();
