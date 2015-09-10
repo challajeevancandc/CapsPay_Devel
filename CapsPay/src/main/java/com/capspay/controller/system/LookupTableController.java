@@ -18,14 +18,13 @@ import com.capspay.service.system.LookupService;
 /**
  * This controller is used to perform CRUD operation on look up table.
  * 
- * @author bpatil
+ * @author svangara
  * 
  */
 
 @RestController
 public class LookupTableController {
-	private static final Logger logger = LoggerFactory
-			.getLogger(LookupTableController.class);
+	private static final Logger logger = LoggerFactory.getLogger(LookupTableController.class);
 
 	@Autowired
 	private LookupService lookupService;
@@ -62,15 +61,14 @@ public class LookupTableController {
 
 	@RequestMapping(value = "/lookupController/getContractTypeList", method = RequestMethod.GET)
 	public @ResponseBody
-	List<LookupComboDto> getLookupComboList(String filterByParam) {
+	List<LookupComboDto> getLookupComboList(String lookupName) {
 		List<LookupComboDto> lookupComboList = null;
 		try {
 			logger.info("LookupTableController -> getLookupComboList");
-			lookupComboList = this.lookupService
-					.getLookupComboList(filterByParam);
+			lookupComboList = this.lookupService.getLookupComboList(lookupName);
 		} catch (Exception e) {
+			e.printStackTrace();
 		}
-
 		return lookupComboList;
 	}
 

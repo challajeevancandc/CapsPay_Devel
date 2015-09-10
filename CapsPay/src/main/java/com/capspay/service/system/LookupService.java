@@ -11,5 +11,5 @@ public interface LookupService {
 
 	LookupDto addLookupForm(LookupDto lookupDto);
 
-	List<LookupComboDto> getLookupComboList(String filterParam);
+	List<LookupComboDto> getLookupComboList(String lookupName);
 }

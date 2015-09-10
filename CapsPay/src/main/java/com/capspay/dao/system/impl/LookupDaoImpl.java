@@ -5,6 +5,7 @@ import java.util.List;
 
 import javax.persistence.EntityManager;
 import javax.persistence.PersistenceContext;
+import javax.persistence.Query;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -16,7 +17,7 @@ import com.capspay.model.system.Lookup;
 /**
  * DB layer for the su_lookup table
  * 
- * @author apuppala
+ * @author svangara
  * 
  */
 @Repository
@@ -30,11 +31,15 @@ public class LookupDaoImpl implements LookupDao {
 	@Override
 	@SuppressWarnings("unchecked")
 	public List<Lookup> getAllLookupDetails() {
-		logger.info("LookupDaoImpl -> getAllLookupDetails");
-		return (List<Lookup>) entityManager.createNamedQuery(Lookup.GET_LOOK_UP_LIST_BY_EOR).getResultList();
-		/*return (List<Lookup>) this.sessionFactory.getCurrentSession()
-				.createCriteria(Lookup.class)
-				.add(Restrictions.ne("deleted", 1)).list();*/
+		List<Lookup> lookupList = new ArrayList<Lookup>();
+		Query resultQuery = null;
+		try {
+			resultQuery = entityManager.createNamedQuery(Lookup.GET_LOOK_UP_LIST);
+			lookupList =  resultQuery.getResultList();
+		} catch (Exception e) {
+			e.printStackTrace();
+		}
+		return lookupList;
 	}
 
 	/**
@@ -72,15 +77,18 @@ public class LookupDaoImpl implements LookupDao {
 
 	@Override
 	@SuppressWarnings("unchecked")
-	public List<Lookup> getLookupComboList(String filterParam) {
-		List<Lookup> lookupArray = new ArrayList<Lookup>();
+	public List<Lookup> getLookupComboList(String lookupName) {
+		
 		logger.info("LookupDaoImpl -> getLookupComboList");
+		List<Lookup> lookupComboList = new ArrayList<Lookup>();
 		try {
-			return (List<Lookup>) entityManager.createNamedQuery(Lookup.GET_LOOK_UP_COMBO_LIST_BY_EOR).getResultList();
+			Query resultQuery = entityManager.createNamedQuery(Lookup.GET_LOOK_UP_COMBO_LIST_BY_LOOKUPNAME);
+			resultQuery.setParameter("lookupName", lookupName);
+			lookupComboList =  resultQuery.getResultList();
 		} catch (Exception e) {
 			e.printStackTrace();
 		}
-		return lookupArray;
+		return lookupComboList;
 	}
 
 }
