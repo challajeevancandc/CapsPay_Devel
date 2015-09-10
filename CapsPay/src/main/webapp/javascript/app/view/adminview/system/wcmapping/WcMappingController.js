@@ -27,6 +27,20 @@ Ext.define('CapsPay.view.adminview.system.wcmapping.WcMappingController', {
 		}
     },
 	
+ // overriding save functionality
+	onSaveBtnClick : function(btn) {
+		this.currentForm = this.lookupReference('wcMappingForm');
+		this.currentGrid = this.lookupReference('wcMappingGrid');
+		debugger;
+		var formFieldValues = this.currentForm.getValues();
+		formFieldValues.workersCompensationId = this.lookupReference('cmbWcTypeByContractType').getValue();
+		// Mixin - function to save the form
+		if (formFieldValues.workersCompenastionMappingId != null && formFieldValues.workersCompenastionMappingId != '') { // update the record
+			this.saveFormDetails(this.currentGrid, this.currentForm, formFieldValues, true);
+		} else { // new record saving
+			this.saveFormDetails(this.currentGrid, this.currentForm, formFieldValues, false);
+		}
+	},
 	/*
 	 * used this viewmodel initialization function to disable the save
 	 * button when viewmodel is initializing

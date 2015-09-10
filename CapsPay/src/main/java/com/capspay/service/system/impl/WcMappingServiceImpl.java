@@ -24,8 +24,7 @@ import com.capspay.service.system.WcMappingService;
 @Service(value = "wcMappingService")
 @Transactional
 public class WcMappingServiceImpl implements WcMappingService {
-	private static final Logger logger = LoggerFactory
-			.getLogger(WcMappingServiceImpl.class);
+	private static final Logger logger = LoggerFactory.getLogger(WcMappingServiceImpl.class);
 
 	@Autowired
 	WcMappingDao wcMappingDao;
@@ -35,9 +34,8 @@ public class WcMappingServiceImpl implements WcMappingService {
 	 * wcmapping dtos.
 	 */
 	@Override
-	public List<WcMappingDto> getAllWcMappingList(Long idaxWorkCompDef) {
-		List<WcMapping> wcMappingsList = wcMappingDao
-				.getAllWcMappingList(idaxWorkCompDef);
+	public List<WcMappingDto> getAllWcMappingList(Long workersCompensationId) {
+		List<WcMapping> wcMappingsList = wcMappingDao.getAllWcMappingList(workersCompensationId);
 		logger.info("WcMappingServiceImpl -> getAllWcMappingList");
 		List<WcMappingDto> result = new ArrayList<WcMappingDto>();
 		for (WcMapping wcMapping : wcMappingsList) {
@@ -46,6 +44,24 @@ public class WcMappingServiceImpl implements WcMappingService {
 			result.add(wcMappingDto);
 		}
 		return result;
+	}
+	
+	/**
+	 * adding/updating System WcMapping values to database.
+	 */
+
+	@Override
+	public WcMappingDto saveOrUpdateWcMapping(WcMappingDto wcMappingDto) {
+//		wcTypeDto.setUpdateUser(7003L);
+		WcMapping wcMapping = new WcMapping();
+		BeanUtils.copyProperties(wcMappingDto, wcMapping);
+		if (wcMapping.getWorkersCompenastionMappingId() <= 0) {
+			wcMapping.setWorkersCompenastionMappingId(null);
+		}
+		wcMapping = this.wcMappingDao.saveOrUpdateWcMapping(wcMapping);
+		logger.info("WcMappingServiceImpl -> saveOrUpdateWcMapping");
+		BeanUtils.copyProperties(wcMapping, wcMappingDto);
+		return wcMappingDto;
 	}
 
 	public void setWcMappingDao(WcMappingDao wcMappingDao) {

@@ -19,8 +19,9 @@ import javax.persistence.Table;
  * 
  */
 @NamedQueries({
-	@NamedQuery(name="WcMapping.getAllWcMappingList" , 
-	                      query="SELECT wm FROM WcMapping wm WHERE wm.deleted = 0 and wm.workersCompensationDefinitionId = :workersCompensationDefinitionId ")                      
+	@NamedQuery(name="WcMapping.getAllWcMappingListByWcType" , 
+						query="SELECT wm FROM WcMapping wm WHERE wm.deleted = 0 and wm.workersCompensationId = :workersCompensationId "
+								+ "ORDER BY wm.state, wm.workersCompensationCode ")                      
 })
 
 
@@ -30,7 +31,7 @@ public class WcMapping implements Serializable {
 
 	private static final long serialVersionUID = -8276331755131310096L;
 	
-	public static final String GET_WC_MAPPING_LIST = "WcMapping.getAllWcMappingList";
+	public static final String GET_WC_MAPPING_LIST_BY_WC_TYPE = "WcMapping.getAllWcMappingListByWcType";
 
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -38,7 +39,7 @@ public class WcMapping implements Serializable {
 	private Long workersCompenastionMappingId;
 
 	@Column(name = "idax_work_comp_def")
-	private Long workersCompensationDefinitionId;
+	private Long workersCompensationId;
 
 	@Column(name = "state")
 	private String state;
@@ -63,17 +64,19 @@ public class WcMapping implements Serializable {
 	}
 
 	public void setWorkersCompenastionMappingId(Long workersCompenastionMappingId) {
-		this.workersCompenastionMappingId = workersCompenastionMappingId;
+		if (workersCompenastionMappingId == null) {
+			this.workersCompenastionMappingId = 0L;
+		} else {
+			this.workersCompenastionMappingId = workersCompenastionMappingId;
+		}
 	}
 
-
-	public Long getWorkersCompensationDefinitionId() {
-		return workersCompensationDefinitionId;
+	public Long getWorkersCompensationId() {
+		return workersCompensationId;
 	}
 
-	public void setWorkersCompensationDefinitionId(
-			Long workersCompensationDefinitionId) {
-		this.workersCompensationDefinitionId = workersCompensationDefinitionId;
+	public void setWorkersCompensationId(Long workersCompensationId) {
+		this.workersCompensationId = workersCompensationId;
 	}
 
 	public String getWorkersCompensationCode() {
@@ -97,7 +100,11 @@ public class WcMapping implements Serializable {
 	}
 
 	public void setDeleted(Integer deleted) {
-		this.deleted = deleted;
+		if (deleted == null) {
+			this.deleted = 0;
+		} else {
+			this.deleted = deleted;
+		}
 	}
 
 	public Integer getUpdateCount() {
@@ -105,7 +112,11 @@ public class WcMapping implements Serializable {
 	}
 
 	public void setUpdateCount(Integer updateCount) {
-		this.updateCount = updateCount;
+		if (updateCount == null) {
+			this.updateCount = 0;
+		} else {
+			this.updateCount = updateCount + 1;
+		}
 	}
 
 	public Date getUpdateDatetime() {
@@ -113,7 +124,12 @@ public class WcMapping implements Serializable {
 	}
 
 	public void setUpdateDatetime(Date updateDatetime) {
-		this.updateDatetime = updateDatetime;
+		Date today = new Date();
+		if (updateDatetime == null) {
+			this.updateDatetime = today;
+		} else {
+			this.updateDatetime = updateDatetime;
+		}
 	}
 
 	public Long getUpdateUser() {

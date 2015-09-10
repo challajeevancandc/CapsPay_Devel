@@ -6,5 +6,7 @@ import com.capspay.model.system.WcMapping;
 
 public interface WcMappingDao {
 
-	List<WcMapping> getAllWcMappingList(Long idaxWorkCompDef);
+	List<WcMapping> getAllWcMappingList(Long workersCompensationId);
+	
+	WcMapping saveOrUpdateWcMapping(WcMapping wcMapping);
 }

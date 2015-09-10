@@ -6,5 +6,7 @@ import com.capspay.dto.system.WcMappingDto;
 
 public interface WcMappingService {
 
-	List<WcMappingDto> getAllWcMappingList(Long idaxWorkCompDef);
+	List<WcMappingDto> getAllWcMappingList(Long workersCompensationId);
+	
+	WcMappingDto saveOrUpdateWcMapping(WcMappingDto wcMappingDto);
 }

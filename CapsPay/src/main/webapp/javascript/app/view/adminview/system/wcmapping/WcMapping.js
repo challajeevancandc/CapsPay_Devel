@@ -72,15 +72,15 @@ Ext
 								padding : '5 5 0 0',
 								fieldLabel : 'Work Comp',
 								cls : 'tbLblCls',
-								reference : 'workCompCmb',
+								reference : 'cmbWcTypeByContractType',
 								bind : {
 									store : '{systemWcTypeList}'
 								},
 								queryMode : 'local',
-								name : 'workCompType',
-								valueField : 'id',
+								name : 'workersCompensationId',
+								valueField : 'workersCompensationId',
+								displayField : 'workersCompensationType',
 								allowBlank : false,
-								displayField : 'workCompType',
 								anchor : '25%',
 								listeners : {
 									select : 'onWorkCompTypeSelect'
@@ -90,8 +90,8 @@ Ext
 						columns : [ {
 							xtype : 'rownumberer'
 						}, {
-							text : 'Idax Work Comp Mapping',
-							dataIndex : 'idaxWorkCompMapping',
+							text : 'WcMapping Id',
+							dataIndex : 'workersCompenastionMappingId',
 							minWidth : 200,
 							flex : 1,
 							hidden : true
@@ -102,8 +102,8 @@ Ext
 							flex : 1,
 							hidden : true
 						}, {
-							text : 'Idax Work Comp Def',
-							dataIndex : 'idaxWorkCompDef',
+							text : 'WcType Id',
+							dataIndex : 'workersCompensationId',
 							minWidth : 150,
 							flex : 1,
 							hidden : true
@@ -120,7 +120,7 @@ Ext
 							flex : 1
 						}, {
 							text : 'Am Wcomp Code',
-							dataIndex : 'amWcompCode',
+							dataIndex : 'workersCompensationCode',
 							minWidth : 500,
 							flex : 1
 						} ],
@@ -132,7 +132,7 @@ Ext
 						split : true
 					}, {
 						xtype : 'system-wcmappingform',
-						url : '',
+						url : 'wcMappingController/saveOrUpdateWcMapping',
 						region : 'south',
 						flex : 1,
 						split : true,
