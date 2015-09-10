@@ -45,7 +45,6 @@ public class LookupTableController {
 		try {
 			logger.info("LookupTableController -> addLookupForm");
 			lookupDto = this.lookupService.addLookupForm(lookupDto);
-			lookupDto.setSuccess(true);
 			return lookupDto;
 		} catch (Exception e) {
 			return lookupDto;

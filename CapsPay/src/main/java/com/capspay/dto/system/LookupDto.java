@@ -15,15 +15,6 @@ public class LookupDto implements Serializable {
 	private Integer updateCount;
 	private Date updateDatetime;
 	private Long updateUser;
-	private Boolean success = true;
-
-	public Boolean getSuccess() {
-		return success;
-	}
-
-	public void setSuccess(Boolean success) {
-		this.success = success;
-	}
 
 	public Long getLookupId() {
 		return lookupId;

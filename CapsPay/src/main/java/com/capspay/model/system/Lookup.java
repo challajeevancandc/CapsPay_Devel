@@ -23,7 +23,7 @@ import javax.persistence.Table;
 @NamedQueries({
 	@NamedQuery(name="Lookup.getLookupList" , 
 	                      query="SELECT l FROM Lookup l WHERE l.deleted = 0 "),
-  	@NamedQuery(name="Lookup.getLookupComboList" , 
+  	@NamedQuery(name="Lookup.getLookupComboListByLookupName" , 
   	                      query="SELECT l FROM Lookup l WHERE l.deleted = 0 AND l.lookupName = :lookupName ORDER BY l.lookupName, l.value ")	                      
 })
 
@@ -33,7 +33,7 @@ public class Lookup implements Serializable {
 	private static final long serialVersionUID = -6858006300379165373L;
 	
 	public static final String GET_LOOK_UP_LIST = "Lookup.getLookupList";
-	public static final String GET_LOOK_UP_COMBO_LIST_BY_LOOKUPNAME = "Lookup.getLookupComboList";
+	public static final String GET_LOOK_UP_COMBO_LIST_BY_LOOKUPNAME = "Lookup.getLookupComboListByLookupName";
 
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -69,7 +69,11 @@ public class Lookup implements Serializable {
 	}
 
 	public void setLookupId(Long lookupId) {
-		this.lookupId = lookupId;
+		if (lookupId == null) {
+			this.lookupId = 0L;
+		} else {
+			this.lookupId = lookupId;
+		}
 	}
 
 	public String getLookupName() {

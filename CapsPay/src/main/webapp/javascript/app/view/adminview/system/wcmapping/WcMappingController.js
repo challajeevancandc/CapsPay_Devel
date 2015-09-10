@@ -31,7 +31,6 @@ Ext.define('CapsPay.view.adminview.system.wcmapping.WcMappingController', {
 	onSaveBtnClick : function(btn) {
 		this.currentForm = this.lookupReference('wcMappingForm');
 		this.currentGrid = this.lookupReference('wcMappingGrid');
-		debugger;
 		var formFieldValues = this.currentForm.getValues();
 		formFieldValues.workersCompensationId = this.lookupReference('cmbWcTypeByContractType').getValue();
 		// Mixin - function to save the form

@@ -11,16 +11,13 @@ Ext.define('CapsPay.view.adminview.system.lookuptable.LookUpTableController', {
 		// Saving/Updating the form
 		onSaveBtnClick : function(btn) {
 			this.currentForm = this.lookupReference('lookUpTableForm');
+			this.currentGrid = this.lookupReference('lookUpTableGrid');
 			var formFieldValues = this.currentForm.getValues();
 			if(this.currentForm.isValid() && this.isLookupTableValid(this.lookupReference('txtLookupName'),this.lookupReference('txtValue'))){
 				if (formFieldValues.lookupId != null && formFieldValues.lookupId != '') { // update the record
-					this.saveFormDetails(this
-							.lookupReference('lookUpTableGrid'),
-							this.currentForm, formFieldValues, true);
+					this.saveFormDetails(this.currentGrid, this.currentForm, formFieldValues, true);
 				} else { // new record saving
-					this.saveFormDetails(this
-							.lookupReference('lookUpTableGrid'),
-							this.currentForm, formFieldValues, false);
+					this.saveFormDetails(this.currentGrid, this.currentForm, formFieldValues, false);
 				}
 			}
 		},

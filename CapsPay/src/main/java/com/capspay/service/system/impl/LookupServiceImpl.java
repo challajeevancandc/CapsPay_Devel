@@ -51,7 +51,7 @@ public class LookupServiceImpl implements LookupService {
 	 */
 	@Override
 	public LookupDto addLookupForm(LookupDto lookupDto) {
-		lookupDto.setUpdateUser(8264L);
+//		lookupDto.setUpdateUser(8264L);
 		Lookup lookup = new Lookup();
 		BeanUtils.copyProperties(lookupDto, lookup);
 		if (lookup.getLookupId() <= 0) {
