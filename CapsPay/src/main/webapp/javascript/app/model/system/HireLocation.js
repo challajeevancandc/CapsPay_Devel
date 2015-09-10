@@ -6,9 +6,11 @@
 
 Ext.define('CapsPay.model.system.HireLocation', {
 	extend : 'Ext.data.Model',
+	idProperty : 'hireLocationId',
 	fields : [
 			{
 				name : 'hireLocationId',
+				defaultValue : 0,
 				type : 'int'
 			},
 			{
@@ -35,9 +37,7 @@ Ext.define('CapsPay.model.system.HireLocation', {
 				name : 'updateDatetime',
 				type : 'date',
 				convert : function(v, record) {
-					return Ext.util.Format.date(new Date(
-							record.data.updateDatetime), Helper
-							.getDefaultDateTimeFormat());
+					return Ext.util.Format.date(new Date(record.data.updateDatetime), Helper.getDefaultDateTimeFormat());
 				}
 			} ]
 

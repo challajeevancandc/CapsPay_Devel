@@ -6,9 +6,11 @@
 
 Ext.define('CapsPay.model.system.WcType', {
 	extend : 'Ext.data.Model',
+	idProperty : 'workersCompensationId',
 	fields : [
 			{
 				name : 'workersCompensationId',
+				defaultValue : 0,
 				type : 'int'
 			},
 			{
@@ -39,9 +41,7 @@ Ext.define('CapsPay.model.system.WcType', {
 				name : 'updateDatetime',
 				type : 'date',
 				convert : function(v, record) {
-					return Ext.util.Format.date(new Date(
-							record.data.updateDatetime), Helper
-							.getDefaultDateTimeFormat());
+					return Ext.util.Format.date(new Date(record.data.updateDatetime), Helper.getDefaultDateTimeFormat());
 				}
 			}
 	]

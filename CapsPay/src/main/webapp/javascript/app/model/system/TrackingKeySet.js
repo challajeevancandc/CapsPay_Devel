@@ -6,9 +6,11 @@
 
 Ext.define('CapsPay.model.system.TrackingKeySet', {
 	extend : 'Ext.data.Model',
+	idProperty : 'trackingKeySetId',
 	fields : [
 			{
 				name : 'trackingKeySetId',
+				defaultValue : 0,
 				type : 'int'
 			},
 			{
