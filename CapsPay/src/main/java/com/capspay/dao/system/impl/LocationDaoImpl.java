@@ -29,8 +29,14 @@ public class LocationDaoImpl implements LocationDao {
 	@Override
 	@SuppressWarnings("unchecked")
 	public List<Location> getAllLocationDetails() {
+		List<Location> arrayLocation = new ArrayList<Location>();
 		logger.info("LocationDaoImpl -> getAllLocationDetails");
-		return (List<Location>) entityManager.createNamedQuery(Location.GET_LOCATION_LIST).getResultList();
+		try {
+			return (List<Location>) entityManager.createNamedQuery(Location.GET_LOCATION_LIST).getResultList();
+		} catch (Exception e) {
+			e.printStackTrace();
+		}
+		return arrayLocation;
 	}
 
 	/**
@@ -38,7 +44,13 @@ public class LocationDaoImpl implements LocationDao {
 	 */
 	@Override
 	public Location saveOrUpdateLocation(Location location) {
-		location = entityManager.merge(location);
+		logger.info("LocationDaoImpl -> saveOrUpdateLocation");
+		try {
+			location = entityManager.merge(location);
+		} catch (Exception e) {
+			e.printStackTrace();
+		}
+		
 		return location;
 	}
 
