@@ -39,7 +39,7 @@ Ext.define('CapsPay.view.adminview.client.clients.Clients', {
 			text : 'IdClient',
 			minWidth:100,
 			hidden:true,
-			dataIndex : 'idClient'
+			dataIndex : 'clientId'
 		}, {
 			text : 'Client Name',
 			minWidth:200,
@@ -160,7 +160,7 @@ Ext.define('CapsPay.view.adminview.client.clients.Clients', {
 			minWidth : 150,
 			hidden : true,
 			align : 'center',
-			dataIndex : 'clientParentId'
+			dataIndex : 'clientBillingPoolId'
 		}, {
 			text : 'ReportGroup',
 			minWidth : 150,

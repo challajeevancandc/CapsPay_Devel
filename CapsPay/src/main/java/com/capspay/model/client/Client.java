@@ -12,6 +12,8 @@ import javax.persistence.NamedQueries;
 import javax.persistence.NamedQuery;
 import javax.persistence.Table;
 
+import org.hibernate.annotations.Formula;
+
 /**
  * model for client - Clients
  * 
@@ -22,7 +24,7 @@ import javax.persistence.Table;
 
 @NamedQueries({
 	@NamedQuery(name="Client.getAllClientsForCombo" , 
-	                      query="SELECT cl FROM Client cl WHERE cl.eorId=1")
+	                      query="SELECT cl FROM Client cl WHERE cl.eorId=:eorId ")
 })
 
 
@@ -203,7 +205,13 @@ public class Client implements Serializable {
 
 	@Column(name = "update_user")
 	private Long updateUser;
-
+	
+	@Formula(value = "SELECT COALESCE(COUNT(idclient), '0') FROM   cl_project cp  WHERE  cp.idclient = clientId  AND cp.deleted = 0")
+	private transient Long projectCount;
+	
+	@Formula(value = "SELECT COALESCE(COUNT(idInvoice_group), '0') FROM   pr_invoice_group ig  WHERE  ig.idclient = clientId  AND ig.deleted = 0  AND ig.is_finalized = 1")
+	private transient Long invoiceCount;
+	
 	public Long getClientId() {
 		return clientId;
 	}
@@ -663,6 +671,22 @@ public class Client implements Serializable {
 
 	public void setUpdateUser(Long updateUser) {
 		this.updateUser = updateUser;
+	}
+
+	public Long getProjectCount() {
+		return projectCount;
+	}
+
+	public void setProjectCount(Long projectCount) {
+		this.projectCount = projectCount;
+	}
+
+	public Long getInvoiceCount() {
+		return invoiceCount;
+	}
+
+	public void setInvoiceCount(Long invoiceCount) {
+		this.invoiceCount = invoiceCount;
 	}
 
 }
