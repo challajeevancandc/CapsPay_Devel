@@ -24,8 +24,7 @@ import com.capspay.model.system.WcType;
 @Repository
 public class WcTypeDaoImpl implements WcTypeDao {
 
-	private static final Logger logger = LoggerFactory
-			.getLogger(WcTypeDaoImpl.class);
+	private static final Logger logger = LoggerFactory.getLogger(WcTypeDaoImpl.class);
 	
 	@PersistenceContext
 	private EntityManager entityManager;
@@ -35,15 +34,15 @@ public class WcTypeDaoImpl implements WcTypeDao {
 	public List<WcType> getAllWcTypeList(String contractType) {
 
 		logger.info("WcTypeDaoImpl -> getAllWcTypeList");
-		List<WcType> WcTypeList = new ArrayList<WcType>();
+		List<WcType> wcTypeList = new ArrayList<WcType>();
 		try {
 			Query resultQuery = entityManager.createNamedQuery(WcType.GET_WC_TYPE_LIST_BY_CONTRACT_TYPE);
 			resultQuery.setParameter("contractType", contractType);
-			WcTypeList =  resultQuery.getResultList();
+			wcTypeList =  resultQuery.getResultList();
 		} catch (Exception e) {
 			e.printStackTrace();
 		}
-		return WcTypeList;
+		return wcTypeList;
 	}
 
 	/**
@@ -55,4 +54,7 @@ public class WcTypeDaoImpl implements WcTypeDao {
 		return wcType;
 	}
 
+	public void setEntityManager(EntityManager entityManager) {
+		this.entityManager = entityManager;
+	}
 }

@@ -23,8 +23,7 @@ import com.capspay.service.system.WcTypeService;
 
 @RestController
 public class WcTypeController {
-	private static final Logger logger = LoggerFactory
-			.getLogger(WcTypeController.class);
+	private static final Logger logger = LoggerFactory.getLogger(WcTypeController.class);
 
 	@Autowired
 	private WcTypeService wcTypeService;
