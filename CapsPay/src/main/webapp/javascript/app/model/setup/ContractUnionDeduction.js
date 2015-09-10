@@ -8,7 +8,7 @@ Ext.define('CapsPay.model.setup.ContractUnionDeduction', {
 	extend : 'Ext.data.Model',
 	fields : [
 			{
-				name : 'id',
+				name : 'contractUnionDeductionId',
 				type : 'int'
 			},
 			{

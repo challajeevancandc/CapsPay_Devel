@@ -8,7 +8,7 @@ Ext.define('CapsPay.model.setup.ContractUnion', {
 	extend : 'Ext.data.Model',
 	fields : [
 			{
-				name : 'id',
+				name : 'contractUnionId',
 				type : 'int'
 			},
 			{
@@ -24,11 +24,11 @@ Ext.define('CapsPay.model.setup.ContractUnion', {
 				type : 'int'
 			},
 			{
-				name : 'idContract',
+				name : 'contractId',
 				type : 'int'
 			},
 			{
-				name : 'idUnionLocal',
+				name : 'unionLocalId',
 				type : 'int'
 			},
 			{

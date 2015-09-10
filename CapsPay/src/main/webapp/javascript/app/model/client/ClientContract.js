@@ -8,7 +8,7 @@ Ext.define('CapsPay.model.client.ClientContract', {
 	extend : 'Ext.data.Model',
 	fields : [
 			{
-				name : 'id',
+				name : 'clientContractId',
 				type : 'int'
 			},
 			{
@@ -20,7 +20,7 @@ Ext.define('CapsPay.model.client.ClientContract', {
 				type : 'string'
 			},
 			{
-				name : 'idClient',
+				name : 'clientId',
 				type : 'int'
 			},
 			{
@@ -28,7 +28,7 @@ Ext.define('CapsPay.model.client.ClientContract', {
 				type : 'int'
 			},
 			{
-				name : 'updateDatetime',
+				name : 'updateDateTime',
 				type : 'date',
 				convert : function(v, record) {
 					return Ext.util.Format.date(new Date(

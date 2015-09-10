@@ -8,27 +8,27 @@ Ext.define('CapsPay.model.client.ClientExpenseCostCode', {
 	extend : 'Ext.data.Model',
 	fields : [
 			{
-				name : 'id',
+				name : 'clientExpenseCostCodeId',
 				type : 'int'
 			},
 			{
-				name : 'idContract',
+				name : 'contractId',
 				type : 'int'
 			},
 			{
-				name : 'idUnionContract',
+				name : 'unionContractId',
 				type : 'int'
 			},
 			{
-				name : 'idSchedule',
+				name : 'scheduleId',
 				type : 'int'
 			},
 			{
-				name : 'idScheduleOccupation',
+				name : 'scheduleOccupationId',
 				type : 'int'
 			},
 			{
-				name : 'idUnionJurisdiction',
+				name : 'unionJurisdictionId',
 				type : 'int'
 			},
 			{
@@ -40,7 +40,7 @@ Ext.define('CapsPay.model.client.ClientExpenseCostCode', {
 				type : 'string'
 			},
 			{
-				name : 'occCode',
+				name : 'occupationCode',
 				type : 'string'
 			},
 			{
@@ -108,12 +108,10 @@ Ext.define('CapsPay.model.client.ClientExpenseCostCode', {
 				type : 'int'
 			},
 			{
-				name : 'updateDatetime',
+				name : 'updateDateTime',
 				type : 'date',
 				convert : function(v, record) {
-					return Ext.util.Format.date(new Date(
-							record.data.updateDatetime), Helper
-							.getDefaultDateTimeFormat());
+					return Ext.util.Format.date(new Date(record.data.updateDatetime), Helper.getDefaultDateTimeFormat());
 				}
 			}, {
 				name : 'updateCount',
