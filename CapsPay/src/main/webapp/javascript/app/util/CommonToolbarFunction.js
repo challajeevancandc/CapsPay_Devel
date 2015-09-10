@@ -24,10 +24,24 @@ Ext.define('CapsPay.util.CommonToolbarFunction', {
 	},
 	// Saving/Updating the form
 	onSaveBtnClick : function(btn) {
+		//get the current form
 		this.currentForm = this.lookupReference(this.getView().formReference);
+		//get the current grid
 		this.currentGrid = this.lookupReference(this.getView().gridReference);
+		// get the current form values 
 		var formFieldValues = this.currentForm.getValues();
-		if (formFieldValues.id != null && formFieldValues.id != '') { // update the record
+		// add login user id
+		formFieldValues.updateUser = Helper.getLoginUserId();
+		
+		if(this.currentGrid.modelName != undefined){
+			// create model object
+			var modelObj = Ext.create(this.currentGrid.modelName);
+			// copy all record data to model object
+			Ext.apply(modelObj.data,record);
+			// get unique field name or Primary field name
+			var uniqueFieldName= modelObj.getIdProperty();
+		}
+		if (formFieldValues.uniqueFieldName != null && formFieldValues.uniqueFieldName != '') { // update the record
 			this.saveFormDetails(this.currentGrid, this.currentForm, formFieldValues, true);
 		} else { // new record saving
 			this.saveFormDetails(this.currentGrid, this.currentForm, formFieldValues, false);
