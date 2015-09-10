@@ -6,9 +6,11 @@
 
 Ext.define('CapsPay.model.system.HolidayDefinition', {
 	extend : 'Ext.data.Model',
+	idProperty : 'holidayDefinitionId',
 	fields : [
 			{
 				name : 'holidayDefinitionId',
+				defaultValue : 0,
 				type : 'int'
 			},
 			{
@@ -43,9 +45,7 @@ Ext.define('CapsPay.model.system.HolidayDefinition', {
 				name : 'updateDatetime',
 				type : 'date',
 				convert : function(v, record) {
-					return Ext.util.Format.date(new Date(
-							record.data.updateDatetime), Helper
-							.getDefaultDateTimeFormat());
+					return Ext.util.Format.date(new Date(record.data.updateDatetime), Helper.getDefaultDateTimeFormat());
 				}
 			}
 	]

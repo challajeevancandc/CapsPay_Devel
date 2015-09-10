@@ -25,6 +25,7 @@ import com.capspay.service.system.HolidayDefinitionService;
 @Service(value = "holidayDefinitionService")
 @Transactional
 public class HolidayDefinitionServiceImpl implements HolidayDefinitionService {
+	
 	private static final Logger logger = LoggerFactory.getLogger(HolidayDefinitionServiceImpl.class);
 
 	@Autowired
@@ -52,7 +53,6 @@ public class HolidayDefinitionServiceImpl implements HolidayDefinitionService {
 	 */
 	@Override
 	public HolidayDefinitionDto saveOrUpdateHolidayDefinition(HolidayDefinitionDto holidayDefinitionDto) {
-		//holidayDefinitionDto.setUpdateUser(8264L);
 		HolidayDefinition holidayDefinition = new HolidayDefinition();
 		BeanUtils.copyProperties(holidayDefinitionDto, holidayDefinition);
 		if (holidayDefinition.getHolidayDefinitionId() <= 0) {
@@ -71,8 +71,7 @@ public class HolidayDefinitionServiceImpl implements HolidayDefinitionService {
 	 */
 
 	@Override
-	public List<HolidayDefinitionComboDto> getHolidayDefinitionComboList(
-			String filterParam) {
+	public List<HolidayDefinitionComboDto> getHolidayDefinitionComboList(String filterParam) {
 		List<HolidayDefinition> holidayDefinitionList = holidayDefinitionDao.getHolidayDefinitionComboList(filterParam);
 		logger.info("HolidayDefinitionServiceImpl -> getHolidayDefinitionComboList");
 		List<HolidayDefinitionComboDto> holidayDefinitionComboDtoList = new ArrayList<HolidayDefinitionComboDto>();

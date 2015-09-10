@@ -1,5 +1,6 @@
 package com.capspay.controller.system;
 
+import java.util.ArrayList;
 import java.util.List;
 
 import org.slf4j.Logger;
@@ -24,6 +25,7 @@ import com.capspay.service.system.HolidayDefinitionService;
 
 @RestController
 public class HolidayDefinitionController {
+	
 	private static final Logger logger = LoggerFactory.getLogger(HolidayDefinitionController.class);
 
 	@Autowired
@@ -33,24 +35,27 @@ public class HolidayDefinitionController {
 	@ResponseBody
 	public List<HolidayDefinitionDto> getAllHolidayList() {
 		logger.info("HolidayDefinitionController -> getAllHolidayList");
-		List<HolidayDefinitionDto> holidayDefinitionDtos = holidayDefinitionService.getAllHolidayDetails();
+		List<HolidayDefinitionDto> holidayDefinitionDtos = new ArrayList<HolidayDefinitionDto>();
+		try {
+			holidayDefinitionDtos = holidayDefinitionService.getAllHolidayDetails();
+		} catch (Exception e) {
+			e.printStackTrace();
+		}
 		return holidayDefinitionDtos;
 	}
 
 	// For adding/Updating/Deleting(means just update deleted column) LookUp
 	// table data
-	@RequestMapping(value = "/holidayDefinitionController/addHolidayDefinition", method = RequestMethod.POST)
+	@RequestMapping(value = "/holidayDefinitionController/saveOrUpdateHolidayDefinition", method = RequestMethod.POST)
 	public @ResponseBody
-	HolidayDefinitionDto addHolidayDefinition(
-			@RequestBody HolidayDefinitionDto holidayDefinitionDto) {
+	HolidayDefinitionDto saveOrUpdateHolidayDefinition(@RequestBody HolidayDefinitionDto holidayDefinitionDto) {
+		logger.info("HolidayDefinitionController -> saveOrUpdateHolidayDefinition");
 		try {
-			logger.info("HolidayDefinitionController -> addHolidayDefinition");
 			holidayDefinitionDto = this.holidayDefinitionService.saveOrUpdateHolidayDefinition(holidayDefinitionDto);
-			return holidayDefinitionDto;
 		} catch (Exception e) {
-			return holidayDefinitionDto;
+			e.printStackTrace();
 		}
-
+		return holidayDefinitionDto;
 	}
 	
 	/**
@@ -64,13 +69,16 @@ public class HolidayDefinitionController {
 	public @ResponseBody
 	List<HolidayDefinitionComboDto> getHolidayDefinitionComboList(String filterParam) {
 		logger.info("HolidayDefinitionController -> getHolidayDefinitionComboList");
-		List<HolidayDefinitionComboDto> holidayDefinitionComboDtos = this.holidayDefinitionService
-				.getHolidayDefinitionComboList(filterParam);
+		List<HolidayDefinitionComboDto> holidayDefinitionComboDtos = new ArrayList<HolidayDefinitionComboDto>();
+		try {
+			holidayDefinitionComboDtos = this.holidayDefinitionService.getHolidayDefinitionComboList(filterParam);
+		} catch (Exception e) {
+			e.printStackTrace();
+		}
 		return holidayDefinitionComboDtos;
 	}
 
-	public void setHolidayDefinitionService(
-			HolidayDefinitionService holidayDefinitionService) {
+	public void setHolidayDefinitionService(HolidayDefinitionService holidayDefinitionService) {
 		this.holidayDefinitionService = holidayDefinitionService;
 	}
 
