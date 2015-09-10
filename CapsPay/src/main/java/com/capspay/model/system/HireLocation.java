@@ -23,8 +23,7 @@ import javax.persistence.Table;
 	@NamedQuery(name="HireLocation.getAllHireLocationsDetails" , 
 	                      query="SELECT h FROM HireLocation h WHERE h.deleted = 0"),
   	@NamedQuery(name="HireLocation.getHireLocationComboList" , 
-  	                      query="SELECT h.hireLocationId,h.hireLocationCode,h.hireLocationName"
-  	                      		+ " FROM HireLocation h WHERE h.deleted = 0 ORDER BY h.hireLocationCode,h.hireLocationName")	                      
+  	                      query="SELECT h FROM HireLocation h WHERE h.deleted = 0 ORDER BY h.hireLocationCode,h.hireLocationName")	                      
 })
 
 @Entity
