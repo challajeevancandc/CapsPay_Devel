@@ -23,7 +23,7 @@ Ext.define('CapsPay.view.adminview.system.holidaydefinitions.HolidayDefinitionFo
 	items : [
 	/*hidden field is used to save/update/delete the form*/
 	{
-		fieldLabel : 'Idholiday Def',
+		fieldLabel : 'Holiday Definition Id',
 		maxLength : 15,
 		hidden : true,
 		name : 'holidayDefinitionId'

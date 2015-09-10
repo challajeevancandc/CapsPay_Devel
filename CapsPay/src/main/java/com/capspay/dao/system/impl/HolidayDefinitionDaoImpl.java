@@ -5,6 +5,7 @@ import java.util.List;
 
 import javax.persistence.EntityManager;
 import javax.persistence.PersistenceContext;
+import javax.persistence.Query;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -12,6 +13,7 @@ import org.springframework.stereotype.Repository;
 
 import com.capspay.dao.system.HolidayDefinitionDao;
 import com.capspay.model.system.HolidayDefinition;
+import com.capspay.model.system.Lookup;
 
 /**
  * DB layer for the su_holiday_def
@@ -22,8 +24,7 @@ import com.capspay.model.system.HolidayDefinition;
 @Repository
 public class HolidayDefinitionDaoImpl implements HolidayDefinitionDao {
 
-	private static final Logger logger = LoggerFactory
-			.getLogger(HolidayDefinitionDaoImpl.class);
+	private static final Logger logger = LoggerFactory.getLogger(HolidayDefinitionDaoImpl.class);
 	@PersistenceContext
 	private EntityManager entityManager;
 
@@ -31,7 +32,15 @@ public class HolidayDefinitionDaoImpl implements HolidayDefinitionDao {
 	@SuppressWarnings("unchecked")
 	public List<HolidayDefinition> getAllHolidayDetails() {
 		logger.info("HolidayDefinitionDaoImpl -> getAllHolidayDetails");
-		return (List<HolidayDefinition>) entityManager.createNamedQuery(HolidayDefinition.GET_HOLIDAY_LIST_BY_EOR).getResultList();
+		List<HolidayDefinition> holidayDefinitionList = new ArrayList<HolidayDefinition>();
+		Query resultQuery = null;
+		try {
+			resultQuery = entityManager.createNamedQuery(HolidayDefinition.GET_HOLIDAY_DEFINITION_LIST);
+			holidayDefinitionList =  resultQuery.getResultList();
+		} catch (Exception e) {
+			e.printStackTrace();
+		}
+		return holidayDefinitionList;
 	}
 
 	/**
@@ -53,18 +62,16 @@ public class HolidayDefinitionDaoImpl implements HolidayDefinitionDao {
 	@Override
 	@SuppressWarnings("unchecked")
 	public List<HolidayDefinition> getHolidayDefinitionComboList(String filterParam) {
-		List<HolidayDefinition> holidayArray = new ArrayList<HolidayDefinition>();
 		logger.info("HolidayDefinitionDaoImpl -> getHolidayDefinitionComboList");
-		
+		List<HolidayDefinition> holidayDefinitionComboList = new ArrayList<HolidayDefinition>();
+		Query resultQuery = null;
 		try {
-			
-			return (List<HolidayDefinition>) entityManager.createNamedQuery(HolidayDefinition.GET_HOLIDAY_COMBO_LIST).getResultList();
-			
-		} 
-		catch (Exception e) {
+			resultQuery = entityManager.createNamedQuery(HolidayDefinition.GET_HOLIDAY_DEFINITION_COMBO_LIST);
+			holidayDefinitionComboList =  resultQuery.getResultList();
+		} catch (Exception e) {
 			e.printStackTrace();
 		}
-		return holidayArray;
+		return holidayDefinitionComboList;
 	}
 
 }

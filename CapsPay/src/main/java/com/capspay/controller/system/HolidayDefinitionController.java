@@ -24,8 +24,7 @@ import com.capspay.service.system.HolidayDefinitionService;
 
 @RestController
 public class HolidayDefinitionController {
-	private static final Logger logger = LoggerFactory
-			.getLogger(HolidayDefinitionController.class);
+	private static final Logger logger = LoggerFactory.getLogger(HolidayDefinitionController.class);
 
 	@Autowired
 	private HolidayDefinitionService holidayDefinitionService;
@@ -34,8 +33,7 @@ public class HolidayDefinitionController {
 	@ResponseBody
 	public List<HolidayDefinitionDto> getAllHolidayList() {
 		logger.info("HolidayDefinitionController -> getAllHolidayList");
-		List<HolidayDefinitionDto> holidayDefinitionDtos = holidayDefinitionService
-				.getAllHolidayDetails();
+		List<HolidayDefinitionDto> holidayDefinitionDtos = holidayDefinitionService.getAllHolidayDetails();
 		return holidayDefinitionDtos;
 	}
 
@@ -47,9 +45,7 @@ public class HolidayDefinitionController {
 			@RequestBody HolidayDefinitionDto holidayDefinitionDto) {
 		try {
 			logger.info("HolidayDefinitionController -> addHolidayDefinition");
-			holidayDefinitionDto = this.holidayDefinitionService
-					.saveOrUpdateHolidayDefinition(holidayDefinitionDto);
-			holidayDefinitionDto.setSuccess(true);
+			holidayDefinitionDto = this.holidayDefinitionService.saveOrUpdateHolidayDefinition(holidayDefinitionDto);
 			return holidayDefinitionDto;
 		} catch (Exception e) {
 			return holidayDefinitionDto;

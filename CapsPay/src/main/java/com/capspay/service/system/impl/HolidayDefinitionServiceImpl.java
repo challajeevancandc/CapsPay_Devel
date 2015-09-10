@@ -25,8 +25,7 @@ import com.capspay.service.system.HolidayDefinitionService;
 @Service(value = "holidayDefinitionService")
 @Transactional
 public class HolidayDefinitionServiceImpl implements HolidayDefinitionService {
-	private static final Logger logger = LoggerFactory
-			.getLogger(HolidayDefinitionServiceImpl.class);
+	private static final Logger logger = LoggerFactory.getLogger(HolidayDefinitionServiceImpl.class);
 
 	@Autowired
 	HolidayDefinitionDao holidayDefinitionDao;
@@ -37,8 +36,7 @@ public class HolidayDefinitionServiceImpl implements HolidayDefinitionService {
 	 */
 	@Override
 	public List<HolidayDefinitionDto> getAllHolidayDetails() {
-		List<HolidayDefinition> holidayDefinitionList = holidayDefinitionDao
-				.getAllHolidayDetails();
+		List<HolidayDefinition> holidayDefinitionList = holidayDefinitionDao.getAllHolidayDetails();
 		logger.info("HolidayDefinitionServiceImpl -> getAllHolidayDetails");
 		List<HolidayDefinitionDto> result = new ArrayList<HolidayDefinitionDto>();
 		for (HolidayDefinition holidayDefinition : holidayDefinitionList) {
@@ -65,18 +63,6 @@ public class HolidayDefinitionServiceImpl implements HolidayDefinitionService {
 		BeanUtils.copyProperties(holidayDefinition, holidayDefinitionDto);
 		return holidayDefinitionDto;
 	}
-	/*@Override
-	public HolidayDefinitionDto addHolidayDefinition(
-			HolidayDefinitionDto holidayDefinitionDto) {
-		holidayDefinitionDto.setUpdateUser(8264L);
-		HolidayDefinition holidayDefinition = new HolidayDefinition();
-		BeanUtils.copyProperties(holidayDefinitionDto, holidayDefinition);
-		holidayDefinition = this.holidayDefinitionDao
-				.addHolidayDefinition(holidayDefinition);
-		logger.info("HolidayDefinitionServiceImpl -> addHolidayDefinition");
-		BeanUtils.copyProperties(holidayDefinition, holidayDefinitionDto);
-		return holidayDefinitionDto;
-	}*/
 
 	/**
 	 * to get the all HolidayDefinition combo list
@@ -93,19 +79,15 @@ public class HolidayDefinitionServiceImpl implements HolidayDefinitionService {
 		for (HolidayDefinition holidayDefinition : holidayDefinitionList) {
 			HolidayDefinitionComboDto holidayDefinitionComboDto = new HolidayDefinitionComboDto();
 			holidayDefinitionComboDto.setHolidayDefinitionId(holidayDefinition.getHolidayDefinitionId());
-			holidayDefinitionComboDto
-					.setHolidayCode(holidayDefinition.getHolidayCode());
-			holidayDefinitionComboDto
-					.setHolidayName(holidayDefinition.getHolidayName());
-			holidayDefinitionComboDto
-					.setHolidayOrder(holidayDefinition.getHolidayOrder());
+			holidayDefinitionComboDto.setHolidayCode(holidayDefinition.getHolidayCode());
+			holidayDefinitionComboDto.setHolidayName(holidayDefinition.getHolidayName());
+			holidayDefinitionComboDto.setHolidayOrder(holidayDefinition.getHolidayOrder());
 			holidayDefinitionComboDtoList.add(holidayDefinitionComboDto);
 		}
 		return holidayDefinitionComboDtoList;
 	}
 
-	public void setHolidayDefinitionDao(
-			HolidayDefinitionDao holidayDefinitionDao) {
+	public void setHolidayDefinitionDao(HolidayDefinitionDao holidayDefinitionDao) {
 		this.holidayDefinitionDao = holidayDefinitionDao;
 	}
 
