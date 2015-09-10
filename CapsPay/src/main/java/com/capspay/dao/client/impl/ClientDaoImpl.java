@@ -11,7 +11,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Repository;
 
-import com.capspay.dao.client.ClientsDao;
+import com.capspay.dao.client.ClientDao;
 import com.capspay.model.client.Client;
 
 /**
@@ -21,9 +21,9 @@ import com.capspay.model.client.Client;
  * 
  */
 @Repository
-public class ClientsDaoImpl implements ClientsDao {
+public class ClientDaoImpl implements ClientDao {
 
-	private static final Logger logger = LoggerFactory.getLogger(ClientsDaoImpl.class);
+	private static final Logger logger = LoggerFactory.getLogger(ClientDaoImpl.class);
 
 	@PersistenceContext
 	private EntityManager entityManager;
@@ -33,12 +33,29 @@ public class ClientsDaoImpl implements ClientsDao {
 	 */
 	@Override
 	@SuppressWarnings("unchecked")
-	public List<Client> getClientsComboList(Long eorId) {
+	public List<Client> getClientsComboList(final Long eorId) {
 		logger.info("ClientsDaoIpml -> getClientsComboList");
 		List<Client> clientList = new ArrayList<Client>();
 		try {
 			Query resultQuery = entityManager.createNamedQuery(Client.GET_ALL_CLIENTS_FOR_COMBO);
-			resultQuery.setParameter("eorId", eorId);
+			resultQuery.setMaxResults(100);
+			resultQuery.setParameter("eorId", 1l);
+			clientList =  resultQuery.getResultList();
+		} catch (Exception e) {
+			e.printStackTrace();
+		}
+		return clientList;
+	}
+	
+	@Override
+	@SuppressWarnings("unchecked")
+	public List<Client> getClientList(final Long eorId, final String filterParam, final String sortOrder, final int offset) {
+		logger.info("ClientsDaoIpml -> getClientsComboList");
+		List<Client> clientList = new ArrayList<Client>();
+		try {
+			Query resultQuery = entityManager.createNamedQuery(Client.GET_ALL_CLIENTS_FOR_COMBO);
+			resultQuery.setMaxResults(offset);
+			resultQuery.setParameter("eorId", 1l);
 			clientList =  resultQuery.getResultList();
 		} catch (Exception e) {
 			e.printStackTrace();

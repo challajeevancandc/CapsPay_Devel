@@ -10,8 +10,9 @@ import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.bind.annotation.RestController;
 
-import com.capspay.dto.combo.ClientsComboDto;
-import com.capspay.service.client.ClientsService;
+import com.capspay.dto.combo.ClientComboDto;
+import com.capspay.dto.combo.ClientDto;
+import com.capspay.service.client.ClientService;
 
 /**
  * Rules - OT Rules Controller
@@ -25,7 +26,7 @@ public class ClientsController {
 	private static final Logger logger = LoggerFactory.getLogger(ClientsController.class);
 
 	@Autowired
-	private ClientsService clientsService;
+	private ClientService clientsService;
 
 	/**
 	 * To get the Clients combo list for Clients page (admin's
@@ -37,13 +38,22 @@ public class ClientsController {
 
 	@RequestMapping(value = "/clientsController/getClientsComboList", method = RequestMethod.GET)
 	public @ResponseBody
-	List<ClientsComboDto> getClientsComboList(Long id) {
+	List<ClientComboDto> getClientsComboList(final Long eorId, final String searchParam) {
 		logger.info("ClientsController -> getClientsComboList");
-		List<ClientsComboDto> clientsComboDtos = this.clientsService.getClientsComboList(id);
+		List<ClientComboDto> clientsComboDtos = this.clientsService.getClientComboList(eorId, searchParam);
 		return clientsComboDtos;
 	}
 	
-	public void setClientsService(ClientsService clientsService) {
+	List<ClientDto> getClientsLists(Long eorId, String filterParam, String sortOrder, int offset) {
+		logger.info("ClientsController -> getClientsComboList");
+		if (offset <= 0) {
+			offset = 500;
+		}
+		List<ClientDto> clientDtos = this.clientsService.getClientLists(eorId, filterParam, sortOrder, offset);
+		return clientDtos;
+	}
+	
+	public void setClientsService(ClientService clientsService) {
 		this.clientsService = clientsService;
 	}
 	

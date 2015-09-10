@@ -4,6 +4,7 @@ import java.util.List;
 
 import com.capspay.model.client.Client;
 
-public interface ClientsDao {
+public interface ClientDao {
 	List<Client> getClientsComboList(Long eorId);
+	List<Client> getClientList(Long eorId, String filterParam, String sortOrder, int offset);
 }
