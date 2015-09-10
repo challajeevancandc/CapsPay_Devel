@@ -48,7 +48,7 @@ public class HolidayDefinitionController {
 		try {
 			logger.info("HolidayDefinitionController -> addHolidayDefinition");
 			holidayDefinitionDto = this.holidayDefinitionService
-					.addHolidayDefinition(holidayDefinitionDto);
+					.saveOrUpdateHolidayDefinition(holidayDefinitionDto);
 			holidayDefinitionDto.setSuccess(true);
 			return holidayDefinitionDto;
 		} catch (Exception e) {

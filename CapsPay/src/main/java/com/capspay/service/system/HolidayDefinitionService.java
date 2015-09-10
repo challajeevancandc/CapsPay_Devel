@@ -9,8 +9,7 @@ public interface HolidayDefinitionService {
 
 	List<HolidayDefinitionDto> getAllHolidayDetails();
 
-	HolidayDefinitionDto addHolidayDefinition(
-			HolidayDefinitionDto holidayDefinitionDto);
+	HolidayDefinitionDto saveOrUpdateHolidayDefinition(HolidayDefinitionDto holidayDefinitionDto);
 	
 	List<HolidayDefinitionComboDto> getHolidayDefinitionComboList(String filterParam);
 }

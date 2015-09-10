@@ -37,33 +37,13 @@ public class HolidayDefinitionDaoImpl implements HolidayDefinitionDao {
 	/**
 	 * saving or update holiday definition data to database .
 	 */
+	
 	@Override
-	public HolidayDefinition addHolidayDefinition(
-			HolidayDefinition holidayDefinition) {
-		logger.info("HolidayDefinitionDaoImpl -> addHolidayDefinition");
-
-		/*Serializable idHolidayDefinition = null;
-		Session session = this.sessionFactory.getCurrentSession();
-		try {
-			// To update/delete holiday definition if holiday definition id is
-			// already exist
-			if (holidayDefinition.getId() != null) {
-				logger.info("HolidayDefinitionDaoImpl -> update HolidayDefinition");
-				session.update(holidayDefinition);
-				idHolidayDefinition = holidayDefinition.getId();
-			} else { // save holiday definition in case of new or copy
-				logger.info("HolidayDefinitionDaoImpl -> save HolidayDefinition");
-				idHolidayDefinition = session.save(holidayDefinition);
-			}
-		} catch (Exception e) {
-			e.printStackTrace();
-		}
-		Object obj = session.get(HolidayDefinition.class, idHolidayDefinition);
-		HolidayDefinition holidayDefinitionObj = (HolidayDefinition) obj;
-		return holidayDefinitionObj;*/
-		return null;
+	public HolidayDefinition saveOrUpdateHolidayDefinition(HolidayDefinition holidayDefinition) {
+		holidayDefinition = entityManager.merge(holidayDefinition);
+		return holidayDefinition;
 	}
-
+	
 	/**
 	 * to get the all HolidayDefinition combo list
 	 * 
@@ -75,25 +55,13 @@ public class HolidayDefinitionDaoImpl implements HolidayDefinitionDao {
 	public List<HolidayDefinition> getHolidayDefinitionComboList(String filterParam) {
 		List<HolidayDefinition> holidayArray = new ArrayList<HolidayDefinition>();
 		logger.info("HolidayDefinitionDaoImpl -> getHolidayDefinitionComboList");
+		
 		try {
+			
 			return (List<HolidayDefinition>) entityManager.createNamedQuery(HolidayDefinition.GET_HOLIDAY_COMBO_LIST).getResultList();
-			/*List<Object[]> holidayList = this.sessionFactory
-					.getCurrentSession()
-					.createCriteria(HolidayDefinition.class)
-					.setProjection(
-							Projections.projectionList()
-									.add(Projections.property("id"))
-									.add(Projections.property("holidayCode"))
-									.add(Projections.property("holidayName"))
-									.add(Projections.property("holidayOrder")))
-					.add(Restrictions.ne("deleted", 1))
-					.addOrder(Order.asc("holidayOrder")).list();
-			Iterator<Object[]> it = holidayList.iterator();
-			while (it.hasNext()) {
-				Object[] holidayObj = (Object[]) it.next();
-				holidayArray.add(holidayObj);
-			}*/
-		} catch (Exception e) {
+			
+		} 
+		catch (Exception e) {
 			e.printStackTrace();
 		}
 		return holidayArray;
