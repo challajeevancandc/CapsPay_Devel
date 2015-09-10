@@ -32,6 +32,7 @@ Ext.define('CapsPay.util.Helper', {
 		defaultCountry : 'USA',
 		defaultPageSize : 20,
 		appLogo : '../CapsPay/resources/images/logo.png',
+		loginUserId : 8264,
 		//for external client settings
 		isClientUser : false,
 		isMasterAdmin : false,
