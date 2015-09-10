@@ -45,7 +45,6 @@ public class WcTypeController {
 		try {
 			logger.info("WcTypeController -> saveOrUpdateWcType");
 			wcTypeDto = this.wcTypeService.saveOrUpdateWcType(wcTypeDto);
-			wcTypeDto.getSuccess();
 			return wcTypeDto;
 		} catch (Exception e) {
 			e.printStackTrace();
