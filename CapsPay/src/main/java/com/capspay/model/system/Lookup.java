@@ -15,16 +15,16 @@ import javax.persistence.Table;
 /**
  * model for System Lookup Table
  * 
- * @author apuppala
+ * @author svangara
  * 
  */
 
 
 @NamedQueries({
-	@NamedQuery(name="Lookup.getLookupListByEor" , 
-	                      query="SELECT l FROM Lookup l WHERE l.deleted = 0"),
+	@NamedQuery(name="Lookup.getLookupList" , 
+	                      query="SELECT l FROM Lookup l WHERE l.deleted = 0 "),
   	@NamedQuery(name="Lookup.getLookupComboList" , 
-  	                      query="SELECT l FROM Lookup l WHERE l.deleted = 0 ORDER BY l.lookupName")	                      
+  	                      query="SELECT l FROM Lookup l WHERE l.deleted = 0 AND l.lookupName = :lookupName ORDER BY l.lookupName, l.value ")	                      
 })
 
 @Entity
@@ -32,8 +32,8 @@ import javax.persistence.Table;
 public class Lookup implements Serializable {
 	private static final long serialVersionUID = -6858006300379165373L;
 	
-	public static final String GET_LOOK_UP_LIST_BY_EOR = "Lookup.getLookupListByEor";
-	public static final String GET_LOOK_UP_COMBO_LIST_BY_EOR = "Lookup.getLookupComboList";
+	public static final String GET_LOOK_UP_LIST = "Lookup.getLookupList";
+	public static final String GET_LOOK_UP_COMBO_LIST_BY_LOOKUPNAME = "Lookup.getLookupComboList";
 
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -63,7 +63,6 @@ public class Lookup implements Serializable {
 
 	@Column(name = "update_user")
 	private Long updateUser;
-
 
 	public Long getLookupId() {
 		return lookupId;
