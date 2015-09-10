@@ -24,7 +24,7 @@ import javax.persistence.Table;
 	@NamedQuery(name="Lookup.getLookupListByEor" , 
 	                      query="SELECT l FROM Lookup l WHERE l.deleted = 0"),
   	@NamedQuery(name="Lookup.getLookupComboList" , 
-  	                      query="SELECT l.lookupId,l.lookupName,l.value,l.description FROM Lookup l WHERE l.deleted = 0 ORDER BY l.lookupName")	                      
+  	                      query="SELECT l FROM Lookup l WHERE l.deleted = 0 ORDER BY l.lookupName")	                      
 })
 
 @Entity
