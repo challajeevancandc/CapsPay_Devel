@@ -24,8 +24,7 @@ import com.capspay.service.system.WcTypeService;
 @Service(value = "wcTypeService")
 @Transactional
 public class WcTypeServiceImpl implements WcTypeService {
-	private static final Logger logger = LoggerFactory
-			.getLogger(WcTypeServiceImpl.class);
+	private static final Logger logger = LoggerFactory.getLogger(WcTypeServiceImpl.class);
 
 	@Autowired
 	WcTypeDao wcTypeDao;
