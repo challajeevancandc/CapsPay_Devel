@@ -34,7 +34,7 @@ Ext.define('CapsPay.view.adminview.system.hirelocation.HireLocation', {
 			xtype : 'rownumberer',
 			minWidth : 40
 		}, {
-			text : 'IdUnionJurisdiction',
+			text : 'Hire Location Id',
 			dataIndex : 'hireLocationId',
 			minWidth : 200,
 			flex : 1,

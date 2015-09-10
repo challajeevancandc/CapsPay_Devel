@@ -27,8 +27,8 @@ import com.capspay.service.system.HireLocationService;
 @Service(value = "hireLocationService")
 @Transactional
 public class HireLocationServiceImpl implements HireLocationService {
-	private static final Logger logger = LoggerFactory
-			.getLogger(HireLocationServiceImpl.class);
+	
+	private static final Logger logger = LoggerFactory.getLogger(HireLocationServiceImpl.class);
 
 	@Autowired
 	HireLocationDao hireLocationDao;
@@ -39,8 +39,7 @@ public class HireLocationServiceImpl implements HireLocationService {
 	 */
 	@Override
 	public List<HireLocationDto> getAllHireLocationsDetails() {
-		List<HireLocation> hireLocationList = hireLocationDao
-				.getAllHireLocationsDetails();
+		List<HireLocation> hireLocationList = hireLocationDao.getAllHireLocationsDetails();
 		logger.info("HireLocationServiceImpl -> getAllHireLocationsDetails");
 		List<HireLocationDto> result = new ArrayList<HireLocationDto>();
 		for (HireLocation hireLocation : hireLocationList) {
@@ -55,14 +54,14 @@ public class HireLocationServiceImpl implements HireLocationService {
 	 * adding/updating hirelocation values to database.
 	 */
 	@Override
-	public HireLocationDto saveOrUpdateHireLocation(
-			HireLocationDto hireLocationDto) {
-		hireLocationDto.setUpdateUser(8264L);
+	public HireLocationDto saveOrUpdateHireLocation(HireLocationDto hireLocationDto) {
 		HireLocation hireLocation = new HireLocation();
 		BeanUtils.copyProperties(hireLocationDto, hireLocation);
+		if(hireLocation.getHireLocationId() <= 0){
+			hireLocation.setHireLocationId(null);
+		}
+		hireLocation = this.hireLocationDao.saveOrUpdateHireLocation(hireLocation);
 		logger.info("HireLocationServiceImpl -> saveOrUpdateHireLocation");
-		hireLocation = this.hireLocationDao
-				.saveOrUpdateHireLocation(hireLocation);
 		BeanUtils.copyProperties(hireLocation, hireLocationDto);
 		return hireLocationDto;
 
@@ -70,8 +69,7 @@ public class HireLocationServiceImpl implements HireLocationService {
 	
 	@Override
 	public List<HireLocationComboDto> getHireLocationComboList(String filterParam) {
-		List<HireLocation> hireLocationList = hireLocationDao
-				.getHireLocationComboList(filterParam);
+		List<HireLocation> hireLocationList = hireLocationDao.getHireLocationComboList(filterParam);
 		logger.info("HireLocationServiceImpl -> getHireLocationComboList");
 		List<HireLocationComboDto> hireLocationComboDtoList = new ArrayList<HireLocationComboDto>();
 		for (HireLocation hireLocation : hireLocationList) {

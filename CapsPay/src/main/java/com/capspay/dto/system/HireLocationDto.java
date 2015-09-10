@@ -5,20 +5,21 @@ import java.util.Date;
 
 public class HireLocationDto implements Serializable {
 
-	/**
-	 * 
-	 */
 	private static final long serialVersionUID = 4981108265663493036L;
-	// private static final long serialVersionUID = -4504815065398877188L;
 
 	private Long hireLocationId;
+	
 	private String hireLocationCode;
+	
 	private String hireLocationName;
+	
 	private Integer deleted;
+	
 	private Integer updateCount;
+	
 	private Date updateDatetime;
+	
 	private Long updateUser;
-	private Boolean success = false;
 
 	public Long getHireLocationId() {
 		return hireLocationId;
@@ -26,14 +27,6 @@ public class HireLocationDto implements Serializable {
 
 	public void setHireLocationId(Long hireLocationId) {
 		this.hireLocationId = hireLocationId;
-	}
-
-	public Boolean getSuccess() {
-		return success;
-	}
-
-	public void setSuccess(Boolean success) {
-		this.success = success;
 	}
 
 	public String getHireLocationCode() {

@@ -1,5 +1,6 @@
 package com.capspay.controller.system;
 
+import java.util.ArrayList;
 import java.util.List;
 
 import org.slf4j.Logger;
@@ -25,8 +26,8 @@ import com.capspay.service.system.HireLocationService;
 
 @RestController
 public class HireLocationController {
-	private static final Logger logger = LoggerFactory
-			.getLogger(HireLocationController.class);
+	
+	private static final Logger logger = LoggerFactory.getLogger(HireLocationController.class);
 
 	@Autowired
 	private HireLocationService hireLocationService;
@@ -34,45 +35,50 @@ public class HireLocationController {
 	@RequestMapping(value = "/hireLocationController/getHireLocationsList", method = RequestMethod.GET)
 	@ResponseBody
 	public List<HireLocationDto> getHireLocationsList() {
+		List<HireLocationDto> hireLocationDtos = new ArrayList<HireLocationDto>();
 		logger.info("HireLocationController -> getAllHireLocationsDetails");
-		List<HireLocationDto> hireLocationDtos = hireLocationService
-				.getAllHireLocationsDetails();
+		try {
+			hireLocationDtos = hireLocationService.getAllHireLocationsDetails();
+		} catch (Exception e) {
+			e.printStackTrace();
+		}
 		return hireLocationDtos;
 	}
 
 	// For adding/Updating/Deleting(means just update deleted column) LookUp
 	// table data
+	/**
+	 * adding/Updating/Deleting(means just update deleted column) LookUp
+	 * @param hireLocationDto
+	 * @return
+	 */
 	@RequestMapping(value = "/hireLocationController/saveOrUpdateHireLocation", method = RequestMethod.POST)
 	public @ResponseBody
-	HireLocationDto saveOrUpdateHireLocation(
-			@RequestBody HireLocationDto hireLocationDto) {
+	HireLocationDto saveOrUpdateHireLocation(@RequestBody HireLocationDto hireLocationDto) {
+		logger.info("HireLocationController -> saveOrUpdateHireLocation");
 		try {
-			logger.info("HireLocationController -> saveOrUpdateHireLocation");
-			hireLocationDto = this.hireLocationService
-					.saveOrUpdateHireLocation(hireLocationDto);
-			hireLocationDto.setSuccess(true);
-			return hireLocationDto;
+			hireLocationDto = this.hireLocationService.saveOrUpdateHireLocation(hireLocationDto);
 		} catch (Exception e) {
-			return hireLocationDto;
+			e.printStackTrace();
 		}
+		return hireLocationDto;
 	}
 
 	/**
 	 * this return all hire Location combo list
 	 * 
 	 * @author kshahu
-	 * @return
 	 */
 
 	@RequestMapping(value = "/hireLocationController/getHireLocationComboList", method = RequestMethod.GET)
 	public @ResponseBody
 	List<HireLocationComboDto> getHireLocationComboList(String filterParam) {
-		List<HireLocationComboDto> hireLocationComboDtoList = null;
+		List<HireLocationComboDto> hireLocationComboDtoList = new ArrayList<HireLocationComboDto>();
+		logger.info("HireLocationController -> getHireLocationComboList");
 		try {
-			logger.info("HireLocationController -> getHireLocationComboList");
-			hireLocationComboDtoList = this.hireLocationService
-					.getHireLocationComboList(filterParam);
+			hireLocationComboDtoList = this.hireLocationService.getHireLocationComboList(filterParam);
 		} catch (Exception e) {
+			e.printStackTrace();
 		}
 
 		return hireLocationComboDtoList;
