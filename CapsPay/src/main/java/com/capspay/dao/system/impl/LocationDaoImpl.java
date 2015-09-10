@@ -38,8 +38,7 @@ public class LocationDaoImpl implements LocationDao {
 	 */
 	@Override
 	public Location saveOrUpdateLocation(Location location) {
-		entityManager.persist(location);
-		entityManager.flush();
+		location = entityManager.merge(location);
 		return location;
 	}
 
