@@ -21,18 +21,25 @@ Ext.define('CapsPay.view.adminview.system.wcmapping.WcMappingForm', {
 		anchor : '100%'
 	},
 	items : [ {
-		fieldLabel : 'idaxWorkCompMapping',
+		fieldLabel : 'WcMapping Id',
 		maxLength : 15,
 		hidden : true,
-		name : 'idaxWorkCompMapping'
-	}, {
+		name : 'workersCompenastionMappingId'
+	}, 
+	{
+		fieldLabel : 'UpdateCount',
+		hidden : true,
+		value : 0,
+		name : 'updateCount'
+	},
+	{
 		xtype : 'combo',
 		selectOnFocus : true,
 		fieldLabel : 'State',
 		bind : {
 			store : '{stateList}'
 		},
-		valueField : 'id',
+		valueField : 'state',
 		displayField : 'state',
 		queryMode : 'local',
 		maxWidth : 250,
@@ -42,7 +49,7 @@ Ext.define('CapsPay.view.adminview.system.wcmapping.WcMappingForm', {
 		fieldLabel : 'Am Wcomp Code',
 		maxWidth : 250,
 		maxLength : 15,
-		name : 'amWcompCode'
+		name : 'workersCompensationCode'
 	}, {
 		xtype : 'container',
 		layout : 'hbox',

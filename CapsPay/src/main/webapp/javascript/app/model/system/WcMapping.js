@@ -14,7 +14,7 @@ Ext.define('CapsPay.model.system.WcMapping', {
 				type : 'int'
 			},
 			{
-				name : 'workersCompensationDefinitionId',
+				name : 'workersCompensationId',
 				type : 'int'
 			},
 			{
