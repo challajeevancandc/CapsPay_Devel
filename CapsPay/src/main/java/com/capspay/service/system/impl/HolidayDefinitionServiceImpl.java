@@ -53,6 +53,19 @@ public class HolidayDefinitionServiceImpl implements HolidayDefinitionService {
 	 * adding Holiday Definition values to database.
 	 */
 	@Override
+	public HolidayDefinitionDto saveOrUpdateHolidayDefinition(HolidayDefinitionDto holidayDefinitionDto) {
+		//holidayDefinitionDto.setUpdateUser(8264L);
+		HolidayDefinition holidayDefinition = new HolidayDefinition();
+		BeanUtils.copyProperties(holidayDefinitionDto, holidayDefinition);
+		if (holidayDefinition.getHolidayDefinitionId() <= 0) {
+			holidayDefinition.setHolidayDefinitionId(null);
+		}
+		holidayDefinition = this.holidayDefinitionDao.saveOrUpdateHolidayDefinition(holidayDefinition);
+		logger.info("LocationServiceImpl -> saveOrUpdateLocation");
+		BeanUtils.copyProperties(holidayDefinition, holidayDefinitionDto);
+		return holidayDefinitionDto;
+	}
+	/*@Override
 	public HolidayDefinitionDto addHolidayDefinition(
 			HolidayDefinitionDto holidayDefinitionDto) {
 		holidayDefinitionDto.setUpdateUser(8264L);
@@ -63,7 +76,7 @@ public class HolidayDefinitionServiceImpl implements HolidayDefinitionService {
 		logger.info("HolidayDefinitionServiceImpl -> addHolidayDefinition");
 		BeanUtils.copyProperties(holidayDefinition, holidayDefinitionDto);
 		return holidayDefinitionDto;
-	}
+	}*/
 
 	/**
 	 * to get the all HolidayDefinition combo list
