@@ -19,7 +19,7 @@ import javax.persistence.Table;
  * 
  */
 @NamedQueries({
-	@NamedQuery(name="WcType.getAllWcTypeList" , 
+	@NamedQuery(name="WcType.getAllWcTypeListByContractType" , 
 	                      query="SELECT w FROM WcType w WHERE w.deleted = 0 and w.contractType =:contractType ")                      
 })
 
@@ -30,12 +30,12 @@ public class WcType implements Serializable {
 
 	private static final long serialVersionUID = 882937399422258558L;
 	
-	public static final String GET_WC_TYPE_LIST = "WcType.getAllWcTypeList";
+	public static final String GET_WC_TYPE_LIST_BY_CONTRACT_TYPE = "WcType.getAllWcTypeListByContractType";
 
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
 	@Column(name = "idax_work_comp_def")
-	private Long workersCompensationDefinitionId;
+	private Long workersCompensationId;
 
 	@Column(name = "work_comp_type")
 	private String workersCompensationType;
@@ -67,13 +67,16 @@ public class WcType implements Serializable {
 		this.description = description;
 	}
 
-	public Long getWorkersCompensationDefinitionId() {
-		return workersCompensationDefinitionId;
+	public Long getWorkersCompensationId() {
+		return workersCompensationId;
 	}
 
-	public void setWorkersCompensationDefinitionId(
-			Long workersCompensationDefinitionId) {
-		this.workersCompensationDefinitionId = workersCompensationDefinitionId;
+	public void setWorkersCompensationId(Long workersCompensationId) {
+		if (workersCompensationId == null) {
+			this.workersCompensationId = 0L;
+		} else {
+			this.workersCompensationId = workersCompensationId;
+		}	
 	}
 
 	public String getWorkersCompensationType() {

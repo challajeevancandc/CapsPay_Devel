@@ -29,19 +29,16 @@ Ext.define('CapsPay.view.adminview.system.wctypes.WcTypeController', {
 
 	// overriding save functionality
 	onSaveBtnClick : function(btn) {
-		this.currentForm = this.lookupReference(this.getView().formReference);
+		this.currentForm = this.lookupReference('wcTypeForm');
+		this.currentGrid = this.lookupReference('wcTypeGrid');
+		debugger;
 		var formFieldValues = this.currentForm.getValues();
-		formFieldValues.contractType = this.lookupReference(
-				'wcTypeContractType').getValue();
+		formFieldValues.contractType = this.lookupReference('wcTypeContractType').getValue();
 		// Mixin - function to save the form
 		if (formFieldValues.workersCompensationId != null && formFieldValues.workersCompensationId != '') { // update the record
-			this.saveFormDetails(this
-					.lookupReference(this.getView().gridReference),
-					this.currentForm, formFieldValues, true);
+			this.saveFormDetails(this.currentGrid, this.currentForm, formFieldValues, true);
 		} else { // new record saving
-			this.saveFormDetails(this
-					.lookupReference(this.getView().gridReference),
-					this.currentForm, formFieldValues, false);
+			this.saveFormDetails(this.currentGrid, this.currentForm, formFieldValues, false);
 		}
 	},
 	

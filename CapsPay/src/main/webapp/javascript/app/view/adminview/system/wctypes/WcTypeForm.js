@@ -38,11 +38,13 @@ Ext.define('CapsPay.view.adminview.system.wctypes.WcTypeForm', {
 		fieldLabel : 'Work Comp Type',
 		maxWidth : 350,
 		maxLength : 20,
-		name : 'workersCompensationDefinitionId'
+		allowBlank : false,
+		name : 'workersCompensationType'
 	}, {
 		xtype : 'customtextarea',
 		fieldLabel : 'Description',
 		maxWidth : 700,
+		allowBlank : false,
 		name : 'description'
 	}, {
 		xtype : 'container',
