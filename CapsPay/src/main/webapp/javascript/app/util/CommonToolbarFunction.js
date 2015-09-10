@@ -30,14 +30,13 @@ Ext.define('CapsPay.util.CommonToolbarFunction', {
 		this.currentGrid = this.lookupReference(this.getView().gridReference);
 		// get the current form values 
 		var formFieldValues = this.currentForm.getValues();
-		
 		var uniqueFieldName = '';
 		var uniqueFieldValue = '';
 		if(this.currentGrid.modelName != undefined){
 			// create model object
 			var modelObj = Ext.create(this.currentGrid.modelName);
 			// copy all record data to model object
-			Ext.apply(modelObj.data,record);
+			Ext.apply(modelObj.data,formFieldValues);
 			// get unique field name or Primary field name
 			uniqueFieldName = modelObj.getIdProperty();
 			uniqueFieldValue = modelObj.get(uniqueFieldName);
