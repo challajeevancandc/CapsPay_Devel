@@ -46,6 +46,7 @@ Ext.define('CapsPay.view.adminview.system.wctypes.WcType', {
 			queryMode : 'local',
 			fieldLabel : 'Contract Type',
 			cls : 'tbLblCls',
+			maxWidth : 300,
 			forceSelection : true,
 			allowBlank : false,
 			labelSeparator : '',
@@ -61,7 +62,7 @@ Ext.define('CapsPay.view.adminview.system.wctypes.WcType', {
 		columns : [ {
 			xtype : 'rownumberer'
 		}, {
-			text : 'Idax Work Comp Def',
+			text : 'workers Compensation Id',
 			dataIndex : 'workersCompensationId',
 			minWidth : 150,
 			flex : 1,
@@ -80,7 +81,7 @@ Ext.define('CapsPay.view.adminview.system.wctypes.WcType', {
 			hidden : true
 		}, {
 			text : 'Work Comp Type',
-			dataIndex : 'workersCompensationDefinitionId',
+			dataIndex : 'workersCompensationType',
 			flex : 1,
 			minWidth : 260,
 			allowBlank : false

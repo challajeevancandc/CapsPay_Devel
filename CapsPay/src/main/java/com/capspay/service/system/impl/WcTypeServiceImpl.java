@@ -53,9 +53,12 @@ public class WcTypeServiceImpl implements WcTypeService {
 
 	@Override
 	public WcTypeDto saveOrUpdateWcType(WcTypeDto wcTypeDto) {
-		wcTypeDto.setUpdateUser(7003L);
+//		wcTypeDto.setUpdateUser(7003L);
 		WcType wcType = new WcType();
 		BeanUtils.copyProperties(wcTypeDto, wcType);
+		if (wcType.getWorkersCompensationId() <= 0) {
+			wcType.setWorkersCompensationId(null);
+		}
 		wcType = this.wcTypeDao.saveOrUpdateWcType(wcType);
 		logger.info("WcTypeServiceImpl -> saveOrUpdateWcType");
 		BeanUtils.copyProperties(wcType, wcTypeDto);
