@@ -15,7 +15,7 @@ public class WcTypeDto implements Serializable {
 	private Integer updateCount;
 	private Date updateDatetime;
 	private Long updateUser;
-	private Boolean success = true;
+//	private Boolean success = true;
 
 	public Long getWorkersCompensationId() {
 		return workersCompensationId;
@@ -31,14 +31,6 @@ public class WcTypeDto implements Serializable {
 
 	public void setWorkersCompensationType(String workersCompensationType) {
 		this.workersCompensationType = workersCompensationType;
-	}
-
-	public Boolean getSuccess() {
-		return success;
-	}
-
-	public void setSuccess(Boolean success) {
-		this.success = success;
 	}
 
 	public String getDescription() {
