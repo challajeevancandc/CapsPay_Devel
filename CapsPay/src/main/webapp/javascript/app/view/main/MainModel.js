@@ -100,7 +100,7 @@ Ext.define('CapsPay.view.main.MainModel', {
 				type : 'ajax',
 				url : 'lookupController/getContractTypeList',
 				extraParams : {
-					filterByParam : 'CONTRACT-TYPE'
+					lookupName : 'CONTRACT-TYPE'
 				},
 				reader : {
 					type : 'json',

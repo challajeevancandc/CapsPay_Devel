@@ -10,5 +10,5 @@ public interface LookupDao {
 
 	Lookup addLookupForm(Lookup lookup);
 
-	List<Lookup> getLookupComboList(String filterParam);
+	List<Lookup> getLookupComboList(String lookupName);
 }

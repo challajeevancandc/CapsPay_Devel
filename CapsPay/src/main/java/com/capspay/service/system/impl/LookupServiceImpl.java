@@ -19,14 +19,13 @@ import com.capspay.service.system.LookupService;
 /**
  * This service class performs CRUD operation for the SU_LOOKUP table
  * 
- * @author bpatil
+ * @author svangara
  * 
  */
 @Service(value = "lookupService")
 @Transactional
 public class LookupServiceImpl implements LookupService {
-	private static final Logger logger = LoggerFactory
-			.getLogger(LookupServiceImpl.class);
+	private static final Logger logger = LoggerFactory.getLogger(LookupServiceImpl.class);
 
 	@Autowired
 	LookupDao lookupDao;
@@ -55,6 +54,9 @@ public class LookupServiceImpl implements LookupService {
 		lookupDto.setUpdateUser(8264L);
 		Lookup lookup = new Lookup();
 		BeanUtils.copyProperties(lookupDto, lookup);
+		if (lookup.getLookupId() <= 0) {
+			lookup.setLookupId(null);
+		}
 		lookup = this.lookupDao.addLookupForm(lookup);
 		logger.info("LookupServiceImpl -> saveOrUpdateLookupTable");
 		BeanUtils.copyProperties(lookup, lookupDto);
@@ -62,9 +64,9 @@ public class LookupServiceImpl implements LookupService {
 	}
 
 	@Override
-	public List<LookupComboDto> getLookupComboList(String filterParam) {
+	public List<LookupComboDto> getLookupComboList(String lookupName) {
 
-		List<Lookup> lookupList = lookupDao.getLookupComboList(filterParam);
+		List<Lookup> lookupList = lookupDao.getLookupComboList(lookupName);
 		logger.info("LookupServiceImpl -> getLookupComboList");
 		List<LookupComboDto> lookupComboDtoList = new ArrayList<LookupComboDto>();
 		for (Lookup lookup : lookupList) {
