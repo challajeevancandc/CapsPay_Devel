@@ -13,7 +13,6 @@ import org.springframework.stereotype.Repository;
 
 import com.capspay.dao.system.HolidayDefinitionDao;
 import com.capspay.model.system.HolidayDefinition;
-import com.capspay.model.system.Lookup;
 
 /**
  * DB layer for the su_holiday_def
@@ -25,6 +24,7 @@ import com.capspay.model.system.Lookup;
 public class HolidayDefinitionDaoImpl implements HolidayDefinitionDao {
 
 	private static final Logger logger = LoggerFactory.getLogger(HolidayDefinitionDaoImpl.class);
+	
 	@PersistenceContext
 	private EntityManager entityManager;
 
@@ -49,7 +49,12 @@ public class HolidayDefinitionDaoImpl implements HolidayDefinitionDao {
 	
 	@Override
 	public HolidayDefinition saveOrUpdateHolidayDefinition(HolidayDefinition holidayDefinition) {
-		holidayDefinition = entityManager.merge(holidayDefinition);
+		logger.info("HolidayDefinitionDaoImpl -> saveOrUpdateHolidayDefinition");
+		try {
+			holidayDefinition = entityManager.merge(holidayDefinition);
+		} catch (Exception e) {
+			e.printStackTrace();
+		}
 		return holidayDefinition;
 	}
 	

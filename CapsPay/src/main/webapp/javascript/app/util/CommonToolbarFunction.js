@@ -24,6 +24,7 @@ Ext.define('CapsPay.util.CommonToolbarFunction', {
 	},
 	// Saving/Updating the form
 	onSaveBtnClick : function(btn) {
+		debugger;
 		//get the current form
 		this.currentForm = this.lookupReference(this.getView().formReference);
 		//get the current grid

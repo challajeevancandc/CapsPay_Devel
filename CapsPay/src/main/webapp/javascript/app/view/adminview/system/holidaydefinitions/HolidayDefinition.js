@@ -38,10 +38,9 @@ Ext.define('CapsPay.view.adminview.system.holidaydefinitions.HolidayDefinition',
 					reference : 'holidayDefinitionGrid',
 					//titleText : 'Holiday Definition',
 					columns : [ {
-						xtype : 'rownumberer',
-						width : 40
+						xtype : 'rownumberer'
 					}, {
-						text : 'Idholiday Def',
+						text : 'Holiday Definition Id',
 						dataIndex : 'holidayDefinitionId',
 						minWidth : 100,
 						flex : 1,
@@ -78,14 +77,15 @@ Ext.define('CapsPay.view.adminview.system.holidaydefinitions.HolidayDefinition',
 						store : '{systemHolidayDefinition}'
 					},
 					flex : 1,
-					split : true,
+					split : true
+					/*,
 					listeners : {
 						itemclick : 'onHolidayDefinitionSelect'
-					}
+					}*/
 				},
 				{
 					xtype : 'system-holidaydefinitionform',
-					url : 'holidayDefinitionController/addHolidayDefinition',
+					url : 'holidayDefinitionController/saveOrUpdateHolidayDefinition',
 					region : 'south',
 					flex : 1,
 					split : true,

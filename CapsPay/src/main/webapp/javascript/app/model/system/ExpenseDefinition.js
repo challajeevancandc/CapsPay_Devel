@@ -10,6 +10,7 @@ Ext.define('CapsPay.model.system.ExpenseDefinition', {
 	fields : [
 			{
 				name : 'expenseDefinitionId',
+				defaultValue : 0,
 				type : 'int'
 			},
 			{
