@@ -11,11 +11,12 @@ Ext.define('CapsPay.view.adminview.system.holidaydefinitions.HolidayDefinitionCo
 	// Saving/Updating the form
 	onSaveBtnClick : function(btn) {
 		this.currentForm = this.lookupReference('holidayDefinitionForm');
+		this.currentGrid = this.lookupReference('holidayDefinitionGrid');
 		var formFieldValues = this.currentForm.getValues();
 		if (formFieldValues.holidayDefinitionId != null && formFieldValues.holidayDefinitionId != '') { // update the record
-			this.saveFormDetails(this.lookupReference('holidayDefinitionGrid'),this.currentForm, formFieldValues, true);
+			this.saveFormDetails(this.currentGrid, this.currentForm, formFieldValues, true);
 		} else { // new record saving
-			this.saveFormDetails(this.lookupReference('holidayDefinitionGrid'), this.currentForm, formFieldValues, false);
+			this.saveFormDetails(this.currentGrid, this.currentForm, formFieldValues, false);
 		}
 	}
 });
