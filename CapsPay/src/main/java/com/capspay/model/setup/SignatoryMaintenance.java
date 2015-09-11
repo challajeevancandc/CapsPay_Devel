@@ -98,7 +98,12 @@ public class SignatoryMaintenance implements Serializable {
 	}
 
 	public void setSignatoryId(Long signatoryId) {
-		this.signatoryId = signatoryId;
+		if(signatoryId == null){
+			this.signatoryId=0L;
+		}else{
+			this.signatoryId = signatoryId;
+		}
+		
 	}
 
 	public Long getEorId() {

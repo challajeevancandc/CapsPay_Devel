@@ -83,7 +83,6 @@ Ext.define('CapsPay.view.adminview.setup.signatorymaintenance.SignatoryMaintenan
 			reference : 'txtState',
 			name : 'state'
 		}, {
-			xtype : 'numberfield',
 			fieldLabel : 'Zip',
 			maxWidth : 130,
 			labelWidth : 30,
@@ -143,6 +142,7 @@ Ext.define('CapsPay.view.adminview.setup.signatorymaintenance.SignatoryMaintenan
 			name : 'fax'
 		} ]
 	}, {
+		xtype : 'textfield',
 		fieldLabel : 'E-mail',
 		maxWidth : 300,
 		vtype : 'email',

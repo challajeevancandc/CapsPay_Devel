@@ -33,18 +33,18 @@ Ext.define('CapsPay.view.adminview.setup.signatorymaintenance.SignatoryMaintenan
 		// this model name property is used to add column level filter based
 		// upon model data type
 		modelName : 'CapsPay.model.setup.SignatoryMaintenance',
-//		titleText : 'Signatory Maintenance',
+		//	titleText : 'Signatory Maintenance',
 		// gridSearchEnabled : false,
 		reference:'signatoryMaintenanceGrid',
 		columns : [ {
 			xtype : 'rownumberer',
 			width : 40
 		}, {
-			text : 'Idsignatory',
+			text : 'SignatoryId',
 			dataIndex : 'signatoryId',
 			hidden : true
 		}, {
-			text : 'Ideor',
+			text : 'EorId',
 			dataIndex : 'eorId',
 			hidden : true
 		}, {
@@ -94,7 +94,7 @@ Ext.define('CapsPay.view.adminview.setup.signatorymaintenance.SignatoryMaintenan
 		} ],
 		region : 'center',
 		bind : {
-			store : '{setupSignatoryMaintenance}'
+			store : '{setupSignatoryMaintenanceList}'
 		},
 		flex : 1,
 		split : true

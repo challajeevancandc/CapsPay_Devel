@@ -21,8 +21,7 @@ import com.capspay.model.setup.SignatoryMaintenance;
  */
 @Repository
 public class SignatoryMaintenanceDaoImpl implements SignatoryMaintenanceDao {
-	private static final Logger logger = LoggerFactory
-			.getLogger(SignatoryMaintenanceDaoImpl.class);
+	private static final Logger logger = LoggerFactory.getLogger(SignatoryMaintenanceDaoImpl.class);
 
 	@PersistenceContext
 	private EntityManager entityManager;
@@ -40,30 +39,10 @@ public class SignatoryMaintenanceDaoImpl implements SignatoryMaintenanceDao {
 	 * saving or update SignatoryMaintenance data to database .
 	 */
 	@Override
-	public SignatoryMaintenance saveOrUpdateSignatoryMaintenance(
-			SignatoryMaintenance signatoryMaintenance) {
-		/*Serializable idsignatory = null;
-		Session session = this.sessionFactory.getCurrentSession();
+	public SignatoryMaintenance saveOrUpdateSignatoryMaintenance(SignatoryMaintenance signatoryMaintenance) {
 		logger.info("SignatoryMaintenanceDaoImpl -> saveOrUpdateSignatoryMaintenance");
-		try {
-			// To update/delete signatory if idsignatory is already exist
-			if (signatoryMaintenance.getSignatoryId() != null) {
-				logger.info("SignatoryMaintenanceDaoImpl -> Update SignatoryMaintenance");
-				session.update(signatoryMaintenance);
-				idsignatory = signatoryMaintenance.getSignatoryId();
-			} else { // save signatory in case of new or copy
-				logger.info("SignatoryMaintenanceDaoImpl -> save SignatoryMaintenance");
-				Date today = new Date();
-				signatoryMaintenance.setCreateDatetime(today);
-				idsignatory = session.save(signatoryMaintenance);
-			}
-		} catch (Exception e) {
-			e.printStackTrace();
-		}
-		Object obj = session.get(SignatoryMaintenance.class, idsignatory);
-		SignatoryMaintenance signatoryMaintenanceObj = (SignatoryMaintenance) obj;
-		return signatoryMaintenanceObj;*/
-		return null;
+		signatoryMaintenance = entityManager.merge(signatoryMaintenance);
+		return signatoryMaintenance;
 	}
 
 	public void setEntityManager(EntityManager entityManager) {

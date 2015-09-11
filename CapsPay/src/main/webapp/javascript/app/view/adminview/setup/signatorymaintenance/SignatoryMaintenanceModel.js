@@ -8,11 +8,11 @@ Ext.define('CapsPay.view.adminview.setup.signatorymaintenance.SignatoryMaintenan
     alias: 'viewmodel.setup-signatorymaintenance-viewmodel',
     requires:['CapsPay.model.setup.SignatoryMaintenance'],
 	stores:{
-		setupSignatoryMaintenance:{
+		setupSignatoryMaintenanceList : {
 			 model:'CapsPay.model.setup.SignatoryMaintenance',
 			 autoLoad: false,
-			 remoteSort:true,
-			 remoteFilter:true,
+			 //remoteSort:true,
+			// remoteFilter:true,
 			 proxy: {
 		            type: 'ajax',
 		            url:'signatoryMaintenanceController/getSignatoryMaintenanceList',

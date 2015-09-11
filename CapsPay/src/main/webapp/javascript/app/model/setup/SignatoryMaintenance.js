@@ -81,12 +81,10 @@ Ext.define('CapsPay.model.setup.SignatoryMaintenance', {
 				name : 'updateDatetime',
 				type : 'date',
 				convert : function(v, record) {
-					return Ext.util.Format.date(new Date(
-							record.data.updateDatetime), Helper
-							.getDefaultDateTimeFormat());
+					return Ext.util.Format.date(new Date(record.data.updateDatetime), Helper.getDefaultDateTimeFormat());
 				}
 			}, {
-				name : 'createDateTime',
+				name : 'createDatetime',
 				type : 'date'
 			} ]
 
