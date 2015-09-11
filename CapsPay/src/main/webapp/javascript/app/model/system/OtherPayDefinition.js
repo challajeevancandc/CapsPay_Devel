@@ -30,15 +30,15 @@ Ext.define('CapsPay.model.system.OtherPayDefinition', {
 				type : 'float'
 			},
 			{
-				name : 'affectsOtRate',
+				name : 'isAffectsOtRate',
 				type : 'int'
 			},
 			{
-				name : 'payUsingOccScaleRate',
+				name : 'isPayUsingOccScaleRate',
 				type : 'int'
 			},
 			{
-				name : 'supplementalPay',
+				name : 'isSupplementalPay',
 				type : 'int'
 			},
 			{
