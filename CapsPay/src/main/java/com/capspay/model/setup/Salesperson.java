@@ -123,7 +123,11 @@ public class Salesperson implements Serializable {
 	}
 
 	public void setCreateDatetime(Date createDatetime) {
-		this.createDatetime = createDatetime;
+		if (createDatetime == null) {
+			this.createDatetime = new Date();
+		} else {
+			this.createDatetime = createDatetime;
+		}
 	}
 
 	public Date getUpdateDatetime() {
@@ -131,9 +135,8 @@ public class Salesperson implements Serializable {
 	}
 
 	public void setUpdateDatetime(Date updateDatetime) {
-		Date today = new Date();
 		if (updateDatetime == null) {
-			this.updateDatetime = today;
+			this.updateDatetime = new Date();
 		} else {
 			this.updateDatetime = updateDatetime;
 		}
