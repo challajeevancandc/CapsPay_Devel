@@ -58,12 +58,13 @@ public class CategoryTypeServiceImpl implements CategoryTypeService {
 	@Override
 	public CategoryTypeDto saveOrUpdateCategoryType(
 			CategoryTypeDto categoryTypeDto) {
-		categoryTypeDto.setUpdateUser(8264L);
 		CategoryType categoryType = new CategoryType();
 		BeanUtils.copyProperties(categoryTypeDto, categoryType);
-		categoryType = this.categoryTypeDao
-				.saveOrUpdateCategoryType(categoryType);
-		logger.info("CategoryTypeServiceImpl -> saveOrUpdateCategoryType");
+		if (categoryType.getCategoryTypeId() <= 0) {
+			categoryType.setCategoryTypeId(null);
+		}
+		categoryType = this.categoryTypeDao.saveOrUpdateCategoryType(categoryType);
+		logger.info("LocationServiceImpl -> saveOrUpdateLocation");
 		BeanUtils.copyProperties(categoryType, categoryTypeDto);
 		return categoryTypeDto;
 	}

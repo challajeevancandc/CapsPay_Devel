@@ -6,9 +6,11 @@
 
 Ext.define('CapsPay.model.setup.CategoryType', {
 	extend : 'Ext.data.Model',
+	idProperty : 'categoryTypeId',
 	fields : [
 			{
 				name : 'categoryTypeId',
+				defaultValue : 0,
 				type : 'int'
 			},
 			{
