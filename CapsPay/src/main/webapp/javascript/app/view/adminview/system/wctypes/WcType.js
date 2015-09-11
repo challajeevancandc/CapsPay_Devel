@@ -42,7 +42,7 @@ Ext.define('CapsPay.view.adminview.system.wctypes.WcType', {
 			listConfig : {
 				minWidth : 300
 			},
-			reference : 'cmbWcTypeContractType',
+			reference : 'contractTypeCombo',
 			queryMode : 'local',
 			fieldLabel : 'Contract Type',
 			cls : 'tbLblCls',

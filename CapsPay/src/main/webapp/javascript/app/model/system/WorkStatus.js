@@ -6,9 +6,11 @@
 
 Ext.define('CapsPay.model.system.WorkStatus', {
 	extend : 'Ext.data.Model',
+	idProperty : 'workStatusId',
 	fields : [
 			{
-				name : 'id',
+				name : 'workStatusId',
+				defaultValue : 0,
 				type : 'int'
 			},
 			{
@@ -16,7 +18,7 @@ Ext.define('CapsPay.model.system.WorkStatus', {
 				type : 'string'
 			},
 			{
-				name : 'idunionlocal',
+				name : 'unionLocalId',
 				type : 'int'
 			},
 			{
@@ -47,9 +49,7 @@ Ext.define('CapsPay.model.system.WorkStatus', {
 				name : 'updateDatetime',
 				type : 'date',
 				convert : function(v, record) {
-					return Ext.util.Format.date(new Date(
-							record.data.updateDatetime), Helper
-							.getDefaultDateTimeFormat());
+					return Ext.util.Format.date(new Date(record.data.updateDatetime), Helper.getDefaultDateTimeFormat());
 				}
 			} ]
 });

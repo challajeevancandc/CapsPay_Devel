@@ -1,5 +1,6 @@
 /**
  * This is Work Zone form
+ * 
  * @author svangara
  */
 
@@ -19,12 +20,21 @@ Ext.define('CapsPay.view.adminview.system.workzones.WorkZoneForm', {
 		labelWidth : 150,
 		anchor : '100%'
 	},
-	items : [ {
-		fieldLabel : 'idworkZone',
+	items : [
+	/* hidden field value is used to save the form */
+	{
+		fieldLabel : 'Work Zone Id',
 		maxLength : 15,
 		hidden : true,
-		name : 'idworkZone'
+		name : 'workZoneId'
 	}, {
+		fieldLabel : 'UpdateCount',
+		hidden : true,
+		value : 0,
+		name : 'updateCount'
+	},
+	/* end */
+	{
 		fieldLabel : 'Work Zone shown in list',
 		allowBlank : false,
 		maxWidth : 300,

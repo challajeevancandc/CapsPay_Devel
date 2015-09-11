@@ -19,8 +19,7 @@ Ext.define('CapsPay.view.adminview.system.wctypes.WcTypeController', {
 		// reload records based upon id selection
 		Helper.getStoreRecordsBasedUponId(store, cmb);
 		// Searching the save button
-		var saveBtn = Ext.ComponentQuery.query('button[text="Save"]',
-				this.getView())[0];
+		var saveBtn = Ext.ComponentQuery.query('button[text="Save"]', this.getView())[0];
 		if (saveBtn) {
 			// enabling save button
 			saveBtn.setDisabled(false);
@@ -32,7 +31,7 @@ Ext.define('CapsPay.view.adminview.system.wctypes.WcTypeController', {
 		this.currentForm = this.lookupReference('wcTypeForm');
 		this.currentGrid = this.lookupReference('wcTypeGrid');
 		var formFieldValues = this.currentForm.getValues();
-		formFieldValues.contractType = this.lookupReference('cmbWcTypeContractType').getValue();
+		formFieldValues.contractType = this.lookupReference('contractTypeCombo').getValue();
 		// Mixin - function to save the form
 		if (formFieldValues.workersCompensationId != null && formFieldValues.workersCompensationId != '') { // update the record
 			this.saveFormDetails(this.currentGrid, this.currentForm, formFieldValues, true);
@@ -46,8 +45,7 @@ Ext.define('CapsPay.view.adminview.system.wctypes.WcTypeController', {
 	 * button when viewmodel is initializing
 	 */
 	initViewModel : function(viewModel) {
-		var saveBtn = Ext.ComponentQuery.query('button[text="Save"]',
-				this.getView())[0];
+		var saveBtn = Ext.ComponentQuery.query('button[text="Save"]', this.getView())[0];
 		if (saveBtn != undefined)
 			saveBtn.setDisabled(true);
 	}

@@ -11,12 +11,24 @@ Ext.define('CapsPay.view.adminview.system.nonsymmetrytaxlocation.NonSymmetryTaxL
 					alias : 'viewmodel.system-nonsymmetrytaxlocation-viewmodel',
 					requires : [ 'CapsPay.model.system.NonSymmetryTaxLocation' ],
 					stores : {
-						systemNonSymmetryTaxLocation : {
+						systemNonSymmetryTaxLocationList : {
 							model : 'CapsPay.model.system.NonSymmetryTaxLocation',
 							autoLoad : false,
 							proxy : {
 								type : 'ajax',
 								url : 'nonSymmetryTaxLocationController/getNonSymmetryTaxLocationList',
+								reader : {
+									type : 'json',
+									rootProperty : 'd'
+								}
+							}
+						},
+						nonSymmetryTaxComboList : {
+							model : 'CapsPay.model.system.NonSymmetryTaxLocation',
+							autoLoad : false,
+							proxy : {
+								type : 'ajax',
+								url : 'nonSymmetryTaxLocationController/getNonSymmetryTaxComboList',
 								reader : {
 									type : 'json',
 									rootProperty : 'd'

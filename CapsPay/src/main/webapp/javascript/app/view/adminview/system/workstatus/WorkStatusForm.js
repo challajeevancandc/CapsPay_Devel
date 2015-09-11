@@ -19,12 +19,21 @@ Ext.define('CapsPay.view.adminview.system.workstatus.WorkStatusForm', {
 		labelWidth : 150,
 		anchor : '100%',
 	},
-	items : [ {
-		fieldLabel : 'idworkStatus',
+	items : [
+	/*hidden field value is used to save the form*/
+	{
+		fieldLabel : 'Work Status Id',
 		maxLength : 15,
 		hidden : true,
-		name : 'idworkStatus'
+		name : 'workStatusId'
 	}, {
+		fieldLabel : 'UpdateCount',
+		hidden : true,
+		value : 0,
+		name : 'updateCount'
+	},
+	/*end*/
+	{
 		fieldLabel : 'Status shown in list',
 		maxWidth : 300,
 		allowBlank : false,

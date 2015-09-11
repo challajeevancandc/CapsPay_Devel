@@ -36,8 +36,8 @@ Ext.define('CapsPay.view.adminview.system.systemprinters.SystemPrinter', {
 			xtype : 'rownumberer',
 			width : 40
 		}, {
-			text : 'idPrinter',
-			dataIndex : 'idPrinter',
+			text : 'Printer Id',
+			dataIndex : 'printerId',
 			minWidth : 100,
 			flex : 1,
 			hidden : true

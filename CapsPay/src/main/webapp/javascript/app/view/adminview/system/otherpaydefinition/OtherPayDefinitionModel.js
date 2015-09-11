@@ -11,15 +11,15 @@ Ext.define('CapsPay.view.adminview.system.otherpaydefinition.OtherPayDefinitionM
 					alias : 'viewmodel.system-otherpaydefinition-viewmodel',
 					requires : [ 'CapsPay.model.system.OtherPayDefinition' ],
 					stores : {
-						systemOtherPayDefinition : {
+						systemOtherPayDefinitionList : {
 							model : 'CapsPay.model.system.OtherPayDefinition',
 							autoLoad : false,
 							proxy : {
 								type : 'ajax',
-								url : '',// CapsPay.util.Helper.getServicePath()+'Employees.json',
+								url : 'otherPayDefinitionController/getOtherPayDefinitionList',
 								reader : {
 									type : 'json',
-									rootProperty : 'd'
+									rootProperty : ''
 								}
 							}
 						}

@@ -54,7 +54,7 @@ Ext.define('CapsPay.view.adminview.system.workstatus.WorkStatus', {
 				fieldLabel : 'Contract Type',
 				cls : 'tbLblCls',
 				forceSelection : true,
-				reference : 'ComboContractTypeItemId',
+				reference : 'contractTypeCombo',
 				//allowBlank : false,
 				name : 'contractType',
 				listeners : {
@@ -64,8 +64,14 @@ Ext.define('CapsPay.view.adminview.system.workstatus.WorkStatus', {
 				xtype : 'combobox',
 				padding : '0 0 0 30px',
 				fieldLabel : 'Union',
+				valueField : 'value',
+				displayField : 'value',
+				queryMode : 'local',
+				/*bind : {
+					store : '{unionListBasedOnContractType}'
+				},*/
 				cls : 'tbLblCls',
-				name : 'idunionlocal',
+				name : 'unionLocalId',
 				labelWidth : 50,
 				anchor : '25%'
 			} ]
@@ -73,8 +79,8 @@ Ext.define('CapsPay.view.adminview.system.workstatus.WorkStatus', {
 		columns : [ {
 			xtype : 'rownumberer'
 		}, {
-			text : 'Idwork Status',
-			dataIndex : 'idworkStatus',
+			text : 'Work Status Id',
+			dataIndex : 'workStatusId',
 			minWidth : 150,
 			flex : 1,
 			hidden : true
@@ -85,8 +91,8 @@ Ext.define('CapsPay.view.adminview.system.workstatus.WorkStatus', {
 			flex : 1,
 			hidden : true
 		}, {
-			text : 'Idunionlocal',
-			dataIndex : 'idunionlocal',
+			text : 'UnionLocalId',
+			dataIndex : 'unionLocalId',
 			minWidth : 100,
 			flex : 1,
 			hidden : true
@@ -102,7 +108,7 @@ Ext.define('CapsPay.view.adminview.system.workstatus.WorkStatus', {
 			minWidth : 300,
 			flex : 1
 		}, {
-			text : 'Status Cd',
+			text : 'Status Code',
 			dataIndex : 'workStatus',
 			minWidth : 500,
 			flex : 1

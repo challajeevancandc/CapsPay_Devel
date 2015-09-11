@@ -42,7 +42,7 @@ Ext.define('CapsPay.model.system.ExpenseDefinition', {
 				type : 'int'
 			},
 			{
-				name : 'paySepCheck',
+				name : 'canPayExpenseOnSeparateCheck',
 				type : 'int'
 			},
 			{
@@ -66,7 +66,7 @@ Ext.define('CapsPay.model.system.ExpenseDefinition', {
 			},
 			/* Expense Scale Rate Details */
 			{
-				name : 'idcontract',
+				name : 'contractId',
 				type : 'int'
 			}, {
 				name : 'contractScaleRate',

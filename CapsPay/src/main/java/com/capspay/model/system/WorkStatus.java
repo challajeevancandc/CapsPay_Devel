@@ -41,7 +41,7 @@ public class WorkStatus implements Serializable {
 	private String contractType;
 
 	@Column(name = "idUnionLocal")
-	private Long idunionlocal;
+	private Long unionlocalId;
 
 	@Column(name = "work_status")
 	private String workStatus;
@@ -79,17 +79,17 @@ public class WorkStatus implements Serializable {
 	public void setContractType(String contractType) {
 		this.contractType = contractType;
 	}
-
-	public Long getIdunionlocal() {
-		return idunionlocal;
-	}
-
-	public void setIdunionlocal(Long idunionlocal) {
-		this.idunionlocal = idunionlocal;
-	}
-
+	
 	public String getWorkStatus() {
 		return workStatus;
+	}
+
+	public Long getUnionlocalId() {
+		return unionlocalId;
+	}
+
+	public void setUnionlocalId(Long unionlocalId) {
+		this.unionlocalId = unionlocalId;
 	}
 
 	public void setWorkStatus(String workStatus) {

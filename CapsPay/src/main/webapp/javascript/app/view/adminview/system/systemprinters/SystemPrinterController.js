@@ -4,8 +4,7 @@
  * @author svangara
  */
 
-Ext.define('CapsPay.view.adminview.system.systemprinters.SystemPrinterController',
-				{
+Ext.define('CapsPay.view.adminview.system.systemprinters.SystemPrinterController', {
 					extend : 'Ext.app.ViewController',
 					/*
 					 * this mixin provides the save/delete/update/clear/refresh
@@ -16,8 +15,7 @@ Ext.define('CapsPay.view.adminview.system.systemprinters.SystemPrinterController
 					setDefaultOffice : function(store, records, success) {
 						// setting the Office COMBO default value
 						var me = this;
-						me.lookupReference('officeListComb').setValue(
-								store.first().data.id);
+						me.lookupReference('officeListCombo').setValue(store.first().data.id);
 
 					}
 				});

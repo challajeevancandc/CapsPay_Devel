@@ -6,9 +6,11 @@
 
 Ext.define('CapsPay.model.system.WorkZone', {
 	extend : 'Ext.data.Model',
+	idProperty : 'workZoneId',
 	fields : [
 			{
-				name : 'id',
+				name : 'workZoneId',
+				defaultValue : 0,
 				type : 'int'
 			},
 			{
@@ -16,7 +18,7 @@ Ext.define('CapsPay.model.system.WorkZone', {
 				type : 'string'
 			},
 			{
-				name : 'idunionlocal',
+				name : 'unionLocalId',
 				type : 'int'
 			},
 			{
@@ -47,9 +49,7 @@ Ext.define('CapsPay.model.system.WorkZone', {
 				name : 'updateDatetime',
 				type : 'date',
 				convert : function(v, record) {
-					return Ext.util.Format.date(new Date(
-							record.data.updateDatetime), Helper
-							.getDefaultDateTimeFormat());
+					return Ext.util.Format.date(new Date(record.data.updateDatetime), Helper.getDefaultDateTimeFormat());
 				}
 			} ]
 });

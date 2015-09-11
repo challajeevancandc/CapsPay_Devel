@@ -6,50 +6,77 @@
 
 Ext.define('CapsPay.model.system.NonSymmetryTax', {
 	extend : 'Ext.data.Model',
+	idProperty : 'nonSymmetryTaxId',
 	fields : [
 			{
-				name : 'id',
+				name : 'nonSymmetryTaxId',
 				type : 'int'
 			},
 			{
-				name : 'idTaxType',
+				name : 'taxTypeId',
 				type : 'int'
 			},
 			{
-				name : 'idTaxTypeToReplace',
+				name : 'taxType',
+				type : 'string'
+			},
+			{
+				name : 'taxTypeToReplaceId',
 				type : 'int'
 			},
 			{
-				name : 'idEor',
+				name : 'replaceTaxType',
+				type : 'string'
+			},
+			{
+				name : 'description',
+				type : 'string'
+			},
+			{
+				name : 'isReplaceOtherLocalTax',
 				type : 'int'
 			},
 			{
-				name : 'idClient',
+				name : 'eorId',
 				type : 'int'
+			},
+			{
+				name : 'eor',
+				type : 'string'
+			},
+			{
+				name : 'clientId',
+				type : 'int'
+			},
+			{
+				name : 'clientName',
+				type : 'string'
 			},
 			{
 				name : 'isAllEmployeeTypesExceptCorps',
 				type : 'int'
 			},
 			{
-				name : 'idemployeeType',
+				name : 'employeeTypeId',
 				type : 'int'
+			},
+			{
+				name : 'employeeType',
+				type : 'string'
 			},
 			{
 				name : 'effectiveDate',
 				type : 'date',
 				convert : function(v, record) {
-					return Ext.util.Format.date(new Date(
-							record.data.effectiveDate), Helper
-							.getDefaultDateFormat());
+					return Ext.util.Format.date(new Date(record.data.effectiveDate), Helper.getDefaultDateFormat());
 				}
 			},
 			{
-				name : 'calcOn',
+				name : 'calculateOn',
 				type : 'string'
 			},
 			{
-				name : 'calcBy',
+				name : 'calculateBy',
 				type : 'string'
 			},
 			{
@@ -141,11 +168,7 @@ Ext.define('CapsPay.model.system.NonSymmetryTax', {
 				type : 'int'
 			},
 			{
-				name : 'isCreditFWT',
-				type : 'int'
-			},
-			{
-				name : 'isReplaceOtherLocalTax',
+				name : 'isCreditFwt',
 				type : 'int'
 			},
 			{
@@ -157,11 +180,11 @@ Ext.define('CapsPay.model.system.NonSymmetryTax', {
 				type : 'string'
 			},
 			{
-				name : 'wcompTypeCode',
+				name : 'workersCompensationTypeCode',
 				type : 'string'
 			},
 			{
-				name : 'excludeWcompTypeCode',
+				name : 'excludeWorkersCompensationTypeCode',
 				type : 'string'
 			},
 			{
@@ -184,9 +207,7 @@ Ext.define('CapsPay.model.system.NonSymmetryTax', {
 				name : 'updateDatetime',
 				type : 'date',
 				convert : function(v, record) {
-					return Ext.util.Format.date(new Date(
-							record.data.updateDatetime), Helper
-							.getDefaultDateTimeFormat());
+					return Ext.util.Format.date(new Date(record.data.updateDatetime), Helper.getDefaultDateTimeFormat());
 				}
 			}
 	]

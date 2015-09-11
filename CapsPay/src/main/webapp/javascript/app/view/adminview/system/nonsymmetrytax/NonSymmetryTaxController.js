@@ -9,6 +9,7 @@ Ext.define('CapsPay.view.adminview.system.nonsymmetrytax.NonSymmetryTaxControlle
     mixins:['CapsPay.util.CommonToolbarFunction'],
     alias: 'controller.system-nonsymmetrytax-viewctrl',
     requires : ['CapsPay.view.adminview.system.nonsymmetrytax.TaxTypeSearchWindow'],
+    
     onFindTaxTypeBtnClick : function(btn){
     	//open tax type search window
     	Ext.create('CapsPay.view.adminview.system.nonsymmetrytax.TaxTypeSearchWindow');
@@ -16,23 +17,36 @@ Ext.define('CapsPay.view.adminview.system.nonsymmetrytax.NonSymmetryTaxControlle
     
     onSaveBtnClick : function(btn) {
     	var me = this;
-    	var cmbTaxType = me.lookupReference('cmbTaxType').getValue();
-    	var cmbTaxTypeReplace = me.lookupReference('cmbTaxTypeReplace').getValue();
-    	var nfTaxRate = me.lookupReference('nfTaxRate').getValue();
-    	var dtEffectiveDate = me.lookupReference('dtEffectiveDate').getValue();
+    	var taxTypeCombo = me.lookupReference('taxTypeCombo').getValue();
+    	var taxTypeReplaceCombo = me.lookupReference('taxTypeReplaceCombo').getValue();
+    	var taxRateField = me.lookupReference('taxRateField').getValue();
+    	var effectiveDateField = me.lookupReference('effectiveDateField').getValue();
     	
-    	if(cmbTaxType==null || cmbTaxType.isEmpty()) {
+    	if(taxTypeCombo == null || taxTypeCombo.isEmpty()) {
     		Ext.Msg.alert('Non Symmetry Tax Error', 'A valid Tax Type must be selected.');
-    		cmbTaxType.focus();
+    		taxTypeCombo.focus();
+    		return false;
     	}
-    	else if((nfTaxRate==null || nfTaxRate==0)
-				&& (cmbTaxTypeReplace==null || cmbTaxTypeReplace.isEmpty()) ) {
-    		Ext.Msg.alert('Non Symmetry Tax Error', 'Tax Rate cannot be 0 or blank if Tax Type To Replace is not selected.');
-    		nfTaxRate.focus();
+    	else if((taxRateField == null || taxRateField == 0)
+				&& (taxTypeReplaceCombo == null || taxTypeReplaceCombo.isEmpty()) ) {
+    		Ext.Msg.alert('Non Symmetry Tax Error', 'Tax Rate can not be 0 or blank if Tax Type To Replace is not selected.');
+    		taxRateField.focus();
+    		return false;
     	}
-    	else if(dtEffectiveDate==null || dtEffectiveDate.isEmpty()) {
-    		Ext.Msg.alert('Non Symmetry Tax Error', 'Effective Date cannot be blank.');
-    		dtEffectiveDate.focus();
+    	else if(effectiveDateField == null || effectiveDateField.isEmpty()) {
+    		Ext.Msg.alert('Non Symmetry Tax Error', 'Effective Date can not be blank.');
+    		effectiveDateField.focus();
+    		return false;
     	}
+    	
+    	this.currentForm = this.lookupReference('nonSymmetryTaxForm');
+		this.currentGrid = this.lookupReference('nonSymmetryTaxGrid');
+		var formFieldValues = this.currentForm.getValues();
+		// update the record
+		if (formFieldValues.nonSymmetryTaxId != null && formFieldValues.nonSymmetryTaxId != '') { 
+			this.saveFormDetails(this.currentGrid, this.currentForm, formFieldValues, true);
+		} else { // new record saving
+			this.saveFormDetails(this.currentGrid, this.currentForm, formFieldValues, false);
+		}
     }
 });

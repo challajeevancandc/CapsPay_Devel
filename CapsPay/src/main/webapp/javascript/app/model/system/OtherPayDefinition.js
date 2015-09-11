@@ -6,9 +6,11 @@
 
 Ext.define('CapsPay.model.system.OtherPayDefinition', {
 	extend : 'Ext.data.Model',
+	idProperty : 'otherPayDefinitionId',
 	fields : [
 			{
-				name : 'id',
+				name : 'otherPayDefinitionId',
+				defaultValue : 0,
 				type : 'int'
 			},
 			{
@@ -36,7 +38,7 @@ Ext.define('CapsPay.model.system.OtherPayDefinition', {
 				type : 'int'
 			},
 			{
-				name : 'suplPay',
+				name : 'supplementalPay',
 				type : 'int'
 			},
 			{
@@ -55,14 +57,12 @@ Ext.define('CapsPay.model.system.OtherPayDefinition', {
 				name : 'updateDatetime',
 				type : 'date',
 				convert : function(v, record) {
-					return Ext.util.Format.date(new Date(
-							record.data.updateDatetime), Helper
-							.getDefaultDateTimeFormat());
+					return Ext.util.Format.date(new Date(record.data.updateDatetime), Helper.getDefaultDateTimeFormat());
 				}
 			},
 			/* Other Pay Scale Rate Details */
 			{
-				name : 'idcontract',
+				name : 'contractId',
 				type : 'int'
 			}, {
 				name : 'contractScaleRate',

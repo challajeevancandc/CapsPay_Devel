@@ -8,7 +8,7 @@ Ext.define('CapsPay.view.adminview.system.workzones.WorkZoneController', {
     mixins:['CapsPay.util.CommonToolbarFunction'],
     alias: 'controller.system-workzone-viewctrl',
     onContractTypeSelect:function(cmb,rec,eOpts){
-    	var store=this.getStore('systemWcTypeList');    	
+    	var store = this.getStore('systemWcTypeList');    	
     	//reload systemWcTypeList store records based upon contract type selection
     	Helper.getStoreRecordsBasedUponId(store,cmb);
 	 	

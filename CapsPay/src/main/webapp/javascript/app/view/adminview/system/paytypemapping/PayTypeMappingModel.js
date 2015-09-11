@@ -24,13 +24,13 @@ Ext.define('CapsPay.view.adminview.system.paytypemapping.PayTypeMappingModel',
 							}
 						},
 						// for include Gold Hrs Combo list
-						inclGoldHrsInWeeklyGtyList : {
-							fields : [ 'inclGoldHrsInWeeklyGty', 'description' ],
+						includeGoldHrsInWeeklyGtyList : {
+							fields : [ 'includeGoldHrsInWeeklyGty', 'description' ],
 							data : [ {
-								"inclGoldHrsInWeeklyGty" : "N",
+								"includeGoldHrsInWeeklyGty" : "N",
 								"description" : "Client Flag is Off"
 							}, {
-								"inclGoldHrsInWeeklyGty" : "Y",
+								"includeGoldHrsInWeeklyGty" : "Y",
 								"description" : "Client Flag is On"
 							}
 							//...

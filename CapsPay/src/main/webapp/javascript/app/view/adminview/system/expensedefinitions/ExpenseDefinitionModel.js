@@ -4,19 +4,19 @@
  */
 
 Ext.define('CapsPay.view.adminview.system.expensedefinitions.ExpenseDefinitionModel', {
-    extend: 'Ext.app.ViewModel',
-    alias: 'viewmodel.system-expensedefinition-viewmodel',
-    requires:['CapsPay.model.system.ExpenseDefinition'],
+    extend : 'Ext.app.ViewModel',
+    alias : 'viewmodel.system-expensedefinition-viewmodel',
+    requires : ['CapsPay.model.system.ExpenseDefinition'],
 	stores:{
-		systemExpenseDefinition:{
-			 model:'CapsPay.model.system.ExpenseDefinition',
-			 autoLoad: false,
-			 proxy: {
-		            type: 'ajax',
-		            url:'',
-		            reader: {
-		                type: 'json',
-		                rootProperty: ''
+		systemExpenseDefinitionList:{
+			 model : 'CapsPay.model.system.ExpenseDefinition',
+			 autoLoad : false,
+			 proxy : {
+		            type : 'ajax',
+		            url : 'expenseDefinitionController/getExpenseDefinitionList',
+		            reader : {
+		                type : 'json',
+		                rootProperty : ''
 		            }
 		        }
 		}

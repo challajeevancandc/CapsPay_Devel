@@ -6,25 +6,26 @@
 
 Ext.define('CapsPay.model.system.PayTypeMapping', {
 	extend : 'Ext.data.Model',
+	idProperty : 'payTypeMappingId',
 	fields : [
 			{
-				name : 'id',
+				name : 'payTypeMappingId',
 				type : 'int'
 			},
 			{
-				name : 'idcontract',
+				name : 'contractId',
 				type : 'int'
 			},
 			{
-				name : 'idunioncontract',
+				name : 'unionContractId',
 				type : 'int'
 			},
 			{
-				name : 'idschedule',
+				name : 'scheduleId',
 				type : 'int'
 			},
 			{
-				name : 'idscheduleoccupation',
+				name : 'scheduleOccupationId',
 				type : 'int'
 			},
 			{
@@ -44,17 +45,17 @@ Ext.define('CapsPay.model.system.PayTypeMapping', {
 				type : 'int'
 			},
 			{
-				name : 'gMult',
+				name : 'multiplier',
 				type : 'int'
 			},
 			{
 				name : 'workStatusDesc',
 				type : 'string'
 			},
-			{
+			/*{
 				name : 'actualWork',
 				type : 'int'
-			},
+			},*/
 			{
 				name : 'pensionable',
 				type : 'int'
@@ -84,7 +85,7 @@ Ext.define('CapsPay.model.system.PayTypeMapping', {
 				type : 'int'
 			},
 			{
-				name : 'inclGoldHrsInWeeklyGty',
+				name : 'includeGoldHrsInWeeklyGty',
 				type : 'int'
 			},
 			{
@@ -100,7 +101,7 @@ Ext.define('CapsPay.model.system.PayTypeMapping', {
 				type : 'string'
 			},
 			{
-				name : 'occCode',
+				name : 'occupationCode',
 				type : 'string'
 			},
 			{
@@ -119,9 +120,7 @@ Ext.define('CapsPay.model.system.PayTypeMapping', {
 				name : 'updateDatetime',
 				type : 'date',
 				convert : function(v, record) {
-					return Ext.util.Format.date(new Date(
-							record.data.updateDatetime), Helper
-							.getDefaultDateTimeFormat());
+					return Ext.util.Format.date(new Date(record.data.updateDatetime), Helper.getDefaultDateTimeFormat());
 				}
 			} ]
 });

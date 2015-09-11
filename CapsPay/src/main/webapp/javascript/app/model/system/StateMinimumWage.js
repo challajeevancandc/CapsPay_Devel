@@ -6,9 +6,11 @@
 
 Ext.define('CapsPay.model.system.StateMinimumWage', {
 	extend : 'Ext.data.Model',
+	idProperty : 'stateMinimumWageId',
 	fields : [
 			{
-				name : 'id',
+				name : 'stateMinimumWageId',
+				defaultValue : 0,
 				type : 'int'
 			},
 			{
@@ -16,24 +18,22 @@ Ext.define('CapsPay.model.system.StateMinimumWage', {
 				type : 'string'
 			},
 			{
-				name : 'idlocation',
+				name : 'locationId',
 				type : 'int'
 			},
 			{
-				name : 'locCode',
+				name : 'locationCode',
 				type : 'string'
 			},
 			{
-				name : 'minWage',
+				name : 'minimumWage',
 				type : 'float'
 			},
 			{
 				name : 'effectiveDate',
 				type : 'date',
 				convert : function(v, record) {
-					return Ext.util.Format.date(new Date(
-							record.data.effectiveDate), Helper
-							.getDefaultDateFormat());
+					return Ext.util.Format.date(new Date(record.data.effectiveDate), Helper.getDefaultDateFormat());
 				}
 			},
 			{
@@ -52,9 +52,7 @@ Ext.define('CapsPay.model.system.StateMinimumWage', {
 				name : 'updateDatetime',
 				type : 'date',
 				convert : function(v, record) {
-					return Ext.util.Format.date(new Date(
-							record.data.updateDatetime), Helper
-							.getDefaultDateTimeFormat());
+					return Ext.util.Format.date(new Date(record.data.updateDatetime), Helper.getDefaultDateTimeFormat());
 				}
 			} ]
 });

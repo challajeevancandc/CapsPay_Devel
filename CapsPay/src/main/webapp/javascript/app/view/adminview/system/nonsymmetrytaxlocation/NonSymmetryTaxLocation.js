@@ -45,23 +45,23 @@ Ext.define('CapsPay.view.adminview.system.nonsymmetrytaxlocation.NonSymmetryTaxL
 							flex : 1
 						}, {
 							text : 'Location',
-							dataIndex : 'locName',
+							dataIndex : 'locationName',
 							minWidth : 350,
 							flex : 1
 						}, {
 							text : 'Location Level',
-							dataIndex : 'locationLvl',
+							dataIndex : 'locationLevel',
 							minWidth : 350,
 							flex : 1
 						} ],
 						bind : {
-							store : '{systemNonSymmetryTaxLocation}'
+							store : '{systemNonSymmetryTaxLocationList}'
 						},
 						flex : 2,
 						split : true
 					}, {
 						xtype : 'system-nonsymmetrytaxlocationform',
-						url : '',// CapsPay.util.Helper.getServicePath()+'Employees.json',
+						url : 'nonSymmetryTaxLocationController/saveOrUpdateNonSymmetryTaxLocation',
 						region : 'south',
 						flex : 1,
 						split : true,
