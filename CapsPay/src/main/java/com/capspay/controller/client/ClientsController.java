@@ -44,7 +44,7 @@ public class ClientsController {
 		return clientsComboDtos;
 	}
 	
-	List<ClientDto> getClientsLists(Long eorId, String filterParam, String sortOrder, int offset) {
+	List<ClientDto> getClientsLists(final Long eorId, final String filterParam, final String sortOrder, int offset) {
 		logger.info("ClientsController -> getClientsComboList");
 		if (offset <= 0) {
 			offset = 500;
