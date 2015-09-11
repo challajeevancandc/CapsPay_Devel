@@ -75,17 +75,17 @@ Ext.define('CapsPay.view.adminview.system.expensedefinitions.ExpenseDefinition',
 			flex : 1
 		}, {
 			text : 'Taxable',
-			dataIndex : 'taxable',
+			dataIndex : 'isTaxable',
 			minWidth : 100,
 			flex : 1
 		}, {
 			text : 'Fringeable',
-			dataIndex : 'fringeable',
+			dataIndex : 'isFringeable',
 			minWidth : 100,
 			flex : 1
 		}, {
 			text : 'PaySepCheck',
-			dataIndex : 'canPayExpenseOnSeparateCheck',
+			dataIndex : 'isAllowPaySepCheck',
 			minWidth : 100,
 			flex : 1,
 			hidden : true

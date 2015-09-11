@@ -76,7 +76,7 @@ Ext.define('CapsPay.view.adminview.system.expensedefinitions.ExpenseDefinitionFo
 							inputValue : 1,
 							uncheckedValue : 0,
 							width : 190,
-							name : 'taxable'
+							name : 'isTaxable'
 						}, {
 							xtype : 'checkbox',
 							fieldLabel : 'Can Pay Expense on a Seperate Check',
@@ -85,14 +85,14 @@ Ext.define('CapsPay.view.adminview.system.expensedefinitions.ExpenseDefinitionFo
 							labelWidth : 240,
 							inputValue : 1,
 							uncheckedValue : 0,
-							name : 'canPayExpenseOnSeparateCheck'
+							name : 'isAllowPaySepCheck'
 						} ]
 					}, {
 						xtype : 'checkbox',
 						fieldLabel : 'Fringeable',
 						inputValue : 1,
 						uncheckedValue : 0,
-						name : 'fringeable'
+						name : 'isFringeable'
 					}, {
 						xtype : 'fieldcontainer',
 						anchor : '80%',
