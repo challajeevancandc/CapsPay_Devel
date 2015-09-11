@@ -13,7 +13,7 @@ Ext.define('CapsPay.view.adminview.system.otherpaydefinition.OtherPayDefinitionM
 					stores : {
 						systemOtherPayDefinitionList : {
 							model : 'CapsPay.model.system.OtherPayDefinition',
-							autoLoad : false,
+							autoLoad : true,
 							proxy : {
 								type : 'ajax',
 								url : 'otherPayDefinitionController/getOtherPayDefinitionList',

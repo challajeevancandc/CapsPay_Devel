@@ -72,17 +72,17 @@ Ext.define('CapsPay.view.adminview.system.otherpaydefinition.OtherPayDefinition'
 				flex : 1
 			}, {
 				text : 'Affects OT',
-				dataIndex : 'affectsOtRate',
+				dataIndex : 'isAffectsOtRate',
 				minWidth : 120,
 				flex : 1
 			}, {
 				text : 'x Daily Rate',
-				dataIndex : 'payUsingOccScaleRate',
+				dataIndex : 'isPayUsingOccScaleRate',
 				minWidth : 120,
 				flex : 1
 			}, {
 				text : 'Supplemental Pay',
-				dataIndex : 'supplementalPay',
+				dataIndex : 'isSupplementalPay',
 				minWidth : 150,
 				flex : 1,
 				hidden : true

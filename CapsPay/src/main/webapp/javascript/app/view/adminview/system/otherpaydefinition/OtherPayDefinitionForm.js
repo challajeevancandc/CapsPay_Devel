@@ -63,18 +63,18 @@ Ext.define('CapsPay.view.adminview.system.otherpaydefinition.OtherPayDefinitionF
 					}, {
 						xtype : 'checkbox',
 						fieldLabel : 'Affects Ot Rate',
-						name : 'affectsOtRate'
+						name : 'isAffectsOtRate'
 					}, {
 						xtype : 'checkbox',
 						fieldLabel : 'Pay x Daily Rate',
 						// anchor:'40%',
-						name : 'payUsingOccScaleRate'
+						name : 'isPayUsingOccScaleRate'
 					}, {
 						xtype : 'checkbox',
 						labelWidth : 150,
 						fieldLabel : 'Is Supplemental Pay',
 						// anchor:'40%',
-						name : 'supplementalPay'
+						name : 'isSupplementalPay'
 					}, {
 						xtype : 'fieldcontainer',
 						anchor : '80%',
