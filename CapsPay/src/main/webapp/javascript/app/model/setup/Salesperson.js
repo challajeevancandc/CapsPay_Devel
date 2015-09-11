@@ -6,9 +6,11 @@
 
 Ext.define('CapsPay.model.setup.Salesperson', {
 	extend : 'Ext.data.Model',
+	idProperty : 'salesPersonId',
 	fields : [
 			{
 				name : 'salesPersonId',
+				defaultValue : 0,
 				type : 'int'
 			},
 			{
@@ -37,15 +39,16 @@ Ext.define('CapsPay.model.setup.Salesperson', {
 			},
 			{
 				name : 'createDatetime',
-				type : 'date'
+				type : 'date',
+				convert : function(v, record) {
+					return Ext.util.Format.date(new Date(record.data.createDatetime), Helper.getDefaultDateTimeFormat());
+				}
 			},
 			{
 				name : 'updateDatetime',
 				type : 'date',
 				convert : function(v, record) {
-					return Ext.util.Format.date(new Date(
-							record.data.updateDatetime), Helper
-							.getDefaultDateTimeFormat());
+					return Ext.util.Format.date(new Date(record.data.updateDatetime), Helper.getDefaultDateTimeFormat());
 				}
 			} ]
 
