@@ -24,7 +24,6 @@ Ext.define('CapsPay.util.CommonToolbarFunction', {
 	},
 	// Saving/Updating the form
 	onSaveBtnClick : function(btn) {
-		debugger;
 		//get the current form
 		this.currentForm = this.lookupReference(this.getView().formReference);
 		//get the current grid
@@ -55,7 +54,17 @@ Ext.define('CapsPay.util.CommonToolbarFunction', {
 		this.currentForm = this.lookupReference(this.getView().formReference);
 		this.currentGrid = this.lookupReference(this.getView().gridReference);
 		var formFieldValues = this.currentForm.getValues();
-		formFieldValues.id = "";
+		var uniqueFieldName = '';
+		if(this.currentGrid.modelName != undefined){
+			// create model object
+			var modelObj = Ext.create(this.currentGrid.modelName);
+			// copy all record data to model object
+			Ext.apply(modelObj.data,formFieldValues);
+			// get unique field name or Primary field name
+			uniqueFieldName = modelObj.getIdProperty();
+		}
+		// setting unique field blank to generate new record
+		formFieldValues[uniqueFieldName] = "";
 		this.addDuplicateRecord(this.currentGrid, this.currentForm, formFieldValues);
 	},
 	onExportBtnClick : function(btn){
