@@ -31,13 +31,6 @@ public class CategoryTypeDaoImpl implements CategoryTypeDao {
 	public List<CategoryType> getCategoryTypeList(Long eorId) {
 		logger.info("CategoryTypeDaoImpl -> getCategoryTypeList");
 		return (List<CategoryType>) entityManager.createNamedQuery(CategoryType.GET_CATEGORY_TYPE_LIST).getResultList();
-		/*
-		 * return (List<CategoryType>) this.sessionFactory.getCurrentSession()
-		 * .createCriteria(CategoryType.class) .add(Restrictions.ne("deleted",
-		 * 1)) .add(Restrictions.eq("ideor", ideor))
-		 * .addOrder(Order.asc("catType"))
-		 * .addOrder(Order.asc("description")).list();
-		 */
 	}
 
 	/**
@@ -45,21 +38,13 @@ public class CategoryTypeDaoImpl implements CategoryTypeDao {
 	 */
 	@Override
 	public CategoryType saveOrUpdateCategoryType(CategoryType categoryType) {
-		/*
-		 * Serializable idcattype = null; Session session =
-		 * this.sessionFactory.getCurrentSession();
-		 * logger.info("CategoryTypeDaoImpl -> saveOrUpdateCategoryType"); try {
-		 * // To update/delete CategoryType if idcattype is already exist if
-		 * (categoryType.getId() != null) {
-		 * logger.info("CategoryTypeDaoImpl -> Update CategoryType");
-		 * session.update(categoryType); idcattype = categoryType.getId(); }
-		 * else { // save CategoryType in case of new or copy
-		 * logger.info("CategoryTypeDaoImpl -> save CategoryType"); idcattype =
-		 * session.save(categoryType); } } catch (Exception e) {
-		 * e.printStackTrace(); } Object obj = session.get(CategoryType.class,
-		 * idcattype); CategoryType categoryTypeObj = (CategoryType) obj;
-		 */
-		return null;
+		logger.info("CategoryTypeDaoImpl -> saveOrUpdateCategoryType");
+		try {
+			categoryType = entityManager.merge(categoryType);
+		} catch (Exception e) {
+			e.printStackTrace();
+		}
+		return categoryType;
 	}
 
 	/**
