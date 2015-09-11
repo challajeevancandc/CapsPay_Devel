@@ -35,8 +35,8 @@ Ext.define('CapsPay.view.adminview.system.stateminimumwages.StateMinimumWage', {
 			xtype : 'rownumberer',
 			width : 40
 		}, {
-			text : 'Idstate Min Wage',
-			dataIndex : 'id',
+			text : 'State Minimum Wage Id',
+			dataIndex : 'stateMinimumWageId',
 			minWidth : 150,
 			flex : 1,
 			hidden : true
@@ -47,7 +47,7 @@ Ext.define('CapsPay.view.adminview.system.stateminimumwages.StateMinimumWage', {
 			flex : 1
 		}, {
 			text : 'Loc Code',
-			dataIndex : 'locCode',
+			dataIndex : 'locationCode',
 			minWidth : 100,
 			flex : 1
 		}, {
@@ -57,14 +57,14 @@ Ext.define('CapsPay.view.adminview.system.stateminimumwages.StateMinimumWage', {
 			flex : 1,
 			hidden : true
 		}, {
-			text : 'Idlocation',
-			dataIndex : 'idlocation',
+			text : 'Location Id',
+			dataIndex : 'locationId',
 			minWidth : 100,
 			flex : 1,
 			hidden : true
 		}, {
 			text : 'Min Wage',
-			dataIndex : 'minWage',
+			dataIndex : 'minimumWage',
 			minWidth : 100,
 			flex : 1
 		}, {
@@ -77,13 +77,10 @@ Ext.define('CapsPay.view.adminview.system.stateminimumwages.StateMinimumWage', {
 			store : '{systemStateMinimumWage}'
 		},
 		flex : 1.5,
-		split : true,
-		listeners : {
-			itemclick : 'onStateMinimumWageSelect'
-		}
+		split : true
 	}, {
 		xtype : 'system-stateminimumwageform',
-		url : '',//CapsPay.util.Helper.getServicePath()+'Employees.json',
+		url : 'stateMinimumWageController/saveOrUpdateStateMinimumWage',
 		region : 'south',
 		flex : 1,
 		split : true,

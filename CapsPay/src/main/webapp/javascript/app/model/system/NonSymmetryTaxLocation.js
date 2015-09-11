@@ -6,29 +6,34 @@
 
 Ext.define('CapsPay.model.system.NonSymmetryTaxLocation', {
 	extend : 'Ext.data.Model',
+	idProperty : 'nonSymmetryTaxLocationId',
 	fields : [
 			{
-				name : 'id',
+				name : 'nonSymmetryTaxLocationId',
 				type : 'int'
 			},
 			{
-				name : 'idtaxNonSymmetry',
+				name : 'nonSymmetryTaxId',
 				type : 'int'
 			},
 			{
-				name : 'idlocation',
+				name : 'locationId',
 				type : 'int'
 			},
 			{
-				name : 'locCode',
+				name : 'locationCode',
 				type : 'string'
 			},
 			{
-				name : 'locName',
+				name : 'taxDescription',
 				type : 'string'
 			},
 			{
-				name : 'LocationLvl',
+				name : 'locationName',
+				type : 'string'
+			},
+			{
+				name : 'locationLevel',
 				type : 'int'
 			},
 			{
@@ -47,9 +52,7 @@ Ext.define('CapsPay.model.system.NonSymmetryTaxLocation', {
 				name : 'updateDatetime',
 				type : 'date',
 				convert : function(v, record) {
-					return Ext.util.Format.date(new Date(
-							record.data.updateDatetime), Helper
-							.getDefaultDateTimeFormat());
+					return Ext.util.Format.date(new Date(record.data.updateDatetime), Helper.getDefaultDateTimeFormat());
 				}
 			} ]
 

@@ -6,9 +6,11 @@
 
 Ext.define('CapsPay.model.system.SystemPrinter', {
 	extend : 'Ext.data.Model',
+	idProperty : 'printerId',
 	fields : [
 			{
-				name : 'idPrinter',
+				name : 'printerId',
+				defaultValue : 0,
 				type : 'int'
 			},
 			{
@@ -16,7 +18,7 @@ Ext.define('CapsPay.model.system.SystemPrinter', {
 				type : 'string'
 			},
 			{
-				name : 'idOffice',
+				name : 'officeId',
 				type : 'int'
 			},
 			{
@@ -39,9 +41,7 @@ Ext.define('CapsPay.model.system.SystemPrinter', {
 				name : 'createDatetime',
 				type : 'date',
 				convert : function(v, record) {
-					return Ext.util.Format.date(new Date(
-							record.data.createDatetime), Helper
-							.getDefaultDateTimeFormat());
+					return Ext.util.Format.date(new Date(record.data.createDatetime), Helper.getDefaultDateTimeFormat());
 				}
 			},
 			{
@@ -56,9 +56,7 @@ Ext.define('CapsPay.model.system.SystemPrinter', {
 				name : 'updateDatetime',
 				type : 'date',
 				convert : function(v, record) {
-					return Ext.util.Format.date(new Date(
-							record.data.updateDatetime), Helper
-							.getDefaultDateTimeFormat());
+					return Ext.util.Format.date(new Date(record.data.updateDatetime), Helper.getDefaultDateTimeFormat());
 				}
 			} ]
 });

@@ -9,18 +9,17 @@ Ext.define('CapsPay.view.adminview.system.wcmapping.WcMappingController', {
     alias: 'controller.system-wcmapping-viewctrl',
     
     onContractTypeSelect:function(cmb,rec,eOpts){
-    	var store=this.getStore('systemWcTypeList');    	
+    	var store = this.getStore('systemWcTypeList');    	
     	//reload records based upon id selection
     	Helper.getStoreRecordsBasedUponId(store,cmb);	 	
     },
     
     onWorkCompTypeSelect:function(cmb,rec,eOpts){
-    	var store=this.getStore('systemWcMappingList');    	
+    	var store = this.getStore('systemWcMappingList');    	
     	//reload records based upon id selection
     	Helper.getStoreRecordsBasedUponId(store,cmb);
     	// Searching the save button
-		var saveBtn = Ext.ComponentQuery.query('button[text="Save"]',
-				this.getView())[0];
+		var saveBtn = Ext.ComponentQuery.query('button[text="Save"]', this.getView())[0];
 		if (saveBtn) {
 			// enabling save button
 			saveBtn.setDisabled(false);
@@ -32,9 +31,10 @@ Ext.define('CapsPay.view.adminview.system.wcmapping.WcMappingController', {
 		this.currentForm = this.lookupReference('wcMappingForm');
 		this.currentGrid = this.lookupReference('wcMappingGrid');
 		var formFieldValues = this.currentForm.getValues();
-		formFieldValues.workersCompensationId = this.lookupReference('cmbWcTypeByContractType').getValue();
+		formFieldValues.workersCompensationId = this.lookupReference('workersCompensationCombo').getValue();
 		// Mixin - function to save the form
-		if (formFieldValues.workersCompenastionMappingId != null && formFieldValues.workersCompenastionMappingId != '') { // update the record
+		// update the record
+		if (formFieldValues.workersCompenastionMappingId != null && formFieldValues.workersCompenastionMappingId != '') { 
 			this.saveFormDetails(this.currentGrid, this.currentForm, formFieldValues, true);
 		} else { // new record saving
 			this.saveFormDetails(this.currentGrid, this.currentForm, formFieldValues, false);
@@ -45,8 +45,7 @@ Ext.define('CapsPay.view.adminview.system.wcmapping.WcMappingController', {
 	 * button when viewmodel is initializing
 	 */
 	initViewModel : function(viewModel) {
-		var saveBtn = Ext.ComponentQuery.query('button[text="Save"]',
-				this.getView())[0];
+		var saveBtn = Ext.ComponentQuery.query('button[text="Save"]',this.getView())[0];
 		if (saveBtn != undefined)
 			saveBtn.setDisabled(true);
 	}

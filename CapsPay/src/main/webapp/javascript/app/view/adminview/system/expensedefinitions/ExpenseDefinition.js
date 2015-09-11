@@ -85,7 +85,7 @@ Ext.define('CapsPay.view.adminview.system.expensedefinitions.ExpenseDefinition',
 			flex : 1
 		}, {
 			text : 'PaySepCheck',
-			dataIndex : 'paySepCheck',
+			dataIndex : 'canPayExpenseOnSeparateCheck',
 			minWidth : 100,
 			flex : 1,
 			hidden : true
@@ -93,13 +93,10 @@ Ext.define('CapsPay.view.adminview.system.expensedefinitions.ExpenseDefinition',
 
 		],
 		bind : {
-			store : '{systemExpenseDefinition}'
+			store : '{systemExpenseDefinitionList}'
 		},
 		flex : 1,
-		split : true,
-		listeners : {
-			itemclick : 'onExpenseDefinitionSelect'
-		}
+		split : true
 	}, {
 		xtype : 'system-expensedefinitionform',
 		url : '',// CapsPay.util.Helper.getServicePath()+'Employees.json',

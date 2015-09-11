@@ -39,32 +39,32 @@ Ext.define('CapsPay.view.adminview.system.paytypemapping.PayTypeMapping',
 				xtype : 'rownumberer',
 				width : 40
 			}, {
-				text : 'Idgross Mapping',
-				dataIndex : 'idgrossMapping',
+				text : 'Pay Type Mapping Id',
+				dataIndex : 'payTypeMappingId',
 				minWidth : 150,
 				flex : 1,
 				hidden : true
 			}, {
-				text : 'Idcontract',
-				dataIndex : 'idcontract',
+				text : 'Contract Id',
+				dataIndex : 'contractId',
 				minWidth : 100,
 				flex : 1,
 				hidden : true
 			}, {
-				text : 'Idunioncontract',
-				dataIndex : 'idunioncontract',
+				text : 'Union Contract Id',
+				dataIndex : 'unionContractId',
 				minWidth : 100,
 				flex : 1,
 				hidden : true
 			}, {
-				text : 'Idschedule',
-				dataIndex : 'idschedule',
+				text : 'Schedule Id',
+				dataIndex : 'scheduleId',
 				minWidth : 100,
 				flex : 1,
 				hidden : true
 			}, {
-				text : 'Idscheduleoccupation',
-				dataIndex : 'idscheduleoccupation',
+				text : 'Schedule Occupation Id',
+				dataIndex : 'scheduleOccupationId',
 				minWidth : 150,
 				flex : 1,
 				hidden : true
@@ -87,7 +87,7 @@ Ext.define('CapsPay.view.adminview.system.paytypemapping.PayTypeMapping',
 				flex : 1
 			}, {
 				text : 'Mult',
-				dataIndex : 'gMult',
+				dataIndex : 'multiplier',
 				minWidth : 50,
 				flex : 1
 			}, {
@@ -131,7 +131,7 @@ Ext.define('CapsPay.view.adminview.system.paytypemapping.PayTypeMapping',
 				flex : 1
 			}, {
 				text : 'Occ Code',
-				dataIndex : 'occCode',
+				dataIndex : 'occupationCode',
 				minWidth : 100,
 				flex : 1
 			}, {
@@ -166,7 +166,7 @@ Ext.define('CapsPay.view.adminview.system.paytypemapping.PayTypeMapping',
 				hidden : true
 			}, {
 				text : 'Incl Gold Hrs In Weekly Gty',
-				dataIndex : 'inclGoldHrsInWeeklyGty',
+				dataIndex : 'includeGoldHrsInWeeklyGty',
 				minWidth : 200,
 				flex : 1
 			}, {

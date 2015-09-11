@@ -59,7 +59,7 @@ Ext
 								fieldLabel : 'Contract Type',
 								cls : 'tbLblCls',
 								forceSelection : true,
-								reference : 'ComboContractTypeItemId',
+								reference : 'contractTypeCombo',
 								allowBlank : false,
 								name : 'contractType',
 								listeners : {
@@ -72,7 +72,7 @@ Ext
 								padding : '5 5 0 0',
 								fieldLabel : 'Work Comp',
 								cls : 'tbLblCls',
-								reference : 'cmbWcTypeByContractType',
+								reference : 'workersCompensationCombo',
 								bind : {
 									store : '{systemWcTypeList}'
 								},

@@ -39,8 +39,8 @@ Ext.define('CapsPay.view.adminview.system.otherpaydefinition.OtherPayDefinition'
 				xtype : 'rownumberer',
 				width : 40
 			}, {
-				text : 'Idother Pay Definition',
-				dataIndex : 'id',
+				text : 'Other Pay Definition Id',
+				dataIndex : 'otherPayDefinitionId',
 				minWidth : 200,
 				flex : 1,
 				hidden : true
@@ -82,7 +82,7 @@ Ext.define('CapsPay.view.adminview.system.otherpaydefinition.OtherPayDefinition'
 				flex : 1
 			}, {
 				text : 'Supplemental Pay',
-				dataIndex : 'suplPay',
+				dataIndex : 'supplementalPay',
 				minWidth : 150,
 				flex : 1,
 				hidden : true
@@ -90,16 +90,13 @@ Ext.define('CapsPay.view.adminview.system.otherpaydefinition.OtherPayDefinition'
 
 			],
 			bind : {
-				store : '{systemOtherPayDefinition}'
+				store : '{systemOtherPayDefinitionList}'
 			},
 			flex : 1,
-			split : true,
-			listeners : {
-				itemclick : 'onOtherPayDefinitionSelect'
-			}
+			split : true
 		}, {
 			xtype : 'system-otherpaydefinitionform',
-			url : '',//CapsPay.util.Helper.getServicePath()+'Employees.json',
+			url : 'otherPayDefinitionController/saveOrUpdateOtherPayDefinition',
 			region : 'south',
 			flex : 2,
 			split : true,

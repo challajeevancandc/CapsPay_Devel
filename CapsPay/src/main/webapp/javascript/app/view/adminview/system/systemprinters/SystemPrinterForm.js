@@ -21,13 +21,22 @@ Ext.define('CapsPay.view.adminview.system.systemprinters.SystemPrinterForm', {
 		anchor : '100%',
 	//        labelStyle: 'font-weight:bold'
 	},
-	items : [ {
-		fieldLabel : 'idPrinter',
+	items : [
+	/*hidden field value is used to save the form*/
+	{
+		fieldLabel : 'Printer Id',
 		anchor : '40%',
 		maxLength : 15,
 		hidden : true,
-		name : 'idPrinter'
+		name : 'printerId'
 	}, {
+		xtype : 'customtextfield',
+		fieldLabel : 'UpdateCount',
+		hidden : true,
+		name : 'updateCount'
+	},
+	/*end*/
+	{
 		fieldLabel : 'Printer Name',
 		maxWidth : 300,
 		labelWidth : 100,
@@ -44,11 +53,11 @@ Ext.define('CapsPay.view.adminview.system.systemprinters.SystemPrinterForm', {
 		valueField : 'id',
 		displayField : 'processCenterName',
 		queryMode : 'local',
-		reference : 'officeListComb',
+		reference : 'officeListCombo',
 		maxWidth : 300,
 		labelWidth : 100,
 		forceSelection : true,
-		name : 'idOffice'
+		name : 'officeId'
 	}, {
 		xtype : 'container',
 		anchor : '80%',

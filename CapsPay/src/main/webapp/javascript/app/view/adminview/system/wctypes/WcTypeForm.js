@@ -22,7 +22,7 @@ Ext.define('CapsPay.view.adminview.system.wctypes.WcTypeForm', {
 	items : [
 	/*hidden field value is used to save the form*/
 	{
-		fieldLabel : 'idaxWorkCompDef',
+		fieldLabel : 'WorkersCompensationId',
 		maxLength : 15,
 		hidden : true,
 		name : 'workersCompensationId'

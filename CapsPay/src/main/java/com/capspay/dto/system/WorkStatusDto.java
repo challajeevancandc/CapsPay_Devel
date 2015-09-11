@@ -7,9 +7,9 @@ public class WorkStatusDto implements Serializable {
 
 	private static final long serialVersionUID = 3878594319220171726L;
 
-	private Long id;
+	private Long workStatusId;
 	private String contractType;
-	private Long idunionlocal;
+	private Long unionlocalId;
 	private String workStatus;
 	private String workStatusDesc;
 	private String workStatusOrder;
@@ -17,13 +17,21 @@ public class WorkStatusDto implements Serializable {
 	private Integer updateCount;
 	private Date updateDatetime;
 	private Long updateUser;
-
-	public Long getId() {
-		return id;
+	
+	public Long getWorkStatusId() {
+		return workStatusId;
 	}
 
-	public void setId(Long id) {
-		this.id = id;
+	public void setWorkStatusId(Long workStatusId) {
+		this.workStatusId = workStatusId;
+	}
+
+	public Long getUnionlocalId() {
+		return unionlocalId;
+	}
+
+	public void setUnionlocalId(Long unionlocalId) {
+		this.unionlocalId = unionlocalId;
 	}
 
 	public String getContractType() {
@@ -33,15 +41,7 @@ public class WorkStatusDto implements Serializable {
 	public void setContractType(String contractType) {
 		this.contractType = contractType;
 	}
-
-	public Long getIdunionlocal() {
-		return idunionlocal;
-	}
-
-	public void setIdunionlocal(Long idunionlocal) {
-		this.idunionlocal = idunionlocal;
-	}
-
+	
 	public String getWorkStatus() {
 		return workStatus;
 	}
