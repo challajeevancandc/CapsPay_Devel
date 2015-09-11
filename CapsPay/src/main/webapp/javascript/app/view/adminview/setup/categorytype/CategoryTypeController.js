@@ -32,7 +32,8 @@ Ext.define('CapsPay.view.adminview.setup.categorytype.CategoryTypeController', {
 		var formFieldValues = this.currentForm.getValues();
 		formFieldValues.eorId = eorCmb.getValue();
 		// Mixin - function to save the form
-		if (formFieldValues.categoryTypeId != null && formFieldValues.categoryTypeId != '') { // update the record
+		// update the record
+		if (formFieldValues.categoryTypeId != null && formFieldValues.categoryTypeId != '') { 
 			this.saveFormDetails(this.currentGrid, this.currentForm, formFieldValues, true);
 		} else { // new record saving
 			this.saveFormDetails(this.currentGrid, this.currentForm, formFieldValues, false);
