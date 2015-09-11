@@ -6,16 +6,17 @@ public class OverheadTypeComboDto implements Serializable {
 
 	private static final long serialVersionUID = -5860510440353080297L;
 
-	private Long id;
+	private Long overheadTypeId;
 	private String overheadType;
 	private String description;
 
-	public Long getId() {
-		return id;
+
+	public Long getOverheadTypeId() {
+		return overheadTypeId;
 	}
 
-	public void setId(Long id) {
-		this.id = id;
+	public void setOverheadTypeId(Long overheadTypeId) {
+		this.overheadTypeId = overheadTypeId;
 	}
 
 	public String getOverheadType() {
