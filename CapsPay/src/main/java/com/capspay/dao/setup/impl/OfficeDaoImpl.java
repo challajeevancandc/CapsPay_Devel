@@ -38,6 +38,8 @@ public class OfficeDaoImpl implements OfficeDao {
 	 */
 	@Override
 	public Office saveOrUpdateOffice(Office office) {
+		logger.info("OfficeDaoImpl -> saveOrUpdateOffice");
+		office = entityManager.merge(office);
 		/*
 		 * Serializable idOffice = null; Session session =
 		 * this.sessionFactory.getCurrentSession();
@@ -52,7 +54,7 @@ public class OfficeDaoImpl implements OfficeDao {
 		 * } Object obj = session.get(Office.class, idOffice); Office
 		 * contractObj = (Office) obj; return contractObj;
 		 */
-		return null;
+		return office;
 	}
 
 	/**

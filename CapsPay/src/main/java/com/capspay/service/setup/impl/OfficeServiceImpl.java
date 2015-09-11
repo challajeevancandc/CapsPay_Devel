@@ -27,8 +27,7 @@ import com.capspay.service.setup.OfficeService;
 @Service(value = "officeService")
 @Transactional
 public class OfficeServiceImpl implements OfficeService {
-	private static final Logger logger = LoggerFactory
-			.getLogger(OfficeServiceImpl.class);
+	private static final Logger logger = LoggerFactory.getLogger(OfficeServiceImpl.class);
 
 	@Autowired
 	OfficeDao officeDao;
@@ -48,14 +47,16 @@ public class OfficeServiceImpl implements OfficeService {
 
 	@Override
 	public OfficeDto saveOrUpdateOffice(OfficeDto officeDto) {
-		officeDto.setUpdateUser(8264L);
+		//officeDto.setUpdateUser(8264L);
 		Office office = new Office();
 		BeanUtils.copyProperties(officeDto, office);
+		if(office.getOfficeId() <= 0){
+			office.setOfficeId(null);
+		}
 		office = this.officeDao.saveOrUpdateOffice(office);
 		logger.info("OfficeServiceImpl -> saveOrUpdateOffice");
 		BeanUtils.copyProperties(office, officeDto);
 		return officeDto;
-
 	}
 	
 	@Override

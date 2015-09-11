@@ -20,7 +20,7 @@ Ext.define('CapsPay.model.setup.Office', {
 				type : 'string'
 			},
 			{
-				name : 'virtualOffice',
+				name : 'isVirtualOffice',
 				type : 'int'
 			},
 			{
@@ -79,17 +79,14 @@ Ext.define('CapsPay.model.setup.Office', {
 				name : 'updateDatetime',
 				type : 'date',
 				convert : function(v, record) {
-					return Ext.util.Format.date(new Date(
-							record.data.updateDatetime), Helper
-							.getDefaultDateTimeFormat());
+					return Ext.util.Format.date(new Date(record.data.updateDatetime), Helper.getDefaultDateTimeFormat());
 				}
 			},
 			{
 				name : 'processCenterName',
 				type : 'string',
 				convert : function(v, record) {
-					return record.get('officeName') + ' - '
-							+ record.get('officeAbrev')
+					return record.get('officeName') + ' - '+ record.get('officeAbrev');
 				}
 			} ]
 

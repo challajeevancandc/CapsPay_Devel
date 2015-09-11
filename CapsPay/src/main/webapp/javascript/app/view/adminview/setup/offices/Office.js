@@ -63,7 +63,7 @@ Ext.define('CapsPay.view.adminview.setup.offices.Office', {
 			hidden : true
 		}, {
 			text : 'Virtual',
-			dataIndex : 'virtualOffice'
+			dataIndex : 'isVirtualOffice'
 		}, {
 			text : 'City',
 			dataIndex : 'city'
@@ -82,7 +82,7 @@ Ext.define('CapsPay.view.adminview.setup.offices.Office', {
 		],
 		region : 'center',
 		bind : {
-			store : '{setupOffices}'
+			store : '{setupOfficesList}'
 		},
 		flex : 1,
 		split : true
