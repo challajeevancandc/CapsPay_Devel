@@ -10,7 +10,7 @@ Ext.define('CapsPay.view.adminview.system.expensedefinitions.ExpenseDefinitionMo
 	stores:{
 		systemExpenseDefinitionList:{
 			 model : 'CapsPay.model.system.ExpenseDefinition',
-			 autoLoad : false,
+			 autoLoad : true,
 			 proxy : {
 		            type : 'ajax',
 		            url : 'expenseDefinitionController/getExpenseDefinitionList',

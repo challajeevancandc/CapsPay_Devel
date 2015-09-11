@@ -31,14 +31,14 @@ public class LocationDaoImpl implements LocationDao {
 	@Override
 	@SuppressWarnings("unchecked")
 	public List<Location> getAllLocationDetails() {
-		List<Location> arrayLocation = new ArrayList<Location>();
+		List<Location> locationList = new ArrayList<Location>();
 		logger.info("LocationDaoImpl -> getAllLocationDetails");
 		try {
-			arrayLocation = entityManager.createNamedQuery(Location.GET_LOCATION_LIST).getResultList();
+			locationList = entityManager.createNamedQuery(Location.GET_LOCATION_LIST).getResultList();
 		} catch (Exception e) {
 			e.printStackTrace();
 		}
-		return arrayLocation;
+		return locationList;
 	}
 
 	/**
