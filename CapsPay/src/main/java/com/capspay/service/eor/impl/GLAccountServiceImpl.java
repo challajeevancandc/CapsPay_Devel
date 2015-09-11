@@ -58,8 +58,9 @@ public class GLAccountServiceImpl implements GLAccountService {
 	 */
 	@Override
 	public Long getTotalGLAccount(String filter) {
-		logger.info("GLAccountServiceImpl -> getTotalGLAccount");
-		return glAccountDao.getTotalGLAccount(filter);
+		/*logger.info("GLAccountServiceImpl -> getTotalGLAccount");
+		return glAccountDao.getTotalGLAccount(filter);*/
+		return null;
 	}
 
 	/**
@@ -68,13 +69,18 @@ public class GLAccountServiceImpl implements GLAccountService {
 
 	@Override
 	public GLAccountDto saveOrUpdateGLAccount(GLAccountDto glAccountDto) {
-		glAccountDto.setUpdateUser(8264L);
+		//glAccountDto.setUpdateUser(8264L);
+		
 		GLAccount glAccount = new GLAccount();
 		BeanUtils.copyProperties(glAccountDto, glAccount);
+		if (glAccount.getGlAccountId() <= 0) {
+			glAccount.setGlAccountId(null);
+		}
 		glAccount = this.glAccountDao.saveOrUpdateGLAccount(glAccount);
-		logger.info("GLAccountServiceImpl -> saveOrUpdateGLAccount");
+		logger.info("LocationServiceImpl -> saveOrUpdateGLAccount");
 		BeanUtils.copyProperties(glAccount, glAccountDto);
 		return glAccountDto;
+		
 	}
 
 	/**
