@@ -6,9 +6,11 @@
 
 Ext.define('CapsPay.model.setup.WcCode', {
 	extend : 'Ext.data.Model',
+	idProperty : 'wcCodeId',
 	fields : [
 			{
 				name : 'wcCodeId',
+				defaultValue : 0,
 				type : 'int'
 			},
 			{

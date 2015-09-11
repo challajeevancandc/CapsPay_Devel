@@ -55,11 +55,13 @@ public class WcCodeServiceImpl implements WcCodeService {
 
 	@Override
 	public WcCodeDto saveOrUpdateWcCode(WcCodeDto wcCodeDto) {
-		wcCodeDto.setUpdateUser(8264L);
 		WcCode wcCode = new WcCode();
 		BeanUtils.copyProperties(wcCodeDto, wcCode);
+		if (wcCode.getWcCodeId() <= 0) {
+			wcCode.setWcCodeId(null);
+		}
 		wcCode = this.wcCodeDao.saveOrUpdateWcCode(wcCode);
-		logger.info("WcCodeServiceImpl -> saveOrUpdateWcCode");
+		logger.info("WcCodeServiceImpl -> saveOrUpdateLocation");
 		BeanUtils.copyProperties(wcCode, wcCodeDto);
 		return wcCodeDto;
 	}

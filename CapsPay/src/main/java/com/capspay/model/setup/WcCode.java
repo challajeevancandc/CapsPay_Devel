@@ -67,7 +67,11 @@ public class WcCode implements Serializable {
 	}
 
 	public void setWcCodeId(Long wcCodeId) {
-		this.wcCodeId = wcCodeId;
+		 if(wcCodeId == null){
+            this.wcCodeId =0L;
+       }else{
+    	   this.wcCodeId = wcCodeId;
+       }
 	}
 
 	public String getWcCode() {
