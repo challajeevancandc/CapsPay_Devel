@@ -6,9 +6,11 @@
 
 Ext.define('CapsPay.model.setup.BenefitGroup', {
 	extend : 'Ext.data.Model',
+	idProperty : 'benefitGroupId',
 	fields : [
 			{
 				name : 'benefitGroupId',
+				defaultValue : 0,
 				type : 'int'
 			},
 			{
@@ -72,7 +74,7 @@ Ext.define('CapsPay.model.setup.BenefitGroup', {
 				type : 'int'
 			},
 			{
-				name : 'updateDateTime',
+				name : 'updateDatetime',
 				type : 'date',
 				convert : function(v, record) {
 					return Ext.util.Format.date(new Date(record.data.updateDateTime), Helper.getDefaultDateTimeFormat());

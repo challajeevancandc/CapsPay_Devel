@@ -20,8 +20,7 @@ import com.capspay.model.setup.BenefitGroup;
  */
 @Repository
 public class BenefitGroupDaoImpl implements BenefitGroupDao {
-	private static final Logger logger = LoggerFactory
-			.getLogger(BenefitGroupDaoImpl.class);
+	private static final Logger logger = LoggerFactory.getLogger(BenefitGroupDaoImpl.class);
 
 	@PersistenceContext
 	private EntityManager entityManager;
@@ -31,12 +30,6 @@ public class BenefitGroupDaoImpl implements BenefitGroupDao {
 	public List<BenefitGroup> getBenefitGroupList() {
 		logger.info("BenefitGroupDaoImpl -> getBenefitGroupList");
 		return (List<BenefitGroup>) entityManager.createNamedQuery(BenefitGroup.GET_BENEFIT_GROUP_LIST).getResultList();
-		/*
-		 * return (List<BenefitGroup>) this.sessionFactory.getCurrentSession()
-		 * .createCriteria(BenefitGroup.class) .add(Restrictions.ne("deleted",
-		 * 1)) .addOrder(Order.asc("benefitGroup"))
-		 * .addOrder(Order.asc("description")).list();
-		 */
 	}
 
 	/**
@@ -44,21 +37,9 @@ public class BenefitGroupDaoImpl implements BenefitGroupDao {
 	 */
 	@Override
 	public BenefitGroup saveOrUpdateBenefitGroup(BenefitGroup benefitGroup) {
-		/*
-		 * Serializable idbenefitGroup = null; Session session =
-		 * this.sessionFactory.getCurrentSession();
-		 * logger.info("BenefitGroupDaoImpl -> saveOrUpdateBenefitGroup"); try {
-		 * // To update/delete BenefitGroup if idbenefitGroup is already exist
-		 * if (benefitGroup.getId() != null) {
-		 * logger.info("BenefitGroupDaoImpl -> Update BenefitGroup");
-		 * session.update(benefitGroup); idbenefitGroup = benefitGroup.getId();
-		 * } else { // save BenefitGroup in case of new or copy
-		 * logger.info("BenefitGroupDaoImpl -> save BenefitGroup");
-		 * idbenefitGroup = session.save(benefitGroup); } } catch (Exception e)
-		 * { e.printStackTrace(); } Object obj = session.get(BenefitGroup.class,
-		 * idbenefitGroup); BenefitGroup benefitGroupObj = (BenefitGroup) obj;
-		 */
-		return null;
+		logger.info("BenefitGroupDaoImpl -> saveOrUpdateBenefitGroup");
+		benefitGroup = entityManager.merge(benefitGroup);
+		return benefitGroup;
 	}
 
 	/**
@@ -74,20 +55,6 @@ public class BenefitGroupDaoImpl implements BenefitGroupDao {
 		try {
 
 			return (List<BenefitGroup>) entityManager.createNamedQuery(BenefitGroup.GET_BENEFIT_GROUP_COMBO_LIST).getResultList();
-			/*
-			 * List<Object[]> benefitGroupList = this.sessionFactory
-			 * .getCurrentSession() .createCriteria(BenefitGroup.class)
-			 * .setProjection( Projections.projectionList()
-			 * .add(Projections.property("id"))
-			 * .add(Projections.property("benefitGroup"))
-			 * .add(Projections.property("description")))
-			 * .add(Restrictions.ne("deleted", 1))
-			 * .addOrder(Order.asc("benefitGroup"))
-			 * .addOrder(Order.asc("description")).list(); Iterator<Object[]> it
-			 * = benefitGroupList.iterator(); while (it.hasNext()) { Object[]
-			 * benefitGroupObj = (Object[]) it.next();
-			 * benefitGroupArray.add(benefitGroupObj); }
-			 */
 
 		} catch (Exception e) {
 			e.printStackTrace();

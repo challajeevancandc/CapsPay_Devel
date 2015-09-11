@@ -54,9 +54,9 @@ Ext.define('CapsPay.util.Validation', {
 	isValidZipCode : function(countryField,stateField,zipField){
 		var regExp1 = /^\d{5}$/;
 		var regExp2 = /^\d{5}-\d{4}$/;
-		var countryValue = countryField.getValue().toString();
+		var countryValue = countryField.getValue() == null ? '' : countryField.getValue().toString(); 
 		var stateValue = stateField.getValue() == null ? '': stateField.getValue().toString();
-		var zipValue = zipField.getValue().toString();
+		var zipValue = zipField.getValue() == null ? '': zipField.getValue().toString();
 		
 		//Require a valid State if the country is either US or CA.
 		if((countryValue.indexOf('US') != -1 || countryValue.indexOf('CA') != -1) && stateValue.trim().length == 0){

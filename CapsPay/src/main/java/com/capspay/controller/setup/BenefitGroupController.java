@@ -26,8 +26,7 @@ import com.capspay.service.setup.BenefitGroupService;
 @RestController
 public class BenefitGroupController {
 
-	private static final Logger logger = LoggerFactory
-			.getLogger(BenefitGroupController.class);
+	private static final Logger logger = LoggerFactory.getLogger(BenefitGroupController.class);
 
 	@Autowired
 	private BenefitGroupService benefitGroupService;
@@ -41,8 +40,7 @@ public class BenefitGroupController {
 	@ResponseBody
 	public List<BenefitGroupDto> getBenefitGroupList() {
 		logger.info("BenefitGroupController -> getBenefitGroupList");
-		List<BenefitGroupDto> benefitGroupDtos = benefitGroupService
-				.getBenefitGroupList();
+		List<BenefitGroupDto> benefitGroupDtos = benefitGroupService.getBenefitGroupList();
 		return benefitGroupDtos;
 	}
 
@@ -53,17 +51,12 @@ public class BenefitGroupController {
 	 */
 	@RequestMapping(value = "/benefitGroupController/saveOrUpdateBenefitGroup", method = RequestMethod.POST, headers = "Accept=application/json")
 	public @ResponseBody
-	BenefitGroupDto saveOrUpdateBenefitGroup(
-			@RequestBody BenefitGroupDto benefitGroupDto) {
-		try {
+	BenefitGroupDto saveOrUpdateBenefitGroup(@RequestBody BenefitGroupDto benefitGroupDto) {
+		
 			logger.info("BenefitGroupController -> saveOrUpdateBenefitGroup");
-			benefitGroupDto = this.benefitGroupService
-					.saveOrUpdateBenefitGroup(benefitGroupDto);
+			benefitGroupDto = this.benefitGroupService.saveOrUpdateBenefitGroup(benefitGroupDto);
 			benefitGroupDto.setSuccess(true);
 			return benefitGroupDto;
-		} catch (Exception e) {
-			return benefitGroupDto;
-		}
 	}
 
 	/**
@@ -77,8 +70,7 @@ public class BenefitGroupController {
 	public @ResponseBody
 	List<BenefitGroupComboDto> getBenefitGroupComboList(String filterParam) {
 		logger.info("BenefitGroupController -> getBenefitGroupComboList");
-		List<BenefitGroupComboDto> benefitGroupComboDtoList = this.benefitGroupService
-				.getBenefitGroupComboList(filterParam);
+		List<BenefitGroupComboDto> benefitGroupComboDtoList = this.benefitGroupService.getBenefitGroupComboList(filterParam);
 		return benefitGroupComboDtoList;
 	}
 
