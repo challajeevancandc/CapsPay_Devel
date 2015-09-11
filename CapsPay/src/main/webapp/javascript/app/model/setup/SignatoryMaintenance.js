@@ -6,9 +6,11 @@
 
 Ext.define('CapsPay.model.setup.SignatoryMaintenance', {
 	extend : 'Ext.data.Model',
+	idProperty : 'signatoryId',
 	fields : [
 			{
 				name : 'signatoryId',
+				defaultValue : 0,
 				type : 'int'
 			},
 			{
