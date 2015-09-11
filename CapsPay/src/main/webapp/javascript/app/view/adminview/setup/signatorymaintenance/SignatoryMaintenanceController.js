@@ -13,8 +13,8 @@ Ext.define('CapsPay.view.adminview.setup.signatorymaintenance.SignatoryMaintenan
 	alias : 'controller.setup-signatorymaintenance-viewctrl',
 	
 	initViewModel:function(viewModel){
-		var store=viewModel.getStore('setupSignatoryMaintenance');
-		var eorCmb=Ext.ComponentQuery.query('#cmbHeaderEorListId')[0];
+		var store = viewModel.getStore('setupSignatoryMaintenanceList');
+		var eorCmb = Ext.ComponentQuery.query('#cmbHeaderEorListId')[0];
 		if(eorCmb){
 			store.getProxy().setExtraParams({'ideor' : eorCmb.getValue()});
 			store.load();

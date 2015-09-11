@@ -25,10 +25,8 @@ import com.capspay.service.setup.SignatoryMaintenanceService;
  */
 @Service(value = "signatoryMaintenanceService")
 @Transactional
-public class SignatoryMaintenanceServiceImpl implements
-		SignatoryMaintenanceService {
-	private static final Logger logger = LoggerFactory
-			.getLogger(SignatoryMaintenanceServiceImpl.class);
+public class SignatoryMaintenanceServiceImpl implements SignatoryMaintenanceService {
+	private static final Logger logger = LoggerFactory.getLogger(SignatoryMaintenanceServiceImpl.class);
 
 	@Autowired
 	SignatoryMaintenanceDao signatoryMaintenanceDao;
@@ -39,14 +37,12 @@ public class SignatoryMaintenanceServiceImpl implements
 	 */
 	@Override
 	public List<SignatoryMaintenanceDto> getSignatoryMaintenanceList(Long ideor) {
-		List<SignatoryMaintenance> signatoryMaintenanceList = signatoryMaintenanceDao
-				.getSignatoryMaintenanceList(ideor);
+		List<SignatoryMaintenance> signatoryMaintenanceList = signatoryMaintenanceDao.getSignatoryMaintenanceList(ideor);
 		logger.info("SignatoryMaintenanceServiceImpl -> getSignatoryMaintenanceList");
 		List<SignatoryMaintenanceDto> result = new ArrayList<SignatoryMaintenanceDto>();
 		for (SignatoryMaintenance signatoryMaintenance : signatoryMaintenanceList) {
 			SignatoryMaintenanceDto signatoryMaintenanceDto = new SignatoryMaintenanceDto();
-			BeanUtils.copyProperties(signatoryMaintenance,
-					signatoryMaintenanceDto);
+			BeanUtils.copyProperties(signatoryMaintenance,signatoryMaintenanceDto);
 			result.add(signatoryMaintenanceDto);
 		}
 		return result;
@@ -57,13 +53,14 @@ public class SignatoryMaintenanceServiceImpl implements
 	 */
 
 	@Override
-	public SignatoryMaintenanceDto saveOrUpdateSignatoryMaintenance(
-			SignatoryMaintenanceDto signatoryMaintenanceDto) {
-		signatoryMaintenanceDto.setUpdateUser(8264L);
+	public SignatoryMaintenanceDto saveOrUpdateSignatoryMaintenance(SignatoryMaintenanceDto signatoryMaintenanceDto) {
+		//signatoryMaintenanceDto.setUpdateUser(8264L);
 		SignatoryMaintenance signatoryMaintenance = new SignatoryMaintenance();
 		BeanUtils.copyProperties(signatoryMaintenanceDto, signatoryMaintenance);
-		signatoryMaintenance = this.signatoryMaintenanceDao
-				.saveOrUpdateSignatoryMaintenance(signatoryMaintenance);
+		if(signatoryMaintenance.getSignatoryId()<=0){
+			signatoryMaintenance.setSignatoryId(null);
+		}
+		signatoryMaintenance = this.signatoryMaintenanceDao.saveOrUpdateSignatoryMaintenance(signatoryMaintenance);
 		logger.info("SignatoryMaintenanceServiceImpl -> saveOrUpdateSignatoryMaintenance");
 		BeanUtils.copyProperties(signatoryMaintenance, signatoryMaintenanceDto);
 		return signatoryMaintenanceDto;

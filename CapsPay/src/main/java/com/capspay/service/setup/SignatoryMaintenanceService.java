@@ -8,6 +8,5 @@ public interface SignatoryMaintenanceService {
 
 	List<SignatoryMaintenanceDto> getSignatoryMaintenanceList(Long ideor);
 
-	SignatoryMaintenanceDto saveOrUpdateSignatoryMaintenance(
-			SignatoryMaintenanceDto signatoryMaintenanceDto);
+	SignatoryMaintenanceDto saveOrUpdateSignatoryMaintenance(SignatoryMaintenanceDto signatoryMaintenanceDto);
 }
