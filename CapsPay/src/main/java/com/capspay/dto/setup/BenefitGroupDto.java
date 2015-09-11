@@ -25,15 +25,14 @@ public class BenefitGroupDto implements Serializable {
 	private Date updateDatetime;
 	private Long updateUser;
 	private Boolean success = false;
-
 	
 
 	public Long getBenefitGroupId() {
 		return benefitGroupId;
 	}
 
-	public void setBenefitGroupid(Long benefitGroupid) {
-		this.benefitGroupId = benefitGroupid;
+	public void setBenefitGroupId(Long benefitGroupId) {
+		this.benefitGroupId = benefitGroupId;
 	}
 
 	public String getBenefitGroup() {
@@ -153,6 +152,7 @@ public class BenefitGroupDto implements Serializable {
 	}
 
 	public void setUpdateDatetime(Date updateDatetime) {
+		
 		this.updateDatetime = updateDatetime;
 	}
 

@@ -15,8 +15,8 @@ Ext.define('CapsPay.view.adminview.setup.benefitgroup.BenefitGroupController',
 	mixins : [ 'CapsPay.util.CommonToolbarFunction' ],
 	//overriding save functionality
 	onSaveBtnClick : function(btn) {
-		this.currentForm = this.lookupReference('benefitGroupGrid');
-		this.currentGrid = this.lookupReference('benefitGroupform');
+		this.currentForm = this.lookupReference('benefitGroupform');
+		this.currentGrid = this.lookupReference('benefitGroupGrid');
 		var formFieldValues = this.currentForm.getValues();
 		//Mixin - function to save the form
 		if(this.currentForm.isValid() && Validation.isValidZipCode(this.lookupReference('cmbCountry'),this.lookupReference('cmbState'),this.lookupReference('txtZip'))){

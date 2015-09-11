@@ -55,7 +55,7 @@ Ext.define('CapsPay.view.adminview.setup.benefitgroup.BenefitGroupForm', {
 		xtype : 'customtextfield',
 		fieldLabel : 'Address 1',
 		anchor : '70%',
-		allowBlank : false,
+		allowBlank : true,
 		maxLength : 40,
 		maxWidth : 520,
 		name : 'address1'
@@ -70,7 +70,7 @@ Ext.define('CapsPay.view.adminview.setup.benefitgroup.BenefitGroupForm', {
 		xtype : 'customtextfield',
 		fieldLabel : 'City',
 		anchor : '70%',
-		allowBlank : false,
+		allowBlank : true,
 		maxLength : 20,
 		maxWidth : 300,
 		name : 'city'

@@ -27,8 +27,7 @@ import com.capspay.service.setup.BenefitGroupService;
 @Service(value = "benefitGroupService")
 @Transactional
 public class BenefitGroupServiceImpl implements BenefitGroupService {
-	private static final Logger logger = LoggerFactory
-			.getLogger(BenefitGroupServiceImpl.class);
+	private static final Logger logger = LoggerFactory.getLogger(BenefitGroupServiceImpl.class);
 
 	@Autowired
 	BenefitGroupDao benefitGroupDao;
@@ -39,8 +38,7 @@ public class BenefitGroupServiceImpl implements BenefitGroupService {
 	 */
 	@Override
 	public List<BenefitGroupDto> getBenefitGroupList() {
-		List<BenefitGroup> benefitGroupList = benefitGroupDao
-				.getBenefitGroupList();
+		List<BenefitGroup> benefitGroupList = benefitGroupDao.getBenefitGroupList();
 		logger.info("BenefitGroupServiceImpl -> getBenefitGroupList");
 		List<BenefitGroupDto> result = new ArrayList<BenefitGroupDto>();
 		for (BenefitGroup benefitGroup : benefitGroupList) {
@@ -56,19 +54,20 @@ public class BenefitGroupServiceImpl implements BenefitGroupService {
 	 */
 
 	@Override
-	public BenefitGroupDto saveOrUpdateBenefitGroup(
-			BenefitGroupDto benefitGroupDto) {
-		benefitGroupDto.setUpdateUser(8264L);
+	public BenefitGroupDto saveOrUpdateBenefitGroup(BenefitGroupDto benefitGroupDto) {
+		//benefitGroupDto.setUpdateUser(8264L);
 		BenefitGroup benefitGroup = new BenefitGroup();
 		BeanUtils.copyProperties(benefitGroupDto, benefitGroup);
-		benefitGroup = this.benefitGroupDao
-				.saveOrUpdateBenefitGroup(benefitGroup);
+		if(benefitGroup.getBenefitGroupId()<=0){
+			benefitGroup.setBenefitGroupId(null);
+		}
+		benefitGroup = this.benefitGroupDao.saveOrUpdateBenefitGroup(benefitGroup);
 		logger.info("BenefitGroupServiceImpl -> saveOrUpdateBenefitGroup");
 		BeanUtils.copyProperties(benefitGroup, benefitGroupDto);
 		return benefitGroupDto;
 	}
 
-	/**
+	/**S
 	 * to get the all BenefitGroup combo
 	 * 
 	 * @author svangara
