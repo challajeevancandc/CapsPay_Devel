@@ -48,14 +48,14 @@ public class ExpenseDefinition implements Serializable {
 	@Column(name = "scale_rate")
 	private Double	scaleRate;
 	
-	@Column(name = "taxable")
-	private Integer	isTaxable = 0;
+	@Column(name = "taxable", columnDefinition="INT(1)")
+	private Integer	isTaxable;
 	
 	@Column(name = "fringeable")
-	private Integer isFringable = 0;
+	private Integer isFringeable;
 	
 	@Column(name = "is_allow_pay_sep_check")
-	private Integer isAllowPaySepCheck = 0;
+	private Integer isAllowPaySepCheck;
 	
 	@Column(name = "deleted")
 	private Integer deleted = 0;
@@ -129,12 +129,12 @@ public class ExpenseDefinition implements Serializable {
 		this.isTaxable = isTaxable;
 	}
 
-	public Integer getIsFringable() {
-		return isFringable;
+	public Integer getIsFringeable() {
+		return isFringeable;
 	}
 
-	public void setIsFringable(Integer isFringable) {
-		this.isFringable = isFringable;
+	public void setIsFringeable(Integer isFringeable) {
+		this.isFringeable = isFringeable;
 	}
 
 	public Integer getIsAllowPaySepCheck() {
@@ -158,11 +158,7 @@ public class ExpenseDefinition implements Serializable {
 	}
 
 	public void setUpdateCount(Integer updateCount) {
-		if (updateCount == null) {
-			this.updateCount = 0;
-		} else {
-			this.updateCount = updateCount + 1;
-		}
+		this.updateCount = updateCount;
 	}
 
 	public Date getUpdateDatetime() {

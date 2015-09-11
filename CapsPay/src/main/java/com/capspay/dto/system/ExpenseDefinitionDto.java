@@ -15,7 +15,7 @@ public class ExpenseDefinitionDto implements Serializable {
 	private String	amPayCode;
 	private Double	scaleRate;
 	private Integer	isTaxable;
-	private Integer isFringable;
+	private Integer isFringeable;
 	private Integer isAllowPaySepCheck;
 	private Integer deleted;
 	private Integer updateCount;
@@ -80,12 +80,12 @@ public class ExpenseDefinitionDto implements Serializable {
 		this.isTaxable = isTaxable;
 	}
 
-	public Integer getIsFringable() {
-		return isFringable;
+	public Integer getIsFringeable() {
+		return isFringeable;
 	}
 
-	public void setIsFringable(Integer isFringable) {
-		this.isFringable = isFringable;
+	public void setIsFringeable(Integer isFringeable) {
+		this.isFringeable = isFringeable;
 	}
 
 	public Integer getIsAllowPaySepCheck() {

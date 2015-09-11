@@ -34,15 +34,15 @@ Ext.define('CapsPay.model.system.ExpenseDefinition', {
 				type : 'float'
 			},
 			{
-				name : 'taxable',
+				name : 'isTaxable',
 				type : 'int'
 			},
 			{
-				name : 'fringeable',
+				name : 'isFringeable',
 				type : 'int'
 			},
 			{
-				name : 'canPayExpenseOnSeparateCheck',
+				name : 'isAllowPaySepCheck',
 				type : 'int'
 			},
 			{
