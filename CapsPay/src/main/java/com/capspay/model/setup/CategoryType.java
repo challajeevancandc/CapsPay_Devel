@@ -65,9 +65,15 @@ public class CategoryType implements Serializable {
 	}
 
 	public void setCategoryTypeId(Long categoryTypeId) {
+		 if(categoryTypeId == null){
+             this.categoryTypeId =0L;
+        }else{
 		this.categoryTypeId = categoryTypeId;
+        }
 	}
 
+	
+	
 	public Long getEorId() {
 		return eorId;
 	}
