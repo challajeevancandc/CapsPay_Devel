@@ -36,6 +36,7 @@ public class TrackingKeySetDaoImpl implements TrackingKeySetDao {
 	 */
 	@Override
 	public TrackingKeySet saveOrUpdateTrackingKeySet(TrackingKeySet trackingKeySet) {
+		logger.info("TrackingKeySetDaoImpl -> save TrackingKeySet");
 		trackingKeySet = entityManager.merge(trackingKeySet);
 		return trackingKeySet;
 	}
