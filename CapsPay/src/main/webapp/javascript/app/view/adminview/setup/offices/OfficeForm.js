@@ -155,7 +155,7 @@ Ext.define('CapsPay.view.adminview.setup.offices.OfficeForm', {
 		fieldLabel : 'Virtual Office',
 		inputValue : 1,
 		uncheckedValue : 0,
-		name : 'virtualOffice'
+		name : 'isVirtualOffice'
 	}, {
 		xtype : 'customtextfield',
 		fieldLabel : 'Check Memo',

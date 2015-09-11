@@ -98,7 +98,12 @@ public class Office implements Serializable {
 	}
 
 	public void setOfficeId(Long officeId) {
-		this.officeId = officeId;
+		if(officeId == null){
+			this.officeId = 0L;
+		}else{
+			this.officeId = officeId;
+		}
+		
 	}
 
 	public String getOfficeName() {

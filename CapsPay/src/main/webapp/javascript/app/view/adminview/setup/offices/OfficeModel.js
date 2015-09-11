@@ -8,7 +8,7 @@ Ext.define('CapsPay.view.adminview.setup.offices.OfficeModel', {
     alias: 'viewmodel.setup-office-viewmodel',
     requires:['CapsPay.model.setup.Office'],
 	stores:{
-		setupOffices:{
+		setupOfficesList:{
 			 model:'CapsPay.model.setup.Office',
 			 autoLoad: true,
 			 proxy: {

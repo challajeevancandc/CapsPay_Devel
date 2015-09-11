@@ -24,8 +24,7 @@ import com.capspay.service.setup.OfficeService;
 
 @RestController
 public class OfficeController {
-	private static final Logger logger = LoggerFactory
-			.getLogger(OfficeController.class);
+	private static final Logger logger = LoggerFactory.getLogger(OfficeController.class);
 
 	@Autowired
 	private OfficeService officeService;
@@ -69,8 +68,7 @@ public class OfficeController {
 	public @ResponseBody
 	List<OfficeComboDto> getOfficeComboList(Integer isVirtualOffice) {
 		logger.info("OfficeController -> getOfficeComboList");
-		List<OfficeComboDto> officeComboDtoList = this.officeService
-				.getOfficeComboList(isVirtualOffice);
+		List<OfficeComboDto> officeComboDtoList = this.officeService.getOfficeComboList(isVirtualOffice);
 		return officeComboDtoList;
 	}
 
