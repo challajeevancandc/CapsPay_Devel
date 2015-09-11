@@ -54,9 +54,12 @@ public class DiskFormatServiceImpl implements DiskFormatService {
 
 	@Override
 	public DiskFormatDto saveOrUpdateDiskFormat(DiskFormatDto diskFormatDto) {
-		diskFormatDto.setUpdateUser(8264L);
+		//diskFormatDto.setUpdateUser(8264L);
 		DiskFormat diskFormat = new DiskFormat();
 		BeanUtils.copyProperties(diskFormatDto, diskFormat);
+		if(diskFormat.getDiskFormatId() == null){
+			diskFormat.setDiskFormatId(null);
+		}
 		diskFormat = this.diskFormatDao.saveOrUpdateDiskFormat(diskFormat);
 		logger.info("DiskFormatServiceImpl -> saveOrUpdateDiskFormat");
 		BeanUtils.copyProperties(diskFormat, diskFormatDto);
