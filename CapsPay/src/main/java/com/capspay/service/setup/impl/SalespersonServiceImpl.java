@@ -55,11 +55,13 @@ public class SalespersonServiceImpl implements SalespersonService {
 
 	@Override
 	public SalespersonDto saveOrUpdateSalesperson(SalespersonDto salespersonDto) {
-		salespersonDto.setUpdateUser(8264L);
 		Salesperson salesperson = new Salesperson();
 		BeanUtils.copyProperties(salespersonDto, salesperson);
+		if (salesperson.getSalesPersonId() <= 0) {
+			salesperson.setSalesPersonId(null);
+		}
 		salesperson = this.salespersonDao.saveOrUpdateSalesperson(salesperson);
-		logger.info("SalespersonServiceImpl -> saveOrUpdateSalesperson");
+		logger.info("LocationServiceImpl -> saveOrUpdateLocation");
 		BeanUtils.copyProperties(salesperson, salespersonDto);
 		return salespersonDto;
 	}
