@@ -17,5 +17,14 @@ Ext.define('CapsPay.view.adminview.setup.salesperson.SalespersonController', {
 		} else { // new record saving
 			this.saveFormDetails(this.lookupReference('salesPersonGrid'), this.currentForm, formFieldValues, false);
 		}
+	},
+	// Deleting the form
+	onDeleteBtnClick : function(btn) {
+		this.currentForm =  this.lookupReference('salesPersonForm');
+		this.currentGrid = this.lookupReference('salesPersonGrid');
+		var selectedRecord  = this.currentGrid.getSelectionModel().getSelection()[0].data;
+		selectedRecord.updateDatetime = null;
+		selectedRecord.createDatetime = null ;
+		this.deleteFormDetails(this.currentGrid, this.currentForm, selectedRecord);
 	}
 });

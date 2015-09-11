@@ -1,5 +1,6 @@
 package com.capspay.dao.setup.impl;
 
+import java.util.Date;
 import java.util.List;
 
 import javax.persistence.EntityManager;
@@ -20,8 +21,8 @@ import com.capspay.model.setup.Salesperson;
  */
 @Repository
 public class SalespersonDaoImpl implements SalespersonDao {
-	private static final Logger logger = LoggerFactory
-			.getLogger(SalespersonDaoImpl.class);
+	
+	private static final Logger logger = LoggerFactory.getLogger(SalespersonDaoImpl.class);
 
 	@PersistenceContext
 	private EntityManager entityManager;
@@ -41,7 +42,27 @@ public class SalespersonDaoImpl implements SalespersonDao {
 	public Salesperson saveOrUpdateSalesperson(Salesperson salesperson) {
 		logger.info("SalespersonDaoImpl -> saveOrUpdateSalesperson");
 		try {
-			salesperson = entityManager.merge(salesperson);
+			if(salesperson.getDeleted() == 1){
+				salesperson = (Salesperson)entityManager.find(Salesperson.class, salesperson.getSalesPersonId());
+				salesperson.setDeleted(1);
+				salesperson.setUpdateCount(salesperson.getUpdateCount()+1);
+				salesperson.setUpdateDatetime(new Date());
+				salesperson = entityManager.merge(salesperson);
+			}
+			else if(salesperson.getSalesPersonId() > 0){
+				salesperson = (Salesperson)entityManager.find(Salesperson.class, salesperson.getSalesPersonId());
+				salesperson.setIsActive(salesperson.getIsActive());
+				salesperson.setName(salesperson.getName());
+				salesperson.setSalespersonCode(salesperson.getSalespersonCode());
+				salesperson.setUpdateCount(salesperson.getUpdateCount());
+				salesperson.setUpdateDatetime(salesperson.getUpdateDatetime());
+				salesperson.setUpdateUser(salesperson.getUpdateUser());
+				salesperson = entityManager.merge(salesperson);
+			}
+			else{
+				salesperson = entityManager.merge(salesperson);
+			}
+			
 		} catch (Exception e) {
 			e.printStackTrace();
 		}
