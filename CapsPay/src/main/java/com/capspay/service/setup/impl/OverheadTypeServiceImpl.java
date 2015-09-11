@@ -27,8 +27,7 @@ import com.capspay.service.setup.OverheadTypeService;
 @Service(value = "overheadTypeService")
 @Transactional
 public class OverheadTypeServiceImpl implements OverheadTypeService {
-	private static final Logger logger = LoggerFactory
-			.getLogger(OverheadTypeService.class);
+	private static final Logger logger = LoggerFactory.getLogger(OverheadTypeService.class);
 
 	@Autowired
 	OverheadTypeDao overheadTypeDao;
@@ -38,9 +37,8 @@ public class OverheadTypeServiceImpl implements OverheadTypeService {
 	 * OverheadType dtos.
 	 */
 	@Override
-	public List<OverheadTypeDto> getOverheadTypeList(Long ideor) {
-		List<OverheadType> overheadTypeList = overheadTypeDao
-				.getOverheadTypeList(ideor);
+	public List<OverheadTypeDto> getOverheadTypeList(Long eorId) {
+		List<OverheadType> overheadTypeList = overheadTypeDao.getOverheadTypeList(eorId);
 		logger.info("OverheadTypeServiceImpl -> getOverheadTypeList");
 		List<OverheadTypeDto> result = new ArrayList<OverheadTypeDto>();
 		for (OverheadType overheadType : overheadTypeList) {
@@ -56,13 +54,14 @@ public class OverheadTypeServiceImpl implements OverheadTypeService {
 	 */
 
 	@Override
-	public OverheadTypeDto saveOrUpdateOverheadType(
-			OverheadTypeDto overheadTypeDto) {
-		overheadTypeDto.setUpdateUser(8264L);
+	public OverheadTypeDto saveOrUpdateOverheadType(OverheadTypeDto overheadTypeDto) {
+		//overheadTypeDto.setUpdateUser(8264L);
 		OverheadType overheadType = new OverheadType();
 		BeanUtils.copyProperties(overheadTypeDto, overheadType);
-		overheadType = this.overheadTypeDao
-				.saveOrUpdateOverheadType(overheadType);
+		if(overheadType.getOverheadTypeId()<=0){
+			overheadType.setOverheadTypeId(null);
+		}
+		overheadType = this.overheadTypeDao.saveOrUpdateOverheadType(overheadType);
 		logger.info("OverheadTypeServiceImpl -> saveOrUpdateOverheadType");
 		BeanUtils.copyProperties(overheadType, overheadTypeDto);
 		return overheadTypeDto;
@@ -75,15 +74,13 @@ public class OverheadTypeServiceImpl implements OverheadTypeService {
 	 */
 
 	@Override
-	public List<OverheadTypeComboDto> getOverheadTypeComboList(Long ideor,
-			String filterParam) {
-		List<OverheadType> overheadTypeList = overheadTypeDao.getOverheadTypeComboList(ideor,
-				filterParam);
+	public List<OverheadTypeComboDto> getOverheadTypeComboList(Long eorId,String filterParam) {
+		List<OverheadType> overheadTypeList = overheadTypeDao.getOverheadTypeComboList(eorId,filterParam);
 		logger.info("OverheadTypeServiceImpl -> getOverheadTypeComboList");
 		List<OverheadTypeComboDto> overheadTypeComboDtoList = new ArrayList<OverheadTypeComboDto>();
 		for (OverheadType overheadType : overheadTypeList) {
 			OverheadTypeComboDto overheadTypeComboDto = new OverheadTypeComboDto();
-			overheadTypeComboDto.setId(overheadType.getOverheadTypeId());
+			overheadTypeComboDto.setOverheadTypeId(overheadType.getOverheadTypeId());
 			overheadTypeComboDto.setOverheadType(overheadType.getOverheadType());
 			overheadTypeComboDto.setDescription(overheadType.getDescription());
 			overheadTypeComboDtoList.add(overheadTypeComboDto);

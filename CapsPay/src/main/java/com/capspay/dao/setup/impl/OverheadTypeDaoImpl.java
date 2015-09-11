@@ -20,8 +20,7 @@ import com.capspay.model.setup.OverheadType;
  */
 @Repository
 public class OverheadTypeDaoImpl implements OverheadTypeDao {
-	private static final Logger logger = LoggerFactory
-			.getLogger(OverheadTypeDaoImpl.class);
+	private static final Logger logger = LoggerFactory.getLogger(OverheadTypeDaoImpl.class);
 
 	@PersistenceContext
 	private EntityManager entityManager;
@@ -31,13 +30,6 @@ public class OverheadTypeDaoImpl implements OverheadTypeDao {
 	public List<OverheadType> getOverheadTypeList(Long eorId) {
 		logger.info("OverheadTypeDaoImpl -> getOverheadTypeList");
 		return (List<OverheadType>) entityManager.createNamedQuery(OverheadType.GET_OVERHEAD_TYPE_LIST).getResultList();
-		/*
-		 * return (List<OverheadType>) this.sessionFactory.getCurrentSession()
-		 * .createCriteria(OverheadType.class) .add(Restrictions.ne("deleted",
-		 * 1)) .add(Restrictions.eq("ideor", ideor))
-		 * .addOrder(Order.asc("overheadType"))
-		 * .addOrder(Order.asc("description")).list();
-		 */
 	}
 
 	/**
@@ -45,21 +37,9 @@ public class OverheadTypeDaoImpl implements OverheadTypeDao {
 	 */
 	@Override
 	public OverheadType saveOrUpdateOverheadType(OverheadType overheadType) {
-		/*
-		 * Serializable idoverheadType = null; Session session =
-		 * this.sessionFactory.getCurrentSession();
-		 * logger.info("OverheadTypeDaoImpl -> saveOrUpdateOverheadType"); try {
-		 * // To update/delete OverheadType if idoverheadType is already exist
-		 * if (overheadType.getId() != null) {
-		 * logger.info("OverheadTypeDaoImpl -> Update OverheadType");
-		 * session.update(overheadType); idoverheadType = overheadType.getId();
-		 * } else { // save OverheadType in case of new or copy
-		 * logger.info("OverheadTypeDaoImpl -> save OverheadType");
-		 * idoverheadType = session.save(overheadType); } } catch (Exception e)
-		 * { e.printStackTrace(); } Object obj = session.get(OverheadType.class,
-		 * idoverheadType); OverheadType overheadTypeObj = (OverheadType) obj;
-		 */
-		return null;
+		logger.info("OverheadTypeDaoImpl -> saveOrUpdateOverheadType");
+		overheadType= entityManager.merge(overheadType);
+		return overheadType;
 	}
 
 	/**
@@ -70,26 +50,10 @@ public class OverheadTypeDaoImpl implements OverheadTypeDao {
 
 	@Override
 	@SuppressWarnings("unchecked")
-	public List<OverheadType> getOverheadTypeComboList(Long eorId,
-			String filterParam) {
+	public List<OverheadType> getOverheadTypeComboList(Long eorId, String filterParam) {
 		logger.info("OverheadTypeDaoImpl -> getOverheadTypeComboList");
 		try {
-
 			return (List<OverheadType>) entityManager.createNamedQuery(OverheadType.GET_OVERHEAD_TYPE_COMBO_LIST).getResultList();
-			/*
-			 * List<Object[]> overheadTypeList = this.sessionFactory
-			 * .getCurrentSession() .createCriteria(OverheadType.class)
-			 * .setProjection( Projections.projectionList()
-			 * .add(Projections.property("id"))
-			 * .add(Projections.property("overheadType"))
-			 * .add(Projections.property("description")))
-			 * .add(Restrictions.eq("ideor", ideor))
-			 * .add(Restrictions.ne("deleted", 1))
-			 * .addOrder(Order.asc("overheadType")).list(); Iterator<Object[]>
-			 * it = overheadTypeList.iterator(); while (it.hasNext()) { Object[]
-			 * overheadTypeObj = (Object[]) it.next();
-			 * overheadTypeArray.add(overheadTypeObj); }
-			 */
 		} catch (Exception e) {
 			e.printStackTrace();
 		}

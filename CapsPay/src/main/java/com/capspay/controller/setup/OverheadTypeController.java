@@ -26,8 +26,7 @@ import com.capspay.service.setup.OverheadTypeService;
 @RestController
 public class OverheadTypeController {
 
-	private static final Logger logger = LoggerFactory
-			.getLogger(OverheadTypeController.class);
+	private static final Logger logger = LoggerFactory.getLogger(OverheadTypeController.class);
 
 	@Autowired
 	private OverheadTypeService overheadTypeService;
@@ -39,10 +38,9 @@ public class OverheadTypeController {
 	 */
 	@RequestMapping(value = "/overheadTypeController/getOverheadTypeList", method = RequestMethod.GET)
 	@ResponseBody
-	public List<OverheadTypeDto> getOverheadTypeList(Long ideor) {
+	public List<OverheadTypeDto> getOverheadTypeList(Long eorId) {
 		logger.info("OverheadTypeController -> getOverheadTypeList");
-		List<OverheadTypeDto> overheadTypeDtos = overheadTypeService
-				.getOverheadTypeList(ideor);
+		List<OverheadTypeDto> overheadTypeDtos = overheadTypeService.getOverheadTypeList(eorId);
 		return overheadTypeDtos;
 	}
 
@@ -50,12 +48,10 @@ public class OverheadTypeController {
 	// cc_overhead_type(OverheadType) table data
 	@RequestMapping(value = "/overheadTypeController/saveOrUpdateOverheadType", method = RequestMethod.POST, headers = "Accept=application/json")
 	public @ResponseBody
-	OverheadTypeDto saveOrUpdateOverheadType(
-			@RequestBody OverheadTypeDto overheadTypeDto) {
+	OverheadTypeDto saveOrUpdateOverheadType(@RequestBody OverheadTypeDto overheadTypeDto) {
 		try {
 			logger.info("OverheadTypeController -> saveOrUpdateOverheadType");
-			overheadTypeDto = this.overheadTypeService
-					.saveOrUpdateOverheadType(overheadTypeDto);
+			overheadTypeDto = this.overheadTypeService.saveOrUpdateOverheadType(overheadTypeDto);
 			overheadTypeDto.setSuccess(true);
 			return overheadTypeDto;
 		} catch (Exception e) {
@@ -74,8 +70,7 @@ public class OverheadTypeController {
 	public @ResponseBody
 	List<OverheadTypeComboDto> getOverheadTypeComboList(Long id, String filterParam) {
 		logger.info("OverheadTypeController -> getOverheadTypeComboList");
-		List<OverheadTypeComboDto> overheadTypeComboDtoList = this.overheadTypeService
-				.getOverheadTypeComboList(id, filterParam);
+		List<OverheadTypeComboDto> overheadTypeComboDtoList = this.overheadTypeService.getOverheadTypeComboList(id, filterParam);
 		return overheadTypeComboDtoList;
 	}
 	

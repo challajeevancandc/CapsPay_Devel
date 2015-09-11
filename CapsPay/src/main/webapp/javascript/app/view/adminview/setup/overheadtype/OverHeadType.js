@@ -73,7 +73,7 @@ Ext.define('CapsPay.view.adminview.setup.overheadtype.OverHeadType',
 							minWidth : 130,
 							hidden : true,
 							// flex : 1,
-							dataIndex : 'updateDateTime'
+							dataIndex : 'updateDatetime'
 						}, {
 							text : 'Update Count',
 							minWidth : 130,

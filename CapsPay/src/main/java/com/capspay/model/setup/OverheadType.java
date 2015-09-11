@@ -20,9 +20,9 @@ import javax.persistence.Table;
  */
 @NamedQueries({
 	@NamedQuery(name = "OverheadType.getOverheadTypeList", 
-							query = "SELECT o FROM OverheadType o WHERE o.deleted = 0  "),
+							query = "SELECT o FROM OverheadType o WHERE o.deleted = 0 ORDER BY o.overheadType ,o.description "),
 	@NamedQuery(name = "OverheadType.getOverheadTypeComboList", 
-							query = "SELECT o.overheadTypeId,o.overheadType FROM OverheadType o WHERE o.deleted = 0 AND o.eorId = 1 ORDER BY o.overheadType ") 
+							query = "SELECT o FROM OverheadType o WHERE o.deleted = 0 AND o.eorId = 1 ORDER BY o.overheadType ") 
 	})
 
 
@@ -67,7 +67,12 @@ public class OverheadType implements Serializable {
 	}
 
 	public void setOverheadTypeId(Long overheadTypeId) {
-		this.overheadTypeId = overheadTypeId;
+		if(overheadTypeId == null){
+			this.overheadTypeId = 0L;
+		}else{
+			this.overheadTypeId = overheadTypeId;
+		}
+		
 	}
 
 	public Long getEorId() {

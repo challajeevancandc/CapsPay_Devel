@@ -6,6 +6,7 @@
 
 Ext.define('CapsPay.model.setup.OverHeadType', {
 	extend : 'Ext.data.Model',
+	idProperty : 'overheadTypeId',
 	fields : [
 			{
 				name : 'overheadTypeId',

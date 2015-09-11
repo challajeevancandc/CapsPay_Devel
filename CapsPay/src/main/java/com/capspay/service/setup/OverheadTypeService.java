@@ -7,10 +7,9 @@ import com.capspay.dto.setup.OverheadTypeDto;
 
 public interface OverheadTypeService {
 
-	List<OverheadTypeDto> getOverheadTypeList(Long ideor);
+	List<OverheadTypeDto> getOverheadTypeList(Long eorId);
 
 	OverheadTypeDto saveOrUpdateOverheadType(OverheadTypeDto overheadTypeDto);
 
-	List<OverheadTypeComboDto> getOverheadTypeComboList(Long ideor,
-			String filterParam);
+	List<OverheadTypeComboDto> getOverheadTypeComboList(Long eorId, String filterParam);
 }
