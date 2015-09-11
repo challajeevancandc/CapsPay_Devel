@@ -62,11 +62,14 @@ public class Salesperson implements Serializable {
 	public Long getSalesPersonId() {
 		return salesPersonId;
 	}
-
+	
 	public void setSalesPersonId(Long salesPersonId) {
-		this.salesPersonId = salesPersonId;
+		 if(salesPersonId == null){
+           this.salesPersonId =0L;
+      }else{
+    	  this.salesPersonId = salesPersonId;
+      }
 	}
-
 	public String getSalespersonCode() {
 		return salespersonCode;
 	}
