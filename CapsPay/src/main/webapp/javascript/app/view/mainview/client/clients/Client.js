@@ -36,10 +36,10 @@ Ext.define('CapsPay.view.mainview.client.clients.Client', {
 		columns : [ {
 			xtype : 'rownumberer'
 		}, {
-			text : 'IdClient',
+			text : 'ClientId',
 			minWidth:100,
 			hidden:true,
-			dataIndex : 'idClient'
+			dataIndex : 'clientId'
 		}, {
 			text : 'Client Name',
 			minWidth:200,
@@ -156,11 +156,11 @@ Ext.define('CapsPay.view.mainview.client.clients.Client', {
 			hidden : true,
 			dataIndex : 'isUnlockCommercialOccPayRates'
 		}, {
-			text : 'Id Eor',
+			text : 'EorId',
 			minWidth : 100,
 			hidden : true,
 			align : 'center',
-			dataIndex : 'idEor'
+			dataIndex : 'eorId'
 		}, {
 			text : 'ClientBillingPool',
 			minWidth : 150,
