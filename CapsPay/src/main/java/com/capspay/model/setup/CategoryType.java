@@ -53,7 +53,7 @@ public class CategoryType implements Serializable {
 	private Integer updateCount = 0;
 
 	@Column(name = "update_datetime")
-	private Date updateDateTime = new Date();
+	private Date updateDatetime = new Date();
 
 	@Column(name = "update_user")
 	private Long updateUser;
@@ -90,16 +90,15 @@ public class CategoryType implements Serializable {
 		this.categoryType = categoryType;
 	}
 
-	public Date getUpdateDateTime() {
-		return updateDateTime;
+	public Date getUpdateDatetime() {
+		return updateDatetime;
 	}
 	
-	public void setUpdateDateTime(Date updateDateTime) {
-		Date today = new Date();
+	public void setUpdateDatetime(Date updateDateTime) {
 		if (updateDateTime == null) {
-			this.updateDateTime = today;
-		}else{
-			this.updateDateTime = updateDateTime;
+			this.updateDatetime = new Date();
+		} else {
+			this.updateDatetime = updateDateTime;
 		}
 	}
 

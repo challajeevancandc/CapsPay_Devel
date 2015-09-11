@@ -70,7 +70,7 @@ Ext.define('CapsPay.view.adminview.setup.categorytype.CategoryTypeForm', {
 		}, {
 			xtype : 'displayfield',
 			margin : '0 0 0 10',
-			name : 'updateDateTime'
+			name : 'updateDatetime'
 		} ]
 	} ]
 });

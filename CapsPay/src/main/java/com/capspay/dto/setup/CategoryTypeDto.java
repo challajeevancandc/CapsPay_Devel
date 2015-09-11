@@ -13,7 +13,7 @@ public class CategoryTypeDto implements Serializable {
 	private String description;
 	private Integer deleted = 0;
 	private Integer updateCount = 0;
-	private Date updateDateTime;
+	private Date updateDatetime;
 	private Long updateUser;
 	private String categoryTypeDescription;
 	private Boolean success = false;
@@ -44,12 +44,13 @@ public class CategoryTypeDto implements Serializable {
 		this.categoryType = categoryType;
 	}
 
-	public Date getUpdateDateTime() {
-		return updateDateTime;
+	
+	public Date getUpdateDatetime() {
+		return updateDatetime;
 	}
 
-	public void setUpdateDateTime(Date updateDateTime) {
-		this.updateDateTime = updateDateTime;
+	public void setUpdateDatetime(Date updateDatetime) {
+		this.updateDatetime = updateDatetime;
 	}
 
 	public String getCategoryTypeDescription() {
