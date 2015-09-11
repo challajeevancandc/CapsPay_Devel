@@ -54,9 +54,11 @@ public class ProductLineServiceImpl implements ProductLineService {
 
 	@Override
 	public ProductLineDto saveOrUpdateProductLine(ProductLineDto productLineDto) {
-		productLineDto.setUpdateUser(8264L);
 		ProductLine productLine = new ProductLine();
 		BeanUtils.copyProperties(productLineDto, productLine);
+		if (productLine.getProductLineId() <= 0) {
+			productLine.setProductLineId(null);
+		}
 		productLine = this.productLineDao.saveOrUpdateProductLine(productLine);
 		logger.info("ProductLineServiceImpl -> saveOrUpdateProductLine");
 		BeanUtils.copyProperties(productLine, productLineDto);

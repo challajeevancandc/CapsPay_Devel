@@ -72,7 +72,12 @@ public class ProductLine implements Serializable {
 	}
 
 	public void setProductLineId(Long productLineId) {
+		if(productLineId == null){
+			this.productLineId=0L;
+		}
+		else{
 		this.productLineId = productLineId;
+		}
 	}
 
 	public String getProductLine() {

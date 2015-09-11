@@ -6,9 +6,11 @@
 
 Ext.define('CapsPay.model.setup.ProductLine', {
 	extend : 'Ext.data.Model',
+	idProperty : 'productLineId',
 	fields : [
 			{
 				name : 'productLineId',
+				defalutValue : 0,
 				type : 'int'
 			},
 			{
