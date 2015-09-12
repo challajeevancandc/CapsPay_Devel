@@ -33,11 +33,9 @@ Ext.define('CapsPay.view.adminview.eor.eorsui.EorSuiController',
 			});
 			store.load();
 		}
-		// reload eor sui list based upon year
-		// Helper.getStoreRecordsBasedUponId(store, cmb);
+		
 		// Searching the save button
-		var saveBtn = Ext.ComponentQuery.query('button[text="Save"]',
-				this.getView())[0];
+		var saveBtn = Ext.ComponentQuery.query('button[text="Save"]',this.getView())[0];
 		if (saveBtn) {
 			// enabling save button
 			saveBtn.setDisabled(false);
@@ -47,18 +45,16 @@ Ext.define('CapsPay.view.adminview.eor.eorsui.EorSuiController',
 	// overriding save functionality
 	onSaveBtnClick : function(btn) {
 		this.currentForm = this.lookupReference('eorSuiForm');
+		this.currentGrid = this.lookupReference('eorSuiGrid');
 		var eorCmb = Ext.ComponentQuery.query('#cmbHeaderEorListId')[0];
 		var formFieldValues = this.currentForm.getValues();
-		formFieldValues.year = this
-				.lookupReference('gridEorSuiYearCmb').getValue();
+		formFieldValues.year = this.lookupReference('eorSuiYearCombo').getValue();
 		formFieldValues.eorId = eorCmb.getValue();
 		// Mixin - function to save the form
 		if (formFieldValues.eorSuiId != null && formFieldValues.eorSuiId != '') { // update the record
-			this.saveFormDetails(this.lookupReference('eorSuiGrid'),
-					this.currentForm, formFieldValues, true);
+			this.saveFormDetails(this.currentGrid, this.currentForm, formFieldValues, true);
 		} else { // new record saving
-			this.saveFormDetails(this.lookupReference('eorSuiGrid'),
-					this.currentForm, formFieldValues, false);
+			this.saveFormDetails(this.currentGrid, this.currentForm, formFieldValues, false);
 		}
 	},
 	/*

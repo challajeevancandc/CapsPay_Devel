@@ -6,9 +6,11 @@
 
 Ext.define('CapsPay.model.eor.Eor', {
 	extend : 'Ext.data.Model',
+    idProperty : 'eorId',
 	fields : [
 			{
 				name : 'eorId',
+				defaultValue : 0,
 				type : 'int'
 			},
 			{

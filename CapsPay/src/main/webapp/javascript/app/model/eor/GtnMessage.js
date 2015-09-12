@@ -6,23 +6,30 @@
 
 Ext.define('CapsPay.model.eor.GtnMessage', {
 	extend : 'Ext.data.Model',
+	idProperty : 'messageId',
 	fields : [
 			{
-				name : 'idMessage'
+				name : 'messageId',
+				type : 'int'
 			},
 			{
-				name : 'processType'
+				name : 'processType',
+				type : 'string'
 			},
 			{
-				name : 'severity'
+				name : 'severity',
+				type : 'string'
 			},
 			{
-				name : 'idTimecardHeader'
+				name : 'timecardHeaderId',
+				type : 'int'
 			},
 			{
-				name : 'idBatch'
+				name : 'batchId',
+				type : 'int'
 			},
 			{
-				name : 'messages'
+				name : 'messages',
+				type : 'string'
 			} ]
 });

@@ -6,9 +6,11 @@
 
 Ext.define('CapsPay.model.eor.TaxPayment', {
 	extend : 'Ext.data.Model',
+	idProperty : 'taxPaymentId',
 	fields : [
 			{
 				name : 'taxPaymentId',
+				defaultValue : 0,
 				type : 'int'
 			},
 			{

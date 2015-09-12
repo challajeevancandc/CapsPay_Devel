@@ -6,80 +6,96 @@
 
 Ext.define('CapsPay.model.eor.PreInvoice', {
 	extend : 'Ext.data.Model',
+	idProperty : 'preInvoiceId',
 	fields : [
 			{
-				name : 'officeName'
+				name : 'preInvoiceId',
+				defaultValue : 0,
+				type : 'int'
 			},
 			{
-				name : 'clientName'
+				name : 'officeName',
+				type : 'string'
 			},
 			{
-				name : 'idClient'
+				name : 'clientName',
+				type : 'string'
 			},
 			{
-				name : 'projectName'
+				name : 'clientId',
+				type : 'int'
 			},
 			{
-				name : 'idProject'
+				name : 'projectName',
+				type : 'string'
 			},
 			{
-				name : 'idInvoiceGroup'
+				name : 'projectId',
+				type : 'int'
 			},
 			{
-				name : 'invoiceList'
+				name : 'invoiceGroupId',
+				type : 'int'
 			},
 			{
-				name : 'batchList'
+				name : 'invoiceList',
+				type : 'string'
 			},
 			{
-				name : 'invoiceGroupStatus'
+				name : 'batchList',
+				type : 'string'
+			},
+			{
+				name : 'invoiceGroupStatus',
+				type : 'string'
 			},
 			{
 				name : 'dueDate',
 				type : 'date',
 				convert : function(v, record) {
-					return Ext.util.Format.date(new Date(
-							record.data.dueDate), Helper
-							.getDefaultDateTimeFormat());
+					return Ext.util.Format.date(new Date(record.data.dueDate), Helper.getDefaultDateTimeFormat());
 				}
 			},
 			{
 				name : 'payDate',
 				type : 'date',
 				convert : function(v, record) {
-					return Ext.util.Format.date(new Date(
-							record.data.payDate), Helper
-							.getDefaultDateTimeFormat());
+					return Ext.util.Format.date(new Date(record.data.payDate), Helper.getDefaultDateTimeFormat());
 				}
 			},
 			{
-				name : 'noOfInvoices'
+				name : 'noOfInvoices',
+				type : 'int'
 			},
 			{
-				name : 'noOfTimecards'
+				name : 'noOfTimecards',
+				type : 'int'
 			},
 			{
-				name : 'notes'
+				name : 'notes',
+				type : 'string'
 			},
 			{
-				name : 'idOffice'
+				name : 'officeId',
+				type : 'int'
 			},
 			{
-				name : 'adjustment'
+				name : 'adjustment',
+				type : 'int'
 			},
 			{
-				name : 'error'
+				name : 'error',
+				type : 'int'
 			},
 			{
-				name : 'warning'
+				name : 'warning',
+				type : 'int'
 			},
 			{
 				name : 'updateDatetime',
 				type : 'date',
 				convert : function(v, record) {
-					return Ext.util.Format.date(new Date(
-							record.data.updateDatetime), Helper
-							.getDefaultDateTimeFormat());
+					return Ext.util.Format.date(new Date(record.data.updateDatetime), Helper.getDefaultDateTimeFormat());
 				}
 			}, {
 				name : 'updateCount'

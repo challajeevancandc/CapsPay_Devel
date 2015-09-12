@@ -1,5 +1,7 @@
 package com.capspay.controller.eor;
 
+
+import java.util.ArrayList;
 import java.util.List;
 
 import org.slf4j.Logger;
@@ -25,8 +27,7 @@ import com.capspay.service.eor.EorSUIService;
 @RestController
 public class EorSUIController {
 
-	private static final Logger logger = LoggerFactory
-			.getLogger(EorSUIController.class);
+	private static final Logger logger = LoggerFactory.getLogger(EorSUIController.class);
 
 	@Autowired
 	private EorSUIService eorSUIService;
@@ -40,7 +41,12 @@ public class EorSUIController {
 	@ResponseBody
 	public List<EorSUIDto> getEorSUIList(Long eorId, Integer year) {
 		logger.info("EorSUIController -> getEorSUIList");
-		List<EorSUIDto> eorSUIDtos = eorSUIService.getEorSUIList(eorId, year);
+		List<EorSUIDto> eorSUIDtos = new ArrayList<EorSUIDto>();
+		try {
+			eorSUIDtos = eorSUIService.getEorSUIList(eorId, year);
+		} catch (Exception e) {
+			e.printStackTrace();
+		}
 		return eorSUIDtos;
 	}
 
@@ -52,14 +58,13 @@ public class EorSUIController {
 	@RequestMapping(value = "/eorSUIController/saveOrUpdateEorSUI", method = RequestMethod.POST, headers = "Accept=application/json")
 	public @ResponseBody
 	EorSUIDto saveOrUpdateEorSUI(@RequestBody EorSUIDto eorSUIDto) {
+		logger.info("EorSUIController -> saveOrUpdateEorSUI");
 		try {
-			logger.info("EorSUIController -> saveOrUpdateEorSUI");
 			eorSUIDto = this.eorSUIService.saveOrUpdateEorSUI(eorSUIDto);
-			eorSUIDto.setSuccess(true);
-			return eorSUIDto;
 		} catch (Exception e) {
-			return eorSUIDto;
+			e.printStackTrace();
 		}
+		return eorSUIDto;
 	}
 
 	/**
@@ -69,9 +74,20 @@ public class EorSUIController {
 	 * @return
 	 */
 
+	/*@RequestMapping(value = "/eorSUIController/getYearComboList1", method = RequestMethod.GET)
+	public @ResponseBody
+	List<Integer> getYearComboList1(Long eorId, String filterParam) {
+		logger.info("eorSUIController -> getYearComboList");
+		
+		if (eorId == null || eorId < 1) {
+			eorId = 1l;
+		}
+		return this.eorSUIService.getYearComboList1(eorId, filterParam);
+	}*/
+	
 	@RequestMapping(value = "/eorSUIController/getYearComboList", method = RequestMethod.GET)
 	public @ResponseBody
-	List<Integer> getYearComboList(Long eorId, String filterParam) {
+	List<Object[]> getYearComboList(Long eorId, String filterParam) {
 		logger.info("eorSUIController -> getYearComboList");
 		
 		if (eorId == null || eorId < 1) {

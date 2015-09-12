@@ -6,63 +6,74 @@
 
 Ext.define('CapsPay.model.eor.Agent', {
 	extend : 'Ext.data.Model',
+	idProperty : 'agentId',
 	fields : [
 			{
-				name : 'id'
+				name : 'agentId',
+				type : 'int'
 			},
 			{
-				name : 'isActive'
+				name : 'isActive',
+				type : 'int'
 			},
 			{
 				name : 'createDatetime',
 				type : 'date',
 				convert : function(v, record) {
-					return Ext.util.Format.date(new Date(
-							record.data.createDatetime), Helper
-							.getDefaultDateTimeFormat());
+					return Ext.util.Format.date(new Date(record.data.createDatetime), Helper.getDefaultDateTimeFormat());
 				}
 			},
 			{
-				name : 'agentNumber'
+				name : 'agentNumber',
+				type : 'string'
 			},
 			{
-				name : 'agentName'
+				name : 'agentName',
+				type : 'string'
 			},
 			{
-				name : 'address1'
+				name : 'address1',
+				type : 'string'
 			},
 			{
-				name : 'city'
+				name : 'city',
+				type : 'string'
 			},
 			{
-				name : 'country' // iso
+				name : 'country',
+				type : 'string'
 			},
 			{
-				name : 'zip'
+				name : 'zip',
+				type : 'string'
 			},
 			{
-				name : 'email'
+				name : 'email',
+				type : 'string'
 			},
 			{
-				name : 'phone1'
+				name : 'phone1',
+				type : 'string'
 			},
 			{
-				name : 'phone2'
+				name : 'phone2',
+				type : 'string'
 			},
 			{
-				name : 'fax'
+				name : 'fax',
+				type : 'string'
 			},
 			{
 				name : 'updateDatetime',
 				type : 'date',
 				convert : function(v, record) {
-					return Ext.util.Format.date(new Date(
-							record.data.updateDatetime), Helper
-							.getDefaultDateTimeFormat());
+					return Ext.util.Format.date(new Date(record.data.updateDatetime), Helper.getDefaultDateTimeFormat());
 				}
 			}, {
-				name : 'updateCount'
+				name : 'updateCount',
+				type : 'int'
 			}, {
-				name : 'updateUser'
+				name : 'updateUser',
+				type : 'string'
 			} ]
 });

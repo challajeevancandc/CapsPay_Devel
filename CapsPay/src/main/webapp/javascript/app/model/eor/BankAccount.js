@@ -6,13 +6,15 @@
 
 Ext.define('CapsPay.model.eor.BankAccount', {
 	extend : 'Ext.data.Model',
+	idProperty : 'bankAccountId',
 	fields : [
 			{
-				name : 'id',
+				name : 'bankAccountId',
+				defaultValue : 0,
 				type : 'int'
 			},
 			{
-				name : 'idEor',
+				name : 'eorId',
 				type : 'int'
 			},
 			{
@@ -159,15 +161,13 @@ Ext.define('CapsPay.model.eor.BankAccount', {
 				name : 'updateDatetime',
 				type : 'date',
 				convert : function(v, record) {
-					return Ext.util.Format.date(new Date(
-							record.data.updateDatetime), Helper
-							.getDefaultDateTimeFormat());
+					return Ext.util.Format.date(new Date(record.data.updateDatetime), Helper.getDefaultDateTimeFormat());
 				}
 			}, {
 				name : 'updateCount',
 				type : 'int'
 			}, {
 				name : 'updateUser',
-				type : 'int'
+				type : 'string'
 			} ]
 });

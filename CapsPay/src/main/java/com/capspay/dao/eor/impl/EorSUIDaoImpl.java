@@ -1,6 +1,7 @@
 package com.capspay.dao.eor.impl;
 
 import java.util.ArrayList;
+import java.util.Iterator;
 import java.util.List;
 
 import javax.persistence.EntityManager;
@@ -22,29 +23,26 @@ import com.capspay.model.eor.EorSUI;
  */
 @Repository
 public class EorSUIDaoImpl implements EorSUIDao {
-	private static final Logger logger = LoggerFactory
-			.getLogger(EorSUIDaoImpl.class);
+	
+	private static final Logger logger = LoggerFactory.getLogger(EorSUIDaoImpl.class);
 
 	@PersistenceContext
 	private EntityManager entityManager;
 
 	@Override
 	@SuppressWarnings("unchecked")
-	public List<EorSUI> getEorSUIList(Long ideor, Integer year) {
+	public List<EorSUI> getEorSUIList(final Long eorId, final Integer year) {
 		logger.info("EorSUIDaoImpl -> getEorSUIList");
-		return (List<EorSUI>) entityManager.createNamedQuery(EorSUI.GET_EOR_SUI_LIST_BY_EOR).getResultList();
-		
-		/*
-		logger.info("EorSUIDaoImpl -> getEorSUIList");
-		return (List<EorSUI>) this.sessionFactory.getCurrentSession()
-				.createCriteria(EorSUI.class)
-				.add(Restrictions.ne("deleted", 1))
-				.add(Restrictions.eq("ideor", ideor))
-				.add(Restrictions.eq("year", year))
-				.addOrder(Order.asc("state")).addOrder(Order.asc("year"))
-				.addOrder(Order.asc("effectiveDate"))
-				.addOrder(Order.asc("updateDatetime")).list();
-	*/
+		List<EorSUI> eorSuiList = new ArrayList<EorSUI>();
+		try {
+			Query query = entityManager.createNamedQuery(EorSUI.GET_EOR_SUI_LIST_BY_EOR);
+			query.setParameter("eorId", eorId);
+			query.setParameter("year", year);
+			eorSuiList = query.getResultList();
+		} catch (Exception e) {
+			e.printStackTrace();
+		}
+		return  eorSuiList;
 	}
 
 	/**
@@ -83,11 +81,30 @@ public class EorSUIDaoImpl implements EorSUIDao {
 	 * @author svangara
 	 */
 
+	
 	@Override
 	@SuppressWarnings("unchecked")
-	public List<Integer> getYearComboList(final Long eorId, final String filterParam) {
+	public List<Object[]> getYearComboList(final Long eorId, final String filterParam) {
 		
-		List<Integer> eorSuiComboList = new ArrayList<Integer>();
+		logger.info("EorSUIDaoImpl -> getYearEorSUIComboList");
+		ArrayList<Object[]> eorSuiComboList = new ArrayList<Object[]>();
+		try {
+			Query query = entityManager.createNamedQuery(EorSUI.GET_Eor_SUI_YEAR_COMBO_LIST_BY_EOR);
+			query.setParameter("eorId", eorId);
+			List<Object[]> yearList =  query.getResultList();
+			Iterator<Object[]> it = yearList.iterator();
+			while (it.hasNext()) {
+				Object[] yearObj =  (Object[])it.next();
+				eorSuiComboList.add(yearObj);
+			}
+		} catch (Exception e) {
+			e.printStackTrace();
+		}
+		return eorSuiComboList;
+		
+		
+		
+		/*List<Integer> eorSuiComboList = new ArrayList<Integer>();
 		logger.info("EorSUIDaoImpl -> getYearEorSUIComboList");
 		try {
 			Query query = entityManager.createNativeQuery("SELECT DISTINCT year FROM aa_eor_sui e WHERE e.deleted = 0 AND e.ideor = :eorId ORDER BY e.year");
@@ -96,33 +113,8 @@ public class EorSUIDaoImpl implements EorSUIDao {
 		} catch (Exception e) {
 			e.printStackTrace();
 		}
-		return eorSuiComboList;
+		return eorSuiComboList;*/
 		
-		/*
-		ArrayList<Object[]> yearArray = new ArrayList<Object[]>();
-		logger.info("EorSUIDaoImpl -> getYearComboList");
-		try {
-			ProjectionList projectionList = Projections.projectionList();
-			projectionList.add(Projections.property("year"));
-			projectionList.add(Projections.property("deleted"));
-
-			List<Object[]> yearList = this.sessionFactory.getCurrentSession()
-					.createCriteria(EorSUI.class)
-					.setProjection(Projections.distinct(projectionList))
-					.add(Restrictions.ne("deleted", 1))
-					.add(Restrictions.eq("ideor", ideor))
-					.addOrder(Order.asc("year")).list();
-
-			Iterator<Object[]> it = yearList.iterator();
-			while (it.hasNext()) {
-				Object[] yearObj = (Object[]) it.next();
-				yearArray.add(yearObj);
-			}
-		} catch (Exception e) {
-			e.printStackTrace();
-		}
-		return yearArray;
-	*/
 	}
 
 }
