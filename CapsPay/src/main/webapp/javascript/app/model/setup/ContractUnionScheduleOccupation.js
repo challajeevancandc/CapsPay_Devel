@@ -6,13 +6,14 @@
 
 Ext.define('CapsPay.model.setup.ContractUnionScheduleOccupation', {
 	extend : 'Ext.data.Model',
+	idProperty : 'contractUnionScheduleOccupationId',
 	fields : [
 			{
-				name : 'id',
+				name : 'contractUnionScheduleOccupationId',
 				type : 'int'
 			},
 			{
-				name : 'idSchedule',
+				name : 'scheduleId',
 				type : 'int'
 			},
 			{
@@ -20,7 +21,7 @@ Ext.define('CapsPay.model.setup.ContractUnionScheduleOccupation', {
 				type : 'string'
 			},
 			{
-				name : 'occCode',
+				name : 'occupationCode',
 				type : 'string'
 			},
 			{
@@ -48,11 +49,11 @@ Ext.define('CapsPay.model.setup.ContractUnionScheduleOccupation', {
 				type : 'int'
 			},
 			{
-				name : 'wcompCode',
+				name : 'workersCompensationCode',
 				type : 'string'
 			},
 			{
-				name : 'wcompOverride',
+				name : 'workersCompensationOverride',
 				type : 'string'
 			},
 			{
@@ -83,9 +84,7 @@ Ext.define('CapsPay.model.setup.ContractUnionScheduleOccupation', {
 				name : 'updateDatetime',
 				type : 'date',
 				convert : function(v, record) {
-					return Ext.util.Format.date(new Date(
-							record.data.updateDatetime), Helper
-							.getDefaultDateTimeFormat());
+					return Ext.util.Format.date(new Date(record.data.updateDatetime), Helper.getDefaultDateTimeFormat());
 				}
 			} ]
 

@@ -6,6 +6,7 @@
 
 Ext.define('CapsPay.model.setup.ClientBillingPool', {
 	extend : 'Ext.data.Model',
+	idProperty : 'clientBillingPoolId',
 	fields : [
 			{
 				name : 'clientBillingPoolId',
@@ -43,9 +44,7 @@ Ext.define('CapsPay.model.setup.ClientBillingPool', {
 				name : 'updateDatetime',
 				type : 'date',
 				convert : function(v, record) {
-					return Ext.util.Format.date(new Date(
-							record.data.updateDatetime), Helper
-							.getDefaultDateTimeFormat());
+					return Ext.util.Format.date(new Date(record.data.updateDatetime), Helper.getDefaultDateTimeFormat());
 				}
 			} ]
 

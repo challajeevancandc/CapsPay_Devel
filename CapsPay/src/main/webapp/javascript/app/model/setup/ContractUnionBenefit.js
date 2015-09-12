@@ -6,26 +6,25 @@
 
 Ext.define('CapsPay.model.setup.ContractUnionBenefit', {
 	extend : 'Ext.data.Model',
+	idProperty : 'contractUnionBenefitId',
 	fields : [
 			{
-				name : 'id',
+				name : 'contractUnionBenefitId',
 				type : 'int'
 			},
 			{
-				name : 'idUnionContract',
+				name : 'contractUnionId',
 				type : 'int'
 			},
 			{
 				name : 'effectiveDate',
 				type : 'date',
 				convert : function(v, record) {
-					return Ext.util.Format.date(new Date(
-							record.data.effectiveDate), Helper
-							.getDefaultDateFormat());
+					return Ext.util.Format.date(new Date(record.data.effectiveDate), Helper.getDefaultDateFormat());
 				}
 			},
 			{
-				name : 'idBenefitGroup',
+				name : 'benefitGroupId',
 				type : 'int'
 			},
 			{
@@ -64,9 +63,7 @@ Ext.define('CapsPay.model.setup.ContractUnionBenefit', {
 				name : 'updateDatetime',
 				type : 'date',
 				convert : function(v, record) {
-					return Ext.util.Format.date(new Date(
-							record.data.updateDatetime), Helper
-							.getDefaultDateTimeFormat());
+					return Ext.util.Format.date(new Date(record.data.updateDatetime), Helper.getDefaultDateTimeFormat());
 				}
 			}, ]
 

@@ -6,6 +6,7 @@
 
 Ext.define('CapsPay.model.setup.UnionHoliday', {
 	extend : 'Ext.data.Model',
+	idProperty : 'unionHolidayId',
 	fields : [
 			{
 				name : 'unionHolidayId',

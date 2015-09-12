@@ -6,6 +6,7 @@
 
 Ext.define('CapsPay.model.setup.CostGroupDetail', {
 	extend : 'Ext.data.Model',
+	idProperty : 'costGroupOverheadTypeId',
 	fields : [
 			{
 				name : 'costGroupOverheadTypeId',

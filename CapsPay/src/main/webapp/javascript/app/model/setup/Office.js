@@ -6,6 +6,7 @@
 
 Ext.define('CapsPay.model.setup.Office', {
 	extend : 'Ext.data.Model',
+	idProperty : 'officeId',
 	fields : [
 			{
 				name : 'officeId',
