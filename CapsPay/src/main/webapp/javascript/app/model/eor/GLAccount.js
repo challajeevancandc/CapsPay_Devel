@@ -6,9 +6,11 @@
 
 Ext.define('CapsPay.model.eor.GLAccount', {
 	extend : 'Ext.data.Model',
+	idProperty : 'glAccountId',
 	fields : [
 			{
 				name : 'glAccountId',
+				defaultValue : 0,
 				type : 'int'
 			},
 			{
@@ -43,17 +45,14 @@ Ext.define('CapsPay.model.eor.GLAccount', {
 				name : 'updateDatetime',
 				type : 'date',
 				convert : function(v, record) {
-					return Ext.util.Format.date(new Date(
-							record.data.updateDatetime), Helper
-							.getDefaultDateTimeFormat());
+					return Ext.util.Format.date(new Date(record.data.updateDatetime), Helper.getDefaultDateTimeFormat());
 				}
 			},
 			{
 				name : 'glAccountName',
 				type : 'string',
 				convert : function(v, record) {
-					return record.get('glAccount') + ' : '
-							+ record.get('description');
+					return record.get('glAccount') + ' : ' + record.get('description');
 				}
 			} ]
 });

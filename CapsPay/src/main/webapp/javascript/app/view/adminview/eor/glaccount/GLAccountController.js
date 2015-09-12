@@ -15,17 +15,18 @@ Ext.define('CapsPay.view.adminview.eor.glaccount.GLAccountController', {
 	
 	//overriding save functionality
 	onSaveBtnClick : function(btn) {
-		this.currentForm = this.lookupReference(this.getView().formReference);
+		debugger;
+		this.currentForm = this.lookupReference('glAccountForm');
+		this.currentGrid = this.lookupReference('glAccountGrid');
 		var eorCmb = Ext.ComponentQuery.query('#cmbHeaderEorListId')[0];
 		var formFieldValues = this.currentForm.getValues();
 		formFieldValues.eorId = eorCmb.getValue();
 		//Mixin - function to save the form
-		if (formFieldValues.glAccountId != null && formFieldValues.glAccountId != '') { // update the record
-			this.saveFormDetails(this.lookupReference(this.getView().gridReference),
-					this.currentForm, formFieldValues, true);
+		// update the record
+		if (formFieldValues.glAccountId != null && formFieldValues.glAccountId != '') { 
+			this.saveFormDetails(this.currentGrid, this.currentForm, formFieldValues, true);
 		} else { // new record saving
-			this.saveFormDetails(this.lookupReference(this.getView().gridReference),
-					this.currentForm, formFieldValues, false);
+			this.saveFormDetails(this.currentGrid, this.currentForm, formFieldValues, false);
 		}
 	}
 

@@ -25,7 +25,7 @@ Ext.define('CapsPay.view.adminview.eor.glaccount.GLAccountForm', {
 	/* hidden field is used to save the form */
 	{
 		xtype : 'customtextfield',
-		fieldLabel : 'Id GlAccount',
+		fieldLabel : 'GlAccount Id',
 		hidden : true,
 		name : 'glAccountId',
 		anchor : '70%'
