@@ -6,6 +6,7 @@
 
 Ext.define('CapsPay.model.setup.DeductionLimit', {
 	extend : 'Ext.data.Model',
+	idProperty : 'deductionLimitId',
 	fields : [
 			{
 				name : 'deductionLimitId',

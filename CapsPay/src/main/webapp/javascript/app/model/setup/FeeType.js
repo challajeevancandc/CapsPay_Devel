@@ -6,6 +6,7 @@
 
 Ext.define('CapsPay.model.setup.FeeType', {
 	extend : 'Ext.data.Model',
+	idProperty : 'feeTypeId',
 	fields : [
 			{
 				name : 'feeTypeId',
