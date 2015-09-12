@@ -18,6 +18,7 @@ Ext.define('CapsPay.view.adminview.setup.futacreditreduction.FutaCreditReduction
 	onSaveBtnClick : function(btn) {
 		this.currentForm = this.lookupReference('futaCreditReductionForm');
 		this.currentGrid = this.lookupReference('futaCreditReductionGrid');
+		var selectedRecord  = this.currentGrid.getSelectionModel().getSelection()[0].data;
 		var formFieldValues = this.currentForm.getValues();
 		if (formFieldValues.futaCreditReductionId != null && formFieldValues.futaCreditReductionId != '') { // update the record
 			this.saveFormDetails(this.currentGrid, this.currentForm, formFieldValues, true);

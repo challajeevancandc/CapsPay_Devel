@@ -25,10 +25,9 @@ import com.capspay.service.setup.FutaCreditReductionService;
  */
 @Service(value = "futaCreditReductionService")
 @Transactional
-public class FutaCreditReductionServiceImpl implements
-		FutaCreditReductionService {
-	private static final Logger logger = LoggerFactory
-			.getLogger(FutaCreditReductionServiceImpl.class);
+public class FutaCreditReductionServiceImpl implements FutaCreditReductionService {
+	
+	private static final Logger logger = LoggerFactory.getLogger(FutaCreditReductionServiceImpl.class);
 
 	@Autowired
 	FutaCreditReductionDao futaCreditReductionDao;
@@ -39,14 +38,12 @@ public class FutaCreditReductionServiceImpl implements
 	 */
 	@Override
 	public List<FutaCreditReductionDto> getFutaCreditReductionList() {
-		List<FutaCreditReduction> futaCreditReductionList = futaCreditReductionDao
-				.getFutaCreditReductionList();
+		List<FutaCreditReduction> futaCreditReductionList = futaCreditReductionDao.getFutaCreditReductionList();
 		logger.info("FutaCreditReductionServiceImpl -> getFutaCreditReductionList");
 		List<FutaCreditReductionDto> result = new ArrayList<FutaCreditReductionDto>();
 		for (FutaCreditReduction futaCreditReduction : futaCreditReductionList) {
 			FutaCreditReductionDto futaCreditReductionDto = new FutaCreditReductionDto();
-			BeanUtils.copyProperties(futaCreditReduction,
-					futaCreditReductionDto);
+			BeanUtils.copyProperties(futaCreditReduction, futaCreditReductionDto);
 			result.add(futaCreditReductionDto);
 		}
 		return result;
@@ -57,20 +54,19 @@ public class FutaCreditReductionServiceImpl implements
 	 */
 
 	@Override
-	public FutaCreditReductionDto saveOrUpdateFutaCreditReduction(
-			FutaCreditReductionDto futaCreditReductionDto) {
-		futaCreditReductionDto.setUpdateUser(8264L);
+	public FutaCreditReductionDto saveOrUpdateFutaCreditReduction(FutaCreditReductionDto futaCreditReductionDto) {
 		FutaCreditReduction futaCreditReduction = new FutaCreditReduction();
 		BeanUtils.copyProperties(futaCreditReductionDto, futaCreditReduction);
-		futaCreditReduction = this.futaCreditReductionDao
-				.saveOrUpdateFutaCreditReduction(futaCreditReduction);
+		if(futaCreditReduction.getFutaCreditReductionId() == null || futaCreditReduction.getFutaCreditReductionId() < 1){
+			futaCreditReduction.setFutaCreditReductionId(null);
+		}
+		futaCreditReduction = this.futaCreditReductionDao.saveOrUpdateFutaCreditReduction(futaCreditReduction);
 		logger.info("FutaCreditReductionServiceImpl -> saveOrUpdateFutaCreditReduction");
 		BeanUtils.copyProperties(futaCreditReduction, futaCreditReductionDto);
 		return futaCreditReductionDto;
 	}
 
-	public void setFutaCreditReductionDao(
-			FutaCreditReductionDao futaCreditReductionDao) {
+	public void setFutaCreditReductionDao(FutaCreditReductionDao futaCreditReductionDao) {
 		this.futaCreditReductionDao = futaCreditReductionDao;
 	}
 
