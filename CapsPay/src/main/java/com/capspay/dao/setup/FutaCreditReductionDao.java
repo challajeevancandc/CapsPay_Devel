@@ -8,6 +8,5 @@ public interface FutaCreditReductionDao {
 
 	List<FutaCreditReduction> getFutaCreditReductionList();
 
-	FutaCreditReduction saveOrUpdateFutaCreditReduction(
-			FutaCreditReduction futaCreditReduction);
+	FutaCreditReduction saveOrUpdateFutaCreditReduction(FutaCreditReduction futaCreditReduction);
 }

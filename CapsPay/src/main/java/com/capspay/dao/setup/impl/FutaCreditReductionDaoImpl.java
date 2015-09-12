@@ -1,5 +1,6 @@
 package com.capspay.dao.setup.impl;
 
+import java.util.ArrayList;
 import java.util.List;
 
 import javax.persistence.EntityManager;
@@ -20,8 +21,8 @@ import com.capspay.model.setup.FutaCreditReduction;
  */
 @Repository
 public class FutaCreditReductionDaoImpl implements FutaCreditReductionDao {
-	private static final Logger logger = LoggerFactory
-			.getLogger(FutaCreditReductionDaoImpl.class);
+	
+	private static final Logger logger = LoggerFactory.getLogger(FutaCreditReductionDaoImpl.class);
 
 	@PersistenceContext
 	private EntityManager entityManager;
@@ -29,24 +30,21 @@ public class FutaCreditReductionDaoImpl implements FutaCreditReductionDao {
 	@Override
 	@SuppressWarnings("unchecked")
 	public List<FutaCreditReduction> getFutaCreditReductionList() {
+		List<FutaCreditReduction> futaCreditReductionList = new ArrayList<FutaCreditReduction>();
 		logger.info("FutaCreditReductionDaoImpl -> getFutaCreditReductionList");
-		return (List<FutaCreditReduction>) entityManager.createNamedQuery(FutaCreditReduction.GET_FUTA_CREDIT_REDUCTION_LIST).getResultList();
-		/*
-		 * return (List<FutaCreditReduction>) this.sessionFactory
-		 * .getCurrentSession().createCriteria(FutaCreditReduction.class)
-		 * .add(Restrictions.ne("deleted", 1))
-		 * .addOrder(Order.asc("state")).addOrder(Order.asc("year"))
-		 * .addOrder(Order.asc("effectiveDate"))
-		 * .addOrder(Order.asc("updateDatetime")).list();
-		 */
+		try {
+			futaCreditReductionList = entityManager.createNamedQuery(FutaCreditReduction.GET_FUTA_CREDIT_REDUCTION_LIST).getResultList();
+		} catch (Exception e) {
+			e.printStackTrace();
+		}
+		return futaCreditReductionList;
 	}
 
 	/**
 	 * saving or update FutaCreditReduction data to database .
 	 */
 	@Override
-	public FutaCreditReduction saveOrUpdateFutaCreditReduction(
-			FutaCreditReduction futaCreditReduction) {
+	public FutaCreditReduction saveOrUpdateFutaCreditReduction(FutaCreditReduction futaCreditReduction) {
 		/*
 		 * Serializable idfutaCreditReduction = null; Session session =
 		 * this.sessionFactory.getCurrentSession(); logger.info(
@@ -67,9 +65,16 @@ public class FutaCreditReductionDaoImpl implements FutaCreditReductionDao {
 		 * FutaCreditReduction futaCreditReductionObj = (FutaCreditReduction)
 		 * obj;
 		 */
-		return null;
+		logger.info( "FutaCreditReductionDaoImpl -> saveOrUpdateFutaCreditReduction");
+		try {
+			futaCreditReduction = entityManager.merge(futaCreditReduction);
+		} catch (Exception e) {
+			e.printStackTrace();
+		}
+		return futaCreditReduction;
 	}
-
+	
+	
 	public void setEntityManager(EntityManager entityManager) {
 		this.entityManager = entityManager;
 	}

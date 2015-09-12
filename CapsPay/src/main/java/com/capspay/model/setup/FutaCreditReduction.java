@@ -20,7 +20,7 @@ import javax.persistence.Table;
  */
 @NamedQueries({
 	@NamedQuery(name = "FutaCreditReduction.getFutaCreditReductionList", 
-			query = "SELECT fcreduction FROM FutaCreditReduction fcreduction WHERE fcreduction.deleted = 0  ") 
+			query = "SELECT fcreduction FROM FutaCreditReduction fcreduction WHERE fcreduction.deleted = 0 ORDER BY fcreduction.state , fcreduction.year , fcreduction.effectiveDate , fcreduction.updateDatetime ") 
 	})
 
 @Entity
