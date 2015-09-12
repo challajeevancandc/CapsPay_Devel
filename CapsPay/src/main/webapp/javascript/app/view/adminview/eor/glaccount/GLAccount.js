@@ -33,18 +33,18 @@ Ext.define('CapsPay.view.adminview.eor.glaccount.GLAccount', {
 			storeName : '{eorGlAccountList}'
 		},
 		reference : 'glAccountGrid',
-		//titleText : 'GL Account',
 		columns : [ {
 			xtype : 'rownumberer',
-			width : 40
+			resizable : true,
+			minWidth : 45
 		}, {
-			text : 'Id GlAccount',
+			text : 'GlAccount Id',
 			hidden : true,
 			minWidth : 100,
 			flex : 1,
 			dataIndex : 'glAccountId'
 		}, {
-			text : 'Gl Acct',
+			text : 'Gl Account',
 			minWidth : 200,
 			//flex : 1,
 			dataIndex : 'glAccount'

@@ -22,6 +22,8 @@ import javax.persistence.Table;
 @NamedQueries({
 	@NamedQuery(name="GLAccount.getGLAccountListByEor" , 
 	                      query="SELECT g FROM GLAccount g WHERE g.deleted = 0  "),
+	@NamedQuery(name="GLAccount.getGLAccountList" , 
+	                      query="SELECT g FROM GLAccount g WHERE g.deleted = 0  "),
   	@NamedQuery(name="GLAccount.getGLAccountComboList" , 
   	                      query="SELECT g FROM GLAccount g WHERE g.deleted = 0 ORDER BY g.glAccount, g.description ")	                      
 })
@@ -33,6 +35,7 @@ public class GLAccount implements Serializable {
 	private static final long serialVersionUID = -6357317823198387167L;
 	
 	public static final String GET_GLACCOUNT_LIST_BY_EOR = "GLAccount.getGLAccountListByEor";
+	public static final String GET_GLACCOUNT_LIST = "GLAccount.getGLAccountList";
 	public static final String GET_GLACCOUNT_COMBO_LIST_BY_EOR = "GLAccount.getGLAccountComboList";
 
 	@Id
@@ -69,7 +72,11 @@ public class GLAccount implements Serializable {
 	}
 
 	public void setGlAccountId(Long glAccountId) {
-		this.glAccountId = glAccountId;
+		if (glAccountId == null) {
+			this.glAccountId = 0L;
+		} else {
+			this.glAccountId = glAccountId;
+		}
 	}
 
 	public Long getEorId() {
