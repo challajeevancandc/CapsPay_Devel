@@ -76,7 +76,7 @@ Ext.define('CapsPay.view.adminview.setup.contractunionbenefits.ContractUnionBene
 			allowBlank : false,
 			width : '55%',
 			name : 'description',
-			reference : 'refDescription'
+			reference : 'descriptionDisplayField'
 		}
 
 		]
