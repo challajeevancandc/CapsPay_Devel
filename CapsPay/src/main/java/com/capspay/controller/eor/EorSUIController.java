@@ -71,11 +71,13 @@ public class EorSUIController {
 
 	@RequestMapping(value = "/eorSUIController/getYearComboList", method = RequestMethod.GET)
 	public @ResponseBody
-	List<EorSUIDto> getYearComboList(Long eorId, String filterParam) {
+	List<Integer> getYearComboList(Long eorId, String filterParam) {
 		logger.info("eorSUIController -> getYearComboList");
-		List<EorSUIDto> eorSUIDto = this.eorSUIService.getYearComboList(eorId,
-				filterParam);
-		return eorSUIDto;
+		
+		if (eorId == null || eorId < 1) {
+			eorId = 1l;
+		}
+		return this.eorSUIService.getYearComboList(eorId, filterParam);
 	}
 
 	public void setEorSUIService(EorSUIService eorSUIService) {

@@ -5,6 +5,7 @@ import java.util.List;
 
 import javax.persistence.EntityManager;
 import javax.persistence.PersistenceContext;
+import javax.persistence.Query;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -84,12 +85,14 @@ public class EorSUIDaoImpl implements EorSUIDao {
 
 	@Override
 	@SuppressWarnings("unchecked")
-	public List<EorSUI> getYearComboList(Long ideor, String filterParam) {
+	public List<Integer> getYearComboList(final Long eorId, final String filterParam) {
 		
-		List<EorSUI> eorSuiComboList = new ArrayList<EorSUI>();
+		List<Integer> eorSuiComboList = new ArrayList<Integer>();
 		logger.info("EorSUIDaoImpl -> getYearEorSUIComboList");
 		try {
-			return (List<EorSUI>) entityManager.createNamedQuery(EorSUI.GET_Eor_COMBO_LIST_BY_EOR).getResultList();
+			Query query = entityManager.createNativeQuery("SELECT DISTINCT year FROM aa_eor_sui e WHERE e.deleted = 0 AND e.ideor = :eorId ORDER BY e.year");
+			query.setParameter("eorId", eorId);
+			return (List<Integer>) query.getResultList();
 		} catch (Exception e) {
 			e.printStackTrace();
 		}
