@@ -10,5 +10,5 @@ public interface EorSUIService {
 
 	EorSUIDto saveOrUpdateEorSUI(EorSUIDto eorSUIDto);
 
-	List<EorSUIDto> getYearComboList(Long eorId, String filterParam);
+	List<Integer> getYearComboList(Long eorId, String filterParam);
 }

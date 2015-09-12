@@ -11,7 +11,7 @@ Ext.define('CapsPay.view.adminview.eor.eorsui.EorSuiModel', {
 	stores : {
 		eorSuiList : {
 			model : 'CapsPay.model.eor.EorSui',
-			autoLoad : true,
+			autoLoad : false,
 			proxy : {
 				type : 'ajax',
 				url : 'eorSUIController/getEorSUIList',
@@ -22,15 +22,17 @@ Ext.define('CapsPay.view.adminview.eor.eorsui.EorSuiModel', {
 			}
 		},
 		yearList : {
-			model : 'CapsPay.model.eor.EorSui',
+			// model : 'CapsPay.model.eor.EorSui',
+			fields: [{
+				name: 'text', type: 'int'
+			}],
 			autoLoad : true,
 			autoDestroy : true,
 			proxy : {
 				type : 'ajax',
 				url : 'eorSUIController/getYearComboList',
 				reader : {
-					type : 'json',
-					rootProperty : ''
+					type: 'array'
 				}
 			}
 		}

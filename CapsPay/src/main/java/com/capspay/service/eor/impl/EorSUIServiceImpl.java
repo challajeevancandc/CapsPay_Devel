@@ -70,16 +70,8 @@ public class EorSUIServiceImpl implements EorSUIService {
 	 */
 
 	@Override
-	public List<EorSUIDto> getYearComboList(Long ideor, String filterParam) {
-		List<EorSUI> yearList = eorSUIDao
-				.getYearComboList(ideor, filterParam);
-		List<EorSUIDto> eorSUIDtoYearList = new ArrayList<EorSUIDto>();
-		for (EorSUI eorSUI : yearList) {
-			EorSUIDto eorSUIDto = new EorSUIDto();
-			eorSUIDto.setYear(eorSUI.getYear());
-			eorSUIDtoYearList.add(eorSUIDto);
-		}
-		return eorSUIDtoYearList;
+	public List<Integer> getYearComboList(final Long eorId, final String filterParam) {
+		return eorSUIDao.getYearComboList(eorId, filterParam);
 	}
 
 	public void setEorSUIDao(EorSUIDao eorSUIDao) {
