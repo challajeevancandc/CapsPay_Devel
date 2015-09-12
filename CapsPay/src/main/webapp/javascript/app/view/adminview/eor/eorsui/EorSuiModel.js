@@ -22,9 +22,12 @@ Ext.define('CapsPay.view.adminview.eor.eorsui.EorSuiModel', {
 			}
 		},
 		yearList : {
+			type : 'array',
 			// model : 'CapsPay.model.eor.EorSui',
 			fields: [{
-				name: 'text', type: 'int'
+				name: 'year',type : 'int'
+			},{
+				name: 'deleted',type : 'int'
 			}],
 			autoLoad : true,
 			autoDestroy : true,

@@ -39,7 +39,7 @@ Ext.define('CapsPay.view.adminview.eor.eorsui.EorSui', {
 			valueField : 'year',
 			displayField : 'year',
 			emptyText : 'Select year...',
-			reference : 'gridEorSuiYearCmb',
+			reference : 'eorSuiYearCombo',
 			queryMode : 'local',
 			labelSeparator : '',
 //			name:'year',

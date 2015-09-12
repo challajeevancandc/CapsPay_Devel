@@ -6,9 +6,11 @@
 
 Ext.define('CapsPay.model.eor.BillingSui', {
 	extend : 'Ext.data.Model',
+	idProperty : 'billingSuiId',
 	fields : [
 			{
 				name : 'billingSuiId',
+				defaultValue : 0,
 				type : 'int'
 			},
 			{
@@ -39,9 +41,7 @@ Ext.define('CapsPay.model.eor.BillingSui', {
 				name : 'effectiveDate',
 				type : 'date',
 				convert : function(v, record) {
-					return Ext.util.Format.date(new Date(
-							record.data.effectiveDate), Helper
-							.getDefaultDateFormat());
+					return Ext.util.Format.date(new Date(record.data.effectiveDate), Helper.getDefaultDateFormat());
 				}
 			},
 			{
@@ -68,9 +68,7 @@ Ext.define('CapsPay.model.eor.BillingSui', {
 				name : 'updateDatetime',
 				type : 'date',
 				convert : function(v, record) {
-					return Ext.util.Format.date(new Date(
-							record.data.updateDatetime), Helper
-							.getDefaultDateTimeFormat());
+					return Ext.util.Format.date(new Date(record.data.updateDatetime), Helper.getDefaultDateTimeFormat());
 				}
 			}, {
 				name : 'updateUser',

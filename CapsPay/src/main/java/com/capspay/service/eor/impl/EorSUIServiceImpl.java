@@ -26,8 +26,8 @@ import com.capspay.service.eor.EorSUIService;
 @Service(value = "eorSUIService")
 @Transactional
 public class EorSUIServiceImpl implements EorSUIService {
-	private static final Logger logger = LoggerFactory
-			.getLogger(EorSUIServiceImpl.class);
+	
+	private static final Logger logger = LoggerFactory.getLogger(EorSUIServiceImpl.class);
 
 	@Autowired
 	EorSUIDao eorSUIDao;
@@ -69,8 +69,13 @@ public class EorSUIServiceImpl implements EorSUIService {
 	 * @author svangara
 	 */
 
+	/*@Override
+	public List<Integer> getYearComboList1(final Long eorId, final String filterParam) {
+		return eorSUIDao.getYearComboList1(eorId, filterParam);
+	}*/
+	
 	@Override
-	public List<Integer> getYearComboList(final Long eorId, final String filterParam) {
+	public List<Object[]> getYearComboList(final Long eorId, final String filterParam) {
 		return eorSUIDao.getYearComboList(eorId, filterParam);
 	}
 
