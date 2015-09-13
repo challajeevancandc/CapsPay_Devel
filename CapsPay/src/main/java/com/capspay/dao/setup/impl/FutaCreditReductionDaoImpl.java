@@ -49,25 +49,29 @@ public class FutaCreditReductionDaoImpl implements FutaCreditReductionDao {
 		
 		logger.info( "FutaCreditReductionDaoImpl -> saveOrUpdateFutaCreditReduction");
 		try {
-			Long cnt = checkRecordExistsOrNot(futaCreditReduction);
-			if(cnt > 0){
-				futaCreditReduction.setUpdateCount(-1);
-			}else{
+			if(futaCreditReduction.getFutaCreditReductionId() == null || futaCreditReduction.getFutaCreditReductionId() < 1){
+				Long cnt = checkFutaCreditReduction(futaCreditReduction);
+				if(cnt > 0){
+					futaCreditReduction.setUpdateCount(-2);
+				}else{
+					futaCreditReduction = entityManager.merge(futaCreditReduction);
+				}
+			}
+			else{
 				futaCreditReduction = entityManager.merge(futaCreditReduction);
 			}
-			
 		} catch (Exception e) {
 			e.printStackTrace();
 		}
 		return futaCreditReduction;
 	}
 	
-	public Long checkRecordExistsOrNot(FutaCreditReduction futaCreditReduction)
+	public Long checkFutaCreditReduction(FutaCreditReduction futaCreditReduction)
 	{
-		logger.info( "FutaCreditReductionDaoImpl -> checkRecordExistsOrNot");
+		logger.info( "FutaCreditReductionDaoImpl -> checkFutaCreditReduction");
 		Long cnt = 0L;
 		try {
-			Query query = entityManager.createNamedQuery("FutaCreditReduction.checkRecordExistsOrNot");
+			Query query = entityManager.createNamedQuery(FutaCreditReduction.CHECK_FUTA_CREDIT_REDUCTION);
 			query.setParameter("state", futaCreditReduction.getState());
 			query.setParameter("year", futaCreditReduction.getYear());
 			query.setParameter("effectiveDate", futaCreditReduction.getEffectiveDate());

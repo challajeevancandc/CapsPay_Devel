@@ -21,9 +21,11 @@ import javax.persistence.Table;
 
 @NamedQueries({
 	@NamedQuery(name = "WcGroup.getWcGroupList", 
-							query = "SELECT wg FROM WcGroup wg WHERE wg.deleted = 0  ORDER BY wg.wcGroupId, wg.wcGroup, wg.description, wg.revenueGlAccount"),
+							query = "SELECT wg FROM WcGroup wg WHERE wg.deleted = 0  ORDER BY  wg.wcGroup, wg.description, wg.revenueGlAccount"),
 	@NamedQuery(name = "WcGroup.getWcGroupComboList", 
-							query = "SELECT wg FROM WcGroup wg WHERE wg.deleted = 0  ORDER BY wg.wcGroupId, wg.wcGroup") 							
+							query = "SELECT wg FROM WcGroup wg WHERE wg.deleted = 0  ORDER BY wg.wcGroupId, wg.wcGroup") ,
+	@NamedQuery(name = "WcGroup.checkWcGroup", 
+							query = "SELECT Count(wg) FROM WcGroup wg WHERE wg.deleted = 0 AND wg.wcGroup = :wcGroup  ") 
 })
 
 
@@ -33,8 +35,9 @@ public class WcGroup implements Serializable {
 
 	private static final long serialVersionUID = -6740122510099754225L;
 	
-	public static final String GET_WC_GROUP_LIST = "WcCode.getWcGroupList";
-	public static final String GET_WC_GROUP_COMBO_LIST = "WcCode.getWcGroupComboList";
+	public static final String GET_WC_GROUP_LIST = "WcGroup.getWcGroupList";
+	public static final String GET_WC_GROUP_COMBO_LIST = "WcGroup.getWcGroupComboList";
+	public static final String CHECK_WC_GROUP = "WcGroup.checkWcGroup";
 
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -72,7 +75,7 @@ public class WcGroup implements Serializable {
 	private Integer deleted = 0;
 
 	@Column(name = "update_count")
-	private Integer updateCount = 0;
+	private Integer updateCount ;
 
 	@Column(name = "update_datetime")
 	private Date updateDatetime = new Date();

@@ -33,7 +33,8 @@ Ext.define('CapsPay.view.adminview.setup.wcgroup.WcGroup', {
 		reference  : 'wcGroupGrid',
 		columns : [ {
 			xtype : 'rownumberer',
-			width : 40
+			resizable : true,
+			minWidth : 45
 		}, {
 			text : 'WC Group Id',
 			hidden : true,
@@ -59,7 +60,12 @@ Ext.define('CapsPay.view.adminview.setup.wcgroup.WcGroup', {
 			text : 'Exp Ratio',
 			minWidth : 200,
 			flex : 1,
-			dataIndex : 'expenseRatio'
+			dataIndex : 'expenseRatio',
+			renderer : function(value){
+				if(value != undefined && value != null){
+					return parseFloat(value).toFixed(4);
+				}
+			}
 		}, {
 			text : 'Is Ot Premium',
 			minWidth : 130,
@@ -88,7 +94,7 @@ Ext.define('CapsPay.view.adminview.setup.wcgroup.WcGroup', {
 			minWidth : 130,
 			hidden : true,
 			flex : 1,
-			renderer : Ext.util.Format.dateRenderer('Y-m-d'),
+			//renderer : Ext.util.Format.dateRenderer('Y-m-d'),
 			dataIndex : 'updateDatetime'
 		}, {
 			text : 'Update Count',
@@ -105,6 +111,7 @@ Ext.define('CapsPay.view.adminview.setup.wcgroup.WcGroup', {
 		xtype : 'setup-wcgroupform',
 		region : 'south',
 		url : 'wcGroupController/saveOrUpdateWcGroup',
+		permissionType : 'CfWcGroup',
 		flex : 2,
 		maxHeight : 250,
 		split : true,
