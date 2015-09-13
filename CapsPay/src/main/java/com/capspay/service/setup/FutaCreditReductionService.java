@@ -8,6 +8,5 @@ public interface FutaCreditReductionService {
 
 	List<FutaCreditReductionDto> getFutaCreditReductionList();
 
-	FutaCreditReductionDto saveOrUpdateFutaCreditReduction(
-			FutaCreditReductionDto futaCreditReductionDto);
+	FutaCreditReductionDto saveOrUpdateFutaCreditReduction(FutaCreditReductionDto futaCreditReductionDto);
 }

@@ -74,7 +74,6 @@ Ext.define('CapsPay.view.adminview.setup.futacreditreduction.FutaCreditReduction
 						    flex : 1,
 							dataIndex : 'rate',
 							renderer : function(value){
-								debugger;
 								if(value != undefined && value != null){
 									return parseFloat(value).toFixed(4);
 								}

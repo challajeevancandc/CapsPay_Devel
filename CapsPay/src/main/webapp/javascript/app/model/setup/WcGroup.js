@@ -10,6 +10,7 @@ Ext.define('CapsPay.model.setup.WcGroup', {
 	fields : [
 			{
 				name : 'wcGroupId',
+				defaultValue : 0,
 				type : 'int'
 			},
 			{

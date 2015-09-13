@@ -21,7 +21,7 @@ import javax.persistence.Table;
 @NamedQueries({
 	@NamedQuery(name = "FutaCreditReduction.getFutaCreditReductionList", 
 			query = "SELECT fcreduction FROM FutaCreditReduction fcreduction WHERE fcreduction.deleted = 0 ORDER BY fcreduction.state , fcreduction.year , fcreduction.effectiveDate , fcreduction.updateDatetime "),
-	@NamedQuery(name = "FutaCreditReduction.checkRecordExistsOrNot", 
+	@NamedQuery(name = "FutaCreditReduction.checkFutaCreditReduction", 
 			query = "SELECT Count(fcreduction) FROM FutaCreditReduction fcreduction WHERE fcreduction.deleted = 0 AND fcreduction.state = :state AND fcreduction.year = :year AND fcreduction.effectiveDate = :effectiveDate ") 
 	})
 
@@ -31,6 +31,7 @@ public class FutaCreditReduction implements Serializable {
 
 	private static final long serialVersionUID = -2792541879744772801L;
 	public static final String GET_FUTA_CREDIT_REDUCTION_LIST = "FutaCreditReduction.getFutaCreditReductionList";
+	public static final String CHECK_FUTA_CREDIT_REDUCTION = "FutaCreditReduction.checkFutaCreditReduction";
 
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)

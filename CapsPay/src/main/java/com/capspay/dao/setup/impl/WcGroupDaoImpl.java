@@ -1,9 +1,11 @@
 package com.capspay.dao.setup.impl;
 
+import java.util.ArrayList;
 import java.util.List;
 
 import javax.persistence.EntityManager;
 import javax.persistence.PersistenceContext;
+import javax.persistence.Query;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -30,7 +32,13 @@ public class WcGroupDaoImpl implements WcGroupDao {
 	@SuppressWarnings("unchecked")
 	public List<WcGroup> getWcGroupList() {
 		logger.info("WcGroupDaoImpl -> getWcGroupList");
-		return  (List<WcGroup>) entityManager.createNamedQuery(WcGroup.GET_WC_GROUP_LIST).getResultList();
+		List<WcGroup> wcGroupList = new ArrayList<WcGroup>();
+		try {
+			wcGroupList = entityManager.createNamedQuery(WcGroup.GET_WC_GROUP_LIST).getResultList();
+		} catch (Exception e) {
+			e.printStackTrace();
+		}
+		return wcGroupList;
 	}
 
 	/**
@@ -38,26 +46,38 @@ public class WcGroupDaoImpl implements WcGroupDao {
 	 */
 	@Override
 	public WcGroup saveOrUpdateWcGroup(WcGroup wcGroup) {
-		/*Serializable idwcGroup = null;
-		Session session = this.sessionFactory.getCurrentSession();
+		
 		logger.info("WcGroupDaoImpl -> saveOrUpdateWcGroup");
 		try {
-			// To update/delete WcGroup if idwcGroup is already exist
-			if (wcGroup.getWcGroupId() != null) {
-				logger.info("WcGroupDaoImpl -> Update WcGroup");
-				session.update(wcGroup);
-				idwcGroup = wcGroup.getWcGroupId();
-			} else { // save WcGroup in case of new or copy
-				logger.info("WcGroupDaoImpl -> save WcGroup");
-				idwcGroup = session.save(wcGroup);
+			if(wcGroup.getWcGroupId() == null ||  wcGroup.getWcGroupId() < 1){
+				Long cnt = checkWcGroup(wcGroup);
+				if (cnt > 0) {
+					wcGroup.setUpdateCount(-2);
+				} else {
+					wcGroup = entityManager.merge(wcGroup);
+				}
+			}
+			else{
+				wcGroup = entityManager.merge(wcGroup);
 			}
 		} catch (Exception e) {
 			e.printStackTrace();
 		}
-		Object obj = session.get(WcGroup.class, idwcGroup);
-		WcGroup wcGroupObj = (WcGroup) obj;
-		return wcGroupObj;*/
-		return null;
+		return wcGroup;
+	}
+	
+	public Long checkWcGroup(WcGroup wcGroup)
+	{
+		logger.info( "WcGroupDaoImpl -> checkWcGroup");
+		Long cnt = 0L;
+		try {
+			Query query = entityManager.createNamedQuery(WcGroup.CHECK_WC_GROUP);
+			query.setParameter("wcGroup", wcGroup.getWcGroup());
+			cnt = ((Number) query.getSingleResult()).longValue();
+		} catch (Exception e) {
+			e.printStackTrace();
+		}
+		return cnt;
 	}
 
 	/**

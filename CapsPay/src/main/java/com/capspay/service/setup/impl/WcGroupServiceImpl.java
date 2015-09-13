@@ -27,8 +27,8 @@ import com.capspay.service.setup.WcGroupService;
 @Service(value = "wcGroupService")
 @Transactional
 public class WcGroupServiceImpl implements WcGroupService {
-	private static final Logger logger = LoggerFactory
-			.getLogger(WcGroupServiceImpl.class);
+	
+	private static final Logger logger = LoggerFactory.getLogger(WcGroupServiceImpl.class);
 
 	@Autowired
 	WcGroupDao wcGroupDao;
@@ -56,9 +56,11 @@ public class WcGroupServiceImpl implements WcGroupService {
 
 	@Override
 	public WcGroupDto saveOrUpdateWcGroup(WcGroupDto wcGroupDto) {
-		wcGroupDto.setUpdateUser(8264L);
 		WcGroup wcGroup = new WcGroup();
 		BeanUtils.copyProperties(wcGroupDto, wcGroup);
+		if(wcGroup.getWcGroupId() == null || wcGroup.getWcGroupId() < 1){
+			wcGroup.setWcGroupId(null);
+		}
 		wcGroup = this.wcGroupDao.saveOrUpdateWcGroup(wcGroup);
 		logger.info("WcGroupServiceImpl -> saveOrUpdatewcGroup");
 		BeanUtils.copyProperties(wcGroup, wcGroupDto);

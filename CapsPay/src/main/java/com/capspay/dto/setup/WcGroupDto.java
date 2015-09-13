@@ -37,7 +37,6 @@ public class WcGroupDto implements Serializable {
 	
 	private String wcGroupDesc;
 	
-	private Boolean success = false;
 
 	public Long getWcGroupId() {
 		return wcGroupId;
@@ -160,12 +159,6 @@ public class WcGroupDto implements Serializable {
 		this.wcGroupDesc = wcGroupDesc;
 	}
 
-	public Boolean getSuccess() {
-		return success;
-	}
-
-	public void setSuccess(Boolean success) {
-		this.success = success;
-	}
+	
 
 }

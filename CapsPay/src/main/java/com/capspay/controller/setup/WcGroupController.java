@@ -1,5 +1,6 @@
 package com.capspay.controller.setup;
 
+import java.util.ArrayList;
 import java.util.List;
 
 import org.slf4j.Logger;
@@ -25,8 +26,8 @@ import com.capspay.service.setup.WcGroupService;
 
 @RestController
 public class WcGroupController {
-	private static final Logger logger = LoggerFactory
-			.getLogger(WcGroupController.class);
+	
+	private static final Logger logger = LoggerFactory.getLogger(WcGroupController.class);
 
 	@Autowired
 	private WcGroupService wcGroupService;
@@ -40,7 +41,12 @@ public class WcGroupController {
 	@ResponseBody
 	public List<WcGroupDto> getWcGroupList() {
 		logger.info("WcGroupController -> getWcGroupList");
-		List<WcGroupDto> wcGroupDtos = wcGroupService.getWcGroupList();
+		List<WcGroupDto> wcGroupDtos = new ArrayList<WcGroupDto>();
+		try {
+			wcGroupDtos = wcGroupService.getWcGroupList();
+		} catch (Exception e) {
+			e.printStackTrace();
+		}
 		return wcGroupDtos;
 	}
 
@@ -55,11 +61,11 @@ public class WcGroupController {
 		try {
 			logger.info("WcGroupController -> saveOrUpdateWcGroup");
 			wcGroupDto = this.wcGroupService.saveOrUpdateWcGroup(wcGroupDto);
-			wcGroupDto.setSuccess(true);
-			return wcGroupDto;
 		} catch (Exception e) {
-			return wcGroupDto;
+			e.printStackTrace();
+			
 		}
+		return wcGroupDto;
 	}
 	
 	/**
@@ -73,8 +79,12 @@ public class WcGroupController {
 	public @ResponseBody
 	List<WcGroupComboDto> getWcGroupComboList(String filterParam) {
 		logger.info("WcGroupController -> getWcGroupComboList");
-		List<WcGroupComboDto> wcGroupComboDtoList = this.wcGroupService
-				.getWcGroupComboList(filterParam);
+		List<WcGroupComboDto> wcGroupComboDtoList = new ArrayList<WcGroupComboDto>();
+		try {
+			wcGroupComboDtoList = this.wcGroupService.getWcGroupComboList(filterParam);
+		} catch (Exception e) {
+			e.printStackTrace();
+		}
 		return wcGroupComboDtoList;
 	}
 

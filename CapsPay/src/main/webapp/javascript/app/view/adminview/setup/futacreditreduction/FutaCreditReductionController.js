@@ -28,6 +28,8 @@ Ext.define('CapsPay.view.adminview.setup.futacreditreduction.FutaCreditReduction
 	
 	},
 	saveFormData : function(operation, currentGrid, currentForm, formValues,isUpdate) {
+		// add login user id
+		formValues.updateUser = Helper.getLoginUserId();
 		var me =  this;
 		if (!currentForm.isValid()) {
 			return;
