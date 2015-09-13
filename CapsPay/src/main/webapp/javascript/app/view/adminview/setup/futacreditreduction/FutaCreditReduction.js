@@ -72,7 +72,13 @@ Ext.define('CapsPay.view.adminview.setup.futacreditreduction.FutaCreditReduction
 							minWidth : 200,
 							align:'right',
 						    flex : 1,
-							dataIndex : 'rate'
+							dataIndex : 'rate',
+							renderer : function(value){
+								debugger;
+								if(value != undefined && value != null){
+									return parseFloat(value).toFixed(4);
+								}
+							}
 						}, {
 							text : 'Update User',
 							minWidth : 130,
