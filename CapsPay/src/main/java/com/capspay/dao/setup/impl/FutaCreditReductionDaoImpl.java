@@ -5,6 +5,7 @@ import java.util.List;
 
 import javax.persistence.EntityManager;
 import javax.persistence.PersistenceContext;
+import javax.persistence.Query;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -45,35 +46,37 @@ public class FutaCreditReductionDaoImpl implements FutaCreditReductionDao {
 	 */
 	@Override
 	public FutaCreditReduction saveOrUpdateFutaCreditReduction(FutaCreditReduction futaCreditReduction) {
-		/*
-		 * Serializable idfutaCreditReduction = null; Session session =
-		 * this.sessionFactory.getCurrentSession(); logger.info(
-		 * "FutaCreditReductionDaoImpl -> saveOrUpdateFutaCreditReduction"); try
-		 * { // To update/delete FutaCreditReduction if idfutaCreditReduction is
-		 * // already exist if (futaCreditReduction.getId() != null) {
-		 * logger.info
-		 * ("FutaCreditReductionDaoImpl -> Update FutaCreditReduction");
-		 * session.update(futaCreditReduction); idfutaCreditReduction =
-		 * futaCreditReduction.getId(); } else { // save FutaCreditReduction in
-		 * case of new or copy
-		 * logger.info("FutaCreditReductionDaoImpl -> save FutaCreditReduction"
-		 * ); Date today = new Date();
-		 * futaCreditReduction.setCreateDatetime(today); idfutaCreditReduction =
-		 * session.save(futaCreditReduction); } } catch (Exception e) {
-		 * e.printStackTrace(); } Object obj =
-		 * session.get(FutaCreditReduction.class, idfutaCreditReduction);
-		 * FutaCreditReduction futaCreditReductionObj = (FutaCreditReduction)
-		 * obj;
-		 */
+		
 		logger.info( "FutaCreditReductionDaoImpl -> saveOrUpdateFutaCreditReduction");
 		try {
-			futaCreditReduction = entityManager.merge(futaCreditReduction);
+			Long cnt = checkRecordExistsOrNot(futaCreditReduction);
+			if(cnt > 0){
+				futaCreditReduction.setUpdateCount(-1);
+			}else{
+				futaCreditReduction = entityManager.merge(futaCreditReduction);
+			}
+			
 		} catch (Exception e) {
 			e.printStackTrace();
 		}
 		return futaCreditReduction;
 	}
 	
+	public Long checkRecordExistsOrNot(FutaCreditReduction futaCreditReduction)
+	{
+		logger.info( "FutaCreditReductionDaoImpl -> checkRecordExistsOrNot");
+		Long cnt = 0L;
+		try {
+			Query query = entityManager.createNamedQuery("FutaCreditReduction.checkRecordExistsOrNot");
+			query.setParameter("state", futaCreditReduction.getState());
+			query.setParameter("year", futaCreditReduction.getYear());
+			query.setParameter("effectiveDate", futaCreditReduction.getEffectiveDate());
+			cnt = ((Number) query.getSingleResult()).longValue();
+		} catch (Exception e) {
+			e.printStackTrace();
+		}
+		return cnt;
+	}
 	
 	public void setEntityManager(EntityManager entityManager) {
 		this.entityManager = entityManager;
