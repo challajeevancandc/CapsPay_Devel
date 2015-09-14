@@ -27,7 +27,7 @@ Ext.define('CapsPay.view.adminview.eor.billingsui.BillingSuiForm', {
 	/* hidden field is used to save the form */
 	{
 		xtype : 'customtextfield',
-		fieldLabel : 'Idclient Sui',
+		fieldLabel : 'clientSui Id',
 		hidden : true,
 		name : 'billingSuiId'
 	}, {

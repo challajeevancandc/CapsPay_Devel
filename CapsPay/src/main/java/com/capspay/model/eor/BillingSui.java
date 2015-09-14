@@ -19,10 +19,10 @@ import javax.persistence.Table;
  * 
  */
 @NamedQueries({
-	@NamedQuery(name="BillingSui.getBillingSuiListByEor" , 
-	                      query="SELECT b FROM BillingSui b WHERE b.deleted = 0  "),
-  	@NamedQuery(name="BillingSui.getYearBillingSuiComboList" , 
-  	                      query="SELECT b FROM BillingSui b WHERE b.deleted = 0 AND b.eorId = 1 ORDER BY b.year ")	                      
+	@NamedQuery(name="BillingSui.getBillingSuiListByYear" , 
+	                      query="SELECT b FROM BillingSui b WHERE b.deleted = 0 AND b.eorId = :eorId AND b.year = :year "),
+	@NamedQuery(name="BillingSui.getBillingSuiComboListByEor" , 
+  	                      query="SELECT DISTINCT b.year , b.deleted FROM BillingSui b WHERE b.deleted = 0 AND b.eorId = :eorId ORDER BY b.year ")	  
 })
 
 
@@ -32,9 +32,8 @@ public class BillingSui implements Serializable {
 
 	private static final long serialVersionUID = -7310451678450931898L;
 	
-	public static final String GET_BILLING_SUI_LIST_BY_EOR = "BillingSui.getBillingSuiListByEor";
-	public static final String GET_BILLING_COMBO_LIST_BY_EOR = "BillingSui.getYearBillingSuiComboList";
-	
+	public static final String GET_Billing_SUI_YEAR_COMBO_LIST_BY_EOR = "BillingSui.getBillingSuiComboListByEor";
+	public static final String GET_BILLING_SUI_LIST_BY_YEAR = "BillingSui.getBillingSuiListByYear";
 
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -88,7 +87,11 @@ public class BillingSui implements Serializable {
 	}
 
 	public void setBillingSuiId(Long billingSuiId) {
-		this.billingSuiId = billingSuiId;
+		if(billingSuiId == null){
+			this.billingSuiId = 0L;
+		}else{
+			this.billingSuiId = billingSuiId;
+		}
 	}
 
 	public Long getEorId() {

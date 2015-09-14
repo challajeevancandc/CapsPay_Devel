@@ -22,15 +22,21 @@ Ext.define('CapsPay.view.adminview.eor.billingsui.BillingSuiModel', {
 			}
 		},
 		yearList : {
-			model : 'CapsPay.model.eor.BillingSui',
+			//model : 'CapsPay.model.eor.BillingSui',
+			fields : [ {
+				name: 'year',type : 'int'
+			}
+			, {
+				name: 'deleted',type : 'int'
+			}
+			],
 			autoLoad : true,
 			autoDestroy : true,
 			proxy : {
 				type : 'ajax',
 				url : 'billingSuiController/getYearBillingSuiComboList',
 				reader : {
-					type : 'json',
-					rootProperty : ''
+					type: 'array'
 				}
 			}
 		}

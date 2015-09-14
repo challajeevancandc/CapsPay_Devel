@@ -1,10 +1,12 @@
 package com.capspay.dao.eor.impl;
 
 import java.util.ArrayList;
+import java.util.Iterator;
 import java.util.List;
 
 import javax.persistence.EntityManager;
 import javax.persistence.PersistenceContext;
+import javax.persistence.Query;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -21,77 +23,75 @@ import com.capspay.model.eor.BillingSui;
  */
 @Repository
 public class BillingSuiDaoImpl implements BillingSuiDao {
-	private static final Logger logger = LoggerFactory
-			.getLogger(BillingSuiDaoImpl.class);
+	private static final Logger logger = LoggerFactory.getLogger(BillingSuiDaoImpl.class);
 
 	@PersistenceContext
 	private EntityManager entityManager;
 	
 	@Override
 	@SuppressWarnings("unchecked")
-	public List<BillingSui> getBillingSuiList(Long ideor, Integer year) {
+	public List<BillingSui> getBillingSuiList(Long eorId, Integer year) {
+
 		logger.info("BillingSuiDaoImpl -> getBillingSuiList");
-		return (List<BillingSui>) entityManager.createNamedQuery(BillingSui.GET_BILLING_SUI_LIST_BY_EOR).getResultList();
+		List<BillingSui> billingSuiList = new ArrayList<BillingSui>();
+		try {
+			Query query = entityManager.createNamedQuery(BillingSui.GET_BILLING_SUI_LIST_BY_YEAR);
+			query.setParameter("eorId", eorId);
+			query.setParameter("year", year);
+			billingSuiList = query.getResultList();
+		} catch (Exception e) {
+			e.printStackTrace();
+		}
+		return  billingSuiList;
+	
 		
-/*		return (List<BillingSui>) this.sessionFactory.getCurrentSession()
-				.createCriteria(BillingSui.class)
-				.add(Restrictions.ne("deleted", 1))
-				.add(Restrictions.isNull("idclient"))
-				.add(Restrictions.eq("ideor", ideor))
-				.add(Restrictions.eq("year", year))
-				.addOrder(Order.asc("state")).addOrder(Order.asc("year"))
-				.addOrder(Order.asc("effectiveDate"))
-				.addOrder(Order.asc("updateDatetime")).list();*/
-	}
+		
+		/*
+		logger.info("BillingSuiDaoImpl -> getBillingSuiList");
+		List<BillingSui> billingSuiList = new ArrayList<BillingSui>();
+			Query query =  entityManager.createNativeQuery("SELECT b.* FROM cl_client_sui b WHERE b.deleted = 0 AND b.year = :year AND b.ideor = :eorId ORDER BY b.state,b.year");
+			query.setParameter("eorId", eorId);
+			query.setParameter("year", year);
+			billingSuiList = (List<BillingSui>) query.getResultList();
+			return billingSuiList;
+	*/}
 
 	/**
 	 * saving or update BillingSui data to database .
 	 */
 	@Override
-	public BillingSui saveOrUpdateBillingSui(BillingSui billingSui) {/*
-		Serializable idclientSui = null;
-		Session session = this.sessionFactory.getCurrentSession();
+	public BillingSui saveOrUpdateBillingSui(BillingSui billingSui) {
 		logger.info("BillingSuiDaoImpl -> saveOrUpdateBillingSui");
-		try {
-			// To update/delete BillingSui if idclientSui is already exist
-			if (billingSui.getId() != null) {
-				logger.info("BillingSuiDaoImpl -> Update BillingSui");
-				session.update(billingSui);
-				idclientSui = billingSui.getId();
-			} else { // save EorSUI in case of new or copy
-				logger.info("BillingSuiDaoImpl -> save BillingSui");
-				Date today = new Date();
-				billingSui.setCreateDatetime(today);
-				idclientSui = session.save(billingSui);
-			}
-		} catch (Exception e) {
-			e.printStackTrace();
-		}
-		Object obj = session.get(BillingSui.class, idclientSui);
-		BillingSui eorSUIObj = (BillingSui) obj;
-		return eorSUIObj;
-	*/
-		return null;
+		billingSui = entityManager.merge(billingSui);
+		return billingSui;
 	}
 
 	/**
 	 * to get the all Year combo list from BillingSui
 	 * 
-	 * @author svangara
+	 * @author apuppala
 	 */
 	@Override
 	@SuppressWarnings("unchecked")
-	public List<BillingSui> getYearBillingSuiComboList(Long ideor,
-			String filterParam) {
-		List<BillingSui> billingSuiComboList = new ArrayList<BillingSui>();
+	public List<Object[]> getYearBillingSuiComboList(final Long eorId, final String filterParam) {
+		
 		logger.info("BillingSuiDaoImpl -> getYearBillingSuiComboList");
+		ArrayList<Object[]> billingSuiComboList = new ArrayList<Object[]>();
 		try {
-			return (List<BillingSui>) entityManager.createNamedQuery(BillingSui.GET_BILLING_SUI_LIST_BY_EOR).getResultList();
+			Query query = entityManager.createNamedQuery(BillingSui.GET_Billing_SUI_YEAR_COMBO_LIST_BY_EOR);
+			query.setParameter("eorId", eorId);
+			List<Object[]> yearList =  query.getResultList();
+			Iterator<Object[]> it = yearList.iterator();
+			while (it.hasNext()) {
+				Object[] yearObj =  (Object[])it.next();
+				billingSuiComboList.add(yearObj);
+			}
 		} catch (Exception e) {
 			e.printStackTrace();
 		}
 		return billingSuiComboList;
 	}
+		
 	
 
 	public void setEntityManager(EntityManager entityManager) {
