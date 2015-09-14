@@ -26,8 +26,7 @@ import com.capspay.service.eor.BillingSuiService;
 @Service(value = "billingSuiService")
 @Transactional
 public class BillingSuiServiceImpl implements BillingSuiService {
-	private static final Logger logger = LoggerFactory
-			.getLogger(BillingSuiServiceImpl.class);
+	private static final Logger logger = LoggerFactory.getLogger(BillingSuiServiceImpl.class);
 
 	@Autowired
 	BillingSuiDao billingSuiDao;
@@ -38,8 +37,7 @@ public class BillingSuiServiceImpl implements BillingSuiService {
 	 */
 	@Override
 	public List<BillingSuiDto> getBillingSuiList(Long ideor, Integer year) {
-		List<BillingSui> billingSuiList = billingSuiDao.getBillingSuiList(
-				ideor, year);
+		List<BillingSui> billingSuiList = billingSuiDao.getBillingSuiList(ideor, year);
 		logger.info("BillingSuiServiceImpl -> getBillingSuiList");
 		List<BillingSuiDto> result = new ArrayList<BillingSuiDto>();
 		for (BillingSui billingSui : billingSuiList) {
@@ -56,9 +54,11 @@ public class BillingSuiServiceImpl implements BillingSuiService {
 
 	@Override
 	public BillingSuiDto saveOrUpdateBillingSui(BillingSuiDto billingSuiDto) {
-		billingSuiDto.setUpdateUser(8264L);
 		BillingSui billingSui = new BillingSui();
 		BeanUtils.copyProperties(billingSuiDto, billingSui);
+		if(billingSui.getBillingSuiId() <= 0){
+			billingSui.setBillingSuiId(null);
+		}
 		billingSui = this.billingSuiDao.saveOrUpdateBillingSui(billingSui);
 		logger.info("BillingSuiServiceImpl -> saveOrUpdateBillingSui");
 		BeanUtils.copyProperties(billingSui, billingSuiDto);
@@ -72,17 +72,8 @@ public class BillingSuiServiceImpl implements BillingSuiService {
 	 */
 
 	@Override
-	public List<BillingSuiDto> getYearBillingSuiComboList(Long ideor,
-			String filterParam) {
-		List<BillingSui> billingSuiComboList = billingSuiDao.getYearBillingSuiComboList(
-				ideor, filterParam);
-		List<BillingSuiDto> billingSuiDtoYearList = new ArrayList<BillingSuiDto>();
-		for (BillingSui billingSui : billingSuiComboList) {
-			BillingSuiDto billingSuiDto = new BillingSuiDto();
-			billingSuiDto.setYear(billingSui.getYear());
-			billingSuiDtoYearList.add(billingSuiDto);
-		}
-		return billingSuiDtoYearList;
+	public List<Object[]> getYearBillingSuiComboList(final Long eorId,final String filterParam) {
+		return billingSuiDao.getYearBillingSuiComboList(eorId, filterParam);
 	}
 
 	public void setBillingSuiDao(BillingSuiDao billingSuiDao) {

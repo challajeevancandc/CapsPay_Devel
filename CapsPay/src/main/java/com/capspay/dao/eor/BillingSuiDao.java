@@ -6,9 +6,9 @@ import com.capspay.model.eor.BillingSui;
 
 public interface BillingSuiDao {
 
-	List<BillingSui> getBillingSuiList(Long ideor, Integer year);
+	List<BillingSui> getBillingSuiList(Long eorId, Integer year);
 
 	BillingSui saveOrUpdateBillingSui(BillingSui billingSui);
 
-	List<BillingSui> getYearBillingSuiComboList(Long ideor, String filterParam);
+	List<Object[]> getYearBillingSuiComboList(Long eorId, String filterParam);
 }

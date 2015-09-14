@@ -24,8 +24,7 @@ import com.capspay.service.eor.BillingSuiService;
 
 @RestController
 public class BillingSuiController {
-	private static final Logger logger = LoggerFactory
-			.getLogger(BillingSuiController.class);
+	private static final Logger logger = LoggerFactory.getLogger(BillingSuiController.class);
 
 	@Autowired
 	private BillingSuiService billingSuiService;
@@ -39,9 +38,8 @@ public class BillingSuiController {
 	@ResponseBody
 	public List<BillingSuiDto> getBillingSuiList(Long eorId, Integer year) {
 		logger.info("BillingSuiController -> getBillingSuiList");
-		List<BillingSuiDto> billingSuiDtos = billingSuiService
-				.getBillingSuiList(eorId, year);
-		return billingSuiDtos;
+		List<BillingSuiDto> billingSuiDto = billingSuiService.getBillingSuiList(eorId, year);
+		return billingSuiDto;
 	}
 
 	/**
@@ -51,12 +49,10 @@ public class BillingSuiController {
 	 */
 	@RequestMapping(value = "/billingSuiController/saveOrUpdateBillingSui", method = RequestMethod.POST, headers = "Accept=application/json")
 	public @ResponseBody
-	BillingSuiDto saveOrUpdateBillingSui(
-			@RequestBody BillingSuiDto billingSuiDto) {
+	BillingSuiDto saveOrUpdateBillingSui(@RequestBody BillingSuiDto billingSuiDto) {
 		try {
 			logger.info("BillingSuiController -> saveOrUpdateBillingSui");
-			billingSuiDto = this.billingSuiService
-					.saveOrUpdateBillingSui(billingSuiDto);
+			billingSuiDto = this.billingSuiService.saveOrUpdateBillingSui(billingSuiDto);
 			billingSuiDto.setSuccess(true);
 			return billingSuiDto;
 		} catch (Exception e) {
@@ -73,11 +69,13 @@ public class BillingSuiController {
 
 	@RequestMapping(value = "/billingSuiController/getYearBillingSuiComboList", method = RequestMethod.GET)
 	public @ResponseBody
-	List<BillingSuiDto> getYearBillingSuiComboList(Long eorId, String filterParam) {
+	List<Object[]> getYearBillingSuiComboList(Long eorId, String filterParam) {
 		logger.info("billingSuiController -> getYearBillingSuiComboList");
-		List<BillingSuiDto> billingSuiDto = this.billingSuiService
-				.getYearBillingSuiComboList(eorId, filterParam);
-		return billingSuiDto;
+		
+		if(eorId == null || eorId < 1){
+			eorId = 1l;
+		}
+		return this.billingSuiService.getYearBillingSuiComboList(eorId, filterParam);
 	}
 
 	public void setBillingSuiService(BillingSuiService billingSuiService) {
