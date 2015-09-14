@@ -86,7 +86,11 @@ public class EorSUI implements Serializable {
 	}
 
 	public void setEorSuiId(Long eorSuiId) {
-		this.eorSuiId = eorSuiId;
+		if(eorSuiId == null){
+			this.eorSuiId = 0L;
+		}else{
+			this.eorSuiId = eorSuiId;
+		}
 	}
 
 	public Long getEorId() {
