@@ -41,7 +41,8 @@ Ext.define('CapsPay.view.adminview.setup.benefitgroup.BenefitGroup',
 				columns : [
 						{
 							xtype : 'rownumberer',
-							width : 40
+							resizable : true,
+							minWidth : 45
 						},
 						{
 							text : 'BenefitGroupId',
