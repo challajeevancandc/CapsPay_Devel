@@ -27,8 +27,8 @@ import com.capspay.service.setup.ContractsService;
 @Service(value = "contractService")
 @Transactional
 public class ContractServiceImpl implements ContractsService {
-	private static final Logger logger = LoggerFactory
-			.getLogger(ContractServiceImpl.class);
+	
+	private static final Logger logger = LoggerFactory.getLogger(ContractServiceImpl.class);
 
 	@Autowired
 	ContractDao contractDao;
@@ -39,11 +39,8 @@ public class ContractServiceImpl implements ContractsService {
 	 */
 
 	@Override
-	public List<ContractDto> getContractsList(Integer page, Integer startIndex,
-			Integer pageSize, String sortColumn, String sortDirection,
-			String filter) {
-		List<Contract> contractsList = contractDao.getContractList(page,
-				startIndex, pageSize, sortColumn, sortDirection, filter);
+	public List<ContractDto> getContractsList(final Integer page, final Integer startIndex, final Integer pageSize, final String sortColumn, final String sortDirection, final String filter) {
+		List<Contract> contractsList = contractDao.getContractList(page, startIndex, pageSize, sortColumn, sortDirection, filter);
 		logger.info("ContractsServiceImpl -> getContractsList");
 		List<ContractDto> result = new ArrayList<ContractDto>();
 		for (Contract contract : contractsList) {
@@ -58,7 +55,7 @@ public class ContractServiceImpl implements ContractsService {
 	 * method to get total count
 	 */
 	@Override
-	public Long getTotalContracts(String filter) {
+	public Long getTotalContracts(final String filter) {
 		logger.info("ContractsServiceImpl -> getTotalContracts");
 		return contractDao.getTotalContracts(filter);
 	}
@@ -69,9 +66,11 @@ public class ContractServiceImpl implements ContractsService {
 
 	@Override
 	public ContractDto saveOrUpdateContract(ContractDto contractDto) {
-		contractDto.setUpdateUser(8264L);
 		Contract contract = new Contract();
 		BeanUtils.copyProperties(contractDto, contract);
+		if(contract.getContractId() ==  null || contract.getContractId() < 1){
+			contract.setContractId(null);
+		}
 		contract = this.contractDao.saveOrUpdateContract(contract);
 		logger.info("contractsServiceImpl -> saveOrUpdateContract");
 		BeanUtils.copyProperties(contract, contractDto);
@@ -79,11 +78,9 @@ public class ContractServiceImpl implements ContractsService {
 	}
 
 	@Override
-	public List<ContractComboDto> getContractComboList(String filterByParam,
-			String orderByParam1, String orderByParam2) {
-		List<Contract> contractList = contractDao.getContractComboList(
-				filterByParam, orderByParam1, orderByParam2);
+	public List<ContractComboDto> getContractComboList(final String filterByParam,final String orderByParam1, final String orderByParam2) {
 		logger.info("contractsServiceImpl -> getContractComboList");
+		List<Contract> contractList = contractDao.getContractComboList(filterByParam, orderByParam1, orderByParam2);
 		List<ContractComboDto> contractComboDtoList = new ArrayList<ContractComboDto>();
 		for (Contract contract : contractList) {
 			ContractComboDto contractComboDto = new ContractComboDto();

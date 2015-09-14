@@ -2,7 +2,7 @@
  * Setup-contracts detail view
  * 
  * @author kshahu
- */
+ *//*
 
 Ext.define('CapsPay.view.adminview.setup.contracts.ContractsDetail', {
 	extend : 'Ext.container.Container',
@@ -191,4 +191,4 @@ Ext.define('CapsPay.view.adminview.setup.contracts.ContractsDetail', {
 	}
 
 	]
-});
+});*/

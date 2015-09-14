@@ -77,7 +77,7 @@ Ext.define('CapsPay.view.adminview.setup.contracts.ContractsForm', {
 				xtype : 'combo',
 				selectOnFocus : true,
 				bind : {
-					store : '{contractTypeList}'
+					store : '{contractTypeComboList}'
 				},
 				valueField : 'value',
 				displayField : 'value',
@@ -93,7 +93,7 @@ Ext.define('CapsPay.view.adminview.setup.contracts.ContractsForm', {
 				xtype : 'combo',
 				selectOnFocus : true,
 				bind : {
-					store : '{timeRoundingDayMinsList}'
+					store : '{timeRoundingDayMinsComboList}'
 				},
 				listConfig : {
 					minWidth : 300
@@ -109,7 +109,7 @@ Ext.define('CapsPay.view.adminview.setup.contracts.ContractsForm', {
 				xtype : 'combo',
 				selectOnFocus : true,
 				bind : {
-					store : '{timeRoundingDayMinsList}'
+					store : '{timeRoundingDayMinsComboList}'
 				},
 				listConfig : {
 					minWidth : 300
@@ -181,7 +181,7 @@ Ext.define('CapsPay.view.adminview.setup.contracts.ContractsForm', {
 				xtype : 'combo',
 				selectOnFocus : true,
 				bind : {
-					store : '{otRoundingMinsList}'
+					store : '{otRoundingMinsComboList}'
 				},
 				listConfig : {
 					minWidth : 300

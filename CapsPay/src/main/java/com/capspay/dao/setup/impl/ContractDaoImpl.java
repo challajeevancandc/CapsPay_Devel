@@ -108,7 +108,13 @@ public class ContractDaoImpl implements ContractDao {
 		 * e.printStackTrace(); } Object obj = session.get(Contract.class,
 		 * idContract); Contract contractObj = (Contract) obj;
 		 */
-		return null;
+		logger.info("ContractDaoImpl -> saveOrUpdateContract");
+		try {
+			contract = entityManager.merge(contract);
+		} catch (Exception e) {
+			e.printStackTrace();
+		}
+		return contract;
 	}
 
 	/**
@@ -119,8 +125,7 @@ public class ContractDaoImpl implements ContractDao {
 
 	@SuppressWarnings("unchecked")
 	@Override
-	public List<Contract> getContractComboList(String filterByParam,
-			String orderByParam1, String orderByParam2) {
+	public List<Contract> getContractComboList(String filterByParam, String orderByParam1, String orderByParam2) {
 		logger.info("ContractDaoImpl -> getContractComboList");
 		try {
 			return (List<Contract>) entityManager.createNamedQuery(Contract.GET_CONTRACT_COMBO_LIST).getResultList();

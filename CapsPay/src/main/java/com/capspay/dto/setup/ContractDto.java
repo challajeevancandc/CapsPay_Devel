@@ -28,8 +28,8 @@ public class ContractDto implements Serializable {
 	private Integer isPrevWeekConsecDays = 0;
 	private Integer isSundayIsDay7 = 0;
 	private Integer isCalcFringes = 0;
-	private Integer isdoesNotRequireHireLocations = 0;
-	private Integer issameBumpOnPremiumDays = 0;
+	private Integer isDoesNotRequireHireLocations = 0;
+	private Integer isSameBumpOnPremiumDays = 0;
 	private Integer isNdbAllowed = 0;
 	private Integer isHalfDayAllowed = 0;
 	private Integer isForcePremOtBased10 = 0;
@@ -39,16 +39,7 @@ public class ContractDto implements Serializable {
 	private Date updateDatetime;
 	private Long updateUser;
 	private Integer deleted = 0;
-	private Boolean success = true;
-
-	public Boolean getSuccess() {
-		return success;
-	}
-
-	public void setSuccess(Boolean success) {
-		this.success = success;
-	}
-
+	
 	
 	public Long getContractId() {
 		return contractId;
@@ -70,21 +61,20 @@ public class ContractDto implements Serializable {
 		this.isSundayIsDay7 = isSundayIsDay7;
 	}
 
-	public Integer getIsdoesNotRequireHireLocations() {
-		return isdoesNotRequireHireLocations;
+	public Integer getIsDoesNotRequireHireLocations() {
+		return isDoesNotRequireHireLocations;
 	}
 
-	public void setIsdoesNotRequireHireLocations(
-			Integer isdoesNotRequireHireLocations) {
-		this.isdoesNotRequireHireLocations = isdoesNotRequireHireLocations;
+	public void setIsDoesNotRequireHireLocations(Integer isDoesNotRequireHireLocations) {
+		this.isDoesNotRequireHireLocations = isDoesNotRequireHireLocations;
 	}
 
-	public Integer getIssameBumpOnPremiumDays() {
-		return issameBumpOnPremiumDays;
+	public Integer getIsSameBumpOnPremiumDays() {
+		return isSameBumpOnPremiumDays;
 	}
 
-	public void setIssameBumpOnPremiumDays(Integer issameBumpOnPremiumDays) {
-		this.issameBumpOnPremiumDays = issameBumpOnPremiumDays;
+	public void setIsSameBumpOnPremiumDays(Integer isSameBumpOnPremiumDays) {
+		this.isSameBumpOnPremiumDays = isSameBumpOnPremiumDays;
 	}
 
 	public void setContractId(Long contractId) {

@@ -37,7 +37,8 @@ Ext.define('CapsPay.view.adminview.setup.contracts.Contracts', {
 		reference : 'setupContractsGrid',
 		columns : [ {
 			xtype : 'rownumberer',
-			width : 40
+			resizable : true,
+			minWidth : 40
 		}, {
 			text : 'Contract Name',
 			minWidth : 250,
@@ -186,6 +187,7 @@ Ext.define('CapsPay.view.adminview.setup.contracts.Contracts', {
 		hideCollapseTool : true,
 		header : false,
 		isCopyBtn : true,
+		permissionType : 'HgContract',
 		reference : 'setupContractsForm'
 	}
 

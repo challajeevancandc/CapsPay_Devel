@@ -74,14 +74,30 @@ Ext.define('CapsPay.view.adminview.setup.contracts.ContractsModel', {
 		            }
 		        }
 		},
-		timeRoundingDayMinsList:{
+		// for contract type combo list
+		contractTypeComboList : {
+			model : 'CapsPay.model.system.LookUpTable',
+			autoLoad : true,
+			proxy : {
+				type : 'ajax',
+				url : 'lookupController/getContractTypeList',
+				extraParams : {
+					lookupName : 'CONTRACT-TYPE'
+				},
+				reader : {
+					type : 'json',
+					rootProperty : ''
+				}
+			}
+		},
+		timeRoundingDayMinsComboList:{
 			model:'CapsPay.model.system.LookUpTable',
 			autoLoad: true,
 			proxy: {
 		            type: 'ajax',
 		            url:'lookupController/getContractTypeList',
 		            extraParams:{
-		            	filterByParam:'TIME-ROUNDING-NUMBER'		            	
+		            	lookupName:'TIME-ROUNDING-NUMBER'		            	
 		            },
 		            reader: {
 		                type: 'json',
@@ -89,14 +105,14 @@ Ext.define('CapsPay.view.adminview.setup.contracts.ContractsModel', {
 		            }
 		        }
 		},
-		otRoundingMinsList:{
+		otRoundingMinsComboList:{
 			model:'CapsPay.model.system.LookUpTable',
 			autoLoad: true,
 			proxy: {
 		            type: 'ajax',
 		            url:'lookupController/getContractTypeList',
 		            extraParams:{
-		            	filterByParam:'OT-ROUNDING-NUMBER'		            	
+		            	lookupName:'OT-ROUNDING-NUMBER'		            	
 		            },
 		            reader: {
 		                type: 'json',
