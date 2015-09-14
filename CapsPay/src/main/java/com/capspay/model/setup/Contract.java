@@ -31,9 +31,10 @@ import javax.persistence.Table;
 @Table(name = "hg_contract")
 public class Contract implements Serializable {
 
+	private static final long serialVersionUID = -2747109586129976240L;
+	
 	public static final String GET_CONTRACT_LIST = "Contract.getContractList";
 	public static final String GET_CONTRACT_COMBO_LIST = "Contract.getContractComboList";
-	private static final long serialVersionUID = -2747109586129976240L;
 
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
