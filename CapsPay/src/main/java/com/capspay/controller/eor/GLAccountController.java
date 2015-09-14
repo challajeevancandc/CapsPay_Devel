@@ -50,10 +50,10 @@ public class GLAccountController {
 			List<GLAccountDto> glAccountDtos = glAccountService
 					.getGLAccountList(page, startIndex, pageSize, sortColumn,
 							sortDirection, filter);
-			Long total = glAccountService.getTotalGLAccount(filter);
+			Long totalRecords = glAccountService.getTotalGLAccount(filter);
 
 			ResponseList<List<GLAccountDto>> response = new ResponseList<List<GLAccountDto>>(
-					glAccountDtos, total, true);
+					glAccountDtos, totalRecords, true);
 
 			return response;
 

@@ -58,9 +58,8 @@ public class GLAccountServiceImpl implements GLAccountService {
 	 */
 	@Override
 	public Long getTotalGLAccount(String filter) {
-		/*logger.info("GLAccountServiceImpl -> getTotalGLAccount");
-		return glAccountDao.getTotalGLAccount(filter);*/
-		return null;
+		logger.info("GLAccountServiceImpl -> getTotalGLAccount");
+		return glAccountDao.getTotalGLAccount(filter);
 	}
 
 	/**
