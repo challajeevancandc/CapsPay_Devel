@@ -17,12 +17,10 @@ Ext.define('CapsPay.view.adminview.setup.contractuniondeductions.ContractUnionDe
 		var store = this.getStore('setupContractUnionLocals');
 		//reload records based upon id selection
 		Helper.getStoreRecordsBasedUponId(store, cmb);
-		var selectedContractId = this.lookupReference('gridContractUnionDeductionCmb')
-				.getValue();
+		var selectedContractId = this.lookupReference('contractNameCombo').getValue();
 		//this.lookupReference('relatedContractId').setValue(selectedContractId);
 		//Searching the save button
-		var saveBtn = Ext.ComponentQuery.query('button[text="Save"]', cmb.up(
-				'tabpanel').getActiveTab())[0];
+		var saveBtn = Ext.ComponentQuery.query('button[text="Save"]', cmb.up('tabpanel').getActiveTab())[0];
 		if (saveBtn) {
 			//enabling save button
 			saveBtn.setDisabled(false);
@@ -34,8 +32,7 @@ Ext.define('CapsPay.view.adminview.setup.contractuniondeductions.ContractUnionDe
 	},
 	
 	initViewModel : function(viewModel) { //used this viewmodel initialization function to disable the save button when viewmodel is initializing
-		var saveBtn = Ext.ComponentQuery.query('button[text="Save"]', this
-				.getView())[0];
+		var saveBtn = Ext.ComponentQuery.query('button[text="Save"]', this.getView())[0];
 		if (saveBtn != undefined)
 			saveBtn.setDisabled(true);
 	},
@@ -44,18 +41,14 @@ Ext.define('CapsPay.view.adminview.setup.contractuniondeductions.ContractUnionDe
 	// Saving/Updating the form
 	onSaveBtnClick : function(btn) {
 		this.currentForm = this.lookupReference('contractUnionDeductionForm');
+		this.currentGrid = this.lookupReference('contractUnionDeductionGrid');
 		var formFieldValues = this.currentForm.getValues();
-		if(this.currentForm.isValid() && this.isContractUnionDeductionValid(this.lookupReference('cbIsActive'),
-				this.lookupReference('cmbInActiveReason'),this.lookupReference('cbZeroNetCheck'),
+		if(this.currentForm.isValid() && this.isContractUnionDeductionValid(this.lookupReference('cbIsActive'), this.lookupReference('cmbInActiveReason'),this.lookupReference('cbZeroNetCheck'),
 				this.lookupReference('nfNetCheckMinimum'),this.lookupReference('txtBankRoute'),this.lookupReference('txtBankAccount'))){
 			if (formFieldValues.contractUnionDeductionId != null && formFieldValues.contractUnionDeductionId != '') { // update the record
-				this.saveFormDetails(this
-						.lookupReference('contractUnionDeductionGrid'),
-						this.currentForm, formFieldValues, true);
+				this.saveFormDetails(this.currentGrid, this.currentForm, formFieldValues, true);
 			} else { // new record saving
-				this.saveFormDetails(this
-						.lookupReference('contractUnionDeductionGrid'),
-						this.currentForm, formFieldValues, false);
+				this.saveFormDetails(this.currentGrid, this.currentForm, formFieldValues, false);
 			}
 		}
 	},

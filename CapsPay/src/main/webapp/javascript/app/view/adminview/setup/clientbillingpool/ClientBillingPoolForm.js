@@ -79,11 +79,15 @@ Ext.define('CapsPay.view.adminview.setup.clientbillingpool.ClientBillingPoolForm
 			height : 200,
 			autoScroll : true,
 			width : '40%',
+			reference : 'subscribedClientListGrid',
 			columns : [ {
 				text : 'Subscribed Clients',
 				flex : 1,
 				dataIndex : 'subscribedClient'
-			} ]
+			} ],
+			bind : {
+				store : '{subscribedClientList}'
+			}
 		}, {
 			xtype : 'panel',
 			height : 200,
@@ -93,12 +97,14 @@ Ext.define('CapsPay.view.adminview.setup.clientbillingpool.ClientBillingPoolForm
 				xtype : 'button',
 				width : 30,
 				margin : '0 0 0 10',
-				iconCls : 'leftarrow-icon'
+				iconCls : 'leftarrow-icon',
+				handler : 'onSubscribedBtnClick'
 			}, {
 				xtype : 'button',
 				width : 30,
 				margin : '0 0 0 10',
-				iconCls : 'rightarrow-icon'
+				iconCls : 'rightarrow-icon',
+				handler : 'onUnsubscribedBtnClick'
 			} ]
 		},
 
@@ -113,11 +119,15 @@ Ext.define('CapsPay.view.adminview.setup.clientbillingpool.ClientBillingPoolForm
 			autoScroll : true,
 			margin : '0 0 0 10',
 			width : '40%',
+			reference : 'unsubscribedClientListGrid',
 			columns : [ {
-				text : 'Subscribed Clients',
+				text : 'unsubscribed Clients',
 				flex : 1,
-				dataIndex : 'subscribedClient'
-			} ]
+				dataIndex : 'unsubscribedClient'
+			} ],
+			bind : {
+				store : '{unsubscribedClientList}'
+			}
 		} ]
 	}, {
 		xtype : 'container',

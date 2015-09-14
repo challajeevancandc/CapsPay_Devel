@@ -41,7 +41,7 @@ Ext.define('CapsPay.view.adminview.setup.contractunions.ContractUnion', {
 			valueField : 'id',
 			displayField : 'contractName',
 			emptyText : 'Select Contract...',
-			reference : 'gridContractUnionCmb',
+			reference : 'contractNameCombo',
 			queryMode : 'local',
 			width : '60%',
 			maxWidth : 400,
@@ -60,7 +60,8 @@ Ext.define('CapsPay.view.adminview.setup.contractunions.ContractUnion', {
 		// gridSearchEnabled : false,
 		columns : [ {
 			xtype : 'rownumberer',
-			width : 40
+			resizable : true,
+			minWidth : 40
 		}, {
 			text : 'unioncontractId',
 			dataIndex : 'contractUnionId',
@@ -96,7 +97,7 @@ Ext.define('CapsPay.view.adminview.setup.contractunions.ContractUnion', {
 			hidden : true,
 			flex : 1
 		}, {
-			text : 'IdUnionLocal',
+			text : 'UnionLocalId',
 			dataIndex : 'unionLocalId',
 			minWidth : 150,
 			hidden : true,

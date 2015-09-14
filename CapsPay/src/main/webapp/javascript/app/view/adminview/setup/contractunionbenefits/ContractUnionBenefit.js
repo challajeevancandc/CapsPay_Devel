@@ -18,10 +18,10 @@ Ext.define('CapsPay.view.adminview.setup.contractunionbenefits.ContractUnionBene
 					viewModel : {
 						type : 'setup-contractunionbenefit-viewmodel'
 					},
-					// added property to get the grid object and form xtype
-					// dynamically
-					gridObjXtype : 'customgrid',
-					formObjXtype : 'contractunionbenefitform',
+					
+					// added property to get the grid object and form dynamically
+					gridReference : 'contractUnionBenefitGrid',
+					formReference : 'contractUnionBenefitForm',
 					// End
 					layout : {
 						type : 'border',
@@ -31,6 +31,7 @@ Ext.define('CapsPay.view.adminview.setup.contractunionbenefits.ContractUnionBene
 					items : [
 							{
 								xtype : 'customgrid',
+								reference : 'contractUnionBenefitGrid',
 								// this model name property is used to add
 								// column level filter based
 								// upon model data type
@@ -65,13 +66,13 @@ Ext.define('CapsPay.view.adminview.setup.contractunionbenefits.ContractUnionBene
 									labelSeparator : '',
 									labelWidth : 80,
 									margin : '0 0 0 10',
-									// bind:{
-									// store:'{setupContractUnionLocals}'
-									// },
+								    bind:{
+									 store:'{setupContractUnionLocals}'
+									},
 									valueField : 'id',
 									displayField : 'value',
 									queryMode : 'local',
-									name : 'unionLocal',
+									reference : 'unionLocalCombo',
 									maxWidth : 250,
 									width : '25%'
 								} ],
@@ -79,7 +80,8 @@ Ext.define('CapsPay.view.adminview.setup.contractunionbenefits.ContractUnionBene
 								
 								columns : [ {
 									xtype : 'rownumberer',
-									width : 40
+									resizable : true,
+									minWidth : 40
 								}, {
 									text : 'Effective Date',
 									dataIndex : 'effectiveDate',
@@ -116,14 +118,11 @@ Ext.define('CapsPay.view.adminview.setup.contractunionbenefits.ContractUnionBene
 									store : '{setupContractUnionBenefitGroups}'
 								},
 								flex : 1,
-								split : true,
-								listeners : {
-									itemclick : 'onContractUnionBenefitGroupSelect'
-								}
+								split : true
 							},
 							{
 								xtype : 'setup-contractunionbenefitform',
-								url : 'contractUnionBenefitController/saveOrUpdateContractUnionBenefit',// CapsPay.util.Helper.getServicePath()+'Employees.json',
+								url : 'contractUnionBenefitController/saveOrUpdateContractUnionBenefit',
 								region : 'south',
 								flex : 1,
 								maxHeight : 170,
@@ -131,7 +130,7 @@ Ext.define('CapsPay.view.adminview.setup.contractunionbenefits.ContractUnionBene
 								collapsible : true,
 								hideCollapseTool : true,
 								header : false,
-								reference : 'contractunionbenefitform'
+								reference : 'contractUnionBenefitForm'
 							}
 
 					]

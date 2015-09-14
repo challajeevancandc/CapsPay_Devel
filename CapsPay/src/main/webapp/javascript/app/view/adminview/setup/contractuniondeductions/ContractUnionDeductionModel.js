@@ -9,7 +9,7 @@ Ext.define('CapsPay.view.adminview.setup.contractuniondeductions.ContractUnionDe
 	alias : 'viewmodel.setup-contractuniondeduction-viewmodel',
 	requires : [ 'CapsPay.model.setup.ContractUnionDeduction' ],
 	stores : {
-		setupContractUnionDeductions : {
+		contractUnionDeductionList : {
 			model : 'CapsPay.model.setup.ContractUnionDeduction',
 			autoLoad : false,
 			proxy : {
@@ -21,12 +21,24 @@ Ext.define('CapsPay.view.adminview.setup.contractuniondeductions.ContractUnionDe
 				}
 			}
 		},
-		setupContractUnionLocals : {
+		contractUnionLocalComboList : {
 			model : 'CapsPay.model.setup.ContractUnionDeduction',
 			autoLoad : false,
 			proxy : {
 				type : 'ajax',
-				url :'contractUnionDeductionController/getContractUnionLocalList',
+				url :'contractUnionDeductionController/getContractUnionLocalComboList',
+				reader : {
+					type : 'json',
+					rootProperty : ''
+				}
+			}
+		},
+		deductionTypeComboList : {
+			model : 'CapsPay.model.setup.ContractUnionDeduction',
+			autoLoad : false,
+			proxy : {
+				type : 'ajax',
+				url :'contractUnionDeductionController/getDeductionTypeComboList',
 				reader : {
 					type : 'json',
 					rootProperty : ''
@@ -35,7 +47,7 @@ Ext.define('CapsPay.view.adminview.setup.contractuniondeductions.ContractUnionDe
 		},
 		
 		//for Calculate By Combo list
-		calculateByList:{
+		calculateByCmoboList : {
 			fields: ['calculateByValue', 'calculateByDescription'],
 		    data : [
 		        {"calculateByValue":"P", "calculateByDescription":"Percentage"},
@@ -45,7 +57,7 @@ Ext.define('CapsPay.view.adminview.setup.contractuniondeductions.ContractUnionDe
 		    ]
 		},
 		//for Calculate On Combo list
-		calculateOnList:{
+		calculateOnComboList : {
 			fields: ['calculateOnValue', 'calculateOnDescription'],
 		    data : [
 		        {"calculateOnValue":"G", "calculateOnDescription":"Gross"},
@@ -62,7 +74,7 @@ Ext.define('CapsPay.view.adminview.setup.contractuniondeductions.ContractUnionDe
 		},
 		
 		//for Deduction Pay (When to Deduct)Combo list
-		DeductionPayList:{
+		deductionPayComboList:{
 			fields: ['deductPayValue', 'deductPayDescription'],
 		    data : [
 		        {"deductPayValue":"PC", "deductPayDescription":"Per Pay Check"},
