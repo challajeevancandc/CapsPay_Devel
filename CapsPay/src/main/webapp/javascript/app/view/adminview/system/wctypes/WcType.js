@@ -35,7 +35,7 @@ Ext.define('CapsPay.view.adminview.system.wctypes.WcType', {
 			xtype : 'combo',
 			selectOnFocus : true,
 			bind : {
-				store : '{contractTypeList}'
+				store : '{contractTypeComboList}'
 			},
 			valueField : 'value',
 			displayField : 'value',

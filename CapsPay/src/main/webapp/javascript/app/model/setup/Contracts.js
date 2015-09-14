@@ -69,7 +69,7 @@ Ext.define('CapsPay.model.setup.Contracts', {
 				type : 'int'
 			},
 			{
-				name : 'doesNotRequireHireLocations',
+				name : 'isDoesNotRequireHireLocations',
 				type : 'int'
 			},
 			{

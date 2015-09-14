@@ -45,7 +45,6 @@ Ext.define('CapsPay.view.adminview.setup.wcgroup.WcGroupController', {
 			jsonData : formValues,
 			success : function(response) {
 				try {
-					debugger;
 					var record = Ext.decode(response.responseText);
 					if (record != undefined) {
 						if(record.updateCount == -1){

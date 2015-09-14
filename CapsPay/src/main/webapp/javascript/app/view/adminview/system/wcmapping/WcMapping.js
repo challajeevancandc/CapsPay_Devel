@@ -48,7 +48,7 @@ Ext
 								xtype : 'combo',
 								selectOnFocus : true,
 								bind : {
-									store : '{contractTypeList}'
+									store : '{contractTypeComboList}'
 								},
 								valueField : 'value',
 								displayField : 'value',
