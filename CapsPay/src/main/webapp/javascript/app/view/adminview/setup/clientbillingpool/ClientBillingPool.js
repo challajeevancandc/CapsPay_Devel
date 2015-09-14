@@ -36,10 +36,10 @@ Ext.define('CapsPay.view.adminview.setup.clientbillingpool.ClientBillingPool',
 		// upon model data type
 		modelName : 'CapsPay.model.setup.ClientBillingPool',
 		reference : 'clientBillingPoolGrid',
-//		titleText : 'Client Billing Pool',
 		columns : [ {
 			xtype : 'rownumberer',
-			width : 40
+			resizable : true,
+			minWidth : 45
 		}, {
 			text : 'Client Billing Pool Id',
 			flex : 1,
@@ -94,7 +94,7 @@ Ext.define('CapsPay.view.adminview.setup.clientbillingpool.ClientBillingPool',
 	}, {
 		xtype : 'setup-clientbillingpoolform',
 		region : 'south',
-		url : '',
+		url : 'clientBillingPoolController/saveOrUpdateClientBillingPool',
 		flex : 3,
 		maxHeight : 410,
 		split : true,

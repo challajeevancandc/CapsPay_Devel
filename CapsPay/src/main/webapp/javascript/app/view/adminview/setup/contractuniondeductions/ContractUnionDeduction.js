@@ -45,7 +45,7 @@ Ext.define('CapsPay.view.adminview.setup.contractuniondeductions.ContractUnionDe
 							valueField : 'contractId',
 							displayField : 'contractName',
 							emptyText : 'Select Contract...',
-							reference : 'gridContractUnionDeductionCmb',
+							reference : 'contractNameCombo',
 							queryMode : 'local',
 							maxWidth : 400,
 							width : '50%',
@@ -71,7 +71,7 @@ Ext.define('CapsPay.view.adminview.setup.contractuniondeductions.ContractUnionDe
 							emptyText : 'Select...',
 							labelWidth:80,
 							bind : {
-								store : '{setupContractUnionLocals}'
+								store : '{contractUnionLocalComboList}'
 							},
 							valueField : 'unionLocalId',
 							displayField : 'value',
@@ -129,14 +129,14 @@ Ext.define('CapsPay.view.adminview.setup.contractuniondeductions.ContractUnionDe
 				],
 				region : 'center',
 				bind : {
-					store : '{setupContractUnionDeductions}'
+					store : '{contractUnionDeductionList}'
 				},
 				flex : 1,
 				split : true
 			},
 			{
 				xtype : 'setup-contractuniondeductionform',
-				url : 'contractUnionDeductionController/saveOrUpdateContractUnionDeduction',// CapsPay.util.Helper.getServicePath()+'Employees.json',
+				url : 'contractUnionDeductionController/saveOrUpdateContractUnionDeduction',
 				region : 'south',
 				flex : 2,
 				maxHeight : 400,

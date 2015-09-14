@@ -25,9 +25,9 @@ Ext.define(	'CapsPay.view.adminview.setup.contractuniondeductions.ContractUnionD
 	items : [
 	/* hidden field is used to save/update/delete the form */
 	{
-		fieldLabel : '',
+		fieldLabel : 'ContractUnionDeductionId',
 		hidden : true,
-		name : 'id'
+		name : 'contractUnionDeductionId'
 	}, {
 		fieldLabel : 'UpdateCount',
 		hidden : true,
@@ -58,7 +58,7 @@ Ext.define(	'CapsPay.view.adminview.setup.contractuniondeductions.ContractUnionD
 				selectOnFocus : true,
 				fieldLabel : 'Deduction Type',
 				/*
-				 * bind : { store : '{unionLocalsList}' },
+				 * bind : { store : '{deductionTypeComboList}' },
 				 */
 				valueField : 'id',
 				displayField : 'value',
@@ -85,7 +85,7 @@ Ext.define(	'CapsPay.view.adminview.setup.contractuniondeductions.ContractUnionD
 				selectOnFocus : true,
 				fieldLabel : 'Calculate On',
 				bind : {
-					store : '{calculateOnList}'
+					store : '{calculateOnComboList}'
 				},
 				valueField : 'calculateOnValue',
 				displayField : 'calculateOnDescription',
@@ -98,7 +98,7 @@ Ext.define(	'CapsPay.view.adminview.setup.contractuniondeductions.ContractUnionD
 				selectOnFocus : true,
 				fieldLabel : 'When to deduct',
 				bind : {
-					store : '{DeductionPayList}'
+					store : '{deductionPayComboList}'
 				},
 				valueField : 'deductPayValue',
 				displayField : 'deductPayDescription',
@@ -204,7 +204,7 @@ Ext.define(	'CapsPay.view.adminview.setup.contractuniondeductions.ContractUnionD
 				selectOnFocus : true,
 				fieldLabel : 'Calculate By',
 				bind : {
-					store : '{calculateByList}'
+					store : '{calculateByCmoboList}'
 				},
 				valueField : 'calculateByValue',
 				displayField : 'calculateByDescription',

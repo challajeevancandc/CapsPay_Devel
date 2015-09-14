@@ -24,16 +24,10 @@ Ext.define('CapsPay.view.adminview.setup.contractunionbenefits.ContractUnionBene
 	items : [
 	/* hidden field is used to save/update/delete the form */
 	{
-		fieldLabel : '',
+		fieldLabel : 'contractUnionBenefitId',
 		// anchor : '30%',
 		hidden : true,
-		name : 'id'
-	}, {
-		fieldLabel : 'IsDeleted',
-		hidden : true,
-		labelWidth : 180,
-		name : 'deleted'// ,
-	// anchor : '70%'
+		name : 'contractUnionBenefitId'
 	}, {
 		fieldLabel : 'UpdateCount',
 		hidden : true,
@@ -61,7 +55,7 @@ Ext.define('CapsPay.view.adminview.setup.contractunionbenefits.ContractUnionBene
 			width : '25%',
 			maxWidth : 210,
 			queryMode : 'local',
-			reference : 'benefitGroupCmb',
+			reference : 'benefitGroupCombo',
 			forceSelection : true,
 			allowBlank : false,
 			name : 'benefitGroup',

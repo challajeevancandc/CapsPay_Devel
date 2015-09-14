@@ -12,6 +12,63 @@ Ext.define('CapsPay.view.adminview.setup.clientbillingpool.ClientBillingPoolCont
 	 * this mixin provides the save/delete/update/clear/refresh
 	 * functionality on respective button click
 	 */
-	mixins : [ 'CapsPay.util.CommonToolbarFunction' ]
+	mixins : [ 'CapsPay.util.CommonToolbarFunction' ],
+	subscribedClients : [],
+	unsubscribedClients : [],
+	
+	onSubscribedBtnClick : function(btn){
+		var unsubscribedClientListGrid = this.lookupReference('unsubscribedClientListGrid');
+		var subscribedClientListGrid = this.lookupReference('subscribedClientListGrid');
+		var selectedClients  = unsubscribedClientListGrid.getSelectionModel().getSelection();
+		for (var i = 0; i < selectedClients.length; i++) {
+			unsubscribedClientListGrid.getStore().remove(selectedClients[i]);
+			subscribedClientListGrid.getStore().add(selectedClients[i]);
+		}
+		/*for (var i = 0; i < selectedClients.length; i++) {
+			var selectedClient = unsubscribedClientListGrid.getSelectionModel().getSelection()[i].data;
+			if(selectedClient.clientId !== currentClientId){
+				this.subscribedClients.push({clientId : selectedClient.clientId,clientName : selectedClient.clientName });
+			}
+		}*/
+	},
+	onUnsubscribedBtnClick : function(btn){
+		var subscribedClientListGrid = this.lookupReference('subscribedClientListGrid');
+		var unsubscribedClientListGrid = this.lookupReference('unsubscribedClientListGrid');
+		var selectedClients  = subscribedClientListGrid.getSelectionModel().getSelection();
+		for (var i = 0; i < selectedClients.length; i++) {
+			subscribedClientListGrid.getStore().remove(selectedClients[i]);
+			unsubscribedClientListGrid.getStore().add(selectedClients[i]);
+		}
+		/*for (var i = 0; i < selectedClients.length; i++) {
+			var selectedClient = subscribedClientListGrid.getSelectionModel().getSelection()[i].data;
+			if(selectedClient.clientId !== currentClientId){
+				this.unsubscribedClients.push({clientId : selectedClient.clientId,clientName : selectedClient.clientName });
+			}
+		}*/
+	},
+	
+	checkRecordExistInListOrNot : function(currentClientId,clientList){
+		for(var i=0 ;i<clientList.length;i++){
+			if(clientList[i].clientId !== currentClientId){
+				clientList.push({clientId : clientList[i].clientId,clientName : clientList[i].clientName });
+			}
+		}
+	},
+	
+	onSaveBtnClick : function(){
+		this.currentForm = this.lookupReference('clientBillingPoolForm');
+		this.currentGrid = this.lookupReference('clientBillingPoolGrid');
+		var formFieldValues = this.currentForm.getValues();
+		var subscribedClientListGrid = this.lookupReference('subscribedClientListGrid');
+		var unsubscribedClientListGrid = this.lookupReference('unsubscribedClientListGrid');
+		formFieldValues.subscribedClients = subscribedClientListGrid.getStore().getModifiedRecords();
+		formFieldValues.unsubscribedClients = unsubscribedClientListGrid.getStore().getModifiedRecords();
+		// update the record
+		if (formFieldValues.wcGroupId != null && formFieldValues.wcGroupId != '') { 
+			this.saveFormDetails(this.currentGrid, this.currentForm, formFieldValues, true);
+		} else { // new record saving
+			this.saveFormDetails(this.currentGrid, this.currentForm, formFieldValues, false);
+		}
+	}
 
 });
