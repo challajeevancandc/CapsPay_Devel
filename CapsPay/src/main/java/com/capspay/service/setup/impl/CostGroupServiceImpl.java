@@ -56,9 +56,11 @@ public class CostGroupServiceImpl implements CostGroupService {
 
 	@Override
 	public CostGroupDto saveOrUpdateCostGroup(CostGroupDto costGroupDto) {
-		costGroupDto.setUpdateUser(8264L);
 		CostGroup costGroup = new CostGroup();
 		BeanUtils.copyProperties(costGroupDto, costGroup);
+		if (costGroup.getCostGroupId() <= 0) {
+			costGroup.setCostGroupId(null);
+		}
 		costGroup = this.costGroupDao.saveOrUpdateCostGroup(costGroup);
 		logger.info("CostGroupServiceImpl -> saveOrUpdateCostGroup");
 		BeanUtils.copyProperties(costGroup, costGroupDto);

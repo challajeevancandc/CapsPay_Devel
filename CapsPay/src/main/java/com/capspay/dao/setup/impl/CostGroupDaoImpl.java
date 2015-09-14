@@ -48,25 +48,15 @@ public class CostGroupDaoImpl implements CostGroupDao {
 	 */
 	@Override
 	public CostGroup saveOrUpdateCostGroup(CostGroup costGroup) {
-		/*Serializable idcostgroup = null;
-		Session session = this.sessionFactory.getCurrentSession();
+		
 		logger.info("CostGroupDaoImpl -> saveOrUpdateCostGroup");
 		try {
-			// To update/delete CostGroup if idcostgroup is already exist
-			if (costGroup.getId() != null) {
-				logger.info("CostGroupDaoImpl -> Update CostGroup");
-				session.update(costGroup);
-				idcostgroup = costGroup.getId();
-			} else { // save CostGroup in case of new or copy
-				logger.info("CostGroupDaoImpl -> save CostGroup");
-				idcostgroup = session.save(costGroup);
-			}
+			costGroup = entityManager.merge(costGroup);
 		} catch (Exception e) {
 			e.printStackTrace();
 		}
-		Object obj = session.get(CostGroup.class, idcostgroup);
-		CostGroup costGroupObj = (CostGroup) obj;*/
-		return null;
+		return costGroup;
+
 	}
 
 	/**

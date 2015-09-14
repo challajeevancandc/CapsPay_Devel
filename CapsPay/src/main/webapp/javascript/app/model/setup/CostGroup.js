@@ -10,6 +10,7 @@ Ext.define('CapsPay.model.setup.CostGroup', {
 	fields : [
 			{
 				name : 'costGroupId',
+				defaultValue : 0,
 				type : 'int'
 			},
 			{
