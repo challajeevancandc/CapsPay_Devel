@@ -5,7 +5,6 @@ import java.util.List;
 
 import javax.persistence.EntityManager;
 import javax.persistence.PersistenceContext;
-import javax.persistence.Query;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -13,11 +12,6 @@ import org.springframework.stereotype.Repository;
 
 import com.capspay.dao.eor.GLAccountDao;
 import com.capspay.model.eor.GLAccount;
-import com.google.gson.JsonArray;
-import com.google.gson.JsonElement;
-import com.google.gson.JsonObject;
-import com.google.gson.JsonParser;
-
 /**
  * DB layer for pr_gl_acct(GLAccount) table
  * 
