@@ -36,8 +36,8 @@ public class EorSUIServiceImpl implements EorSUIService {
 	 * get all EorSUI values from database and assign it to list of EorSUI dtos.
 	 */
 	@Override
-	public List<EorSUIDto> getEorSUIList(Long ideor, Integer year) {
-		List<EorSUI> eorSUIList = eorSUIDao.getEorSUIList(ideor, year);
+	public List<EorSUIDto> getEorSUIList(Long eorId, Integer year) {
+		List<EorSUI> eorSUIList = eorSUIDao.getEorSUIList(eorId, year);
 		logger.info("EorSUIServiceImpl -> getEorSUIList");
 		List<EorSUIDto> result = new ArrayList<EorSUIDto>();
 		for (EorSUI eorSUI : eorSUIList) {
@@ -54,9 +54,12 @@ public class EorSUIServiceImpl implements EorSUIService {
 
 	@Override
 	public EorSUIDto saveOrUpdateEorSUI(EorSUIDto eorSUIDto) {
-		eorSUIDto.setUpdateUser(8264L);
+		//eorSUIDto.setUpdateUser(8264L);
 		EorSUI eorSUI = new EorSUI();
 		BeanUtils.copyProperties(eorSUIDto, eorSUI);
+		if(eorSUI.getEorSuiId() <= 0 ){
+			eorSUI.setEorSuiId(null);
+		}
 		eorSUI = this.eorSUIDao.saveOrUpdateEorSUI(eorSUI);
 		logger.info("EorSUIServiceImpl -> saveOrUpdateEorSUI");
 		BeanUtils.copyProperties(eorSUI, eorSUIDto);

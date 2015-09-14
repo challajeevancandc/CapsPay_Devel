@@ -49,30 +49,10 @@ public class EorSUIDaoImpl implements EorSUIDao {
 	 * saving or update EorSUI data to database .
 	 */
 	@Override
-	public EorSUI saveOrUpdateEorSUI(EorSUI eorSUI) {/*
-		Serializable ideorSui = null;
-		Session session = this.sessionFactory.getCurrentSession();
+	public EorSUI saveOrUpdateEorSUI(EorSUI eorSUI) {
 		logger.info("EorSUIDaoImpl -> saveOrUpdateEorSUI");
-		try {
-			// To update/delete EorSUI if ideorSui is already exist
-			if (eorSUI.getId() != null) {
-				logger.info("EorSUIDaoImpl -> Update EorSUI");
-				session.update(eorSUI);
-				ideorSui = eorSUI.getId();
-			} else { // save EorSUI in case of new or copy
-				logger.info("EorSUIDaoImpl -> save EorSUI");
-				Date today = new Date();
-				eorSUI.setCreateDatetime(today);
-				ideorSui = session.save(eorSUI);
-			}
-		} catch (Exception e) {
-			e.printStackTrace();
-		}
-		Object obj = session.get(EorSUI.class, ideorSui);
-		EorSUI eorSUIObj = (EorSUI) obj;
-		return eorSUIObj;
-	*/
-		return null;
+		eorSUI = entityManager.merge(eorSUI);
+		return eorSUI;
 	}
 
 	/**
@@ -115,6 +95,10 @@ public class EorSUIDaoImpl implements EorSUIDao {
 		}
 		return eorSuiComboList;*/
 		
+	}
+
+	public EntityManager getEntityManager() {
+		return entityManager;
 	}
 
 }
