@@ -67,9 +67,11 @@ public class PaymentTypeServiceImpl implements PaymentTypeService {
 
 	@Override
 	public PaymentTypeDto saveOrUpdatePaymentType(PaymentTypeDto paymentTypeDto) {
-		paymentTypeDto.setUpdateUser(8264L);
 		PaymentType paymentType = new PaymentType();
 		BeanUtils.copyProperties(paymentTypeDto, paymentType);
+		if (paymentType.getPaymentTypeId() <= 0) {
+			paymentType.setPaymentTypeId(null);
+		}
 		paymentType = this.paymentTypeDao.saveOrUpdatePaymentType(paymentType);
 		logger.info("paymentTypeServiceImpl -> saveOrUpdatePaymentType");
 		BeanUtils.copyProperties(paymentType, paymentTypeDto);

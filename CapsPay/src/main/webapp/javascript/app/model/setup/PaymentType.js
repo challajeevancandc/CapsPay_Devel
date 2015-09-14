@@ -10,6 +10,7 @@ Ext.define('CapsPay.model.setup.PaymentType', {
 	fields : [
 			{
 				name : 'paymentTypeId',
+				defaultValue : 0,
 				type : 'int'
 			},
 			{

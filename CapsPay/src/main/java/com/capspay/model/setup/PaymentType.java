@@ -294,7 +294,12 @@ public class PaymentType implements Serializable {
 	}
 
 	public void setPaymentTypeId(Long paymentTypeId) {
+		if(paymentTypeId==null){
+			this.paymentTypeId = 0L;	
+		}
+		else{
 		this.paymentTypeId = paymentTypeId;
+		}
 	}
 
 	public String getRevenueMask() {
