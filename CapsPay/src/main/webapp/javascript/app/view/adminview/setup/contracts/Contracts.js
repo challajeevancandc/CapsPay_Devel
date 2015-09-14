@@ -33,7 +33,6 @@ Ext.define('CapsPay.view.adminview.setup.contracts.Contracts', {
 		// upon model data type
 		modelName : 'CapsPay.model.setup.Contracts',
 		// enablePaging:{storeName : '{setUpContractsList}'},
-		titleText : 'Contracts',
 		reference : 'setupContractsGrid',
 		columns : [ {
 			xtype : 'rownumberer',
