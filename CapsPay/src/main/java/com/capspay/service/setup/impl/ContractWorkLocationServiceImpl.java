@@ -18,8 +18,7 @@ import com.capspay.service.setup.ContractWorkLocationService;
 
 @Service(value = "contractWorkLocationService")
 @Transactional
-public class ContractWorkLocationServiceImpl implements
-		ContractWorkLocationService {
+public class ContractWorkLocationServiceImpl implements	ContractWorkLocationService {
 	private static final Logger logger = LoggerFactory.getLogger(ContractWorkLocationServiceImpl.class);
 
 	@Autowired
@@ -45,8 +44,7 @@ public class ContractWorkLocationServiceImpl implements
 	 */
 
 	@Override
-	public ContractWorkLocationDto saveOrUpdateContractWorkLocation(
-			ContractWorkLocationDto contractWorkLocationDto) {
+	public ContractWorkLocationDto saveOrUpdateContractWorkLocation(ContractWorkLocationDto contractWorkLocationDto) {
 		contractWorkLocationDto.setUpdateUser(7003L);
 		ContractWorkLocation contractWorkLocation = new ContractWorkLocation();
 		BeanUtils.copyProperties(contractWorkLocationDto, contractWorkLocation);
@@ -56,8 +54,7 @@ public class ContractWorkLocationServiceImpl implements
 		return contractWorkLocationDto;
 	}
 
-	public void setContractWorkLocationDao(
-			ContractWorkLocationDao contractWorkLocationDao) {
+	public void setContractWorkLocationDao(ContractWorkLocationDao contractWorkLocationDao) {
 		this.contractWorkLocationDao = contractWorkLocationDao;
 	}
 }

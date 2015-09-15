@@ -17,8 +17,7 @@ import com.capspay.service.setup.ContractWorkLocationService;
 @RestController
 public class ContractWorkLocationController {
 
-	private static final Logger logger = LoggerFactory
-			.getLogger(ContractWorkLocationController.class);
+	private static final Logger logger = LoggerFactory.getLogger(ContractWorkLocationController.class);
 
 	@Autowired
 	private ContractWorkLocationService contractWorkLocationService;
@@ -30,11 +29,10 @@ public class ContractWorkLocationController {
 	 */
 	@RequestMapping(value = "/contractWorkLocationController/getContractWorkLocationsList", method = RequestMethod.GET)
 	@ResponseBody
-	public List<ContractWorkLocationDto> getContractWorkLocationsList(int id,
-			String filterByParam, String orderByParam) {
+	public List<ContractWorkLocationDto> getContractWorkLocationsList(int contractId, String filterByParam, String orderByParam) {
 		logger.info("ContractWorkLocationController -> getContractWorkLocationsList");
 		List<ContractWorkLocationDto> contractWorkLocationDtos = contractWorkLocationService
-				.getContractWorkLocationsList(id, filterByParam, orderByParam);
+				.getContractWorkLocationsList(contractId, filterByParam, orderByParam);
 		return contractWorkLocationDtos;
 	}
 
@@ -42,8 +40,7 @@ public class ContractWorkLocationController {
 	// hg_contract_work_location(contract work location) table data
 	@RequestMapping(value = "/contractWorkLocationController/saveOrUpdateContractWorkLocation", method = RequestMethod.POST, headers = "Accept=application/json")
 	public @ResponseBody
-	ContractWorkLocationDto saveOrUpdateContractWorkLocation(
-			@ModelAttribute ContractWorkLocationDto contractWorkLocationDto) {
+	ContractWorkLocationDto saveOrUpdateContractWorkLocation(@ModelAttribute ContractWorkLocationDto contractWorkLocationDto) {
 		try {
 			logger.info("ContractWorkLocationController -> saveOrUpdateContractContractWorkLocation");
 			contractWorkLocationDto = this.contractWorkLocationService

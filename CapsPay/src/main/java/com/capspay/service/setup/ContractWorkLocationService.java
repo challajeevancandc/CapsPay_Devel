@@ -6,10 +6,8 @@ import com.capspay.dto.setup.ContractWorkLocationDto;
 
 public interface ContractWorkLocationService {
 
-	List<ContractWorkLocationDto> getContractWorkLocationsList(int id,
-			String filterByParam, String orderByParam);
+	List<ContractWorkLocationDto> getContractWorkLocationsList(int contractId, String filterByParam, String orderByParam);
 
-	ContractWorkLocationDto saveOrUpdateContractWorkLocation(
-			ContractWorkLocationDto contractWorkLocationDto);
+	ContractWorkLocationDto saveOrUpdateContractWorkLocation(ContractWorkLocationDto contractWorkLocationDto);
 
 }
