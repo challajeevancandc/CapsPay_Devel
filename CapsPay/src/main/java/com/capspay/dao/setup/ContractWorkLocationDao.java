@@ -6,9 +6,7 @@ import com.capspay.model.setup.ContractWorkLocation;
 
 public interface ContractWorkLocationDao {
 
-	List<ContractWorkLocation> getContractWorkLocationsList(int contractId,
-			String filterByParam, String orderByParam);
+	List<ContractWorkLocation> getContractWorkLocationsList(int contractId,	String filterByParam, String orderByParam);
 
-	ContractWorkLocation saveOrUpdateContractWorkLocation(
-			ContractWorkLocation contractWorkLocation);
+	ContractWorkLocation saveOrUpdateContractWorkLocation(ContractWorkLocation contractWorkLocation);
 }

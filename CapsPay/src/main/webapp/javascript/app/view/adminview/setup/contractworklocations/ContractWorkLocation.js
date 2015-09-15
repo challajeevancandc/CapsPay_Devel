@@ -54,7 +54,7 @@ Ext.define('CapsPay.view.adminview.setup.contractworklocations.ContractWorkLocat
 						store : '{contractList}'
 					},
 					listeners : {
-						select : 'onContractSelect'
+						select : 'onContractNameSelect'
 					}
 
 				}

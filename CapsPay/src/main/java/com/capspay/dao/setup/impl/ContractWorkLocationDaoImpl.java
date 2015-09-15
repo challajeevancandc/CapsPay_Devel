@@ -23,8 +23,7 @@ public class ContractWorkLocationDaoImpl implements ContractWorkLocationDao {
 
 	@Override
 	@SuppressWarnings("unchecked")
-	public List<ContractWorkLocation> getContractWorkLocationsList(int contractId,
-			String filterByParam, String orderByParam) {
+	public List<ContractWorkLocation> getContractWorkLocationsList(int contractId, String filterByParam, String orderByParam) {
 		logger.info("ContractWorkLocationDaoImpl -> getContractWorkLocationsList");
 		List<ContractWorkLocation> contractWorkLocationList = new ArrayList<ContractWorkLocation>();
 		Query query;

@@ -20,7 +20,7 @@ import javax.persistence.Table;
  */
 @NamedQueries({
 	@NamedQuery(name = "ContractWorkLocation.getContractWorkLocationsList",
-											query = "SELECT c FROM ContractWorkLocation c WHERE c.deleted = 0 ") 
+											query = "SELECT c FROM ContractWorkLocation c WHERE c.deleted = 0 AND c.contractId = :contractId ") 
 })
 
 @Entity
