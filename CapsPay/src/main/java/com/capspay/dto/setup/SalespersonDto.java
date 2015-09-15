@@ -16,16 +16,7 @@ public class SalespersonDto implements Serializable {
 	private Date createDatetime;
 	private Date updateDatetime;
 	private Long updateUser;
-	private Boolean success = false;
-
-	public Boolean getSuccess() {
-		return success;
-	}
-
-	public void setSuccess(Boolean success) {
-		this.success = success;
-	}
-	
+		
 	public Long getSalesPersonId() {
 		return salesPersonId;
 	}

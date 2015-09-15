@@ -1,6 +1,7 @@
 package com.capspay.service.setup.impl;
 
 import java.util.ArrayList;
+import java.util.Date;
 import java.util.List;
 
 import javax.transaction.Transactional;
@@ -26,8 +27,8 @@ import com.capspay.service.setup.SalespersonService;
 @Service(value = "salespersonService")
 @Transactional
 public class SalespersonServiceImpl implements SalespersonService {
-	private static final Logger logger = LoggerFactory
-			.getLogger(SalespersonServiceImpl.class);
+	
+	private static final Logger logger = LoggerFactory.getLogger(SalespersonServiceImpl.class);
 
 	@Autowired
 	SalespersonDao salespersonDao;
@@ -57,9 +58,16 @@ public class SalespersonServiceImpl implements SalespersonService {
 	public SalespersonDto saveOrUpdateSalesperson(SalespersonDto salespersonDto) {
 		Salesperson salesperson = new Salesperson();
 		BeanUtils.copyProperties(salespersonDto, salesperson);
-		if (salesperson.getSalesPersonId() <= 0) {
+		if (salesperson.getSalesPersonId() == null || salesperson.getSalesPersonId() < 1) {
 			salesperson.setSalesPersonId(null);
+			salesperson.setDeleted(0);
+			salesperson.setUpdateCount(0);
+			salesperson.setCreateDatetime(new Date());
 		}
+		else{
+			salesperson.setUpdateCount(salesperson.getUpdateCount() + 1);
+		}
+		salesperson.setUpdateDatetime(new Date());
 		salesperson = this.salespersonDao.saveOrUpdateSalesperson(salesperson);
 		logger.info("LocationServiceImpl -> saveOrUpdateLocation");
 		BeanUtils.copyProperties(salesperson, salespersonDto);
