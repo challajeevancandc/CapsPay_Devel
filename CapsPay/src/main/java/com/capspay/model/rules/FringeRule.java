@@ -39,7 +39,7 @@ public class FringeRule implements Serializable {
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
 	@Column(name = "idfr_fringe_rule")
-	private Long id;
+	private Long fringeRuleId;
 
 	@Column(name = "fringe_code")
 	private String fringeCode;
@@ -59,12 +59,18 @@ public class FringeRule implements Serializable {
 	@Column(name = "update_user")
 	private Long updateUser;
 
-	public Long getId() {
-		return id;
+
+	public Long getFringeRuleId() {
+		return fringeRuleId;
 	}
 
-	public void setId(Long id) {
-		this.id = id;
+	public void setFringeRuleId(Long fringeRuleId) {
+	   if(fringeRuleId==null){
+		   this.fringeRuleId=0L; 
+	   }
+	   else{
+		this.fringeRuleId = fringeRuleId;
+	   }
 	}
 
 	public String getFringeCode() {
@@ -100,11 +106,9 @@ public class FringeRule implements Serializable {
 	}
 
 	public void setUpdateCount(Integer updateCount) {
-		if (updateCount == null) {
-			this.updateCount = 0;
-		} else {
-			this.updateCount = updateCount + 1;
-		}
+	
+			this.updateCount = updateCount;
+	
 	}
 
 	public Date getUpdateDatetime() {

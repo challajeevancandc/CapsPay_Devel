@@ -57,13 +57,23 @@ public class FringeRuleServiceImpl implements FringeRuleService {
 
 	@Override
 	public FringeRuleDto saveOrUpdateFringeRule(FringeRuleDto fringeRuleDto) {
-		fringeRuleDto.setUpdateUser(8264L);
 		FringeRule fringeRule = new FringeRule();
 		BeanUtils.copyProperties(fringeRuleDto, fringeRule);
+		if (fringeRule.getFringeRuleId() <= 0) {
+			fringeRule.setFringeRuleId(null);
+		}
+		if (fringeRule.getUpdateCount() == null) {
+			fringeRule.setUpdateCount(0);
+		} 
+		else {
+			fringeRule.setUpdateCount(fringeRule.getUpdateCount() + 1);
+		}
+	
 		fringeRule = this.fringeRuleDao.saveOrUpdateFringeRule(fringeRule);
 		logger.info("FringeRuleServiceImpl -> saveOrUpdateFringeRule");
 		BeanUtils.copyProperties(fringeRule, fringeRuleDto);
 		return fringeRuleDto;
+		
 	}
 
 	/**
@@ -79,7 +89,7 @@ public class FringeRuleServiceImpl implements FringeRuleService {
 		List<FringeRuleComboDto> fringeRuleComboDtoList = new ArrayList<FringeRuleComboDto>();
 		for (FringeRule fringeRule : fringeRuleArray) {
 			FringeRuleComboDto fringeRuleComboDto = new FringeRuleComboDto();
-			fringeRuleComboDto.setId(fringeRule.getId());
+			fringeRuleComboDto.setId(fringeRule.getFringeRuleId());
 			fringeRuleComboDto.setFringeCode(fringeRule.getFringeCode());
 			fringeRuleComboDto.setFringeDescription(fringeRule.getFringeDescription());
 			fringeRuleComboDtoList.add(fringeRuleComboDto);
