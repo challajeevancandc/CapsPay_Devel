@@ -80,5 +80,8 @@ Ext.define('CapsPay.view.adminview.client.clientbenefitgroup.ClientBenefitGroup'
 						reference : 'clientBenefitGroupForm'
 					}
 
-					]
+					],
+					listeners:{
+						afterrender : 'populateClientBenefitGroupListBasedUponClient'
+					}
 				});
