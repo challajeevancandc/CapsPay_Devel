@@ -15,17 +15,14 @@ Ext.define('CapsPay.view.adminview.setup.unions.UnionController', {
 	
 	 // Saving/Updating the form
 	onSaveBtnClick : function(btn) {
-		this.currentForm = this.lookupReference(this.getView().formReference);
+		this.currentForm = this.lookupReference('unionForm');
+		this.currentGrid = this.lookupReference('unionGrid');
 		var formFieldValues = this.currentForm.getValues();
-		if(this.currentForm.isValid() && Validation.isValidZipCode(this.lookupReference('cmbCountry'),this.lookupReference('cmbState'),this.lookupReference('txtZip'))){
-			if (formFieldValues.id != null && formFieldValues.id != '') { // update the record
-				this.saveFormDetails(this
-						.lookupReference(this.getView().gridReference),
-						this.currentForm, formFieldValues, true);
+		if(this.currentForm.isValid() && Validation.isValidZipCode(this.lookupReference('countryCombo'),this.lookupReference('stateCombo'),this.lookupReference('zipField'))){
+			if (formFieldValues.unionLocalId != null && formFieldValues.unionLocalId != '') { // update the record
+				this.saveFormDetails(this.currentGrid, this.currentForm, formFieldValues, true);
 			} else { // new record saving
-				this.saveFormDetails(this
-						.lookupReference(this.getView().gridReference),
-						this.currentForm, formFieldValues, false);
+				this.saveFormDetails(this.currentGrid, this.currentForm, formFieldValues, false);
 			}
 		}
 	}

@@ -25,9 +25,9 @@ Ext.define('CapsPay.view.adminview.setup.unions.UnionForm', {
 	items : [
 	/* hidden field is used to save/update/delete the form */
 	{
-		fieldLabel : 'idunionlocal',
+		fieldLabel : 'UnionLocalId',
 		hidden : true,
-		name : 'id'
+		name : 'unionLocalId'
 	}, {
 		fieldLabel : 'UpdateCount',
 		hidden : true,
@@ -103,7 +103,7 @@ Ext.define('CapsPay.view.adminview.setup.unions.UnionForm', {
 				valueField : 'state',
 				displayField : 'name',
 				queryMode : 'local',
-				reference : 'cmbState',
+				reference : 'stateCombo',
 				name : 'state'
 			}, {
 				xtype : 'numberfield',
@@ -115,14 +115,12 @@ Ext.define('CapsPay.view.adminview.setup.unions.UnionForm', {
 				mouseWheelEnabled : false,
 				fieldLabel : 'Zip',
 				maxLength : 10,
-				reference : 'txtZip',
-				allowBlank : false,
+				reference : 'zipField',
 				name : 'zip'
 			}, {
 				xtype : 'combo',
 				selectOnFocus : true,
 				fieldLabel : 'Country',
-				allowBlank : false,
 				forceSelection : true,
 				bind : {
 					store : '{countryList}'
@@ -133,7 +131,7 @@ Ext.define('CapsPay.view.adminview.setup.unions.UnionForm', {
 				valueField : 'iso',
 				displayField : 'name',
 				queryMode : 'local',
-				reference : 'cmbCountry',
+				reference : 'countryCombo',
 				name : 'country'
 			} ]
 		}, {

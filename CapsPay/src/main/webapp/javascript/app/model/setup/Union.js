@@ -6,10 +6,10 @@
 
 Ext.define('CapsPay.model.setup.Union', {
 	extend : 'Ext.data.Model',
-	idProperty : 'id',
+	idProperty : 'unionLocalId',
 	fields : [
 			{
-				name : 'id',
+				name : 'unionLocalId',
 				type : 'int'
 			},
 			{
@@ -29,7 +29,7 @@ Ext.define('CapsPay.model.setup.Union', {
 				type : 'int'
 			},
 			{
-				name : 'allowPremiumOT',
+				name : 'allowOtPremium',
 				type : 'int'
 			},
 			{
@@ -72,10 +72,10 @@ Ext.define('CapsPay.model.setup.Union', {
 				name : 'address2',
 				type : 'string'
 			},
-			{
+			/*{
 				name : 'checkMemo',
 				type : 'string'
-			},
+			},*/
 			{
 				name : 'updateCount',
 				type : 'int'
@@ -93,10 +93,7 @@ Ext.define('CapsPay.model.setup.Union', {
 				type : 'date',
 				format : 'Y-m-d',
 				convert : function(v, record) {
-					
-					return Ext.util.Format.date(new Date(
-							record.data.updateDatetime), Helper
-							.getDefaultDateFormat());
+					return Ext.util.Format.date(new Date(record.data.updateDatetime), Helper.getDefaultDateFormat());
 				}
 			} ]
 

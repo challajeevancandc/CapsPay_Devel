@@ -27,8 +27,8 @@ import com.capspay.service.setup.UnionService;
 @Service(value = "unionService")
 @Transactional
 public class UnionServiceImpl implements UnionService {
-	private static final Logger logger = LoggerFactory
-			.getLogger(UnionServiceImpl.class);
+	
+	private static final Logger logger = LoggerFactory.getLogger(UnionServiceImpl.class);
 
 	@Autowired
 	UnionDao unionDao;
@@ -55,9 +55,11 @@ public class UnionServiceImpl implements UnionService {
 
 	@Override
 	public UnionDto saveOrUpdateUnion(UnionDto unionDto) {
-		unionDto.setUpdateUser(8264L);
 		Union union = new Union();
 		BeanUtils.copyProperties(unionDto, union);
+		if(union.getUnionLocalId() == null || union.getUnionLocalId() < 1){
+			union.setUnionLocalId(null);
+		}
 		union = this.unionDao.saveOrUpdateUnion(union);
 		logger.info("UnionServiceImpl -> saveOrUpdateUnion");
 		BeanUtils.copyProperties(union, unionDto);

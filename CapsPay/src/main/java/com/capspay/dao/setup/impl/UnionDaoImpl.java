@@ -1,5 +1,6 @@
 package com.capspay.dao.setup.impl;
 
+import java.util.ArrayList;
 import java.util.List;
 
 import javax.persistence.EntityManager;
@@ -20,8 +21,8 @@ import com.capspay.model.setup.Union;
  */
 @Repository
 public class UnionDaoImpl implements UnionDao {
-	private static final Logger logger = LoggerFactory
-			.getLogger(UnionDaoImpl.class);
+	
+	private static final Logger logger = LoggerFactory.getLogger(UnionDaoImpl.class);
 
 	@PersistenceContext
 	private EntityManager entityManager;
@@ -30,13 +31,13 @@ public class UnionDaoImpl implements UnionDao {
 	@SuppressWarnings("unchecked")
 	public List<Union> getUnionList() {
 		logger.info("UnionDaoImpl -> getUnionList");
-		return (List<Union>) entityManager.createNamedQuery(Union.GET_UNION_LIST).getResultList();
-		/*
-		 * return (List<Union>) this.sessionFactory.getCurrentSession()
-		 * .createCriteria(Union.class).add(Restrictions.ne("deleted", 1))
-		 * .addOrder(Order.asc("unionId")) .addOrder(Order.asc("description"))
-		 * .addOrder(Order.asc("parentUnion")).list();
-		 */
+		List<Union> unionList = new ArrayList<Union>();
+		try {
+			unionList = entityManager.createNamedQuery(Union.GET_UNION_LIST).getResultList();
+		} catch (Exception e) {
+			e.printStackTrace();
+		}
+		return unionList;
 	}
 
 	/**
@@ -44,20 +45,13 @@ public class UnionDaoImpl implements UnionDao {
 	 */
 	@Override
 	public Union saveOrUpdateUnion(Union union) {
-		/*
-		 * Serializable idunionlocal = null; Session session =
-		 * this.sessionFactory.getCurrentSession();
-		 * logger.info("UnionDaoImpl -> saveOrUpdateUnion"); try { // To
-		 * update/delete Unions if idunionlocal is already exist if
-		 * (union.getId() != null) {
-		 * logger.info("UnionDaoImpl -> Update Union"); session.update(union);
-		 * idunionlocal = union.getId(); } else { // save Unions in case of new
-		 * or copy logger.info("UnionDaoImpl -> save Union"); idunionlocal =
-		 * session.save(union); } } catch (Exception e) { e.printStackTrace(); }
-		 * Object obj = session.get(Union.class, idunionlocal); Union unionObj =
-		 * (Union) obj;
-		 */
-		return null;
+		logger.info("UnionDaoImpl -> saveOrUpdateUnion");
+		try {
+			union = entityManager.merge(union);
+		} catch (Exception e) {
+			e.printStackTrace();
+		}
+		return union;
 	}
 
 	/**
@@ -70,12 +64,13 @@ public class UnionDaoImpl implements UnionDao {
 	@SuppressWarnings("unchecked")
 	public List<Union> getUnionComboList(String filterParam) {
 		logger.info("UnionDaoImpl -> getUnionComboList");
+		List<Union> unionComboList = new ArrayList<Union>();
 		try {
-			return (List<Union>) entityManager.createNamedQuery(Union.GET_UNION_COMBO_LIST).getResultList();
+			unionComboList = entityManager.createNamedQuery(Union.GET_UNION_COMBO_LIST).getResultList();
 		} catch (Exception e) {
 			e.printStackTrace();
 		}
-		return null;
+		return unionComboList;
 	}
 
 	public void setEntityManager(EntityManager entityManager) {

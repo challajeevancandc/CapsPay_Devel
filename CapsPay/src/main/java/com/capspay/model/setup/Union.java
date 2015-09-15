@@ -20,7 +20,7 @@ import javax.persistence.Table;
  */
 @NamedQueries({
 	@NamedQuery(name = "Union.getUnionList", 
-				            query = "SELECT u FROM Union u WHERE u.deleted = 0  "),
+				            query = "SELECT u FROM Union u WHERE u.deleted = 0 ORDER BY u.unionId , u.description , u.parentUnion "),
 	@NamedQuery(name = "Union.getUnionComboList", 
 		                    query = "SELECT u.unionId,u.description FROM Union u WHERE u.deleted = 0 ORDER BY u.unionId ") 
 		
