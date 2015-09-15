@@ -8,7 +8,7 @@ Ext.define('CapsPay.view.adminview.setup.unions.UnionModel', {
 	alias : 'viewmodel.setup-union-viewmodel',
 	requires : [ 'CapsPay.model.setup.Union' ],
 	stores : {
-		setupUnions : {
+		setupUnionList : {
 			model : 'CapsPay.model.setup.Union',
 			autoLoad : true,
 			proxy : {

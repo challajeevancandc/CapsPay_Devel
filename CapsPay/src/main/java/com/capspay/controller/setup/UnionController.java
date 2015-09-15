@@ -1,5 +1,6 @@
 package com.capspay.controller.setup;
 
+import java.util.ArrayList;
 import java.util.List;
 
 import org.slf4j.Logger;
@@ -25,8 +26,8 @@ import com.capspay.service.setup.UnionService;
 
 @RestController
 public class UnionController {
-	private static final Logger logger = LoggerFactory
-			.getLogger(UnionController.class);
+	
+	private static final Logger logger = LoggerFactory.getLogger(UnionController.class);
 
 	@Autowired
 	private UnionService unionService;
@@ -40,7 +41,12 @@ public class UnionController {
 	@ResponseBody
 	public List<UnionDto> getUnionList() {
 		logger.info("UnionController -> getUnionList");
-		List<UnionDto> unionDtos = unionService.getUnionList();
+		List<UnionDto> unionDtos = new ArrayList<UnionDto>();
+		try {
+			unionDtos = unionService.getUnionList();
+		} catch (Exception e) {
+			e.printStackTrace();
+		}
 		return unionDtos;
 	}
 
@@ -49,15 +55,13 @@ public class UnionController {
 	@RequestMapping(value = "/unionController/saveOrUpdateUnion", method = RequestMethod.POST, headers = "Accept=application/json")
 	public @ResponseBody
 	UnionDto saveOrUpdateUnion(@RequestBody UnionDto unionDto) {
+		logger.info("UnionController -> saveOrUpdateUnion");
 		try {
-			logger.info("UnionController -> saveOrUpdateUnion");
 			unionDto = this.unionService.saveOrUpdateUnion(unionDto);
-			unionDto.setSuccess(true);
-			return unionDto;
 		} catch (Exception e) {
 			e.printStackTrace();
-			return unionDto;
 		}
+		return unionDto;
 	}
 
 	/**
@@ -69,10 +73,14 @@ public class UnionController {
 
 	@RequestMapping(value = "/unionController/getUnionComboList", method = RequestMethod.GET)
 	public @ResponseBody
-	List<UnionComboDto> getUnionComboList(String filterParam) {
+	List<UnionComboDto> getUnionComboList(final String filterParam) {
 		logger.info("UnionController -> getUnionComboList");
-		List<UnionComboDto> unionComboDtoList = this.unionService
-				.getUnionComboList(filterParam);
+		List<UnionComboDto> unionComboDtoList = new ArrayList<UnionComboDto>();
+		try {
+			unionComboDtoList = this.unionService.getUnionComboList(filterParam);
+		} catch (Exception e) {
+			e.printStackTrace();
+		}
 		return unionComboDtoList;
 	}
 

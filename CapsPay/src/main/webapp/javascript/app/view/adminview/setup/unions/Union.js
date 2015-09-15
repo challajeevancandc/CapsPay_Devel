@@ -32,14 +32,13 @@ Ext.define('CapsPay.view.adminview.setup.unions.Union', {
 		// upon model data type
 		modelName : 'CapsPay.model.setup.Union',
 		reference : 'unionGrid',
-		titleText : 'Unions',
 		// gridSearchEnabled : false,
 		columns : [ {
 			xtype : 'rownumberer',
 			width : 40
 		}, {
-			text : 'Idunionlocal',
-			dataIndex : 'id',
+			text : 'UnionLocalId',
+			dataIndex : 'unionLocalId',
 			minWidth : 150,
 			hidden : true,
 			flex : 1
@@ -71,7 +70,7 @@ Ext.define('CapsPay.view.adminview.setup.unions.Union', {
 			flex : 1
 		}, {
 			text : 'Allow Premium OT',
-			dataIndex : 'allowPremiumOT',
+			dataIndex : 'allowOtPremium',
 			minWidth : 150,
 			flex : 1
 		}, {
@@ -154,7 +153,7 @@ Ext.define('CapsPay.view.adminview.setup.unions.Union', {
 		} ],
 		region : 'center',
 		bind : {
-			store : '{setupUnions}'
+			store : '{setupUnionList}'
 		},
 		flex : 1,
 		split : true
@@ -168,6 +167,7 @@ Ext.define('CapsPay.view.adminview.setup.unions.Union', {
 		collapsible : true,
 		hideCollapseTool : true,
 		header : false,
+		permissionType : 'UnionMaint',
 		reference : 'unionForm'
 	}
 
