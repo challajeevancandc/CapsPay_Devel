@@ -17,7 +17,7 @@ Ext.define('CapsPay.view.adminview.eor.glaccount.GLAccountModel', {
 			 remoteSort:true,
 			 pageSize: 100,//Helper.getDefaultPageSize(),
 			 startIndex: 0,
-			 remoteFilter:false,
+			 remoteFilter:true,
 			 sorters:[{
 				 property:'glAccount',
 				 direction:'asc'
