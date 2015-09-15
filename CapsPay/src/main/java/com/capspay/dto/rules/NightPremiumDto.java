@@ -7,29 +7,28 @@ public class NightPremiumDto implements Serializable {
 
 	private static final long serialVersionUID = -8273942770370073316L;
 
-	private Long id;
-	private String npName;
+	private Long nightPremiumId;
+	private String nightPremiumName;
 	private String description;
 	private Integer deleted = 0;
 	private Integer updateCount = 0;
 	private Date updateDatetime;
 	private Long updateUser;
-	private Boolean success = false;
 
-	public Long getId() {
-		return id;
+	public Long getNightPremiumId() {
+		return nightPremiumId;
 	}
 
-	public void setId(Long id) {
-		this.id = id;
+	public void setNightPremiumId(Long nightPremiumId) {
+		this.nightPremiumId = nightPremiumId;
 	}
 
-	public String getNpName() {
-		return npName;
+	public String getNightPremiumName() {
+		return nightPremiumName;
 	}
 
-	public void setNpName(String npName) {
-		this.npName = npName;
+	public void setNightPremiumName(String nightPremiumName) {
+		this.nightPremiumName = nightPremiumName;
 	}
 
 	public String getDescription() {
@@ -70,14 +69,6 @@ public class NightPremiumDto implements Serializable {
 
 	public void setUpdateUser(Long updateUser) {
 		this.updateUser = updateUser;
-	}
-
-	public Boolean getSuccess() {
-		return success;
-	}
-
-	public void setSuccess(Boolean success) {
-		this.success = success;
 	}
 
 }

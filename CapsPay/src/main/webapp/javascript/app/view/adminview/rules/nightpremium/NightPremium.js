@@ -36,16 +36,16 @@ Ext.define('CapsPay.view.adminview.rules.nightpremium.NightPremium', {
 			xtype : 'rownumberer',
 			width : 40
 		}, {
-			text : 'Id NightPremium',
+			text : 'NightPremium Id',
 			hidden : true,
 			minWidth : 100,
 			flex : 1,
-			dataIndex : 'id'
+			dataIndex : 'nightPremiumId'
 		}, {
 			text : 'Np Name',
 			minWidth : 200,
 			//flex : 1,
-			dataIndex : 'npName'
+			dataIndex : 'nightPremiumName'
 		}, {
 			text : 'Description',
 			minWidth : 400,

@@ -23,8 +23,7 @@ import com.capspay.service.rules.NightPremiumService;
  */
 @RestController
 public class NightPremiumController {
-	private static final Logger logger = LoggerFactory
-			.getLogger(NightPremiumController.class);
+	private static final Logger logger = LoggerFactory.getLogger(NightPremiumController.class);
 
 	@Autowired
 	private NightPremiumService nightPremiumService;
@@ -38,8 +37,7 @@ public class NightPremiumController {
 	@ResponseBody
 	public List<NightPremiumDto> getNightPremiumList() {
 		logger.info("NightPremiumController -> getNightPremiumList");
-		List<NightPremiumDto> nightPremiumDtos = nightPremiumService
-				.getNightPremiumList();
+		List<NightPremiumDto> nightPremiumDtos = nightPremiumService.getNightPremiumList();
 		return nightPremiumDtos;
 	}
 
@@ -50,13 +48,10 @@ public class NightPremiumController {
 	 */
 	@RequestMapping(value = "/nightPremiumController/saveOrUpdateNightPremium", method = RequestMethod.POST, headers = "Accept=application/json")
 	public @ResponseBody
-	NightPremiumDto saveOrUpdateNightPremium(
-			@RequestBody NightPremiumDto nightPremiumDto) {
+	NightPremiumDto saveOrUpdateNightPremium(@RequestBody NightPremiumDto nightPremiumDto) {
 		try {
 			logger.info("NightPremiumController -> saveOrUpdateNightPremium");
-			nightPremiumDto = this.nightPremiumService
-					.saveOrUpdateNightPremium(nightPremiumDto);
-			nightPremiumDto.setSuccess(true);
+			nightPremiumDto = this.nightPremiumService.saveOrUpdateNightPremium(nightPremiumDto);
 			return nightPremiumDto;
 		} catch (Exception e) {
 			e.printStackTrace();
@@ -76,8 +71,7 @@ public class NightPremiumController {
 	public @ResponseBody
 	List<NightPremiumComboDto> getNightPremiumComboList() {
 		logger.info("NightPremiumController -> getNightPremiumComboList");
-		List<NightPremiumComboDto> nightPremiumComboDtos = this.nightPremiumService
-				.getNightPremiumComboList();
+		List<NightPremiumComboDto> nightPremiumComboDtos = this.nightPremiumService.getNightPremiumComboList();
 		return nightPremiumComboDtos;
 	}
 

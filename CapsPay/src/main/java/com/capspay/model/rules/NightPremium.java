@@ -19,10 +19,10 @@ import javax.persistence.Table;
  * 
  */
 @NamedQueries({
-	@NamedQuery(name="NightPremium.getNightPremiumListByRules" , 
-	                      query="SELECT np FROM NightPremium np WHERE np.deleted = 0 ORDER BY npName, description "),
-  	@NamedQuery(name="NightPremium.getNightPremiumComboListByRules" , 
-  	                      query="SELECT np FROM NightPremium np WHERE np.deleted = 0 ORDER BY npName ")	                      
+	@NamedQuery(name="NightPremium.getNightPremiumList" , 
+	                      query="SELECT n FROM NightPremium n WHERE n.deleted = 0 ORDER BY n.nightPremiumName, n.description "),
+  	@NamedQuery(name="NightPremium.getNightPremiumComboList" , 
+  	                      query="SELECT n FROM NightPremium n WHERE n.deleted = 0 ORDER BY n.nightPremiumName ")	                      
 })
 
 
@@ -32,17 +32,17 @@ public class NightPremium implements Serializable {
 
 	private static final long serialVersionUID = -5002948860928867795L;
 	
-	public static final String GET_NIGHT_PREMIUM_LIST_BY_RULES = "NightPremium.getNightPremiumListByRules";
-	public static final String GET_NIGHT_PREMIUM_COMBO_LIST_BY_RULES = "NightPremium.getNightPremiumComboListByRules";
+	public static final String GET_NIGHT_PREMIUM_LIST = "NightPremium.getNightPremiumList";
+	public static final String GET_NIGHT_PREMIUM_COMBO_LIST = "NightPremium.getNightPremiumComboList";
 	
 
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
 	@Column(name = "idnight_premium")
-	private Long id;
+	private Long nightPremiumId;
 	
 	@Column(name = "NP_name")
-	private String npName;
+	private String nightPremiumName;
 	
 	@Column(name = "description")
 	private String description;
@@ -59,20 +59,24 @@ public class NightPremium implements Serializable {
 	@Column(name = "update_user")
 	private Long updateUser;
 
-	public Long getId() {
-		return id;
+	public Long getNightPremiumId() {
+		return nightPremiumId;
 	}
 
-	public void setId(Long id) {
-		this.id = id;
+	public void setNightPremiumId(Long nightPremiumId) {
+		if (nightPremiumId == null) {
+			this.nightPremiumId = 0L;
+		} else {
+			this.nightPremiumId = nightPremiumId;
+		}
 	}
 
-	public String getNpName() {
-		return npName;
+	public String getNightPremiumName() {
+		return nightPremiumName;
 	}
 
-	public void setNpName(String npName) {
-		this.npName = npName;
+	public void setNightPremiumName(String nightPremiumName) {
+		this.nightPremiumName = nightPremiumName;
 	}
 
 	public String getDescription() {

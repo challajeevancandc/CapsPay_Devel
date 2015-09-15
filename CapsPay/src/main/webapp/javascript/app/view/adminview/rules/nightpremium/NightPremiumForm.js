@@ -25,9 +25,9 @@ Ext.define('CapsPay.view.adminview.rules.nightpremium.NightPremiumForm', {
 	/* hidden field is used to save the form */
 	{
 		xtype : 'customtextfield',
-		fieldLabel : 'id NightPremium',
+		fieldLabel : 'NightPremium Id',
 		hidden : true,
-		name : 'id',
+		name : 'nightPremiumId',
 		anchor : '70%'
 	}, {
 		xtype : 'customtextfield',
@@ -44,7 +44,7 @@ Ext.define('CapsPay.view.adminview.rules.nightpremium.NightPremiumForm', {
 		anchor : '100%',
 		maxLength : 10,
 		maxWidth : 300,
-		name : 'npName'
+		name : 'nightPremiumName'
 	}, {
 		xtype : 'customtextarea',
 		fieldLabel : 'Description',

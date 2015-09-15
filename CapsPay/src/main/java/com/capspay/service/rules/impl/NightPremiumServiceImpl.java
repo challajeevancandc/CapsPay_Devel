@@ -28,8 +28,7 @@ import com.capspay.service.rules.NightPremiumService;
 @Service(value = "nightPremiumService")
 @Transactional
 public class NightPremiumServiceImpl implements NightPremiumService {
-	private static final Logger logger = LoggerFactory
-			.getLogger(NightPremiumServiceImpl.class);
+	private static final Logger logger = LoggerFactory.getLogger(NightPremiumServiceImpl.class);
 
 	@Autowired
 	NightPremiumDao nightPremiumDao;
@@ -57,9 +56,12 @@ public class NightPremiumServiceImpl implements NightPremiumService {
 
 	@Override
 	public NightPremiumDto saveOrUpdateNightPremium(NightPremiumDto nightPremiumDto) {
-		nightPremiumDto.setUpdateUser(8264L);
+//		nightPremiumDto.setUpdateUser(8264L);
 		NightPremium nightPremium = new NightPremium();
 		BeanUtils.copyProperties(nightPremiumDto, nightPremium);
+		if (nightPremium.getNightPremiumId() <= 0) {
+			nightPremium.setNightPremiumId(null);
+		}
 		nightPremium = this.nightPremiumDao.saveOrUpdateNightPremium(nightPremium);
 		logger.info("NightPremiumServiceImpl -> saveOrUpdateNightPremium");
 		BeanUtils.copyProperties(nightPremium, nightPremiumDto);
@@ -74,13 +76,12 @@ public class NightPremiumServiceImpl implements NightPremiumService {
 	@Override
 	public List<NightPremiumComboDto> getNightPremiumComboList() {
 		logger.info("NightPremiumServiceImpl -> getNightPremiumComboList");
-		List<NightPremium> nightPremiumArray = this.nightPremiumDao
-				.getNightPremiumComboList();
+		List<NightPremium> nightPremiumArray = this.nightPremiumDao.getNightPremiumComboList();
 		List<NightPremiumComboDto> nightPremiumComboDtoList = new ArrayList<NightPremiumComboDto>();
 		for (NightPremium nightPremium : nightPremiumArray) {
 			NightPremiumComboDto nightPremiumComboDto = new NightPremiumComboDto();
-			nightPremiumComboDto.setId(nightPremium.getId());
-			nightPremiumComboDto.setNpName(nightPremium.getNpName());
+			nightPremiumComboDto.setNightPremiumId(nightPremium.getNightPremiumId());
+			nightPremiumComboDto.setNightPremiumName(nightPremium.getNightPremiumName());
 			nightPremiumComboDto.setDescription(nightPremium.getDescription());
 			nightPremiumComboDtoList.add(nightPremiumComboDto);
 		}
