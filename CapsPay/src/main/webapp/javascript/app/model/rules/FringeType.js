@@ -6,9 +6,11 @@
 
 Ext.define('CapsPay.model.rules.FringeType', {
 	extend : 'Ext.data.Model',
+	idProperty :'fringeTypeId',
 	fields : [
 			{
-				name : 'id',
+				name : 'fringeTypeId',
+				defaultValue : 0,
 				type : 'int'
 			},
 			{
@@ -120,7 +122,7 @@ Ext.define('CapsPay.model.rules.FringeType', {
 				type : 'int'
 			},
 			{
-				name : 'fringeTypes',
+				name : 'fringeType',
 				type : 'string',
 				convert : function(v, record) {
 					return record.get('fringeType') + ' - '

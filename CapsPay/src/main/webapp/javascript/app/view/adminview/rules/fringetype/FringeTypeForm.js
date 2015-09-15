@@ -27,7 +27,7 @@ Ext.define('CapsPay.view.adminview.rules.fringetype.FringeTypeForm', {
 		xtype : 'customtextfield',
 		fieldLabel : 'id Fringetype',
 		hidden : true,
-		name : 'id',
+		name : 'fringeTypeId',
 		anchor : '70%'
 	}, {
 		xtype : 'customtextfield',

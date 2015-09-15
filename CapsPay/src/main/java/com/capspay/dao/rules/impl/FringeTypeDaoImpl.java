@@ -35,13 +35,6 @@ public class FringeTypeDaoImpl implements FringeTypeDao {
 	public List<FringeType> getFringeTypeList() {
 		logger.info("FringeTypeDaoImpl -> getFringeTypeList");
 		return (List<FringeType>) entityManager.createNamedQuery(FringeType.GET_FRINGE_TYPE_LIST_BY_RULES).getResultList();
-		
-		/*return (List<FringeType>) this.sessionFactory.getCurrentSession()
-				.createCriteria(FringeType.class)
-				.add(Restrictions.ne("deleted", 1))
-				.addOrder(Order.asc("fringeType"))
-				.addOrder(Order.asc("fringeSubType"))
-				.addOrder(Order.asc("printOrder")).list();*/
 	}
 
 	/**
@@ -49,27 +42,13 @@ public class FringeTypeDaoImpl implements FringeTypeDao {
 	 */
 	@Override
 	public FringeType saveOrUpdateFringeType(FringeType fringeType) {
-		/*Serializable idfrFringeType = null;
-		Session session = this.sessionFactory.getCurrentSession();
 		logger.info("FringeTypeDaoImpl -> saveOrUpdateFringeType");
 		try {
-			// To update/delete FringeType if idfrFringeType is already exist
-			if (fringeType.getId() != null) {
-				logger.info("FringeTypeDaoImpl -> Update FringeType");
-				session.update(fringeType);
-				idfrFringeType = fringeType.getId();
-			} else { // save FringeType in case of new or copy
-				logger.info("FringeTypeDaoImpl -> save FringeType");
-				idfrFringeType = session.save(fringeType);
-			}
+			fringeType = entityManager.merge(fringeType);
 		} catch (Exception e) {
 			e.printStackTrace();
 		}
-		Object obj = session.get(FringeType.class, idfrFringeType);
-		FringeType fringeTypeObj = (FringeType) obj;
-		return fringeTypeObj;*/
-		
-		return null;
+		return fringeType;
 	}
 
 	/**

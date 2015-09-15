@@ -41,7 +41,7 @@ Ext.define('CapsPay.view.adminview.rules.fringetype.FringeType', {
 			hidden : true,
 			minWidth : 100,
 			flex : 1,
-			dataIndex : 'id'
+			dataIndex : 'fringeTypeId'
 		}, {
 			text : 'Update Count',
 			minWidth : 130,
