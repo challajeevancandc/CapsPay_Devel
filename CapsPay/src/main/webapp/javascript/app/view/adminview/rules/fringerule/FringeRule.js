@@ -37,11 +37,11 @@ Ext.define('CapsPay.view.adminview.rules.fringerule.FringeRule', {
 			xtype : 'rownumberer',
 			width : 40
 		}, {
-			text : 'Id FringeRule',
+			text : 'FringeRule Id',
 			hidden : true,
 			minWidth : 100,
 			flex : 1,
-			dataIndex : 'id'
+			dataIndex : 'fringeRuleId'
 		}, {
 			text : 'Update Count',
 			minWidth : 130,

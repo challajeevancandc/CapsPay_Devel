@@ -6,9 +6,11 @@
 
 Ext.define('CapsPay.model.rules.FringeRule', {
 	extend : 'Ext.data.Model',
+	idProperty : 'fringeRuleId',
 	fields : [
 			{
-				name : 'id',
+				name : 'fringeRuleId',
+				defaultValue : 0,
 				type : 'int'
 			},
 			{
