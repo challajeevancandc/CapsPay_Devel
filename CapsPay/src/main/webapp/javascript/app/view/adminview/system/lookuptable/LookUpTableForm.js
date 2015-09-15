@@ -24,7 +24,7 @@ Ext.define('CapsPay.view.adminview.system.lookuptable.LookUpTableForm', {
 	/*hidden field value is used to save the form*/
 	{
 		xtype : 'numberfield',
-		fieldLabel : 'IdLookUp',
+		fieldLabel : 'LookUp Id',
 		maxLength : 45,
 		hidden : true,
 		name : 'lookupId'
