@@ -136,7 +136,7 @@ Ext.define('CapsPay.view.header.Header',{
 														labelWidth : 35,
 														margin : '0 0 0 10',
 														flex : 2,
-														valueField : 'id',
+														valueField : 'clientId',
 														displayField : 'clientName',
 														queryMode : 'local',
 														forceSelection : true,
