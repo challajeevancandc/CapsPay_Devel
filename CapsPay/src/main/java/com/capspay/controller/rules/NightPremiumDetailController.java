@@ -22,8 +22,7 @@ import com.capspay.service.rules.NightPremiumDetailService;
  */
 @RestController
 public class NightPremiumDetailController {
-	private static final Logger logger = LoggerFactory
-			.getLogger(NightPremiumDetailController.class);
+	private static final Logger logger = LoggerFactory.getLogger(NightPremiumDetailController.class);
 
 	@Autowired
 	private NightPremiumDetailService nightPremiumDetailService;
@@ -35,10 +34,9 @@ public class NightPremiumDetailController {
 	 */
 	@RequestMapping(value = "/nightPremiumDetailController/getNightPremiumDetailList", method = RequestMethod.GET)
 	@ResponseBody
-	public List<NightPremiumDetailDto> getNightPremiumDetailList(Long idnightPremium) {
+	public List<NightPremiumDetailDto> getNightPremiumDetailList(Long nightPremiumId) {
 		logger.info("NightPremiumDetailController -> getNightPremiumDetailList");
-		List<NightPremiumDetailDto> nightPremiumDetailDtos = nightPremiumDetailService
-				.getNightPremiumDetailList(idnightPremium);
+		List<NightPremiumDetailDto> nightPremiumDetailDtos = nightPremiumDetailService.getNightPremiumDetailList(nightPremiumId);
 		return nightPremiumDetailDtos;
 	}
 
@@ -49,13 +47,10 @@ public class NightPremiumDetailController {
 	 */
 	@RequestMapping(value = "/nightPremiumDetailController/saveOrUpdateNightPremiumDetail", method = RequestMethod.POST, headers = "Accept=application/json")
 	public @ResponseBody
-	NightPremiumDetailDto saveOrUpdateNightPremiumDetail(
-			@RequestBody NightPremiumDetailDto nightPremiumDetailDto) {
+	NightPremiumDetailDto saveOrUpdateNightPremiumDetail(@RequestBody NightPremiumDetailDto nightPremiumDetailDto) {
 		try {
 			logger.info("NightPremiumDetailController -> saveOrUpdateNightPremiumDetail");
-			nightPremiumDetailDto = this.nightPremiumDetailService
-					.saveOrUpdateNightPremiumDetail(nightPremiumDetailDto);
-			nightPremiumDetailDto.setSuccess(true);
+			nightPremiumDetailDto = this.nightPremiumDetailService.saveOrUpdateNightPremiumDetail(nightPremiumDetailDto);
 			return nightPremiumDetailDto;
 		} catch (Exception e) {
 			e.printStackTrace();
@@ -63,8 +58,7 @@ public class NightPremiumDetailController {
 		}
 	}
 
-	public void setNightPremiumDetailService(
-			NightPremiumDetailService nightPremiumDetailService) {
+	public void setNightPremiumDetailService(NightPremiumDetailService nightPremiumDetailService) {
 		this.nightPremiumDetailService = nightPremiumDetailService;
 	}
 

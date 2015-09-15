@@ -7,8 +7,8 @@ public class NightPremiumDetailDto implements Serializable {
 
 	private static final long serialVersionUID = -4175815896118505600L;
 
-	private Long id;
-	private Long idnightPremium;
+	private Long nightPremiumDetailId;
+	private Long nightPremiumId;
 	
 	private String calledToWorkBegin; 
 	private String calledToWorkEnd;
@@ -22,34 +22,33 @@ public class NightPremiumDetailDto implements Serializable {
 	private Integer payWorkedOnly;
 	private Integer payOnGoldTime;
 	
-	private String maxHourlyRate;
+	private String maximumHourlyRate;
 	
-	private Integer inclTravelAM;
-	private Integer inclTravelPM;
-	private Integer inclMkupAM;
-	private Integer inclMkupPM;
+	private Integer includeTravelAM;
+	private Integer includeTravelPM;
+	private Integer includeMakeupAM;
+	private Integer includeMakeupPM;
 	
 	private Date effectiveDate;
 	private Integer deleted = 0;
 	private Integer updateCount = 0;
 	private Date updateDatetime;
 	private Long updateUser;
-	private Boolean success = false;
 
-	public Long getId() {
-		return id;
+	public Long getNightPremiumDetailId() {
+		return nightPremiumDetailId;
 	}
 
-	public void setId(Long id) {
-		this.id = id;
+	public void setNightPremiumDetailId(Long nightPremiumDetailId) {
+		this.nightPremiumDetailId = nightPremiumDetailId;
 	}
 
-	public Long getIdnightPremium() {
-		return idnightPremium;
+	public Long getNightPremiumId() {
+		return nightPremiumId;
 	}
 
-	public void setIdnightPremium(Long idnightPremium) {
-		this.idnightPremium = idnightPremium;
+	public void setNightPremiumId(Long nightPremiumId) {
+		this.nightPremiumId = nightPremiumId;
 	}
 
 	public String getCalledToWorkBegin() {
@@ -123,45 +122,45 @@ public class NightPremiumDetailDto implements Serializable {
 	public void setPayOnGoldTime(Integer payOnGoldTime) {
 		this.payOnGoldTime = payOnGoldTime;
 	}
-
-	public String getMaxHourlyRate() {
-		return maxHourlyRate;
+	
+	public String getMaximumHourlyRate() {
+		return maximumHourlyRate;
 	}
 
-	public void setMaxHourlyRate(String maxHourlyRate) {
-		this.maxHourlyRate = maxHourlyRate;
+	public void setMaximumHourlyRate(String maximumHourlyRate) {
+		this.maximumHourlyRate = maximumHourlyRate;
 	}
 
-	public Integer getInclTravelAM() {
-		return inclTravelAM;
+	public Integer getIncludeTravelAM() {
+		return includeTravelAM;
 	}
 
-	public void setInclTravelAM(Integer inclTravelAM) {
-		this.inclTravelAM = inclTravelAM;
+	public void setIncludeTravelAM(Integer includeTravelAM) {
+		this.includeTravelAM = includeTravelAM;
 	}
 
-	public Integer getInclTravelPM() {
-		return inclTravelPM;
+	public Integer getIncludeTravelPM() {
+		return includeTravelPM;
 	}
 
-	public void setInclTravelPM(Integer inclTravelPM) {
-		this.inclTravelPM = inclTravelPM;
+	public void setIncludeTravelPM(Integer includeTravelPM) {
+		this.includeTravelPM = includeTravelPM;
 	}
 
-	public Integer getInclMkupAM() {
-		return inclMkupAM;
+	public Integer getIncludeMakeupAM() {
+		return includeMakeupAM;
 	}
 
-	public void setInclMkupAM(Integer inclMkupAM) {
-		this.inclMkupAM = inclMkupAM;
+	public void setIncludeMakeupAM(Integer includeMakeupAM) {
+		this.includeMakeupAM = includeMakeupAM;
 	}
 
-	public Integer getInclMkupPM() {
-		return inclMkupPM;
+	public Integer getIncludeMakeupPM() {
+		return includeMakeupPM;
 	}
 
-	public void setInclMkupPM(Integer inclMkupPM) {
-		this.inclMkupPM = inclMkupPM;
+	public void setIncludeMakeupPM(Integer includeMakeupPM) {
+		this.includeMakeupPM = includeMakeupPM;
 	}
 
 	public Date getEffectiveDate() {
@@ -202,14 +201,6 @@ public class NightPremiumDetailDto implements Serializable {
 
 	public void setUpdateUser(Long updateUser) {
 		this.updateUser = updateUser;
-	}
-
-	public Boolean getSuccess() {
-		return success;
-	}
-
-	public void setSuccess(Boolean success) {
-		this.success = success;
 	}
 
 }

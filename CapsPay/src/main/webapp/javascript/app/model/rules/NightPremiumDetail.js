@@ -6,13 +6,15 @@
 
 Ext.define('CapsPay.model.rules.NightPremiumDetail', {
 	extend : 'Ext.data.Model',
+	idProperty : 'nightPremiumDetailId',
 	fields : [
 			{
-				name : 'id',
+				name : 'nightPremiumDetailId',
+				defaultValue : 0,
 				type : 'int'
 			},
 			{
-				name : 'idnightPremium',
+				name : 'nightPremiumId',
 				type : 'int'
 			},
 			{
@@ -52,23 +54,23 @@ Ext.define('CapsPay.model.rules.NightPremiumDetail', {
 				type : 'int'
 			},
 			{
-				name : 'maxHourlyRate',
+				name : 'maximumHourlyRate',
 				type : 'float'
 			},
 			{
-				name : 'inclTravelAM',
+				name : 'includeTravelAM',
 				type : 'int'
 			},
 			{
-				name : 'inclTravelPM',
+				name : 'includeTravelPM',
 				type : 'int'
 			},
 			{
-				name : 'inclMkupAM',
+				name : 'includeMakeupAM',
 				type : 'int'
 			},
 			{
-				name : 'inclMkupPM',
+				name : 'includeMakeupPM',
 				type : 'int'
 			},
 			{

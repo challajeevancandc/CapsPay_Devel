@@ -27,8 +27,7 @@ import com.capspay.service.rules.NightPremiumDetailService;
 @Service(value = "nightPremiumDetailService")
 @Transactional
 public class NightPremiumDetailServiceImpl implements NightPremiumDetailService {
-	private static final Logger logger = LoggerFactory
-			.getLogger(NightPremiumDetailServiceImpl.class);
+	private static final Logger logger = LoggerFactory.getLogger(NightPremiumDetailServiceImpl.class);
 
 	@Autowired
 	NightPremiumDetailDao nightPremiumDetailDao;
@@ -38,10 +37,8 @@ public class NightPremiumDetailServiceImpl implements NightPremiumDetailService 
 	 * NightPremiumDetail dtos.
 	 */
 	@Override
-	public List<NightPremiumDetailDto> getNightPremiumDetailList(
-			Long idnightPremium) {
-		List<NightPremiumDetail> nightPremiumDetailList = nightPremiumDetailDao
-				.getNightPremiumDetailList(idnightPremium);
+	public List<NightPremiumDetailDto> getNightPremiumDetailList(Long nightPremiumId) {
+		List<NightPremiumDetail> nightPremiumDetailList = nightPremiumDetailDao.getNightPremiumDetailList(nightPremiumId);
 		logger.info("NightPremiumDetailServiceImpl -> getNightPremiumDetailList");
 		List<NightPremiumDetailDto> result = new ArrayList<NightPremiumDetailDto>();
 		for (NightPremiumDetail nightPremiumDetail : nightPremiumDetailList) {

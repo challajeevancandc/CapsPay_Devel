@@ -6,8 +6,7 @@ import com.capspay.dto.rules.NightPremiumDetailDto;
 
 public interface NightPremiumDetailService {
 
-	List<NightPremiumDetailDto> getNightPremiumDetailList(Long idnightPremium);
+	List<NightPremiumDetailDto> getNightPremiumDetailList(Long nightPremiumId);
 
-	NightPremiumDetailDto saveOrUpdateNightPremiumDetail(
-			NightPremiumDetailDto nightPremiumDetailDto);
+	NightPremiumDetailDto saveOrUpdateNightPremiumDetail(NightPremiumDetailDto nightPremiumDetailDto);
 }
