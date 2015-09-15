@@ -37,15 +37,15 @@ Ext.define('CapsPay.view.adminview.client.clientbenefitgroup.ClientBenefitGroup'
 						columns : [ {
 							xtype : 'rownumberer'
 						}, {
-							text : 'Id Client Benefit Group',
+							text : 'Client Benefit Group Id',
 							minWidth : 120,
 							hidden : true,
-							dataIndex : 'id'
+							dataIndex : 'clientBenefitGroupId'
 						}, {
-							text : 'Id Benefit Group',
+							text : 'Benefit Group Id',
 							minWidth : 120,
 							hidden : true,
-							dataIndex : 'idBenefitGroup'
+							dataIndex : 'benefitGroupId'
 						}, {
 							text : 'Benefit Group',
 							minWidth : 200,
@@ -59,7 +59,7 @@ Ext.define('CapsPay.view.adminview.client.clientbenefitgroup.ClientBenefitGroup'
 						}, {
 							text : 'Benefit Grp Id',
 							minWidth : 150,
-							dataIndex : 'benefitGroupId'
+							dataIndex : 'benefitGrpId'
 						} ],
 						region : 'center',
 						bind : {
@@ -69,7 +69,7 @@ Ext.define('CapsPay.view.adminview.client.clientbenefitgroup.ClientBenefitGroup'
 						split : true
 					}, {
 						xtype : 'client-clientbenefitgroupform',
-						url : '',
+						url : 'clientBenefitGroupController/saveOrUpdateClientBenefitGroup',
 						region : 'south',
 						flex : 1,
 						maxHeight : 150,

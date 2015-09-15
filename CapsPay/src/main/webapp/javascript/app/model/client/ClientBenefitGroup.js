@@ -6,17 +6,18 @@
 
 Ext.define('CapsPay.model.client.ClientBenefitGroup', {
 	extend : 'Ext.data.Model',
+	idProperty : 'clientBenefitGroupId',
 	fields : [
 			{
-				name : 'id',
+				name : 'clientBenefitGroupId',
 				type : 'int'
 			},
 			{
-				name : 'idClient',
+				name : 'clientId',
 				type : 'int'
 			},
 			{
-				name : 'idBenefitGroup',
+				name : 'benefitGroupId',
 				type : 'int'
 			},
 			{
@@ -28,7 +29,7 @@ Ext.define('CapsPay.model.client.ClientBenefitGroup', {
 				type : 'string'
 			},
 			{
-				name : 'benefitGroupId',
+				name : 'benefitGrpId',
 				type : 'string'
 			},
 			{
@@ -39,9 +40,7 @@ Ext.define('CapsPay.model.client.ClientBenefitGroup', {
 				name : 'updateDatetime',
 				type : 'date',
 				convert : function(v, record) {
-					return Ext.util.Format.date(new Date(
-							record.data.updateDatetime), Helper
-							.getDefaultDateTimeFormat());
+					return Ext.util.Format.date(new Date(record.data.updateDatetime), Helper.getDefaultDateTimeFormat());
 				}
 			}, {
 				name : 'updateCount',
