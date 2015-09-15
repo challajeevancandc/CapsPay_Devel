@@ -25,9 +25,9 @@ Ext.define('CapsPay.view.adminview.security.roles.RolesForm', {
 	items : [
 	/* hidden field is used to save the form */
 	{
-		fieldLabel : 'Idsecurity Role',
+		fieldLabel : 'Security Role Id',
 		hidden : true,
-		name : 'id'
+		name : 'securityRoleId'
 	}, {
 		fieldLabel : 'UpdateCount',
 		hidden : true,

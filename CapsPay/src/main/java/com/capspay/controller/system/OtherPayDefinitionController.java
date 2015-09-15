@@ -17,7 +17,7 @@ import com.capspay.service.system.OtherPayDefinitionService;
 
 /**
  * This controller is used to perform CRUD operation on
- * su_union_jurisdiction(hire location) table.
+ * as_other_pay_definition(Other Pay Definition) table.
  * 
  * @author kshahu
  * 
@@ -46,7 +46,7 @@ public class OtherPayDefinitionController {
 
 	/**
 	 * adding/Updating/Deleting(means just update deleted column) OtherPayDefinition
-	 * @param hireLocationDto
+	 * @param otherPayDefinitionDto
 	 * @return
 	 */
 	@RequestMapping(value = "/otherPayDefinitionController/saveOrUpdateOtherPayDefinition", method = RequestMethod.POST)

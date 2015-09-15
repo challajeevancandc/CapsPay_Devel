@@ -13,11 +13,11 @@ Ext.define('CapsPay.view.adminview.security.roles.RolesModel',
 	stores : {
 		roleList : {
 			model : 'CapsPay.model.security.Role',
-			autoLoad : false,
+			autoLoad : true,
 			autoDestroy : true,
 			proxy : {
 				type : 'ajax',
-				url : 'roleDetailController/getRoleList',
+				url : 'rolesController/getRolesList',
 				reader : {
 					type : 'json',
 					rootProperty : ''
