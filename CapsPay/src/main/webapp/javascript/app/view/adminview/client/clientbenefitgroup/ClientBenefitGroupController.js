@@ -5,12 +5,18 @@
  */
 
 Ext.define('CapsPay.view.adminview.client.clientbenefitgroup.ClientBenefitGroupController',
-				{
-					extend : 'Ext.app.ViewController',
-					/*
-					 * this mixin provides the save/delete/update/clear/refresh
-					 * functionality on respective button click
-					 */
-					mixins : [ 'CapsPay.util.CommonToolbarFunction' ],
-					alias : 'controller.client-clientbenefitgroup-viewctrl'
-				});
+		{
+			extend : 'Ext.app.ViewController',
+			/*
+			 * this mixin provides the save/delete/update/clear/refresh
+			 * functionality on respective button click
+			 */
+			mixins : [ 'CapsPay.util.CommonToolbarFunction' ],
+			alias : 'controller.client-clientbenefitgroup-viewctrl',
+			populateClientBenefitGroupListBasedUponClient : function() {
+				var eorCmb = Ext.ComponentQuery.query('#headerEorComboItemId')[0];
+				var clientBenefitGroupListStore = this.getStore('clientBenefitGroupList');
+				// load cost group combo based on eor selection header combo
+				Helper.getStoreRecordsBasedUponId(clientBenefitGroupListStore, eorCmb);
+			}
+		});
