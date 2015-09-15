@@ -150,19 +150,7 @@ Ext.define('CapsPay.view.main.MainModel', {
 				}
 			}
 		},
-		// for BenefitGroup List
-		benefitGroupList : {
-			model : 'CapsPay.model.setup.BenefitGroup',
-			autoLoad : true,
-			proxy : {
-				type : 'ajax',
-				url : 'benefitGroupController/getBenefitGroupComboList',
-				reader : {
-					type : 'json',
-					rootProperty : 'd'
-				}
-			}
-		},
+		
 		// for holiday definition combo list
 		holidayList : {
 			model : 'CapsPay.model.system.HolidayDefinition',

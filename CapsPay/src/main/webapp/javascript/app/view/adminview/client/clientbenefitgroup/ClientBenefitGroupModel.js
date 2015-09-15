@@ -15,19 +15,20 @@ Ext.define('CapsPay.view.adminview.client.clientbenefitgroup.ClientBenefitGroupM
 					autoLoad : false,
 					proxy : {
 						type : 'ajax',
-						url : '',
+						url : 'clientBenefitGroupController/getClientBenefitGroupList',
 						reader : {
 							type : 'json',
 							rootProperty : ''
 						}
 					}
 				},
-				benefitGroupList : {
-					model : 'CapsPay.model.client.ClientBenefitGroup',
+				// for BenefitGroupCombo List
+				benefitGroupComboList : {
+					model : 'CapsPay.model.setup.BenefitGroup',
 					autoLoad : true,
 					proxy : {
 						type : 'ajax',
-						url : '',
+						url : 'benefitGroupController/getBenefitGroupComboList',
 						reader : {
 							type : 'json',
 							rootProperty : ''

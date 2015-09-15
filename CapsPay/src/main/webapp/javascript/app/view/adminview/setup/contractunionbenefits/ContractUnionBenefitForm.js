@@ -44,10 +44,10 @@ Ext.define('CapsPay.view.adminview.setup.contractunionbenefits.ContractUnionBene
 			xtype : 'combo',
 			selectOnFocus : true,
 			fieldLabel : 'Benefit Group',
-			valueField : 'id',
+			valueField : 'benefitGroupId',
 			displayField : 'benefitGroup',
 			bind : {
-				store : '{benefitGroupList}'
+				store : '{benefitGroupComboList}'
 			},
 			listConfig : {
 				minWidth : 200

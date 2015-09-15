@@ -43,7 +43,7 @@ Ext.define('CapsPay.view.adminview.client.clientbenefitgroup.ClientBenefitGroupF
 		selectOnFocus : true,
 		fieldLabel : 'Benefit Group',
 		bind : {
-			store : '{benefitGroupList}'
+			store : '{benefitGroupComboList}'
 		},
 		listConfig : {
 			minWidth : 300
@@ -51,7 +51,7 @@ Ext.define('CapsPay.view.adminview.client.clientbenefitgroup.ClientBenefitGroupF
 		maxWidth : 400,
 		allowBlank : false,
 		forceSelection : true,
-		valueField : 'idBenefitGroup',
+		valueField : 'benefitGroupId',
 		displayField : 'benefitGroup',
 		queryMode : 'local',
 		name : 'benefitGroup'

@@ -41,7 +41,7 @@ Ext.define('CapsPay.view.mainview.project.projectbenefitgroup.ProjectBenefitGrou
 					xtype : 'combo',
 					selectOnFocus : true,
 					fieldLabel : 'Benefit Group',
-					valueField : 'id',
+					valueField : 'benefitGroupId',
 					displayField : 'benefitGroup',
 					bind : {
 						store : '{benefitGroupComboList}'

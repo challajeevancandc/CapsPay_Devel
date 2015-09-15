@@ -81,7 +81,7 @@ public class BenefitGroupServiceImpl implements BenefitGroupService {
 		List<BenefitGroupComboDto> benefitGroupComboDtoList = new ArrayList<BenefitGroupComboDto>();
 		for (BenefitGroup benefitGroup : benefitGroupList) {
 			BenefitGroupComboDto benefitGroupComboDto = new BenefitGroupComboDto();
-			benefitGroupComboDto.setBenefitGroupid(benefitGroup.getBenefitGroupId());
+			benefitGroupComboDto.setBenefitGroupId(benefitGroup.getBenefitGroupId());
 			benefitGroupComboDto.setBenefitGroup(benefitGroup.getBenefitGroup());
 			benefitGroupComboDto.setDescription(benefitGroup.getDescription());
 			benefitGroupComboDtoList.add(benefitGroupComboDto);
