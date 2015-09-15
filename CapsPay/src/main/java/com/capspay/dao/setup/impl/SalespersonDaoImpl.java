@@ -1,6 +1,6 @@
 package com.capspay.dao.setup.impl;
 
-import java.util.Date;
+import java.util.ArrayList;
 import java.util.List;
 
 import javax.persistence.EntityManager;
@@ -31,8 +31,14 @@ public class SalespersonDaoImpl implements SalespersonDao {
 	@SuppressWarnings("unchecked")
 	public List<Salesperson> getSalespersonList() {
 		logger.info("SalespersonDaoImpl -> getSalespersonList");
-		return (List<Salesperson>) entityManager.createNamedQuery(Salesperson.GET_SALES_PERSON_LIST).getResultList();
-		
+		List<Salesperson> salespersonList = new ArrayList<Salesperson>();
+		try {
+			salespersonList = entityManager.createNamedQuery(Salesperson.GET_SALES_PERSON_LIST).getResultList();
+		} catch (Exception e) {
+			// TODO Auto-generated catch block
+			e.printStackTrace();
+		}
+		return salespersonList;
 	}
 
 	/**
@@ -41,23 +47,24 @@ public class SalespersonDaoImpl implements SalespersonDao {
 	@Override
 	public Salesperson saveOrUpdateSalesperson(Salesperson salesperson) {
 		logger.info("SalespersonDaoImpl -> saveOrUpdateSalesperson");
+		Salesperson salespersonModel = new Salesperson();
 		try {
 			if(salesperson.getDeleted() == 1){
-				salesperson = (Salesperson)entityManager.find(Salesperson.class, salesperson.getSalesPersonId());
-				salesperson.setDeleted(1);
-				salesperson.setUpdateCount(salesperson.getUpdateCount()+1);
-				salesperson.setUpdateDatetime(new Date());
-				salesperson = entityManager.merge(salesperson);
+				salespersonModel = (Salesperson)entityManager.find(Salesperson.class, salesperson.getSalesPersonId());
+				salespersonModel.setDeleted(1);
+				salespersonModel.setUpdateCount(salesperson.getUpdateCount());
+				salespersonModel.setUpdateDatetime(salesperson.getUpdateDatetime());
+				salesperson = entityManager.merge(salespersonModel);
 			}
-			else if(salesperson.getSalesPersonId() > 0){
-				salesperson = (Salesperson)entityManager.find(Salesperson.class, salesperson.getSalesPersonId());
-				salesperson.setIsActive(salesperson.getIsActive());
-				salesperson.setName(salesperson.getName());
-				salesperson.setSalespersonCode(salesperson.getSalespersonCode());
-				salesperson.setUpdateCount(salesperson.getUpdateCount());
-				salesperson.setUpdateDatetime(salesperson.getUpdateDatetime());
-				salesperson.setUpdateUser(salesperson.getUpdateUser());
-				salesperson = entityManager.merge(salesperson);
+			else if(salesperson.getSalesPersonId() != null){
+				salespersonModel = (Salesperson)entityManager.find(Salesperson.class, salesperson.getSalesPersonId());
+				salespersonModel.setIsActive(salesperson.getIsActive());
+				salespersonModel.setName(salesperson.getName());
+				salespersonModel.setSalespersonCode(salesperson.getSalespersonCode());
+				salespersonModel.setUpdateCount(salesperson.getUpdateCount());
+				salespersonModel.setUpdateDatetime(salesperson.getUpdateDatetime());
+				salespersonModel.setUpdateUser(salesperson.getUpdateUser());
+				salesperson = entityManager.merge(salespersonModel);
 			}
 			else{
 				salesperson = entityManager.merge(salesperson);

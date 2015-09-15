@@ -1,5 +1,6 @@
 package com.capspay.controller.setup;
 
+import java.util.ArrayList;
 import java.util.List;
 
 import org.slf4j.Logger;
@@ -24,8 +25,8 @@ import com.capspay.service.setup.SalespersonService;
 
 @RestController
 public class SalespersonController {
-	private static final Logger logger = LoggerFactory
-			.getLogger(SalespersonController.class);
+	
+	private static final Logger logger = LoggerFactory.getLogger(SalespersonController.class);
 
 	@Autowired
 	private SalespersonService salespersonService;
@@ -39,8 +40,12 @@ public class SalespersonController {
 	@ResponseBody
 	public List<SalespersonDto> getSalespersonList() {
 		logger.info("SalespersonController -> getSalespersonList");
-		List<SalespersonDto> salespersonDtos = salespersonService
-				.getSalespersonList();
+		List<SalespersonDto> salespersonDtos = new ArrayList<SalespersonDto>();
+		try {
+			salespersonDtos = salespersonService.getSalespersonList();
+		} catch (Exception e) {
+			e.printStackTrace();
+		}
 		return salespersonDtos;
 	}
 
@@ -48,17 +53,14 @@ public class SalespersonController {
 	// ax_salesperson(Salesperson) table data
 	@RequestMapping(value = "/salespersonController/saveOrUpdateSalesperson", method = RequestMethod.POST, headers = "Accept=application/json")
 	public @ResponseBody
-	SalespersonDto saveOrUpdateSalesperson(
-			@RequestBody SalespersonDto salespersonDto) {
+	SalespersonDto saveOrUpdateSalesperson(@RequestBody SalespersonDto salespersonDto) {
+		logger.info("SalespersonController -> saveOrUpdateSalesperson");
 		try {
-			logger.info("SalespersonController -> saveOrUpdateSalesperson");
-			salespersonDto = this.salespersonService
-					.saveOrUpdateSalesperson(salespersonDto);
-			salespersonDto.setSuccess(true);
-			return salespersonDto;
+			salespersonDto = salespersonService.saveOrUpdateSalesperson(salespersonDto);
 		} catch (Exception e) {
-			return salespersonDto;
+			e.printStackTrace();
 		}
+		return salespersonDto;
 	}
 
 	public void setSalespersonService(SalespersonService salespersonService) {
