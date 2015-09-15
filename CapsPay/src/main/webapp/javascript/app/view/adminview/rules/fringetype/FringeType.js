@@ -37,7 +37,7 @@ Ext.define('CapsPay.view.adminview.rules.fringetype.FringeType', {
 			xtype : 'rownumberer',
 			width : 40
 		}, {
-			text : 'Id FringeType',
+			text : 'FringeType Id',
 			hidden : true,
 			minWidth : 100,
 			flex : 1,
@@ -67,7 +67,7 @@ Ext.define('CapsPay.view.adminview.rules.fringetype.FringeType', {
 			text : 'LiaGLAcct',
 			minWidth : 100,
 			// flex : 1,
-			dataIndex : ''
+			dataIndex : 'liableGLAccount'
 		}, {
 			text : 'Print Order',
 			hidden : true,

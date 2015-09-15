@@ -28,8 +28,7 @@ import com.capspay.service.rules.FringeTypeService;
 @Service(value = "fringeTypeService")
 @Transactional
 public class FringeTypeServiceImpl implements FringeTypeService {
-	private static final Logger logger = LoggerFactory
-			.getLogger(FringeTypeServiceImpl.class);
+	private static final Logger logger = LoggerFactory.getLogger(FringeTypeServiceImpl.class);
 
 	@Autowired
 	FringeTypeDao fringeTypeDao;
@@ -96,7 +95,7 @@ public class FringeTypeServiceImpl implements FringeTypeService {
 		List<FringeTypeComboDto> fringeTypeComboDtoList = new ArrayList<FringeTypeComboDto>();
 		for (FringeType fringeType : fringeTypeArray) {
 			FringeTypeComboDto fringeTypeComboDto = new FringeTypeComboDto();
-			fringeTypeComboDto.setId(fringeType.getFringeTypeId());
+			fringeTypeComboDto.setFringeTypeId(fringeType.getFringeTypeId());
 			fringeTypeComboDto.setFringeType(fringeType.getFringeType());
 			fringeTypeComboDto.setFringeSubType(fringeType.getFringeSubType());
 			fringeTypeComboDtoList.add(fringeTypeComboDto);

@@ -23,8 +23,7 @@ import com.capspay.service.rules.FringeTypeService;
  */
 @RestController
 public class FringeTypeController {
-	private static final Logger logger = LoggerFactory
-			.getLogger(FringeTypeController.class);
+	private static final Logger logger = LoggerFactory.getLogger(FringeTypeController.class);
 
 	@Autowired
 	private FringeTypeService fringeTypeService;
@@ -53,7 +52,6 @@ public class FringeTypeController {
 		try {
 			logger.info("FringeTypeController -> saveOrUpdateFringeType");
 			fringeTypeDto = this.fringeTypeService.saveOrUpdateFringeType(fringeTypeDto);
-			fringeTypeDto.setSuccess(true);
 			return fringeTypeDto;
 		} catch (Exception e) {
 			e.printStackTrace();
@@ -73,8 +71,7 @@ public class FringeTypeController {
 	public @ResponseBody
 	List<FringeTypeComboDto> getFringeTypeComboList() {
 		logger.info("FringeTypeController -> getFringeTypeComboList");
-		List<FringeTypeComboDto> fringeTypeComboDtos = this.fringeTypeService
-				.getFringeTypeComboList();
+		List<FringeTypeComboDto> fringeTypeComboDtos = this.fringeTypeService.getFringeTypeComboList();
 		return fringeTypeComboDtos;
 	}
 
