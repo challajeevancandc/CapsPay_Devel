@@ -40,10 +40,10 @@ Ext.define('CapsPay.view.adminview.rules.nightpremiumdetail.NightPremiumDetail',
 			labelSeparator : '',
 			maxWidth : 450,
 			emptyText : 'Select Night Premium',
-			reference : 'gridNightPremiumCmb',
+			reference : 'cmbNightPremiumGrid',
 			width : '50%',
-			valueField : 'id',
-			displayField : 'npName',
+			valueField : 'nightPremiumId',
+			displayField : 'nightPremiumName',
 			queryMode : 'local',
 			forceSelection : true,
 			bind : {
@@ -52,7 +52,7 @@ Ext.define('CapsPay.view.adminview.rules.nightpremiumdetail.NightPremiumDetail',
 			listConfig : {
 				minWidth : 300
 			},
-			name : 'idhgNightPremium',
+			name : 'nightPremiumId',
 			listeners : {
 				select : 'onNightPremiumSelect'
 			}
@@ -61,17 +61,17 @@ Ext.define('CapsPay.view.adminview.rules.nightpremiumdetail.NightPremiumDetail',
 			xtype : 'rownumberer',
 			width : 40
 		}, {
-			text : 'Id NightPremium Detail',
+			text : 'NightPremium Detail Id',
 			hidden : true,
 			minWidth : 100,
 			flex : 1,
-			dataIndex : 'id'
+			dataIndex : 'nightPremiumDetailId'
 		},{
-			text : 'Id NightPremium',
+			text : 'NightPremium Id',
 			hidden : true,
 			minWidth : 100,
 			flex : 1,
-			dataIndex : 'idnightPremium'
+			dataIndex : 'nightPremiumId'
 		},{
 			text : 'Update Count',
 			minWidth : 130,
@@ -112,7 +112,7 @@ Ext.define('CapsPay.view.adminview.rules.nightpremiumdetail.NightPremiumDetail',
 			minWidth : 100,
 			width:110,
 			//flex : 1,
-			dataIndex : 'maxHourlyRate'
+			dataIndex : 'maximumHourlyRate'
 		},{
 			text : '1x Only',
 			minWidth : 60,
@@ -140,22 +140,22 @@ Ext.define('CapsPay.view.adminview.rules.nightpremiumdetail.NightPremiumDetail',
 			text : 'Incl Trvl AM',
 			minWidth : 100,
 //			flex : 1,
-			dataIndex : 'inclTravelAM'
+			dataIndex : 'includeTravelAM'
 		}, {
 			text : 'Incl Trvl PM',
 			minWidth : 100,
 //			flex : 1,
-			dataIndex : 'inclTravelPM'
+			dataIndex : 'includeTravelPM'
 		},{
 			text : 'Incl Mkup AM',
 			minWidth : 100,
 //			flex : 1,
-			dataIndex : 'inclMkupAM'
+			dataIndex : 'includeMakeupAM'
 		},{
 			text : 'Incl Mkup PM',
 			minWidth : 100,
 //			flex : 1,
-			dataIndex : 'inclMkupPM'
+			dataIndex : 'includeMakeupPM'
 		},{
 			text : 'Update User',
 			minWidth : 130,

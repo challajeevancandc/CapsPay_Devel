@@ -19,8 +19,9 @@ import javax.persistence.Table;
  * 
  */
 @NamedQueries({
-	@NamedQuery(name="NightPremiumDetail.getNightPremiumDetailListByRules" , 
-	                      query="SELECT npd FROM NightPremiumDetail npd WHERE npd.deleted = 0 ORDER BY calledToWorkBegin, calledToWorkEnd, workDayStartBegin, workDayStartEnd ")
+	@NamedQuery(name="NightPremiumDetail.getNightPremiumDetailListByNightPremium" , 
+	                      query="SELECT n FROM NightPremiumDetail n WHERE n.deleted = 0 AND n.nightPremiumId = :nightPremiumId "
+	                      		+ "ORDER BY n.calledToWorkBegin, n.calledToWorkEnd, n.workDayStartBegin, n.workDayStartEnd ")
 })
 
 
@@ -30,16 +31,16 @@ public class NightPremiumDetail implements Serializable {
 
 	private static final long serialVersionUID = -9100571399530959822L;
 	
-	public static final String GET_NIGHT_PREMIUM_DETAIL_LIST_BY_RULES = "NightPremiumDetail.getNightPremiumDetailListByRules";
+	public static final String GET_NIGHT_PREMIUM_DETAIL_LIST_BY_NIGHT_PREMIUM = "NightPremiumDetail.getNightPremiumDetailListByNightPremium";
 	
 
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
 	@Column(name = "idnight_premium_detail")
-	private Long id;
+	private Long nightPremiumDetailId;
 
 	@Column(name = "idnight_premium")
-	private Long idnightPremium;
+	private Long nightPremiumId;
 
 	@Column(name = "called_to_work_begin")
 	private String calledToWorkBegin;
@@ -69,19 +70,19 @@ public class NightPremiumDetail implements Serializable {
 	private Integer payOnGoldTime;
 
 	@Column(name = "max_hourly_rate")
-	private String maxHourlyRate;
+	private String maximumHourlyRate;
 
 	@Column(name = "incl_travel_AM")
-	private Integer inclTravelAM;
+	private Integer includeTravelAM;
 
 	@Column(name = "incl_travel_PM")
-	private Integer inclTravelPM;
+	private Integer includeTravelPM;
 
 	@Column(name = "incl_mkup_AM")
-	private Integer inclMkupAM;
+	private Integer includeMakeupAM;
 
 	@Column(name = "incl_mkup_PM")
-	private Integer inclMkupPM;
+	private Integer includeMakeupPM;
 
 	@Column(name = "effective_date")
 	private Date effectiveDate;
@@ -98,20 +99,24 @@ public class NightPremiumDetail implements Serializable {
 	@Column(name = "update_user")
 	private Long updateUser;
 
-	public Long getId() {
-		return id;
+	public Long getNightPremiumDetailId() {
+		return nightPremiumDetailId;
 	}
 
-	public void setId(Long id) {
-		this.id = id;
+	public void setNightPremiumDetailId(Long nightPremiumDetailId) {
+		if (nightPremiumDetailId == null) {
+			this.nightPremiumDetailId = 0L;
+		} else {
+			this.nightPremiumDetailId = nightPremiumDetailId;
+		}
 	}
 
-	public Long getIdnightPremium() {
-		return idnightPremium;
+	public Long getNightPremiumId() {
+		return nightPremiumId;
 	}
 
-	public void setIdnightPremium(Long idnightPremium) {
-		this.idnightPremium = idnightPremium;
+	public void setNightPremiumId(Long nightPremiumId) {
+		this.nightPremiumId = nightPremiumId;
 	}
 
 	public String getCalledToWorkBegin() {
@@ -186,44 +191,44 @@ public class NightPremiumDetail implements Serializable {
 		this.payOnGoldTime = payOnGoldTime;
 	}
 
-	public String getMaxHourlyRate() {
-		return maxHourlyRate;
+	public String getMaximumHourlyRate() {
+		return maximumHourlyRate;
 	}
 
-	public void setMaxHourlyRate(String maxHourlyRate) {
-		this.maxHourlyRate = maxHourlyRate;
+	public void setMaximumHourlyRate(String maximumHourlyRate) {
+		this.maximumHourlyRate = maximumHourlyRate;
 	}
 
-	public Integer getInclTravelAM() {
-		return inclTravelAM;
+	public Integer getIncludeTravelAM() {
+		return includeTravelAM;
 	}
 
-	public void setInclTravelAM(Integer inclTravelAM) {
-		this.inclTravelAM = inclTravelAM;
+	public void setIncludeTravelAM(Integer includeTravelAM) {
+		this.includeTravelAM = includeTravelAM;
 	}
 
-	public Integer getInclTravelPM() {
-		return inclTravelPM;
+	public Integer getIncludeTravelPM() {
+		return includeTravelPM;
 	}
 
-	public void setInclTravelPM(Integer inclTravelPM) {
-		this.inclTravelPM = inclTravelPM;
+	public void setIncludeTravelPM(Integer includeTravelPM) {
+		this.includeTravelPM = includeTravelPM;
 	}
 
-	public Integer getInclMkupAM() {
-		return inclMkupAM;
+	public Integer getIncludeMakeupAM() {
+		return includeMakeupAM;
 	}
 
-	public void setInclMkupAM(Integer inclMkupAM) {
-		this.inclMkupAM = inclMkupAM;
+	public void setIncludeMakeupAM(Integer includeMakeupAM) {
+		this.includeMakeupAM = includeMakeupAM;
 	}
 
-	public Integer getInclMkupPM() {
-		return inclMkupPM;
+	public Integer getIncludeMakeupPM() {
+		return includeMakeupPM;
 	}
 
-	public void setInclMkupPM(Integer inclMkupPM) {
-		this.inclMkupPM = inclMkupPM;
+	public void setIncludeMakeupPM(Integer includeMakeupPM) {
+		this.includeMakeupPM = includeMakeupPM;
 	}
 
 	public Date getEffectiveDate() {

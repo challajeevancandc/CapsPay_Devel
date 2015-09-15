@@ -28,9 +28,9 @@ Ext.define('CapsPay.view.adminview.rules.nightpremiumdetail.NightPremiumDetailFo
 	/* hidden field is used to save the form */
 	{
 		xtype : 'customtextfield',
-		fieldLabel : 'id NightPremium',
+		fieldLabel : 'NightPremium Detail Id',
 		hidden : true,
-		name : 'id',
+		name : 'nightPremiumDetailId',
 		anchor : '70%'
 	}, {
 		xtype : 'customtextfield',
@@ -86,7 +86,7 @@ Ext.define('CapsPay.view.adminview.rules.nightpremiumdetail.NightPremiumDetailFo
 			fieldLabel : 'Max Hourly Rate',
 			width : '20%',
 			maxWidth : 130,
-			name : 'maxHourlyRate'
+			name : 'maximumHourlyRate'
 		}
 
 		]
@@ -135,22 +135,22 @@ Ext.define('CapsPay.view.adminview.rules.nightpremiumdetail.NightPremiumDetailFo
 			fieldLabel : 'Include Travel AM',
 			width : '20%',
 			maxWidth : 130,
-			name : 'inclTravelAM'
+			name : 'includeTravelAM'
 		}, {
 			fieldLabel : 'Include Travel PM',
 			width : '20%',
 			maxWidth : 130,
-			name : 'inclTravelPM'
+			name : 'includeTravelPM'
 		}, {
 			fieldLabel : 'Include Makeup AM',
 			width : '20%',
 			maxWidth : 130,
-			name : 'inclMkupAM'
+			name : 'includeMakeupAM'
 		}, {
 			fieldLabel : 'Include Makeup PM',
 			width : '20%',
 			maxWidth : 130,
-			name : 'inclMkupPM'
+			name : 'includeMakeupPM'
 		} ]
 	}, {
 		xtype : 'container',

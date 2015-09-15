@@ -13,19 +13,13 @@ Ext.define('CapsPay.view.adminview.rules.nightpremiumdetail.NightPremiumDetailCo
 	 */
 	mixins : [ 'CapsPay.util.CommonToolbarFunction' ],
 	
+	// On Selecting Night Premium
 	onNightPremiumSelect : function(cmb, rec, eOpts) {
-		// reload Night Premium Detail list based upon idNightPremium
 		var store = this.getStore('nightPremiumDetailList');
-		if (cmb) {
-			store.getProxy().setExtraParams({
-				'idnightPremium' : cmb.getValue()
-			});
-			store.load();
-		}
-		
+		// reload records based upon id selection
+		Helper.getStoreRecordsBasedUponId(store, cmb);
 		// Searching the save button
-		var saveBtn = Ext.ComponentQuery.query('button[text="Save"]',
-				this.getView())[0];
+		var saveBtn = Ext.ComponentQuery.query('button[text="Save"]', this.getView())[0];
 		if (saveBtn) {
 			// enabling save button
 			saveBtn.setDisabled(false);
@@ -34,18 +28,15 @@ Ext.define('CapsPay.view.adminview.rules.nightpremiumdetail.NightPremiumDetailCo
 
 	// overriding save functionality
 	onSaveBtnClick : function(btn) {
-		debugger;
 		this.currentForm = this.lookupReference('nightPremiumDetailForm');
+		this.currentGrid = this.lookupReference('nightPremiumDetailGrid');
 		var formFieldValues = this.currentForm.getValues();
-		formFieldValues.idnightPremium = this
-				.lookupReference('gridNightPremiumCmb').getValue();
+		formFieldValues.nightPremiumId = this.lookupReference('cmbNightPremiumGrid').getValue();
 		// Mixin - function to save the form
-		if (formFieldValues.id != null && formFieldValues.id != '') { // update the record
-			this.saveFormDetails(this.lookupReference('nightPremiumDetailGrid'),
-					this.currentForm, formFieldValues, true);
+		if (formFieldValues.nightPremiumDetailId != null && formFieldValues.nightPremiumDetailId != '') { // update the record
+			this.saveFormDetails(this.currentGrid, this.currentForm, formFieldValues, true);
 		} else { // new record saving
-			this.saveFormDetails(this.lookupReference('nightPremiumDetailGrid'),
-					this.currentForm, formFieldValues, false);
+			this.saveFormDetails(this.currentGrid, this.currentForm, formFieldValues, false);
 		}
 	},
 	/*
