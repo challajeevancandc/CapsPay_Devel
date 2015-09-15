@@ -58,9 +58,12 @@ public class ReportGroupServiceImpl implements ReportGroupService {
 	@Override
 	public ReportGroupDto saveOrUpdateReportGroup(ReportGroupDto reportGroupDto) {
 		logger.info("ReportGroupServiceImpl -> saveOrUpdateReportGroup");
-		reportGroupDto.setUpdateUser(8264L);
+//		reportGroupDto.setUpdateUser(8264L);
 		ReportGroup reportGroup = new ReportGroup();
 		BeanUtils.copyProperties(reportGroupDto, reportGroup);
+		if(reportGroup.getReportGroupId() <= 0){
+			reportGroup.setReportGroupId(null);
+		}
 		reportGroup = this.reportGroupDao.saveOrUpdateReportGroup(reportGroup);
 		BeanUtils.copyProperties(reportGroup, reportGroupDto);
 		return reportGroupDto;
@@ -74,8 +77,7 @@ public class ReportGroupServiceImpl implements ReportGroupService {
 	@Override
 	public List<ReportGroupComboDto> getReportGroupComboList() {
 		logger.info("ReportGroupServiceImpl -> getReportGroupComboList");
-		List<ReportGroup> reportGroupArray = this.reportGroupDao
-				.getReportGroupComboList();
+		List<ReportGroup> reportGroupArray = this.reportGroupDao.getReportGroupComboList();
 		List<ReportGroupComboDto> reportGroupComboDtoList = new ArrayList<ReportGroupComboDto>();
 		for (ReportGroup reportGroup : reportGroupArray) {
 			ReportGroupComboDto reportGroupComboDto = new ReportGroupComboDto();

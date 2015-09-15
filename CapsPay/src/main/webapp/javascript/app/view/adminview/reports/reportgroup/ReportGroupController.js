@@ -29,6 +29,7 @@ Ext.define('CapsPay.view.adminview.reports.reportgroup.ReportGroupController',
 			
 			//saving/updating the form
 			onSaveBtnClick : function(btn) {
+				debugger;
 				this.currentForm = this.lookupReference('reportGroupForm');
 				this.currentGrid = this.lookupReference('reportGroupGrid');
 				var formFieldValues = this.currentForm.getValues();

@@ -51,12 +51,10 @@ public class ReportGroupController {
 	 */
 	@RequestMapping(value = "/reportGroupController/saveOrUpdateReportGroup", method = RequestMethod.POST, headers = "Accept=application/json")
 	public @ResponseBody
-	ReportGroupDto saveOrUpdateReportGroup(
-			@RequestBody ReportGroupDto reportGroupDto) {
+	ReportGroupDto saveOrUpdateReportGroup(@RequestBody ReportGroupDto reportGroupDto) {
 		try {
 			logger.info("reportGroupController -> saveOrUpdateReportGroup");
-			reportGroupDto = this.reportGroupService
-					.saveOrUpdateReportGroup(reportGroupDto);
+			reportGroupDto = this.reportGroupService.saveOrUpdateReportGroup(reportGroupDto);
 			reportGroupDto.setSuccess(true);
 			return reportGroupDto;
 		} catch (Exception e) {

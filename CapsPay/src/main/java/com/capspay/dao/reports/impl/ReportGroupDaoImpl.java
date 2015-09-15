@@ -30,16 +30,6 @@ public class ReportGroupDaoImpl implements ReportGroupDao {
 	public List<ReportGroup> getReportGroupList() {
 		logger.info("ReportGroupDaoImpl -> getReportGroupList");
 		return (List<ReportGroup>) entityManager.createNamedQuery(ReportGroup.GET_REPORT_GROUP_LIST_BY_REPORTS).getResultList();
-		
-		/*logger.info("ReportGroupDaoImpl -> getReportGroupList");
-		Criteria criteria = this.sessionFactory.getCurrentSession()
-				.createCriteria(ReportGroup.class);
-		criteria.add(Restrictions.ne("deleted", new Integer(1)));
-		criteria.addOrder(Order.asc("reportGroupCode"));
-		criteria.addOrder(Order.asc("description"));
-		criteria.addOrder(Order.asc("editCopies"));
-		criteria.addOrder(Order.asc("invoiceCopies"));
-		return (List<ReportGroup>) criteria.list();*/
 	}
 
 	/**
@@ -48,27 +38,9 @@ public class ReportGroupDaoImpl implements ReportGroupDao {
 
 	@Override
 	public ReportGroup saveOrUpdateReportGroup(ReportGroup reportGroup) {
-		/*logger.info("ReportGroupDaoImpl -> saveOrUpdateReportGroup");
-		Session session = this.sessionFactory.getCurrentSession();
-		Serializable idReportGroup = null;
-		try {
-			// To update/delete BillingSui if idclientSui is already exist
-			if (reportGroup.getId() != null) {
-				logger.info("ReportGroupDaoImpl -> Update ReportGroup");
-				session.update(reportGroup);
-				idReportGroup = reportGroup.getId();
-			} else { // save reportGroup in case of new or copy
-				logger.info("ReportGroupDaoImpl -> save ReportGroup");
-				idReportGroup = session.save(reportGroup);
-			}
-		} catch (Exception e) {
-			e.printStackTrace();
-		}
-		Object obj = session.get(ReportGroup.class, idReportGroup);
-		reportGroup = (ReportGroup) obj;
-		return reportGroup;*/
-		
-		return null;
+		logger.info("ReportGroupDaoImpl -> saveOrUpdateReportGroup");
+		reportGroup = entityManager.merge(reportGroup);
+		return reportGroup;
 	}
 
 	/**
@@ -87,29 +59,6 @@ public class ReportGroupDaoImpl implements ReportGroupDao {
 			e.printStackTrace();
 		}
 		return reportGroupComboList;
-		
-		/*logger.info("ReportGroupDaoImpl -> getReportGroupComboList");
-		ArrayList<Object[]> reportGroupArray = new ArrayList<Object[]>();
-		try {
-			ProjectionList projectionList = Projections.projectionList();
-			projectionList.add(Projections.property("id"));
-			projectionList.add(Projections.property("reportGroupCode"));
-
-			List<Object[]> reportGroupList = this.sessionFactory
-					.getCurrentSession().createCriteria(ReportGroup.class)
-					.setProjection(Projections.distinct(projectionList))
-					.add(Restrictions.ne("deleted", 1))
-					.addOrder(Order.asc("reportGroupCode")).list();
-
-			Iterator<Object[]> it = reportGroupList.iterator();
-			while (it.hasNext()) {
-				Object[] reportGroupObj = (Object[]) it.next();
-				reportGroupArray.add(reportGroupObj);
-			}
-		} catch (Exception e) {
-			e.printStackTrace();
-		}
-		return reportGroupArray;*/
 	}
 
 	public void setEntityManager(EntityManager entityManager) {

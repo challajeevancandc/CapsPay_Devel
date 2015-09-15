@@ -73,7 +73,12 @@ public class ReportGroup implements Serializable {
 	}
 
 	public void setReportGroupId(Long reportGroupId) {
-		this.reportGroupId = reportGroupId;
+		if(reportGroupId == null){
+			this.reportGroupId = 0L; 
+		}else{
+			this.reportGroupId = reportGroupId;
+		}
+		
 	}
 
 	public String getReportGroupCode() {
