@@ -28,9 +28,9 @@ Ext.define('CapsPay.view.adminview.client.clientbenefitgroup.ClientBenefitGroupF
 	/* hidden field is used to save the form */
 	{
 		xtype : 'customtextfield',
-		fieldLabel : 'Id Client Benefit Group',
+		fieldLabel : 'Client Benefit Group Id',
 		hidden : true,
-		name : 'id'
+		name : 'clientBenefitGroupId'
 	}, {
 		xtype : 'customtextfield',
 		fieldLabel : 'UpdateCount',
@@ -54,14 +54,14 @@ Ext.define('CapsPay.view.adminview.client.clientbenefitgroup.ClientBenefitGroupF
 		valueField : 'benefitGroupId',
 		displayField : 'benefitGroup',
 		queryMode : 'local',
-		name : 'benefitGroup'
+		name : 'benefitGroupId'
 	}, {
 		xtype : 'customtextfield',
 		fieldLabel : 'Benefit Group Id',
 		maxWidth : 250,
 		maxLength : 50,
 		allowBlank : false,
-		name : 'benefitGroupId'
+		name : 'benefitGrpId'
 	}, {
 		xtype : 'container',
 		layout : 'hbox',
