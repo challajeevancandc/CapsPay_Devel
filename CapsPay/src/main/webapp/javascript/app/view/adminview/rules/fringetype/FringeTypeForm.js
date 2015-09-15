@@ -25,7 +25,7 @@ Ext.define('CapsPay.view.adminview.rules.fringetype.FringeTypeForm', {
 	/* hidden field is used to save the form */
 	{
 		xtype : 'customtextfield',
-		fieldLabel : 'id Fringetype',
+		fieldLabel : 'Fringe Type Id',
 		hidden : true,
 		name : 'fringeTypeId',
 		anchor : '70%'
@@ -126,7 +126,7 @@ Ext.define('CapsPay.view.adminview.rules.fringetype.FringeTypeForm', {
 		anchor : '70%',
 		maxLength : 30,
 		maxWidth : 300,
-		name : 'liaGLAcct'
+		name : 'liableGLAccount'
 	}, {
 		xtype : 'container',
 		layout : 'hbox',

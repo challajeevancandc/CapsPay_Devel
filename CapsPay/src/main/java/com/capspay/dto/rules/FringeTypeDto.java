@@ -11,7 +11,7 @@ public class FringeTypeDto implements Serializable {
 	private String fringeType;
 	private String fringeSubType;
 	private String description;
-	private String liaGLAcct;
+	private String liableGLAccount;
 	private Integer printOrder;
 	private Integer calcOrder;
 	private Integer isHoliday;
@@ -25,13 +25,16 @@ public class FringeTypeDto implements Serializable {
 	private String tk3Val;
 	private String tk4Val;
 	private String tk5Val;
+	private String tk6Val;
+	private String tk7Val;
+	private String tk8Val;
+	private String tk9Val;
+	private String tk10Val;
 	private Integer deleted = 0;
 	private Integer updateCount = 0;
 	private Date updateDatetime;
 	private Long updateUser;
 	private String fringeTypes;
-	private Boolean success = false;
-
 
 	public Long getFringeTypeId() {
 		return fringeTypeId;
@@ -65,12 +68,12 @@ public class FringeTypeDto implements Serializable {
 		this.description = description;
 	}
 
-	public String getLiaGLAcct() {
-		return liaGLAcct;
+	public String getLiableGLAccount() {
+		return liableGLAccount;
 	}
 
-	public void setLiaGLAcct(String liaGLAcct) {
-		this.liaGLAcct = liaGLAcct;
+	public void setLiableGLAccount(String liableGLAccount) {
+		this.liableGLAccount = liableGLAccount;
 	}
 
 	public Integer getPrintOrder() {
@@ -177,6 +180,46 @@ public class FringeTypeDto implements Serializable {
 		this.tk5Val = tk5Val;
 	}
 
+	public String getTk6Val() {
+		return tk6Val;
+	}
+
+	public void setTk6Val(String tk6Val) {
+		this.tk6Val = tk6Val;
+	}
+
+	public String getTk7Val() {
+		return tk7Val;
+	}
+
+	public void setTk7Val(String tk7Val) {
+		this.tk7Val = tk7Val;
+	}
+
+	public String getTk8Val() {
+		return tk8Val;
+	}
+
+	public void setTk8Val(String tk8Val) {
+		this.tk8Val = tk8Val;
+	}
+
+	public String getTk9Val() {
+		return tk9Val;
+	}
+
+	public void setTk9Val(String tk9Val) {
+		this.tk9Val = tk9Val;
+	}
+
+	public String getTk10Val() {
+		return tk10Val;
+	}
+
+	public void setTk10Val(String tk10Val) {
+		this.tk10Val = tk10Val;
+	}
+
 	public Integer getDeleted() {
 		return deleted;
 	}
@@ -217,12 +260,5 @@ public class FringeTypeDto implements Serializable {
 		this.fringeTypes = fringeTypes;
 	}
 
-	public Boolean getSuccess() {
-		return success;
-	}
-
-	public void setSuccess(Boolean success) {
-		this.success = success;
-	}
 
 }

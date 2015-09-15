@@ -19,21 +19,16 @@ import javax.persistence.Table;
  * 
  */
 @NamedQueries({
-	@NamedQuery(name="FringeType.getFringeTypeListByRules" , 
-	                      query="SELECT ft FROM FringeType ft WHERE ft.deleted = 0 ORDER BY fringeType, fringeSubType, printOrder "),
-  	@NamedQuery(name="FringeType.getFringeTypeComboListByRules" , 
-  	                      query="SELECT ft FROM FringeType ft WHERE ft.deleted = 0 ORDER BY fringeType, fringeSubType ")	                      
-})
-
-
+		@NamedQuery(name = "FringeType.getFringeTypeList", query = "SELECT f FROM FringeType f WHERE f.deleted = 0 ORDER BY f.fringeType, f.fringeSubType, f.printOrder "),
+		@NamedQuery(name = "FringeType.getFringeTypeComboList", query = "SELECT f FROM FringeType f WHERE f.deleted = 0 ORDER BY f.fringeType, f.fringeSubType ") })
 @Entity
 @Table(name = "fr_fringe_type")
 public class FringeType implements Serializable {
 
 	private static final long serialVersionUID = 8278414424838695680L;
-	
-	public static final String GET_FRINGE_TYPE_LIST_BY_RULES = "FringeType.getFringeTypeListByRules";
-	public static final String GET_FRINGE_TYPE_COMBO_LIST_BY_RULES = "FringeType.getFringeTypeComboListByRules";
+
+	public static final String GET_FRINGE_TYPE_LIST = "FringeType.getFringeTypeList";
+	public static final String GET_FRINGE_TYPE_COMBO_LIST = "FringeType.getFringeTypeComboList";
 
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -50,7 +45,7 @@ public class FringeType implements Serializable {
 	private String description;
 
 	@Column(name = "lia_gl_acct")
-	private String liaGLAcct;
+	private String liableGLAccount;
 
 	@Column(name = "print_order")
 	private Integer printOrder;
@@ -91,6 +86,21 @@ public class FringeType implements Serializable {
 	@Column(name = "tk5_val")
 	private String tk5Val;
 
+	@Column(name = "tk6_val")
+	private String tk6Val;
+	
+	@Column(name = "tk7_val")
+	private String tk7Val;
+	
+	@Column(name = "tk8_val")
+	private String tk8Val;
+	
+	@Column(name = "tk9_val")
+	private String tk9Val;
+	
+	@Column(name = "tk10_val")
+	private String tk10Val;
+	
 	@Column(name = "Deleted")
 	private Integer deleted = 0;
 
@@ -108,11 +118,10 @@ public class FringeType implements Serializable {
 	}
 
 	public void setFringeTypeId(Long fringeTypeId) {
-		if(fringeTypeId == null){
-	    this.fringeTypeId = 0L;
-		}
-		else{
-		this.fringeTypeId = fringeTypeId;
+		if (fringeTypeId == null) {
+			this.fringeTypeId = 0L;
+		} else {
+			this.fringeTypeId = fringeTypeId;
 		}
 	}
 
@@ -140,12 +149,12 @@ public class FringeType implements Serializable {
 		this.description = description;
 	}
 
-	public String getLiaGLAcct() {
-		return liaGLAcct;
+	public String getLiableGLAccount() {
+		return liableGLAccount;
 	}
 
-	public void setLiaGLAcct(String liaGLAcct) {
-		this.liaGLAcct = liaGLAcct;
+	public void setLiableGLAccount(String liableGLAccount) {
+		this.liableGLAccount = liableGLAccount;
 	}
 
 	public Integer getPrintOrder() {
@@ -225,8 +234,8 @@ public class FringeType implements Serializable {
 	}
 
 	public void setTk2Val(String tk2Val) {
-		if(this.tk2Val==null){
-			this.tk2Val="";
+		if (this.tk2Val == null) {
+			this.tk2Val = "";
 		}
 		this.tk2Val = tk2Val;
 	}
@@ -255,6 +264,46 @@ public class FringeType implements Serializable {
 		this.tk5Val = tk5Val;
 	}
 
+	public String getTk6Val() {
+		return tk6Val;
+	}
+
+	public void setTk6Val(String tk6Val) {
+		this.tk6Val = tk6Val;
+	}
+
+	public String getTk7Val() {
+		return tk7Val;
+	}
+
+	public void setTk7Val(String tk7Val) {
+		this.tk7Val = tk7Val;
+	}
+
+	public String getTk8Val() {
+		return tk8Val;
+	}
+
+	public void setTk8Val(String tk8Val) {
+		this.tk8Val = tk8Val;
+	}
+
+	public String getTk9Val() {
+		return tk9Val;
+	}
+
+	public void setTk9Val(String tk9Val) {
+		this.tk9Val = tk9Val;
+	}
+
+	public String getTk10Val() {
+		return tk10Val;
+	}
+
+	public void setTk10Val(String tk10Val) {
+		this.tk10Val = tk10Val;
+	}
+
 	public Integer getDeleted() {
 		return deleted;
 	}
@@ -271,8 +320,8 @@ public class FringeType implements Serializable {
 		return updateCount;
 	}
 
-	public void setUpdateCount(Integer updateCount) {	
-			this.updateCount = updateCount;	
+	public void setUpdateCount(Integer updateCount) {
+		this.updateCount = updateCount;
 	}
 
 	public Date getUpdateDatetime() {

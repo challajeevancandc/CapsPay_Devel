@@ -5,6 +5,7 @@ import java.util.List;
 
 import javax.persistence.EntityManager;
 import javax.persistence.PersistenceContext;
+import javax.persistence.Query;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -21,8 +22,7 @@ import com.capspay.model.rules.FringeType;
  */
 @Repository
 public class FringeTypeDaoImpl implements FringeTypeDao {
-	private static final Logger logger = LoggerFactory
-			.getLogger(FringeTypeDaoImpl.class);
+	private static final Logger logger = LoggerFactory.getLogger(FringeTypeDaoImpl.class);
 
 	@PersistenceContext
 	private EntityManager entityManager;
@@ -34,7 +34,14 @@ public class FringeTypeDaoImpl implements FringeTypeDao {
 	@SuppressWarnings("unchecked")
 	public List<FringeType> getFringeTypeList() {
 		logger.info("FringeTypeDaoImpl -> getFringeTypeList");
-		return (List<FringeType>) entityManager.createNamedQuery(FringeType.GET_FRINGE_TYPE_LIST_BY_RULES).getResultList();
+		List<FringeType> fringeTypeList = new ArrayList<FringeType>();
+		try {
+			Query resultQuery = entityManager.createNamedQuery(FringeType.GET_FRINGE_TYPE_LIST);
+			fringeTypeList =  resultQuery.getResultList();
+		} catch (Exception e) {
+			e.printStackTrace();
+		}
+		return fringeTypeList;
 	}
 
 	/**
@@ -61,35 +68,12 @@ public class FringeTypeDaoImpl implements FringeTypeDao {
 		List<FringeType> fringeTypeComboList = new ArrayList<FringeType>();
 		logger.info("FringeTypeDaoImpl -> getFringeTypeComboList");
 		try {
-			return (List<FringeType>) entityManager.createNamedQuery(FringeType.GET_FRINGE_TYPE_COMBO_LIST_BY_RULES);
+			Query resultQuery = entityManager.createNamedQuery(FringeType.GET_FRINGE_TYPE_COMBO_LIST);
+			fringeTypeComboList =  resultQuery.getResultList();
 		} catch (Exception e) {
 			e.printStackTrace();
 		}
 		return fringeTypeComboList;
-		
-		/*logger.info("FringeTypeDaoImpl -> getFringeTypeComboList");
-		ArrayList<Object[]> fringeTypeArray = new ArrayList<Object[]>();
-		try {
-			List<Object[]> fringeTypeList = this.sessionFactory
-					.getCurrentSession()
-					.createCriteria(FringeType.class)
-					.setProjection(
-							Projections.projectionList()
-									.add(Projections.property("id"))
-									.add(Projections.property("fringeType"))
-									.add(Projections.property("fringeSubType")))
-					.add(Restrictions.ne("deleted", 1))
-					.addOrder(Order.asc("fringeType"))
-					.addOrder(Order.asc("fringeSubType")).list();
-			Iterator<Object[]> it = fringeTypeList.iterator();
-			while (it.hasNext()) {
-				Object[] fringeTypeObj = (Object[]) it.next();
-				fringeTypeArray.add(fringeTypeObj);
-			}
-		} catch (Exception e) {
-			e.printStackTrace();
-		}
-		return fringeTypeArray;*/
 	}
 
 	public void setEntityManager(EntityManager entityManager) {
