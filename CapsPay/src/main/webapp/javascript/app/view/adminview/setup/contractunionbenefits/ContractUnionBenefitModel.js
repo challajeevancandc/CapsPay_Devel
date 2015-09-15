@@ -32,6 +32,19 @@ Ext.define('CapsPay.view.adminview.setup.contractunionbenefits.ContractUnionBene
 					rootProperty : ''
 				}
 			}
+		},
+		// for BenefitGroupCombo List
+		benefitGroupComboList : {
+			model : 'CapsPay.model.setup.BenefitGroup',
+			autoLoad : true,
+			proxy : {
+				type : 'ajax',
+				url : 'benefitGroupController/getBenefitGroupComboList',
+				reader : {
+					type : 'json',
+					rootProperty : ''
+				}
+			}
 		}
 
 	}

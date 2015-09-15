@@ -6,18 +6,16 @@ public class BenefitGroupComboDto implements Serializable {
 
 	private static final long serialVersionUID = 3516873014734084633L;
 
-	private Long benefitGroupid;
+	private Long benefitGroupId;
 	private String benefitGroup;
 	private String description;
 
-	
-
-	public Long getBenefitGroupid() {
-		return benefitGroupid;
+	public Long getBenefitGroupId() {
+		return benefitGroupId;
 	}
 
-	public void setBenefitGroupid(Long benefitGroupid) {
-		this.benefitGroupid = benefitGroupid;
+	public void setBenefitGroupId(Long benefitGroupId) {
+		this.benefitGroupId = benefitGroupId;
 	}
 
 	public String getBenefitGroup() {
