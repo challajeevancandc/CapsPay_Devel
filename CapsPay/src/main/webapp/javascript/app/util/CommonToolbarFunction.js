@@ -247,6 +247,7 @@ Ext.define('CapsPay.util.CommonToolbarFunction', {
 				try {
 					var record = Ext.decode(response.responseText);
 					if (record != undefined) {
+						//me.showPageSpecificMessageBasedUponUpdateCount(record);
 						if(currentGrid.modelName != undefined){
 							var modelObj = Ext.create(currentGrid.modelName);
 							// copy all record data to model object
@@ -299,6 +300,15 @@ Ext.define('CapsPay.util.CommonToolbarFunction', {
 		this.disableButtonsOnListReload(currentForm);
 		//Hide the progress bar upon success of operation
 		Ext.MessageBox.hide();
+	},
+	
+	showPageSpecificMessageBasedUponUpdateCount : function(record){
+		if(record.updateCount != undefined){
+			if(record.updateCount == -1){
+				Helper.showMessage('Error', record.message, null, Ext.MessageBox.ERROR);
+				return ;
+			}
+		}
 	},
 
 	showProgressWindow : function(msg, progressText) {
