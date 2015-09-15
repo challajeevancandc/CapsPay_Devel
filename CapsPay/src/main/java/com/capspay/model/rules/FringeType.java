@@ -38,7 +38,7 @@ public class FringeType implements Serializable {
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
 	@Column(name = "idfr_fringe_type")
-	private Long id;
+	private Long fringeTypeId;
 
 	@Column(name = "fringe_type")
 	private String fringeType;
@@ -103,12 +103,17 @@ public class FringeType implements Serializable {
 	@Column(name = "update_user")
 	private Long updateUser;
 
-	public Long getId() {
-		return id;
+	public Long getFringeTypeId() {
+		return fringeTypeId;
 	}
 
-	public void setId(Long id) {
-		this.id = id;
+	public void setFringeTypeId(Long fringeTypeId) {
+		if(fringeTypeId == null){
+	    this.fringeTypeId = 0L;
+		}
+		else{
+		this.fringeTypeId = fringeTypeId;
+		}
 	}
 
 	public String getFringeType() {
@@ -220,6 +225,9 @@ public class FringeType implements Serializable {
 	}
 
 	public void setTk2Val(String tk2Val) {
+		if(this.tk2Val==null){
+			this.tk2Val="";
+		}
 		this.tk2Val = tk2Val;
 	}
 
@@ -263,12 +271,8 @@ public class FringeType implements Serializable {
 		return updateCount;
 	}
 
-	public void setUpdateCount(Integer updateCount) {
-		if (updateCount == null) {
-			this.updateCount = 0;
-		} else {
-			this.updateCount = updateCount + 1;
-		}
+	public void setUpdateCount(Integer updateCount) {	
+			this.updateCount = updateCount;	
 	}
 
 	public Date getUpdateDatetime() {

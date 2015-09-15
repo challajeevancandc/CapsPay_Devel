@@ -7,7 +7,7 @@ public class FringeTypeDto implements Serializable {
 
 	private static final long serialVersionUID = 811072856956505716L;
 
-	private Long id;
+	private Long fringeTypeId;
 	private String fringeType;
 	private String fringeSubType;
 	private String description;
@@ -32,12 +32,13 @@ public class FringeTypeDto implements Serializable {
 	private String fringeTypes;
 	private Boolean success = false;
 
-	public Long getId() {
-		return id;
+
+	public Long getFringeTypeId() {
+		return fringeTypeId;
 	}
 
-	public void setId(Long id) {
-		this.id = id;
+	public void setFringeTypeId(Long fringeTypeId) {
+		this.fringeTypeId = fringeTypeId;
 	}
 
 	public String getFringeType() {

@@ -57,18 +57,30 @@ public class FringeTypeServiceImpl implements FringeTypeService {
 
 	@Override
 	public FringeTypeDto saveOrUpdateFringeType(FringeTypeDto fringeTypeDto) {
-		fringeTypeDto.setUpdateUser(8264L);
-		fringeTypeDto.setTk1Val("");
-		fringeTypeDto.setTk2Val("");
-		fringeTypeDto.setTk3Val("");
-		fringeTypeDto.setTk4Val("");
-		fringeTypeDto.setTk5Val("");
+		
+		
 		FringeType fringeType = new FringeType();
 		BeanUtils.copyProperties(fringeTypeDto, fringeType);
+		if (fringeType.getFringeTypeId() <= 0) {
+			fringeType.setFringeTypeId(null);
+		}
+		if (fringeType.getUpdateCount() == null) {
+			fringeType.setUpdateCount(0);
+		} else {
+			fringeType.setUpdateCount(fringeType.getUpdateCount() + 1);
+		}
+		fringeType.setTk1Val("");
+		fringeType.setTk2Val("");
+		fringeType.setTk3Val("");
+		fringeType.setTk4Val("");
+		fringeType.setTk5Val("");
 		fringeType = this.fringeTypeDao.saveOrUpdateFringeType(fringeType);
+		
 		logger.info("FringeTypeServiceImpl -> saveOrUpdateFringeType");
 		BeanUtils.copyProperties(fringeType, fringeTypeDto);
+		
 		return fringeTypeDto;
+		
 	}
 
 	/**
@@ -84,7 +96,7 @@ public class FringeTypeServiceImpl implements FringeTypeService {
 		List<FringeTypeComboDto> fringeTypeComboDtoList = new ArrayList<FringeTypeComboDto>();
 		for (FringeType fringeType : fringeTypeArray) {
 			FringeTypeComboDto fringeTypeComboDto = new FringeTypeComboDto();
-			fringeTypeComboDto.setId(fringeType.getId());
+			fringeTypeComboDto.setId(fringeType.getFringeTypeId());
 			fringeTypeComboDto.setFringeType(fringeType.getFringeType());
 			fringeTypeComboDto.setFringeSubType(fringeType.getFringeSubType());
 			fringeTypeComboDtoList.add(fringeTypeComboDto);
