@@ -3,7 +3,7 @@ package com.capspay.dto.rules;
 import java.io.Serializable;
 import java.util.Date;
 
-public class OTLongDayRuleDto implements Serializable {
+public class OtLongDayRuleDto implements Serializable {
 
 	private static final long serialVersionUID = 8711618636155717382L;
 

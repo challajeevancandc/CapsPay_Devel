@@ -1,6 +1,7 @@
 package com.capspay.dto.system;
 
 import java.io.Serializable;
+import java.math.BigDecimal;
 import java.util.Date;
 
 public class LookupDto implements Serializable {
@@ -9,7 +10,7 @@ public class LookupDto implements Serializable {
 	private Long lookupId;
 	private String lookupName;
 	private String value;
-	private Double valueNumber;
+	private BigDecimal valueNumber;
 	private String description;
 	private Integer deleted;
 	private Integer updateCount;
@@ -40,11 +41,11 @@ public class LookupDto implements Serializable {
 		this.value = value;
 	}
 
-	public Double getValueNumber() {
+	public BigDecimal getValueNumber() {
 		return valueNumber;
 	}
 
-	public void setValueNumber(final Double valueNumber) {
+	public void setValueNumber(final BigDecimal valueNumber) {
 		this.valueNumber = valueNumber;
 	}
 

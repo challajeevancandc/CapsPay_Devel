@@ -2,7 +2,7 @@ package com.capspay.dto.combo;
 
 import java.io.Serializable;
 
-public class OTRulesComboDto implements Serializable {
+public class OtRuleComboDto implements Serializable {
 
 	private static final long serialVersionUID = -2113690103671207864L;
 

@@ -19,24 +19,24 @@ import javax.persistence.Table;
  * 
  */
 @NamedQueries({
-  	@NamedQuery(name="OTLongDayRule.getOTLongDayRuleComboListByRules" , 
-  	                      query="SELECT ot FROM OTLongDayRule ot WHERE ot.deleted = 0 ORDER BY longDayName, description ")	                      
+  	@NamedQuery(name="OtLongDayRule.getOtLongDayRuleComboListByRules" , 
+  	                      query="SELECT ot FROM OtLongDayRule ot WHERE ot.deleted = 0 ORDER BY longDayName, description ")	                      
 })
 
 
 @Entity
 @Table(name = "hg_rule_long_day")
-public class OTLongDayRule implements Serializable {
+public class OtLongDayRule implements Serializable {
 
 	private static final long serialVersionUID = 4224142993718574179L;
 
-	public static final String GET_OT_LONG_DAY_RULE_COMBO_LIST_BY_RULES = "OTLongDayRule.getOTLongDayRuleComboListByRules";
+	public static final String GET_OT_LONG_DAY_RULE_COMBO_LIST_BY_RULES = "OtLongDayRule.getOtLongDayRuleComboListByRules";
 	
 	
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
 	@Column(name = "idrule_long_day")
-	private Long id;
+	private Long otLongDayRuleId;
 
 	@Column(name = "long_day_name")
 	private String longDayName;
@@ -74,12 +74,12 @@ public class OTLongDayRule implements Serializable {
 	@Column(name = "update_user")
 	private Long updateUser;
 
-	public Long getId() {
-		return id;
+	public Long getOtLongDayRuleId() {
+		return otLongDayRuleId;
 	}
 
-	public void setId(Long id) {
-		this.id = id;
+	public void setOtLongDayRuleId(Long otLongDayRuleId) {
+		this.otLongDayRuleId = otLongDayRuleId;
 	}
 
 	public String getLongDayName() {
@@ -151,11 +151,7 @@ public class OTLongDayRule implements Serializable {
 	}
 
 	public void setDeleted(Integer deleted) {
-		if (deleted == null) {
-			this.deleted = 0;
-		} else {
-			this.deleted = deleted;
-		}
+		this.deleted = deleted;
 	}
 
 	public Integer getUpdateCount() {
@@ -163,11 +159,7 @@ public class OTLongDayRule implements Serializable {
 	}
 
 	public void setUpdateCount(Integer updateCount) {
-		if (updateCount == null) {
-			this.updateCount = 0;
-		} else {
-			this.updateCount = updateCount + 1;
-		}
+		this.updateCount = updateCount;
 	}
 
 	public Date getUpdateDatetime() {
@@ -175,12 +167,7 @@ public class OTLongDayRule implements Serializable {
 	}
 
 	public void setUpdateDatetime(Date updateDatetime) {
-		Date today = new Date();
-		if (updateDatetime == null) {
-			this.updateDatetime = today;
-		} else {
-			this.updateDatetime = updateDatetime;
-		}
+		this.updateDatetime = updateDatetime;
 	}
 
 	public Long getUpdateUser() {

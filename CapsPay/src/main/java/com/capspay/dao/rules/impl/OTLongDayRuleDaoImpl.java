@@ -11,7 +11,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Repository;
 
 import com.capspay.dao.rules.OTLongDayRuleDao;
-import com.capspay.model.rules.OTLongDayRule;
+import com.capspay.model.rules.OtLongDayRule;
 
 /**
  * DB layer for hg_rule_long_day(OTLongDayRule) table
@@ -33,11 +33,11 @@ public class OTLongDayRuleDaoImpl implements OTLongDayRuleDao {
 
 	@Override
 	@SuppressWarnings("unchecked")
-	public List<OTLongDayRule> getOTLongDayRuleComboList() {
-		List<OTLongDayRule> otLongDayRuleComboList = new ArrayList<OTLongDayRule>();
+	public List<OtLongDayRule> getOTLongDayRuleComboList() {
+		List<OtLongDayRule> otLongDayRuleComboList = new ArrayList<OtLongDayRule>();
 		logger.info("OTLongDayRuleDaoImpl -> getOTLongDayRuleComboList");
 		try {
-			return (List<OTLongDayRule>) entityManager.createNamedQuery(OTLongDayRule.GET_OT_LONG_DAY_RULE_COMBO_LIST_BY_RULES).getResultList();
+			return (List<OtLongDayRule>) entityManager.createNamedQuery(OtLongDayRule.GET_OT_LONG_DAY_RULE_COMBO_LIST_BY_RULES).getResultList();
 		} catch (Exception e) {
 			e.printStackTrace();
 		}

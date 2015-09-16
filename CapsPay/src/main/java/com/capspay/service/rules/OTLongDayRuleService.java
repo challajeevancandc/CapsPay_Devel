@@ -2,10 +2,10 @@ package com.capspay.service.rules;
 
 import java.util.List;
 
-import com.capspay.dto.combo.OTLongDayRuleComboDto;
+import com.capspay.dto.combo.OtLongDayRuleComboDto;
 
 
 public interface OTLongDayRuleService {
 
-	List<OTLongDayRuleComboDto> getOTLongDayRuleComboList();
+	List<OtLongDayRuleComboDto> getOTLongDayRuleComboList();
 }

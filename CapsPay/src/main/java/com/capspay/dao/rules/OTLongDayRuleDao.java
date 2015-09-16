@@ -2,9 +2,9 @@ package com.capspay.dao.rules;
 
 import java.util.List;
 
-import com.capspay.model.rules.OTLongDayRule;
+import com.capspay.model.rules.OtLongDayRule;
 
 public interface OTLongDayRuleDao {
 
-	List<OTLongDayRule> getOTLongDayRuleComboList();
+	List<OtLongDayRule> getOTLongDayRuleComboList();
 }
