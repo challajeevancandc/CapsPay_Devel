@@ -11,6 +11,7 @@ import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.capspay.dto.combo.OtRuleComboDto;
+import com.capspay.dto.rules.OtRuleDto;
 import com.capspay.service.rules.OtRuleService;
 
 /**
@@ -24,7 +25,7 @@ public class OtRulesController {
 	private static final Logger logger = LoggerFactory.getLogger(OtRulesController.class);
 
 	@Autowired
-	private OtRuleService otRulesService;
+	private OtRuleService otRuleService;
 
 	
 	/**
@@ -39,12 +40,19 @@ public class OtRulesController {
 	public @ResponseBody
 	List<OtRuleComboDto> getOTRulesComboList() {
 		logger.info("OTRulesController -> getOTRulesComboList");
-		List<OtRuleComboDto> otRulesComboDtos = this.otRulesService.getOtRuleComboList();
+		List<OtRuleComboDto> otRulesComboDtos = this.otRuleService.getOtRuleComboList();
 		return otRulesComboDtos;
 	}
-
-	public void setOtRulesService(OtRuleService otRulesService) {
-		this.otRulesService = otRulesService;
-	}
 	
+	@RequestMapping(value = "/otRulesController/getOTRuleList", method = RequestMethod.GET)
+	public @ResponseBody
+	List<OtRuleDto> getOTRuleList() {
+		logger.info("OTRulesController -> getOTRuleList");
+		List<OtRuleDto> otRuleDtos = this.otRuleService.getOtRuleList();
+		return otRuleDtos;
+	}
+
+	public void setOtRuleService(OtRuleService otRuleService) {
+		this.otRuleService = otRuleService;
+	}
 }

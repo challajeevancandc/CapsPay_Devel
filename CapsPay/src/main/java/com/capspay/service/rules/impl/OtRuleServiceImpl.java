@@ -7,11 +7,13 @@ import javax.transaction.Transactional;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import com.capspay.dao.rules.OtRuleDao;
 import com.capspay.dto.combo.OtRuleComboDto;
+import com.capspay.dto.rules.OtRuleDto;
 import com.capspay.model.rules.OtRule;
 import com.capspay.service.rules.OtRuleService;
 
@@ -25,34 +27,47 @@ import com.capspay.service.rules.OtRuleService;
 @Service(value = "otRuleService")
 @Transactional
 public class OtRuleServiceImpl implements OtRuleService {
-	private static final Logger logger = LoggerFactory
-			.getLogger(OtRuleServiceImpl.class);
+	private static final Logger logger = LoggerFactory.getLogger(OtRuleServiceImpl.class);
 
 	@Autowired
-	OtRuleDao otRulesDao;
+	OtRuleDao otRuleDao;
 
 	/**
 	 * To get the OTRules list for OTRules Assignment combo in Rules - OTRules
 	 */
-
 	@Override
 	public List<OtRuleComboDto> getOtRuleComboList() {
-		logger.info("OTRulesServiceImpl -> getOTRulesComboList");
-		List<OtRule> otRulesArray = this.otRulesDao.getOTRulesComboList();
+		logger.info("OTRuleServiceImpl -> getOTRulesComboList");
+		List<OtRule> otRuleList = this.otRuleDao.getOTRuleList();
 		List<OtRuleComboDto> otRulesComboDtoList = new ArrayList<OtRuleComboDto>();
-		for (OtRule otRules : otRulesArray) {
-			OtRuleComboDto otRulesComboDto = new OtRuleComboDto();
-			otRulesComboDto.setId(otRules.getOtRuleId());
-			otRulesComboDto.setRuleName(otRules.getRuleName());
-			otRulesComboDto.setDescription(otRules.getDescription());
-			otRulesComboDtoList.add(otRulesComboDto);
+		for (OtRule otRule : otRuleList) {
+			OtRuleComboDto otRuleComboDto = new OtRuleComboDto();
+			otRuleComboDto.setRuleId(otRule.getOtRuleId());
+			otRuleComboDto.setRuleName(otRule.getRuleName());
+			otRuleComboDto.setDescription(otRule.getDescription());
+			otRulesComboDtoList.add(otRuleComboDto);
 		}
 		return otRulesComboDtoList;
 
 	}
-
-	public void setOtRulesDao(OtRuleDao otRulesDao) {
-		this.otRulesDao = otRulesDao;
+	
+	/**
+	 * To get the OTRules list for Over time rules
+	 */
+	@Override
+	public List<OtRuleDto> getOtRuleList() {
+		logger.info("OTRuleServiceImpl -> getOtRuleList");
+		List<OtRule> otRuleList = this.otRuleDao.getOTRuleList();
+		List<OtRuleDto> otRuleDtoList = new ArrayList<OtRuleDto>();
+		for (OtRule otRule : otRuleList) {
+			OtRuleDto otRuleDto = new OtRuleDto();
+			BeanUtils.copyProperties(otRule, otRuleDto);
+			otRuleDtoList.add(otRuleDto);
+		}
+		return otRuleDtoList;
 	}
 
+	public void setOtRuleDao(OtRuleDao otRuleDao) {
+		this.otRuleDao = otRuleDao;
+	}
 }

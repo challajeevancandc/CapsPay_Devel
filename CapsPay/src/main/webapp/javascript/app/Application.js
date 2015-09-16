@@ -77,7 +77,7 @@ Ext.define('CapsPay.Application', {
               'CapsPay.view.mainview.batch.batchgrosscostcodes.BatchGrossCostCode',
               'CapsPay.view.mainview.batch.batchotherpaycostcodes.BatchOtherPayCostCode',
               /*OT rules view*/
-              'CapsPay.view.adminview.rules.otrules.OTRules',
+              'CapsPay.view.adminview.rules.otrules.OtRule',
               'CapsPay.view.adminview.rules.otlongdayrule.OTLongDayRule',
               'CapsPay.view.adminview.rules.otruleassignment.OTRuleAssignment',
               /* MP rules view*/
