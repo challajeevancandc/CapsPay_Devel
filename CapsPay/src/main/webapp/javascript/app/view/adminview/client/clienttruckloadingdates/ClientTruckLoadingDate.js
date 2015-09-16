@@ -94,7 +94,7 @@ Ext.define('CapsPay.view.adminview.client.clienttruckloadingdates.ClientTruckLoa
 		split : true
 	}, {
 		xtype : 'client-clienttruckloadingdateForm',
-		url : '',
+		url : 'clientTruckLoadingDateController/saveOrUpdateClientTruckLoadingDate',
 		region : 'south',
 		flex : 1,
 		maxHeight : 120,

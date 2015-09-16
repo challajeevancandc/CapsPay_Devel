@@ -14,7 +14,7 @@ Ext.define('CapsPay.view.adminview.client.clienttruckloadingdates.ClientTruckLoa
 			autoLoad : false,
 			proxy : {
 				type : 'ajax',
-				url : 'clientTruckLoadingDateController/getTruckLoadingDateList',
+				url : 'clientTruckLoadingDateController/getClientTruckLoadingDateList',
 				reader : {
 					type : 'json',
 					rootProperty : ''
@@ -23,7 +23,7 @@ Ext.define('CapsPay.view.adminview.client.clienttruckloadingdates.ClientTruckLoa
 		},
 		yearList : {
 			model : 'CapsPay.model.client.ClientTruckLoadingDate',
-			autoLoad : true,
+			autoLoad : false,
 			autoDestroy : true,
 			proxy : {
 				type : 'ajax',
