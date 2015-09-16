@@ -136,7 +136,7 @@ Ext.define('CapsPay.view.adminview.client.clientotpremiummultipliers.ClientOtPre
 								split : true
 							}, {
 								xtype : 'client-clientotpremiummultiplierForm',
-								url : '',
+								url : 'clientOTPremiumMultiplierController/saveOrUpdateClientOTPremiumMultiplier',
 								region : 'south',
 								flex : 2,
 								maxHeight : 210,
