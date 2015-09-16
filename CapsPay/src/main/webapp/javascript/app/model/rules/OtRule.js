@@ -1,0 +1,31 @@
+Ext.define('CapsPay.model.rules.OtRule', {
+	extend : 'Ext.data.Model',
+	idProperty : 'otRuleId',
+	fields : [ {
+			name : 'id',
+			type : 'otRuleId'
+		}, {
+			name : 'ruleName',
+			type : 'string'
+		}, {
+			name : 'description',
+			type : 'string'
+		}, {
+			name : 'isStandardRule',
+			type : 'int'
+		}, {
+			name : 'isActive',
+			type : 'int'
+		}, {
+			name : 'deleted',
+			type : 'int'
+		}, {
+			name : 'updateCount',
+			type : 'int'
+		}, {
+			name : 'updateUser',
+			type : 'int'
+		} 
+	],
+	hasMany: 'CapsPay.model.rules.OtRuleHeader'
+});

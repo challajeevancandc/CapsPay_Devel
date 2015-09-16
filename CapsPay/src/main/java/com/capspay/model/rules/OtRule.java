@@ -23,8 +23,6 @@ import javax.persistence.Table;
  * 
  */
 @NamedQueries({
-  	@NamedQuery(name="OtRule.getOTRulesComboListByRules" , 
-  	                      query="SELECT ot FROM OtRule ot WHERE ot.deleted = 0 ORDER BY ruleName "),	
   	@NamedQuery(name="OtRule.getOtRuleList" , 
       query="SELECT ot FROM OtRule ot WHERE ot.deleted = 0 ORDER BY ruleName ")
 })
@@ -35,8 +33,6 @@ import javax.persistence.Table;
 public class OtRule implements Serializable {
 
 	private static final long serialVersionUID = -9160397323391209881L;
-	
-	public static final String GET_OT_RULE_COMBO_LIST_BY_RULES = "OtRule.getOtRuleComboListByRules";
 	
 	public static final String GET_OT_RULE_LIST = "OtRule.getOtRuleList";
 

@@ -26,23 +26,18 @@ public class OtRuleDaoImpl implements OtRuleDao {
 	@PersistenceContext
 	private EntityManager entityManager;
 
-	/**
-	 * Get OT Rules list for combo
-	 */
-
 	@Override
-	@SuppressWarnings("unchecked")
-	public List<OtRule> getOTRulesComboList() {
+	public List<OtRule> getOTRuleList() {
 		List<OtRule> otRulesComboList = new ArrayList<OtRule>();
 		logger.info("OTRulesDaoImpl -> getOTRulesComboList");
 		try {
-			return (List<OtRule>) entityManager.createNamedQuery(OtRule.GET_OT_RULE_COMBO_LIST_BY_RULES).getResultList();
+			return (List<OtRule>) entityManager.createNamedQuery(OtRule.GET_OT_RULE_LIST).getResultList();
 		} catch (Exception e) {
 			e.printStackTrace();
 		}
 		return otRulesComboList;
 	}
-
+	
 	public void setEntityManager(EntityManager entityManager) {
 		this.entityManager = entityManager;
 	}
