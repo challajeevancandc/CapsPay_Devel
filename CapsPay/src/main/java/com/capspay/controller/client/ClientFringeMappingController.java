@@ -31,7 +31,7 @@ public class ClientFringeMappingController {
 
 	@RequestMapping(value = "/clientFringeMappingController/getClientFringeMappingList", method = RequestMethod.GET)
 	public @ResponseBody
-	List<Object> getClientFringeMappingList(@RequestParam Long clientId) {
+	List<Object> getClientFringeMappingList(@RequestParam Long clientId, @RequestParam Long fringeRuleId) {
 		try {
 			logger.info("ClientFringeMappingController -> getClientFringeMappingList");
 
