@@ -37,34 +37,25 @@ Ext.define('CapsPay.view.adminview.client.clientbillingcontact.ClientBillingCont
 						columns : [ {
 							xtype : 'rownumberer'
 						}, {
-							text : 'Id Client Billing Contact',
+							text : 'Client Billing Contact Id',
 							minWidth : 120,
 							hidden : true,
-							dataIndex : 'id'
+							dataIndex : 'clientBillingContactId'
 						}, {
-							text : 'Type',
-							minWidth : 100,
-							dataIndex : 'type'
-						}, {
-							text : 'IdClient',
+							text : 'Client Id',
 							minWidth : 100,
 							hidden : true,
-							dataIndex : 'idClient'
+							dataIndex : 'clientId'
+						}, {
+							text : 'Contact Dear',
+							minWidth : 300,
+							hidden : true,
+							dataIndex : 'contactDear'
 						}, {
 							text : 'Client Name',
 							minWidth : 300,
 							hidden : true,
 							dataIndex : 'clientName'
-						}, {
-							text : 'AM Customer Num',
-							minWidth : 200,
-							hidden : true,
-							dataIndex : 'amCustomerNum'
-						}, {
-							text : 'Contact Dear',
-							minWidth : 200,
-							hidden : true,
-							dataIndex : 'contactDear'
 						}, {
 							text : 'Contact First',
 							minWidth : 200,
@@ -88,6 +79,11 @@ Ext.define('CapsPay.view.adminview.client.clientbillingcontact.ClientBillingCont
 							minWidth : 150,
 							hidden : true,
 							dataIndex : 'address2'
+						}, {
+							text : 'AM Customer Num',
+							minWidth : 200,
+							hidden : true,
+							dataIndex : 'productionCompany'
 						}, {
 							text : 'Addr Type',
 							minWidth : 150,

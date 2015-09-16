@@ -15,7 +15,7 @@ Ext.define('CapsPay.view.adminview.setup.costgroup.CostGroupController', {
 	
 	initViewModel:function(viewModel){
 		var store=viewModel.getStore('setupCostGroupList');
-		var eorCmb=Ext.ComponentQuery.query('#cmbHeaderEorListId')[0];
+		var eorCmb=Ext.ComponentQuery.query('#headerEorComboItemId')[0];
 		if(eorCmb){
 			store.getProxy().setExtraParams({'eorId':eorCmb.getValue()});
 			store.load();
@@ -26,7 +26,7 @@ Ext.define('CapsPay.view.adminview.setup.costgroup.CostGroupController', {
 	//overriding save functionality
 	onSaveBtnClick : function(btn) {
 		this.currentForm = this.lookupReference(this.getView().formReference);
-		var eorCmb = Ext.ComponentQuery.query('#cmbHeaderEorListId')[0];
+		var eorCmb = Ext.ComponentQuery.query('#headerEorComboItemId')[0];
 		var formFieldValues = this.currentForm.getValues();
 		formFieldValues.eorId = eorCmb.getValue();
 		//Mixin - function to save the form

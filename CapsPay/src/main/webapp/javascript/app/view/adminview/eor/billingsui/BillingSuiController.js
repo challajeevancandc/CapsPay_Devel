@@ -15,7 +15,7 @@ Ext.define('CapsPay.view.adminview.eor.billingsui.BillingSuiController', {
 	
 	// For year combo store
 	onYearViewRender : function() {
-		var eorCmb = Ext.ComponentQuery.query('#cmbHeaderEorListId')[0];
+		var eorCmb = Ext.ComponentQuery.query('#headerEorComboItemId')[0];
 		var store = this.getStore('yearList');
 		// load cost group combo based on eor selection header combo
 		Helper.getStoreRecordsBasedUponId(store, eorCmb);
@@ -24,7 +24,7 @@ Ext.define('CapsPay.view.adminview.eor.billingsui.BillingSuiController', {
 	onYearSelect : function(cmb, rec, eOpts) {
 		// reload eor sui list based upon year
 		var store = this.getStore('billingSuiList');
-		var eorCmb = Ext.ComponentQuery.query('#cmbHeaderEorListId')[0];
+		var eorCmb = Ext.ComponentQuery.query('#headerEorComboItemId')[0];
 		if (eorCmb) {
 			store.getProxy().setExtraParams({
 				'eorId' : eorCmb.getValue(),
@@ -46,7 +46,7 @@ Ext.define('CapsPay.view.adminview.eor.billingsui.BillingSuiController', {
 	//overriding save functionality
 	onSaveBtnClick : function(btn) {
 		this.currentForm = this.lookupReference(this.getView().formReference);
-		var eorCmb = Ext.ComponentQuery.query('#cmbHeaderEorListId')[0];
+		var eorCmb = Ext.ComponentQuery.query('#headerEorComboItemId')[0];
 		var formFieldValues = this.currentForm.getValues();
 		formFieldValues.year = this.lookupReference('gridBillingSuiYearCmb').getValue();
 		formFieldValues.eorId = eorCmb.getValue();

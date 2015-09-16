@@ -119,8 +119,8 @@ Ext.define('CapsPay.view.header.Header',{
 														valueField : 'eorId',
 														displayField : 'corpCode',
 														queryMode : 'local',
-														itemId : 'cmbHeaderEorListId',
-														reference : 'cmbHeaderEorList',
+														itemId : 'headerEorComboItemId',
+														reference : 'headerEorCombo',
 														bind : {
 															store : '{eorList}'
 														},
@@ -140,7 +140,7 @@ Ext.define('CapsPay.view.header.Header',{
 														displayField : 'clientName',
 														queryMode : 'local',
 														forceSelection : true,
-														itemId : 'cmbHeaderClientListId',
+														itemId : 'headerClientComboItemId',
 														reference : 'cmbHeaderClientList',
 														bind : {
 															store : '{clientComboList}'
@@ -160,8 +160,8 @@ Ext.define('CapsPay.view.header.Header',{
 														flex : 1.5,
 														displayField : 'name',
 														queryMode : 'local',
-														itemId : 'cmbHeaderProjectListId',
-														reference : 'cmbHeaderProjectList',
+														itemId : 'HeaderProjectComboItemId',
+														reference : 'cmbheaderProjectCombo',
 														bind : {
 															store : '{projectList}'
 														},
@@ -182,8 +182,8 @@ Ext.define('CapsPay.view.header.Header',{
 														flex : 1,
 														value : 'All Batches',
 														queryMode : 'local',
-														itemId : 'cmbHeaderBatchTypeListId',
-														reference : 'cmbHeaderBatchType',
+														itemId : 'HeaderBatchTypeItemId',
+														reference : 'headerBatchType',
 														bind : {
 															store : '{batchTypeComboList}'
 														},
@@ -213,8 +213,8 @@ Ext.define('CapsPay.view.header.Header',{
 														maxWidth : 250,
 														displayField : 'value',
 														queryMode : 'local',
-														itemId : 'cmbHeaderBatchListId',
-														reference : 'cmbHeaderBatchList',
+														itemId : 'headerBatchComboItemId',
+														reference : 'headerBatchCombo',
 														bind : {
 															store : '{batchList}'
 														},

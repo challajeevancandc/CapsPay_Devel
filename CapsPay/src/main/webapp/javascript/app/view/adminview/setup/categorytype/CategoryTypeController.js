@@ -14,7 +14,7 @@ Ext.define('CapsPay.view.adminview.setup.categorytype.CategoryTypeController', {
 	mixins : [ 'CapsPay.util.CommonToolbarFunction' ],
 	initViewModel : function(viewModel) {
 		var store = viewModel.getStore('setupCategoryTypeList');
-		var eorCmb = Ext.ComponentQuery.query('#cmbHeaderEorListId')[0];
+		var eorCmb = Ext.ComponentQuery.query('#headerEorComboItemId')[0];
 		if (eorCmb) {
 			store.getProxy().setExtraParams({
 				'eorId' : eorCmb.getValue()
@@ -28,7 +28,7 @@ Ext.define('CapsPay.view.adminview.setup.categorytype.CategoryTypeController', {
 	onSaveBtnClick : function(btn) {
 		this.currentForm = this.lookupReference('categoryTypeForm');
 		this.currentGrid = this.lookupReference('categoryTypeGrid');
-		var eorCmb = Ext.ComponentQuery.query('#cmbHeaderEorListId')[0];
+		var eorCmb = Ext.ComponentQuery.query('#headerEorComboItemId')[0];
 		var formFieldValues = this.currentForm.getValues();
 		formFieldValues.eorId = eorCmb.getValue();
 		// Mixin - function to save the form

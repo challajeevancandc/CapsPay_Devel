@@ -28,9 +28,9 @@ Ext.define('CapsPay.view.adminview.client.clientbillingcontact.ClientBillingCont
 			/* hidden field is used to save the form */
 			{
 				xtype : 'customtextfield',
-				fieldLabel : 'Id Client Billing Contact',
+				fieldLabel : 'Client Billing Contact Id',
 				hidden : true,
-				name : 'id'
+				name : 'clientBillingContactId'
 			}, {
 				xtype : 'customtextfield',
 				fieldLabel : 'UpdateCount',
@@ -71,10 +71,10 @@ Ext.define('CapsPay.view.adminview.client.clientbillingcontact.ClientBillingCont
 				allowBlank : false,
 				forceSelection : true,
 				valueField : 'id',
-				displayField : 'type',
+				displayField : 'addressType',
 				queryMode : 'local',
 				value:'Main',
-				name : 'type'
+				name : 'addressType'
 			}, {
 				xtype : 'customtextfield',
 				fieldLabel : 'Address 1',
@@ -152,7 +152,7 @@ Ext.define('CapsPay.view.adminview.client.clientbillingcontact.ClientBillingCont
 					displayField : 'name',
 					value : Helper.getDefaultCountry(),
 					queryMode : 'local',
-					name : 'iso'
+					name : 'country'
 				} ]
 			}, {
 				xtype : 'customtextfield',
@@ -183,7 +183,7 @@ Ext.define('CapsPay.view.adminview.client.clientbillingcontact.ClientBillingCont
 				xtype : 'textfield',
 				fieldLabel : 'Production Company',
 				maxWidth : 400,
-				name : '',
+				name : 'productionCompany',
 				maxLength : 90
 			}, {
 				xtype : 'container',

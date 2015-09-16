@@ -15,7 +15,7 @@ Ext.define('CapsPay.view.adminview.setup.overheadtype.OverHeadTypeController', {
 
 	initViewModel : function(viewModel) {
 		var store = viewModel.getStore('setupOverheadTypeList');
-		var eorCmb = Ext.ComponentQuery.query('#cmbHeaderEorListId')[0];
+		var eorCmb = Ext.ComponentQuery.query('#headerEorComboItemId')[0];
 		if (eorCmb) {
 			store.getProxy().setExtraParams({
 				'eorId' : eorCmb.getValue()
@@ -28,7 +28,7 @@ Ext.define('CapsPay.view.adminview.setup.overheadtype.OverHeadTypeController', {
 	onSaveBtnClick : function(btn) {
 		this.currentForm = this.lookupReference('overheadTypeForm');
 		this.currentGrid = this.lookupReference('overheadTypeGrid');
-		var eorCmb = Ext.ComponentQuery.query('#cmbHeaderEorListId')[0];
+		var eorCmb = Ext.ComponentQuery.query('#headerEorComboItemId')[0];
 		var formFieldValues = this.currentForm.getValues();
 		formFieldValues.eorId = eorCmb.getValue();
 		//Mixin - function to save the form
