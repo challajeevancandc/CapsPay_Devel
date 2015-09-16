@@ -6,13 +6,14 @@
 
 Ext.define('CapsPay.model.client.ClientOtPremiumMultiplier', {
 	extend : 'Ext.data.Model',
+	idProperty : 'clientOtPremiumMultiplierId',
 	fields : [
 			{
-				name : 'id',
+				name : 'clientOtPremiumMultiplierId',
 				type : 'int'
 			},
 			{
-				name : 'idClient',
+				name : 'clientId',
 				type : 'int'
 			},
 			{
@@ -20,15 +21,15 @@ Ext.define('CapsPay.model.client.ClientOtPremiumMultiplier', {
 				type : 'int'
 			},
 			{
-				name : 'htgMult',
+				name : 'htgMultiplier',
 				type : 'int'
 			},
 			{
-				name : 'otPremiumMult',
+				name : 'otPremiumMultiplier',
 				type : 'int'
 			},
 			{
-				name : 'otPremiumMultDecimal',
+				name : 'otPremiumMultiplierDecimal',
 				type : 'float'
 			},
 			{
@@ -39,9 +40,7 @@ Ext.define('CapsPay.model.client.ClientOtPremiumMultiplier', {
 				name : 'updateDatetime',
 				type : 'date',
 				convert : function(v, record) {
-					return Ext.util.Format.date(new Date(
-							record.data.updateDatetime), Helper
-							.getDefaultDateTimeFormat());
+					return Ext.util.Format.date(new Date(record.data.updateDatetime), Helper.getDefaultDateTimeFormat());
 				}
 			}, {
 				name : 'updateCount',

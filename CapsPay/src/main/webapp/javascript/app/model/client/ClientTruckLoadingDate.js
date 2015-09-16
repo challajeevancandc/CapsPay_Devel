@@ -6,13 +6,14 @@
 
 Ext.define('CapsPay.model.client.ClientTruckLoadingDate', {
 	extend : 'Ext.data.Model',
+	idProperty : 'clientVenueLoadDateId',
 	fields : [
 			{
-				name : 'id',
+				name : 'clientVenueLoadDateId',
 				type : 'int'
 			},
 			{
-				name : 'idClient',
+				name : 'clientId',
 				type : 'int'
 			},
 			{
@@ -27,9 +28,7 @@ Ext.define('CapsPay.model.client.ClientTruckLoadingDate', {
 				name : 'updateDatetime',
 				type : 'date',
 				convert : function(v, record) {
-					return Ext.util.Format.date(new Date(
-							record.data.updateDatetime), Helper
-							.getDefaultDateTimeFormat());
+					return Ext.util.Format.date(new Date(record.data.updateDatetime), Helper.getDefaultDateTimeFormat());
 				}
 			}, {
 				name : 'updateCount',
