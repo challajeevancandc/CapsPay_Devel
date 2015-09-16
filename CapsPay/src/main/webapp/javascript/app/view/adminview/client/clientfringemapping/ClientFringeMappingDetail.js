@@ -271,7 +271,7 @@ Ext.define('CapsPay.view.adminview.client.clientfringemapping.ClientFringeMappin
 								split : true
 							}, {
 								xtype : 'client-clientfringemappingform',
-								url : '',
+								url : 'clientFringeMappingController/saveOrUpdateClientFringeMapping',
 								region : 'south',
 								flex : 2,
 								maxHeight : 340,

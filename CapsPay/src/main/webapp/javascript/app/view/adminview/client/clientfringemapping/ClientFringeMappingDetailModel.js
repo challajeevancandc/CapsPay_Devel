@@ -15,7 +15,7 @@ Ext.define('CapsPay.view.adminview.client.clientfringemapping.ClientFringeMappin
 							autoLoad : false,
 							proxy : {
 								type : 'ajax',
-								url : '',
+								url : 'clientFringeMappingController/getClientFringeMappingList',
 								reader : {
 									type : 'json',
 									rootProperty : ''
