@@ -6,55 +6,64 @@
 
 Ext.define('CapsPay.model.client.AccruedFringes', {
 	extend : 'Ext.data.Model',
+	idProperty : 'accruedFringeId',
 	fields : [
 			{
-				name : 'id'
+				name : 'accruedFringeId',
+				type : 'int'
 			},
 			{
-				name : 'idProject'
+				name : 'projectId',
+				type : 'int'
 			},
 			{
-				name : 'idClient'
+				name : 'clientId',
+				type : 'int'
 			},
 			{
-				name : 'clientName'
+				name : 'clientName',
+				type : 'string'
 			},
 			{
-				name : 'projName'
+				name : 'projectName',
+				type : 'string'
 			},
 			{
-				name : 'fringeType'
+				name : 'fringeType',
+				type : 'int'
 			},
 			{
-				name : 'idBatch'
+				name : 'batchId',
+				type : 'int'
 			},
 			{
-				name : 'fringeAmount'
+				name : 'fringeAmount',
+				type : 'float'
 			},
 			{
-				name : 'deleted'
+				name : 'deleted',
+				type : 'int'
 			},
 			{
-				name : 'updateCount'
+				name : 'updateCount',
+				type : 'int'
 			},
 			{
-				name : 'updateUser'
+				name : 'updateUser',
+				type : 'int'
 			},
 			{
 				name : 'updateDatetime',
 				type : 'date',
 				convert : function(v, record) {
-					return Ext.util.Format.date(new Date(
-							record.data.updateDatetime), Helper
-							.getDefaultDateTimeFormat());
+					return Ext.util.Format.date(new Date(record.data.updateDatetime), Helper.getDefaultDateTimeFormat());
 				}
 			},
 			{
 				name : 'employeeName',
 				type : 'string',
 				convert : function(v, record) {
-					return record.get('firstName') + ', '
-							+ record.get('lastName')
+					return record.get('firstName') + ', '+ record.get('lastName')
 				}
 			}]
 

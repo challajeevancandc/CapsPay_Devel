@@ -6,56 +6,69 @@
 
 Ext.define('CapsPay.model.client.ClientEmployees', {
 	extend : 'Ext.data.Model',
+	idProperty : 'clientEmployeeId',
 	fields : [
 			{
-				name : 'id'
+				name : 'clientEmployeeId',
+				type : 'int'
 			},
 			{
-				name : 'idclient'
+				name : 'clientId',
+				type : 'int'
 			},
 			{
-				name : 'lastName'
+				name : 'lastName',
+				type : 'string'
 			},
 			{
-				name : 'firstName'
+				name : 'firstName',
+				type : 'string'
 			},
 			{
-				name : 'ssn'
+				name : 'ssn',
+				type : 'string'
 			},
 			{
-				name : 'wcompTypeCode'
+				name : 'wcompTypeCode',
+				type : 'string'
 			},
 			{
-				name : 'amEmployeeNum'
+				name : 'amEmployeeNum',
+				type : 'string'
 			},
 			{
-				name : 'email'
+				name : 'email',
+				type : 'string'
 			},
 			{
-				name : 'sutaState'
+				name : 'sutaState',
+				type : 'string'
 			},
 			{
-				name : 'isCorpInd'
+				name : 'isCorpInd',
+				type : 'int'
 			},
 			{
-				name : 'ideorEmployee'
+				name : 'eorEmployeeId',
+				type : 'int'
 			},
 			{
-				name : 'deleted'
+				name : 'deleted',
+				type : 'int'
 			},
 			{
-				name : 'updateCount'
+				name : 'updateCount',
+				type : 'int'
 			},
 			{
-				name : 'updateUser'
+				name : 'updateUser',
+				type : 'int'
 			},
 			{
 				name : 'updateDatetime',
 				type : 'date',
 				convert : function(v, record) {
-					return Ext.util.Format.date(new Date(
-							record.data.updateDatetime), Helper
-							.getDefaultDateTimeFormat());
+					return Ext.util.Format.date(new Date(record.data.updateDatetime), Helper.getDefaultDateTimeFormat());
 				}
 			}]
 
