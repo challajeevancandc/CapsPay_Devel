@@ -1,0 +1,137 @@
+package com.capspay.dto.rules;
+
+import java.io.Serializable;
+import java.util.Date;
+
+public class OtLongDayRuleDto implements Serializable {
+
+	private static final long serialVersionUID = 8711618636155717382L;
+
+	private Long id;
+	private String longDayName;
+	private String description;
+	private Double numberOfHours;
+	private Double penaltyStartHours;
+	private Integer elapsedHours;
+	private Integer includeTravel;
+	private Integer replaceHoursAfterPenalty;
+	private Integer isActive;
+	private Integer deleted = 0;
+	private Integer updateCount = 0;
+	private Date updateDatetime;
+	private Long updateUser;
+	private Boolean success = false;
+
+	public Long getId() {
+		return id;
+	}
+
+	public void setId(Long id) {
+		this.id = id;
+	}
+
+	public String getLongDayName() {
+		return longDayName;
+	}
+
+	public void setLongDayName(String longDayName) {
+		this.longDayName = longDayName;
+	}
+
+	public String getDescription() {
+		return description;
+	}
+
+	public void setDescription(String description) {
+		this.description = description;
+	}
+
+	public Double getNumberOfHours() {
+		return numberOfHours;
+	}
+
+	public void setNumberOfHours(Double numberOfHours) {
+		this.numberOfHours = numberOfHours;
+	}
+
+	public Double getPenaltyStartHours() {
+		return penaltyStartHours;
+	}
+
+	public void setPenaltyStartHours(Double penaltyStartHours) {
+		this.penaltyStartHours = penaltyStartHours;
+	}
+
+	public Integer getElapsedHours() {
+		return elapsedHours;
+	}
+
+	public void setElapsedHours(Integer elapsedHours) {
+		this.elapsedHours = elapsedHours;
+	}
+
+	public Integer getIncludeTravel() {
+		return includeTravel;
+	}
+
+	public void setIncludeTravel(Integer includeTravel) {
+		this.includeTravel = includeTravel;
+	}
+
+	public Integer getReplaceHoursAfterPenalty() {
+		return replaceHoursAfterPenalty;
+	}
+
+	public void setReplaceHoursAfterPenalty(Integer replaceHoursAfterPenalty) {
+		this.replaceHoursAfterPenalty = replaceHoursAfterPenalty;
+	}
+
+	public Integer getIsActive() {
+		return isActive;
+	}
+
+	public void setIsActive(Integer isActive) {
+		this.isActive = isActive;
+	}
+
+	public Integer getDeleted() {
+		return deleted;
+	}
+
+	public void setDeleted(Integer deleted) {
+		this.deleted = deleted;
+	}
+
+	public Integer getUpdateCount() {
+		return updateCount;
+	}
+
+	public void setUpdateCount(Integer updateCount) {
+		this.updateCount = updateCount;
+	}
+
+	public Date getUpdateDatetime() {
+		return updateDatetime;
+	}
+
+	public void setUpdateDatetime(Date updateDatetime) {
+		this.updateDatetime = updateDatetime;
+	}
+
+	public Long getUpdateUser() {
+		return updateUser;
+	}
+
+	public void setUpdateUser(Long updateUser) {
+		this.updateUser = updateUser;
+	}
+
+	public Boolean getSuccess() {
+		return success;
+	}
+
+	public void setSuccess(Boolean success) {
+		this.success = success;
+	}
+
+}
