@@ -14,7 +14,7 @@ Ext.define('CapsPay.view.adminview.client.clientotpremiummultipliers.ClientOtPre
 			autoLoad : false,
 			proxy : {
 				type : 'ajax',
-				url : 'clientOtPremiumMultiplierController/getClientOtPremiumMultiplierList',
+				url : 'clientOTPremiumMultiplierController/getClientOTPremiumMultiplierList',
 				reader : {
 					type : 'json',
 					rootProperty : ''
