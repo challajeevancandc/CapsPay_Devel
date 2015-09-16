@@ -10,39 +10,39 @@ import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
-import com.capspay.dao.rules.OTRulesDao;
-import com.capspay.dto.combo.OTRulesComboDto;
-import com.capspay.model.rules.OTRules;
-import com.capspay.service.rules.OTRulesService;
+import com.capspay.dao.rules.OtRuleDao;
+import com.capspay.dto.combo.OtRuleComboDto;
+import com.capspay.model.rules.OtRule;
+import com.capspay.service.rules.OtRuleService;
 
 /**
  * This service class performs CRUD operation for the hg_rule(OTRules) table
  * 
- * @author svangara
+ * @author bpatil
  * 
  */
 
-@Service(value = "otRulesService")
+@Service(value = "otRuleService")
 @Transactional
-public class OTRulesServiceImpl implements OTRulesService {
+public class OtRuleServiceImpl implements OtRuleService {
 	private static final Logger logger = LoggerFactory
-			.getLogger(OTRulesServiceImpl.class);
+			.getLogger(OtRuleServiceImpl.class);
 
 	@Autowired
-	OTRulesDao otRulesDao;
+	OtRuleDao otRulesDao;
 
 	/**
 	 * To get the OTRules list for OTRules Assignment combo in Rules - OTRules
 	 */
 
 	@Override
-	public List<OTRulesComboDto> getOTRulesComboList() {
+	public List<OtRuleComboDto> getOtRuleComboList() {
 		logger.info("OTRulesServiceImpl -> getOTRulesComboList");
-		List<OTRules> otRulesArray = this.otRulesDao.getOTRulesComboList();
-		List<OTRulesComboDto> otRulesComboDtoList = new ArrayList<OTRulesComboDto>();
-		for (OTRules otRules : otRulesArray) {
-			OTRulesComboDto otRulesComboDto = new OTRulesComboDto();
-			otRulesComboDto.setId(otRules.getId());
+		List<OtRule> otRulesArray = this.otRulesDao.getOTRulesComboList();
+		List<OtRuleComboDto> otRulesComboDtoList = new ArrayList<OtRuleComboDto>();
+		for (OtRule otRules : otRulesArray) {
+			OtRuleComboDto otRulesComboDto = new OtRuleComboDto();
+			otRulesComboDto.setId(otRules.getOtRuleId());
 			otRulesComboDto.setRuleName(otRules.getRuleName());
 			otRulesComboDto.setDescription(otRules.getDescription());
 			otRulesComboDtoList.add(otRulesComboDto);
@@ -51,7 +51,7 @@ public class OTRulesServiceImpl implements OTRulesService {
 
 	}
 
-	public void setOtRulesDao(OTRulesDao otRulesDao) {
+	public void setOtRulesDao(OtRuleDao otRulesDao) {
 		this.otRulesDao = otRulesDao;
 	}
 

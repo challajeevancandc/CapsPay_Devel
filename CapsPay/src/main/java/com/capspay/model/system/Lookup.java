@@ -1,6 +1,7 @@
 package com.capspay.model.system;
 
 import java.io.Serializable;
+import java.math.BigDecimal;
 import java.util.Date;
 
 import javax.persistence.Column;
@@ -46,8 +47,8 @@ public class Lookup implements Serializable {
 	@Column(name = "value")
 	private String value;
 
-	@Column(name = "value_number")
-	private Double valueNumber;
+	@Column(name = "value_number", precision = 12, scale = 6)
+	private BigDecimal valueNumber;
 
 	@Column(name = "description")
 	private String description;
@@ -69,11 +70,7 @@ public class Lookup implements Serializable {
 	}
 
 	public void setLookupId(Long lookupId) {
-		if (lookupId == null) {
-			this.lookupId = 0L;
-		} else {
-			this.lookupId = lookupId;
-		}
+		this.lookupId = lookupId;
 	}
 
 	public String getLookupName() {
@@ -92,11 +89,11 @@ public class Lookup implements Serializable {
 		this.value = value;
 	}
 
-	public Double getValueNumber() {
+	public BigDecimal getValueNumber() {
 		return valueNumber;
 	}
 
-	public void setValueNumber(Double valueNumber) {
+	public void setValueNumber(BigDecimal valueNumber) {
 		this.valueNumber = valueNumber;
 	}
 
@@ -125,11 +122,7 @@ public class Lookup implements Serializable {
 	}
 
 	public void setUpdateCount(Integer updateCount) {
-		if (updateCount == null) {
-			this.updateCount = 0;
-		} else {
-			this.updateCount = updateCount + 1;
-		}
+		this.updateCount = updateCount;
 	}
 
 	public Date getUpdateDatetime() {

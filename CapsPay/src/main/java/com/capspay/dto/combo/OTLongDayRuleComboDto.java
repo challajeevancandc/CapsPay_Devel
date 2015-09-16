@@ -2,8 +2,7 @@ package com.capspay.dto.combo;
 
 import java.io.Serializable;
 
-
-public class OTLongDayRuleComboDto implements Serializable {
+public class OtLongDayRuleComboDto implements Serializable {
 
 	private static final long serialVersionUID = -4089261802243043532L;
 
@@ -34,6 +33,5 @@ public class OTLongDayRuleComboDto implements Serializable {
 	public void setDescription(String description) {
 		this.description = description;
 	}
-	
-	
+
 }
