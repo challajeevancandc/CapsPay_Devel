@@ -15,7 +15,7 @@ Ext.define('CapsPay.view.adminview.client.clientbillingcontact.ClientBillingCont
 							autoLoad : false,
 							proxy : {
 								type : 'ajax',
-								url : '',
+								url : 'clientBillingContactController/getClientBillingContactList',
 								reader : {
 									type : 'json',
 									rootProperty : ''

@@ -154,7 +154,7 @@ Ext.define('CapsPay.view.adminview.client.clientbillingcontact.ClientBillingCont
 						split : true
 					}, {
 						xtype : 'client-clientbillingcontactform',
-						url : '',
+						url : 'clientBillingContactController/saveOrUpdateClientBillingContact',
 						region : 'south',
 						flex : 3,
 						maxHeight : 500,
