@@ -71,7 +71,7 @@ Ext.define('CapsPay.view.adminview.client.clientcoordinators.ClientCoordinator',
 						split : true
 					}, {
 						xtype : 'client-clientcoordinatorform',
-						url : '',
+						url : 'clientCoordinatorController/saveOrUpdateClientCoordinator',
 						region : 'south',
 						flex : 1,
 						maxHeight : 120,

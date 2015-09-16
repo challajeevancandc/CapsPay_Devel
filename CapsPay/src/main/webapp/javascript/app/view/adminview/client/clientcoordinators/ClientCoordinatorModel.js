@@ -15,7 +15,7 @@ Ext.define('CapsPay.view.adminview.client.clientcoordinators.ClientCoordinatorMo
 					autoLoad : false,
 					proxy : {
 						type : 'ajax',
-						url : '',
+						url : 'clientCoordinatorController/getClientCoordinatorList',
 						reader : {
 							type : 'json',
 							rootProperty : ''
