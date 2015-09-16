@@ -207,7 +207,7 @@ Ext.define('CapsPay.view.adminview.client.clientexpensecostcodes.ClientExpenseCo
 						split : true
 					}, {
 						xtype : 'client-clientexpensecostcodeform',
-						url : '',
+						url : 'clientExpenseCostCodeController/saveOrUpdateClientExpenseCostCode',
 						region : 'south',
 						flex : 2,
 						maxHeight : 370,
