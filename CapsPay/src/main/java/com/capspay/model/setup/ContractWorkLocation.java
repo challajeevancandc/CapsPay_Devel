@@ -2,15 +2,21 @@ package com.capspay.model.setup;
 
 import java.io.Serializable;
 import java.util.Date;
+import java.util.List;
 
 import javax.persistence.Column;
 import javax.persistence.Entity;
+import javax.persistence.FetchType;
 import javax.persistence.GeneratedValue;
 import javax.persistence.GenerationType;
 import javax.persistence.Id;
+import javax.persistence.JoinColumn;
 import javax.persistence.NamedQueries;
 import javax.persistence.NamedQuery;
+import javax.persistence.OneToMany;
 import javax.persistence.Table;
+
+import com.capspay.model.system.Location;
 
 /**
  * model for set up Contract Work Location
@@ -18,11 +24,7 @@ import javax.persistence.Table;
  * @author pdevi
  * 
  */
-@NamedQueries({
-	@NamedQuery(name = "ContractWorkLocation.getContractWorkLocationsList",
-											query = "SELECT c FROM ContractWorkLocation c WHERE c.deleted = 0 AND c.contractId = :contractId ") 
-})
-
+@NamedQueries({ @NamedQuery(name = "ContractWorkLocation.getContractWorkLocationsList", query = "SELECT c FROM ContractWorkLocation c WHERE c.deleted = 0 AND c.contractId = :contractId ") })
 @Entity
 @Table(name = "hg_contract_work_location")
 public class ContractWorkLocation implements Serializable {
@@ -58,6 +60,18 @@ public class ContractWorkLocation implements Serializable {
 	@Column(name = "UPDATE_USER")
 	private Long updateUser;
 
+	@OneToMany(orphanRemoval = true, fetch = FetchType.EAGER)
+	@JoinColumn(name = "idLocation")
+	List<Location> locations;
+
+	public List<Location> getLocations() {
+		return locations;
+	}
+
+	public void setLocations(List<Location> locations) {
+		this.locations = locations;
+	}
+
 	public String getLocationCode() {
 		return locationCode;
 	}
@@ -74,18 +88,17 @@ public class ContractWorkLocation implements Serializable {
 		this.locationName = locationName;
 	}
 
-	/*@OneToOne(targetEntity = Location.class, cascade = CascadeType.ALL)
-	@JoinColumn(name = "locationId", referencedColumnName = "locationId", insertable = false, updatable = false)
-	private Location location;
-*/
-	/*public Location getLocation() {
-		return location;
-	}
-
-	public void setLocation(Location location) {
-		this.location = location;
-	}
-*/
+	/*
+	 * @OneToOne(targetEntity = Location.class, cascade = CascadeType.ALL)
+	 * 
+	 * @JoinColumn(name = "locationId", referencedColumnName = "locationId",
+	 * insertable = false, updatable = false) private Location location;
+	 */
+	/*
+	 * public Location getLocation() { return location; }
+	 * 
+	 * public void setLocation(Location location) { this.location = location; }
+	 */
 	public Long getContractWorkLocationId() {
 		return contractWorkLocationId;
 	}

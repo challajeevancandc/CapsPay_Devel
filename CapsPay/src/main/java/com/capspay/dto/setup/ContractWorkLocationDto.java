@@ -2,6 +2,7 @@ package com.capspay.dto.setup;
 
 import java.io.Serializable;
 import java.util.Date;
+import java.util.List;
 
 import com.capspay.model.system.Location;
 
@@ -18,11 +19,14 @@ public class ContractWorkLocationDto implements Serializable {
 	private Integer updateCount = 0;
 	private Date updateDatetime = new Date();
 	private Long updateUser;
-	private Boolean success = true;
-	private Location location;
+	List<Location> locations;
 
-	public Boolean getSuccess() {
-		return success;
+	public List<Location> getLocations() {
+		return locations;
+	}
+
+	public void setLocations(List<Location> locations) {
+		this.locations = locations;
 	}
 
 	public String getLocationCode() {
@@ -39,18 +43,6 @@ public class ContractWorkLocationDto implements Serializable {
 
 	public void setLocationName(String locationName) {
 		this.locationName = locationName;
-	}
-
-	public void setSuccess(Boolean success) {
-		this.success = success;
-	}
-
-	public Location getLocation() {
-		return location;
-	}
-
-	public void setLocation(Location location) {
-		this.location = location;
 	}
 
 	public Long getContractWorkLocationId() {
