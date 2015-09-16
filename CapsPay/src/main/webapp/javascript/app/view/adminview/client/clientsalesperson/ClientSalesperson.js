@@ -95,7 +95,7 @@ Ext.define('CapsPay.view.adminview.client.clientsalesperson.ClientSalesperson',
 						split : true
 					}, {
 						xtype : 'client-clientsalespersonform',
-						url : '',
+						url : 'clientSalespersonController/saveOrUpdateClientSalesperson',
 						region : 'south',
 						flex : 1,
 						maxHeight : 250,
