@@ -213,7 +213,7 @@ Ext.define('CapsPay.view.adminview.client.clientotherpaycostcodes.ClientOtherPay
 						split : true
 					}, {
 						xtype : 'client-clientotherpaycostcodeform',
-						url : '',
+						url : 'clientOtherPayCostCodeController/saveOrUpdateClientOtherPayCostCode',
 						region : 'south',
 						flex : 2,
 						maxHeight : 370,
