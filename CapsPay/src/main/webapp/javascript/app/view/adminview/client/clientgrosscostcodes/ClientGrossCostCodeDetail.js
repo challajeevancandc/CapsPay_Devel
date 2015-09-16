@@ -173,7 +173,7 @@ Ext.define('CapsPay.view.adminview.client.clientgrosscostcodes.ClientGrossCostCo
 						split : true
 					}, {
 						xtype : 'client-clientgrosscostcodeform',
-						url : '',
+						url : 'clientGrossCostCodeController/saveOrUpdateClientGrossCostCode',
 						region : 'south',
 						flex : 2,
 						maxHeight : 370,
