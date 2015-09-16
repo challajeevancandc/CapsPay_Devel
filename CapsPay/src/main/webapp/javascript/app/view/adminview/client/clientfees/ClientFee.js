@@ -171,7 +171,7 @@ Ext.define('CapsPay.view.adminview.client.clientfees.ClientFee', {
 		split : true
 	}, {
 		xtype : 'client-clientfeeform',
-		url : '',
+		url : 'clientFeesController/saveOrUpdateClientFees',
 		region : 'south',
 		flex : 2,
 		maxHeight : 400,
