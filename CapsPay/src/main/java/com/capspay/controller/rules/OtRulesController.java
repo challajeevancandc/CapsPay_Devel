@@ -1,0 +1,50 @@
+package com.capspay.controller.rules;
+
+import java.util.List;
+
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestMethod;
+import org.springframework.web.bind.annotation.ResponseBody;
+import org.springframework.web.bind.annotation.RestController;
+
+import com.capspay.dto.combo.OtRuleComboDto;
+import com.capspay.service.rules.OtRuleService;
+
+/**
+ * Rules - OT Rules Controller
+ * 
+ * @author svangara
+ * 
+ */
+@RestController
+public class OtRulesController {
+	private static final Logger logger = LoggerFactory.getLogger(OtRulesController.class);
+
+	@Autowired
+	private OtRuleService otRulesService;
+
+	
+	/**
+	 * To get the OTRules combo list for OTRules page (admin's
+	 * rules section)
+	 * 
+	 * @author svangara
+	 * @return
+	 */
+
+	@RequestMapping(value = "/otRulesController/getOTRulesComboList", method = RequestMethod.GET)
+	public @ResponseBody
+	List<OtRuleComboDto> getOTRulesComboList() {
+		logger.info("OTRulesController -> getOTRulesComboList");
+		List<OtRuleComboDto> otRulesComboDtos = this.otRulesService.getOtRuleComboList();
+		return otRulesComboDtos;
+	}
+
+	public void setOtRulesService(OtRuleService otRulesService) {
+		this.otRulesService = otRulesService;
+	}
+	
+}
