@@ -6,200 +6,261 @@
 
 Ext.define('CapsPay.model.client.Projects', {
 	extend : 'Ext.data.Model',
+	idProperty : 'projectId',
 	fields : [
 			{
-				name : 'id' // idproject
+				name : 'projectId',
+				type : 'int'
 			},
 			{
-				name : 'idclient'
+				name : 'clientId',
+				type : 'int'
 			},
 			{
-				name : 'idtrackingKeySet'
+				name : 'trackingKeySetId',
+				type : 'int'
 			},
 			{
-				name : 'idReportGroup'
+				name : 'reportGroupId',
+				type : 'int'
 			},
 			{
-				name : 'idclientProdJobNum'
+				name : 'clientProdJobNumberId',
+				type : 'int'
 			},
 			{
-				name : 'idClientBillingContact'
+				name : 'clientBillingContactId',
+				type : 'int'
 			},
 			{
-				name : 'idWcGroup'
+				name : 'wcGroupId',
+				type : 'int'
 			},
 			{
-				name : 'idcostGroup'
+				name : 'costGroupId',
+				type : 'int'
 			},
 			{
-				name : 'projName'
+				name : 'projectName',
+				type : 'string'
 			},
 			{
-				name : 'jobNumber'
+				name : 'jobNumber',
+				type : 'string'
 			},
 			{
-				name : 'signatoryNumber'
+				name : 'signatoryNumber',
+				type : 'string'
 			},
 			{
-				name : 'contactName'
+				name : 'contactName',
+				type : 'string'
 			},
 			{
-				name : 'description'
+				name : 'description',
+				type : 'string'
 			},
 			{
-				name : 'contactPhone'
+				name : 'contactPhone',
+				type : 'string'
 			},
 			{
-				name : 'contactEmail'
+				name : 'contactEmail',
+				type : 'string'
 			},
 			{
-				name : 'contractType'
+				name : 'contractType',
+				type : 'string'
 			},
 			{
-				name : 'budget'
+				name : 'budget',
+				type : 'string'
 			},
 			{
-				name : 'projectCategory'
+				name : 'projectCategory',
+				type : 'string'
 			},
 			{
-				name : 'projectSpecialRule'
+				name : 'projectSpecialRule',
+				type : 'string'
 			},
 			{
-				name : 'startOfProducersWeek'
+				name : 'startOfProducersWeek',
+				type : 'string'
 			},
 			{
-				name : 'principalPhotoStartDate'
+				name : 'principalPhotoStartDate',
+				type : 'string'
 			},
 			{
-				name : 'useFrenchHours'
+				name : 'useFrenchHours',
+				type : 'int'
 			},
 			{
-				name : 'allowWalkingMeals'
+				name : 'allowWalkingMeals',
+				type : 'int'
 			},
 			{
-				name : 'optionToWaiveMp'
+				name : 'optionToWaiveMp',
+				type : 'string'
 			},
 			{
-				name : 'waiveMp'
+				name : 'waiveMp',
+				type : 'string'
 			},
 			{
-				name : 'ignorePremiumOt'
+				name : 'ignorePremiumOt',
+				type : 'int'
 			},
 			{
-				name : 'travelAtOtPremRate'
+				name : 'travelAtOtPremRate',
+				type : 'string'
 			},
 			{
-				name : 'forceZeroScale'
+				name : 'forceZeroScale',
+				type : 'string'
 			},
 			{
-				name : 'amJobNum'
+				name : 'amJobNumber',
+				type : 'string'
 			},
 			{
-				name : 'idunionJurisdiction'
+				name : 'unionJurisdictionId',
+				type : 'int'
 			},
 			{
-				name : 'wcompTypeCode'
+				name : 'wcompTypeCode',
+				type : 'string'
 			},
 			{
-				name : 'allowPayBelowScale'
+				name : 'allowPayBelowScale',
+				type : 'int'
 			},
 			{
-				name : 'useCostcodeMapping'
+				name : 'useCostcodeMapping',
+				type : 'int'
 			},
 			{
-				name : 'amDept'
+				name : 'amDept',
+				type : 'string'
 			},
 			{
-				name : 'workZone'
+				name : 'workZone',
+				type : 'string'
 			},
 			{
-				name : 'defaultOnProd'
+				name : 'defaultOnProd',
+				type : 'string'
 			},
 			{
-				name : 'defaultTimeIn'
+				name : 'defaultTimeIn',
+				type : 'string'
 			},
 			{
-				name : 'defaultTimeM1Out'
+				name : 'defaultTimeM1Out',
+				type : 'string'
 			},
 			{
-				name : 'defaultTimeM1In'
+				name : 'defaultTimeM1In',
+				type : 'string'
 			},
 			{
-				name : 'defaultTimeOut'
+				name : 'defaultTimeOut',
+				type : 'string'
 			},
 			{
-				name : 'tk1Val'
+				name : 'tk1Val',
+				type : 'string'
 			},
 			{
-				name : 'tk2Val'
+				name : 'tk2Val',
+				type : 'string'
 			},
 			{
-				name : 'tk3Val'
+				name : 'tk3Val',
+				type : 'string'
 			},
 			{
-				name : 'tk4Val'
+				name : 'tk4Val',
+				type : 'string'
 			},
 			{
-				name : 'tk5Val'
+				name : 'tk5Val',
+				type : 'string'
 			},
 			{
-				name : 'tk6Val'
+				name : 'tk6Val',
+				type : 'string'
 			},
 			{
-				name : 'tk7Val'
+				name : 'tk7Val',
+				type : 'string'
 			},
 			{
-				name : 'tk8Val'
+				name : 'tk8Val',
+				type : 'string'
 			},
 			{
-				name : 'tk9Val'
+				name : 'tk9Val',
+				type : 'string'
 			},
 			{
-				name : 'tk10Val'
+				name : 'tk10Val',
+				type : 'string'
 			},
 			{
-				name : 'isNoBillingCutoffs'
+				name : 'isNoBillingCutoffs',
+				type : 'int'
 			},
 			{
-				name : 'isSendChecktoClient'
+				name : 'isSendChecktoClient',
+				type : 'int'
 			},
 			{
-				name : 'checkStubDetail'
+				name : 'checkStubDetail',
+				type : 'string'
 			},
 			{
-				name : 'isEmailReportstoClient'
+				name : 'isEmailReportstoClient',
+				type : 'int'
 			},
 			{
-				name : 'isZipReports'
+				name : 'isZipReports',
+				type : 'int'
 			},
 			{
-				name : 'isActive'
+				name : 'isActive',
+				type : 'int'
 			},
 			{
-				name : 'isSession'
+				name : 'isSession',
+				type : 'int'
 			},
 			{
-				name : 'isCfwtExempt'
+				name : 'isCfwtExempt',
+				type : 'int'
 			},
 			{
-				name : 'isSickTimeAccrual'
+				name : 'isSickTimeAccrual',
+				type : 'int'
 			},
 			{
-				name : 'deleted'
+				name : 'deleted',
+				type : 'int'
 			},
 			{
-				name : 'updateCount'
+				name : 'updateCount',
+				type : 'int'
 			},
 			{
-				name : 'updateUser'
+				name : 'updateUser',
+				type : 'int'
 			},
 			{
 				name : 'updateDatetime',
 				type : 'date',
 				convert : function(v, record) {
-					return Ext.util.Format.date(new Date(
-							record.data.updateDatetime), Helper
-							.getDefaultDateTimeFormat());
+					return Ext.util.Format.date(new Date(record.data.updateDatetime), Helper.getDefaultDateTimeFormat());
 				}
 			}
 			]

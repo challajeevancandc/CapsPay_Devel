@@ -6,6 +6,7 @@
 
 Ext.define('CapsPay.model.client.ClientOtherPayCostCode', {
 	extend : 'Ext.data.Model',
+	idProperty : 'clientOtherPayCostCodeId',
 	fields : [
 			{
 				name : 'clientOtherPayCostCodeId',
@@ -40,7 +41,7 @@ Ext.define('CapsPay.model.client.ClientOtherPayCostCode', {
 				type : 'string'
 			},
 			{
-				name : 'occCode',
+				name : 'occupationCode',
 				type : 'string'
 			},
 			{
@@ -115,9 +116,7 @@ Ext.define('CapsPay.model.client.ClientOtherPayCostCode', {
 				name : 'updateDateTime',
 				type : 'date',
 				convert : function(v, record) {
-					return Ext.util.Format.date(new Date(
-							record.data.updateDatetime), Helper
-							.getDefaultDateTimeFormat());
+					return Ext.util.Format.date(new Date(record.data.updateDatetime), Helper.getDefaultDateTimeFormat());
 				}
 			}, {
 				name : 'updateCount',

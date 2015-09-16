@@ -6,17 +6,18 @@
 
 Ext.define('CapsPay.model.client.ClientSalesperson', {
 	extend : 'Ext.data.Model',
+	idProperty : 'clientSalespersonId',
 	fields : [
 			{
-				name : 'id',
+				name : 'clientSalespersonId',
 				type : 'int'
 			},
 			{
-				name : 'idClient',
+				name : 'clientId',
 				type : 'int'
 			},
 			{
-				name : 'idClientSalesperson',
+				name : 'salespersonId',
 				type : 'int'
 			},
 			{
@@ -43,9 +44,7 @@ Ext.define('CapsPay.model.client.ClientSalesperson', {
 				name : 'effectiveDate',
 				type : 'date',
 				convert : function(v, record) {
-					return Ext.util.Format.date(new Date(
-							record.data.effectiveDate), Helper
-							.getDefaultDateFormat());
+					return Ext.util.Format.date(new Date(record.data.effectiveDate), Helper.getDefaultDateFormat());
 				}
 			},
 			{
@@ -56,9 +55,7 @@ Ext.define('CapsPay.model.client.ClientSalesperson', {
 				name : 'updateDatetime',
 				type : 'date',
 				convert : function(v, record) {
-					return Ext.util.Format.date(new Date(
-							record.data.updateDatetime), Helper
-							.getDefaultDateTimeFormat());
+					return Ext.util.Format.date(new Date(record.data.updateDatetime), Helper.getDefaultDateTimeFormat());
 				}
 			}, {
 				name : 'updateCount',
