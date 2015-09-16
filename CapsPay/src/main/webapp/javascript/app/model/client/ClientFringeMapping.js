@@ -6,21 +6,22 @@
 
 Ext.define('CapsPay.model.client.ClientFringeMapping', {
 	extend : 'Ext.data.Model',
+	idProperty : 'clientFringeMappingId',
 	fields : [
 			{
-				name : 'id',
+				name : 'clientFringeMappingId',
 				type : 'int'
 			},
 			{
-				name : 'idClient',
+				name : 'clientId',
 				type : 'int'
 			},
 			{
-				name : 'idFringeRule',
+				name : 'fringeRuleId',
 				type : 'int'
 			},
 			{
-				name : 'idFringeLine',
+				name : 'fringeLineId',
 				type : 'int'
 			},
 			{
@@ -147,9 +148,7 @@ Ext.define('CapsPay.model.client.ClientFringeMapping', {
 				name : 'updateDatetime',
 				type : 'date',
 				convert : function(v, record) {
-					return Ext.util.Format.date(new Date(
-							record.data.updateDatetime), Helper
-							.getDefaultDateTimeFormat());
+					return Ext.util.Format.date(new Date(record.data.updateDatetime), Helper.getDefaultDateTimeFormat());
 				}
 			}, {
 				name : 'updateCount',
