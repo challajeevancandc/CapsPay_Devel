@@ -14,6 +14,7 @@ Ext.define('CapsPay.view.adminview.client.clients.ClientsModel', {
 			proxy : {
 				type : 'ajax',
 				url : CapsPay.util.Helper.getServicePath() + 'Clients.json',
+				//url : 'clientsController/getClientsList',
 				reader : {
 					type : 'json',
 					rootProperty : 'Clients'

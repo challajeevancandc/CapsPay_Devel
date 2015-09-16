@@ -176,16 +176,16 @@ Ext
 					fetchPreInvoiceGroupList : function() {
 						var me = this;
 						var idEor = Ext.ComponentQuery
-								.query('#cmbHeaderEorListId')[0].getValue();
+								.query('#headerEorComboItemId')[0].getValue();
 						var idOffice = me
 								.lookupReference('cmbPreInvoiceOffice')
 								.getValue();
 						var idClient = Ext.ComponentQuery
-								.query('#cmbHeaderClientListId')[0].getValue();
+								.query('#headerClientComboItemId')[0].getValue();
 						var isAllClients = me.lookupReference(
 								'cbPreInvoiceAllClients').getValue();
 						var idProject = Ext.ComponentQuery
-								.query('#cmbHeaderProjectListId')[0].getValue();
+								.query('#HeaderProjectComboItemId')[0].getValue();
 						var isAllProjects = me.lookupReference(
 								'cbPreInvoiceAllProjects').getValue();
 						if (idEor > 0 && idOffice > 0

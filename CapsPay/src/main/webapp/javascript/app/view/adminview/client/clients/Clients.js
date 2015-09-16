@@ -340,7 +340,7 @@ Ext.define('CapsPay.view.adminview.client.clients.Clients', {
 	}, {
 		xtype : 'client-clientsform',
 		region : 'south',
-		url : '',
+		url : '',//'clientsController/saveOrUpdateClients',
 		flex : 3,
 		maxHeight : 500,
 		split : true,

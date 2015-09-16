@@ -15,7 +15,7 @@ Ext.define('CapsPay.view.adminview.client.clientcontracts.ClientContractsModel',
 					autoLoad : false,
 					proxy : {
 						type : 'ajax',
-						url : '',
+						url : 'clientContractsController/getClientContractsList',
 						reader : {
 							type : 'json',
 							rootProperty : ''

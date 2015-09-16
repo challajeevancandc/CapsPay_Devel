@@ -249,15 +249,15 @@ Ext
 					fetchFinalizedInvoiceGroupList : function() {
 						var me = this;
 						var idEor = Ext.ComponentQuery
-								.query('#cmbHeaderEorListId')[0].getValue();
+								.query('#headerEorComboItemId')[0].getValue();
 						var idOffice = me.lookupReference('cmbInvoiceOffice')
 								.getValue();
 						var idClient = Ext.ComponentQuery
-								.query('#cmbHeaderClientListId')[0].getValue();
+								.query('#headerClientComboItemId')[0].getValue();
 						var isAllClients = me.lookupReference(
 								'cbInvoiceAllClients').getValue();
 						var idProject = Ext.ComponentQuery
-								.query('#cmbHeaderProjectListId')[0].getValue();
+								.query('#HeaderProjectComboItemId')[0].getValue();
 						var isAllProjects = me.lookupReference(
 								'cbInvoiceAllProjects').getValue();
 						if (idEor > 0 && idOffice > 0

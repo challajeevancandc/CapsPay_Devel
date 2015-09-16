@@ -8,35 +8,23 @@ Ext.define('CapsPay.model.client.ClientBillingContact', {
 	extend : 'Ext.data.Model',
 	fields : [
 			{
-				name : 'id',
+				name : 'clientBillingContactId',
 				type : 'int'
 			},
 			{
-				name : 'type',
+				name : 'clientId',
+				type : 'int'
+			},
+			{
+				name : 'addressType',
 				type : 'string'
-			},
-			{
-				name : 'idClient',
-				type : 'int'
 			},
 			{
 				name : 'clientName',
 				type : 'string'
 			},
 			{
-				name : 'amCustomerNum',
-				type : 'string'
-			},
-			{
-				name : 'contactDear',
-				type : 'string'
-			},
-			{
-				name : 'contactFirst',
-				type : 'string'
-			},
-			{
-				name : 'contactLast',
+				name : 'amCustomerNumber',
 				type : 'string'
 			},
 			{
@@ -45,10 +33,6 @@ Ext.define('CapsPay.model.client.ClientBillingContact', {
 			},
 			{
 				name : 'address2',
-				type : 'string'
-			},
-			{
-				name : 'addressType',
 				type : 'string'
 			},
 			{
@@ -64,7 +48,23 @@ Ext.define('CapsPay.model.client.ClientBillingContact', {
 				type : 'string'
 			},
 			{
-				name : 'iso',
+				name : 'country',
+				type : 'string'
+			},
+			{
+				name : 'contactTitle',
+				type : 'string'
+			},
+			{
+				name : 'contactDear',
+				type : 'string'
+			},
+			{
+				name : 'contactFirst',
+				type : 'string'
+			},
+			{
+				name : 'contactLast',
 				type : 'string'
 			},
 			{
@@ -81,6 +81,10 @@ Ext.define('CapsPay.model.client.ClientBillingContact', {
 			},
 			{
 				name : 'email',
+				type : 'string'
+			},
+			{
+				name : 'productionCompany',
 				type : 'string'
 			},
 			{

@@ -76,7 +76,7 @@ Ext.define('CapsPay.view.adminview.client.clientcontracts.ClientContracts',
 						split : true
 					}, {
 						xtype : 'client-clientcontractsform',
-						url : '',
+						url : 'clientContractsController/saveOrUpdateClientContracts',
 						region : 'south',
 						flex : 1,
 						maxHeight : 150,

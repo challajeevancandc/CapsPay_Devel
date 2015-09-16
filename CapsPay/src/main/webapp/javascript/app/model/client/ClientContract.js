@@ -28,6 +28,10 @@ Ext.define('CapsPay.model.client.ClientContract', {
 				type : 'int'
 			},
 			{
+				name : 'deleted',
+				type : 'int'
+			},
+			{
 				name : 'updateDateTime',
 				type : 'date',
 				convert : function(v, record) {

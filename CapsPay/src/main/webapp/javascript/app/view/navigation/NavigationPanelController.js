@@ -24,7 +24,7 @@ Ext.define('CapsPay.view.navigation.NavigationPanelController',
 		var tabPanel = Ext.ComponentQuery.query('#centerTabPanelItemId')[0];
 		// show message if client header combo is not selected
 		if(record.get('isClientHeaderDependent')){
-			if(Ext.ComponentQuery.query('#cmbHeaderClientListId')[0].getValue() == undefined ){
+			if(Ext.ComponentQuery.query('#headerClientComboItemId')[0].getValue() == undefined ){
 				Helper.showMessage('Information','You must select a client in the header.',null,Ext.MessageBox.INFO);
 				return ;
 			}

@@ -18,7 +18,7 @@ Ext.define('CapsPay.view.adminview.eor.glaccount.GLAccountController', {
 		debugger;
 		this.currentForm = this.lookupReference('glAccountForm');
 		this.currentGrid = this.lookupReference('glAccountGrid');
-		var eorCmb = Ext.ComponentQuery.query('#cmbHeaderEorListId')[0];
+		var eorCmb = Ext.ComponentQuery.query('#headerEorComboItemId')[0];
 		var formFieldValues = this.currentForm.getValues();
 		formFieldValues.eorId = eorCmb.getValue();
 		//Mixin - function to save the form
