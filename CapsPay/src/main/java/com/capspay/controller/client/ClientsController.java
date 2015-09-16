@@ -5,6 +5,7 @@ import java.util.List;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.ResponseBody;
@@ -44,6 +45,8 @@ public class ClientsController {
 		return clientsComboDtos;
 	}
 	
+//	@RequestMapping(value = "/clientsController/getClientsList", method = RequestMethod.GET)
+//	@ResponseBody
 	List<ClientDto> getClientsLists(final Long eorId, final String filterParam, final String sortOrder, int offset) {
 		logger.info("ClientsController -> getClientsComboList");
 		if (offset <= 0) {
@@ -53,6 +56,19 @@ public class ClientsController {
 		return clientDtos;
 	}
 	
+	// For adding/Updating/Deleting(means just update deleted column) Clients data
+	@RequestMapping(value = "/clientsController/saveOrUpdateClients", method = RequestMethod.POST)
+	public @ResponseBody
+	ClientDto saveOrUpdateClients(@RequestBody ClientDto clientDto) {
+		logger.info("clientsController -> saveOrUpdateClients");
+		try {
+		} catch (Exception e) {
+			e.printStackTrace();
+		}
+		//return clientDto;
+		return null;
+	}
+		
 	public void setClientsService(ClientService clientsService) {
 		this.clientsService = clientsService;
 	}

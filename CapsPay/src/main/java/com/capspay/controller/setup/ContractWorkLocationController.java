@@ -43,9 +43,7 @@ public class ContractWorkLocationController {
 	ContractWorkLocationDto saveOrUpdateContractWorkLocation(@ModelAttribute ContractWorkLocationDto contractWorkLocationDto) {
 		try {
 			logger.info("ContractWorkLocationController -> saveOrUpdateContractContractWorkLocation");
-			contractWorkLocationDto = this.contractWorkLocationService
-					.saveOrUpdateContractWorkLocation(contractWorkLocationDto);
-			contractWorkLocationDto.setSuccess(true);
+			contractWorkLocationDto = this.contractWorkLocationService.saveOrUpdateContractWorkLocation(contractWorkLocationDto);
 			return contractWorkLocationDto;
 		} catch (Exception e) {
 			e.printStackTrace();
@@ -53,8 +51,7 @@ public class ContractWorkLocationController {
 		}
 	}
 
-	public void setContractWorkLocationService(
-			ContractWorkLocationService contractWorkLocationService) {
+	public void setContractWorkLocationService(ContractWorkLocationService contractWorkLocationService) {
 		this.contractWorkLocationService = contractWorkLocationService;
 	}
 }
