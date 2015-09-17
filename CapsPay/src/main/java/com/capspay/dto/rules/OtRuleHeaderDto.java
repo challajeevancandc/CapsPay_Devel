@@ -25,9 +25,9 @@ public class OtRuleHeaderDto implements Serializable {
 	private BigDecimal default100x;
 	private BigDecimal default150x;
 	private BigDecimal default200x;
-	private Integer deleted = 0;
-	private Integer updateCount = 0;
-	private Date updateDatetime = new Date();
+	private Integer deleted;
+	private Integer updateCount;
+	private Date updateDatetime;
 	private Long updateUser;
 	List<OtRuleDetailDto> otRuleDetailDtoList;
 

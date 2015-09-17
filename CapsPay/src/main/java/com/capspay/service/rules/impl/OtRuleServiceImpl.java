@@ -14,7 +14,9 @@ import org.springframework.stereotype.Service;
 import com.capspay.dao.rules.OtRuleDao;
 import com.capspay.dto.combo.OtRuleComboDto;
 import com.capspay.dto.rules.OtRuleDto;
+import com.capspay.dto.rules.OtRuleHeaderDto;
 import com.capspay.model.rules.OtRule;
+import com.capspay.model.rules.OtRuleHeader;
 import com.capspay.service.rules.OtRuleService;
 
 /**
@@ -62,6 +64,14 @@ public class OtRuleServiceImpl implements OtRuleService {
 		for (OtRule otRule : otRuleList) {
 			OtRuleDto otRuleDto = new OtRuleDto();
 			BeanUtils.copyProperties(otRule, otRuleDto);
+			/*List<OtRuleHeader> otRuleHeaderList = otRule.getOtRuleHeaderList();
+			List<OtRuleHeaderDto> otRuleHeaderDtoList = new ArrayList<OtRuleHeaderDto>();
+			for (OtRuleHeader otRuleHeader : otRuleHeaderList) {
+				OtRuleHeaderDto otRuleHeaderDto = new OtRuleHeaderDto();
+				BeanUtils.copyProperties(otRuleHeader, otRuleHeaderDto);
+				otRuleHeaderDtoList.add(otRuleHeaderDto);
+			}
+			otRuleDto.setOtRuleHeaderDtoList(otRuleHeaderDtoList);*/
 			otRuleDtoList.add(otRuleDto);
 		}
 		return otRuleDtoList;

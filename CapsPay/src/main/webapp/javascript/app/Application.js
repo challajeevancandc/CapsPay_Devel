@@ -47,7 +47,7 @@ Ext.define('CapsPay.Application', {
               'CapsPay.view.adminview.client.clientprodjobnumber.ClientProdJobNumber',
               'CapsPay.view.adminview.client.clientsalesperson.ClientSalesperson',
               'CapsPay.view.adminview.client.clientbenefitgroup.ClientBenefitGroup',
-              'CapsPay.view.adminview.client.clientbillingsui.ClientBillingSui',
+              /*'CapsPay.view.adminview.client.clientbillingsui.ClientBillingSui',*/
               'CapsPay.view.adminview.client.clientcontracts.ClientContracts',
               'CapsPay.view.adminview.client.clientexpensecostcodes.ClientExpenseCostCodeDetail',
               'CapsPay.view.adminview.client.clientotherpaycostcodes.ClientOtherPayCostCodeDetail',
@@ -78,8 +78,8 @@ Ext.define('CapsPay.Application', {
               'CapsPay.view.mainview.batch.batchotherpaycostcodes.BatchOtherPayCostCode',
               /*OT rules view*/
               'CapsPay.view.adminview.rules.otrules.OtRule',
-              'CapsPay.view.adminview.rules.otlongdayrule.OTLongDayRule',
-              'CapsPay.view.adminview.rules.otruleassignment.OTRuleAssignment',
+              'CapsPay.view.adminview.rules.otlongdayrule.OtLongDayRule',
+              'CapsPay.view.adminview.rules.otruleassignment.OtRuleAssignment',
               /* MP rules view*/
               'CapsPay.view.adminview.rules.mprules.MPRules',
               'CapsPay.view.adminview.rules.mpruleassignment.MPRuleAssignment',

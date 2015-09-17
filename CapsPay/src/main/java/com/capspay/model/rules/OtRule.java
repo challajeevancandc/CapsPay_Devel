@@ -66,7 +66,7 @@ public class OtRule implements Serializable {
 	private Long updateUser;
 
 	@OneToMany(orphanRemoval = true, fetch = FetchType.LAZY)
-	@JoinColumn(name="otRuleId")
+	@JoinColumn(name="idhg_rule")
 	List<OtRuleHeader> otRuleHeaderList;
 	
 	public Long getOtRuleId() {

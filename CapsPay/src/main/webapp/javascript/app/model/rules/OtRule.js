@@ -2,8 +2,8 @@ Ext.define('CapsPay.model.rules.OtRule', {
 	extend : 'Ext.data.Model',
 	idProperty : 'otRuleId',
 	fields : [ {
-			name : 'id',
-			type : 'otRuleId'
+			name : 'otRuleId',
+			type : 'int'
 		}, {
 			name : 'ruleName',
 			type : 'string'
