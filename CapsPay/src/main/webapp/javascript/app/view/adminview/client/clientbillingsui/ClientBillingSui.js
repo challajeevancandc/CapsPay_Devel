@@ -30,7 +30,7 @@ Ext.define('CapsPay.view.adminview.client.clientbillingsui.ClientBillingSui', {
 		xtype : 'customgrid',
 		// this model name property is used to add column level filter based
 		// upon model data type
-		modelName : 'CapsPay.model.eor.BillingSui',
+		modelName : 'CapsPay.model.client.ClientBillingSui',
 		reference : 'clientBillingSuiGrid',
 		tbar : [ {
 			xtype : 'combo',
@@ -41,7 +41,7 @@ Ext.define('CapsPay.view.adminview.client.clientbillingsui.ClientBillingSui', {
 			valueField : 'year',
 			displayField : 'year',
 			emptyText : 'Select year...',
-			reference : 'clientBillingSuiYearCmb',
+			reference : 'clientBillingSuiYearCombo',
 			queryMode : 'local',
 			width : '60%',
 			labelWidth : 50,
@@ -59,10 +59,10 @@ Ext.define('CapsPay.view.adminview.client.clientbillingsui.ClientBillingSui', {
 		columns : [ {
 			xtype : 'rownumberer'
 		}, {
-			text : 'Ideor Sui',
+			text : 'Client Billing Sui Id',
 			minWidth : 100,
 			hidden : true,
-			dataIndex : 'id'
+			dataIndex : 'clientBillingSuiId'
 		}, {
 			text : 'State',
 			minWidth : 100,

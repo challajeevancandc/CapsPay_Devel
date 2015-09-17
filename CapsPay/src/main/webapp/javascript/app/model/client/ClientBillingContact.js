@@ -17,15 +17,7 @@ Ext.define('CapsPay.model.client.ClientBillingContact', {
 				type : 'int'
 			},
 			{
-				name : 'addressType',
-				type : 'string'
-			},
-			{
 				name : 'clientName',
-				type : 'string'
-			},
-			{
-				name : 'amCustomerNumber',
 				type : 'string'
 			},
 			{
@@ -34,6 +26,10 @@ Ext.define('CapsPay.model.client.ClientBillingContact', {
 			},
 			{
 				name : 'address2',
+				type : 'string'
+			},
+			{
+				name : 'addressType',
 				type : 'string'
 			},
 			{
@@ -50,6 +46,10 @@ Ext.define('CapsPay.model.client.ClientBillingContact', {
 			},
 			{
 				name : 'country',
+				type : 'string'
+			},
+			{
+				name : 'contactType',
 				type : 'string'
 			},
 			{

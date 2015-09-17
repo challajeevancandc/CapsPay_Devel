@@ -46,7 +46,14 @@ Ext.define('CapsPay.view.adminview.client.clientbillingcontact.ClientBillingCont
 							minWidth : 100,
 							hidden : true,
 							dataIndex : 'clientId'
-						}, {
+						},
+						 {
+							text : 'Contact Type',
+							minWidth : 300,
+							hidden : true,
+							dataIndex : 'contactType'
+						},
+						{
 							text : 'Contact Dear',
 							minWidth : 300,
 							hidden : true,
