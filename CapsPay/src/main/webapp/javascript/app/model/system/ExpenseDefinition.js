@@ -63,13 +63,6 @@ Ext.define('CapsPay.model.system.ExpenseDefinition', {
 				convert : function(v, record) {
 					return Ext.util.Format.date(new Date(record.data.updateDatetime), Helper.getDefaultDateTimeFormat());
 				}
-			},
-			/* Expense Scale Rate Details */
-			{
-				name : 'contractId',
-				type : 'int'
-			}, {
-				name : 'contractScaleRate',
-				type : 'float'
-			} ]
+			}
+			]
 });

@@ -21,9 +21,11 @@ public class ExpenseDefinitionDto implements Serializable {
 	private Integer updateCount;
 	private Date 	updateDatetime;
 	private Integer	updateUser;
+	
 
 	private List<ExpenseScaleRateDto> expenseScaleRateList;
 	
+
 	public Long getExpenseDefinitionId() {
 		return expenseDefinitionId;
 	}

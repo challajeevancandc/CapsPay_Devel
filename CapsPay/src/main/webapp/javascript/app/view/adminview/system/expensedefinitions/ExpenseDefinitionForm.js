@@ -29,6 +29,7 @@ Ext.define('CapsPay.view.adminview.system.expensedefinitions.ExpenseDefinitionFo
 						xtype : 'customtextfield',
 						fieldLabel : 'ExpenseDefinitionId',
 						name : 'expenseDefinitionId',
+						reference : 'expenseDefinitionField',
 						hidden : true
 					}, {
 						xtype : 'customtextfield',
@@ -101,9 +102,9 @@ Ext.define('CapsPay.view.adminview.system.expensedefinitions.ExpenseDefinitionFo
 							xtype : 'combo',
 							selectOnFocus : true,
 							fieldLabel : 'Contract',
-							valueField : 'id',
+							valueField : 'contractId',
 							displayField : 'contractName',
-							// reference : 'gridComboItemId',
+							reference : 'contractNameCombo',
 							width : 300,
 							labelWidth : 150,
 							queryMode : 'local',
@@ -113,8 +114,10 @@ Ext.define('CapsPay.view.adminview.system.expensedefinitions.ExpenseDefinitionFo
 							bind : {
 								store : '{contractList}'
 							},
+							submitValue : false,
 							name : 'contractId'
-						}, {
+						},
+						{
 							xtype : 'customnumberfield',
 							fieldLabel : 'Contract Scale Rate',
 							decimalPrecision : 4,
@@ -122,6 +125,8 @@ Ext.define('CapsPay.view.adminview.system.expensedefinitions.ExpenseDefinitionFo
 							margin : '0 0 0 20',
 							labelWidth : 130,
 							maxLength : 9,
+							reference : 'contractScaleRateField',
+							submitValue : false,
 							name : 'contractScaleRate'
 						} ]
 					}, {

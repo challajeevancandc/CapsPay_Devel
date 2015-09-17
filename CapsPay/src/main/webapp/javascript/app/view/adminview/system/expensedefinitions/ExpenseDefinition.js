@@ -72,6 +72,15 @@ Ext.define('CapsPay.view.adminview.system.expensedefinitions.ExpenseDefinition',
 			text : 'Scale Rate',
 			dataIndex : 'scaleRate',
 			minWidth : 100,
+			renderer : function(value){
+				if(value != null && value != undefined){
+					value = parseFloat(value).toFixed(4);
+				}
+				else{
+					value = parseFloat('0.0000').toFixed(4);
+				}
+				return value;
+			},
 			flex : 1
 		}, {
 			text : 'Taxable',
@@ -99,7 +108,7 @@ Ext.define('CapsPay.view.adminview.system.expensedefinitions.ExpenseDefinition',
 		split : true
 	}, {
 		xtype : 'system-expensedefinitionform',
-		url : '',// CapsPay.util.Helper.getServicePath()+'Employees.json',
+		url : 'expenseDefinitionController/saveOrUpdateExpenseDefinition',
 		region : 'south',
 		flex : 2,
 		split : true,
