@@ -1,7 +1,7 @@
 Ext.define('CapsPay.model.rules.OtLongDayRule', {
 	extend : 'Ext.data.Model',
 	fields : [
-			/* OTLongDayRule model for grid store */
+			/* OtLongDayRule model for grid store */
 			{
 				name : 'id',
 				type : 'int'
@@ -60,9 +60,9 @@ Ext.define('CapsPay.model.rules.OtLongDayRule', {
 				}
 			},
 
-			/* OTLongDayRule rules model */
+			/* OtLongDayRule rules model */
 
-			/* OTLongDayRule details rules model */
+			/* OtLongDayRule details rules model */
 			{
 				name : 'effectiveDate',
 				type : 'date'

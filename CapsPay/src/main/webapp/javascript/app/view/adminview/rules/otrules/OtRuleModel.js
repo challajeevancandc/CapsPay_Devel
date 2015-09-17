@@ -2,7 +2,7 @@ Ext.define('CapsPay.view.adminview.rules.otrules.OtRuleModel',
 {
 	extend : 'Ext.app.ViewModel',
 	requires : [ 'CapsPay.model.rules.OtRule',
-			'CapsPay.model.rules.OTLongDayRule' ],
+			'CapsPay.model.rules.OtLongDayRule' ],
 	alias : 'viewmodel.rules-otrules-viewmodel',
 	stores : {
 		/* OT Rules store declaration */
@@ -11,11 +11,10 @@ Ext.define('CapsPay.view.adminview.rules.otrules.OtRuleModel',
 			autoLoad : true,
 			proxy : {
 				type : 'ajax',
-				url : CapsPay.util.Helper.getServicePath()
-						+ 'OtRule.json',
+				url : 'otRulesController/getOTRuleList',
 				reader : {
 					type : 'json',
-					rootProperty : 'OtRule'
+					rootProperty : ''
 				}
 			}
 		},
@@ -103,11 +102,11 @@ Ext.define('CapsPay.view.adminview.rules.otrules.OtRuleModel',
 
 		// OTLongDayRules combo list
 		otLongDayRulesList : {
-			model : 'CapsPay.model.rules.OTLongDayRule',
+			model : 'CapsPay.model.rules.OtLongDayRule',
 			autoLoad : true,
 			proxy : {
 				type : 'ajax',
-				url : 'otLongDayRuleController/getOTLongDayRuleComboList',
+				url : 'otLongDayRuleController/getOtLongDayRuleComboList',
 				reader : {
 					type : 'json',
 					rootProperty : ''

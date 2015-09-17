@@ -36,18 +36,18 @@ public class OtRulesController {
 	 * @return
 	 */
 
-	@RequestMapping(value = "/otRulesController/getOTRulesComboList", method = RequestMethod.GET)
+	@RequestMapping(value = "/otRulesController/getOtRulesComboList", method = RequestMethod.GET)
 	public @ResponseBody
-	List<OtRuleComboDto> getOTRulesComboList() {
-		logger.info("OTRulesController -> getOTRulesComboList");
+	List<OtRuleComboDto> getOtRulesComboList() {
+		logger.info("OTRulesController -> getOtRulesComboList");
 		List<OtRuleComboDto> otRulesComboDtos = this.otRuleService.getOtRuleComboList();
 		return otRulesComboDtos;
 	}
 	
-	@RequestMapping(value = "/otRulesController/getOTRuleList", method = RequestMethod.GET)
+	@RequestMapping(value = "/otRulesController/getOtRuleList", method = RequestMethod.GET)
 	public @ResponseBody
-	List<OtRuleDto> getOTRuleList() {
-		logger.info("OTRulesController -> getOTRuleList");
+	List<OtRuleDto> getOtRuleList() {
+		logger.info("OTRulesController -> getOtRuleList");
 		List<OtRuleDto> otRuleDtos = this.otRuleService.getOtRuleList();
 		return otRuleDtos;
 	}
