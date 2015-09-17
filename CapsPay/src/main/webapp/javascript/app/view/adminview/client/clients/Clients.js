@@ -36,7 +36,7 @@ Ext.define('CapsPay.view.adminview.client.clients.Clients', {
 		columns : [ {
 			xtype : 'rownumberer'
 		}, {
-			text : 'IdClient',
+			text : 'ClientId',
 			minWidth:100,
 			hidden:true,
 			dataIndex : 'clientId'
@@ -50,7 +50,7 @@ Ext.define('CapsPay.view.adminview.client.clients.Clients', {
 			minWidth:200,
 			dataIndex : 'clientType'
 		}, {
-			text : 'IdTrackingKeySet',
+			text : 'TrackingKeySetId',
 			minWidth : 120,
 			hidden : true,
 			dataIndex : 'trackingKeySetId'

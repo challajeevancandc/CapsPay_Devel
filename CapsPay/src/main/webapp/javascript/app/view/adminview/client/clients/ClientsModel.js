@@ -13,203 +13,202 @@ Ext.define('CapsPay.view.adminview.client.clients.ClientsModel', {
 			autoLoad : true,
 			proxy : {
 				type : 'ajax',
-				url : CapsPay.util.Helper.getServicePath() + 'Clients.json',
-				//url : 'clientsController/getClientsList',
+				url : 'clientController/getClientList',
 				reader : {
 					type : 'json',
 					rootProperty : 'Clients'
 				}
 			}
 		},
-		clietTypeList : {
+		clietTypeComboList : {
 			model : 'CapsPay.model.client.Clients',
 			autoLoad : true,
 			proxy : {
 				type : 'ajax',
-				url : CapsPay.util.Helper.getServicePath() + 'Clients.json',
+				url : 'clientController/getClietTypeComboList',
+				reader : {
+					type : 'json',
+					rootProperty : ''
+				}
+			}
+		},
+		trackingKeySetComboList : {
+			model : 'CapsPay.model.system.TrackingKeySet',
+			autoLoad : true,
+			proxy : {
+				type : 'ajax',
+				url : 'trackingKeySetController/getTrackingKeySetComboList',
+				reader : {
+					type : 'json',
+					rootProperty : ''
+				}
+			}
+		},
+		defaultDepartmentComboList : {
+			model : 'CapsPay.model.client.Clients',
+			autoLoad : true,
+			proxy : {
+				type : 'ajax',
+				url : 'clientController/getDefaultDepartmentComboList',
+				reader : {
+					type : 'json',
+					rootProperty : ''
+				}
+			}
+		},
+		reportGroupComboList : {
+			model : 'CapsPay.model.reports.ReportGroup',
+			autoLoad : true,
+			proxy : {
+				type : 'ajax',
+				url : 'reportGroupController/getReportGroupComboList',
 				reader : {
 					type : 'json',
 					rootProperty : 'Clients'
 				}
 			}
 		},
-		trackingKeySetList : {
-			model : 'CapsPay.model.client.Clients',
+		diskFormatComboList : {
+			model : 'CapsPay.model.setup.DiskFormat',
 			autoLoad : true,
 			proxy : {
 				type : 'ajax',
-				url : CapsPay.util.Helper.getServicePath() + 'Clients.json',
+				url : 'diskFormatController/getDiskFormatComboList',
 				reader : {
 					type : 'json',
 					rootProperty : 'Clients'
 				}
 			}
 		},
-		defaultDepartmentList : {
-			model : 'CapsPay.model.client.Clients',
+		costGroupComboList : {
+			model : 'CapsPay.model.setup.CostGroup',
 			autoLoad : true,
 			proxy : {
 				type : 'ajax',
-				url : CapsPay.util.Helper.getServicePath() + 'Clients.json',
+				url : 'costGroupController/getCostGroupComboList',
 				reader : {
 					type : 'json',
 					rootProperty : 'Clients'
 				}
 			}
 		},
-		reportGroupList : {
+		clientParentComboList : {
 			model : 'CapsPay.model.client.Clients',
 			autoLoad : true,
 			proxy : {
 				type : 'ajax',
-				url : CapsPay.util.Helper.getServicePath() + 'Clients.json',
+				url : 'clientController/getClientParentComboList',
 				reader : {
 					type : 'json',
-					rootProperty : 'Clients'
+					rootProperty : ''
 				}
 			}
 		},
-		diskFormatList : {
+		defaultProjectSpecialRuleComboList : {
 			model : 'CapsPay.model.client.Clients',
 			autoLoad : true,
 			proxy : {
 				type : 'ajax',
-				url : CapsPay.util.Helper.getServicePath() + 'Clients.json',
+				url : 'clientController/getDefaultProjectSpecialRuleComboList',
 				reader : {
 					type : 'json',
-					rootProperty : 'Clients'
+					rootProperty : ''
 				}
 			}
 		},
-		costGroupList : {
+		timecardSOWComboList : {
 			model : 'CapsPay.model.client.Clients',
 			autoLoad : true,
 			proxy : {
 				type : 'ajax',
-				url : CapsPay.util.Helper.getServicePath() + 'Clients.json',
+				url : 'clientController/getTimecardSOWComboList',
 				reader : {
 					type : 'json',
-					rootProperty : 'Clients'
+					rootProperty : ''
 				}
 			}
 		},
-		clientParentList : {
+		producersWeekSOWComboList : {
 			model : 'CapsPay.model.client.Clients',
 			autoLoad : true,
 			proxy : {
 				type : 'ajax',
-				url : CapsPay.util.Helper.getServicePath() + 'Clients.json',
+				url : 'clientController/getProducersWeekSOWComboList',
 				reader : {
 					type : 'json',
-					rootProperty : 'Clients'
+					rootProperty : ''
 				}
 			}
 		},
-		defaultProjectSpecialRuleList : {
+		premiumOTComboList : {
 			model : 'CapsPay.model.client.Clients',
 			autoLoad : true,
 			proxy : {
 				type : 'ajax',
-				url : CapsPay.util.Helper.getServicePath() + 'Clients.json',
+				url : 'clientController/getPremiumOTComboList',
 				reader : {
 					type : 'json',
-					rootProperty : 'Clients'
+					rootProperty : ''
 				}
 			}
 		},
-		timecardSOWList : {
+		billingPoolComboList : {
 			model : 'CapsPay.model.client.Clients',
 			autoLoad : true,
 			proxy : {
 				type : 'ajax',
-				url : CapsPay.util.Helper.getServicePath() + 'Clients.json',
+				url : 'clientController/getBillingPoolComboList',
 				reader : {
 					type : 'json',
-					rootProperty : 'Clients'
+					rootProperty : ''
 				}
 			}
 		},
-		producersWeekSOWList : {
-			model : 'CapsPay.model.client.Clients',
+		productLineComboList : {
+			model : 'CapsPay.model.setup.ProductLine',
 			autoLoad : true,
 			proxy : {
 				type : 'ajax',
-				url : CapsPay.util.Helper.getServicePath() + 'Clients.json',
+				url : 'productLineController/getProductLineComboList',
 				reader : {
 					type : 'json',
-					rootProperty : 'Clients'
+					rootProperty : ''
 				}
 			}
 		},
-		premiumOTList : {
-			model : 'CapsPay.model.client.Clients',
+		wcGroupComboList : {
+			model : 'CapsPay.model.setup.WcGroup',
 			autoLoad : true,
 			proxy : {
 				type : 'ajax',
-				url : CapsPay.util.Helper.getServicePath() + 'Clients.json',
+				url : 'wcGroupController/getWcGroupComboList',
 				reader : {
 					type : 'json',
-					rootProperty : 'Clients'
+					rootProperty : ''
 				}
 			}
 		},
-		billingPoolList : {
+		checkSubDetailComboList : {
 			model : 'CapsPay.model.client.Clients',
 			autoLoad : true,
 			proxy : {
 				type : 'ajax',
-				url : CapsPay.util.Helper.getServicePath() + 'Clients.json',
+				url : 'clientController/getCheckSubDetailComboList',
 				reader : {
 					type : 'json',
-					rootProperty : 'Clients'
+					rootProperty : ''
 				}
 			}
 		},
-		productLineList : {
+		creditTermsComboList : {
 			model : 'CapsPay.model.client.Clients',
 			autoLoad : true,
 			proxy : {
 				type : 'ajax',
-				url : CapsPay.util.Helper.getServicePath() + 'Clients.json',
+				url : 'clientController/getCreditTermsComboList',
 				reader : {
 					type : 'json',
-					rootProperty : 'Clients'
-				}
-			}
-		},
-		wcGroupList : {
-			model : 'CapsPay.model.client.Clients',
-			autoLoad : true,
-			proxy : {
-				type : 'ajax',
-				url : CapsPay.util.Helper.getServicePath() + 'Clients.json',
-				reader : {
-					type : 'json',
-					rootProperty : 'Clients'
-				}
-			}
-		},
-		checkSubDetailList : {
-			model : 'CapsPay.model.client.Clients',
-			autoLoad : true,
-			proxy : {
-				type : 'ajax',
-				url : CapsPay.util.Helper.getServicePath() + 'Clients.json',
-				reader : {
-					type : 'json',
-					rootProperty : 'Clients'
-				}
-			}
-		},
-		creditTermsList : {
-			model : 'CapsPay.model.client.Clients',
-			autoLoad : true,
-			proxy : {
-				type : 'ajax',
-				url : CapsPay.util.Helper.getServicePath() + 'Clients.json',
-				reader : {
-					type : 'json',
-					rootProperty : 'Clients'
+					rootProperty : ''
 				}
 			}
 		}

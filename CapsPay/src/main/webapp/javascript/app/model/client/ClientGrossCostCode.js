@@ -77,6 +77,10 @@ Ext.define('CapsPay.model.client.ClientGrossCostCode', {
 				type : 'string'
 			},
 			{
+				name : 'tk5Val',
+				type : 'string'
+			},
+			{
 				name : 'tk6Val',
 				type : 'string'
 			},
@@ -98,6 +102,10 @@ Ext.define('CapsPay.model.client.ClientGrossCostCode', {
 			},
 			{
 				name : 'deleted',
+				type : 'int'
+			},
+			{
+				name : 'sortOrder',
 				type : 'int'
 			},
 			{

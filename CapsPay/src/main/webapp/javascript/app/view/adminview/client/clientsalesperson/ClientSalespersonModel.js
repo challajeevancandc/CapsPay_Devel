@@ -22,7 +22,7 @@ Ext.define('CapsPay.view.adminview.client.clientsalesperson.ClientSalespersonMod
 						}
 					}
 				},
-				salespersonList : {
+				salespersonComboList : {
 					model : 'CapsPay.model.client.ClientSalesperson',
 					autoLoad : false,
 					proxy : {

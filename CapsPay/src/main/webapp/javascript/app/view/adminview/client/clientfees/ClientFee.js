@@ -141,16 +141,16 @@ Ext.define('CapsPay.view.adminview.client.clientfees.ClientFee', {
 			hidden : true,
 			dataIndex : 'capTotalInvoiceAmt'
 		}, {
-			text : 'IdClient Fee',
+			text : 'Client Fee Id',
 			minWidth : 100,
 			flex : 1,
 			hidden : true,
-			dataIndex : 'idClientFee'
+			dataIndex : 'clientFeeId'
 		}, {
-			text : 'IdFee Type',
+			text : 'Fee Type Id',
 			minWidth : 100,
 			hidden : true,
-			dataIndex : 'idFeeType'
+			dataIndex : 'feeTypeId'
 		}, {
 			text : 'Default Rate',
 			minWidth : 100,

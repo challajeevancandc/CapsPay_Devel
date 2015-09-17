@@ -17,7 +17,7 @@ Ext.define('CapsPay.view.adminview.client.clienttruckloadingdates.ClientTruckLoa
 					// For year combo store
 					populateYearCombo : function() {
 						var eorCmb = Ext.ComponentQuery.query('#headerEorComboItemId')[0];
-						var store = this.getStore('yearList');
+						var store = this.getStore('yearComboList');
 						// load year combo
 						Helper.getStoreRecordsBasedUponId(store, eorCmb);
 					},
@@ -28,7 +28,7 @@ Ext.define('CapsPay.view.adminview.client.clienttruckloadingdates.ClientTruckLoa
 						var eorCmb = Ext.ComponentQuery.query('#headerEorComboItemId')[0];
 						if (eorCmb) {
 							store.getProxy().setExtraParams({
-								'ideor' : eorCmb.getValue(),
+								'eorId' : eorCmb.getValue(),
 								'year' : cmb.getValue()
 							});
 							store.load();
@@ -36,8 +36,7 @@ Ext.define('CapsPay.view.adminview.client.clienttruckloadingdates.ClientTruckLoa
 						// reload eor sui list based upon year
 						// Helper.getStoreRecordsBasedUponId(store, cmb);
 						// Searching the save button
-						var saveBtn = Ext.ComponentQuery.query(
-								'button[text="Save"]', this.getView())[0];
+						var saveBtn = Ext.ComponentQuery.query('button[text="Save"]', this.getView())[0];
 						if (saveBtn) {
 							// enabling save button
 							saveBtn.setDisabled(false);
@@ -49,8 +48,7 @@ Ext.define('CapsPay.view.adminview.client.clienttruckloadingdates.ClientTruckLoa
 					 * the save button when viewmodel is initializing
 					 */
 					initViewModel : function(viewModel) {
-						var saveBtn = Ext.ComponentQuery.query(
-								'button[text="Save"]', this.getView())[0];
+						var saveBtn = Ext.ComponentQuery.query('button[text="Save"]', this.getView())[0];
 						if (saveBtn != undefined)
 							saveBtn.setDisabled(true);
 					}

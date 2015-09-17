@@ -13,6 +13,10 @@ Ext.define('CapsPay.model.client.ClientCoordinator', {
 				type : 'int'
 			},
 			{
+				name : 'coordinatorId',
+				type : 'string'
+			},
+			{
 				name : 'coordinatorName',
 				type : 'string'
 			},

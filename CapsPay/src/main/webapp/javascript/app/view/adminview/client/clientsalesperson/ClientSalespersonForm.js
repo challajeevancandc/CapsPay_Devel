@@ -27,9 +27,9 @@ Ext.define('CapsPay.view.adminview.client.clientsalesperson.ClientSalespersonFor
 	/* hidden field is used to save the form */
 	{
 		xtype : 'customtextfield',
-		fieldLabel : 'IdSalesperson',
+		fieldLabel : 'ClientSalespersonId',
 		hidden : true,
-		name : 'id'
+		name : 'clientSalespersonId'
 	}, {
 		xtype : 'customtextfield',
 		fieldLabel : 'UpdateCount',
@@ -42,7 +42,7 @@ Ext.define('CapsPay.view.adminview.client.clientsalesperson.ClientSalespersonFor
 		selectOnFocus : true,
 		fieldLabel : 'Salesperson',
 		bind : {
-			store : '{salespersonList}'
+			store : '{salespersonComboList}'
 		},
 		listConfig : {
 			minWidth : 300
@@ -53,7 +53,7 @@ Ext.define('CapsPay.view.adminview.client.clientsalesperson.ClientSalespersonFor
 		valueField : 'salespersonCode',
 		displayField : 'salespersonName',
 		queryMode : 'local',
-		name : 'salespersonName'
+		name : 'salespersonCode'
 	}, {
 		xtype : 'customnumberfield',
 		fieldLabel : 'Rate Year 1',

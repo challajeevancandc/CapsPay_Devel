@@ -42,10 +42,10 @@ Ext.define('CapsPay.view.adminview.client.clientfringemapping.ClientFringeMappin
 											fieldLabel : 'Fringe Rule',
 											cls : 'tbLblCls',
 											labelSeparator : '',
-											valueField : 'id',
+											valueField : 'fringeRuleId',
 											displayField : 'fringeRuleName',
 											emptyText : 'Select Fringe...',
-											reference : 'fringeRuleComboForClientFringeMapping',
+											reference : 'fringeRuleCombo',
 											queryMode : 'local',
 											width : '50%',
 											maxWidth : 450,
@@ -53,7 +53,7 @@ Ext.define('CapsPay.view.adminview.client.clientfringemapping.ClientFringeMappin
 												minWidth : 300
 											},
 											bind : {
-												store : '{fringeRuleList}'
+												store : '{fringeRuleComboList}'
 											},
 											listeners : {
 												select : 'onFringeRuleSelect'
@@ -62,25 +62,25 @@ Ext.define('CapsPay.view.adminview.client.clientfringemapping.ClientFringeMappin
 								columns : [ {
 									xtype : 'rownumberer'
 								}, {
-									text : 'Idfr Fringe Mapping',
+									text : 'Fringe Mapping Id',
 									minWidth : 120,
 									hidden : true,
-									dataIndex : 'id'
+									dataIndex : 'clientFringeMappingId'
 								}, {
-									text : 'IdClient',
+									text : 'Client Id',
 									minWidth : 100,
 									hidden : true,
-									dataIndex : 'idClient'
+									dataIndex : 'clientId'
 								}, {
-									text : 'Idfr Fringe Rule',
+									text : 'Fringe Rule Id',
 									minWidth : 100,
 									hidden : true,
-									dataIndex : 'idFringeRule'
+									dataIndex : 'fringeRuleId'
 								}, {
-									text : 'Idfr Fringe Line',
+									text : 'Fringe Line Id',
 									minWidth : 100,
 									hidden : true,
-									dataIndex : 'idFringeLine'
+									dataIndex : 'fringeLineId'
 								}, {
 									text : 'Fringe Line',
 									minWidth : 120,
@@ -94,26 +94,30 @@ Ext.define('CapsPay.view.adminview.client.clientfringemapping.ClientFringeMappin
 									minWidth : 150,
 									dataIndex : 'mapType'
 								}, {
-									text : 'AICP#',
+									text : 'Tk1 Val',
 									minWidth : 100,
-									dataIndex : 'aicpNumber'
+									dataIndex : 'tk1Val'
 								}, {
-									text : '',
-									minWidth : 100
+									text : 'Tk2 Val',
+									minWidth : 100,
+									dataIndex : 'tk2Val'
 								}, {
-									text : '',
-									minWidth : 100
+									text : 'Tk3 Val',
+									minWidth : 100,
+									dataIndex : 'tk3Val'
 								}, {
-									text : '',
-									minWidth : 100
+									text : 'Tk4 Val',
+									minWidth : 100,
+									dataIndex : 'tk4Val'
 								}, {
-									text : '',
-									minWidth : 100
+									text : 'Tk5 Val',
+									minWidth : 100,
+									dataIndex : 'tk5Val'
 								}, {
 									text : 'FROM:AICP#',
 									minWidth : 100,
 									flex : 1,
-									dataIndex : 'fromAicpNumber'
+									dataIndex : 'tk1From'
 								}, {
 									text : 'TK 2 From',
 									minWidth : 100,
@@ -142,7 +146,7 @@ Ext.define('CapsPay.view.adminview.client.clientfringemapping.ClientFringeMappin
 									text : 'TO:AICP#',
 									minWidth : 100,
 									flex : 1,
-									dataIndex : 'toAicpNumber'
+									dataIndex : 'tk1To'
 								}, {
 									text : 'TK 2 To',
 									minWidth : 100,

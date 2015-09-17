@@ -37,7 +37,23 @@ Ext.define('CapsPay.model.client.ClientFringeMapping', {
 				type : 'string'
 			},
 			{
-				name : 'aicpNumber',
+				name : 'tk1Val',
+				type : 'string'
+			},
+			{
+				name : 'tk2Val',
+				type : 'string'
+			},
+			{
+				name : 'tk3Val',
+				type : 'string'
+			},
+			{
+				name : 'tk4Val',
+				type : 'string'
+			},
+			{
+				name : 'tk5Val',
 				type : 'string'
 			},
 			{

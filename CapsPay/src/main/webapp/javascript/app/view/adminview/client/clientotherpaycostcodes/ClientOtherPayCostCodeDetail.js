@@ -39,7 +39,7 @@ Ext.define('CapsPay.view.adminview.client.clientotherpaycostcodes.ClientOtherPay
 							  fieldLabel : 'Contract Name',
 							  cls : 'tbLblCls',
 							  labelSeparator : '',
-							  valueField : 'id',
+							  valueField : 'contractId',
 							  displayField : 'contractName', 
 							  emptyText : 'Select Contract...', 
 							  reference : 'contractComboForClientOtherPayCostCode', 
@@ -59,35 +59,35 @@ Ext.define('CapsPay.view.adminview.client.clientotherpaycostcodes.ClientOtherPay
 						columns : [ {
 							xtype : 'rownumberer'
 						}, {
-							text : 'IdhgRVRuleAssignment',
+							text : 'ClientOtherPayCostCodeId',
 							minWidth : 120,
 							hidden : true,
-							dataIndex : 'id'
+							dataIndex : 'clientOtherPayCostCodeId'
 						}, {
-							text : 'IdContract',
+							text : 'ContractId',
 							minWidth : 100,
 							hidden : true,
-							dataIndex : 'idContract'
+							dataIndex : 'contractId'
 						}, {
-							text : 'IdUnionContract',
+							text : 'ContractUnionId',
 							minWidth : 100,
 							hidden : true,
-							dataIndex : 'idUnionContract'
+							dataIndex : 'contractUnionId'
 						}, {
-							text : 'IdSchedule',
+							text : 'ScheduleId',
 							minWidth : 200,
 							hidden : true,
-							dataIndex : 'idSchedule'
+							dataIndex : 'scheduleId'
 						}, {
-							text : 'IdScheduleOccupation',
+							text : 'ScheduleOccupationId',
 							minWidth : 150,
 							hidden : true,
-							dataIndex : 'idScheduleOccupation'
+							dataIndex : 'scheduleOccupationId'
 						}, {
-							text : 'IdUnionJurisdiction',
+							text : 'UnionJurisdictionId',
 							minWidth : 150,
 							hidden : true,
-							dataIndex : 'idUnionJurisdiction'
+							dataIndex : 'unionJurisdictionId'
 						}, {
 							text : 'Union Id',
 							minWidth : 100,
@@ -100,7 +100,7 @@ Ext.define('CapsPay.view.adminview.client.clientotherpaycostcodes.ClientOtherPay
 						}, {
 							text : 'Occ Code',
 							minWidth : 100,
-							dataIndex : 'occCode'
+							dataIndex : 'occupationCode'
 						}, {
 							text : 'Contract Type',
 							minWidth : 150,

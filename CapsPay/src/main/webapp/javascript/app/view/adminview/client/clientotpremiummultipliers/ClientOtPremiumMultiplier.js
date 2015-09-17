@@ -46,14 +46,14 @@ Ext.define('CapsPay.view.adminview.client.clientotpremiummultipliers.ClientOtPre
 											valueField : 'id',
 											displayField : 'value',
 											emptyText : 'Select hours...',
-											reference : 'otBasedOnHrsCmbForClientOtPremiumMultiplier',
+											reference : 'otBasedOnHrsCombo',
 											queryMode : 'local',
 											width : '60%',
 											labelWidth : 150,
 											maxWidth : 300,
 											maxLength : 4,
 											bind : {
-												store : '{clientOtBasedOnHoursList}'
+												store : '{clientOtBasedOnHoursComboList}'
 											},
 											listeners : {
 												select : 'onOtBasedOnHoursSelect'
@@ -82,15 +82,15 @@ Ext.define('CapsPay.view.adminview.client.clientotpremiummultipliers.ClientOtPre
 								columns : [ {
 									xtype : 'rownumberer'
 								}, {
-									text : 'Idclient Ot Prem Mult',
+									text : 'Client Ot Premium Multiplier Id',
 									minWidth : 130,
 									hidden : true,
-									dataIndex : 'id'
+									dataIndex : 'clientOtPremiumMultiplierId'
 								}, {
-									text : 'IdClient',
+									text : 'ClientId',
 									minWidth : 130,
 									hidden : true,
-									dataIndex : 'idClient'
+									dataIndex : 'clientId'
 								}, {
 									text : 'Ot Premium Based On',
 									minWidth : 130,
@@ -100,17 +100,17 @@ Ext.define('CapsPay.view.adminview.client.clientotpremiummultipliers.ClientOtPre
 									text : 'Reg. Mult',
 									minWidth : 130,
 									flex : 1,
-									dataIndex : 'htgMult'
+									dataIndex : 'htgMultiplier'
 								}, {
 									text : 'OT Premium Mult',
 									minWidth : 130,
 									flex : 1,
-									dataIndex : 'otPremiumMult'
+									dataIndex : 'otPremiumMultiplier'
 								}, {
 									text : 'OT Premium Mult Decimal',
 									minWidth : 200,
 									flex : 1,
-									dataIndex : 'otPremiumMultDecimal'
+									dataIndex : 'otPremiumMultiplierDecimal'
 								}, {
 									text : 'Update Count',
 									minWidth : 100,

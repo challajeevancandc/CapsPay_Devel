@@ -15,13 +15,11 @@ Ext.define('CapsPay.view.adminview.client.clientotherpaycostcodes.ClientOtherPay
 					alias : 'controller.client-clientotherpaycostcodedetail-viewctrl',
 
 					onContractSelect : function(cmb, rec, eOpts) {
-						var store = this
-								.getStore('clientOtherPayCostCodeMappingList');
+						var store = this.getStore('clientOtherPayCostCodeMappingList');
 						// reload records based upon id selection
 						Helper.getStoreRecordsBasedUponId(store, cmb);
 						// Searching the save button
-						var saveBtn = Ext.ComponentQuery.query(
-								'button[text="Save"]', this.getView())[0];
+						var saveBtn = Ext.ComponentQuery.query('button[text="Save"]', this.getView())[0];
 						if (saveBtn) {
 							// enabling save button
 							saveBtn.setDisabled(false);
@@ -33,8 +31,7 @@ Ext.define('CapsPay.view.adminview.client.clientotherpaycostcodes.ClientOtherPay
 					// viewmodel is
 					// initializing
 					initViewModel : function(viewModel) {
-						var saveBtn = Ext.ComponentQuery.query(
-								'button[text="Save"]', this.getView())[0];
+						var saveBtn = Ext.ComponentQuery.query('button[text="Save"]', this.getView())[0];
 						if (saveBtn != undefined)
 							saveBtn.setDisabled(true);
 					}

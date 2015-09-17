@@ -39,7 +39,7 @@ Ext.define('CapsPay.view.adminview.client.clientexpensecostcodes.ClientExpenseCo
 							  fieldLabel : 'Contract Name', 
 							  cls : 'tbLblCls',
 							  labelSeparator : '',
-							  valueField : 'id',
+							  valueField : 'contractId',
 							  displayField : 'contractName', 
 							  emptyText : 'Select Contract...', 
 							  reference : 'contractComboForClientExpenseCostCode', 
@@ -62,32 +62,32 @@ Ext.define('CapsPay.view.adminview.client.clientexpensecostcodes.ClientExpenseCo
 							text : 'IdhgRVRuleAssignment',
 							minWidth : 120,
 							hidden : true,
-							dataIndex : 'id'
+							dataIndex : 'clientExpenseCostCodeId'
 						}, {
-							text : 'IdContract',
+							text : 'Contract Id',
 							minWidth : 100,
 							hidden : true,
-							dataIndex : 'idContract'
+							dataIndex : 'contractId'
 						}, {
-							text : 'IdUnionContract',
+							text : 'Contract Union Id',
 							minWidth : 100,
 							hidden : true,
-							dataIndex : 'idUnionContract'
+							dataIndex : 'contractUnionId'
 						}, {
-							text : 'IdSchedule',
+							text : 'Schedule Id',
 							minWidth : 200,
 							hidden : true,
-							dataIndex : 'idSchedule'
+							dataIndex : 'scheduleId'
 						}, {
-							text : 'IdScheduleOccupation',
+							text : 'ScheduleOccupationId',
 							minWidth : 150,
 							hidden : true,
-							dataIndex : 'idScheduleOccupation'
+							dataIndex : 'scheduleOccupationId'
 						}, {
-							text : 'IdUnionJurisdiction',
+							text : 'UnionJurisdictionId',
 							minWidth : 150,
 							hidden : true,
-							dataIndex : 'idUnionJurisdiction'
+							dataIndex : 'unionJurisdictionId'
 						}, {
 							text : 'Union Id',
 							minWidth : 100,
@@ -100,7 +100,7 @@ Ext.define('CapsPay.view.adminview.client.clientexpensecostcodes.ClientExpenseCo
 						}, {
 							text : 'Occ Code',
 							minWidth : 100,
-							dataIndex : 'occCode'
+							dataIndex : 'occupationCode'
 						}, {
 							text : 'Contract Type',
 							minWidth : 150,
@@ -148,7 +148,13 @@ Ext.define('CapsPay.view.adminview.client.clientexpensecostcodes.ClientExpenseCo
 							minWidth : 100,
 							flex : 1,
 							dataIndex : 'tk4Val'
-						}, {
+						},
+						 {
+							text : 'TK 5 Val',
+							minWidth : 100,
+							flex : 1,
+							dataIndex : 'tk5Val'
+						},{
 							text : 'TK 6 Val',
 							minWidth : 100,
 							flex : 1,
@@ -215,6 +221,7 @@ Ext.define('CapsPay.view.adminview.client.clientexpensecostcodes.ClientExpenseCo
 						collapsible : true,
 						hideCollapseTool : true,
 						header : false,
+						permissionType : 'AsExpenseAssignment',
 						reference : 'clientExpenseCostCodeForm'
 					}
 

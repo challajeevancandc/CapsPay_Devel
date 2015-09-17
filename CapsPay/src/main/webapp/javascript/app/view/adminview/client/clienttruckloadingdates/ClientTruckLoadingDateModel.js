@@ -21,7 +21,7 @@ Ext.define('CapsPay.view.adminview.client.clienttruckloadingdates.ClientTruckLoa
 				}
 			}
 		},
-		yearList : {
+		yearComboList : {
 			model : 'CapsPay.model.client.ClientTruckLoadingDate',
 			autoLoad : false,
 			autoDestroy : true,

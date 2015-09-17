@@ -22,7 +22,7 @@ Ext.define('CapsPay.view.adminview.client.clientgrosscostcodes.ClientGrossCostCo
 								}
 							}
 						},
-						htgPayCodeList : {
+						htgPayCodeComboList : {
 							model : 'CapsPay.model.setup.ContractUnionScheduleOccupation',
 							autoLoad : false,
 							proxy : {
@@ -34,31 +34,41 @@ Ext.define('CapsPay.view.adminview.client.clientgrosscostcodes.ClientGrossCostCo
 								}
 							}
 						},
-						dayNumberList : {
-							model : 'CapsPay.model.system.HireLocation',
-							autoLoad : false,
-							proxy : {
-								type : 'ajax',
-								url : '',
-								reader : {
-									type : 'json',
-									rootProperty : ''
-								}
+						dayNumberComboList : {
+							fields : [ 'dayNumber', 'description' ],
+							data : [ {
+								"dayNumber" : "5",
+								"description" : "Days 1 - 5"
+							}, {
+								"dayNumber" : "5X",
+								"description" : "Day 5"
+							}, {
+								"dayNumber" : "6",
+								"description" : "Day 6"
+							}, {
+								"dayNumber" : "7",
+								"description" : "Day 7"
 							}
+							]
 						},
-						dayOfWeekList : {
-							model : 'CapsPay.model.system.HireLocation',
-							autoLoad : false,
-							proxy : {
-								type : 'ajax',
-								url : '',
-								reader : {
-									type : 'json',
-									rootProperty : ''
-								}
+						dayOfWeekComboList : {
+							fields : [ 'dayOfWeek', 'dayOfWeekDescription' ],
+							data : [ {
+								"dayOfWeek" : "6",
+								"dayOfWeekDescription" : "Friday"
+							}, {
+								"dayOfWeek" : "7",
+								"dayOfWeekDescription" : "Saturday"
+							}, {
+								"dayOfWeek" : "1",
+								"dayOfWeekDescription" : "Sunday"
+							}, {
+								"dayOfWeek" : "H",
+								"dayOfWeekDescription" : "Holiday"
 							}
+							]
 						},
-						unionLocalListBasedUponContract : {
+						unionLocalComboListBasedUponContract : {
 							model : 'CapsPay.model.setup.Union',
 							autoLoad : false,
 							proxy : {
@@ -70,7 +80,7 @@ Ext.define('CapsPay.view.adminview.client.clientgrosscostcodes.ClientGrossCostCo
 								}
 							}
 						},
-						scheduleListBasedUponUnion : {
+						scheduleComboListBasedUponUnion : {
 							model : 'CapsPay.model.setup.ContractUnionSchedule',
 							autoLoad : false,
 							proxy : {
@@ -82,7 +92,7 @@ Ext.define('CapsPay.view.adminview.client.clientgrosscostcodes.ClientGrossCostCo
 								}
 							}
 						},
-						occCodeListBasedUponSchedule : {
+						occupationCodeComboListBasedUponSchedule : {
 							model : 'CapsPay.model.setup.ContractUnionScheduleOccupation',
 							autoLoad : false,
 							proxy : {

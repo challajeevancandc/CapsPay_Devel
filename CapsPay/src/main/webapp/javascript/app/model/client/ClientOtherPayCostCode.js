@@ -17,7 +17,7 @@ Ext.define('CapsPay.model.client.ClientOtherPayCostCode', {
 				type : 'int'
 			},
 			{
-				name : 'unionContractId',
+				name : 'contractUnionId',
 				type : 'int'
 			},
 			{

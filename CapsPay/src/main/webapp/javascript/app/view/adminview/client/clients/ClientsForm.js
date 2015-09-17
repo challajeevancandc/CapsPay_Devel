@@ -23,6 +23,20 @@ Ext
 						labelWidth : 140,
 					},
 					items : [
+
+							/* hidden field is used to save the form */
+							{
+								xtype : 'customtextfield',
+								fieldLabel : 'Client Id',
+								hidden : true,
+								name : 'clientId'
+							}, {
+								xtype : 'customtextfield',
+								fieldLabel : 'UpdateCount',
+								hidden : true,
+								name : 'updateCount'
+							},
+							/* eof the hidden field */
 							{
 								xtype : 'container',
 								layout : 'column',
@@ -40,13 +54,7 @@ Ext
 												labelWidth : 140,
 												width : '100%'
 											},
-											items : [{
-												xtype : 'customtextfield',
-												fieldLabel : 'Id Client',
-												//anchor : '40%',
-												hidden : true,
-												name : 'clientId'
-											},
+											items : [
 													{
 														xtype : 'customtextfield',
 														fieldLabel : 'Client Name',
@@ -100,8 +108,9 @@ Ext
 //															minWidth : 400
 //														},
 //														bind : {
-//															store : '{clietTypeList}'
+//															store : '{clietTypeComboList}'
 //														},
+														name : 'clientType',
 														maxWidth : 300
 													},
 													{
@@ -109,14 +118,14 @@ Ext
 														selectOnFocus : true,
 														fieldLabel : 'Tracking Key Set',
 														name : 'trackingKeySetId',
-														valueField : 'id',
+														valueField : 'trackingKeySetId',
 														displayField : 'value',
 														queryMode : 'local',
 //														listConfig : {
 //															minWidth : 400
 //														},
 //														bind : {
-//															store : '{trackingKeySetList}'
+//															store : '{trackingKeySetComboList}'
 //														},
 														maxWidth : 300
 													},
@@ -146,9 +155,10 @@ Ext
 																	listConfig : {
 																		minWidth : 400
 																	},
+																	name : 'amDept',
 																	queryMode : 'local'//,
 																	/*bind : {
-																		store : '{defaultDepartmentList}'
+																		store : '{defaultDepartmentComboList}'
 																	}*/
 																},
 																{
@@ -227,7 +237,7 @@ Ext
 																{
 																	xtype : 'checkbox',
 																	fieldLabel : 'Incl Gold Hrs In Week Gty',
-																	name : 'inclGoldHrsInWeeklyGty',
+																	name : 'includeGoldHrsInWeeklyGty',
 																	margin : '0 0 0 10',
 																	width : 180,
 																	labelAlign : 'right',
@@ -296,14 +306,14 @@ Ext
 														fieldLabel : 'Report Group',
 														name : 'reportGroupId',
 //														allowBlank : false,
-														valueField : 'id',
-														displayField : 'value',
+														valueField : 'reportGroupId',
+														displayField : 'reportGroup',
 														queryMode : 'local',
 														listConfig : {
 															minWidth : 400
 														},
 														bind : {
-															store : '{reportGroupList}'
+															store : '{reportGroupComboList}'
 														},
 														maxWidth : 300
 													},
@@ -312,14 +322,14 @@ Ext
 														selectOnFocus : true,
 														fieldLabel : 'Disk Format',
 														name : 'diskFormatId',
-														valueField : 'id',
-														displayField : 'value',
+														valueField : 'diskFormatId',
+														displayField : 'diskFormat',
 														queryMode : 'local',
 														listConfig : {
 															minWidth : 400
 														},
 														bind : {
-															store : '{diskFormatList}'
+															store : '{diskFormatComboList}'
 														},
 														maxWidth : 300
 													},
@@ -328,14 +338,14 @@ Ext
 														selectOnFocus : true,
 														fieldLabel : 'Cost Group',
 														name : 'costGroupId',
-														valueField : 'id',
-														displayField : 'value',
+														valueField : 'costGroupId',
+														displayField : 'costGroup',
 														queryMode : 'local',
 														listConfig : {
 															minWidth : 400
 														},
 														bind : {
-															store : '{costGroupList}'
+															store : '{costGroupComboList}'
 														},
 														maxWidth : 300
 													},
@@ -351,14 +361,14 @@ Ext
 														selectOnFocus : true,
 														fieldLabel : 'Client Parent',
 														name : 'clientParentId',
-														valueField : 'id',
+														valueField : 'clientParentId',
 														displayField : 'value',
 														queryMode : 'local',
 														listConfig : {
 															minWidth : 400
 														},
 														bind : {
-															store : '{clientParentList}'
+															store : '{clientParentComboList}'
 														},
 														maxWidth : 400
 													},
@@ -457,38 +467,6 @@ Ext
 														maxWidth : 500
 
 													},
-													/*
-													 * { xtype :
-													 * 'container', layout : {
-													 * type:'hbox',
-													 * align:'stretch',
-													 * pack:'start' }, defaults : {
-													 * labelWidth : 170, width :
-													 * '40%' }, items : [ {
-													 * xtype : 'combo',
-													 * fieldLabel : 'Caps
-													 * Coordinators', name :
-													 * 'capsCoordinator',
-													 * valueField : 'id',
-													 * displayField : 'value',
-													 * queryMode : 'local',
-													 * maxWidth:400, width :
-													 * '60%', listConfig:{
-													 * minWidth:500 }, bind : {
-													 * store :
-													 * '{capsCoordinatorList}' } }, {
-													 * xtype : 'combo', name :
-													 * 'capsCoordinator2',
-													 * valueField : 'id',
-													 * displayField : 'value',
-													 * queryMode : 'local',
-													 * maxWidth:200,
-													 * listConfig:{ minWidth:500 },
-													 * bind : { store :
-													 * '{capsCoordinatorList}' },
-													 * margin : '0 0 0 20' }
-													 *  ] },
-													 */
 													{
 														xtype : 'fieldcontainer',
 														layout : {
@@ -543,7 +521,7 @@ Ext
 															minWidth : 500
 														},
 														bind : {
-															store : '{defaultProjectSpecialRuleList}'
+															store : '{defaultProjectSpecialRuleComboList}'
 														},
 														maxWidth : 500
 													},
@@ -559,7 +537,7 @@ Ext
 //															minWidth : 500
 //														},
 //														bind : {
-//															store : '{timecardSOWList}'
+//															store : '{timecardSOWComboList}'
 //														},
 														maxWidth : 500
 													},
@@ -575,7 +553,7 @@ Ext
 															minWidth : 500
 														},
 														bind : {
-															store : '{producersWeekSOWList}'
+															store : '{producersWeekSOWComboList}'
 														},
 														maxWidth : 500
 													},
@@ -596,8 +574,7 @@ Ext
 																	fieldLabel : 'Default Producers Wk',
 																	name : 'defaultProducersWk',
 																	value : new Date(),
-																	format : Helper
-																			.getDefaultDateFormat(),
+																	format : Helper.getDefaultDateFormat(),
 																	maxWidth : 300
 																},
 																{
@@ -610,7 +587,7 @@ Ext
 																	queryMode : 'local',
 																	margin : '0 0 0 20',
 																	bind : {
-																		store : '{premiumOTList}'
+																		store : '{premiumOTComboList}'
 																	},
 																	flex : 1,
 																	labelWidth : 80,
@@ -631,7 +608,7 @@ Ext
 															minWidth : 500
 														},
 														bind : {
-															store : '{billingPoolList}'
+															store : '{billingPoolComboList}'
 														},
 														maxWidth : 500
 													},
@@ -648,7 +625,7 @@ Ext
 															minWidth : 500
 														},
 														bind : {
-															store : '{productLineList}'
+															store : '{productLineComboList}'
 														},
 														maxWidth : 500
 													},
@@ -664,7 +641,7 @@ Ext
 															minWidth : 500
 														},
 														bind : {
-															store : '{wcGroupList}'
+															store : '{wcGroupComboList}'
 														},
 														maxWidth : 500
 													},
@@ -680,7 +657,7 @@ Ext
 															minWidth : 500
 														},
 														bind : {
-															store : '{checkSubDetailList}'
+															store : '{checkSubDetailComboList}'
 														},
 														maxWidth : 500
 													},
@@ -728,7 +705,7 @@ Ext
 																		minWidth : 500
 																	},
 																	bind : {
-																		store : '{creditTermsList}'
+																		store : '{creditTermsComboList}'
 																	},
 																	width : '40%',
 																	labelWidth : 135,

@@ -28,9 +28,9 @@ Ext.define('CapsPay.view.adminview.client.clientotherpaycostcodes.ClientOtherPay
 			/* hidden field is used to save the form */
 			{
 				xtype : 'customtextfield',
-				fieldLabel : 'IdOtherPayAssignment',
+				fieldLabel : 'clientOtherPayCostCodeId',
 				hidden : true,
-				name : 'id'
+				name : 'clientOtherPayCostCodeId'
 			}, {
 				xtype : 'customtextfield',
 				fieldLabel : 'UpdateCount',
@@ -43,7 +43,7 @@ Ext.define('CapsPay.view.adminview.client.clientotherpaycostcodes.ClientOtherPay
 				selectOnFocus : true,
 				fieldLabel : 'Union Local',
 				bind : {
-					store : '{unionLocalListBasedUponContract}'
+					store : '{unionLocalComboListBasedUponContract}'
 				},
 				listConfig : {
 					minWidth : 300
@@ -60,7 +60,7 @@ Ext.define('CapsPay.view.adminview.client.clientotherpaycostcodes.ClientOtherPay
 				selectOnFocus : true,
 				fieldLabel : 'Schedule',
 				bind : {
-					store : '{scheduleListBasedUponUnion}'
+					store : '{scheduleComboListBasedUponUnion}'
 				},
 				listConfig : {
 					minWidth : 300
@@ -77,7 +77,7 @@ Ext.define('CapsPay.view.adminview.client.clientotherpaycostcodes.ClientOtherPay
 				selectOnFocus : true,
 				fieldLabel : 'Occ Code',
 				bind : {
-					store : '{occCodeListBasedUponSchedule}'
+					store : '{occupationCodeComboListBasedUponSchedule}'
 				},
 				listConfig : {
 					minWidth : 300
@@ -88,13 +88,13 @@ Ext.define('CapsPay.view.adminview.client.clientotherpaycostcodes.ClientOtherPay
 				valueField : 'occCode',
 				displayField : 'occName',
 				queryMode : 'local',
-				name : 'occCode'
+				name : 'occupationCode'
 			}, {
 				xtype : 'combo',
 				selectOnFocus : true,
 				fieldLabel : 'Budget',
 				bind : {
-					store : '{budgetList}'
+					store : '{budgetComboList}'
 				},
 				listConfig : {
 					minWidth : 300
@@ -109,16 +109,16 @@ Ext.define('CapsPay.view.adminview.client.clientotherpaycostcodes.ClientOtherPay
 				selectOnFocus : true,
 				fieldLabel : 'Hiring Location',
 				bind : {
-					store : '{hiringLocationList}'
+					store : '{hiringLocationComboList}'
 				},
 				listConfig : {
 					minWidth : 300
 				},
 				maxWidth : 400,
-				valueField : 'idUnionJurisdiction',
-				displayField : 'name',
+				valueField : 'hireLocationId',
+				displayField : 'hireLocationName',
 				queryMode : 'local',
-				name : 'idUnionJurisdiction'
+				name : 'unionJurisdictionId'
 			}, {
 				xtype : 'combo',
 				selectOnFocus : true,
@@ -188,70 +188,70 @@ Ext.define('CapsPay.view.adminview.client.clientotherpaycostcodes.ClientOtherPay
 					fieldLabel : 'Tk1 Val',
 					maxWidth : 150,
 					maxLength : 20,
-					name : ''
+					name : 'tk1Val'
 				},{
 					xtype : 'customtextfield',
 					fieldLabel : 'Tk2 Val',
 					maxWidth : 150,
 					maxLength : 20,
 					margin : '0 0 0 5',
-					name : ''
+					name : 'tk2Val'
 				},{
 					xtype : 'customtextfield',
 					fieldLabel : 'Tk3 Val',
 					maxWidth : 150,
 					maxLength : 20,
 					margin : '0 0 0 5',
-					name : ''
+					name : 'tk3Val'
 				},{
 					xtype : 'customtextfield',
 					fieldLabel : 'Tk4 Val',
 					maxWidth : 150,
 					maxLength : 20,
 					margin : '0 0 0 5',
-					name : ''
+					name : 'tk4Val'
 				},{
 					xtype : 'customtextfield',
 					fieldLabel : 'Tk5 Val',
 					maxWidth : 150,
 					maxLength : 20,
 					margin : '0 0 0 5',
-					name : ''
+					name : 'tk5Val'
 				},{
 					xtype : 'customtextfield',
 					fieldLabel : 'Tk6 Val',
 					maxWidth : 150,
 					maxLength : 20,
 					margin : '0 0 0 5',
-					name : ''
+					name : 'tk6Val'
 				},{
 					xtype : 'customtextfield',
 					fieldLabel : 'Tk7 Val',
 					maxWidth : 150,
 					maxLength : 20,
 					margin : '0 0 0 5',
-					name : ''
+					name : 'tk7Val'
 				},{
 					xtype : 'customtextfield',
 					fieldLabel : 'Tk8 Val',
 					maxWidth : 150,
 					maxLength : 20,
 					margin : '0 0 0 5',
-					name : ''
+					name : 'tk8Val'
 				},{
 					xtype : 'customtextfield',
 					fieldLabel : 'Tk9 Val',
 					maxWidth : 150,
 					maxLength : 20,
 					margin : '0 0 0 5',
-					name : ''
+					name : 'tk9Val'
 				},{
 					xtype : 'customtextfield',
 					fieldLabel : 'Tk10 Val',
 					maxWidth : 150,
 					maxLength : 20,
 					margin : '0 0 0 5',
-					name : ''
+					name : 'tk10Val'
 				}  ]
 			},
 			{

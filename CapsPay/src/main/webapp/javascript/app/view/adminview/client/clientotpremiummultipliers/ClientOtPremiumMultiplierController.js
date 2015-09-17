@@ -17,26 +17,24 @@ Ext.define('CapsPay.view.adminview.client.clientotpremiummultipliers.ClientOtPre
 					// For  ot based on hours combo store
 					populateOtBasedOnHours : function() {
 						var eorCmb = Ext.ComponentQuery.query('#headerEorComboItemId')[0];
-						var store = this.getStore('clientOtBasedOnHoursList');
+						var store = this.getStore('clientOtBasedOnHoursComboList');
 						// load ot based on hours combo 
 						Helper.getStoreRecordsBasedUponId(store, eorCmb);
 					},
 
 					onOtBasedOnHoursSelect : function(cmb, rec, eOpts) {
 						// load ot premium multipliers  list based upon ot based on (hours)
-						var store = this
-								.getStore('clientOtPremiumMultiplierList');
+						var store = this.getStore('clientOtPremiumMultiplierList');
 						var eorCmb = Ext.ComponentQuery.query('#headerEorComboItemId')[0];
 						if (eorCmb) {
 							store.getProxy().setExtraParams({
-								'ideor' : eorCmb.getValue(),
+								'eorId' : eorCmb.getValue(),
 								'otBasedOnHours' : cmb.getValue()
 							});
 							store.load();
 						}
 						// Searching the save button
-						var saveBtn = Ext.ComponentQuery.query(
-								'button[text="Save"]', this.getView())[0];
+						var saveBtn = Ext.ComponentQuery.query('button[text="Save"]', this.getView())[0];
 						if (saveBtn) {
 							// enabling save button
 							saveBtn.setDisabled(false);
@@ -52,8 +50,7 @@ Ext.define('CapsPay.view.adminview.client.clientotpremiummultipliers.ClientOtPre
 					 * the save button when viewmodel is initializing
 					 */
 					initViewModel : function(viewModel) {
-						var saveBtn = Ext.ComponentQuery.query(
-								'button[text="Save"]', this.getView())[0];
+						var saveBtn = Ext.ComponentQuery.query('button[text="Save"]', this.getView())[0];
 						if (saveBtn != undefined)
 							saveBtn.setDisabled(true);
 					}

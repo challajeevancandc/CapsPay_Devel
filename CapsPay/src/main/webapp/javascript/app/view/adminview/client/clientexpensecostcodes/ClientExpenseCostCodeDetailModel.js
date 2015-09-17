@@ -22,7 +22,7 @@ Ext.define('CapsPay.view.adminview.client.clientexpensecostcodes.ClientExpenseCo
 								}
 							}
 						},
-						unionLocalListBasedUponContract : {
+						unionLocalComboListBasedUponContract : {
 							model : 'CapsPay.model.setup.Union',
 							autoLoad : false,
 							proxy : {
@@ -34,7 +34,7 @@ Ext.define('CapsPay.view.adminview.client.clientexpensecostcodes.ClientExpenseCo
 								}
 							}
 						},
-						scheduleListBasedUponUnion : {
+						scheduleComboListBasedUponUnion : {
 							model : 'CapsPay.model.setup.ContractUnionSchedule',
 							autoLoad : false,
 							proxy : {
@@ -46,7 +46,7 @@ Ext.define('CapsPay.view.adminview.client.clientexpensecostcodes.ClientExpenseCo
 								}
 							}
 						},
-						occCodeListBasedUponSchedule : {
+						occupationCodeComboListBasedUponSchedule : {
 							model : 'CapsPay.model.setup.ContractUnionScheduleOccupation',
 							autoLoad : false,
 							proxy : {
@@ -58,7 +58,7 @@ Ext.define('CapsPay.view.adminview.client.clientexpensecostcodes.ClientExpenseCo
 								}
 							}
 						},
-						budgetList : {
+						budgetComboList : {
 							model : 'CapsPay.model.setup.ContractUnionScheduleOccupation',
 							autoLoad : false,
 							proxy : {
@@ -70,7 +70,7 @@ Ext.define('CapsPay.view.adminview.client.clientexpensecostcodes.ClientExpenseCo
 								}
 							}
 						},
-						hiringLocationList : {
+						hiringLocationComboList : {
 							model : 'CapsPay.model.system.HireLocation',
 							autoLoad : false,
 							proxy : {
@@ -82,8 +82,8 @@ Ext.define('CapsPay.view.adminview.client.clientexpensecostcodes.ClientExpenseCo
 								}
 							}
 						},
-						workZoneList : {
-							model : 'CapsPay.model.system.HireLocation',
+						workZoneComboList : {
+							model : 'CapsPay.model.system.WorkZone',
 							autoLoad : false,
 							proxy : {
 								type : 'ajax',
@@ -94,20 +94,18 @@ Ext.define('CapsPay.view.adminview.client.clientexpensecostcodes.ClientExpenseCo
 								}
 							}
 						},
-						prodList : {
-							model : 'CapsPay.model.system.HireLocation',
+						prodComboList : {
+							//model : 'CapsPay.model.system.HireLocation',
+							fields:[{name : 'prod'}],
 							autoLoad : false,
-							proxy : {
-								type : 'ajax',
-								url : '',
-								reader : {
-									type : 'json',
-									rootProperty : ''
-								}
-							}
+							data : [
+							        {prod : 'On'},
+							        {prod : 'Off'}
+							        ]
+							
 						},
-						expenseList : {
-							model : 'CapsPay.model.system.HireLocation',
+						expenseComboList : {
+							model : 'CapsPay.model.system.ExpenseDefinition',
 							autoLoad : false,
 							proxy : {
 								type : 'ajax',
