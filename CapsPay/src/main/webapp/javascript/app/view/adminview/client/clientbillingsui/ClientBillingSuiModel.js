@@ -7,10 +7,10 @@
 Ext.define('CapsPay.view.adminview.client.clientbillingsui.ClientBillingSuiModel', {
 	extend : 'Ext.app.ViewModel',
 	alias : 'viewmodel.client-clientbillingsui-viewmodel',
-	requires : [ 'CapsPay.model.eor.BillingSui' ],
+	requires : [ 'CapsPay.model.client.ClientBillingSui' ],
 	stores : {
 		clientBillingSuiList : {
-			model : 'CapsPay.model.eor.BillingSui',
+			model : 'CapsPay.model.client.ClientBillingSui',
 			autoLoad : false,
 			proxy : {
 				type : 'ajax',
@@ -22,7 +22,7 @@ Ext.define('CapsPay.view.adminview.client.clientbillingsui.ClientBillingSuiModel
 			}
 		},
 		yearList : {
-			model : 'CapsPay.model.eor.BillingSui',
+			model : 'CapsPay.model.client.ClientBillingSui',
 			autoLoad : true,
 			autoDestroy : true,
 			proxy : {

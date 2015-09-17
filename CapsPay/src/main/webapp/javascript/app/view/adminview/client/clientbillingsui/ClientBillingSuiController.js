@@ -21,14 +21,14 @@ Ext.define('CapsPay.view.adminview.client.clientbillingsui.ClientBillingSuiContr
 		Helper.getStoreRecordsBasedUponId(store, eorCmb);
 	},
 
-	onYearSelect : function(cmb, rec, eOpts) {
+	onYearSelect : function(yearCmb, rec, eOpts) {
 		// reload eor sui list based upon year
 		var store = this.getStore('clientBillingSuiList');
 		var eorCmb = Ext.ComponentQuery.query('#headerEorComboItemId')[0];
 		if (eorCmb) {
 			store.getProxy().setExtraParams({
-				'ideor' : eorCmb.getValue(),
-				'year' : cmb.getValue()
+				'eorId' : eorCmb.getValue(),
+				'year' : yearCmb.getValue()
 			});
 			store.load();
 		}
@@ -45,32 +45,28 @@ Ext.define('CapsPay.view.adminview.client.clientbillingsui.ClientBillingSuiContr
 	//overriding save functionality
 	onSaveBtnClick : function(btn) {
 		this.currentForm = this.lookupReference('clientBillingSuiForm');
+		this.currentGrid = this.lookupReference('clientBillingSuiGrid')
 		var eorCmb = Ext.ComponentQuery.query('#headerEorComboItemId')[0];
 		var formFieldValues = this.currentForm.getValues();
-		formFieldValues.year = this.lookupReference('clientBillingSuiYearCmb').getValue();
+		formFieldValues.year = this.lookupReference('clientBillingSuiYearCombo').getValue();
 		formFieldValues.ideor = eorCmb.getValue();
 		//Mixin - function to save the form
 		if (formFieldValues.id != null && formFieldValues.id != '') { // update the record
-			this.saveFormDetails(this.lookupReference('clientBillingSuiGrid'),
-					this.currentForm, formFieldValues, true);
+			this.saveFormDetails(this.currentGrid, this.currentForm, formFieldValues, true);
 		} else { // new record saving
-			this.saveFormDetails(this.lookupReference('clientBillingSuiGrid'),
-					this.currentForm, formFieldValues, false);
+			this.saveFormDetails(this.currentGrid, this.currentForm, formFieldValues, false);
 		}
 	},
 	
 	/* used this viewmodel initialization function to disable the save button when viewmodel is initializing */
 	initViewModel : function(viewModel) { 
-		var saveBtn = Ext.ComponentQuery.query('button[text="Save"]', this
-				.getView())[0];
+		var saveBtn = Ext.ComponentQuery.query('button[text="Save"]', this.getView())[0];
 		if (saveBtn != undefined)
 			saveBtn.setDisabled(true);
 	},
 	// Reseting the form
 	onClearBtnClick : function(btn) {
-		this
-				.resetFormFields(this
-						.lookupReference('clientBillingSuiForm'));
+		this.resetFormFields(this.lookupReference('clientBillingSuiForm'));
 		this.lookupReference('fileUpload').hide();
 	},
 	onExportBtnClick : function(btn) {
