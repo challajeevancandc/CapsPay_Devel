@@ -6,10 +6,10 @@
 
 Ext.define('CapsPay.model.client.ClientFee', {
 	extend : 'Ext.data.Model',
-	idProperty : 'clientFeeTypeId',
+	idProperty : 'clientFeeId',
 	fields : [
 			{
-				name : 'clientFeeTypeId',
+				name : 'clientFeeId',
 				type : 'int'
 			},
 			{

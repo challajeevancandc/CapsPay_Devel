@@ -29,9 +29,9 @@ Ext.define('CapsPay.view.adminview.client.clienttruckloadingdates.ClientTruckLoa
 					/* hidden field is used to save the form */
 					{
 						xtype : 'customtextfield',
-						fieldLabel : 'IdClientVenueLoadDate',
+						fieldLabel : 'ClientVenueLoadDateId',
 						hidden : true,
-						name : 'id'
+						name : 'clientVenueLoadDateId'
 					}, {
 						xtype : 'customtextfield',
 						fieldLabel : 'UpdateCount',

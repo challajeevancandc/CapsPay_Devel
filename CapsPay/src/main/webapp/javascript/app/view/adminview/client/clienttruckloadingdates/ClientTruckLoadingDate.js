@@ -49,7 +49,7 @@ Ext.define('CapsPay.view.adminview.client.clienttruckloadingdates.ClientTruckLoa
 			editable : true,
 			maxLength : 4,
 			/*bind : {
-				store : '{yearList}'
+				store : '{yearComboList}'
 			},*/
 			listeners : {
 				select : 'onYearSelect'
@@ -59,10 +59,10 @@ Ext.define('CapsPay.view.adminview.client.clienttruckloadingdates.ClientTruckLoa
 		columns : [ {
 			xtype : 'rownumberer'
 		}, {
-			text : 'IdclientVenueLoadDate',
+			text : 'ClientVenueLoadDateId',
 			minWidth : 130,
 			hidden : true,
-			dataIndex : 'id'
+			dataIndex : 'clientVenueLoadDateId'
 		}, {
 			text : 'Load Date',
 			minWidth : 100,

@@ -27,7 +27,7 @@ Ext.define('CapsPay.view.adminview.client.clientcontracts.ClientContractsForm', 
 	/* hidden field is used to save the form */
 	{
 		xtype : 'customtextfield',
-		fieldLabel : 'Id Client Contract',
+		fieldLabel : 'Client Contract Id',
 		hidden : true,
 		name : 'clientContractId'
 	}, {
@@ -55,7 +55,7 @@ Ext.define('CapsPay.view.adminview.client.clientcontracts.ClientContractsForm', 
 		valueField : 'contractId',
 		displayField : 'contractName',
 		queryMode : 'local',
-		name : 'contractName'
+		name : 'contractId'
 	}, {
 		xtype : 'fieldcontainer',
 		reference : 'copyContractsFieldContainer',
@@ -81,7 +81,7 @@ Ext.define('CapsPay.view.adminview.client.clientcontracts.ClientContractsForm', 
 			valueField : 'clientId',
 			displayField : 'clientName',
 			queryMode : 'local',
-			name : 'clientName'
+			name : 'clientId'
 		}, {
 			xtype : 'button',
 			margin : '0 0 0 20',

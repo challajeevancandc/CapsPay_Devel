@@ -21,7 +21,7 @@ Ext.define('CapsPay.view.adminview.client.clientotpremiummultipliers.ClientOtPre
 				}
 			}
 		},
-		clientOtBasedOnHoursList : {
+		clientOtBasedOnHoursComboList : {
 			model : 'CapsPay.model.client.ClientOtPremiumMultiplier',
 			autoLoad : false,
 			autoDestroy : true,

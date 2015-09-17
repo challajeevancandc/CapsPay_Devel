@@ -17,7 +17,7 @@ Ext.define('CapsPay.model.client.ClientExpenseCostCode', {
 				type : 'int'
 			},
 			{
-				name : 'unionContractId',
+				name : 'contractUnionId',
 				type : 'int'
 			},
 			{
@@ -65,6 +65,10 @@ Ext.define('CapsPay.model.client.ClientExpenseCostCode', {
 				type : 'int'
 			},
 			{
+				name : 'clientId',
+				type : 'int'
+			},
+			{
 				name : 'expenseCode',
 				type : 'string'
 			},
@@ -82,6 +86,10 @@ Ext.define('CapsPay.model.client.ClientExpenseCostCode', {
 			},
 			{
 				name : 'tk4Val',
+				type : 'string'
+			},
+			{
+				name : 'tk5Val',
 				type : 'string'
 			},
 			{

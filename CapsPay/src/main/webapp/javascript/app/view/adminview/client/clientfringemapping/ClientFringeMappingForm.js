@@ -4,9 +4,7 @@
  * @author kshahu
  */
 
-Ext
-		.define(
-				'CapsPay.view.adminview.client.clientfringemapping.ClientFringeMappingForm',
+Ext.define('CapsPay.view.adminview.client.clientfringemapping.ClientFringeMappingForm',
 				{
 					extend : 'CapsPay.view.common.CustomForm',
 					requires : [ 'CapsPay.view.common.CustomForm' ],
@@ -30,9 +28,9 @@ Ext
 							/* hidden field is used to save the form */
 							{
 								xtype : 'customtextfield',
-								fieldLabel : 'Idfr Fringe Mapping',
+								fieldLabel : 'Fringe Mapping Id',
 								hidden : true,
-								name : 'id'
+								name : 'clientFringeMappingId'
 							},
 							{
 								xtype : 'customtextfield',
@@ -46,7 +44,7 @@ Ext
 								selectOnFocus : true,
 								fieldLabel : 'Fringe Line',
 								bind : {
-									store : '{fringeLineList}'
+									store : '{fringeLineComboList}'
 								},
 								listConfig : {
 									minWidth : 300
@@ -54,17 +52,17 @@ Ext
 								maxWidth : 400,
 								allowBlank : false,
 								forceSelection : true,
-								valueField : 'idFringeLine',
+								valueField : 'fringeLineId',
 								displayField : 'fringeName',
 								queryMode : 'local',
-								name : 'idFringeLine'
+								name : 'fringeLineId'
 							},
 							{
 								xtype : 'combo',
 								selectOnFocus : true,
 								fieldLabel : 'Day Keys',
 								bind : {
-									store : '{dayKeyList}'
+									store : '{dayKeyComboList}'
 								},
 								listConfig : {
 									minWidth : 400
@@ -170,74 +168,74 @@ Ext
 									labelWidth : 90
 								}, {
 									columnWidth : .08,
-									xtype : 'numberfield',
+									xtype : 'customtextfield',
 									hideTrigger : true,
 //									padding : '0 0 0 5',
 									maxLength : 6,
-									name : ''
+									name : 'tk1From'
 								}, {
 									columnWidth : .08,
-									xtype : 'numberfield',
+									xtype : 'customtextfield',
 									hideTrigger : true,
 									padding : '0 0 0 5',
 									maxLength : 6,
-									name : ''
+									name : 'tk2From'
 								},{
 									columnWidth : .08,
-									xtype : 'numberfield',
+									xtype : 'customtextfield',
 									hideTrigger : true,
 									padding : '0 0 0 5',
 									maxLength : 6,
-									name : ''
+									name : 'tk3From'
 								},{
 									columnWidth : .08,
-									xtype : 'numberfield',
+									xtype : 'customtextfield',
 									hideTrigger : true,
 									padding : '0 0 0 5',
 									maxLength : 6,
-									name : ''
+									name : 'tk4From'
 								},{
 									columnWidth : .08,
-									xtype : 'numberfield',
+									xtype : 'customtextfield',
 									hideTrigger : true,
 									padding : '0 0 0 5',
 									maxLength : 6,
-									name : ''
+									name : 'tk5From'
 								},{
 									columnWidth : .08,
-									xtype : 'numberfield',
+									xtype : 'customtextfield',
 									hideTrigger : true,
 									padding : '0 0 0 5',
 									maxLength : 6,
-									name : ''
+									name : 'tk6From'
 								},{
 									columnWidth : .08,
-									xtype : 'numberfield',
+									xtype : 'customtextfield',
 									hideTrigger : true,
 									padding : '0 0 0 5',
 									maxLength : 6,
-									name : ''
+									name : 'tk7From'
 								},{
 									columnWidth : .08,
-									xtype : 'numberfield',
+									xtype : 'customtextfield',
 									hideTrigger : true,
 									padding : '0 0 0 5',
 									maxLength : 6,
-									name : ''
+									name : 'tk8From'
 								},{
 									columnWidth : .08,
-									xtype : 'numberfield',
+									xtype : 'customtextfield',
 									hideTrigger : true,
 									padding : '0 0 0 5',
 									maxLength : 6,
-									name : ''
+									name : 'tk9From'
 								},{
 									columnWidth : .08,
-									xtype : 'numberfield',
+									xtype : 'customtextfield',
 									hideTrigger : true,
 									padding : '0 0 0 5',
 									maxLength : 6,
-									name : ''
+									name : 'tk10From'
 								}]
 							},
 							{
@@ -259,74 +257,74 @@ Ext
 									labelWidth : 90
 								}, {
 									columnWidth : .08,
-									xtype : 'numberfield',
+									xtype : 'customtextfield',
 									hideTrigger : true,
 //									padding : '0 0 0 5',
 									maxLength : 6,
-									name : ''
+									name : 'tk1To'
 								}, {
 									columnWidth : .08,
-									xtype : 'numberfield',
+									xtype : 'customtextfield',
 									hideTrigger : true,
 									padding : '0 0 0 5',
 									maxLength : 6,
-									name : ''
+									name : 'tk2To'
 								},{
 									columnWidth : .08,
-									xtype : 'numberfield',
+									xtype : 'customtextfield',
 									hideTrigger : true,
 									padding : '0 0 0 5',
 									maxLength : 6,
-									name : ''
+									name : 'tk3To'
 								},{
 									columnWidth : .08,
-									xtype : 'numberfield',
+									xtype : 'customtextfield',
 									hideTrigger : true,
 									padding : '0 0 0 5',
 									maxLength : 6,
-									name : ''
+									name : 'tk4To'
 								},{
 									columnWidth : .08,
-									xtype : 'numberfield',
+									xtype : 'customtextfield',
 									hideTrigger : true,
 									padding : '0 0 0 5',
 									maxLength : 6,
-									name : ''
+									name : 'tk5To'
 								},{
 									columnWidth : .08,
-									xtype : 'numberfield',
+									xtype : 'customtextfield',
 									hideTrigger : true,
 									padding : '0 0 0 5',
 									maxLength : 6,
-									name : ''
+									name : 'tk6To'
 								},{
 									columnWidth : .08,
-									xtype : 'numberfield',
+									xtype : 'customtextfield',
 									hideTrigger : true,
 									padding : '0 0 0 5',
 									maxLength : 6,
-									name : ''
+									name : 'tk7To'
 								},{
 									columnWidth : .08,
-									xtype : 'numberfield',
+									xtype : 'customtextfield',
 									hideTrigger : true,
 									padding : '0 0 0 5',
 									maxLength : 6,
-									name : ''
+									name : 'tk8To'
 								},{
 									columnWidth : .08,
-									xtype : 'numberfield',
+									xtype : 'customtextfield',
 									hideTrigger : true,
 									padding : '0 0 0 5',
 									maxLength : 6,
-									name : ''
+									name : 'tk9To'
 								},{
 									columnWidth : .08,
-									xtype : 'numberfield',
+									xtype : 'customtextfield',
 									hideTrigger : true,
 									padding : '0 0 0 5',
 									maxLength : 6,
-									name : ''
+									name : 'tk10To'
 								}]
 							},
 							{
@@ -334,7 +332,7 @@ Ext
 								selectOnFocus : true,
 								fieldLabel : 'MapType',
 								bind : {
-									store : '{mapTypeList}'
+									store : '{mapTypeComboList}'
 								},
 								listConfig : {
 									minWidth : 400
@@ -439,74 +437,74 @@ Ext
 									labelWidth : 90
 								}, {
 									columnWidth : .08,
-									xtype : 'numberfield',
+									xtype : 'customtextfield',
 									hideTrigger : true,
 //									padding : '0 0 0 5',
 									maxLength : 6,
-									name : ''
+									name : 'tk1Val'
 								}, {
 									columnWidth : .08,
-									xtype : 'numberfield',
+									xtype : 'customtextfield',
 									hideTrigger : true,
 									padding : '0 0 0 5',
 									maxLength : 6,
-									name : ''
+									name : 'tk2Val'
 								},{
 									columnWidth : .08,
-									xtype : 'numberfield',
+									xtype : 'customtextfield',
 									hideTrigger : true,
 									padding : '0 0 0 5',
 									maxLength : 6,
-									name : ''
+									name : 'tk3Val'
 								},{
 									columnWidth : .08,
-									xtype : 'numberfield',
+									xtype : 'customtextfield',
 									hideTrigger : true,
 									padding : '0 0 0 5',
 									maxLength : 6,
-									name : ''
+									name : 'tk4Val'
 								},{
 									columnWidth : .08,
-									xtype : 'numberfield',
+									xtype : 'customtextfield',
 									hideTrigger : true,
 									padding : '0 0 0 5',
 									maxLength : 6,
-									name : ''
+									name : 'tk5Val'
 								},{
 									columnWidth : .08,
-									xtype : 'numberfield',
+									xtype : 'customtextfield',
 									hideTrigger : true,
 									padding : '0 0 0 5',
 									maxLength : 6,
-									name : ''
+									name : 'tk6Val'
 								},{
 									columnWidth : .08,
-									xtype : 'numberfield',
+									xtype : 'customtextfield',
 									hideTrigger : true,
 									padding : '0 0 0 5',
 									maxLength : 6,
-									name : ''
+									name : 'tk7Val'
 								},{
 									columnWidth : .08,
-									xtype : 'numberfield',
+									xtype : 'customtextfield',
 									hideTrigger : true,
 									padding : '0 0 0 5',
 									maxLength : 6,
-									name : ''
+									name : 'tk8Val'
 								},{
 									columnWidth : .08,
-									xtype : 'numberfield',
+									xtype : 'customtextfield',
 									hideTrigger : true,
 									padding : '0 0 0 5',
 									maxLength : 6,
-									name : ''
+									name : 'tk9Val'
 								},{
 									columnWidth : .08,
-									xtype : 'numberfield',
+									xtype : 'customtextfield',
 									hideTrigger : true,
 									padding : '0 0 0 5',
 									maxLength : 6,
-									name : ''
+									name : 'tk10Val'
 								}]
 							},
 							{

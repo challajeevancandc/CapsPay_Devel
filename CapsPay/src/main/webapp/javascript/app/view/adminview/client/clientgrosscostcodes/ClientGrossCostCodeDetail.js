@@ -37,30 +37,30 @@ Ext.define('CapsPay.view.adminview.client.clientgrosscostcodes.ClientGrossCostCo
 						columns : [ {
 							xtype : 'rownumberer'
 						}, {
-							text : 'IdClientCostCodeMapping',
+							text : 'ClientGrossCostCodeId',
 							minWidth : 120,
 							hidden : true,
-							dataIndex : 'id'
+							dataIndex : 'clientGrossCostCodeId'
 						}, {
-							text : 'IdContract',
+							text : 'ContractId',
 							minWidth : 100,
 							hidden : true,
-							dataIndex : 'idContract'
+							dataIndex : 'contractId'
 						}, {
-							text : 'IdUnionContract',
+							text : 'ContractUnionId',
 							minWidth : 100,
 							hidden : true,
-							dataIndex : 'idUnionContract'
+							dataIndex : 'contractUnionId'
 						}, {
-							text : 'IdSchedule',
+							text : 'ScheduleId',
 							minWidth : 200,
 							hidden : true,
-							dataIndex : 'idSchedule'
+							dataIndex : 'scheduleId'
 						}, {
-							text : 'IdScheduleOccupation',
+							text : 'ScheduleOccupationId',
 							minWidth : 150,
 							hidden : true,
-							dataIndex : 'idScheduleOccupation'
+							dataIndex : 'scheduleOccupationId'
 						}, {
 							text : 'Htg Pay Code',
 							minWidth : 120,
@@ -68,7 +68,7 @@ Ext.define('CapsPay.view.adminview.client.clientgrosscostcodes.ClientGrossCostCo
 						}, {
 							text : 'Mult',
 							minWidth : 50,
-							dataIndex : 'mult'
+							dataIndex : 'multiplier'
 						}, {
 							text : 'Contract Name',
 							minWidth : 150,
@@ -85,7 +85,7 @@ Ext.define('CapsPay.view.adminview.client.clientgrosscostcodes.ClientGrossCostCo
 						}, {
 							text : 'Occ Code',
 							minWidth : 100,
-							dataIndex : 'occCode'
+							dataIndex : 'occupationCode'
 						}, {
 							text : 'Day Number',
 							minWidth : 100,

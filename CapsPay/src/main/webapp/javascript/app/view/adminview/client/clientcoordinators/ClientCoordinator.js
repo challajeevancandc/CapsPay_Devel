@@ -40,7 +40,7 @@ Ext.define('CapsPay.view.adminview.client.clientcoordinators.ClientCoordinator',
 							text : 'Client Coordinator Id',
 							minWidth : 120,
 							hidden : true,
-							dataIndex : 'id'
+							dataIndex : 'clientCoordinatorId'
 						}, {
 							text : 'Coordinator Name',
 							minWidth : 300,

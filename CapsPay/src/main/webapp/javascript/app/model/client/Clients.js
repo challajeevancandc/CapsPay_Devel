@@ -85,7 +85,7 @@ Ext.define('CapsPay.model.client.Clients', {
 				type : 'string'
 			},
 			{
-				name : 'inclGoldHrsInWeeklyGty',
+				name : 'includeGoldHrsInWeeklyGty',
 				type : 'int'
 			},
 			{
@@ -228,9 +228,7 @@ Ext.define('CapsPay.model.client.Clients', {
 				name : 'updateDatetime',
 				type : 'date',
 				convert : function(v, record) {
-					return Ext.util.Format.date(new Date(
-							record.data.updateDatetime), Helper
-							.getDefaultDateTimeFormat());
+					return Ext.util.Format.date(new Date(record.data.updateDatetime), Helper.getDefaultDateTimeFormat());
 				}
 			}, {
 				name : 'updateCount',

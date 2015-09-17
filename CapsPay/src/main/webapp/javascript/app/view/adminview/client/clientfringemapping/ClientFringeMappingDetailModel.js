@@ -22,19 +22,19 @@ Ext.define('CapsPay.view.adminview.client.clientfringemapping.ClientFringeMappin
 								}
 							}
 						},
-						fringeRuleList : {
-							model : 'CapsPay.model.setup.Union',
+						fringeRuleComboList : {
+							model : 'CapsPay.model.rules.FringeRule',
 							autoLoad : false,
 							proxy : {
 								type : 'ajax',
-								url : '',
+								url : 'fringeRuleController/getFringeRuleComboList',
 								reader : {
 									type : 'json',
 									rootProperty : ''
 								}
 							}
 						},
-						dayKeyList : {
+						dayKeyComboList : {
 							fields : [ {
 								name : 'dayKey',
 								name : 'name'
@@ -49,8 +49,8 @@ Ext.define('CapsPay.view.adminview.client.clientfringemapping.ClientFringeMappin
 										name : 'Range - Apply mapping if day key is in this range'
 									} ]
 						},
-						fringeLineList : {
-							model : 'CapsPay.model.setup.Union',
+						fringeLineComboList : {
+							model : 'CapsPay.model.rules.FringeRuleLines',
 							autoLoad : false,
 							proxy : {
 								type : 'ajax',
@@ -61,8 +61,7 @@ Ext.define('CapsPay.view.adminview.client.clientfringemapping.ClientFringeMappin
 								}
 							}
 						},
-						mapTypeList : {
-							model : 'CapsPay.model.setup.Union',
+						mapTypeComboList : {
 							fields : [ {
 								name : 'mapType',
 								name : 'name'

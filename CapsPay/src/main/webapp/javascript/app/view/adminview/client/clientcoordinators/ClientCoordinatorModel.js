@@ -22,7 +22,7 @@ Ext.define('CapsPay.view.adminview.client.clientcoordinators.ClientCoordinatorMo
 						}
 					}
 				},
-				coordinatorList : {
+				coordinatorComboList : {
 					model : 'CapsPay.model.client.ClientCoordinator',
 					autoLoad : false,
 					proxy : {

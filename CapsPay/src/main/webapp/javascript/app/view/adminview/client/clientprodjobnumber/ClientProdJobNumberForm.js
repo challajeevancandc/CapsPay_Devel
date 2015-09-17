@@ -28,9 +28,9 @@ Ext.define('CapsPay.view.adminview.client.clientprodjobnumber.ClientProdJobNumbe
 	/* hidden field is used to save the form */
 	{
 		xtype : 'customtextfield',
-		fieldLabel : 'Id Client Prod Job Num',
+		fieldLabel : 'Client Prod Job Number Id',
 		hidden : true,
-		name : 'id'
+		name : 'clientProdJobNumberId'
 	}, {
 		xtype : 'customtextfield',
 		fieldLabel : 'UpdateCount',
@@ -44,7 +44,7 @@ Ext.define('CapsPay.view.adminview.client.clientprodjobnumber.ClientProdJobNumbe
 		maxWidth:250,
 		maxLength:'15',
 		allowBlank:false,
-		name:'prodJobNum'
+		name:'prodJobNumber'
 	},
 	{
 		xtype:'customtextfield',

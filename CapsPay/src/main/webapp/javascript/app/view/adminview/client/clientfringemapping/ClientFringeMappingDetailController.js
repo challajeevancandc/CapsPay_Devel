@@ -20,8 +20,7 @@ Ext.define('CapsPay.view.adminview.client.clientfringemapping.ClientFringeMappin
 						// selection
 						Helper.getStoreRecordsBasedUponId(store, cmb);
 						// Searching the save button
-						var saveBtn = Ext.ComponentQuery.query(
-								'button[text="Save"]', this.getView())[0];
+						var saveBtn = Ext.ComponentQuery.query('button[text="Save"]', this.getView())[0];
 						if (saveBtn) {
 							// enabling save button
 							saveBtn.setDisabled(false);
@@ -29,15 +28,11 @@ Ext.define('CapsPay.view.adminview.client.clientfringemapping.ClientFringeMappin
 					},
 					onDayKeySelect : function(cmb, rec, eOpts) {
 						if (cmb.getValue() != 'Range') {
-							this.lookupReference('fromAicpNumberField')
-									.setDisabled(true);
-							this.lookupReference('toAicpNumberField')
-									.setDisabled(true);
+							//this.lookupReference('fromAicpNumberField').setDisabled(true);
+							//this.lookupReference('toAicpNumberField').setDisabled(true);
 						} else {
-							this.lookupReference('fromAicpNumberField')
-									.setDisabled(false);
-							this.lookupReference('toAicpNumberField')
-									.setDisabled(false);
+							//this.lookupReference('fromAicpNumberField').setDisabled(false);
+							//this.lookupReference('toAicpNumberField').setDisabled(false);
 						}
 					},
 					onMapTypeSelect : function(cmb, rec, eOpts) {
@@ -48,13 +43,10 @@ Ext.define('CapsPay.view.adminview.client.clientfringemapping.ClientFringeMappin
 						}
 					},
 					onClearBtnClick : function(btn) {
-						this.resetFormFields(this
-								.lookupReference('clientFringeMappingForm'));
+						this.resetFormFields(this.lookupReference('clientFringeMappingForm'));
 						this.lookupReference('maskInfoDspField').hide();
-						this.lookupReference('fromAicpNumberField')
-								.setDisabled(false);
-						this.lookupReference('toAicpNumberField').setDisabled(
-								false);
+						this.lookupReference('fromAicpNumberField').setDisabled(false);
+						this.lookupReference('toAicpNumberField').setDisabled(false);
 					},
 					// used this viewmodel initialization function to disable
 					// the save
@@ -62,8 +54,7 @@ Ext.define('CapsPay.view.adminview.client.clientfringemapping.ClientFringeMappin
 					// viewmodel is
 					// initializing
 					initViewModel : function(viewModel) {
-						var saveBtn = Ext.ComponentQuery.query(
-								'button[text="Save"]', this.getView())[0];
+						var saveBtn = Ext.ComponentQuery.query('button[text="Save"]', this.getView())[0];
 						if (saveBtn != undefined)
 							saveBtn.setDisabled(true);
 					}

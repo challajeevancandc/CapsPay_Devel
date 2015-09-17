@@ -26,9 +26,9 @@ Ext.define('CapsPay.view.adminview.client.clientfees.ClientFeeForm', {
 	/* hidden field is used to save the form */
 	{
 		xtype : 'customtextfield',
-		fieldLabel : 'Id Client Fee',
+		fieldLabel : 'Client Fee Id',
 		hidden : true,
-		name : 'id'
+		name : 'clientFeeId'
 	}, {
 		xtype : 'customtextfield',
 		fieldLabel : 'UpdateCount',
@@ -47,18 +47,18 @@ Ext.define('CapsPay.view.adminview.client.clientfees.ClientFeeForm', {
 				xtype : 'combo',
 				selectOnFocus : true,
 				fieldLabel : 'Fee Type',
-				reference : 'feeTypeCmb',
+				reference : 'feeTypeCombo',
 //				bind : {
-//					store : '{feeTypeList}'
+//					store : '{feeTypeComboList}'
 //				},
 				maxWidth : 600,
 				width:'90%',
 				allowBlank : false,
 				forceSelection : true,
-				valueField : 'id',
-				displayField : 'type',
+				valueField : 'feeTypeId',
+				displayField : 'feeType',
 				queryMode : 'local',
-				name : 'type'
+				name : 'feeTypeId'
 			}, {
 				xtype : 'customtextfield',
 				fieldLabel : 'Cost Code',

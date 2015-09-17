@@ -15,7 +15,7 @@ Ext.define('CapsPay.view.adminview.client.clientprodjobnumber.ClientProdJobNumbe
 					autoLoad : false,
 					proxy : {
 						type : 'ajax',
-						url : '',
+						url : 'clientProdJobNumberController/getClientProdJobNumberList',
 						reader : {
 							type : 'json',
 							rootProperty : ''

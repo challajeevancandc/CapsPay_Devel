@@ -28,9 +28,9 @@ Ext.define('CapsPay.view.adminview.client.clientotpremiummultipliers.ClientOtPre
 					/* hidden field is used to save the form */
 					{
 						xtype : 'customtextfield',
-						fieldLabel : 'IdClientOt Premium Mult',
+						fieldLabel : 'Client Ot Premium Mult Id',
 						hidden : true,
-						name : 'id'
+						name : 'clientOtPremiumMultiplierId'
 					}, {
 						xtype : 'customtextfield',
 						fieldLabel : 'UpdateCount',
@@ -56,7 +56,7 @@ Ext.define('CapsPay.view.adminview.client.clientotpremiummultipliers.ClientOtPre
 					    keyNavEnabled: false,
 					    allowBlank:false,
 					    mouseWheelEnabled: false,
-						name:'htgMult'
+						name:'htgMultiplier'
 					},
 					{
 						xtype :'numberfield',
@@ -70,7 +70,7 @@ Ext.define('CapsPay.view.adminview.client.clientotpremiummultipliers.ClientOtPre
 					    keyNavEnabled: false,
 					    mouseWheelEnabled: false,
 					    allowBlank:false,
-						name:'otPremiumMult'
+						name:'otPremiumMultiplier'
 					},
 					{
 						xtype : 'customnumberfield',
@@ -79,7 +79,7 @@ Ext.define('CapsPay.view.adminview.client.clientotpremiummultipliers.ClientOtPre
 						maxLength:9,
 						decimalPrecision:6,
 						allowBlank : false,
-						name : 'otPremiumMultDecimal'
+						name : 'otPremiumMultiplierDecimal'
 					}, {
 						xtype : 'container',
 						layout : 'hbox',

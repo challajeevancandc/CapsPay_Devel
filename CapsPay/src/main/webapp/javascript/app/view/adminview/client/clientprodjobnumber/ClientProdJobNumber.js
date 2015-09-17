@@ -37,15 +37,15 @@ Ext.define('CapsPay.view.adminview.client.clientprodjobnumber.ClientProdJobNumbe
 						columns : [ {
 							xtype : 'rownumberer'
 						}, {
-							text : 'IdClientProdJobNum',
+							text : 'ClientProdJobNumberId',
 							minWidth : 120,
 							hidden : true,
-							dataIndex : 'id'
+							dataIndex : 'clientProdJobNumberId'
 						}, 
 						 {
 							text : 'Prod Job Num',
 							minWidth : 300,
-							dataIndex : 'prodJobNum'
+							dataIndex : 'prodJobNumber'
 						},
 						{
 							text : 'Description',
