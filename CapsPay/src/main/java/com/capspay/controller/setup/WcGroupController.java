@@ -61,6 +61,11 @@ public class WcGroupController {
 		try {
 			logger.info("WcGroupController -> saveOrUpdateWcGroup");
 			wcGroupDto = this.wcGroupService.saveOrUpdateWcGroup(wcGroupDto);
+			if(wcGroupDto.getUpdateCount() == -1){
+				wcGroupDto.setMessage("Wc Group already exists");
+			} else  {
+				wcGroupDto.setMessage("");
+			}
 		} catch (Exception e) {
 			e.printStackTrace();
 			

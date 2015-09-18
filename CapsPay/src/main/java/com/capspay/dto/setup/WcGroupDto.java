@@ -37,6 +37,8 @@ public class WcGroupDto implements Serializable {
 	
 	private String wcGroupDesc;
 	
+	private String message = "";
+	
 
 	public Long getWcGroupId() {
 		return wcGroupId;
@@ -157,6 +159,14 @@ public class WcGroupDto implements Serializable {
 
 	public void setWcGroupDesc(String wcGroupDesc) {
 		this.wcGroupDesc = wcGroupDesc;
+	}
+
+	public String getMessage() {
+		return message;
+	}
+
+	public void setMessage(String message) {
+		this.message = message;
 	}
 
 	

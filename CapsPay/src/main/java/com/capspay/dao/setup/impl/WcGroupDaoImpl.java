@@ -52,7 +52,7 @@ public class WcGroupDaoImpl implements WcGroupDao {
 			if(wcGroup.getWcGroupId() == null ||  wcGroup.getWcGroupId() < 1){
 				Long cnt = checkWcGroup(wcGroup);
 				if (cnt > 0) {
-					wcGroup.setUpdateCount(-2);
+					wcGroup.setUpdateCount(-1);
 				} else {
 					wcGroup = entityManager.merge(wcGroup);
 				}
@@ -65,6 +65,12 @@ public class WcGroupDaoImpl implements WcGroupDao {
 		}
 		return wcGroup;
 	}
+	
+	/**
+	 * This method is used to check wc group already exist or not before creating new one
+	 * @param wcGroup
+	 * @return
+	 */
 	
 	public Long checkWcGroup(WcGroup wcGroup)
 	{
