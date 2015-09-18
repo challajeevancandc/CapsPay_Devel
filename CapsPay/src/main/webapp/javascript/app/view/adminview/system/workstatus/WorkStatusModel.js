@@ -13,7 +13,7 @@ Ext.define('CapsPay.view.adminview.system.workstatus.WorkStatusModel', {
 			 autoLoad: false,
 			 proxy: {
 		            type: 'ajax',
-		            url:'workStatusController/getWorkStatusByContractList',
+		            url:'workStatusController/getWorkStatusList',
 		            reader: {
 		                type: 'json',
 		                rootProperty: 'd'

@@ -126,7 +126,7 @@ Ext.define('CapsPay.view.adminview.system.workstatus.WorkStatus', {
 		split : true
 	}, {
 		xtype : 'system-workstatusform',
-		url : '',
+		url : 'workStatusController/saveOrUpdateWorkStatus',
 		region : 'south',
 		flex : 1,
 		split : true,
