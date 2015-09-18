@@ -40,6 +40,7 @@ Ext.define('CapsPay.view.adminview.client.clienttruckloadingdates.ClientTruckLoa
 			labelSeparator : '',
 			valueField : 'year',
 			displayField : 'year',
+			name : 'yearKey',
 			emptyText : 'Select year...',
 			reference : 'yearCmbForClientTruckLoadingDate',
 			queryMode : 'local',
@@ -48,21 +49,21 @@ Ext.define('CapsPay.view.adminview.client.clienttruckloadingdates.ClientTruckLoa
 			maxWidth : 200,
 			editable : true,
 			maxLength : 4,
-			/*bind : {
-				store : '{yearComboList}'
-			},*/
+			bind : {
+				store : '{truckLoadingYearComboList}'
+			},
 			listeners : {
-				select : 'onYearSelect'
+				select : 'populateClientTruckLoadingDateBasedUponYear'
 			}
 
 		}],
 		columns : [ {
 			xtype : 'rownumberer'
 		}, {
-			text : 'ClientVenueLoadDateId',
+			text : 'ClientVenueLoadDate Id',
 			minWidth : 130,
 			hidden : true,
-			dataIndex : 'clientVenueLoadDateId'
+			dataIndex : 'clientTruckLoadingDateId'
 		}, {
 			text : 'Load Date',
 			minWidth : 100,
@@ -105,8 +106,5 @@ Ext.define('CapsPay.view.adminview.client.clienttruckloadingdates.ClientTruckLoa
 		reference : 'clientTruckLoadingDateForm'
 	}
 
-	],
-	listeners:{
-		afterrender : 'populateYearCombo'
-	}
+	]
 });
