@@ -1,6 +1,7 @@
 package com.capspay.service.setup.impl;
 
 import java.util.ArrayList;
+import java.util.Date;
 import java.util.List;
 
 import javax.transaction.Transactional;
@@ -59,7 +60,12 @@ public class UnionServiceImpl implements UnionService {
 		BeanUtils.copyProperties(unionDto, union);
 		if(union.getUnionLocalId() == null || union.getUnionLocalId() < 1){
 			union.setUnionLocalId(null);
+			union.setUpdateCount(0);
 		}
+		else{
+			union.setUpdateCount(unionDto.getUpdateCount() + 1);
+		}
+		union.setUpdateDatetime(new Date());
 		union = this.unionDao.saveOrUpdateUnion(union);
 		logger.info("UnionServiceImpl -> saveOrUpdateUnion");
 		BeanUtils.copyProperties(union, unionDto);

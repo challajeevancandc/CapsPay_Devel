@@ -58,6 +58,13 @@ public class UnionController {
 		logger.info("UnionController -> saveOrUpdateUnion");
 		try {
 			unionDto = this.unionService.saveOrUpdateUnion(unionDto);
+			if(unionDto.getUpdateCount() == -1){
+				unionDto.setMessage("Can not delete Union- it is assigned to some employee");
+			}
+			else{
+				unionDto.setMessage("");
+			}
+			
 		} catch (Exception e) {
 			e.printStackTrace();
 		}
