@@ -30,7 +30,7 @@ Ext.define('CapsPay.view.adminview.client.clientbillingcontact.ClientBillingCont
 				formFieldValues.clientId = clientCmb.getValue();
 				//Mixin - function to save the form
 				if(this.currentForm.isValid() && Validation.isValidZipCode(this.lookupReference('cmbCountry'),this.lookupReference('cmbState'),this.lookupReference('txtZip'))){
-				if (formFieldValues.signatoryId != null && formFieldValues.signatoryId != '') { // update the record
+				if (formFieldValues.clientBillingContactId != null && formFieldValues.clientBillingContactId != '') { // update the record
 					this.saveFormDetails(this.currentGrid, this.currentForm, formFieldValues, true);
 				} else { // new record saving
 					this.saveFormDetails(this.currentGrid, this.currentForm, formFieldValues, false);
