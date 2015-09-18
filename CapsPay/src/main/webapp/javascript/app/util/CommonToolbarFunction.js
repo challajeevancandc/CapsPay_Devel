@@ -248,18 +248,20 @@ Ext.define('CapsPay.util.CommonToolbarFunction', {
 					var record = Ext.decode(response.responseText);
 					if (record != undefined) {
 						//me.showPageSpecificMessageBasedUponUpdateCount(record);
-						if(currentGrid.modelName != undefined){
-							var modelObj = Ext.create(currentGrid.modelName);
-							// copy all record data to model object
-							Ext.apply(modelObj.data,record);
-							var uniqueFieldNameToSearch = modelObj.getIdProperty();
-							var uniqueValueToSearch = modelObj.get(uniqueFieldNameToSearch);
-							me.updateStoreRecord(operation, record, currentGrid, currentForm,uniqueFieldNameToSearch,uniqueValueToSearch);
-						}
-						else{
-							//Hide the progress bar upon success of operation
-							Ext.MessageBox.hide();
-						}
+						if(me.showPageSpecificMessageBasedUponUpdateCount(record)){
+							if(currentGrid.modelName != undefined ){
+								var modelObj = Ext.create(currentGrid.modelName);
+								// copy all record data to model object
+								Ext.apply(modelObj.data,record);
+								var uniqueFieldNameToSearch = modelObj.getIdProperty();
+								var uniqueValueToSearch = modelObj.get(uniqueFieldNameToSearch);
+								me.updateStoreRecord(operation, record, currentGrid, currentForm,uniqueFieldNameToSearch,uniqueValueToSearch);
+							}
+							else{
+								//Hide the progress bar upon success of operation
+								Ext.MessageBox.hide();
+							}
+					  }
 					}
 				} catch (ex) {
 					//Hide the progress bar upon success of operation
@@ -303,12 +305,18 @@ Ext.define('CapsPay.util.CommonToolbarFunction', {
 	},
 	
 	showPageSpecificMessageBasedUponUpdateCount : function(record){
+		//Hide the progress bar upon success of operation
+		Ext.MessageBox.hide();
 		if(record.updateCount != undefined){
 			if(record.updateCount == -1){
 				Helper.showMessage('Error', record.message, null, Ext.MessageBox.ERROR);
-				return ;
+				return false;
+			}
+			else{
+				return true;
 			}
 		}
+		
 	},
 
 	showProgressWindow : function(msg, progressText) {

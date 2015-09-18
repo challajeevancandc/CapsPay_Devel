@@ -28,9 +28,10 @@ Ext.define('CapsPay.view.adminview.setup.contracts.ContractsController',
 				// code to copy record
 				this.showConfirmation('Confirm that you want to copy this row to "'+ copyContractName + '"?', 'Confirm?',Helper.COPY_OPERATION,
 						this.lookupReference('setupContractsGrid'),contractForm, formValues);
-			},
+			}
+//,
 						
-			// Deleting the Contract
+			/*// Deleting the Contract
 			onDeleteBtnClick : function(btn) {
 				var me =  this;
 				this.currentForm = this.lookupReference('setupContractsForm');
@@ -60,9 +61,9 @@ Ext.define('CapsPay.view.adminview.setup.contracts.ContractsController',
 					}
 
 				});
-			},
+			},*/
 		
-			saveFormData : function(operation, currentGrid, currentForm, formValues,isUpdate) {
+/*			saveFormData : function(operation, currentGrid, currentForm, formValues,isUpdate) {
 				var me =  this;
 			    Ext.Ajax.request({
 					url : this.currentForm.url,
@@ -103,6 +104,6 @@ Ext.define('CapsPay.view.adminview.setup.contracts.ContractsController',
 						Ext.Msg.alert('Whoops', 'Something wrong happened!');
 					}
 				});
-			}
+			}*/
 
 		});

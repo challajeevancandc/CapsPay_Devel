@@ -84,6 +84,11 @@ public class ContractController {
 		logger.info("ContractController -> saveOrUpdateContract");
 		try {
 			contractDto = this.contractService.saveOrUpdateContract(contractDto);
+			if(contractDto.getUpdateCount() == -1){
+				contractDto.setMessage("Can not delete contract- it is assigned to some employee");
+			} else {
+				contractDto.setMessage("");
+			}
 		} catch (Exception e) {
 			e.printStackTrace();
 		}
