@@ -54,20 +54,20 @@ public class NightPremiumDetailServiceImpl implements NightPremiumDetailService 
 	 */
 
 	@Override
-	public NightPremiumDetailDto saveOrUpdateNightPremiumDetail(
-			NightPremiumDetailDto nightPremiumDetailDto) {
+	public NightPremiumDetailDto saveOrUpdateNightPremiumDetail(NightPremiumDetailDto nightPremiumDetailDto) {
 		nightPremiumDetailDto.setUpdateUser(8264L);
 		NightPremiumDetail nightPremiumDetail = new NightPremiumDetail();
 		BeanUtils.copyProperties(nightPremiumDetailDto, nightPremiumDetail);
-		nightPremiumDetail = this.nightPremiumDetailDao
-				.saveOrUpdateNightPremiumDetail(nightPremiumDetail);
+		if (nightPremiumDetail.getNightPremiumDetailId() <= 0) {
+			nightPremiumDetail.setNightPremiumDetailId(null);
+		}
+		nightPremiumDetail = this.nightPremiumDetailDao.saveOrUpdateNightPremiumDetail(nightPremiumDetail);
 		logger.info("NightPremiumDetailServiceImpl -> saveOrUpdateNightPremiumDetail");
 		BeanUtils.copyProperties(nightPremiumDetail, nightPremiumDetailDto);
 		return nightPremiumDetailDto;
 	}
 
-	public void setNightPremiumDetailDao(
-			NightPremiumDetailDao nightPremiumDetailDao) {
+	public void setNightPremiumDetailDao(NightPremiumDetailDao nightPremiumDetailDao) {
 		this.nightPremiumDetailDao = nightPremiumDetailDao;
 	}
 
