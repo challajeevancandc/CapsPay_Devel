@@ -1,5 +1,6 @@
 package com.capspay.controller.client;
 
+import java.util.ArrayList;
 import java.util.List;
 
 import org.slf4j.Logger;
@@ -12,7 +13,6 @@ import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.capspay.dto.client.ClientProdJobNumberDto;
-
 import com.capspay.service.client.ClientProdJobNumberService;
 
 /**
@@ -23,6 +23,7 @@ import com.capspay.service.client.ClientProdJobNumberService;
  */
 @RestController
 public class ClientProdJobNumberController {
+	
 	private static final Logger logger = LoggerFactory.getLogger(ClientProdJobNumberController.class);
 
 	@Autowired
@@ -37,7 +38,12 @@ public class ClientProdJobNumberController {
 	@ResponseBody
 	public List<ClientProdJobNumberDto> getclientProdJobNumberList(final Long clientId) {
 		logger.info("ClientProdJobNumberController -> getClientProdJobNumberList");
-		List<ClientProdJobNumberDto> clientProdJobNumberDtos = clientProdJobNumberService.getClientProdJobNumberList(clientId);
+		List<ClientProdJobNumberDto> clientProdJobNumberDtos = new ArrayList<ClientProdJobNumberDto>();
+		try {
+			clientProdJobNumberDtos = clientProdJobNumberService.getClientProdJobNumberList(clientId);
+		} catch (Exception e) {
+			e.printStackTrace();
+		}
 		return clientProdJobNumberDtos;
 	}
 
@@ -49,7 +55,6 @@ public class ClientProdJobNumberController {
 		try {
 			logger.info("clientProdJobNumberController -> saveOrUpdateclientProdJobNumber");
 			clientProdJobNumberDto = this.clientProdJobNumberService.saveOrUpdateClientProdJobNumber(clientProdJobNumberDto);
-			//clientProdJobNumberDto.setSuccess(true);
 			return clientProdJobNumberDto;
 		} catch (Exception e) {
 			e.printStackTrace();

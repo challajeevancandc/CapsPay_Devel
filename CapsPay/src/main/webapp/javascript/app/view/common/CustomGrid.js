@@ -39,7 +39,8 @@ Ext.define('CapsPay.view.common.CustomGrid', {
     //config property to enable  the pagination
     enablePaging:{storeName:'',buttons:null},
 	viewConfig : {
-		loadMask : true
+		loadMask : true,
+		emptyText : 'No records available'
 	},
 	listeners : {
 		itemclick : 'onGridRecordSelect'

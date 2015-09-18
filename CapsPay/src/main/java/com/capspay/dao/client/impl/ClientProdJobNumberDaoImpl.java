@@ -12,9 +12,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Repository;
 
 import com.capspay.dao.client.ClientProdJobNumberDao;
-import com.capspay.model.client.Client;
 import com.capspay.model.client.ClientProdJobNumber;
-import com.capspay.model.setup.PaymentType;
 
 @Repository
 public class ClientProdJobNumberDaoImpl implements ClientProdJobNumberDao{

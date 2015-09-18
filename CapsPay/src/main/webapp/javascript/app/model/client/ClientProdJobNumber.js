@@ -6,10 +6,10 @@
 
 Ext.define('CapsPay.model.client.ClientProdJobNumber', {
 	extend : 'Ext.data.Model',
-	idProperty : 'clientProdJobNumberId',
+	idProperty : 'clientProductionJobNumberId',
 	fields : [
 			{
-				name : 'clientProdJobNumberId',
+				name : 'clientProductionJobNumberId',
 				type : 'int'
 			},
 			{
@@ -17,7 +17,7 @@ Ext.define('CapsPay.model.client.ClientProdJobNumber', {
 				type : 'int'
 			},
 			{
-				name : 'prodJobNumber',
+				name : 'productionJobNumber',
 				type : 'string'
 			},
 			{
