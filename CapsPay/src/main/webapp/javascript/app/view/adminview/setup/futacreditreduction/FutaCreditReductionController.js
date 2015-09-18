@@ -12,7 +12,9 @@ Ext.define('CapsPay.view.adminview.setup.futacreditreduction.FutaCreditReduction
 	 * this mixin provides the save/delete/update/clear/refresh
 	 * functionality on respective button click
 	 */
-	mixins : [ 'CapsPay.util.CommonToolbarFunction' ],
+	mixins : [ 'CapsPay.util.CommonToolbarFunction' ]
+
+/*,
 	
 	//Saving/Updating the form
 	onSaveBtnClick : function(btn) {
@@ -80,5 +82,5 @@ Ext.define('CapsPay.view.adminview.setup.futacreditreduction.FutaCreditReduction
 				Ext.Msg.alert('Whoops', 'Something wrong happened!');
 			}
 		});
-	}
+	}*/
 });

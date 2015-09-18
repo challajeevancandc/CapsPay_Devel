@@ -6,10 +6,10 @@
 
 Ext.define('CapsPay.model.setup.FutaCreditReduction', {
 	extend : 'Ext.data.Model',
-	idProperty : 'futaCreditReductionId',
+	idProperty : 'futaCreditReductionBillingId',
 	fields : [
 			{
-				name : 'futaCreditReductionId',
+				name : 'futaCreditReductionBillingId',
 				type : 'int'
 			},
 			{
