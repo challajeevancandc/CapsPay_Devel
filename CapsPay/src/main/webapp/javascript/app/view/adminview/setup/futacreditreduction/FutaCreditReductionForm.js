@@ -29,7 +29,7 @@ Ext.define('CapsPay.view.adminview.setup.futacreditreduction.FutaCreditReduction
 		fieldLabel : 'Futa Credit Reduction Billing Id',
 		hidden : true,
 		allowBlank : true,
-		name : 'futaCreditReductionId',
+		name : 'futaCreditReductionBillingId',
 		anchor : '70%'
 	}, {
 		xtype : 'customtextfield',

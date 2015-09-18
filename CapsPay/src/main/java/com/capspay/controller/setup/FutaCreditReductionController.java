@@ -57,7 +57,11 @@ public class FutaCreditReductionController {
 		logger.info("FutaCreditReductionController -> saveOrUpdateFutaCreditReduction");
 		try {
 			futaCreditReductionDto = this.futaCreditReductionService.saveOrUpdateFutaCreditReduction(futaCreditReductionDto);
-			
+			if(futaCreditReductionDto.getUpdateCount() == -1){
+				futaCreditReductionDto.setMessage("State, Year and Effective Date cannot be the same as an existing record");
+			} else {
+				futaCreditReductionDto.setMessage("");
+			}
 		} catch (Exception e) {
 			e.printStackTrace();
 		}

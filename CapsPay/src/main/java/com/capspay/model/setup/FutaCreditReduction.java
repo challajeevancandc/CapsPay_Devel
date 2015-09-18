@@ -19,24 +19,21 @@ import javax.persistence.Table;
  * 
  */
 @NamedQueries({
-	@NamedQuery(name = "FutaCreditReduction.getFutaCreditReductionList", 
-			query = "SELECT fcreduction FROM FutaCreditReduction fcreduction WHERE fcreduction.deleted = 0 ORDER BY fcreduction.state , fcreduction.year , fcreduction.effectiveDate , fcreduction.updateDatetime "),
-	@NamedQuery(name = "FutaCreditReduction.checkFutaCreditReduction", 
-			query = "SELECT Count(fcreduction) FROM FutaCreditReduction fcreduction WHERE fcreduction.deleted = 0 AND fcreduction.state = :state AND fcreduction.year = :year AND fcreduction.effectiveDate = :effectiveDate ") 
+	@NamedQuery(name = "FutaCreditReduction.getFutaCreditReductionBillingList", 
+			query = "SELECT fcreduction FROM FutaCreditReduction fcreduction WHERE fcreduction.deleted = 0 ORDER BY fcreduction.state , fcreduction.year , fcreduction.effectiveDate , fcreduction.updateDatetime ")
 	})
 
 @Entity
-@Table(name = "pr_futa_credit_reduction")
+@Table(name = "pr_futa_credit_reduction_billing")
 public class FutaCreditReduction implements Serializable {
 
 	private static final long serialVersionUID = -2792541879744772801L;
-	public static final String GET_FUTA_CREDIT_REDUCTION_LIST = "FutaCreditReduction.getFutaCreditReductionList";
-	public static final String CHECK_FUTA_CREDIT_REDUCTION = "FutaCreditReduction.checkFutaCreditReduction";
+	public static final String GET_FUTA_CREDIT_REDUCTION_BILLING_LIST = "FutaCreditReduction.getFutaCreditReductionBillingList";
 
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
-	@Column(name = "idfuta_credit_reduction")
-	private Long futaCreditReductionId;
+	@Column(name = "idfuta_credit_reduction_billing")
+	private Long futaCreditReductionBillingId;
 
 	@Column(name = "state")
 	private String state;
@@ -66,13 +63,13 @@ public class FutaCreditReduction implements Serializable {
 	private Long updateUser;
 
 	
-
-	public Long getFutaCreditReductionId() {
-		return futaCreditReductionId;
+	
+	public Long getFutaCreditReductionBillingId() {
+		return futaCreditReductionBillingId;
 	}
 
-	public void setFutaCreditReductionId(Long futaCreditReductionId) {
-		this.futaCreditReductionId = futaCreditReductionId;
+	public void setFutaCreditReductionBillingId(Long futaCreditReductionBillingId) {
+		this.futaCreditReductionBillingId = futaCreditReductionBillingId;
 	}
 
 	public String getState() {
@@ -112,11 +109,7 @@ public class FutaCreditReduction implements Serializable {
 	}
 
 	public void setDeleted(Integer deleted) {
-		if (deleted == null) {
-			this.deleted = 0;
-		} else {
-			this.deleted = deleted;
-		}
+		this.deleted = deleted;
 	}
 
 	public Integer getUpdateCount() {
@@ -124,11 +117,7 @@ public class FutaCreditReduction implements Serializable {
 	}
 
 	public void setUpdateCount(Integer updateCount) {
-		if (updateCount == null) {
-			this.updateCount = 0;
-		} else {
-			this.updateCount = updateCount + 1;
-		}
+		this.updateCount = updateCount;
 	}
 
 	public Date getCreateDatetime() {
@@ -144,12 +133,7 @@ public class FutaCreditReduction implements Serializable {
 	}
 
 	public void setUpdateDatetime(Date updateDatetime) {
-		Date today = new Date();
-		if (updateDatetime == null) {
-			this.updateDatetime = today;
-		} else {
-			this.updateDatetime = updateDatetime;
-		}
+		this.updateDatetime = updateDatetime;
 	}
 
 	public Long getUpdateUser() {

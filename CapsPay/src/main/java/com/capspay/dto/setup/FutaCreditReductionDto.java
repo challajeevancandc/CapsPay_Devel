@@ -7,7 +7,7 @@ public class FutaCreditReductionDto implements Serializable {
 
 	private static final long serialVersionUID = 2556185271932164174L;
 
-	private Long futaCreditReductionId;
+	private Long futaCreditReductionBillingId;
 	private String state;
 	private Integer year;
 	private Double rate;
@@ -17,16 +17,15 @@ public class FutaCreditReductionDto implements Serializable {
 	private Date createDatetime;
 	private Date updateDatetime;
 	private Long updateUser;
-	private Boolean success = false;
+	private String message = "";
 
-	
 
-	public Long getFutaCreditReductionId() {
-		return futaCreditReductionId;
+	public Long getFutaCreditReductionBillingId() {
+		return futaCreditReductionBillingId;
 	}
 
-	public void setFutaCreditReductionId(Long futaCreditReductionId) {
-		this.futaCreditReductionId = futaCreditReductionId;
+	public void setFutaCreditReductionBillingId(Long futaCreditReductionBillingId) {
+		this.futaCreditReductionBillingId = futaCreditReductionBillingId;
 	}
 
 	public String getState() {
@@ -101,12 +100,14 @@ public class FutaCreditReductionDto implements Serializable {
 		this.updateUser = updateUser;
 	}
 
-	public Boolean getSuccess() {
-		return success;
+	public String getMessage() {
+		return message;
 	}
 
-	public void setSuccess(Boolean success) {
-		this.success = success;
+	public void setMessage(String message) {
+		this.message = message;
 	}
+
+	
 
 }

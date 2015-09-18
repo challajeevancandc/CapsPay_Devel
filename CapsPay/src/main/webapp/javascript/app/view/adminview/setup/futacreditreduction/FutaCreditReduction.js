@@ -48,7 +48,7 @@ Ext.define('CapsPay.view.adminview.setup.futacreditreduction.FutaCreditReduction
 							hidden : true,
 							minWidth : 300,
 							//flex : 1,
-							dataIndex : 'futaCreditReductionId'
+							dataIndex : 'futaCreditReductionBillingId'
 						},
 						{
 							text : 'State',

@@ -1,6 +1,7 @@
 package com.capspay.service.setup.impl;
 
 import java.util.ArrayList;
+import java.util.Date;
 import java.util.List;
 
 import javax.transaction.Transactional;
@@ -57,9 +58,14 @@ public class FutaCreditReductionServiceImpl implements FutaCreditReductionServic
 	public FutaCreditReductionDto saveOrUpdateFutaCreditReduction(FutaCreditReductionDto futaCreditReductionDto) {
 		FutaCreditReduction futaCreditReduction = new FutaCreditReduction();
 		BeanUtils.copyProperties(futaCreditReductionDto, futaCreditReduction);
-		if(futaCreditReduction.getFutaCreditReductionId() == null || futaCreditReduction.getFutaCreditReductionId() < 1){
-			futaCreditReduction.setFutaCreditReductionId(null);
+		if(futaCreditReduction.getFutaCreditReductionBillingId() == null || futaCreditReduction.getFutaCreditReductionBillingId() < 1){
+			futaCreditReduction.setFutaCreditReductionBillingId(null);
+			futaCreditReduction.setUpdateCount(0);
+			futaCreditReduction.setCreateDatetime(new Date());
+		} else {
+			futaCreditReduction.setUpdateCount(futaCreditReductionDto.getUpdateCount() + 1);
 		}
+		futaCreditReduction.setUpdateDatetime(new Date());
 		futaCreditReduction = this.futaCreditReductionDao.saveOrUpdateFutaCreditReduction(futaCreditReduction);
 		logger.info("FutaCreditReductionServiceImpl -> saveOrUpdateFutaCreditReduction");
 		BeanUtils.copyProperties(futaCreditReduction, futaCreditReductionDto);
