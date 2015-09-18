@@ -66,6 +66,12 @@ public class FutaCreditReductionDaoImpl implements FutaCreditReductionDao {
 		return futaCreditReduction;
 	}
 	
+	/**
+	 * This method is used to check FutaCreditReduction already exist or not before creating new one
+	 * @param wcGroup
+	 * @return
+	 */
+	
 	public Long checkFutaCreditReduction(FutaCreditReduction futaCreditReduction)
 	{
 		logger.info( "FutaCreditReductionDaoImpl -> checkFutaCreditReduction");

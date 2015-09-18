@@ -1,6 +1,7 @@
 package com.capspay.service.setup.impl;
 
 import java.util.ArrayList;
+import java.util.Date;
 import java.util.List;
 
 import javax.transaction.Transactional;
@@ -58,9 +59,13 @@ public class WcGroupServiceImpl implements WcGroupService {
 	public WcGroupDto saveOrUpdateWcGroup(WcGroupDto wcGroupDto) {
 		WcGroup wcGroup = new WcGroup();
 		BeanUtils.copyProperties(wcGroupDto, wcGroup);
-		if(wcGroup.getWcGroupId() == null || wcGroup.getWcGroupId() < 1){
+		if (wcGroup.getWcGroupId() == null || wcGroup.getWcGroupId() < 1) {
 			wcGroup.setWcGroupId(null);
+			wcGroup.setUpdateCount(0);
+		} else {
+			wcGroup.setUpdateCount(wcGroupDto.getUpdateCount() + 1);
 		}
+		wcGroup.setUpdateDatetime(new Date());
 		wcGroup = this.wcGroupDao.saveOrUpdateWcGroup(wcGroup);
 		logger.info("WcGroupServiceImpl -> saveOrUpdatewcGroup");
 		BeanUtils.copyProperties(wcGroup, wcGroupDto);
