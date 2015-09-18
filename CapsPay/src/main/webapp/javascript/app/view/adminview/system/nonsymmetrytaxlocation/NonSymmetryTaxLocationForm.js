@@ -63,13 +63,13 @@ Ext.define('CapsPay.view.adminview.system.nonsymmetrytaxlocation.NonSymmetryTaxL
 							bind : {
 								store : '{locationCodeList}'
 							},
-							valueField : 'id',
+							valueField : 'locationId',
 							displayField : 'locationCode',
 							queryMode : 'local',
 							maxWidth : 200,
 							labelWidth : 60,
 							width : '30%',
-							name : 'locationCode',
+							name : 'locationId',
 							margin : '0 0 0 15px'
 						}, ]
 					}, {

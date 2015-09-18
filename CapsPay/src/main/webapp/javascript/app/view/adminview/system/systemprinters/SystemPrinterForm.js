@@ -50,7 +50,7 @@ Ext.define('CapsPay.view.adminview.system.systemprinters.SystemPrinterForm', {
 		bind : {
 			store : '{officeList}'
 		},
-		valueField : 'id',
+		valueField : 'officeId',
 		displayField : 'processCenterName',
 		queryMode : 'local',
 		reference : 'officeListCombo',

@@ -87,7 +87,7 @@ Ext.define('CapsPay.model.setup.Office', {
 				name : 'processCenterName',
 				type : 'string',
 				convert : function(v, record) {
-					return record.get('officeName') + ' - '+ record.get('officeAbrev');
+					return record.get('officeAbbreviation') + ' - '+ record.get('officeName');
 				}
 			} ]
 
