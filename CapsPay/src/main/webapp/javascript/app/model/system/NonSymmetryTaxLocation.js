@@ -10,6 +10,7 @@ Ext.define('CapsPay.model.system.NonSymmetryTaxLocation', {
 	fields : [
 			{
 				name : 'nonSymmetryTaxLocationId',
+				defaultValue : 0,
 				type : 'int'
 			},
 			{
