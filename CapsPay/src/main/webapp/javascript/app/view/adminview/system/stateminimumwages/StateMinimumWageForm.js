@@ -57,8 +57,8 @@ Ext.define(
 				bind : {
 					store : '{locationCodeList}'
 				},
-				valueField : 'id',
-				displayField : 'locCode',
+				valueField : 'locationId',
+				displayField : 'locationCode',
 				queryMode : 'local',
 				maxWidth : 210,
 				name : 'locationId'
