@@ -69,7 +69,7 @@ Ext.define('CapsPay.view.adminview.system.systemprinters.SystemPrinter', {
 		split : true
 	}, {
 		xtype : 'system-systemprinterform',
-		url : '',
+		url : 'systemPrinterController/saveOrUpdateSystemPrinter',
 		region : 'south',
 //		flex : 1,
 		split : true,
