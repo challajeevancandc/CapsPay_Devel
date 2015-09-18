@@ -16,7 +16,7 @@ Ext.define('CapsPay.view.adminview.system.paytypemapping.PayTypeMappingModel',
 							autoLoad : false,
 							proxy : {
 								type : 'ajax',
-								url : 'paytypeMappingController/getPayTypeMappingList',
+								url : 'payTypeMappingController/getPayTypeMappingList',
 								reader : {
 									type : 'json',
 									rootProperty : ''

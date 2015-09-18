@@ -185,7 +185,7 @@ Ext.define('CapsPay.view.adminview.system.paytypemapping.PayTypeMapping',
 			}
 		}, {
 			xtype : 'system-paytypemappingform',
-			url : '',//CapsPay.util.Helper.getServicePath()+'Employees.json',
+			url : 'payTypeMappingController/saveOrUpdatePayTypeMapping',
 			region : 'south',
 			maxHeight : 410,
 //			flex : 2,
