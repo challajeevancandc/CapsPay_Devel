@@ -120,7 +120,7 @@ Ext.define('CapsPay.view.adminview.system.workzones.WorkZone', {
 		split : true
 	}, {
 		xtype : 'system-workzoneform',
-		url : '',
+		url : 'workZoneController/saveOrUpdateWorkZone',
 		region : 'south',
 		flex : 1,
 		split : true,
