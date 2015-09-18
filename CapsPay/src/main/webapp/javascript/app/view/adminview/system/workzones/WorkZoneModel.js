@@ -13,7 +13,7 @@ Ext.define('CapsPay.view.adminview.system.workzones.WorkZoneModel', {
 			 autoLoad: false,
 			 proxy: {
 		            type: 'ajax',
-		            url:'workZoneController/getWorkZoneByContractTypeList',
+		            url:'workZoneController/getWorkZoneList',
 		            reader: {
 		                type: 'json',
 		                rootProperty: ''
