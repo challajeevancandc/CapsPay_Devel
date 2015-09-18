@@ -16,7 +16,7 @@ Ext.define('CapsPay.view.adminview.system.nonsymmetrytax.NonSymmetryTaxModel',
 							autoLoad : false,
 							proxy : {
 								type : 'ajax',
-								url : '',
+								url : 'nonSymmetryTaxController/getNonSymmetryTaxList',
 								reader : {
 									type : 'json',
 									rootProperty : ''
