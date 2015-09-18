@@ -1,6 +1,7 @@
 package com.capspay.service.client.impl;
 
 import java.util.ArrayList;
+import java.util.Date;
 import java.util.List;
 
 import javax.transaction.Transactional;
@@ -49,24 +50,29 @@ public class ClientProdJobNumberServiceImpl implements ClientProdJobNumberServic
 	}
 
 	/**
-	 * adding/updating setup ClientProdJobNumber values to database.
+	 * adding/updating  ClientProdJobNumber values to database.
 	 */
 
 	@Override
 	public ClientProdJobNumberDto saveOrUpdateClientProdJobNumber(ClientProdJobNumberDto ClientProdJobNumberDto) {
 		ClientProdJobNumber ClientProdJobNumber = new ClientProdJobNumber();
 		BeanUtils.copyProperties(ClientProdJobNumberDto, ClientProdJobNumber);
-		if (ClientProdJobNumber.getClientProductionJobNumberId() <= 0) {
+		if (ClientProdJobNumber.getClientProductionJobNumberId() == null || ClientProdJobNumber.getClientProductionJobNumberId() < 1) {
 			ClientProdJobNumber.setClientProductionJobNumberId(null);
+			ClientProdJobNumber.setUpdateCount(0);
+			ClientProdJobNumber.setCreateDatetime(new Date());
 		}
+		else{
+			ClientProdJobNumber.setUpdateCount(ClientProdJobNumberDto.getUpdateCount()+1);
+		}
+		ClientProdJobNumber.setUpdateDatetime(new Date());
 		ClientProdJobNumber = this.clientProdJobNumberDao.saveOrUpdateClientProdJobNumber(ClientProdJobNumber);
 		logger.info("ClientProdJobNumberServiceImpl -> saveOrUpdateClientProdJobNumber");
 		BeanUtils.copyProperties(ClientProdJobNumber, ClientProdJobNumberDto);
 		return ClientProdJobNumberDto;
 	}
 
-	public void setClientProdJobNumberDao(
-			ClientProdJobNumberDao clientProdJobNumberDao) {
+	public void setClientProdJobNumberDao(ClientProdJobNumberDao clientProdJobNumberDao) {
 		this.clientProdJobNumberDao = clientProdJobNumberDao;
 	}
 

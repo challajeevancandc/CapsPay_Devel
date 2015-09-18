@@ -37,15 +37,15 @@ Ext.define('CapsPay.view.adminview.client.clientprodjobnumber.ClientProdJobNumbe
 						columns : [ {
 							xtype : 'rownumberer'
 						}, {
-							text : 'ClientProdJobNumberId',
-							minWidth : 120,
+							text : 'ClientProductionJobNumberId',
+							minWidth : 150,
 							hidden : true,
-							dataIndex : 'clientProdJobNumberId'
+							dataIndex : 'clientProductionJobNumberId'
 						}, 
 						 {
 							text : 'Prod Job Num',
 							minWidth : 300,
-							dataIndex : 'prodJobNumber'
+							dataIndex : 'productionJobNumber'
 						},
 						{
 							text : 'Description',
@@ -82,7 +82,7 @@ Ext.define('CapsPay.view.adminview.client.clientprodjobnumber.ClientProdJobNumbe
 						split : true
 					}, {
 						xtype : 'client-clientprodjobnumberform',
-						url : '',
+						url : 'clientProdJobNumberController/saveOrUpdateclientProdJobNumber',
 						region : 'south',
 						flex : 1,
 						maxHeight : 150,
@@ -93,5 +93,8 @@ Ext.define('CapsPay.view.adminview.client.clientprodjobnumber.ClientProdJobNumbe
 						reference : 'clientProdJobNumberForm'
 					}
 
-					]
+					],
+					listeners:{
+						afterrender : 'getClientProdJobNummberListByClientId'
+					}
 				});

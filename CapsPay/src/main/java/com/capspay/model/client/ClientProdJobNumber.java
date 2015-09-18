@@ -22,7 +22,7 @@ import javax.persistence.Table;
 
 @NamedQueries({
 	@NamedQuery(name = "ClientProdJobNumber.getClientProdJobNumberList", 
-			query="SELECT c FROM ClientProdJobNumber c WHERE c.clientId=:clientId") 
+			query="SELECT c FROM ClientProdJobNumber c WHERE c.deleted = 0 AND c.clientId=:clientId") 
 	                      
 })
 
@@ -53,6 +53,9 @@ public class ClientProdJobNumber implements Serializable {
 	@Column(name = "update_count")
 	private Integer updateCount = 0;
 
+	@Column(name = "create_datetime", updatable = false)
+	private Date createDatetime;
+	
 	@Column(name = "update_datetime")
 	private Date updateDatetime = new Date();
 
@@ -64,12 +67,7 @@ public class ClientProdJobNumber implements Serializable {
 	}
 
 	public void setClientProductionJobNumberId(Long clientProductionJobNumberId) {
-		if(this.clientProductionJobNumberId==null){
-			this.clientProductionJobNumberId=0L;
-		}
-		else{
 		this.clientProductionJobNumberId = clientProductionJobNumberId;
-		}
 	}
 
 	public Long getClientId() {
@@ -101,11 +99,7 @@ public class ClientProdJobNumber implements Serializable {
 	}
 
 	public void setDeleted(Integer deleted) {
-		if (deleted == null) {
-			this.deleted = 0;
-		} else {
-			this.deleted = deleted;
-		}
+		this.deleted = deleted;
 	}
 
 	public Integer getUpdateCount() {
@@ -116,17 +110,20 @@ public class ClientProdJobNumber implements Serializable {
 		this.updateCount = updateCount;
 	}
 
+	public Date getCreateDatetime() {
+		return createDatetime;
+	}
+
+	public void setCreateDatetime(Date createDatetime) {
+		this.createDatetime = createDatetime;
+	}
+
 	public Date getUpdateDatetime() {
 		return updateDatetime;
 	}
 
 	public void setUpdateDatetime(Date updateDatetime) {
-		Date today = new Date();
-		if (updateDatetime == null) {
-			this.updateDatetime = today;
-		} else {
-			this.updateDatetime = updateDatetime;
-		}
+		this.updateDatetime = updateDatetime;
 	}
 
 	public Long getUpdateUser() {

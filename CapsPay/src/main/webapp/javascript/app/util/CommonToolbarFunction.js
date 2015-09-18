@@ -94,7 +94,7 @@ Ext.define('CapsPay.util.CommonToolbarFunction', {
 	},
 	//common function to save/update the form
 	saveFormDetails : function(currentGrid, currentForm, formFieldValues, isUpdate) {
-		
+		formFieldValues.deleted = 0;
 		if (!currentForm.isValid()) {
 			return;
 		}

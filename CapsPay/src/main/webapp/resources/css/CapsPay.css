@@ -326,6 +326,10 @@ img.logoImg {
 
 /* End Scrollin text css*/
 
+.x-grid-empty{
+	text-align : center !important;
+}
+
 /* check combo */ 
 .x-combo-checker {
 	background-position: 50% -2px;
