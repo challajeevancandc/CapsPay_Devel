@@ -49,16 +49,16 @@ public class WcGroupDaoImpl implements WcGroupDao {
 		
 		logger.info("WcGroupDaoImpl -> saveOrUpdateWcGroup");
 		try {
-			if(wcGroup.getWcGroupId() == null ||  wcGroup.getWcGroupId() < 1){
-				Long cnt = checkWcGroup(wcGroup);
+			if(wcGroup.getDeleted() == 1 ){
+				wcGroup = entityManager.merge(wcGroup);
+			}
+			else{
+				Long cnt = checkWcGroupExistsOrNot(wcGroup);
 				if (cnt > 0) {
 					wcGroup.setUpdateCount(-1);
 				} else {
 					wcGroup = entityManager.merge(wcGroup);
 				}
-			}
-			else{
-				wcGroup = entityManager.merge(wcGroup);
 			}
 		} catch (Exception e) {
 			e.printStackTrace();
@@ -72,12 +72,18 @@ public class WcGroupDaoImpl implements WcGroupDao {
 	 * @return
 	 */
 	
-	public Long checkWcGroup(WcGroup wcGroup)
+	public Long checkWcGroupExistsOrNot(WcGroup wcGroup)
 	{
-		logger.info( "WcGroupDaoImpl -> checkWcGroup");
+		logger.info( "WcGroupDaoImpl -> checkWcGroupExistsOrNot");
 		Long cnt = 0L;
 		try {
-			Query query = entityManager.createNamedQuery(WcGroup.CHECK_WC_GROUP);
+			Query query = null;
+			if(wcGroup.getWcGroupId() == null ||  wcGroup.getWcGroupId() < 1){
+				 query = entityManager.createNativeQuery("SELECT count(*) FROM cf_wc_group	WHERE wc_group = :wcGroup AND DELETED = 0");
+			} else {
+				 query = entityManager.createNativeQuery("SELECT count(*) FROM cf_wc_group	WHERE wc_group = :wcGroup AND IDWC_GROUP <> :wcGroupId AND DELETED = 0");
+				 query.setParameter("wcGroupId", wcGroup.getWcGroupId());
+			}
 			query.setParameter("wcGroup", wcGroup.getWcGroup());
 			cnt = ((Number) query.getSingleResult()).longValue();
 		} catch (Exception e) {
