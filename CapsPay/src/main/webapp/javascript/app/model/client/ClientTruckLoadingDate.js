@@ -6,10 +6,11 @@
 
 Ext.define('CapsPay.model.client.ClientTruckLoadingDate', {
 	extend : 'Ext.data.Model',
-	idProperty : 'clientVenueLoadDateId',
+	idProperty : 'clientTruckLoadingDateId',
 	fields : [
 			{
-				name : 'clientVenueLoadDateId',
+				name : 'clientTruckLoadingDateId',
+				defaultValue : 0,
 				type : 'int'
 			},
 			{
