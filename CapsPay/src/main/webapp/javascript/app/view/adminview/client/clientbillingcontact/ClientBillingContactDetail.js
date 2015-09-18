@@ -172,5 +172,8 @@ Ext.define('CapsPay.view.adminview.client.clientbillingcontact.ClientBillingCont
 						reference : 'clientBillingContactForm'
 					}
 
-					]
+					],
+					listeners:{
+						afterrender : 'populateClientBillingContactListBasedUponClient'
+					}
 				});

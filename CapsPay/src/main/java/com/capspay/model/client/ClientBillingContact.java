@@ -8,6 +8,8 @@ import javax.persistence.Entity;
 import javax.persistence.GeneratedValue;
 import javax.persistence.GenerationType;
 import javax.persistence.Id;
+import javax.persistence.NamedQueries;
+import javax.persistence.NamedQuery;
 import javax.persistence.Table;
 
 /**
@@ -16,12 +18,21 @@ import javax.persistence.Table;
  * @author svangara
  * 
  */
+
+@NamedQueries({
+	@NamedQuery(name="ClientBillingContact.getClientBillingContactListByClient" , 
+	                      query="SELECT c FROM ClientBillingContact c WHERE c.deleted = 0 AND c.clientId = :clientId ")
+})
+
+
 @Entity
 @Table(name = "cl_client_billing_contact")
 public class ClientBillingContact implements Serializable {
 
 	private static final long serialVersionUID = 7570432489253746762L;
 
+	public static final String GET_CLIENT_BILLING_CONTACT_LIST_BY_CLIENT = "ClientBillingContact.getClientBillingContactListByClient";
+	
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
 	@Column(name = "idClient_billing_contact")
@@ -101,7 +112,11 @@ public class ClientBillingContact implements Serializable {
 	}
 
 	public void setClientBillingContactId(Long clientBillingContactId) {
-		this.clientBillingContactId = clientBillingContactId;
+		if(clientBillingContactId == null){
+			this.clientBillingContactId = 0L;
+		}else{
+			this.clientBillingContactId = clientBillingContactId;
+		}
 	}
 
 	public Long getClientId() {
@@ -261,7 +276,11 @@ public class ClientBillingContact implements Serializable {
 	}
 
 	public void setDeleted(Integer deleted) {
-		this.deleted = deleted;
+		if (deleted == null) {
+			this.deleted = 0;
+		} else {
+			this.deleted = deleted;
+		}
 	}
 
 	public Integer getUpdateCount() {
@@ -269,7 +288,11 @@ public class ClientBillingContact implements Serializable {
 	}
 
 	public void setUpdateCount(Integer updateCount) {
-		this.updateCount = updateCount;
+		if (updateCount == null) {
+			this.updateCount = 0;
+		} else {
+			this.updateCount = updateCount + 1;
+		}
 	}
 
 	public Date getUpdateDatetime() {
@@ -277,7 +300,12 @@ public class ClientBillingContact implements Serializable {
 	}
 
 	public void setUpdateDatetime(Date updateDatetime) {
-		this.updateDatetime = updateDatetime;
+		Date today = new Date();
+		if (updateDatetime == null) {
+			this.updateDatetime = today;
+		} else {
+			this.updateDatetime = updateDatetime;
+		}
 	}
 
 	public Long getUpdateUser() {

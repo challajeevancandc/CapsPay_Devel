@@ -70,10 +70,10 @@ Ext.define('CapsPay.view.adminview.client.clientbillingcontact.ClientBillingCont
 				maxWidth : 300,
 				allowBlank : false,
 				forceSelection : true,
-				valueField : 'id',
-				displayField : 'addressType',
+				valueField : 'addressType',
+				displayField : 'addressTypeDescription',
 				queryMode : 'local',
-				value:'Main',
+				value:'P',
 				name : 'addressType'
 			}, {
 				xtype : 'customtextfield',
@@ -116,6 +116,7 @@ Ext.define('CapsPay.view.adminview.client.clientbillingcontact.ClientBillingCont
 					valueField : 'state',
 					displayField : 'name',
 					queryMode : 'local',
+					reference : 'cmbState',
 					name : 'state'
 				}, {
 					xtype : 'numberfield',
@@ -129,6 +130,7 @@ Ext.define('CapsPay.view.adminview.client.clientbillingcontact.ClientBillingCont
 				    keyNavEnabled: false,
 				    mouseWheelEnabled: false,
 					name : 'zip',
+					reference : 'txtZip',
 					allowBlank:false,
 					width : '20%',
 					minLength :5,
@@ -152,6 +154,7 @@ Ext.define('CapsPay.view.adminview.client.clientbillingcontact.ClientBillingCont
 					displayField : 'name',
 					value : Helper.getDefaultCountry(),
 					queryMode : 'local',
+					reference : 'cmbCountry',
 					name : 'country'
 				} ]
 			}, {

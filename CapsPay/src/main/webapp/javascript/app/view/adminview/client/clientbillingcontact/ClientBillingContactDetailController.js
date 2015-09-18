@@ -11,5 +11,30 @@ Ext.define('CapsPay.view.adminview.client.clientbillingcontact.ClientBillingCont
 			 * functionality on respective button click
 			 */
 			mixins : [ 'CapsPay.util.CommonToolbarFunction' ],
-			alias : 'controller.client-clientbillingcontactdetail-viewctrl'
+			alias : 'controller.client-clientbillingcontactdetail-viewctrl',
+			
+			populateClientBillingContactListBasedUponClient : function() {
+				var clientCmb = Ext.ComponentQuery.query('#headerClientComboItemId')[0];
+				var clientBillingContactListStore = this.getStore('clientBillingContactList');
+				// load cost group combo based on eor selection header combo
+				Helper.getStoreRecordsBasedUponId(clientBillingContactListStore, clientCmb);
+			},
+			
+			//overriding save functionality
+			onSaveBtnClick : function(btn) {
+				debugger;
+				this.currentForm = this.lookupReference('clientBillingContactForm');
+				this.currentGrid = this.lookupReference('clientBillingContactGrid');
+				var clientCmb = Ext.ComponentQuery.query('#headerClientComboItemId')[0];
+				var formFieldValues = this.currentForm.getValues();
+				formFieldValues.clientId = clientCmb.getValue();
+				//Mixin - function to save the form
+				if(this.currentForm.isValid() && Validation.isValidZipCode(this.lookupReference('cmbCountry'),this.lookupReference('cmbState'),this.lookupReference('txtZip'))){
+				if (formFieldValues.signatoryId != null && formFieldValues.signatoryId != '') { // update the record
+					this.saveFormDetails(this.currentGrid, this.currentForm, formFieldValues, true);
+				} else { // new record saving
+					this.saveFormDetails(this.currentGrid, this.currentForm, formFieldValues, false);
+				}
+				}
+			}
 		});

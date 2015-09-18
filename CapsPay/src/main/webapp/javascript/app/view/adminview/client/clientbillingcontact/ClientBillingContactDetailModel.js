@@ -22,19 +22,19 @@ Ext.define('CapsPay.view.adminview.client.clientbillingcontact.ClientBillingCont
 								}
 							}
 						},
+						
+						// for contact Type List
 						contactTypeList : {
-							fields : [ {
-								name : 'id'
-							}, {
-								name : 'type'
-							} ],
+							fields : [ 'addressType', 'addressTypeDescription' ],
 							data : [ {
-								id : 'Main',
-								type : 'Main'
+								"addressType" : "C",
+								"addressTypeDescription" : "Additional"
 							}, {
-								id : 'Additional',
-								type : 'Additional'
-							} ]
+								"addressType" : "P",
+								"addressTypeDescription" : "Main"
+							}
+							// ...
+							]
 						}
 					}
 
