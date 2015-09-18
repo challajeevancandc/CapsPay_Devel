@@ -4,6 +4,7 @@ import java.util.List;
 
 import javax.persistence.EntityManager;
 import javax.persistence.PersistenceContext;
+import javax.persistence.Query;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -94,27 +95,51 @@ public class ContractDaoImpl implements ContractDao {
 	 */
 	@Override
 	public Contract saveOrUpdateContract(Contract contract) {
-		/*
-		 * Serializable idContract = null; Session session =
-		 * this.sessionFactory.getCurrentSession();
-		 * logger.info("ContractDaoImpl -> saveOrUpdateContract"); try { // To
-		 * update/delete contract if contract id is already exist if
-		 * (contract.getId() != null) {
-		 * logger.info("ContractDaoImpl -> Update Contract");
-		 * session.update(contract); idContract = contract.getId(); } else { //
-		 * save contract in case of new or copy
-		 * logger.info("ContractDaoImpl -> save Contract"); idContract =
-		 * session.save(contract); } } catch (Exception e) {
-		 * e.printStackTrace(); } Object obj = session.get(Contract.class,
-		 * idContract); Contract contractObj = (Contract) obj;
-		 */
+		
 		logger.info("ContractDaoImpl -> saveOrUpdateContract");
 		try {
-			contract = entityManager.merge(contract);
+			if(contract.getDeleted() == 1){
+				Long cnt = checkContractIsInUseOrNot(contract.getContractId());
+				if(cnt > 0){
+					contract.setUpdateCount(-1);
+				}
+				else{
+					contract = entityManager.merge(contract);
+				}
+			} else {
+				contract = entityManager.merge(contract);
+			}
+			
 		} catch (Exception e) {
 			e.printStackTrace();
 		}
 		return contract;
+	}
+	
+
+	/**
+	 * Method to check contract is in use or not before delete
+	 * @param contractId
+	 * @return
+	 */
+	
+	public Long checkContractIsInUseOrNot(final Long contractId )
+	{
+		logger.info( "ContractDaoImpl -> checkContractIsInUseOrNot");
+		Long cnt = 0L;
+		try {
+			Query query = entityManager.createNativeQuery("SELECT MAX(epe.idContract) as inUse "+
+													      "FROM hg_contract t1 INNER JOIN em_project_employee epe  ON t1.idcontract = epe.idContract "+
+													      "WHERE t1.idContract = :contractId AND t1.Deleted = 0");
+			query.setParameter("contractId", contractId);
+			Number count = (Number)query.getSingleResult();
+			if(count != null)
+			cnt = count.longValue();
+			
+		} catch (Exception e) {
+			e.printStackTrace();
+		}
+		return cnt;
 	}
 
 	/**

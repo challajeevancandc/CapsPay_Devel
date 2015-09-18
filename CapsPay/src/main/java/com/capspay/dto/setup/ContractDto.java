@@ -39,8 +39,9 @@ public class ContractDto implements Serializable {
 	private Date updateDatetime;
 	private Long updateUser;
 	private Integer deleted = 0;
+	private String message = "";
 	
-	
+		
 	public Long getContractId() {
 		return contractId;
 	}
@@ -240,4 +241,13 @@ public class ContractDto implements Serializable {
 	public void setIsCalcFringes(Integer isCalcFringes) {
 		this.isCalcFringes = isCalcFringes;
 	}
+
+	public String getMessage() {
+		return message;
+	}
+
+	public void setMessage(String message) {
+		this.message = message;
+	}
+	
 }
