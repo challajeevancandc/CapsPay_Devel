@@ -55,7 +55,7 @@ public class ExpenseDefinitionServiceImpl implements ExpenseDefinitionService {
 
 	@Override
 	public ExpenseDefinitionDto saveOrUpdateExpenseDefinition(
-			ExpenseDefinitionDto hireLocationDto) {
+			ExpenseDefinitionDto expenseDefinitionDto) {
 		return null;
 	}
 

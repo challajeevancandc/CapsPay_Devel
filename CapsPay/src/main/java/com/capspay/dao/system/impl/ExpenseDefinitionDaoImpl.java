@@ -40,15 +40,15 @@ public class ExpenseDefinitionDaoImpl implements ExpenseDefinitionDao {
 	 * saving or update ExpenseDefinition data to database .
 	 */
 	@Override
-	public ExpenseDefinition saveOrUpdateExpenseDefinition(ExpenseDefinition hireLocation) {
+	public ExpenseDefinition saveOrUpdateExpenseDefinition(ExpenseDefinition expenseDefinition) {
 
 		logger.info("ExpenseDefinitionDaoImpl -> saveOrUpdateExpenseDefinition");
 		try {
-			hireLocation = entityManager.merge(hireLocation);
+			expenseDefinition = entityManager.merge(expenseDefinition);
 		} catch (Exception e) {
 			e.printStackTrace();
 		}
-		return hireLocation;
+		return expenseDefinition;
 	}
 
 }
