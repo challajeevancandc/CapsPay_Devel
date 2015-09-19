@@ -6,6 +6,6 @@ import com.capspay.dto.system.ExpenseDefinitionDto;
 
 public interface ExpenseDefinitionService {
 	List<ExpenseDefinitionDto> getExpenseDefinitionList();
-	ExpenseDefinitionDto saveOrUpdateExpenseDefinition(ExpenseDefinitionDto hireLocationDto);
+	ExpenseDefinitionDto saveOrUpdateExpenseDefinition(ExpenseDefinitionDto expenseDefinitionDto);
 	
 }

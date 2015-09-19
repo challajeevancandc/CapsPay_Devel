@@ -24,6 +24,7 @@ import javax.persistence.Table;
 @Entity
 @Table(name = "as_expense_definition")
 public class ExpenseDefinition implements Serializable {
+	
 	private static final long serialVersionUID = -9207705371927589080L;
 	
 	public static final String GET_EXPENSE_DEFINITION_LIST = "ExpenseDefinition.getExpenseDefinitionList";

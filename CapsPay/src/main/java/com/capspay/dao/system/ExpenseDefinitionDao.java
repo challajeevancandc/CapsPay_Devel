@@ -6,5 +6,5 @@ import com.capspay.model.system.ExpenseDefinition;
 
 public interface ExpenseDefinitionDao {
 	List<ExpenseDefinition> getExpenseDefinitionList();
-	ExpenseDefinition saveOrUpdateExpenseDefinition(ExpenseDefinition hireLocation);
+	ExpenseDefinition saveOrUpdateExpenseDefinition(ExpenseDefinition expenseDefinition);
 }
