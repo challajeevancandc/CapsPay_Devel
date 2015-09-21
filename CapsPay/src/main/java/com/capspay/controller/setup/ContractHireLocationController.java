@@ -1,5 +1,6 @@
 package com.capspay.controller.setup;
 
+import java.util.ArrayList;
 import java.util.List;
 
 import org.slf4j.Logger;
@@ -11,6 +12,7 @@ import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.capspay.dto.setup.ContractHireLocationDto;
 import com.capspay.model.setup.ContractHireLocation;
 import com.capspay.service.setup.ContractHireLocationService;
 import com.capspay.utils.ApplicationConstants;
@@ -19,8 +21,7 @@ import com.capspay.utils.ResponseMsg;
 @RestController
 public class ContractHireLocationController {
 
-	private static final Logger logger = LoggerFactory
-			.getLogger(ContractHireLocationController.class);
+	private static final Logger logger = LoggerFactory.getLogger(ContractHireLocationController.class);
 
 	@Autowired
 	private ContractHireLocationService contractHireLocationService;
@@ -32,11 +33,15 @@ public class ContractHireLocationController {
 	 */
 	@RequestMapping(value = "/contractHireLocationController/getContractHireLocationsList", method = RequestMethod.GET)
 	@ResponseBody
-	public List<ContractHireLocation> getContractHireLocationsList(
-			String filterByParam, String orderByParam) {
+	public List<ContractHireLocationDto> getContractHireLocationsList(Long contractId,String filterByParam, String orderByParam) {
 		logger.info("ContractHireLocationController -> getContractHireLocationsList");
-		List<ContractHireLocation> contractHireLocationList = contractHireLocationService
-				.getContractHireLocationsList(filterByParam, orderByParam);
+		List<ContractHireLocationDto> contractHireLocationList = new ArrayList<ContractHireLocationDto>();
+		try {
+			contractHireLocationList = contractHireLocationService.getContractHireLocationsList(contractId, filterByParam, orderByParam);
+		} catch (Exception e) {
+			// TODO Auto-generated catch block
+			e.printStackTrace();
+		}
 		return contractHireLocationList;
 	}
 
@@ -44,19 +49,15 @@ public class ContractHireLocationController {
 	// hg_contract_hire_location(contract hire location) table data
 	@RequestMapping(value = "/contractHireLocationController/saveOrUpdateContractHireLocation", method = RequestMethod.POST)
 	public @ResponseBody
-	String saveOrUpdateContractHireLocation(
-			@ModelAttribute ContractHireLocation contracthireLocation) {
+	String saveOrUpdateContractHireLocation(@ModelAttribute ContractHireLocation contracthireLocation) {
 		String res = "";
 		ResponseMsg resMsg = new ResponseMsg();
 		try {
 			logger.info("ContractWorkLocationController -> saveOrUpdateContractHireLocation");
-			this.contractHireLocationService
-					.saveOrUpdateContractHireLocation(contracthireLocation);
-			res = resMsg.getJsonResponse(resMsg, ApplicationConstants.SUCCESS,
-					ApplicationConstants.SAVE_MSG);
+			this.contractHireLocationService.saveOrUpdateContractHireLocation(contracthireLocation);
+			res = resMsg.getJsonResponse(resMsg, ApplicationConstants.SUCCESS,ApplicationConstants.SAVE_MSG);
 		} catch (Exception e) {
-			res = resMsg.getJsonResponse(resMsg, ApplicationConstants.FAILURE,
-					e.getMessage());
+			res = resMsg.getJsonResponse(resMsg, ApplicationConstants.FAILURE,e.getMessage());
 		}
 
 		return res;

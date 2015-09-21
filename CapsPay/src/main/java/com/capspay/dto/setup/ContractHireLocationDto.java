@@ -8,8 +8,8 @@ public class ContractHireLocationDto implements Serializable {
 	private static final long serialVersionUID = -5089227871412995005L;
 
 	private Long contractHireLocationId;
-	private String locationCode;
-	private String locationName;
+//	private String locationCode;
+//	private String locationName;
 	private Integer unionJurisdictionId;
 	private Integer contractId;
 	private Integer deleted;
@@ -26,7 +26,7 @@ public class ContractHireLocationDto implements Serializable {
 		this.contractHireLocationId = contractHireLocationId;
 	}
 
-	public String getLocationCode() {
+	/*public String getLocationCode() {
 		return locationCode;
 	}
 
@@ -40,7 +40,7 @@ public class ContractHireLocationDto implements Serializable {
 
 	public void setLocationName(String locationName) {
 		this.locationName = locationName;
-	}
+	}*/
 
 	public Integer getUnionJurisdictionId() {
 		return unionJurisdictionId;
