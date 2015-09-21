@@ -13,10 +13,9 @@ import org.springframework.stereotype.Service;
 
 import com.capspay.dao.rules.OtRuleDao;
 import com.capspay.dto.combo.OtRuleComboDto;
+import com.capspay.dto.combo.RulesEffectiveDateComboDto;
 import com.capspay.dto.rules.OtRuleDto;
-import com.capspay.dto.rules.OtRuleHeaderDto;
 import com.capspay.model.rules.OtRule;
-import com.capspay.model.rules.OtRuleHeader;
 import com.capspay.service.rules.OtRuleService;
 
 /**
@@ -76,8 +75,25 @@ public class OtRuleServiceImpl implements OtRuleService {
 		}
 		return otRuleDtoList;
 	}
+	
+	@Override
+	public List<RulesEffectiveDateComboDto> getOtRuleEffectiveDateList(
+			Long otRuleId) {
+		List<RulesEffectiveDateComboDto> otRuleEffectiveDates = new ArrayList<RulesEffectiveDateComboDto>();
+		List<Object> effectiveDateList = otRuleDao.getOtRuleEffectiveDateList(otRuleId);
+		int count = 0;
+		for (Object object : effectiveDateList) {
+			RulesEffectiveDateComboDto effectiveDate = new RulesEffectiveDateComboDto();
+			effectiveDate.setEffectiveDate(object.toString());
+			effectiveDate.setId(count++);
+			otRuleEffectiveDates.add(effectiveDate);
+		}
+		return otRuleEffectiveDates;
+	}
 
 	public void setOtRuleDao(OtRuleDao otRuleDao) {
 		this.otRuleDao = otRuleDao;
 	}
+
+	
 }

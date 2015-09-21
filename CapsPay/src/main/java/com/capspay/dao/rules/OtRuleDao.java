@@ -6,4 +6,5 @@ import com.capspay.model.rules.OtRule;
 
 public interface OtRuleDao {
 	List<OtRule> getOTRuleList();
+	List<Object> getOtRuleEffectiveDateList(Long otRuleId);
 }

@@ -1,5 +1,6 @@
 package com.capspay.controller.rules;
 
+import java.util.ArrayList;
 import java.util.List;
 
 import org.slf4j.Logger;
@@ -11,7 +12,9 @@ import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.capspay.dto.combo.OtRuleComboDto;
+import com.capspay.dto.combo.RulesEffectiveDateComboDto;
 import com.capspay.dto.rules.OtRuleDto;
+import com.capspay.dto.rules.OtRuleHeaderDto;
 import com.capspay.service.rules.OtRuleService;
 
 /**
@@ -50,6 +53,23 @@ public class OtRulesController {
 		logger.info("OTRulesController -> getOtRuleList");
 		List<OtRuleDto> otRuleDtos = this.otRuleService.getOtRuleList();
 		return otRuleDtos;
+	}
+	
+	@RequestMapping(value = "/otRulesController/getOtRuleEfectiveDateList", method = RequestMethod.GET)
+	public @ResponseBody
+	List<RulesEffectiveDateComboDto> getOtRuleEffectiveDates(final Long otRuleId) {
+		logger.info("OTRulesController -> getOtRuleEfectiveDateList");
+		// otRuleId = 228l;
+		List<RulesEffectiveDateComboDto> otRuleDtos = this.otRuleService.getOtRuleEffectiveDateList(otRuleId);
+		return otRuleDtos;
+	}
+	
+	@RequestMapping(value = "/otRulesController/getOtRuleHeaderDetails", method = RequestMethod.GET)
+	public @ResponseBody
+	List<OtRuleHeaderDto> getOtRuleHeaderDetails(final Long otRuleId) {
+		logger.info("OTRulesController -> getOtRuleHeaderDetails");
+		List<OtRuleHeaderDto> otRuleHeaderDtos = new ArrayList<OtRuleHeaderDto>();
+		return otRuleHeaderDtos;
 	}
 
 	public void setOtRuleService(OtRuleService otRuleService) {
