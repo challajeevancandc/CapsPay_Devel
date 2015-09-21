@@ -34,7 +34,7 @@ Ext.define('CapsPay.model.client.ClientBillingSui', {
 				type : 'int'
 			},
 			{
-				name : 'includeOtherStateSuiWagesInYtd',
+				name : 'isIncludeOtherStateSuiWagesInYtd',
 				type : 'int'
 			},
 			{
