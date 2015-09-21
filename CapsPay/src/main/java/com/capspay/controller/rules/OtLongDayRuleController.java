@@ -36,7 +36,7 @@ public class OtLongDayRuleController {
 	 * @return
 	 */
 
-	@RequestMapping(value = "/otLongDayRuleController/getOTLongDayRuleComboList", method = RequestMethod.GET)
+	@RequestMapping(value = "/otLongDayRuleController/getOtLongDayRuleComboList", method = RequestMethod.GET)
 	public @ResponseBody
 	List<OtLongDayRuleComboDto> getOTLongDayRuleComboList() {
 		logger.info("OTLongDayRuleController -> getOTLongDayRuleComboList");

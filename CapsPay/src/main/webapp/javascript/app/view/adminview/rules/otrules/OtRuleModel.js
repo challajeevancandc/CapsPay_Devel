@@ -11,7 +11,7 @@ Ext.define('CapsPay.view.adminview.rules.otrules.OtRuleModel',
 			autoLoad : true,
 			proxy : {
 				type : 'ajax',
-				url : 'otRulesController/getOTRuleList',
+				url : 'otRulesController/getOtRuleList',
 				reader : {
 					type : 'json',
 					rootProperty : ''

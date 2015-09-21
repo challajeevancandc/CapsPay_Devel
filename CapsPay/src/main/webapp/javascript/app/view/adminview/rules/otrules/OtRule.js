@@ -20,14 +20,20 @@ Ext.define('CapsPay.view.adminview.rules.otrules.OtRule', {
 		align : 'stretch',
 		pack : 'start'
 	},
+	
 	items : [ {
 		region : 'center',
 		xtype : 'customgrid',
 //		titleText : 'Overtime Rule',
 		reference : 'otRulesGrid',
+		listeners: {
+			rowclick: function() {
+				
+			}
+		},
 		columns : [ {
 			xtype : 'rownumberer',
-			width : 40
+			width : 60
 		}, {
 			text : 'Ot Rule Id',
 			flex : 1,
