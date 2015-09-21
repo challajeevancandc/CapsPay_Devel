@@ -1,9 +1,11 @@
 package com.capspay.dao.setup.impl;
 
+import java.util.ArrayList;
 import java.util.List;
 
 import javax.persistence.EntityManager;
 import javax.persistence.PersistenceContext;
+import javax.persistence.Query;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -21,10 +23,13 @@ public class ContractHireLocationDaoImpl implements ContractHireLocationDao {
 
 	@Override
 	@SuppressWarnings("unchecked")
-	public List<ContractHireLocation> getContractHireLocationsList(
-			String filterByParam, String orderByParam) {
+	public List<ContractHireLocation> getContractHireLocationsList(final Long contractId,final String filterByParam, final String orderByParam) {
 		logger.info("ContractHireLocationDaoImpl -> getContractHireLocationsList");
-		return (List<ContractHireLocation>) entityManager.createNamedQuery(ContractHireLocation.GET_CONTRACT_HIRE_LOCATION_LIST).getResultList();
+		List<ContractHireLocation> contractHireLocationList = new ArrayList<ContractHireLocation>();
+		Query query = entityManager.createNamedQuery(ContractHireLocation.GET_CONTRACT_HIRE_LOCATION_LIST);
+//		query.setParameter("contractId", contractId);
+		contractHireLocationList =  (List<ContractHireLocation>) query.getResultList();
+		return contractHireLocationList;
 		/*
 		 * return (List<ContractHireLocation>) this.sessionFactory
 		 * .getCurrentSession().createCriteria(ContractHireLocation.class)

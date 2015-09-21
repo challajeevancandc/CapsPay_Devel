@@ -2,25 +2,29 @@ package com.capspay.model.setup;
 
 import java.io.Serializable;
 import java.util.Date;
+import java.util.List;
 
 import javax.persistence.Column;
 import javax.persistence.Entity;
+import javax.persistence.FetchType;
 import javax.persistence.GeneratedValue;
 import javax.persistence.GenerationType;
 import javax.persistence.Id;
+import javax.persistence.JoinColumn;
 import javax.persistence.NamedQueries;
 import javax.persistence.NamedQuery;
+import javax.persistence.OneToMany;
 import javax.persistence.Table;
 
 /**
  * model for set up Contract Hire Location
  * 
- * @author pdevi
+ * @author apuppala
  * 
  */
 @NamedQueries({
 	@NamedQuery(name = "ContractHireLocation.getContractHireLocationList", 
-							query = "SELECT c FROM ContractHireLocation c WHERE c.deleted = 0  ") 
+							query = "SELECT c FROM ContractHireLocation c WHERE c.deleted = 0 AND c.contractId =1872 ") 
 })
 
 @Entity
@@ -35,11 +39,11 @@ public class ContractHireLocation implements Serializable {
 	@Column(name = "IDCONTRACT_HIRE_LOCATION")
 	private Long contractHireLocationId;
 
-	@Column(name = "uj_CODE")
+	/*@Column(name = "uj_CODE")
 	private String locationCode;
 
 	@Column(name = "uj_NAME")
-	private String locationName;
+	private String locationName;*/
 
 	@Column(name = "idunion_Jurisdiction")
 	private Integer unionJurisdictionId;
@@ -58,6 +62,10 @@ public class ContractHireLocation implements Serializable {
 
 	@Column(name = "UPDATE_USER")
 	private Long updateUser;
+	
+	@OneToMany(orphanRemoval = true, fetch = FetchType.EAGER)
+	@JoinColumn(name="idunion_Jurisdiction")
+	List<UnionJurisdiction> unionJurisdictions;
 
 	public Long getContractHireLocationId() {
 		return contractHireLocationId;
@@ -96,7 +104,7 @@ public class ContractHireLocation implements Serializable {
 
 	}
 
-	public String getLocationCode() {
+	/*public String getLocationCode() {
 		return locationCode;
 	}
 
@@ -110,7 +118,7 @@ public class ContractHireLocation implements Serializable {
 
 	public void setLocationName(String locationName) {
 		this.locationName = locationName;
-	}
+	}*/
 
 	public Integer getUpdateCount() {
 		return updateCount;
@@ -143,6 +151,14 @@ public class ContractHireLocation implements Serializable {
 
 	public void setUpdateUser(Long updateUser) {
 		this.updateUser = updateUser;
+	}
+
+	public List<UnionJurisdiction> getUnionJurisdictions() {
+		return unionJurisdictions;
+	}
+
+	public void setUnionJurisdictions(List<UnionJurisdiction> unionJurisdictions) {
+		this.unionJurisdictions = unionJurisdictions;
 	}
 
 }
