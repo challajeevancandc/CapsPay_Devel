@@ -5,8 +5,8 @@ import java.util.Date;
 
 public class ClientTruckLoadingDateDto implements Serializable {
 
-	private static final long serialVersionUID = -51638258843849619L;
-
+	private static final long serialVersionUID = -2073352161153842115L;
+	
 	private Long clientTruckLoadingDateId;
 	private Long clientId;
 	private String loadDate;
