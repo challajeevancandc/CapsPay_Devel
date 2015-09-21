@@ -1,9 +1,11 @@
 package com.capspay.dao.setup.impl;
 
+import java.util.ArrayList;
 import java.util.List;
 
 import javax.persistence.EntityManager;
 import javax.persistence.PersistenceContext;
+import javax.persistence.Query;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -67,41 +69,15 @@ public class OfficeDaoImpl implements OfficeDao {
 	@SuppressWarnings("unchecked")
 	public List<Office> getOfficeComboList(Integer isVirtualOffice) {
 		logger.info("OfficeDaoImpl -> getOfficeComboList");
+		List<Office> officeComboList = new ArrayList<Office>();
 		try {
-			return (List<Office>) entityManager.createNamedQuery(Office.GET_OFFICE_COMBO_LIST).getResultList();
-			// return (officeArray)
-			// entityManager.createNamedQuery(officeArray.GET_OFFICE_COMBO_LIST);
-			/*
-			 * Criteria criteria=this.sessionFactory .getCurrentSession()
-			 * .createCriteria(Office.class); criteria.setProjection(
-			 * Projections.projectionList() .add(Projections.property("id"))
-			 * .add(Projections.property("officeName"))
-			 * .add(Projections.property("officeAbrev"))
-			 * .add(Projections.property
-			 * ("virtualOffice"))).add(Restrictions.ne("deleted", 1));
-			 * if(isVirtualOffice != null){
-			 * criteria.add(Restrictions.eq("virtualOffice", isVirtualOffice));
-			 * } List<Object[]> officeList =
-			 * criteria.addOrder(Order.asc("officeAbrev")).list();
-			 * 
-			 * 
-			 * List<Object[]> officeList = this.sessionFactory
-			 * .getCurrentSession() .createCriteria(Office.class)
-			 * .setProjection( Projections.projectionList()
-			 * .add(Projections.property("id"))
-			 * .add(Projections.property("officeName"))
-			 * .add(Projections.property("officeAbrev"))
-			 * .add(Projections.property("virtualOffice")))
-			 * .add(Restrictions.ne("deleted", 1))
-			 * .add(Restrictions.eq("virtualOffice", 0))
-			 * .addOrder(Order.asc("officeAbrev")).list(); Iterator<Object[]> it
-			 * = officeList.iterator(); while (it.hasNext()) { Object[]
-			 * officeObj = (Object[]) it.next(); officeArray.add(officeObj); }
-			 */
+			Query resultQuery = entityManager.createNamedQuery(Office.GET_OFFICE_COMBO_LIST);
+			resultQuery.setParameter("isVirtualOffice", isVirtualOffice);
+			officeComboList =  resultQuery.getResultList();
 		} catch (Exception e) {
 			e.printStackTrace();
 		}
-		return null;
+		return officeComboList;
 	}
 
 	public void setEntityManager(EntityManager entityManager) {
