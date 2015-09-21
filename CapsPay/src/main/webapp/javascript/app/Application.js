@@ -47,7 +47,7 @@ Ext.define('CapsPay.Application', {
               'CapsPay.view.adminview.client.clientprodjobnumber.ClientProdJobNumber',
               'CapsPay.view.adminview.client.clientsalesperson.ClientSalesperson',
               'CapsPay.view.adminview.client.clientbenefitgroup.ClientBenefitGroup',
-              /*'CapsPay.view.adminview.client.clientbillingsui.ClientBillingSui',*/
+              'CapsPay.view.adminview.client.clientbillingsui.ClientBillingSui',
               'CapsPay.view.adminview.client.clientcontracts.ClientContracts',
               'CapsPay.view.adminview.client.clientexpensecostcodes.ClientExpenseCostCodeDetail',
               'CapsPay.view.adminview.client.clientotherpaycostcodes.ClientOtherPayCostCodeDetail',
