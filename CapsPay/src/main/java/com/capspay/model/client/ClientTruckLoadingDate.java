@@ -29,7 +29,7 @@ import javax.persistence.Table;
 @Table(name = "cl_client_venue_load_date")
 public class ClientTruckLoadingDate implements Serializable {
 
-	private static final long serialVersionUID = 7570432489253746762L;
+	private static final long serialVersionUID = -4800949768341880025L;
 
 	public static final String GET_CLIENT_TRUCK_LOADING_DATE_LIST_BY_YEAR = "ClientTruckLoadingDate.getClientTruckLoadingDateListByYear";
 	
