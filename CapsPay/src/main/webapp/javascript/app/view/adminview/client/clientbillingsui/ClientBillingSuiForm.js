@@ -28,9 +28,9 @@ Ext.define('CapsPay.view.adminview.client.clientbillingsui.ClientBillingSuiForm'
 	/* hidden field is used to save the form */
 	{
 		xtype : 'customtextfield',
-		fieldLabel : 'Idclient Sui',
+		fieldLabel : 'ClientBillingSuiId',
 		hidden : true,
-		name : 'id'
+		name : 'clientBillingSuiId'
 	}, {
 		xtype : 'customtextfield',
 		fieldLabel : 'UpdateCount',
@@ -71,7 +71,7 @@ Ext.define('CapsPay.view.adminview.client.clientbillingsui.ClientBillingSuiForm'
 			inputValue : 1,
 			uncheckedValue : 0,
 			maxWidth : 400,
-			name : 'includeOtherStateSuiWagesInYtd'
+			name : 'isIncludeOtherStateSuiWagesInYtd'
 		} ]
 	}, {
 		xtype : 'customnumberfield',

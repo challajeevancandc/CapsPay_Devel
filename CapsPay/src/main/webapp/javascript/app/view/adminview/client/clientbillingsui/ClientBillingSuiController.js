@@ -25,10 +25,12 @@ Ext.define('CapsPay.view.adminview.client.clientbillingsui.ClientBillingSuiContr
 		// reload eor sui list based upon year
 		var store = this.getStore('clientBillingSuiList');
 		var eorCmb = Ext.ComponentQuery.query('#headerEorComboItemId')[0];
+		var clientCmb = Ext.ComponentQuery.query('#headerClientComboItemId')[0];
 		if (eorCmb) {
 			store.getProxy().setExtraParams({
 				'eorId' : eorCmb.getValue(),
-				'year' : yearCmb.getValue()
+				'year' : yearCmb.getValue(),
+				'clientId' : clientCmb.getValue()
 			});
 			store.load();
 		}
@@ -47,11 +49,13 @@ Ext.define('CapsPay.view.adminview.client.clientbillingsui.ClientBillingSuiContr
 		this.currentForm = this.lookupReference('clientBillingSuiForm');
 		this.currentGrid = this.lookupReference('clientBillingSuiGrid')
 		var eorCmb = Ext.ComponentQuery.query('#headerEorComboItemId')[0];
+		var clientCmb = Ext.ComponentQuery.query('#headerClientComboItemId')[0];
 		var formFieldValues = this.currentForm.getValues();
 		formFieldValues.year = this.lookupReference('clientBillingSuiYearCombo').getValue();
 		formFieldValues.ideor = eorCmb.getValue();
+		formFieldValues.clientId = clientCmb.getValue()
 		//Mixin - function to save the form
-		if (formFieldValues.id != null && formFieldValues.id != '') { // update the record
+		if (formFieldValues.clientBillingSuiId != null && formFieldValues.clientBillingSuiId != '') { // update the record
 			this.saveFormDetails(this.currentGrid, this.currentForm, formFieldValues, true);
 		} else { // new record saving
 			this.saveFormDetails(this.currentGrid, this.currentForm, formFieldValues, false);

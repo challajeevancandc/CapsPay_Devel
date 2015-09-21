@@ -1,0 +1,58 @@
+package com.capspay.service.client.impl;
+
+import java.util.ArrayList;
+import java.util.List;
+
+import javax.transaction.Transactional;
+
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.beans.BeanUtils;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+
+import com.capspay.dao.client.ClientBillingSuiDao;
+import com.capspay.dto.client.ClientBillingSuiDto;
+import com.capspay.model.client.ClientBillingSui;
+import com.capspay.service.client.ClientBillingSuiService;
+
+@Service(value = "clientBillingSuiService")
+@Transactional
+public class ClientBillingSuiServiceImpl implements ClientBillingSuiService{
+	
+	private static final Logger logger = LoggerFactory.getLogger(ClientBillingSuiServiceImpl.class);
+
+	@Autowired
+	ClientBillingSuiDao clientBillingSuiDao;
+
+	@Override
+	public List<ClientBillingSuiDto> getClientBillingSuiList(final Long clientId,final Long eorId, final Integer year) {
+		logger.info("ClientBillingSuiServiceImpl -> getClientBillingSuiList");
+		List<ClientBillingSui> clientBillingSuiList = clientBillingSuiDao.getClientBillingSuiList(eorId, clientId, year);
+		List<ClientBillingSuiDto> result = new ArrayList<ClientBillingSuiDto>();
+		for (ClientBillingSui clientBillingSui : clientBillingSuiList) {
+			ClientBillingSuiDto clientBillingDto = new ClientBillingSuiDto();
+			BeanUtils.copyProperties(clientBillingSui, clientBillingDto);
+			result.add(clientBillingDto);
+		}
+		
+		return result;
+	}
+	@Override
+	public ClientBillingSuiDto saveOrUpdateClientBillingSui(ClientBillingSuiDto clientBillingSuiDto) {
+		logger.info("ClientBillingSuiServiceImpl -> saveOrUpdateClientBillingSui");
+		ClientBillingSui clientBillingSui = new ClientBillingSui();
+		BeanUtils.copyProperties(clientBillingSuiDto, clientBillingSui);
+		if (clientBillingSui.getClientBillingSuiId() <= 0 || clientBillingSui.getClientBillingSuiId().equals("")) {
+			clientBillingSui.setClientBillingSuiId(null);
+		}
+		clientBillingSui = this.clientBillingSuiDao.saveOrUpdateClientBillingSui(clientBillingSui);
+		BeanUtils.copyProperties(clientBillingSui, clientBillingSuiDto);
+		return clientBillingSuiDto;
+	}
+	@Override
+	public List<Integer> getYearComboList(final Long eorId,final String filterParam) {
+		return clientBillingSuiDao.getYearComboList(eorId, filterParam);
+	}
+
+}
