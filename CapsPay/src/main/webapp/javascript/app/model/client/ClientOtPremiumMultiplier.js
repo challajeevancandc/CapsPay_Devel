@@ -10,6 +10,7 @@ Ext.define('CapsPay.model.client.ClientOtPremiumMultiplier', {
 	fields : [
 			{
 				name : 'clientOtPremiumMultiplierId',
+				defaultValue : 0,
 				type : 'int'
 			},
 			{

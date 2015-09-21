@@ -43,8 +43,9 @@ Ext.define('CapsPay.view.adminview.client.clientotpremiummultipliers.ClientOtPre
 											fieldLabel : 'OT based on (hours)',
 											cls : 'tbLblCls',
 											labelSeparator : '',
-											valueField : 'id',
+											valueField : 'value',
 											displayField : 'value',
+											name : 'otPremiumBasedOn',
 											emptyText : 'Select hours...',
 											reference : 'otBasedOnHrsCombo',
 											queryMode : 'local',
@@ -53,7 +54,7 @@ Ext.define('CapsPay.view.adminview.client.clientotpremiummultipliers.ClientOtPre
 											maxWidth : 300,
 											maxLength : 4,
 											bind : {
-												store : '{clientOtBasedOnHoursComboList}'
+												store : '{otBasedOnHoursComboList}'
 											},
 											listeners : {
 												select : 'onOtBasedOnHoursSelect'
@@ -73,10 +74,10 @@ Ext.define('CapsPay.view.adminview.client.clientotpremiummultipliers.ClientOtPre
 											width : '40%',
 											inputValue : 1,
 											uncheckedValue : 0,
-											reference : 'isShowSystemDefaultChkBox',
+											reference : 'cbIsShowSystemDefault',
 											name : 'isShowSystemDefault',
 											listeners:{
-												change:'showDefaultOtPremiumMultipliers'
+												change:'onOtBasedOnHoursSelect'
 											}
 										}],
 								columns : [ {
@@ -136,7 +137,7 @@ Ext.define('CapsPay.view.adminview.client.clientotpremiummultipliers.ClientOtPre
 								split : true
 							}, {
 								xtype : 'client-clientotpremiummultiplierForm',
-								url : 'clientOTPremiumMultiplierController/saveOrUpdateClientOTPremiumMultiplier',
+								url : 'clientOtPremiumMultiplierController/saveOrUpdateClientOtPremiumMultiplier',
 								region : 'south',
 								flex : 2,
 								maxHeight : 210,

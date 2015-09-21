@@ -42,7 +42,7 @@ Ext.define('CapsPay.view.adminview.client.clientotpremiummultipliers.ClientOtPre
 						xtype:'displayfield',
 						fieldLabel:'',
 						value:'',
-						reference:'clientNameDspField'
+						reference:'clientNameDispField'
 					},
 					{
 						xtype :'numberfield',

@@ -16,20 +16,27 @@ Ext.define('CapsPay.view.adminview.client.clientotpremiummultipliers.ClientOtPre
 
 					// For  ot based on hours combo store
 					populateOtBasedOnHours : function() {
-						var eorCmb = Ext.ComponentQuery.query('#headerEorComboItemId')[0];
-						var store = this.getStore('clientOtBasedOnHoursComboList');
-						// load ot based on hours combo 
-						Helper.getStoreRecordsBasedUponId(store, eorCmb);
+						var clientCmb = Ext.ComponentQuery.query('#headerClientComboItemId')[0];
+						this.lookupReference('clientNameDispField').setValue(clientCmb.getSelectedRecord().get('clientName'));
 					},
 
 					onOtBasedOnHoursSelect : function(cmb, rec, eOpts) {
 						// load ot premium multipliers  list based upon ot based on (hours)
 						var store = this.getStore('clientOtPremiumMultiplierList');
-						var eorCmb = Ext.ComponentQuery.query('#headerEorComboItemId')[0];
-						if (eorCmb) {
+						var cbIsShowSystemDefault = this.lookupReference('cbIsShowSystemDefault');
+						var otPremiumBasedOn = this.lookupReference('otBasedOnHrsCombo');
+						var clientCmb = Ext.ComponentQuery.query('#headerClientComboItemId')[0];
+						if (cbIsShowSystemDefault.getValue() == false) {
 							store.getProxy().setExtraParams({
-								'eorId' : eorCmb.getValue(),
-								'otBasedOnHours' : cmb.getValue()
+								'clientId' : clientCmb.getValue(),
+								'otPremiumBasedOn' : otPremiumBasedOn.getValue()
+							});
+							store.load();
+						}
+						else {
+							store.getProxy().setExtraParams({
+								'clientId' : 0,
+								'otPremiumBasedOn' : otPremiumBasedOn.getValue()
 							});
 							store.load();
 						}
@@ -41,10 +48,30 @@ Ext.define('CapsPay.view.adminview.client.clientotpremiummultipliers.ClientOtPre
 						}
 					},
 
-					showDefaultOtPremiumMultipliers : function() {
-						// add code here after show system default check
+					//overriding save functionality
+					onSaveBtnClick : function(btn) {
+						debugger;
+						this.currentForm = this.lookupReference('clientOtPremiumMultiplierForm');
+						this.currentGrid = this.lookupReference('clientOtPremiumMultiplierGrid');
+						var clientCmb = Ext.ComponentQuery.query('#headerClientComboItemId')[0];
+						var otPremiumBasedOn = this.lookupReference('otBasedOnHrsCombo');
+						var cbIsShowSystemDefault = this.lookupReference('cbIsShowSystemDefault');
+						var formFieldValues = this.currentForm.getValues();
+						if (cbIsShowSystemDefault.getValue() == false) {
+							formFieldValues.clientId = clientCmb.getValue();
+						}
+						else {
+							formFieldValues.clientId = 0;
+						}
+						formFieldValues.otPremiumBasedOn = otPremiumBasedOn.getValue();
+						//Mixin - function to save the form
+						if (formFieldValues.clientOtPremiumMultiplierId != null && formFieldValues.clientOtPremiumMultiplierId != '') { // update the record
+							this.saveFormDetails(this.currentGrid, this.currentForm, formFieldValues, true);
+						} else { // new record saving
+							this.saveFormDetails(this.currentGrid, this.currentForm, formFieldValues, false);
+						}
 					},
-
+					
 					/*
 					 * used this viewmodel initialization function to disable
 					 * the save button when viewmodel is initializing
