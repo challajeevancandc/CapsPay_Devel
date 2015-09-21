@@ -14,20 +14,23 @@ Ext.define('CapsPay.view.adminview.client.clientotpremiummultipliers.ClientOtPre
 			autoLoad : false,
 			proxy : {
 				type : 'ajax',
-				url : 'clientOTPremiumMultiplierController/getClientOTPremiumMultiplierList',
+				url : 'clientOtPremiumMultiplierController/getClientOtPremiumMultiplierList',
 				reader : {
 					type : 'json',
 					rootProperty : ''
 				}
 			}
 		},
-		clientOtBasedOnHoursComboList : {
-			model : 'CapsPay.model.client.ClientOtPremiumMultiplier',
-			autoLoad : false,
-			autoDestroy : true,
+		// for OT Based on Hours combo list
+		otBasedOnHoursComboList : {
+			model : 'CapsPay.model.system.LookUpTable',
+			autoLoad : true,
 			proxy : {
 				type : 'ajax',
-				url : 'clientOtPremiumMultiplierController/getClientOtBasedOnHoursList',
+				url : 'lookupController/getContractTypeList',
+				extraParams : {
+					lookupName : 'OT-BASED-ON'
+				},
 				reader : {
 					type : 'json',
 					rootProperty : ''
