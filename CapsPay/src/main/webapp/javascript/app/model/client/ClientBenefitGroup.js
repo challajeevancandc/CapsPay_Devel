@@ -42,11 +42,6 @@ Ext.define('CapsPay.model.client.ClientBenefitGroup', {
 				convert : function(v, record) {
 					return Ext.util.Format.date(new Date(record.data.updateDatetime), Helper.getDefaultDateTimeFormat());
 				}
-			}, {
-				name : 'updateCount',
-				type : 'int'
-			}, {
-				name : 'updateUser',
-				type : 'int'
-			} ]
+			}
+			 ]
 });
