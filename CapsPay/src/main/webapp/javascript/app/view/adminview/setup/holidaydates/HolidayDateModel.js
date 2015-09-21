@@ -15,7 +15,7 @@ Ext.define('CapsPay.view.adminview.setup.holidaydates.HolidayDateModel', {
 			autoDestroy : true,
 			proxy : {
 				type : 'ajax',
-				url : 'holidayDateController/getHolidayDatesList',
+				url : 'holidayDateController/getHolidayDateList',
 				reader : {
 					type : 'json',
 					rootProperty : 'd'
