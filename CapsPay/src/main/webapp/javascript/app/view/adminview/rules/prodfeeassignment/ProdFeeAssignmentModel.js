@@ -16,7 +16,7 @@ Ext.define('CapsPay.view.adminview.rules.prodfeeassignment.ProdFeeAssignmentMode
 			autoDestroy : true,
 			proxy : {
 				type : 'ajax',
-				url : '',
+				url : 'productionFeeAssignmentController/getProductionFeeAssignmentList',
 				reader : {
 					type : 'json',
 					rootProperty : ''
