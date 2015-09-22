@@ -16,7 +16,7 @@ Ext.define('CapsPay.view.adminview.rules.changeofdayassignment.ChangeOfDayAssign
 			autoDestroy : true,
 			proxy : {
 				type : 'ajax',
-				url : '',
+				url : 'changeOfDayAssignmentController/getChangeOfDayAssignmentList',
 				reader : {
 					type : 'json',
 					rootProperty : ''

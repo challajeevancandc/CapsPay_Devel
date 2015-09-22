@@ -202,7 +202,7 @@ Ext.define('CapsPay.view.adminview.rules.changeofdayassignment.ChangeOfDayAssign
 	}, {
 		xtype : 'rules-changeofdayassignmentform',
 		region : 'south',
-		url : '',
+		url : 'changeOfDayAssignmentController/saveOrUpdateChangeOfDayAssignment',
 		flex : 2,
 		maxHeight : 430,
 		split : true,
