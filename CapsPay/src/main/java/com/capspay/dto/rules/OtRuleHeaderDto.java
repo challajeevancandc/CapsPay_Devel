@@ -20,7 +20,7 @@ public class OtRuleHeaderDto implements Serializable {
 	private Integer previousWorkConsecutiveDays;
 	private Integer workTotalIncludeTravel;
 	private Integer isSundayDay7;
-	private Integer workTotalDaysToCount;
+	private String workTotalDaysToCount;
 	private BigDecimal dailyUnPaidTravel;
 	private BigDecimal default100x;
 	private BigDecimal default150x;
@@ -29,7 +29,7 @@ public class OtRuleHeaderDto implements Serializable {
 	private Integer updateCount;
 	private Date updateDatetime;
 	private Long updateUser;
-	List<OtRuleDetailDto> otRuleDetailDtoList;
+	private List<OtRuleDetailDto> otRuleDetailDtoList;
 
 	public Long getOtRuleHeaderId() {
 		return otRuleHeaderId;
@@ -128,11 +128,11 @@ public class OtRuleHeaderDto implements Serializable {
 		this.isSundayDay7 = isSundayDay7;
 	}
 
-	public Integer getWorkTotalDaysToCount() {
+	public String getWorkTotalDaysToCount() {
 		return workTotalDaysToCount;
 	}
 
-	public void setWorkTotalDaysToCount(Integer workTotalDaysToCount) {
+	public void setWorkTotalDaysToCount(String workTotalDaysToCount) {
 		this.workTotalDaysToCount = workTotalDaysToCount;
 	}
 

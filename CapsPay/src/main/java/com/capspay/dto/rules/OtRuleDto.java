@@ -17,8 +17,8 @@ public class OtRuleDto implements Serializable {
 	private Integer updateCount = 0;
 	private Date updateDatetime;
 	private Long updateUser;
-	List<OtRuleHeaderDto> otRuleHeaderDtoList;
-
+	//List<OtRuleHeaderDto> otRuleHeaderDtoList;
+	private OtRuleHeaderDto  otRuleHeaderDto;
 	public Long getOtRuleId() {
 		return otRuleId;
 	}
@@ -91,12 +91,22 @@ public class OtRuleDto implements Serializable {
 		this.updateUser = updateUser;
 	}
 
-	public List<OtRuleHeaderDto> getOtRuleHeaderDtoList() {
+	public OtRuleHeaderDto getOtRuleHeaderDto() {
+		return otRuleHeaderDto;
+	}
+
+	public void setOtRuleHeaderDto(OtRuleHeaderDto otRuleHeaderDto) {
+		this.otRuleHeaderDto = otRuleHeaderDto;
+	}
+
+	/*public List<OtRuleHeaderDto> getOtRuleHeaderDtoList() {
 		return otRuleHeaderDtoList;
 	}
 
 	public void setOtRuleHeaderDtoList(List<OtRuleHeaderDto> otRuleHeaderDtoList) {
 		this.otRuleHeaderDtoList = otRuleHeaderDtoList;
-	}
+	}*/
+	
+	
 
 }

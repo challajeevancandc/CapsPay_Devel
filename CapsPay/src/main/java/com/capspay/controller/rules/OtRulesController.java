@@ -5,6 +5,7 @@ import java.util.List;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.ResponseBody;
@@ -69,6 +70,19 @@ public class OtRulesController {
 		logger.info("OTRulesController -> getOtRuleHeaderDetails");
 		OtRuleHeaderDto otRuleHeaderDto = new OtRuleHeaderDto();
 		return otRuleHeaderDto;
+	}
+	
+	//@RequestMapping(value = "/otRulesController/saveOrUpdateOtRule", method = RequestMethod.GET)
+	@RequestMapping(value = "/otRulesController/saveOrUpdateOtRule", method = RequestMethod.POST, headers = "Accept=application/json")
+	public @ResponseBody
+	OtRuleDto saveOrUpdateOtRule(@RequestBody OtRuleDto otRuleDto) {
+		logger.info("OTRulesController -> saveOrUpdateOtRule");
+		 try {
+			 otRuleDto = new OtRuleDto();
+		} catch (Exception e) {
+			e.printStackTrace();
+		}
+		return otRuleDto;
 	}
 
 	public void setOtRuleService(OtRuleService otRuleService) {

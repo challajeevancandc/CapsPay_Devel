@@ -9,7 +9,7 @@ public class OtRuleDetailDto implements Serializable {
 
 	private Long otRuleDetailId;
 	private Long otRuleHeaderId;
-	private String daycode;
+	private String dayCode;
 	private BigDecimal r1100x;
 	private BigDecimal r2150x;
 	private BigDecimal r3200x;
@@ -55,12 +55,13 @@ public class OtRuleDetailDto implements Serializable {
 		this.otRuleHeaderId = otRuleHeaderId;
 	}
 
-	public String getDaycode() {
-		return daycode;
+	
+	public String getDayCode() {
+		return dayCode;
 	}
 
-	public void setDaycode(String daycode) {
-		this.daycode = daycode;
+	public void setDayCode(String dayCode) {
+		this.dayCode = dayCode;
 	}
 
 	public BigDecimal getR1100x() {
