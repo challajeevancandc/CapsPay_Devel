@@ -17,7 +17,7 @@ Ext.define('CapsPay.view.adminview.rules.fringerulelines.FringeRuleLinesModel',
 			autoDestroy : true,
 			proxy : {
 				type : 'ajax',
-				url : '',
+				url : 'fringeRuleLinesController/getFringeRuleLinesList',
 				reader : {
 					type : 'json',
 					rootProperty : ''
