@@ -16,7 +16,7 @@ Ext.define('CapsPay.view.adminview.rules.sicktimeaccrualrules.SickTimeAccrualRul
 			autoDestroy : true,
 			proxy : {
 				type : 'ajax',
-				url : '',
+				url : 'sickTimeAccrualRulesController/getSickTimeAccrualRulesList',
 				reader : {
 					type : 'json',
 					rootProperty : ''
