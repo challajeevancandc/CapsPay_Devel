@@ -187,7 +187,7 @@ Ext.define('CapsPay.view.adminview.rules.restviolationruleassignment.RestViolati
 							{
 								xtype : 'rules-restviolationruleassignmentform',
 								region : 'south',
-								url : '',
+								url : 'restViolationRuleAssignmentController/saveOrUpdateRestViolationRuleAssignment',
 								flex : 2,
 								maxHeight : 450,
 								split : true,
