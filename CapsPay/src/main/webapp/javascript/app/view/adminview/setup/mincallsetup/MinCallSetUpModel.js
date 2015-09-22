@@ -14,7 +14,7 @@ Ext.define('CapsPay.view.adminview.setup.mincallsetup.MinCallSetUpModel', {
 			autoLoad : false,
 			proxy : {
 				type : 'ajax',
-				url : 'minCallSetUpController/getMinCallSetUpList',
+				url : 'minimumCallSetupController/getMinimumCallSetupList',
 				reader : {
 					type : 'json',
 					rootProperty : ''

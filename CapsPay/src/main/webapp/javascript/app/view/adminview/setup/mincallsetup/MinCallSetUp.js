@@ -201,7 +201,7 @@ Ext.define('CapsPay.view.adminview.setup.mincallsetup.MinCallSetUp', {
 		split : true
 	}, {
 		xtype : 'setup-mincallsetupform',
-		url : 'minCallSetUpController/saveOrUpdateMinCallSetUp',
+		url : 'minimumCallSetupController/saveOrUpdateMinimumCallSetup',
 		region : 'south',
 		flex : 3,
 		maxHeight : 490,
