@@ -30,26 +30,24 @@ public class ClientBillingSuiController {
 		
 	}
 	
-	@RequestMapping(value = "/clientBillingSuiController/getYearComboList", method = RequestMethod.GET)
+	/**
+	 * this return all Year combo list
+	 * 
+	 * @author svangara
+	 * @return
+	 */
+
+	@RequestMapping(value = "/clientBillingSuiController/getClientBillingSuiYearComboList", method = RequestMethod.GET)
 	public @ResponseBody
-	List<Integer> getYearComboList(Long eorId,String filterParam) {
-		logger.info("ClientBillingSuiController->getYearComboList");
+	List<Object[]> getClientBillingSuiYearComboList(Long eorId, String filterParam) {
+		logger.info("clientBillingSuiController -> getClientBillingSuiYearComboList");
 		
 		if(eorId == null || eorId < 1){
 			eorId = 1l;
 		}
-		return this.clientBillingSuiService.getYearComboList(eorId, filterParam);
-		
+		return this.clientBillingSuiService.getClientBillingSuiYearComboList(eorId, filterParam);
 	}
-	/*List<Object[]> getYearComboList(Long eorId,String filterParam) {S
-		logger.info("ClientBillingSuiController->getYearComboList");
-		
-		if(eorId == null || eorId < 1){
-			eorId = 1L;
-		}
-		return this.clientBillingSuiService.getYearComboList(eorId, filterParam);
-		
-	}*/
+	
 	@RequestMapping(value = "/clientBillingSuiController/saveOrUpdateClientBillingSui", method = RequestMethod.POST, headers = "Accept=application/json")
 	public @ResponseBody
 	ClientBillingSuiDto saveOrUpdateClientBillingSui(@RequestBody ClientBillingSuiDto clientBillingSuiDto) {
@@ -61,6 +59,10 @@ public class ClientBillingSuiController {
 		} catch (Exception e) {
 			return clientBillingSuiDto;
 		}
+	}
+
+	public void setClientBillingSuiService(ClientBillingSuiService clientBillingSuiService) {
+		this.clientBillingSuiService = clientBillingSuiService;
 	}
 	
 	

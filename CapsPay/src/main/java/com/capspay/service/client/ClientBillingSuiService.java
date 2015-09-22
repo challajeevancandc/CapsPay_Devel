@@ -5,7 +5,7 @@ import com.capspay.dto.client.ClientBillingSuiDto;
 
 public interface ClientBillingSuiService {
 	
-	List<Integer> getYearComboList(Long eorId, String filterParam);
+	List<Object[]> getClientBillingSuiYearComboList(Long eorId, String filterParam);
 	
 	List<ClientBillingSuiDto> getClientBillingSuiList(Long clientId,Long eorId, Integer year);
 	

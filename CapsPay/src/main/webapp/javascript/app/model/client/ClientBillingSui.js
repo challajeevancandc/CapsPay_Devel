@@ -1,5 +1,5 @@
 /**
- * Billing Sui model
+ * Client Billing Sui model
  * 
  * @author kshahu
  */
