@@ -14,7 +14,6 @@ import org.springframework.stereotype.Service;
 
 import com.capspay.dao.client.ClientBenefitGroupDao;
 import com.capspay.dto.client.ClientBenefitGroupDto;
-import com.capspay.dto.setup.BenefitGroupDto;
 import com.capspay.model.client.ClientBenefitGroup;
 import com.capspay.model.setup.BenefitGroup;
 import com.capspay.service.client.ClientBenefitGroupService;
@@ -41,43 +40,12 @@ public class ClientBenefitGroupServiceImpl implements ClientBenefitGroupService{
 			ClientBenefitGroupDto clientBenefitGroupDto = new ClientBenefitGroupDto();
 			BeanUtils.copyProperties(clientBenefitGroup, clientBenefitGroupDto);
 			
-			List<BenefitGroup> benefitGroupList = clientBenefitGroup.getBenefitGroupList();
-			List<BenefitGroupDto> benefitGroupDtoList = new ArrayList<BenefitGroupDto>();
-			if (benefitGroupList != null && !benefitGroupList.isEmpty()) {
-				for (BenefitGroup benefitGroup : benefitGroupList) {
-					BenefitGroupDto benefitGroupDto = new BenefitGroupDto(); 
-					BeanUtils.copyProperties(benefitGroup, benefitGroupDto);
-					benefitGroupDtoList.add(benefitGroupDto);
-				}
-			}
-			clientBenefitGroupDto.setBenefitGroupList(benefitGroupDtoList);
+			BenefitGroup benefitGroup = clientBenefitGroup.getBenefitGroupObj();
 			
+			clientBenefitGroupDto.setDescription(benefitGroup.getDescription());
 			result.add(clientBenefitGroupDto);
 		}
 		return result;
-		/*List<ExpenseDefinitionDto> result = new ArrayList<ExpenseDefinitionDto>();
-		for (ExpenseDefinition expenseDefinition : expenseDefinitionList) {
-			ExpenseDefinitionDto expenseDefinitionDto = new ExpenseDefinitionDto();
-			BeanUtils.copyProperties(expenseDefinition, expenseDefinitionDto);
-			
-			List<ExpenseScaleRate> expenseScaleRatesList = expenseDefinition.getExpenseScaleRates();
-			List<ExpenseScaleRateDto> expenseScaleRatesDtoList = new ArrayList<ExpenseScaleRateDto>();
-			if (expenseScaleRatesList != null && !expenseScaleRatesList.isEmpty()) {
-				for (ExpenseScaleRate expenseScaleRate : expenseScaleRatesList) {
-					ExpenseScaleRateDto expenseScaleRateDto = new ExpenseScaleRateDto(); 
-					BeanUtils.copyProperties(expenseScaleRate, expenseScaleRateDto);
-					expenseScaleRatesDtoList.add(expenseScaleRateDto);
-				}
-			}
-			
-			expenseDefinitionDto.setExpenseScaleRateList(expenseScaleRatesDtoList);
-			
-			result.add(expenseDefinitionDto);
-		}
-		return result;*/
-		
-		
-		
 	}
 	
 	
