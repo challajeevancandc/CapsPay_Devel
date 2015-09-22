@@ -27,7 +27,7 @@ public class ContractHireLocationDaoImpl implements ContractHireLocationDao {
 		logger.info("ContractHireLocationDaoImpl -> getContractHireLocationsList");
 		List<ContractHireLocation> contractHireLocationList = new ArrayList<ContractHireLocation>();
 		Query query = entityManager.createNamedQuery(ContractHireLocation.GET_CONTRACT_HIRE_LOCATION_LIST);
-//		query.setParameter("contractId", contractId);
+		query.setParameter("contractId", contractId);
 		contractHireLocationList =  (List<ContractHireLocation>) query.getResultList();
 		return contractHireLocationList;
 		/*

@@ -19,7 +19,7 @@ Ext.define('CapsPay.view.adminview.setup.contracthirelocations.ContractHireLocat
 				url : 'contractHireLocationController/getContractHireLocationsList',
 				reader : {
 					type : 'json',
-					rootProperty : 'd'
+					rootProperty : ''
 				}
 			}
 		},
