@@ -138,7 +138,7 @@ Ext.define('CapsPay.view.adminview.rules.mpruleassignment.MPRuleAssignment', {
 	}, {
 		xtype : 'rules-mpruleassignmentform',
 		region : 'south',
-		url : '',
+		url : 'mpRulesAssignmentController/saveOrUpdateMPRulesAssignment',
 		flex : 2,
 		maxHeight : 390,
 		split : true,
