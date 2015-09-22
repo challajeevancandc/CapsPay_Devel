@@ -156,7 +156,7 @@ Ext.define('CapsPay.view.adminview.rules.sicktimeaccrualrules.SickTimeAccrualRul
 	}, {
 		xtype : 'rules-sicktimeaccrualrulesform',
 		region : 'south',
-		url : '',
+		url : 'sickTimeAccrualRulesController/saveOrUpdateSickTimeAccrualRules',
 		flex : 2,
 		maxHeight : 350,
 		split : true,
