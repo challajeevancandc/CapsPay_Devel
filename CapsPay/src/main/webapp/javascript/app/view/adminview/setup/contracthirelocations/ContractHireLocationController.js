@@ -38,7 +38,7 @@ Ext.define('CapsPay.view.adminview.setup.contracthirelocations.ContractHireLocat
 		if (saveBtn != undefined){
 			saveBtn.setDisabled(true);
 		}
-	}
+	},
 	
 	onContractHireLocationSelect : function (){
 		
