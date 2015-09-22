@@ -17,7 +17,7 @@ Ext.define('CapsPay.view.adminview.rules.fringeruleassignment.FringeRuleAssignme
 					autoDestroy : true,
 					proxy : {
 						type : 'ajax',
-						url : '',
+						url : 'fringeRuleAssignmentController/getFringeRuleAssignmentList',
 						reader : {
 							type : 'json',
 							rootProperty : ''

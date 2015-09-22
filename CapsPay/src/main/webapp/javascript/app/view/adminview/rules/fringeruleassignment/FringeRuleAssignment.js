@@ -202,7 +202,7 @@ Ext.define('CapsPay.view.adminview.rules.fringeruleassignment.FringeRuleAssignme
 	}, {
 		xtype : 'rules-fringeruleassignmentform',
 		region : 'south',
-		url : '',
+		url : 'fringeRuleAssignmentController/saveOrUpdateFringeRuleAssignment',
 		flex : 2,
 		maxHeight : 450,
 		split : true,
