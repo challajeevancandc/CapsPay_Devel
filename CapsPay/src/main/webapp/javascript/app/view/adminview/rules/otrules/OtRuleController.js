@@ -7,6 +7,8 @@ Ext.define('CapsPay.view.adminview.rules.otrules.OtRuleController', {
 	 */
 	mixins : [ 'CapsPay.util.CommonToolbarFunction' ],
 	formFieldValues : '',
+	otRuleHeaderId : null,
+	otRuleDetailId : null,
 	// On Grid Data selection populate detail form
 	onGridRecordSelect : function(view, selectedRecord, item, index, event) {
 		if (selectedRecord != undefined) {
@@ -33,6 +35,8 @@ Ext.define('CapsPay.view.adminview.rules.otrules.OtRuleController', {
 					debugger;
 					
 					//write code here to populate the header detail 
+					//me.otRuleHeaderId = null;
+					//me.otRuleDetailId = null;
 					//me.currentForm.loadRecord(records);
 				}
 			});
@@ -50,6 +54,11 @@ Ext.define('CapsPay.view.adminview.rules.otrules.OtRuleController', {
 		otRuleDetail.isStandardRule = this.lookupReference('isStandardRule').getValue() ? 1 : 0;
 		var otRuleHeader = this.lookupReference('otRuleHeaderForm').getValues();
 		var otMultiplierDetail = this.lookupReference('otMultiplierForm').getValues();
+		//updating otRuleId and otruleheaderid in case of update
+		if(me.otRuleHeaderId != null){
+			otRuleHeader.otRuleHeaderId = me.otRuleHeaderId;
+			otRuleHeader.otRuleId = otRuleDetail.otRuleId;
+		}
 		
 		//get Day1-5 ot rule header detail
 		var day1to5_OtHeaderDetail = this.lookupReference('dayCode5Form').getValues();
@@ -75,6 +84,14 @@ Ext.define('CapsPay.view.adminview.rules.otrules.OtRuleController', {
 		else{
 			otRuleHeader.otRuleLongDayId = null;
 		}
+		//updating otruledetailid and otruleheaderid in case of update
+		if(me.otRuleDetailId != null){
+			for(var i = 0 ; i < otRuleDetailDtoList.length ; i++){
+				otRuleDetailDtoList[0].otRuleDetailId = me.otRuleDetailId;
+				otRuleDetailDtoList[0].otRuleHeaderId = me.otRuleHeaderId;
+			} 
+		}
+		
 		otRuleHeader.otRuleDetailDtoList = otRuleDetailDtoList;
 		otRuleDetail.otRuleHeaderDto = otRuleHeader;
 		this.formFieldValues = otRuleDetail;
