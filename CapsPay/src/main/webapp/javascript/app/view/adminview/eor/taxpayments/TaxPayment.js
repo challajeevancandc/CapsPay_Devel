@@ -185,7 +185,7 @@ Ext.define('CapsPay.view.adminview.eor.taxpayments.TaxPayment', {
 			split : true
 		}, {
 			xtype : 'eor-taxpaymentform',
-			url : '',
+			url : 'taxPaymentController/saveOrUpdateTaxPayment',
 			region : 'south',
 			flex : 3,
 			split : true,
