@@ -196,7 +196,7 @@ Ext.define('CapsPay.view.adminview.rules.prodfeeassignment.ProdFeeAssignment', {
 	}, {
 		xtype : 'rules-prodfeeassignmentform',
 		region : 'south',
-		url : '',
+		url : 'productionFeeAssignmentController/saveOrUpdateProductionFeeAssignment',
 		flex : 2,
 		maxHeight : 430,
 		split : true,
