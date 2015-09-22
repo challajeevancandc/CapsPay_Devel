@@ -1,6 +1,7 @@
 package com.capspay.dao.client.impl;
 
 import java.util.ArrayList;
+import java.util.Iterator;
 import java.util.List;
 
 import javax.persistence.EntityManager;
@@ -40,35 +41,30 @@ public class ClientBillingSuiDaoImpl implements ClientBillingSuiDao {
 		return clientBillingSuiList;
 	}
 	
+	/**
+	 * to get the all Year combo list from ClientBillingSui
+	 * 
+	 * @author svangara
+	 */
 	@Override
 	@SuppressWarnings("unchecked")
-	public List<Integer> getYearComboList(final Long eorId, final String filterParam) {
-		List<Integer> clientSuiBillingYearList = new ArrayList<Integer>();
-		logger.info("ClientBillingSuiDaoImpl -> getYearComboList");
+	public List<Object[]> getClientBillingSuiYearComboList(final Long eorId, final String filterParam) {
 		
-		/*try {
-			Query query = entityManager.createNativeQuery(ClientBillingSui.GET_CLIENT_BILLING_SUI_YEAR_COMBO_LIST_BY_EOR);
-			query.setParameter("eorId",eorId);
+		logger.info("ClientBillingSuiDaoImpl -> getClientBillingSuiYearComboList");
+		ArrayList<Object[]> clientBillingSuiYearComboList = new ArrayList<Object[]>();
+		try {
+			Query query = entityManager.createNativeQuery("SELECT DISTINCT cl.year, cl.deleted FROM cl_client_sui cl WHERE cl.deleted = 0 AND cl.ideor =:eorId ORDER BY cl.year ");
+			query.setParameter("eorId", eorId);
 			List<Object[]> yearList =  query.getResultList();
 			Iterator<Object[]> it = yearList.iterator();
 			while (it.hasNext()) {
 				Object[] yearObj =  (Object[])it.next();
-				clientSuiBillingYearList.add(yearObj);
+				clientBillingSuiYearComboList.add(yearObj);
 			}
 		} catch (Exception e) {
 			e.printStackTrace();
-		}*/
-		try {
-			Query query = entityManager.createNativeQuery("SELECT DISTINCT cl.year, cl.deleted FROM cl_client_sui cl WHERE cl.deleted = 0 AND cl.ideor =:eorId ORDER BY cl.year ");
-			query.setParameter("eorId", eorId);
-//			query.setParameter("clientId", clientId);
-			clientSuiBillingYearList = query.getResultList(); 
-			return (List<Integer>) query.getResultList();
-		} catch (Exception e) {
-			e.printStackTrace();
 		}
-		
-		return clientSuiBillingYearList;
+		return clientBillingSuiYearComboList;
 	}
 	
 	@Override

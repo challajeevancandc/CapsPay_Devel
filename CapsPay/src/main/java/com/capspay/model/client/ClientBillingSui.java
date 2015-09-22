@@ -76,57 +76,70 @@ public class ClientBillingSui implements Serializable {
 	@Column(name = "create_datetime")
 	private Date createDatetime;
 	
-	
 	public Long getClientId() {
 		return clientId;
 	}
+
 	public void setClientId(Long clientId) {
 		this.clientId = clientId;
 	}
+
 	public Long getClientBillingSuiId() {
 		return clientBillingSuiId;
 	}
+
 	public void setClientBillingSuiId(Long clientBillingSuiId) {
-		if(clientBillingSuiId == null){
+		if (clientBillingSuiId == null) {
 			this.clientBillingSuiId = 0L;
-		}else{
+		} else {
 			this.clientBillingSuiId = clientBillingSuiId;
 		}
-		
 	}
+
 	public Long getEorId() {
 		return eorId;
 	}
+
 	public void setEorId(Long eorId) {
 		this.eorId = eorId;
 	}
+
 	public String getState() {
 		return state;
 	}
+
 	public void setState(String state) {
 		this.state = state;
 	}
+
 	public Double getRate() {
 		return rate;
 	}
+
 	public void setRate(Double rate) {
 		this.rate = rate;
 	}
+
 	public Integer getYear() {
 		return year;
 	}
+
 	public void setYear(Integer year) {
 		this.year = year;
 	}
+
 	public Date getEffectiveDate() {
 		return effectiveDate;
 	}
+
 	public void setEffectiveDate(Date effectiveDate) {
 		this.effectiveDate = effectiveDate;
 	}
+
 	public Date getUpdateDatetime() {
 		return updateDatetime;
 	}
+
 	public void setUpdateDatetime(Date updateDatetime) {
 		Date today = new Date();
 		if (updateDatetime == null) {
@@ -135,33 +148,44 @@ public class ClientBillingSui implements Serializable {
 			this.updateDatetime = updateDatetime;
 		}
 	}
+
 	public Integer getIsIncludeOtherStateSuiWagesInYtd() {
 		return isIncludeOtherStateSuiWagesInYtd;
 	}
-	public void setIsIncludeOtherStateSuiWagesInYtd(Integer isIncludeOtherStateSuiWagesInYtd) {
+
+	public void setIsIncludeOtherStateSuiWagesInYtd(
+			Integer isIncludeOtherStateSuiWagesInYtd) {
 		this.isIncludeOtherStateSuiWagesInYtd = isIncludeOtherStateSuiWagesInYtd;
 	}
+
 	public Date getImportDateTime() {
 		return importDateTime;
 	}
+
 	public void setImportDateTime(Date importDateTime) {
 		this.importDateTime = importDateTime;
 	}
+
 	public String getImportFileName() {
 		return importFileName;
 	}
+
 	public void setImportFileName(String importFileName) {
 		this.importFileName = importFileName;
 	}
+
 	public Integer getDeleted() {
 		return deleted;
 	}
+
 	public void setDeleted(Integer deleted) {
 		this.deleted = deleted;
 	}
+
 	public Integer getUpdateCount() {
 		return updateCount;
 	}
+
 	public void setUpdateCount(Integer updateCount) {
 		if (updateCount == null) {
 			this.updateCount = 0;
@@ -169,17 +193,21 @@ public class ClientBillingSui implements Serializable {
 			this.updateCount = updateCount + 1;
 		}
 	}
+
 	public Long getUpdateUser() {
 		return updateUser;
 	}
+
 	public void setUpdateUser(Long updateUser) {
 		this.updateUser = updateUser;
 	}
+
 	public Date getCreateDatetime() {
 		return createDatetime;
 	}
+
 	public void setCreateDatetime(Date createDatetime) {
 		this.createDatetime = createDatetime;
 	}
-	
+
 }

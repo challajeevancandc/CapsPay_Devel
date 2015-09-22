@@ -7,7 +7,7 @@
 Ext.define('CapsPay.view.adminview.client.clientbillingsui.ClientBillingSui', {
 	extend : 'Ext.container.Container',
 	xtype : 'client-clientbillingsui',
-	title : 'EOR SUI',
+	title : 'Client Billing Sui',
 	requires : [ 'Ext.container.Container',
 			'CapsPay.view.adminview.client.clientbillingsui.ClientBillingSuiModel',
 			'CapsPay.view.adminview.client.clientbillingsui.ClientBillingSuiController',
@@ -37,24 +37,24 @@ Ext.define('CapsPay.view.adminview.client.clientbillingsui.ClientBillingSui', {
 			selectOnFocus : true,
 			fieldLabel : 'Year',
 			cls : 'tbLblCls',
-			labelSeparator : '',
 			valueField : 'year',
-			displayField : 'year',
+			displayField : 'deleted',
 			emptyText : 'Select year...',
-			reference : 'clientBillingSuiYearCombo',
+			reference : 'gridClientBillingSuiYearCmb',
 			queryMode : 'local',
 			width : '60%',
+			labelSeparator : '',
 			labelWidth : 50,
 			maxWidth : 200,
 			editable : true,
 			maxLength : 4,
 			bind : {
-				store : '{yearList}'
+				store : '{clientBillingSuiYearComboList}'
 			},
 			listeners : {
 				select : 'onYearSelect'
-			}
-
+			},
+			name : 'year'
 		}],
 		columns : [ {
 			xtype : 'rownumberer'
@@ -127,6 +127,6 @@ Ext.define('CapsPay.view.adminview.client.clientbillingsui.ClientBillingSui', {
 
 	],
 	listeners:{
-		afterrender : 'populateYearCombo'
+		afterrender : 'populateClientBillingSuiYearCombo'
 	}
 });

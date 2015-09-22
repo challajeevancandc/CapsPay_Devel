@@ -50,9 +50,20 @@ public class ClientBillingSuiServiceImpl implements ClientBillingSuiService{
 		BeanUtils.copyProperties(clientBillingSui, clientBillingSuiDto);
 		return clientBillingSuiDto;
 	}
+
+	/**
+	 * to get the all Year combo from ClientBillingSui
+	 * 
+	 * @author svangara
+	 */
+
 	@Override
-	public List<Integer> getYearComboList(final Long eorId,final String filterParam) {
-		return clientBillingSuiDao.getYearComboList(eorId, filterParam);
+	public List<Object[]> getClientBillingSuiYearComboList(final Long eorId,final String filterParam) {
+		return clientBillingSuiDao.getClientBillingSuiYearComboList(eorId, filterParam);
+	}
+	
+	public void setClientBillingSuiDao(ClientBillingSuiDao clientBillingSuiDao) {
+		this.clientBillingSuiDao = clientBillingSuiDao;
 	}
 
 }
