@@ -119,6 +119,7 @@ Ext.define('CapsPay.view.adminview.rules.otrules.OtRuleForm', {
 		        		xtype : 'datefield',
 		    			fieldLabel : 'Effective Date',
 		    			format : Helper.getDefaultDateFormat(),
+		    			allowBlank : false,
 		    			name : 'effectiveDate'
 		        	},{
 		        		xtype : 'customnumberfield',
@@ -128,6 +129,7 @@ Ext.define('CapsPay.view.adminview.rules.otrules.OtRuleForm', {
 		    			labelSeparator : '',
 		    			labelWidth : 150,
 		    			fieldLabel : ' Default Grid &nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp 100',
+		    			reference : 'default100xField',
 		    			name : 'default100x'
 		        	},
 		        	{
@@ -138,6 +140,8 @@ Ext.define('CapsPay.view.adminview.rules.otrules.OtRuleForm', {
 		    			valueField : 'ruleCalcValue',
 		    			displayField : 'ruleCalcValue',
 		    			queryMode : 'local',
+		    			allowBlank : false,
+		    			forceSelection : true,
 		    			// listConfig : {
 		    			// minWidth : 200
 		    			// },
@@ -203,6 +207,7 @@ Ext.define('CapsPay.view.adminview.rules.otrules.OtRuleForm', {
 				    			maxValue : 999,
 				    			fieldLabel : '150',
 				    			labelSeparator : '',
+				    			reference : 'default150xField',
 				    			name : 'default150x'
 			        		},{
 			        			xtype : 'customnumberfield',
@@ -214,6 +219,7 @@ Ext.define('CapsPay.view.adminview.rules.otrules.OtRuleForm', {
 				    			maxValue : 999,
 				    			labelSeparator : '',
 				    			fieldLabel : '200',
+				    			reference : 'default200xField',
 				    			name : 'default200x'
 			        		}]
 			        			
@@ -237,6 +243,7 @@ Ext.define('CapsPay.view.adminview.rules.otrules.OtRuleForm', {
 			    			hideTrigger : true,
 			    			fieldLabel : 'Week OT after',
 			    			maxValue : 1000,
+			    			reference :  'weekOtAfterField',
 			    			name : 'workTotal1x'
 			        	},{
 			        		xtype : 'checkbox',
@@ -287,6 +294,7 @@ Ext.define('CapsPay.view.adminview.rules.otrules.OtRuleForm', {
 				    			valueField : 'weekTotalValue',
 				    			displayField : 'weekTotalValue',
 				    			queryMode : 'local',
+				    			allowBlank : false,
 				    			// listConfig : {
 				    			// minWidth : 200
 				    			// },
@@ -332,6 +340,7 @@ Ext.define('CapsPay.view.adminview.rules.otrules.OtRuleForm', {
 			    			valueField : 'daysToCountValue',
 			    			displayField : 'daysToCountValue',
 			    			queryMode : 'local',
+			    			allowBlank :  false,
 			    			// listConfig : {
 			    			// minWidth : 200
 			    			// },
@@ -438,26 +447,38 @@ Ext.define('CapsPay.view.adminview.rules.otrules.OtRuleForm', {
 			value : '200'
 		}, {
 			columnWidth : .04,
-			xtype : 'customnumberfield',
+			xtype : 'numberfield',
 			hideTrigger : true,
+			minValue : 0,
 			maxValue : 999,
+			allowDecimals : false,
+			keyNavEnabled : false,
+			mouseWheelEnabled : false,
 			padding : '45 0 0 0',
 			value : '250',
 			reference : 'r4Multiplier',
 			name : 'r4Multiplier'
 		}, {
 			columnWidth : .04,
-			xtype : 'customnumberfield',
+			xtype : 'numberfield',
 			hideTrigger : true,
+			allowDecimals : false,
+			minValue : 0,
 			maxValue : 999,
+			keyNavEnabled : false,
+			mouseWheelEnabled : false,
 			padding : '45 0 0 0',
 			value : '300',
 			reference : 'r5Multiplier',
 			name : 'r5Multiplier'
 		}, {
 			columnWidth : .04,
-			xtype : 'customnumberfield',
+			xtype : 'numberfield',
+			allowDecimals : false,
+			minValue : 0,
 			hideTrigger : true,
+			keyNavEnabled : false,
+			mouseWheelEnabled : false,
 			maxValue : 999,
 			padding : '45 0 0 0',
 			value : '400',
@@ -465,8 +486,14 @@ Ext.define('CapsPay.view.adminview.rules.otrules.OtRuleForm', {
 			name : 'r6Multiplier'
 		}, {
 			columnWidth : .04,
-			xtype : 'customnumberfield',
+			xtype : 'numberfield',
+			allowDecimals : false,
+			keyNavEnabled : false,
+			mouseWheelEnabled : false,
+			minValue : 0,
 			maxValue : 999,
+			keyNavEnabled : false,
+			mouseWheelEnabled : false,
 			hideTrigger : true,
 			padding : '45 0 0 0',
 			value : '500',
@@ -474,7 +501,11 @@ Ext.define('CapsPay.view.adminview.rules.otrules.OtRuleForm', {
 			name : 'r7Multiplier'
 		}, {
 			columnWidth : .04,
-			xtype : 'customnumberfield',
+			xtype : 'numberfield',
+			allowDecimals : false,
+			keyNavEnabled : false,
+			mouseWheelEnabled : false,
+			minValue : 0,
 			maxValue : 999,
 			hideTrigger : true,
 			padding : '45 0 0 0',
@@ -567,6 +598,7 @@ Ext.define('CapsPay.view.adminview.rules.otrules.OtRuleForm', {
 			hideTrigger : true,
 			padding : '5 0 0 0',
 			maxLength : 5,
+			reference : 'r1100x',
 			name : 'r1100x'
 		}, {
 			columnWidth : .04,
@@ -664,12 +696,20 @@ Ext.define('CapsPay.view.adminview.rules.otrules.OtRuleForm', {
 			xtype : 'numberfield',
 			hideTrigger : true,
 			maxLength : 3,
+			minValue : 0,
+			allowDecimals : false,
+			keyNavEnabled : false,
+			mouseWheelEnabled : false,
 			name : 'travelMinMultiplier'
 		}, {
 			columnWidth : .05,
 			xtype : 'numberfield',
 			hideTrigger : true,
 			maxLength : 3,
+			minValue : 0,
+			allowDecimals : false,
+			keyNavEnabled : false,
+			mouseWheelEnabled : false,
 			name : 'travelMaxMultiplier'
 		}, {
 			columnWidth : .07,
@@ -828,12 +868,20 @@ Ext.define('CapsPay.view.adminview.rules.otrules.OtRuleForm', {
 			xtype : 'numberfield',
 			hideTrigger : true,
 			maxLength : 3,
+			minValue : 0,
+			allowDecimals : false,
+			keyNavEnabled : false,
+			mouseWheelEnabled : false,
 			name : 'travelMinMultiplier'
 		}, {
 			columnWidth : .05,
 			xtype : 'numberfield',
 			hideTrigger : true,
 			maxLength : 3,
+			minValue : 0,
+			allowDecimals : false,
+			keyNavEnabled : false,
+			mouseWheelEnabled : false,
 			name : 'travelMaxMultiplier'
 		}, {
 			columnWidth : .07,
@@ -991,12 +1039,20 @@ Ext.define('CapsPay.view.adminview.rules.otrules.OtRuleForm', {
 			xtype : 'numberfield',
 			hideTrigger : true,
 			maxLength : 3,
+			minValue : 0,
+			allowDecimals : false,
+			keyNavEnabled : false,
+			mouseWheelEnabled : false,
 			name : 'travelMinMultiplier'
 		}, {
 			columnWidth : .05,
 			xtype : 'numberfield',
 			hideTrigger : true,
 			maxLength : 3,
+			minValue : 0,
+			allowDecimals : false,
+			keyNavEnabled : false,
+			mouseWheelEnabled : false,
 			name : 'travelMaxMultiplier'
 		}, {
 			columnWidth : .07,
@@ -1155,12 +1211,20 @@ Ext.define('CapsPay.view.adminview.rules.otrules.OtRuleForm', {
 			xtype : 'numberfield',
 			hideTrigger : true,
 			maxLength : 3,
+			minValue : 0,
+			allowDecimals : false,
+			keyNavEnabled : false,
+			mouseWheelEnabled : false,
 			name : 'travelMinMultiplier'
 		}, {
 			columnWidth : .05,
 			xtype : 'numberfield',
 			hideTrigger : true,
 			maxLength : 3,
+			minValue : 0,
+			allowDecimals : false,
+			keyNavEnabled : false,
+			mouseWheelEnabled : false,
 			name : 'travelMaxMultiplier'
 		}, {
 			columnWidth : .07,

@@ -72,12 +72,47 @@ Ext.define('CapsPay.view.adminview.rules.otrules.OtRuleController', {
 		otRuleDetail.otRuleHeaderDto = otRuleHeader;
 		var formFieldValues = otRuleDetail;
 		
-		// update the record
-		if (formFieldValues.otRuleId != null && formFieldValues.otRuleId != '') { 
-			this.saveFormDetails(this.currentGrid, this.currentForm, formFieldValues, true);
-		} else { // new record saving
-			this.saveFormDetails(this.currentGrid, this.currentForm, formFieldValues, false);
+		if(this.currentForm.isValid() && this.isValidContent()){
+			// update the record
+			if (formFieldValues.otRuleId != null && formFieldValues.otRuleId != '') { 
+				this.saveFormDetails(this.currentGrid, this.currentForm, formFieldValues, true);
+			} else { // new record saving
+				this.saveFormDetails(this.currentGrid, this.currentForm, formFieldValues, false);
+			}
 		}
+		
 	
+	},
+	
+	isValidContent : function(){
+		if(parseFloat(this.lookupReference('weekOtAfterField').getValue()) < 24){
+			Helper.showMessage('Error','Weekly total hours must be greater than 24',null,Ext.MessageBox.ERROR);
+			this.lookupReference('weekOtAfterField').focus();
+			return false;
+		}
+		if((parseFloat(this.lookupReference('default100xField').getValue()) > 0)
+		|| (parseFloat(this.lookupReference('default150xField').getValue()) > 0	)
+		|| (parseFloat(this.lookupReference('default200xField').getValue()) > 0	)
+		){
+			if((parseFloat(this.lookupReference('default100xField').getValue()) != 99)
+			&& (parseFloat(this.lookupReference('default150xField').getValue()) != 99)
+			&& (parseFloat(this.lookupReference('default150xField').getValue()) != 99)
+			){
+				Helper.showMessage('Error','If Defaults specified, one entry must have 99',null,Ext.MessageBox.ERROR);
+				this.lookupReference('default100xField').focus();
+				return false;
+			}
+		}
+		else{
+			if(parseFloat(this.lookupReference('r1100x').getValue()) == 0){
+				Helper.showMessage('Error','When Day 1-5 1X Value is Zero, Defaults must be entered.',null,Ext.MessageBox.ERROR);
+				this.lookupReference('default100xField').focus();
+				return false;
+			}
+		}
+		
+		return true;
 	}
+	
+	
 });
