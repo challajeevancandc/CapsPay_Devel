@@ -6,6 +6,7 @@ Ext.define('CapsPay.view.adminview.rules.otrules.OtRuleController', {
 	 * respective button click
 	 */
 	mixins : [ 'CapsPay.util.CommonToolbarFunction' ],
+	formFieldValues : '',
 	// On Grid Data selection populate detail form
 	onGridRecordSelect : function(view, selectedRecord, item, index, event) {
 		if (selectedRecord != undefined) {
@@ -40,6 +41,7 @@ Ext.define('CapsPay.view.adminview.rules.otrules.OtRuleController', {
 	},
 	//saving/updating the form
 	onSaveBtnClick : function(btn) {
+		var me = this;
 		this.currentForm = this.lookupReference('otRulesForm');
 		this.currentGrid = this.lookupReference('otRulesGrid');
 		
@@ -67,23 +69,45 @@ Ext.define('CapsPay.view.adminview.rules.otrules.OtRuleController', {
 		otRuleDetailDtoList.push(day6_OtHeaderDetail);
 		otRuleDetailDtoList.push(day7_OtHeaderDetail);
 		otRuleDetailDtoList.push(dayHoliday_OtHeaderDetail);
-		
+		if(this.lookupReference('longDayRuleCombo').getValue() != null){
+			otRuleHeader.otRuleLongDayId = this.lookupReference('longDayRuleCombo').getValue();
+		}
+		else{
+			otRuleHeader.otRuleLongDayId = null;
+		}
 		otRuleHeader.otRuleDetailDtoList = otRuleDetailDtoList;
 		otRuleDetail.otRuleHeaderDto = otRuleHeader;
-		var formFieldValues = otRuleDetail;
+		this.formFieldValues = otRuleDetail;
 		
-		if(this.currentForm.isValid() && this.isValidContent()){
-			// update the record
-			if (formFieldValues.otRuleId != null && formFieldValues.otRuleId != '') { 
-				this.saveFormDetails(this.currentGrid, this.currentForm, formFieldValues, true);
-			} else { // new record saving
-				this.saveFormDetails(this.currentGrid, this.currentForm, formFieldValues, false);
+		// checking effective date exists or not
+		var effeticeDateListStore = this.lookupReference('effectiveDateList').getStore();
+		if(this.lookupReference('effectiveDate').getValue() != undefined && effeticeDateListStore.getCount() > 0){
+			var recordIndex = effeticeDateListStore.findExact('effectiveDate', this.lookupReference('effectiveDate').getRawValue());
+			if(recordIndex > -1){
+				helper.showMessage('Information','That effective date already exist - select it from the drop-down before making changes',null,Ext.MessageBox.INFO)
+			} else {
+				Helper.showConfirmation('Do you want to create a new effective-dated row?','Confirm',me.save);
 			}
 		}
-		
-	
+		else{
+			me.save();
+		}
+			
 	},
 	
+	save : function(){
+		var me = this;
+		if(me.currentForm.isValid() && me.isValidContent()){
+			// update the record
+			if (me.formFieldValues.otRuleId != null && me.formFieldValues.otRuleId != '') { 
+				me.saveFormDetails(me.currentGrid, me.currentForm, me.formFieldValues, true);
+			} else { // new record saving
+				me.saveFormDetails(me.currentGrid, me.currentForm, me.formFieldValues, false);
+			}
+		}
+	},
+	
+		
 	isValidContent : function(){
 		if(parseFloat(this.lookupReference('weekOtAfterField').getValue()) < 24){
 			Helper.showMessage('Error','Weekly total hours must be greater than 24',null,Ext.MessageBox.ERROR);
