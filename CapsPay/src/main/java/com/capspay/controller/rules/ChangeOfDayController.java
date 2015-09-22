@@ -11,6 +11,7 @@ import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.capspay.dto.combo.ChangeOfDayComboDto;
+import com.capspay.dto.rules.ChangeOfDayDto;
 import com.capspay.service.rules.ChangeOfDayService;
 
 /**
@@ -41,7 +42,25 @@ public class ChangeOfDayController {
 		List<ChangeOfDayComboDto> changeOfDayComboDtos = this.changeOfDayService.getChangeOfDayComboList();
 		return changeOfDayComboDtos;
 	}
-
+	
+	
+	@RequestMapping(value = "/changeOfDayController/getChangeOfDayList", method = RequestMethod.GET)
+	public @ResponseBody
+	List<ChangeOfDayDto> getChangeOfDayList() {
+		logger.info("ChangeOfDayController -> getChangeOfDayList");
+		List<ChangeOfDayDto> changeOfDayDtoList = this.changeOfDayService.getChangeOfDayList();
+		return changeOfDayDtoList;
+	}
+	
+	@RequestMapping(value = "/changeOfDayController/saveOrUpdateChangeOfDayRule", method = RequestMethod.POST, headers = "Accept=application/json")
+	public @ResponseBody
+	ChangeOfDayDto saveOrUpdateChangeOfDay(ChangeOfDayDto changeOfDayDto) {
+		logger.info("ChangeOfDayController -> saveOrUpdateChangeOfDay");
+		changeOfDayDto = this.changeOfDayService.saveOrUpdateChangeOfDay(changeOfDayDto);
+		return changeOfDayDto;
+		
+	}
+	
 	public void setChangeOfDayService(ChangeOfDayService changeOfDayService) {
 		this.changeOfDayService = changeOfDayService;
 	}

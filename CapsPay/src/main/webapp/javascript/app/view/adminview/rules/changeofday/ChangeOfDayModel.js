@@ -12,11 +12,11 @@ Ext.define('CapsPay.view.adminview.rules.changeofday.ChangeOfDayModel', {
 		/* ChangeOfDay store declaration */
 		changeOfDayList : {
 			model : 'CapsPay.model.rules.ChangeOfDay',
-			autoLoad : false,
+			autoLoad : true,
 			autoDestroy : true,
 			proxy : {
 				type : 'ajax',
-				url : '',
+				url : 'changeOfDayController/getChangeOfDayList',
 				reader : {
 					type : 'json',
 					rootProperty : ''

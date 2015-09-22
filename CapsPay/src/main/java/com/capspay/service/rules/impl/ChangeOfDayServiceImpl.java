@@ -7,11 +7,13 @@ import javax.transaction.Transactional;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import com.capspay.dao.rules.ChangeOfDayDao;
 import com.capspay.dto.combo.ChangeOfDayComboDto;
+import com.capspay.dto.rules.ChangeOfDayDto;
 import com.capspay.model.rules.ChangeOfDay;
 import com.capspay.service.rules.ChangeOfDayService;
 
@@ -54,6 +56,31 @@ public class ChangeOfDayServiceImpl implements ChangeOfDayService {
 
 	public void setChangeOfDayDao(ChangeOfDayDao changeOfDayDao) {
 		this.changeOfDayDao = changeOfDayDao;
+	}
+
+	@Override
+	public List<ChangeOfDayDto> getChangeOfDayList() {
+		List<ChangeOfDay> changeOfDayList = changeOfDayDao.getChangeOfDayList();
+		logger.info("ChangeOfDayServiceImpl -> getChangeOfDayList");
+		List<ChangeOfDayDto> changeOfDayDtoList = new ArrayList<ChangeOfDayDto>();
+		for (ChangeOfDay changeOfDay : changeOfDayList) {
+			ChangeOfDayDto changeOfDayDto = new ChangeOfDayDto();
+			BeanUtils.copyProperties(changeOfDay, changeOfDayDto);
+			changeOfDayDtoList.add(changeOfDayDto);
+		}
+		return changeOfDayDtoList;
+	}
+
+	@Override
+	public ChangeOfDayDto saveOrUpdateChangeOfDay(ChangeOfDayDto changeOfDayDto) {
+		ChangeOfDay changeOfDay = new ChangeOfDay();
+		BeanUtils.copyProperties(changeOfDayDto, changeOfDay);
+		if(changeOfDay.getChangeOfDayId() <= 0){
+			changeOfDay.setChangeOfDayId(null);
+		}
+		changeOfDay = this.changeOfDayDao.saveOrUpdateChangeOfDay(changeOfDay);
+		BeanUtils.copyProperties(changeOfDay, changeOfDayDto);
+		return changeOfDayDto;
 	}
 
 }

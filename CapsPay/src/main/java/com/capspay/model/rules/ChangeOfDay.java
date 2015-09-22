@@ -20,7 +20,9 @@ import javax.persistence.Table;
  */
 @NamedQueries({
   	@NamedQuery(name="ChangeOfDay.getChangeOfDayComboListByRules" , 
-  	                      query="SELECT c FROM ChangeOfDay c WHERE c.deleted = 0 ORDER BY c.ruleName, c.description ")	                      
+  	                      query="SELECT c FROM ChangeOfDay c WHERE c.deleted = 0 ORDER BY c.ruleName, c.description "),
+  	@NamedQuery(name="ChangeOfDay.getChangeOfDayList" , 
+	                      query="SELECT c FROM ChangeOfDay c WHERE c.deleted = 0 ORDER BY c.ruleName, c.description ")
 })
 
 
@@ -31,6 +33,7 @@ public class ChangeOfDay implements Serializable {
 	private static final long serialVersionUID = 5718465548263712175L;
 
 	public static final String GET_CHANGE_OF_DAY_COMBO_LIST_BY_RULES = "ChangeOfDay.getChangeOfDayComboListByRules";
+	public static final String GET_CHANGE_OF_DAY_LIST = "ChangeOfDay.getChangeOfDayList";
 	
 	
 	@Id
@@ -42,7 +45,7 @@ public class ChangeOfDay implements Serializable {
 	private String ruleName;
 
 	@Column(name = "description")
-	private String description;
+	private String description = "";
 
 	@Column(name = "is_active")
 	private Integer isActive;
@@ -64,7 +67,11 @@ public class ChangeOfDay implements Serializable {
 	}
 
 	public void setChangeOfDayId(Long changeOfDayId) {
-		this.changeOfDayId = changeOfDayId;
+		if(changeOfDayId == null){
+			this.changeOfDayId = 0L;
+		}else{
+			this.changeOfDayId = changeOfDayId;
+		}
 	}
 
 	public String getRuleName() {

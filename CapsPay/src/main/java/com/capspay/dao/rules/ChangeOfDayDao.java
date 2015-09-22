@@ -7,4 +7,8 @@ import com.capspay.model.rules.ChangeOfDay;
 public interface ChangeOfDayDao {
 
 	List<ChangeOfDay> getChangeOfDayComboList();
+	
+	List<ChangeOfDay> getChangeOfDayList();
+	
+	ChangeOfDay saveOrUpdateChangeOfDay(ChangeOfDay changeOfDay);
 }

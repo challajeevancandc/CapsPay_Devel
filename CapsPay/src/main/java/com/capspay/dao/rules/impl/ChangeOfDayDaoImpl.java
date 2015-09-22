@@ -5,6 +5,7 @@ import java.util.List;
 
 import javax.persistence.EntityManager;
 import javax.persistence.PersistenceContext;
+import javax.persistence.Query;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -46,5 +47,27 @@ public class ChangeOfDayDaoImpl implements ChangeOfDayDao {
 
 	public void setEntityManager(EntityManager entityManager) {
 		this.entityManager = entityManager;
+	}
+
+	@SuppressWarnings("unchecked")
+	@Override
+	public List<ChangeOfDay> getChangeOfDayList() {
+		logger.info("ChangeOfDayDaoImpl -> getChangeOfDayList");
+		List<ChangeOfDay> ChangeOfDayList = new ArrayList<ChangeOfDay>();
+		
+		try {
+			Query query = entityManager.createNamedQuery(ChangeOfDay.GET_CHANGE_OF_DAY_LIST);
+			ChangeOfDayList = query.getResultList();
+		} catch (Exception e) {
+			e.printStackTrace();
+		}
+		return ChangeOfDayList;
+	}
+
+	@Override
+	public ChangeOfDay saveOrUpdateChangeOfDay(ChangeOfDay changeOfDay) {
+		logger.info("ChangeOfDayDaoImpl -> saveOrUpdateChangeOfDay");
+		changeOfDay = entityManager.merge(changeOfDay);
+		return changeOfDay;
 	}
 }
