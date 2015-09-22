@@ -1,0 +1,13 @@
+package com.capspay.service.setup;
+
+import java.util.List;
+
+import com.capspay.dto.setup.ContractUnionDto;
+
+public interface ContractUnionService {
+	
+	List<ContractUnionDto> getContractUnionList(Long contractId);
+	
+	ContractUnionDto saveOrUpdateContractUnion (ContractUnionDto contractUnionDto);
+
+}
