@@ -14,7 +14,7 @@ Ext.define('CapsPay.view.adminview.setup.contractuniondeductions.ContractUnionDe
 			autoLoad : false,
 			proxy : {
 				type : 'ajax',
-				url :'contractUnionDeductionController/getContractUnionDeductionsList',
+				url :'contractUnionDeductionController/getContractUnionDeductionList',
 				reader : {
 					type : 'json',
 					rootProperty : ''
