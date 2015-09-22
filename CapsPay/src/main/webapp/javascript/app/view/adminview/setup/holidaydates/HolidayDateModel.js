@@ -18,7 +18,21 @@ Ext.define('CapsPay.view.adminview.setup.holidaydates.HolidayDateModel', {
 				url : 'holidayDateController/getHolidayDateList',
 				reader : {
 					type : 'json',
-					rootProperty : 'd'
+					rootProperty : ''
+				}
+			}
+		},
+		// for Holiday combo
+		holidayComboList : {
+			model : 'CapsPay.model.system.HolidayDefinition',
+			autoLoad : true,
+			autoDestroy : true,
+			proxy : {
+				type : 'ajax',
+				url : 'holidayDefinitionController/getHolidayDefinitionComboList',
+				reader : {
+					type : 'json',
+					rootProperty : ''
 				}
 			}
 		},
