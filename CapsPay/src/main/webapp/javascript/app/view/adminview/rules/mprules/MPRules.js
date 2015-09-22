@@ -82,7 +82,7 @@ Ext.define('CapsPay.view.adminview.rules.mprules.MPRules', {
              }
          },
 		//flex : 5,
-		url : '',
+		url : 'mpRulesController/saveOrUpdateMPRules',
 		//maxHeight : 520,
 		split : true,
 		collapsible : true,

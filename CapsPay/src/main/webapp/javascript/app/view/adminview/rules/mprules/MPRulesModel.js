@@ -13,7 +13,7 @@ Ext.define('CapsPay.view.adminview.rules.mprules.MPRulesModel', {
 			 autoLoad: true,
 			 proxy: {
 		            type: 'ajax',
-		            url:CapsPay.util.Helper.getServicePath()+'MPRules.json',
+		            url:CapsPay.util.Helper.getServicePath()+'MPRules.json',//'mpRulesController/getMPRulesList',
 		            reader: {
 		                type: 'json',
 		                rootProperty: 'MPRules'
