@@ -1,0 +1,47 @@
+package com.capspay.service.system.impl;
+
+import java.util.ArrayList;
+import java.util.List;
+
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.beans.BeanUtils;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import com.capspay.dao.system.SystemPrinterDao;
+import com.capspay.dto.system.SystemPrinterDto;
+import com.capspay.model.system.SystemPrinter;
+import com.capspay.service.system.SystemPrinterService;
+
+@Service(value = "systemPrinterService")
+@Transactional
+public class SystemPrinterServiceImpl implements SystemPrinterService {
+	
+	private static final Logger logger = LoggerFactory.getLogger(SystemPrinterServiceImpl.class);
+	
+	@Autowired
+	SystemPrinterDao systemPrinterDao;
+
+	@Override
+	public List<SystemPrinterDto> getAllSystemPrintersList() {
+		logger.info("SystemPrinterServiceImpl -> getAllSystemPrintersList");
+		List<SystemPrinter> systemPrinterList = systemPrinterDao.getAllSystemPrintersList();
+		List<SystemPrinterDto> systemPrinterDtoList = new ArrayList<SystemPrinterDto>();
+		for(SystemPrinter systemPrinter: systemPrinterList)
+		{
+			SystemPrinterDto systemPrinterDto = new SystemPrinterDto();
+			BeanUtils.copyProperties(systemPrinter, systemPrinterDto);
+			systemPrinterDtoList.add(systemPrinterDto);
+		}
+		return systemPrinterDtoList;
+	}
+
+	@Override
+	public SystemPrinterDto saveOrUpateSystemPrinters(SystemPrinterDto systemPrinterDto) {
+		logger.info("SystemPrinterServiceImpl -> getAllSystemPrintersList");
+		return null;
+	}
+
+}
