@@ -54,11 +54,11 @@ Ext.define('CapsPay.view.adminview.setup.holidaydates.HolidayDateForm', {
 		allowBlank : false,
 		labelWidth : 100,
 		bind : {
-			store : '{holidayList}'
+			store : '{holidayComboList}'
 		},
 		queryMode : 'local',
 		forceSelection : true,
-		valueField : 'holidayCode',
+		valueField : 'holidayDefinitionId',
 		displayField : 'holidayCode',
 		name : 'holidayDefinitionId',
 		reference : 'holidayCmb',
