@@ -38,7 +38,7 @@ Ext.define('CapsPay.view.adminview.setup.contractunions.ContractUnion', {
 			fieldLabel : 'Contract Name',
 			cls : 'tbLblCls',
 			labelSeparator : '',
-			valueField : 'id',
+			valueField : 'contractId',
 			displayField : 'contractName',
 			emptyText : 'Select Contract...',
 			reference : 'contractNameCombo',
@@ -63,7 +63,7 @@ Ext.define('CapsPay.view.adminview.setup.contractunions.ContractUnion', {
 			resizable : true,
 			minWidth : 40
 		}, {
-			text : 'unioncontractId',
+			text : 'contractUnionId',
 			dataIndex : 'contractUnionId',
 			minWidth : 150,
 			hidden : true,
