@@ -114,7 +114,7 @@ Ext.define('CapsPay.view.adminview.rules.consecdayrules.ConsecDayRules', {
 	}, {
 		xtype : 'rules-consecdayrulesform',
 		region : 'south',
-		url : '',
+		url : 'consecDayRulesController/saveOrUpdateConsecDayRules',
 		flex : 2,
 		maxHeight : 500,
 		split : true,

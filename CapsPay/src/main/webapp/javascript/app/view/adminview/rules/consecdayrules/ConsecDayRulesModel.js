@@ -16,7 +16,7 @@ Ext.define('CapsPay.view.adminview.rules.consecdayrules.ConsecDayRulesModel',
 				autoLoad : false,
 				proxy : {
 					type : 'ajax',
-					url : '',
+					url : 'consecDayRulesController/getConsecDayRulesList',
 					reader : {
 						type : 'json',
 						rootProperty : ''
