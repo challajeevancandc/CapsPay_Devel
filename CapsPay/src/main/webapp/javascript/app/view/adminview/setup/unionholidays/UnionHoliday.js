@@ -136,7 +136,7 @@ Ext.define('CapsPay.view.adminview.setup.unionholidays.UnionHoliday', {
 	}, {
 		xtype : 'setup-unionholidayform',
 		region : 'south',
-		url : '',
+		url : 'unionHolidayController/saveOrUpdateUnionHoliday',
 		flex : 1,
 		maxHeight : 140,
 		split : true,
