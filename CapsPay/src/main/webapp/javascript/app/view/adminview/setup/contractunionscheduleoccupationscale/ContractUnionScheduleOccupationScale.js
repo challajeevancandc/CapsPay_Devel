@@ -237,7 +237,7 @@ Ext.define('CapsPay.view.adminview.setup.contractunionscheduleoccupationscale.Co
 			},
 			{
 				xtype : 'setup-contractunionscheduleoccupationscaleform',
-				url : 'contractUnionScheduleOccScaleController/saveOrUpdateContractUnionScheduleOccupationScale',
+				url : 'contractUnionScheduleOccupationScaleController/saveOrUpdateContractUnionScheduleOccupationScale',
 				region : 'south',
 				flex : 2,
 				maxHeight : 330,
