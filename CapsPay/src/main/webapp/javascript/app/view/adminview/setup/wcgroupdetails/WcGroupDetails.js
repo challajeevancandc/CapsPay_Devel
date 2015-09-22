@@ -165,7 +165,7 @@ Ext.define('CapsPay.view.adminview.setup.wcgroupdetails.WcGroupDetails', {
 	}, {
 		xtype : 'setup-wcgroupdetailsform',
 		region : 'south',
-		url : '',
+		url : 'wcGroupDetailsController/saveOrUpdateWcGroupDetails',
 		flex : 2,
 		maxHeight : 210,
 		split : true,
