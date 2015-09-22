@@ -75,7 +75,7 @@ Ext.define('CapsPay.view.adminview.rules.consecdaypayband.ConsecDayPayBand', {
 	}, {
 		xtype : 'rules-consecdaypaybandform',
 		region : 'south',
-		url : '',
+		url : 'consecDayPayBandController/saveOrUpdateConsecDayPayBand',
 		flex : 2,
 		maxHeight : 400,
 		split : true,

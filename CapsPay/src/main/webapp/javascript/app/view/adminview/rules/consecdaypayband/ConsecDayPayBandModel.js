@@ -15,7 +15,7 @@ Ext.define('CapsPay.view.adminview.rules.consecdaypayband.ConsecDayPayBandModel'
 			autoLoad : false,
 			proxy : {
 				type : 'ajax',
-				url : '',
+				url : 'consecDayPayBandController/getConsecDayPayBandList',
 				reader : {
 					type : 'json',
 					rootProperty : ''
