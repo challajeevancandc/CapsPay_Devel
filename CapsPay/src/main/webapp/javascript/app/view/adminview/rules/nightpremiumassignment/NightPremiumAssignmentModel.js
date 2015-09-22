@@ -17,7 +17,7 @@ Ext.define('CapsPay.view.adminview.rules.nightpremiumassignment.NightPremiumAssi
 			autoDestroy : true,
 			proxy : {
 				type : 'ajax',
-				url : '',
+				url : 'nightPremiumAssignmentController/getNightPremiumAssignmentList',
 				reader : {
 					type : 'json',
 					rootProperty : ''
