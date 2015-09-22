@@ -81,7 +81,7 @@ Ext.define('CapsPay.view.adminview.rules.otrules.OtRule', {
             	 maxHeight : 600
              }
          },
-		url : '',
+		url : 'otRulesController/saveOrUpdateOtRule',
 //		flex : 4,
 		//maxHeight : 500,
 		split : true,

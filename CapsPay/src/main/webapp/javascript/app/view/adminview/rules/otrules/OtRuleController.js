@@ -42,7 +42,36 @@ Ext.define('CapsPay.view.adminview.rules.otrules.OtRuleController', {
 	onSaveBtnClick : function(btn) {
 		this.currentForm = this.lookupReference('otRulesForm');
 		this.currentGrid = this.lookupReference('otRulesGrid');
-		var formFieldValues = this.currentForm.getValues();
+		
+		var otRuleDetail = this.lookupReference('otRuleDetail').getValues();
+		otRuleDetail.isActive = this.lookupReference('isActive').getValue();
+		otRuleDetail.isStandardRule = this.lookupReference('isStandardRule').getValue();
+		var otRuleHeader = this.lookupReference('otRuleHeaderForm').getValues();
+		var otMultiplierDetail = this.lookupReference('otMultiplierForm').getValues();
+		
+		//get Day1-5 ot rule header detail
+		var day1to5_OtHeaderDetail = this.lookupReference('dayCode5Form').getValues();
+		Ext.apply(day1to5_OtHeaderDetail,otMultiplierDetail);
+		//get Day6 ot rule header detail
+		var day6_OtHeaderDetail = this.lookupReference('dayCode6Form').getValues();
+		Ext.apply(day6_OtHeaderDetail,otMultiplierDetail);
+		//get Day7 ot rule header detail
+		var day7_OtHeaderDetail = this.lookupReference('dayCode7Form').getValues();
+		Ext.apply(day7_OtHeaderDetail,otMultiplierDetail);
+		//get Holiday ot rule header detail
+		var dayHoliday_OtHeaderDetail = this.lookupReference('dayCodeHForm').getValues();
+		Ext.apply(dayHoliday_OtHeaderDetail,otMultiplierDetail);
+		// creating otRuledetail list
+		var otRuleDetailDtoList = [];
+		otRuleDetailDtoList.push(day1to5_OtHeaderDetail);
+		otRuleDetailDtoList.push(day6_OtHeaderDetail);
+		otRuleDetailDtoList.push(day7_OtHeaderDetail);
+		otRuleDetailDtoList.push(dayHoliday_OtHeaderDetail);
+		
+		otRuleHeader.otRuleDetailDtoList = otRuleDetailDtoList;
+		otRuleDetail.otRuleHeaderDto = otRuleHeader;
+		var formFieldValues = otRuleDetail;
+		
 		// update the record
 		if (formFieldValues.otRuleId != null && formFieldValues.otRuleId != '') { 
 			this.saveFormDetails(this.currentGrid, this.currentForm, formFieldValues, true);
