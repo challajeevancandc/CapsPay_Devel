@@ -13,7 +13,6 @@ Ext.define('CapsPay.view.adminview.setup.contractunions.ContractUnionController'
 	mixins : [ 'CapsPay.util.CommonToolbarFunction' ],
 	alias : 'controller.setup-contractunion-viewctrl',
 	onContractSelect : function(cmb, rec, eOpts) {
-		debugger;
 		var store = this.getStore('setupContractUnions');
 		//reload records based upon id selection
 		Helper.getStoreRecordsBasedUponId(store, cmb);
