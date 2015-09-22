@@ -22,8 +22,7 @@ import com.capspay.service.rules.MPRulesService;
  */
 @RestController
 public class MPRulesController {
-	private static final Logger logger = LoggerFactory
-			.getLogger(MPRulesController.class);
+	private static final Logger logger = LoggerFactory.getLogger(MPRulesController.class);
 
 	@Autowired
 	private MPRulesService mpRulesService;
@@ -39,8 +38,7 @@ public class MPRulesController {
 	public @ResponseBody
 	List<MPRulesComboDto> getMPRulesComboList() {
 		logger.info("MPRulesController -> getMPRulesComboList");
-		List<MPRulesComboDto> mpRulesComboDtos = this.mpRulesService
-				.getMPRulesComboList();
+		List<MPRulesComboDto> mpRulesComboDtos = this.mpRulesService.getMPRulesComboList();
 		return mpRulesComboDtos;
 	}
 	
