@@ -15,7 +15,7 @@ Ext.define('CapsPay.view.adminview.rules.mpruleassignment.MPRuleAssignmentModel'
 			autoLoad : false,
 			proxy : {
 				type : 'ajax',
-				url : '',//CapsPay.util.Helper.getServicePath() + 'AssignedMPRules.json',
+				url : 'mpRulesAssignmentController/getMPRulesAssignmentList',
 				reader : {
 					type : 'json',
 					rootProperty : '' //'AssignedMPRules'
