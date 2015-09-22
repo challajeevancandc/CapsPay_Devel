@@ -94,7 +94,7 @@ Ext.define('CapsPay.view.adminview.setup.deductionlimits.DeductionLimit',
 					}, {
 						xtype : 'setup-deductionlimitform',
 						region : 'south',
-						url : '',
+						url : 'deductionLimitController/saveOrUpdateDeductionLimit',
 						flex : 2,
 						maxHeight : 230,
 						split : true,
