@@ -10,13 +10,13 @@ Ext.define('CapsPay.view.adminview.system.systemprinters.SystemPrinterModel', {
 	stores:{
 		systemSystemPrinter:{
 			 model:'CapsPay.model.system.SystemPrinter',
-			 autoLoad: false,
+			 autoLoad: true,
 			 proxy: {
 		            type: 'ajax',
 		            url:'systemPrinterController/getSystemPrinterList',
 		            reader: {
 		                type: 'json',
-		                rootProperty: 'd'
+		                rootProperty: ''
 		            }
 		        }
 		}
