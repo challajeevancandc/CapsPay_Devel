@@ -111,7 +111,7 @@ Ext.define('CapsPay.view.adminview.setup.costgroupdetails.CostCodeDetail', {
 	}, {
 		xtype : 'customform',
 		region : 'south',
-		url : 'costCodeController/saveOrUpdateCostCode',
+		url : 'costGroupDetailsController/saveOrUpdateCostGroupCostCode',
 		flex : 2,
 		maxHeight : 210,
 		split : true,
