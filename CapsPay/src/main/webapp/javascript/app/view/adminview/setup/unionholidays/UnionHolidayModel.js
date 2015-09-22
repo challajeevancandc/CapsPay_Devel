@@ -14,7 +14,7 @@ Ext.define('CapsPay.view.adminview.setup.unionholidays.UnionHolidayModel', {
 			 autoLoad: false,
 			 proxy: {
 		            type: 'ajax',
-		            url:'unionHolidayController/getUnionHolidaysList',
+		            url:'unionHolidayController/getUnionHolidayList',
 		            reader: {
 		                type: 'json',
 		                rootProperty: 'd'
