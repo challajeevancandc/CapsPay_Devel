@@ -256,7 +256,7 @@ Ext.define('CapsPay.view.adminview.rules.fringerulelines.FringeRuleLines', {
 	}, {
 		xtype : 'rules-fringerulelinesform',
 		region : 'south',
-		url : '',
+		url : 'fringeRuleLinesController/saveOrUpdateFringeRuleLines',
 		flex : 4,
 		maxHeight : 540,
 		split : true,
