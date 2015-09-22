@@ -173,7 +173,7 @@ Ext.define('CapsPay.view.adminview.rules.nightpremiumassignment.NightPremiumAssi
 	}, {
 		xtype : 'rules-nightpremiumassignmentform',
 		region : 'south',
-		url : '',
+		url : 'nightPremiumAssignmentController/saveOrUpdateNightPremiumAssignment',
 		flex : 1,
 		maxHeight : 350,
 		split : true,
