@@ -2,7 +2,6 @@ package com.capspay.model.client;
 
 import java.io.Serializable;
 import java.util.Date;
-import java.util.List;
 
 import javax.persistence.Column;
 import javax.persistence.Entity;
@@ -13,8 +12,9 @@ import javax.persistence.Id;
 import javax.persistence.JoinColumn;
 import javax.persistence.NamedQueries;
 import javax.persistence.NamedQuery;
-import javax.persistence.OneToMany;
+import javax.persistence.OneToOne;
 import javax.persistence.Table;
+
 import com.capspay.model.setup.BenefitGroup;
 
 
@@ -30,10 +30,9 @@ import com.capspay.model.setup.BenefitGroup;
 			query="SELECT c FROM ClientBenefitGroup c WHERE c.deleted = 0 AND c.clientId=:clientId") 
 	                      
 })
-
 @Entity
 @Table(name = "cl_client_benefit_grp")
-public class ClientBenefitGroup implements Serializable{
+public class ClientBenefitGroup implements Serializable {
 
 	/**
 	 * 
@@ -44,19 +43,19 @@ public class ClientBenefitGroup implements Serializable{
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
 	@Column(name = "idclient_benefit_grp")
 	private Long clientBenefitGroupId;
-	
+
 	@Column(name = "idClient")
 	private Long clientId;
-	
+
 	@Column(name = "idbenefit_group")
 	private Long benefitGroupId;
-	
+
 	@Column(name = "zz_benefit_grp")
 	private String benefitGroup;
-	
+
 	@Column(name = "benefit_grp_id")
 	private String benefitGrpId;
-	
+
 	@Column(name = "Deleted")
 	private Integer deleted = 0;
 
@@ -65,24 +64,16 @@ public class ClientBenefitGroup implements Serializable{
 
 	@Column(name = "create_datetime", updatable = false)
 	private Date createDatetime;
-	
+
 	@Column(name = "update_datetime")
 	private Date updateDatetime = new Date();
 
 	@Column(name = "update_user")
 	private Long updateUser;
-	
-	@OneToMany(orphanRemoval = true, fetch = FetchType.EAGER)
-	@JoinColumn(name="idbenefit_group")
-	List<BenefitGroup> benefitGroupList;
 
-	public List<BenefitGroup> getBenefitGroupList() {
-		return benefitGroupList;
-	}
-
-	public void setBenefitGroupList(List<BenefitGroup> benefitGroupList) {
-		this.benefitGroupList = benefitGroupList;
-	}
+	@OneToOne(orphanRemoval = true, fetch = FetchType.EAGER)
+	@JoinColumn(name = "idbenefit_group", updatable = false, insertable = false)
+	BenefitGroup benefitGroupObj;
 
 	public Long getClientBenefitGroupId() {
 		return clientBenefitGroupId;
@@ -100,20 +91,20 @@ public class ClientBenefitGroup implements Serializable{
 		this.clientId = clientId;
 	}
 
-	public String getBenefitGroup() {
-		return benefitGroup;
-	}
-
-	public void setBenefitGroup(String benefitGroup) {
-		this.benefitGroup = benefitGroup;
-	}
-
 	public Long getBenefitGroupId() {
 		return benefitGroupId;
 	}
 
 	public void setBenefitGroupId(Long benefitGroupId) {
 		this.benefitGroupId = benefitGroupId;
+	}
+
+	public String getBenefitGroup() {
+		return benefitGroup;
+	}
+
+	public void setBenefitGroup(String benefitGroup) {
+		this.benefitGroup = benefitGroup;
 	}
 
 	public String getBenefitGrpId() {
@@ -163,8 +154,13 @@ public class ClientBenefitGroup implements Serializable{
 	public void setUpdateUser(Long updateUser) {
 		this.updateUser = updateUser;
 	}
-	
 
+	public BenefitGroup getBenefitGroupObj() {
+		return benefitGroupObj;
+	}
 
-	
+	public void setBenefitGroupObj(BenefitGroup benefitGroupObj) {
+		this.benefitGroupObj = benefitGroupObj;
+	}
+
 }
