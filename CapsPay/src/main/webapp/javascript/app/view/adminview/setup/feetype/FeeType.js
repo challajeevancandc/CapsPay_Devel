@@ -278,7 +278,7 @@ Ext.define('CapsPay.view.adminview.setup.feetype.FeeType', {
 	}, {
 		xtype : 'setup-feetypeform',
 		region : 'south',
-		url : '',
+		url : 'feeTypeController/saveOrUpdateFeeType',
 		flex : 4,
 		maxHeight : 530,
 		split : true,
