@@ -18,6 +18,19 @@ Ext.define('CapsPay.view.adminview.rules.otrules.OtRuleModel',
 				}
 			}
 		},
+		otRuleEffectiveDateComboList : {
+			//model : 'CapsPay.model.rules.OtRule',
+			fields : [{name:'id',type : 'int'},{name : 'effectiveDate',type:'string'}],
+			autoLoad : false,
+			proxy : {
+				type : 'ajax',
+				url : 'otRulesController/getOtRuleEfectiveDateList',
+				reader : {
+					type : 'json',
+					rootProperty : ''
+				}
+			}
+		},
 
 		// for Rule Calc Method List
 		ruleCalcList : {

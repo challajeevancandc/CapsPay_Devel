@@ -28,14 +28,16 @@ Ext.define('CapsPay.view.adminview.rules.otrules.OtRuleForm', {
 				align : 'stretch',
 				pack : 'start'
 			},
-			items : [ {
+			items : [
+			   //hidden field used to save the form
+			  {
 				xtype : 'customtextfield',
-				fieldLabel : 'idhgRule',
+				fieldLabel : 'OTRuleId',
 				labelWidth : 110,
 				allowBlank : false,
 				maxLength : 45,
 				hidden : true,
-				name : 'id'
+				name : 'otRuleId'
 			}, {
 				xtype : 'customtextfield',
 				fieldLabel : 'Update Count',
@@ -44,7 +46,9 @@ Ext.define('CapsPay.view.adminview.rules.otrules.OtRuleForm', {
 				maxLength : 45,
 				hidden : true,
 				name : 'updateCount'
-			}, {
+			},
+			//eof hidden field
+			{
 				xtype : 'customtextfield',
 				fieldLabel : 'Rule Name',
 				labelWidth : 110,
@@ -86,7 +90,7 @@ Ext.define('CapsPay.view.adminview.rules.otrules.OtRuleForm', {
 		} ]
 	},
 	
-	/////////////////////////////////////////////////////////////////////////////////////////////////////
+	/////////////////////////////Ot Rule header /////////////////////////////////////////////
 	{
 		xtype : 'fieldset',
 		style : 'padding-top : 5px;',
@@ -111,6 +115,7 @@ Ext.define('CapsPay.view.adminview.rules.otrules.OtRuleForm', {
 		        	items : [{
 		        		xtype : 'datefield',
 		    			fieldLabel : 'Effective Date',
+		    			format : Helper.getDefaultDateFormat(),
 		    			name : 'effectiveDate'
 		        	},{
 		        		xtype : 'numberfield',
@@ -118,7 +123,7 @@ Ext.define('CapsPay.view.adminview.rules.otrules.OtRuleForm', {
 		    			labelSeparator : '',
 		    			labelWidth : 150,
 		    			fieldLabel : ' Default Grid &nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp 100',
-		    			name : 'default100X'
+		    			name : 'default100x'
 		        	},
 		        	{
 		        		xtype : 'combo',
@@ -150,7 +155,7 @@ Ext.define('CapsPay.view.adminview.rules.otrules.OtRuleForm', {
 		    			bind : {
 		    				store : '{otLongDayRulesList}'
 		    			},
-		    			name : 'idRuleLongDay'
+		    			name : 'otRuleLongDayId'
 		        	}]
 		         },
 		         {
@@ -169,6 +174,12 @@ Ext.define('CapsPay.view.adminview.rules.otrules.OtRuleForm', {
 			        		xtype : 'combo',
 							selectOnFocus : true,
 			    			fieldLabel : 'Effective-Dated Rows',
+			    			valueField : 'effectiveDate',
+			    			displayField : 'effectiveDate',
+			    			queryMode : 'local',
+			    			bind : {
+			    				store  : '{otRuleEffectiveDateComboList}'
+			    			},
 			    			name : 'effectiveDate'
 			        	},
 			        	{
@@ -178,13 +189,13 @@ Ext.define('CapsPay.view.adminview.rules.otrules.OtRuleForm', {
 			        			align : 'stretch'
 			        		},
 			        		items : [{
-					        			xtype : 'numberfield',
+					        	xtype : 'numberfield',
 				    			hideTrigger : true,
 				    			labelWidth : 30,
 				    			maxWidth : 90,
 				    			fieldLabel : '150',
 				    			labelSeparator : '',
-				    			name : 'default150X'
+				    			name : 'default150x'
 			        		},{
 			        			xtype : 'numberfield',
 			        			margin : '0 0 0 10',
@@ -193,7 +204,7 @@ Ext.define('CapsPay.view.adminview.rules.otrules.OtRuleForm', {
 				    			maxWidth : 90,
 				    			labelSeparator : '',
 				    			fieldLabel : '200',
-				    			name : 'default200X'
+				    			name : 'default200x'
 			        		}]
 			        			
 			        		
@@ -215,7 +226,7 @@ Ext.define('CapsPay.view.adminview.rules.otrules.OtRuleForm', {
 			    			maxWidth : 190,
 			    			hideTrigger : true,
 			    			fieldLabel : 'Week OT after',
-			    			name : 'wkTot1x'
+			    			name : 'workTotal1x'
 			        	},{
 			        		xtype : 'checkbox',
 			    			inputValue : 1,
@@ -269,7 +280,7 @@ Ext.define('CapsPay.view.adminview.rules.otrules.OtRuleForm', {
 				    			bind : {
 				    				store : '{weekTotalList}'
 				    			},
-				    			name : 'wkTotCalcMethod'
+				    			name : 'workTotalCalcMethod'
 				        	},{
 				        		xtype : 'checkbox',
 				    			inputValue : 1,
@@ -312,13 +323,13 @@ Ext.define('CapsPay.view.adminview.rules.otrules.OtRuleForm', {
 			    			bind : {
 			    				store : '{daysToCountList}'
 			    			},
-			    			name : 'wkTotDaysToCount'
+			    			name : 'workTotalDaysToCount'
 			        	},{
 			        		xtype : 'checkbox',
 			        		inputValue : 1,
 			        		uncheckedValue : 0,
 			    			fieldLabel : 'Include Travel in Work Total',
-			    			name : 'wkTotIncludeTravel'
+			    			name : 'workTotalIncludeTravel'
 			        	}]
 			         },
 			         {
@@ -359,7 +370,7 @@ Ext.define('CapsPay.view.adminview.rules.otrules.OtRuleForm', {
 		]
 	},
 
-    /////////////////////////////////////////Rule Grid//////////////////////////////////////////////////////
+    /////////////////////////////////////////Ot Rule Grid//////////////////////////////////////////////////////
 	{
 		xtype : 'fieldcontainer',
 		border : false,
@@ -405,31 +416,36 @@ Ext.define('CapsPay.view.adminview.rules.otrules.OtRuleForm', {
 			xtype : 'numberfield',
 			hideTrigger : true,
 			padding : '45 0 0 0',
-			value : '250'
+			value : '250',
+			name : 'r4Multiplier'
 		}, {
 			columnWidth : .04,
 			xtype : 'numberfield',
 			hideTrigger : true,
 			padding : '45 0 0 0',
-			value : '300'
+			value : '300',
+			name : 'r5Multiplier'
 		}, {
 			columnWidth : .04,
 			xtype : 'numberfield',
 			hideTrigger : true,
 			padding : '45 0 0 0',
-			value : '400'
+			value : '400',
+			name : 'r6Multiplier'
 		}, {
 			columnWidth : .04,
 			xtype : 'numberfield',
 			hideTrigger : true,
 			padding : '45 0 0 0',
-			value : '500'
+			value : '500',
+			name : 'r7Multiplier'
 		}, {
 			columnWidth : .04,
 			xtype : 'numberfield',
 			hideTrigger : true,
 			padding : '45 0 0 0',
-			value : '600'
+			value : '600',
+			name : 'r8Multiplier'
 		}, {
 			columnWidth : .04,
 			xtype : 'label',
@@ -479,7 +495,8 @@ Ext.define('CapsPay.view.adminview.rules.otrules.OtRuleForm', {
 
 	/* fifth Row */
 	{
-		xtype : 'container',
+		xtype : 'form',
+		reference : 'dayCode5FieldContainer',
 		defaults : {
 			padding : '5 0 0 10'
 		},
@@ -566,7 +583,7 @@ Ext.define('CapsPay.view.adminview.rules.otrules.OtRuleForm', {
 			xtype : 'checkbox',
 			inputValue : 1,
 			uncheckedValue : 0,
-			name:'goldTimeRound1stHour',
+			name:'isGoldTimeRound1stHour',
 			fieldLabel : ''
 		}, {
 			columnWidth : .04,
@@ -574,7 +591,7 @@ Ext.define('CapsPay.view.adminview.rules.otrules.OtRuleForm', {
 			margin : '0 0 0 10px',
 			inputValue : 1,
 			uncheckedValue : 0,
-			name:'applyOTCeiling',
+			name:'isApplyOtCeiling',
 			fieldLabel : ''
 		}, {
 			columnWidth : .04,
@@ -585,26 +602,26 @@ Ext.define('CapsPay.view.adminview.rules.otrules.OtRuleForm', {
 			xtype : 'numberfield',
 			hideTrigger : true,
 			maxLength : 6,
-			name : 'shortWeekProrationPercent'
+			name : 'shortWorkProrationPercent'
 		}, {
 			columnWidth : .05,
 			xtype : 'numberfield',
 			hideTrigger : true,
 			maxLength : 3,
-			name : 'travelMinMult'
+			name : 'travelMinMultiplier'
 		}, {
 			columnWidth : .05,
 			xtype : 'numberfield',
 			hideTrigger : true,
 			maxLength : 3,
-			name : 'travelMaxMult'
+			name : 'travelMaxMultiplier'
 		}, {
 			columnWidth : .07,
 			xtype : 'checkbox',
 			margin : '0 0 0 10px',
 			inputValue : 1,
 			uncheckedValue : 0,
-			name:'travelIncludedInMinCall',
+			name:'travelMinCall',
 			fieldLabel : ''
 		}, {
 			columnWidth : .07,
@@ -629,6 +646,7 @@ Ext.define('CapsPay.view.adminview.rules.otrules.OtRuleForm', {
 
 	{
 		xtype : 'container',
+		reference : 'dayCode6FieldContainer',
 		defaults : {
 			padding : '5 0 0 10'
 		},
@@ -715,7 +733,7 @@ Ext.define('CapsPay.view.adminview.rules.otrules.OtRuleForm', {
 			xtype : 'checkbox',
 			inputValue : 1,
 			uncheckedValue : 0,
-			name:'goldTimeRound1stHour',
+			name:'isGoldTimeRound1stHour',
 			fieldLabel : ''
 		}, {
 			columnWidth : .04,
@@ -723,7 +741,7 @@ Ext.define('CapsPay.view.adminview.rules.otrules.OtRuleForm', {
 			margin : '0 0 0 10px',
 			inputValue : 1,
 			uncheckedValue : 0,
-			name:'applyOTCeiling',
+			name:'isApplyOtCeiling',
 			fieldLabel : ''
 		}, {
 			columnWidth : .04,
@@ -734,26 +752,26 @@ Ext.define('CapsPay.view.adminview.rules.otrules.OtRuleForm', {
 			xtype : 'numberfield',
 			hideTrigger : true,
 			maxLength : 6,
-			name : 'shortWeekProrationPercent'
+			name : 'shortWorkProrationPercent'
 		}, {
 			columnWidth : .05,
 			xtype : 'numberfield',
 			hideTrigger : true,
 			maxLength : 3,
-			name : 'travelMinMult'
+			name : 'travelMinMultiplier'
 		}, {
 			columnWidth : .05,
 			xtype : 'numberfield',
 			hideTrigger : true,
 			maxLength : 3,
-			name : 'travelMaxMult'
+			name : 'travelMaxMultiplier'
 		}, {
 			columnWidth : .07,
 			xtype : 'checkbox',
 			margin : '0 0 0 10px',
 			inputValue : 1,
 			uncheckedValue : 0,
-			name:'travelIncludedInMinCall',
+			name:'travelMinCall',
 			fieldLabel : ''
 		}, {
 			columnWidth : .07,
@@ -777,6 +795,7 @@ Ext.define('CapsPay.view.adminview.rules.otrules.OtRuleForm', {
 	/* seven row */
 	{
 		xtype : 'container',
+		reference : 'dayCode7FieldContainer',
 		defaults : {
 			padding : '5 0 0 10'
 		},
@@ -863,7 +882,7 @@ Ext.define('CapsPay.view.adminview.rules.otrules.OtRuleForm', {
 			xtype : 'checkbox',
 			inputValue : 1,
 			uncheckedValue : 0,
-			name:'goldTimeRound1stHour',
+			name:'isGoldTimeRound1stHour',
 			fieldLabel : ''
 		}, {
 			columnWidth : .04,
@@ -871,7 +890,7 @@ Ext.define('CapsPay.view.adminview.rules.otrules.OtRuleForm', {
 			margin : '0 0 0 10px',
 			inputValue : 1,
 			uncheckedValue : 0,
-			name:'applyOTCeiling',
+			name:'isApplyOtCeiling',
 			fieldLabel : ''
 		}, {
 			columnWidth : .04,
@@ -882,26 +901,26 @@ Ext.define('CapsPay.view.adminview.rules.otrules.OtRuleForm', {
 			xtype : 'numberfield',
 			hideTrigger : true,
 			maxLength : 6,
-			name : 'shortWeekProrationPercent'
+			name : 'shortWorkProrationPercent'
 		}, {
 			columnWidth : .05,
 			xtype : 'numberfield',
 			hideTrigger : true,
 			maxLength : 3,
-			name : 'travelMinMult'
+			name : 'travelMinMultiplier'
 		}, {
 			columnWidth : .05,
 			xtype : 'numberfield',
 			hideTrigger : true,
 			maxLength : 3,
-			name : 'travelMaxMult'
+			name : 'travelMaxMultiplier'
 		}, {
 			columnWidth : .07,
 			xtype : 'checkbox',
 			margin : '0 0 0 10px',
 			inputValue : 1,
 			uncheckedValue : 0,
-			name:'travelIncludedInMinCall',
+			name:'travelMinCall',
 			fieldLabel : ''
 		}, {
 			columnWidth : .07,
@@ -926,6 +945,7 @@ Ext.define('CapsPay.view.adminview.rules.otrules.OtRuleForm', {
 	/* eight row */
 	{
 		xtype : 'container',
+		reference : 'dayCodeHFieldContainer',
 		defaults : {
 			padding : '5 0 0 10'
 		},
@@ -1012,7 +1032,7 @@ Ext.define('CapsPay.view.adminview.rules.otrules.OtRuleForm', {
 			xtype : 'checkbox',
 			inputValue : 1,
 			uncheckedValue : 0,
-			name:'goldTimeRound1stHour',
+			name:'isGoldTimeRound1stHour',
 			fieldLabel : ''
 		}, {
 			columnWidth : .04,
@@ -1020,7 +1040,7 @@ Ext.define('CapsPay.view.adminview.rules.otrules.OtRuleForm', {
 			margin : '0 0 0 10px',
 			inputValue : 1,
 			uncheckedValue : 0,
-			name:'applyOTCeiling',
+			name:'isApplyOtCeiling',
 			fieldLabel : ''
 		}, {
 			columnWidth : .04,
@@ -1031,26 +1051,26 @@ Ext.define('CapsPay.view.adminview.rules.otrules.OtRuleForm', {
 			xtype : 'numberfield',
 			hideTrigger : true,
 			maxLength : 6,
-			name : 'shortWeekProrationPercent'
+			name : 'shortWorkProrationPercent'
 		}, {
 			columnWidth : .05,
 			xtype : 'numberfield',
 			hideTrigger : true,
 			maxLength : 3,
-			name : 'travelMinMult'
+			name : 'travelMinMultiplier'
 		}, {
 			columnWidth : .05,
 			xtype : 'numberfield',
 			hideTrigger : true,
 			maxLength : 3,
-			name : 'travelMaxMult'
+			name : 'travelMaxMultiplier'
 		}, {
 			columnWidth : .07,
 			xtype : 'checkbox',
 			margin : '0 0 0 10px',
 			inputValue : 1,
 			uncheckedValue : 0,
-			name:'travelIncludedInMinCall',
+			name:'travelMinCall',
 			fieldLabel : ''
 		}, {
 			columnWidth : .07,
@@ -1087,6 +1107,7 @@ Ext.define('CapsPay.view.adminview.rules.otrules.OtRuleForm', {
 			fieldLabel : 'Last updated By'
 		}, {
 			xtype : 'displayfield',
+			submitValue : false,
 			name : 'updateUser'
 		}, {
 			xtype : 'displayfield',
@@ -1097,6 +1118,7 @@ Ext.define('CapsPay.view.adminview.rules.otrules.OtRuleForm', {
 		}, {
 			xtype : 'displayfield',
 			margin : '0 0 0 10',
+			submitValue : false,
 			name : 'updateDatetime'
 		} ]
 	}  ]
