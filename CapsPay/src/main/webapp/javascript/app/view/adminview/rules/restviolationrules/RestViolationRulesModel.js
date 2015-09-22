@@ -17,7 +17,7 @@ Ext.define('CapsPay.view.adminview.rules.restviolationrules.RestViolationRulesMo
 			autoDestroy : true,
 			proxy : {
 				type : 'ajax',
-				url : '',
+				url : 'restViolationRulesController/getRestViolationRulesList',
 				reader : {
 					type : 'json',
 					rootProperty : ''

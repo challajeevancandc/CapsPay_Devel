@@ -73,7 +73,7 @@ Ext.define('CapsPay.view.adminview.rules.restviolationrules.RestViolationRules',
 					}, {
 						xtype : 'rules-restviolationrulesform',
 						region : 'south',
-						url : '',
+						url : 'restViolationRulesController/saveOrUpdateRestViolationRules',
 						 responsiveConfig: {
 				             'height < 800': {
 				            	 maxHeight : 400,
