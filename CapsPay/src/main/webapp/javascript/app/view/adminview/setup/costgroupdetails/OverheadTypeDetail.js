@@ -122,7 +122,7 @@ Ext.define('CapsPay.view.adminview.setup.costgroupdetails.OverheadTypeDetail', {
 	}, {
 		xtype : 'customform',
 		region : 'south',
-		url : 'overheadTypeController/saveOrUpdateOverheadType',
+		url : 'costGroupDetailsController/saveOrUpdateCostGroupOverheadType',
 		flex : 1,
 		maxHeight : 160,
 		split : true,

@@ -19,7 +19,7 @@ Ext.define('CapsPay.view.adminview.setup.costgroupdetails.CostGroupDetailsModel'
 			autoDestroy : true,
 			proxy : {
 				type : 'ajax',
-				url : 'costGroupCostCodeController/getCostGroupCostCodeList',
+				url : 'costGroupDetailsController/getCostGroupCostCodeList',
 				reader : {
 					type : 'json',
 					rootProperty : ''
@@ -34,7 +34,7 @@ Ext.define('CapsPay.view.adminview.setup.costgroupdetails.CostGroupDetailsModel'
 			autoDestroy : true,
 			proxy : {
 				type : 'ajax',
-				url : 'costGroupOverheadTypeController/getCostGroupOverheadTypeList',
+				url : 'costGroupDetailsController/getCostGroupOverheadTypeList',
 				reader : {
 					type : 'json',
 					rootProperty : ''
