@@ -10,8 +10,8 @@ public class ContractHireLocationDto implements Serializable {
 	private Long contractHireLocationId;
 //	private String locationCode;
 //	private String locationName;
-	private Integer unionJurisdictionId;
-	private Integer contractId;
+	private Long unionJurisdictionId;
+	private Long contractId;
 	private Integer deleted;
 	private Integer updateCount;
 	private Date updateDatetime;
@@ -42,24 +42,26 @@ public class ContractHireLocationDto implements Serializable {
 		this.locationName = locationName;
 	}*/
 
-	public Integer getUnionJurisdictionId() {
-		return unionJurisdictionId;
-	}
-
-	public void setUnionJurisdictionId(Integer unionJurisdictionId) {
-		this.unionJurisdictionId = unionJurisdictionId;
-	}
-
-	public Integer getContractId() {
-		return contractId;
-	}
-
-	public void setContractId(Integer contractId) {
-		this.contractId = contractId;
-	}
+	
 
 	public Integer getDeleted() {
 		return deleted;
+	}
+
+	public Long getUnionJurisdictionId() {
+		return unionJurisdictionId;
+	}
+
+	public void setUnionJurisdictionId(Long unionJurisdictionId) {
+		this.unionJurisdictionId = unionJurisdictionId;
+	}
+
+	public Long getContractId() {
+		return contractId;
+	}
+
+	public void setContractId(Long contractId) {
+		this.contractId = contractId;
 	}
 
 	public void setDeleted(Integer deleted) {
