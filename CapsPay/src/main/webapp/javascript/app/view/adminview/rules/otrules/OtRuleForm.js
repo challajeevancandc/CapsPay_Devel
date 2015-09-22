@@ -121,8 +121,10 @@ Ext.define('CapsPay.view.adminview.rules.otrules.OtRuleForm', {
 		    			format : Helper.getDefaultDateFormat(),
 		    			name : 'effectiveDate'
 		        	},{
-		        		xtype : 'numberfield',
+		        		xtype : 'customnumberfield',
 		    			hideTrigger : true,
+		    			maxLength : 6,
+		    			maxValue : 999,
 		    			labelSeparator : '',
 		    			labelWidth : 150,
 		    			fieldLabel : ' Default Grid &nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp 100',
@@ -193,19 +195,23 @@ Ext.define('CapsPay.view.adminview.rules.otrules.OtRuleForm', {
 			        			align : 'stretch'
 			        		},
 			        		items : [{
-					        	xtype : 'numberfield',
+					        	xtype : 'customnumberfield',
 				    			hideTrigger : true,
 				    			labelWidth : 30,
 				    			maxWidth : 90,
+				    			maxLength : 6,
+				    			maxValue : 999,
 				    			fieldLabel : '150',
 				    			labelSeparator : '',
 				    			name : 'default150x'
 			        		},{
-			        			xtype : 'numberfield',
+			        			xtype : 'customnumberfield',
 			        			margin : '0 0 0 10',
 				    			hideTrigger : true,
 				    			labelWidth : 30,
 				    			maxWidth : 90,
+				    			maxLength : 6,
+				    			maxValue : 999,
 				    			labelSeparator : '',
 				    			fieldLabel : '200',
 				    			name : 'default200x'
@@ -225,11 +231,12 @@ Ext.define('CapsPay.view.adminview.rules.otrules.OtRuleForm', {
 			        	},*/
 			        	
 			        	{
-			        		xtype : 'numberfield',
-			    			maxLength : 9,
+			        		xtype : 'customnumberfield',
+			    			maxLength : 7,
 			    			maxWidth : 190,
 			    			hideTrigger : true,
 			    			fieldLabel : 'Week OT after',
+			    			maxValue : 1000,
 			    			name : 'workTotal1x'
 			        	},{
 			        		xtype : 'checkbox',
@@ -369,11 +376,12 @@ Ext.define('CapsPay.view.adminview.rules.otrules.OtRuleForm', {
 				    			submitValue : false,
 				    			style : 'visibility : hidden'
 				        	},{
-				        		xtype : 'numberfield',
+				        		xtype : 'customnumberfield',
 				    			maxLength : 5,
 				    			hideTrigger : true,
 				    			labelWidth : 120,
 				    			fieldLabel : 'Daily Unpaid Travel',
+				    			maxValue : 99,
 				    			name : 'dailyUnPaidTravel'
 				        	}]
 				         }
@@ -430,31 +438,35 @@ Ext.define('CapsPay.view.adminview.rules.otrules.OtRuleForm', {
 			value : '200'
 		}, {
 			columnWidth : .04,
-			xtype : 'numberfield',
+			xtype : 'customnumberfield',
 			hideTrigger : true,
+			maxValue : 999,
 			padding : '45 0 0 0',
 			value : '250',
 			reference : 'r4Multiplier',
 			name : 'r4Multiplier'
 		}, {
 			columnWidth : .04,
-			xtype : 'numberfield',
+			xtype : 'customnumberfield',
 			hideTrigger : true,
+			maxValue : 999,
 			padding : '45 0 0 0',
 			value : '300',
 			reference : 'r5Multiplier',
 			name : 'r5Multiplier'
 		}, {
 			columnWidth : .04,
-			xtype : 'numberfield',
+			xtype : 'customnumberfield',
 			hideTrigger : true,
+			maxValue : 999,
 			padding : '45 0 0 0',
 			value : '400',
 			reference : 'r6Multiplier',
 			name : 'r6Multiplier'
 		}, {
 			columnWidth : .04,
-			xtype : 'numberfield',
+			xtype : 'customnumberfield',
+			maxValue : 999,
 			hideTrigger : true,
 			padding : '45 0 0 0',
 			value : '500',
@@ -462,7 +474,8 @@ Ext.define('CapsPay.view.adminview.rules.otrules.OtRuleForm', {
 			name : 'r7Multiplier'
 		}, {
 			columnWidth : .04,
-			xtype : 'numberfield',
+			xtype : 'customnumberfield',
+			maxValue : 999,
 			hideTrigger : true,
 			padding : '45 0 0 0',
 			value : '600',
@@ -549,66 +562,75 @@ Ext.define('CapsPay.view.adminview.rules.otrules.OtRuleForm', {
 			value : '5'
 		},{
 			columnWidth : .04,
-			xtype : 'numberfield',
+			xtype : 'customnumberfield',
+			maxValue : 99,
 			hideTrigger : true,
 			padding : '5 0 0 0',
-			maxLength : 6,
+			maxLength : 5,
 			name : 'r1100x'
 		}, {
 			columnWidth : .04,
-			xtype : 'numberfield',
+			xtype : 'customnumberfield',
+			maxValue : 99,
 			hideTrigger : true,
 			padding : '5 0 0 0',
-			maxLength : 6,
+			maxLength : 5,
 			name : 'r2150x'
 		}, {
 			columnWidth : .04,
-			xtype : 'numberfield',
+			xtype : 'customnumberfield',
+			maxValue : 99,
 			hideTrigger : true,
 			padding : '5 0 0 0',
-			maxLength : 6,
+			maxLength : 5,
 			name : 'r3200x'
 		}, {
 			columnWidth : .04,
-			xtype : 'numberfield',
+			xtype : 'customnumberfield',
+			maxValue : 99,
 			hideTrigger : true,
 			padding : '5 0 0 0',
-			maxLength : 6,
+			maxLength : 5,
 			name : 'r4Hours'
 		}, {
 			columnWidth : .04,
-			xtype : 'numberfield',
+			xtype : 'customnumberfield',
+			maxValue : 99,
 			hideTrigger : true,
 			padding : '5 0 0 0',
-			maxLength : 6,
+			maxLength : 5,
 			name : 'r5Hours'
 		}, {
 			columnWidth : .04,
-			xtype : 'numberfield',
+			xtype : 'customnumberfield',
 			hideTrigger : true,
 			padding : '5 0 0 0',
-			maxLength : 6,
+			maxLength : 5,
+			maxValue : 99,
 			name : 'r6Hours'
 		}, {
 			columnWidth : .04,
-			xtype : 'numberfield',
+			xtype : 'customnumberfield',
+			maxValue : 99,
 			hideTrigger : true,
 			padding : '5 0 0 0',
-			maxLength : 6,
+			maxLength : 5,
 			name : 'r7Hours'
 		}, {
 			columnWidth : .04,
-			xtype : 'numberfield',
+			xtype : 'customnumberfield',
+			maxValue : 99,
 			hideTrigger : true,
 			padding : '5 0 0 0',
-			maxLength : 6,
+			maxLength : 5,
 			name : 'r8Hours'
 		}, {
 			columnWidth : .04,
-			xtype : 'numberfield',
+			xtype : 'customnumberfield',
+			maxValue : 99,
 			hideTrigger : true,
 			padding : '5 0 0 2',
-			maxLength : 9,
+			maxLength : 5,
 			name : 'goldTimeAfter'
 		}, {
 			columnWidth : .04,
@@ -632,8 +654,9 @@ Ext.define('CapsPay.view.adminview.rules.otrules.OtRuleForm', {
 			text : ''
 		}, {
 			columnWidth : .06,
-			xtype : 'numberfield',
+			xtype : 'customnumberfield',
 			hideTrigger : true,
+			maxValue : 999,
 			maxLength : 6,
 			name : 'shortWorkProrationPercent'
 		}, {
@@ -667,9 +690,11 @@ Ext.define('CapsPay.view.adminview.rules.otrules.OtRuleForm', {
 			columnWidth : .07,
 			// margin:'0px 0px 0px 0px',
 			style : "margin:0 0 0 0 !important;",
-			xtype : 'numberfield',
+			xtype : 'customnumberfield',
+			maxValue : 999,
+			maxLength : 8,
+			decimalPrecision : 6,
 			hideTrigger : true,
-			maxLength : 3,
 			name : 'otPremium'
 		} ]
 	},
@@ -701,66 +726,75 @@ Ext.define('CapsPay.view.adminview.rules.otrules.OtRuleForm', {
 			value : '6'
 		},{
 			columnWidth : .04,
-			xtype : 'numberfield',
+			xtype : 'customnumberfield',
 			hideTrigger : true,
 			padding : '5 0 0 0',
-			maxLength : 6,
+			maxLength : 5,
+			maxValue : 99,
 			name : 'r1100x'
 		}, {
 			columnWidth : .04,
-			xtype : 'numberfield',
+			xtype : 'customnumberfield',
 			hideTrigger : true,
 			padding : '5 0 0 0',
-			maxLength : 6,
+			maxLength : 5,
+			maxValue : 99,
 			name : 'r2150x'
 		}, {
 			columnWidth : .04,
-			xtype : 'numberfield',
+			xtype : 'customnumberfield',
 			hideTrigger : true,
 			padding : '5 0 0 0',
-			maxLength : 6,
+			maxLength : 5,
+			maxValue : 99,
 			name : 'r3200x'
 		}, {
 			columnWidth : .04,
-			xtype : 'numberfield',
+			xtype : 'customnumberfield',
 			hideTrigger : true,
 			padding : '5 0 0 0',
-			maxLength : 6,
+			maxLength : 5,
+			maxValue : 99,
 			name : 'r4Hours'
 		}, {
 			columnWidth : .04,
-			xtype : 'numberfield',
+			xtype : 'customnumberfield',
 			hideTrigger : true,
 			padding : '5 0 0 0',
-			maxLength : 6,
+			maxLength : 5,
+			maxValue : 99,
 			name : 'r5Hours'
 		}, {
 			columnWidth : .04,
-			xtype : 'numberfield',
+			xtype : 'customnumberfield',
 			hideTrigger : true,
 			padding : '5 0 0 0',
-			maxLength : 6,
+			maxLength : 5,
+			maxValue : 99,
 			name : 'r6Hours'
 		}, {
 			columnWidth : .04,
-			xtype : 'numberfield',
+			xtype : 'customnumberfield',
 			hideTrigger : true,
 			padding : '5 0 0 0',
-			maxLength : 6,
+			maxLength : 5,
+			maxValue : 99,
 			name : 'r7Hours'
 		}, {
 			columnWidth : .04,
-			xtype : 'numberfield',
+			xtype : 'customnumberfield',
 			hideTrigger : true,
 			padding : '5 0 0 0',
-			maxLength : 6,
+			maxLength : 5,
+			maxValue : 99,
 			name : 'r8Hours'
 		}, {
 			columnWidth : .04,
-			xtype : 'numberfield',
+			xtype : 'customnumberfield',
 			hideTrigger : true,
 			padding : '5 0 0 2',
-			maxLength : 9,
+			maxLength : 5,
+			maxValue : 99,
 			name : 'goldTimeAfter'
 		}, {
 			columnWidth : .04,
@@ -784,9 +818,10 @@ Ext.define('CapsPay.view.adminview.rules.otrules.OtRuleForm', {
 			text : ''
 		}, {
 			columnWidth : .06,
-			xtype : 'numberfield',
+			xtype : 'customnumberfield',
 			hideTrigger : true,
 			maxLength : 6,
+			maxValue : 999,
 			name : 'shortWorkProrationPercent'
 		}, {
 			columnWidth : .05,
@@ -819,9 +854,11 @@ Ext.define('CapsPay.view.adminview.rules.otrules.OtRuleForm', {
 			columnWidth : .07,
 			// margin:'0px 0px 0px 0px',
 			style : "margin:0 0 0 0 !important;",
-			xtype : 'numberfield',
+			xtype : 'customnumberfield',
+			decimalPrecision : 6,
+			maxLength : 8,
+			maxValue : 999,
 			hideTrigger : true,
-			maxLength : 3,
 			name : 'otPremium'
 		} ]
 	},
@@ -852,66 +889,75 @@ Ext.define('CapsPay.view.adminview.rules.otrules.OtRuleForm', {
 			value : '7'
 		},{
 			columnWidth : .04,
-			xtype : 'numberfield',
+			xtype : 'customnumberfield',
 			hideTrigger : true,
 			padding : '5 0 0 0',
-			maxLength : 6,
+			maxValue : 99,
+			maxLength : 5,
 			name : 'r1100x'
 		}, {
 			columnWidth : .04,
-			xtype : 'numberfield',
+			xtype : 'customnumberfield',
 			hideTrigger : true,
 			padding : '5 0 0 0',
-			maxLength : 6,
+			maxValue : 99,
+			maxLength : 5,
 			name : 'r2150x'
 		}, {
 			columnWidth : .04,
-			xtype : 'numberfield',
+			xtype : 'customnumberfield',
 			hideTrigger : true,
 			padding : '5 0 0 0',
-			maxLength : 6,
+			maxValue : 99,
+			maxLength : 5,
 			name : 'r3200x'
 		}, {
 			columnWidth : .04,
-			xtype : 'numberfield',
+			xtype : 'customnumberfield',
 			hideTrigger : true,
 			padding : '5 0 0 0',
-			maxLength : 6,
+			maxValue : 99,
+			maxLength : 5,
 			name : 'r4Hours'
 		}, {
 			columnWidth : .04,
-			xtype : 'numberfield',
+			xtype : 'customnumberfield',
 			hideTrigger : true,
 			padding : '5 0 0 0',
-			maxLength : 6,
+			maxValue : 99,
+			maxLength : 5,
 			name : 'r5Hours'
 		}, {
 			columnWidth : .04,
-			xtype : 'numberfield',
+			xtype : 'customnumberfield',
 			hideTrigger : true,
 			padding : '5 0 0 0',
-			maxLength : 6,
+			maxValue : 99,
+			maxLength : 5,
 			name : 'r6Hours'
 		}, {
 			columnWidth : .04,
-			xtype : 'numberfield',
+			xtype : 'customnumberfield',
 			hideTrigger : true,
 			padding : '5 0 0 0',
-			maxLength : 6,
+			maxValue : 99,
+			maxLength : 5,
 			name : 'r7Hours'
 		}, {
 			columnWidth : .04,
-			xtype : 'numberfield',
+			xtype : 'customnumberfield',
 			hideTrigger : true,
 			padding : '5 0 0 0',
-			maxLength : 6,
+			maxValue : 99,
+			maxLength : 5,
 			name : 'r8Hours'
 		}, {
 			columnWidth : .04,
-			xtype : 'numberfield',
+			xtype : 'customnumberfield',
 			hideTrigger : true,
 			padding : '5 0 0 2',
-			maxLength : 9,
+			maxValue : 99,
+			maxLength : 5,
 			name : 'goldTimeAfter'
 		}, {
 			columnWidth : .04,
@@ -935,9 +981,10 @@ Ext.define('CapsPay.view.adminview.rules.otrules.OtRuleForm', {
 			text : ''
 		}, {
 			columnWidth : .06,
-			xtype : 'numberfield',
+			xtype : 'customnumberfield',
 			hideTrigger : true,
 			maxLength : 6,
+			maxValue : 999,
 			name : 'shortWorkProrationPercent'
 		}, {
 			columnWidth : .05,
@@ -970,9 +1017,11 @@ Ext.define('CapsPay.view.adminview.rules.otrules.OtRuleForm', {
 			columnWidth : .07,
 			// margin:'0px 0px 0px 0px',
 			style : "margin:0 0 0 0 !important;",
-			xtype : 'numberfield',
+			xtype : 'customnumberfield',
 			hideTrigger : true,
-			maxLength : 3,
+			maxLength : 8,
+			maxValue : 999,
+			decimalPrecision : 6,
 			name : 'otPremium'
 		} ]
 	},
@@ -1004,66 +1053,75 @@ Ext.define('CapsPay.view.adminview.rules.otrules.OtRuleForm', {
 			value : 'H'
 		}, {
 			columnWidth : .04,
-			xtype : 'numberfield',
+			xtype : 'customnumberfield',
 			hideTrigger : true,
 			padding : '5 0 0 0',
-			maxLength : 6,
+			maxValue : 99,
+			maxLength : 5,
 			name : 'r1100x'
 		}, {
 			columnWidth : .04,
-			xtype : 'numberfield',
+			xtype : 'customnumberfield',
 			hideTrigger : true,
 			padding : '5 0 0 0',
-			maxLength : 6,
+			maxValue : 99,
+			maxLength : 5,
 			name : 'r2150x'
 		}, {
 			columnWidth : .04,
-			xtype : 'numberfield',
+			xtype : 'customnumberfield',
 			hideTrigger : true,
 			padding : '5 0 0 0',
-			maxLength : 6,
+			maxValue : 99,
+			maxLength : 5,
 			name : 'r3200x'
 		}, {
 			columnWidth : .04,
-			xtype : 'numberfield',
+			xtype : 'customnumberfield',
 			hideTrigger : true,
 			padding : '5 0 0 0',
-			maxLength : 6,
+			maxValue : 99,
+			maxLength : 5,
 			name : 'r4Hours'
 		}, {
 			columnWidth : .04,
-			xtype : 'numberfield',
+			xtype : 'customnumberfield',
 			hideTrigger : true,
 			padding : '5 0 0 0',
-			maxLength : 6,
+			maxValue : 99,
+			maxLength : 5,
 			name : 'r5Hours'
 		}, {
 			columnWidth : .04,
-			xtype : 'numberfield',
+			xtype : 'customnumberfield',
 			hideTrigger : true,
 			padding : '5 0 0 0',
-			maxLength : 6,
+			maxValue : 99,
+			maxLength : 5,
 			name : 'r6Hours'
 		}, {
 			columnWidth : .04,
-			xtype : 'numberfield',
+			xtype : 'customnumberfield',
 			hideTrigger : true,
 			padding : '5 0 0 0',
-			maxLength : 6,
+			maxValue : 99,
+			maxLength : 5,
 			name : 'r7Hours'
 		}, {
 			columnWidth : .04,
-			xtype : 'numberfield',
+			xtype : 'customnumberfield',
 			hideTrigger : true,
 			padding : '5 0 0 0',
-			maxLength : 6,
+			maxValue : 99,
+			maxLength : 5,
 			name : 'r8Hours'
 		}, {
 			columnWidth : .04,
-			xtype : 'numberfield',
+			xtype : 'customnumberfield',
 			hideTrigger : true,
 			padding : '5 0 0 2',
-			maxLength : 9,
+			maxValue : 99,
+			maxLength : 5,
 			name : 'goldTimeAfter'
 		}, {
 			columnWidth : .04,
@@ -1087,8 +1145,9 @@ Ext.define('CapsPay.view.adminview.rules.otrules.OtRuleForm', {
 			text : ''
 		}, {
 			columnWidth : .06,
-			xtype : 'numberfield',
+			xtype : 'customnumberfield',
 			hideTrigger : true,
+			maxValue : 999,
 			maxLength : 6,
 			name : 'shortWorkProrationPercent'
 		}, {
@@ -1122,9 +1181,11 @@ Ext.define('CapsPay.view.adminview.rules.otrules.OtRuleForm', {
 			columnWidth : .07,
 			// margin:'0px 0px 0px 0px',
 			style : "margin:0 0 0 0 !important;",
-			xtype : 'numberfield',
+			xtype : 'customnumberfield',
 			hideTrigger : true,
-			maxLength : 3,
+			maxValue : 999,
+			maxLength : 8,
+			decimalPrecision : 6,
 			name : 'otPremium'
 		} ]
 	}

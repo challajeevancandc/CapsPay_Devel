@@ -14,6 +14,7 @@ Ext.define('CapsPay.view.common.CustomNumberField',{
     mouseWheelEnabled : false,
     value : 0.0,//default value
     forcePrecision : true,    // #defaults to false
+    decimalPrecision : 2,
     initComponent : function() {
         var me = this;
         if (me.decimalSeparator === null) {
