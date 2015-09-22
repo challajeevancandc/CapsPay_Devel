@@ -44,8 +44,8 @@ Ext.define('CapsPay.view.adminview.rules.otrules.OtRuleController', {
 		this.currentGrid = this.lookupReference('otRulesGrid');
 		
 		var otRuleDetail = this.lookupReference('otRuleDetail').getValues();
-		otRuleDetail.isActive = this.lookupReference('isActive').getValue();
-		otRuleDetail.isStandardRule = this.lookupReference('isStandardRule').getValue();
+		otRuleDetail.isActive = this.lookupReference('isActive').getValue() ? 1 : 0;
+		otRuleDetail.isStandardRule = this.lookupReference('isStandardRule').getValue() ? 1 : 0;
 		var otRuleHeader = this.lookupReference('otRuleHeaderForm').getValues();
 		var otMultiplierDetail = this.lookupReference('otMultiplierForm').getValues();
 		
