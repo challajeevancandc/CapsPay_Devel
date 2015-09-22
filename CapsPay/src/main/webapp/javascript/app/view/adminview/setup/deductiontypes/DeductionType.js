@@ -154,7 +154,7 @@ Ext.define('CapsPay.view.adminview.setup.deductiontypes.DeductionType', {
 	}, {
 		xtype : 'setup-deductiontypeform',
 		region : 'south',
-		url : '',
+		url : 'deductionTypeController/saveOrUpdateDeductionType',
 		flex : 3,
 		maxHeight : 330,
 		split : true,
