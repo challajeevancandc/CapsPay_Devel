@@ -120,6 +120,7 @@ Ext.define('CapsPay.view.adminview.rules.otrules.OtRuleForm', {
 		    			fieldLabel : 'Effective Date',
 		    			format : Helper.getDefaultDateFormat(),
 		    			allowBlank : false,
+		    			reference : 'effectiveDate',
 		    			name : 'effectiveDate'
 		        	},{
 		        		xtype : 'customnumberfield',
@@ -164,6 +165,7 @@ Ext.define('CapsPay.view.adminview.rules.otrules.OtRuleForm', {
 		    			bind : {
 		    				store : '{otLongDayRulesList}'
 		    			},
+		    			reference : 'longDayRuleCombo',
 		    			name : 'otRuleLongDayId'
 		        	}]
 		         },
@@ -190,6 +192,7 @@ Ext.define('CapsPay.view.adminview.rules.otrules.OtRuleForm', {
 			    				store  : '{otRuleEffectiveDateComboList}'
 			    			},
 			    			submitValue : false,
+			    			reference : 'effectiveDateList',
 			    			name : 'effectiveDate'
 			        	},
 			        	{
