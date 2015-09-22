@@ -232,7 +232,7 @@ Ext.define('CapsPay.view.adminview.eor.bankaccount.BankAccount', {
 		split : true
 	}, {
 		xtype : 'eor-bankaccountform',
-		url : '',
+		url : 'bankAccountController/saveOrUpdateBankAccount',
 		region : 'south',
 		flex : 5,
 		split : true,
