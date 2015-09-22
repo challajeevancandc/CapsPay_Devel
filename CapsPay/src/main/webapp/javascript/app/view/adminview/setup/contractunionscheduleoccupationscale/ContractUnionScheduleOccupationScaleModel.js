@@ -15,7 +15,7 @@ Ext.define('CapsPay.view.adminview.setup.contractunionscheduleoccupationscale.Co
 			autoLoad : false,
 			proxy : {
 				type : 'ajax',
-				url : 'contractUnionScheduleOccupationScaleController/getContractUnionScheduleOccupationsList',
+				url : 'contractUnionScheduleOccupationScaleController/getContractUnionScheduleOccupationScaleList',
 				reader : {
 					type : 'json',
 					rootProperty : ''
