@@ -182,7 +182,7 @@ Ext.define('CapsPay.view.adminview.rules.consecdayruleassignment.ConsecDayRuleAs
 				// minWidth : 200
 				// },
 				bind : {
-					store : '{prodList}'
+					store : '{prodComboList}'
 				},
 				name : 'prod'
 			} ]

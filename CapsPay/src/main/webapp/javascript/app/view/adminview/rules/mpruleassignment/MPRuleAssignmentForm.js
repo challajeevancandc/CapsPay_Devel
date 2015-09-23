@@ -164,7 +164,7 @@ Ext.define('CapsPay.view.adminview.rules.mpruleassignment.MPRuleAssignmentForm',
 //			minWidth : 200
 //		},
 		bind : {
-			store : '{prodList}'
+			store : '{prodComboList}'
 		},
 		name : 'prod'
 	}, {

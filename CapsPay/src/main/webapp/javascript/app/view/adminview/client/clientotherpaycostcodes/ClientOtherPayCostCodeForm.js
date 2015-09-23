@@ -139,7 +139,7 @@ Ext.define('CapsPay.view.adminview.client.clientotherpaycostcodes.ClientOtherPay
 				selectOnFocus : true,
 				fieldLabel : 'Prod',
 				bind : {
-					store : '{prodList}'
+					store : '{prodComboList}'
 				},
 				listConfig : {
 					minWidth : 300

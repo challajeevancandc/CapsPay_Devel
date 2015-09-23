@@ -42,7 +42,7 @@ Ext.define('CapsPay.view.adminview.setup.contractunionscheduleoccupationscale.Co
 						displayField : 'prodValue',
 						queryMode : 'local',
 						bind : {
-							store : '{prodList}'
+							store : '{prodComboList}'
 						},
 						fieldLabel : 'Prod',
 						maxWidth : 300,

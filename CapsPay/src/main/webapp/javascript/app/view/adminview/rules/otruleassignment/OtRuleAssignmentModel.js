@@ -10,8 +10,7 @@ Ext.define('CapsPay.view.adminview.rules.otruleassignment.OtRuleAssignmentModel'
 					autoLoad : false,
 					proxy : {
 						type : 'ajax',
-						url : CapsPay.util.Helper.getServicePath()
-								+ 'AssignedOTRules.json',
+						url : 'otRuleAssignmentController/getOtRuleAssignmentList',
 						reader : {
 							type : 'json',
 							rootProperty : 'AssignedOTRules'
@@ -20,7 +19,7 @@ Ext.define('CapsPay.view.adminview.rules.otruleassignment.OtRuleAssignmentModel'
 				},
 
 				// Budget combo list from lookup by BUDGET
-				budgetList : {
+				budgetComboList : {
 					model : 'CapsPay.model.system.LookUpTable',
 					autoLoad : true,
 					proxy : {
@@ -36,7 +35,7 @@ Ext.define('CapsPay.view.adminview.rules.otruleassignment.OtRuleAssignmentModel'
 					}
 				},
 				// Budget combo list from lookup by PROJECT-SPECIAL-RULE
-				specialRuleList : {
+				specialRuleComboList : {
 					model : 'CapsPay.model.system.LookUpTable',
 					autoLoad : true,
 					proxy : {
@@ -52,7 +51,7 @@ Ext.define('CapsPay.view.adminview.rules.otruleassignment.OtRuleAssignmentModel'
 					}
 				},
 				// Budget combo list from lookup by PROJECT-CATEGORY
-				projectCategoryList : {
+				projectCategoryComboList : {
 					model : 'CapsPay.model.system.LookUpTable',
 					autoLoad : true,
 					proxy : {
@@ -81,6 +80,72 @@ Ext.define('CapsPay.view.adminview.rules.otruleassignment.OtRuleAssignmentModel'
 					}
 				},
 
+				// dayType combo list
+				otRuleAssigment_dayTypeComboList : {
+					model : 'CapsPay.model.rules.OtRule',
+					autoLoad : true,
+					proxy : {
+						type : 'ajax',
+						url : 'otRulesController/getDayTypeComboList',
+						reader : {
+							type : 'json',
+							rootProperty : ''
+						}
+					}
+				},
+				// work Zone combo list 
+				workZoneComboList : {
+					model : 'CapsPay.model.rules.OtRule',
+					autoLoad : true,
+					proxy : {
+						type : 'ajax',
+						url : 'otRulesController/getWorkZoneComboList',
+						reader : {
+							type : 'json',
+							rootProperty : ''
+						}
+					}
+				},
+				// Schedule combo list 
+				scheduleComboList : {
+					model : 'CapsPay.model.rules.OtRule',
+					autoLoad : true,
+					proxy : {
+						type : 'ajax',
+						url : 'otRulesController/getScheduleComboList',
+						reader : {
+							type : 'json',
+							rootProperty : ''
+						}
+					}
+				},
+				
+				unionLocalComboList : {
+					model : 'CapsPay.model.rules.OtRule',
+					autoLoad : true,
+					proxy : {
+						type : 'ajax',
+						url : 'otRulesController/getUnionLocalComboList',
+						reader : {
+							type : 'json',
+							rootProperty : ''
+						}
+					}
+				},
+				
+				// Occupation Code combo list
+				occupationCodeComboList : {
+					model : 'CapsPay.model.rules.OtRule',
+					autoLoad : true,
+					proxy : {
+						type : 'ajax',
+						url : 'otRulesController/getWorkZoneComboList',
+						reader : {
+							type : 'json',
+							rootProperty : ''
+						}
+					}
+				},
 				// for Day Number Combo list
 				dayOfWeekComboList : {
 					fields : [ 'dayOfWeek', 'dayOfWeekDescription' ],

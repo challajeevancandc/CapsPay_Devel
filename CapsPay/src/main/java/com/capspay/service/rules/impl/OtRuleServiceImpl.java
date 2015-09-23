@@ -43,8 +43,8 @@ public class OtRuleServiceImpl implements OtRuleService {
 		List<OtRuleComboDto> otRulesComboDtoList = new ArrayList<OtRuleComboDto>();
 		for (OtRule otRule : otRuleList) {
 			OtRuleComboDto otRuleComboDto = new OtRuleComboDto();
-			otRuleComboDto.setRuleId(otRule.getOtRuleId());
-			otRuleComboDto.setRuleName(otRule.getRuleName());
+			otRuleComboDto.setOtRuleId(otRule.getOtRuleId());
+			otRuleComboDto.setOtRuleName(otRule.getRuleName());
 			otRuleComboDto.setDescription(otRule.getDescription());
 			otRulesComboDtoList.add(otRuleComboDto);
 		}
