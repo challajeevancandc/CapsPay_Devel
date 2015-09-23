@@ -50,8 +50,8 @@ public class ClientBenefitGroup implements Serializable {
 	@Column(name = "idbenefit_group")
 	private Long benefitGroupId;
 
-	@Column(name = "zz_benefit_grp")
-	private String benefitGroup;
+//	@Column(name = "zz_benefit_grp")
+//	private String benefitGroup;
 
 	@Column(name = "benefit_grp_id")
 	private String benefitGrpId;
@@ -99,13 +99,13 @@ public class ClientBenefitGroup implements Serializable {
 		this.benefitGroupId = benefitGroupId;
 	}
 
-	public String getBenefitGroup() {
-		return benefitGroup;
-	}
-
-	public void setBenefitGroup(String benefitGroup) {
-		this.benefitGroup = benefitGroup;
-	}
+//	public String getBenefitGroup() {
+//		return benefitGroup;
+//	}
+//
+//	public void setBenefitGroup(String benefitGroup) {
+//		this.benefitGroup = benefitGroup;
+//	}
 
 	public String getBenefitGrpId() {
 		return benefitGrpId;
