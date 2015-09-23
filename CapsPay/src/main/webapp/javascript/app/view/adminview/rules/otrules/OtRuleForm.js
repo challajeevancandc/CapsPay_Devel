@@ -54,6 +54,7 @@ Ext.define('CapsPay.view.adminview.rules.otrules.OtRuleForm', {
 				labelWidth : 110,
 				allowBlank : false,
 				maxLength : 45,
+				reference : 'ruleNameField',
 				name : 'ruleName'
 			}, {
 				xtype : 'customtextarea',
