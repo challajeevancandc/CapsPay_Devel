@@ -251,7 +251,7 @@ Ext.define('CapsPay.view.adminview.rules.consecdayruleassignment.ConsecDayRuleAs
 		// minWidth : 300
 		// },
 		bind : {
-			store : '{dayNumberList}'
+			store : '{dayNumberComboList}'
 		},
 		name : 'dayNumber'
 	}, {

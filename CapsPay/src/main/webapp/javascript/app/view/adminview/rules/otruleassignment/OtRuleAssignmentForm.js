@@ -201,7 +201,7 @@ Ext.define(
 					valueField : 'dayType',
 					padding : '0 0 0 20',
 					// bind : {
-					// store : '{dayNumberList}'
+					// store : '{dayNumberComboList}'
 					// },
 					//width : '30%',
 					width : 150,
@@ -221,7 +221,7 @@ Ext.define(
 				// minWidth : 300
 				// },
 				bind : {
-					store : '{dayNumberList}'
+					store : '{dayNumberComboList}'
 				},
 				name : 'dayNumber'
 			}, {
@@ -246,7 +246,7 @@ Ext.define(
 				selectOnFocus : true,
 				queryMode : 'local',
 				displayField : 'ruleName',
-				valueField : 'id',
+				valueField : 'ruleId',
 				fieldLabel : 'Rule Name',
 				anchor : '100%',
 				maxWidth : 470,

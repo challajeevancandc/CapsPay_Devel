@@ -251,7 +251,7 @@ Ext.define('CapsPay.view.adminview.rules.changeofdayassignment.ChangeOfDayAssign
 //					minWidth : 300
 //				},
 				bind : {
-					store : '{dayNumberList}'
+					store : '{dayNumberComboList}'
 			    },
 				name : 'dayNumber'
 			}, {

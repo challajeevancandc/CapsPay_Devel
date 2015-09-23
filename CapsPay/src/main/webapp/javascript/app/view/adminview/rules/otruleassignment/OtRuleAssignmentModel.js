@@ -27,7 +27,7 @@ Ext.define('CapsPay.view.adminview.rules.otruleassignment.OtRuleAssignmentModel'
 						type : 'ajax',
 						url : 'lookupController/getContractTypeList',
 						extraParams : {
-							filterByParam : 'BUDGET'
+							lookupName : 'BUDGET'
 						},
 						reader : {
 							type : 'json',
@@ -43,7 +43,7 @@ Ext.define('CapsPay.view.adminview.rules.otruleassignment.OtRuleAssignmentModel'
 						type : 'ajax',
 						url : 'lookupController/getContractTypeList',
 						extraParams : {
-							filterByParam : 'PROJECT-SPECIAL-RULE'
+							lookupName : 'PROJECT-SPECIAL-RULE'
 						},
 						reader : {
 							type : 'json',
@@ -59,7 +59,7 @@ Ext.define('CapsPay.view.adminview.rules.otruleassignment.OtRuleAssignmentModel'
 						type : 'ajax',
 						url : 'lookupController/getContractTypeList',
 						extraParams : {
-							filterByParam : 'PROJECT-CATEGORY'
+							lookupName : 'PROJECT-CATEGORY'
 						},
 						reader : {
 							type : 'json',
@@ -69,11 +69,11 @@ Ext.define('CapsPay.view.adminview.rules.otruleassignment.OtRuleAssignmentModel'
 				},
 				// OTRules combo list
 				otRulesComboList : {
-					model : 'CapsPay.model.rules.OTRules',
+					model : 'CapsPay.model.rules.OtRule',
 					autoLoad : true,
 					proxy : {
 						type : 'ajax',
-						url : 'otRulesController/getOTRulesComboList',
+						url : 'otRulesController/getOtRulesComboList',
 						reader : {
 							type : 'json',
 							rootProperty : ''

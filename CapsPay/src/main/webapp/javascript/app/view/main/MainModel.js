@@ -178,7 +178,7 @@ Ext.define('CapsPay.view.main.MainModel', {
 			]
 		},
 		// for Day Number Combo list
-		dayNumberList : {
+		dayNumberComboList : {
 			fields : [ 'dayNumber', 'description' ],
 			data : [ {
 				"dayNumber" : "5",
