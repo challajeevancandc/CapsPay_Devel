@@ -7,7 +7,7 @@ public class MPRulesDto implements Serializable {
 
 	private static final long serialVersionUID = -8795856347823799253L;
 
-	private Long id;
+	private Long mpRuleId;
 	private Integer mpRuleNum;
 	private String mpName;
 	private String description;
@@ -15,14 +15,14 @@ public class MPRulesDto implements Serializable {
 	private Integer updateCount = 0;
 	private Date updateDatetime;
 	private Long updateUser;
-	private Boolean success = false;
+	private MPRuleDetailDto  mpRuleDetailDto;
 
-	public Long getId() {
-		return id;
+	public Long getMpRuleId() {
+		return mpRuleId;
 	}
 
-	public void setId(Long id) {
-		this.id = id;
+	public void setMpRuleId(Long mpRuleId) {
+		this.mpRuleId = mpRuleId;
 	}
 
 	public Integer getMpRuleNum() {
@@ -81,12 +81,12 @@ public class MPRulesDto implements Serializable {
 		this.updateUser = updateUser;
 	}
 
-	public Boolean getSuccess() {
-		return success;
+	public MPRuleDetailDto getMpRuleDetailDto() {
+		return mpRuleDetailDto;
 	}
 
-	public void setSuccess(Boolean success) {
-		this.success = success;
+	public void setMpRuleDetailDto(MPRuleDetailDto mpRuleDetailDto) {
+		this.mpRuleDetailDto = mpRuleDetailDto;
 	}
-
+	
 }

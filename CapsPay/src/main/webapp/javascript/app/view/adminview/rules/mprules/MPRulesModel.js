@@ -13,13 +13,28 @@ Ext.define('CapsPay.view.adminview.rules.mprules.MPRulesModel', {
 			 autoLoad: true,
 			 proxy: {
 		            type: 'ajax',
-		            url:CapsPay.util.Helper.getServicePath()+'MPRules.json',//'mpRulesController/getMPRulesList',
+		            url : 'mpRulesController/getMPRulesList',//CapsPay.util.Helper.getServicePath()+'MPRules.json',
 		            reader: {
 		                type: 'json',
 		                rootProperty: 'MPRules'
 		            }
 		        }
 		},
+		
+		mpRulesEffectiveDateComboList : {
+			//model : 'CapsPay.model.rules.OtRule',
+			fields : [{name:'id',type : 'int'},{name : 'effectiveDate',type:'string'}],
+			autoLoad : false,
+			proxy : {
+				type : 'ajax',
+				url : 'mpRulesController/getMPRulesEfectiveDateList',
+				reader : {
+					type : 'json',
+					rootProperty : ''
+				}
+			}
+		},
+		
 		intervalsList:{
 			fields : [ 'id', 'value' ],
 			data:[

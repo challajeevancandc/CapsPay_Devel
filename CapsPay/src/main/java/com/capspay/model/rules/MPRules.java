@@ -2,14 +2,18 @@ package com.capspay.model.rules;
 
 import java.io.Serializable;
 import java.util.Date;
+import java.util.List;
 
 import javax.persistence.Column;
 import javax.persistence.Entity;
+import javax.persistence.FetchType;
 import javax.persistence.GeneratedValue;
 import javax.persistence.GenerationType;
 import javax.persistence.Id;
 import javax.persistence.NamedQueries;
 import javax.persistence.NamedQuery;
+import javax.persistence.JoinColumn;
+import javax.persistence.OneToMany;
 import javax.persistence.Table;
 
 /**
@@ -19,10 +23,11 @@ import javax.persistence.Table;
  * 
  */
 @NamedQueries({
-  	@NamedQuery(name="MPRules.getMPRulesComboListByRules" , 
-  	                      query="SELECT mp FROM MPRules mp WHERE mp.deleted = 0 ORDER BY id, mpName, description ")	                      
+  	@NamedQuery(name="MPRules.getMPRulesComboList" , 
+  	                      query="SELECT mp FROM MPRules mp WHERE mp.deleted = 0 ORDER BY mp.mpRuleId, mp.mpName, mp.description "),
+  	@NamedQuery(name="MPRules.getMPRulesList" , 
+	                      query="SELECT mp FROM MPRules mp WHERE mp.deleted = 0 ORDER BY mp.mpName, mp.description, mp.mpRuleNum ")
 })
-
 
 @Entity
 @Table(name = "hg_meal_penalty")
@@ -30,20 +35,20 @@ public class MPRules implements Serializable {
 
 	private static final long serialVersionUID = -4350255799729862323L;
 
-	public static final String GET_MP_RULES_COMBO_LIST_BY_RULES = "MPRules.getMPRulesComboListByRules";
-	
-	
+	public static final String GET_MP_RULES_COMBO_LIST = "MPRules.getMPRulesComboList";
+	public static final String GET_MP_RULES_LIST = "MPRules.getMPRulesList";
+
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
 	@Column(name = "idMeal_penalty")
-	private Long id;
-	
+	private Long mpRuleId;
+
 	@Column(name = "MP_rule_num")
 	private Integer mpRuleNum;
-	
+
 	@Column(name = "MP_name")
 	private String mpName;
-	
+
 	@Column(name = "description")
 	private String description;
 
@@ -59,12 +64,16 @@ public class MPRules implements Serializable {
 	@Column(name = "update_user")
 	private Long updateUser;
 
-	public Long getId() {
-		return id;
+	@OneToMany(orphanRemoval = true, fetch = FetchType.LAZY)
+	@JoinColumn(name = "idMeal_penalty")
+	List<MPRuleDetail> mpRuleDetailList;
+
+	public Long getMpRuleId() {
+		return mpRuleId;
 	}
 
-	public void setId(Long id) {
-		this.id = id;
+	public void setMpRuleId(Long mpRuleId) {
+		this.mpRuleId = mpRuleId;
 	}
 
 	public Integer getMpRuleNum() {
@@ -96,11 +105,7 @@ public class MPRules implements Serializable {
 	}
 
 	public void setDeleted(Integer deleted) {
-		if (deleted == null) {
-			this.deleted = 0;
-		} else {
-			this.deleted = deleted;
-		}
+		this.deleted = deleted;
 	}
 
 	public Integer getUpdateCount() {
@@ -108,11 +113,7 @@ public class MPRules implements Serializable {
 	}
 
 	public void setUpdateCount(Integer updateCount) {
-		if (updateCount == null) {
-			this.updateCount = 0;
-		} else {
-			this.updateCount = updateCount + 1;
-		}
+		this.updateCount = updateCount;
 	}
 
 	public Date getUpdateDatetime() {
@@ -120,12 +121,7 @@ public class MPRules implements Serializable {
 	}
 
 	public void setUpdateDatetime(Date updateDatetime) {
-		Date today = new Date();
-		if (updateDatetime == null) {
-			this.updateDatetime = today;
-		} else {
-			this.updateDatetime = updateDatetime;
-		}
+		this.updateDatetime = updateDatetime;
 	}
 
 	public Long getUpdateUser() {
@@ -134,6 +130,14 @@ public class MPRules implements Serializable {
 
 	public void setUpdateUser(Long updateUser) {
 		this.updateUser = updateUser;
+	}
+
+	public List<MPRuleDetail> getMpRuleDetailList() {
+		return mpRuleDetailList;
+	}
+
+	public void setMpRuleDetailList(List<MPRuleDetail> mpRuleDetailList) {
+		this.mpRuleDetailList = mpRuleDetailList;
 	}
 
 }

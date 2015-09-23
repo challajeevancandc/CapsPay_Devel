@@ -6,16 +6,16 @@ public class MPRulesComboDto implements Serializable {
 
 	private static final long serialVersionUID = 3001500845832471993L;
 
-	private Long id;
+	private Long mpRuleId;
 	private String mpName;
 	private String description;
 
-	public Long getId() {
-		return id;
+	public Long getMpRuleId() {
+		return mpRuleId;
 	}
 
-	public void setId(Long id) {
-		this.id = id;
+	public void setMpRuleId(Long mpRuleId) {
+		this.mpRuleId = mpRuleId;
 	}
 
 	public String getMpName() {

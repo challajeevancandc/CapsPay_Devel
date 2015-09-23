@@ -39,10 +39,10 @@ Ext.define('CapsPay.view.adminview.rules.mprules.MPRules', {
 			xtype : 'rownumberer',
 			width : 40
 		}, {
-			text : 'IdMeal Penalty',
+			text : 'Meal Penalty Id',
 			width : 100,
 			hidden : true,
-			dataIndex : 'id'
+			dataIndex : 'mpRuleId'
 		}, {
 			text : 'Update Count',
 			width : 100,

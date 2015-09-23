@@ -5,6 +5,7 @@ import java.util.List;
 
 import javax.persistence.EntityManager;
 import javax.persistence.PersistenceContext;
+import javax.persistence.Query;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -20,9 +21,9 @@ import com.capspay.model.rules.MPRules;
  * 
  */
 @Repository
+@SuppressWarnings("unchecked")
 public class MPRulesDaoImpl implements MPRulesDao {
-	private static final Logger logger = LoggerFactory
-			.getLogger(MPRulesDaoImpl.class);
+	private static final Logger logger = LoggerFactory.getLogger(MPRulesDaoImpl.class);
 
 	@PersistenceContext
 	private EntityManager entityManager;
@@ -32,40 +33,42 @@ public class MPRulesDaoImpl implements MPRulesDao {
 	 */
 
 	@Override
-	@SuppressWarnings("unchecked")
 	public List<MPRules> getMPRulesComboList() {
 		List<MPRules> mpRulesComboList = new ArrayList<MPRules>();
 		logger.info("MPRulesDaoImpl -> getMPRulesComboList");
 		try {
-			return (List<MPRules>) entityManager.createNamedQuery(MPRules.GET_MP_RULES_COMBO_LIST_BY_RULES).getResultList();
+			return (List<MPRules>) entityManager.createNamedQuery(MPRules.GET_MP_RULES_COMBO_LIST).getResultList();
 		} catch (Exception e) {
 			e.printStackTrace();
 		}
 		return mpRulesComboList;
-		
-		/*logger.info("MPRulesDaoImpl -> getMPRulesComboList");
-		ArrayList<Object[]> mpRulesArray = new ArrayList<Object[]>();
+	}
+	
+	@Override
+	public List<MPRules> getMPRulesList() {
+		List<MPRules> mpRulesList = new ArrayList<MPRules>();
+		logger.info("MPRulesDaoImpl -> getMPRulesList");
 		try {
-			List<Object[]> mpRulesList = this.sessionFactory
-					.getCurrentSession()
-					.createCriteria(MPRules.class)
-					.setProjection(
-							Projections.projectionList()
-									.add(Projections.property("id"))
-									.add(Projections.property("mpName"))
-									.add(Projections.property("description")))
-					.add(Restrictions.ne("deleted", 1))
-					.addOrder(Order.asc("id")).addOrder(Order.asc("mpName"))
-					.addOrder(Order.asc("description")).list();
-			Iterator<Object[]> it = mpRulesList.iterator();
-			while (it.hasNext()) {
-				Object[] mpRulesObj = (Object[]) it.next();
-				mpRulesArray.add(mpRulesObj);
-			}
+			mpRulesList = (List<MPRules>) entityManager.createNamedQuery(MPRules.GET_MP_RULES_LIST).getResultList();
 		} catch (Exception e) {
 			e.printStackTrace();
 		}
-		return mpRulesArray;*/
+		return  mpRulesList;
+	}
+	
+	
+	@Override
+	public List<Object> getMPRulesEffectiveDateList(final Long mpRuleId) {
+		logger.info("MPRulesDaoImpl -> getMPRulesEffectiveDateList");
+		List<Object> resultList = new ArrayList<Object>();
+		try {
+			Query resultQuery = entityManager.createNativeQuery("SELECT effective_date FROM hg_meal_penalty_detail WHERE deleted = 0 AND idMeal_penalty = :mpRuleId ORDER BY effective_date DESC ");
+			resultQuery.setParameter("mpRuleId", mpRuleId);
+			resultList = (List<Object>) resultQuery.getResultList();
+		} catch (Exception e) {
+			e.printStackTrace();
+		}
+		return resultList;
 	}
 
 	public void setEntityManager(EntityManager entityManager) {
