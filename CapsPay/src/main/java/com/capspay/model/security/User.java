@@ -2,16 +2,12 @@ package com.capspay.model.security;
 
 import java.io.Serializable;
 import java.util.Date;
-import java.util.List;
 
 import javax.persistence.Column;
 import javax.persistence.Entity;
-import javax.persistence.FetchType;
 import javax.persistence.GeneratedValue;
 import javax.persistence.GenerationType;
 import javax.persistence.Id;
-import javax.persistence.JoinColumn;
-import javax.persistence.OneToMany;
 import javax.persistence.Table;
 /**
  * model for User
@@ -104,9 +100,9 @@ public class User implements Serializable {
 	@Column(name = "update_user")
 	private Long updateUser;
 	
-	@OneToMany(fetch = FetchType.LAZY)
-	@JoinColumn(name = "idSecurity_user")
-	List<UserRolesMapping> userRoleMappingList;
+//	@OneToMany(fetch = FetchType.LAZY)
+//	@JoinColumn(name = "idSecurity_user")
+//	List<UserRolesMapping> userRoleMappingList;
 
 	public Long getSecurityUserId() {
 		return securityUserId;
@@ -308,12 +304,12 @@ public class User implements Serializable {
 		this.updateUser = updateUser;
 	}
 
-	public List<UserRolesMapping> getUserRoleMappingList() {
-		return userRoleMappingList;
-	}
-
-	public void setUserRoleMappingList(List<UserRolesMapping> userRoleMappingList) {
-		this.userRoleMappingList = userRoleMappingList;
-	}
+//	public List<UserRolesMapping> getUserRoleMappingList() {
+//		return userRoleMappingList;
+//	}
+//
+//	public void setUserRoleMappingList(List<UserRolesMapping> userRoleMappingList) {
+//		this.userRoleMappingList = userRoleMappingList;
+//	}
 
 }
