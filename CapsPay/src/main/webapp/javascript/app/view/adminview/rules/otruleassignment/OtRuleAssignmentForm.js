@@ -21,7 +21,10 @@ Ext.define('CapsPay.view.adminview.rules.otruleassignment.OtRuleAssignmentForm',
 				bind : {
 				store : '{unionLocalComboList}'
 				},
-				name : 'unionId'
+				name : 'unionId',
+				listeners : {
+					select : 'onContractUnionSelect'
+				}
 			}, {
 				xtype : 'combo',
 				selectOnFocus : true,
@@ -34,7 +37,7 @@ Ext.define('CapsPay.view.adminview.rules.otruleassignment.OtRuleAssignmentForm',
 				bind : {
 				 store : '{scheduleComboList}'
 				},
-				name : 'idschedule'
+				name : 'scheduleId'
 			}, {
 				xtype : 'combo',
 				selectOnFocus : true,
@@ -47,7 +50,7 @@ Ext.define('CapsPay.view.adminview.rules.otruleassignment.OtRuleAssignmentForm',
 				bind : {
 				 store : '{occupationCodeComboList}'
 				},
-				name : 'idscheduleoccupation'
+				name : 'scheduleOccupationId'
 			}, {
 				xtype : 'combo',
 				selectOnFocus : true,
@@ -194,7 +197,7 @@ Ext.define('CapsPay.view.adminview.rules.otruleassignment.OtRuleAssignmentForm',
 					// },
 					//width : '30%',
 					width : 150,
-					name : 'dayType'
+					name : ''
 				} ]
 			}, {
 				xtype : 'combo',
@@ -240,7 +243,7 @@ Ext.define('CapsPay.view.adminview.rules.otruleassignment.OtRuleAssignmentForm',
 				listConfig : {
 					minWidth : 400
 				},
-				name : 'otRuleName'
+				name : 'otRuleId'
 			}, {
 				xtype : 'container',
 				layout : 'hbox',

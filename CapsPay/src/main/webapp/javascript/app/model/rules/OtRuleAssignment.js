@@ -1,29 +1,46 @@
 Ext.define('CapsPay.model.rules.OtRuleAssignment', {
 	extend : 'Ext.data.Model',
+	idProperty : 'otRuleAssignmentId',
 	fields : [
 			/* OTRuleAssignment model for grid store */
 			{
-				name : 'id',
+				name : 'otRuleAssignmentId',
 				type : 'int'
 			},
 			{
-				name : 'idcontract',
+				name : 'otRuleId',
 				type : 'int'
 			},
 			{
-				name : 'idunioncontract',
+				name : 'otRuleName',
+				type : 'string'
+			},
+			{
+				name : 'contractId',
 				type : 'int'
 			},
 			{
-				name : 'idschedule',
+				name : 'contractUnionId',
 				type : 'int'
 			},
 			{
-				name : 'idscheduleoccupation',
+				name : 'scheduleId',
 				type : 'int'
 			},
 			{
-				name : 'idUnionjurisdiction',
+				name : 'scheduleName',
+				type : 'string'
+			},
+			{
+				name : 'scheduleOccupationId',
+				type : 'int'
+			},
+			{
+				name : 'occupationCode',
+				type : 'string'
+			},
+			{
+				name : 'unionId',
 				type : 'int'
 			},
 			{
@@ -78,10 +95,7 @@ Ext.define('CapsPay.model.rules.OtRuleAssignment', {
 				name : 'workStatusDesc',
 				type : 'string'
 			},
-			{
-				name : 'idhgRule',
-				type : 'int'
-			},
+			
 			{
 				name : 'deleted',
 				type : 'int'
