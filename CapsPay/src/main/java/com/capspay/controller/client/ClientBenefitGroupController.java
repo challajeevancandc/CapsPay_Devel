@@ -32,7 +32,7 @@ public class ClientBenefitGroupController {
 	private ClientBenefitGroupService clientBenefitGroupService;
 	
 	/**
-	 * get all Client Benefit Group list of clien section(admin)
+	 * get all Client Benefit Group list of client section(admin)
 	 * 
 	 * @return
 	 */
@@ -41,9 +41,9 @@ public class ClientBenefitGroupController {
 	public @ResponseBody
 	List<ClientBenefitGroupDto> getClientBenefitGroupList(@RequestParam Long clientId) {
 		logger.info("ClientBenefitGroupController -> getClientBenefitGroupList");
-		
 		List<ClientBenefitGroupDto> clientBenefitGroupDto = new ArrayList<ClientBenefitGroupDto>();
 		try {
+
 			clientBenefitGroupDto = clientBenefitGroupService.getClientBenefitGroupList(clientId);
 
 		} catch (Exception e) {

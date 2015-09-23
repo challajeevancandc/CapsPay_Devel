@@ -13,6 +13,7 @@ import org.springframework.stereotype.Repository;
 
 import com.capspay.dao.client.ClientBenefitGroupDao;
 import com.capspay.model.client.ClientBenefitGroup;
+import com.capspay.model.setup.BenefitGroup;
 
 @Repository
 public class ClientBenefitGroupDaoImpl implements ClientBenefitGroupDao{
@@ -23,7 +24,7 @@ public class ClientBenefitGroupDaoImpl implements ClientBenefitGroupDao{
 	private EntityManager entityManager;
 	
 	/**
-	 * Get Clients list for combo
+	 * Get Clients benefit group list 
 	 */
 	@SuppressWarnings("unchecked")
 	@Override
@@ -31,8 +32,7 @@ public class ClientBenefitGroupDaoImpl implements ClientBenefitGroupDao{
 		logger.info("ClientBenefitGroupDaoIpml -> getClientsComboList");
 		List<ClientBenefitGroup> clientBenefitGroupList = new ArrayList<ClientBenefitGroup>();
 		try {
-			Query resultQuery = entityManager.createNamedQuery(ClientBenefitGroup.GET_CLIENT_PROD_JOB_NUM_LIST);
-			//resultQuery.setMaxResults(offset);
+			Query resultQuery = entityManager.createNamedQuery(ClientBenefitGroup.GET_CLIENT_BENEFIT_GROUP_LIST);
 			resultQuery.setParameter("clientId", clientId);
 			clientBenefitGroupList =  resultQuery.getResultList();
 		} catch (Exception e) {
@@ -41,6 +41,10 @@ public class ClientBenefitGroupDaoImpl implements ClientBenefitGroupDao{
 		return clientBenefitGroupList;
 		
 	}
+	
+	/**
+	 * Save or update client benefit group
+	 */
 	
 	@Override
 	public ClientBenefitGroup saveOrUpdateClientBenefitGroup(ClientBenefitGroup clientBenefitGroup){
@@ -51,6 +55,22 @@ public class ClientBenefitGroupDaoImpl implements ClientBenefitGroupDao{
 			e.printStackTrace();
 		}
 		return clientBenefitGroup;
+	}
+	
+	/**
+	 * Get benefit group information based upon benefitGroupId
+	 */
+	
+	@Override
+	public BenefitGroup getBenefitGroupById(final Long getBenefitGroupById){
+		logger.info("ClientBenefitGroupDaoImpl -> getBenefitGroupById");
+		BenefitGroup benefitGroup = new BenefitGroup();
+		try {
+			 benefitGroup = (BenefitGroup)entityManager.find(BenefitGroup.class, getBenefitGroupById);
+		} catch (Exception e) {
+			e.printStackTrace();
+		}
+		return benefitGroup;
 	}
 
 	public void setEntityManager(EntityManager entityManager) {
