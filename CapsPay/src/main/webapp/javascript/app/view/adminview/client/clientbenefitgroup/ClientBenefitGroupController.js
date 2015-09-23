@@ -20,12 +20,6 @@ Ext.define('CapsPay.view.adminview.client.clientbenefitgroup.ClientBenefitGroupC
 				Helper.getStoreRecordsBasedUponId(clientBenefitGroupListStore, clientCmb);
 			},
             
-			getClientProdJobNummberListByClientId : function() {
-				var clientCmb = Ext.ComponentQuery.query('#headerClientComboItemId')[0];
-				var clientBenefitGroupListStore = this.getStore('clientBenefitGroupList');
-				// load cost group combo based on eor selection header combo
-				Helper.getStoreRecordsBasedUponId(clientBenefitGroupListStore, clientCmb);
-			},
 			// Saving/Updating the form
 			onSaveBtnClick : function(btn) {
 				this.currentForm = this.lookupReference('clientBenefitGroupForm');
