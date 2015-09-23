@@ -1,6 +1,7 @@
 package com.capspay.service.system.impl;
 
 import java.util.ArrayList;
+import java.util.Date;
 import java.util.List;
 
 import org.slf4j.Logger;
@@ -12,6 +13,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import com.capspay.dao.system.SystemPrinterDao;
 import com.capspay.dto.system.SystemPrinterDto;
+import com.capspay.model.setup.Office;
 import com.capspay.model.system.SystemPrinter;
 import com.capspay.service.system.SystemPrinterService;
 
@@ -23,25 +25,52 @@ public class SystemPrinterServiceImpl implements SystemPrinterService {
 	
 	@Autowired
 	SystemPrinterDao systemPrinterDao;
+	
+	/**
+	 * get all SystemPrinter values from database and assign it to list of
+	 * SystemPrinter dtos.
+	 */
 
 	@Override
 	public List<SystemPrinterDto> getAllSystemPrintersList() {
-		logger.info("SystemPrinterServiceImpl -> getAllSystemPrintersList");
+
 		List<SystemPrinter> systemPrinterList = systemPrinterDao.getAllSystemPrintersList();
+		logger.info("SystemPrinterServiceImpl -> getAllSystemPrintersList");
 		List<SystemPrinterDto> systemPrinterDtoList = new ArrayList<SystemPrinterDto>();
-		for(SystemPrinter systemPrinter: systemPrinterList)
-		{
+		for (SystemPrinter systemPrinter : systemPrinterList) {
 			SystemPrinterDto systemPrinterDto = new SystemPrinterDto();
 			BeanUtils.copyProperties(systemPrinter, systemPrinterDto);
+			
+			Office office = systemPrinter.getOfficeObj();
+			systemPrinterDto.setOfficeId(office.getOfficeId());
+			systemPrinterDto.setOfficeName(office.getOfficeName());
 			systemPrinterDtoList.add(systemPrinterDto);
 		}
 		return systemPrinterDtoList;
 	}
+	
+	/**
+	 * adding/updating/deleting  SystemPrinter values to database.
+	 */
 
 	@Override
 	public SystemPrinterDto saveOrUpateSystemPrinters(SystemPrinterDto systemPrinterDto) {
-		logger.info("SystemPrinterServiceImpl -> getAllSystemPrintersList");
-		return null;
+		logger.info("SystemPrinterServiceImpl -> getAllSystemPrintersList");		
+
+		SystemPrinter systemPrinter = new SystemPrinter();
+		BeanUtils.copyProperties(systemPrinterDto, systemPrinter);
+		
+		if(systemPrinter.getPrinterId() == null || systemPrinter.getPrinterId() <= 0) {
+			systemPrinter.setPrinterId(null);
+			systemPrinter.setUpdateCount(0);
+			systemPrinter.setCreateDatetime(new Date());
+		}else{
+			systemPrinter.setUpdateCount(systemPrinterDto.getUpdateCount()+1);
+		}
+		systemPrinter.setUpdateDatetime(new Date());
+		systemPrinter = this.systemPrinterDao.saveOrUpateSystemPrinters(systemPrinter);
+		BeanUtils.copyProperties(systemPrinter, systemPrinterDto);
+		return systemPrinterDto;
 	}
 
 }

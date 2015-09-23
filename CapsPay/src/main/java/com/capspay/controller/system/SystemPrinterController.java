@@ -57,9 +57,11 @@ public class SystemPrinterController {
 	SystemPrinterDto saveOrUpateSystemPrinters(@RequestBody SystemPrinterDto systemPrinterDto) {
 		try {
 			logger.info("SystemPrinterController -> saveOrUpdateSystemPrinter");
+			systemPrinterDto = this.systemPrinterService.saveOrUpateSystemPrinters(systemPrinterDto);
+			return systemPrinterDto;
 		} catch (Exception e) {
 			e.printStackTrace();
 		}
-		return null;
+		return systemPrinterDto;
 	}
 }
