@@ -70,6 +70,11 @@ public class SystemPrinterServiceImpl implements SystemPrinterService {
 		systemPrinter.setUpdateDatetime(new Date());
 		systemPrinter = this.systemPrinterDao.saveOrUpateSystemPrinters(systemPrinter);
 		BeanUtils.copyProperties(systemPrinter, systemPrinterDto);
+		if(systemPrinterDto.getDeleted() != 1){
+			Office office = this.systemPrinterDao.getOfficeById(systemPrinter.getOfficeId());
+			systemPrinterDto.setOfficeId(office.getOfficeId());
+			systemPrinterDto.setOfficeName(office.getOfficeName());
+		}
 		return systemPrinterDto;
 	}
 
