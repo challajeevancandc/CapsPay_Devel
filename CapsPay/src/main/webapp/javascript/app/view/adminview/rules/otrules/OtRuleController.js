@@ -35,6 +35,7 @@ Ext.define('CapsPay.view.adminview.rules.otrules.OtRuleController', {
 					debugger;
 					
 					//write code here to populate the header detail 
+					//this.formFieldValues = records;
 					//me.otRuleHeaderId = null;
 					//me.otRuleDetailId = null;
 					//me.currentForm.loadRecord(records);
@@ -45,20 +46,15 @@ Ext.define('CapsPay.view.adminview.rules.otrules.OtRuleController', {
 	},
 	//saving/updating the form
 	onSaveBtnClick : function(btn) {
-		var me = this;
+		var me = this;	
 		this.currentForm = this.lookupReference('otRulesForm');
 		this.currentGrid = this.lookupReference('otRulesGrid');
-		
 		var otRuleDetail = this.lookupReference('otRuleDetail').getValues();
 		otRuleDetail.isActive = this.lookupReference('isActive').getValue() ? 1 : 0;
 		otRuleDetail.isStandardRule = this.lookupReference('isStandardRule').getValue() ? 1 : 0;
 		var otRuleHeader = this.lookupReference('otRuleHeaderForm').getValues();
 		var otMultiplierDetail = this.lookupReference('otMultiplierForm').getValues();
-		//updating otRuleId and otruleheaderid in case of update
-		if(me.otRuleHeaderId != null){
-			otRuleHeader.otRuleHeaderId = me.otRuleHeaderId;
-			otRuleHeader.otRuleId = otRuleDetail.otRuleId;
-		}
+		
 		
 		//get Day1-5 ot rule header detail
 		var day1to5_OtHeaderDetail = this.lookupReference('dayCode5Form').getValues();
@@ -83,6 +79,11 @@ Ext.define('CapsPay.view.adminview.rules.otrules.OtRuleController', {
 		}
 		else{
 			otRuleHeader.otRuleLongDayId = null;
+		}
+		//updating otRuleId and otruleheaderid in case of update
+		if(me.otRuleHeaderId != null){
+			otRuleHeader.otRuleHeaderId = me.otRuleHeaderId;
+			otRuleHeader.otRuleId = otRuleDetail.otRuleId;
 		}
 		//updating otruledetailid and otruleheaderid in case of update
 		if(me.otRuleDetailId != null){
@@ -112,6 +113,30 @@ Ext.define('CapsPay.view.adminview.rules.otrules.OtRuleController', {
 			
 	},
 	
+	
+	/* function to provide the duplicate functionality */
+	onDuplicateBtnClick : function(btn) {
+		var me = this;
+		me.otRuleDetailId = null;
+		me.otRuleHeaderId = null;
+		//get the form values
+		var copyRuleName = this.lookupReference('ruleNameField').getValue()+ " - Copy";
+		this.formFieldValues.ruleName = copyRuleName;
+		this.formFieldValues.otRuleId = null;
+		this.formFieldValues.otRuleHeaderDto.otRuleHeaderId = null;
+		this.formFieldValues.otRuleHeaderDto.otRuleId = null;
+		var otRuleDetailDtoList = this.formFieldValues.otRuleHeaderDto.otRuleDetailDtoList;
+		if(me.otRuleDetailId != null){
+			for(var i = 0 ; i < otRuleDetailDtoList.length ; i++){
+				otRuleDetailDtoList[0].otRuleDetailId = me.otRuleDetailId;
+				otRuleDetailDtoList[0].otRuleHeaderId = me.otRuleHeaderId;
+			} 
+		}
+		// code to copy record
+		this.showConfirmation('Confirm that you want to copy this row to "'+ copyRuleName + '"?', 'Confirm?',Helper.COPY_OPERATION,
+				this.lookupReference('otRulesGrid'),this.lookupReference('otRulesForm').getForm(), me.formFieldValues);
+	},
+	
 	save : function(){
 		var me = this;
 		if(me.currentForm.isValid() && me.isValidContent()){
@@ -122,6 +147,13 @@ Ext.define('CapsPay.view.adminview.rules.otrules.OtRuleController', {
 				me.saveFormDetails(me.currentGrid, me.currentForm, me.formFieldValues, false);
 			}
 		}
+	},
+	
+	onClearBtnClick : function(){
+		this.formFieldValues = '';
+		this.otRuleHeaderId = null;
+		this.otRuleDetailId = null;
+		this.lookupReference('otRulesForm').reset();
 	},
 	
 		
