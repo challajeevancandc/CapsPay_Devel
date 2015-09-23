@@ -64,7 +64,7 @@ Ext.define('CapsPay.view.mainview.client.clientgrosscostcodes.ClientGrossCostCod
 				selectOnFocus : true,
 				fieldLabel : 'Day Number',
 				bind : {
-					store : '{dayNumberList}'
+					store : '{dayNumberComboList}'
 				},
 				
 				maxWidth : 250,

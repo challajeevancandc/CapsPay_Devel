@@ -34,7 +34,7 @@ Ext.define('CapsPay.view.mainview.client.clientgrosscostcodes.ClientGrossCostCod
 								}
 							}
 						},
-						dayNumberList : {
+						dayNumberComboList : {
 							model : 'CapsPay.model.system.HireLocation',
 							autoLoad : false,
 							proxy : {

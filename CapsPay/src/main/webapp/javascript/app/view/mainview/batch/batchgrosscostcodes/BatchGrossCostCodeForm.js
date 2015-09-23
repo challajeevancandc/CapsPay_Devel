@@ -64,7 +64,7 @@ Ext.define('CapsPay.view.mainview.batch.batchgrosscostcodes.BatchGrossCostCodeFo
 				selectOnFocus : true,
 				fieldLabel : 'Day Number',
 				bind : {
-					store : '{dayNumberList}'
+					store : '{dayNumberComboList}'
 				},
 				listConfig : {
 					minWidth : 300

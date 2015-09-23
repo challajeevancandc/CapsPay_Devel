@@ -216,7 +216,7 @@ Ext.define('CapsPay.view.adminview.rules.restviolationruleassignment.RestViolati
 //									minWidth : 300
 //								},
 								bind : {
-									store : '{dayNumberList}'
+									store : '{dayNumberComboList}'
 							    },
 								name : 'dayNumber'
 							}, {

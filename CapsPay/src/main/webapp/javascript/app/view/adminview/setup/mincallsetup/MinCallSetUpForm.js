@@ -167,7 +167,7 @@ Ext.define('CapsPay.view.adminview.setup.mincallsetup.MinCallSetUpForm', {
 		selectOnFocus : true,
 		fieldLabel : 'Day Number',
 		bind : {
-			store : '{dayNumberList}'
+			store : '{dayNumberComboList}'
 	    },
 	    valueField : 'dayNumber',
 	    displayField : 'description',
