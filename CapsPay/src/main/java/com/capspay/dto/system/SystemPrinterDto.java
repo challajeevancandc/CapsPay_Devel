@@ -5,9 +5,6 @@ import java.util.Date;
 
 public class SystemPrinterDto implements Serializable {
 
-	/**
-	 * 
-	 */
 	private static final long serialVersionUID = -609283948790566494L;
 	
 	private Long printerId;
@@ -17,9 +14,10 @@ public class SystemPrinterDto implements Serializable {
 	private int checkPrinter;
 	private int deleted = 0;
 	private Date createDatetime;
-	private int updateCount;
+	private int updateCount = 0;
 	private Long updateUser;
 	private Date updateDatetime;
+	private String officeName;
 	
 	public Long getPrinterId() {
 		return printerId;
@@ -81,7 +79,11 @@ public class SystemPrinterDto implements Serializable {
 	public void setUpdateDatetime(Date updateDatetime) {
 		this.updateDatetime = updateDatetime;
 	}
-	
-	
+	public String getOfficeName() {
+		return officeName;
+	}
+	public void setOfficeName(String officeName) {
+		this.officeName = officeName;
+	}
 
 }

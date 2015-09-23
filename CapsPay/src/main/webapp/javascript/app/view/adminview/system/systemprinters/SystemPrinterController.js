@@ -15,7 +15,7 @@ Ext.define('CapsPay.view.adminview.system.systemprinters.SystemPrinterController
 					setDefaultOffice : function(store, records, success) {
 						// setting the Office COMBO default value
 						var me = this;
-						me.lookupReference('officeListCombo').setValue(store.first().data.id);
+						me.lookupReference('officeListCombo').setValue(store.first().data.officeId);
 
 					}
 				});

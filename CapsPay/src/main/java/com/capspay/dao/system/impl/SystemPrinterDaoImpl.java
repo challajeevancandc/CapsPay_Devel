@@ -21,6 +21,11 @@ public class SystemPrinterDaoImpl implements SystemPrinterDao {
 	
 	@PersistenceContext
 	private EntityManager entityManager;
+	
+	/**
+	 * get all SystemPrinter values from database and assign it to list of
+	 * SystemPrinter dtos.
+	 */
 
 	@SuppressWarnings("unchecked")
 	@Override
@@ -34,14 +39,22 @@ public class SystemPrinterDaoImpl implements SystemPrinterDao {
 		} catch (Exception e) {
 			e.printStackTrace();
 		}
-		
 		return systemPrinter;
 	}
+	
+	/**
+	 * adding/updating/deleting  SystemPrinter values to database.
+	 */
 
 	@Override
 	public SystemPrinter saveOrUpateSystemPrinters(SystemPrinter systemPrinter) {
 		logger.info("SystemPrinterDaoImpl -> saveOrUpateSystemPrinters");
-		return null;
+		try {
+			systemPrinter = entityManager.merge(systemPrinter);
+		} catch (Exception e) {
+			e.printStackTrace();
+		}
+		return systemPrinter;
 	}
 
 	public void setEntityManager(EntityManager entityManager) {

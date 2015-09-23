@@ -39,10 +39,7 @@ Ext.define('CapsPay.model.system.SystemPrinter', {
 			},
 			{
 				name : 'createDatetime',
-				type : 'date',
-				convert : function(v, record) {
-					return Ext.util.Format.date(new Date(record.data.createDatetime), Helper.getDefaultDateTimeFormat());
-				}
+				type : 'date'
 			},
 			{
 				name : 'updateCount',
