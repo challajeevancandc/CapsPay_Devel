@@ -12,6 +12,9 @@ import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.capspay.dto.combo.MPRulesComboDto;
+import com.capspay.dto.combo.RulesEffectiveDateComboDto;
+import com.capspay.dto.rules.MPRuleDetailDto;
+import com.capspay.dto.rules.MPRulesDto;
 import com.capspay.service.rules.MPRulesService;
 
 /**
@@ -47,17 +50,29 @@ public class MPRulesController {
 	 * 
 	 * @return
 	 */
-
 	@RequestMapping(value = "/mpRulesController/getMPRulesList", method = RequestMethod.GET)
 	public @ResponseBody
-	List<Object> getMPRulesList() {
-		try {
-			logger.info("MPRulesController -> getMPRulesList");
-
-		} catch (Exception e) {
-			e.printStackTrace();
-		}
-		return null;
+	List<MPRulesDto> getMPRulesList() {
+		logger.info("MPRulesController -> getMPRulesList");
+		List<MPRulesDto> mpRulesDtos = this.mpRulesService.getMPRulesList();
+		return mpRulesDtos;
+	}
+	
+	@RequestMapping(value = "/mpRulesController/getMPRulesEfectiveDateList", method = RequestMethod.GET)
+	public @ResponseBody
+	List<RulesEffectiveDateComboDto> getMPRulesEffectiveDateList(final Long mpRuleId) {
+		logger.info("MPRulesController -> getOtRuleEfectiveDateList");
+		// mpRulesId = 228l;
+		List<RulesEffectiveDateComboDto> mpRulesDtos = this.mpRulesService.getMPRulesEffectiveDateList(mpRuleId);
+		return mpRulesDtos;
+	}
+	
+	@RequestMapping(value = "/mpRulesController/getMPRuleDetailList", method = RequestMethod.GET)
+	public @ResponseBody
+	MPRuleDetailDto getMPRuleDetail(final Long mpRuleId) {
+		logger.info("MPRulesController -> getOtRuleHeaderDetails");
+		MPRuleDetailDto mpRuleDetailDto = new MPRuleDetailDto();
+		return mpRuleDetailDto;
 	}
 	
 	/**
@@ -66,15 +81,16 @@ public class MPRulesController {
 	 */
 	@RequestMapping(value = "/mpRulesController/saveOrUpdateMPRules", method = RequestMethod.POST, headers = "Accept=application/json")
 	public @ResponseBody
-	Object saveOrUpdateMPRules(@RequestBody Object object) {
-		try {
-			logger.info("MPRulesController -> saveOrUpdateMPRules");
+	MPRulesDto saveOrUpdateMPRules(@RequestBody MPRulesDto mpRulesDto) {
+		logger.info("MPRulesController -> saveOrUpdateMPRules");
+		 try {
+			 mpRulesDto = new MPRulesDto();
 		} catch (Exception e) {
 			e.printStackTrace();
 		}
-		return null;
+		return mpRulesDto;
 	}
-
+	
 	public void setMpRulesService(MPRulesService mpRulesService) {
 		this.mpRulesService = mpRulesService;
 	}
