@@ -41,7 +41,7 @@ public class ClientBenefitGroupServiceImpl implements ClientBenefitGroupService{
 			BeanUtils.copyProperties(clientBenefitGroup, clientBenefitGroupDto);
 			
 			BenefitGroup benefitGroup = clientBenefitGroup.getBenefitGroupObj();
-			
+			clientBenefitGroupDto.setBenefitGroup(benefitGroup.getBenefitGroup());
 			clientBenefitGroupDto.setDescription(benefitGroup.getDescription());
 			result.add(clientBenefitGroupDto);
 		}
