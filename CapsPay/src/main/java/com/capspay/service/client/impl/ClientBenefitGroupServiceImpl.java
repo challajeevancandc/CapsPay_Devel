@@ -28,15 +28,15 @@ public class ClientBenefitGroupServiceImpl implements ClientBenefitGroupService{
 	ClientBenefitGroupDao clientBenefitGroupDao;
 
 	/**
-	 * get all ClientBenefitGroup values from database and assign it to list of
+	 * Get all ClientBenefitGroup values from database and assign it to list of
 	 * ClientBenefitGroup dtos.
 	 */
 	@Override
 	public List<ClientBenefitGroupDto> getClientBenefitGroupList(final Long clientId) {
-		List<ClientBenefitGroup> ClientBenefitGroupList = clientBenefitGroupDao.getClientBenefitGroupList(clientId);
+		List<ClientBenefitGroup> clientBenefitGroupList = clientBenefitGroupDao.getClientBenefitGroupList(clientId);
 		logger.info("ClientBenefitGroupServiceImpl -> getClientBenefitGroupList");
 		List<ClientBenefitGroupDto> result = new ArrayList<ClientBenefitGroupDto>();
-		for (ClientBenefitGroup clientBenefitGroup : ClientBenefitGroupList) {
+		for (ClientBenefitGroup clientBenefitGroup : clientBenefitGroupList) {
 			ClientBenefitGroupDto clientBenefitGroupDto = new ClientBenefitGroupDto();
 			BeanUtils.copyProperties(clientBenefitGroup, clientBenefitGroupDto);
 			
@@ -55,22 +55,28 @@ public class ClientBenefitGroupServiceImpl implements ClientBenefitGroupService{
 	 */
 
 	@Override
-	public ClientBenefitGroupDto saveOrUpdateClientBenefitGroup(ClientBenefitGroupDto ClientBenefitGroupDto) {
-		ClientBenefitGroup ClientBenefitGroup = new ClientBenefitGroup();
-		BeanUtils.copyProperties(ClientBenefitGroupDto, ClientBenefitGroup);
-		if (ClientBenefitGroup.getClientBenefitGroupId() == null || ClientBenefitGroup.getClientBenefitGroupId() < 1) {
-			ClientBenefitGroup.setClientBenefitGroupId(null);
-			ClientBenefitGroup.setUpdateCount(0);
-			ClientBenefitGroup.setCreateDatetime(new Date());
+	public ClientBenefitGroupDto saveOrUpdateClientBenefitGroup(ClientBenefitGroupDto clientBenefitGroupDto) {
+		ClientBenefitGroup clientBenefitGroup = new ClientBenefitGroup();
+		BeanUtils.copyProperties(clientBenefitGroupDto, clientBenefitGroup);
+		if (clientBenefitGroup.getClientBenefitGroupId() == null || clientBenefitGroup.getClientBenefitGroupId() < 1) {
+			clientBenefitGroup.setClientBenefitGroupId(null);
+			clientBenefitGroup.setUpdateCount(0);
+			clientBenefitGroup.setCreateDatetime(new Date());
 		}
 		else{
-			ClientBenefitGroup.setUpdateCount(ClientBenefitGroupDto.getUpdateCount()+1);
+			clientBenefitGroup.setUpdateCount(clientBenefitGroupDto.getUpdateCount()+1);
 		}
-		ClientBenefitGroup.setUpdateDatetime(new Date());
-		ClientBenefitGroup = this.clientBenefitGroupDao.saveOrUpdateClientBenefitGroup(ClientBenefitGroup);
+		clientBenefitGroup.setUpdateDatetime(new Date());
+		clientBenefitGroup = this.clientBenefitGroupDao.saveOrUpdateClientBenefitGroup(clientBenefitGroup);
 		logger.info("ClientBenefitGroupServiceImpl -> saveOrUpdateClientBenefitGroup");
-		BeanUtils.copyProperties(ClientBenefitGroup, ClientBenefitGroupDto);
-		return ClientBenefitGroupDto;
+		BeanUtils.copyProperties(clientBenefitGroup, clientBenefitGroupDto);
+		//getting the benefit group based upon benefit group id
+		if(clientBenefitGroupDto.getDeleted() != 1){
+		BenefitGroup benefitGroup = this.clientBenefitGroupDao.getBenefitGroupById(clientBenefitGroup.getBenefitGroupId());
+		clientBenefitGroupDto.setBenefitGroup(benefitGroup.getBenefitGroup());
+		clientBenefitGroupDto.setDescription(benefitGroup.getDescription());
+		}
+		return clientBenefitGroupDto;
 	}
 
 	public void setClientBenefitGroupDao(ClientBenefitGroupDao clientBenefitGroupDao) {

@@ -34,11 +34,8 @@ import com.capspay.model.setup.BenefitGroup;
 @Table(name = "cl_client_benefit_grp")
 public class ClientBenefitGroup implements Serializable {
 
-	/**
-	 * 
-	 */
 	private static final long serialVersionUID = -7473025154729741409L;
-	public static String GET_CLIENT_PROD_JOB_NUM_LIST = "ClientBenefitGroup.getClientBenefitGroupList";
+	public static String GET_CLIENT_BENEFIT_GROUP_LIST = "ClientBenefitGroup.getClientBenefitGroupList";
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
 	@Column(name = "idclient_benefit_grp")
@@ -49,9 +46,6 @@ public class ClientBenefitGroup implements Serializable {
 
 	@Column(name = "idbenefit_group")
 	private Long benefitGroupId;
-
-//	@Column(name = "zz_benefit_grp")
-//	private String benefitGroup;
 
 	@Column(name = "benefit_grp_id")
 	private String benefitGrpId;
@@ -98,14 +92,6 @@ public class ClientBenefitGroup implements Serializable {
 	public void setBenefitGroupId(Long benefitGroupId) {
 		this.benefitGroupId = benefitGroupId;
 	}
-
-//	public String getBenefitGroup() {
-//		return benefitGroup;
-//	}
-//
-//	public void setBenefitGroup(String benefitGroup) {
-//		this.benefitGroup = benefitGroup;
-//	}
 
 	public String getBenefitGrpId() {
 		return benefitGrpId;
