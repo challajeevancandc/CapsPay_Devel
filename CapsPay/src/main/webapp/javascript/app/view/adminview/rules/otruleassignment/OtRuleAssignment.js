@@ -32,10 +32,11 @@ Ext.define('CapsPay.view.adminview.rules.otruleassignment.OtRuleAssignment', {
 			selectOnFocus : true,
 			fieldLabel : 'Contract Name',
 			cls : 'tbLblCls',
-			valueField : 'id',
+			valueField : 'contractId',
 			displayField : 'contractName',
+			queryMode : 'local',
 			emptyText : 'Select Contract...',
-			reference : 'gridOtRuleAssignmentContractCmb',
+			reference : 'contractNameCombo',
 			labelSeparator : '',
 			width : '50%',
 			maxWidth:450,
@@ -45,25 +46,25 @@ Ext.define('CapsPay.view.adminview.rules.otruleassignment.OtRuleAssignment', {
 			bind : {
 				store : '{contractList}'
 			}
-//			,
-//			listeners : {
-//				select : 'onContractSelect'
-//			}
+			,
+			listeners : {
+				select : 'onContractNameSelect'
+			}
 
 		} ],
 		columns : [ {
 			xtype : 'rownumberer',
 			width : 40
 		}, {
-			text : 'Idhg Rule Assignment',
+			text : 'OT Rule Assignment Id',
 			width : 150,
 			hidden : true,
-			dataIndex : 'id'
+			dataIndex : 'otRuleAssigmentId'
 		}, {
-			text : 'IdhgRule',
+			text : 'OT Rule Id',
 			width : 100,
 			hidden : true,
-			dataIndex : 'idhgRule'
+			dataIndex : 'otRuleId'
 		}, {
 			text : 'IdContract',
 			width : 100,

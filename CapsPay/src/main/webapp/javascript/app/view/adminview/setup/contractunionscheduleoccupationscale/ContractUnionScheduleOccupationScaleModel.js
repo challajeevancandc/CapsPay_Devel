@@ -58,7 +58,7 @@ Ext.define('CapsPay.view.adminview.setup.contractunionscheduleoccupationscale.Co
 				}
 			}
 		},
-//						prodList : {
+//						prodComboList : {
 //							fields: ['prodValue', 'prodDescription'],
 //						    data : [
 //						        {"prodValue":"On", "prodDescription":"On Prod"},

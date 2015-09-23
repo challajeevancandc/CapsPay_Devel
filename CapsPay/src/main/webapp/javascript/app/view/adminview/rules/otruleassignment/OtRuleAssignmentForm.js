@@ -1,5 +1,4 @@
-Ext.define(
-		'CapsPay.view.adminview.rules.otruleassignment.OtRuleAssignmentForm', {
+Ext.define('CapsPay.view.adminview.rules.otruleassignment.OtRuleAssignmentForm', {
 			extend : 'CapsPay.view.common.CustomForm',
 			requires : [ 'CapsPay.view.common.CustomForm' ],
 			xtype : 'rules-otruleassignmentform',
@@ -19,9 +18,9 @@ Ext.define(
 				fieldLabel : 'Union Local',
 				width : '40%',
 				maxWidth : 300,
-				// bind : {
-				// store : '{unionLocalList}'
-				// },
+				bind : {
+				store : '{unionLocalComboList}'
+				},
 				name : 'unionId'
 			}, {
 				xtype : 'combo',
@@ -32,9 +31,9 @@ Ext.define(
 				fieldLabel : 'Schedule',
 				width : '40%',
 				maxWidth : 300,
-				// bind : {
-				// store : '{scheduleList}'
-				// },
+				bind : {
+				 store : '{scheduleComboList}'
+				},
 				name : 'idschedule'
 			}, {
 				xtype : 'combo',
@@ -45,9 +44,9 @@ Ext.define(
 				fieldLabel : 'Occ Code',
 				anchor : '100%',
 				maxWidth : 300,
-				// bind : {
-				// store : '{occCodeList}'
-				// },
+				bind : {
+				 store : '{occupationCodeComboList}'
+				},
 				name : 'idscheduleoccupation'
 			}, {
 				xtype : 'combo',
@@ -60,11 +59,8 @@ Ext.define(
 				maxWidth : 300,
 				forceSelection : true,
 				bind : {
-					store : '{budgetList}'
+					store : '{budgetComboList}'
 				},
-				// listConfig : {
-				// minWidth : 200
-				// },
 				name : 'budget'
 			}, {
 				xtype : 'combo',
@@ -80,7 +76,7 @@ Ext.define(
 					minWidth : 250
 				},
 				bind : {
-					store : '{specialRuleList}'
+					store : '{specialRuleComboList}'
 				},
 				name : 'projectSpecialRule'
 			}, {
@@ -109,11 +105,8 @@ Ext.define(
 				queryMode : 'local',
 				forceSelection : true,
 				maxWidth : 300,
-				// listConfig : {
-				// minWidth : 250
-				// },
 				bind : {
-					store : '{projectCategoryList}'
+					store : '{projectCategoryComboList}'
 				},
 				name : 'projectCategory'
 			}, {
@@ -125,9 +118,9 @@ Ext.define(
 				fieldLabel : 'Work Zone',
 				anchor : '30%',
 				maxWidth : 300,
-				// bind : {
-				// store : '{workZoneList}'
-				// },
+			    bind : {
+			     store : '{workZoneComboList}'
+				},
 				name : 'workZone'
 			}, {
 				xtype : 'combo',
@@ -138,11 +131,8 @@ Ext.define(
 				displayField : 'prodValue',
 				queryMode : 'local',
 				maxWidth : 300,
-				// listConfig : {
-				// minWidth : 200
-				// },
 				bind : {
-					store : '{prodList}'
+					store : '{prodComboList}'
 				},
 				name : 'prod'
 			}, {
@@ -152,7 +142,7 @@ Ext.define(
 				anchor : '100%',
 				maxWidth : 300,
 				bind : {
-					store : '{holidayList}'
+					store : '{holidayComboList}'
 				},
 				listConfig : {
 					minWidth : 300
@@ -175,7 +165,6 @@ Ext.define(
 				name : 'numberOfDaysWorked'
 			}, {
 				xtype : 'fieldcontainer',
-				//fieldLabel : 'Day Type',
 				width : '100%',
 				layout : {
 					type : 'hbox'
@@ -188,9 +177,9 @@ Ext.define(
 					displayField : 'value',
 					valueField : 'id',
 					maxWidth : 300,
-					// bind : {
-					// store : '{dayTypeList}'
-					// },
+					bind : {
+						store : '{otRuleAssigment_dayTypeComboList}'
+					},
 					width : '30%',
 					name : 'dayType'
 				}, {
@@ -217,9 +206,6 @@ Ext.define(
 				anchor : '100%',
 				maxWidth : 300,
 				forceSelection : true,
-				// listConfig : {
-				// minWidth : 300
-				// },
 				bind : {
 					store : '{dayNumberComboList}'
 				},
@@ -234,9 +220,6 @@ Ext.define(
 				anchor : '100%',
 				maxWidth : 300,
 				forceSelection : true,
-				// listConfig : {
-				// minWidth : 200
-				// },
 				bind : {
 					store : '{dayOfWeekComboList}'
 				},
@@ -245,8 +228,8 @@ Ext.define(
 				xtype : 'combo',
 				selectOnFocus : true,
 				queryMode : 'local',
-				displayField : 'ruleName',
-				valueField : 'ruleId',
+				displayField : 'otRuleName',
+				valueField : 'otRuleId',
 				fieldLabel : 'Rule Name',
 				anchor : '100%',
 				maxWidth : 470,
@@ -257,7 +240,7 @@ Ext.define(
 				listConfig : {
 					minWidth : 400
 				},
-				name : 'ruleName'
+				name : 'otRuleName'
 			}, {
 				xtype : 'container',
 				layout : 'hbox',

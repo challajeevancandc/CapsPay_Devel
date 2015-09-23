@@ -152,7 +152,7 @@ Ext.define('CapsPay.view.main.MainModel', {
 		},
 		
 		// for holiday definition combo list
-		holidayList : {
+		holidayComboList : {
 			model : 'CapsPay.model.system.HolidayDefinition',
 			autoLoad : true,
 			proxy : {
@@ -165,7 +165,7 @@ Ext.define('CapsPay.view.main.MainModel', {
 			}
 		},
 		// for Prod List
-		prodList : {
+		prodComboList : {
 			fields : [ 'prodValue', 'prodDescription' ],
 			data : [ {
 				"prodValue" : "On",

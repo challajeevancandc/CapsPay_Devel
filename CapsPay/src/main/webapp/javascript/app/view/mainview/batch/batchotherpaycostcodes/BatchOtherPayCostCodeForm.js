@@ -136,7 +136,7 @@ Ext.define('CapsPay.view.mainview.batch.batchotherpaycostcodes.BatchOtherPayCost
 				selectOnFocus : true,
 				fieldLabel : 'Prod',
 				bind : {
-					store : '{prodList}'
+					store : '{prodComboList}'
 				},
 				listConfig : {
 					minWidth : 300

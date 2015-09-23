@@ -94,7 +94,7 @@ Ext.define('CapsPay.view.mainview.client.clientexpensecostcodes.ClientExpenseCos
 								}
 							}
 						},
-						prodList : {
+						prodComboList : {
 							model : 'CapsPay.model.system.HireLocation',
 							autoLoad : false,
 							proxy : {

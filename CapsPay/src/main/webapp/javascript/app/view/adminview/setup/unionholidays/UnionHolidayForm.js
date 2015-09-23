@@ -46,7 +46,7 @@ Ext.define('CapsPay.view.adminview.setup.unionholidays.UnionHolidayForm', {
 		allowBlank : false,
 		labelWidth : 100,
 		bind : {
-			store : '{holidayList}'
+			store : '{holidayComboList}'
 		},
 		listConfig : {
 			minWidth : 300

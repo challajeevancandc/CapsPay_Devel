@@ -147,7 +147,7 @@ Ext.define('CapsPay.view.adminview.setup.mincallsetup.MinCallSetUpForm', {
 //			minWidth : 200
 //		},
 		bind : {
-			store : '{prodList}'
+			store : '{prodComboList}'
 		},
 		name : 'prod'
 	}, {

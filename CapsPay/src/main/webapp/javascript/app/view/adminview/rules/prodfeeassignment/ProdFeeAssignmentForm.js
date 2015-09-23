@@ -170,7 +170,7 @@ Ext.define('CapsPay.view.adminview.rules.prodfeeassignment.ProdFeeAssignmentForm
 //					minWidth : 200
 //				},
 				bind : {
-					store : '{prodList}'
+					store : '{prodComboList}'
 				},
 				name : 'prod'
 			},
