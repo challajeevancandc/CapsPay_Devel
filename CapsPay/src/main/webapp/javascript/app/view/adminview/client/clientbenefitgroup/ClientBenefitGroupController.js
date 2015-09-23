@@ -28,7 +28,7 @@ Ext.define('CapsPay.view.adminview.client.clientbenefitgroup.ClientBenefitGroupC
 				var formFieldValues = this.currentForm.getValues();
 				formFieldValues.clientId = clientHeaderCmb.getValue();
 				if(this.currentForm.isValid()){
-					if (formFieldValues.lookupId != null && formFieldValues.lookupId != '') { // update the record
+					if (formFieldValues.clientBenefitGroupId != null && formFieldValues.clientBenefitGroupId != '') { // update the record
 						this.saveFormDetails(this.currentGrid, this.currentForm, formFieldValues, true);
 					} else { // new record saving
 						this.saveFormDetails(this.currentGrid, this.currentForm, formFieldValues, false);
