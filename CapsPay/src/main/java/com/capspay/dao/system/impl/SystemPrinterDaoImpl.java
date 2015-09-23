@@ -12,6 +12,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Repository;
 
 import com.capspay.dao.system.SystemPrinterDao;
+import com.capspay.model.setup.Office;
 import com.capspay.model.system.SystemPrinter;
 
 @Repository
@@ -57,6 +58,21 @@ public class SystemPrinterDaoImpl implements SystemPrinterDao {
 		return systemPrinter;
 	}
 
+	/**
+	 * Get office information based upon officeId
+	 */
+	
+	@Override
+	public Office getOfficeById(final Long officeId){
+		logger.info("SystemPrinterDaoImpl -> getOfficeById");
+		Office office = new Office();
+		try {
+			office = (Office)entityManager.find(Office.class, officeId);
+		} catch (Exception e) {
+			e.printStackTrace();
+		}
+		return office;
+	}
 	public void setEntityManager(EntityManager entityManager) {
 		this.entityManager = entityManager;
 	}

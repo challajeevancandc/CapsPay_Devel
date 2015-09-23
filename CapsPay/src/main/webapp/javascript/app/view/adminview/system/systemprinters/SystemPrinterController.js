@@ -17,5 +17,17 @@ Ext.define('CapsPay.view.adminview.system.systemprinters.SystemPrinterController
 						var me = this;
 						me.lookupReference('officeListCombo').setValue(store.first().data.officeId);
 
+					},
+					
+					/* function to provide the duplicate functionality */
+					onDuplicateBtnClick : function(btn) {
+						// getting value
+						// Getting the form Object
+						var printerForm = this.lookupReference('systemPrinterForm').getForm();
+						var formValues = printerForm.getValues();
+						// setting id field null to insert new record in table
+						formValues.printerId = null;
+						// code to copy record
+						this.addDuplicateRecord(this.lookupReference('systemPrinterGrid'), printerForm, formValues);
 					}
 				});
