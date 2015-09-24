@@ -84,8 +84,12 @@ public class ContractController {
 		logger.info("ContractController -> saveOrUpdateContract");
 		try {
 			contractDto = this.contractService.saveOrUpdateContract(contractDto);
-			if(contractDto.getUpdateCount() == -1){
-				contractDto.setMessage("Can not delete contract- it is assigned to some employee");
+			if (contractDto.getUpdateCount() == -1) {
+				contractDto.setMessage("The contract already exists in the contract list - can not add.");
+			} else if (contractDto.getUpdateCount() == -2) {
+				contractDto.setMessage("Can not delete contract- it is assigned to some employee.");
+			} else if (contractDto.getUpdateCount() == -3) {
+				contractDto.setMessage("Someone updated the record, Please refresh before doing anything.");
 			} else {
 				contractDto.setMessage("");
 			}

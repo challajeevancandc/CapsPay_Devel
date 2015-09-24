@@ -17,6 +17,7 @@ public class ContractUnionDto implements Serializable {
 	private int updateCount = 0;
 	private Date updateDatetime;
 	private long updateUser;
+	private String message;  
 	
 	public Long getContractUnionId() {
 		return contractUnionId;
@@ -77,6 +78,12 @@ public class ContractUnionDto implements Serializable {
 	}
 	public void setDescription(String description) {
 		this.description = description;
+	}
+	public String getMessage() {
+		return message;
+	}
+	public void setMessage(String message) {
+		this.message = message;
 	}
 	
 

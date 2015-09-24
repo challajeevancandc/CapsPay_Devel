@@ -51,7 +51,7 @@ public class UnionDaoImpl implements UnionDao {
 			if(union.getDeleted() == 1){
 				Long cnt = checkUnionIsInUseOrNot(union.getUnionLocalId());
 				if(cnt > 0){
-					union.setUpdateCount(-1);
+					union.setUpdateCount(-2);
 				}
 				else{
 					union = entityManager.merge(union);

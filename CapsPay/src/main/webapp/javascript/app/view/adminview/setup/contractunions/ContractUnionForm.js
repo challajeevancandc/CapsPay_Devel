@@ -65,6 +65,7 @@ Ext.define('CapsPay.view.adminview.setup.contractunions.ContractUnionForm', {
 					minWidth : 400
 				},
 				allowBlank : false,
+				reference : 'unionLocalCombo',
 				name : 'unionLocalId'
 			} ]
 		}, {
