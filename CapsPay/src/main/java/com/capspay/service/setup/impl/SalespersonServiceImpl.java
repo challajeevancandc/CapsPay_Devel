@@ -13,6 +13,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import com.capspay.dao.setup.SalespersonDao;
+import com.capspay.dto.combo.SalespersonComboDto;
 import com.capspay.dto.setup.SalespersonDto;
 import com.capspay.model.setup.Salesperson;
 import com.capspay.service.setup.SalespersonService;
@@ -69,9 +70,30 @@ public class SalespersonServiceImpl implements SalespersonService {
 		}
 		salesperson.setUpdateDatetime(new Date());
 		salesperson = this.salespersonDao.saveOrUpdateSalesperson(salesperson);
-		logger.info("LocationServiceImpl -> saveOrUpdateLocation");
+		logger.info("SalespersonServiceImpl -> saveOrUpdateSalesperson");
 		BeanUtils.copyProperties(salesperson, salespersonDto);
 		return salespersonDto;
+	}
+
+	/**
+	 * to get the all Salesperson combo
+	 * 
+	 * @author pdevi
+	 */
+
+	@Override
+	public List<SalespersonComboDto> getSalespersonComboList() {
+		List<Salesperson> salespersonList = salespersonDao.getSalespersonComboList();
+		logger.info("SalespersonServiceImpl -> getSalespersonComboList");
+		List<SalespersonComboDto> salespersonComboDtoList = new ArrayList<SalespersonComboDto>();
+		for (Salesperson salesperson : salespersonList) {
+			SalespersonComboDto salespersonComboDto = new SalespersonComboDto();
+			salespersonComboDto.setSalesPersonId(salesperson.getSalesPersonId());
+			salespersonComboDto.setName(salesperson.getName());
+			salespersonComboDto.setSalespersonCode(salesperson.getSalespersonCode());
+			salespersonComboDtoList.add(salespersonComboDto);
+		}
+		return salespersonComboDtoList;
 	}
 
 	public void setSalespersonDao(SalespersonDao salespersonDao) {

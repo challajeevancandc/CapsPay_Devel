@@ -77,6 +77,25 @@ public class SalespersonDaoImpl implements SalespersonDao {
 		
 	}
 
+	/**
+	 * to get the all Salesperson combo list
+	 * 
+	 * @author pdevi
+	 */
+
+	@Override
+	@SuppressWarnings("unchecked")
+	public List<Salesperson> getSalespersonComboList() {
+		logger.info("SalespersonDaoImpl -> getSalespersonComboList");
+		try {
+
+			return (List<Salesperson>) entityManager.createNamedQuery(Salesperson.GET_SALES_PERSON_COMBO_LIST).getResultList();
+
+		} catch (Exception e) {
+			e.printStackTrace();
+		}
+		return null;
+	}
 	public void setEntityManager(EntityManager entityManager) {
 		this.entityManager = entityManager;
 	}

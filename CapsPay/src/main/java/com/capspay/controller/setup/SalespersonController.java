@@ -12,6 +12,7 @@ import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.capspay.dto.combo.SalespersonComboDto;
 import com.capspay.dto.setup.SalespersonDto;
 import com.capspay.service.setup.SalespersonService;
 
@@ -63,6 +64,19 @@ public class SalespersonController {
 		return salespersonDto;
 	}
 
+	/**
+	 * this return all Salesperson Combo list
+	 * 
+	 * @author pdevi
+	 * @return
+	 */
+
+	@RequestMapping(value = "/salespersonController/getSalespersonComboList", method = RequestMethod.GET)
+	public @ResponseBody List<SalespersonComboDto> getSalespersonComboList() {
+		logger.info("SalespersonController -> getSalespersonComboList");
+		List<SalespersonComboDto> salespersonComboDtoList = this.salespersonService.getSalespersonComboList();
+		return salespersonComboDtoList;
+	}
 	public void setSalespersonService(SalespersonService salespersonService) {
 		this.salespersonService = salespersonService;
 	}
