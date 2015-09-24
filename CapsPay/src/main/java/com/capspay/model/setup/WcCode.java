@@ -23,7 +23,7 @@ import javax.persistence.Table;
 	@NamedQuery(name = "WcCode.getWcCodeList", 
 							query = "SELECT wc FROM WcCode wc WHERE wc.deleted = 0  ORDER BY wc.wcCodeId, wc.wcCode, wc.description  "),
 	@NamedQuery(name = "WcCode.getWcCodeComboList", 
-							query = "SELECT wc FROM WcCode wc WHERE wc.deleted = 0  ORDER BY wc.wcCodeId, wc.wcCode, wc.description  ") 							
+							query = "SELECT wc FROM WcCode wc WHERE wc.deleted = 0  ORDER BY wc.wcCode, wc.description  ") 							
 })
 
 
