@@ -13,6 +13,7 @@ import org.springframework.stereotype.Repository;
 
 import com.capspay.dao.setup.ContractHireLocationDao;
 import com.capspay.model.setup.ContractHireLocation;
+import com.capspay.model.system.HireLocation;
 
 @Repository
 public class ContractHireLocationDaoImpl implements ContractHireLocationDao {
@@ -21,31 +22,54 @@ public class ContractHireLocationDaoImpl implements ContractHireLocationDao {
 	@PersistenceContext
 	private EntityManager entityManager;
 
-	@Override
+	/**
+	 * Get Contract Hire Location list 
+	 */
 	@SuppressWarnings("unchecked")
-	public List<ContractHireLocation> getContractHireLocationsList(final Long contractId,final String filterByParam, final String orderByParam) {
+	@Override
+	public List<ContractHireLocation> getContractHireLocationsList(Long contractId) {
 		logger.info("ContractHireLocationDaoImpl -> getContractHireLocationsList");
 		List<ContractHireLocation> contractHireLocationList = new ArrayList<ContractHireLocation>();
-		Query query = entityManager.createNamedQuery(ContractHireLocation.GET_CONTRACT_HIRE_LOCATION_LIST);
-		query.setParameter("contractId", contractId);
-		contractHireLocationList =  (List<ContractHireLocation>) query.getResultList();
+		try {
+			Query resultQuery = entityManager.createNamedQuery(ContractHireLocation.GET_CONTRACT_HIRE_LOCATION_LIST);
+			resultQuery.setParameter("contractId", contractId);
+			contractHireLocationList =  resultQuery.getResultList();
+		} catch (Exception e) {
+			e.printStackTrace();
+		}
 		return contractHireLocationList;
-		/*
-		 * return (List<ContractHireLocation>) this.sessionFactory
-		 * .getCurrentSession().createCriteria(ContractHireLocation.class)
-		 * .add(Restrictions.ne(filterByParam, 1))
-		 * .addOrder(Order.asc(orderByParam)).list();
-		 */
+		
 	}
-
+	
 	/**
-	 * saving or update contract hire location data to database .
+	 * Save or update Contract Hire Location
 	 */
-
+	
 	@Override
-	public void saveOrUpdateContractHireLocation(
-			ContractHireLocation contractHireLocation) {
-
+	public ContractHireLocation saveOrUpdateContractHireLocation(ContractHireLocation contractHireLocation){
+		logger.info("ContractHireLocationDaoImpl -> saveOrUpdateContractHireLocation");
+		try {
+			contractHireLocation = entityManager.merge(contractHireLocation);
+		} catch (Exception e) {
+			e.printStackTrace();
+		}
+		return contractHireLocation;
+	}
+	
+	/**
+	 * Get Hire Location information based upon hireLocationId
+	 */
+	
+	@Override
+	public HireLocation getHireLocationById(final Long hireLocationId){
+		logger.info("ContractHireLocationDaoImpl -> getHireLocationById");
+		HireLocation hireLocation = new HireLocation();
+		try {
+			hireLocation = (HireLocation)entityManager.find(HireLocation.class, hireLocationId);
+		} catch (Exception e) {
+			e.printStackTrace();
+		}
+		return hireLocation;
 	}
 
 	public void setEntityManager(EntityManager entityManager) {

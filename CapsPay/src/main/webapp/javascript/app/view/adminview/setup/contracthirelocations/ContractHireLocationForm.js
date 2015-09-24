@@ -27,14 +27,14 @@ Ext.define('CapsPay.view.adminview.setup.contracthirelocations.ContractHireLocat
 			/* hiiden for field is used to save the form*/
 			{
 				xtype : 'customtextfield',
-				fieldLabel : 'ContractLocationId',
+				fieldLabel : 'ContractHireLocation Id',
 				hidden : true,
-				name : 'contractLocationId'
+				name : 'contractHireLocationId'
 			}, {
 				xtype : 'customtextfield',
-				fieldLabel : 'ContractId',
+				fieldLabel : 'UpdateCount',
 				hidden : true,
-				name : 'contractId'
+				name : 'updateCount'
 			},
 			/*eof of hidden field*/
 			{
@@ -47,19 +47,19 @@ Ext.define('CapsPay.view.adminview.setup.contracthirelocations.ContractHireLocat
 					store : '{hireLocationList}'
 				},
 				queryMode : 'local',
-				valueField : 'hireLocationCode',
+				forceSelection : true,
+				valueField : 'hireLocationId',
 				displayField : 'hireLocationName',
-				name : 'hireLocationName',
-				reference : 'hireLocationName',
+				name : 'unionJurisdictionId',
+				reference : 'cmbHireLocationName',
 				listeners : {
 					change : 'onHireLocationNameSelect'
 				}
 			}, {
 				xtype : 'customtextfield',
 				fieldLabel : 'Hire Loc Code',
-				allowBlank : false,
 				name : 'hireLocationCode',
-				reference : 'hireLocationCode'
+				reference : 'txtHireLocationCode'
 			}, {
 				xtype : 'container',
 				layout : 'hbox',

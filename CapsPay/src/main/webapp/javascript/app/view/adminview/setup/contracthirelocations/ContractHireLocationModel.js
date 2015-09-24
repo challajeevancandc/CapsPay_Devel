@@ -6,13 +6,13 @@
 Ext.define('CapsPay.view.adminview.setup.contracthirelocations.ContractHireLocationModel',
 {
 	extend : 'Ext.app.ViewModel',
-	requires : [ 'CapsPay.model.setup.Contracts',
-			'CapsPay.model.system.HireLocation' ],
+	requires : [ 'CapsPay.model.setup.ContractHireLocation',
+			'CapsPay.model.system.HireLocation', 'CapsPay.model.setup.Contracts' ],
 	alias : 'viewmodel.setup-contracthirelocations-viewmodel',
 	stores : {
 		/*Contract hire locations store declaration*/
 		setupContractHireLocationsList : {
-			model : 'CapsPay.model.setup.Contracts',
+			model : 'CapsPay.model.setup.ContractHireLocation',
 			autoLoad : false,
 			proxy : {
 				type : 'ajax',

@@ -8,15 +8,14 @@ public class ContractHireLocationDto implements Serializable {
 	private static final long serialVersionUID = -5089227871412995005L;
 
 	private Long contractHireLocationId;
-//	private String locationCode;
-//	private String locationName;
-	private Long unionJurisdictionId;
+	private String hireLocationCode;
+	private String hireLocationName;
+	private Long hireLocationId;
 	private Long contractId;
-	private Integer deleted;
-	private Integer updateCount;
+	private Integer deleted = 0;
+	private Integer updateCount = 0;
 	private Date updateDatetime;
 	private Long updateUser;
-
 
 	public Long getContractHireLocationId() {
 		return contractHireLocationId;
@@ -26,34 +25,28 @@ public class ContractHireLocationDto implements Serializable {
 		this.contractHireLocationId = contractHireLocationId;
 	}
 
-	/*public String getLocationCode() {
-		return locationCode;
+	public String getHireLocationCode() {
+		return hireLocationCode;
 	}
 
-	public void setLocationCode(String locationCode) {
-		this.locationCode = locationCode;
+	public void setHireLocationCode(String hireLocationCode) {
+		this.hireLocationCode = hireLocationCode;
 	}
 
-	public String getLocationName() {
-		return locationName;
+	public String getHireLocationName() {
+		return hireLocationName;
 	}
 
-	public void setLocationName(String locationName) {
-		this.locationName = locationName;
-	}*/
-
-	
-
-	public Integer getDeleted() {
-		return deleted;
+	public void setHireLocationName(String hireLocationName) {
+		this.hireLocationName = hireLocationName;
 	}
 
-	public Long getUnionJurisdictionId() {
-		return unionJurisdictionId;
+	public Long getHireLocationId() {
+		return hireLocationId;
 	}
 
-	public void setUnionJurisdictionId(Long unionJurisdictionId) {
-		this.unionJurisdictionId = unionJurisdictionId;
+	public void setHireLocationId(Long hireLocationId) {
+		this.hireLocationId = hireLocationId;
 	}
 
 	public Long getContractId() {
@@ -62,6 +55,10 @@ public class ContractHireLocationDto implements Serializable {
 
 	public void setContractId(Long contractId) {
 		this.contractId = contractId;
+	}
+
+	public Integer getDeleted() {
+		return deleted;
 	}
 
 	public void setDeleted(Integer deleted) {

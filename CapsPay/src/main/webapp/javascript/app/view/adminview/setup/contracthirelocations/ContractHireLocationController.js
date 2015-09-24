@@ -13,8 +13,10 @@ Ext.define('CapsPay.view.adminview.setup.contracthirelocations.ContractHireLocat
 	 * functionality on respective button click
 	 */
 	mixins : [ 'CapsPay.util.CommonToolbarFunction' ],
-	onHireLocationNameSelect : function(field, newValue,oldValue) {
-		this.lookupReference('hireLocationCode').setValue(field.getValue());
+	
+	onHireLocationNameSelect : function(field, newValue, oldValue) {
+		debugger;
+		this.lookupReference('txtHireLocationCode').setValue(field.getSelectedRecord().get('hireLocationCode'));
 	},
 	onContractSelect : function(cmb, rec, eOpts){
 		var store = this.getStore('setupContractHireLocationsList');
@@ -26,23 +28,31 @@ Ext.define('CapsPay.view.adminview.setup.contracthirelocations.ContractHireLocat
 			// enabling save button
 			saveBtn.setDisabled(false);
 		}
-	
 	},
-	// used this viewmodel initialization function to disable
-	// the save
-	// button when
-	// viewmodel is
-	// initializing
+	
+	// Saving/Updating the form
+	onSaveBtnClick : function(btn) {
+		debugger;
+		this.currentForm = this.lookupReference('contractHireLocationForm');
+		this.currentGrid = this.lookupReference('contractHireLocationGrid');
+		var contractCmb = this.lookupReference('contractNameCombo');
+		var formFieldValues = this.currentForm.getValues();
+		formFieldValues.contractId = contractCmb.getValue();
+		if(this.currentForm.isValid()){
+			if (formFieldValues.contractHireLocationId != null && formFieldValues.contractHireLocationId != '') { // update the record
+				this.saveFormDetails(this.currentGrid, this.currentForm, formFieldValues, true);
+			} else { // new record saving
+				this.saveFormDetails(this.currentGrid, this.currentForm, formFieldValues, false);
+			}
+		}
+	},
+	
+	// used this viewmodel initialization function to disable the save button when viewmodel is initializing
 	initViewModel : function(viewModel) {
 		var saveBtn = Ext.ComponentQuery.query('button[text="Save"]', this.getView())[0];
 		if (saveBtn != undefined){
 			saveBtn.setDisabled(true);
 		}
-	},
-	
-	onContractHireLocationSelect : function (){
-		
 	}
-	
 
 });
