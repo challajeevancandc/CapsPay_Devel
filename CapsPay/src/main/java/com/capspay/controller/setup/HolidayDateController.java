@@ -29,9 +29,9 @@ public class HolidayDateController {
 	
 	@RequestMapping(value = "/holidayDateController/getHolidayDateList", method = RequestMethod.GET)
 	@ResponseBody
-	public List<HolidayDateDto> getHolidayDateList(){
+	public List<HolidayDateDto> getHolidayDateList(final Integer year){
 		logger.info("HolidayDateController -> getHolidayDateList");
-		List<HolidayDateDto> holidayDateDto = holidayDateService.getHolidayDateList(); 
+		List<HolidayDateDto> holidayDateDto = holidayDateService.getHolidayDateList(year); 
 		return holidayDateDto;
 		
 	}

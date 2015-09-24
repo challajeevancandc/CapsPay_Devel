@@ -13,7 +13,7 @@ Ext.define('CapsPay.model.setup.HolidayDate', {
 				type : 'int'
 			},
 			{
-				name : 'holidayCode',
+				name : 'holidayOrder',
 				type : 'string'
 			},
 			{
@@ -22,14 +22,13 @@ Ext.define('CapsPay.model.setup.HolidayDate', {
 			},
 			{
 				name : 'holidayDate',
-				type : 'date'
+				type : 'date',
+				convert : function(v, record) {
+					return Ext.util.Format.date(new Date(record.data.holidayDate), Helper.getDefaultDateFormat());
+				}
 			},
 			{
 				name : 'holidayDefinitionId',
-				type : 'int'
-			},
-			{
-				name : 'year',
 				type : 'int'
 			},
 			{
