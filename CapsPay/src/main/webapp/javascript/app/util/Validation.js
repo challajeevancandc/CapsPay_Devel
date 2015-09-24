@@ -19,7 +19,14 @@ Ext.define('CapsPay.util.Validation', {
 				};
 			}(),
 			'txtlastName' : 'Last Name may only have characters A-Z , \"-\" , \" ` \" and \",\"',
-			
+			 
+			// number Only vtype validation function
+		    numberOnly : function(val, field) {
+		    	var regExp = /^\.?\d+$/;
+		        return regExp.test(val);
+		    },
+		    numberText : 'Numbers Only',
+		    
 			daterange: function(val, field) {
 	            var date = field.parseDate(val);
 

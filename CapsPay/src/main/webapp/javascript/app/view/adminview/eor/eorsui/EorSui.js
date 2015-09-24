@@ -38,26 +38,34 @@ Ext.define('CapsPay.view.adminview.eor.eorsui.EorSui', {
 			cls : 'tbLblCls',
 			valueField : 'year',
 			displayField : 'year',
-			emptyText : 'Select year...',
+			emptyText : 'Enter year...',
 			reference : 'eorSuiYearCombo',
 			queryMode : 'local',
 			labelSeparator : '',
-//			name:'year',
 			width : '60%',
 			labelWidth : 50,
-			maxWidth : 200,
+			maxWidth : 150,
 			editable : true,
+			minLength : 4,
 			maxLength : 4,
+			hideTrigger : true,
+			enableKeyEvents : true,
+			vtype : 'numberOnly',
+			vtypeText : 'Number only',
 			bind : {
-				store : '{yearList}'
+				store : '{yearComboList}'
 			},
 			listeners : {
-				select : 'onYearSelect'
+				select : 'onYearSelect',
+				specialkey : 'onYearEnter',
+				keyup : 'onKeyUp'
 			},
 			name : 'year'
 		} ],
 		columns : [ {
-			xtype : 'rownumberer'
+			xtype : 'rownumberer',
+			minWidth : 45,
+			resizable : true
 		}, {
 			text : 'Ideor Sui',
 			minWidth : 100,
@@ -70,7 +78,11 @@ Ext.define('CapsPay.view.adminview.eor.eorsui.EorSui', {
 		}, {
 			text : 'Rate',
 			minWidth : 150,
-			dataIndex : 'rate'
+			dataIndex : 'rate',
+			renderer : function(value){
+				if(value != null)
+				return parseFloat(value).toFixed(6);
+			}
 		}, {
 			text : 'Year',
 			minWidth : 100,

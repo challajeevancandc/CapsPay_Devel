@@ -21,7 +21,7 @@ Ext.define('CapsPay.view.adminview.eor.eorsui.EorSuiModel', {
 				}
 			}
 		},
-		yearList : {
+		yearComboList : {
 			type : 'array',
 			// model : 'CapsPay.model.eor.EorSui',
 			fields: [{
