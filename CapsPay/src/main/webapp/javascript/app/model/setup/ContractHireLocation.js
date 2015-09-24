@@ -13,15 +13,15 @@ Ext.define('CapsPay.model.setup.ContractHireLocation', {
 				type : 'int'
 			},
 			{
-				name : 'locationCode',
+				name : 'hireLocationCode',
 				type : 'string'
 			},
 			{
-				name : 'locationName',
+				name : 'hireLocationName',
 				type : 'string'
 			},
 			{
-				name : 'unionJurisdictionId',
+				name : 'hireLocationId',
 				type : 'int'
 			},
 			{
@@ -46,6 +46,6 @@ Ext.define('CapsPay.model.setup.ContractHireLocation', {
 				convert : function(v, record) {
 					return Ext.util.Format.date(new Date(record.data.updateDatetime), Helper.getDefaultDateTimeFormat());
 				}
-			}, ]
+			}]
 
 });

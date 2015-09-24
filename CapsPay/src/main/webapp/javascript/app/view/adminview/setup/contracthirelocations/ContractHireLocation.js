@@ -32,7 +32,7 @@ Ext.define('CapsPay.view.adminview.setup.contracthirelocations.ContractHireLocat
 		xtype : 'customgrid',
 		// this model name property is used to add column level filter based
 		// upon model data type
-//		modelName : 'CapsPay.model.setup.ContractHireLocation',
+		modelName : 'CapsPay.model.setup.ContractHireLocation',
 		reference : 'contractHireLocationGrid',
 		//titleText : 'Contract Hire Locations',
 		autoScroll : true,
@@ -64,6 +64,16 @@ Ext.define('CapsPay.view.adminview.setup.contracthirelocations.ContractHireLocat
 			xtype : 'rownumberer',
 			width : 40
 		}, {
+			text : 'ContractHireLocationId',
+			width : 100,
+			hidden : true,
+			dataIndex : 'contractHireLocationId'
+		},{
+			text : 'HireLocation Id',
+			width : 100,
+			hidden : true,
+			dataIndex : 'hireLocationId'
+		}, {
 			text : 'Loc Code',
 			width : 100,
 			flex : 1,
@@ -73,15 +83,10 @@ Ext.define('CapsPay.view.adminview.setup.contracthirelocations.ContractHireLocat
 			flex : 1,
 			dataIndex : 'hireLocationName'
 		}, {
-			text : 'UnionJurisdictionId',
-			width : 100,
-			hidden : true,
-			dataIndex : 'contractHireLocationId'
-		}, {
 			text : 'ContractId',
 			width : 100,
 			hidden : true,
-			dataIndex : 'idContract'
+			dataIndex : 'contractId'
 		}, {
 			text : 'Update Count',
 			width : 130,
@@ -91,14 +96,11 @@ Ext.define('CapsPay.view.adminview.setup.contracthirelocations.ContractHireLocat
 		bind : {
 			store : '{setupContractHireLocationsList}'
 		},
-		flex : 1,
-		listeners : {
-			selectionchange : 'onContractHireLocationSelect'
-		}
+		flex : 1
 	}, {
 		xtype : 'setup-contracthirelocationform',
 		region : 'south',
-		url : '',
+		url : 'contractHireLocationController/saveOrUpdateContractHireLocation',
 		flex : 1,
 		maxHeight : 140,
 		split : true,

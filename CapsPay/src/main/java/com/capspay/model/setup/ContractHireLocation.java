@@ -2,7 +2,6 @@ package com.capspay.model.setup;
 
 import java.io.Serializable;
 import java.util.Date;
-import java.util.List;
 
 import javax.persistence.Column;
 import javax.persistence.Entity;
@@ -13,13 +12,15 @@ import javax.persistence.Id;
 import javax.persistence.JoinColumn;
 import javax.persistence.NamedQueries;
 import javax.persistence.NamedQuery;
-import javax.persistence.OneToMany;
+import javax.persistence.OneToOne;
 import javax.persistence.Table;
+
+import com.capspay.model.system.HireLocation;
 
 /**
  * model for set up Contract Hire Location
  * 
- * @author apuppala
+ * @author svangara
  * 
  */
 @NamedQueries({
@@ -36,36 +37,30 @@ public class ContractHireLocation implements Serializable {
 
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
-	@Column(name = "IDCONTRACT_HIRE_LOCATION")
+	@Column(name = "idcontract_hire_location")
 	private Long contractHireLocationId;
 
-	/*@Column(name = "uj_CODE")
-	private String locationCode;
+	@Column(name = "idUnion_jurisdiction")
+	private Long hireLocationId;
 
-	@Column(name = "uj_NAME")
-	private String locationName;*/
-
-	@Column(name = "idunion_Jurisdiction")
-	private Long unionJurisdictionId;
-
-	@Column(name = "IDCONTRACT")
+	@Column(name = "idContract")
 	private Long contractId;
 
-	@Column(name = "DELETED")
+	@Column(name = "Deleted")
 	private Integer deleted = 0;
 
-	@Column(name = "UPDATE_COUNT")
+	@Column(name = "update_count")
 	private Integer updateCount = 0;
 
 	@Column(name = "update_datetime")
 	private Date updateDatetime = new Date();
 
-	@Column(name = "UPDATE_USER")
+	@Column(name = "update_user")
 	private Long updateUser;
 	
-	@OneToMany(orphanRemoval = true, fetch = FetchType.EAGER)
-	@JoinColumn(name="idunion_Jurisdiction")
-	List<UnionJurisdiction> unionJurisdictions;
+	@OneToOne(orphanRemoval = true, fetch = FetchType.EAGER)
+	@JoinColumn(name = "idUnion_jurisdiction", updatable = false, insertable = false)
+	HireLocation hireLocationObj;
 
 	public Long getContractHireLocationId() {
 		return contractHireLocationId;
@@ -75,12 +70,12 @@ public class ContractHireLocation implements Serializable {
 		this.contractHireLocationId = contractHireLocationId;
 	}
 
-	public Long getUnionJurisdictionId() {
-		return unionJurisdictionId;
+	public Long getHireLocationId() {
+		return hireLocationId;
 	}
 
-	public void setUnionJurisdictionId(Long unionJurisdictionId) {
-		this.unionJurisdictionId = unionJurisdictionId;
+	public void setHireLocationId(Long hireLocationId) {
+		this.hireLocationId = hireLocationId;
 	}
 
 	public Long getContractId() {
@@ -96,40 +91,15 @@ public class ContractHireLocation implements Serializable {
 	}
 
 	public void setDeleted(Integer deleted) {
-		if (deleted == null) {
-			this.deleted = 0;
-		} else {
-			this.deleted = deleted;
-		}
-
+		this.deleted = deleted;
 	}
-
-	/*public String getLocationCode() {
-		return locationCode;
-	}
-
-	public void setLocationCode(String locationCode) {
-		this.locationCode = locationCode;
-	}
-
-	public String getLocationName() {
-		return locationName;
-	}
-
-	public void setLocationName(String locationName) {
-		this.locationName = locationName;
-	}*/
 
 	public Integer getUpdateCount() {
 		return updateCount;
 	}
 
 	public void setUpdateCount(Integer updateCount) {
-		if (updateCount == null) {
-			this.updateCount = 0;
-		} else {
-			this.updateCount = updateCount + 1;
-		}
+		this.updateCount = updateCount;
 	}
 
 	public Date getUpdateDatetime() {
@@ -137,12 +107,7 @@ public class ContractHireLocation implements Serializable {
 	}
 
 	public void setUpdateDatetime(Date updateDatetime) {
-		if (updateDatetime == null) {
-			this.updateDatetime = new Date();
-		} else {
-			this.updateDatetime = updateDatetime;
-		}
-
+		this.updateDatetime = updateDatetime;
 	}
 
 	public Long getUpdateUser() {
@@ -153,12 +118,12 @@ public class ContractHireLocation implements Serializable {
 		this.updateUser = updateUser;
 	}
 
-	public List<UnionJurisdiction> getUnionJurisdictions() {
-		return unionJurisdictions;
+	public HireLocation getHireLocationObj() {
+		return hireLocationObj;
 	}
 
-	public void setUnionJurisdictions(List<UnionJurisdiction> unionJurisdictions) {
-		this.unionJurisdictions = unionJurisdictions;
+	public void setHireLocationObj(HireLocation hireLocationObj) {
+		this.hireLocationObj = hireLocationObj;
 	}
 
 }
