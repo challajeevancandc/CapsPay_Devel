@@ -79,6 +79,23 @@ public class UnionServiceImpl implements UnionService {
 	 */
 
 	@Override
+	public List<Object[]> getUnionComboList(String filterParam) {
+		logger.info("UnionServiceImpl -> getUnionComboList");
+		List<Object[]> unionList = unionDao.getUnionComboList(filterParam);
+		/*List<UnionComboDto> unionComboDtoList = new ArrayList<UnionComboDto>();
+		for (Union union : unionList) {
+			UnionComboDto unionComboDto = new UnionComboDto();
+			unionComboDto.setUnionLocalId(union.getUnionLocalId());
+			unionComboDto.setUnionId(union.getUnionId());
+			unionComboDto.setDescription(union.getDescription());
+			unionComboDto.setParentUnion(union.getParentUnion());
+			unionComboDtoList.add(unionComboDto);
+		}
+		return unionComboDtoList;*/
+		return unionList;
+	}
+	
+	/*@Override
 	public List<UnionComboDto> getUnionComboList(String filterParam) {
 		List<Union> unionList = unionDao.getUnionComboList(filterParam);
 		logger.info("UnionServiceImpl -> getUnionComboList");
@@ -92,7 +109,7 @@ public class UnionServiceImpl implements UnionService {
 			unionComboDtoList.add(unionComboDto);
 		}
 		return unionComboDtoList;
-	}
+	}*/
 
 	public void setUnionDao(UnionDao unionDao) {
 		this.unionDao = unionDao;

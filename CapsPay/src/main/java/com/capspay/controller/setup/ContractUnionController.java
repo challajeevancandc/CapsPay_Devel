@@ -37,7 +37,7 @@ public class ContractUnionController {
 
 	@RequestMapping(value = "/contractUnionController/getContractUnionList", method = RequestMethod.GET)
 	public @ResponseBody
-	List<ContractUnionDto> getContractUnionList(Long contractId) {
+	List<ContractUnionDto> getContractUnionList(final Long contractId) {
 		logger.info("ContractUnionController -> getContractUnionList");
 		List<ContractUnionDto> contractUnionDtoList = new ArrayList<ContractUnionDto>();
 		try {
@@ -55,12 +55,13 @@ public class ContractUnionController {
 	 */
 	@RequestMapping(value = "/contractUnionController/saveOrUpdateContractUnion", method = RequestMethod.POST, headers = "Accept=application/json")
 	public @ResponseBody
-	ContractUnionDto saveOrUpdateContractUnion(@RequestBody Object object) {
+	ContractUnionDto saveOrUpdateContractUnion(@RequestBody ContractUnionDto contractUnionDto) {
+		logger.info("ContractUnionController -> saveOrUpdateContractUnion");
 		try {
-			logger.info("ContractUnionController -> saveOrUpdateContractUnion");
+			contractUnionDto = contractUnionService.saveOrUpdateContractUnion(contractUnionDto);
 		} catch (Exception e) {
 			e.printStackTrace();
 		}
-		return null;
+		return contractUnionDto;
 	}
 }

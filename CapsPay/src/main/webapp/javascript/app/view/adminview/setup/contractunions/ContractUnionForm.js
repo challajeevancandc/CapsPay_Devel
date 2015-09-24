@@ -57,10 +57,13 @@ Ext.define('CapsPay.view.adminview.setup.contractunions.ContractUnionForm', {
 				xtype : 'combo',
 				selectOnFocus : true,
 				fieldLabel : 'Union Local',
-				bind : { store : '{unionLocalsList}' },
-				valueField : 'id',
-				displayField : 'value',
+				bind : { store : '{unionLocalComboList}' },
+				valueField : 'unionLocalId',
+				displayField : 'description',
 				queryMode : 'local',
+				listConfig : {
+					minWidth : 400
+				},
 				allowBlank : false,
 				name : 'unionLocalId'
 			} ]
@@ -91,18 +94,25 @@ Ext.define('CapsPay.view.adminview.setup.contractunions.ContractUnionForm', {
 				valueField : 'contractId',
 				displayField : 'contractName',
 				queryMode : 'local',
-				name : 'contractId'
+				reference : 'formContractNameCombo',
+				name : 'contractId',
+				listeners : {
+					select : 'onFormContractNameSelect'
+				}
 			}, {
 				xtype : 'combo',
 				selectOnFocus : true,
 				fieldLabel : 'For copy Only,union to copy to:',
-				/*
-				 * bind : { store : '{contractsList}' },
-				 */
-				valueField : 'id',
-				displayField : 'value',
+				bind : { store : '{unionLocalComboListByContractType}' },
+				valueField : 'unionLocalId',
+				displayField : 'description',
 				queryMode : 'local',
-				name : 'unionToCopyTo'
+				submitValue : false,
+				reference : 'unionToCopyCombo',
+				name : 'unionLocalId',
+				listeners : {
+					select : 'onUnionLocalSelect'
+				}
 			} ]
 		} ]
 	}, {

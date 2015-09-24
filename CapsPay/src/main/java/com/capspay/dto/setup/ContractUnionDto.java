@@ -2,27 +2,39 @@ package com.capspay.dto.setup;
 
 import java.io.Serializable;
 import java.util.Date;
-import java.util.List;
 
 public class ContractUnionDto implements Serializable {
 
 	private static final long serialVersionUID = 5041094747182662680L;
 	
 	private Long contractUnionId;
+	private String unionId;
 	private Long contractId;
 	private Long unionLocalId;
+	private String parentUnion;
+	private String description;
 	private int deleted = 0;
 	private int updateCount = 0;
 	private Date updateDatetime;
 	private long updateUser;
-	
-	List<UnionDto> unionList;
 	
 	public Long getContractUnionId() {
 		return contractUnionId;
 	}
 	public void setContractUnionId(Long contractUnionId) {
 		this.contractUnionId = contractUnionId;
+	}
+	public String getUnionId() {
+		return unionId;
+	}
+	public void setUnionId(String unionId) {
+		this.unionId = unionId;
+	}
+	public String getParentUnion() {
+		return parentUnion;
+	}
+	public void setParentUnion(String parentUnion) {
+		this.parentUnion = parentUnion;
 	}
 	public Long getContractId() {
 		return contractId;
@@ -60,11 +72,12 @@ public class ContractUnionDto implements Serializable {
 	public void setUpdateUser(long updateUser) {
 		this.updateUser = updateUser;
 	}
-	public List<UnionDto> getUnionList() {
-		return unionList;
+	public String getDescription() {
+		return description;
 	}
-	public void setUnionList(List<UnionDto> unionList) {
-		this.unionList = unionList;
+	public void setDescription(String description) {
+		this.description = description;
 	}
+	
 
 }
