@@ -23,7 +23,7 @@ import javax.persistence.Table;
 	@NamedQuery(name = "WcGroup.getWcGroupList", 
 							query = "SELECT wg FROM WcGroup wg WHERE wg.deleted = 0  ORDER BY  wg.wcGroup, wg.description, wg.revenueGlAccount"),
 	@NamedQuery(name = "WcGroup.getWcGroupComboList", 
-							query = "SELECT wg FROM WcGroup wg WHERE wg.deleted = 0  ORDER BY wg.wcGroupId, wg.wcGroup") ,
+							query = "SELECT wg FROM WcGroup wg WHERE wg.deleted = 0  ORDER BY wg.wcGroup") ,
 	@NamedQuery(name = "WcGroup.checkWcGroup", 
 							query = "SELECT Count(wg) FROM WcGroup wg WHERE wg.deleted = 0 AND wg.wcGroup = :wcGroup  ") 
 })
