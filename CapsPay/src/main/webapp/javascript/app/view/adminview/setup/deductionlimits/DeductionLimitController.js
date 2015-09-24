@@ -16,6 +16,7 @@ Ext.define('CapsPay.view.adminview.setup.deductionlimits.DeductionLimitControlle
 			
 			// Saving/Updating the form
 			onSaveBtnClick : function(btn) {
+				debugger;
 				this.currentForm = this.lookupReference('deductionLimitForm');
 				this.currentGrid = this.lookupReference('deductionLimitGrid');
 				var formFieldValues = this.currentForm.getValues();
