@@ -2,24 +2,21 @@ package com.capspay.dto.setup;
 
 import java.io.Serializable;
 import java.util.Date;
-import java.util.List;
 
 public class HolidayDateDto implements Serializable {
 	
 	private static final long serialVersionUID = 4127547981449063408L;
 	
 //	private Date yearKey; 
-	private int holidayDateId;
+	private Long holidayDateId;
 	private Date holidayDate;
 	private Long holidayDefinitionId;
-//	private int holidayOrder;
+	private String holidayOrder;
 	private String  holidayName;
 	private int deleted = 0;
 	private int updateCount = 0;
 	private Long updateUser;
-	private Date updateDatetime;
-	
-	private List<HolidayDateDefinitionDto> holidayDefinitionList;
+	private Date updateDatetime = new Date();
 	
 	/*public Date getYearKey() {
 		return yearKey;
@@ -27,10 +24,10 @@ public class HolidayDateDto implements Serializable {
 	public void setYearKey(Date yearKey) {
 		this.yearKey = yearKey;
 	}*/
-	public int getHolidayDateId() {
+	public Long getHolidayDateId() {
 		return holidayDateId;
 	}
-	public void setHolidayDateId(int holidayDateId) {
+	public void setHolidayDateId(Long holidayDateId) {
 		this.holidayDateId = holidayDateId;
 	}
 	public Date getHolidayDate() {
@@ -45,12 +42,13 @@ public class HolidayDateDto implements Serializable {
 	public void setHolidayDefinitionId(Long holidayDefinitionId) {
 		this.holidayDefinitionId = holidayDefinitionId;
 	}
-	/*public int getHolidayOrder() {
+	
+	public String getHolidayOrder() {
 		return holidayOrder;
 	}
-	public void setHolidayOrder(int holidayOrder) {
+	public void setHolidayOrder(String holidayOrder) {
 		this.holidayOrder = holidayOrder;
-	}*/
+	}
 	public String getHolidayName() {
 		return holidayName;
 	}
@@ -80,13 +78,6 @@ public class HolidayDateDto implements Serializable {
 	}
 	public void setUpdateDatetime(Date updateDatetime) {
 		this.updateDatetime = updateDatetime;
-	}
-	public List<HolidayDateDefinitionDto> getHolidayDefinitionList() {
-		return holidayDefinitionList;
-	}
-	public void setHolidayDefinitionList(
-			List<HolidayDateDefinitionDto> holidayDefinitionList) {
-		this.holidayDefinitionList = holidayDefinitionList;
 	}
 
 }

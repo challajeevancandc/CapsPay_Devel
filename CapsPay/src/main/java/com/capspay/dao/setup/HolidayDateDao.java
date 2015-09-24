@@ -6,7 +6,7 @@ import com.capspay.model.setup.HolidayDate;
 
 public interface HolidayDateDao {
 	
-	List<HolidayDate> getHolidayDateList();
+	List<HolidayDate> getHolidayDateList(Integer year);
 
 	HolidayDate saveOrUpdateHolidayDate(HolidayDate holidayDate);
 

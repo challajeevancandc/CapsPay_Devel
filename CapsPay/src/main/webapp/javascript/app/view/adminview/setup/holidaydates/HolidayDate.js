@@ -74,12 +74,12 @@ Ext.define('CapsPay.view.adminview.setup.holidaydates.HolidayDate', {
 			minWidth : 200,
 			hidden : true,
 			flex : 1,
-			dataIndex : 'holidayCode'
+			dataIndex : 'holidayOrder'
 		}, {
 			text : 'Holiday Date',
 			minWidth : 150,
 			flex : 1,
-			renderer : Ext.util.Format.dateRenderer('Y-m-d'),
+//			renderer : Ext.util.Format.dateRenderer('Y-m-d'),
 			dataIndex : 'holidayDate'
 		}, {
 			text : 'Holiday Name',
@@ -114,14 +114,14 @@ Ext.define('CapsPay.view.adminview.setup.holidaydates.HolidayDate', {
 		bind : {
 			store : '{setupHolidayDatesList}'
 		},
-		flex : 1,
+		flex : 1/*,
 		listeners : {
 			itemclick : 'onHolidayDateSelect'
-		}
+		}*/
 	}, {
 		xtype : 'setup-holidaydateform',
 		region : 'south',
-		url : '',
+		url : 'holidayDateController/saveOrUpdateHolidayDate',
 		flex : 2,
 		maxHeight : 220,
 		split : true,

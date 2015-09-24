@@ -2,7 +2,6 @@ package com.capspay.model.setup;
 
 import java.io.Serializable;
 import java.util.Date;
-import java.util.List;
 
 import javax.persistence.Column;
 import javax.persistence.Entity;
@@ -13,12 +12,14 @@ import javax.persistence.Id;
 import javax.persistence.JoinColumn;
 import javax.persistence.NamedQueries;
 import javax.persistence.NamedQuery;
-import javax.persistence.OneToMany;
+import javax.persistence.OneToOne;
 import javax.persistence.Table;
+
+import com.capspay.model.system.HolidayDefinition;
 
 @NamedQueries({ 
 	@NamedQuery(name = "HolidayDate.getHolidayDateList", 
-							query = "SELECT s FROM HolidayDate s WHERE s.deleted = 0 ") 
+							query = "SELECT s FROM HolidayDate s WHERE s.deleted = 0 AND year(s.holidayDate) =:year ") 
 	})
 
 @Entity
@@ -52,15 +53,19 @@ public class HolidayDate implements Serializable{
 	@Column(name = "update_datetime")
 	private Date updateDatetime = new Date();
 	
-	@OneToMany(orphanRemoval = true, fetch = FetchType.EAGER)
-	@JoinColumn(name = "idHoliday_date")
-	List<HolidayDateDefinition> holidayDefinitions;
+	@OneToOne(orphanRemoval = true, fetch = FetchType.EAGER)
+	@JoinColumn(name = "idholiday_def", updatable = false, insertable = false)
+	HolidayDefinition holidayDefinitions;
 	
 	public Long getHolidayDateId() {
 		return holidayDateId;
 	}
 	public void setHolidayDateId(Long holidayDateId) {
-		this.holidayDateId = holidayDateId;
+		if(holidayDateId == null){
+			this.holidayDateId = 0L;
+		}else{
+			this.holidayDateId = holidayDateId;
+		}
 	}
 	
 	public Date getHolidayDate() {
@@ -99,11 +104,10 @@ public class HolidayDate implements Serializable{
 	public void setUpdateDatetime(Date updateDatetime) {
 		this.updateDatetime = updateDatetime;
 	}
-	public List<HolidayDateDefinition> getHolidayDefinitions() {
+	public HolidayDefinition getHolidayDefinitions() {
 		return holidayDefinitions;
 	}
-	public void setHolidayDefinitions(List<HolidayDateDefinition> holidayDefinitions) {
+	public void setHolidayDefinitions(HolidayDefinition holidayDefinitions) {
 		this.holidayDefinitions = holidayDefinitions;
 	}
-
 }
