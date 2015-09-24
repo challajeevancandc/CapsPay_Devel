@@ -38,27 +38,36 @@ Ext.define('CapsPay.view.adminview.eor.billingsui.BillingSui', {
 			cls : 'tbLblCls',
 			valueField : 'year',
 			displayField : 'year',
-			emptyText : 'Select year...',
-			reference : 'gridBillingSuiYearCmb',
+			emptyText : 'Enter year...',
+			reference : 'billingSuiYearCombo',
 			queryMode : 'local',
 			width : '60%',
 			labelSeparator : '',
 			labelWidth : 50,
-			maxWidth : 200,
+			maxWidth : 150,
 			editable : true,
+			minLength : 4,
 			maxLength : 4,
+			hideTrigger : true,
+			enableKeyEvents : true,
+			vtype : 'numberOnly',
+			vtypeText : 'Number only',
 			bind : {
-				store : '{yearList}'
+				store : '{yearComboList}'
 			},
 			listeners : {
-				select : 'onYearSelect'
+				select : 'onYearSelect',
+				specialkey : 'onYearEnter',
+				keyup : 'onKeyUp'
 			},
 			name : 'year'
 		} ],
 		columns : [ {
-			xtype : 'rownumberer'
+			xtype : 'rownumberer',
+			minWidth : 45,
+			resizable : true
 		}, {
-			text : 'IdBilling Sui',
+			text : 'Billing Sui Id',
 			minWidth : 100,
 			hidden : true,
 			dataIndex : 'billingSuiId'
@@ -69,7 +78,11 @@ Ext.define('CapsPay.view.adminview.eor.billingsui.BillingSui', {
 		}, {
 			text : 'Rate',
 			minWidth : 150,
-			dataIndex : 'rate'
+			dataIndex : 'rate',
+			renderer : function(value){
+				if(value != null)
+				return parseFloat(value).toFixed(6);
+			}
 		}, {
 			text : 'Year',
 			minWidth : 100,
