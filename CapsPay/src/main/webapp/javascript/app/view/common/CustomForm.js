@@ -25,6 +25,7 @@ Ext.define('CapsPay.view.common.CustomForm', {
 	isRefreshBtn : true,
 	isDuplicateBtn : false,
 	isCopyBtn : false,
+	isMoveBtn : false,
 	isResetPassword : false,
 	isExportBtn : false,
 	isImportBtn : false,
@@ -121,6 +122,17 @@ Ext.define('CapsPay.view.common.CustomForm', {
 				handler : 'onDuplicateBtnClick'
 			});
 		}
+		
+		if (me.isMoveBtn) {
+			tbarItems.push({
+				xtype : 'button',
+				text : 'Move',
+				disabled : true,
+				hidden : !Helper.isUserAuthorized(me.permissionType, null),
+				handler : 'onMoveBtnClick'
+			});
+		}
+		
 		if (me.isCopyBtn) {
 			tbarItems.push({
 				xtype : 'button',

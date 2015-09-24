@@ -11,5 +11,6 @@ public interface UnionService {
 
 	UnionDto saveOrUpdateUnion(UnionDto unionDto);
 
-	List<UnionComboDto> getUnionComboList(String filterParam);
+	//List<UnionComboDto> getUnionComboList(String filterParam);
+	List<Object[]> getUnionComboList(String filterParam);
 }

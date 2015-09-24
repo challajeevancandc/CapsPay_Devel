@@ -78,11 +78,24 @@ public class UnionController {
 	 * @return
 	 */
 
-	@RequestMapping(value = "/unionController/getUnionComboList", method = RequestMethod.GET)
+	/*@RequestMapping(value = "/unionController/getUnionComboList", method = RequestMethod.GET)
 	public @ResponseBody
 	List<UnionComboDto> getUnionComboList(final String filterParam) {
 		logger.info("UnionController -> getUnionComboList");
 		List<UnionComboDto> unionComboDtoList = new ArrayList<UnionComboDto>();
+		try {
+			unionComboDtoList = this.unionService.getUnionComboList(filterParam);
+		} catch (Exception e) {
+			e.printStackTrace();
+		}
+		return unionComboDtoList;
+	}*/
+	
+	@RequestMapping(value = "/unionController/getUnionComboList", method = RequestMethod.GET)
+	public @ResponseBody
+	List<Object[]> getUnionComboList(final String filterParam) {
+		logger.info("UnionController -> getUnionComboList");
+		List<Object[]> unionComboDtoList = new ArrayList<Object[]>();
 		try {
 			unionComboDtoList = this.unionService.getUnionComboList(filterParam);
 		} catch (Exception e) {

@@ -1,6 +1,7 @@
 package com.capspay.service.setup.impl;
 
 import java.util.ArrayList;
+import java.util.Date;
 import java.util.List;
 
 import javax.transaction.Transactional;
@@ -13,8 +14,7 @@ import org.springframework.stereotype.Service;
 
 import com.capspay.dao.setup.ContractUnionDao;
 import com.capspay.dto.setup.ContractUnionDto;
-import com.capspay.dto.setup.UnionDto;
-import com.capspay.model.setup.ContractUnions;
+import com.capspay.model.setup.ContractUnion;
 import com.capspay.model.setup.Union;
 import com.capspay.service.setup.ContractUnionService;
 
@@ -34,45 +34,55 @@ public class ContractUnionServiceImpl implements ContractUnionService {
 	
 	@Autowired
 	ContractUnionDao contractUnionDao;
-
+ 
+	/**
+	 * get contract union list based upon contract id
+	 */
+	
 	@Override
 	public List<ContractUnionDto> getContractUnionList(Long contractId) {
 		logger.info("ContractUnionServiceImpl -> getContractUnionList");
-		List<ContractUnions> ContractUnionList = contractUnionDao.getContractUnionList(contractId);
+		List<ContractUnion> ContractUnionList = contractUnionDao.getContractUnionList(contractId);
 		List<ContractUnionDto> ContractUnionDtoList = new ArrayList<ContractUnionDto>();
 		
-		for (ContractUnions contractUnions : ContractUnionList) {
+		for (ContractUnion contractUnion : ContractUnionList) {
 			ContractUnionDto contractUnionDto = new ContractUnionDto();
-			BeanUtils.copyProperties(contractUnions, contractUnionDto);
-			
-			List<Union> unionList = contractUnions.getUnionList();
-			List<UnionDto> unionDtoList = new ArrayList<UnionDto>();
-			
-			if (unionList != null && !unionList.isEmpty()) {
-				for (Union union : unionList) {
-					UnionDto unionDto = new UnionDto(); 
-					BeanUtils.copyProperties(union, unionDto);
-					unionDtoList.add(unionDto);
-				}
-			}
-			contractUnionDto.setUnionList(unionDtoList);
+			BeanUtils.copyProperties(contractUnion, contractUnionDto);
+			Union union = contractUnion.getUnion();
+			contractUnionDto.setParentUnion(union.getParentUnion());
+			contractUnionDto.setUnionId(union.getUnionId());
+			contractUnionDto.setDescription(union.getDescription());
 			ContractUnionDtoList.add(contractUnionDto);
 		}
 		
 		return ContractUnionDtoList;
 	}
 
+	/**
+	 * save or update contract union
+	 */
+	
 	@Override
 	public ContractUnionDto saveOrUpdateContractUnion(ContractUnionDto contractUnionDto) {
 		logger.info("ContractUnionServiceImpl -> saveOrUpdateContractUnion");
-		
-		ContractUnions contractUnions = new ContractUnions();
-		BeanUtils.copyProperties(contractUnionDto, contractUnions);
-		if(contractUnions.getContractUnionId() == null){
-			contractUnions.setContractUnionId(null);
+		ContractUnion contractUnion = new ContractUnion();
+		BeanUtils.copyProperties(contractUnionDto, contractUnion);
+		if(contractUnion.getContractUnionId() == null || contractUnion.getContractUnionId() < 1){
+			contractUnion.setContractUnionId(null);
+			contractUnion.setUpdateCount(0);
 		}
-		contractUnions = this.contractUnionDao.saveOrUpdateContractUnion(contractUnions);
-		BeanUtils.copyProperties(contractUnions, contractUnionDto);
+		else{
+			contractUnion.setUpdateCount(contractUnionDto.getUpdateCount() + 1);
+		}
+		contractUnion.setUpdateDatetime(new Date());
+		contractUnion = this.contractUnionDao.saveOrUpdateContractUnion(contractUnion);
+		BeanUtils.copyProperties(contractUnion, contractUnionDto);
+		if(contractUnionDto.getDeleted() == 0){
+			Union union = this.contractUnionDao.getUnionByUnionLocalId(contractUnionDto.getUnionLocalId());
+			contractUnionDto.setDescription(union.getDescription());
+			contractUnionDto.setParentUnion(union.getParentUnion());
+			contractUnionDto.setUnionId(union.getUnionId());
+		}
 		return contractUnionDto;
 	}
 

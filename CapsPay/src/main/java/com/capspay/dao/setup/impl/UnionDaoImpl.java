@@ -100,9 +100,9 @@ public class UnionDaoImpl implements UnionDao {
 
 	@Override
 	@SuppressWarnings("unchecked")
-	public List<Union> getUnionComboList(String filterParam) {
+	public List<Object[]> getUnionComboList(String filterParam) {
 		logger.info("UnionDaoImpl -> getUnionComboList");
-		List<Union> unionComboList = new ArrayList<Union>();
+		List<Object[]> unionComboList = new ArrayList<Object[]>();
 		try {
 			unionComboList = entityManager.createNamedQuery(Union.GET_UNION_COMBO_LIST).getResultList();
 		} catch (Exception e) {

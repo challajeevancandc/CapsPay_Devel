@@ -41,7 +41,7 @@ Ext.define('CapsPay.view.adminview.setup.contractunions.ContractUnion', {
 			valueField : 'contractId',
 			displayField : 'contractName',
 			emptyText : 'Select Contract...',
-			reference : 'contractNameCombo',
+			reference : 'gridContractNameCombo',
 			queryMode : 'local',
 			width : '60%',
 			maxWidth : 400,
@@ -52,7 +52,7 @@ Ext.define('CapsPay.view.adminview.setup.contractunions.ContractUnion', {
 				store : '{contractList}'
 			},
 			listeners : {
-				select : 'onContractSelect'
+				select : 'onGridContractNameSelect'
 			}
 
 		} ],
@@ -105,7 +105,7 @@ Ext.define('CapsPay.view.adminview.setup.contractunions.ContractUnion', {
 		} ],
 		region : 'center',
 		bind : {
-			store : '{setupContractUnions}'
+			store : '{setupContractUnionList}'
 		},
 		flex : 1,
 		split : true
@@ -119,6 +119,8 @@ Ext.define('CapsPay.view.adminview.setup.contractunions.ContractUnion', {
 		collapsible : true,
 		hideCollapseTool : true,
 		header : false,
+		isMoveBtn : true,
+		isCopyBtn : true,
 		reference : 'contractUnionForm'
 	}
 
