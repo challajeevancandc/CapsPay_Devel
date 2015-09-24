@@ -8,6 +8,8 @@ import javax.persistence.Entity;
 import javax.persistence.GeneratedValue;
 import javax.persistence.GenerationType;
 import javax.persistence.Id;
+import javax.persistence.NamedQueries;
+import javax.persistence.NamedQuery;
 import javax.persistence.Table;
 
 /**
@@ -17,19 +19,26 @@ import javax.persistence.Table;
  * 
  */
 
+@NamedQueries({
+	@NamedQuery(name="DeductionClass.getDeductionClassComboList" , 
+	                      query="SELECT d FROM DeductionClass d WHERE d.deleted = 0 ORDER BY d.description, d.symmetryTaxId, d.deductionClassId ")
+})
+
 @Entity
 @Table(name = "pr_deduction_class")
 public class DeductionClass implements Serializable {
 
 	private static final long serialVersionUID = 1997858561097915631L;
+	
+	public static String GET_DEDUCTION_CLASS_COMBO_LIST = "DeductionClass.getDeductionClassComboList";
 
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
 	@Column(name = "iddeduction_class")
-	private Long id;
+	private Long deductionClassId;
 
 	@Column(name = "symmetry_tax_id")
-	private Integer symmetryTaxId;
+	private Long symmetryTaxId;
 
 	@Column(name = "description")
 	private String description;
@@ -49,19 +58,19 @@ public class DeductionClass implements Serializable {
 	@Column(name = "update_user")
 	private Long updateUser;
 
-	public Long getId() {
-		return id;
+	public Long getDeductionClassId() {
+		return deductionClassId;
 	}
 
-	public void setId(Long id) {
-		this.id = id;
+	public void setDeductionClassId(Long deductionClassId) {
+		this.deductionClassId = deductionClassId;
 	}
 
-	public Integer getSymmetryTaxId() {
+	public Long getSymmetryTaxId() {
 		return symmetryTaxId;
 	}
 
-	public void setSymmetryTaxId(Integer symmetryTaxId) {
+	public void setSymmetryTaxId(Long symmetryTaxId) {
 		this.symmetryTaxId = symmetryTaxId;
 	}
 
@@ -78,11 +87,7 @@ public class DeductionClass implements Serializable {
 	}
 
 	public void setDeleted(Integer deleted) {
-		if (deleted == null) {
-			this.deleted = 0;
-		} else {
-			this.deleted = deleted;
-		}
+		this.deleted = deleted;
 	}
 
 	public Integer getUpdateCount() {
@@ -90,11 +95,7 @@ public class DeductionClass implements Serializable {
 	}
 
 	public void setUpdateCount(Integer updateCount) {
-		if (updateCount == null) {
-			this.updateCount = 0;
-		} else {
-			this.updateCount = updateCount + 1;
-		}
+		this.updateCount = updateCount;
 	}
 
 	public Date getCreateDatetime() {
@@ -110,12 +111,7 @@ public class DeductionClass implements Serializable {
 	}
 
 	public void setUpdateDatetime(Date updateDatetime) {
-		Date today = new Date();
-		if (updateDatetime == null) {
-			this.updateDatetime = today;
-		} else {
-			this.updateDatetime = updateDatetime;
-		}
+		this.updateDatetime = updateDatetime;
 	}
 
 	public Long getUpdateUser() {

@@ -6,23 +6,23 @@ public class DeductionClassComboDto implements Serializable {
 
 	private static final long serialVersionUID = -1848306061019399209L;
 
-	private Long id;
-	private Integer symmetryTaxId;
+	private Long deductionClassId;
+	private Long symmetryTaxId;
 	private String description;
 
-	public Long getId() {
-		return id;
+	public Long getDeductionClassId() {
+		return deductionClassId;
 	}
 
-	public void setId(Long id) {
-		this.id = id;
+	public void setDeductionClassId(Long deductionClassId) {
+		this.deductionClassId = deductionClassId;
 	}
 
-	public Integer getSymmetryTaxId() {
+	public Long getSymmetryTaxId() {
 		return symmetryTaxId;
 	}
 
-	public void setSymmetryTaxId(Integer symmetryTaxId) {
+	public void setSymmetryTaxId(Long symmetryTaxId) {
 		this.symmetryTaxId = symmetryTaxId;
 	}
 

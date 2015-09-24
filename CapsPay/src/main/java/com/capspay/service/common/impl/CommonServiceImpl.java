@@ -14,6 +14,7 @@ import com.capspay.dto.combo.EmployeeTypeComboDto;
 import com.capspay.dto.common.CountryDto;
 import com.capspay.dto.common.StateDto;
 import com.capspay.model.common.Country;
+import com.capspay.model.common.DeductionClass;
 import com.capspay.model.common.State;
 import com.capspay.service.common.CommonService;
 
@@ -66,15 +67,14 @@ public class CommonServiceImpl implements CommonService {
 	 */
 
 	@Override
-	public List<DeductionClassComboDto> getDeductionClassList(String filterParam) {
-		List<Object[]> deductionClassList = commonDao.getDeductionClassList(filterParam);
+	public List<DeductionClassComboDto> getDeductionClassComboList(String filterParam) {
+		List<DeductionClass> deductionClassList = commonDao.getDeductionClassComboList(filterParam);
 		List<DeductionClassComboDto> deductionClassComboDtoList = new ArrayList<DeductionClassComboDto>();
-		for (Object[] deductionClass : deductionClassList) {
+		for (DeductionClass deductionClass : deductionClassList) {
 			DeductionClassComboDto deductionClassComboDto = new DeductionClassComboDto();
-			deductionClassComboDto.setId((Long) deductionClass[0]);
-			deductionClassComboDto
-					.setSymmetryTaxId((Integer) deductionClass[1]);
-			deductionClassComboDto.setDescription((String) deductionClass[2]);
+			deductionClassComboDto.setDeductionClassId(deductionClass.getDeductionClassId());
+			deductionClassComboDto.setSymmetryTaxId(deductionClass.getSymmetryTaxId());
+			deductionClassComboDto.setDescription(deductionClass.getDescription());
 			deductionClassComboDtoList.add(deductionClassComboDto);
 		}
 		return deductionClassComboDtoList;

@@ -13,7 +13,7 @@ public interface CommonService {
 
 	List<StateDto> getStateList(String filterParam);
 
-	List<DeductionClassComboDto> getDeductionClassList(String filterParam);
+	List<DeductionClassComboDto> getDeductionClassComboList(String filterParam);
 	
 	List<EmployeeTypeComboDto> getEmployeeTypeComboList(String filterParam);
 }
