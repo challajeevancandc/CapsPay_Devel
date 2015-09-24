@@ -53,8 +53,9 @@ Ext.define('CapsPay.view.adminview.setup.contracthirelocations.ContractHireLocat
 				name : 'unionJurisdictionId',
 				reference : 'cmbHireLocationName',
 				listeners : {
-					change : 'onHireLocationNameSelect'
-				}
+					select : 'onHireLocationNameSelect'
+				},
+				name : 'hireLocationId'
 			}, {
 				xtype : 'customtextfield',
 				fieldLabel : 'Hire Loc Code',

@@ -14,13 +14,12 @@ Ext.define('CapsPay.view.adminview.setup.contracthirelocations.ContractHireLocat
 	 */
 	mixins : [ 'CapsPay.util.CommonToolbarFunction' ],
 	
-	onHireLocationNameSelect : function(field, newValue, oldValue) {
-		debugger;
-		this.lookupReference('txtHireLocationCode').setValue(field.getSelectedRecord().get('hireLocationCode'));
+	onHireLocationNameSelect : function(cmb, record, eOpts) {
+		this.lookupReference('txtHireLocationCode').setValue(record.get('hireLocationCode'));
 	},
 	onContractSelect : function(cmb, rec, eOpts){
 		var store = this.getStore('setupContractHireLocationsList');
-		// reload records based upon id selection
+		// load contract hire location list based upon contract id
 		Helper.getStoreRecordsBasedUponId(store, cmb);
 		// Searching the save button
 		var saveBtn = Ext.ComponentQuery.query('button[text="Save"]', this.getView())[0];
@@ -32,7 +31,6 @@ Ext.define('CapsPay.view.adminview.setup.contracthirelocations.ContractHireLocat
 	
 	// Saving/Updating the form
 	onSaveBtnClick : function(btn) {
-		debugger;
 		this.currentForm = this.lookupReference('contractHireLocationForm');
 		this.currentGrid = this.lookupReference('contractHireLocationGrid');
 		var contractCmb = this.lookupReference('contractNameCombo');
