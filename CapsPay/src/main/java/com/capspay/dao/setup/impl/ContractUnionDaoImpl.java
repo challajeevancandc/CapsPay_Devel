@@ -59,6 +59,54 @@ public class ContractUnionDaoImpl implements ContractUnionDao{
 		return union;
 	}
 	
+	/**
+	 * check  contract union exists or not
+	 */
+	@Override
+	public Long checkContractUnionExistsOrNot(final Long unionLocalId ,final Long contractId)
+	{
+		logger.info( "UnionDaoImpl -> checkUnionIsInUseOrNot");
+		Long cnt = 0L;
+		try {
+			Query query = entityManager.createNativeQuery("SELECT COUNT(*) AS count FROM hg_union_contract  WHERE Deleted = 0 "+
+												          "AND IDCONTRACT = :contractId "+
+												          "AND IDUNIONLOCAL = :unionLocalId");
+			query.setParameter("contractId", contractId);
+			query.setParameter("unionLocalId", unionLocalId);
+			Number count = (Number)query.getSingleResult();
+			if(count != null)
+			cnt = count.longValue();
+			
+		} catch (Exception e) {
+			e.printStackTrace();
+		}
+		return cnt;
+	}
+	
+	/**
+	 * check  contract union is in use or not before delete
+	 */
+	@Override
+	public Long checkContractUnionIsInUseOrNot(final Long unionLocalId )
+	{
+		logger.info( "UnionDaoImpl -> checkUnionIsInUseOrNot");
+		Long cnt = 0L;
+		try {
+			Query query = entityManager.createNativeQuery(" SELECT MAX(t1.idUnionLocal) FROM ax_union_local t1 "
+					+ "INNER JOIN hg_union_contract t2 ON t2.idUnionLocal = t1.idUnionLocal "
+					+ "INNER JOIN em_project_employee t3 ON t3.idContract = t2.idContract "
+					+ "WHERE t1.idUnionLocal = :unionLocalId");
+			query.setParameter("unionLocalId", unionLocalId);
+			Number count = (Number)query.getSingleResult();
+			if(count != null)
+			cnt = count.longValue();
+			
+		} catch (Exception e) {
+			e.printStackTrace();
+		}
+		return cnt;
+	}
+	
 	public void setEntityManager(EntityManager entityManager) {
 		this.entityManager = entityManager;
 	}

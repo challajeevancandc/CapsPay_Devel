@@ -101,7 +101,7 @@ public class ContractDaoImpl implements ContractDao {
 			if(contract.getDeleted() == 1){
 				Long cnt = checkContractIsInUseOrNot(contract.getContractId());
 				if(cnt > 0){
-					contract.setUpdateCount(-1);
+					contract.setUpdateCount(-2);
 				}
 				else{
 					contract = entityManager.merge(contract);

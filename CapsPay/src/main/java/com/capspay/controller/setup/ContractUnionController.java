@@ -59,6 +59,19 @@ public class ContractUnionController {
 		logger.info("ContractUnionController -> saveOrUpdateContractUnion");
 		try {
 			contractUnionDto = contractUnionService.saveOrUpdateContractUnion(contractUnionDto);
+			if (contractUnionDto.getUpdateCount() == -1) {
+				// Message if record already exists
+				contractUnionDto.setMessage("The union already exists in the contract - can not add.");
+			} else if (contractUnionDto.getUpdateCount() == -2) {
+				// Message if contract union is in use
+				contractUnionDto.setMessage("Can not delete-union it is assigned to some employee.");
+			} else if (contractUnionDto.getUpdateCount() == -3) {
+				// Message for concurrency control
+				contractUnionDto.setMessage("Someone updated the record, Please refresh before doing anything.");
+			} else {
+				contractUnionDto.setMessage("");
+			}
+			
 		} catch (Exception e) {
 			e.printStackTrace();
 		}

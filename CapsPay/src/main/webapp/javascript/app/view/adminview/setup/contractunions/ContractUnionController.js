@@ -22,6 +22,9 @@ Ext.define('CapsPay.view.adminview.setup.contractunions.ContractUnionController'
 		if (saveBtn) {
 			//enabling save button
 			saveBtn.setDisabled(false);
+			this.lookupReference('formContractNameCombo').setDisabled(false);
+			this.lookupReference('unionToCopyCombo').setDisabled(true);
+			this.lookupReference('unionLocalCombo').setDisabled(true);
 		}
 		this.lookupReference('contractUnionForm').reset();
 	},
@@ -32,11 +35,17 @@ Ext.define('CapsPay.view.adminview.setup.contractunions.ContractUnionController'
 		if(this.selectedContractUnion.get('contractId') != contractId){
 			//enabling move button
 			moveBtn.setDisabled(false);
+			this.lookupReference('formContractNameCombo').setDisabled(false);
+			this.lookupReference('unionToCopyCombo').setDisabled(false);
+			this.lookupReference('unionLocalCombo').setDisabled(false);
 			this.getUnionLocalsByContractType(rec.get('contractType'),false);
 		}
 		else{
 			//disabling move button
 			moveBtn.setDisabled(true);
+			this.lookupReference('formContractNameCombo').setDisabled(false);
+			this.lookupReference('unionToCopyCombo').setDisabled(true);
+			this.lookupReference('unionLocalCombo').setDisabled(true);
 			this.getUnionLocalsByContractType(this.selectedContractUnion.get('contractType'),true);
 		}
 	},
@@ -86,11 +95,21 @@ Ext.define('CapsPay.view.adminview.setup.contractunions.ContractUnionController'
 			// calling this mixin function to enable the toolbar
 			// buttons like save/delete/duplicate
 			this.enableButtonsOnRecordSelection(this.currentForm);
+			
+			// find the copy button
+			var copyBtn = Ext.ComponentQuery.query('button[text="Copy"]', this.getView())[0];
+			// find the move button
+			var moveBtn = Ext.ComponentQuery.query('button[text="Move"]', this.getView())[0];
+			//disabling copy and move button
+			copyBtn.setDisabled(true);
+			moveBtn.setDisabled(true);
+			this.lookupReference('formContractNameCombo').setDisabled(false);
+			this.lookupReference('unionToCopyCombo').setDisabled(true);
+			this.lookupReference('unionLocalCombo').setDisabled(false);
 		}
 	},
 	//overriding save functionality
 	onSaveBtnClick : function(btn) {
-		debugger;
 		this.currentForm = this.lookupReference('contractUnionForm');
 		this.currentGrid = this.lookupReference('contractUnionGrid');
 		
@@ -106,45 +125,74 @@ Ext.define('CapsPay.view.adminview.setup.contractunions.ContractUnionController'
 		}
 		}
 	},
+	//move button functionality
 	onMoveBtnClick : function(btn){
-		debugger;
-		this.currentForm = this.lookupReference('contractUnionForm');
-		this.currentGrid = this.lookupReference('contractUnionGrid');
-		
+		var me = this;
 		var contractId = this.lookupReference('formContractNameCombo').getValue();
 		var unionLocalId = this.selectedContractUnion.get('unionLocalId');
-		var formFieldValues = this.currentForm.getValues();
-		formFieldValues.contractId = contractId;
-		formFieldValues.unionLocalId = this.selectedContractUnion.get('unionLocalId');
-		formFieldValues.contractUnionId = null;
 		//Mixin - function to save the form
 		if(contractId != null && unionLocalId != null){
-		// code to move record
-		this.showConfirmation('Are you sure you want to move this row to contract "'+ this.lookupReference('formContractNameCombo').getRawValue() + '"?', 'Confirm?',Helper.COPY_OPERATION,
-				this.currentGrid,this.currentForm, formFieldValues);
+		Ext.Msg.show({
+		    title:'Confirm?',
+		    message: 'Are you sure you want to move this row to contract "'+ this.lookupReference('formContractNameCombo').getRawValue() + '"?',
+		    buttons: Ext.Msg.YESNO,
+		    icon: Ext.Msg.QUESTION,
+		    fn: function(btn) {
+		        if (btn === 'yes') {
+		        	me.move(me);
+		        }
+		    }
+		});
 		}
 	},
+	move : function(me){
+		me.currentForm = me.lookupReference('contractUnionForm');
+		me.currentGrid = me.lookupReference('contractUnionGrid');
+		var contractId = me.lookupReference('formContractNameCombo').getValue();
+		var unionLocalId = me.selectedContractUnion.get('unionLocalId');
+		var formFieldValues = me.currentForm.getValues();
+		formFieldValues.contractId = contractId;
+		formFieldValues.unionLocalId = this.selectedContractUnion.get('unionLocalId');
+		//formFieldValues.contractUnionId = null;
+		if (formFieldValues.contractUnionId != null && formFieldValues.contractUnionId != ''){
+			me.saveFormDetails(me.currentGrid, me.currentForm, formFieldValues, true, true);
+		}
+	},
+	
+	//copy btn functionality
 	onCopyBtnClick : function(btn){
-		debugger;
-		this.currentForm = this.lookupReference('contractUnionForm');
-		this.currentGrid = this.lookupReference('contractUnionGrid');
-		
+		/*var me = this;
 		var contractId = this.lookupReference('formContractNameCombo').getValue();
 		var unionLocalId = this.lookupReference('unionToCopyCombo').getValue();
-		var formFieldValues = this.currentForm.getValues();
+		if(contractId != null && unionLocalId != null){
+		// code to move record
+		Helper.showConfirmation('Are you sure you want to copy this row to contract: "'+ this.lookupReference('formContractNameCombo').getRawValue() +"', union: '" + this.lookupReference('unionToCopyCombo').getSelection().get('unionId') +'"?', 'Confirm?', me.copy);
+		
+		}*/
+	},
+	
+	copy : function(me){
+		me.currentForm = this.lookupReference('contractUnionForm');
+		me.currentGrid = this.lookupReference('contractUnionGrid');
+		
+		var contractId = me.lookupReference('formContractNameCombo').getValue();
+		var unionLocalId = me.lookupReference('unionToCopyCombo').getValue();
+		var formFieldValues = me.currentForm.getValues();
 		formFieldValues.contractId = contractId;
 		formFieldValues.unionLocalId = unionLocalId;
 		formFieldValues.contractUnionId = null;
 		//Mixin - function to save the form
 		if(contractId != null && unionLocalId != null){
-		// code to move record
-		this.showConfirmation('Are you sure you want to copy this row to contract: "'+ this.lookupReference('formContractNameCombo').getRawValue() +"', union: '" + this.lookupReference('unionToCopyCombo').getSelection().get('unionId') +'"?', 'Confirm?',Helper.COPY_OPERATION,
-					this.currentGrid,this.currentForm, formFieldValues);
+			this.saveFormDetails(me.currentGrid, me.currentForm, formFieldValues, false, true);
 		}
 	},
+	
 	initViewModel : function(viewModel) { //used this viewmodel initialization function to disable the save button when viewmodel is initializing
 		var saveBtn = Ext.ComponentQuery.query('button[text="Save"]', this.getView())[0];
 		if (saveBtn != undefined)
 			saveBtn.setDisabled(true);
+		this.lookupReference('formContractNameCombo').setDisabled(true);
+		this.lookupReference('unionToCopyCombo').setDisabled(true);
+		this.lookupReference('unionLocalCombo').setDisabled(true);
 	}
 });

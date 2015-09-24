@@ -61,9 +61,13 @@ public class WcGroupController {
 		try {
 			logger.info("WcGroupController -> saveOrUpdateWcGroup");
 			wcGroupDto = this.wcGroupService.saveOrUpdateWcGroup(wcGroupDto);
-			if(wcGroupDto.getUpdateCount() == -1){
-				wcGroupDto.setMessage("Wc Group already exists");
-			} else  {
+			if (wcGroupDto.getUpdateCount() == -1) {
+				wcGroupDto.setMessage("Wc Group already exists.");
+			} else if (wcGroupDto.getUpdateCount() == -2) {
+				wcGroupDto.setMessage("Can not delete-Wc Group.");
+			} else if (wcGroupDto.getUpdateCount() == -3) {
+				wcGroupDto.setMessage("Someone updated the record, Please refresh before doing anything.");
+			} else {
 				wcGroupDto.setMessage("");
 			}
 		} catch (Exception e) {

@@ -61,7 +61,7 @@ public class ContractUnionServiceImpl implements ContractUnionService {
 	/**
 	 * save or update contract union
 	 */
-	
+		
 	@Override
 	public ContractUnionDto saveOrUpdateContractUnion(ContractUnionDto contractUnionDto) {
 		logger.info("ContractUnionServiceImpl -> saveOrUpdateContractUnion");
@@ -75,7 +75,31 @@ public class ContractUnionServiceImpl implements ContractUnionService {
 			contractUnion.setUpdateCount(contractUnionDto.getUpdateCount() + 1);
 		}
 		contractUnion.setUpdateDatetime(new Date());
-		contractUnion = this.contractUnionDao.saveOrUpdateContractUnion(contractUnion);
+		
+		if(contractUnion.getDeleted() == 1 ){
+			Long cnt = contractUnionDao.checkContractUnionIsInUseOrNot(contractUnion.getUnionLocalId());
+			if(cnt > 0){
+				// -2 -> if contract union is  in use we can not delete
+				contractUnion.setUpdateCount(-2);
+			}
+			else{
+				// delete(update) if not in use
+				contractUnion = this.contractUnionDao.saveOrUpdateContractUnion(contractUnion);
+			}
+		}
+		else{
+			Long cnt = contractUnionDao.checkContractUnionExistsOrNot(contractUnion.getUnionLocalId(), contractUnion.getContractId());
+			if(cnt > 0){
+				// -1 -> if contract union is  already exists for this contract id 
+				contractUnion.setUpdateCount(-1);
+			}
+			else{
+				// insert/update contract union
+				contractUnion = this.contractUnionDao.saveOrUpdateContractUnion(contractUnion);
+			}
+		}
+		
+		//contractUnion = this.contractUnionDao.saveOrUpdateContractUnion(contractUnion);
 		BeanUtils.copyProperties(contractUnion, contractUnionDto);
 		if(contractUnionDto.getDeleted() == 0){
 			Union union = this.contractUnionDao.getUnionByUnionLocalId(contractUnionDto.getUnionLocalId());

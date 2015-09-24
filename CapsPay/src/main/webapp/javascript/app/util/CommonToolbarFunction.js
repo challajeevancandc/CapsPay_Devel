@@ -43,9 +43,9 @@ Ext.define('CapsPay.util.CommonToolbarFunction', {
 		}
 		// update the record
 		if (uniqueFieldValue != null && uniqueFieldValue != '' && uniqueFieldValue != undefined) { 
-			this.saveFormDetails(this.currentGrid, this.currentForm, formFieldValues, true);
+			this.saveFormDetails(this.currentGrid, this.currentForm, formFieldValues, true, false);
 		} else { // new record saving
-			this.saveFormDetails(this.currentGrid, this.currentForm, formFieldValues, false);
+			this.saveFormDetails(this.currentGrid, this.currentForm, formFieldValues, false , false);
 		}
 
 	},
@@ -93,7 +93,7 @@ Ext.define('CapsPay.util.CommonToolbarFunction', {
 		this.disableButtonsOnListReload(currentForm);
 	},
 	//common function to save/update the form
-	saveFormDetails : function(currentGrid, currentForm, formFieldValues, isUpdate) {
+	saveFormDetails : function(currentGrid, currentForm, formFieldValues, isUpdate, isGridListRefresh) {
 		formFieldValues.deleted = 0;
 		if (!currentForm.isValid()) {
 			return;
@@ -106,7 +106,7 @@ Ext.define('CapsPay.util.CommonToolbarFunction', {
 			this.showProgressWindow('Saving, please wait...', 'Saving...');
 		}
 		//code to save record(create/update operation)
-		this.submitFormDetails(Helper.CREATE_OPERATION, currentGrid, currentForm, formFieldValues);
+		this.submitFormDetails(Helper.CREATE_OPERATION, currentGrid, currentForm, formFieldValues, isGridListRefresh);
 	},
 
 	/*common code is used to provide the delete functionality in the any form*/
@@ -115,12 +115,12 @@ Ext.define('CapsPay.util.CommonToolbarFunction', {
 			return;
 		}
 		formFieldValues.deleted = 1;
-		this.showConfirmation('Are you sure you want to delete this row?', 'Confirm?', Helper.DELETE_OPERATION, currentGrid, currentForm, formFieldValues);
+		this.showConfirmation('Are you sure you want to delete this row?', 'Confirm?', Helper.DELETE_OPERATION, currentGrid, currentForm, formFieldValues, false);
 
 	},
 
 	//Common code to display the confirmation message before submision of form
-	showConfirmation : function(confirmationMsg, title, operation, currentGrid,	currentForm, formFieldValues) {
+	showConfirmation : function(confirmationMsg, title, operation, currentGrid,	currentForm, formFieldValues, isGridListRefresh) {
 		var me = this;
 		Ext.Msg.show({
 			title : (title != "") ? title : 'Confirm?',
@@ -132,7 +132,7 @@ Ext.define('CapsPay.util.CommonToolbarFunction', {
 					//Showing the progress bar
 					me.showProgressWindow('Updating, please wait...', 'Updating...');
 					//submiting the record
-					me.submitFormDetails(operation, currentGrid, currentForm, formFieldValues);
+					me.submitFormDetails(operation, currentGrid, currentForm, formFieldValues, isGridListRefresh);
 				} else {
 					return;
 				}
@@ -142,11 +142,11 @@ Ext.define('CapsPay.util.CommonToolbarFunction', {
 	},
 
 	/*common code is used to provide the duplicate functionality in the any form*/
-	addDuplicateRecord : function(currentGrid, currentForm, formFieldValues) {
+	addDuplicateRecord : function(currentGrid, currentForm, formFieldValues, isGridListRefresh) {
 		//Showing the progress bar
 		this.showProgressWindow('Updating, please wait...', 'Updating...');
 		//code to save record(create/update operation)
-		this.submitFormDetails(Helper.DUPLICATE_OPERATION, currentGrid, currentForm, formFieldValues);
+		this.submitFormDetails(Helper.DUPLICATE_OPERATION, currentGrid, currentForm, formFieldValues , isGridListRefresh);
 	},
 
 	/*common code is used to provide the refresh ( grid list) functionality in the any form*/
@@ -231,7 +231,7 @@ Ext.define('CapsPay.util.CommonToolbarFunction', {
 	},
 
 	/*function is called to save/delete/update/duplicate the form */
-	submitFormDetails : function(operation, currentGrid, currentForm, formValues) {
+	submitFormDetails : function(operation, currentGrid, currentForm, formValues, isGridListRefresh) {
 		// add login user id
 		formValues.updateUser = Helper.getLoginUserId();
 		var me = this;
@@ -250,12 +250,19 @@ Ext.define('CapsPay.util.CommonToolbarFunction', {
 						//me.showPageSpecificMessageBasedUponUpdateCount(record);
 						if(me.showPageSpecificMessageBasedUponUpdateCount(record)){
 							if(currentGrid.modelName != undefined ){
-								var modelObj = Ext.create(currentGrid.modelName);
-								// copy all record data to model object
-								Ext.apply(modelObj.data,record);
-								var uniqueFieldNameToSearch = modelObj.getIdProperty();
-								var uniqueValueToSearch = modelObj.get(uniqueFieldNameToSearch);
-								me.updateStoreRecord(operation, record, currentGrid, currentForm,uniqueFieldNameToSearch,uniqueValueToSearch);
+								if(isGridListRefresh == null || !isGridListRefresh){
+									var modelObj = Ext.create(currentGrid.modelName);
+									// copy all record data to model object
+									Ext.apply(modelObj.data,record);
+									var uniqueFieldNameToSearch = modelObj.getIdProperty();
+									var uniqueValueToSearch = modelObj.get(uniqueFieldNameToSearch);
+									me.updateStoreRecord(operation, record, currentGrid, currentForm,uniqueFieldNameToSearch,uniqueValueToSearch);
+								}
+								else{
+									// reload grid data if isGridListRefresh = true
+									me.reloadGrid(currentGrid,	currentForm);
+									//me.lookupReference(me.getView().gridReference).reload();
+								}
 							}
 							else{
 								//Hide the progress bar upon success of operation
@@ -308,7 +315,7 @@ Ext.define('CapsPay.util.CommonToolbarFunction', {
 		//Hide the progress bar upon success of operation
 		Ext.MessageBox.hide();
 		if(record.updateCount != undefined){
-			if(record.updateCount == -1){
+			if(record.updateCount < 0){
 				Helper.showMessage('Error', record.message, null, Ext.MessageBox.ERROR);
 				return false;
 			}

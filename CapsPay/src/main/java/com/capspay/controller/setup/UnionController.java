@@ -58,10 +58,13 @@ public class UnionController {
 		logger.info("UnionController -> saveOrUpdateUnion");
 		try {
 			unionDto = this.unionService.saveOrUpdateUnion(unionDto);
-			if(unionDto.getUpdateCount() == -1){
+			if (unionDto.getUpdateCount() == -1) {
+				unionDto.setMessage("The union already exists in the union list - can not add.");
+			} else if (unionDto.getUpdateCount() == -2) {
 				unionDto.setMessage("Can not delete Union- it is assigned to some employee");
-			}
-			else{
+			} else if (unionDto.getUpdateCount() == -3) {
+				unionDto.setMessage("Someone updated the record, Please refresh before doing anything.");
+			} else {
 				unionDto.setMessage("");
 			}
 			

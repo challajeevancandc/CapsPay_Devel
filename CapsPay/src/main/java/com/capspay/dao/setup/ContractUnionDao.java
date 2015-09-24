@@ -13,4 +13,8 @@ public interface ContractUnionDao {
 
 	Union getUnionByUnionLocalId(final Long unionLocalId);
 
+	Long checkContractUnionIsInUseOrNot(final Long unionLocalId);
+
+	Long checkContractUnionExistsOrNot(final Long unionLocalId, final Long contractId);
+
 }
