@@ -9,4 +9,7 @@ public interface SalespersonDao {
 	List<Salesperson> getSalespersonList();
 
 	Salesperson saveOrUpdateSalesperson(Salesperson salesperson);
+	
+	List<Salesperson> getSalespersonComboList();
+	
 }

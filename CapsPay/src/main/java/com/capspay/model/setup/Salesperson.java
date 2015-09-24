@@ -20,7 +20,9 @@ import javax.persistence.Table;
  */
 @NamedQueries({ 
 	@NamedQuery(name = "Salesperson.getSalespersonList",
-							query = "SELECT s FROM Salesperson s WHERE s.deleted = 0  ") 
+							query = "SELECT s FROM Salesperson s WHERE s.deleted = 0  "),
+	@NamedQuery(name = "Salesperson.getSalespersonComboList", 
+							query = "SELECT b FROM Salesperson b WHERE b.deleted = 0 ORDER BY b.name,b.salespersonCode ") 
 })
 
 
@@ -30,6 +32,7 @@ public class Salesperson implements Serializable {
 
 	private static final long serialVersionUID = 6133259940667012450L;
 	public static final String GET_SALES_PERSON_LIST = "Salesperson.getSalespersonList";
+	public static final String GET_SALES_PERSON_COMBO_LIST = "Salesperson.getSalespersonComboList";
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
 	@Column(name = "idSalesperson")
