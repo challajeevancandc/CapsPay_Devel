@@ -13,7 +13,7 @@ Ext.define('CapsPay.view.adminview.setup.deductionlimits.DeductionLimitModel', {
 		/* Deduction Limit store declaration */
 		setupDeductionLimitList : {
 			model : 'CapsPay.model.setup.DeductionLimit',
-			autoLoad : false,
+			autoLoad : true,
 			autoDestroy : true,
 			proxy : {
 				type : 'ajax',
@@ -31,7 +31,7 @@ Ext.define('CapsPay.view.adminview.setup.deductionlimits.DeductionLimitModel', {
 			autoDestroy : true,
 			proxy : {
 				type : 'ajax',
-				url : 'commonController/getDeductionClassList',
+				url : 'commonController/getDeductionClassComboList',
 				reader : {
 					type : 'json',
 					rootProperty : ''

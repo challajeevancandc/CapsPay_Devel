@@ -17,8 +17,8 @@ Ext.define('CapsPay.model.setup.DeductionLimit', {
 				type : 'int'
 			},
 			{
-				name : 'deductionClass',
-				type : 'int'
+				name : 'description',
+				type : 'string'
 			},
 			{
 				name : 'year',
@@ -29,7 +29,7 @@ Ext.define('CapsPay.model.setup.DeductionLimit', {
 				type : 'float'
 			},
 			{
-				name : 'minAgeForCatchUp',
+				name : 'minimumAgeForCatchUp',
 				type : 'int'
 			},
 			{

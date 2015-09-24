@@ -54,7 +54,7 @@ Ext.define('CapsPay.view.adminview.setup.deductionlimits.DeductionLimit',
 							text : 'Class',
 							minWidth : 400,
 							flex : 1,
-							dataIndex : 'deductionClass'
+							dataIndex : 'description'
 						}, {
 							text : 'Year',
 							minWidth : 100,
@@ -66,7 +66,7 @@ Ext.define('CapsPay.view.adminview.setup.deductionlimits.DeductionLimit',
 						}, {
 							text : 'Min Age For Catch Up',
 							minWidth : 200,
-							dataIndex : 'minAgeForCatchUp'
+							dataIndex : 'minimumAgeForCatchUp'
 						}, {
 							text : 'Catch Up Limit',
 							minWidth : 200,

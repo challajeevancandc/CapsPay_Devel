@@ -50,7 +50,7 @@ Ext.define('CapsPay.view.adminview.setup.deductionlimits.DeductionLimitForm', {
 			store : '{deductionClassList}'
 		},
 		reference : 'cmbDeductionClass',
-		name : 'deductionClass'
+		name : 'symmetryTaxId'
 	}, {
 		xtype : 'numberfield',
 		fieldLabel : 'Year',
@@ -84,7 +84,7 @@ Ext.define('CapsPay.view.adminview.setup.deductionlimits.DeductionLimitForm', {
 		maxWidth : 250,
 		maxLength : 4,
 		reference : 'nfMinAgeForCatchUp',
-		name : 'minAgeForCatchUp'
+		name : 'minimumAgeForCatchUp'
 	}, {
 		xtype : 'numberfield',
 		fieldLabel : 'Catch Up Limit',
