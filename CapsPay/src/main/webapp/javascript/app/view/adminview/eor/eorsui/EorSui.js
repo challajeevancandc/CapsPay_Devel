@@ -67,7 +67,7 @@ Ext.define('CapsPay.view.adminview.eor.eorsui.EorSui', {
 			minWidth : 45,
 			resizable : true
 		}, {
-			text : 'Ideor Sui',
+			text : 'Eor Sui Id',
 			minWidth : 100,
 			hidden : true,
 			dataIndex : 'eorSuiId'

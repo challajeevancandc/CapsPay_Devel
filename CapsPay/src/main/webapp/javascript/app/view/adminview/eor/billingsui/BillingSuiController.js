@@ -16,62 +16,87 @@ Ext.define('CapsPay.view.adminview.eor.billingsui.BillingSuiController', {
 	// For year combo store
 	onYearViewRender : function() {
 		var eorCmb = Ext.ComponentQuery.query('#headerEorComboItemId')[0];
-		var store = this.getStore('yearList');
-		// load cost group combo based on eor selection header combo
+		var store = this.getStore('yearComboList');
+		// load billing sui list based upon year
 		Helper.getStoreRecordsBasedUponId(store, eorCmb);
 	},
-
+		
 	onYearSelect : function(cmb, rec, eOpts) {
-		// reload eor sui list based upon year
-		var store = this.getStore('billingSuiList');
-		var eorCmb = Ext.ComponentQuery.query('#headerEorComboItemId')[0];
-		if (eorCmb) {
-			store.getProxy().setExtraParams({
-				'eorId' : eorCmb.getValue(),
-				'year' : cmb.getValue()
-			});
-			store.load();
-		}
-		// reload eor sui list based upon year
-		// Helper.getStoreRecordsBasedUponId(store, cmb);
+		//load eor sui list
+		this.loadBillingSuiListByYear();
 		// Searching the save button
-		var saveBtn = Ext.ComponentQuery.query('button[text="Save"]', cmb.up(
-				'tabpanel').getActiveTab())[0];
+		var saveBtn = Ext.ComponentQuery.query('button[text="Save"]',this.getView())[0];
 		if (saveBtn) {
 			// enabling save button
 			saveBtn.setDisabled(false);
 		}
 	},
 	
+	onYearEnter : function(field, e){
+        if (e.getKey() == e.ENTER) {
+        	//load billing sui list
+    		this.loadBillingSuiListByYear();
+        }
+    },
+    
+    onKeyUp : function( field, e, eOpts){
+    	if(field.getRawValue().trim() !=  '' && field.getRawValue().length == 4){
+    		//load billing sui list
+    		this.loadBillingSuiListByYear();
+    	}
+    },
+    
+    loadBillingSuiListByYear : function(){
+    	var regExp = /^\.?\d+$/;
+    	if(!regExp.test(this.lookupReference('billingSuiYearCombo').getRawValue().trim())){
+    		Helper.showMessage('Information','Please enter valid year', null, Ext.MessageBox.INFO);
+    		return ;
+    	}
+    	// load billing sui list based upon year
+		var store = this.getStore('billingSuiList');
+		var eorCmb = Ext.ComponentQuery.query('#headerEorComboItemId')[0];
+		var yearCmb = this.lookupReference('billingSuiYearCombo');
+		if (eorCmb) {
+			store.getProxy().setExtraParams({
+				'eorId' : eorCmb.getValue(),
+				'year' : yearCmb.getRawValue()
+			});
+			store.load();
+		}
+		var recordIndex = this.getStore('yearComboList').findExact('year',parseInt(this.lookupReference('billingSuiYearCombo').getRawValue()));
+		if(recordIndex == -1){
+			// Searching the save button
+			var saveBtn = Ext.ComponentQuery.query('button[text="Save"]',this.getView())[0];
+			saveBtn.setDisabled(false);
+			// if year does not exist in combo then reload year combo
+			this.getStore('yearComboList').reload();
+		}
+    },
+	
 	//overriding save functionality
 	onSaveBtnClick : function(btn) {
-		this.currentForm = this.lookupReference(this.getView().formReference);
+		this.currentForm = this.lookupReference('billingSuiForm');
 		var eorCmb = Ext.ComponentQuery.query('#headerEorComboItemId')[0];
 		var formFieldValues = this.currentForm.getValues();
-		formFieldValues.year = this.lookupReference('gridBillingSuiYearCmb').getValue();
+		formFieldValues.year = this.lookupReference('billingSuiYearCombo').getValue();
 		formFieldValues.eorId = eorCmb.getValue();
 		//Mixin - function to save the form
 		if (formFieldValues.billingSuiId != null && formFieldValues.billingSuiId != '') { // update the record
-			this.saveFormDetails(this.lookupReference(this.getView().gridReference),
-					this.currentForm, formFieldValues, true);
+			this.saveFormDetails(this.lookupReference('billingSuiGrid'),this.currentForm, formFieldValues, true);
 		} else { // new record saving
-			this.saveFormDetails(this.lookupReference(this.getView().gridReference),
-					this.currentForm, formFieldValues, false);
+			this.saveFormDetails(this.lookupReference('billingSuiGrid'),this.currentForm, formFieldValues, false);
 		}
 	},
 	
 	/* used this viewmodel initialization function to disable the save button when viewmodel is initializing */
 	initViewModel : function(viewModel) { 
-		var saveBtn = Ext.ComponentQuery.query('button[text="Save"]', this
-				.getView())[0];
+		var saveBtn = Ext.ComponentQuery.query('button[text="Save"]', this.getView())[0];
 		if (saveBtn != undefined)
 			saveBtn.setDisabled(true);
 	},
 	// Reseting the form
 	onClearBtnClick : function(btn) {
-		this
-				.resetFormFields(this
-						.lookupReference(this.getView().formReference));
+		this.resetFormFields(this.lookupReference(this.getView().formReference));
 		this.lookupReference('fileUpload').hide();
 	},
 	onExportBtnClick : function(btn) {
