@@ -39,14 +39,14 @@ public class SystemPrinterController {
 	public @ResponseBody
 	List<SystemPrinterDto> getAllSystemPrintersList() {
 		logger.info("SystemPrinterController -> getAllSystemPrintersList");
-		List<SystemPrinterDto> SystemPrinterDto = new ArrayList<SystemPrinterDto>();
+		List<SystemPrinterDto> systemPrinterDto = new ArrayList<SystemPrinterDto>();
 		try {
-			SystemPrinterDto = systemPrinterService.getAllSystemPrintersList();
+			systemPrinterDto = systemPrinterService.getAllSystemPrintersList();
 
 		} catch (Exception e) {
 			e.printStackTrace();
 		}
-		return SystemPrinterDto;
+		return systemPrinterDto;
 	}
 	
 	/**
