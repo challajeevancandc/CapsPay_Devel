@@ -7,7 +7,7 @@ public class DeductionClassDto implements Serializable {
 
 	private static final long serialVersionUID = -1848306061019399209L;
 
-	private Long id;
+	private Long deductionClassId;
 	private Integer symmetryTaxId;
 	private String description;
 	private Integer deleted = 0;
@@ -15,14 +15,13 @@ public class DeductionClassDto implements Serializable {
 	private Date createDatetime;
 	private Date updateDatetime;
 	private Long updateUser;
-	private Boolean success = false;
 
-	public Long getId() {
-		return id;
+	public Long getDeductionClassId() {
+		return deductionClassId;
 	}
 
-	public void setId(Long id) {
-		this.id = id;
+	public void setDeductionClassId(Long deductionClassId) {
+		this.deductionClassId = deductionClassId;
 	}
 
 	public Integer getSymmetryTaxId() {
@@ -79,14 +78,6 @@ public class DeductionClassDto implements Serializable {
 
 	public void setUpdateUser(Long updateUser) {
 		this.updateUser = updateUser;
-	}
-
-	public Boolean getSuccess() {
-		return success;
-	}
-
-	public void setSuccess(Boolean success) {
-		this.success = success;
 	}
 
 }

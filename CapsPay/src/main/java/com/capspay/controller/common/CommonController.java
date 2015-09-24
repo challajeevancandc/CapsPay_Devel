@@ -26,8 +26,7 @@ import com.capspay.service.common.CommonService;
 @RestController
 public class CommonController {
 
-	private static final Logger logger = LoggerFactory
-			.getLogger(CommonController.class);
+	private static final Logger logger = LoggerFactory.getLogger(CommonController.class);
 
 	@Autowired
 	private CommonService commonService;
@@ -130,12 +129,17 @@ public class CommonController {
 	 * @return
 	 */
 
-	@RequestMapping(value = "/commonController/getDeductionClassList", method = RequestMethod.GET)
+	@RequestMapping(value = "/commonController/getDeductionClassComboList", method = RequestMethod.GET)
 	public @ResponseBody
-	List<DeductionClassComboDto> getDeductionClassList(String filterParam) {
-		logger.info("CommonController -> getDeductionClassList");
-		List<DeductionClassComboDto> deductionClassComboDtoList = this.commonService
-				.getDeductionClassList(filterParam);
+	List<DeductionClassComboDto> getDeductionClassComboList(String filterParam) {
+		
+		List<DeductionClassComboDto> deductionClassComboDtoList = null;
+		try {
+			logger.info("CommonController -> getDeductionClassComboList");
+			deductionClassComboDtoList = this.commonService.getDeductionClassComboList(filterParam);
+		} catch (Exception e) {
+			e.printStackTrace();
+		}
 		return deductionClassComboDtoList;
 	}
 	
