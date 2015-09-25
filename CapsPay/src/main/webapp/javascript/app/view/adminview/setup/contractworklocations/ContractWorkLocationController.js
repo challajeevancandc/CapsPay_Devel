@@ -13,16 +13,13 @@ Ext.define('CapsPay.view.adminview.setup.contractworklocations.ContractWorkLocat
 	 * functionality on respective button click
 	 */
 	mixins : [ 'CapsPay.util.CommonToolbarFunction' ],
-	onWorkLocationNameSelect : function(field, newValue,
-			oldValue) {
-		var selectedContractId = this.lookupReference('gridContractWorkLocationCmb').getValue();
-		this.lookupReference('relatedContractId').setValue(selectedContractId);
-		this.lookupReference('locationCode').setValue(field.getSelectedRecord().get('locationCode'));
-	},
 	
-	onContractNameSelect : function(cmb, rec, eOpts) {
-		var store = this.getStore('setupContractWorkLocationsList');
-		// reload records based upon id selection
+	onWorkLocationNameSelect : function(cmb, record, eOpts) {
+		this.lookupReference('txtLocationCode').setValue(record.get('locationCode'));
+	},
+	onContractNameSelect : function(cmb, rec, eOpts){
+		var store = this.getStore('setupContractWorkLocationList');
+		// load contract hire location list based upon contract id
 		Helper.getStoreRecordsBasedUponId(store, cmb);
 		// Searching the save button
 		var saveBtn = Ext.ComponentQuery.query('button[text="Save"]', this.getView())[0];
@@ -32,15 +29,28 @@ Ext.define('CapsPay.view.adminview.setup.contractworklocations.ContractWorkLocat
 		}
 	},
 	
-	/*
-	 * used this viewmodel initialization function to disable
-	 * the save button when viewmodel is initializing
-	 */
+	// Saving/Updating the form
+	onSaveBtnClick : function(btn) {
+		this.currentForm = this.lookupReference('contractWorkLocationForm');
+		this.currentGrid = this.lookupReference('contractWorkLocationGrid');
+		var contractCmb = this.lookupReference('gridContractWorkLocationCmb');
+		var formFieldValues = this.currentForm.getValues();
+		formFieldValues.contractId = contractCmb.getValue();
+		if(this.currentForm.isValid()){
+			if (formFieldValues.contractWorkLocationId != null && formFieldValues.contractWorkLocationId != '') { // update the record
+				this.saveFormDetails(this.currentGrid, this.currentForm, formFieldValues, true);
+			} else { // new record saving
+				this.saveFormDetails(this.currentGrid, this.currentForm, formFieldValues, false);
+			}
+		}
+	},
+	
+	// used this viewmodel initialization function to disable the save button when viewmodel is initializing
 	initViewModel : function(viewModel) {
-		var saveBtn = Ext.ComponentQuery.query(
-				'button[text="Save"]', this.getView())[0];
-		if (saveBtn != undefined)
+		var saveBtn = Ext.ComponentQuery.query('button[text="Save"]', this.getView())[0];
+		if (saveBtn != undefined){
 			saveBtn.setDisabled(true);
+		}
 	}
 
 });

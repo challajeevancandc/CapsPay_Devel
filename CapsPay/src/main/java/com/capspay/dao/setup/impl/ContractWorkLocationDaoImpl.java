@@ -13,62 +13,64 @@ import org.springframework.stereotype.Repository;
 
 import com.capspay.dao.setup.ContractWorkLocationDao;
 import com.capspay.model.setup.ContractWorkLocation;
+import com.capspay.model.system.Location;
 
 @Repository
+@SuppressWarnings("unchecked")
 public class ContractWorkLocationDaoImpl implements ContractWorkLocationDao {
 	private static final Logger logger = LoggerFactory.getLogger(ContractWorkLocationDaoImpl.class);
 
 	@PersistenceContext
 	private EntityManager entityManager;
 
+	/**
+	 * Get Contract Work Location list 
+	 */
+	
 	@Override
-	@SuppressWarnings("unchecked")
-	public List<ContractWorkLocation> getContractWorkLocationsList(int contractId, String filterByParam, String orderByParam) {
-		logger.info("ContractWorkLocationDaoImpl -> getContractWorkLocationsList");
+	public List<ContractWorkLocation> getContractWorkLocationList(Long contractId) {
+		logger.info("ContractWorkLocationDaoImpl -> getContractWorkLocationList");
 		List<ContractWorkLocation> contractWorkLocationList = new ArrayList<ContractWorkLocation>();
-		Query query;
 		try {
-			query = entityManager.createNamedQuery(ContractWorkLocation.GET_CONTRACT_WORK_LOCATION_LIST,ContractWorkLocation.class);
-			query.setParameter("contractId", contractId);
-			contractWorkLocationList = query.getResultList();
+			Query resultQuery = entityManager.createNamedQuery(ContractWorkLocation.GET_CONTRACT_WORK_LOCATION_LIST);
+			resultQuery.setParameter("contractId", contractId);
+			contractWorkLocationList =  resultQuery.getResultList();
 		} catch (Exception e) {
-			// TODO Auto-generated catch block
 			e.printStackTrace();
 		}
-		
 		return contractWorkLocationList;
-		/*
-		 * return (List<ContractWorkLocation>) this.sessionFactory
-		 * .getCurrentSession().createCriteria(ContractWorkLocation.class)
-		 * .add(Restrictions.eq("idContract", id)).list();
-		 */
+		
 	}
-
+	
 	/**
-	 * saving or update contract work location data to database .
+	 * Save or update Contract Work Location
 	 */
+	
 	@Override
-	public ContractWorkLocation saveOrUpdateContractWorkLocation(
-			ContractWorkLocation contractWorkLocation) {
-		/*
-		 * Serializable idContractWorkLocation = null; Session session =
-		 * this.sessionFactory.getCurrentSession(); logger.info(
-		 * "ContractWorkLocationDaoImpl -> saveOrUpdateContractWorkLocation");
-		 * try { // To update/delete contract work location if
-		 * contractworklocation // id is // already exist if
-		 * (contractWorkLocation.getId() != null) {
-		 * logger.info("ContractWorkLocationDaoImpl -> Update ContractWorkLocation"
-		 * ); session.update(contractWorkLocation); idContractWorkLocation =
-		 * contractWorkLocation.getId(); } else { // save contract in case of
-		 * new or copy
-		 * logger.info("ContractWorkLocationDaoImpl -> save ContractWorkLocation"
-		 * ); idContractWorkLocation = session.save(contractWorkLocation); } }
-		 * catch (Exception e) { e.printStackTrace(); } Object obj =
-		 * session.get(ContractWorkLocation.class, idContractWorkLocation);
-		 * ContractWorkLocation contractWorkLocationObj = (ContractWorkLocation)
-		 * obj;
-		 */
-		return null;
+	public ContractWorkLocation saveOrUpdateContractWorkLocation(ContractWorkLocation contractWorkLocation){
+		logger.info("ContractWorkLocationDaoImpl -> saveOrUpdateContractWorkLocation");
+		try {
+			contractWorkLocation = entityManager.merge(contractWorkLocation);
+		} catch (Exception e) {
+			e.printStackTrace();
+		}
+		return contractWorkLocation;
+	}
+	
+	/**
+	 * Get Location information based upon locationId
+	 */
+	
+	@Override
+	public Location getLocationById(final Long locationId){
+		logger.info("ContractWorkLocationDaoImpl -> getLocationById");
+		Location location = new Location();
+		try {
+			location = (Location)entityManager.find(Location.class, locationId);
+		} catch (Exception e) {
+			e.printStackTrace();
+		}
+		return location;
 	}
 
 	public void setEntityManager(EntityManager entityManager) {

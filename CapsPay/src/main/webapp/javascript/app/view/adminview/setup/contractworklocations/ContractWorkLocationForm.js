@@ -34,11 +34,9 @@ Ext.define('CapsPay.view.adminview.setup.contractworklocations.ContractWorkLocat
 		name : 'contractWorkLocationId'
 	}, {
 		xtype : 'customtextfield',
-		fieldLabel : 'ContractId',
+		fieldLabel : 'UpdateCount',
 		hidden : true,
-		reference : 'relatedContractId',
-		name : 'contractId',
-		allowblank : false
+		name : 'updateCount'
 	},
 	/* end of hidden */
 	{
@@ -46,14 +44,14 @@ Ext.define('CapsPay.view.adminview.setup.contractworklocations.ContractWorkLocat
 		selectOnFocus : true,
 		fieldLabel : 'Work Loc Name',
 		allowBlank : false,
-		name : 'locationId',
 		reference : 'workLocationName',
 		bind : {
 			store : '{locationCodeList}'
 		},
-		valueField : 'id',//<------------------
+		valueField : 'locationId',
 		displayField : 'locationName',
 		queryMode : 'local',
+		name : 'locationId',
 		listeners : {
 			select : 'onWorkLocationNameSelect'
 		}
@@ -62,8 +60,8 @@ Ext.define('CapsPay.view.adminview.setup.contractworklocations.ContractWorkLocat
 		fieldLabel : 'Work Loc Code',
 		allowBlank : false,
 		editable : false,
-		name : 'locCode1',
-		reference : 'locCode'
+		name : 'locationCode',
+		reference : 'txtLocationCode'
 	}, {
 		xtype : 'container',
 		layout : 'hbox',

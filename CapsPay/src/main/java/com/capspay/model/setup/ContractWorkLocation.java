@@ -2,7 +2,6 @@ package com.capspay.model.setup;
 
 import java.io.Serializable;
 import java.util.Date;
-import java.util.List;
 
 import javax.persistence.Column;
 import javax.persistence.Entity;
@@ -13,7 +12,7 @@ import javax.persistence.Id;
 import javax.persistence.JoinColumn;
 import javax.persistence.NamedQueries;
 import javax.persistence.NamedQuery;
-import javax.persistence.OneToMany;
+import javax.persistence.OneToOne;
 import javax.persistence.Table;
 
 import com.capspay.model.system.Location;
@@ -21,84 +20,49 @@ import com.capspay.model.system.Location;
 /**
  * model for set up Contract Work Location
  * 
- * @author pdevi
+ * @author svangara
  * 
  */
-@NamedQueries({ @NamedQuery(name = "ContractWorkLocation.getContractWorkLocationsList", query = "SELECT c FROM ContractWorkLocation c WHERE c.deleted = 0 AND c.contractId = :contractId ") })
+@NamedQueries({ 
+	@NamedQuery(name = "ContractWorkLocation.getContractWorkLocationsList", 
+			query = "SELECT c FROM ContractWorkLocation c WHERE c.deleted = 0 AND c.contractId = :contractId ") 
+	})
+
 @Entity
 @Table(name = "hg_contract_work_location")
 public class ContractWorkLocation implements Serializable {
 
 	private static final long serialVersionUID = 6669989610937487808L;
+	
 	public static final String GET_CONTRACT_WORK_LOCATION_LIST = "ContractWorkLocation.getContractWorkLocationsList";
+	
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
-	@Column(name = "IDCONTRACT_WORK_LOCATION")
+	@Column(name = "idContract_work_location")
 	private Long contractWorkLocationId;
 
-	// @Column(name = "LOC_CODE")
-	private String locationCode;
+	@Column(name = "idLocation")
+	private Long locationId;
 
-	@Column(name = "LOC_NAME")
-	private String locationName;
+	@Column(name = "idContract")
+	private Long contractId;
 
-	@Column(name = "IDLOCATION")
-	private Integer locationId;
-
-	@Column(name = "IDCONTRACT")
-	private Integer contractId;
-
-	@Column(name = "DELETED")
+	@Column(name = "Deleted")
 	private Integer deleted = 0;
 
-	@Column(name = "UPDATE_COUNT")
+	@Column(name = "update_count")
 	private Integer updateCount = 0;
 
 	@Column(name = "update_datetime")
 	private Date updateDatetime = new Date();
 
-	@Column(name = "UPDATE_USER")
+	@Column(name = "update_user")
 	private Long updateUser;
 
-	@OneToMany(orphanRemoval = true, fetch = FetchType.EAGER)
-	@JoinColumn(name = "idLocation")
-	List<Location> locations;
+	@OneToOne(orphanRemoval = true, fetch = FetchType.EAGER)
+	@JoinColumn(name = "idLocation", updatable = false, insertable = false)
+	Location locationObj;
 
-	public List<Location> getLocations() {
-		return locations;
-	}
-
-	public void setLocations(List<Location> locations) {
-		this.locations = locations;
-	}
-
-	public String getLocationCode() {
-		return locationCode;
-	}
-
-	public void setLocationCode(String locationCode) {
-		this.locationCode = locationCode;
-	}
-
-	public String getLocationName() {
-		return locationName;
-	}
-
-	public void setLocationName(String locationName) {
-		this.locationName = locationName;
-	}
-
-	/*
-	 * @OneToOne(targetEntity = Location.class, cascade = CascadeType.ALL)
-	 * 
-	 * @JoinColumn(name = "locationId", referencedColumnName = "locationId",
-	 * insertable = false, updatable = false) private Location location;
-	 */
-	/*
-	 * public Location getLocation() { return location; }
-	 * 
-	 * public void setLocation(Location location) { this.location = location; }
-	 */
 	public Long getContractWorkLocationId() {
 		return contractWorkLocationId;
 	}
@@ -107,19 +71,19 @@ public class ContractWorkLocation implements Serializable {
 		this.contractWorkLocationId = contractWorkLocationId;
 	}
 
-	public Integer getLocationId() {
+	public Long getLocationId() {
 		return locationId;
 	}
 
-	public void setLocationId(Integer locationId) {
+	public void setLocationId(Long locationId) {
 		this.locationId = locationId;
 	}
 
-	public Integer getContractId() {
+	public Long getContractId() {
 		return contractId;
 	}
 
-	public void setContractId(Integer contractId) {
+	public void setContractId(Long contractId) {
 		this.contractId = contractId;
 	}
 
@@ -128,11 +92,7 @@ public class ContractWorkLocation implements Serializable {
 	}
 
 	public void setDeleted(Integer deleted) {
-		if (deleted == null) {
-			this.deleted = 0;
-		} else {
-			this.deleted = deleted;
-		}
+		this.deleted = deleted;
 	}
 
 	public Integer getUpdateCount() {
@@ -140,11 +100,7 @@ public class ContractWorkLocation implements Serializable {
 	}
 
 	public void setUpdateCount(Integer updateCount) {
-		if (updateCount == null) {
-			this.updateCount = 0;
-		} else {
-			this.updateCount = updateCount + 1;
-		}
+		this.updateCount = updateCount;
 	}
 
 	public Date getUpdateDatetime() {
@@ -152,11 +108,7 @@ public class ContractWorkLocation implements Serializable {
 	}
 
 	public void setUpdateDatetime(Date updateDatetime) {
-		if (updateDatetime == null) {
-			this.updateDatetime = new Date();
-		} else {
-			this.updateDatetime = updateDatetime;
-		}
+		this.updateDatetime = updateDatetime;
 	}
 
 	public Long getUpdateUser() {
@@ -166,4 +118,13 @@ public class ContractWorkLocation implements Serializable {
 	public void setUpdateUser(Long updateUser) {
 		this.updateUser = updateUser;
 	}
+
+	public Location getLocationObj() {
+		return locationObj;
+	}
+
+	public void setLocationObj(Location locationObj) {
+		this.locationObj = locationObj;
+	}
+	
 }
