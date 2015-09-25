@@ -11,7 +11,6 @@ public class WcGroupDetailDto implements Serializable {
 	private Long wcGroupDetailId;
 	private Long wcGroupId;
 	private Long wcCodeId;
-	private String wcGroup;
 	private String wcCode;
 	private String state;
 	private Date effectiveDate;
@@ -48,14 +47,6 @@ public class WcGroupDetailDto implements Serializable {
 
 	public void setWcCodeId(Long wcCodeId) {
 		this.wcCodeId = wcCodeId;
-	}
-
-	public String getWcGroup() {
-		return wcGroup;
-	}
-
-	public void setWcGroup(String wcGroup) {
-		this.wcGroup = wcGroup;
 	}
 
 	public String getWcCode() {

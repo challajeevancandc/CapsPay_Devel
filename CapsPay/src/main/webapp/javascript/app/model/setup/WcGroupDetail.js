@@ -13,36 +13,20 @@ Ext.define('CapsPay.model.setup.WcGroupDetail', {
 				type : 'int'
 			},
 			{
-				name : 'wcCodeId',
-				type : 'int'
-			},
-			{
 				name : 'wcGroupId',
 				type : 'int'
 			},
 			{
-				name : 'state',
-				type : 'string'
+				name : 'wcCodeId',
+				type : 'int'
 			},
 			{
 				name : 'wcCode',
 				type : 'string'
 			},
 			{
-				name : 'isBasedOnHours',
-				type : 'int'
-			},
-			{
-				name : 'isExcludeCorps',
-				type : 'int'
-			},
-			{
-				name : 'rate',
-				type : 'float'
-			},
-			{
-				name : 'limit',
-				type : 'float'
+				name : 'state',
+				type : 'string'
 			},
 			{
 				name : 'effectiveDate',
@@ -52,8 +36,28 @@ Ext.define('CapsPay.model.setup.WcGroupDetail', {
 				}
 			},
 			{
-				name : 'wcStateId',
+				name : 'importDatetime',
+				type : 'date'
+			},
+			{
+				name : 'importFileName',
+				type : 'string'
+			},
+			{
+				name : 'isBasedOnHours',
 				type : 'int'
+			},
+			{
+				name : 'isExcludeCorporations',
+				type : 'int'
+			},
+			{
+				name : 'rate',
+				type : 'float'
+			},
+			{
+				name : 'limit',
+				type : 'float'
 			},
 			{
 				name : 'updateUser',

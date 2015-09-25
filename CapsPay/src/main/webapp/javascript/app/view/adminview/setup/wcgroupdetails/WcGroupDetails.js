@@ -38,7 +38,7 @@ Ext.define('CapsPay.view.adminview.setup.wcgroupdetails.WcGroupDetails', {
 			fieldLabel : 'W/C Group',
 			cls : 'tbLblCls',
 			labelSeparator : '',
-			valueField : 'wcGroup',
+			valueField : 'wcGroupId',
 			displayField : 'wcGroupDesc',
 			name:'wcGroupId',
 			emptyText : 'Select Group...',
@@ -52,11 +52,10 @@ Ext.define('CapsPay.view.adminview.setup.wcgroupdetails.WcGroupDetails', {
 			},
 			bind : {
 				store : '{wcGroupList}'
+			},
+			listeners : {
+				select : 'onWcGroupStateSelect'
 			}
-		// ,
-		// listeners : {
-		// select : 'onWcGroupSelect'
-		// }
 
 		}, {
 			xtype : 'combo',
@@ -78,15 +77,32 @@ Ext.define('CapsPay.view.adminview.setup.wcgroupdetails.WcGroupDetails', {
 			},
 			bind : {
 				store : '{stateList}'
+			},
+			listeners : {
+				select : 'onWcGroupStateSelect'
 			}
-//			,
-//			listeners : {
-//				select : 'onWcGroupStateSelect'
-//			}
 		}],
 		columns : [ {
 			xtype : 'rownumberer',
 			width : 40
+		}, {
+			text : 'Wc State Id',
+			minWidth : 100,
+			hidden : true,
+			flex : 1,
+			dataIndex : 'wcGroupDetailId'
+		}, {
+			text : 'Wc Code Id',
+			minWidth : 100,
+			hidden : true,
+			flex : 1,
+			dataIndex : 'wcCodeId'
+		}, {
+			text : 'Wc Group Id',
+			minWidth : 100,
+			hidden : true,
+			flex : 1,
+			dataIndex : 'wcGroupId'
 		}, {
 			text : 'State',
 			minWidth : 100,
@@ -98,15 +114,17 @@ Ext.define('CapsPay.view.adminview.setup.wcgroupdetails.WcGroupDetails', {
 			flex : 1,
 			dataIndex : 'wcCode'
 		}, {
+			xtype: 'checkcolumn',
 			text : 'Based On Hours',
 			minWidth : 150,
 			flex : 1,
 			dataIndex : 'isBasedOnHours'
 		}, {
+			xtype: 'checkcolumn',
 			text : 'Exclude Corps',
 			minWidth : 120,
 			flex : 1,
-			dataIndex : 'isExcludeCorps'
+			dataIndex : 'isExcludeCorporations'
 		}, {
 			text : 'Rate',
 			minWidth : 200,
@@ -121,20 +139,7 @@ Ext.define('CapsPay.view.adminview.setup.wcgroupdetails.WcGroupDetails', {
 			text : 'Effective Date',
 			minWidth : 200,
 			flex : 1,
-			renderer : Ext.util.Format.dateRenderer('Y-m-d'),
 			dataIndex : 'effectiveDate'
-		}, {
-			text : 'Wc State Id',
-			minWidth : 100,
-			hidden : true,
-			flex : 1,
-			dataIndex : 'wcStateId'
-		}, {
-			text : 'Wc Code Id',
-			minWidth : 100,
-			hidden : true,
-			flex : 1,
-			dataIndex : 'wcCodeId'
 		}, {
 			text : 'Update User',
 			minWidth : 130,
@@ -146,7 +151,6 @@ Ext.define('CapsPay.view.adminview.setup.wcgroupdetails.WcGroupDetails', {
 			minWidth : 130,
 			hidden : true,
 			flex : 1,
-			renderer : Ext.util.Format.dateRenderer('Y-m-d'),
 			dataIndex : 'updateDatetime'
 		}, {
 			text : 'Update Count',
@@ -158,14 +162,14 @@ Ext.define('CapsPay.view.adminview.setup.wcgroupdetails.WcGroupDetails', {
 		bind : {
 			store : '{setupWcGroupDetailsList}'
 		},
-		flex : 1,
-		listeners : {
-			itemclick : 'onWcGroupDetailsSelect'
-		}
+		flex : 1//,
+//		listeners : {
+//			itemclick : 'onWcGroupDetailsSelect'
+//		}
 	}, {
 		xtype : 'setup-wcgroupdetailsform',
 		region : 'south',
-		url : 'wcGroupDetailsController/saveOrUpdateWcGroupDetails',
+		url : 'wcGroupDetailsController/saveOrUpateWcGroupDetail',
 		flex : 2,
 		maxHeight : 210,
 		split : true,
