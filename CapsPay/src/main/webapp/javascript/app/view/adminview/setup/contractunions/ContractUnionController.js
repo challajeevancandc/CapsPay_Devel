@@ -38,7 +38,7 @@ Ext.define('CapsPay.view.adminview.setup.contractunions.ContractUnionController'
 			this.lookupReference('formContractNameCombo').setDisabled(false);
 			this.lookupReference('unionToCopyCombo').setDisabled(false);
 			this.lookupReference('unionLocalCombo').setDisabled(false);
-			this.getUnionLocalsByContractType(rec.get('contractType'),false);
+			this.getMissingContractUnionLocalsByContractId(rec.get('contractId'),false);
 		}
 		else{
 			//disabling move button
@@ -46,7 +46,7 @@ Ext.define('CapsPay.view.adminview.setup.contractunions.ContractUnionController'
 			this.lookupReference('formContractNameCombo').setDisabled(false);
 			this.lookupReference('unionToCopyCombo').setDisabled(true);
 			this.lookupReference('unionLocalCombo').setDisabled(true);
-			this.getUnionLocalsByContractType(this.selectedContractUnion.get('contractType'),true);
+			this.getMissingContractUnionLocalsByContractId(this.selectedContractUnion.get('contractId'),true);
 		}
 	},
 	
@@ -64,11 +64,11 @@ Ext.define('CapsPay.view.adminview.setup.contractunions.ContractUnionController'
 		}
 	},
 	
-	getUnionLocalsByContractType : function(contractType,showSelectedUnionLocal){
+	getMissingContractUnionLocalsByContractId : function(contractId,showSelectedUnionLocal){
 		var me = this;
 		// Get store from view model
-		var unionLocalStore = this.getStore('unionLocalComboListByContractType');
-		unionLocalStore.getProxy().setExtraParams({'contractType' : contractType});
+		var unionLocalStore = this.getStore('missingContractUnionComboListByContractId');
+		unionLocalStore.getProxy().setExtraParams({'contractId' : contractId});
 		//load union local combo store based upon contract type
 		unionLocalStore.load(function(records,operation,success){
 			if(success) {

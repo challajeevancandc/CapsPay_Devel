@@ -42,7 +42,6 @@ public class ContractUnionController {
 		List<ContractUnionDto> contractUnionDtoList = new ArrayList<ContractUnionDto>();
 		try {
 			contractUnionDtoList = contractUnionService.getContractUnionList(contractId);
-
 		} catch (Exception e) {
 			e.printStackTrace();
 		}
@@ -76,5 +75,24 @@ public class ContractUnionController {
 			e.printStackTrace();
 		}
 		return contractUnionDto;
+	}
+	
+	/**
+	 * 
+	 * @param contractId
+	 * @return
+	 */
+	
+	@RequestMapping(value = "/contractUnionController/getMissingContractUnionComboListByContractId", method = RequestMethod.GET)
+	public @ResponseBody
+	List<Object[]> getMissingContractUnionComboListByContractId(final Long contractId) {
+		logger.info("ContractUnionController -> getMissingContractUnionComboListByContractId");
+		List<Object[]> missingContractUnionComboList = new ArrayList<Object[]>();
+		try {
+			missingContractUnionComboList = contractUnionService.getMissingContractUnionComboListByContractId(contractId);
+		} catch (Exception e) {
+			e.printStackTrace();
+		}
+		return missingContractUnionComboList;
 	}
 }

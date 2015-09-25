@@ -10,4 +10,5 @@ public interface ContractUnionService {
 	
 	ContractUnionDto saveOrUpdateContractUnion (ContractUnionDto contractUnionDto);
 
+	List<Object[]> getMissingContractUnionComboListByContractId (final Long contractId);
 }
