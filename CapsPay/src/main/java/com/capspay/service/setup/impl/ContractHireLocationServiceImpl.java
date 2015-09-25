@@ -66,7 +66,7 @@ public class ContractHireLocationServiceImpl implements ContractHireLocationServ
 		}
 		contractHireLocation.setUpdateDatetime(new Date());
 		contractHireLocation = this.contractHireLocationDao.saveOrUpdateContractHireLocation(contractHireLocation);
-		logger.info("ContractHireLocationServiceImpl -> saveOrUpdateClientBenefitGroup");
+		logger.info("ContractHireLocationServiceImpl -> saveOrUpdateContractHireLocation");
 		BeanUtils.copyProperties(contractHireLocation, contractHireLocationDto);
 		//getting the benefit group based upon benefit group id
 		if(contractHireLocationDto.getDeleted() != 1){
