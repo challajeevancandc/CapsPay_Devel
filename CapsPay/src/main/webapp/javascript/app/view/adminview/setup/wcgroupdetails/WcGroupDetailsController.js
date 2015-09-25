@@ -12,12 +12,44 @@ Ext.define('CapsPay.view.adminview.setup.wcgroupdetails.WcGroupDetailsController
 	 * respective button click
 	 */
 	mixins : [ 'CapsPay.util.CommonToolbarFunction' ],
+	
+	onWcCodeSelect : function(cmb, rec, eOpts) {
+		this.lookupReference('wcCodeDescription').setValue(cmb.getSelectedRecord().get('description'));
+	},
+
+	onWcGroupStateSelect : function(cmb, rec, eOpts) {
+		debugger;
+		var wcGroupCmb = this.lookupReference('wcGroupCmb');
+		var stateCmb = this.lookupReference('wcGroupStateCmb');
+		var store = this.getStore('setupWcGroupDetailsList');
+		// load w/c group details based upon state
+//		Helper.getStoreRecordsBasedUponId(store, cmb);
+		
+		if (wcGroupCmb.getValue() && stateCmb.getValue()) {
+			store.getProxy().setExtraParams({
+				'wcGroupId' : wcGroupCmb.getValue(),
+				'state' : stateCmb.getValue()
+			});
+			store.load();
+		
+		// Searching the save button
+		var saveBtn = Ext.ComponentQuery.query('button[text="Save"]', cmb.up('tabpanel').getActiveTab())[0];
+		if (saveBtn) {
+			// enabling save button
+			saveBtn.setDisabled(false);
+		}
+		}
+	},
 
 	//saving/updating the form
 	onSaveBtnClick : function(btn) {
 		this.currentForm = this.lookupReference('wcGroupDetailsForm');
 		this.currentGrid = this.lookupReference('wcGroupDetailsGrid');
+		var wcGroupCmb = this.lookupReference('wcGroupCmb');
+		var stateCmb = this.lookupReference('wcGroupStateCmb');
 		var formFieldValues = this.currentForm.getValues();
+		formFieldValues.wcGroupId = wcGroupCmb.getValue();
+		formFieldValues.state = stateCmb.getValue();
 		// update the record
 		if (formFieldValues.wcGroupDetailId != null && formFieldValues.wcGroupDetailId != '') { 
 			this.saveFormDetails(this.currentGrid, this.currentForm, formFieldValues, true);
@@ -25,28 +57,6 @@ Ext.define('CapsPay.view.adminview.setup.wcgroupdetails.WcGroupDetailsController
 			this.saveFormDetails(this.currentGrid, this.currentForm, formFieldValues, false);
 		}
 	
-	},
-	
-	onWcGroupSelect : function(cmb, rec, eOpts) {
-		var store = this.getStore('wcGroupStateList');
-		// load state based upon w/c group selection
-		Helper.getStoreRecordsBasedUponId(store, cmb);
-	},
-
-	onWcGroupStateSelect : function(cmb, rec, eOpts) {
-		var store = this.getStore('setupWcGroupDetailsList');
-		// load w/c group details based upon state
-		Helper.getStoreRecordsBasedUponId(store, cmb);
-		// Searching the save button
-		var saveBtn = Ext.ComponentQuery.query('button[text="Save"]', cmb.up('tabpanel').getActiveTab())[0];
-		if (saveBtn) {
-			// enabling save button
-			saveBtn.setDisabled(false);
-		}
-	},
-
-	onWcCodeSelect : function(cmb, rec, eOpts) {
-		this.lookupReference('wcCodeDescription').setValue(cmb.getSelectedRecord().get('description'));
 	},
 
 	// used this viewmodel initialization function to disable the save

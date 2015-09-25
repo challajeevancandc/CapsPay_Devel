@@ -16,7 +16,7 @@ Ext.define('CapsPay.view.adminview.setup.wcgroupdetails.WcGroupDetailsModel', {
 			autoDestroy : true,
 			proxy : {
 				type : 'ajax',
-				url : 'wcGroupDetailsController/getWcGroupDetailsList',
+				url : 'wcGroupDetailsController/getWcGroupDetailList',
 				reader : {
 					type : 'json',
 					rootProperty : ''

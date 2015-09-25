@@ -6,11 +6,14 @@ import java.util.Date;
 
 import javax.persistence.Column;
 import javax.persistence.Entity;
+import javax.persistence.FetchType;
 import javax.persistence.GeneratedValue;
 import javax.persistence.GenerationType;
 import javax.persistence.Id;
+import javax.persistence.JoinColumn;
 import javax.persistence.NamedQueries;
 import javax.persistence.NamedQuery;
+import javax.persistence.OneToOne;
 import javax.persistence.Table;
 
 @NamedQueries({
@@ -69,15 +72,16 @@ public class WcGroupDetail implements Serializable {
 	@Column(name = "update_count")
 	private Integer updateCount = 0;
 
-	@Column(name = "create_datetime", updatable = false)
-	private Date createDatetime;
-
 	@Column(name = "update_datetime")
 	private Date updateDatetime = new Date();
 
 	@Column(name = "update_user")
 	private Long updateUser;
 
+	@OneToOne(orphanRemoval = true, fetch = FetchType.EAGER)
+	@JoinColumn(name = "idwc_code", updatable = false, insertable = false)
+	WcCode wcCodeObj;
+	
 	public Long getWcGroupDetailId() {
 		return wcGroupDetailId;
 	}
@@ -182,14 +186,6 @@ public class WcGroupDetail implements Serializable {
 		this.updateCount = updateCount;
 	}
 
-	public Date getCreateDatetime() {
-		return createDatetime;
-	}
-
-	public void setCreateDatetime(Date createDatetime) {
-		this.createDatetime = createDatetime;
-	}
-
 	public Date getUpdateDatetime() {
 		return updateDatetime;
 	}
@@ -204,6 +200,14 @@ public class WcGroupDetail implements Serializable {
 
 	public void setUpdateUser(Long updateUser) {
 		this.updateUser = updateUser;
+	}
+
+	public WcCode getWcCodeObj() {
+		return wcCodeObj;
+	}
+
+	public void setWcCodeObj(WcCode wcCodeObj) {
+		this.wcCodeObj = wcCodeObj;
 	}
 	
 }
