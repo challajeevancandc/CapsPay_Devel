@@ -20,7 +20,7 @@ Ext.define('CapsPay.view.adminview.setup.contractworklocations.ContractWorkLocat
 	},
 	//added property to get the grid object and form xtype dynamically
 	gridReference : 'contractWorkLocationGrid',
-	formReference : 'contractWorkLocationoForm',
+	formReference : 'contractWorkLocationForm',
 	//End
 	layout : {
 		type : 'border',
@@ -64,6 +64,16 @@ Ext.define('CapsPay.view.adminview.setup.contractworklocations.ContractWorkLocat
 					xtype : 'rownumberer',
 					width : 40
 				}, {
+					text : 'ContractWorkLocation Id',
+					width : 100,
+					hidden : true,
+					dataIndex : 'contractWorkLocationId'
+				},{
+					text : 'Location Id',
+					width : 100,
+					hidden : true,
+					dataIndex : 'locationId'
+				}, {
 					text : 'Loc Code',
 					width : 100,
 					flex : 1,
@@ -72,14 +82,8 @@ Ext.define('CapsPay.view.adminview.setup.contractworklocations.ContractWorkLocat
 					text : 'Loc Name',
 					flex : 1,
 					dataIndex : 'locationName'
-				},
-				{
-					text : 'UnionJurisdictionId',
-					width : 100,
-					dataIndex : 'id',//<-----------------------------------------need to change
-					hidden : true
-				}, {
-					text : 'ContractLocationId',
+				},{
+					text : 'Contract Id',
 					width : 100,
 					dataIndex : 'contractId',
 					hidden : true
@@ -90,7 +94,7 @@ Ext.define('CapsPay.view.adminview.setup.contractworklocations.ContractWorkLocat
 					dataIndex : 'updateCount'
 				} ],
 				bind : {
-					store : '{setupContractWorkLocationsList}'
+					store : '{setupContractWorkLocationList}'
 				},
 				flex : 1
 			},
@@ -105,7 +109,7 @@ Ext.define('CapsPay.view.adminview.setup.contractworklocations.ContractWorkLocat
 				hideCollapseTool : true,
 				header : false,
 				isCopyBtn : false,
-				reference : 'contractWorkLocationoForm'
+				reference : 'contractWorkLocationForm'
 			}
 
 	]

@@ -2,9 +2,6 @@ package com.capspay.dto.setup;
 
 import java.io.Serializable;
 import java.util.Date;
-import java.util.List;
-
-import com.capspay.model.system.Location;
 
 public class ContractWorkLocationDto implements Serializable {
 
@@ -13,20 +10,19 @@ public class ContractWorkLocationDto implements Serializable {
 	private Long contractWorkLocationId;
 	private String locationCode;
 	private String locationName;
-	private Integer locationId;
-	private Integer contractId;
+	private Long locationId;
+	private Long contractId;
 	private Integer deleted = 0;
 	private Integer updateCount = 0;
-	private Date updateDatetime = new Date();
+	private Date updateDatetime;
 	private Long updateUser;
-	List<Location> locations;
 
-	public List<Location> getLocations() {
-		return locations;
+	public Long getContractWorkLocationId() {
+		return contractWorkLocationId;
 	}
 
-	public void setLocations(List<Location> locations) {
-		this.locations = locations;
+	public void setContractWorkLocationId(Long contractWorkLocationId) {
+		this.contractWorkLocationId = contractWorkLocationId;
 	}
 
 	public String getLocationCode() {
@@ -45,27 +41,19 @@ public class ContractWorkLocationDto implements Serializable {
 		this.locationName = locationName;
 	}
 
-	public Long getContractWorkLocationId() {
-		return contractWorkLocationId;
-	}
-
-	public void setContractWorkLocationId(Long contractWorkLocationId) {
-		this.contractWorkLocationId = contractWorkLocationId;
-	}
-
-	public Integer getLocationId() {
+	public Long getLocationId() {
 		return locationId;
 	}
 
-	public void setLocationId(Integer locationId) {
+	public void setLocationId(Long locationId) {
 		this.locationId = locationId;
 	}
 
-	public Integer getContractId() {
+	public Long getContractId() {
 		return contractId;
 	}
 
-	public void setContractId(Integer contractId) {
+	public void setContractId(Long contractId) {
 		this.contractId = contractId;
 	}
 
@@ -74,11 +62,7 @@ public class ContractWorkLocationDto implements Serializable {
 	}
 
 	public void setDeleted(Integer deleted) {
-		if (deleted == null) {
-			this.deleted = 0;
-		} else {
-			this.deleted = deleted;
-		}
+		this.deleted = deleted;
 	}
 
 	public Integer getUpdateCount() {
@@ -86,11 +70,7 @@ public class ContractWorkLocationDto implements Serializable {
 	}
 
 	public void setUpdateCount(Integer updateCount) {
-		if (updateCount == null) {
-			this.updateCount = 0;
-		} else {
-			this.updateCount = updateCount + 1;
-		}
+		this.updateCount = updateCount;
 	}
 
 	public Date getUpdateDatetime() {
@@ -98,11 +78,7 @@ public class ContractWorkLocationDto implements Serializable {
 	}
 
 	public void setUpdateDatetime(Date updateDatetime) {
-		if (updateDatetime == null) {
-			this.updateDatetime = new Date();
-		} else {
-			this.updateDatetime = updateDatetime;
-		}
+		this.updateDatetime = updateDatetime;
 	}
 
 	public Long getUpdateUser() {
@@ -112,4 +88,5 @@ public class ContractWorkLocationDto implements Serializable {
 	public void setUpdateUser(Long updateUser) {
 		this.updateUser = updateUser;
 	}
+
 }

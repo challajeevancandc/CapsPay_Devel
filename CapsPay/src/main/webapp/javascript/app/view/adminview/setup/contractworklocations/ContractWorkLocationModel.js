@@ -13,12 +13,12 @@ Ext.define('CapsPay.view.adminview.setup.contractworklocations.ContractWorkLocat
 	alias : 'viewmodel.setup-contractworklocations-viewmodel',
 	stores : {
 		/* Contracts store declaration */
-		setupContractWorkLocationsList : {
+		setupContractWorkLocationList : {
 			model : 'CapsPay.model.setup.ContractWorkLocation',
-			// autoLoad: true,
+			autoLoad: true,
 			proxy : {
 				type : 'ajax',
-				url : 'contractWorkLocationController/getContractWorkLocationsList',
+				url : 'contractWorkLocationController/getContractWorkLocationList',
 				reader : {
 					type : 'json',
 					rootProperty : 'd'

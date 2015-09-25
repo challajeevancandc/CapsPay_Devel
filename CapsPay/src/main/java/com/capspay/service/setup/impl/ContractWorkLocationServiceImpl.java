@@ -1,6 +1,7 @@
 package com.capspay.service.setup.impl;
 
 import java.util.ArrayList;
+import java.util.Date;
 import java.util.List;
 
 import javax.transaction.Transactional;
@@ -14,6 +15,7 @@ import org.springframework.stereotype.Service;
 import com.capspay.dao.setup.ContractWorkLocationDao;
 import com.capspay.dto.setup.ContractWorkLocationDto;
 import com.capspay.model.setup.ContractWorkLocation;
+import com.capspay.model.system.Location;
 import com.capspay.service.setup.ContractWorkLocationService;
 
 @Service(value = "contractWorkLocationService")
@@ -24,33 +26,52 @@ public class ContractWorkLocationServiceImpl implements	ContractWorkLocationServ
 	@Autowired
 	ContractWorkLocationDao contractWorkLocationDao;
 
+	/**
+	 * Get all ContractWorkLocation values from database and assign it to list of
+	 * ContractWorkLocation dtos.
+	 */
 	@Override
-	public List<ContractWorkLocationDto> getContractWorkLocationsList(int contractId,String filterByParam, String orderByParam) {
-		List<ContractWorkLocation> contractWorkLocationsList = contractWorkLocationDao.getContractWorkLocationsList(contractId, filterByParam, orderByParam);
-		logger.info("ContractWorkLocationServiceImpl -> getContractWorkLocationsList");
+	public List<ContractWorkLocationDto> getContractWorkLocationList(Long contractId) {
+		List<ContractWorkLocation> contractWorkLocationList = contractWorkLocationDao.getContractWorkLocationList(contractId);
+		logger.info("ContractWorkLocationServiceImpl -> getContractWorkLocationList");
 		List<ContractWorkLocationDto> result = new ArrayList<ContractWorkLocationDto>();
-		for (ContractWorkLocation contractWorkLocation : contractWorkLocationsList) {
+		for (ContractWorkLocation contractWorkLocation : contractWorkLocationList) {
 			ContractWorkLocationDto contractWorkLocationDto = new ContractWorkLocationDto();
-			BeanUtils.copyProperties(contractWorkLocation,contractWorkLocationDto);
+			BeanUtils.copyProperties(contractWorkLocation, contractWorkLocationDto);
+			
+			Location location = contractWorkLocation.getLocationObj();
+			contractWorkLocationDto.setLocationCode(location.getLocationCode());
+			contractWorkLocationDto.setLocationName(location.getLocationName());
 			result.add(contractWorkLocationDto);
 		}
 		return result;
-	}
+	}	
 
 	/**
-	 * adding/updating setup contract work location values to database.
-	 * 
-	 * @author svangara
+	 * adding/updating  ContractWorkLocation values to database.
 	 */
 
 	@Override
 	public ContractWorkLocationDto saveOrUpdateContractWorkLocation(ContractWorkLocationDto contractWorkLocationDto) {
-		contractWorkLocationDto.setUpdateUser(7003L);
 		ContractWorkLocation contractWorkLocation = new ContractWorkLocation();
 		BeanUtils.copyProperties(contractWorkLocationDto, contractWorkLocation);
+		if (contractWorkLocation.getContractWorkLocationId() == null || contractWorkLocation.getContractWorkLocationId() < 1) {
+			contractWorkLocation.setContractWorkLocationId(null);
+			contractWorkLocation.setUpdateCount(0);
+		}
+		else{
+			contractWorkLocation.setUpdateCount(contractWorkLocationDto.getUpdateCount()+1);
+		}
+		contractWorkLocation.setUpdateDatetime(new Date());
 		contractWorkLocation = this.contractWorkLocationDao.saveOrUpdateContractWorkLocation(contractWorkLocation);
 		logger.info("ContractWorkLocationServiceImpl -> saveOrUpdateContractWorkLocation");
 		BeanUtils.copyProperties(contractWorkLocation, contractWorkLocationDto);
+		//getting the Location based upon location id
+		if(contractWorkLocationDto.getDeleted() != 1){
+		Location location = this.contractWorkLocationDao.getLocationById(contractWorkLocation.getLocationId());
+		contractWorkLocationDto.setLocationCode(location.getLocationCode());
+		contractWorkLocationDto.setLocationName(location.getLocationName());
+		}
 		return contractWorkLocationDto;
 	}
 

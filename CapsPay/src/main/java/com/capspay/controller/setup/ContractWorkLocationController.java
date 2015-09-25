@@ -1,13 +1,15 @@
 package com.capspay.controller.setup;
 
+import java.util.ArrayList;
 import java.util.List;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.web.bind.annotation.ModelAttribute;
+import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestMethod;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.bind.annotation.RestController;
 
@@ -27,28 +29,32 @@ public class ContractWorkLocationController {
 	 * 
 	 * @return
 	 */
-	@RequestMapping(value = "/contractWorkLocationController/getContractWorkLocationsList", method = RequestMethod.GET)
+	@RequestMapping(value = "/contractWorkLocationController/getContractWorkLocationList", method = RequestMethod.GET)
 	@ResponseBody
-	public List<ContractWorkLocationDto> getContractWorkLocationsList(int contractId, String filterByParam, String orderByParam) {
-		logger.info("ContractWorkLocationController -> getContractWorkLocationsList");
-		List<ContractWorkLocationDto> contractWorkLocationDtos = contractWorkLocationService
-				.getContractWorkLocationsList(contractId, filterByParam, orderByParam);
-		return contractWorkLocationDtos;
+	public List<ContractWorkLocationDto> getContractWorkLocationList(@RequestParam Long contractId) {
+		logger.info("ContractWorkLocationController -> getContractWorkLocationList");
+		List<ContractWorkLocationDto> contractWorkLocationList = new ArrayList<ContractWorkLocationDto>();
+		try {
+			contractWorkLocationList = contractWorkLocationService.getContractWorkLocationList(contractId);
+		} catch (Exception e) {
+			e.printStackTrace();
+		}
+		return contractWorkLocationList;
 	}
 
 	// For adding/Updating/Deleting(means just update deleted column)
 	// hg_contract_work_location(contract work location) table data
 	@RequestMapping(value = "/contractWorkLocationController/saveOrUpdateContractWorkLocation", method = RequestMethod.POST, headers = "Accept=application/json")
 	public @ResponseBody
-	ContractWorkLocationDto saveOrUpdateContractWorkLocation(@ModelAttribute ContractWorkLocationDto contractWorkLocationDto) {
+	ContractWorkLocationDto saveOrUpdateClientBenefitGroup(@RequestBody ContractWorkLocationDto contractWorkLocationDto) {
 		try {
-			logger.info("ContractWorkLocationController -> saveOrUpdateContractContractWorkLocation");
+			logger.info("ContractWorkLocationController -> saveOrUpdateContractWorkLocation");
 			contractWorkLocationDto = this.contractWorkLocationService.saveOrUpdateContractWorkLocation(contractWorkLocationDto);
 			return contractWorkLocationDto;
 		} catch (Exception e) {
 			e.printStackTrace();
-			return contractWorkLocationDto;
 		}
+		return contractWorkLocationDto;
 	}
 
 	public void setContractWorkLocationService(ContractWorkLocationService contractWorkLocationService) {
