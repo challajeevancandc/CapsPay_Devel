@@ -87,7 +87,7 @@ Ext.define('CapsPay.view.adminview.setup.contractunions.ContractUnionForm', {
 				selectOnFocus : true,
 				fieldLabel : 'Contract Name',
 				listConfig : {
-					minWidth : 300
+					minWidth : 400
 				},
 				bind : {
 					store : '{contractList}'
@@ -104,11 +104,14 @@ Ext.define('CapsPay.view.adminview.setup.contractunions.ContractUnionForm', {
 				xtype : 'combo',
 				selectOnFocus : true,
 				fieldLabel : 'For copy Only,union to copy to:',
-				bind : { store : '{unionLocalComboListByContractType}' },
+				bind : { store : '{missingContractUnionComboListByContractId}' },
 				valueField : 'unionLocalId',
 				displayField : 'description',
 				queryMode : 'local',
 				submitValue : false,
+				listConfig : {
+					minWidth : 400
+				},
 				reference : 'unionToCopyCombo',
 				name : 'unionLocalId',
 				listeners : {

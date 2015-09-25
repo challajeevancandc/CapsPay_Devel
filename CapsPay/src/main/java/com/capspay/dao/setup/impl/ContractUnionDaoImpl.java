@@ -1,5 +1,6 @@
 package com.capspay.dao.setup.impl;
 
+import java.util.ArrayList;
 import java.util.List;
 
 import javax.persistence.EntityManager;
@@ -65,7 +66,7 @@ public class ContractUnionDaoImpl implements ContractUnionDao{
 	@Override
 	public Long checkContractUnionExistsOrNot(final Long unionLocalId ,final Long contractId)
 	{
-		logger.info( "UnionDaoImpl -> checkUnionIsInUseOrNot");
+		logger.info( "ContractUnionDaoImpl -> checkContractUnionExistsOrNot");
 		Long cnt = 0L;
 		try {
 			Query query = entityManager.createNativeQuery("SELECT COUNT(*) AS count FROM hg_union_contract  WHERE Deleted = 0 "+
@@ -89,7 +90,7 @@ public class ContractUnionDaoImpl implements ContractUnionDao{
 	@Override
 	public Long checkContractUnionIsInUseOrNot(final Long unionLocalId )
 	{
-		logger.info( "UnionDaoImpl -> checkUnionIsInUseOrNot");
+		logger.info( "ContractUnionDaoImpl -> checkContractUnionIsInUseOrNot");
 		Long cnt = 0L;
 		try {
 			Query query = entityManager.createNativeQuery(" SELECT MAX(t1.idUnionLocal) FROM ax_union_local t1 "
@@ -107,10 +108,33 @@ public class ContractUnionDaoImpl implements ContractUnionDao{
 		return cnt;
 	}
 	
+	
+	/**
+	 * get missing contract union combo list
+	 */
+	
+	@SuppressWarnings("unchecked")
+	@Override
+	public List<Object[]> getMissingContractUnionComboListByContractId(final Long contractId) {
+		logger.info("ContractUnionDaoImpl -> getMissingContractUnionComboList");
+		List<Object[]> missingContractUnionComboList = new ArrayList<Object[]>();
+		try {
+			Query query = entityManager.createNativeQuery("  SELECT 0 AS idunioncontract ,t2.UNION_ID AS unionId "
+					+ ",t2.DESCRIPTION AS description, t2.idUnionLocal AS idunionlocal FROM ax_union_local t2"
+					+ " LEFT OUTER JOIN hg_union_contract t1"
+					+ " ON t1.idUnionLocal = t2.idUnionLocal AND t1.Deleted = 0 AND t1.idContract = :contractId" 
+					+ " WHERE t2.Deleted = 0 AND t1.idUnionLocal IS NULL ORDER BY t2.UNION_ID, t2.DESCRIPTION ");
+			query.setParameter("contractId", contractId);
+			missingContractUnionComboList = query.getResultList();
+		} catch (Exception e) {
+			e.printStackTrace();
+		}
+		return missingContractUnionComboList;
+	}
+	
 	public void setEntityManager(EntityManager entityManager) {
 		this.entityManager = entityManager;
 	}
 
-	
 
 }

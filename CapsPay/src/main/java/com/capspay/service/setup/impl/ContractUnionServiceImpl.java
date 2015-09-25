@@ -109,5 +109,21 @@ public class ContractUnionServiceImpl implements ContractUnionService {
 		}
 		return contractUnionDto;
 	}
+	
+	/**
+	 * get missing contract union list based upon contract Id
+	 */
+	
+	@Override
+	public List<Object[]> getMissingContractUnionComboListByContractId(final Long contractId) {
+		logger.info("ContractUnionServiceImpl -> getMissingContractUnionComboListByContractId");
+		List<Object[]> missingContractUnionList = new ArrayList<Object[]>();
+		try {
+			missingContractUnionList = contractUnionDao.getMissingContractUnionComboListByContractId(contractId);
+		} catch (Exception e) {
+			e.printStackTrace();
+		}
+		return missingContractUnionList;
+	}
 
 }
