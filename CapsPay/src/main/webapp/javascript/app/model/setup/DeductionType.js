@@ -14,7 +14,7 @@ Ext.define('CapsPay.model.setup.DeductionType', {
 			},
 			{
 				name : 'deductionClassId',
-				type : 'string'
+				type : 'int'
 			},
 			{
 				name : 'deductionClass',
@@ -33,23 +33,19 @@ Ext.define('CapsPay.model.setup.DeductionType', {
 				type : 'string'
 			},
 			{
-				name : 'capWorkPeriodAmount',
-				type : 'float'
-			},
-			{
-				name : 'calculateRate',
-				type : 'float'
+				name : 'calculateBy',
+				type : 'string'
 			},
 			{
 				name : 'calculateOn',
 				type : 'string'
 			},
 			{
-				name : 'calculateBy',
-				type : 'string'
+				name : 'calculateRate',
+				type : 'float'
 			},
 			{
-				name : 'payableAccount',
+				name : 'payableAccount', //glAccount
 				type : 'string'
 			},
 			{
@@ -58,6 +54,10 @@ Ext.define('CapsPay.model.setup.DeductionType', {
 			},
 			{
 				name : 'capYtdAmount',
+				type : 'float'
+			},
+			{
+				name : 'capWorkPeriodAmount',
 				type : 'float'
 			},
 			{
@@ -73,15 +73,15 @@ Ext.define('CapsPay.model.setup.DeductionType', {
 				type : 'int'
 			},
 			{
-				name : 'isBillableDeduction',
-				type : 'int'
-			},
-			{
 				name : 'isAllowForBatch',
 				type : 'int'
 			},
 			{
 				name : 'isAllowForTc',
+				type : 'int'
+			},
+			{
+				name : 'isBillableDeduction',
 				type : 'int'
 			},
 			{
