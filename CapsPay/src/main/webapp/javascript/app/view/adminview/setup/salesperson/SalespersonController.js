@@ -12,7 +12,7 @@ Ext.define('CapsPay.view.adminview.setup.salesperson.SalespersonController', {
 	onSaveBtnClick : function(btn) {
 		this.currentForm = this.lookupReference('salesPersonForm');
 		var formFieldValues = this.currentForm.getValues();
-		if (formFieldValues.salesPersonId != null && formFieldValues.salesPersonId != '') { // update the record
+		if (formFieldValues.salespersonId != null && formFieldValues.salespersonId != '') { // update the record
 			this.saveFormDetails(this.lookupReference('salesPersonGrid'),this.currentForm, formFieldValues, true);
 		} else { // new record saving
 			this.saveFormDetails(this.lookupReference('salesPersonGrid'), this.currentForm, formFieldValues, false);

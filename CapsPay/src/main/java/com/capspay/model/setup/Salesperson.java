@@ -31,12 +31,14 @@ import javax.persistence.Table;
 public class Salesperson implements Serializable {
 
 	private static final long serialVersionUID = 6133259940667012450L;
+	
 	public static final String GET_SALES_PERSON_LIST = "Salesperson.getSalespersonList";
 	public static final String GET_SALES_PERSON_COMBO_LIST = "Salesperson.getSalespersonComboList";
+	
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
 	@Column(name = "idSalesperson")
-	private Long salesPersonId;
+	private Long salespersonId;
 
 	@Column(name = "salesperson_code")
 	private String salespersonCode;
@@ -62,13 +64,14 @@ public class Salesperson implements Serializable {
 	@Column(name = "update_user")
 	private Long updateUser;
 
-	public Long getSalesPersonId() {
-		return salesPersonId;
+	public Long getSalespersonId() {
+		return salespersonId;
 	}
-	
-	public void setSalesPersonId(Long salesPersonId) {
-		 this.salesPersonId = salesPersonId;
+
+	public void setSalespersonId(Long salespersonId) {
+		this.salespersonId = salespersonId;
 	}
+
 	public String getSalespersonCode() {
 		return salespersonCode;
 	}

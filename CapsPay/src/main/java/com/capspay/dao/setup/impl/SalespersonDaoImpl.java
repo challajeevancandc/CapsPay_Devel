@@ -50,14 +50,14 @@ public class SalespersonDaoImpl implements SalespersonDao {
 		Salesperson salespersonModel = new Salesperson();
 		try {
 			if(salesperson.getDeleted() == 1){
-				salespersonModel = (Salesperson)entityManager.find(Salesperson.class, salesperson.getSalesPersonId());
+				salespersonModel = (Salesperson)entityManager.find(Salesperson.class, salesperson.getSalespersonId());
 				salespersonModel.setDeleted(1);
 				salespersonModel.setUpdateCount(salesperson.getUpdateCount());
 				salespersonModel.setUpdateDatetime(salesperson.getUpdateDatetime());
 				salesperson = entityManager.merge(salespersonModel);
 			}
-			else if(salesperson.getSalesPersonId() != null){
-				salespersonModel = (Salesperson)entityManager.find(Salesperson.class, salesperson.getSalesPersonId());
+			else if(salesperson.getSalespersonId() != null){
+				salespersonModel = (Salesperson)entityManager.find(Salesperson.class, salesperson.getSalespersonId());
 				salespersonModel.setIsActive(salesperson.getIsActive());
 				salespersonModel.setName(salesperson.getName());
 				salespersonModel.setSalespersonCode(salesperson.getSalespersonCode());
