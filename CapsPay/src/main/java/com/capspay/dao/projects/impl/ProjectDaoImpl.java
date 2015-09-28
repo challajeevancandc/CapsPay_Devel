@@ -98,7 +98,7 @@ public class ProjectDaoImpl implements ProjectDao {
 
 	@Override
 	public List<Object[]> getCurrentProjectDetailByProjectId(final Long projectId) {
-		logger.info("ProjectDaoImpl -> getCurrentClientDetailByClientId");
+		logger.info("ProjectDaoImpl -> getCurrentProjectDetailByProjectId");
 		List<Object[]> resultList = new ArrayList<Object[]>();
 		Query resultQuery = null;
 		try {

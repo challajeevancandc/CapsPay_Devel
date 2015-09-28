@@ -38,8 +38,9 @@ Ext.define('CapsPay.util.Helper', {
 		clientId : 0,
 		projectId : 0,
 		batchId : 0,
+		batchType : null,
 		trackingKeySetId : 0,
-		
+		contractType : '',
 		isVenueClient : false,
 		isAdminApp : true,
 		//for external client settings
@@ -126,7 +127,7 @@ Ext.define('CapsPay.util.Helper', {
 	getReadOperationStore: function(webMethodName, paramsObject) {
         var readOperationStore = Ext.create('CapsPay.store.ServiceCommunication');
         readOperationStore.getProxy().api.read =  webMethodName;
-        updateOperationStore.getProxy().setExtraParams(paramsObject);
+        readOperationStore.getProxy().setExtraParams(paramsObject);
         var crdOperation = new Ext.data.Operation({ action : 'read' });
         return readOperationStore
     },
