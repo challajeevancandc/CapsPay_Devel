@@ -33,6 +33,12 @@ public class ProjectServiceImpl implements ProjectService {
 		return projectDao.getRecentProjectComboListByClientId(clientId);
 	}
 	
+	@Override
+	public List<Object[]> getCurrentProjectDetailByProjectId(final Long projectId) {
+		logger.info("ProjectServiceImpl -> getCurrentProjectDetailByProjectId");
+		return projectDao.getCurrentProjectDetailByProjectId(projectId);
+	}
+	
 	public void setProjectDao(final ProjectDao projectDao) {
 		this.projectDao = projectDao;
 	}
