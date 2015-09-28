@@ -10,7 +10,6 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import com.capspay.dao.projects.BatchDao;
-import com.capspay.dto.projects.BatchDto;
 import com.capspay.service.projects.BatchService;
 
 @Service(value = "batchService")
@@ -23,13 +22,14 @@ public class BatchServiceImpl implements BatchService {
 	BatchDao batchDao;
 	
 	@Override
-	public List<Object[]> getBatchList(Long projectId, String batchStatus, String batchType) {
+	public List<Object[]> getBatchList(final Long projectId, final String batchStatus, final String batchType) {
 		logger.info("BatchServiceImpl -> getBatchList");
-		return null;
+		return batchDao.getBatchList(projectId, batchStatus, batchType);
+//		return null;
 	}
 	
 	@Override
-	public BatchDto getBatchDetailByBatchNumber(Long batchId, Integer eorId,Long clientId) {
+	public List<Object[]> getBatchDetailByBatchNumber(Long batchId, Integer eorId,Long clientId) {
 		logger.info("BatchServiceImpl -> getBatchDetailByBatchNumber");
 		return null;
 	}
