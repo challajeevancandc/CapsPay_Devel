@@ -133,12 +133,13 @@ Ext.define('CapsPay.view.header.HeaderModel', {
 			}
 		}
 		
-		/*,
+		,
 		currentClientDetailByClientId : {
 			//model:'CapsPay.model.project.Batches',
-			fields : [{name : 'clientId',type : 'int'},{name : 'clientName',type : 'string'},
-			          {name : 'clientType',type : 'string'},{name : 'trackingKeySetId',type : 'int'},
-			          {name : 'wcomp_type_code',type :'string'},{name : 'amDept',type  : 'string'},
+			fields : [{name : 'clientId',type : 'int'},{name : 'clientName',type : 'string'}
+			,
+			          {name : 'clientType',type : 'string'},{name : 'trackingKeySetId',type : 'int'}//,
+			        /*  {name : 'wcomp_type_code',type :'string'},{name : 'amDept',type  : 'string'},
 	               	{name : 'userIdPrefix',type : 'string'},{name : 'timeCardSow',type : 'string'},
 	               	{name : 'waiveMp',type : 'int'},{name : 'ignorePremiumOt',type : 'int'},
 	               	{name : 'calcFringes',type : 'int'},{name : 'calcTaxes',type : 'int'},
@@ -165,7 +166,9 @@ Ext.define('CapsPay.view.header.HeaderModel', {
 	            	{name : 'userId', type : 'string'},{name : 'updateDatetime', type : 'date'},
 	            	{name : 'projectCount', type : 'int'},{name : 'wageBasePerClient', type : 'int'},
 	            	{name : 'fienNumber', type : 'string'},{name : 'invoiceGroupCount', type : 'int'},{name : 'isSickTimeAccrual', type : 'int'}
-	            	,{name : 'isEgnyte', type : 'int'}
+	            	,{name : 'isEgnyte', type : 'int'}*/
+	            	
+	            	
 	            	],
 			autoLoad : false,
 			proxy : {
@@ -175,7 +178,7 @@ Ext.define('CapsPay.view.header.HeaderModel', {
 					type : 'array'
 				}
 			}
-		}*/
+		}
 		
 		,
 		
