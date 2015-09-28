@@ -10,7 +10,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.bind.annotation.RestController;
-import com.capspay.dto.projects.BatchDto;
+
 import com.capspay.service.projects.BatchService;
 
 @RestController
@@ -36,7 +36,7 @@ public class BatchController {
 	
 	@RequestMapping(value = "/batchController/getBatchDetailByBatchNumber", method = RequestMethod.POST)
 	public @ResponseBody
-	BatchDto getBatchDetailByBatchNumber(Long batchId, Integer eorId, Long clientId) {
+	List<Object[]> getBatchDetailByBatchNumber(Long batchId, Integer eorId, Long clientId) {
 		logger.info("BatchController -> getBatchDetailByBatchNumber");
 		try {
 		} catch (Exception e) {
