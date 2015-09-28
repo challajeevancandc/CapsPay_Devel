@@ -3,12 +3,12 @@
  */
 Ext.define('CapsPay.view.header.HeaderModel', {
     extend: 'Ext.app.ViewModel',
-    requires:['CapsPay.model.eor.Eor','CapsPay.model.client.Clients'],
+    requires:['CapsPay.model.eor.Eor','CapsPay.model.client.Clients','CapsPay.model.project.Batches','CapsPay.model.client.Projects'],
     alias: 'viewmodel.headerviewmodel',
 	stores:{
 		/*Header section combo  store declaration*/
 		/*EOR store declaration*/
-		eorList:{
+		eorComboList:{
 			model:'CapsPay.model.eor.Eor',
 			 autoLoad: true,
 			 proxy: {
@@ -36,8 +36,16 @@ Ext.define('CapsPay.view.header.HeaderModel', {
 			}
 		},
 		projectComboList:{
-			model:'CapsPay.model.ComboModel'
-			//data:[]
+			model:'CapsPay.model.client.Projects',
+			autoLoad : false,
+			proxy : {
+				type : 'ajax',
+				url : 'projectController/getAllProjectComboList',
+				reader : {
+					type : 'json',
+					rootProperty : ''
+				}
+			}
 		},
 		batchTypeComboList:{
 			model:'CapsPay.model.ComboModel',
@@ -46,11 +54,18 @@ Ext.define('CapsPay.view.header.HeaderModel', {
 				},{
 					id : '1', name : 'Open Batches'
 				}]
-			//data:[]
 		},
 		batchComboList:{
-			model:'CapsPay.model.ComboModel'
-			//data:[]
+			model:'CapsPay.model.project.Batches',
+			autoLoad : false,
+			proxy : {
+				type : 'ajax',
+				url : 'batchController/getBatchComboList',
+				reader : {
+					type : 'json',
+					rootProperty : ''
+				}
+			}
 		}
 		/*declaration end*/
 	}

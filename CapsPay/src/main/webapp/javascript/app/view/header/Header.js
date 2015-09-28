@@ -122,7 +122,7 @@ Ext.define('CapsPay.view.header.Header',{
 														itemId : 'headerEorComboItemId',
 														reference : 'headerEorCombo',
 														bind : {
-															store : '{eorList}'
+															store : '{eorComboList}'
 														},
 														listeners : {
 															select : 'onEorSelection'
@@ -141,12 +141,13 @@ Ext.define('CapsPay.view.header.Header',{
 														queryMode : 'local',
 														forceSelection : true,
 														itemId : 'headerClientComboItemId',
-														reference : 'cmbHeaderClientList',
+														reference : 'headerClientCombo',
 														bind : {
 															store : '{clientComboList}'
 														},
 														listeners : {
-															change : 'onClientChange'
+															select : 'onClientSelect',
+															specialkey : 'onClientEnter'
 														}
 													},
 													{
@@ -160,13 +161,14 @@ Ext.define('CapsPay.view.header.Header',{
 														flex : 1.5,
 														displayField : 'name',
 														queryMode : 'local',
-														itemId : 'HeaderProjectComboItemId',
-														reference : 'cmbheaderProjectCombo',
+														itemId : 'headerProjectComboItemId',
+														reference : 'headerProjectCombo',
 														bind : {
-															store : '{projectList}'
+															store : '{projectComboList}'
 														},
 														listeners : {
-															change : 'onProjectChange'
+															select : 'onProjectSelect',
+															specialkey : 'onProjectEnter'
 														}
 													},
 													{
@@ -188,7 +190,7 @@ Ext.define('CapsPay.view.header.Header',{
 															store : '{batchTypeComboList}'
 														},
 														listeners : {
-															change : 'onBatchSelectionChange'
+															select : 'onBatchTypeSelect'
 														}
 
 													/*xtype : 'cycle',
@@ -216,10 +218,11 @@ Ext.define('CapsPay.view.header.Header',{
 														itemId : 'headerBatchComboItemId',
 														reference : 'headerBatchCombo',
 														bind : {
-															store : '{batchList}'
+															store : '{batchComboList}'
 														},
 														listeners : {
-															change : 'onBatchChange'
+															select : 'onBatchSelect',
+															specialkey : 'onBatchEnter'
 														}
 													}
 
@@ -229,6 +232,9 @@ Ext.define('CapsPay.view.header.Header',{
 								]
 							}
 
-					]
+					],
+					listeners : {
+						afterrender : 'afterAppHeaderViewRender'
+					}
 
 				});

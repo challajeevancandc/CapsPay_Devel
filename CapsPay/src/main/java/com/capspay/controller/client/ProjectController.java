@@ -1,0 +1,61 @@
+package com.capspay.controller.client;
+
+import java.util.ArrayList;
+import java.util.List;
+
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestMethod;
+import org.springframework.web.bind.annotation.ResponseBody;
+import org.springframework.web.bind.annotation.RestController;
+
+import com.capspay.service.projects.ProjectService;
+
+/**
+ * Projects - projects Controller
+ * 
+ * @author kshahu
+ * 
+ */
+@RestController
+public class ProjectController {
+	
+	private static final Logger logger = LoggerFactory.getLogger(ProjectController.class);
+
+	@Autowired
+	private ProjectService projectService;
+	
+	
+	@RequestMapping(value = "/projectController/getAllProjectComboList", method = RequestMethod.GET)
+	public @ResponseBody
+	List<Object[]> getAllProjectComboList(final Long clientId, final Long projectId) {
+		logger.info("ProjectController -> getAllProjectComboList");
+		List<Object[]> projectList = new ArrayList<Object[]>();
+		 try {
+			 projectList = this.projectService.getAllProjectList(clientId, projectId);
+		} catch (Exception e) {
+			e.printStackTrace();
+		}
+		return projectList;
+	}
+	
+	@RequestMapping(value = "/projectController/getRecentProjectComboListByClientId", method = RequestMethod.POST)
+	public @ResponseBody
+	List<Object[]> getRecentProjectComboListByClientId(Long clientId) {
+		logger.info("ProjectController -> getRecentProjectComboListByClientId");
+		try {
+		} catch (Exception e) {
+			e.printStackTrace();
+		}
+		return null;
+	}
+
+	
+	public void setProjectService(ProjectService projectService) {
+		this.projectService = projectService;
+	}
+	
+
+}

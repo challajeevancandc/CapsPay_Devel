@@ -15,6 +15,7 @@ Ext.define('CapsPay.Application', {
            'CapsPay.view.login.Login',
            'CapsPay.view.main.Main'
            ],
+           stores : ['CapsPay.store.ServiceCommunication'],
     requires:[
               /* Util Classes*/
               'CapsPay.util.Helper',

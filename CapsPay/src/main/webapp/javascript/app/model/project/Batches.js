@@ -6,196 +6,263 @@
 
 Ext.define('CapsPay.model.project.Batches', {
 	extend : 'Ext.data.Model',
+	idProperty : 'batchId',
 	fields : [
 			{
-				name : 'id' // idbatch //BatchNum
+				name : 'batchId' ,// idbatch //BatchNum
+				type : 'int'
 			},
 			{
-				name : 'idproject'
+				name : 'projectId',
+				type : 'int'
 			},
 			{
-				name : 'idoffice'
+				name : 'officeId',
+				type : 'int'
 			},
 			{
-				name : 'idofficeInvoice'
+				name : 'officeInvoiceId',
+				type : 'int'
 			},
 			{
-				name : 'idlocation'
+				name : 'locationId',
+				type : 'int'
 			},
 			{
-				name : 'idProjectLocation'
+				name : 'projectLocationId',
+				type : 'int'
 			},
 			{
-				name : 'idclientProdJobNum'
+				name : 'clientProdJobNumId',
+				type : 'int'
 			},
 			{
-				name : 'idInvoice' //
+				name : 'invoiceId' ,
+				type : 'int'
 			},
 			{
-				name : 'idInvoicegroup' //
+				name : 'invoiceGroupId' ,
+				type : 'int'
 			},
 			{
-				name : 'signatoryNumber'
+				name : 'signatoryNumber',
+				type : 'string'
 			},
 			{
-				name : 'signatoryAccount'
+				name : 'signatoryAccount',
+				type : 'string'
 			},
 
 			{
-				name : 'batchType'
+				name : 'batchType',
+				type : 'string'
 			},
 			{
-				name : 'batchDescription'
+				name : 'batchDescription',
+				type : 'string'
 			},
 			{
-				name : 'batchStatus'
+				name : 'batchStatus',
+				type : 'string'
 			},
 			{
-				name : 'preConsolStatus' //
+				name : 'preConsolStatus' ,
+				type : 'string'
 			},
 			{
-				name : 'payDate'
+				name : 'payDate',
+				type : 'date',
+				convert : function(v, record) {
+					return Ext.util.Format.date(new Date(record.data.payDate), Helper.getDefaultDateTimeFormat());
+				}
 			},
 			{
-				name : 'dueDate'
+				name : 'dueDate',
+				type : 'date',
+				convert : function(v, record) {
+					return Ext.util.Format.date(new Date(record.data.dueDate), Helper.getDefaultDateTimeFormat());
+				}
 			},
 			{
-				name : 'workStartDate'
+				name : 'workStartDate',
+				type : 'date',
+				convert : function(v, record) {
+					return Ext.util.Format.date(new Date(record.data.workStartDate), Helper.getDefaultDateTimeFormat());
+				}
 			},
 			{
-				name : 'useFrenchHours'
+				name : 'useFrenchHours',
+				type : 'int'
 			},
 			{
-				name : 'allowWalkingMeals'
+				name : 'allowWalkingMeals',
+				type : 'int'
 			},
 			{
-				name : 'waiveMp'
+				name : 'waiveMp',
+				type : 'int'
 			},
 			{
-				name : 'ignorePremiumOt'
+				name : 'ignorePremiumOt',
+				type : 'int'
 			},
 			{
-				name : 'payPremiumOt' // ALLOW_PREMIUM_OT
+				name : 'payPremiumOt' ,
+				type : 'int'
 			},
 			{
-				name : 'travelAtOtPremRate'
+				name : 'travelAtOtPremRate',
+				type : 'int'
 			},
 			{
-				name : 'ignoreProducersWeek'
+				name : 'ignoreProducersWeek',
+				type : 'int'
 			},
 			{
-				name : 'amTransactionNum' //
+				name : 'amTransactionNum' ,
+				type : 'string'
 			},
 			{
-				name : 'frenchHoursDay1'
+				name : 'frenchHoursDay1',
+				type : 'date'
 			},
 			{
-				name : 'frenchHoursDay2'
+				name : 'frenchHoursDay2',
+				type : 'date'
 			},
 			{
-				name : 'frenchHoursDay3'
+				name : 'frenchHoursDay3',
+				type : 'date'
 			},
 			{
-				name : 'frenchHoursDay4'
+				name : 'frenchHoursDay4',
+				type : 'date'
 			},
 			{
-				name : 'frenchHoursDay5'
+				name : 'frenchHoursDay5',
+				type : 'date'
 			},
 			{
-				name : 'frenchHoursDay6'
+				name : 'frenchHoursDay6',
+				type : 'date'
 			},
 			{
-				name : 'frenchHoursDay7'
+				name : 'frenchHoursDay7',
+				type : 'date'
 			},
 			{
-				name : 'projectSpecialRule'
+				name : 'projectSpecialRule',
+				type : 'string'
 			},
 			{
-				name : 'suppressRegPay'
+				name : 'suppressRegPay',
+				type : 'int'
 			},
 			{
-				name : 'workZone'
+				name : 'workZone',
+				type : 'string'
 			},
 			{
-				name : 'defaultOnProd'
+				name : 'defaultOnProd',
+				type : 'int'
 			},
 			{
-				name : 'processStatus' //
+				name : 'processStatus' ,
+				type : 'string'
 			},
 			{
-				name : 'checkMemo'
+				name : 'checkMemo',
+				type : 'string'
 			},
 			{
-				name : 'checkPayPeriodOverride'
+				name : 'checkPayPeriodOverride',
+				type : 'string'
 			},
 			{
-				name : 'isInternalUse'
+				name : 'isInternalUse',
+				type : 'int'
 			},
 			{
-				name : 'isRxdFromClient' //
+				name : 'isRxdFromClient' ,
+				type : 'int'
 			},
 			{
-				name : 'isEtcBatch'
+				name : 'isEtcBatch',
+				type : 'int'
 			},
 			{
-				name : 'isReviewed'
+				name : 'isReviewed',
+				type : 'int'
 			},
 			{
-				name : 'isCfwtExempt'
+				name : 'isCfwtExempt',
+				type : 'int'
 			},
 			{
-				name : 'createDatetime'
+				name : 'createDatetime',
+				type : 'date',
+					convert : function(v, record) {
+						return Ext.util.Format.date(new Date(record.data.createDatetime), Helper.getDefaultDateTimeFormat());
+					}
 			},
 			{
-				name : 'deleted'
+				name : 'deleted',
+				type : 'int'
 			},
 			{
-				name : 'updateCount'
+				name : 'updateCount',
+				type : 'int'
 			},
 			{
-				name : 'updateUser'
+				name : 'updateUser',
+				type : 'int'
 			},
 			{
 				name : 'updateDatetime',
 				type : 'date',
 				convert : function(v, record) {
-					return Ext.util.Format.date(new Date(
-							record.data.updateDatetime), Helper
-							.getDefaultDateTimeFormat());
+					return Ext.util.Format.date(new Date(record.data.updateDatetime), Helper.getDefaultDateTimeFormat());
 				}
 			},
 			{
 				name : 'employeeName',
 				type : 'string',
-				convert : function(v, record) {
-					return record.get('firstName') + ', '
-							+ record.get('lastName');
+				persist : false,
+				convert : function(v, record) {return record.get('firstName') + ', '+ record.get('lastName');
 				}
 			},
 
 			{
-				name : 'numCards'	//Timecards
+				name : 'numCards',	//Timecards
+				type : 'int'
 			},
 			{
-				name:'notes'	//Notes
+				name:'notes',	//Notes
+				type : 'string'
 			},
 			{
-				name:'officeAbrev'	//Office
+				name:'officeAbrev',	//Office
+				type : 'string'
 			},
 			{
-				name:'projName'	//Project 
+				name:'projName',	//Project 
+				type : 'string'
 			},
 			{
-				name:'checkNumbersAssigned'	//checkNumbersAssigned
+				name:'checkNumbersAssigned',	//checkNumbersAssigned
+				type : 'string'
 			},
 			{
-				name:'checksPrinted'	//Check Printed
+				name:'checksPrinted',	//Check Printed
+				type : 'string'
 			},
 			{
-				name:'sentToAccounting' //Sent to Accounting
+				name:'sentToAccounting' ,//Sent to Accounting
+				type : 'string'	
 			},
 			{
-				name:'isAdjustment'	//isAdjustment
+				name:'isAdjustment',	//isAdjustment
+				type : 'int'
 			}]
 
 });
