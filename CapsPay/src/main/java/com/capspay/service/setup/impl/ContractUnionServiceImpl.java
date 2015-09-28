@@ -126,4 +126,11 @@ public class ContractUnionServiceImpl implements ContractUnionService {
 		return missingContractUnionList;
 	}
 
+	@Override
+	public ContractUnionDto copyUnion(Long contractId,Long unionLocalId,Long contractIdTo,Long unionLocalIdTo,Long updateUser) {
+		logger.info("ContractUnionServiceImpl -> copyUnion");
+		contractUnionDao.copyUnion(contractId, unionLocalId, contractIdTo, unionLocalIdTo, updateUser);
+		return null;
+	}
+
 }

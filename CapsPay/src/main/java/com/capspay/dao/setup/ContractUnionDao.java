@@ -18,5 +18,7 @@ public interface ContractUnionDao {
 	Long checkContractUnionExistsOrNot(final Long unionLocalId, final Long contractId);
 	
 	List<Object[]> getMissingContractUnionComboListByContractId(final Long contractId);
+	
+	ContractUnion copyUnion(Long contractId,Long unionLocalId,Long contractIdTo,Long unionLocalIdTo,Long updateUser);
 
 }

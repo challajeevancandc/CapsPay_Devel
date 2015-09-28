@@ -8,7 +8,9 @@ public interface ContractUnionService {
 	
 	List<ContractUnionDto> getContractUnionList(Long contractId);
 	
-	ContractUnionDto saveOrUpdateContractUnion (ContractUnionDto contractUnionDto);
+	ContractUnionDto saveOrUpdateContractUnion(ContractUnionDto contractUnionDto);
 
 	List<Object[]> getMissingContractUnionComboListByContractId (final Long contractId);
+
+	ContractUnionDto copyUnion(Long contractId,Long unionLocalId,Long contractIdTo,Long unionLocalIdTo,Long updateUser);
 }

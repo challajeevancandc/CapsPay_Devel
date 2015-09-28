@@ -95,4 +95,11 @@ public class ContractUnionController {
 		}
 		return missingContractUnionComboList;
 	}
+	
+	@RequestMapping(value = "/contractUnionController/copyUnion", method = RequestMethod.GET, headers = "Accept=application/json")
+	public @ResponseBody
+	void copyUnion(Long contractId,Long unionLocalId,Long contractIdTo,Long unionLocalIdTo,Long updateUser){
+		logger.info("ContractUnionController -> copyUnion");
+		contractUnionService.copyUnion(contractId, unionLocalId, contractIdTo, unionLocalIdTo, updateUser);
+	}
 }
