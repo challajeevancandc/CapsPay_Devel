@@ -40,7 +40,7 @@ Ext.define('CapsPay.view.adminview.client.clientsalesperson.ClientSalesperson',
 							text : 'SalespersonId',
 							minWidth : 120,
 							hidden : true,
-							dataIndex : 'salespersonId'
+							dataIndex : 'salesPersonId'
 						}, {
 							text : 'Client Salesperson Id',
 							minWidth : 120,
@@ -106,5 +106,8 @@ Ext.define('CapsPay.view.adminview.client.clientsalesperson.ClientSalesperson',
 						reference : 'clientSalespersonForm'
 					}
 
-					]
+					],
+					listeners:{
+						afterrender : 'populateClientSalespersonListBasedUponClient'
+					}
 				});
