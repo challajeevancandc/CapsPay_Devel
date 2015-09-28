@@ -50,10 +50,19 @@ Ext.define('CapsPay.view.adminview.client.clientsalesperson.ClientSalespersonFor
 		maxWidth : 350,
 		allowBlank : false,
 		forceSelection : true,
-		valueField : 'salesPersonId',
+		valueField : 'salespersonId',
 		displayField : 'name',
 		queryMode : 'local',
-		name : 'salesPersonId'
+		name : 'salespersonId',
+		listeners : {
+			select : 'onSalespersonSelect'
+		}
+	}, {
+		xtype : 'textfield',
+		fieldLabel : 'Salesperson Code',
+		maxWidth : 230,
+		reference : 'txtSalespersonCode',
+		name : 'salespersonCode'
 	}, {
 		xtype : 'customnumberfield',
 		fieldLabel : 'Rate Year 1',

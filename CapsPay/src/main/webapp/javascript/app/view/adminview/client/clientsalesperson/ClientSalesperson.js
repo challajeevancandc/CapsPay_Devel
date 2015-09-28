@@ -40,7 +40,7 @@ Ext.define('CapsPay.view.adminview.client.clientsalesperson.ClientSalesperson',
 							text : 'SalespersonId',
 							minWidth : 120,
 							hidden : true,
-							dataIndex : 'salesPersonId'
+							dataIndex : 'salespersonId'
 						}, {
 							text : 'Client Salesperson Id',
 							minWidth : 120,
