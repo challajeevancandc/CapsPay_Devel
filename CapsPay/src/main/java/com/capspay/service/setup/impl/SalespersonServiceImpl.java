@@ -59,8 +59,8 @@ public class SalespersonServiceImpl implements SalespersonService {
 	public SalespersonDto saveOrUpdateSalesperson(SalespersonDto salespersonDto) {
 		Salesperson salesperson = new Salesperson();
 		BeanUtils.copyProperties(salespersonDto, salesperson);
-		if (salesperson.getSalesPersonId() == null || salesperson.getSalesPersonId() < 1) {
-			salesperson.setSalesPersonId(null);
+		if (salesperson.getSalespersonId() == null || salesperson.getSalespersonId() < 1) {
+			salesperson.setSalespersonId(null);
 			salesperson.setDeleted(0);
 			salesperson.setUpdateCount(0);
 			salesperson.setCreateDatetime(new Date());
@@ -88,7 +88,7 @@ public class SalespersonServiceImpl implements SalespersonService {
 		List<SalespersonComboDto> salespersonComboDtoList = new ArrayList<SalespersonComboDto>();
 		for (Salesperson salesperson : salespersonList) {
 			SalespersonComboDto salespersonComboDto = new SalespersonComboDto();
-			salespersonComboDto.setSalesPersonId(salesperson.getSalesPersonId());
+			salespersonComboDto.setSalespersonId(salesperson.getSalespersonId());
 			salespersonComboDto.setName(salesperson.getName());
 			salespersonComboDto.setSalespersonCode(salesperson.getSalespersonCode());
 			salespersonComboDtoList.add(salespersonComboDto);

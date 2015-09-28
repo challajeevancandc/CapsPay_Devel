@@ -5,31 +5,33 @@ import java.io.Serializable;
 public class SalespersonComboDto implements Serializable {
 
 	private static final long serialVersionUID = 6271410860412848077L;
-	
-	private Long salesPersonId;
+
+	private Long salespersonId;
 	private String salespersonCode;
 	private String name;
-	
-	public Long getSalesPersonId() {
-		return salesPersonId;
+
+	public Long getSalespersonId() {
+		return salespersonId;
 	}
-	public void setSalesPersonId(Long salesPersonId) {
-		this.salesPersonId = salesPersonId;
+
+	public void setSalespersonId(Long salespersonId) {
+		this.salespersonId = salespersonId;
 	}
+
 	public String getSalespersonCode() {
 		return salespersonCode;
 	}
+
 	public void setSalespersonCode(String salespersonCode) {
 		this.salespersonCode = salespersonCode;
 	}
+
 	public String getName() {
 		return name;
 	}
+
 	public void setName(String name) {
 		this.name = name;
 	}
-	
-	
-
 
 }

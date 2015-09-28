@@ -6,10 +6,10 @@
 
 Ext.define('CapsPay.model.setup.Salesperson', {
 	extend : 'Ext.data.Model',
-	idProperty : 'salesPersonId',
+	idProperty : 'salespersonId',
 	fields : [
 			{
-				name : 'salesPersonId',
+				name : 'salespersonId',
 				defaultValue : 0,
 				type : 'int'
 			},
