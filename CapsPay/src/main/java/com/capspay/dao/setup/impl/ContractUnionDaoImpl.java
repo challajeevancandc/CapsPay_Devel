@@ -119,7 +119,7 @@ public class ContractUnionDaoImpl implements ContractUnionDao{
 		logger.info("ContractUnionDaoImpl -> getMissingContractUnionComboList");
 		List<Object[]> missingContractUnionComboList = new ArrayList<Object[]>();
 		try {
-			Query query = entityManager.createNativeQuery("  SELECT 0 AS idunioncontract ,t2.UNION_ID AS unionId "
+			Query query = entityManager.createNativeQuery("SELECT 0 AS idunioncontract ,t2.UNION_ID AS unionId "
 					+ ",t2.DESCRIPTION AS description, t2.idUnionLocal AS idunionlocal FROM ax_union_local t2"
 					+ " LEFT OUTER JOIN hg_union_contract t1"
 					+ " ON t1.idUnionLocal = t2.idUnionLocal AND t1.Deleted = 0 AND t1.idContract = :contractId" 
@@ -134,6 +134,24 @@ public class ContractUnionDaoImpl implements ContractUnionDao{
 	
 	public void setEntityManager(EntityManager entityManager) {
 		this.entityManager = entityManager;
+	}
+
+	@Override
+	public ContractUnion copyUnion(Long contractId,Long unionLocalId,Long contractIdTo,Long unionLocalIdTo,Long updateUser) {
+		logger.info( "ContractUnionDaoImpl -> copyUnion");
+		ContractUnion contractUnion = new ContractUnion();
+		try {
+			Query query = entityManager.createNativeQuery("EXEC usp_copy_union :contractId, :unionLocalId, :contractIdTo, :unionLocalIdTo, :updateUser");
+			query.setParameter("contractId", contractId);
+			query.setParameter("unionLocalId", unionLocalId);
+			query.setParameter("contractIdTo", contractIdTo);
+			query.setParameter("unionLocalIdTo", unionLocalIdTo);
+			query.setParameter("updateUser", updateUser);
+			query.executeUpdate();
+		} catch (Exception e) {
+			e.printStackTrace();
+		}
+		return contractUnion;
 	}
 
 
