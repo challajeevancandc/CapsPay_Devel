@@ -2,18 +2,15 @@ package com.capspay.service.reports;
 
 import java.util.List;
 
-import com.capspay.dto.combo.ReportComboDto;
+import com.capspay.dto.combo.ReportsComboDto;
 import com.capspay.dto.reports.ReportGroupDetailDto;
 
 public interface ReportGroupDetailService {
-	List<ReportComboDto> getReportComboList();
+	
+	List<ReportsComboDto> getReportComboList();
 
-	List<ReportGroupDetailDto> getReportListBasedUponReportGroup(
-			Long reportGroupId);
+	List<ReportGroupDetailDto> getReportGroupDetailList(Long reportGroupId);
 
-	List<ReportGroupDetailDto> getReportListBasedUponReportGroup1(
-			Long reportGroupId);
+	ReportGroupDetailDto saveOrUpateReportGroupDetail(ReportGroupDetailDto reportGroupDetailDto);
 
-	ReportGroupDetailDto saveOrUpdateReportInReportGroup(
-			ReportGroupDetailDto reportGroupDetailDto);
 }

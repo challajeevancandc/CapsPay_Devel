@@ -44,14 +44,14 @@ Ext.define('CapsPay.view.adminview.reports.reportgroupdetail.ReportGroupDetail',
 			valueField : 'reportGroupId',
 			displayField : 'reportGroupCode',
 			emptyText : 'Select report group...',
-			reference : 'reportGroupCmb',
+			reference : 'gridReportGroupCmb',
 			queryMode : 'local',
 			labelSeparator : '',
 			width : '60%',
 			labelWidth : 80,
 			maxWidth : 300,
 			bind : {
-				store : '{reportGroupList}'
+				store : '{reportGroupComboWithDetailList}'
 			},
 			listeners : {
 				select : 'onReportGroupSelect'
@@ -66,6 +66,16 @@ Ext.define('CapsPay.view.adminview.reports.reportgroupdetail.ReportGroupDetail',
 			minWidth : 120,
 			hidden : true,
 			dataIndex : 'reportGroupDetailId'
+		}, {
+			text : 'Report Group Id',
+			minWidth : 120,
+			hidden : true,
+			dataIndex : 'reportGroupId'
+		}, {
+			text : 'Report Id',
+			minWidth : 120,
+			hidden : true,
+			dataIndex : 'reportId'
 		}, {
 			text : 'Report Name',
 			minWidth : 200,
@@ -124,7 +134,7 @@ Ext.define('CapsPay.view.adminview.reports.reportgroupdetail.ReportGroupDetail',
 		split : true
 	}, {
 		xtype : 'reports-reportgroupdetailform',
-		url : 'reportGroupDetailController/saveOrUpdateReportInReportGroup',
+		url : 'reportGroupDetailController/saveOrUpateReportGroupDetail',
 		region : 'south',
 		maxHeight : 250,
 		flex : 1,

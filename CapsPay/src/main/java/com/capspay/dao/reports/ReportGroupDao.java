@@ -9,6 +9,6 @@ public interface ReportGroupDao {
 	List<ReportGroup> getReportGroupList();
 
 	ReportGroup saveOrUpdateReportGroup(ReportGroup reportGroup);
-
-	List<ReportGroup> getReportGroupComboList();
+	
+	List<Object[]> reportGroupComboWithDetailList();
 }

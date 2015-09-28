@@ -15,20 +15,20 @@ Ext.define('CapsPay.view.adminview.reports.reportgroupdetail.ReportGroupDetailMo
 			autoDestroy : true,
 			proxy : {
 				type : 'ajax',
-				url : 'reportGroupDetailController/getReportListBasedUponReportGroup1',
+				url : 'reportGroupDetailController/getReportGroupDetailList',
 				reader : {
 					type : 'json',
 					rootProperty : ''
 				}
 			}
 		},
-		reportGroupList : {
+		reportGroupComboWithDetailList : {
 			model : 'CapsPay.model.reports.ReportGroup',
 			autoLoad : true,
 			autoDestroy : true,
 			proxy : {
 				type : 'ajax',
-				url : 'reportGroupController/getReportGroupComboList',
+				url : 'reportGroupController/reportGroupComboWithDetailList',
 				reader : {
 					type : 'json',
 					rootProperty : ''

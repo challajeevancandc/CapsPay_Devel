@@ -58,9 +58,6 @@ public class Report implements Serializable {
 	@Column(name = "is_exportPDF")
 	private Integer isExportPdf;
 
-	@Column(name = "deleted")
-	private Integer deleted;
-
 	@Column(name = "export_dir")
 	private String exportDirectory;
 	
@@ -75,7 +72,10 @@ public class Report implements Serializable {
 	
 	@Column(name = "sproc")
 	private String storeProcedureName;
-	
+
+	@Column(name = "deleted")
+	private Integer deleted;
+
 	@Column(name = "UPDATE_COUNT")
 	private Integer updateCount;
 	

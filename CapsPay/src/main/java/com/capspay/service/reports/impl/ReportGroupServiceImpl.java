@@ -1,5 +1,6 @@
 package com.capspay.service.reports.impl;
 
+import java.math.BigInteger;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -10,6 +11,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+
 import com.capspay.dao.reports.ReportGroupDao;
 import com.capspay.dto.combo.ReportGroupComboDto;
 import com.capspay.dto.reports.ReportGroupDto;
@@ -74,21 +76,21 @@ public class ReportGroupServiceImpl implements ReportGroupService {
 	 * detail(reports)
 	 */
 
+
 	@Override
-	public List<ReportGroupComboDto> getReportGroupComboList() {
-		logger.info("ReportGroupServiceImpl -> getReportGroupComboList");
-		List<ReportGroup> reportGroupArray = this.reportGroupDao.getReportGroupComboList();
-		List<ReportGroupComboDto> reportGroupComboDtoList = new ArrayList<ReportGroupComboDto>();
-		for (ReportGroup reportGroup : reportGroupArray) {
+	public List<ReportGroupComboDto> reportGroupComboWithDetailList() {
+		List<ReportGroupComboDto> reportGroupComboDtos = new ArrayList<ReportGroupComboDto>();
+		List<Object[]> reportGroupList = reportGroupDao.reportGroupComboWithDetailList();
+		
+		for (Object[] reportGroup : reportGroupList) {
 			ReportGroupComboDto reportGroupComboDto = new ReportGroupComboDto();
-			reportGroupComboDto.setReportGroupId(reportGroup.getReportGroupId());
-			reportGroupComboDto.setReportGroupCode(reportGroup.getReportGroupCode());
-			reportGroupComboDtoList.add(reportGroupComboDto);
+			reportGroupComboDto.setReportGroupId((BigInteger) reportGroup[0]);
+			reportGroupComboDto.setReportGroupCode((String) reportGroup[1]);
+			reportGroupComboDtos.add(reportGroupComboDto);
 		}
-		return reportGroupComboDtoList;
-
+		return reportGroupComboDtos;
 	}
-
+	
 	public void setReportGroupDao(ReportGroupDao reportGroupDao) {
 		this.reportGroupDao = reportGroupDao;
 	}
