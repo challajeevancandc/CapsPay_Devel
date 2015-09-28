@@ -33,8 +33,18 @@ Ext.define('CapsPay.util.Helper', {
 		defaultPageSize : 20,
 		appLogo : '../CapsPay/resources/images/logo.png',
 		loginUserId : 8264,
+		//variable is used as global
+		eorId : 0,
+		clientId : 0,
+		projectId : 0,
+		batchId : 0,
+		trackingKeySetId : 0,
+		
+		isVenueClient : false,
+		isAdminApp : true,
 		//for external client settings
 		isClientUser : false,
+		isProjectUser : false,
 		isMasterAdmin : false,
 	},
 	constructor : function(config) {
@@ -112,6 +122,21 @@ Ext.define('CapsPay.util.Helper', {
 			}
 		});
 	},
+	
+	getReadOperationStore: function(webMethodName, paramsObject) {
+        var readOperationStore = Ext.create('CapsPay.store.ServiceCommunication');
+        readOperationStore.getProxy().api.read =  webMethodName;
+        updateOperationStore.getProxy().setExtraParams(paramsObject);
+        var crdOperation = new Ext.data.Operation({ action : 'read' });
+        return readOperationStore
+    },
+    getUpdateOperationStore: function(webMethodName, paramsObject) {
+        var updateOperationStore = Ext.create('CapsPay.store.ServiceCommunication');
+        updateOperationStore.getProxy().api.update = webMethodName;
+        updateOperationStore.getProxy().setExtraParams(paramsObject);
+        var crdOperation = new Ext.data.Operation({ action : 'update' });
+        return updateOperationStore
+    },
 
 	//common function to reload the grid after selection of combo value for example based upon contracts - load data in grid
 	getStoreRecordsBasedUponId : function(store, cmb) {

@@ -16,7 +16,7 @@ import com.capspay.dto.combo.ClientDto;
 import com.capspay.service.client.ClientService;
 
 /**
- * Rules - OT Rules Controller
+ * Clients - Clients Controller
  * 
  * @author svangara
  * 
