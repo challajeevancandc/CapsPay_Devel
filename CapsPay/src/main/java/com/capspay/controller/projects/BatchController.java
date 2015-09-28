@@ -34,15 +34,17 @@ public class BatchController {
 		return batchList;
 	}
 	
-	@RequestMapping(value = "/batchController/getBatchDetailByBatchNumber", method = RequestMethod.POST)
+	@RequestMapping(value = "/batchController/getBatchDetailByBatchNumber", method = RequestMethod.GET)
 	public @ResponseBody
-	List<Object[]> getBatchDetailByBatchNumber(Long batchId, Integer eorId, Long clientId) {
+	List<Object[]> getBatchDetailByBatchNumber(final Long batchId, final Integer eorId, final Long clientId) {
 		logger.info("BatchController -> getBatchDetailByBatchNumber");
+		List<Object[]> batchDetailByBatchNumber = new ArrayList<Object[]>();
 		try {
+			batchDetailByBatchNumber = this.batchService.getBatchDetailByBatchNumber(batchId, eorId, clientId);
 		} catch (Exception e) {
 			e.printStackTrace();
 		}
-		return null;
+		return batchDetailByBatchNumber;
 	}
 	
 	public void setBatchService(BatchService batchService) {

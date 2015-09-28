@@ -36,8 +36,8 @@ public class BatchDaoImpl implements BatchDao {
 						+ "else concat(t1.idBatch, ' - ', FORMAT(t1.Work_Start_Date, '%M/%d/%y') )"
 						+ "end as batchDescription, "
 						+ "t1.Deleted, t1.update_count, t1.update_user FROM pa_batch t1 "
-						+ "inner join cl_project pr on t1.idProject = pr.idProject "
-						+ "inner join cl_client cl on pr.idClient = cl.idClient "
+						+ "INNER JOIN cl_project pr ON t1.idProject = pr.idProject "
+						+ "INNER JOIN cl_client cl ON pr.idClient = cl.idClient "
 						+ "WHERE t1.Deleted = 0 AND t1.IDPROJECT = :projectId "
 						+ "ORDER BY t1.idBatch desc ");
 				
@@ -62,18 +62,28 @@ public class BatchDaoImpl implements BatchDao {
 	}
 	
 	@Override
-	public List<Object[]> getBatchDetailByBatchNumber(Long batchId, Integer eorId, Long clientId) {
+	public List<Object[]> getBatchDetailByBatchNumber(final Long batchId, final Integer eorId, final Long clientId) {
 		logger.info("BatchDaoImpl -> getBatchDetailByBatchNumber");
-//		List<Object[]> resultList = new ArrayList<Object[]>();
-//		Query resultQuery = null;
-//		try {
-//			resultQuery = entityManager.createNativeQuery("");
-//			resultList = (List<Object[]>) resultQuery.getResultList();
-//		} catch (Exception e) {
-//			e.printStackTrace();
-//		}
-//		return resultList;
-		return null;
+		List<Object[]> resultList = new ArrayList<Object[]>();
+		Query resultQuery = null;
+		try {
+			resultQuery = entityManager.createNativeQuery("SELECT t2.idClient, t3.Client_Name, t1.idProject, t1.idBatch, t3.ideor, "
+					+ "t1.Batch_Type, t1.Batch_Description, t1.Deleted, t1.update_count, t1.update_user FROM pa_batch t1 "
+					+ "INNER JOIN cl_project t2 ON t1.idProject = t2.idproject "
+					+ "INNER JOIN cl_client t3 ON t3.idClient = t2.idClient "
+					+ "WHERE t1.Deleted = 0 AND t2.Deleted = 0 AND t1.idBatch = :batchId "
+					+ "AND t3.ideor = :eorId and (t2.idClient = :clientId or 0 = :clientId) "
+					+ "ORDER BY t1.idBatch ");
+			
+			resultQuery.setParameter("batchId", batchId);
+			resultQuery.setParameter("eorId", eorId);
+			resultQuery.setParameter("clientId", clientId);
+			
+			resultList = (List<Object[]>) resultQuery.getResultList();
+		} catch (Exception e) {
+			e.printStackTrace();
+		}
+		return resultList;
 	}
 	
 	public void setEntityManager(EntityManager entityManager) {
