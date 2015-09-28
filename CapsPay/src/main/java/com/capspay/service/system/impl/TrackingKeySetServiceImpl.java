@@ -24,8 +24,7 @@ import com.capspay.service.system.TrackingKeySetService;
 @Service(value = "trackingKeySetService")
 @Transactional
 public class TrackingKeySetServiceImpl implements TrackingKeySetService {
-	private static final Logger logger = LoggerFactory
-			.getLogger(TrackingKeySetServiceImpl.class);
+	private static final Logger logger = LoggerFactory.getLogger(TrackingKeySetServiceImpl.class);
 
 	@Autowired
 	TrackingKeySetDao trackingKeySetDao;
@@ -36,8 +35,7 @@ public class TrackingKeySetServiceImpl implements TrackingKeySetService {
 	 */
 	@Override
 	public List<TrackingKeySetDto> getTrackingKeySetList() {
-		List<TrackingKeySet> trackingKeySetList = trackingKeySetDao
-				.getTrackingKeySetList();
+		List<TrackingKeySet> trackingKeySetList = trackingKeySetDao.getTrackingKeySetList();
 		logger.info("TrackingKeySetServiceImpl -> getTrackingKeySetList");
 		List<TrackingKeySetDto> result = new ArrayList<TrackingKeySetDto>();
 		for (TrackingKeySet trackingKeySet : trackingKeySetList) {
@@ -64,9 +62,27 @@ public class TrackingKeySetServiceImpl implements TrackingKeySetService {
 		BeanUtils.copyProperties(trackingKeySet, trackingKeySetDto);
 		return trackingKeySetDto;
 	}
-
+	
+	/**
+	 * To get Current Tracking Key set by passing Client Id as Parameter
+	 */
+	
+	@Override
+	public List<TrackingKeySetDto> getCurrentTrackingKeySetDetailByTrackingKeySetId(Long trackingKeySetId) {
+		logger.info("TrackingKeySetServiceImpl -> getCurrentTrackingKeySetDetailByClientId");
+		List<TrackingKeySet> trackingKeySetList = trackingKeySetDao.getCurrentTrackingKeySetDetailByTrackingKeySetId(trackingKeySetId);
+		List<TrackingKeySetDto> result = new ArrayList<TrackingKeySetDto>();
+		for (TrackingKeySet trackingKeySet : trackingKeySetList) {
+			TrackingKeySetDto trackingKeySetDto = new TrackingKeySetDto();
+			BeanUtils.copyProperties(trackingKeySet, trackingKeySetDto);
+			result.add(trackingKeySetDto);
+		}
+		return result;
+	}
+	
 	public void setTrackingKeySetDao(TrackingKeySetDao trackingKeySetDao) {
 		this.trackingKeySetDao = trackingKeySetDao;
 	}
+	
 
 }

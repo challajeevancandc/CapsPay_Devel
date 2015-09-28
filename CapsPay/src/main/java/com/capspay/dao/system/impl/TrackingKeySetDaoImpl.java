@@ -1,9 +1,11 @@
 package com.capspay.dao.system.impl;
 
+import java.util.ArrayList;
 import java.util.List;
 
 import javax.persistence.EntityManager;
 import javax.persistence.PersistenceContext;
+import javax.persistence.Query;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -40,10 +42,19 @@ public class TrackingKeySetDaoImpl implements TrackingKeySetDao {
 		trackingKeySet = entityManager.merge(trackingKeySet);
 		return trackingKeySet;
 	}
+	
+	@SuppressWarnings("unchecked")
+	@Override
+	public List<TrackingKeySet> getCurrentTrackingKeySetDetailByTrackingKeySetId(Long trackingKeySetId) {
+		List<TrackingKeySet> TrackingKeySetList = new ArrayList<TrackingKeySet>();
+		Query query = entityManager.createNamedQuery(TrackingKeySet.GET_TRACKING_KEY_SET_LIST_BY_CLIENT_TRACKING_KEY_SET_ID);
+		query.setParameter("trackingKeySetId", trackingKeySetId);
+		TrackingKeySetList = query.getResultList();
+		return TrackingKeySetList;
+	}
 
 	public void setEntityManager(EntityManager entityManager) {
 		this.entityManager = entityManager;
 	}
-
 
 }
