@@ -54,6 +54,18 @@ public class ProjectController {
 		return recentProjectList;
 	}
 
+	@RequestMapping(value = "/projectController/getCurrentProjectDetailByProjectId", method = RequestMethod.GET)
+	public @ResponseBody
+	List<Object[]> getCurrentProjectDetailByProjectId(final Long projectId) {
+		logger.info("projectController -> getCurrentProjectDetailByProjectId");
+		List<Object[]> currentProjectDetailByProjectId = new ArrayList<Object[]>();
+		try {
+			currentProjectDetailByProjectId = this.projectService.getCurrentProjectDetailByProjectId(projectId);
+		} catch (Exception e) {
+			e.printStackTrace();
+		}
+		return currentProjectDetailByProjectId;
+	}
 	
 	public void setProjectService(ProjectService projectService) {
 		this.projectService = projectService;
