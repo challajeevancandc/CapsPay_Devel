@@ -34,22 +34,24 @@ public class ProjectController {
 		logger.info("ProjectController -> getAllProjectComboList");
 		List<Object[]> projectList = new ArrayList<Object[]>();
 		 try {
-			 projectList = this.projectService.getAllProjectList(clientId, projectId);
+			 projectList = this.projectService.getAllProjectComboList(clientId, projectId);
 		} catch (Exception e) {
 			e.printStackTrace();
 		}
 		return projectList;
 	}
 	
-	@RequestMapping(value = "/projectController/getRecentProjectComboListByClientId", method = RequestMethod.POST)
+	@RequestMapping(value = "/projectController/getRecentProjectComboListByClientId", method = RequestMethod.GET)
 	public @ResponseBody
 	List<Object[]> getRecentProjectComboListByClientId(Long clientId) {
 		logger.info("ProjectController -> getRecentProjectComboListByClientId");
+		List<Object[]> recentProjectList = new ArrayList<Object[]>();
 		try {
+			recentProjectList = this.projectService.getRecentProjectComboListByClientId(clientId);
 		} catch (Exception e) {
 			e.printStackTrace();
 		}
-		return null;
+		return recentProjectList;
 	}
 
 	

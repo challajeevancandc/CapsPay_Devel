@@ -5,7 +5,7 @@ import java.util.List;
 
 public interface ProjectService {
 	
-	List<Object[]> getAllProjectList(final Long clientId, final Long projectId);
+	List<Object[]> getAllProjectComboList(final Long clientId, final Long projectId);
 	
-	List<Object[]> getRecentProjectListByClientId(final Long clientId);
+	List<Object[]> getRecentProjectComboListByClientId(final Long clientId);
 }

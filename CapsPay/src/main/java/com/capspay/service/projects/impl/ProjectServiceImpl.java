@@ -22,15 +22,15 @@ public class ProjectServiceImpl implements ProjectService {
 	ProjectDao projectDao;
 	
 	@Override
-	public List<Object[]> getAllProjectList(Long clientId, Long projectId) {
+	public List<Object[]> getAllProjectComboList(Long clientId, Long projectId) {
 		logger.info("ProjectServiceImpl -> getAllProjectList");
-		return null;
+		return projectDao.getAllProjectComboList(clientId, projectId);
 	}
 
 	@Override
-	public List<Object[]> getRecentProjectListByClientId(Long clientId) {
+	public List<Object[]> getRecentProjectComboListByClientId(Long clientId) {
 		logger.info("ProjectServiceImpl -> getRecentProjectListByClientId");
-		return null;
+		return projectDao.getRecentProjectComboListByClientId(clientId);
 	}
 	
 	public void setProjectDao(final ProjectDao projectDao) {
