@@ -81,7 +81,7 @@ public class ProjectDaoImpl implements ProjectDao {
 		logger.info("ProjectDaoImpl -> getRecentProjectListByClientId");
 		ArrayList<Object[]> recentProjectComboList = new ArrayList<Object[]>();
 		try {
-			Query query = entityManager.createNativeQuery("{EXEC rp_get_recent_projects(?)}");
+			Query query = entityManager.createNativeQuery("EXEC rp_get_recent_projects :clientId");
 			query.setParameter("clientId", clientId);
 			@SuppressWarnings("unchecked")
 			List<Object[]> projectList =  query.getResultList();
