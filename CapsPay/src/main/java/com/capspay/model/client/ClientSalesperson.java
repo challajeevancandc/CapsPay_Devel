@@ -27,29 +27,31 @@ import com.capspay.model.setup.Salesperson;
  */
 
 @NamedQueries({
-	@NamedQuery(name = "ClientSalesPerson.getClientSalesPersonList", 
-			query="SELECT c FROM ClientSalesPerson c WHERE c.deleted = 0 AND c.clientId=:clientId") 
+	@NamedQuery(name = "ClientSalesperson.getClientSalespersonList", 
+			query="SELECT c FROM ClientSalesperson c WHERE c.deleted = 0 AND c.clientId=:clientId") 
 	                      
 })
 @Entity
 @Table(name = "cl_client_salesperson")
-public class ClientSalesPerson implements Serializable {
+public class ClientSalesperson implements Serializable {
 	
 	private static final long serialVersionUID = -7828404938747098098L;
-	public static String GET_CLIENT_SALES_PERSON_LIST = "ClientSalesPerson.getClientSalesPersonList";
+	
+	public static String GET_CLIENT_SALES_PERSON_LIST = "ClientSalesperson.getClientSalespersonList";
+	
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
 	@Column(name = "idClient_salesperson")
-	private Long clientSalesPersonId;
+	private Long clientSalespersonId;
 
 	@Column(name = "idClient")
 	private Long clientId;
 	
 	@Column(name = "idSalesperson")
-	private Long salesPersonId;
+	private Long salespersonId;
 	
 	@Column(name = "salesperson_code")
-	private String salesPersonCode;
+	private String salespersonCode;
 	
 	@Column(name = "am_customer_num")
 	private String customerNumber;
@@ -85,12 +87,12 @@ public class ClientSalesPerson implements Serializable {
 	@JoinColumn(name = "idSalesperson", updatable = false, insertable = false)
 	Salesperson salesperson;
 
-	public Long getClientSalesPersonId() {
-		return clientSalesPersonId;
+	public Long getClientSalespersonId() {
+		return clientSalespersonId;
 	}
 
-	public void setClientSalesPersonId(Long clientSalesPersonId) {
-		this.clientSalesPersonId = clientSalesPersonId;
+	public void setClientSalespersonId(Long clientSalespersonId) {
+		this.clientSalespersonId = clientSalespersonId;
 	}
 
 	public Long getClientId() {
@@ -101,20 +103,20 @@ public class ClientSalesPerson implements Serializable {
 		this.clientId = clientId;
 	}
 
-	public Long getSalesPersonId() {
-		return salesPersonId;
+	public Long getSalespersonId() {
+		return salespersonId;
 	}
 
-	public void setSalesPersonId(Long salesPersonId) {
-		this.salesPersonId = salesPersonId;
+	public void setSalespersonId(Long salespersonId) {
+		this.salespersonId = salespersonId;
 	}
 
-	public String getSalesPersonCode() {
-		return salesPersonCode;
+	public String getSalespersonCode() {
+		return salespersonCode;
 	}
 
-	public void setSalesPersonCode(String salesPersonCode) {
-		this.salesPersonCode = salesPersonCode;
+	public void setSalespersonCode(String salespersonCode) {
+		this.salespersonCode = salespersonCode;
 	}
 
 	public String getCustomerNumber() {
