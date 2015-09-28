@@ -55,10 +55,6 @@ public class ClientServiceImpl implements ClientService {
 		return clientsComboDtoList;
 	}
 
-	public void setClientsDao(final ClientDao clientsDao) {
-		this.clientsDao = clientsDao;
-	}
-
 	@Override
 	public List<ClientDto> getClientLists(final Long eorId, final String filterParam, final String sortOrder, final int offset) {
 		logger.info("ClientsServiceImpl -> getClientsComboList");
@@ -73,5 +69,15 @@ public class ClientServiceImpl implements ClientService {
 		}
 		return clientsDtoList;
 	}
+	
+	@Override
+	public List<Object[]> getCurrentClientDetailByClientId(final Long clientId) {
+		logger.info("ClientsServiceImpl -> getCurrentClientDetailByClientId");
+		return clientsDao.getCurrentClientDetailByClientId(clientId);
+//		return null;
+	}
 
+	public void setClientsDao(final ClientDao clientsDao) {
+		this.clientsDao = clientsDao;
+	}
 }

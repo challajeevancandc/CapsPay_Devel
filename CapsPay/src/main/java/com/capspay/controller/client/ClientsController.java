@@ -1,5 +1,6 @@
 package com.capspay.controller.client;
 
+import java.util.ArrayList;
 import java.util.List;
 
 import org.slf4j.Logger;
@@ -67,6 +68,19 @@ public class ClientsController {
 		}
 		//return clientDto;
 		return null;
+	}
+	
+	@RequestMapping(value = "/clientsController/getCurrentClientDetailByClientId", method = RequestMethod.GET)
+	public @ResponseBody
+	List<Object[]> getCurrentClientDetailByClientId(final Long clientId) {
+		logger.info("clientsController -> getCurrentClientDetailByClientId");
+		List<Object[]> currentClientDetailByClientId = new ArrayList<Object[]>();
+		try {
+			currentClientDetailByClientId = this.clientsService.getCurrentClientDetailByClientId(clientId);
+		} catch (Exception e) {
+			e.printStackTrace();
+		}
+		return currentClientDetailByClientId;
 	}
 		
 	public void setClientsService(ClientService clientsService) {
