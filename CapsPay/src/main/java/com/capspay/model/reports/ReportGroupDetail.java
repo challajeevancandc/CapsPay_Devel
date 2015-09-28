@@ -2,7 +2,6 @@ package com.capspay.model.reports;
 
 import java.io.Serializable;
 import java.util.Date;
-import java.util.Set;
 
 import javax.persistence.Column;
 import javax.persistence.Entity;
@@ -11,10 +10,17 @@ import javax.persistence.GeneratedValue;
 import javax.persistence.GenerationType;
 import javax.persistence.Id;
 import javax.persistence.JoinColumn;
-import javax.persistence.OneToMany;
+import javax.persistence.NamedQueries;
+import javax.persistence.NamedQuery;
 import javax.persistence.OneToOne;
 import javax.persistence.Table;
-import com.capspay.model.security.User;
+
+@NamedQueries({
+	@NamedQuery(name = "ReportGroupDetail.getReportGroupDetailListByReportGroup", 
+			query="SELECT rg FROM ReportGroupDetail rg WHERE rg.deleted = 0 AND rg.reportGroupId = :reportGroupId "
+					+ "ORDER BY rg.reportOrder ") 
+	                      
+})
 
 @Entity
 @Table(name = "rp_report_group_detail")
@@ -22,6 +28,8 @@ public class ReportGroupDetail implements Serializable {
 
 	private static final long serialVersionUID = 2504639523349551887L;
 
+	public static String GET_REPORT_GROUP_DETAIL_LIST_BY_REPORT_GROUP = "ReportGroupDetail.getReportGroupDetailListByReportGroup";
+	
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
 	@Column(name = "idReport_group_detail")
@@ -59,30 +67,10 @@ public class ReportGroupDetail implements Serializable {
 
 	@Column(name = "update_user")
 	private Long updateUser;
-
-	@OneToMany(fetch = FetchType.LAZY)
-	@JoinColumn(name = "idReport", referencedColumnName = "idreport", insertable = false, updatable = false)
-	private Set<Report> reports;
-
-	@OneToOne(fetch = FetchType.LAZY)
-	@JoinColumn(name = "update_user", referencedColumnName = "idSecurity_user", insertable = false, updatable = false)
-	private User user;
-
-	public User getUser() {
-		return user;
-	}
-
-	public void setUser(User user) {
-		this.user = user;
-	}
-
-	public Set<Report> getReports() {
-		return reports;
-	}
-
-	public void setReports(Set<Report> reports) {
-		this.reports = reports;
-	}
+	
+	@OneToOne(orphanRemoval = true, fetch = FetchType.EAGER)
+	@JoinColumn(name = "idreport", updatable = false, insertable = false)
+	Report reportObj;
 
 	public Long getReportGroupDetailId() {
 		return reportGroupDetailId;
@@ -153,11 +141,7 @@ public class ReportGroupDetail implements Serializable {
 	}
 
 	public void setDeleted(Integer deleted) {
-		if (deleted == null) {
-			this.deleted = 0;
-		} else {
-			this.deleted = deleted;
-		}
+		this.deleted = deleted;
 	}
 
 	public Integer getUpdateCount() {
@@ -165,11 +149,7 @@ public class ReportGroupDetail implements Serializable {
 	}
 
 	public void setUpdateCount(Integer updateCount) {
-		if (updateCount == null) {
-			this.updateCount = 0;
-		} else {
-			this.updateCount = updateCount + 1;
-		}
+		this.updateCount = updateCount;
 	}
 
 	public Date getUpdateDatetime() {
@@ -177,11 +157,7 @@ public class ReportGroupDetail implements Serializable {
 	}
 
 	public void setUpdateDatetime(Date updateDatetime) {
-		if (updateDatetime == null) {
-			this.updateDatetime = new Date();
-		} else {
-			this.updateDatetime = updateDatetime;
-		}
+		this.updateDatetime = updateDatetime;
 	}
 
 	public Long getUpdateUser() {
@@ -190,6 +166,14 @@ public class ReportGroupDetail implements Serializable {
 
 	public void setUpdateUser(Long updateUser) {
 		this.updateUser = updateUser;
+	}
+
+	public Report getReportObj() {
+		return reportObj;
+	}
+
+	public void setReportObj(Report reportObj) {
+		this.reportObj = reportObj;
 	}
 
 }

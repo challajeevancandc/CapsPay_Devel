@@ -20,9 +20,7 @@ import javax.persistence.Table;
  */
 @NamedQueries({
 	@NamedQuery(name="ReportGroup.getReportGroupListByReports" , 
-	                      query="SELECT r FROM ReportGroup r WHERE r.deleted = 0 ORDER BY r.reportGroupCode, r.description, r.editCopies, r.invoiceCopies "),
-  	@NamedQuery(name="ReportGroup.getReportGroupComboList" , 
-  	                      query="SELECT r FROM ReportGroup r WHERE r.deleted = 0  ORDER BY r.reportGroupCode ")	                      
+	                      query="SELECT r FROM ReportGroup r WHERE r.deleted = 0 ORDER BY r.reportGroupCode, r.description, r.editCopies, r.invoiceCopies ")                  
 })
 
 
@@ -33,7 +31,6 @@ public class ReportGroup implements Serializable {
 	private static final long serialVersionUID = 6846005569907247160L;
 
 	public static final String GET_REPORT_GROUP_LIST_BY_REPORTS = "ReportGroup.getReportGroupListByReports";
-	public static final String GET_REPORT_GROUP_COMBO_LIST_BY_REPORTS = "ReportGroup.getReportGroupComboList";
 	
 	
 	@Id

@@ -6,14 +6,13 @@ import com.capspay.model.reports.Report;
 import com.capspay.model.reports.ReportGroupDetail;
 
 public interface ReportGroupDetailDao {
-	List<Report> getReportComboList();
 
-	List<ReportGroupDetail> getReportListBasedUponReportGroup(Long reportGroupId);
+	List<Object[]> getReportComboList();
 
-	List<Object[]> getReportListBasedUponReportGroup1(Long reportGroupId);
+	List<ReportGroupDetail> getReportGroupDetailList(Long reportGroupId);
+	
+	ReportGroupDetail saveOrUpateReportGroupDetail(ReportGroupDetail reportGroupDetail);
+	
+	Report getReportById(final Long reportId);
 
-	Object[] saveOrUpdateReportInReportGroup(
-			ReportGroupDetail reportGroupDetail);
-	/*ReportGroupDetail saveOrUpdateReportInReportGroup(
-			ReportGroupDetail reportGroupDetail);*/
 }

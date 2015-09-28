@@ -24,8 +24,7 @@ import com.capspay.service.reports.ReportGroupService;
 @RestController
 public class ReportGroupController {
 
-	private static final Logger logger = LoggerFactory
-			.getLogger(ReportGroupController.class);
+	private static final Logger logger = LoggerFactory.getLogger(ReportGroupController.class);
 
 	@Autowired
 	private ReportGroupService reportGroupService;
@@ -39,8 +38,7 @@ public class ReportGroupController {
 	@ResponseBody
 	public List<ReportGroupDto> getReportGroupList() {
 		logger.info("ReportGroupController -> getReportGroupList");
-		List<ReportGroupDto> reportGroupDtos = this.reportGroupService
-				.getReportGroupList();
+		List<ReportGroupDto> reportGroupDtos = this.reportGroupService.getReportGroupList();
 		return reportGroupDtos;
 	}
 
@@ -69,16 +67,13 @@ public class ReportGroupController {
 	 * @author kshahu
 	 * @return
 	 */
-
-	@RequestMapping(value = "/reportGroupController/getReportGroupComboList", method = RequestMethod.GET)
+	@RequestMapping(value = "/reportGroupController/reportGroupComboWithDetailList", method = RequestMethod.GET)
 	public @ResponseBody
-	List<ReportGroupComboDto> getReportGroupComboList() {
-		logger.info("reportGroupController -> getReportGroupComboList");
-		List<ReportGroupComboDto> reportGroupComboDtos = this.reportGroupService
-				.getReportGroupComboList();
-		return reportGroupComboDtos;
+	List<ReportGroupComboDto> reportGroupComboWithDetailList() {
+		logger.info("reportGroupController -> reportGroupComboWithDetailList");
+		List<ReportGroupComboDto> reportGroupComboDtoList = this.reportGroupService.reportGroupComboWithDetailList();
+		return reportGroupComboDtoList;
 	}
-
 	public void setReportGroupService(ReportGroupService reportGroupService) {
 		this.reportGroupService = reportGroupService;
 	}

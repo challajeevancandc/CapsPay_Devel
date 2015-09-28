@@ -31,7 +31,6 @@ Ext.define('CapsPay.view.adminview.reports.reportgroupdetail.ReportGroupDetailCo
 				this.currentGrid = this.lookupReference('reportGroupDetailGrid');
 				var formFieldValues = this.currentForm.getValues();
 				formFieldValues.reportGroupId = this.lookupReference('gridReportGroupCmb').getValue();
-				formFieldValues.updateUser = 8818;
 				//Mixin - function to save the form
 				// update the record
 				if (formFieldValues.reportGroupDetailId != null && formFieldValues.reportGroupDetailId != '') { 

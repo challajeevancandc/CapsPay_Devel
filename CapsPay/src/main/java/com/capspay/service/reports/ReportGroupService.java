@@ -10,6 +10,6 @@ public interface ReportGroupService {
 	List<ReportGroupDto> getReportGroupList();
 
 	ReportGroupDto saveOrUpdateReportGroup(ReportGroupDto reportGroupDto);
-
-	List<ReportGroupComboDto> getReportGroupComboList();
+	
+	List<ReportGroupComboDto> reportGroupComboWithDetailList();
 }

@@ -1,5 +1,6 @@
 package com.capspay.controller.reports;
 
+import java.util.ArrayList;
 import java.util.List;
 
 import org.slf4j.Logger;
@@ -11,7 +12,7 @@ import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.bind.annotation.RestController;
 
-import com.capspay.dto.combo.ReportComboDto;
+import com.capspay.dto.combo.ReportsComboDto;
 import com.capspay.dto.reports.ReportGroupDetailDto;
 import com.capspay.service.reports.ReportGroupDetailService;
 
@@ -37,12 +38,11 @@ public class ReportGroupDetailController {
 	 * @return
 	 */
 	@RequestMapping(value = "/reportGroupDetailController/getReportComboList", method = RequestMethod.GET)
-	@ResponseBody
-	public List<ReportComboDto> getReportComboList() {
+	public @ResponseBody
+	List<ReportsComboDto> getReportComboList() {
 		logger.info("ReportGroupDetailController -> getReportComboList");
-		List<ReportComboDto> reportComboDtos = this.reportGroupDetailService
-				.getReportComboList();
-		return reportComboDtos;
+		List<ReportsComboDto> reportComboDtoList = this.reportGroupDetailService.getReportComboList();
+		return reportComboDtoList;
 	}
 	
 	/**
@@ -51,22 +51,17 @@ public class ReportGroupDetailController {
 	 * 
 	 * @return
 	 */
-	@RequestMapping(value = "/reportGroupDetailController/getReportListBasedUponReportGroup", method = RequestMethod.GET)
-	@ResponseBody
-	public List<ReportGroupDetailDto> getReportListBasedUponReportGroup(Long reportGroupId) {
-		logger.info("ReportGroupDetailController -> getReportListBasedUponReportGroup");
-		List<ReportGroupDetailDto> ReportGroupDetailDtos = this.reportGroupDetailService
-				.getReportListBasedUponReportGroup(reportGroupId);
-		return ReportGroupDetailDtos;
-	}
-	
-	@RequestMapping(value = "/reportGroupDetailController/getReportListBasedUponReportGroup1", method = RequestMethod.GET)
-	@ResponseBody
-	public List<ReportGroupDetailDto> getReportListBasedUponReportGroup1(Long id) {
-		logger.info("ReportGroupDetailController -> getReportListBasedUponReportGroup");
-		List<ReportGroupDetailDto> ReportGroupDetailDtos = this.reportGroupDetailService
-				.getReportListBasedUponReportGroup1(id);
-		return ReportGroupDetailDtos;
+	@RequestMapping(value = "/reportGroupDetailController/getReportGroupDetailList", method = RequestMethod.GET)
+	public @ResponseBody
+	List<ReportGroupDetailDto> getReportGroupDetailList(Long reportGroupId) {
+		List<ReportGroupDetailDto> reportGroupDetailDtoList = new ArrayList<ReportGroupDetailDto>();
+		try {
+			logger.info("ReportGroupDetailController -> getReportGroupDetailList");
+			reportGroupDetailDtoList = reportGroupDetailService.getReportGroupDetailList(reportGroupId);
+		} catch (Exception e) {
+			e.printStackTrace();
+		}
+		return reportGroupDetailDtoList;
 	}
 	
 	/**
@@ -74,19 +69,17 @@ public class ReportGroupDetailController {
 	 * rp_report_group_detail(Report's ReportGroupDetail Page) table data
 	 * 
 	 */
-	@RequestMapping(value = "/reportGroupDetailController/saveOrUpdateReportInReportGroup", method = RequestMethod.POST, headers = "Accept=application/json")
+	@RequestMapping(value = "/reportGroupDetailController/saveOrUpateReportGroupDetail", method = RequestMethod.POST, headers = "Accept=application/json")
 	public @ResponseBody
-	ReportGroupDetailDto saveOrUpdateReportInReportGroup(
-			@RequestBody ReportGroupDetailDto reportGroupDetailDto) {
+	ReportGroupDetailDto saveOrUpateReportGroupDetail(@RequestBody ReportGroupDetailDto reportGroupDetailDto) {
 		try {
-			logger.info("ReportGroupDetailController -> saveOrUpdateReportInReportGroup");
-			reportGroupDetailDto = this.reportGroupDetailService
-					.saveOrUpdateReportInReportGroup(reportGroupDetailDto);
-			reportGroupDetailDto.setSuccess(true);
+			logger.info("ReportGroupDetailController -> saveOrUpateReportGroupDetail");
+			reportGroupDetailDto = this.reportGroupDetailService.saveOrUpateReportGroupDetail(reportGroupDetailDto);
 			return reportGroupDetailDto;
 		} catch (Exception e) {
-			return reportGroupDetailDto;
+			e.printStackTrace();
 		}
+		return reportGroupDetailDto;
 	}
 
 	public void setReportGroupDetailService(
