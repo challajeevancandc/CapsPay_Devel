@@ -4,13 +4,13 @@ import java.io.Serializable;
 import java.math.BigDecimal;
 import java.util.Date;
 
-public class ClientSalesPersonDto implements Serializable {
+public class ClientSalespersonDto implements Serializable {
 
 	private static final long serialVersionUID = -5783515211242570887L;
-	
-	private Long clientSalesPersonId;
+
+	private Long clientSalespersonId;
 	private Long clientId;
-	private Long salesPersonId;
+	private Long salespersonId;
 	private String salespersonName;
 	private String salespersonCode;
 	private String customerNumber;
@@ -23,94 +23,123 @@ public class ClientSalesPersonDto implements Serializable {
 	private Date createDatetime;
 	private Date updateDatetime;
 	private Long updateUser;
-	
-	public Long getClientSalesPersonId() {
-		return clientSalesPersonId;
+
+	public Long getClientSalespersonId() {
+		return clientSalespersonId;
 	}
-	public void setClientSalesPersonId(Long clientSalesPersonId) {
-		this.clientSalesPersonId = clientSalesPersonId;
+
+	public void setClientSalespersonId(Long clientSalespersonId) {
+		this.clientSalespersonId = clientSalespersonId;
 	}
+
 	public Long getClientId() {
 		return clientId;
 	}
+
 	public void setClientId(Long clientId) {
 		this.clientId = clientId;
 	}
-	public Long getSalesPersonId() {
-		return salesPersonId;
+
+	public Long getSalespersonId() {
+		return salespersonId;
 	}
-	public void setSalesPersonId(Long salesPersonId) {
-		this.salesPersonId = salesPersonId;
+
+	public void setSalespersonId(Long salespersonId) {
+		this.salespersonId = salespersonId;
 	}
+
 	public String getSalespersonName() {
 		return salespersonName;
 	}
+
 	public void setSalespersonName(String salespersonName) {
 		this.salespersonName = salespersonName;
 	}
+
 	public String getSalespersonCode() {
 		return salespersonCode;
 	}
+
 	public void setSalespersonCode(String salespersonCode) {
 		this.salespersonCode = salespersonCode;
 	}
+
 	public String getCustomerNumber() {
 		return customerNumber;
 	}
+
 	public void setCustomerNumber(String customerNumber) {
 		this.customerNumber = customerNumber;
 	}
+
 	public BigDecimal getRateYear1() {
 		return rateYear1;
 	}
+
 	public void setRateYear1(BigDecimal rateYear1) {
 		this.rateYear1 = rateYear1;
 	}
+
 	public BigDecimal getRateYear2() {
 		return rateYear2;
 	}
+
 	public void setRateYear2(BigDecimal rateYear2) {
 		this.rateYear2 = rateYear2;
 	}
+
 	public BigDecimal getRateYear3() {
 		return rateYear3;
 	}
+
 	public void setRateYear3(BigDecimal rateYear3) {
 		this.rateYear3 = rateYear3;
 	}
+
 	public String getEffectiveDate() {
 		return effectiveDate;
 	}
+
 	public void setEffectiveDate(String effectiveDate) {
 		this.effectiveDate = effectiveDate;
 	}
+
 	public Integer getDeleted() {
 		return deleted;
 	}
+
 	public void setDeleted(Integer deleted) {
 		this.deleted = deleted;
 	}
+
 	public Integer getUpdateCount() {
 		return updateCount;
 	}
+
 	public void setUpdateCount(Integer updateCount) {
 		this.updateCount = updateCount;
 	}
+
 	public Date getCreateDatetime() {
 		return createDatetime;
 	}
+
 	public void setCreateDatetime(Date createDatetime) {
 		this.createDatetime = createDatetime;
 	}
+
 	public Date getUpdateDatetime() {
 		return updateDatetime;
 	}
+
 	public void setUpdateDatetime(Date updateDatetime) {
 		this.updateDatetime = updateDatetime;
 	}
+
 	public Long getUpdateUser() {
 		return updateUser;
 	}
+
 	public void setUpdateUser(Long updateUser) {
 		this.updateUser = updateUser;
 	}
