@@ -53,7 +53,7 @@ public class TrackingKeySetController {
 	}
 	
 	/**
-	 * To get Current Tracking Key set by passing Client Id as Parameter
+	 * To get Current Tracking Key set by passing trackingKeySetId as Parameter
 	 */
 	
 	@RequestMapping(value = "/trackingKeySetController/getCurrentTrackingKeySetDetailByTrackingKeySetId", method = RequestMethod.GET)

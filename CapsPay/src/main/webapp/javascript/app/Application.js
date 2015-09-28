@@ -17,6 +17,8 @@ Ext.define('CapsPay.Application', {
            ],
            stores : ['CapsPay.store.ServiceCommunication'],
     requires:[
+              //communication store
+              'CapsPay.store.ServiceCommunication',
               /* Util Classes*/
               'CapsPay.util.Helper',
               'CapsPay.util.Searching',

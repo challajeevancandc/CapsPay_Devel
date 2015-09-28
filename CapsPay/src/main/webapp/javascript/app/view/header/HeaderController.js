@@ -54,23 +54,29 @@ Ext.define('CapsPay.view.header.HeaderController',
 			},
 			// Client Selection Code
 			onClientSelect : function(cmb, record, eOpts) {
+				debugger;
 				//remove the dependent pages based upon client selection from tabpanel
 				Helper.removeDependentTabItem('isClientHeaderDependent');
-				if(!Helper.getIsAdminApp()){
-					if (isClientUser()) {
+				Helper.setClientId(record.get('clientId'));
+				/*if(!Helper.getIsAdminApp()){
+					if (Helper.getIsClientUser()) {
 	        			//show recent projects
-	        			this.getProjectList(this.lookupReference('headerClientCombo').getValue(), null);
+	        			this.getRecentProjectComboListByClientId(this.lookupReference('headerClientCombo').getValue());
 	        		} else {
 	        			//show all projects
-	        			this.getProjectList(this.lookupReference('headerClientCombo').getValue(), Helper.getProjectId());
+	        			this.getAllProjectComboList(this.lookupReference('headerClientCombo').getValue(), Helper.getProjectId());
 	        		}
-				}
+				}*/
+				
+				//show all projects
+    			this.getAllProjectComboList(this.lookupReference('headerClientCombo').getValue(), Helper.getProjectId());
 				
 			},
 			onClientEnter :  function(field, e){
                 if (e.getKey() == e.ENTER) {
                 	// add code here on enter button 
                 	this.closeClientTabs();
+                	Helper.setClientId(0);
                 	/*outerShell.searchClientName = getRawValue();
 					clientName = "";
 					outerShell.currentIdClient = "";
@@ -92,7 +98,7 @@ Ext.define('CapsPay.view.header.HeaderController',
 				//Clear the Batch list store data
 				var batchComboStore =  this.getStore('batchComboList');
 				batchComboStore.removeAll();
-            	this.getProjectList();
+            	//this.getAllProjectComboList();
             	// write code here to remove the clients panel, projects panel,batch panel
             	// get tabPanel object
         		var tabPanel = Ext.ComponentQuery.query('#centerTabPanelItemId')[0];
@@ -148,10 +154,10 @@ Ext.define('CapsPay.view.header.HeaderController',
                 		clientCombo.setValue(record.get('clientId'));
                 		if(Helper.getProjectId() > 0){
                 			//fetches both client and project data
-                			this.getTrackingKeyDetail();
+                			this.getTrackingKeyDetail(Helper.getClientId(), Helper.getProjectId());
                 		} else {
                 			//fetches just client data
-                			this.getCurrentClientDetail();
+                			this.getCurrentClientDetail(Helper.getClientId());
                 		}
                 	}
                 	else {
@@ -165,25 +171,176 @@ Ext.define('CapsPay.view.header.HeaderController',
             },
             
             getTrackingKeyDetail : function(clientId,projectId){
+            	debugger;
             	//fetch current client data
-            	this.getCurrentClientDetail(clientId);
+            	//this.getCurrentClientDetail(clientId);
             	//fetch current project data
             	this.getCurrentProjectDetail(projectId)
             	
-            	if (Helper.getTrackingKeySetId() != this.trackingKeySetId) {
+            	/*if (Helper.getTrackingKeySetId() != this.currentTrackingKeySetId) {
             		this.getCurrentTrackingSetDetail(this.currentTrackingKeySetId);
-        		}
+        		}*/
             },
             
             getCurrentTrackingSetDetail : function(trackingKeySetId){
-            	if ((this.trackingKeySetId.length() > 0)) {
+            	if ((this.currentTrackingKeySetId.length() > 0)) {
             		var me = this;
             		//xml file getOneSuTrackingKeySetList
             		var readOperationStore = Helper.getReadOperationStore('trackingKeySetController/getCurrentTrackingKeySetDetailByTrackingKeySetId',{'trackingKeySetId' : trackingKeySetId});
+            		readOperationStore.fields = [
+            					{
+            						name : 'trackingKeySetId',
+            						defaultValue : 0,
+            						type : 'int'
+            					},
+            					{
+            						name : 'setName',
+            						type : 'string'
+            					},
+            					{
+            						name : 'tk1Name',
+            						type : 'string'
+            					},
+            					{
+            						name : 'tk1Allow',
+            						type : 'int'
+            					},
+            					{
+            						name : 'tk1Req',
+            						type : 'int'
+            					},
+            					{
+            						name : 'tk2Name',
+            						type : 'string'
+            					},
+            					{
+            						name : 'tk2Allow',
+            						type : 'int'
+            					},
+            					{
+            						name : 'tk2Req',
+            						type : 'int'
+            					},
+            					{
+            						name : 'tk3Name',
+            						type : 'string'
+            					},
+            					{
+            						name : 'tk3Allow',
+            						type : 'int'
+            					},
+            					{
+            						name : 'tk3Req',
+            						type : 'int'
+            					},
+            					{
+            						name : 'tk4Name',
+            						type : 'string'
+            					},
+            					{
+            						name : 'tk4Allow',
+            						type : 'int'
+            					},
+            					{
+            						name : 'tk4Req',
+            						type : 'int'
+            					},
+            					{
+            						name : 'tk5Name',
+            						type : 'string'
+            					},
+            					{
+            						name : 'tk5Allow',
+            						type : 'int'
+            					},
+            					{
+            						name : 'tk5Req',
+            						type : 'int'
+            					},
+            					{
+            						name : 'tk6Name',
+            						type : 'string'
+            					},
+            					{
+            						name : 'tk6Allow',
+            						type : 'int'
+            					},
+            					{
+            						name : 'tk6Req',
+            						type : 'int'
+            					},
+            					{
+            						name : 'tk7Name',
+            						type : 'string'
+            					},
+            					{
+            						name : 'tk7Allow',
+            						type : 'int'
+            					},
+            					{
+            						name : 'tk7Req',
+            						type : 'int'
+            					},
+            					{
+            						name : 'tk8Name',
+            						type : 'string'
+            					},
+            					{
+            						name : 'tk8Allow',
+            						type : 'int'
+            					},
+            					{
+            						name : 'tk8Req',
+            						type : 'int'
+            					},
+            					{
+            						name : 'tk9Name',
+            						type : 'string'
+            					},
+            					{
+            						name : 'tk9Allow',
+            						type : 'int'
+            					},
+            					{
+            						name : 'tk9Req',
+            						type : 'int'
+            					},
+            					{
+            						name : 'tk10Name',
+            						type : 'string'
+            					},
+            					{
+            						name : 'tk10Allow',
+            						type : 'int'
+            					},
+            					{
+            						name : 'tk10Req',
+            						type : 'int'
+            					},
+            					{
+            						name : 'deleted',
+            						type : 'int'
+            					},
+            					{
+            						name : 'updateCount',
+            						type : 'int'
+            					},
+            					{
+            						name : 'updateUser',
+            						type : 'int'
+            					},
+            					{
+            						name : 'updateDatetime',
+            						type : 'date',
+            						convert : function(v, record) {
+            							return Ext.util.Format.date(new Date(record.data.updateDatetime), Helper.getDefaultDateTimeFormat());
+            						}
+            					} ];
+            		
             		readOperationStore.load(function(store, records, success){
             			 if (success) {
         	            	 debugger;
-        	                 var record = Ext.decode(records.response.responseText).d;
+        	                 var record = Ext.decode(records._response.responseText).d;
         	                 if(record){
         	                	// page.trackingKeyData = retData;
         	         			//page.savedIdTrackingKeySet = page.currentIdTrackingKeySet;
@@ -195,53 +352,69 @@ Ext.define('CapsPay.view.header.HeaderController',
             },
             
             getCurrentProjectDetail : function(projectId){
+            	debugger;
             	//this.projectId // reprensenting the curren tproject id
             	//Helper.getProjectId() // representing savedprojectid
-            	if ((this.projectId.length() > 0) && (Helper.getProjectId() != this.projectId)) {
-            		Helper.getProjectId(this.projectId)
+            	if ((this.currentProjectId.toString().length > 0) && (Helper.getProjectId() != this.currentProjectId)) {
+            		Helper.getProjectId(this.currentProjectId)
+            		var currentProjectDetailStore = this.getStore('currentProjectDetailList');
+            		currentProjectDetailStore.getProxy().setExtraParams({'projectId' : projectId});
+            		currentProjectDetailStore.load(function(store,records,success){
+            			if(success){
+            				debugger;
+            			}
+            		});
+            		
+            		/*Helper.getProjectId(this.currentProjectId)
             		var me = this;
             		var readOperationStore = Helper.getReadOperationStore('projectController/getCurrentProjectDetailByProjectId',{'projectId' : projectId});
+            		readOperationStore.fields = [{name : 'projectId'},{name : 'projectName'},{name : 'description'},{name : 'contractType'},{name : 'budget'},{name : 'allowWalkingMeals'},
+            		                         	{name : 'waiveMp'},{name : 'isNoBillingCutoffs'},{name : 'isEmailReportstoClient'},{name : 'isZipReports'},{name : 'isSendCheckToClient'},{name : 'checkStubDetail'},{name : 'optionToWaiveMp'},{name : 'jobNumber'},
+            		                         	{name : 'useFrenchHours'},{name : 'ignorePremiumOt'},{name : 'forceZeroScale'},{name : 'isActive'},{name : 'contactName'},{name : 'contactEmail'},{name : 'contactPhone'},{name : 'startOfProducersWeek'},
+            		                         	{name : 'amJobNumber'},{name : 'trackingKeySetId'},{name : 'clientId'},{name : 'unionJurisdictionId'},{name : 'wcompTypeCode'},{name : 'allowPayBelowScale'},{name : 'amDept'},{name : 'workZone'},
+            		                         	{name : 'defaultOnProd'},{name : 'defaultTimeIn'},{name : 'defaultTimeM1Out'},{name : 'defaultTimeM1In'},{name : 'defaultTimeOut'},{name : 'tk1Val'},{name : 'tk2Val'},{name : 'tk3Val'},
+            		                         	{name : 'tk4Val'},{name : 'tk5Val'},{name : 'tk1Name'},,{name : 'tk1Allow'},{name : 'tk2Name'},{name : 'tk2Allow'},{name : 'tk3Name'},{name : 'tk3Allow'},{name : 'tk4Name'},{name : 'tk4Allow'},{name : 'tk5Name'},
+            		                         	{name : 'tk5Allow'},{name : 'projectCategory'},{name : 'projectSpecialRule'},{name : 'projectUserId'},{name : 'locationId'},{name : 'useCostcodeMapping'},{name : 'travelAtOtPremRate'},{name : 'deleted'},{name : 'updateCount'}
+            		                         	,{name : 'updateDatetime'},{name : 'updateUser'},{name : 'reportGroupId'}
+            		                         	];
             		readOperationStore.load(function(store, records, success){
             			 if (success) {
         	            	 debugger;
-        	                 var record = Ext.decode(records.response.responseText).d;
+        	                 var record = Ext.decode(records._response.responseText).d;
         	                 if(record){
         	                	 this.contractType = record.get('contractType');
-        	                	/* outerShell.currentProjectData = retData;
+        	                	 outerShell.currentProjectData = retData;
         	 					outerShell.currentContractType = outerShell.currentProjectData
-        	 							.getContractType(0);*/
+        	 							.getContractType(0);
 
         	 					if (Helper.getIsProjectUser() && !Helper.getIsVenueProjectUser()) {
         	 						Helper.showScreen("Batches","Batches","book-icon","project-batches");
         	 					}
         	                 }
             			 }
-            		});
+            		});*/
             		
-        			/*savedIdProject = currentIdProject;
-        			ClProjectData data = new ClProjectData();
-        			data.setSessionId(this.sessionId);
-        			data.setUpdateUser("" + this.loginData.getIdUser(), 0);
-        			data.setIdclient(currentIdClient, 0);
-        			data.setIdReadOneProject(currentIdProject);
-        			FetchSQLServiceAsync sqlService = (FetchSQLServiceAsync) GWT
-        			.create(FetchSQLService.class);
-        			ServiceDefTarget target = (ServiceDefTarget) sqlService;
-        			String relativeUrl = GWT.getModuleBaseURL() + "servlet/fetchSQL";
-        			target.setServiceEntryPoint(relativeUrl);
-        			sqlService.fetchClProjectData(data, new FetchClProjectOneCallback(this));
-*/
         		}
             },
             
             getCurrentClientDetail : function(clientId){
+            	debugger;
             	var me = this;
-            	var readOperationStore = Helper.getReadOperationStore('clientsController/getCurrentClientDetailByClientId',{'clientId' : clientId});
+/*            	var readOperationStore = Helper.getReadOperationStore('clientsController/getCurrentClientDetailByClientId',{'clientId' : clientId});
+            	
+            	readOperationStore.fields = [{name : 'clientId'},{name : 'clientName'},{name : 'clientType'},{name : 'trackingKeySetId'},{name : 'wcomp_type_code'},{name : 'amDept'},
+            	{name : 'userIdPrefix'},{name : 'timeCardSow'},{name : 'waiveMp'},{name : 'ignorePremiumOt'},{name : 'clientCoordinatorEmail'},{name : 'clientParentId'},{name : 'producersWeekSow'},{name : 'includeGoldHrsInWeeklyGty'},
+            	{name : 'useCostcodeMapping'},{name : 'hideGrossFromProjectUser'},{name : 'startOfProducersWeek'},{name : 'unlockCommercialOccPayRates'},{name : 'eorId'},{name : 'clientBillingPoolId'},{name : 'reportGroupId'},{name : 'diskFormatId'},
+            	{name : 'costGroupId'},{name : 'productLineId'},{name : 'wcGroupId'},{name : 'homeVenue'},{name : 'isAutoTimecardRefresh'},{name : 'isUseShowMaint'},{name : 'isSendCheckToClient'},{name : 'checkStubDetail'},
+            	{name : 'isNoBillingCutoffs'},{name : 'IS_CALC_FLAT_PERCENT'},{name : 'isAllowEmployeePunch'},{name : 'isForceSuiOnRes'},{name : 'isForceWcOnRes'},{name : 'isForceNoFringeCalc'},{name : 'isNoBillFutaCr'},{name : 'isActive'},
+            	{name : 'externalClientId'},{name : 'externalClientIdLen'},{name : 'creditLimit'},,{name : 'creditTerms'},{name : 'createDate'},{name : 'startOfWorkPeriod'},{name : 'deleted'},{name : 'updateCount'},{name : 'userId'},{name : 'updateDatetime'},{name : 'projectCount'},
+            	{name : 'wageBasePerClient'},{name : 'fienNumber'},{name : 'invoiceGroupCount'},{name : 'isSickTimeAccrual'}
+            	];
             	readOperationStore.load(
             	         function(store, records, success) {
             	             if (success) {
             	            	 debugger;
-            	                 var record = Ext.decode(records.response.responseText).d;
+            	                 var record = Ext.decode(records._response.responseText).d;
             	                 if(record){
             	                	 
             	                	 if(Helper.getEorId() != record.get('eorId')){
@@ -251,7 +424,7 @@ Ext.define('CapsPay.view.header.HeaderController',
             	                		 me.lookupReference('headerEorCombo').select(recordIndex);
             	                	 }
             	                	 if(this.lookupReference('headerProjectCombo')){
-            	                		 me.getProjectList(result.get('clientId'),0);
+            	                		 me.getAllProjectComboList(result.get('clientId'),0);
             	                	 }
             	                	 if(!Helper.getIsAdminApp()){
             	                		 if(Helper.getIsClientUser()  && Helper.getIsProjectUser()){
@@ -268,8 +441,88 @@ Ext.define('CapsPay.view.header.HeaderController',
             	                	
             	                 }
             	             }
-            	         });
+            	         });*/
+            	
+            	var clientDetailStore = this.getStore('currentClientDetailByClientId');
+            	clientDetailStore.getProxy().setExtraParams({'clientId' : clientId});
+            	clientDetailStore.load(function(store,records,success){
+            		if(success){
+            			debugger;
+            			if(store.length > 0){
+            				//set client name
+            				this.getStore('clientComboList').loadData(store[0]);
+            				me.lookupReference('headerClientCombo').setValue(clientId);
+            				//load projects related to client
+            				 if(this.lookupReference('headerProjectCombo')){
+    	                		// me.getAllProjectComboList(store[0].get('clientId'),0);
+    	                		 var projectComboStore =  this.getStore('projectComboList');
+    	                     	projectComboStore.getProxy().setExtraParams({'clientId' : store[0].get('clientId'),'projectId' : 0});
+    	                     	projectComboStore.load(function(records,operation,success){
+    	                     		if(success){
+    	                     			if(records.length > 0){
+    	                     				debugger;
+    	                     			}
+    	                     		}
+    	                     	});
+    	                	 }
+            			}
+            			
+            			
+            			
+            		}
+            	});
             },
+            
+           setAllHeaderComboDetail : function(clientId,projectId,batchId){
+            	debugger;
+            	var me = this;
+            	var clientDetailStore = this.getStore('currentClientDetailByClientId');
+            	clientDetailStore.getProxy().setExtraParams({'clientId' : clientId});
+            	clientDetailStore.load(function(store,records,success){
+            		if(success){
+            			debugger;
+            			if(store.length > 0){
+            				//set client name
+            				me.getStore('clientComboList').loadData(store[0]);
+            				me.lookupReference('headerClientCombo').setValue(clientId);
+            				//load projects related to client
+            				 if(me.lookupReference('headerProjectCombo')){
+    	                		// me.getAllProjectComboList(store[0].get('clientId'),0);
+    	                		 var projectComboStore =  this.getStore('projectComboList');
+    	                     	projectComboStore.getProxy().setExtraParams({'clientId' : store[0].get('clientId'),'projectId' : 0});
+    	                     	projectComboStore.load(function(records,operation,success){
+    	                     		if(success){
+    	                     			if(records.length > 0){
+    	                     				debugger;
+    	                     				me.lookupReference('headerProjectCombo').setValue(projectId);
+    	                     				//get batch  detail
+    	                     				//me.getBatchComboList(projectId,null,null);
+    	                     				var batchComboStore =  me.getStore('batchComboList');
+    	                                	batchComboStore.getProxy().setExtraParams(
+    	                                			{'projectId' : projectId,
+    	                                			 'batchStatus' : null,
+    	                                			 'batchType' : null
+    	                                			});
+    	                                	batchComboStore.load(function(records,operation,success){
+    	                                		if(success){
+    	                                			debugger;
+    	                                			if(records.length > 0)
+    	                                				me.lookupReference('headerBatchCombo').setValue(batchId);
+    	                                		}
+    	                                	});
+    	                     				
+    	                     			}
+    	                     		}
+    	                     	});
+    	                	 }
+            			}
+            			
+            			
+            			
+            		}
+            	});
+            	
+            	},
             
             getClientList : function(eorId,clientName, clientId){
             	var clientStore = this.getStore('clientComboList');
@@ -280,52 +533,41 @@ Ext.define('CapsPay.view.header.HeaderController',
             	});
             	clientStore.load(function(records,operation, success){
             		if(success){
-            			debugger;
             		}
             		
             	});
             },
 			// Project Selection Code
             onProjectSelect : function(cmb, record, eOpts) {
-            	if(!Helper.getIsAdminApp()){
+            	debugger;
+            	/*if(!Helper.getIsAdminApp()){
             		if(cmb.getRawValue() == 'Open Batches'){
-    					this.getBatchList(this.lookupReference('headerProjectCombo').getValue(),'Open', batchType);
+    					this.getBatchComboList(this.lookupReference('headerProjectCombo').getValue(),'Open', batchType);
     				} else { //  all batches
-    					this.getBatchList(this.lookupReference('headerProjectCombo').getValue(),null, null);
+    					this.getBatchComboList(this.lookupReference('headerProjectCombo').getValue(),null, null);
     				}
 				}
             	
             	this.currentProjectId = record.get('projectId');
             	this.currentProjectName = record.get('projectName');
-            	this.trackingKeySetId = record.get('trackingKeySetId');
+            	this.currentTrackingKeySetId = record.get('trackingKeySetId');
             	this.contractType = record.get('contractType');
             	this.currentProjectId = record.get('projectId');
             	
             	Helper.setProjectId(this.currentProjectId);
             	Helper.setContractType(this.currentContractType);
-            	Helper.setTrackingKeySetId(this.trackingKeySetId);
+            	Helper.setTrackingKeySetId(this.currentTrackingKeySetId);
             	this.getTrackingKeyDetail(Helper.getClientId(),Helper.getProjectId());
             	this.closeProjectTabs();
             	
             	Helper.setBatchId(null);
-            	Helper.setBatchType(null);
-            	/*idproject = record.getAsString("idproject");
-				projName = record.getAsString("projName");
-				idtrackingKeySet = record.getAsString("idtrackingKeySet");
-				contractType = record.getAsString("contractType");
-				outerShell.currentIdTrackingKeySet = idtrackingKeySet;
-				outerShell.currentIdProject = idproject;
-				outerShell.currentContractType = contractType;
-				outerShell.fetchTrackingKeyData();
-				outerShell.closeProjectTabs();
-
-				long DURATION = 1000 * 60 * 60 * 48; //remember cookies for 48 hours
-				Date expires = new Date(System.currentTimeMillis() + DURATION);
-				Cookies.setCookie("zh_proj", "00"+idproject, expires, null, "/", false);
-
-				Cookies.removeCookie("zh_batch","/");
-				outerShell.currentIdBatch = "";
-				outerShell.currentBatchType = "";*/
+            	Helper.setBatchType(null);*/
+            	
+            	if(cmb.getRawValue() == 'Open Batches'){
+					this.getBatchComboList(this.lookupReference('headerProjectCombo').getValue(),'Open', batchType);
+				} else { //  all batches
+					this.getBatchComboList(this.lookupReference('headerProjectCombo').getValue());
+				}
 			},
 			onProjectEnter :  function(field, e){
                 if (e.getKey() == e.ENTER) {
@@ -338,7 +580,7 @@ Ext.define('CapsPay.view.header.HeaderController',
             	//Clear the Batch list store data
 				var batchComboStore =  this.getStore('batchComboList');
 				batchComboStore.removeAll();
-				this.getBatchList(this.lookupReference('headerProjectCombo').getValue(),null, null);
+				this.getBatchComboList(this.lookupReference('headerProjectCombo').getValue(),null, null);
 				
             	var tabPanel = Ext.ComponentQuery.query('#centerTabPanelItemId')[0];
         		var projectTab = Ext.ComponentQuery.query('client-projects');
@@ -368,12 +610,22 @@ Ext.define('CapsPay.view.header.HeaderController',
         		}*/
             },
             
-            getProjectList : function(clientId, projectId){
+            getAllProjectComboList : function(clientId, projectId){
+            	var me = this;
             	var projectComboStore =  this.getStore('projectComboList');
-            	projectComboStore.getProxy().setExtraParams(
-            			{'clientId' : clientId,
-            			 'projectId' : projectId
-            			});
+            	projectComboStore.getProxy().setExtraParams({'clientId' : clientId,'projectId' : projectId});
+            	projectComboStore.load(function(records,operation,success){
+            		if(success){
+            			/*if(records.length > 0)
+            			 me.lookupReference('headerProjectCombo').setValue(projectComboStore.first().data.projectId);*/
+            		}
+            	});
+            },
+            
+            getRecentProjectComboListByClientId : function(clientId){
+            	var projectComboStore =  this.getStore('projectComboList');
+            	projectComboStore.getProxy().setExtraParams({'clientId' : clientId});
+        		projectComboStore.getProxy().url = 'projectController/getRecentProjectComboListByClientId';
             	projectComboStore.load(function(records,operation,success){
             		if(success){
             			if(records.length > 0)
@@ -383,15 +635,17 @@ Ext.define('CapsPay.view.header.HeaderController',
             },
 			// Batch type Selection Code
             onBatchTypeSelect : function(cmb, record, eOpts) {
+            	debugger;
 				if(cmb.getRawValue() == 'Open Batches'){
-					this.getBatchList(this.lookupReference('headerProjectCombo').getValue(),'Open', batchType);
+					this.getBatchComboList(this.lookupReference('headerProjectCombo').getValue(),'Open', 'Crew'); //batchType
 				} else { //  all batches
-					this.getBatchList(this.lookupReference('headerProjectCombo').getValue(),null, null);
+					this.getBatchComboList(this.lookupReference('headerProjectCombo').getValue(),null, null);
 				}
 			},
 			// Batch Value Change Code
 			onBatchSelect : function(cmb, record, eOpts) {
 				if(record){
+					debugger;
 					var batchCombo = this.lookupReference('headerBatchCombo');
 					// search for batch
                 	var batchStore = this.getStore('batchComboList');
@@ -400,6 +654,7 @@ Ext.define('CapsPay.view.header.HeaderController',
 				}
 			},
 			onBatchEnter : function(field, e){
+				debugger;
                 if (e.getKey() == e.ENTER) {
                 	// add code here on enter button click 
                 	var batchCombo = this.lookupReference('headerBatchCombo');
@@ -442,12 +697,13 @@ Ext.define('CapsPay.view.header.HeaderController',
         				
         				
                 	} else {
-                		this.getBatchDetailByBatchNumber(field.getRawValue(),this.lookupReference('headerEorCombo').getValue(), Helper.getClientId());
+                		this.getBatchDetailByBatchNumber(field.getRawValue(),this.lookupReference('headerEorCombo').getValue(), 0);
                 	}
                 }
             },
             
-            openTimecardScreen : function(){
+            openTimecardScreen : function(batchStore, recordIndex, batchCombo){
+            	debugger;
             	var batchRecord = batchStore.getAt(recordIndex);
         		var batchId = batchRecord.get('batchId');
         		var batchType = batchRecord.get('batchType');
@@ -481,7 +737,8 @@ Ext.define('CapsPay.view.header.HeaderController',
             },
             
             // code to get the all batches and open batches
-            getBatchList : function(projectId ,batchStatus, batchType ){
+            getBatchComboList : function(projectId ,batchStatus, batchType ){
+            	var me = this;
             	var batchComboStore =  this.getStore('batchComboList');
             	batchComboStore.getProxy().setExtraParams(
             			{'projectId' : projectId,
@@ -491,25 +748,48 @@ Ext.define('CapsPay.view.header.HeaderController',
             	batchComboStore.load(function(records,operation,success){
             		if(success){
             			if(records.length > 0)
-            			this.lookupReference('headerBatchCombo').setValue(batchComboStore.first().data.batchId);
+            				me.lookupReference('headerBatchCombo').setValue(batchComboStore.first().data.batchId);
             		}
             	});
             },
             getBatchDetailByBatchNumber : function(batchId, eorId, clientId){
-            	var readOperationStore = Helper.getReadOperationStore('batchController/getBatchDetailByBatchNumber',{'batchId' : batchId, 'eorId' : eorId, 'clientId' : clientId});
+            	var me = this;
+            	/*var readOperationStore = Helper.getReadOperationStore('batchController/getBatchDetailByBatchNumber',{'batchId' : batchId, 'eorId' : eorId, 'clientId' : clientId});
+            	readOperationStore.setFields([{name : 'clientId'},{name : 'clientName'},{name : 'projectId'},{name : 'batchId'},{name : 'eorId'},{name : 'batchType'},
+             	                             {name : 'batchDescription'},{name : 'deleted'},{name : 'updateCount'},{name : 'updateUser'}]);
+            	
             	readOperationStore.load(
             	         function(store, records, success) {
             	             if (success) {
             	            	 debugger;
-            	                 var result = Ext.decode(records.response.responseText).d;
+            	                 var result = Ext.decode(records._response.responseText).d;
             	             }
-            	         });
+            	         });*/
+            	
+            	var batchDetailStore = this.getStore('batchDetailByBatchNumber');
+            	batchDetailStore.getProxy().setExtraParams({'batchId' : batchId, 'eorId' : eorId, 'clientId' : clientId});
+            	batchDetailStore.load(function(store,records,success){
+            		if(success){
+            			debugger;
+            			if(store.length > 0)
+            			var batchId = store[0].get('batchId');
+            			var eorId = store[0].get('eorId');
+            			var projectId = store[0].get('projectId');
+            			var clientId = store[0].get('clientId');
+            			//set eor id
+            			me.lookupReference('headerEorCombo').setValue(eorId);
+            			//set header combo detail
+            			me.setAllHeaderComboDetail(clientId,projectId,batchId);
+            			
+            		}
+            	});
+            	
             },
             afterAppHeaderViewRender : function(){
             	
-            	if (!Helper.getIsClientUser() || Helper.getIsVenueClient()) {
+            	/*if (!Helper.getIsClientUser() || Helper.getIsVenueClient()) {
             		this.lookupReference('headerBatchType').hide();
-        		}
+        		}*/
             	
             	/*if (Helper.getIsVenueClient()) {
 					//open batches
@@ -529,6 +809,7 @@ Ext.define('CapsPay.view.header.HeaderController',
 					// initialization of view model(header view model)
 					var eorCombo = this.lookupReference('headerEorCombo');
 					eorCombo.setValue(store.first().data.eorId);
+					Helper.setEorId(eorCombo.getValue());
 					//populate the client combo based upon eor selection in header section
 					var clientComboStore = this.getStore('clientComboList');
 					Helper.getStoreRecordsBasedUponId(clientComboStore,eorCombo);

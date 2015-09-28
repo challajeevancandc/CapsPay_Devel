@@ -28,7 +28,7 @@ public class BatchDaoImpl implements BatchDao {
 		List<Object[]> resultList = new ArrayList<Object[]>();
 		Query resultQuery = null;
 		try {
-			if(batchStatus == null && batchType == null) {
+			if(batchStatus.isEmpty() && batchType.isEmpty()) {
 				
 				resultQuery = entityManager.createNativeQuery("SELECT t1.idBatch, t1.idProject, t1.Batch_Type, cl.ideor, "
 						+ "case when cl.client_type = 'VENUE' "
