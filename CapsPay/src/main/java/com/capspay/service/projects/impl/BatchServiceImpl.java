@@ -29,9 +29,10 @@ public class BatchServiceImpl implements BatchService {
 	}
 	
 	@Override
-	public List<Object[]> getBatchDetailByBatchNumber(Long batchId, Integer eorId,Long clientId) {
+	public List<Object[]> getBatchDetailByBatchNumber(final Long batchId, final Integer eorId, final Long clientId) {
 		logger.info("BatchServiceImpl -> getBatchDetailByBatchNumber");
-		return null;
+		return batchDao.getBatchDetailByBatchNumber(batchId, eorId, clientId);
+//		return null;
 	}
 	
 	public void setBatchDao(final BatchDao batchDao) {
