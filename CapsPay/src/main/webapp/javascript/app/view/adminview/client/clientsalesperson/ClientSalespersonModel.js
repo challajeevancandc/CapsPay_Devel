@@ -12,7 +12,7 @@ Ext.define('CapsPay.view.adminview.client.clientsalesperson.ClientSalespersonMod
 			stores : {
 				clientSalespersonList : {
 					model : 'CapsPay.model.client.ClientSalesperson',
-					autoLoad : false,
+					autoLoad : true,
 					proxy : {
 						type : 'ajax',
 						url : 'clientSalespersonController/getClientSalespersonList',
@@ -24,10 +24,10 @@ Ext.define('CapsPay.view.adminview.client.clientsalesperson.ClientSalespersonMod
 				},
 				salespersonComboList : {
 					model : 'CapsPay.model.client.ClientSalesperson',
-					autoLoad : false,
+					autoLoad : true,
 					proxy : {
 						type : 'ajax',
-						url : '',
+						url : 'salespersonController/getSalespersonComboList',
 						reader : {
 							type : 'json',
 							rootProperty : ''

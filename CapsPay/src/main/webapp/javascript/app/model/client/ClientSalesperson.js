@@ -6,10 +6,10 @@
 
 Ext.define('CapsPay.model.client.ClientSalesperson', {
 	extend : 'Ext.data.Model',
-	idProperty : 'clientSalespersonId',
+	idProperty : 'clientSalesPersonId',
 	fields : [
 			{
-				name : 'clientSalespersonId',
+				name : 'clientSalesPersonId',
 				type : 'int'
 			},
 			{
@@ -17,17 +17,17 @@ Ext.define('CapsPay.model.client.ClientSalesperson', {
 				type : 'int'
 			},
 			{
-				name : 'salespersonId',
+				name : 'salesPersonId',
 				type : 'int'
 			},
 			{
-				name : 'salespersonCode',
-				type : 'int'
+				name : 'salesPersonCode',
+				type : 'string'
 			},
-			{
+			/*{
 				name : 'salespersonName',
-				type : 'int'
-			},
+				type : 'string'
+			},*/
 			{
 				name : 'rateYear1',
 				type : 'float'
@@ -42,7 +42,7 @@ Ext.define('CapsPay.model.client.ClientSalesperson', {
 			},
 			{
 				name : 'effectiveDate',
-				type : 'date',
+				type : 'string',
 				convert : function(v, record) {
 					return Ext.util.Format.date(new Date(record.data.effectiveDate), Helper.getDefaultDateFormat());
 				}
