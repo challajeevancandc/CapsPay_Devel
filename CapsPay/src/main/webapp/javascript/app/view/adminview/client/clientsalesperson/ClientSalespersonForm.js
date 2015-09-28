@@ -61,6 +61,7 @@ Ext.define('CapsPay.view.adminview.client.clientsalesperson.ClientSalespersonFor
 		xtype : 'textfield',
 		fieldLabel : 'Salesperson Code',
 		maxWidth : 230,
+		hidden : true,
 		reference : 'txtSalespersonCode',
 		name : 'salespersonCode'
 	}, {
