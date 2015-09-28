@@ -21,15 +21,21 @@ Ext.define('CapsPay.view.adminview.client.clientsalesperson.ClientSalespersonCon
 						Helper.getStoreRecordsBasedUponId(clientSalespersonListStore, clientCmb);
 					},
 					
+					// For  salesperson combo store
+					onSalespersonSelect : function(field, newValue, oldValue) {
+						this.lookupReference('txtSalespersonCode').setValue(field.getSelectedRecord().get('salespersonCode'));
+					},
+					
 					// Saving/Updating the form
 					onSaveBtnClick : function(btn) {
+						debugger;
 						this.currentForm = this.lookupReference('clientSalespersonForm');
 						this.currentGrid = this.lookupReference('clientSalespersonGrid');
 						var clientHeaderCmb = Ext.ComponentQuery.query('#headerClientComboItemId')[0];
 						var formFieldValues = this.currentForm.getValues();
 						formFieldValues.clientId = clientHeaderCmb.getValue();
 						if(this.currentForm.isValid()){
-							if (formFieldValues.clientSalesPersonId != null && formFieldValues.clientSalesPersonId != '') { // update the record
+							if (formFieldValues.clientSalespersonId != null && formFieldValues.clientSalespersonId != '') { // update the record
 								this.saveFormDetails(this.currentGrid, this.currentForm, formFieldValues, true);
 							} else { // new record saving
 								this.saveFormDetails(this.currentGrid, this.currentForm, formFieldValues, false);
