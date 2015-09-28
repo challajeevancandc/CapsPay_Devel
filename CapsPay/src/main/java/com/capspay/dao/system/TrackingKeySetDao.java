@@ -9,4 +9,6 @@ public interface TrackingKeySetDao {
 	List<TrackingKeySet> getTrackingKeySetList();
 
 	TrackingKeySet saveOrUpdateTrackingKeySet(TrackingKeySet trackingKeySet);
+	
+	List<TrackingKeySet> getCurrentTrackingKeySetDetailByTrackingKeySetId(Long trackingKeySetId);
 }

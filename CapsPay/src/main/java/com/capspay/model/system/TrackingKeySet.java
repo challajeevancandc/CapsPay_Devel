@@ -21,7 +21,9 @@ import javax.persistence.Table;
 
 @NamedQueries({
 	@NamedQuery(name="TrackingKeySet.getTrackingKeySetList" , 
-	                      query="SELECT t FROM TrackingKeySet t WHERE t.deleted = 0 ORDER BY t.setName,t.tk1Name")
+	                      query="SELECT t FROM TrackingKeySet t WHERE t.deleted = 0 ORDER BY t.setName,t.tk1Name"),
+	@NamedQuery(name="TrackingKeySet.getTrackingKeySetListByTrackingKeySet" , 
+	                      query="SELECT t FROM TrackingKeySet t WHERE t.deleted = 0 AND trackingKeySetId =:trackingKeySetId")
 })
 
 @Entity
@@ -31,6 +33,7 @@ public class TrackingKeySet implements Serializable {
 	private static final long serialVersionUID = -3573968378427817694L;
 	
 	public static final String GET_TRACKING_KEY_SET_LIST_BY_EOR = "TrackingKeySet.getTrackingKeySetList";
+	public static final String GET_TRACKING_KEY_SET_LIST_BY_CLIENT_TRACKING_KEY_SET_ID = "TrackingKeySet.getTrackingKeySetListByTrackingKeySet";
 
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)

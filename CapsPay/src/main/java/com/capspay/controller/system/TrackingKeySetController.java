@@ -24,8 +24,7 @@ import com.capspay.service.system.TrackingKeySetService;
 @RestController
 public class TrackingKeySetController {
 
-	private static final Logger logger = LoggerFactory
-			.getLogger(TrackingKeySetController.class);
+	private static final Logger logger = LoggerFactory.getLogger(TrackingKeySetController.class);
 
 	@Autowired
 	private TrackingKeySetService trackingKeySetService;
@@ -52,9 +51,20 @@ public class TrackingKeySetController {
 			return trackingKeySetDto;
 		}
 	}
+	
+	/**
+	 * To get Current Tracking Key set by passing Client Id as Parameter
+	 */
+	
+	@RequestMapping(value = "/trackingKeySetController/getCurrentTrackingKeySetDetailByTrackingKeySetId", method = RequestMethod.GET)
+	@ResponseBody
+	public List<TrackingKeySetDto> getCurrentTrackingKeySetDetailByTrackingKeySetId(final Long trackingKeySetId) {
+		logger.info("TrackingKeySetController -> getCurrentTrackingKeySetDetailByTrackingKeySetId");
+		List<TrackingKeySetDto> currentTrackingKeySetDtos = trackingKeySetService.getCurrentTrackingKeySetDetailByTrackingKeySetId(trackingKeySetId);
+		return currentTrackingKeySetDtos;
+	}
 
-	public void setTrackingKeySetService(
-			TrackingKeySetService trackingKeySetService) {
+	public void setTrackingKeySetService(TrackingKeySetService trackingKeySetService) {
 		this.trackingKeySetService = trackingKeySetService;
 	}
 
