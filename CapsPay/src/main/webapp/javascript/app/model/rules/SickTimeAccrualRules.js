@@ -6,9 +6,10 @@
 
 Ext.define('CapsPay.model.rules.SickTimeAccrualRules', {
 	extend : 'Ext.data.Model',
+	idProperty : 'sickTimeAccrualRuleId',
 	fields : [
 			{
-				name : 'id',
+				name : 'sickTimeAccrualRuleId',
 				type : 'int'
 			},
 			{
@@ -27,33 +28,31 @@ Ext.define('CapsPay.model.rules.SickTimeAccrualRules', {
 				name : 'effectiveDate',
 				type : 'date',
 				convert : function(v, record) {
-					return Ext.util.Format.date(new Date(
-							record.data.effectiveDate), Helper
-							.getDefaultDateFormat());
+					return Ext.util.Format.date(new Date(record.data.effectiveDate), Helper.getDefaultDateFormat());
 				}
 			}, {
-				name : 'employeeMinWorkHours',
+				name : 'employeeMinimumWorkHours',
 				type : 'int'
 			}, {
-				name : 'employeeMinWorkDays',
+				name : 'employeeMinimumWorkDays',
 				type : 'int'
 			}, {
-				name : 'employeeMinWeeklyWorkHours',
+				name : 'employeeMinimumWeeklyWorkHours',
 				type : 'int'
 			}, {
-				name : 'minEmployeesCount',
+				name : 'minimumEmployeeCount',
 				type : 'int'
 			}, {
-				name : 'maxEmployeeCount',
+				name : 'maximumEmployeeCount',
 				type : 'int'
 			}, {
-				name : 'accrualMinHours',
+				name : 'accrualMinimumHours',
 				type : 'int'
 			}, {
 				name : 'accrualRate',
 				type : 'int'
 			}, {
-				name : 'maxAccrualPerYear',
+				name : 'maximumAccrualPerYear',
 				type : 'int'
 			}, {
 				name : 'isBalanceCarryOver',
@@ -78,6 +77,9 @@ Ext.define('CapsPay.model.rules.SickTimeAccrualRules', {
 				type : 'int'
 			}, {
 				name : 'deleted',
+				type : 'int'
+			}, {
+				name : 'updateUser',
 				type : 'int'
 			} ]
 });

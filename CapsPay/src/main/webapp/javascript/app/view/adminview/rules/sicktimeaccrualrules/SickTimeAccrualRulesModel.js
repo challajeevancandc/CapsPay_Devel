@@ -12,7 +12,7 @@ Ext.define('CapsPay.view.adminview.rules.sicktimeaccrualrules.SickTimeAccrualRul
 		/* SickTimeAccrualRules store declaration */
 		sickTimeAccrualRulesList : {
 			model : 'CapsPay.model.rules.SickTimeAccrualRules',
-			autoLoad : false,
+			autoLoad : true,
 			autoDestroy : true,
 			proxy : {
 				type : 'ajax',

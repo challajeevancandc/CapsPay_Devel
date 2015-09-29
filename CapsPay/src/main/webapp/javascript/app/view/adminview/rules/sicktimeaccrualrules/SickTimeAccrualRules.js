@@ -40,11 +40,11 @@ Ext.define('CapsPay.view.adminview.rules.sicktimeaccrualrules.SickTimeAccrualRul
 			xtype : 'rownumberer',
 			width : 40
 		}, {
-			text : 'Idhg Rule',
+			text : 'SickTimeAccrualRule Id',
 			hidden : true,
 			minWidth : 100,
 			flex : 1,
-			dataIndex : 'id'
+			dataIndex : 'sickTimeAccrualRuleId'
 		}, {
 			text : 'Rule Name',
 			minWidth : 200,
@@ -75,13 +75,13 @@ Ext.define('CapsPay.view.adminview.rules.sicktimeaccrualrules.SickTimeAccrualRul
 			minWidth : 130,
 			hidden : true,
 			// flex : 1,
-			dataIndex : 'employeeMinWorkHours'
+			dataIndex : 'employeeMinimumWorkHours'
 		}, {
 			text : 'Min Work Days',
 			minWidth : 120,
 			hidden : true,
 			// flex : 1,
-			dataIndex : 'employeeMinWorkDays'
+			dataIndex : 'employeeMinimumWorkDays'
 		}, {
 			text : 'Wait Period',
 			minWidth : 110,
@@ -93,13 +93,13 @@ Ext.define('CapsPay.view.adminview.rules.sicktimeaccrualrules.SickTimeAccrualRul
 			minWidth : 150,
 			hidden : true,
 			// flex : 1,
-			dataIndex : 'minEmployeesCount'
+			dataIndex : 'minimumEmployeeCount'
 		}, {
 			text : 'Max Employee Count',
 			minWidth : 150,
 			hidden : true,
 			// flex : 1,
-			dataIndex : 'maxEmployeeCount'
+			dataIndex : 'maximumEmployeeCount'
 		}, {
 			text : 'Accrual Rate',
 			minWidth : 110,
@@ -111,13 +111,13 @@ Ext.define('CapsPay.view.adminview.rules.sicktimeaccrualrules.SickTimeAccrualRul
 			minWidth : 150,
 			hidden : true,
 			// flex : 1,
-			dataIndex : 'accrualMinHours'
+			dataIndex : 'accrualMinimumHours'
 		}, {
 			text : 'Max Accrual Per Year',
 			minWidth : 160,
 			hidden : true,
 			// flex : 1,
-			dataIndex : 'maxAccrualPerYear'
+			dataIndex : 'maximumAccrualPerYear'
 		}, {
 			text : 'Balance Carry Over',
 			minWidth : 160,
@@ -147,7 +147,7 @@ Ext.define('CapsPay.view.adminview.rules.sicktimeaccrualrules.SickTimeAccrualRul
 			minWidth : 160,
 			hidden : true,
 			// flex : 1,
-			dataIndex : 'employeeMinWeeklyWorkHours'
+			dataIndex : 'employeeMinimumWeeklyWorkHours'
 		} ],
 		bind : {
 			store : '{sickTimeAccrualRulesList}'
