@@ -13,8 +13,9 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.bind.annotation.RestController;
 
-import com.capspay.dto.client.ClientCoordinatorsDto;
-import com.capspay.service.client.ClientCoordinatorsService;
+import com.capspay.dto.client.ClientCoordinatorDto;
+import com.capspay.dto.combo.UserClientCoordinatorComboDto;
+import com.capspay.service.client.ClientCoordinatorService;
 
 
 
@@ -29,7 +30,7 @@ public class ClientCoordinatorController {
 	private static final Logger logger = LoggerFactory.getLogger(ClientCoordinatorController.class);
 	
 	@Autowired
-	private ClientCoordinatorsService clientCoordinatorsService;
+	private ClientCoordinatorService clientCoordinatorService;
 	
 	/**
 	 * get all Client Coordinator list of client section(admin)
@@ -39,17 +40,17 @@ public class ClientCoordinatorController {
 
 	@RequestMapping(value = "/clientCoordinatorController/getClientCoordinatorList", method = RequestMethod.GET)
 	public @ResponseBody
-	List<ClientCoordinatorsDto> getClientCoordinatorList(@RequestParam Long clientId) {
+	List<ClientCoordinatorDto> getClientCoordinatorList(@RequestParam Long clientId) {
 		logger.info("ClientCoordinatorController -> getClientCoordinatorList");
 		
-		List<ClientCoordinatorsDto> clientCoordinatorsDto = new ArrayList<ClientCoordinatorsDto>();
+		List<ClientCoordinatorDto> clientCoordinatorDto = new ArrayList<ClientCoordinatorDto>();
 		try {
-			clientCoordinatorsDto = clientCoordinatorsService.getClientCoordinatorsList(clientId);
+			clientCoordinatorDto = clientCoordinatorService.getClientCoordinatorList(clientId);
 
 		} catch (Exception e) {
 			e.printStackTrace();
 		}
-		return clientCoordinatorsDto;
+		return clientCoordinatorDto;
 	}
 	
 	/**
@@ -58,21 +59,36 @@ public class ClientCoordinatorController {
 	 */
 	@RequestMapping(value = "/clientCoordinatorController/saveOrUpdateClientCoordinator", method = RequestMethod.POST, headers = "Accept=application/json")
 	public @ResponseBody
-	Object saveOrUpdateClientCoordinator(@RequestBody ClientCoordinatorsDto clientCoordinatorsDto) {
+	Object saveOrUpdateClientCoordinator(@RequestBody ClientCoordinatorDto clientCoordinatorDto) {
 	
 		try {
 			logger.info("ClientCoordinatorController -> saveOrUpdateClientCoordinator");
-			clientCoordinatorsDto = this.clientCoordinatorsService.saveOrUpdateClientCoordinators(clientCoordinatorsDto);
-			return clientCoordinatorsDto;
+			clientCoordinatorDto = this.clientCoordinatorService.saveOrUpdateClientCoordinator(clientCoordinatorDto);
+			return clientCoordinatorDto;
 		} catch (Exception e) {
 			e.printStackTrace();
 		}
-		return clientCoordinatorsDto;
+		return clientCoordinatorDto;
 	}
 	
-	public void setClientCoordinatorsService(
-			ClientCoordinatorsService clientCoordinatorsService) {
-		this.clientCoordinatorsService = clientCoordinatorsService;
+	/**
+	 * To get the ClientCoordinator combo list for ClientCoordinator page (admin's Client
+	 * section)
+	 * 
+	 * @author svangara
+	 * @return
+	 */
+
+	@RequestMapping(value = "/clientCoordinatorController/getClientCoordinatorComboList", method = RequestMethod.GET)
+	public @ResponseBody
+	List<UserClientCoordinatorComboDto> getClientCoordinatorComboList() {
+		logger.info("ClientCoordinatorController -> getClientCoordinatorComboList");
+		List<UserClientCoordinatorComboDto> clientCoordinatorComboDtoList = this.clientCoordinatorService.getClientCoordinatorComboList();
+		return clientCoordinatorComboDtoList;
+	}
+	
+	public void setClientCoordinatorService(ClientCoordinatorService clientCoordinatorService) {
+		this.clientCoordinatorService = clientCoordinatorService;
 	}
 
 	

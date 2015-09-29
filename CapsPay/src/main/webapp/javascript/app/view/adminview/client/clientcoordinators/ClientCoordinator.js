@@ -45,12 +45,12 @@ Ext.define('CapsPay.view.adminview.client.clientcoordinators.ClientCoordinator',
 							text : 'Coordinator Name',
 							minWidth : 300,
 							flex : 1,
-							dataIndex : 'coordinatorName'
+							dataIndex : 'clientCoordinatorName'
 						}, {
 							text : 'User ID',
 							minWidth : 100,
 							hidden : true,
-							dataIndex : 'userId'
+							dataIndex : 'securityUserId'
 						}, {
 							text : 'Client ID',
 							minWidth : 100,
@@ -60,7 +60,7 @@ Ext.define('CapsPay.view.adminview.client.clientcoordinators.ClientCoordinator',
 							text : 'Client Name',
 							minWidth : 200,
 							flex : 1,
-							hidden : true,
+//							hidden : true,
 							dataIndex : 'clientName'
 						} ],
 						region : 'center',
@@ -82,5 +82,8 @@ Ext.define('CapsPay.view.adminview.client.clientcoordinators.ClientCoordinator',
 						reference : 'clientCoordinatorForm'
 					}
 
-					]
+					],
+					listeners:{
+						afterrender : 'populateClientCoordinatorListBasedUponClient'
+					}
 				});

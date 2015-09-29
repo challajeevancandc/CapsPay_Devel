@@ -22,12 +22,12 @@ Ext.define('CapsPay.view.adminview.client.clientcoordinators.ClientCoordinatorMo
 						}
 					}
 				},
-				coordinatorComboList : {
-					model : 'CapsPay.model.client.ClientCoordinator',
-					autoLoad : false,
+				clientCoordinatorComboList : {
+					model : 'CapsPay.model.security.User',
+					autoLoad : true,
 					proxy : {
 						type : 'ajax',
-						url : '',
+						url : 'clientCoordinatorController/getClientCoordinatorComboList',
 						reader : {
 							type : 'json',
 							rootProperty : ''
