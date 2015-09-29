@@ -1,0 +1,83 @@
+package com.capspay.dto.client;
+
+import java.io.Serializable;
+import java.util.Date;
+
+public class ClientCoordinatorDto implements Serializable {
+
+	private static final long serialVersionUID = -1600544727012302730L;
+
+	private Long clientCoordinatorId;
+	private Long clientId;
+	private String clientName;
+	private Long securityUserId;
+	private String clientCoordinatorName;
+	private Integer deleted = 0;
+	private Date updateDatetime;
+	private Long updateUser;
+
+	public Long getClientCoordinatorId() {
+		return clientCoordinatorId;
+	}
+
+	public void setClientCoordinatorId(Long clientCoordinatorId) {
+		this.clientCoordinatorId = clientCoordinatorId;
+	}
+
+	public Long getClientId() {
+		return clientId;
+	}
+
+	public void setClientId(Long clientId) {
+		this.clientId = clientId;
+	}
+
+	public String getClientName() {
+		return clientName;
+	}
+
+	public void setClientName(String clientName) {
+		this.clientName = clientName;
+	}
+
+	public Long getSecurityUserId() {
+		return securityUserId;
+	}
+
+	public void setSecurityUserId(Long securityUserId) {
+		this.securityUserId = securityUserId;
+	}
+
+	public String getClientCoordinatorName() {
+		return clientCoordinatorName;
+	}
+
+	public void setClientCoordinatorName(String clientCoordinatorName) {
+		this.clientCoordinatorName = clientCoordinatorName;
+	}
+
+	public Integer getDeleted() {
+		return deleted;
+	}
+
+	public void setDeleted(Integer deleted) {
+		this.deleted = deleted;
+	}
+
+	public Date getUpdateDatetime() {
+		return updateDatetime;
+	}
+
+	public void setUpdateDatetime(Date updateDatetime) {
+		this.updateDatetime = updateDatetime;
+	}
+
+	public Long getUpdateUser() {
+		return updateUser;
+	}
+
+	public void setUpdateUser(Long updateUser) {
+		this.updateUser = updateUser;
+	}
+
+}
