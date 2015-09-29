@@ -30,19 +30,20 @@ Ext.define('CapsPay.view.adminview.client.clientcoordinators.ClientCoordinatorFo
 		fieldLabel : 'Client Coordinator Id',
 		hidden : true,
 		name : 'clientCoordinatorId'
-	}, {
-		xtype : 'customtextfield',
-		fieldLabel : 'UpdateCount',
-		hidden : true,
-		name : 'updateCount'
-	},
+	}, 
+//	{
+//		xtype : 'customtextfield',
+//		fieldLabel : 'UpdateCount',
+//		hidden : true,
+//		name : 'updateCount'
+//	},
 	/* eof the hidden field */
 	{
 		xtype : 'combo',
 		selectOnFocus : true,
 		fieldLabel : 'Client Coordinator',
 		bind : {
-			store : '{coordinatorComboList}'
+			store : '{clientCoordinatorComboList}'
 		},
 		listConfig : {
 			minWidth : 300
@@ -50,10 +51,10 @@ Ext.define('CapsPay.view.adminview.client.clientcoordinators.ClientCoordinatorFo
 		maxWidth : 400,
 		allowBlank : false,
 		forceSelection : true,
-		valueField : 'coordinatorId',
-		displayField : 'coordinatorName',
+		valueField : 'securityUserId',
+		displayField : 'lastName',
 		queryMode : 'local',
-		name : 'coordinatorName'
+		name : 'securityUserId'
 	}, {
 		xtype : 'container',
 		layout : 'hbox',
