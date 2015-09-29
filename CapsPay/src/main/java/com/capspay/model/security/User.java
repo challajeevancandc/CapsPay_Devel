@@ -8,6 +8,8 @@ import javax.persistence.Entity;
 import javax.persistence.GeneratedValue;
 import javax.persistence.GenerationType;
 import javax.persistence.Id;
+import javax.persistence.NamedQueries;
+import javax.persistence.NamedQuery;
 import javax.persistence.Table;
 /**
  * model for User
@@ -16,12 +18,19 @@ import javax.persistence.Table;
  * 
  */
 
+@NamedQueries({
+	@NamedQuery(name = "User.getClientCoordinatorComboList", 
+			query="SELECT u FROM User u WHERE u.deleted = 0 AND u.isClientCoordinator = 1 ") 
+	                      
+})
 
 @Entity
 @Table(name = "sys_security_user")
 public class User implements Serializable {
 
 	private static final long serialVersionUID = 1121568341929974081L;
+	
+	public static String GET_CLIENT_COORDINATOR_COMBO_LIST = "User.getClientCoordinatorComboList";
 
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
