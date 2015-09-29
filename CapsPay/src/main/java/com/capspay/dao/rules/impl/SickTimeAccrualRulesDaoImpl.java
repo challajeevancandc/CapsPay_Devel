@@ -1,0 +1,64 @@
+package com.capspay.dao.rules.impl;
+
+import java.util.ArrayList;
+import java.util.List;
+
+import javax.persistence.EntityManager;
+import javax.persistence.PersistenceContext;
+import javax.persistence.Query;
+
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.stereotype.Repository;
+
+import com.capspay.dao.rules.SickTimeAccrualRulesDao;
+import com.capspay.model.rules.SickTimeAccrualRules;
+
+/**
+ * DB layer for sick_time_accrual_rule(SickTimeAccrualRules) table
+ * 
+ * @author svangara
+ * 
+ */
+@Repository
+public class SickTimeAccrualRulesDaoImpl implements SickTimeAccrualRulesDao {
+	private static final Logger logger = LoggerFactory.getLogger(SickTimeAccrualRulesDaoImpl.class);
+
+	@PersistenceContext
+	private EntityManager entityManager;
+
+	/**
+	 * Get Sick Time Accrual Rules list
+	 */
+	@Override
+	@SuppressWarnings("unchecked")
+	public List<SickTimeAccrualRules> getSickTimeAccrualRulesList() {
+		logger.info("SickTimeAccrualRulesDaoImpl -> getSickTimeAccrualRulesList");
+		List<SickTimeAccrualRules> sickTimeAccrualRulesList = new ArrayList<SickTimeAccrualRules>();
+		try {
+			Query resultQuery = entityManager.createNamedQuery(SickTimeAccrualRules.GET_SICK_TIME_ACCRUAL_RULES_LIST);
+			sickTimeAccrualRulesList =  resultQuery.getResultList();
+		} catch (Exception e) {
+			e.printStackTrace();
+		}
+		return sickTimeAccrualRulesList;
+	}
+
+	/**
+	 * saving or update Sick Time Accrual Rules data to database .
+	 */
+	@Override
+	public SickTimeAccrualRules saveOrUpdateSickTimeAccrualRules(SickTimeAccrualRules sickTimeAccrualRules) {
+		logger.info("SickTimeAccrualRulesDaoImpl -> saveOrUpdateSickTimeAccrualRules");
+		try {
+			sickTimeAccrualRules = entityManager.merge(sickTimeAccrualRules);
+		} catch (Exception e) {
+			e.printStackTrace();
+		}
+		return sickTimeAccrualRules;
+	}
+
+	public void setEntityManager(EntityManager entityManager) {
+		this.entityManager = entityManager;
+	}
+}

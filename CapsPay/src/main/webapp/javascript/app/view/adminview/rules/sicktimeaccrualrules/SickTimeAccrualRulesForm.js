@@ -29,9 +29,9 @@ Ext
 					/* hidden field is used to save the form */
 					{
 						xtype : 'customtextfield',
-						fieldLabel : 'Id HgRule',
+						fieldLabel : 'SickTimeAccrualRule Id',
 						hidden : true,
-						name : 'id',
+						name : 'sickTimeAccrualRuleId',
 						anchor : '70%'
 					},
 
@@ -139,7 +139,7 @@ Ext
 								mouseWheelEnabled : false,
 								labelWidth : 130,
 								maxWidth : 250,
-								name : ''
+								name : 'employeeMinimumWorkHours'
 							}, {
 								xtype : 'numberfield',
 								fieldLabel : 'Min Employee Count',
@@ -150,7 +150,7 @@ Ext
 								mouseWheelEnabled : false,
 								labelWidth : 130,
 								maxWidth : 250,
-								name : ''
+								name : 'minimumEmployeeCount'
 							}, {
 								xtype : 'numberfield',
 								fieldLabel : 'Accrual Rate',
@@ -161,7 +161,7 @@ Ext
 								mouseWheelEnabled : false,
 								labelWidth : 130,
 								maxWidth : 250,
-								name : ''
+								name : 'accrualRate'
 							}, {
 								xtype : 'checkbox',
 								fieldLabel : 'Balance Carry Over',
@@ -170,7 +170,7 @@ Ext
 								//width : '35%',
 								labelWidth : 130,
 								maxWidth : 250,
-								name : ''
+								name : 'isBalanceCarryOver'
 							}, {
 								xtype : 'checkbox',
 								fieldLabel : 'Carry On Rehire',
@@ -179,7 +179,7 @@ Ext
 								//width : '35%',
 								labelWidth : 130,
 								maxWidth : 250,
-								name : ''
+								name : 'isCarryOnRehire'
 							} ]
 						}, {
 							columnWidth : 0.25,
@@ -196,7 +196,7 @@ Ext
 								labelStyle : 'visibility : hidden ;'
 							}, {
 								xtype : 'numberfield',
-								fieldLabel : 'Min Work Hours',
+								fieldLabel : 'Min Work Days',
 								minValue : 0, //prevents negative numbers
 								// Remove spinner buttons, and arrow key and mouse wheel listeners
 								hideTrigger : true,
@@ -204,7 +204,7 @@ Ext
 								mouseWheelEnabled : false,
 								labelWidth : 130,
 								maxWidth : 250,
-								name : ''
+								name : 'employeeMinimumWorkDays'
 							}, {
 								xtype : 'numberfield',
 								fieldLabel : 'Max Employee Count',
@@ -215,7 +215,7 @@ Ext
 								mouseWheelEnabled : false,
 								maxWidth : 250,
 								labelWidth : 130,
-								name : ''
+								name : 'maximumEmployeeCount'
 							}, {
 								xtype : 'numberfield',
 								fieldLabel : 'Min Accrual Hours',
@@ -226,7 +226,7 @@ Ext
 								mouseWheelEnabled : false,
 								maxWidth : 250,
 								labelWidth : 130,
-								name : ''
+								name : 'accrualMinimumHours'
 							}, {
 								xtype : 'checkbox',
 								fieldLabel : 'Payout',
@@ -235,7 +235,7 @@ Ext
 								//width : '35%',
 								maxWidth : 250,
 								labelWidth : 130,
-								name : ''
+								name : 'isPayout'
 							}, {
 								xtype : 'numberfield',
 								fieldLabel : 'Rehired Months',
@@ -246,7 +246,7 @@ Ext
 								mouseWheelEnabled : false,
 								maxWidth : 250,
 								labelWidth : 130,
-								name : ''
+								name : 'rehiredMonths'
 							} ]
 						}, {
 							columnWidth : 0.25,
@@ -271,7 +271,7 @@ Ext
 								mouseWheelEnabled : false,
 								maxWidth : 250,
 								labelWidth : 150,
-								name : ''
+								name : 'employeeMinimumWeeklyWorkHours'
 							}, {
 								xtype : 'numberfield',
 								fieldLabel : 'Wait Period',
@@ -282,7 +282,7 @@ Ext
 								mouseWheelEnabled : false,
 								maxWidth : 250,
 								labelWidth : 150,
-								name : ''
+								name : 'waitPeriodDays'
 							}, {
 								xtype : 'numberfield',
 								fieldLabel : 'Max Accrual Per Year',
@@ -293,34 +293,34 @@ Ext
 								mouseWheelEnabled : false,
 								maxWidth : 250,
 								labelWidth : 150,
-								name : ''
+								name : 'maximumAccrualPerYear'
 							} ]
 						} ]
-					},
-
-					{
-						xtype : 'container',
-						layout : 'hbox',
-						padding : '5 5 0 0',
-						items : [ {
-							xtype : 'displayfield',
-							labelWidth : 130,
-							fieldLabel : 'Last updated By'
-						}, {
-							xtype : 'displayfield',
-							name : 'updateUser'
-						}, {
-							xtype : 'displayfield',
-							labelSeparator : '',
-							margin : '0 0 0 0',
-							labelWidth : 15,
-							fieldLabel : ' @ '
-						}, {
-							xtype : 'displayfield',
-							margin : '0 0 0 10',
-							name : 'updateDatetime'
-						} ]
 					}
+
+//					{
+//						xtype : 'container',
+//						layout : 'hbox',
+//						padding : '5 5 0 0',
+//						items : [ {
+//							xtype : 'displayfield',
+//							labelWidth : 130,
+//							fieldLabel : 'Last updated By'
+//						}, {
+//							xtype : 'displayfield',
+//							name : 'updateUser'
+//						}, {
+//							xtype : 'displayfield',
+//							labelSeparator : '',
+//							margin : '0 0 0 0',
+//							labelWidth : 15,
+//							fieldLabel : ' @ '
+//						}, {
+//							xtype : 'displayfield',
+//							margin : '0 0 0 10',
+//							name : 'updateDatetime'
+//						} ]
+//					}
 
 					]
 				});
