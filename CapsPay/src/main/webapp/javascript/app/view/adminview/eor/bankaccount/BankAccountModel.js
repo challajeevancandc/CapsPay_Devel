@@ -11,7 +11,7 @@ Ext.define('CapsPay.view.adminview.eor.bankaccount.BankAccountModel', {
 	stores : {
 		bankAccountList : {
 			model : 'CapsPay.model.eor.BankAccount',
-			autoLoad : false,
+			autoLoad : true,
 			proxy : {
 				type : 'ajax',
 				url : 'bankAccountController/getBankAccountList',

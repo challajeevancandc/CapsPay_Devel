@@ -8,22 +8,32 @@ Ext.define('CapsPay.view.adminview.eor.bankaccount.BankAccountController', {
 	/*this mixin provides the save/delete/update/clear/refresh functionality on respective button click*/
 	mixins : [ 'CapsPay.util.CommonToolbarFunction' ],
 	alias : 'controller.eor-bankaccount-viewctrl',
+	initViewModel:function(viewModel){
+		debugger;
+		var store = viewModel.getStore('bankAccountList');
+		var eorCmb = Ext.ComponentQuery.query('#headerEorComboItemId')[0];
+		if(eorCmb){
+			store.getProxy().setExtraParams({'eorId' : eorCmb.getValue()});
+			store.load();
+		}
+		
+	},
 	
-	  // Saving/Updating the form
+	// Saving/Updating the form
 	onSaveBtnClick : function(btn) {
 		debugger;
-		this.currentForm = this.lookupReference(this.getView().formReference);
+		this.currentForm = this.lookupReference('bankAccountForm');
+		this.currentGrid = this.lookupReference('bankAccountGrid');
+		var eorCmb = Ext.ComponentQuery.query('#headerEorComboItemId')[0];
 		var formFieldValues = this.currentForm.getValues();
-		if(this.currentForm.isValid() && Validation.isValidZipCode(this.lookupReference('txtCountry'),this.lookupReference('cmbState'),this.lookupReference('txtZip'))){
-			if (formFieldValues.id != null && formFieldValues.id != '') { // update the record
-				this.saveFormDetails(this
-						.lookupReference(this.getView().gridReference),
-						this.currentForm, formFieldValues, true);
+		formFieldValues.eorId = eorCmb.getValue();
+		
+		
+			if (formFieldValues.bankAccountId != null && formFieldValues.bankAccountId != '') { // update the record
+				this.saveFormDetails(this.currentGrid, this.currentForm, formFieldValues, true);
 			} else { // new record saving
-				this.saveFormDetails(this
-						.lookupReference(this.getView().gridReference),
-						this.currentForm, formFieldValues, false);
+				this.saveFormDetails(this.currentGrid, this.currentForm, formFieldValues, false);
 			}
-		}
+		
 	}
 });

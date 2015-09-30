@@ -30,7 +30,7 @@ Ext.define('CapsPay.view.adminview.eor.bankaccount.BankAccountForm', {
 	{
 		hidden : true,
 		fieldLabel : 'IdBank',
-		name : 'id'
+		name : 'bankAccountId'
 	}, {
 		hidden : true,
 		fieldLabel : 'UpdateCount',
@@ -81,7 +81,7 @@ Ext.define('CapsPay.view.adminview.eor.bankaccount.BankAccountForm', {
 		},
 		items : [ {
 			fieldLabel : 'Account Description',
-			name : 'AccountDescription',
+			name : 'accountDescription',
 			maxLength : 35,
 			maxWidth : 530,
 			flex : 1
@@ -148,7 +148,7 @@ Ext.define('CapsPay.view.adminview.eor.bankaccount.BankAccountForm', {
 		},
 		items : [ {
 			fieldLabel : 'Direct Deposit Routing #',
-			name : 'bankRouteNumber',
+			name : 'directDepositingRouteNumber',
 			maxLength : 9,
 			maxWidth : 280,
 			allowBlank : false//,
@@ -230,19 +230,13 @@ Ext.define('CapsPay.view.adminview.eor.bankaccount.BankAccountForm', {
 		maxLength : 200,
 		maxWidth : 810,
 		allowBlank : false,
-		name : 'apPositivePayDir'
+		name : 'apPositivePayDirectory'
 	}, {
 		fieldLabel : 'PR Positive Pay Directory',
 		maxLength : 200,
 		maxWidth : 810,
 		allowBlank : false,
-		name : 'prPositivePayDir'
-	}, {
-		fieldLabel : 'Positive Pay Prefix',
-		maxLength : 50,
-		maxWidth : 530,
-		allowBlank : false,
-		name : 'positivePayPrefix'
+		name : 'prPositivePayDirectory'
 	}, {
 		xtype : 'fieldcontainer',
 		layout : {
@@ -284,7 +278,7 @@ Ext.define('CapsPay.view.adminview.eor.bankaccount.BankAccountForm', {
 		maxWidth : 530,
 		maxLength : 200,
 		allowBlank : false,
-		name : 'directDepositDir'
+		name : 'directDepositDirectory'
 	}, {
 		xtype : 'container',
 		width : '100%',

@@ -1,0 +1,51 @@
+package com.capspay.dao.eor.impl;
+
+import java.util.ArrayList;
+import java.util.List;
+import javax.persistence.EntityManager;
+import javax.persistence.PersistenceContext;
+import org.mybatis.spring.SqlSessionTemplate;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Repository;
+import com.capspay.dao.eor.BankAccountDao;
+import com.capspay.dto.eor.BankAccountDto;
+
+/**
+ * DB layer for aa_bank table
+ * 
+ * @author pdevi
+ * 
+ */
+@Repository
+public class BankAccountDaoImpl implements BankAccountDao {
+	
+	private static final Logger logger = LoggerFactory.getLogger(BankAccountDaoImpl.class);
+
+	@PersistenceContext
+	private EntityManager entityManager;
+	
+	@Autowired
+	private SqlSessionTemplate sessionTemplate;
+
+	@Override
+	public List<BankAccountDto> getBankAccountList(Long eorId) {
+		logger.info("BankAccountDaoImpl -> getBankAccountList");
+		List<BankAccountDto> bankAccountList = new ArrayList<BankAccountDto>();
+		BankAccountDto bankAccount=new BankAccountDto();
+		try {
+			bankAccount.setEorId(eorId);
+			bankAccountList = sessionTemplate.selectList("bankAccountMap.getBankAccountsList",bankAccount);
+			
+		} catch (Exception e) {
+			e.printStackTrace();
+		}
+		return bankAccountList;	
+		}
+
+	public void setEntityManager(EntityManager entityManager) {
+		this.entityManager = entityManager;
+	}
+
+}
