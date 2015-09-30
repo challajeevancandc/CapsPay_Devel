@@ -52,10 +52,11 @@ Ext.define('CapsPay.view.adminview.client.clientfringemapping.ClientFringeMappin
 								maxWidth : 400,
 								allowBlank : false,
 								forceSelection : true,
-								valueField : 'fringeLineId',
-								displayField : 'fringeName',
+								valueField : 'fringeTypeId',
+								displayField : 'fringeType',
+								reference : 'cmbFringeLine',
 								queryMode : 'local',
-								name : 'fringeLineId'
+								name : 'fringeTypeId'
 							},
 							{
 								xtype : 'combo',
@@ -70,16 +71,14 @@ Ext.define('CapsPay.view.adminview.client.clientfringemapping.ClientFringeMappin
 								maxWidth : 400,
 								allowBlank : false,
 								forceSelection : true,
-								valueField : 'dayKey',
+								valueField : 'dayKeys',
 								displayField : 'name',
 								queryMode : 'local',
-								name : 'dayKey',
+								name : 'dayKeys',
 								listeners : {
-									select : 'onDayKeySelect'
+									change : 'onDayKeySelect'
 								}
 							},
-
-							
 							{
 								xtype : 'container',
 								defaults : {
@@ -151,6 +150,7 @@ Ext.define('CapsPay.view.adminview.client.clientfringemapping.ClientFringeMappin
 							},
 							{
 								xtype : 'container',
+								reference : 'fromRange',
 								defaults : {
 //									padding : '0 0 0 10'
 								},
@@ -172,7 +172,9 @@ Ext.define('CapsPay.view.adminview.client.clientfringemapping.ClientFringeMappin
 									hideTrigger : true,
 //									padding : '0 0 0 5',
 									maxLength : 6,
-									name : 'tk1From'
+									name : 'tk1From',
+									allowBlank : false
+										
 								}, {
 									columnWidth : .08,
 									xtype : 'customtextfield',
@@ -240,6 +242,7 @@ Ext.define('CapsPay.view.adminview.client.clientfringemapping.ClientFringeMappin
 							},
 							{
 								xtype : 'container',
+								reference : 'toRange',
 								defaults : {
 //									padding : '0 0 0 10'
 								},
@@ -261,7 +264,8 @@ Ext.define('CapsPay.view.adminview.client.clientfringemapping.ClientFringeMappin
 									hideTrigger : true,
 //									padding : '0 0 0 5',
 									maxLength : 6,
-									name : 'tk1To'
+									name : 'tk1To',
+									allowBlank : false
 								}, {
 									columnWidth : .08,
 									xtype : 'customtextfield',
@@ -342,11 +346,12 @@ Ext.define('CapsPay.view.adminview.client.clientfringemapping.ClientFringeMappin
 								allowBlank : false,
 								forceSelection : true,
 								valueField : 'mapType',
+								reference : 'cmbMapType',
 								displayField : 'name',
 								queryMode : 'local',
 								name : 'mapType',
 								listeners : {
-									select : 'onMapTypeSelect'
+									change : 'onMapTypeSelect'
 								}
 							},
 							{
@@ -441,6 +446,8 @@ Ext.define('CapsPay.view.adminview.client.clientfringemapping.ClientFringeMappin
 									hideTrigger : true,
 //									padding : '0 0 0 5',
 									maxLength : 6,
+									allowBlank : false,
+									reference : 'txtTk1Val',
 									name : 'tk1Val'
 								}, {
 									columnWidth : .08,
@@ -506,6 +513,12 @@ Ext.define('CapsPay.view.adminview.client.clientfringemapping.ClientFringeMappin
 									maxLength : 6,
 									name : 'tk10Val'
 								}]
+							},
+							{
+								xtype : 'displayfield',
+								reference : 'maskInfoDspField',
+								hidden : true,
+								value : '# = copy char from days costcode, $ = entire days costcode, anything else is literal value'
 							},
 							{
 								xtype : 'container',

@@ -89,7 +89,7 @@ public class FringeRuleServiceImpl implements FringeRuleService {
 		List<FringeRuleComboDto> fringeRuleComboDtoList = new ArrayList<FringeRuleComboDto>();
 		for (FringeRule fringeRule : fringeRuleArray) {
 			FringeRuleComboDto fringeRuleComboDto = new FringeRuleComboDto();
-			fringeRuleComboDto.setId(fringeRule.getFringeRuleId());
+			fringeRuleComboDto.setFringeRuleId(fringeRule.getFringeRuleId());
 			fringeRuleComboDto.setFringeCode(fringeRule.getFringeCode());
 			fringeRuleComboDto.setFringeDescription(fringeRule.getFringeDescription());
 			fringeRuleComboDtoList.add(fringeRuleComboDto);

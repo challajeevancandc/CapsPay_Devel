@@ -60,9 +60,9 @@ public class FringeTypeServiceImpl implements FringeTypeService {
 		
 		FringeType fringeType = new FringeType();
 		BeanUtils.copyProperties(fringeTypeDto, fringeType);
-		if (fringeType.getFringeTypeId() <= 0) {
+		/*if (fringeType.getFringeTypeId() <= ) {
 			fringeType.setFringeTypeId(null);
-		}
+		}*/
 		if (fringeType.getUpdateCount() == null) {
 			fringeType.setUpdateCount(0);
 		} else {

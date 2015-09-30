@@ -1,15 +1,21 @@
 package com.capspay.controller.client;
 
+import java.util.ArrayList;
 import java.util.List;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.bind.annotation.RestController;
+
+import com.capspay.dto.client.ClientFringeMappingDto;
+import com.capspay.dto.combo.FringeTypeComboDto;
+import com.capspay.service.client.ClientFringeMappingService;
 
 
 
@@ -21,7 +27,11 @@ import org.springframework.web.bind.annotation.RestController;
 
 @RestController
 public class ClientFringeMappingController {
+	
 	private static final Logger logger = LoggerFactory.getLogger(ClientFringeMappingController.class);
+	
+	@Autowired
+	private ClientFringeMappingService clientFringeMappingService;
 	
 	/**
 	 * get all Client Fringe Mapping list of client section(admin)
@@ -29,16 +39,18 @@ public class ClientFringeMappingController {
 	 * @return
 	 */
 
-	@RequestMapping(value = "/clientFringeMappingController/getClientFringeMappingList", method = RequestMethod.GET)
+	@RequestMapping(value = "/clientFringeMappingController/getAllClientFringeMappingList", method = RequestMethod.GET)
 	public @ResponseBody
-	List<Object> getClientFringeMappingList(@RequestParam Long clientId, @RequestParam Long fringeRuleId) {
+	List<ClientFringeMappingDto> getAllClientFringeMappingList(@RequestParam Long clientId, @RequestParam Long fringeRuleId) {
+		
+		List<ClientFringeMappingDto> clientFringeMappingDto = new ArrayList<ClientFringeMappingDto>();
+		logger.info("ClientFringeMappingController -> getAllClientFringeMappingList");
 		try {
-			logger.info("ClientFringeMappingController -> getClientFringeMappingList");
-
+			clientFringeMappingDto = clientFringeMappingService.getAllClientFringeMappingList(clientId, fringeRuleId);
 		} catch (Exception e) {
 			e.printStackTrace();
 		}
-		return null;
+		return clientFringeMappingDto;
 	}
 	
 	/**
@@ -47,12 +59,25 @@ public class ClientFringeMappingController {
 	 */
 	@RequestMapping(value = "/clientFringeMappingController/saveOrUpdateClientFringeMapping", method = RequestMethod.POST, headers = "Accept=application/json")
 	public @ResponseBody
-	Object saveOrUpdateClientFringeMapping(@RequestBody Object object) {
+	ClientFringeMappingDto saveOrUpdateClientFringeMapping(@RequestBody ClientFringeMappingDto clientFringeMappingDto) {
 		try {
 			logger.info("ClientFringeMappingController -> saveOrUpdateClientFringeMapping");
+			clientFringeMappingDto = clientFringeMappingService.saveOrUpdateClientFringeMapping(clientFringeMappingDto);
+			return clientFringeMappingDto;
 		} catch (Exception e) {
 			e.printStackTrace();
 		}
-		return null;
+		return clientFringeMappingDto;
+	}
+	@RequestMapping(value = "/clientFringeMappingController/getFringeLineComboListByFringeRule", method = RequestMethod.GET)
+	public @ResponseBody
+	List<FringeTypeComboDto> getFringeLineComboListByFringeRule(Long fringeRuleId) {
+		List<FringeTypeComboDto> fringeLineComboList = new ArrayList<FringeTypeComboDto>();
+		try {
+			fringeLineComboList = this.clientFringeMappingService.getFringeLineComboListByFringeRule(fringeRuleId);
+		} catch (Exception e) {
+			e.printStackTrace();
+		}
+		return fringeLineComboList;
 	}
 }

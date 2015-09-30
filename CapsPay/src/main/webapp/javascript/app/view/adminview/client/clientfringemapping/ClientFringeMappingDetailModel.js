@@ -15,16 +15,16 @@ Ext.define('CapsPay.view.adminview.client.clientfringemapping.ClientFringeMappin
 							autoLoad : false,
 							proxy : {
 								type : 'ajax',
-								url : 'clientFringeMappingController/getClientFringeMappingList',
+								url : 'clientFringeMappingController/getAllClientFringeMappingList',
 								reader : {
 									type : 'json',
 									rootProperty : ''
 								}
 							}
 						},
-						fringeRuleComboList : {
+						fringeRuleList : {
 							model : 'CapsPay.model.rules.FringeRule',
-							autoLoad : false,
+							autoLoad : true,
 							proxy : {
 								type : 'ajax',
 								url : 'fringeRuleController/getFringeRuleComboList',
@@ -33,28 +33,28 @@ Ext.define('CapsPay.view.adminview.client.clientfringemapping.ClientFringeMappin
 									rootProperty : ''
 								}
 							}
-						},
+						},	
 						dayKeyComboList : {
 							fields : [ {
-								name : 'dayKey',
+								name : 'dayKeys',
 								name : 'name'
 							} ],
 							data : [
 									{
-										dayKey : 'All',
+										dayKeys : 'All',
 										name : 'All - Apply mapping to all days'
 									},
 									{
-										dayKey : 'Range',
+										dayKeys : 'Range',
 										name : 'Range - Apply mapping if day key is in this range'
 									} ]
 						},
 						fringeLineComboList : {
-							model : 'CapsPay.model.rules.FringeRuleLines',
+							model : 'CapsPay.model.rules.FringeType',
 							autoLoad : false,
 							proxy : {
 								type : 'ajax',
-								url : '',
+								url : 'clientFringeMappingController/getFringeLineComboListByFringeRule',
 								reader : {
 									type : 'json',
 									rootProperty : ''

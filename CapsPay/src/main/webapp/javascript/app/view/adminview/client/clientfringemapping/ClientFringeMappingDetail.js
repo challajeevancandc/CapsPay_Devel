@@ -43,17 +43,18 @@ Ext.define('CapsPay.view.adminview.client.clientfringemapping.ClientFringeMappin
 											cls : 'tbLblCls',
 											labelSeparator : '',
 											valueField : 'fringeRuleId',
-											displayField : 'fringeRuleName',
+											displayField : 'fringeDescription',
 											emptyText : 'Select Fringe...',
 											reference : 'fringeRuleCombo',
 											queryMode : 'local',
+											name : 'fringeRuleId',
 											width : '50%',
 											maxWidth : 450,
 											listConfig : {
 												minWidth : 300
 											},
 											bind : {
-												store : '{fringeRuleComboList}'
+												store : '{fringeRuleList}'
 											},
 											listeners : {
 												select : 'onFringeRuleSelect'
@@ -80,15 +81,15 @@ Ext.define('CapsPay.view.adminview.client.clientfringemapping.ClientFringeMappin
 									text : 'Fringe Line Id',
 									minWidth : 100,
 									hidden : true,
-									dataIndex : 'fringeLineId'
+									dataIndex : 'fringeTypeId'
 								}, {
 									text : 'Fringe Line',
 									minWidth : 120,
-									dataIndex : 'fringeLine'
+									dataIndex : 'fringeType'
 								}, {
 									text : 'Day Keys',
 									minWidth : 150,
-									dataIndex : 'dayKey'
+									dataIndex : 'dayKeys'
 								}, {
 									text : 'Map Type',
 									minWidth : 150,
