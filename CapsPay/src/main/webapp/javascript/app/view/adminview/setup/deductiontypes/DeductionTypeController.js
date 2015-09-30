@@ -13,8 +13,15 @@ Ext.define('CapsPay.view.adminview.setup.deductiontypes.DeductionTypeController'
 	 */
 	mixins : [ 'CapsPay.util.CommonToolbarFunction' ] ,
 	
+	onDeductionClassSelect : function(cmb, rec, eOpts){
+		var store = this.getStore('setupDeductionTypeList');
+		// load contract hire location list based upon contract id
+		Helper.getStoreRecordsBasedUponId(store, cmb);
+	},
+	
 	//saving/updating the form
 	onSaveBtnClick : function(btn) {
+		debugger;
 		this.currentForm = this.lookupReference('deductionTypeForm');
 		this.currentGrid = this.lookupReference('deductionTypeGrid');
 		var formFieldValues = this.currentForm.getValues();

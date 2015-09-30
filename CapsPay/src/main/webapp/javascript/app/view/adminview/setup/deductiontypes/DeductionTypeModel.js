@@ -12,32 +12,14 @@ Ext.define('CapsPay.view.adminview.setup.deductiontypes.DeductionTypeModel', {
 		/* DeductionType store declaration */
 		setupDeductionTypeList : {
 			model : 'CapsPay.model.setup.DeductionType',
-			autoLoad : false,
+			autoLoad : true,
 			autoDestroy : true,
-			remoteSort : true,
-			pageSize : Helper.getDefaultPageSize(),
-			startIndex : 0,
-			remoteFilter : false,
-			sorters : [ {
-				property : 'description',
-				direction : 'asc'
-			} ],
 			proxy : {
 				type : 'ajax',
 				url : 'deductionTypeController/getDeductionTypeList',
-				simpleSortMode : true,
-				startParam : 'startIndex',
-				limitParam : 'pageSize',
-				sortParam : 'sortColumn',
-				directionParam : 'sortDirection',
-				actionMethods : {
-					read : 'GET'
-				},
-				jsonData : true,
 				reader : {
 					type : 'json',
-					rootProperty : 'data',
-					totalProperty : 'total'
+					rootProperty : ''
 				}
 			}
 		},

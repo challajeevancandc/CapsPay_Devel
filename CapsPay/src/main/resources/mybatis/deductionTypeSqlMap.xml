@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+ 
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="deductionTypeSqlMap">
+    <select id="getDeductionTypeList" parameterType="java.lang.Long" resultType="com.capspay.dto.setup.DeductionTypeDto">
+    	 SELECT
+	           t1.IDDEDUCTION_TYPE 		AS deductionTypeId
+	          ,t1.iddeduction_class 	AS deductionClassId
+	          ,prc.description 			AS deductionClass
+	          ,t1.DEDUCTION_TYPE 		AS deductionType
+	          ,t1.DESCRIPTION 			AS description
+	          ,t1.SHORT_DESCRIPTION 	AS shortDescription
+	          ,t1.CALC_BY 				AS calculateBy
+	          ,t1.CALC_ON 				AS calculateOn
+	          ,t1.CALC_RATE 			AS calculateRate
+	          ,t1.gl_acct 				AS payableAccount
+	          ,t1.cap_lifetime_amt      AS capLifeTimeAmount
+			  ,t1.cap_ytd_amt           AS capYtdAmount
+			  ,t1.cap_work_period_amt   AS capWorkPeriodAmount
+			  ,t1.cap_month_amt         AS capMonthAmount
+			  ,t1.cap_check_amt         AS capCheckAmount
+			  ,t1.is_union_deduction    AS isUnionDeduction
+			  ,t1.is_allow_for_batch 	as isAllowForBatch
+			  ,t1.is_allow_for_tc 		as isAllowForTc
+			  ,t1.is_billable_deduction AS isBillableDeduction
+			  ,t1.is_dga_ee_pension 	AS	isDgaEmployeePension
+			,CASE
+				WHEN t3.symmetry_tax_id = 2 OR t3.symmetry_tax_id = 6 THEN 1
+				ELSE 0
+			END as is401K
+			,CASE
+				WHEN sul.lookup_name = 'DEDUCTION_TYPE_AUTO_RECOUP' THEN 1
+				ELSE 0
+			END as isRecoup
+	          ,t1.UPDATE_DATETIME AS updateDatetime
+	          ,t1.update_user AS updateUser
+	         <!--  ,t2.USER_ID AS userId -->
+      	FROM 
+           pr_deduction_type t1
+           LEFT OUTER JOIN pr_deduction_class prc ON t1.iddeduction_class = prc.iddeduction_class AND prc.deleted = 0 
+           LEFT JOIN su_lookup sul ON sul.value = t1.deduction_type and sul.deleted = 0
+           LEFT OUTER JOIN sys_security_user t2 ON t1.update_user = t2.idsecurity_user
+           LEFT JOIN pr_deduction_class t3 ON t3.iddeduction_class = t1.iddeduction_class and t3.deleted = 0
+      	WHERE
+           t1.Deleted = 0
+           AND coalesce(t1.iddeduction_class,'') = coalesce(#{deductionClassId},t1.iddeduction_class) 
+      	ORDER BY
+           t1.deduction_type ASC;
+    </select>
+    
+</mapper>
+
