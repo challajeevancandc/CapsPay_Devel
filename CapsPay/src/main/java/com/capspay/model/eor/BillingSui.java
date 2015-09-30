@@ -32,7 +32,7 @@ public class BillingSui implements Serializable {
 
 	private static final long serialVersionUID = -7310451678450931898L;
 	
-	public static final String GET_Billing_SUI_YEAR_COMBO_LIST_BY_EOR = "BillingSui.getBillingSuiComboListByEor";
+	public static final String GET_BILLING_SUI_YEAR_COMBO_LIST_BY_EOR = "BillingSui.getBillingSuiComboListByEor";
 	public static final String GET_BILLING_SUI_LIST_BY_YEAR = "BillingSui.getBillingSuiListByYear";
 
 	@Id

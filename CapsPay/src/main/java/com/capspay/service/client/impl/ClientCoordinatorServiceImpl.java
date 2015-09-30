@@ -22,7 +22,7 @@ import com.capspay.service.client.ClientCoordinatorService;
 
 @Service(value = "clientCoordinatorsService")
 @Transactional
-public class ClientCoordinatorServiceImpl implements ClientCoordinatorService{
+public class ClientCoordinatorServiceImpl implements ClientCoordinatorService {
 	private static final Logger logger = LoggerFactory.getLogger(ClientCoordinatorServiceImpl.class);
 	
 	@Autowired
@@ -101,15 +101,15 @@ public class ClientCoordinatorServiceImpl implements ClientCoordinatorService{
 	@Override
 	public List<UserClientCoordinatorComboDto> getClientCoordinatorComboList() {
 		logger.info("ClientCoordinatorsServiceImpl -> getClientCoordinatorComboList");
-		List<User> userArray = this.clientCoordinatorDao.getClientCoordinatorComboList();
-		List<UserClientCoordinatorComboDto> clientCoordinatorComboDtoList = new ArrayList<UserClientCoordinatorComboDto>();
-		for (User user : userArray) {
+		//List<User> userArray = this.clientCoordinatorDao.getClientCoordinatorComboList();
+		List<UserClientCoordinatorComboDto> clientCoordinatorComboDtoList = this.clientCoordinatorDao.getClientCoordinatorComboList();
+		/*for (User user : userArray) {
 			UserClientCoordinatorComboDto clientCoordinatorComboDto = new UserClientCoordinatorComboDto();
 			clientCoordinatorComboDto.setSecurityUserId(user.getSecurityUserId());
 			clientCoordinatorComboDto.setFirstName(user.getFirstName());
 			clientCoordinatorComboDto.setLastName(user.getLastName());
 			clientCoordinatorComboDtoList.add(clientCoordinatorComboDto);
-		}
+		}*/
 		return clientCoordinatorComboDtoList;
 
 	}

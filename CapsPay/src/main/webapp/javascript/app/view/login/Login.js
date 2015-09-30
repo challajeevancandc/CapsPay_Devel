@@ -28,7 +28,7 @@ Ext.define('CapsPay.view.login.Login', {
 		reference : 'loginform',
 		items : [ {
 			xtype : 'textfield',
-			name : 'userid',
+			name : 'userId',
 			anchor : '100%',
 			fieldLabel : 'UserId',
 			allowBlank : false

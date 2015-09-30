@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+ 
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="userSqlMap">
+    
+    <select id="getClientCoordinatorComboList" resultType="com.capspay.dto.combo.UserClientCoordinatorComboDto">
+    	SELECT idSecurity_user AS securityUserId,
+		       last_name AS lastName,
+		       first_name AS firstName
+		FROM   dbo.sys_security_user
+		WHERE  Deleted = 0
+		       AND is_client_coordinator = 1
+		ORDER BY last_name, first_name
+    </select>
+</mapper>
+

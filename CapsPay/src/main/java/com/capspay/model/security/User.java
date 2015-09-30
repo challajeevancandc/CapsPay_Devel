@@ -2,14 +2,18 @@ package com.capspay.model.security;
 
 import java.io.Serializable;
 import java.util.Date;
+import java.util.List;
 
 import javax.persistence.Column;
 import javax.persistence.Entity;
+import javax.persistence.FetchType;
 import javax.persistence.GeneratedValue;
 import javax.persistence.GenerationType;
 import javax.persistence.Id;
+import javax.persistence.JoinColumn;
 import javax.persistence.NamedQueries;
 import javax.persistence.NamedQuery;
+import javax.persistence.OneToMany;
 import javax.persistence.Table;
 /**
  * model for User
@@ -20,7 +24,9 @@ import javax.persistence.Table;
 
 @NamedQueries({
 	@NamedQuery(name = "User.getClientCoordinatorComboList", 
-			query="SELECT u FROM User u WHERE u.deleted = 0 AND u.isClientCoordinator = 1 ") 
+			query="SELECT u FROM User u WHERE u.deleted = 0 AND u.isClientCoordinator = 1 "),
+	@NamedQuery(name = "User.getUserByUserName", 
+			query = "SELECT u FROM User u WHERE u.deleted = 0 AND u.userId = :userName ")			
 	                      
 })
 
@@ -31,6 +37,7 @@ public class User implements Serializable {
 	private static final long serialVersionUID = 1121568341929974081L;
 	
 	public static String GET_CLIENT_COORDINATOR_COMBO_LIST = "User.getClientCoordinatorComboList";
+	public static final String GET_USER_BY_USER_NAME = "User.getUserByUserName";
 
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -109,9 +116,9 @@ public class User implements Serializable {
 	@Column(name = "update_user")
 	private Long updateUser;
 	
-//	@OneToMany(fetch = FetchType.LAZY)
-//	@JoinColumn(name = "idSecurity_user")
-//	List<UserRolesMapping> userRoleMappingList;
+	@OneToMany(fetch = FetchType.LAZY)
+	@JoinColumn(name = "idSecurity_user")
+	List<UserRolesMapping> userRoleMappingList;
 
 	public Long getSecurityUserId() {
 		return securityUserId;
@@ -313,12 +320,12 @@ public class User implements Serializable {
 		this.updateUser = updateUser;
 	}
 
-//	public List<UserRolesMapping> getUserRoleMappingList() {
-//		return userRoleMappingList;
-//	}
-//
-//	public void setUserRoleMappingList(List<UserRolesMapping> userRoleMappingList) {
-//		this.userRoleMappingList = userRoleMappingList;
-//	}
+	public List<UserRolesMapping> getUserRoleMappingList() {
+		return userRoleMappingList;
+	}
 
+	public void setUserRoleMappingList(
+			List<UserRolesMapping> userRoleMappingList) {
+		this.userRoleMappingList = userRoleMappingList;
+	}
 }
