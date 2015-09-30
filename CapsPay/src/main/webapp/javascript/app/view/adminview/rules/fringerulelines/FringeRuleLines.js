@@ -43,7 +43,7 @@ Ext.define('CapsPay.view.adminview.rules.fringerulelines.FringeRuleLines', {
 			width : '50%',
 			emptyText : 'Select Fringe Rule',
 			reference : 'gridFringeRuleCmb',
-			valueField : 'id',
+			valueField : 'fringeRuleId',
 			displayField : 'fringeCode',
 			queryMode : 'local',
 			forceSelection : true,
@@ -74,7 +74,7 @@ Ext.define('CapsPay.view.adminview.rules.fringerulelines.FringeRuleLines', {
 			hidden : true,
 			minWidth : 100,
 			flex : 1,
-			dataIndex : 'idfrFringeRule'
+			dataIndex : 'fringeRuleId'
 		}, {
 			text : 'idfrFringeType',
 			hidden : true,
