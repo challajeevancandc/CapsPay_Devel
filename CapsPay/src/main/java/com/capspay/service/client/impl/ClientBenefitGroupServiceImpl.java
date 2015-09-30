@@ -20,7 +20,7 @@ import com.capspay.service.client.ClientBenefitGroupService;
 
 @Service(value = "clientBenefitGroupService")
 @Transactional
-public class ClientBenefitGroupServiceImpl implements ClientBenefitGroupService{
+public class ClientBenefitGroupServiceImpl implements ClientBenefitGroupService {
 	
 	private static final Logger logger = LoggerFactory.getLogger(ClientBenefitGroupServiceImpl.class);
 
@@ -48,7 +48,6 @@ public class ClientBenefitGroupServiceImpl implements ClientBenefitGroupService{
 		return result;
 	}
 	
-	
 
 	/**
 	 * adding/updating  ClientBenefitGroup values to database.
@@ -72,9 +71,9 @@ public class ClientBenefitGroupServiceImpl implements ClientBenefitGroupService{
 		BeanUtils.copyProperties(clientBenefitGroup, clientBenefitGroupDto);
 		//getting the benefit group based upon benefit group id
 		if(clientBenefitGroupDto.getDeleted() != 1){
-		BenefitGroup benefitGroup = this.clientBenefitGroupDao.getBenefitGroupById(clientBenefitGroup.getBenefitGroupId());
-		clientBenefitGroupDto.setBenefitGroup(benefitGroup.getBenefitGroup());
-		clientBenefitGroupDto.setDescription(benefitGroup.getDescription());
+			BenefitGroup benefitGroup = this.clientBenefitGroupDao.getBenefitGroupById(clientBenefitGroup.getBenefitGroupId());
+			clientBenefitGroupDto.setBenefitGroup(benefitGroup.getBenefitGroup());
+			clientBenefitGroupDto.setDescription(benefitGroup.getDescription());
 		}
 		return clientBenefitGroupDto;
 	}
@@ -82,7 +81,5 @@ public class ClientBenefitGroupServiceImpl implements ClientBenefitGroupService{
 	public void setClientBenefitGroupDao(ClientBenefitGroupDao clientBenefitGroupDao) {
 		this.clientBenefitGroupDao = clientBenefitGroupDao;
 	}
-
-	
 
 }
