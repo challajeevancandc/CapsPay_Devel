@@ -35,6 +35,30 @@ Ext.define('CapsPay.view.adminview.setup.deductiontypes.DeductionType', {
 		//enablePaging:{storeName : '{setupDeductionTypeList}'},
 //		titleText : 'Deduction Types',
 		reference : 'deductionTypeGrid',
+		tbar : [ {
+			xtype : 'combo',
+			selectOnFocus : true,
+			fieldLabel : 'Deduction Class',
+			cls : 'tbLblCls',
+			labelSeparator : '',
+			valueField : 'deductionClassId',
+			displayField : 'description',
+			reference : 'gridDeductionClassCmb',
+			name : 'deductionClassId',
+			width : '50%',
+			maxWidth:400,
+			listConfig : {
+				minWidth : 300
+			},
+			bind : {
+				store : '{deductionClassList}'
+			},
+			listeners : {
+				select : 'onDeductionClassSelect'
+			}
+
+		}
+		],
 		columns : [ {
 			xtype : 'rownumberer',
 			width : 40

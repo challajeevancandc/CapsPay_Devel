@@ -73,12 +73,12 @@ Ext.define('CapsPay.view.adminview.setup.deductiontypes.DeductionTypeForm', {
 				bind : {
 					store : '{deductionClassList}'
 				},
-				valueField : 'symmetryTaxId',
+				valueField : 'deductionClassId',
 				displayField : 'description',
 				queryMode : 'local',
 				allowBlank : false,
 				forceSelection : true,
-				name : 'deductionClass'
+				name : 'deductionClassId'
 			}, {
 				xtype : 'customnumberfield',
 				fieldLabel : 'Calc Rate',
@@ -123,8 +123,8 @@ Ext.define('CapsPay.view.adminview.setup.deductiontypes.DeductionTypeForm', {
 				bind : {
 					store : '{revenueGlAccountList}'
 				},
-				valueField : 'glAcct',
-				displayField : 'glAcctName',
+				valueField : 'glAccount',
+				displayField : 'glAccountName',
 				queryMode : 'local',
 				forceSelection : true,
 				name : 'payableAccount'
