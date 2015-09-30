@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+ 
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="clientCoordinatorSqlMap">
+    <select id="getClientCoordinatorList" parameterType="java.lang.Long" resultType="com.capspay.dto.client.ClientCoordinatorDto">
+    	SELECT
+			t1.coordinator_id AS clientCoordinatorId
+			,CONCAT(t2.last_name,' ',t2.first_name) AS clientCoordinatorName
+			,t3.idClient AS clientId
+			,t3.Client_Name AS clientName
+			,t2.idSecurity_user AS securityUserId
+			,t1.deleted AS deleted
+			,t1.update_datetime AS updateDatetime
+			,t1.update_user AS updateUser
+			FROM cl_client_coordinators t1
+		INNER JOIN
+			sys_security_user t2 ON
+				t1.coordinator_user_id=t2.idSecurity_user AND
+				t2.deleted=0
+		INNER JOIN
+			cl_client t3 ON t1.client_id=t3.idClient AND
+				t3.deleted=0
+		AND t1.deleted=0
+		WHERE t3.idClient= #{clientId}
+    </select>
+     <!-- <select id="getClientCoordinatorList" parameterType="com.capspay.dto.client.ClientCoordinatorDto" resultType="java.lang.integer">
+     	SELECT MAX(cc.coordinator_id)
+	FROM 
+	cl_client_coordinators cc
+	WHERE 
+	cc.coordinator_user_id = #{securityUserId} AND 
+	cc.client_id = #{clientId} AND
+	cc.deleted=0
+     
+     </select> -->
+    
+</mapper>
+

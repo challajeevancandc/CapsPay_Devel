@@ -79,5 +79,4 @@ public class ClientCoordinatorDto implements Serializable {
 	public void setUpdateUser(Long updateUser) {
 		this.updateUser = updateUser;
 	}
-
 }
