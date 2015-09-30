@@ -1,0 +1,39 @@
+<beans:beans xmlns="http://www.springframework.org/schema/security"
+	xmlns:beans="http://www.springframework.org/schema/beans" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+	xsi:schemaLocation="http://www.springframework.org/schema/beans
+	http://www.springframework.org/schema/beans/spring-beans-4.0.xsd
+	http://www.springframework.org/schema/security
+	http://www.springframework.org/schema/security/spring-security-4.0.xsd">
+
+	<http auto-config="false" use-expressions="true" pattern="/javascript/**" security="none">
+		
+	</http> 
+	
+	<http
+		pattern="/loginController/**" 
+		create-session="stateless" entry-point-ref="restAuthenticationEntryPoint" security="none" >
+	</http>
+
+	<http
+		pattern="/**" 
+		create-session="stateless" entry-point-ref="restAuthenticationEntryPoint">
+		<custom-filter ref="authenticationTokenProcessingFilter" before="PRE_AUTH_FILTER" />
+	</http>
+	
+	<beans:bean id = "authenticationTokenProcessingFilter" class="com.capspay.config.AuthenticationTokenProcessingFilter">
+		<!-- <beans:property name="authenticationManager" ref="authenticationManager" /> -->
+	</beans:bean>
+	
+	
+<!-- 	<http use-expressions="true" create-session="always">
+		<intercept-url pattern="/**"  access="isAuthenticated()" />
+		<form-login login-page="/login.html"
+		authentication-failure-url="/login.html?project=sample-project&amp;error=true" />
+		<logout logout-success-url="/login.html?project=sample-project" />
+	</http>
+ -->
+	<authentication-manager alias="authenticationManager" >
+		<authentication-provider user-service-ref="loginService" />
+	</authentication-manager>
+	
+</beans:beans>

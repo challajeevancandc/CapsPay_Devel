@@ -2,6 +2,7 @@ package com.capspay.dao.client;
 
 import java.util.List;
 
+import com.capspay.dto.combo.UserClientCoordinatorComboDto;
 import com.capspay.model.client.Client;
 import com.capspay.model.client.ClientCoordinator;
 import com.capspay.model.security.User;
@@ -13,7 +14,7 @@ public interface ClientCoordinatorDao {
 		
 	ClientCoordinator saveOrUpdateClientCoordinator(ClientCoordinator clientCoordinator);
 	
-	List<User> getClientCoordinatorComboList();
+	List<UserClientCoordinatorComboDto> getClientCoordinatorComboList();
 	
 	User getUserById(final Long securityUserId);
 	

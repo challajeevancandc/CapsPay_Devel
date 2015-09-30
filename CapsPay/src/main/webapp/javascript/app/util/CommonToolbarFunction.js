@@ -258,7 +258,7 @@ Ext.define('CapsPay.util.CommonToolbarFunction', {
 									var uniqueValueToSearch = modelObj.get(uniqueFieldNameToSearch);
 									me.updateStoreRecord(operation, record, currentGrid, currentForm,uniqueFieldNameToSearch,uniqueValueToSearch);
 								}
-								else{
+								else {
 									// reload grid data if isGridListRefresh = true
 									me.reloadGrid(currentGrid,	currentForm);
 									//me.lookupReference(me.getView().gridReference).reload();

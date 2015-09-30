@@ -67,7 +67,7 @@ public class StateMinimumWage implements Serializable {
 	private Long updateUser;
 	
 	@OneToOne(orphanRemoval = true, fetch = FetchType.EAGER)
-	@JoinColumn(name = "idLocation", updatable = false, insertable = false)
+	@JoinColumn(name = "idLocation", updatable = false, insertable = false, nullable = true)
 	Location locationObj;
 
 	public Long getStateMinimumWageId() {

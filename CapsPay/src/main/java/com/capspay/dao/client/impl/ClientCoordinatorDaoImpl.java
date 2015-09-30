@@ -7,22 +7,29 @@ import javax.persistence.EntityManager;
 import javax.persistence.PersistenceContext;
 import javax.persistence.Query;
 
+import org.mybatis.spring.SqlSessionTemplate;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Repository;
 
 import com.capspay.dao.client.ClientCoordinatorDao;
+import com.capspay.dto.combo.UserClientCoordinatorComboDto;
+import com.capspay.model.client.Client;
 import com.capspay.model.client.ClientCoordinator;
 import com.capspay.model.security.User;
-import com.capspay.model.client.Client;
 
 @Repository
-public class ClientCoordinatorDaoImpl implements ClientCoordinatorDao{
+public class ClientCoordinatorDaoImpl implements ClientCoordinatorDao {
 	private static final Logger logger = LoggerFactory.getLogger(ClientCoordinatorDaoImpl.class);
 
 	@PersistenceContext
 	private EntityManager entityManager;
 
+	@Autowired
+	private SqlSessionTemplate sessionTemplate;
+	
+	
 	/**
 	 * Get Client Coordinators list
 	 */
@@ -33,6 +40,8 @@ public class ClientCoordinatorDaoImpl implements ClientCoordinatorDao{
 		List<ClientCoordinator> clientCoordinatorList = new ArrayList<ClientCoordinator>();
 		try {
 			Query resultQuery = entityManager.createNamedQuery(ClientCoordinator.GET_CLIENT_COORDINATOR_LIST);
+			
+			
 			resultQuery.setParameter("clientId", clientId);
 			clientCoordinatorList =  resultQuery.getResultList();
 		} catch (Exception e) {
@@ -87,12 +96,15 @@ public class ClientCoordinatorDaoImpl implements ClientCoordinatorDao{
 
 	@Override
 	@SuppressWarnings("unchecked")
-	public List<User> getClientCoordinatorComboList() {
-		List<User> clientCoordinatorComboList = new ArrayList<User>();
+	public List<UserClientCoordinatorComboDto> getClientCoordinatorComboList() {
+		List<UserClientCoordinatorComboDto> clientCoordinatorComboList = new ArrayList<UserClientCoordinatorComboDto>();
 		logger.info("ClientCoordinatorsDaoImpl -> getClientCoordinatorComboList");
 		try {
-			Query resultQuery = entityManager.createNamedQuery(User.GET_CLIENT_COORDINATOR_COMBO_LIST);
-			clientCoordinatorComboList =  resultQuery.getResultList();
+			/*Query resultQuery = entityManager.createNamedQuery(User.GET_CLIENT_COORDINATOR_COMBO_LIST);
+			clientCoordinatorComboList =  resultQuery.getResultList();*/
+			
+			clientCoordinatorComboList = sessionTemplate.selectList("userSqlMap.getClientCoordinatorComboList");
+			
 		} catch (Exception e) {
 			e.printStackTrace();
 		}
@@ -133,6 +145,10 @@ public class ClientCoordinatorDaoImpl implements ClientCoordinatorDao{
 	
 	public void setEntityManager(EntityManager entityManager) {
 		this.entityManager = entityManager;
+	}
+
+	public void setSessionTemplate(SqlSessionTemplate sessionTemplate) {
+		this.sessionTemplate = sessionTemplate;
 	}
 
 }

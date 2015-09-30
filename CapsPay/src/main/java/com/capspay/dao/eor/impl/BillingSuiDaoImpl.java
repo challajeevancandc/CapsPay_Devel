@@ -78,7 +78,7 @@ public class BillingSuiDaoImpl implements BillingSuiDao {
 		logger.info("BillingSuiDaoImpl -> getYearBillingSuiComboList");
 		ArrayList<Object[]> billingSuiComboList = new ArrayList<Object[]>();
 		try {
-			Query query = entityManager.createNamedQuery(BillingSui.GET_Billing_SUI_YEAR_COMBO_LIST_BY_EOR);
+			Query query = entityManager.createNamedQuery(BillingSui.GET_BILLING_SUI_YEAR_COMBO_LIST_BY_EOR);
 			query.setParameter("eorId", eorId);
 			List<Object[]> yearList =  query.getResultList();
 			Iterator<Object[]> it = yearList.iterator();

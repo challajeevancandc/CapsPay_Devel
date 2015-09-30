@@ -83,4 +83,14 @@
     
     <bean id="persistenceExceptionTranslationPostProcessor"
         class="org.springframework.dao.annotation.PersistenceExceptionTranslationPostProcessor"/>
+        
+    <!-- myBatis configuration  -->        
+	<bean id="sqlSessionFactory" class="org.mybatis.spring.SqlSessionFactoryBean">
+		<property name="dataSource" ref="adminDataSource" />
+		<property name="configLocation" value="classpath:caps-mybatis-config.xml"/>
+	</bean> 
+	
+	<bean id ="sessionTemplate" class="org.mybatis.spring.SqlSessionTemplate">
+	  <constructor-arg index="0" ref="sqlSessionFactory" />
+	</bean>
 </beans>
