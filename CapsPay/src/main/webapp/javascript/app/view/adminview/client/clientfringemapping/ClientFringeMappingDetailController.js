@@ -15,24 +15,40 @@ Ext.define('CapsPay.view.adminview.client.clientfringemapping.ClientFringeMappin
 					alias : 'controller.client-clientfringemappingdetail-viewctrl',
 
 					onFringeRuleSelect : function(cmb, rec, eOpts) {
+						debugger;
 						var store = this.getStore('clientFringeMappingList');
+						var fringeLineStore = this.getStore('fringeLineComboList');
+						var clientCmb = Ext.ComponentQuery.query('#headerClientComboItemId')[0];
+						var fringeRuleId = this.lookupReference('fringeRuleCombo').getValue();
 						// load fringe line mapping list based upon fringe rule
 						// selection
-						Helper.getStoreRecordsBasedUponId(store, cmb);
+						if (fringeRuleId) {
+							store.getProxy().setExtraParams({
+								'clientId' : clientCmb.getValue(),
+								'fringeRuleId' : fringeRuleId
+							});
+							store.load();
+							
+							fringeLineStore.getProxy().setExtraParams({
+								'fringeRuleId' : fringeRuleId
+							});
+							fringeLineStore.load();
+						
 						// Searching the save button
-						var saveBtn = Ext.ComponentQuery.query('button[text="Save"]', this.getView())[0];
+						var saveBtn = Ext.ComponentQuery.query('button[text="Save"]', cmb.up('tabpanel').getActiveTab())[0];
 						if (saveBtn) {
 							// enabling save button
 							saveBtn.setDisabled(false);
 						}
+						}
 					},
 					onDayKeySelect : function(cmb, rec, eOpts) {
-						if (cmb.getValue() != 'Range') {
-							//this.lookupReference('fromAicpNumberField').setDisabled(true);
-							//this.lookupReference('toAicpNumberField').setDisabled(true);
+						if (cmb.getValue() == 'All') {
+							this.lookupReference('fromRange').setDisabled(true);
+							this.lookupReference('toRange').setDisabled(true);
 						} else {
-							//this.lookupReference('fromAicpNumberField').setDisabled(false);
-							//this.lookupReference('toAicpNumberField').setDisabled(false);
+							this.lookupReference('fromRange').setDisabled(false);
+							this.lookupReference('toRange').setDisabled(false);
 						}
 					},
 					onMapTypeSelect : function(cmb, rec, eOpts) {
@@ -42,6 +58,50 @@ Ext.define('CapsPay.view.adminview.client.clientfringemapping.ClientFringeMappin
 							this.lookupReference('maskInfoDspField').hide();
 						}
 					},
+					
+					isValidFringeMap : function(mapTypeCombo) {
+//						var mapType = this.lookupReference('cmbMapType').getValue();
+						if (mapTypeCombo.getValue() == 'Mask') {
+							if(!this.valuesContainMaskChars()) {
+								Helper.showMessage('Error','You must use mask characters # or $ in tracking key values with mask',null,Ext.MessageBox.ERROR);
+								return false;
+							}
+						} else {
+							if(this.valuesContainMaskChars()) {
+								Helper.showMessage('Error','You must not use mask characters # or $ in tracking key values with mask',null,Ext.MessageBox.ERROR);
+								return false;
+							}
+						}
+					},
+					
+					valuesContainMaskChars : function() {
+						var regExp = "/^\d{5}$/";
+						var textTk1Val = this.lookupReference('txtTk1Val').getValue().toString();
+						if ((textTk1Val.trim().length > 0) && (regExp.test(textTk1Val.trim())) ) {
+							textTk1Val.focus();
+							return true;
+						}
+					},
+					
+					onSaveBtnClick : function(btn) {
+						debugger;
+						this.currentForm = this.lookupReference('clientFringeMappingForm');
+						this.currentGrid = this.lookupReference('clientFringeMappingGrid');
+						var clientHeaderCmb = Ext.ComponentQuery.query('#headerClientComboItemId')[0];
+						var fringeRuleId = this.lookupReference('fringeRuleCombo').getValue();
+						var formFieldValues = this.currentForm.getValues();
+						formFieldValues.clientId = clientHeaderCmb.getValue();
+						formFieldValues.fringeRuleId = fringeRuleId;
+//						if(this.currentForm.isValid() && this.isValidFringeMap(this.lookupReference('cmbMapType'))) {
+						if(this.currentForm.isValid()) {
+							if (formFieldValues.clientFringeMappingId != null && formFieldValues.clientFringeMappingId != '') { // update the record
+								this.saveFormDetails(this.currentGrid, this.currentForm, formFieldValues, true);
+							} else { // new record saving
+								this.saveFormDetails(this.currentGrid, this.currentForm, formFieldValues, false);
+							}
+						}
+					},
+					
 					onClearBtnClick : function(btn) {
 						this.resetFormFields(this.lookupReference('clientFringeMappingForm'));
 						this.lookupReference('maskInfoDspField').hide();

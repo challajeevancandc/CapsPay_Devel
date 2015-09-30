@@ -21,15 +21,15 @@ Ext.define('CapsPay.model.client.ClientFringeMapping', {
 				type : 'int'
 			},
 			{
-				name : 'fringeLineId',
+				name : 'fringeTypeId',
 				type : 'int'
 			},
 			{
-				name : 'fringeLine',
+				name : 'fringeType',
 				type : 'string'
 			},
 			{
-				name : 'dayKey',
+				name : 'dayKeys',
 				type : 'string'
 			},
 			{

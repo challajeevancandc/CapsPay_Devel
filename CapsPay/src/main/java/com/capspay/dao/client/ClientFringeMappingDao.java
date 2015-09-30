@@ -1,0 +1,15 @@
+package com.capspay.dao.client;
+
+import java.util.List;
+
+import com.capspay.model.client.ClientFringeMapping;
+
+public interface ClientFringeMappingDao {
+	
+	List<ClientFringeMapping> getAllClientFringeMappingList(Long clientId, Long fringeRuleId); 
+	
+	List<Object[]> getFringeLineComboListByFringeRule(Long fringeRuleId);
+	
+	ClientFringeMapping saveOrUpdateClientFringeMapping(ClientFringeMapping clientFringeMapping);
+
+}

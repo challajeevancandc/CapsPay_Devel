@@ -120,14 +120,14 @@ Ext.define('CapsPay.model.rules.FringeType', {
 			}, {
 				name : 'updateUser',
 				type : 'int'
-			}//,
-			/*{
+			},
+			{
 				name : 'fringeTypes',
 				type : 'string',
 				convert : function(v, record) {
 					return record.get('fringeType') + ' - '
 							+ record.get('fringeSubType');
 				}
-			}*/
+			}
 			]
 });

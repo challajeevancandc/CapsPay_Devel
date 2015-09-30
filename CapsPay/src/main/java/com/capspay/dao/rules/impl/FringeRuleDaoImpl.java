@@ -5,6 +5,7 @@ import java.util.List;
 
 import javax.persistence.EntityManager;
 import javax.persistence.PersistenceContext;
+import javax.persistence.Query;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -63,7 +64,8 @@ public class FringeRuleDaoImpl implements FringeRuleDao {
 		List<FringeRule> fringeRuleComboList = new ArrayList<FringeRule>();
 		logger.info("FringeRuleDaoImpl -> getFringeRuleComboList");
 		try {
-			return (List<FringeRule>) entityManager.createNamedQuery(FringeRule.GET_FRINGE_RULE_COMBO_LIST_BY_RULES);
+			Query query = entityManager.createNamedQuery(FringeRule.GET_FRINGE_RULE_COMBO_LIST_BY_RULES);
+			fringeRuleComboList = query.getResultList();
 		} catch (Exception e) {
 			e.printStackTrace();
 		}

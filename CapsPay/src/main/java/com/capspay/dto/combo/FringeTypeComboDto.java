@@ -1,20 +1,24 @@
 package com.capspay.dto.combo;
 
 import java.io.Serializable;
+import java.math.BigInteger;
 
 public class FringeTypeComboDto implements Serializable {
 
 	private static final long serialVersionUID = -614856683412173654L;
 
-	private Long fringeTypeId;
+	private BigInteger fringeTypeId;
 	private String fringeType;
 	private String fringeSubType;
+	private String fringeTypes;
+	
 
-	public Long getFringeTypeId() {
+
+	public BigInteger getFringeTypeId() {
 		return fringeTypeId;
 	}
 
-	public void setFringeTypeId(Long fringeTypeId) {
+	public void setFringeTypeId(BigInteger fringeTypeId) {
 		this.fringeTypeId = fringeTypeId;
 	}
 
@@ -32,6 +36,14 @@ public class FringeTypeComboDto implements Serializable {
 
 	public void setFringeSubType(String fringeSubType) {
 		this.fringeSubType = fringeSubType;
+	}
+
+	public String getFringeTypes() {
+		return fringeTypes;
+	}
+
+	public void setFringeTypes(String fringeTypes) {
+		this.fringeTypes = fringeTypes;
 	}
 
 }

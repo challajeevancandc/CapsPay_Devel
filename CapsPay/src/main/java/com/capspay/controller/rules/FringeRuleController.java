@@ -23,8 +23,7 @@ import com.capspay.service.rules.FringeRuleService;
  */
 @RestController
 public class FringeRuleController {
-	private static final Logger logger = LoggerFactory
-			.getLogger(FringeRuleController.class);
+	private static final Logger logger = LoggerFactory.getLogger(FringeRuleController.class);
 
 	@Autowired
 	private FringeRuleService fringeRuleService;
@@ -38,8 +37,7 @@ public class FringeRuleController {
 	@ResponseBody
 	public List<FringeRuleDto> getFringeRuleList() {
 		logger.info("FringeRuleController -> getFringeRuleList");
-		List<FringeRuleDto> fringeRuleDtos = fringeRuleService
-				.getFringeRuleList();
+		List<FringeRuleDto> fringeRuleDtos = fringeRuleService.getFringeRuleList();
 		return fringeRuleDtos;
 	}
 
@@ -50,12 +48,10 @@ public class FringeRuleController {
 	 */
 	@RequestMapping(value = "/fringeRuleController/saveOrUpdateFringeRule", method = RequestMethod.POST, headers = "Accept=application/json")
 	public @ResponseBody
-	FringeRuleDto saveOrUpdateFringeRule(
-			@RequestBody FringeRuleDto fringeRuleDto) {
+	FringeRuleDto saveOrUpdateFringeRule(@RequestBody FringeRuleDto fringeRuleDto) {
 		try {
 			logger.info("FringeRuleController -> saveOrUpdateFringeRule");
-			fringeRuleDto = this.fringeRuleService
-					.saveOrUpdateFringeRule(fringeRuleDto);
+			fringeRuleDto = this.fringeRuleService.saveOrUpdateFringeRule(fringeRuleDto);
 			fringeRuleDto.setSuccess(true);
 			return fringeRuleDto;
 		} catch (Exception e) {
@@ -76,8 +72,7 @@ public class FringeRuleController {
 	public @ResponseBody
 	List<FringeRuleComboDto> getFringeRuleComboList() {
 		logger.info("FringeRuleController -> getFringeRuleComboList");
-		List<FringeRuleComboDto> fringeRuleComboDtos = this.fringeRuleService
-				.getFringeRuleComboList();
+		List<FringeRuleComboDto> fringeRuleComboDtos = this.fringeRuleService.getFringeRuleComboList();
 		return fringeRuleComboDtos;
 	}
 
