@@ -5,7 +5,6 @@ import java.util.List;
 
 import javax.persistence.EntityManager;
 import javax.persistence.PersistenceContext;
-import javax.persistence.Query;
 
 import org.mybatis.spring.SqlSessionTemplate;
 import org.slf4j.Logger;
@@ -14,6 +13,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Repository;
 
 import com.capspay.dao.client.ClientCoordinatorDao;
+import com.capspay.dto.client.ClientCoordinatorDto;
 import com.capspay.dto.combo.UserClientCoordinatorComboDto;
 import com.capspay.model.client.Client;
 import com.capspay.model.client.ClientCoordinator;
@@ -34,47 +34,18 @@ public class ClientCoordinatorDaoImpl implements ClientCoordinatorDao {
 	 * Get Client Coordinators list
 	 */
 	@Override
-	@SuppressWarnings("unchecked")
-	public List<ClientCoordinator> getClientCoordinatorList(final Long clientId) {
+//	@SuppressWarnings("unchecked")
+	public List<ClientCoordinatorDto> getClientCoordinatorList(final Long clientId) {
 		logger.info("ClientCoordinatorDaoIpml -> getClientsComboList");
-		List<ClientCoordinator> clientCoordinatorList = new ArrayList<ClientCoordinator>();
+		List<ClientCoordinatorDto> clientCoordinatorList = new ArrayList<ClientCoordinatorDto>();
 		try {
-			Query resultQuery = entityManager.createNamedQuery(ClientCoordinator.GET_CLIENT_COORDINATOR_LIST);
-			
-			
-			resultQuery.setParameter("clientId", clientId);
-			clientCoordinatorList =  resultQuery.getResultList();
+			clientCoordinatorList = sessionTemplate.selectList("clientCoordinatorSqlMap.getClientCoordinatorList", clientId);
 		} catch (Exception e) {
 			e.printStackTrace();
 		}
 		return clientCoordinatorList;
 		
 	}
-	
-//	public List<Object[]> getClientCoordinatorList(Long clientId) {
-//		logger.info("ClientCoordinatorDaoImpl -> getClientCoordinatorList");
-//		List<Object[]> clientCoordinatorList = new ArrayList<Object[]>();
-//		try {
-//			Query resultQuery = entityManager.createNativeQuery("SELECT "
-//					+ "t1.coordinator_id AS clientCoOrdinatorId, "
-//					+ "t3.idClient AS clientId, "
-//					+ "t3.Client_Name AS clientName, "
-//					+ "t2.idSecurity_user AS userId, "
-//					+ "CONCAT(t2.last_name,' ',t2.first_name) AS ClientCoOrdinatorName, "
-//					+ "t1.deleted AS deleted, "
-//					+ "t1.update_user AS updateUser "
-//					+ "FROM cl_client_coordinators t1 "
-//						+ "INNER JOIN sys_security_user t2 ON t1.coordinator_user_id=t2.idSecurity_user AND	t2.deleted=0 "
-//						+ "INNER JOIN cl_client t3 ON t1.client_id=t3.idClient AND t3.deleted=0	AND t1.deleted=0 "
-//					+ "WHERE "
-//						+ "t3.idClient=:clientId ");
-//			resultQuery.setParameter("clientId", clientId);
-//			clientCoordinatorList =  resultQuery.getResultList();
-//		} catch (Exception e) {
-//			e.printStackTrace();
-//		}
-//		return clientCoordinatorList;
-//	}
 	
 	/**
 	 * saving or update Client Coordinators data to database .
@@ -95,7 +66,7 @@ public class ClientCoordinatorDaoImpl implements ClientCoordinatorDao {
 	 */
 
 	@Override
-	@SuppressWarnings("unchecked")
+//	@SuppressWarnings("unchecked")
 	public List<UserClientCoordinatorComboDto> getClientCoordinatorComboList() {
 		List<UserClientCoordinatorComboDto> clientCoordinatorComboList = new ArrayList<UserClientCoordinatorComboDto>();
 		logger.info("ClientCoordinatorsDaoImpl -> getClientCoordinatorComboList");
@@ -149,6 +120,6 @@ public class ClientCoordinatorDaoImpl implements ClientCoordinatorDao {
 
 	public void setSessionTemplate(SqlSessionTemplate sessionTemplate) {
 		this.sessionTemplate = sessionTemplate;
-	}
+	}	
 
 }

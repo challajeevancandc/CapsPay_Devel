@@ -1,6 +1,5 @@
 package com.capspay.service.client.impl;
 
-import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
 
@@ -20,7 +19,7 @@ import com.capspay.model.client.ClientCoordinator;
 import com.capspay.model.security.User;
 import com.capspay.service.client.ClientCoordinatorService;
 
-@Service(value = "clientCoordinatorsService")
+@Service(value = "clientCoordinatorService")
 @Transactional
 public class ClientCoordinatorServiceImpl implements ClientCoordinatorService {
 	private static final Logger logger = LoggerFactory.getLogger(ClientCoordinatorServiceImpl.class);
@@ -34,39 +33,11 @@ public class ClientCoordinatorServiceImpl implements ClientCoordinatorService {
 	 */
 	@Override
 	public List<ClientCoordinatorDto> getClientCoordinatorList(final Long clientId) {
-		List<ClientCoordinator> clientCoordinatorList = clientCoordinatorDao.getClientCoordinatorList(clientId);
+		List<ClientCoordinatorDto> clientCoordinatorList = this.clientCoordinatorDao.getClientCoordinatorList(clientId);
 		logger.info("ClientCoordinatorServiceImpl -> getClientCoordinatorList");
-		List<ClientCoordinatorDto> result = new ArrayList<ClientCoordinatorDto>();
-		for (ClientCoordinator clientCoordinator : clientCoordinatorList) {
-			ClientCoordinatorDto clientCoordinatorDto = new ClientCoordinatorDto();
-			BeanUtils.copyProperties(clientCoordinator, clientCoordinatorDto);
-			
-			User user = clientCoordinator.getUserObj();
-			clientCoordinatorDto.setClientCoordinatorName(user.getLastName()+" "+user.getFirstName());
-			Client client = clientCoordinator.getClientObj();
-			clientCoordinatorDto.setClientName(client.getClientName());
-			result.add(clientCoordinatorDto);
-		}
-		return result;
+		return clientCoordinatorList;
 	}
 	
-//	public List<ClientCoordinatorListDto> getClientCoordinatorList(final Long clientId) {
-//		List<ClientCoordinatorListDto> clientCoordinatorListDtos = new ArrayList<ClientCoordinatorListDto>(); 
-//		List<Object[]> ClientCoordinatorList = clientCoordinatorDao.getClientCoordinatorList(clientId);
-//		logger.info("ClientCoordinatorServiceImpl -> getClientCoordinatorList");
-//		for (Object[] clientCoordinator : ClientCoordinatorList) {
-//			ClientCoordinatorListDto clientCoordinatorListDto = new ClientCoordinatorListDto();
-//			clientCoordinatorListDto.setClientCoordinatorId((BigInteger) clientCoordinator[0]);
-//			clientCoordinatorListDto.setClientId((BigInteger) clientCoordinator[1]);
-//			clientCoordinatorListDto.setClientName((String) clientCoordinator[2]);
-//			clientCoordinatorListDto.setSecurityUserId((BigInteger) clientCoordinator[3]);
-//			clientCoordinatorListDto.setClientCoordinatorName((String) clientCoordinator[4]);
-//			clientCoordinatorListDto.setDeleted((Integer) clientCoordinator[5]);
-//			clientCoordinatorListDto.setUpdateUser((BigInteger) clientCoordinator[6]);
-//			clientCoordinatorListDtos.add(clientCoordinatorListDto);
-//		}
-//		return clientCoordinatorListDtos;
-//	}
 	
 	/**
 	 * adding/updating  ClientCoordinators values to database.
@@ -101,15 +72,7 @@ public class ClientCoordinatorServiceImpl implements ClientCoordinatorService {
 	@Override
 	public List<UserClientCoordinatorComboDto> getClientCoordinatorComboList() {
 		logger.info("ClientCoordinatorsServiceImpl -> getClientCoordinatorComboList");
-		//List<User> userArray = this.clientCoordinatorDao.getClientCoordinatorComboList();
 		List<UserClientCoordinatorComboDto> clientCoordinatorComboDtoList = this.clientCoordinatorDao.getClientCoordinatorComboList();
-		/*for (User user : userArray) {
-			UserClientCoordinatorComboDto clientCoordinatorComboDto = new UserClientCoordinatorComboDto();
-			clientCoordinatorComboDto.setSecurityUserId(user.getSecurityUserId());
-			clientCoordinatorComboDto.setFirstName(user.getFirstName());
-			clientCoordinatorComboDto.setLastName(user.getLastName());
-			clientCoordinatorComboDtoList.add(clientCoordinatorComboDto);
-		}*/
 		return clientCoordinatorComboDtoList;
 
 	}
@@ -118,10 +81,4 @@ public class ClientCoordinatorServiceImpl implements ClientCoordinatorService {
 		this.clientCoordinatorDao = clientCoordinatorDao;
 	}
 
-	
-	
-	
-	
-	
-	
 }

@@ -8,7 +8,6 @@ import com.capspay.dto.combo.UserClientCoordinatorComboDto;
 public interface ClientCoordinatorService {
 
 	List<ClientCoordinatorDto> getClientCoordinatorList(final Long clientId);
-//	List<ClientCoordinatorListDto> getClientCoordinatorList(final Long clientId);
 
 	ClientCoordinatorDto saveOrUpdateClientCoordinator(ClientCoordinatorDto clientCoordinatorDto);
 	
