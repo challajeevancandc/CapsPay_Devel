@@ -52,13 +52,12 @@ public class ChangeOfDayController {
 		return changeOfDayDtoList;
 	}
 	
-	@RequestMapping(value = "/changeOfDayController/saveOrUpdateChangeOfDayRule", method = RequestMethod.POST, headers = "Accept=application/json")
+	@RequestMapping(value = "/changeOfDayController/saveOrUpdateChangeOfDay", method = RequestMethod.POST, headers = "Accept=application/json")
 	public @ResponseBody
 	ChangeOfDayDto saveOrUpdateChangeOfDay(ChangeOfDayDto changeOfDayDto) {
 		logger.info("ChangeOfDayController -> saveOrUpdateChangeOfDay");
 		changeOfDayDto = this.changeOfDayService.saveOrUpdateChangeOfDay(changeOfDayDto);
 		return changeOfDayDto;
-		
 	}
 	
 	public void setChangeOfDayService(ChangeOfDayService changeOfDayService) {

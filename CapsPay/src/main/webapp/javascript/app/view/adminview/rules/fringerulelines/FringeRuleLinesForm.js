@@ -95,7 +95,7 @@ Ext.define('CapsPay.view.adminview.rules.fringerulelines.FringeRuleLinesForm', {
 			fieldLabel : 'Fringe Type & Sub-Type',
 			width : '35%',
 			maxWidth : 250,
-			valueField : 'id',
+			valueField : 'fringeTypeId',
 			displayField : 'fringeTypes',
 			queryMode : 'local',
 			forceSelection : true,

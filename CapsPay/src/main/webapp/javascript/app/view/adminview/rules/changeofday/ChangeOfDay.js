@@ -84,7 +84,7 @@ Ext.define('CapsPay.view.adminview.rules.changeofday.ChangeOfDay', {
 	}, {
 		xtype : 'rules-changeofdayform',
 		region : 'south',
-		url : 'changeOfDayController/saveOrUpdateChangeOfDayRule',
+		url : 'changeOfDayController/saveOrUpdateChangeOfDay',
 		flex : 2,
 		maxHeight : 410,
 		split : true,
