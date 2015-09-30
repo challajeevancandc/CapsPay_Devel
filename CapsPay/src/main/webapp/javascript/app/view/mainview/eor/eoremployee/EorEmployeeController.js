@@ -48,7 +48,6 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController',
 	
 	onFilingComboSelect : function(cmb, record, eOpts) {
 		var me = this;
-		debugger;
 //		var cmbFiling = cmb.getValue();
 		var cmbFilingStatus = me.lookupReference('cmbFilingStatus');
 		var birthDate = me.lookupReference('dtEmployeeBirthDate').getValue();
