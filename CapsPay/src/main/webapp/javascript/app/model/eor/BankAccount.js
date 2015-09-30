@@ -18,7 +18,7 @@ Ext.define('CapsPay.model.eor.BankAccount', {
 				type : 'int'
 			},
 			{
-				name : 'bankNumber',
+				name : 'bankAccountNumber',
 				type : 'string'
 			},
 			{
@@ -102,17 +102,17 @@ Ext.define('CapsPay.model.eor.BankAccount', {
 				type : 'string'
 			},
 			{
-				name : 'apPositivePayDir',
+				name : 'apPositivePayDirectory',
 				type : 'string'
 			},
 			{
-				name : 'prPositivePayDir',
+				name : 'prPositivePayDirectory',
 				type : 'string'
 			},
-			{
+			/*{
 				name : 'positivePayPrefix',
 				type : 'int'
-			},
+			},*/
 			{
 				name : 'nextPositivePayBatch',
 				type : 'int'
@@ -130,7 +130,7 @@ Ext.define('CapsPay.model.eor.BankAccount', {
 				type : 'int'
 			},
 			{
-				name : 'directDepositDir',
+				name : 'directDepositDirectory',
 				type : 'string'
 			},
 			{
@@ -147,11 +147,11 @@ Ext.define('CapsPay.model.eor.BankAccount', {
 			},
 			{
 				name : 'maxComputerWrittenCheck',
-				type : 'int'
+				type : 'float'
 			},
 			{
 				name : 'maxHandWrittenCheck',
-				type : 'int'
+				type : 'float'
 			},
 			{
 				name : 'deleted',

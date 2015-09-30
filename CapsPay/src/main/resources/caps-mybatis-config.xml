@@ -6,6 +6,7 @@
 <configuration>
 	<mappers>
 		<mapper resource="mybatis/userSqlMap.xml"/>
+		<mapper resource="mybatis/bankAccountSqlMap.xml"/>
 	</mappers>
 	
 </configuration>

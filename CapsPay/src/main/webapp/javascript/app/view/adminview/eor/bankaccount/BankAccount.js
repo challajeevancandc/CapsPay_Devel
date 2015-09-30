@@ -36,7 +36,7 @@ Ext.define('CapsPay.view.adminview.eor.bankaccount.BankAccount', {
 			text : 'IdBank',
 			minWidth : 100,
 			hidden : true,
-			dataIndex : 'id'
+			dataIndex : 'bankAccountId'
 		}, {
 			text : 'Is Share',
 			minWidth : 100,
@@ -45,7 +45,7 @@ Ext.define('CapsPay.view.adminview.eor.bankaccount.BankAccount', {
 		}, {
 			text : 'Bank No',
 			minWidth : 100,
-			dataIndex : 'bankNumber'
+			dataIndex : 'bankAccountNumber'
 		}, {
 			text : 'Disbursement Type',
 			minWidth : 150,
@@ -59,7 +59,7 @@ Ext.define('CapsPay.view.adminview.eor.bankaccount.BankAccount', {
 			text : 'Description',
 			minWidth : 300,
 			flex : 1,
-			dataIndex : 'AccountDescription'
+			dataIndex : 'accountDescription'
 		}, {
 			text : 'Acct Type',
 			minWidth : 100,
@@ -119,18 +119,20 @@ Ext.define('CapsPay.view.adminview.eor.bankaccount.BankAccount', {
 			text : 'Export Dir Ap',
 			minWidth : 150,
 			hidden : true,
-			dataIndex : 'apPositivePayDir'
+			dataIndex : 'apPositivePayDirectory'
 		}, {
 			text : 'Export Dir Pr',
 			minWidth : 100,
 			hidden : true,
-			dataIndex : 'prPositivePayDir'
-		}, {
+			dataIndex : 'prPositivePayDirectory'
+		},
+		/*{
 			text : 'File Name',
 			minWidth : 100,
 			hidden : true,
 			dataIndex : 'positivePayPrefix'
-		}, {
+		}, */
+		{
 			text : 'Next Batch',
 			minWidth : 100,
 			hidden : true,
@@ -154,7 +156,7 @@ Ext.define('CapsPay.view.adminview.eor.bankaccount.BankAccount', {
 			text : 'Ach Dir',
 			minWidth : 100,
 			hidden : true,
-			dataIndex : 'directDepositDir'
+			dataIndex : 'directDepositDirectory'
 		}, {
 			text : 'Next Trs No',
 			minWidth : 100,
@@ -199,7 +201,7 @@ Ext.define('CapsPay.view.adminview.eor.bankaccount.BankAccount', {
 			text : 'IdEor',
 			minWidth : 100,
 			hidden : true,
-			dataIndex : 'idEor'
+			dataIndex : 'eorId'
 		}, {
 			text : 'Zip',
 			minWidth : 100,
