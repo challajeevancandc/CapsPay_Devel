@@ -22,8 +22,7 @@ import com.capspay.model.setup.CostGroup;
  */
 @Repository
 public class CostGroupDaoImpl implements CostGroupDao {
-	private static final Logger logger = LoggerFactory
-			.getLogger(CostGroupDaoImpl.class);
+	private static final Logger logger = LoggerFactory.getLogger(CostGroupDaoImpl.class);
 
 	@PersistenceContext
 	private EntityManager entityManager;

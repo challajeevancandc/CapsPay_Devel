@@ -11,6 +11,8 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.capspay.model.client.ClientFees;
+
 
 
 /**
@@ -31,7 +33,7 @@ public class ClientFeesController {
 
 	@RequestMapping(value = "/clientFeesController/getClientFeesList", method = RequestMethod.GET)
 	public @ResponseBody
-	List<Object> getClientFeesList(@RequestParam Long clientId) {
+	List<ClientFees> getClientFeesList(@RequestParam Long clientId) {
 		try {
 			logger.info("ClientFeesController -> getClientFeesList");
 
@@ -47,7 +49,7 @@ public class ClientFeesController {
 	 */
 	@RequestMapping(value = "/clientFeesController/saveOrUpdateClientFees", method = RequestMethod.POST, headers = "Accept=application/json")
 	public @ResponseBody
-	Object saveOrUpdateClientFees(@RequestBody Object object) {
+	ClientFees saveOrUpdateClientFees(@RequestBody ClientFees clientFees) {
 		try {
 			logger.info("ClientFeesController -> saveOrUpdateClientFees");
 		} catch (Exception e) {

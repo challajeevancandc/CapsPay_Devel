@@ -68,7 +68,7 @@ Ext.define('CapsPay.model.system.OtherPayDefinition', {
 				name : 'contractScaleRate',
 				type : 'float'
 			}, {
-				name : 'contractAffectsOtRate',
+				name : 'isAffectsOtRate',
 				type : 'int'
 			} ]
 });
