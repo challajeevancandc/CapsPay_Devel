@@ -75,9 +75,10 @@ Ext.define('CapsPay.view.adminview.client.clientfringemapping.ClientFringeMappin
 					},
 					
 					valuesContainMaskChars : function() {
-						var regExp = "/^\d{5}$/";
+//						var regExp = "/^\d{5}$/";
+						var regExp1 = " /[a-z0-9_\$\-#\+]/i";
 						var textTk1Val = this.lookupReference('txtTk1Val').getValue().toString();
-						if ((textTk1Val.trim().length > 0) && (regExp.test(textTk1Val.trim())) ) {
+						if ((textTk1Val.trim().length > 0) && (regExp1.test(textTk1Val.trim())) ) {
 							textTk1Val.focus();
 							return true;
 						}

@@ -21,8 +21,7 @@ import com.capspay.model.eor.GLAccount;
  */
 @Repository
 public class GLAccountDaoImpl implements GLAccountDao {
-	private static final Logger logger = LoggerFactory
-			.getLogger(GLAccountDaoImpl.class);
+	private static final Logger logger = LoggerFactory.getLogger(GLAccountDaoImpl.class);
 
 	@PersistenceContext
 	private EntityManager entityManager;

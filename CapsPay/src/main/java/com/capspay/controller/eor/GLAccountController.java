@@ -27,8 +27,7 @@ import com.capspay.utils.ResponseList;
 
 @RestController
 public class GLAccountController {
-	private static final Logger logger = LoggerFactory
-			.getLogger(GLAccountController.class);
+	private static final Logger logger = LoggerFactory.getLogger(GLAccountController.class);
 
 	@Autowired
 	private GLAccountService glAccountService;
@@ -73,9 +72,7 @@ public class GLAccountController {
 	GLAccountDto saveOrUpdateGLAccount(@RequestBody GLAccountDto glAccountDto) {
 		try {
 			logger.info("GLAccountController -> saveOrUpdateGLAccount");
-			glAccountDto = this.glAccountService
-					.saveOrUpdateGLAccount(glAccountDto);
-			glAccountDto.setSuccess(true);
+			glAccountDto = this.glAccountService.saveOrUpdateGLAccount(glAccountDto);
 			return glAccountDto;
 		} catch (Exception e) {
 			e.printStackTrace();
@@ -94,8 +91,7 @@ public class GLAccountController {
 	public @ResponseBody
 	List<GLAccountComboDto> getGLAccountComboList(String filterParam) {
 		logger.info("GLAccountController -> getGLAccountComboList");
-		List<GLAccountComboDto> glAccountComboDtoList = this.glAccountService
-				.getGLAccountComboList(filterParam);
+		List<GLAccountComboDto> glAccountComboDtoList = this.glAccountService.getGLAccountComboList(filterParam);
 		return glAccountComboDtoList;
 	}
 

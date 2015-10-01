@@ -27,8 +27,7 @@ import com.capspay.service.eor.GLAccountService;
 @Service(value = "glAccountService")
 @Transactional
 public class GLAccountServiceImpl implements GLAccountService {
-	private static final Logger logger = LoggerFactory
-			.getLogger(GLAccountServiceImpl.class);
+	private static final Logger logger = LoggerFactory.getLogger(GLAccountServiceImpl.class);
 
 	@Autowired
 	GLAccountDao glAccountDao;

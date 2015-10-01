@@ -60,10 +60,10 @@ public class WcGroupDetail implements Serializable {
 	@Column(name = "is_exclude_corp")
 	private Integer isExcludeCorporations;
 	
-	@Column(name = "rate")
+	@Column(name = "rate", precision = 9, scale = 2)
 	private BigDecimal rate;
 	
-	@Column(name = "limit")
+	@Column(name = "limit", precision = 9, scale = 2)
 	private BigDecimal limit;
 	
 	@Column(name = "Deleted")
