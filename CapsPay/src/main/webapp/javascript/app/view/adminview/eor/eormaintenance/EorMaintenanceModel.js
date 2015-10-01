@@ -14,7 +14,7 @@ Ext.define('CapsPay.view.adminview.eor.eormaintenance.EorMaintenanceModel', {
 			autoLoad : true,
 			proxy : {
 				type : 'ajax',
-				url : CapsPay.util.Helper.getServicePath() + 'Employees.json',
+				url :'eorController/getEorList',
 				reader : {
 					type : 'json',
 					rootProperty : 'employees'
@@ -30,7 +30,7 @@ Ext.define('CapsPay.view.adminview.eor.eormaintenance.EorMaintenanceModel', {
 			autoLoad : false,
 			proxy : {
 				type : 'ajax',
-				url : CapsPay.util.Helper.getServicePath() + 'Employees.json',
+				url : CapsPay.util.Helper.getServicePath() + '',
 				reader : {
 					type : 'json',
 					rootProperty : 'employees'

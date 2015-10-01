@@ -66,12 +66,12 @@ Ext.define('CapsPay.view.adminview.eor.eormaintenance.EorMaintenanceForm', {
 			}, {
 				fieldLabel : 'MasterTax Code',
 				xtype : 'customtextfield',
-				name : 'MasterTaxCode',
+				name : 'mastertaxCode',
 				margin : '0 0 0 10',
 				maxWidth : 250,
 				labelWidth : 110,
 				maxLength : 8,
-				name : 'masterTaxCode',
+				name : 'mastertaxCode',
 				flex : 1
 			} ]
 		}, {
@@ -139,7 +139,7 @@ Ext.define('CapsPay.view.adminview.eor.eormaintenance.EorMaintenanceForm', {
 			allowBlank : false,
 			forceSelection : true,
 			reference : 'cmbCountry',
-			name : 'iso'
+			name : 'country'
 		}, {
 			xtype : 'customnumberfield',
 			decimalPrecision : 2,
@@ -156,7 +156,6 @@ Ext.define('CapsPay.view.adminview.eor.eormaintenance.EorMaintenanceForm', {
 			name : 'logoPath'
 		}, {
 			fieldLabel : 'Export Dir',
-			allowBlank : false,
 			maxLength : 200,
 			maxWidth : 480,
 			name : 'exportDirectory'
@@ -179,7 +178,7 @@ Ext.define('CapsPay.view.adminview.eor.eormaintenance.EorMaintenanceForm', {
 			fieldLabel : 'Force SUI on Res',
 			inputValue : 1,
 			uncheckedValue : 0,
-			name : 'forceSUIRes'
+			name : 'isForceSuiOnRes'
 		}, {
 			xtype : 'checkboxfield',
 			fieldLabel : 'Is Active',
