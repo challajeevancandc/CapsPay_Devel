@@ -109,11 +109,11 @@ public class UnionController {
 	
 	@RequestMapping(value = "/unionController/getUnionComboListByContractType", method = RequestMethod.GET)
 	public @ResponseBody
-	List<UnionComboDto> getUnionComboListByContractType(final String value) {
+	List<UnionComboDto> getUnionComboListByContractType(final String contractType) {
 		logger.info("UnionController -> getUnionComboList");
 		List<UnionComboDto> unionComboDtoListByContractType = new ArrayList<UnionComboDto>();
 		try {
-			unionComboDtoListByContractType = this.unionService.getUnionComboListByContractType(value);
+			unionComboDtoListByContractType = this.unionService.getUnionComboListByContractType(contractType);
 		} catch (Exception e) {
 			e.printStackTrace();
 		}
