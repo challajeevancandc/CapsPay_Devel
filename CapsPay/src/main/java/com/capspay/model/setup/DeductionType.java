@@ -45,25 +45,25 @@ public class DeductionType implements Serializable {
 	@Column(name = "calc_on")
 	private String calculateOn;
 
-	@Column(name = "calc_rate")
+	@Column(name = "calc_rate", precision = 16, scale = 4)
 	private BigDecimal calculateRate;
 
 	@Column(name = "gl_acct")
 	private String payableAccount;
 
-	@Column(name = "cap_lifetime_amt")
+	@Column(name = "cap_lifetime_amt", precision = 16, scale = 2)
 	private BigDecimal capLifeTimeAmount;
 
-	@Column(name = "cap_ytd_amt")
+	@Column(name = "cap_ytd_amt", precision = 16, scale = 2)
 	private BigDecimal capYtdAmount;
 
-	@Column(name = "cap_work_period_amt")
+	@Column(name = "cap_work_period_amt", precision = 16, scale = 2)
 	private BigDecimal capWorkPeriodAmount;
 
-	@Column(name = "cap_month_amt")
+	@Column(name = "cap_month_amt", precision = 16, scale = 2)
 	private BigDecimal capMonthAmount;
 
-	@Column(name = "cap_check_amt")
+	@Column(name = "cap_check_amt", precision = 16, scale = 2)
 	private BigDecimal capCheckAmount;
 
 	@Column(name = "is_union_deduction")
