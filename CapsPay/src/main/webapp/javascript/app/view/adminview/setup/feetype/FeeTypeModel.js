@@ -102,8 +102,8 @@ Ext.define('CapsPay.view.adminview.setup.feetype.FeeTypeModel', {
 			} ]
 		},
 		onlyForUnionList : {
-			//model : 'CapsPay.model.setup.Union',
-			fields : [{name : 'unionId'},{name : 'unionLocalId'},{name : 'parentUnion'},{name : 'description'}],
+			model : 'CapsPay.model.setup.Union',
+//			fields : [{name : 'unionId'},{name : 'unionLocalId'},{name : 'parentUnion'},{name : 'description'}],
 			autoLoad : true,
 			autoDestroy : true,
 			proxy : {

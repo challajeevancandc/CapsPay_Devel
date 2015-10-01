@@ -12,6 +12,7 @@ import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.capspay.dto.combo.UnionComboDto;
 import com.capspay.dto.setup.UnionDto;
 import com.capspay.service.setup.UnionService;
 
@@ -95,9 +96,9 @@ public class UnionController {
 	
 	@RequestMapping(value = "/unionController/getUnionComboList", method = RequestMethod.GET)
 	public @ResponseBody
-	List<Object[]> getUnionComboList(final String filterParam) {
+	List<UnionComboDto> getUnionComboList(final String filterParam) {
 		logger.info("UnionController -> getUnionComboList");
-		List<Object[]> unionComboDtoList = new ArrayList<Object[]>();
+		List<UnionComboDto> unionComboDtoList = new ArrayList<UnionComboDto>();
 		try {
 			unionComboDtoList = this.unionService.getUnionComboList(filterParam);
 		} catch (Exception e) {

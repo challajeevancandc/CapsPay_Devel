@@ -13,6 +13,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import com.capspay.dao.setup.UnionDao;
+import com.capspay.dto.combo.UnionComboDto;
 import com.capspay.dto.setup.UnionDto;
 import com.capspay.model.setup.Union;
 import com.capspay.service.setup.UnionService;
@@ -78,9 +79,9 @@ public class UnionServiceImpl implements UnionService {
 	 */
 
 	@Override
-	public List<Object[]> getUnionComboList(String filterParam) {
+	public List<UnionComboDto> getUnionComboList(String filterParam) {
 		logger.info("UnionServiceImpl -> getUnionComboList");
-		List<Object[]> unionList = unionDao.getUnionComboList(filterParam);
+		List<UnionComboDto> unionComboList = unionDao.getUnionComboList(filterParam);
 		/*List<UnionComboDto> unionComboDtoList = new ArrayList<UnionComboDto>();
 		for (Union union : unionList) {
 			UnionComboDto unionComboDto = new UnionComboDto();
@@ -91,7 +92,7 @@ public class UnionServiceImpl implements UnionService {
 			unionComboDtoList.add(unionComboDto);
 		}
 		return unionComboDtoList;*/
-		return unionList;
+		return unionComboList;
 	}
 	
 	/*@Override

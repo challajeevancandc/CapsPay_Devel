@@ -13,6 +13,7 @@
 
 		<mapper resource="mybatis/bankAccountSqlMap.xml"/>
 		<mapper resource="mybatis/deductionTypeSqlMap.xml"/>
+		<mapper resource="mybatis/unionLocalComboSqlMap.xml"/>
 	</mappers>
 	
 </configuration>

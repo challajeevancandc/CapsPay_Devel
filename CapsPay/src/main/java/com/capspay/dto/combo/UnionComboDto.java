@@ -29,7 +29,7 @@ public class UnionComboDto implements Serializable {
 	}
 
 	public String getDescription() {
-		return description;
+		return unionId+" -> "+description;
 	}
 
 	public void setDescription(String description) {
