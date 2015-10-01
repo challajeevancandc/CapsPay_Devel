@@ -39,7 +39,7 @@ Ext.define('CapsPay.view.adminview.system.workzones.WorkZoneForm', {
 		allowBlank : false,
 		maxWidth : 300,
 		maxLength : 20,
-		name : 'workZoneDesc'
+		name : 'workZoneDescription'
 	}, {
 		fieldLabel : 'Internal work zone code',
 		allowBlank : false,
