@@ -22,7 +22,7 @@ Ext.define('CapsPay.model.eor.Eor', {
 				type : 'string'
 			},
 			{
-				name : 'masterTaxCode',
+				name : 'mastertaxCode',
 				type : 'string'
 			},
 			{
@@ -86,7 +86,7 @@ Ext.define('CapsPay.model.eor.Eor', {
 				type : 'string'
 			},
 			{
-				name : 'forceSUIRes',
+				name : 'isForceSuiOnRes',
 				type : 'int'
 			},
 			{
@@ -95,11 +95,11 @@ Ext.define('CapsPay.model.eor.Eor', {
 			},
 			{
 				name : 'deleted',
-				type : 'string'
+				type : 'int'
 			},
 			{
 				name : 'updateCount',
-				type : 'string'
+				type : 'int'
 			},
 			{
 				name : 'updateDatetime',
@@ -111,6 +111,6 @@ Ext.define('CapsPay.model.eor.Eor', {
 				}
 			}, {
 				name : 'updateUser',
-				type : 'string'
+				type : 'int'
 			} ]
 });

@@ -1,6 +1,8 @@
 package com.capspay.dto.eor;
 
 import java.io.Serializable;
+import java.math.BigDecimal;
+import java.util.Date;
 
 public class EorDto implements Serializable {
 
@@ -9,9 +11,27 @@ public class EorDto implements Serializable {
 	private Long eorId;
 	private String corpCode;
 	private String corpName;
+	private String mastertaxCode;
+	private String dbaName;
+	private String fedId;
+	private String suiId;
 	private String accountmateDb;
+	private String address1;
+	private String address2;
+	private String city;
+	private String state;
+	private String zip;
+	private String country;
+	private Long lastInvoiceNum;
+	private BigDecimal maximumPaymentAmount;
+	private String logoPath;
+	private String exportDirectory;
+	private String employerNumber;
+	private Integer isForceSuiOnRes;
+	private Integer isActive;
 	private Integer deleted;
 	private Integer updateCount;
+	private Date updateDatetime = new Date();
 	private Long updateUser;
 
 	public Long getEorId() {
@@ -46,6 +66,142 @@ public class EorDto implements Serializable {
 		this.accountmateDb = accountmateDb;
 	}
 
+	public String getMastertaxCode() {
+		return mastertaxCode;
+	}
+
+	public void setMastertaxCode(String mastertaxCode) {
+		this.mastertaxCode = mastertaxCode;
+	}
+
+	public String getDbaName() {
+		return dbaName;
+	}
+
+	public void setDbaName(String dbaName) {
+		this.dbaName = dbaName;
+	}
+
+	public String getFedId() {
+		return fedId;
+	}
+
+	public void setFedId(String fedId) {
+		this.fedId = fedId;
+	}
+
+	public String getSuiId() {
+		return suiId;
+	}
+
+	public void setSuiId(String suiId) {
+		this.suiId = suiId;
+	}
+
+	public String getAddress1() {
+		return address1;
+	}
+
+	public void setAddress1(String address1) {
+		this.address1 = address1;
+	}
+
+	public String getAddress2() {
+		return address2;
+	}
+
+	public void setAddress2(String address2) {
+		this.address2 = address2;
+	}
+
+	public String getCity() {
+		return city;
+	}
+
+	public void setCity(String city) {
+		this.city = city;
+	}
+
+	public String getState() {
+		return state;
+	}
+
+	public void setState(String state) {
+		this.state = state;
+	}
+
+	public String getZip() {
+		return zip;
+	}
+
+	public void setZip(String zip) {
+		this.zip = zip;
+	}
+
+	public String getCountry() {
+		return country;
+	}
+
+	public void setCountry(String country) {
+		this.country = country;
+	}
+
+	public Long getLastInvoiceNum() {
+		return lastInvoiceNum;
+	}
+
+	public void setLastInvoiceNum(Long lastInvoiceNum) {
+		this.lastInvoiceNum = lastInvoiceNum;
+	}
+
+	public BigDecimal getMaximumPaymentAmount() {
+		return maximumPaymentAmount;
+	}
+
+	public void setMaximumPaymentAmount(BigDecimal maximumPaymentAmount) {
+		this.maximumPaymentAmount = maximumPaymentAmount;
+	}
+
+	public String getLogoPath() {
+		return logoPath;
+	}
+
+	public void setLogoPath(String logoPath) {
+		this.logoPath = logoPath;
+	}
+
+	public String getExportDirectory() {
+		return exportDirectory;
+	}
+
+	public void setExportDirectory(String exportDirectory) {
+		this.exportDirectory = exportDirectory;
+	}
+
+	public String getEmployerNumber() {
+		return employerNumber;
+	}
+
+	public void setEmployerNumber(String employerNumber) {
+		this.employerNumber = employerNumber;
+	}
+
+	public Integer getIsForceSuiOnRes() {
+		return isForceSuiOnRes;
+	}
+
+	public void setIsForceSuiOnRes(Integer isForceSuiOnRes) {
+		this.isForceSuiOnRes = isForceSuiOnRes;
+	}
+
+	public Integer getIsActive() {
+		return isActive;
+	}
+
+	public void setIsActive(Integer isActive) {
+		this.isActive = isActive;
+	}
+
 	public Integer getDeleted() {
 		return deleted;
 	}
@@ -60,6 +216,14 @@ public class EorDto implements Serializable {
 
 	public void setUpdateCount(Integer updateCount) {
 		this.updateCount = updateCount;
+	}
+
+	public Date getUpdateDatetime() {
+		return updateDatetime;
+	}
+
+	public void setUpdateDatetime(Date updateDatetime) {
+		this.updateDatetime = updateDatetime;
 	}
 
 	public Long getUpdateUser() {

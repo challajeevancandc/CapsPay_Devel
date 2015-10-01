@@ -123,12 +123,12 @@ Ext.define('CapsPay.view.adminview.eor.eormaintenance.EorMaintenance',
 									text : 'MasterTax Code',
 									minWidth : 150,
 									hidden : true,
-									dataIndex : 'masterTaxCode'
+									dataIndex : 'mastertaxCode'
 								}, {
 									text : 'Force SUI Res',
 									minWidth : 150,
 									hidden : true,
-									dataIndex : 'forceSUIRes'
+									dataIndex : 'isForceSuiOnRes'
 								}, {
 									text : 'Update User',
 									minWidth : 100,
@@ -152,8 +152,7 @@ Ext.define('CapsPay.view.adminview.eor.eormaintenance.EorMaintenance',
 							},
 							{
 								xtype : 'eor-maintenanceform',
-								url : CapsPay.util.Helper.getServicePath()
-										+ 'Employees.json',
+								url : 'eorController/saveOrUpdateEor',
 								region : 'south',
 								flex : 7.5,
 								maxHeight : 610,
