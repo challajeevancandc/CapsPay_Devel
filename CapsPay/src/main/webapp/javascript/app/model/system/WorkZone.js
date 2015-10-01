@@ -26,12 +26,12 @@ Ext.define('CapsPay.model.system.WorkZone', {
 				type : 'string'
 			},
 			{
-				name : 'workZoneDesc',
+				name : 'workZoneDescription',
 				type : 'string'
 			},
 			{
 				name : 'workZoneOrder',
-				type : 'string'
+				type : 'int'
 			},
 			{
 				name : 'deleted',

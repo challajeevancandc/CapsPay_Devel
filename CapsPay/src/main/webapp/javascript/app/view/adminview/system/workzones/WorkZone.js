@@ -57,24 +57,27 @@ Ext.define('CapsPay.view.adminview.system.workzones.WorkZone', {
 				//allowBlank : false,
 				name : 'contractType',
 				listeners : {
-					select : 'onContractTypeSelect'
+					select : 'onContractTypeUnionSelect'
 				}
-
 			}, {
-				xtype : 'combobox',
+				xtype : 'combo',
+				selectOnFocus : true,
 				padding : '0 0 0 30px',
 				fieldLabel : 'Union',
-				valueField : 'value',
-				displayField : 'value',
+				valueField : 'unionLocalId',
+				displayField : 'unionId',
 				queryMode : 'local',
-				/*bind : {
-					store : '{unionListBasedOnContractType}'
-				},*/
+				bind : {
+					store : '{unionComboListByContractType}'
+				},
 				cls : 'tbLblCls',
 				name : 'unionLocalId',
 				reference : 'unionLocalCombo',
 				labelWidth : 50,
-				anchor : '25%'
+				anchor : '25%',
+				listeners : {
+					select : 'onContractTypeUnionSelect'
+				}
 			} ]
 		} ],
 		columns : [ {
@@ -101,7 +104,7 @@ Ext.define('CapsPay.view.adminview.system.workzones.WorkZone', {
 			hidden : true
 		}, {
 			text : 'Zone',
-			dataIndex : 'workZoneDesc',
+			dataIndex : 'workZoneDescription',
 			width : 300
 		}, {
 			text : 'Zone Cd',
