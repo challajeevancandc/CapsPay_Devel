@@ -22,21 +22,21 @@ Ext.define('CapsPay.view.adminview.setup.contractunions.ContractUnionModel', {
 			}
 		},
 		unionLocalComboList : {
-			//model : 'CapsPay.model.setup.Union',
-			fields : [ {
-							name : 'unionId'
-						}, {
-							name : 'unionLocalId'
-						}, {
-							name : 'parentUnion'
-						}, {
-							name : 'description',
-							persist : false,
-							convert : function(value, record) {
-								var data = record.getData();
-							return data.unionId + ' -> ' + data.description;
-						}
-					} ],
+			model : 'CapsPay.model.setup.Union',
+//			fields : [ {
+//							name : 'unionId'
+//						}, {
+//							name : 'unionLocalId'
+//						}, {
+//							name : 'parentUnion'
+//						}, {
+//							name : 'description',
+//							persist : false,
+//							convert : function(value, record) {
+//								var data = record.getData();
+//							return data.unionId + ' -> ' + data.description;
+//						}
+//					} ],
 			autoLoad : true,
 			proxy : {
 				type : 'ajax',

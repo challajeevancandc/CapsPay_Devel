@@ -7,11 +7,14 @@ import javax.persistence.EntityManager;
 import javax.persistence.PersistenceContext;
 import javax.persistence.Query;
 
+import org.mybatis.spring.SqlSessionTemplate;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Repository;
 
 import com.capspay.dao.setup.UnionDao;
+import com.capspay.dto.combo.UnionComboDto;
 import com.capspay.model.setup.Union;
 
 /**
@@ -28,6 +31,9 @@ public class UnionDaoImpl implements UnionDao {
 	@PersistenceContext
 	private EntityManager entityManager;
 
+	@Autowired
+	private SqlSessionTemplate sessionTemplate;
+	
 	@Override
 	@SuppressWarnings("unchecked")
 	public List<Union> getUnionList() {
@@ -99,12 +105,12 @@ public class UnionDaoImpl implements UnionDao {
 	 */
 
 	@Override
-	@SuppressWarnings("unchecked")
-	public List<Object[]> getUnionComboList(String filterParam) {
+	public List<UnionComboDto> getUnionComboList(String filterParam) {
 		logger.info("UnionDaoImpl -> getUnionComboList");
-		List<Object[]> unionComboList = new ArrayList<Object[]>();
+		List<UnionComboDto> unionComboList = new ArrayList<UnionComboDto>();
 		try {
-			unionComboList = entityManager.createNamedQuery(Union.GET_UNION_COMBO_LIST).getResultList();
+			unionComboList = sessionTemplate.selectList("unionLocalComboSqlMap.getUnionLocalComboList");
+			//unionComboList = entityManager.createNamedQuery(Union.GET_UNION_COMBO_LIST).getResultList();
 		} catch (Exception e) {
 			e.printStackTrace();
 		}
@@ -114,4 +120,8 @@ public class UnionDaoImpl implements UnionDao {
 	public void setEntityManager(EntityManager entityManager) {
 		this.entityManager = entityManager;
 	}
+	
+	public void setSessionTemplate(SqlSessionTemplate sessionTemplate) {
+		this.sessionTemplate = sessionTemplate;
+	}	
 }

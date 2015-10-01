@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+ 
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="unionLocalComboSqlMap">
+    
+    <select id="getUnionLocalComboList" resultType="com.capspay.dto.combo.UnionComboDto">
+    	SELECT
+           t1.IDUNIONLOCAL as unionLocalId
+          ,t1.UNION_ID as unionId
+          ,t1.PARENT_UNION as parentUnion
+          ,t1.DESCRIPTION as description
+      FROM 
+          ax_union_local t1
+      WHERE
+          Deleted = 0
+      ORDER BY
+          t1.UNION_ID;
+    </select>
+</mapper>
+

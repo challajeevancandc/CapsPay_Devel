@@ -2,6 +2,7 @@ package com.capspay.service.setup;
 
 import java.util.List;
 
+import com.capspay.dto.combo.UnionComboDto;
 import com.capspay.dto.setup.UnionDto;
 
 public interface UnionService {
@@ -10,6 +11,5 @@ public interface UnionService {
 
 	UnionDto saveOrUpdateUnion(UnionDto unionDto);
 
-	//List<UnionComboDto> getUnionComboList(String filterParam);
-	List<Object[]> getUnionComboList(String filterParam);
+	List<UnionComboDto> getUnionComboList(String filterParam);
 }
