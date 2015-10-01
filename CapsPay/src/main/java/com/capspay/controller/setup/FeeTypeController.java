@@ -4,11 +4,17 @@ import java.util.List;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestMethod;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.bind.annotation.RestController;
+
+import com.capspay.dto.setup.FeeTypeDto;
+import com.capspay.service.setup.FeeTypeService;
+import com.capspay.utils.ResponseList;
 
 
 
@@ -22,6 +28,9 @@ import org.springframework.web.bind.annotation.RestController;
 public class FeeTypeController {
 	private static final Logger logger = LoggerFactory.getLogger(FeeTypeController.class);
 	
+	@Autowired
+	private FeeTypeService feeTypeService;
+	
 	/**
 	 * get all Fee Type list of Setup section(admin)
 	 * 
@@ -30,14 +39,23 @@ public class FeeTypeController {
 
 	@RequestMapping(value = "/feeTypeController/getFeeTypeList", method = RequestMethod.GET)
 	public @ResponseBody
-	List<Object> getFeeTypeList() {
+	ResponseList<List<FeeTypeDto>> getFeeTypeList(
+			@RequestParam Integer page, @RequestParam Integer startIndex,
+			@RequestParam Integer pageSize, @RequestParam String sortColumn,
+			@RequestParam String sortDirection, String filter) {
 		try {
 			logger.info("FeeTypeController -> getFeeTypeList");
+			List<FeeTypeDto> feeTypeDtos = feeTypeService.getFeeTypeList(page, startIndex, pageSize, sortColumn, sortDirection, filter);
+			Long totalRecords = feeTypeService.getTotalFeeType(filter);
+
+			ResponseList<List<FeeTypeDto>> response = new ResponseList<List<FeeTypeDto>>(feeTypeDtos, totalRecords, true);
+
+			return response;
 
 		} catch (Exception e) {
-			e.printStackTrace();
+			return new ResponseList<List<FeeTypeDto>>(null, 0L, false);
 		}
-		return null;
+
 	}
 	
 	/**
@@ -46,12 +64,19 @@ public class FeeTypeController {
 	 */
 	@RequestMapping(value = "/feeTypeController/saveOrUpdateFeeType", method = RequestMethod.POST, headers = "Accept=application/json")
 	public @ResponseBody
-	Object saveOrUpdateFeeType(@RequestBody Object object) {
+	FeeTypeDto saveOrUpdateFeeType(@RequestBody FeeTypeDto feeTypeDto) {
 		try {
 			logger.info("FeeTypeController -> saveOrUpdateFeeType");
+			feeTypeDto = this.feeTypeService.saveOrUpdateFeeType(feeTypeDto);
+			return feeTypeDto;
 		} catch (Exception e) {
 			e.printStackTrace();
+			return feeTypeDto;
 		}
-		return null;
 	}
+
+	public void setFeeTypeService(FeeTypeService feeTypeService) {
+		this.feeTypeService = feeTypeService;
+	}
+	
 }

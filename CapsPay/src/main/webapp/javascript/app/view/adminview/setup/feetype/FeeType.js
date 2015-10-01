@@ -58,7 +58,7 @@ Ext.define('CapsPay.view.adminview.setup.feetype.FeeType', {
 			text : 'Acct Code',
 			minWidth : 100,
 			align : 'right',
-			dataIndex : 'accountCode'
+			dataIndex : 'accountId'
 		}, {
 			text : 'Rate',
 			minWidth : 100,
@@ -69,6 +69,24 @@ Ext.define('CapsPay.view.adminview.setup.feetype.FeeType', {
 			minWidth : 100,
 			//flex : 1,
 			dataIndex : 'rateType'
+		}, {
+			text : 'Overhead Type Id',
+			minWidth : 150,
+			hidden : true,
+			//flex : 1,
+			dataIndex : 'overheadTypeId'
+		}, {
+			text : 'Overhead Type CC Id',
+			minWidth : 150,
+			hidden : true,
+			//flex : 1,
+			dataIndex : 'costCodeOverheadTypeId'
+		}, {
+			text : 'Overhead Type UF Id',
+			minWidth : 100,
+			hidden : true,
+			//flex : 1,
+			dataIndex : 'uploadFilesOverheadTypeId'
 		}, {
 			text : 'Overhead Type',
 			minWidth : 150,
@@ -95,7 +113,7 @@ Ext.define('CapsPay.view.adminview.setup.feetype.FeeType', {
 			minWidth : 150,
 			hidden : true,
 			//flex : 1,
-			dataIndex : 'isCalculateOnNonTaxGross'
+			dataIndex : 'isCalculateOnNonTaxableGross'
 		}, {
 			text : 'Is Calc Taxable Expenses',
 			minWidth : 150,
@@ -107,20 +125,22 @@ Ext.define('CapsPay.view.adminview.setup.feetype.FeeType', {
 			minWidth : 150,
 			hidden : true,
 			//flex : 1,
-			dataIndex : 'isCalculateOnNonTaxExpenses'
+			dataIndex : 'isCalculateOnNonTaxableExpenses'
 		}, {
 			text : 'Is Calc Taxes',
 			minWidth : 100,
 			hidden : true,
 			//flex : 1,
 			dataIndex : 'isCalculateOnTaxes'
-		}, {
+		}, 
+		{
 			text : 'Is Calc Union',
 			minWidth : 100,
 			hidden : true,
 			//flex : 1,
-			dataIndex : 'isCalculateOnUnion'
-		}, {
+			dataIndex : 'isCalculateOnFringes'
+		},
+		{
 			text : 'Is Calc Wc',
 			minWidth : 100,
 			hidden : true,
@@ -132,19 +152,21 @@ Ext.define('CapsPay.view.adminview.setup.feetype.FeeType', {
 			hidden : true,
 			//flex : 1,
 			dataIndex : 'isBasedOnWorkersCompensationType'
-		}, {
+		}, 
+		{
 			text : 'Is Local',
 			minWidth : 100,
 			hidden : true,
 			//flex : 1,
-			dataIndex : 'isLocal'
+			dataIndex : 'isCalculateOnInvoiceTotal'
 		}, {
 			text : 'Is State',
 			minWidth : 100,
 			hidden : true,
 			//flex : 1,
-			dataIndex : 'isState'
-		}, {
+			dataIndex : 'isBasedOnLocation'
+		}, 
+		{
 			text : 'Not Before Client Payroll Weeks',
 			minWidth : 200,
 			hidden : true,
@@ -216,13 +238,15 @@ Ext.define('CapsPay.view.adminview.setup.feetype.FeeType', {
 			hidden : true,
 			// flex : 1,
 			dataIndex : 'employeeType'
-		}, {
+		}, 
+		/*{
 			text : 'Is Calc Flat Percent',
 			minWidth : 150,
 			hidden : true,
 			// flex : 1,
 			dataIndex : 'isCalcFlatPercent'
-		}, {
+		},*/
+		{
 			text : 'Union Local Id',
 			minWidth : 100,
 			hidden : true,

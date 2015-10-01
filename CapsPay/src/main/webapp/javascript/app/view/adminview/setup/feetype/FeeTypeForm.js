@@ -64,14 +64,14 @@ Ext.define('CapsPay.view.adminview.setup.feetype.FeeTypeForm', {
 				xtype : 'combo',
 				selectOnFocus : true,
 				fieldLabel : 'Contract',
-				maxWidth : 300,
+				maxWidth : 500,
 				bind : {
 					store : '{contractList}'
 				},
 				listConfig : {
 					minWidth : 350
 				},
-				valueField : 'id',
+				valueField : 'contractId',
 				displayField : 'contractName',
 				queryMode : 'local',
 				forceSelection : true,
@@ -80,7 +80,7 @@ Ext.define('CapsPay.view.adminview.setup.feetype.FeeTypeForm', {
 				xtype : 'combo',
 				selectOnFocus : true,
 				fieldLabel : 'Acct Code',
-				maxWidth : 300,
+				maxWidth : 500,
 				bind : {
 					store : '{revenueGlAccountList}'
 				},
@@ -91,7 +91,7 @@ Ext.define('CapsPay.view.adminview.setup.feetype.FeeTypeForm', {
 				displayField : 'glAccountName',
 				queryMode : 'local',
 				forceSelection : true,
-				name : 'accounttCode'
+				name : 'accountId'
 			}, {
 				xtype : 'customnumberfield',
 				fieldLabel : 'Rate',
@@ -109,11 +109,11 @@ Ext.define('CapsPay.view.adminview.setup.feetype.FeeTypeForm', {
 				bind : {
 					store : '{onlyForUnionList}'
 				},
-				valueField : 'unionId',
+				valueField : 'unionLocalId',
 				displayField : 'unionId',
 				queryMode : 'local',
 				forceSelection : true,
-				name : 'onlyForUnion'
+				name : 'unionLocalId'
 			}, {
 				xtype : 'combo',
 				selectOnFocus : true,
@@ -136,12 +136,12 @@ Ext.define('CapsPay.view.adminview.setup.feetype.FeeTypeForm', {
 				bind : {
 					store : '{overheadTypeList}'
 				},
-				valueField : 'overheadType',
+				valueField : 'overheadTypeId',
 				displayField : 'overheadTypeDesc',
 				queryMode : 'local',
 				allowBlank : false,
 				forceSelection : true,
-				name : 'overheadType'
+				name : 'overheadTypeId'
 			}, {
 				xtype : 'combo',
 				selectOnFocus : true,
@@ -150,7 +150,7 @@ Ext.define('CapsPay.view.adminview.setup.feetype.FeeTypeForm', {
 				bind : {
 					store : '{overheadTypeList}'
 				},
-				valueField : 'overheadType',
+				valueField : 'overheadTypeId',
 				displayField : 'overheadTypeDesc',
 				queryMode : 'local',
 				allowBlank : false,
@@ -164,7 +164,7 @@ Ext.define('CapsPay.view.adminview.setup.feetype.FeeTypeForm', {
 				bind : {
 					store : '{overheadTypeList}'
 				},
-				valueField : 'overheadType',
+				valueField : 'overheadTypeId',
 				displayField : 'overheadTypeDesc',
 				queryMode : 'local',
 				allowBlank : false,
@@ -231,7 +231,7 @@ Ext.define('CapsPay.view.adminview.setup.feetype.FeeTypeForm', {
 				}, {
 					xtype : 'checkbox',
 					fieldLabel : 'Calc on non-tax gross',
-					name : 'isCalculateOnNonTaxGross'
+					name : 'isCalculateOnNonTaxableGross'
 				} ]
 			}, {
 				xtype : 'container',
@@ -252,7 +252,7 @@ Ext.define('CapsPay.view.adminview.setup.feetype.FeeTypeForm', {
 				}, {
 					xtype : 'checkbox',
 					fieldLabel : 'Calc on non-tax Expenses',
-					name : 'isCalculateOnNonTaxExpenses'
+					name : 'isCalculateOnNonTaxableExpenses'
 				} ]
 			}, {
 				xtype : 'container',
@@ -476,19 +476,16 @@ Ext.define('CapsPay.view.adminview.setup.feetype.FeeTypeForm', {
 				fieldLabel : 'Total Person YTD Amt',
 				labelWidth : 160,
 				items : [ {
-					xtype : 'customnumberfield',
+					xtype : 'displayfield',
 					style : 'visibility:hidden;',
-					decimalPrecision : 2,
-					maxLength : 16,
-					maxValue : 9999999,
-					name : ''
+					
 				}, {
 					xtype : 'customnumberfield',
 					margin : '0 0 0 10',
 					decimalPrecision : 2,
 					maxLength : 16,
 					maxValue : 9999999,
-					name : ''
+					name : 'capPersonYTDAmount'
 				} ]
 			}, {
 				xtype : 'fieldcontainer',
@@ -544,32 +541,32 @@ Ext.define('CapsPay.view.adminview.setup.feetype.FeeTypeForm', {
 			xtype : 'combo',
 			selectOnFocus : true,
 			reference : 'cmbWCompType1',
-			name : 'wcompType1'
+			name : ''
 		}, {
 			xtype : 'combo',
 			selectOnFocus : true,
 			margin : '0 0 0 10',
-			name : 'wcompType2'
+			name : ''
 		}, {
 			xtype : 'combo',
 			selectOnFocus : true,
 			margin : '0 0 0 10',
-			name : 'wcompType3'
+			name : ''
 		}, {
 			xtype : 'combo',
 			selectOnFocus : true,
 			margin : '0 0 0 10',
-			name : 'wcompType4'
+			name : ''
 		}, {
 			xtype : 'combo',
 			selectOnFocus : true,
 			margin : '0 0 0 10',
-			name : 'wcompType5'
+			name : ''
 		}, {
 			xtype : 'combo',
 			selectOnFocus : true,
 			margin : '0 0 0 10',
-			name : 'wcompType6'
+			name : ''
 		}]
 	},
 	{
@@ -581,7 +578,7 @@ Ext.define('CapsPay.view.adminview.setup.feetype.FeeTypeForm', {
 		bind : {
 			hidden : '{!cbBasedOnWcomp.checked}'
 		},
-		name : 'exclude'
+		name : 'isExcludeWorkersCompensationType'
 	},
 	{
 		xtype : 'displayfield',
