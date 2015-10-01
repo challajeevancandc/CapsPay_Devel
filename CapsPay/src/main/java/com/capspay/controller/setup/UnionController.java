@@ -106,6 +106,19 @@ public class UnionController {
 		}
 		return unionComboDtoList;
 	}
+	
+	@RequestMapping(value = "/unionController/getUnionComboListByContractType", method = RequestMethod.GET)
+	public @ResponseBody
+	List<UnionComboDto> getUnionComboListByContractType(final String value) {
+		logger.info("UnionController -> getUnionComboList");
+		List<UnionComboDto> unionComboDtoListByContractType = new ArrayList<UnionComboDto>();
+		try {
+			unionComboDtoListByContractType = this.unionService.getUnionComboListByContractType(value);
+		} catch (Exception e) {
+			e.printStackTrace();
+		}
+		return unionComboDtoListByContractType;
+	}
 
 	public void setUnionService(UnionService unionService) {
 		this.unionService = unionService;

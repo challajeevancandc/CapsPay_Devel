@@ -95,6 +95,19 @@ public class UnionServiceImpl implements UnionService {
 		return unionComboList;
 	}
 	
+	/**
+	 * to get the all Union combo list by Contact Type
+	 * 
+	 * @author svangara
+	 */
+
+	@Override
+	public List<UnionComboDto> getUnionComboListByContractType(String contractType) {
+		logger.info("UnionServiceImpl -> getUnionComboListByContractType");
+		List<UnionComboDto> unionComboListByContractType = unionDao.getUnionComboListByContractType(contractType);
+		return unionComboListByContractType;
+	}
+	
 	/*@Override
 	public List<UnionComboDto> getUnionComboList(String filterParam) {
 		List<Union> unionList = unionDao.getUnionComboList(filterParam);

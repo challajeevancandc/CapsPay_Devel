@@ -99,7 +99,7 @@ public class UnionDaoImpl implements UnionDao {
 	}
 
 	/**
-	 * to get the all Union combo list
+	 * to get the all Union combo list 
 	 * 
 	 * @author pdevi
 	 */
@@ -115,6 +115,25 @@ public class UnionDaoImpl implements UnionDao {
 			e.printStackTrace();
 		}
 		return unionComboList;
+	}
+	
+	/**
+	 * to get the all Union combo list by Contract Type 
+	 * 
+	 * @author pdevi
+	 */
+
+	@Override
+	public List<UnionComboDto> getUnionComboListByContractType(String contractType) {
+		logger.info("UnionDaoImpl -> getUnionComboListByContractType");
+		List<UnionComboDto> unionComboListByContractType = new ArrayList<UnionComboDto>();
+		try {
+			unionComboListByContractType = sessionTemplate.selectList("unionLocalComboSqlMap.getUnionLocalComboListByContractType", contractType);
+			//unionComboList = entityManager.createNamedQuery(Union.GET_UNION_COMBO_LIST).getResultList();
+		} catch (Exception e) {
+			e.printStackTrace();
+		}
+		return unionComboListByContractType;
 	}
 
 	public void setEntityManager(EntityManager entityManager) {
