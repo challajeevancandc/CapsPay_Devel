@@ -1,0 +1,116 @@
+package com.capspay.service.setup.impl;
+
+import java.util.ArrayList;
+import java.util.Date;
+import java.util.List;
+
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.beans.BeanUtils;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import com.capspay.dao.setup.FeeTypeDao;
+import com.capspay.dto.setup.FeeTypeDto;
+import com.capspay.model.setup.FeeType;
+import com.capspay.service.setup.FeeTypeService;
+
+/**
+ * This service class performs CRUD operation for the cf_fee_type(setup FeeType)
+ * table
+ * 
+ * @author svangara
+ * 
+ */
+@Service(value = "feeTypeService")
+@Transactional
+public class FeeTypeServiceImpl implements FeeTypeService {
+
+	private static final Logger logger = LoggerFactory.getLogger(FeeTypeServiceImpl.class);
+
+	@Autowired
+	FeeTypeDao feeTypeDao;
+
+	/**
+	 * get all FeeType values from database and assign it to list of FeeType
+	 * dtos.
+	 */
+	@Override
+	public List<FeeTypeDto> getFeeTypeList(Integer page,
+			Integer startIndex, Integer pageSize, String sortColumn,
+			String sortDirection, String filter) {
+		
+		List<FeeType> feeTypeList = feeTypeDao.getFeeTypeList(page,
+				startIndex, pageSize, sortColumn, sortDirection, filter);
+		
+		logger.info("FeeTypeServiceImpl -> getFeeTypeList");
+		List<FeeTypeDto> result = new ArrayList<FeeTypeDto>();
+		for (FeeType feeType : feeTypeList) {
+			FeeTypeDto feeTypeDto = new FeeTypeDto();
+			BeanUtils.copyProperties(feeType, feeTypeDto);
+			result.add(feeTypeDto);
+		}
+		return result;
+	}
+
+	/**
+	 * method to get total count of FeeType
+	 */
+	@Override
+	public Long getTotalFeeType(String filter) {
+		logger.info("FeeTypeServiceImpl -> getTotalFeeType");
+		return feeTypeDao.getTotalFeeType(filter);
+	}
+
+	/**
+	 * adding/updating setup FeeType values to database.
+	 */
+
+	@Override
+	public FeeTypeDto saveOrUpdateFeeType(FeeTypeDto feeTypeDto) {
+		
+		FeeType feeType = new FeeType();
+		BeanUtils.copyProperties(feeTypeDto, feeType);
+		if (feeType.getFeeTypeId() == null || feeType.getFeeTypeId() < 1) {
+			feeType.setFeeTypeId(null);
+			feeType.setUpdateCount(0);
+			feeType.setCreateDatetime(new Date());
+		}
+		else{
+			feeType.setUpdateCount(feeTypeDto.getUpdateCount()+1);
+		}
+		feeType.setUpdateDatetime(new Date());
+		feeType = this.feeTypeDao.saveOrUpdateFeeType(feeType);
+		logger.info("LocationServiceImpl -> saveOrUpdateFeeType");
+		BeanUtils.copyProperties(feeType, feeTypeDto);
+		return feeTypeDto;
+		
+	}
+
+	/**
+	 * to get the all FeeType Combo list
+	 * 
+	 * @author svangara
+	 */
+
+//	@Override
+//	public List<FeeTypeComboDto> getFeeTypeComboList(String filterParam) {
+//		List<FeeType> feeTypeComboList = feeTypeDao.getFeeTypeComboList(filterParam);
+//		logger.info("FeeTypeServiceImpl -> getFeeTypeComboList");
+//		List<FeeTypeComboDto> feeTypeComboDtoList = new ArrayList<FeeTypeComboDto>();
+//		for (FeeType feeType : feeTypeComboList) {
+//			FeeTypeComboDto feeTypeComboDto = new FeeTypeComboDto();
+//			// workStatusComboDto.setId((Long) workStatus[0]);
+//			feeTypeComboDto.setFeeTypeId(feeType.getFeeTypeId());
+//			feeTypeComboDto.setDescription(feeType.getDescription());
+//			feeTypeComboDtoList.add(feeTypeComboDto);
+//		}
+//		return feeTypeComboDtoList;
+//	}
+
+	public void setFeeTypeDao(FeeTypeDao feeTypeDao) {
+		this.feeTypeDao = feeTypeDao;
+	}
+	
+}

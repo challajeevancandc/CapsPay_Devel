@@ -12,7 +12,7 @@ Ext.define('CapsPay.view.adminview.setup.feetype.FeeTypeModel', {
 		/* FeeType store declaration */
 		setupFeeTypeList : {
 			model : 'CapsPay.model.setup.FeeType',
-			autoLoad : false,
+			autoLoad : true,
 			autoDestroy : true,
 			remoteSort : true,
 			pageSize : Helper.getDefaultPageSize(),
@@ -69,7 +69,7 @@ Ext.define('CapsPay.view.adminview.setup.feetype.FeeTypeModel', {
 				id : 'All',
 				value : 'All'
 			}, {
-				id : 'NonCorporate',
+				id : 'Non-Corporate',
 				value : 'Non-Corporate'
 			}, {
 				id : 'Corporate',
@@ -85,19 +85,19 @@ Ext.define('CapsPay.view.adminview.setup.feetype.FeeTypeModel', {
 			autoLoad : true,
 			autoDestroy : true,
 			data : [ {
-				id : 'FlatAmount',
+				id : 'Flat Amount',
 				value : 'Flat Amount'
 			}, {
 				id : 'Percent',
 				value : 'Percent'
 			}, {
-				id : 'PerPaidDay',
+				id : 'Per Paid Day',
 				value : 'Per Paid Day'
 			}, {
-				id : 'PerTimecard',
+				id : 'Per Timecard',
 				value : 'Per Timecard'
 			}, {
-				id : 'PerPaycheck',
+				id : 'Per Paycheck',
 				value : 'Per Paycheck'
 			} ]
 		},
