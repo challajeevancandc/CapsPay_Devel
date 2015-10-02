@@ -8,7 +8,7 @@ Ext.define('CapsPay.view.adminview.system.workzones.WorkZoneController', {
     mixins:['CapsPay.util.CommonToolbarFunction'],
     alias: 'controller.system-workzone-viewctrl',
   
-    onContractTypeUnionSelect : function(cmb, rec, eOpts) {
+    onWorkZoneContractTypeUnionSelect : function(cmb, rec, eOpts) {
 		debugger;
 		var contractTypeCmb = this.lookupReference('contractTypeCombo');
 		var unionLocalCmb = this.lookupReference('unionLocalCombo');

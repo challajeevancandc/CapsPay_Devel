@@ -33,7 +33,7 @@ Ext.define('CapsPay.view.adminview.system.workzones.WorkZoneModel', {
 					rootProperty : ''
 				}
 			}
-		},
+		}
 	}
    
 });
