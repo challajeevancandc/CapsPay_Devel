@@ -8,7 +8,7 @@ public class WorkStatusComboDto implements Serializable {
 
 	// private Long id;
 	private String workStatus;
-	private String workStatusDesc;
+	private String workStatusDescription;
 
 	public String getWorkStatus() {
 		return workStatus;
@@ -18,12 +18,12 @@ public class WorkStatusComboDto implements Serializable {
 		this.workStatus = workStatus;
 	}
 
-	public String getWorkStatusDesc() {
-		return workStatusDesc;
+	public String getWorkStatusDescription() {
+		return workStatusDescription;
 	}
 
-	public void setWorkStatusDesc(String workStatusDesc) {
-		this.workStatusDesc = workStatusDesc;
+	public void setWorkStatusDescription(String workStatusDescription) {
+		this.workStatusDescription = workStatusDescription;
 	}
 
 }

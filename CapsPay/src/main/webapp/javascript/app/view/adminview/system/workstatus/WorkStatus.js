@@ -58,22 +58,27 @@ Ext.define('CapsPay.view.adminview.system.workstatus.WorkStatus', {
 				//allowBlank : false,
 				name : 'contractType',
 				listeners : {
-					select : 'onContractTypeSelect'
+					select : 'onWorkStatusContractTypeUnionSelect'
 				}
 			}, {
-				xtype : 'combobox',
+				xtype : 'combo',
+				selectOnFocus : true,
 				padding : '0 0 0 30px',
 				fieldLabel : 'Union',
-				valueField : 'value',
-				displayField : 'value',
+				valueField : 'unionLocalId',
+				displayField : 'unionId',
 				queryMode : 'local',
-				/*bind : {
-					store : '{unionListBasedOnContractType}'
-				},*/
+				bind : {
+					store : '{unionComboListByContractType}'
+				},
 				cls : 'tbLblCls',
 				name : 'unionLocalId',
+				reference : 'unionLocalCombo',
 				labelWidth : 50,
-				anchor : '25%'
+				anchor : '25%',
+				listeners : {
+					select : 'onWorkStatusContractTypeUnionSelect'
+				}
 			} ]
 		} ],
 		columns : [ {
@@ -91,7 +96,7 @@ Ext.define('CapsPay.view.adminview.system.workstatus.WorkStatus', {
 			flex : 1,
 			hidden : true
 		}, {
-			text : 'UnionLocalId',
+			text : 'UnionLocal Id',
 			dataIndex : 'unionLocalId',
 			minWidth : 100,
 			flex : 1,
@@ -104,7 +109,7 @@ Ext.define('CapsPay.view.adminview.system.workstatus.WorkStatus', {
 			hidden : true
 		}, {
 			text : 'Status',
-			dataIndex : 'workStatusDesc',
+			dataIndex : 'workStatusDescription',
 			minWidth : 300,
 			flex : 1
 		}, {

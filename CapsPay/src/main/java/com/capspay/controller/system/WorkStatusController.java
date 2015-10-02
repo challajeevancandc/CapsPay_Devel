@@ -1,5 +1,6 @@
 package com.capspay.controller.system;
 
+import java.util.ArrayList;
 import java.util.List;
 
 import org.slf4j.Logger;
@@ -13,6 +14,7 @@ import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.capspay.dto.combo.WorkStatusComboDto;
+import com.capspay.dto.system.WorkStatusDto;
 import com.capspay.service.system.WorkStatusService;
 
 /**
@@ -24,8 +26,7 @@ import com.capspay.service.system.WorkStatusService;
 
 @RestController
 public class WorkStatusController {
-	private static final Logger logger = LoggerFactory
-			.getLogger(WorkStatusController.class);
+	private static final Logger logger = LoggerFactory.getLogger(WorkStatusController.class);
 
 	@Autowired
 	private WorkStatusService workStatusService;
@@ -38,14 +39,15 @@ public class WorkStatusController {
 
 	@RequestMapping(value = "/workStatusController/getWorkStatusList", method = RequestMethod.GET)
 	public @ResponseBody
-	List<Object> getWorkStatusList(@RequestParam Long contractType) {
+	List<WorkStatusDto> getWorkStatusList(@RequestParam String contractType, @RequestParam Long unionLocalId) {
+		logger.info("WorkStatusController -> getWorkStatusList");
+		List<WorkStatusDto> workStatusDtoList = new ArrayList<WorkStatusDto>();
 		try {
-			logger.info("WorkStatusController -> getWorkStatusList");
-
+			workStatusDtoList = this.workStatusService.getWorkStatusList(contractType, unionLocalId);
 		} catch (Exception e) {
 			e.printStackTrace();
 		}
-		return null;
+		return workStatusDtoList;
 	}
 	
 	/**
@@ -54,13 +56,15 @@ public class WorkStatusController {
 	 */
 	@RequestMapping(value = "/workStatusController/saveOrUpdateWorkStatus", method = RequestMethod.POST, headers = "Accept=application/json")
 	public @ResponseBody
-	Object saveOrUpdateWorkStatus(@RequestBody Object object) {
+	WorkStatusDto saveOrUpdateWorkStatus(@RequestBody WorkStatusDto workStatusDto) {
 		try {
 			logger.info("WorkStatusController -> saveOrUpdateWorkStatus");
+			workStatusDto = this.workStatusService.saveOrUpateWorkStatus(workStatusDto);
+			return workStatusDto;
 		} catch (Exception e) {
 			e.printStackTrace();
 		}
-		return null;
+		return workStatusDto;
 	}
 	
 	/**
@@ -72,8 +76,7 @@ public class WorkStatusController {
 
 	@RequestMapping(value = "/workStatusController/getWorkStatusComboListByDistinctStatus", method = RequestMethod.GET)
 	public @ResponseBody
-	List<WorkStatusComboDto> getWorkStatusComboListByDistinctStatus(
-			String filterParam) {
+	List<WorkStatusComboDto> getWorkStatusComboListByDistinctStatus(String filterParam) {
 		logger.info("WorkStatusController -> getWorkStatusComboListByDistinctStatus");
 		List<WorkStatusComboDto> workStatusComboDtoList = this.workStatusService
 				.getWorkStatusComboListByDistinctStatus(filterParam);
