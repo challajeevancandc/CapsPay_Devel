@@ -12,5 +12,9 @@ import com.capspay.model.system.WorkStatus;
  */
 public interface WorkStatusDao {
 
+	List<WorkStatus> getWorkStatusList(String contractType, Long unionLocalId);
+
+	WorkStatus saveOrUpateWorkStatus(WorkStatus workStatus);
+	
 	List<WorkStatus> getWorkStatusComboListByDistinctStatus(String filterParam);
 }

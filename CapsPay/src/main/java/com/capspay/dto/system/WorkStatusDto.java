@@ -9,29 +9,21 @@ public class WorkStatusDto implements Serializable {
 
 	private Long workStatusId;
 	private String contractType;
-	private Long unionlocalId;
+	private Long unionLocalId;
 	private String workStatus;
-	private String workStatusDesc;
+	private String workStatusDescription;
 	private String workStatusOrder;
-	private Integer deleted;
-	private Integer updateCount;
+	private Integer deleted = 0;
+	private Integer updateCount = 0;
 	private Date updateDatetime;
 	private Long updateUser;
-	
+
 	public Long getWorkStatusId() {
 		return workStatusId;
 	}
 
 	public void setWorkStatusId(Long workStatusId) {
 		this.workStatusId = workStatusId;
-	}
-
-	public Long getUnionlocalId() {
-		return unionlocalId;
-	}
-
-	public void setUnionlocalId(Long unionlocalId) {
-		this.unionlocalId = unionlocalId;
 	}
 
 	public String getContractType() {
@@ -41,7 +33,15 @@ public class WorkStatusDto implements Serializable {
 	public void setContractType(String contractType) {
 		this.contractType = contractType;
 	}
-	
+
+	public Long getUnionLocalId() {
+		return unionLocalId;
+	}
+
+	public void setUnionLocalId(Long unionLocalId) {
+		this.unionLocalId = unionLocalId;
+	}
+
 	public String getWorkStatus() {
 		return workStatus;
 	}
@@ -50,12 +50,12 @@ public class WorkStatusDto implements Serializable {
 		this.workStatus = workStatus;
 	}
 
-	public String getWorkStatusDesc() {
-		return workStatusDesc;
+	public String getWorkStatusDescription() {
+		return workStatusDescription;
 	}
 
-	public void setWorkStatusDesc(String workStatusDesc) {
-		this.workStatusDesc = workStatusDesc;
+	public void setWorkStatusDescription(String workStatusDescription) {
+		this.workStatusDescription = workStatusDescription;
 	}
 
 	public String getWorkStatusOrder() {

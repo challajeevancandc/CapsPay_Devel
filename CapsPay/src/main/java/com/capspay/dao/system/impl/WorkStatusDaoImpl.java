@@ -1,9 +1,11 @@
 package com.capspay.dao.system.impl;
 
+import java.util.ArrayList;
 import java.util.List;
 
 import javax.persistence.EntityManager;
 import javax.persistence.PersistenceContext;
+import javax.persistence.Query;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -28,6 +30,47 @@ public class WorkStatusDaoImpl implements WorkStatusDao {
 	private EntityManager entityManager;
 
 	/**
+	 * get all WorkStatus values from database and assign it to list of
+	 * WorkStatus dtos.
+	 */
+
+	@SuppressWarnings("unchecked")
+	@Override
+	public List<WorkStatus> getWorkStatusList(String contractType, Long unionLocalId) {
+		logger.info("WorkStatusDaoImpl -> getWorkStatusList");
+		List<WorkStatus> workStatusList = new ArrayList<WorkStatus>();
+		Query query = null;
+		try {
+			query = entityManager.createNamedQuery(WorkStatus.GET_WORK_STATUS_LIST);
+			query.setParameter("contractType", contractType);
+			if (unionLocalId == null) {
+				query.setParameter("unionLocalId", 0L);
+			} else {
+				query.setParameter("unionLocalId", unionLocalId);
+			}
+			workStatusList = query.getResultList();
+		} catch (Exception e) {
+			e.printStackTrace();
+		}
+		return workStatusList;
+	}
+	
+	/**
+	 * adding/updating/deleting  WorkStatus values to database.
+	 */
+
+	@Override
+	public WorkStatus saveOrUpateWorkStatus(WorkStatus workStatus) {
+		logger.info("WorkStatusDaoImpl -> saveOrUpateWorkStatus");
+		try {
+			workStatus = entityManager.merge(workStatus);
+		} catch (Exception e) {
+			e.printStackTrace();
+		}
+		return workStatus;
+	}
+	
+	/**
 	 * to get the all Work Status List By Distinct Status
 	 * 
 	 * @author svangara
@@ -35,10 +78,18 @@ public class WorkStatusDaoImpl implements WorkStatusDao {
 
 	@Override
 	@SuppressWarnings("unchecked")
-	public List<WorkStatus> getWorkStatusComboListByDistinctStatus(
-			String filterParam) {
+	public List<WorkStatus> getWorkStatusComboListByDistinctStatus(String filterParam) {
 		logger.info("WorkStatusDaoImpl -> getWorkStatusComboListByDistinctStatus");
-		return  (List<WorkStatus>) entityManager.createNamedQuery(WorkStatus.GET_WORK_STATUS_COMBO_LIST).getResultList();
+		List<WorkStatus> workStatusComboList = new ArrayList<WorkStatus>();
+		Query query = null;
+		try {
+			query = entityManager.createNamedQuery(WorkStatus.GET_WORK_STATUS_COMBO_LIST);
+			
+			workStatusComboList = query.getResultList();
+		} catch (Exception e) {
+			e.printStackTrace();
+		}
+		return workStatusComboList;
 	}
 
 	public void setEntityManager(EntityManager entityManager) {

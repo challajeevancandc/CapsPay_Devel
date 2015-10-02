@@ -26,12 +26,12 @@ Ext.define('CapsPay.model.system.WorkStatus', {
 				type : 'string'
 			},
 			{
-				name : 'workStatusDesc',
+				name : 'workStatusDescription',
 				type : 'string'
 			},
 			{
 				name : 'workStatusOrder',
-				type : 'string'
+				type : 'int'
 			},
 			{
 				name : 'deleted',
