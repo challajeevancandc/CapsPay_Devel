@@ -57,7 +57,7 @@ Ext.define('CapsPay.view.adminview.system.workzones.WorkZone', {
 				//allowBlank : false,
 				name : 'contractType',
 				listeners : {
-					select : 'onContractTypeUnionSelect'
+					select : 'onWorkZoneContractTypeUnionSelect'
 				}
 			}, {
 				xtype : 'combo',
@@ -76,7 +76,7 @@ Ext.define('CapsPay.view.adminview.system.workzones.WorkZone', {
 				labelWidth : 50,
 				anchor : '25%',
 				listeners : {
-					select : 'onContractTypeUnionSelect'
+					select : 'onWorkZoneContractTypeUnionSelect'
 				}
 			} ]
 		} ],
