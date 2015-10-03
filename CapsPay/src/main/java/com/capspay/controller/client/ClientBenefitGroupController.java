@@ -60,7 +60,7 @@ public class ClientBenefitGroupController {
 	public @ResponseBody
 	Object saveOrUpdateClientBenefitGroup(@RequestBody ClientBenefitGroupDto clientBenefitGroupDto) {
 		try {
-			logger.info("GLAccountController -> saveOrUpdateGLAccount");
+			logger.info("clientBenefitGroupController -> saveOrUpdateClientBenefitGroup");
 			clientBenefitGroupDto = this.clientBenefitGroupService.saveOrUpdateClientBenefitGroup(clientBenefitGroupDto);
 			return clientBenefitGroupDto;
 		} catch (Exception e) {
