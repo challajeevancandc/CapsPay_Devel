@@ -17,19 +17,23 @@ Ext.define('CapsPay.model.setup.ContractUnionBenefit', {
 				type : 'int'
 			},
 			{
-				name : 'effectiveDate',
-				type : 'date',
-				convert : function(v, record) {
-					return Ext.util.Format.date(new Date(record.data.effectiveDate), Helper.getDefaultDateFormat());
-				}
-			},
-			{
 				name : 'benefitGroupId',
 				type : 'int'
 			},
 			{
 				name : 'benefitGroup',
 				type : 'string'
+			},
+			{
+				name : 'description',
+				type : 'string'
+			},
+			{
+				name : 'effectiveDate',
+				type : 'date',
+				convert : function(v, record) {
+					return Ext.util.Format.date(new Date(record.data.effectiveDate), Helper.getDefaultDateFormat());
+				}
 			},
 			{
 				name : 'unionCode',
@@ -44,15 +48,15 @@ Ext.define('CapsPay.model.setup.ContractUnionBenefit', {
 				type : 'string'
 			},
 			{
+				name : 'deleted',
+				type : 'int'
+			},
+			{
 				name : 'updateCount',
 				type : 'int'
 			},
 			{
 				name : 'updateUser',
-				type : 'int'
-			},
-			{
-				name : 'deleted',
 				type : 'int'
 			},
 			{
@@ -65,6 +69,5 @@ Ext.define('CapsPay.model.setup.ContractUnionBenefit', {
 				convert : function(v, record) {
 					return Ext.util.Format.date(new Date(record.data.updateDatetime), Helper.getDefaultDateTimeFormat());
 				}
-			}, ]
-
+			} ]
 });

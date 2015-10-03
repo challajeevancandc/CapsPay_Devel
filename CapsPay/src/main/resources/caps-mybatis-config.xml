@@ -14,7 +14,8 @@
 		<mapper resource="mybatis/bankAccountSqlMap.xml"/>
 		<mapper resource="mybatis/deductionTypeSqlMap.xml"/>
 		<mapper resource="mybatis/unionLocalComboSqlMap.xml"/>
-		<mapper resource="mybatis/nonSymmetryTaxSqlMap.xml"/>
+		<mapper resource="mybatis/contractUnionComboSqlMap.xml"/>
+		
 	</mappers>
 	
 </configuration>
