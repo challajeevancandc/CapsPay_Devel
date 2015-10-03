@@ -7,11 +7,14 @@ import javax.persistence.EntityManager;
 import javax.persistence.PersistenceContext;
 import javax.persistence.Query;
 
+import org.mybatis.spring.SqlSessionTemplate;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Repository;
 
 import com.capspay.dao.setup.ContractUnionDao;
+import com.capspay.dto.combo.ContractUnionComboDto;
 import com.capspay.model.setup.ContractUnion;
 import com.capspay.model.setup.Union;
 
@@ -23,6 +26,9 @@ public class ContractUnionDaoImpl implements ContractUnionDao{
 	@PersistenceContext
 	private EntityManager entityManager;
 
+	@Autowired
+	private SqlSessionTemplate sessionTemplate;
+	
 	/**
 	 * get contract union list based upon contract id
 	 */
@@ -154,5 +160,26 @@ public class ContractUnionDaoImpl implements ContractUnionDao{
 		return contractUnion;
 	}
 
+	/**
+	 * to get the all Contract Union combo list by Contract Id
+	 * 
+	 * @author pdevi
+	 */
 
+	@Override
+	public List<ContractUnionComboDto> getContractUnionComboListByContractId(Long contractId) {
+		logger.info("ContractUnionDaoImpl -> getContractUnionComboListByContractId");
+		List<ContractUnionComboDto> contractUnionComboListByContractId = new ArrayList<ContractUnionComboDto>();
+		try {
+			contractUnionComboListByContractId = sessionTemplate.selectList("contractUnionComboSqlMap.getContractUnionComboListByContractId", contractId);
+		} catch (Exception e) {
+			e.printStackTrace();
+		}
+		return contractUnionComboListByContractId;
+	}
+	
+	public void setSessionTemplate(SqlSessionTemplate sessionTemplate) {
+		this.sessionTemplate = sessionTemplate;
+	}	
+	
 }

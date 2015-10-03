@@ -2,6 +2,7 @@ package com.capspay.dao.setup;
 
 import java.util.List;
 
+import com.capspay.dto.combo.ContractUnionComboDto;
 import com.capspay.model.setup.ContractUnion;
 import com.capspay.model.setup.Union;
 
@@ -21,4 +22,5 @@ public interface ContractUnionDao {
 	
 	ContractUnion copyUnion(Long contractId,Long unionLocalId,Long contractIdTo,Long unionLocalIdTo,Long updateUser);
 
+	List<ContractUnionComboDto> getContractUnionComboListByContractId(Long contractId);
 }
