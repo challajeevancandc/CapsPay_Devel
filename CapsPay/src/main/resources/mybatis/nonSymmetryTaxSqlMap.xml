@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="nonSymmetryTaxSqlMap">
+<select id="getNonSymmetryTaxList" resultType="com.capspay.dto.system.NonSymmetryTaxDto">
+
+	SELECT     t1.idtax_non_symmetry AS nonSymmetryTaxId,
+           t1.idTax_type AS taxTypeId,
+           t1.idTax_type_to_replace AS taxTypeToReplaceId,
+           t1.idEor AS eorId,
+           t1.is_all_employee_types_except_corps AS isAllEmployeeTypesExceptCorp,
+           t1.idemployee_type AS employeeTypeId,
+           t1.effective_date AS effectiveDate,
+           t1.calc_on AS calculatedOn,
+           t1.calc_by AS calculatedBy,
+           t1.is_flat AS isFlat,
+           t1.is_eor_tax AS isEorTax,
+           t1.is_billing_tax AS isBillingTax,
+           t1.tax_rate AS taxRate,
+           t1.wage_min_d AS wageMinimumDay,
+           t1.wage_min_w AS wageMinimumWeek,
+           t1.wage_min_bw AS wageMinimumByWeekly,
+           t1.wage_min_sm AS wageMinimumSemiMonthly,
+           t1.wage_min_m AS wageMinimumMonthly,
+           t1.wage_min_q AS wageMinimumQuarterly,
+           t1.wage_min_sa AS wageMinimumSemiAnnual,
+           t1.wage_min_a AS wageMinimumAnnual,
+           t1.wage_base_d AS wageBaseDay,
+           t1.wage_base_w AS wageBaseWeek,
+           t1.wage_base_bw AS wageBaseByWeekly,
+           t1.wage_base_sm AS wageBaseSemiMonthly,
+           t1.wage_base_m AS wageBaseMonthly,
+           t1.wage_base_q AS wageBaseQuarterly,
+           t1.wage_base_sa AS wageBaseSemiAnnual,
+           t1.wage_base_a AS wageBaseAnnual,
+           t1.is_based_on_location AS isBasedOnLocation,
+           t1.is_credit_FWT AS isCreditFWT,
+           t1.is_replace_other_local_tax AS isReplaceOtherLocalTax,
+           t1.country AS country,
+           t1.state AS state,
+           t1.wcomp_type_code AS workersCompTypeCode,
+           t1.exclude_wcomp_type_code AS excludeWorkerscompTypeCode,
+           prtt.description AS description,
+           prtt.tax_type AS taxType,
+           COALESCE(prtt2.tax_type, '') AS taxTypeToReplace,
+           COALESCE(eor.corp_code, '') AS corpCode,
+           COALESCE(clc.client_name, '') AS clientName,
+           COALESCE(emType.employee_type, '') AS employeeType,
+           t1.is_exclude_client AS isExcludeClient,
+           t1.is_active AS isActive,
+           t1.Deleted AS deleted,
+           t1.update_count AS updateCount,
+           t1.update_datetime AS updateDatetime,
+           t1.update_user AS updateUser,
+           t2.USER_ID AS updateUserid
+FROM       pr_tax_non_symmetry t1
+INNER JOIN pr_tax_type prtt ON prtt.idTax_type = t1.idTax_type
+LEFT JOIN  sys_security_user t2 ON t2.idSecurity_user = t1.update_user
+LEFT JOIN  aa_eor eor ON eor.ideor = t1.idEor
+LEFT JOIN  cl_client clc ON clc.idClient = t1.idClient
+                            AND clc.deleted = 0
+LEFT JOIN  pr_tax_type prtt2 ON prtt2.idTax_type = t1.idTax_type_to_replace
+LEFT JOIN  aa_employee_type emType ON emType.idemployee_type = t1.idemployee_type
+                                      AND emType.deleted = 0
+WHERE      t1.deleted = 0
+ORDER      BY
+  prtt.sort_order,
+  t1.effective_date; 
+
+</select>
+
+
+</mapper>
