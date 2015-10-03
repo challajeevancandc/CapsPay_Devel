@@ -83,7 +83,7 @@ public class TaxType implements Serializable {
 	@Column(name = "update_count")
 	private int updateCount = 0;
 	
-	@Column(name = "create_datetime")
+	@Column(name = "create_datetime", updatable = false)
 	private Date createDatetime = new Date();
 	
 	@Column(name = "user_id")

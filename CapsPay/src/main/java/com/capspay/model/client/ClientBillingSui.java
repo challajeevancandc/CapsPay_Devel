@@ -73,7 +73,7 @@ public class ClientBillingSui implements Serializable {
 	@Column(name = "updateUser")
 	private Long updateUser;
 	
-	@Column(name = "create_datetime")
+	@Column(name = "create_datetime", updatable = false)
 	private Date createDatetime;
 	
 	public Long getClientId() {
