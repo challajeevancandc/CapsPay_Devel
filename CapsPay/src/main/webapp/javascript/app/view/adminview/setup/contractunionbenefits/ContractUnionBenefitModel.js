@@ -9,7 +9,7 @@ Ext.define('CapsPay.view.adminview.setup.contractunionbenefits.ContractUnionBene
 	alias : 'viewmodel.setup-contractunionbenefit-viewmodel',
 	requires : [ 'CapsPay.model.setup.ContractUnionBenefit' ],
 	stores : {
-		setupContractUnionBenefitGroups : {
+		setupContractUnionBenefitList : {
 			model : 'CapsPay.model.setup.ContractUnionBenefit',
 			autoLoad : false,
 			proxy : {
@@ -21,12 +21,13 @@ Ext.define('CapsPay.view.adminview.setup.contractunionbenefits.ContractUnionBene
 				}
 			}
 		},
-		setupContractUnionLocals : {
-			model : 'CapsPay.model.setup.ContractUnionBenefit',
+		contractUnionComboListByContractId : {
+			model : 'CapsPay.model.setup.ContractUnion',
 			autoLoad : false,
+//			autoDestroy : true,
 			proxy : {
 				type : 'ajax',
-				url :'contractUnionBenefitController/getContractUnionLocalList',
+				url : 'contractUnionController/getContractUnionComboListByContractId',
 				reader : {
 					type : 'json',
 					rootProperty : ''

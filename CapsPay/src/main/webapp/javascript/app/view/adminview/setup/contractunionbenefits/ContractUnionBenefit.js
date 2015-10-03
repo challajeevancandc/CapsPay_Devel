@@ -5,133 +5,156 @@
  */
 
 Ext.define('CapsPay.view.adminview.setup.contractunionbenefits.ContractUnionBenefit',
-				{
-					extend : 'Ext.container.Container',
-					xtype : 'setup-contractunionbenefit',
-					title : 'Contract-Union-BenefitGroups',
-					requires : [
-							'Ext.container.Container',
-							'CapsPay.view.adminview.setup.contractunionbenefits.ContractUnionBenefitModel',
-							'CapsPay.view.adminview.setup.contractunionbenefits.ContractUnionBenefitController',
-							'CapsPay.view.adminview.setup.contractunionbenefits.ContractUnionBenefitForm' ],
-					controller : 'setup-contractunionbenefit-viewctrl',
-					viewModel : {
-						type : 'setup-contractunionbenefit-viewmodel'
+{
+	extend : 'Ext.container.Container',
+	xtype : 'setup-contractunionbenefit',
+	title : 'Contract-Union-BenefitGroups',
+	requires : [
+			'Ext.container.Container',
+			'CapsPay.view.adminview.setup.contractunionbenefits.ContractUnionBenefitModel',
+			'CapsPay.view.adminview.setup.contractunionbenefits.ContractUnionBenefitController',
+			'CapsPay.view.adminview.setup.contractunionbenefits.ContractUnionBenefitForm' ],
+	controller : 'setup-contractunionbenefit-viewctrl',
+	viewModel : {
+		type : 'setup-contractunionbenefit-viewmodel'
+	},
+	
+	// added property to get the grid object and form dynamically
+	gridReference : 'contractUnionBenefitGrid',
+	formReference : 'contractUnionBenefitForm',
+	// End
+	layout : {
+		type : 'border',
+		align : 'stretch',
+		pack : 'start'
+	},
+	items : [
+			{
+				xtype : 'customgrid',
+				reference : 'contractUnionBenefitGrid',
+				// this model name property is used to add
+				// column level filter based
+				// upon model data type
+				modelName : 'CapsPay.model.setup.ContractUnionBenefit',
+				tbar : [ {
+					xtype : 'combo',
+					selectOnFocus : true,
+					fieldLabel : 'Contract Name',
+					cls : 'tbLblCls',
+					labelSeparator : '',
+					valueField : 'contractId',
+					displayField : 'contractName',
+					emptyText : 'Select Contract...',
+					reference : 'contractNameCombo',
+					queryMode : 'local',
+					width : '50%',
+					maxWidth : 450,
+					listConfig : {
+						minWidth : 300
 					},
-					
-					// added property to get the grid object and form dynamically
-					gridReference : 'contractUnionBenefitGrid',
-					formReference : 'contractUnionBenefitForm',
-					// End
-					layout : {
-						type : 'border',
-						align : 'stretch',
-						pack : 'start'
+					bind : {
+						store : '{contractList}'
 					},
-					items : [
-							{
-								xtype : 'customgrid',
-								reference : 'contractUnionBenefitGrid',
-								// this model name property is used to add
-								// column level filter based
-								// upon model data type
-								modelName : 'CapsPay.model.setup.ContractUnionBenefit',
-								tbar : [ {
-									xtype : 'combo',
-									selectOnFocus : true,
-									fieldLabel : 'Contract Name',
-									cls : 'tbLblCls',
-									labelSeparator : '',
-									valueField : 'id',
-									displayField : 'contractName',
-									emptyText : 'Select Contract...',
-									reference : 'contractNameCombo',
-									queryMode : 'local',
-									width : '50%',
-									maxWidth : 450,
-									listConfig : {
-										minWidth : 300
-									},
-									bind : {
-										store : '{contractList}'
-									},
-									listeners : {
-										select : 'onContractSelect'
-									}
-								}, {
-									xtype : 'combo',
-									selectOnFocus : true,
-									fieldLabel : 'Union Local',
-									cls : 'tbLblCls',
-									labelSeparator : '',
-									labelWidth : 80,
-									margin : '0 0 0 10',
-								    bind:{
-									 store:'{setupContractUnionLocals}'
-									},
-									valueField : 'id',
-									displayField : 'value',
-									queryMode : 'local',
-									reference : 'unionLocalCombo',
-									maxWidth : 250,
-									width : '25%'
-								} ],
+					name : 'contractId',
+					listeners : {
+						select : 'onContractSelect'
+					}
+				}, {
+					xtype : 'combo',
+					selectOnFocus : true,
+					fieldLabel : 'Union Local',
+					cls : 'tbLblCls',
+					labelSeparator : '',
+					labelWidth : 80,
+					margin : '0 0 0 10',
+				    bind:{
+					 store:'{contractUnionComboListByContractId}'
+					},
+					valueField : 'contractUnionId',
+					displayField : 'unionId',
+					queryMode : 'local',
+					reference : 'unionLocalCombo',
+					maxWidth : 250,
+					width : '25%',
+					name : 'contractUnionId',
+					listeners : {
+						select : 'onUnionLocalSelect'
+					}
+				} ],
 
-								
-								columns : [ {
-									xtype : 'rownumberer',
-									resizable : true,
-									minWidth : 40
-								}, {
-									text : 'Effective Date',
-									dataIndex : 'effectiveDate',
-									minWidth : 100,
-									flex : 1
-								}, {
-									text : 'Bnefit Group',
-									dataIndex : 'benefitGroup',
-									minWidth : 120,
-									flex : 1
-								}, {
-									text : 'Description',
-									dataIndex : 'description',
-									minWidth : 350,
-									flex : 1
-								}, {
-									text : 'Union Code',
-									dataIndex : 'unionCode',
-									minWidth : 100,
-									flex : 1
-								}, {
-									text : 'Rate Group',
-									dataIndex : 'rateGroup',
-									minWidth : 100,
-									flex : 1
-								}, {
-									text : 'Production Code',
-									dataIndex : 'productionCode',
-									minWidth : 150,
-									flex : 1
-								} ],
-								region : 'center',
-								bind : {
-									store : '{setupContractUnionBenefitGroups}'
-								},
-								flex : 1,
-								split : true
-							},
-							{
-								xtype : 'setup-contractunionbenefitform',
-								url : 'contractUnionBenefitController/saveOrUpdateContractUnionBenefit',
-								region : 'south',
-								flex : 1,
-								maxHeight : 170,
-								split : true,
-								collapsible : true,
-								hideCollapseTool : true,
-								header : false,
-								reference : 'contractUnionBenefitForm'
-							}
+				
+				columns : [ {
+					xtype : 'rownumberer',
+					resizable : true,
+					minWidth : 40
+				}, {
+					text : 'Contract Union Benefit Id',
+					dataIndex : 'contractUnionBenefitId',
+					minWidth : 100,
+					hidden : true,
+					flex : 1
+				}, {
+					text : 'Contract Union Id',
+					dataIndex : 'contractUnionId',
+					minWidth : 100,
+					hidden : true,
+					flex : 1
+				}, {
+					text : 'Benefit Group Id',
+					dataIndex : 'benefitGroupId',
+					minWidth : 100,
+					hidden : true,
+					flex : 1
+				}, {
+					text : 'Effective Date',
+					dataIndex : 'effectiveDate',
+					minWidth : 100,
+					flex : 1
+				}, {
+					text : 'Bnefit Group',
+					dataIndex : 'benefitGroup',
+					minWidth : 120,
+					flex : 1
+				}, {
+					text : 'Description',
+					dataIndex : 'description',
+					minWidth : 350,
+					flex : 1
+				}, {
+					text : 'Union Code',
+					dataIndex : 'unionCode',
+					minWidth : 100,
+					flex : 1
+				}, {
+					text : 'Rate Group',
+					dataIndex : 'rateGroup',
+					minWidth : 100,
+					flex : 1
+				}, {
+					text : 'Production Code',
+					dataIndex : 'productionCode',
+					minWidth : 150,
+					flex : 1
+				} ],
+				region : 'center',
+				bind : {
+					store : '{setupContractUnionBenefitList}'
+				},
+				flex : 1,
+				split : true
+			},
+			{
+				xtype : 'setup-contractunionbenefitform',
+				url : 'contractUnionBenefitController/saveOrUpdateContractUnionBenefit',
+				region : 'south',
+				flex : 1,
+				maxHeight : 170,
+				split : true,
+				collapsible : true,
+				hideCollapseTool : true,
+				header : false,
+				reference : 'contractUnionBenefitForm'
+			}
 
-					]
-				});
+	]
+});
