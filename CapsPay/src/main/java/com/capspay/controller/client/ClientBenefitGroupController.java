@@ -58,7 +58,7 @@ public class ClientBenefitGroupController {
 	 */
 	@RequestMapping(value = "/clientBenefitGroupController/saveOrUpdateClientBenefitGroup", method = RequestMethod.POST, headers = "Accept=application/json")
 	public @ResponseBody
-	Object saveOrUpdateClientBenefitGroup(@RequestBody ClientBenefitGroupDto clientBenefitGroupDto) {
+	ClientBenefitGroupDto saveOrUpdateClientBenefitGroup(@RequestBody ClientBenefitGroupDto clientBenefitGroupDto) {
 		try {
 			logger.info("clientBenefitGroupController -> saveOrUpdateClientBenefitGroup");
 			clientBenefitGroupDto = this.clientBenefitGroupService.saveOrUpdateClientBenefitGroup(clientBenefitGroupDto);
