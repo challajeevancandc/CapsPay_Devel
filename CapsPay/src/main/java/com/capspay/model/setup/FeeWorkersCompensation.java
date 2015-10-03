@@ -39,7 +39,7 @@ public class FeeWorkersCompensation implements Serializable {
 	@Column(name = "update_count")
 	private Integer updateCount = 0;
 	
-	@Column(name = "create_datetime")
+	@Column(name = "create_datetime", updatable = false)
 	private Date createDatetime;
 	
 	@Column(name = "update_datetime")
