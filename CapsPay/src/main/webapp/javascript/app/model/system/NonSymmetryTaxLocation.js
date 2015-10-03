@@ -26,7 +26,7 @@ Ext.define('CapsPay.model.system.NonSymmetryTaxLocation', {
 				type : 'string'
 			},
 			{
-				name : 'taxDescription',
+				name : 'description',
 				type : 'string'
 			},
 			{
@@ -48,6 +48,10 @@ Ext.define('CapsPay.model.system.NonSymmetryTaxLocation', {
 			{
 				name : 'updateUser',
 				type : 'int'
+			},
+			{
+				name :'updateUserId',
+				type : 'string'
 			},
 			{
 				name : 'updateDatetime',

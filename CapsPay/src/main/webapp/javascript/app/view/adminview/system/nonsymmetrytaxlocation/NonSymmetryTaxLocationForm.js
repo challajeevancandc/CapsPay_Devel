@@ -46,7 +46,7 @@ Ext.define('CapsPay.view.adminview.system.nonsymmetrytaxlocation.NonSymmetryTaxL
 							selectOnFocus : true,
 							fieldLabel : 'Non-Symmetry Tax',
 							valueField : 'nonSymmetryTaxId',
-							displayField : 'taxDescription',
+							displayField : 'description',
 							queryMode : 'local',
 							bind : {
 								store : '{nonSymmetryTaxComboList}'
@@ -73,8 +73,15 @@ Ext.define('CapsPay.view.adminview.system.nonsymmetrytaxlocation.NonSymmetryTaxL
 							margin : '0 0 0 15px'
 						}, ]
 					}, {
-						xtype : 'combobox',
+						xtype : 'combo',
+						selectOnFocus : true,
 						fieldLabel : 'Location Level',
+						bind : {
+							store : '{locationLevelComboList}'
+						},
+						valueField : 'locationLevel',
+						displayField : 'description',
+						queryMode : 'local',
 						maxWidth : 300,
 						name : 'locationLevel'
 					}, {
