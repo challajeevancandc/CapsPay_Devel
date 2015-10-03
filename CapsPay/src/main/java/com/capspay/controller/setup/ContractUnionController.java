@@ -12,6 +12,7 @@ import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.capspay.dto.combo.ContractUnionComboDto;
 import com.capspay.dto.setup.ContractUnionDto;
 import com.capspay.service.setup.ContractUnionService;
 
@@ -102,4 +103,22 @@ public class ContractUnionController {
 		logger.info("ContractUnionController -> copyUnion");
 		contractUnionService.copyUnion(contractId, unionLocalId, contractIdTo, unionLocalIdTo, updateUser);
 	}
+	
+	@RequestMapping(value = "/contractUnionController/getContractUnionComboListByContractId", method = RequestMethod.GET)
+	public @ResponseBody
+	List<ContractUnionComboDto> getContractUnionComboListByContractId(final Long contractId) {
+		logger.info("contractUnionController -> getContractUnionComboListByContractId");
+		List<ContractUnionComboDto> contractUnionComboListByContractId = new ArrayList<ContractUnionComboDto>();
+		try {
+			contractUnionComboListByContractId = this.contractUnionService.getContractUnionComboListByContractId(contractId);
+		} catch (Exception e) {
+			e.printStackTrace();
+		}
+		return contractUnionComboListByContractId;
+	}
+
+	public void setContractUnionService(ContractUnionService contractUnionService) {
+		this.contractUnionService = contractUnionService;
+	}
+	
 }

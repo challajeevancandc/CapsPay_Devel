@@ -13,6 +13,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import com.capspay.dao.setup.ContractUnionDao;
+import com.capspay.dto.combo.ContractUnionComboDto;
 import com.capspay.dto.setup.ContractUnionDto;
 import com.capspay.model.setup.ContractUnion;
 import com.capspay.model.setup.Union;
@@ -133,4 +134,22 @@ public class ContractUnionServiceImpl implements ContractUnionService {
 		return null;
 	}
 
+	/**
+	 * to get the all Union combo list by Contact Type
+	 * 
+	 * @author svangara
+	 */
+
+	@Override
+	public List<ContractUnionComboDto> getContractUnionComboListByContractId(Long contractId) {
+		logger.info("UnionServiceImpl -> getContractUnionComboListByContractId");
+		List<ContractUnionComboDto> contractUnionComboListByContractId = contractUnionDao.getContractUnionComboListByContractId(contractId);
+		return contractUnionComboListByContractId;
+	}
+
+	public void setContractUnionDao(ContractUnionDao contractUnionDao) {
+		this.contractUnionDao = contractUnionDao;
+	}
+	
+	
 }
