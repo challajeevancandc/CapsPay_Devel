@@ -29,7 +29,7 @@ public class ClientBenefitGroupDaoImpl implements ClientBenefitGroupDao{
 	@SuppressWarnings("unchecked")
 	@Override
 	public List<ClientBenefitGroup> getClientBenefitGroupList(final Long clientId) {
-		logger.info("ClientBenefitGroupDaoIpml -> getClientsComboList");
+		logger.info("ClientBenefitGroupDaoIpml -> getClientBenefitGroupList");
 		List<ClientBenefitGroup> clientBenefitGroupList = new ArrayList<ClientBenefitGroup>();
 		try {
 			Query resultQuery = entityManager.createNamedQuery(ClientBenefitGroup.GET_CLIENT_BENEFIT_GROUP_LIST);
@@ -62,11 +62,11 @@ public class ClientBenefitGroupDaoImpl implements ClientBenefitGroupDao{
 	 */
 	
 	@Override
-	public BenefitGroup getBenefitGroupById(final Long getBenefitGroupById){
+	public BenefitGroup getBenefitGroupById(final Long benefitGroupId){
 		logger.info("ClientBenefitGroupDaoImpl -> getBenefitGroupById");
 		BenefitGroup benefitGroup = new BenefitGroup();
 		try {
-			 benefitGroup = (BenefitGroup)entityManager.find(BenefitGroup.class, getBenefitGroupById);
+			 benefitGroup = (BenefitGroup)entityManager.find(BenefitGroup.class, benefitGroupId);
 		} catch (Exception e) {
 			e.printStackTrace();
 		}
