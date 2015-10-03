@@ -153,7 +153,7 @@ public class FeeType implements Serializable {
 	@Column(name = "cap_ytd_limit_amt")
 	private BigDecimal capPersonYTDAmount;
 	
-	@Column(name = "create_datetime")
+	@Column(name = "create_datetime", updatable = false)
 	private Date createDatetime;
 	
 	@Column(name = "Deleted")
