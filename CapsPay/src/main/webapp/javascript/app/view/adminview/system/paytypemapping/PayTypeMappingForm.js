@@ -69,31 +69,39 @@ Ext.define('CapsPay.view.adminview.system.paytypemapping.PayTypeMappingForm', {
 		maxLength : 5,
 		name : 'multiplier'
 	}, {
+
+		xtype : 'combo',
+		selectOnFocus : true,
 		fieldLabel : 'Day Number',
-		//anchor:'35%',
-		maxWidth : 350,
 		bind : {
 			store : '{dayNumberComboList}'
 		},
 		valueField : 'dayNumber',
 		displayField : 'description',
 		queryMode : 'local',
-		forceSelection : true,
+		maxWidth : 350,
 		name : 'dayNumber'
+	
 	}, {
+
+		xtype : 'combo',
+		selectOnFocus : true,
 		fieldLabel : 'Contract Name',
-		//anchor:'50%',
-		valueField : 'id',
-		displayField : 'contractName',
-		queryMode : 'local',
-		//emptyText:'Select Contract...',
-		listConfig : {
-			minWidth : 300
-		},
+		hidden : false,
+		reference : 'contractCmb',
 		bind : {
 			store : '{contractList}'
 		},
-		name : 'contractName' 		
+		listConfig : {
+			minWidth : 300
+		},
+		maxWidth : 400,
+		allowBlank : false,
+		forceSelection : true,
+		valueField : 'contractId',
+		displayField : 'contractName',
+		queryMode : 'local',
+		name : 'contractId'
 	}, {
 		fieldLabel : 'Union Local',
 		maxWidth : 350,

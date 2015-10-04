@@ -23,6 +23,47 @@ Ext.define('CapsPay.view.adminview.system.paytypemapping.PayTypeMappingModel',
 								}
 							}
 						},
+						// for Day Number Combo List
+						dayNumberComboList : {
+							fields : [ 'locationLevel', 'description' ],
+							data : [ {
+								"dayNumber" : "",
+								"description" : ""
+							}, {
+								"dayNumber" : "5",
+								"description" : "Days 1 - 5"
+							}, {
+								"dayNumber" : "5x",
+								"description" : "Day 5"
+							}, {
+								"dayNumber" : "6",
+								"description" : "Day 6"
+							}, 
+							{
+								"dayNumber" : "7",
+								"description" : "Day 7"
+							}
+							]
+						},
+						
+						contractList : {
+							model : 'CapsPay.model.setup.Contracts',
+							autoLoad : true,
+							proxy : {
+								type : 'ajax',
+								url : 'contractController/getContractComboList',
+								extraParams : {
+									filterByParam : 'deleted',
+									orderByParam1 : 'contractName',
+									orderByParam2 : 'contractType'
+
+								},
+								reader : {
+									type : 'json',
+									rootProperty : ''
+								}
+							}
+						},
 						// for include Gold Hrs Combo list
 						includeGoldHrsInWeeklyGtyList : {
 							fields : [ 'includeGoldHrsInWeeklyGty', 'description' ],
