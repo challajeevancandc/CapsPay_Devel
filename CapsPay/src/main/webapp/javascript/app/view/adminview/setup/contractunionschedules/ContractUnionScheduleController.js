@@ -102,6 +102,17 @@ Ext.define('CapsPay.view.adminview.setup.contractunionschedules.ContractUnionSch
 	},
 	
 	onContractSelect : function(cmb, rec, eOpts) {
+		var contractNameCmb = this.lookupReference('contractNameCombo');
+		var unionLocalStore = this.getStore('setupContractUnionLocals');
+		
+		if (contractNameCmb.getValue()) {
+			// To populate Union Local Combo based on contractID
+			unionLocalStore.getProxy().setExtraParams({
+				'contractId' : contractNameCmb.getValue()
+			});
+			unionLocalStore.load();
+		}
+	/*
 		var store = this.getStore('setupContractUnionLocals');
 		// reload contract union schedule  store based upon contract selection
 		Helper.getStoreRecordsBasedUponId(store, cmb);
@@ -113,7 +124,26 @@ Ext.define('CapsPay.view.adminview.setup.contractunionschedules.ContractUnionSch
 			// enabling save button
 			saveBtn.setDisabled(false);
 		}
-	},
+	*/},
+	onUnionLocalSelect : function(cmb, rec, eOpts) {
+		var contractUnionCmb = this.lookupReference('unionLocalCombo');
+		var contractUnionBenefitStore = this.getStore('setupContractUnionSchedules');
+		
+		if (contractUnionCmb.getValue()) {
+			// To populate Contract Union Benefit List based on UnionLocalId
+			contractUnionBenefitStore.getProxy().setExtraParams({
+				'contractUnionId' : contractUnionCmb.getValue()
+			});
+			contractUnionBenefitStore.load();
+
+			// Searching the save button
+			var saveBtn = Ext.ComponentQuery.query('button[text="Save"]', cmb.up('tabpanel').getActiveTab())[0];
+			if (saveBtn) {
+				// enabling save button
+				saveBtn.setDisabled(false);
+			}
+			}
+		},
 	// used this viewmodel initialization function to disable the save
 	// button when
 	// viewmodel is
