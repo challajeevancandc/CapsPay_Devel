@@ -26,7 +26,7 @@ Ext.define('CapsPay.view.adminview.setup.contractunionschedules.ContractUnionSch
 			autoLoad : false,
 			proxy : {
 				type : 'ajax',
-				url :'',//'contractUnionScheduleController/getContractUnionLocalList',
+				url :'contractUnionController/getContractUnionComboListByContractId',
 				reader : {
 					type : 'json',
 					rootProperty : ''
