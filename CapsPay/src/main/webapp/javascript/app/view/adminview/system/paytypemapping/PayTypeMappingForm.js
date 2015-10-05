@@ -138,6 +138,7 @@ Ext.define('CapsPay.view.adminview.system.paytypemapping.PayTypeMappingForm', {
 		}
 	}, {
 		fieldLabel : 'Occ Code',
+		maxWidth : 400,
 		bind : {
 			store : '{contractUnionScheduleOccupationComboListByScheduleId}'
 		},
