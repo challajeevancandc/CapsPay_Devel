@@ -22,50 +22,44 @@ Ext.define('CapsPay.view.adminview.setup.contractunionscheduleoccupationscale.Co
 				}
 			}
 		},
-		setupContractUnionLocalScheduleList : {
-			model : 'CapsPay.model.setup.ContractUnionScheduleOccupationScale',
+		contractUnionComboListByContractId : {
+			model : 'CapsPay.model.setup.ContractUnion',
 			autoLoad : false,
+//			autoDestroy : true,
 			proxy : {
 				type : 'ajax',
-				url : 'contractUnionScheduleOccupationScaleController/getContractUnionSchedulesList',
+				url : 'contractUnionController/getContractUnionComboListByContractId',
 				reader : {
 					type : 'json',
 					rootProperty : ''
 				}
 			}
 		},
-		setupContractUnionLocalScheduleOccCodeList : {
-			model : 'CapsPay.model.setup.ContractUnionScheduleOccupationScale',
+		contractUnionScheduleComboListByUnionId : {
+			model : 'CapsPay.model.setup.ContractUnionSchedule',
 			autoLoad : false,
 			proxy : {
 				type : 'ajax',
-				url : 'contractUnionScheduleOccupationScaleController/getContractUnionLocalScheduleOccCodeList',
+				url : 'contractUnionScheduleController/getContractUnionScheduleComboListByUnionId',
 				reader : {
 					type : 'json',
 					rootProperty : ''
 				}
 			}
 		},
-		setupContractUnionLocalList : {
-			model : 'CapsPay.model.setup.ContractUnionScheduleOccupationScale',
+		contractUnionScheduleOccupationComboListByScheduleId : {
+			model : 'CapsPay.model.setup.ContractUnionScheduleOccupation',
 			autoLoad : false,
 			proxy : {
 				type : 'ajax',
-				url : 'contractUnionScheduleOccupationScaleController/getContractUnionLocalList',
+				url : 'contractUnionScheduleOccupationController/getContractUnionScheduleOccupationComboListByScheduleId',
 				reader : {
 					type : 'json',
 					rootProperty : ''
 				}
 			}
 		},
-//						prodComboList : {
-//							fields: ['prodValue', 'prodDescription'],
-//						    data : [
-//						        {"prodValue":"On", "prodDescription":"On Prod"},
-//						        {"prodValue":"Off", "prodDescription":"Off Prod"}
-//						        //...
-//						    ]
-//						},
+		
 		rateUnitList : {
 			fields: ['rateUnits', 'rateUnitDescription'],
 		    data : [

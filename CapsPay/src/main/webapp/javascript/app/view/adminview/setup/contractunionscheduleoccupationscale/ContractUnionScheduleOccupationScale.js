@@ -42,10 +42,11 @@ Ext.define('CapsPay.view.adminview.setup.contractunionscheduleoccupationscale.Co
 							fieldLabel : 'Contract Name',
 							cls : 'tbLblCls',
 							labelSeparator : '',
-							valueField : 'id',
+							valueField : 'contractId',
 							displayField : 'contractName',
 							emptyText : 'Select Contract...',
-							reference : 'gridContractUnionScheduleOccScaleCmb',
+							reference : 'gridContractNameCmb',
+							name : 'contractId',
 							queryMode : 'local',
 							width : '40%',
 							maxWidth : 300,
@@ -66,13 +67,14 @@ Ext.define('CapsPay.view.adminview.setup.contractunionscheduleoccupationscale.Co
 							cls : 'tbLblCls',
 							labelSeparator : '',
 							bind : {
-								store : '{setupContractUnionLocalList}'
+								store : '{contractUnionComboListByContractId}'
 							},
-							valueField : 'id',
-							displayField : 'value',
+							valueField : 'contractUnionId',
+							displayField : 'unionId',
 							queryMode : 'local',
+							name : 'contractUnionId',
+							reference : 'gridContractUnoinLocalCmb',
 							emptyText : 'Select Union...',
-							name : 'unionLocal',
 							maxWidth : 200,
 							labelWidth : 80,
 							width : '20%',
@@ -87,12 +89,13 @@ Ext.define('CapsPay.view.adminview.setup.contractunionscheduleoccupationscale.Co
 							cls : 'tbLblCls',
 							labelSeparator : '',
 							bind : {
-								store : '{setupContractUnionLocalScheduleList}'
+								store : '{contractUnionScheduleComboListByUnionId}'
 							},
-							valueField : 'id',
-							displayField : 'value',
+							valueField : 'contractUnionScheduleId',
+							displayField : 'scheduleCode',
 							queryMode : 'local',
-							name : 'schedule',
+							name : 'contractUnionScheduleId',
+							reference : 'gridContractUnoinScheduleCmb',
 							emptyText : 'Select Schedule...',
 							maxWidth : 200,
 							labelWidth : 70,
@@ -107,13 +110,13 @@ Ext.define('CapsPay.view.adminview.setup.contractunionscheduleoccupationscale.Co
 							cls : 'tbLblCls',
 							labelSeparator : '',
 							bind : {
-								store : '{setupContractUnionLocalScheduleOccCodeList}'
+								store : '{contractUnionScheduleOccupationComboListByScheduleId}'
 							},
-							valueField : 'id',
-							displayField : 'value',
+							valueField : 'contractUnionScheduleOccupationId',
+							displayField : 'occupationCode',
 							queryMode : 'local',
 							emptyText : 'Select Occ Code...',
-							name : 'occCode',
+							name : 'contractUnionScheduleOccupationId',
 							maxWidth : 200,
 							labelWidth : 70,
 							width : '20%',
