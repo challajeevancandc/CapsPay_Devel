@@ -12,7 +12,7 @@ Ext.define('CapsPay.view.adminview.client.clientcontracts.ClientContractsModel',
 			stores : {
 				clientContractList : {
 					model : 'CapsPay.model.client.ClientContract',
-					autoLoad : false,
+					autoLoad : true,
 					proxy : {
 						type : 'ajax',
 						url : 'clientContractsController/getClientContractsList',
@@ -24,16 +24,28 @@ Ext.define('CapsPay.view.adminview.client.clientcontracts.ClientContractsModel',
 				},
 				contractList : {
 					model : 'CapsPay.model.setup.Contracts',
-					autoLoad : false,
+					autoLoad : true,
 					proxy : {
 						type : 'ajax',
-						url : 'commonController/getContractsList',
+						url : 'contractController/getContractComboList',
 						extraParams : {
 							filterByParam : 'deleted',
 							orderByParam1 : 'contractName',
 							orderByParam2 : 'contractType'
 
 						},
+						reader : {
+							type : 'json',
+							rootProperty : ''
+						}
+					}
+				},
+				clientComboList : {
+					model : 'CapsPay.model.client.Clients',
+					autoLoad : true,
+					proxy : {
+						type : 'ajax',
+						url : 'clientsController/getClientsComboList',
 						reader : {
 							type : 'json',
 							rootProperty : ''

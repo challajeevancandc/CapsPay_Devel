@@ -1,0 +1,74 @@
+package com.capspay.service.client.impl;
+
+import java.util.ArrayList;
+import java.util.Date;
+import java.util.List;
+
+import javax.transaction.Transactional;
+
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.beans.BeanUtils;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+
+import com.capspay.dao.client.ClientContractDao;
+import com.capspay.dto.client.ClientContractDto;
+import com.capspay.model.client.ClientContract;
+import com.capspay.model.setup.Contract;
+import com.capspay.service.client.ClientContractService;
+/**
+ * This service class performs CRUD operation for the
+ * cl_client_contract(ClientContract) table
+ * 
+ * @author apuppala
+ * 
+ */
+
+@Service(value = "clientContractService")
+@Transactional
+public class ClientContractServiceImpl implements ClientContractService {
+	
+	private static final Logger logger = LoggerFactory.getLogger(ClientContractServiceImpl.class);
+	
+	@Autowired
+	ClientContractDao clientContractDao;
+
+	@Override
+	public List<ClientContractDto> getClientContractsList(final Long clientId) {
+
+		logger.info("ClientContractServiceImpl -> gtClientContractsList");
+		List<ClientContract> clientContractList = clientContractDao.getClientContractsList(clientId);
+		List<ClientContractDto> result = new ArrayList<ClientContractDto>();
+		
+		for (ClientContract clientContract: clientContractList) {
+			ClientContractDto clientContractDto = new ClientContractDto();
+			BeanUtils.copyProperties(clientContract, clientContractDto);
+			Contract contract = clientContract.getContracts();
+			clientContractDto.setContractName(contract.getContractName());
+			clientContractDto.setContractType(contract.getContractType());
+			result.add(clientContractDto);
+		}
+		return result;
+	}
+
+	@Override
+	public ClientContractDto saveOrUpdateClientContracts(ClientContractDto clientContractDto) {
+		
+		logger.info("ClientContractServiceImpl -> saveOrUpdateClientContracts");
+		ClientContract clientContract = new ClientContract();
+		BeanUtils.copyProperties(clientContractDto, clientContract);
+		if(clientContract.getClientContractId().equals("") || clientContract.getClientContractId() < 1) {
+			clientContract.setClientContractId(null);
+			clientContract.setUpdateCount(0);
+		}else{
+			clientContract.setUpdateCount(clientContractDto.getUpdateCount()+1);
+		}
+		clientContract.setUpdateDatetime(new Date());
+		clientContract = this.clientContractDao.saveOrUpdateClientContracts(clientContract);
+		BeanUtils.copyProperties(clientContract, clientContractDto);
+		
+		return clientContractDto;
+	}
+
+}

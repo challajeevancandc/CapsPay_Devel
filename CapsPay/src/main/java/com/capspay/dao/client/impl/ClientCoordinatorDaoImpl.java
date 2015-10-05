@@ -66,7 +66,6 @@ public class ClientCoordinatorDaoImpl implements ClientCoordinatorDao {
 	 */
 
 	@Override
-//	@SuppressWarnings("unchecked")
 	public List<UserClientCoordinatorComboDto> getClientCoordinatorComboList() {
 		List<UserClientCoordinatorComboDto> clientCoordinatorComboList = new ArrayList<UserClientCoordinatorComboDto>();
 		logger.info("ClientCoordinatorsDaoImpl -> getClientCoordinatorComboList");
