@@ -11,5 +11,20 @@ Ext.define('CapsPay.view.adminview.client.clientfees.ClientFeeController', {
 			 * functionality on respective button click
 			 */
 			mixins : [ 'CapsPay.util.CommonToolbarFunction' ],
-			alias : 'controller.client-clientfee-viewctrl'
+			alias : 'controller.client-clientfee-viewctrl',
+			onSaveBtnClick : function(btn) {
+				this.currentForm = this.lookupReference('clientFeeForm');
+				this.currentGrid = this.lookupReference('clientFeeGrid');
+				var clientHeaderCmb = Ext.ComponentQuery.query('#headerClientComboItemId')[0];
+				var formFieldValues = this.currentForm.getValues();
+				formFieldValues.clientId = clientHeaderCmb.getValue();
+				if(this.currentForm.isValid()){
+					// update the record
+					if (formFieldValues.clientFeeId != null && formFieldValues.clientFeeId != '') { 
+						this.saveFormDetails(this.currentGrid, this.currentForm, formFieldValues, true);
+					} else { // new record saving
+						this.saveFormDetails(this.currentGrid, this.currentForm, formFieldValues, false);
+					}
+				}
+			}
 		});

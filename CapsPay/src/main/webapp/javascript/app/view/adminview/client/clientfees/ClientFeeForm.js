@@ -73,7 +73,12 @@ Ext.define('CapsPay.view.adminview.client.clientfees.ClientFeeForm', {
 				checked:true,
 				inputValue : 1,
 				uncheckedValue : 0,
-				name : 'isDefault'
+				name : 'isDefault',
+				reference : 'defaultCheckBoxField'
+				/*	,
+				listeners : {
+					change : 'onDefaultValueChange'
+				}*/
 			}, {
 				xtype : 'customnumberfield',
 				fieldLabel : 'Rate',
@@ -90,7 +95,523 @@ Ext.define('CapsPay.view.adminview.client.clientfees.ClientFeeForm', {
 				name : 'defaultRate'
 			} ]
 
-		}, {
+		}, 
+		{
+			columnWidth : 0.5,
+			maxWidth:550,
+			xtype : 'container',
+			layout : 'column',
+			items : [
+			         
+			         
+			    {
+				xtype : 'fieldcontainer',
+				layout : {
+					type  : 'hbox'
+				},
+				defaults : {
+					labelSeparator : '',
+					margin :'0 20 0 0'
+				},
+				items : [
+				  {
+					  xtype : 'displayfield',
+					  labelWidth:150,
+					  fieldLabel : 'blank',
+					  labelStyle : 'visibility:hidden;'
+				  },       
+				{
+					xtype : 'displayfield',
+					width : 100,
+					fieldLabel : 'Payroll Weeks'
+				},
+				{
+					xtype : 'displayfield',
+					labelWidth : 150,
+					fieldLabel : 'Total Payroll Gross'
+				}
+				]
+			},
+			 {
+				xtype : 'fieldcontainer',
+				layout : {
+					type  : 'hbox'
+				},
+				defaults : {
+					labelSeparator : '',
+					margin :'0 20 0 0'
+				},
+				items : [
+				  {
+					  xtype : 'displayfield',
+					  labelWidth:150,
+					  fieldLabel : 'Not Before Client Payroll'
+				  }, 
+				  {
+						xtype : 'displayfield',
+						width : 100,
+						submitValue : false,
+						reference : 'notBeforeClientPayrollWeeksDisplayField',
+						bind:{
+							hidden : '{!defaultCheckBoxField.checked}'
+						},
+						name : 'notBeforeClientPayrollWeeks'
+					},
+					{
+						xtype : 'numberfield',
+						width : 100,
+						name : 'notBeforeClientPayrollWeeks',
+						reference : 'notBeforeClientPayrollWeeksNumberField',
+						bind:{
+							hidden : '{defaultCheckBoxField.checked}'
+						},
+						allowDecimals: false,
+						value : 0,
+						minValue : 0, //prevents negative numbers
+					    // Remove spinner buttons, and arrow key and mouse wheel listeners
+					    hideTrigger : true,
+					    keyNavEnabled : false,
+					    maxLength : 4
+					},
+					 {
+						xtype : 'displayfield',
+						width : 100,
+						submitValue : false,
+						bind:{
+							hidden : '{!defaultCheckBoxField.checked}'
+						},
+						reference : 'notBeforeClientTotalGrossDisplayField',
+						name : 'notBeforeClientTotalGross'
+					}, 
+					{
+						xtype : 'customnumberfield',
+						width : 100,
+						name : 'notBeforeClientTotalGross',
+						reference : 'notBeforeClientTotalGrossNumberField',
+						bind:{
+							hidden : '{defaultCheckBoxField.checked}'
+						},
+						allowDecimals: false,
+						minValue : 0, //prevents negative numbers
+					    // Remove spinner buttons, and arrow key and mouse wheel listeners
+					    hideTrigger : true,
+					    keyNavEnabled : false,
+					    maxValue : 9999999
+					}
+				]
+			},
+			 {
+				xtype : 'fieldcontainer',
+				layout : {
+					type  : 'hbox'
+				},
+				defaults : {
+					labelSeparator : '',
+					margin :'0 20 0 0'
+				},
+				items : [
+				  {
+					  xtype : 'displayfield',
+					  labelWidth:150,
+					  fieldLabel : 'blank',
+					  labelStyle : 'visibility:hidden;'
+				  },       
+				{
+					xtype : 'displayfield',
+					width : 100,
+					fieldLabel : 'Min'
+				},
+				{
+					xtype : 'displayfield',
+					fieldLabel : 'Cap'
+				}
+				]
+			},
+			 {
+				xtype : 'fieldcontainer',
+				layout : {
+					type  : 'hbox'
+				},
+				defaults : {
+					labelSeparator : '',
+					margin :'0 20 0 0'
+				},
+				items : [
+				  {
+					  xtype : 'displayfield',
+					  labelWidth:150,
+					  fieldLabel : 'Person Invoice Amt'
+				  }, 
+				  {
+						xtype : 'displayfield',
+						width : 100,
+						submitValue : false,
+						reference : 'minPersonInvoiceAmtDisplayField',
+						bind:{
+							hidden : '{!defaultCheckBoxField.checked}'
+						},
+						name : 'minPersonInvoiceAmt'
+					},
+					{
+						xtype : 'customnumberfield',
+						width : 100,
+						name : 'minPersonInvoiceAmt',
+						reference : 'minPersonInvoiceAmtNumberField',
+						bind:{
+							hidden : '{defaultCheckBoxField.checked}'
+						},
+						allowDecimals : false,
+						minValue : 0, //prevents negative numbers
+					    // Remove spinner buttons, and arrow key and mouse wheel listeners
+					    hideTrigger : true,
+					    keyNavEnabled : false,
+					    maxValue : 9999999
+					},
+					{
+						xtype : 'displayfield',
+						width : 100,
+						submitValue : false,
+						reference : 'capPersonInvoiceAmtDisplayField',
+						bind:{
+							hidden : '{!defaultCheckBoxField.checked}'
+						},
+						name : 'capPersonInvoiceAmt'
+					}, 
+					{
+						xtype : 'customnumberfield',
+						width : 100,
+						name : 'capPersonInvoiceAmt',
+						reference : 'capPersonInvoiceAmtNumberField',
+						bind:{
+							hidden : '{defaultCheckBoxField.checked}'
+						},
+						allowDecimals: false,
+						minValue : 0, //prevents negative numbers
+					    // Remove spinner buttons, and arrow key and mouse wheel listeners
+					    hideTrigger : true,
+					    keyNavEnabled : false,
+					    maxValue : 9999999
+					}
+				]
+			},
+			 {
+				xtype : 'fieldcontainer',
+				layout : {
+					type  : 'hbox'
+				},
+				defaults : {
+					labelSeparator : '',
+					margin :'0 20 0 0'
+				},
+				items : [
+				  {
+					  xtype : 'displayfield',
+					  labelWidth:150,
+					  fieldLabel : 'Person Day Invoice Amt'
+				  }, 
+				  {
+						xtype : 'displayfield',
+						width : 100,
+						submitValue : false,
+						reference : 'minPersonDayInvoiceAmtDisplayField',
+						bind:{
+							hidden : '{!defaultCheckBoxField.checked}'
+						},
+						name : 'minPersonDayInvoiceAmt'
+					},
+					{
+						xtype : 'customnumberfield',
+						width : 100,
+						name : 'minPersonDayInvoiceAmt',
+						reference : 'minPersonDayInvoiceAmtNumberField',
+						bind:{
+							hidden : '{defaultCheckBoxField.checked}'
+						},
+						allowDecimals: false,
+						minValue : 0, //prevents negative numbers
+					    // Remove spinner buttons, and arrow key and mouse wheel listeners
+					    hideTrigger : true,
+					    keyNavEnabled : false,
+					    maxValue : 9999999
+					},
+					{
+						xtype : 'displayfield',
+						width : 100,
+						submitValue : false,
+						reference : 'capPersonDayInvoiceAmtDisplayField',
+						bind:{
+							hidden : '{!defaultCheckBoxField.checked}'
+						},
+						name : 'capPersonDayInvoiceAmt'
+					},
+					{
+						xtype : 'customnumberfield',
+						width : 100,
+						name : 'capPersonDayInvoiceAmt',
+						reference : 'capPersonDayInvoiceAmtNumberField',
+						bind:{
+							hidden : '{defaultCheckBoxField.checked}'
+						},
+						allowDecimals: false,
+						minValue : 0, //prevents negative numbers
+					    // Remove spinner buttons, and arrow key and mouse wheel listeners
+					    hideTrigger : true,
+					    keyNavEnabled : false,
+					    maxValue : 9999999
+					}
+				]
+			},
+			 {
+				xtype : 'fieldcontainer',
+				layout : {
+					type  : 'hbox'
+				},
+				defaults : {
+					labelSeparator : '',
+					margin :'0 20 0 0'
+				},
+				items : [
+				  {
+					  xtype : 'displayfield',
+					  labelWidth:150,
+					  fieldLabel : 'Person Period Invoice Amt'
+				  }, 
+				  {
+						xtype : 'displayfield',
+						width : 100,
+						submitValue : false,
+						reference : 'minPersonPeriodInvoiceAmtDisplayField',
+						bind:{
+							hidden : '{!defaultCheckBoxField.checked}'
+						},
+						name : 'minPersonPeriodInvoiceAmt'
+					},
+					{
+						xtype : 'customnumberfield',
+						width : 100,
+						name : 'minPersonPeriodInvoiceAmt',
+						reference : 'minPersonPeriodInvoiceAmtNumberField',
+						bind:{
+							hidden : '{defaultCheckBoxField.checked}'
+						},
+						allowDecimals: false,
+						minValue : 0, //prevents negative numbers
+					    // Remove spinner buttons, and arrow key and mouse wheel listeners
+					    hideTrigger : true,
+					    keyNavEnabled : false,
+					    maxValue : 9999999
+					},
+					{
+						xtype : 'displayfield',
+						width : 100,
+						submitValue : false,
+						reference : 'capPersonPeriodInvoiceAmtDisplayField',
+						bind:{
+							hidden : '{!defaultCheckBoxField.checked}'
+						},
+						name : 'capPersonPeriodInvoiceAmt'
+					},
+					{
+						xtype : 'customnumberfield',
+						width : 100,
+						name : 'capPersonPeriodInvoiceAmt',
+						reference : 'capPersonPeriodInvoiceAmtNumberField',
+						bind:{
+							hidden : '{defaultCheckBoxField.checked}'
+						},
+						allowDecimals: false,
+						minValue : 0, //prevents negative numbers
+					    // Remove spinner buttons, and arrow key and mouse wheel listeners
+					    hideTrigger : true,
+					    keyNavEnabled : false,
+					    maxValue : 9999999
+					}
+				]
+			},
+			 {
+				xtype : 'fieldcontainer',
+				layout : {
+					type  : 'hbox'
+				},
+				defaults : {
+					labelSeparator : '',
+					margin :'0 20 0 0'
+				},
+				items : [
+				  {
+					  xtype : 'displayfield',
+					  labelWidth:150,
+					  fieldLabel : 'Total Person YTD Amt'
+				  }, 
+				  {
+						xtype : 'displayfield',
+						width : 100,
+						submitValue : false,
+						style : 'visibility : hidden;',
+						reference : 'minTotalPersonYtdAmtDisplayField',
+						bind:{
+							hidden : '{!defaultCheckBoxField.checked}'
+						},
+						name : 'minTotalPersonYtdAmt'
+					},
+					{
+						xtype : 'customnumberfield',
+						width : 100,
+						style : 'visibility : hidden;',
+						submitValue : false,
+						name : 'minTotalPersonYtdAmt',
+						reference : 'minTotalPersonYtdAmtNumberField',
+						bind:{
+							hidden : '{defaultCheckBoxField.checked}'
+						},
+						allowDecimals: false,
+						minValue : 0, //prevents negative numbers
+					    // Remove spinner buttons, and arrow key and mouse wheel listeners
+					    hideTrigger : true,
+					    keyNavEnabled : false,
+					    maxValue : 9999999
+					},
+					{
+						xtype : 'displayfield',
+						width : 100,
+						submitValue : false,
+						reference : 'capTotalPersonYtdAmtDisplayField',
+						bind:{
+							hidden : '{!defaultCheckBoxField.checked}'
+						},
+						name : 'capTotalPersonYtdAmt'
+					},
+					{
+						xtype : 'customnumberfield',
+						width : 100,
+						name : 'capTotalPersonYtdAmt',
+						reference : 'capTotalPersonYtdAmtNumberField',
+						bind:{
+							hidden : '{defaultCheckBoxField.checked}'
+						},
+						allowDecimals: false,
+						minValue : 0, //prevents negative numbers
+					    // Remove spinner buttons, and arrow key and mouse wheel listeners
+					    hideTrigger : true,
+					    keyNavEnabled : false,
+					    maxValue : 9999999
+					}
+				]
+			},
+			 {
+				xtype : 'fieldcontainer',
+				layout : {
+					type  : 'hbox'
+				},
+				defaults : {
+					labelSeparator : '',
+					margin :'0 20 0 0'
+				},
+				items : [
+				  {
+					  xtype : 'displayfield',
+					  labelWidth:150,
+					  fieldLabel : 'Total Invoice Amt'
+				  }, 
+				  {
+						xtype : 'displayfield',
+						width : 100,
+						submitValue : false,
+						reference : 'minTotalInvoiceAmtDisplayField',
+						bind:{
+							hidden : '{!defaultCheckBoxField.checked}'
+						},
+						name : 'minTotalInvoiceAmt'
+					},
+					{
+						xtype : 'customnumberfield',
+						width : 100,
+						name : 'minTotalInvoiceAmt',
+						reference : 'minTotalInvoiceAmtNumberField',
+						bind:{
+							hidden : '{defaultCheckBoxField.checked}'
+						},
+						allowDecimals: false,
+						minValue : 0, //prevents negative numbers
+					    // Remove spinner buttons, and arrow key and mouse wheel listeners
+					    hideTrigger : true,
+					    keyNavEnabled : false,
+					    maxValue : 9999999
+					},
+					{
+						xtype : 'displayfield',
+						width : 100,
+						submitValue : false,
+						reference : 'capTotalInvoiceAmtDisplayField',
+						bind:{
+							hidden : '{!defaultCheckBoxField.checked}'
+						},
+						name : 'capTotalInvoiceAmt'
+					},
+					{
+						xtype : 'customnumberfield',
+						width : 100,
+						name : 'capTotalInvoiceAmt',
+						reference : 'capTotalInvoiceAmtNumberField',
+						bind:{
+							hidden : '{defaultCheckBoxField.checked}'
+						},
+						allowDecimals: false,
+						minValue : 0, //prevents negative numbers
+					    // Remove spinner buttons, and arrow key and mouse wheel listeners
+					    hideTrigger : true,
+					    keyNavEnabled : false,
+					    maxValue : 9999999
+					}
+				]
+			},
+			 {
+				xtype : 'fieldcontainer',
+				layout : {
+					type  : 'hbox'
+				},
+				defaults : {
+					labelSeparator : '',
+					margin :'0 20 0 0'
+				},
+				items : [
+				  {
+					  xtype : 'displayfield',
+					  labelWidth:150,
+					  fieldLabel : 'Not Before Pay Date'
+				  }, 
+				  {
+						xtype : 'displayfield',
+						width : 100,
+						submitValue : false,
+						reference : 'notBeforePayDateDisplayField',
+						bind:{
+							hidden : '{!defaultCheckBoxField.checked}'
+						},
+						name : 'notBeforePayDate'
+					},{
+						xtype : 'datefield',
+						width : 100,
+						format : Helper.getDefaultDateFormat(),
+						name : 'notBeforePayDate',
+						bind:{
+							hidden : '{defaultCheckBoxField.checked}'
+						},
+						reference : 'notBeforePayDateField'
+					}
+				]
+			}
+			]
+		}
+		
+		
+		
+		
+		
+		
+		
+		//default value when 
+		/*{
 			columnWidth : 0.5,
 			maxWidth:600,
 			xtype : 'container',
@@ -101,6 +622,11 @@ Ext.define('CapsPay.view.adminview.client.clientfees.ClientFeeForm', {
 				defaults : {
 					labelSeparator : '',
 					labelWidth:220
+				},
+				layout : {
+					type : 'vbox',
+					align : 'stretch',
+					pack : 'start'
 				},
 				items : [ {
 					xtype : 'displayfield',
@@ -138,32 +664,154 @@ Ext.define('CapsPay.view.adminview.client.clientfees.ClientFeeForm', {
 				defaults : {
 					labelSeparator : ''
 				},
+				layout : {
+					type : 'vbox',
+					align : 'stretch',
+					pack : 'start'
+				},
 				items : [ {
 					xtype : 'displayfield',
 					fieldLabel : 'Payroll Weeks',
-				}, {
+				},
+				{
 					xtype : 'displayfield',
+					submitValue : false,
+					reference : 'notBeforeClientPayrollWeeksDisplayField',
+					bind:{
+						hidden : '{!defaultCheckBoxField.checked}'
+					},
 					name : 'notBeforeClientPayrollWeeks'
-				}, {
+				},
+				{
+					xtype : 'numberfield',
+					name : 'notBeforeClientPayrollWeeks',
+					reference : 'notBeforeClientPayrollWeeksNumberField',
+					bind:{
+						hidden : '{defaultCheckBoxField.checked}'
+					},
+					allowDecimals: false,
+					minValue : 0, //prevents negative numbers
+				    // Remove spinner buttons, and arrow key and mouse wheel listeners
+				    hideTrigger : true,
+				    keyNavEnabled : false,
+				    maxLength : 4
+				},
+				
+				{
 					xtype : 'displayfield',
 					fieldLabel : 'Min',
 				}, {
 					xtype : 'displayfield',
+					submitValue : false,
+					reference : 'minPersonInvoiceAmtDisplayField',
+					bind:{
+						hidden : '{!defaultCheckBoxField.checked}'
+					},
 					name : 'minPersonInvoiceAmt'
-				}, {
+				},
+				{
+					xtype : 'customnumberfield',
+					name : 'minPersonInvoiceAmt',
+					reference : 'minPersonInvoiceAmtNumberField',
+					bind:{
+						hidden : '{defaultCheckBoxField.checked}'
+					},
+					allowDecimals : false,
+					minValue : 0, //prevents negative numbers
+				    // Remove spinner buttons, and arrow key and mouse wheel listeners
+				    hideTrigger : true,
+				    keyNavEnabled : false,
+				    maxValue : 9999999
+				},
+				{
 					xtype : 'displayfield',
+					submitValue : false,
+					reference : 'minPersonDayInvoiceAmtDisplayField',
+					bind:{
+						hidden : '{!defaultCheckBoxField.checked}'
+					},
 					name : 'minPersonDayInvoiceAmt'
-				}, {
+				},
+				{
+					xtype : 'customnumberfield',
+					name : 'minPersonDayInvoiceAmt',
+					reference : 'minPersonDayInvoiceAmtNumberField',
+					bind:{
+						hidden : '{defaultCheckBoxField.checked}'
+					},
+					allowDecimals: false,
+					minValue : 0, //prevents negative numbers
+				    // Remove spinner buttons, and arrow key and mouse wheel listeners
+				    hideTrigger : true,
+				    keyNavEnabled : false,
+				    maxValue : 9999999
+				},
+				
+				{
 					xtype : 'displayfield',
+					submitValue : false,
+					reference : 'minPersonPeriodInvoiceAmtDisplayField',
+					bind:{
+						hidden : '{!defaultCheckBoxField.checked}'
+					},
 					name : 'minPersonPeriodInvoiceAmt'
-				}, {
+				},
+				{
+					xtype : 'customnumberfield',
+					name : 'minPersonPeriodInvoiceAmt',
+					reference : 'minPersonPeriodInvoiceAmtNumberField',
+					bind:{
+						hidden : '{defaultCheckBoxField.checked}'
+					},
+					allowDecimals: false,
+					minValue : 0, //prevents negative numbers
+				    // Remove spinner buttons, and arrow key and mouse wheel listeners
+				    hideTrigger : true,
+				    keyNavEnabled : false,
+				    maxValue : 9999999
+				},
+				
+				{
 					xtype : 'displayfield'
 				}, {
 					xtype : 'displayfield',
-					name : 'minInvoiceAmt'
-				}, {
+					submitValue : false,
+					reference : 'minTotalInvoiceAmtDisplayField',
+					bind:{
+						hidden : '{!defaultCheckBoxField.checked}'
+					},
+					name : 'minTotalInvoiceAmt'
+				},
+				{
+					xtype : 'customnumberfield',
+					name : 'minTotalInvoiceAmt',
+					reference : 'minTotalInvoiceAmtNumberField',
+					bind:{
+						hidden : '{defaultCheckBoxField.checked}'
+					},
+					allowDecimals: false,
+					minValue : 0, //prevents negative numbers
+				    // Remove spinner buttons, and arrow key and mouse wheel listeners
+				    hideTrigger : true,
+				    keyNavEnabled : false,
+				    maxValue : 9999999
+				},
+				{
 					xtype : 'displayfield',
+					submitValue : false,
+					reference : 'notBeforePayDateDisplayField',
+					bind:{
+						hidden : '{!defaultCheckBoxField.checked}'
+					},
 					name : 'notBeforePayDate'
+				},{
+					xtype : 'datefield',
+					format : Helper.getDefaultDateFormat(),
+					name : 'notBeforePayDate',
+					bind:{
+						hidden : '{defaultCheckBoxField.checked}'
+					},
+					reference : 'notBeforePayDateField'
 				} ]
 			}, {
 				columnWidth : 0.3,
@@ -172,33 +820,168 @@ Ext.define('CapsPay.view.adminview.client.clientfees.ClientFeeForm', {
 					labelSeparator : '',
 					labelWidth:130
 				},
+				layout : {
+					type : 'vbox',
+					align : 'stretch',
+					pack : 'start'
+				},
 				items : [ {
 					xtype : 'displayfield',
 					fieldLabel : 'Total Payroll Gross',
 				}, {
 					xtype : 'displayfield',
+					submitValue : false,
+					bind:{
+						hidden : '{!defaultCheckBoxField.checked}'
+					},
+					reference : 'notBeforeClientTotalGrossDisplayField',
 					name : 'notBeforeClientTotalGross'
-				}, {
+				}, 
+				{
+					xtype : 'customnumberfield',
+					name : 'notBeforeClientTotalGross',
+					reference : 'notBeforeClientTotalGrossNumberField',
+					bind:{
+						hidden : '{defaultCheckBoxField.checked}'
+					},
+					allowDecimals: false,
+					minValue : 0, //prevents negative numbers
+				    // Remove spinner buttons, and arrow key and mouse wheel listeners
+				    hideTrigger : true,
+				    keyNavEnabled : false,
+				    maxValue : 9999999
+				},
+				{
 					xtype : 'displayfield',
 					fieldLabel : 'Cap',
-				}, {
+				},
+				{
 					xtype : 'displayfield',
+					submitValue : false,
+					reference : 'capPersonInvoiceAmtDisplayField',
+					bind:{
+						hidden : '{!defaultCheckBoxField.checked}'
+					},
 					name : 'capPersonInvoiceAmt'
-				}, {
+				}, 
+				{
+					xtype : 'customnumberfield',
+					name : 'capPersonInvoiceAmt',
+					reference : 'capPersonInvoiceAmtNumberField',
+					bind:{
+						hidden : '{defaultCheckBoxField.checked}'
+					},
+					allowDecimals: false,
+					minValue : 0, //prevents negative numbers
+				    // Remove spinner buttons, and arrow key and mouse wheel listeners
+				    hideTrigger : true,
+				    keyNavEnabled : false,
+				    maxValue : 9999999
+				},
+				{
 					xtype : 'displayfield',
+					submitValue : false,
+					reference : 'capPersonDayInvoiceAmtDisplayField',
+					bind:{
+						hidden : '{!defaultCheckBoxField.checked}'
+					},
 					name : 'capPersonDayInvoiceAmt'
-				}, {
+				},
+				{
+					xtype : 'customnumberfield',
+					name : 'capPersonDayInvoiceAmt',
+					reference : 'capPersonDayInvoiceAmtNumberField',
+					bind:{
+						hidden : '{defaultCheckBoxField.checked}'
+					},
+					allowDecimals: false,
+					minValue : 0, //prevents negative numbers
+				    // Remove spinner buttons, and arrow key and mouse wheel listeners
+				    hideTrigger : true,
+				    keyNavEnabled : false,
+				    maxValue : 9999999
+				},
+				{
 					xtype : 'displayfield',
+					submitValue : false,
+					reference : 'capPersonPeriodInvoiceAmtDisplayField',
+					bind:{
+						hidden : '{!defaultCheckBoxField.checked}'
+					},
 					name : 'capPersonPeriodInvoiceAmt'
-				}, {
+				},
+				{
+					xtype : 'customnumberfield',
+					name : 'capPersonPeriodInvoiceAmt',
+					reference : 'capPersonPeriodInvoiceAmtNumberField',
+					bind:{
+						hidden : '{defaultCheckBoxField.checked}'
+					},
+					allowDecimals: false,
+					minValue : 0, //prevents negative numbers
+				    // Remove spinner buttons, and arrow key and mouse wheel listeners
+				    hideTrigger : true,
+				    keyNavEnabled : false,
+				    maxValue : 9999999
+				},
+				{
 					xtype : 'displayfield',
-					name : 'capTotalInvoiceAmt'
-				}, {
+					submitValue : false,
+					reference : 'capTotalPersonYtdAmtDisplayField',
+					bind:{
+						hidden : '{!defaultCheckBoxField.checked}'
+					},
+					name : 'capTotalPersonYtdAmt'
+				},
+				{
+					xtype : 'customnumberfield',
+					name : 'capTotalPersonYtdAmt',
+					reference : 'capTotalPersonYtdAmtNumberField',
+					bind:{
+						hidden : '{defaultCheckBoxField.checked}'
+					},
+					allowDecimals: false,
+					minValue : 0, //prevents negative numbers
+				    // Remove spinner buttons, and arrow key and mouse wheel listeners
+				    hideTrigger : true,
+				    keyNavEnabled : false,
+				    maxValue : 9999999
+				},
+				{
 					xtype : 'displayfield',
+					submitValue : false,
+					reference : 'capTotalInvoiceAmtDisplayField',
+					bind:{
+						hidden : '{!defaultCheckBoxField.checked}'
+					},
 					name : 'capTotalInvoiceAmt'
-				} ]
+				},
+				{
+					xtype : 'customnumberfield',
+					name : 'capTotalInvoiceAmt',
+					reference : 'capTotalInvoiceAmtNumberField',
+					bind:{
+						hidden : '{defaultCheckBoxField.checked}'
+					},
+					allowDecimals: false,
+					minValue : 0, //prevents negative numbers
+				    // Remove spinner buttons, and arrow key and mouse wheel listeners
+				    hideTrigger : true,
+				    keyNavEnabled : false,
+				    maxValue : 9999999
+				}
+				]
 			} ]
-		} ]
+		}*/
+		
+		
+		
+		
+		
+		
+		
+		
+		]
 	}, {
 		xtype : 'container',
 		layout : 'hbox',
