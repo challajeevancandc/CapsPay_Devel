@@ -4,6 +4,64 @@
 
 <mapper namespace="contractUnionSheduleOccupationSqlMap">
     <select id="getContractUnionScheduleOccupationComboListByScheduleId" parameterType="java.lang.Long" resultType="com.capspay.dto.combo.ContractUnionScheduleOccupationComboDto">
-		 
+		<![CDATA[
+	   SELECT distinct 
+           t1.IDSCHEDULE AS contractUnionScheduleId
+          ,t1.OCC_CODE AS occupationCode
+          ,t1.DESCRIPTION AS description
+          ,CASE WHEN ( t1.GUARANTEE_DAYS > 0 OR t1.GUARANTEE_HOURS > 0 )
+                THEN t1.GUARANTEE_DAYS
+                ELSE s.GUARANTEE_DAYS END AS guaranteeDays
+          ,CASE WHEN ( t1.GUARANTEE_DAYS > 0 OR t1.GUARANTEE_HOURS > 0 )
+                THEN t1.GUARANTEE_HOURS
+                ELSE s.GUARANTEE_HRS END AS guaranteeHours
+          ,CASE WHEN ( t1.DISTANT_GUARANTEE_DAYS > 0 OR t1.DISTANT_GUARANTEE_HOURS > 0 )
+                THEN t1.DISTANT_GUARANTEE_DAYS
+                ELSE s.DISTANT_GUARANTEE_DAYS END AS distantGuaranteeDays
+          ,CASE WHEN ( t1.DISTANT_GUARANTEE_DAYS > 0 OR t1.DISTANT_GUARANTEE_HOURS > 0 )
+                THEN t1.DISTANT_GUARANTEE_HOURS
+                ELSE s.DISTANT_GUARANTEE_HRS END AS distantGuaranteeHours
+          ,COALESCE(t2.work_zone,'') AS workZone
+          ,COALESCE(t2.SCALE_RATE,0) AS scaleRate
+          ,COALESCE(t2.DISTANT_SCALE_RATE,0) AS distantScaleRate
+          ,COALESCE(t2.HOURLY_SCALE_RATE,0) AS hourlyScaleRate
+          ,COALESCE(t2.HOURLY_SCALE_OT_RATE,0) AS hourlyScaleOtRate
+          ,COALESCE(t2.DISTANT_HOURLY_SCALE_OT_RATE,0) AS distantHourlyScaleOtRate
+          ,COALESCE(t2.RATE_UNITS,'0') AS rateUnits
+          ,CASE WHEN s.pay_prod_fee = 0 THEN 0 ELSE COALESCE(t2.scale_prod_fee,0) END AS scaleProdFee
+          ,CASE WHEN s.pay_prod_fee = 0 THEN '' ELSE COALESCE(t2.scale_prod_fee_units,'') END AS scaleProdFeeUnits
+          ,CASE WHEN s.pay_prod_fee = 0 THEN 0 ELSE COALESCE(t2.distant_scale_prod_fee,0) END AS distantScaleProdFee
+          ,t1.IDSCHEDULEOCCUPATION AS contractUnionScheduleOccupationId
+          ,t1.DELETED AS deleted
+          ,t1.UPDATE_COUNT AS updateCount
+          ,t1.UPDATE_USER AS updateUser
+      FROM 
+          hg_schedule_occupation t1
+          INNER JOIN hg_schedule s ON t1.idschedule = s.idschedule AND s.deleted = 0
+          LEFT OUTER JOIN hg_scale_rate t2 
+          ON t1.idScheduleOccupation = t2.idScheduleOccupation
+          AND t2.Deleted = 0
+          AND t1.Deleted = 0
+          AND t1.is_active = 1
+	  LEFT OUTER JOIN (
+		SELECT dr.idScheduleOccupation, MAX(effective_date) AS effective_date
+		FROM hg_scale_rate dr
+		inner join hg_schedule_occupation drso 
+		      on dr.idScheduleOccupation = drso.idScheduleOccupation
+		      and drso.idSchedule = #{contractUnionScheduleId}
+		      and drso.deleted = 0
+		      and dr.deleted = 0
+	                WHERE dr.effective_date < GETDATE() 
+			GROUP BY dr.idScheduleOccupation
+		) srmax
+          ON srmax.idScheduleOccupation = t1.idScheduleOccupation
+      WHERE
+          t1.IDSCHEDULE = #{contractUnionScheduleId}
+          AND (srmax.effective_date IS NULL OR t2.effective_date = srmax.effective_date)
+          AND t1.Deleted = 0
+      ORDER BY
+          t1.OCC_CODE,
+          t1.DESCRIPTION;
+          ]]>     
     </select>
     </mapper>
