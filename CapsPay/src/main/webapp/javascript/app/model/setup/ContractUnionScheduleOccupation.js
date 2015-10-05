@@ -13,7 +13,7 @@ Ext.define('CapsPay.model.setup.ContractUnionScheduleOccupation', {
 				type : 'int'
 			},
 			{
-				name : 'scheduleId',
+				name : 'contractUnionScheduleId',
 				type : 'int'
 			},
 			{
@@ -25,19 +25,19 @@ Ext.define('CapsPay.model.setup.ContractUnionScheduleOccupation', {
 				type : 'string'
 			},
 			{
-				name : 'gtyDays',
+				name : 'guaranteeDays',
 				type : 'int'
 			},
 			{
-				name : 'gtyHours',
+				name : 'guaranteeHours',
 				type : 'float'
 			},
 			{
-				name : 'distGtyHours',
+				name : 'distantGuaranteeHours',
 				type : 'float'
 			},
 			{
-				name : 'distGtyDays',
+				name : 'distantGuaranteeDays',
 				type : 'int'
 			},
 			{
