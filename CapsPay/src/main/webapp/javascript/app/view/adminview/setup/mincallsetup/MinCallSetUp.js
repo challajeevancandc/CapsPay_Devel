@@ -38,16 +38,16 @@ Ext.define('CapsPay.view.adminview.setup.mincallsetup.MinCallSetUp', {
 			fieldLabel : 'Contract Name',
 			cls : 'tbLblCls',
 			labelSeparator : '',
-			valueField : 'id',
+			valueField : 'contractId',
 			displayField : 'contractName',
 			emptyText : 'Select Contract...',
-			reference : 'gridMinCallSetUpCmb',
+			reference : 'gridContractNameCmb',
 			queryMode : 'local',
-			allowBlank : false,
+			forceSelection : true,
 			maxWidth : 300,
 			width : '50%',
 			listConfig : {
-				minWidth : 300
+				minWidth : 350
 			},
 			bind : {
 				store : '{contractList}'

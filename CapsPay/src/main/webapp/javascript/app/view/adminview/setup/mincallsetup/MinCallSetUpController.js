@@ -12,16 +12,47 @@ Ext.define('CapsPay.view.adminview.setup.mincallsetup.MinCallSetUpController', {
 	 */
 	mixins : [ 'CapsPay.util.CommonToolbarFunction' ],
 	alias : 'controller.setup-mincallsetup-viewctrl',
+	
 	onContractSelect : function(cmb, rec, eOpts) {
-		var store = this.getStore('minCallSetUpList');
-		//load min call setup store based upon contract id
-		Helper.getStoreRecordsBasedUponId(store, cmb);
-		//Searching the save button
-		var saveBtn = Ext.ComponentQuery.query('button[text="Save"]', cmb.up(
-				'tabpanel').getActiveTab())[0];
-		if (saveBtn) {
-			//enabling save button
-			saveBtn.setDisabled(false);
+		var contractNameCmb = this.lookupReference('gridContractNameCmb');
+		var unionLocalStore = this.getStore('contractUnionComboListByContractId');
+		
+		if (contractNameCmb.getValue()) {
+			// To populate Union Local Combo based on contractID
+			unionLocalStore.getProxy().setExtraParams({
+				'contractId' : contractNameCmb.getValue()
+			});
+			unionLocalStore.load();
+			//Searching the save button
+			var saveBtn = Ext.ComponentQuery.query('button[text="Save"]', cmb.up('tabpanel').getActiveTab())[0];
+			if (saveBtn) {
+				//enabling save button
+				saveBtn.setDisabled(false);
+			}
+		}
+	},
+	onContractUnionLocalSelect : function(cmb, rec, eOpts) {
+		var contractUnionCmb = this.lookupReference('contractUnoinLocalCmb');
+		var contractUnionScheduleStore = this.getStore('contractUnionScheduleComboListByUnionId');
+		
+		if (contractUnionCmb.getValue()) {
+			// To populate Contract Union Schedule List based on UnionLocalId
+			contractUnionScheduleStore.getProxy().setExtraParams({
+				'contractUnionId' : contractUnionCmb.getValue()
+			});
+			contractUnionScheduleStore.load();
+		}
+	},
+	onContractUnionLocalScheduleSelect : function(cmb, rec,eOpts) {
+		var contractUnionScheduleCmb = this.lookupReference('contractUnoinScheduleCmb');
+		var contractUnionScheduleOccStore = this.getStore('contractUnionScheduleOccupationComboListByScheduleId');
+		
+		if (contractUnionScheduleCmb.getValue()) {
+			// To populate Contract Union Schedule Occupation List based on scheduleId
+			contractUnionScheduleOccStore.getProxy().setExtraParams({
+				'contractUnionScheduleId' : contractUnionScheduleCmb.getValue()
+			});
+			contractUnionScheduleOccStore.load();
 		}
 	},
 	/*used this viewmodel initialization function to disable the save button when viewmodel is initializing*/
