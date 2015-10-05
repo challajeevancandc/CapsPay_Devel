@@ -15,7 +15,7 @@ Ext.define('CapsPay.view.mainview.client.clientexpensecostcodes.ClientExpenseCos
 							autoLoad : false,
 							proxy : {
 								type : 'ajax',
-								url : '',
+								url : 'clientExpenseCostCodeController/getClientExpenseCostCodeList',
 								reader : {
 									type : 'json',
 									rootProperty : ''

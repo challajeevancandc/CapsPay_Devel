@@ -188,70 +188,70 @@ Ext.define('CapsPay.view.adminview.client.clientexpensecostcodes.ClientExpenseCo
 					fieldLabel : 'Tk1 Val',
 					maxWidth : 150,
 					maxLength : 20,
-					name : 'tk1Val'
+					name : 'tk1Value'
 				},{
 					xtype : 'customtextfield',
 					fieldLabel : 'Tk2 Val',
 					maxWidth : 150,
 					maxLength : 20,
 					margin : '0 0 0 5',
-					name : 'tk2Val'
+					name : 'tk2Value'
 				},{
 					xtype : 'customtextfield',
 					fieldLabel : 'Tk3 Val',
 					maxWidth : 150,
 					maxLength : 20,
 					margin : '0 0 0 5',
-					name : 'tk3Val'
+					name : 'tk3Value'
 				},{
 					xtype : 'customtextfield',
 					fieldLabel : 'Tk4 Val',
 					maxWidth : 150,
 					maxLength : 20,
 					margin : '0 0 0 5',
-					name : 'tk4Val'
+					name : 'tk4Value'
 				},{
 					xtype : 'customtextfield',
 					fieldLabel : 'Tk5 Val',
 					maxWidth : 150,
 					maxLength : 20,
 					margin : '0 0 0 5',
-					name : 'tk5Val'
+					name : 'tk5Value'
 				},{
 					xtype : 'customtextfield',
 					fieldLabel : 'Tk6 Val',
 					maxWidth : 150,
 					maxLength : 20,
 					margin : '0 0 0 5',
-					name : 'tk6Val'
+					name : 'tk6Value'
 				},{
 					xtype : 'customtextfield',
 					fieldLabel : 'Tk7 Val',
 					maxWidth : 150,
 					maxLength : 20,
 					margin : '0 0 0 5',
-					name : 'tk7Val'
+					name : 'tk7Value'
 				},{
 					xtype : 'customtextfield',
 					fieldLabel : 'Tk8 Val',
 					maxWidth : 150,
 					maxLength : 20,
 					margin : '0 0 0 5',
-					name : 'tk8Val'
+					name : 'tk8Value'
 				},{
 					xtype : 'customtextfield',
 					fieldLabel : 'Tk9 Val',
 					maxWidth : 150,
 					maxLength : 20,
 					margin : '0 0 0 5',
-					name : 'tk9Val'
+					name : 'tk9Value'
 				},{
 					xtype : 'customtextfield',
 					fieldLabel : 'Tk10 Val',
 					maxWidth : 150,
 					maxLength : 20,
 					margin : '0 0 0 5',
-					name : 'tk10Val'
+					name : 'tk10Value'
 				}  ]
 			},
 			{
