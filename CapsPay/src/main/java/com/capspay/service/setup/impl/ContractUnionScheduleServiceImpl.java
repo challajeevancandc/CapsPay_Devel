@@ -12,6 +12,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import com.capspay.dao.setup.ContractUnionScheduleDao;
+import com.capspay.dto.combo.ContractUnionScheduleComboDto;
 import com.capspay.dto.setup.ContractUnionScheduleDto;
 import com.capspay.model.setup.ContractUnionSchedule;
 import com.capspay.service.setup.ContractUnionScheduleService;
@@ -61,6 +62,23 @@ public class ContractUnionScheduleServiceImpl implements ContractUnionScheduleSe
 		contractUnionSchedule = this.contractUnionScheduleDao.saveOrUpdateContractUnionSchedule(contractUnionSchedule);
 		BeanUtils.copyProperties(contractUnionSchedule, contractUnionScheduleDto);
 		return contractUnionScheduleDto;
+	}
+	
+	/**
+	 * to get the all Contract Union Schedule combo list by contractUnionId
+	 * 
+	 * @author svangara
+	 */
+
+	@Override
+	public List<ContractUnionScheduleComboDto> getContractUnionScheduleComboListByUnionId(Long contractUnionId) {
+		logger.info("ContractUnionScheduleServiceImpl -> getContractUnionScheduleComboListByUnionId");
+		List<ContractUnionScheduleComboDto> contractUnionScheduleComboListByUnionId = contractUnionScheduleDao.getContractUnionScheduleComboListByUnionId(contractUnionId);
+		return contractUnionScheduleComboListByUnionId;
+	}
+
+	public void setContractUnionScheduleDao(ContractUnionScheduleDao contractUnionScheduleDao) {
+		this.contractUnionScheduleDao = contractUnionScheduleDao;
 	}
 
 }

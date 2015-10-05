@@ -14,28 +14,38 @@ Ext.define('CapsPay.view.adminview.setup.contractunionscheduleoccupations.Contra
 	mixins : [ 'CapsPay.util.CommonToolbarFunction' ],
 	requires : [ 'CapsPay.view.adminview.setup.contractunionscheduleoccupations.CostCodeSearchWindow' ],
 	alias : 'controller.setup-contractunionscheduleoccupation-viewctrl',
+
 	onContractSelect : function(cmb, rec, eOpts) {
-		var store = this
-				.getStore('setupContractUnionLocalList');
-		// populate union locals combo based upon contract id
-		Helper.getStoreRecordsBasedUponId(store, cmb);
+		var contractNameCmb = this.lookupReference('gridContractNameCmb');
+		var unionLocalStore = this.getStore('contractUnionComboListByContractId');
+		
+		if (contractNameCmb.getValue()) {
+			// To populate Union Local Combo based on contractID
+			unionLocalStore.getProxy().setExtraParams({
+				'contractId' : contractNameCmb.getValue()
+			});
+			unionLocalStore.load();
+		}
 	},
 	onContractUnionLocalSelect : function(cmb, rec, eOpts) {
-		var store = this
-				.getStore('setupContractUnionLocalScheduleList');
-		// populate union locals combo based upon contract id
-		Helper.getStoreRecordsBasedUponId(store, cmb);
+		var contractUnionCmb = this.lookupReference('gridContractUnoinLocalCmb');
+		var contractUnionScheduleStore = this.getStore('contractUnionScheduleComboListByUnionId');
+		
+		if (contractUnionCmb.getValue()) {
+			// To populate Contract Union Schedule List based on UnionLocalId
+			contractUnionScheduleStore.getProxy().setExtraParams({
+				'contractUnionId' : contractUnionCmb.getValue()
+			});
+			contractUnionScheduleStore.load();
+		}
 	},
-	onContractUnionLocalScheduleSelect : function(cmb, rec,
-			eOpts) {
-		var store = this
-				.getStore('setupContractUnionScheduleOccupationList');
+
+	onContractUnionLocalScheduleSelect : function(cmb, rec,	eOpts) {
+		var store = this.getStore('setupContractUnionScheduleOccupationList');
 		// populate union locals combo based upon contract id
 		Helper.getStoreRecordsBasedUponId(store, cmb);
 		// Searching the save button
-		var saveBtn = Ext.ComponentQuery.query(
-				'button[text="Save"]', cmb.up('tabpanel')
-						.getActiveTab())[0];
+		var saveBtn = Ext.ComponentQuery.query('button[text="Save"]', cmb.up('tabpanel').getActiveTab())[0];
 		if (saveBtn) {
 			// enabling save button
 			saveBtn.setDisabled(false);

@@ -22,24 +22,25 @@ Ext.define('CapsPay.view.adminview.setup.contractunionscheduleoccupations.Contra
 				}
 			}
 		},
-		setupContractUnionLocalScheduleList : {
-			model : 'CapsPay.model.setup.ContractUnionScheduleOccupation',
+		contractUnionComboListByContractId : {
+			model : 'CapsPay.model.setup.ContractUnion',
 			autoLoad : false,
+//			autoDestroy : true,
 			proxy : {
 				type : 'ajax',
-				url : 'contractUnionScheduleOccupationController/getContractUnionSchedulesList',
+				url : 'contractUnionController/getContractUnionComboListByContractId',
 				reader : {
 					type : 'json',
 					rootProperty : ''
 				}
 			}
 		},
-		setupContractUnionLocalList : {
-			model : 'CapsPay.model.setup.ContractUnionScheduleOccupation',
+		contractUnionScheduleComboListByUnionId : {
+			model : 'CapsPay.model.setup.ContractUnionSchedule',
 			autoLoad : false,
 			proxy : {
 				type : 'ajax',
-				url : 'contractUnionScheduleOccupationController/getContractUnionLocalList',
+				url : 'contractUnionScheduleController/getContractUnionScheduleComboListByUnionId',
 				reader : {
 					type : 'json',
 					rootProperty : ''

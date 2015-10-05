@@ -12,6 +12,7 @@ import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.capspay.dto.combo.ContractUnionScheduleComboDto;
 import com.capspay.dto.setup.ContractUnionScheduleDto;
 import com.capspay.service.setup.ContractUnionScheduleService;
 
@@ -65,4 +66,22 @@ public class ContractUnionScheduleController {
 		}
 		return contractUnionScheduleDto;
 	}
+	
+	@RequestMapping(value = "/contractUnionScheduleController/getContractUnionScheduleComboListByUnionId", method = RequestMethod.GET)
+	public @ResponseBody
+	List<ContractUnionScheduleComboDto> getContractUnionScheduleComboListByUnionId(Long contractUnionId) {
+		logger.info("contractUnionScheduleController -> getContractUnionScheduleComboListByUnionId");
+		List<ContractUnionScheduleComboDto> contractUnionScheduleComboListByUnionId = new ArrayList<ContractUnionScheduleComboDto>();
+		try {
+			contractUnionScheduleComboListByUnionId = this.contractUnionScheduleService.getContractUnionScheduleComboListByUnionId(contractUnionId);
+		} catch (Exception e) {
+			e.printStackTrace();
+		}
+		return contractUnionScheduleComboListByUnionId;
+	}
+
+	public void setContractUnionScheduleService(ContractUnionScheduleService contractUnionScheduleService) {
+		this.contractUnionScheduleService = contractUnionScheduleService;
+	}
+	
 }
