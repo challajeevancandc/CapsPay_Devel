@@ -92,7 +92,7 @@ Ext.define('CapsPay.view.adminview.setup.contractunionschedules.ContractUnionSch
 					minWidth : 120,
 					flex : 1
 				}, {
-					text : 'Schedule Code',
+					text : 'Schedule Name',
 					dataIndex : 'scheduleName',
 					minWidth : 200,
 					flex : 1
@@ -102,8 +102,14 @@ Ext.define('CapsPay.view.adminview.setup.contractunionschedules.ContractUnionSch
 					minWidth : 350,
 					flex : 1
 				}, {
+					text : 'Contract Union Id',
+					dataIndex : 'contractUnionId',
+					hidden : true,
+					minWidth : 100,
+					flex : 1
+				}, {
 					text : 'ScheduleId',
-					dataIndex : 'scheduleId',
+					dataIndex : 'contractUnionScheduleId',
 					hidden : true,
 					minWidth : 100,
 					flex : 1
@@ -115,19 +121,19 @@ Ext.define('CapsPay.view.adminview.setup.contractunionschedules.ContractUnionSch
 					flex : 1
 				}, {
 					text : 'Exempt Id',
-					dataIndex : 'exemptId',
+					dataIndex : 'isExemptInd',
 					minWidth : 100,
 					hidden : true,
 					flex : 1
 				}, {
 					text : 'On Call Ind',
-					dataIndex : 'onCallInd',
+					dataIndex : 'isOnCallInd',
 					minWidth : 100,
 					hidden : true,
 					flex : 1
 				}, {
 					text : 'Min Call Hrs',
-					dataIndex : 'minCallHrs',
+					dataIndex : 'minimumCallHours',
 					minWidth : 100,
 					hidden : true,
 					flex : 1
@@ -139,25 +145,25 @@ Ext.define('CapsPay.view.adminview.setup.contractunionschedules.ContractUnionSch
 					flex : 1
 				}, {
 					text : 'Guarantee Hrs',
-					dataIndex : 'guaranteeHrs',
+					dataIndex : 'guaranteeHours',
 					minWidth : 100,
 					hidden : true,
 					flex : 1
 				}, {
 					text : 'Timecard Type',
-					dataIndex : 'timecardType',
+					dataIndex : 'timeCardType',
 					minWidth : 100,
 					hidden : true,
 					flex : 1
 				}, {
 					text : 'Waive 2 of 150',
-					dataIndex : 'waive2Of150',
+					dataIndex : 'isWaive2Of150',
 					minWidth : 100,
 					hidden : true,
 					flex : 1
 				}, {
 					text : 'OT Hourly Cap',
-					dataIndex : 'otHourlyCap',
+					dataIndex : 'hourlyOTRateCap',
 					minWidth : 100,
 					hidden : true,
 					flex : 1
@@ -165,13 +171,13 @@ Ext.define('CapsPay.view.adminview.setup.contractunionschedules.ContractUnionSch
 
 				{
 					text : 'Prem Cap Day 6',
-					dataIndex : 'premCapDay6',
+					dataIndex : 'premiumCapForDay6',
 					minWidth : 100,
 					hidden : true,
 					flex : 1
 				}, {
 					text : 'Prem Cap Day 7',
-					dataIndex : 'premCapDay7',
+					dataIndex : 'premiumCapForDay7',
 					minWidth : 100,
 					hidden : true,
 					flex : 1
@@ -183,7 +189,7 @@ Ext.define('CapsPay.view.adminview.setup.contractunionschedules.ContractUnionSch
 					flex : 1
 				}, {
 					text : 'Max Basic Hourly Rate',
-					dataIndex : 'maxBasicHourlyRate',
+					dataIndex : 'maximumBasicHourlyRate',
 					minWidth : 200,
 					hidden : true,
 					flex : 1
@@ -197,193 +203,193 @@ Ext.define('CapsPay.view.adminview.setup.contractunionschedules.ContractUnionSch
 
 				{
 					text : 'Gold Time Paid Gap Interval',
-					dataIndex : 'goldTimePaidGapInterval',
+					dataIndex : 'goldTimePaidGap',
 					minWidth : 200,
 					hidden : true,
 					flex : 1
 				}, {
 					text : 'Gold Time Paid Gap Interval',
-					dataIndex : 'goldTimeUnPaidGapInterval',
+					dataIndex : 'goldTimeUnPaidGap',
 					minWidth : 200,
 					hidden : true,
 					flex : 1
 				}, {
 					text : 'Pay Same As Non-Exempt',
-					dataIndex : 'paySameAsNonExempt',
+					dataIndex : 'isOnCallPaySameAsNonExempt',
 					minWidth : 100,
 					hidden : true,
 					flex : 1
 				}, {
 					text : 'Pay Gold OT Only',
-					dataIndex : 'payGoldOTOnly',
+					dataIndex : 'isPayGoldOTOnly',
 					minWidth : 100,
 					hidden : true,
 					flex : 1
 				}, {
 					text : 'Pay MP',
-					dataIndex : 'payMP',
+					dataIndex : 'isOnCallPayMealPenalty',
 					minWidth : 100,
 					hidden : true,
 					flex : 1
 				}, {
 					text : 'Pay NP',
-					dataIndex : 'payNP',
+					dataIndex : 'isOnCallPayNP',
 					minWidth : 100,
 					hidden : true,
 					flex : 1
 				}, {
 					text : 'Pay RV',
-					dataIndex : 'payRV',
+					dataIndex : 'isOnCallPayRV',
 					minWidth : 100,
 					hidden : true,
 					flex : 1
 				}, {
 					text : 'Max Mult When OT Cap Reached',
-					dataIndex : 'maxMultWhenOTCapReached',
+					dataIndex : 'maximumMultiplierWhenOTCapReached',
 					minWidth : 250,
 					hidden : true,
 					flex : 1
 				}, {
 					text : 'Weekly OT',
-					dataIndex : 'weeklyOT',
+					dataIndex : 'isWeeklyOT',
 					minWidth : 100,
 					hidden : true,
 					flex : 1
 				}, {
 					text : 'Scale OT',
-					dataIndex : 'scaleOT',
+					dataIndex : 'isUseScaleOTRate',
 					minWidth : 100,
 					hidden : true,
 					flex : 1
 				}, {
 					text : 'Pay LD',
-					dataIndex : 'payLD',
+					dataIndex : 'isOnCallPayLD',
 					minWidth : 100,
 					hidden : true,
 					flex : 1
 				}, {
 					text : 'Dist Gty Days',
-					dataIndex : 'distGtyDays',
+					dataIndex : 'distantGuaranteeDays',
 					minWidth : 100,
 					hidden : true,
 					flex : 1
 				}, {
 					text : 'Dist Gty Hrs',
-					dataIndex : 'distGtyHrs',
+					dataIndex : 'distantGuaranteeHours',
 					minWidth : 250,
 					hidden : true,
 					flex : 1
 				}, {
 					text : 'Pay PF',
-					dataIndex : 'payPF',
+					dataIndex : 'isPayProdFee',
 					minWidth : 100,
 					hidden : true,
 					flex : 1
 				}, {
 					text : 'Pay Shrt Wk Studio',
-					dataIndex : 'payShrtWkStudio',
+					dataIndex : 'isPayShortWeekStudio',
 					minWidth : 100,
 					hidden : true,
 					flex : 1
 				}, {
 					text : 'Hide Guarantee Hrs',
-					dataIndex : 'hideGuaranteeHrs',
+					dataIndex : 'isHideGuaranteeHours',
 					minWidth : 150,
 					hidden : true,
 					flex : 1
 				}, {
 					text : 'Pay At Scale Rate',
-					dataIndex : 'payAtScaleRate',
+					dataIndex : 'isPayAtScaleRate',
 					minWidth : 150,
 					hidden : true,
 					flex : 1
 				}, {
 					text : 'Venue High Time',
-					dataIndex : 'venueHighTime',
+					dataIndex : 'isVenueHighTime',
 					minWidth : 100,
 					hidden : true,
 					flex : 1
 				}, {
 					text : 'Venue Rigging Time',
-					dataIndex : 'venueRiggingTime',
+					dataIndex : 'isVenueRiggingTime',
 					minWidth : 200,
 					hidden : true,
 					flex : 1
 				}, {
 					text : 'Venue Const Time',
-					dataIndex : 'venueConstTime',
+					dataIndex : 'isVenueConstTime',
 					minWidth : 150,
 					hidden : true,
 					flex : 1
 				}, {
 					text : 'Venue Loading Time',
-					dataIndex : 'venueLoadingTime',
+					dataIndex : 'isVenueLoadingTime',
 					minWidth : 150,
 					hidden : true,
 					flex : 1
 				}, {
 					text : 'Venue Maint Costcode Time',
-					dataIndex : 'venueMaintCostcodeTime',
+					dataIndex : 'isVenueMaintCostCodeTime',
 					minWidth : 200,
 					hidden : true,
 					flex : 1
 				}, {
 					text : 'Venue Maint Costcode Value',
-					dataIndex : 'venueMaintCostcodeValue',
+					dataIndex : 'venueMaintCostCodeValue',
 					minWidth : 200,
 					hidden : true,
 					flex : 1
 				}, {
 					text : 'Venue JobTitle Day Split',
-					dataIndex : 'venueJobTitleDaySplit',
+					dataIndex : 'isVenueJobTitleDaySplit',
 					minWidth : 200,
 					hidden : true,
 					flex : 1
 				}, {
 					text : 'Pay 2nd Meal',
-					dataIndex : 'pay2ndMeal',
+					dataIndex : 'isPaySecondMeal',
 					minWidth : 150,
 					hidden : true,
 					flex : 1
 				}, {
 					text : 'Pay Wkly Unworked Hrs At 1X',
-					dataIndex : 'payWklyUnworkedHrsAt1X',
+					dataIndex : 'isPayWeeklyUnWorkedHoursAt1x',
 					minWidth : 200,
 					hidden : true,
 					flex : 1
 				}, {
 					text : 'Auto Apply Wrap Grace',
-					dataIndex : 'autoApplyWrapGrace',
+					dataIndex : 'isAutoApplyWrapGrace',
 					minWidth : 200,
 					hidden : true,
 					flex : 1
 				}, {
 					text : 'Suppress Daily Guar For Wkly',
-					dataIndex : 'suppressDailyGuarForWkly',
+					dataIndex : 'isSupressDailyGuaranteeForWeekly',
 					minWidth : 200,
 					hidden : true,
 					flex : 1
 				}, {
 					text : 'Display MP Msg',
-					dataIndex : 'displayMPMsg',
+					dataIndex : 'isDisplayMPMessage',
 					minWidth : 200,
 					hidden : true,
 					flex : 1
 				}, {
 					text : 'Suppress MP Waived Msg',
-					dataIndex : 'suppressMPWaivedMsg',
+					dataIndex : 'isSuppressMPWaivedMessage',
 					minWidth : 200,
 					hidden : true,
 					flex : 1
 				}, {
 					text : 'Stay On Day7 Until Break',
-					dataIndex : 'stayOnDay7UntilBreak',
+					dataIndex : 'isStayOnDay7UntilBreak',
 					minWidth : 200,
 					hidden : true,
 					flex : 1
 				}, {
 					text : 'Set 200 After 8hrs 150',
-					dataIndex : 'set200After8hrs150',
+					dataIndex : 'isSet200After8Hours150x',
 					minWidth : 200,
 					hidden : true,
 					flex : 1
@@ -395,31 +401,31 @@ Ext.define('CapsPay.view.adminview.setup.contractunionschedules.ContractUnionSch
 					flex : 1
 				}, {
 					text : 'Disallow Pay Hourly',
-					dataIndex : 'disallowPayHourly',
+					dataIndex : 'isDisallowPayHourlyOnTimeCard',
 					minWidth : 200,
 					hidden : true,
 					flex : 1
 				}, {
 					text : 'Disallow Pay Daily',
-					dataIndex : 'disallowPayDaily',
+					dataIndex : 'isDisallowPayDailyOnTimeCard',
 					minWidth : 200,
 					hidden : true,
 					flex : 1
 				}, {
 					text : 'Disallow Pay Weekly',
-					dataIndex : 'disallowPayWeekly',
+					dataIndex : 'isDisallowPayWeeklyOnTimeCard',
 					minWidth : 200,
 					hidden : true,
 					flex : 1
 				}, {
 					text : 'Disallow Hourly Gty',
-					dataIndex : 'disallowHourlyGty',
+					dataIndex : 'isDisallowPayHourlyGuaranteesOnTimeCard',
 					minWidth : 200,
 					hidden : true,
 					flex : 1
 				}, {
 					text : 'Hide Drive Time',
-					dataIndex : 'hideDriveTime',
+					dataIndex : 'isHideDriveTime',
 					minWidth : 200,
 					hidden : true,
 					flex : 1

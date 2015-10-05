@@ -29,7 +29,7 @@ public class ContractUnionSchedule implements Serializable {
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
 	@Column(name = "idSchedule")
-	private Long unionScheduleId;
+	private Long contractUnionScheduleId;
 	
 	@Column(name = "idUnionContract")
 	private Long contractUnionId;
@@ -125,7 +125,7 @@ public class ContractUnionSchedule implements Serializable {
 	private BigDecimal goldTimeUnPaidGap = new BigDecimal(0.00);
 	
 	@Column(name = "scale_OT_ind")
-	private int scaleOtInd = 0;
+	private int isUseScaleOTRate = 0;
 	
 	@Column(name = "hide_guarantee_hrs")
 	private int isHideGuaranteeHours = 0;
@@ -149,7 +149,7 @@ public class ContractUnionSchedule implements Serializable {
 	private int isVenueMaintCostCodeTime = 0;
 	
 	@Column(name = "venue_maint_costcode_value")
-	private int isVenueMaintCostCodeValue = 0;
+	private String VenueMaintCostCodeValue;
 	
 	@Column(name = "[set_2x_after_8hrs_1.5x]")
 	private int isSet200After8Hours150x = 0;
@@ -208,12 +208,13 @@ public class ContractUnionSchedule implements Serializable {
 	@Column(name = "update_user")
 	private Long updateUser;
 
-	public Long getUnionScheduleId() {
-		return unionScheduleId;
+
+	public Long getContractUnionScheduleId() {
+		return contractUnionScheduleId;
 	}
 
-	public void setUnionScheduleId(Long unionScheduleId) {
-		this.unionScheduleId = unionScheduleId;
+	public void setContractUnionScheduleId(Long contractUnionScheduleId) {
+		this.contractUnionScheduleId = contractUnionScheduleId;
 	}
 
 	public Long getContractUnionId() {
@@ -253,11 +254,7 @@ public class ContractUnionSchedule implements Serializable {
 	}
 
 	public void setMinimumCallHours(BigDecimal minimumCallHours) {
-		if(minimumCallHours == null){
-			this.minimumCallHours = new BigDecimal(0.00);
-		}else{
-			this.minimumCallHours = minimumCallHours;
-		}
+		this.minimumCallHours = minimumCallHours;
 	}
 
 	public BigDecimal getGuaranteeHours() {
@@ -265,11 +262,7 @@ public class ContractUnionSchedule implements Serializable {
 	}
 
 	public void setGuaranteeHours(BigDecimal guaranteeHours) {
-		if(guaranteeHours == null){
-			this.guaranteeHours = new BigDecimal(0.00);
-		}else{
-			this.guaranteeHours = guaranteeHours;
-		}
+		this.guaranteeHours = guaranteeHours;
 	}
 
 	public int getGuaranteeDays() {
@@ -285,12 +278,7 @@ public class ContractUnionSchedule implements Serializable {
 	}
 
 	public void setDistantGuaranteeHours(BigDecimal distantGuaranteeHours) {
-		if(distantGuaranteeHours == null){
-			this.distantGuaranteeHours = new BigDecimal(0.00);
-		}else{
-			this.distantGuaranteeHours = distantGuaranteeHours;
-		}
-		
+		this.distantGuaranteeHours = distantGuaranteeHours;
 	}
 
 	public int getDistantGuaranteeDays() {
@@ -410,23 +398,16 @@ public class ContractUnionSchedule implements Serializable {
 	}
 
 	public void setHourlyOTRateCap(BigDecimal hourlyOTRateCap) {
-		if(hourlyOTRateCap == null){
-			this.hourlyOTRateCap = new BigDecimal(0.00);
-		}else{
-			this.hourlyOTRateCap = hourlyOTRateCap;
-		}
+		this.hourlyOTRateCap = hourlyOTRateCap;
 	}
 
 	public BigDecimal getMaximumMultiplierWhenOTCapReached() {
 		return maximumMultiplierWhenOTCapReached;
 	}
 
-	public void setMaximumMultiplierWhenOTCapReached(BigDecimal maximumMultiplierWhenOTCapReached) {
-		if(maximumMultiplierWhenOTCapReached == null){
-			this.maximumMultiplierWhenOTCapReached = new BigDecimal(0.00);
-		}else{
-			this.maximumMultiplierWhenOTCapReached = maximumMultiplierWhenOTCapReached;
-		}
+	public void setMaximumMultiplierWhenOTCapReached(
+			BigDecimal maximumMultiplierWhenOTCapReached) {
+		this.maximumMultiplierWhenOTCapReached = maximumMultiplierWhenOTCapReached;
 	}
 
 	public BigDecimal getPremiumCapForDay6() {
@@ -434,11 +415,7 @@ public class ContractUnionSchedule implements Serializable {
 	}
 
 	public void setPremiumCapForDay6(BigDecimal premiumCapForDay6) {
-		if(premiumCapForDay6 == null){
-			this.premiumCapForDay6 = new BigDecimal(0.00);
-		}else{
-			this.premiumCapForDay6 = premiumCapForDay6;
-		}
+		this.premiumCapForDay6 = premiumCapForDay6;
 	}
 
 	public BigDecimal getPremiumCapForDay7() {
@@ -446,11 +423,7 @@ public class ContractUnionSchedule implements Serializable {
 	}
 
 	public void setPremiumCapForDay7(BigDecimal premiumCapForDay7) {
-		if(premiumCapForDay7 == null){
-			this.premiumCapForDay7 = new BigDecimal(0.00);
-		}else{
-			this.premiumCapForDay7 = premiumCapForDay7;
-		}
+		this.premiumCapForDay7 = premiumCapForDay7;
 	}
 
 	public BigDecimal getWeeklyCap() {
@@ -458,11 +431,7 @@ public class ContractUnionSchedule implements Serializable {
 	}
 
 	public void setWeeklyCap(BigDecimal weeklyCap) {
-		if(weeklyCap == null){
-			this.weeklyCap = new BigDecimal(0.00);
-		}else{
-			this.weeklyCap = weeklyCap;
-		}
+		this.weeklyCap = weeklyCap;
 	}
 
 	public BigDecimal getMaximumBasicHourlyRate() {
@@ -470,11 +439,7 @@ public class ContractUnionSchedule implements Serializable {
 	}
 
 	public void setMaximumBasicHourlyRate(BigDecimal maximumBasicHourlyRate) {
-		if(maximumBasicHourlyRate == null){
-			this.maximumBasicHourlyRate = new BigDecimal(0.00);
-		}else{
-			this.maximumBasicHourlyRate = maximumBasicHourlyRate;
-		}
+		this.maximumBasicHourlyRate = maximumBasicHourlyRate;
 	}
 
 	public String getSumToTotal() {
@@ -482,11 +447,7 @@ public class ContractUnionSchedule implements Serializable {
 	}
 
 	public void setSumToTotal(String sumToTotal) {
-		if(sumToTotal==null){
-			this.sumToTotal = "";
-		}else{
-			this.sumToTotal = sumToTotal;
-		}
+		this.sumToTotal = sumToTotal;
 	}
 
 	public BigDecimal getGoldTimePaidGap() {
@@ -494,11 +455,7 @@ public class ContractUnionSchedule implements Serializable {
 	}
 
 	public void setGoldTimePaidGap(BigDecimal goldTimePaidGap) {
-		if(goldTimePaidGap == null){
-			this.goldTimePaidGap = new BigDecimal(0.00);
-		}else{
-			this.goldTimePaidGap = goldTimePaidGap;
-		}
+		this.goldTimePaidGap = goldTimePaidGap;
 	}
 
 	public BigDecimal getGoldTimeUnPaidGap() {
@@ -506,19 +463,15 @@ public class ContractUnionSchedule implements Serializable {
 	}
 
 	public void setGoldTimeUnPaidGap(BigDecimal goldTimeUnPaidGap) {
-		if(goldTimeUnPaidGap == null){
-			this.goldTimeUnPaidGap = new BigDecimal(0.00);
-		}else{
-			this.goldTimeUnPaidGap = goldTimeUnPaidGap;
-		}
+		this.goldTimeUnPaidGap = goldTimeUnPaidGap;
 	}
 
-	public int getScaleOtInd() {
-		return scaleOtInd;
+	public int getIsUseScaleOTRate() {
+		return isUseScaleOTRate;
 	}
 
-	public void setScaleOtInd(int scaleOtInd) {
-		this.scaleOtInd = scaleOtInd;
+	public void setIsUseScaleOTRate(int isUseScaleOTRate) {
+		this.isUseScaleOTRate = isUseScaleOTRate;
 	}
 
 	public int getIsHideGuaranteeHours() {
@@ -577,12 +530,12 @@ public class ContractUnionSchedule implements Serializable {
 		this.isVenueMaintCostCodeTime = isVenueMaintCostCodeTime;
 	}
 
-	public int getIsVenueMaintCostCodeValue() {
-		return isVenueMaintCostCodeValue;
+	public String getVenueMaintCostCodeValue() {
+		return VenueMaintCostCodeValue;
 	}
 
-	public void setIsVenueMaintCostCodeValue(int isVenueMaintCostCodeValue) {
-		this.isVenueMaintCostCodeValue = isVenueMaintCostCodeValue;
+	public void setVenueMaintCostCodeValue(String venueMaintCostCodeValue) {
+		VenueMaintCostCodeValue = venueMaintCostCodeValue;
 	}
 
 	public int getIsSet200After8Hours150x() {
@@ -738,5 +691,11 @@ public class ContractUnionSchedule implements Serializable {
 	public void setUpdateUser(Long updateUser) {
 		this.updateUser = updateUser;
 	}
+
+	public static long getSerialversionuid() {
+		return serialVersionUID;
+	}
+
+	
 	
 }

@@ -9,8 +9,8 @@ public class ContractUnionScheduleDto implements Serializable {
 
 	private static final long serialVersionUID = -8664018879247887663L;
 	
-	private BigInteger unionScheduleId;
-	private BigInteger unionContractId;
+	private BigInteger contractUnionScheduleId;
+	private BigInteger contractUnionId;
 	private String scheduleCode;
 	private String scheduleName;
 	private String description;
@@ -41,7 +41,7 @@ public class ContractUnionScheduleDto implements Serializable {
 	private String sumToTotal;
 	private BigDecimal goldTimePaidGap;
 	private BigDecimal goldTimeUnPaidGap;
-	private int scaleOtInd;
+	private int isUseScaleOTRate;
 	private int isHideGuaranteeHours;
 	private int isPayAtScaleRate;
 	private int isVenueHighTime;
@@ -49,7 +49,7 @@ public class ContractUnionScheduleDto implements Serializable {
 	private int isVenueConstTime;
 	private int isVenueLoadingTime;
 	private int isVenueMaintCostCodeTime;
-	private int isVenueMaintCostCodeValue;
+	private String VenueMaintCostCodeValue;
 	private int isSet200After8Hours150x;
 	private int isPaySecondMeal;
 	private int isPayWeeklyUnWorkedHoursAt1x;
@@ -71,17 +71,17 @@ public class ContractUnionScheduleDto implements Serializable {
 	private Long updateUser;
 	
 	
-	public BigInteger getUnionScheduleId() {
-		return unionScheduleId;
+	public BigInteger getContractUnionScheduleId() {
+		return contractUnionScheduleId;
 	}
-	public void setUnionScheduleId(BigInteger unionScheduleId) {
-		this.unionScheduleId = unionScheduleId;
+	public void setContractUnionScheduleId(BigInteger contractUnionScheduleId) {
+		this.contractUnionScheduleId = contractUnionScheduleId;
 	}
-	public BigInteger getUnionContractId() {
-		return unionContractId;
+	public BigInteger getContractUnionId() {
+		return contractUnionId;
 	}
-	public void setUnionContractId(BigInteger unionContractId) {
-		this.unionContractId = unionContractId;
+	public void setContractUnionId(BigInteger contractUnionId) {
+		this.contractUnionId = contractUnionId;
 	}
 	public String getScheduleCode() {
 		return scheduleCode;
@@ -264,11 +264,12 @@ public class ContractUnionScheduleDto implements Serializable {
 	public void setGoldTimeUnPaidGap(BigDecimal goldTimeUnPaidGap) {
 		this.goldTimeUnPaidGap = goldTimeUnPaidGap;
 	}
-	public int getScaleOtInd() {
-		return scaleOtInd;
+	
+	public int getIsUseScaleOTRate() {
+		return isUseScaleOTRate;
 	}
-	public void setScaleOtInd(int scaleOtInd) {
-		this.scaleOtInd = scaleOtInd;
+	public void setIsUseScaleOTRate(int isUseScaleOTRate) {
+		this.isUseScaleOTRate = isUseScaleOTRate;
 	}
 	public int getIsHideGuaranteeHours() {
 		return isHideGuaranteeHours;
@@ -312,11 +313,11 @@ public class ContractUnionScheduleDto implements Serializable {
 	public void setIsVenueMaintCostCodeTime(int isVenueMaintCostCodeTime) {
 		this.isVenueMaintCostCodeTime = isVenueMaintCostCodeTime;
 	}
-	public int getIsVenueMaintCostCodeValue() {
-		return isVenueMaintCostCodeValue;
+	public String getVenueMaintCostCodeValue() {
+		return VenueMaintCostCodeValue;
 	}
-	public void setIsVenueMaintCostCodeValue(int isVenueMaintCostCodeValue) {
-		this.isVenueMaintCostCodeValue = isVenueMaintCostCodeValue;
+	public void setVenueMaintCostCodeValue(String venueMaintCostCodeValue) {
+		VenueMaintCostCodeValue = venueMaintCostCodeValue;
 	}
 	public int getIsSet200After8Hours150x() {
 		return isSet200After8Hours150x;
