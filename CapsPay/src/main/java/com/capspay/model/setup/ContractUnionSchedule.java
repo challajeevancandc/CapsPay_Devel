@@ -9,14 +9,8 @@ import javax.persistence.Entity;
 import javax.persistence.GeneratedValue;
 import javax.persistence.GenerationType;
 import javax.persistence.Id;
-import javax.persistence.NamedQueries;
-import javax.persistence.NamedQuery;
 import javax.persistence.Table;
 
-@NamedQueries({
-	@NamedQuery(name = "ContractUnionSchedule.getContractUnionScheduleList", 
-			query = "SELECT c FROM ContractUnionSchedule c WHERE c.deleted = 0 AND c.contractUnionId =:contractUnionId")
-})
 
 @Entity
 @Table(name = "hg_schedule")

@@ -2,15 +2,14 @@ package com.capspay.dto.setup;
 
 import java.io.Serializable;
 import java.math.BigDecimal;
-import java.math.BigInteger;
 import java.util.Date;
 
 public class ContractUnionScheduleDto implements Serializable {
 
 	private static final long serialVersionUID = -8664018879247887663L;
 	
-	private BigInteger contractUnionScheduleId;
-	private BigInteger contractUnionId;
+	private Long contractUnionScheduleId;
+	private Long contractUnionId;
 	private String scheduleCode;
 	private String scheduleName;
 	private String description;
@@ -71,16 +70,16 @@ public class ContractUnionScheduleDto implements Serializable {
 	private Long updateUser;
 	
 	
-	public BigInteger getContractUnionScheduleId() {
+	public Long getContractUnionScheduleId() {
 		return contractUnionScheduleId;
 	}
-	public void setContractUnionScheduleId(BigInteger contractUnionScheduleId) {
+	public void setContractUnionScheduleId(Long contractUnionScheduleId) {
 		this.contractUnionScheduleId = contractUnionScheduleId;
 	}
-	public BigInteger getContractUnionId() {
+	public Long getContractUnionId() {
 		return contractUnionId;
 	}
-	public void setContractUnionId(BigInteger contractUnionId) {
+	public void setContractUnionId(Long contractUnionId) {
 		this.contractUnionId = contractUnionId;
 	}
 	public String getScheduleCode() {
