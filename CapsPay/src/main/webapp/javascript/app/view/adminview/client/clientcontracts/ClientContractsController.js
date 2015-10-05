@@ -12,10 +12,30 @@ Ext.define('CapsPay.view.adminview.client.clientcontracts.ClientContractsControl
 			 */
 			mixins : [ 'CapsPay.util.CommonToolbarFunction' ],
 			alias : 'controller.client-clientcontracts-viewctrl',
+			populateClientContractListBasedUponClient : function() {
+				var clientCmb = Ext.ComponentQuery.query('#headerClientComboItemId')[0];
+				var clientContractListStore = this.getStore('clientContractList');
+				// load cost group combo based on eor selection header combo
+				Helper.getStoreRecordsBasedUponId(clientContractListStore, clientCmb);
+			},
+			
+			//overriding save functionality
+			onSaveBtnClick : function(btn) {
+				this.currentForm = this.lookupReference('clientContractsForm');
+				this.currentGrid = this.lookupReference('clientContractsGrid');
+				var clientCmb = Ext.ComponentQuery.query('#headerClientComboItemId')[0];
+				var formFieldValues = this.currentForm.getValues();
+				formFieldValues.clientId = clientCmb.getValue();
+				//Mixin - function to save the form
+				if (formFieldValues.clientContractId != null && formFieldValues.clientContractId != '') { // update the record
+					this.saveFormDetails(this.currentGrid, this.currentForm, formFieldValues, true);
+				} else { // new record saving
+					this.saveFormDetails(this.currentGrid, this.currentForm, formFieldValues, false);
+				}
+			},
+			
 			onClearBtnClick : function() {
-				this
-						.resetFormFields(this
-								.lookupReference('clientContractsForm'));
+				this.resetFormFields(this.lookupReference('clientContractsForm'));
 				this.lookupReference('contractCmb').show();
 				this.lookupReference('copyContractsFieldContainer').hide();
 			},

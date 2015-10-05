@@ -45,7 +45,7 @@ Ext.define('CapsPay.view.adminview.client.clientcontracts.ClientContracts',
 							text : 'Contract Name',
 							minWidth : 300,
 							flex : 1,
-							dataIndex : 'coontractName'
+							dataIndex : 'contractName'
 						}, {
 							text : 'Contract Type',
 							minWidth : 200,
@@ -76,7 +76,7 @@ Ext.define('CapsPay.view.adminview.client.clientcontracts.ClientContracts',
 						split : true
 					}, {
 						xtype : 'client-clientcontractsform',
-						url : 'clientContractsController/saveOrUpdateClientContracts',
+						url : 'clientContractsController/saveOrUpdateClientContract',
 						region : 'south',
 						flex : 1,
 						maxHeight : 150,
@@ -88,5 +88,8 @@ Ext.define('CapsPay.view.adminview.client.clientcontracts.ClientContracts',
 						reference : 'clientContractsForm'
 					}
 
-					]
+					],
+					listeners:{
+						afterrender : 'populateClientContractListBasedUponClient'
+					}
 				});

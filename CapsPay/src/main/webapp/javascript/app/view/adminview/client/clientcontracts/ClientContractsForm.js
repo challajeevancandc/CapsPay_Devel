@@ -67,7 +67,7 @@ Ext.define('CapsPay.view.adminview.client.clientcontracts.ClientContractsForm', 
 			fieldLabel : 'Copy these Contracts to this Client ==>',
 			reference : 'clientCmb',
 			bind : {
-				store : '{clientList}'
+				store : '{clientComboList}'
 			},
 			listConfig : {
 				minWidth : 300
@@ -76,7 +76,7 @@ Ext.define('CapsPay.view.adminview.client.clientcontracts.ClientContractsForm', 
 			labelWidth : 240,
 			labelSeparator : '',
 			width : '80%',
-			allowBlank : false,
+//			allowBlank : false,
 			forceSelection : true,
 			valueField : 'clientId',
 			displayField : 'clientName',

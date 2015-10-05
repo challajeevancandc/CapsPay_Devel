@@ -1,0 +1,13 @@
+package com.capspay.dao.client;
+
+import java.util.List;
+
+import com.capspay.model.client.ClientContract;
+
+public interface ClientContractDao {
+	
+	List<ClientContract> getClientContractsList(Long clientId);
+	
+	ClientContract saveOrUpdateClientContracts(ClientContract clientContract);
+
+}
