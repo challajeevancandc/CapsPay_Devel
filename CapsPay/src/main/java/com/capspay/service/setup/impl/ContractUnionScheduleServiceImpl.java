@@ -1,6 +1,5 @@
 package com.capspay.service.setup.impl;
 
-import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
 
@@ -38,46 +37,7 @@ public class ContractUnionScheduleServiceImpl implements ContractUnionScheduleSe
 	@Override
 	public List<ContractUnionScheduleDto> getContractUnionScheduleList(final Long contractUnionId) {
 		logger.info("ContractUnionScheduleServiceImpl -> getContractUnionScheduleList");
-		List<ContractUnionSchedule> contractUnionScheduleList = contractUnionScheduleDao.getContractUnionScheduleList(contractUnionId);
-		List<ContractUnionScheduleDto> contractUnionScheduleDtoList = new ArrayList<ContractUnionScheduleDto>();
-		/*for(Object[] obj : resultList){
-			ContractUnionScheduleDto contractUnionScheduleDtoObj = new ContractUnionScheduleDto();
-			contractUnionScheduleDtoObj.setUnionScheduleId((BigInteger) obj[0]);
-			contractUnionScheduleDtoObj.setUnionContractId((BigInteger) obj[1]);
-			contractUnionScheduleDtoObj.setScheduleCode((String) obj[2]);
-			contractUnionScheduleDtoObj.setScheduleName((String) obj[3]);
-			contractUnionScheduleDtoObj.setDescription((String) obj[4]);
-			contractUnionScheduleDtoObj.setIsExemptInd((Integer) obj[5]);
-			contractUnionScheduleDtoObj.setIsOnCallInd((Integer) obj[6]);
-			contractUnionScheduleDtoObj.setIsOnCallPaySameAsNonExempt((Integer) obj[7]);
-			contractUnionScheduleDtoObj.setIsPayGoldOTOnly((Integer) obj[8]);
-			contractUnionScheduleDtoObj.setIsOnCallPayMealPenalty((Integer) obj[9]);
-			contractUnionScheduleDtoObj.setIsOnCallPayNP((Integer) obj[10]);
-			contractUnionScheduleDtoObj.setIsOnCallPayRV((Integer) obj[11]);
-			contractUnionScheduleDtoObj.setIsOnCallPayLD((Integer) obj[11]);
-			contractUnionScheduleDtoObj.setScaleOtInd(scaleOtInd);
-			contractUnionScheduleDtoObj.setMinimumCallHours(minimumCallHours);
-			contractUnionScheduleDtoObj.setGuaranteeDays(guaranteeDays);
-			contractUnionScheduleDtoObj.setGuaranteeHours(guaranteeHours);
-			contractUnionScheduleDtoObj.setDistantGuaranteeHours(distantGuaranteeHours);
-			contractUnionScheduleDtoObj.setGuaranteeDays(guaranteeDays);
-			contractUnionScheduleDtoObj.setTimeCardType(timeCardType);
-			contractUnionScheduleDtoObj.setIsWaive2Of150(isWaive2Of150);
-			contractUnionScheduleDtoObj.setIsWeeklyOT(isWeeklyOT);
-			contractUnionScheduleDtoObj.setHourlyOTRateCap(hourlyOTRateCap);
-			contractUnionScheduleDtoObj.setMaximumMultiplierWhenOTCapReached(maximumMultiplierWhenOTCapReached);
-			contractUnionScheduleDtoObj.setPremiumCapForDay6(premiumCapForDay6);
-			contractUnionScheduleDtoObj.setPremiumCapForDay7(premiumCapForDay6);
-			contractUnionScheduleDtoObj.setWeeklyCap(weeklyCap);
-			contractUnionScheduleDtoObj.setMaximumBasicHourlyRate(maximumBasicHourlyRate);
-			contractUnionScheduleDtoObj.setSumToTotal(sumToTotal);
-			contractUnionScheduleDtoObj.setGoldTimePaidGap(goldTimePaidGap);
-			contractUnionScheduleDtoObj.set*/
-		for(ContractUnionSchedule contractUnionScheduleObj : contractUnionScheduleList){
-			ContractUnionScheduleDto contractUnionScheduleDtoObj = new ContractUnionScheduleDto();
-			BeanUtils.copyProperties(contractUnionScheduleObj, contractUnionScheduleDtoObj);
-			contractUnionScheduleDtoList.add(contractUnionScheduleDtoObj);
-		}
+		List<ContractUnionScheduleDto> contractUnionScheduleDtoList = this.contractUnionScheduleDao.getContractUnionScheduleList(contractUnionId);
 		return contractUnionScheduleDtoList;
 	}
 
@@ -90,8 +50,8 @@ public class ContractUnionScheduleServiceImpl implements ContractUnionScheduleSe
 		logger.info("ContractUnionScheduleServiceImpl -> getContractUnionScheduleList");
 		ContractUnionSchedule contractUnionSchedule = new ContractUnionSchedule();
 		BeanUtils.copyProperties(contractUnionScheduleDto, contractUnionSchedule);
-		if(contractUnionSchedule.getUnionScheduleId().equals("")||contractUnionSchedule.getUnionScheduleId()<=0) {
-			contractUnionSchedule.setUnionScheduleId(null);
+		if(contractUnionSchedule.getContractUnionScheduleId().equals("")||contractUnionSchedule.getContractUnionScheduleId()<=0) {
+			contractUnionSchedule.setContractUnionScheduleId(null);
 			contractUnionSchedule.setUpdateCount(0);
 		}else{
 			contractUnionSchedule.setUpdateCount(contractUnionScheduleDto.getUpdateCount());

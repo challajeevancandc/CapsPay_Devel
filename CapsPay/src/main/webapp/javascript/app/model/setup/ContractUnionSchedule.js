@@ -25,19 +25,19 @@ Ext.define('CapsPay.model.setup.ContractUnionSchedule', {
 				type : 'string'
 			},
 			{
-				name : 'scheduleId',
+				name : 'contractUnionId',
 				type : 'int'
 			},
 			{
-				name : 'exemptId',
+				name : 'isExemptInd',
 				type : 'int'
 			},
 			{
-				name : 'onCallInd',
+				name : 'isOnCallInd',
 				type : 'int'
 			},
 			{
-				name : 'minCallHrs',
+				name : 'minimumCallHours',
 				type : 'float'
 			},
 			{
@@ -45,27 +45,27 @@ Ext.define('CapsPay.model.setup.ContractUnionSchedule', {
 				type : 'int'
 			},
 			{
-				name : 'guaranteeHrs',
+				name : 'guaranteeHours',
 				type : 'float'
 			},
 			{
-				name : 'timecardType',
+				name : 'timeCardType',
 				type : 'string'
 			},
 			{
-				name : 'waive2Of150',
+				name : 'isWaive2Of150',
 				type : 'int'
 			},
 			{
-				name : 'otHourlyCap',
+				name : 'hourlyOTRateCap',
 				type : 'float'
 			},
 			{
-				name : 'premCapDay6',
+				name : 'premiumCapForDay6',
 				type : 'float'
 			},
 			{
-				name : 'premCapDay7',
+				name : 'premiumCapForDay7',
 				type : 'float'
 			},
 			{
@@ -73,7 +73,7 @@ Ext.define('CapsPay.model.setup.ContractUnionSchedule', {
 				type : 'float'
 			},
 			{
-				name : 'maxBasicHourlyRate',
+				name : 'maximumBasicHourlyRate',
 				type : 'float'
 			},
 			{
@@ -81,155 +81,155 @@ Ext.define('CapsPay.model.setup.ContractUnionSchedule', {
 				type : 'string'
 			},
 			{
-				name : 'goldTimePaidGapInterval',
+				name : 'goldTimePaidGap',
 				type : 'float'
 			},
 			{
-				name : 'goldTimeUnPaidGapInterval',
+				name : 'goldTimeUnPaidGap',
 				type : 'float'
 			},
 			{
-				name : 'paySameAsNonExempt',
+				name : 'isOnCallPaySameAsNonExempt',
 				type : 'int'
 			},
 			{
-				name : 'payGoldOTOnly',
+				name : 'isPayGoldOTOnly',
 				type : 'int'
 			},
 			{
-				name : 'payMP',
+				name : 'isOnCallPayMealPenalty',
 				type : 'int'
 			},
 			{
-				name : 'payNP',
+				name : 'isOnCallPayNP',
 				type : 'int'
 			},
 			{
-				name : 'payRV',
+				name : 'isOnCallPayRV',
 				type : 'int'
 			},
 			{
-				name : 'maxMultWhenOTCapReached',
+				name : 'maximumMultiplierWhenOTCapReached',
 				type : 'float'
 			},
 			{
-				name : 'weeklyOT',
+				name : 'isWeeklyOT',
 				type : 'int'
 			},
 			{
-				name : 'scaleOT',
+				name : 'isUseScaleOTRate',
 				type : 'int'
 			},
 			{
-				name : 'payLD',
+				name : 'isOnCallPayLD',
 				type : 'int'
 			},
 			{
-				name : 'distGtyDays',
+				name : 'distantGuaranteeDays',
 				type : 'int'
 			},
 			{
-				name : 'distGtyHrs',
+				name : 'distantGuaranteeHours',
 				type : 'float'
 			},
 			{
-				name : 'payPF',
+				name : 'isPayProdFee',
 				type : 'int'
 			},
 			{
-				name : 'payShrtWkStudio',
+				name : 'isPayShortWeekStudio',
 				type : 'int'
 			},
 			{
-				name : 'hideGuaranteeHrs',
+				name : 'isHideGuaranteeHours',
 				type : 'float'
 			},
 			{
-				name : 'payAtScaleRate',
+				name : 'isPayAtScaleRate',
 				type : 'int'
 			},
 			{
-				name : 'venueHighTime',
+				name : 'isVenueHighTime',
 				type : 'int'
 			},
 			{
-				name : 'venueRiggingTime',
+				name : 'isVenueRiggingTime',
 				type : 'int'
 			},
 			{
-				name : 'venueConstTime',
+				name : 'isVenueConstTime',
 				type : 'int'
 			},
 			{
-				name : 'venueLoadingTime',
+				name : 'isVenueLoadingTime',
 				type : 'int'
 			},
 			{
-				name : 'venueMaintCostcodeTime',
+				name : 'isVenueMaintCostCodeTime',
 				type : 'int'
 			},
 			{
-				name : 'venueMaintCostcodeValue',
+				name : 'venueMaintCostCodeValue',
+				type : 'string'
+			},
+			{
+				name : 'isVenueJobTitleDaySplit',
 				type : 'int'
 			},
 			{
-				name : 'venueJobTitleDaySplit',
+				name : 'isPaySecondMeal',
 				type : 'int'
 			},
 			{
-				name : 'pay2ndMeal',
+				name : 'isPayWeeklyUnWorkedHoursAt1x',
 				type : 'int'
 			},
 			{
-				name : 'payWklyUnworkedHrsAt1X',
+				name : 'isAutoApplyWrapGrace',
 				type : 'int'
 			},
 			{
-				name : 'autoApplyWrapGrace',
+				name : 'isSupressDailyGuaranteeForWeekly',
 				type : 'int'
 			},
 			{
-				name : 'suppressDailyGuarForWkly',
+				name : 'isDisplayMPMessage',
 				type : 'int'
 			},
 			{
-				name : 'displayMPMsg',
+				name : 'isSuppressMPWaivedMessage',
 				type : 'int'
 			},
 			{
-				name : 'suppressMPWaivedMsg',
+				name : 'isStayOnDay7UntilBreak',
 				type : 'int'
 			},
 			{
-				name : 'stayOnDay7UntilBreak',
+				name : 'isSet200After8Hours150x',
 				type : 'int'
 			},
 			{
-				name : 'set200After8hrs150',
+				name : 'isOneIdleDayBreaksWeek',
 				type : 'int'
 			},
 			{
-				name : 'oneIdleDayBreaksWk',
+				name : 'isDisallowPayHourlyOnTimeCard',
 				type : 'int'
 			},
 			{
-				name : 'disallowPayHourly',
+				name : 'isDisallowPayDailyOnTimeCard',
 				type : 'int'
 			},
 			{
-				name : 'disallowPayDaily',
+				name : 'isDisallowPayWeeklyOnTimeCard',
 				type : 'int'
 			},
 			{
-				name : 'disallowPayWeekly',
+				name : 'isDisallowPayHourlyGuaranteesOnTimeCard',
 				type : 'int'
 			},
 			{
-				name : 'disallowHourlyGty',
-				type : 'int'
-			},
-			{
-				name : 'hideDriveTime',
+				name : 'isHideDriveTime',
 				type : 'int'
 			},{
 				name : 'updateUser',
@@ -244,12 +244,10 @@ Ext.define('CapsPay.model.setup.ContractUnionSchedule', {
 				type : 'int'
 			},
 			{
-				name : 'updateDatetime',
+				name : 'updateDateTime',
 				type : 'date',
 				convert : function(v, record) {
-					return Ext.util.Format.date(new Date(
-							record.data.updateDatetime), Helper
-							.getDefaultDateTimeFormat());
+					return Ext.util.Format.date(new Date(record.data.updateDatetime), Helper.getDefaultDateTimeFormat());
 				}
 			}
 
