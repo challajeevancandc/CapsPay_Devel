@@ -39,6 +39,24 @@ Ext.define('CapsPay.view.adminview.system.nonsymmetrytaxlocation.NonSymmetryTaxL
 							xtype : 'rownumberer',
 							width : 40
 						}, {
+							text : 'nonSymmetryTaxLocation Id',
+							dataIndex : 'nonSymmetryTaxLocationId',
+							hidden : true,
+							minWidth : 250,
+							flex : 1
+						}, {
+							text : 'nonSymmetryTax Id',
+							dataIndex : 'nonSymmetryTaxId',
+							hidden : true,
+							minWidth : 250,
+							flex : 1
+						}, {
+							text : 'locationId',
+							dataIndex : 'locationId',
+							hidden : true,
+							minWidth : 250,
+							flex : 1
+						}, {
 							text : 'Tax Description',
 							dataIndex : 'description',
 							minWidth : 380,
@@ -53,7 +71,13 @@ Ext.define('CapsPay.view.adminview.system.nonsymmetrytaxlocation.NonSymmetryTaxL
 							dataIndex : 'locationLevel',
 							minWidth : 350,
 							flex : 1
-						} ],
+						}, {
+							text : 'Update Count',
+							dataIndex : 'updateCount',
+							hidden : true,
+							minWidth : 250,
+							flex : 1
+						}  ],
 						bind : {
 							store : '{systemNonSymmetryTaxLocationList}'
 						},
