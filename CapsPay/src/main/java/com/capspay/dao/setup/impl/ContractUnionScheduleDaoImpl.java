@@ -13,6 +13,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Repository;
 
 import com.capspay.dao.setup.ContractUnionScheduleDao;
+import com.capspay.dto.combo.ContractUnionScheduleComboDto;
 import com.capspay.dto.setup.ContractUnionScheduleDto;
 import com.capspay.model.setup.ContractUnionSchedule;
 
@@ -54,9 +55,35 @@ public class ContractUnionScheduleDaoImpl implements ContractUnionScheduleDao {
 	 */
 	@Override
 	public ContractUnionSchedule saveOrUpdateContractUnionSchedule(ContractUnionSchedule contractUnionSchedule) {
-		logger.info("ContractUnionScheduleDaoImpl -> getContractUnionScheduleList");
+		logger.info("ContractUnionScheduleDaoImpl -> saveOrUpdateContractUnionSchedule");
 		contractUnionSchedule = entityManager.merge(contractUnionSchedule);
 		return contractUnionSchedule;
+	}
+	
+	/**
+	 * to get the all Contract Union Schedule combo list by contractUnionId
+	 * 
+	 * @author svangara
+	 */
+
+	@Override
+	public List<ContractUnionScheduleComboDto> getContractUnionScheduleComboListByUnionId(Long contractUnionId) {
+		logger.info("ContractUnionScheduleDaoImpl -> getContractUnionScheduleComboListByUnionId");
+		List<ContractUnionScheduleComboDto> contractUnionScheduleComboListByUnionId = new ArrayList<ContractUnionScheduleComboDto>();
+		try {
+			contractUnionScheduleComboListByUnionId = sessionTemplate.selectList("contractUnionSheduleSqlMap.getContractUnionScheduleComboListByContractUnionId", contractUnionId);
+		} catch (Exception e) {
+			e.printStackTrace();
+		}
+		return contractUnionScheduleComboListByUnionId;
+	}
+
+	public void setEntityManager(EntityManager entityManager) {
+		this.entityManager = entityManager;
+	}
+
+	public void setSessionTemplate(SqlSessionTemplate sessionTemplate) {
+		this.sessionTemplate = sessionTemplate;
 	}
 
 }
