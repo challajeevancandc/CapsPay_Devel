@@ -14,20 +14,42 @@ Ext.define('CapsPay.view.adminview.setup.contractunionscheduleoccupationscale.Co
 	mixins : [ 'CapsPay.util.CommonToolbarFunction' ],
 	alias : 'controller.setup-contractunionscheduleoccupationscale-viewctrl',
 	onContractSelect : function(cmb, rec, eOpts) {
-		var store = this.getStore('setupContractUnionLocalList');
-		// populate union locals combo based upon contract id
-		Helper.getStoreRecordsBasedUponId(store, cmb);
+		var contractNameCmb = this.lookupReference('gridContractNameCmb');
+		var unionLocalStore = this.getStore('contractUnionComboListByContractId');
+		
+		if (contractNameCmb.getValue()) {
+			// To populate Union Local Combo based on contractID
+			unionLocalStore.getProxy().setExtraParams({
+				'contractId' : contractNameCmb.getValue()
+			});
+			unionLocalStore.load();
+		}
 	},
 	onContractUnionLocalSelect : function(cmb, rec, eOpts) {
-		var store = this.getStore('setupContractUnionLocalScheduleList');
-		// populate union local schedules combo based upon union local
-		Helper.getStoreRecordsBasedUponId(store, cmb);
+		var contractUnionCmb = this.lookupReference('gridContractUnoinLocalCmb');
+		var contractUnionScheduleStore = this.getStore('contractUnionScheduleComboListByUnionId');
+		
+		if (contractUnionCmb.getValue()) {
+			// To populate Contract Union Schedule List based on UnionLocalId
+			contractUnionScheduleStore.getProxy().setExtraParams({
+				'contractUnionId' : contractUnionCmb.getValue()
+			});
+			contractUnionScheduleStore.load();
+		}
 	},
 	onContractUnionLocalScheduleSelect : function(cmb, rec,eOpts) {
-		var store = this.getStore('setupContractUnionLocalScheduleOccCodeList');
-		// populate union local schedule occs code combo based upon schedule selection
-		Helper.getStoreRecordsBasedUponId(store, cmb);
+		var contractUnionScheduleCmb = this.lookupReference('gridContractUnoinScheduleCmb');
+		var contractUnionScheduleOccStore = this.getStore('contractUnionScheduleOccupationComboListByScheduleId');
+		
+		if (contractUnionScheduleCmb.getValue()) {
+			// To populate Contract Union Schedule Occupation List based on scheduleId
+			contractUnionScheduleOccStore.getProxy().setExtraParams({
+				'contractUnionScheduleId' : contractUnionScheduleCmb.getValue()
+			});
+			contractUnionScheduleOccStore.load();
+		}
 	},
+	
 	onContractUnionLocalScheduleOccCodeSelect : function(cmb, rec,eOpts) {
 		var store = this.getStore('setupContractUnionScheduleOccupationScaleList');
 		// populate Contract Union Schedule Occupation Scale list based upon Occ Code
