@@ -233,7 +233,7 @@ Ext.define('CapsPay.view.adminview.setup.contractunionschedules.ContractUnionSch
 					labelWidth : 200,
 					margin : '0 0 0 10',
 					width : '30%',
-					name : 'waiveAny2ofOneAndHalfTimesOT'
+					name : 'isWaive2Of150'
 				}, {
 					xtype : 'checkbox',
 					labelWidth : 165,
@@ -417,7 +417,7 @@ Ext.define('CapsPay.view.adminview.setup.contractunionschedules.ContractUnionSch
 					maxWidth : 250
 				},
 				items : [ {
-					xtype : 'customtextfield',
+					xtype : 'customnumberfield',
 					fieldLabel : 'Distant Gty Days',
 					width : '40%',
 					maxWidth : 310,
@@ -483,7 +483,7 @@ Ext.define('CapsPay.view.adminview.setup.contractunionschedules.ContractUnionSch
 							width : '30%',
 							margin : '0 0 0 10',
 							decimalPrecision : 2,
-							name : 'maxmultwhenOTcapreached'
+							name : 'maximumMultiplierWhenOTCapReached'
 						},
 						{
 							xtype : 'checkbox',
@@ -574,7 +574,7 @@ Ext.define('CapsPay.view.adminview.setup.contractunionschedules.ContractUnionSch
 					width : '40%',
 					maxWidth : 310,
 					decimalPrecision : 0,
-					name : 'isDisallowPayHourlyOnTimeCard'
+					name : 'hourlyOTRateCap'
 				}, {
 					xtype : 'checkbox',
 					inputValue : 1,

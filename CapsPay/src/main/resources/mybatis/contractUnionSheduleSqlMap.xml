@@ -4,8 +4,8 @@
 
 <mapper namespace="contractUnionSheduleSqlMap">
     <select id="getContractUnionScheduleList" parameterType="java.lang.Long" resultType="com.capspay.dto.setup.ContractUnionScheduleDto">
-    SELECT t1.IDSCHEDULE AS unionScheduleId,
-       t1.IDUNIONCONTRACT AS unionContractId,
+    SELECT t1.IDSCHEDULE AS contractUnionScheduleId,
+       t1.IDUNIONCONTRACT AS contractUnionId,
        t1.SCHEDULE_CODE AS scheduleCode,
        t1.SCHEDULE_NAME AS scheduleName,
        t1.DESCRIPTION AS description,
