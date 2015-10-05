@@ -93,7 +93,7 @@ Ext.define('CapsPay.view.adminview.system.paytypemapping.PayTypeMappingForm', {
 			store : '{contractList}'
 		},
 		listConfig : {
-			minWidth : 300
+			minWidth : 350
 		},
 		maxWidth : 400,
 		allowBlank : false,
@@ -101,24 +101,51 @@ Ext.define('CapsPay.view.adminview.system.paytypemapping.PayTypeMappingForm', {
 		valueField : 'contractId',
 		displayField : 'contractName',
 		queryMode : 'local',
-		name : 'contractId'
+		name : 'contractId',
+		reference : 'contractNameCmb',
+		listeners : {
+			select : 'onContractSelect'
+		}
 	}, {
 		fieldLabel : 'Union Local',
 		maxWidth : 350,
-		// anchor:'30%',
-		//maxLength:5,
-		name : 'unionId'
+		bind : {
+			store : '{contractUnionComboListByContractId}'
+		},
+		valueField : 'contractUnionId',
+		displayField : 'unionId',
+		queryMode : 'local',
+		forceSelection : true,
+		name : 'contractUnionId',
+		reference : 'contractUnoinLocalCmb',
+		listeners : {
+			select : 'onContractUnionLocalSelect'
+		}
 	}, {
 		fieldLabel : 'Schedule',
 		maxWidth : 350,
-		// anchor:'30%',
-		//maxLength:5,
-		name : 'scheduleName'
+		bind : {
+			store : '{contractUnionScheduleComboListByUnionId}'
+		},
+		valueField : 'contractUnionScheduleId',
+		displayField : 'scheduleCode',
+		queryMode : 'local',
+		forceSelection : true,
+		name : 'contractUnionScheduleId',
+		reference : 'contractUnoinScheduleCmb',
+		listeners : {
+			select : 'onContractUnionLocalScheduleSelect'
+		}
 	}, {
 		fieldLabel : 'Occ Code',
-		// anchor:'33%',
-		// maxLength:5,
-		name : 'occupationCode'
+		bind : {
+			store : '{contractUnionScheduleOccupationComboListByScheduleId}'
+		},
+		valueField : 'contractUnionScheduleOccupationId',
+		displayField : 'occupationCode',
+		queryMode : 'local',
+		forceSelection : true,
+		name : 'contractUnionScheduleOccupationId'
 	}, {
 		fieldLabel : 'Include Gold Hrs in Weekly Gty',
 		//anchor:'30%',
