@@ -16,7 +16,7 @@ public class NonSymmetryTaxLocationDto implements Serializable {
 	private int deleted = 0;
 	private int updateCount = 0;
 	private Date updateDatetime;
-	private BigInteger updateUser; // syssecurityuserId 
+	private Integer updateUser; // syssecurityuserId 
 	private String description;
 	private String locationCode;
 	private String locationName;
@@ -66,10 +66,10 @@ public class NonSymmetryTaxLocationDto implements Serializable {
 	public void setUpdateDatetime(Date updateDatetime) {
 		this.updateDatetime = updateDatetime;
 	}
-	public BigInteger getUpdateUser() {
+	public Integer getUpdateUser() {
 		return updateUser;
 	}
-	public void setUpdateUser(BigInteger updateUser) {
+	public void setUpdateUser(Integer updateUser) {
 		this.updateUser = updateUser;
 	}
 	public String getDescription() {

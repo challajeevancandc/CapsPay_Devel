@@ -93,7 +93,7 @@ public class TaxType implements Serializable {
 	private Date updateDatetime = new Date();
 	
 	@Column(name = "update_user")
-	private Integer updateUser = 0;
+	private Integer updateUser;
 
 	public Long getTaxTypeId() {
 		return taxTypeId;

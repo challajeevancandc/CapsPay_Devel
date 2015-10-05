@@ -6,9 +6,12 @@ import java.util.Date;
 
 import javax.persistence.Column;
 import javax.persistence.Entity;
+import javax.persistence.FetchType;
 import javax.persistence.GeneratedValue;
 import javax.persistence.GenerationType;
 import javax.persistence.Id;
+import javax.persistence.JoinColumn;
+import javax.persistence.OneToOne;
 import javax.persistence.Table;
 
 @Entity
@@ -29,7 +32,7 @@ public class NonSymmetryTaxLocation implements Serializable {
 	private BigInteger locationId;
 	
 	@Column(name = "location_level")
-	private int locationLevel = 0;
+	private int locationLevel;
 	
 	@Column(name = "Deleted")
 	private int deleted = 0;
@@ -41,19 +44,18 @@ public class NonSymmetryTaxLocation implements Serializable {
 	private Date updateDatetime;
 	
 	@Column(name = "update_user")
-	private Integer updateUser = 0;
+	private Integer updateUser;
 	
+	@OneToOne(orphanRemoval = true, fetch = FetchType.EAGER)
+	@JoinColumn(name = "nonSymmetryTaxId", updatable = false, insertable = false)
+	NonSymmetryTax nonSymmetryTaxObj;
 
 	public Long getNonSymmetryTaxLocationId() {
 		return nonSymmetryTaxLocationId;
 	}
 
 	public void setNonSymmetryTaxLocationId(Long nonSymmetryTaxLocationId) {
-		if(nonSymmetryTaxLocationId == null){
-			this.nonSymmetryTaxLocationId = 0L;
-		}else{
-			this.nonSymmetryTaxLocationId = nonSymmetryTaxLocationId;
-		}
+		this.nonSymmetryTaxLocationId = nonSymmetryTaxLocationId;
 	}
 
 	public BigInteger getNonSymmetryTaxId() {
