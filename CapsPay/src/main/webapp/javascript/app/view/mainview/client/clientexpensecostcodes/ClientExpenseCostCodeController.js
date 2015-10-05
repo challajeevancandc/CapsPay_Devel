@@ -16,6 +16,8 @@ Ext.define('CapsPay.view.mainview.client.clientexpensecostcodes.ClientExpenseCos
 
 					onContractSelect : function(cmb, rec, eOpts) {
 						var store = this.getStore('clientExpenseCostCodeMappingList');
+						var clientCmb = Ext.ComponentQuery.query('#headerClientComboItemId')[0];
+						var contractStore = this.p.getStore('contractList');
 						// reload records based upon id selection
 						Helper.getStoreRecordsBasedUponId(store, cmb);
 						// Searching the save button

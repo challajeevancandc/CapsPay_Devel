@@ -6,11 +6,8 @@
 <configuration>
 	<mappers>
 		<mapper resource="mybatis/userSqlMap.xml"/>
-
 		<mapper resource="mybatis/eorSqlMap.xml"/>
-
 		<mapper resource="mybatis/clientCoordinatorSqlMap.xml"/>
-
 		<mapper resource="mybatis/bankAccountSqlMap.xml"/>
 		<mapper resource="mybatis/deductionTypeSqlMap.xml"/>
 		<mapper resource="mybatis/unionLocalComboSqlMap.xml"/>
@@ -18,7 +15,7 @@
 		<mapper resource="mybatis/contractUnionSheduleSqlMap.xml"/>
 		<mapper resource="mybatis/contractUnionSheduleOccupationSqlMap.xml"/>
 		<mapper resource="mybatis/nonSymmetryTaxSqlMap.xml"/>
-		
+		<mapper resource="mybatis/clientExpenseCostCodeSqlMap.xml"/>
 		
 	</mappers>
 	

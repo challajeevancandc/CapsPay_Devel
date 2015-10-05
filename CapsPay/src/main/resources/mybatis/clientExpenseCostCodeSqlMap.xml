@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+ 
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="clientExpenseCostCodeSqlMap">
+<select id="getClientExpenseCostCodeList" parameterType="java.util.Map" resultType="com.capspay.dto.client.ClientExpenseCostCodeDto">
+
+SELECT          t1.IDCONTRACT AS contractId,
+                t1.IDCLIENT AS clientId,
+                t1.WORK_ZONE AS workZone,
+                t1.PROD AS prod,
+                t1.BUDGET AS budget,
+                t1.contract_type AS contractType,
+                COALESCE(t1.IDUNIONCONTRACT, '') AS unionContractId,
+                COALESCE(t5.union_id, '') AS unionId,
+                COALESCE(t1.IDSCHEDULE, '') AS scheduleId,
+                COALESCE(t6.schedule_name, '') AS scheduleName,
+                COALESCE(t1.IDSCHEDULEOCCUPATION, '') AS scheduleOccupationId,
+                COALESCE(t7.occ_code, '') AS occupationCode,
+                COALESCE(t1.IDUNION_JURISDICTION, '') AS unionJurisdictionId,
+                t1.idExpense_Definition AS expenseDefinitionId,
+                t2.expense_code AS expenseCode,
+                t1.DELETED AS deleted,
+                t1.UPDATE_COUNT AS updateCount,
+                t1.UPDATE_DATETIME AS updateDatetime,
+                su.USER_ID AS userId,
+                t1.idexpense_assignment AS clientExpenseCostCodeId,
+                COALESCE(t1.TK1_VAL, '') AS tk1Value,
+                COALESCE(t1.TK2_VAL, '') AS tk2Value,
+                COALESCE(t1.TK3_VAL, '') AS tk3Value,
+                COALESCE(t1.TK4_VAL, '') AS tk4Value,
+                COALESCE(t1.TK5_VAL, '') AS tk5Value,
+                COALESCE(t1.TK6_VAL, '') AS tk6Value,
+                COALESCE(t1.TK7_VAL, '') AS tk7Value,
+                COALESCE(t1.TK8_VAL, '') AS tk8Value,
+                COALESCE(t1.TK9_VAL, '') AS tk9Value,
+                COALESCE(t1.TK10_VAL, '') AS tk10Value
+FROM            as_expense_assignment t1
+INNER JOIN      as_expense_definition t2 ON t1.idExpense_Definition = t2.idExpense_Definition
+                                            AND t2.deleted = 0
+LEFT OUTER JOIN hg_union_contract t4 ON t4.idunioncontract = t1.idunioncontract
+                                        AND t4.deleted = 0
+LEFT OUTER JOIN ax_union_local t5 ON t4.idUnionLocal = t5.idUnionLocal
+                                     AND t5.deleted = 0
+LEFT OUTER JOIN hg_schedule t6 ON t6.idSchedule = t1.idSchedule
+                                  AND t6.deleted = 0
+LEFT OUTER JOIN hg_schedule_occupation t7 ON t7.idScheduleOccupation = t1.idScheduleOccupation
+                                             AND t7.deleted = 0
+LEFT OUTER JOIN sys_security_user su ON su.idsecurity_user = t1.update_user
+WHERE           t1.Deleted = 0
+				AND t1.IDCLIENT = #{clientId}
+                AND t1.IDCONTRACT = #{contractId}
+               
+ORDER           BY
+  COALESCE(t5.union_id, ''),
+  COALESCE(t6.schedule_name, ''),
+  COALESCE(t7.occ_code, ''),
+  t1.contract_type,
+  t1.BUDGET,
+  t1.WORK_ZONE,
+  t1.PROD 
+
+</select>
+</mapper>
+
