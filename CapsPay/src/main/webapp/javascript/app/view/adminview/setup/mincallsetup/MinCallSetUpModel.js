@@ -21,36 +21,54 @@ Ext.define('CapsPay.view.adminview.setup.mincallsetup.MinCallSetUpModel', {
 				}
 			}
 		},
-		unionLocalList : {
-			model : 'CapsPay.model.setup.MinCallSetUp',
-			autoLoad : false,
+		contractList : {
+			model : 'CapsPay.model.setup.Contracts',
+			autoLoad : true,
 			proxy : {
 				type : 'ajax',
-				url : 'minCallSetUpController/getUnionLocalList',
+				url : 'contractController/getContractComboList',
+				extraParams : {
+					filterByParam : 'deleted',
+					orderByParam1 : 'contractName',
+					orderByParam2 : 'contractType'
+				},
 				reader : {
 					type : 'json',
 					rootProperty : ''
 				}
 			}
 		},
-		scheduleList : {
-			model : 'CapsPay.model.setup.MinCallSetUp',
+		contractUnionComboListByContractId : {
+			model : 'CapsPay.model.setup.ContractUnion',
 			autoLoad : false,
+//							autoDestroy : true,
 			proxy : {
 				type : 'ajax',
-				url : 'minCallSetUpController/getScheduleList',
+				url : 'contractUnionController/getContractUnionComboListByContractId',
 				reader : {
 					type : 'json',
 					rootProperty : ''
 				}
 			}
 		},
-		occCodeList : {
-			model : 'CapsPay.model.setup.MinCallSetUp',
+		contractUnionScheduleComboListByUnionId : {
+			model : 'CapsPay.model.setup.ContractUnionSchedule',
 			autoLoad : false,
 			proxy : {
 				type : 'ajax',
-				url : 'minCallSetUpController/getOccCodeList',
+				url : 'contractUnionScheduleController/getContractUnionScheduleComboListByUnionId',
+				reader : {
+					type : 'json',
+					rootProperty : ''
+				}
+			}
+		},
+		contractUnionScheduleOccupationComboListByScheduleId : {
+			model : 'CapsPay.model.setup.ContractUnionScheduleOccupation',
+			autoLoad : false,
+			proxy : {
+				type : 'ajax',
+				url : 'contractUnionScheduleOccupationController/getContractUnionScheduleOccupationComboListByScheduleId',
 				reader : {
 					type : 'json',
 					rootProperty : ''

@@ -37,41 +37,49 @@ Ext.define('CapsPay.view.adminview.setup.mincallsetup.MinCallSetUpForm', {
 		xtype : 'combo',
 		selectOnFocus : true,
 		fieldLabel : 'Union Local',
-		valueField : 'id',
-		displayField : 'value',
-		queryMode : 'local',
 		maxWidth : 300,
 		bind : {
-			store : '{unionLocalList}'
+			store : '{contractUnionComboListByContractId}'
 		},
-		name : 'unionId'
+		valueField : 'contractUnionId',
+		displayField : 'unionId',
+		queryMode : 'local',
+		forceSelection : true,
+		name : 'contractUnionId',
+		reference : 'contractUnoinLocalCmb',
+		listeners : {
+			select : 'onContractUnionLocalSelect'
+		}
 	}, {
 		xtype : 'combo',
 		selectOnFocus : true,
 		fieldLabel : 'Schedule',
-		valueField : 'id',
-		displayField : 'value',
-		queryMode : 'local',
 		maxWidth : 300,
 		bind : {
-			store : '{scheduleList}'
+			store : '{contractUnionScheduleComboListByUnionId}'
 		},
-		name : 'scheduleId'
+		valueField : 'contractUnionScheduleId',
+		displayField : 'scheduleCode',
+		queryMode : 'local',
+		forceSelection : true,
+		name : 'contractUnionScheduleId',
+		reference : 'contractUnoinScheduleCmb',
+		listeners : {
+			select : 'onContractUnionLocalScheduleSelect'
+		}
 	}, {
 		xtype : 'combo',
 		selectOnFocus : true,
 		fieldLabel : 'Occ Code',
-		valueField : 'id',
-		displayField : 'value',
-		queryMode : 'local',
 		maxWidth : 400,
-		listConfig : {
-			minWidth : 300
-		},
 		bind : {
-			store : '{occCodeList}'
+			store : '{contractUnionScheduleOccupationComboListByScheduleId}'
 		},
-		name : 'occCode'
+		valueField : 'contractUnionScheduleOccupationId',
+		displayField : 'occupationCode',
+		queryMode : 'local',
+		forceSelection : true,
+		name : 'contractUnionScheduleOccupationId'
 	}, {
 		xtype : 'combo',
 		selectOnFocus : true,
