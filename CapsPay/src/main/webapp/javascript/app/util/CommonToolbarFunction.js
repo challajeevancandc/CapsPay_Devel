@@ -323,6 +323,9 @@ Ext.define('CapsPay.util.CommonToolbarFunction', {
 				return true;
 			}
 		}
+		else{
+			return true;
+		}
 		
 	},
 
