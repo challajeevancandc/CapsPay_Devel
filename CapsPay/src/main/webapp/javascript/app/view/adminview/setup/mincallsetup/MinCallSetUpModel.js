@@ -123,19 +123,18 @@ Ext.define('CapsPay.view.adminview.setup.mincallsetup.MinCallSetUpModel', {
 		            }
 		        }
 		},
-		workZoneList : {
-			model : 'CapsPay.model.setup.MinCallSetUp',
-			autoLoad : false,
+		workZoneComboList : {
+			model : 'CapsPay.model.system.WorkZone',
+			autoLoad : true,
 			proxy : {
 				type : 'ajax',
-				url : 'minCallSetUpController/getWorkZoneList',
+				url : 'workZoneController/getWorkZoneComboList',
 				reader : {
 					type : 'json',
 					rootProperty : ''
 				}
 			}
 		},
-		
 		dayTypeList : {
 			model : 'CapsPay.model.setup.MinCallSetUp',
 			autoLoad : false,
