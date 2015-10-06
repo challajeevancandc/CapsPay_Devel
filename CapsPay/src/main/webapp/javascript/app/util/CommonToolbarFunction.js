@@ -241,6 +241,7 @@ Ext.define('CapsPay.util.CommonToolbarFunction', {
 		}
 		Ext.Ajax.request({
 			url : currentForm.url,
+			timeout: 120000, //120 seconds
 			method : 'POST',
 			jsonData : formValues,
 			success : function(response) {
