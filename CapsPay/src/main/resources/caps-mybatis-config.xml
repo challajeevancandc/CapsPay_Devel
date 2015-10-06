@@ -16,7 +16,9 @@
 		<mapper resource="mybatis/contractUnionSheduleOccupationSqlMap.xml"/>
 		<mapper resource="mybatis/nonSymmetryTaxSqlMap.xml"/>
 		<mapper resource="mybatis/clientExpenseCostCodeSqlMap.xml"/>
-		
+		<mapper resource="mybatis/clientHeaderComboSqlMap.xml"/>
+		<mapper resource="mybatis/projectHeaderComboSqlMap.xml"/>
+		<mapper resource="mybatis/batchHeaderComboSqlMap.xml"/>
 	</mappers>
 	
 </configuration>

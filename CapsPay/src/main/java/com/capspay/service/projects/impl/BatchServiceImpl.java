@@ -10,6 +10,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import com.capspay.dao.projects.BatchDao;
+import com.capspay.dto.combo.BatchHeaderComboDto;
 import com.capspay.service.projects.BatchService;
 
 @Service(value = "batchService")
@@ -22,17 +23,17 @@ public class BatchServiceImpl implements BatchService {
 	BatchDao batchDao;
 	
 	@Override
-	public List<Object[]> getBatchList(final Long projectId, final String batchStatus, final String batchType) {
-		logger.info("BatchServiceImpl -> getBatchList");
-		return batchDao.getBatchList(projectId, batchStatus, batchType);
-//		return null;
+	public List<BatchHeaderComboDto> getBatchHeaderComboList(final Long projectId, final String batchStatus, final String batchType) {
+		logger.info("BatchServiceImpl -> getBatchHeaderComboList");
+		List<BatchHeaderComboDto> batchHeaderComboDtoList = batchDao.getBatchHeaderComboList(projectId, batchStatus, batchType);
+		return batchHeaderComboDtoList;
 	}
 	
 	@Override
-	public List<Object[]> getBatchDetailByBatchNumber(final Long batchId, final Integer eorId, final Long clientId) {
-		logger.info("BatchServiceImpl -> getBatchDetailByBatchNumber");
-		return batchDao.getBatchDetailByBatchNumber(batchId, eorId, clientId);
-//		return null;
+	public List<BatchHeaderComboDto> getBatchHeaderComboByBatchNumber(final Long batchId, final Integer eorId, final Long clientId) {
+		logger.info("BatchServiceImpl -> getBatchHeaderComboByBatchNumber");
+		List<BatchHeaderComboDto> batchHeaderComboDtoList = batchDao.getBatchHeaderComboByBatchNumber(batchId, eorId, clientId);
+		return batchHeaderComboDtoList;
 	}
 	
 	public void setBatchDao(final BatchDao batchDao) {

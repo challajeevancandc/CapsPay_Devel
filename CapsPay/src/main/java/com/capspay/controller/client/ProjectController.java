@@ -11,6 +11,7 @@ import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.capspay.dto.combo.ProjectHeaderComboDto;
 import com.capspay.service.projects.ProjectService;
 
 /**
@@ -28,30 +29,30 @@ public class ProjectController {
 	private ProjectService projectService;
 	
 	
-	@RequestMapping(value = "/projectController/getAllProjectComboList", method = RequestMethod.GET)
+	@RequestMapping(value = "/projectController/getProjectHeaderComboList", method = RequestMethod.GET)
 	public @ResponseBody
-	List<Object[]> getAllProjectComboList(final Long clientId, final Long projectId) {
-		logger.info("ProjectController -> getAllProjectComboList");
-		List<Object[]> projectList = new ArrayList<Object[]>();
-		 try {
-			 projectList = this.projectService.getAllProjectComboList(clientId, projectId);
+	List<ProjectHeaderComboDto> getProjectHeaderComboList(final Long clientId, final Long projectId) {
+		logger.info("ProjectController -> getProjectHeaderComboList");
+		List<ProjectHeaderComboDto> projectHeaderComboDtoList = new ArrayList<ProjectHeaderComboDto>();
+		try {
+			projectHeaderComboDtoList = this.projectService.getProjectHeaderComboList(clientId, projectId);
 		} catch (Exception e) {
 			e.printStackTrace();
 		}
-		return projectList;
+		return projectHeaderComboDtoList;
 	}
 	
-	@RequestMapping(value = "/projectController/getRecentProjectComboListByClientId", method = RequestMethod.GET)
+	@RequestMapping(value = "/projectController/getRecentProjectHeaderComboListByClientId", method = RequestMethod.GET)
 	public @ResponseBody
-	List<Object[]> getRecentProjectComboListByClientId(Long clientId) {
+	List<ProjectHeaderComboDto> getRecentProjectHeaderComboListByClientId(Long clientId) {
 		logger.info("ProjectController -> getRecentProjectComboListByClientId");
-		List<Object[]> recentProjectList = new ArrayList<Object[]>();
+		List<ProjectHeaderComboDto> projectHeaderComboDtoList = new ArrayList<ProjectHeaderComboDto>();
 		try {
-			recentProjectList = this.projectService.getRecentProjectComboListByClientId(clientId);
+			projectHeaderComboDtoList = this.projectService.getRecentProjectHeaderComboListByClientId(clientId);
 		} catch (Exception e) {
 			e.printStackTrace();
 		}
-		return recentProjectList;
+		return projectHeaderComboDtoList;
 	}
 
 	@RequestMapping(value = "/projectController/getCurrentProjectDetailByProjectId", method = RequestMethod.GET)

@@ -12,8 +12,8 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import com.capspay.dao.client.ClientDao;
-import com.capspay.dto.combo.ClientComboDto;
 import com.capspay.dto.combo.ClientDto;
+import com.capspay.dto.combo.ClientHeaderComboDto;
 import com.capspay.model.client.Client;
 import com.capspay.service.client.ClientService;
 
@@ -31,34 +31,31 @@ public class ClientServiceImpl implements ClientService {
 	private static final Logger logger = LoggerFactory.getLogger(ClientServiceImpl.class);
 
 	@Autowired
-	ClientDao clientsDao;
+	ClientDao clientDao;
 
 	/**
 	 * To get the Clients list for Clients combo in header - Clients
 	 */
 
 	@Override
-	public List<ClientComboDto> getClientComboList(final Long eorId, final String searchParam) {
-		logger.info("ClientsServiceImpl -> getClientsComboList");
-		List<Client> clientComboResultList = this.clientsDao.getClientsComboList(eorId);
-		List<ClientComboDto> clientsComboDtoList = new ArrayList<ClientComboDto>();
-		if (clientsComboDtoList != null && clientsComboDtoList.isEmpty()) {
-			for (Client clients : clientComboResultList) {
-				ClientComboDto clientsComboDto = new ClientComboDto();
-				clientsComboDto.setClientId(clients.getClientId());
-				clientsComboDto.setClientName(clients.getClientName());
-				clientsComboDto.setAmCustomerNum(clients.getAmCustomerNum());
-				clientsComboDto.setTrackingKeySetId(clients.getTrackingKeySetId());
-				clientsComboDtoList.add(clientsComboDto);
-			}
+	public List<ClientHeaderComboDto> getClientHeaderComboList(Long eorId, Long clientId, String clientName) {
+		logger.info("ClientServiceImpl -> getClientHeaderComboList");
+		if (clientId == null) {
+			clientId = 0L;
 		}
-		return clientsComboDtoList;
+		if (clientName == null) {
+			clientName = "%";
+		} else {
+			clientName = "%"+clientName.trim()+"%";
+		}
+		List<ClientHeaderComboDto> clientHeaderComboDto = clientDao.getClientHeaderComboList(eorId, clientId, clientName);
+		return clientHeaderComboDto;
 	}
 
 	@Override
 	public List<ClientDto> getClientLists(final Long eorId, final String filterParam, final String sortOrder, final int offset) {
-		logger.info("ClientsServiceImpl -> getClientsComboList");
-		List<Client> clientResultList = this.clientsDao.getClientsComboList(eorId);
+		logger.info("ClientServiceImpl -> getClientsComboList");
+		List<Client> clientResultList = this.clientDao.getClientList(eorId, filterParam, sortOrder, offset);
 		List<ClientDto> clientsDtoList = new ArrayList<ClientDto>();
 		if (clientsDtoList != null && clientsDtoList.isEmpty()) {
 			for (Client client : clientResultList) {
@@ -72,12 +69,13 @@ public class ClientServiceImpl implements ClientService {
 	
 	@Override
 	public List<Object[]> getCurrentClientDetailByClientId(final Long clientId) {
-		logger.info("ClientsServiceImpl -> getCurrentClientDetailByClientId");
-		return clientsDao.getCurrentClientDetailByClientId(clientId);
+		logger.info("ClientServiceImpl -> getCurrentClientDetailByClientId");
+		return clientDao.getCurrentClientDetailByClientId(clientId);
 //		return null;
 	}
 
-	public void setClientsDao(final ClientDao clientsDao) {
-		this.clientsDao = clientsDao;
+	public void setClientDao(ClientDao clientDao) {
+		this.clientDao = clientDao;
 	}
+
 }

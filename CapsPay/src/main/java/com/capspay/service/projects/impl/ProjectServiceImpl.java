@@ -10,6 +10,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import com.capspay.dao.projects.ProjectDao;
+import com.capspay.dto.combo.ProjectHeaderComboDto;
 import com.capspay.service.projects.ProjectService;
 
 @Service(value = "projectService")
@@ -22,15 +23,20 @@ public class ProjectServiceImpl implements ProjectService {
 	ProjectDao projectDao;
 	
 	@Override
-	public List<Object[]> getAllProjectComboList(Long clientId, Long projectId) {
-		logger.info("ProjectServiceImpl -> getAllProjectList");
-		return projectDao.getAllProjectComboList(clientId, projectId);
+	public List<ProjectHeaderComboDto> getProjectHeaderComboList(Long clientId, Long projectId) {
+		logger.info("ProjectServiceImpl -> getProjectHeaderComboList");
+		if (projectId == null) {
+			projectId = 0L;
+		}
+		List<ProjectHeaderComboDto> projectHeaderComboDto = projectDao.getProjectHeaderComboList(clientId, projectId);
+		return projectHeaderComboDto;
 	}
 
 	@Override
-	public List<Object[]> getRecentProjectComboListByClientId(Long clientId) {
-		logger.info("ProjectServiceImpl -> getRecentProjectListByClientId");
-		return projectDao.getRecentProjectComboListByClientId(clientId);
+	public List<ProjectHeaderComboDto> getRecentProjectHeaderComboListByClientId(Long clientId) {
+		logger.info("ProjectServiceImpl -> getRecentProjectHeaderComboListByClientId");
+		List<ProjectHeaderComboDto> projectHeaderComboDto = projectDao.getRecentProjectHeaderComboListByClientId(clientId);
+		return projectHeaderComboDto;
 	}
 	
 	@Override
