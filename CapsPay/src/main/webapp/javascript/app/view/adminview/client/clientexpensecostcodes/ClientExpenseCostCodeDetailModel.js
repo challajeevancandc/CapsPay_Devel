@@ -102,10 +102,10 @@ Ext.define('CapsPay.view.adminview.client.clientexpensecostcodes.ClientExpenseCo
 						},
 						workZoneComboList : {
 							model : 'CapsPay.model.system.WorkZone',
-							autoLoad : false,
+							autoLoad : true,
 							proxy : {
 								type : 'ajax',
-								url : 'workZoneController/getWorkZoneList',
+								url : 'workZoneController/getWorkZoneComboList',
 								reader : {
 									type : 'json',
 									rootProperty : ''

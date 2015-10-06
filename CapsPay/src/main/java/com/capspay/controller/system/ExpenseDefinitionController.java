@@ -60,5 +60,18 @@ public class ExpenseDefinitionController {
 		}
 		return expenseDefinitionDto;
 	}
+	
+	@RequestMapping(value = "/expenseDefinitionController/getExpenseDefinitionComboList", method = RequestMethod.GET)
+	@ResponseBody
+	public List<ExpenseDefinitionDto> getExpenseDefinitionComboList() {
+		logger.info("ExpenseDefinitionController -> getExpenseDefinitionComboList");
+		List<ExpenseDefinitionDto> expenseDefinitionDtoList = new ArrayList<ExpenseDefinitionDto>();
+		try {
+			expenseDefinitionDtoList = expenseDefinitionService.getExpenseDefinitionComboList();
+		} catch (Exception e) {
+			e.printStackTrace();
+		}
+		return expenseDefinitionDtoList;
+	}
 
 }

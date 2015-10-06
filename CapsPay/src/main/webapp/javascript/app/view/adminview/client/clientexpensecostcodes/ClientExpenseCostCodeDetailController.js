@@ -33,11 +33,12 @@ Ext.define('CapsPay.view.adminview.client.clientexpensecostcodes.ClientExpenseCo
 								'contractId' : contractNameCmb.getValue(),
 								'clientId' : clientCmb.getValue()
 							});
-							store.load(function(records,operation,success){
-								if(success){
-									me.populateWorkZone(rec.get('contractType'),0);
-								}
-							});
+							store.load();
+//							store.load(function(records,operation,success){
+//								if(success){
+//									me.populateWorkZone(rec.get('contractType'),0);
+//								}
+//							});
 							
 							//Searching the save button
 							var saveBtn = Ext.ComponentQuery.query('button[text="Save"]', cmb.up('tabpanel').getActiveTab())[0];
@@ -73,9 +74,9 @@ Ext.define('CapsPay.view.adminview.client.clientexpensecostcodes.ClientExpenseCo
 							contractUnionScheduleStore.load();
 						}
 						
-						if(cmb.getValue() != null){
-							this.populateWorkZone(rec.get('contractType'),cmb.getValue());
-						}
+//						if(cmb.getValue() != null){
+//							this.populateWorkZone(rec.get('contractType'),cmb.getValue());
+//						}
 					},
 					onContractUnionLocalScheduleSelect : function(cmb, rec,eOpts) {
 						var contractUnionScheduleCmb = this.lookupReference('contractUnoinScheduleCmb');
@@ -87,6 +88,24 @@ Ext.define('CapsPay.view.adminview.client.clientexpensecostcodes.ClientExpenseCo
 								'contractUnionScheduleId' : contractUnionScheduleCmb.getValue()
 							});
 							contractUnionScheduleOccStore.load();
+						}
+					},
+					// Saving/Updating the form
+					onSaveBtnClick : function(btn) {
+						debugger;
+						this.currentForm = this.lookupReference('clientExpenseCostCodeForm');
+						this.currentGrid = this.lookupReference('clientExpenseCostCodeGrid');
+						var clientHeaderCmb = Ext.ComponentQuery.query('#headerClientComboItemId')[0];
+						var contractNameCmb = this.lookupReference('contractComboForClientExpenseCostCode');
+						var formFieldValues = this.currentForm.getValues();
+						formFieldValues.clientId = clientHeaderCmb.getValue();
+						formFieldValues.contractId = contractNameCmb.getValue();
+						if(this.currentForm.isValid()){
+							if (formFieldValues.clientExpenseCostCodeId != null && formFieldValues.clientExpenseCostCodeId != '') { // update the record
+								this.saveFormDetails(this.currentGrid, this.currentForm, formFieldValues, true);
+							} else { // new record saving
+								this.saveFormDetails(this.currentGrid, this.currentForm, formFieldValues, false);
+							}
 						}
 					},
 					// used this viewmodel initialization function to disable

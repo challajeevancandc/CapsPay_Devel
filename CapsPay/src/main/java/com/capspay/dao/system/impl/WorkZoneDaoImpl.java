@@ -1,17 +1,22 @@
 package com.capspay.dao.system.impl;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 import javax.persistence.EntityManager;
 import javax.persistence.PersistenceContext;
 import javax.persistence.Query;
 
+import org.mybatis.spring.SqlSessionTemplate;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Repository;
 
 import com.capspay.dao.system.WorkZoneDao;
+import com.capspay.dto.system.WorkZoneDto;
 import com.capspay.model.system.WorkZone;
 
 @Repository
@@ -21,6 +26,9 @@ private static final Logger logger = LoggerFactory.getLogger(WorkZoneDaoImpl.cla
 	
 	@PersistenceContext
 	private EntityManager entityManager;
+	
+	@Autowired
+	private SqlSessionTemplate sessionTemplate;
 	
 	/**
 	 * get all WorkZone values from database and assign it to list of
@@ -65,5 +73,20 @@ private static final Logger logger = LoggerFactory.getLogger(WorkZoneDaoImpl.cla
 	
 	public void setEntityManager(EntityManager entityManager) {
 		this.entityManager = entityManager;
+	}
+
+	@Override
+	public List<WorkZoneDto> getWorkZoneComboList(final String contractType,final Long unionLocalId) {
+		logger.info("WorkZoneServiceImpl -> getWorkZoneComboList");
+		List<WorkZoneDto> WorkZoneDtoList = new ArrayList<WorkZoneDto>();
+		Map<String, Object> params = new HashMap<String, Object>();
+		params.put("contractType", "");
+		params.put("unionLocalId", 0);
+		try {
+			WorkZoneDtoList = sessionTemplate.selectList("workZoneComboSqlMap.getWorkZoneComboList", params);
+		} catch (Exception e) {
+			e.printStackTrace();
+		}
+		return WorkZoneDtoList;
 	}
 }

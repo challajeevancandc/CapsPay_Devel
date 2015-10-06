@@ -19,6 +19,8 @@
 		<mapper resource="mybatis/clientHeaderComboSqlMap.xml"/>
 		<mapper resource="mybatis/projectHeaderComboSqlMap.xml"/>
 		<mapper resource="mybatis/batchHeaderComboSqlMap.xml"/>
+		<mapper resource="mybatis/workZoneComboSqlMap.xml"/>
+		<mapper resource="mybatis/expenseDefinitionComboSqlMap.xml"/>
 	</mappers>
 	
 </configuration>
