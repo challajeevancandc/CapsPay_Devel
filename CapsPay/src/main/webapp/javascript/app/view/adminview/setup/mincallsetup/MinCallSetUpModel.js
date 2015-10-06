@@ -83,7 +83,7 @@ Ext.define('CapsPay.view.adminview.setup.mincallsetup.MinCallSetUpModel', {
 		            type: 'ajax',
 		            url:'lookupController/getContractTypeList',
 		            extraParams:{
-		            	filterByParam:'BUDGET'		            	
+		            	lookupName:'BUDGET'		            	
 		            },
 		            reader: {
 		                type: 'json',
@@ -99,7 +99,7 @@ Ext.define('CapsPay.view.adminview.setup.mincallsetup.MinCallSetUpModel', {
 		            type: 'ajax',
 		            url:'lookupController/getContractTypeList',
 		            extraParams:{
-		            	filterByParam:'PROJECT-SPECIAL-RULE'		            	
+		            	lookupName:'PROJECT-SPECIAL-RULE'		            	
 		            },
 		            reader: {
 		                type: 'json',
@@ -115,7 +115,7 @@ Ext.define('CapsPay.view.adminview.setup.mincallsetup.MinCallSetUpModel', {
 		            type: 'ajax',
 		            url:'lookupController/getContractTypeList',
 		            extraParams:{
-		            	filterByParam:'PROJECT-CATEGORY'		            	
+		            	lookupName:'PROJECT-CATEGORY'		            	
 		            },
 		            reader: {
 		                type: 'json',
