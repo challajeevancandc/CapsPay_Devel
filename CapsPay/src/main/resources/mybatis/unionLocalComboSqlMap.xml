@@ -5,34 +5,27 @@
 <mapper namespace="unionLocalComboSqlMap">
     
     <select id="getUnionLocalComboList" resultType="com.capspay.dto.combo.UnionComboDto">
-    	SELECT
-           	t1.IDUNIONLOCAL as unionLocalId
-          	,t1.UNION_ID as unionId
-          	,t1.PARENT_UNION as parentUnion
-          	,t1.DESCRIPTION as description
-      	FROM 
-          	ax_union_local t1
-      	WHERE
-          	Deleted = 0
-      	ORDER BY
-          	t1.UNION_ID;
+    	SELECT t1.idUnionLocal as unionLocalId,
+    		   t1.union_id as unionId,
+    		   t1.parent_union as parentUnion,
+    		   t1.description as description
+      	FROM   ax_union_local t1
+      	WHERE  Deleted = 0
+      	ORDER BY t1.union_id;
     </select>
     
     <select id="getUnionLocalComboListByContractType" parameterType="java.lang.String" resultType="com.capspay.dto.combo.UnionComboDto">
-	    SELECT distinct
-	           t1.IDUNIONLOCAL AS unionLocalId
-	          ,t1.UNION_ID AS unionId
-	          ,t1.PARENT_UNION AS parentUnion
-	          ,t1.DESCRIPTION AS description
-	      FROM 
-	          ax_union_local t1
-		  INNER JOIN hg_union_contract uc ON t1.idUnionLocal = uc.idUnionLocal AND uc.Deleted = 0
-		  INNER JOIN hg_contract co ON uc.idContract = co.idContract AND co.Deleted = 0
-	      WHERE
-	          t1.Deleted = 0
-	          AND co.contract_type = #{contractType} 
-	      ORDER BY
-	          t1.UNION_ID;
+	    SELECT DISTINCT
+	           t1.idUnionLocal AS unionLocalId,
+	           t1.union_id AS unionId,
+	           t1.parent_union AS parentUnion,
+	           t1.description AS description
+	    FROM   ax_union_local t1
+		INNER JOIN hg_union_contract uc ON t1.idUnionLocal = uc.idUnionLocal AND uc.Deleted = 0
+		INNER JOIN hg_contract co ON uc.idContract = co.idContract AND co.Deleted = 0
+	    WHERE  t1.Deleted = 0
+	           AND co.contract_type = #{contractType} 
+	    ORDER BY t1.union_id;
     </select>
 </mapper>
 
