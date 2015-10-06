@@ -45,7 +45,6 @@ public class ExpenseDefinitionServiceImpl implements ExpenseDefinitionService {
 					expenseScaleRatesDtoList.add(expenseScaleRateDto);
 				}
 			}
-			
 			expenseDefinitionDto.setExpenseScaleRateList(expenseScaleRatesDtoList);
 			
 			result.add(expenseDefinitionDto);
@@ -54,9 +53,20 @@ public class ExpenseDefinitionServiceImpl implements ExpenseDefinitionService {
 	}
 
 	@Override
-	public ExpenseDefinitionDto saveOrUpdateExpenseDefinition(
-			ExpenseDefinitionDto expenseDefinitionDto) {
+	public ExpenseDefinitionDto saveOrUpdateExpenseDefinition(ExpenseDefinitionDto expenseDefinitionDto) {
 		return null;
+	}
+
+	@Override
+	public List<ExpenseDefinitionDto> getExpenseDefinitionComboList() {
+		logger.info("ExpenseDefinitionServiceImpl -> getExpenseDefinitionComboList");
+		List<ExpenseDefinitionDto> expenseDefinitionDtoList = new ArrayList<ExpenseDefinitionDto>();
+		try {
+			expenseDefinitionDtoList = expenseDefinitionDao.getExpenseDefinitionComboList();
+		} catch (Exception e) {
+			e.printStackTrace();
+		}
+		return expenseDefinitionDtoList;
 	}
 
 }
