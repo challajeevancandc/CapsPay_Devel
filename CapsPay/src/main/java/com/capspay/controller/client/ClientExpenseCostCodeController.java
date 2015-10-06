@@ -13,6 +13,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.capspay.dto.client.ClientExpenseCostCodeBudgetDto;
 import com.capspay.dto.client.ClientExpenseCostCodeDto;
 import com.capspay.service.client.ClientExpenseCostCodeService;
 
@@ -57,13 +58,27 @@ public class ClientExpenseCostCodeController {
 	 */
 	@RequestMapping(value = "/clientExpenseCostCodeController/saveOrUpdateClientExpenseCostCode", method = RequestMethod.POST, headers = "Accept=application/json")
 	public @ResponseBody
-	Object saveOrUpdateClientExpenseCostCode(@RequestBody ClientExpenseCostCodeDto clientExpenseCostCodeDto) {
+	ClientExpenseCostCodeDto saveOrUpdateClientExpenseCostCode(@RequestBody ClientExpenseCostCodeDto clientExpenseCostCodeDto) {
+		logger.info("ClientExpenseCostCodeController -> saveOrUpdateClientExpenseCostCode");
 		try {
-			logger.info("ClientExpenseCostCodeController -> saveOrUpdateClientExpenseCostCode");
+			
+			clientExpenseCostCodeDto = clientExpenseCostCodeService.saveOrUpdateClientExpenseCostCodeDto(clientExpenseCostCodeDto);
 		} catch (Exception e) {
 			e.printStackTrace();
 		}
 		return clientExpenseCostCodeDto;
+	}
+	
+	@RequestMapping(value = "/clientExpenseCostCodeController/getClientExpenseCostCodeBudgeList", method = RequestMethod.GET)
+	public @ResponseBody
+	List<ClientExpenseCostCodeBudgetDto> getClientExpenseCostCodeBudgeList() {
+		List<ClientExpenseCostCodeBudgetDto> clientExpenseCostCodeBudgetDtoList = new ArrayList<ClientExpenseCostCodeBudgetDto>();
+		try {
+			clientExpenseCostCodeBudgetDtoList = clientExpenseCostCodeService.getClientExpenseCostCodeBudgeList();
+		} catch (Exception e) {
+			e.printStackTrace();
+		}
+		return clientExpenseCostCodeBudgetDtoList;
 	}
 
 	public void setClientExpenseCostCodeService(ClientExpenseCostCodeService clientExpenseCostCodeService) {

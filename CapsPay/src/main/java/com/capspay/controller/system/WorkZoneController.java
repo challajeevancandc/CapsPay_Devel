@@ -68,6 +68,19 @@ public class WorkZoneController {
 		}
 		return workZoneDto;
 	}
+	
+	@RequestMapping(value = "/workZoneController/getWorkZoneComboList", method = RequestMethod.GET)
+	public @ResponseBody
+	List<WorkZoneDto> getWorkZoneComboList(String contractType, Long unionLocalId) {
+		logger.info("WorkZoneController -> getWorkZoneComboList");
+		List<WorkZoneDto> WorkZoneDtoList = new ArrayList<WorkZoneDto>();
+		try {
+			WorkZoneDtoList = workZoneService.getWorkZoneComboList(contractType, unionLocalId);
+		} catch (Exception e) {
+			e.printStackTrace();
+		}
+		return WorkZoneDtoList;
+	}
 
 	public void setWorkZoneService(WorkZoneService workZoneService) {
 		this.workZoneService = workZoneService;

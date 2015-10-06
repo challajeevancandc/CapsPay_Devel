@@ -14,7 +14,7 @@ import javax.persistence.Table;
  *
  */
 @Entity
-@Table(name = "AsExpenseAssignment")
+@Table(name = "as_expense_assignment")
 public class ClientExpenseCostCode implements Serializable {
 
 	private static final long serialVersionUID = -375085728947132251L;
@@ -37,16 +37,16 @@ public class ClientExpenseCostCode implements Serializable {
 	private Long contractId;
 	
 	@Column(name = "idUnionContract")
-	private Long unionContractId;
+	private Long contractUnionId;
 	
 	@Column(name = "idSchedule")
-	private Long scheduleId;
+	private Long contractUnionScheduleId;
 	
 	@Column(name = "idScheduleOccupation")
-	private Long scheduleOccupationId;
+	private Long contractUnionScheduleOccupationId;
 	
 	@Column(name = "idUnion_jurisdiction")
-	private Long unionJurisdictionId;
+	private Long hireLocationId;
 	
 	@Column(name = "contract_type")
 	private String contractType;
@@ -108,7 +108,11 @@ public class ClientExpenseCostCode implements Serializable {
 	}
 
 	public void setClientExpenseCostCodeId(Long clientExpenseCostCodeId) {
-		this.clientExpenseCostCodeId = clientExpenseCostCodeId;
+		if(clientExpenseCostCodeId == null){
+			this.clientExpenseCostCodeId = 0L;
+		}else{
+			this.clientExpenseCostCodeId = clientExpenseCostCodeId;
+		}
 	}
 
 	public Long getClientId() {
@@ -143,36 +147,37 @@ public class ClientExpenseCostCode implements Serializable {
 		this.contractId = contractId;
 	}
 
-	public Long getUnionContractId() {
-		return unionContractId;
+	public Long getContractUnionId() {
+		return contractUnionId;
 	}
 
-	public void setUnionContractId(Long unionContractId) {
-		this.unionContractId = unionContractId;
+	public void setContractUnionId(Long contractUnionId) {
+		this.contractUnionId = contractUnionId;
 	}
 
-	public Long getScheduleId() {
-		return scheduleId;
+	public Long getContractUnionScheduleId() {
+		return contractUnionScheduleId;
 	}
 
-	public void setScheduleId(Long scheduleId) {
-		this.scheduleId = scheduleId;
+	public void setContractUnionScheduleId(Long contractUnionScheduleId) {
+		this.contractUnionScheduleId = contractUnionScheduleId;
 	}
 
-	public Long getScheduleOccupationId() {
-		return scheduleOccupationId;
+	public Long getContractUnionScheduleOccupationId() {
+		return contractUnionScheduleOccupationId;
 	}
 
-	public void setScheduleOccupationId(Long scheduleOccupationId) {
-		this.scheduleOccupationId = scheduleOccupationId;
+	public void setContractUnionScheduleOccupationId(
+			Long contractUnionScheduleOccupationId) {
+		this.contractUnionScheduleOccupationId = contractUnionScheduleOccupationId;
 	}
 
-	public Long getUnionJurisdictionId() {
-		return unionJurisdictionId;
+	public Long getHireLocationId() {
+		return hireLocationId;
 	}
 
-	public void setUnionJurisdictionId(Long unionJurisdictionId) {
-		this.unionJurisdictionId = unionJurisdictionId;
+	public void setHireLocationId(Long hireLocationId) {
+		this.hireLocationId = hireLocationId;
 	}
 
 	public String getContractType() {

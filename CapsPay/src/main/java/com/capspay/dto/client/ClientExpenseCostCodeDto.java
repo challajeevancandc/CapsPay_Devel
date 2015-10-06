@@ -5,21 +5,21 @@ import java.util.Date;
 
 /**
  * @author apuppala
- *
+ * 
  */
 public class ClientExpenseCostCodeDto implements Serializable {
 
 	private static final long serialVersionUID = 8725930408758657415L;
-	
+
 	private Long clientExpenseCostCodeId;
 	private Long clientId;
 	private Long expenseDefinitionId;
 	private Date effectiveDate;
 	private Long contractId;
-	private Long unionContractId;
-	private Long scheduleId;
-	private Long scheduleOccupationId;
-	private Long unionJurisdictionId;
+	private Long contractUnionId;
+	private Long contractUnionScheduleId;
+	private Long contractUnionScheduleOccupationId;
+	private Long hireLocationId;
 	private String contractType;
 	private String workZone;
 	private String prod;
@@ -37,208 +37,268 @@ public class ClientExpenseCostCodeDto implements Serializable {
 	private int deleted = 0;
 	private int updateCount = 0;
 	private Date updateDatetime = new Date();
-	private Long updateUser; 
+	private Long updateUser;
 	private Long unionId;
 	private String scheduleName;
 	private String occupationCode;
 	private String expenseCode;
-	private String userId; //logged in Name
+	//private String userId; // logged in Name
 
-	
 	public Long getClientExpenseCostCodeId() {
 		return clientExpenseCostCodeId;
 	}
+
 	public void setClientExpenseCostCodeId(Long clientExpenseCostCodeId) {
 		this.clientExpenseCostCodeId = clientExpenseCostCodeId;
 	}
+
 	public Long getClientId() {
 		return clientId;
 	}
+
 	public void setClientId(Long clientId) {
 		this.clientId = clientId;
 	}
+
 	public Long getExpenseDefinitionId() {
 		return expenseDefinitionId;
 	}
+
 	public void setExpenseDefinitionId(Long expenseDefinitionId) {
 		this.expenseDefinitionId = expenseDefinitionId;
 	}
+
 	public Date getEffectiveDate() {
 		return effectiveDate;
 	}
+
 	public void setEffectiveDate(Date effectiveDate) {
 		this.effectiveDate = effectiveDate;
 	}
+
 	public Long getContractId() {
 		return contractId;
 	}
+
 	public void setContractId(Long contractId) {
 		this.contractId = contractId;
 	}
-	public Long getUnionContractId() {
-		return unionContractId;
+
+	public Long getContractUnionId() {
+		return contractUnionId;
 	}
-	public void setUnionContractId(Long unionContractId) {
-		this.unionContractId = unionContractId;
+
+	public void setContractUnionId(Long contractUnionId) {
+		this.contractUnionId = contractUnionId;
 	}
-	public Long getScheduleId() {
-		return scheduleId;
+
+	public Long getContractUnionScheduleId() {
+		return contractUnionScheduleId;
 	}
-	public void setScheduleId(Long scheduleId) {
-		this.scheduleId = scheduleId;
+
+	public void setContractUnionScheduleId(Long contractUnionScheduleId) {
+		this.contractUnionScheduleId = contractUnionScheduleId;
 	}
-	public Long getScheduleOccupationId() {
-		return scheduleOccupationId;
+
+	public Long getContractUnionScheduleOccupationId() {
+		return contractUnionScheduleOccupationId;
 	}
-	public void setScheduleOccupationId(Long scheduleOccupationId) {
-		this.scheduleOccupationId = scheduleOccupationId;
+
+	public void setContractUnionScheduleOccupationId(
+			Long contractUnionScheduleOccupationId) {
+		this.contractUnionScheduleOccupationId = contractUnionScheduleOccupationId;
 	}
-	public Long getUnionJurisdictionId() {
-		return unionJurisdictionId;
+
+	public Long getHireLocationId() {
+		return hireLocationId;
 	}
-	public void setUnionJurisdictionId(Long unionJurisdictionId) {
-		this.unionJurisdictionId = unionJurisdictionId;
+
+	public void setHireLocationId(Long hireLocationId) {
+		this.hireLocationId = hireLocationId;
 	}
+
 	public String getContractType() {
 		return contractType;
 	}
+
 	public void setContractType(String contractType) {
 		this.contractType = contractType;
 	}
+
 	public String getWorkZone() {
 		return workZone;
 	}
+
 	public void setWorkZone(String workZone) {
 		this.workZone = workZone;
 	}
+
 	public String getProd() {
 		return prod;
 	}
+
 	public void setProd(String prod) {
 		this.prod = prod;
 	}
+
 	public String getBudget() {
 		return budget;
 	}
+
 	public void setBudget(String budget) {
 		this.budget = budget;
 	}
-	
+
 	public String getTk1Value() {
 		return tk1Value;
 	}
+
 	public void setTk1Value(String tk1Value) {
 		this.tk1Value = tk1Value;
 	}
+
 	public String getTk2Value() {
 		return tk2Value;
 	}
+
 	public void setTk2Value(String tk2Value) {
 		this.tk2Value = tk2Value;
 	}
+
 	public String getTk3Value() {
 		return tk3Value;
 	}
+
 	public void setTk3Value(String tk3Value) {
 		this.tk3Value = tk3Value;
 	}
+
 	public String getTk4Value() {
 		return tk4Value;
 	}
+
 	public void setTk4Value(String tk4Value) {
 		this.tk4Value = tk4Value;
 	}
+
 	public String getTk5Value() {
 		return tk5Value;
 	}
+
 	public void setTk5Value(String tk5Value) {
 		this.tk5Value = tk5Value;
 	}
+
 	public String getTk6Value() {
 		return tk6Value;
 	}
+
 	public void setTk6Value(String tk6Value) {
 		this.tk6Value = tk6Value;
 	}
+
 	public String getTk7Value() {
 		return tk7Value;
 	}
+
 	public void setTk7Value(String tk7Value) {
 		this.tk7Value = tk7Value;
 	}
+
 	public String getTk8Value() {
 		return tk8Value;
 	}
+
 	public void setTk8Value(String tk8Value) {
 		this.tk8Value = tk8Value;
 	}
+
 	public String getTk9Value() {
 		return tk9Value;
 	}
+
 	public void setTk9Value(String tk9Value) {
 		this.tk9Value = tk9Value;
 	}
+
 	public String getTk10Value() {
 		return tk10Value;
 	}
+
 	public void setTk10Value(String tk10Value) {
 		this.tk10Value = tk10Value;
 	}
+
 	public int getDeleted() {
 		return deleted;
 	}
+
 	public void setDeleted(int deleted) {
 		this.deleted = deleted;
 	}
+
 	public int getUpdateCount() {
 		return updateCount;
 	}
+
 	public void setUpdateCount(int updateCount) {
 		this.updateCount = updateCount;
 	}
+
 	public Date getUpdateDatetime() {
 		return updateDatetime;
 	}
+
 	public void setUpdateDatetime(Date updateDatetime) {
 		this.updateDatetime = updateDatetime;
 	}
+
 	public Long getUpdateUser() {
 		return updateUser;
 	}
+
 	public void setUpdateUser(Long updateUser) {
 		this.updateUser = updateUser;
 	}
+
 	public Long getUnionId() {
 		return unionId;
 	}
+
 	public void setUnionId(Long unionId) {
 		this.unionId = unionId;
 	}
+
 	public String getScheduleName() {
 		return scheduleName;
 	}
+
 	public void setScheduleName(String scheduleName) {
 		this.scheduleName = scheduleName;
 	}
+
 	public String getOccupationCode() {
 		return occupationCode;
 	}
+
 	public void setOccupationCode(String occupationCode) {
 		this.occupationCode = occupationCode;
 	}
+
 	public String getExpenseCode() {
 		return expenseCode;
 	}
+
 	public void setExpenseCode(String expenseCode) {
 		this.expenseCode = expenseCode;
 	}
-	public String getUserId() {
+
+	/*public String getUserId() {
 		return userId;
 	}
+
 	public void setUserId(String userId) {
 		this.userId = userId;
-	}
-	
-	
+	}*/
 
 }
