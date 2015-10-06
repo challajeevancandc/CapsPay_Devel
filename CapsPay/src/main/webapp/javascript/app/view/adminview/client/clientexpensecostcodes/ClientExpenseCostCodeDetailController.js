@@ -55,7 +55,7 @@ Ext.define('CapsPay.view.adminview.client.clientexpensecostcodes.ClientExpenseCo
 							// To populate WORK zone List based on UnionLocalId and contractType
 							workZoneStore.getProxy().setExtraParams({
 								'contractType' : contractType,
-								'contractUnionId' : contractType
+								'contractUnionId' : contractUnionId
 							});
 							workZoneStore.load();
 						}
