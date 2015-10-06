@@ -69,17 +69,17 @@ private static final Logger logger = LoggerFactory.getLogger(WorkZoneServiceImpl
 		return workZoneDto;
 	}
 	
-	
-
-	public void setWorkZoneDao(WorkZoneDao workZoneDao) {
-		this.workZoneDao = workZoneDao;
-	}
-
 	@Override
 	public List<WorkZoneDto> getWorkZoneComboList(String contractType, Long unionLocalId) {
 		logger.info("WorkZoneServiceImpl -> getWorkZoneComboList");
 		List<WorkZoneDto> WorkZoneDtoList = new ArrayList<WorkZoneDto>();
 		try {
+			if (contractType == null) {
+				contractType = "";
+			}
+			if (unionLocalId == null) {
+				unionLocalId = 0L;
+			}
 			WorkZoneDtoList = workZoneDao.getWorkZoneComboList(contractType, unionLocalId);
 		} catch (Exception e) {
 			e.printStackTrace();
@@ -87,6 +87,8 @@ private static final Logger logger = LoggerFactory.getLogger(WorkZoneServiceImpl
 		return WorkZoneDtoList;
 	}
 
-	
+	public void setWorkZoneDao(WorkZoneDao workZoneDao) {
+		this.workZoneDao = workZoneDao;
+	}
 
 }

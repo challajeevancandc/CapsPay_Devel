@@ -17,7 +17,7 @@ Ext.define('CapsPay.view.adminview.client.clientexpensecostcodes.ClientExpenseCo
 					onContractSelect : function(cmb, rec, eOpts) {
 						var me = this;
 						var contractNameCmb = this.lookupReference('contractComboForClientExpenseCostCode');
-//						var contractType = this.lookupReference('contractComboForClientExpenseCostCode').setValue(rec.get('contractType'));
+//						this.lookupReference('dspContractType').setValue(cmb.getSelectedRecord().get('contractType'));
 						var clientCmb = Ext.ComponentQuery.query('#headerClientComboItemId')[0];
 						var unionLocalStore = this.getStore('contractUnionComboListByContractId');
 						var store = this.getStore('clientExpenseCostCodeMappingList');
@@ -39,7 +39,7 @@ Ext.define('CapsPay.view.adminview.client.clientexpensecostcodes.ClientExpenseCo
 //									me.populateWorkZone(rec.get('contractType'),0);
 //								}
 //							});
-							
+							me.populateWorkZone(cmb.getSelectedRecord().get('contractType'));
 							//Searching the save button
 							var saveBtn = Ext.ComponentQuery.query('button[text="Save"]', cmb.up('tabpanel').getActiveTab())[0];
 							if (saveBtn) {
@@ -48,16 +48,15 @@ Ext.define('CapsPay.view.adminview.client.clientexpensecostcodes.ClientExpenseCo
 							}
 						}
 					},
-					populateWorkZone : function(contractType, contractUnionId) {
-						debugger;
-						//var contractType = this.lookupReference('contractComboForClientExpenseCostCode');
-						//var contractUnionCmb = this.lookupReference('contractUnoinLocalCmb');
+					populateWorkZone : function(contractType) {
+//						var contractType = this.lookupReference('dspContractType');
+//						var contractUnionCmb = this.lookupReference('contractUnoinLocalCmb');
 						var workZoneStore = this.getStore('workZoneComboList');
-						if (contractType && contractUnionId) {
+						if (contractType) {
 							// To populate WORK zone List based on UnionLocalId and contractType
 							workZoneStore.getProxy().setExtraParams({
 								'contractType' : contractType,
-								'contractUnionId' : contractUnionId
+								'unionLocalId' : 0
 							});
 							workZoneStore.load();
 						}
@@ -73,7 +72,7 @@ Ext.define('CapsPay.view.adminview.client.clientexpensecostcodes.ClientExpenseCo
 							});
 							contractUnionScheduleStore.load();
 						}
-						
+//						this.populateWorkZone(cmb.getSelectedRecord().get('unionLocalId'));
 //						if(cmb.getValue() != null){
 //							this.populateWorkZone(rec.get('contractType'),cmb.getValue());
 //						}
