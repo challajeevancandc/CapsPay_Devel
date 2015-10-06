@@ -21,13 +21,29 @@ Ext.define('CapsPay.view.adminview.setup.unionholidays.UnionHolidayModel', {
 		            }
 		        }
 		},
-		
-		setupContractUnionLocals : {
-			model : 'CapsPay.model.setup.ContractUnionBenefit',
+		contractList : {
+			model : 'CapsPay.model.setup.Contracts',
+			autoLoad : true,
+			proxy : {
+				type : 'ajax',
+				url : 'contractController/getContractComboList',
+				extraParams : {
+					filterByParam : 'deleted',
+					orderByParam1 : 'contractName',
+					orderByParam2 : 'contractType'
+				},
+				reader : {
+					type : 'json',
+					rootProperty : ''
+				}
+			}
+		},
+		contractUnionComboListByContractId : {
+			model : 'CapsPay.model.setup.ContractUnion',
 			autoLoad : false,
 			proxy : {
 				type : 'ajax',
-				url :'contractUnionBenefitController/getContractUnionLocalList',
+				url : 'contractUnionController/getContractUnionComboListByContractId',
 				reader : {
 					type : 'json',
 					rootProperty : ''

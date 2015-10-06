@@ -39,12 +39,14 @@ Ext.define('CapsPay.view.adminview.setup.unionholidays.UnionHoliday', {
 			fieldLabel : 'Contract Name',
 			cls : 'tbLblCls',
 			labelSeparator : '',
-			valueField : 'id',
 			maxWidth : 450,
+			valueField : 'contractId',
 			displayField : 'contractName',
 			emptyText : 'Select Contract...',
-			reference : 'gridContractUnionHolidayCmb',
+			name : 'contractId',
+			reference : 'gridContractNameCmb',
 			queryMode : 'local',
+			forceSelection : true,
 			width : '50%',
 			listConfig : {
 				minWidth : 300
@@ -63,12 +65,17 @@ Ext.define('CapsPay.view.adminview.setup.unionholidays.UnionHoliday', {
 			labelSeparator : '',
 			maxWidth : 250,
 			bind : {
-				store : '{setupContractUnionLocals}'
+				store : '{contractUnionComboListByContractId}'
 			},
-			valueField : 'id',
-			displayField : 'value',
+			valueField : 'contractUnionId',
+			displayField : 'unionId',
 			queryMode : 'local',
-			name : 'unionLocal',
+			forceSelection : true,
+			name : 'contractUnionId',
+			reference : 'gridContractUnoinLocalCmb',
+			listeners : {
+				select : 'onContractUnionLocalSelect'
+			},
 			width : '25%'
 		} ],
 
