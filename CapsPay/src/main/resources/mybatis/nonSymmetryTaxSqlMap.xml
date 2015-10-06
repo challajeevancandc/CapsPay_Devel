@@ -5,7 +5,7 @@
 <mapper namespace="nonSymmetryTaxSqlMap">
 <select id="getNonSymmetryTaxList" resultType="com.capspay.dto.system.NonSymmetryTaxDto">
 
-	SELECT     t1.idtax_non_symmetry AS nonSymmetryTaxId,
+	SELECT t1.idtax_non_symmetry AS nonSymmetryTaxId,
            t1.idTax_type AS taxTypeId,
            t1.idTax_type_to_replace AS taxTypeToReplaceId,
            t1.idEor AS eorId,
@@ -54,20 +54,18 @@
            t1.update_datetime AS updateDatetime,
            t1.update_user AS updateUser,
            t2.USER_ID AS updateUserid
-FROM       pr_tax_non_symmetry t1
-INNER JOIN pr_tax_type prtt ON prtt.idTax_type = t1.idTax_type
-LEFT JOIN  sys_security_user t2 ON t2.idSecurity_user = t1.update_user
-LEFT JOIN  aa_eor eor ON eor.ideor = t1.idEor
-LEFT JOIN  cl_client clc ON clc.idClient = t1.idClient
-                            AND clc.deleted = 0
-LEFT JOIN  pr_tax_type prtt2 ON prtt2.idTax_type = t1.idTax_type_to_replace
-LEFT JOIN  aa_employee_type emType ON emType.idemployee_type = t1.idemployee_type
-                                      AND emType.deleted = 0
-WHERE      t1.deleted = 0
-ORDER      BY
-  prtt.sort_order,
-  t1.effective_date; 
-
+    FROM   pr_tax_non_symmetry t1
+	INNER JOIN pr_tax_type prtt ON prtt.idTax_type = t1.idTax_type
+	LEFT JOIN  sys_security_user t2 ON t2.idSecurity_user = t1.update_user
+	LEFT JOIN  aa_eor eor ON eor.ideor = t1.idEor
+	LEFT JOIN  cl_client clc ON clc.idClient = t1.idClient
+               AND clc.deleted = 0
+	LEFT JOIN  pr_tax_type prtt2 ON prtt2.idTax_type = t1.idTax_type_to_replace
+	LEFT JOIN  aa_employee_type emType ON emType.idemployee_type = t1.idemployee_type
+               AND emType.deleted = 0
+	WHERE t1.deleted = 0
+	ORDER BY prtt.sort_order,
+  			 t1.effective_date; 
 </select>
 
 
