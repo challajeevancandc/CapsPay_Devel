@@ -32,7 +32,11 @@ Ext.define('CapsPay.view.adminview.client.clientexpensecostcodes.ClientExpenseCo
 								'contractId' : contractNameCmb.getValue(),
 								'clientId' : clientCmb.getValue()
 							});
-							store.load();
+							store.load(function(records,operation,success){
+								if(success){
+									this.populateWorkZone(rec.get('contractType'),0);
+								}
+							});
 							
 							//Searching the save button
 							var saveBtn = Ext.ComponentQuery.query('button[text="Save"]', cmb.up('tabpanel').getActiveTab())[0];
@@ -41,18 +45,17 @@ Ext.define('CapsPay.view.adminview.client.clientexpensecostcodes.ClientExpenseCo
 								saveBtn.setDisabled(false);
 							}
 						}
-						this.populateWorkZone();
 					},
-					populateWorkZone : function() {
+					populateWorkZone : function(contractType, contractUnionId) {
 						debugger;
-						var contractType = this.lookupReference('contractComboForClientExpenseCostCode');
-						var contractUnionCmb = this.lookupReference('contractUnoinLocalCmb');
+						//var contractType = this.lookupReference('contractComboForClientExpenseCostCode');
+						//var contractUnionCmb = this.lookupReference('contractUnoinLocalCmb');
 						var workZoneStore = this.getStore('workZoneComboList');
-						if (contractType && contractUnionCmb.getValue()) {
+						if (contractType && contractUnionId) {
 							// To populate WORK zone List based on UnionLocalId and contractType
 							workZoneStore.getProxy().setExtraParams({
 								'contractType' : contractType,
-								'contractUnionId' : contractUnionCmb.getValue()
+								'contractUnionId' : contractType
 							});
 							workZoneStore.load();
 						}
@@ -67,6 +70,10 @@ Ext.define('CapsPay.view.adminview.client.clientexpensecostcodes.ClientExpenseCo
 								'contractUnionId' : contractUnionCmb.getValue()
 							});
 							contractUnionScheduleStore.load();
+						}
+						
+						if(cmb.getValue() != null){
+							this.populateWorkZone(rec.get('contractType'),cmb.getValue());
 						}
 					},
 					onContractUnionLocalScheduleSelect : function(cmb, rec,eOpts) {

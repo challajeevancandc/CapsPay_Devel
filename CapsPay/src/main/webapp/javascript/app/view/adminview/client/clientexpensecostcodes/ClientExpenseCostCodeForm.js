@@ -52,9 +52,9 @@ Ext.define('CapsPay.view.adminview.client.clientexpensecostcodes.ClientExpenseCo
 				queryMode : 'local',
 				forceSelection : true,
 				name : 'contractUnionId',
-				reference : 'contractUnoinLocalCmb',
+				reference : 'unoinLocalCombo',
 				listeners : {
-					change : 'onContractUnionLocalSelect'
+					select : 'onContractUnionLocalSelect'
 				}
 			}, {
 				xtype : 'combo',
