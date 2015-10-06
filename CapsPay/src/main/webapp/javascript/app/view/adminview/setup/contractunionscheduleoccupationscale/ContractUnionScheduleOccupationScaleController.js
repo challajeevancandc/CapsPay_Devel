@@ -13,6 +13,7 @@ Ext.define('CapsPay.view.adminview.setup.contractunionscheduleoccupationscale.Co
 	 */
 	mixins : [ 'CapsPay.util.CommonToolbarFunction' ],
 	alias : 'controller.setup-contractunionscheduleoccupationscale-viewctrl',
+
 	onContractSelect : function(cmb, rec, eOpts) {
 		var contractNameCmb = this.lookupReference('gridContractNameCmb');
 		var unionLocalStore = this.getStore('contractUnionComboListByContractId');
@@ -38,9 +39,11 @@ Ext.define('CapsPay.view.adminview.setup.contractunionscheduleoccupationscale.Co
 		}
 	},
 	onContractUnionLocalScheduleSelect : function(cmb, rec,eOpts) {
+		debugger;
 		var contractUnionScheduleCmb = this.lookupReference('gridContractUnoinScheduleCmb');
 		var contractUnionScheduleOccStore = this.getStore('contractUnionScheduleOccupationComboListByScheduleId');
-		
+		var isUseScaleOTRate = rec.get('isUseScaleOTRate');
+		var isPayProdFee = rec.get('isPayProdFee');
 		if (contractUnionScheduleCmb.getValue()) {
 			// To populate Contract Union Schedule Occupation List based on scheduleId
 			contractUnionScheduleOccStore.getProxy().setExtraParams({
@@ -48,21 +51,60 @@ Ext.define('CapsPay.view.adminview.setup.contractunionscheduleoccupationscale.Co
 			});
 			contractUnionScheduleOccStore.load();
 		}
+		if ((isUseScaleOTRate != null) && (isUseScaleOTRate == 1)) {
+			this.lookupReference('nfHourlyScaleOtRate').enable();
+			this.lookupReference('nfDistantHourlyScaleOtRate').enable();
+		} else {
+			this.lookupReference('nfHourlyScaleOtRate').disable();
+			this.lookupReference('nfDistantHourlyScaleOtRate').disable();
+		}
+		if ((isPayProdFee != null) && (isPayProdFee == 1)) {
+			this.lookupReference('nfDistantScaleProdFee').enable();
+			this.lookupReference('nfScaleProdFee').enable();
+			this.lookupReference('cmbScaleProdFeeUnits').enable();
+		} else {
+			this.lookupReference('nfDistantScaleProdFee').disable();
+			this.lookupReference('nfScaleProdFee').disable();
+			this.lookupReference('cmbScaleProdFeeUnits').disable();
+		}
 	},
 	
 	onContractUnionLocalScheduleOccCodeSelect : function(cmb, rec,eOpts) {
+		var contractUnionScheduleOccCmb = this.lookupReference('gridContractUnoinScheduleOccCmb');
 		var store = this.getStore('setupContractUnionScheduleOccupationScaleList');
 		// populate Contract Union Schedule Occupation Scale list based upon Occ Code
-		Helper.getStoreRecordsBasedUponId(store, cmb);
-		// Searching the save button
-		var saveBtn = Ext.ComponentQuery.query(
-				'button[text="Save"]', cmb.up('tabpanel')
-						.getActiveTab())[0];
-		if (saveBtn) {
-			// enabling save button
-			saveBtn.setDisabled(false);
+		if (contractUnionScheduleOccCmb.getValue()) {
+			// To populate Contract Union Schedule Occupation List based on scheduleId
+			store.getProxy().setExtraParams({
+				'contractUnionScheduleOccupationId' : contractUnionScheduleOccCmb.getValue()
+			});
+			store.load();
+		
+			// Searching the save button
+			var saveBtn = Ext.ComponentQuery.query('button[text="Save"]', cmb.up('tabpanel').getActiveTab())[0];
+			if (saveBtn) {
+				// enabling save button
+				saveBtn.setDisabled(false);
+			}
 		}
 	},
+	
+	//saving/updating the form
+	onSaveBtnClick : function(btn) {
+		this.currentForm = this.lookupReference('contractUnionScheduleOccupationScaleForm');
+		this.currentGrid = this.lookupReference('contractUnionScheduleOccupationScaleGrid');
+		var contractUnionScheduleOccCmb = this.lookupReference('gridContractUnoinScheduleOccCmb');
+		var formFieldValues = this.currentForm.getValues();
+		formFieldValues.contractUnionScheduleOccupationId = contractUnionScheduleOccCmb.getValue();
+		// update the record
+		if (formFieldValues.contractUnionScheduleOccupationScaleId != null && formFieldValues.contractUnionScheduleOccupationScaleId != '') { 
+			this.saveFormDetails(this.currentGrid, this.currentForm, formFieldValues, true);
+		} else { // new record saving
+			this.saveFormDetails(this.currentGrid, this.currentForm, formFieldValues, false);
+		}
+	
+	},
+	
 	// used this viewmodel initialization function to disable
 	// the save
 	// button when

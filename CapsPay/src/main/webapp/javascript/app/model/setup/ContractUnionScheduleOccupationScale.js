@@ -13,26 +13,19 @@ Ext.define('CapsPay.model.setup.ContractUnionScheduleOccupationScale', {
 				type : 'int'
 			},
 			{
+				name : 'contractUnionScheduleOccupationId',
+				type : 'int'
+			},
+			{
 				name : 'prod',
 				type : 'string'
 			},
 			{
-				name : 'scheduleOccupationId',
-				type : 'int'
+				name : 'contractType',
+				type : 'string'
 			},
 			{
 				name : 'scaleRate',
-				type : 'float'
-			},
-			{
-				name : 'effectiveDate',
-				type : 'date',
-				convert : function(v, record) {
-					return Ext.util.Format.date(new Date(record.data.effectiveDate), Helper.getDefaultDateTimeFormat());
-				}
-			},
-			{
-				name : 'rateUnits',
 				type : 'float'
 			},
 			{
@@ -40,23 +33,11 @@ Ext.define('CapsPay.model.setup.ContractUnionScheduleOccupationScale', {
 				type : 'float'
 			},
 			{
-				name : 'hourlyScaleRate',
-				type : 'float'
-			},
-			{
-				name : 'hourlyOTScaleRate',
-				type : 'float'
-			},
-			{
-				name : 'contractType',
+				name : 'rateUnits',
 				type : 'string'
 			},
 			{
-				name : 'prodFee',
-				type : 'float'
-			},
-			{
-				name : 'prodFeeUnits',
+				name : 'hourlyScaleRate',
 				type : 'float'
 			},
 			{
@@ -64,19 +45,46 @@ Ext.define('CapsPay.model.setup.ContractUnionScheduleOccupationScale', {
 				type : 'float'
 			},
 			{
-				name : 'distantHourlyOtRate',
-				type : 'float'
-			},
-			{
-				name : 'distantProdFee',
-				type : 'float' 
-			},
-			{
 				name : 'benefitHourlyScaleRate',
 				type : 'float' 
 			},
 			{
-				name : 'updateUser',
+				name : 'hourlyScaleOtRate',
+				type : 'float'
+			},
+			{
+				name : 'distantHourlyScaleOtRate',
+				type : 'float'
+			},
+			{
+				name : 'scaleProdFee',
+				type : 'float'
+			},
+			{
+				name : 'distantScaleProdFee',
+				type : 'float' 
+			},
+			{
+				name : 'scaleProdFeeUnits',
+				type : 'string'
+			},
+			{
+				name : 'effectiveDate',
+				type : 'date',
+				convert : function(v, record) {
+					return Ext.util.Format.date(new Date(record.data.effectiveDate), Helper.getDefaultDateFormat());
+				}
+			},
+			{
+				name : 'importDatetime',
+				type : 'date'
+			},
+			{
+				name : 'importFileName',
+				type : 'string'
+			},
+			{
+				name : 'deleted',
 				type : 'int'
 			},
 			{
@@ -84,7 +92,7 @@ Ext.define('CapsPay.model.setup.ContractUnionScheduleOccupationScale', {
 				type : 'int'
 			},
 			{
-				name : 'deleted',
+				name : 'updateUser',
 				type : 'int'
 			},
 			{
