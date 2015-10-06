@@ -585,7 +585,7 @@ Ext.define('CapsPay.view.header.HeaderController',
             getRecentProjectComboListByClientId : function(clientId){
             	var projectComboStore =  this.getStore('projectComboList');
             	projectComboStore.getProxy().setExtraParams({'clientId' : clientId});
-        		projectComboStore.getProxy().url = 'projectController/getRecentProjectComboListByClientId';
+        		projectComboStore.getProxy().url = 'projectController/getRecentProjectHeaderComboListByClientId';
             	projectComboStore.load(function(records,operation,success){
             		if(success){
             			if(records.length > 0)
@@ -710,7 +710,7 @@ Ext.define('CapsPay.view.header.HeaderController',
             },
             getBatchDetailByBatchNumber : function(batchId, eorId, clientId){
             	var me = this;
-            	/*var readOperationStore = Helper.getReadOperationStore('batchController/getBatchDetailByBatchNumber',{'batchId' : batchId, 'eorId' : eorId, 'clientId' : clientId});
+            	/*var readOperationStore = Helper.getReadOperationStore('batchController/getBatchHeaderComboByBatchNumber',{'batchId' : batchId, 'eorId' : eorId, 'clientId' : clientId});
             	readOperationStore.setFields([{name : 'clientId'},{name : 'clientName'},{name : 'projectId'},{name : 'batchId'},{name : 'eorId'},{name : 'batchType'},
              	                             {name : 'batchDescription'},{name : 'deleted'},{name : 'updateCount'},{name : 'updateUser'}]);
             	

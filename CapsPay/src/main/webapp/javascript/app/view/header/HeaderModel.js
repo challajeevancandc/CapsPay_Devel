@@ -28,7 +28,7 @@ Ext.define('CapsPay.view.header.HeaderModel', {
 			autoLoad : false,
 			proxy : {
 				type : 'ajax',
-				url : 'clientsController/getClientsComboList',
+				url : 'clientController/clientHeaderComboDtoList',
 				reader : {
 					type : 'json',
 					rootProperty : ''
@@ -36,45 +36,45 @@ Ext.define('CapsPay.view.header.HeaderModel', {
 			}
 		},
 		projectComboList:{
-			//model:'CapsPay.model.client.Projects',
-			fields : [{   name : 'projectId',
-							type : 'int'
-						},
-						{
-							name : 'projectName',
-							type : 'string'
-						},
-						{
-							name : 'trackingKeySetId',
-							type : 'int'
-						},
-						{
-							name : 'contractType',
-							type : 'string'
-						},
-						{
-							name : 'clientId',
-							type : 'int'
-						},
-						{
-							name : 'deleted',
-							type : 'int'
-						},
-						{
-							name : 'updateCount',
-							type : 'int'
-						},
-						{
-							name : 'updateUser',
-							type : 'int'
-						},{
-							name : 'isCfwtExempt',
-							type : 'int'
-						}],
+			model:'CapsPay.model.client.Projects',
+//			fields : [{   name : 'projectId',
+//							type : 'int'
+//						},
+//						{
+//							name : 'projectName',
+//							type : 'string'
+//						},
+//						{
+//							name : 'trackingKeySetId',
+//							type : 'int'
+//						},
+//						{
+//							name : 'contractType',
+//							type : 'string'
+//						},
+//						{
+//							name : 'clientId',
+//							type : 'int'
+//						},
+//						{
+//							name : 'deleted',
+//							type : 'int'
+//						},
+//						{
+//							name : 'updateCount',
+//							type : 'int'
+//						},
+//						{
+//							name : 'updateUser',
+//							type : 'int'
+//						},{
+//							name : 'isCfwtExempt',
+//							type : 'int'
+//						}],
 			autoLoad : false,
 			proxy : {
 				type : 'ajax',
-				url : 'projectController/getAllProjectComboList',
+				url : 'projectController/getProjectHeaderComboList',
 				reader : {
 					type : 'json',
 					rootProperty : ''
@@ -102,9 +102,9 @@ Ext.define('CapsPay.view.header.HeaderModel', {
 			autoLoad : false,
 			proxy : {
 				type : 'ajax',
-				url : 'batchController/getBatchComboList',
+				url : 'batchController/getBatchHeaderComboList',
 				reader : {
-					type : 'array',
+					type : 'json',
 					rootProperty : ''
 				}
 			}
@@ -126,9 +126,10 @@ Ext.define('CapsPay.view.header.HeaderModel', {
 			autoLoad : false,
 			proxy : {
 				type : 'ajax',
-				url : 'batchController/getBatchDetailByBatchNumber',
+				url : 'batchController/getBatchHeaderComboByBatchNumber',
 				reader : {
-					type : 'array'
+					type : 'json',
+					rootProperty : ''
 				}
 			}
 		}
@@ -234,7 +235,7 @@ Ext.define('CapsPay.view.header.HeaderModel', {
 			autoLoad : false,
 			proxy : {
 				type : 'ajax',
-				url : 'batchController/getBatchComboList',
+				url : 'batchController/getBatchHeaderComboList',
 				reader : {
 					type : 'array'
 				}
@@ -247,7 +248,7 @@ Ext.define('CapsPay.view.header.HeaderModel', {
 			autoLoad : false,
 			proxy : {
 				type : 'ajax',
-				url : 'batchController/getBatchComboList',
+				url : 'batchController/getBatchHeaderComboList',
 				reader : {
 					type : 'array'
 				}

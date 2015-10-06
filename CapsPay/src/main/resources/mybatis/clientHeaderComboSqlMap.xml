@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+ 
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="clientHeaderComboSqlMap">
+    
+    <select id="getClientHeaderComboList" parameterType="java.util.Map" resultType="com.capspay.dto.combo.ClientHeaderComboDto">
+     SELECT t1.idclient AS clientId,
+            CONCAT(COALESCE(t1.client_name,''),' - ', COALESCE(t1.am_customer_num,'')) AS clientName,
+            t1.idtracking_key_set AS trackingKeySetId
+     FROM   cl_client t1
+     WHERE  deleted = 0
+          	AND t1.is_active = 1
+         	AND t1.ideor = #{eorId}
+          	AND (t1.client_name like #{clientName}
+          	OR t1.am_customer_num like #{clientName}
+          	OR t1.idclient = #{clientId}
+          	)
+     ORDER BY t1.client_name
+      		OFFSET 0 ROWS 
+	  		FETCH NEXT 101 ROWS ONLY;
+    	
+    </select>
+</mapper>
+

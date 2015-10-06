@@ -2,9 +2,11 @@ package com.capspay.dao.projects;
 
 import java.util.List;
 
+import com.capspay.dto.combo.BatchHeaderComboDto;
+
 public interface BatchDao {
 	
-	List<Object[]> getBatchList(final Long projectId, final String batchStatus, final String batchType);
+	List<BatchHeaderComboDto> getBatchHeaderComboList(final Long projectId, final String batchStatus, final String batchType);
 	
-	List<Object[]> getBatchDetailByBatchNumber(final Long batchId, final Integer eorId, final Long clientId);
+	List<BatchHeaderComboDto> getBatchHeaderComboByBatchNumber(final Long batchId, final Integer eorId, final Long clientId);
 }

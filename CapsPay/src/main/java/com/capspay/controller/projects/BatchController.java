@@ -11,6 +11,7 @@ import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.capspay.dto.combo.BatchHeaderComboDto;
 import com.capspay.service.projects.BatchService;
 
 @RestController
@@ -21,30 +22,30 @@ public class BatchController {
 	@Autowired
 	private BatchService batchService;
 	
-	@RequestMapping(value = "/batchController/getBatchComboList", method = RequestMethod.GET)
+	@RequestMapping(value = "/batchController/getBatchHeaderComboList", method = RequestMethod.GET)
 	public @ResponseBody
-	List<Object[]> getBatchComboList(final Long projectId, final String batchStatus, final String batchType) {
-		logger.info("BatchController -> getBatchComboList");
-		List<Object[]> batchList = new ArrayList<Object[]>();
-		 try {
-			batchList = this.batchService.getBatchList(projectId, batchStatus, batchType);
+	List<BatchHeaderComboDto> getBatchHeaderComboList(final Long projectId, final String batchStatus, final String batchType) {
+		logger.info("BatchController -> getBatchHeaderComboList");
+		List<BatchHeaderComboDto> batchHeaderComboDtoList = new ArrayList<BatchHeaderComboDto>();
+		try {
+			batchHeaderComboDtoList = this.batchService.getBatchHeaderComboList(projectId, batchStatus, batchType);
 		} catch (Exception e) {
 			e.printStackTrace();
 		}
-		return batchList;
+		return batchHeaderComboDtoList;
 	}
 	
-	@RequestMapping(value = "/batchController/getBatchDetailByBatchNumber", method = RequestMethod.GET)
+	@RequestMapping(value = "/batchController/getBatchHeaderComboByBatchNumber", method = RequestMethod.GET)
 	public @ResponseBody
-	List<Object[]> getBatchDetailByBatchNumber(final Long batchId, final Integer eorId, final Long clientId) {
-		logger.info("BatchController -> getBatchDetailByBatchNumber");
-		List<Object[]> batchDetailByBatchNumber = new ArrayList<Object[]>();
+	List<BatchHeaderComboDto> getBatchHeaderComboByBatchNumber(final Long batchId, final Integer eorId, final Long clientId) {
+		logger.info("BatchController -> getBatchHeaderComboByBatchNumber");
+		List<BatchHeaderComboDto> batchHeaderComboDtoList = new ArrayList<BatchHeaderComboDto>();
 		try {
-			batchDetailByBatchNumber = this.batchService.getBatchDetailByBatchNumber(batchId, eorId, clientId);
+			batchHeaderComboDtoList = this.batchService.getBatchHeaderComboByBatchNumber(batchId, eorId, clientId);
 		} catch (Exception e) {
 			e.printStackTrace();
 		}
-		return batchDetailByBatchNumber;
+		return batchHeaderComboDtoList;
 	}
 	
 	public void setBatchService(BatchService batchService) {

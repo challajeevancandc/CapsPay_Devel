@@ -1,17 +1,22 @@
 package com.capspay.dao.client.impl;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 import javax.persistence.EntityManager;
 import javax.persistence.PersistenceContext;
 import javax.persistence.Query;
 
+import org.mybatis.spring.SqlSessionTemplate;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Repository;
 
 import com.capspay.dao.client.ClientDao;
+import com.capspay.dto.combo.ClientHeaderComboDto;
 import com.capspay.model.client.Client;
 
 /**
@@ -29,27 +34,31 @@ public class ClientDaoImpl implements ClientDao {
 	@PersistenceContext
 	private EntityManager entityManager;
 	
+	@Autowired
+	private SqlSessionTemplate sessionTemplate;
+	
 	/**
 	 * Get Clients list for combo
 	 */
 	@Override
-	public List<Client> getClientsComboList(final Long eorId) {
-		logger.info("ClientsDaoIpml -> getClientsComboList");
-		List<Client> clientList = new ArrayList<Client>();
+	public List<ClientHeaderComboDto> getClientHeaderComboList(Long eorId, Long clientId, String clientName) {
+		logger.info("ClientDaoIpml -> getClientHeaderComboList");
+		List<ClientHeaderComboDto> clientHeaderComboDto = new ArrayList<ClientHeaderComboDto>();
+		Map<String, Object> params = new HashMap<String, Object>();
+		params.put("eorId", eorId);
+		params.put("clientId", clientId);
+		params.put("clientName", clientName);
 		try {
-			Query resultQuery = entityManager.createNamedQuery(Client.GET_ALL_CLIENTS_FOR_COMBO);
-			resultQuery.setMaxResults(100);
-			resultQuery.setParameter("eorId", 1l);
-			clientList =  resultQuery.getResultList();
+			clientHeaderComboDto = sessionTemplate.selectList("clientHeaderComboSqlMap.getClientHeaderComboList", params);
 		} catch (Exception e) {
 			e.printStackTrace();
 		}
-		return clientList;
+		return clientHeaderComboDto;
 	}
 	
 	@Override
 	public List<Client> getClientList(final Long eorId, final String filterParam, final String sortOrder, final int offset) {
-		logger.info("ClientsDaoIpml -> getClientsComboList");
+		logger.info("ClientDaoIpml -> getClientsComboList");
 		List<Client> clientList = new ArrayList<Client>();
 		try {
 			Query resultQuery = entityManager.createNamedQuery(Client.GET_ALL_CLIENTS_FOR_COMBO);
@@ -64,7 +73,7 @@ public class ClientDaoImpl implements ClientDao {
 
 	@Override
 	public List<Object[]> getCurrentClientDetailByClientId(final Long clientId) {
-		logger.info("ClientsDaoIpml -> getCurrentClientDetailByClientId");
+		logger.info("ClientDaoIpml -> getCurrentClientDetailByClientId");
 		List<Object[]> resultList = new ArrayList<Object[]>();
 		Query resultQuery = null;
 		try {
@@ -120,4 +129,7 @@ public class ClientDaoImpl implements ClientDao {
 		this.entityManager = entityManager;
 	}
 
+	public void setSessionTemplate(SqlSessionTemplate sessionTemplate) {
+		this.sessionTemplate = sessionTemplate;
+	}
 }

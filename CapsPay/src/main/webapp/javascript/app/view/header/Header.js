@@ -145,6 +145,9 @@ Ext.define('CapsPay.view.header.Header',{
 														bind : {
 															store : '{clientComboList}'
 														},
+														listConfig : {
+															minWidth : 350
+														},
 														listeners : {
 															select : 'onClientSelect',
 															specialkey : 'onClientEnter'
@@ -165,6 +168,9 @@ Ext.define('CapsPay.view.header.Header',{
 														reference : 'headerProjectCombo',
 														bind : {
 															store : '{projectComboList}'
+														},
+														listConfig : {
+															minWidth : 300
 														},
 														listeners : {
 															select : 'onProjectSelect',

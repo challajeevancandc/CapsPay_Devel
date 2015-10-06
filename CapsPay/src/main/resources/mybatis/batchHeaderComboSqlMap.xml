@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+ 
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="batchHeaderComboSqlMap">
+    
+    <select id="getProjectHeaderComboList" parameterType="java.lang.Long" resultType="com.capspay.dto.combo.BatchHeaderComboDto">
+    	SELECT t1.idProject AS projectId,
+    		   t1.idBatch AS batchId,
+    		   t1.Batch_Type AS batchType,
+    		   cl.ideor AS eorId,
+    		   CASE WHEN cl.client_type = 'VENUE'
+    		   		THEN CONCAT(t1.idBatch, ' - ',FORMAT(t1.work_start_date, '%M/%d'), ' - ', LEFT(Batch_Description,10))
+    		   		ELSE CONCAT(t1.idBatch, ' - ',FORMAT(t1.work_start_date, '%M/%d/%y')) 
+    		   END AS batchDescription,
+    		   t1.Deleted as deleted,
+    		   t1.update_count as updateCount,
+    		   t1.update_user as updateUser
+      	FROM   pa_batch t1
+      	INNER JOIN cl_project pr ON t1.idProject = pr.idProject
+      	INNER JOIN cl_client cl ON pr.idClient = cl.idClient
+      	WHERE t1.Deleted = 0
+      		  AND t1.idProject = #{projectId} 
+      	ORDER BY t1.idBatch DESC;	
+    </select>
+    
+    <select id="getProjectHeaderComboListOpenBatch" parameterType="java.util.Map" resultType="com.capspay.dto.combo.BatchHeaderComboDto">
+     	SELECT t1.idProject AS projectId,
+     		   t1.idBatch AS batchId,
+     		   t1.Batch_Type AS batchType,
+     		   0 AS eorId,
+     		   CONCAT(idBatch, ' - ',FORMAT(t1.work_start_date, '%M/%d'), ' - ', LEFT(Batch_Description,10)) as batchDescription,
+     		   t1.Deleted as deleted,
+     		   t1.update_count as updateCount,
+     		   t1.update_user as updateUser
+      	FROM   pa_batch t1
+      	WHERE  Deleted = 0
+               AND idProject = #{projectId}
+               AND batch_status = 'Open'
+               AND batch_type = #{batchType}
+      	ORDER BY t1.idBatch DESC;
+    </select>
+        
+    <select id="getBatchHeaderComboByBatchNumber" parameterType="java.util.Map" resultType="com.capspay.dto.combo.BatchHeaderComboDto">
+     	 SELECT
+           t2.idClient as clientId
+          ,t3.client_name as clientName
+          ,t1.idProject as projectId
+          ,t1.idBatch as batchId
+          ,t3.ideor as eorId
+          ,t1.Batch_Type as batchType
+          ,t1.Batch_Description as batchDescription
+          ,t1.Deleted as deleted
+          ,t1.update_count as updateCount
+          ,t1.update_user as updateUser
+      FROM 
+          pa_batch t1
+          inner join cl_project t2 on t1.idProject = t2.idProject
+          inner join cl_client t3 on t3.idClient = t2.idClient
+      WHERE
+          t1.Deleted = 0
+          AND t2.Deleted = 0
+          AND t1.idBatch = #{batchId}
+          and t3.ideor = #{eorId}
+          and (t2.idClient = #{clientId} or 0 = #{clientId})
+      ORDER BY
+          t1.idBatch;
+    </select>
+</mapper>
+
