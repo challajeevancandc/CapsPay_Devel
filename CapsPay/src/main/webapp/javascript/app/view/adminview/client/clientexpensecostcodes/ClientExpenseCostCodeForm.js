@@ -42,53 +42,52 @@ Ext.define('CapsPay.view.adminview.client.clientexpensecostcodes.ClientExpenseCo
 				xtype : 'combo',
 				selectOnFocus : true,
 				fieldLabel : 'Union Local',
-				bind : {
-					store : '{unionLocalComboListBasedUponContract}'
-				},
-				listConfig : {
-					minWidth : 300
-				},
 				maxWidth : 400,
 				allowBlank : false,
-				forceSelection : true,
-				valueField : 'unionId',
-				displayField : 'unionName',
+				bind : {
+					store : '{contractUnionComboListByContractId}'
+				},
+				valueField : 'contractUnionId',
+				displayField : 'unionId',
 				queryMode : 'local',
-				name : 'unionId'
+				forceSelection : true,
+				name : 'contractUnionId',
+				reference : 'contractUnoinLocalCmb',
+				listeners : {
+					change : 'onContractUnionLocalSelect'
+				}
 			}, {
 				xtype : 'combo',
 				selectOnFocus : true,
 				fieldLabel : 'Schedule',
-				bind : {
-					store : '{scheduleComboListBasedUponUnion}'
-				},
-				listConfig : {
-					minWidth : 300
-				},
 				maxWidth : 400,
 				allowBlank : false,
-				forceSelection : true,
-				valueField : 'scheduleId',
-				displayField : 'schedule',
+				bind : {
+					store : '{contractUnionScheduleComboListByUnionId}'
+				},
+				valueField : 'contractUnionScheduleId',
+				displayField : 'scheduleName',
 				queryMode : 'local',
-				name : 'scheduleId'
+				forceSelection : true,
+				name : 'contractUnionScheduleId',
+				reference : 'contractUnoinScheduleCmb',
+				listeners : {
+					change : 'onContractUnionLocalScheduleSelect'
+				}
 			}, {
 				xtype : 'combo',
 				selectOnFocus : true,
 				fieldLabel : 'Occ Code',
-				bind : {
-					store : '{occupationCodeComboListBasedUponSchedule}'
-				},
-				listConfig : {
-					minWidth : 300
-				},
 				maxWidth : 400,
 				allowBlank : false,
-				forceSelection : true,
-				valueField : 'occCode',
-				displayField : 'occName',
+				bind : {
+					store : '{contractUnionScheduleOccupationComboListByScheduleId}'
+				},
+				valueField : 'contractUnionScheduleOccupationId',
+				displayField : 'occupationCode',
 				queryMode : 'local',
-				name : 'occupationCode'
+				forceSelection : true,
+				name : 'contractUnionScheduleOccupationId'
 			}, {
 				xtype : 'combo',
 				selectOnFocus : true,
@@ -100,14 +99,16 @@ Ext.define('CapsPay.view.adminview.client.clientexpensecostcodes.ClientExpenseCo
 					minWidth : 300
 				},
 				maxWidth : 400,
-				valueField : 'budget',
-				displayField : 'budget',
+				valueField : 'lookupName',
+				displayField : 'value',
 				queryMode : 'local',
 				name : 'budget'
 			}, {
 				xtype : 'combo',
 				selectOnFocus : true,
 				fieldLabel : 'Hiring Location',
+				maxLength : 128,
+				allowBlank : false,
 				bind : {
 					store : '{hiringLocationComboList}'
 				},
@@ -115,25 +116,37 @@ Ext.define('CapsPay.view.adminview.client.clientexpensecostcodes.ClientExpenseCo
 					minWidth : 300
 				},
 				maxWidth : 400,
-				valueField : 'UnionJurisdictionId',
-				displayField : 'name',
 				queryMode : 'local',
-				name : 'unionJurisdictionId'
+				forceSelection : true,
+				valueField : 'hireLocationId',
+				displayField : 'hireLocationName',
+				name : 'hireLocationId',
+				reference : 'cmbHireLocationName',
+				/*listeners : {
+					select : 'onHireLocationNameSelect'
+				},*/
+				name : 'hireLocationId'
 			}, {
 				xtype : 'combo',
 				selectOnFocus : true,
 				fieldLabel : 'Work Zone',
+				maxWidth : 400,
+				allowBlank : false,
 				bind : {
 					store : '{workZoneComboList}'
 				},
 				listConfig : {
 					minWidth : 300
 				},
-				maxWidth : 400,
 				valueField : 'workZone',
 				displayField : 'workZone',
 				queryMode : 'local',
-				name : 'workZone'
+				forceSelection : true,
+				name : 'workZone',
+				reference : 'workZoneCmb',
+				listeners : {
+					change : 'onWorkZoneSelect'//'onContractUnionLocalSelect'
+				}
 			}, {
 				xtype : 'combo',
 				selectOnFocus : true,
@@ -162,10 +175,10 @@ Ext.define('CapsPay.view.adminview.client.clientexpensecostcodes.ClientExpenseCo
 				maxWidth : 400,
 				allowBlank : false,
 				forceSelection : true,
-				valueField : 'expenseCode',
-				displayField : 'expenseName',
+				valueField : 'expenseDefinitionId',
+				displayField : 'expenseCode',
 				queryMode : 'local',
-				name : 'expenseCode'
+				name : 'expenseDefinitionId'
 			}, 
 			{
 				xtype : 'container',

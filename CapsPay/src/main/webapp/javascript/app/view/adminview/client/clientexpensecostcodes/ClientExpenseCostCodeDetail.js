@@ -77,17 +77,17 @@ Ext.define('CapsPay.view.adminview.client.clientexpensecostcodes.ClientExpenseCo
 							text : 'Schedule Id',
 							minWidth : 200,
 							hidden : true,
-							dataIndex : 'scheduleId'
+							dataIndex : 'contractUnionScheduleId'
 						}, {
 							text : 'ScheduleOccupationId',
 							minWidth : 150,
 							hidden : true,
-							dataIndex : 'scheduleOccupationId'
+							dataIndex : 'contractUnionScheduleOccupationId'
 						}, {
-							text : 'UnionJurisdictionId',
+							text : 'unionJurisdictionId',
 							minWidth : 150,
 							hidden : true,
-							dataIndex : 'unionJurisdictionId'
+							dataIndex : 'hireLocationId'
 						}, {
 							text : 'Union Id',
 							minWidth : 100,
@@ -96,7 +96,7 @@ Ext.define('CapsPay.view.adminview.client.clientexpensecostcodes.ClientExpenseCo
 						}, {
 							text : 'Schedule',
 							minWidth : 100,
-							dataIndex : 'schedule'
+							dataIndex : 'scheduleName'
 						}, {
 							text : 'Occ Code',
 							minWidth : 100,
@@ -132,58 +132,58 @@ Ext.define('CapsPay.view.adminview.client.clientexpensecostcodes.ClientExpenseCo
 							text : 'TK 1 Val',
 							minWidth : 100,
 							flex : 1,
-							dataIndex : 'tk1Val'
+							dataIndex : 'tk1Value'
 						}, {
 							text : 'TK 2 Val',
 							minWidth : 100,
 							flex : 1,
-							dataIndex : 'tk2Val'
+							dataIndex : 'tk2Value'
 						}, {
 							text : 'TK 3 Val',
 							minWidth : 100,
 							flex : 1,
-							dataIndex : 'tk3Val'
+							dataIndex : 'tk3Value'
 						}, {
 							text : 'TK 4 Val',
 							minWidth : 100,
 							flex : 1,
-							dataIndex : 'tk4Val'
+							dataIndex : 'tk4Value'
 						},
 						 {
 							text : 'TK 5 Val',
 							minWidth : 100,
 							flex : 1,
-							dataIndex : 'tk5Val'
+							dataIndex : 'tk5Value'
 						},{
 							text : 'TK 6 Val',
 							minWidth : 100,
 							flex : 1,
 							hidden : true,
-							dataIndex : 'tk6Val'
+							dataIndex : 'tk6Value'
 						}, {
 							text : 'TK 7 Val',
 							minWidth : 100,
 							flex : 1,
 							hidden : true,
-							dataIndex : 'tk7Val'
+							dataIndex : 'tk7Value'
 						}, {
 							text : 'TK 8 Val',
 							minWidth : 100,
 							flex : 1,
 							hidden : true,
-							dataIndex : 'tk8Val'
+							dataIndex : 'tk8Value'
 						}, {
 							text : 'TK 9 Val',
 							minWidth : 100,
 							flex : 1,
 							hidden : true,
-							dataIndex : 'tk9Val'
+							dataIndex : 'tk9Value'
 						}, {
 							text : 'TK 10 Val',
 							minWidth : 100,
 							flex : 1,
 							hidden : true,
-							dataIndex : 'tk10Val'
+							dataIndex : 'tk10Value'
 						}, {
 							text : 'SortOrder',
 							minWidth : 100,
