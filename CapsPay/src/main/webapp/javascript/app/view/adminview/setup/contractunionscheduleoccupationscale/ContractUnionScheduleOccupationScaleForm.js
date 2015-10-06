@@ -25,9 +25,9 @@ Ext.define('CapsPay.view.adminview.setup.contractunionscheduleoccupationscale.Co
 					items : [
 					/* hidden field is used to save/update/delete the form */
 					{
-						fieldLabel : 'IdScheduleOccupationScale',
+						fieldLabel : 'ScheduleOccupationScale Id',
 						hidden : true,
-						name : 'id'
+						name : 'contractUnionScheduleOccupationScaleId'
 					}, {
 						fieldLabel : 'UpdateCount',
 						hidden : true,
@@ -111,7 +111,8 @@ Ext.define('CapsPay.view.adminview.setup.contractunionscheduleoccupationscale.Co
 								maxLength : 20,
 //								editable : false,
 								disabled : true,
-								decimalPrecision : 6,
+								decimalPrecision : 0,
+								reference : 'nfHourlyScaleOtRate',
 								name : 'hourlyScaleOtRate'
 							}, {
 								xtype : 'customnumberfield',
@@ -120,8 +121,9 @@ Ext.define('CapsPay.view.adminview.setup.contractunionscheduleoccupationscale.Co
 								maxLength : 20,
 //								editable : false,
 								disabled : true,
-								decimalPrecision : 6,
-								name : 'prodFee'
+								decimalPrecision : 0,
+								reference : 'nfScaleProdFee',
+								name : 'scaleProdFee'
 							}, {
 								xtype : 'combo',
 								selectOnFocus : true,
@@ -134,7 +136,8 @@ Ext.define('CapsPay.view.adminview.setup.contractunionscheduleoccupationscale.Co
 								bind : {
 									store : '{rateUnitList}'
 								},
-								name : 'prodFeeUnits'
+								reference : 'cmbScaleProdFeeUnits',
+								name : 'scaleProdFeeUnits'
 							} ]
 						}, {
 							columnWidth : 1.0,
@@ -144,7 +147,6 @@ Ext.define('CapsPay.view.adminview.setup.contractunionscheduleoccupationscale.Co
 								labelWidth : 180,
 								maxWidth : 300,
 								maxLength : 20,
-								decimalPrecision : 6,
 								minValue : 0,
 								width : '100%'
 							},
@@ -152,6 +154,7 @@ Ext.define('CapsPay.view.adminview.setup.contractunionscheduleoccupationscale.Co
 								xtype : 'customnumberfield',
 								fieldLabel : 'Distant Scale Rate',
 								width:'100%',
+								decimalPrecision : 6,
 								name : 'distantScaleRate'
 							}, {
 								xtype : 'displayfield',
@@ -160,22 +163,28 @@ Ext.define('CapsPay.view.adminview.setup.contractunionscheduleoccupationscale.Co
 							}, {
 								xtype : 'customnumberfield',
 								fieldLabel : 'Distant Hourly Scale Rate',
+								decimalPrecision : 6,
 								name : 'distantHourlyScaleRate'
 							}, {
 								xtype : 'customnumberfield',
 								fieldLabel : 'Distant Hourly Scale OT Rate',
 //								editable : false,
+								decimalPrecision : 0,
 								disabled : true,
+								reference : 'nfDistantHourlyScaleOtRate',
 								name : 'distantHourlyScaleOtRate'
 							}, {
 								xtype : 'customnumberfield',
 								fieldLabel : 'Distant Prod Fee',
 //								editable : false,
+								decimalPrecision : 0,
 								disabled : true,
-								name : 'distantProdFee'
+								reference : 'nfDistantScaleProdFee',
+								name : 'distantScaleProdFee'
 							}, {
 								xtype : 'customnumberfield',
 								fieldLabel : 'Benefit Hourly Scale Rate',
+								decimalPrecision : 6,
 								name : 'benefitHourlyScaleRate'
 							} ]
 						} ]

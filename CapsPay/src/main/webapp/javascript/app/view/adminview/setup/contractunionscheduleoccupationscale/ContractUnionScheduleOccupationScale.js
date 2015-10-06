@@ -116,6 +116,7 @@ Ext.define('CapsPay.view.adminview.setup.contractunionscheduleoccupationscale.Co
 							displayField : 'occupationCode',
 							queryMode : 'local',
 							emptyText : 'Select Occ Code...',
+							reference : 'gridContractUnoinScheduleOccCmb',
 							name : 'contractUnionScheduleOccupationId',
 							maxWidth : 200,
 							labelWidth : 70,
@@ -129,14 +130,14 @@ Ext.define('CapsPay.view.adminview.setup.contractunionscheduleoccupationscale.Co
 					xtype : 'rownumberer',
 					width : 40
 				}, {
-					text : 'IdScale Rate',
-					dataIndex : 'id',
+					text : 'Scale Rate Id',
+					dataIndex : 'contractUnionScheduleOccupationScaleId',
 					hidden : true,
 					// flex : 1,
 					minWidth : 150
 				}, {
-					text : 'IdSchedule Occupation',
-					dataIndex : 'idScheduleOccupation',
+					text : 'Schedule Occupation Id',
+					dataIndex : 'contractUnionScheduleOccupationId',
 					hidden : true,
 					// flex : 1,
 					minWidth : 100
@@ -158,7 +159,6 @@ Ext.define('CapsPay.view.adminview.setup.contractunionscheduleoccupationscale.Co
 					flex : 1,
 					minWidth : 200
 				},
-
 				{
 					text : 'Scale Rate',
 					dataIndex : 'scaleRate',
@@ -182,7 +182,7 @@ Ext.define('CapsPay.view.adminview.setup.contractunionscheduleoccupationscale.Co
 					minWidth : 120
 				}, {
 					text : 'Hourly OT Scale Rate',
-					dataIndex : 'hourlyOTScaleRate',
+					dataIndex : 'hourlyScaleOtRate',
 					minWidth : 150,
 					// flex : 1,
 					hidden : true
@@ -194,11 +194,11 @@ Ext.define('CapsPay.view.adminview.setup.contractunionscheduleoccupationscale.Co
 					hidden : true
 				}, {
 					text : 'Prod Fee',
-					dataIndex : 'prodFee',
+					dataIndex : 'scaleProdFee',
 					minWidth : 100
 				}, {
 					text : 'Prod Fee Units',
-					dataIndex : 'prodFeeUnits',
+					dataIndex : 'scaleProdFeeUnits',
 					minWidth : 120,
 					hidden : true
 				}, {
@@ -208,14 +208,13 @@ Ext.define('CapsPay.view.adminview.setup.contractunionscheduleoccupationscale.Co
 					minWidth : 150
 				}, {
 					text : 'Distant Hourly OT Rate',
-					dataIndex : 'distantHourlyOtRate',
+					dataIndex : 'distantHourlyScaleOtRate',
 					hidden : true,
 					minWidth : 150
 				},
-
 				{
 					text : 'Distant Prod Fee',
-					dataIndex : 'distantProdFee',
+					dataIndex : 'distantScaleProdFee',
 					hidden : true,
 					minWidth : 100
 				},

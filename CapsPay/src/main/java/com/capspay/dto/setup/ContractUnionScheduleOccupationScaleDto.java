@@ -1,0 +1,212 @@
+package com.capspay.dto.setup;
+
+import java.io.Serializable;
+import java.math.BigDecimal;
+import java.util.Date;
+
+public class ContractUnionScheduleOccupationScaleDto implements Serializable {
+
+	private static final long serialVersionUID = 499241614055488154L;
+
+	private Long contractUnionScheduleOccupationScaleId;
+	private Long contractUnionScheduleOccupationId;
+	private String prod;
+	private String contractType;
+	private BigDecimal scaleRate;
+	private BigDecimal distantScaleRate;
+	private String rateUnits;
+	private BigDecimal hourlyScaleRate;
+	private BigDecimal distantHourlyScaleRate;
+	private BigDecimal benefitHourlyScaleRate;
+	private BigDecimal hourlyScaleOtRate;
+	private BigDecimal distantHourlyScaleOtRate;
+	private BigDecimal scaleProdFee;
+	private BigDecimal distantScaleProdFee;
+	private String scaleProdFeeUnits;
+	private Date effectiveDate;
+	private Date importDatetime;
+	private String importFileName;
+	private Integer deleted = 0;
+	private Integer updateCount = 0;
+	private Date updateDatetime;
+	private Long updateUser;
+
+	public Long getContractUnionScheduleOccupationScaleId() {
+		return contractUnionScheduleOccupationScaleId;
+	}
+
+	public void setContractUnionScheduleOccupationScaleId(
+			Long contractUnionScheduleOccupationScaleId) {
+		this.contractUnionScheduleOccupationScaleId = contractUnionScheduleOccupationScaleId;
+	}
+
+	public Long getContractUnionScheduleOccupationId() {
+		return contractUnionScheduleOccupationId;
+	}
+
+	public void setContractUnionScheduleOccupationId(
+			Long contractUnionScheduleOccupationId) {
+		this.contractUnionScheduleOccupationId = contractUnionScheduleOccupationId;
+	}
+
+	public String getProd() {
+		return prod;
+	}
+
+	public void setProd(String prod) {
+		this.prod = prod;
+	}
+
+	public String getContractType() {
+		return contractType;
+	}
+
+	public void setContractType(String contractType) {
+		this.contractType = contractType;
+	}
+
+	public BigDecimal getScaleRate() {
+		return scaleRate;
+	}
+
+	public void setScaleRate(BigDecimal scaleRate) {
+		this.scaleRate = scaleRate;
+	}
+
+	public BigDecimal getDistantScaleRate() {
+		return distantScaleRate;
+	}
+
+	public void setDistantScaleRate(BigDecimal distantScaleRate) {
+		this.distantScaleRate = distantScaleRate;
+	}
+
+	public String getRateUnits() {
+		return rateUnits;
+	}
+
+	public void setRateUnits(String rateUnits) {
+		this.rateUnits = rateUnits;
+	}
+
+	public BigDecimal getHourlyScaleRate() {
+		return hourlyScaleRate;
+	}
+
+	public void setHourlyScaleRate(BigDecimal hourlyScaleRate) {
+		this.hourlyScaleRate = hourlyScaleRate;
+	}
+
+	public BigDecimal getDistantHourlyScaleRate() {
+		return distantHourlyScaleRate;
+	}
+
+	public void setDistantHourlyScaleRate(BigDecimal distantHourlyScaleRate) {
+		this.distantHourlyScaleRate = distantHourlyScaleRate;
+	}
+
+	public BigDecimal getBenefitHourlyScaleRate() {
+		return benefitHourlyScaleRate;
+	}
+
+	public void setBenefitHourlyScaleRate(BigDecimal benefitHourlyScaleRate) {
+		this.benefitHourlyScaleRate = benefitHourlyScaleRate;
+	}
+
+	public BigDecimal getHourlyScaleOtRate() {
+		return hourlyScaleOtRate;
+	}
+
+	public void setHourlyScaleOtRate(BigDecimal hourlyScaleOtRate) {
+		this.hourlyScaleOtRate = hourlyScaleOtRate;
+	}
+
+	public BigDecimal getDistantHourlyScaleOtRate() {
+		return distantHourlyScaleOtRate;
+	}
+
+	public void setDistantHourlyScaleOtRate(BigDecimal distantHourlyScaleOtRate) {
+		this.distantHourlyScaleOtRate = distantHourlyScaleOtRate;
+	}
+
+	public BigDecimal getScaleProdFee() {
+		return scaleProdFee;
+	}
+
+	public void setScaleProdFee(BigDecimal scaleProdFee) {
+		this.scaleProdFee = scaleProdFee;
+	}
+
+	public BigDecimal getDistantScaleProdFee() {
+		return distantScaleProdFee;
+	}
+
+	public void setDistantScaleProdFee(BigDecimal distantScaleProdFee) {
+		this.distantScaleProdFee = distantScaleProdFee;
+	}
+
+	public String getScaleProdFeeUnits() {
+		return scaleProdFeeUnits;
+	}
+
+	public void setScaleProdFeeUnits(String scaleProdFeeUnits) {
+		this.scaleProdFeeUnits = scaleProdFeeUnits;
+	}
+
+	public Date getEffectiveDate() {
+		return effectiveDate;
+	}
+
+	public void setEffectiveDate(Date effectiveDate) {
+		this.effectiveDate = effectiveDate;
+	}
+
+	public Date getImportDatetime() {
+		return importDatetime;
+	}
+
+	public void setImportDatetime(Date importDatetime) {
+		this.importDatetime = importDatetime;
+	}
+
+	public String getImportFileName() {
+		return importFileName;
+	}
+
+	public void setImportFileName(String importFileName) {
+		this.importFileName = importFileName;
+	}
+
+	public Integer getDeleted() {
+		return deleted;
+	}
+
+	public void setDeleted(Integer deleted) {
+		this.deleted = deleted;
+	}
+
+	public Integer getUpdateCount() {
+		return updateCount;
+	}
+
+	public void setUpdateCount(Integer updateCount) {
+		this.updateCount = updateCount;
+	}
+
+	public Date getUpdateDatetime() {
+		return updateDatetime;
+	}
+
+	public void setUpdateDatetime(Date updateDatetime) {
+		this.updateDatetime = updateDatetime;
+	}
+
+	public Long getUpdateUser() {
+		return updateUser;
+	}
+
+	public void setUpdateUser(Long updateUser) {
+		this.updateUser = updateUser;
+	}
+
+}
