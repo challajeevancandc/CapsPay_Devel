@@ -12,18 +12,33 @@ Ext.define('CapsPay.view.adminview.setup.unionholidays.UnionHolidayController', 
 		this.lookupReference('cmbHolidayName').setValue(field.getValue());
 	},
 	onContractSelect : function(cmb, rec, eOpts) {
-		var store = this.getStore('setupContractUnionLocals');
-		// reload records based upon id selection
-		Helper.getStoreRecordsBasedUponId(store, cmb);
-		var selectedContractId = this.lookupReference(
-				'gridContractUnionHolidayCmb').getValue();
-		// this.lookupReference('relatedContractId').setValue(selectedContractId);
-		// Searching the save button
-		var saveBtn = Ext.ComponentQuery.query('button[text="Save"]', cmb.up(
-				'tabpanel').getActiveTab())[0];
-		if (saveBtn) {
-			// enabling save button
-			saveBtn.setDisabled(false);
+		var contractNameCmb = this.lookupReference('gridContractNameCmb');
+		var unionLocalStore = this.getStore('contractUnionComboListByContractId');
+		
+		if (contractNameCmb.getValue()) {
+			// To populate Union Local Combo based on contractID
+			unionLocalStore.getProxy().setExtraParams({
+				'contractId' : contractNameCmb.getValue()
+			});
+			unionLocalStore.load();
+		}
+	},
+	onContractUnionLocalSelect : function(cmb, rec, eOpts) {
+		var contractUnionCmb = this.lookupReference('gridContractUnoinLocalCmb');
+		var UnionHolidayStore = this.getStore('setupUnionHolidaysList');
+		
+		if (contractUnionCmb.getValue()) {
+			// To populate Contract Union Schedule List based on UnionLocalId
+			UnionHolidayStore.getProxy().setExtraParams({
+				'contractUnionId' : contractUnionCmb.getValue()
+			});
+			UnionHolidayStore.load();
+			//Searching the save button
+			var saveBtn = Ext.ComponentQuery.query('button[text="Save"]', cmb.up('tabpanel').getActiveTab())[0];
+			if (saveBtn) {
+				//enabling save button
+				saveBtn.setDisabled(false);
+			}
 		}
 	},
 	// used this viewmodel initialization function to disable the save
