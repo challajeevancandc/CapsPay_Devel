@@ -21,15 +21,15 @@ Ext.define('CapsPay.model.client.ClientExpenseCostCode', {
 				type : 'int'
 			},
 			{
-				name : 'scheduleId',
+				name : 'contractUnionScheduleId',
 				type : 'int'
 			},
 			{
-				name : 'scheduleOccupationId',
+				name : 'contractUnionScheduleOccupationId',
 				type : 'int'
 			},
 			{
-				name : 'unionJurisdictionId',
+				name : 'hireLocationId',
 				type : 'int'
 			},
 			{

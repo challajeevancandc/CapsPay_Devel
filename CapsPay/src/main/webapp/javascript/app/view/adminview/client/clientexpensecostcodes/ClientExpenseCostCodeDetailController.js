@@ -15,14 +15,69 @@ Ext.define('CapsPay.view.adminview.client.clientexpensecostcodes.ClientExpenseCo
 					alias : 'controller.client-clientexpensecostcodedetail-viewctrl',
 
 					onContractSelect : function(cmb, rec, eOpts) {
+						var contractNameCmb = this.lookupReference('contractComboForClientExpenseCostCode');
+//						var contractType = this.lookupReference('contractComboForClientExpenseCostCode').setValue(rec.get('contractType'));
+						var clientCmb = Ext.ComponentQuery.query('#headerClientComboItemId')[0];
+						var unionLocalStore = this.getStore('contractUnionComboListByContractId');
 						var store = this.getStore('clientExpenseCostCodeMappingList');
-						// reload records based upon id selection
-						Helper.getStoreRecordsBasedUponId(store, cmb);
-						// Searching the save button
-						var saveBtn = Ext.ComponentQuery.query('button[text="Save"]', this.getView())[0];
-						if (saveBtn) {
-							// enabling save button
-							saveBtn.setDisabled(false);
+						
+						if (contractNameCmb.getValue()) {
+							// To populate Union Local Combo based on contractID
+							unionLocalStore.getProxy().setExtraParams({
+								'contractId' : contractNameCmb.getValue()
+							});
+							unionLocalStore.load();
+							
+							store.getProxy().setExtraParams({
+								'contractId' : contractNameCmb.getValue(),
+								'clientId' : clientCmb.getValue()
+							});
+							store.load();
+							
+							//Searching the save button
+							var saveBtn = Ext.ComponentQuery.query('button[text="Save"]', cmb.up('tabpanel').getActiveTab())[0];
+							if (saveBtn) {
+								//enabling save button
+								saveBtn.setDisabled(false);
+							}
+						}
+						this.populateWorkZone(rec.get('contractType'));
+					},
+					populateWorkZone : function(contractType) {
+						debugger;
+						var contractUnionCmb = this.lookupReference('contractUnoinLocalCmb');
+						var workZoneStore = this.getStore('workZoneComboList');
+						if (contractType && contractUnionCmb.getValue()) {
+							// To populate WORK zone List based on UnionLocalId and contractType
+							workZoneStore.getProxy().setExtraParams({
+								'contractType' : contractType,
+								'contractUnionId' : contractUnionCmb.getValue()
+							});
+							workZoneStore.load();
+						}
+					},
+					onContractUnionLocalSelect : function(cmb, rec, eOpts) {
+						var contractUnionCmb = this.lookupReference('contractUnoinLocalCmb');
+						var contractUnionScheduleStore = this.getStore('contractUnionScheduleComboListByUnionId');
+						
+						if (contractUnionCmb.getValue()) {
+							// To populate Contract Union Schedule List based on UnionLocalId
+							contractUnionScheduleStore.getProxy().setExtraParams({
+								'contractUnionId' : contractUnionCmb.getValue()
+							});
+							contractUnionScheduleStore.load();
+						}
+					},
+					onContractUnionLocalScheduleSelect : function(cmb, rec,eOpts) {
+						var contractUnionScheduleCmb = this.lookupReference('contractUnoinScheduleCmb');
+						var contractUnionScheduleOccStore = this.getStore('contractUnionScheduleOccupationComboListByScheduleId');
+						
+						if (contractUnionScheduleCmb.getValue()) {
+							// To populate Contract Union Schedule Occupation List based on scheduleId
+							contractUnionScheduleOccStore.getProxy().setExtraParams({
+								'contractUnionScheduleId' : contractUnionScheduleCmb.getValue()
+							});
+							contractUnionScheduleOccStore.load();
 						}
 					},
 					// used this viewmodel initialization function to disable
