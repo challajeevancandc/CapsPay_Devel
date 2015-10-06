@@ -41,10 +41,11 @@ Ext.define('CapsPay.view.adminview.client.clientexpensecostcodes.ClientExpenseCo
 								saveBtn.setDisabled(false);
 							}
 						}
-						this.populateWorkZone(rec.get('contractType'));
+						this.populateWorkZone();
 					},
-					populateWorkZone : function(contractType) {
+					populateWorkZone : function() {
 						debugger;
+						var contractType = this.lookupReference('contractComboForClientExpenseCostCode');
 						var contractUnionCmb = this.lookupReference('contractUnoinLocalCmb');
 						var workZoneStore = this.getStore('workZoneComboList');
 						if (contractType && contractUnionCmb.getValue()) {
