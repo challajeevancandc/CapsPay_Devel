@@ -12,8 +12,8 @@ import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.bind.annotation.RestController;
 
-import com.capspay.dto.combo.ClientComboDto;
 import com.capspay.dto.combo.ClientDto;
+import com.capspay.dto.combo.ClientHeaderComboDto;
 import com.capspay.service.client.ClientService;
 
 /**
@@ -23,12 +23,12 @@ import com.capspay.service.client.ClientService;
  * 
  */
 @RestController
-public class ClientsController {
+public class ClientController {
 
-	private static final Logger logger = LoggerFactory.getLogger(ClientsController.class);
+	private static final Logger logger = LoggerFactory.getLogger(ClientController.class);
 
 	@Autowired
-	private ClientService clientsService;
+	private ClientService clientService;
 
 	/**
 	 * To get the Clients combo list for Clients page (admin's
@@ -38,22 +38,27 @@ public class ClientsController {
 	 * @return
 	 */
 
-	@RequestMapping(value = "/clientsController/getClientsComboList", method = RequestMethod.GET)
+	@RequestMapping(value = "/clientController/clientHeaderComboDtoList", method = RequestMethod.GET)
 	public @ResponseBody
-	List<ClientComboDto> getClientsComboList(final Long eorId, final String searchParam) {
-		logger.info("ClientsController -> getClientsComboList");
-		List<ClientComboDto> clientsComboDtos = this.clientsService.getClientComboList(eorId, searchParam);
-		return clientsComboDtos;
+	List<ClientHeaderComboDto> getClientHeaderComboList(Long eorId, Long clientId, String clientName) {
+		logger.info("ClientController -> getClientHeaderComboList");
+		List<ClientHeaderComboDto> clientHeaderComboDtoList = new ArrayList<ClientHeaderComboDto>();
+		try {
+			clientHeaderComboDtoList = this.clientService.getClientHeaderComboList(eorId, clientId, clientName);
+		} catch (Exception e) {
+			e.printStackTrace();
+		}
+		return clientHeaderComboDtoList;
 	}
 	
 //	@RequestMapping(value = "/clientsController/getClientsList", method = RequestMethod.GET)
 //	@ResponseBody
 	List<ClientDto> getClientsLists(final Long eorId, final String filterParam, final String sortOrder, int offset) {
-		logger.info("ClientsController -> getClientsComboList");
+		logger.info("ClientController -> getClientsComboList");
 		if (offset <= 0) {
 			offset = 500;
 		}
-		List<ClientDto> clientDtos = this.clientsService.getClientLists(eorId, filterParam, sortOrder, offset);
+		List<ClientDto> clientDtos = this.clientService.getClientLists(eorId, filterParam, sortOrder, offset);
 		return clientDtos;
 	}
 	
@@ -61,7 +66,7 @@ public class ClientsController {
 	@RequestMapping(value = "/clientsController/saveOrUpdateClients", method = RequestMethod.POST)
 	public @ResponseBody
 	ClientDto saveOrUpdateClients(@RequestBody ClientDto clientDto) {
-		logger.info("clientsController -> saveOrUpdateClients");
+		logger.info("clientController -> saveOrUpdateClients");
 		try {
 		} catch (Exception e) {
 			e.printStackTrace();
@@ -73,19 +78,18 @@ public class ClientsController {
 	@RequestMapping(value = "/clientsController/getCurrentClientDetailByClientId", method = RequestMethod.GET)
 	public @ResponseBody
 	List<Object[]> getCurrentClientDetailByClientId(final Long clientId) {
-		logger.info("clientsController -> getCurrentClientDetailByClientId");
+		logger.info("clientController -> getCurrentClientDetailByClientId");
 		List<Object[]> currentClientDetailByClientId = new ArrayList<Object[]>();
 		try {
-			currentClientDetailByClientId = this.clientsService.getCurrentClientDetailByClientId(clientId);
+			currentClientDetailByClientId = this.clientService.getCurrentClientDetailByClientId(clientId);
 		} catch (Exception e) {
 			e.printStackTrace();
 		}
 		return currentClientDetailByClientId;
 	}
-		
-	public void setClientsService(ClientService clientsService) {
-		this.clientsService = clientsService;
+
+	public void setClientService(ClientService clientService) {
+		this.clientService = clientService;
 	}
-	
-	
+		
 }
