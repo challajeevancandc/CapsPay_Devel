@@ -15,6 +15,7 @@ Ext.define('CapsPay.view.adminview.client.clientexpensecostcodes.ClientExpenseCo
 					alias : 'controller.client-clientexpensecostcodedetail-viewctrl',
 
 					onContractSelect : function(cmb, rec, eOpts) {
+						var me = this;
 						var contractNameCmb = this.lookupReference('contractComboForClientExpenseCostCode');
 //						var contractType = this.lookupReference('contractComboForClientExpenseCostCode').setValue(rec.get('contractType'));
 						var clientCmb = Ext.ComponentQuery.query('#headerClientComboItemId')[0];
@@ -34,7 +35,7 @@ Ext.define('CapsPay.view.adminview.client.clientexpensecostcodes.ClientExpenseCo
 							});
 							store.load(function(records,operation,success){
 								if(success){
-									this.populateWorkZone(rec.get('contractType'),0);
+									me.populateWorkZone(rec.get('contractType'),0);
 								}
 							});
 							
