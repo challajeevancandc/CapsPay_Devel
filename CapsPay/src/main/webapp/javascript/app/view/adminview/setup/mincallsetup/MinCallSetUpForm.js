@@ -132,15 +132,16 @@ Ext.define('CapsPay.view.adminview.setup.mincallsetup.MinCallSetUpForm', {
 		xtype : 'combo',
 		selectOnFocus : true,
 		fieldLabel : 'Work Zone',
-		valueField : 'id',
-		displayField : 'value',
+		valueField : 'workZone',
+		displayField : 'workZone',
 		queryMode : 'local',
+		forceSelection : true,
 		maxWidth : 400,
 		listConfig : {
 			minWidth : 300
 		},
 		bind : {
-			store : '{workZoneList}'
+			store : '{workZoneComboList}'
 		},
 		name : 'workZone'
 	}, {

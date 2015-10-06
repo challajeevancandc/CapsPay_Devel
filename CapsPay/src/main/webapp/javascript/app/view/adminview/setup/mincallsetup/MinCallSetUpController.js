@@ -23,12 +23,27 @@ Ext.define('CapsPay.view.adminview.setup.mincallsetup.MinCallSetUpController', {
 				'contractId' : contractNameCmb.getValue()
 			});
 			unionLocalStore.load();
+			
+			this.populateWorkZone(cmb.getSelectedRecord().get('contractType'));
 			//Searching the save button
 			var saveBtn = Ext.ComponentQuery.query('button[text="Save"]', cmb.up('tabpanel').getActiveTab())[0];
 			if (saveBtn) {
 				//enabling save button
 				saveBtn.setDisabled(false);
 			}
+		}
+	},
+	populateWorkZone : function(contractType) {
+//		var contractType = this.lookupReference('dspContractType');
+//		var contractUnionCmb = this.lookupReference('contractUnoinLocalCmb');
+		var workZoneStore = this.getStore('workZoneComboList');
+		if (contractType) {
+			// To populate WORK zone List based on UnionLocalId and contractType
+			workZoneStore.getProxy().setExtraParams({
+				'contractType' : contractType,
+				'unionLocalId' : 0
+			});
+			workZoneStore.load();
 		}
 	},
 	onContractUnionLocalSelect : function(cmb, rec, eOpts) {
