@@ -71,22 +71,23 @@ private static final Logger logger = LoggerFactory.getLogger(WorkZoneDaoImpl.cla
 		return workZone;
 	}
 	
-	public void setEntityManager(EntityManager entityManager) {
-		this.entityManager = entityManager;
-	}
-
 	@Override
 	public List<WorkZoneDto> getWorkZoneComboList(final String contractType,final Long unionLocalId) {
 		logger.info("WorkZoneServiceImpl -> getWorkZoneComboList");
 		List<WorkZoneDto> WorkZoneDtoList = new ArrayList<WorkZoneDto>();
 		Map<String, Object> params = new HashMap<String, Object>();
-		params.put("contractType", "");
-		params.put("unionLocalId", 0);
+		params.put("contractType", contractType);
+		params.put("unionLocalId", unionLocalId);
 		try {
 			WorkZoneDtoList = sessionTemplate.selectList("workZoneComboSqlMap.getWorkZoneComboList", params);
 		} catch (Exception e) {
 			e.printStackTrace();
 		}
 		return WorkZoneDtoList;
+	}
+	
+
+	public void setEntityManager(EntityManager entityManager) {
+		this.entityManager = entityManager;
 	}
 }

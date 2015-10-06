@@ -36,7 +36,14 @@ Ext.define('CapsPay.view.adminview.client.clientexpensecostcodes.ClientExpenseCo
 				fieldLabel : 'UpdateCount',
 				hidden : true,
 				name : 'updateCount'
-			},
+			}, 
+//			{
+//				xtype : 'displayfield',
+//				fieldLabel : 'contractType',
+//				hidden : true,
+//				reference : 'dspContractType',
+//				name : 'contractType'
+//			},
 			/* eof the hidden field */
 			{
 				xtype : 'combo',
