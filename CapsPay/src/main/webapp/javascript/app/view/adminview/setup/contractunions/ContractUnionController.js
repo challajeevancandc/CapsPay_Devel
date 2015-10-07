@@ -161,30 +161,63 @@ Ext.define('CapsPay.view.adminview.setup.contractunions.ContractUnionController'
 	
 	//copy btn functionality
 	onCopyBtnClick : function(btn){
-		/*var me = this;
-		var contractId = this.lookupReference('formContractNameCombo').getValue();
-		var unionLocalId = this.lookupReference('unionToCopyCombo').getValue();
-		if(contractId != null && unionLocalId != null){
+		var me = this;
+		var contractIdTo = this.lookupReference('formContractNameCombo').getValue();
+		var unionLocalIdTo = this.lookupReference('unionToCopyCombo').getValue();
+		if(contractIdTo != null && unionLocalIdTo != null){
 		// code to move record
-		Helper.showConfirmation('Are you sure you want to copy this row to contract: "'+ this.lookupReference('formContractNameCombo').getRawValue() +"', union: '" + this.lookupReference('unionToCopyCombo').getSelection().get('unionId') +'"?', 'Confirm?', me.copy);
+			Ext.Msg.show({
+			    title:'Confirm?',
+			    message: 'Are you sure you want to copy this row to contract: "'+ this.lookupReference('formContractNameCombo').getRawValue() +"', union: '" + this.lookupReference('unionToCopyCombo').getSelection().get('unionId') +'"?',
+			    buttons: Ext.Msg.YESNO,
+			    icon: Ext.Msg.QUESTION,
+			    fn: function(btn) {
+			        if (btn === 'yes') {
+			        	me.copy(me);
+			        }
+			    }
+			});
+		//Helper.showConfirmation('Are you sure you want to copy this row to contract: "'+ this.lookupReference('formContractNameCombo').getRawValue() +"', union: '" + this.lookupReference('unionToCopyCombo').getSelection().get('unionId') +'"?', 'Confirm?', me.copy);
 		
-		}*/
+		}
 	},
 	
 	copy : function(me){
+		debugger;
 		me.currentForm = this.lookupReference('contractUnionForm');
 		me.currentGrid = this.lookupReference('contractUnionGrid');
-		
-		var contractId = me.lookupReference('formContractNameCombo').getValue();
-		var unionLocalId = me.lookupReference('unionToCopyCombo').getValue();
-		var formFieldValues = me.currentForm.getValues();
-		formFieldValues.contractId = contractId;
-		formFieldValues.unionLocalId = unionLocalId;
-		formFieldValues.contractUnionId = null;
-		//Mixin - function to save the form
-		if(contractId != null && unionLocalId != null){
-			this.saveFormDetails(me.currentGrid, me.currentForm, formFieldValues, false, true);
+		var record = me.currentGrid.getSelectionModel().getSelection()[0];
+		if(record == undefined){
+			Helper.showMessage('Error','Please select record before copy', null, Ext.MessageBox.ERROR);
+			return ;
+		} else {
+			var toContractId = me.lookupReference('formContractNameCombo').getValue();
+			var toUnionLocalId = me.lookupReference('unionToCopyCombo').getValue();
+			var params = {
+					contractId : record.get('contractId'),
+					unionLocalId : record.get('unionLocalId'),
+					contractIdTo : me.lookupReference('formContractNameCombo').getValue(),
+					unionLocalIdTo : me.lookupReference('unionToCopyCombo').getValue(),
+					updateUser : Helper.getLoginUserId(),
+				};
+		        var crdOperation = new Ext.data.Operation({ action: 'update' });
+		       // updateRecordStore.getProxy().create(crdOperation, function(response) { });
+				var serviceStore = Helper.getUpdateOperationStore('contractUnionController/copyUnion',params);
+				serviceStore.getProxy().create(crdOperation, function(response) {
+					debugger;
+			     });
+			
 		}
+		//var contractId = me.lookupReference('formContractNameCombo').getValue();
+		//var unionLocalId = me.lookupReference('unionToCopyCombo').getValue();
+		//var formFieldValues = me.currentForm.getValues();
+		//formFieldValues.contractId = contractId;
+		//formFieldValues.unionLocalId = unionLocalId;
+		//formFieldValues.contractUnionId = null;
+		//Mixin - function to save the form
+		/*if(toContractId != null && toUnionLocalId != null){
+			this.saveFormDetails(me.currentGrid, me.currentForm, formFieldValues, false, true);
+		}*/
 	},
 	
 	initViewModel : function(viewModel) { //used this viewmodel initialization function to disable the save button when viewmodel is initializing
