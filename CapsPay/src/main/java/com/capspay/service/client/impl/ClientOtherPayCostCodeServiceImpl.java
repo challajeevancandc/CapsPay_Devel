@@ -1,0 +1,87 @@
+package com.capspay.service.client.impl;
+
+import java.text.SimpleDateFormat;
+import java.util.ArrayList;
+import java.util.Date;
+import java.util.List;
+
+import javax.transaction.Transactional;
+
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.beans.BeanUtils;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+
+import com.capspay.dao.client.ClientOtherPayCostCodeDao;
+import com.capspay.dto.client.ClientOtherPayCostCodeDto;
+import com.capspay.model.client.ClientOtherPayCostCode;
+import com.capspay.service.client.ClientOtherPayCostCodeService;
+
+/**
+ * @author apuppala
+ *
+ */
+@Service("clientOtherPayCostCodeService")
+@Transactional
+public class ClientOtherPayCostCodeServiceImpl implements ClientOtherPayCostCodeService {
+	
+	private static final Logger logger = LoggerFactory.getLogger(ClientOtherPayCostCodeServiceImpl.class);
+	
+	SimpleDateFormat simpleDateFormat = new SimpleDateFormat("yyyy-M-dd");
+	
+	@Autowired
+	ClientOtherPayCostCodeDao clientOtherPayCostCodeDao;
+
+	/**
+	 * get all Client Other Pay CostCode list of client section(admin)
+	 * 
+	 * @return ClientOtherPayCostCodeDto
+	 */
+	@Override
+	public List<ClientOtherPayCostCodeDto> getClientOtherPayCostCodeList(Long clientId, Long contractId) {
+		logger.info("ClientOtherPayCostCodeServiceImpl -> getClientOtherPayCostCodeList");
+		List<ClientOtherPayCostCodeDto> clientOtherPayCostCodeDto = new ArrayList<ClientOtherPayCostCodeDto>();
+		try {
+			clientOtherPayCostCodeDto = clientOtherPayCostCodeDao.getClientOtherPayCostCodeList(clientId, contractId);
+		} catch (Exception e) {
+			e.printStackTrace();
+		}
+		return clientOtherPayCostCodeDto;
+	}
+
+	/**
+	 * For adding/Updating/Deleting Client Other Pay CostCode
+	 * 
+	 */
+	@Override
+	public ClientOtherPayCostCodeDto saveOrUpdateClientExpenseCostCode(ClientOtherPayCostCodeDto clientOtherPayCostCodeDto) {
+		logger.info("ClientOtherPayCostCodeServiceImpl -> saveOrUpdateClientExpenseCostCode");
+		ClientOtherPayCostCode clientOtherPayCostCode = new ClientOtherPayCostCode();
+		try {
+			Date effectiveDate = simpleDateFormat.parse("2008-01-01");
+			BeanUtils.copyProperties(clientOtherPayCostCodeDto, clientOtherPayCostCode);
+			if(clientOtherPayCostCode.getClientOtherPayCostCodeId()<=0) {
+				clientOtherPayCostCode.setClientOtherPayCostCodeId(null);
+				clientOtherPayCostCode.setUpdateCount(0);
+			}else{
+				clientOtherPayCostCode.setUpdateCount(clientOtherPayCostCodeDto.getUpdateCount()+1);
+			}
+			if(clientOtherPayCostCode.getContractType() == null){
+				clientOtherPayCostCode.setContractType("");
+			}
+			clientOtherPayCostCode.setUpdateDatetime(new Date());
+			clientOtherPayCostCode.setEffectiveDate(effectiveDate);
+			clientOtherPayCostCode = clientOtherPayCostCodeDao.saveOrUpdateClientExpenseCostCode(clientOtherPayCostCode);
+			BeanUtils.copyProperties(clientOtherPayCostCode, clientOtherPayCostCodeDto);
+		} catch (Exception e) {
+			e.printStackTrace();
+		} 
+		return clientOtherPayCostCodeDto;
+	}
+
+	public void setClientOtherPayCostCodeDao(ClientOtherPayCostCodeDao clientOtherPayCostCodeDao) {
+		this.clientOtherPayCostCodeDao = clientOtherPayCostCodeDao;
+	}
+
+}

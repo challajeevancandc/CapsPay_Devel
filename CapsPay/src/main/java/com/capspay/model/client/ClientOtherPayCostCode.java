@@ -15,7 +15,7 @@ import javax.persistence.Table;
  *
  */
 @Entity
-@Table(name = "as_expense_assignment")
+@Table(name = "as_other_pay_assignment")
 public class ClientOtherPayCostCode implements Serializable {
 
 	private static final long serialVersionUID = 9126243054842637254L;
@@ -41,10 +41,10 @@ public class ClientOtherPayCostCode implements Serializable {
 	private Long contractUnionId;
 	
 	@Column(name = "idSchedule")
-	private Long scheduleId;
+	private Long contractUnionScheduleId;
 	
 	@Column(name = "idScheduleOccupation")
-	private Long scheduleOccupationId;
+	private Long contractUnionScheduleOccupationId;
 	
 	@Column(name = "idUnion_jurisdiction")
 	private Long hireLocationId;
@@ -144,17 +144,19 @@ public class ClientOtherPayCostCode implements Serializable {
 	public void setContractUnionId(Long contractUnionId) {
 		this.contractUnionId = contractUnionId;
 	}
-	public Long getScheduleId() {
-		return scheduleId;
+	
+	public Long getContractUnionScheduleId() {
+		return contractUnionScheduleId;
 	}
-	public void setScheduleId(Long scheduleId) {
-		this.scheduleId = scheduleId;
+	public void setContractUnionScheduleId(Long contractUnionScheduleId) {
+		this.contractUnionScheduleId = contractUnionScheduleId;
 	}
-	public Long getScheduleOccupationId() {
-		return scheduleOccupationId;
+	public Long getContractUnionScheduleOccupationId() {
+		return contractUnionScheduleOccupationId;
 	}
-	public void setScheduleOccupationId(Long scheduleOccupationId) {
-		this.scheduleOccupationId = scheduleOccupationId;
+	public void setContractUnionScheduleOccupationId(
+			Long contractUnionScheduleOccupationId) {
+		this.contractUnionScheduleOccupationId = contractUnionScheduleOccupationId;
 	}
 	public Long getHireLocationId() {
 		return hireLocationId;

@@ -11,6 +11,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.capspay.dao.system.OtherPayDefinitionDao;
+import com.capspay.dto.system.OtherPayDefinitionComboDto;
 import com.capspay.dto.system.OtherPayDefinitionDto;
 import com.capspay.dto.system.OtherPayScaleRateDto;
 import com.capspay.model.system.OtherPayDefinition;
@@ -53,9 +54,29 @@ public class OtherPayDefinitionServiceImpl implements OtherPayDefinitionService 
 	}
 
 	@Override
-	public OtherPayDefinitionDto saveOrUpdateOtherPayDefinition(
-			OtherPayDefinitionDto hireLocationDto) {
+	public OtherPayDefinitionDto saveOrUpdateOtherPayDefinition(OtherPayDefinitionDto hireLocationDto) {
 		return null;
 	}
+	
+	/**
+	 * To Get OtherPayDefinition Combo List
+	 * @return
+	 */
+	@Override
+	public List<OtherPayDefinitionComboDto> getOtherPayDefinitionComboList() {
+		logger.info("OtherPayDefinitionServiceImpl -> getOtherPayDefinitionComboList");
+		List<OtherPayDefinitionComboDto> otherPayDefinitionDtoList = new ArrayList<OtherPayDefinitionComboDto>();
+		try {
+			otherPayDefinitionDtoList = otherPayDefinitionDao.getOtherPayDefinitionComboList();
+		} catch (Exception e) {
+			e.printStackTrace();
+		}
+		return otherPayDefinitionDtoList;
+	}
+
+	public void setOtherPayDefinitionDao(OtherPayDefinitionDao otherPayDefinitionDao) {
+		this.otherPayDefinitionDao = otherPayDefinitionDao;
+	}
+	
 
 }

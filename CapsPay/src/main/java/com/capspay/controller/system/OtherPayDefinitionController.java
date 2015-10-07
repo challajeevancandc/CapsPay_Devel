@@ -12,6 +12,7 @@ import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.capspay.dto.system.OtherPayDefinitionComboDto;
 import com.capspay.dto.system.OtherPayDefinitionDto;
 import com.capspay.service.system.OtherPayDefinitionService;
 
@@ -60,5 +61,26 @@ public class OtherPayDefinitionController {
 		}
 		return otherPayDefinitionDto;
 	}
+	
 
+	/**
+	 * To Get OtherPayDefinition Combo List
+	 * @return
+	 */
+	@RequestMapping(value = "/otherPayDefinitionController/getOtherPayDefinitionComboList", method = RequestMethod.GET)
+	@ResponseBody
+	public List<OtherPayDefinitionComboDto> getOtherPayDefinitionComboList() {
+		logger.info("OtherPayDefinitionServiceImpl -> getOtherPayDefinitionComboList");
+		List<OtherPayDefinitionComboDto> otherPayDefinitionComboDto = new ArrayList<OtherPayDefinitionComboDto>();
+		try {
+			otherPayDefinitionComboDto = otherPayDefinitionService.getOtherPayDefinitionComboList();
+		} catch (Exception e) {
+			e.printStackTrace();
+		}
+		return otherPayDefinitionComboDto;
+	}
+
+	public void setOtherPayDefinitionService(OtherPayDefinitionService otherPayDefinitionService) {
+		this.otherPayDefinitionService = otherPayDefinitionService;
+	}
 }

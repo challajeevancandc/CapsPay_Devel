@@ -86,7 +86,7 @@ Ext.define('CapsPay.view.adminview.client.clientexpensecostcodes.ClientExpenseCo
 				selectOnFocus : true,
 				fieldLabel : 'Occ Code',
 				maxWidth : 400,
-				allowBlank : false,
+//				allowBlank : false,
 				bind : {
 					store : '{contractUnionScheduleOccupationComboListByScheduleId}'
 				},
@@ -100,7 +100,7 @@ Ext.define('CapsPay.view.adminview.client.clientexpensecostcodes.ClientExpenseCo
 				selectOnFocus : true,
 				fieldLabel : 'Budget',
 				bind : {
-					store : '{budgetComboList}'
+					store : '{budgetList}'
 				},
 				listConfig : {
 					minWidth : 300
@@ -115,7 +115,7 @@ Ext.define('CapsPay.view.adminview.client.clientexpensecostcodes.ClientExpenseCo
 				selectOnFocus : true,
 				fieldLabel : 'Hiring Location',
 				maxLength : 128,
-				allowBlank : false,
+//				allowBlank : false,
 				bind : {
 					store : '{hiringLocationComboList}'
 				},
@@ -138,7 +138,7 @@ Ext.define('CapsPay.view.adminview.client.clientexpensecostcodes.ClientExpenseCo
 				selectOnFocus : true,
 				fieldLabel : 'Work Zone',
 				maxWidth : 400,
-				allowBlank : false,
+//				allowBlank : false,
 				bind : {
 					store : '{workZoneComboList}'
 				},
@@ -206,6 +206,7 @@ Ext.define('CapsPay.view.adminview.client.clientexpensecostcodes.ClientExpenseCo
 				items : [ {
 					xtype : 'customtextfield',
 					fieldLabel : 'Tk1 Val',
+					allowBlank : false,
 					maxWidth : 150,
 					maxLength : 20,
 					name : 'tk1Value'
