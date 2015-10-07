@@ -11,6 +11,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.capspay.dao.system.WcTypeDao;
+import com.capspay.dto.combo.WcTypeComboDto;
 import com.capspay.dto.system.WcTypeDto;
 import com.capspay.model.system.WcType;
 import com.capspay.service.system.WcTypeService;
@@ -62,6 +63,24 @@ public class WcTypeServiceImpl implements WcTypeService {
 		logger.info("WcTypeServiceImpl -> saveOrUpdateWcType");
 		BeanUtils.copyProperties(wcType, wcTypeDto);
 		return wcTypeDto;
+	}
+	
+	/**
+	 * to get the all Wc Type combo list by contract type
+	 * 
+	 * @author svangara
+	 */
+
+	@Override
+	public List<WcTypeComboDto> getWcTypeComboListByContractType(String contractType) {
+		logger.info("WcTypeServiceImpl -> getWcTypeComboListByContractType");
+		List<WcTypeComboDto> wcTypeComboDtoList = new ArrayList<WcTypeComboDto>();
+		try {
+			wcTypeComboDtoList = wcTypeDao.getWcTypeComboListByContractType(contractType);
+		} catch (Exception e) {
+			e.printStackTrace();
+		}
+		return wcTypeComboDtoList;
 	}
 
 	public void setWcTypeDao(WcTypeDao wcTypeDao) {

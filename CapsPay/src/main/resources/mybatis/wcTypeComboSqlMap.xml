@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+ 
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="wcTypeComboSqlMap">
+    
+    <select id="getWcTypeComboListByContractType" parameterType="java.lang.String" resultType="com.capspay.dto.combo.WcTypeComboDto">
+		SELECT t1.idax_work_comp_def as workersCompensationId,
+			   t1.work_comp_type as workersCompensationType
+      	FROM   ax_work_comp_def t1
+      	WHERE  (t1.contract_type = #{contractType}
+      	    	OR #{contractType} = ''
+      	    	OR #{contractType} = ' ')
+          	   AND t1.Deleted = 0
+      	ORDER BY t1.work_comp_type;
+    </select>
+    
+    <select id="getWcTypeComboList" resultType="com.capspay.dto.combo.WcTypeComboDto">
+		SELECT 0 as workersCompensationId,
+			   t1.work_comp_type as workersCompensationType
+      	FROM   ax_work_comp_def t1
+      	WHERE  t1.Deleted = 0
+      	GROUP BY
+          	   t1.work_comp_type
+      	ORDER BY
+          	   t1.work_comp_type;
+    </select>
+</mapper>
+
