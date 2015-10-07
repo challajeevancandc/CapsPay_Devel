@@ -99,6 +99,7 @@ Ext.define('CapsPay.view.adminview.setup.contractunionscheduleoccupations.Contra
 							maxWidth : 200,
 							labelWidth : 70,
 							width : '25%',
+							reference : 'contractUnionScheduleCombo',
 							listeners : {
 								select : 'onContractUnionLocalScheduleSelect'
 							}
@@ -120,14 +121,14 @@ Ext.define('CapsPay.view.adminview.setup.contractunionscheduleoccupations.Contra
 					xtype : 'rownumberer',
 					width : 40
 				}, {
-					text : 'IdScheduleOccupation',
-					dataIndex : 'id',
+					text : 'ScheduleOccupationId',
+					dataIndex : 'contractUnionScheduleOccupationId',
 					hidden : true,
 					// flex : 1,
 					minWidth : 150
 				}, {
-					text : 'IdSchedule',
-					dataIndex : 'idSchedule',
+					text : 'ScheduleId',
+					dataIndex : 'contractUnionScheduleId',
 					hidden : true,
 					// flex : 1,
 					minWidth : 100
@@ -139,7 +140,7 @@ Ext.define('CapsPay.view.adminview.setup.contractunionscheduleoccupations.Contra
 					hidden : true
 				}, {
 					text : 'Occ Code',
-					dataIndex : 'occCode',
+					dataIndex : 'occupationCode',
 					// flex : 1,
 					minWidth : 120
 				}, {
@@ -151,23 +152,23 @@ Ext.define('CapsPay.view.adminview.setup.contractunionscheduleoccupations.Contra
 
 				{
 					text : 'Gty Days',
-					dataIndex : 'gtyDays',
+					dataIndex : 'guaranteeDays',
 					// flex:1,
 					minWidth : 100
 				}, {
 					text : 'Gty Hours',
-					dataIndex : 'gtyHours',
+					dataIndex : 'guaranteeHours',
 					// flex:1,
 					minWidth : 100
 				}, {
 					text : 'Dist Gty Hours',
-					dataIndex : 'distGtyHours',
+					dataIndex : 'distantGuaranteeHours',
 					// flex:1,
 					hidden : true,
 					minWidth : 120
 				}, {
 					text : 'Dist Gty Days',
-					dataIndex : 'distGtyDays',
+					dataIndex : 'distantGuaranteeDays',
 					// flex:1,
 					hidden : true,
 					minWidth : 120
@@ -185,11 +186,11 @@ Ext.define('CapsPay.view.adminview.setup.contractunionscheduleoccupations.Contra
 					hidden : true
 				}, {
 					text : 'WComp Code',
-					dataIndex : 'wcompCode',
+					dataIndex : 'workersCompensationTypeCode',
 					minWidth : 100
 				}, {
 					text : 'WComp Override',
-					dataIndex : 'wcompOverride',
+					dataIndex : 'workersCompensationFeeOverride',
 					minWidth : 120,
 					hidden : true
 				}, {
@@ -207,7 +208,20 @@ Ext.define('CapsPay.view.adminview.setup.contractunionscheduleoccupations.Contra
 					dataIndex : 'isTalent',
 					hidden : true,
 					minWidth : 100
-				}, {
+				},
+				{
+					text : 'NY MTF',
+					dataIndex : 'isNyMtf',
+					hidden : true,
+					minWidth : 100
+				},
+				{
+					text : 'Allowed For Corp',
+					dataIndex : 'isAllowedForCorp',
+					hidden : true,
+					minWidth : 100
+				},
+				{
 					text : 'UpdateUser',
 					dataIndex : 'updateUser',
 					hidden : true,

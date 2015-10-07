@@ -108,4 +108,26 @@
       ORDER BY
           t1.OCC_CODE;
      </select>
+     
+    <select id="checkScheduleOccupationInUseInPayCard" parameterType="java.lang.Long" resultType="java.lang.String">
+     	SELECT MAX(t1.idBatch) AS inUse 
+      	FROM 
+          pc_pay_card t1
+		  INNER JOIN em_occupation t5 ON t5.idOccupation = t1.idOccupation AND t5.Deleted = 0
+      	WHERE
+          t5.idScheduleOccupation = #{contractUnionScheduleOccupationId}
+          AND t1.Deleted = 0;
+  	</select>
+  
+   	<select id="checkScheduleOccupationInUseOnDay" parameterType="java.lang.Long" resultType="java.lang.String">
+      SELECT MAX(t2.idBatch) AS inUse 
+      FROM 
+          tc_timecard_day t1
+          INNER JOIN pc_pay_card t2 ON t1.idTimecard_header = t2.idTimecard_header AND t2.Deleted = 0
+	  INNER JOIN hg_schedule_occupation t5 ON t5.idScheduleOccupation = t1.idScheduleOccupation AND t5.Deleted = 0
+      WHERE
+          t5.idScheduleOccupation = #{contractUnionScheduleOccupationId}
+          AND t1.Deleted = 0;
+  	</select>
+  
     </mapper>
