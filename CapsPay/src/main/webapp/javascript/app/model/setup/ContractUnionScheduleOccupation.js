@@ -49,11 +49,23 @@ Ext.define('CapsPay.model.setup.ContractUnionScheduleOccupation', {
 				type : 'int'
 			},
 			{
-				name : 'workersCompensationCode',
+				name : 'isAllowedForCorp',
+				type : 'int'
+			},
+			{
+				name : 'isExecutive',
+				type : 'int'
+			},
+			{
+				name : 'isNyMtf',
+				type : 'int'
+			},
+			{
+				name : 'workersCompensationTypeCode',
 				type : 'string'
 			},
 			{
-				name : 'workersCompensationOverride',
+				name : 'workersCompensationFeeOverride',
 				type : 'string'
 			},
 			{

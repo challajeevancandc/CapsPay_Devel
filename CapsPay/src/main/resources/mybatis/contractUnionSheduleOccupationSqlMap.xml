@@ -64,4 +64,48 @@
           t1.DESCRIPTION;
           ]]>     
     </select>
+    
+     <select id="getContractUnionScheduleOccupationList" parameterType="java.util.Map" resultType="com.capspay.dto.setup.ContractUnionScheduleOccupationDto">
+           SELECT
+           t1.IDSCHEDULEOCCUPATION as contractUnionScheduleOccupationId
+          ,t1.OCC_CODE as occupationCode
+          ,t1.DESCRIPTION as description
+
+          ,CASE WHEN ( t1.GUARANTEE_DAYS > 0 OR t1.GUARANTEE_HOURS > 0 )
+                THEN t1.GUARANTEE_DAYS
+                ELSE s.GUARANTEE_DAYS END AS guaranteeDays
+          ,CASE WHEN ( t1.GUARANTEE_DAYS > 0 OR t1.GUARANTEE_HOURS > 0 )
+                THEN t1.GUARANTEE_HOURS
+                ELSE s.GUARANTEE_HRS END AS guaranteeHours
+          ,CASE WHEN ( t1.DISTANT_GUARANTEE_DAYS > 0 OR t1.DISTANT_GUARANTEE_HOURS > 0 )
+                THEN t1.DISTANT_GUARANTEE_DAYS
+                ELSE s.DISTANT_GUARANTEE_DAYS END AS distantGuaranteeDays
+          ,CASE WHEN ( t1.DISTANT_GUARANTEE_DAYS > 0 OR t1.DISTANT_GUARANTEE_HOURS > 0 )
+                THEN t1.DISTANT_GUARANTEE_HOURS
+                ELSE s.DISTANT_GUARANTEE_HRS END AS distantGuaranteeHours
+
+          ,t1.AM_OCC_CODE as amOccCode
+          ,t1.wcomp_type_code as workersCompensationTypeCode
+          ,t1.wcomp_fee_override as workersCompensationFeeOverride
+          ,t1.union_occ_code as unionOccupationCode
+          ,t1.IDSCHEDULE as contractUnionScheduleId
+          ,coalesce(t1.calc_prod_fee, s.pay_prod_fee, 0) as isCalcProdFee
+          ,t1.is_allowed_for_corp as isAllowedForCorp
+          ,t1.is_talent as isTalent
+          ,t1.is_active as isActive
+          ,t1.DELETED as deleted
+          ,t1.UPDATE_COUNT as updateCount
+          ,t1.UPDATE_USER as updateUser
+          ,t1.update_datetime as updateDatetime
+          ,t1.is_NYMTF AS isNyMtf
+      FROM 
+          hg_schedule_occupation t1
+          INNER JOIN hg_schedule s ON t1.idschedule = s.idschedule AND s.deleted = 0
+      WHERE
+          t1.IDSCHEDULE = #{contractUnionScheduleId}
+          AND t1.Deleted = 0
+          AND t1.is_active = #{isActive} 
+      ORDER BY
+          t1.OCC_CODE;
+     </select>
     </mapper>
