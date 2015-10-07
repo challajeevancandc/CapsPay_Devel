@@ -2,12 +2,12 @@ package com.capspay.service.client;
 
 import java.util.List;
 
-import com.capspay.model.client.ClientFees;
+import com.capspay.dto.client.ClientFeesDto;
 
 public interface ClientFeesService {
 	
-	List<ClientFees> getClientFeesList(Long clientId);
+	List<ClientFeesDto> getClientFeesList(Long clientId);
 	
-	ClientFees saveOrUpdateClientFees(ClientFees clientFees); 
+	ClientFeesDto saveOrUpdateClientFees(ClientFeesDto clientFeesDto); 
 
 }

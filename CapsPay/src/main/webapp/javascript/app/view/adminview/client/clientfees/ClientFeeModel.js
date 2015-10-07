@@ -12,7 +12,7 @@ Ext.define('CapsPay.view.adminview.client.clientfees.ClientFeeModel', {
 	stores : {
 		clientFeeList : {
 			model : 'CapsPay.model.client.ClientFee',
-			autoLoad : false,
+			autoLoad : true,
 			proxy : {
 				type : 'ajax',
 				url : 'clientFeesController/getClientFeesList',
