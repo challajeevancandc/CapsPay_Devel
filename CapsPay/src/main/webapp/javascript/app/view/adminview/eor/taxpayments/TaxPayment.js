@@ -36,8 +36,8 @@ Ext.define('CapsPay.view.adminview.eor.taxpayments.TaxPayment', {
 		items : [ {
 			xtype : 'combo',
 			selectOnFocus : true,
-			valueField : 'state',
-			displayField : 'name',
+			valueField : 'usState',
+			displayField : 'usState',
 			queryMode : 'local',
 			fieldLabel : 'Fed/State',
 			name : 'state',
@@ -45,8 +45,10 @@ Ext.define('CapsPay.view.adminview.eor.taxpayments.TaxPayment', {
 			width:'30%',
 			maxWidth:200,
 			labelSeparator : '',
+			name : 'usState',
+			reference : 'cmbUSState',
 			bind : {
-				store : '{stateList}'
+				store : '{taxUSStateComboList}'
 			}
 		}, {
 			xtype : 'combo',
