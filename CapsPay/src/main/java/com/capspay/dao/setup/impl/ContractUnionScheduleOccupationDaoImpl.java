@@ -1,7 +1,9 @@
 package com.capspay.dao.setup.impl;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 import javax.persistence.EntityManager;
 import javax.persistence.PersistenceContext;
@@ -14,6 +16,8 @@ import org.springframework.stereotype.Repository;
 
 import com.capspay.dao.setup.ContractUnionScheduleOccupationDao;
 import com.capspay.dto.combo.ContractUnionScheduleOccupationComboDto;
+import com.capspay.dto.setup.ContractUnionScheduleOccupationDto;
+import com.capspay.model.setup.ContractUnionScheduleOccupation;
 
 /**
  * @author svangara
@@ -47,6 +51,40 @@ public class ContractUnionScheduleOccupationDaoImpl implements ContractUnionSche
 		}
 		return contractUnionScheduleOccupationComboList;
 	}
+	
+	/**
+	 * get contract union schedule occupation list
+	 */
+	
+	@Override
+	public List<ContractUnionScheduleOccupationDto> getContractUnionScheduleOccupationList(final Long contractUnionScheduleId, final int isActive) {
+		logger.info("ContractUnionScheduleOccupationDaoImpl -> getContractUnionScheduleOccupationList");
+		List<ContractUnionScheduleOccupationDto> contractUnionScheduleOccupationList = new ArrayList<ContractUnionScheduleOccupationDto>();
+		try {
+			Map<String, Object> params = new HashMap<String, Object>();
+			params.put("contractUnionScheduleId", contractUnionScheduleId);
+			params.put("isActive", isActive);
+			contractUnionScheduleOccupationList = sessionTemplate.selectList("contractUnionSheduleOccupationSqlMap.getContractUnionScheduleOccupationList", params);
+		} catch (Exception e) {
+			e.printStackTrace();
+		}
+		return contractUnionScheduleOccupationList;
+	}
+	
+	/**
+	 * adding /deleting/updating contarct union schedule occupation
+	 */
+	
+	@Override
+	public ContractUnionScheduleOccupation saveOrUpdateContractUnionScheduleOccupation(ContractUnionScheduleOccupation contractUnionScheduleOccupation) {
+		logger.info("ContractUnionScheduleOccupationDaoImpl -> saveOrUpdateContractUnionScheduleOccupation");
+		try {
+			contractUnionScheduleOccupation = entityManager.merge(contractUnionScheduleOccupation);
+		} catch (Exception e) {
+			e.printStackTrace();
+		}
+		return contractUnionScheduleOccupation;
+	}
 
 	public void setEntityManager(EntityManager entityManager) {
 		this.entityManager = entityManager;
@@ -55,5 +93,9 @@ public class ContractUnionScheduleOccupationDaoImpl implements ContractUnionSche
 	public void setSessionTemplate(SqlSessionTemplate sessionTemplate) {
 		this.sessionTemplate = sessionTemplate;
 	}
+
+	
+
+	
 
 }
