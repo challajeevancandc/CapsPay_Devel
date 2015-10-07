@@ -82,7 +82,7 @@ public class ClientFringeMappingServiceImpl implements ClientFringeMappingServic
 	public List<FringeTypeComboDto> getFringeLineComboListByFringeRule(Long fringeRuleId) {
 		logger.info("ClientFringeMappingServiceImpl->getFringeLineComboListByFringeRule");
 		List<Object[]> fringeTypeComboDto = clientFringeMappingDao.getFringeLineComboListByFringeRule(fringeRuleId); 
-		List<FringeTypeComboDto> FringeLineComboDtoList = new ArrayList<FringeTypeComboDto>();
+		List<FringeTypeComboDto> fringeLineComboDtoList = new ArrayList<FringeTypeComboDto>();
 		
 		for(Object[] obj :fringeTypeComboDto)
 		{
@@ -90,10 +90,10 @@ public class ClientFringeMappingServiceImpl implements ClientFringeMappingServic
 			fringeLineComboDto.setFringeTypeId((BigInteger) obj[0]);
 			fringeLineComboDto.setFringeType((String) obj[1]);
 			fringeLineComboDto.setFringeSubType((String) obj[2]);
-			FringeLineComboDtoList.add(fringeLineComboDto);
+			fringeLineComboDtoList.add(fringeLineComboDto);
 		}
 		
-		return FringeLineComboDtoList;
+		return fringeLineComboDtoList;
 	}
 
 }
