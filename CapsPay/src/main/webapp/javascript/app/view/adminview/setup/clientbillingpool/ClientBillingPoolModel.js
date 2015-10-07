@@ -14,7 +14,7 @@ Ext.define('CapsPay.view.adminview.setup.clientbillingpool.ClientBillingPoolMode
 		/* Client billing pool store declaration */
 		setupClientBillingPoolList : {
 			model : 'CapsPay.model.setup.ClientBillingPool',
-			autoLoad : false,
+			autoLoad : true,
 			autoDestroy : true,
 			proxy : {
 				type : 'ajax',

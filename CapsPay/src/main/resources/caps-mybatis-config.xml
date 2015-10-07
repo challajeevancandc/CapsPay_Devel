@@ -23,9 +23,10 @@
 		<mapper resource="mybatis/workStatusComboSqlMap.xml"/>
 		<mapper resource="mybatis/wcTypeComboSqlMap.xml"/>
 		<mapper resource="mybatis/expenseDefinitionComboSqlMap.xml"/>
+		<mapper resource="mybatis/clientBillingPoolSqlMap.xml"/>
 		<mapper resource="mybatis/clientOtherPayCostCodeSqlMap.xml"/>
 		<mapper resource="mybatis/otherPayDefinitionComboSqlMap.xml"/>
-		
+
 	</mappers>
 	
 </configuration>
