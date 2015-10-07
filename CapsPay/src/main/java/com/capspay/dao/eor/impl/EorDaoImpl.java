@@ -24,7 +24,6 @@ public class EorDaoImpl implements EorDao {
 	private SqlSessionTemplate sessionTemplate;
 
 	@Override
-	@SuppressWarnings("unchecked")
 	public List<EorDto> getEorList() {
 		List<EorDto> eorList = new ArrayList<EorDto>();
 		try {

@@ -40,6 +40,7 @@ public class LoginService implements UserDetailsService {
 				user.getIsActive() == 1d,  true, true, true, authorities);
 		}
 
+		@SuppressWarnings("unused")
 		private List<GrantedAuthority> buildUserAuthority(List<UserRolesMapping> userRoleMappings) {
 
 			Set<GrantedAuthority> setAuths = new HashSet<GrantedAuthority>();

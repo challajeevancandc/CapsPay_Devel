@@ -7,7 +7,6 @@ import javax.servlet.ServletException;
 import javax.servlet.ServletRequest;
 import javax.servlet.ServletResponse;
 
-import org.springframework.stereotype.Service;
 import org.springframework.web.filter.GenericFilterBean;
 
 //@Service(value = "authenticationTokenProcessingFilter")
