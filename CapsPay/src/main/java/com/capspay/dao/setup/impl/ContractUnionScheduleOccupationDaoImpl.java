@@ -85,6 +85,36 @@ public class ContractUnionScheduleOccupationDaoImpl implements ContractUnionSche
 		}
 		return contractUnionScheduleOccupation;
 	}
+	
+	@Override
+	public String checkScheduleOccupationInUseInPayCard(final Long contractUnionScheduleOccupationId) {
+		logger.info("ContractUnionScheduleOccupationDaoImpl -> checkScheduleOccupationInUseInPayCard");
+		String batchId = "";
+		try {
+			batchId = sessionTemplate.selectOne("contractUnionSheduleOccupationSqlMap.checkScheduleOccupationInUseInPayCard", contractUnionScheduleOccupationId);
+			if(batchId != null)
+				batchId = batchId.toString();
+			
+		} catch (Exception e) {
+			e.printStackTrace();
+		}
+		return batchId;
+	}
+
+	@Override
+	public String checkScheduleOccupationInUseOnDay(final Long contractUnionScheduleOccupationId) {
+		logger.info("ContractUnionScheduleOccupationDaoImpl -> checkScheduleOccupationInUseOnDay");
+		String batchId = "";
+		try {
+			batchId = sessionTemplate.selectOne("contractUnionSheduleOccupationSqlMap.checkScheduleOccupationInUseOnDay", contractUnionScheduleOccupationId);
+			if(batchId != null)
+				batchId = batchId.toString();
+			
+		} catch (Exception e) {
+			e.printStackTrace();
+		}
+		return batchId;
+	}
 
 	public void setEntityManager(EntityManager entityManager) {
 		this.entityManager = entityManager;
@@ -93,6 +123,8 @@ public class ContractUnionScheduleOccupationDaoImpl implements ContractUnionSche
 	public void setSessionTemplate(SqlSessionTemplate sessionTemplate) {
 		this.sessionTemplate = sessionTemplate;
 	}
+
+	
 
 	
 

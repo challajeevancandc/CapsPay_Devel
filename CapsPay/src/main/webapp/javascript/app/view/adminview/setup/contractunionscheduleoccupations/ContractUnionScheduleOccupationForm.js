@@ -101,6 +101,7 @@ Ext.define('CapsPay.view.adminview.setup.contractunionscheduleoccupations.Contra
 			items : [ {
 				xtype : 'numberfield',
 				fieldLabel : 'Guarantee Days',
+				value : 0,
 				minValue : 0,
 				maxLength : 4,
 				allowDecimals : false,
@@ -108,10 +109,12 @@ Ext.define('CapsPay.view.adminview.setup.contractunionscheduleoccupations.Contra
 				keyNavEnabled : false,
 				mouseWheelEnabled : false,
 				maxWidth : 220,
+				reference : 'guaranteeDaysField',
 				name : 'guaranteeDays'
 			}, {
 				xtype : 'numberfield',
 				fieldLabel : 'Distant Guarantee Days',
+				value : 0,
 				minValue : 0,
 				maxLength : 4,
 				allowDecimals : false,
@@ -119,6 +122,7 @@ Ext.define('CapsPay.view.adminview.setup.contractunionscheduleoccupations.Contra
 				keyNavEnabled : false,
 				mouseWheelEnabled : false,
 				maxWidth : 220,
+				reference : 'distantGuaranteeDaysField',
 				name : 'distantGuaranteeDays'
 			}, {
 				xtype : 'combo',
@@ -144,6 +148,9 @@ Ext.define('CapsPay.view.adminview.setup.contractunionscheduleoccupations.Contra
 				xtype : 'checkbox',
 				fieldLabel : 'Is Active',
 				maxWidth : 400,
+				inputValue : 1,
+				uncheckedValue : 0,
+				checked : true,
 				name : 'isActive'
 			} ]
 		}, {
@@ -161,6 +168,7 @@ Ext.define('CapsPay.view.adminview.setup.contractunionscheduleoccupations.Contra
 				minValue : 0,
 				maxLength : 9,
 				name : 'guaranteeHours',
+				reference : 'guaranteeHoursField',
 				maxWidth : 250
 			}, {
 				xtype : 'customnumberfield',
@@ -169,6 +177,7 @@ Ext.define('CapsPay.view.adminview.setup.contractunionscheduleoccupations.Contra
 				minValue : 0,
 				maxLength : 9,
 				name : 'distantGuaranteeHours',
+				reference : 'distantGuaranteeHoursField',
 				maxWidth : 250
 			}, {
 				xtype : 'checkbox',
@@ -184,15 +193,26 @@ Ext.define('CapsPay.view.adminview.setup.contractunionscheduleoccupations.Contra
 				uncheckedValue : 0,
 				disabled : true,
 				name : 'isCalcProdFee',
-				maxWidth : 300
+				reference : 'calcProdFeeField',
+				maxWidth : 300,
+				listeners : {
+					change : 'onCalcProdFeeChange'
+				}
 			}, {
 				xtype : 'checkbox',
-				fieldLabel : 'Is Talent',
+				fieldLabel : 'Is Talent (CA)',
 				inputValue : 1,
 				uncheckedValue : 0,
 				name : 'isTalent',
 				maxWidth : 300
-			} ]
+			}, {
+				xtype : 'checkbox',
+				fieldLabel : 'NY MTF',
+				inputValue : 1,
+				uncheckedValue : 0,
+				name : 'isNyMtf',
+				maxWidth : 300
+			}  ]
 		} ]
 	}, {
 		xtype : 'container',
