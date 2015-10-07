@@ -17,7 +17,6 @@ public class ClientExpenseCostCodeBudgetDto implements Serializable {
 	private int updateCount;
 	private Long updateUser;
 	
-	
 	public String getLookupName() {
 		return lookupName;
 	}
