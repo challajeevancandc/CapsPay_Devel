@@ -7,11 +7,14 @@ import javax.persistence.EntityManager;
 import javax.persistence.PersistenceContext;
 import javax.persistence.Query;
 
+import org.mybatis.spring.SqlSessionTemplate;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Repository;
 
 import com.capspay.dao.system.WcTypeDao;
+import com.capspay.dto.combo.WcTypeComboDto;
 import com.capspay.model.system.WcType;
 
 /**
@@ -28,6 +31,9 @@ public class WcTypeDaoImpl implements WcTypeDao {
 	
 	@PersistenceContext
 	private EntityManager entityManager;
+	
+	@Autowired
+	private SqlSessionTemplate sessionTemplate;
 
 	@Override
 	@SuppressWarnings("unchecked")
@@ -54,7 +60,37 @@ public class WcTypeDaoImpl implements WcTypeDao {
 		return wcType;
 	}
 
+	/**
+	 * to get the all Wc Type combo list by contract Type
+	 * 
+	 * @author svangara
+	 */
+
+	@Override
+	public List<WcTypeComboDto> getWcTypeComboListByContractType(String contractType) {
+		
+		List<WcTypeComboDto> wcTypeComboDtoList = new ArrayList<WcTypeComboDto>();
+		try {
+			if (contractType == null) {
+				logger.info("WcTypeDaoImpl -> getWcTypeComboList");
+				wcTypeComboDtoList = sessionTemplate.selectList("wcTypeComboSqlMap.getWcTypeComboList");
+			} else {
+				logger.info("WcTypeDaoImpl -> getWcTypeComboListByContractType");
+				wcTypeComboDtoList = sessionTemplate.selectList("wcTypeComboSqlMap.getWcTypeComboListByContractType", contractType);
+			}
+			
+		} catch (Exception e) {
+			e.printStackTrace();
+		}
+		return wcTypeComboDtoList;
+	}
+	
 	public void setEntityManager(EntityManager entityManager) {
 		this.entityManager = entityManager;
 	}
+
+	public void setSessionTemplate(SqlSessionTemplate sessionTemplate) {
+		this.sessionTemplate = sessionTemplate;
+	}
+	
 }
