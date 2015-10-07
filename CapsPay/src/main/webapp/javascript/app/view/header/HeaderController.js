@@ -726,16 +726,18 @@ Ext.define('CapsPay.view.header.HeaderController',
             	batchDetailStore.getProxy().setExtraParams({'batchId' : batchId, 'eorId' : eorId, 'clientId' : clientId});
             	batchDetailStore.load(function(store,records,success){
             		if(success){
-            			if(store.length > 0)
-            			var batchId = store[0].get('batchId');
-            			var eorId = store[0].get('eorId');
-            			var projectId = store[0].get('projectId');
-            			var clientId = store[0].get('clientId');
-            			//set eor id
-            			me.lookupReference('headerEorCombo').setValue(eorId);
-            			//set header combo detail
-            			me.setAllHeaderComboDetail(clientId,projectId,batchId);
-            			
+            			if(store.length > 0){
+            				var batchId = store[0].get('batchId');
+                			var eorId = store[0].get('eorId');
+                			var projectId = store[0].get('projectId');
+                			var clientId = store[0].get('clientId');
+                			//set eor id
+                			me.lookupReference('headerEorCombo').setValue(eorId);
+                			//set header combo detail
+                			me.setAllHeaderComboDetail(clientId,projectId,batchId);
+            			} else {
+            				Helper.showMessage('Information', 'The batch you entered does not exist', null, Ext.MessageBox.INFO);
+            			}
             		}
             	});
             	
