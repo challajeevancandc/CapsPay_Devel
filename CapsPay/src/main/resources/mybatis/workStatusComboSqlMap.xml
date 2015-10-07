@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+ 
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="workStatusComboSqlMap">
+    
+    <select id="getWorkStatusComboListForDayType" resultType="com.capspay.dto.combo.WorkStatusComboDto">
+		SELECT DISTINCT 
+			   work_status_desc AS workStatusDescription,
+			   work_status AS workStatus
+		FROM   su_work_status
+		WHERE  work_status = work_status_desc
+		UNION 		
+		SELECT MAX(work_status_desc) AS workStatusDescription,
+			   t1.work_status AS workStatus
+		FROM   su_work_status t1
+		LEFT OUTER JOIN (
+			   SELECT work_status
+			   FROM su_work_status
+			   WHERE work_status = work_status_desc
+		       ) z ON t1.work_status = z.work_status
+		WHERE  z.work_status IS NULL
+		GROUP BY t1.work_status
+		ORDER BY work_status_desc;
+    </select>
+</mapper>
+

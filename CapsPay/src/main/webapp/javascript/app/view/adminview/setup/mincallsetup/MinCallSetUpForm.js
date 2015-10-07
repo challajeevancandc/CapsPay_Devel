@@ -163,12 +163,15 @@ Ext.define('CapsPay.view.adminview.setup.mincallsetup.MinCallSetUpForm', {
 		xtype : 'combo',
 		selectOnFocus : true,
 		fieldLabel : 'Day Type',
-		valueField : 'id',
-		displayField : 'value',
+		valueField : 'workStatus',
+		displayField : 'workStatusDescription',
 		queryMode : 'local',
 		maxWidth : 300,
 		bind : {
-			store : '{dayTypeList}'
+			store : '{dayTypeComboList}'
+		},
+		listConfig : {
+			minWidth : 250
 		},
 		name : 'dayType'
 	}, {

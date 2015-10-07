@@ -97,6 +97,24 @@ public class WorkStatusServiceImpl implements WorkStatusService {
 		return workStatusComboDtoList;
 	}
 
+	/**
+	 * to get the all Work Status combo list for Day type
+	 * 
+	 * @author svangara
+	 */
+
+	@Override
+	public List<WorkStatusComboDto> getWorkStatusComboListForDayType() {
+		logger.info("WorkStatusServiceImpl -> getWorkStatusComboListForDayType");
+		List<WorkStatusComboDto> workStatusComboDtoList = new ArrayList<WorkStatusComboDto>();
+		try {
+			workStatusComboDtoList = workStatusDao.getWorkStatusComboListForDayType();
+		} catch (Exception e) {
+			e.printStackTrace();
+		}
+		return workStatusComboDtoList;
+	}
+	
 	public void setWorkStatusDao(WorkStatusDao workStatusDao) {
 		this.workStatusDao = workStatusDao;
 	}
