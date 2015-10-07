@@ -12,7 +12,7 @@ Ext.define('CapsPay.view.adminview.setup.contractunionscheduleoccupations.Contra
 	 * functionality on respective button click
 	 */
 	mixins : [ 'CapsPay.util.CommonToolbarFunction' ],
-	requires : [ 'CapsPay.view.adminview.setup.contractunionscheduleoccupations.CostCodeSearchWindow' ],
+	requires : [ 'CapsPay.view.adminview.setup.contractunionscheduleoccupations.OccupationCodeSearchWindow' ],
 	alias : 'controller.setup-contractunionscheduleoccupation-viewctrl',
 
 	onContractSelect : function(cmb, rec, eOpts) {
@@ -41,9 +41,10 @@ Ext.define('CapsPay.view.adminview.setup.contractunionscheduleoccupations.Contra
 	},
 
 	onContractUnionLocalScheduleSelect : function(cmb, rec,	eOpts) {
-		var store = this.getStore('setupContractUnionScheduleOccupationList');
-		// populate union locals combo based upon contract id
-		Helper.getStoreRecordsBasedUponId(store, cmb);
+		//var store = this.getStore('setupContractUnionScheduleOccupationList');
+		// populate contract union schedule occupation list
+		//Helper.getStoreRecordsBasedUponId(store, cmb);
+		this.loadContractUnionScheduleOccupationList(cmb.getValue(),this.lookupReference('isActiveCheckBox').getValue());
 		// Searching the save button
 		var saveBtn = Ext.ComponentQuery.query('button[text="Save"]', cmb.up('tabpanel').getActiveTab())[0];
 		if (saveBtn) {
@@ -51,6 +52,16 @@ Ext.define('CapsPay.view.adminview.setup.contractunionscheduleoccupations.Contra
 			saveBtn.setDisabled(false);
 		}
 	},
+	
+	loadContractUnionScheduleOccupationList : function(contractUnionScheduleId ,isActive){
+		var contractUnionScheduleOccupationStore = this.getStore('setupContractUnionScheduleOccupationList');
+		contractUnionScheduleOccupationStore.getProxy().setExtraParams({
+			'contractUnionScheduleId' : contractUnionScheduleId,
+		    'isActive' : isActive
+		});
+		contractUnionScheduleOccupationStore.load();
+	},
+	
 	// used this viewmodel initialization function to disable
 	// the save
 	// button when
@@ -62,8 +73,8 @@ Ext.define('CapsPay.view.adminview.setup.contractunionscheduleoccupations.Contra
 		if (saveBtn != undefined)
 			saveBtn.setDisabled(true);
 	},
-	openCostCodeSearchWin : function(btn) {
+	openOccupationCodeSearchWin : function(btn) {
 		// open cost code search window
-		Ext.create('CapsPay.view.adminview.setup.contractunionscheduleoccupations.CostCodeSearchWindow');
+		Ext.create('CapsPay.view.adminview.setup.contractunionscheduleoccupations.OccupationCodeSearchWindow');
 	}
 });
