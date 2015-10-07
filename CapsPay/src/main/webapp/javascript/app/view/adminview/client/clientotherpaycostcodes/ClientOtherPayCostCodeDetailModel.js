@@ -30,60 +30,64 @@ Ext.define('CapsPay.view.adminview.client.clientotherpaycostcodes.ClientOtherPay
 								}
 							}
 						},
-						unionLocalComboListBasedUponContract : {
-							model : 'CapsPay.model.setup.Union',
+						contractUnionComboListByContractId : {
+							model : 'CapsPay.model.setup.ContractUnion',
 							autoLoad : false,
+//											autoDestroy : true,
 							proxy : {
 								type : 'ajax',
-								url : '',
+								url : 'contractUnionController/getContractUnionComboListByContractId',
 								reader : {
 									type : 'json',
 									rootProperty : ''
 								}
 							}
 						},
-						scheduleComboListBasedUponUnion : {
+						contractUnionScheduleComboListByUnionId : {
 							model : 'CapsPay.model.setup.ContractUnionSchedule',
 							autoLoad : false,
 							proxy : {
 								type : 'ajax',
-								url : '',
+								url : 'contractUnionScheduleController/getContractUnionScheduleComboListByUnionId',
 								reader : {
 									type : 'json',
 									rootProperty : ''
 								}
 							}
 						},
-						occupationCodeComboListBasedUponSchedule : {
+						contractUnionScheduleOccupationComboListByScheduleId : {
 							model : 'CapsPay.model.setup.ContractUnionScheduleOccupation',
 							autoLoad : false,
 							proxy : {
 								type : 'ajax',
-								url : '',
+								url : 'contractUnionScheduleOccupationController/getContractUnionScheduleOccupationComboListByScheduleId',
 								reader : {
 									type : 'json',
 									rootProperty : ''
 								}
 							}
 						},
-						budgetComboList : {
-							model : 'CapsPay.model.setup.ContractUnionScheduleOccupation',
-							autoLoad : false,
-							proxy : {
-								type : 'ajax',
-								url : '',
-								reader : {
-									type : 'json',
-									rootProperty : ''
-								}
-							}
-						},
+						budgetList:{
+							model:'CapsPay.model.system.LookUpTable',
+							autoLoad: true,
+							proxy: {
+						            type: 'ajax',
+						            url:'lookupController/getContractTypeList',
+						            extraParams:{
+						            	lookupName:'BUDGET'		            	
+						            },
+						            reader: {
+						                type: 'json',
+						                rootProperty: ''
+						            }
+						        }
+						}, 
 						hiringLocationComboList : {
 							model : 'CapsPay.model.system.HireLocation',
-							autoLoad : false,
+							autoLoad : true,
 							proxy : {
 								type : 'ajax',
-								url : '',
+								url : 'hireLocationController/getHireLocationComboList',
 								reader : {
 									type : 'json',
 									rootProperty : ''
@@ -92,10 +96,10 @@ Ext.define('CapsPay.view.adminview.client.clientotherpaycostcodes.ClientOtherPay
 						},
 						workZoneComboList : {
 							model : 'CapsPay.model.system.WorkZone',
-							autoLoad : false,
+							autoLoad : true,
 							proxy : {
 								type : 'ajax',
-								url : '',
+								url : 'workZoneController/getWorkZoneComboList',
 								reader : {
 									type : 'json',
 									rootProperty : ''
@@ -115,10 +119,10 @@ Ext.define('CapsPay.view.adminview.client.clientotherpaycostcodes.ClientOtherPay
 						},
 						otherPayComboList : {
 							model : 'CapsPay.model.system.OtherPayDefinition',
-							autoLoad : false,
+							autoLoad : true,
 							proxy : {
 								type : 'ajax',
-								url : '',
+								url : 'otherPayDefinitionController/getOtherPayDefinitionComboList',
 								reader : {
 									type : 'json',
 									rootProperty : ''

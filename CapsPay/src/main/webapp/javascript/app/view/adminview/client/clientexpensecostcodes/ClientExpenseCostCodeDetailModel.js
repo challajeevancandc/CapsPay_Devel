@@ -76,18 +76,21 @@ Ext.define('CapsPay.view.adminview.client.clientexpensecostcodes.ClientExpenseCo
 								}
 							}
 						},
-						budgetComboList : {
-							model : 'CapsPay.model.setup.ContractUnionScheduleOccupation',
-							autoLoad : true,
-							proxy : {
-								type : 'ajax',
-								url : 'clientExpenseCostCodeController/getClientExpenseCostCodeBudgeList',
-								reader : {
-									type : 'json',
-									rootProperty : ''
-								}
-							}
-						},
+						budgetList:{
+							model:'CapsPay.model.system.LookUpTable',
+							autoLoad: true,
+							proxy: {
+						            type: 'ajax',
+						            url:'lookupController/getContractTypeList',
+						            extraParams:{
+						            	lookupName:'BUDGET'		            	
+						            },
+						            reader: {
+						                type: 'json',
+						                rootProperty: ''
+						            }
+						        }
+						}, 
 						hiringLocationComboList : {
 							model : 'CapsPay.model.system.HireLocation',
 							autoLoad : true,
@@ -135,5 +138,4 @@ Ext.define('CapsPay.view.adminview.client.clientexpensecostcodes.ClientExpenseCo
 							}
 						}
 					}
-
 				});

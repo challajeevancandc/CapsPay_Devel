@@ -17,19 +17,19 @@ Ext.define('CapsPay.model.client.ClientOtherPayCostCode', {
 				type : 'int'
 			},
 			{
+				name : 'clientId',
+				type : 'int'
+			},
+			{
 				name : 'contractUnionId',
 				type : 'int'
 			},
 			{
-				name : 'scheduleId',
+				name : 'contractUnionScheduleId',
 				type : 'int'
 			},
 			{
-				name : 'scheduleOccupationId',
-				type : 'int'
-			},
-			{
-				name : 'unionJurisdictionId',
+				name : 'contractUnionScheduleOccupationId',
 				type : 'int'
 			},
 			{
@@ -37,7 +37,7 @@ Ext.define('CapsPay.model.client.ClientOtherPayCostCode', {
 				type : 'int'
 			},
 			{
-				name : 'schedule',
+				name : 'scheduleName',
 				type : 'string'
 			},
 			{
@@ -61,7 +61,7 @@ Ext.define('CapsPay.model.client.ClientOtherPayCostCode', {
 				type : 'string'
 			},
 			{
-				name : 'isOtherPayDefinition',
+				name : 'otherPayDefinitionId',
 				type : 'int'
 			},
 			{
@@ -69,43 +69,43 @@ Ext.define('CapsPay.model.client.ClientOtherPayCostCode', {
 				type : 'string'
 			},
 			{
-				name : 'tk1Val',
+				name : 'tk1Value',
 				type : 'string'
 			},
 			{
-				name : 'tk2Val',
+				name : 'tk2Value',
 				type : 'string'
 			},
 			{
-				name : 'tk3Val',
+				name : 'tk3Value',
 				type : 'string'
 			},
 			{
-				name : 'tk4Val',
+				name : 'tk4Value',
 				type : 'string'
 			},
 			{
-				name : 'tk5Val',
+				name : 'tk5Value',
 				type : 'string'
 			},
 			{
-				name : 'tk6Val',
+				name : 'tk6Value',
 				type : 'string'
 			},
 			{
-				name : 'tk7Val',
+				name : 'tk7Value',
 				type : 'string'
 			},
 			{
-				name : 'tk8Val',
+				name : 'tk8Value',
 				type : 'string'
 			},
 			{
-				name : 'tk9Val',
+				name : 'tk9Value',
 				type : 'string'
 			},
 			{
-				name : 'tk10Val',
+				name : 'tk10Value',
 				type : 'string'
 			},
 			{
@@ -113,7 +113,7 @@ Ext.define('CapsPay.model.client.ClientOtherPayCostCode', {
 				type : 'int'
 			},
 			{
-				name : 'updateDateTime',
+				name : 'updateDatetime',
 				type : 'date',
 				convert : function(v, record) {
 					return Ext.util.Format.date(new Date(record.data.updateDatetime), Helper.getDefaultDateTimeFormat());

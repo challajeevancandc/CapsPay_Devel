@@ -68,6 +68,9 @@ public class ClientExpenseCostCodeServiceImpl implements ClientExpenseCostCodeSe
 			clientExpenseCostCode.setEffectiveDate(effectiveDate);
 			clientExpenseCostCode = clientExpenseCostCodeDao.saveOrUpdateClientExpenseCostCode(clientExpenseCostCode);
 			BeanUtils.copyProperties(clientExpenseCostCode, clientExpenseCostCodeDto);
+			if(clientExpenseCostCodeDto.getDeleted()!= 1){
+				
+			}
 		} catch (Exception e) {
 			e.printStackTrace();
 		}
