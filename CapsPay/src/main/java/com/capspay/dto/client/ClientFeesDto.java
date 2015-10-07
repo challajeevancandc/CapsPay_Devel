@@ -20,10 +20,10 @@ public class ClientFeesDto implements Serializable {
 	private int notBeforeClientPayrollWeeks;
 	private BigDecimal notBeforeClientTotalGross;
 	private BigDecimal capPersonDayInvoiceAmt;
-	private BigDecimal minPersonDayInvoiceAmt;
-	private BigDecimal capPersonPeriodInvoiceAmt;
-	private BigDecimal minPersonPeriodInvoiceAmt;
-	private BigDecimal capPersonYTDAmt;
+	private BigDecimal minimumPersonDayInvoiceAmount;
+	private BigDecimal capPersonPeriodInvoiceAmount;
+	private BigDecimal minimumPersonPeriodInvoiceAmount;
+	private BigDecimal capPersonYTDAmount;
 	private BigDecimal capPersonInvoiceAmount;
 	private BigDecimal capTotalInvoiceAmount;
 	private BigDecimal rate;
@@ -32,8 +32,9 @@ public class ClientFeesDto implements Serializable {
 	private Date updateDatetime;
 	private int deleted = 0;
 	private int updateCount = 0;
-	private int updateUser;
 	private Date notBeforePayDate;
+	private int updateUser;	//user Id
+	private String userId;	//user Name Login name
 	
 	public Long getClientFeeId() {
 		return clientFeeId;
@@ -89,35 +90,38 @@ public class ClientFeesDto implements Serializable {
 	public void setCapPersonDayInvoiceAmt(BigDecimal capPersonDayInvoiceAmt) {
 		this.capPersonDayInvoiceAmt = capPersonDayInvoiceAmt;
 	}
-	public BigDecimal getMinPersonDayInvoiceAmt() {
-		return minPersonDayInvoiceAmt;
-	}
-	public void setMinPersonDayInvoiceAmt(BigDecimal minPersonDayInvoiceAmt) {
-		this.minPersonDayInvoiceAmt = minPersonDayInvoiceAmt;
-	}
-	public BigDecimal getCapPersonPeriodInvoiceAmt() {
-		return capPersonPeriodInvoiceAmt;
-	}
-	public void setCapPersonPeriodInvoiceAmt(BigDecimal capPersonPeriodInvoiceAmt) {
-		this.capPersonPeriodInvoiceAmt = capPersonPeriodInvoiceAmt;
-	}
-	public BigDecimal getMinPersonPeriodInvoiceAmt() {
-		return minPersonPeriodInvoiceAmt;
-	}
-	public void setMinPersonPeriodInvoiceAmt(BigDecimal minPersonPeriodInvoiceAmt) {
-		this.minPersonPeriodInvoiceAmt = minPersonPeriodInvoiceAmt;
-	}
-	public BigDecimal getCapPersonYTDAmt() {
-		return capPersonYTDAmt;
-	}
-	public void setCapPersonYTDAmt(BigDecimal capPersonYTDAmt) {
-		this.capPersonYTDAmt = capPersonYTDAmt;
-	}
 	public BigDecimal getCapPersonInvoiceAmount() {
 		return capPersonInvoiceAmount;
 	}
 	public void setCapPersonInvoiceAmount(BigDecimal capPersonInvoiceAmount) {
 		this.capPersonInvoiceAmount = capPersonInvoiceAmount;
+	}
+	public BigDecimal getMinimumPersonDayInvoiceAmount() {
+		return minimumPersonDayInvoiceAmount;
+	}
+	public void setMinimumPersonDayInvoiceAmount(
+			BigDecimal minimumPersonDayInvoiceAmount) {
+		this.minimumPersonDayInvoiceAmount = minimumPersonDayInvoiceAmount;
+	}
+	public BigDecimal getCapPersonPeriodInvoiceAmount() {
+		return capPersonPeriodInvoiceAmount;
+	}
+	public void setCapPersonPeriodInvoiceAmount(
+			BigDecimal capPersonPeriodInvoiceAmount) {
+		this.capPersonPeriodInvoiceAmount = capPersonPeriodInvoiceAmount;
+	}
+	public BigDecimal getMinimumPersonPeriodInvoiceAmount() {
+		return minimumPersonPeriodInvoiceAmount;
+	}
+	public void setMinimumPersonPeriodInvoiceAmount(
+			BigDecimal minimumPersonPeriodInvoiceAmount) {
+		this.minimumPersonPeriodInvoiceAmount = minimumPersonPeriodInvoiceAmount;
+	}
+	public BigDecimal getCapPersonYTDAmount() {
+		return capPersonYTDAmount;
+	}
+	public void setCapPersonYTDAmount(BigDecimal capPersonYTDAmount) {
+		this.capPersonYTDAmount = capPersonYTDAmount;
 	}
 	public BigDecimal getCapTotalInvoiceAmount() {
 		return capTotalInvoiceAmount;
@@ -173,6 +177,10 @@ public class ClientFeesDto implements Serializable {
 	public void setNotBeforePayDate(Date notBeforePayDate) {
 		this.notBeforePayDate = notBeforePayDate;
 	}
-	
-
+	public String getUserId() {
+		return userId;
+	}
+	public void setUserId(String userId) {
+		this.userId = userId;
+	}
 }

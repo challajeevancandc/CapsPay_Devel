@@ -15,9 +15,6 @@ import javax.persistence.Table;
 @Table(name = "cl_client_fee")
 public class ClientFees implements Serializable {
 
-	/**
-	 * 
-	 */
 	private static final long serialVersionUID = -829950669986761403L;
 	
 	@Id
@@ -50,16 +47,16 @@ public class ClientFees implements Serializable {
 	private BigDecimal capPersonDayInvoiceAmt;
 	
 	@Column(name = "min_person_day_invoice_amt", precision = 16, scale = 2)
-	private BigDecimal minPersonDayInvoiceAmt;
+	private BigDecimal minimumPersonDayInvoiceAmount;
 	
 	@Column(name = "cap_person_period_invoice_amt", precision = 16, scale = 2)
-	private BigDecimal capPersonPeriodInvoiceAmt;
+	private BigDecimal capPersonPeriodInvoiceAmount;
 	
 	@Column(name = "min_person_period_invoice_amt", precision = 16, scale = 2)
-	private BigDecimal minPersonPeriodInvoiceAmt;
+	private BigDecimal minimumPersonPeriodInvoiceAmount;
 	
 	@Column(name = "cap_ytd_limit_amt", precision = 16, scale = 2)
-	private BigDecimal capPersonYTDAmt;
+	private BigDecimal capPersonYTDAmount;
 	
 	@Column(name = "cap_person_invoice_amt", precision = 16, scale = 2)
 	private BigDecimal capPersonInvoiceAmount;
@@ -163,36 +160,39 @@ public class ClientFees implements Serializable {
 		this.capPersonDayInvoiceAmt = capPersonDayInvoiceAmt;
 	}
 
-	public BigDecimal getMinPersonDayInvoiceAmt() {
-		return minPersonDayInvoiceAmt;
+	public BigDecimal getMinimumPersonDayInvoiceAmount() {
+		return minimumPersonDayInvoiceAmount;
 	}
 
-	public void setMinPersonDayInvoiceAmt(BigDecimal minPersonDayInvoiceAmt) {
-		this.minPersonDayInvoiceAmt = minPersonDayInvoiceAmt;
+	public void setMinimumPersonDayInvoiceAmount(
+			BigDecimal minimumPersonDayInvoiceAmount) {
+		this.minimumPersonDayInvoiceAmount = minimumPersonDayInvoiceAmount;
 	}
 
-	public BigDecimal getCapPersonPeriodInvoiceAmt() {
-		return capPersonPeriodInvoiceAmt;
+	public BigDecimal getCapPersonPeriodInvoiceAmount() {
+		return capPersonPeriodInvoiceAmount;
 	}
 
-	public void setCapPersonPeriodInvoiceAmt(BigDecimal capPersonPeriodInvoiceAmt) {
-		this.capPersonPeriodInvoiceAmt = capPersonPeriodInvoiceAmt;
+	public void setCapPersonPeriodInvoiceAmount(
+			BigDecimal capPersonPeriodInvoiceAmount) {
+		this.capPersonPeriodInvoiceAmount = capPersonPeriodInvoiceAmount;
 	}
 
-	public BigDecimal getMinPersonPeriodInvoiceAmt() {
-		return minPersonPeriodInvoiceAmt;
+	public BigDecimal getMinimumPersonPeriodInvoiceAmount() {
+		return minimumPersonPeriodInvoiceAmount;
 	}
 
-	public void setMinPersonPeriodInvoiceAmt(BigDecimal minPersonPeriodInvoiceAmt) {
-		this.minPersonPeriodInvoiceAmt = minPersonPeriodInvoiceAmt;
+	public void setMinimumPersonPeriodInvoiceAmount(
+			BigDecimal minimumPersonPeriodInvoiceAmount) {
+		this.minimumPersonPeriodInvoiceAmount = minimumPersonPeriodInvoiceAmount;
 	}
 
-	public BigDecimal getCapPersonYTDAmt() {
-		return capPersonYTDAmt;
+	public BigDecimal getCapPersonYTDAmount() {
+		return capPersonYTDAmount;
 	}
 
-	public void setCapPersonYTDAmt(BigDecimal capPersonYTDAmt) {
-		this.capPersonYTDAmt = capPersonYTDAmt;
+	public void setCapPersonYTDAmount(BigDecimal capPersonYTDAmount) {
+		this.capPersonYTDAmount = capPersonYTDAmount;
 	}
 
 	public BigDecimal getCapPersonInvoiceAmount() {
