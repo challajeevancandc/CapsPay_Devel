@@ -57,6 +57,25 @@ Ext.define('CapsPay.view.adminview.setup.contractunionschedules.ContractUnionSch
 		        //...
 		    ]
 		},
+		// for contract name combo list
+		contractList : {
+			model : 'CapsPay.model.setup.Contracts',
+			autoLoad : true,
+			proxy : {
+				type : 'ajax',
+				url : 'contractController/getContractComboList',
+				extraParams : {
+					filterByParam : 'deleted',
+					orderByParam1 : 'contractName',
+					orderByParam2 : 'contractType'
+
+				},
+				reader : {
+					type : 'json',
+					rootProperty : ''
+				}
+			}
+		}
 
 	}
 

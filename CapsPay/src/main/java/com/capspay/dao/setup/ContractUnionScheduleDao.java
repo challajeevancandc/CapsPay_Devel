@@ -10,9 +10,11 @@ public interface ContractUnionScheduleDao {
 	
 //	List<Object[]> getContractUnionScheduleList(Long contractUnionId);
 	
-	List<ContractUnionScheduleDto> getContractUnionScheduleList(Long contractUnionId);
+	List<ContractUnionScheduleDto> getContractUnionScheduleList(final Long contractUnionId);
 
 	ContractUnionSchedule saveOrUpdateContractUnionSchedule(ContractUnionSchedule contractUnionSchedule);
 
-	List<ContractUnionScheduleComboDto> getContractUnionScheduleComboListByUnionId(Long contractUnionId);
+	List<ContractUnionScheduleComboDto> getContractUnionScheduleComboListByUnionId(final  Long contractUnionId);
+
+	Long checkContractUnionScheduleIsInUseOrNot(final Long contractUnionScheduleId);
 }

@@ -61,6 +61,19 @@ public class ContractUnionScheduleController {
 		try {
 			logger.info("ContractUnionScheduleController -> saveOrUpdateContractUnionSchedule");
 			contractUnionScheduleDto = contractUnionScheduleService.saveOrUpdateContractUnionSchedule(contractUnionScheduleDto);
+			if (contractUnionScheduleDto.getUpdateCount() == -1) {
+				// Message if record already exists
+				contractUnionScheduleDto.setMessage("The contract union schedule already exists - can not add.");
+			} else if (contractUnionScheduleDto.getUpdateCount() == -2) {
+				// Message if contract union schedule is in use
+				if(contractUnionScheduleDto.getMessage().equalsIgnoreCase(""))
+				contractUnionScheduleDto.setMessage("Can not delete-contract union schedule it is assigned to some batch.");
+			} else if (contractUnionScheduleDto.getUpdateCount() == -3) {
+				// Message for concurrency control
+				contractUnionScheduleDto.setMessage("Someone updated the record, Please refresh before doing anything.");
+			} else {
+				contractUnionScheduleDto.setMessage("");
+			}
 		} catch (Exception e) {
 			e.printStackTrace();
 		}

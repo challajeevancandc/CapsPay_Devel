@@ -81,7 +81,7 @@ Ext.define('CapsPay.view.adminview.setup.contractunionschedules.ContractUnionSch
 							width : '40%',
 							name : 'timeCardType',
 							listeners : {
-								select : 'onTimeCardTypeComboSelect'
+								change : 'onTimeCardTypeComboSelect'
 							}
 						} ]
 
@@ -211,16 +211,21 @@ Ext.define('CapsPay.view.adminview.setup.contractunionschedules.ContractUnionSch
 					items : [ {
 						xtype : 'checkbox',
 						fieldLabel : 'Exempt Ind',
+						inputValue : 1,
+						uncheckedValue : 0,
 						width : '70%',
 						maxWidth : 200,
 						labelWidth : 180,
 						name : 'isExemptInd'
 					}, {
 						xtype : 'checkbox',
+						inputValue : 1,
+						uncheckedValue : 0,
 						margin : '0 0 0 20',
 						fieldLabel : 'Weekly OT',
 						labelWidth : 70,
 						maxWidth : 100,
+						name : 'isWeeklyOT',
 						width : '30%'
 					} ]
 				},
@@ -242,7 +247,10 @@ Ext.define('CapsPay.view.adminview.setup.contractunionschedules.ContractUnionSch
 					maxWidth : 250,
 					width : '20%',
 					reference : 'cbOnCallInd',
-					name : 'isOnCallInd'
+					name : 'isOnCallInd',
+					listeners : {
+						change : 'onCallIndChange'
+					}
 				}, {
 					xtype : 'checkbox',
 					// maxWidth : 300,
@@ -317,6 +325,12 @@ Ext.define('CapsPay.view.adminview.setup.contractunionschedules.ContractUnionSch
 				},
 				items : [ {
 					xtype : 'numberfield',
+					minValue : 0, //prevents negative numbers
+				    // Remove spinner buttons, and arrow key and mouse wheel listeners
+				    hideTrigger : true,
+				    keyNavEnabled : false,
+				    mouseWheelEnabled : false,
+				    allowDecimals : false,
 					fieldLabel : 'Guarantee Days',
 					width : '40%',
 					maxWidth : 310,
@@ -417,7 +431,13 @@ Ext.define('CapsPay.view.adminview.setup.contractunionschedules.ContractUnionSch
 					maxWidth : 250
 				},
 				items : [ {
-					xtype : 'customnumberfield',
+					xtype : 'numberfield',
+					minValue : 0, //prevents negative numbers
+				    // Remove spinner buttons, and arrow key and mouse wheel listeners
+				    hideTrigger : true,
+				    keyNavEnabled : false,
+				    mouseWheelEnabled : false,
+				    allowDecimals : false,
 					fieldLabel : 'Distant Gty Days',
 					width : '40%',
 					maxWidth : 310,
@@ -504,7 +524,7 @@ Ext.define('CapsPay.view.adminview.setup.contractunionschedules.ContractUnionSch
 							maxWidth : 300,
 							width : '21%',
 							fieldLabel : 'Venue Maint Costcode Value',
-							reference : 'cbVenueMaintCostcodeValue',
+							reference : 'venueMaintCostcodeValue',
 							disabled : true,
 							name : 'venueMaintCostCodeValue'
 						} ]
@@ -524,6 +544,7 @@ Ext.define('CapsPay.view.adminview.setup.contractunionschedules.ContractUnionSch
 					width : '40%',
 					maxWidth : 310,
 					decimalPrecision : 6,
+					maxLength : 14,
 					name : 'maximumBasicHourlyRate'
 				}, {
 					xtype : 'customnumberfield',
@@ -571,9 +592,10 @@ Ext.define('CapsPay.view.adminview.setup.contractunionschedules.ContractUnionSch
 				items : [ {
 					xtype : 'customnumberfield',
 					fieldLabel : 'Hourly Overtime Rate Cap',
+					maxLength : 14,
+					decimalPrecision : 6,
 					width : '40%',
 					maxWidth : 310,
-					decimalPrecision : 0,
 					name : 'hourlyOTRateCap'
 				}, {
 					xtype : 'checkbox',
