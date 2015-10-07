@@ -56,7 +56,11 @@ public class ContractUnionScheduleDaoImpl implements ContractUnionScheduleDao {
 	@Override
 	public ContractUnionSchedule saveOrUpdateContractUnionSchedule(ContractUnionSchedule contractUnionSchedule) {
 		logger.info("ContractUnionScheduleDaoImpl -> saveOrUpdateContractUnionSchedule");
-		contractUnionSchedule = entityManager.merge(contractUnionSchedule);
+		try {
+			contractUnionSchedule = entityManager.merge(contractUnionSchedule);
+		} catch (Exception e) {
+			e.printStackTrace();
+		}
 		return contractUnionSchedule;
 	}
 	
@@ -77,6 +81,25 @@ public class ContractUnionScheduleDaoImpl implements ContractUnionScheduleDao {
 		}
 		return contractUnionScheduleComboListByUnionId;
 	}
+	
+	/**
+	 * To check contract union schedule is in use or not
+	 */
+	
+	@Override
+	public Long checkContractUnionScheduleIsInUseOrNot(final Long contractUnionScheduleId) {
+		logger.info( "ContractUnionScheduleDaoImpl -> checkContractUnionScheduleIsInUseOrNot");
+		Long cnt = 0L;
+		try {
+			cnt = sessionTemplate.selectOne("contractUnionSheduleSqlMap.checkContractUnionScheduleIsInUseOrNot", contractUnionScheduleId);
+			if(cnt != null)
+			cnt = cnt.longValue();
+			
+		} catch (Exception e) {
+			e.printStackTrace();
+		}
+		return cnt;
+	}
 
 	public void setEntityManager(EntityManager entityManager) {
 		this.entityManager = entityManager;
@@ -85,5 +108,7 @@ public class ContractUnionScheduleDaoImpl implements ContractUnionScheduleDao {
 	public void setSessionTemplate(SqlSessionTemplate sessionTemplate) {
 		this.sessionTemplate = sessionTemplate;
 	}
+
+	
 
 }

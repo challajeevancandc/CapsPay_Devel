@@ -15,22 +15,22 @@ public class ContractUnionScheduleDto implements Serializable {
 	private String description;
 	private BigDecimal minimumCallHours;
 	private BigDecimal guaranteeHours;
-	private int guaranteeDays;
+	private Integer guaranteeDays;
 	private BigDecimal distantGuaranteeHours;
-	private int distantGuaranteeDays;
-	private int isExemptInd;
-	private int isOnCallInd;
-	private int isWeeklyOT;
-	private int isPayProdFee;
-	private int isPayShortWeekStudio;
-	private int isOnCallPaySameAsNonExempt;
-	private int isPayGoldOTOnly;
-	private int isOnCallPayMealPenalty;
-	private int isOnCallPayNP;
-	private int isOnCallPayRV;
-	private int isOnCallPayLD;
+	private Integer distantGuaranteeDays;
+	private Integer isExemptInd;
+	private Integer isOnCallInd;
+	private Integer isWeeklyOT;
+	private Integer isPayProdFee;
+	private Integer isPayShortWeekStudio;
+	private Integer isOnCallPaySameAsNonExempt;
+	private Integer isPayGoldOTOnly;
+	private Integer isOnCallPayMealPenalty;
+	private Integer isOnCallPayNP;
+	private Integer isOnCallPayRV;
+	private Integer isOnCallPayLD;
 	private String timeCardType;
-	private int isWaive2Of150;
+	private Integer isWaive2Of150;
 	private BigDecimal hourlyOTRateCap;
 	private BigDecimal maximumMultiplierWhenOTCapReached;
 	private BigDecimal premiumCapForDay6;
@@ -40,34 +40,35 @@ public class ContractUnionScheduleDto implements Serializable {
 	private String sumToTotal;
 	private BigDecimal goldTimePaidGap;
 	private BigDecimal goldTimeUnPaidGap;
-	private int isUseScaleOTRate;
-	private int isHideGuaranteeHours;
-	private int isPayAtScaleRate;
-	private int isVenueHighTime;
-	private int isVenueRiggingTime;
-	private int isVenueConstTime;
-	private int isVenueLoadingTime;
-	private int isVenueMaintCostCodeTime;
-	private String VenueMaintCostCodeValue;
-	private int isSet200After8Hours150x;
-	private int isPaySecondMeal;
-	private int isPayWeeklyUnWorkedHoursAt1x;
-	private int isAutoApplyWrapGrace;
-	private int isSupressDailyGuaranteeForWeekly;
-	private int isDisplayMPMessage;
-	private int isSuppressMPWaivedMessage;
-	private int isStayOnDay7UntilBreak;
-	private int isOneIdleDayBreaksWeek;
-	private int isVenueJobTitleDaySplit;
-	private int isDisallowPayHourlyOnTimeCard;
-	private int isDisallowPayDailyOnTimeCard;
-	private int isDisallowPayWeeklyOnTimeCard;
-	private int isDisallowPayHourlyGuaranteesOnTimeCard;
-	private int isHideDriveTime;
-	private int deleted;
-	private int updateCount;
-	private Date updateDateTime;
+	private Integer isUseScaleOTRate;
+	private Integer isHideGuaranteeHours;
+	private Integer isPayAtScaleRate;
+	private Integer isVenueHighTime;
+	private Integer isVenueRiggingTime;
+	private Integer isVenueConstTime;
+	private Integer isVenueLoadingTime;
+	private Integer isVenueMaintCostCodeTime;
+	private String venueMaintCostCodeValue;
+	private Integer isSet200After8Hours150x;
+	private Integer isPaySecondMeal;
+	private Integer isPayWeeklyUnWorkedHoursAt1x;
+	private Integer isAutoApplyWrapGrace;
+	private Integer isSupressDailyGuaranteeForWeekly;
+	private Integer isDisplayMPMessage;
+	private Integer isSuppressMPWaivedMessage;
+	private Integer isStayOnDay7UntilBreak;
+	private Integer isOneIdleDayBreaksWeek;
+	private Integer isVenueJobTitleDaySplit;
+	private Integer isDisallowPayHourlyOnTimeCard;
+	private Integer isDisallowPayDailyOnTimeCard;
+	private Integer isDisallowPayWeeklyOnTimeCard;
+	private Integer isDisallowPayHourlyGuaranteesOnTimeCard;
+	private Integer isHideDriveTime;
+	private Integer deleted;
+	private Integer updateCount;
+	private Date updateDatetime;
 	private Long updateUser;
+	private String message = "";
 	
 	
 	public Long getContractUnionScheduleId() {
@@ -112,10 +113,10 @@ public class ContractUnionScheduleDto implements Serializable {
 	public void setGuaranteeHours(BigDecimal guaranteeHours) {
 		this.guaranteeHours = guaranteeHours;
 	}
-	public int getGuaranteeDays() {
+	public Integer getGuaranteeDays() {
 		return guaranteeDays;
 	}
-	public void setGuaranteeDays(int guaranteeDays) {
+	public void setGuaranteeDays(Integer guaranteeDays) {
 		this.guaranteeDays = guaranteeDays;
 	}
 	public BigDecimal getDistantGuaranteeHours() {
@@ -124,76 +125,76 @@ public class ContractUnionScheduleDto implements Serializable {
 	public void setDistantGuaranteeHours(BigDecimal distantGuaranteeHours) {
 		this.distantGuaranteeHours = distantGuaranteeHours;
 	}
-	public int getDistantGuaranteeDays() {
+	public Integer getDistantGuaranteeDays() {
 		return distantGuaranteeDays;
 	}
-	public void setDistantGuaranteeDays(int distantGuaranteeDays) {
+	public void setDistantGuaranteeDays(Integer distantGuaranteeDays) {
 		this.distantGuaranteeDays = distantGuaranteeDays;
 	}
-	public int getIsExemptInd() {
+	public Integer getIsExemptInd() {
 		return isExemptInd;
 	}
-	public void setIsExemptInd(int isExemptInd) {
+	public void setIsExemptInd(Integer isExemptInd) {
 		this.isExemptInd = isExemptInd;
 	}
-	public int getIsOnCallInd() {
+	public Integer getIsOnCallInd() {
 		return isOnCallInd;
 	}
-	public void setIsOnCallInd(int isOnCallInd) {
+	public void setIsOnCallInd(Integer isOnCallInd) {
 		this.isOnCallInd = isOnCallInd;
 	}
-	public int getIsWeeklyOT() {
+	public Integer getIsWeeklyOT() {
 		return isWeeklyOT;
 	}
-	public void setIsWeeklyOT(int isWeeklyOT) {
+	public void setIsWeeklyOT(Integer isWeeklyOT) {
 		this.isWeeklyOT = isWeeklyOT;
 	}
-	public int getIsPayProdFee() {
+	public Integer getIsPayProdFee() {
 		return isPayProdFee;
 	}
-	public void setIsPayProdFee(int isPayProdFee) {
+	public void setIsPayProdFee(Integer isPayProdFee) {
 		this.isPayProdFee = isPayProdFee;
 	}
-	public int getIsPayShortWeekStudio() {
+	public Integer getIsPayShortWeekStudio() {
 		return isPayShortWeekStudio;
 	}
-	public void setIsPayShortWeekStudio(int isPayShortWeekStudio) {
+	public void setIsPayShortWeekStudio(Integer isPayShortWeekStudio) {
 		this.isPayShortWeekStudio = isPayShortWeekStudio;
 	}
-	public int getIsOnCallPaySameAsNonExempt() {
+	public Integer getIsOnCallPaySameAsNonExempt() {
 		return isOnCallPaySameAsNonExempt;
 	}
-	public void setIsOnCallPaySameAsNonExempt(int isOnCallPaySameAsNonExempt) {
+	public void setIsOnCallPaySameAsNonExempt(Integer isOnCallPaySameAsNonExempt) {
 		this.isOnCallPaySameAsNonExempt = isOnCallPaySameAsNonExempt;
 	}
-	public int getIsPayGoldOTOnly() {
+	public Integer getIsPayGoldOTOnly() {
 		return isPayGoldOTOnly;
 	}
-	public void setIsPayGoldOTOnly(int isPayGoldOTOnly) {
+	public void setIsPayGoldOTOnly(Integer isPayGoldOTOnly) {
 		this.isPayGoldOTOnly = isPayGoldOTOnly;
 	}
-	public int getIsOnCallPayMealPenalty() {
+	public Integer getIsOnCallPayMealPenalty() {
 		return isOnCallPayMealPenalty;
 	}
-	public void setIsOnCallPayMealPenalty(int isOnCallPayMealPenalty) {
+	public void setIsOnCallPayMealPenalty(Integer isOnCallPayMealPenalty) {
 		this.isOnCallPayMealPenalty = isOnCallPayMealPenalty;
 	}
-	public int getIsOnCallPayNP() {
+	public Integer getIsOnCallPayNP() {
 		return isOnCallPayNP;
 	}
-	public void setIsOnCallPayNP(int isOnCallPayNP) {
+	public void setIsOnCallPayNP(Integer isOnCallPayNP) {
 		this.isOnCallPayNP = isOnCallPayNP;
 	}
-	public int getIsOnCallPayRV() {
+	public Integer getIsOnCallPayRV() {
 		return isOnCallPayRV;
 	}
-	public void setIsOnCallPayRV(int isOnCallPayRV) {
+	public void setIsOnCallPayRV(Integer isOnCallPayRV) {
 		this.isOnCallPayRV = isOnCallPayRV;
 	}
-	public int getIsOnCallPayLD() {
+	public Integer getIsOnCallPayLD() {
 		return isOnCallPayLD;
 	}
-	public void setIsOnCallPayLD(int isOnCallPayLD) {
+	public void setIsOnCallPayLD(Integer isOnCallPayLD) {
 		this.isOnCallPayLD = isOnCallPayLD;
 	}
 	public String getTimeCardType() {
@@ -202,10 +203,10 @@ public class ContractUnionScheduleDto implements Serializable {
 	public void setTimeCardType(String timeCardType) {
 		this.timeCardType = timeCardType;
 	}
-	public int getIsWaive2Of150() {
+	public Integer getIsWaive2Of150() {
 		return isWaive2Of150;
 	}
-	public void setIsWaive2Of150(int isWaive2Of150) {
+	public void setIsWaive2Of150(Integer isWaive2Of150) {
 		this.isWaive2Of150 = isWaive2Of150;
 	}
 	public BigDecimal getHourlyOTRateCap() {
@@ -264,169 +265,170 @@ public class ContractUnionScheduleDto implements Serializable {
 		this.goldTimeUnPaidGap = goldTimeUnPaidGap;
 	}
 	
-	public int getIsUseScaleOTRate() {
+	public Integer getIsUseScaleOTRate() {
 		return isUseScaleOTRate;
 	}
-	public void setIsUseScaleOTRate(int isUseScaleOTRate) {
+	public void setIsUseScaleOTRate(Integer isUseScaleOTRate) {
 		this.isUseScaleOTRate = isUseScaleOTRate;
 	}
-	public int getIsHideGuaranteeHours() {
+	public Integer getIsHideGuaranteeHours() {
 		return isHideGuaranteeHours;
 	}
-	public void setIsHideGuaranteeHours(int isHideGuaranteeHours) {
+	public void setIsHideGuaranteeHours(Integer isHideGuaranteeHours) {
 		this.isHideGuaranteeHours = isHideGuaranteeHours;
 	}
-	public int getIsPayAtScaleRate() {
+	public Integer getIsPayAtScaleRate() {
 		return isPayAtScaleRate;
 	}
-	public void setIsPayAtScaleRate(int isPayAtScaleRate) {
+	public void setIsPayAtScaleRate(Integer isPayAtScaleRate) {
 		this.isPayAtScaleRate = isPayAtScaleRate;
 	}
-	public int getIsVenueHighTime() {
+	public Integer getIsVenueHighTime() {
 		return isVenueHighTime;
 	}
-	public void setIsVenueHighTime(int isVenueHighTime) {
+	public void setIsVenueHighTime(Integer isVenueHighTime) {
 		this.isVenueHighTime = isVenueHighTime;
 	}
-	public int getIsVenueRiggingTime() {
+	public Integer getIsVenueRiggingTime() {
 		return isVenueRiggingTime;
 	}
-	public void setIsVenueRiggingTime(int isVenueRiggingTime) {
+	public void setIsVenueRiggingTime(Integer isVenueRiggingTime) {
 		this.isVenueRiggingTime = isVenueRiggingTime;
 	}
-	public int getIsVenueConstTime() {
+	public Integer getIsVenueConstTime() {
 		return isVenueConstTime;
 	}
-	public void setIsVenueConstTime(int isVenueConstTime) {
+	public void setIsVenueConstTime(Integer isVenueConstTime) {
 		this.isVenueConstTime = isVenueConstTime;
 	}
-	public int getIsVenueLoadingTime() {
+	public Integer getIsVenueLoadingTime() {
 		return isVenueLoadingTime;
 	}
-	public void setIsVenueLoadingTime(int isVenueLoadingTime) {
+	public void setIsVenueLoadingTime(Integer isVenueLoadingTime) {
 		this.isVenueLoadingTime = isVenueLoadingTime;
 	}
-	public int getIsVenueMaintCostCodeTime() {
+	public Integer getIsVenueMaintCostCodeTime() {
 		return isVenueMaintCostCodeTime;
 	}
-	public void setIsVenueMaintCostCodeTime(int isVenueMaintCostCodeTime) {
+	public void setIsVenueMaintCostCodeTime(Integer isVenueMaintCostCodeTime) {
 		this.isVenueMaintCostCodeTime = isVenueMaintCostCodeTime;
 	}
+	
 	public String getVenueMaintCostCodeValue() {
-		return VenueMaintCostCodeValue;
+		return venueMaintCostCodeValue;
 	}
 	public void setVenueMaintCostCodeValue(String venueMaintCostCodeValue) {
-		VenueMaintCostCodeValue = venueMaintCostCodeValue;
+		this.venueMaintCostCodeValue = venueMaintCostCodeValue;
 	}
-	public int getIsSet200After8Hours150x() {
+	public Integer getIsSet200After8Hours150x() {
 		return isSet200After8Hours150x;
 	}
-	public void setIsSet200After8Hours150x(int isSet200After8Hours150x) {
+	public void setIsSet200After8Hours150x(Integer isSet200After8Hours150x) {
 		this.isSet200After8Hours150x = isSet200After8Hours150x;
 	}
-	public int getIsPaySecondMeal() {
+	public Integer getIsPaySecondMeal() {
 		return isPaySecondMeal;
 	}
-	public void setIsPaySecondMeal(int isPaySecondMeal) {
+	public void setIsPaySecondMeal(Integer isPaySecondMeal) {
 		this.isPaySecondMeal = isPaySecondMeal;
 	}
-	public int getIsPayWeeklyUnWorkedHoursAt1x() {
+	public Integer getIsPayWeeklyUnWorkedHoursAt1x() {
 		return isPayWeeklyUnWorkedHoursAt1x;
 	}
-	public void setIsPayWeeklyUnWorkedHoursAt1x(int isPayWeeklyUnWorkedHoursAt1x) {
+	public void setIsPayWeeklyUnWorkedHoursAt1x(Integer isPayWeeklyUnWorkedHoursAt1x) {
 		this.isPayWeeklyUnWorkedHoursAt1x = isPayWeeklyUnWorkedHoursAt1x;
 	}
-	public int getIsAutoApplyWrapGrace() {
+	public Integer getIsAutoApplyWrapGrace() {
 		return isAutoApplyWrapGrace;
 	}
-	public void setIsAutoApplyWrapGrace(int isAutoApplyWrapGrace) {
+	public void setIsAutoApplyWrapGrace(Integer isAutoApplyWrapGrace) {
 		this.isAutoApplyWrapGrace = isAutoApplyWrapGrace;
 	}
-	public int getIsSupressDailyGuaranteeForWeekly() {
+	public Integer getIsSupressDailyGuaranteeForWeekly() {
 		return isSupressDailyGuaranteeForWeekly;
 	}
 	public void setIsSupressDailyGuaranteeForWeekly(
-			int isSupressDailyGuaranteeForWeekly) {
+			Integer isSupressDailyGuaranteeForWeekly) {
 		this.isSupressDailyGuaranteeForWeekly = isSupressDailyGuaranteeForWeekly;
 	}
-	public int getIsDisplayMPMessage() {
+	public Integer getIsDisplayMPMessage() {
 		return isDisplayMPMessage;
 	}
-	public void setIsDisplayMPMessage(int isDisplayMPMessage) {
+	public void setIsDisplayMPMessage(Integer isDisplayMPMessage) {
 		this.isDisplayMPMessage = isDisplayMPMessage;
 	}
-	public int getIsSuppressMPWaivedMessage() {
+	public Integer getIsSuppressMPWaivedMessage() {
 		return isSuppressMPWaivedMessage;
 	}
-	public void setIsSuppressMPWaivedMessage(int isSuppressMPWaivedMessage) {
+	public void setIsSuppressMPWaivedMessage(Integer isSuppressMPWaivedMessage) {
 		this.isSuppressMPWaivedMessage = isSuppressMPWaivedMessage;
 	}
-	public int getIsStayOnDay7UntilBreak() {
+	public Integer getIsStayOnDay7UntilBreak() {
 		return isStayOnDay7UntilBreak;
 	}
-	public void setIsStayOnDay7UntilBreak(int isStayOnDay7UntilBreak) {
+	public void setIsStayOnDay7UntilBreak(Integer isStayOnDay7UntilBreak) {
 		this.isStayOnDay7UntilBreak = isStayOnDay7UntilBreak;
 	}
-	public int getIsOneIdleDayBreaksWeek() {
+	public Integer getIsOneIdleDayBreaksWeek() {
 		return isOneIdleDayBreaksWeek;
 	}
-	public void setIsOneIdleDayBreaksWeek(int isOneIdleDayBreaksWeek) {
+	public void setIsOneIdleDayBreaksWeek(Integer isOneIdleDayBreaksWeek) {
 		this.isOneIdleDayBreaksWeek = isOneIdleDayBreaksWeek;
 	}
-	public int getIsVenueJobTitleDaySplit() {
+	public Integer getIsVenueJobTitleDaySplit() {
 		return isVenueJobTitleDaySplit;
 	}
-	public void setIsVenueJobTitleDaySplit(int isVenueJobTitleDaySplit) {
+	public void setIsVenueJobTitleDaySplit(Integer isVenueJobTitleDaySplit) {
 		this.isVenueJobTitleDaySplit = isVenueJobTitleDaySplit;
 	}
-	public int getIsDisallowPayHourlyOnTimeCard() {
+	public Integer getIsDisallowPayHourlyOnTimeCard() {
 		return isDisallowPayHourlyOnTimeCard;
 	}
-	public void setIsDisallowPayHourlyOnTimeCard(int isDisallowPayHourlyOnTimeCard) {
+	public void setIsDisallowPayHourlyOnTimeCard(Integer isDisallowPayHourlyOnTimeCard) {
 		this.isDisallowPayHourlyOnTimeCard = isDisallowPayHourlyOnTimeCard;
 	}
-	public int getIsDisallowPayDailyOnTimeCard() {
+	public Integer getIsDisallowPayDailyOnTimeCard() {
 		return isDisallowPayDailyOnTimeCard;
 	}
-	public void setIsDisallowPayDailyOnTimeCard(int isDisallowPayDailyOnTimeCard) {
+	public void setIsDisallowPayDailyOnTimeCard(Integer isDisallowPayDailyOnTimeCard) {
 		this.isDisallowPayDailyOnTimeCard = isDisallowPayDailyOnTimeCard;
 	}
-	public int getIsDisallowPayWeeklyOnTimeCard() {
+	public Integer getIsDisallowPayWeeklyOnTimeCard() {
 		return isDisallowPayWeeklyOnTimeCard;
 	}
-	public void setIsDisallowPayWeeklyOnTimeCard(int isDisallowPayWeeklyOnTimeCard) {
+	public void setIsDisallowPayWeeklyOnTimeCard(Integer isDisallowPayWeeklyOnTimeCard) {
 		this.isDisallowPayWeeklyOnTimeCard = isDisallowPayWeeklyOnTimeCard;
 	}
-	public int getIsDisallowPayHourlyGuaranteesOnTimeCard() {
+	public Integer getIsDisallowPayHourlyGuaranteesOnTimeCard() {
 		return isDisallowPayHourlyGuaranteesOnTimeCard;
 	}
 	public void setIsDisallowPayHourlyGuaranteesOnTimeCard(
-			int isDisallowPayHourlyGuaranteesOnTimeCard) {
+			Integer isDisallowPayHourlyGuaranteesOnTimeCard) {
 		this.isDisallowPayHourlyGuaranteesOnTimeCard = isDisallowPayHourlyGuaranteesOnTimeCard;
 	}
-	public int getIsHideDriveTime() {
+	public Integer getIsHideDriveTime() {
 		return isHideDriveTime;
 	}
-	public void setIsHideDriveTime(int isHideDriveTime) {
+	public void setIsHideDriveTime(Integer isHideDriveTime) {
 		this.isHideDriveTime = isHideDriveTime;
 	}
-	public int getDeleted() {
+	public Integer getDeleted() {
 		return deleted;
 	}
-	public void setDeleted(int deleted) {
+	public void setDeleted(Integer deleted) {
 		this.deleted = deleted;
 	}
-	public int getUpdateCount() {
+	public Integer getUpdateCount() {
 		return updateCount;
 	}
-	public void setUpdateCount(int updateCount) {
+	public void setUpdateCount(Integer updateCount) {
 		this.updateCount = updateCount;
 	}
-	public Date getUpdateDateTime() {
-		return updateDateTime;
+	public Date getUpdateDatetime() {
+		return updateDatetime;
 	}
-	public void setUpdateDateTime(Date updateDateTime) {
-		this.updateDateTime = updateDateTime;
+	public void setUpdateDatetime(Date updateDatetime) {
+		this.updateDatetime = updateDatetime;
 	}
 	public Long getUpdateUser() {
 		return updateUser;
@@ -434,4 +436,11 @@ public class ContractUnionScheduleDto implements Serializable {
 	public void setUpdateUser(Long updateUser) {
 		this.updateUser = updateUser;
 	}
+	public String getMessage() {
+		return message;
+	}
+	public void setMessage(String message) {
+		this.message = message;
+	}
+	
 	}
