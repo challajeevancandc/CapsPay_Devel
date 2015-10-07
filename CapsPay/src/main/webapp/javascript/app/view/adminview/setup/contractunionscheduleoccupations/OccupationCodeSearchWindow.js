@@ -4,7 +4,7 @@
  * @author kamal
  */
 
-Ext.define('CapsPay.view.adminview.setup.contractunionscheduleoccupations.CostCodeSearchWindow',
+Ext.define('CapsPay.view.adminview.setup.contractunionscheduleoccupations.OccupationCodeSearchWindow',
 {
 	extend : 'Ext.window.Window',
 	layout : 'border',
@@ -12,7 +12,7 @@ Ext.define('CapsPay.view.adminview.setup.contractunionscheduleoccupations.CostCo
 	autoShow : true,
 	width : 500,
 	height : 500,
-	title : 'Cost Code Search',
+	title : 'Occupation Code Search',
 	layout : {
 		type : 'vbox',
 		align : 'stretch',

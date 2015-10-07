@@ -23,9 +23,9 @@ Ext.define('CapsPay.view.adminview.setup.contractunionscheduleoccupations.Contra
 	items : [
 	/* hidden field is used to save/update/delete the form */
 	{
-		fieldLabel : 'IdScheduleOccupation',
+		fieldLabel : 'ScheduleOccupationId',
 		hidden : true,
-		name : 'id'
+		name : 'contractUnionScheduleOccupationId'
 	}, {
 		fieldLabel : 'UpdateCount',
 		hidden : true,
@@ -54,13 +54,13 @@ Ext.define('CapsPay.view.adminview.setup.contractunionscheduleoccupations.Contra
 				xtype : 'customtextfield',
 				flex : 1,
 				fieldLabel : 'Occ Code',
-				name : 'vendorNumber'
+				name : 'occupationCode'
 			}, {
 				xtype : 'button',
 				width : 20,
 				iconCls : 'magnifier-icon',
 				listeners : {
-					click : 'openCostCodeSearchWin'
+					click : 'openOccupationCodeSearchWin'
 				}
 			} ]
 			
@@ -108,7 +108,7 @@ Ext.define('CapsPay.view.adminview.setup.contractunionscheduleoccupations.Contra
 				keyNavEnabled : false,
 				mouseWheelEnabled : false,
 				maxWidth : 220,
-				name : 'gtyDays'
+				name : 'guaranteeDays'
 			}, {
 				xtype : 'numberfield',
 				fieldLabel : 'Distant Guarantee Days',
@@ -119,7 +119,7 @@ Ext.define('CapsPay.view.adminview.setup.contractunionscheduleoccupations.Contra
 				keyNavEnabled : false,
 				mouseWheelEnabled : false,
 				maxWidth : 220,
-				name : 'distGtyDays'
+				name : 'distantGuaranteeDays'
 			}, {
 				xtype : 'combo',
 				selectOnFocus : true,
@@ -133,7 +133,7 @@ Ext.define('CapsPay.view.adminview.setup.contractunionscheduleoccupations.Contra
 				bind : {
 					store : '{setupWCompTypeList}'
 				},
-				name : 'wcompCode'
+				name : 'workersCompensationTypeCode'
 			}, {
 				xtype : 'customtextfield',
 				fieldLabel : 'Am Performance Type',
@@ -160,7 +160,7 @@ Ext.define('CapsPay.view.adminview.setup.contractunionscheduleoccupations.Contra
 				decimalPrecision : 2,
 				minValue : 0,
 				maxLength : 9,
-				name : 'gtyHours',
+				name : 'guaranteeHours',
 				maxWidth : 250
 			}, {
 				xtype : 'customnumberfield',
@@ -168,7 +168,7 @@ Ext.define('CapsPay.view.adminview.setup.contractunionscheduleoccupations.Contra
 				decimalPrecision : 2,
 				minValue : 0,
 				maxLength : 9,
-				name : 'distGtyHours',
+				name : 'distantGuaranteeHours',
 				maxWidth : 250
 			}, {
 				xtype : 'checkbox',

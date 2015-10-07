@@ -106,6 +106,7 @@ Ext.define('CapsPay.view.adminview.setup.contractunionscheduleoccupations.Contra
 							xtype : 'checkbox',
 							fieldLabel : 'Is Active',
 							cls : 'tbLblCls',
+							reference : 'isActiveCheckBox',
 							labelSeparator : '',
 							maxWidth : 80,
 							labelWidth : 60,
