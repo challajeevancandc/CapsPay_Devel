@@ -125,13 +125,13 @@ Ext.define('CapsPay.view.adminview.setup.contractunionscheduleoccupations.Contra
 				selectOnFocus : true,
 				fieldLabel : 'W/Comp Type',
 				maxWidth : 300,
-				valueField : 'id',
-				displayField : 'value',
+				valueField : 'workersCompensationType',
+				displayField : 'workersCompensationType',
 				queryMode : 'local',
 				forceSelection : true,
 				allowBlank : false,
 				bind : {
-					store : '{setupWCompTypeList}'
+					store : '{wcTypeComboList}'
 				},
 				name : 'workersCompensationTypeCode'
 			}, {
