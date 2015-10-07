@@ -8,11 +8,24 @@ Ext.define('CapsPay.view.adminview.setup.clientbillingpool.ClientBillingPoolCont
 {
 	extend : 'Ext.app.ViewController',
 	alias : 'controller.setup-clientbillingpool-viewctrl',
+	
+	
 	/*
 	 * this mixin provides the save/delete/update/clear/refresh
 	 * functionality on respective button click
 	 */
 	mixins : [ 'CapsPay.util.CommonToolbarFunction' ],
+	
+	initViewModel:function(viewModel){
+		debugger;
+		var store = viewModel.getStore('setupClientBillingPoolList');
+		var eorCmb = Ext.ComponentQuery.query('#headerEorComboItemId')[0];
+		if(eorCmb){
+			store.getProxy().setExtraParams({'eorId' : eorCmb.getValue()});
+			store.load();
+		}
+		
+	},
 	subscribedClients : [],
 	unsubscribedClients : [],
 	
@@ -56,16 +69,23 @@ Ext.define('CapsPay.view.adminview.setup.clientbillingpool.ClientBillingPoolCont
 	},
 	
 	onSaveBtnClick : function(){
-		this.currentForm = this.lookupReference('clientBillingPoolForm');
+		debugger;
+		this.currentForm = this.lookupReference(this.getView().formReference);
+		var eorCmb = Ext.ComponentQuery.query('#headerEorComboItemId')[0];
+		var formFieldValues = this.currentForm.getValues();
+		formFieldValues.eorId = eorCmb.getValue();
+	/*	this.currentForm = this.lookupReference('clientBillingPoolForm');
 		this.currentGrid = this.lookupReference('clientBillingPoolGrid');
 		var formFieldValues = this.currentForm.getValues();
 		var subscribedClientListGrid = this.lookupReference('subscribedClientListGrid');
 		var unsubscribedClientListGrid = this.lookupReference('unsubscribedClientListGrid');
 		formFieldValues.subscribedClients = subscribedClientListGrid.getStore().getModifiedRecords();
-		formFieldValues.unsubscribedClients = unsubscribedClientListGrid.getStore().getModifiedRecords();
+		formFieldValues.unsubscribedClients = unsubscribedClientListGrid.getStore().getModifiedRecords();*/
 		// update the record
-		if (formFieldValues.wcGroupId != null && formFieldValues.wcGroupId != '') { 
-			this.saveFormDetails(this.currentGrid, this.currentForm, formFieldValues, true);
+		if (formFieldValues.clientBillingPoolId != null && formFieldValues.clientBillingPoolId != '') {
+			this.saveFormDetails(this.lookupReference(this.getView().gridReference),
+					this.currentForm, formFieldValues, true);
+			/*this.saveFormDetails(this.currentGrid, this.currentForm, formFieldValues, true);*/
 		} else { // new record saving
 			this.saveFormDetails(this.currentGrid, this.currentForm, formFieldValues, false);
 		}

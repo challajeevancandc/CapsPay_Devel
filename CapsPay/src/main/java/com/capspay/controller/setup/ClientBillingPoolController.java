@@ -1,27 +1,32 @@
 package com.capspay.controller.setup;
 
+import java.util.ArrayList;
 import java.util.List;
-
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.bind.annotation.RestController;
-
-
+import com.capspay.dto.setup.ClientBillingPoolDto;
+import com.capspay.service.setup.ClientBillingPoolService;
 
 /**
  * Client Billing Pool Controller
+ * 
  * @author svangara
- *
+ * 
  */
 
 @RestController
 public class ClientBillingPoolController {
 	private static final Logger logger = LoggerFactory.getLogger(ClientBillingPoolController.class);
-	
+
+	@Autowired
+	private ClientBillingPoolService clientBillingPoolService;
+
 	/**
 	 * get all Client Billing Pool list of Setup section(admin)
 	 * 
@@ -30,28 +35,31 @@ public class ClientBillingPoolController {
 
 	@RequestMapping(value = "/clientBillingPoolController/getClientBillingPoolList", method = RequestMethod.GET)
 	public @ResponseBody
-	List<Object> getClientBillingPoolList() {
+	List<ClientBillingPoolDto> getClientBillingPoolList(Long eorId) {
+		List<ClientBillingPoolDto> clientBillingPoolList = new ArrayList<ClientBillingPoolDto>();
 		try {
 			logger.info("ClientBillingPoolController -> getClientBillingPoolList");
+			clientBillingPoolList = clientBillingPoolService.getClientBillingPoolList(eorId);
 
 		} catch (Exception e) {
 			e.printStackTrace();
 		}
-		return null;
+		return clientBillingPoolList;
 	}
-	
+
 	/**
 	 * For adding/Updating/Deleting Client Billing Pool
 	 * 
 	 */
 	@RequestMapping(value = "/clientBillingPoolController/saveOrUpdateClientBillingPool", method = RequestMethod.POST, headers = "Accept=application/json")
-	public @ResponseBody
-	Object saveOrUpdateClientBillingPool(@RequestBody Object object) {
+	public @ResponseBody ClientBillingPoolDto saveOrUpdateClientBillingPool(@RequestBody ClientBillingPoolDto clientBillingPoolDto) {
 		try {
 			logger.info("ClientBillingPoolController -> saveOrUpdateClientBillingPool");
+			clientBillingPoolDto = this.clientBillingPoolService.saveOrUpdateClientBillingPool(clientBillingPoolDto);
 		} catch (Exception e) {
+			;
 			e.printStackTrace();
 		}
-		return null;
+		return clientBillingPoolDto;
 	}
 }
