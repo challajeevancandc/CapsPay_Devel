@@ -82,6 +82,19 @@ public class WorkStatusController {
 				.getWorkStatusComboListByDistinctStatus(filterParam);
 		return workStatusComboDtoList;
 	}
+	
+	@RequestMapping(value = "/workStatusController/getWorkStatusComboListForDayType", method = RequestMethod.GET)
+	public @ResponseBody
+	List<WorkStatusComboDto> getWorkStatusComboListForDayType() {
+		logger.info("WorkStatusController -> getWorkStatusComboListForDayType");
+		List<WorkStatusComboDto> workStatusComboDtoList = new ArrayList<WorkStatusComboDto>();
+		try {
+			workStatusComboDtoList = workStatusService.getWorkStatusComboListForDayType();
+		} catch (Exception e) {
+			e.printStackTrace();
+		}
+		return workStatusComboDtoList;
+	}
 
 	public void setWorkStatusService(WorkStatusService workStatusService) {
 		this.workStatusService = workStatusService;

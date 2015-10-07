@@ -135,12 +135,12 @@ Ext.define('CapsPay.view.adminview.setup.mincallsetup.MinCallSetUpModel', {
 				}
 			}
 		},
-		dayTypeList : {
-			model : 'CapsPay.model.setup.MinCallSetUp',
-			autoLoad : false,
+		dayTypeComboList : {
+			model : 'CapsPay.model.system.WorkStatus',
+			autoLoad : true,
 			proxy : {
 				type : 'ajax',
-				url : 'minCallSetUpController/getDayTypeList',
+				url : 'workStatusController/getWorkStatusComboListForDayType',
 				reader : {
 					type : 'json',
 					rootProperty : ''

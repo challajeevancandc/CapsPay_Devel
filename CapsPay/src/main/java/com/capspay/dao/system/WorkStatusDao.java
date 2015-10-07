@@ -2,6 +2,7 @@ package com.capspay.dao.system;
 
 import java.util.List;
 
+import com.capspay.dto.combo.WorkStatusComboDto;
 import com.capspay.model.system.WorkStatus;
 
 /**
@@ -17,4 +18,6 @@ public interface WorkStatusDao {
 	WorkStatus saveOrUpateWorkStatus(WorkStatus workStatus);
 	
 	List<WorkStatus> getWorkStatusComboListByDistinctStatus(String filterParam);
+	
+	List<WorkStatusComboDto> getWorkStatusComboListForDayType();
 }

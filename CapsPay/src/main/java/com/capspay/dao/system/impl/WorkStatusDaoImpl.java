@@ -7,11 +7,14 @@ import javax.persistence.EntityManager;
 import javax.persistence.PersistenceContext;
 import javax.persistence.Query;
 
+import org.mybatis.spring.SqlSessionTemplate;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Repository;
 
 import com.capspay.dao.system.WorkStatusDao;
+import com.capspay.dto.combo.WorkStatusComboDto;
 import com.capspay.model.system.WorkStatus;
 
 /**
@@ -28,6 +31,9 @@ public class WorkStatusDaoImpl implements WorkStatusDao {
 
 	@PersistenceContext
 	private EntityManager entityManager;
+	
+	@Autowired
+	private SqlSessionTemplate sessionTemplate;
 
 	/**
 	 * get all WorkStatus values from database and assign it to list of
@@ -91,8 +97,31 @@ public class WorkStatusDaoImpl implements WorkStatusDao {
 		}
 		return workStatusComboList;
 	}
+	
+	/**
+	 * to get the all Work ZOne combo list for Day Type
+	 * 
+	 * @author svangara
+	 */
+
+	@Override
+	public List<WorkStatusComboDto> getWorkStatusComboListForDayType() {
+		logger.info("WorkStatusDaoImpl -> getWorkStatusComboListForDayType");
+		List<WorkStatusComboDto> workStatusComboDtoList = new ArrayList<WorkStatusComboDto>();
+		try {
+			workStatusComboDtoList = sessionTemplate.selectList("workStatusComboSqlMap.getWorkStatusComboListForDayType");
+		} catch (Exception e) {
+			e.printStackTrace();
+		}
+		return workStatusComboDtoList;
+	}
 
 	public void setEntityManager(EntityManager entityManager) {
 		this.entityManager = entityManager;
 	}
+
+	public void setSessionTemplate(SqlSessionTemplate sessionTemplate) {
+		this.sessionTemplate = sessionTemplate;
+	}
+	
 }

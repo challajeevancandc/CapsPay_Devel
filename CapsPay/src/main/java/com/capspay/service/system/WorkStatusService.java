@@ -12,4 +12,6 @@ public interface WorkStatusService {
 	WorkStatusDto saveOrUpateWorkStatus(WorkStatusDto workStatusDto);
 	
 	List<WorkStatusComboDto> getWorkStatusComboListByDistinctStatus(String filterParam);
+	
+	List<WorkStatusComboDto> getWorkStatusComboListForDayType();
 }
