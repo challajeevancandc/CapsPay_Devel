@@ -47,12 +47,12 @@ Ext.define('CapsPay.view.adminview.setup.contractunionscheduleoccupations.Contra
 				}
 			}
 		},
-		setupWCompTypeList : {
-			model : 'CapsPay.model.setup.ContractUnionScheduleOccupation',
-			autoLoad : false,
+		wcTypeComboList : {
+			model : 'CapsPay.model.system.WcType',
+			autoLoad : true,
 			proxy : {
 				type : 'ajax',
-				url : 'contractUnionScheduleOccupationController/getWCompTypeList',
+				url : 'wcTypeController/getWcTypeComboListByContractType',
 				reader : {
 					type : 'json',
 					rootProperty : ''

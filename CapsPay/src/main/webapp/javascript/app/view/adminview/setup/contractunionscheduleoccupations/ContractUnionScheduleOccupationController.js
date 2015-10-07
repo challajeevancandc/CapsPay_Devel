@@ -25,6 +25,18 @@ Ext.define('CapsPay.view.adminview.setup.contractunionscheduleoccupations.Contra
 				'contractId' : contractNameCmb.getValue()
 			});
 			unionLocalStore.load();
+			this.populateWcType(cmb.getSelectedRecord().get('contractType'));
+		}
+	},
+	populateWcType : function(contractType) {
+//		var contractType = this.lookupReference('dspContractType');
+		var wcTypeStore = this.getStore('wcTypeComboList');
+		if (contractType) {
+			// To populate WORK zone List based on UnionLocalId and contractType
+			wcTypeStore.getProxy().setExtraParams({
+				'contractType' : contractType
+			});
+			wcTypeStore.load();
 		}
 	},
 	onContractUnionLocalSelect : function(cmb, rec, eOpts) {
