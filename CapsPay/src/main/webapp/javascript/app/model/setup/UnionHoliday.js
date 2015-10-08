@@ -13,6 +13,10 @@ Ext.define('CapsPay.model.setup.UnionHoliday', {
 				type : 'int'
 			},
 			{
+				name : 'holidayDefinitionId',
+				type : 'int'
+			},
+			{
 				name : 'holidayCode',
 				type : 'string'
 			},
@@ -29,11 +33,7 @@ Ext.define('CapsPay.model.setup.UnionHoliday', {
 				type : 'int'
 			},
 			{
-				name : 'holidayDefinitionId',
-				type : 'int'
-			},
-			{
-				name : 'updateUser',
+				name : 'deleted',
 				type : 'int'
 			},
 			{
@@ -41,16 +41,14 @@ Ext.define('CapsPay.model.setup.UnionHoliday', {
 				type : 'int'
 			},
 			{
-				name : 'deleted',
+				name : 'updateUser',
 				type : 'int'
 			},
 			{
 				name : 'updateDatetime',
 				type : 'date',
 				convert : function(v, record) {
-					return Ext.util.Format.date(new Date(
-							record.data.updateDatetime), Helper
-							.getDefaultDateTimeFormat());
+					return Ext.util.Format.date(new Date(record.data.updateDatetime), Helper.getDefaultDateTimeFormat());
 				}
 			} ]
 
