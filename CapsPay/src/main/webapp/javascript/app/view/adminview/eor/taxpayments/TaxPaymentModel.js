@@ -74,6 +74,24 @@ Ext.define('CapsPay.view.adminview.eor.taxpayments.TaxPaymentModel', {
 				name : 'EFT'
 			} ]
 		},
+		// for Prod List
+		taxYearList : {
+			fields : [ 'taxYear', 'year' ],
+			data : [ 
+					{"taxYear": "2013", "year" : "" }, 
+					{"taxYear": "2014", "year" : "" }, 
+					{"taxYear": "2015", "year" : "" }, 
+					{"taxYear": "2016", "year" : "" }, 
+					{"taxYear": "2017", "year" : "" }, 
+					{"taxYear": "2018", "year" : "" }, 
+					{"taxYear": "2019", "year" : "" }, 
+					{"taxYear": "2020", "year" : "" }, 
+					{"taxYear": "2021", "year" : "" }, 
+					{"taxYear": "2022", "year" : "" }, 
+					{"taxYear": "2023", "year" : "" }
+			// ...
+			]
+		},
 		taxYearList : {
 			fields : [ {
 				name : 'value'

@@ -20,6 +20,9 @@ public class TaxPaymentServiceImpl implements TaxPaymentService {
 	@Override
 	public List<TaxPaymentDto> getTaxPaymentList(Long eorId, String state,
 			Integer taxYear, Integer taxQuarter) {
+		if (state == "FED") {
+			state = "";
+		}
 		return taxPaymentDao.getTaxPaymentList(eorId, state, taxYear, taxQuarter);
 	}
 
