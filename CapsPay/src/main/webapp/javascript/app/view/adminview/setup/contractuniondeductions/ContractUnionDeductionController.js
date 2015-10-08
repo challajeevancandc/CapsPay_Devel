@@ -14,16 +14,32 @@ Ext.define('CapsPay.view.adminview.setup.contractuniondeductions.ContractUnionDe
 	requires:['CapsPay.view.adminview.setup.contractuniondeductions.VendorSearchWindow'],
 	alias : 'controller.setup-contractuniondeduction-viewctrl',
 	onContractSelect : function(cmb, rec, eOpts) {
-		var store = this.getStore('setupContractUnionLocals');
-		//reload records based upon id selection
-		Helper.getStoreRecordsBasedUponId(store, cmb);
-		var selectedContractId = this.lookupReference('contractNameCombo').getValue();
-		//this.lookupReference('relatedContractId').setValue(selectedContractId);
-		//Searching the save button
-		var saveBtn = Ext.ComponentQuery.query('button[text="Save"]', cmb.up('tabpanel').getActiveTab())[0];
+		var contractNameCmb = this.lookupReference('gridContractNameCmb');
+		var unionLocalStore = this.getStore('contractUnionComboListByContractId');
+		unionLocalStore.removeAll();
+		if (contractNameCmb.getValue()) {
+			// To populate Union Local Combo based on contractID
+			unionLocalStore.getProxy().setExtraParams({
+				'contractId' : contractNameCmb.getValue()
+			});
+			unionLocalStore.load();
+		}
+	},
+	onContractUnionLocalSelect : function(cmb, rec, eOpts) {
+		var contractUnionCmb = this.lookupReference('gridContractUnoinLocalCmb');
+		var contractUnionDeductionStore = this.getStore('contractUnionDeductionList');
+		if (contractUnionCmb.getValue()) {
+			// To populate Contract Union Deduction List based on UnionLocalId
+			contractUnionDeductionStore.getProxy().setExtraParams({
+				'contractUnionId' : contractUnionCmb.getValue()
+			});
+			contractUnionDeductionStore.load();
+		}
+		// Searching the save button
+		var saveBtn = Ext.ComponentQuery.query('button[text="Save"]', this.getView())[0];
 		if (saveBtn) {
 			//enabling save button
-			saveBtn.setDisabled(false);
+			saveBtn.setDisabled(true);
 		}
 	},
 	openVendorSearchWin:function(btn){
@@ -43,6 +59,7 @@ Ext.define('CapsPay.view.adminview.setup.contractuniondeductions.ContractUnionDe
 		this.currentForm = this.lookupReference('contractUnionDeductionForm');
 		this.currentGrid = this.lookupReference('contractUnionDeductionGrid');
 		var formFieldValues = this.currentForm.getValues();
+		formFieldValues.contractUnionId = this.lookupReference('gridContractUnoinLocalCmb').getValue();
 		if(this.currentForm.isValid() && this.isContractUnionDeductionValid(this.lookupReference('cbIsActive'), this.lookupReference('cmbInActiveReason'),this.lookupReference('cbZeroNetCheck'),
 				this.lookupReference('nfNetCheckMinimum'),this.lookupReference('txtBankRoute'),this.lookupReference('txtBankAccount'))){
 			if (formFieldValues.contractUnionDeductionId != null && formFieldValues.contractUnionDeductionId != '') { // update the record

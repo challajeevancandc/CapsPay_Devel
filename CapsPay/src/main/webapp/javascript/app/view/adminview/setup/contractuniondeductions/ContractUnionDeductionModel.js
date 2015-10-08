@@ -21,12 +21,13 @@ Ext.define('CapsPay.view.adminview.setup.contractuniondeductions.ContractUnionDe
 				}
 			}
 		},
-		contractUnionLocalComboList : {
-			model : 'CapsPay.model.setup.ContractUnionDeduction',
+		contractUnionComboListByContractId : {
+			model : 'CapsPay.model.setup.ContractUnion',
 			autoLoad : false,
+//			autoDestroy : true,
 			proxy : {
 				type : 'ajax',
-				url :'contractUnionDeductionController/getContractUnionLocalComboList',
+				url : 'contractUnionController/getContractUnionComboListByContractId',
 				reader : {
 					type : 'json',
 					rootProperty : ''
@@ -34,11 +35,11 @@ Ext.define('CapsPay.view.adminview.setup.contractuniondeductions.ContractUnionDe
 			}
 		},
 		deductionTypeComboList : {
-			model : 'CapsPay.model.setup.ContractUnionDeduction',
-			autoLoad : false,
+			model : 'CapsPay.model.setup.DeductionType',
+			autoLoad : true,
 			proxy : {
 				type : 'ajax',
-				url :'contractUnionDeductionController/getDeductionTypeComboList',
+				url :'deductionTypeController/getDeductionTypeComboList',
 				reader : {
 					type : 'json',
 					rootProperty : ''
@@ -74,7 +75,7 @@ Ext.define('CapsPay.view.adminview.setup.contractuniondeductions.ContractUnionDe
 		},
 		
 		//for Deduction Pay (When to Deduct)Combo list
-		deductionPayComboList:{
+		whenToDeductionComboList:{
 			fields: ['deductPayValue', 'deductPayDescription'],
 		    data : [
 		        {"deductPayValue":"PC", "deductPayDescription":"Per Pay Check"},

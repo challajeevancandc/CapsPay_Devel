@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="contractUnionDeductionSqlMap">
+<select id="getContractUnionDeductionList" parameterType="java.lang.Long" resultType="com.capspay.dto.setup.ContractUnionDeductionDto">
+	SELECT    t1.idunion_contract_deduction AS contractUnionDeductionId,
+         	  t1.idUnionContract AS contractUnionId,
+         	  t1.idDeduction_type AS deductionTypeId,
+	          t1.is_billable_deduction AS isBillableDeduction,
+	          t1.calc_by AS calculateBy,
+	          t1.calc_on AS calculateOn,
+	          t1.calc_rate AS calculateRate,
+	          t1.pay_cycle AS payCycle,
+	          t1.cap_lifetime_amt AS capLifetimeAmount,
+	          t1.cap_ytd_amt AS capYtdAmount,
+	          t1.cap_work_period_amt AS capWorkPeriodAmount,
+	          t1.cap_month_amt AS capMonthAmount,
+	          t1.cap_check_amt AS capCheckAmount,
+	          t1.idpr_vendor AS prVendorId,
+	          t1.bank_account AS bankAccount,
+	          t1.bank_route AS bankRoute,
+	          t1.net_check_min AS netCheckMinimum,
+	          t1.inactive_reason AS inActiveReason,
+	          t1.priority AS priority,
+	          t1.effective_date AS effectiveDate,
+	          t1.cap_ytd_catchup_amt AS capYtdCatchupAmount,
+	          t1.zero_net AS zeroNet,
+	          t1.emp_match_pct AS employerMatchPercent,
+	          t1.emp_match_amt AS employerMatchAmount,
+	          t1.is_active AS isActive,	          
+	          t1.is_reduce_pensionable_wages AS isReducePensionableWages,
+	          t1.is_exclude_vac AS isExcludeVacationPay,
+	          t1.is_exclude_hol AS isExcludeHolidayPay,	          
+	          t1.DELETED AS deleted,
+	          t1.UPDATE_COUNT AS updateCount,
+	          t1.UPDATE_DATETIME AS updateDatetime,
+	          t1.UPDATE_USER AS updateUser,
+	          
+	          COALESCE(t2.am_vendor_no, '') AS amVendorNo,
+	          COALESCE(t2.vendor_name, '') AS vendorName,
+	          COALESCE(t2.address_1, '') AS vendorAddress,
+	          COALESCE(t2.city, '') AS vendorCity,
+	          COALESCE(t2.state, '') AS vendorState,
+	          COALESCE(t2.zip, '') AS vendorZip,
+	          COALESCE(t2.country, '') AS vendorCountry,
+	          
+	          COALESCE(t4.deduction_type, '') AS deductionType,
+	          COALESCE(t4.description, '') AS description,
+	          t3.USER_ID AS updateUserid
+	FROM      hg_union_contract_deduction t1
+	LEFT JOIN pr_vendor t2 ON t2.idpr_vendor = t1.idpr_vendor
+	LEFT JOIN sys_security_user t3 ON t3.idSecurity_user = t1.update_user
+	LEFT JOIN pr_deduction_type t4 ON t4.idDeduction_type = t1.idDeduction_type
+	WHERE     t1.idUnionContract = #{contractUnionId}
+          	  AND t1.Deleted = 0
+	ORDER BY
+			  t1.idDeduction_type; 
+	
+</select>
+
+
+</mapper>
