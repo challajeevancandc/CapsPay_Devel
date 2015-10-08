@@ -15,10 +15,12 @@ import com.capspay.model.common.State;
 
 @Repository
 @SuppressWarnings("unchecked")
-public class CommonDaoImpl implements CommonDao {
+public class CommonDaoImpl<K, E> implements CommonDao {
 
 	@PersistenceContext
 	private EntityManager entityManager;
+	
+	protected Class<E> entityClass;
 
 	/**
 	 * to get the all country list
@@ -111,6 +113,11 @@ public class CommonDaoImpl implements CommonDao {
 
 	public void setEntityManager(EntityManager entityManager) {
 		this.entityManager = entityManager;
+	}
+
+	@Override
+	public <T> T  getEntityById(Class<T> entity, Long id) {
+		return entityManager.find(entity, id);
 	}
 
 }

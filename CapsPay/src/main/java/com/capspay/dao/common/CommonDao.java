@@ -15,4 +15,6 @@ public interface CommonDao {
 	List<DeductionClass> getDeductionClassComboList(String filterParam);
 	
 	List<Object[]> getEmployeeTypeComboList(String filterParam);
+	
+	<T> T getEntityById(Class<T> entity, Long id);
 }

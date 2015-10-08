@@ -11,6 +11,7 @@ import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.capspay.controller.ErrorHandlingController;
 import com.capspay.dto.combo.LookupComboDto;
 import com.capspay.dto.system.LookupDto;
 import com.capspay.service.system.LookupService;
@@ -23,7 +24,7 @@ import com.capspay.service.system.LookupService;
  */
 
 @RestController
-public class LookupTableController {
+public class LookupTableController extends ErrorHandlingController {
 	private static final Logger logger = LoggerFactory.getLogger(LookupTableController.class);
 
 	@Autowired
@@ -31,48 +32,30 @@ public class LookupTableController {
 
 	@RequestMapping(value = "/lookupController/getAllLookupValues", method = RequestMethod.GET)
 	@ResponseBody
-	public List<LookupDto> getAllLookupValues() {
+	public List<LookupDto> getAllLookupValues() throws Exception {
 		logger.info("LookupTableController -> getAllLookupValues");
 		List<LookupDto> lookupDtos = lookupService.getAllLookupDetails();
 		return lookupDtos;
 	}
 
-	// For adding/Updating/Deleting(means just update deleted column) LookUp
-	// table data
 	@RequestMapping(value = "/lookupController/addLookupValue", method = RequestMethod.POST)
 	public @ResponseBody
-	LookupDto addLookupForm(@RequestBody LookupDto lookupDto) {
-		try {
-			logger.info("LookupTableController -> addLookupForm");
-			lookupDto = this.lookupService.addLookupForm(lookupDto);
-			return lookupDto;
-		} catch (Exception e) {
-			return lookupDto;
-		}
+	LookupDto addLookupForm(@RequestBody LookupDto lookupDto) throws Exception {	
+		logger.info("LookupTableController -> addLookupForm");
+		lookupDto = this.lookupService.addLookupForm(lookupDto);			
+		return lookupDto;		
 	}
-
-	/**
-	 * this return all contract type combo list in rules and setup
-	 * 
-	 * @author kshahu
-	 * @return
-	 */
 
 	@RequestMapping(value = "/lookupController/getContractTypeList", method = RequestMethod.GET)
 	public @ResponseBody
-	List<LookupComboDto> getLookupComboList(String lookupName) {
-		List<LookupComboDto> lookupComboList = null;
-		try {
-			logger.info("LookupTableController -> getLookupComboList");
-			lookupComboList = this.lookupService.getLookupComboList(lookupName);
-		} catch (Exception e) {
-			e.printStackTrace();
-		}
-		return lookupComboList;
+	List<LookupComboDto> getLookupComboList(String lookupName)  throws Exception {
+		logger.info("LookupTableController -> getLookupComboList");
+		return this.lookupService.getLookupComboList(lookupName);
 	}
 
 	public void setLookupService(LookupService lookupService) {
 		this.lookupService = lookupService;
 	}
-
+	
+	
 }

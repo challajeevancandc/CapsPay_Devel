@@ -1,6 +1,7 @@
 package com.capspay.service.system.impl;
 
 import java.util.ArrayList;
+import java.util.Date;
 import java.util.List;
 
 import org.slf4j.Logger;
@@ -14,6 +15,7 @@ import com.capspay.dao.system.LookupDao;
 import com.capspay.dto.combo.LookupComboDto;
 import com.capspay.dto.system.LookupDto;
 import com.capspay.model.system.Lookup;
+import com.capspay.service.common.ConcurrencyControllServiceUtility;
 import com.capspay.service.system.LookupService;
 
 /**
@@ -24,7 +26,7 @@ import com.capspay.service.system.LookupService;
  */
 @Service(value = "lookupService")
 @Transactional
-public class LookupServiceImpl implements LookupService {
+public class LookupServiceImpl extends ConcurrencyControllServiceUtility implements LookupService {
 	private static final Logger logger = LoggerFactory.getLogger(LookupServiceImpl.class);
 
 	@Autowired
@@ -34,7 +36,7 @@ public class LookupServiceImpl implements LookupService {
 	 * get all lookup values from database and assign it to list of lookup dtos.
 	 */
 	@Override
-	public List<LookupDto> getAllLookupDetails() {
+	public List<LookupDto> getAllLookupDetails() throws Exception {
 		List<Lookup> lookupList = lookupDao.getAllLookupDetails();
 		logger.info("LookupServiceImpl -> getAllLookupDetails");
 		List<LookupDto> result = new ArrayList<LookupDto>();
@@ -50,21 +52,36 @@ public class LookupServiceImpl implements LookupService {
 	 * adding lookup values to database.
 	 */
 	@Override
-	public LookupDto addLookupForm(LookupDto lookupDto) {
-//		lookupDto.setUpdateUser(8264L);
-		Lookup lookup = new Lookup();
-		BeanUtils.copyProperties(lookupDto, lookup);
-		if (lookup.getLookupId() <= 0) {
-			lookup.setLookupId(null);
+	public LookupDto addLookupForm(LookupDto lookupDto) throws Exception {
+
+		try {
+			Lookup lookup = new Lookup();
+			if (lookup.getLookupId() == null || lookup.getLookupId() <= 0) {
+				lookup = (Lookup) getEntityById(Lookup.class, lookupDto.getLookupId());	
+				checkConcurrencyControl(lookup.getUpdateCount(), lookupDto.getUpdateCount());
+			}
+			
+			BeanUtils.copyProperties(lookupDto, lookup);
+			
+			if (lookup.getLookupId() == null || lookup.getLookupId() <= 0) {
+				lookup.setLookupId(null);
+				lookup.setUpdateCount(0);
+			} else {
+				 lookup.setUpdateCount(lookupDto.getUpdateCount() + 1);
+			}
+			
+			lookup.setUpdateDatetime(new Date());
+			lookup = this.lookupDao.addLookupForm(lookup);
+			logger.info("LookupServiceImpl -> saveOrUpdateLookupTable");
+			BeanUtils.copyProperties(lookup, lookupDto);
+			return lookupDto;
+		} catch (Exception e) {
+			throw e;
 		}
-		lookup = this.lookupDao.addLookupForm(lookup);
-		logger.info("LookupServiceImpl -> saveOrUpdateLookupTable");
-		BeanUtils.copyProperties(lookup, lookupDto);
-		return lookupDto;
 	}
 
 	@Override
-	public List<LookupComboDto> getLookupComboList(String lookupName) {
+	public List<LookupComboDto> getLookupComboList(String lookupName) throws Exception {
 
 		List<Lookup> lookupList = lookupDao.getLookupComboList(lookupName);
 		logger.info("LookupServiceImpl -> getLookupComboList");

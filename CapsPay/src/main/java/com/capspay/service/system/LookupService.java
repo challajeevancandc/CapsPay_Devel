@@ -7,9 +7,9 @@ import com.capspay.dto.system.LookupDto;
 
 public interface LookupService {
 
-	List<LookupDto> getAllLookupDetails();
+	List<LookupDto> getAllLookupDetails() throws Exception;
 
-	LookupDto addLookupForm(LookupDto lookupDto);
+	LookupDto addLookupForm(LookupDto lookupDto) throws Exception;
 
-	List<LookupComboDto> getLookupComboList(String lookupName);
+	List<LookupComboDto> getLookupComboList(String lookupName) throws Exception;
 }

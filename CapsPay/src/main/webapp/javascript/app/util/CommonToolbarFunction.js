@@ -279,7 +279,11 @@ Ext.define('CapsPay.util.CommonToolbarFunction', {
 				}
 			},
 			failure : function(response) {
-				Ext.Msg.alert('Whoops', 'Something wrong happened!');
+				if (response.responseText) {
+					Ext.Msg.alert('Error', response.responseText);
+				} else {
+					Ext.Msg.alert('Whoops', 'Something wrong happened!');
+				}
 			}
 		});
 	},

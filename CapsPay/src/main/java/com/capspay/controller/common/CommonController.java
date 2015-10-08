@@ -10,6 +10,7 @@ import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.capspay.controller.ErrorHandlingController;
 import com.capspay.dto.combo.DeductionClassComboDto;
 import com.capspay.dto.combo.EmployeeTypeComboDto;
 import com.capspay.dto.common.CountryDto;
@@ -24,7 +25,7 @@ import com.capspay.service.common.CommonService;
  */
 
 @RestController
-public class CommonController {
+public class CommonController extends ErrorHandlingController {
 
 	private static final Logger logger = LoggerFactory.getLogger(CommonController.class);
 
