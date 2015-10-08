@@ -82,19 +82,15 @@ public class WorkStatusServiceImpl implements WorkStatusService {
 	 */
 
 	@Override
-	public List<WorkStatusComboDto> getWorkStatusComboListByDistinctStatus(
-			String filterParam) {
-		List<WorkStatus> workStatusComboList = workStatusDao.getWorkStatusComboListByDistinctStatus(filterParam);
+	public List<WorkStatusComboDto> getWorkStatusComboListByDistinctStatus(String filterParam) {
 		logger.info("WorkStatusServiceImpl -> getWorkStatusComboListByDistinctStatus");
-		List<WorkStatusComboDto> workStatusComboDtoList = new ArrayList<WorkStatusComboDto>();
-		for (WorkStatus workStatus : workStatusComboList) {
-			WorkStatusComboDto workStatusComboDto = new WorkStatusComboDto();
-			// workStatusComboDto.setId((Long) workStatus[0]);
-			workStatusComboDto.setWorkStatusDescription(workStatus.getWorkStatusDescription());
-			workStatusComboDto.setWorkStatus(workStatus.getWorkStatus());
-			workStatusComboDtoList.add(workStatusComboDto);
+		List<WorkStatusComboDto> workStatusComboDtoDistinctList = new ArrayList<WorkStatusComboDto>();
+		try {
+			workStatusComboDtoDistinctList = workStatusDao.getWorkStatusComboListByDistinctStatus(filterParam);
+		} catch (Exception e) {
+			e.printStackTrace();
 		}
-		return workStatusComboDtoList;
+		return workStatusComboDtoDistinctList;
 	}
 
 	/**
@@ -109,6 +105,53 @@ public class WorkStatusServiceImpl implements WorkStatusService {
 		List<WorkStatusComboDto> workStatusComboDtoList = new ArrayList<WorkStatusComboDto>();
 		try {
 			workStatusComboDtoList = workStatusDao.getWorkStatusComboListForDayType();
+		} catch (Exception e) {
+			e.printStackTrace();
+		}
+		return workStatusComboDtoList;
+	}
+	
+	@Override
+	public List<WorkStatusComboDto> getWorkStatusComboListAddPayCode() {
+		logger.info("WorkStatusServiceImpl -> getWorkStatusComboListAddPayCode");
+		List<WorkStatusComboDto> workStatusComboDtoList = new ArrayList<WorkStatusComboDto>();
+		try {
+			workStatusComboDtoList = workStatusDao.getWorkStatusComboListAddPayCode();
+
+			workStatusComboDtoList.add(new WorkStatusComboDto("REG", "REG - Regular Pay"));       
+			workStatusComboDtoList.add(new WorkStatusComboDto("REG+", "REG+ - Regular Pay (made up to guarantee)"));       
+			workStatusComboDtoList.add(new WorkStatusComboDto("OREG", "OREG - Over Guarantee")); 
+			workStatusComboDtoList.add(new WorkStatusComboDto("HOL", "HOL - Unworked Holiday"));  
+			workStatusComboDtoList.add(new WorkStatusComboDto("MA", "MA - Meal Allowance"));       
+			workStatusComboDtoList.add(new WorkStatusComboDto("MP", "MP - Meal Penalty"));       
+			workStatusComboDtoList.add(new WorkStatusComboDto("LD", "LD - Long Day Penalty"));       
+			workStatusComboDtoList.add(new WorkStatusComboDto("MBUY", "MBUY - Meal Buyout")); 
+			workStatusComboDtoList.add(new WorkStatusComboDto("NP", "NP - Night Premium"));      
+			
+			workStatusComboDtoList.add(new WorkStatusComboDto("PF", "PF - Production Fee"));  
+			workStatusComboDtoList.add(new WorkStatusComboDto("RESTV", "RESTV - Rest Violation"));  
+			workStatusComboDtoList.add(new WorkStatusComboDto("TRVT", "TRVT - Travel Time"));  
+			workStatusComboDtoList.add(new WorkStatusComboDto("*", "* - Any pay type"));       
+			workStatusComboDtoList.add(new WorkStatusComboDto("DAY", "DAY - Rolled-up Day"));       
+			workStatusComboDtoList.add(new WorkStatusComboDto("DAY6", "DAY6 - Day 6"));      
+			workStatusComboDtoList.add(new WorkStatusComboDto("DAY7", "DAY7 - Day 7"));      
+			workStatusComboDtoList.add(new WorkStatusComboDto("HWDAY", "HWDAY - Worked Holiday Rolled-up Day"));       
+			workStatusComboDtoList.add(new WorkStatusComboDto("HWDAY6", "HWDAY6 - Worked Holiday Day 6"));      
+			workStatusComboDtoList.add(new WorkStatusComboDto("HWDAY7", "HWDAY7 - Worked Holiday Day 7"));      
+			
+			workStatusComboDtoList.add(new WorkStatusComboDto("PWEEK", "PWEEK - Partial Rolled-up Week"));  
+			workStatusComboDtoList.add(new WorkStatusComboDto("WEEK", "WEEK - Rolled-up Week"));  
+			workStatusComboDtoList.add(new WorkStatusComboDto("WOT", "WOT - Weekly Overtime"));  
+			workStatusComboDtoList.add(new WorkStatusComboDto("LOC", "LOC - Location Allowance"));  
+			workStatusComboDtoList.add(new WorkStatusComboDto("TLD", "TLD - Truck Loading Bump"));  
+			workStatusComboDtoList.add(new WorkStatusComboDto("CONSTR", "CONSTR - Construction"));  
+			workStatusComboDtoList.add(new WorkStatusComboDto("HIGH", "HIGH - Work at a height"));  
+			workStatusComboDtoList.add(new WorkStatusComboDto("RIG", "RIG - Rigging"));
+			
+			workStatusComboDtoList.add(new WorkStatusComboDto("PO-HOL", "PO-HOL - Accrued Holiday Payout")); 
+			workStatusComboDtoList.add(new WorkStatusComboDto("PO-VAC", "PO-VAC - Accrued Vacation Payout")); 
+			workStatusComboDtoList.add(new WorkStatusComboDto("PO-ACC", "PO-ACC - Other Accruals Payout"));
+			
 		} catch (Exception e) {
 			e.printStackTrace();
 		}

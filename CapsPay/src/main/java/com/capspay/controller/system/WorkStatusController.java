@@ -78,9 +78,13 @@ public class WorkStatusController {
 	public @ResponseBody
 	List<WorkStatusComboDto> getWorkStatusComboListByDistinctStatus(String filterParam) {
 		logger.info("WorkStatusController -> getWorkStatusComboListByDistinctStatus");
-		List<WorkStatusComboDto> workStatusComboDtoList = this.workStatusService
-				.getWorkStatusComboListByDistinctStatus(filterParam);
-		return workStatusComboDtoList;
+		List<WorkStatusComboDto> workStatusComboDtoDistinctList = new ArrayList<WorkStatusComboDto>();
+		try {
+			workStatusComboDtoDistinctList = workStatusService.getWorkStatusComboListByDistinctStatus(filterParam);
+		} catch (Exception e) {
+			e.printStackTrace();
+		}
+		return workStatusComboDtoDistinctList;
 	}
 	
 	@RequestMapping(value = "/workStatusController/getWorkStatusComboListForDayType", method = RequestMethod.GET)
@@ -90,6 +94,19 @@ public class WorkStatusController {
 		List<WorkStatusComboDto> workStatusComboDtoList = new ArrayList<WorkStatusComboDto>();
 		try {
 			workStatusComboDtoList = workStatusService.getWorkStatusComboListForDayType();
+		} catch (Exception e) {
+			e.printStackTrace();
+		}
+		return workStatusComboDtoList;
+	}
+	
+	@RequestMapping(value = "/workStatusController/getWorkStatusComboListAddPayCode", method = RequestMethod.GET)
+	public @ResponseBody
+	List<WorkStatusComboDto> getWorkStatusComboListAddPayCode() {
+		logger.info("WorkStatusController -> getWorkStatusComboListAddPayCode");
+		List<WorkStatusComboDto> workStatusComboDtoList = new ArrayList<WorkStatusComboDto>();
+		try {
+			workStatusComboDtoList = workStatusService.getWorkStatusComboListAddPayCode();
 		} catch (Exception e) {
 			e.printStackTrace();
 		}

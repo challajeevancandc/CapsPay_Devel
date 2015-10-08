@@ -45,7 +45,32 @@ Ext.define('CapsPay.view.adminview.system.paytypemapping.PayTypeMappingModel',
 			}
 			]
 		},
-		
+		// for Htg Pay Code List Add Pay Code
+		htgPayCodeComboList : {
+			model : 'CapsPay.model.system.WorkStatus',
+			autoLoad : true,
+			proxy : {
+				type : 'ajax',
+				url : 'workStatusController/getWorkStatusComboListAddPayCode',
+				reader : {
+					type : 'json',
+					rootProperty : ''
+				}
+			}
+		},
+		// for Work Status List By Distinct Status
+		WorkStatusListByDistinctStatus : {
+			model : 'CapsPay.model.system.WorkStatus',
+			autoLoad : true,
+			proxy : {
+				type : 'ajax',
+				url : 'workStatusController/getWorkStatusComboListByDistinctStatus',
+				reader : {
+					type : 'json',
+					rootProperty : ''
+				}
+			}
+		},
 		contractList : {
 			model : 'CapsPay.model.setup.Contracts',
 			autoLoad : true,

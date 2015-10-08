@@ -17,7 +17,9 @@ public interface WorkStatusDao {
 
 	WorkStatus saveOrUpateWorkStatus(WorkStatus workStatus);
 	
-	List<WorkStatus> getWorkStatusComboListByDistinctStatus(String filterParam);
+	List<WorkStatusComboDto> getWorkStatusComboListByDistinctStatus(String filterParam);
 	
 	List<WorkStatusComboDto> getWorkStatusComboListForDayType();
+	
+	List<WorkStatusComboDto> getWorkStatusComboListAddPayCode();
 }

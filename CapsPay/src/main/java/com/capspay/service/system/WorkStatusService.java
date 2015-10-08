@@ -14,4 +14,6 @@ public interface WorkStatusService {
 	List<WorkStatusComboDto> getWorkStatusComboListByDistinctStatus(String filterParam);
 	
 	List<WorkStatusComboDto> getWorkStatusComboListForDayType();
+	
+	List<WorkStatusComboDto> getWorkStatusComboListAddPayCode();
 }

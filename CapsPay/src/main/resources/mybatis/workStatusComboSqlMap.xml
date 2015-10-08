@@ -23,5 +23,48 @@
 		GROUP BY t1.work_status
 		ORDER BY work_status_desc;
     </select>
+    
+    <select id="getWorkStatusComboListByDistinctStatus" resultType="com.capspay.dto.combo.WorkStatusComboDto">
+		SELECT DISTINCT
+          	   t1.work_status_desc AS workStatusDescription,
+          	   t1.work_status AS workStatus
+      	FROM 
+        	   su_work_status t1
+      	WHERE
+        	   Deleted = 0
+      	ORDER BY
+         	   t1.work_status_desc;
+    </select>
+    
+    <select id="getWorkStatusComboListAddPayCode" resultType="com.capspay.dto.combo.WorkStatusComboDto">
+    	SELECT DISTINCT 
+    		   CONCAT(work_status,' - ', work_status_desc) AS workStatusDescription,
+    		   work_status AS workStatus
+		FROM   su_work_status
+		WHERE  work_status = work_status_desc
+		
+		UNION 
+		
+		SELECT CONCAT(t1.work_status,' - ', MAX(work_status_desc)) AS workStatusDescription,
+			   t1.work_status AS workStatus
+		FROM   su_work_status t1
+		LEFT OUTER JOIN (
+			   SELECT work_status
+			   FROM su_work_status
+			   WHERE work_status = work_status_desc
+			   ) z ON t1.work_status = z.work_status
+		WHERE  z.work_status IS NULL
+		GROUP BY t1.work_status
+		
+		UNION 
+		
+		SELECT DISTINCT 
+			   CONCAT(pay_type_code,' - Fringe ') AS workStatusDescription,
+			   pay_type_code AS workStatus
+		FROM   fr_fringe_line t1
+		WHERE  pay_type_code > ' '
+			   AND pay_to_employee = 1		
+		ORDER BY workStatusDescription
+    </select>
 </mapper>
 
