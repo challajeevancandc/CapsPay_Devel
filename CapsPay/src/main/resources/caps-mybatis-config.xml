@@ -31,6 +31,8 @@
 		<mapper resource="mybatis/taxPaymentSqlMap.xml"/>
 		<mapper resource="mybatis/clientFeeSqlMap.xml"/>
 		<mapper resource="mybatis/feeTypeComboSqlMap.xml"/>
+		<mapper resource="mybatis/contractUnionDeductionSqlMap.xml"/>
+		
 	</mappers>
 	
 </configuration>
