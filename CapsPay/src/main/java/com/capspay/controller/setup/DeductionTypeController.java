@@ -13,6 +13,7 @@ import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.capspay.dto.combo.DeductionTypeComboDto;
 import com.capspay.dto.setup.DeductionTypeDto;
 import com.capspay.service.setup.DeductionTypeService;
 
@@ -65,6 +66,25 @@ public class DeductionTypeController {
 			e.printStackTrace();
 		}
 		return deductionTypeDto;
+	}
+	
+	/**
+	 * get all Deduction Type Combo list of Setup section(admin)
+	 * 
+	 * @return
+	 */
+
+	@RequestMapping(value = "/deductionTypeController/getDeductionTypeComboList", method = RequestMethod.GET)
+	public @ResponseBody
+	List<DeductionTypeComboDto> getDeductionTypeComboList() {
+		List<DeductionTypeComboDto> deductionTypeComboList = new ArrayList<DeductionTypeComboDto>();
+		try {
+			logger.info("DeductionTypeController -> getDeductionTypeComboList");
+			deductionTypeComboList = deductionTypeService.getDeductionTypeComboList();
+		} catch (Exception e) {
+			e.printStackTrace();
+		}
+		return deductionTypeComboList;
 	}
 	
 	public void setDeductionTypeService(DeductionTypeService deductionTypeService) {

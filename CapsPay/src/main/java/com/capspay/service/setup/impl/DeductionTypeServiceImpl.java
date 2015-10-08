@@ -11,6 +11,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.capspay.dao.setup.DeductionTypeDao;
+import com.capspay.dto.combo.DeductionTypeComboDto;
 import com.capspay.dto.setup.DeductionTypeDto;
 import com.capspay.model.common.DeductionClass;
 import com.capspay.model.setup.DeductionType;
@@ -64,6 +65,16 @@ public class DeductionTypeServiceImpl implements DeductionTypeService {
 			deductionTypeDto.setDeductionClass(deductionClass.getDescription());
 		}
 		return deductionTypeDto;
+	}
+	
+	/**
+	 * get all DeductionType Combo
+	 */
+	@Override
+	public List<DeductionTypeComboDto> getDeductionTypeComboList() {
+		List<DeductionTypeComboDto> deductionTypeComboList = this.deductionTypeDao.getDeductionTypeComboList();
+		logger.info("DeductionTypeServiceImpl -> getDeductionTypeComboList");
+		return deductionTypeComboList;
 	}
 
 	public void setDeductionTypeDao(DeductionTypeDao deductionTypeDao) {

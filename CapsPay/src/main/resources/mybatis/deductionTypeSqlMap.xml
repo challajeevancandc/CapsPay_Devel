@@ -49,5 +49,56 @@
            t1.deduction_type ASC;
     </select>
     
+    <select id="getDeductionTypeComboList" resultType="com.capspay.dto.combo.DeductionTypeComboDto">
+    	SELECT    t1.idDeduction_type AS deductionTypeId,
+    			  t1.iddeduction_class AS iddeductionClass,
+    			  t1.deduction_type AS deductionType,
+		          t1.description AS description,
+		          t1.short_description AS shortDescription,
+		          t1.calc_by AS calcBy,
+		          t1.calc_on AS calcOn,
+		          t1.calc_rate AS calcRate,
+		          t1.cap_lifetime_amt AS capLifetimeAmt,
+		          t1.cap_ytd_amt AS capYtdAmt,
+		          t1.cap_work_period_amt AS capWorkPeriodAmt,
+		          t1.cap_month_amt AS capMonthAmt,
+		          t1.cap_check_amt AS capCheckAmt,
+		          t1.is_union_deduction AS isUnionDeduction,
+		          t1.is_billable_deduction AS isBillableDeduction,
+		          t1.gl_acct AS glAcct,
+		          t1.is_dga_ee_pension AS isDGAEEPension,
+		          t1.is_allow_for_batch AS isAllowForBatch,
+		          t1.is_allow_for_tc AS isAllowForTc,
+		          CASE
+		            WHEN t2.symmetry_tax_id = 2
+		                  OR t2.symmetry_tax_id = 6 THEN
+		              1
+		            ELSE
+		              0
+		          END AS is401K,
+		          CASE
+		            WHEN sul.lookup_name = 'DEDUCTION_TYPE_AUTO_RECOUP' THEN
+		              1
+		            ELSE
+		              0
+		          END AS isRecoup,
+		          t1.deleted AS deleted,
+		          t1.update_count AS updateCount,
+		          t1.update_datetime AS updateDatetime,
+		          t1.update_user AS updateUser,
+		          t3.USER_ID AS updateUserid
+		FROM      pr_deduction_type t1
+		LEFT JOIN pr_deduction_class t2 ON t2.iddeduction_class = t1.iddeduction_class
+		          AND t2.deleted = 0
+		LEFT JOIN su_lookup sul ON sul.value = t1.deduction_type
+		          AND sul.deleted = 0
+		LEFT JOIN sys_security_user t3 ON t3.idSecurity_user = t1.update_user
+		WHERE     t1.Deleted = 0
+		          AND t1.is_union_deduction = 1
+		ORDER BY
+		  		  t1.deduction_type ASC; 
+    	
+    </select>
+    
 </mapper>
 
