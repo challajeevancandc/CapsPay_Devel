@@ -23,11 +23,100 @@ Ext.define('CapsPay.view.adminview.client.clientgrosscostcodes.ClientGrossCostCo
 							}
 						},
 						htgPayCodeComboList : {
-							model : 'CapsPay.model.setup.ContractUnionScheduleOccupation',
-							autoLoad : false,
+							fields : [ 'htgPayCode', 'description' ],
+							data : [ {
+								"htgPayCode" : "REG",
+								"description" : "REG - Regular Pay"
+							}, {
+								"htgPayCode" : "OREG",
+								"description" : "OREG - Over Guarantee"
+							}, {
+								"htgPayCode" : "HOL",
+								"description" : "HOL - Unworked Holiday"
+							}, {
+								"htgPayCode" : "MA",
+								"description" : "MA - Meal Allowance"
+							}, {
+								"htgPayCode" : "MP",
+								"description" : "MP - Meal Penalty"
+							}, {
+								"htgPayCode" : "LD",
+								"description" : "LD - Long Day Penalty"
+							}, {
+								"htgPayCode" : "MBUY",
+								"description" : "MBUY - Meal Buyout"
+							}, {
+								"htgPayCode" : "NP",
+								"description" : "NP - Night Premium"
+							}, {
+								"htgPayCode" : "RESTV",
+								"description" : "RESTV - Rest Violation"
+							}, {
+								"htgPayCode" : "DAY",
+								"description" : "DAY - Regular Day"
+							}, {
+								"htgPayCode" : "DAY6",
+								"description" : "DAY6 - Day 6"
+							}, {
+								"htgPayCode" : "DAY7",
+								"description" : "DAY7 - Day 7"
+							}, {
+								"htgPayCode" : "WEEK",
+								"description" : "WEEK - Regular Week"
+							}, {
+								"htgPayCode" : "CANC",
+								"description" : "CANC - Cancelled"
+							}, {
+								"htgPayCode" : "CAOG",
+								"description" : "CAOG - Canc - Act of God"
+							}, {
+								"htgPayCode" : "DOWN",
+								"description" : "Down Day"
+							}, {
+								"htgPayCode" : "FIT",
+								"description" : "FIT - Fitting"
+							}, {
+								"htgPayCode" : "FITNU",
+								"description" : "FITNU - Fitting Not Used"
+							}, {
+								"htgPayCode" : "HOA",
+								"description" : "HOA - Home on Own Accord"
+							}, {
+								"htgPayCode" : "HOLD",
+								"description" : "HOLD - Hold"
+							}, {
+								"htgPayCode" : "IDLE",
+								"description" : "IDLE - Idle"
+							}, {
+								"htgPayCode" : "INTV",
+								"description" : "INTV - Interview"
+							}, {
+								"htgPayCode" : "TRVD",
+								"description" : "TRVD - Travel Day"
+							}, {
+								"htgPayCode" : "TRVT",
+								"description" : "TRVT - Travel Time"
+							}, {
+								"htgPayCode" : "WEAP",
+								"description" : "WEAP - Weather Permitting"
+							}, {
+								"htgPayCode" : "WMTST",
+								"description" : "WMTST - Ward/Mkup Test"
+							}]
+						},
+						// for contract name combo list
+						contractList : {
+							model : 'CapsPay.model.setup.Contracts',
+							autoLoad : true,
 							proxy : {
 								type : 'ajax',
-								url : '',
+								url : 'contractController/getContractComboList',
+								extraParams : {
+									filterByParam : 'deleted',
+									orderByParam1 : 'contractName',
+									orderByParam2 : 'contractType'
+
+								},
 								reader : {
 									type : 'json',
 									rootProperty : ''
@@ -68,42 +157,43 @@ Ext.define('CapsPay.view.adminview.client.clientgrosscostcodes.ClientGrossCostCo
 							}
 							]
 						},
-						unionLocalComboListBasedUponContract : {
-							model : 'CapsPay.model.setup.Union',
+						contractUnionComboListByContractId : {
+							model : 'CapsPay.model.setup.ContractUnion',
 							autoLoad : false,
+//											autoDestroy : true,
 							proxy : {
 								type : 'ajax',
-								url : '',
+								url : 'contractUnionController/getContractUnionComboListByContractId',
 								reader : {
 									type : 'json',
 									rootProperty : ''
 								}
 							}
 						},
-						scheduleComboListBasedUponUnion : {
+						contractUnionScheduleComboListByUnionId : {
 							model : 'CapsPay.model.setup.ContractUnionSchedule',
 							autoLoad : false,
 							proxy : {
 								type : 'ajax',
-								url : '',
+								url : 'contractUnionScheduleController/getContractUnionScheduleComboListByUnionId',
 								reader : {
 									type : 'json',
 									rootProperty : ''
 								}
 							}
 						},
-						occupationCodeComboListBasedUponSchedule : {
+						contractUnionScheduleOccupationComboListByScheduleId : {
 							model : 'CapsPay.model.setup.ContractUnionScheduleOccupation',
 							autoLoad : false,
 							proxy : {
 								type : 'ajax',
-								url : '',
+								url : 'contractUnionScheduleOccupationController/getContractUnionScheduleOccupationComboListByScheduleId',
 								reader : {
 									type : 'json',
 									rootProperty : ''
 								}
 							}
-						}
+						},
 					}
 
 				});

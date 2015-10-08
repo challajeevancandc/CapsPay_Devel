@@ -52,7 +52,7 @@ Ext.define('CapsPay.view.adminview.client.clientgrosscostcodes.ClientGrossCostCo
 				allowBlank : false,
 				forceSelection : true,
 				valueField : 'htgPayCode',
-				displayField : 'htgPayName',
+				displayField : 'description',
 				queryMode : 'local',
 				name : 'htgPayCode'
 			}, {
@@ -106,56 +106,64 @@ Ext.define('CapsPay.view.adminview.client.clientgrosscostcodes.ClientGrossCostCo
 				forceSelection : true,
 				valueField : 'contractId',
 				displayField : 'contractName',
+				reference : 'contractNameCmb',
 				queryMode : 'local',
-				name : 'contractId'
+				name : 'contractId',
+				listeners : {
+					change : 'onContractSelect',
+				}
 			}, {
 				xtype : 'combo',
 				selectOnFocus : true,
 				fieldLabel : 'Union Local',
-				bind : {
-					store : '{unionLocalComboListBasedUponContract}'
-				},
 				listConfig : {
 					minWidth : 300
 				},
 				maxWidth : 400,
-				forceSelection : true,
-				valueField : 'unionId',
-				displayField : 'unionName',
+				allowBlank : false,
+				bind : {
+					store : '{contractUnionComboListByContractId}'
+				},
+				valueField : 'contractUnionId',
+				displayField : 'unionId',
 				queryMode : 'local',
-				name : 'unionId'
+				forceSelection : true,
+				name : 'contractUnionId',
+				reference : 'contractUnoinLocalCmb',
+				listeners : {
+					select : 'onContractUnionLocalSelect'
+				}
 			}, {
 				xtype : 'combo',
 				selectOnFocus : true,
 				fieldLabel : 'Schedule',
-				bind : {
-					store : '{scheduleComboListBasedUponUnion}'
-				},
-				listConfig : {
-					minWidth : 300
-				},
 				maxWidth : 400,
-				forceSelection : true,
-				valueField : 'scheduleId',
-				displayField : 'schedule',
+//				allowBlank : false,
+				bind : {
+					store : '{contractUnionScheduleComboListByUnionId}'
+				},
+				valueField : 'contractUnionScheduleId',
+				displayField : 'scheduleCode',
 				queryMode : 'local',
-				name : 'scheduleId'
+				forceSelection : true,
+				name : 'contractUnionScheduleId',
+				reference : 'contractUnoinScheduleCmb',
+				listeners : {
+					select : 'onContractUnionLocalScheduleSelect'
+				}
 			}, {
 				xtype : 'combo',
 				selectOnFocus : true,
 				fieldLabel : 'Occ Code',
-				bind : {
-					store : '{occupationCodeComboListBasedUponSchedule}'
-				},
-				listConfig : {
-					minWidth : 300
-				},
 				maxWidth : 400,
-				forceSelection : true,
-				valueField : 'occCode',
-				displayField : 'occName',
+				bind : {
+					store : '{contractUnionScheduleOccupationComboListByScheduleId}'
+				},
+				valueField : 'contractUnionScheduleOccupationId',
+				displayField : 'occupationCode',
 				queryMode : 'local',
-				name : 'occupationCode'
+				forceSelection : true,
+				name : 'contractUnionScheduleOccupationId'
 			}, {
 				xtype : 'fieldcontainer',
 				layout :{
@@ -177,70 +185,71 @@ Ext.define('CapsPay.view.adminview.client.clientgrosscostcodes.ClientGrossCostCo
 					fieldLabel : 'Tk1 Val',
 					maxWidth : 150,
 					maxLength : 20,
-					name : 'tk1Val'
+					allowBlank : false,
+					name : 'tk1Value'
 				},{
 					xtype : 'customtextfield',
 					fieldLabel : 'Tk2 Val',
 					maxWidth : 150,
 					maxLength : 20,
 					margin : '0 0 0 5',
-					name : 'tk2Val'
+					name : 'tk2Value'
 				},{
 					xtype : 'customtextfield',
 					fieldLabel : 'Tk3 Val',
 					maxWidth : 150,
 					maxLength : 20,
 					margin : '0 0 0 5',
-					name : 'tk3Val'
+					name : 'tk3Value'
 				},{
 					xtype : 'customtextfield',
 					fieldLabel : 'Tk4 Val',
 					maxWidth : 150,
 					maxLength : 20,
 					margin : '0 0 0 5',
-					name : 'tk4Val'
+					name : 'tk4Value'
 				},{
 					xtype : 'customtextfield',
 					fieldLabel : 'Tk5 Val',
 					maxWidth : 150,
 					maxLength : 20,
 					margin : '0 0 0 5',
-					name : 'tk5Val'
+					name : 'tk5Value'
 				},{
 					xtype : 'customtextfield',
 					fieldLabel : 'Tk6 Val',
 					maxWidth : 150,
 					maxLength : 20,
 					margin : '0 0 0 5',
-					name : 'tk6Val'
+					name : 'tk6Value'
 				},{
 					xtype : 'customtextfield',
 					fieldLabel : 'Tk7 Val',
 					maxWidth : 150,
 					maxLength : 20,
 					margin : '0 0 0 5',
-					name : 'tk7Val'
+					name : 'tk7Value'
 				},{
 					xtype : 'customtextfield',
 					fieldLabel : 'Tk8 Val',
 					maxWidth : 150,
 					maxLength : 20,
 					margin : '0 0 0 5',
-					name : 'tk8Val'
+					name : 'tk8Value'
 				},{
 					xtype : 'customtextfield',
 					fieldLabel : 'Tk9 Val',
 					maxWidth : 150,
 					maxLength : 20,
 					margin : '0 0 0 5',
-					name : 'tk9Val'
+					name : 'tk9Value'
 				},{
 					xtype : 'customtextfield',
 					fieldLabel : 'Tk10 Val',
 					maxWidth : 150,
 					maxLength : 20,
 					margin : '0 0 0 5',
-					name : 'tk10Val'
+					name : 'tk10Value'
 				}  ]
 			},
 			{
