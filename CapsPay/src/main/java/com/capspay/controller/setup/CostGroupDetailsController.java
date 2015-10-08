@@ -4,12 +4,15 @@ import java.util.List;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.capspay.dto.setup.CostGroupDetailDto;
+import com.capspay.service.setup.CostGroupDetailService;
 
 
 /**
@@ -21,6 +24,8 @@ import org.springframework.web.bind.annotation.RestController;
 @RestController
 public class CostGroupDetailsController {
 	private static final Logger logger = LoggerFactory.getLogger(CostGroupDetailsController.class);
+	@Autowired
+	private CostGroupDetailService costGroupDetailService;
 	
 	/**
 	 * get all Cost Group Details - Cost Code list of Setup section(admin)
@@ -30,14 +35,15 @@ public class CostGroupDetailsController {
 
 	@RequestMapping(value = "/costGroupDetailsController/getCostGroupCostCodeList", method = RequestMethod.GET)
 	public @ResponseBody
-	List<Object> getCostGroupCostCodeList() {
+	List<CostGroupDetailDto> getCostGroupCostCodeList(Long costGroupId, String costCode, Long catTypeId) {
 		try {
 			logger.info("CostGroupDetailsController -> getCostGroupCostCodeList");
-
+			List<CostGroupDetailDto> costGroupDetails = costGroupDetailService.getCostGroupCostCodeList(costGroupId, costCode, catTypeId);
+			return costGroupDetails;	
 		} catch (Exception e) {
 			e.printStackTrace();
+			return null;
 		}
-		return null;
 	}
 	
 	/**
@@ -48,7 +54,7 @@ public class CostGroupDetailsController {
 
 	@RequestMapping(value = "/costGroupDetailsController/getCostGroupOverheadTypeList", method = RequestMethod.GET)
 	public @ResponseBody
-	List<Object> getCostGroupOverheadTypeList() {
+	List<Object> getCostGroupOverheadTypeList(Long costGroupId, Long catTypeId) {
 		try {
 			logger.info("CostGroupDetailsController -> getCostGroupOverheadTypeList");
 
@@ -64,7 +70,7 @@ public class CostGroupDetailsController {
 	 */
 	@RequestMapping(value = "/costGroupDetailsController/saveOrUpdateCostGroupCostCode", method = RequestMethod.POST, headers = "Accept=application/json")
 	public @ResponseBody
-	Object saveOrUpdateCostGroupCostCode(@RequestBody Object object) {
+	CostGroupDetailDto saveOrUpdateCostGroupCostCode(@RequestBody CostGroupDetailDto costGroupDetailDto) {
 		try {
 			logger.info("CostGroupDetailsController -> saveOrUpdateCostGroupCostCode");
 		} catch (Exception e) {
@@ -86,5 +92,9 @@ public class CostGroupDetailsController {
 			e.printStackTrace();
 		}
 		return null;
+	}
+	
+	public void setCostGroupDetailService(CostGroupDetailService costGroupDetailService) {
+		this.costGroupDetailService = costGroupDetailService;
 	}
 }
