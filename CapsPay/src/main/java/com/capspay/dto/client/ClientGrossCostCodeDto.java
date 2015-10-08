@@ -1,0 +1,224 @@
+package com.capspay.dto.client;
+
+import java.io.Serializable;
+import java.util.Date;
+
+/**
+ * @author apuppala
+ *
+ */
+public class ClientGrossCostCodeDto implements Serializable {
+
+	private static final long serialVersionUID = -299978188543487663L;
+	
+	private Long clientGrossCostCodeId;
+	private Long clientId;
+	private Long contractId;
+	private Long contractUnionId;
+	private Long contractUnionScheduleId;
+	private Long contractUnionScheduleOccupationId;
+	private String htgPayCode;
+	private int multiplier;
+	private String dayNumber;
+	private String dayOfWeek;
+	private String tk1Value;
+	private String tk2Value;
+	private String tk3Value;
+	private String tk4Value;
+	private String tk5Value;
+	private String tk6Value;
+	private String tk7Value;
+	private String tk8Value;
+	private String tk9Value;
+	private String tk10Value;
+	private int deleted = 0;
+	private int updateCount = 0;
+	private Date updateDatetime = new Date();
+	private Long updateUser;
+	private int notNullCount;
+	
+	
+	private String contractName;
+	private String unionId;
+	private String scheduleName;
+	private String occupationCode;
+	
+	
+	
+	public Long getClientGrossCostCodeId() {
+		return clientGrossCostCodeId;
+	}
+	public void setClientGrossCostCodeId(Long clientGrossCostCodeId) {
+		this.clientGrossCostCodeId = clientGrossCostCodeId;
+	}
+	public Long getClientId() {
+		return clientId;
+	}
+	public void setClientId(Long clientId) {
+		this.clientId = clientId;
+	}
+	public Long getContractId() {
+		return contractId;
+	}
+	public void setContractId(Long contractId) {
+		this.contractId = contractId;
+	}
+	public Long getContractUnionId() {
+		return contractUnionId;
+	}
+	public void setContractUnionId(Long contractUnionId) {
+		this.contractUnionId = contractUnionId;
+	}
+	public Long getContractUnionScheduleId() {
+		return contractUnionScheduleId;
+	}
+	public void setContractUnionScheduleId(Long contractUnionScheduleId) {
+		this.contractUnionScheduleId = contractUnionScheduleId;
+	}
+	public Long getContractUnionScheduleOccupationId() {
+		return contractUnionScheduleOccupationId;
+	}
+	public void setContractUnionScheduleOccupationId(
+			Long contractUnionScheduleOccupationId) {
+		this.contractUnionScheduleOccupationId = contractUnionScheduleOccupationId;
+	}
+	public String getHtgPayCode() {
+		return htgPayCode;
+	}
+	public void setHtgPayCode(String htgPayCode) {
+		this.htgPayCode = htgPayCode;
+	}
+	public int getMultiplier() {
+		return multiplier;
+	}
+	public void setMultiplier(int multiplier) {
+		this.multiplier = multiplier;
+	}
+	public String getDayNumber() {
+		return dayNumber;
+	}
+	public void setDayNumber(String dayNumber) {
+		this.dayNumber = dayNumber;
+	}
+	public String getDayOfWeek() {
+		return dayOfWeek;
+	}
+	public void setDayOfWeek(String dayOfWeek) {
+		this.dayOfWeek = dayOfWeek;
+	}
+	public String getTk1Value() {
+		return tk1Value;
+	}
+	public void setTk1Value(String tk1Value) {
+		this.tk1Value = tk1Value;
+	}
+	public String getTk2Value() {
+		return tk2Value;
+	}
+	public void setTk2Value(String tk2Value) {
+		this.tk2Value = tk2Value;
+	}
+	public String getTk3Value() {
+		return tk3Value;
+	}
+	public void setTk3Value(String tk3Value) {
+		this.tk3Value = tk3Value;
+	}
+	public String getTk4Value() {
+		return tk4Value;
+	}
+	public void setTk4Value(String tk4Value) {
+		this.tk4Value = tk4Value;
+	}
+	public String getTk5Value() {
+		return tk5Value;
+	}
+	public void setTk5Value(String tk5Value) {
+		this.tk5Value = tk5Value;
+	}
+	public String getTk6Value() {
+		return tk6Value;
+	}
+	public void setTk6Value(String tk6Value) {
+		this.tk6Value = tk6Value;
+	}
+	public String getTk7Value() {
+		return tk7Value;
+	}
+	public void setTk7Value(String tk7Value) {
+		this.tk7Value = tk7Value;
+	}
+	public String getTk8Value() {
+		return tk8Value;
+	}
+	public void setTk8Value(String tk8Value) {
+		this.tk8Value = tk8Value;
+	}
+	public String getTk9Value() {
+		return tk9Value;
+	}
+	public void setTk9Value(String tk9Value) {
+		this.tk9Value = tk9Value;
+	}
+	public String getTk10Value() {
+		return tk10Value;
+	}
+	public void setTk10Value(String tk10Value) {
+		this.tk10Value = tk10Value;
+	}
+	public int getDeleted() {
+		return deleted;
+	}
+	public void setDeleted(int deleted) {
+		this.deleted = deleted;
+	}
+	public int getUpdateCount() {
+		return updateCount;
+	}
+	public void setUpdateCount(int updateCount) {
+		this.updateCount = updateCount;
+	}
+	public Date getUpdateDatetime() {
+		return updateDatetime;
+	}
+	public void setUpdateDatetime(Date updateDatetime) {
+		this.updateDatetime = updateDatetime;
+	}
+	public Long getUpdateUser() {
+		return updateUser;
+	}
+	public void setUpdateUser(Long updateUser) {
+		this.updateUser = updateUser;
+	}
+	public int getNotNullCount() {
+		return notNullCount;
+	}
+	public void setNotNullCount(int notNullCount) {
+		this.notNullCount = notNullCount;
+	}
+	public String getContractName() {
+		return contractName;
+	}
+	public void setContractName(String contractName) {
+		this.contractName = contractName;
+	}
+	public String getUnionId() {
+		return unionId;
+	}
+	public void setUnionId(String unionId) {
+		this.unionId = unionId;
+	}
+	public String getScheduleName() {
+		return scheduleName;
+	}
+	public void setScheduleName(String scheduleName) {
+		this.scheduleName = scheduleName;
+	}
+	public String getOccupationCode() {
+		return occupationCode;
+	}
+	public void setOccupationCode(String occupationCode) {
+		this.occupationCode = occupationCode;
+	}
+
+}
