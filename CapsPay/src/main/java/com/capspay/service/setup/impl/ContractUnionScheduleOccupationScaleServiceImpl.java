@@ -1,5 +1,6 @@
 package com.capspay.service.setup.impl;
 
+import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
@@ -72,6 +73,18 @@ public class ContractUnionScheduleOccupationScaleServiceImpl implements Contract
 			occupationScale.setUpdateCount(occupationScaleDto.getUpdateCount()+1);
 		}
 		occupationScale.setUpdateDatetime(new Date());
+		if (occupationScale.getContractType() == null) {
+			occupationScale.setContractType("");
+		}
+		if (occupationScale.getHourlyScaleOtRate() == null) {
+			occupationScale.setHourlyScaleOtRate(new BigDecimal(0.00));
+		}
+		if (occupationScale.getScaleProdFee() == null) {
+			occupationScale.setScaleProdFee(new BigDecimal(0.00));
+		}
+		if (occupationScale.getScaleProdFeeUnits() == null) {
+			occupationScale.setScaleProdFeeUnits("");
+		}
 		occupationScale = this.occupationScaleDao.saveOrUpdateContractUnionScheduleOccupationScale(occupationScale);
 		logger.info("ContractUnionScheduleOccupationScaleServiceImpl -> saveOrUpdateContractUnionScheduleOccupationScale");
 		BeanUtils.copyProperties(occupationScale, occupationScaleDto);
