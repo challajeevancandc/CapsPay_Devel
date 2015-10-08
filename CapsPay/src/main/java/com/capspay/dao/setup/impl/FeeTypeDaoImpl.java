@@ -1,16 +1,20 @@
 package com.capspay.dao.setup.impl;
 
+import java.util.ArrayList;
 import java.util.List;
 
 import javax.persistence.EntityManager;
 import javax.persistence.PersistenceContext;
 import javax.persistence.Query;
 
+import org.mybatis.spring.SqlSessionTemplate;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Repository;
 
 import com.capspay.dao.setup.FeeTypeDao;
+import com.capspay.dto.setup.FeeTypeComboDto;
 import com.capspay.model.setup.FeeType;
 /**
  * DB layer for cf_fee_type(FeeType) table
@@ -25,6 +29,9 @@ public class FeeTypeDaoImpl implements FeeTypeDao {
 	
 	@PersistenceContext
 	private EntityManager entityManager;
+	
+	@Autowired
+	private SqlSessionTemplate sessionTemplate;
 
 	
 	@Override
@@ -74,7 +81,22 @@ public class FeeTypeDaoImpl implements FeeTypeDao {
 //		return feeTypeComboList;
 //	}
 
+	/**
+	 * to get the all FeeType combo list
+	 * 
+	 */
+
+	@Override
+	public List<FeeTypeComboDto> getFeeTypeComboList(String feeType) {
+		logger.info("FeeTypeDaoImpl -> getFeeTypeComboList");
+		feeType = "";
+		List<FeeTypeComboDto> feeTypeComboList = new ArrayList<FeeTypeComboDto>();
+		feeTypeComboList = sessionTemplate.selectList("feeTypeComboSqlMap.getFeeTypeComboList",feeType);
+		return feeTypeComboList;
+	}
+	
 	public void setEntityManager(EntityManager entityManager) {
 		this.entityManager = entityManager;
 	}
+	
 }

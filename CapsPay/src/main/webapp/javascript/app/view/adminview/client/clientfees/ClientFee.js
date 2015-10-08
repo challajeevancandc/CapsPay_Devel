@@ -97,49 +97,49 @@ Ext.define('CapsPay.view.adminview.client.clientfees.ClientFee', {
 			minWidth : 200,
 			flex : 1,
 			hidden : true,
-			dataIndex : 'minPersonInvoiceAmt'
+			dataIndex : 'minimumPersonInvoiceAmount'
 		}, {
 			text : 'Cap Person Invoice Amt',
 			minWidth : 200,
 			flex : 1,
 			hidden : true,
-			dataIndex : 'capPersonInvoiceAmt'
+			dataIndex : 'capPersonInvoiceAmount'
 		}, {
 			text : 'Min Person Day Invoice Amt',
 			minWidth : 200,
 			flex : 1,
 			hidden : true,
-			dataIndex : 'minPersonDayInvoiceAmt'
+			dataIndex : 'minimumPersonDayInvoiceAmount'
 		}, {
 			text : 'Cap Person Day Invoice Amt',
 			minWidth : 200,
 			flex : 1,
 			hidden : true,
-			dataIndex : 'capPersonDayInvoiceAmt'
+			dataIndex : 'capPersonDayInvoiceAmount'
 		}, {
 			text : 'Min Person Period Invoice Amt',
 			minWidth : 200,
 			flex : 1,
 			hidden : true,
-			dataIndex : 'minPersonPeriodInvoiceAmt'
+			dataIndex : 'minimumPersonPeriodInvoiceAmount'
 		}, {
 			text : 'Cap Person Period Invoice Amt',
 			minWidth : 200,
 			flex : 1,
 			hidden : true,
-			dataIndex : 'capPersonPeriodInvoiceAmt'
+			dataIndex : 'capPersonPeriodInvoiceAmount'
 		}, {
 			text : 'Min Invoice Amt',
 			minWidth : 200,
 			flex : 1,
 			hidden : true,
-			dataIndex : 'minInvoiceAmt'
+			dataIndex : 'minimumInvoiceAmount'
 		}, {
 			text : 'Cap Total Invoice Amt',
 			minWidth : 200,
 			flex : 1,
 			hidden : true,
-			dataIndex : 'capTotalInvoiceAmt'
+			dataIndex : 'capTotalInvoiceAmount'
 		}, {
 			text : 'Client Fee Id',
 			minWidth : 100,
@@ -181,6 +181,8 @@ Ext.define('CapsPay.view.adminview.client.clientfees.ClientFee', {
 		header : false,
 		reference : 'clientFeeForm'
 	}
-
-	]
+	],
+	listeners:{
+		afterrender : 'populateFeeListBasedOnClient'
+	}
 });

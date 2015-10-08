@@ -1,5 +1,6 @@
 package com.capspay.controller.setup;
 
+import java.util.ArrayList;
 import java.util.List;
 
 import org.slf4j.Logger;
@@ -12,6 +13,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.capspay.dto.setup.FeeTypeComboDto;
 import com.capspay.dto.setup.FeeTypeDto;
 import com.capspay.service.setup.FeeTypeService;
 import com.capspay.utils.ResponseList;
@@ -55,7 +57,6 @@ public class FeeTypeController {
 		} catch (Exception e) {
 			return new ResponseList<List<FeeTypeDto>>(null, 0L, false);
 		}
-
 	}
 	
 	/**
@@ -74,9 +75,21 @@ public class FeeTypeController {
 			return feeTypeDto;
 		}
 	}
+	/**
+	 * get all Fee Type combo list 
+	 * 
+	 * @return FeeTypeComboDto List
+	 */
+	@RequestMapping(value = "/feeTypeController/getFeeTypeComboList", method = RequestMethod.GET)
+	public @ResponseBody
+	List<FeeTypeComboDto> getFeeTypeComboList(final String feeType) {
+		logger.info("FeeTypeController -> getFeeTypeComboList");
+		List<FeeTypeComboDto> feeTypeComboList = new ArrayList<FeeTypeComboDto>();
+		feeTypeComboList = feeTypeService.getFeeTypeComboList(feeType);
+		return feeTypeComboList;
+	}
 
 	public void setFeeTypeService(FeeTypeService feeTypeService) {
 		this.feeTypeService = feeTypeService;
 	}
-	
 }

@@ -93,7 +93,11 @@ public class ClientFees implements Serializable {
 	}
 
 	public void setClientFeeId(Long clientFeeId) {
-		this.clientFeeId = clientFeeId;
+		if(clientFeeId == null){
+			this.clientFeeId = 0L;
+		}else{
+			this.clientFeeId = clientFeeId;
+		}
 	}
 
 	public Long getClientId() {

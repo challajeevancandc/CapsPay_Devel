@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+ 
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="clientFeeSqlMap">
+    
+    <select id="getclientFeeList" resultType="com.capspay.dto.client.ClientFeesDto">
+	 SELECT DISTINCT
+           t1.tk1_val AS costCode,
+          t2.fee_type AS feeType,
+          t2.idfee_type AS feeTypeId,
+          COALESCE(CASE WHEN t1.is_default = 1 THEN t2.not_before_client_payroll_weeks ELSE t1.not_before_client_payroll_weeks END,0) AS notBeforeClientPayrollWeeks,
+          COALESCE(CASE WHEN t1.is_default = 1 THEN t2.not_before_client_total_gross ELSE t1.not_before_client_total_gross END,0) AS notBeforeClientTotalGross,
+          COALESCE(CASE WHEN t1.is_default = 1 THEN t2.min_invoice_amt ELSE t1.min_invoice_amt END,0) AS minimumInvoiceAmount,
+          COALESCE(CASE WHEN t1.is_default = 1 THEN t2.min_person_invoice_amt ELSE t1.min_person_invoice_amt END,0) AS minimumPersonInvoiceAmount,
+          COALESCE(CASE WHEN t1.is_default = 1 THEN t2.cap_person_invoice_amt ELSE t1.cap_person_invoice_amt END,0) AS capPersonInvoiceAmount,
+          COALESCE(CASE WHEN t1.is_default = 1 THEN t2.cap_person_day_invoice_amt ELSE t1.cap_person_day_invoice_amt END,0) AS capPersonDayInvoiceAmount,
+          COALESCE(CASE WHEN t1.is_default = 1 THEN t2.min_person_day_invoice_amt ELSE t1.min_person_day_invoice_amt END,0) AS minimumPersonDayInvoiceAmount,
+          COALESCE(CASE WHEN t1.is_default = 1 THEN t2.cap_person_period_invoice_amt ELSE t1.cap_person_period_invoice_amt END,0) AS capPersonPeriodInvoiceAmount,
+          COALESCE(CASE WHEN t1.is_default = 1 THEN t2.min_person_period_invoice_amt ELSE t1.min_person_period_invoice_amt END,0) AS minimumPersonPeriodInvoiceAmount,
+          COALESCE(CASE WHEN t1.is_default = 1 THEN t2.cap_ytd_limit_amt ELSE t1.cap_ytd_limit_amt END,0) AS capPersonYTDAmount,
+          COALESCE(CASE WHEN t1.is_default = 1 THEN t2.cap_total_invoice_amt ELSE t1.cap_total_invoice_amt END,0) AS capTotalInvoiceAmount,
+          t1.rate AS rate,
+          t1.is_default AS isDefault,
+          t1.idclient_fee AS clientFeeId,
+          t1.not_before_pay_date as notBeforePayDate,
+          t1.create_datetime AS createDatetime,
+          t1.update_datetime AS updateDatetime,
+          t1.update_count AS updateCount,
+          t3.user_id AS userId,
+          t1.update_user AS updateUser,
+          t1.deleted AS deleted,
+          t1.idclient AS clientId,
+          t2.rate as defaultRate,
+          t2.description as description
+      FROM 
+          cl_client_fee t1 
+          INNER JOIN cf_fee_type t2 ON t1.idfee_type = t2.idfee_type AND t2.deleted = 0
+          LEFT OUTER JOIN sys_security_user t3 ON t1.update_user = t3.idsecurity_user
+      WHERE
+          t1.deleted = 0
+          AND t1.idclient = #{clientId}
+       ORDER BY
+          feeType,
+          rate,
+          feeTypeId;
+
+    </select>
+</mapper>

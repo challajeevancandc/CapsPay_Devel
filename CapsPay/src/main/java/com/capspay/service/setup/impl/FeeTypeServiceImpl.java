@@ -12,6 +12,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.capspay.dao.setup.FeeTypeDao;
+import com.capspay.dto.setup.FeeTypeComboDto;
 import com.capspay.dto.setup.FeeTypeDto;
 import com.capspay.model.setup.FeeType;
 import com.capspay.service.setup.FeeTypeService;
@@ -109,6 +110,18 @@ public class FeeTypeServiceImpl implements FeeTypeService {
 //		return feeTypeComboDtoList;
 //	}
 
+	@Override
+	public List<FeeTypeComboDto> getFeeTypeComboList(String feeType) {
+		logger.info("LocationServiceImpl -> getFeeTypeComboList");
+		List<FeeTypeComboDto> feeTypeComboList = new ArrayList<FeeTypeComboDto>();
+		try {
+			feeTypeComboList = feeTypeDao.getFeeTypeComboList(feeType);
+		} catch (Exception e) {
+			e.printStackTrace();
+		}
+		return feeTypeComboList;
+	}
+	
 	public void setFeeTypeDao(FeeTypeDao feeTypeDao) {
 		this.feeTypeDao = feeTypeDao;
 	}

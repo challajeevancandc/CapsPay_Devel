@@ -48,9 +48,9 @@ Ext.define('CapsPay.view.adminview.client.clientfees.ClientFeeForm', {
 				selectOnFocus : true,
 				fieldLabel : 'Fee Type',
 				reference : 'feeTypeCombo',
-//				bind : {
-//					store : '{feeTypeComboList}'
-//				},
+				bind : {
+					store : '{feeTypeComboList}'
+				},
 				maxWidth : 600,
 				width:'90%',
 				allowBlank : false,
@@ -250,12 +250,12 @@ Ext.define('CapsPay.view.adminview.client.clientfees.ClientFeeForm', {
 						bind:{
 							hidden : '{!defaultCheckBoxField.checked}'
 						},
-						name : 'minPersonInvoiceAmt'
+						name : 'minimumPersonInvoiceAmount'
 					},
 					{
 						xtype : 'customnumberfield',
 						width : 100,
-						name : 'minPersonInvoiceAmt',
+						name : 'minimumPersonInvoiceAmount',
 						reference : 'minPersonInvoiceAmtNumberField',
 						bind:{
 							hidden : '{defaultCheckBoxField.checked}'
@@ -275,12 +275,12 @@ Ext.define('CapsPay.view.adminview.client.clientfees.ClientFeeForm', {
 						bind:{
 							hidden : '{!defaultCheckBoxField.checked}'
 						},
-						name : 'capPersonInvoiceAmt'
+						name : 'capPersonInvoiceAmount'
 					}, 
 					{
 						xtype : 'customnumberfield',
 						width : 100,
-						name : 'capPersonInvoiceAmt',
+						name : 'capPersonInvoiceAmount',
 						reference : 'capPersonInvoiceAmtNumberField',
 						bind:{
 							hidden : '{defaultCheckBoxField.checked}'
@@ -317,12 +317,12 @@ Ext.define('CapsPay.view.adminview.client.clientfees.ClientFeeForm', {
 						bind:{
 							hidden : '{!defaultCheckBoxField.checked}'
 						},
-						name : 'minPersonDayInvoiceAmt'
+						name : 'minimumPersonDayInvoiceAmount'
 					},
 					{
 						xtype : 'customnumberfield',
 						width : 100,
-						name : 'minPersonDayInvoiceAmt',
+						name : 'minimumPersonDayInvoiceAmount',
 						reference : 'minPersonDayInvoiceAmtNumberField',
 						bind:{
 							hidden : '{defaultCheckBoxField.checked}'
@@ -342,12 +342,12 @@ Ext.define('CapsPay.view.adminview.client.clientfees.ClientFeeForm', {
 						bind:{
 							hidden : '{!defaultCheckBoxField.checked}'
 						},
-						name : 'capPersonDayInvoiceAmt'
+						name : 'capPersonDayInvoiceAmount'
 					},
 					{
 						xtype : 'customnumberfield',
 						width : 100,
-						name : 'capPersonDayInvoiceAmt',
+						name : 'capPersonDayInvoiceAmount',
 						reference : 'capPersonDayInvoiceAmtNumberField',
 						bind:{
 							hidden : '{defaultCheckBoxField.checked}'
@@ -384,12 +384,12 @@ Ext.define('CapsPay.view.adminview.client.clientfees.ClientFeeForm', {
 						bind:{
 							hidden : '{!defaultCheckBoxField.checked}'
 						},
-						name : 'minPersonPeriodInvoiceAmt'
+						name : 'minimumPersonPeriodInvoiceAmount'
 					},
 					{
 						xtype : 'customnumberfield',
 						width : 100,
-						name : 'minPersonPeriodInvoiceAmt',
+						name : 'minimumPersonPeriodInvoiceAmount',
 						reference : 'minPersonPeriodInvoiceAmtNumberField',
 						bind:{
 							hidden : '{defaultCheckBoxField.checked}'
@@ -409,12 +409,12 @@ Ext.define('CapsPay.view.adminview.client.clientfees.ClientFeeForm', {
 						bind:{
 							hidden : '{!defaultCheckBoxField.checked}'
 						},
-						name : 'capPersonPeriodInvoiceAmt'
+						name : 'capPersonPeriodInvoiceAmount'
 					},
 					{
 						xtype : 'customnumberfield',
 						width : 100,
-						name : 'capPersonPeriodInvoiceAmt',
+						name : 'capPersonPeriodInvoiceAmount',
 						reference : 'capPersonPeriodInvoiceAmtNumberField',
 						bind:{
 							hidden : '{defaultCheckBoxField.checked}'
@@ -443,7 +443,7 @@ Ext.define('CapsPay.view.adminview.client.clientfees.ClientFeeForm', {
 					  labelWidth:150,
 					  fieldLabel : 'Total Person YTD Amt'
 				  }, 
-				  {
+				  /*{
 						xtype : 'displayfield',
 						width : 100,
 						submitValue : false,
@@ -470,7 +470,7 @@ Ext.define('CapsPay.view.adminview.client.clientfees.ClientFeeForm', {
 					    hideTrigger : true,
 					    keyNavEnabled : false,
 					    maxValue : 9999999
-					},
+					},*/
 					{
 						xtype : 'displayfield',
 						width : 100,
@@ -479,12 +479,12 @@ Ext.define('CapsPay.view.adminview.client.clientfees.ClientFeeForm', {
 						bind:{
 							hidden : '{!defaultCheckBoxField.checked}'
 						},
-						name : 'capTotalPersonYtdAmt'
+						name : 'capPersonYTDAmount'
 					},
 					{
 						xtype : 'customnumberfield',
 						width : 100,
-						name : 'capTotalPersonYtdAmt',
+						name : 'capPersonYTDAmount',
 						reference : 'capTotalPersonYtdAmtNumberField',
 						bind:{
 							hidden : '{defaultCheckBoxField.checked}'
@@ -521,12 +521,12 @@ Ext.define('CapsPay.view.adminview.client.clientfees.ClientFeeForm', {
 						bind:{
 							hidden : '{!defaultCheckBoxField.checked}'
 						},
-						name : 'minTotalInvoiceAmt'
+						name : 'minimumInvoiceAmount'
 					},
 					{
 						xtype : 'customnumberfield',
 						width : 100,
-						name : 'minTotalInvoiceAmt',
+						name : 'minimumInvoiceAmount',
 						reference : 'minTotalInvoiceAmtNumberField',
 						bind:{
 							hidden : '{defaultCheckBoxField.checked}'
@@ -546,12 +546,12 @@ Ext.define('CapsPay.view.adminview.client.clientfees.ClientFeeForm', {
 						bind:{
 							hidden : '{!defaultCheckBoxField.checked}'
 						},
-						name : 'capTotalInvoiceAmt'
+						name : 'capTotalInvoiceAmount'
 					},
 					{
 						xtype : 'customnumberfield',
 						width : 100,
-						name : 'capTotalInvoiceAmt',
+						name : 'capTotalInvoiceAmount',
 						reference : 'capTotalInvoiceAmtNumberField',
 						bind:{
 							hidden : '{defaultCheckBoxField.checked}'

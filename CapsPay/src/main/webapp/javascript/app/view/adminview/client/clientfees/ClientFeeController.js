@@ -26,5 +26,12 @@ Ext.define('CapsPay.view.adminview.client.clientfees.ClientFeeController', {
 						this.saveFormDetails(this.currentGrid, this.currentForm, formFieldValues, false);
 					}
 				}
-			}
+			},
+			populateFeeListBasedOnClient : function() {
+				debugger;
+				var clientCmb = Ext.ComponentQuery.query('#headerClientComboItemId')[0];
+				var clientFeeListStore = this.getStore('clientFeeList');
+				// load cost group combo based on eor selection header combo
+				Helper.getStoreRecordsBasedUponId(clientFeeListStore, clientCmb);
+			},
 		});
