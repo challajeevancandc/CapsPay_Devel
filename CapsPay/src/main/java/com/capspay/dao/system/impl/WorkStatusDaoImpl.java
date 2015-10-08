@@ -83,19 +83,15 @@ public class WorkStatusDaoImpl implements WorkStatusDao {
 	 */
 
 	@Override
-	@SuppressWarnings("unchecked")
-	public List<WorkStatus> getWorkStatusComboListByDistinctStatus(String filterParam) {
+	public List<WorkStatusComboDto> getWorkStatusComboListByDistinctStatus(String filterParam) {
 		logger.info("WorkStatusDaoImpl -> getWorkStatusComboListByDistinctStatus");
-		List<WorkStatus> workStatusComboList = new ArrayList<WorkStatus>();
-		Query query = null;
+		List<WorkStatusComboDto> workStatusComboDtoDistinctList = new ArrayList<WorkStatusComboDto>();
 		try {
-			query = entityManager.createNamedQuery(WorkStatus.GET_WORK_STATUS_COMBO_LIST);
-			
-			workStatusComboList = query.getResultList();
+			workStatusComboDtoDistinctList = sessionTemplate.selectList("workStatusComboSqlMap.getWorkStatusComboListByDistinctStatus");
 		} catch (Exception e) {
 			e.printStackTrace();
 		}
-		return workStatusComboList;
+		return workStatusComboDtoDistinctList;
 	}
 	
 	/**
@@ -110,6 +106,24 @@ public class WorkStatusDaoImpl implements WorkStatusDao {
 		List<WorkStatusComboDto> workStatusComboDtoList = new ArrayList<WorkStatusComboDto>();
 		try {
 			workStatusComboDtoList = sessionTemplate.selectList("workStatusComboSqlMap.getWorkStatusComboListForDayType");
+		} catch (Exception e) {
+			e.printStackTrace();
+		}
+		return workStatusComboDtoList;
+	}
+	
+	/**
+	 * to get the all Work Status combo list Add Pay COde
+	 * 
+	 * @author svangara
+	 */
+
+	@Override
+	public List<WorkStatusComboDto> getWorkStatusComboListAddPayCode() {
+		logger.info("WorkStatusDaoImpl -> getWorkStatusComboListAddPayCode");
+		List<WorkStatusComboDto> workStatusComboDtoList = new ArrayList<WorkStatusComboDto>();
+		try {
+			workStatusComboDtoList = sessionTemplate.selectList("workStatusComboSqlMap.getWorkStatusComboListAddPayCode");
 		} catch (Exception e) {
 			e.printStackTrace();
 		}

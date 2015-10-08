@@ -21,9 +21,7 @@ import javax.persistence.Table;
 @NamedQueries({
 	@NamedQuery(name="WorkStatus.getWorkStatusList" , 
             query="SELECT w FROM WorkStatus w WHERE w.deleted = 0 AND w.contractType = :contractType "
-            		+ "AND w.unionLocalId = :unionLocalId ORDER BY w.workStatusOrder, w.workStatusDescription "),
-	@NamedQuery(name = "WorkStatus.getWorkStatusComboListByDistinctStatus", 
-							query = "SELECT w FROM WorkStatus w WHERE w.deleted = 0  ORDER BY w.workStatusDescription") 
+            		+ "AND w.unionLocalId = :unionLocalId ORDER BY w.workStatusOrder, w.workStatusDescription ")
 })
 
 @Entity
@@ -33,7 +31,6 @@ public class WorkStatus implements Serializable {
 	private static final long serialVersionUID = -8682682514627003566L;
 
 	public static final String GET_WORK_STATUS_LIST = "WorkStatus.getWorkStatusList";
-	public static final String GET_WORK_STATUS_COMBO_LIST = "WorkStatus.getWorkStatusComboListByDistinctStatus";
 	
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)

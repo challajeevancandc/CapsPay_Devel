@@ -44,6 +44,13 @@ Ext.define('CapsPay.view.adminview.system.paytypemapping.PayTypeMappingForm', {
 	{
 		fieldLabel : 'Htg Pay Code',
 		allowBlank : false,
+		bind : {
+			store : '{htgPayCodeComboList}'
+		},
+		valueField : 'workStatus',
+		displayField : 'workStatusDescription',
+		queryMode : 'local',
+		forceSelection : true,
 		//anchor:'40%',
 		//maxLength:20,
 		name : 'htgPayCode'
@@ -52,8 +59,8 @@ Ext.define('CapsPay.view.adminview.system.paytypemapping.PayTypeMappingForm', {
 		bind : {
 			store : '{WorkStatusListByDistinctStatus}'
 		},
-		valueField : 'workStatusDesc',
-		displayField : 'workStatusDesc',
+		valueField : 'workStatus',
+		displayField : 'workStatusDescription',
 		queryMode : 'local',
 		forceSelection : true,
 		//anchor:'40%',

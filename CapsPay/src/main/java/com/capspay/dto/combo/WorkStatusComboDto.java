@@ -10,6 +10,11 @@ public class WorkStatusComboDto implements Serializable {
 	private String workStatus;
 	private String workStatusDescription;
 
+	public WorkStatusComboDto(String workStatus, String workStatusDescription) {
+		this.workStatus = workStatus;
+		this.workStatusDescription = workStatusDescription;
+	}
+
 	public String getWorkStatus() {
 		return workStatus;
 	}
