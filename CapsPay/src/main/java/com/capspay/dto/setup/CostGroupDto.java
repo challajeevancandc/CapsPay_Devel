@@ -2,6 +2,7 @@ package com.capspay.dto.setup;
 
 import java.io.Serializable;
 import java.util.Date;
+import java.util.List;
 
 public class CostGroupDto implements Serializable {
 
@@ -18,6 +19,7 @@ public class CostGroupDto implements Serializable {
 	private Date updateDatetime;
 	private Long updateUser;
 	private Boolean success = false;
+	private List<CostGroupDetailDto> costGroupDetails;
 
 	
 
@@ -99,6 +101,14 @@ public class CostGroupDto implements Serializable {
 
 	public void setSuccess(Boolean success) {
 		this.success = success;
+	}
+
+	public List<CostGroupDetailDto> getCostGroupDetails() {
+		return costGroupDetails;
+	}
+
+	public void setCostGroupDetails(List<CostGroupDetailDto> costGroupDetails) {
+		this.costGroupDetails = costGroupDetails;
 	}
 
 }

@@ -26,7 +26,7 @@
 		<mapper resource="mybatis/clientBillingPoolSqlMap.xml"/>
 		<mapper resource="mybatis/clientOtherPayCostCodeSqlMap.xml"/>
 		<mapper resource="mybatis/otherPayDefinitionComboSqlMap.xml"/>
-
+		<mapper resource="mybatis/costGroupDetailSqlMap.xml"/>
 	</mappers>
 	
 </configuration>

@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+ 
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="costGroupDetailSqlMap">
+    <select id="getCostGroupDetailList" parameterType="com.capspay.dto.setup.CostGroupDetailDto" resultType="com.capspay.dto.setup.CostGroupDetailDto">
+    	SELECT
+			idcost_group_detail AS costGroupDetailId,
+			idcost_group AS costGroupId,
+			idcost_code AS costCodeId,
+			description AS description,
+			idCat_type AS catTypeId,
+			zz_ccostgrp AS costGrp,
+			zz_ccostcode AS costCode,
+			zz_ccattype AS catType,
+			Deleted AS Deleted,
+			update_count AS updateCount,
+			update_datetime AS updateDatetime,
+			update_user AS updateUser
+		FROM cc_cost_group_detail
+		WHERE (idcost_group = #{costGroupId} OR #{costGroupId} IS NULL)
+			  AND (zz_ccostcode = #{costCode} OR #{costCode} IS NULL)
+			  AND (idCat_type = #{catTypeId} OR #{catTypeId} IS NULL)
+			  AND deleted = 0
+		ORDER BY idcost_group_detail; 
+    </select>
+    
+    
+</mapper>
+
