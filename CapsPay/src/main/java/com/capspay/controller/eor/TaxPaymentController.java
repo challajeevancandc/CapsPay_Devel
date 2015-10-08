@@ -43,7 +43,7 @@ public class TaxPaymentController {
 		try {
 			logger.info("TaxPaymentController -> getTaxPaymentList");
 			
-			results =  taxPaymentService.getTaxPaymentList(1l, "", 2015, 1);
+			results =  taxPaymentService.getTaxPaymentList(eorId, state, taxYear, taxQuarter);
 
 		} catch (Exception e) {
 			e.printStackTrace();

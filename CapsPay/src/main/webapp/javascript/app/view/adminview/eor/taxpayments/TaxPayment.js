@@ -40,6 +40,7 @@ Ext.define('CapsPay.view.adminview.eor.taxpayments.TaxPayment', {
 			displayField : 'usState',
 			queryMode : 'local',
 			fieldLabel : 'Fed/State',
+			value : 'FED',
 			name : 'state',
 			labelWidth : 60,
 			width:'30%',
@@ -49,6 +50,9 @@ Ext.define('CapsPay.view.adminview.eor.taxpayments.TaxPayment', {
 			reference : 'cmbUSState',
 			bind : {
 				store : '{taxUSStateComboList}'
+			},
+			listeners : {
+				change : 'populateTaxPayment'
 			}
 		}, {
 			xtype : 'combo',
@@ -58,13 +62,18 @@ Ext.define('CapsPay.view.adminview.eor.taxpayments.TaxPayment', {
 			maxWidth:200,
 			labelSeparator : '',
 			margin : '0 0 0 10',
-			valueField : 'value',
-			displayField : 'name',
+			valueField : 'taxYear',
+			displayField : 'taxYear',
+			value : '2015',
+			reference : 'taxYearCmb',
 			queryMode : 'local',
 			fieldLabel : 'Tax Year',
 			name : 'taxYear',
 			bind : {
 				store : '{taxYearList}'
+			},
+			listeners : {
+				change : 'populateTaxPayment'
 			}
 		}, {
 			xtype : 'fieldcontainer',
@@ -81,10 +90,12 @@ Ext.define('CapsPay.view.adminview.eor.taxpayments.TaxPayment', {
 				name : 'taxCalPeriod',
 				checked : true,
 				inputValue : 1,
+//				uncheckedValue : 0,
 				maxWidth:50,
 				id : 'ytdCalculation',
+				reference : 'ytdCalculation',
 				listeners : {
-					change : 'rdbtnYtd'
+					change : 'populateTaxPayment'
 				}
 			}, {
 				xtype : 'displayfield',
@@ -96,18 +107,30 @@ Ext.define('CapsPay.view.adminview.eor.taxpayments.TaxPayment', {
 				boxLabel : '1st',
 				name : 'taxCalPeriod',
 				inputValue : 2,
-				id : 'firstQtr'
+				reference : 'firstQtr',
+				id : 'firstQtr',
+				listeners : {
+					change : 'populateTaxPayment'
+				}
 			}, {
 				boxLabel : '2nd',
 				name : 'taxCalPeriod',
 				inputValue : 3,
 				margin : '0 0 0 10',
-				id : 'secondQtr'
+				reference : 'secondQtr',
+				id : 'secondQtr',
+				listeners : {
+					change : 'populateTaxPayment'
+				}
 			}, {
 				boxLabel : '3rd',
 				name : 'taxCalPeriod',
 				inputValue : 4,
-				id : 'thirdQtr'
+				reference : 'thirdQtr',
+				id : 'thirdQtr',
+				listeners : {
+					change : 'populateTaxPayment'
+				}
 			}, {
 				boxLabel : '4th',
 				name : 'taxCalPeriod',
@@ -197,7 +220,10 @@ Ext.define('CapsPay.view.adminview.eor.taxpayments.TaxPayment', {
 			reference : 'taxPaymentForm'
 		}
 
-		]
+		],
+		listeners:{
+			afterrender:'populateTaxPayment'
+		}
 	} ]
 
 });
