@@ -29,6 +29,8 @@
 		<mapper resource="mybatis/costGroupDetailSqlMap.xml"/>
 		<mapper resource="mybatis/clientGrossCostCodeSqlMap.xml"/>
 		<mapper resource="mybatis/taxPaymentSqlMap.xml"/>
+		<mapper resource="mybatis/clientFeeSqlMap.xml"/>
+		<mapper resource="mybatis/feeTypeComboSqlMap.xml"/>
 	</mappers>
 	
 </configuration>

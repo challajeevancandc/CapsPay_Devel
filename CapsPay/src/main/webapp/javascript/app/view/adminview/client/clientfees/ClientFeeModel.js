@@ -24,7 +24,7 @@ Ext.define('CapsPay.view.adminview.client.clientfees.ClientFeeModel', {
 		},
 		feeTypeComboList : {
 			model : 'CapsPay.model.setup.FeeType',
-			autoLoad : false,
+			autoLoad : true,
 			proxy : {
 				type : 'ajax',
 				url : 'feeTypeController/getFeeTypeComboList',

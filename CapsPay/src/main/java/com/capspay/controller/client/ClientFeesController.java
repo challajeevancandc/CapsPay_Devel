@@ -14,7 +14,6 @@ import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.capspay.dto.client.ClientFeesDto;
-import com.capspay.model.client.ClientFees;
 import com.capspay.service.client.ClientFeesService;
 
 
@@ -57,12 +56,13 @@ public class ClientFeesController {
 	 */
 	@RequestMapping(value = "/clientFeesController/saveOrUpdateClientFees", method = RequestMethod.POST, headers = "Accept=application/json")
 	public @ResponseBody
-	ClientFees saveOrUpdateClientFees(@RequestBody ClientFees clientFees) {
+	ClientFeesDto saveOrUpdateClientFees(@RequestBody ClientFeesDto clientFeesDto) {
 		try {
 			logger.info("ClientFeesController -> saveOrUpdateClientFees");
+			clientFeesDto = clientFeesService.saveOrUpdateClientFees(clientFeesDto);
 		} catch (Exception e) {
 			e.printStackTrace();
 		}
-		return null;
+		return clientFeesDto;
 	}
 }

@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+ 
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="feeTypeComboSqlMap">
+    
+    <select id="getFeeTypeComboList" resultType="com.capspay.dto.setup.FeeTypeComboDto">
+    	SELECT
+           t1.idfee_type AS feeTypeId,
+           CONCAT(t1.fee_type,' - ',t1.description) AS feeType
+      FROM 
+          cf_fee_type t1
+      WHERE
+          t1.deleted = 0
+      AND t1.is_allow_for_batch = 1
+      AND t1.fee_type >= #{feeType}
+      ORDER BY
+          t1.fee_type,
+          t1.update_datetime,
+          t1.update_user
+    </select>
+</mapper>
+

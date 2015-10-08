@@ -1,0 +1,30 @@
+package com.capspay.dto.setup;
+
+import java.io.Serializable;
+
+/**
+ * @author apuppala
+ *
+ */
+public class FeeTypeComboDto implements Serializable {
+
+	private static final long serialVersionUID = -960406703968387669L;
+	
+	private Long feeTypeId;
+	private String feeType;
+	
+	
+	public Long getFeeTypeId() {
+		return feeTypeId;
+	}
+	public void setFeeTypeId(Long feeTypeId) {
+		this.feeTypeId = feeTypeId;
+	}
+	public String getFeeType() {
+		return feeType;
+	}
+	public void setFeeType(String feeType) {
+		this.feeType = feeType;
+	}
+
+}

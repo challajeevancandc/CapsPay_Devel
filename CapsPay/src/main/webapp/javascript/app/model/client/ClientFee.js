@@ -57,35 +57,35 @@ Ext.define('CapsPay.model.client.ClientFee', {
 				type : 'float'
 			},
 			{
-				name : 'minPersonInvoiceAmt',
+				name : 'minimumPersonInvoiceAmount',
 				type : 'float'
 			},
 			{
-				name : 'capPersonInvoiceAmt',
+				name : 'capPersonInvoiceAmount',
 				type : 'float'
 			},
 			{
-				name : 'minPersonDayInvoiceAmt',
+				name : 'minimumPersonDayInvoiceAmount',
 				type : 'float'
 			},
 			{
-				name : 'capPersonDayInvoiceAmt',
+				name : 'minimumPersonDayInvoiceAmount',
 				type : 'float'
 			},
 			{
-				name : 'minPersonPeriodInvoiceAmt',
+				name : 'minimumPersonPeriodInvoiceAmount',
 				type : 'float'
 			},
 			{
-				name : 'capPersonPeriodInvoiceAmt',
+				name : 'capPersonPeriodInvoiceAmount',
 				type : 'float'
 			},
 			{
-				name : 'minInvoiceAmt',
+				name : 'minimumInvoiceAmount',
 				type : 'float'
 			},
 			{
-				name : 'capTotalInvoiceAmt',
+				name : 'capTotalInvoiceAmount',
 				type : 'float'
 			},
 			{

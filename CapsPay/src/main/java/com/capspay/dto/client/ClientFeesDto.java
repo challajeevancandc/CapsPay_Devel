@@ -4,11 +4,12 @@ import java.io.Serializable;
 import java.math.BigDecimal;
 import java.util.Date;
 
+/**
+ * @author apuppala
+ *
+ */
 public class ClientFeesDto implements Serializable {
 
-	/**
-	 * 
-	 */
 	private static final long serialVersionUID = -982964397055767872L;
 	
 	private Long clientFeeId;
@@ -19,7 +20,7 @@ public class ClientFeesDto implements Serializable {
 	private BigDecimal minimumPersonInvoiceAmount;
 	private int notBeforeClientPayrollWeeks;
 	private BigDecimal notBeforeClientTotalGross;
-	private BigDecimal capPersonDayInvoiceAmt;
+	private BigDecimal capPersonDayInvoiceAmount;
 	private BigDecimal minimumPersonDayInvoiceAmount;
 	private BigDecimal capPersonPeriodInvoiceAmount;
 	private BigDecimal minimumPersonPeriodInvoiceAmount;
@@ -35,6 +36,9 @@ public class ClientFeesDto implements Serializable {
 	private Date notBeforePayDate;
 	private int updateUser;	//user Id
 	private String userId;	//user Name Login name
+	private String feeType;
+	private BigDecimal defaultRate;
+	private String description;
 	
 	public Long getClientFeeId() {
 		return clientFeeId;
@@ -84,11 +88,11 @@ public class ClientFeesDto implements Serializable {
 	public void setNotBeforeClientTotalGross(BigDecimal notBeforeClientTotalGross) {
 		this.notBeforeClientTotalGross = notBeforeClientTotalGross;
 	}
-	public BigDecimal getCapPersonDayInvoiceAmt() {
-		return capPersonDayInvoiceAmt;
+	public BigDecimal getCapPersonDayInvoiceAmount() {
+		return capPersonDayInvoiceAmount;
 	}
-	public void setCapPersonDayInvoiceAmt(BigDecimal capPersonDayInvoiceAmt) {
-		this.capPersonDayInvoiceAmt = capPersonDayInvoiceAmt;
+	public void setCapPersonDayInvoiceAmount(BigDecimal capPersonDayInvoiceAmount) {
+		this.capPersonDayInvoiceAmount = capPersonDayInvoiceAmount;
 	}
 	public BigDecimal getCapPersonInvoiceAmount() {
 		return capPersonInvoiceAmount;
@@ -183,4 +187,23 @@ public class ClientFeesDto implements Serializable {
 	public void setUserId(String userId) {
 		this.userId = userId;
 	}
+	public String getFeeType() {
+		return feeType;
+	}
+	public void setFeeType(String feeType) {
+		this.feeType = feeType;
+	}
+	public BigDecimal getDefaultRate() {
+		return defaultRate;
+	}
+	public void setDefaultRate(BigDecimal defaultRate) {
+		this.defaultRate = defaultRate;
+	}
+	public String getDescription() {
+		return description;
+	}
+	public void setDescription(String description) {
+		this.description = description;
+	}
+	
 }
