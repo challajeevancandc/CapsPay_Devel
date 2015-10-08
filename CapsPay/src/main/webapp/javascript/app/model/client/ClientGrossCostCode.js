@@ -21,11 +21,11 @@ Ext.define('CapsPay.model.client.ClientGrossCostCode', {
 				type : 'int'
 			},
 			{
-				name : 'scheduleId',
+				name : 'contractUnionScheduleId',
 				type : 'int'
 			},
 			{
-				name : 'scheduleOccupationId',
+				name : 'contractUnionScheduleOccupationId',
 				type : 'int'
 			},
 			{
@@ -45,7 +45,7 @@ Ext.define('CapsPay.model.client.ClientGrossCostCode', {
 				type : 'int'
 			},
 			{
-				name : 'schedule',
+				name : 'scheduleName', //shedule
 				type : 'string'
 			},
 			{
@@ -61,43 +61,43 @@ Ext.define('CapsPay.model.client.ClientGrossCostCode', {
 				type : 'string'
 			},
 			{
-				name : 'tk1Val',
+				name : 'tk1Value',
 				type : 'string'
 			},
 			{
-				name : 'tk2Val',
+				name : 'tk2Value',
 				type : 'string'
 			},
 			{
-				name : 'tk3Val',
+				name : 'tk3Value',
 				type : 'string'
 			},
 			{
-				name : 'tk4Val',
+				name : 'tk4Value',
 				type : 'string'
 			},
 			{
-				name : 'tk5Val',
+				name : 'tk5Value',
 				type : 'string'
 			},
 			{
-				name : 'tk6Val',
+				name : 'tk6Value',
 				type : 'string'
 			},
 			{
-				name : 'tk7Val',
+				name : 'tk7Value',
 				type : 'string'
 			},
 			{
-				name : 'tk8Val',
+				name : 'tk8Value',
 				type : 'string'
 			},
 			{
-				name : 'tk9Val',
+				name : 'tk9Value',
 				type : 'string'
 			},
 			{
-				name : 'tk10Val',
+				name : 'tk10Value',
 				type : 'string'
 			},
 			{
@@ -105,7 +105,7 @@ Ext.define('CapsPay.model.client.ClientGrossCostCode', {
 				type : 'int'
 			},
 			{
-				name : 'sortOrder',
+				name : 'clientId',
 				type : 'int'
 			},
 			{
