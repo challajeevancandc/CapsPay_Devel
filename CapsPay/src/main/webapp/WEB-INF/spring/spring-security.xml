@@ -5,35 +5,39 @@
 	http://www.springframework.org/schema/security
 	http://www.springframework.org/schema/security/spring-security-4.0.xsd">
 
-	<http auto-config="false" use-expressions="true" pattern="/javascript/**" security="none">
-		
-	</http> 
-	
-	<http
+<!-- 	<http pattern="/javascript/**" security="none" />
+	<http pattern="/resources/**" security="none" />
+	 -->
+<!-- 	<http
 		pattern="/loginController/**" 
 		create-session="stateless" entry-point-ref="restAuthenticationEntryPoint" security="none" >
-	</http>
+	</http> -->
 
-	<http
-		pattern="/**" 
-		create-session="stateless" entry-point-ref="restAuthenticationEntryPoint">
-		<custom-filter ref="authenticationTokenProcessingFilter" before="PRE_AUTH_FILTER" />
-	</http>
+	<http entry-point-ref="restAuthenticationEntryPoint">
+      <intercept-url pattern="/**" access="ROLE_ADMIN"/>
+ 
+      <form-login
+         authentication-success-handler-ref="mySuccessHandler"
+         authentication-failure-handler-ref="myFailureHandler"
+         login-page="/login.jsp"
+      />
+ 
+      <logout />
+   </http>
+ 
+   <beans:bean id="mySuccessHandler"
+      class="com.capspay.config.MySavedRequestAwareAuthenticationSuccessHandler"/>
+   <beans:bean id="myFailureHandler" class=
+     "org.springframework.security.web.authentication.SimpleUrlAuthenticationFailureHandler"/>
+ 
+   <authentication-manager alias="authenticationManager">
+      <authentication-provider>
+         <user-service>
+            <user name="temporary" password="temporary" authorities="ROLE_ADMIN"/>
+            <user name="user" password="user" authorities="ROLE_USER"/>
+         </user-service>
+      </authentication-provider>
+   </authentication-manager>
 	
-	<beans:bean id = "authenticationTokenProcessingFilter" class="com.capspay.config.AuthenticationTokenProcessingFilter">
-		<!-- <beans:property name="authenticationManager" ref="authenticationManager" /> -->
-	</beans:bean>
-	
-	
-<!-- 	<http use-expressions="true" create-session="always">
-		<intercept-url pattern="/**"  access="isAuthenticated()" />
-		<form-login login-page="/login.html"
-		authentication-failure-url="/login.html?project=sample-project&amp;error=true" />
-		<logout logout-success-url="/login.html?project=sample-project" />
-	</http>
- -->
-	<authentication-manager alias="authenticationManager" >
-		<authentication-provider user-service-ref="loginService" />
-	</authentication-manager>
 	
 </beans:beans>
