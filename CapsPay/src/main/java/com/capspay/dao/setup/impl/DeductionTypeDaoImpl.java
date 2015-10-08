@@ -13,6 +13,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Repository;
 
 import com.capspay.dao.setup.DeductionTypeDao;
+import com.capspay.dto.combo.DeductionTypeComboDto;
 import com.capspay.dto.setup.DeductionTypeDto;
 import com.capspay.model.common.DeductionClass;
 import com.capspay.model.setup.DeductionType;
@@ -74,6 +75,21 @@ public class DeductionTypeDaoImpl implements DeductionTypeDao {
 			e.printStackTrace();
 		}
 		return deductionClass;
+	}
+	
+	/**
+	 * Get DeductionType combo
+	 */
+	@Override
+	public List<DeductionTypeComboDto> getDeductionTypeComboList() {
+		logger.info("DeductionTypeDaoImpl -> getDeductionTypeComboList");
+		List<DeductionTypeComboDto> deductionTypeComboList = new ArrayList<DeductionTypeComboDto>();
+		try {
+			deductionTypeComboList = sessionTemplate.selectList("deductionTypeSqlMap.getDeductionTypeComboList");
+		} catch (Exception e) {
+			e.printStackTrace();
+		}
+		return deductionTypeComboList;
 	}
 	
 	public void setEntityManager(EntityManager entityManager) {
