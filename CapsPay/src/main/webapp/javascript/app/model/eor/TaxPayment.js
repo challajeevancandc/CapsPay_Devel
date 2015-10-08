@@ -14,6 +14,18 @@ Ext.define('CapsPay.model.eor.TaxPayment', {
 				type : 'int'
 			},
 			{
+				name : 'taxTypeId',
+				type : 'int'
+			},
+			{
+				name : 'bankId',
+				type : 'int'
+			},
+			{
+				name : 'eorId',
+				type : 'int'
+			},
+			{
 				name : 'state',
 				type : 'string'
 			},
@@ -31,26 +43,80 @@ Ext.define('CapsPay.model.eor.TaxPayment', {
 			},
 			{
 				name : 'fromPayYearMonth',
-				type : 'int'
+				type : 'string'
 			},
 			{
 				name : 'toPayYearMonth',
-				type : 'int'
+				type : 'string'
 			},
 			{
 				name : 'calculatedOn',
-				type : 'int'
+				type : 'float'
 			},
 			{
 				name : 'taxWithheld',
-				type : 'int'
+				type : 'float'
 			},
 			{
 				name : 'taxPaid',
-				type : 'int'
+				type : 'float'
 			},
 			{
-				name : 'taxToPay',
+				name : 'taxDue',
+				type : 'float'
+			},
+			{
+				name : 'paymentComment',
+				type : 'string'
+			},
+			{
+				name : 'sendToGl',
 				type : 'int'
+
+			},
+			{
+				name : 'sentToGl',
+				type : 'int'
+
+			},
+			{
+				name : 'taxYearMonth',
+				type : 'int'
+
+			},
+			{
+				name : 'paymentYearMonth',
+				type : 'int'
+
+			},
+			{
+				name : 'checkType',
+				type : 'string'
+
+			},
+			{
+				name : 'checkNumber',
+				type : 'string'
+
+			},
+			{
+				name : 'settlementDate',
+				type : 'date',
+				convert : function(v, record) {
+					return Ext.util.Format.date(new Date(
+							record.data.updateDatetime), Helper
+							.getDefaultDateTimeFormat());
+				}
+
+			},
+			{
+				name : 'liabilityDate',
+				type : 'date',
+				convert : function(v, record) {
+					return Ext.util.Format.date(new Date(
+							record.data.updateDatetime), Helper
+							.getDefaultDateTimeFormat());
+				}
+
 			} ]
 });
