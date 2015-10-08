@@ -137,19 +137,7 @@ Ext.define('CapsPay.view.main.MainModel', {
 				}
 			}
 		},
-		// for Work Status List By Distinct Status
-		WorkStatusListByDistinctStatus : {
-			model : 'CapsPay.model.system.WorkStatus',
-			autoLoad : true,
-			proxy : {
-				type : 'ajax',
-				url : 'workStatusController/getWorkStatusComboListByDistinctStatus',
-				reader : {
-					type : 'json',
-					rootProperty : 'd'
-				}
-			}
-		},
+		
 		
 		// for holiday definition combo list
 		holidayComboList : {
