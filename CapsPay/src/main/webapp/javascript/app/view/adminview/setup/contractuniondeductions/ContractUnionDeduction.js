@@ -45,8 +45,9 @@ Ext.define('CapsPay.view.adminview.setup.contractuniondeductions.ContractUnionDe
 							valueField : 'contractId',
 							displayField : 'contractName',
 							emptyText : 'Select Contract...',
-							reference : 'contractNameCombo',
+							reference : 'gridContractNameCmb',
 							queryMode : 'local',
+							name : 'contractId',
 							maxWidth : 400,
 							width : '50%',
 							listConfig : {
@@ -68,21 +69,31 @@ Ext.define('CapsPay.view.adminview.setup.contractuniondeductions.ContractUnionDe
 							labelSeparator : '',
 							margin : '0 10 0 10',
 							maxWidth : 180,
-							emptyText : 'Select...',
 							labelWidth:80,
 							bind : {
-								store : '{contractUnionLocalComboList}'
+								store : '{contractUnionComboListByContractId}'
 							},
-							valueField : 'unionLocalId',
-							displayField : 'value',
+							valueField : 'contractUnionId',
+							displayField : 'unionId',
 							queryMode : 'local',
-							name : 'unionLocal',
-							width : '25%'
+							name : 'contractUnionId',
+							reference : 'gridContractUnoinLocalCmb',
+							emptyText : 'Select Union...',
+							width : '25%',
+							listeners : {
+								select : 'onContractUnionLocalSelect'
+							}
 						}],
 
 				columns : [ {
 					xtype : 'rownumberer',
 					width : 40
+				}, {
+					text : 'Contract Union Deduction Id',
+					dataIndex : 'contractUnionDeductionId',
+					minWidth : 100,
+					hidden : true,
+					flex : 1
 				}, {
 					text : 'Priority',
 					dataIndex : 'priority',
@@ -105,9 +116,8 @@ Ext.define('CapsPay.view.adminview.setup.contractuniondeductions.ContractUnionDe
 					flex : 1
 				}, {
 					text : 'Rate',
-					dataIndex : 'rate',
-					minWidth : 150,
-					flex : 1
+					dataIndex : 'calculateRate',
+					minWidth : 80,
 				}, {
 					text : 'Contract Id',
 					dataIndex : 'contractId',
@@ -116,14 +126,12 @@ Ext.define('CapsPay.view.adminview.setup.contractuniondeductions.ContractUnionDe
 					flex : 1
 				}, {
 					text : 'YTD Limit',
-					dataIndex : 'ytdLimit',
-					minWidth : 150,
-					flex : 1
+					dataIndex : 'capYtdAmount',
+					minWidth : 80
 				}, {
 					text : 'Active',
-					dataIndex : 'active',
-					minWidth : 100,
-					flex : 1
+					dataIndex : 'isActive',
+					minWidth : 80
 				}
 
 				],

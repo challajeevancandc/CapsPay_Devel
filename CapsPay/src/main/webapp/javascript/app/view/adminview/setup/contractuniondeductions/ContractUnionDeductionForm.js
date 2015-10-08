@@ -57,14 +57,14 @@ Ext.define(	'CapsPay.view.adminview.setup.contractuniondeductions.ContractUnionD
 				xtype : 'combo',
 				selectOnFocus : true,
 				fieldLabel : 'Deduction Type',
-				/*
-				 * bind : { store : '{deductionTypeComboList}' },
-				 */
-				valueField : 'id',
-				displayField : 'value',
+				bind : { 
+					store : '{deductionTypeComboList}' 
+				},
+				valueField : 'deductionTypeId',
+				displayField : 'deductionType',
 				queryMode : 'local',
 //				allowBlank : false,
-				name : 'deductionType'
+				name : 'deductionTypeId'
 			}, {
 				xtype : 'datefield',
 				fieldLabel : 'Effective Date',
@@ -98,13 +98,13 @@ Ext.define(	'CapsPay.view.adminview.setup.contractuniondeductions.ContractUnionD
 				selectOnFocus : true,
 				fieldLabel : 'When to deduct',
 				bind : {
-					store : '{deductionPayComboList}'
+					store : '{whenToDeductionComboList}'
 				},
 				valueField : 'deductPayValue',
 				displayField : 'deductPayDescription',
 				queryMode : 'local',
 				forceSelection : true,
-				name : 'whenToDeduct'
+				name : 'payCycle'
 			}, {
 				xtype : 'customnumberfield',
 				fieldLabel : 'Cap Lifetime Amount',
@@ -112,7 +112,7 @@ Ext.define(	'CapsPay.view.adminview.setup.contractuniondeductions.ContractUnionD
 				decimalPrecision : 2,
 				maxWidth : 260,
 				allowBlank : false,
-				name : 'capLifeTimeAmount'
+				name : 'capLifetimeAmount'
 			}, {
 				xtype : 'customnumberfield',
 				fieldLabel : 'Cap Month Amount',
@@ -143,7 +143,7 @@ Ext.define(	'CapsPay.view.adminview.setup.contractuniondeductions.ContractUnionD
 				},
 				items : [ {
 					xtype : 'textfield',
-					name : 'vendorNumber',
+					name : 'prVendorId',
 					flex : 1
 				}, {
 					xtype : 'button',
@@ -198,7 +198,7 @@ Ext.define(	'CapsPay.view.adminview.setup.contractuniondeductions.ContractUnionD
 				displayField : 'value',
 				queryMode : 'local',
 				reference : 'cmbInActiveReason',
-				name : 'inactiveReason'
+				name : 'inActiveReason'
 			}, {
 				xtype : 'combo',
 				selectOnFocus : true,
@@ -228,7 +228,7 @@ Ext.define(	'CapsPay.view.adminview.setup.contractuniondeductions.ContractUnionD
 				decimalPrecision : 2,
 				maxWidth : 260,
 				allowBlank : false,
-				name : 'capYTDAmount'
+				name : 'capYtdAmount'
 			}, {
 				xtype : 'customnumberfield',
 				fieldLabel : 'Cap Check Amount',
@@ -280,24 +280,24 @@ Ext.define(	'CapsPay.view.adminview.setup.contractuniondeductions.ContractUnionD
 				inputValue : 1,
 				uncheckedValue : 0,
 				fieldLabel : 'Reduce Pensionable Wages',
-				name : 'reducePensionableWages'
+				name : 'isReducePensionableWages'
 			}, {
 				xtype : 'customnumberfield',
 				fieldLabel : 'Amount/Percentage',
 				decimalPrecision : 4,
-				name : 'amountPercentage'
+				name : 'calculateRate'
 			}, {
 				xtype : 'checkbox',
 				inputValue : 1,
 				uncheckedValue : 0,
 				fieldLabel : 'Zero Net Check',
 				reference : 'cbZeroNetCheck',
-				name : 'zeroNetCheck'
+				name : 'zeroNet'
 			}, {
 				xtype : 'customnumberfield',
 				fieldLabel : 'Cap YTD Catch-up Amount',
 				decimalPrecision : 2,
-				name : 'capYTDCatchupAmount'
+				name : 'capYtdCatchupAmount'
 			}, {
 				xtype : 'customnumberfield',
 				fieldLabel : 'Cap Work Period Amount',
@@ -309,13 +309,13 @@ Ext.define(	'CapsPay.view.adminview.setup.contractuniondeductions.ContractUnionD
 				inputValue : 1,
 				uncheckedValue : 0,
 				fieldLabel : 'Exclude Vac Pay',
-				name : 'excludeVacPay'
+				name : 'isExcludeVacationPay'
 			}, {
 				xtype : 'checkbox',
 				inputValue : 1,
 				uncheckedValue : 0,
 				fieldLabel : 'Exclude Hol Pay',
-				name : 'excludeHolPay'
+				name : 'isExcludeHolidayPay'
 			} ]
 		} ]
 	},
