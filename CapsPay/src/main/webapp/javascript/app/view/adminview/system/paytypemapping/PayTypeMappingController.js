@@ -8,6 +8,19 @@ Ext.define('CapsPay.view.adminview.system.paytypemapping.PayTypeMappingControlle
     /*this mixin provides the save/delete/update/clear/refresh functionality on respective button click*/
     mixins:['CapsPay.util.CommonToolbarFunction'],
     alias: 'controller.system-paytypemapping-viewctrl',
+    
+    onWorkStatusSelect : function(cmb, rec,eOpts) {
+		var workStatusDescCmb = this.lookupReference('workStatusDescCmb');
+		var workStatusListByDistinctStatusStore = this.getStore('WorkStatusListByDistinctStatus');
+		
+		if (workStatusDescCmb.getValue()) {
+			// To populate Work Status List
+			workStatusListByDistinctStatusStore.getProxy().setExtraParams({
+				'workStatusId' : workStatusDescCmb.getValue()
+			});
+			workStatusListByDistinctStatusStore.load();
+		}
+	},
     onContractSelect : function(cmb, rec, eOpts) {
 		var contractNameCmb = this.lookupReference('contractNameCmb');
 		var unionLocalStore = this.getStore('contractUnionComboListByContractId');
@@ -42,6 +55,20 @@ Ext.define('CapsPay.view.adminview.system.paytypemapping.PayTypeMappingControlle
 				'contractUnionScheduleId' : contractUnionScheduleCmb.getValue()
 			});
 			contractUnionScheduleOccStore.load();
+		}
+	},
+	// Saving/Updating the form
+	onSaveBtnClick : function(btn) {
+		debugger;
+		this.currentForm = this.lookupReference('payTypeMappingForm');
+		this.currentGrid = this.lookupReference('payTypeMappingGrid');
+		var formFieldValues = this.currentForm.getValues();
+		if(this.currentForm.isValid()){
+			if (formFieldValues.grossMappingId != null && formFieldValues.grossMappingId != '') { // update the record
+				this.saveFormDetails(this.currentGrid, this.currentForm, formFieldValues, true);
+			} else { // new record saving
+				this.saveFormDetails(this.currentGrid, this.currentForm, formFieldValues, false);
+			}
 		}
 	}
 });

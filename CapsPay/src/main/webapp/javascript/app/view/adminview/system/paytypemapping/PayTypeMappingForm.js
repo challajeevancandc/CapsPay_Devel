@@ -30,7 +30,7 @@ Ext.define('CapsPay.view.adminview.system.paytypemapping.PayTypeMappingForm', {
 	{
 		xtype : 'customtextfield',
 		fieldLabel : 'PayTypeMappingId',
-		name : 'PayTypeMappingId',
+		name : 'grossMappingId',
 		hidden : true,
 		width : '50%'
 	}, {
@@ -55,17 +55,23 @@ Ext.define('CapsPay.view.adminview.system.paytypemapping.PayTypeMappingForm', {
 		//maxLength:20,
 		name : 'htgPayCode'
 	}, {
+		xtype : 'combo',
+		selectOnFocus : true,
 		fieldLabel : 'Work Status',
 		bind : {
 			store : '{WorkStatusListByDistinctStatus}'
 		},
-		valueField : 'workStatus',
+
+		valueField : 'workStatusDescription',
 		displayField : 'workStatusDescription',
 		queryMode : 'local',
 		forceSelection : true,
-		//anchor:'40%',
-		//	    	   maxLength:45,
-		name : 'workStatusDesc'
+		maxWidth : 350,
+		name : 'workStatusDescription',
+		reference : 'workStatusDescCmb',
+		listeners : {
+			select : 'onWorkStatusSelect'
+		}
 	}, {
 		xtype : 'numberfield',
 		fieldLabel : 'Multiplier',
@@ -95,7 +101,7 @@ Ext.define('CapsPay.view.adminview.system.paytypemapping.PayTypeMappingForm', {
 		selectOnFocus : true,
 		fieldLabel : 'Contract Name',
 		hidden : false,
-		reference : 'contractCmb',
+		reference : 'contractNameCmb',
 		bind : {
 			store : '{contractList}'
 		},
@@ -114,6 +120,8 @@ Ext.define('CapsPay.view.adminview.system.paytypemapping.PayTypeMappingForm', {
 			select : 'onContractSelect'
 		}
 	}, {
+		xtype : 'combo',
+		selectOnFocus : true,
 		fieldLabel : 'Union Local',
 		maxWidth : 350,
 		bind : {
