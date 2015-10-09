@@ -57,6 +57,9 @@ private static final Logger logger = LoggerFactory.getLogger(ContractUnionDeduct
 			contractUnionDeduction.setUpdateCount(contractUnionDeductionDto.getUpdateCount()+1);
 		}
 		contractUnionDeduction.setUpdateDatetime(new Date());
+		if (contractUnionDeduction.getInActiveReason() == null) {
+			contractUnionDeduction.setInActiveReason("");
+		}
 		contractUnionDeduction = this.contractUnionDeductionDao.saveOrUpdateContractUnionDeduction(contractUnionDeduction);
 		logger.info("ContractUnionDeductionServiceImpl -> saveOrUpdateContractUnionDeduction");
 		BeanUtils.copyProperties(contractUnionDeduction, contractUnionDeductionDto);

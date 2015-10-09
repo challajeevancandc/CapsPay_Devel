@@ -64,7 +64,10 @@ Ext.define(	'CapsPay.view.adminview.setup.contractuniondeductions.ContractUnionD
 				displayField : 'deductionType',
 				queryMode : 'local',
 //				allowBlank : false,
-				name : 'deductionTypeId'
+				name : 'deductionTypeId',
+				listeners : {
+					select : 'onDeductionTypeSelect'
+				}
 			}, {
 				xtype : 'datefield',
 				fieldLabel : 'Effective Date',
@@ -173,6 +176,8 @@ Ext.define(	'CapsPay.view.adminview.setup.contractuniondeductions.ContractUnionD
 				xtype : 'displayfield',
 				fieldLabel : 'Description',
 				cls : 'displayfieldCls',
+				labelWidth : 90,
+				reference : 'descriptionDisplayField',
 				name : 'description'
 			}, {
 				xtype : 'numberfield',
@@ -270,6 +275,19 @@ Ext.define(	'CapsPay.view.adminview.setup.contractuniondeductions.ContractUnionD
 			items : [ {
 				xtype : 'displayfield',
 				cls : 'displayfieldCls',
+				hidden : true,
+				reference : 'dsfBillingDeduction',
+				fieldLabel : 'Billing Deduction'
+			},
+			{
+				xtype : 'hiddenfield',
+				reference : 'hiddenBilling',
+				name : 'isBillableDeduction'
+			},
+			{
+				xtype : 'displayfield',
+				cls : 'displayfieldCls',
+				reference : 'dsfEmpty',
 				fieldLabel : ''
 			}, {
 				xtype : 'displayfield',
