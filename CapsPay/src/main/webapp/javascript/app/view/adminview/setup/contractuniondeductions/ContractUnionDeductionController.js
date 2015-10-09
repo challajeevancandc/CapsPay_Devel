@@ -13,6 +13,20 @@ Ext.define('CapsPay.view.adminview.setup.contractuniondeductions.ContractUnionDe
 	mixins : [ 'CapsPay.util.CommonToolbarFunction' ],
 	requires:['CapsPay.view.adminview.setup.contractuniondeductions.VendorSearchWindow'],
 	alias : 'controller.setup-contractuniondeduction-viewctrl',
+	
+	onDeductionTypeSelect : function(field, newValue, oldValue) {
+		this.lookupReference('descriptionDisplayField').setValue(field.getSelectedRecord().get('description'));
+		this.lookupReference('hiddenBilling').setValue(field.getSelectedRecord().get('isBillableDeduction'));
+		if (this.lookupReference('hiddenBilling').getValue() == 1) {
+			this.lookupReference('dsfBillingDeduction').show();
+			this.lookupReference('dsfEmpty').hide();
+		} else {
+			this.lookupReference('dsfBillingDeduction').hide();
+			this.lookupReference('dsfEmpty').show();
+		}
+		
+	},
+	
 	onContractSelect : function(cmb, rec, eOpts) {
 		var contractNameCmb = this.lookupReference('gridContractNameCmb');
 		var unionLocalStore = this.getStore('contractUnionComboListByContractId');
@@ -36,23 +50,16 @@ Ext.define('CapsPay.view.adminview.setup.contractuniondeductions.ContractUnionDe
 			contractUnionDeductionStore.load();
 		}
 		// Searching the save button
-		var saveBtn = Ext.ComponentQuery.query('button[text="Save"]', this.getView())[0];
+		var saveBtn = Ext.ComponentQuery.query('button[text="Save"]', cmb.up('tabpanel').getActiveTab())[0];
 		if (saveBtn) {
-			//enabling save button
-			saveBtn.setDisabled(true);
+			// enabling save button
+			saveBtn.setDisabled(false);
 		}
 	},
 	openVendorSearchWin:function(btn){
 		//To Open the vendor search window
 		Ext.create('CapsPay.view.adminview.setup.contractuniondeductions.VendorSearchWindow');
-	},
-	
-	initViewModel : function(viewModel) { //used this viewmodel initialization function to disable the save button when viewmodel is initializing
-		var saveBtn = Ext.ComponentQuery.query('button[text="Save"]', this.getView())[0];
-		if (saveBtn != undefined)
-			saveBtn.setDisabled(true);
-	},
-	
+	},	
 
 	// Saving/Updating the form
 	onSaveBtnClick : function(btn) {
@@ -95,4 +102,12 @@ Ext.define('CapsPay.view.adminview.setup.contractuniondeductions.ContractUnionDe
 		}
 		return true;
 	},
+	
+	// used this viewmodel initialization function to disable the save
+	// button when viewmodel is initializing
+	initViewModel : function(viewModel) {
+		var saveBtn = Ext.ComponentQuery.query('button[text="Save"]', this.getView())[0];
+		if (saveBtn != undefined)
+			saveBtn.setDisabled(true);
+	}
 });
