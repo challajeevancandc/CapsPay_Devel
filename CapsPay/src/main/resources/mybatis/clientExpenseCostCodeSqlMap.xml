@@ -3,6 +3,51 @@
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 
 <mapper namespace="clientExpenseCostCodeSqlMap">
+<select id="getClientExpenseCostCodeListById" parameterType="java.lang.Long" resultType="com.capspay.dto.client.ClientExpenseCostCodeDto">
+
+	SELECT  t1.idcontract AS contractId,
+			t1.idclient AS clientId,
+			t1.work_zone AS workZone,
+			t1.prod AS prod,
+			t1.budget AS budget,
+			t1.contract_type AS contractType,
+			COALESCE(t1.idunioncontract, '') AS contractUnionId,
+			COALESCE(t5.union_id, '') AS unionId,
+			COALESCE(t1.idschedule, '') AS contractUnionScheduleId,
+			COALESCE(t6.schedule_name, '') AS scheduleName,
+			COALESCE(t1.idscheduleoccupation, '') AS contractUnionScheduleOccupationId,
+			COALESCE(t7.occ_code, '') AS occupationCode,
+			COALESCE(t1.idunion_jurisdiction, '') AS hireLocationId,
+			t1.idexpense_definition AS expenseDefinitionId,
+			t2.expense_code AS expenseCode,
+			t1.deleted AS deleted,
+			t1.update_count AS updateCount,
+			t1.update_datetime AS updateDatetime,
+<!-- 			su.user_id AS userId, -->
+			t1.update_user AS updateUser,
+			t1.idexpense_assignment AS clientExpenseCostCodeId,
+			COALESCE(t1.tk1_val, '') AS tk1Value,
+			COALESCE(t1.tk2_val, '') AS tk2Value,
+			COALESCE(t1.tk3_val, '') AS tk3Value,
+			COALESCE(t1.tk4_val, '') AS tk4Value,
+			COALESCE(t1.tk5_val, '') AS tk5Value,
+			COALESCE(t1.tk6_val, '') AS tk6Value,
+			COALESCE(t1.tk7_val, '') AS tk7Value,
+			COALESCE(t1.tk8_val, '') AS tk8Value,
+			COALESCE(t1.tk9_val, '') AS tk9Value,
+			COALESCE(t1.tk10_val, '') AS tk10Value
+	FROM as_expense_assignment t1
+		INNER JOIN as_expense_definition t2 ON t1.idexpense_definition = t2.idexpense_definition AND t2.deleted = 0
+		LEFT OUTER JOIN hg_union_contract t4 ON t4.idunioncontract = t1.idunioncontract AND t4.deleted = 0
+		LEFT OUTER JOIN ax_union_local t5 ON t4.idunionlocal = t5.idunionlocal AND t5.deleted = 0
+		LEFT OUTER JOIN hg_schedule t6 ON t6.idschedule = t1.idschedule AND t6.deleted = 0
+		LEFT OUTER JOIN hg_schedule_occupation t7 ON t7.idscheduleoccupation = t1.idscheduleoccupation AND t7.deleted = 0
+		LEFT OUTER JOIN sys_security_user su ON su.idsecurity_user = t1.update_user 
+	WHERE t1.deleted = 0 
+			AND t1.idexpense_assignment = #{clientExpenseCostCodeId}
+
+</select>
+
 <select id="getClientExpenseCostCodeList" parameterType="java.util.Map" resultType="com.capspay.dto.client.ClientExpenseCostCodeDto">
 
 	SELECT  t1.idcontract AS contractId,

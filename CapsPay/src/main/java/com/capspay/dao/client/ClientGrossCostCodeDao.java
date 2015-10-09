@@ -11,6 +11,6 @@ public interface ClientGrossCostCodeDao {
 	
 	ClientGrossCostCode saveOrUpdateClientGrossCostCode(ClientGrossCostCode clientGrossCostCode);
 	
-//	ClientGrossCostCodeDto getClientGrossCostCodeListById(Long clientGrossCostCodeId);
+	ClientGrossCostCodeDto getClientGrossCostCodeListById(Long clientGrossCostCodeId);
 
 }

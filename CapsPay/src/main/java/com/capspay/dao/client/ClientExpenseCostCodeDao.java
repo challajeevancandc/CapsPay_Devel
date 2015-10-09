@@ -14,4 +14,6 @@ public interface ClientExpenseCostCodeDao {
 	
 	List<ClientExpenseCostCodeBudgetDto> getClientExpenseCostCodeBudgeList();
 	
+	ClientExpenseCostCodeDto getClientExpenseCostCodeListById(Long clientExpenseCostCodeId);
+	
 }
