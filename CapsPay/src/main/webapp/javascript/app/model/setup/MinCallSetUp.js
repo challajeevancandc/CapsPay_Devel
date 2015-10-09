@@ -74,7 +74,7 @@ Ext.define('CapsPay.model.setup.MinCallSetUp', {
 			},
 			{
 				name : 'rpvMinimumCallMult',
-				type : 'float'
+				type : 'int'
 			},
 			{
 				name : 'unionContractId',

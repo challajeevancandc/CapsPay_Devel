@@ -40,7 +40,7 @@ Ext.define('CapsPay.view.adminview.setup.mincallsetup.MinCallSetUpModel', {
 		},
 		contractUnionComboListByContractId : {
 			model : 'CapsPay.model.setup.ContractUnion',
-			autoLoad : false,
+			autoLoad : true,
 //							autoDestroy : true,
 			proxy : {
 				type : 'ajax',
@@ -53,7 +53,7 @@ Ext.define('CapsPay.view.adminview.setup.mincallsetup.MinCallSetUpModel', {
 		},
 		contractUnionScheduleComboListByUnionId : {
 			model : 'CapsPay.model.setup.ContractUnionSchedule',
-			autoLoad : false,
+			autoLoad : true,
 			proxy : {
 				type : 'ajax',
 				url : 'contractUnionScheduleController/getContractUnionScheduleComboListByUnionId',
@@ -65,7 +65,7 @@ Ext.define('CapsPay.view.adminview.setup.mincallsetup.MinCallSetUpModel', {
 		},
 		contractUnionScheduleOccupationComboListByScheduleId : {
 			model : 'CapsPay.model.setup.ContractUnionScheduleOccupation',
-			autoLoad : false,
+			autoLoad : true,
 			proxy : {
 				type : 'ajax',
 				url : 'contractUnionScheduleOccupationController/getContractUnionScheduleOccupationComboListByScheduleId',
@@ -135,6 +135,7 @@ Ext.define('CapsPay.view.adminview.setup.mincallsetup.MinCallSetUpModel', {
 				}
 			}
 		},
+		
 		dayTypeComboList : {
 			model : 'CapsPay.model.system.WorkStatus',
 			autoLoad : true,

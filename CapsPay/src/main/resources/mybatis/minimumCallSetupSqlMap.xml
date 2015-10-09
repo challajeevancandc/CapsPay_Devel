@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+ 
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="minimumCallSetupSqlMap">
+    
+    <select id="getMinimumCallSetupList" parameterType="com.capspay.dto.setup.MinimumCallSetupDto" resultType="com.capspay.dto.setup.MinimumCallSetupDto">
+    	  SELECT
+          t1.idContract as contractId
+          ,t1.work_zone as workZone
+          ,t1.prod as prod
+          ,t1.budget as budget
+          ,coalesce(t1.project_category,'') as projectCategory
+          ,coalesce(t1.idUnionContract,'') as unionContractId
+          ,coalesce(t5.union_id,'') as unionId
+          ,coalesce(t1.idSchedule,'') as scheduleId
+          ,coalesce(t6.schedule_name,'') as schedule
+          ,coalesce(t1.idScheduleOccupation,'') as scheduleOccupationId
+          ,coalesce(t7.occ_code,'') as occCode
+          ,coalesce(t1.project_special_rule,'') as specialRule
+          ,coalesce(t1.number_of_days_worked,'') as numberOfDaysWorked
+          ,t1.Deleted as deleted
+          ,t1.update_count as updateCount
+          ,t1.update_datetime as updateDatetime
+          ,su.idsecurity_user as updateUser
+          ,t1.idhg_min_call_assignment as hgMinCallAssignmentId
+          ,t1.day_type as dayType
+          ,t1.day_number as dayNumber
+          ,t1.day_of_week as dayOfWeek
+          ,t1.min_call_hours as minimumCallHours
+          ,t1.rpv_min_call_hours as rpvMinimumCallHours
+          ,t1.rpv_min_call_mult as rpvMinimumCallMult
+      FROM 
+          hg_min_call_assignment t1
+          LEFT OUTER JOIN hg_union_contract t4 on t4.idunioncontract = t1.idunioncontract
+          LEFT OUTER JOIN ax_union_local t5 on t4.idUnionLocal = t5.idUnionLocal
+          LEFT OUTER JOIN hg_schedule t6 on t6.idSchedule = t1.idSchedule
+          LEFT OUTER JOIN hg_schedule_occupation t7 on t7.idScheduleOccupation = t1.idScheduleOccupation
+          LEFT OUTER JOIN sys_security_user su on su.idsecurity_user = t1.update_user
+      WHERE
+          t1.Deleted = 0
+          AND t1.idContract = #{contractId} 
+      ORDER BY
+          coalesce(t5.union_id,''),
+          coalesce(t6.schedule_name,''),
+          coalesce(t7.occ_code,''),
+          t1.budget,
+          coalesce(t1.project_special_rule,''),
+          coalesce(t1.project_category,''),
+          coalesce(t1.number_of_days_worked,''),
+          t1.work_zone,
+          t1.prod,
+          t1.day_type,
+          t1.day_number,
+          t1.day_of_week;
+    </select>
+</mapper>
