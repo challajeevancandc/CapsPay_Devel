@@ -145,6 +145,7 @@ Ext.define('CapsPay.view.adminview.setup.contractunionschedules.ContractUnionSch
 		// reset form value
 		this.lookupReference('contractUnionScheduleForm').reset();
 		if (contractUnionCmb.getValue()) {
+			debugger;
 			// To populate Contract Union Schedule List based on UnionLocalId
 			contractUnionScheduleStore.getProxy().setExtraParams({
 				'contractUnionId' : contractUnionCmb.getValue()

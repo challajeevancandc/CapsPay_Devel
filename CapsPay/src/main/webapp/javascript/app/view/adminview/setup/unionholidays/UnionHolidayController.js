@@ -26,7 +26,6 @@ Ext.define('CapsPay.view.adminview.setup.unionholidays.UnionHolidayController', 
 	onContractUnionLocalSelect : function(cmb, rec, eOpts) {
 		var contractNameCmb = this.lookupReference('gridContractNameCmb');
 		var unionLocalId = cmb.getSelectedRecord().get('unionLocalId');
-		this.lookupReference('txtUnionLocalId').setValue(rec.get('unionLocalId'));
 		var unionHolidayStore = this.getStore('setupUnionHolidaysList');
 		
 		if (unionLocalId) {
@@ -52,8 +51,9 @@ Ext.define('CapsPay.view.adminview.setup.unionholidays.UnionHolidayController', 
 		this.currentGrid = this.lookupReference('unionHolidayGrid');
 		var formFieldValues = this.currentForm.getValues();
 		formFieldValues.contractId = this.lookupReference('gridContractNameCmb').getValue();
+		formFieldValues.unionLocalId = this.lookupReference('gridContractUnoinLocalCmb').getValue();
 		// update the record
-		if (formFieldValues.contractUnionScheduleOccupationScaleId != null && formFieldValues.contractUnionScheduleOccupationScaleId != '') { 
+		if (formFieldValues.unionHolidayId != null && formFieldValues.unionHolidayId != '') { 
 			this.saveFormDetails(this.currentGrid, this.currentForm, formFieldValues, true);
 		} else { // new record saving
 			this.saveFormDetails(this.currentGrid, this.currentForm, formFieldValues, false);
