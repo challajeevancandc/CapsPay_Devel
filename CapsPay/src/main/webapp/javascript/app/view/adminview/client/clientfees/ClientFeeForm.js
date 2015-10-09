@@ -146,24 +146,14 @@ Ext.define('CapsPay.view.adminview.client.clientfees.ClientFeeForm', {
 					  xtype : 'displayfield',
 					  labelWidth:150,
 					  fieldLabel : 'Not Before Client Payroll'
-				  }, 
-				  {
-						xtype : 'displayfield',
-						width : 100,
-						submitValue : false,
-						reference : 'notBeforeClientPayrollWeeksDisplayField',
-						bind:{
-							hidden : '{!defaultCheckBoxField.checked}'
-						},
-						name : 'notBeforeClientPayrollWeeks'
-					},
+				  },
 					{
 						xtype : 'numberfield',
 						width : 100,
 						name : 'notBeforeClientPayrollWeeks',
 						reference : 'notBeforeClientPayrollWeeksNumberField',
 						bind:{
-							hidden : '{defaultCheckBoxField.checked}'
+							disabled : '{defaultCheckBoxField.checked}'
 						},
 						allowDecimals: false,
 						value : 0,
@@ -173,23 +163,13 @@ Ext.define('CapsPay.view.adminview.client.clientfees.ClientFeeForm', {
 					    keyNavEnabled : false,
 					    maxLength : 4
 					},
-					 {
-						xtype : 'displayfield',
-						width : 100,
-						submitValue : false,
-						bind:{
-							hidden : '{!defaultCheckBoxField.checked}'
-						},
-						reference : 'notBeforeClientTotalGrossDisplayField',
-						name : 'notBeforeClientTotalGross'
-					}, 
 					{
 						xtype : 'customnumberfield',
 						width : 100,
 						name : 'notBeforeClientTotalGross',
 						reference : 'notBeforeClientTotalGrossNumberField',
 						bind:{
-							hidden : '{defaultCheckBoxField.checked}'
+							disabled : '{defaultCheckBoxField.checked}'
 						},
 						allowDecimals: false,
 						minValue : 0, //prevents negative numbers
@@ -242,23 +222,13 @@ Ext.define('CapsPay.view.adminview.client.clientfees.ClientFeeForm', {
 					  labelWidth:150,
 					  fieldLabel : 'Person Invoice Amt'
 				  }, 
-				  {
-						xtype : 'displayfield',
-						width : 100,
-						submitValue : false,
-						reference : 'minPersonInvoiceAmtDisplayField',
-						bind:{
-							hidden : '{!defaultCheckBoxField.checked}'
-						},
-						name : 'minimumPersonInvoiceAmount'
-					},
 					{
 						xtype : 'customnumberfield',
 						width : 100,
 						name : 'minimumPersonInvoiceAmount',
 						reference : 'minPersonInvoiceAmtNumberField',
 						bind:{
-							hidden : '{defaultCheckBoxField.checked}'
+							disabled : '{defaultCheckBoxField.checked}'
 						},
 						allowDecimals : false,
 						minValue : 0, //prevents negative numbers
@@ -268,22 +238,12 @@ Ext.define('CapsPay.view.adminview.client.clientfees.ClientFeeForm', {
 					    maxValue : 9999999
 					},
 					{
-						xtype : 'displayfield',
-						width : 100,
-						submitValue : false,
-						reference : 'capPersonInvoiceAmtDisplayField',
-						bind:{
-							hidden : '{!defaultCheckBoxField.checked}'
-						},
-						name : 'capPersonInvoiceAmount'
-					}, 
-					{
 						xtype : 'customnumberfield',
 						width : 100,
 						name : 'capPersonInvoiceAmount',
 						reference : 'capPersonInvoiceAmtNumberField',
 						bind:{
-							hidden : '{defaultCheckBoxField.checked}'
+							disabled : '{defaultCheckBoxField.checked}'
 						},
 						allowDecimals: false,
 						minValue : 0, //prevents negative numbers
@@ -309,23 +269,13 @@ Ext.define('CapsPay.view.adminview.client.clientfees.ClientFeeForm', {
 					  labelWidth:150,
 					  fieldLabel : 'Person Day Invoice Amt'
 				  }, 
-				  {
-						xtype : 'displayfield',
-						width : 100,
-						submitValue : false,
-						reference : 'minPersonDayInvoiceAmtDisplayField',
-						bind:{
-							hidden : '{!defaultCheckBoxField.checked}'
-						},
-						name : 'minimumPersonDayInvoiceAmount'
-					},
 					{
 						xtype : 'customnumberfield',
 						width : 100,
 						name : 'minimumPersonDayInvoiceAmount',
 						reference : 'minPersonDayInvoiceAmtNumberField',
 						bind:{
-							hidden : '{defaultCheckBoxField.checked}'
+							disabled : '{defaultCheckBoxField.checked}'
 						},
 						allowDecimals: false,
 						minValue : 0, //prevents negative numbers
@@ -335,22 +285,12 @@ Ext.define('CapsPay.view.adminview.client.clientfees.ClientFeeForm', {
 					    maxValue : 9999999
 					},
 					{
-						xtype : 'displayfield',
-						width : 100,
-						submitValue : false,
-						reference : 'capPersonDayInvoiceAmtDisplayField',
-						bind:{
-							hidden : '{!defaultCheckBoxField.checked}'
-						},
-						name : 'capPersonDayInvoiceAmount'
-					},
-					{
 						xtype : 'customnumberfield',
 						width : 100,
 						name : 'capPersonDayInvoiceAmount',
 						reference : 'capPersonDayInvoiceAmtNumberField',
 						bind:{
-							hidden : '{defaultCheckBoxField.checked}'
+							disabled : '{defaultCheckBoxField.checked}'
 						},
 						allowDecimals: false,
 						minValue : 0, //prevents negative numbers
@@ -376,23 +316,13 @@ Ext.define('CapsPay.view.adminview.client.clientfees.ClientFeeForm', {
 					  labelWidth:150,
 					  fieldLabel : 'Person Period Invoice Amt'
 				  }, 
-				  {
-						xtype : 'displayfield',
-						width : 100,
-						submitValue : false,
-						reference : 'minPersonPeriodInvoiceAmtDisplayField',
-						bind:{
-							hidden : '{!defaultCheckBoxField.checked}'
-						},
-						name : 'minimumPersonPeriodInvoiceAmount'
-					},
 					{
 						xtype : 'customnumberfield',
 						width : 100,
 						name : 'minimumPersonPeriodInvoiceAmount',
 						reference : 'minPersonPeriodInvoiceAmtNumberField',
 						bind:{
-							hidden : '{defaultCheckBoxField.checked}'
+							disabled : '{defaultCheckBoxField.checked}'
 						},
 						allowDecimals: false,
 						minValue : 0, //prevents negative numbers
@@ -402,22 +332,12 @@ Ext.define('CapsPay.view.adminview.client.clientfees.ClientFeeForm', {
 					    maxValue : 9999999
 					},
 					{
-						xtype : 'displayfield',
-						width : 100,
-						submitValue : false,
-						reference : 'capPersonPeriodInvoiceAmtDisplayField',
-						bind:{
-							hidden : '{!defaultCheckBoxField.checked}'
-						},
-						name : 'capPersonPeriodInvoiceAmount'
-					},
-					{
 						xtype : 'customnumberfield',
 						width : 100,
 						name : 'capPersonPeriodInvoiceAmount',
 						reference : 'capPersonPeriodInvoiceAmtNumberField',
 						bind:{
-							hidden : '{defaultCheckBoxField.checked}'
+							disabled : '{defaultCheckBoxField.checked}'
 						},
 						allowDecimals: false,
 						minValue : 0, //prevents negative numbers
@@ -472,22 +392,12 @@ Ext.define('CapsPay.view.adminview.client.clientfees.ClientFeeForm', {
 					    maxValue : 9999999
 					},*/
 					{
-						xtype : 'displayfield',
-						width : 100,
-						submitValue : false,
-						reference : 'capTotalPersonYtdAmtDisplayField',
-						bind:{
-							hidden : '{!defaultCheckBoxField.checked}'
-						},
-						name : 'capPersonYTDAmount'
-					},
-					{
 						xtype : 'customnumberfield',
 						width : 100,
 						name : 'capPersonYTDAmount',
 						reference : 'capTotalPersonYtdAmtNumberField',
 						bind:{
-							hidden : '{defaultCheckBoxField.checked}'
+							disabled : '{defaultCheckBoxField.checked}'
 						},
 						allowDecimals: false,
 						minValue : 0, //prevents negative numbers
@@ -512,24 +422,14 @@ Ext.define('CapsPay.view.adminview.client.clientfees.ClientFeeForm', {
 					  xtype : 'displayfield',
 					  labelWidth:150,
 					  fieldLabel : 'Total Invoice Amt'
-				  }, 
-				  {
-						xtype : 'displayfield',
-						width : 100,
-						submitValue : false,
-						reference : 'minTotalInvoiceAmtDisplayField',
-						bind:{
-							hidden : '{!defaultCheckBoxField.checked}'
-						},
-						name : 'minimumInvoiceAmount'
-					},
+				  },
 					{
 						xtype : 'customnumberfield',
 						width : 100,
 						name : 'minimumInvoiceAmount',
 						reference : 'minTotalInvoiceAmtNumberField',
 						bind:{
-							hidden : '{defaultCheckBoxField.checked}'
+							disabled : '{defaultCheckBoxField.checked}'
 						},
 						allowDecimals: false,
 						minValue : 0, //prevents negative numbers
@@ -539,22 +439,12 @@ Ext.define('CapsPay.view.adminview.client.clientfees.ClientFeeForm', {
 					    maxValue : 9999999
 					},
 					{
-						xtype : 'displayfield',
-						width : 100,
-						submitValue : false,
-						reference : 'capTotalInvoiceAmtDisplayField',
-						bind:{
-							hidden : '{!defaultCheckBoxField.checked}'
-						},
-						name : 'capTotalInvoiceAmount'
-					},
-					{
 						xtype : 'customnumberfield',
 						width : 100,
 						name : 'capTotalInvoiceAmount',
 						reference : 'capTotalInvoiceAmtNumberField',
 						bind:{
-							hidden : '{defaultCheckBoxField.checked}'
+							disabled : '{defaultCheckBoxField.checked}'
 						},
 						allowDecimals: false,
 						minValue : 0, //prevents negative numbers
@@ -579,23 +469,13 @@ Ext.define('CapsPay.view.adminview.client.clientfees.ClientFeeForm', {
 					  xtype : 'displayfield',
 					  labelWidth:150,
 					  fieldLabel : 'Not Before Pay Date'
-				  }, 
-				  {
-						xtype : 'displayfield',
-						width : 100,
-						submitValue : false,
-						reference : 'notBeforePayDateDisplayField',
-						bind:{
-							hidden : '{!defaultCheckBoxField.checked}'
-						},
-						name : 'notBeforePayDate'
-					},{
+				  },{
 						xtype : 'datefield',
 						width : 100,
 						format : Helper.getDefaultDateFormat(),
 						name : 'notBeforePayDate',
 						bind:{
-							hidden : '{defaultCheckBoxField.checked}'
+							disabled : '{defaultCheckBoxField.checked}'
 						},
 						reference : 'notBeforePayDateField'
 					}
