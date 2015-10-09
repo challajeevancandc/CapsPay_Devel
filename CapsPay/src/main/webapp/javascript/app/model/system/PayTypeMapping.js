@@ -6,10 +6,10 @@
 
 Ext.define('CapsPay.model.system.PayTypeMapping', {
 	extend : 'Ext.data.Model',
-	idProperty : 'payTypeMappingId',
+	idProperty : 'grossMappingId',
 	fields : [
 			{
-				name : 'payTypeMappingId',
+				name : 'grossMappingId',
 				defaultValue : 0,
 				type : 'int'
 			},
@@ -18,15 +18,15 @@ Ext.define('CapsPay.model.system.PayTypeMapping', {
 				type : 'int'
 			},
 			{
-				name : 'unionContractId',
+				name : 'contractUnionId',
 				type : 'int'
 			},
 			{
-				name : 'scheduleId',
+				name : 'contractUnionScheduleId',
 				type : 'int'
 			},
 			{
-				name : 'scheduleOccupationId',
+				name : 'contractUnionScheduleOccupationId',
 				type : 'int'
 			},
 			{
@@ -50,13 +50,13 @@ Ext.define('CapsPay.model.system.PayTypeMapping', {
 				type : 'int'
 			},
 			{
-				name : 'workStatusDesc',
+				name : 'workStatusDescription',
 				type : 'string'
 			},
-			/*{
+			{
 				name : 'actualWork',
 				type : 'int'
-			},*/
+			},
 			{
 				name : 'pensionable',
 				type : 'int'
@@ -83,11 +83,11 @@ Ext.define('CapsPay.model.system.PayTypeMapping', {
 			},
 			{
 				name : 'dayNumber',
-				type : 'int'
+				type : 'string'
 			},
 			{
 				name : 'includeGoldHrsInWeeklyGty',
-				type : 'int'
+				type : 'string'
 			},
 			{
 				name : 'contractName',
@@ -95,7 +95,7 @@ Ext.define('CapsPay.model.system.PayTypeMapping', {
 			},
 			{
 				name : 'unionId',
-				type : 'int'
+				type : 'string'
 			},
 			{
 				name : 'scheduleName',
