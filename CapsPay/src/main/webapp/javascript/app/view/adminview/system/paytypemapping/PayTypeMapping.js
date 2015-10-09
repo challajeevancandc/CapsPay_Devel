@@ -40,7 +40,7 @@ Ext.define('CapsPay.view.adminview.system.paytypemapping.PayTypeMapping',
 				width : 40
 			}, {
 				text : 'Pay Type Mapping Id',
-				dataIndex : 'payTypeMappingId',
+				dataIndex : 'grossMappingId',
 				minWidth : 150,
 				flex : 1,
 				hidden : true
@@ -52,19 +52,19 @@ Ext.define('CapsPay.view.adminview.system.paytypemapping.PayTypeMapping',
 				hidden : true
 			}, {
 				text : 'Union Contract Id',
-				dataIndex : 'unionContractId',
+				dataIndex : 'contractUnionId',
 				minWidth : 100,
 				flex : 1,
 				hidden : true
 			}, {
 				text : 'Schedule Id',
-				dataIndex : 'scheduleId',
+				dataIndex : 'contractUnionScheduleId',
 				minWidth : 100,
 				flex : 1,
 				hidden : true
 			}, {
 				text : 'Schedule Occupation Id',
-				dataIndex : 'scheduleOccupationId',
+				dataIndex : 'contractUnionScheduleOccupationId',
 				minWidth : 150,
 				flex : 1,
 				hidden : true
@@ -97,7 +97,7 @@ Ext.define('CapsPay.view.adminview.system.paytypemapping.PayTypeMapping',
 				flex : 1
 			}, {
 				text : 'Work Status',
-				dataIndex : 'workStatusDesc',
+				dataIndex : 'workStatusDescription',
 				minWidth : 120,
 				flex : 1
 			}, {
@@ -179,10 +179,10 @@ Ext.define('CapsPay.view.adminview.system.paytypemapping.PayTypeMapping',
 				store : '{systemPayTypeMapping}'
 			},
 			flex : 1,
-			split : true,
+			split : true/*,
 			listeners : {
 				itemclick : 'onPayTypeMappingSelect'
-			}
+			}*/
 		}, {
 			xtype : 'system-paytypemappingform',
 			url : 'payTypeMappingController/saveOrUpdatePayTypeMapping',
