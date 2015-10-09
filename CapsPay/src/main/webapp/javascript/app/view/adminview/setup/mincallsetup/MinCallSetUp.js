@@ -213,4 +213,8 @@ Ext.define('CapsPay.view.adminview.setup.mincallsetup.MinCallSetUp', {
 	}
 
 	]
+	,
+	listeners:{
+		afterrender : 'getMinimumCallSetupListByContractId'
+	}
 });

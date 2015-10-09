@@ -13,9 +13,17 @@ Ext.define('CapsPay.view.adminview.setup.mincallsetup.MinCallSetUpController', {
 	mixins : [ 'CapsPay.util.CommonToolbarFunction' ],
 	alias : 'controller.setup-mincallsetup-viewctrl',
 	
+	getMinimumCallSetupListByContractId : function() {
+		var contractCmb = Ext.ComponentQuery.query('#headerClientComboItemId')[0];
+		var minimumCallSetupListStore = this.getStore('minCallSetUpList');
+		// load minimum call setup list
+		Helper.getStoreRecordsBasedUponId(minimumCallSetupListStore, contractCmb);
+	},
+	
 	onContractSelect : function(cmb, rec, eOpts) {
 		var contractNameCmb = this.lookupReference('gridContractNameCmb');
 		var unionLocalStore = this.getStore('contractUnionComboListByContractId');
+		var store = this.getStore('minCallSetUpList');
 		
 		if (contractNameCmb.getValue()) {
 			// To populate Union Local Combo based on contractID
@@ -23,6 +31,11 @@ Ext.define('CapsPay.view.adminview.setup.mincallsetup.MinCallSetUpController', {
 				'contractId' : contractNameCmb.getValue()
 			});
 			unionLocalStore.load();
+			// To get min call setup list based on contractID
+			store.getProxy().setExtraParams({
+				'contractId' : contractNameCmb.getValue()
+			});
+			store.load();
 			
 			this.populateWorkZone(cmb.getSelectedRecord().get('contractType'));
 			//Searching the save button
