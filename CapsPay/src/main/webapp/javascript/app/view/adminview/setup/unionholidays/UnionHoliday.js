@@ -67,11 +67,11 @@ Ext.define('CapsPay.view.adminview.setup.unionholidays.UnionHoliday', {
 			bind : {
 				store : '{contractUnionComboListByContractId}'
 			},
-			valueField : 'contractUnionId',
+			valueField : 'unionLocalId',
 			displayField : 'unionId',
 			queryMode : 'local',
 			forceSelection : true,
-			name : 'contractUnionId',
+			name : 'unionLocalId',
 			reference : 'gridContractUnoinLocalCmb',
 			listeners : {
 				select : 'onContractUnionLocalSelect'
