@@ -36,9 +36,7 @@ public class FeeTypeDaoImpl implements FeeTypeDao {
 	
 	@Override
 	@SuppressWarnings("unchecked")
-	public List<FeeType> getFeeTypeList(Integer page, Integer startIndex,
-			Integer pageSize, String sortColumn, String sortDirection,
-			String filter) {
+	public List<FeeType> getFeeTypeList(Integer page, Integer startIndex,Integer pageSize, String sortColumn, String sortDirection,String filter) {
 		logger.info("FeeTypeDaoImpl -> getFeeTypeList");
 		Query resultQuery = entityManager.createNamedQuery(FeeType.GET_FEE_TYPE_LIST);
 		resultQuery.setFirstResult(startIndex);

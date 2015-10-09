@@ -23,7 +23,11 @@ public class UnionHolidayDto implements Serializable {
 	}
 
 	public void setUnionHolidayId(Long unionHolidayId) {
-		this.unionHolidayId = unionHolidayId;
+		if(unionHolidayId == null){
+			this.unionHolidayId = 0L;
+		}else{
+			this.unionHolidayId = unionHolidayId;
+		}
 	}
 
 	public Long getHolidayDefinitionId() {
