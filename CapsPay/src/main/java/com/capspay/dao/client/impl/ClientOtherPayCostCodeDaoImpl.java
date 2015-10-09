@@ -64,6 +64,13 @@ public class ClientOtherPayCostCodeDaoImpl implements ClientOtherPayCostCodeDao 
 		clientOtherPayCostCode = entityManager.merge(clientOtherPayCostCode);
 		return clientOtherPayCostCode;
 	}
+	
+	public ClientOtherPayCostCodeDto getClientOtherPayCostCodeListById(Long clientOtherPayCostCodeId) {
+		ClientOtherPayCostCodeDto clientOtherPayCostCodeDto = new ClientOtherPayCostCodeDto();
+		clientOtherPayCostCodeDto = sessionTemplate.selectOne("clientOtherPayCostCodeSqlMap.getclientOtherPayCostCodeListById", clientOtherPayCostCodeId);
+		return clientOtherPayCostCodeDto;
+		
+	}
 
 	public void setEntityManager(EntityManager entityManager) {
 		this.entityManager = entityManager;

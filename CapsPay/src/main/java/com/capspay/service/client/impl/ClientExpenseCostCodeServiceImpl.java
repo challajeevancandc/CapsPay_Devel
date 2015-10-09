@@ -69,12 +69,11 @@ public class ClientExpenseCostCodeServiceImpl implements ClientExpenseCostCodeSe
 			clientExpenseCostCode = clientExpenseCostCodeDao.saveOrUpdateClientExpenseCostCode(clientExpenseCostCode);
 			BeanUtils.copyProperties(clientExpenseCostCode, clientExpenseCostCodeDto);
 			if(clientExpenseCostCodeDto.getDeleted()!= 1){
-				
+				clientExpenseCostCodeDto = clientExpenseCostCodeDao.getClientExpenseCostCodeListById(clientExpenseCostCodeDto.getClientExpenseCostCodeId());
 			}
 		} catch (Exception e) {
 			e.printStackTrace();
 		}
-		
 		return clientExpenseCostCodeDto;
 	}
 

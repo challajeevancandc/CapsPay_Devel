@@ -14,5 +14,7 @@ public interface ClientOtherPayCostCodeDao {
 	List<ClientOtherPayCostCodeDto> getClientOtherPayCostCodeList(Long clientId, Long contractId);
 	
 	ClientOtherPayCostCode saveOrUpdateClientExpenseCostCode(ClientOtherPayCostCode clientOtherPayCostCode);
+	
+	ClientOtherPayCostCodeDto getClientOtherPayCostCodeListById(Long clientOtherPayCostCodeId);
 
 }

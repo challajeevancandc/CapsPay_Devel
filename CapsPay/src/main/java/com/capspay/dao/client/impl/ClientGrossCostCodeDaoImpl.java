@@ -58,6 +58,14 @@ public class ClientGrossCostCodeDaoImpl implements ClientGrossCostCodeDao {
 		}
 		return clientGrossCostCode;
 	}
+	
+	@Override
+	public ClientGrossCostCodeDto getClientGrossCostCodeListById(Long clientGrossCostCodeId) {
+		logger.info("ClientGrossCostCodeDaoImpl -> getClientGrossCostCodeListById");
+		ClientGrossCostCodeDto clientGrossCostCodeDto = new ClientGrossCostCodeDto();
+		clientGrossCostCodeDto = sessionTemplate.selectOne("clientGrossCostCodeSqlMap.getClientGrossCostCodeListById", clientGrossCostCodeId);
+		return clientGrossCostCodeDto;
+	}
 		
 	public void setEntityManager(EntityManager entityManager) {
 		this.entityManager = entityManager;

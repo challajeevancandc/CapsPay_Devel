@@ -82,7 +82,7 @@
 				LEFT OUTER JOIN ax_union_local t5 ON t4.idunionlocal = t5.idunionlocal
 				LEFT OUTER JOIN hg_schedule t6 ON t6.idschedule = t1.idschedule
 				LEFT OUTER JOIN hg_schedule_occupation t7 ON t7.idscheduleoccupation = t1.idscheduleoccupation
-		WHERE t1.idclient = #{clientGrossCostCodeId}
+		WHERE t1.idclient_costcode_mapping = #{clientGrossCostCodeId}
 				AND t1.deleted = 0
 		ORDER BY htgPayCode,
 				multiplier,

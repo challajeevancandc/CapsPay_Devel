@@ -60,9 +60,18 @@ public class ClientExpenseCostCodeDaoImpl implements ClientExpenseCostCodeDao {
 
 	@Override
 	public List<ClientExpenseCostCodeBudgetDto> getClientExpenseCostCodeBudgeList() {
+		logger.info("ClientExpenseCostCodeDaoImpl -> getClientExpenseCostCodeBudgeList");
 		List<ClientExpenseCostCodeBudgetDto> clientExpenseCostCodeBudgetDtoList = new ArrayList<ClientExpenseCostCodeBudgetDto>();
 		clientExpenseCostCodeBudgetDtoList = sessionTemplate.selectList("clientExpenseCostCodeSqlMap.costCodeBudgetList");
 		return clientExpenseCostCodeBudgetDtoList;
+	}
+	
+	@Override
+	public ClientExpenseCostCodeDto getClientExpenseCostCodeListById(Long clientExpenseCostCodeId) {
+		logger.info("ClientExpenseCostCodeDaoImpl -> getClientExpenseCostCodeListById");
+		ClientExpenseCostCodeDto clientExpenseCostCodeDto = new ClientExpenseCostCodeDto(); 
+		clientExpenseCostCodeDto = sessionTemplate.selectOne("clientExpenseCostCodeSqlMap.getClientExpenseCostCodeListById", clientExpenseCostCodeId);
+		return clientExpenseCostCodeDto;
 	}
 	
 	public void setEntityManager(EntityManager entityManager) {

@@ -62,10 +62,9 @@ public class ClientGrossCostCodeServiceImpl implements ClientGrossCostCodeServic
 		clientGrossCostCode.setUpdateDatetime(new Date());
 		clientGrossCostCode = clientGrossCostCodeDao.saveOrUpdateClientGrossCostCode(clientGrossCostCode);
 		BeanUtils.copyProperties(clientGrossCostCode, clientGrossCostCodeDto);
-		/*if(clientGrossCostCodeDto.getDeleted() != 1){
-			ClientGrossCostCodeDto clientGrossCostCodeDtoList = new ClientGrossCostCodeDto();
-			
-		}*/
+		if(clientGrossCostCodeDto.getDeleted() != 1){
+			clientGrossCostCodeDto = clientGrossCostCodeDao.getClientGrossCostCodeListById(clientGrossCostCode.getClientGrossCostCodeId());
+		}
 		return clientGrossCostCodeDto;
 	}
 

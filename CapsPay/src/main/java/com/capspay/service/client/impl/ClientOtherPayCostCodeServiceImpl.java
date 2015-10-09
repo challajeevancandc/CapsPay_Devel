@@ -74,6 +74,9 @@ public class ClientOtherPayCostCodeServiceImpl implements ClientOtherPayCostCode
 			clientOtherPayCostCode.setEffectiveDate(effectiveDate);
 			clientOtherPayCostCode = clientOtherPayCostCodeDao.saveOrUpdateClientExpenseCostCode(clientOtherPayCostCode);
 			BeanUtils.copyProperties(clientOtherPayCostCode, clientOtherPayCostCodeDto);
+			if(clientOtherPayCostCodeDto.getDeleted() != 1){
+				clientOtherPayCostCodeDto = clientOtherPayCostCodeDao.getClientOtherPayCostCodeListById(clientOtherPayCostCodeDto.getClientOtherPayCostCodeId());
+			}
 		} catch (Exception e) {
 			e.printStackTrace();
 		} 
