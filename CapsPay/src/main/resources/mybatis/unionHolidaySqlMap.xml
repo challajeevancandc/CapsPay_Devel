@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+ 
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="unionHolidaySqlMap">
+    
+    <select id="getUnionHolidayList" resultType="com.capspay.dto.setup.UnionHolidayDto">
+    	SELECT
+          t1.idunionholiday AS unionHolidayId,
+          t1.idholiday_def AS holidayDefinitionId,
+          t2.holiday_code AS holidayCode,
+          t2.holiday_name AS holidayName,
+          t1.idcontract AS contractId,
+          t1.idunionlocal AS unionLocalId,
+          t1.deleted AS deleted,
+          t1.update_count AS updateCount,
+<!--           su.user_id  -->
+          t1.update_user AS updateUser,
+          t1.update_datetime AS updateDatetime
+      FROM 
+          ax_union_holiday t1
+          INNER JOIN su_holiday_def t2 ON t1.idholiday_def = t2.idholiday_def
+          LEFT OUTER JOIN sys_security_user su ON su.idsecurity_user = t1.update_user
+      WHERE
+          t1.deleted = 0
+          AND t1.idcontract = #{contractId}
+          AND t1.idunionlocal = #{unionLocalId}
+      ORDER BY
+          t2.holiday_code;
+    </select>
+    
+    <select id="getUnionHolidayListById" parameterType="java.lang.Long" resultType="com.capspay.dto.setup.UnionHolidayDto">
+    	SELECT
+          t1.idunionholiday AS unionHolidayId,
+          t1.idholiday_def AS holidayDefinitionId,
+          t2.holiday_code AS holidayCode,
+          t2.holiday_name AS holidayName,
+          t1.idcontract AS contractId,
+          t1.idunionlocal AS unionLocalId,
+          t1.deleted AS deleted,
+          t1.update_count AS updateCount,
+<!--           su.user_id  -->
+          t1.update_user AS updateUser,
+          t1.update_datetime AS updateDatetime
+      FROM 
+          ax_union_holiday t1
+          INNER JOIN su_holiday_def t2 ON t1.idholiday_def = t2.idholiday_def
+          LEFT OUTER JOIN sys_security_user su ON su.idsecurity_user = t1.update_user
+      WHERE
+          t1.deleted = 0
+          AND t1.idunionholiday = #{unionHolidayId}
+      ORDER BY
+          t2.holiday_code;
+    </select>
+</mapper>
+

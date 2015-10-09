@@ -42,12 +42,17 @@ public class UnionHoliday implements Serializable {
 	@Column(name = "update_user")
 	private Long updateUser;
 
+	
 	public Long getUnionHolidayId() {
 		return unionHolidayId;
 	}
 
 	public void setUnionHolidayId(Long unionHolidayId) {
-		this.unionHolidayId = unionHolidayId;
+		if(unionHolidayId == null){
+			this.unionHolidayId = 0L;
+		}else{
+			this.unionHolidayId = unionHolidayId;
+		}
 	}
 
 	public Long getHolidayDefinitionId() {

@@ -24,15 +24,18 @@ Ext.define('CapsPay.view.adminview.setup.unionholidays.UnionHolidayController', 
 		}
 	},
 	onContractUnionLocalSelect : function(cmb, rec, eOpts) {
-		var contractUnionCmb = this.lookupReference('gridContractUnoinLocalCmb');
-		var UnionHolidayStore = this.getStore('setupUnionHolidaysList');
+		var contractNameCmb = this.lookupReference('gridContractNameCmb');
+		var unionLocalId = cmb.getSelectedRecord().get('unionLocalId');
+		this.lookupReference('txtUnionLocalId').setValue(rec.get('unionLocalId'));
+		var unionHolidayStore = this.getStore('setupUnionHolidaysList');
 		
-		if (contractUnionCmb.getValue()) {
+		if (unionLocalId) {
 			// To populate Contract Union Schedule List based on UnionLocalId
-			UnionHolidayStore.getProxy().setExtraParams({
-				'contractUnionId' : contractUnionCmb.getValue()
+			unionHolidayStore.getProxy().setExtraParams({
+				'contractId' : contractNameCmb.getValue(),
+				'unionLocalId' : unionLocalId
 			});
-			UnionHolidayStore.load();
+			unionHolidayStore.load();
 			//Searching the save button
 			var saveBtn = Ext.ComponentQuery.query('button[text="Save"]', cmb.up('tabpanel').getActiveTab())[0];
 			if (saveBtn) {
@@ -41,6 +44,23 @@ Ext.define('CapsPay.view.adminview.setup.unionholidays.UnionHolidayController', 
 			}
 		}
 	},
+	
+	//saving/updating the form
+	onSaveBtnClick : function(btn) {
+		debugger;
+		this.currentForm = this.lookupReference('unionHolidayForm');
+		this.currentGrid = this.lookupReference('unionHolidayGrid');
+		var formFieldValues = this.currentForm.getValues();
+		formFieldValues.contractId = this.lookupReference('gridContractNameCmb').getValue();
+		// update the record
+		if (formFieldValues.contractUnionScheduleOccupationScaleId != null && formFieldValues.contractUnionScheduleOccupationScaleId != '') { 
+			this.saveFormDetails(this.currentGrid, this.currentForm, formFieldValues, true);
+		} else { // new record saving
+			this.saveFormDetails(this.currentGrid, this.currentForm, formFieldValues, false);
+		}
+	
+	},
+	
 	// used this viewmodel initialization function to disable the save
 	// button when
 	// viewmodel is

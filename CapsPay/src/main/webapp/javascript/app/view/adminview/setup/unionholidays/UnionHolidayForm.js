@@ -35,6 +35,14 @@ Ext.define('CapsPay.view.adminview.setup.unionholidays.UnionHolidayForm', {
 		labelWidth : 180,
 		name : 'updateCount',
 		anchor : '70%'
+	}, {
+		xtype : 'customtextfield',
+		fieldLabel : 'unionLocalId',
+		hidden : true,
+		labelWidth : 180,
+		reference : 'txtUnionLocalId',
+		name : 'unionLocalId',
+		anchor : '70%'
 	},
 	/* eof the hidden field */
 	{
@@ -53,7 +61,7 @@ Ext.define('CapsPay.view.adminview.setup.unionholidays.UnionHolidayForm', {
 		},
 		queryMode : 'local',
 		forceSelection : true,
-		valueField : 'holidayCode',
+		valueField : 'holidayDefinitionId',
 		displayField : 'holidayCode',
 		name : 'holidayDefinitionId',
 		reference : 'cmbHolidayName',

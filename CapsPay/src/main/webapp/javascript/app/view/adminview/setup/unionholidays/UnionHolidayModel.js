@@ -17,7 +17,7 @@ Ext.define('CapsPay.view.adminview.setup.unionholidays.UnionHolidayModel', {
 		            url:'unionHolidayController/getUnionHolidayList',
 		            reader: {
 		                type: 'json',
-		                rootProperty: 'd'
+		                rootProperty: ''
 		            }
 		        }
 		},
