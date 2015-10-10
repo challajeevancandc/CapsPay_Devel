@@ -53,7 +53,7 @@
     	SELECT    t1.idDeduction_type AS deductionTypeId,
     			  t1.iddeduction_class AS iddeductionClass,
     			  t1.deduction_type AS deductionType,
-		          t1.description AS description,
+		          CONCAT(t1.deduction_type,' - ',t1.description) AS description,
 		          t1.short_description AS shortDescription,
 		          t1.calc_by AS calcBy,
 		          t1.calc_on AS calcOn,

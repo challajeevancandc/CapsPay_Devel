@@ -44,12 +44,38 @@ public class PayTypeMappingServiceImpl implements PayTypeMappingService {
 		BeanUtils.copyProperties(payTypeMappingDto, payTypeMapping);
 		if (payTypeMapping.getGrossMappingId() == null|| payTypeMapping.getGrossMappingId() < 1) {
 			payTypeMapping.setGrossMappingId(null);
-			payTypeMapping.setUpdateCount(null);
+			payTypeMapping.setUpdateCount(0);
 		} else {
 			payTypeMapping.setUpdateCount(payTypeMappingDto.getUpdateCount() + 1);
 		}
 		payTypeMapping.setUpdateDatetime(new Date());
-
+		if (payTypeMapping.getMealPenalty() == null) {
+			payTypeMapping.setMealPenalty(0);
+		}
+		if (payTypeMapping.getActualWork() ==  null) {
+			payTypeMapping.setActualWork(0);
+		}
+		if (payTypeMapping.getPensionable() == null) {
+			payTypeMapping.setPensionable(0);
+		}
+		if (payTypeMapping.getCompable() == null) {
+			payTypeMapping.setCompable(0);
+		}
+		if (payTypeMapping.getBillable() == null) {
+			payTypeMapping.setBillable(0);
+		}
+		if (payTypeMapping.getHolidayable() == null) {
+			payTypeMapping.setHolidayable(0);
+		}
+		if (payTypeMapping.getVacationable() == null) {
+			payTypeMapping.setVacationable(0);
+		}
+		if (payTypeMapping.getTaxable() == null) {
+			payTypeMapping.setTaxable(0);
+		}
+		if (payTypeMapping.getNotNullCount() == null) {
+			payTypeMapping.setNotNullCount(0);
+		}
 		payTypeMapping = this.payTypeMappingDao.saveOrUpdatePayTypeMapping(payTypeMapping);
 		logger.info("PayTypeMappingServiceImpl -> saveOrUpdatePayTypeMapping");
 		BeanUtils.copyProperties(payTypeMapping, payTypeMappingDto);
