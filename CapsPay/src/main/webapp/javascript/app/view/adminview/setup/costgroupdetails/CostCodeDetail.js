@@ -156,15 +156,15 @@ Ext.define('CapsPay.view.adminview.setup.costgroupdetails.CostCodeDetail', {
 			selectOnFocus : true,
 			anchor : '100%',
 			maxWidth : 400,
-			valueField : 'catType',
-			displayField : 'catTypeDes',
+			valueField : 'categoryTypeId',
+			displayField : 'description',
 			queryMode : 'local',
 			allowBlank : false,
 			bind : {
-				store : '{categoryList}'
+				store : '{categoryTypeComboList}'
 			},
 			fieldLabel : 'Category',
-			name : 'category'
+			name : 'categoryTypeId'
 		}, {
 			xtype : 'container',
 			layout : 'hbox',

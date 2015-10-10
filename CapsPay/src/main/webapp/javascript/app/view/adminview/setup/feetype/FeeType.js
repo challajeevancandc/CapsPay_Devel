@@ -311,5 +311,9 @@ Ext.define('CapsPay.view.adminview.setup.feetype.FeeType', {
 		header : false,
 		isCopyBtn : false,
 		reference : 'feeTypeForm'
-	} ]
+	} ],
+	
+	listeners:{
+		afterrender : 'onOverheadTypeViewRender'
+	}
 });

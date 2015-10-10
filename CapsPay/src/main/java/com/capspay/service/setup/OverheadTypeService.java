@@ -11,5 +11,5 @@ public interface OverheadTypeService {
 
 	OverheadTypeDto saveOrUpdateOverheadType(OverheadTypeDto overheadTypeDto);
 
-	List<OverheadTypeComboDto> getOverheadTypeComboList(Long eorId, String filterParam);
+	List<OverheadTypeComboDto> getOverheadTypeComboList(Long eorId);
 }

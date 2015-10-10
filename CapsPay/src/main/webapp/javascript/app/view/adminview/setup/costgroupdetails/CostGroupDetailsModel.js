@@ -42,22 +42,10 @@ Ext.define('CapsPay.view.adminview.setup.costgroupdetails.CostGroupDetailsModel'
 			}
 		},
 		
-		categoryList : {
-			model : 'CapsPay.model.setup.CategoryType',
-			autoLoad : true,
-			autoDestroy : true,
-			proxy : {
-				type : 'ajax',
-				url : 'categoryTypeController/getCategoryTypeComboList',
-				reader : {
-					type : 'json',
-					rootProperty : ''
-				}
-			}
-		},
-		costGroupList : {
+		//for Cost  group combo
+		costGroupComboList : {
 			model : 'CapsPay.model.setup.CostGroup',
-			autoLoad : true,
+			autoLoad : false,
 			autoDestroy : true,
 			proxy : {
 				type : 'ajax',
@@ -68,9 +56,23 @@ Ext.define('CapsPay.view.adminview.setup.costgroupdetails.CostGroupDetailsModel'
 				}
 			}
 		},
-		overheadTypeList : {
+		categoryTypeComboList : {
+			model : 'CapsPay.model.setup.CategoryType',
+			autoLoad : false,
+			autoDestroy : true,
+			proxy : {
+				type : 'ajax',
+				url : 'categoryTypeController/getCategoryTypeComboList',
+				reader : {
+					type : 'json',
+					rootProperty : ''
+				}
+			}
+		},
+		
+		overheadTypeComboList : {
 			model : 'CapsPay.model.setup.OverHeadType',
-			autoLoad : true,
+			autoLoad : false,
 			autoDestroy : true,
 			proxy : {
 				type : 'ajax',

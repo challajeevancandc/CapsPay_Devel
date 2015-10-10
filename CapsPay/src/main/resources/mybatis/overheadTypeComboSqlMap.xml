@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+ 
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="overheadTypeComboSqlMap">
+    
+    <select id="getOverheadTypeComboList" parameterType="java.lang.Long" resultType="com.capspay.dto.combo.OverheadTypeComboDto">
+    	SELECT t1.idoverhead_type AS overheadTypeId,
+       		   t1.overhead_type AS overheadType,
+		       CONCAT(t1.overhead_type, ' - ', t1.description) AS description
+		FROM   cc_overhead_type t1
+		WHERE  Deleted = 0
+		       AND idEor = #{eorId}
+		ORDER BY
+		  	   t1.overhead_type    	 
+    </select>
+</mapper>
+

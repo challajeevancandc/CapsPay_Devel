@@ -1,5 +1,6 @@
 package com.capspay.controller.setup;
 
+import java.util.ArrayList;
 import java.util.List;
 
 import org.slf4j.Logger;
@@ -40,8 +41,13 @@ public class OverheadTypeController {
 	@ResponseBody
 	public List<OverheadTypeDto> getOverheadTypeList(Long eorId) {
 		logger.info("OverheadTypeController -> getOverheadTypeList");
-		List<OverheadTypeDto> overheadTypeDtos = overheadTypeService.getOverheadTypeList(eorId);
-		return overheadTypeDtos;
+		List<OverheadTypeDto> overheadTypeDtoList = new ArrayList<OverheadTypeDto>();
+		try {
+			overheadTypeDtoList = this.overheadTypeService.getOverheadTypeList(eorId);
+		} catch (Exception e) {
+			e.printStackTrace();
+		}
+		return overheadTypeDtoList;
 	}
 
 	// For adding/Updating/Deleting(means just update deleted column)
@@ -52,7 +58,6 @@ public class OverheadTypeController {
 		try {
 			logger.info("OverheadTypeController -> saveOrUpdateOverheadType");
 			overheadTypeDto = this.overheadTypeService.saveOrUpdateOverheadType(overheadTypeDto);
-			overheadTypeDto.setSuccess(true);
 			return overheadTypeDto;
 		} catch (Exception e) {
 			return overheadTypeDto;
@@ -68,9 +73,14 @@ public class OverheadTypeController {
 
 	@RequestMapping(value = "/overheadTypeController/getOverheadTypeComboList", method = RequestMethod.GET)
 	public @ResponseBody
-	List<OverheadTypeComboDto> getOverheadTypeComboList(Long id, String filterParam) {
+	List<OverheadTypeComboDto> getOverheadTypeComboList(Long eorId) {
 		logger.info("OverheadTypeController -> getOverheadTypeComboList");
-		List<OverheadTypeComboDto> overheadTypeComboDtoList = this.overheadTypeService.getOverheadTypeComboList(id, filterParam);
+		List<OverheadTypeComboDto> overheadTypeComboDtoList = new ArrayList<OverheadTypeComboDto>();
+		try {
+			overheadTypeComboDtoList = this.overheadTypeService.getOverheadTypeComboList(eorId);
+		} catch (Exception e) {
+			e.printStackTrace();
+		}
 		return overheadTypeComboDtoList;
 	}
 	

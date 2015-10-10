@@ -1,15 +1,20 @@
 package com.capspay.dao.setup.impl;
 
+import java.util.ArrayList;
 import java.util.List;
 
 import javax.persistence.EntityManager;
 import javax.persistence.PersistenceContext;
+import javax.persistence.Query;
 
+import org.mybatis.spring.SqlSessionTemplate;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Repository;
 
 import com.capspay.dao.setup.OverheadTypeDao;
+import com.capspay.dto.combo.OverheadTypeComboDto;
 import com.capspay.model.setup.OverheadType;
 
 /**
@@ -25,11 +30,22 @@ public class OverheadTypeDaoImpl implements OverheadTypeDao {
 	@PersistenceContext
 	private EntityManager entityManager;
 
+	@Autowired
+	private SqlSessionTemplate sessionTemplate;
+	
 	@Override
 	@SuppressWarnings("unchecked")
 	public List<OverheadType> getOverheadTypeList(Long eorId) {
 		logger.info("OverheadTypeDaoImpl -> getOverheadTypeList");
-		return (List<OverheadType>) entityManager.createNamedQuery(OverheadType.GET_OVERHEAD_TYPE_LIST).getResultList();
+		List<OverheadType> overheadTypeList = new ArrayList<OverheadType>();
+		try {
+			Query resultQuery = entityManager.createNamedQuery(OverheadType.GET_OVERHEAD_TYPE_LIST);
+			resultQuery.setParameter("eorId", eorId);
+			overheadTypeList =  resultQuery.getResultList();
+		} catch (Exception e) {
+			e.printStackTrace();
+		}
+		return overheadTypeList;
 	}
 
 	/**
@@ -49,16 +65,15 @@ public class OverheadTypeDaoImpl implements OverheadTypeDao {
 	 */
 
 	@Override
-	@SuppressWarnings("unchecked")
-	public List<OverheadType> getOverheadTypeComboList(Long eorId, String filterParam) {
+	public List<OverheadTypeComboDto> getOverheadTypeComboList(Long eorId) {
 		logger.info("OverheadTypeDaoImpl -> getOverheadTypeComboList");
+		List<OverheadTypeComboDto> overheadTypeComboDtoList = new ArrayList<OverheadTypeComboDto>();
 		try {
-			return (List<OverheadType>) entityManager.createNamedQuery(OverheadType.GET_OVERHEAD_TYPE_COMBO_LIST).getResultList();
+			overheadTypeComboDtoList = sessionTemplate.selectList("overheadTypeComboSqlMap.getOverheadTypeComboList", eorId);
 		} catch (Exception e) {
 			e.printStackTrace();
 		}
-
-		return null;
+		return overheadTypeComboDtoList;
 	}
 
 	public void setEntityManager(EntityManager entityManager) {

@@ -120,7 +120,7 @@ Ext.define('CapsPay.view.adminview.setup.feetype.FeeTypeModel', {
 		},
 		overheadTypeList : {
 			model : 'CapsPay.model.setup.OverHeadType',
-			autoLoad : true,
+			autoLoad : false,
 			autoDestroy : true,
 			proxy : {
 				type : 'ajax',

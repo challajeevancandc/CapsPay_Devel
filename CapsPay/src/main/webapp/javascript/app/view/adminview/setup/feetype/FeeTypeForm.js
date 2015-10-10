@@ -137,7 +137,7 @@ Ext.define('CapsPay.view.adminview.setup.feetype.FeeTypeForm', {
 					store : '{overheadTypeList}'
 				},
 				valueField : 'overheadTypeId',
-				displayField : 'overheadTypeDesc',
+				displayField : 'description',
 				queryMode : 'local',
 				allowBlank : false,
 				forceSelection : true,
@@ -151,7 +151,7 @@ Ext.define('CapsPay.view.adminview.setup.feetype.FeeTypeForm', {
 					store : '{overheadTypeList}'
 				},
 				valueField : 'overheadTypeId',
-				displayField : 'overheadTypeDesc',
+				displayField : 'description',
 				queryMode : 'local',
 				allowBlank : false,
 				forceSelection : true,
@@ -165,7 +165,7 @@ Ext.define('CapsPay.view.adminview.setup.feetype.FeeTypeForm', {
 					store : '{overheadTypeList}'
 				},
 				valueField : 'overheadTypeId',
-				displayField : 'overheadTypeDesc',
+				displayField : 'description',
 				queryMode : 'local',
 				allowBlank : false,
 				forceSelection : true,

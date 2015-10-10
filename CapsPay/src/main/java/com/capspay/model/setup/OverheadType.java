@@ -20,9 +20,8 @@ import javax.persistence.Table;
  */
 @NamedQueries({
 	@NamedQuery(name = "OverheadType.getOverheadTypeList", 
-							query = "SELECT o FROM OverheadType o WHERE o.deleted = 0 ORDER BY o.overheadType ,o.description "),
-	@NamedQuery(name = "OverheadType.getOverheadTypeComboList", 
-							query = "SELECT o FROM OverheadType o WHERE o.deleted = 0 AND o.eorId = 1 ORDER BY o.overheadType ") 
+							query = "SELECT o FROM OverheadType o WHERE o.deleted = 0 "
+									+ "AND o.eorId = :eorId ORDER BY o.overheadType ,o.description ")	
 	})
 
 
@@ -31,8 +30,8 @@ import javax.persistence.Table;
 public class OverheadType implements Serializable {
 
 	private static final long serialVersionUID = -2412633387918183957L;
+	
 	public static final String GET_OVERHEAD_TYPE_LIST = "OverheadType.getOverheadTypeList";
-	public static final String GET_OVERHEAD_TYPE_COMBO_LIST = "OverheadType.getOverheadTypeComboList";
 
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -59,8 +58,6 @@ public class OverheadType implements Serializable {
 
 	@Column(name = "update_user")
 	private Long updateUser;
-
-	
 
 	public Long getOverheadTypeId() {
 		return overheadTypeId;

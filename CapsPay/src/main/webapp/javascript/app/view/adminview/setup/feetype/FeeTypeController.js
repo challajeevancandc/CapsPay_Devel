@@ -13,7 +13,13 @@ Ext.define('CapsPay.view.adminview.setup.feetype.FeeTypeController', {
 	 */
 	mixins : [ 'CapsPay.util.CommonToolbarFunction' ],
 	
-	
+	// For Overhead type combo store
+	onOverheadTypeViewRender : function() {
+		var eorCmb = Ext.ComponentQuery.query('#headerEorComboItemId')[0];
+		var store = this.getStore('overheadTypeList');
+		// load cost group combo based on eor selection header combo
+		Helper.getStoreRecordsBasedUponId(store, eorCmb);
+	},
 	// Saving/Updating the form
 	onSaveBtnClick : function(btn) {
 		this.currentForm = this.lookupReference('feeTypeForm');
