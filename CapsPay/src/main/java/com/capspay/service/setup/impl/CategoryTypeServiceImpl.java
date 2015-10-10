@@ -27,8 +27,7 @@ import com.capspay.service.setup.CategoryTypeService;
 @Service(value = "categoryTypeService")
 @Transactional
 public class CategoryTypeServiceImpl implements CategoryTypeService {
-	private static final Logger logger = LoggerFactory
-			.getLogger(CategoryTypeServiceImpl.class);
+	private static final Logger logger = LoggerFactory.getLogger(CategoryTypeServiceImpl.class);
 
 	@Autowired
 	CategoryTypeDao categoryTypeDao;
@@ -38,9 +37,8 @@ public class CategoryTypeServiceImpl implements CategoryTypeService {
 	 * CategoryType dtos.
 	 */
 	@Override
-	public List<CategoryTypeDto> getCategoryTypeList(Long ideor) {
-		List<CategoryType> categoryTypeList = categoryTypeDao
-				.getCategoryTypeList(ideor);
+	public List<CategoryTypeDto> getCategoryTypeList(Long eorId) {
+		List<CategoryType> categoryTypeList = categoryTypeDao.getCategoryTypeList(eorId);
 		logger.info("CategoryTypeServiceImpl -> getCategoryTypeList");
 		List<CategoryTypeDto> result = new ArrayList<CategoryTypeDto>();
 		for (CategoryType categoryType : categoryTypeList) {
@@ -76,19 +74,8 @@ public class CategoryTypeServiceImpl implements CategoryTypeService {
 	 */
 
 	@Override
-	public List<CategoryTypeComboDto> getCategoryTypeComboList(Long ideor,
-			String filterParam) {
-		List<CategoryType> categoryTypeList = categoryTypeDao.getCategoryTypeComboList(ideor,
-				filterParam);
-		logger.info("CategoryTypeServiceImpl -> getCategoryTypeComboList");
-		List<CategoryTypeComboDto> categoryTypeComboDtoList = new ArrayList<CategoryTypeComboDto>();
-		for (CategoryType categoryType : categoryTypeList) {
-			CategoryTypeComboDto categoryTypeComboDto = new CategoryTypeComboDto();
-			categoryTypeComboDto.setCategoryTypeId(categoryType.getCategoryTypeId());
-			categoryTypeComboDto.setCategoryType(categoryType.getCategoryType());
-			categoryTypeComboDto.setDescription(categoryType.getDescription());
-			categoryTypeComboDtoList.add(categoryTypeComboDto);
-		}
+	public List<CategoryTypeComboDto> getCategoryTypeComboList(Long ideor) {
+		List<CategoryTypeComboDto> categoryTypeComboDtoList = categoryTypeDao.getCategoryTypeComboList(ideor);
 		return categoryTypeComboDtoList;
 	}
 

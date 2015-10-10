@@ -1,5 +1,6 @@
 package com.capspay.controller.setup;
 
+import java.util.ArrayList;
 import java.util.List;
 
 import org.slf4j.Logger;
@@ -26,8 +27,7 @@ import com.capspay.service.setup.CategoryTypeService;
 @RestController
 public class CategoryTypeController {
 
-	private static final Logger logger = LoggerFactory
-			.getLogger(CategoryTypeController.class);
+	private static final Logger logger = LoggerFactory.getLogger(CategoryTypeController.class);
 
 	@Autowired
 	private CategoryTypeService categoryTypeService;
@@ -39,10 +39,9 @@ public class CategoryTypeController {
 	 */
 	@RequestMapping(value = "/categoryTypeController/getCategoryTypeList", method = RequestMethod.GET)
 	@ResponseBody
-	public List<CategoryTypeDto> getCategoryTypeList(Long ideor) {
+	public List<CategoryTypeDto> getCategoryTypeList(Long eorId) {
 		logger.info("CategoryTypeController -> getCategoryTypeList");
-		List<CategoryTypeDto> categoryTypeDtos = categoryTypeService
-				.getCategoryTypeList(ideor);
+		List<CategoryTypeDto> categoryTypeDtos = categoryTypeService.getCategoryTypeList(eorId);
 		return categoryTypeDtos;
 	}
 
@@ -50,13 +49,10 @@ public class CategoryTypeController {
 	// cc_cat_type(CategoryType) table data
 	@RequestMapping(value = "/categoryTypeController/saveOrUpdateCategoryType", method = RequestMethod.POST, headers = "Accept=application/json")
 	public @ResponseBody
-	CategoryTypeDto saveOrUpdateCategoryType(
-			@RequestBody CategoryTypeDto categoryTypeDto) {
+	CategoryTypeDto saveOrUpdateCategoryType(@RequestBody CategoryTypeDto categoryTypeDto) {
 		try {
 			logger.info("CategoryTypeController -> saveOrUpdateCategoryType");
-			categoryTypeDto = this.categoryTypeService
-					.saveOrUpdateCategoryType(categoryTypeDto);
-			categoryTypeDto.setSuccess(true);
+			categoryTypeDto = this.categoryTypeService.saveOrUpdateCategoryType(categoryTypeDto);
 			return categoryTypeDto;
 		} catch (Exception e) {
 			return categoryTypeDto;
@@ -64,7 +60,7 @@ public class CategoryTypeController {
 	}
 	
 	/**
-	 * this return all CategoryType combo list based on eor id
+	 * this return all CategoryType combo list based on eorId
 	 * 
 	 * @author svangara
 	 * @return
@@ -72,10 +68,14 @@ public class CategoryTypeController {
 
 	@RequestMapping(value = "/categoryTypeController/getCategoryTypeComboList", method = RequestMethod.GET)
 	public @ResponseBody
-	List<CategoryTypeComboDto> getCategoryTypeComboList(Long id, String filterParam) {
+	List<CategoryTypeComboDto> getCategoryTypeComboList(Long eorId) {
 		logger.info("CategoryTypeController -> getCategoryTypeComboList");
-		List<CategoryTypeComboDto> categoryTypeComboDtoList = this.categoryTypeService
-				.getCategoryTypeComboList(id, filterParam);
+		List<CategoryTypeComboDto> categoryTypeComboDtoList = new ArrayList<CategoryTypeComboDto>();
+		try {
+			categoryTypeComboDtoList = this.categoryTypeService.getCategoryTypeComboList(eorId);
+		} catch (Exception e) {
+			e.printStackTrace();
+		}
 		return categoryTypeComboDtoList;
 	}
 

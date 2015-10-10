@@ -7,10 +7,9 @@ import com.capspay.dto.setup.CategoryTypeDto;
 
 public interface CategoryTypeService {
 
-	List<CategoryTypeDto> getCategoryTypeList(Long ideor);
+	List<CategoryTypeDto> getCategoryTypeList(Long eorId);
 
 	CategoryTypeDto saveOrUpdateCategoryType(CategoryTypeDto categoryTypeDto);
 
-	List<CategoryTypeComboDto> getCategoryTypeComboList(Long ideor,
-			String filterParam);
+	List<CategoryTypeComboDto> getCategoryTypeComboList(Long eorId);
 }

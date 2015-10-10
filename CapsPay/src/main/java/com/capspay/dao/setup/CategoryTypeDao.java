@@ -2,13 +2,14 @@ package com.capspay.dao.setup;
 
 import java.util.List;
 
+import com.capspay.dto.combo.CategoryTypeComboDto;
 import com.capspay.model.setup.CategoryType;
 
 public interface CategoryTypeDao {
 
-	List<CategoryType> getCategoryTypeList(Long ideor);
+	List<CategoryType> getCategoryTypeList(Long eorId);
 
 	CategoryType saveOrUpdateCategoryType(CategoryType categoryType);
 
-	List<CategoryType> getCategoryTypeComboList(Long ideor, String filterParam);
+	List<CategoryTypeComboDto> getCategoryTypeComboList(Long eorId);
 }
