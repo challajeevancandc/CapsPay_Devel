@@ -70,9 +70,6 @@ public class PayTypeMapping implements Serializable {
 	@Column(name = "taxable")
 	private Integer taxable;
 
-	@Column(name = "on_prod")
-	private Integer onProd;
-
 	@Column(name = "day_number")
 	private String dayNumber;
 
@@ -237,14 +234,6 @@ public class PayTypeMapping implements Serializable {
 
 	public void setTaxable(Integer taxable) {
 		this.taxable = taxable;
-	}
-
-	public Integer getOnProd() {
-		return onProd;
-	}
-
-	public void setOnProd(Integer onProd) {
-		this.onProd = onProd;
 	}
 
 	public String getDayNumber() {

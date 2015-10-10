@@ -3,54 +3,51 @@
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 
 <mapper namespace="payTypeMappingSqlMap">
-    
-    <select id="getPayTypeMappingList" resultType="com.capspay.dto.system.PayTypeMappingDto">
-  SELECT
-           t1.idgross_mapping as grossMappingId
-          ,t1.htg_pay_code as htgPayCode
-          ,t1.g_Mult as multiplier
-          ,coalesce(t1.day_number,'') as dayNumber
-          ,coalesce(t1.actual_work,0) as actualWork
-          ,coalesce(t1.pensionable,0) as pensionable
-          ,coalesce(t1.work_status_desc,'') as workStatusDescription
-          ,t1.compable as compable
-          ,t1.taxable as taxable
-          ,t1.billable as billable
-          ,t1.holidayable as holidayable
-          ,t1.vacationable as vacationable
-          ,t1.meal_penalty as mealPenalty
-          ,t1.pay_type_code as payTypeCode
-          ,COALESCE(t1.idContract,'') AS contractId
-          ,COALESCE(t3.contract_name,'') AS contractName
-          ,COALESCE(t1.idUnionContract,'') AS contractUnionId
-          ,COALESCE(t5.union_id,'') AS unionId
-          ,COALESCE(t1.idSchedule,'') AS contractUnionScheduleId
-          ,COALESCE(t6.schedule_name,'') AS scheduleName
-          ,COALESCE(t1.idScheduleOccupation,'') AS contractUnionScheduleOccupationId
-          ,COALESCE(t7.occ_code,'') AS occupationCode
-          ,COALESCE(t1.incl_gold_hrs_in_weekly_gty,'') as includeGoldHrsInWeeklyGty
-          ,t1.sort_order as sortOrder
-          ,t1.Deleted AS deleted
-          ,t1.update_count AS updateCount
-          ,t1.update_user AS updateUser
-      FROM 
-          su_gross_mapping t1
-          LEFT OUTER JOIN hg_contract t3 ON t3.idcontract = t1.idcontract
-          LEFT OUTER JOIN hg_union_contract t4 ON t4.idunioncontract = t1.idunioncontract
-          LEFT OUTER JOIN ax_union_local t5 ON t4.idUnionLocal = t5.idUnionLocal
-          LEFT OUTER JOIN hg_schedule t6 ON t6.idSchedule = t1.idSchedule
-          LEFT OUTER JOIN hg_schedule_occupation t7 ON t7.idScheduleOccupation = t1.idScheduleOccupation
-      WHERE
-          t1.Deleted = 0
-      ORDER BY
-          htgPayCode,
-          multiplier,
-          dayNumber,
-          actualWork,
-          contractName,
-          unionId,
-          scheduleName,
-          occupationCode,
-          payTypeCode;
+	
+	<select id="getPayTypeMappingList" resultType="com.capspay.dto.system.PayTypeMappingDto">
+    	SELECT  t1.idgross_mapping AS grossMappingId,
+                t1.htg_pay_code AS htgPayCode,
+                t1.g_Mult AS multiplier,
+                COALESCE(t1.day_number, '') AS dayNumber,
+                COALESCE(t1.actual_work, 0) AS actualWork,
+                COALESCE(t1.pensionable, 0) AS pensionable,
+                COALESCE(t1.work_status_desc, '') AS workStatusDescription,
+                t1.compable AS compable,
+                t1.taxable AS taxable,
+                t1.billable AS billable,
+                t1.holidayable AS holidayable,
+                t1.vacationable AS vacationable,
+                t1.meal_penalty AS mealPenalty,
+                t1.pay_type_code AS payTypeCode,
+                COALESCE(t1.idContract, '') AS contractId,
+                COALESCE(t3.contract_name, '') AS contractName,
+                COALESCE(t1.idUnionContract, '') AS contractUnionId,
+                COALESCE(t5.union_id, '') AS unionId,
+                COALESCE(t1.idSchedule, '') AS contractUnionScheduleId,
+                COALESCE(t6.schedule_name, '') AS scheduleName,
+                COALESCE(t1.idScheduleOccupation, '') AS contractUnionScheduleOccupationId,
+                COALESCE(t7.occ_code, '') AS occupationCode,
+                COALESCE(t1.incl_gold_hrs_in_weekly_gty, '') AS includeGoldHrsInWeeklyGty,
+                t1.sort_order AS sortOrder,
+                t1.Deleted AS deleted,
+                t1.update_count AS updateCount,
+                t1.update_user AS updateUser
+		FROM    su_gross_mapping t1
+		LEFT OUTER JOIN hg_contract t3 ON t3.idcontract = t1.idcontract
+		LEFT OUTER JOIN hg_union_contract t4 ON t4.idunioncontract = t1.idunioncontract
+		LEFT OUTER JOIN ax_union_local t5 ON t4.idUnionLocal = t5.idUnionLocal
+		LEFT OUTER JOIN hg_schedule t6 ON t6.idSchedule = t1.idSchedule
+		LEFT OUTER JOIN hg_schedule_occupation t7 ON t7.idScheduleOccupation = t1.idScheduleOccupation
+		WHERE   t1.Deleted = 0
+		ORDER BY
+		  		htgPayCode,
+			  	multiplier,
+			  	dayNumber,
+			  	actualWork,
+			  	contractName,
+			  	unionId,
+			  	scheduleName,
+			  	occupationCode,
+			  	payTypeCode;
     </select>
 </mapper>

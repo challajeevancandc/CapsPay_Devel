@@ -25,7 +25,6 @@ public class PayTypeMappingDto implements Serializable {
 	private Integer holidayable;
 	private Integer vacationable;
 	private Integer taxable;
-	private Integer onProd;
 	private String dayNumber;
 	private String includeGoldHrsInWeeklyGty;
 	private Integer notNullCount;
@@ -182,14 +181,6 @@ public class PayTypeMappingDto implements Serializable {
 
 	public void setTaxable(Integer taxable) {
 		this.taxable = taxable;
-	}
-
-	public Integer getOnProd() {
-		return onProd;
-	}
-
-	public void setOnProd(Integer onProd) {
-		this.onProd = onProd;
 	}
 
 	public String getDayNumber() {
