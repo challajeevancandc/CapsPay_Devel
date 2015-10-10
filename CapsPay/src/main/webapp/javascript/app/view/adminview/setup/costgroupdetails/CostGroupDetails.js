@@ -117,8 +117,7 @@ Ext.define('CapsPay.view.adminview.setup.costgroupdetails.CostGroupDetails', {
 		} ]
 	}
 
-	],
-	
+	],	
 	listeners:{
 		afterrender : 'onCostGroupViewRender'
 	}

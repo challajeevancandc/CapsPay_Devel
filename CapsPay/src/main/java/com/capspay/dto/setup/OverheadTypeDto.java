@@ -15,10 +15,6 @@ public class OverheadTypeDto implements Serializable {
 	private Integer updateCount = 0;
 	private Date updateDatetime;
 	private Long updateUser;
-	private String overheadTypeDesc;
-	private Boolean success = false;
-
-	
 
 	public Long getOverheadTypeId() {
 		return overheadTypeId;
@@ -82,22 +78,6 @@ public class OverheadTypeDto implements Serializable {
 
 	public void setUpdateUser(Long updateUser) {
 		this.updateUser = updateUser;
-	}
-
-	public String getOverheadTypeDesc() {
-		return overheadTypeDesc;
-	}
-
-	public void setOverheadTypeDesc(String overheadTypeDesc) {
-		this.overheadTypeDesc = overheadTypeDesc;
-	}
-
-	public Boolean getSuccess() {
-		return success;
-	}
-
-	public void setSuccess(Boolean success) {
-		this.success = success;
 	}
 
 }

@@ -54,15 +54,14 @@ public class CategoryTypeServiceImpl implements CategoryTypeService {
 	 */
 
 	@Override
-	public CategoryTypeDto saveOrUpdateCategoryType(
-			CategoryTypeDto categoryTypeDto) {
+	public CategoryTypeDto saveOrUpdateCategoryType(CategoryTypeDto categoryTypeDto) {
 		CategoryType categoryType = new CategoryType();
 		BeanUtils.copyProperties(categoryTypeDto, categoryType);
 		if (categoryType.getCategoryTypeId() <= 0) {
 			categoryType.setCategoryTypeId(null);
 		}
 		categoryType = this.categoryTypeDao.saveOrUpdateCategoryType(categoryType);
-		logger.info("LocationServiceImpl -> saveOrUpdateLocation");
+		logger.info("CategoryTypeServiceImpl -> saveOrUpdateCategoryType");
 		BeanUtils.copyProperties(categoryType, categoryTypeDto);
 		return categoryTypeDto;
 	}
@@ -75,6 +74,7 @@ public class CategoryTypeServiceImpl implements CategoryTypeService {
 
 	@Override
 	public List<CategoryTypeComboDto> getCategoryTypeComboList(Long ideor) {
+		logger.info("CategoryTypeServiceImpl -> getCategoryTypeComboList");
 		List<CategoryTypeComboDto> categoryTypeComboDtoList = categoryTypeDao.getCategoryTypeComboList(ideor);
 		return categoryTypeComboDtoList;
 	}

@@ -70,6 +70,7 @@ public class CategoryTypeDaoImpl implements CategoryTypeDao {
 
 	@Override
 	public List<CategoryTypeComboDto> getCategoryTypeComboList(Long eorId) {
+		logger.info("CategoryTypeDaoImpl -> getCategoryTypeComboList");
 		List<CategoryTypeComboDto> categoryTypeComboDtoList = new ArrayList<CategoryTypeComboDto>();
 		try {
 			categoryTypeComboDtoList = sessionTemplate.selectList("categoryTypeComboSqlMap.getCategoryTypeComboList", eorId);

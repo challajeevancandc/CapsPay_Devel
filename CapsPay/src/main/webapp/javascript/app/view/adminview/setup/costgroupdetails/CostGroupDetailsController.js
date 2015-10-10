@@ -16,22 +16,23 @@ Ext.define('CapsPay.view.adminview.setup.costgroupdetails.CostGroupDetailsContro
 
 	// For cost group combo store
 	onCostGroupViewRender : function() {
+		debugger;
 		var eorCmb = Ext.ComponentQuery.query('#headerEorComboItemId')[0];
-		var store = this.getStore('costGroupList');
+		var store = this.getStore('costGroupComboList');
 		// load cost group combo based on eor selection header combo
 		Helper.getStoreRecordsBasedUponId(store, eorCmb);
 	},
 	// For category type combo store
 	onCategoryTypeViewRender : function() {
 		var eorCmb = Ext.ComponentQuery.query('#headerEorComboItemId')[0];
-		var store = this.getStore('categoryList');
+		var store = this.getStore('categoryTypeComboList');
 		// load cost group combo based on eor selection header combo
 		Helper.getStoreRecordsBasedUponId(store, eorCmb);
 	},
 	// For Overhead type combo store
 	onOverheadTypeViewRender : function() {
 		var eorCmb = Ext.ComponentQuery.query('#headerEorComboItemId')[0];
-		var store = this.getStore('overheadTypeList');
+		var store = this.getStore('overheadTypeComboList');
 		// load cost group combo based on eor selection header combo
 		Helper.getStoreRecordsBasedUponId(store, eorCmb);
 	},

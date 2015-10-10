@@ -30,7 +30,7 @@ Ext.define('CapsPay.view.adminview.setup.costgroupdetails.OverheadTypeDetail', {
 			selectOnFocus : true,
 			fieldLabel : 'Category',
 			valueField : 'categoryType',
-			displayField : 'categoryTypeDescription',
+			displayField : 'description',
 			emptyText : 'Select Category...',
 			reference : 'categoryCmb',
 			queryMode : 'local',
@@ -141,15 +141,15 @@ Ext.define('CapsPay.view.adminview.setup.costgroupdetails.OverheadTypeDetail', {
 			selectOnFocus : true,
 			anchor : '100%',
 			maxWidth : 400,
-			valueField : 'overheadType',
-			displayField : 'overheadTypeDesc',
+			valueField : 'overheadTypeId',
+			displayField : 'description',
 			allowBlank : false,
 			queryMode : 'local',
 			bind : {
-				store : '{overheadTypeList}'
+				store : '{overheadTypeComboList}'
 			},
 			fieldLabel : 'Overhead Type',
-			name : 'overheadType'
+			name : 'overheadTypeId'
 		}, {
 			xtype : 'customtextfield',
 			anchor : '100%',
