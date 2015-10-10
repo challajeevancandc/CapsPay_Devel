@@ -31,11 +31,8 @@ public class MinimumCallSetupDaoImpl implements MinimumCallSetupDao {
 	public List<MinimumCallSetupDto> getMinimumCallSetupList(Long contractId) {
 		List<MinimumCallSetupDto> minimumCallSetupList = new ArrayList<MinimumCallSetupDto>();
 		logger.info("MinimumCallSetupDaoImpl -> getMinimumCallSetupList");
-		MinimumCallSetupDto minimumCallSetup=new MinimumCallSetupDto();
-		
 		try {
-			minimumCallSetup.setContractId(contractId);
-			minimumCallSetupList = sessionTemplate.selectList("minimumCallSetupSqlMap.getMinimumCallSetupList",minimumCallSetup);
+			minimumCallSetupList = sessionTemplate.selectList("minimumCallSetupSqlMap.getMinimumCallSetupList", contractId);
 		} catch (Exception e) {
 			e.printStackTrace();
 		}
@@ -50,6 +47,15 @@ public class MinimumCallSetupDaoImpl implements MinimumCallSetupDao {
 		logger.info("MinimumCallSetupDaoImpl -> save MinimumCallSetup");
 		minimumCallSetup = entityManager.merge(minimumCallSetup);
 		return minimumCallSetup;
+	}
+	
+	@Override
+	public MinimumCallSetupDto getMinimumCallSetupListById(Long hgMinCallAssignmentId) {
+		logger.info("MinimumCallSetupDaoImpl -> getMinimumCallSetupListById");
+		MinimumCallSetupDto minimumCallSetupDto = new MinimumCallSetupDto();
+		minimumCallSetupDto = sessionTemplate.selectOne("minimumCallSetupSqlMap.getMinimumCallSetupListById", hgMinCallAssignmentId);
+		return minimumCallSetupDto;
+		
 	}
 
 	public void setEntityManager(EntityManager entityManager) {

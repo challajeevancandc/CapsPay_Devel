@@ -10,5 +10,7 @@ public interface MinimumCallSetupDao {
 	List<MinimumCallSetupDto> getMinimumCallSetupList(Long contractId);
 
 	MinimumCallSetup saveOrUpdateMinimumCallSetup(MinimumCallSetup MinimumCallSetup);
+	
+	MinimumCallSetupDto getMinimumCallSetupListById(Long hgMinCallAssignmentId);
 
 }

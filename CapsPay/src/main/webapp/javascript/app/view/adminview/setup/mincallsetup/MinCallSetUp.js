@@ -64,7 +64,7 @@ Ext.define('CapsPay.view.adminview.setup.mincallsetup.MinCallSetUp', {
 			width : 40
 		}, {
 			text : 'RV Rule Assignment Id',
-			dataIndex : 'minimumCallSetUpId',
+			dataIndex : 'hgMinCallAssignmentId',
 			minWidth : 150,
 			//flex : 1,
 			hidden : true
@@ -75,12 +75,12 @@ Ext.define('CapsPay.view.adminview.setup.mincallsetup.MinCallSetUp', {
 			minWidth : 100
 		}, {
 			text : 'Schedule',
-			dataIndex : 'schedule',
+			dataIndex : 'scheduleCode',
 			//flex : 1,
 			minWidth : 100
 		}, {
 			text : 'Occ Code',
-			dataIndex : 'occCode',
+			dataIndex : 'occupationCode',
 			//flex : 1,
 			minWidth : 200
 		}, {
@@ -90,7 +90,7 @@ Ext.define('CapsPay.view.adminview.setup.mincallsetup.MinCallSetUp', {
 			minWidth : 100
 		}, {
 			text : 'Special Rule',
-			dataIndex : 'specialRule',
+			dataIndex : 'projectSpecialRule',
 			//flex : 1,
 			minWidth : 120
 		}, {
@@ -158,13 +158,13 @@ Ext.define('CapsPay.view.adminview.setup.mincallsetup.MinCallSetUp', {
 			minWidth : 120
 		}, {
 			text : 'Schedule Id',
-			dataIndex : 'scheduleId',
+			dataIndex : 'contractUnionScheduleId',
 			hidden : true,
 			//flex : 1,
 			minWidth : 120
 		}, {
 			text : 'ScheduleOccupation Id',
-			dataIndex : 'scheduleOccupationId',
+			dataIndex : 'contractUnionScheduleOccupationId',
 			hidden : true,
 			//flex : 1,
 			minWidth : 120

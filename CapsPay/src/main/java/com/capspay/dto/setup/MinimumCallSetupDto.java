@@ -15,12 +15,12 @@ public class MinimumCallSetupDto implements Serializable {
 	private String dayOfWeek;
 	private Long unionContractId;
 	private String unionId;
-	private Long scheduleId;
-	private String schedule;
-	private Long scheduleOccupationId;
-	private String occCode;
-	private Long unionJurisdictionId;
-	private String contractType;
+	private Long contractUnionScheduleId;
+	private String scheduleCode;
+	private Long contractUnionScheduleOccupationId;
+	private String occupationCode;
+//	private Long unionJurisdictionId;
+//	private String contractType;
 	private String workZone;
 	private String prod;
 	private String budget;
@@ -39,7 +39,11 @@ public class MinimumCallSetupDto implements Serializable {
 		return hgMinCallAssignmentId;
 	}
 	public void setHgMinCallAssignmentId(Long hgMinCallAssignmentId) {
-		this.hgMinCallAssignmentId = hgMinCallAssignmentId;
+		if(hgMinCallAssignmentId == null){
+			this.hgMinCallAssignmentId = 0L;
+		}else{
+			this.hgMinCallAssignmentId = hgMinCallAssignmentId;
+		}
 	}
 	public Long getContractId() {
 		return contractId;
@@ -77,42 +81,36 @@ public class MinimumCallSetupDto implements Serializable {
 	public void setUnionId(String unionId) {
 		this.unionId = unionId;
 	}
-	public Long getScheduleId() {
-		return scheduleId;
+	public Long getContractUnionScheduleId() {
+		return contractUnionScheduleId;
 	}
-	public void setScheduleId(Long scheduleId) {
-		this.scheduleId = scheduleId;
+	public void setContractUnionScheduleId(Long contractUnionScheduleId) {
+		this.contractUnionScheduleId = contractUnionScheduleId;
 	}
-	public String getSchedule() {
-		return schedule;
+	public String getScheduleCode() {
+		return scheduleCode;
 	}
-	public void setSchedule(String schedule) {
-		this.schedule = schedule;
+	public void setScheduleCode(String scheduleCode) {
+		this.scheduleCode = scheduleCode;
 	}
-	public Long getScheduleOccupationId() {
-		return scheduleOccupationId;
+	public Long getContractUnionScheduleOccupationId() {
+		return contractUnionScheduleOccupationId;
 	}
-	public void setScheduleOccupationId(Long scheduleOccupationId) {
-		this.scheduleOccupationId = scheduleOccupationId;
+	public void setContractUnionScheduleOccupationId(Long contractUnionScheduleOccupationId) {
+		this.contractUnionScheduleOccupationId = contractUnionScheduleOccupationId;
 	}
-	public String getOccCode() {
-		return occCode;
+	public String getOccupationCode() {
+		return occupationCode;
 	}
-	public void setOccCode(String occCode) {
-		this.occCode = occCode;
+	public void setOccupationCode(String occupationCode) {
+		this.occupationCode = occupationCode;
 	}
-	public Long getUnionJurisdictionId() {
-		return unionJurisdictionId;
-	}
-	public void setUnionJurisdictionId(Long unionJurisdictionId) {
-		this.unionJurisdictionId = unionJurisdictionId;
-	}
-	public String getContractType() {
+	/*public String getContractType() {
 		return contractType;
 	}
 	public void setContractType(String contractType) {
 		this.contractType = contractType;
-	}
+	}*/
 	public String getWorkZone() {
 		return workZone;
 	}
@@ -191,5 +189,11 @@ public class MinimumCallSetupDto implements Serializable {
 	public void setUpdateUser(Long updateUser) {
 		this.updateUser = updateUser;
 	}
+	/*public Long getUnionJurisdictionId() {
+		return unionJurisdictionId;
+	}
+	public void setUnionJurisdictionId(Long unionJurisdictionId) {
+		this.unionJurisdictionId = unionJurisdictionId;
+	}*/
 	
 }

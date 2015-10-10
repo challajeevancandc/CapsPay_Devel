@@ -26,7 +26,7 @@ Ext.define('CapsPay.view.adminview.setup.mincallsetup.MinCallSetUpForm', {
 	{
 		fieldLabel : 'RV Rule Assignment Id',
 		hidden : true,
-		name : 'minimumCallSetUpId'
+		name : 'hgMinCallAssignmentId'
 	}, {
 		fieldLabel : 'UpdateCount',
 		hidden : true,
@@ -111,7 +111,7 @@ Ext.define('CapsPay.view.adminview.setup.mincallsetup.MinCallSetUpForm', {
 		bind : {
 			store : '{specialRuleList}'
 		},
-		name : 'specialRule'
+		name : 'projectSpecialRule'
 	}, {
 		xtype : 'combo',
 		selectOnFocus : true,

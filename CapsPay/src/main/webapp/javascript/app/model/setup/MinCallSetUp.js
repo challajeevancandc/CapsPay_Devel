@@ -6,10 +6,10 @@
 
 Ext.define('CapsPay.model.setup.MinCallSetUp', {
 	extend : 'Ext.data.Model',
-	idProperty : 'minimumCallSetUpId',
+	idProperty : 'hgMinCallAssignmentId',
 	fields : [
 			{
-				name : 'minimumCallSetUpId',
+				name : 'hgMinCallAssignmentId',
 				type : 'int'
 			},
 			{
@@ -21,11 +21,11 @@ Ext.define('CapsPay.model.setup.MinCallSetUp', {
 				type : 'int'
 			},
 			{
-				name : 'schedule',
+				name : 'scheduleCode',
 				type : 'string'
 			},
 			{
-				name : 'occCode',
+				name : 'occupationCode',
 				type : 'string'
 			},
 			{
@@ -33,7 +33,7 @@ Ext.define('CapsPay.model.setup.MinCallSetUp', {
 				type : 'string'
 			},
 			{
-				name : 'specialRule',
+				name : 'projectSpecialRule',
 				type : 'string'
 			},
 			{
@@ -81,11 +81,11 @@ Ext.define('CapsPay.model.setup.MinCallSetUp', {
 				type : 'int'
 			},
 			{
-				name : 'scheduleId',
+				name : 'contractUnionScheduleId',
 				type : 'int'
 			},
 			{
-				name : 'scheduleOccupationId',
+				name : 'contractUnionScheduleOccupationId',
 				type : 'int'
 			},
 			{

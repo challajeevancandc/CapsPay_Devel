@@ -23,8 +23,8 @@ import com.capspay.service.setup.MinimumCallSetupService;
 
 @RestController
 public class MinimumCallSetupController {
-	private static final Logger logger = LoggerFactory.getLogger(MinimumCallSetupController.class);
 	
+	private static final Logger logger = LoggerFactory.getLogger(MinimumCallSetupController.class);
 
 	@Autowired
 	private MinimumCallSetupService minimumCallSetupService;
@@ -34,7 +34,6 @@ public class MinimumCallSetupController {
 	 * 
 	 * @return
 	 */
-
 	@RequestMapping(value = "/minimumCallSetupController/getMinimumCallSetupList", method = RequestMethod.GET)
 	public @ResponseBody
 	List<MinimumCallSetupDto> getMinimumCallSetupList(Long contractId) {
@@ -58,14 +57,12 @@ public class MinimumCallSetupController {
 	MinimumCallSetupDto saveOrUpdateMinimumCallSetup(@RequestBody MinimumCallSetupDto minimumCallSetupDto) {
 		logger.info("MinimumCallSetupController -> saveOrUpdateMinimumCallSetup");
 		try {
-			
 			minimumCallSetupDto = this.minimumCallSetupService.saveOrUpdateMinimumCallSetup(minimumCallSetupDto);
-			
 		}
 		catch (Exception e) {
 			e.printStackTrace();
 		}
-		
 		return minimumCallSetupDto;
 	}
 }
+
