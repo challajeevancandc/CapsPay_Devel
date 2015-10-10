@@ -2,6 +2,7 @@ package com.capspay.dao.setup;
 
 import java.util.List;
 
+import com.capspay.dto.combo.CostGroupComboDto;
 import com.capspay.model.setup.CostGroup;
 
 public interface CostGroupDao {
@@ -10,5 +11,5 @@ public interface CostGroupDao {
 
 	CostGroup saveOrUpdateCostGroup(CostGroup costGroup);
 
-	List<CostGroup> getCostGroupComboList(Long eorId, String filterParam);
+	List<CostGroupComboDto> getCostGroupComboList(Long eorId, String costGroup, Long costGroupid);
 }
