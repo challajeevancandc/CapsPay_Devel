@@ -3,7 +3,6 @@ package com.capspay.model.system;
 import java.io.Serializable;
 import java.math.BigDecimal;
 import java.util.Date;
-
 import javax.persistence.Column;
 import javax.persistence.Entity;
 import javax.persistence.FetchType;
@@ -11,8 +10,6 @@ import javax.persistence.GeneratedValue;
 import javax.persistence.GenerationType;
 import javax.persistence.Id;
 import javax.persistence.JoinColumn;
-import javax.persistence.NamedQueries;
-import javax.persistence.NamedQuery;
 import javax.persistence.OneToOne;
 import javax.persistence.Table;
 
@@ -24,19 +21,12 @@ import javax.persistence.Table;
  * 
  */
 
-
-@NamedQueries({
-	@NamedQuery(name = "StateMinimumWage.getStateMinimumWageList", 
-			query = "SELECT b FROM StateMinimumWage b WHERE b.deleted = 0")
-})
-
 @Entity
 @Table(name = "hg_state_min_wage")
 public class StateMinimumWage implements Serializable {
 
 	private static final long serialVersionUID = 1895165035307143804L;
 	
-	public static String GET_STATE_MINIMUM_WAGES_LIST = "StateMinimumWage.getStateMinimumWageList";
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
 	@Column(name = "idState_min_wage")
