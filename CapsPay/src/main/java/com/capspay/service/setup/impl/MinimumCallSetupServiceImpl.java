@@ -43,9 +43,9 @@ public class MinimumCallSetupServiceImpl implements MinimumCallSetupService {
 
 		MinimumCallSetup minimumCallSetup = new MinimumCallSetup();
 		BeanUtils.copyProperties(minimumCallSetupDto, minimumCallSetup);
-		if (minimumCallSetup.getHgMinCallAssignmentId() == null|| minimumCallSetup.getHgMinCallAssignmentId() < 1) {
+		if (minimumCallSetup.getHgMinCallAssignmentId() < 1) {
 			minimumCallSetup.setHgMinCallAssignmentId(null);
-			minimumCallSetup.setUpdateCount(null);
+			minimumCallSetup.setUpdateCount(0);
 		} else {
 			minimumCallSetup.setUpdateCount(minimumCallSetupDto.getUpdateCount() + 1);
 		}
@@ -54,8 +54,10 @@ public class MinimumCallSetupServiceImpl implements MinimumCallSetupService {
 		minimumCallSetup = this.minimumCallSetupDao.saveOrUpdateMinimumCallSetup(minimumCallSetup);
 		logger.info("minCallSetup -> saveOrUpdateMinCallSetup");
 		BeanUtils.copyProperties(minimumCallSetup, minimumCallSetupDto);
+		if(minimumCallSetupDto.getDeleted() != 1) {
+			minimumCallSetupDto = minimumCallSetupDao.getMinimumCallSetupListById(minimumCallSetupDto.getHgMinCallAssignmentId());
+		}
 		return minimumCallSetupDto;
-
 	}
 
 	public void setMinimumCallSetupDao(MinimumCallSetupDao minimumCallSetupDao) {

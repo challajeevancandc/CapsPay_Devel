@@ -37,10 +37,10 @@ public class MinimumCallSetup implements Serializable {
 	private Long unionContractId;
 
 	@Column(name = "idSchedule")
-	private Long scheduleId;
+	private Long contractUnionScheduleId;
 
 	@Column(name = "idScheduleOccupation")
-	private Long scheduleOccupationId;
+	private Long contractUnionScheduleOccupationId;
 
 	@Column(name = "idUnion_jurisdiction")
 	private Long unionJurisdictionId;
@@ -67,13 +67,13 @@ public class MinimumCallSetup implements Serializable {
 	private Integer numberOfDaysWorked;
 
 	@Column(name = "min_call_hours", precision = 9, scale = 2)
-	private BigDecimal minCallHours;
+	private BigDecimal minimumCallHours;
 
 	@Column(name = "rpv_min_call_hours", precision = 9, scale = 2)
-	private BigDecimal rpvMinCallHours;
+	private BigDecimal rpvMinimumCallHours;
 
 	@Column(name = "rpv_min_call_mult")
-	private Integer rpvMinCallMult;
+	private Integer rpvMinimumCallMult;
 
 	@Column(name = "Deleted")
 	private Integer deleted = 0;
@@ -135,20 +135,37 @@ public class MinimumCallSetup implements Serializable {
 		this.unionContractId = unionContractId;
 	}
 
-	public Long getScheduleId() {
-		return scheduleId;
+	public Long getContractUnionScheduleId() {
+		return contractUnionScheduleId;
 	}
 
-	public void setScheduleId(Long scheduleId) {
-		this.scheduleId = scheduleId;
+	public void setContractUnionScheduleId(Long contractUnionScheduleId) {
+		this.contractUnionScheduleId = contractUnionScheduleId;
 	}
 
-	public Long getScheduleOccupationId() {
-		return scheduleOccupationId;
+	public Long getContractUnionScheduleOccupationId() {
+		return contractUnionScheduleOccupationId;
 	}
 
-	public void setScheduleOccupationId(Long scheduleOccupationId) {
-		this.scheduleOccupationId = scheduleOccupationId;
+	public void setContractUnionScheduleOccupationId(
+			Long contractUnionScheduleOccupationId) {
+		this.contractUnionScheduleOccupationId = contractUnionScheduleOccupationId;
+	}
+
+	public BigDecimal getRpvMinimumCallHours() {
+		return rpvMinimumCallHours;
+	}
+
+	public void setRpvMinimumCallHours(BigDecimal rpvMinimumCallHours) {
+		this.rpvMinimumCallHours = rpvMinimumCallHours;
+	}
+
+	public Integer getRpvMinimumCallMult() {
+		return rpvMinimumCallMult;
+	}
+
+	public void setRpvMinimumCallMult(Integer rpvMinimumCallMult) {
+		this.rpvMinimumCallMult = rpvMinimumCallMult;
 	}
 
 	public Long getUnionJurisdictionId() {
@@ -215,30 +232,14 @@ public class MinimumCallSetup implements Serializable {
 		this.numberOfDaysWorked = numberOfDaysWorked;
 	}
 
-	public BigDecimal getMinCallHours() {
-		return minCallHours;
+	public BigDecimal getMinimumCallHours() {
+		return minimumCallHours;
 	}
 
-	public void setMinCallHours(BigDecimal minCallHours) {
-		this.minCallHours = minCallHours;
+	public void setMinimumCallHours(BigDecimal minimumCallHours) {
+		this.minimumCallHours = minimumCallHours;
 	}
-
-	public BigDecimal getRpvMinCallHours() {
-		return rpvMinCallHours;
-	}
-
-	public void setRpvMinCallHours(BigDecimal rpvMinCallHours) {
-		this.rpvMinCallHours = rpvMinCallHours;
-	}
-
-	public Integer getRpvMinCallMult() {
-		return rpvMinCallMult;
-	}
-
-	public void setRpvMinCallMult(Integer rpvMinCallMult) {
-		this.rpvMinCallMult = rpvMinCallMult;
-	}
-
+	
 	public Integer getDeleted() {
 		return deleted;
 	}

@@ -83,6 +83,21 @@ Ext.define('CapsPay.view.adminview.setup.mincallsetup.MinCallSetUpController', {
 			contractUnionScheduleOccStore.load();
 		}
 	},
+	// Saving/Updating the form
+	onSaveBtnClick : function(btn) {
+		this.currentForm = this.lookupReference('minCallSetUpForm');
+		this.currentGrid = this.lookupReference('minCallSetUpGrid');
+		var contractCmb = this.lookupReference('gridContractNameCmb');
+		var formFieldValues = this.currentForm.getValues();
+		formFieldValues.contractId = contractCmb.getValue();
+		if(this.currentForm.isValid()){
+			if (formFieldValues.hgMinCallAssignmentId != null && formFieldValues.hgMinCallAssignmentId != '') { // update the record
+				this.saveFormDetails(this.currentGrid, this.currentForm, formFieldValues, true);
+			} else { // new record saving
+				this.saveFormDetails(this.currentGrid, this.currentForm, formFieldValues, false);
+			}
+		}
+	},
 	/*used this viewmodel initialization function to disable the save button when viewmodel is initializing*/
 	initViewModel : function(viewModel) {
 		var saveBtn = Ext.ComponentQuery.query('button[text="Save"]', this
