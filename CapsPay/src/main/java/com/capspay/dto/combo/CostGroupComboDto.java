@@ -9,7 +9,7 @@ public class CostGroupComboDto implements Serializable {
 	private Long costGroupid;
 	private String costGroup;
 	private String description;
-	private String acctType;
+	private String accountType;
 
 	public Long getCostGroupid() {
 		return costGroupid;
@@ -35,12 +35,12 @@ public class CostGroupComboDto implements Serializable {
 		this.description = description;
 	}
 
-	public String getAcctType() {
-		return acctType;
+	public String getAccountType() {
+		return accountType;
 	}
 
-	public void setAcctType(String acctType) {
-		this.acctType = acctType;
+	public void setAccountType(String accountType) {
+		this.accountType = accountType;
 	}
 
 }

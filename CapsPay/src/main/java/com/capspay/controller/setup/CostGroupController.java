@@ -1,5 +1,6 @@
 package com.capspay.controller.setup;
 
+import java.util.ArrayList;
 import java.util.List;
 
 import org.slf4j.Logger;
@@ -68,9 +69,14 @@ public class CostGroupController {
 
 	@RequestMapping(value = "/costGroupController/getCostGroupComboList", method = RequestMethod.GET)
 	public @ResponseBody
-	List<CostGroupComboDto> getCostGroupComboList(Long eorId, String filterParam) {
-		logger.info("CostGroupController -> getCostGroupComboList");
-		List<CostGroupComboDto> costGroupComboDtoList = this.costGroupService.getCostGroupComboList(eorId, filterParam);
+	List<CostGroupComboDto> getCostGroupComboList(Long eorId, String costGroup, Long costGroupid) {
+		List<CostGroupComboDto> costGroupComboDtoList = new ArrayList<CostGroupComboDto>();
+		try {
+			logger.info("CostGroupController -> getCostGroupComboList");
+			costGroupComboDtoList = this.costGroupService.getCostGroupComboList(eorId, costGroup, costGroupid);
+		} catch (Exception e) {
+			e.printStackTrace();
+		}
 		return costGroupComboDtoList;
 	}
 

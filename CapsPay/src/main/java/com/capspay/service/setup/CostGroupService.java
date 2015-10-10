@@ -11,5 +11,5 @@ public interface CostGroupService {
 
 	CostGroupDto saveOrUpdateCostGroup(CostGroupDto costGroupDto);
 
-	List<CostGroupComboDto> getCostGroupComboList(Long eorId, String filterParam);
+	List<CostGroupComboDto> getCostGroupComboList(Long eorId, String costGroup, Long costGroupid);
 }

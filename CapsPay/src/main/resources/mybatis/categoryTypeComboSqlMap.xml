@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+ 
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="categoryTypeComboSqlMap">
+    
+    <select id="getCategoryTypeComboList" parameterType="java.lang.Long" resultType="com.capspay.dto.combo.CategoryTypeComboDto">
+    	SELECT t1.idcat_type AS categoryTypeId,
+       		   t1.cat_type AS categoryType,
+       		   CONCAT(t1.cat_type, ' - ', t1.description) AS description
+		FROM   cc_cat_type t1
+		WHERE  Deleted = 0
+       		   AND t1.idEor = #{eorId}
+		ORDER BY
+			   t1.cat_type,
+  			   t1.description; 
+    </select>
+</mapper>
+
