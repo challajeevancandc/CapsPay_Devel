@@ -1,15 +1,20 @@
 package com.capspay.dao.setup.impl;
 
+import java.util.ArrayList;
 import java.util.List;
 
 import javax.persistence.EntityManager;
 import javax.persistence.PersistenceContext;
+import javax.persistence.Query;
 
+import org.mybatis.spring.SqlSessionTemplate;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Repository;
 
 import com.capspay.dao.setup.CategoryTypeDao;
+import com.capspay.dto.combo.CategoryTypeComboDto;
 import com.capspay.model.setup.CategoryType;
 
 /**
@@ -20,17 +25,27 @@ import com.capspay.model.setup.CategoryType;
  */
 @Repository
 public class CategoryTypeDaoImpl implements CategoryTypeDao {
-	private static final Logger logger = LoggerFactory
-			.getLogger(CategoryTypeDaoImpl.class);
+	private static final Logger logger = LoggerFactory.getLogger(CategoryTypeDaoImpl.class);
 
 	@PersistenceContext
 	private EntityManager entityManager;
+	
+	@Autowired
+	private SqlSessionTemplate sessionTemplate;
 
 	@Override
 	@SuppressWarnings("unchecked")
 	public List<CategoryType> getCategoryTypeList(Long eorId) {
 		logger.info("CategoryTypeDaoImpl -> getCategoryTypeList");
-		return (List<CategoryType>) entityManager.createNamedQuery(CategoryType.GET_CATEGORY_TYPE_LIST).getResultList();
+		List<CategoryType> categoryTypeList = new ArrayList<CategoryType>();
+		try {
+			Query resultQuery = entityManager.createNamedQuery(CategoryType.GET_CATEGORY_TYPE_LIST);
+			resultQuery.setParameter("eorId", eorId);
+			categoryTypeList =  resultQuery.getResultList();
+		} catch (Exception e) {
+			e.printStackTrace();
+		}
+		return categoryTypeList;
 	}
 
 	/**
@@ -54,34 +69,21 @@ public class CategoryTypeDaoImpl implements CategoryTypeDao {
 	 */
 
 	@Override
-	@SuppressWarnings("unchecked")
-	public List<CategoryType> getCategoryTypeComboList(Long eorId,
-			String filterParam) {
-		logger.info("CategoryTypeDaoImpl -> getCategoryTypeComboList");
+	public List<CategoryTypeComboDto> getCategoryTypeComboList(Long eorId) {
+		List<CategoryTypeComboDto> categoryTypeComboDtoList = new ArrayList<CategoryTypeComboDto>();
 		try {
-			return (List<CategoryType>) entityManager.createNamedQuery(CategoryType.GET_CATEGORY_TYPE_COMBO_LIST).getResultList();
-			/*
-			 * List<Object[]> categoryTypeList = this.sessionFactory
-			 * .getCurrentSession() .createCriteria(CategoryType.class)
-			 * .setProjection( Projections.projectionList()
-			 * .add(Projections.property("id"))
-			 * .add(Projections.property("catType"))
-			 * .add(Projections.property("description")))
-			 * .add(Restrictions.eq("ideor", ideor))
-			 * .add(Restrictions.ne("deleted", 1))
-			 * .addOrder(Order.asc("catType"))
-			 * .addOrder(Order.asc("description")).list(); Iterator<Object[]> it
-			 * = categoryTypeList.iterator(); while (it.hasNext()) { Object[]
-			 * categoryTypeObj = (Object[]) it.next();
-			 * categoryTypeArray.add(categoryTypeObj); }
-			 */
+			categoryTypeComboDtoList = sessionTemplate.selectList("categoryTypeComboSqlMap.getCategoryTypeComboList", eorId);
 		} catch (Exception e) {
 			e.printStackTrace();
 		}
-		return null;
+		return categoryTypeComboDtoList;
 	}
 
 	public void setEntityManager(EntityManager entityManager) {
 		this.entityManager = entityManager;
+	}
+	
+	public void setSessionTemplate(SqlSessionTemplate sessionTemplate) {
+		this.sessionTemplate = sessionTemplate;
 	}
 }

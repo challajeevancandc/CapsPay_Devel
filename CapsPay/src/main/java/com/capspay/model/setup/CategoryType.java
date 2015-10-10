@@ -20,17 +20,15 @@ import javax.persistence.Table;
  */
 @NamedQueries({
 		@NamedQuery(name = "CategoryType.getCategoryTypeList",
-								query = "SELECT c FROM CategoryType c WHERE c.deleted = 0  "),
-		@NamedQuery(name = "CategoryType.getCategoryTypeComboList", 
-								query = "SELECT c FROM CategoryType c WHERE c.deleted = 0 AND c.eorId = 1 ORDER BY c.categoryType ") 
+								query = "SELECT c FROM CategoryType c WHERE c.deleted = 0 AND c.eorId = :eorId ") 
 		})
 @Entity
 @Table(name = "cc_cat_type")
 public class CategoryType implements Serializable {
 
 	private static final long serialVersionUID = 3390364342172578954L;
+	
 	public static final String GET_CATEGORY_TYPE_LIST = "CategoryType.getCategoryTypeList";
-	public static final String GET_CATEGORY_TYPE_COMBO_LIST = "CategoryType.getCategoryTypeComboList";
 
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
