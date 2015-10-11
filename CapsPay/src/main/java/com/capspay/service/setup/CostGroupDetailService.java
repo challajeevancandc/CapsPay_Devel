@@ -9,5 +9,6 @@ import com.capspay.dto.setup.CostGroupDetailDto;
  *
  */
 public interface CostGroupDetailService {
-	List<CostGroupDetailDto> getCostGroupCostCodeList(Long costGroupId, String costCode, Long catTypeId);
+	
+	List<CostGroupDetailDto> getCostGroupCostCodeList(Long costGroupId, String costCode, Long categoryTypeId);
 }

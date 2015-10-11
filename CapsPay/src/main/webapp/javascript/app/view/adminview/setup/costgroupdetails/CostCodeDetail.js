@@ -35,7 +35,7 @@ Ext.define('CapsPay.view.adminview.setup.costgroupdetails.CostCodeDetail', {
 		}, {
 			text : 'TK1',
 			minWidth : 100,
-			dataIndex : 'tk1'
+			dataIndex : 'costCode'
 		}, {
 			text : 'TK2',
 			minWidth : 100,
@@ -68,7 +68,7 @@ Ext.define('CapsPay.view.adminview.setup.costgroupdetails.CostCodeDetail', {
 		{
 			text : 'Category',
 			minWidth : 100,
-			dataIndex : 'category'
+			dataIndex : 'categoryType'
 		}, {
 			text : 'Acct Type',
 			minWidth : 100,

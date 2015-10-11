@@ -36,12 +36,11 @@ public class CostGroupDetailController {
 
 	@RequestMapping(value = "/costGroupDetailController/getCostGroupCostCodeList", method = RequestMethod.GET)
 	public @ResponseBody
-	List<CostGroupDetailDto> getCostGroupCostCodeList(Long costGroupId, String costCode, Long catTypeId) {
-
+	List<CostGroupDetailDto> getCostGroupCostCodeList(Long costGroupId, String costCode, Long categoryTypeId) {
 			logger.info("CostGroupDetailController -> getCostGroupCostCodeList");
 			List<CostGroupDetailDto> costGroupDetailDtoList = new ArrayList<CostGroupDetailDto>();
 			try {
-				costGroupDetailDtoList = costGroupDetailService.getCostGroupCostCodeList(costGroupId, costCode, catTypeId);
+				costGroupDetailDtoList = costGroupDetailService.getCostGroupCostCodeList(costGroupId, costCode, categoryTypeId);
 			} catch (Exception e) {
 				e.printStackTrace();
 			}

@@ -67,6 +67,10 @@ Ext.define('CapsPay.model.setup.CostGroupDetail', {
 				type : 'int'
 			},
 			{
+				name : 'costCode',
+				type : 'string'
+			},
+			{
 				name : 'updateCount',
 				type : 'int'
 			},

@@ -9,10 +9,10 @@
 			idcost_group AS costGroupId,
 			idcost_code AS costCodeId,
 			description AS description,
-			idCat_type AS catTypeId,
-			zz_ccostgrp AS costGrp,
+			idCat_type AS categoryTypeId,
+			zz_ccostgrp AS costGroup,
 			zz_ccostcode AS costCode,
-			zz_ccattype AS catType,
+			zz_ccattype AS categoryType,
 			Deleted AS Deleted,
 			update_count AS updateCount,
 			update_datetime AS updateDatetime,
@@ -20,7 +20,7 @@
 		FROM cc_cost_group_detail
 		WHERE (idcost_group = #{costGroupId} OR #{costGroupId} IS NULL)
 			  AND (zz_ccostcode = #{costCode} OR #{costCode} IS NULL)
-			  AND (idCat_type = #{catTypeId} OR #{catTypeId} IS NULL)
+			  AND (idCat_type = #{categoryTypeId} OR #{categoryTypeId} IS NULL)
 			  AND deleted = 0
 		ORDER BY idcost_group_detail; 
     </select>

@@ -65,7 +65,7 @@ public class CostCode implements Serializable {
 	private String description;
 	
 	@Column(name = "acct_type")
-	private String acctType;
+	private String accountType;
 	
 	@Column(name = "Deleted")
 	private int deleted;
@@ -183,12 +183,12 @@ public class CostCode implements Serializable {
 		this.description = description;
 	}
 
-	public String getAcctType() {
-		return acctType;
+	public String getAccountType() {
+		return accountType;
 	}
 
-	public void setAcctType(String acctType) {
-		this.acctType = acctType;
+	public void setAccountType(String accountType) {
+		this.accountType = accountType;
 	}
 
 	public int getDeleted() {

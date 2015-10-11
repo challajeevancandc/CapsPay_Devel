@@ -30,8 +30,7 @@ public class CostGroupDetailDaoImpl implements CostGroupDetailDao {
 	private SqlSessionTemplate sessionTemplate;
 	
 	@Override
-	public List<CostGroupDetailDto> getCostGroupDetailList(Long costGroupId,
-			String costCode, Long catTypeId) {
+	public List<CostGroupDetailDto> getCostGroupDetailList(Long costGroupId, String costCode, Long categoryTypeId) {
 		logger.info("CostGroupDetailDaoImpl -> getCostGroupDetailList");
 		List<CostGroupDetailDto> costGroupDetailList = new ArrayList<CostGroupDetailDto>();
 		try {
@@ -47,10 +46,10 @@ public class CostGroupDetailDaoImpl implements CostGroupDetailDao {
 			}else{
 				costGroupDetail.setCostCode(null);
 			}
-			if(catTypeId != null && !catTypeId.equals(0)){
-				costGroupDetail.setCatTypeId(catTypeId);
+			if(categoryTypeId != null && !categoryTypeId.equals(0)){
+				costGroupDetail.setCategoryTypeId(categoryTypeId);
 			}else{
-				costGroupDetail.setCatTypeId(null);
+				costGroupDetail.setCategoryTypeId(null);
 			}
 			costGroupDetailList = sessionTemplate.selectList("costGroupDetailSqlMap.getCostGroupDetailList", costGroupDetail);
 		} catch (Exception e) {
