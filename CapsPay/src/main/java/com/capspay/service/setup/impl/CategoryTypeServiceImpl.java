@@ -78,6 +78,13 @@ public class CategoryTypeServiceImpl implements CategoryTypeService {
 		List<CategoryTypeComboDto> categoryTypeComboDtoList = categoryTypeDao.getCategoryTypeComboList(ideor);
 		return categoryTypeComboDtoList;
 	}
+	
+	@Override
+	public List<CategoryTypeComboDto> getCategoryTypeComboListByCostGroup(Long eorId, Long costGroupid) {
+		logger.info("CategoryTypeServiceImpl -> getCategoryTypeComboListByCostGroup");
+		List<CategoryTypeComboDto> categoryTypeComboDtoList = categoryTypeDao.getCategoryTypeComboListByCostGroup(eorId, costGroupid);
+		return categoryTypeComboDtoList;
+	}
 
 	public void setCategoryTypeDao(CategoryTypeDao categoryTypeDao) {
 		this.categoryTypeDao = categoryTypeDao;

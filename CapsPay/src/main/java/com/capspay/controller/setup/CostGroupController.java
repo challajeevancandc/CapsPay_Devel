@@ -53,7 +53,6 @@ public class CostGroupController {
 		try {
 			logger.info("CostGroupController -> saveOrUpdateCostGroup");
 			costGroupDto = this.costGroupService.saveOrUpdateCostGroup(costGroupDto);
-			costGroupDto.setSuccess(true);
 			return costGroupDto;
 		} catch (Exception e) {
 			return costGroupDto;

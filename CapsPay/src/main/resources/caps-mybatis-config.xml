@@ -38,7 +38,7 @@
 		<mapper resource="mybatis/unionHolidaySqlMap.xml"/>
 		<mapper resource="mybatis/categoryTypeComboSqlMap.xml"/>
 		<mapper resource="mybatis/overheadTypeComboSqlMap.xml"/>
-		<mapper resource="mybatis/costGroupSqlMap.xml"/>
+		<mapper resource="mybatis/costGroupComboSqlMap.xml"/>
 		
 	</mappers>
 	

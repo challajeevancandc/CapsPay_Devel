@@ -45,13 +45,14 @@ Ext.define('CapsPay.view.adminview.setup.costgroupdetails.CostGroupDetails', {
 			items : [ {
 				xtype : 'combo',
 				selectOnFocus : true,
-				valueField : 'costGroup',
+				valueField : 'costGroupid',
 				displayField : 'costGroup',
 				queryMode : 'local',
 				bind : {
-					store : '{costGroupList}'
+					store : '{costGroupComboList}'
 				},
-				name : 'costGroup',
+				name : 'costGroupid',
+				reference : 'cmbCostGroup',
 				width : '40%',
 				maxWidth : 300,
 				fieldLabel : 'Cost Group',
@@ -69,22 +70,26 @@ Ext.define('CapsPay.view.adminview.setup.costgroupdetails.CostGroupDetails', {
 			}, {
 				xtype : 'combo',
 				selectOnFocus : true,
-				valueField : 'id',
-				displayField : 'value',
+				valueField : 'categoryTypeId',
+				displayField : 'description',
 				queryMode : 'local',
 				width : '30%',
 				maxWidth : 250,
 				labelWidth : 70,
 				margin : '0 0 0 10',
-//				bind : {
-//					store : '{categoryList}'
-//				},
-				name : 'category',
-				fieldLabel : 'Category'
+				bind : {
+					store : '{categoryTypeComboListByCostGroup}'
+				},
+				name : 'categoryTypeId',
+				fieldLabel : 'Category',
+				listeners : {
+					select : 'onCostGroupSelect'
+				}
 			}, {
 				xtype : 'button',
 				margin : '0 0 0 10',
-				text : 'Search'
+				text : 'Search',
+				handler : 'onCostGroupSelect'
 			} ]
 		},
 

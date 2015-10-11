@@ -12,4 +12,6 @@ public interface CategoryTypeService {
 	CategoryTypeDto saveOrUpdateCategoryType(CategoryTypeDto categoryTypeDto);
 
 	List<CategoryTypeComboDto> getCategoryTypeComboList(Long eorId);
+	
+	List<CategoryTypeComboDto> getCategoryTypeComboListByCostGroup(Long eorId, Long costGroupid);
 }

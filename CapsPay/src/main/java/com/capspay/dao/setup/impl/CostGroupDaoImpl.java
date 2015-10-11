@@ -81,7 +81,7 @@ public class CostGroupDaoImpl implements CostGroupDao {
 			params.put("eorId", eorId);
 			params.put("costGroup", costGroup);
 			params.put("costGroupid", costGroupid);
-			costGroupComboDtoList = sessionTemplate.selectList("costGroupSqlMap.getCostGroupComboList", params);
+			costGroupComboDtoList = sessionTemplate.selectList("costGroupComboSqlMap.getCostGroupComboList", params);
 		} catch (Exception e) {
 			e.printStackTrace();
 		}

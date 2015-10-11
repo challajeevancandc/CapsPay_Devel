@@ -1,7 +1,9 @@
 package com.capspay.dao.setup.impl;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 import javax.persistence.EntityManager;
 import javax.persistence.PersistenceContext;
@@ -74,6 +76,27 @@ public class CategoryTypeDaoImpl implements CategoryTypeDao {
 		List<CategoryTypeComboDto> categoryTypeComboDtoList = new ArrayList<CategoryTypeComboDto>();
 		try {
 			categoryTypeComboDtoList = sessionTemplate.selectList("categoryTypeComboSqlMap.getCategoryTypeComboList", eorId);
+		} catch (Exception e) {
+			e.printStackTrace();
+		}
+		return categoryTypeComboDtoList;
+	}
+	
+	/**
+	 * to get the all CategoryType combo list based on eor id,and cost group id
+	 * 
+	 * @author svangara
+	 */
+
+	@Override
+	public List<CategoryTypeComboDto> getCategoryTypeComboListByCostGroup(Long eorId, Long costGroupid) {
+		logger.info("CategoryTypeDaoImpl -> getCategoryTypeComboList");
+		List<CategoryTypeComboDto> categoryTypeComboDtoList = new ArrayList<CategoryTypeComboDto>();
+		try {
+			Map<String, Object> params = new HashMap<String, Object>();
+			params.put("eorId", eorId);
+			params.put("costGroupid", costGroupid);
+			categoryTypeComboDtoList = sessionTemplate.selectList("categoryTypeComboSqlMap.getCategoryTypeComboListByCostGroup", params);
 		} catch (Exception e) {
 			e.printStackTrace();
 		}

@@ -14,12 +14,12 @@ Ext.define('CapsPay.view.adminview.setup.costgroupdetails.CostGroupDetailsModel'
 		costGroupCostCodeList : {
 			model : 'CapsPay.model.setup.CostGroupDetail',
 			autoLoad : false,
-			remoteSort : true,
-			remoteFilter : true,
+//			remoteSort : true,
+//			remoteFilter : true,
 			autoDestroy : true,
 			proxy : {
 				type : 'ajax',
-				url : 'costGroupDetailsController/getCostGroupCostCodeList',
+				url : 'costGroupDetailController/getCostGroupCostCodeList',
 				reader : {
 					type : 'json',
 					rootProperty : ''
@@ -34,7 +34,7 @@ Ext.define('CapsPay.view.adminview.setup.costgroupdetails.CostGroupDetailsModel'
 			autoDestroy : true,
 			proxy : {
 				type : 'ajax',
-				url : 'costGroupDetailsController/getCostGroupOverheadTypeList',
+				url : 'costGroupDetailController/getCostGroupOverheadTypeList',
 				reader : {
 					type : 'json',
 					rootProperty : ''
@@ -56,6 +56,7 @@ Ext.define('CapsPay.view.adminview.setup.costgroupdetails.CostGroupDetailsModel'
 				}
 			}
 		},
+		
 		categoryTypeComboList : {
 			model : 'CapsPay.model.setup.CategoryType',
 			autoLoad : false,
@@ -63,6 +64,20 @@ Ext.define('CapsPay.view.adminview.setup.costgroupdetails.CostGroupDetailsModel'
 			proxy : {
 				type : 'ajax',
 				url : 'categoryTypeController/getCategoryTypeComboList',
+				reader : {
+					type : 'json',
+					rootProperty : ''
+				}
+			}
+		},
+		
+		categoryTypeComboListByCostGroup : {
+			model : 'CapsPay.model.setup.CategoryType',
+			autoLoad : false,
+			autoDestroy : true,
+			proxy : {
+				type : 'ajax',
+				url : 'categoryTypeController/getCategoryTypeComboListByCostGroup',
 				reader : {
 					type : 'json',
 					rootProperty : ''
