@@ -5,49 +5,49 @@ import java.util.Date;
 
 /**
  * @author jgosala
- *
+ * 
  */
 public class CostCodeDto implements Serializable {
-	
+
 	/**
 	 * 
 	 */
 	private static final long serialVersionUID = 4864956458342279842L;
 
 	private Long costCodeId;
-	
+
 	private Long eorId;
-	
+
 	private String tk1Val;
-	
+
 	private String tk2Val;
-	
+
 	private String tk3Val;
-	
+
 	private String tk4Val;
-	
+
 	private String tk5Val;
-	
+
 	private String tk6Val;
-	
+
 	private String tk7Val;
-	
+
 	private String tk8Val;
-	
+
 	private String tk9Val;
-	
+
 	private String tk10Val;
-	
+
 	private String description;
-	
-	private String acctType;
-	
+
+	private String accountType;
+
 	private int deleted;
-	
+
 	private int updateCount;
-	
+
 	private Date updateDatetime;
-	
+
 	private Long updateUser;
 
 	public Long getCostCodeId() {
@@ -154,12 +154,12 @@ public class CostCodeDto implements Serializable {
 		this.description = description;
 	}
 
-	public String getAcctType() {
-		return acctType;
+	public String getAccountType() {
+		return accountType;
 	}
 
-	public void setAcctType(String acctType) {
-		this.acctType = acctType;
+	public void setAccountType(String accountType) {
+		this.accountType = accountType;
 	}
 
 	public int getDeleted() {

@@ -28,10 +28,21 @@ Ext.define('CapsPay.view.adminview.setup.costgroupdetails.CostGroupDetailsContro
 		}
 	},
 	
-	onCostGroupSelect : function() {
+	onCostGroupSelect : function(cmb, rec, eOpts) {
+		debugger;
+		//to set description and account type by cost group combo
+		this.lookupReference('descriptionDspField').setValue(cmb.getSelectedRecord().get('description'));
+		this.lookupReference('accountTypeDspField').setValue(cmb.getSelectedRecord().get('accountType'));
+		
 		var eorCmb = Ext.ComponentQuery.query('#headerEorComboItemId')[0];
-		var costGroupCmb = this.lookupReference('cmbCostGroup');
+		
+		var costGroupCmb = this.lookupReference('costGroupCmb');
+		var costCode = this.lookupReference('costCode');
+		var categoryTypeCmb = this.lookupReference('categoryTypeCmb');
+		
 		var categoryTypeByCostCodeStore = this.getStore('categoryTypeComboListByCostGroup');
+		
+		var costCodeStore = this.getStore('costGroupCostCodeList');
 		// load cost group combo based on eor selection header combo
 		if (eorCmb.getValue()) {
 			// To populate Union Local Combo based on contractID
@@ -40,6 +51,16 @@ Ext.define('CapsPay.view.adminview.setup.costgroupdetails.CostGroupDetailsContro
 				'costGroupid' : costGroupCmb.getValue()
 			});
 			categoryTypeByCostCodeStore.load();
+		}
+		
+		if (costGroupCmb.getValue() || costCode.getValue() || categoryTypeCmb.getValue()) {
+			// To populate Union Local Combo based on contractID
+			costCodeStore.getProxy().setExtraParams({
+				'costGroupId' : costGroupCmb.getValue(),
+				'costCode' : costCode.getValue(),
+				'categoryTypeId' : categoryTypeCmb.getValue()
+			});
+			costCodeStore.load();
 		}
 	},
 	
@@ -57,11 +78,7 @@ Ext.define('CapsPay.view.adminview.setup.costgroupdetails.CostGroupDetailsContro
 		// load cost group combo based on eor selection header combo
 		Helper.getStoreRecordsBasedUponId(store, eorCmb);
 	},
-	//to set description and account type by cost group combo
-	onCostGroupSelect : function(cmb, rec, eOpts) {
-		this.lookupReference('descriptionDspField').setValue(cmb.getSelectedRecord().get('description'));
-		this.lookupReference('accountTypeDspField').setValue(cmb.getSelectedRecord().get('accountType'));
-	},
+	
 	onCostCodeSearchBtnClick : function(btn) {
 
 	},

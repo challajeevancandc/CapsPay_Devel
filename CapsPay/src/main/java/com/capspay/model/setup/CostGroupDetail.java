@@ -16,62 +16,59 @@ import javax.persistence.Table;
 
 /**
  * @author jgosala
- *
+ * 
  */
 @Entity
 @Table(name = "cc_cost_group_detail")
 public class CostGroupDetail implements Serializable {
-	
-	/**
-	 * 
-	 */
+
 	private static final long serialVersionUID = 69047939483754083L;
 
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
 	@Column(name = "idcost_group_detail")
 	private Long costGroupDetailId;
-	
+
 	@Column(name = "idcost_group")
 	private Long costGroupId;
-	
+
 	@Column(name = "idcost_code")
 	private Long costCodeId;
-	
+
 	@Column(name = "description")
 	private String description;
-	
+
 	@Column(name = "idCat_type")
-	private Long catTypeId;
-	
+	private Long categoryTypeId;
+
 	@Column(name = "zz_ccostgrp")
-	private String costGrp;
-	
+	private String costGroup;
+
 	@Column(name = "zz_ccostcode")
 	private String costCode;
-	
+
 	@Column(name = "zz_ccattype")
-	private String catType;
-	
+	private String categoryType;
+
 	@Column(name = "Deleted")
 	private int Deleted;
-	
+
 	@Column(name = "update_count")
 	private int updateCount;
-	
+
 	@Column(name = "update_datetime")
 	private Date updateDatetime;
-	
+
 	@Column(name = "update_user")
 	private Long updateUser;
-	
+
 	@OneToOne(orphanRemoval = true, fetch = FetchType.EAGER)
 	@JoinColumn(name = "idcost_code", updatable = false, insertable = false)
 	CostCode costCodeObj;
-	
+
 	@ManyToOne(fetch = FetchType.LAZY)
 	@JoinColumn(name = "idCat_type", updatable = false, insertable = false)
-	CategoryType catTypeObj;
+	CategoryType categoryTypeObj;
 
 	public Long getCostGroupDetailId() {
 		return costGroupDetailId;
@@ -105,20 +102,20 @@ public class CostGroupDetail implements Serializable {
 		this.description = description;
 	}
 
-	public Long getCatTypeId() {
-		return catTypeId;
+	public Long getCategoryTypeId() {
+		return categoryTypeId;
 	}
 
-	public void setCatTypeId(Long catTypeId) {
-		this.catTypeId = catTypeId;
+	public void setCategoryTypeId(Long categoryTypeId) {
+		this.categoryTypeId = categoryTypeId;
 	}
 
-	public String getCostGrp() {
-		return costGrp;
+	public String getCostGroup() {
+		return costGroup;
 	}
 
-	public void setCostGrp(String costGrp) {
-		this.costGrp = costGrp;
+	public void setCostGroup(String costGroup) {
+		this.costGroup = costGroup;
 	}
 
 	public String getCostCode() {
@@ -129,12 +126,12 @@ public class CostGroupDetail implements Serializable {
 		this.costCode = costCode;
 	}
 
-	public String getCatType() {
-		return catType;
+	public String getCategoryType() {
+		return categoryType;
 	}
 
-	public void setCatType(String catType) {
-		this.catType = catType;
+	public void setCategoryType(String categoryType) {
+		this.categoryType = categoryType;
 	}
 
 	public int getDeleted() {
@@ -177,12 +174,12 @@ public class CostGroupDetail implements Serializable {
 		this.costCodeObj = costCodeObj;
 	}
 
-	public CategoryType getCatTypeObj() {
-		return catTypeObj;
+	public CategoryType getCategoryTypeObj() {
+		return categoryTypeObj;
 	}
 
-	public void setCatTypeObj(CategoryType catTypeObj) {
-		this.catTypeObj = catTypeObj;
+	public void setCategoryTypeObj(CategoryType categoryTypeObj) {
+		this.categoryTypeObj = categoryTypeObj;
 	}
 	
 }

@@ -21,16 +21,14 @@ import com.capspay.service.setup.CostGroupDetailService;
 @Transactional
 public class CostGroupDetailServiceImpl implements CostGroupDetailService {
 
-	private static final Logger logger = LoggerFactory
-			.getLogger(CostGroupDetailServiceImpl.class);
+	private static final Logger logger = LoggerFactory.getLogger(CostGroupDetailServiceImpl.class);
 	
 	@Autowired
 	CostGroupDetailDao costGroupDetailDao;
 	
 	@Override
-	public List<CostGroupDetailDto> getCostGroupCostCodeList(Long costGroupId,
-			String costCode, Long catTypeId) {
-		List<CostGroupDetailDto> costGroupDetailList = costGroupDetailDao.getCostGroupDetailList(costGroupId, costCode, catTypeId);
+	public List<CostGroupDetailDto> getCostGroupCostCodeList(Long costGroupId, String costCode, Long categoryTypeId) {
+		List<CostGroupDetailDto> costGroupDetailList = costGroupDetailDao.getCostGroupDetailList(costGroupId, costCode, categoryTypeId);
 		logger.info("CostGroupDetailServiceImpl -> getCostGroupDetailList");
 		return costGroupDetailList;
 	}

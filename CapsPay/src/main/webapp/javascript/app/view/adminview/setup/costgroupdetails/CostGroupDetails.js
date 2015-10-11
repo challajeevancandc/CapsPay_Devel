@@ -52,7 +52,7 @@ Ext.define('CapsPay.view.adminview.setup.costgroupdetails.CostGroupDetails', {
 					store : '{costGroupComboList}'
 				},
 				name : 'costGroupid',
-				reference : 'cmbCostGroup',
+				reference : 'costGroupCmb',
 				width : '40%',
 				maxWidth : 300,
 				fieldLabel : 'Cost Group',
@@ -66,6 +66,7 @@ Ext.define('CapsPay.view.adminview.setup.costgroupdetails.CostGroupDetails', {
 				maxWidth : 200,
 				labelWidth : 50,
 				margin : '0 0 0 10',
+				reference : 'costCode',
 				name : 'tk1'
 			}, {
 				xtype : 'combo',
@@ -81,6 +82,7 @@ Ext.define('CapsPay.view.adminview.setup.costgroupdetails.CostGroupDetails', {
 					store : '{categoryTypeComboListByCostGroup}'
 				},
 				name : 'categoryTypeId',
+				reference : 'categoryTypeCmb',
 				fieldLabel : 'Category',
 				listeners : {
 					select : 'onCostGroupSelect'
