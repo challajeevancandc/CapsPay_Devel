@@ -2,9 +2,9 @@
  
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 
-<mapper namespace="costGroupSqlMap">
+<mapper namespace="costGroupComboSqlMap">
     
-    <select id="getCostGroupComboList" resultType="com.capspay.dto.combo.CostGroupComboDto">
+    <select id="getCostGroupComboList" parameterType="java.util.Map" resultType="com.capspay.dto.combo.CostGroupComboDto">
     	SELECT t1.idcost_group AS costGroupid,
     		   t1.cost_group AS costGroup,
     		   t1.description AS description,

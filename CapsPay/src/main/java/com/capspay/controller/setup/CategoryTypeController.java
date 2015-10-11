@@ -41,8 +41,13 @@ public class CategoryTypeController {
 	@ResponseBody
 	public List<CategoryTypeDto> getCategoryTypeList(Long eorId) {
 		logger.info("CategoryTypeController -> getCategoryTypeList");
-		List<CategoryTypeDto> categoryTypeDtos = categoryTypeService.getCategoryTypeList(eorId);
-		return categoryTypeDtos;
+		List<CategoryTypeDto> categoryTypeDtoList = new ArrayList<CategoryTypeDto>();
+		try {
+			categoryTypeDtoList = this.categoryTypeService.getCategoryTypeList(eorId);
+		} catch (Exception e) {
+			e.printStackTrace();
+		}
+		return categoryTypeDtoList;
 	}
 
 	// For adding/Updating/Deleting(means just update deleted column)
@@ -73,6 +78,19 @@ public class CategoryTypeController {
 		List<CategoryTypeComboDto> categoryTypeComboDtoList = new ArrayList<CategoryTypeComboDto>();
 		try {
 			categoryTypeComboDtoList = this.categoryTypeService.getCategoryTypeComboList(eorId);
+		} catch (Exception e) {
+			e.printStackTrace();
+		}
+		return categoryTypeComboDtoList;
+	}
+	
+	@RequestMapping(value = "/categoryTypeController/getCategoryTypeComboListByCostGroup", method = RequestMethod.GET)
+	public @ResponseBody
+	List<CategoryTypeComboDto> getCategoryTypeComboListByCostGroup(Long eorId, Long costGroupid) {
+		logger.info("CategoryTypeController -> getCategoryTypeComboListByCostGroup");
+		List<CategoryTypeComboDto> categoryTypeComboDtoList = new ArrayList<CategoryTypeComboDto>();
+		try {
+			categoryTypeComboDtoList = this.categoryTypeService.getCategoryTypeComboListByCostGroup(eorId, costGroupid);
 		} catch (Exception e) {
 			e.printStackTrace();
 		}
