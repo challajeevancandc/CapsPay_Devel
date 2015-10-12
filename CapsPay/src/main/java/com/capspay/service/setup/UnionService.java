@@ -7,11 +7,11 @@ import com.capspay.dto.setup.UnionDto;
 
 public interface UnionService {
 
-	List<UnionDto> getUnionList();
+	List<UnionDto> getUnionList() throws Exception;
 
-	UnionDto saveOrUpdateUnion(UnionDto unionDto);
+	UnionDto saveOrUpdateUnion(UnionDto unionDto) throws Exception;
 
-	List<UnionComboDto> getUnionComboList(String filterParam);
+	List<UnionComboDto> getUnionComboList(String filterParam) throws Exception;
 	
-	List<UnionComboDto> getUnionComboListByContractType(String contractType);
+	List<UnionComboDto> getUnionComboListByContractType(String contractType) throws Exception;
 }
