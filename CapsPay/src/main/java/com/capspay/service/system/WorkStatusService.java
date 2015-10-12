@@ -7,13 +7,13 @@ import com.capspay.dto.system.WorkStatusDto;
 
 public interface WorkStatusService {
 
-	List<WorkStatusDto> getWorkStatusList(String contractType, Long unionLocalId);
+	List<WorkStatusDto> getWorkStatusList(String contractType, Long unionLocalId) throws Exception;
 
-	WorkStatusDto saveOrUpateWorkStatus(WorkStatusDto workStatusDto);
+	WorkStatusDto saveOrUpateWorkStatus(WorkStatusDto workStatusDto) throws Exception;
 	
-	List<WorkStatusComboDto> getWorkStatusComboListByDistinctStatus(String filterParam);
+	List<WorkStatusComboDto> getWorkStatusComboListByDistinctStatus(String filterParam) throws Exception;
 	
-	List<WorkStatusComboDto> getWorkStatusComboListForDayType();
+	List<WorkStatusComboDto> getWorkStatusComboListForDayType() throws Exception;
 	
-	List<WorkStatusComboDto> getWorkStatusComboListAddPayCode();
+	List<WorkStatusComboDto> getWorkStatusComboListAddPayCode() throws Exception;
 }
