@@ -13,11 +13,12 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.capspay.controller.ErrorHandlingController;
 import com.capspay.dto.setup.ContractWorkLocationDto;
 import com.capspay.service.setup.ContractWorkLocationService;
 
 @RestController
-public class ContractWorkLocationController {
+public class ContractWorkLocationController extends ErrorHandlingController {
 
 	private static final Logger logger = LoggerFactory.getLogger(ContractWorkLocationController.class);
 
@@ -31,30 +32,29 @@ public class ContractWorkLocationController {
 	 */
 	@RequestMapping(value = "/contractWorkLocationController/getContractWorkLocationList", method = RequestMethod.GET)
 	@ResponseBody
-	public List<ContractWorkLocationDto> getContractWorkLocationList(@RequestParam Long contractId) {
+	public List<ContractWorkLocationDto> getContractWorkLocationList(@RequestParam Long contractId) throws Exception {
 		logger.info("ContractWorkLocationController -> getContractWorkLocationList");
 		List<ContractWorkLocationDto> contractWorkLocationList = new ArrayList<ContractWorkLocationDto>();
 		try {
 			contractWorkLocationList = contractWorkLocationService.getContractWorkLocationList(contractId);
+			return contractWorkLocationList;
 		} catch (Exception e) {
-			e.printStackTrace();
+			throw e;
 		}
-		return contractWorkLocationList;
 	}
 
 	// For adding/Updating/Deleting(means just update deleted column)
 	// hg_contract_work_location(contract work location) table data
 	@RequestMapping(value = "/contractWorkLocationController/saveOrUpdateContractWorkLocation", method = RequestMethod.POST, headers = "Accept=application/json")
 	public @ResponseBody
-	ContractWorkLocationDto saveOrUpdateClientBenefitGroup(@RequestBody ContractWorkLocationDto contractWorkLocationDto) {
+	ContractWorkLocationDto saveOrUpdateClientBenefitGroup(@RequestBody ContractWorkLocationDto contractWorkLocationDto) throws Exception {
+		logger.info("ContractWorkLocationController -> saveOrUpdateContractWorkLocation");
 		try {
-			logger.info("ContractWorkLocationController -> saveOrUpdateContractWorkLocation");
 			contractWorkLocationDto = this.contractWorkLocationService.saveOrUpdateContractWorkLocation(contractWorkLocationDto);
 			return contractWorkLocationDto;
 		} catch (Exception e) {
-			e.printStackTrace();
+			throw e;
 		}
-		return contractWorkLocationDto;
 	}
 
 	public void setContractWorkLocationService(ContractWorkLocationService contractWorkLocationService) {
