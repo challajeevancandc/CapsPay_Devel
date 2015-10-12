@@ -12,6 +12,7 @@ import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.capspay.controller.ErrorHandlingController;
 import com.capspay.dto.combo.ContractUnionComboDto;
 import com.capspay.dto.setup.ContractUnionDto;
 import com.capspay.service.setup.ContractUnionService;
@@ -25,7 +26,7 @@ import com.capspay.service.setup.ContractUnionService;
  */
 
 @RestController
-public class ContractUnionController {
+public class ContractUnionController extends ErrorHandlingController {
 	private static final Logger logger = LoggerFactory.getLogger(ContractUnionController.class);
 	
 	@Autowired
@@ -38,15 +39,15 @@ public class ContractUnionController {
 
 	@RequestMapping(value = "/contractUnionController/getContractUnionList", method = RequestMethod.GET)
 	public @ResponseBody
-	List<ContractUnionDto> getContractUnionList(final Long contractId) {
+	List<ContractUnionDto> getContractUnionList(final Long contractId) throws Exception {
 		logger.info("ContractUnionController -> getContractUnionList");
 		List<ContractUnionDto> contractUnionDtoList = new ArrayList<ContractUnionDto>();
 		try {
 			contractUnionDtoList = contractUnionService.getContractUnionList(contractId);
+			return contractUnionDtoList;
 		} catch (Exception e) {
-			e.printStackTrace();
+			throw e;
 		}
-		return contractUnionDtoList;
 	}
 	
 	/**
@@ -55,7 +56,7 @@ public class ContractUnionController {
 	 */
 	@RequestMapping(value = "/contractUnionController/saveOrUpdateContractUnion", method = RequestMethod.POST, headers = "Accept=application/json")
 	public @ResponseBody
-	ContractUnionDto saveOrUpdateContractUnion(@RequestBody ContractUnionDto contractUnionDto) {
+	ContractUnionDto saveOrUpdateContractUnion(@RequestBody ContractUnionDto contractUnionDto) throws Exception {
 		logger.info("ContractUnionController -> saveOrUpdateContractUnion");
 		try {
 			contractUnionDto = contractUnionService.saveOrUpdateContractUnion(contractUnionDto);
@@ -73,7 +74,7 @@ public class ContractUnionController {
 			}
 			
 		} catch (Exception e) {
-			e.printStackTrace();
+			throw e;
 		}
 		return contractUnionDto;
 	}
@@ -86,35 +87,36 @@ public class ContractUnionController {
 	
 	@RequestMapping(value = "/contractUnionController/getMissingContractUnionComboListByContractId", method = RequestMethod.GET)
 	public @ResponseBody
-	List<Object[]> getMissingContractUnionComboListByContractId(final Long contractId) {
+	List<Object[]> getMissingContractUnionComboListByContractId(final Long contractId) throws Exception {
 		logger.info("ContractUnionController -> getMissingContractUnionComboListByContractId");
 		List<Object[]> missingContractUnionComboList = new ArrayList<Object[]>();
 		try {
 			missingContractUnionComboList = contractUnionService.getMissingContractUnionComboListByContractId(contractId);
+			return missingContractUnionComboList;
 		} catch (Exception e) {
-			e.printStackTrace();
+			throw e;
 		}
-		return missingContractUnionComboList;
 	}
 	
 	@RequestMapping(value = "/contractUnionController/copyUnion", method = RequestMethod.POST, headers = "Accept=application/json")
 	public @ResponseBody
-	void copyUnion(Long contractId,Long unionLocalId,Long contractIdTo,Long unionLocalIdTo,Long updateUser){
+	void copyUnion(Long contractId,Long unionLocalId,Long contractIdTo,Long unionLocalIdTo,Long updateUser) throws Exception {
 		logger.info("ContractUnionController -> copyUnion");
 		contractUnionService.copyUnion(contractId, unionLocalId, contractIdTo, unionLocalIdTo, updateUser);
 	}
 	
 	@RequestMapping(value = "/contractUnionController/getContractUnionComboListByContractId", method = RequestMethod.GET)
 	public @ResponseBody
-	List<ContractUnionComboDto> getContractUnionComboListByContractId(final Long contractId) {
+	List<ContractUnionComboDto> getContractUnionComboListByContractId(final Long contractId) throws Exception {
 		logger.info("contractUnionController -> getContractUnionComboListByContractId");
 		List<ContractUnionComboDto> contractUnionComboListByContractId = new ArrayList<ContractUnionComboDto>();
 		try {
 			contractUnionComboListByContractId = this.contractUnionService.getContractUnionComboListByContractId(contractId);
+			return contractUnionComboListByContractId;
 		} catch (Exception e) {
-			e.printStackTrace();
+			throw e;
 		}
-		return contractUnionComboListByContractId;
+		
 	}
 
 	public void setContractUnionService(ContractUnionService contractUnionService) {
