@@ -6,8 +6,8 @@ import com.capspay.dto.setup.HolidayDateDto;
 
 public interface HolidayDateService {
 	
-	HolidayDateDto saveOrUpdateHolidayDate(HolidayDateDto holidayDateDto);
+	HolidayDateDto saveOrUpdateHolidayDate(HolidayDateDto holidayDateDto) throws Exception;
 
-	List<HolidayDateDto> getHolidayDateList(Integer year);
+	List<HolidayDateDto> getHolidayDateList(Integer year) throws Exception;
 
 }

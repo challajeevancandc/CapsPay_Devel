@@ -16,6 +16,7 @@ import com.capspay.dao.setup.HolidayDateDao;
 import com.capspay.dto.setup.HolidayDateDto;
 import com.capspay.model.setup.HolidayDate;
 import com.capspay.model.system.HolidayDefinition;
+import com.capspay.service.common.ConcurrencyControllServiceUtility;
 import com.capspay.service.setup.HolidayDateService;
 
 /**
@@ -27,7 +28,7 @@ import com.capspay.service.setup.HolidayDateService;
 
 @Service(value = "holidayDateService")
 @Transactional
-public class HolidayDateServiceImpl implements HolidayDateService {
+public class HolidayDateServiceImpl extends ConcurrencyControllServiceUtility implements HolidayDateService {
 	
 	private static final Logger logger = LoggerFactory.getLogger(HolidayDateServiceImpl.class);
 	
@@ -35,43 +36,52 @@ public class HolidayDateServiceImpl implements HolidayDateService {
 	HolidayDateDao holidayDateDao;
 
 	@Override
-	public List<HolidayDateDto> getHolidayDateList(final Integer year) {
-		
-		List<HolidayDate> holidayDateList = holidayDateDao.getHolidayDateList(year);
+	public List<HolidayDateDto> getHolidayDateList(final Integer year) throws Exception {
 		logger.info("HolidayDateServiceImpl -> getHolidayDateList");
-		List<HolidayDateDto> resultList = new ArrayList<HolidayDateDto>();
-		
-		for(HolidayDate holidayDate : holidayDateList){
-			HolidayDateDto holidayDateDto = new HolidayDateDto();
-			BeanUtils.copyProperties(holidayDate, holidayDateDto);
+		try {
+			List<HolidayDate> holidayDateList = holidayDateDao.getHolidayDateList(year);
+			List<HolidayDateDto> resultList = new ArrayList<HolidayDateDto>();
 			
-			HolidayDefinition holidayDefinition = holidayDate.getHolidayDefinitions();
-			holidayDateDto.setHolidayOrder(holidayDefinition.getHolidayOrder());
-			holidayDateDto.setHolidayName(holidayDefinition.getHolidayName());
-			
-			resultList.add(holidayDateDto);
+			for(HolidayDate holidayDate : holidayDateList){
+				HolidayDateDto holidayDateDto = new HolidayDateDto();
+				BeanUtils.copyProperties(holidayDate, holidayDateDto);
+				
+				HolidayDefinition holidayDefinition = holidayDate.getHolidayDefinitions();
+				holidayDateDto.setHolidayOrder(holidayDefinition.getHolidayOrder());
+				holidayDateDto.setHolidayName(holidayDefinition.getHolidayName());
+				
+				resultList.add(holidayDateDto);
+			}
+			return resultList;
+		} catch (Exception e) {
+			throw e;
 		}
-		return resultList;
 	}
 
 	@Override
-	public HolidayDateDto saveOrUpdateHolidayDate(HolidayDateDto holidayDateDto) {
+	public HolidayDateDto saveOrUpdateHolidayDate(HolidayDateDto holidayDateDto) throws Exception {
 		logger.info("HolidayDateServiceImpl -> saveOrUpdateHolidayDate");
-		HolidayDate holidayDate = new HolidayDate();
-		BeanUtils.copyProperties(holidayDateDto, holidayDate);
-		if(holidayDate.getHolidayDateId() <= 0){
-			holidayDate.setHolidayDateId(null);
-			holidayDate.setUpdateCount(0);
-		}else{
-			holidayDate.setUpdateCount(holidayDateDto.getUpdateCount()+1);
+		try {
+			HolidayDate holidayDate = new HolidayDate();
+			if (holidayDateDto.getHolidayDateId() != null && holidayDateDto.getHolidayDateId() > 0) {
+				holidayDate = getEntityById(HolidayDate.class,holidayDateDto.getHolidayDateId());
+				checkConcurrencyControl(holidayDate.getUpdateCount(),holidayDateDto.getUpdateCount());
+			}
+			BeanUtils.copyProperties(holidayDateDto, holidayDate);
+			if(holidayDate.getHolidayDateId() <= 0){
+				holidayDate.setHolidayDateId(null);
+				holidayDate.setUpdateCount(0);
+			}else{
+				holidayDate.setUpdateCount(holidayDateDto.getUpdateCount()+1);
+			}
+			holidayDate.setUpdateDatetime(new Date());
+			holidayDate = this.holidayDateDao.saveOrUpdateHolidayDate(holidayDate);
+			BeanUtils.copyProperties(holidayDate, holidayDateDto);
+
+			return holidayDateDto;
+		} catch (Exception e) {
+			throw e;
 		}
-		holidayDate.setUpdateDatetime(new Date());
-		holidayDate = this.holidayDateDao.saveOrUpdateHolidayDate(holidayDate);
-		BeanUtils.copyProperties(holidayDate, holidayDateDto);
-		/*if(holidayDateDto.getDeleted()!=1){
-			HolidayDefinition holidayDefinition = this.holidayDateDao.getHolidayDateList(holidayDate.get)
-		}*/
-		return holidayDateDto;
 	}
 
 }
