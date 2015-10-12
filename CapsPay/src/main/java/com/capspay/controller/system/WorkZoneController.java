@@ -13,6 +13,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.capspay.controller.ErrorHandlingController;
 import com.capspay.dto.system.WorkZoneDto;
 import com.capspay.service.system.WorkZoneService;
 
@@ -25,7 +26,7 @@ import com.capspay.service.system.WorkZoneService;
  */
 
 @RestController
-public class WorkZoneController {
+public class WorkZoneController extends ErrorHandlingController {
 	private static final Logger logger = LoggerFactory.getLogger(WorkZoneController.class);
 	
 	@Autowired
@@ -39,17 +40,17 @@ public class WorkZoneController {
 
 	@RequestMapping(value = "/workZoneController/getWorkZoneList", method = RequestMethod.GET)
 	public @ResponseBody
-	List<WorkZoneDto> getWorkZoneList(@RequestParam String contractType, @RequestParam Long unionLocalId) {
+	List<WorkZoneDto> getWorkZoneList(@RequestParam String contractType, @RequestParam Long unionLocalId) throws Exception {
 		logger.info("WorkZoneController -> getWorkZoneList");
 		List<WorkZoneDto> workZoneDtoList = new ArrayList<WorkZoneDto>();
 		try {
-
 			workZoneDtoList = this.workZoneService.getWorkZoneList(contractType, unionLocalId);
+			return workZoneDtoList;
 
 		} catch (Exception e) {
-			e.printStackTrace();
+			throw e;
 		}
-		return workZoneDtoList;
+		
 	}
 	
 	/**
@@ -58,28 +59,27 @@ public class WorkZoneController {
 	 */
 	@RequestMapping(value = "/workZoneController/saveOrUpdateWorkZone", method = RequestMethod.POST, headers = "Accept=application/json")
 	public @ResponseBody
-	WorkZoneDto saveOrUpdateWorkZone(@RequestBody WorkZoneDto workZoneDto) {
+	WorkZoneDto saveOrUpdateWorkZone(@RequestBody WorkZoneDto workZoneDto) throws Exception {
 		try {
 			logger.info("WorkZoneController -> saveOrUpdateWorkZone");
 			workZoneDto = this.workZoneService.saveOrUpateWorkZone(workZoneDto);
 			return workZoneDto;
 		} catch (Exception e) {
-			e.printStackTrace();
+			throw e;
 		}
-		return workZoneDto;
 	}
 	
 	@RequestMapping(value = "/workZoneController/getWorkZoneComboList", method = RequestMethod.GET)
 	public @ResponseBody
-	List<WorkZoneDto> getWorkZoneComboList(String contractType, Long unionLocalId) {
+	List<WorkZoneDto> getWorkZoneComboList(String contractType, Long unionLocalId) throws Exception {
 		logger.info("WorkZoneController -> getWorkZoneComboList");
 		List<WorkZoneDto> WorkZoneDtoList = new ArrayList<WorkZoneDto>();
 		try {
 			WorkZoneDtoList = workZoneService.getWorkZoneComboList(contractType, unionLocalId);
+			return WorkZoneDtoList;
 		} catch (Exception e) {
-			e.printStackTrace();
+			throw e;
 		}
-		return WorkZoneDtoList;
 	}
 
 	public void setWorkZoneService(WorkZoneService workZoneService) {
