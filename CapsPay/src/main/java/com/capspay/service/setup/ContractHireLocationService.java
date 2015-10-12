@@ -6,7 +6,7 @@ import com.capspay.dto.setup.ContractHireLocationDto;
 
 public interface ContractHireLocationService {
 
-	List<ContractHireLocationDto> getContractHireLocationsList(Long contractId);
+	List<ContractHireLocationDto> getContractHireLocationsList(Long contractId) throws Exception;
 
-	ContractHireLocationDto saveOrUpdateContractHireLocation(ContractHireLocationDto contractHireLocationDto);
+	ContractHireLocationDto saveOrUpdateContractHireLocation(ContractHireLocationDto contractHireLocationDto) throws Exception;
 }
