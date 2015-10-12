@@ -6,7 +6,7 @@ import com.capspay.dto.setup.ProductLineDto;
 
 public interface ProductLineService {
 
-	List<ProductLineDto> getProductLineList();
+	List<ProductLineDto> getProductLineList() throws Exception;
 
-	ProductLineDto saveOrUpdateProductLine(ProductLineDto productLineDto);
+	ProductLineDto saveOrUpdateProductLine(ProductLineDto productLineDto) throws Exception;
 }

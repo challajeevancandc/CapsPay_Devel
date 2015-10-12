@@ -11,6 +11,7 @@ import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.capspay.controller.ErrorHandlingController;
 import com.capspay.dto.setup.ProductLineDto;
 import com.capspay.service.setup.ProductLineService;
 
@@ -23,7 +24,7 @@ import com.capspay.service.setup.ProductLineService;
  */
 
 @RestController
-public class ProductLineController {
+public class ProductLineController extends ErrorHandlingController {
 	private static final Logger logger = LoggerFactory.getLogger(ProductLineController.class);
 
 	@Autowired
@@ -36,7 +37,7 @@ public class ProductLineController {
 	 */
 	@RequestMapping(value = "/productLineController/getProductLineList", method = RequestMethod.GET)
 	@ResponseBody
-	public List<ProductLineDto> getProductLineList() {
+	public List<ProductLineDto> getProductLineList() throws Exception {
 		logger.info("ProductLineController -> getProductLineList");
 		List<ProductLineDto> productLineDtos = productLineService.getProductLineList();
 		return productLineDtos;
@@ -46,15 +47,14 @@ public class ProductLineController {
 	// ax_product_line(ProductLine) table data
 	@RequestMapping(value = "/productLineController/saveOrUpdateProductLine", method = RequestMethod.POST, headers = "Accept=application/json")
 	public @ResponseBody
-	ProductLineDto saveOrUpdateProductLine(@RequestBody ProductLineDto productLineDto) {
+	ProductLineDto saveOrUpdateProductLine(@RequestBody ProductLineDto productLineDto) throws Exception {
 		try {
 			logger.info("ProductLineController -> saveOrUpdateProductLine");
 			productLineDto = this.productLineService.saveOrUpdateProductLine(productLineDto);
 			productLineDto.setSuccess(true);
 			return productLineDto;
 		} catch (Exception e) {
-			e.printStackTrace();
-			return productLineDto;
+			throw e;
 		}
 	}
 
