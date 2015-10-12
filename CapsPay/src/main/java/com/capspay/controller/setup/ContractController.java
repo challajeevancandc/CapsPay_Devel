@@ -13,6 +13,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.capspay.controller.ErrorHandlingController;
 import com.capspay.dto.combo.ContractComboDto;
 import com.capspay.dto.setup.ContractDto;
 import com.capspay.service.setup.ContractsService;
@@ -26,7 +27,7 @@ import com.capspay.service.setup.ContractsService;
  */
 
 @RestController
-public class ContractController {
+public class ContractController extends ErrorHandlingController {
 	
 	private static final Logger logger = LoggerFactory.getLogger(ContractController.class);
 
@@ -65,14 +66,10 @@ public class ContractController {
 
 	@RequestMapping(value = "/contractController/getContractsList", method = RequestMethod.GET)
 	@ResponseBody
-	public List<ContractDto> getContractsList(@RequestParam final Integer page, @RequestParam final Integer startIndex, @RequestParam final Integer pageSize, @RequestParam final String sortColumn, @RequestParam final String sortDirection, final String filter) {
+	public List<ContractDto> getContractsList(@RequestParam final Integer page, @RequestParam final Integer startIndex, @RequestParam final Integer pageSize, @RequestParam final String sortColumn, @RequestParam final String sortDirection, final String filter) throws Exception {
 		logger.info("ContractController -> getContractsList");
 		List<ContractDto> contractDtos = new ArrayList<ContractDto>();
-		try {
-			contractDtos = contractService.getContractsList(page, startIndex, pageSize, sortColumn, sortDirection, filter);
-		} catch (Exception e) {
-			e.printStackTrace();
-		}
+		contractDtos = contractService.getContractsList(page, startIndex, pageSize, sortColumn, sortDirection, filter);
 		return contractDtos;
 	}
 
@@ -80,7 +77,7 @@ public class ContractController {
 	// hg_contract(contract) table data
 	@RequestMapping(value = "/contractController/saveOrUpdateContract", method = RequestMethod.POST, headers = "Accept=application/json")
 	public @ResponseBody
-	ContractDto saveOrUpdateContract(@RequestBody ContractDto contractDto) {
+	ContractDto saveOrUpdateContract(@RequestBody ContractDto contractDto) throws Exception {
 		logger.info("ContractController -> saveOrUpdateContract");
 		try {
 			contractDto = this.contractService.saveOrUpdateContract(contractDto);
@@ -107,7 +104,7 @@ public class ContractController {
 	 */
 	@RequestMapping(value = "/contractController/getContractComboList", method = RequestMethod.GET)
 	public @ResponseBody
-	List<ContractComboDto> getContractComboList(String filterByParam, String orderByParam1, String orderByParam2) {
+	List<ContractComboDto> getContractComboList(String filterByParam, String orderByParam1, String orderByParam2) throws Exception {
 		List<ContractComboDto> contractComboDtoList = null;
 		try {
 			logger.info("ContractController -> getContractComboList");
@@ -115,7 +112,6 @@ public class ContractController {
 		} catch (Exception e) {
 			e.printStackTrace();
 		}
-
 		return contractComboDtoList;
 	}
 

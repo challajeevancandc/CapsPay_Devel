@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+ 
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="otRuleHeaderDetailSqlMap">
+    
+    <select id="getOtRuleHeaderDetails" parameterType="java.util.Map" resultType="com.capspay.dto.rules.OtRuleHeaderDto">
+    
+	SELECT  t1.idhg_rule_detail AS otRuleDetailId,
+			th.idhg_rule_header AS otRuleHeaderId,
+			th.effective_date AS effectiveDate,
+			th.ot_calc_elapsed AS otCalcElapsed,
+			th.gold_calc_elapsed AS goldCalcElapsed,
+			th.rule_calc_method AS ruleCalcMethod,
+			th.wk_tot_1x AS weekTotal1x,
+			COALESCE(th.default_100x, '0') AS default100x,
+			COALESCE(th.default_150x, '0') AS default150x,
+			COALESCE(th.default_200x, '0') AS default200x,
+			th.wk_tot_calc_method AS weekTotalCalcMethod,
+			th.wk_tot_days_to_count AS weekTotalDaysToCount,
+			th.wk_tot_include_travel AS weekTotalIncludeTravel,
+			COALESCE(th.daily_unpaid_travel, 0.00) AS dailyUnPaidTravel,
+			th.idrule_long_day AS otRuleLongDayId,
+			th.deleted AS deleted,
+			th.update_count AS updatecount,
+			th.update_user AS updateuser,
+			t1.day_code AS dayCode,
+			t1.r1_100x AS r1100x,
+			t1.r2_150x AS r2150x,
+			t1.r3_200x AS r3200x,
+			t1.r4_mult AS r4Multiplier,
+			t1.r4_hours AS r4hours,
+			t1.r5_mult AS r5Multiplier,
+			t1.r5_hours AS r5hours,
+			t1.r6_mult AS r6Multiplier,
+			t1.r6_hours AS r6hours,
+			t1.r7_mult AS r7Multiplier,
+			t1.r7_hours AS r7hours,
+			t1.r8_mult AS r8Multiplier,
+			t1.r8_hours AS r8hours,
+			t1.gold_time_after AS goldTimeAfter,
+			t1.gold_time_round_1st_hour AS isGoldTimeRound1stHour,
+			COALESCE(t1.apply_ot_ceiling, 0) AS isApplyOtCeiling,
+			COALESCE(t1.midnight_change_in, 0) AS isMidNightChangeIn,
+			COALESCE(t1.midnight_change_out, 0) AS isMidNightChangeOut,
+			COALESCE(t1.past_midnight_percent, 0) AS pastMidNightPercent,
+			COALESCE(t1.travel_min_mult, 0) AS travelMinMultiplier,
+			COALESCE(t1.travel_max_mult, 0) AS travelMaxMultiplier,
+			COALESCE(t1.travel_in_min_call, 0) AS travelMinCall,
+			COALESCE(t1.ot_premium, 0) AS otPremium,
+			COALESCE(t1.travel_outside_mc_counts_to_gold, 0) AS travelOutsideMcCountsToGold,
+			COALESCE(t1.short_week_proration_percent, 0) AS shortWorkProrationPercent,
+			t1.deleted AS detailDeleted,
+			t1.has_multi_gold_time_rule AS hasMultiGoldTimeRule
+	FROM hg_rule_header th
+		INNER JOIN hg_rule_detail t1 ON th.idhg_rule_header = t1.idhg_rule_header AND t1.deleted = 0
+	WHERE th.idhg_rule = #{otRuleId}
+		AND th.deleted = 0
+		AND th.effective_date = <![CDATA[
+										 (SELECT MAX(effective_date)
+							                FROM   hg_rule_header
+							                WHERE  idhg_rule = #{otRuleId}
+							                       AND deleted = 0
+							                       AND effective_date <= #{effectiveDate}) ]]>
+	ORDER BY t1.day_code; 
+    </select>
+</mapper>
+

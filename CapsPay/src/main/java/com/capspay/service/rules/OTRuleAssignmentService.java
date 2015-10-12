@@ -1,0 +1,11 @@
+package com.capspay.service.rules;
+
+import java.util.List;
+
+import com.capspay.dto.rules.OTRuleAssignmentDto;
+
+public interface OTRuleAssignmentService {
+	
+	List<OTRuleAssignmentDto> getOTRuleAssignmentList(Long contractId) throws Exception;
+
+}

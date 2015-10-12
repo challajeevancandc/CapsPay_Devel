@@ -1,5 +1,6 @@
 package com.capspay.controller.rules;
 
+import java.util.Date;
 import java.util.List;
 
 import org.slf4j.Logger;
@@ -66,10 +67,9 @@ public class OtRulesController {
 	
 	@RequestMapping(value = "/otRulesController/getOtRuleHeaderDetails", method = RequestMethod.GET)
 	public @ResponseBody
-	OtRuleHeaderDto getOtRuleHeaderDetails(final Long otRuleId) {
+	List<OtRuleHeaderDto> getOtRuleHeaderDetails(final Long otRuleId, final Date effectiveDate) {
 		logger.info("OTRulesController -> getOtRuleHeaderDetails");
-		OtRuleHeaderDto otRuleHeaderDto = new OtRuleHeaderDto();
-		return otRuleHeaderDto;
+		return this.otRuleService.getOtHeaderDetailsList(otRuleId, effectiveDate);
 	}
 	
 	//@RequestMapping(value = "/otRulesController/saveOrUpdateOtRule", method = RequestMethod.GET)
