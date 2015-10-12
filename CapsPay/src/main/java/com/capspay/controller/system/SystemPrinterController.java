@@ -12,6 +12,7 @@ import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.capspay.controller.ErrorHandlingController;
 import com.capspay.dto.system.SystemPrinterDto;
 import com.capspay.service.system.SystemPrinterService;
 
@@ -24,7 +25,7 @@ import com.capspay.service.system.SystemPrinterService;
  */
 
 @RestController
-public class SystemPrinterController {
+public class SystemPrinterController extends ErrorHandlingController {
 	
 	private static final Logger logger = LoggerFactory.getLogger(SystemPrinterController.class);
 	
@@ -37,14 +38,14 @@ public class SystemPrinterController {
 	 */
 	@RequestMapping(value = "/systemPrinterController/getSystemPrinterList", method = RequestMethod.GET)
 	public @ResponseBody
-	List<SystemPrinterDto> getAllSystemPrintersList() {
+	List<SystemPrinterDto> getAllSystemPrintersList() throws Exception {
 		logger.info("SystemPrinterController -> getAllSystemPrintersList");
 		List<SystemPrinterDto> systemPrinterDto = new ArrayList<SystemPrinterDto>();
 		try {
 			systemPrinterDto = systemPrinterService.getAllSystemPrintersList();
 
 		} catch (Exception e) {
-			e.printStackTrace();
+			throw e;
 		}
 		return systemPrinterDto;
 	}
@@ -54,14 +55,14 @@ public class SystemPrinterController {
 	 */
 	@RequestMapping(value = "/systemPrinterController/saveOrUpdateSystemPrinter", method = RequestMethod.POST, headers = "Accept=application/json")
 	public @ResponseBody
-	SystemPrinterDto saveOrUpateSystemPrinters(@RequestBody SystemPrinterDto systemPrinterDto) {
+	SystemPrinterDto saveOrUpateSystemPrinters(@RequestBody SystemPrinterDto systemPrinterDto) throws Exception {
+		logger.info("SystemPrinterController -> saveOrUpdateSystemPrinter");
 		try {
-			logger.info("SystemPrinterController -> saveOrUpdateSystemPrinter");
 			systemPrinterDto = this.systemPrinterService.saveOrUpateSystemPrinters(systemPrinterDto);
 			return systemPrinterDto;
 		} catch (Exception e) {
-			e.printStackTrace();
+			throw e;
 		}
-		return systemPrinterDto;
+		
 	}
 }

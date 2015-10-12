@@ -15,11 +15,12 @@ import com.capspay.dao.system.SystemPrinterDao;
 import com.capspay.dto.system.SystemPrinterDto;
 import com.capspay.model.setup.Office;
 import com.capspay.model.system.SystemPrinter;
+import com.capspay.service.common.ConcurrencyControllServiceUtility;
 import com.capspay.service.system.SystemPrinterService;
 
 @Service(value = "systemPrinterService")
 @Transactional
-public class SystemPrinterServiceImpl implements SystemPrinterService {
+public class SystemPrinterServiceImpl extends ConcurrencyControllServiceUtility implements SystemPrinterService {
 	
 	private static final Logger logger = LoggerFactory.getLogger(SystemPrinterServiceImpl.class);
 	
@@ -32,10 +33,12 @@ public class SystemPrinterServiceImpl implements SystemPrinterService {
 	 */
 
 	@Override
-	public List<SystemPrinterDto> getAllSystemPrintersList() {
+	public List<SystemPrinterDto> getAllSystemPrintersList() throws Exception {
 
-		List<SystemPrinter> systemPrinterList = systemPrinterDao.getAllSystemPrintersList();
 		logger.info("SystemPrinterServiceImpl -> getAllSystemPrintersList");
+		try{
+		List<SystemPrinter> systemPrinterList = systemPrinterDao.getAllSystemPrintersList();
+		
 		List<SystemPrinterDto> systemPrinterDtoList = new ArrayList<SystemPrinterDto>();
 		for (SystemPrinter systemPrinter : systemPrinterList) {
 			SystemPrinterDto systemPrinterDto = new SystemPrinterDto();
@@ -47,6 +50,10 @@ public class SystemPrinterServiceImpl implements SystemPrinterService {
 			systemPrinterDtoList.add(systemPrinterDto);
 		}
 		return systemPrinterDtoList;
+		} catch (Exception e) {
+			throw e;
+		}
+		
 	}
 	
 	/**
@@ -54,10 +61,15 @@ public class SystemPrinterServiceImpl implements SystemPrinterService {
 	 */
 
 	@Override
-	public SystemPrinterDto saveOrUpateSystemPrinters(SystemPrinterDto systemPrinterDto) {
+	public SystemPrinterDto saveOrUpateSystemPrinters(SystemPrinterDto systemPrinterDto) throws Exception {
 		logger.info("SystemPrinterServiceImpl -> getAllSystemPrintersList");		
-
+        try{
 		SystemPrinter systemPrinter = new SystemPrinter();
+		
+		if (systemPrinterDto.getPrinterId() != null && systemPrinterDto.getPrinterId() > 0) {
+			systemPrinter = getEntityById(SystemPrinter.class,systemPrinterDto.getPrinterId());
+			checkConcurrencyControl(systemPrinter.getUpdateCount(),systemPrinterDto.getUpdateCount());
+		}
 		BeanUtils.copyProperties(systemPrinterDto, systemPrinter);
 		
 		if(systemPrinter.getPrinterId() == null || systemPrinter.getPrinterId() <= 0) {
@@ -76,6 +88,9 @@ public class SystemPrinterServiceImpl implements SystemPrinterService {
 			systemPrinterDto.setOfficeName(office.getOfficeName());
 		}
 		return systemPrinterDto;
+        } catch (Exception e) {
+    		throw e;
+    	}
 	}
 
 }
