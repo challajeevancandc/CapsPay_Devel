@@ -3,19 +3,17 @@ package com.capspay.service.setup.impl;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
-
 import javax.transaction.Transactional;
-
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
-
 import com.capspay.dao.setup.UnionDao;
 import com.capspay.dto.combo.UnionComboDto;
 import com.capspay.dto.setup.UnionDto;
 import com.capspay.model.setup.Union;
+import com.capspay.service.common.ConcurrencyControllServiceUtility;
 import com.capspay.service.setup.UnionService;
 
 /**
@@ -27,7 +25,7 @@ import com.capspay.service.setup.UnionService;
  */
 @Service(value = "unionService")
 @Transactional
-public class UnionServiceImpl implements UnionService {
+public class UnionServiceImpl extends ConcurrencyControllServiceUtility implements UnionService {
 	
 	private static final Logger logger = LoggerFactory.getLogger(UnionServiceImpl.class);
 
@@ -38,16 +36,20 @@ public class UnionServiceImpl implements UnionService {
 	 * get all Unions values from database and assign it to list of Unions dtos.
 	 */
 	@Override
-	public List<UnionDto> getUnionList() {
-		List<Union> unionList = unionDao.getUnionList();
+	public List<UnionDto> getUnionList() throws Exception {
 		logger.info("UnionServiceImpl -> getUnionList");
-		List<UnionDto> result = new ArrayList<UnionDto>();
-		for (Union union : unionList) {
-			UnionDto unionDto = new UnionDto();
-			BeanUtils.copyProperties(union, unionDto);
-			result.add(unionDto);
+		try {
+			List<Union> unionList = unionDao.getUnionList();
+			List<UnionDto> result = new ArrayList<UnionDto>();
+			for (Union union : unionList) {
+				UnionDto unionDto = new UnionDto();
+				BeanUtils.copyProperties(union, unionDto);
+				result.add(unionDto);
+			}
+			return result;
+		} catch (Exception e) {
+			throw e;
 		}
-		return result;
 	}
 
 	/**
@@ -55,21 +57,29 @@ public class UnionServiceImpl implements UnionService {
 	 */
 
 	@Override
-	public UnionDto saveOrUpdateUnion(UnionDto unionDto) {
-		Union union = new Union();
-		BeanUtils.copyProperties(unionDto, union);
-		if(union.getUnionLocalId() == null || union.getUnionLocalId() < 1){
-			union.setUnionLocalId(null);
-			union.setUpdateCount(0);
-		}
-		else{
-			union.setUpdateCount(unionDto.getUpdateCount() + 1);
-		}
-		union.setUpdateDatetime(new Date());
-		union = this.unionDao.saveOrUpdateUnion(union);
+	public UnionDto saveOrUpdateUnion(UnionDto unionDto) throws Exception {
 		logger.info("UnionServiceImpl -> saveOrUpdateUnion");
-		BeanUtils.copyProperties(union, unionDto);
-		return unionDto;
+		try {
+			Union union = new Union();
+			if (unionDto.getUnionLocalId() != null && unionDto.getUnionLocalId() > 0) {
+				union = getEntityById(Union.class,unionDto.getUnionLocalId());
+				checkConcurrencyControl(union.getUpdateCount(),unionDto.getUpdateCount());
+			}
+			BeanUtils.copyProperties(unionDto, union);
+			if(union.getUnionLocalId() == null || union.getUnionLocalId() < 1){
+				union.setUnionLocalId(null);
+				union.setUpdateCount(0);
+			}
+			else{
+				union.setUpdateCount(unionDto.getUpdateCount() + 1);
+			}
+			union.setUpdateDatetime(new Date());
+			union = this.unionDao.saveOrUpdateUnion(union);
+			BeanUtils.copyProperties(union, unionDto);
+			return unionDto;
+		} catch (Exception e) {
+			throw e;
+		}
 	}
 	
 	/**
@@ -79,20 +89,14 @@ public class UnionServiceImpl implements UnionService {
 	 */
 
 	@Override
-	public List<UnionComboDto> getUnionComboList(String filterParam) {
+	public List<UnionComboDto> getUnionComboList(String filterParam) throws Exception {
 		logger.info("UnionServiceImpl -> getUnionComboList");
-		List<UnionComboDto> unionComboList = unionDao.getUnionComboList(filterParam);
-		/*List<UnionComboDto> unionComboDtoList = new ArrayList<UnionComboDto>();
-		for (Union union : unionList) {
-			UnionComboDto unionComboDto = new UnionComboDto();
-			unionComboDto.setUnionLocalId(union.getUnionLocalId());
-			unionComboDto.setUnionId(union.getUnionId());
-			unionComboDto.setDescription(union.getDescription());
-			unionComboDto.setParentUnion(union.getParentUnion());
-			unionComboDtoList.add(unionComboDto);
+		try {
+			List<UnionComboDto> unionComboList = unionDao.getUnionComboList(filterParam);
+			return unionComboList;
+		} catch (Exception e) {
+			throw e;
 		}
-		return unionComboDtoList;*/
-		return unionComboList;
 	}
 	
 	/**
@@ -102,28 +106,16 @@ public class UnionServiceImpl implements UnionService {
 	 */
 
 	@Override
-	public List<UnionComboDto> getUnionComboListByContractType(String contractType) {
+	public List<UnionComboDto> getUnionComboListByContractType(String contractType) throws Exception {
 		logger.info("UnionServiceImpl -> getUnionComboListByContractType");
-		List<UnionComboDto> unionComboListByContractType = unionDao.getUnionComboListByContractType(contractType);
-		return unionComboListByContractType;
+		try {
+			List<UnionComboDto> unionComboListByContractType = unionDao.getUnionComboListByContractType(contractType);
+			return unionComboListByContractType;
+		} catch (Exception e) {
+			throw e;
+		}
 	}
 	
-	/*@Override
-	public List<UnionComboDto> getUnionComboList(String filterParam) {
-		List<Union> unionList = unionDao.getUnionComboList(filterParam);
-		logger.info("UnionServiceImpl -> getUnionComboList");
-		List<UnionComboDto> unionComboDtoList = new ArrayList<UnionComboDto>();
-		for (Union union : unionList) {
-			UnionComboDto unionComboDto = new UnionComboDto();
-			unionComboDto.setUnionLocalId(union.getUnionLocalId());
-			unionComboDto.setUnionId(union.getUnionId());
-			unionComboDto.setDescription(union.getDescription());
-			unionComboDto.setParentUnion(union.getParentUnion());
-			unionComboDtoList.add(unionComboDto);
-		}
-		return unionComboDtoList;
-	}*/
-
 	public void setUnionDao(UnionDao unionDao) {
 		this.unionDao = unionDao;
 	}

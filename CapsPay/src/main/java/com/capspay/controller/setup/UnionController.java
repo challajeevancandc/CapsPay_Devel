@@ -2,7 +2,6 @@ package com.capspay.controller.setup;
 
 import java.util.ArrayList;
 import java.util.List;
-
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -11,7 +10,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.bind.annotation.RestController;
-
+import com.capspay.controller.ErrorHandlingController;
 import com.capspay.dto.combo.UnionComboDto;
 import com.capspay.dto.setup.UnionDto;
 import com.capspay.service.setup.UnionService;
@@ -25,7 +24,7 @@ import com.capspay.service.setup.UnionService;
  */
 
 @RestController
-public class UnionController {
+public class UnionController extends ErrorHandlingController {
 	
 	private static final Logger logger = LoggerFactory.getLogger(UnionController.class);
 
@@ -39,22 +38,23 @@ public class UnionController {
 	 */
 	@RequestMapping(value = "/unionController/getUnionList", method = RequestMethod.GET)
 	@ResponseBody
-	public List<UnionDto> getUnionList() {
+	public List<UnionDto> getUnionList() throws Exception {
 		logger.info("UnionController -> getUnionList");
 		List<UnionDto> unionDtos = new ArrayList<UnionDto>();
 		try {
 			unionDtos = unionService.getUnionList();
+			return unionDtos;
 		} catch (Exception e) {
-			e.printStackTrace();
+			throw e;
 		}
-		return unionDtos;
+		
 	}
 
 	// For adding/Updating/Deleting(means just update deleted column)
 	// ax_union_local(Unions) table data
 	@RequestMapping(value = "/unionController/saveOrUpdateUnion", method = RequestMethod.POST, headers = "Accept=application/json")
 	public @ResponseBody
-	UnionDto saveOrUpdateUnion(@RequestBody UnionDto unionDto) {
+	UnionDto saveOrUpdateUnion(@RequestBody UnionDto unionDto) throws Exception {
 		logger.info("UnionController -> saveOrUpdateUnion");
 		try {
 			unionDto = this.unionService.saveOrUpdateUnion(unionDto);
@@ -67,11 +67,11 @@ public class UnionController {
 			} else {
 				unionDto.setMessage("");
 			}
+			return unionDto;
 			
 		} catch (Exception e) {
-			e.printStackTrace();
+			throw e;
 		}
-		return unionDto;
 	}
 
 	/**
@@ -81,43 +81,32 @@ public class UnionController {
 	 * @return
 	 */
 
-	/*@RequestMapping(value = "/unionController/getUnionComboList", method = RequestMethod.GET)
-	public @ResponseBody
-	List<UnionComboDto> getUnionComboList(final String filterParam) {
-		logger.info("UnionController -> getUnionComboList");
-		List<UnionComboDto> unionComboDtoList = new ArrayList<UnionComboDto>();
-		try {
-			unionComboDtoList = this.unionService.getUnionComboList(filterParam);
-		} catch (Exception e) {
-			e.printStackTrace();
-		}
-		return unionComboDtoList;
-	}*/
-	
 	@RequestMapping(value = "/unionController/getUnionComboList", method = RequestMethod.GET)
 	public @ResponseBody
-	List<UnionComboDto> getUnionComboList(final String filterParam) {
+	List<UnionComboDto> getUnionComboList(final String filterParam) throws Exception {
 		logger.info("UnionController -> getUnionComboList");
 		List<UnionComboDto> unionComboDtoList = new ArrayList<UnionComboDto>();
 		try {
 			unionComboDtoList = this.unionService.getUnionComboList(filterParam);
+			return unionComboDtoList;
 		} catch (Exception e) {
-			e.printStackTrace();
+			throw e;
 		}
-		return unionComboDtoList;
+		
 	}
 	
 	@RequestMapping(value = "/unionController/getUnionComboListByContractType", method = RequestMethod.GET)
 	public @ResponseBody
-	List<UnionComboDto> getUnionComboListByContractType(final String contractType) {
+	List<UnionComboDto> getUnionComboListByContractType(final String contractType) throws Exception {
 		logger.info("UnionController -> getUnionComboList");
 		List<UnionComboDto> unionComboDtoListByContractType = new ArrayList<UnionComboDto>();
 		try {
 			unionComboDtoListByContractType = this.unionService.getUnionComboListByContractType(contractType);
+			return unionComboDtoListByContractType;
 		} catch (Exception e) {
-			e.printStackTrace();
+			throw e;
 		}
-		return unionComboDtoListByContractType;
+		
 	}
 
 	public void setUnionService(UnionService unionService) {
