@@ -12,6 +12,7 @@ import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.capspay.controller.ErrorHandlingController;
 import com.capspay.dto.system.StateMinimumWageDto;
 import com.capspay.service.system.StateMinimumWageService;
 
@@ -25,7 +26,7 @@ import com.capspay.service.system.StateMinimumWageService;
  */
 
 @RestController
-public class StateMinimumWageController {
+public class StateMinimumWageController extends ErrorHandlingController {
 	private static final Logger logger = LoggerFactory.getLogger(StateMinimumWageController.class);
 	
 	@Autowired
@@ -41,18 +42,11 @@ public class StateMinimumWageController {
 	public @ResponseBody
 	
 
-	List<StateMinimumWageDto> getStateMinimumWageList() {
+	List<StateMinimumWageDto> getStateMinimumWageList() throws Exception {
 		
 		logger.info("StateMinimumWageController -> getStateMinimumWageList");
 		List<StateMinimumWageDto> stateMinimumWageDtos  = new ArrayList<StateMinimumWageDto>();
-		try {
-			
-		    stateMinimumWageDtos = stateMinimumWageService.getStateMinimumWageList();
-
-		} catch (Exception e) {
-			e.printStackTrace();
-		}
-		
+		stateMinimumWageDtos = stateMinimumWageService.getStateMinimumWageList();
 		return stateMinimumWageDtos;
 		
 	}
@@ -63,15 +57,16 @@ public class StateMinimumWageController {
 	 */
 	@RequestMapping(value = "/stateMinimumWageController/saveOrUpdateStateMinimumWage", method = RequestMethod.POST, headers = "Accept=application/json")
 	public @ResponseBody
-	StateMinimumWageDto saveOrUpdateStateMinimumWage(@RequestBody StateMinimumWageDto stateMinimumWageDto) {
+	StateMinimumWageDto saveOrUpdateStateMinimumWage(@RequestBody StateMinimumWageDto stateMinimumWageDto) throws Exception {
 		try {
 			logger.info("StateMinimumWageController -> saveOrUpdateStateMinimumWage");
 			stateMinimumWageDto = this.stateMinimumWageService.saveOrUpdateStateMinimumWage(stateMinimumWageDto);
 			stateMinimumWageDto.setSuccess(true);
+			return stateMinimumWageDto;
 			
 		} catch (Exception e) {
-			e.printStackTrace();
+			throw e;
 		}
-		return stateMinimumWageDto;
+		
 	}
 }
