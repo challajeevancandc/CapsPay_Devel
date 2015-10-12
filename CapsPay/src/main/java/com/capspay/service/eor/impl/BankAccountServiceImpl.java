@@ -1,12 +1,16 @@
 package com.capspay.service.eor.impl;
 
 import java.util.List;
+
 import javax.transaction.Transactional;
+
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+
 import com.capspay.dao.eor.BankAccountDao;
+import com.capspay.dto.combo.BankAccountComboDto;
 import com.capspay.dto.eor.BankAccountDto;
 import com.capspay.service.eor.BankAccountService;
 
@@ -36,10 +40,19 @@ public class BankAccountServiceImpl implements BankAccountService {
 		logger.info("BankAccountServiceImpl -> getBankAccountList");
 		return bankAccountList;
 	}
+	
+	@Override
+	public List<BankAccountComboDto> getBankAccountComboListAP(Long eorId, String bankNumber) {
+		logger.info("BankAccountServiceImpl -> getBankAccountComboListAP");
+		if (bankNumber == null) {
+			bankNumber = "";
+		}
+		List<BankAccountComboDto> bankAccountList = bankAccountDao.getBankAccountComboListAP(eorId, bankNumber);
+		return bankAccountList;
+	}
 
 	public void setBankAccountDao(BankAccountDao bankAccountDao) {
 		this.bankAccountDao = bankAccountDao;
 	}
-
 
 }
