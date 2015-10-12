@@ -6,9 +6,9 @@ import com.capspay.dto.system.TrackingKeySetDto;
 
 public interface TrackingKeySetService {
 
-	List<TrackingKeySetDto> getTrackingKeySetList();
+	List<TrackingKeySetDto> getTrackingKeySetList() throws Exception;
 
-	TrackingKeySetDto saveOrUpdateTrackingKeySet(TrackingKeySetDto trackingKeySetDto);
+	TrackingKeySetDto saveOrUpdateTrackingKeySet(TrackingKeySetDto trackingKeySetDto) throws Exception;
 	
-	List<TrackingKeySetDto> getCurrentTrackingKeySetDetailByTrackingKeySetId(Long trackingKeySetId);
+	List<TrackingKeySetDto> getCurrentTrackingKeySetDetailByTrackingKeySetId(Long trackingKeySetId) throws Exception;
 }
