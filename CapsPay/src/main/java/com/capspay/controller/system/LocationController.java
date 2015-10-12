@@ -12,6 +12,7 @@ import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.capspay.controller.ErrorHandlingController;
 import com.capspay.dto.combo.LocationComboDto;
 import com.capspay.dto.system.LocationDto;
 import com.capspay.service.system.LocationService;
@@ -24,7 +25,7 @@ import com.capspay.service.system.LocationService;
  */
 
 @RestController
-public class LocationController {
+public class LocationController extends ErrorHandlingController {
 	private static final Logger logger = LoggerFactory.getLogger(LocationController.class);
 
 	@Autowired
@@ -32,7 +33,7 @@ public class LocationController {
 
 	@RequestMapping(value = "/locationController/getAllLocationValues", method = RequestMethod.GET)
 	@ResponseBody
-	public List<LocationDto> getAllLocationValues() {
+	public List<LocationDto> getAllLocationValues() throws Exception {
 		List<LocationDto> locationDtos = new ArrayList<LocationDto>();
 		logger.info("LocationController -> getAllLocationValues");
 		try {
@@ -47,14 +48,13 @@ public class LocationController {
 	// su_location(Location) table data
 	@RequestMapping(value = "/locationController/saveOrUpdateLocation", method = RequestMethod.POST, headers = "Accept=application/json")
 	public @ResponseBody
-	LocationDto saveOrUpdateLocation(@RequestBody LocationDto locationDto) {
+	LocationDto saveOrUpdateLocation(@RequestBody LocationDto locationDto) throws Exception {
 		try {
 			logger.info("LocationController -> saveOrUpdateLocation");
 			locationDto = this.locationService.saveOrUpdateLocation(locationDto);
 			return locationDto;
 		} catch (Exception e) {
-			e.printStackTrace();
-			return locationDto;
+			throw e;
 		}
 	}
 
@@ -67,7 +67,7 @@ public class LocationController {
 
 	@RequestMapping(value = "/locationController/getLocationComboList", method = RequestMethod.GET)
 	public @ResponseBody
-	List<LocationComboDto> getLocationComboList(String filterParam) {
+	List<LocationComboDto> getLocationComboList(String filterParam) throws Exception {
 		List<LocationComboDto> locationComboDtoList = null;
 		try {
 			logger.info("LocationController -> getLocationComboList");
