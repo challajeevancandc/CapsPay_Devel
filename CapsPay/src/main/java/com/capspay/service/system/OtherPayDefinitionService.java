@@ -7,10 +7,10 @@ import com.capspay.dto.system.OtherPayDefinitionDto;
 
 public interface OtherPayDefinitionService { 
 	
-	List<OtherPayDefinitionDto> getOtherPayDefinitionList();
+	List<OtherPayDefinitionDto> getOtherPayDefinitionList() throws Exception;
 	
-	OtherPayDefinitionDto saveOrUpdateOtherPayDefinition(OtherPayDefinitionDto hireLocationDto);
+	OtherPayDefinitionDto saveOrUpdateOtherPayDefinition(OtherPayDefinitionDto otherPayDefinitionDto) throws Exception;
 	
-	List<OtherPayDefinitionComboDto> getOtherPayDefinitionComboList();
+	List<OtherPayDefinitionComboDto> getOtherPayDefinitionComboList() throws Exception;
 	
 }

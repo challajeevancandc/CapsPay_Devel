@@ -79,8 +79,6 @@ public class ExpenseDefinitionServiceImpl extends ConcurrencyControllServiceUtil
 			}
 			
 			expenseDefinition.setUpdateDatetime(new Date());
-			
-			expenseDefinition.setUpdateDatetime(new Date());
 			expenseDefinition = this.expenseDefinitionDao.saveOrUpdateExpenseDefinition(expenseDefinition);
 			
 			if (expenseDefinitionDto.getExpenseScaleRateList() != null && !expenseDefinitionDto.getExpenseScaleRateList().isEmpty()) {
