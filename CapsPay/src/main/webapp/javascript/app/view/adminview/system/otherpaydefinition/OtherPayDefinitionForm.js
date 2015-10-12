@@ -62,16 +62,22 @@ Ext.define('CapsPay.view.adminview.system.otherpaydefinition.OtherPayDefinitionF
 						name : 'scaleRate'
 					}, {
 						xtype : 'checkbox',
+						inputValue : 1,
+						uncheckedValue : 0,
 						fieldLabel : 'Affects Ot Rate',
 						name : 'isAffectsOtRate'
 					}, {
 						xtype : 'checkbox',
+						inputValue : 1,
+						uncheckedValue : 0,
 						fieldLabel : 'Pay x Daily Rate',
 						// anchor:'40%',
 						name : 'isPayUsingOccScaleRate'
 					}, {
 						xtype : 'checkbox',
 						labelWidth : 150,
+						inputValue : 1,
+						uncheckedValue : 0,
 						fieldLabel : 'Is Supplemental Pay',
 						// anchor:'40%',
 						name : 'isSupplementalPay'
@@ -85,6 +91,7 @@ Ext.define('CapsPay.view.adminview.system.otherpaydefinition.OtherPayDefinitionF
 							fieldLabel : 'Contract',
 							valueField : 'id',
 							displayField : 'contractName',
+							reference : 'contractNameCombo',
 							width : '40%',
 							labelWidth : 150,
 							listConfig : {
@@ -102,6 +109,8 @@ Ext.define('CapsPay.view.adminview.system.otherpaydefinition.OtherPayDefinitionF
 							// labelAlign:'top',
 							fieldLabel : 'Contract Scale Rate',
 							maxLength : 9,
+							reference : 'contractScaleRateField',
+							submitValue : false,
 							name : 'contractScaleRate'
 						}, {
 							xtype : 'checkbox',

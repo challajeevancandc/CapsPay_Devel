@@ -1,10 +1,10 @@
 package com.capspay.dao.system.impl;
 
-import java.util.ArrayList;
 import java.util.List;
 
 import javax.persistence.EntityManager;
 import javax.persistence.PersistenceContext;
+import javax.persistence.Query;
 
 import org.mybatis.spring.SqlSessionTemplate;
 import org.slf4j.Logger;
@@ -14,7 +14,9 @@ import org.springframework.stereotype.Repository;
 
 import com.capspay.dao.system.OtherPayDefinitionDao;
 import com.capspay.dto.system.OtherPayDefinitionComboDto;
+import com.capspay.dto.system.OtherPayDefinitionDto;
 import com.capspay.model.system.OtherPayDefinition;
+import com.capspay.model.system.OtherPayScaleRate;
 
 @Repository
 public class OtherPayDefinitionDaoImpl implements OtherPayDefinitionDao {
@@ -28,49 +30,56 @@ public class OtherPayDefinitionDaoImpl implements OtherPayDefinitionDao {
 	@Autowired
 	private SqlSessionTemplate sessionTemplate;
 
-	
+	/**
+	 * To Get OtherPayDefinition List
+	 */
 	@SuppressWarnings("unchecked")
 	@Override
 	public List<OtherPayDefinition> getOtherPayDefinitionList() {
-		List<OtherPayDefinition> otherPayDefinitionList = new ArrayList<OtherPayDefinition>();
 		logger.info("OtherPayDefinitionDaoImpl -> getOtherPayDefinitionList");
-		try {
-			otherPayDefinitionList = entityManager.createNamedQuery(OtherPayDefinition.GET_OTHER_PAY_DEFINITION_LIST).getResultList();
-		} catch (Exception e) {
-			e.printStackTrace();
-		}
-		return otherPayDefinitionList;
+		return entityManager.createNamedQuery(OtherPayDefinition.GET_OTHER_PAY_DEFINITION_LIST).getResultList();
 	}
 
 	/**
 	 * saving or update OtherPayDefinition data to database .
 	 */
 	@Override
-	public OtherPayDefinition saveOrUpdateOtherPayDefinition(OtherPayDefinition hireLocation) {
-
+	public OtherPayDefinition saveOrUpdateOtherPayDefinition(OtherPayDefinition otherPayDefinition) {
 		logger.info("OtherPayDefinitionDaoImpl -> saveOrUpdateOtherPayDefinition");
-		try {
-			hireLocation = entityManager.merge(hireLocation);
-		} catch (Exception e) {
-			e.printStackTrace();
-		}
-		return hireLocation;
+		otherPayDefinition = entityManager.merge(otherPayDefinition);
+		return otherPayDefinition;
+	}
+	
+	/**
+	 * saving or update OtherPayScaleRate data to database .
+	 */
+	@Override
+	public OtherPayScaleRate saveOrUpdateOtherPayScaleRate(OtherPayScaleRate otherPayScaleRate) {
+		logger.info("OtherPayDefinitionDaoImpl -> saveOrUpdateOtherPayDefinition");
+		otherPayScaleRate = entityManager.merge(otherPayScaleRate);
+		return otherPayScaleRate;
 	}
 	
 	/**
 	 * To Get OtherPayDefinition Combo List
-	 * @return
 	 */
 	@Override
 	public List<OtherPayDefinitionComboDto> getOtherPayDefinitionComboList() {
 		logger.info("OtherPayDefinitionDaoImpl -> getOtherPayDefinitionComboList");
-		List<OtherPayDefinitionComboDto> otherPayDefinitionComboDto = new ArrayList<OtherPayDefinitionComboDto>();
-		try {
-			otherPayDefinitionComboDto = sessionTemplate.selectList("otherPayDefinitionComboSqlMap.getOtherPayComboList");
-		} catch (Exception e) {
-			e.printStackTrace();
-		}
-		return otherPayDefinitionComboDto;
+		return sessionTemplate.selectList("otherPayDefinitionComboSqlMap.getOtherPayComboList");
+	}
+	
+	/**
+	 * To Get OtherPayDefinition Record By Id
+	 */
+	@Override
+	public OtherPayDefinitionDto getOtherPayDefinitionListById(Long otherPayDefinitionId) {
+		logger.info("OtherPayDefinitionDaoImpl -> getOtherPayDefinitionListById");
+		OtherPayDefinitionDto otherPayDefinitionDto = new OtherPayDefinitionDto();
+		Query query = entityManager.createNamedQuery(OtherPayDefinition.GET_OTHER_PAY_DEFINITION_LIST_BY_ID);
+		query.setParameter("otherPayDefinitionId", otherPayDefinitionId);
+		otherPayDefinitionDto = (OtherPayDefinitionDto) query.getSingleResult();
+		return otherPayDefinitionDto;
 	}
 
 	public void setEntityManager(EntityManager entityManager) {

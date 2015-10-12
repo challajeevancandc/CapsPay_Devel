@@ -18,7 +18,9 @@ import javax.persistence.Table;
 
 @NamedQueries({
 	@NamedQuery(name = "OtherPayDefinition.getOtherPayDefinitionList", 
-						 	query = "SELECT o FROM OtherPayDefinition o WHERE o.deleted = 0 ORDER BY o.description") 
+						 	query = "SELECT o FROM OtherPayDefinition o WHERE o.deleted = 0 ORDER BY o.description"),
+	@NamedQuery(name = "OtherPayDefinition.getOtherPayDefinitionListById", 
+						 	query = "SELECT o FROM OtherPayDefinition o WHERE o.deleted = 0 AND o.otherPayDefinitionId =:otherPayDefinitionId")
 })
 
 @Entity
@@ -27,6 +29,8 @@ public class OtherPayDefinition implements Serializable {
 	private static final long serialVersionUID = -9207705371927589080L;
 
 	public static final String GET_OTHER_PAY_DEFINITION_LIST = "OtherPayDefinition.getOtherPayDefinitionList";
+	
+	public static final String GET_OTHER_PAY_DEFINITION_LIST_BY_ID = "OtherPayDefinition.getOtherPayDefinitionListById";
 
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)

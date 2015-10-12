@@ -1,6 +1,5 @@
 package com.capspay.controller.system;
 
-import java.util.ArrayList;
 import java.util.List;
 
 import org.slf4j.Logger;
@@ -12,6 +11,7 @@ import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.capspay.controller.ErrorHandlingController;
 import com.capspay.dto.system.OtherPayDefinitionComboDto;
 import com.capspay.dto.system.OtherPayDefinitionDto;
 import com.capspay.service.system.OtherPayDefinitionService;
@@ -25,7 +25,7 @@ import com.capspay.service.system.OtherPayDefinitionService;
  */
 
 @RestController
-public class OtherPayDefinitionController {
+public class OtherPayDefinitionController extends ErrorHandlingController {
 	
 	private static final Logger logger = LoggerFactory.getLogger(OtherPayDefinitionController.class);
 
@@ -34,15 +34,9 @@ public class OtherPayDefinitionController {
 
 	@RequestMapping(value = "/otherPayDefinitionController/getOtherPayDefinitionList", method = RequestMethod.GET)
 	@ResponseBody
-	public List<OtherPayDefinitionDto> getOtherPayDefinitionList() {
-		List<OtherPayDefinitionDto> otherPayDefinitionDtoList = new ArrayList<OtherPayDefinitionDto>();
+	public List<OtherPayDefinitionDto> getOtherPayDefinitionList() throws Exception {
 		logger.info("OtherPayDefinitionController -> getOtherPayDefinitionList");
-		try {
-			otherPayDefinitionDtoList = otherPayDefinitionService.getOtherPayDefinitionList();
-		} catch (Exception e) {
-			e.printStackTrace();
-		}
-		return otherPayDefinitionDtoList;
+		return otherPayDefinitionService.getOtherPayDefinitionList();
 	}
 
 	/**
@@ -52,14 +46,9 @@ public class OtherPayDefinitionController {
 	 */
 	@RequestMapping(value = "/otherPayDefinitionController/saveOrUpdateOtherPayDefinition", method = RequestMethod.POST)
 	public @ResponseBody
-	OtherPayDefinitionDto saveOrUpdateOtherPayDefinition(@RequestBody OtherPayDefinitionDto otherPayDefinitionDto) {
+	OtherPayDefinitionDto saveOrUpdateOtherPayDefinition(@RequestBody OtherPayDefinitionDto otherPayDefinitionDto) throws Exception {
 		logger.info("OtherPayDefinitionController -> saveOrUpdateOtherPayDefinition");
-		try {
-			otherPayDefinitionDto = this.otherPayDefinitionService.saveOrUpdateOtherPayDefinition(otherPayDefinitionDto);
-		} catch (Exception e) {
-			e.printStackTrace();
-		}
-		return otherPayDefinitionDto;
+		return this.otherPayDefinitionService.saveOrUpdateOtherPayDefinition(otherPayDefinitionDto);
 	}
 	
 
@@ -69,15 +58,9 @@ public class OtherPayDefinitionController {
 	 */
 	@RequestMapping(value = "/otherPayDefinitionController/getOtherPayDefinitionComboList", method = RequestMethod.GET)
 	@ResponseBody
-	public List<OtherPayDefinitionComboDto> getOtherPayDefinitionComboList() {
+	public List<OtherPayDefinitionComboDto> getOtherPayDefinitionComboList() throws Exception {
 		logger.info("OtherPayDefinitionServiceImpl -> getOtherPayDefinitionComboList");
-		List<OtherPayDefinitionComboDto> otherPayDefinitionComboDto = new ArrayList<OtherPayDefinitionComboDto>();
-		try {
-			otherPayDefinitionComboDto = otherPayDefinitionService.getOtherPayDefinitionComboList();
-		} catch (Exception e) {
-			e.printStackTrace();
-		}
-		return otherPayDefinitionComboDto;
+		return otherPayDefinitionService.getOtherPayDefinitionComboList();
 	}
 
 	public void setOtherPayDefinitionService(OtherPayDefinitionService otherPayDefinitionService) {

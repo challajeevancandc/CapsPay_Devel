@@ -53,8 +53,7 @@ public class ExpenseDefinitionDaoImpl implements ExpenseDefinitionDao {
 	}
 
 	@Override
-	public ExpenseScaleRate saveOrUpdateExpenseScaleRate(
-			ExpenseScaleRate expenseScaleRate) {
+	public ExpenseScaleRate saveOrUpdateExpenseScaleRate(ExpenseScaleRate expenseScaleRate) {
 		logger.info("ExpenseDefinitionDaoImpl -> saveOrUpdateExpenseDefinition");
 		expenseScaleRate = entityManager.merge(expenseScaleRate);
 		return expenseScaleRate;
