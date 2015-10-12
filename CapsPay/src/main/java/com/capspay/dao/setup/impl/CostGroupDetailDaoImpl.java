@@ -1,7 +1,9 @@
 package com.capspay.dao.setup.impl;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 import javax.persistence.EntityManager;
 import javax.persistence.PersistenceContext;
@@ -14,6 +16,8 @@ import org.springframework.stereotype.Repository;
 
 import com.capspay.dao.setup.CostGroupDetailDao;
 import com.capspay.dto.setup.CostGroupDetailDto;
+import com.capspay.dto.setup.CostGroupOverHeadDto;
+import com.capspay.model.setup.CostGroupOverHead;
 
 /**
  * @author jgosala
@@ -58,6 +62,34 @@ public class CostGroupDetailDaoImpl implements CostGroupDetailDao {
 		return costGroupDetailList;
 	}
 
+	@Override
+	public List<CostGroupOverHeadDto> getCostGroupOverHeadList(Long costGroupId, Long eorId, Long categoryTypeId) {
+		logger.info("CostGroupDetailDaoImpl -> getCostGroupOverHeadList");
+		List<CostGroupOverHeadDto> costGroupOverHeadList = new ArrayList<CostGroupOverHeadDto>();
+		try {
+			Map<String, Object> parameterMap = new HashMap<String, Object>();
+			parameterMap.put("eorId", eorId);
+			parameterMap.put("costGroupId", costGroupId);
+			parameterMap.put("categoryTypeId", categoryTypeId);
+			
+			costGroupOverHeadList = sessionTemplate.selectList("costGroupDetailSqlMap.getCostGroupOverHeadList", parameterMap);
+		} catch (Exception e) {
+			e.printStackTrace();
+		}
+		return costGroupOverHeadList;
+	}
+	
+	@Override
+	public CostGroupOverHead saveOrUpdateCostGroupOverHead(CostGroupOverHead costGroupOverHead) {
+		logger.info("CostGroupDetailDaoImpl -> saveOrUpdateCostGroupOverHead");
+		try {
+			costGroupOverHead = entityManager.merge(costGroupOverHead);
+		} catch (Exception e) {
+			e.printStackTrace();
+		}
+		return costGroupOverHead;
+	}
+	
 	public void setEntityManager(EntityManager entityManager) {
 		this.entityManager = entityManager;
 	}

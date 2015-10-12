@@ -115,11 +115,14 @@ Ext.define('CapsPay.view.adminview.setup.costgroupdetails.CostGroupDetails', {
 	}, {
 		xtype : 'tabpanel',
 		region : 'center',
+		reference : 'costGroupPanel',
 		items : [ {
 			xtype : 'costcodedetail',
+			reference : 'costCodeTab',
 			title : 'Cost Codes'
 		}, {
 			xtype : 'overheadtypedetail',
+			reference : 'overheadTypeTab',
 			title : 'Overhead Types'
 		} ]
 	}

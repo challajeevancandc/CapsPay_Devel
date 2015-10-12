@@ -6,7 +6,7 @@
 
 Ext.define('CapsPay.view.adminview.setup.costgroupdetails.CostCodeDetail', {
 	extend : 'Ext.container.Container',
-	requires : [ 'Ext.container.Container', 'Ext.grid.filters.Filters' ],
+	requires : [ 'Ext.container.Container', 'Ext.grid.filters.Filters','CapsPay.view.common.CustomForm' ],
 	xtype : 'costcodedetail',
 	// added property to get the grid object and form dynamically
 	gridReference : 'costCodeGrid',
@@ -57,14 +57,12 @@ Ext.define('CapsPay.view.adminview.setup.costgroupdetails.CostCodeDetail', {
 			hidden : true,
 			dataIndex : 'tk5'
 		},
-
 		{
 			text : 'Description',
 			minWidth : 350,
 			flex : 1,
 			dataIndex : 'description'
 		},
-
 		{
 			text : 'Category',
 			minWidth : 100,
@@ -107,7 +105,10 @@ Ext.define('CapsPay.view.adminview.setup.costgroupdetails.CostCodeDetail', {
 		bind : {
 			store : '{costGroupCostCodeList}'
 		},
-		flex : 1
+		flex : 1,
+		listeners:{
+    		selectionchange:'onCostCodeSelect'
+		}
 	}, {
 		xtype : 'customform',
 		region : 'south',
@@ -134,7 +135,7 @@ Ext.define('CapsPay.view.adminview.setup.costgroupdetails.CostCodeDetail', {
 				xtype : 'customtextfield',
 				fieldLabel : 'TK1',
 				allowBlank : false,
-				name : 'tk1'
+				name : 'costCode'
 
 			}, {
 				xtype : 'button',

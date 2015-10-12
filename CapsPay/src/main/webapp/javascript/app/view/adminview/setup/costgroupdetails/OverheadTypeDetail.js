@@ -23,16 +23,16 @@ Ext.define('CapsPay.view.adminview.setup.costgroupdetails.OverheadTypeDetail', {
 		xtype : 'customgrid',
 		// this model name property is used to add column level filter based
 		// upon model data type
-		modelName : 'CapsPay.model.setup.CostGroupDetail',
+		modelName : 'CapsPay.model.setup.CostGroupOverHead',
 		reference : 'overheadTypeGrid',
 		tbar : [ {
 			xtype : 'combo',
 			selectOnFocus : true,
 			fieldLabel : 'Category',
-			valueField : 'categoryType',
+			valueField : 'categoryTypeId',
 			displayField : 'description',
 			emptyText : 'Select Category...',
-			reference : 'categoryCmb',
+			reference : 'overheadCategoryTypeCmb',
 			queryMode : 'local',
 			maxWidth : 300,
 			labelWidth:80,
@@ -41,7 +41,10 @@ Ext.define('CapsPay.view.adminview.setup.costgroupdetails.OverheadTypeDetail', {
 				minWidth : 300
 			},
 			bind : {
-				store : '{categoryList}'
+				store : '{categoryTypeComboListByCostGroup}'
+			},
+			listeners : {
+				select : 'onCostGroupSelect'
 			}
 
 		} ],
@@ -60,31 +63,31 @@ Ext.define('CapsPay.view.adminview.setup.costgroupdetails.OverheadTypeDetail', {
 		}, {
 			text : 'Description',
 			minWidth : 350,
-			dataIndex : 'description'
+			dataIndex : 'overheadDescription'
 		}, {
 			text : 'TK1',
 			minWidth : 100,
-			dataIndex : 'tk1'
+			dataIndex : 'tk1Value'
 		}, {
 			text : 'TK2',
 			minWidth : 100,
 			hidden : true,
-			dataIndex : 'tk2'
+			dataIndex : 'tk2Value'
 		}, {
 			text : 'TK3',
 			minWidth : 100,
 			hidden : true,
-			dataIndex : 'tk3'
+			dataIndex : 'tk3Value'
 		}, {
 			text : 'TK4',
 			minWidth : 100,
 			hidden : true,
-			dataIndex : 'tk4'
+			dataIndex : 'tk4Value'
 		}, {
 			text : 'TK5',
 			minWidth : 100,
 			hidden : true,
-			dataIndex : 'tk5'
+			dataIndex : 'tk5Value'
 		}, {
 			text : 'Cost Group Id',
 			minWidth : 150,
@@ -118,11 +121,14 @@ Ext.define('CapsPay.view.adminview.setup.costgroupdetails.OverheadTypeDetail', {
 		bind : {
 			store : '{costGroupOverheadTypeList}'
 		},
-		flex : 1
+		flex : 1,
+		listeners:{
+    		selectionchange:'onOverHeadTypeSelect'
+		}
 	}, {
 		xtype : 'customform',
 		region : 'south',
-		url : 'costGroupDetailsController/saveOrUpdateCostGroupOverheadType',
+		url : 'costGroupDetailController/saveOrUpdateCostGroupOverheadType',
 		flex : 1,
 		maxHeight : 160,
 		split : true,
@@ -137,6 +143,18 @@ Ext.define('CapsPay.view.adminview.setup.costgroupdetails.OverheadTypeDetail', {
 			labelSeparator : ''
 		},
 		items : [ {
+			xtype : 'customtextfield',
+			fieldLabel : 'Cost Group OverHead Id',
+			hidden : true,
+			name : 'costGroupOverheadTypeId',
+			anchor : '70%'
+		}, {
+			xtype : 'customtextfield',
+			fieldLabel : 'UpdateCount',
+			hidden : true,
+			name : 'updateCount',
+			anchor : '70%'
+		},{
 			xtype : 'combo',
 			selectOnFocus : true,
 			anchor : '100%',
@@ -155,7 +173,7 @@ Ext.define('CapsPay.view.adminview.setup.costgroupdetails.OverheadTypeDetail', {
 			anchor : '100%',
 			maxWidth : 200,
 			fieldLabel : 'TK1',
-			name : 'TK1'
+			name : 'tk1Value'
 		}, {
 			xtype : 'container',
 			layout : 'hbox',
