@@ -11,6 +11,7 @@ import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.capspay.controller.ErrorHandlingController;
 import com.capspay.dto.setup.ContractUnionDeductionDto;
 import com.capspay.service.setup.ContractUnionDeductionService;
 
@@ -23,7 +24,7 @@ import com.capspay.service.setup.ContractUnionDeductionService;
  */
 
 @RestController
-public class ContractUnionDeductionController {
+public class ContractUnionDeductionController extends ErrorHandlingController {
 	private static final Logger logger = LoggerFactory.getLogger(ContractUnionDeductionController.class);
 	
 	@Autowired
@@ -36,14 +37,10 @@ public class ContractUnionDeductionController {
 
 	@RequestMapping(value = "/contractUnionDeductionController/getContractUnionDeductionList", method = RequestMethod.GET)
 	public @ResponseBody
-	List<ContractUnionDeductionDto> getContractUnionDeductionList(Long contractUnionId) {
+	List<ContractUnionDeductionDto> getContractUnionDeductionList(Long contractUnionId) throws Exception {
+		logger.info("ContractUnionDeductionController -> getContractUnionDeductionList");
 		List<ContractUnionDeductionDto> contractUnionDeductionList = null;
-		try {
-			logger.info("ContractUnionDeductionController -> getContractUnionDeductionList");
-			contractUnionDeductionList = contractUnionDeductionService.getContractUnionDeductionList(contractUnionId);
-		} catch (Exception e) {
-			e.printStackTrace();
-		}
+		contractUnionDeductionList = contractUnionDeductionService.getContractUnionDeductionList(contractUnionId);
 		return contractUnionDeductionList;
 	}
 	
@@ -53,15 +50,10 @@ public class ContractUnionDeductionController {
 	 */
 	@RequestMapping(value = "/contractUnionDeductionController/saveOrUpdateContractUnionDeduction", method = RequestMethod.POST, headers = "Accept=application/json")
 	public @ResponseBody
-	ContractUnionDeductionDto saveOrUpdateContractUnionDeduction(@RequestBody ContractUnionDeductionDto contractUnionDeductionDto) {
-		try {
+	ContractUnionDeductionDto saveOrUpdateContractUnionDeduction(@RequestBody ContractUnionDeductionDto contractUnionDeductionDto) throws Exception {
 			logger.info("ContractUnionDeductionController -> saveOrUpdateContractUnionDeduction");
 			contractUnionDeductionDto = this.contractUnionDeductionService.saveOrUpdateContractUnionDeduction(contractUnionDeductionDto);
 			return contractUnionDeductionDto;
-		} catch (Exception e) {
-			e.printStackTrace();
-		}
-		return contractUnionDeductionDto;
 	}
 
 	public void setContractUnionDeductionService(ContractUnionDeductionService contractUnionDeductionService) {

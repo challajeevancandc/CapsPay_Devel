@@ -14,6 +14,7 @@ import org.springframework.stereotype.Service;
 import com.capspay.dao.setup.ContractUnionDeductionDao;
 import com.capspay.dto.setup.ContractUnionDeductionDto;
 import com.capspay.model.setup.ContractUnionDeduction;
+import com.capspay.service.common.ConcurrencyControllServiceUtility;
 import com.capspay.service.setup.ContractUnionDeductionService;
 /**
  * @author svangara
@@ -21,7 +22,7 @@ import com.capspay.service.setup.ContractUnionDeductionService;
  */
 @Service(value = "contractUnionDeductionService")
 @Transactional
-public class ContractUnionDeductionServiceImpl implements ContractUnionDeductionService {
+public class ContractUnionDeductionServiceImpl extends ConcurrencyControllServiceUtility implements ContractUnionDeductionService {
 private static final Logger logger = LoggerFactory.getLogger(ContractUnionDeductionServiceImpl.class);
 	
 	@Autowired
@@ -32,10 +33,14 @@ private static final Logger logger = LoggerFactory.getLogger(ContractUnionDeduct
 	 */
 	
 	@Override
-	public List<ContractUnionDeductionDto> getContractUnionDeductionList(Long contractUnionId) {
+	public List<ContractUnionDeductionDto> getContractUnionDeductionList(Long contractUnionId) throws Exception {
 		logger.info("ContractUnionDeductionServiceImpl -> getContractUnionDeductionList");
-		List<ContractUnionDeductionDto> contractUnionDeductionDtoList = contractUnionDeductionDao.getContractUnionDeductionList(contractUnionId);
-		return contractUnionDeductionDtoList;
+		try {
+			List<ContractUnionDeductionDto> contractUnionDeductionDtoList = contractUnionDeductionDao.getContractUnionDeductionList(contractUnionId);
+			return contractUnionDeductionDtoList;
+		} catch (Exception e) {
+			throw e;
+		}
 	}
 	
 
@@ -44,26 +49,34 @@ private static final Logger logger = LoggerFactory.getLogger(ContractUnionDeduct
 	 */
 
 	@Override
-	public ContractUnionDeductionDto saveOrUpdateContractUnionDeduction(ContractUnionDeductionDto contractUnionDeductionDto) {
-		
-		ContractUnionDeduction contractUnionDeduction = new ContractUnionDeduction();
-		BeanUtils.copyProperties(contractUnionDeductionDto, contractUnionDeduction);
-		if (contractUnionDeduction.getContractUnionDeductionId() == null || contractUnionDeduction.getContractUnionDeductionId() < 1) {
-			contractUnionDeduction.setContractUnionDeductionId(null);
-			contractUnionDeduction.setUpdateCount(0);
-			contractUnionDeduction.setCreateDatetime(new Date());
-		}
-		else{
-			contractUnionDeduction.setUpdateCount(contractUnionDeductionDto.getUpdateCount()+1);
-		}
-		contractUnionDeduction.setUpdateDatetime(new Date());
-		if (contractUnionDeduction.getInActiveReason() == null) {
-			contractUnionDeduction.setInActiveReason("");
-		}
-		contractUnionDeduction = this.contractUnionDeductionDao.saveOrUpdateContractUnionDeduction(contractUnionDeduction);
+	public ContractUnionDeductionDto saveOrUpdateContractUnionDeduction(ContractUnionDeductionDto contractUnionDeductionDto) throws Exception {
 		logger.info("ContractUnionDeductionServiceImpl -> saveOrUpdateContractUnionDeduction");
-		BeanUtils.copyProperties(contractUnionDeduction, contractUnionDeductionDto);
-		return contractUnionDeductionDto;
+		try {
+			ContractUnionDeduction contractUnionDeduction = new ContractUnionDeduction();
+			
+			if (contractUnionDeductionDto.getContractUnionDeductionId() != null && contractUnionDeductionDto.getContractUnionDeductionId() > 0) {
+				contractUnionDeduction = getEntityById(ContractUnionDeduction.class,contractUnionDeductionDto.getContractUnionDeductionId());
+				checkConcurrencyControl(contractUnionDeduction.getUpdateCount(),contractUnionDeductionDto.getUpdateCount());
+			}
+			BeanUtils.copyProperties(contractUnionDeductionDto, contractUnionDeduction);
+			if (contractUnionDeduction.getContractUnionDeductionId() == null || contractUnionDeduction.getContractUnionDeductionId() < 1) {
+				contractUnionDeduction.setContractUnionDeductionId(null);
+				contractUnionDeduction.setUpdateCount(0);
+				contractUnionDeduction.setCreateDatetime(new Date());
+			}
+			else{
+				contractUnionDeduction.setUpdateCount(contractUnionDeductionDto.getUpdateCount()+1);
+			}
+			contractUnionDeduction.setUpdateDatetime(new Date());
+			if (contractUnionDeduction.getInActiveReason() == null) {
+				contractUnionDeduction.setInActiveReason("");
+			}
+			contractUnionDeduction = this.contractUnionDeductionDao.saveOrUpdateContractUnionDeduction(contractUnionDeduction);
+			BeanUtils.copyProperties(contractUnionDeduction, contractUnionDeductionDto);
+			return contractUnionDeductionDto;
+		} catch (Exception e) {
+			throw e;
+		}
 	}
 
 	public void setContractUnionDeductionDao(ContractUnionDeductionDao contractUnionDeductionDao) {

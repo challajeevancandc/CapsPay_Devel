@@ -6,7 +6,7 @@ import com.capspay.dto.setup.ContractUnionDeductionDto;
 
 public interface ContractUnionDeductionService {
 
-	List<ContractUnionDeductionDto> getContractUnionDeductionList(final Long contractUnionId);
+	List<ContractUnionDeductionDto> getContractUnionDeductionList(final Long contractUnionId) throws Exception;
 
-	ContractUnionDeductionDto saveOrUpdateContractUnionDeduction(ContractUnionDeductionDto contractUnionDeductionDto);
+	ContractUnionDeductionDto saveOrUpdateContractUnionDeduction(ContractUnionDeductionDto contractUnionDeductionDto) throws Exception;
 }
