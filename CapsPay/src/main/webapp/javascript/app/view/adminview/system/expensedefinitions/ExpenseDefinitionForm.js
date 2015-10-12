@@ -115,7 +115,10 @@ Ext.define('CapsPay.view.adminview.system.expensedefinitions.ExpenseDefinitionFo
 								store : '{contractList}'
 							},
 							submitValue : false,
-							name : 'contractId'
+							name : 'contractId',
+							listeners : {
+								select : 'onContractNameSelect'
+							}
 						},
 						{
 							xtype : 'customnumberfield',
