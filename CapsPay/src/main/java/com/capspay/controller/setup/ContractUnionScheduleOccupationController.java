@@ -12,6 +12,7 @@ import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.capspay.controller.ErrorHandlingController;
 import com.capspay.dto.combo.ContractUnionScheduleOccupationComboDto;
 import com.capspay.dto.setup.ContractUnionScheduleOccupationDto;
 import com.capspay.service.setup.ContractUnionScheduleOccupationService;
@@ -25,7 +26,7 @@ import com.capspay.service.setup.ContractUnionScheduleOccupationService;
  */
 
 @RestController
-public class ContractUnionScheduleOccupationController {
+public class ContractUnionScheduleOccupationController extends ErrorHandlingController {
 	private static final Logger logger = LoggerFactory.getLogger(ContractUnionScheduleOccupationController.class);
 	
 	@Autowired
@@ -39,15 +40,16 @@ public class ContractUnionScheduleOccupationController {
 
 	@RequestMapping(value = "/contractUnionScheduleOccupationController/getContractUnionScheduleOccupationList", method = RequestMethod.GET)
 	public @ResponseBody
-	List<ContractUnionScheduleOccupationDto> getContractUnionScheduleOccupationList(final Long contractUnionScheduleId, final int isActive) {
+	List<ContractUnionScheduleOccupationDto> getContractUnionScheduleOccupationList(final Long contractUnionScheduleId, final int isActive) throws Exception {
 		logger.info("ContractUnionScheduleOccupationController -> getContractUnionScheduleOccupationList");
 		List<ContractUnionScheduleOccupationDto> contractUnionScheduleOccupationDtos = new ArrayList<ContractUnionScheduleOccupationDto>();
 		try {
 			contractUnionScheduleOccupationDtos = contractUnionScheduleOccupationService.getContractUnionScheduleOccupationList(contractUnionScheduleId, isActive);
+			return contractUnionScheduleOccupationDtos;
 		} catch (Exception e) {
-			e.printStackTrace();
+			throw e;
 		}
-		return contractUnionScheduleOccupationDtos;
+		
 	}
 	
 	/**
@@ -56,27 +58,29 @@ public class ContractUnionScheduleOccupationController {
 	 */
 	@RequestMapping(value = "/contractUnionScheduleOccupationController/saveOrUpdateContractUnionScheduleOccupation", method = RequestMethod.POST, headers = "Accept=application/json")
 	public @ResponseBody
-	ContractUnionScheduleOccupationDto saveOrUpdateContractUnionScheduleOccupation(@RequestBody ContractUnionScheduleOccupationDto contractUnionScheduleOccupationDto) {
+	ContractUnionScheduleOccupationDto saveOrUpdateContractUnionScheduleOccupation(@RequestBody ContractUnionScheduleOccupationDto contractUnionScheduleOccupationDto) throws Exception {
 		try {
 			logger.info("ContractUnionScheduleOccupationController -> saveOrUpdateContractUnionScheduleOccupation");
 			contractUnionScheduleOccupationDto = contractUnionScheduleOccupationService.saveOrUpdateContractUnionScheduleOccupation(contractUnionScheduleOccupationDto);
+			return contractUnionScheduleOccupationDto;
 		} catch (Exception e) {
-			e.printStackTrace();
+			throw e;
 		}
-		return contractUnionScheduleOccupationDto;
+		
 	}
 	
 	@RequestMapping(value = "/contractUnionScheduleOccupationController/getContractUnionScheduleOccupationComboListByScheduleId", method = RequestMethod.GET)
 	public @ResponseBody
-	List<ContractUnionScheduleOccupationComboDto> getContractUnionScheduleOccupationComboListByScheduleId(Long contractUnionScheduleId) {
+	List<ContractUnionScheduleOccupationComboDto> getContractUnionScheduleOccupationComboListByScheduleId(Long contractUnionScheduleId) throws Exception {
 		logger.info("contractUnionScheduleController -> getContractUnionScheduleOccupationComboListByScheduleId");
 		List<ContractUnionScheduleOccupationComboDto> contractUnionScheduleOccupationComboList = new ArrayList<ContractUnionScheduleOccupationComboDto>();
 		try {
 			contractUnionScheduleOccupationComboList = this.contractUnionScheduleOccupationService.getContractUnionScheduleOccupationComboListByScheduleId(contractUnionScheduleId);
+			return contractUnionScheduleOccupationComboList;
 		} catch (Exception e) {
-			e.printStackTrace();
+			throw e;
 		}
-		return contractUnionScheduleOccupationComboList;
+		
 	}
 
 	public void setContractUnionScheduleOccupationService(ContractUnionScheduleOccupationService contractUnionScheduleOccupationService) {
