@@ -14,6 +14,7 @@ import com.capspay.dao.system.HireLocationDao;
 import com.capspay.dto.combo.HireLocationComboDto;
 import com.capspay.dto.system.HireLocationDto;
 import com.capspay.model.system.HireLocation;
+import com.capspay.service.common.ConcurrencyControllServiceUtility;
 import com.capspay.service.system.HireLocationService;
 
 /**
@@ -26,7 +27,7 @@ import com.capspay.service.system.HireLocationService;
 
 @Service(value = "hireLocationService")
 @Transactional
-public class HireLocationServiceImpl implements HireLocationService {
+public class HireLocationServiceImpl extends ConcurrencyControllServiceUtility implements HireLocationService {
 	
 	private static final Logger logger = LoggerFactory.getLogger(HireLocationServiceImpl.class);
 
@@ -38,9 +39,10 @@ public class HireLocationServiceImpl implements HireLocationService {
 	 * location dtos.
 	 */
 	@Override
-	public List<HireLocationDto> getAllHireLocationsDetails() {
-		List<HireLocation> hireLocationList = hireLocationDao.getAllHireLocationsDetails();
+	public List<HireLocationDto> getAllHireLocationsDetails() throws Exception {
 		logger.info("HireLocationServiceImpl -> getAllHireLocationsDetails");
+		try{
+		List<HireLocation> hireLocationList = hireLocationDao.getAllHireLocationsDetails();
 		List<HireLocationDto> result = new ArrayList<HireLocationDto>();
 		for (HireLocation hireLocation : hireLocationList) {
 			HireLocationDto hireLocationDto = new HireLocationDto();
@@ -48,29 +50,42 @@ public class HireLocationServiceImpl implements HireLocationService {
 			result.add(hireLocationDto);
 		}
 		return result;
+		} catch (Exception e) {
+			throw e;
+		}
+		
 	}
 
 	/**
 	 * adding/updating hirelocation values to database.
 	 */
 	@Override
-	public HireLocationDto saveOrUpdateHireLocation(HireLocationDto hireLocationDto) {
+	public HireLocationDto saveOrUpdateHireLocation(HireLocationDto hireLocationDto) throws Exception {
+		logger.info("HireLocationServiceImpl -> saveOrUpdateHireLocation");
+		try{
 		HireLocation hireLocation = new HireLocation();
+		if (hireLocationDto.getHireLocationId() != null && hireLocationDto.getHireLocationId() > 0) {
+			hireLocation = getEntityById(HireLocation.class,hireLocationDto.getHireLocationId());
+			checkConcurrencyControl(hireLocation.getUpdateCount(),hireLocationDto.getUpdateCount());
+		}
 		BeanUtils.copyProperties(hireLocationDto, hireLocation);
 		if(hireLocation.getHireLocationId() <= 0){
 			hireLocation.setHireLocationId(null);
 		}
 		hireLocation = this.hireLocationDao.saveOrUpdateHireLocation(hireLocation);
-		logger.info("HireLocationServiceImpl -> saveOrUpdateHireLocation");
 		BeanUtils.copyProperties(hireLocation, hireLocationDto);
 		return hireLocationDto;
+		} catch (Exception e) {
+			throw e;
+		}
 
 	}
 	
 	@Override
-	public List<HireLocationComboDto> getHireLocationComboList(String filterParam) {
-		List<HireLocation> hireLocationList = hireLocationDao.getHireLocationComboList(filterParam);
+	public List<HireLocationComboDto> getHireLocationComboList(String filterParam) throws Exception {
 		logger.info("HireLocationServiceImpl -> getHireLocationComboList");
+		try{
+		List<HireLocation> hireLocationList = hireLocationDao.getHireLocationComboList(filterParam);
 		List<HireLocationComboDto> hireLocationComboDtoList = new ArrayList<HireLocationComboDto>();
 		for (HireLocation hireLocation : hireLocationList) {
 			HireLocationComboDto hireLocationComboDto = new HireLocationComboDto();
@@ -80,6 +95,9 @@ public class HireLocationServiceImpl implements HireLocationService {
 			hireLocationComboDtoList.add(hireLocationComboDto);
 		}
 		return hireLocationComboDtoList;
+		} catch (Exception e) {
+			throw e;
+		}
 	}
 
 	public void setHireLocationDao(HireLocationDao hireLocationDao) {

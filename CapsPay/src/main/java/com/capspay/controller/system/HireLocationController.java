@@ -12,6 +12,7 @@ import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.capspay.controller.ErrorHandlingController;
 import com.capspay.dto.combo.HireLocationComboDto;
 import com.capspay.dto.system.HireLocationDto;
 import com.capspay.service.system.HireLocationService;
@@ -25,7 +26,7 @@ import com.capspay.service.system.HireLocationService;
  */
 
 @RestController
-public class HireLocationController {
+public class HireLocationController extends ErrorHandlingController {
 	
 	private static final Logger logger = LoggerFactory.getLogger(HireLocationController.class);
 
@@ -34,19 +35,18 @@ public class HireLocationController {
 
 	@RequestMapping(value = "/hireLocationController/getHireLocationsList", method = RequestMethod.GET)
 	@ResponseBody
-	public List<HireLocationDto> getHireLocationsList() {
+	public List<HireLocationDto> getHireLocationsList() throws Exception {
 		List<HireLocationDto> hireLocationDtos = new ArrayList<HireLocationDto>();
 		logger.info("HireLocationController -> getAllHireLocationsDetails");
 		try {
 			hireLocationDtos = hireLocationService.getAllHireLocationsDetails();
 		} catch (Exception e) {
-			e.printStackTrace();
+			throw e;
 		}
 		return hireLocationDtos;
 	}
 
-	// For adding/Updating/Deleting(means just update deleted column) LookUp
-	// table data
+	
 	/**
 	 * adding/Updating/Deleting(means just update deleted column) LookUp
 	 * @param hireLocationDto
@@ -54,12 +54,12 @@ public class HireLocationController {
 	 */
 	@RequestMapping(value = "/hireLocationController/saveOrUpdateHireLocation", method = RequestMethod.POST)
 	public @ResponseBody
-	HireLocationDto saveOrUpdateHireLocation(@RequestBody HireLocationDto hireLocationDto) {
+	HireLocationDto saveOrUpdateHireLocation(@RequestBody HireLocationDto hireLocationDto) throws Exception {
 		logger.info("HireLocationController -> saveOrUpdateHireLocation");
 		try {
 			hireLocationDto = this.hireLocationService.saveOrUpdateHireLocation(hireLocationDto);
 		} catch (Exception e) {
-			e.printStackTrace();
+			throw e;
 		}
 		return hireLocationDto;
 	}
@@ -72,13 +72,13 @@ public class HireLocationController {
 
 	@RequestMapping(value = "/hireLocationController/getHireLocationComboList", method = RequestMethod.GET)
 	public @ResponseBody
-	List<HireLocationComboDto> getHireLocationComboList(String filterParam) {
+	List<HireLocationComboDto> getHireLocationComboList(String filterParam) throws Exception {
 		List<HireLocationComboDto> hireLocationComboDtoList = new ArrayList<HireLocationComboDto>();
 		logger.info("HireLocationController -> getHireLocationComboList");
 		try {
 			hireLocationComboDtoList = this.hireLocationService.getHireLocationComboList(filterParam);
 		} catch (Exception e) {
-			e.printStackTrace();
+			throw e;
 		}
 
 		return hireLocationComboDtoList;
