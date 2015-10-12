@@ -13,6 +13,7 @@ import org.springframework.transaction.annotation.Transactional;
 import com.capspay.dao.system.WcMappingDao;
 import com.capspay.dto.system.WcMappingDto;
 import com.capspay.model.system.WcMapping;
+import com.capspay.service.common.ConcurrencyControllServiceUtility;
 import com.capspay.service.system.WcMappingService;
 
 /**
@@ -23,7 +24,7 @@ import com.capspay.service.system.WcMappingService;
  */
 @Service(value = "wcMappingService")
 @Transactional
-public class WcMappingServiceImpl implements WcMappingService {
+public class WcMappingServiceImpl extends ConcurrencyControllServiceUtility implements WcMappingService {
 	private static final Logger logger = LoggerFactory.getLogger(WcMappingServiceImpl.class);
 
 	@Autowired
@@ -34,9 +35,10 @@ public class WcMappingServiceImpl implements WcMappingService {
 	 * wcmapping dtos.
 	 */
 	@Override
-	public List<WcMappingDto> getAllWcMappingList(Long workersCompensationId) {
+	public List<WcMappingDto> getAllWcMappingList(Long workersCompensationId) throws Exception {
+		try{
+	    logger.info("WcMappingServiceImpl -> getAllWcMappingList");
 		List<WcMapping> wcMappingsList = wcMappingDao.getAllWcMappingList(workersCompensationId);
-		logger.info("WcMappingServiceImpl -> getAllWcMappingList");
 		List<WcMappingDto> result = new ArrayList<WcMappingDto>();
 		for (WcMapping wcMapping : wcMappingsList) {
 			WcMappingDto wcMappingDto = new WcMappingDto();
@@ -44,6 +46,9 @@ public class WcMappingServiceImpl implements WcMappingService {
 			result.add(wcMappingDto);
 		}
 		return result;
+		}catch(Exception e){
+			throw e;
+		}
 	}
 	
 	/**
@@ -51,17 +56,25 @@ public class WcMappingServiceImpl implements WcMappingService {
 	 */
 
 	@Override
-	public WcMappingDto saveOrUpdateWcMapping(WcMappingDto wcMappingDto) {
-//		wcTypeDto.setUpdateUser(7003L);
+	public WcMappingDto saveOrUpdateWcMapping(WcMappingDto wcMappingDto) throws Exception {
+		logger.info("WcMappingServiceImpl -> saveOrUpdateWcMapping");
+		try{
 		WcMapping wcMapping = new WcMapping();
+		if (wcMappingDto.getWorkersCompenastionMappingId() != null && wcMappingDto.getWorkersCompenastionMappingId() > 0) {
+			wcMapping = getEntityById(WcMapping.class,wcMappingDto.getWorkersCompenastionMappingId());
+			checkConcurrencyControl(wcMapping.getUpdateCount(),wcMappingDto.getUpdateCount());
+		}
 		BeanUtils.copyProperties(wcMappingDto, wcMapping);
 		if (wcMapping.getWorkersCompenastionMappingId() <= 0) {
 			wcMapping.setWorkersCompenastionMappingId(null);
 		}
 		wcMapping = this.wcMappingDao.saveOrUpdateWcMapping(wcMapping);
-		logger.info("WcMappingServiceImpl -> saveOrUpdateWcMapping");
+		
 		BeanUtils.copyProperties(wcMapping, wcMappingDto);
 		return wcMappingDto;
+		}catch(Exception e){
+			throw e;
+		}
 	}
 
 	public void setWcMappingDao(WcMappingDao wcMappingDao) {
