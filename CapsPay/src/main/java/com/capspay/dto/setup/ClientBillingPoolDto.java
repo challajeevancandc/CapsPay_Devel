@@ -2,6 +2,9 @@ package com.capspay.dto.setup;
 
 import java.io.Serializable;
 import java.util.Date;
+import java.util.List;
+
+import com.capspay.dto.combo.ClientDto;
 
 public class ClientBillingPoolDto implements Serializable {
 
@@ -16,6 +19,8 @@ public class ClientBillingPoolDto implements Serializable {
 	private Integer updateCount;
 	private Date updateDatetime;
 	private Long updateUser;
+	private List<Long> subscribedClientIds;
+	private List<ClientDto> unsubscribedClientList;
 
 	public Long getClientBillingPoolId() {
 		return clientBillingPoolId;
@@ -88,5 +93,23 @@ public class ClientBillingPoolDto implements Serializable {
 	public void setUpdateUser(Long updateUser) {
 		this.updateUser = updateUser;
 	}
+
+	public List<Long> getSubscribedClientIds() {
+		return subscribedClientIds;
+	}
+
+	public void setSubscribedClientIds(List<Long> subscribedClientIds) {
+		this.subscribedClientIds = subscribedClientIds;
+	}
+
+	public List<ClientDto> getUnsubscribedClientList() {
+		return unsubscribedClientList;
+	}
+
+	public void setUnsubscribedClientList(List<ClientDto> unsubscribedClientList) {
+		this.unsubscribedClientList = unsubscribedClientList;
+	}
+	
+	
 
 }
