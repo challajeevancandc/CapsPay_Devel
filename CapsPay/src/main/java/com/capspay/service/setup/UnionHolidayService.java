@@ -6,8 +6,8 @@ import com.capspay.dto.setup.UnionHolidayDto;
 
 public interface UnionHolidayService {
 	
-	List<UnionHolidayDto> getUnionHolidayList(Long contractId, Long unionLocalId);
+	List<UnionHolidayDto> getUnionHolidayList(Long contractId, Long unionLocalId) throws Exception;
 	
-	UnionHolidayDto saveOrUpdateUnionHoliday(UnionHolidayDto unionHolidayDto);
+	UnionHolidayDto saveOrUpdateUnionHoliday(UnionHolidayDto unionHolidayDto) throws Exception;
 	
 }
