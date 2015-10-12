@@ -6,7 +6,7 @@ import com.capspay.dto.setup.MinimumCallSetupDto;
 
 public interface MinimumCallSetupService {
 
-	List<MinimumCallSetupDto> getMinimumCallSetupList(Long contractId);
+	List<MinimumCallSetupDto> getMinimumCallSetupList(Long contractId) throws Exception;
 
-	MinimumCallSetupDto saveOrUpdateMinimumCallSetup(MinimumCallSetupDto minCallSetupDto);
+	MinimumCallSetupDto saveOrUpdateMinimumCallSetup(MinimumCallSetupDto minCallSetupDto) throws Exception;
 }
