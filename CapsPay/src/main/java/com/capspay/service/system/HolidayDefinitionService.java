@@ -7,9 +7,9 @@ import com.capspay.dto.system.HolidayDefinitionDto;
 
 public interface HolidayDefinitionService {
 
-	List<HolidayDefinitionDto> getAllHolidayDetails();
+	List<HolidayDefinitionDto> getAllHolidayDetails() throws Exception;
 
-	HolidayDefinitionDto saveOrUpdateHolidayDefinition(HolidayDefinitionDto holidayDefinitionDto);
+	HolidayDefinitionDto saveOrUpdateHolidayDefinition(HolidayDefinitionDto holidayDefinitionDto) throws Exception;
 	
-	List<HolidayDefinitionComboDto> getHolidayDefinitionComboList(String filterParam);
+	List<HolidayDefinitionComboDto> getHolidayDefinitionComboList(String filterParam) throws Exception;
 }
