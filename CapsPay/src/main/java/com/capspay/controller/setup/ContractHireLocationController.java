@@ -13,11 +13,12 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.capspay.controller.ErrorHandlingController;
 import com.capspay.dto.setup.ContractHireLocationDto;
 import com.capspay.service.setup.ContractHireLocationService;
 
 @RestController
-public class ContractHireLocationController {
+public class ContractHireLocationController extends ErrorHandlingController {
 
 	private static final Logger logger = LoggerFactory.getLogger(ContractHireLocationController.class);
 
@@ -31,30 +32,30 @@ public class ContractHireLocationController {
 	 */
 	@RequestMapping(value = "/contractHireLocationController/getContractHireLocationsList", method = RequestMethod.GET)
 	@ResponseBody
-	public List<ContractHireLocationDto> getContractHireLocationsList(@RequestParam Long contractId) {
+	public List<ContractHireLocationDto> getContractHireLocationsList(@RequestParam Long contractId) throws Exception {
 		logger.info("ContractHireLocationController -> getContractHireLocationsList");
 		List<ContractHireLocationDto> contractHireLocationList = new ArrayList<ContractHireLocationDto>();
 		try {
 			contractHireLocationList = contractHireLocationService.getContractHireLocationsList(contractId);
+			return contractHireLocationList;
 		} catch (Exception e) {
-			e.printStackTrace();
+			throw e;
 		}
-		return contractHireLocationList;
+		
 	}
 
 	// For adding/Updating/Deleting(means just update deleted column)
 	// hg_contract_hire_location(contract hire location) table data
 	@RequestMapping(value = "/contractHireLocationController/saveOrUpdateContractHireLocation",  method = RequestMethod.POST, headers = "Accept=application/json")
 	public @ResponseBody
-	ContractHireLocationDto saveOrUpdateClientBenefitGroup(@RequestBody ContractHireLocationDto contractHireLocationDto) {
+	ContractHireLocationDto saveOrUpdateClientBenefitGroup(@RequestBody ContractHireLocationDto contractHireLocationDto) throws Exception {
 		try {
 			logger.info("ContractHireLocationController -> saveOrUpdateContractHireLocation");
 			contractHireLocationDto = this.contractHireLocationService.saveOrUpdateContractHireLocation(contractHireLocationDto);
 			return contractHireLocationDto;
 		} catch (Exception e) {
-			e.printStackTrace();
+			throw e;
 		}
-		return contractHireLocationDto;
 	}
 
 	public void setContractHireLocationService(ContractHireLocationService contractHireLocationService) {
