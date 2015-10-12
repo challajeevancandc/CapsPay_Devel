@@ -15,6 +15,7 @@ import org.springframework.stereotype.Service;
 import com.capspay.dao.setup.UnionHolidayDao;
 import com.capspay.dto.setup.UnionHolidayDto;
 import com.capspay.model.setup.UnionHoliday;
+import com.capspay.service.common.ConcurrencyControllServiceUtility;
 import com.capspay.service.setup.UnionHolidayService;
 
 /**
@@ -23,7 +24,7 @@ import com.capspay.service.setup.UnionHolidayService;
  */
 @Service(value = "unionHolidayService")
 @Transactional
-public class UnionHolidayServiceImpl implements UnionHolidayService {
+public class UnionHolidayServiceImpl extends ConcurrencyControllServiceUtility implements UnionHolidayService {
 	
 	private static final Logger logger = LoggerFactory.getLogger(UnionHolidayServiceImpl.class);
 	
@@ -31,35 +32,44 @@ public class UnionHolidayServiceImpl implements UnionHolidayService {
 	UnionHolidayDao unionHolidayDao;
 
 	@Override
-	public List<UnionHolidayDto> getUnionHolidayList(final Long contractId,final Long unionLocalId) {
+	public List<UnionHolidayDto> getUnionHolidayList(final Long contractId,final Long unionLocalId) throws Exception {
 		logger.info("UnionHolidayServiceImpl -> getUnionHolidayList");
 		List<UnionHolidayDto> unionHolidayDtoList = new ArrayList<UnionHolidayDto>();
 		try {
 			unionHolidayDtoList = unionHolidayDao.getUnionHolidayList(contractId, unionLocalId);
+			return unionHolidayDtoList;
 		} catch (Exception e) {
-			e.printStackTrace();
+			throw e;
 		}
-		return unionHolidayDtoList;
+		
 	}
 
 	@Override
-	public UnionHolidayDto saveOrUpdateUnionHoliday(UnionHolidayDto unionHolidayDto) {
-		logger.info("UnionHolidayServiceImpl -> getUnionHolidayList");
-		UnionHoliday unionHoliday = new UnionHoliday();
-		BeanUtils.copyProperties(unionHolidayDto, unionHoliday);
-		if(unionHoliday.getUnionHolidayId() <=0){
-			unionHoliday.setUnionHolidayId(null);
-			unionHoliday.setUpdateCount(0);
-		}else{
-			unionHoliday.setUpdateCount(unionHolidayDto.getUpdateCount()+1);
+	public UnionHolidayDto saveOrUpdateUnionHoliday(UnionHolidayDto unionHolidayDto) throws Exception {
+		logger.info("UnionHolidayServiceImpl -> saveOrUpdateUnionHoliday");
+		try {
+			UnionHoliday unionHoliday = new UnionHoliday();
+			if (unionHolidayDto.getUnionHolidayId() != null && unionHolidayDto.getUnionHolidayId() > 0) {
+				unionHoliday = getEntityById(UnionHoliday.class,unionHolidayDto.getUnionHolidayId());
+				checkConcurrencyControl(unionHoliday.getUpdateCount(),unionHolidayDto.getUpdateCount());
+			}
+			BeanUtils.copyProperties(unionHolidayDto, unionHoliday);
+			if(unionHoliday.getUnionHolidayId() <=0){
+				unionHoliday.setUnionHolidayId(null);
+				unionHoliday.setUpdateCount(0);
+			}else{
+				unionHoliday.setUpdateCount(unionHolidayDto.getUpdateCount()+1);
+			}
+			unionHoliday.setUpdateDatetime(new Date());
+			unionHoliday = unionHolidayDao.saveOrUpdateUnionHoliday(unionHoliday);
+			BeanUtils.copyProperties(unionHoliday, unionHolidayDto);
+			if(unionHolidayDto.getDeleted() != 1){
+				unionHolidayDto = unionHolidayDao.getUnionHolidayListById(unionHolidayDto.getUnionHolidayId());
+			}
+			return unionHolidayDto;
+		} catch (Exception e) {
+			throw e;
 		}
-		unionHoliday.setUpdateDatetime(new Date());
-		unionHoliday = unionHolidayDao.saveOrUpdateUnionHoliday(unionHoliday);
-		BeanUtils.copyProperties(unionHoliday, unionHolidayDto);
-		if(unionHolidayDto.getDeleted() != 1){
-			unionHolidayDto = unionHolidayDao.getUnionHolidayListById(unionHolidayDto.getUnionHolidayId());
-		}
-		return unionHolidayDto;
 	}
 
 }

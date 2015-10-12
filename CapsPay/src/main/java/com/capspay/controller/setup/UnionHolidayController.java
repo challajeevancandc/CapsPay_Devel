@@ -12,6 +12,7 @@ import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.capspay.controller.ErrorHandlingController;
 import com.capspay.dto.setup.UnionHolidayDto;
 import com.capspay.service.setup.UnionHolidayService;
 
@@ -22,7 +23,7 @@ import com.capspay.service.setup.UnionHolidayService;
  */
 
 @RestController
-public class UnionHolidayController {
+public class UnionHolidayController extends ErrorHandlingController {
 	
 	private static final Logger logger = LoggerFactory.getLogger(UnionHolidayController.class);
 	
@@ -37,15 +38,15 @@ public class UnionHolidayController {
 
 	@RequestMapping(value = "/unionHolidayController/getUnionHolidayList", method = RequestMethod.GET)
 	public @ResponseBody
-	List<UnionHolidayDto> getUnionHolidayList(final Long contractId, final Long unionLocalId) {
+	List<UnionHolidayDto> getUnionHolidayList(final Long contractId, final Long unionLocalId) throws Exception {
 		List<UnionHolidayDto> unionHolidayDtoList = new ArrayList<UnionHolidayDto>();
+		logger.info("UnionHolidayController -> getUnionHolidayList");
 		try {
-			logger.info("UnionHolidayController -> getUnionHolidayList");
 			unionHolidayDtoList = unionHolidayService.getUnionHolidayList(contractId, unionLocalId);
+			return unionHolidayDtoList;
 		} catch (Exception e) {
-			e.printStackTrace();
+			throw e;
 		}
-		return unionHolidayDtoList;
 	}
 	
 	/**
@@ -54,13 +55,14 @@ public class UnionHolidayController {
 	 */
 	@RequestMapping(value = "/unionHolidayController/saveOrUpdateUnionHoliday", method = RequestMethod.POST, headers = "Accept=application/json")
 	public @ResponseBody
-	UnionHolidayDto saveOrUpdateUnionHoliday(@RequestBody UnionHolidayDto unionHolidayDto) {
+	UnionHolidayDto saveOrUpdateUnionHoliday(@RequestBody UnionHolidayDto unionHolidayDto) throws Exception {
 		try {
 			logger.info("UnionHolidayController -> saveOrUpdateUnionHoliday");
 			unionHolidayDto = unionHolidayService.saveOrUpdateUnionHoliday(unionHolidayDto);
+			return unionHolidayDto;
 		} catch (Exception e) {
-			e.printStackTrace();
+			throw e;
 		}
-		return unionHolidayDto;
+		
 	}
 }
