@@ -12,6 +12,7 @@ import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.capspay.controller.ErrorHandlingController;
 import com.capspay.dto.combo.ContractUnionScheduleComboDto;
 import com.capspay.dto.setup.ContractUnionScheduleDto;
 import com.capspay.service.setup.ContractUnionScheduleService;
@@ -25,7 +26,7 @@ import com.capspay.service.setup.ContractUnionScheduleService;
  */
 
 @RestController
-public class ContractUnionScheduleController {
+public class ContractUnionScheduleController extends ErrorHandlingController {
 	
 	private static final Logger logger = LoggerFactory.getLogger(ContractUnionScheduleController.class);
 	
@@ -40,15 +41,16 @@ public class ContractUnionScheduleController {
 
 	@RequestMapping(value = "/contractUnionScheduleController/getContractUnionScheduleList", method = RequestMethod.GET)
 	public @ResponseBody
-	List<ContractUnionScheduleDto> getContractUnionScheduleList(final Long contractUnionId) {
+	List<ContractUnionScheduleDto> getContractUnionScheduleList(final Long contractUnionId) throws Exception {
 		logger.info("ContractUnionScheduleController -> getContractUnionScheduleList");
 		List<ContractUnionScheduleDto> contractUnionScheduleDtoList = new ArrayList<ContractUnionScheduleDto>();
 		try {
-				contractUnionScheduleDtoList = contractUnionScheduleService.getContractUnionScheduleList(contractUnionId);
+			contractUnionScheduleDtoList = contractUnionScheduleService.getContractUnionScheduleList(contractUnionId);
+			return contractUnionScheduleDtoList;
 		} catch (Exception e) {
-			e.printStackTrace();
+			throw e;
 		}
-		return contractUnionScheduleDtoList;
+		
 	}
 	
 	/**
@@ -57,7 +59,7 @@ public class ContractUnionScheduleController {
 	 */
 	@RequestMapping(value = "/contractUnionScheduleController/saveOrUpdateContractUnionSchedule", method = RequestMethod.POST, headers = "Accept=application/json")
 	public @ResponseBody
-	ContractUnionScheduleDto saveOrUpdateContractUnionSchedule(@RequestBody ContractUnionScheduleDto contractUnionScheduleDto) {
+	ContractUnionScheduleDto saveOrUpdateContractUnionSchedule(@RequestBody ContractUnionScheduleDto contractUnionScheduleDto) throws Exception {
 		try {
 			logger.info("ContractUnionScheduleController -> saveOrUpdateContractUnionSchedule");
 			contractUnionScheduleDto = contractUnionScheduleService.saveOrUpdateContractUnionSchedule(contractUnionScheduleDto);
@@ -75,20 +77,20 @@ public class ContractUnionScheduleController {
 				contractUnionScheduleDto.setMessage("");
 			}
 		} catch (Exception e) {
-			e.printStackTrace();
+			throw e;
 		}
 		return contractUnionScheduleDto;
 	}
 	
 	@RequestMapping(value = "/contractUnionScheduleController/getContractUnionScheduleComboListByUnionId", method = RequestMethod.GET)
 	public @ResponseBody
-	List<ContractUnionScheduleComboDto> getContractUnionScheduleComboListByUnionId(Long contractUnionId) {
+	List<ContractUnionScheduleComboDto> getContractUnionScheduleComboListByUnionId(Long contractUnionId) throws Exception {
 		logger.info("contractUnionScheduleController -> getContractUnionScheduleComboListByUnionId");
 		List<ContractUnionScheduleComboDto> contractUnionScheduleComboListByUnionId = new ArrayList<ContractUnionScheduleComboDto>();
 		try {
 			contractUnionScheduleComboListByUnionId = this.contractUnionScheduleService.getContractUnionScheduleComboListByUnionId(contractUnionId);
 		} catch (Exception e) {
-			e.printStackTrace();
+			throw e;
 		}
 		return contractUnionScheduleComboListByUnionId;
 	}
