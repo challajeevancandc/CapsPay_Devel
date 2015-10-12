@@ -21,8 +21,7 @@ import com.capspay.model.rules.OtLongDayRule;
  */
 @Repository
 public class OTLongDayRuleDaoImpl implements OTLongDayRuleDao {
-	private static final Logger logger = LoggerFactory
-			.getLogger(OTLongDayRuleDaoImpl.class);
+	private static final Logger logger = LoggerFactory.getLogger(OTLongDayRuleDaoImpl.class);
 
 	@PersistenceContext
 	private EntityManager entityManager;

@@ -59,7 +59,7 @@ Ext.define('CapsPay.view.adminview.rules.otruleassignment.OtRuleAssignment', {
 			text : 'OT Rule Assignment Id',
 			width : 150,
 			hidden : true,
-			dataIndex : 'otRuleAssigmentId'
+			dataIndex : 'otRuleAssignmentId'
 		}, {
 			text : 'OT Rule Id',
 			width : 100,
@@ -74,18 +74,18 @@ Ext.define('CapsPay.view.adminview.rules.otruleassignment.OtRuleAssignment', {
 			text : 'IdUnionContract',
 			width : 100,
 			hidden : true,
-			dataIndex : 'idunioncontract'
+			dataIndex : 'contractUnionId'
 		}, {
 			text : 'Id Schedule',
 			width : 100,
 			hidden : true,
 			align : 'center',
-			dataIndex : 'idschedule'
+			dataIndex : 'contractUnionScheduleId'
 		}, {
 			text : 'Id Schedule Occupation',
 			width : 100,
 			hidden : true,
-			dataIndex : 'idscheduleoccupation'
+			dataIndex : 'contractUnionScheduleOccupationId'
 		}, {
 			text : 'Update Count',
 			width : 100,
@@ -102,7 +102,7 @@ Ext.define('CapsPay.view.adminview.rules.otruleassignment.OtRuleAssignment', {
 		}, {
 			text : 'Occ Code',
 			width : 100,
-			dataIndex : 'occCode'
+			dataIndex : 'occupationCode'
 		}, {
 			text : 'Budget',
 			width : 80,
@@ -147,7 +147,7 @@ Ext.define('CapsPay.view.adminview.rules.otruleassignment.OtRuleAssignment', {
 		}, {
 			text : 'Work Status',
 			width : 100,
-			dataIndex : 'workStatusDesc'
+			dataIndex : 'workStatusDescription'
 		}, {
 			text : 'Day Type',
 			width : 100,
@@ -157,7 +157,7 @@ Ext.define('CapsPay.view.adminview.rules.otruleassignment.OtRuleAssignment', {
 			width : 100,
 			flex : 1,
 			align : 'center',
-			dataIndex : 'ruleName'
+			dataIndex : 'otRuleName'
 		} ],
 		bind : {
 			store : '{otRuleAssignmentList}'

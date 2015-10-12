@@ -37,7 +37,7 @@ Ext.define('CapsPay.view.adminview.rules.otruleassignment.OtRuleAssignmentForm',
 				bind : {
 				 store : '{scheduleComboList}'
 				},
-				name : 'scheduleId'
+				name : 'contractUnionScheduleId'
 			}, {
 				xtype : 'combo',
 				selectOnFocus : true,
@@ -50,7 +50,7 @@ Ext.define('CapsPay.view.adminview.rules.otruleassignment.OtRuleAssignmentForm',
 				bind : {
 				 store : '{occupationCodeComboList}'
 				},
-				name : 'scheduleOccupationId'
+				name : 'contractUnionScheduleOccupationId'
 			}, {
 				xtype : 'combo',
 				selectOnFocus : true,

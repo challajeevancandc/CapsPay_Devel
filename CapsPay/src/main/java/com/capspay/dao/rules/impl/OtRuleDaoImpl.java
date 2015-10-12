@@ -1,17 +1,23 @@
 package com.capspay.dao.rules.impl;
 
 import java.util.ArrayList;
+import java.util.Date;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 import javax.persistence.EntityManager;
 import javax.persistence.PersistenceContext;
 import javax.persistence.Query;
 
+import org.mybatis.spring.SqlSessionTemplate;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Repository;
 
 import com.capspay.dao.rules.OtRuleDao;
+import com.capspay.dto.rules.OtRuleHeaderDto;
 import com.capspay.model.rules.OtRule;
 
 /**
@@ -27,6 +33,9 @@ public class OtRuleDaoImpl implements OtRuleDao {
 
 	@PersistenceContext
 	private EntityManager entityManager;
+	
+	@Autowired
+	SqlSessionTemplate sessionTemplate; 
 
 	@Override
 	public List<OtRule> getOTRuleList() {
@@ -54,7 +63,17 @@ public class OtRuleDaoImpl implements OtRuleDao {
 		}
 		return resultList;
 	}
-	
+
+	@Override
+	public List<OtRuleHeaderDto> getOtHeaderDetailsList(Long otRuleId, Date effectiveDate) {
+		logger.info("OTRulesDaoImpl -> getOtHeaderDetailsList");
+		List<OtRuleHeaderDto> otRuleHeaderDtoList = new ArrayList<OtRuleHeaderDto>();
+		Map<String, Object> params = new HashMap<String, Object>();
+		params.put("otRuleId", otRuleId);
+		params.put("effectiveDate", effectiveDate);
+		otRuleHeaderDtoList = sessionTemplate.selectList("otRuleHeaderDetailSqlMap.getOtRuleHeaderDetails", params);
+		return otRuleHeaderDtoList;
+	}
 	
 	public void setEntityManager(EntityManager entityManager) {
 		this.entityManager = entityManager;

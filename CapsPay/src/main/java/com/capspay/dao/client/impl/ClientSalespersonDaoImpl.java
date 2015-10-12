@@ -16,7 +16,7 @@ import com.capspay.model.client.ClientSalesperson;
 import com.capspay.model.setup.Salesperson;
 
 @Repository
-public class ClientSalespersonDaoImpl implements ClientSalespersonDao{
+public class ClientSalespersonDaoImpl implements ClientSalespersonDao {
 	
 	private static final Logger logger = LoggerFactory.getLogger(ClientSalespersonDaoImpl.class);
 
@@ -47,7 +47,7 @@ public class ClientSalespersonDaoImpl implements ClientSalespersonDao{
 	 */
 	
 	@Override
-	public ClientSalesperson saveOrUpdateClientSalesperson(ClientSalesperson clientSalesperson){
+	public ClientSalesperson saveOrUpdateClientSalesperson(ClientSalesperson clientSalesperson) {
 		logger.info("ClientSalespersonDaoImpl -> saveOrUpdateClientSalesperson");
 		try {
 			clientSalesperson = entityManager.merge(clientSalesperson);
@@ -62,7 +62,7 @@ public class ClientSalespersonDaoImpl implements ClientSalespersonDao{
 	 */
 	
 	@Override
-	public Salesperson getSalespersonById(final Long salespersonId){
+	public Salesperson getSalespersonById(final Long salespersonId) {
 		logger.info("ClientSalespersonDaoImpl -> getSalespersonById");
 		Salesperson salesperson = new Salesperson();
 		try {

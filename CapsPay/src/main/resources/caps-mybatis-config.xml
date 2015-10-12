@@ -39,6 +39,8 @@
 		<mapper resource="mybatis/categoryTypeComboSqlMap.xml"/>
 		<mapper resource="mybatis/overheadTypeComboSqlMap.xml"/>
 		<mapper resource="mybatis/costGroupComboSqlMap.xml"/>
+		<mapper resource="mybatis/otRuleAssignmentSqlMap.xml"/>
+		<mapper resource="mybatis/otRuleHeaderDetailSqlMap.xml"/>
 		
 	</mappers>
 	

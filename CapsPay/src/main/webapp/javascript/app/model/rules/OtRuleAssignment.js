@@ -24,7 +24,7 @@ Ext.define('CapsPay.model.rules.OtRuleAssignment', {
 				type : 'int'
 			},
 			{
-				name : 'scheduleId',
+				name : 'contractUnionScheduleId',
 				type : 'int'
 			},
 			{
@@ -32,7 +32,7 @@ Ext.define('CapsPay.model.rules.OtRuleAssignment', {
 				type : 'string'
 			},
 			{
-				name : 'scheduleOccupationId',
+				name : 'contractUnionScheduleOccupationId',
 				type : 'int'
 			},
 			{
@@ -92,7 +92,7 @@ Ext.define('CapsPay.model.rules.OtRuleAssignment', {
 				type : 'string'
 			},
 			{
-				name : 'workStatusDesc',
+				name : 'workStatusDescription',
 				type : 'string'
 			},
 			
@@ -112,9 +112,7 @@ Ext.define('CapsPay.model.rules.OtRuleAssignment', {
 				name : 'updateDatetime',
 				type : 'date',
 				convert : function(v, record) {
-					return Ext.util.Format.date(new Date(
-							record.data.updateDatetime), Helper
-							.getDefaultDateTimeFormat());
+					return Ext.util.Format.date(new Date(record.data.updateDatetime), Helper.getDefaultDateTimeFormat());
 				}
 			}
 

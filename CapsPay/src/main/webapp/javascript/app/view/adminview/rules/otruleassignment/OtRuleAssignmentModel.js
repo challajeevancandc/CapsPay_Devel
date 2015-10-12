@@ -10,7 +10,7 @@ Ext.define('CapsPay.view.adminview.rules.otruleassignment.OtRuleAssignmentModel'
 					autoLoad : false,
 					proxy : {
 						type : 'ajax',
-						url : 'otRuleAssignmentController/getOtRuleAssignmentList',
+						url : 'otRuleAssignmentController/getOTRuleAssignmentList',
 						reader : {
 							type : 'json',
 							rootProperty : 'AssignedOTRules'

@@ -1,6 +1,7 @@
 package com.capspay.service.rules.impl;
 
 import java.util.ArrayList;
+import java.util.Date;
 import java.util.List;
 
 import javax.transaction.Transactional;
@@ -15,6 +16,7 @@ import com.capspay.dao.rules.OtRuleDao;
 import com.capspay.dto.combo.OtRuleComboDto;
 import com.capspay.dto.combo.RulesEffectiveDateComboDto;
 import com.capspay.dto.rules.OtRuleDto;
+import com.capspay.dto.rules.OtRuleHeaderDto;
 import com.capspay.model.rules.OtRule;
 import com.capspay.service.rules.OtRuleService;
 
@@ -91,6 +93,15 @@ public class OtRuleServiceImpl implements OtRuleService {
 		return otRuleEffectiveDates;
 	}
 
+	@Override
+	public List<OtRuleHeaderDto> getOtHeaderDetailsList(Long otRuleId, Date effectiveDate) {
+		logger.info("OtRuleServiceImpl -> getOtHeaderDetailsList");
+		if (effectiveDate == null || effectiveDate.toString().length() < 10) {
+			effectiveDate = new Date();
+		}
+		return this.otRuleDao.getOtHeaderDetailsList(otRuleId, effectiveDate);
+	}
+	
 	public void setOtRuleDao(OtRuleDao otRuleDao) {
 		this.otRuleDao = otRuleDao;
 	}
