@@ -14,6 +14,7 @@ import com.capspay.dao.system.HolidayDefinitionDao;
 import com.capspay.dto.combo.HolidayDefinitionComboDto;
 import com.capspay.dto.system.HolidayDefinitionDto;
 import com.capspay.model.system.HolidayDefinition;
+import com.capspay.service.common.ConcurrencyControllServiceUtility;
 import com.capspay.service.system.HolidayDefinitionService;
 
 /**
@@ -24,7 +25,7 @@ import com.capspay.service.system.HolidayDefinitionService;
  */
 @Service(value = "holidayDefinitionService")
 @Transactional
-public class HolidayDefinitionServiceImpl implements HolidayDefinitionService {
+public class HolidayDefinitionServiceImpl extends ConcurrencyControllServiceUtility  implements HolidayDefinitionService {
 	
 	private static final Logger logger = LoggerFactory.getLogger(HolidayDefinitionServiceImpl.class);
 
@@ -36,7 +37,7 @@ public class HolidayDefinitionServiceImpl implements HolidayDefinitionService {
 	 * holiday definition dtos.
 	 */
 	@Override
-	public List<HolidayDefinitionDto> getAllHolidayDetails() {
+	public List<HolidayDefinitionDto> getAllHolidayDetails() throws Exception {
 		List<HolidayDefinition> holidayDefinitionList = holidayDefinitionDao.getAllHolidayDetails();
 		logger.info("HolidayDefinitionServiceImpl -> getAllHolidayDetails");
 		List<HolidayDefinitionDto> result = new ArrayList<HolidayDefinitionDto>();
@@ -52,16 +53,24 @@ public class HolidayDefinitionServiceImpl implements HolidayDefinitionService {
 	 * adding Holiday Definition values to database.
 	 */
 	@Override
-	public HolidayDefinitionDto saveOrUpdateHolidayDefinition(HolidayDefinitionDto holidayDefinitionDto) {
+	public HolidayDefinitionDto saveOrUpdateHolidayDefinition(HolidayDefinitionDto holidayDefinitionDto) throws  Exception {
+		logger.info("HolidayDefinitionServiceImpl -> saveOrUpdateHolidayDefinition");
+		try{
 		HolidayDefinition holidayDefinition = new HolidayDefinition();
+		if (holidayDefinitionDto.getHolidayDefinitionId() != null || holidayDefinitionDto.getHolidayDefinitionId() > 0) {
+			holidayDefinition = (HolidayDefinition) getEntityById(HolidayDefinition.class, holidayDefinitionDto.getHolidayDefinitionId());	
+			checkConcurrencyControl(holidayDefinition.getUpdateCount(), holidayDefinitionDto.getUpdateCount());
+		}
 		BeanUtils.copyProperties(holidayDefinitionDto, holidayDefinition);
 		if (holidayDefinition.getHolidayDefinitionId() <= 0) {
 			holidayDefinition.setHolidayDefinitionId(null);
 		}
 		holidayDefinition = this.holidayDefinitionDao.saveOrUpdateHolidayDefinition(holidayDefinition);
-		logger.info("LocationServiceImpl -> saveOrUpdateLocation");
 		BeanUtils.copyProperties(holidayDefinition, holidayDefinitionDto);
 		return holidayDefinitionDto;
+		} catch (Exception e) {
+			throw e;
+		}
 	}
 
 	/**
@@ -71,7 +80,7 @@ public class HolidayDefinitionServiceImpl implements HolidayDefinitionService {
 	 */
 
 	@Override
-	public List<HolidayDefinitionComboDto> getHolidayDefinitionComboList(String filterParam) {
+	public List<HolidayDefinitionComboDto> getHolidayDefinitionComboList(String filterParam) throws Exception {
 		List<HolidayDefinition> holidayDefinitionList = holidayDefinitionDao.getHolidayDefinitionComboList(filterParam);
 		logger.info("HolidayDefinitionServiceImpl -> getHolidayDefinitionComboList");
 		List<HolidayDefinitionComboDto> holidayDefinitionComboDtoList = new ArrayList<HolidayDefinitionComboDto>();

@@ -12,6 +12,7 @@ import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.capspay.controller.ErrorHandlingController;
 import com.capspay.dto.combo.HolidayDefinitionComboDto;
 import com.capspay.dto.system.HolidayDefinitionDto;
 import com.capspay.service.system.HolidayDefinitionService;
@@ -24,7 +25,7 @@ import com.capspay.service.system.HolidayDefinitionService;
  */
 
 @RestController
-public class HolidayDefinitionController {
+public class HolidayDefinitionController extends ErrorHandlingController {
 	
 	private static final Logger logger = LoggerFactory.getLogger(HolidayDefinitionController.class);
 
@@ -33,14 +34,10 @@ public class HolidayDefinitionController {
 
 	@RequestMapping(value = "/holidayDefinitionController/getAllHolidayList", method = RequestMethod.GET)
 	@ResponseBody
-	public List<HolidayDefinitionDto> getAllHolidayList() {
+	public List<HolidayDefinitionDto> getAllHolidayList() throws Exception {
 		logger.info("HolidayDefinitionController -> getAllHolidayList");
 		List<HolidayDefinitionDto> holidayDefinitionDtos = new ArrayList<HolidayDefinitionDto>();
-		try {
-			holidayDefinitionDtos = holidayDefinitionService.getAllHolidayDetails();
-		} catch (Exception e) {
-			e.printStackTrace();
-		}
+		holidayDefinitionDtos = holidayDefinitionService.getAllHolidayDetails();
 		return holidayDefinitionDtos;
 	}
 
@@ -48,14 +45,14 @@ public class HolidayDefinitionController {
 	// table data
 	@RequestMapping(value = "/holidayDefinitionController/saveOrUpdateHolidayDefinition", method = RequestMethod.POST)
 	public @ResponseBody
-	HolidayDefinitionDto saveOrUpdateHolidayDefinition(@RequestBody HolidayDefinitionDto holidayDefinitionDto) {
+	HolidayDefinitionDto saveOrUpdateHolidayDefinition(@RequestBody HolidayDefinitionDto holidayDefinitionDto) throws Exception {
 		logger.info("HolidayDefinitionController -> saveOrUpdateHolidayDefinition");
 		try {
 			holidayDefinitionDto = this.holidayDefinitionService.saveOrUpdateHolidayDefinition(holidayDefinitionDto);
+			return holidayDefinitionDto;
 		} catch (Exception e) {
-			e.printStackTrace();
+			throw e;
 		}
-		return holidayDefinitionDto;
 	}
 	
 	/**
@@ -67,14 +64,10 @@ public class HolidayDefinitionController {
 
 	@RequestMapping(value = "/holidayDefinitionController/getHolidayDefinitionComboList", method = RequestMethod.GET)
 	public @ResponseBody
-	List<HolidayDefinitionComboDto> getHolidayDefinitionComboList(String filterParam) {
+	List<HolidayDefinitionComboDto> getHolidayDefinitionComboList(String filterParam) throws Exception {
 		logger.info("HolidayDefinitionController -> getHolidayDefinitionComboList");
 		List<HolidayDefinitionComboDto> holidayDefinitionComboDtos = new ArrayList<HolidayDefinitionComboDto>();
-		try {
-			holidayDefinitionComboDtos = this.holidayDefinitionService.getHolidayDefinitionComboList(filterParam);
-		} catch (Exception e) {
-			e.printStackTrace();
-		}
+		holidayDefinitionComboDtos = this.holidayDefinitionService.getHolidayDefinitionComboList(filterParam);
 		return holidayDefinitionComboDtos;
 	}
 
