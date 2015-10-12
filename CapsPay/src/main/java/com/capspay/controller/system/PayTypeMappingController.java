@@ -12,6 +12,7 @@ import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.capspay.controller.ErrorHandlingController;
 import com.capspay.dto.system.PayTypeMappingDto;
 import com.capspay.service.system.PayTypeMappingService;
 
@@ -24,7 +25,7 @@ import com.capspay.service.system.PayTypeMappingService;
  */
 
 @RestController
-public class PayTypeMappingController {
+public class PayTypeMappingController extends ErrorHandlingController {
 	private static final Logger logger = LoggerFactory.getLogger(PayTypeMappingController.class);
 	
 
@@ -39,13 +40,13 @@ public class PayTypeMappingController {
 
 	@RequestMapping(value = "/payTypeMappingController/getPayTypeMappingList", method = RequestMethod.GET)
 	public @ResponseBody
-	List<PayTypeMappingDto> getPayTypeMappingList() {
+	List<PayTypeMappingDto> getPayTypeMappingList() throws Exception {
 		logger.info("PayTypeMappingController -> getPayTypeMappingList");
 		List<PayTypeMappingDto> payTypeMappingDto = new ArrayList<PayTypeMappingDto>();
 		try {
 			payTypeMappingDto = payTypeMappingService.getPayTypeMappingList();
 		} catch (Exception e) {
-			e.printStackTrace();
+			throw e;
 		}
 		return payTypeMappingDto;
 	}
@@ -56,13 +57,13 @@ public class PayTypeMappingController {
 	 */
 	@RequestMapping(value = "/payTypeMappingController/saveOrUpdatePayTypeMapping", method = RequestMethod.POST, headers = "Accept=application/json")
 	public @ResponseBody
-	PayTypeMappingDto saveOrUpdatePayTypeMapping(@RequestBody PayTypeMappingDto payTypeMappingDto) {
+	PayTypeMappingDto saveOrUpdatePayTypeMapping(@RequestBody PayTypeMappingDto payTypeMappingDto) throws Exception {
 		try {
 			logger.info("PayTypeMappingController -> saveOrUpdatePayTypeMapping");
 			payTypeMappingDto = this.payTypeMappingService.saveOrUpdatePayTypeMapping(payTypeMappingDto);
 			
 		} catch (Exception e) {
-			e.printStackTrace();
+			throw e;
 		}
 		return payTypeMappingDto;
 	}

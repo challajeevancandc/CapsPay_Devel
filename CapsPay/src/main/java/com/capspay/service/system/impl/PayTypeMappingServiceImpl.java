@@ -2,20 +2,24 @@ package com.capspay.service.system.impl;
 
 import java.util.Date;
 import java.util.List;
+
 import javax.transaction.Transactional;
+
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+
 import com.capspay.dao.system.PayTypeMappingDao;
 import com.capspay.dto.system.PayTypeMappingDto;
 import com.capspay.model.system.PayTypeMapping;
+import com.capspay.service.common.ConcurrencyControllServiceUtility;
 import com.capspay.service.system.PayTypeMappingService;
 
 @Service(value = "payTypeMappingService")
 @Transactional
-public class PayTypeMappingServiceImpl implements PayTypeMappingService {
+public class PayTypeMappingServiceImpl extends ConcurrencyControllServiceUtility  implements PayTypeMappingService {
 	private static final Logger logger = LoggerFactory.getLogger(PayTypeMappingServiceImpl.class);
 
 	@Autowired
@@ -27,10 +31,14 @@ public class PayTypeMappingServiceImpl implements PayTypeMappingService {
 	 */
 
 	@Override
-	public List<PayTypeMappingDto> getPayTypeMappingList() {
+	public List<PayTypeMappingDto> getPayTypeMappingList() throws Exception {
 		logger.info("PayTypeMappingServiceImpl -> getPayTypeMappingList");
+		try{
 		List<PayTypeMappingDto> payTypeMappingList = payTypeMappingDao.getPayTypeMappingList();
 		return payTypeMappingList;
+		} catch (Exception e) {
+			throw e;
+		}
 
 	}
 
@@ -38,9 +46,16 @@ public class PayTypeMappingServiceImpl implements PayTypeMappingService {
 	 * adding PayType Mapping values to database.
 	 */
 	@Override
-	public PayTypeMappingDto saveOrUpdatePayTypeMapping(PayTypeMappingDto payTypeMappingDto) {
-
+	public PayTypeMappingDto saveOrUpdatePayTypeMapping(PayTypeMappingDto payTypeMappingDto) throws Exception {
+		logger.info("PayTypeMappingServiceImpl -> saveOrUpdatePayTypeMapping");
+        try{
 		PayTypeMapping payTypeMapping = new PayTypeMapping();
+		
+		if (payTypeMappingDto.getGrossMappingId() != null && payTypeMappingDto.getGrossMappingId() > 0) {
+			payTypeMapping = getEntityById(PayTypeMapping.class,payTypeMappingDto.getGrossMappingId());
+			checkConcurrencyControl(payTypeMapping.getUpdateCount(),payTypeMappingDto.getUpdateCount());
+		}
+		
 		BeanUtils.copyProperties(payTypeMappingDto, payTypeMapping);
 		if (payTypeMapping.getGrossMappingId() == null|| payTypeMapping.getGrossMappingId() < 1) {
 			payTypeMapping.setGrossMappingId(null);
@@ -77,9 +92,11 @@ public class PayTypeMappingServiceImpl implements PayTypeMappingService {
 			payTypeMapping.setNotNullCount(0);
 		}
 		payTypeMapping = this.payTypeMappingDao.saveOrUpdatePayTypeMapping(payTypeMapping);
-		logger.info("PayTypeMappingServiceImpl -> saveOrUpdatePayTypeMapping");
 		BeanUtils.copyProperties(payTypeMapping, payTypeMappingDto);
 		return payTypeMappingDto;
+	} catch (Exception e) {
+		throw e;
+	}
 
 	}
 
