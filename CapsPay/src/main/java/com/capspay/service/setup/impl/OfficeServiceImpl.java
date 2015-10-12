@@ -15,6 +15,7 @@ import com.capspay.dao.setup.OfficeDao;
 import com.capspay.dto.combo.OfficeComboDto;
 import com.capspay.dto.setup.OfficeDto;
 import com.capspay.model.setup.Office;
+import com.capspay.service.common.ConcurrencyControllServiceUtility;
 import com.capspay.service.setup.OfficeService;
 
 /**
@@ -26,14 +27,14 @@ import com.capspay.service.setup.OfficeService;
  */
 @Service(value = "officeService")
 @Transactional
-public class OfficeServiceImpl implements OfficeService {
+public class OfficeServiceImpl extends ConcurrencyControllServiceUtility implements OfficeService {
 	private static final Logger logger = LoggerFactory.getLogger(OfficeServiceImpl.class);
 
 	@Autowired
 	OfficeDao officeDao;
 
 	@Override
-	public List<OfficeDto> getOfficesList() {
+	public List<OfficeDto> getOfficesList() throws Exception {
 		List<Office> officeList = officeDao.getOfficeList();
 		logger.info("OfficeServiceImpl -> getOfficesList");
 		List<OfficeDto> result = new ArrayList<OfficeDto>();
@@ -46,12 +47,17 @@ public class OfficeServiceImpl implements OfficeService {
 	}
 
 	@Override
-	public OfficeDto saveOrUpdateOffice(OfficeDto officeDto) {
-		//officeDto.setUpdateUser(8264L);
+	public OfficeDto saveOrUpdateOffice(OfficeDto officeDto) throws Exception {
 		Office office = new Office();
+		if(office.getOfficeId() == null || office.getOfficeId() <= 0 ) {
+			office = getEntityById(Office.class, officeDto.getOfficeId());
+			checkConcurrencyControl(office.getUpdateCount(), officeDto.getUpdateCount());
+		}
 		BeanUtils.copyProperties(officeDto, office);
-		if(office.getOfficeId() <= 0){
+		
+		if(office.getOfficeId() <= 0) {
 			office.setOfficeId(null);
+			office.setUpdateCount(0);
 		}
 		office = this.officeDao.saveOrUpdateOffice(office);
 		logger.info("OfficeServiceImpl -> saveOrUpdateOffice");
@@ -60,7 +66,7 @@ public class OfficeServiceImpl implements OfficeService {
 	}
 	
 	@Override
-	public List<OfficeComboDto> getOfficeComboList(Integer isVirtualOffice) {
+	public List<OfficeComboDto> getOfficeComboList(Integer isVirtualOffice) throws Exception {
 		List<Office> officeList = officeDao.getOfficeComboList(isVirtualOffice);
 		logger.info("OfficeServiceImpl -> getOfficeComboList");
 		List<OfficeComboDto> officeComboDtoList = new ArrayList<OfficeComboDto>();

@@ -7,9 +7,9 @@ import com.capspay.dto.setup.OfficeDto;
 
 public interface OfficeService {
 
-	List<OfficeDto> getOfficesList();
+	List<OfficeDto> getOfficesList() throws Exception;
 
-	OfficeDto saveOrUpdateOffice(OfficeDto officeDto);
+	OfficeDto saveOrUpdateOffice(OfficeDto officeDto)  throws Exception;
 	
-	List<OfficeComboDto> getOfficeComboList(Integer isVirtualOffice);
+	List<OfficeComboDto> getOfficeComboList(Integer isVirtualOffice) throws Exception;
 }
