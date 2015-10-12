@@ -14,6 +14,7 @@ import org.springframework.stereotype.Service;
 import com.capspay.dao.setup.ProductLineDao;
 import com.capspay.dto.setup.ProductLineDto;
 import com.capspay.model.setup.ProductLine;
+import com.capspay.service.common.ConcurrencyControllServiceUtility;
 import com.capspay.service.setup.ProductLineService;
 
 /**
@@ -25,7 +26,7 @@ import com.capspay.service.setup.ProductLineService;
  */
 @Service(value = "productLineService")
 @Transactional
-public class ProductLineServiceImpl implements ProductLineService {
+public class ProductLineServiceImpl extends ConcurrencyControllServiceUtility implements ProductLineService {
 	private static final Logger logger = LoggerFactory.getLogger(ProductLineServiceImpl.class);
 
 	@Autowired
@@ -35,17 +36,21 @@ public class ProductLineServiceImpl implements ProductLineService {
 	 * get all ProductLine values from database and assign it to list of
 	 * ProductLine dtos.
 	 */
-	@Override
-	public List<ProductLineDto> getProductLineList() {
-		List<ProductLine> productLineList = productLineDao.getProductLineList();
+	@Override 
+	public List<ProductLineDto> getProductLineList() throws Exception {
 		logger.info("ProductLineServiceImpl -> getProductLineList");
-		List<ProductLineDto> result = new ArrayList<ProductLineDto>();
-		for (ProductLine productLine : productLineList) {
-			ProductLineDto productLineDto = new ProductLineDto();
-			BeanUtils.copyProperties(productLine, productLineDto);
-			result.add(productLineDto);
+		try {
+			List<ProductLine> productLineList = productLineDao.getProductLineList();
+			List<ProductLineDto> result = new ArrayList<ProductLineDto>();
+			for (ProductLine productLine : productLineList) {
+				ProductLineDto productLineDto = new ProductLineDto();
+				BeanUtils.copyProperties(productLine, productLineDto);
+				result.add(productLineDto);
+			}
+			return result;
+		} catch (Exception e) {
+			throw e;
 		}
-		return result;
 	}
 
 	/**
@@ -53,16 +58,25 @@ public class ProductLineServiceImpl implements ProductLineService {
 	 */
 
 	@Override
-	public ProductLineDto saveOrUpdateProductLine(ProductLineDto productLineDto) {
-		ProductLine productLine = new ProductLine();
-		BeanUtils.copyProperties(productLineDto, productLine);
-		if (productLine.getProductLineId() <= 0) {
-			productLine.setProductLineId(null);
-		}
-		productLine = this.productLineDao.saveOrUpdateProductLine(productLine);
+	public ProductLineDto saveOrUpdateProductLine(ProductLineDto productLineDto) throws Exception {
 		logger.info("ProductLineServiceImpl -> saveOrUpdateProductLine");
-		BeanUtils.copyProperties(productLine, productLineDto);
-		return productLineDto;
+		try {
+			ProductLine productLine = new ProductLine();
+			if (productLineDto.getProductLineId() != null && productLineDto.getProductLineId() > 0) {
+				productLine = getEntityById(ProductLine.class,productLineDto.getProductLineId());
+				checkConcurrencyControl(productLine.getUpdateCount(),productLineDto.getUpdateCount());
+			}
+			
+			BeanUtils.copyProperties(productLineDto, productLine);
+			if (productLine.getProductLineId() <= 0) {
+				productLine.setProductLineId(null);
+			}
+			productLine = this.productLineDao.saveOrUpdateProductLine(productLine);
+			BeanUtils.copyProperties(productLine, productLineDto);
+			return productLineDto;
+		} catch (Exception e) {
+			throw e;
+		}
 	}
 
 	public void setProductLineDao(ProductLineDao productLineDao) {
