@@ -3,16 +3,12 @@ package com.capspay.model.rules;
 import java.io.Serializable;
 import java.math.BigDecimal;
 import java.util.Date;
-import java.util.List;
 
 import javax.persistence.Column;
 import javax.persistence.Entity;
-import javax.persistence.FetchType;
 import javax.persistence.GeneratedValue;
 import javax.persistence.GenerationType;
 import javax.persistence.Id;
-import javax.persistence.JoinColumn;
-import javax.persistence.OneToMany;
 import javax.persistence.Table;
 
 @Entity
@@ -35,10 +31,10 @@ public class OtRuleHeader implements Serializable {
 	private Date effectiveDate;
 	
 	@Column(name = "wk_tot_1x", precision = 9, scale = 2)
-	private BigDecimal workTotal1x;
+	private BigDecimal weekTotal1x;
 	
 	@Column(name = "wk_tot_calc_method")
-	private String workTotalCalcMethod;
+	private String weekTotalCalcMethod;
 	
 	@Column(name = "rule_calc_method")
 	private String ruleCalcMethod;
@@ -53,13 +49,13 @@ public class OtRuleHeader implements Serializable {
 	private Integer previousWorkConsecutiveDays;
 	
 	@Column(name = "wk_tot_include_travel")
-	private Integer workTotalIncludeTravel;
+	private Integer weekTotalIncludeTravel;
 	
 	@Column(name = "sunday_is_day_7")
 	private Integer isSundayDay7;
 	
 	@Column(name = "wk_tot_days_to_count")
-	private Integer workTotalDaysToCount;
+	private Integer weekTotalDaysToCount;
 
 	@Column(name = "daily_unpaid_travel", precision = 9, scale = 2)
 	private BigDecimal dailyUnPaidTravel;
@@ -85,9 +81,9 @@ public class OtRuleHeader implements Serializable {
 	@Column(name = "update_user")
 	private Long updateUser;
 
-	@OneToMany(orphanRemoval = true, fetch = FetchType.LAZY)
+	/*@OneToMany(orphanRemoval = true, fetch = FetchType.LAZY)
 	@JoinColumn(name="otRuleHeaderId")
-	List<OtRuleDetail> otRuleDetailList;
+	List<OtRuleDetail> otRuleDetailList;*/
 	
 	public Long getOtRuleHeaderId() {
 		return otRuleHeaderId;
@@ -122,19 +118,19 @@ public class OtRuleHeader implements Serializable {
 	}
 
 	public BigDecimal getWorkTotal1x() {
-		return workTotal1x;
+		return weekTotal1x;
 	}
 
-	public void setWorkTotal1x(BigDecimal workTotal1x) {
-		this.workTotal1x = workTotal1x;
+	public void setWorkTotal1x(BigDecimal weekTotal1x) {
+		this.weekTotal1x = weekTotal1x;
 	}
 
 	public String getWorkTotalCalcMethod() {
-		return workTotalCalcMethod;
+		return weekTotalCalcMethod;
 	}
 
-	public void setWorkTotalCalcMethod(String workTotalCalcMethod) {
-		this.workTotalCalcMethod = workTotalCalcMethod;
+	public void setWorkTotalCalcMethod(String weekTotalCalcMethod) {
+		this.weekTotalCalcMethod = weekTotalCalcMethod;
 	}
 
 	public String getRuleCalcMethod() {
@@ -170,11 +166,11 @@ public class OtRuleHeader implements Serializable {
 	}
 
 	public Integer getWorkTotalIncludeTravel() {
-		return workTotalIncludeTravel;
+		return weekTotalIncludeTravel;
 	}
 
-	public void setWorkTotalIncludeTravel(Integer workTotalIncludeTravel) {
-		this.workTotalIncludeTravel = workTotalIncludeTravel;
+	public void setWorkTotalIncludeTravel(Integer weekTotalIncludeTravel) {
+		this.weekTotalIncludeTravel = weekTotalIncludeTravel;
 	}
 
 	public Integer getIsSundayDay7() {
@@ -186,11 +182,11 @@ public class OtRuleHeader implements Serializable {
 	}
 
 	public Integer getWorkTotalDaysToCount() {
-		return workTotalDaysToCount;
+		return weekTotalDaysToCount;
 	}
 
-	public void setWorkTotalDaysToCount(Integer workTotalDaysToCount) {
-		this.workTotalDaysToCount = workTotalDaysToCount;
+	public void setWorkTotalDaysToCount(Integer weekTotalDaysToCount) {
+		this.weekTotalDaysToCount = weekTotalDaysToCount;
 	}
 
 	public BigDecimal getDailyUnPaidTravel() {
