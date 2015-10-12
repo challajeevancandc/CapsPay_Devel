@@ -13,6 +13,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.capspay.controller.ErrorHandlingController;
 import com.capspay.dto.combo.WorkStatusComboDto;
 import com.capspay.dto.system.WorkStatusDto;
 import com.capspay.service.system.WorkStatusService;
@@ -25,7 +26,7 @@ import com.capspay.service.system.WorkStatusService;
  */
 
 @RestController
-public class WorkStatusController {
+public class WorkStatusController extends ErrorHandlingController {
 	private static final Logger logger = LoggerFactory.getLogger(WorkStatusController.class);
 
 	@Autowired
@@ -39,13 +40,13 @@ public class WorkStatusController {
 
 	@RequestMapping(value = "/workStatusController/getWorkStatusList", method = RequestMethod.GET)
 	public @ResponseBody
-	List<WorkStatusDto> getWorkStatusList(@RequestParam String contractType, @RequestParam Long unionLocalId) {
+	List<WorkStatusDto> getWorkStatusList(@RequestParam String contractType, @RequestParam Long unionLocalId) throws Exception {
 		logger.info("WorkStatusController -> getWorkStatusList");
 		List<WorkStatusDto> workStatusDtoList = new ArrayList<WorkStatusDto>();
 		try {
 			workStatusDtoList = this.workStatusService.getWorkStatusList(contractType, unionLocalId);
 		} catch (Exception e) {
-			e.printStackTrace();
+			throw e;
 		}
 		return workStatusDtoList;
 	}
@@ -56,15 +57,15 @@ public class WorkStatusController {
 	 */
 	@RequestMapping(value = "/workStatusController/saveOrUpdateWorkStatus", method = RequestMethod.POST, headers = "Accept=application/json")
 	public @ResponseBody
-	WorkStatusDto saveOrUpdateWorkStatus(@RequestBody WorkStatusDto workStatusDto) {
+	WorkStatusDto saveOrUpdateWorkStatus(@RequestBody WorkStatusDto workStatusDto) throws Exception {
 		try {
 			logger.info("WorkStatusController -> saveOrUpdateWorkStatus");
 			workStatusDto = this.workStatusService.saveOrUpateWorkStatus(workStatusDto);
 			return workStatusDto;
 		} catch (Exception e) {
-			e.printStackTrace();
+			throw e;
 		}
-		return workStatusDto;
+		
 	}
 	
 	/**
@@ -76,39 +77,39 @@ public class WorkStatusController {
 
 	@RequestMapping(value = "/workStatusController/getWorkStatusComboListByDistinctStatus", method = RequestMethod.GET)
 	public @ResponseBody
-	List<WorkStatusComboDto> getWorkStatusComboListByDistinctStatus(String filterParam) {
+	List<WorkStatusComboDto> getWorkStatusComboListByDistinctStatus(String filterParam) throws Exception {
 		logger.info("WorkStatusController -> getWorkStatusComboListByDistinctStatus");
 		List<WorkStatusComboDto> workStatusComboDtoDistinctList = new ArrayList<WorkStatusComboDto>();
 		try {
 			workStatusComboDtoDistinctList = workStatusService.getWorkStatusComboListByDistinctStatus(filterParam);
 		} catch (Exception e) {
-			e.printStackTrace();
+			throw e;
 		}
 		return workStatusComboDtoDistinctList;
 	}
 	
 	@RequestMapping(value = "/workStatusController/getWorkStatusComboListForDayType", method = RequestMethod.GET)
 	public @ResponseBody
-	List<WorkStatusComboDto> getWorkStatusComboListForDayType() {
+	List<WorkStatusComboDto> getWorkStatusComboListForDayType() throws Exception {
 		logger.info("WorkStatusController -> getWorkStatusComboListForDayType");
 		List<WorkStatusComboDto> workStatusComboDtoList = new ArrayList<WorkStatusComboDto>();
 		try {
 			workStatusComboDtoList = workStatusService.getWorkStatusComboListForDayType();
 		} catch (Exception e) {
-			e.printStackTrace();
+			throw e;
 		}
 		return workStatusComboDtoList;
 	}
 	
 	@RequestMapping(value = "/workStatusController/getWorkStatusComboListAddPayCode", method = RequestMethod.GET)
 	public @ResponseBody
-	List<WorkStatusComboDto> getWorkStatusComboListAddPayCode() {
+	List<WorkStatusComboDto> getWorkStatusComboListAddPayCode() throws Exception {
 		logger.info("WorkStatusController -> getWorkStatusComboListAddPayCode");
 		List<WorkStatusComboDto> workStatusComboDtoList = new ArrayList<WorkStatusComboDto>();
 		try {
 			workStatusComboDtoList = workStatusService.getWorkStatusComboListAddPayCode();
 		} catch (Exception e) {
-			e.printStackTrace();
+			throw e;
 		}
 		return workStatusComboDtoList;
 	}

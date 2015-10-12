@@ -15,6 +15,7 @@ import com.capspay.dao.system.WorkStatusDao;
 import com.capspay.dto.combo.WorkStatusComboDto;
 import com.capspay.dto.system.WorkStatusDto;
 import com.capspay.model.system.WorkStatus;
+import com.capspay.service.common.ConcurrencyControllServiceUtility;
 import com.capspay.service.system.WorkStatusService;
 
 /**
@@ -25,7 +26,7 @@ import com.capspay.service.system.WorkStatusService;
  */
 @Service(value = "workStatusService")
 @Transactional
-public class WorkStatusServiceImpl implements WorkStatusService {
+public class WorkStatusServiceImpl extends ConcurrencyControllServiceUtility implements WorkStatusService {
 	private static final Logger logger = LoggerFactory.getLogger(WorkStatusServiceImpl.class);
 
 	@Autowired
@@ -37,9 +38,10 @@ public class WorkStatusServiceImpl implements WorkStatusService {
 	 */
 
 	@Override
-	public List<WorkStatusDto> getWorkStatusList(String contractType, Long unionLocalId) {
-		List<WorkStatus> workStatusList = workStatusDao.getWorkStatusList(contractType, unionLocalId);
+	public List<WorkStatusDto> getWorkStatusList(String contractType, Long unionLocalId) throws Exception {
 		logger.info("WorkStatusServiceImpl -> getWorkStatusList");
+		try{
+		List<WorkStatus> workStatusList = workStatusDao.getWorkStatusList(contractType, unionLocalId);
 		List<WorkStatusDto> workStatusDtoList = new ArrayList<WorkStatusDto>();
 		for (WorkStatus workStatus : workStatusList) {
 			WorkStatusDto workStatusDto = new WorkStatusDto();
@@ -47,6 +49,9 @@ public class WorkStatusServiceImpl implements WorkStatusService {
 			workStatusDtoList.add(workStatusDto);
 		}
 		return workStatusDtoList;
+		}catch(Exception e){
+			throw e;
+		}
 	}
 	
 	/**
@@ -54,10 +59,14 @@ public class WorkStatusServiceImpl implements WorkStatusService {
 	 */
 
 	@Override
-	public WorkStatusDto saveOrUpateWorkStatus(WorkStatusDto workStatusDto) {
+	public WorkStatusDto saveOrUpateWorkStatus(WorkStatusDto workStatusDto) throws Exception {
 		logger.info("WorkStatusServiceImpl -> saveOrUpateWorkStatus");		
-
+        try{
 		WorkStatus workStatus = new WorkStatus();
+		if (workStatusDto.getWorkStatusId() != null && workStatusDto.getWorkStatusId() > 0) {
+			workStatus = getEntityById(WorkStatus.class,workStatusDto.getWorkStatusId());
+			checkConcurrencyControl(workStatus.getUpdateCount(),workStatusDto.getUpdateCount());
+		}
 		BeanUtils.copyProperties(workStatusDto, workStatus);
 		
 		if (workStatus.getWorkStatusId() == null || workStatus.getWorkStatusId() <= 0) {
@@ -73,6 +82,9 @@ public class WorkStatusServiceImpl implements WorkStatusService {
 		workStatus = this.workStatusDao.saveOrUpateWorkStatus(workStatus);
 		BeanUtils.copyProperties(workStatus, workStatusDto);
 		return workStatusDto;
+        }catch(Exception e){
+        	throw e;
+        }
 	}
 	
 	/**
@@ -82,13 +94,13 @@ public class WorkStatusServiceImpl implements WorkStatusService {
 	 */
 
 	@Override
-	public List<WorkStatusComboDto> getWorkStatusComboListByDistinctStatus(String filterParam) {
+	public List<WorkStatusComboDto> getWorkStatusComboListByDistinctStatus(String filterParam) throws Exception {
 		logger.info("WorkStatusServiceImpl -> getWorkStatusComboListByDistinctStatus");
 		List<WorkStatusComboDto> workStatusComboDtoDistinctList = new ArrayList<WorkStatusComboDto>();
 		try {
 			workStatusComboDtoDistinctList = workStatusDao.getWorkStatusComboListByDistinctStatus(filterParam);
 		} catch (Exception e) {
-			e.printStackTrace();
+			throw e;
 		}
 		return workStatusComboDtoDistinctList;
 	}
@@ -100,19 +112,19 @@ public class WorkStatusServiceImpl implements WorkStatusService {
 	 */
 
 	@Override
-	public List<WorkStatusComboDto> getWorkStatusComboListForDayType() {
+	public List<WorkStatusComboDto> getWorkStatusComboListForDayType() throws Exception {
 		logger.info("WorkStatusServiceImpl -> getWorkStatusComboListForDayType");
 		List<WorkStatusComboDto> workStatusComboDtoList = new ArrayList<WorkStatusComboDto>();
 		try {
 			workStatusComboDtoList = workStatusDao.getWorkStatusComboListForDayType();
 		} catch (Exception e) {
-			e.printStackTrace();
+			throw e;
 		}
 		return workStatusComboDtoList;
 	}
 	
 	@Override
-	public List<WorkStatusComboDto> getWorkStatusComboListAddPayCode() {
+	public List<WorkStatusComboDto> getWorkStatusComboListAddPayCode() throws Exception {
 		logger.info("WorkStatusServiceImpl -> getWorkStatusComboListAddPayCode");
 		List<WorkStatusComboDto> workStatusComboDtoList = new ArrayList<WorkStatusComboDto>();
 		try {
@@ -153,7 +165,7 @@ public class WorkStatusServiceImpl implements WorkStatusService {
 			workStatusComboDtoList.add(new WorkStatusComboDto("PO-ACC", "PO-ACC - Other Accruals Payout"));
 			
 		} catch (Exception e) {
-			e.printStackTrace();
+			throw e;
 		}
 		return workStatusComboDtoList;
 	}
