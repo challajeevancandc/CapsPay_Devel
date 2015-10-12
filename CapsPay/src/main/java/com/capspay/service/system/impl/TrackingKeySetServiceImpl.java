@@ -13,6 +13,7 @@ import org.springframework.transaction.annotation.Transactional;
 import com.capspay.dao.system.TrackingKeySetDao;
 import com.capspay.dto.system.TrackingKeySetDto;
 import com.capspay.model.system.TrackingKeySet;
+import com.capspay.service.common.ConcurrencyControllServiceUtility;
 import com.capspay.service.system.TrackingKeySetService;
 
 /**
@@ -23,7 +24,7 @@ import com.capspay.service.system.TrackingKeySetService;
  */
 @Service(value = "trackingKeySetService")
 @Transactional
-public class TrackingKeySetServiceImpl implements TrackingKeySetService {
+public class TrackingKeySetServiceImpl extends ConcurrencyControllServiceUtility implements TrackingKeySetService {
 	private static final Logger logger = LoggerFactory.getLogger(TrackingKeySetServiceImpl.class);
 
 	@Autowired
@@ -34,9 +35,10 @@ public class TrackingKeySetServiceImpl implements TrackingKeySetService {
 	 * trackingkeyset dtos.
 	 */
 	@Override
-	public List<TrackingKeySetDto> getTrackingKeySetList() {
-		List<TrackingKeySet> trackingKeySetList = trackingKeySetDao.getTrackingKeySetList();
+	public List<TrackingKeySetDto> getTrackingKeySetList() throws Exception {
 		logger.info("TrackingKeySetServiceImpl -> getTrackingKeySetList");
+		try{
+		List<TrackingKeySet> trackingKeySetList = trackingKeySetDao.getTrackingKeySetList();
 		List<TrackingKeySetDto> result = new ArrayList<TrackingKeySetDto>();
 		for (TrackingKeySet trackingKeySet : trackingKeySetList) {
 			TrackingKeySetDto trackingKeySetDto = new TrackingKeySetDto();
@@ -44,23 +46,33 @@ public class TrackingKeySetServiceImpl implements TrackingKeySetService {
 			result.add(trackingKeySetDto);
 		}
 		return result;
+		} catch (Exception e) {
+    		throw e;
+    	}
 	}
 
 	/**
 	 * adding tracking key set values to database.
 	 */
 	@Override
-	public TrackingKeySetDto saveOrUpdateTrackingKeySet(TrackingKeySetDto trackingKeySetDto) {
-		//trackingKeySetDto.setUpdateUser(8264L);
+	public TrackingKeySetDto saveOrUpdateTrackingKeySet(TrackingKeySetDto trackingKeySetDto) throws Exception {
+		logger.info("TrackingKeySetServiceImpl -> saveOrUpdateTrackingKeySet");
+		try{
 		TrackingKeySet trackingKeySet = new TrackingKeySet();
+		if (trackingKeySetDto.getTrackingKeySetId() != null && trackingKeySetDto.getTrackingKeySetId() > 0) {
+			trackingKeySet = getEntityById(TrackingKeySet.class,trackingKeySetDto.getTrackingKeySetId());
+			checkConcurrencyControl(trackingKeySet.getUpdateCount(),trackingKeySetDto.getUpdateCount());
+		}
 		BeanUtils.copyProperties(trackingKeySetDto, trackingKeySet);
 		if(trackingKeySet.getTrackingKeySetId()<=0){
 			trackingKeySet.setTrackingKeySetId(null);
 		}
 		trackingKeySet = this.trackingKeySetDao.saveOrUpdateTrackingKeySet(trackingKeySet);
-		logger.info("TrackingKeySetServiceImpl -> saveOrUpdateTrackingKeySet");
 		BeanUtils.copyProperties(trackingKeySet, trackingKeySetDto);
 		return trackingKeySetDto;
+		} catch (Exception e) {
+    		throw e;
+    	}
 	}
 	
 	/**
@@ -68,8 +80,9 @@ public class TrackingKeySetServiceImpl implements TrackingKeySetService {
 	 */
 	
 	@Override
-	public List<TrackingKeySetDto> getCurrentTrackingKeySetDetailByTrackingKeySetId(Long trackingKeySetId) {
+	public List<TrackingKeySetDto> getCurrentTrackingKeySetDetailByTrackingKeySetId(Long trackingKeySetId) throws Exception {
 		logger.info("TrackingKeySetServiceImpl -> getCurrentTrackingKeySetDetailByClientId");
+		try{
 		List<TrackingKeySet> trackingKeySetList = trackingKeySetDao.getCurrentTrackingKeySetDetailByTrackingKeySetId(trackingKeySetId);
 		List<TrackingKeySetDto> result = new ArrayList<TrackingKeySetDto>();
 		for (TrackingKeySet trackingKeySet : trackingKeySetList) {
@@ -78,6 +91,9 @@ public class TrackingKeySetServiceImpl implements TrackingKeySetService {
 			result.add(trackingKeySetDto);
 		}
 		return result;
+		} catch (Exception e) {
+    		throw e;
+    	}
 	}
 	
 	public void setTrackingKeySetDao(TrackingKeySetDao trackingKeySetDao) {

@@ -11,6 +11,7 @@ import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.capspay.controller.ErrorHandlingController;
 import com.capspay.dto.system.TrackingKeySetDto;
 import com.capspay.service.system.TrackingKeySetService;
 
@@ -22,7 +23,7 @@ import com.capspay.service.system.TrackingKeySetService;
  */
 
 @RestController
-public class TrackingKeySetController {
+public class TrackingKeySetController extends ErrorHandlingController {
 
 	private static final Logger logger = LoggerFactory.getLogger(TrackingKeySetController.class);
 
@@ -31,7 +32,7 @@ public class TrackingKeySetController {
 
 	@RequestMapping(value = "/trackingKeySetController/getTrackingKeySetList", method = RequestMethod.GET)
 	@ResponseBody
-	public List<TrackingKeySetDto> getTrackingKeySetList() {
+	public List<TrackingKeySetDto> getTrackingKeySetList() throws Exception {
 		logger.info("TrackingKeySetController -> getTrackingKeySetList");
 		List<TrackingKeySetDto> trackingKeySetDtos = trackingKeySetService.getTrackingKeySetList();
 		return trackingKeySetDtos;
@@ -41,14 +42,14 @@ public class TrackingKeySetController {
 	// su_tracking_key_set(tracking key set) table data
 	@RequestMapping(value = "/trackingKeySetController/saveOrUpdateTrackingKeySet", method = RequestMethod.POST, headers = "Accept=application/json")
 	public @ResponseBody
-	TrackingKeySetDto saveOrUpdateTrackingKeySet(@RequestBody TrackingKeySetDto trackingKeySetDto) {
+	TrackingKeySetDto saveOrUpdateTrackingKeySet(@RequestBody TrackingKeySetDto trackingKeySetDto) throws Exception {
+		logger.info("TrackingKeySetController -> saveOrUpdateTrackingKeySet");
 		try {
-			logger.info("TrackingKeySetController -> saveOrUpdateTrackingKeySet");
 			trackingKeySetDto = this.trackingKeySetService.saveOrUpdateTrackingKeySet(trackingKeySetDto);
 			trackingKeySetDto.setSuccess(true);
 			return trackingKeySetDto;
 		} catch (Exception e) {
-			return trackingKeySetDto;
+			throw e;
 		}
 	}
 	
@@ -58,7 +59,7 @@ public class TrackingKeySetController {
 	
 	@RequestMapping(value = "/trackingKeySetController/getCurrentTrackingKeySetDetailByTrackingKeySetId", method = RequestMethod.GET)
 	@ResponseBody
-	public List<TrackingKeySetDto> getCurrentTrackingKeySetDetailByTrackingKeySetId(final Long trackingKeySetId) {
+	public List<TrackingKeySetDto> getCurrentTrackingKeySetDetailByTrackingKeySetId(final Long trackingKeySetId) throws Exception {
 		logger.info("TrackingKeySetController -> getCurrentTrackingKeySetDetailByTrackingKeySetId");
 		List<TrackingKeySetDto> currentTrackingKeySetDtos = trackingKeySetService.getCurrentTrackingKeySetDetailByTrackingKeySetId(trackingKeySetId);
 		return currentTrackingKeySetDtos;
