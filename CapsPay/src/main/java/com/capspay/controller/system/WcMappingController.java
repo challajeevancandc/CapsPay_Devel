@@ -11,6 +11,7 @@ import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.capspay.controller.ErrorHandlingController;
 import com.capspay.dto.system.WcMappingDto;
 import com.capspay.service.system.WcMappingService;
 
@@ -21,7 +22,7 @@ import com.capspay.service.system.WcMappingService;
  * 
  */
 @RestController
-public class WcMappingController {
+public class WcMappingController extends ErrorHandlingController {
 	private static final Logger logger = LoggerFactory.getLogger(WcMappingController.class);
 
 	@Autowired
@@ -29,7 +30,7 @@ public class WcMappingController {
 
 	@RequestMapping(value = "/wcMappingController/getAllWcMappingList", method = RequestMethod.GET)
 	@ResponseBody
-	public List<WcMappingDto> getAllWcMappingList(Long workersCompensationId) {
+	public List<WcMappingDto> getAllWcMappingList(Long workersCompensationId) throws Exception {
 		logger.info("WcMappingController -> getAllWcMappingList");
 		List<WcMappingDto> wcMappingDtos = wcMappingService.getAllWcMappingList(workersCompensationId);
 		return wcMappingDtos;
@@ -39,14 +40,13 @@ public class WcMappingController {
 	// ax_work_comp_mapping(WcMapping) table data
 	@RequestMapping(value = "/wcMappingController/saveOrUpdateWcMapping", method = RequestMethod.POST, headers = "Accept=application/json")
 	public @ResponseBody
-	WcMappingDto saveOrUpdateWcMapping(@RequestBody WcMappingDto wcMappingDto) {
+	WcMappingDto saveOrUpdateWcMapping(@RequestBody WcMappingDto wcMappingDto) throws Exception {
 		try {
 			logger.info("WcTypeController -> saveOrUpdateWcType");
 			wcMappingDto = this.wcMappingService.saveOrUpdateWcMapping(wcMappingDto);
 			return wcMappingDto;
 		} catch (Exception e) {
-			e.printStackTrace();
-			return wcMappingDto;
+			throw e;
 		}
 	}
 	
