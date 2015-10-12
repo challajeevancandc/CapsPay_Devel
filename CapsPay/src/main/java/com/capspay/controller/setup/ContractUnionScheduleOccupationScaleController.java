@@ -11,6 +11,7 @@ import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.capspay.controller.ErrorHandlingController;
 import com.capspay.dto.setup.ContractUnionScheduleOccupationScaleDto;
 import com.capspay.service.setup.ContractUnionScheduleOccupationScaleService;
 
@@ -23,7 +24,7 @@ import com.capspay.service.setup.ContractUnionScheduleOccupationScaleService;
  */
 
 @RestController
-public class ContractUnionScheduleOccupationScaleController {
+public class ContractUnionScheduleOccupationScaleController extends ErrorHandlingController {
 	private static final Logger logger = LoggerFactory.getLogger(ContractUnionScheduleOccupationScaleController.class);
 	
 	@Autowired
@@ -37,17 +38,15 @@ public class ContractUnionScheduleOccupationScaleController {
 
 	@RequestMapping(value = "/contractUnionScheduleOccupationScaleController/getContractUnionScheduleOccupationScaleList", method = RequestMethod.GET)
 	public @ResponseBody
-	List<ContractUnionScheduleOccupationScaleDto> getContractUnionScheduleOccupationScaleList(
-			Long contractUnionScheduleOccupationId) {
+	List<ContractUnionScheduleOccupationScaleDto> getContractUnionScheduleOccupationScaleList(Long contractUnionScheduleOccupationId) throws Exception {
 		List<ContractUnionScheduleOccupationScaleDto> occupationScaleDtoList = null;
+		logger.info("ContractUnionScheduleOccupationScaleController -> getContractUnionScheduleOccupationScaleList");
 		try {
-			logger.info("ContractUnionScheduleOccupationScaleController -> getContractUnionScheduleOccupationScaleList");
-			occupationScaleDtoList = occupationScaleService
-					.getContractUnionScheduleOccupationScaleList(contractUnionScheduleOccupationId);
+			occupationScaleDtoList = occupationScaleService.getContractUnionScheduleOccupationScaleList(contractUnionScheduleOccupationId);
+			return occupationScaleDtoList;
 		} catch (Exception e) {
-			e.printStackTrace();
+			throw e;
 		}
-		return occupationScaleDtoList;
 	}
 	
 	/**
@@ -56,17 +55,15 @@ public class ContractUnionScheduleOccupationScaleController {
 	 */
 	@RequestMapping(value = "/contractUnionScheduleOccupationScaleController/saveOrUpdateContractUnionScheduleOccupationScale", method = RequestMethod.POST, headers = "Accept=application/json")
 	public @ResponseBody
-	ContractUnionScheduleOccupationScaleDto saveOrUpdateContractUnionScheduleOccupationScale(
-			@RequestBody ContractUnionScheduleOccupationScaleDto occupationScaleDto) {
+	ContractUnionScheduleOccupationScaleDto saveOrUpdateContractUnionScheduleOccupationScale(@RequestBody ContractUnionScheduleOccupationScaleDto occupationScaleDto) throws Exception {
+		logger.info("ContractUnionScheduleOccupationScaleController -> saveOrUpdateContractUnionScheduleOccupationScale");
 		try {
-			logger.info("ContractUnionScheduleOccupationScaleController -> saveOrUpdateContractUnionScheduleOccupationScale");
 			occupationScaleDto = this.occupationScaleService
 					.saveOrUpdateContractUnionScheduleOccupationScale(occupationScaleDto);
 			return occupationScaleDto;
 		} catch (Exception e) {
-			e.printStackTrace();
+			throw e;
 		}
-		return occupationScaleDto;
 	}
 
 	public void setOccupationScaleService(ContractUnionScheduleOccupationScaleService occupationScaleService) {

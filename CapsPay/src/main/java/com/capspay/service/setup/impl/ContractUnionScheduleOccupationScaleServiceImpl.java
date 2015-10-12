@@ -15,6 +15,7 @@ import org.springframework.transaction.annotation.Transactional;
 import com.capspay.dao.setup.ContractUnionScheduleOccupationScaleDao;
 import com.capspay.dto.setup.ContractUnionScheduleOccupationScaleDto;
 import com.capspay.model.setup.ContractUnionScheduleOccupationScale;
+import com.capspay.service.common.ConcurrencyControllServiceUtility;
 import com.capspay.service.setup.ContractUnionScheduleOccupationScaleService;
 
 /**
@@ -26,7 +27,7 @@ import com.capspay.service.setup.ContractUnionScheduleOccupationScaleService;
  */
 @Service(value = "contractUnionScheduleOccupationScaleService")
 @Transactional
-public class ContractUnionScheduleOccupationScaleServiceImpl implements ContractUnionScheduleOccupationScaleService {
+public class ContractUnionScheduleOccupationScaleServiceImpl extends ConcurrencyControllServiceUtility implements ContractUnionScheduleOccupationScaleService {
 
 	private static final Logger logger = LoggerFactory.getLogger(ContractUnionScheduleOccupationScaleServiceImpl.class);
 
@@ -38,20 +39,20 @@ public class ContractUnionScheduleOccupationScaleServiceImpl implements Contract
 	 * ContractUnionScheduleOccupationScale dtos.
 	 */
 	@Override
-	public List<ContractUnionScheduleOccupationScaleDto> getContractUnionScheduleOccupationScaleList(
-			Long contractUnionScheduleOccupationId) {
-		
-		List<ContractUnionScheduleOccupationScale> occupationScaleList = occupationScaleDao
-				.getContractUnionScheduleOccupationScaleList(contractUnionScheduleOccupationId);
-		
+	public List<ContractUnionScheduleOccupationScaleDto> getContractUnionScheduleOccupationScaleList(Long contractUnionScheduleOccupationId) throws Exception {
 		logger.info("ContractUnionScheduleOccupationScaleServiceImpl -> getContractUnionScheduleOccupationScaleList");
-		List<ContractUnionScheduleOccupationScaleDto> result = new ArrayList<ContractUnionScheduleOccupationScaleDto>();
-		for (ContractUnionScheduleOccupationScale occupationScale : occupationScaleList) {
-			ContractUnionScheduleOccupationScaleDto occupationScaleDto = new ContractUnionScheduleOccupationScaleDto();
-			BeanUtils.copyProperties(occupationScale, occupationScaleDto);
-			result.add(occupationScaleDto);
+		try {
+			List<ContractUnionScheduleOccupationScale> occupationScaleList = occupationScaleDao.getContractUnionScheduleOccupationScaleList(contractUnionScheduleOccupationId);
+			List<ContractUnionScheduleOccupationScaleDto> result = new ArrayList<ContractUnionScheduleOccupationScaleDto>();
+			for (ContractUnionScheduleOccupationScale occupationScale : occupationScaleList) {
+				ContractUnionScheduleOccupationScaleDto occupationScaleDto = new ContractUnionScheduleOccupationScaleDto();
+				BeanUtils.copyProperties(occupationScale, occupationScaleDto);
+				result.add(occupationScaleDto);
+			}
+			return result;
+		} catch (Exception e) {
+			throw e;
 		}
-		return result;
 	}
 
 
@@ -60,35 +61,41 @@ public class ContractUnionScheduleOccupationScaleServiceImpl implements Contract
 	 */
 
 	@Override
-	public ContractUnionScheduleOccupationScaleDto saveOrUpdateContractUnionScheduleOccupationScale(
-			ContractUnionScheduleOccupationScaleDto occupationScaleDto) {
-		
-		ContractUnionScheduleOccupationScale occupationScale = new ContractUnionScheduleOccupationScale();
-		BeanUtils.copyProperties(occupationScaleDto, occupationScale);
-		if (occupationScale.getContractUnionScheduleOccupationScaleId() == null || occupationScale.getContractUnionScheduleOccupationScaleId() < 1) {
-			occupationScale.setContractUnionScheduleOccupationScaleId(null);
-			occupationScale.setUpdateCount(0);
-		}
-		else{
-			occupationScale.setUpdateCount(occupationScaleDto.getUpdateCount()+1);
-		}
-		occupationScale.setUpdateDatetime(new Date());
-		if (occupationScale.getContractType() == null) {
-			occupationScale.setContractType("");
-		}
-		if (occupationScale.getHourlyScaleOtRate() == null) {
-			occupationScale.setHourlyScaleOtRate(new BigDecimal(0.00));
-		}
-		if (occupationScale.getScaleProdFee() == null) {
-			occupationScale.setScaleProdFee(new BigDecimal(0.00));
-		}
-		if (occupationScale.getScaleProdFeeUnits() == null) {
-			occupationScale.setScaleProdFeeUnits("");
-		}
-		occupationScale = this.occupationScaleDao.saveOrUpdateContractUnionScheduleOccupationScale(occupationScale);
+	public ContractUnionScheduleOccupationScaleDto saveOrUpdateContractUnionScheduleOccupationScale(ContractUnionScheduleOccupationScaleDto occupationScaleDto) throws Exception {
 		logger.info("ContractUnionScheduleOccupationScaleServiceImpl -> saveOrUpdateContractUnionScheduleOccupationScale");
-		BeanUtils.copyProperties(occupationScale, occupationScaleDto);
-		return occupationScaleDto;
+		try {
+			ContractUnionScheduleOccupationScale occupationScale = new ContractUnionScheduleOccupationScale();
+			if (occupationScaleDto.getContractUnionScheduleOccupationScaleId() != null && occupationScaleDto.getContractUnionScheduleOccupationScaleId() > 0) {
+				occupationScale = getEntityById(ContractUnionScheduleOccupationScale.class,occupationScaleDto.getContractUnionScheduleOccupationScaleId());
+				checkConcurrencyControl(occupationScale.getUpdateCount(),occupationScaleDto.getUpdateCount());
+			}
+			BeanUtils.copyProperties(occupationScaleDto, occupationScale);
+			if (occupationScale.getContractUnionScheduleOccupationScaleId() == null || occupationScale.getContractUnionScheduleOccupationScaleId() < 1) {
+				occupationScale.setContractUnionScheduleOccupationScaleId(null);
+				occupationScale.setUpdateCount(0);
+			}
+			else{
+				occupationScale.setUpdateCount(occupationScaleDto.getUpdateCount()+1);
+			}
+			occupationScale.setUpdateDatetime(new Date());
+			if (occupationScale.getContractType() == null) {
+				occupationScale.setContractType("");
+			}
+			if (occupationScale.getHourlyScaleOtRate() == null) {
+				occupationScale.setHourlyScaleOtRate(new BigDecimal(0.00));
+			}
+			if (occupationScale.getScaleProdFee() == null) {
+				occupationScale.setScaleProdFee(new BigDecimal(0.00));
+			}
+			if (occupationScale.getScaleProdFeeUnits() == null) {
+				occupationScale.setScaleProdFeeUnits("");
+			}
+			occupationScale = this.occupationScaleDao.saveOrUpdateContractUnionScheduleOccupationScale(occupationScale);
+			BeanUtils.copyProperties(occupationScale, occupationScaleDto);
+			return occupationScaleDto;
+		} catch (Exception e) {
+			throw e;
+		}
 		
 	}
 
