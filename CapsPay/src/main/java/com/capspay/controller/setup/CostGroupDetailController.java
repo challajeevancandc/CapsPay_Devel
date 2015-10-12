@@ -13,6 +13,7 @@ import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.capspay.dto.setup.CostGroupDetailDto;
+import com.capspay.dto.setup.CostGroupOverHeadDto;
 import com.capspay.service.setup.CostGroupDetailService;
 
 
@@ -55,14 +56,15 @@ public class CostGroupDetailController {
 
 	@RequestMapping(value = "/costGroupDetailController/getCostGroupOverheadTypeList", method = RequestMethod.GET)
 	public @ResponseBody
-	List<Object> getCostGroupOverheadTypeList(Long costGroupId, Long catTypeId) {
+	List<CostGroupOverHeadDto> getCostGroupOverHeadList(Long costGroupId, Long eorId, Long categoryTypeId) {
+		logger.info("CostGroupDetailController -> getCostGroupOverheadTypeList");
+		List<CostGroupOverHeadDto> costGroupOverHeadList = new ArrayList<CostGroupOverHeadDto>();
 		try {
-			logger.info("CostGroupDetailController -> getCostGroupOverheadTypeList");
-
+			costGroupOverHeadList = costGroupDetailService.getCostGroupOverHeadList(costGroupId, eorId, categoryTypeId);
 		} catch (Exception e) {
 			e.printStackTrace();
 		}
-		return null;
+		return costGroupOverHeadList;	
 	}
 	
 	/**
@@ -86,13 +88,15 @@ public class CostGroupDetailController {
 	 */
 	@RequestMapping(value = "/costGroupDetailController/saveOrUpdateCostGroupOverheadType", method = RequestMethod.POST, headers = "Accept=application/json")
 	public @ResponseBody
-	Object saveOrUpdateCostGroupOverheadType(@RequestBody Object object) {
+	CostGroupOverHeadDto saveOrUpdateCostGroupOverHead(@RequestBody CostGroupOverHeadDto costGroupOverHeadDto) {
 		try {
 			logger.info("CostGroupDetailController -> saveOrUpdateCostGroupOverheadType");
+			costGroupOverHeadDto = this.costGroupDetailService.saveOrUpdateCostGroupOverHead(costGroupOverHeadDto);
+			return costGroupOverHeadDto;
 		} catch (Exception e) {
 			e.printStackTrace();
 		}
-		return null;
+		return costGroupOverHeadDto;
 	}
 	
 	public void setCostGroupDetailService(CostGroupDetailService costGroupDetailService) {

@@ -25,6 +25,43 @@
 		ORDER BY idcost_group_detail; 
     </select>
     
-    
+    <select id="getCostGroupOverHeadList" resultType="com.capspay.dto.setup.CostGroupOverHeadDto" parameterType="java.util.Map">
+    	SELECT  t1.idcost_overhead AS costGroupOverheadTypeId,
+    			t4.idcost_group AS costGroupId,
+                t4.description AS costGroupDescription,
+                t4.cost_group AS costGroup,
+                t1.idCat_type AS categoryTypeId,
+                t5.cat_type AS categoryType,                
+                t1.idoverhead_type AS overheadTypeId,
+                t3.description AS overheadDescription,
+                t3.overhead_type AS overheadType,
+                t1.tk1_val AS tk1Value,
+                t1.tk2_val AS tk2Value,
+                t1.tk3_val AS tk3Value,
+                t1.tk4_val AS tk4Value,
+                t1.tk5_val AS tk5Value,
+                t1.update_datetime AS updateDatetime,
+                t1.Deleted AS deleted,
+                t1.update_count AS updateCount,
+                t2.user_id AS userId,
+                t1.update_user AS updateUser
+		FROM    cc_cost_group_overhead t1
+		LEFT OUTER JOIN sys_security_user t2 ON t1.update_user = t2.idsecurity_user
+		LEFT OUTER JOIN cc_overhead_type t3 ON t3.idoverhead_type = t1.idoverhead_type
+                        AND t3.deleted = 0
+		LEFT OUTER JOIN cc_cost_group t4 ON t1.idcost_group = t4.idcost_group
+                        AND t4.deleted = 0
+		INNER JOIN cc_cat_type t5 ON t1.idcat_type = t5.idcat_type
+                        AND t5.deleted = 0
+		WHERE   t1.Deleted = 0
+                AND t1.idCat_type = #{categoryTypeId}
+                AND t1.idcost_group = #{costGroupId}
+                AND t1.idEor = #{eorId}
+		ORDER BY
+  				t3.overhead_type,
+  				t4.description,
+  				t4.cost_group 
+    	
+    </select>
 </mapper>
 

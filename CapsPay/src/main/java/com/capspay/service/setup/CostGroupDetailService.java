@@ -3,6 +3,7 @@ package com.capspay.service.setup;
 import java.util.List;
 
 import com.capspay.dto.setup.CostGroupDetailDto;
+import com.capspay.dto.setup.CostGroupOverHeadDto;
 
 /**
  * @author jgosala
@@ -11,4 +12,8 @@ import com.capspay.dto.setup.CostGroupDetailDto;
 public interface CostGroupDetailService {
 	
 	List<CostGroupDetailDto> getCostGroupCostCodeList(Long costGroupId, String costCode, Long categoryTypeId);
+	
+	List<CostGroupOverHeadDto> getCostGroupOverHeadList(Long costGroupId, Long eorId, Long categoryTypeId);
+	
+	CostGroupOverHeadDto saveOrUpdateCostGroupOverHead(CostGroupOverHeadDto costGroupOverHeadDto);
 }

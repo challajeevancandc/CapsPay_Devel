@@ -7,7 +7,7 @@
 Ext.define('CapsPay.view.adminview.setup.costgroupdetails.CostGroupDetailsModel',
 {
 	extend : 'Ext.app.ViewModel',
-	requires : [ 'CapsPay.model.setup.CostGroupDetail' ],
+	requires : [ 'CapsPay.model.setup.CostGroupDetail', 'CapsPay.model.setup.CostGroupOverHead' ],
 	alias : 'viewmodel.setup-costgroupdetails-viewmodel',
 	stores : {
 		/* CostGroupDetails store declaration */
@@ -27,10 +27,10 @@ Ext.define('CapsPay.view.adminview.setup.costgroupdetails.CostGroupDetailsModel'
 			}
 		},
 		costGroupOverheadTypeList : {
-			model : 'CapsPay.model.setup.CostGroupDetail',
+			model : 'CapsPay.model.setup.CostGroupOverHead',
 			autoLoad : false,
-			remoteSort : true,
-			remoteFilter : true,
+//			remoteSort : true,
+//			remoteFilter : true,
 			autoDestroy : true,
 			proxy : {
 				type : 'ajax',
