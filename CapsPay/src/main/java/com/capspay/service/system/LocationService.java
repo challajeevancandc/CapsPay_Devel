@@ -7,9 +7,9 @@ import com.capspay.dto.system.LocationDto;
 
 public interface LocationService {
 
-	List<LocationDto> getAllLocationDetails();
+	List<LocationDto> getAllLocationDetails() throws Exception;
 
-	LocationDto saveOrUpdateLocation(LocationDto locationDto);
+	LocationDto saveOrUpdateLocation(LocationDto locationDto) throws Exception;
 	
-	List<LocationComboDto> getLocationComboList(String filterParam);
+	List<LocationComboDto> getLocationComboList(String filterParam) throws Exception;
 }

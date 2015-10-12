@@ -14,6 +14,7 @@ import com.capspay.dao.system.LocationDao;
 import com.capspay.dto.combo.LocationComboDto;
 import com.capspay.dto.system.LocationDto;
 import com.capspay.model.system.Location;
+import com.capspay.service.common.ConcurrencyControllServiceUtility;
 import com.capspay.service.system.LocationService;
 
 /**
@@ -24,9 +25,9 @@ import com.capspay.service.system.LocationService;
  */
 @Service(value = "locationService")
 @Transactional
-public class LocationServiceImpl implements LocationService {
+public class LocationServiceImpl extends ConcurrencyControllServiceUtility implements LocationService {
 	private static final Logger logger = LoggerFactory.getLogger(LocationServiceImpl.class);
-	
+
 	@Autowired
 	LocationDao locationDao;
 
@@ -35,50 +36,70 @@ public class LocationServiceImpl implements LocationService {
 	 * dtos.
 	 */
 	@Override
-	public List<LocationDto> getAllLocationDetails() {
-		List<Location> locationList = locationDao.getAllLocationDetails();
-		logger.info("LocationServiceImpl -> getAllLocationDetails");
-		List<LocationDto> result = new ArrayList<LocationDto>();
-		for (Location location : locationList) {
-			LocationDto locationDto = new LocationDto();
-			BeanUtils.copyProperties(location, locationDto);
-			result.add(locationDto);
+	public List<LocationDto> getAllLocationDetails() throws Exception {
+		try {
+			List<Location> locationList = locationDao.getAllLocationDetails();
+			logger.info("LocationServiceImpl -> getAllLocationDetails");
+			List<LocationDto> result = new ArrayList<LocationDto>();
+			for (Location location : locationList) {
+				LocationDto locationDto = new LocationDto();
+				BeanUtils.copyProperties(location, locationDto);
+				result.add(locationDto);
+			}
+			return result;
+		} catch (Exception e) {
+			throw e;
 		}
-		return result;
 	}
 
 	/**
 	 * adding Location values to database.
 	 */
 	@Override
-	public LocationDto saveOrUpdateLocation(LocationDto locationDto) {
-		Location location = new Location();
-		BeanUtils.copyProperties(locationDto, location);
-		if (location.getLocationId() <= 0) {
-			location.setLocationId(null);
+	public LocationDto saveOrUpdateLocation(LocationDto locationDto) throws Exception {
+		try {
+			logger.info("LocationServiceImpl -> saveOrUpdateLocation");
+			Location location = new Location();
+			if (locationDto.getLocationId() != null && locationDto.getLocationId() > 0) {
+				location = getEntityById(Location.class,locationDto.getLocationId());
+				checkConcurrencyControl(location.getUpdateCount(),locationDto.getUpdateCount());
+			}
+			BeanUtils.copyProperties(locationDto, location);
+			if (location.getLocationId() <= 0) {
+				location.setLocationId(null);
+				location.setUpdateCount(0);
+			}
+			else {
+				location.setUpdateCount(locationDto.getUpdateCount() + 1);
+		    }
+			location = this.locationDao.saveOrUpdateLocation(location);
+			BeanUtils.copyProperties(location, locationDto);
+			return locationDto;
+		} catch (Exception e) {
+			throw e;
 		}
-		location = this.locationDao.saveOrUpdateLocation(location);
-		logger.info("LocationServiceImpl -> saveOrUpdateLocation");
-		BeanUtils.copyProperties(location, locationDto);
-		return locationDto;
 	}
-	
+
 	/**
 	 * Location combo values
 	 */
 	@Override
-	public List<LocationComboDto> getLocationComboList(String filterParam) {
-		List<Location> locationList = locationDao.getLocationComboList(filterParam);
-		logger.info("LocationServiceImpl -> getLocationComboList");
-		List<LocationComboDto> locationComboDtoList = new ArrayList<LocationComboDto>();
-		for (Location location : locationList) {
-			LocationComboDto locationComboDto = new LocationComboDto();
-			locationComboDto.setLocationId(location.getLocationId());
-			locationComboDto.setLocationCode(location.getLocationCode());
-			locationComboDto.setLocationName(location.getLocationName());
-			locationComboDtoList.add(locationComboDto);
+	public List<LocationComboDto> getLocationComboList(String filterParam) throws Exception {
+		try {
+			List<Location> locationList = locationDao.getLocationComboList(filterParam);
+			logger.info("LocationServiceImpl -> getLocationComboList");
+			List<LocationComboDto> locationComboDtoList = new ArrayList<LocationComboDto>();
+			for (Location location : locationList) {
+				LocationComboDto locationComboDto = new LocationComboDto();
+				locationComboDto.setLocationId(location.getLocationId());
+				locationComboDto.setLocationCode(location.getLocationCode());
+				locationComboDto.setLocationName(location.getLocationName());
+				locationComboDtoList.add(locationComboDto);
+			}
+			return locationComboDtoList;
+		} catch (Exception e) {
+			throw e;
 		}
-		return locationComboDtoList;
 	}
 
 	public void setLocationDao(LocationDao locationDao) {
