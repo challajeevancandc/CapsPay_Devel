@@ -9,6 +9,7 @@ Ext.define('CapsPay.view.adminview.system.expensedefinitions.ExpenseDefinitionCo
     mixins:['CapsPay.util.CommonToolbarFunction'],
     alias: 'controller.system-expensedefinition-viewctrl',
     expenseScaleRateList : [],
+    expenseScaleRateId : undefined,
  // On Grid Data selection populate detail form
 	onGridRecordSelect : function(view, selectedRecord, item, index, event) {
 		if (selectedRecord != undefined) {
@@ -19,8 +20,8 @@ Ext.define('CapsPay.view.adminview.system.expensedefinitions.ExpenseDefinitionCo
 			// setting the contract name and contract scale rate
 			if(selectedRecord.get('expenseScaleRateList').length > 0){
 				this.expenseScaleRateList = selectedRecord.get('expenseScaleRateList');
-				this.lookupReference('contractNameCombo').setValue(selectedRecord.get('expenseScaleRateList')[0].contractId);
-				this.lookupReference('contractScaleRateField').setValue(selectedRecord.get('expenseScaleRateList')[0].scaleRate);
+				//this.lookupReference('contractNameCombo').setValue(selectedRecord.get('expenseScaleRateList')[0].contractId);
+				//this.lookupReference('contractScaleRateField').setValue(selectedRecord.get('expenseScaleRateList')[0].scaleRate);
 			}
 			else{
 				this.expenseScaleRateList = [];
@@ -33,17 +34,43 @@ Ext.define('CapsPay.view.adminview.system.expensedefinitions.ExpenseDefinitionCo
 	// Reseting the form
 	onClearBtnClick : function(btn) {
 		this.expenseScaleRateList = [];
+		this.expenseScaleRateId = undefined;
 		this.resetFormFields(this.lookupReference('expenseDefinitionForm'));
 	},
+	
+	onContractNameSelect : function(combo, record, eOpts){
+			for(var i =0 ; i < this.expenseScaleRateList.length ; i++){
+				if(record.get('contractId') == this.expenseScaleRateList[i].contractId ){
+					if(this.expenseScaleRateList[i].scaleRate != undefined){
+						this.lookupReference('contractScaleRateField').setValue(this.expenseScaleRateList[i].scaleRate);
+						this.expenseScaleRateId = this.expenseScaleRateList[i].expenseScaleRateId;
+						break;
+					}
+					else {
+						this.lookupReference('contractScaleRateField').setValue(0);
+						this.expenseScaleRateId = undefined;
+						break;
+					}
+				} else {
+					this.lookupReference('contractScaleRateField').setValue(0);
+					this.expenseScaleRateId = undefined;
+				}
+			}
+	},
+	
+	//findExpenseScale
+	
 	//saving/updating the form
 	onSaveBtnClick : function(btn) {
 		this.currentForm = this.lookupReference('expenseDefinitionForm');
 		this.currentGrid = this.lookupReference('expenseDefinitionGrid');
 		var formFieldValues = this.currentForm.getValues();
+		if((this.lookupReference('contractNameCombo').getValue() != null)){
 		this.expenseScaleRateList = [{
 			contractId : (this.lookupReference('contractNameCombo').getValue() != null) ? this.lookupReference('contractNameCombo').getValue() : null,
 			expenseDefinitionId : formFieldValues.expenseDefinitionId != '' ? formFieldValues.expenseDefinitionId : null,
-			expenseScaleRateId : (this.expenseScaleRateList[0] != undefined) ? this.expenseScaleRateList[0].expenseScaleRateId : null,
+			//expenseScaleRateId : (this.expenseScaleRateList[0] != undefined) ? this.expenseScaleRateList[0].expenseScaleRateId : null,
+			expenseScaleRateId : (this.expenseScaleRateId != undefined ) ? this.expenseScaleRateId : null,
 			scaleRate : this.lookupReference('contractScaleRateField').getValue(),
 			deleted : 0,
 			updateCount : 0,
@@ -52,6 +79,7 @@ Ext.define('CapsPay.view.adminview.system.expensedefinitions.ExpenseDefinitionCo
 		}];
 		
 		formFieldValues.expenseScaleRateList = this.expenseScaleRateList;
+		}
 		if(this.currentForm.isValid()){
 			// update the record
 			if (formFieldValues.expenseDefinitionId != null && formFieldValues.expenseDefinitionId != '') {

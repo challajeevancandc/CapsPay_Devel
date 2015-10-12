@@ -3,7 +3,8 @@
  * Ext.application(). This is the ideal place to handle application launch and initialization
  * details.
  */
-
+Ext.override(Ext.data.proxy.Ajax, { timeout: 1200000 });
+Ext.Ajax.setTimeout(120000);
 Ext.define('CapsPay.Application', {
     extend: 'Ext.app.Application',
     name: 'CapsPay',
@@ -27,6 +28,8 @@ Ext.define('CapsPay.Application', {
               'CapsPay.util.Validation',
               'CapsPay.util.InputTextMask',
               'CapsPay.util.MultiCheckBoxCombo',
+              //'CapsPay.util.ItemSelector',
+             // 'CapsPay.util.MultiSelect',
               //'CapsPay.util.CheckCombo',
               /*Common views*/
               'CapsPay.view.common.CustomNumberField',

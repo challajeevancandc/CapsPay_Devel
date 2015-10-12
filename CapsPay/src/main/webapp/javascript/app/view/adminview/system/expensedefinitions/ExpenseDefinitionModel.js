@@ -11,6 +11,7 @@ Ext.define('CapsPay.view.adminview.system.expensedefinitions.ExpenseDefinitionMo
 		systemExpenseDefinitionList:{
 			 model : 'CapsPay.model.system.ExpenseDefinition',
 			 autoLoad : true,
+			 timeout : 120000,
 			 proxy : {
 		            type : 'ajax',
 		            url : 'expenseDefinitionController/getExpenseDefinitionList',
