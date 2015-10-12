@@ -12,6 +12,7 @@ import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.capspay.controller.ErrorHandlingController;
 import com.capspay.dto.setup.ContractUnionBenefitDto;
 import com.capspay.service.setup.ContractUnionBenefitService;
 
@@ -24,7 +25,7 @@ import com.capspay.service.setup.ContractUnionBenefitService;
  */
 
 @RestController
-public class ContractUnionBenefitController {
+public class ContractUnionBenefitController extends ErrorHandlingController {
 	
 	private static final Logger logger = LoggerFactory.getLogger(ContractUnionBenefitController.class);
 	
@@ -39,14 +40,10 @@ public class ContractUnionBenefitController {
 
 	@RequestMapping(value = "/contractUnionBenefitController/getContractUnionBenefitList", method = RequestMethod.GET)
 	public @ResponseBody
-	List<ContractUnionBenefitDto> getContractUnionBenefitList(final Long contractUnionId) {
+	List<ContractUnionBenefitDto> getContractUnionBenefitList(final Long contractUnionId) throws Exception {
 		logger.info("ContractUnionBenefitController -> getContractUnionBenefitList");
 		List<ContractUnionBenefitDto> contractUnionBenefitDto = new ArrayList<ContractUnionBenefitDto>();
-		try {
-			contractUnionBenefitDto = contractUnionBenefitService.getContractUnionBenefitList(contractUnionId);
-		} catch (Exception e) {
-			e.printStackTrace();
-		}
+		contractUnionBenefitDto = contractUnionBenefitService.getContractUnionBenefitList(contractUnionId);
 		return contractUnionBenefitDto;
 	}
 	
@@ -56,16 +53,11 @@ public class ContractUnionBenefitController {
 	 */
 	@RequestMapping(value = "/contractUnionBenefitController/saveOrUpdateContractUnionBenefit", method = RequestMethod.POST, headers = "Accept=application/json")
 	public @ResponseBody
-	ContractUnionBenefitDto saveOrUpdateContractUnionBenefit(@RequestBody ContractUnionBenefitDto contractUnionBenefitDto) {
+	ContractUnionBenefitDto saveOrUpdateContractUnionBenefit(@RequestBody ContractUnionBenefitDto contractUnionBenefitDto) throws Exception {
 		logger.info("ContractUnionBenefitController -> saveOrUpdateContractUnionBenefit");
-		try {
-			logger.info("contractUnionBenefitController -> saveOrUpdateContractUnionBenefit");
-			contractUnionBenefitDto = this.contractUnionBenefitService.saveOrUpdateContractUnionBenefit(contractUnionBenefitDto);
-			return contractUnionBenefitDto;
-		} catch (Exception e) {
-			e.printStackTrace();
-		}
+		contractUnionBenefitDto = this.contractUnionBenefitService.saveOrUpdateContractUnionBenefit(contractUnionBenefitDto);
 		return contractUnionBenefitDto;
+		
 	}
 
 	public void setContractUnionBenefitService(

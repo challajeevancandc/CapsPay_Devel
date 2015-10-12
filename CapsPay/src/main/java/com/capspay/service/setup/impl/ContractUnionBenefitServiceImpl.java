@@ -14,13 +14,14 @@ import org.springframework.stereotype.Service;
 
 import com.capspay.dao.setup.ContractUnionBenefitDao;
 import com.capspay.dto.setup.ContractUnionBenefitDto;
-import com.capspay.model.setup.ContractUnionBenefit;
 import com.capspay.model.setup.BenefitGroup;
+import com.capspay.model.setup.ContractUnionBenefit;
+import com.capspay.service.common.ConcurrencyControllServiceUtility;
 import com.capspay.service.setup.ContractUnionBenefitService;
 
 @Service(value = "contractUnionBenefitService")
 @Transactional
-public class ContractUnionBenefitServiceImpl implements ContractUnionBenefitService {
+public class ContractUnionBenefitServiceImpl extends ConcurrencyControllServiceUtility implements ContractUnionBenefitService {
 	
 	private static final Logger logger = LoggerFactory.getLogger(ContractUnionBenefitServiceImpl.class);
 
@@ -32,20 +33,24 @@ public class ContractUnionBenefitServiceImpl implements ContractUnionBenefitServ
 	 * ContractUnionBenefit dtos.
 	 */
 	@Override
-	public List<ContractUnionBenefitDto> getContractUnionBenefitList(final Long contractUnionId) {
-		List<ContractUnionBenefit> contractUnionBenefitList = contractUnionBenefitDao.getContractUnionBenefitList(contractUnionId);
+	public List<ContractUnionBenefitDto> getContractUnionBenefitList(final Long contractUnionId) throws Exception {
 		logger.info("ContractUnionBenefitServiceImpl -> getContractUnionBenefitList");
-		List<ContractUnionBenefitDto> contractUnionBenefitDtoList = new ArrayList<ContractUnionBenefitDto>();
-		for (ContractUnionBenefit contractUnionBenefit : contractUnionBenefitList) {
-			ContractUnionBenefitDto contractUnionBenefitDto = new ContractUnionBenefitDto();
-			BeanUtils.copyProperties(contractUnionBenefit, contractUnionBenefitDto);
-			
-			BenefitGroup benefitGroup = contractUnionBenefit.getBenefitGroupObj();
-			contractUnionBenefitDto.setBenefitGroup(benefitGroup.getBenefitGroup());
-			contractUnionBenefitDto.setDescription(benefitGroup.getDescription());
-			contractUnionBenefitDtoList.add(contractUnionBenefitDto);
+		try {
+			List<ContractUnionBenefit> contractUnionBenefitList = contractUnionBenefitDao.getContractUnionBenefitList(contractUnionId);
+			List<ContractUnionBenefitDto> contractUnionBenefitDtoList = new ArrayList<ContractUnionBenefitDto>();
+			for (ContractUnionBenefit contractUnionBenefit : contractUnionBenefitList) {
+				ContractUnionBenefitDto contractUnionBenefitDto = new ContractUnionBenefitDto();
+				BeanUtils.copyProperties(contractUnionBenefit, contractUnionBenefitDto);
+				
+				BenefitGroup benefitGroup = contractUnionBenefit.getBenefitGroupObj();
+				contractUnionBenefitDto.setBenefitGroup(benefitGroup.getBenefitGroup());
+				contractUnionBenefitDto.setDescription(benefitGroup.getDescription());
+				contractUnionBenefitDtoList.add(contractUnionBenefitDto);
+			}
+			return contractUnionBenefitDtoList;
+		} catch (Exception e) {
+			throw e;
 		}
-		return contractUnionBenefitDtoList;
 	}
 	
 
@@ -54,28 +59,36 @@ public class ContractUnionBenefitServiceImpl implements ContractUnionBenefitServ
 	 */
 
 	@Override
-	public ContractUnionBenefitDto saveOrUpdateContractUnionBenefit(ContractUnionBenefitDto contractUnionBenefitDto) {
-		ContractUnionBenefit contractUnionBenefit = new ContractUnionBenefit();
-		BeanUtils.copyProperties(contractUnionBenefitDto, contractUnionBenefit);
-		if (contractUnionBenefit.getContractUnionBenefitId() == null || contractUnionBenefit.getContractUnionBenefitId() < 1) {
-			contractUnionBenefit.setContractUnionBenefitId(null);
-			contractUnionBenefit.setUpdateCount(0);
-			contractUnionBenefit.setCreateDatetime(new Date());
-		}
-		else{
-			contractUnionBenefit.setUpdateCount(contractUnionBenefitDto.getUpdateCount()+1);
-		}
-		contractUnionBenefit.setUpdateDatetime(new Date());
-		contractUnionBenefit = this.contractUnionBenefitDao.saveOrUpdateContractUnionBenefit(contractUnionBenefit);
+	public ContractUnionBenefitDto saveOrUpdateContractUnionBenefit(ContractUnionBenefitDto contractUnionBenefitDto) throws Exception {
 		logger.info("ContractUnionBenefitServiceImpl -> saveOrUpdateContractUnionBenefit");
-		BeanUtils.copyProperties(contractUnionBenefit, contractUnionBenefitDto);
-		//getting the benefit group based upon benefit group id
-		if(contractUnionBenefitDto.getDeleted() != 1){
-			BenefitGroup benefitGroup = this.contractUnionBenefitDao.getBenefitGroupById(contractUnionBenefit.getBenefitGroupId());
-			contractUnionBenefitDto.setBenefitGroup(benefitGroup.getBenefitGroup());
-			contractUnionBenefitDto.setDescription(benefitGroup.getDescription());
+		try {
+			ContractUnionBenefit contractUnionBenefit = new ContractUnionBenefit();
+			if (contractUnionBenefitDto.getContractUnionBenefitId() != null && contractUnionBenefitDto.getContractUnionBenefitId() > 0) {
+				contractUnionBenefit = getEntityById(ContractUnionBenefit.class,contractUnionBenefitDto.getContractUnionBenefitId());
+				checkConcurrencyControl(contractUnionBenefit.getUpdateCount(),contractUnionBenefitDto.getUpdateCount());
+			}
+			BeanUtils.copyProperties(contractUnionBenefitDto, contractUnionBenefit);
+			if (contractUnionBenefit.getContractUnionBenefitId() == null || contractUnionBenefit.getContractUnionBenefitId() < 1) {
+				contractUnionBenefit.setContractUnionBenefitId(null);
+				contractUnionBenefit.setUpdateCount(0);
+				contractUnionBenefit.setCreateDatetime(new Date());
+			}
+			else{
+				contractUnionBenefit.setUpdateCount(contractUnionBenefitDto.getUpdateCount()+1);
+			}
+			contractUnionBenefit.setUpdateDatetime(new Date());
+			contractUnionBenefit = this.contractUnionBenefitDao.saveOrUpdateContractUnionBenefit(contractUnionBenefit);
+			BeanUtils.copyProperties(contractUnionBenefit, contractUnionBenefitDto);
+			//getting the benefit group based upon benefit group id
+			if(contractUnionBenefitDto.getDeleted() != 1){
+				BenefitGroup benefitGroup = this.contractUnionBenefitDao.getBenefitGroupById(contractUnionBenefit.getBenefitGroupId());
+				contractUnionBenefitDto.setBenefitGroup(benefitGroup.getBenefitGroup());
+				contractUnionBenefitDto.setDescription(benefitGroup.getDescription());
+			}
+			return contractUnionBenefitDto;
+		} catch (Exception e) {
+			throw e;
 		}
-		return contractUnionBenefitDto;
 	}
 
 	public void setContractUnionBenefitDao(ContractUnionBenefitDao contractUnionBenefitDao) {
