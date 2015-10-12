@@ -1,6 +1,5 @@
 package com.capspay.controller.system;
 
-import java.util.ArrayList;
 import java.util.List;
 
 import org.slf4j.Logger;
@@ -12,6 +11,7 @@ import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.capspay.controller.ErrorHandlingController;
 import com.capspay.dto.system.ExpenseDefinitionDto;
 import com.capspay.service.system.ExpenseDefinitionService;
 
@@ -24,7 +24,7 @@ import com.capspay.service.system.ExpenseDefinitionService;
  */
 
 @RestController
-public class ExpenseDefinitionController {
+public class ExpenseDefinitionController extends ErrorHandlingController {
 	
 	private static final Logger logger = LoggerFactory.getLogger(ExpenseDefinitionController.class);
 
@@ -33,15 +33,9 @@ public class ExpenseDefinitionController {
 
 	@RequestMapping(value = "/expenseDefinitionController/getExpenseDefinitionList", method = RequestMethod.GET)
 	@ResponseBody
-	public List<ExpenseDefinitionDto> getExpenseDefinitionList() {
-		List<ExpenseDefinitionDto> expenseDefinitionDtoList = new ArrayList<ExpenseDefinitionDto>();
+	public List<ExpenseDefinitionDto> getExpenseDefinitionList()  throws Exception {
 		logger.info("ExpenseDefinitionController -> getExpenseDefinitionList");
-		try {
-			expenseDefinitionDtoList = expenseDefinitionService.getExpenseDefinitionList();
-		} catch (Exception e) {
-			e.printStackTrace();
-		}
-		return expenseDefinitionDtoList;
+		return expenseDefinitionService.getExpenseDefinitionList();
 	}
 
 	/**
@@ -51,27 +45,16 @@ public class ExpenseDefinitionController {
 	 */
 	@RequestMapping(value = "/expenseDefinitionController/saveOrUpdateExpenseDefinition", method = RequestMethod.POST)
 	public @ResponseBody
-	ExpenseDefinitionDto saveOrUpdateExpenseDefinition(@RequestBody ExpenseDefinitionDto expenseDefinitionDto) {
+	ExpenseDefinitionDto saveOrUpdateExpenseDefinition(@RequestBody ExpenseDefinitionDto expenseDefinitionDto) throws Exception {
 		logger.info("ExpenseDefinitionController -> saveOrUpdateExpenseDefinition");
-		try {
-			expenseDefinitionDto = this.expenseDefinitionService.saveOrUpdateExpenseDefinition(expenseDefinitionDto);
-		} catch (Exception e) {
-			e.printStackTrace();
-		}
-		return expenseDefinitionDto;
+		return this.expenseDefinitionService.saveOrUpdateExpenseDefinition(expenseDefinitionDto);
 	}
 	
 	@RequestMapping(value = "/expenseDefinitionController/getExpenseDefinitionComboList", method = RequestMethod.GET)
 	@ResponseBody
-	public List<ExpenseDefinitionDto> getExpenseDefinitionComboList() {
+	public List<ExpenseDefinitionDto> getExpenseDefinitionComboList() throws Exception {
 		logger.info("ExpenseDefinitionController -> getExpenseDefinitionComboList");
-		List<ExpenseDefinitionDto> expenseDefinitionDtoList = new ArrayList<ExpenseDefinitionDto>();
-		try {
-			expenseDefinitionDtoList = expenseDefinitionService.getExpenseDefinitionComboList();
-		} catch (Exception e) {
-			e.printStackTrace();
-		}
-		return expenseDefinitionDtoList;
+		return expenseDefinitionService.getExpenseDefinitionComboList();
 	}
 
 }

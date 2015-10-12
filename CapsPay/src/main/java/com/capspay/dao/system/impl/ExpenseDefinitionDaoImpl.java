@@ -1,6 +1,5 @@
 package com.capspay.dao.system.impl;
 
-import java.util.ArrayList;
 import java.util.List;
 
 import javax.persistence.EntityManager;
@@ -15,6 +14,7 @@ import org.springframework.stereotype.Repository;
 import com.capspay.dao.system.ExpenseDefinitionDao;
 import com.capspay.dto.system.ExpenseDefinitionDto;
 import com.capspay.model.system.ExpenseDefinition;
+import com.capspay.model.system.ExpenseScaleRate;
 
 @Repository
 public class ExpenseDefinitionDaoImpl implements ExpenseDefinitionDao {
@@ -32,14 +32,8 @@ public class ExpenseDefinitionDaoImpl implements ExpenseDefinitionDao {
 	@SuppressWarnings("unchecked")
 	@Override
 	public List<ExpenseDefinition> getExpenseDefinitionList() {
-		List<ExpenseDefinition> expenseDefinitionList = new ArrayList<ExpenseDefinition>();
 		logger.info("ExpenseDefinitionDaoImpl -> getExpenseDefinitionList");
-		try {
-			expenseDefinitionList = entityManager.createNamedQuery(ExpenseDefinition.GET_EXPENSE_DEFINITION_LIST).getResultList();
-		} catch (Exception e) {
-			e.printStackTrace();
-		}
-		return expenseDefinitionList;
+		return entityManager.createNamedQuery(ExpenseDefinition.GET_EXPENSE_DEFINITION_LIST).getResultList();
 	}
 
 	/**
@@ -47,26 +41,23 @@ public class ExpenseDefinitionDaoImpl implements ExpenseDefinitionDao {
 	 */
 	@Override
 	public ExpenseDefinition saveOrUpdateExpenseDefinition(ExpenseDefinition expenseDefinition) {
-
 		logger.info("ExpenseDefinitionDaoImpl -> saveOrUpdateExpenseDefinition");
-		try {
-			expenseDefinition = entityManager.merge(expenseDefinition);
-		} catch (Exception e) {
-			e.printStackTrace();
-		}
+		expenseDefinition = entityManager.merge(expenseDefinition);
 		return expenseDefinition;
 	}
 
 	@Override
 	public List<ExpenseDefinitionDto> getExpenseDefinitionComboList() {
 		logger.info("ExpenseDefinitionDaoImpl -> getExpenseDefinitionComboList");
-		List<ExpenseDefinitionDto> expenseDefinitionDtoList = new ArrayList<ExpenseDefinitionDto>();
-		try {
-			expenseDefinitionDtoList = sessionTemplate.selectList("expenseDefinitionComboSqlMap.getexpenseDefinitionComboList");
-		} catch (Exception e) {
-			e.printStackTrace();
-		}
-		return expenseDefinitionDtoList;
+		return sessionTemplate.selectList("expenseDefinitionComboSqlMap.getexpenseDefinitionComboList");
+	}
+
+	@Override
+	public ExpenseScaleRate saveOrUpdateExpenseScaleRate(
+			ExpenseScaleRate expenseScaleRate) {
+		logger.info("ExpenseDefinitionDaoImpl -> saveOrUpdateExpenseDefinition");
+		expenseScaleRate = entityManager.merge(expenseScaleRate);
+		return expenseScaleRate;
 	}
 
 }
