@@ -16,7 +16,7 @@ import com.capspay.model.client.ClientBenefitGroup;
 import com.capspay.model.setup.BenefitGroup;
 
 @Repository
-public class ClientBenefitGroupDaoImpl implements ClientBenefitGroupDao{
+public class ClientBenefitGroupDaoImpl implements ClientBenefitGroupDao {
 	
 	private static final Logger logger = LoggerFactory.getLogger(ClientBenefitGroupDaoImpl.class);
 
@@ -47,7 +47,7 @@ public class ClientBenefitGroupDaoImpl implements ClientBenefitGroupDao{
 	 */
 	
 	@Override
-	public ClientBenefitGroup saveOrUpdateClientBenefitGroup(ClientBenefitGroup clientBenefitGroup){
+	public ClientBenefitGroup saveOrUpdateClientBenefitGroup(ClientBenefitGroup clientBenefitGroup) {
 		logger.info("ClientBenefitGroupDaoImpl -> saveOrUpdateClientBenefitGroup");
 		try {
 			clientBenefitGroup = entityManager.merge(clientBenefitGroup);
@@ -62,7 +62,7 @@ public class ClientBenefitGroupDaoImpl implements ClientBenefitGroupDao{
 	 */
 	
 	@Override
-	public BenefitGroup getBenefitGroupById(final Long benefitGroupId){
+	public BenefitGroup getBenefitGroupById(final Long benefitGroupId) {
 		logger.info("ClientBenefitGroupDaoImpl -> getBenefitGroupById");
 		BenefitGroup benefitGroup = new BenefitGroup();
 		try {

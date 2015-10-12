@@ -103,7 +103,6 @@ public class Office implements Serializable {
 		}else{
 			this.officeId = officeId;
 		}
-		
 	}
 
 	public String getOfficeName() {
