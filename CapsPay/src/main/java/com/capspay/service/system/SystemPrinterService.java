@@ -6,8 +6,8 @@ import com.capspay.dto.system.SystemPrinterDto;
 
 public interface SystemPrinterService {
 
-	List<SystemPrinterDto> getAllSystemPrintersList();
+	List<SystemPrinterDto> getAllSystemPrintersList() throws Exception;
 
-	SystemPrinterDto saveOrUpateSystemPrinters(SystemPrinterDto systemPrinterDto);
+	SystemPrinterDto saveOrUpateSystemPrinters(SystemPrinterDto systemPrinterDto) throws Exception;
 
 }
