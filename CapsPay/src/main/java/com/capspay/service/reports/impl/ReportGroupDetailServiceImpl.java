@@ -18,11 +18,12 @@ import com.capspay.dto.combo.ReportsComboDto;
 import com.capspay.dto.reports.ReportGroupDetailDto;
 import com.capspay.model.reports.Report;
 import com.capspay.model.reports.ReportGroupDetail;
+import com.capspay.service.common.ConcurrencyControllServiceUtility;
 import com.capspay.service.reports.ReportGroupDetailService;
 
 @Service(value = "reportGroupDetailService")
 @Transactional
-public class ReportGroupDetailServiceImpl implements ReportGroupDetailService {
+public class ReportGroupDetailServiceImpl extends ConcurrencyControllServiceUtility implements ReportGroupDetailService {
 
 	public static final Logger logger = LoggerFactory.getLogger(ReportGroupDetailServiceImpl.class);
 
@@ -35,19 +36,24 @@ public class ReportGroupDetailServiceImpl implements ReportGroupDetailService {
 	 */
 
 	@Override
-	public List<ReportsComboDto> getReportComboList() {
-		List<ReportsComboDto> reportComboDtoList = new ArrayList<ReportsComboDto>();
-		List<Object[]> reportList = reportGroupDetailDao.getReportComboList();
-		
-		for (Object[] report : reportList) {
-			ReportsComboDto reportComboDto = new ReportsComboDto();
-			reportComboDto.setReportId((BigInteger) report[0]);
-			reportComboDto.setReportCode((String) report[1]);
-			reportComboDto.setReportName((String) report[2]);
-			reportComboDto.setIsKodakReport((Short) report[3]);
-			reportComboDtoList.add(reportComboDto);
+	public List<ReportsComboDto> getReportComboList() throws Exception {
+		logger.info("ReportGroupDetailServiceImpl -> getReportComboList");		
+		try {
+			List<ReportsComboDto> reportComboDtoList = new ArrayList<ReportsComboDto>();
+			List<Object[]> reportList = reportGroupDetailDao.getReportComboList();
+			
+			for (Object[] report : reportList) {
+				ReportsComboDto reportComboDto = new ReportsComboDto();
+				reportComboDto.setReportId((BigInteger) report[0]);
+				reportComboDto.setReportCode((String) report[1]);
+				reportComboDto.setReportName((String) report[2]);
+				reportComboDto.setIsKodakReport((Short) report[3]);
+				reportComboDtoList.add(reportComboDto);
+			}
+			return reportComboDtoList;
+		} catch (Exception e) {
+			throw e;
 		}
-		return reportComboDtoList;
 	}
 
 	/**
@@ -57,22 +63,26 @@ public class ReportGroupDetailServiceImpl implements ReportGroupDetailService {
 	 */
 
 	@Override
-	public List<ReportGroupDetailDto> getReportGroupDetailList(Long reportGroupId) {
+	public List<ReportGroupDetailDto> getReportGroupDetailList(Long reportGroupId) throws Exception {
 
-		List<ReportGroupDetail> reportGroupDetailList = reportGroupDetailDao.getReportGroupDetailList(reportGroupId);
-		logger.info("ReportGroupDetailServiceImpl -> getReportGroupDetailList");
-		List<ReportGroupDetailDto> reportGroupDetailDtoList = new ArrayList<ReportGroupDetailDto>();
-		for (ReportGroupDetail reportGroupDetail : reportGroupDetailList) {
-			ReportGroupDetailDto reportGroupDetailDto = new ReportGroupDetailDto();
-			BeanUtils.copyProperties(reportGroupDetail, reportGroupDetailDto);
-			
-			Report report = reportGroupDetail.getReportObj();
-			reportGroupDetailDto.setReportId(report.getReportId());
-			reportGroupDetailDto.setReportCode(report.getReportCode());
-			reportGroupDetailDto.setReportName(report.getReportName());
-			reportGroupDetailDtoList.add(reportGroupDetailDto);
+		try {
+			List<ReportGroupDetail> reportGroupDetailList = reportGroupDetailDao.getReportGroupDetailList(reportGroupId);
+			logger.info("ReportGroupDetailServiceImpl -> getReportGroupDetailList");
+			List<ReportGroupDetailDto> reportGroupDetailDtoList = new ArrayList<ReportGroupDetailDto>();
+			for (ReportGroupDetail reportGroupDetail : reportGroupDetailList) {
+				ReportGroupDetailDto reportGroupDetailDto = new ReportGroupDetailDto();
+				BeanUtils.copyProperties(reportGroupDetail, reportGroupDetailDto);
+				
+				Report report = reportGroupDetail.getReportObj();
+				reportGroupDetailDto.setReportId(report.getReportId());
+				reportGroupDetailDto.setReportCode(report.getReportCode());
+				reportGroupDetailDto.setReportName(report.getReportName());
+				reportGroupDetailDtoList.add(reportGroupDetailDto);
+			}
+			return reportGroupDetailDtoList;
+		} catch (Exception e) {
+			throw e;
 		}
-		return reportGroupDetailDtoList;
 	}
 
 
@@ -84,28 +94,37 @@ public class ReportGroupDetailServiceImpl implements ReportGroupDetailService {
 	 */
 
 	@Override
-	public ReportGroupDetailDto saveOrUpateReportGroupDetail(ReportGroupDetailDto reportGroupDetailDto) {
+	public ReportGroupDetailDto saveOrUpateReportGroupDetail(ReportGroupDetailDto reportGroupDetailDto) throws Exception {
 		logger.info("ReportGroupDetailServiceImpl -> saveOrUpateReportGroupDetail");		
 
-		ReportGroupDetail reportGroupDetail = new ReportGroupDetail();
-		BeanUtils.copyProperties(reportGroupDetailDto, reportGroupDetail);
-		
-		if(reportGroupDetail.getReportGroupDetailId() == null || reportGroupDetail.getReportGroupDetailId() <= 0) {
-			reportGroupDetail.setReportGroupDetailId(null);
-			reportGroupDetail.setUpdateCount(0);
-		}else{
-			reportGroupDetail.setUpdateCount(reportGroupDetailDto.getUpdateCount()+1);
+		try {
+			ReportGroupDetail reportGroupDetail = new ReportGroupDetail();
+			if (reportGroupDetailDto.getReportGroupDetailId() != null && reportGroupDetailDto.getReportGroupDetailId() > 0) {
+				reportGroupDetail = getEntityById(ReportGroupDetail.class,reportGroupDetailDto.getReportGroupDetailId());
+				checkConcurrencyControl(reportGroupDetail.getUpdateCount(),reportGroupDetailDto.getUpdateCount());
+			}
+			
+			BeanUtils.copyProperties(reportGroupDetailDto, reportGroupDetail);
+			
+			if(reportGroupDetail.getReportGroupDetailId() == null || reportGroupDetail.getReportGroupDetailId() <= 0) {
+				reportGroupDetail.setReportGroupDetailId(null);
+				reportGroupDetail.setUpdateCount(0);
+			}else{
+				reportGroupDetail.setUpdateCount(reportGroupDetailDto.getUpdateCount()+1);
+			}
+			reportGroupDetail.setUpdateDatetime(new Date());
+			reportGroupDetail = this.reportGroupDetailDao.saveOrUpateReportGroupDetail(reportGroupDetail);
+			BeanUtils.copyProperties(reportGroupDetail, reportGroupDetailDto);
+			if(reportGroupDetailDto.getDeleted() != 1){
+				Report report = this.reportGroupDetailDao.getReportById(reportGroupDetail.getReportId());
+				reportGroupDetailDto.setReportId(report.getReportId());
+				reportGroupDetailDto.setReportCode(report.getReportCode());
+				reportGroupDetailDto.setReportName(report.getReportName());
+			}
+			return reportGroupDetailDto;
+		} catch (Exception e) {
+			throw e;
 		}
-		reportGroupDetail.setUpdateDatetime(new Date());
-		reportGroupDetail = this.reportGroupDetailDao.saveOrUpateReportGroupDetail(reportGroupDetail);
-		BeanUtils.copyProperties(reportGroupDetail, reportGroupDetailDto);
-		if(reportGroupDetailDto.getDeleted() != 1){
-			Report report = this.reportGroupDetailDao.getReportById(reportGroupDetail.getReportId());
-			reportGroupDetailDto.setReportId(report.getReportId());
-			reportGroupDetailDto.setReportCode(report.getReportCode());
-			reportGroupDetailDto.setReportName(report.getReportName());
-		}
-		return reportGroupDetailDto;
 	}
 	
 
