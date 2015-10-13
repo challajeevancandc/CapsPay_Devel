@@ -13,6 +13,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.capspay.controller.ErrorHandlingController;
 import com.capspay.dto.client.ClientBenefitGroupDto;
 import com.capspay.service.client.ClientBenefitGroupService;
 
@@ -25,7 +26,7 @@ import com.capspay.service.client.ClientBenefitGroupService;
  */
 
 @RestController
-public class ClientBenefitGroupController {
+public class ClientBenefitGroupController extends ErrorHandlingController {
 	private static final Logger logger = LoggerFactory.getLogger(ClientBenefitGroupController.class);
 	
 	@Autowired
@@ -39,17 +40,16 @@ public class ClientBenefitGroupController {
 
 	@RequestMapping(value = "/clientBenefitGroupController/getClientBenefitGroupList", method = RequestMethod.GET)
 	public @ResponseBody
-	List<ClientBenefitGroupDto> getClientBenefitGroupList(@RequestParam Long clientId) {
+	List<ClientBenefitGroupDto> getClientBenefitGroupList(@RequestParam Long clientId) throws Exception {
 		logger.info("ClientBenefitGroupController -> getClientBenefitGroupList");
 		List<ClientBenefitGroupDto> clientBenefitGroupDto = new ArrayList<ClientBenefitGroupDto>();
 		try {
-
 			clientBenefitGroupDto = clientBenefitGroupService.getClientBenefitGroupList(clientId);
+			return clientBenefitGroupDto;
 
 		} catch (Exception e) {
-			e.printStackTrace();
+			throw e;
 		}
-		return clientBenefitGroupDto;
 	}
 	
 	/**
@@ -58,14 +58,13 @@ public class ClientBenefitGroupController {
 	 */
 	@RequestMapping(value = "/clientBenefitGroupController/saveOrUpdateClientBenefitGroup", method = RequestMethod.POST, headers = "Accept=application/json")
 	public @ResponseBody
-	ClientBenefitGroupDto saveOrUpdateClientBenefitGroup(@RequestBody ClientBenefitGroupDto clientBenefitGroupDto) {
+	ClientBenefitGroupDto saveOrUpdateClientBenefitGroup(@RequestBody ClientBenefitGroupDto clientBenefitGroupDto) throws Exception {
+		logger.info("clientBenefitGroupController -> saveOrUpdateClientBenefitGroup");
 		try {
-			logger.info("clientBenefitGroupController -> saveOrUpdateClientBenefitGroup");
 			clientBenefitGroupDto = this.clientBenefitGroupService.saveOrUpdateClientBenefitGroup(clientBenefitGroupDto);
 			return clientBenefitGroupDto;
 		} catch (Exception e) {
-			e.printStackTrace();
+			throw e;
 		}
-		return clientBenefitGroupDto;
 	}
 }
