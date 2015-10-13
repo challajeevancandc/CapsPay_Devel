@@ -13,6 +13,7 @@ import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.capspay.controller.ErrorHandlingController;
 import com.capspay.dto.combo.DeductionTypeComboDto;
 import com.capspay.dto.setup.DeductionTypeDto;
 import com.capspay.service.setup.DeductionTypeService;
@@ -26,7 +27,7 @@ import com.capspay.service.setup.DeductionTypeService;
  */
 
 @RestController
-public class DeductionTypeController {
+public class DeductionTypeController extends ErrorHandlingController {
 	private static final Logger logger = LoggerFactory.getLogger(DeductionTypeController.class);
 	
 	@Autowired
@@ -40,15 +41,15 @@ public class DeductionTypeController {
 
 	@RequestMapping(value = "/deductionTypeController/getDeductionTypeList", method = RequestMethod.GET)
 	public @ResponseBody
-	List<DeductionTypeDto> getDeductionTypeList(@Param("deductionClassId") Long deductionClassId) {
+	List<DeductionTypeDto> getDeductionTypeList(@Param("deductionClassId") Long deductionClassId) throws Exception{
 		List<DeductionTypeDto> deductionTypeListDto = new ArrayList<DeductionTypeDto>();
+		logger.info("DeductionTypeController -> getDeductionTypeList");
 		try {
-			logger.info("DeductionTypeController -> getDeductionTypeList");
 			deductionTypeListDto = deductionTypeService.getDeductionTypeList(deductionClassId);
+			return deductionTypeListDto;
 		} catch (Exception e) {
-			e.printStackTrace();
+			throw e;
 		}
-		return deductionTypeListDto;
 	}
 	
 	/**
@@ -56,16 +57,14 @@ public class DeductionTypeController {
 	 * 
 	 */
 	@RequestMapping(value = "/deductionTypeController/saveOrUpdateDeductionType", method = RequestMethod.POST, headers = "Accept=application/json")
-	public @ResponseBody
-	DeductionTypeDto saveOrUpdateDeductionType(@RequestBody DeductionTypeDto deductionTypeDto) {
+	public @ResponseBody DeductionTypeDto saveOrUpdateDeductionType(@RequestBody DeductionTypeDto deductionTypeDto) throws Exception {
+		logger.info("DeductionTypeController -> saveOrUpdateDeductionType");
 		try {
-			logger.info("DeductionTypeController -> saveOrUpdateDeductionType");
 			deductionTypeDto = this.deductionTypeService.saveOrUpateDeductionType(deductionTypeDto);
 			return deductionTypeDto;
 		} catch (Exception e) {
-			e.printStackTrace();
+			throw e;
 		}
-		return deductionTypeDto;
 	}
 	
 	/**
@@ -75,16 +74,15 @@ public class DeductionTypeController {
 	 */
 
 	@RequestMapping(value = "/deductionTypeController/getDeductionTypeComboList", method = RequestMethod.GET)
-	public @ResponseBody
-	List<DeductionTypeComboDto> getDeductionTypeComboList() {
+	public @ResponseBody List<DeductionTypeComboDto> getDeductionTypeComboList() throws Exception {
+		logger.info("DeductionTypeController -> getDeductionTypeComboList");
 		List<DeductionTypeComboDto> deductionTypeComboList = new ArrayList<DeductionTypeComboDto>();
 		try {
-			logger.info("DeductionTypeController -> getDeductionTypeComboList");
 			deductionTypeComboList = deductionTypeService.getDeductionTypeComboList();
+			return deductionTypeComboList;
 		} catch (Exception e) {
-			e.printStackTrace();
+			throw e;
 		}
-		return deductionTypeComboList;
 	}
 	
 	public void setDeductionTypeService(DeductionTypeService deductionTypeService) {
