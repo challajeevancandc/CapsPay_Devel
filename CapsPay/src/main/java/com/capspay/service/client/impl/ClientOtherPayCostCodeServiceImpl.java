@@ -17,6 +17,7 @@ import com.capspay.dao.client.ClientOtherPayCostCodeDao;
 import com.capspay.dto.client.ClientOtherPayCostCodeDto;
 import com.capspay.model.client.ClientOtherPayCostCode;
 import com.capspay.service.client.ClientOtherPayCostCodeService;
+import com.capspay.service.common.ConcurrencyControllServiceUtility;
 
 /**
  * @author apuppala
@@ -24,7 +25,7 @@ import com.capspay.service.client.ClientOtherPayCostCodeService;
  */
 @Service("clientOtherPayCostCodeService")
 @Transactional
-public class ClientOtherPayCostCodeServiceImpl implements ClientOtherPayCostCodeService {
+public class ClientOtherPayCostCodeServiceImpl extends ConcurrencyControllServiceUtility implements ClientOtherPayCostCodeService {
 	
 	private static final Logger logger = LoggerFactory.getLogger(ClientOtherPayCostCodeServiceImpl.class);
 	
@@ -39,13 +40,13 @@ public class ClientOtherPayCostCodeServiceImpl implements ClientOtherPayCostCode
 	 * @return ClientOtherPayCostCodeDto
 	 */
 	@Override
-	public List<ClientOtherPayCostCodeDto> getClientOtherPayCostCodeList(Long clientId, Long contractId) {
+	public List<ClientOtherPayCostCodeDto> getClientOtherPayCostCodeList(Long clientId, Long contractId) throws Exception {
 		logger.info("ClientOtherPayCostCodeServiceImpl -> getClientOtherPayCostCodeList");
 		List<ClientOtherPayCostCodeDto> clientOtherPayCostCodeDto = new ArrayList<ClientOtherPayCostCodeDto>();
 		try {
 			clientOtherPayCostCodeDto = clientOtherPayCostCodeDao.getClientOtherPayCostCodeList(clientId, contractId);
 		} catch (Exception e) {
-			e.printStackTrace();
+			throw e;
 		}
 		return clientOtherPayCostCodeDto;
 	}
@@ -55,11 +56,16 @@ public class ClientOtherPayCostCodeServiceImpl implements ClientOtherPayCostCode
 	 * 
 	 */
 	@Override
-	public ClientOtherPayCostCodeDto saveOrUpdateClientExpenseCostCode(ClientOtherPayCostCodeDto clientOtherPayCostCodeDto) {
+	public ClientOtherPayCostCodeDto saveOrUpdateClientExpenseCostCode(ClientOtherPayCostCodeDto clientOtherPayCostCodeDto) throws Exception{
 		logger.info("ClientOtherPayCostCodeServiceImpl -> saveOrUpdateClientExpenseCostCode");
-		ClientOtherPayCostCode clientOtherPayCostCode = new ClientOtherPayCostCode();
+		
 		try {
 			Date effectiveDate = simpleDateFormat.parse("2008-01-01");
+			ClientOtherPayCostCode clientOtherPayCostCode = new ClientOtherPayCostCode();
+			if (clientOtherPayCostCodeDto.getClientOtherPayCostCodeId() != null && clientOtherPayCostCodeDto.getClientOtherPayCostCodeId() > 0) {
+				clientOtherPayCostCode = getEntityById(ClientOtherPayCostCode.class,clientOtherPayCostCodeDto.getClientOtherPayCostCodeId());
+				checkConcurrencyControl(clientOtherPayCostCode.getUpdateCount(),clientOtherPayCostCodeDto.getUpdateCount());
+			}
 			BeanUtils.copyProperties(clientOtherPayCostCodeDto, clientOtherPayCostCode);
 			if(clientOtherPayCostCode.getClientOtherPayCostCodeId()<=0) {
 				clientOtherPayCostCode.setClientOtherPayCostCodeId(null);
@@ -77,10 +83,10 @@ public class ClientOtherPayCostCodeServiceImpl implements ClientOtherPayCostCode
 			if(clientOtherPayCostCodeDto.getDeleted() != 1){
 				clientOtherPayCostCodeDto = clientOtherPayCostCodeDao.getClientOtherPayCostCodeListById(clientOtherPayCostCodeDto.getClientOtherPayCostCodeId());
 			}
+			return clientOtherPayCostCodeDto;
 		} catch (Exception e) {
-			e.printStackTrace();
+			throw e;
 		} 
-		return clientOtherPayCostCodeDto;
 	}
 
 	public void setClientOtherPayCostCodeDao(ClientOtherPayCostCodeDao clientOtherPayCostCodeDao) {

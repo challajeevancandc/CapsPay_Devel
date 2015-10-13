@@ -13,6 +13,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.capspay.controller.ErrorHandlingController;
 import com.capspay.dto.client.ClientOtherPayCostCodeDto;
 import com.capspay.service.client.ClientOtherPayCostCodeService;
 
@@ -25,7 +26,7 @@ import com.capspay.service.client.ClientOtherPayCostCodeService;
  */
 
 @RestController
-public class ClientOtherPayCostCodeController {
+public class ClientOtherPayCostCodeController extends ErrorHandlingController {
 	
 	private static final Logger logger = LoggerFactory.getLogger(ClientOtherPayCostCodeController.class);
 	
@@ -40,15 +41,16 @@ public class ClientOtherPayCostCodeController {
 
 	@RequestMapping(value = "/clientOtherPayCostCodeController/getClientOtherPayCostCodeList", method = RequestMethod.GET)
 	public @ResponseBody
-	List<ClientOtherPayCostCodeDto> getClientOtherPayCostCodeList(@RequestParam Long clientId, @RequestParam Long contractId) {
+	List<ClientOtherPayCostCodeDto> getClientOtherPayCostCodeList(@RequestParam Long clientId, @RequestParam Long contractId) throws Exception {
 		logger.info("ClientOtherPayCostCodeController -> getClientOtherPayCostCodeList");
 		List<ClientOtherPayCostCodeDto> ClientOtherPayCostCodeDtoList = new ArrayList<ClientOtherPayCostCodeDto>();
 		try {
-				ClientOtherPayCostCodeDtoList =  clientOtherPayCostCodeService.getClientOtherPayCostCodeList(clientId, contractId);
+			ClientOtherPayCostCodeDtoList =  clientOtherPayCostCodeService.getClientOtherPayCostCodeList(clientId, contractId);
+			return ClientOtherPayCostCodeDtoList;
 		} catch (Exception e) {
-			e.printStackTrace();
+			throw e;
 		}
-		return ClientOtherPayCostCodeDtoList;
+		
 	}
 	
 	/**
@@ -57,13 +59,13 @@ public class ClientOtherPayCostCodeController {
 	 */
 	@RequestMapping(value = "/clientOtherPayCostCodeController/saveOrUpdateClientOtherPayCostCode", method = RequestMethod.POST, headers = "Accept=application/json")
 	public @ResponseBody
-	ClientOtherPayCostCodeDto saveOrUpdateClientOtherPayCostCode(@RequestBody ClientOtherPayCostCodeDto clientOtherPayCostCodeDto) {
+	ClientOtherPayCostCodeDto saveOrUpdateClientOtherPayCostCode(@RequestBody ClientOtherPayCostCodeDto clientOtherPayCostCodeDto) throws Exception {
 		logger.info("ClientOtherPayCostCodeController -> saveOrUpdateClientOtherPayCostCode");
 		try {
 			clientOtherPayCostCodeDto = clientOtherPayCostCodeService.saveOrUpdateClientExpenseCostCode(clientOtherPayCostCodeDto);
+			return clientOtherPayCostCodeDto;
 		} catch (Exception e) {
-			e.printStackTrace();
+			throw e;
 		}
-		return clientOtherPayCostCodeDto;
 	}
 }
