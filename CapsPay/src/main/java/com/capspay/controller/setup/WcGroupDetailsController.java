@@ -12,6 +12,7 @@ import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.capspay.controller.ErrorHandlingController;
 import com.capspay.dto.setup.WcGroupDetailDto;
 import com.capspay.service.setup.WcGroupDetailService;
 
@@ -24,7 +25,7 @@ import com.capspay.service.setup.WcGroupDetailService;
  */
 
 @RestController
-public class WcGroupDetailsController {
+public class WcGroupDetailsController extends ErrorHandlingController {
 	private static final Logger logger = LoggerFactory.getLogger(WcGroupDetailsController.class);
 	
 	@Autowired
@@ -38,15 +39,15 @@ public class WcGroupDetailsController {
 
 	@RequestMapping(value = "/wcGroupDetailsController/getWcGroupDetailList", method = RequestMethod.GET)
 	public @ResponseBody
-	List<WcGroupDetailDto> getWcGroupDetailList(Long wcGroupId, String state) {
+	List<WcGroupDetailDto> getWcGroupDetailList(Long wcGroupId, String state) throws Exception {
 		List<WcGroupDetailDto> wcGroupDetailDtoList = new ArrayList<WcGroupDetailDto>();
+		logger.info("WcGroupDetailController -> getWcGroupDetailList");
 		try {
-			logger.info("WcGroupDetailController -> getWcGroupDetailList");
 			wcGroupDetailDtoList = wcGroupDetailService.getWcGroupDetailList(wcGroupId, state);
+			return wcGroupDetailDtoList;
 		} catch (Exception e) {
-			e.printStackTrace();
+			throw e;
 		}
-		return wcGroupDetailDtoList;
 	}
 	
 	/**
@@ -55,15 +56,14 @@ public class WcGroupDetailsController {
 	 */
 	@RequestMapping(value = "/wcGroupDetailsController/saveOrUpateWcGroupDetail", method = RequestMethod.POST, headers = "Accept=application/json")
 	public @ResponseBody
-	WcGroupDetailDto saveOrUpateWcGroupDetail(@RequestBody WcGroupDetailDto wcGroupDetailDto) {
+	WcGroupDetailDto saveOrUpateWcGroupDetail(@RequestBody WcGroupDetailDto wcGroupDetailDto) throws Exception {
 		try {
 			logger.info("WcGroupDetailController -> saveOrUpateWcGroupDetail");
 			wcGroupDetailDto = this.wcGroupDetailService.saveOrUpateWcGroupDetail(wcGroupDetailDto);
 			return wcGroupDetailDto;
 		} catch (Exception e) {
-			e.printStackTrace();
+			throw e;
 		}
-		return wcGroupDetailDto;
 	}
 
 	public void setWcGroupDetailService(WcGroupDetailService wcGroupDetailService) {

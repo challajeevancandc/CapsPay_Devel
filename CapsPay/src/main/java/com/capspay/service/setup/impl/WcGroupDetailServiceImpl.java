@@ -15,11 +15,12 @@ import com.capspay.dao.setup.WcGroupDetailDao;
 import com.capspay.dto.setup.WcGroupDetailDto;
 import com.capspay.model.setup.WcCode;
 import com.capspay.model.setup.WcGroupDetail;
+import com.capspay.service.common.ConcurrencyControllServiceUtility;
 import com.capspay.service.setup.WcGroupDetailService;
 
 @Service(value = "wcGroupDetailService")
 @Transactional
-public class WcGroupDetailServiceImpl implements WcGroupDetailService {
+public class WcGroupDetailServiceImpl extends ConcurrencyControllServiceUtility implements WcGroupDetailService {
 	
 	private static final Logger logger = LoggerFactory.getLogger(WcGroupDetailServiceImpl.class);
 	
@@ -32,21 +33,24 @@ public class WcGroupDetailServiceImpl implements WcGroupDetailService {
 	 */
 
 	@Override
-	public List<WcGroupDetailDto> getWcGroupDetailList(Long wcGroupId, String state) {
-
-		List<WcGroupDetail> wcGroupDetailList = wcGroupDetailDao.getWcGroupDetailList(wcGroupId, state);
+	public List<WcGroupDetailDto> getWcGroupDetailList(Long wcGroupId, String state) throws Exception {
 		logger.info("WcGroupDetailServiceImpl -> getWcGroupDetailList");
-		List<WcGroupDetailDto> wcGroupDetailDtoList = new ArrayList<WcGroupDetailDto>();
-		for (WcGroupDetail wcGroupDetail : wcGroupDetailList) {
-			WcGroupDetailDto wcGroupDetailDto = new WcGroupDetailDto();
-			BeanUtils.copyProperties(wcGroupDetail, wcGroupDetailDto);
-			
-			WcCode wcCode = wcGroupDetail.getWcCodeObj();
-			wcGroupDetailDto.setWcCodeId(wcCode.getWcCodeId());
-			wcGroupDetailDto.setWcCode(wcCode.getWcCode());
-			wcGroupDetailDtoList.add(wcGroupDetailDto);
+		try {
+			List<WcGroupDetail> wcGroupDetailList = wcGroupDetailDao.getWcGroupDetailList(wcGroupId, state);
+			List<WcGroupDetailDto> wcGroupDetailDtoList = new ArrayList<WcGroupDetailDto>();
+			for (WcGroupDetail wcGroupDetail : wcGroupDetailList) {
+				WcGroupDetailDto wcGroupDetailDto = new WcGroupDetailDto();
+				BeanUtils.copyProperties(wcGroupDetail, wcGroupDetailDto);
+				
+				WcCode wcCode = wcGroupDetail.getWcCodeObj();
+				wcGroupDetailDto.setWcCodeId(wcCode.getWcCodeId());
+				wcGroupDetailDto.setWcCode(wcCode.getWcCode());
+				wcGroupDetailDtoList.add(wcGroupDetailDto);
+			}
+			return wcGroupDetailDtoList;
+		} catch (Exception e) {
+			throw e;
 		}
-		return wcGroupDetailDtoList;
 	}
 	
 	/**
@@ -54,27 +58,35 @@ public class WcGroupDetailServiceImpl implements WcGroupDetailService {
 	 */
 
 	@Override
-	public WcGroupDetailDto saveOrUpateWcGroupDetail(WcGroupDetailDto wcGroupDetailDto) {
+	public WcGroupDetailDto saveOrUpateWcGroupDetail(WcGroupDetailDto wcGroupDetailDto) throws Exception {
 		logger.info("WcGroupDetailServiceImpl -> saveOrUpateWcGroupDetail");		
 
-		WcGroupDetail wcGroupDetail = new WcGroupDetail();
-		BeanUtils.copyProperties(wcGroupDetailDto, wcGroupDetail);
-		
-		if(wcGroupDetail.getWcGroupDetailId() == null || wcGroupDetail.getWcGroupDetailId() <= 0) {
-			wcGroupDetail.setWcGroupDetailId(null);
-			wcGroupDetail.setUpdateCount(0);
-		}else{
-			wcGroupDetail.setUpdateCount(wcGroupDetailDto.getUpdateCount()+1);
+		try {
+			WcGroupDetail wcGroupDetail = new WcGroupDetail();
+			if (wcGroupDetailDto.getWcGroupDetailId() != null && wcGroupDetailDto.getWcGroupDetailId() > 0) {
+				wcGroupDetail = getEntityById(WcGroupDetail.class,wcGroupDetailDto.getWcGroupDetailId());
+				checkConcurrencyControl(wcGroupDetail.getUpdateCount(),wcGroupDetailDto.getUpdateCount());
+			}
+			BeanUtils.copyProperties(wcGroupDetailDto, wcGroupDetail);
+			
+			if(wcGroupDetail.getWcGroupDetailId() == null || wcGroupDetail.getWcGroupDetailId() <= 0) {
+				wcGroupDetail.setWcGroupDetailId(null);
+				wcGroupDetail.setUpdateCount(0);
+			}else{
+				wcGroupDetail.setUpdateCount(wcGroupDetailDto.getUpdateCount()+1);
+			}
+			wcGroupDetail.setUpdateDatetime(new Date());
+			wcGroupDetail = this.wcGroupDetailDao.saveOrUpateWcGroupDetail(wcGroupDetail);
+			BeanUtils.copyProperties(wcGroupDetail, wcGroupDetailDto);
+			if(wcGroupDetailDto.getDeleted() != 1){
+				WcCode wcCode = this.wcGroupDetailDao.getWcCodeById(wcGroupDetail.getWcCodeId());
+				wcGroupDetailDto.setWcCodeId(wcCode.getWcCodeId());
+				wcGroupDetailDto.setWcCode(wcCode.getWcCode());
+			}
+			return wcGroupDetailDto;
+		} catch (Exception e) {
+			throw e;
 		}
-		wcGroupDetail.setUpdateDatetime(new Date());
-		wcGroupDetail = this.wcGroupDetailDao.saveOrUpateWcGroupDetail(wcGroupDetail);
-		BeanUtils.copyProperties(wcGroupDetail, wcGroupDetailDto);
-		if(wcGroupDetailDto.getDeleted() != 1){
-			WcCode wcCode = this.wcGroupDetailDao.getWcCodeById(wcGroupDetail.getWcCodeId());
-			wcGroupDetailDto.setWcCodeId(wcCode.getWcCodeId());
-			wcGroupDetailDto.setWcCode(wcCode.getWcCode());
-		}
-		return wcGroupDetailDto;
 	}
 
 	public void setWcGroupDetailDao(WcGroupDetailDao wcGroupDetailDao) {
