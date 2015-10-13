@@ -38,6 +38,14 @@ Ext.define('CapsPay.view.adminview.system.expensedefinitions.ExpenseDefinitionCo
 		this.resetFormFields(this.lookupReference('expenseDefinitionForm'));
 	},
 	
+	// Refreshing the grid data
+	onRefreshBtnClick : function(btn) {
+		this.expenseScaleRateList = [];
+		this.expenseScaleRateId = undefined;
+		this.reloadGrid(this.lookupReference('expenseDefinitionGrid'),	this.lookupReference('expenseDefinitionForm'));
+		
+	},
+	
 	onContractNameSelect : function(combo, record, eOpts){
 			for(var i =0 ; i < this.expenseScaleRateList.length ; i++){
 				if(record.get('contractId') == this.expenseScaleRateList[i].contractId ){
