@@ -13,4 +13,6 @@ public interface ClientService {
 	
 	List<Object[]> getCurrentClientDetailByClientId(final Long clientId)  throws Exception;
 	
+	ClientDto saveOrUpdateClient(ClientDto clientDto) throws Exception;
+	
 }

@@ -60,7 +60,7 @@ public class ClientController extends ErrorHandlingController {
 	public @ResponseBody
 	ClientDto saveOrUpdateClients(@RequestBody ClientDto clientDto)  throws Exception {
 		logger.info("clientController -> saveOrUpdateClients");
-		return clientDto;
+		return this.clientService.saveOrUpdateClient(clientDto);
 	}
 	
 	@RequestMapping(value = "/clientsController/getCurrentClientDetailByClientId", method = RequestMethod.GET)
