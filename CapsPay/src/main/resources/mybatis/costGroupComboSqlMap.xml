@@ -7,7 +7,7 @@
     <select id="getCostGroupComboList" parameterType="java.util.Map" resultType="com.capspay.dto.combo.CostGroupComboDto">
     	SELECT t1.idcost_group AS costGroupid,
     		   t1.cost_group AS costGroup,
-    		   t1.description AS description,
+    		   t1.description AS costGroupDescription,
 		       t1.acct_type AS accountType,
 		       t1.Deleted AS deleted,
 		       t1.update_count AS updateCount,

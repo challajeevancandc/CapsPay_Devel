@@ -11,9 +11,11 @@ import com.capspay.dto.setup.CostGroupOverHeadDto;
  */
 public interface CostGroupDetailService {
 	
-	List<CostGroupDetailDto> getCostGroupCostCodeList(Long costGroupId, String costCode, Long categoryTypeId);
+	List<CostGroupDetailDto> getCostGroupCostCodeList(Long eorId, Long costGroupId, String tk1Value, Long categoryTypeId);
 	
 	List<CostGroupOverHeadDto> getCostGroupOverHeadList(Long costGroupId, Long eorId, Long categoryTypeId);
 	
 	CostGroupOverHeadDto saveOrUpdateCostGroupOverHead(CostGroupOverHeadDto costGroupOverHeadDto);
+	
+	CostGroupDetailDto saveOrUpdateCostGroupDetail(CostGroupDetailDto costGroupDetailDto);
 }

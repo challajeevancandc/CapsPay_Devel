@@ -6,10 +6,18 @@
 
 Ext.define('CapsPay.model.setup.CostGroupDetail', {
 	extend : 'Ext.data.Model',
-	idProperty : 'costGroupOverheadTypeId',
+	idProperty : 'costGroupDetailId',
 	fields : [
 			{
-				name : 'costGroupOverheadTypeId',
+				name : 'costGroupDetailId',
+				type : 'int'
+			},
+			{
+				name : 'costGroupId',
+				type : 'int'
+			},
+			{
+				name : 'costCodeId',
 				type : 'int'
 			},
 			{
@@ -17,28 +25,15 @@ Ext.define('CapsPay.model.setup.CostGroupDetail', {
 				type : 'string'
 			},
 			{
-				name : 'tk1',
-				type : 'string'
+				name : 'categoryTypeId',
+				type : 'int'
 			},
 			{
-				name : 'tk2',
-				type : 'string'
+				name : 'eorId',
+				type : 'int'
 			},
 			{
-				name : 'tk3',
-				type : 'string'
-			},
-			{
-				name : 'tk4',
-				type : 'string'
-			},
-			{
-				name : 'tk5',
-				type : 'string'
-			},
-			
-			{
-				name : 'category',
+				name : 'costGroup',
 				type : 'string'
 			},
 			{
@@ -46,28 +41,27 @@ Ext.define('CapsPay.model.setup.CostGroupDetail', {
 				type : 'string'
 			},
 			{
-				name : 'costGroupDetailId',
-				type : 'int'
-			},
-			{
-				name : 'categoryTypeId',
-				type : 'int'
-			},
-
-			{
-				name : 'overheadType',
+				name : 'tk1Value',
 				type : 'string'
 			},
 			{
-				name : 'costGroupId',
-				type : 'int'
+				name : 'tk2Value',
+				type : 'string'
 			},
 			{
-				name : 'overheadTypeId',
-				type : 'int'
+				name : 'tk3Value',
+				type : 'string'
 			},
 			{
-				name : 'costCode',
+				name : 'tk4Value',
+				type : 'string'
+			},
+			{
+				name : 'tk5Value',
+				type : 'string'
+			},			
+			{
+				name : 'categoryType',
 				type : 'string'
 			},
 			{
