@@ -10,10 +10,10 @@ Ext.define('CapsPay.view.adminview.client.clients.ClientsModel', {
 		/*Clients store declaration*/
 		clientList : {
 			 model : 'CapsPay.model.client.Clients',
-			 autoLoad : true,
+			 autoLoad : false,
 			 autoDestroy : true,
 			 remoteSort:true,
-			 pageSize: 100,//Helper.getDefaultPageSize(),
+			 pageSize: 200,//Helper.getDefaultPageSize(),
 			 startIndex: 0,
 			 remoteFilter:true,
 			 sorters:[{
@@ -24,7 +24,7 @@ Ext.define('CapsPay.view.adminview.client.clients.ClientsModel', {
 				type : 'ajax',
 				url : 'clientsController/getClientsList',
 				extraParams : {
-					eorId : 1
+					eorId : 1//Helper.getEorId()
 				},
 				simpleSortMode: true,
 	            startParam: 'startIndex',

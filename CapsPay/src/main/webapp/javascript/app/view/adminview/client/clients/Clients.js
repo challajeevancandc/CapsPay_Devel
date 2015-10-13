@@ -100,7 +100,7 @@ Ext.define('CapsPay.view.adminview.client.clients.Clients', {
 			minWidth : 100,
 			hidden : true,
 			align : 'center',
-			dataIndex : 'clientNumber'
+			dataIndex : 'amCustomerNum'
 		}, {
 			text : 'Client Coordinator Email',
 			minWidth : 150,
@@ -230,7 +230,7 @@ Ext.define('CapsPay.view.adminview.client.clients.Clients', {
 			align : 'center',
 			dataIndex : 'isNoBillingCutoffs'
 		}, {
-			text : 'IdClientParent',
+			text : 'ClientParentId',
 			hidden : true,
 			minWidth : 120,
 			align : 'center',
@@ -245,7 +245,7 @@ Ext.define('CapsPay.view.adminview.client.clients.Clients', {
 			hidden : true,
 			minWidth : 100,
 			align : 'center',
-			dataIndex : 'isForceSUIOnRes'
+			dataIndex : 'isForceSuiOnRes'
 		}, {
 			text : 'Force WC Res',
 			hidden : true,
@@ -301,7 +301,7 @@ Ext.define('CapsPay.view.adminview.client.clients.Clients', {
 			text : 'InvoiceGroupCount',
 			minWidth : 120,
 			hidden : true,
-			dataIndex : 'invoiceGroupCount'
+			dataIndex : 'invoiceCount'
 		}, {
 			text : 'WageBasePerClient',
 			minWidth : 120,
@@ -340,7 +340,7 @@ Ext.define('CapsPay.view.adminview.client.clients.Clients', {
 	}, {
 		xtype : 'client-clientsform',
 		region : 'south',
-		url : '',//'clientsController/saveOrUpdateClients',
+		url : 'clientsController/saveOrUpdateClients',
 		flex : 3,
 		maxHeight : 500,
 		split : true,
