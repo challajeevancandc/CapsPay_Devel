@@ -6,7 +6,7 @@ import com.capspay.dto.setup.FutaCreditReductionDto;
 
 public interface FutaCreditReductionService {
 
-	List<FutaCreditReductionDto> getFutaCreditReductionList();
+	List<FutaCreditReductionDto> getFutaCreditReductionList() throws Exception;
 
-	FutaCreditReductionDto saveOrUpdateFutaCreditReduction(FutaCreditReductionDto futaCreditReductionDto);
+	FutaCreditReductionDto saveOrUpdateFutaCreditReduction(FutaCreditReductionDto futaCreditReductionDto) throws Exception;
 }
