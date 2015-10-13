@@ -15,6 +15,7 @@ import com.capspay.dao.client.ClientTruckLoadingDateDao;
 import com.capspay.dto.client.ClientTruckLoadingDateDto;
 import com.capspay.model.client.ClientTruckLoadingDate;
 import com.capspay.service.client.ClientTruckLoadingDateService;
+import com.capspay.service.common.ConcurrencyControllServiceUtility;
 
 /**
  * This service class performs CRUD operation for the
@@ -26,7 +27,7 @@ import com.capspay.service.client.ClientTruckLoadingDateService;
 
 @Service(value = "clientTruckLoadingDateService")
 @Transactional
-public class ClientTruckLoadingDateServiceImpl implements ClientTruckLoadingDateService {
+public class ClientTruckLoadingDateServiceImpl extends ConcurrencyControllServiceUtility implements ClientTruckLoadingDateService {
 
 	private static final Logger logger = LoggerFactory.getLogger(ClientTruckLoadingDateServiceImpl.class);
 
@@ -38,16 +39,20 @@ public class ClientTruckLoadingDateServiceImpl implements ClientTruckLoadingDate
 	 * ClientTruckLoadingDate dtos.
 	 */
 	@Override
-	public List<ClientTruckLoadingDateDto> getClientTruckLoadingDateList(Long clientId, Integer yearKey) {
-		List<ClientTruckLoadingDate> clientTruckLoadingDateList = clientTruckLoadingDateDao.getClientTruckLoadingDateList(clientId, yearKey);
-		logger.info("ClientTruckLoadingDateServiceImpl -> saveOrUpdateClientTruckLoadingDate");
-		List<ClientTruckLoadingDateDto> result = new ArrayList<ClientTruckLoadingDateDto>();
-		for (ClientTruckLoadingDate clientTruckLoadingDate : clientTruckLoadingDateList) {
-			ClientTruckLoadingDateDto clientTruckLoadingDateDto = new ClientTruckLoadingDateDto();
-			BeanUtils.copyProperties(clientTruckLoadingDate, clientTruckLoadingDateDto);
-			result.add(clientTruckLoadingDateDto);
+	public List<ClientTruckLoadingDateDto> getClientTruckLoadingDateList(Long clientId, Integer yearKey) throws Exception {
+		logger.info("ClientTruckLoadingDateServiceImpl -> getClientTruckLoadingDateList");
+		try {
+			List<ClientTruckLoadingDate> clientTruckLoadingDateList = clientTruckLoadingDateDao.getClientTruckLoadingDateList(clientId, yearKey);
+			List<ClientTruckLoadingDateDto> result = new ArrayList<ClientTruckLoadingDateDto>();
+			for (ClientTruckLoadingDate clientTruckLoadingDate : clientTruckLoadingDateList) {
+				ClientTruckLoadingDateDto clientTruckLoadingDateDto = new ClientTruckLoadingDateDto();
+				BeanUtils.copyProperties(clientTruckLoadingDate, clientTruckLoadingDateDto);
+				result.add(clientTruckLoadingDateDto);
+			}
+			return result;
+		} catch (Exception e) {
+			throw e;
 		}
-		return result;
 	}
 
 	/**
@@ -55,16 +60,24 @@ public class ClientTruckLoadingDateServiceImpl implements ClientTruckLoadingDate
 	 */
 
 	@Override
-	public ClientTruckLoadingDateDto saveOrUpdateClientTruckLoadingDate(ClientTruckLoadingDateDto clientTruckLoadingDateDto) {
-		ClientTruckLoadingDate clientTruckLoadingDate = new ClientTruckLoadingDate();
-		BeanUtils.copyProperties(clientTruckLoadingDateDto, clientTruckLoadingDate);
-		if (clientTruckLoadingDate.getClientTruckLoadingDateId() <= 0) {
-			clientTruckLoadingDate.setClientTruckLoadingDateId(null);
-		}
-		clientTruckLoadingDate = this.clientTruckLoadingDateDao.saveOrUpdateClientTruckLoadingDate(clientTruckLoadingDate);
+	public ClientTruckLoadingDateDto saveOrUpdateClientTruckLoadingDate(ClientTruckLoadingDateDto clientTruckLoadingDateDto) throws Exception {
 		logger.info("ClientTruckLoadingDateServiceImpl -> saveOrUpdateClientTruckLoadingDate");
-		BeanUtils.copyProperties(clientTruckLoadingDate, clientTruckLoadingDateDto);
-		return clientTruckLoadingDateDto;
+		try {
+			ClientTruckLoadingDate clientTruckLoadingDate = new ClientTruckLoadingDate();
+			if (clientTruckLoadingDateDto.getClientTruckLoadingDateId() != null && clientTruckLoadingDateDto.getClientTruckLoadingDateId() > 0) {
+				clientTruckLoadingDate = getEntityById(ClientTruckLoadingDate.class,clientTruckLoadingDateDto.getClientTruckLoadingDateId());
+				checkConcurrencyControl(clientTruckLoadingDate.getUpdateCount(),clientTruckLoadingDateDto.getUpdateCount());
+			}
+			BeanUtils.copyProperties(clientTruckLoadingDateDto, clientTruckLoadingDate);
+			if (clientTruckLoadingDate.getClientTruckLoadingDateId() <= 0) {
+				clientTruckLoadingDate.setClientTruckLoadingDateId(null);
+			}
+			clientTruckLoadingDate = this.clientTruckLoadingDateDao.saveOrUpdateClientTruckLoadingDate(clientTruckLoadingDate);
+			BeanUtils.copyProperties(clientTruckLoadingDate, clientTruckLoadingDateDto);
+			return clientTruckLoadingDateDto;
+		} catch (Exception e) {
+			throw e;
+		}
 	}
 
 	public void setClientTruckLoadingDateDao(ClientTruckLoadingDateDao clientTruckLoadingDateDao) {
