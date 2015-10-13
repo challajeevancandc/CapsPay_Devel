@@ -15,6 +15,7 @@ import org.springframework.stereotype.Service;
 import com.capspay.dao.setup.FutaCreditReductionDao;
 import com.capspay.dto.setup.FutaCreditReductionDto;
 import com.capspay.model.setup.FutaCreditReduction;
+import com.capspay.service.common.ConcurrencyControllServiceUtility;
 import com.capspay.service.setup.FutaCreditReductionService;
 
 /**
@@ -26,7 +27,7 @@ import com.capspay.service.setup.FutaCreditReductionService;
  */
 @Service(value = "futaCreditReductionService")
 @Transactional
-public class FutaCreditReductionServiceImpl implements FutaCreditReductionService {
+public class FutaCreditReductionServiceImpl extends ConcurrencyControllServiceUtility implements FutaCreditReductionService {
 	
 	private static final Logger logger = LoggerFactory.getLogger(FutaCreditReductionServiceImpl.class);
 
@@ -38,16 +39,20 @@ public class FutaCreditReductionServiceImpl implements FutaCreditReductionServic
 	 * FutaCreditReduction dtos.
 	 */
 	@Override
-	public List<FutaCreditReductionDto> getFutaCreditReductionList() {
-		List<FutaCreditReduction> futaCreditReductionList = futaCreditReductionDao.getFutaCreditReductionList();
-		logger.info("FutaCreditReductionServiceImpl -> getFutaCreditReductionList");
-		List<FutaCreditReductionDto> result = new ArrayList<FutaCreditReductionDto>();
-		for (FutaCreditReduction futaCreditReduction : futaCreditReductionList) {
-			FutaCreditReductionDto futaCreditReductionDto = new FutaCreditReductionDto();
-			BeanUtils.copyProperties(futaCreditReduction, futaCreditReductionDto);
-			result.add(futaCreditReductionDto);
+	public List<FutaCreditReductionDto> getFutaCreditReductionList() throws Exception {
+		try {
+			List<FutaCreditReduction> futaCreditReductionList = futaCreditReductionDao.getFutaCreditReductionList();
+			logger.info("FutaCreditReductionServiceImpl -> getFutaCreditReductionList");
+			List<FutaCreditReductionDto> result = new ArrayList<FutaCreditReductionDto>();
+			for (FutaCreditReduction futaCreditReduction : futaCreditReductionList) {
+				FutaCreditReductionDto futaCreditReductionDto = new FutaCreditReductionDto();
+				BeanUtils.copyProperties(futaCreditReduction, futaCreditReductionDto);
+				result.add(futaCreditReductionDto);
+			}
+			return result;
+		} catch (Exception e) {
+			throw e;
 		}
-		return result;
 	}
 
 	/**
@@ -55,21 +60,29 @@ public class FutaCreditReductionServiceImpl implements FutaCreditReductionServic
 	 */
 
 	@Override
-	public FutaCreditReductionDto saveOrUpdateFutaCreditReduction(FutaCreditReductionDto futaCreditReductionDto) {
-		FutaCreditReduction futaCreditReduction = new FutaCreditReduction();
-		BeanUtils.copyProperties(futaCreditReductionDto, futaCreditReduction);
-		if(futaCreditReduction.getFutaCreditReductionBillingId() == null || futaCreditReduction.getFutaCreditReductionBillingId() < 1){
-			futaCreditReduction.setFutaCreditReductionBillingId(null);
-			futaCreditReduction.setUpdateCount(0);
-			futaCreditReduction.setCreateDatetime(new Date());
-		} else {
-			futaCreditReduction.setUpdateCount(futaCreditReductionDto.getUpdateCount() + 1);
-		}
-		futaCreditReduction.setUpdateDatetime(new Date());
-		futaCreditReduction = this.futaCreditReductionDao.saveOrUpdateFutaCreditReduction(futaCreditReduction);
+	public FutaCreditReductionDto saveOrUpdateFutaCreditReduction(FutaCreditReductionDto futaCreditReductionDto) throws Exception {
 		logger.info("FutaCreditReductionServiceImpl -> saveOrUpdateFutaCreditReduction");
-		BeanUtils.copyProperties(futaCreditReduction, futaCreditReductionDto);
-		return futaCreditReductionDto;
+		try {
+			FutaCreditReduction futaCreditReduction = new FutaCreditReduction();
+			if (futaCreditReductionDto.getFutaCreditReductionBillingId() != null && futaCreditReductionDto.getFutaCreditReductionBillingId() > 0) {
+				futaCreditReduction = getEntityById(FutaCreditReduction.class,futaCreditReductionDto.getFutaCreditReductionBillingId());
+				checkConcurrencyControl(futaCreditReduction.getUpdateCount(),futaCreditReductionDto.getUpdateCount());
+			}
+			BeanUtils.copyProperties(futaCreditReductionDto, futaCreditReduction);
+			if(futaCreditReduction.getFutaCreditReductionBillingId() == null || futaCreditReduction.getFutaCreditReductionBillingId() < 1){
+				futaCreditReduction.setFutaCreditReductionBillingId(null);
+				futaCreditReduction.setUpdateCount(0);
+				futaCreditReduction.setCreateDatetime(new Date());
+			} else {
+				futaCreditReduction.setUpdateCount(futaCreditReductionDto.getUpdateCount() + 1);
+			}
+			futaCreditReduction.setUpdateDatetime(new Date());
+			futaCreditReduction = this.futaCreditReductionDao.saveOrUpdateFutaCreditReduction(futaCreditReduction);
+			BeanUtils.copyProperties(futaCreditReduction, futaCreditReductionDto);
+			return futaCreditReductionDto;
+		} catch (Exception e) {
+			throw e;
+		}
 	}
 
 	public void setFutaCreditReductionDao(FutaCreditReductionDao futaCreditReductionDao) {

@@ -12,6 +12,7 @@ import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.capspay.controller.ErrorHandlingController;
 import com.capspay.dto.setup.FutaCreditReductionDto;
 import com.capspay.service.setup.FutaCreditReductionService;
 
@@ -24,7 +25,7 @@ import com.capspay.service.setup.FutaCreditReductionService;
  */
 
 @RestController
-public class FutaCreditReductionController {
+public class FutaCreditReductionController extends ErrorHandlingController {
 	
 	private static final Logger logger = LoggerFactory.getLogger(FutaCreditReductionController.class);
 
@@ -37,23 +38,22 @@ public class FutaCreditReductionController {
 	 * @return
 	 */
 	@RequestMapping(value = "/futaCreditReductionController/getFutaCreditReductionList", method = RequestMethod.GET)
-	@ResponseBody
-	public List<FutaCreditReductionDto> getFutaCreditReductionList() {
+	@ResponseBody public List<FutaCreditReductionDto> getFutaCreditReductionList() throws Exception {
 		logger.info("FutaCreditReductionController -> getFutaCreditReductionList");
 		List<FutaCreditReductionDto> futaCreditReductionDtos = new ArrayList<FutaCreditReductionDto>();
 		try {
 			futaCreditReductionDtos = futaCreditReductionService.getFutaCreditReductionList();
+			return futaCreditReductionDtos;
 		} catch (Exception e) {
-			e.printStackTrace();
+			throw e;
 		}
-		return futaCreditReductionDtos;
 	}
 
 	// For adding/Updating/Deleting(means just update deleted column)
 	// pr_futa_credit_reduction(FutaCreditReduction) table data
 	@RequestMapping(value = "/futaCreditReductionController/saveOrUpdateFutaCreditReduction", method = RequestMethod.POST, headers = "Accept=application/json")
 	public @ResponseBody
-	FutaCreditReductionDto saveOrUpdateFutaCreditReduction(@RequestBody FutaCreditReductionDto futaCreditReductionDto) {
+	FutaCreditReductionDto saveOrUpdateFutaCreditReduction(@RequestBody FutaCreditReductionDto futaCreditReductionDto) throws Exception {
 		logger.info("FutaCreditReductionController -> saveOrUpdateFutaCreditReduction");
 		try {
 			futaCreditReductionDto = this.futaCreditReductionService.saveOrUpdateFutaCreditReduction(futaCreditReductionDto);
@@ -66,10 +66,10 @@ public class FutaCreditReductionController {
 			} else {
 				futaCreditReductionDto.setMessage("");
 			}
+			return futaCreditReductionDto;
 		} catch (Exception e) {
-			e.printStackTrace();
+			throw e;
 		}
-		return futaCreditReductionDto;
 	}
 
 	public void setFutaCreditReductionService(FutaCreditReductionService futaCreditReductionService) {
