@@ -18,6 +18,7 @@ import com.capspay.dto.client.ClientExpenseCostCodeBudgetDto;
 import com.capspay.dto.client.ClientExpenseCostCodeDto;
 import com.capspay.model.client.ClientExpenseCostCode;
 import com.capspay.service.client.ClientExpenseCostCodeService;
+import com.capspay.service.common.ConcurrencyControllServiceUtility;
 
 /**
  * @author apuppala
@@ -25,7 +26,7 @@ import com.capspay.service.client.ClientExpenseCostCodeService;
  */
 @Service("clientExpenseCostCodeService")
 @Transactional
-public class ClientExpenseCostCodeServiceImpl implements ClientExpenseCostCodeService {
+public class ClientExpenseCostCodeServiceImpl extends ConcurrencyControllServiceUtility implements ClientExpenseCostCodeService {
 	
 	private static final Logger logger = LoggerFactory.getLogger(ClientExpenseCostCodeServiceImpl.class);
 	
@@ -35,19 +36,19 @@ public class ClientExpenseCostCodeServiceImpl implements ClientExpenseCostCodeSe
 	ClientExpenseCostCodeDao clientExpenseCostCodeDao;
 
 	@Override
-	public List<ClientExpenseCostCodeDto> getClientExpenseCostCodeList(Long clientId, Long contractId) {
+	public List<ClientExpenseCostCodeDto> getClientExpenseCostCodeList(Long clientId, Long contractId) throws Exception {
 		logger.info("ClientExpenseCostCodeServiceImpl -> getClientExpenseCostCodeList");
 		List<ClientExpenseCostCodeDto> ClientExpenseCostCodeDtoList = new ArrayList<ClientExpenseCostCodeDto>();
 		try {
 			ClientExpenseCostCodeDtoList = clientExpenseCostCodeDao.getClientExpenseCostCodeList(clientId, contractId);
+			return ClientExpenseCostCodeDtoList;
 		} catch (Exception e) {
-			e.printStackTrace();
+			throw e;
 		}
-		return ClientExpenseCostCodeDtoList;
 	}
 
 	@Override
-	public ClientExpenseCostCodeDto saveOrUpdateClientExpenseCostCodeDto(ClientExpenseCostCodeDto clientExpenseCostCodeDto) {
+	public ClientExpenseCostCodeDto saveOrUpdateClientExpenseCostCodeDto(ClientExpenseCostCodeDto clientExpenseCostCodeDto) throws Exception {
 		logger.info("ClientExpenseCostCodeServiceImpl -> saveOrUpdateClientExpenseCostCodeDto");
 		
 		try {
@@ -71,22 +72,25 @@ public class ClientExpenseCostCodeServiceImpl implements ClientExpenseCostCodeSe
 			if(clientExpenseCostCodeDto.getDeleted()!= 1){
 				clientExpenseCostCodeDto = clientExpenseCostCodeDao.getClientExpenseCostCodeListById(clientExpenseCostCodeDto.getClientExpenseCostCodeId());
 			}
+			return clientExpenseCostCodeDto;
 		} catch (Exception e) {
-			e.printStackTrace();
+			throw e;
 		}
-		return clientExpenseCostCodeDto;
+		
 	}
 
 	@Override
-	public List<ClientExpenseCostCodeBudgetDto> getClientExpenseCostCodeBudgeList() {
+	public List<ClientExpenseCostCodeBudgetDto> getClientExpenseCostCodeBudgeList() throws Exception {
+		logger.info("ClientExpenseCostCodeServiceImpl -> getClientExpenseCostCodeBudgeList");
 		List<ClientExpenseCostCodeBudgetDto> ClientExpenseCostCodeBudgetDtoList = new ArrayList<ClientExpenseCostCodeBudgetDto>();
 		try {
 			ClientExpenseCostCodeBudgetDtoList = clientExpenseCostCodeDao.getClientExpenseCostCodeBudgeList();
+			return ClientExpenseCostCodeBudgetDtoList;
 		} catch (Exception e) {
-			e.printStackTrace();
+			throw e;
 		}
-		return ClientExpenseCostCodeBudgetDtoList;
 	}
+		
 	
 	public void setClientExpenseCostCodeDao(ClientExpenseCostCodeDao clientExpenseCostCodeDao) {
 		this.clientExpenseCostCodeDao = clientExpenseCostCodeDao;

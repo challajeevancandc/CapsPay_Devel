@@ -13,6 +13,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.capspay.controller.ErrorHandlingController;
 import com.capspay.dto.client.ClientExpenseCostCodeBudgetDto;
 import com.capspay.dto.client.ClientExpenseCostCodeDto;
 import com.capspay.service.client.ClientExpenseCostCodeService;
@@ -26,7 +27,7 @@ import com.capspay.service.client.ClientExpenseCostCodeService;
  */
 
 @RestController
-public class ClientExpenseCostCodeController {
+public class ClientExpenseCostCodeController extends ErrorHandlingController {
 	
 	private static final Logger logger = LoggerFactory.getLogger(ClientExpenseCostCodeController.class);
 	
@@ -41,15 +42,15 @@ public class ClientExpenseCostCodeController {
 
 	@RequestMapping(value = "/clientExpenseCostCodeController/getClientExpenseCostCodeList", method = RequestMethod.GET)
 	public @ResponseBody
-	List<ClientExpenseCostCodeDto> getClientExpenseCostCodeList(@RequestParam Long clientId, @RequestParam Long contractId) {
+	List<ClientExpenseCostCodeDto> getClientExpenseCostCodeList(@RequestParam Long clientId, @RequestParam Long contractId) throws Exception {
 		logger.info("ClientExpenseCostCodeController -> getClientExpenseCostCodeList");
 		List<ClientExpenseCostCodeDto> ClientExpenseCostCodeDtoList = new ArrayList<ClientExpenseCostCodeDto>();
 		try {
 			ClientExpenseCostCodeDtoList = clientExpenseCostCodeService.getClientExpenseCostCodeList(clientId, contractId);
+			return ClientExpenseCostCodeDtoList;
 		} catch (Exception e) {
-			e.printStackTrace();
+			throw e;
 		}
-		return ClientExpenseCostCodeDtoList;
 	}
 	
 	/**
@@ -58,27 +59,27 @@ public class ClientExpenseCostCodeController {
 	 */
 	@RequestMapping(value = "/clientExpenseCostCodeController/saveOrUpdateClientExpenseCostCode", method = RequestMethod.POST, headers = "Accept=application/json")
 	public @ResponseBody
-	ClientExpenseCostCodeDto saveOrUpdateClientExpenseCostCode(@RequestBody ClientExpenseCostCodeDto clientExpenseCostCodeDto) {
+	ClientExpenseCostCodeDto saveOrUpdateClientExpenseCostCode(@RequestBody ClientExpenseCostCodeDto clientExpenseCostCodeDto) throws Exception {
 		logger.info("ClientExpenseCostCodeController -> saveOrUpdateClientExpenseCostCode");
 		try {
 			
 			clientExpenseCostCodeDto = clientExpenseCostCodeService.saveOrUpdateClientExpenseCostCodeDto(clientExpenseCostCodeDto);
+			return clientExpenseCostCodeDto;
 		} catch (Exception e) {
-			e.printStackTrace();
+			throw e;
 		}
-		return clientExpenseCostCodeDto;
 	}
 	
 	@RequestMapping(value = "/clientExpenseCostCodeController/getClientExpenseCostCodeBudgeList", method = RequestMethod.GET)
 	public @ResponseBody
-	List<ClientExpenseCostCodeBudgetDto> getClientExpenseCostCodeBudgeList() {
+	List<ClientExpenseCostCodeBudgetDto> getClientExpenseCostCodeBudgeList() throws Exception {
 		List<ClientExpenseCostCodeBudgetDto> clientExpenseCostCodeBudgetDtoList = new ArrayList<ClientExpenseCostCodeBudgetDto>();
 		try {
 			clientExpenseCostCodeBudgetDtoList = clientExpenseCostCodeService.getClientExpenseCostCodeBudgeList();
+			return clientExpenseCostCodeBudgetDtoList;
 		} catch (Exception e) {
-			e.printStackTrace();
+			throw e;
 		}
-		return clientExpenseCostCodeBudgetDtoList;
 	}
 
 	public void setClientExpenseCostCodeService(ClientExpenseCostCodeService clientExpenseCostCodeService) {
