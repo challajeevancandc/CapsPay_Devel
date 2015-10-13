@@ -12,6 +12,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.capspay.controller.ErrorHandlingController;
 import com.capspay.dto.setup.PaymentTypeDto;
 import com.capspay.service.setup.PaymentTypeService;
 import com.capspay.utils.ResponseList;
@@ -25,9 +26,8 @@ import com.capspay.utils.ResponseList;
  */
 
 @RestController
-public class PaymentTypeController {
-	private static final Logger logger = LoggerFactory
-			.getLogger(PaymentTypeController.class);
+public class PaymentTypeController extends ErrorHandlingController {
+	private static final Logger logger = LoggerFactory.getLogger(PaymentTypeController.class);
 
 	@Autowired
 	private PaymentTypeService paymentTypeService;
@@ -39,25 +39,22 @@ public class PaymentTypeController {
 	 */
 
 	@RequestMapping(value = "/paymentTypeController/getPaymentTypeList", method = RequestMethod.GET)
-	public @ResponseBody
-	ResponseList<List<PaymentTypeDto>> getPaymentTypeList(
+	public @ResponseBody ResponseList<List<PaymentTypeDto>> getPaymentTypeList(
 			@RequestParam Integer page, @RequestParam Integer startIndex,
 			@RequestParam Integer pageSize, @RequestParam String sortColumn,
-			@RequestParam String sortDirection, String filter) {
+			@RequestParam String sortDirection, String filter) throws Exception {
+		logger.info("PaymentTypeController -> getPaymentTypeList");
 		try {
-			logger.info("PaymentTypeController -> getPaymentTypeList");
-			List<PaymentTypeDto> paymentTypeDtos = paymentTypeService
-					.getPaymentTypeList(page, startIndex, pageSize, sortColumn,
-							sortDirection, filter);
+			List<PaymentTypeDto> paymentTypeDtos = paymentTypeService.getPaymentTypeList(page, startIndex, pageSize, sortColumn,sortDirection, filter);
 			Long total = paymentTypeService.getTotalPaymentType(filter);
 
-			ResponseList<List<PaymentTypeDto>> response = new ResponseList<List<PaymentTypeDto>>(
-					paymentTypeDtos, total, true);
+			ResponseList<List<PaymentTypeDto>> response = new ResponseList<List<PaymentTypeDto>>(paymentTypeDtos, total, true);
 
 			return response;
 
 		} catch (Exception e) {
-			return new ResponseList<List<PaymentTypeDto>>(null, 0L, false);
+			throw e;
+			//return new ResponseList<List<PaymentTypeDto>>(null, 0L, false);
 		}
 
 	}
@@ -68,18 +65,14 @@ public class PaymentTypeController {
 	 * 
 	 */
 	@RequestMapping(value = "/paymentTypeController/saveOrUpdatePaymentType", method = RequestMethod.POST, headers = "Accept=application/json")
-	public @ResponseBody
-	PaymentTypeDto saveOrUpdatePaymentType(
-			@RequestBody PaymentTypeDto paymentTypeDto) {
+	public @ResponseBody PaymentTypeDto saveOrUpdatePaymentType(@RequestBody PaymentTypeDto paymentTypeDto) throws Exception {
+		logger.info("PaymentTypeController -> saveOrUpdatePaymentType");
 		try {
-			logger.info("PaymentTypeController -> saveOrUpdatePaymentType");
-			paymentTypeDto = this.paymentTypeService
-					.saveOrUpdatePaymentType(paymentTypeDto);
+			paymentTypeDto = this.paymentTypeService.saveOrUpdatePaymentType(paymentTypeDto);
 			paymentTypeDto.setSuccess(true);
 			return paymentTypeDto;
 		} catch (Exception e) {
-			e.printStackTrace();
-			return paymentTypeDto;
+			throw e;
 		}
 	}
 
