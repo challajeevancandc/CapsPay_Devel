@@ -32,10 +32,14 @@ public class ClientCoordinatorServiceImpl implements ClientCoordinatorService {
 	 * ClientCoordinators dtos.
 	 */
 	@Override
-	public List<ClientCoordinatorDto> getClientCoordinatorList(final Long clientId) {
-		List<ClientCoordinatorDto> clientCoordinatorList = this.clientCoordinatorDao.getClientCoordinatorList(clientId);
+	public List<ClientCoordinatorDto> getClientCoordinatorList(final Long clientId) throws Exception {
 		logger.info("ClientCoordinatorServiceImpl -> getClientCoordinatorList");
-		return clientCoordinatorList;
+		try {
+			List<ClientCoordinatorDto> clientCoordinatorList = this.clientCoordinatorDao.getClientCoordinatorList(clientId);
+			return clientCoordinatorList;
+		} catch (Exception e) {
+			throw e;
+		}
 	}
 	
 	
@@ -43,25 +47,29 @@ public class ClientCoordinatorServiceImpl implements ClientCoordinatorService {
 	 * adding/updating  ClientCoordinators values to database.
 	 */
 	@Override
-	public ClientCoordinatorDto saveOrUpdateClientCoordinator(ClientCoordinatorDto clientCoordinatorDto) {
-		ClientCoordinator clientCoordinator = new ClientCoordinator();
-		BeanUtils.copyProperties(clientCoordinatorDto, clientCoordinator);
-		if (clientCoordinator.getClientCoordinatorId() == null || clientCoordinator.getClientCoordinatorId() < 1) {
-			clientCoordinator.setClientCoordinatorId(null);
-		}
-		clientCoordinator.setUpdateDatetime(new Date());
-		clientCoordinator = this.clientCoordinatorDao.saveOrUpdateClientCoordinator(clientCoordinator);
+	public ClientCoordinatorDto saveOrUpdateClientCoordinator(ClientCoordinatorDto clientCoordinatorDto) throws Exception {
 		logger.info("ClientCoordinatorServiceImpl -> saveOrUpdateClientCoordinator");
-		BeanUtils.copyProperties(clientCoordinator, clientCoordinatorDto);
-		
-		//getting the user based upon securityUserId
-		if(clientCoordinatorDto.getDeleted() != 1) {
-			User user = this.clientCoordinatorDao.getUserById(clientCoordinator.getSecurityUserId());
-			clientCoordinatorDto.setClientCoordinatorName(user.getLastName() +" "+user.getFirstName());
-			Client client = this.clientCoordinatorDao.getClientById(clientCoordinator.getClientId());
-			clientCoordinatorDto.setClientName(client.getClientName());
+		try {
+			ClientCoordinator clientCoordinator = new ClientCoordinator();
+			BeanUtils.copyProperties(clientCoordinatorDto, clientCoordinator);
+			if (clientCoordinator.getClientCoordinatorId() == null || clientCoordinator.getClientCoordinatorId() < 1) {
+				clientCoordinator.setClientCoordinatorId(null);
+			}
+			clientCoordinator.setUpdateDatetime(new Date());
+			clientCoordinator = this.clientCoordinatorDao.saveOrUpdateClientCoordinator(clientCoordinator);
+			BeanUtils.copyProperties(clientCoordinator, clientCoordinatorDto);
+			
+			//getting the user based upon securityUserId
+			if(clientCoordinatorDto.getDeleted() != 1) {
+				User user = this.clientCoordinatorDao.getUserById(clientCoordinator.getSecurityUserId());
+				clientCoordinatorDto.setClientCoordinatorName(user.getLastName() +" "+user.getFirstName());
+				Client client = this.clientCoordinatorDao.getClientById(clientCoordinator.getClientId());
+				clientCoordinatorDto.setClientName(client.getClientName());
+			}
+			return clientCoordinatorDto;
+		} catch (Exception e) {
+			throw e;
 		}
-		return clientCoordinatorDto;
 	}
 
 	/**
@@ -70,10 +78,14 @@ public class ClientCoordinatorServiceImpl implements ClientCoordinatorService {
 	 */
 
 	@Override
-	public List<UserClientCoordinatorComboDto> getClientCoordinatorComboList() {
+	public List<UserClientCoordinatorComboDto> getClientCoordinatorComboList() throws Exception {
 		logger.info("ClientCoordinatorsServiceImpl -> getClientCoordinatorComboList");
-		List<UserClientCoordinatorComboDto> clientCoordinatorComboDtoList = this.clientCoordinatorDao.getClientCoordinatorComboList();
-		return clientCoordinatorComboDtoList;
+		try {
+			List<UserClientCoordinatorComboDto> clientCoordinatorComboDtoList = this.clientCoordinatorDao.getClientCoordinatorComboList();
+			return clientCoordinatorComboDtoList;
+		} catch (Exception e) {
+			throw e;
+		}
 
 	}
 
