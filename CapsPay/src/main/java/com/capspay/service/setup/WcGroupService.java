@@ -7,9 +7,9 @@ import com.capspay.dto.setup.WcGroupDto;
 
 public interface WcGroupService {
 
-	List<WcGroupDto> getWcGroupList();
+	List<WcGroupDto> getWcGroupList() throws Exception;
 
-	WcGroupDto saveOrUpdateWcGroup(WcGroupDto wcGroupDto);
+	WcGroupDto saveOrUpdateWcGroup(WcGroupDto wcGroupDto) throws Exception;
 
-	List<WcGroupComboDto> getWcGroupComboList(String filterParam);
+	List<WcGroupComboDto> getWcGroupComboList(String filterParam) throws Exception;
 }
