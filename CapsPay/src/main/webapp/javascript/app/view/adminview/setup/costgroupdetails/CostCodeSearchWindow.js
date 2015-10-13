@@ -6,14 +6,18 @@
 
 Ext.define('CapsPay.view.adminview.setup.costgroupdetails.CostCodeSearchWindow', {
 	extend : 'Ext.window.Window',
-	requires : [ 'Ext.grid.filters.Filters' ],
-	/*requires : [
-	 			'CapsPay.view.adminview.setup.costgroupdetails.CostGroupDetailsController',
-	 			'CapsPay.view.adminview.setup.costgroupdetails.CostGroupDetailsModel' ],
-	controller : 'setup-costgroupdetails-viewctrl',
+	//requires : [ 'Ext.grid.filters.Filters' ],
+	requires : [
+	 			//'CapsPay.model.setup.CostGroupDetail', 'CapsPay.model.setup.CostGroupOverHead', 'CapsPay.model.setup.CostCode',
+	 			///CapsPay/src/main/webapp/javascript/app/view/adminview/setup/costgroupdetails/CostGroupDetailsController
+	 			// 'Ext.grid.filters.Filters',
+	 			'CapsPay.view.adminview.setup.costgroupdetails.CostCodeSearchWindowController',
+	 			'CapsPay.view.adminview.setup.costgroupdetails.CostCodeSearchWindowModel' ],
+	controller : 'setup-costgroupdetails-costcodesearch-viewctrl',
 	viewModel : {
-		type : 'setup-costgroupdetails-viewmodel'
-	},*/
+		type : 'setup-costgroupdetails-costcodesearch-viewmodel'
+	},
+	//parentViewController : null,
 	xtype : 'costCodeSearchWindow',
 	gridReference : 'costCodeSearchGrid',
 	layout : 'border',
@@ -46,18 +50,22 @@ Ext.define('CapsPay.view.adminview.setup.costgroupdetails.CostCodeSearchWindow',
 			}, {
 				xtype : 'customtextfield',
 				fieldLabel : 'Tk2 Val',
+				reference : 'txtTk2Value',
 				name : 'tk2Value'
 			}, {
 				xtype : 'customtextfield',
 				fieldLabel : 'Tk3 Val',
+				reference : 'txtTk3Value',
 				name : 'tk3Value'
 			}, {
 				xtype : 'customtextfield',
 				fieldLabel : 'Tk4 Val',
+				reference : 'txtTk4Value',
 				name : 'tk4Value'
 			}, {
 				xtype : 'customtextfield',
 				fieldLabel : 'Tk5 Val',
+				reference : 'txtTk5Value',
 				name : 'tk5Value'
 			} ]
 		}, {
@@ -70,7 +78,7 @@ Ext.define('CapsPay.view.adminview.setup.costgroupdetails.CostCodeSearchWindow',
 		]
 	}, {
 		region : 'center',
-		xtype : 'customgrid',
+		xtype : 'grid',
 		reference : 'costCodeSearchGrid',
 		modelName : 'CapsPay.model.setup.CostCode',
 		autoScroll : true,
@@ -104,10 +112,12 @@ Ext.define('CapsPay.view.adminview.setup.costgroupdetails.CostCodeSearchWindow',
 
 		],
 		bind : {
-			store : '{costCodeList}'
+			store : '{costCodeSearchList}'
+		},
+		listeners : {
+			itemdblclick : 'onGridRecordSelect'
 		}
 	}
 
 	]
-
 });

@@ -97,20 +97,6 @@ Ext.define('CapsPay.view.adminview.setup.costgroupdetails.CostGroupDetailsModel'
 					rootProperty : ''
 				}
 			}
-		},
-		
-		costCodeList : {
-			model : 'CapsPay.model.setup.CostCode',
-			autoLoad : false,
-			autoDestroy : true,
-			proxy : {
-				type : 'ajax',
-				url : 'costCodeController/getCostCodeComboList',
-				reader : {
-					type : 'json',
-					rootProperty : ''
-				}
-			}
 		}
 	/* declaration end */
 	}
