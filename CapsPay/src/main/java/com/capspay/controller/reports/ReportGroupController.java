@@ -11,6 +11,7 @@ import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.capspay.controller.ErrorHandlingController;
 import com.capspay.dto.combo.ReportGroupComboDto;
 import com.capspay.dto.reports.ReportGroupDto;
 import com.capspay.service.reports.ReportGroupService;
@@ -22,7 +23,7 @@ import com.capspay.service.reports.ReportGroupService;
  * 
  */
 @RestController
-public class ReportGroupController {
+public class ReportGroupController extends ErrorHandlingController {
 
 	private static final Logger logger = LoggerFactory.getLogger(ReportGroupController.class);
 
@@ -36,7 +37,7 @@ public class ReportGroupController {
 	 */
 	@RequestMapping(value = "/reportGroupController/getReportGroupList", method = RequestMethod.GET)
 	@ResponseBody
-	public List<ReportGroupDto> getReportGroupList() {
+	public List<ReportGroupDto> getReportGroupList() throws Exception {
 		logger.info("ReportGroupController -> getReportGroupList");
 		List<ReportGroupDto> reportGroupDtos = this.reportGroupService.getReportGroupList();
 		return reportGroupDtos;
@@ -49,14 +50,14 @@ public class ReportGroupController {
 	 */
 	@RequestMapping(value = "/reportGroupController/saveOrUpdateReportGroup", method = RequestMethod.POST, headers = "Accept=application/json")
 	public @ResponseBody
-	ReportGroupDto saveOrUpdateReportGroup(@RequestBody ReportGroupDto reportGroupDto) {
+	ReportGroupDto saveOrUpdateReportGroup(@RequestBody ReportGroupDto reportGroupDto) throws Exception {
+		logger.info("reportGroupController -> saveOrUpdateReportGroup");
 		try {
-			logger.info("reportGroupController -> saveOrUpdateReportGroup");
 			reportGroupDto = this.reportGroupService.saveOrUpdateReportGroup(reportGroupDto);
 			reportGroupDto.setSuccess(true);
 			return reportGroupDto;
 		} catch (Exception e) {
-			return reportGroupDto;
+			throw e;
 		}
 	}
 
@@ -69,7 +70,7 @@ public class ReportGroupController {
 	 */
 	@RequestMapping(value = "/reportGroupController/reportGroupComboWithDetailList", method = RequestMethod.GET)
 	public @ResponseBody
-	List<ReportGroupComboDto> reportGroupComboWithDetailList() {
+	List<ReportGroupComboDto> reportGroupComboWithDetailList() throws Exception {
 		logger.info("reportGroupController -> reportGroupComboWithDetailList");
 		List<ReportGroupComboDto> reportGroupComboDtoList = this.reportGroupService.reportGroupComboWithDetailList();
 		return reportGroupComboDtoList;

@@ -16,6 +16,7 @@ import com.capspay.dao.reports.ReportGroupDao;
 import com.capspay.dto.combo.ReportGroupComboDto;
 import com.capspay.dto.reports.ReportGroupDto;
 import com.capspay.model.reports.ReportGroup;
+import com.capspay.service.common.ConcurrencyControllServiceUtility;
 import com.capspay.service.reports.ReportGroupService;
 
 /**
@@ -28,10 +29,9 @@ import com.capspay.service.reports.ReportGroupService;
 
 @Service(value = "reportGroupService")
 @Transactional
-public class ReportGroupServiceImpl implements ReportGroupService {
+public class ReportGroupServiceImpl extends ConcurrencyControllServiceUtility implements ReportGroupService {
 
-	private static final Logger logger = LoggerFactory
-			.getLogger(ReportGroupServiceImpl.class);
+	private static final Logger logger = LoggerFactory.getLogger(ReportGroupServiceImpl.class);
 
 	@Autowired
 	ReportGroupDao reportGroupDao;
@@ -41,16 +41,20 @@ public class ReportGroupServiceImpl implements ReportGroupService {
 	 */
 
 	@Override
-	public List<ReportGroupDto> getReportGroupList() {
+	public List<ReportGroupDto> getReportGroupList() throws Exception {
 		logger.info("ReportGroupServiceImpl -> getReportGroupList");
-		List<ReportGroup> reportGroupList = reportGroupDao.getReportGroupList();
-		List<ReportGroupDto> result = new ArrayList<ReportGroupDto>();
-		for (ReportGroup reportGroup : reportGroupList) {
-			ReportGroupDto reportGroupDto = new ReportGroupDto();
-			BeanUtils.copyProperties(reportGroup, reportGroupDto);
-			result.add(reportGroupDto);
+		try {
+			List<ReportGroup> reportGroupList = reportGroupDao.getReportGroupList();
+			List<ReportGroupDto> result = new ArrayList<ReportGroupDto>();
+			for (ReportGroup reportGroup : reportGroupList) {
+				ReportGroupDto reportGroupDto = new ReportGroupDto();
+				BeanUtils.copyProperties(reportGroup, reportGroupDto);
+				result.add(reportGroupDto);
+			}
+			return result;
+		} catch (Exception e) {
+			throw e;
 		}
-		return result;
 	}
 
 	/**
@@ -58,17 +62,24 @@ public class ReportGroupServiceImpl implements ReportGroupService {
 	 */
 
 	@Override
-	public ReportGroupDto saveOrUpdateReportGroup(ReportGroupDto reportGroupDto) {
+	public ReportGroupDto saveOrUpdateReportGroup(ReportGroupDto reportGroupDto) throws Exception {
 		logger.info("ReportGroupServiceImpl -> saveOrUpdateReportGroup");
-//		reportGroupDto.setUpdateUser(8264L);
-		ReportGroup reportGroup = new ReportGroup();
-		BeanUtils.copyProperties(reportGroupDto, reportGroup);
-		if(reportGroup.getReportGroupId() <= 0){
-			reportGroup.setReportGroupId(null);
+		try {
+			ReportGroup reportGroup = new ReportGroup();
+			if (reportGroupDto.getReportGroupId() != null && reportGroupDto.getReportGroupId() > 0) {
+				reportGroup = getEntityById(ReportGroup.class,reportGroupDto.getReportGroupId());
+				checkConcurrencyControl(reportGroup.getUpdateCount(),reportGroupDto.getUpdateCount());
+			}
+			BeanUtils.copyProperties(reportGroupDto, reportGroup);
+			if(reportGroup.getReportGroupId() <= 0){
+				reportGroup.setReportGroupId(null);
+			}
+			reportGroup = this.reportGroupDao.saveOrUpdateReportGroup(reportGroup);
+			BeanUtils.copyProperties(reportGroup, reportGroupDto);
+			return reportGroupDto;
+		} catch (Exception e) {
+			throw e;
 		}
-		reportGroup = this.reportGroupDao.saveOrUpdateReportGroup(reportGroup);
-		BeanUtils.copyProperties(reportGroup, reportGroupDto);
-		return reportGroupDto;
 	}
 
 	/**
@@ -78,17 +89,22 @@ public class ReportGroupServiceImpl implements ReportGroupService {
 
 
 	@Override
-	public List<ReportGroupComboDto> reportGroupComboWithDetailList() {
-		List<ReportGroupComboDto> reportGroupComboDtos = new ArrayList<ReportGroupComboDto>();
-		List<Object[]> reportGroupList = reportGroupDao.reportGroupComboWithDetailList();
-		
-		for (Object[] reportGroup : reportGroupList) {
-			ReportGroupComboDto reportGroupComboDto = new ReportGroupComboDto();
-			reportGroupComboDto.setReportGroupId((BigInteger) reportGroup[0]);
-			reportGroupComboDto.setReportGroupCode((String) reportGroup[1]);
-			reportGroupComboDtos.add(reportGroupComboDto);
+	public List<ReportGroupComboDto> reportGroupComboWithDetailList() throws Exception {
+		logger.info("ReportGroupServiceImpl -> reportGroupComboWithDetailList");
+		try {
+			List<ReportGroupComboDto> reportGroupComboDtos = new ArrayList<ReportGroupComboDto>();
+			List<Object[]> reportGroupList = reportGroupDao.reportGroupComboWithDetailList();
+			
+			for (Object[] reportGroup : reportGroupList) {
+				ReportGroupComboDto reportGroupComboDto = new ReportGroupComboDto();
+				reportGroupComboDto.setReportGroupId((BigInteger) reportGroup[0]);
+				reportGroupComboDto.setReportGroupCode((String) reportGroup[1]);
+				reportGroupComboDtos.add(reportGroupComboDto);
+			}
+			return reportGroupComboDtos;
+		} catch (Exception e) {
+			throw e;
 		}
-		return reportGroupComboDtos;
 	}
 	
 	public void setReportGroupDao(ReportGroupDao reportGroupDao) {
