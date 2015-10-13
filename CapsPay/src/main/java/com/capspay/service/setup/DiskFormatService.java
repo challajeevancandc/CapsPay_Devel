@@ -6,7 +6,7 @@ import com.capspay.dto.setup.DiskFormatDto;
 
 public interface DiskFormatService {
 
-	List<DiskFormatDto> getDiskFormatList();
+	List<DiskFormatDto> getDiskFormatList() throws Exception;
 
-	DiskFormatDto saveOrUpdateDiskFormat(DiskFormatDto diskFormatDto);
+	DiskFormatDto saveOrUpdateDiskFormat(DiskFormatDto diskFormatDto) throws Exception;
 }

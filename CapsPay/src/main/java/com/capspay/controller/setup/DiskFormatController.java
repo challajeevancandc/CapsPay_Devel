@@ -11,6 +11,7 @@ import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.capspay.controller.ErrorHandlingController;
 import com.capspay.dto.setup.DiskFormatDto;
 import com.capspay.service.setup.DiskFormatService;
 
@@ -23,7 +24,7 @@ import com.capspay.service.setup.DiskFormatService;
  */
 
 @RestController
-public class DiskFormatController {
+public class DiskFormatController extends ErrorHandlingController {
 	private static final Logger logger = LoggerFactory.getLogger(DiskFormatController.class);
 
 	@Autowired
@@ -36,7 +37,7 @@ public class DiskFormatController {
 	 */
 	@RequestMapping(value = "/diskFormatController/getDiskFormatList", method = RequestMethod.GET)
 	@ResponseBody
-	public List<DiskFormatDto> getDiskFormatList() {
+	public List<DiskFormatDto> getDiskFormatList() throws Exception {
 		logger.info("DiskFormatController -> getDiskFormatList");
 		List<DiskFormatDto> diskFormatDtos = diskFormatService.getDiskFormatList();
 		return diskFormatDtos;
@@ -46,14 +47,14 @@ public class DiskFormatController {
 	// ax_disk_format(DiskFormat) table data
 	@RequestMapping(value = "/diskFormatController/saveOrUpdateDiskFormat", method = RequestMethod.POST, headers = "Accept=application/json")
 	public @ResponseBody
-	DiskFormatDto saveOrUpdateDiskFormat(@RequestBody DiskFormatDto diskFormatDto) {
+	DiskFormatDto saveOrUpdateDiskFormat(@RequestBody DiskFormatDto diskFormatDto) throws Exception {
+		logger.info("DiskFormatController -> saveOrUpdateDiskFormat");
 		try {
-			logger.info("DiskFormatController -> saveOrUpdateDiskFormat");
 			diskFormatDto = this.diskFormatService.saveOrUpdateDiskFormat(diskFormatDto);
 			diskFormatDto.setSuccess(true);
 			return diskFormatDto;
 		} catch (Exception e) {
-			return diskFormatDto;
+			throw e;
 		}
 	}
 
