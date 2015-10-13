@@ -14,6 +14,7 @@ import org.springframework.stereotype.Service;
 import com.capspay.dao.setup.SignatoryMaintenanceDao;
 import com.capspay.dto.setup.SignatoryMaintenanceDto;
 import com.capspay.model.setup.SignatoryMaintenance;
+import com.capspay.service.common.ConcurrencyControllServiceUtility;
 import com.capspay.service.setup.SignatoryMaintenanceService;
 
 /**
@@ -25,7 +26,7 @@ import com.capspay.service.setup.SignatoryMaintenanceService;
  */
 @Service(value = "signatoryMaintenanceService")
 @Transactional
-public class SignatoryMaintenanceServiceImpl implements SignatoryMaintenanceService {
+public class SignatoryMaintenanceServiceImpl extends ConcurrencyControllServiceUtility implements SignatoryMaintenanceService {
 	private static final Logger logger = LoggerFactory.getLogger(SignatoryMaintenanceServiceImpl.class);
 
 	@Autowired
@@ -36,16 +37,20 @@ public class SignatoryMaintenanceServiceImpl implements SignatoryMaintenanceServ
 	 * of SignatoryMaintenance dtos.
 	 */
 	@Override
-	public List<SignatoryMaintenanceDto> getSignatoryMaintenanceList(Long ideor) {
-		List<SignatoryMaintenance> signatoryMaintenanceList = signatoryMaintenanceDao.getSignatoryMaintenanceList(ideor);
+	public List<SignatoryMaintenanceDto> getSignatoryMaintenanceList(Long ideor) throws Exception {
 		logger.info("SignatoryMaintenanceServiceImpl -> getSignatoryMaintenanceList");
-		List<SignatoryMaintenanceDto> result = new ArrayList<SignatoryMaintenanceDto>();
-		for (SignatoryMaintenance signatoryMaintenance : signatoryMaintenanceList) {
-			SignatoryMaintenanceDto signatoryMaintenanceDto = new SignatoryMaintenanceDto();
-			BeanUtils.copyProperties(signatoryMaintenance,signatoryMaintenanceDto);
-			result.add(signatoryMaintenanceDto);
+		try {
+			List<SignatoryMaintenance> signatoryMaintenanceList = signatoryMaintenanceDao.getSignatoryMaintenanceList(ideor);
+			List<SignatoryMaintenanceDto> result = new ArrayList<SignatoryMaintenanceDto>();
+			for (SignatoryMaintenance signatoryMaintenance : signatoryMaintenanceList) {
+				SignatoryMaintenanceDto signatoryMaintenanceDto = new SignatoryMaintenanceDto();
+				BeanUtils.copyProperties(signatoryMaintenance,signatoryMaintenanceDto);
+				result.add(signatoryMaintenanceDto);
+			}
+			return result;
+		} catch (Exception e) {
+			throw e;
 		}
-		return result;
 	}
 
 	/**
@@ -53,17 +58,24 @@ public class SignatoryMaintenanceServiceImpl implements SignatoryMaintenanceServ
 	 */
 
 	@Override
-	public SignatoryMaintenanceDto saveOrUpdateSignatoryMaintenance(SignatoryMaintenanceDto signatoryMaintenanceDto) {
-		//signatoryMaintenanceDto.setUpdateUser(8264L);
-		SignatoryMaintenance signatoryMaintenance = new SignatoryMaintenance();
-		BeanUtils.copyProperties(signatoryMaintenanceDto, signatoryMaintenance);
-		if(signatoryMaintenance.getSignatoryId()<=0){
-			signatoryMaintenance.setSignatoryId(null);
-		}
-		signatoryMaintenance = this.signatoryMaintenanceDao.saveOrUpdateSignatoryMaintenance(signatoryMaintenance);
+	public SignatoryMaintenanceDto saveOrUpdateSignatoryMaintenance(SignatoryMaintenanceDto signatoryMaintenanceDto) throws Exception {
 		logger.info("SignatoryMaintenanceServiceImpl -> saveOrUpdateSignatoryMaintenance");
-		BeanUtils.copyProperties(signatoryMaintenance, signatoryMaintenanceDto);
-		return signatoryMaintenanceDto;
+		try {
+			SignatoryMaintenance signatoryMaintenance = new SignatoryMaintenance();
+			if (signatoryMaintenanceDto.getSignatoryId() != null && signatoryMaintenanceDto.getSignatoryId() > 0) {
+				signatoryMaintenance = getEntityById(SignatoryMaintenance.class,signatoryMaintenanceDto.getSignatoryId());
+				checkConcurrencyControl(signatoryMaintenance.getUpdateCount(),signatoryMaintenanceDto.getUpdateCount());
+			}
+			BeanUtils.copyProperties(signatoryMaintenanceDto, signatoryMaintenance);
+			if(signatoryMaintenance.getSignatoryId()<=0){
+				signatoryMaintenance.setSignatoryId(null);
+			}
+			signatoryMaintenance = this.signatoryMaintenanceDao.saveOrUpdateSignatoryMaintenance(signatoryMaintenance);
+			BeanUtils.copyProperties(signatoryMaintenance, signatoryMaintenanceDto);
+			return signatoryMaintenanceDto;
+		} catch (Exception e) {
+			throw e;
+		}
 	}
 
 	public void setSignatoryMaintenanceDao(

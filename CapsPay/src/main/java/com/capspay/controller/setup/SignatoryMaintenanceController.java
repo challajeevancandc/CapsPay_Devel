@@ -11,6 +11,7 @@ import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.capspay.controller.ErrorHandlingController;
 import com.capspay.dto.setup.SignatoryMaintenanceDto;
 import com.capspay.service.setup.SignatoryMaintenanceService;
 
@@ -23,10 +24,9 @@ import com.capspay.service.setup.SignatoryMaintenanceService;
  */
 
 @RestController
-public class SignatoryMaintenanceController {
+public class SignatoryMaintenanceController extends ErrorHandlingController {
 
-	private static final Logger logger = LoggerFactory
-			.getLogger(SignatoryMaintenanceController.class);
+	private static final Logger logger = LoggerFactory.getLogger(SignatoryMaintenanceController.class);
 
 	@Autowired
 	private SignatoryMaintenanceService signatoryMaintenanceService;
@@ -38,10 +38,9 @@ public class SignatoryMaintenanceController {
 	 */
 	@RequestMapping(value = "/signatoryMaintenanceController/getSignatoryMaintenanceList", method = RequestMethod.GET)
 	@ResponseBody
-	public List<SignatoryMaintenanceDto> getSignatoryMaintenanceList(Long ideor) {
+	public List<SignatoryMaintenanceDto> getSignatoryMaintenanceList(Long ideor) throws Exception {
 		logger.info("SignatoryMaintenanceController -> getSignatoryMaintenanceList");
-		List<SignatoryMaintenanceDto> signatoryMaintenanceDtos = signatoryMaintenanceService
-				.getSignatoryMaintenanceList(ideor);
+		List<SignatoryMaintenanceDto> signatoryMaintenanceDtos = signatoryMaintenanceService.getSignatoryMaintenanceList(ideor);
 		return signatoryMaintenanceDtos;
 	}
 
@@ -49,22 +48,18 @@ public class SignatoryMaintenanceController {
 	// aa_signatory(SignatoryMaintenance) table data
 	@RequestMapping(value = "/signatoryMaintenanceController/saveOrUpdateSignatoryMaintenance", method = RequestMethod.POST, headers = "Accept=application/json")
 	public @ResponseBody
-	SignatoryMaintenanceDto saveOrUpdateSignatoryMaintenance(
-			@RequestBody SignatoryMaintenanceDto signatoryMaintenanceDto) {
+	SignatoryMaintenanceDto saveOrUpdateSignatoryMaintenance(@RequestBody SignatoryMaintenanceDto signatoryMaintenanceDto) throws Exception {
 		try {
 			logger.info("SignatoryMaintenanceController -> saveOrUpdateSignatoryMaintenance");
-			signatoryMaintenanceDto = this.signatoryMaintenanceService
-					.saveOrUpdateSignatoryMaintenance(signatoryMaintenanceDto);
+			signatoryMaintenanceDto = this.signatoryMaintenanceService.saveOrUpdateSignatoryMaintenance(signatoryMaintenanceDto);
 			signatoryMaintenanceDto.setSuccess(true);
 			return signatoryMaintenanceDto;
 		} catch (Exception e) {
-			e.printStackTrace();
-			return signatoryMaintenanceDto;
+			throw e;
 		}
 	}
 
-	public void setSignatoryMaintenanceService(
-			SignatoryMaintenanceService signatoryMaintenanceService) {
+	public void setSignatoryMaintenanceService(SignatoryMaintenanceService signatoryMaintenanceService) {
 		this.signatoryMaintenanceService = signatoryMaintenanceService;
 	}
 
