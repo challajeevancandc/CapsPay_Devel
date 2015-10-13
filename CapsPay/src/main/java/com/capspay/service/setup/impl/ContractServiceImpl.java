@@ -16,6 +16,7 @@ import com.capspay.dao.setup.ContractDao;
 import com.capspay.dto.combo.ContractComboDto;
 import com.capspay.dto.setup.ContractDto;
 import com.capspay.model.setup.Contract;
+import com.capspay.service.common.ConcurrencyControllServiceUtility;
 import com.capspay.service.setup.ContractsService;
 
 /**
@@ -27,7 +28,7 @@ import com.capspay.service.setup.ContractsService;
  */
 @Service(value = "contractService")
 @Transactional
-public class ContractServiceImpl implements ContractsService {
+public class ContractServiceImpl extends ConcurrencyControllServiceUtility implements ContractsService {
 	
 	private static final Logger logger = LoggerFactory.getLogger(ContractServiceImpl.class);
 
@@ -40,9 +41,11 @@ public class ContractServiceImpl implements ContractsService {
 	 */
 
 	@Override
-	public List<ContractDto> getContractsList(final Integer page, final Integer startIndex, final Integer pageSize, final String sortColumn, final String sortDirection, final String filter) {
-		List<Contract> contractsList = contractDao.getContractList(page, startIndex, pageSize, sortColumn, sortDirection, filter);
+	public List<ContractDto> getContractsList(final Integer page, final Integer startIndex, final Integer pageSize, final String sortColumn, final String sortDirection, final String filter) throws Exception {
 		logger.info("ContractsServiceImpl -> getContractsList");
+		try{
+		List<Contract> contractsList = contractDao.getContractList(page, startIndex, pageSize, sortColumn, sortDirection, filter);
+		
 		List<ContractDto> result = new ArrayList<ContractDto>();
 		for (Contract contract : contractsList) {
 			ContractDto contractDto = new ContractDto();
@@ -50,15 +53,22 @@ public class ContractServiceImpl implements ContractsService {
 			result.add(contractDto);
 		}
 		return result;
+		}catch(Exception e){
+			throw e;
+		}
 	}
 
 	/**
 	 * method to get total count
 	 */
 	@Override
-	public Long getTotalContracts(final String filter) {
+	public Long getTotalContracts(final String filter) throws Exception {
 		logger.info("ContractsServiceImpl -> getTotalContracts");
+		try{
 		return contractDao.getTotalContracts(filter);
+		}catch(Exception e){
+			throw e;
+		}
 	}
 
 	/**
@@ -66,8 +76,14 @@ public class ContractServiceImpl implements ContractsService {
 	 */
 
 	@Override
-	public ContractDto saveOrUpdateContract(ContractDto contractDto) {
+	public ContractDto saveOrUpdateContract(ContractDto contractDto) throws Exception {
+		logger.info("contractsServiceImpl -> saveOrUpdateContract");
+		try{
 		Contract contract = new Contract();
+		if (contractDto.getContractId() != null && contractDto.getContractId() > 0) {
+			contract = getEntityById(Contract.class,contractDto.getContractId());
+			checkConcurrencyControl(contract.getUpdateCount(),contractDto.getUpdateCount());
+		}
 		BeanUtils.copyProperties(contractDto, contract);
 		if(contract.getContractId() ==  null || contract.getContractId() < 1){
 			contract.setContractId(null);
@@ -77,14 +93,17 @@ public class ContractServiceImpl implements ContractsService {
 		}
 		contract.setUpdateDatetime(new Date());
 		contract = this.contractDao.saveOrUpdateContract(contract);
-		logger.info("contractsServiceImpl -> saveOrUpdateContract");
 		BeanUtils.copyProperties(contract, contractDto);
 		return contractDto;
+		}catch(Exception e){
+			throw e;
+		}
 	}
 
 	@Override
-	public List<ContractComboDto> getContractComboList(final String filterByParam,final String orderByParam1, final String orderByParam2) {
+	public List<ContractComboDto> getContractComboList(final String filterByParam,final String orderByParam1, final String orderByParam2) throws Exception  {
 		logger.info("contractsServiceImpl -> getContractComboList");
+		try{
 		List<Contract> contractList = contractDao.getContractComboList(filterByParam, orderByParam1, orderByParam2);
 		List<ContractComboDto> contractComboDtoList = new ArrayList<ContractComboDto>();
 		for (Contract contract : contractList) {
@@ -96,6 +115,9 @@ public class ContractServiceImpl implements ContractsService {
 			contractComboDtoList.add(contractComboDto);
 		}
 		return contractComboDtoList;
+		}catch(Exception e){
+			throw e;
+		}
 	}
 
 	public void setContractDao(ContractDao contractDao) {

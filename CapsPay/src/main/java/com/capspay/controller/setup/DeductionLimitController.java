@@ -12,6 +12,7 @@ import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.capspay.controller.ErrorHandlingController;
 import com.capspay.dto.setup.DeductionLimitDto;
 import com.capspay.service.setup.DeductionLimitService;
 
@@ -24,7 +25,7 @@ import com.capspay.service.setup.DeductionLimitService;
  */
 
 @RestController
-public class DeductionLimitController {
+public class DeductionLimitController extends ErrorHandlingController {
 	private static final Logger logger = LoggerFactory.getLogger(DeductionLimitController.class);
 	
 	@Autowired
@@ -36,16 +37,15 @@ public class DeductionLimitController {
 	 * @return
 	 */
 	@RequestMapping(value = "/deductionLimitController/getDeductionLimitList", method = RequestMethod.GET)
-	public @ResponseBody
-	List<DeductionLimitDto> getDeductionLimitList() {
+	public @ResponseBody List<DeductionLimitDto> getDeductionLimitList() throws Exception {
 		List<DeductionLimitDto> deductionLimitDto = new ArrayList<DeductionLimitDto>();
+		logger.info("DeductionLimitController -> getDeductionLimitList");
 		try {
-			logger.info("DeductionLimitController -> getDeductionLimitList");
 			deductionLimitDto = deductionLimitService.getDeductionLimitList();
+			return deductionLimitDto;
 		} catch (Exception e) {
-			e.printStackTrace();
+			throw e;
 		}
-		return deductionLimitDto;
 	}
 	
 	/**
@@ -53,16 +53,14 @@ public class DeductionLimitController {
 	 * 
 	 */
 	@RequestMapping(value = "/deductionLimitController/saveOrUpdateDeductionLimit", method = RequestMethod.POST, headers = "Accept=application/json")
-	public @ResponseBody
-	DeductionLimitDto saveOrUpdateDeductionLimit(@RequestBody DeductionLimitDto deductionLimitDto) {
+	public @ResponseBody DeductionLimitDto saveOrUpdateDeductionLimit(@RequestBody DeductionLimitDto deductionLimitDto) throws Exception {
+		logger.info("DeductionLimitController -> saveOrUpdateDeductionLimit");
 		try {
-			logger.info("DeductionLimitController -> saveOrUpdateDeductionLimit");
 			deductionLimitDto = this.deductionLimitService.saveOrUpateDeductionLimit(deductionLimitDto);
 			return deductionLimitDto;
 		} catch (Exception e) {
-			e.printStackTrace();
+			throw e;
 		}
-		return deductionLimitDto;
 	}
 
 	public void setDeductionLimitService(DeductionLimitService deductionLimitService) {

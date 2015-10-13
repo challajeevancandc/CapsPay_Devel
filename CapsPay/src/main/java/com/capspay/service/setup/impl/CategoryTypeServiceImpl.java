@@ -15,6 +15,7 @@ import com.capspay.dao.setup.CategoryTypeDao;
 import com.capspay.dto.combo.CategoryTypeComboDto;
 import com.capspay.dto.setup.CategoryTypeDto;
 import com.capspay.model.setup.CategoryType;
+import com.capspay.service.common.ConcurrencyControllServiceUtility;
 import com.capspay.service.setup.CategoryTypeService;
 
 /**
@@ -26,7 +27,7 @@ import com.capspay.service.setup.CategoryTypeService;
  */
 @Service(value = "categoryTypeService")
 @Transactional
-public class CategoryTypeServiceImpl implements CategoryTypeService {
+public class CategoryTypeServiceImpl extends ConcurrencyControllServiceUtility implements CategoryTypeService {
 	private static final Logger logger = LoggerFactory.getLogger(CategoryTypeServiceImpl.class);
 
 	@Autowired
@@ -37,16 +38,20 @@ public class CategoryTypeServiceImpl implements CategoryTypeService {
 	 * CategoryType dtos.
 	 */
 	@Override
-	public List<CategoryTypeDto> getCategoryTypeList(Long eorId) {
-		List<CategoryType> categoryTypeList = categoryTypeDao.getCategoryTypeList(eorId);
+	public List<CategoryTypeDto> getCategoryTypeList(Long eorId) throws Exception {
 		logger.info("CategoryTypeServiceImpl -> getCategoryTypeList");
-		List<CategoryTypeDto> result = new ArrayList<CategoryTypeDto>();
-		for (CategoryType categoryType : categoryTypeList) {
-			CategoryTypeDto categoryTypeDto = new CategoryTypeDto();
-			BeanUtils.copyProperties(categoryType, categoryTypeDto);
-			result.add(categoryTypeDto);
+		try {
+			List<CategoryType> categoryTypeList = categoryTypeDao.getCategoryTypeList(eorId);
+			List<CategoryTypeDto> result = new ArrayList<CategoryTypeDto>();
+			for (CategoryType categoryType : categoryTypeList) {
+				CategoryTypeDto categoryTypeDto = new CategoryTypeDto();
+				BeanUtils.copyProperties(categoryType, categoryTypeDto);
+				result.add(categoryTypeDto);
+			}
+			return result;
+		} catch (Exception e) {
+			throw e;
 		}
-		return result;
 	}
 
 	/**
@@ -54,16 +59,25 @@ public class CategoryTypeServiceImpl implements CategoryTypeService {
 	 */
 
 	@Override
-	public CategoryTypeDto saveOrUpdateCategoryType(CategoryTypeDto categoryTypeDto) {
-		CategoryType categoryType = new CategoryType();
-		BeanUtils.copyProperties(categoryTypeDto, categoryType);
-		if (categoryType.getCategoryTypeId() <= 0) {
-			categoryType.setCategoryTypeId(null);
-		}
-		categoryType = this.categoryTypeDao.saveOrUpdateCategoryType(categoryType);
+	public CategoryTypeDto saveOrUpdateCategoryType(CategoryTypeDto categoryTypeDto) throws Exception {
 		logger.info("CategoryTypeServiceImpl -> saveOrUpdateCategoryType");
-		BeanUtils.copyProperties(categoryType, categoryTypeDto);
-		return categoryTypeDto;
+		try {
+			CategoryType categoryType = new CategoryType();
+			if (categoryTypeDto.getCategoryTypeId() != null && categoryTypeDto.getCategoryTypeId() > 0) {
+				categoryType = getEntityById(CategoryType.class,categoryTypeDto.getCategoryTypeId());
+				checkConcurrencyControl(categoryType.getUpdateCount(),categoryTypeDto.getUpdateCount());
+			}
+			
+			BeanUtils.copyProperties(categoryTypeDto, categoryType);
+			if (categoryType.getCategoryTypeId() <= 0) {
+				categoryType.setCategoryTypeId(null);
+			}
+			categoryType = this.categoryTypeDao.saveOrUpdateCategoryType(categoryType);
+			BeanUtils.copyProperties(categoryType, categoryTypeDto);
+			return categoryTypeDto;
+		} catch (Exception e) {
+			throw e;
+		}
 	}
 	
 	/**
@@ -73,17 +87,25 @@ public class CategoryTypeServiceImpl implements CategoryTypeService {
 	 */
 
 	@Override
-	public List<CategoryTypeComboDto> getCategoryTypeComboList(Long ideor) {
+	public List<CategoryTypeComboDto> getCategoryTypeComboList(Long ideor) throws Exception {
 		logger.info("CategoryTypeServiceImpl -> getCategoryTypeComboList");
-		List<CategoryTypeComboDto> categoryTypeComboDtoList = categoryTypeDao.getCategoryTypeComboList(ideor);
-		return categoryTypeComboDtoList;
+		try {
+			List<CategoryTypeComboDto> categoryTypeComboDtoList = categoryTypeDao.getCategoryTypeComboList(ideor);
+			return categoryTypeComboDtoList;
+		} catch (Exception e) {
+			throw e;
+		}
 	}
 	
 	@Override
-	public List<CategoryTypeComboDto> getCategoryTypeComboListByCostGroup(Long eorId, Long costGroupid) {
+	public List<CategoryTypeComboDto> getCategoryTypeComboListByCostGroup(Long eorId, Long costGroupid) throws Exception {
 		logger.info("CategoryTypeServiceImpl -> getCategoryTypeComboListByCostGroup");
-		List<CategoryTypeComboDto> categoryTypeComboDtoList = categoryTypeDao.getCategoryTypeComboListByCostGroup(eorId, costGroupid);
-		return categoryTypeComboDtoList;
+		try {
+			List<CategoryTypeComboDto> categoryTypeComboDtoList = categoryTypeDao.getCategoryTypeComboListByCostGroup(eorId, costGroupid);
+			return categoryTypeComboDtoList;
+		} catch (Exception e) {
+			throw e;
+		}
 	}
 
 	public void setCategoryTypeDao(CategoryTypeDao categoryTypeDao) {
