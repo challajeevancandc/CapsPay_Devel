@@ -11,6 +11,7 @@ import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.capspay.controller.ErrorHandlingController;
 import com.capspay.dto.combo.WcCodeComboDto;
 import com.capspay.dto.setup.WcCodeDto;
 import com.capspay.service.setup.WcCodeService;
@@ -24,7 +25,7 @@ import com.capspay.service.setup.WcCodeService;
  */
 
 @RestController
-public class WcCodeController {
+public class WcCodeController extends ErrorHandlingController {
 
 	private static final Logger logger = LoggerFactory
 			.getLogger(WcCodeController.class);
@@ -39,7 +40,7 @@ public class WcCodeController {
 	 */
 	@RequestMapping(value = "/wcCodeController/getWcCodeList", method = RequestMethod.GET)
 	@ResponseBody
-	public List<WcCodeDto> getWcCodeList() {
+	public List<WcCodeDto> getWcCodeList() throws Exception {
 		logger.info("WcCodeController -> getWcCodeList");
 		List<WcCodeDto> wcCodeDtos = wcCodeService.getWcCodeList();
 		return wcCodeDtos;
@@ -52,14 +53,14 @@ public class WcCodeController {
 	 */
 	@RequestMapping(value = "/wcCodeController/saveOrUpdateWcCode", method = RequestMethod.POST, headers = "Accept=application/json")
 	public @ResponseBody
-	WcCodeDto saveOrUpdateWcCode(@RequestBody WcCodeDto wcCodeDto) {
+	WcCodeDto saveOrUpdateWcCode(@RequestBody WcCodeDto wcCodeDto) throws Exception {
+		logger.info("WcCodeController -> saveOrUpdateWcCode");
 		try {
-			logger.info("WcCodeController -> saveOrUpdateWcCode");
 			wcCodeDto = this.wcCodeService.saveOrUpdateWcCode(wcCodeDto);
 			wcCodeDto.setSuccess(true);
 			return wcCodeDto;
 		} catch (Exception e) {
-			return wcCodeDto;
+			throw e;
 		}
 	}
 	
@@ -72,10 +73,9 @@ public class WcCodeController {
 
 	@RequestMapping(value = "/wcCodeController/getWcCodeComboList", method = RequestMethod.GET)
 	public @ResponseBody
-	List<WcCodeComboDto> getWcCodeComboList(String filterParam) {
+	List<WcCodeComboDto> getWcCodeComboList(String filterParam) throws Exception {
 		logger.info("WcCodeController -> getWcCodeComboList");
-		List<WcCodeComboDto> wcCodeComboDtoList = this.wcCodeService
-				.getWcCodeComboList(filterParam);
+		List<WcCodeComboDto> wcCodeComboDtoList = this.wcCodeService.getWcCodeComboList(filterParam);
 		return wcCodeComboDtoList;
 	}
 

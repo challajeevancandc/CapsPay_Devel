@@ -7,9 +7,9 @@ import com.capspay.dto.setup.WcCodeDto;
 
 public interface WcCodeService {
 
-	List<WcCodeDto> getWcCodeList();
+	List<WcCodeDto> getWcCodeList() throws Exception;
 
-	WcCodeDto saveOrUpdateWcCode(WcCodeDto wcCodeDto);
+	WcCodeDto saveOrUpdateWcCode(WcCodeDto wcCodeDto) throws Exception;
 
-	List<WcCodeComboDto> getWcCodeComboList(String filterParam);
+	List<WcCodeComboDto> getWcCodeComboList(String filterParam) throws Exception;
 }
