@@ -7,7 +7,7 @@ import com.capspay.dto.eor.BankAccountDto;
 
 public interface BankAccountService {
 
-	List<BankAccountDto> getBankAccountList(Long eorId);
+	List<BankAccountDto> getBankAccountList(Long eorId) throws Exception;
 
-	List<BankAccountComboDto> getBankAccountComboListAP(Long eorId, String bankNumber);
+	List<BankAccountComboDto> getBankAccountComboListAP(Long eorId, String bankNumber) throws Exception;
 }
