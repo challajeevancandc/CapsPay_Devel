@@ -15,6 +15,7 @@ import com.capspay.dao.client.ClientBillingContactDao;
 import com.capspay.dto.client.ClientBillingContactDto;
 import com.capspay.model.client.ClientBillingContact;
 import com.capspay.service.client.ClientBillingContactService;
+import com.capspay.service.common.ConcurrencyControllServiceUtility;
 
 /**
  * This service class performs CRUD operation for the
@@ -26,7 +27,7 @@ import com.capspay.service.client.ClientBillingContactService;
 
 @Service(value = "clientBillingContactService")
 @Transactional
-public class ClientBillingContactServiceImpl implements ClientBillingContactService {
+public class ClientBillingContactServiceImpl extends ConcurrencyControllServiceUtility implements ClientBillingContactService {
 
 	private static final Logger logger = LoggerFactory.getLogger(ClientBillingContactServiceImpl.class);
 
@@ -38,16 +39,20 @@ public class ClientBillingContactServiceImpl implements ClientBillingContactServ
 	 * ClientBillingContact dtos.
 	 */
 	@Override
-	public List<ClientBillingContactDto> getClientBillingContactList(Long clientId) {
-		List<ClientBillingContact> clientBillingContactList = clientBillingContactDao.getClientBillingContactList(clientId);
+	public List<ClientBillingContactDto> getClientBillingContactList(Long clientId) throws Exception {
 		logger.info("ClientBillingContactServiceImpl -> saveOrUpdateClientBillingContact");
-		List<ClientBillingContactDto> result = new ArrayList<ClientBillingContactDto>();
-		for (ClientBillingContact clientBillingContact : clientBillingContactList) {
-			ClientBillingContactDto clientBillingContactDto = new ClientBillingContactDto();
-			BeanUtils.copyProperties(clientBillingContact, clientBillingContactDto);
-			result.add(clientBillingContactDto);
+		try {
+			List<ClientBillingContact> clientBillingContactList = clientBillingContactDao.getClientBillingContactList(clientId);
+			List<ClientBillingContactDto> result = new ArrayList<ClientBillingContactDto>();
+			for (ClientBillingContact clientBillingContact : clientBillingContactList) {
+				ClientBillingContactDto clientBillingContactDto = new ClientBillingContactDto();
+				BeanUtils.copyProperties(clientBillingContact, clientBillingContactDto);
+				result.add(clientBillingContactDto);
+			}
+			return result;
+		} catch (Exception e) {
+			throw e;
 		}
-		return result;
 	}
 
 	/**
@@ -55,18 +60,26 @@ public class ClientBillingContactServiceImpl implements ClientBillingContactServ
 	 */
 
 	@Override
-	public ClientBillingContactDto saveOrUpdateClientBillingContact(ClientBillingContactDto clientBillingContactDto) {
-		clientBillingContactDto.setClientName("");
-		clientBillingContactDto.setContactDear("");
-		ClientBillingContact clientBillingContact = new ClientBillingContact();
-		BeanUtils.copyProperties(clientBillingContactDto, clientBillingContact);
-		if (clientBillingContact.getClientBillingContactId() <= 0) {
-			clientBillingContact.setClientBillingContactId(null);
-		}
-		clientBillingContact = this.clientBillingContactDao.saveOrUpdateClientBillingContact(clientBillingContact);
+	public ClientBillingContactDto saveOrUpdateClientBillingContact(ClientBillingContactDto clientBillingContactDto) throws Exception {
 		logger.info("ClientBillingContactServiceImpl -> saveOrUpdateClientBillingContact");
-		BeanUtils.copyProperties(clientBillingContact, clientBillingContactDto);
-		return clientBillingContactDto;
+		try {
+			clientBillingContactDto.setClientName("");
+			clientBillingContactDto.setContactDear("");
+			ClientBillingContact clientBillingContact = new ClientBillingContact();
+			if (clientBillingContactDto.getClientBillingContactId() != null && clientBillingContactDto.getClientBillingContactId() > 0) {
+				clientBillingContact = getEntityById(ClientBillingContact.class,clientBillingContactDto.getClientBillingContactId());
+				checkConcurrencyControl(clientBillingContact.getUpdateCount(),clientBillingContactDto.getUpdateCount());
+			}
+			BeanUtils.copyProperties(clientBillingContactDto, clientBillingContact);
+			if (clientBillingContact.getClientBillingContactId() <= 0) {
+				clientBillingContact.setClientBillingContactId(null);
+			}
+			clientBillingContact = this.clientBillingContactDao.saveOrUpdateClientBillingContact(clientBillingContact);
+			BeanUtils.copyProperties(clientBillingContact, clientBillingContactDto);
+			return clientBillingContactDto;
+		} catch (Exception e) {
+			throw e;
+		}
 	}
 
 	public void setClientBillingContactDao(ClientBillingContactDao clientBillingContactDao) {

@@ -11,6 +11,7 @@ import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.capspay.controller.ErrorHandlingController;
 import com.capspay.dto.client.ClientBillingContactDto;
 import com.capspay.service.client.ClientBillingContactService;
 
@@ -23,7 +24,7 @@ import com.capspay.service.client.ClientBillingContactService;
  */
 
 @RestController
-public class ClientBillingContactController {
+public class ClientBillingContactController extends ErrorHandlingController {
 	private static final Logger logger = LoggerFactory.getLogger(ClientBillingContactController.class);
 	
 	@Autowired
@@ -36,15 +37,15 @@ public class ClientBillingContactController {
 
 	@RequestMapping(value = "/clientBillingContactController/getClientBillingContactList", method = RequestMethod.GET)
 	@ResponseBody
-	public List<ClientBillingContactDto> getClientBillingContactList(Long clientId) {
+	public List<ClientBillingContactDto> getClientBillingContactList(Long clientId) throws Exception {
+		logger.info("ClientBillingContactController -> getClientBillingContactList");
 		List<ClientBillingContactDto> clientBillingContactDtos = null;
 		try {
-			logger.info("ClientBillingContactController -> getClientBillingContactList");
 			clientBillingContactDtos = clientBillingContactService.getClientBillingContactList(clientId);
+			return clientBillingContactDtos;
 		} catch (Exception e) {
-			e.printStackTrace();
+			throw e;
 		}
-		return clientBillingContactDtos;
 	}
 	
 	/**
@@ -53,14 +54,13 @@ public class ClientBillingContactController {
 	 */
 	@RequestMapping(value = "/clientBillingContactController/saveOrUpdateClientBillingContact", method = RequestMethod.POST, headers = "Accept=application/json")
 	public @ResponseBody
-	ClientBillingContactDto saveOrUpdateClientBillingContact(@RequestBody ClientBillingContactDto clientBillingContactDto) {
+	ClientBillingContactDto saveOrUpdateClientBillingContact(@RequestBody ClientBillingContactDto clientBillingContactDto) throws Exception {
+		logger.info("ClientBillingContactController -> getClientBillingContactList");
 		try {
-			logger.info("ClientBillingContactController -> saveOrUpdateClientBillingContact");
 			clientBillingContactDto = this.clientBillingContactService.saveOrUpdateClientBillingContact(clientBillingContactDto);
 			return clientBillingContactDto;
 		} catch (Exception e) {
-			e.printStackTrace();
-			return clientBillingContactDto;
+		    throw e;
 		}
 	}
 
