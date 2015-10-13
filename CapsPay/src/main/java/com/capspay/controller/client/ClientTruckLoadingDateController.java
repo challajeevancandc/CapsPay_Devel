@@ -11,6 +11,7 @@ import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.capspay.controller.ErrorHandlingController;
 import com.capspay.dto.client.ClientTruckLoadingDateDto;
 import com.capspay.service.client.ClientTruckLoadingDateService;
 
@@ -24,7 +25,7 @@ import com.capspay.service.client.ClientTruckLoadingDateService;
  */
 
 @RestController
-public class ClientTruckLoadingDateController {
+public class ClientTruckLoadingDateController extends ErrorHandlingController {
 	private static final Logger logger = LoggerFactory.getLogger(ClientTruckLoadingDateController.class);
 	
 	@Autowired
@@ -37,15 +38,15 @@ public class ClientTruckLoadingDateController {
 
 	@RequestMapping(value = "/clientTruckLoadingDateController/getClientTruckLoadingDateList", method = RequestMethod.GET)
 	@ResponseBody
-	public List<ClientTruckLoadingDateDto> getClientTruckLoadingDateList(Long clientId, Integer yearKey) {
+	public List<ClientTruckLoadingDateDto> getClientTruckLoadingDateList(Long clientId, Integer yearKey) throws Exception {
 		List<ClientTruckLoadingDateDto> clientTruckLoadingDateDtos = null;
+		logger.info("ClientTruckLoadingDateController -> getClientTruckLoadingDateList");
 		try {
-			logger.info("ClientTruckLoadingDateController -> getClientTruckLoadingDateList");
 			clientTruckLoadingDateDtos = clientTruckLoadingDateService.getClientTruckLoadingDateList(clientId, yearKey);
+			return clientTruckLoadingDateDtos;
 		} catch (Exception e) {
-			e.printStackTrace();
+			throw e;
 		}
-		return clientTruckLoadingDateDtos;
 	}
 	
 	/**
@@ -54,14 +55,13 @@ public class ClientTruckLoadingDateController {
 	 */
 	@RequestMapping(value = "/clientTruckLoadingDateController/saveOrUpdateClientTruckLoadingDate", method = RequestMethod.POST, headers = "Accept=application/json")
 	public @ResponseBody
-	ClientTruckLoadingDateDto saveOrUpdateClientTruckLoadingDate(@RequestBody ClientTruckLoadingDateDto clientTruckLoadingDateDto) {
+	ClientTruckLoadingDateDto saveOrUpdateClientTruckLoadingDate(@RequestBody ClientTruckLoadingDateDto clientTruckLoadingDateDto) throws Exception {
+		logger.info("ClientTruckLoadingDateController -> saveOrUpdateClientTruckLoadingDate");
 		try {
-			logger.info("ClientTruckLoadingDateController -> saveOrUpdateClientTruckLoadingDate");
 			clientTruckLoadingDateDto = this.clientTruckLoadingDateService.saveOrUpdateClientTruckLoadingDate(clientTruckLoadingDateDto);
 			return clientTruckLoadingDateDto;
 		} catch (Exception e) {
-			e.printStackTrace();
-			return clientTruckLoadingDateDto;
+			throw e;
 		}
 	}
 

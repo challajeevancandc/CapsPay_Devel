@@ -6,7 +6,7 @@ import com.capspay.dto.client.ClientTruckLoadingDateDto;
 
 public interface ClientTruckLoadingDateService {
 
-	List<ClientTruckLoadingDateDto> getClientTruckLoadingDateList(Long clientId, Integer yearKey);
+	List<ClientTruckLoadingDateDto> getClientTruckLoadingDateList(Long clientId, Integer yearKey) throws Exception;
 
-	ClientTruckLoadingDateDto saveOrUpdateClientTruckLoadingDate(ClientTruckLoadingDateDto clientTruckLoadingDateDto);
+	ClientTruckLoadingDateDto saveOrUpdateClientTruckLoadingDate(ClientTruckLoadingDateDto clientTruckLoadingDateDto) throws Exception;
 }
