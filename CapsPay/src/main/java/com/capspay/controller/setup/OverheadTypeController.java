@@ -12,6 +12,7 @@ import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.capspay.controller.ErrorHandlingController;
 import com.capspay.dto.combo.OverheadTypeComboDto;
 import com.capspay.dto.setup.OverheadTypeDto;
 import com.capspay.service.setup.OverheadTypeService;
@@ -25,7 +26,7 @@ import com.capspay.service.setup.OverheadTypeService;
  */
 
 @RestController
-public class OverheadTypeController {
+public class OverheadTypeController extends ErrorHandlingController {
 
 	private static final Logger logger = LoggerFactory.getLogger(OverheadTypeController.class);
 
@@ -39,28 +40,28 @@ public class OverheadTypeController {
 	 */
 	@RequestMapping(value = "/overheadTypeController/getOverheadTypeList", method = RequestMethod.GET)
 	@ResponseBody
-	public List<OverheadTypeDto> getOverheadTypeList(Long eorId) {
+	public List<OverheadTypeDto> getOverheadTypeList(Long eorId) throws Exception {
 		logger.info("OverheadTypeController -> getOverheadTypeList");
 		List<OverheadTypeDto> overheadTypeDtoList = new ArrayList<OverheadTypeDto>();
 		try {
 			overheadTypeDtoList = this.overheadTypeService.getOverheadTypeList(eorId);
+			return overheadTypeDtoList;
 		} catch (Exception e) {
-			e.printStackTrace();
+			throw e;
 		}
-		return overheadTypeDtoList;
 	}
 
 	// For adding/Updating/Deleting(means just update deleted column)
 	// cc_overhead_type(OverheadType) table data
 	@RequestMapping(value = "/overheadTypeController/saveOrUpdateOverheadType", method = RequestMethod.POST, headers = "Accept=application/json")
 	public @ResponseBody
-	OverheadTypeDto saveOrUpdateOverheadType(@RequestBody OverheadTypeDto overheadTypeDto) {
+	OverheadTypeDto saveOrUpdateOverheadType(@RequestBody OverheadTypeDto overheadTypeDto) throws Exception {
 		try {
 			logger.info("OverheadTypeController -> saveOrUpdateOverheadType");
 			overheadTypeDto = this.overheadTypeService.saveOrUpdateOverheadType(overheadTypeDto);
 			return overheadTypeDto;
 		} catch (Exception e) {
-			return overheadTypeDto;
+			throw e;
 		}
 	}
 
@@ -73,15 +74,15 @@ public class OverheadTypeController {
 
 	@RequestMapping(value = "/overheadTypeController/getOverheadTypeComboList", method = RequestMethod.GET)
 	public @ResponseBody
-	List<OverheadTypeComboDto> getOverheadTypeComboList(Long eorId) {
+	List<OverheadTypeComboDto> getOverheadTypeComboList(Long eorId) throws Exception {
 		logger.info("OverheadTypeController -> getOverheadTypeComboList");
 		List<OverheadTypeComboDto> overheadTypeComboDtoList = new ArrayList<OverheadTypeComboDto>();
 		try {
 			overheadTypeComboDtoList = this.overheadTypeService.getOverheadTypeComboList(eorId);
+			return overheadTypeComboDtoList;
 		} catch (Exception e) {
-			e.printStackTrace();
+			throw e;
 		}
-		return overheadTypeComboDtoList;
 	}
 	
 	public void setOverheadTypeService(OverheadTypeService overheadTypeService) {
