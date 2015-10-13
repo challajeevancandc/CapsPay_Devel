@@ -12,6 +12,7 @@ import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.capspay.controller.ErrorHandlingController;
 import com.capspay.dto.client.ClientContractDto;
 import com.capspay.service.client.ClientContractService;
 
@@ -22,7 +23,7 @@ import com.capspay.service.client.ClientContractService;
  */
 
 @RestController
-public class ClientContractsController {
+public class ClientContractsController extends ErrorHandlingController {
 	
 	private static final Logger logger = LoggerFactory.getLogger(ClientContractsController.class);
 	
@@ -37,16 +38,16 @@ public class ClientContractsController {
 
 	@RequestMapping(value = "/clientContractsController/getClientContractsList", method = RequestMethod.GET)
 	public @ResponseBody
-	List<ClientContractDto> getClientContractsList(final Long clientId) {
+	List<ClientContractDto> getClientContractsList(final Long clientId) throws Exception {
 		logger.info("ClientContractsController -> getClientContractsList");
 		List<ClientContractDto> clientContractDto= new ArrayList<ClientContractDto>();
 		try {
 			clientContractDto = clientContractService.getClientContractsList(clientId); 
+			return clientContractDto;
 
 		} catch (Exception e) {
-			e.printStackTrace();
+			throw e;
 		}
-		return clientContractDto;
 	}
 	
 	/**
@@ -55,13 +56,13 @@ public class ClientContractsController {
 	 */
 	@RequestMapping(value = "/clientContractsController/saveOrUpdateClientContract", method = RequestMethod.POST, headers = "Accept=application/json")
 	public @ResponseBody
-	ClientContractDto saveOrUpdateClientContracts(@RequestBody ClientContractDto clientContractDto) {
+	ClientContractDto saveOrUpdateClientContracts(@RequestBody ClientContractDto clientContractDto) throws Exception {
 		logger.info("ClientContractsController -> saveOrUpdateClientContracts");
 		try {
 				clientContractDto = clientContractService.saveOrUpdateClientContracts(clientContractDto);
+				return clientContractDto;
 		} catch (Exception e) {
-			e.printStackTrace();
+			throw e;
 		}
-		return clientContractDto;
 	}
 }
