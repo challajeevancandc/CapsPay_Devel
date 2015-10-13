@@ -12,6 +12,7 @@ import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.capspay.controller.ErrorHandlingController;
 import com.capspay.dto.combo.ReportsComboDto;
 import com.capspay.dto.reports.ReportGroupDetailDto;
 import com.capspay.service.reports.ReportGroupDetailService;
@@ -23,10 +24,9 @@ import com.capspay.service.reports.ReportGroupDetailService;
  * 
  */
 @RestController
-public class ReportGroupDetailController {
+public class ReportGroupDetailController extends ErrorHandlingController {
 
-	private static final Logger logger = LoggerFactory
-			.getLogger(ReportGroupDetailController.class);
+	private static final Logger logger = LoggerFactory.getLogger(ReportGroupDetailController.class);
 
 	@Autowired
 	private ReportGroupDetailService reportGroupDetailService;
@@ -39,7 +39,7 @@ public class ReportGroupDetailController {
 	 */
 	@RequestMapping(value = "/reportGroupDetailController/getReportComboList", method = RequestMethod.GET)
 	public @ResponseBody
-	List<ReportsComboDto> getReportComboList() {
+	List<ReportsComboDto> getReportComboList() throws Exception {
 		logger.info("ReportGroupDetailController -> getReportComboList");
 		List<ReportsComboDto> reportComboDtoList = this.reportGroupDetailService.getReportComboList();
 		return reportComboDtoList;
@@ -53,15 +53,15 @@ public class ReportGroupDetailController {
 	 */
 	@RequestMapping(value = "/reportGroupDetailController/getReportGroupDetailList", method = RequestMethod.GET)
 	public @ResponseBody
-	List<ReportGroupDetailDto> getReportGroupDetailList(Long reportGroupId) {
+	List<ReportGroupDetailDto> getReportGroupDetailList(Long reportGroupId) throws Exception {
 		List<ReportGroupDetailDto> reportGroupDetailDtoList = new ArrayList<ReportGroupDetailDto>();
 		try {
 			logger.info("ReportGroupDetailController -> getReportGroupDetailList");
 			reportGroupDetailDtoList = reportGroupDetailService.getReportGroupDetailList(reportGroupId);
+			return reportGroupDetailDtoList;
 		} catch (Exception e) {
-			e.printStackTrace();
+			throw e;
 		}
-		return reportGroupDetailDtoList;
 	}
 	
 	/**
@@ -71,15 +71,14 @@ public class ReportGroupDetailController {
 	 */
 	@RequestMapping(value = "/reportGroupDetailController/saveOrUpateReportGroupDetail", method = RequestMethod.POST, headers = "Accept=application/json")
 	public @ResponseBody
-	ReportGroupDetailDto saveOrUpateReportGroupDetail(@RequestBody ReportGroupDetailDto reportGroupDetailDto) {
+	ReportGroupDetailDto saveOrUpateReportGroupDetail(@RequestBody ReportGroupDetailDto reportGroupDetailDto) throws Exception {
 		try {
 			logger.info("ReportGroupDetailController -> saveOrUpateReportGroupDetail");
 			reportGroupDetailDto = this.reportGroupDetailService.saveOrUpateReportGroupDetail(reportGroupDetailDto);
 			return reportGroupDetailDto;
 		} catch (Exception e) {
-			e.printStackTrace();
+			throw e;
 		}
-		return reportGroupDetailDto;
 	}
 
 	public void setReportGroupDetailService(
