@@ -11,7 +11,8 @@ Ext.define('CapsPay.view.adminview.setup.costgroupdetails.CostGroupDetails', {
 	requires : [ 'CapsPay.view.adminview.setup.costgroupdetails.OverheadTypeDetail',
 			'CapsPay.view.adminview.setup.costgroupdetails.CostCodeDetail',
 			'CapsPay.view.adminview.setup.costgroupdetails.CostGroupDetailsController',
-			'CapsPay.view.adminview.setup.costgroupdetails.CostGroupDetailsModel' ],
+			'CapsPay.view.adminview.setup.costgroupdetails.CostGroupDetailsModel',
+			'CapsPay.view.adminview.setup.costgroupdetails.CostCodeSearchWindow'],
 	controller : 'setup-costgroupdetails-viewctrl',
 	viewModel : {
 		type : 'setup-costgroupdetails-viewmodel'

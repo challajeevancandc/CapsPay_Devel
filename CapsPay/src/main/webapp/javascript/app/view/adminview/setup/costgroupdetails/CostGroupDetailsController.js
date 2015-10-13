@@ -182,5 +182,15 @@ Ext.define('CapsPay.view.adminview.setup.costgroupdetails.CostGroupDetailsContro
 	},
 	openCostCodeSearchWin : function(btn) {
 		Ext.create('CapsPay.view.adminview.setup.costgroupdetails.CostCodeSearchWindow');
+		debugger;
+		var txtTk1Value = this.lookupReference('txtTk1Value');
+		var costCodeStore = this.getStore('costCodeList');
+		
+//		if (txtTk1Value) {
+			costCodeStore.getProxy().setExtraParams({
+				'tk1Value' : txtTk1Value.getValue()
+			});
+			costCodeStore.load();
+//		}
 	}
 });
