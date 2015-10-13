@@ -11,6 +11,7 @@ import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.capspay.controller.ErrorHandlingController;
 import com.capspay.dto.eor.BillingSuiDto;
 import com.capspay.service.eor.BillingSuiService;
 
@@ -23,7 +24,7 @@ import com.capspay.service.eor.BillingSuiService;
  */
 
 @RestController
-public class BillingSuiController {
+public class BillingSuiController extends ErrorHandlingController {
 	private static final Logger logger = LoggerFactory.getLogger(BillingSuiController.class);
 
 	@Autowired
@@ -36,7 +37,7 @@ public class BillingSuiController {
 	 */
 	@RequestMapping(value = "/billingSuiController/getBillingSuiList", method = RequestMethod.GET)
 	@ResponseBody
-	public List<BillingSuiDto> getBillingSuiList(Long eorId, Integer year) {
+	public List<BillingSuiDto> getBillingSuiList(Long eorId, Integer year) throws Exception{
 		logger.info("BillingSuiController -> getBillingSuiList");
 		List<BillingSuiDto> billingSuiDto = billingSuiService.getBillingSuiList(eorId, year);
 		return billingSuiDto;
@@ -49,14 +50,14 @@ public class BillingSuiController {
 	 */
 	@RequestMapping(value = "/billingSuiController/saveOrUpdateBillingSui", method = RequestMethod.POST, headers = "Accept=application/json")
 	public @ResponseBody
-	BillingSuiDto saveOrUpdateBillingSui(@RequestBody BillingSuiDto billingSuiDto) {
+	BillingSuiDto saveOrUpdateBillingSui(@RequestBody BillingSuiDto billingSuiDto) throws Exception {
 		try {
 			logger.info("BillingSuiController -> saveOrUpdateBillingSui");
 			billingSuiDto = this.billingSuiService.saveOrUpdateBillingSui(billingSuiDto);
 			billingSuiDto.setSuccess(true);
 			return billingSuiDto;
 		} catch (Exception e) {
-			return billingSuiDto;
+			throw e;
 		}
 	}
 
@@ -69,7 +70,7 @@ public class BillingSuiController {
 
 	@RequestMapping(value = "/billingSuiController/getYearBillingSuiComboList", method = RequestMethod.GET)
 	public @ResponseBody
-	List<Object[]> getYearBillingSuiComboList(Long eorId, String filterParam) {
+	List<Object[]> getYearBillingSuiComboList(Long eorId, String filterParam) throws Exception {
 		logger.info("billingSuiController -> getYearBillingSuiComboList");
 		
 		if(eorId == null || eorId < 1){
