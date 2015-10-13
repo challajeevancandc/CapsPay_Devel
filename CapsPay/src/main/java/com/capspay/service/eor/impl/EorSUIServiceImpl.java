@@ -14,6 +14,7 @@ import org.springframework.stereotype.Service;
 import com.capspay.dao.eor.EorSUIDao;
 import com.capspay.dto.eor.EorSUIDto;
 import com.capspay.model.eor.EorSUI;
+import com.capspay.service.common.ConcurrencyControllServiceUtility;
 import com.capspay.service.eor.EorSUIService;
 
 /**
@@ -25,7 +26,7 @@ import com.capspay.service.eor.EorSUIService;
  */
 @Service(value = "eorSUIService")
 @Transactional
-public class EorSUIServiceImpl implements EorSUIService {
+public class EorSUIServiceImpl extends ConcurrencyControllServiceUtility implements EorSUIService {
 	
 	private static final Logger logger = LoggerFactory.getLogger(EorSUIServiceImpl.class);
 
@@ -36,16 +37,20 @@ public class EorSUIServiceImpl implements EorSUIService {
 	 * get all EorSUI values from database and assign it to list of EorSUI dtos.
 	 */
 	@Override
-	public List<EorSUIDto> getEorSUIList(Long eorId, Integer year) {
-		List<EorSUI> eorSUIList = eorSUIDao.getEorSUIList(eorId, year);
+	public List<EorSUIDto> getEorSUIList(Long eorId, Integer year) throws Exception {
 		logger.info("EorSUIServiceImpl -> getEorSUIList");
-		List<EorSUIDto> result = new ArrayList<EorSUIDto>();
-		for (EorSUI eorSUI : eorSUIList) {
-			EorSUIDto eorSUIDto = new EorSUIDto();
-			BeanUtils.copyProperties(eorSUI, eorSUIDto);
-			result.add(eorSUIDto);
+		try {
+			List<EorSUI> eorSUIList = eorSUIDao.getEorSUIList(eorId, year);
+			List<EorSUIDto> result = new ArrayList<EorSUIDto>();
+			for (EorSUI eorSUI : eorSUIList) {
+				EorSUIDto eorSUIDto = new EorSUIDto();
+				BeanUtils.copyProperties(eorSUI, eorSUIDto);
+				result.add(eorSUIDto);
+			}
+			return result;
+		} catch (Exception e) {
+			throw e;
 		}
-		return result;
 	}
 
 	/**
@@ -53,17 +58,20 @@ public class EorSUIServiceImpl implements EorSUIService {
 	 */
 
 	@Override
-	public EorSUIDto saveOrUpdateEorSUI(EorSUIDto eorSUIDto) {
-		//eorSUIDto.setUpdateUser(8264L);
-		EorSUI eorSUI = new EorSUI();
-		BeanUtils.copyProperties(eorSUIDto, eorSUI);
-		if(eorSUI.getEorSuiId() <= 0 ){
-			eorSUI.setEorSuiId(null);
-		}
-		eorSUI = this.eorSUIDao.saveOrUpdateEorSUI(eorSUI);
+	public EorSUIDto saveOrUpdateEorSUI(EorSUIDto eorSUIDto)  throws Exception {
 		logger.info("EorSUIServiceImpl -> saveOrUpdateEorSUI");
-		BeanUtils.copyProperties(eorSUI, eorSUIDto);
-		return eorSUIDto;
+		try {
+			EorSUI eorSUI = new EorSUI();
+			BeanUtils.copyProperties(eorSUIDto, eorSUI);
+			if(eorSUI.getEorSuiId() <= 0 ){
+				eorSUI.setEorSuiId(null);
+			}
+			eorSUI = this.eorSUIDao.saveOrUpdateEorSUI(eorSUI);
+			BeanUtils.copyProperties(eorSUI, eorSUIDto);
+			return eorSUIDto;
+		} catch (Exception e) {
+			throw e;
+		}
 	}
 
 	/**
@@ -72,14 +80,13 @@ public class EorSUIServiceImpl implements EorSUIService {
 	 * @author svangara
 	 */
 
-	/*@Override
-	public List<Integer> getYearComboList1(final Long eorId, final String filterParam) {
-		return eorSUIDao.getYearComboList1(eorId, filterParam);
-	}*/
-	
 	@Override
-	public List<Object[]> getYearComboList(final Long eorId, final String filterParam) {
-		return eorSUIDao.getYearComboList(eorId, filterParam);
+	public List<Object[]> getYearComboList(final Long eorId, final String filterParam) throws Exception {
+		try {
+			return eorSUIDao.getYearComboList(eorId, filterParam);
+		} catch (Exception e) {
+			throw e;
+		}
 	}
 
 	public void setEorSUIDao(EorSUIDao eorSUIDao) {

@@ -7,11 +7,9 @@ import com.capspay.dto.eor.EorSUIDto;
 
 public interface EorSUIService {
 
-	List<EorSUIDto> getEorSUIList(Long eorId, Integer year);
+	List<EorSUIDto> getEorSUIList(Long eorId, Integer year) throws Exception;
 
-	EorSUIDto saveOrUpdateEorSUI(EorSUIDto eorSUIDto);
-
-	//List<Integer> getYearComboList1(Long eorId, String filterParam);
+	EorSUIDto saveOrUpdateEorSUI(EorSUIDto eorSUIDto) throws Exception;
 	
-	List<Object[]> getYearComboList(Long eorId, String filterParam);
+	List<Object[]> getYearComboList(Long eorId, String filterParam) throws Exception;
 }

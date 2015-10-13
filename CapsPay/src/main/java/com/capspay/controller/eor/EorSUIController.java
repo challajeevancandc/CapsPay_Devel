@@ -13,6 +13,7 @@ import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.capspay.controller.ErrorHandlingController;
 import com.capspay.dto.eor.EorSUIDto;
 import com.capspay.service.eor.EorSUIService;
 
@@ -25,7 +26,7 @@ import com.capspay.service.eor.EorSUIService;
  */
 
 @RestController
-public class EorSUIController {
+public class EorSUIController extends ErrorHandlingController {
 
 	private static final Logger logger = LoggerFactory.getLogger(EorSUIController.class);
 
@@ -39,15 +40,15 @@ public class EorSUIController {
 	 */
 	@RequestMapping(value = "/eorSUIController/getEorSUIList", method = RequestMethod.GET)
 	@ResponseBody
-	public List<EorSUIDto> getEorSUIList(Long eorId, Integer year) {
+	public List<EorSUIDto> getEorSUIList(Long eorId, Integer year) throws Exception {
 		logger.info("EorSUIController -> getEorSUIList");
 		List<EorSUIDto> eorSUIDtos = new ArrayList<EorSUIDto>();
 		try {
 			eorSUIDtos = eorSUIService.getEorSUIList(eorId, year);
+			return eorSUIDtos;
 		} catch (Exception e) {
-			e.printStackTrace();
+			throw e;
 		}
-		return eorSUIDtos;
 	}
 
 	/**
@@ -57,12 +58,12 @@ public class EorSUIController {
 	 */
 	@RequestMapping(value = "/eorSUIController/saveOrUpdateEorSUI", method = RequestMethod.POST, headers = "Accept=application/json")
 	public @ResponseBody
-	EorSUIDto saveOrUpdateEorSUI(@RequestBody EorSUIDto eorSUIDto) {
+	EorSUIDto saveOrUpdateEorSUI(@RequestBody EorSUIDto eorSUIDto) throws Exception {
 		logger.info("EorSUIController -> saveOrUpdateEorSUI");
 		try {
 			eorSUIDto = this.eorSUIService.saveOrUpdateEorSUI(eorSUIDto);
 		} catch (Exception e) {
-			e.printStackTrace();
+			throw e;
 		}
 		return eorSUIDto;
 	}
@@ -74,20 +75,9 @@ public class EorSUIController {
 	 * @return
 	 */
 
-	/*@RequestMapping(value = "/eorSUIController/getYearComboList1", method = RequestMethod.GET)
-	public @ResponseBody
-	List<Integer> getYearComboList1(Long eorId, String filterParam) {
-		logger.info("eorSUIController -> getYearComboList");
-		
-		if (eorId == null || eorId < 1) {
-			eorId = 1l;
-		}
-		return this.eorSUIService.getYearComboList1(eorId, filterParam);
-	}*/
-	
 	@RequestMapping(value = "/eorSUIController/getYearComboList", method = RequestMethod.GET)
 	public @ResponseBody
-	List<Object[]> getYearComboList(Long eorId, String filterParam) {
+	List<Object[]> getYearComboList(Long eorId, String filterParam) throws Exception {
 		logger.info("eorSUIController -> getYearComboList");
 		
 		if (eorId == null || eorId < 1) {
