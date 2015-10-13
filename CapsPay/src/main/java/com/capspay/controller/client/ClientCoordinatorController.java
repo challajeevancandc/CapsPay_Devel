@@ -13,6 +13,7 @@ import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.capspay.controller.ErrorHandlingController;
 import com.capspay.dto.client.ClientCoordinatorDto;
 import com.capspay.dto.combo.UserClientCoordinatorComboDto;
 import com.capspay.service.client.ClientCoordinatorService;
@@ -26,7 +27,7 @@ import com.capspay.service.client.ClientCoordinatorService;
  */
 
 @RestController
-public class ClientCoordinatorController {
+public class ClientCoordinatorController extends ErrorHandlingController {
 	private static final Logger logger = LoggerFactory.getLogger(ClientCoordinatorController.class);
 	
 	@Autowired
@@ -40,17 +41,17 @@ public class ClientCoordinatorController {
 
 	@RequestMapping(value = "/clientCoordinatorController/getClientCoordinatorList", method = RequestMethod.GET)
 	public @ResponseBody
-	List<ClientCoordinatorDto> getClientCoordinatorList(@Param("clientId") Long clientId) {
+	List<ClientCoordinatorDto> getClientCoordinatorList(@Param("clientId") Long clientId) throws Exception {
 		logger.info("ClientCoordinatorController -> getClientCoordinatorList");
 		
 		List<ClientCoordinatorDto> clientCoordinatorDto = new ArrayList<ClientCoordinatorDto>();
 		try {
 			clientCoordinatorDto = clientCoordinatorService.getClientCoordinatorList(clientId);
+			return clientCoordinatorDto;
 
 		} catch (Exception e) {
-			e.printStackTrace();
+			throw e;
 		}
-		return clientCoordinatorDto;
 	}
 	
 	/**
@@ -59,16 +60,15 @@ public class ClientCoordinatorController {
 	 */
 	@RequestMapping(value = "/clientCoordinatorController/saveOrUpdateClientCoordinator", method = RequestMethod.POST, headers = "Accept=application/json")
 	public @ResponseBody
-	ClientCoordinatorDto saveOrUpdateClientCoordinator(@RequestBody ClientCoordinatorDto clientCoordinatorDto) {
+	ClientCoordinatorDto saveOrUpdateClientCoordinator(@RequestBody ClientCoordinatorDto clientCoordinatorDto) throws Exception {
 	
 		try {
 			logger.info("ClientCoordinatorController -> saveOrUpdateClientCoordinator");
 			clientCoordinatorDto = this.clientCoordinatorService.saveOrUpdateClientCoordinator(clientCoordinatorDto);
 			return clientCoordinatorDto;
 		} catch (Exception e) {
-			e.printStackTrace();
+			throw e;
 		}
-		return clientCoordinatorDto;
 	}
 	
 	/**
@@ -81,7 +81,7 @@ public class ClientCoordinatorController {
 
 	@RequestMapping(value = "/clientCoordinatorController/getClientCoordinatorComboList", method = RequestMethod.GET)
 	public @ResponseBody
-	List<UserClientCoordinatorComboDto> getClientCoordinatorComboList() {
+	List<UserClientCoordinatorComboDto> getClientCoordinatorComboList() throws Exception {
 		logger.info("ClientCoordinatorController -> getClientCoordinatorComboList");
 		List<UserClientCoordinatorComboDto> clientCoordinatorComboDtoList = this.clientCoordinatorService.getClientCoordinatorComboList();
 		return clientCoordinatorComboDtoList;
