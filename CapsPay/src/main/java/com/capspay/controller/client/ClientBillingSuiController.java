@@ -11,11 +11,12 @@ import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.capspay.controller.ErrorHandlingController;
 import com.capspay.dto.client.ClientBillingSuiDto;
 import com.capspay.service.client.ClientBillingSuiService;
 
 @RestController
-public class ClientBillingSuiController {
+public class ClientBillingSuiController extends ErrorHandlingController {
 	private static final Logger logger = LoggerFactory.getLogger(ClientBillingSuiController.class);
 	
 	@Autowired
@@ -23,7 +24,7 @@ public class ClientBillingSuiController {
 	
 	@RequestMapping(value = "/clientBillingSuiController/getClientBillingSuiList", method = RequestMethod.GET)
 	public @ResponseBody
-	List<ClientBillingSuiDto> getClientBillingSuiList(final Long clientId,final Long eorId, final Integer year) {
+	List<ClientBillingSuiDto> getClientBillingSuiList(final Long clientId,final Long eorId, final Integer year) throws Exception {
 		logger.info("ClientBillingSuiController->getClientBillingSuiList");
 		List<ClientBillingSuiDto> clientBillingSuiDto = this.clientBillingSuiService.getClientBillingSuiList(clientId, eorId,year);
 		return clientBillingSuiDto;
@@ -39,7 +40,7 @@ public class ClientBillingSuiController {
 
 	@RequestMapping(value = "/clientBillingSuiController/getClientBillingSuiYearComboList", method = RequestMethod.GET)
 	public @ResponseBody
-	List<Object[]> getClientBillingSuiYearComboList(Long eorId, String filterParam) {
+	List<Object[]> getClientBillingSuiYearComboList(Long eorId, String filterParam) throws Exception {
 		logger.info("clientBillingSuiController -> getClientBillingSuiYearComboList");
 		
 		if(eorId == null || eorId < 1){
@@ -50,14 +51,13 @@ public class ClientBillingSuiController {
 	
 	@RequestMapping(value = "/clientBillingSuiController/saveOrUpdateClientBillingSui", method = RequestMethod.POST, headers = "Accept=application/json")
 	public @ResponseBody
-	ClientBillingSuiDto saveOrUpdateClientBillingSui(@RequestBody ClientBillingSuiDto clientBillingSuiDto) {
+	ClientBillingSuiDto saveOrUpdateClientBillingSui(@RequestBody ClientBillingSuiDto clientBillingSuiDto) throws Exception {
 		try {
 			logger.info("ClientBillingSuiController -> saveOrUpdateClientBillingSui");
 			clientBillingSuiDto = this.clientBillingSuiService.saveOrUpdateClientBillingSui(clientBillingSuiDto);
-			//clientBillingSuiDto.setSuccess(true);
 			return clientBillingSuiDto;
 		} catch (Exception e) {
-			return clientBillingSuiDto;
+			throw e;
 		}
 	}
 

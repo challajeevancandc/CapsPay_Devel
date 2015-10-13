@@ -15,10 +15,11 @@ import com.capspay.dao.client.ClientBillingSuiDao;
 import com.capspay.dto.client.ClientBillingSuiDto;
 import com.capspay.model.client.ClientBillingSui;
 import com.capspay.service.client.ClientBillingSuiService;
+import com.capspay.service.common.ConcurrencyControllServiceUtility;
 
 @Service(value = "clientBillingSuiService")
 @Transactional
-public class ClientBillingSuiServiceImpl implements ClientBillingSuiService{
+public class ClientBillingSuiServiceImpl extends ConcurrencyControllServiceUtility implements ClientBillingSuiService{
 	
 	private static final Logger logger = LoggerFactory.getLogger(ClientBillingSuiServiceImpl.class);
 
@@ -26,29 +27,41 @@ public class ClientBillingSuiServiceImpl implements ClientBillingSuiService{
 	ClientBillingSuiDao clientBillingSuiDao;
 
 	@Override
-	public List<ClientBillingSuiDto> getClientBillingSuiList(final Long clientId,final Long eorId, final Integer year) {
+	public List<ClientBillingSuiDto> getClientBillingSuiList(final Long clientId,final Long eorId, final Integer year) throws Exception {
 		logger.info("ClientBillingSuiServiceImpl -> getClientBillingSuiList");
-		List<ClientBillingSui> clientBillingSuiList = clientBillingSuiDao.getClientBillingSuiList(eorId, clientId, year);
-		List<ClientBillingSuiDto> result = new ArrayList<ClientBillingSuiDto>();
-		for (ClientBillingSui clientBillingSui : clientBillingSuiList) {
-			ClientBillingSuiDto clientBillingDto = new ClientBillingSuiDto();
-			BeanUtils.copyProperties(clientBillingSui, clientBillingDto);
-			result.add(clientBillingDto);
+		try {
+			List<ClientBillingSui> clientBillingSuiList = clientBillingSuiDao.getClientBillingSuiList(eorId, clientId, year);
+			List<ClientBillingSuiDto> result = new ArrayList<ClientBillingSuiDto>();
+			for (ClientBillingSui clientBillingSui : clientBillingSuiList) {
+				ClientBillingSuiDto clientBillingDto = new ClientBillingSuiDto();
+				BeanUtils.copyProperties(clientBillingSui, clientBillingDto);
+				result.add(clientBillingDto);
+			}
+			
+			return result;
+		} catch (Exception e) {
+			throw e;
 		}
-		
-		return result;
 	}
 	@Override
-	public ClientBillingSuiDto saveOrUpdateClientBillingSui(ClientBillingSuiDto clientBillingSuiDto) {
+	public ClientBillingSuiDto saveOrUpdateClientBillingSui(ClientBillingSuiDto clientBillingSuiDto) throws Exception {
 		logger.info("ClientBillingSuiServiceImpl -> saveOrUpdateClientBillingSui");
-		ClientBillingSui clientBillingSui = new ClientBillingSui();
-		BeanUtils.copyProperties(clientBillingSuiDto, clientBillingSui);
-		if (clientBillingSui.getClientBillingSuiId() <= 0 || clientBillingSui.getClientBillingSuiId().equals("")) {
-			clientBillingSui.setClientBillingSuiId(null);
+		try {
+			ClientBillingSui clientBillingSui = new ClientBillingSui();
+			if (clientBillingSuiDto.getClientBillingSuiId() != null && clientBillingSuiDto.getClientBillingSuiId() > 0) {
+				clientBillingSui = getEntityById(ClientBillingSui.class,clientBillingSuiDto.getClientBillingSuiId());
+				checkConcurrencyControl(clientBillingSui.getUpdateCount(),clientBillingSuiDto.getUpdateCount());
+			}
+			BeanUtils.copyProperties(clientBillingSuiDto, clientBillingSui);
+			if (clientBillingSui.getClientBillingSuiId() <= 0 || clientBillingSui.getClientBillingSuiId().equals("")) {
+				clientBillingSui.setClientBillingSuiId(null);
+			}
+			clientBillingSui = this.clientBillingSuiDao.saveOrUpdateClientBillingSui(clientBillingSui);
+			BeanUtils.copyProperties(clientBillingSui, clientBillingSuiDto);
+			return clientBillingSuiDto;
+		} catch (Exception e) {
+			throw e;
 		}
-		clientBillingSui = this.clientBillingSuiDao.saveOrUpdateClientBillingSui(clientBillingSui);
-		BeanUtils.copyProperties(clientBillingSui, clientBillingSuiDto);
-		return clientBillingSuiDto;
 	}
 
 	/**
@@ -58,8 +71,13 @@ public class ClientBillingSuiServiceImpl implements ClientBillingSuiService{
 	 */
 
 	@Override
-	public List<Object[]> getClientBillingSuiYearComboList(final Long eorId,final String filterParam) {
-		return clientBillingSuiDao.getClientBillingSuiYearComboList(eorId, filterParam);
+	public List<Object[]> getClientBillingSuiYearComboList(final Long eorId,final String filterParam) throws Exception {
+		logger.info("ClientBillingSuiServiceImpl -> getClientBillingSuiYearComboList");
+		try {
+			return clientBillingSuiDao.getClientBillingSuiYearComboList(eorId, filterParam);
+		} catch (Exception e) {
+			throw e;
+		}
 	}
 	
 	public void setClientBillingSuiDao(ClientBillingSuiDao clientBillingSuiDao) {
