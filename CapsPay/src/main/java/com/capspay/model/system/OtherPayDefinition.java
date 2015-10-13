@@ -74,7 +74,7 @@ public class OtherPayDefinition implements Serializable {
 	private Integer isSupplementalPay;
 
 	@OneToMany(orphanRemoval = true, fetch = FetchType.EAGER)
-	@JoinColumn(name = "idOtherPay_Definition")
+	@JoinColumn(name = "idother_pay_definition")
 	List<OtherPayScaleRate> otherPayScaleRates;
 
 	public Long getOtherPayDefinitionId() {
