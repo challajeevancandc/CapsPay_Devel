@@ -12,6 +12,7 @@ import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.capspay.controller.ErrorHandlingController;
 import com.capspay.dto.combo.CategoryTypeComboDto;
 import com.capspay.dto.setup.CategoryTypeDto;
 import com.capspay.service.setup.CategoryTypeService;
@@ -25,7 +26,7 @@ import com.capspay.service.setup.CategoryTypeService;
  */
 
 @RestController
-public class CategoryTypeController {
+public class CategoryTypeController extends ErrorHandlingController {
 
 	private static final Logger logger = LoggerFactory.getLogger(CategoryTypeController.class);
 
@@ -39,28 +40,28 @@ public class CategoryTypeController {
 	 */
 	@RequestMapping(value = "/categoryTypeController/getCategoryTypeList", method = RequestMethod.GET)
 	@ResponseBody
-	public List<CategoryTypeDto> getCategoryTypeList(Long eorId) {
+	public List<CategoryTypeDto> getCategoryTypeList(Long eorId) throws Exception {
 		logger.info("CategoryTypeController -> getCategoryTypeList");
 		List<CategoryTypeDto> categoryTypeDtoList = new ArrayList<CategoryTypeDto>();
 		try {
 			categoryTypeDtoList = this.categoryTypeService.getCategoryTypeList(eorId);
+			return categoryTypeDtoList;
 		} catch (Exception e) {
-			e.printStackTrace();
+			throw e;
 		}
-		return categoryTypeDtoList;
 	}
 
 	// For adding/Updating/Deleting(means just update deleted column)
 	// cc_cat_type(CategoryType) table data
 	@RequestMapping(value = "/categoryTypeController/saveOrUpdateCategoryType", method = RequestMethod.POST, headers = "Accept=application/json")
 	public @ResponseBody
-	CategoryTypeDto saveOrUpdateCategoryType(@RequestBody CategoryTypeDto categoryTypeDto) {
+	CategoryTypeDto saveOrUpdateCategoryType(@RequestBody CategoryTypeDto categoryTypeDto) throws Exception {
+		logger.info("CategoryTypeController -> saveOrUpdateCategoryType");
 		try {
-			logger.info("CategoryTypeController -> saveOrUpdateCategoryType");
 			categoryTypeDto = this.categoryTypeService.saveOrUpdateCategoryType(categoryTypeDto);
 			return categoryTypeDto;
 		} catch (Exception e) {
-			return categoryTypeDto;
+			throw e;
 		}
 	}
 	
@@ -73,28 +74,28 @@ public class CategoryTypeController {
 
 	@RequestMapping(value = "/categoryTypeController/getCategoryTypeComboList", method = RequestMethod.GET)
 	public @ResponseBody
-	List<CategoryTypeComboDto> getCategoryTypeComboList(Long eorId) {
+	List<CategoryTypeComboDto> getCategoryTypeComboList(Long eorId) throws Exception {
 		logger.info("CategoryTypeController -> getCategoryTypeComboList");
 		List<CategoryTypeComboDto> categoryTypeComboDtoList = new ArrayList<CategoryTypeComboDto>();
 		try {
 			categoryTypeComboDtoList = this.categoryTypeService.getCategoryTypeComboList(eorId);
+			return categoryTypeComboDtoList;
 		} catch (Exception e) {
-			e.printStackTrace();
+			throw e;
 		}
-		return categoryTypeComboDtoList;
 	}
 	
 	@RequestMapping(value = "/categoryTypeController/getCategoryTypeComboListByCostGroup", method = RequestMethod.GET)
 	public @ResponseBody
-	List<CategoryTypeComboDto> getCategoryTypeComboListByCostGroup(Long eorId, Long costGroupid) {
+	List<CategoryTypeComboDto> getCategoryTypeComboListByCostGroup(Long eorId, Long costGroupid) throws Exception {
 		logger.info("CategoryTypeController -> getCategoryTypeComboListByCostGroup");
 		List<CategoryTypeComboDto> categoryTypeComboDtoList = new ArrayList<CategoryTypeComboDto>();
 		try {
 			categoryTypeComboDtoList = this.categoryTypeService.getCategoryTypeComboListByCostGroup(eorId, costGroupid);
+			return categoryTypeComboDtoList;
 		} catch (Exception e) {
-			e.printStackTrace();
+			throw e;
 		}
-		return categoryTypeComboDtoList;
 	}
 
 	public void setCategoryTypeService(CategoryTypeService categoryTypeService) {
