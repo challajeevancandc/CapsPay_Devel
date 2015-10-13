@@ -1,0 +1,43 @@
+package com.capspay.controller.setup;
+
+import java.util.ArrayList;
+import java.util.List;
+
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestMethod;
+import org.springframework.web.bind.annotation.ResponseBody;
+import org.springframework.web.bind.annotation.RestController;
+
+import com.capspay.dto.combo.CostCodeComboDto;
+import com.capspay.service.setup.CostCodeService;
+
+@RestController
+public class CostCodeController {
+
+	private static final Logger logger = LoggerFactory.getLogger(CostCodeController.class);
+
+	@Autowired
+	private CostCodeService costCodeService;
+	
+	@RequestMapping(value = "/costCodeController/getCostCodeComboList", method = RequestMethod.GET)
+	public @ResponseBody
+	List<CostCodeComboDto> getCostCodeComboList(String tk1Value,
+			String tk2Value, String tk3Value, String tk4Value, String tk5Value) {
+		List<CostCodeComboDto> costCodeComboDtoList = new ArrayList<CostCodeComboDto>();
+		try {
+			logger.info("costCodeController -> getCostCodeComboList");
+			costCodeComboDtoList = this.costCodeService.getCostCodeComboList(tk1Value, tk2Value, tk3Value, tk4Value, tk5Value);
+		} catch (Exception e) {
+			e.printStackTrace();
+		}
+		return costCodeComboDtoList;
+	}
+
+	public void setCostCodeService(CostCodeService costCodeService) {
+		this.costCodeService = costCodeService;
+	}
+	
+}

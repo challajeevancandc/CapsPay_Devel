@@ -32,34 +32,34 @@ public class CostCode implements Serializable {
 	private Long eorId;
 	
 	@Column(name = "tk1_val")
-	private String tk1Val;
+	private String tk1Value;
 	
 	@Column(name = "tk2_val")
-	private String tk2Val;
+	private String tk2Value;
 	
 	@Column(name = "tk3_val")
-	private String tk3Val;
+	private String tk3Value;
 	
 	@Column(name = "tk4_val")
-	private String tk4Val;
+	private String tk4Value;
 	
 	@Column(name = "tk5_val")
-	private String tk5Val;
+	private String tk5Value;
 	
 	@Column(name = "tk6_val")
-	private String tk6Val;
+	private String tk6Value;
 	
 	@Column(name = "tk7_val")
-	private String tk7Val;
+	private String tk7Value;
 	
 	@Column(name = "tk8_val")
-	private String tk8Val;
+	private String tk8Value;
 	
 	@Column(name = "tk9_val")
-	private String tk9Val;
+	private String tk9Value;
 	
 	@Column(name = "tk10_val")
-	private String tk10Val;
+	private String tk10Value;
 	
 	@Column(name = "description")
 	private String description;
@@ -95,84 +95,84 @@ public class CostCode implements Serializable {
 		this.eorId = eorId;
 	}
 
-	public String getTk1Val() {
-		return tk1Val;
+	public String getTk1Value() {
+		return tk1Value;
 	}
 
-	public void setTk1Val(String tk1Val) {
-		this.tk1Val = tk1Val;
+	public void setTk1Value(String tk1Value) {
+		this.tk1Value = tk1Value;
 	}
 
-	public String getTk2Val() {
-		return tk2Val;
+	public String getTk2Value() {
+		return tk2Value;
 	}
 
-	public void setTk2Val(String tk2Val) {
-		this.tk2Val = tk2Val;
+	public void setTk2Value(String tk2Value) {
+		this.tk2Value = tk2Value;
 	}
 
-	public String getTk3Val() {
-		return tk3Val;
+	public String getTk3Value() {
+		return tk3Value;
 	}
 
-	public void setTk3Val(String tk3Val) {
-		this.tk3Val = tk3Val;
+	public void setTk3Value(String tk3Value) {
+		this.tk3Value = tk3Value;
 	}
 
-	public String getTk4Val() {
-		return tk4Val;
+	public String getTk4Value() {
+		return tk4Value;
 	}
 
-	public void setTk4Val(String tk4Val) {
-		this.tk4Val = tk4Val;
+	public void setTk4Value(String tk4Value) {
+		this.tk4Value = tk4Value;
 	}
 
-	public String getTk5Val() {
-		return tk5Val;
+	public String getTk5Value() {
+		return tk5Value;
 	}
 
-	public void setTk5Val(String tk5Val) {
-		this.tk5Val = tk5Val;
+	public void setTk5Value(String tk5Value) {
+		this.tk5Value = tk5Value;
 	}
 
-	public String getTk6Val() {
-		return tk6Val;
+	public String getTk6Value() {
+		return tk6Value;
 	}
 
-	public void setTk6Val(String tk6Val) {
-		this.tk6Val = tk6Val;
+	public void setTk6Value(String tk6Value) {
+		this.tk6Value = tk6Value;
 	}
 
-	public String getTk7Val() {
-		return tk7Val;
+	public String getTk7Value() {
+		return tk7Value;
 	}
 
-	public void setTk7Val(String tk7Val) {
-		this.tk7Val = tk7Val;
+	public void setTk7Value(String tk7Value) {
+		this.tk7Value = tk7Value;
 	}
 
-	public String getTk8Val() {
-		return tk8Val;
+	public String getTk8Value() {
+		return tk8Value;
 	}
 
-	public void setTk8Val(String tk8Val) {
-		this.tk8Val = tk8Val;
+	public void setTk8Value(String tk8Value) {
+		this.tk8Value = tk8Value;
 	}
 
-	public String getTk9Val() {
-		return tk9Val;
+	public String getTk9Value() {
+		return tk9Value;
 	}
 
-	public void setTk9Val(String tk9Val) {
-		this.tk9Val = tk9Val;
+	public void setTk9Value(String tk9Value) {
+		this.tk9Value = tk9Value;
 	}
 
-	public String getTk10Val() {
-		return tk10Val;
+	public String getTk10Value() {
+		return tk10Value;
 	}
 
-	public void setTk10Val(String tk10Val) {
-		this.tk10Val = tk10Val;
+	public void setTk10Value(String tk10Value) {
+		this.tk10Value = tk10Value;
 	}
 
 	public String getDescription() {

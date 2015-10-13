@@ -6,6 +6,7 @@
 
 Ext.define('CapsPay.view.adminview.setup.costgroupdetails.CostCodeSearchWindow', {
 	extend : 'Ext.window.Window',
+	requires : [ 'Ext.grid.filters.Filters' ],
 	/*requires : [
 	 			'CapsPay.view.adminview.setup.costgroupdetails.CostGroupDetailsController',
 	 			'CapsPay.view.adminview.setup.costgroupdetails.CostGroupDetailsModel' ],
@@ -13,6 +14,8 @@ Ext.define('CapsPay.view.adminview.setup.costgroupdetails.CostCodeSearchWindow',
 	viewModel : {
 		type : 'setup-costgroupdetails-viewmodel'
 	},*/
+	xtype : 'costCodeSearchWindow',
+	gridReference : 'costCodeSearchGrid',
 	layout : 'border',
 	align : 'center',
 	modal : true,
@@ -38,23 +41,24 @@ Ext.define('CapsPay.view.adminview.setup.costgroupdetails.CostCodeSearchWindow',
 			items : [ {
 				xtype : 'customtextfield',
 				fieldLabel : 'Tk1 Val',
-				name : 'tk1Val'
+				reference : 'txtTk1Value',
+				name : 'tk1Value'
 			}, {
 				xtype : 'customtextfield',
 				fieldLabel : 'Tk2 Val',
-				name : 'tk2Val'
+				name : 'tk2Value'
 			}, {
 				xtype : 'customtextfield',
 				fieldLabel : 'Tk3 Val',
-				name : 'tk3Val'
+				name : 'tk3Value'
 			}, {
 				xtype : 'customtextfield',
 				fieldLabel : 'Tk4 Val',
-				name : 'tk4Val'
+				name : 'tk4Value'
 			}, {
 				xtype : 'customtextfield',
 				fieldLabel : 'Tk5 Val',
-				name : 'tk5Val'
+				name : 'tk5Value'
 			} ]
 		}, {
 			xtype : 'button',
@@ -66,7 +70,9 @@ Ext.define('CapsPay.view.adminview.setup.costgroupdetails.CostCodeSearchWindow',
 		]
 	}, {
 		region : 'center',
-		xtype : 'grid',
+		xtype : 'customgrid',
+		reference : 'costCodeSearchGrid',
+		modelName : 'CapsPay.model.setup.CostCode',
 		autoScroll : true,
 		// title : 'Cost Code Search',
 		columns : [ {
@@ -76,23 +82,23 @@ Ext.define('CapsPay.view.adminview.setup.costgroupdetails.CostCodeSearchWindow',
 			flex : 1
 		}, {
 			text : 'Tk1',
-			dataIndex : 'tk1',
+			dataIndex : 'tk1Value',
 			minWidth : 100
 		}, {
 			text : 'Tk2',
-			dataIndex : 'tk2',
+			dataIndex : 'tk2Value',
 			minWidth : 100
 		}, {
 			text : 'Tk3',
-			dataIndex : 'tk3',
+			dataIndex : 'tk3Value',
 			minWidth : 100
 		}, {
 			text : 'Tk4',
-			dataIndex : 'tk4',
+			dataIndex : 'tk4Value',
 			minWidth : 100
 		}, {
 			text : 'Tk5',
-			dataIndex : 'tk5',
+			dataIndex : 'tk5Value',
 			minWidth : 100
 		}
 

@@ -134,6 +134,7 @@ Ext.define('CapsPay.view.adminview.setup.costgroupdetails.CostCodeDetail', {
 			items : [ {
 				xtype : 'customtextfield',
 				fieldLabel : 'TK1',
+				reference : 'txtTk1Value',
 				allowBlank : false,
 				name : 'costCode'
 
