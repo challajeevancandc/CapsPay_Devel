@@ -6,9 +6,9 @@ import com.capspay.dto.client.ClientContractDto;
 
 public interface ClientContractService {
 	
-	List<ClientContractDto> getClientContractsList(Long clientId);
+	List<ClientContractDto> getClientContractsList(Long clientId) throws Exception;
 	
-	ClientContractDto saveOrUpdateClientContracts(ClientContractDto clientContractDto);
+	ClientContractDto saveOrUpdateClientContracts(ClientContractDto clientContractDto) throws Exception;
 	
 
 }
