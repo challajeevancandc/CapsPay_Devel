@@ -17,7 +17,7 @@ Ext.define('CapsPay.model.client.Clients', {
 				type : 'string'
 			},
 			{
-				name : 'clientDescription',
+				name : 'clientName',
 				type : 'string'
 			},
 			{
@@ -49,6 +49,10 @@ Ext.define('CapsPay.model.client.Clients', {
 				type : 'int'
 			},
 			{
+				name : 'projectSpecialRule',
+				type : 'string'
+			},
+			{
 				name : 'isSendCheckToClient',
 				type : 'int'
 			},
@@ -73,7 +77,7 @@ Ext.define('CapsPay.model.client.Clients', {
 				type : 'int'
 			},
 			{
-				name : 'clientNumber',
+				name : 'amCustomerNum', 
 				type : 'int'
 			},
 			{
@@ -85,7 +89,7 @@ Ext.define('CapsPay.model.client.Clients', {
 				type : 'string'
 			},
 			{
-				name : 'includeGoldHrsInWeeklyGty',
+				name : 'inclGoldHrsInWeeklyGty', 
 				type : 'int'
 			},
 			{
@@ -205,7 +209,7 @@ Ext.define('CapsPay.model.client.Clients', {
 				type : 'date'
 			},
 			{
-				name : 'invoiceGroupCount',
+				name : 'invoiceCount', 
 				type : 'int'
 			},
 			{
@@ -213,7 +217,7 @@ Ext.define('CapsPay.model.client.Clients', {
 				type : 'int'
 			},
 			{
-				name : 'fienNumber',
+				name : 'feinNumber', 
 				type : 'string'
 			},
 			{

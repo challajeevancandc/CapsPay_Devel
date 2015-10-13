@@ -79,19 +79,19 @@ Ext
 																{
 																	xtype : 'customtextfield',
 																	fieldLabel : 'Client Number',
-																	name : 'clientNumber',
+																	name : 'amCustomerNum',
 																	allowBlank : false,
 																	maxLength : 8,
 																	maxWidth : 220
 																},
 																{
 																	xtype : 'customtextfield',
-																	fieldLabel : 'FIEN Number',
+																	fieldLabel : 'FEIN Number',
 																	margin : '0 0 0 10',
 																	labelWidth : 100,
 																	flex : 1,
 																	// maxWidth:250,
-																	name : 'fienNumber'
+																	name : 'feinNumber'
 																}
 
 														]
@@ -198,6 +198,7 @@ Ext
 																{
 																	xtype : 'textfield',
 																	style : 'visibility : hidden',
+																	submitValue : false,
 																	flex : 1
 																},
 																{
@@ -237,7 +238,7 @@ Ext
 																{
 																	xtype : 'checkbox',
 																	fieldLabel : 'Incl Gold Hrs In Week Gty',
-																	name : 'includeGoldHrsInWeeklyGty',
+																	name : 'inclGoldHrsInWeeklyGty',
 																	margin : '0 0 0 10',
 																	width : 180,
 																	labelAlign : 'right',
@@ -281,6 +282,7 @@ Ext
 																{
 																	xtype : 'textfield',
 																	style : 'visibility : hidden',
+																	submitValue : false,
 																	flex : 1
 																},
 																{
@@ -397,6 +399,7 @@ Ext
 																{
 																	xtype : 'textfield',
 																	style : 'visibility : hidden',
+																	submitValue : false,
 																	flex : 1
 																},
 																{
@@ -572,7 +575,7 @@ Ext
 																{
 																	xtype : 'datefield',
 																	fieldLabel : 'Default Producers Wk',
-																	name : 'defaultProducersWk',
+																	name : 'startOfProducersWeek',
 																	value : new Date(),
 																	format : Helper.getDefaultDateFormat(),
 																	maxWidth : 300
@@ -676,7 +679,7 @@ Ext
 																{
 																	xtype : 'checkbox',
 																	fieldLabel : 'Force SUI on Res',
-																	name : 'isForceSUIOnRes',
+																	name : 'isForceSuiOnRes',
 																	inputValue : 1,
 																	uncheckedValue : 0,
 																	maxWidth : 190
