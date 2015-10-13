@@ -2,14 +2,14 @@ package com.capspay.dao.client;
 
 import java.util.List;
 
+import com.capspay.dto.client.ClientDto;
 import com.capspay.dto.combo.ClientHeaderComboDto;
-import com.capspay.model.client.Client;
 
 public interface ClientDao {
 	
 	List<ClientHeaderComboDto> getClientHeaderComboList(Long eorId, Long clientId, String clientName);
 
-	List<Client> getClientList(Long eorId, String filterParam, String sortOrder, int offset);
+	List<ClientDto> getClientList(Long eorId, String filterParam, String sortOrder, int offset);
 	
 	List<Object[]> getCurrentClientDetailByClientId(final Long clientId);	
 }

@@ -1,0 +1,104 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+ 
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="clientSqlMap">
+    
+    <select id="getClientList" parameterType="java.util.Map" resultType="com.capspay.dto.client.ClientDto">
+		SELECT    
+    		t1.idClient AS clientId,
+			t1.Client_Name AS clientName,
+			t1.client_type AS clientType,
+			t1.idTracking_key_set AS trackingKeySetId,
+			t1.wcomp_type_code AS wcompTypeCode,
+			t1.am_dept AS amDept,
+			t1.user_id_prefix AS userIdPrefix,
+			t1.time_card_sow AS timeCardSow,
+			t1.producers_week_sow AS producersWeekSow,
+			t1.client_coordinator_email AS clientCoordinatorEmail,
+			t1.am_customer_num AS amCustomerNum,
+			t1.waive_MP AS waiveMp,
+			t1.ignore_premium_OT AS ignorePremiumOt,
+			t1.incl_gold_hrs_in_weekly_gty AS inclGoldHrsInWeeklyGty,         
+			t1.calc_fringes AS calcFringes,
+			t1.calc_taxes AS calcTaxes,
+			t1.use_costcode_mapping AS useCostcodeMapping,
+			t1.allow_client_use AS allowClientUse,
+			t1.project_special_rule AS projectSpecialRule,
+			t1.hide_gross_from_project_user AS hideGrossFromProjectUser,
+			t1.start_of_producers_week AS startOfProducersWeek,
+			t1.start_of_work_period AS startOfProducersWeek,
+			t1.unlock_comm_occ_pay_rates AS unlockCommercialOccPayRates,
+			t1.is_auto_timecard_refresh AS isAutoTimecardRefresh,
+			t1.is_allow_employee_punches AS isAllowEmployeePunch,
+			t1.is_force_sui_on_res AS isForceSuiOnRes,
+			t1.is_force_wc_on_res AS isForceWcOnRes,
+			t1.is_force_no_fringe_calc AS isForceNoFringeCalc,
+			t1.is_no_billing_cutoffs AS isNoBillingCutoffs,
+			t1.is_no_bill_futa_cr AS isNoBillFutaCr,
+			t1.is_send_check_to_client AS isSendCheckToClient,
+			t1.check_stub_detail AS checkStubDetail,
+			t1.credit_terms AS creditTerms,
+			t1.credit_limit AS creditLimit,
+			t1.ideor AS eorId,
+			t1.idClient_Parent AS clientParentId,
+			t1.is_use_show_maint AS isUseShowMaint,
+			t1.is_calc_flat_percent AS isCalcFlatPercent,
+			t1.is_active AS isActive,
+			t1.idreport_group AS reportGroupId,
+			t1.iddisk_format AS diskFormatId,
+			t1.idcost_group AS costGroupId,
+			t1.idproduct_line AS productLineId,
+			t1.idwc_group AS wcGroupId,
+			t1.idPay_type_group,
+			t1.idTax_type_group,
+			t1.idFee_type_group,
+			t1.home_venue AS homeVenue,
+			t1.external_client_id AS externalClientId,
+			t1.external_client_id_len AS externalClientIdLen,
+			t1.idClient_billing_pool AS clientBillingPoolId,
+			t1.idDeduction_type_group,
+			t1.max_invoice_amt,
+			t1.create_date AS createDate,
+			t1.Deleted AS deleted,
+			t1.update_count AS updateCount,
+			t1.update_user AS updateUser,
+			t1.update_datetime AS updateDatetime,
+			t1.zz_cwcgr,
+			t1.zz_cprodline,
+			t1.zz_ccostgrp,
+			t1.zz_ccostcoderpt,
+			t1.zz_crptgrpid,
+			t1.idclient_r10,
+			t1.idclient_r12,
+			t1.idclient_prod,
+			t1.wage_base_per_client AS wageBasePerClient,
+			t1.fein_number AS feinNumber,
+			t1.is_sick_time_accrual AS isSickTimeAccrual,
+			t1.is_egnyte,
+			t2.user_id AS updateUserId,
+			isnull(t3.projectCount, 0) AS projectCount,
+			isnull(t4.invoiceCount, 0) AS invoiceCount
+		FROM      cl_client t1 WITH (NOLOCK)
+		LEFT JOIN sys_security_user t2 WITH (NOLOCK) ON t1.update_user = t2.idsecurity_user
+		LEFT JOIN (SELECT     cl.idClient,
+		                      COUNT(1) AS projectCount
+		           FROM       dbo.cl_project cp
+		           INNER JOIN dbo.cl_client cl ON cl.idClient = cp.idClient
+		           WHERE      cp.Deleted = 0
+		                      AND cl.Deleted = 0
+		                      AND cl.ideor = 1
+		           GROUP      BY
+		            cl.idClient) t3 ON t3.idClient = t1.idClient
+		LEFT JOIN (SELECT ig.idClient,
+		                  COUNT(1) AS invoiceCount
+		           FROM   dbo.pr_invoice_group ig
+		           WHERE  ig.Deleted = 0
+		           GROUP  BY
+		            ig.idClient
+		          ) t4 ON t4.idClient = t1.idClient
+		WHERE     t1.Deleted = 0
+		          AND t1.ideor = #{eorId}
+    </select>
+</mapper>
+

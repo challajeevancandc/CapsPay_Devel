@@ -4,7 +4,7 @@ import java.io.Serializable;
 import java.util.Date;
 import java.util.List;
 
-import com.capspay.dto.combo.ClientDto;
+import com.capspay.dto.client.ClientDto;
 
 public class ClientBillingPoolDto implements Serializable {
 
