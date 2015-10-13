@@ -53,12 +53,12 @@ public class ClientDaoImpl implements ClientDao {
 	
 	@Override
 	public List<ClientDto> getClientList(final Long eorId, final String filterParam, final String sortOrder, final int offset) {
-		logger.info("ClientDaoIpml -> getClientsComboList");
+		logger.info("ClientDaoIpml -> getClientList");
 		Map<String, Object> params = new HashMap<String, Object>();
 		params.put("eorId", eorId);
 		/*params.put("clientId", clientId);
 		params.put("clientName", clientName);*/
-		return sessionTemplate.selectList("clienSqlMap.getClientList", params);
+		return sessionTemplate.selectList("clientSqlMap.getClientList", params);
 	}
 
 	@Override

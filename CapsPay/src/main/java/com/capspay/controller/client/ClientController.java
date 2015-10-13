@@ -48,7 +48,7 @@ public class ClientController extends ErrorHandlingController {
 	@RequestMapping(value = "/clientsController/getClientsList", method = RequestMethod.GET)
 	@ResponseBody
 	List<ClientDto> getClientsLists(final Long eorId, final String filterParam, final String sortOrder, int offset) throws Exception {
-		logger.info("ClientController -> getClientsComboList");
+		logger.info("ClientController -> getClientsLists");
 		if (offset <= 0) {
 			offset = 500;
 		}
