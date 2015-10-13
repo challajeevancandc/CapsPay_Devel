@@ -6,8 +6,8 @@ import com.capspay.model.eor.Eor;
 
 public interface EorService {
 
-	List<Eor> getEorComboList(String filterParam);
-	List<EorDto> getEorList();
-	EorDto saveOrUpdateEor(EorDto eorDto);
+	List<Eor> getEorComboList(String filterParam) throws Exception;
+	List<EorDto> getEorList() throws Exception;
+	EorDto saveOrUpdateEor(EorDto eorDto) throws Exception;
 	
 }
