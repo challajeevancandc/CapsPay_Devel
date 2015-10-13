@@ -13,6 +13,7 @@ import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.capspay.controller.ErrorHandlingController;
 import com.capspay.dto.client.ClientFeesDto;
 import com.capspay.service.client.ClientFeesService;
 
@@ -24,7 +25,7 @@ import com.capspay.service.client.ClientFeesService;
  */
 
 @RestController
-public class ClientFeesController {
+public class ClientFeesController extends ErrorHandlingController {
 	
 	private static final Logger logger = LoggerFactory.getLogger(ClientFeesController.class);
 	
@@ -39,15 +40,15 @@ public class ClientFeesController {
 
 	@RequestMapping(value = "/clientFeesController/getClientFeesList", method = RequestMethod.GET)
 	public @ResponseBody
-	List<ClientFeesDto> getClientFeesList(@Param("clientId") Long clientId) {
+	List<ClientFeesDto> getClientFeesList(@Param("clientId") Long clientId) throws Exception {
 		logger.info("ClientFeesController -> getClientFeesList");
 		List<ClientFeesDto> clientFeesDtoList = new ArrayList<ClientFeesDto>();
 		try {
 			clientFeesDtoList = this.clientFeesService.getClientFeesList(clientId);
+			return clientFeesDtoList;
 		} catch (Exception e) {
-			e.printStackTrace();
+			throw e;
 		}
-		return clientFeesDtoList;
 	}
 	
 	/**
@@ -56,13 +57,13 @@ public class ClientFeesController {
 	 */
 	@RequestMapping(value = "/clientFeesController/saveOrUpdateClientFees", method = RequestMethod.POST, headers = "Accept=application/json")
 	public @ResponseBody
-	ClientFeesDto saveOrUpdateClientFees(@RequestBody ClientFeesDto clientFeesDto) {
+	ClientFeesDto saveOrUpdateClientFees(@RequestBody ClientFeesDto clientFeesDto) throws Exception {
 		try {
 			logger.info("ClientFeesController -> saveOrUpdateClientFees");
 			clientFeesDto = clientFeesService.saveOrUpdateClientFees(clientFeesDto);
+			return clientFeesDto;
 		} catch (Exception e) {
-			e.printStackTrace();
+			throw e;
 		}
-		return clientFeesDto;
 	}
 }
