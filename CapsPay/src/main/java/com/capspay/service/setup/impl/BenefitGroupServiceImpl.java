@@ -15,6 +15,7 @@ import com.capspay.dao.setup.BenefitGroupDao;
 import com.capspay.dto.combo.BenefitGroupComboDto;
 import com.capspay.dto.setup.BenefitGroupDto;
 import com.capspay.model.setup.BenefitGroup;
+import com.capspay.service.common.ConcurrencyControllServiceUtility;
 import com.capspay.service.setup.BenefitGroupService;
 
 /**
@@ -26,7 +27,7 @@ import com.capspay.service.setup.BenefitGroupService;
  */
 @Service(value = "benefitGroupService")
 @Transactional
-public class BenefitGroupServiceImpl implements BenefitGroupService {
+public class BenefitGroupServiceImpl extends ConcurrencyControllServiceUtility implements BenefitGroupService {
 	private static final Logger logger = LoggerFactory.getLogger(BenefitGroupServiceImpl.class);
 
 	@Autowired
@@ -37,16 +38,20 @@ public class BenefitGroupServiceImpl implements BenefitGroupService {
 	 * BenefitGroup dtos.
 	 */
 	@Override
-	public List<BenefitGroupDto> getBenefitGroupList() {
-		List<BenefitGroup> benefitGroupList = benefitGroupDao.getBenefitGroupList();
+	public List<BenefitGroupDto> getBenefitGroupList() throws Exception {
 		logger.info("BenefitGroupServiceImpl -> getBenefitGroupList");
-		List<BenefitGroupDto> result = new ArrayList<BenefitGroupDto>();
-		for (BenefitGroup benefitGroup : benefitGroupList) {
-			BenefitGroupDto benefitGroupDto = new BenefitGroupDto();
-			BeanUtils.copyProperties(benefitGroup, benefitGroupDto);
-			result.add(benefitGroupDto);
+		try {
+			List<BenefitGroup> benefitGroupList = benefitGroupDao.getBenefitGroupList();
+			List<BenefitGroupDto> result = new ArrayList<BenefitGroupDto>();
+			for (BenefitGroup benefitGroup : benefitGroupList) {
+				BenefitGroupDto benefitGroupDto = new BenefitGroupDto();
+				BeanUtils.copyProperties(benefitGroup, benefitGroupDto);
+				result.add(benefitGroupDto);
+			}
+			return result;
+		} catch (Exception e) {
+			throw e;
 		}
-		return result;
 	}
 
 	/**
@@ -54,17 +59,24 @@ public class BenefitGroupServiceImpl implements BenefitGroupService {
 	 */
 
 	@Override
-	public BenefitGroupDto saveOrUpdateBenefitGroup(BenefitGroupDto benefitGroupDto) {
-		//benefitGroupDto.setUpdateUser(8264L);
-		BenefitGroup benefitGroup = new BenefitGroup();
-		BeanUtils.copyProperties(benefitGroupDto, benefitGroup);
-		if(benefitGroup.getBenefitGroupId()<=0){
-			benefitGroup.setBenefitGroupId(null);
-		}
-		benefitGroup = this.benefitGroupDao.saveOrUpdateBenefitGroup(benefitGroup);
+	public BenefitGroupDto saveOrUpdateBenefitGroup(BenefitGroupDto benefitGroupDto) throws Exception {
 		logger.info("BenefitGroupServiceImpl -> saveOrUpdateBenefitGroup");
-		BeanUtils.copyProperties(benefitGroup, benefitGroupDto);
-		return benefitGroupDto;
+		try {
+			BenefitGroup benefitGroup = new BenefitGroup();
+			if (benefitGroupDto.getBenefitGroupId() != null && benefitGroupDto.getBenefitGroupId() > 0) {
+				benefitGroup = getEntityById(BenefitGroup.class,benefitGroupDto.getBenefitGroupId());
+				checkConcurrencyControl(benefitGroup.getUpdateCount(),benefitGroupDto.getUpdateCount());
+			}
+			BeanUtils.copyProperties(benefitGroupDto, benefitGroup);
+			if(benefitGroup.getBenefitGroupId()<=0){
+				benefitGroup.setBenefitGroupId(null);
+			}
+			benefitGroup = this.benefitGroupDao.saveOrUpdateBenefitGroup(benefitGroup);
+			BeanUtils.copyProperties(benefitGroup, benefitGroupDto);
+			return benefitGroupDto;
+		} catch (Exception e) {
+			throw e;
+		}
 	}
 
 	/**S
@@ -74,19 +86,22 @@ public class BenefitGroupServiceImpl implements BenefitGroupService {
 	 */
 
 	@Override
-	public List<BenefitGroupComboDto> getBenefitGroupComboList(
-			String filterParam) {
-		List<BenefitGroup> benefitGroupList = benefitGroupDao.getBenefitGroupComboList(filterParam);
+	public List<BenefitGroupComboDto> getBenefitGroupComboList(String filterParam) throws Exception {
 		logger.info("BenefitGroupServiceImpl -> getBenefitGroupComboList");
-		List<BenefitGroupComboDto> benefitGroupComboDtoList = new ArrayList<BenefitGroupComboDto>();
-		for (BenefitGroup benefitGroup : benefitGroupList) {
-			BenefitGroupComboDto benefitGroupComboDto = new BenefitGroupComboDto();
-			benefitGroupComboDto.setBenefitGroupId(benefitGroup.getBenefitGroupId());
-			benefitGroupComboDto.setBenefitGroup(benefitGroup.getBenefitGroup());
-			benefitGroupComboDto.setDescription(benefitGroup.getDescription());
-			benefitGroupComboDtoList.add(benefitGroupComboDto);
+		try {
+			List<BenefitGroup> benefitGroupList = benefitGroupDao.getBenefitGroupComboList(filterParam);
+			List<BenefitGroupComboDto> benefitGroupComboDtoList = new ArrayList<BenefitGroupComboDto>();
+			for (BenefitGroup benefitGroup : benefitGroupList) {
+				BenefitGroupComboDto benefitGroupComboDto = new BenefitGroupComboDto();
+				benefitGroupComboDto.setBenefitGroupId(benefitGroup.getBenefitGroupId());
+				benefitGroupComboDto.setBenefitGroup(benefitGroup.getBenefitGroup());
+				benefitGroupComboDto.setDescription(benefitGroup.getDescription());
+				benefitGroupComboDtoList.add(benefitGroupComboDto);
+			}
+			return benefitGroupComboDtoList;
+		} catch (Exception e) {
+			throw e;
 		}
-		return benefitGroupComboDtoList;
 	}
 
 	public void setBenefitGroupDao(BenefitGroupDao benefitGroupDao) {

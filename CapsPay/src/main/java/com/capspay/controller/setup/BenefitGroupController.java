@@ -11,6 +11,7 @@ import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.capspay.controller.ErrorHandlingController;
 import com.capspay.dto.combo.BenefitGroupComboDto;
 import com.capspay.dto.setup.BenefitGroupDto;
 import com.capspay.service.setup.BenefitGroupService;
@@ -24,7 +25,7 @@ import com.capspay.service.setup.BenefitGroupService;
  */
 
 @RestController
-public class BenefitGroupController {
+public class BenefitGroupController extends ErrorHandlingController {
 
 	private static final Logger logger = LoggerFactory.getLogger(BenefitGroupController.class);
 
@@ -38,7 +39,7 @@ public class BenefitGroupController {
 	 */
 	@RequestMapping(value = "/benefitGroupController/getBenefitGroupList", method = RequestMethod.GET)
 	@ResponseBody
-	public List<BenefitGroupDto> getBenefitGroupList() {
+	public List<BenefitGroupDto> getBenefitGroupList() throws Exception {
 		logger.info("BenefitGroupController -> getBenefitGroupList");
 		List<BenefitGroupDto> benefitGroupDtos = benefitGroupService.getBenefitGroupList();
 		return benefitGroupDtos;
@@ -51,8 +52,7 @@ public class BenefitGroupController {
 	 */
 	@RequestMapping(value = "/benefitGroupController/saveOrUpdateBenefitGroup", method = RequestMethod.POST, headers = "Accept=application/json")
 	public @ResponseBody
-	BenefitGroupDto saveOrUpdateBenefitGroup(@RequestBody BenefitGroupDto benefitGroupDto) {
-		
+	BenefitGroupDto saveOrUpdateBenefitGroup(@RequestBody BenefitGroupDto benefitGroupDto) throws Exception {
 			logger.info("BenefitGroupController -> saveOrUpdateBenefitGroup");
 			benefitGroupDto = this.benefitGroupService.saveOrUpdateBenefitGroup(benefitGroupDto);
 			benefitGroupDto.setSuccess(true);
@@ -68,7 +68,7 @@ public class BenefitGroupController {
 
 	@RequestMapping(value = "/benefitGroupController/getBenefitGroupComboList", method = RequestMethod.GET)
 	public @ResponseBody
-	List<BenefitGroupComboDto> getBenefitGroupComboList(String filterParam) {
+	List<BenefitGroupComboDto> getBenefitGroupComboList(String filterParam) throws Exception {
 		logger.info("BenefitGroupController -> getBenefitGroupComboList");
 		List<BenefitGroupComboDto> benefitGroupComboDtoList = this.benefitGroupService.getBenefitGroupComboList(filterParam);
 		return benefitGroupComboDtoList;

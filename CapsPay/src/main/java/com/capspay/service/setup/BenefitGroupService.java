@@ -7,9 +7,9 @@ import com.capspay.dto.setup.BenefitGroupDto;
 
 public interface BenefitGroupService {
 
-	List<BenefitGroupDto> getBenefitGroupList();
+	List<BenefitGroupDto> getBenefitGroupList() throws Exception;
 
-	BenefitGroupDto saveOrUpdateBenefitGroup(BenefitGroupDto benefitGroupDto);
+	BenefitGroupDto saveOrUpdateBenefitGroup(BenefitGroupDto benefitGroupDto) throws Exception;
 
-	List<BenefitGroupComboDto> getBenefitGroupComboList(String filterParam);
+	List<BenefitGroupComboDto> getBenefitGroupComboList(String filterParam) throws Exception;
 }
