@@ -35,7 +35,7 @@ Ext.define('CapsPay.view.adminview.setup.costgroupdetails.CostCodeDetail', {
 		}, {
 			text : 'TK1',
 			minWidth : 100,
-			dataIndex : 'costCode'
+			dataIndex : 'tk1'
 		}, {
 			text : 'TK2',
 			minWidth : 100,
@@ -136,21 +136,29 @@ Ext.define('CapsPay.view.adminview.setup.costgroupdetails.CostCodeDetail', {
 				fieldLabel : 'TK1',
 				reference : 'txtTk1Value',
 				allowBlank : false,
-				name : 'costCode'
+				name : 'tk1'
 
-			}, {
+			},
+			{
+				xtype : 'hiddenfield',
+				fieldLabel : 'CostcodeId',
+				reference : 'costCodeIdField',
+				allowBlank : false,
+				name : 'costCodeId'
+			},
+			{
 				xtype : 'button',
 				text : 'Search',
 				handler : 'openCostCodeSearchWin'
 
 			}
-
 			]
 		}, {
 			xtype : 'customtextfield',
 			anchor : '100%',
 			maxWidth : 400,
 			fieldLabel : 'Description',
+			reference : 'descriptionField',
 			allowBlank : false,
 			name : 'description'
 		}, {
@@ -166,6 +174,7 @@ Ext.define('CapsPay.view.adminview.setup.costgroupdetails.CostCodeDetail', {
 				store : '{categoryTypeComboList}'
 			},
 			fieldLabel : 'Category',
+			reference : 'categoryTypeField',
 			name : 'categoryTypeId'
 		}, {
 			xtype : 'container',

@@ -13,7 +13,6 @@ Ext.define('CapsPay.view.adminview.setup.costgroupdetails.CostGroupDetailsContro
 	 */
 	mixins : [ 'CapsPay.util.CommonToolbarFunction' ],
 	requires : [ 'CapsPay.view.adminview.setup.costgroupdetails.CostCodeSearchWindow' ],
-
 	// For cost group combo store
 	onCostGroupViewRender : function() {
 		var eorCmb = Ext.ComponentQuery.query('#headerEorComboItemId')[0];
@@ -177,20 +176,21 @@ Ext.define('CapsPay.view.adminview.setup.costgroupdetails.CostGroupDetailsContro
 		
 	},
 	
-	onCostCodeSearchBtnClick : function(btn) {
-
-	},
 	openCostCodeSearchWin : function(btn) {
-		Ext.create('CapsPay.view.adminview.setup.costgroupdetails.CostCodeSearchWindow');
-		debugger;
-		var txtTk1Value = this.lookupReference('txtTk1Value');
-		var costCodeStore = this.getStore('costCodeList');
-		
-//		if (txtTk1Value) {
-			costCodeStore.getProxy().setExtraParams({
-				'tk1Value' : txtTk1Value.getValue()
-			});
-			costCodeStore.load();
-//		}
+		var me = this ;
+		var costCodeSearchWindow = Ext.create('CapsPay.view.adminview.setup.costgroupdetails.CostCodeSearchWindow');
+		var costCodeSearchViewController = costCodeSearchWindow.getController();
+		if(this.lookupReference('txtTk1Value')){
+			if(this.lookupReference('txtTk1Value').getValue().trim() != '') {
+				costCodeSearchViewController.lookupReference('txtTk1Value').setValue(this.lookupReference('txtTk1Value').getValue());
+				var costCodeSearchStore = costCodeSearchViewController.getStore('costCodeSearchList');
+				costCodeSearchStore.getProxy().setExtraParams({
+					'tk1Value' : me.lookupReference('txtTk1Value').getValue().trim()
+				});
+				costCodeSearchStore.load();
+			}
+		}
+		// pass parent controller to pop up window
+		costCodeSearchViewController.parentViewController = me;
 	}
 });
