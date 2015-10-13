@@ -7,9 +7,9 @@ import com.capspay.dto.reports.ReportGroupDto;
 
 public interface ReportGroupService {
 
-	List<ReportGroupDto> getReportGroupList();
+	List<ReportGroupDto> getReportGroupList() throws Exception;
 
-	ReportGroupDto saveOrUpdateReportGroup(ReportGroupDto reportGroupDto);
+	ReportGroupDto saveOrUpdateReportGroup(ReportGroupDto reportGroupDto) throws Exception;
 	
-	List<ReportGroupComboDto> reportGroupComboWithDetailList();
+	List<ReportGroupComboDto> reportGroupComboWithDetailList() throws Exception;
 }
