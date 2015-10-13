@@ -19,6 +19,7 @@ Ext.define('CapsPay.Application', {
            stores : ['CapsPay.store.ServiceCommunication'],
     requires:[
               //communication store
+              'CapsPay.view.adminview.setup.costgroupdetails.CostCodeSearchWindow',
               'CapsPay.store.ServiceCommunication',
               /* Util Classes*/
               'CapsPay.util.Helper',
