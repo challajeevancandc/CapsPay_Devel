@@ -2,6 +2,7 @@ package com.capspay.controller.client;
 
 import java.util.ArrayList;
 import java.util.List;
+
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -11,6 +12,8 @@ import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.bind.annotation.RestController;
+
+import com.capspay.controller.ErrorHandlingController;
 import com.capspay.dto.client.ClientSalespersonDto;
 import com.capspay.service.client.ClientSalespersonService;
 
@@ -21,7 +24,7 @@ import com.capspay.service.client.ClientSalespersonService;
  */
 
 @RestController
-public class ClientSalespersonController {
+public class ClientSalespersonController extends ErrorHandlingController {
 	private static final Logger logger = LoggerFactory.getLogger(ClientSalespersonController.class);
 	
 	@Autowired
@@ -34,16 +37,16 @@ public class ClientSalespersonController {
 	 */
 
 	@RequestMapping(value = "/clientSalespersonController/getClientSalespersonList", method = RequestMethod.GET)
-	public @ResponseBody List<ClientSalespersonDto> getClientSalespersonList(@RequestParam Long clientId) {
-		List<ClientSalespersonDto> clientSalespersonDto = new ArrayList<ClientSalespersonDto>();
+	public @ResponseBody List<ClientSalespersonDto> getClientSalespersonList(@RequestParam Long clientId) throws Exception {
 		logger.info("ClientSalespersonController -> getClientSalespersonList");
+		List<ClientSalespersonDto> clientSalespersonDto = new ArrayList<ClientSalespersonDto>();
 		try {
 			clientSalespersonDto = clientSalespersonService.getClientSalespersonList(clientId);
+			return clientSalespersonDto;
 
 		} catch (Exception e) {
-			e.printStackTrace();
+			throw e;
 		}
-		return clientSalespersonDto;
 	}
 	
 	/**
@@ -51,15 +54,14 @@ public class ClientSalespersonController {
 	 * 
 	 */
 	@RequestMapping(value = "/clientSalespersonController/saveOrUpdateClientSalesperson", method = RequestMethod.POST, headers = "Accept=application/json")
-	public @ResponseBody ClientSalespersonDto saveOrUpdateClientSalesperson(@RequestBody ClientSalespersonDto clientSalespersonDto) {
+	public @ResponseBody ClientSalespersonDto saveOrUpdateClientSalesperson(@RequestBody ClientSalespersonDto clientSalespersonDto) throws Exception {
 		logger.info("ClientSalespersonController -> saveOrUpdateClientSalesperson");
 		try {			
 			clientSalespersonDto = this.clientSalespersonService.saveOrUpdateClientSalesperson(clientSalespersonDto);
 			return clientSalespersonDto;
 		} catch (Exception e) {
-			e.printStackTrace();
+			throw e;
 		}
-		return clientSalespersonDto;
 	}
 
 	public void setClientSalespersonService(ClientSalespersonService clientSalespersonService) {
