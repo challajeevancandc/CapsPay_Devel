@@ -6,8 +6,8 @@ import com.capspay.dto.setup.DeductionLimitDto;
 
 public interface DeductionLimitService {
 
-	List<DeductionLimitDto> getDeductionLimitList();
+	List<DeductionLimitDto> getDeductionLimitList() throws Exception;
 
-	DeductionLimitDto saveOrUpateDeductionLimit(DeductionLimitDto deductionLimitDto);
+	DeductionLimitDto saveOrUpateDeductionLimit(DeductionLimitDto deductionLimitDto) throws Exception;
 
 }
