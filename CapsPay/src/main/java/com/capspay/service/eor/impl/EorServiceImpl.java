@@ -1,15 +1,18 @@
 package com.capspay.service.eor.impl;
 
 import java.util.List;
+
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+
 import com.capspay.dao.eor.EorDao;
 import com.capspay.dto.eor.EorDto;
 import com.capspay.model.eor.Eor;
+import com.capspay.service.common.ConcurrencyControllServiceUtility;
 import com.capspay.service.eor.EorService;
 
 /**
@@ -21,7 +24,7 @@ import com.capspay.service.eor.EorService;
 
 @Service(value = "eorService")
 @Transactional
-public class EorServiceImpl implements EorService {
+public class EorServiceImpl extends ConcurrencyControllServiceUtility implements EorService {
 
 	private static final Logger logger = LoggerFactory.getLogger(EorServiceImpl.class);
 	@Autowired
@@ -32,10 +35,14 @@ public class EorServiceImpl implements EorService {
 	 * Eor dtos.
 	 */
 	@Override
-	public List<EorDto> getEorList() {
+	public List<EorDto> getEorList() throws Exception {
 		logger.info("EorServiceImpl -> getEorList");
-		List<EorDto> eorList = eorDao.getEorList();
-		return eorList;
+		try {
+			List<EorDto> eorList = eorDao.getEorList();
+			return eorList;
+		} catch (Exception e) {
+			throw e;
+		}
 	}
 
 
@@ -44,24 +51,36 @@ public class EorServiceImpl implements EorService {
 	 */
 
 	@Override
-	public EorDto saveOrUpdateEor(EorDto eorDto) {
+	public EorDto saveOrUpdateEor(EorDto eorDto) throws Exception {
 		logger.info("EorServiceImpl -> saveOrUpdateEor");
-		Eor eor = new Eor();
-		BeanUtils.copyProperties(eorDto, eor);
-		if(eor.getEorId() <= 0){
-			eor.setEorId(null);
+		try {
+			Eor eor = new Eor();
+			if (eorDto.getEorId() != null && eorDto.getEorId() > 0) {
+				eor = getEntityById(Eor.class,eorDto.getEorId());
+				checkConcurrencyControl(eor.getUpdateCount(),eorDto.getUpdateCount());
+			}
+			BeanUtils.copyProperties(eorDto, eor);
+			if(eor.getEorId() <= 0){
+				eor.setEorId(null);
+			}
+			eor = this.eorDao.saveOrUpdateEor(eor);
+			BeanUtils.copyProperties(eor, eorDto);
+			return eorDto;
+		} catch (Exception e) {
+			throw e;
 		}
-		eor = this.eorDao.saveOrUpdateEor(eor);
-		BeanUtils.copyProperties(eor, eorDto);
-		return eorDto;
 	}
 
 	
 	
 	@Override
-	public List<Eor> getEorComboList(String filterParam) {
-		List<Eor> eorList = eorDao.getEorComboList(filterParam);
-		return eorList;
+	public List<Eor> getEorComboList(String filterParam) throws Exception {
+		try {
+			List<Eor> eorList = eorDao.getEorComboList(filterParam);
+			return eorList;
+		} catch (Exception e) {
+			throw e;
+		}
 	}
 
 	public void setEorDao(EorDao eorDao) {
