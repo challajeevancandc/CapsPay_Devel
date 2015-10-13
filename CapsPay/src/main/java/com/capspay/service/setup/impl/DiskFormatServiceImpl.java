@@ -2,18 +2,16 @@ package com.capspay.service.setup.impl;
 
 import java.util.ArrayList;
 import java.util.List;
-
 import javax.transaction.Transactional;
-
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
-
 import com.capspay.dao.setup.DiskFormatDao;
 import com.capspay.dto.setup.DiskFormatDto;
 import com.capspay.model.setup.DiskFormat;
+import com.capspay.service.common.ConcurrencyControllServiceUtility;
 import com.capspay.service.setup.DiskFormatService;
 
 /**
@@ -25,7 +23,7 @@ import com.capspay.service.setup.DiskFormatService;
  */
 @Service(value = "diskFormatService")
 @Transactional
-public class DiskFormatServiceImpl implements DiskFormatService {
+public class DiskFormatServiceImpl extends ConcurrencyControllServiceUtility implements DiskFormatService {
 	private static final Logger logger = LoggerFactory.getLogger(DiskFormatServiceImpl.class);
 
 	@Autowired
@@ -36,16 +34,20 @@ public class DiskFormatServiceImpl implements DiskFormatService {
 	 * DiskFormat dtos.
 	 */
 	@Override
-	public List<DiskFormatDto> getDiskFormatList() {
-		List<DiskFormat> diskFormatList = diskFormatDao.getDiskFormatList();
+	public List<DiskFormatDto> getDiskFormatList() throws Exception {
 		logger.info("DiskFormatServiceImpl -> getDiskFormatList");
-		List<DiskFormatDto> result = new ArrayList<DiskFormatDto>();
-		for (DiskFormat diskFormat : diskFormatList) {
-			DiskFormatDto diskFormatDto = new DiskFormatDto();
-			BeanUtils.copyProperties(diskFormat, diskFormatDto);
-			result.add(diskFormatDto);
+		try {
+			List<DiskFormat> diskFormatList = diskFormatDao.getDiskFormatList();
+			List<DiskFormatDto> result = new ArrayList<DiskFormatDto>();
+			for (DiskFormat diskFormat : diskFormatList) {
+				DiskFormatDto diskFormatDto = new DiskFormatDto();
+				BeanUtils.copyProperties(diskFormat, diskFormatDto);
+				result.add(diskFormatDto);
+			}
+			return result;
+		} catch (Exception e) {
+			throw e;
 		}
-		return result;
 	}
 
 	/**
@@ -53,17 +55,24 @@ public class DiskFormatServiceImpl implements DiskFormatService {
 	 */
 
 	@Override
-	public DiskFormatDto saveOrUpdateDiskFormat(DiskFormatDto diskFormatDto) {
-		//diskFormatDto.setUpdateUser(8264L);
-		DiskFormat diskFormat = new DiskFormat();
-		BeanUtils.copyProperties(diskFormatDto, diskFormat);
-		if(diskFormat.getDiskFormatId() == null){
-			diskFormat.setDiskFormatId(null);
-		}
-		diskFormat = this.diskFormatDao.saveOrUpdateDiskFormat(diskFormat);
+	public DiskFormatDto saveOrUpdateDiskFormat(DiskFormatDto diskFormatDto) throws Exception {
 		logger.info("DiskFormatServiceImpl -> saveOrUpdateDiskFormat");
-		BeanUtils.copyProperties(diskFormat, diskFormatDto);
-		return diskFormatDto;
+		try {
+			DiskFormat diskFormat = new DiskFormat();
+			if (diskFormatDto.getDiskFormatId() != null && diskFormatDto.getDiskFormatId() > 0) {
+				diskFormat = getEntityById(DiskFormat.class,diskFormatDto.getDiskFormatId());
+				checkConcurrencyControl(diskFormat.getUpdateCount(),diskFormatDto.getUpdateCount());
+			}
+			BeanUtils.copyProperties(diskFormatDto, diskFormat);
+			if(diskFormat.getDiskFormatId() == null){
+				diskFormat.setDiskFormatId(null);
+			}
+			diskFormat = this.diskFormatDao.saveOrUpdateDiskFormat(diskFormat);
+			BeanUtils.copyProperties(diskFormat, diskFormatDto);
+			return diskFormatDto;
+		} catch (Exception e) {
+			throw e;
+		}
 	}
 
 	public void setDiskFormatDao(DiskFormatDao diskFormatDao) {
