@@ -8,11 +8,7 @@ import javax.persistence.Entity;
 import javax.persistence.GeneratedValue;
 import javax.persistence.GenerationType;
 import javax.persistence.Id;
-import javax.persistence.NamedQueries;
-import javax.persistence.NamedQuery;
 import javax.persistence.Table;
-
-import org.hibernate.annotations.Formula;
 
 /**
  * model for client - Clients
@@ -21,20 +17,13 @@ import org.hibernate.annotations.Formula;
  * 
  */
 
-
-@NamedQueries({
-	@NamedQuery(name="Client.getAllClientsForCombo" , 
-	                      query="SELECT cl FROM Client cl WHERE cl.eorId=:eorId ")
-})
-
-
 @Entity
 @Table(name = "cl_client")
 public class Client implements Serializable {
 
 	private static final long serialVersionUID = 7888339999725263381L;
 	
-	public static String GET_ALL_CLIENTS_FOR_COMBO = "Client.getAllClientsForCombo";
+	public static String GET_ALL_CLIENTS = "Client.getAllClients";
 
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -206,12 +195,17 @@ public class Client implements Serializable {
 	@Column(name = "update_user")
 	private Long updateUser;
 	
+	
+	@Column(name = "is_egnyte")
+	private Integer isEgnyte = 0;
+	
+/*	
 	@Formula(value = "SELECT COALESCE(COUNT(idclient), '0') FROM   cl_project cp  WHERE  cp.idclient = clientId  AND cp.deleted = 0")
 	private transient Long projectCount;
 	
 	@Formula(value = "SELECT COALESCE(COUNT(idInvoice_group), '0') FROM   pr_invoice_group ig  WHERE  ig.idclient = clientId  AND ig.deleted = 0  AND ig.is_finalized = 1")
 	private transient Long invoiceCount;
-	
+	*/
 	public Long getClientId() {
 		return clientId;
 	}
@@ -673,7 +667,15 @@ public class Client implements Serializable {
 		this.updateUser = updateUser;
 	}
 
-	public Long getProjectCount() {
+	public Integer getIsEgnyte() {
+		return isEgnyte;
+	}
+
+	public void setIsEgnyte(Integer isEgnyte) {
+		this.isEgnyte = isEgnyte;
+	}
+
+	/*public Long getProjectCount() {
 		return projectCount;
 	}
 
@@ -688,5 +690,5 @@ public class Client implements Serializable {
 	public void setInvoiceCount(Long invoiceCount) {
 		this.invoiceCount = invoiceCount;
 	}
-
+*/
 }

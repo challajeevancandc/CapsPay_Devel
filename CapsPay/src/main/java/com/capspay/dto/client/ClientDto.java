@@ -1,4 +1,4 @@
-package com.capspay.dto.combo;
+package com.capspay.dto.client;
 
 import java.io.Serializable;
 import java.util.Date;
@@ -64,6 +64,8 @@ public class ClientDto implements Serializable {
 	private Long 	updateUser;
 	private Long 	projectCount;
 	private Long 	invoiceCount;
+	private Integer isEgnyte = 0;
+	private String  updateUserId;
 
 	public Long getClientId() {
 		return clientId;
@@ -541,6 +543,22 @@ public class ClientDto implements Serializable {
 
 	public void setInvoiceCount(Long invoiceCount) {
 		this.invoiceCount = invoiceCount;
+	}
+
+	public Integer getIsEgnyte() {
+		return isEgnyte;
+	}
+
+	public void setIsEgnyte(Integer isEgnyte) {
+		this.isEgnyte = isEgnyte;
+	}
+
+	public String getUpdateUserId() {
+		return updateUserId;
+	}
+
+	public void setUpdateUserId(String updateUserId) {
+		this.updateUserId = updateUserId;
 	}
 
 }

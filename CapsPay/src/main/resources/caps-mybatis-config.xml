@@ -42,6 +42,7 @@
 		<mapper resource="mybatis/costCodeComboSqlMap.xml"/>
 		<mapper resource="mybatis/otRuleAssignmentSqlMap.xml"/>
 		<mapper resource="mybatis/otRuleHeaderDetailSqlMap.xml"/>
+		<mapper resource="mybatis/clientSqlMap.xml"/>
 		
 	</mappers>
 	

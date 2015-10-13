@@ -2,15 +2,15 @@ package com.capspay.service.client;
 
 import java.util.List;
 
-import com.capspay.dto.combo.ClientDto;
+import com.capspay.dto.client.ClientDto;
 import com.capspay.dto.combo.ClientHeaderComboDto;
 
 public interface ClientService {
 
-	List<ClientHeaderComboDto> getClientHeaderComboList(Long eorId, Long clientId, String clientName);
+	List<ClientHeaderComboDto> getClientHeaderComboList(Long eorId, Long clientId, String clientName) throws Exception;
 
-	List<ClientDto> getClientLists(Long eorId, String filterParam, String sortOrder, int offset);
+	List<ClientDto> getClientLists(Long eorId, String filterParam, String sortOrder, int offset)  throws Exception;
 	
-	List<Object[]> getCurrentClientDetailByClientId(final Long clientId);
+	List<Object[]> getCurrentClientDetailByClientId(final Long clientId)  throws Exception;
 	
 }

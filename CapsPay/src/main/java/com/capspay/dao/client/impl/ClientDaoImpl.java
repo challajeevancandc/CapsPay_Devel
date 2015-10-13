@@ -16,8 +16,8 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Repository;
 
 import com.capspay.dao.client.ClientDao;
+import com.capspay.dto.client.ClientDto;
 import com.capspay.dto.combo.ClientHeaderComboDto;
-import com.capspay.model.client.Client;
 
 /**
  * DB layer for cl_client(Clients) table
@@ -43,32 +43,21 @@ public class ClientDaoImpl implements ClientDao {
 	@Override
 	public List<ClientHeaderComboDto> getClientHeaderComboList(Long eorId, Long clientId, String clientName) {
 		logger.info("ClientDaoIpml -> getClientHeaderComboList");
-		List<ClientHeaderComboDto> clientHeaderComboDto = new ArrayList<ClientHeaderComboDto>();
 		Map<String, Object> params = new HashMap<String, Object>();
 		params.put("eorId", eorId);
 		params.put("clientId", clientId);
 		params.put("clientName", clientName);
-		try {
-			clientHeaderComboDto = sessionTemplate.selectList("clientHeaderComboSqlMap.getClientHeaderComboList", params);
-		} catch (Exception e) {
-			e.printStackTrace();
-		}
-		return clientHeaderComboDto;
+		return sessionTemplate.selectList("clientHeaderComboSqlMap.getClientHeaderComboList", params);
 	}
 	
 	@Override
-	public List<Client> getClientList(final Long eorId, final String filterParam, final String sortOrder, final int offset) {
+	public List<ClientDto> getClientList(final Long eorId, final String filterParam, final String sortOrder, final int offset) {
 		logger.info("ClientDaoIpml -> getClientsComboList");
-		List<Client> clientList = new ArrayList<Client>();
-		try {
-			Query resultQuery = entityManager.createNamedQuery(Client.GET_ALL_CLIENTS_FOR_COMBO);
-			resultQuery.setMaxResults(offset);
-			resultQuery.setParameter("eorId", 1l);
-			clientList =  resultQuery.getResultList();
-		} catch (Exception e) {
-			e.printStackTrace();
-		}
-		return clientList;
+		Map<String, Object> params = new HashMap<String, Object>();
+		params.put("eorId", eorId);
+		/*params.put("clientId", clientId);
+		params.put("clientName", clientName);*/
+		return sessionTemplate.selectList("clienSqlMap.getClientList", params);
 	}
 
 	@Override
