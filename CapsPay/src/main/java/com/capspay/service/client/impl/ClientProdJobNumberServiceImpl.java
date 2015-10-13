@@ -16,6 +16,7 @@ import com.capspay.dao.client.ClientProdJobNumberDao;
 import com.capspay.dto.client.ClientProdJobNumberDto;
 import com.capspay.model.client.ClientProdJobNumber;
 import com.capspay.service.client.ClientProdJobNumberService;
+import com.capspay.service.common.ConcurrencyControllServiceUtility;
 /**
  * This service class performs CRUD operation for the cl_client_prod_job_num(client
  * clientProdJobNum) table
@@ -25,7 +26,7 @@ import com.capspay.service.client.ClientProdJobNumberService;
  */
 @Service(value = "clientProdJobNumberService")
 @Transactional
-public class ClientProdJobNumberServiceImpl implements ClientProdJobNumberService{
+public class ClientProdJobNumberServiceImpl extends ConcurrencyControllServiceUtility implements ClientProdJobNumberService {
 
 	private static final Logger logger = LoggerFactory.getLogger(ClientProdJobNumberServiceImpl.class);
 
@@ -37,16 +38,20 @@ public class ClientProdJobNumberServiceImpl implements ClientProdJobNumberServic
 	 * ClientProdJobNumber dtos.
 	 */
 	@Override
-	public List<ClientProdJobNumberDto> getClientProdJobNumberList(final Long clientId) {
-		List<ClientProdJobNumber> ClientProdJobNumberList = clientProdJobNumberDao.getClientProdJobNumberList(clientId);
+	public List<ClientProdJobNumberDto> getClientProdJobNumberList(final Long clientId) throws Exception {
 		logger.info("ClientProdJobNumberServiceImpl -> getClientProdJobNumberList");
-		List<ClientProdJobNumberDto> result = new ArrayList<ClientProdJobNumberDto>();
-		for (ClientProdJobNumber ClientProdJobNumber : ClientProdJobNumberList) {
-			ClientProdJobNumberDto ClientProdJobNumberDto = new ClientProdJobNumberDto();
-			BeanUtils.copyProperties(ClientProdJobNumber, ClientProdJobNumberDto);
-			result.add(ClientProdJobNumberDto);
+		try {
+			List<ClientProdJobNumber> clientProdJobNumberList = clientProdJobNumberDao.getClientProdJobNumberList(clientId);
+			List<ClientProdJobNumberDto> result = new ArrayList<ClientProdJobNumberDto>();
+			for (ClientProdJobNumber clientProdJobNumber : clientProdJobNumberList) {
+				ClientProdJobNumberDto clientProdJobNumberDto = new ClientProdJobNumberDto();
+				BeanUtils.copyProperties(clientProdJobNumber, clientProdJobNumberDto);
+				result.add(clientProdJobNumberDto);
+			}
+			return result;
+		} catch (Exception e) {
+			throw e;
 		}
-		return result;
 	}
 
 	/**
@@ -54,22 +59,30 @@ public class ClientProdJobNumberServiceImpl implements ClientProdJobNumberServic
 	 */
 
 	@Override
-	public ClientProdJobNumberDto saveOrUpdateClientProdJobNumber(ClientProdJobNumberDto ClientProdJobNumberDto) {
-		ClientProdJobNumber ClientProdJobNumber = new ClientProdJobNumber();
-		BeanUtils.copyProperties(ClientProdJobNumberDto, ClientProdJobNumber);
-		if (ClientProdJobNumber.getClientProductionJobNumberId() == null || ClientProdJobNumber.getClientProductionJobNumberId() < 1) {
-			ClientProdJobNumber.setClientProductionJobNumberId(null);
-			ClientProdJobNumber.setUpdateCount(0);
-			ClientProdJobNumber.setCreateDatetime(new Date());
-		}
-		else{
-			ClientProdJobNumber.setUpdateCount(ClientProdJobNumberDto.getUpdateCount()+1);
-		}
-		ClientProdJobNumber.setUpdateDatetime(new Date());
-		ClientProdJobNumber = this.clientProdJobNumberDao.saveOrUpdateClientProdJobNumber(ClientProdJobNumber);
+	public ClientProdJobNumberDto saveOrUpdateClientProdJobNumber(ClientProdJobNumberDto clientProdJobNumberDto) throws Exception {
 		logger.info("ClientProdJobNumberServiceImpl -> saveOrUpdateClientProdJobNumber");
-		BeanUtils.copyProperties(ClientProdJobNumber, ClientProdJobNumberDto);
-		return ClientProdJobNumberDto;
+		try {
+			ClientProdJobNumber clientProdJobNumber = new ClientProdJobNumber();
+			if (clientProdJobNumberDto.getClientProductionJobNumberId() != null && clientProdJobNumberDto.getClientProductionJobNumberId() > 0) {
+				clientProdJobNumber = getEntityById(ClientProdJobNumber.class,clientProdJobNumberDto.getClientProductionJobNumberId());
+				checkConcurrencyControl(clientProdJobNumber.getUpdateCount(),clientProdJobNumberDto.getUpdateCount());
+			}
+			BeanUtils.copyProperties(clientProdJobNumberDto, clientProdJobNumber);
+			if (clientProdJobNumber.getClientProductionJobNumberId() == null || clientProdJobNumber.getClientProductionJobNumberId() < 1) {
+				clientProdJobNumber.setClientProductionJobNumberId(null);
+				clientProdJobNumber.setUpdateCount(0);
+				clientProdJobNumber.setCreateDatetime(new Date());
+			}
+			else{
+				clientProdJobNumber.setUpdateCount(clientProdJobNumberDto.getUpdateCount()+1);
+			}
+			clientProdJobNumber.setUpdateDatetime(new Date());
+			clientProdJobNumber = this.clientProdJobNumberDao.saveOrUpdateClientProdJobNumber(clientProdJobNumber);
+			BeanUtils.copyProperties(clientProdJobNumber, clientProdJobNumberDto);
+			return clientProdJobNumberDto;
+		} catch (Exception e) {
+			throw e;
+		}
 	}
 
 	public void setClientProdJobNumberDao(ClientProdJobNumberDao clientProdJobNumberDao) {

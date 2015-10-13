@@ -12,6 +12,7 @@ import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.capspay.controller.ErrorHandlingController;
 import com.capspay.dto.client.ClientProdJobNumberDto;
 import com.capspay.service.client.ClientProdJobNumberService;
 
@@ -22,47 +23,48 @@ import com.capspay.service.client.ClientProdJobNumberService;
  * 
  */
 @RestController
-public class ClientProdJobNumberController {
-	
+public class ClientProdJobNumberController extends ErrorHandlingController {
+
 	private static final Logger logger = LoggerFactory.getLogger(ClientProdJobNumberController.class);
 
 	@Autowired
 	private ClientProdJobNumberService clientProdJobNumberService;
 
 	/**
-	 * get all ClientProdJobNumber list of setup section
+	 * get all Client ProdJobNumber list of Client section
 	 * 
 	 * @return
 	 */
 	@RequestMapping(value = "/clientProdJobNumberController/getclientProdJobNumberList", method = RequestMethod.GET)
 	@ResponseBody
-	public List<ClientProdJobNumberDto> getclientProdJobNumberList(final Long clientId) {
+	public List<ClientProdJobNumberDto> getclientProdJobNumberList(final Long clientId) throws Exception {
 		logger.info("ClientProdJobNumberController -> getClientProdJobNumberList");
 		List<ClientProdJobNumberDto> clientProdJobNumberDtos = new ArrayList<ClientProdJobNumberDto>();
 		try {
 			clientProdJobNumberDtos = clientProdJobNumberService.getClientProdJobNumberList(clientId);
+			return clientProdJobNumberDtos;
 		} catch (Exception e) {
-			e.printStackTrace();
+			throw e;
 		}
-		return clientProdJobNumberDtos;
+		
 	}
 
 	// For adding/Updating/Deleting(means just update deleted column)
-	// ax_product_line(clientProdJobNumber) table data
+
 	@RequestMapping(value = "/clientProdJobNumberController/saveOrUpdateclientProdJobNumber", method = RequestMethod.POST, headers = "Accept=application/json")
 	public @ResponseBody
-	ClientProdJobNumberDto saveOrUpdateclientProdJobNumber(@RequestBody ClientProdJobNumberDto clientProdJobNumberDto) {
+	ClientProdJobNumberDto saveOrUpdateclientProdJobNumber(@RequestBody ClientProdJobNumberDto clientProdJobNumberDto) throws Exception {
+		logger.info("clientProdJobNumberController -> saveOrUpdateclientProdJobNumber");
 		try {
-			logger.info("clientProdJobNumberController -> saveOrUpdateclientProdJobNumber");
 			clientProdJobNumberDto = this.clientProdJobNumberService.saveOrUpdateClientProdJobNumber(clientProdJobNumberDto);
 			return clientProdJobNumberDto;
 		} catch (Exception e) {
-			e.printStackTrace();
-			return clientProdJobNumberDto;
+			throw e;
 		}
 	}
 
-	public void setclientProdJobNumberService(ClientProdJobNumberService clientProdJobNumberService) {
+	public void setclientProdJobNumberService(
+			ClientProdJobNumberService clientProdJobNumberService) {
 		this.clientProdJobNumberService = clientProdJobNumberService;
 	}
 }

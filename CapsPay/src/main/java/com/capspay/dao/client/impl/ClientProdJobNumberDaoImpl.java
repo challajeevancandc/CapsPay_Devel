@@ -15,7 +15,7 @@ import com.capspay.dao.client.ClientProdJobNumberDao;
 import com.capspay.model.client.ClientProdJobNumber;
 
 @Repository
-public class ClientProdJobNumberDaoImpl implements ClientProdJobNumberDao{
+public class ClientProdJobNumberDaoImpl implements ClientProdJobNumberDao {
 	private static final Logger logger = LoggerFactory.getLogger(ClientDaoImpl.class);
 
 	@PersistenceContext
@@ -27,11 +27,10 @@ public class ClientProdJobNumberDaoImpl implements ClientProdJobNumberDao{
 	@SuppressWarnings("unchecked")
 	@Override
 	public List<ClientProdJobNumber> getClientProdJobNumberList(final Long clientId) {
-		logger.info("ClientsDaoIpml -> getClientsComboList");
+		logger.info("ClientProdJobNumberDaoIpml -> getClientsComboList");
 		List<ClientProdJobNumber> clientProdJobNumberList = new ArrayList<ClientProdJobNumber>();
 		try {
 			Query resultQuery = entityManager.createNamedQuery(ClientProdJobNumber.GET_CLIENT_PROD_JOB_NUM_LIST);
-			//resultQuery.setMaxResults(offset);
 			resultQuery.setParameter("clientId", clientId);
 			clientProdJobNumberList =  resultQuery.getResultList();
 		} catch (Exception e) {
