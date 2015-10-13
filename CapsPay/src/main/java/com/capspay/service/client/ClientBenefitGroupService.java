@@ -6,7 +6,7 @@ import com.capspay.dto.client.ClientBenefitGroupDto;
 
 public interface ClientBenefitGroupService {
 
-	List<ClientBenefitGroupDto> getClientBenefitGroupList(final Long clientId);
+	List<ClientBenefitGroupDto> getClientBenefitGroupList(final Long clientId) throws Exception;
 
-	ClientBenefitGroupDto saveOrUpdateClientBenefitGroup(ClientBenefitGroupDto clientBenefitGroupDto);
+	ClientBenefitGroupDto saveOrUpdateClientBenefitGroup(ClientBenefitGroupDto clientBenefitGroupDto) throws Exception;
 }
