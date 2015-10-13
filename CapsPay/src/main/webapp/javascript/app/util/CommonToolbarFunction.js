@@ -239,6 +239,7 @@ Ext.define('CapsPay.util.CommonToolbarFunction', {
 		if (!currentForm.isValid()) {
 			return;
 		}
+		Ext.Ajax.setTimeout(120000);
 		Ext.Ajax.request({
 			url : currentForm.url,
 			timeout: 120000, //120 seconds
