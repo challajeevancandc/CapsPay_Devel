@@ -6,9 +6,9 @@ import com.capspay.dto.setup.SalespersonDto;
 
 public interface SalespersonService {
 
-	List<SalespersonDto> getSalespersonList();
+	List<SalespersonDto> getSalespersonList() throws Exception;
 
-	SalespersonDto saveOrUpdateSalesperson(SalespersonDto salespersonDto);
+	SalespersonDto saveOrUpdateSalesperson(SalespersonDto salespersonDto) throws Exception;
 	
-	List<SalespersonComboDto> getSalespersonComboList();
+	List<SalespersonComboDto> getSalespersonComboList() throws Exception;
 }
