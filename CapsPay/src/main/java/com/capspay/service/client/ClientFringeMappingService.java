@@ -7,11 +7,11 @@ import com.capspay.dto.combo.FringeTypeComboDto;
 
 public interface ClientFringeMappingService {
 	
-	List<ClientFringeMappingDto> getAllClientFringeMappingList(Long clientId, Long fringeRuleId); 
+	List<ClientFringeMappingDto> getAllClientFringeMappingList(Long clientId, Long fringeRuleId) throws Exception; 
 	
-	List<FringeTypeComboDto> getFringeLineComboListByFringeRule(Long fringeRuleId);
+	List<FringeTypeComboDto> getFringeLineComboListByFringeRule(Long fringeRuleId) throws Exception;
 	
-	ClientFringeMappingDto saveOrUpdateClientFringeMapping(ClientFringeMappingDto clientFringeMappingDto);
+	ClientFringeMappingDto saveOrUpdateClientFringeMapping(ClientFringeMappingDto clientFringeMappingDto) throws Exception;
 	
 
 }

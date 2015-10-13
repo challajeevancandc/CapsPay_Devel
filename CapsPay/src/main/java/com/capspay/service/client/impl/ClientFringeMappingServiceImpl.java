@@ -10,6 +10,7 @@ import javax.transaction.Transactional;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.BeanUtils;
+import org.springframework.beans.BeansException;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -19,6 +20,7 @@ import com.capspay.dto.combo.FringeTypeComboDto;
 import com.capspay.model.client.ClientFringeMapping;
 import com.capspay.model.rules.FringeType;
 import com.capspay.service.client.ClientFringeMappingService;
+import com.capspay.service.common.ConcurrencyControllServiceUtility;
 
 /**
  * @author apuppala
@@ -26,7 +28,7 @@ import com.capspay.service.client.ClientFringeMappingService;
  */
 @Service(value = "clientFringeMappingService")
 @Transactional
-public class ClientFringeMappingServiceImpl implements ClientFringeMappingService {
+public class ClientFringeMappingServiceImpl extends ConcurrencyControllServiceUtility implements ClientFringeMappingService {
 	
 	private static final Logger logger = LoggerFactory.getLogger(ClientFringeMappingServiceImpl.class);
 	
@@ -39,19 +41,22 @@ public class ClientFringeMappingServiceImpl implements ClientFringeMappingServic
 	 * @return List of ClientFringeMapping
 	 */
 	@Override
-	public List<ClientFringeMappingDto> getAllClientFringeMappingList(Long clientId,Long fringeRuleId) {
+	public List<ClientFringeMappingDto> getAllClientFringeMappingList(Long clientId,Long fringeRuleId) throws Exception {
 		logger.info("ClientFringeMappingServiceImpl->getAllClientFringeMappingList");
-		List<ClientFringeMapping> clientFringeMappingList = clientFringeMappingDao.getAllClientFringeMappingList(clientId, fringeRuleId);
-		List<ClientFringeMappingDto> clientFringeMappingDtoList = new ArrayList<ClientFringeMappingDto>();
-		
-		for(ClientFringeMapping clientFringeMapping : clientFringeMappingList){
-			ClientFringeMappingDto clientFringeMappingDto = new ClientFringeMappingDto();
-			BeanUtils.copyProperties(clientFringeMapping, clientFringeMappingDto);
-			FringeType fringeType = clientFringeMapping.getFringeType();
-			clientFringeMappingDto.setFringeType(fringeType.getFringeType());
-			clientFringeMappingDtoList.add(clientFringeMappingDto);
-		}
-		return clientFringeMappingDtoList;
+		try {
+			List<ClientFringeMapping> clientFringeMappingList = clientFringeMappingDao.getAllClientFringeMappingList(clientId, fringeRuleId);
+			List<ClientFringeMappingDto> clientFringeMappingDtoList = new ArrayList<ClientFringeMappingDto>();
+			
+			for(ClientFringeMapping clientFringeMapping : clientFringeMappingList){
+				ClientFringeMappingDto clientFringeMappingDto = new ClientFringeMappingDto();
+				BeanUtils.copyProperties(clientFringeMapping, clientFringeMappingDto);
+				FringeType fringeType = clientFringeMapping.getFringeType();
+				clientFringeMappingDto.setFringeType(fringeType.getFringeType());
+				clientFringeMappingDtoList.add(clientFringeMappingDto);
+			}
+			return clientFringeMappingDtoList;
+		} catch (BeansException e) {
+			throw e;		}
 	}
 	
 	/**
@@ -60,40 +65,51 @@ public class ClientFringeMappingServiceImpl implements ClientFringeMappingServic
 	 */
 
 	@Override
-	public ClientFringeMappingDto saveOrUpdateClientFringeMapping(ClientFringeMappingDto clientFringeMappingDto) {
+	public ClientFringeMappingDto saveOrUpdateClientFringeMapping(ClientFringeMappingDto clientFringeMappingDto) throws Exception  {
 		logger.info("ClientFringeMappingServiceImpl->saveOrUpdateClientFringeMapping");
-		ClientFringeMapping clientFringeMapping = new ClientFringeMapping();
-		//FringeType fringeType = clientFringeMapping.getFringeType();
-		BeanUtils.copyProperties(clientFringeMappingDto, clientFringeMapping);
-		if(clientFringeMapping.getClientFringeMappingId().equals("") || clientFringeMapping.getClientFringeMappingId() <= 0){
-			clientFringeMapping.setClientFringeMappingId(null);
-			clientFringeMapping.setUpdateCount(0);
-		}else{
-			clientFringeMapping.setUpdateCount(clientFringeMappingDto.getUpdateCount());
+		try {
+			ClientFringeMapping clientFringeMapping = new ClientFringeMapping();
+			if (clientFringeMappingDto.getClientFringeMappingId() != null && clientFringeMappingDto.getClientFringeMappingId() > 0) {
+				clientFringeMapping = getEntityById(ClientFringeMapping.class,clientFringeMappingDto.getClientFringeMappingId());
+				checkConcurrencyControl(clientFringeMapping.getUpdateCount(),clientFringeMappingDto.getUpdateCount());
+			}
+			BeanUtils.copyProperties(clientFringeMappingDto, clientFringeMapping);
+			if(clientFringeMapping.getClientFringeMappingId().equals("") || clientFringeMapping.getClientFringeMappingId() <= 0){
+				clientFringeMapping.setClientFringeMappingId(null);
+				clientFringeMapping.setUpdateCount(0);
+			}else{
+				clientFringeMapping.setUpdateCount(clientFringeMappingDto.getUpdateCount());
+			}
+			clientFringeMapping.setUpdateDatetime(new Date());
+			
+			clientFringeMapping = this.clientFringeMappingDao.saveOrUpdateClientFringeMapping(clientFringeMapping);
+			BeanUtils.copyProperties(clientFringeMapping, clientFringeMappingDto);
+			return clientFringeMappingDto;
+		} catch (Exception e) {
+			throw e;
 		}
-		clientFringeMapping.setUpdateDatetime(new Date());
-		
-		clientFringeMapping = this.clientFringeMappingDao.saveOrUpdateClientFringeMapping(clientFringeMapping);
-		BeanUtils.copyProperties(clientFringeMapping, clientFringeMappingDto);
-		return clientFringeMappingDto;
 	}
 
 	@Override
-	public List<FringeTypeComboDto> getFringeLineComboListByFringeRule(Long fringeRuleId) {
+	public List<FringeTypeComboDto> getFringeLineComboListByFringeRule(Long fringeRuleId) throws Exception {
 		logger.info("ClientFringeMappingServiceImpl->getFringeLineComboListByFringeRule");
-		List<Object[]> fringeTypeComboDto = clientFringeMappingDao.getFringeLineComboListByFringeRule(fringeRuleId); 
-		List<FringeTypeComboDto> fringeLineComboDtoList = new ArrayList<FringeTypeComboDto>();
-		
-		for(Object[] obj :fringeTypeComboDto)
-		{
-			FringeTypeComboDto fringeLineComboDto = new FringeTypeComboDto();
-			fringeLineComboDto.setFringeTypeId((BigInteger) obj[0]);
-			fringeLineComboDto.setFringeType((String) obj[1]);
-			fringeLineComboDto.setFringeSubType((String) obj[2]);
-			fringeLineComboDtoList.add(fringeLineComboDto);
+		try {
+			List<Object[]> fringeTypeComboDto = clientFringeMappingDao.getFringeLineComboListByFringeRule(fringeRuleId); 
+			List<FringeTypeComboDto> fringeLineComboDtoList = new ArrayList<FringeTypeComboDto>();
+			
+			for(Object[] obj :fringeTypeComboDto)
+			{
+				FringeTypeComboDto fringeLineComboDto = new FringeTypeComboDto();
+				fringeLineComboDto.setFringeTypeId((BigInteger) obj[0]);
+				fringeLineComboDto.setFringeType((String) obj[1]);
+				fringeLineComboDto.setFringeSubType((String) obj[2]);
+				fringeLineComboDtoList.add(fringeLineComboDto);
+			}
+			
+			return fringeLineComboDtoList;
+		} catch (Exception e) {
+			throw e;
 		}
-		
-		return fringeLineComboDtoList;
 	}
 
 }
