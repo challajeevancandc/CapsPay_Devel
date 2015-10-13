@@ -52,7 +52,7 @@ public class ClientDaoImpl implements ClientDao {
 	}
 	
 	@Override
-	public List<ClientDto> getClientList(final Long eorId, final String filterParam, final String sortOrder, final int offset) {
+	public List<ClientDto> getClientList(final Long eorId, final Integer page, final Integer startIndex,final Integer pageSize, final String sortColumn, final String sortOrder, final String filterParam) {
 		logger.info("ClientDaoIpml -> getClientList");
 		Map<String, Object> params = new HashMap<String, Object>();
 		params.put("eorId", eorId);

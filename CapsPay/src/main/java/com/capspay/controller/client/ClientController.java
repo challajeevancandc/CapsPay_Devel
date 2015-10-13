@@ -47,12 +47,12 @@ public class ClientController extends ErrorHandlingController {
 	
 	@RequestMapping(value = "/clientsController/getClientsList", method = RequestMethod.GET)
 	@ResponseBody
-	List<ClientDto> getClientsLists(final Long eorId, final String filterParam, final String sortOrder, int offset) throws Exception {
+	List<ClientDto> getClientsLists(final Long eorId, final Integer page,Integer startIndex, Integer pageSize, String sortColumn, String sortOrder, final String filterParam) throws Exception {
 		logger.info("ClientController -> getClientsLists");
-		if (offset <= 0) {
-			offset = 500;
+		if (pageSize <= 0) {
+			pageSize = 500;
 		}
-		return this.clientService.getClientLists(eorId, filterParam, sortOrder, offset);
+		return this.clientService.getClientLists(eorId,  page, startIndex, pageSize, sortColumn, sortOrder, filterParam);
 	}
 	
 	// For adding/Updating/Deleting(means just update deleted column) Clients data

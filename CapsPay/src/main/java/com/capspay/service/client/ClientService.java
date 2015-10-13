@@ -9,10 +9,12 @@ public interface ClientService {
 
 	List<ClientHeaderComboDto> getClientHeaderComboList(Long eorId, Long clientId, String clientName) throws Exception;
 
-	List<ClientDto> getClientLists(Long eorId, String filterParam, String sortOrder, int offset)  throws Exception;
+	//List<ClientDto> getClientLists(Long eorId, String filterParam, String sortOrder, int offset)  throws Exception;
 	
 	List<Object[]> getCurrentClientDetailByClientId(final Long clientId)  throws Exception;
 	
 	ClientDto saveOrUpdateClient(ClientDto clientDto) throws Exception;
+
+	List<ClientDto> getClientLists(Long eorId, Integer page,Integer startIndex, Integer pageSize, String sortColumn,String sortOrder, String filterParam) throws Exception;
 	
 }
