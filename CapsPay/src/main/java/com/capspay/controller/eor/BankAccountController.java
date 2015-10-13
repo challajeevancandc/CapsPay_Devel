@@ -11,6 +11,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.capspay.controller.ErrorHandlingController;
 import com.capspay.dto.combo.BankAccountComboDto;
 import com.capspay.dto.eor.BankAccountDto;
 import com.capspay.service.eor.BankAccountService;
@@ -24,7 +25,7 @@ import com.capspay.service.eor.BankAccountService;
  */
 
 @RestController
-public class BankAccountController {
+public class BankAccountController extends ErrorHandlingController {
 	private static final Logger logger = LoggerFactory.getLogger(BankAccountController.class);
 	
 	@Autowired
@@ -37,27 +38,27 @@ public class BankAccountController {
 	 */
 
 	@RequestMapping(value = "/bankAccountController/getBankAccountList", method = RequestMethod.GET)
-	public @ResponseBody List<BankAccountDto> getBankAccountList(@RequestParam Long eorId) {
+	public @ResponseBody List<BankAccountDto> getBankAccountList(@RequestParam Long eorId) throws Exception {
+		logger.info("BankAccountController -> getBankAccountList");
 		List<BankAccountDto> bankAccountList = null;
 		try {
-			logger.info("BankAccountController -> getBankAccountList");
 			bankAccountList = this.bankAccountService.getBankAccountList(eorId);
 		} catch (Exception e) {
-			e.printStackTrace();
+			throw e;
 		}
 		return bankAccountList;
 	}
 	
 	@RequestMapping(value = "/bankAccountController/getBankAccountComboListAP", method = RequestMethod.GET)
-	public @ResponseBody List<BankAccountComboDto> getBankAccountComboListAP(Long eorId, String bankNumber) {
+	public @ResponseBody List<BankAccountComboDto> getBankAccountComboListAP(Long eorId, String bankNumber) throws Exception {
+		logger.info("BankAccountController -> getBankAccountComboListAP");
 		List<BankAccountComboDto> bankAccountList = null;
 		try {
-			logger.info("BankAccountController -> getBankAccountList");
 			bankAccountList = this.bankAccountService.getBankAccountComboListAP(eorId, bankNumber);
+			return bankAccountList;
 		} catch (Exception e) {
-			e.printStackTrace();
+			throw e;
 		}
-		return bankAccountList;
 	}
 	
 }

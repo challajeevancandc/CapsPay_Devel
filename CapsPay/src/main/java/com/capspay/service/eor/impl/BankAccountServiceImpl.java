@@ -12,6 +12,7 @@ import org.springframework.stereotype.Service;
 import com.capspay.dao.eor.BankAccountDao;
 import com.capspay.dto.combo.BankAccountComboDto;
 import com.capspay.dto.eor.BankAccountDto;
+import com.capspay.service.common.ConcurrencyControllServiceUtility;
 import com.capspay.service.eor.BankAccountService;
 
 
@@ -24,7 +25,7 @@ import com.capspay.service.eor.BankAccountService;
 @Service(value = "bankAccountService")
 @Transactional
 
-public class BankAccountServiceImpl implements BankAccountService {
+public class BankAccountServiceImpl extends ConcurrencyControllServiceUtility implements BankAccountService {
 	private static final Logger logger = LoggerFactory.getLogger(BankAccountServiceImpl.class);
 
 	@Autowired
@@ -35,20 +36,28 @@ public class BankAccountServiceImpl implements BankAccountService {
 	 * Bank Account dtos.
 	 */
 	@Override
-	public List<BankAccountDto> getBankAccountList(Long eorId) {
-		List<BankAccountDto> bankAccountList = bankAccountDao.getBankAccountList(eorId);
+	public List<BankAccountDto> getBankAccountList(Long eorId) throws Exception {
 		logger.info("BankAccountServiceImpl -> getBankAccountList");
-		return bankAccountList;
+		try {
+			List<BankAccountDto> bankAccountList = bankAccountDao.getBankAccountList(eorId);
+			return bankAccountList;
+		} catch (Exception e) {
+			throw e;
+		}
 	}
 	
 	@Override
-	public List<BankAccountComboDto> getBankAccountComboListAP(Long eorId, String bankNumber) {
+	public List<BankAccountComboDto> getBankAccountComboListAP(Long eorId, String bankNumber) throws Exception {
 		logger.info("BankAccountServiceImpl -> getBankAccountComboListAP");
-		if (bankNumber == null) {
-			bankNumber = "";
+		try {
+			if (bankNumber == null) {
+				bankNumber = "";
+			}
+			List<BankAccountComboDto> bankAccountList = bankAccountDao.getBankAccountComboListAP(eorId, bankNumber);
+			return bankAccountList;
+		} catch (Exception e) {
+			throw e;
 		}
-		List<BankAccountComboDto> bankAccountList = bankAccountDao.getBankAccountComboListAP(eorId, bankNumber);
-		return bankAccountList;
 	}
 
 	public void setBankAccountDao(BankAccountDao bankAccountDao) {
