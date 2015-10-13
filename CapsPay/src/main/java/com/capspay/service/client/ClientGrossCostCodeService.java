@@ -6,8 +6,8 @@ import com.capspay.dto.client.ClientGrossCostCodeDto;
 
 public interface ClientGrossCostCodeService {
 	
-	List<ClientGrossCostCodeDto> getClientGrossCostCodeList(Long clientId);
+	List<ClientGrossCostCodeDto> getClientGrossCostCodeList(Long clientId) throws Exception;
 	
-	ClientGrossCostCodeDto saveOrUpdateClientGrossCostCode(ClientGrossCostCodeDto clientGrossCostCodeDto);
+	ClientGrossCostCodeDto saveOrUpdateClientGrossCostCode(ClientGrossCostCodeDto clientGrossCostCodeDto) throws Exception;
 
 }

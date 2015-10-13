@@ -13,6 +13,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.capspay.controller.ErrorHandlingController;
 import com.capspay.dto.client.ClientGrossCostCodeDto;
 import com.capspay.service.client.ClientGrossCostCodeService;
 
@@ -24,7 +25,7 @@ import com.capspay.service.client.ClientGrossCostCodeService;
  */
 
 @RestController
-public class ClientGrossCostCodeController {
+public class ClientGrossCostCodeController extends ErrorHandlingController {
 	
 	private static final Logger logger = LoggerFactory.getLogger(ClientGrossCostCodeController.class);
 	
@@ -39,16 +40,16 @@ public class ClientGrossCostCodeController {
 
 	@RequestMapping(value = "/clientGrossCostCodeController/getClientGrossCostCodeList", method = RequestMethod.GET)
 	public @ResponseBody
-	List<ClientGrossCostCodeDto> getClientGrossCostCodeList(@RequestParam Long clientId) {
+	List<ClientGrossCostCodeDto> getClientGrossCostCodeList(@RequestParam Long clientId) throws Exception {
 		logger.info("ClientGrossCostCodeController -> getClientGrossCostCodeList");
 		List<ClientGrossCostCodeDto> clientGrossCostCodeDtoList = new ArrayList<ClientGrossCostCodeDto>();
 		try {
 			clientGrossCostCodeDtoList = clientGrossCostCodeService.getClientGrossCostCodeList(clientId);
+			return clientGrossCostCodeDtoList;
 		} catch (Exception e) {
-			e.printStackTrace();
+			throw e;
 		}
 		
-		return clientGrossCostCodeDtoList;
 	}
 	
 	/**
@@ -57,14 +58,15 @@ public class ClientGrossCostCodeController {
 	 */
 	@RequestMapping(value = "/clientGrossCostCodeController/saveOrUpdateClientGrossCostCode", method = RequestMethod.POST, headers = "Accept=application/json")
 	public @ResponseBody
-	ClientGrossCostCodeDto saveOrUpdateClientGrossCostCode(@RequestBody ClientGrossCostCodeDto clientGrossCostCodeDto) {
+	ClientGrossCostCodeDto saveOrUpdateClientGrossCostCode(@RequestBody ClientGrossCostCodeDto clientGrossCostCodeDto) throws Exception {
 		logger.info("ClientGrossCostCodeController -> saveOrUpdateClientGrossCostCode");
 		try {
 			clientGrossCostCodeDto = clientGrossCostCodeService.saveOrUpdateClientGrossCostCode(clientGrossCostCodeDto);
+			return clientGrossCostCodeDto;
 		} catch (Exception e) {
-			e.printStackTrace();
+			throw e;
 		}
-		return clientGrossCostCodeDto;
+		
 	}
 
 	public void setClientGrossCostCodeService(ClientGrossCostCodeService clientGrossCostCodeService) {

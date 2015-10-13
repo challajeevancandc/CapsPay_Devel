@@ -16,11 +16,12 @@ import com.capspay.dao.client.ClientGrossCostCodeDao;
 import com.capspay.dto.client.ClientGrossCostCodeDto;
 import com.capspay.model.client.ClientGrossCostCode;
 import com.capspay.service.client.ClientGrossCostCodeService;
+import com.capspay.service.common.ConcurrencyControllServiceUtility;
 
 
 @Service("clientGrossCostCodeService")
 @Transactional
-public class ClientGrossCostCodeServiceImpl implements ClientGrossCostCodeService {
+public class ClientGrossCostCodeServiceImpl extends ConcurrencyControllServiceUtility implements ClientGrossCostCodeService {
 	
 	private static final Logger logger = LoggerFactory.getLogger(ClientGrossCostCodeServiceImpl.class);
 	
@@ -33,15 +34,16 @@ public class ClientGrossCostCodeServiceImpl implements ClientGrossCostCodeServic
 	 * @return ClientGrossCostCodeDto
 	 */
 	@Override
-	public List<ClientGrossCostCodeDto> getClientGrossCostCodeList(Long clientId) {
+	public List<ClientGrossCostCodeDto> getClientGrossCostCodeList(Long clientId) throws Exception {
 		logger.info("ClientGrossCostCodeServiceImpl -> getClientGrossCostCodeList");
 		List<ClientGrossCostCodeDto> clientGrossCostCodeDtoList = new ArrayList<ClientGrossCostCodeDto>();
 		try {
 			clientGrossCostCodeDtoList = clientGrossCostCodeDao.getClientGrossCostCodeList(clientId);
+			return clientGrossCostCodeDtoList;
+			
 		} catch (Exception e) {
-			e.printStackTrace();
+			throw e;
 		}
-		return clientGrossCostCodeDtoList;
 	}
 
 	/**
@@ -49,23 +51,31 @@ public class ClientGrossCostCodeServiceImpl implements ClientGrossCostCodeServic
 	 * 
 	 */
 	@Override
-	public ClientGrossCostCodeDto saveOrUpdateClientGrossCostCode(ClientGrossCostCodeDto clientGrossCostCodeDto) {
+	public ClientGrossCostCodeDto saveOrUpdateClientGrossCostCode(ClientGrossCostCodeDto clientGrossCostCodeDto) throws Exception {
 		logger.info("ClientGrossCostCodeServiceImpl -> saveOrUpdateClientGrossCostCode");
-		ClientGrossCostCode clientGrossCostCode = new ClientGrossCostCode();
-		BeanUtils.copyProperties(clientGrossCostCodeDto, clientGrossCostCode);
-		if(clientGrossCostCode.getClientGrossCostCodeId() <= 0){
-			clientGrossCostCode.setClientGrossCostCodeId(null);
-			clientGrossCostCode.setUpdateCount(0);
-		}else{
-			clientGrossCostCode.setUpdateCount(clientGrossCostCodeDto.getUpdateCount()+1);
+		try {
+			ClientGrossCostCode clientGrossCostCode = new ClientGrossCostCode();
+			if (clientGrossCostCodeDto.getClientGrossCostCodeId() != null && clientGrossCostCodeDto.getClientGrossCostCodeId() > 0) {
+				clientGrossCostCode = getEntityById(ClientGrossCostCode.class,clientGrossCostCodeDto.getClientGrossCostCodeId());
+				checkConcurrencyControl(clientGrossCostCode.getUpdateCount(),clientGrossCostCodeDto.getUpdateCount());
+			}
+			BeanUtils.copyProperties(clientGrossCostCodeDto, clientGrossCostCode);
+			if(clientGrossCostCode.getClientGrossCostCodeId() <= 0){
+				clientGrossCostCode.setClientGrossCostCodeId(null);
+				clientGrossCostCode.setUpdateCount(0);
+			}else{
+				clientGrossCostCode.setUpdateCount(clientGrossCostCodeDto.getUpdateCount()+1);
+			}
+			clientGrossCostCode.setUpdateDatetime(new Date());
+			clientGrossCostCode = clientGrossCostCodeDao.saveOrUpdateClientGrossCostCode(clientGrossCostCode);
+			BeanUtils.copyProperties(clientGrossCostCode, clientGrossCostCodeDto);
+			if(clientGrossCostCodeDto.getDeleted() != 1){
+				clientGrossCostCodeDto = clientGrossCostCodeDao.getClientGrossCostCodeListById(clientGrossCostCode.getClientGrossCostCodeId());
+			}
+			return clientGrossCostCodeDto;
+		} catch (Exception e) {
+			throw e;
 		}
-		clientGrossCostCode.setUpdateDatetime(new Date());
-		clientGrossCostCode = clientGrossCostCodeDao.saveOrUpdateClientGrossCostCode(clientGrossCostCode);
-		BeanUtils.copyProperties(clientGrossCostCode, clientGrossCostCodeDto);
-		if(clientGrossCostCodeDto.getDeleted() != 1){
-			clientGrossCostCodeDto = clientGrossCostCodeDao.getClientGrossCostCodeListById(clientGrossCostCode.getClientGrossCostCodeId());
-		}
-		return clientGrossCostCodeDto;
 	}
 
 	public void setClientGrossCostCodeDao(ClientGrossCostCodeDao clientGrossCostCodeDao) {
