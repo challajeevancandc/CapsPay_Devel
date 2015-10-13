@@ -12,6 +12,7 @@ import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.capspay.controller.ErrorHandlingController;
 import com.capspay.dto.combo.WcGroupComboDto;
 import com.capspay.dto.setup.WcGroupDto;
 import com.capspay.service.setup.WcGroupService;
@@ -25,7 +26,7 @@ import com.capspay.service.setup.WcGroupService;
  */
 
 @RestController
-public class WcGroupController {
+public class WcGroupController extends ErrorHandlingController {
 	
 	private static final Logger logger = LoggerFactory.getLogger(WcGroupController.class);
 
@@ -39,15 +40,16 @@ public class WcGroupController {
 	 */
 	@RequestMapping(value = "/wcGroupController/getWcGroupList", method = RequestMethod.GET)
 	@ResponseBody
-	public List<WcGroupDto> getWcGroupList() {
+	public List<WcGroupDto> getWcGroupList() throws Exception {
 		logger.info("WcGroupController -> getWcGroupList");
 		List<WcGroupDto> wcGroupDtos = new ArrayList<WcGroupDto>();
 		try {
 			wcGroupDtos = wcGroupService.getWcGroupList();
+			return wcGroupDtos;
 		} catch (Exception e) {
-			e.printStackTrace();
+			throw e;
 		}
-		return wcGroupDtos;
+		
 	}
 
 	/**
@@ -57,9 +59,9 @@ public class WcGroupController {
 	 */
 	@RequestMapping(value = "/wcGroupController/saveOrUpdateWcGroup", method = RequestMethod.POST, headers = "Accept=application/json")
 	public @ResponseBody
-	WcGroupDto saveOrUpdateWcGroup(@RequestBody WcGroupDto wcGroupDto) {
+	WcGroupDto saveOrUpdateWcGroup(@RequestBody WcGroupDto wcGroupDto) throws Exception {
+		logger.info("WcGroupController -> saveOrUpdateWcGroup");
 		try {
-			logger.info("WcGroupController -> saveOrUpdateWcGroup");
 			wcGroupDto = this.wcGroupService.saveOrUpdateWcGroup(wcGroupDto);
 			if (wcGroupDto.getUpdateCount() == -1) {
 				wcGroupDto.setMessage("Wc Group already exists.");
@@ -70,11 +72,11 @@ public class WcGroupController {
 			} else {
 				wcGroupDto.setMessage("");
 			}
+			return wcGroupDto;
 		} catch (Exception e) {
-			e.printStackTrace();
+			throw e;
 			
 		}
-		return wcGroupDto;
 	}
 	
 	/**
@@ -86,15 +88,15 @@ public class WcGroupController {
 
 	@RequestMapping(value = "/wcGroupController/getWcGroupComboList", method = RequestMethod.GET)
 	public @ResponseBody
-	List<WcGroupComboDto> getWcGroupComboList(String filterParam) {
+	List<WcGroupComboDto> getWcGroupComboList(String filterParam) throws Exception {
 		logger.info("WcGroupController -> getWcGroupComboList");
 		List<WcGroupComboDto> wcGroupComboDtoList = new ArrayList<WcGroupComboDto>();
 		try {
 			wcGroupComboDtoList = this.wcGroupService.getWcGroupComboList(filterParam);
+			return wcGroupComboDtoList;
 		} catch (Exception e) {
-			e.printStackTrace();
+			throw e;
 		}
-		return wcGroupComboDtoList;
 	}
 
 	public void setWcGroupService(WcGroupService wcGroupService) {
