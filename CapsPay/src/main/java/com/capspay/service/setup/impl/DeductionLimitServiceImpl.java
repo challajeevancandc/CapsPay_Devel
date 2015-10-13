@@ -15,11 +15,12 @@ import com.capspay.dao.setup.DeductionLimitDao;
 import com.capspay.dto.setup.DeductionLimitDto;
 import com.capspay.model.common.DeductionClass;
 import com.capspay.model.setup.DeductionLimit;
+import com.capspay.service.common.ConcurrencyControllServiceUtility;
 import com.capspay.service.setup.DeductionLimitService;
 
 @Service(value = "deductionLimitService")
 @Transactional
-public class DeductionLimitServiceImpl implements DeductionLimitService {
+public class DeductionLimitServiceImpl extends ConcurrencyControllServiceUtility implements DeductionLimitService {
 	
 	private static final Logger logger = LoggerFactory.getLogger(DeductionLimitServiceImpl.class);
 	
@@ -32,21 +33,24 @@ public class DeductionLimitServiceImpl implements DeductionLimitService {
 	 */
 
 	@Override
-	public List<DeductionLimitDto> getDeductionLimitList() {
-
-		List<DeductionLimit> deductionLimitList = deductionLimitDao.getDeductionLimitList();
+	public List<DeductionLimitDto> getDeductionLimitList() throws Exception {
 		logger.info("DeductionLimitServiceImpl -> getDeductionLimitList");
-		List<DeductionLimitDto> deductionLimitDtoList = new ArrayList<DeductionLimitDto>();
-		for (DeductionLimit deductionLimit : deductionLimitList) {
-			DeductionLimitDto deductionLimitDto = new DeductionLimitDto();
-			BeanUtils.copyProperties(deductionLimit, deductionLimitDto);
-			
-			DeductionClass deductionClass = deductionLimit.getDeductionClassObj();
-			deductionLimitDto.setSymmetryTaxId(deductionClass.getSymmetryTaxId());
-			deductionLimitDto.setDescription(deductionClass.getDescription());
-			deductionLimitDtoList.add(deductionLimitDto);
+		try {
+			List<DeductionLimit> deductionLimitList = deductionLimitDao.getDeductionLimitList();
+			List<DeductionLimitDto> deductionLimitDtoList = new ArrayList<DeductionLimitDto>();
+			for (DeductionLimit deductionLimit : deductionLimitList) {
+				DeductionLimitDto deductionLimitDto = new DeductionLimitDto();
+				BeanUtils.copyProperties(deductionLimit, deductionLimitDto);
+				
+				DeductionClass deductionClass = deductionLimit.getDeductionClassObj();
+				deductionLimitDto.setSymmetryTaxId(deductionClass.getSymmetryTaxId());
+				deductionLimitDto.setDescription(deductionClass.getDescription());
+				deductionLimitDtoList.add(deductionLimitDto);
+			}
+			return deductionLimitDtoList;
+		} catch (Exception e) {
+			throw e;
 		}
-		return deductionLimitDtoList;
 	}
 	
 	/**
@@ -54,28 +58,36 @@ public class DeductionLimitServiceImpl implements DeductionLimitService {
 	 */
 
 	@Override
-	public DeductionLimitDto saveOrUpateDeductionLimit(DeductionLimitDto deductionLimitDto) {
+	public DeductionLimitDto saveOrUpateDeductionLimit(DeductionLimitDto deductionLimitDto) throws Exception {
 		logger.info("DeductionLimitServiceImpl -> saveOrUpateDeductionLimit");		
 
-		DeductionLimit deductionLimit = new DeductionLimit();
-		BeanUtils.copyProperties(deductionLimitDto, deductionLimit);
-		
-		if(deductionLimit.getDeductionLimitId() == null || deductionLimit.getDeductionLimitId() <= 0) {
-			deductionLimit.setDeductionLimitId(null);
-			deductionLimit.setUpdateCount(0);
-			deductionLimit.setCreateDatetime(new Date());
-		}else{
-			deductionLimit.setUpdateCount(deductionLimitDto.getUpdateCount()+1);
+		try {
+			DeductionLimit deductionLimit = new DeductionLimit();
+			if (deductionLimitDto.getDeductionLimitId() != null && deductionLimitDto.getDeductionLimitId() > 0) {
+				deductionLimit = getEntityById(DeductionLimit.class,deductionLimitDto.getDeductionLimitId());
+				checkConcurrencyControl(deductionLimit.getUpdateCount(),deductionLimitDto.getUpdateCount());
+			}
+			BeanUtils.copyProperties(deductionLimitDto, deductionLimit);
+			
+			if(deductionLimit.getDeductionLimitId() == null || deductionLimit.getDeductionLimitId() <= 0) {
+				deductionLimit.setDeductionLimitId(null);
+				deductionLimit.setUpdateCount(0);
+				deductionLimit.setCreateDatetime(new Date());
+			}else{
+				deductionLimit.setUpdateCount(deductionLimitDto.getUpdateCount()+1);
+			}
+			deductionLimit.setUpdateDatetime(new Date());
+			deductionLimit = this.deductionLimitDao.saveOrUpateDeductionLimit(deductionLimit);
+			BeanUtils.copyProperties(deductionLimit, deductionLimitDto);
+			if(deductionLimitDto.getDeleted() != 1){
+				DeductionClass deductionClass = this.deductionLimitDao.getDeductionClassById(deductionLimit.getSymmetryTaxId());
+				deductionLimitDto.setSymmetryTaxId(deductionClass.getSymmetryTaxId());
+				deductionLimitDto.setDescription(deductionClass.getDescription());
+			}
+			return deductionLimitDto;
+		} catch (Exception e) {
+			throw e;
 		}
-		deductionLimit.setUpdateDatetime(new Date());
-		deductionLimit = this.deductionLimitDao.saveOrUpateDeductionLimit(deductionLimit);
-		BeanUtils.copyProperties(deductionLimit, deductionLimitDto);
-		if(deductionLimitDto.getDeleted() != 1){
-			DeductionClass deductionClass = this.deductionLimitDao.getDeductionClassById(deductionLimit.getSymmetryTaxId());
-			deductionLimitDto.setSymmetryTaxId(deductionClass.getSymmetryTaxId());
-			deductionLimitDto.setDescription(deductionClass.getDescription());
-		}
-		return deductionLimitDto;
 	}
 
 	public void setDeductionLimitDao(DeductionLimitDao deductionLimitDao) {
