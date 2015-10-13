@@ -4,6 +4,7 @@ import java.util.List;
 
 import com.capspay.dto.client.ClientDto;
 import com.capspay.dto.combo.ClientHeaderComboDto;
+import com.capspay.model.client.Client;
 
 public interface ClientDao {
 	
@@ -11,5 +12,7 @@ public interface ClientDao {
 
 	List<ClientDto> getClientList(Long eorId, String filterParam, String sortOrder, int offset);
 	
-	List<Object[]> getCurrentClientDetailByClientId(final Long clientId);	
+	List<Object[]> getCurrentClientDetailByClientId(final Long clientId);
+	
+	Client saveOrUpdateClient(Client client);
 }

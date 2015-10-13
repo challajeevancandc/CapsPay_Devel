@@ -18,6 +18,7 @@ import org.springframework.stereotype.Repository;
 import com.capspay.dao.client.ClientDao;
 import com.capspay.dto.client.ClientDto;
 import com.capspay.dto.combo.ClientHeaderComboDto;
+import com.capspay.model.client.Client;
 
 /**
  * DB layer for cl_client(Clients) table
@@ -112,6 +113,13 @@ public class ClientDaoImpl implements ClientDao {
 			e.printStackTrace();
 		}
 		return resultList;
+	}
+	
+	@Override
+	public Client saveOrUpdateClient(Client client) {
+		logger.info("ClientDaoIpml -> saveOrUpdateClient");
+		client = entityManager.merge(client);
+		return client;
 	}
 	
 	public void setEntityManager(EntityManager entityManager) {

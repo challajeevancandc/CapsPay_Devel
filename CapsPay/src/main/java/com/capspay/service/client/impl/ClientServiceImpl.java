@@ -1,18 +1,22 @@
 package com.capspay.service.client.impl;
 
+import java.util.Date;
 import java.util.List;
 
 import javax.transaction.Transactional;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import com.capspay.dao.client.ClientDao;
 import com.capspay.dto.client.ClientDto;
 import com.capspay.dto.combo.ClientHeaderComboDto;
+import com.capspay.model.client.Client;
 import com.capspay.service.client.ClientService;
+import com.capspay.service.common.ConcurrencyControllServiceUtility;
 
 /**
  * This service class performs CRUD operation for the cl_client(Clients) table
@@ -23,7 +27,7 @@ import com.capspay.service.client.ClientService;
 
 @Service(value = "clientService")
 @Transactional
-public class ClientServiceImpl implements ClientService {
+public class ClientServiceImpl extends ConcurrencyControllServiceUtility implements ClientService {
 
 	private static final Logger logger = LoggerFactory.getLogger(ClientServiceImpl.class);
 
@@ -69,6 +73,34 @@ public class ClientServiceImpl implements ClientService {
 		try {
 			logger.info("ClientServiceImpl -> getCurrentClientDetailByClientId");
 			return clientDao.getCurrentClientDetailByClientId(clientId);
+		} catch (Exception e) {
+			e.printStackTrace();
+			throw e;
+		}
+	}
+	
+	@Override
+	public ClientDto saveOrUpdateClient(ClientDto clientDto) throws Exception {
+		try {
+			logger.info("ClientServiceImpl -> saveOrUpdateClient");
+			Client client = new Client();
+			if (client.getClientId() == null || client.getClientId() <= 0) {
+				client = (Client) getEntityById(Client.class, clientDto.getClientId());	
+				checkConcurrencyControl(client.getUpdateCount(), clientDto.getUpdateCount());
+			}
+			
+			BeanUtils.copyProperties(clientDto, client);
+			
+			if (client.getClientId() == null || client.getClientId() <= 0) {
+				client.setClientId(null);
+				client.setUpdateCount(0);
+			} else {
+				 client.setUpdateCount(clientDto.getUpdateCount() + 1);
+			}
+			client.setUpdateDatetime(new Date());
+			client = this.clientDao.saveOrUpdateClient(client);
+			BeanUtils.copyProperties(client, clientDto);
+			return clientDto;
 		} catch (Exception e) {
 			e.printStackTrace();
 			throw e;
