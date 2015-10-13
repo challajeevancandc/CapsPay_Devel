@@ -12,6 +12,7 @@ import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.capspay.controller.ErrorHandlingController;
 import com.capspay.dto.combo.CostGroupComboDto;
 import com.capspay.dto.setup.CostGroupDto;
 import com.capspay.service.setup.CostGroupService;
@@ -25,7 +26,7 @@ import com.capspay.service.setup.CostGroupService;
  */
 
 @RestController
-public class CostGroupController {
+public class CostGroupController extends ErrorHandlingController {
 
 	private static final Logger logger = LoggerFactory.getLogger(CostGroupController.class);
 
@@ -39,7 +40,7 @@ public class CostGroupController {
 	 */
 	@RequestMapping(value = "/costGroupController/getCostGroupList", method = RequestMethod.GET)
 	@ResponseBody
-	public List<CostGroupDto> getCostGroupList(Long eorId) {
+	public List<CostGroupDto> getCostGroupList(Long eorId) throws Exception {
 		logger.info("CostGroupController -> getCostGroupList");
 		List<CostGroupDto> costGroupDtos = costGroupService.getCostGroupList(eorId);
 		return costGroupDtos;
@@ -49,13 +50,13 @@ public class CostGroupController {
 	// cc_cost_group(CostGroup) table data
 	@RequestMapping(value = "/costGroupController/saveOrUpdateCostGroup", method = RequestMethod.POST, headers = "Accept=application/json")
 	public @ResponseBody
-	CostGroupDto saveOrUpdateCostGroup(@RequestBody CostGroupDto costGroupDto) {
+	CostGroupDto saveOrUpdateCostGroup(@RequestBody CostGroupDto costGroupDto) throws Exception {
+		logger.info("CostGroupController -> saveOrUpdateCostGroup");
 		try {
-			logger.info("CostGroupController -> saveOrUpdateCostGroup");
 			costGroupDto = this.costGroupService.saveOrUpdateCostGroup(costGroupDto);
 			return costGroupDto;
 		} catch (Exception e) {
-			return costGroupDto;
+			throw e;
 		}
 	}
 	
@@ -68,15 +69,15 @@ public class CostGroupController {
 
 	@RequestMapping(value = "/costGroupController/getCostGroupComboList", method = RequestMethod.GET)
 	public @ResponseBody
-	List<CostGroupComboDto> getCostGroupComboList(Long eorId, String costGroup, Long costGroupid) {
+	List<CostGroupComboDto> getCostGroupComboList(Long eorId, String costGroup, Long costGroupid) throws Exception {
 		List<CostGroupComboDto> costGroupComboDtoList = new ArrayList<CostGroupComboDto>();
+		logger.info("CostGroupController -> getCostGroupComboList");
 		try {
-			logger.info("CostGroupController -> getCostGroupComboList");
 			costGroupComboDtoList = this.costGroupService.getCostGroupComboList(eorId, costGroup, costGroupid);
+			return costGroupComboDtoList;
 		} catch (Exception e) {
-			e.printStackTrace();
+			throw e;
 		}
-		return costGroupComboDtoList;
 	}
 
 	public void setCostGroupService(CostGroupService costGroupService) {

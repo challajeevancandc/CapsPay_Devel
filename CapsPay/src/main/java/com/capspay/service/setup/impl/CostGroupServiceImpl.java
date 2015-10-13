@@ -8,6 +8,7 @@ import javax.transaction.Transactional;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.BeanUtils;
+import org.springframework.beans.BeansException;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -15,6 +16,7 @@ import com.capspay.dao.setup.CostGroupDao;
 import com.capspay.dto.combo.CostGroupComboDto;
 import com.capspay.dto.setup.CostGroupDto;
 import com.capspay.model.setup.CostGroup;
+import com.capspay.service.common.ConcurrencyControllServiceUtility;
 import com.capspay.service.setup.CostGroupService;
 
 /**
@@ -26,7 +28,7 @@ import com.capspay.service.setup.CostGroupService;
  */
 @Service(value = "costGroupService")
 @Transactional
-public class CostGroupServiceImpl implements CostGroupService {
+public class CostGroupServiceImpl extends ConcurrencyControllServiceUtility implements CostGroupService {
 	private static final Logger logger = LoggerFactory
 			.getLogger(CostGroupServiceImpl.class);
 
@@ -38,16 +40,20 @@ public class CostGroupServiceImpl implements CostGroupService {
 	 * dtos.
 	 */
 	@Override
-	public List<CostGroupDto> getCostGroupList(Long eorId) {
-		List<CostGroup> costGroupList = costGroupDao.getCostGroupList(eorId);
+	public List<CostGroupDto> getCostGroupList(Long eorId) throws Exception {
 		logger.info("CostGroupServiceImpl -> getCostGroupList");
-		List<CostGroupDto> result = new ArrayList<CostGroupDto>();
-		for (CostGroup costGroup : costGroupList) {
-			CostGroupDto costGroupDto = new CostGroupDto();
-			BeanUtils.copyProperties(costGroup, costGroupDto);
-			result.add(costGroupDto);
+		try {
+			List<CostGroup> costGroupList = costGroupDao.getCostGroupList(eorId);
+			List<CostGroupDto> result = new ArrayList<CostGroupDto>();
+			for (CostGroup costGroup : costGroupList) {
+				CostGroupDto costGroupDto = new CostGroupDto();
+				BeanUtils.copyProperties(costGroup, costGroupDto);
+				result.add(costGroupDto);
+			}
+			return result;
+		} catch (BeansException e) {
+			throw e;
 		}
-		return result;
 	}
 
 	/**
@@ -55,16 +61,24 @@ public class CostGroupServiceImpl implements CostGroupService {
 	 */
 
 	@Override
-	public CostGroupDto saveOrUpdateCostGroup(CostGroupDto costGroupDto) {
-		CostGroup costGroup = new CostGroup();
-		BeanUtils.copyProperties(costGroupDto, costGroup);
-		if (costGroup.getCostGroupId() <= 0) {
-			costGroup.setCostGroupId(null);
-		}
-		costGroup = this.costGroupDao.saveOrUpdateCostGroup(costGroup);
+	public CostGroupDto saveOrUpdateCostGroup(CostGroupDto costGroupDto) throws Exception {
 		logger.info("CostGroupServiceImpl -> saveOrUpdateCostGroup");
-		BeanUtils.copyProperties(costGroup, costGroupDto);
-		return costGroupDto;
+		try {
+			CostGroup costGroup = new CostGroup();
+			if (costGroupDto.getCostGroupId() != null && costGroupDto.getCostGroupId() > 0) {
+				costGroup = getEntityById(CostGroup.class,costGroupDto.getCostGroupId());
+				checkConcurrencyControl(costGroup.getUpdateCount(),costGroupDto.getUpdateCount());
+			}
+			BeanUtils.copyProperties(costGroupDto, costGroup);
+			if (costGroup.getCostGroupId() <= 0) {
+				costGroup.setCostGroupId(null);
+			}
+			costGroup = this.costGroupDao.saveOrUpdateCostGroup(costGroup);
+			BeanUtils.copyProperties(costGroup, costGroupDto);
+			return costGroupDto;
+		} catch (BeansException e) {
+			throw e;
+		}
 	}
 
 	/**
@@ -73,18 +87,22 @@ public class CostGroupServiceImpl implements CostGroupService {
 	 * @author svangara
 	 */
 	@Override
-	public List<CostGroupComboDto> getCostGroupComboList(Long eorId, String costGroup, Long costGroupid) {
+	public List<CostGroupComboDto> getCostGroupComboList(Long eorId, String costGroup, Long costGroupid) throws Exception {
 		logger.info("CostGroupServiceImpl -> getCostGroupComboList");
-		if (costGroup == null) {
-			costGroup = "";
-		} else {
-			costGroup.trim();
+		try {
+			if (costGroup == null) {
+				costGroup = "";
+			} else {
+				costGroup.trim();
+			}
+			if (costGroupid == null) {
+				costGroupid = 0L;
+			}
+			List<CostGroupComboDto> costGroupComboDtoList = this.costGroupDao.getCostGroupComboList(eorId, costGroup, costGroupid);
+			return costGroupComboDtoList;
+		} catch (Exception e) {
+			throw e;
 		}
-		if (costGroupid == null) {
-			costGroupid = 0L;
-		}
-		List<CostGroupComboDto> costGroupComboDtoList = this.costGroupDao.getCostGroupComboList(eorId, costGroup, costGroupid);
-		return costGroupComboDtoList;
 	}	
 
 	public void setCostGroupDao(CostGroupDao costGroupDao) {
