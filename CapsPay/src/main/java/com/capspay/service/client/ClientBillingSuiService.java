@@ -5,10 +5,10 @@ import com.capspay.dto.client.ClientBillingSuiDto;
 
 public interface ClientBillingSuiService {
 	
-	List<Object[]> getClientBillingSuiYearComboList(Long eorId, String filterParam);
+	List<Object[]> getClientBillingSuiYearComboList(Long eorId, String filterParam) throws Exception;
 	
-	List<ClientBillingSuiDto> getClientBillingSuiList(Long clientId,Long eorId, Integer year);
+	List<ClientBillingSuiDto> getClientBillingSuiList(Long clientId,Long eorId, Integer year) throws Exception;
 	
-	ClientBillingSuiDto saveOrUpdateClientBillingSui(ClientBillingSuiDto clientBillingSuiDto);
+	ClientBillingSuiDto saveOrUpdateClientBillingSui(ClientBillingSuiDto clientBillingSuiDto) throws Exception;
 
 }
