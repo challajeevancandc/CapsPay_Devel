@@ -21,7 +21,7 @@ public class OtherPayScaleRate implements Serializable {
 	@Column(name = "idother_pay_scale_rate")
 	private Long	otherPayScaleRateId;
 	
-	@Column(name = "idother_pay_Definition")
+	@Column(name = "idother_pay_definition")
 	private Long	otherPayDefinitionId;
 	
 	@Column(name = "idContract")
