@@ -7,11 +7,11 @@ import com.capspay.dto.setup.ContractDto;
 
 public interface ContractsService {
 
-	List<ContractDto> getContractsList(Integer page, Integer startIndex, Integer pageSize, String sortColumn, String sortDirection, String filter);
+	List<ContractDto> getContractsList(Integer page, Integer startIndex, Integer pageSize, String sortColumn, String sortDirection, String filter) throws Exception;
 
-	ContractDto saveOrUpdateContract(ContractDto contractDto);
+	ContractDto saveOrUpdateContract(ContractDto contractDto) throws Exception;
 
-	Long getTotalContracts(String filter);
+	Long getTotalContracts(String filter) throws Exception;
 
-	List<ContractComboDto> getContractComboList(String filterByParam, String orderByParam1, String orderByParam2);
+	List<ContractComboDto> getContractComboList(String filterByParam, String orderByParam1, String orderByParam2) throws Exception;
 }
