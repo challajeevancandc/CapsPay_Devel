@@ -89,16 +89,21 @@ Ext.define('CapsPay.view.adminview.system.otherpaydefinition.OtherPayDefinitionF
 							xtype : 'combo',
 							selectOnFocus : true,
 							fieldLabel : 'Contract',
-							valueField : 'id',
+							valueField : 'contractId',
 							displayField : 'contractName',
 							reference : 'contractNameCombo',
+							queryMode : 'local',
 							width : '40%',
 							labelWidth : 150,
 							listConfig : {
 								minWidth : 350
 							},
+							submitValue : false,
 							bind : {
 								store : '{contractList}'
+							},
+							listeners : {
+								select : 'onContractNameSelect'
 							}
 						}, {
 							xtype : 'customnumberfield',
@@ -117,8 +122,10 @@ Ext.define('CapsPay.view.adminview.system.otherpaydefinition.OtherPayDefinitionF
 							inputValue : 1,
 							uncheckedValue : 0,
 							labelWidth : 100,
-							fieldLabel : 'Affects Ot Rule',
+							fieldLabel : 'Affects Ot Rate',
 							margin : '0 0 0 20',
+							reference : 'contractAffectsOtRateField',
+							submitValue : false,
 							name : 'contractAffectsOtRate'
 						}
 
