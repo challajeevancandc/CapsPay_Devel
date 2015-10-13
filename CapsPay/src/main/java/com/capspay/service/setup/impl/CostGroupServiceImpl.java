@@ -29,8 +29,7 @@ import com.capspay.service.setup.CostGroupService;
 @Service(value = "costGroupService")
 @Transactional
 public class CostGroupServiceImpl extends ConcurrencyControllServiceUtility implements CostGroupService {
-	private static final Logger logger = LoggerFactory
-			.getLogger(CostGroupServiceImpl.class);
+	private static final Logger logger = LoggerFactory.getLogger(CostGroupServiceImpl.class);
 
 	@Autowired
 	CostGroupDao costGroupDao;
