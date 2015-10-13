@@ -16,6 +16,7 @@ import com.capspay.dao.setup.SalespersonDao;
 import com.capspay.dto.combo.SalespersonComboDto;
 import com.capspay.dto.setup.SalespersonDto;
 import com.capspay.model.setup.Salesperson;
+import com.capspay.service.common.ConcurrencyControllServiceUtility;
 import com.capspay.service.setup.SalespersonService;
 
 /**
@@ -27,7 +28,7 @@ import com.capspay.service.setup.SalespersonService;
  */
 @Service(value = "salespersonService")
 @Transactional
-public class SalespersonServiceImpl implements SalespersonService {
+public class SalespersonServiceImpl extends ConcurrencyControllServiceUtility implements SalespersonService {
 	
 	private static final Logger logger = LoggerFactory.getLogger(SalespersonServiceImpl.class);
 
@@ -39,16 +40,20 @@ public class SalespersonServiceImpl implements SalespersonService {
 	 * Salesperson dtos.
 	 */
 	@Override
-	public List<SalespersonDto> getSalespersonList() {
-		List<Salesperson> salespersonList = salespersonDao.getSalespersonList();
+	public List<SalespersonDto> getSalespersonList() throws Exception {
 		logger.info("SalespersonServiceImpl -> getSalespersonList");
-		List<SalespersonDto> result = new ArrayList<SalespersonDto>();
-		for (Salesperson salesperson : salespersonList) {
-			SalespersonDto salespersonDto = new SalespersonDto();
-			BeanUtils.copyProperties(salesperson, salespersonDto);
-			result.add(salespersonDto);
+		try {
+			List<Salesperson> salespersonList = salespersonDao.getSalespersonList();
+			List<SalespersonDto> result = new ArrayList<SalespersonDto>();
+			for (Salesperson salesperson : salespersonList) {
+				SalespersonDto salespersonDto = new SalespersonDto();
+				BeanUtils.copyProperties(salesperson, salespersonDto);
+				result.add(salespersonDto);
+			}
+			return result;
+		} catch (Exception e) {
+			throw e;
 		}
-		return result;
 	}
 
 	/**
@@ -56,23 +61,31 @@ public class SalespersonServiceImpl implements SalespersonService {
 	 */
 
 	@Override
-	public SalespersonDto saveOrUpdateSalesperson(SalespersonDto salespersonDto) {
-		Salesperson salesperson = new Salesperson();
-		BeanUtils.copyProperties(salespersonDto, salesperson);
-		if (salesperson.getSalespersonId() == null || salesperson.getSalespersonId() < 1) {
-			salesperson.setSalespersonId(null);
-			salesperson.setDeleted(0);
-			salesperson.setUpdateCount(0);
-			salesperson.setCreateDatetime(new Date());
-		}
-		else{
-			salesperson.setUpdateCount(salesperson.getUpdateCount() + 1);
-		}
-		salesperson.setUpdateDatetime(new Date());
-		salesperson = this.salespersonDao.saveOrUpdateSalesperson(salesperson);
+	public SalespersonDto saveOrUpdateSalesperson(SalespersonDto salespersonDto) throws Exception {
 		logger.info("SalespersonServiceImpl -> saveOrUpdateSalesperson");
-		BeanUtils.copyProperties(salesperson, salespersonDto);
-		return salespersonDto;
+		try {
+			Salesperson salesperson = new Salesperson();
+			if (salespersonDto.getSalespersonId() != null && salespersonDto.getSalespersonId() > 0) {
+				salesperson = getEntityById(Salesperson.class,salespersonDto.getSalespersonId());
+				checkConcurrencyControl(salesperson.getUpdateCount(),salespersonDto.getUpdateCount());
+			}
+			BeanUtils.copyProperties(salespersonDto, salesperson);
+			if (salesperson.getSalespersonId() == null || salesperson.getSalespersonId() < 1) {
+				salesperson.setSalespersonId(null);
+				salesperson.setDeleted(0);
+				salesperson.setUpdateCount(0);
+				salesperson.setCreateDatetime(new Date());
+			}
+			else{
+				salesperson.setUpdateCount(salesperson.getUpdateCount() + 1);
+			}
+			salesperson.setUpdateDatetime(new Date());
+			salesperson = this.salespersonDao.saveOrUpdateSalesperson(salesperson);
+			BeanUtils.copyProperties(salesperson, salespersonDto);
+			return salespersonDto;
+		} catch (Exception e) {
+			throw e;
+		}
 	}
 
 	/**
@@ -82,18 +95,22 @@ public class SalespersonServiceImpl implements SalespersonService {
 	 */
 
 	@Override
-	public List<SalespersonComboDto> getSalespersonComboList() {
-		List<Salesperson> salespersonList = salespersonDao.getSalespersonComboList();
+	public List<SalespersonComboDto> getSalespersonComboList() throws Exception {
 		logger.info("SalespersonServiceImpl -> getSalespersonComboList");
-		List<SalespersonComboDto> salespersonComboDtoList = new ArrayList<SalespersonComboDto>();
-		for (Salesperson salesperson : salespersonList) {
-			SalespersonComboDto salespersonComboDto = new SalespersonComboDto();
-			salespersonComboDto.setSalespersonId(salesperson.getSalespersonId());
-			salespersonComboDto.setName(salesperson.getName());
-			salespersonComboDto.setSalespersonCode(salesperson.getSalespersonCode());
-			salespersonComboDtoList.add(salespersonComboDto);
+		try {
+			List<Salesperson> salespersonList = salespersonDao.getSalespersonComboList();
+			List<SalespersonComboDto> salespersonComboDtoList = new ArrayList<SalespersonComboDto>();
+			for (Salesperson salesperson : salespersonList) {
+				SalespersonComboDto salespersonComboDto = new SalespersonComboDto();
+				salespersonComboDto.setSalespersonId(salesperson.getSalespersonId());
+				salespersonComboDto.setName(salesperson.getName());
+				salespersonComboDto.setSalespersonCode(salesperson.getSalespersonCode());
+				salespersonComboDtoList.add(salespersonComboDto);
+			}
+			return salespersonComboDtoList;
+		} catch (Exception e) {
+			throw e;
 		}
-		return salespersonComboDtoList;
 	}
 
 	public void setSalespersonDao(SalespersonDao salespersonDao) {
