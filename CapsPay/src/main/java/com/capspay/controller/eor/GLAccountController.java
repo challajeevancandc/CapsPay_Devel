@@ -12,6 +12,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.capspay.controller.ErrorHandlingController;
 import com.capspay.dto.combo.GLAccountComboDto;
 import com.capspay.dto.eor.GLAccountDto;
 import com.capspay.service.eor.GLAccountService;
@@ -26,7 +27,7 @@ import com.capspay.utils.ResponseList;
  */
 
 @RestController
-public class GLAccountController {
+public class GLAccountController extends ErrorHandlingController {
 	private static final Logger logger = LoggerFactory.getLogger(GLAccountController.class);
 
 	@Autowired
@@ -40,24 +41,22 @@ public class GLAccountController {
 
 	@RequestMapping(value = "/glAccountController/getGLAccountList", method = RequestMethod.GET)
 	public @ResponseBody
-	ResponseList<List<GLAccountDto>> getGLAccountList(
+	ResponseList<List<GLAccountDto>> getGLAccountList (
 			@RequestParam Integer page, @RequestParam Integer startIndex,
 			@RequestParam Integer pageSize, @RequestParam String sortColumn,
-			@RequestParam String sortDirection, String filter) {
+			@RequestParam String sortDirection, String filter) throws Exception {
+		logger.info("GLAccountController -> getGLAccountList");
 		try {
-			logger.info("GLAccountController -> getGLAccountList");
-			List<GLAccountDto> glAccountDtos = glAccountService
-					.getGLAccountList(page, startIndex, pageSize, sortColumn,
-							sortDirection, filter);
+			List<GLAccountDto> glAccountDtos = glAccountService.getGLAccountList(page, startIndex, pageSize, sortColumn,sortDirection, filter);
 			Long totalRecords = glAccountService.getTotalGLAccount(filter);
 
-			ResponseList<List<GLAccountDto>> response = new ResponseList<List<GLAccountDto>>(
-					glAccountDtos, totalRecords, true);
+			ResponseList<List<GLAccountDto>> response = new ResponseList<List<GLAccountDto>>(glAccountDtos, totalRecords, true);
 
 			return response;
 
 		} catch (Exception e) {
-			return new ResponseList<List<GLAccountDto>>(null, 0L, false);
+			throw e;
+			//return new ResponseList<List<GLAccountDto>>(null, 0L, false);
 		}
 
 	}
@@ -69,14 +68,13 @@ public class GLAccountController {
 	 */
 	@RequestMapping(value = "/glAccountController/saveOrUpdateGLAccount", method = RequestMethod.POST, headers = "Accept=application/json")
 	public @ResponseBody
-	GLAccountDto saveOrUpdateGLAccount(@RequestBody GLAccountDto glAccountDto) {
+	GLAccountDto saveOrUpdateGLAccount(@RequestBody GLAccountDto glAccountDto) throws Exception {
+		logger.info("GLAccountController -> saveOrUpdateGLAccount");
 		try {
-			logger.info("GLAccountController -> saveOrUpdateGLAccount");
 			glAccountDto = this.glAccountService.saveOrUpdateGLAccount(glAccountDto);
 			return glAccountDto;
 		} catch (Exception e) {
-			e.printStackTrace();
-			return glAccountDto;
+		     throw e;
 		}
 	}
 	
@@ -89,7 +87,7 @@ public class GLAccountController {
 
 	@RequestMapping(value = "/glAccountController/getGLAccountComboList", method = RequestMethod.GET)
 	public @ResponseBody
-	List<GLAccountComboDto> getGLAccountComboList(String filterParam) {
+	List<GLAccountComboDto> getGLAccountComboList(String filterParam) throws Exception {
 		logger.info("GLAccountController -> getGLAccountComboList");
 		List<GLAccountComboDto> glAccountComboDtoList = this.glAccountService.getGLAccountComboList(filterParam);
 		return glAccountComboDtoList;
