@@ -6,7 +6,7 @@ import com.capspay.dto.client.ClientOtPremiumMultiplierDto;
 
 public interface ClientOtPremiumMultiplierService {
 
-	List<ClientOtPremiumMultiplierDto> getClientOtPremiumMultiplierList(Long clientId, Integer otPremiumBasedOn);
+	List<ClientOtPremiumMultiplierDto> getClientOtPremiumMultiplierList(Long clientId, Integer otPremiumBasedOn) throws Exception;
 
-	ClientOtPremiumMultiplierDto saveOrUpdateClientOtPremiumMultiplier(ClientOtPremiumMultiplierDto clientOtPremiumMultiplierDto);
+	ClientOtPremiumMultiplierDto saveOrUpdateClientOtPremiumMultiplier(ClientOtPremiumMultiplierDto clientOtPremiumMultiplierDto) throws Exception;
 }

@@ -11,6 +11,7 @@ import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.capspay.controller.ErrorHandlingController;
 import com.capspay.dto.client.ClientOtPremiumMultiplierDto;
 import com.capspay.service.client.ClientOtPremiumMultiplierService;
 
@@ -24,7 +25,7 @@ import com.capspay.service.client.ClientOtPremiumMultiplierService;
  */
 
 @RestController
-public class ClientOtPremiumMultiplierController {
+public class ClientOtPremiumMultiplierController extends ErrorHandlingController {
 	private static final Logger logger = LoggerFactory.getLogger(ClientOtPremiumMultiplierController.class);
 	
 	@Autowired
@@ -37,15 +38,15 @@ public class ClientOtPremiumMultiplierController {
 
 	@RequestMapping(value = "/clientOtPremiumMultiplierController/getClientOtPremiumMultiplierList", method = RequestMethod.GET)
 	@ResponseBody
-	public List<ClientOtPremiumMultiplierDto> getClientOtPremiumMultiplierList(Long clientId, Integer otPremiumBasedOn) {
+	public List<ClientOtPremiumMultiplierDto> getClientOtPremiumMultiplierList(Long clientId, Integer otPremiumBasedOn) throws Exception {
 		List<ClientOtPremiumMultiplierDto> clientOtPremiumMultiplierDtos = null;
 		try {
 			logger.info("ClientOtPremiumMultiplierController -> getClientOtPremiumMultiplierList");
 			clientOtPremiumMultiplierDtos = clientOtPremiumMultiplierService.getClientOtPremiumMultiplierList(clientId, otPremiumBasedOn);
+			return clientOtPremiumMultiplierDtos;
 		} catch (Exception e) {
-			e.printStackTrace();
+			throw e;
 		}
-		return clientOtPremiumMultiplierDtos;
 	}
 	
 	/**
@@ -54,14 +55,13 @@ public class ClientOtPremiumMultiplierController {
 	 */
 	@RequestMapping(value = "/clientOtPremiumMultiplierController/saveOrUpdateClientOtPremiumMultiplier", method = RequestMethod.POST, headers = "Accept=application/json")
 	public @ResponseBody
-	ClientOtPremiumMultiplierDto saveOrUpdateClientOtPremiumMultiplier(@RequestBody ClientOtPremiumMultiplierDto clientOtPremiumMultiplierDto) {
+	ClientOtPremiumMultiplierDto saveOrUpdateClientOtPremiumMultiplier(@RequestBody ClientOtPremiumMultiplierDto clientOtPremiumMultiplierDto) throws Exception {
 		try {
 			logger.info("ClientOtPremiumMultiplierController -> saveOrUpdateClientOtPremiumMultiplier");
 			clientOtPremiumMultiplierDto = this.clientOtPremiumMultiplierService.saveOrUpdateClientOtPremiumMultiplier(clientOtPremiumMultiplierDto);
 			return clientOtPremiumMultiplierDto;
 		} catch (Exception e) {
-			e.printStackTrace();
-			return clientOtPremiumMultiplierDto;
+		    throw e;
 		}
 	}
 
