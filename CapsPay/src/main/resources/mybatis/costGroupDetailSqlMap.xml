@@ -3,26 +3,46 @@
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 
 <mapper namespace="costGroupDetailSqlMap">
-    <select id="getCostGroupDetailList" parameterType="com.capspay.dto.setup.CostGroupDetailDto" resultType="com.capspay.dto.setup.CostGroupDetailDto">
-    	SELECT
-			idcost_group_detail AS costGroupDetailId,
-			idcost_group AS costGroupId,
-			idcost_code AS costCodeId,
-			description AS description,
-			idCat_type AS categoryTypeId,
-			zz_ccostgrp AS costGroup,
-			zz_ccostcode AS costCode,
-			zz_ccattype AS categoryType,
-			Deleted AS Deleted,
-			update_count AS updateCount,
-			update_datetime AS updateDatetime,
-			update_user AS updateUser
-		FROM cc_cost_group_detail
-		WHERE (idcost_group = #{costGroupId} OR #{costGroupId} IS NULL)
-			  AND (zz_ccostcode = #{costCode} OR #{costCode} IS NULL)
-			  AND (idCat_type = #{categoryTypeId} OR #{categoryTypeId} IS NULL)
-			  AND deleted = 0
-		ORDER BY idcost_group_detail; 
+    <select id="getCostGroupDetailList" parameterType="java.util.Map" resultType="com.capspay.dto.setup.CostGroupDetailDto">
+    	SELECT  t1.IDCOST_CODE AS costCodeId,
+                t2.DESCRIPTION AS description,
+                t2.idcost_group AS costGroupId,
+                t1.TK1_VAL AS tk1Value,
+                t1.TK2_VAL AS tk2Value,
+                t1.TK3_VAL AS tk3Value,
+                t1.TK4_VAL AS tk4Value,
+                t1.TK5_VAL AS tk5Value,
+                t1.ACCT_TYPE AS accountType,
+                t3.CAT_TYPE AS categoryType,
+                t3.idcat_type AS categoryTypeId,
+                t2.UPDATE_DATETIME AS updateDatetime,
+                t2.DELETED AS deleted,
+                t2.UPDATE_COUNT AS updateCount,
+                t5.USER_ID AS userId,
+                t2.IDCOST_GROUP_DETAIL AS costGroupDetailId
+		FROM    cc_cost_group cg
+		INNER JOIN cc_cost_group_detail t2 ON cg.idcost_group = t2.idcost_group
+                   AND t2.deleted = 0
+		INNER JOIN cc_cost_code t1 ON t1.idcost_code = t2.idcost_code
+                   AND t1.idEor = cg.idEor
+                   AND t1.acct_type = cg.acct_type
+                   AND t1.Deleted = 0
+		INNER JOIN cc_cat_type t3 ON t2.idcat_type = t3.idcat_type
+                   AND t3.idEor = cg.idEor
+                   AND t3.deleted = 0
+		LEFT OUTER JOIN sys_security_user t5 ON t2.update_user = t5.idsecurity_user
+		WHERE   t1.TK1_VAL LIKE #{tk1Value}
+                AND COALESCE(t1.TK2_VAL, '%') LIKE #{tk2Value}
+                AND COALESCE(t1.TK3_VAL, '%') LIKE #{tk3Value}
+                AND COALESCE(t1.TK4_VAL, '%') LIKE #{tk4Value}
+                AND COALESCE(t1.TK5_VAL, '%') LIKE #{tk5Value}
+                AND (t2.idCat_type = #{categoryTypeId} OR #{categoryTypeId} = '')
+                AND t2.idcost_group = #{costGroupId}
+                AND t1.IDEOR = #{eorId}
+		ORDER BY
+  				t1.TK1_VAL,
+  				t1.DESCRIPTION,
+  				t3.CAT_TYPE
     </select>
     
     <select id="getCostGroupOverHeadList" resultType="com.capspay.dto.setup.CostGroupOverHeadDto" parameterType="java.util.Map">
@@ -60,8 +80,25 @@
 		ORDER BY
   				t3.overhead_type,
   				t4.description,
-  				t4.cost_group 
-    	
+  				t4.cost_group
     </select>
+    
+    <select id="checkCostGroupDetailAlternateKey" parameterType="java.util.Map" resultType="java.lang.Long">
+    	SELECT COUNT(*)
+		FROM   cc_cost_group_detail t1
+		WHERE  t1.IDCOST_CODE = #{costCodeId}
+		       AND t1.IDCOST_GROUP = #{costGroupId}
+       		   AND t1.DELETED = 0 
+
+    </select>
+    
+    <select id="checkCostCodeId" parameterType="java.util.Map" resultType="com.capspay.dto.setup.CostCodeDto">
+    	SELECT COALESCE(MAX(idcost_code), 0) AS idcostCode
+		FROM   cc_cost_code
+		WHERE  TK1_VAL = #{tk1Value}
+		       AND ACCT_TYPE = #{accountType}
+		       AND IDEOR = #{eorId}
+    </select>
+    
 </mapper>
 

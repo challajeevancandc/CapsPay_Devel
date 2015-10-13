@@ -2,18 +2,14 @@ package com.capspay.model.setup;
 
 import java.io.Serializable;
 import java.util.Date;
-import java.util.List;
 
 import javax.persistence.Column;
 import javax.persistence.Entity;
-import javax.persistence.FetchType;
 import javax.persistence.GeneratedValue;
 import javax.persistence.GenerationType;
 import javax.persistence.Id;
-import javax.persistence.JoinColumn;
 import javax.persistence.NamedQueries;
 import javax.persistence.NamedQuery;
-import javax.persistence.OneToMany;
 import javax.persistence.Table;
 
 /**
@@ -69,9 +65,9 @@ public class CostGroup implements Serializable {
 	@Column(name = "update_user")
 	private Long updateUser;
 
-	@OneToMany(orphanRemoval = true, fetch = FetchType.EAGER)
-	@JoinColumn(name="idcost_group")
-	List<CostGroupDetail> costGroupDetails;
+//	@OneToMany(orphanRemoval = true, fetch = FetchType.EAGER)
+//	@JoinColumn(name="idcost_group")
+//	List<CostGroupDetail> costGroupDetails;
 
 	public Long getCostGroupId() {
 		return costGroupId;
@@ -163,13 +159,13 @@ public class CostGroup implements Serializable {
 	public void setAccountType(String accountType) {
 		this.accountType = accountType;
 	}
-
-	public List<CostGroupDetail> getCostGroupDetails() {
-		return costGroupDetails;
-	}
-
-	public void setCostGroupDetails(List<CostGroupDetail> costGroupDetails) {
-		this.costGroupDetails = costGroupDetails;
-	}
+//
+//	public List<CostGroupDetail> getCostGroupDetails() {
+//		return costGroupDetails;
+//	}
+//
+//	public void setCostGroupDetails(List<CostGroupDetail> costGroupDetails) {
+//		this.costGroupDetails = costGroupDetails;
+//	}
 
 }

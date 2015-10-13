@@ -53,16 +53,17 @@ Ext.define('CapsPay.view.adminview.setup.costgroupdetails.CostGroupDetailsContro
 	
 	onCostGroupSelect : function(cmb, rec, eOpts) {
 		debugger;
-		
+		var costGroupCmb = this.lookupReference('costGroupCmb');
 		//to set description and account type by cost group combo
-		this.lookupReference('descriptionDspField').setValue(cmb.getSelectedRecord().get('description'));
-		this.lookupReference('accountTypeDspField').setValue(cmb.getSelectedRecord().get('accountType'));
+		this.lookupReference('costGroupDescriptionDspField').setValue(costGroupCmb.getSelectedRecord().get('costGroupDescription'));
+		this.lookupReference('accountTypeDspField').setValue(costGroupCmb.getSelectedRecord().get('accountType'));
 		
 		var eorCmb = Ext.ComponentQuery.query('#headerEorComboItemId')[0];
 		
-		var costGroupCmb = this.lookupReference('costGroupCmb');
-		var costCode = this.lookupReference('costCode');
+		
+		var tk1Value = this.lookupReference('costGroupTk1Value');
 		var categoryTypeCmb = this.lookupReference('categoryTypeCmb');
+		
 		var overheadCategoryTypeCmb = this.lookupReference('overheadCategoryTypeCmb');
 		
 		var categoryTypeByCostCodeStore = this.getStore('categoryTypeComboListByCostGroup');
@@ -81,16 +82,18 @@ Ext.define('CapsPay.view.adminview.setup.costgroupdetails.CostGroupDetailsContro
 			categoryTypeByCostCodeStore.load();
 		}
 		
-		if (costGroupCmb.getValue() || costCode.getValue() || categoryTypeCmb.getValue()) {
+		if (costGroupCmb.getValue() || tk1Value.getValue() || categoryTypeCmb.getValue()) {
 			costCodeStore.getProxy().setExtraParams({
+				'eorId' : eorCmb.getValue(),
 				'costGroupId' : costGroupCmb.getValue(),
-				'costCode' : costCode.getValue(),
+				'tk1Value' : tk1Value.getValue(),
 				'categoryTypeId' : categoryTypeCmb.getValue()
 			});
 			costCodeStore.load();
 		}
 		// To populate overhead type
 		if (overheadCategoryTypeCmb.getValue()) {
+			debugger;
 			overheadTypeStore.getProxy().setExtraParams({
 				'costGroupId' : costGroupCmb.getValue(),
 				'eorId' : eorCmb.getValue(),
@@ -120,11 +123,28 @@ Ext.define('CapsPay.view.adminview.setup.costgroupdetails.CostGroupDetailsContro
 		var eorCmb = Ext.ComponentQuery.query('#headerEorComboItemId')[0];
 		
 		var costGroupCmb = this.lookupReference('costGroupCmb');
-//		var costCode = this.lookupReference('costCode');
-//		var categoryTypeCmb = this.lookupReference('categoryTypeCmb');
+		var accountType = this.lookupReference('accountTypeDspField');
+		var categoryTypeCmb = this.lookupReference('categoryTypeCmb');
 		var overheadCategoryTypeCmb = this.lookupReference('overheadCategoryTypeCmb');
 		
-		if (this.lookupReference('costGroupPanel').getActiveTab() == this.lookupReference('overheadTypeTab')) {
+		if (this.lookupReference('costGroupPanel').getActiveTab() == this.lookupReference('costCodeTab')) {
+			this.currentForm = this.lookupReference('costCodeForm');
+			this.currentGrid = this.lookupReference('costCodeGrid');
+			var formFieldValues = this.currentForm.getValues();
+			formFieldValues.eorId = eorCmb.getValue();
+			formFieldValues.costGroupId = costGroupCmb.getValue();
+			formFieldValues.categoryTypeId = categoryTypeCmb.getValue();
+			formFieldValues.accountType = accountType.getValue();
+			if(this.currentForm.isValid()){
+				 // update the record
+				if (formFieldValues.costGroupDetailId != null && formFieldValues.costGroupDetailId != '') {
+					this.saveFormDetails(this.currentGrid, this.currentForm, formFieldValues, true);
+				} else { // new record saving
+					this.saveFormDetails(this.currentGrid, this.currentForm, formFieldValues, false);
+				}
+			}
+			
+		} else {
 			this.currentForm = this.lookupReference('overheadTypeForm');
 			this.currentGrid = this.lookupReference('overheadTypeGrid');
 			var formFieldValues = this.currentForm.getValues();

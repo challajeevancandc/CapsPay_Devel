@@ -67,13 +67,13 @@ Ext.define('CapsPay.view.adminview.setup.costgroupdetails.CostGroupDetails', {
 				maxWidth : 200,
 				labelWidth : 50,
 				margin : '0 0 0 10',
-				reference : 'costCode',
-				name : 'tk1'
+				reference : 'costGroupTk1Value',
+				name : 'tk1Value'
 			}, {
 				xtype : 'combo',
 				selectOnFocus : true,
 				valueField : 'categoryTypeId',
-				displayField : 'description',
+				displayField : 'categoryType',
 				queryMode : 'local',
 				width : '30%',
 				maxWidth : 250,
@@ -100,7 +100,7 @@ Ext.define('CapsPay.view.adminview.setup.costgroupdetails.CostGroupDetails', {
 			xtype : 'displayfield',
 			name : 'description',
 			labelSeparator : '',
-			reference : 'descriptionDspField',
+			reference : 'costGroupDescriptionDspField',
 			width : '100%',
 			fieldLabel : 'Description'
 		}, {

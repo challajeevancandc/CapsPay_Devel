@@ -12,8 +12,11 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import com.capspay.dao.setup.CostGroupDetailDao;
+import com.capspay.dto.setup.CostCodeDto;
 import com.capspay.dto.setup.CostGroupDetailDto;
 import com.capspay.dto.setup.CostGroupOverHeadDto;
+import com.capspay.model.setup.CostCode;
+import com.capspay.model.setup.CostGroupDetail;
 import com.capspay.model.setup.CostGroupOverHead;
 import com.capspay.service.setup.CostGroupDetailService;
 
@@ -31,9 +34,17 @@ public class CostGroupDetailServiceImpl implements CostGroupDetailService {
 	CostGroupDetailDao costGroupDetailDao;
 	
 	@Override
-	public List<CostGroupDetailDto> getCostGroupCostCodeList(Long costGroupId, String costCode, Long categoryTypeId) {
-		List<CostGroupDetailDto> costGroupDetailList = costGroupDetailDao.getCostGroupDetailList(costGroupId, costCode, categoryTypeId);
-		logger.info("CostGroupDetailServiceImpl -> getCostGroupDetailList");
+	public List<CostGroupDetailDto> getCostGroupCostCodeList(Long eorId, Long costGroupId, String tk1Value, Long categoryTypeId) {
+		String tk2Value = "%";
+		String tk3Value = "%";
+		String tk4Value = "%";
+		String tk5Value = "%";
+		if (tk1Value == null || tk1Value == "") {
+			tk1Value = "%";
+		}
+		
+		List<CostGroupDetailDto> costGroupDetailList = costGroupDetailDao.getCostGroupDetailList(eorId, costGroupId, tk1Value, categoryTypeId, tk2Value, tk3Value, tk4Value, tk5Value);
+		logger.info("CostGroupDetailServiceImpl -> getCostGroupDetailList testubg");
 		return costGroupDetailList;
 	}
 	
@@ -63,6 +74,60 @@ public class CostGroupDetailServiceImpl implements CostGroupDetailService {
 		return costGroupOverHeadDto;
 	}
 
+	@Override
+	public CostGroupDetailDto saveOrUpdateCostGroupDetail(CostGroupDetailDto costGroupDetailDto) {
+		CostGroupDetail costGroupDetail = new CostGroupDetail();
+//		List<CostCodeDto> costCodeDtoList = null;
+		CostCodeDto costCodeDto = new CostCodeDto();
+//		Long costCodeId = 0L;
+		BeanUtils.copyProperties(costGroupDetailDto, costGroupDetail);
+		
+		if (costGroupDetail.getCostGroupDetailId() == null || costGroupDetail.getCostGroupDetailId() <= 0) {
+			costGroupDetail.setCostGroupDetailId(null);
+			costGroupDetail.setUpdateCount(0);
+		} else {
+			costGroupDetail.setUpdateCount(costGroupDetailDto.getUpdateCount() + 1);
+		}
+		costGroupDetail.setUpdateDatetime(new Date());
+		
+		Long costCodeId = 0L;
+		if (costGroupDetail.getCostGroupDetailId() == null || costGroupDetail.getCostGroupDetailId() <= 0) {
+			costCodeDto = costGroupDetailDao.checkCostCodeId(costGroupDetailDto.getEorId(), costGroupDetailDto.getTk1Value(), costGroupDetailDto.getAccountType());
+			if (costCodeDto == null || costCodeDto.getCostCodeId() == 0) {
+				CostCode code = new CostCode();
+				code.setCostCodeId(null);
+				code.setEorId(costGroupDetailDto.getEorId());
+				code.setTk1Value(costGroupDetailDto.getTk1Value());
+				code.setAccountType(costGroupDetailDto.getAccountType());
+				code.setDescription(costGroupDetailDto.getDescription());
+				code.setDeleted(0);
+				code.setUpdateCount(0);
+				code.setUpdateDatetime(new Date());
+				code.setUpdateUser(8264L);
+				code = this.costGroupDetailDao.saveOrUpdateCostCode(code);
+				if (code.getCostCodeId() > 0) {
+					costCodeId = code.getCostCodeId();
+				}
+			} else {
+				costCodeId = costCodeDto.getCostCodeId();
+			}
+		}
+		logger.info("CostGroupServiceImpl -> saveOrUpdateCostGroup");
+		Long cnt = 0L;
+		if (costGroupDetail.getCostGroupDetailId() == null || costGroupDetail.getCostGroupDetailId() <= 0) {
+			costGroupDetail.setCostCodeId(costCodeId);
+			cnt = costGroupDetailDao.checkCostGroupDetailAlternateKey(costGroupDetail.getCostCodeId(), costGroupDetail.getCostGroupId());
+			if (!cnt.equals(0) && costGroupDetail.getDeleted() == 0) {
+				costGroupDetail.setUpdateCount(-1);
+			}
+			costGroupDetail = this.costGroupDetailDao.saveOrUpdateCostGroupDetail(costGroupDetail);
+		} else {
+			costGroupDetail = this.costGroupDetailDao.saveOrUpdateCostGroupDetail(costGroupDetail);
+		}
+		BeanUtils.copyProperties(costGroupDetail, costGroupDetailDto);
+		return costGroupDetailDto;
+	}
+	
 	public void setCostGroupDetailDao(CostGroupDetailDao costGroupDetailDao) {
 		this.costGroupDetailDao = costGroupDetailDao;
 	}

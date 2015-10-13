@@ -32,30 +32,35 @@ Ext.define('CapsPay.view.adminview.setup.costgroupdetails.CostCodeDetail', {
 			hidden : true,
 			minWidth : 100,
 			dataIndex : 'costCodeId'
+		},{
+			text : 'Cost Group Id',
+			hidden : true,
+			minWidth : 100,
+			dataIndex : 'costGroupId'
 		}, {
 			text : 'TK1',
 			minWidth : 100,
-			dataIndex : 'tk1'
+			dataIndex : 'tk1Value'
 		}, {
 			text : 'TK2',
 			minWidth : 100,
 			hidden : true,
-			dataIndex : 'tk2'
+			dataIndex : 'tk2Value'
 		}, {
 			text : 'TK3',
 			minWidth : 100,
 			hidden : true,
-			dataIndex : 'tk3'
+			dataIndex : 'tk3Value'
 		}, {
 			text : 'TK4',
 			minWidth : 100,
 			hidden : true,
-			dataIndex : 'tk4'
+			dataIndex : 'tk4Value'
 		}, {
 			text : 'TK5',
 			minWidth : 100,
 			hidden : true,
-			dataIndex : 'tk5'
+			dataIndex : 'tk5Value'
 		},
 		{
 			text : 'Description',
@@ -112,7 +117,7 @@ Ext.define('CapsPay.view.adminview.setup.costgroupdetails.CostCodeDetail', {
 	}, {
 		xtype : 'customform',
 		region : 'south',
-		url : 'costGroupDetailsController/saveOrUpdateCostGroupCostCode',
+		url : 'costGroupDetailController/saveOrUpdateCostGroupCostCode',
 		flex : 2,
 		maxHeight : 210,
 		split : true,
@@ -133,11 +138,22 @@ Ext.define('CapsPay.view.adminview.setup.costgroupdetails.CostCodeDetail', {
 			anchor : '100%',
 			items : [ {
 				xtype : 'customtextfield',
+				fieldLabel : 'Cost Group Detail Id',
+				hidden : true,
+				name : 'costGroupDetailId',
+				anchor : '70%'
+			}, {
+				xtype : 'customtextfield',
+				fieldLabel : 'UpdateCount',
+				hidden : true,
+				name : 'updateCount',
+				anchor : '70%'
+			},{
+				xtype : 'customtextfield',
 				fieldLabel : 'TK1',
 				reference : 'txtTk1Value',
 				allowBlank : false,
-				name : 'tk1'
-
+				name : 'tk1Value'
 			},
 			{
 				xtype : 'hiddenfield',
@@ -199,7 +215,6 @@ Ext.define('CapsPay.view.adminview.setup.costgroupdetails.CostCodeDetail', {
 			} ]
 		} ]
 	}
-
 	],
 	listeners:{
 		afterrender : 'onCategoryTypeViewRender'

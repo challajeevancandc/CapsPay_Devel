@@ -37,11 +37,11 @@ public class CostGroupDetailController {
 
 	@RequestMapping(value = "/costGroupDetailController/getCostGroupCostCodeList", method = RequestMethod.GET)
 	public @ResponseBody
-	List<CostGroupDetailDto> getCostGroupCostCodeList(Long costGroupId, String costCode, Long categoryTypeId) {
+	List<CostGroupDetailDto> getCostGroupCostCodeList(Long eorId, Long costGroupId, String tk1Value, Long categoryTypeId) {
 			logger.info("CostGroupDetailController -> getCostGroupCostCodeList");
 			List<CostGroupDetailDto> costGroupDetailDtoList = new ArrayList<CostGroupDetailDto>();
 			try {
-				costGroupDetailDtoList = costGroupDetailService.getCostGroupCostCodeList(costGroupId, costCode, categoryTypeId);
+				costGroupDetailDtoList = costGroupDetailService.getCostGroupCostCodeList(eorId, costGroupId, tk1Value, categoryTypeId);
 			} catch (Exception e) {
 				e.printStackTrace();
 			}
@@ -73,13 +73,15 @@ public class CostGroupDetailController {
 	 */
 	@RequestMapping(value = "/costGroupDetailController/saveOrUpdateCostGroupCostCode", method = RequestMethod.POST, headers = "Accept=application/json")
 	public @ResponseBody
-	CostGroupDetailDto saveOrUpdateCostGroupCostCode(@RequestBody CostGroupDetailDto costGroupDetailDto) {
+	CostGroupDetailDto saveOrUpdateCostGroupDetail(@RequestBody CostGroupDetailDto costGroupDetailDto) {
 		try {
 			logger.info("CostGroupDetailController -> saveOrUpdateCostGroupCostCode");
+			costGroupDetailDto = this.costGroupDetailService.saveOrUpdateCostGroupDetail(costGroupDetailDto);
+			return costGroupDetailDto;
 		} catch (Exception e) {
 			e.printStackTrace();
 		}
-		return null;
+		return costGroupDetailDto;
 	}
 	
 	/**
