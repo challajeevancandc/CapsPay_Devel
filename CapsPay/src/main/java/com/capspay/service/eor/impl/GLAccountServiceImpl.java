@@ -15,6 +15,7 @@ import com.capspay.dao.eor.GLAccountDao;
 import com.capspay.dto.combo.GLAccountComboDto;
 import com.capspay.dto.eor.GLAccountDto;
 import com.capspay.model.eor.GLAccount;
+import com.capspay.service.common.ConcurrencyControllServiceUtility;
 import com.capspay.service.eor.GLAccountService;
 
 /**
@@ -26,7 +27,7 @@ import com.capspay.service.eor.GLAccountService;
  */
 @Service(value = "glAccountService")
 @Transactional
-public class GLAccountServiceImpl implements GLAccountService {
+public class GLAccountServiceImpl extends ConcurrencyControllServiceUtility implements GLAccountService {
 	private static final Logger logger = LoggerFactory.getLogger(GLAccountServiceImpl.class);
 
 	@Autowired
@@ -37,12 +38,9 @@ public class GLAccountServiceImpl implements GLAccountService {
 	 * dtos.
 	 */
 	@Override
-	public List<GLAccountDto> getGLAccountList(Integer page,
-			Integer startIndex, Integer pageSize, String sortColumn,
-			String sortDirection, String filter) {
-		List<GLAccount> glAccountList = glAccountDao.getGLAccountList(page,
-				startIndex, pageSize, sortColumn, sortDirection, filter);
+	public List<GLAccountDto> getGLAccountList(Integer page,Integer startIndex, Integer pageSize, String sortColumn,String sortDirection, String filter) throws Exception {
 		logger.info("GLAccountServiceImpl -> getGLAccountList");
+		List<GLAccount> glAccountList = glAccountDao.getGLAccountList(page,startIndex, pageSize, sortColumn, sortDirection, filter);
 		List<GLAccountDto> result = new ArrayList<GLAccountDto>();
 		for (GLAccount glAccount : glAccountList) {
 			GLAccountDto glAccountDto = new GLAccountDto();
@@ -56,9 +54,13 @@ public class GLAccountServiceImpl implements GLAccountService {
 	 * method to get total count of GLAccount
 	 */
 	@Override
-	public Long getTotalGLAccount(String filter) {
+	public Long getTotalGLAccount(String filter) throws Exception {
 		logger.info("GLAccountServiceImpl -> getTotalGLAccount");
-		return glAccountDao.getTotalGLAccount(filter);
+		try {
+			return glAccountDao.getTotalGLAccount(filter);
+		} catch (Exception e) {
+			throw e;
+		}
 	}
 
 	/**
@@ -66,18 +68,26 @@ public class GLAccountServiceImpl implements GLAccountService {
 	 */
 
 	@Override
-	public GLAccountDto saveOrUpdateGLAccount(GLAccountDto glAccountDto) {
-		//glAccountDto.setUpdateUser(8264L);
-		
-		GLAccount glAccount = new GLAccount();
-		BeanUtils.copyProperties(glAccountDto, glAccount);
-		if (glAccount.getGlAccountId() <= 0) {
-			glAccount.setGlAccountId(null);
-		}
-		glAccount = this.glAccountDao.saveOrUpdateGLAccount(glAccount);
+	public GLAccountDto saveOrUpdateGLAccount(GLAccountDto glAccountDto) throws Exception {
 		logger.info("LocationServiceImpl -> saveOrUpdateGLAccount");
-		BeanUtils.copyProperties(glAccount, glAccountDto);
-		return glAccountDto;
+		
+		try {
+			GLAccount glAccount = new GLAccount();
+			if (glAccountDto.getGlAccountId() != null && glAccountDto.getGlAccountId() > 0) {
+				glAccount = getEntityById(GLAccount.class,glAccountDto.getGlAccountId());
+				checkConcurrencyControl(glAccount.getUpdateCount(),glAccountDto.getUpdateCount());
+			}
+			BeanUtils.copyProperties(glAccountDto, glAccount);
+			if (glAccount.getGlAccountId() <= 0) {
+				glAccount.setGlAccountId(null);
+			}
+			glAccount = this.glAccountDao.saveOrUpdateGLAccount(glAccount);
+			
+			BeanUtils.copyProperties(glAccount, glAccountDto);
+			return glAccountDto;
+		} catch (Exception e) {
+			throw e;
+		}
 		
 	}
 
@@ -88,18 +98,21 @@ public class GLAccountServiceImpl implements GLAccountService {
 	 */
 
 	@Override
-	public List<GLAccountComboDto> getGLAccountComboList(String filterParam) {
-		List<GLAccount> glAccountList = glAccountDao.getGLAccountComboList(filterParam);
+	public List<GLAccountComboDto> getGLAccountComboList(String filterParam) throws Exception {
 		logger.info("GLAccountServiceImpl -> getGLAccountComboList");
-		List<GLAccountComboDto> glAccountComboDtoList = new ArrayList<GLAccountComboDto>();
-		for (GLAccount glAccount : glAccountList) {
-			GLAccountComboDto glAccountComboDto = new GLAccountComboDto();
-			// workStatusComboDto.setId((Long) workStatus[0]);
-			glAccountComboDto.setGlAccount(glAccount.getGlAccount());
-			glAccountComboDto.setDescription(glAccount.getDescription());
-			glAccountComboDtoList.add(glAccountComboDto);
+		try {
+			List<GLAccount> glAccountList = glAccountDao.getGLAccountComboList(filterParam);
+			List<GLAccountComboDto> glAccountComboDtoList = new ArrayList<GLAccountComboDto>();
+			for (GLAccount glAccount : glAccountList) {
+				GLAccountComboDto glAccountComboDto = new GLAccountComboDto();
+				glAccountComboDto.setGlAccount(glAccount.getGlAccount());
+				glAccountComboDto.setDescription(glAccount.getDescription());
+				glAccountComboDtoList.add(glAccountComboDto);
+			}
+			return glAccountComboDtoList;
+		} catch (Exception e) {
+			throw e;
 		}
-		return glAccountComboDtoList;
 	}
 	
 	public void setGlAccountDao(GLAccountDao glAccountDao) {

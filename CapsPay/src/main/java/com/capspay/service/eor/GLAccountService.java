@@ -9,11 +9,11 @@ public interface GLAccountService {
 
 	List<GLAccountDto> getGLAccountList(Integer page, Integer startIndex,
 			Integer pageSize, String sortColumn, String sortDirection,
-			String filter);
+			String filter) throws Exception;
 
-	Long getTotalGLAccount(String filter);
+	Long getTotalGLAccount(String filter) throws Exception;
 
-	GLAccountDto saveOrUpdateGLAccount(GLAccountDto glAccountDto);
+	GLAccountDto saveOrUpdateGLAccount(GLAccountDto glAccountDto) throws Exception;
 	
-	List<GLAccountComboDto> getGLAccountComboList(String filterParam);
+	List<GLAccountComboDto> getGLAccountComboList(String filterParam) throws Exception;
 }
