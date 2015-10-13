@@ -6,8 +6,8 @@ import com.capspay.dto.client.ClientFeesDto;
 
 public interface ClientFeesService {
 	
-	List<ClientFeesDto> getClientFeesList(Long clientId);
+	List<ClientFeesDto> getClientFeesList(Long clientId) throws Exception;
 	
-	ClientFeesDto saveOrUpdateClientFees(ClientFeesDto clientFeesDto); 
+	ClientFeesDto saveOrUpdateClientFees(ClientFeesDto clientFeesDto) throws Exception; 
 
 }

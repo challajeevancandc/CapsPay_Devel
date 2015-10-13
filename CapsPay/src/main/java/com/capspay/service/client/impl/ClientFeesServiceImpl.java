@@ -17,10 +17,11 @@ import com.capspay.dao.client.ClientFeesDao;
 import com.capspay.dto.client.ClientFeesDto;
 import com.capspay.model.client.ClientFees;
 import com.capspay.service.client.ClientFeesService;
+import com.capspay.service.common.ConcurrencyControllServiceUtility;
 
 @Service(value = "clientFeesService")
 @Transactional
-public class ClientFeesServiceImpl implements ClientFeesService {
+public class ClientFeesServiceImpl extends ConcurrencyControllServiceUtility implements ClientFeesService {
 	
 	private static final Logger logger = LoggerFactory.getLogger(ClientFeesServiceImpl.class);
 	
@@ -33,15 +34,15 @@ public class ClientFeesServiceImpl implements ClientFeesService {
 	 * gets all Client Fees list of client section(admin)
 	 */
 	@Override
-	public List<ClientFeesDto> getClientFeesList(final Long clientId) {
-		List<ClientFeesDto> clientFeesDtoList = new ArrayList<ClientFeesDto>();
+	public List<ClientFeesDto> getClientFeesList(final Long clientId) throws Exception {
 		logger.info("ClientFeesServiceImpl -> getClientFeesList");
+		List<ClientFeesDto> clientFeesDtoList = new ArrayList<ClientFeesDto>();
 		try {
 			clientFeesDtoList = clientFeesDao.getClientFeesList(clientId);
+			return clientFeesDtoList;
 		} catch (Exception e) {
-			e.printStackTrace();
+			throw e;
 		}
-		return clientFeesDtoList;
 	}
 	
 	
@@ -50,12 +51,15 @@ public class ClientFeesServiceImpl implements ClientFeesService {
 	 * 
 	 */
 	@Override
-	public ClientFeesDto saveOrUpdateClientFees(ClientFeesDto clientFeesDto) {
+	public ClientFeesDto saveOrUpdateClientFees(ClientFeesDto clientFeesDto) throws Exception {
 		logger.info("ClientFeesServiceImpl -> saveOrUpdateClientFees");
-		ClientFees clientFees = new ClientFees();
-		
 		try {
 			Date notBeforePayDate = simpleDateFormat.parse("1900-01-01");
+			ClientFees clientFees = new ClientFees();
+			if (clientFeesDto.getClientFeeId() != null && clientFeesDto.getClientFeeId() > 0) {
+				clientFees = getEntityById(ClientFees.class,clientFeesDto.getClientFeeId());
+				checkConcurrencyControl(clientFees.getUpdateCount(),clientFeesDto.getUpdateCount());
+			}
 			BeanUtils.copyProperties(clientFeesDto, clientFees);
 			if(clientFees.getClientFeeId() <= 0){
 				clientFees.setClientFeeId(null);
@@ -70,10 +74,10 @@ public class ClientFeesServiceImpl implements ClientFeesService {
 			clientFees.setUpdateDatetime(new Date());
 			clientFees = clientFeesDao.saveOrUpdateClientFees(clientFees);
 			BeanUtils.copyProperties(clientFees, clientFeesDto);
+			return clientFeesDto;
 		} catch (Exception e) {
-			e.printStackTrace();
+			throw e;
 		}
-		return clientFeesDto;
 	}
 
 }
