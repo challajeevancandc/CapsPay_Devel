@@ -38,17 +38,12 @@ public class WcTypeDaoImpl implements WcTypeDao {
 	@Override
 	@SuppressWarnings("unchecked")
 	public List<WcType> getAllWcTypeList(String contractType) {
-
 		logger.info("WcTypeDaoImpl -> getAllWcTypeList");
 		List<WcType> wcTypeList = new ArrayList<WcType>();
-		try {
 			Query resultQuery = entityManager.createNamedQuery(WcType.GET_WC_TYPE_LIST_BY_CONTRACT_TYPE);
 			resultQuery.setParameter("contractType", contractType);
 			wcTypeList =  resultQuery.getResultList();
-		} catch (Exception e) {
-			e.printStackTrace();
-		}
-		return wcTypeList;
+		    return wcTypeList;
 	}
 
 	/**
@@ -70,7 +65,6 @@ public class WcTypeDaoImpl implements WcTypeDao {
 	public List<WcTypeComboDto> getWcTypeComboListByContractType(String contractType) {
 		
 		List<WcTypeComboDto> wcTypeComboDtoList = new ArrayList<WcTypeComboDto>();
-		try {
 			if (contractType == null) {
 				logger.info("WcTypeDaoImpl -> getWcTypeComboList");
 				wcTypeComboDtoList = sessionTemplate.selectList("wcTypeComboSqlMap.getWcTypeComboList");
@@ -78,10 +72,7 @@ public class WcTypeDaoImpl implements WcTypeDao {
 				logger.info("WcTypeDaoImpl -> getWcTypeComboListByContractType");
 				wcTypeComboDtoList = sessionTemplate.selectList("wcTypeComboSqlMap.getWcTypeComboListByContractType", contractType);
 			}
-			
-		} catch (Exception e) {
-			e.printStackTrace();
-		}
+		
 		return wcTypeComboDtoList;
 	}
 	

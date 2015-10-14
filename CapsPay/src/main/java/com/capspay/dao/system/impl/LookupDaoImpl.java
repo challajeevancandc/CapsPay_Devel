@@ -22,8 +22,7 @@ import com.capspay.model.system.Lookup;
  */
 @Repository
 public class LookupDaoImpl implements LookupDao {
-	private static final Logger logger = LoggerFactory
-			.getLogger(LookupDaoImpl.class);
+	private static final Logger logger = LoggerFactory.getLogger(LookupDaoImpl.class);
 	
 	@PersistenceContext
 	private EntityManager entityManager;
@@ -31,14 +30,11 @@ public class LookupDaoImpl implements LookupDao {
 	@Override
 	@SuppressWarnings("unchecked")
 	public List<Lookup> getAllLookupDetails() {
+		logger.info("LookupDaoImpl -> getAllLookupDetails");
 		List<Lookup> lookupList = new ArrayList<Lookup>();
 		Query resultQuery = null;
-		try {
-			resultQuery = entityManager.createNamedQuery(Lookup.GET_LOOK_UP_LIST);
-			lookupList =  resultQuery.getResultList();
-		} catch (Exception e) {
-			e.printStackTrace();
-		}
+		resultQuery = entityManager.createNamedQuery(Lookup.GET_LOOK_UP_LIST);
+		lookupList =  resultQuery.getResultList();
 		return lookupList;
 	}
 
@@ -47,6 +43,7 @@ public class LookupDaoImpl implements LookupDao {
 	 */
 	@Override
 	public Lookup addLookupForm(Lookup lookup) {
+		logger.info("LookupDaoImpl -> addLookupForm");
 		lookup = entityManager.merge(lookup);
 		return lookup;
 	}
@@ -61,16 +58,11 @@ public class LookupDaoImpl implements LookupDao {
 	@Override
 	@SuppressWarnings("unchecked")
 	public List<Lookup> getLookupComboList(String lookupName) {
-		
 		logger.info("LookupDaoImpl -> getLookupComboList");
 		List<Lookup> lookupComboList = new ArrayList<Lookup>();
-		try {
-			Query resultQuery = entityManager.createNamedQuery(Lookup.GET_LOOK_UP_COMBO_LIST_BY_LOOKUPNAME);
-			resultQuery.setParameter("lookupName", lookupName);
-			lookupComboList =  resultQuery.getResultList();
-		} catch (Exception e) {
-			e.printStackTrace();
-		}
+		Query resultQuery = entityManager.createNamedQuery(Lookup.GET_LOOK_UP_COMBO_LIST_BY_LOOKUPNAME);
+		resultQuery.setParameter("lookupName", lookupName);
+		lookupComboList =  resultQuery.getResultList();
 		return lookupComboList;
 	}
 

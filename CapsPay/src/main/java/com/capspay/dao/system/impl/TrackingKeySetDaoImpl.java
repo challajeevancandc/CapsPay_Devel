@@ -46,6 +46,7 @@ public class TrackingKeySetDaoImpl implements TrackingKeySetDao {
 	@SuppressWarnings("unchecked")
 	@Override
 	public List<TrackingKeySet> getCurrentTrackingKeySetDetailByTrackingKeySetId(Long trackingKeySetId) {
+		logger.info("TrackingKeySetDaoImpl -> getCurrentTrackingKeySetDetailByTrackingKeySetId");
 		List<TrackingKeySet> TrackingKeySetList = new ArrayList<TrackingKeySet>();
 		Query query = entityManager.createNamedQuery(TrackingKeySet.GET_TRACKING_KEY_SET_LIST_BY_CLIENT_TRACKING_KEY_SET_ID);
 		query.setParameter("trackingKeySetId", trackingKeySetId);

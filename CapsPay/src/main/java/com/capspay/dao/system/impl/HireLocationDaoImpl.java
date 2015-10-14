@@ -29,32 +29,24 @@ public class HireLocationDaoImpl implements HireLocationDao {
 	@Override
 	@SuppressWarnings("unchecked")
 	public List<HireLocation> getAllHireLocationsDetails() {
-		List<HireLocation> arrayHireLocation = new ArrayList<HireLocation>();
 		logger.info("HireLocationDaoImpl -> getAllHireLocationsDetails");
-		try {
-			arrayHireLocation = entityManager.createNamedQuery(HireLocation.GET_HIRE_LOCATION_DETAILS_LIST).getResultList();
-		} catch (Exception e) {
-			e.printStackTrace();
-		}
+		List<HireLocation> arrayHireLocation = new ArrayList<HireLocation>();
+		arrayHireLocation = entityManager.createNamedQuery(HireLocation.GET_HIRE_LOCATION_DETAILS_LIST).getResultList();
 		return arrayHireLocation;
 	}
 
 	/**
-	 * saving or update lookup data to database .
+	 * saving or update Hire Location data to database .
 	 */
 	@Override
 	public HireLocation saveOrUpdateHireLocation(HireLocation hireLocation) {
 		logger.info("HireLocationDaoImpl -> saveOrUpdateHireLocation");
-		try {
-			hireLocation = entityManager.merge(hireLocation);
-		} catch (Exception e) {
-			e.printStackTrace();
-		}
+	    hireLocation = entityManager.merge(hireLocation);
 		return hireLocation;
 	}
 
 	/**
-	 * to get the all hire location list
+	 * to get the all Hire location list
 	 * 
 	 * @author kshahu
 	 */
@@ -64,11 +56,7 @@ public class HireLocationDaoImpl implements HireLocationDao {
 	public List<HireLocation> getHireLocationComboList(String filterParam) {
 		List<HireLocation> hireLocationArray = new ArrayList<HireLocation>();
 		logger.info("HireLocationDaoImpl -> getHireLocationComboList");
-		try {
-			hireLocationArray = entityManager.createNamedQuery(HireLocation.GET_HIRE_LOCATION_COMBO_LIST).getResultList();
-		} catch (Exception e) {
-			e.printStackTrace();
-		}
+		hireLocationArray = entityManager.createNamedQuery(HireLocation.GET_HIRE_LOCATION_COMBO_LIST).getResultList();
 		return hireLocationArray;
 	}
 

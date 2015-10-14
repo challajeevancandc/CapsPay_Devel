@@ -39,11 +39,7 @@ public class NonSymmetryTaxDaoImpl implements NonSymmetryTaxDao {
 	public List<NonSymmetryTaxDto> getNonSymmetryTaxComboList() {
 		logger.info("NonSymmetryTaxDaoImpl -> getNonSymmetryTaxComboList");
 		List<NonSymmetryTaxDto> nonSymmetryTaxDtoList = new ArrayList<NonSymmetryTaxDto>();
-		try {
-			nonSymmetryTaxDtoList = sessionTemplate.selectList("nonSymmetryTaxSqlMap.getNonSymmetryTaxList");
-		} catch (Exception e) {
-			e.printStackTrace();
-		}
+		nonSymmetryTaxDtoList = sessionTemplate.selectList("nonSymmetryTaxSqlMap.getNonSymmetryTaxList");
 		return nonSymmetryTaxDtoList;
 	}
 

@@ -38,7 +38,6 @@ public class NonSymmetryTaxLocationDaoImpl implements NonSymmetryTaxLocationDao 
 	 */
 	@Override
 	public List<NonSymmetryTaxLocationDto> getNonSymmetryTaxLocationList() {
-		
 		logger.info("NonSymmetryTaxLocationDaoImpl -> getNonSymmetryTaxLocationList");
 		List<NonSymmetryTaxLocationDto> nonSymmetryTaxLocationDtoList = new ArrayList<NonSymmetryTaxLocationDto>(); 
 		nonSymmetryTaxLocationDtoList = sessionTemplate.selectList("nonSymmetryTaxLocationSqlMap.getNonSymmetryTaxLocationList");
