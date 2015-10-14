@@ -10,60 +10,83 @@ Ext.define('CapsPay.view.adminview.rules.otruleassignment.OtRuleAssignmentForm',
 				labelSeparator : ''
 			},
 			items : [ {
+				xtype : 'customtextfield',
+				fieldLabel : 'otRuleAssignment Id',
+				hidden : true,
+				name : 'otRuleAssignmentId',
+				anchor : '70%'
+			}, {
+				xtype : 'customtextfield',
+				fieldLabel : 'UpdateCount',
+				hidden : true,
+				name : 'updateCount',
+				anchor : '70%'
+			},{
 				xtype : 'combo',
 				selectOnFocus : true,
-				queryMode : 'local',
-				displayField : 'value',
-				valueField : 'id',
 				fieldLabel : 'Union Local',
-				width : '40%',
-				maxWidth : 300,
 				bind : {
-				store : '{unionLocalComboList}'
+					store : '{contractUnionComboListByContractId}'
 				},
-				name : 'unionId',
+				listConfig : {
+					minWidth : 300
+				},
+				maxWidth : 400,
+				allowBlank : false,
+				forceSelection : true,
+				valueField : 'contractUnionId',
+				displayField : 'unionId',
+				queryMode : 'local',
+				name : 'contractUnionId',
+				reference : 'contractUnoinLocalCmb',
 				listeners : {
-					select : 'onContractUnionSelect'
+					change : 'onContractUnionLocalSelect'
 				}
 			}, {
 				xtype : 'combo',
 				selectOnFocus : true,
-				queryMode : 'local',
-				displayField : 'value',
-				valueField : 'id',
 				fieldLabel : 'Schedule',
-				width : '40%',
-				maxWidth : 300,
+				maxWidth : 400,
+				allowBlank : false,
 				bind : {
-				 store : '{scheduleComboList}'
+					store : '{contractUnionScheduleComboListByUnionId}'
 				},
-				name : 'contractUnionScheduleId'
+				valueField : 'contractUnionScheduleId',
+				displayField : 'scheduleName',
+				queryMode : 'local',
+				forceSelection : true,
+				name : 'contractUnionScheduleId',
+				reference : 'contractUnoinScheduleCmb',
+				listeners : {
+					change : 'onContractUnionLocalScheduleSelect'
+				}
 			}, {
 				xtype : 'combo',
 				selectOnFocus : true,
-				queryMode : 'local',
-				displayField : 'value',
-				valueField : 'id',
 				fieldLabel : 'Occ Code',
-				anchor : '100%',
-				maxWidth : 300,
+				maxWidth : 400,
 				bind : {
-				 store : '{occupationCodeComboList}'
+					store : '{contractUnionScheduleOccupationComboListByScheduleId}'
 				},
+				valueField : 'contractUnionScheduleOccupationId',
+				displayField : 'occupationCode',
+				queryMode : 'local',
+				forceSelection : true,
 				name : 'contractUnionScheduleOccupationId'
 			}, {
 				xtype : 'combo',
 				selectOnFocus : true,
-				queryMode : 'local',
-				displayField : 'value',
-				valueField : 'value',
 				fieldLabel : 'Budget',
-				anchor : '100%',
-				maxWidth : 300,
-				forceSelection : true,
 				bind : {
-					store : '{budgetComboList}'
+					store : '{budgetList}'
 				},
+				listConfig : {
+					minWidth : 300
+				},
+				maxWidth : 400,
+				valueField : 'value',
+				displayField : 'value',
+				queryMode : 'local',
 				name : 'budget'
 			}, {
 				xtype : 'combo',
@@ -115,16 +138,20 @@ Ext.define('CapsPay.view.adminview.rules.otruleassignment.OtRuleAssignmentForm',
 			}, {
 				xtype : 'combo',
 				selectOnFocus : true,
-				valueField : 'workZone',
-				displayField : 'value',
-				queryMode : 'local',
 				fieldLabel : 'Work Zone',
-				anchor : '30%',
-				maxWidth : 300,
-			    bind : {
-			     store : '{workZoneComboList}'
+				maxWidth : 400,
+				bind : {
+					store : '{workZoneComboList}'
 				},
-				name : 'workZone'
+				listConfig : {
+					minWidth : 300
+				},
+				valueField : 'workZone',
+				displayField : 'workZone',
+				queryMode : 'local',
+				forceSelection : true,
+				name : 'workZone',
+				reference : 'workZoneCmb'
 			}, {
 				xtype : 'combo',
 				selectOnFocus : true,
@@ -176,28 +203,34 @@ Ext.define('CapsPay.view.adminview.rules.otruleassignment.OtRuleAssignmentForm',
 					xtype : 'combo',
 					selectOnFocus : true,
 					fieldLabel : 'Day Type',
+					valueField : 'workStatus',
+					displayField : 'workStatusDescription',
 					queryMode : 'local',
-					displayField : 'value',
-					valueField : 'id',
 					maxWidth : 300,
+					reference : 'dayTypeCmb',
 					bind : {
-						store : '{otRuleAssigment_dayTypeComboList}'
+						store : '{dayTypeComboList}'
 					},
-					width : '30%',
-					name : 'dayType'
+					listConfig : {
+						minWidth : 250
+					},
+					name : 'dayType',
+					listeners : {
+						change : 'onDayTypeSelect'
+					}
 				}, {
 					xtype : 'combo',
 					selectOnFocus : true,
 					queryMode : 'local',
-					displayField : 'value',
-					valueField : 'dayType',
+					displayField : 'workStatusDescription',
+					valueField : 'workStatusDescription',
 					padding : '0 0 0 20',
-					// bind : {
-					// store : '{dayNumberComboList}'
-					// },
-					//width : '30%',
+					 bind : {
+					 store : '{dayTypeStatusComboList}'
+					 },
+					width : '30%',
 					width : 150,
-					name : ''
+					name : 'workStatusDescription'
 				} ]
 			}, {
 				xtype : 'combo',

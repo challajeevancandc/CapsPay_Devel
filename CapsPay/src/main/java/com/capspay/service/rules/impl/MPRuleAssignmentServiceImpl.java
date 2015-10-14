@@ -1,0 +1,63 @@
+package com.capspay.service.rules.impl;
+
+import java.text.SimpleDateFormat;
+import java.util.Date;
+import java.util.List;
+
+import javax.transaction.Transactional;
+
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.beans.BeanUtils;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+
+import com.capspay.dao.rules.MPRuleAssignmentDao;
+import com.capspay.dto.rules.MPRuleAssignmentDto;
+import com.capspay.model.rules.MPRuleAssignment;
+import com.capspay.service.common.ConcurrencyControllServiceUtility;
+import com.capspay.service.rules.MPRuleAssignmentService;
+
+
+/**
+ * @author apuppala
+ *
+ */
+@Service(value = "mpRuleAssignmentService")
+@Transactional
+public class MPRuleAssignmentServiceImpl extends ConcurrencyControllServiceUtility implements MPRuleAssignmentService {
+	
+	private static final Logger logger = LoggerFactory.getLogger(MPRuleAssignmentServiceImpl.class);
+	
+	@Autowired
+	MPRuleAssignmentDao mpRuleAssignmentDao;
+	
+	SimpleDateFormat simpleDateFormat = new SimpleDateFormat("yyyy-M-dd");
+
+	@Override
+	public List<MPRuleAssignmentDto> getMPRuleAssignmentList(Long contractId) throws Exception {
+		logger.info("OTRuleAssignmentServiceImpl -> getMPRuleAssignmentList");
+		return this.mpRuleAssignmentDao.getMPRuleAssignmentList(contractId);
+	}
+
+	@Override
+	public MPRuleAssignmentDto saveOrUpdateMPRuleAssignment(MPRuleAssignmentDto mpRuleAssignmentDto) throws Exception {
+		logger.info("MPRuleAssignmentServiceImpl -> saveOrUpdateMPRuleAssignment");
+		
+		Date effectiveDate = simpleDateFormat.parse("2008-01-01");
+		MPRuleAssignment mpRuleAssignment = new MPRuleAssignment();
+		BeanUtils.copyProperties(mpRuleAssignmentDto, mpRuleAssignment);
+		if(mpRuleAssignment.getMealPenaltyAssignmentId() == null || mpRuleAssignment.getMealPenaltyAssignmentId() < 1) {
+			mpRuleAssignment.setMealPenaltyAssignmentId(null);
+			mpRuleAssignment.setUpdateCount(0);
+		}else{
+			mpRuleAssignment.setUpdateCount(mpRuleAssignmentDto.getUpdateCount() + 1);
+		}
+		mpRuleAssignment.setUpdateDatetime(new Date());
+		mpRuleAssignment.setEffectiveDate(effectiveDate);
+		mpRuleAssignment = mpRuleAssignmentDao.saveOrUpdateMPRuleAssignment(mpRuleAssignment);
+		BeanUtils.copyProperties(mpRuleAssignment, mpRuleAssignmentDto);
+		return mpRuleAssignmentDto;
+	}
+
+}

@@ -34,45 +34,76 @@ Ext.define('CapsPay.view.adminview.rules.mpruleassignment.MPRuleAssignmentForm',
 				pack : 'start'
 			},
 			items : [ {
+				xtype : 'customtextfield',
+				fieldLabel : 'Meal Penalty AssignmentId',
+				hidden : true,
+				name : 'mealPenaltyAssignmentId'
+			}, {
+				xtype : 'customtextfield',
+				fieldLabel : 'UpdateCount',
+				hidden : true,
+				name : 'updateCount'
+			},{
 				xtype : 'combo',
 				selectOnFocus : true,
 				fieldLabel : 'Union Local',
-				width : '40%',
-				maxWidth : 300,
-//				bind : {
-//					store : '{unionLocalList}'
-//				},
-				name : 'unionId'
+				bind : {
+					store : '{contractUnionComboListByContractId}'
+				},
+				listConfig : {
+					minWidth : 300
+				},
+				maxWidth : 400,
+				allowBlank : false,
+				forceSelection : true,
+				valueField : 'contractUnionId',
+				displayField : 'unionId',
+				queryMode : 'local',
+				name : 'contractUnionId',
+				reference : 'contractUnoinLocalCmb',
+				listeners : {
+					change : 'onContractUnionLocalSelect'
+				}
 			}, {
 				xtype : 'combo',
 				selectOnFocus : true,
 				fieldLabel : 'Schedule',
-				width : '40%',
-				maxWidth : 300,
-//				bind : {
-//					store : '{scheduleList}'
-//				},
-				name : 'idschedule'
+				maxWidth : 400,
+				allowBlank : false,
+				bind : {
+					store : '{contractUnionScheduleComboListByUnionId}'
+				},
+				valueField : 'contractUnionScheduleId',
+				displayField : 'scheduleName',
+				queryMode : 'local',
+				forceSelection : true,
+				name : 'contractUnionScheduleId',
+				reference : 'contractUnoinScheduleCmb',
+				listeners : {
+					change : 'onContractUnionLocalScheduleSelect'
+				}
 			}, {
 				xtype : 'combo',
 				selectOnFocus : true,
 				fieldLabel : 'Occ Code',
-				anchor : '40%',
-				maxWidth : 300,
-//				bind : {
-//					store : '{occCodeList}'
-//				},
-				name : 'idscheduleoccupation'
+				maxWidth : 400,
+				bind : {
+					store : '{contractUnionScheduleOccupationComboListByScheduleId}'
+				},
+				valueField : 'contractUnionScheduleOccupationId',
+				displayField : 'occupationCode',
+				queryMode : 'local',
+				forceSelection : true,
+				name : 'contractUnionScheduleOccupationId'
 			}, {
 				xtype : 'combo',
 				selectOnFocus : true,
 				fieldLabel : 'Budget',
-				anchor : '40%',
-				maxWidth : 300,
 				valueField : 'value',
 				displayField : 'value',
 				queryMode : 'local',
 				forceSelection : true,
+				maxWidth : 300,
 				bind : {
 					store : '{budgetList}'
 				},
@@ -83,29 +114,29 @@ Ext.define('CapsPay.view.adminview.rules.mpruleassignment.MPRuleAssignmentForm',
 			}
 
 			]
-		}, {
+		}/*, {
 			columnWidth : .4,
 			padding : '0 0 0 10',
 			xtype : 'customtextarea',
 			height : 100,
 			name : 'description'
-		} ]
+		}*/ ]
 
 	}, {
 		xtype : 'combo',
 		selectOnFocus : true,
-		fieldLabel : 'Special Rule',
-		anchor : '40%',
-		maxWidth : 300,
-		valueField : 'value',
-		displayField : 'value',
 		queryMode : 'local',
+		displayField : 'value',
+		valueField : 'value',
+		fieldLabel : 'Special Rule',
+		anchor : '100%',
+		maxWidth : 300,
 		forceSelection : true,
 		listConfig : {
 			minWidth : 250
 		},
 		bind : {
-			store : '{specialRuleList}'
+			store : '{specialRuleComboList}'
 		},
 		name : 'projectSpecialRule'
 	}, {
@@ -129,28 +160,32 @@ Ext.define('CapsPay.view.adminview.rules.mpruleassignment.MPRuleAssignmentForm',
 		selectOnFocus : true,
 		fieldLabel : 'Project Category',
 		anchor : '30%',
-		maxWidth : 300,
 		valueField : 'value',
 		displayField : 'value',
 		queryMode : 'local',
 		forceSelection : true,
-//		listConfig : {
-//			minWidth : 250
-//		},
+		maxWidth : 300,
 		bind : {
-			store : '{projectCategoryList}'
+			store : '{projectCategoryComboList}'
 		},
 		name : 'projectCategory'
 	}, {
 		xtype : 'combo',
 		selectOnFocus : true,
 		fieldLabel : 'Work Zone',
-		anchor : '30%',
-		maxWidth : 300,
-//		bind : {
-//			store : '{workZoneList}'
-//		},
-		name : 'workZone'
+		maxWidth : 400,
+		bind : {
+			store : '{workZoneComboList}'
+		},
+		listConfig : {
+			minWidth : 300
+		},
+		valueField : 'workZone',
+		displayField : 'workZone',
+		queryMode : 'local',
+		forceSelection : true,
+		name : 'workZone',
+		reference : 'workZoneCmb'
 	}, {
 		xtype : 'combo',
 		selectOnFocus : true,
@@ -172,7 +207,7 @@ Ext.define('CapsPay.view.adminview.rules.mpruleassignment.MPRuleAssignmentForm',
 		selectOnFocus : true,
 		fieldLabel : 'MP Penalty Rule',
 		anchor : '40%',
-		valueField : 'id',
+		valueField : 'mpRuleId',
 		displayField : 'mpName',
 		queryMode : 'local',
 		forceSelection : true,
@@ -182,7 +217,7 @@ Ext.define('CapsPay.view.adminview.rules.mpruleassignment.MPRuleAssignmentForm',
 		listConfig : {
 			minWidth : 400
 		},
-		name : 'mpName'
+		name : 'mpRuleId'
 	},
 	{
 		xtype : 'container',

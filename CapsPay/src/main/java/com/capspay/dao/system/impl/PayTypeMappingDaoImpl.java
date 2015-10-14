@@ -25,7 +25,6 @@ public class PayTypeMappingDaoImpl implements PayTypeMappingDao {
 	private SqlSessionTemplate sessionTemplate;
 
 	@Override
-	@SuppressWarnings("unchecked")
 	public List<PayTypeMappingDto> getPayTypeMappingList() {
 		List<PayTypeMappingDto> payTypeMappingList = new ArrayList<PayTypeMappingDto>();
 		logger.info("PayTypeMappingDaoImpl -> getPayTypeMappingList");

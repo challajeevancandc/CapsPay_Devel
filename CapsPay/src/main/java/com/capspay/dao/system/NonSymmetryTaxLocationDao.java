@@ -2,6 +2,7 @@ package com.capspay.dao.system;
 
 import java.util.List;
 
+import com.capspay.dto.system.NonSymmetryTaxLocationDto;
 import com.capspay.model.system.NonSymmetryTaxLocation;
 
 /**
@@ -10,7 +11,7 @@ import com.capspay.model.system.NonSymmetryTaxLocation;
  */
 public interface NonSymmetryTaxLocationDao {
 	
-	List<Object[]> getNonSymmetryTaxLocationList();
+	List<NonSymmetryTaxLocationDto> getNonSymmetryTaxLocationList();
 	
 	NonSymmetryTaxLocation saveOrUpdateNonSymmetryTaxLocation(NonSymmetryTaxLocation nonSymmetryTaxLocation);
 

@@ -66,5 +66,15 @@
 			   AND pay_to_employee = 1		
 		ORDER BY workStatusDescription
     </select>
+    <select id="getWorkStatusComboListByStatus" parameterType="java.util.Map" resultType="com.capspay.dto.combo.WorkStatusComboDto">
+		SELECT DISTINCT
+			t1.work_status_desc AS workStatusDescription,
+			t1.work_status AS workStatus
+		FROM su_work_status t1
+		WHERE deleted = 0
+			AND work_status = #{workStatus}
+			AND (contract_type = #{contractType} OR #{contractType} = '')
+		ORDER BY t1.work_status_desc; 
+    </select>
 </mapper>
 

@@ -1,7 +1,9 @@
 package com.capspay.dao.system.impl;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 import javax.persistence.EntityManager;
 import javax.persistence.PersistenceContext;
@@ -129,6 +131,17 @@ public class WorkStatusDaoImpl implements WorkStatusDao {
 		}
 		return workStatusComboDtoList;
 	}
+	
+	@Override
+	public List<WorkStatusComboDto> getWorkStatusComboListByStatus(String contractType, String workStatus) {
+		logger.info("WorkStatusDaoImpl -> getWorkStatusComboListByStatus");
+		List<WorkStatusComboDto> workStatusComboDtoList = new ArrayList<WorkStatusComboDto>();
+		Map<String, Object> params = new HashMap<String, Object>();
+		params.put("contractType", contractType);
+		params.put("workStatus", workStatus);
+		workStatusComboDtoList = sessionTemplate.selectList("workStatusComboSqlMap.getWorkStatusComboListByStatus",params);
+		return workStatusComboDtoList;
+	}
 
 	public void setEntityManager(EntityManager entityManager) {
 		this.entityManager = entityManager;
@@ -137,5 +150,5 @@ public class WorkStatusDaoImpl implements WorkStatusDao {
 	public void setSessionTemplate(SqlSessionTemplate sessionTemplate) {
 		this.sessionTemplate = sessionTemplate;
 	}
-	
+
 }

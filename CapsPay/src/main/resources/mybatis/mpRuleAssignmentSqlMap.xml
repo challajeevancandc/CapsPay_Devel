@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+ 
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="mpRuleAssignmentSqlMap">
+    
+    <select id="getMpRuleAssignmentList" parameterType="java.lang.Long" resultType="com.capspay.dto.rules.MPRuleAssignmentDto">
+	SELECT
+			t1.idcontract AS contractId,
+			t1.work_zone AS workZone,
+			t1.work_state AS workState,
+			t1.prod AS prod,
+			t1.budget AS budget,
+			COALESCE(t1.project_category, '') AS projectCategory,
+			COALESCE(t1.idunioncontract, '') AS contractUnionId,
+			COALESCE(t5.union_id, '') AS unionId,
+			COALESCE(t1.idschedule, '') AS contractUnionScheduleId,
+			COALESCE(t6.schedule_name, '') AS scheduleName,
+			COALESCE(t1.idscheduleoccupation, '') AS contractUnionScheduleOccupationId,
+			COALESCE(t7.occ_code, '') AS occupationCode,
+			COALESCE(t1.project_special_rule, '') AS projectSpecialRule,
+			t1.deleted AS deleted,
+			t1.update_count AS updateCount,
+			t1.update_user AS updateUser,
+			t1.idmeal_penalty_assignment AS mealPenaltyAssignmentId,
+			t1.idmeal_penalty AS mpRuleId,
+			t3.mp_name AS mpName,
+			t1.effective_date AS effectiveDate
+	FROM hg_meal_penalty_assignment t1
+		INNER JOIN hg_meal_penalty t3 ON t1.idmeal_penalty = t3.idmeal_penalty
+		LEFT OUTER JOIN hg_union_contract t4 ON t4.idunioncontract = t1.idunioncontract
+		LEFT OUTER JOIN ax_union_local t5 ON t4.idunionlocal = t5.idunionlocal
+		LEFT OUTER JOIN hg_schedule t6 ON t6.idschedule = t1.idschedule
+		LEFT OUTER JOIN hg_schedule_occupation t7 ON t7.idscheduleoccupation = t1.idscheduleoccupation
+	WHERE t1.deleted = 0
+		AND t1.idcontract = #{contractId}
+	ORDER BY COALESCE(t5.union_id, ''),
+		COALESCE(t6.schedule_name, ''),
+		COALESCE(t7.occ_code, ''),
+		t1.budget,
+		COALESCE(t1.project_special_rule,''),
+		t1.work_state,
+		COALESCE(t1.project_category, ''),
+		t1.work_zone,
+		t1.prod,
+		t3.mp_name;
+
+</select>
+</mapper>
+

@@ -31,13 +31,14 @@ Ext.define('CapsPay.view.adminview.rules.mpruleassignment.MPRuleAssignment', {
 			selectOnFocus : true,
 			fieldLabel : 'Contract Name',
 			cls : 'tbLblCls',
-			valueField : 'id',
+			valueField : 'contractId',
 			displayField : 'contractName',
-			emptyText : 'Select Contract...',
-			reference : 'gridContractMPRuleAssignmentCmb',
-			labelSeparator : '',
 			queryMode : 'local',
+			emptyText : 'Select Contract...',
+			reference : 'contractComboForMPRuleAssignment',
+			labelSeparator : '',
 			width : '50%',
+			maxWidth:450,
 			listConfig : {
 				minWidth : 300
 			},
@@ -45,9 +46,8 @@ Ext.define('CapsPay.view.adminview.rules.mpruleassignment.MPRuleAssignment', {
 				store : '{contractList}'
 			},
 			listeners : {
-				select : 'onContractSelect'
+				select : 'onContractNameSelect'
 			}
-
 		} ],
 		columns : [ {
 			xtype : 'rownumberer',
@@ -56,33 +56,33 @@ Ext.define('CapsPay.view.adminview.rules.mpruleassignment.MPRuleAssignment', {
 			text : 'Idmeal Penalty Assignment',
 			width : 150,
 			hidden : true,
-			dataIndex : 'id'
+			dataIndex : 'mealPenaltyAssignmentId'
 		}, {
-			text : 'Idmeal Penalty',
+			text : 'Meal Penalty Id',
 			width : 100,
 			hidden : true,
-			dataIndex : 'idmealPenalty'
+			dataIndex : 'mpRuleId'
 		}, {
-			text : 'IdContract',
+			text : 'ContractId',
 			width : 100,
 			hidden : true,
-			dataIndex : 'idcontract'
+			dataIndex : 'contractId'
 		}, {
-			text : 'IdUnionContract',
+			text : 'Contract UnionId',
 			width : 100,
 			hidden : true,
-			dataIndex : 'idunioncontract'
+			dataIndex : 'contractUnionId'
 		}, {
-			text : 'Id Schedule',
+			text : 'Contract Union ScheduleId',
 			width : 100,
 			hidden : true,
 			align : 'center',
-			dataIndex : 'idschedule'
+			dataIndex : 'contractUnionScheduleId'
 		}, {
-			text : 'Id Schedule Occupation',
+			text : 'Schedule Occupation Id',
 			width : 100,
 			hidden : true,
-			dataIndex : 'idscheduleoccupation'
+			dataIndex : 'contractUnionScheduleOccupationId'
 		}, {
 			text : 'Update Count',
 			width : 100,
@@ -99,7 +99,7 @@ Ext.define('CapsPay.view.adminview.rules.mpruleassignment.MPRuleAssignment', {
 		}, {
 			text : 'Occ Code',
 			width : 100,
-			dataIndex : 'occCode'
+			dataIndex : 'occupationCode'
 		}, {
 			text : 'Budget',
 			width : 100,
@@ -124,7 +124,7 @@ Ext.define('CapsPay.view.adminview.rules.mpruleassignment.MPRuleAssignment', {
 		}, {
 			text : 'Prod',
 			width : 60,
-			dataIndex : 'Prod'
+			dataIndex : 'prod'
 		}, {
 			text : 'Mp Name',
 			width : 100,
@@ -132,13 +132,13 @@ Ext.define('CapsPay.view.adminview.rules.mpruleassignment.MPRuleAssignment', {
 			dataIndex : 'mpName'
 		} ],
 		bind : {
-			store : '{mpRuleAssignmentList}'
+			store : '{assignedMPRulesList}'
 		},
 		flex : 1
 	}, {
 		xtype : 'rules-mpruleassignmentform',
 		region : 'south',
-		url : 'mpRulesAssignmentController/saveOrUpdateMPRulesAssignment',
+		url : 'mpRulesAssignmentController/saveOrUpdateMPRuleAssignment',
 		flex : 2,
 		maxHeight : 390,
 		split : true,

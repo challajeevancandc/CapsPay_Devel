@@ -1,17 +1,22 @@
 package com.capspay.service.rules.impl;
 
+import java.text.SimpleDateFormat;
 import java.util.ArrayList;
+import java.util.Date;
 import java.util.List;
 
 import javax.transaction.Transactional;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import com.capspay.dao.rules.OTRuleAssignmentDao;
 import com.capspay.dto.rules.OTRuleAssignmentDto;
+import com.capspay.model.rules.OtRuleAssignment;
+import com.capspay.service.common.ConcurrencyControllServiceUtility;
 import com.capspay.service.rules.OTRuleAssignmentService;
 
 /**
@@ -20,18 +25,52 @@ import com.capspay.service.rules.OTRuleAssignmentService;
  */
 @Service(value = "otRuleAssignmentService")
 @Transactional
-public class OTRuleAssignmentServiceImpl implements OTRuleAssignmentService {
+public class OTRuleAssignmentServiceImpl extends ConcurrencyControllServiceUtility implements OTRuleAssignmentService {
 	
 	private static final Logger logger = LoggerFactory.getLogger(OTRuleAssignmentServiceImpl.class);
 	
 	@Autowired
 	OTRuleAssignmentDao otRuleAssignmentDao;
+	
+	SimpleDateFormat simpleDateFormat = new SimpleDateFormat("yyyy-M-dd");
 
 	@Override
 	public List<OTRuleAssignmentDto> getOTRuleAssignmentList(Long contractId) throws Exception {
 		logger.info("OTRuleAssignmentServiceImpl -> getOTRuleAssignmentList");
-		List<OTRuleAssignmentDto> otRuleAssignmentDtoList = new ArrayList<OTRuleAssignmentDto>(); 
-		otRuleAssignmentDtoList = this.otRuleAssignmentDao.getOTRuleAssignmentList(contractId);
-		return otRuleAssignmentDtoList;
+		try {
+			List<OTRuleAssignmentDto> otRuleAssignmentDtoList = new ArrayList<OTRuleAssignmentDto>(); 
+			otRuleAssignmentDtoList = this.otRuleAssignmentDao.getOTRuleAssignmentList(contractId);
+			return otRuleAssignmentDtoList;
+		} catch (Exception e) {
+			throw e;
+		}
+	}
+
+	@Override
+	public OTRuleAssignmentDto saveOrUpdateOTRuleAssignment(OTRuleAssignmentDto otRuleAssignmentDto) throws Exception {
+		logger.info("OTRuleAssignmentServiceImpl -> saveOrUpdateOTRuleAssignment");
+		Date effectiveDate = simpleDateFormat.parse("2008-01-01");
+		try {
+			OtRuleAssignment otRuleAssignment = new OtRuleAssignment();
+			if(otRuleAssignment.getOtRuleAssignmentId() != null && otRuleAssignment.getOtRuleAssignmentId() > 0){
+				otRuleAssignment = getEntityById(OtRuleAssignment.class, otRuleAssignmentDto.getOtRuleAssignmentId());
+				checkConcurrencyControl(otRuleAssignment.getUpdateCount(),otRuleAssignmentDto.getUpdateCount());
+			}
+			BeanUtils.copyProperties(otRuleAssignmentDto, otRuleAssignment);
+			
+			if(otRuleAssignment.getOtRuleAssignmentId() == null && otRuleAssignment.getOtRuleAssignmentId() <= 0){
+				otRuleAssignment.setOtRuleAssignmentId(null);
+				otRuleAssignment.setUpdateCount(0);
+			}else{
+				otRuleAssignment.setUpdateCount(otRuleAssignmentDto.getUpdateCount() + 1);
+			}
+			otRuleAssignment.setUpdateDatetime(new Date());
+			otRuleAssignment.setEffectiveDate(effectiveDate);
+			otRuleAssignment = this.otRuleAssignmentDao.saveOrUpdateOTRuleAssignment(otRuleAssignment);
+			BeanUtils.copyProperties(otRuleAssignment, otRuleAssignmentDto);
+			return otRuleAssignmentDto;
+		} catch (Exception e) {
+			throw e;
+		}
 	}
 }

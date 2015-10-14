@@ -1,9 +1,7 @@
 package com.capspay.model.system;
 
 import java.io.Serializable;
-import java.math.BigInteger;
 import java.util.Date;
-
 import javax.persistence.Column;
 import javax.persistence.Entity;
 import javax.persistence.FetchType;
@@ -26,10 +24,10 @@ public class NonSymmetryTaxLocation implements Serializable {
 	private Long nonSymmetryTaxLocationId;
 	
 	@Column(name = "idtax_non_symmetry")
-	private BigInteger nonSymmetryTaxId;
+	private Long nonSymmetryTaxId;
 	
 	@Column(name = "idLocation")
-	private BigInteger locationId;
+	private Long locationId;
 	
 	@Column(name = "location_level")
 	private int locationLevel;
@@ -58,19 +56,19 @@ public class NonSymmetryTaxLocation implements Serializable {
 		this.nonSymmetryTaxLocationId = nonSymmetryTaxLocationId;
 	}
 
-	public BigInteger getNonSymmetryTaxId() {
+	public Long getNonSymmetryTaxId() {
 		return nonSymmetryTaxId;
 	}
 
-	public void setNonSymmetryTaxId(BigInteger nonSymmetryTaxId) {
+	public void setNonSymmetryTaxId(Long nonSymmetryTaxId) {
 		this.nonSymmetryTaxId = nonSymmetryTaxId;
 	}
 
-	public BigInteger getLocationId() {
+	public Long getLocationId() {
 		return locationId;
 	}
 
-	public void setLocationId(BigInteger locationId) {
+	public void setLocationId(Long locationId) {
 		this.locationId = locationId;
 	}
 
