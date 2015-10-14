@@ -9,10 +9,12 @@ Ext.define('CapsPay.view.adminview.rules.otrules.OtRuleController', {
 	requires : ['CapsPay.model.rules.OtRuleDetail'],
 	formFieldValues : '',
 	otRuleId : null,
+	currentEffectiveDate : null,
 	
 	onEffectiveDateSelect : function(combo, record, eOpts){
 		this.lookupReference('effectiveDate').setValue(new Date(record.get('effectiveDate')));
-		this.fetchOtRuleHeaderDetail(this.otRuleId, record.get('effectiveDate'));
+		this.fetchOtRuleHeaderDetail(this.otRuleId, record.get('effectiveDate').toString());
+		this.currentEffectiveDate = Ext.util.Format.date(new Date(record.get('effectiveDate')), Helper.getDefaultDateFormat());
 	},
 	
 	// On Grid Data selection populate detail form
@@ -70,7 +72,8 @@ Ext.define('CapsPay.view.adminview.rules.otrules.OtRuleController', {
 					var otRuleHeaderData = records[0];
 					var effectiveDate = new Date();
 					if(otRuleHeaderData.get('effectiveDate')){
-						effectiveDate = Ext.util.Format.date(new Date(otRuleHeaderData.get('effectiveDate')), Helper.getDefaultDateTimeFormat());
+						effectiveDate = Ext.util.Format.date(new Date(otRuleHeaderData.get('effectiveDate')), Helper.getDefaultDateFormat());
+						me.currentEffectiveDate = effectiveDate;
 					}
 					me.lookupReference('otRuleHeaderForm').loadRecord(otRuleHeaderData);
 					me.lookupReference('effectiveDate').setValue(new Date(effectiveDate));
@@ -104,21 +107,25 @@ Ext.define('CapsPay.view.adminview.rules.otrules.OtRuleController', {
 	onSaveBtnClick : function(btn) {
 		var me = this;
 		this.formFieldValues = this.prepareRequestObject();
-		/*// checking effective date exists or not
+		// checking effective date exists or not
 		var effeticeDateListStore = this.lookupReference('effectiveDateList').getStore();
-		if(this.formFieldValues.otRuleId == '' && this.lookupReference('effectiveDate').getValue() != undefined && effeticeDateListStore.getCount() > 0){
-			var recordIndex = effeticeDateListStore.findExact('effectiveDate', this.lookupReference('effectiveDate').getRawValue());
-			if(recordIndex > -1){
-				Helper.showMessage('Information','That effective date already exist - select it from the drop-down before making changes',null,Ext.MessageBox.INFO)
-			} else {
-				Helper.showConfirmation('Do you want to create a new effective-dated row?','Confirm',me.save);
+		if(this.formFieldValues.otRuleId != '' && this.lookupReference('effectiveDate').getValue() != undefined && effeticeDateListStore.getCount() > 0){
+			if(this.currentEffectiveDate != this.lookupReference('effectiveDate').getRawValue()){
+				var recordIndex = effeticeDateListStore.findExact('effectiveDate', this.lookupReference('effectiveDate').getRawValue());
+				if(recordIndex > -1){
+					Helper.showMessage('Information','That effective date already exist - select it from the drop-down before making changes',null,Ext.MessageBox.INFO)
+				} else { // create new effective date
+					Helper.showConfirmation('Do you want to create a new effective-dated row?','Confirm',me.save(me));
+				}
+			} else { // update record
+				me.save(me);
 			}
 		}
-		else{
-			me.save();
-		}*/
+		else{ //new record 
+			me.save(me);
+		}
 		
-		me.save();
+		//me.save();
 			
 	},
 	
@@ -186,7 +193,7 @@ Ext.define('CapsPay.view.adminview.rules.otrules.OtRuleController', {
 				this.lookupReference('otRulesGrid'),this.lookupReference('otRulesForm').getForm(), me.formFieldValues);
 	},
 	
-	save : function(){
+	save : function(me){
 		var me = this;
 		if(me.currentForm.isValid() && me.isValidContent()){
 			// update the record
@@ -201,6 +208,7 @@ Ext.define('CapsPay.view.adminview.rules.otrules.OtRuleController', {
 	onClearBtnClick : function(){
 		this.formFieldValues = '';
 		this.otRuleId = null;
+		this.currentEffectiveDate = null;
 		//Searching the delete button
 		var deleteBtn = Ext.ComponentQuery.query('button[text="Delete"]', this.lookupReference('otRulesForm'))[0];
 		//Searching the duplicate button
