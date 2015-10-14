@@ -14,7 +14,6 @@ public class EorDto implements Serializable {
 	private String mastertaxCode;
 	private String dbaName;
 	private String fedId;
-	private String suiId;
 	private String accountmateDb;
 	private String address1;
 	private String address2;
@@ -29,6 +28,7 @@ public class EorDto implements Serializable {
 	private String employerNumber;
 	private Integer isForceSuiOnRes;
 	private Integer isActive;
+	private String systemMessage;
 	private Integer deleted;
 	private Integer updateCount;
 	private Date updateDatetime = new Date();
@@ -88,14 +88,6 @@ public class EorDto implements Serializable {
 
 	public void setFedId(String fedId) {
 		this.fedId = fedId;
-	}
-
-	public String getSuiId() {
-		return suiId;
-	}
-
-	public void setSuiId(String suiId) {
-		this.suiId = suiId;
 	}
 
 	public String getAddress1() {
@@ -232,6 +224,14 @@ public class EorDto implements Serializable {
 
 	public void setUpdateUser(Long updateUser) {
 		this.updateUser = updateUser;
+	}
+
+	public String getSystemMessage() {
+		return systemMessage;
+	}
+
+	public void setSystemMessage(String systemMessage) {
+		this.systemMessage = systemMessage;
 	}
 
 }

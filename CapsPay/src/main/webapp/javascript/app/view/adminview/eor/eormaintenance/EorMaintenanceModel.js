@@ -7,7 +7,7 @@
 Ext.define('CapsPay.view.adminview.eor.eormaintenance.EorMaintenanceModel', {
 	extend : 'Ext.app.ViewModel',
 	alias : 'viewmodel.eor-maintenance-viewmodel',
-	requires : [ 'CapsPay.model.eor.Eor' ],
+	requires : [ 'CapsPay.model.eor.Eor', 'CapsPay.model.eor.EorStatus' ],
 	stores : {
 		eorMaintenanceList : {
 			model : 'CapsPay.model.eor.Eor',
@@ -17,23 +17,20 @@ Ext.define('CapsPay.view.adminview.eor.eormaintenance.EorMaintenanceModel', {
 				url :'eorController/getEorList',
 				reader : {
 					type : 'json',
-					rootProperty : 'employees'
+					rootProperty : ''
 				}
 			}
 		},
-		w2PeriodInformationList : {
-			fields : [ {
-				name : 'year'
-			}, {
-				name : 'status'
-			} ],
+		
+		eorStatusList : {
+			model : 'CapsPay.model.eor.EorStatus',
 			autoLoad : false,
 			proxy : {
 				type : 'ajax',
-				url : CapsPay.util.Helper.getServicePath() + '',
+				url :'eorController/getEorStatusList',
 				reader : {
 					type : 'json',
-					rootProperty : 'employees'
+					rootProperty : ''
 				}
 			}
 		}

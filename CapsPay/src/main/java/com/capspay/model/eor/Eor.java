@@ -47,9 +47,6 @@ public class Eor implements Serializable {
 	@Column(name = "fed_id")
 	private String fedId;
 	
-	@Column(name = "sui_id")
-	private String suiId;
-	
 	@Column(name = "accountmate_db")
 	private String accountmateDb;
 
@@ -93,10 +90,10 @@ public class Eor implements Serializable {
 	private Integer isActive;
 	
 	@Column(name = "deleted")
-	private Integer deleted;
+	private Integer deleted = 0;
 
 	@Column(name = "update_count")
-	private Integer updateCount;
+	private Integer updateCount = 0;
 	
 	@Column(name = "update_datetime")
 	private Date updateDatetime = new Date();
@@ -158,14 +155,6 @@ public class Eor implements Serializable {
 
 	public void setFedId(String fedId) {
 		this.fedId = fedId;
-	}
-
-	public String getSuiId() {
-		return suiId;
-	}
-
-	public void setSuiId(String suiId) {
-		this.suiId = suiId;
 	}
 
 	public String getAddress1() {

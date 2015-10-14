@@ -34,10 +34,6 @@ Ext.define('CapsPay.model.eor.Eor', {
 				type : 'string'
 			},
 			{
-				name : 'suiId',
-				type : 'string'
-			},
-			{
 				name : 'accountmateDb',
 				type : 'string'
 			},
@@ -94,6 +90,10 @@ Ext.define('CapsPay.model.eor.Eor', {
 				type : 'int'
 			},
 			{
+				name : 'systemMessage',
+				type : 'string'
+			},
+			{
 				name : 'deleted',
 				type : 'int'
 			},
@@ -105,9 +105,7 @@ Ext.define('CapsPay.model.eor.Eor', {
 				name : 'updateDatetime',
 				type : 'date',
 				convert : function(v, record) {
-					return Ext.util.Format.date(new Date(
-							record.data.updateDatetime), Helper
-							.getDefaultDateTimeFormat());
+					return Ext.util.Format.date(new Date(record.data.updateDatetime), Helper.getDefaultDateTimeFormat());
 				}
 			}, {
 				name : 'updateUser',

@@ -13,6 +13,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.capspay.controller.ErrorHandlingController;
 import com.capspay.dto.eor.EorDto;
+import com.capspay.dto.eor.EorStatusDto;
 import com.capspay.model.eor.Eor;
 import com.capspay.service.eor.EorService;
 
@@ -60,8 +61,6 @@ public class EorController extends ErrorHandlingController {
 			throw e;
 		}
 	}
-
-
 	
 	/**
 	 * this return all Eor list
@@ -82,4 +81,22 @@ public class EorController extends ErrorHandlingController {
 
 		return eorList;
 	}
+	
+	@RequestMapping(value = "/eorController/getEorStatusList", method = RequestMethod.GET)
+	public @ResponseBody List<EorStatusDto> getEorStatusList(Long eorId) throws Exception {
+		List<EorStatusDto> eorStatusList = null;
+		logger.info("EorController -> getEorStatusList");
+		try {
+			eorStatusList = this.eorService.getEorStatusList(eorId);
+		} catch (Exception e) {
+			throw e;
+		}
+
+		return eorStatusList;
+	}
+
+	public void setEorService(EorService eorService) {
+		this.eorService = eorService;
+	}
+	
 }
