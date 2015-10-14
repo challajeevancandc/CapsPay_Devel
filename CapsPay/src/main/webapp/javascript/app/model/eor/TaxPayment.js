@@ -72,27 +72,22 @@ Ext.define('CapsPay.model.eor.TaxPayment', {
 			{
 				name : 'sendToGl',
 				type : 'int'
-
 			},
 			{
 				name : 'sentToGl',
 				type : 'int'
-
 			},
 			{
 				name : 'taxYearMonth',
 				type : 'int'
-
 			},
 			{
 				name : 'paymentYearMonth',
 				type : 'int'
-
 			},
 			{
 				name : 'checkType',
 				type : 'string'
-
 			},
 			{
 				name : 'checkNumber',
@@ -103,9 +98,7 @@ Ext.define('CapsPay.model.eor.TaxPayment', {
 				name : 'settlementDate',
 				type : 'date',
 				convert : function(v, record) {
-					return Ext.util.Format.date(new Date(
-							record.data.updateDatetime), Helper
-							.getDefaultDateTimeFormat());
+					return Ext.util.Format.date(new Date(record.data.updateDatetime), Helper.getDefaultDateFormat());
 				}
 
 			},
@@ -113,10 +106,30 @@ Ext.define('CapsPay.model.eor.TaxPayment', {
 				name : 'liabilityDate',
 				type : 'date',
 				convert : function(v, record) {
-					return Ext.util.Format.date(new Date(
-							record.data.updateDatetime), Helper
-							.getDefaultDateTimeFormat());
+					return Ext.util.Format.date(new Date(record.data.updateDatetime), Helper.getDefaultDateFormat());
 				}
 
+			},
+			{
+				name : 'deleted',
+				type : 'int'
+			},
+			{
+				name : 'updateCount',
+				type : 'int'
+			},
+			{
+				name : 'createDatetime',
+				type : 'date'
+			},
+			{
+				name : 'updateDatetime',
+				type : 'date',
+				convert : function(v, record) {
+					return Ext.util.Format.date(new Date(record.data.updateDatetime), Helper.getDefaultDateTimeFormat());
+				}
+			}, {
+				name : 'updateUser',
+				type : 'int'
 			} ]
 });
