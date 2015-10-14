@@ -8,7 +8,7 @@ Ext.define('CapsPay.model.rules.OtRuleDetail', {
 			name : 'otRuleHeaderId',
 			type : 'int'
 		}, {
-			name : 'daycode',
+			name : 'dayCode',
 			type : 'string'
 		}, {
 			name : 'r1100x',
