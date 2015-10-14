@@ -11,8 +11,10 @@ Ext.define('CapsPay.view.adminview.eor.taxpayments.TaxPaymentController', {
 	
 	populateTaxPayment : function(cmb, rec, eOpts) {
 		debugger;
+		
 		// load ot premium multipliers  list based upon ot based on (hours)
 		var store = this.getStore('taxPaymentList');
+		var bankAccountStore = this.getStore('bankAccountComboList');
 		var taxQuarter = null;
 		var cmbUSState = this.lookupReference('cmbUSState').getValue();
 		var taxYearCmb = this.lookupReference('taxYearCmb');
@@ -21,21 +23,38 @@ Ext.define('CapsPay.view.adminview.eor.taxpayments.TaxPaymentController', {
 		var firstQtr = this.lookupReference('firstQtr');
 		var secondQtr = this.lookupReference('secondQtr');
 		var thirdQtr = this.lookupReference('thirdQtr');
+		var fourthQtr = this.lookupReference('fourthQtr');
 		
-		if (ytdCalculation.getValue() != false) {
+		if (ytdCalculation.getValue() == true) {
 			taxQuarter = 1;
+			this.lookupReference('dspPaymentYearMonth').setValue(taxYearCmb.getValue()+'12');
 		} 
 		else if (firstQtr.getValue() != false) {
 			taxQuarter = 2;
+			this.lookupReference('dspPaymentYearMonth').setValue(taxYearCmb.getValue()+'03');
 		}
 		else if (secondQtr.getValue() != false) {
 			taxQuarter = 3;
+			this.lookupReference('dspPaymentYearMonth').setValue(taxYearCmb.getValue()+'06');
 		}
 		else if (thirdQtr.getValue() != false) {
 			taxQuarter = 4;
+			this.lookupReference('dspPaymentYearMonth').setValue(taxYearCmb.getValue()+'09');
+		}
+		else if (fourthQtr.getValue() != false) {
+			taxQuarter = 5;
+			this.lookupReference('dspPaymentYearMonth').setValue(taxYearCmb.getValue()+'12');
 		}
 		
 		var eorCmb = Ext.ComponentQuery.query('#headerEorComboItemId')[0];
+		
+		if (eorCmb.getValue()) {
+			bankAccountStore.getProxy().setExtraParams({
+				'eorId' : eorCmb.getValue()
+			});
+			bankAccountStore.load();
+		}
+		
 		if (cmbUSState) {
 			store.getProxy().setExtraParams({
 				'eorId' : eorCmb.getValue(),
@@ -70,17 +89,16 @@ Ext.define('CapsPay.view.adminview.eor.taxpayments.TaxPaymentController', {
 	},
 	// Saving/Updating the form
 	onSaveBtnClick : function(btn) {
+		var eorCmb = Ext.ComponentQuery.query('#headerEorComboItemId')[0];
 		this.currentForm = this.lookupReference('taxPaymentForm');
+		this.currentGrid = this.lookupReference('taxPaymentGrid');
 		var formFieldValues = this.currentForm.getValues();
+		formFieldValues.eorId = eorCmb.getValue();
 		if(this.currentForm.isValid() && this.isTaxPaymentValid(this.lookupReference('cmbCheckType'),this.lookupReference('txtCheckNumber'))){
 			if (formFieldValues.taxPaymentId != null && formFieldValues.taxPaymentId != '') { // update the record
-				this.saveFormDetails(this
-						.lookupReference('taxPaymentGrid'),
-						this.currentForm, formFieldValues, true);
+				this.saveFormDetails(this.currentGrid, this.currentForm, formFieldValues, true);
 			} else { // new record saving
-				this.saveFormDetails(this
-						.lookupReference('taxPaymentGrid'),
-						this.currentForm, formFieldValues, false);
+				this.saveFormDetails(this.currentGrid, this.currentForm, formFieldValues, false);
 			}
 		}
 	},
@@ -124,10 +142,14 @@ Ext.define('CapsPay.view.adminview.eor.taxpayments.TaxPaymentController', {
 		
 		if (cmbCheckType == 'EFT') {
 			this.lookupReference('cbIsSentToGl').setValue(true);
-		}
-		else {
+			this.lookupReference('txtCheckNumber').disable();
+			this.lookupReference('txtCheckNumber').setValue('AUTO');
+		} else {
 			this.lookupReference('cbIsSentToGl').setValue(false);
+			this.lookupReference('txtCheckNumber').enable();
+			this.lookupReference('txtCheckNumber').setValue('');
 		}
 		
 	}
+	
 });

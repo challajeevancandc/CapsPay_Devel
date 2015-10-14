@@ -90,8 +90,6 @@ Ext.define('CapsPay.view.adminview.eor.taxpayments.TaxPayment', {
 				name : 'taxCalPeriod',
 				checked : true,
 				inputValue : 1,
-//				uncheckedValue : 0,
-				maxWidth:50,
 				id : 'ytdCalculation',
 				reference : 'ytdCalculation',
 				listeners : {
@@ -135,7 +133,11 @@ Ext.define('CapsPay.view.adminview.eor.taxpayments.TaxPayment', {
 				boxLabel : '4th',
 				name : 'taxCalPeriod',
 				inputValue : 5,
-				id : 'fourthQtr'
+				reference : 'fourthQtr',
+				id : 'fourthQtr',
+				listeners : {
+					change : 'populateTaxPayment'
+				}
 			} ]
 		} ]
 	}, {
@@ -152,11 +154,24 @@ Ext.define('CapsPay.view.adminview.eor.taxpayments.TaxPayment', {
 			modelName : 'CapsPay.model.eor.TaxPayment',
 			selType : 'checkboxmodel',
 			reference : 'taxPaymentGrid',
+			selModel: {
+	            selType: 'cellmodel'
+	        },
+		    plugins: [
+		        Ext.create('Ext.grid.plugin.CellEditing', {
+		            clicksToEdit: 1
+		        })
+		    ],
 			columns : [ {
-				text : 'IdTax Type',
+				text : 'IdTax Payment',
 				minWidth : 100,
 				hidden : true,
 				dataIndex : 'taxPaymentId'
+			}, {
+				text : 'IdTax Type',
+				minWidth : 100,
+				hidden : true,
+				dataIndex : 'taxTypeId'
 			}, {
 				text : 'State',
 				minWidth : 100,
@@ -200,7 +215,11 @@ Ext.define('CapsPay.view.adminview.eor.taxpayments.TaxPayment', {
 			}, {
 				text : 'Tax To Pay',
 				minWidth : 200,
-				dataIndex : 'taxToPay'
+				dataIndex : 'taxDue',
+				field: {
+	                xtype: 'numberfield',
+	                allowBlank: false
+	            }
 			} ],
 			region : 'center',
 			bind : {

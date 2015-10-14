@@ -21,6 +21,19 @@ Ext.define('CapsPay.view.adminview.eor.taxpayments.TaxPaymentModel', {
 				}
 			}
 		},
+		
+		bankAccountComboList : {
+			model : 'CapsPay.model.eor.BankAccount',
+			autoLoad : false,
+			proxy : {
+				type : 'ajax',
+				url : 'bankAccountController/getBankAccountComboListAP',
+				reader : {
+					type : 'json',
+					rootProperty : ''
+				}
+			}
+		},
 		// for Prod List
 		taxUSStateComboList : {
 			fields : [ 'usState', 'description' ],
@@ -91,20 +104,6 @@ Ext.define('CapsPay.view.adminview.eor.taxpayments.TaxPaymentModel', {
 					{"taxYear": "2023", "year" : "" }
 			// ...
 			]
-		},
-		taxYearList : {
-			fields : [ {
-				name : 'value'
-			}, {
-				name : 'name'
-			} ],
-			data : [ {
-				value : '2013',
-				name : '2013'
-			}, {
-				value : '2014',
-				name : '2014'
-			} ]
 		}
 	}
 

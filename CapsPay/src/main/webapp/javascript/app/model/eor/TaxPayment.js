@@ -65,6 +65,8 @@ Ext.define('CapsPay.model.eor.TaxPayment', {
 				name : 'taxDue',
 				type : 'float'
 			},
+			
+			
 			{
 				name : 'paymentComment',
 				type : 'string'

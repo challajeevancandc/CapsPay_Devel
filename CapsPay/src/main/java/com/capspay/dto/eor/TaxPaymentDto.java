@@ -32,6 +32,11 @@ public class TaxPaymentDto implements Serializable {
 	private String checkNumber;
 	private Date settlementDate;
 	private Date liabilityDate;
+	private Integer deleted = 0;
+	private Integer updateCount = 0;
+	private Date createDatetime;
+	private Date updateDatetime = new Date();
+	private Long updateUser;
 
 	public Long getTaxPaymentId() {
 		return taxPaymentId;
@@ -217,4 +222,44 @@ public class TaxPaymentDto implements Serializable {
 		this.liabilityDate = liabilityDate;
 	}
 
+	public Integer getDeleted() {
+		return deleted;
+	}
+
+	public void setDeleted(Integer deleted) {
+		this.deleted = deleted;
+	}
+
+	public Integer getUpdateCount() {
+		return updateCount;
+	}
+
+	public void setUpdateCount(Integer updateCount) {
+		this.updateCount = updateCount;
+	}
+
+	public Date getCreateDatetime() {
+		return createDatetime;
+	}
+
+	public void setCreateDatetime(Date createDatetime) {
+		this.createDatetime = createDatetime;
+	}
+
+	public Date getUpdateDatetime() {
+		return updateDatetime;
+	}
+
+	public void setUpdateDatetime(Date updateDatetime) {
+		this.updateDatetime = updateDatetime;
+	}
+
+	public Long getUpdateUser() {
+		return updateUser;
+	}
+
+	public void setUpdateUser(Long updateUser) {
+		this.updateUser = updateUser;
+	}
+	
 }
