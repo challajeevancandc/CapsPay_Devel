@@ -15,4 +15,11 @@ public class ApplicationConstants {
 	public static final String DELETE_MSG = "Deleted successfully.";
 	public static final String UPDATE_MSG = "Updated successfully.";
 	public static final String STATUS_CODE = "Ok";
+	
+	public static final String STR_CAMMA = ",";
+	public static final String STR_PERIOD = ".";
+	public static final String STR_COMMA_SPACE = ", ";
+	public static final String EMPTY_STRING = "";
+	public static final String EMPTY_SPACE = " ";
+	
 }
