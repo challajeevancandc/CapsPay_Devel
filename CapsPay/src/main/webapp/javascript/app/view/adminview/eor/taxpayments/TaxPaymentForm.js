@@ -75,7 +75,8 @@ Ext.define('CapsPay.view.adminview.eor.taxpayments.TaxPaymentForm', {
 		}, {
 			xtype : 'displayfield',
 			fieldLabel : 'Pmt Year/Month',
-			name : 'pmtYearMonth',
+			name : 'paymentYearMonth',
+			reference : 'dspPaymentYearMonth',
 			margin : '0 0 0 20',
 			maxWidth : 300,
 			width : '30%',
@@ -84,6 +85,7 @@ Ext.define('CapsPay.view.adminview.eor.taxpayments.TaxPaymentForm', {
 			xtype : 'displayfield',
 			fieldLabel : 'Tax Year/Month',
 			name : 'taxYearMonth',
+			reference : 'dspTaxYearMonth',
 			margin : '0 0 0 10',
 			maxWidth : 300,
 			width : '30%',
@@ -125,7 +127,6 @@ Ext.define('CapsPay.view.adminview.eor.taxpayments.TaxPaymentForm', {
 			fieldLabel : 'Check Type',
 			name : 'checkType',
 			allowBlank : false,
-			disabled : true,
 			reference : 'cmbCheckType',
 			forceSelection : true,
 			listeners : {
@@ -155,19 +156,19 @@ Ext.define('CapsPay.view.adminview.eor.taxpayments.TaxPaymentForm', {
 	}, {
 		xtype : 'combo',
 		selectOnFocus : true,
-		valueField : 'id',
-		displayField : 'value',
+		valueField : 'bankAccountId',
+		displayField : 'bankName',
 		queryMode : 'local',
-		/*
-		 * bind : { store : '{checkTypeList}' },
-		 */
+		bind : {
+			store : '{bankAccountComboList}' 
+		},
 		listConfig : {
 			minWidth : 300
 		},
 		maxWidth : 600,
 		width : '100%',
 		fieldLabel : 'Bank',
-		name : 'bank',
+		name : 'bankId',
 //		allowBlank : false,
 		disabled : true,
 		reference : 'cmbBank',
