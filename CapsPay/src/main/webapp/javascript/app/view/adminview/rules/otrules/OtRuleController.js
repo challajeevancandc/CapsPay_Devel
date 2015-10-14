@@ -6,6 +6,7 @@ Ext.define('CapsPay.view.adminview.rules.otrules.OtRuleController', {
 	 * respective button click
 	 */
 	mixins : [ 'CapsPay.util.CommonToolbarFunction' ],
+	requires : ['CapsPay.model.rules.OtRuleDetail'],
 	formFieldValues : '',
 	otRuleId : null,
 	
@@ -17,7 +18,6 @@ Ext.define('CapsPay.view.adminview.rules.otrules.OtRuleController', {
 	// On Grid Data selection populate detail form
 	onGridRecordSelect : function(view, selectedRecord, item, index, event) {
 		if (selectedRecord != undefined) {
-			
 			var me =  this;
 			// store otRuleId
 			this.otRuleId = selectedRecord.get('otRuleId');
@@ -65,28 +65,35 @@ Ext.define('CapsPay.view.adminview.rules.otrules.OtRuleController', {
 		var otRuleHeaderDetailStore = Helper.getStoreObject('otRulesController/getOtRuleHeaderDetails','CapsPay.model.rules.OtRule',paramsObject,false);
 		otRuleHeaderDetailStore.load(function(records, operation,success) {
 			if (success) {
-				//populate the header detail 
-				for(var i = 0; i < records.length; i++){
+				if(records.length > 0){
+					//ot rule header data
+					var otRuleHeaderData = records[0];
 					var effectiveDate = new Date();
-					if(records[i].get('effectiveDate')){
-						effectiveDate = Ext.util.Format.date(new Date(records[i].get('effectiveDate')), Helper.getDefaultDateTimeFormat());
-						
+					if(otRuleHeaderData.get('effectiveDate')){
+						effectiveDate = Ext.util.Format.date(new Date(otRuleHeaderData.get('effectiveDate')), Helper.getDefaultDateTimeFormat());
 					}
-					me.lookupReference('otRuleHeaderForm').loadRecord(records[i]);
-					me.lookupReference('otMultiplierForm').loadRecord(records[i]);
-					
+					me.lookupReference('otRuleHeaderForm').loadRecord(otRuleHeaderData);
 					me.lookupReference('effectiveDate').setValue(new Date(effectiveDate));
-					if(records[i].get('daycode') == '5' ){
-						me.lookupReference('dayCode5Form').loadRecord(records[i]);
-					}
-					else if(records[i].get('daycode') == '6' ){
-						me.lookupReference('dayCode6Form').loadRecord(records[i]);
-					}
-					else if(records[i].get('daycode') == '7' ){
-						me.lookupReference('dayCode7Form').loadRecord(records[i]);
-					}
-					else if(records[i].get('daycode') == 'H' ){
-						me.lookupReference('dayCodeHForm').loadRecord(records[i]);
+					
+					//ot rule header detail data
+					var otRuleHeaderDetailData = records[0].get('otRuleHeaderDetailDtoList');
+					//populate the header detail 
+					for(var i = 0; i < otRuleHeaderDetailData.length; i++){
+						var otRuleDetailModel = Ext.create('CapsPay.model.rules.OtRuleDetail');
+						Ext.apply(otRuleDetailModel.data,otRuleHeaderDetailData[i]);
+						me.lookupReference('otMultiplierForm').loadRecord(otRuleDetailModel);
+						if(otRuleHeaderDetailData[i].dayCode == '5' ){
+							me.lookupReference('dayCode5Form').loadRecord(otRuleDetailModel);
+						}
+						else if(otRuleHeaderDetailData[i].dayCode == '6' ){
+							me.lookupReference('dayCode6Form').loadRecord(otRuleDetailModel);
+						}
+						else if(otRuleHeaderDetailData[i].dayCode == '7' ){
+							me.lookupReference('dayCode7Form').loadRecord(otRuleDetailModel);
+						}
+						else if(otRuleHeaderDetailData[i].dayCode == 'H' ){
+							me.lookupReference('dayCodeHForm').loadRecord(otRuleDetailModel);
+						}
 					}
 				}
 			}
@@ -135,60 +142,43 @@ Ext.define('CapsPay.view.adminview.rules.otrules.OtRuleController', {
 		//get Day1-5 ot rule header detail
 		var day1to5_OtHeaderDetail = this.lookupReference('dayCode5Form').getValues();
 		Ext.apply(day1to5_OtHeaderDetail,otMultiplierDetail);
-		Ext.apply(day1to5_OtHeaderDetail,otRuleHeader);
 		//get Day6 ot rule header detail
 		var day6_OtHeaderDetail = this.lookupReference('dayCode6Form').getValues();
 		Ext.apply(day6_OtHeaderDetail,otMultiplierDetail);
-		Ext.apply(day6_OtHeaderDetail,otRuleHeader);
 		//get Day7 ot rule header detail
 		var day7_OtHeaderDetail = this.lookupReference('dayCode7Form').getValues();
 		Ext.apply(day7_OtHeaderDetail,otMultiplierDetail);
-		Ext.apply(day7_OtHeaderDetail,otRuleHeader);
 		//get Holiday ot rule header detail
 		var dayHoliday_OtHeaderDetail = this.lookupReference('dayCodeHForm').getValues();
 		Ext.apply(dayHoliday_OtHeaderDetail,otMultiplierDetail);
-		Ext.apply(dayHoliday_OtHeaderDetail,otRuleHeader);
 		// creating otRuledetail list
-		var otRuleDetailDtoList = [];
-		otRuleDetailDtoList.push(day1to5_OtHeaderDetail);
-		otRuleDetailDtoList.push(day6_OtHeaderDetail);
-		otRuleDetailDtoList.push(day7_OtHeaderDetail);
-		otRuleDetailDtoList.push(dayHoliday_OtHeaderDetail);
-		
-		/*//updating otRuleId and otruleheaderid in case of update
-		if(me.otRuleHeaderId != null){
-			otRuleHeader.otRuleHeaderId = me.otRuleHeaderId;
-			otRuleHeader.otRuleId = otRuleDetail.otRuleId;
-		}*/
-		/*//updating otruledetailid and otruleheaderid in case of update
-		if(me.otRuleDetailId != null){
-			for(var i = 0 ; i < otRuleDetailDtoList.length ; i++){
-				otRuleDetailDtoList[0].otRuleDetailId = me.otRuleDetailId;
-				otRuleDetailDtoList[0].otRuleHeaderId = me.otRuleHeaderId;
-			} 
-		}*/
-		
-		//otRuleHeader.otRuleDetailDtoList = otRuleDetailDtoList;
-		otRuleDetail.otRuleHeaderDtoList = otRuleDetailDtoList;
+		var otRuleHeaderDetailDtoList = [];
+		otRuleHeaderDetailDtoList.push(day1to5_OtHeaderDetail);
+		otRuleHeaderDetailDtoList.push(day6_OtHeaderDetail);
+		otRuleHeaderDetailDtoList.push(day7_OtHeaderDetail);
+		otRuleHeaderDetailDtoList.push(dayHoliday_OtHeaderDetail);
+		otRuleHeader.otRuleHeaderDetailDtoList = otRuleHeaderDetailDtoList;
+		otRuleDetail.otRuleHeaderDto = otRuleHeader;
 		this.formFieldValues = otRuleDetail;
-		
 		return this.formFieldValues;
 	},
 	
 	/* function to provide the duplicate functionality */
 	onDuplicateBtnClick : function(btn) {
 		var me = this;
+		// prepare request object
+		this.formFieldValues = this.prepareRequestObject();
 		//get the form values
 		var copyRuleName = this.lookupReference('ruleNameField').getValue()+ " - Copy";
 		this.formFieldValues.ruleName = copyRuleName;
 		this.formFieldValues.otRuleId = null;
-		//this.formFieldValues.otRuleHeaderDto.otRuleHeaderId = null;
-		//this.formFieldValues.otRuleHeaderDto.otRuleId = null;
-		var otRuleDetailDtoList = this.formFieldValues.otRuleHeaderDtoList;
+		this.formFieldValues.otRuleHeaderDto.otRuleHeaderId = null;
+		this.formFieldValues.otRuleHeaderDto.otRuleId = null;
+		var otRuleDetailDtoList = this.formFieldValues.otRuleHeaderDto.otRuleHeaderDetailDtoList;
 		//if(me.otRuleDetailId != null){
 			for(var i = 0 ; i < otRuleDetailDtoList.length ; i++){
-				otRuleDetailDtoList[0].otRuleDetailId = null;
-				otRuleDetailDtoList[0].otRuleHeaderId = null;
+				otRuleDetailDtoList[i].otRuleDetailId = null;
+				otRuleDetailDtoList[i].otRuleHeaderId = null;
 			} 
 		//}
 		// code to copy record
@@ -210,6 +200,7 @@ Ext.define('CapsPay.view.adminview.rules.otrules.OtRuleController', {
 	
 	onClearBtnClick : function(){
 		this.formFieldValues = '';
+		this.otRuleId = null;
 		//Searching the delete button
 		var deleteBtn = Ext.ComponentQuery.query('button[text="Delete"]', this.lookupReference('otRulesForm'))[0];
 		//Searching the duplicate button

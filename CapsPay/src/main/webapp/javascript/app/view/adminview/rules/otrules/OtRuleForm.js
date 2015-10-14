@@ -106,6 +106,10 @@ Ext.define('CapsPay.view.adminview.rules.otrules.OtRuleForm', {
 		layout : 'column',
 		items : [
 		         {
+		        	 xtype : 'hiddenfield',
+		        	 name : 'otRuleHeaderId'
+		         },
+		         {
 		        	columnWidth : .20,
 		        	maxWidth : 210,
 		        	xtype : 'container',
@@ -596,7 +600,7 @@ Ext.define('CapsPay.view.adminview.rules.otrules.OtRuleForm', {
 			labelWidth : 110
 		}, {
 			xtype:'hiddenfield',
-			name : 'daycode',
+			name : 'dayCode',
 			value : '5'
 		},
 		{
@@ -778,7 +782,7 @@ Ext.define('CapsPay.view.adminview.rules.otrules.OtRuleForm', {
 			labelWidth : 110
 		}, {
 			xtype:'hiddenfield',
-			name : 'daycode',
+			name : 'dayCode',
 			value : '6'
 		},
 		{
@@ -958,7 +962,7 @@ Ext.define('CapsPay.view.adminview.rules.otrules.OtRuleForm', {
 			labelWidth : 110
 		}, {
 			xtype:'hiddenfield',
-			name : 'daycode',
+			name : 'dayCode',
 			value : '7'
 		},
 		{
@@ -1139,7 +1143,7 @@ Ext.define('CapsPay.view.adminview.rules.otrules.OtRuleForm', {
 			labelWidth : 110
 		}, {
 			xtype:'hiddenfield',
-			name : 'daycode',
+			name : 'dayCode',
 			value : 'H'
 		},
 		{
