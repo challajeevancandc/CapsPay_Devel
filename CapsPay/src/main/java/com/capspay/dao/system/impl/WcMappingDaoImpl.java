@@ -32,14 +32,10 @@ public class WcMappingDaoImpl implements WcMappingDao {
 	public List<WcMapping> getAllWcMappingList(Long workersCompensationId) {
 		logger.info("WcMappingDaoImpl -> getAllWcMappingList");
 		List<WcMapping> wcMappingList = new ArrayList<WcMapping>();
-		try {
 			Query resultQuery = entityManager.createNamedQuery(WcMapping.GET_WC_MAPPING_LIST_BY_WC_TYPE);
 			resultQuery.setParameter("workersCompensationId", workersCompensationId);
 			wcMappingList =  resultQuery.getResultList();
-		} catch (Exception e) {
-			e.printStackTrace();
-		}
-		return wcMappingList;
+			return wcMappingList;
 	}
 	
 	/**

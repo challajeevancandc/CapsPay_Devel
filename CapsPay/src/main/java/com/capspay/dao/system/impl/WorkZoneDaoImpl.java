@@ -41,7 +41,6 @@ private static final Logger logger = LoggerFactory.getLogger(WorkZoneDaoImpl.cla
 		logger.info("WorkZoneDaoImpl -> getWorkZoneList");
 		List<WorkZone> workZoneList = new ArrayList<WorkZone>();
 		Query query = null;
-		try {
 			query = entityManager.createNamedQuery(WorkZone.GET_WORK_ZONE_LIST);
 			query.setParameter("contractType", contractType);
 			if (unionLocalId == null) {
@@ -50,9 +49,6 @@ private static final Logger logger = LoggerFactory.getLogger(WorkZoneDaoImpl.cla
 				query.setParameter("unionLocalId", unionLocalId);
 			}
 			workZoneList = query.getResultList();
-		} catch (Exception e) {
-			e.printStackTrace();
-		}
 		return workZoneList;
 	}
 	
@@ -63,11 +59,7 @@ private static final Logger logger = LoggerFactory.getLogger(WorkZoneDaoImpl.cla
 	@Override
 	public WorkZone saveOrUpateWorkZone(WorkZone workZone) {
 		logger.info("WorkZoneDaoImpl -> saveOrUpateWorkZone");
-		try {
-			workZone = entityManager.merge(workZone);
-		} catch (Exception e) {
-			e.printStackTrace();
-		}
+		workZone = entityManager.merge(workZone);
 		return workZone;
 	}
 	
@@ -78,11 +70,7 @@ private static final Logger logger = LoggerFactory.getLogger(WorkZoneDaoImpl.cla
 		Map<String, Object> params = new HashMap<String, Object>();
 		params.put("contractType", contractType);
 		params.put("unionLocalId", unionLocalId);
-		try {
-			WorkZoneDtoList = sessionTemplate.selectList("workZoneComboSqlMap.getWorkZoneComboList", params);
-		} catch (Exception e) {
-			e.printStackTrace();
-		}
+		WorkZoneDtoList = sessionTemplate.selectList("workZoneComboSqlMap.getWorkZoneComboList", params);
 		return WorkZoneDtoList;
 	}
 	

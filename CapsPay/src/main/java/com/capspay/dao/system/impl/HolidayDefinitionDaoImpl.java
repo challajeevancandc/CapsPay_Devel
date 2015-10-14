@@ -34,12 +34,8 @@ public class HolidayDefinitionDaoImpl implements HolidayDefinitionDao {
 		logger.info("HolidayDefinitionDaoImpl -> getAllHolidayDetails");
 		List<HolidayDefinition> holidayDefinitionList = new ArrayList<HolidayDefinition>();
 		Query resultQuery = null;
-		try {
-			resultQuery = entityManager.createNamedQuery(HolidayDefinition.GET_HOLIDAY_DEFINITION_LIST);
-			holidayDefinitionList =  resultQuery.getResultList();
-		} catch (Exception e) {
-			e.printStackTrace();
-		}
+		resultQuery = entityManager.createNamedQuery(HolidayDefinition.GET_HOLIDAY_DEFINITION_LIST);
+		holidayDefinitionList =  resultQuery.getResultList();
 		return holidayDefinitionList;
 	}
 
@@ -50,11 +46,7 @@ public class HolidayDefinitionDaoImpl implements HolidayDefinitionDao {
 	@Override
 	public HolidayDefinition saveOrUpdateHolidayDefinition(HolidayDefinition holidayDefinition) {
 		logger.info("HolidayDefinitionDaoImpl -> saveOrUpdateHolidayDefinition");
-		try {
-			holidayDefinition = entityManager.merge(holidayDefinition);
-		} catch (Exception e) {
-			e.printStackTrace();
-		}
+		holidayDefinition = entityManager.merge(holidayDefinition);
 		return holidayDefinition;
 	}
 	
@@ -70,12 +62,8 @@ public class HolidayDefinitionDaoImpl implements HolidayDefinitionDao {
 		logger.info("HolidayDefinitionDaoImpl -> getHolidayDefinitionComboList");
 		List<HolidayDefinition> holidayDefinitionComboList = new ArrayList<HolidayDefinition>();
 		Query resultQuery = null;
-		try {
-			resultQuery = entityManager.createNamedQuery(HolidayDefinition.GET_HOLIDAY_DEFINITION_COMBO_LIST);
-			holidayDefinitionComboList =  resultQuery.getResultList();
-		} catch (Exception e) {
-			e.printStackTrace();
-		}
+		resultQuery = entityManager.createNamedQuery(HolidayDefinition.GET_HOLIDAY_DEFINITION_COMBO_LIST);
+		holidayDefinitionComboList =  resultQuery.getResultList();
 		return holidayDefinitionComboList;
 	}
 

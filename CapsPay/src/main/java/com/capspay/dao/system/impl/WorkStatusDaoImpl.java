@@ -48,7 +48,6 @@ public class WorkStatusDaoImpl implements WorkStatusDao {
 		logger.info("WorkStatusDaoImpl -> getWorkStatusList");
 		List<WorkStatus> workStatusList = new ArrayList<WorkStatus>();
 		Query query = null;
-		try {
 			query = entityManager.createNamedQuery(WorkStatus.GET_WORK_STATUS_LIST);
 			query.setParameter("contractType", contractType);
 			if (unionLocalId == null) {
@@ -57,9 +56,7 @@ public class WorkStatusDaoImpl implements WorkStatusDao {
 				query.setParameter("unionLocalId", unionLocalId);
 			}
 			workStatusList = query.getResultList();
-		} catch (Exception e) {
-			e.printStackTrace();
-		}
+		
 		return workStatusList;
 	}
 	

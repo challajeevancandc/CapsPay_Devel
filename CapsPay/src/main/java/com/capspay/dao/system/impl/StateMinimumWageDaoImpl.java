@@ -29,14 +29,9 @@ public class StateMinimumWageDaoImpl implements StateMinimumWageDao {
 
 	@Override
 	public List<StateMinimumWageDto> getStateMinimumWageList() {
-		
 		logger.info("StateMinimumWageDaoImpl -> getStateMinimumWageList");
 		List<StateMinimumWageDto> stateMinimumWageList = new ArrayList<StateMinimumWageDto>();
-		try {
 		stateMinimumWageList = sessionTemplate.selectList("stateMinimumWagesSqlMap.getStateMinimumWagesList");
-		} catch (Exception e) {
-			e.printStackTrace();
-		}
 		return stateMinimumWageList;	
 		}
 	

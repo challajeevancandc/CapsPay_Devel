@@ -26,14 +26,9 @@ public class PayTypeMappingDaoImpl implements PayTypeMappingDao {
 
 	@Override
 	public List<PayTypeMappingDto> getPayTypeMappingList() {
-		List<PayTypeMappingDto> payTypeMappingList = new ArrayList<PayTypeMappingDto>();
 		logger.info("PayTypeMappingDaoImpl -> getPayTypeMappingList");
-
-		try {
-			payTypeMappingList = sessionTemplate.selectList("payTypeMappingSqlMap.getPayTypeMappingList");
-		} catch (Exception e) {
-			e.printStackTrace();
-		}
+		List<PayTypeMappingDto> payTypeMappingList = new ArrayList<PayTypeMappingDto>();
+		payTypeMappingList = sessionTemplate.selectList("payTypeMappingSqlMap.getPayTypeMappingList");
 		return payTypeMappingList;
 	}
 

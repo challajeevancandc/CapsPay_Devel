@@ -31,13 +31,9 @@ public class LocationDaoImpl implements LocationDao {
 	@Override
 	@SuppressWarnings("unchecked")
 	public List<Location> getAllLocationDetails() {
-		List<Location> locationList = new ArrayList<Location>();
 		logger.info("LocationDaoImpl -> getAllLocationDetails");
-		try {
-			locationList = entityManager.createNamedQuery(Location.GET_LOCATION_LIST).getResultList();
-		} catch (Exception e) {
-			e.printStackTrace();
-		}
+		List<Location> locationList = new ArrayList<Location>();
+	    locationList = entityManager.createNamedQuery(Location.GET_LOCATION_LIST).getResultList();
 		return locationList;
 	}
 
@@ -47,12 +43,7 @@ public class LocationDaoImpl implements LocationDao {
 	@Override
 	public Location saveOrUpdateLocation(Location location) {
 		logger.info("LocationDaoImpl -> saveOrUpdateLocation");
-		try {
-			location = entityManager.merge(location);
-		} catch (Exception e) {
-			e.printStackTrace();
-		}
-		
+		location = entityManager.merge(location);
 		return location;
 	}
 
@@ -65,13 +56,9 @@ public class LocationDaoImpl implements LocationDao {
 	@Override
 	@SuppressWarnings("unchecked")
 	public List<Location> getLocationComboList(String filterParam) {
-		List<Location> arrayLocationComboList = new ArrayList<Location>();
 		logger.info("LocationDaoImpl -> getLocationComboList");
-		try {
-			arrayLocationComboList = entityManager.createNamedQuery(Location.GET_LOCATION_COMBO_LIST).getResultList();
-		} catch (Exception e) {
-			e.printStackTrace();
-		}
+		List<Location> arrayLocationComboList = new ArrayList<Location>();
+		arrayLocationComboList = entityManager.createNamedQuery(Location.GET_LOCATION_COMBO_LIST).getResultList();
 		return arrayLocationComboList;
 	}
 
