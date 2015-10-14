@@ -89,6 +89,7 @@ Ext.define('CapsPay.view.adminview.eor.taxpayments.TaxPaymentController', {
 	},
 	// Saving/Updating the form
 	onSaveBtnClick : function(btn) {
+		debugger;
 		var eorCmb = Ext.ComponentQuery.query('#headerEorComboItemId')[0];
 		this.currentForm = this.lookupReference('taxPaymentForm');
 		this.currentGrid = this.lookupReference('taxPaymentGrid');
