@@ -37,7 +37,7 @@ public class TaxPayment implements Serializable {
 	private Long eorId;
 	
 	@Column(name = "amount")
-	private BigDecimal amount;
+	private BigDecimal taxDue;
 	
 	@Column(name = "tax_year_month")
 	private Integer taxYearMonth;
@@ -111,14 +111,6 @@ public class TaxPayment implements Serializable {
 
 	public void setEorId(Long eorId) {
 		this.eorId = eorId;
-	}
-
-	public BigDecimal getAmount() {
-		return amount;
-	}
-
-	public void setAmount(BigDecimal amount) {
-		this.amount = amount;
 	}
 
 	public Integer getTaxYearMonth() {
@@ -223,6 +215,22 @@ public class TaxPayment implements Serializable {
 
 	public void setUpdateUser(Long updateUser) {
 		this.updateUser = updateUser;
+	}
+
+	public BigDecimal getTaxDue() {
+		return taxDue;
+	}
+
+	public void setTaxDue(BigDecimal taxDue) {
+		this.taxDue = taxDue;
+	}
+
+	public Date getCreateDatetime() {
+		return createDatetime;
+	}
+
+	public void setCreateDatetime(Date createDatetime) {
+		this.createDatetime = createDatetime;
 	}
 
 }
