@@ -28,8 +28,13 @@ Ext.define('CapsPay.view.adminview.eor.taxpayments.TaxPaymentForm', {
 	{
 		xtype : 'textfield',
 		hidden : true,
-		fieldLabel : 'IdTax Type',
+		fieldLabel : 'IdTax Payment',
 		name : 'taxPaymentId'
+	},{
+		xtype : 'textfield',
+		hidden : true,
+		fieldLabel : 'IdTax Type',
+		name : 'taxTypeId'
 	}, {
 		xtype : 'textfield',
 		hidden : true,
@@ -75,8 +80,9 @@ Ext.define('CapsPay.view.adminview.eor.taxpayments.TaxPaymentForm', {
 		}, {
 			xtype : 'displayfield',
 			fieldLabel : 'Pmt Year/Month',
-			name : 'paymentYearMonth',
+			name : 'fromPayYearMonth',
 			reference : 'dspPaymentYearMonth',
+			value : '',
 			margin : '0 0 0 20',
 			maxWidth : 300,
 			width : '30%',
@@ -84,7 +90,7 @@ Ext.define('CapsPay.view.adminview.eor.taxpayments.TaxPaymentForm', {
 		}, {
 			xtype : 'displayfield',
 			fieldLabel : 'Tax Year/Month',
-			name : 'taxYearMonth',
+			name : 'toPayYearMonth',
 			reference : 'dspTaxYearMonth',
 			margin : '0 0 0 10',
 			maxWidth : 300,
@@ -127,6 +133,7 @@ Ext.define('CapsPay.view.adminview.eor.taxpayments.TaxPaymentForm', {
 			fieldLabel : 'Check Type',
 			name : 'checkType',
 			allowBlank : false,
+			disabled : true,
 			reference : 'cmbCheckType',
 			forceSelection : true,
 			listeners : {
@@ -135,7 +142,7 @@ Ext.define('CapsPay.view.adminview.eor.taxpayments.TaxPaymentForm', {
 		}, {
 			xtype : 'checkbox',
 			fieldLabel : 'Sent to GL',
-			name : 'isSentToGl',
+			name : 'sentToGl',
 			labelWidth : 80,
 			maxWidth : 300,
 			width : '50%',

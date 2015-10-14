@@ -80,6 +80,7 @@ public class TaxPayment implements Serializable {
 
 	@Column(name = "update_user")
 	private Long updateUser;
+	
 	public Long getTaxPaymentId() {
 		return taxPaymentId;
 	}
