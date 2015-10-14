@@ -29,8 +29,8 @@ import com.capspay.model.setup.Salesperson;
 @NamedQueries({
 	@NamedQuery(name = "ClientSalesperson.getClientSalespersonList", 
 			query="SELECT c FROM ClientSalesperson c WHERE c.deleted = 0 AND c.clientId=:clientId") 
-	                      
 })
+
 @Entity
 @Table(name = "cl_client_salesperson")
 public class ClientSalesperson implements Serializable {

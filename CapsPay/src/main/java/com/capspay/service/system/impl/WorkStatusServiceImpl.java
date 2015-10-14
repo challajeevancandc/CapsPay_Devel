@@ -170,8 +170,19 @@ public class WorkStatusServiceImpl extends ConcurrencyControllServiceUtility imp
 		return workStatusComboDtoList;
 	}
 	
+	@Override
+	public List<WorkStatusComboDto> getWorkStatusComboListByStatus(String contractType, String workStatus) throws Exception {
+		logger.info("WorkStatusServiceImpl -> getWorkStatusComboListByStatus");
+		if(contractType == null || contractType.isEmpty()){
+			contractType = "";
+		}
+		return this.workStatusDao.getWorkStatusComboListByStatus(contractType, workStatus);
+	}
+	
 	public void setWorkStatusDao(WorkStatusDao workStatusDao) {
 		this.workStatusDao = workStatusDao;
 	}
+
+	
 
 }

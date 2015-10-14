@@ -4,20 +4,106 @@ Ext.define('CapsPay.view.adminview.rules.otruleassignment.OtRuleAssignmentContro
 	/*this mixin provides the save/delete/update/clear/refresh functionality on respective button click*/
 	mixins : [ 'CapsPay.util.CommonToolbarFunction' ],
 	onContractNameSelect : function(cmb, rec, eOpts) {
+		var me = this;
+		var contractNameCmb = this.lookupReference('contractComboForOtRuleAssignment');
+		//var clientCmb = Ext.ComponentQuery.query('#headerClientComboItemId')[0];
+		this.lookupReference('txtContractType').setValue(rec.get('contractType'));
+		var unionLocalStore = this.getStore('contractUnionComboListByContractId');
 		var store = this.getStore('otRuleAssignmentList');
-		// load store based upon contract
-		Helper.getStoreRecordsBasedUponId(store, cmb);
-		// Searching the save button
-		var saveBtn = Ext.ComponentQuery.query('button[text="Save"]', this.getView())[0];
-		if (saveBtn) {
-			// enabling save button
-			saveBtn.setDisabled(false);
+		
+		if (contractNameCmb.getValue()) {
+			// To populate Union Local Combo based on contractID
+			unionLocalStore.getProxy().setExtraParams({
+				'contractId' : contractNameCmb.getValue()
+			});
+			unionLocalStore.load();
+			
+			store.getProxy().setExtraParams({
+				'contractId' : contractNameCmb.getValue()
+				//,'clientId' : clientCmb.getValue()
+			});
+			store.load();
+			me.populateWorkZone(cmb.getSelectedRecord().get('contractType'));
+			//Searching the save button
+			var saveBtn = Ext.ComponentQuery.query('button[text="Save"]', cmb.up('tabpanel').getActiveTab())[0];
+			if (saveBtn) {
+				//enabling save button
+				saveBtn.setDisabled(false);
+			}
+		}
+	},
+	populateWorkZone : function(contractType) {
+		var workZoneStore = this.getStore('workZoneComboList');
+		if (contractType) {
+			// To populate WORK zone List based on UnionLocalId and contractType
+			workZoneStore.getProxy().setExtraParams({
+				'contractType' : '',
+				'unionLocalId' : 0
+			});
+			workZoneStore.load();
 		}
 	},
 	
-	onContractUnionSelect : function(cmb, rec, eOpts){
-		//load the schedule combo
+	
+	onContractUnionLocalSelect : function(cmb, rec, eOpts) {
+		var contractUnionCmb = this.lookupReference('contractUnoinLocalCmb');
+		var contractUnionScheduleStore = this.getStore('contractUnionScheduleComboListByUnionId');
 		
-		//load workzone combo
+		if (contractUnionCmb.getValue()) {
+			// To populate Contract Union Schedule List based on UnionLocalId
+			contractUnionScheduleStore.getProxy().setExtraParams({
+				'contractUnionId' : contractUnionCmb.getValue()
+			});
+			contractUnionScheduleStore.load();
+		}
+	},
+	onContractUnionLocalScheduleSelect : function(cmb, rec, eOpts) {
+		var contractUnionScheduleCmb = this.lookupReference('contractUnoinScheduleCmb');
+		var contractUnionScheduleOccStore = this.getStore('contractUnionScheduleOccupationComboListByScheduleId');
+		
+		if (contractUnionScheduleCmb.getValue()) {
+			// To populate Contract Union Schedule Occupation List based on scheduleId
+			contractUnionScheduleOccStore.getProxy().setExtraParams({
+				'contractUnionScheduleId' : contractUnionScheduleCmb.getValue()
+			});
+			contractUnionScheduleOccStore.load();
+		}
+	},
+	onDayTypeSelect : function(cmb, rec,eOpts) {
+		debugger;
+//		var dayTypeCmb = this.lookupReference('dayTypeCmb');
+		var workStatusStore = this.getStore('dayTypeStatusComboList');
+		var dayTypeCmb = this.lookupReference('dayTypeCmb');
+		var contractType = this.lookupReference('txtContractType');
+		if (contractType) {
+			// To populate WORK zone List based on UnionLocalId and contractType
+			workStatusStore.getProxy().setExtraParams({
+				'contractType' : contractType.getValue(),
+				'workStatus' : dayTypeCmb.getValue()
+			});
+			workStatusStore.load();
+		}
+	},//saving/updating the form
+	onSaveBtnClick : function(btn) {
+		this.currentForm = this.lookupReference('otRuleAssignmentForm');
+		this.currentGrid = this.lookupReference('otRuleAssignmentGrid');
+		
+		var contractId = this.lookupReference('contractComboForOtRuleAssignment').getValue();
+		var formFieldValues = this.currentForm.getValues();
+		formFieldValues.contractId = contractId;
+		// update the record
+		if (formFieldValues.otRuleAssignmentId != null && formFieldValues.otRuleAssignmentId != '') { 
+			this.saveFormDetails(this.currentGrid, this.currentForm, formFieldValues, true);
+		} else { // new record saving
+			this.saveFormDetails(this.currentGrid, this.currentForm, formFieldValues, false);
+		}
+	},
+	// used this viewmodel initialization function to disable the save
+	// button when viewmodel is initializing
+	initViewModel : function(viewModel) {
+		var saveBtn = Ext.ComponentQuery.query('button[text="Save"]', this.getView())[0];
+		if (saveBtn != undefined)
+			saveBtn.setDisabled(true);
 	}
+
 });

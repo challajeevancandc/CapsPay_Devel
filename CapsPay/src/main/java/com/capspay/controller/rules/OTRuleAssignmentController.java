@@ -6,6 +6,7 @@ import java.util.List;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.ResponseBody;
@@ -21,6 +22,7 @@ import com.capspay.service.rules.OTRuleAssignmentService;
  */
 @RestController
 public class OTRuleAssignmentController extends ErrorHandlingController {
+	
 	private static final Logger logger = LoggerFactory.getLogger(OTRuleAssignmentController.class);
 	
 	@Autowired
@@ -37,5 +39,13 @@ public class OTRuleAssignmentController extends ErrorHandlingController {
 		List<OTRuleAssignmentDto> otRuleAssignmentDtoList = new ArrayList<OTRuleAssignmentDto>(); 
 		otRuleAssignmentDtoList = this.otRuleAssignmentService.getOTRuleAssignmentList(contractId);
 		return otRuleAssignmentDtoList;
+	}
+	
+	@RequestMapping(value = "/otRuleAssignmentController/saveOrUpdateOTRuleAssignment", method = RequestMethod.POST)
+	@ResponseBody
+	public OTRuleAssignmentDto saveOrUpdateOTRuleAssignment(@RequestBody OTRuleAssignmentDto otRuleAssignmentDto) throws Exception {
+		logger.info("OTRuleAssignmentController -> saveOrUpdateOTRuleAssignment");
+		otRuleAssignmentDto = this.otRuleAssignmentService.saveOrUpdateOTRuleAssignment(otRuleAssignmentDto);
+		return otRuleAssignmentDto;
 	}
 }

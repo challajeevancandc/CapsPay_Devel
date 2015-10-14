@@ -1,7 +1,6 @@
 package com.capspay.dto.system;
 
 import java.io.Serializable;
-import java.math.BigInteger;
 import java.util.Date;
 
 public class NonSymmetryTaxLocationDto implements Serializable {
@@ -9,9 +8,9 @@ public class NonSymmetryTaxLocationDto implements Serializable {
 	
 	private static final long serialVersionUID = -9088552390920515745L;
 	
-	private BigInteger nonSymmetryTaxLocationId;
-	private BigInteger nonSymmetryTaxId;
-	private BigInteger locationId;
+	private Long nonSymmetryTaxLocationId;
+	private Long nonSymmetryTaxId;
+	private Long locationId;
 	private int locationLevel = 0;
 	private int deleted = 0;
 	private int updateCount = 0;
@@ -24,22 +23,22 @@ public class NonSymmetryTaxLocationDto implements Serializable {
 	private String updateUserId; // login userId
 	
 	
-	public BigInteger getNonSymmetryTaxLocationId() {
+	public Long getNonSymmetryTaxLocationId() {
 		return nonSymmetryTaxLocationId;
 	}
-	public void setNonSymmetryTaxLocationId(BigInteger nonSymmetryTaxLocationId) {
+	public void setNonSymmetryTaxLocationId(Long nonSymmetryTaxLocationId) {
 		this.nonSymmetryTaxLocationId = nonSymmetryTaxLocationId;
 	}
-	public BigInteger getNonSymmetryTaxId() {
+	public Long getNonSymmetryTaxId() {
 		return nonSymmetryTaxId;
 	}
-	public void setNonSymmetryTaxId(BigInteger nonSymmetryTaxId) {
+	public void setNonSymmetryTaxId(Long nonSymmetryTaxId) {
 		this.nonSymmetryTaxId = nonSymmetryTaxId;
 	}
-	public BigInteger getLocationId() {
+	public Long getLocationId() {
 		return locationId;
 	}
-	public void setLocationId(BigInteger locationId) {
+	public void setLocationId(Long locationId) {
 		this.locationId = locationId;
 	}
 	public int getLocationLevel() {

@@ -22,4 +22,6 @@ public interface WorkStatusDao {
 	List<WorkStatusComboDto> getWorkStatusComboListForDayType();
 	
 	List<WorkStatusComboDto> getWorkStatusComboListAddPayCode();
+	
+	List<WorkStatusComboDto> getWorkStatusComboListByStatus(String contractType, String workStatus);
 }

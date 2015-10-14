@@ -13,26 +13,62 @@ Ext.define('CapsPay.view.adminview.rules.otruleassignment.OtRuleAssignmentModel'
 						url : 'otRuleAssignmentController/getOTRuleAssignmentList',
 						reader : {
 							type : 'json',
-							rootProperty : 'AssignedOTRules'
+							rootProperty : '' //'AssignedOTRules'
 						}
 					}
 				},
-
-				// Budget combo list from lookup by BUDGET
-				budgetComboList : {
-					model : 'CapsPay.model.system.LookUpTable',
-					autoLoad : true,
+				contractUnionComboListByContractId : {
+					model : 'CapsPay.model.setup.ContractUnion',
+					autoLoad : false,
+//									autoDestroy : true,
 					proxy : {
 						type : 'ajax',
-						url : 'lookupController/getContractTypeList',
-						extraParams : {
-							lookupName : 'BUDGET'
-						},
+						url : 'contractUnionController/getContractUnionComboListByContractId',
 						reader : {
 							type : 'json',
 							rootProperty : ''
 						}
 					}
+				},
+				contractUnionScheduleComboListByUnionId : {
+					model : 'CapsPay.model.setup.ContractUnionSchedule',
+					autoLoad : false,
+					proxy : {
+						type : 'ajax',
+						url : 'contractUnionScheduleController/getContractUnionScheduleComboListByUnionId',
+						reader : {
+							type : 'json',
+							rootProperty : ''
+						}
+					}
+				},
+				contractUnionScheduleOccupationComboListByScheduleId : {
+					model : 'CapsPay.model.setup.ContractUnionScheduleOccupation',
+					autoLoad : false,
+					proxy : {
+						type : 'ajax',
+						url : 'contractUnionScheduleOccupationController/getContractUnionScheduleOccupationComboListByScheduleId',
+						reader : {
+							type : 'json',
+							rootProperty : ''
+						}
+					}
+				},
+				// Budget combo list from lookup by BUDGET
+				budgetList:{
+					model:'CapsPay.model.system.LookUpTable',
+					autoLoad: true,
+					proxy: {
+				            type: 'ajax',
+				            url:'lookupController/getContractTypeList',
+				            extraParams:{
+				            	lookupName:'BUDGET'		            	
+				            },
+				            reader: {
+				                type: 'json',
+				                rootProperty: ''
+				            }
+				        }
 				},
 				// Budget combo list from lookup by PROJECT-SPECIAL-RULE
 				specialRuleComboList : {
@@ -66,6 +102,18 @@ Ext.define('CapsPay.view.adminview.rules.otruleassignment.OtRuleAssignmentModel'
 						}
 					}
 				},
+				workZoneComboList : {
+					model : 'CapsPay.model.system.WorkZone',
+					autoLoad : true,
+					proxy : {
+						type : 'ajax',
+						url : 'workZoneController/getWorkZoneComboList',
+						reader : {
+							type : 'json',
+							rootProperty : ''
+						}
+					}
+				},
 				// OTRules combo list
 				otRulesComboList : {
 					model : 'CapsPay.model.rules.OtRule',
@@ -79,67 +127,26 @@ Ext.define('CapsPay.view.adminview.rules.otruleassignment.OtRuleAssignmentModel'
 						}
 					}
 				},
-
 				// dayType combo list
-				otRuleAssigment_dayTypeComboList : {
-					model : 'CapsPay.model.rules.OtRule',
+				dayTypeComboList : {
+					model : 'CapsPay.model.system.WorkStatus',
 					autoLoad : true,
 					proxy : {
 						type : 'ajax',
-						url : 'otRulesController/getDayTypeComboList',
+						url : 'workStatusController/getWorkStatusComboListForDayType',
 						reader : {
 							type : 'json',
 							rootProperty : ''
 						}
 					}
 				},
-				// work Zone combo list 
-				workZoneComboList : {
-					model : 'CapsPay.model.rules.OtRule',
-					autoLoad : true,
+				// dayType status combo list
+				dayTypeStatusComboList : {
+					model : 'CapsPay.model.system.WorkStatus',
+					autoLoad : false,
 					proxy : {
 						type : 'ajax',
-						url : 'otRulesController/getWorkZoneComboList',
-						reader : {
-							type : 'json',
-							rootProperty : ''
-						}
-					}
-				},
-				// Schedule combo list 
-				scheduleComboList : {
-					model : 'CapsPay.model.rules.OtRule',
-					autoLoad : true,
-					proxy : {
-						type : 'ajax',
-						url : 'otRulesController/getScheduleComboList',
-						reader : {
-							type : 'json',
-							rootProperty : ''
-						}
-					}
-				},
-				
-				unionLocalComboList : {
-					model : 'CapsPay.model.rules.OtRule',
-					autoLoad : true,
-					proxy : {
-						type : 'ajax',
-						url : 'otRulesController/getUnionLocalComboList',
-						reader : {
-							type : 'json',
-							rootProperty : ''
-						}
-					}
-				},
-				
-				// Occupation Code combo list
-				occupationCodeComboList : {
-					model : 'CapsPay.model.rules.OtRule',
-					autoLoad : true,
-					proxy : {
-						type : 'ajax',
-						url : 'otRulesController/getWorkZoneComboList',
+						url : 'workStatusController/getWorkStatusComboListByStatus',
 						reader : {
 							type : 'json',
 							rootProperty : ''

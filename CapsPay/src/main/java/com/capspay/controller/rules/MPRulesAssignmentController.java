@@ -4,11 +4,16 @@ import java.util.List;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.bind.annotation.RestController;
+
+import com.capspay.controller.ErrorHandlingController;
+import com.capspay.dto.rules.MPRuleAssignmentDto;
+import com.capspay.service.rules.MPRuleAssignmentService;
 
 
 
@@ -19,39 +24,36 @@ import org.springframework.web.bind.annotation.RestController;
  */
 
 @RestController
-public class MPRulesAssignmentController {
+public class MPRulesAssignmentController extends ErrorHandlingController {
+	
 	private static final Logger logger = LoggerFactory.getLogger(MPRulesAssignmentController.class);
+	
+	@Autowired
+	MPRuleAssignmentService mpRuleAssignmentService;
 	
 	/**
 	 * get all MP Rules Assignment list of Rules section(admin)
 	 * 
 	 * @return
+	 * @throws Exception 
 	 */
 
-	@RequestMapping(value = "/mpRulesAssignmentController/getMPRulesAssignmentList", method = RequestMethod.GET)
+	@RequestMapping(value = "/mpRulesAssignmentController/getMPRuleAssignmentList", method = RequestMethod.GET)
 	public @ResponseBody
-	List<Object> getMPRulesAssignmentList() {
-		try {
-			logger.info("MPRulesAssignmentController -> getMPRulesAssignmentList");
-
-		} catch (Exception e) {
-			e.printStackTrace();
-		}
-		return null;
+	 List<MPRuleAssignmentDto> getMPRuleAssignmentList(Long contractId) throws Exception {
+		logger.info("MPRulesAssignmentController -> getMPRuleAssignmentList");
+		return this.mpRuleAssignmentService.getMPRuleAssignmentList(contractId);
 	}
 	
 	/**
 	 * For adding/Updating/Deleting MP Rules Assignment
+	 * @throws Exception 
 	 * 
 	 */
-	@RequestMapping(value = "/mpRulesAssignmentController/saveOrUpdateMPRulesAssignment", method = RequestMethod.POST, headers = "Accept=application/json")
+	@RequestMapping(value = "/mpRulesAssignmentController/saveOrUpdateMPRuleAssignment", method = RequestMethod.POST, headers = "Accept=application/json")
 	public @ResponseBody
-	Object saveOrUpdateMPRulesAssignment(@RequestBody Object object) {
-		try {
-			logger.info("MPRulesAssignmentController -> saveOrUpdateMPRulesAssignment");
-		} catch (Exception e) {
-			e.printStackTrace();
-		}
-		return null;
+	MPRuleAssignmentDto saveOrUpdateMPRuleAssignment(@RequestBody MPRuleAssignmentDto mpRuleAssignmentDto) throws Exception {
+		logger.info("MPRulesAssignmentController -> saveOrUpdateMPRuleAssignment");
+		return this.mpRuleAssignmentService.saveOrUpdateMPRuleAssignment(mpRuleAssignmentDto);
 	}
 }

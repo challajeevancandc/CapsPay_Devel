@@ -30,5 +30,4 @@ public class WorkStatusComboDto implements Serializable {
 	public void setWorkStatusDescription(String workStatusDescription) {
 		this.workStatusDescription = workStatusDescription;
 	}
-
 }

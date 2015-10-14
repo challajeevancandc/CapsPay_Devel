@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+ 
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="nonSymmetryTaxLocationSqlMap">
+    
+    <select id="getNonSymmetryTaxLocationList" resultType="com.capspay.dto.system.NonSymmetryTaxLocationDto">
+    
+	SELECT t1.idtax_non_symmetry_location AS nonSymmetryTaxLocationId,
+			t1.idtax_non_symmetry AS nonSymmetryTaxId,
+			t1.idlocation AS locationId,
+			t1.location_level AS locationLevel,
+			prtt.description AS description,
+			sul.loc_code AS locationCode,
+			sul.loc_name AS locationName,
+			sul.loc_state AS locationState,
+			t1.deleted AS deleted,
+			t1.update_count AS updateCount,
+			t1.update_datetime AS updateDatetime,
+			t1.update_user AS updateUser,
+			t2.user_id AS updateUserId
+	FROM pr_tax_non_symmetry_location t1
+	LEFT JOIN sys_security_user t2 ON t2.idsecurity_user = t1.update_user
+		INNER JOIN pr_tax_non_symmetry prtns ON prtns.idtax_non_symmetry = t1.idtax_non_symmetry
+		INNER JOIN pr_tax_type prtt ON prtns.idtax_type = prtt.idtax_type
+		INNER JOIN su_location sul ON sul.idlocation = t1.idlocation
+	WHERE t1.deleted = 0
+	ORDER BY
+		sul.loc_state,
+		sul.loc_name 
+    </select>
+</mapper>
+

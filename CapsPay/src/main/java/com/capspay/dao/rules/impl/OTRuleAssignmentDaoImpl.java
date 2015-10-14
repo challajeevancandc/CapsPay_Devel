@@ -14,6 +14,7 @@ import org.springframework.stereotype.Repository;
 
 import com.capspay.dao.rules.OTRuleAssignmentDao;
 import com.capspay.dto.rules.OTRuleAssignmentDto;
+import com.capspay.model.rules.OtRuleAssignment;
 
 /**
  * @author apuppala
@@ -36,5 +37,12 @@ public class OTRuleAssignmentDaoImpl implements OTRuleAssignmentDao {
 		List<OTRuleAssignmentDto> otRuleAssignmentDtoList = new ArrayList<OTRuleAssignmentDto>(); 
 		otRuleAssignmentDtoList = sessionTemplate.selectList("otRuleAssignmentSqlMap.getOTRuleAssignmentList", contractId);
 		return otRuleAssignmentDtoList;
+	}
+
+	@Override
+	public OtRuleAssignment saveOrUpdateOTRuleAssignment(OtRuleAssignment otRuleAssignment) {
+		logger.info("OTRuleAssignmentDaoImpl -> saveOrUpdateOTRuleAssignment");
+		otRuleAssignment = entityManager.merge(otRuleAssignment);
+		return otRuleAssignment;
 	}
 }

@@ -36,7 +36,7 @@ Ext.define('CapsPay.view.adminview.rules.otruleassignment.OtRuleAssignment', {
 			displayField : 'contractName',
 			queryMode : 'local',
 			emptyText : 'Select Contract...',
-			reference : 'contractNameCombo',
+			reference : 'contractComboForOtRuleAssignment',
 			labelSeparator : '',
 			width : '50%',
 			maxWidth:450,
@@ -50,8 +50,13 @@ Ext.define('CapsPay.view.adminview.rules.otruleassignment.OtRuleAssignment', {
 			listeners : {
 				select : 'onContractNameSelect'
 			}
-
-		} ],
+		},
+		{
+			xtype : 'textfield',
+			hidden : true,
+			reference : 'txtContractType',
+			name : 'contractType'
+		}],
 		columns : [ {
 			xtype : 'rownumberer',
 			width : 40
@@ -166,7 +171,7 @@ Ext.define('CapsPay.view.adminview.rules.otruleassignment.OtRuleAssignment', {
 	}, {
 		xtype : 'rules-otruleassignmentform',
 		region : 'south',
-		url : '',
+		url : 'otRuleAssignmentController/saveOrUpdateOTRuleAssignment',
 		flex : 3,
 		maxHeight : 520,
 		split : true,

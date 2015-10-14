@@ -13,12 +13,12 @@ public class OTRuleAssignmentDto implements Serializable {
 	private static final long serialVersionUID = 1688163293854131325L;
 	
 	private Long otRuleAssignmentId;
-	private Long idContract;
+	private Long contractId;
 	private Long contractUnionId;
 	private Date effectiveDate;
 	private Long contractUnionScheduleId;
 	private Long contractUnionScheduleOccupationId;
-	private Long hireLocationId;
+//	private Long hireLocationId;
 	private String contractType;
 	private String holidayCode;
 	private String workZone;
@@ -27,14 +27,14 @@ public class OTRuleAssignmentDto implements Serializable {
 	private String budget;
 	private String projectCategory;
 	private String projectSpecialRule;
-	private int numberOfDaysWorked;
+	private Integer numberOfDaysWorked;
 	private String dayNumber;
 	private String dayOfWeek;
 	private String dayType;
 	private String workStatusDescription;
 	private Long otRuleId;
-	private int deleted = 0;
-	private int updateCount = 0;
+	private Integer deleted = 0;
+	private Integer updateCount = 0;
 	private Date updateDatetime = new Date();
 	private Long updateUser;
 	
@@ -50,11 +50,11 @@ public class OTRuleAssignmentDto implements Serializable {
 	public void setOtRuleAssignmentId(Long otRuleAssignmentId) {
 		this.otRuleAssignmentId = otRuleAssignmentId;
 	}
-	public Long getIdContract() {
-		return idContract;
+	public Long getContractId() {
+		return contractId;
 	}
-	public void setIdContract(Long idContract) {
-		this.idContract = idContract;
+	public void setContractId(Long contractId) {
+		this.contractId = contractId;
 	}
 	public Long getContractUnionId() {
 		return contractUnionId;
@@ -81,12 +81,12 @@ public class OTRuleAssignmentDto implements Serializable {
 			Long contractUnionScheduleOccupationId) {
 		this.contractUnionScheduleOccupationId = contractUnionScheduleOccupationId;
 	}
-	public Long getHireLocationId() {
+	/*public Long getHireLocationId() {
 		return hireLocationId;
 	}
 	public void setHireLocationId(Long hireLocationId) {
 		this.hireLocationId = hireLocationId;
-	}
+	}*/
 	public String getContractType() {
 		return contractType;
 	}
@@ -135,10 +135,10 @@ public class OTRuleAssignmentDto implements Serializable {
 	public void setProjectSpecialRule(String projectSpecialRule) {
 		this.projectSpecialRule = projectSpecialRule;
 	}
-	public int getNumberOfDaysWorked() {
+	public Integer getNumberOfDaysWorked() {
 		return numberOfDaysWorked;
 	}
-	public void setNumberOfDaysWorked(int numberOfDaysWorked) {
+	public void setNumberOfDaysWorked(Integer numberOfDaysWorked) {
 		this.numberOfDaysWorked = numberOfDaysWorked;
 	}
 	public String getDayNumber() {
@@ -171,16 +171,16 @@ public class OTRuleAssignmentDto implements Serializable {
 	public void setOtRuleId(Long otRuleId) {
 		this.otRuleId = otRuleId;
 	}
-	public int getDeleted() {
+	public Integer getDeleted() {
 		return deleted;
 	}
-	public void setDeleted(int deleted) {
+	public void setDeleted(Integer deleted) {
 		this.deleted = deleted;
 	}
-	public int getUpdateCount() {
+	public Integer getUpdateCount() {
 		return updateCount;
 	}
-	public void setUpdateCount(int updateCount) {
+	public void setUpdateCount(Integer updateCount) {
 		this.updateCount = updateCount;
 	}
 	public Date getUpdateDatetime() {

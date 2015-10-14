@@ -113,6 +113,13 @@ public class WorkStatusController extends ErrorHandlingController {
 		}
 		return workStatusComboDtoList;
 	}
+	
+	@RequestMapping(value = "/workStatusController/getWorkStatusComboListByStatus", method = RequestMethod.GET)
+	public @ResponseBody
+	List<WorkStatusComboDto> getWorkStatusComboListByStatus(String contractType, String workStatus) throws Exception {
+		logger.info("WorkStatusController -> getWorkStatusComboListByStatus");
+		return workStatusService.getWorkStatusComboListByStatus(contractType, workStatus);
+	}
 
 	public void setWorkStatusService(WorkStatusService workStatusService) {
 		this.workStatusService = workStatusService;

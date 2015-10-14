@@ -43,7 +43,8 @@
 		<mapper resource="mybatis/otRuleAssignmentSqlMap.xml"/>
 		<mapper resource="mybatis/otRuleHeaderDetailSqlMap.xml"/>
 		<mapper resource="mybatis/clientSqlMap.xml"/>
-		
+		<mapper resource="mybatis/mpRuleAssignmentSqlMap.xml"/>
+		<mapper resource="mybatis/nonSymmetryTaxLocationSqlMap.xml"/>
 	</mappers>
 	
 </configuration>
