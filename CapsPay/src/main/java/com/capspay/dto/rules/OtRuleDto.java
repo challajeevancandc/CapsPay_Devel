@@ -2,6 +2,7 @@ package com.capspay.dto.rules;
 
 import java.io.Serializable;
 import java.util.Date;
+import java.util.List;
 
 public class OtRuleDto implements Serializable {
 
@@ -16,8 +17,8 @@ public class OtRuleDto implements Serializable {
 	private Integer updateCount = 0;
 	private Date updateDatetime;
 	private Long updateUser;
-	//List<OtRuleHeaderDto> otRuleHeaderDtoList;
-	private OtRuleHeaderDto  otRuleHeaderDto;
+	private List<OtRuleHeaderDto> otRuleHeaderDtoList;
+	//private OtRuleHeaderDto  otRuleHeaderDto;
 	public Long getOtRuleId() {
 		return otRuleId;
 	}
@@ -90,21 +91,21 @@ public class OtRuleDto implements Serializable {
 		this.updateUser = updateUser;
 	}
 
-	public OtRuleHeaderDto getOtRuleHeaderDto() {
+	/*public OtRuleHeaderDto getOtRuleHeaderDto() {
 		return otRuleHeaderDto;
 	}
 
 	public void setOtRuleHeaderDto(OtRuleHeaderDto otRuleHeaderDto) {
 		this.otRuleHeaderDto = otRuleHeaderDto;
-	}
+	}*/
 
-	/*public List<OtRuleHeaderDto> getOtRuleHeaderDtoList() {
+	public List<OtRuleHeaderDto> getOtRuleHeaderDtoList() {
 		return otRuleHeaderDtoList;
 	}
 
 	public void setOtRuleHeaderDtoList(List<OtRuleHeaderDto> otRuleHeaderDtoList) {
 		this.otRuleHeaderDtoList = otRuleHeaderDtoList;
-	}*/
+	}
 	
 	
 

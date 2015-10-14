@@ -1,4 +1,4 @@
-Ext.define('CapsPay.model.rules.OtRuleHeader', {
+Ext.define('CapsPay.model.rules.OtRuleDetail', {
 	extend : 'Ext.data.Model',
 	idProperty : 'otRuleDetailId',
 	fields : [ {
