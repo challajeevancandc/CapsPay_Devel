@@ -15,7 +15,10 @@ import com.capspay.dto.combo.LocationComboDto;
 import com.capspay.dto.system.LocationDto;
 import com.capspay.model.system.Location;
 import com.capspay.service.common.ConcurrencyControllServiceUtility;
+import com.capspay.service.symmetry.SymmetryAddressVerificationService;
+import com.capspay.service.symmetry.impl.AddressVerificationData;
 import com.capspay.service.system.LocationService;
+import com.capspay.utils.ApplicationConstants;
 
 /**
  * This service class performs CRUD operation for the su_location table
@@ -31,6 +34,9 @@ public class LocationServiceImpl extends ConcurrencyControllServiceUtility imple
 	@Autowired
 	LocationDao locationDao;
 
+	@Autowired
+	SymmetryAddressVerificationService addressVerificationService;
+	
 	/**
 	 * get all Location values from database and assign it to list of location
 	 * dtos.
@@ -64,6 +70,39 @@ public class LocationServiceImpl extends ConcurrencyControllServiceUtility imple
 				location = getEntityById(Location.class,locationDto.getLocationId());
 				checkConcurrencyControl(location.getUpdateCount(),locationDto.getUpdateCount());
 			}
+			AddressVerificationData avd  = new AddressVerificationData();
+			avd.setOriginalAddress1(locationDto.getAddress1());
+			avd.setOriginalAddress2(ApplicationConstants.EMPTY_STRING);
+			avd.setOriginalCity(locationDto.getCity());
+			avd.setOriginalState(locationDto.getState());
+			avd.setOriginalZip(locationDto.getZip());
+			
+			avd.setOriginalAddress(locationDto.getAddress1()
+					+ ApplicationConstants.STR_COMMA_SPACE
+					+ ApplicationConstants.EMPTY_STRING
+					+ ApplicationConstants.STR_COMMA_SPACE
+					+ locationDto.getCity()
+					+ ApplicationConstants.STR_COMMA_SPACE
+					+ locationDto.getState()
+					+ ApplicationConstants.STR_COMMA_SPACE
+					+ locationDto.getZip());
+		
+			avd = addressVerificationService.geoCodeAddress(avd);
+			
+			if (avd.isGeoCoded()) {
+				locationDto.setAddress1(avd.getNormalizedAddress1());
+				locationDto.setCity(avd.getNormalizedCity());
+				locationDto.setState(avd.getNormalizedState());
+				locationDto.setZip(avd.getNormalizedZip());
+				locationDto.setGeocode(avd.getLocationCode());
+				locationDto.setMunicipalityCode(avd.getMunicipalityCode());
+				locationDto.setSchoolDistrictCode(avd.getSchoolDistrictCode());
+				locationDto.setTransitDistrictCode(avd.getTransitDistrictCode());
+			} else {
+				throw new Exception("Not able to geacode address. Please verify");
+			}
+			
+		
 			BeanUtils.copyProperties(locationDto, location);
 			if (location.getLocationId() <= 0) {
 				location.setLocationId(null);
