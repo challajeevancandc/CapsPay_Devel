@@ -1,114 +1,42 @@
-package com.capspay.model.rules;
+package com.capspay.dto.rules;
 
 import java.io.Serializable;
 import java.math.BigDecimal;
 
-import javax.persistence.Column;
-import javax.persistence.Entity;
-import javax.persistence.GeneratedValue;
-import javax.persistence.GenerationType;
-import javax.persistence.Id;
-import javax.persistence.Table;
+public class OtRuleHeaderDetailDto implements Serializable {
 
-@Entity
-@Table(name = "hg_rule_detail")
-public class OtRuleDetail implements Serializable {
+	private static final long serialVersionUID = -4848505977359223874L;
 
-	private static final long serialVersionUID = -6025633637795283632L;
-	
-	@Id
-	@GeneratedValue(strategy = GenerationType.IDENTITY)
-	@Column(name = "idhg_rule_detail")
 	private Long otRuleDetailId;
-
-	@Column(name = "idhg_rule_header")
 	private Long otRuleHeaderId;
-
-	@Column(name = "day_code")
-	private String daycode;
-
-	@Column(name = "r1_100x", precision = 5, scale = 2)
+	private String dayCode;
 	private BigDecimal r1100x;
-
-	@Column(name = "r2_150x", precision = 5, scale = 2)
 	private BigDecimal r2150x;
-
-	@Column(name = "r3_200x", precision = 5, scale = 2)
 	private BigDecimal r3200x;
-	
-	@Column(name = "r4_mult")
 	private Integer r4Multiplier;
-
-	@Column(name = "r4_hours", precision = 5, scale = 2)
 	private BigDecimal r4Hours;
-
-	@Column(name = "r5_mult")
 	private Integer r5Multiplier;
-
-	@Column(name = "r5_hours", precision = 5, scale = 2)
 	private BigDecimal r5Hours;
-
-	@Column(name = "r6_mult")
 	private Integer r6Multiplier;
-
-	@Column(name = "r6_hours", precision = 5, scale = 2)
 	private BigDecimal r6Hours;
-
-	@Column(name = "r7_mult")
 	private Integer r7Multiplier;
-
-	@Column(name = "r7_hours", precision = 5, scale = 2)
 	private BigDecimal r7Hours;
-
-	@Column(name = "r8_mult")
 	private Integer r8Multiplier;
-
-	@Column(name = "r8_hours", precision = 5, scale = 2)
 	private BigDecimal r8Hours;
-
-	@Column(name = "gold_time_after", precision = 9, scale = 2)
 	private BigDecimal goldTimeAfter;
-
-	@Column(name = "gold_time_round_1st_hour")
 	private Integer isGoldTimeRound1stHour;
-
-	@Column(name = "gold_time_meal_ded_ind")
 	private String goldTimeMealDeductionIndicator;
-
-	@Column(name = "apply_ot_ceiling")
 	private Integer isApplyOtCeiling;
-	
-	@Column(name = "midnight_change_in")
 	private Integer isMidNightChangeIn;
-
-	@Column(name = "midnight_change_out")
 	private Integer isMidNightChangeOut;
-
-	@Column(name = "past_midnight_percent")
 	private BigDecimal pastMidNightPercent;
-
-	@Column(name = "travel_min_mult")
 	private Integer travelMinMultiplier;
-
-	@Column(name = "travel_max_mult")
 	private Integer travelMaxMultiplier;
-
-	@Column(name = "travel_in_min_call")
 	private Integer travelMinCall;
-
-	@Column(name = "ot_premium", precision = 7, scale = 6)
 	private BigDecimal otPremium;
-
-	@Column(name = "travel_outside_MC_counts_to_gold")
 	private Integer travelOutsideMcCountsToGold;
-
-	@Column(name = "short_week_proration_percent", precision = 9, scale = 6)
 	private BigDecimal shortWorkProrationPercent;
-
-	@Column(name = "deleted")
 	private Integer deleted;
-
-	@Column(name = "has_multi_gold_time_rule")
 	private Integer hasMultiGoldTimeRule;
 
 	public Long getOtRuleDetailId() {
@@ -127,12 +55,13 @@ public class OtRuleDetail implements Serializable {
 		this.otRuleHeaderId = otRuleHeaderId;
 	}
 
-	public String getDaycode() {
-		return daycode;
+	
+	public String getDayCode() {
+		return dayCode;
 	}
 
-	public void setDaycode(String daycode) {
-		this.daycode = daycode;
+	public void setDayCode(String dayCode) {
+		this.dayCode = dayCode;
 	}
 
 	public BigDecimal getR1100x() {
@@ -332,7 +261,8 @@ public class OtRuleDetail implements Serializable {
 		return travelOutsideMcCountsToGold;
 	}
 
-	public void setTravelOutsideMcCountsToGold(Integer travelOutsideMcCountsToGold) {
+	public void setTravelOutsideMcCountsToGold(
+			Integer travelOutsideMcCountsToGold) {
 		this.travelOutsideMcCountsToGold = travelOutsideMcCountsToGold;
 	}
 
@@ -340,7 +270,8 @@ public class OtRuleDetail implements Serializable {
 		return shortWorkProrationPercent;
 	}
 
-	public void setShortWorkProrationPercent(BigDecimal shortWorkProrationPercent) {
+	public void setShortWorkProrationPercent(
+			BigDecimal shortWorkProrationPercent) {
 		this.shortWorkProrationPercent = shortWorkProrationPercent;
 	}
 

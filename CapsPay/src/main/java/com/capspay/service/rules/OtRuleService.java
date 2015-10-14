@@ -14,6 +14,6 @@ public interface OtRuleService {
 	List<OtRuleComboDto> getOtRuleComboList();
 	List<OtRuleDto> getOtRuleList();
 	List<RulesEffectiveDateComboDto> getOtRuleEffectiveDateList(Long otRuleId);
-	List<OtRuleHeaderDto> getOtHeaderDetailsList(Long otRuleId, Date effectiveDate);
+	OtRuleHeaderDto getOtHeaderDetailsList(Long otRuleId, Date effectiveDate);
 	
 }

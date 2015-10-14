@@ -17,6 +17,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Repository;
 
 import com.capspay.dao.rules.OtRuleDao;
+import com.capspay.dto.rules.OtRuleHeaderDetailDto;
 import com.capspay.dto.rules.OtRuleHeaderDto;
 import com.capspay.model.rules.OtRule;
 
@@ -63,16 +64,20 @@ public class OtRuleDaoImpl implements OtRuleDao {
 		}
 		return resultList;
 	}
-
+	
 	@Override
-	public List<OtRuleHeaderDto> getOtHeaderDetailsList(Long otRuleId, Date effectiveDate) {
-		logger.info("OTRulesDaoImpl -> getOtHeaderDetailsList");
-		List<OtRuleHeaderDto> otRuleHeaderDtoList = new ArrayList<OtRuleHeaderDto>();
+	public OtRuleHeaderDto getOtHeader(Long otRuleId, Date effectiveDate) {
+		logger.info("OTRulesDaoImpl -> getOtHeader");
 		Map<String, Object> params = new HashMap<String, Object>();
 		params.put("otRuleId", otRuleId);
 		params.put("effectiveDate", effectiveDate);
-		otRuleHeaderDtoList = sessionTemplate.selectList("otRuleHeaderDetailSqlMap.getOtRuleHeaderDetails", params);
-		return otRuleHeaderDtoList;
+		return sessionTemplate.selectOne("otRuleHeaderDetailSqlMap.getOtRuleHeader", params);
+	}
+	
+	@Override
+	public List<OtRuleHeaderDetailDto> getOtHeaderDetails(final Long otRuleHeaderId) {
+		logger.info("OTRulesDaoImpl -> getOtHeaderDetailsList");
+		return sessionTemplate.selectList("otRuleHeaderDetailSqlMap.getOtRuleHeaderDetails", otRuleHeaderId);
 	}
 	
 	public void setEntityManager(EntityManager entityManager) {
