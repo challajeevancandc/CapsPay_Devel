@@ -33,23 +33,23 @@ Ext.define('CapsPay.view.adminview.rules.otrules.OtRuleModel',
 		},
 
 		// for Rule Calc Method List
-		ruleCalcList : {
-			fields : [ 'ruleCalcValue', 'ruleCalcDescription' ],
+		ruleCalcComboList : {
+			fields : [ 'ruleCalcMethod', 'ruleCalcDescription' ],
 			data : [
 					{
-						"ruleCalcValue" : "Grid",
+						"ruleCalcMethod" : "Grid",
 						"ruleCalcDescription" : "Standard OT rule calc, using only the grids"
 					},
 					{
-						"ruleCalcValue" : "Com-DGA",
+						"ruleCalcMethod" : "Com-DGA",
 						"ruleCalcDescription" : "Commercial - Special OT calc methods"
 					},
 					{
-						"ruleCalcValue" : "Jr-DGA",
+						"ruleCalcMethod" : "Jr-DGA",
 						"ruleCalcDescription" : "UPM, Assistant or Associate Dirs - Special OT calc methods"
 					},
 					{
-						"ruleCalcValue" : "Oth-DGA",
+						"ruleCalcMethod" : "Oth-DGA",
 						"ruleCalcDescription" : "Non-Commercial - Special OT calc methods"
 					}
 			// ...
@@ -57,31 +57,31 @@ Ext.define('CapsPay.view.adminview.rules.otrules.OtRuleModel',
 		},
 
 		// for Week-total Calc Method List
-		weekTotalList : {
-			fields : [ 'weekTotalValue', 'weekTotalDescription' ],
+		weekTotalComboList : {
+			fields : [ 'weekTotalCalcMethod', 'weekTotalDescription' ],
 			data : [
 					{
-						"weekTotalValue" : "1x",
+						"weekTotalCalcMethod" : "1x",
 						"weekTotalDescription" : "Check the max hours per week against a sum of straight-time hours paid"
 					},
 					{
-						"weekTotalValue" : "1xWrk",
+						"weekTotalCalcMethod" : "1xWrk",
 						"weekTotalDescription" : "Check the max hours per week against a sum of straight-time hours worked"
 					},
 					{
-						"weekTotalValue" : "ALL",
+						"weekTotalCalcMethod" : "ALL",
 						"weekTotalDescription" : "Check the max hours per week against a sum of all hours paid"
 					},
 					{
-						"weekTotalValue" : "ALLWk",
+						"weekTotalCalcMethod" : "ALLWk",
 						"weekTotalDescription" : "Check the max hours per week against a sum of all hours worked"
 					},
 					{
-						"weekTotalValue" : "SAG7D",
+						"weekTotalCalcMethod" : "SAG7D",
 						"weekTotalDescription" : "Add Weekly OT after subtracting any Daily OT"
 					},
 					{
-						"weekTotalValue" : "DST7D",
+						"weekTotalCalcMethod" : "DST7D",
 						"weekTotalDescription" : "Distribute Weekly OT hours across days"
 					}
 			// ...
@@ -89,32 +89,32 @@ Ext.define('CapsPay.view.adminview.rules.otrules.OtRuleModel',
 		},
 
 		// for days To Count Method List
-		daysToCountList : {
-			fields : [ 'daysToCountValue',
-					'daysToCountDescription' ],
+		daysToCountComboList : {
+			fields : [ 'weekTotalDaysToCount',
+					'weekTotalDaysCountDescription' ],
 			data : [
 					{
-						"daysToCountValue" : "DY1-5",
-						"daysToCountDescription" : "Count Days 1 through 5"
+						"weekTotalDaysToCount" : "DY1-5",
+						"weekTotalDaysCountDescription" : "Count Days 1 through 5"
 					},
 					{
-						"daysToCountValue" : "DY1-6",
-						"daysToCountDescription" : "Count Days 1 through 6"
+						"weekTotalDaysToCount" : "DY1-6",
+						"weekTotalDaysCountDescription" : "Count Days 1 through 6"
 					},
 					{
-						"daysToCountValue" : "ALL",
-						"daysToCountDescription" : "Count all Days"
+						"weekTotalDaysToCount" : "ALL",
+						"weekTotalDaysCountDescription" : "Count all Days"
 					},
 					{
-						"daysToCountValue" : "ALLWD",
-						"daysToCountDescription" : "Count all Work Days"
+						"weekTotalDaysToCount" : "ALLWD",
+						"weekTotalDaysCountDescription" : "Count all Work Days"
 					}
 			// ...
 			]
 		},
 
 		// OTLongDayRules combo list
-		otLongDayRulesList : {
+		otLongDayRulesComboList : {
 			model : 'CapsPay.model.rules.OtLongDayRule',
 			autoLoad : true,
 			proxy : {
