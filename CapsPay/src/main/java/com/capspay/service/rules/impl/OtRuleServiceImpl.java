@@ -16,6 +16,7 @@ import com.capspay.dao.rules.OtRuleDao;
 import com.capspay.dto.combo.OtRuleComboDto;
 import com.capspay.dto.combo.RulesEffectiveDateComboDto;
 import com.capspay.dto.rules.OtRuleDto;
+import com.capspay.dto.rules.OtRuleHeaderDetailDto;
 import com.capspay.dto.rules.OtRuleHeaderDto;
 import com.capspay.model.rules.OtRule;
 import com.capspay.service.rules.OtRuleService;
@@ -79,8 +80,7 @@ public class OtRuleServiceImpl implements OtRuleService {
 	}
 	
 	@Override
-	public List<RulesEffectiveDateComboDto> getOtRuleEffectiveDateList(
-			Long otRuleId) {
+	public List<RulesEffectiveDateComboDto> getOtRuleEffectiveDateList(final Long otRuleId) {
 		List<RulesEffectiveDateComboDto> otRuleEffectiveDates = new ArrayList<RulesEffectiveDateComboDto>();
 		List<Object> effectiveDateList = otRuleDao.getOtRuleEffectiveDateList(otRuleId);
 		int count = 0;
@@ -94,12 +94,20 @@ public class OtRuleServiceImpl implements OtRuleService {
 	}
 
 	@Override
-	public List<OtRuleHeaderDto> getOtHeaderDetailsList(Long otRuleId, Date effectiveDate) {
+	public OtRuleHeaderDto getOtHeaderDetailsList(final Long otRuleId, Date effectiveDate) {
 		logger.info("OtRuleServiceImpl -> getOtHeaderDetailsList");
 		if (effectiveDate == null || effectiveDate.toString().length() < 10) {
 			effectiveDate = new Date();
 		}
-		return this.otRuleDao.getOtHeaderDetailsList(otRuleId, effectiveDate);
+		
+		OtRuleHeaderDto otRuleHeaderDto = this.otRuleDao.getOtHeader(otRuleId, effectiveDate); 
+		
+		if (otRuleHeaderDto != null ) {
+			List<OtRuleHeaderDetailDto> otRuleHeaderDetailDtoList = new ArrayList<OtRuleHeaderDetailDto>();
+			otRuleHeaderDetailDtoList = this.otRuleDao.getOtHeaderDetails(otRuleHeaderDto.getOtRuleHeaderId()); 
+			otRuleHeaderDto.setOtRuleHeaderDetailDtoList(otRuleHeaderDetailDtoList);
+		}
+		return otRuleHeaderDto;
 	}
 	
 	public void setOtRuleDao(OtRuleDao otRuleDao) {

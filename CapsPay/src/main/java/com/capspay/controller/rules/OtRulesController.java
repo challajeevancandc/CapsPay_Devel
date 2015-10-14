@@ -67,7 +67,7 @@ public class OtRulesController {
 	
 	@RequestMapping(value = "/otRulesController/getOtRuleHeaderDetails", method = RequestMethod.GET)
 	public @ResponseBody
-	List<OtRuleHeaderDto> getOtRuleHeaderDetails(final Long otRuleId, final Date effectiveDate) {
+	OtRuleHeaderDto getOtRuleHeaderDetails(final Long otRuleId, final Date effectiveDate) {
 		logger.info("OTRulesController -> getOtRuleHeaderDetails");
 		return this.otRuleService.getOtHeaderDetailsList(otRuleId, effectiveDate);
 	}
