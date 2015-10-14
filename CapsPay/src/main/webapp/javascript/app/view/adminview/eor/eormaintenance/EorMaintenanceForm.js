@@ -10,7 +10,7 @@ Ext.define('CapsPay.view.adminview.eor.eormaintenance.EorMaintenanceForm', {
 	xtype : 'eor-maintenanceform',
 	autoScroll : true,
 	bodyPadding : '5 10 5 10',
-
+	gridReference : 'eorStatusGrid',
 	layout : {
 		type : 'column'
 	},
@@ -66,7 +66,6 @@ Ext.define('CapsPay.view.adminview.eor.eormaintenance.EorMaintenanceForm', {
 			}, {
 				fieldLabel : 'MasterTax Code',
 				xtype : 'customtextfield',
-				name : 'mastertaxCode',
 				margin : '0 0 0 10',
 				maxWidth : 250,
 				labelWidth : 110,
@@ -224,19 +223,29 @@ Ext.define('CapsPay.view.adminview.eor.eormaintenance.EorMaintenanceForm', {
 			xtype : 'label',
 			text : 'W2 Period Information'
 		}, {
-			xtype : 'grid',
+			xtype : 'customgrid',
 			autoScroll : true,
 			flex : 1,
 			maxHeight : 100,
 			border : true,
-			reference : 'w2PeriodInformationGrid',
+			reference : 'eorStatusGrid',
 			bind : {
-				store : '{w2PeriodInformationList}'
+				store : '{eorStatusList}'
 			},
 			columns : [ {
+				text : 'eorStatusId',
+				minWidth : 100,
+				hidden : true,
+				dataIndex : 'eorStatusId'
+			}, {
+				text : 'eorId',
+				minWidth : 100,
+				hidden : true,
+				dataIndex : 'eorId'
+			}, {
 				text : 'Year',
 				minWidth : 100,
-				dataIndex : 'year'
+				dataIndex : 'eorYear'
 			}, {
 				text : 'Status',
 				minWidth : 100,
@@ -249,7 +258,7 @@ Ext.define('CapsPay.view.adminview.eor.eormaintenance.EorMaintenanceForm', {
 			fieldLabel : 'System Message',
 			emptyText : 'Enter system message here..',
 			labelAlign : 'top',
-			
+			name : 'systemMessage'
 		} ]
 
 	} ]

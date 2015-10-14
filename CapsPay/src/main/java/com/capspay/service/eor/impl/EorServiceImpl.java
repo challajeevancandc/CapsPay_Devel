@@ -1,5 +1,6 @@
 package com.capspay.service.eor.impl;
 
+import java.util.ArrayList;
 import java.util.List;
 
 import org.slf4j.Logger;
@@ -11,7 +12,9 @@ import org.springframework.transaction.annotation.Transactional;
 
 import com.capspay.dao.eor.EorDao;
 import com.capspay.dto.eor.EorDto;
+import com.capspay.dto.eor.EorStatusDto;
 import com.capspay.model.eor.Eor;
+import com.capspay.model.eor.EorStatus;
 import com.capspay.service.common.ConcurrencyControllServiceUtility;
 import com.capspay.service.eor.EorService;
 
@@ -56,12 +59,15 @@ public class EorServiceImpl extends ConcurrencyControllServiceUtility implements
 		try {
 			Eor eor = new Eor();
 			if (eorDto.getEorId() != null && eorDto.getEorId() > 0) {
-				eor = getEntityById(Eor.class,eorDto.getEorId());
-				checkConcurrencyControl(eor.getUpdateCount(),eorDto.getUpdateCount());
+				eor = getEntityById(Eor.class, eorDto.getEorId());
+				checkConcurrencyControl(eor.getUpdateCount(), eorDto.getUpdateCount());
 			}
 			BeanUtils.copyProperties(eorDto, eor);
-			if(eor.getEorId() <= 0){
+			if (eor.getEorId() == null || eor.getEorId() <= 0) {
 				eor.setEorId(null);
+				eor.setUpdateCount(0);
+			} else {
+				eor.setUpdateCount(eorDto.getUpdateCount() + 1);
 			}
 			eor = this.eorDao.saveOrUpdateEor(eor);
 			BeanUtils.copyProperties(eor, eorDto);
@@ -70,8 +76,6 @@ public class EorServiceImpl extends ConcurrencyControllServiceUtility implements
 			throw e;
 		}
 	}
-
-	
 	
 	@Override
 	public List<Eor> getEorComboList(String filterParam) throws Exception {
@@ -82,9 +86,25 @@ public class EorServiceImpl extends ConcurrencyControllServiceUtility implements
 			throw e;
 		}
 	}
+	
+	@Override
+	public List<EorStatusDto> getEorStatusList(Long eorId) throws Exception {
+		try {
+			List<EorStatus> eorStatusList = eorDao.getEorStatusList(eorId);
+			List<EorStatusDto> result = new ArrayList<EorStatusDto>();
+			for (EorStatus eorStatus : eorStatusList) {
+				EorStatusDto eorStatusDto = new EorStatusDto();
+				BeanUtils.copyProperties(eorStatus, eorStatusDto);
+				result.add(eorStatusDto);
+			}
+			return result;
+		} catch (Exception e) {
+			throw e;
+		}
+	}
 
 	public void setEorDao(EorDao eorDao) {
 		this.eorDao = eorDao;
 	}
-
+	
 }

@@ -6,7 +6,7 @@
     
     <select id="getEorList" resultType="com.capspay.dto.eor.EorDto">
     	SELECT
-           t1.IDEOR as ideor
+           t1.IDEOR as eorId
           ,t1.CORP_CODE as corpCode
           ,t1.CORP_NAME as corpName
           ,t1.MASTERTAX_CODE as mastertaxCode
