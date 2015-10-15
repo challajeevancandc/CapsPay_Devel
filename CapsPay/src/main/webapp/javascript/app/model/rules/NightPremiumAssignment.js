@@ -6,16 +6,17 @@
 
 Ext.define('CapsPay.model.rules.NightPremiumAssignment', {
 	extend : 'Ext.data.Model',
+	idProperty : 'nightPremiumAssignmentId',
 	fields : [
 			{
-				name : 'id',
+				name : 'nightPremiumAssignmentId',
 				type : 'int'
 			},
 			{
-				name : 'idcontract',
+				name : 'contractId',
 				type : 'int'
 			},
-			{
+			/*{
 				name : 'effectiveDate',
 				type : 'date',
 				convert : function(v, record) {
@@ -23,25 +24,21 @@ Ext.define('CapsPay.model.rules.NightPremiumAssignment', {
 							record.data.effectiveDate), Helper
 							.getDefaultDateFormat());
 				}
-			},
+			},*/
 			{
-				name : 'idunioncontract',
+				name : 'contractUnionId',
 				type : 'int'
 			},
 			{
-				name : 'idschedule',
+				name : 'contractUnionScheduleId',
 				type : 'int'
 			},
 			{
-				name : 'idscheduleoccupation',
+				name : 'contractUnionScheduleOccupationId',
 				type : 'int'
 			},
 			{
-				name : 'idUnionjurisdiction',
-				type : 'int'
-			},
-			{
-				name : 'idhgNightPremium',
+				name : 'nightPremiumId',
 				type : 'int'
 			},
 			{
@@ -64,6 +61,11 @@ Ext.define('CapsPay.model.rules.NightPremiumAssignment', {
 				name : 'budget',
 				type : 'string'
 			},
+			
+			{
+				name : 'sheduleName',
+				type : 'string'
+			},
 			{
 				name : 'projectCategory',
 				type : 'string'
@@ -72,6 +74,11 @@ Ext.define('CapsPay.model.rules.NightPremiumAssignment', {
 				name : 'projectSpecialRule',
 				type : 'string'
 			},
+			{
+				name : 'nightPremiumRuleDescription',
+				type : 'string'
+			},
+			
 			{
 				name : 'deleted',
 				type : 'int'

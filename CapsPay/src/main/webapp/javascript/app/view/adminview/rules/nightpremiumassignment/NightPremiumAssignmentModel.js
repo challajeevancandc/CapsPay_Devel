@@ -24,32 +24,69 @@ Ext.define('CapsPay.view.adminview.rules.nightpremiumassignment.NightPremiumAssi
 				}
 			}
 		},
+		contractUnionComboListByContractId : {
+			model : 'CapsPay.model.setup.ContractUnion',
+			autoLoad : false,
+//							autoDestroy : true,
+			proxy : {
+				type : 'ajax',
+				url : 'contractUnionController/getContractUnionComboListByContractId',
+				reader : {
+					type : 'json',
+					rootProperty : ''
+				}
+			}
+		},
+		contractUnionScheduleComboListByUnionId : {
+			model : 'CapsPay.model.setup.ContractUnionSchedule',
+			autoLoad : false,
+			proxy : {
+				type : 'ajax',
+				url : 'contractUnionScheduleController/getContractUnionScheduleComboListByUnionId',
+				reader : {
+					type : 'json',
+					rootProperty : ''
+				}
+			}
+		},
+		contractUnionScheduleOccupationComboListByScheduleId : {
+			model : 'CapsPay.model.setup.ContractUnionScheduleOccupation',
+			autoLoad : false,
+			proxy : {
+				type : 'ajax',
+				url : 'contractUnionScheduleOccupationController/getContractUnionScheduleOccupationComboListByScheduleId',
+				reader : {
+					type : 'json',
+					rootProperty : ''
+				}
+			}
+		},
 
 		// Budget combo list from lookup by BUDGET
-		budgetList : {
-			model : 'CapsPay.model.system.LookUpTable',
-			autoLoad : true,
-			proxy : {
-				type : 'ajax',
-				url : 'lookupController/getContractTypeList',
-				extraParams : {
-					filterByParam : 'BUDGET'
-				},
-				reader : {
-					type : 'json',
-					rootProperty : ''
-				}
-			}
+		budgetList:{
+			model:'CapsPay.model.system.LookUpTable',
+			autoLoad: true,
+			proxy: {
+		            type: 'ajax',
+		            url:'lookupController/getContractTypeList',
+		            extraParams:{
+		            	lookupName:'BUDGET'		            	
+		            },
+		            reader: {
+		                type: 'json',
+		                rootProperty: ''
+		            }
+		        }
 		},
 		// Budget combo list from lookup by PROJECT-SPECIAL-RULE
-		specialRuleList : {
+		specialRuleComboList : {
 			model : 'CapsPay.model.system.LookUpTable',
 			autoLoad : true,
 			proxy : {
 				type : 'ajax',
 				url : 'lookupController/getContractTypeList',
 				extraParams : {
-					filterByParam : 'PROJECT-SPECIAL-RULE'
+					lookupName : 'PROJECT-SPECIAL-RULE'
 				},
 				reader : {
 					type : 'json',
@@ -57,16 +94,27 @@ Ext.define('CapsPay.view.adminview.rules.nightpremiumassignment.NightPremiumAssi
 				}
 			}
 		},
-		// Budget combo list from lookup by PROJECT-CATEGORY
-		projectCategoryList : {
+		projectCategoryComboList : {
 			model : 'CapsPay.model.system.LookUpTable',
 			autoLoad : true,
 			proxy : {
 				type : 'ajax',
 				url : 'lookupController/getContractTypeList',
 				extraParams : {
-					filterByParam : 'PROJECT-CATEGORY'
+					lookupName : 'PROJECT-CATEGORY'
 				},
+				reader : {
+					type : 'json',
+					rootProperty : ''
+				}
+			}
+		},
+		workZoneComboList : {
+			model : 'CapsPay.model.system.WorkZone',
+			autoLoad : true,
+			proxy : {
+				type : 'ajax',
+				url : 'workZoneController/getWorkZoneComboList',
 				reader : {
 					type : 'json',
 					rootProperty : ''

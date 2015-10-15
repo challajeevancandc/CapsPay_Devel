@@ -36,9 +36,10 @@ Ext.define('CapsPay.view.adminview.rules.nightpremiumassignment.NightPremiumAssi
 			selectOnFocus : true,
 			fieldLabel : 'Contract Name',
 			cls : 'tbLblCls',
-			valueField : 'id',
+			valueField : 'contractId',
 			displayField : 'contractName',
 			emptyText : 'Select Contract...',
+			queryMode : 'local',
 			reference : 'gridNightPremiumContractCmb',
 			labelSeparator : '',
 			width : '50%',
@@ -49,10 +50,10 @@ Ext.define('CapsPay.view.adminview.rules.nightpremiumassignment.NightPremiumAssi
 			bind : {
 				store : '{contractList}'
 			}
-//			,
-//			listeners : {
-//				select : 'onContractSelect'
-//			}
+			,
+			listeners : {
+				select : 'onContractSelect'
+			}
 		} ],
 		columns : [ {
 			xtype : 'rownumberer',
@@ -62,37 +63,37 @@ Ext.define('CapsPay.view.adminview.rules.nightpremiumassignment.NightPremiumAssi
 			hidden : true,
 			minWidth : 100,
 			flex : 1,
-			dataIndex : 'id'
+			dataIndex : 'nightPremiumAssignmentId'
 		}, {
 			text : 'IdhgNightPremium',
 			hidden : true,
 			minWidth : 100,
 			flex : 1,
-			dataIndex : 'idhgNightPremium'
+			dataIndex : 'nightPremiumId'
 		}, {
 			text : 'Idcontract',
 			hidden : true,
 			minWidth : 100,
 			flex : 1,
-			dataIndex : 'idcontract'
+			dataIndex : 'contractId'
 		}, {
 			text : 'Idunioncontract',
 			hidden : true,
 			minWidth : 100,
 			flex : 1,
-			dataIndex : 'idunioncontract'
+			dataIndex : 'contractUnionId'
 		}, {
 			text : 'Idschedule',
 			hidden : true,
 			minWidth : 100,
 			flex : 1,
-			dataIndex : 'idschedule'
+			dataIndex : 'contractUnionScheduleId'
 		}, {
 			text : 'Idscheduleoccupation',
 			hidden : true,
 			minWidth : 100,
 			flex : 1,
-			dataIndex : 'idscheduleoccupation'
+			dataIndex : 'contractUnionScheduleOccupationId'
 		}, {
 			text : 'Update Count',
 			minWidth : 130,
@@ -110,13 +111,13 @@ Ext.define('CapsPay.view.adminview.rules.nightpremiumassignment.NightPremiumAssi
 			minWidth : 90,
 			width: 90,
 			//flex : 1,
-			dataIndex : 'idschedule'
+			dataIndex : 'sheduleName'
 		}, {
 			text : 'Occ Code',
 			minWidth : 90,
 			width: 90,
 			//flex : 1,
-			dataIndex : 'idscheduleoccupation'
+			dataIndex : 'occupationCode'
 		}, {
 			text : 'Budget',
 			minWidth : 110,
@@ -147,7 +148,13 @@ Ext.define('CapsPay.view.adminview.rules.nightpremiumassignment.NightPremiumAssi
 			width: 90,
 			//flex : 1,
 			dataIndex : 'prod'
-		}, {
+		}, 
+		{
+			text : 'Day Type',
+			minWidth : 90,
+			//flex : 1,
+			dataIndex : 'dayType'
+		},{
 			text : 'Rule Name',
 			minWidth : 200,
 			width: 200,
@@ -165,7 +172,14 @@ Ext.define('CapsPay.view.adminview.rules.nightpremiumassignment.NightPremiumAssi
 			hidden : true,
 			flex : 1,
 			dataIndex : 'updateDatetime'
-		}],
+		},{
+			xtype : 'textfield',
+			hidden : true,
+			reference : 'txtContractType',
+			name : 'contractType'
+		}
+		
+		],
 		bind : {
 			store : '{nightPremiumAssignmentList}'
 		},
