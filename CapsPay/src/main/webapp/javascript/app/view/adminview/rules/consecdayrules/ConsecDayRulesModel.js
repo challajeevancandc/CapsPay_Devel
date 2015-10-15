@@ -11,19 +11,31 @@ Ext.define('CapsPay.view.adminview.rules.consecdayrules.ConsecDayRulesModel',
 		alias : 'viewmodel.rules-consecdayrules-viewmodel',
 		stores : {
 			/* Consec Day Rules store declaration */
-			consecDayRulesList : {
+			consecDayRuleList : {
 				model : 'CapsPay.model.rules.ConsecDayRules',
-				autoLoad : false,
+				autoDestroy : true,
+				autoLoad : true,
 				proxy : {
 					type : 'ajax',
-					url : 'consecDayRulesController/getConsecDayRulesList',
+					url : 'consecDayRulesController/getConsecDayRuleList',
 					reader : {
 						type : 'json',
 						rootProperty : ''
 					}
 				}
 			},
-	
+			consecDayRuleEfectiveDateComboList : {
+				fields : [{name:'id',type : 'int'},{name : 'effectiveDate',type:'string'}],
+				autoLoad : false,
+				proxy : {
+					type : 'ajax',
+					url : 'consecDayRulesController/getConsecDayRuleEfectiveDateComboList',
+					reader : {
+						type : 'json',
+						rootProperty : ''
+					}
+				}
+			},
 			// Consec Pay Band combo list
 			payBandList : {
 				model : 'CapsPay.model.rules.ConsecDayPayBand',
