@@ -45,8 +45,11 @@
 		<mapper resource="mybatis/clientSqlMap.xml"/>
 		<mapper resource="mybatis/mpRuleAssignmentSqlMap.xml"/>
 		<mapper resource="mybatis/nonSymmetryTaxLocationSqlMap.xml"/>
+		<mapper resource="mybatis/lookUpTableComboSqlMap.xml"/>
+		<mapper resource="mybatis/trackingKeySetCombosqlMap.xml"/>
+		<mapper resource="mybatis/diskFormatComboSqlMap.xml"/>
+		<mapper resource="mybatis/reportGroupCombosqlMap.xml"/>
 		<mapper resource="mybatis/consecDayRuleAssignmentSqlMap.xml"/>
-		
 	</mappers>
 	
 </configuration>
