@@ -28,7 +28,7 @@ Ext.define('CapsPay.view.adminview.rules.restviolationruleassignment.RestViolati
 						xtype : 'customtextfield',
 						fieldLabel : 'IdhgRVRuleAssignment',
 						hidden : true,
-						name : 'id',
+						name : 'restViolationRuleAssignmentId',
 						anchor : '70%'
 					}, {
 						xtype : 'customtextfield',
@@ -53,133 +53,126 @@ Ext.define('CapsPay.view.adminview.rules.restviolationruleassignment.RestViolati
 								xtype : 'combo',
 								selectOnFocus : true,
 								fieldLabel : 'Union Local',
-								anchor : '40%',
-								valueField : 'unionId',
-								displayField : 'unionId',
-								reference : 'UnionLocalCmb',
-								queryMode : 'local',
+								bind : {
+									store : '{contractUnionComboListByContractId}'
+								},
 								listConfig : {
 									minWidth : 300
 								},
-								/*
-								 * bind : { store : '{}' },
-								 */
-								maxWidth : 170,
-								name : 'unionId'
+								maxWidth : 400,
+								allowBlank : false,
+								forceSelection : true,
+								valueField : 'contractUnionId',
+								displayField : 'unionId',
+								queryMode : 'local',
+								name : 'contractUnionId',
+								reference : 'contractUnoinLocalCmb',
+								listeners : {
+									change : 'onContractUnionLocalSelect'
+								}
 							}, {
 								xtype : 'combo',
 								selectOnFocus : true,
 								fieldLabel : 'Schedule',
-								anchor : '40%',
-								maxWidth : 170,
-								valueField : 'idschedule',
-								displayField : 'idschedule',
-								reference : 'scheduleCmb',
-								queryMode : 'local',
-								listConfig : {
-									minWidth : 300
+								maxWidth : 400,
+								allowBlank : false,
+								bind : {
+									store : '{contractUnionScheduleComboListByUnionId}'
 								},
-								/*
-								 * bind : { store : '{}' },
-								 */
-								name : 'idschedule'
+								valueField : 'contractUnionScheduleId',
+								displayField : 'scheduleName',
+								queryMode : 'local',
+								forceSelection : true,
+								name : 'contractUnionScheduleId',
+								reference : 'contractUnoinScheduleCmb',
+								listeners : {
+									change : 'onContractUnionLocalScheduleSelect'
+								}
 							}, {
 								xtype : 'combo',
 								selectOnFocus : true,
 								fieldLabel : 'Occ Code',
-								anchor : '40%',
-								maxWidth : 170,
-								valueField : 'idscheduleoccupation',
-								displayField : 'idscheduleoccupation',
-								reference : 'occCodeCmb',
-								queryMode : 'local',
-								listConfig : {
-									minWidth : 300
+								maxWidth : 400,
+								bind : {
+									store : '{contractUnionScheduleOccupationComboListByScheduleId}'
 								},
-								/*
-								 * bind : { store : '{}' },
-								 */
-								name : 'idscheduleoccupation'
+								valueField : 'contractUnionScheduleOccupationId',
+								displayField : 'occupationCode',
+								queryMode : 'local',
+								forceSelection : true,
+								name : 'contractUnionScheduleOccupationId'
 							}, {
 								xtype : 'combo',
 								selectOnFocus : true,
 								fieldLabel : 'Budget',
-								anchor : '40%',
-								maxWidth : 170,
-								valueField : 'value',
-								displayField : 'value',
-								queryMode : 'local',
-								forceSelection : true,
 								bind : {
 									store : '{budgetList}'
 								},
-//								listConfig : {
-//									minWidth : 200
-//								},
+								listConfig : {
+									minWidth : 300
+								},
+								maxWidth : 400,
+								valueField : 'value',
+								displayField : 'value',
+								queryMode : 'local',
 								name : 'budget'
 							}, {
 								xtype : 'combo',
 								selectOnFocus : true,
-								fieldLabel : 'Special Rule',
-								anchor : '40%',
-								maxWidth : 170,
-								valueField : 'value',
-								displayField : 'value',
 								queryMode : 'local',
+								displayField : 'value',
+								valueField : 'value',
+								fieldLabel : 'Special Rule',
+								anchor : '100%',
+								maxWidth : 300,
 								forceSelection : true,
 								listConfig : {
 									minWidth : 250
 								},
 								bind : {
-									store : '{specialRuleList}'
+									store : '{specialRuleComboList}'
 								},
 								name : 'projectSpecialRule'
 							}, {
 								xtype : 'combo',
 								selectOnFocus : true,
 								fieldLabel : 'Project Category',
-								anchor : '40%',
-								maxWidth : 170,
+								anchor : '30%',
 								valueField : 'value',
 								displayField : 'value',
 								queryMode : 'local',
 								forceSelection : true,
-//								listConfig : {
-//									minWidth : 250
-//								},
+								maxWidth : 300,
 								bind : {
-									store : '{projectCategoryList}'
+									store : '{projectCategoryComboList}'
 								},
 								name : 'projectCategory'
 							}, {
 								xtype : 'combo',
 								selectOnFocus : true,
 								fieldLabel : 'Work Zone',
-								anchor : '40%',
-								maxWidth : 170,
-								valueField : 'workZone',
-								displayField : 'workZone',
-								reference : 'workZoneCmb',
-								queryMode : 'local',
+								maxWidth : 400,
+								bind : {
+									store : '{workZoneComboList}'
+								},
 								listConfig : {
 									minWidth : 300
 								},
-								/*
-								 * bind : { store : '{}' },
-								 */
-								name : 'workZone'
+								valueField : 'workZone',
+								displayField : 'workZone',
+								queryMode : 'local',
+								forceSelection : true,
+								name : 'workZone',
+								reference : 'workZoneCmb'
 							}, {
 								xtype : 'combo',
 								selectOnFocus : true,
 								fieldLabel : 'Prod',
-								anchor : '40%',
-								width : 220,
+								anchor : '30%',
 								valueField : 'prodValue',
 								displayField : 'prodValue',
 								queryMode : 'local',
-//								listConfig : {
-//									minWidth : 200
-//								},
+								maxWidth : 300,
 								bind : {
 									store : '{prodComboList}'
 								},
@@ -189,51 +182,35 @@ Ext.define('CapsPay.view.adminview.rules.restviolationruleassignment.RestViolati
 								fieldLabel : 'Prior Day Elapsed Hours',
 								maxLength : 5,
 								decimalPrecision : 2,
-								anchor : '40%',
 								width : 220,
-								valueField : 'priorDayElapsedHrs',
-								displayField : 'priorDayElapsedHrs',
-								reference : 'priorDayElapsedHrsCmb',
-								queryMode : 'local',
-								listConfig : {
-									minWidth : 300
-								},
-								/*
-								 * bind : { store : '{}' },
-								 */
-								name : 'priorDayElapsedHrs'
+								anchor : '40%',
+								name : 'priorDayElapsedHours'
 							}, {
 								xtype : 'combo',
 								selectOnFocus : true,
-								fieldLabel : 'Day Number',
-								anchor : '40%',
-								maxWidth : 170,
-								valueField : 'dayNumber',
-							    displayField : 'description',
 								queryMode : 'local',
+								displayField : 'description',
+								valueField : 'dayNumber',
+								fieldLabel : 'Day Number',
+								anchor : '100%',
+								maxWidth : 300,
 								forceSelection : true,
-//								listConfig : {
-//									minWidth : 300
-//								},
 								bind : {
 									store : '{dayNumberComboList}'
-							    },
+								},
 								name : 'dayNumber'
 							}, {
 								xtype : 'combo',
 								selectOnFocus : true,
-								fieldLabel : 'Day of Week',
-								anchor : '40%',
-								maxWidth : 170,
-								valueField : 'dayOfWeek',
-								displayField : 'dayOfWeekDescription',
 								queryMode : 'local',
+								displayField : 'dayOfWeekDescription',
+								valueField : 'dayOfWeek',
+								fieldLabel : 'Day of Week',
+								anchor : '100%',
+								maxWidth : 300,
 								forceSelection : true,
-//								listConfig : {
-//									minWidth : 200
-//								},
 								bind : {
-									store : '{dayOfWeekList}'
+									store : '{dayOfWeekComboList}'
 								},
 								name : 'dayOfWeek'
 							}, {
@@ -242,7 +219,7 @@ Ext.define('CapsPay.view.adminview.rules.restviolationruleassignment.RestViolati
 								fieldLabel : 'Rest Violation Rule',
 								anchor : '40%',
 								maxWidth : 170,
-								valueField : 'id',
+								valueField : 'restViolationRuleId',
 								displayField : 'ruleName',
 								queryMode : 'local',
 								forceSelection : true,
@@ -252,16 +229,22 @@ Ext.define('CapsPay.view.adminview.rules.restviolationruleassignment.RestViolati
 								listConfig : {
 									minWidth : 300
 								},
-								name : 'idhgRestViolationRule'
+								name : 'restViolationRuleId',
+								listeners : {
+									select : 'onRestViolationRuleSelect'
+								}
 							} ]
 						}, {
-							xtype : 'customtextarea',
-							// fieldLabel : 'Max Hourly Rate',
-							width : '65%',
-							maxWidth : 350,
-							height : 100,
+							columnWidth : .4,
 							margin : '0 0 0 10',
-							name : ''
+							xtype : 'customtextarea',
+							height : 100,
+							maxWidth : 350,
+							width : '65%',
+							name : 'description',
+							reference : 'dspDescription',
+							editable : false,
+							name : 'restViolationRuleDescription'
 						}
 
 						]

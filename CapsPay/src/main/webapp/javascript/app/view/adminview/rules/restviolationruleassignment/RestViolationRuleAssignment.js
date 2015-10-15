@@ -43,10 +43,10 @@ Ext.define('CapsPay.view.adminview.rules.restviolationruleassignment.RestViolati
 											selectOnFocus : true,
 											fieldLabel : 'Contract Name',
 											cls : 'tbLblCls',
-											valueField : 'id',
+											valueField : 'contractId',
 											displayField : 'contractName',
 											emptyText : 'Select Contract...',
-											reference : 'gridRestViolationRuleAssignContractCmb',
+											reference : 'contractComboForRVRuleAssignment',
 											labelSeparator : '',
 											width : '50%',
 											maxWidth : 450,
@@ -56,50 +56,50 @@ Ext.define('CapsPay.view.adminview.rules.restviolationruleassignment.RestViolati
 											bind : {
 												store : '{contractList}'
 											}
-										// ,
-										// listeners : {
-										// select : 'onContractSelect'
-										// }
+										 ,
+										 listeners : {
+										 select : 'onContractNameSelect'
+										 }
 										} ],
 								columns : [ {
 									xtype : 'rownumberer',
 									width : 40
 								}, {
-									text : 'IdhgRVRuleAssignment',
+									text : 'Rest Violation Rule Assignment Id',
 									hidden : true,
 									minWidth : 100,
 									flex : 1,
-									dataIndex : 'id'
+									dataIndex : 'restViolationRuleAssignmentId'
 								}, {
-									text : 'IdhgRestViolationRule',
+									text : 'RestViolationRuleId',
 									hidden : true,
 									minWidth : 100,
 									flex : 1,
-									dataIndex : 'idhgRestViolationRule'
+									dataIndex : 'restViolationRuleId'
 								}, {
-									text : 'Idcontract',
+									text : 'Contract Id',
 									hidden : true,
 									minWidth : 100,
 									flex : 1,
-									dataIndex : 'idcontract'
+									dataIndex : 'contractId'
 								}, {
-									text : 'Idunioncontract',
+									text : 'ContractUnion Id',
 									hidden : true,
 									minWidth : 100,
 									flex : 1,
-									dataIndex : 'idunioncontract'
+									dataIndex : 'contractUnionId'
 								}, {
-									text : 'Idschedule',
+									text : 'Schedule Id',
 									hidden : true,
 									minWidth : 100,
 									flex : 1,
-									dataIndex : 'idschedule'
+									dataIndex : 'contractUnionScheduleId'
 								}, {
-									text : 'Idscheduleoccupation',
+									text : 'ScheduleoccupationId',
 									hidden : true,
 									minWidth : 100,
 									flex : 1,
-									dataIndex : 'idscheduleoccupation'
+									dataIndex : 'contractUnionScheduleOccupationId'
 								}, {
 									text : 'Update Count',
 									minWidth : 130,
@@ -115,12 +115,12 @@ Ext.define('CapsPay.view.adminview.rules.restviolationruleassignment.RestViolati
 									text : 'Schedule',
 									minWidth : 90,
 									// flex : 1,
-									dataIndex : 'idschedule'
+									dataIndex : 'contractUnionScheduleOccupationId'
 								}, {
 									text : 'Occ Code',
 									minWidth : 90,
 									// flex : 1,
-									dataIndex : 'idscheduleoccupation'
+									dataIndex : 'contractUnionScheduleOccupationId'
 								}, {
 									text : 'Budget',
 									minWidth : 110,
@@ -150,7 +150,7 @@ Ext.define('CapsPay.view.adminview.rules.restviolationruleassignment.RestViolati
 									text : 'Prior Day Elapsed Hrs',
 									minWidth : 130,
 									// flex : 1,
-									dataIndex : 'priorDayElapsedHrs'
+									dataIndex : 'priorDayElapsedHours'
 								}, {
 									text : 'Day Number',
 									minWidth : 120,

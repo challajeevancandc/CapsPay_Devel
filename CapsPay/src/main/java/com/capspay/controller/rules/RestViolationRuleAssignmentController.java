@@ -4,11 +4,16 @@ import java.util.List;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.bind.annotation.RestController;
+
+import com.capspay.controller.ErrorHandlingController;
+import com.capspay.dto.rules.RestViolationRuleAssignmentDto;
+import com.capspay.service.rules.RestViolationRuleAssignmentService;
 
 
 
@@ -19,8 +24,12 @@ import org.springframework.web.bind.annotation.RestController;
  */
 
 @RestController
-public class RestViolationRuleAssignmentController {
+public class RestViolationRuleAssignmentController extends ErrorHandlingController {
+	
 	private static final Logger logger = LoggerFactory.getLogger(RestViolationRuleAssignmentController.class);
+	
+	@Autowired
+	RestViolationRuleAssignmentService restViolationRuleAssignmentService;
 	
 	/**
 	 * get all Rest Violation Rule Assignment list of Rules section(admin)
@@ -30,14 +39,14 @@ public class RestViolationRuleAssignmentController {
 
 	@RequestMapping(value = "/restViolationRuleAssignmentController/getRestViolationRuleAssignmentList", method = RequestMethod.GET)
 	public @ResponseBody
-	List<Object> getRestViolationRuleAssignmentList() {
+	List<RestViolationRuleAssignmentDto> getRestViolationRuleAssignmentList(Long contractId) throws Exception {
+		logger.info("RestViolationRuleAssignmentController -> getRestViolationRuleAssignmentList");
 		try {
-			logger.info("RestViolationRuleAssignmentController -> getRestViolationRuleAssignmentList");
-
+			return restViolationRuleAssignmentService.getRestViolationRuleAssignmentList(contractId);
 		} catch (Exception e) {
 			e.printStackTrace();
+			throw e;
 		}
-		return null;
 	}
 	
 	/**
@@ -46,12 +55,13 @@ public class RestViolationRuleAssignmentController {
 	 */
 	@RequestMapping(value = "/restViolationRuleAssignmentController/saveOrUpdateRestViolationRuleAssignment", method = RequestMethod.POST, headers = "Accept=application/json")
 	public @ResponseBody
-	Object saveOrUpdateRestViolationRuleAssignment(@RequestBody Object object) {
+	RestViolationRuleAssignmentDto saveOrUpdateRestViolationRuleAssignment(@RequestBody RestViolationRuleAssignmentDto restViolationRuleAssignmentDto) throws Exception {
+		logger.info("RestViolationRuleAssignmentController -> saveOrUpdateRestViolationRuleAssignment");
 		try {
-			logger.info("RestViolationRuleAssignmentController -> saveOrUpdateRestViolationRuleAssignment");
+			return this.restViolationRuleAssignmentService.saveOrUpdateRestViolationRuleAssignment(restViolationRuleAssignmentDto);
 		} catch (Exception e) {
 			e.printStackTrace();
+			throw e;
 		}
-		return null;
 	}
 }
