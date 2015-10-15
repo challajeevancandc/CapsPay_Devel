@@ -19,8 +19,7 @@ import com.capspay.model.reports.ReportGroupDetail;
 @SuppressWarnings("unchecked")
 public class ReportGroupDetailDaoImpl implements ReportGroupDetailDao {
 
-	public static final Logger logger = LoggerFactory
-			.getLogger(ReportGroupDetailDaoImpl.class);
+	public static final Logger logger = LoggerFactory.getLogger(ReportGroupDetailDaoImpl.class);
 
 	@PersistenceContext
 	private EntityManager entityManager;
@@ -35,15 +34,11 @@ public class ReportGroupDetailDaoImpl implements ReportGroupDetailDao {
 	public List<Object[]> getReportComboList() {
 		logger.info("ReportGroupDetailDaoImpl -> getReportComboList");
 		List<Object[]> resultList = new ArrayList<Object[]>();
-		try {
-			Query resultQuery = entityManager.createNativeQuery("SELECT t1.idreport, t1.report_code, t1.report_name, t1.is_kodak_report FROM rp_param p "
-					+ "inner join rp_report_param rp on p.idparam = rp.idParam and rp.Deleted = 0 "
-					+ "inner join rp_report t1 on t1.idreport = rp.idreport and t1.Deleted = 0 "
-					+ "WHERE p.param_name = 'pInvoiceGroup' and p.Deleted = 0  ORDER BY t1.report_name;");
-			resultList = (List<Object[]>) resultQuery.getResultList();
-		} catch (Exception e) {
-			e.printStackTrace();
-		}
+		Query resultQuery = entityManager.createNativeQuery("SELECT t1.idreport, t1.report_code, t1.report_name, t1.is_kodak_report FROM rp_param p "
+						+ "inner join rp_report_param rp on p.idparam = rp.idParam and rp.Deleted = 0 "
+						+ "inner join rp_report t1 on t1.idreport = rp.idreport and t1.Deleted = 0 "
+						+ "WHERE p.param_name = 'pInvoiceGroup' and p.Deleted = 0  ORDER BY t1.report_name;");
+		resultList = (List<Object[]>) resultQuery.getResultList();
 		return resultList;
 	}
 
@@ -58,13 +53,9 @@ public class ReportGroupDetailDaoImpl implements ReportGroupDetailDao {
 		logger.info("ReportGroupDetailDaoImpl -> getReportGroupDetailList");
 		List<ReportGroupDetail> reportGroupDetailList = new ArrayList<ReportGroupDetail>();
 		Query resultQuery = null;
-		try {
-			resultQuery = entityManager.createNamedQuery(ReportGroupDetail.GET_REPORT_GROUP_DETAIL_LIST_BY_REPORT_GROUP);
-			resultQuery.setParameter("reportGroupId", reportGroupId);
-			reportGroupDetailList = resultQuery.getResultList();
-		} catch (Exception e) {
-			e.printStackTrace();
-		}
+		resultQuery = entityManager.createNamedQuery(ReportGroupDetail.GET_REPORT_GROUP_DETAIL_LIST_BY_REPORT_GROUP);
+		resultQuery.setParameter("reportGroupId", reportGroupId);
+		reportGroupDetailList = resultQuery.getResultList();
 		return reportGroupDetailList;
 	}
 	
@@ -75,11 +66,7 @@ public class ReportGroupDetailDaoImpl implements ReportGroupDetailDao {
 	@Override
 	public ReportGroupDetail saveOrUpateReportGroupDetail(ReportGroupDetail reportGroupDetail) {
 		logger.info("ReportGroupDetailDaoImpl -> saveOrUpateReportGroupDetail");
-		try {
-			reportGroupDetail = entityManager.merge(reportGroupDetail);
-		} catch (Exception e) {
-			e.printStackTrace();
-		}
+		reportGroupDetail = entityManager.merge(reportGroupDetail);
 		return reportGroupDetail;
 	}
 
@@ -91,11 +78,7 @@ public class ReportGroupDetailDaoImpl implements ReportGroupDetailDao {
 	public Report getReportById(final Long reportId){
 		logger.info("ReportGroupDetailDaoImpl -> getReportById");
 		Report report = new Report();
-		try {
-			report = (Report)entityManager.find(Report.class, reportId);
-		} catch (Exception e) {
-			e.printStackTrace();
-		}
+		report = (Report) entityManager.find(Report.class, reportId);
 		return report;
 	}
 

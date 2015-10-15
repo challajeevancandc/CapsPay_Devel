@@ -17,8 +17,7 @@ import com.capspay.model.reports.ReportGroup;
 @Repository
 public class ReportGroupDaoImpl implements ReportGroupDao {
 
-	public static final Logger logger = LoggerFactory
-			.getLogger(ReportGroupDaoImpl.class);
+	public static final Logger logger = LoggerFactory.getLogger(ReportGroupDaoImpl.class);
 
 	@PersistenceContext
 	private EntityManager entityManager;
@@ -53,15 +52,11 @@ public class ReportGroupDaoImpl implements ReportGroupDao {
 	public List<Object[]> reportGroupComboWithDetailList() {
 		logger.info("ReportGroupDaoImpl -> reportGroupComboWIthDetailList");
 		List<Object[]> resultList = new ArrayList<Object[]>();
-		try {
-			Query resultQuery = entityManager.createNativeQuery("SELECT DISTINCT t1.idReport_group, t1.report_group_code "
-					+ "FROM rp_report_group t1 INNER JOIN rp_report_group_detail t2 ON t2.idReport_group = t1.idReport_group and t2.deleted = 0 "
-					+ " INNER JOIN rp_report t3 ON t3.idReport = t2.idReport and t3.deleted = 0 "
-					+ " WHERE t1.Deleted = 0 ORDER BY t1.report_group_code");
-			resultList = (List<Object[]>) resultQuery.getResultList();
-		} catch (Exception e) {
-			e.printStackTrace();
-		}
+		Query resultQuery = entityManager.createNativeQuery("SELECT DISTINCT t1.idReport_group, t1.report_group_code "
+						+ "FROM rp_report_group t1 INNER JOIN rp_report_group_detail t2 ON t2.idReport_group = t1.idReport_group and t2.deleted = 0 "
+						+ " INNER JOIN rp_report t3 ON t3.idReport = t2.idReport and t3.deleted = 0 "
+						+ " WHERE t1.Deleted = 0 ORDER BY t1.report_group_code");
+		resultList = (List<Object[]>) resultQuery.getResultList();
 		return resultList;
 	}
 	
