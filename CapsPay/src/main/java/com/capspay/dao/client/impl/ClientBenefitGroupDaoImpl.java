@@ -35,7 +35,6 @@ public class ClientBenefitGroupDaoImpl implements ClientBenefitGroupDao {
 		resultQuery.setParameter("clientId", clientId);
 		clientBenefitGroupList =  resultQuery.getResultList();
 		return clientBenefitGroupList;
-		
 	}
 	
 	/**

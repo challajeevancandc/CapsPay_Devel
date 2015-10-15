@@ -38,7 +38,6 @@ public class ClientExpenseCostCodeDaoImpl implements ClientExpenseCostCodeDao {
 	public List<ClientExpenseCostCodeDto> getClientExpenseCostCodeList(Long clientId, Long contractId) {
 		logger.info("ClientExpenseCostCodeDaoImpl -> getClientExpenseCostCodeList");
 		List<ClientExpenseCostCodeDto> clientExpenseCostCodeDtoList = new ArrayList<ClientExpenseCostCodeDto>();
-		
 		Map<String, Object> parms = new HashMap<String, Object>();
 		parms.put("clientId", clientId);
 		parms.put("contractId", contractId);

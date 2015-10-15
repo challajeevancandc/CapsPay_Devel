@@ -23,7 +23,7 @@ import com.capspay.model.eor.EorSUI;
  */
 @Repository
 public class EorSUIDaoImpl implements EorSUIDao {
-	
+
 	private static final Logger logger = LoggerFactory.getLogger(EorSUIDaoImpl.class);
 
 	@PersistenceContext
@@ -34,15 +34,11 @@ public class EorSUIDaoImpl implements EorSUIDao {
 	public List<EorSUI> getEorSUIList(final Long eorId, final Integer year) {
 		logger.info("EorSUIDaoImpl -> getEorSUIList");
 		List<EorSUI> eorSuiList = new ArrayList<EorSUI>();
-		try {
-			Query query = entityManager.createNamedQuery(EorSUI.GET_EOR_SUI_LIST_BY_EOR);
-			query.setParameter("eorId", eorId);
-			query.setParameter("year", year);
-			eorSuiList = query.getResultList();
-		} catch (Exception e) {
-			e.printStackTrace();
-		}
-		return  eorSuiList;
+		Query query = entityManager.createNamedQuery(EorSUI.GET_EOR_SUI_LIST_BY_EOR);
+		query.setParameter("eorId", eorId);
+		query.setParameter("year", year);
+		eorSuiList = query.getResultList();
+		return eorSuiList;
 	}
 
 	/**
@@ -61,40 +57,22 @@ public class EorSUIDaoImpl implements EorSUIDao {
 	 * @author svangara
 	 */
 
-	
 	@Override
 	@SuppressWarnings("unchecked")
-	public List<Object[]> getYearComboList(final Long eorId, final String filterParam) {
-		
+	public List<Object[]> getYearComboList(final Long eorId,final String filterParam) {
+
 		logger.info("EorSUIDaoImpl -> getYearEorSUIComboList");
 		ArrayList<Object[]> eorSuiComboList = new ArrayList<Object[]>();
-		try {
-			Query query = entityManager.createNamedQuery(EorSUI.GET_Eor_SUI_YEAR_COMBO_LIST_BY_EOR);
-			query.setParameter("eorId", eorId);
-			List<Object[]> yearList =  query.getResultList();
-			Iterator<Object[]> it = yearList.iterator();
-			while (it.hasNext()) {
-				Object[] yearObj =  (Object[])it.next();
-				eorSuiComboList.add(yearObj);
-			}
-		} catch (Exception e) {
-			e.printStackTrace();
+
+		Query query = entityManager.createNamedQuery(EorSUI.GET_Eor_SUI_YEAR_COMBO_LIST_BY_EOR);
+		query.setParameter("eorId", eorId);
+		List<Object[]> yearList = query.getResultList();
+		Iterator<Object[]> it = yearList.iterator();
+		while (it.hasNext()) {
+			Object[] yearObj = (Object[]) it.next();
+			eorSuiComboList.add(yearObj);
 		}
 		return eorSuiComboList;
-		
-		
-		
-		/*List<Integer> eorSuiComboList = new ArrayList<Integer>();
-		logger.info("EorSUIDaoImpl -> getYearEorSUIComboList");
-		try {
-			Query query = entityManager.createNativeQuery("SELECT DISTINCT year FROM aa_eor_sui e WHERE e.deleted = 0 AND e.ideor = :eorId ORDER BY e.year");
-			query.setParameter("eorId", eorId);
-			return (List<Integer>) query.getResultList();
-		} catch (Exception e) {
-			e.printStackTrace();
-		}
-		return eorSuiComboList;*/
-		
 	}
 
 	public EntityManager getEntityManager() {

@@ -40,7 +40,6 @@ public class ClientCoordinatorDaoImpl implements ClientCoordinatorDao {
 		List<ClientCoordinatorDto> clientCoordinatorList = new ArrayList<ClientCoordinatorDto>();
 		clientCoordinatorList = sessionTemplate.selectList("clientCoordinatorSqlMap.getClientCoordinatorList", clientId);
 		return clientCoordinatorList;
-		
 	}
 	
 	/**
@@ -49,11 +48,7 @@ public class ClientCoordinatorDaoImpl implements ClientCoordinatorDao {
 	@Override
 	public ClientCoordinator saveOrUpdateClientCoordinator(ClientCoordinator clientCoordinator) {
 		logger.info("ClientCoordinatorDaoImpl -> saveOrUpdateClientCoordinator");
-		try {
-			clientCoordinator = entityManager.merge(clientCoordinator);
-		} catch (Exception e) {
-			e.printStackTrace();
-		}
+		clientCoordinator = entityManager.merge(clientCoordinator);
 		return clientCoordinator;
 	}
 	
@@ -65,15 +60,7 @@ public class ClientCoordinatorDaoImpl implements ClientCoordinatorDao {
 	public List<UserClientCoordinatorComboDto> getClientCoordinatorComboList() {
 		List<UserClientCoordinatorComboDto> clientCoordinatorComboList = new ArrayList<UserClientCoordinatorComboDto>();
 		logger.info("ClientCoordinatorsDaoImpl -> getClientCoordinatorComboList");
-		try {
-			/*Query resultQuery = entityManager.createNamedQuery(User.GET_CLIENT_COORDINATOR_COMBO_LIST);
-			clientCoordinatorComboList =  resultQuery.getResultList();*/
-			
-			clientCoordinatorComboList = sessionTemplate.selectList("userSqlMap.getClientCoordinatorComboList");
-			
-		} catch (Exception e) {
-			e.printStackTrace();
-		}
+		clientCoordinatorComboList = sessionTemplate.selectList("userSqlMap.getClientCoordinatorComboList");
 		return clientCoordinatorComboList;
 	}
 	
@@ -85,11 +72,7 @@ public class ClientCoordinatorDaoImpl implements ClientCoordinatorDao {
 	public User getUserById(final Long securityUserId){
 		logger.info("ClientCoordinatorsDaoImpl -> getUserById");
 		User user = new User();
-		try {
-			user = (User)entityManager.find(User.class, securityUserId);
-		} catch (Exception e) {
-			e.printStackTrace();
-		}
+		user = (User)entityManager.find(User.class, securityUserId);
 		return user;
 	}
 	
@@ -101,11 +84,7 @@ public class ClientCoordinatorDaoImpl implements ClientCoordinatorDao {
 	public Client getClientById(final Long clientId){
 		logger.info("ClientCoordinatorsDaoImpl -> getClientById");
 		Client client = new Client();
-		try {
-			client = (Client)entityManager.find(Client.class, clientId);
-		} catch (Exception e) {
-			e.printStackTrace();
-		}
+		client = (Client) entityManager.find(Client.class, clientId);
 		return client;
 	}
 	

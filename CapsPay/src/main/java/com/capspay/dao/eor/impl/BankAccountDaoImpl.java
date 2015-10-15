@@ -39,31 +39,21 @@ public class BankAccountDaoImpl implements BankAccountDao {
 	public List<BankAccountDto> getBankAccountList(Long eorId) {
 		logger.info("BankAccountDaoImpl -> getBankAccountList");
 		List<BankAccountDto> bankAccountList = new ArrayList<BankAccountDto>();
-		BankAccountDto bankAccount=new BankAccountDto();
-		try {
-			bankAccount.setEorId(eorId);
-			bankAccountList = sessionTemplate.selectList("bankAccountMap.getBankAccountsList",bankAccount);
-			
-		} catch (Exception e) {
-			e.printStackTrace();
-		}
-		return bankAccountList;	
+		BankAccountDto bankAccount = new BankAccountDto();
+		bankAccount.setEorId(eorId);
+		bankAccountList = sessionTemplate.selectList("bankAccountMap.getBankAccountsList", bankAccount);
+		return bankAccountList;
 	}
 	
 	@Override
 	public List<BankAccountComboDto> getBankAccountComboListAP(Long eorId, String bankNumber) {
 		logger.info("BankAccountDaoImpl -> getBankAccountComboListAP");
 		List<BankAccountComboDto> bankAccountList = new ArrayList<BankAccountComboDto>();
-		try {
-			Map<String, Object> parameterMap = new HashMap<String, Object>();
-			parameterMap.put("eorId", eorId);
-			parameterMap.put("bankNumber", bankNumber);
-			bankAccountList = sessionTemplate.selectList("bankAccountMap.getBankAccountComboListAP",parameterMap);
-			
-		} catch (Exception e) {
-			e.printStackTrace();
-		}
-		return bankAccountList;	
+		Map<String, Object> parameterMap = new HashMap<String, Object>();
+		parameterMap.put("eorId", eorId);
+		parameterMap.put("bankNumber", bankNumber);
+		bankAccountList = sessionTemplate.selectList("bankAccountMap.getBankAccountComboListAP", parameterMap);
+		return bankAccountList;
 	}
 
 	public void setEntityManager(EntityManager entityManager) {

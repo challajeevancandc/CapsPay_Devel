@@ -42,12 +42,11 @@ public class ClientOtherPayCostCodeDaoImpl implements ClientOtherPayCostCodeDao 
 	public List<ClientOtherPayCostCodeDto> getClientOtherPayCostCodeList(Long clientId, Long contractId) {
 		logger.info("ClientOtherPayCostCodeDaoImpl -> getClientOtherPayCostCodeList");
 		List<ClientOtherPayCostCodeDto> clientOtherPayCostCodeDto = new ArrayList<ClientOtherPayCostCodeDto>();
-		
 		Map<String, Object> params = new HashMap<String, Object>();
-			params.put("clientId", clientId);
-			params.put("contractId", contractId);
-			clientOtherPayCostCodeDto = sessionTemplate.selectList("clientOtherPayCostCodeSqlMap.getclientOtherPayCostCodeList", params);
-		    return clientOtherPayCostCodeDto;
+		params.put("clientId", clientId);
+		params.put("contractId", contractId);
+		clientOtherPayCostCodeDto = sessionTemplate.selectList("clientOtherPayCostCodeSqlMap.getclientOtherPayCostCodeList",params);
+		return clientOtherPayCostCodeDto;
 	}
 
 	/**
@@ -65,8 +64,7 @@ public class ClientOtherPayCostCodeDaoImpl implements ClientOtherPayCostCodeDao 
 		logger.info("ClientOtherPayCostCodeDaoImpl -> getClientOtherPayCostCodeListById");
 		ClientOtherPayCostCodeDto clientOtherPayCostCodeDto = new ClientOtherPayCostCodeDto();
 		clientOtherPayCostCodeDto = sessionTemplate.selectOne("clientOtherPayCostCodeSqlMap.getclientOtherPayCostCodeListById", clientOtherPayCostCodeId);
-		return clientOtherPayCostCodeDto;
-		
+		return clientOtherPayCostCodeDto;	
 	}
 
 	public void setEntityManager(EntityManager entityManager) {

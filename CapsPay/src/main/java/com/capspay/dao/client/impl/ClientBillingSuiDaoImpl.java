@@ -28,12 +28,12 @@ public class ClientBillingSuiDaoImpl implements ClientBillingSuiDao {
 	public List<ClientBillingSui> getClientBillingSuiList(final Long eorId,final Long clientId, final Integer year) {
 		logger.info("ClientBillingSuiDaoImpl -> getClientBillingSuiList");
 		List<ClientBillingSui> clientBillingSuiList = new ArrayList<ClientBillingSui>();
-			Query query = entityManager.createNamedQuery(ClientBillingSui.GET_CLIENT_BILLING_SUI_LIST);
-			query.setParameter("eorId", eorId);
-			query.setParameter("clientId", clientId);
-			query.setParameter("year", year);
-			clientBillingSuiList = query.getResultList();
-			return clientBillingSuiList;
+		Query query = entityManager.createNamedQuery(ClientBillingSui.GET_CLIENT_BILLING_SUI_LIST);
+		query.setParameter("eorId", eorId);
+		query.setParameter("clientId", clientId);
+		query.setParameter("year", year);
+		clientBillingSuiList = query.getResultList();
+		return clientBillingSuiList;
 	}
 	
 	/**
@@ -44,18 +44,17 @@ public class ClientBillingSuiDaoImpl implements ClientBillingSuiDao {
 	@Override
 	@SuppressWarnings("unchecked")
 	public List<Object[]> getClientBillingSuiYearComboList(final Long eorId, final String filterParam) {
-		
 		logger.info("ClientBillingSuiDaoImpl -> getClientBillingSuiYearComboList");
 		ArrayList<Object[]> clientBillingSuiYearComboList = new ArrayList<Object[]>();
-			Query query = entityManager.createNativeQuery("SELECT DISTINCT cl.year, cl.deleted FROM cl_client_sui cl WHERE cl.deleted = 0 AND cl.ideor =:eorId ORDER BY cl.year ");
-			query.setParameter("eorId", eorId);
-			List<Object[]> yearList =  query.getResultList();
-			Iterator<Object[]> it = yearList.iterator();
-			while (it.hasNext()) {
-				Object[] yearObj =  (Object[])it.next();
-				clientBillingSuiYearComboList.add(yearObj);
-			}
-			return clientBillingSuiYearComboList;
+		Query query = entityManager.createNativeQuery("SELECT DISTINCT cl.year, cl.deleted FROM cl_client_sui cl WHERE cl.deleted = 0 AND cl.ideor =:eorId ORDER BY cl.year ");
+		query.setParameter("eorId", eorId);
+		List<Object[]> yearList = query.getResultList();
+		Iterator<Object[]> it = yearList.iterator();
+		while (it.hasNext()) {
+			Object[] yearObj = (Object[]) it.next();
+			clientBillingSuiYearComboList.add(yearObj);
+		}
+		return clientBillingSuiYearComboList;
 	}
 	
 	@Override
