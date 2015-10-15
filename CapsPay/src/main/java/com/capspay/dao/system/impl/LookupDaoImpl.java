@@ -7,11 +7,14 @@ import javax.persistence.EntityManager;
 import javax.persistence.PersistenceContext;
 import javax.persistence.Query;
 
+import org.mybatis.spring.SqlSessionTemplate;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Repository;
 
 import com.capspay.dao.system.LookupDao;
+import com.capspay.dto.combo.LookupComboDto;
 import com.capspay.model.system.Lookup;
 
 /**
@@ -27,6 +30,9 @@ public class LookupDaoImpl implements LookupDao {
 	@PersistenceContext
 	private EntityManager entityManager;
 
+	@Autowired
+	private SqlSessionTemplate sessionTemplate;
+	
 	@Override
 	@SuppressWarnings("unchecked")
 	public List<Lookup> getAllLookupDetails() {
@@ -52,18 +58,27 @@ public class LookupDaoImpl implements LookupDao {
 	 * This is common code to get the list of values of lookup table for combo
 	 * field based upon some filter criteria
 	 * 
-	 * @author kshahu
+	 * @author svangara
 	 */
 
 	@Override
-	@SuppressWarnings("unchecked")
-	public List<Lookup> getLookupComboList(String lookupName) {
+	public List<LookupComboDto> getLookupComboList(String lookupName) {
 		logger.info("LookupDaoImpl -> getLookupComboList");
-		List<Lookup> lookupComboList = new ArrayList<Lookup>();
-		Query resultQuery = entityManager.createNamedQuery(Lookup.GET_LOOK_UP_COMBO_LIST_BY_LOOKUPNAME);
-		resultQuery.setParameter("lookupName", lookupName);
-		lookupComboList =  resultQuery.getResultList();
+		List<LookupComboDto> lookupComboList = new ArrayList<LookupComboDto>();
+		try {
+			lookupComboList = sessionTemplate.selectList("lookUpTableComboSqlMap.getLookUpTableComboList", lookupName);
+		} catch (Exception e) {
+			e.printStackTrace();
+		}
 		return lookupComboList;
+	}
+
+	public void setEntityManager(EntityManager entityManager) {
+		this.entityManager = entityManager;
+	}
+
+	public void setSessionTemplate(SqlSessionTemplate sessionTemplate) {
+		this.sessionTemplate = sessionTemplate;
 	}
 
 }

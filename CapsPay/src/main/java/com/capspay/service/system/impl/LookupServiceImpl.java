@@ -82,20 +82,14 @@ public class LookupServiceImpl extends ConcurrencyControllServiceUtility impleme
 
 	@Override
 	public List<LookupComboDto> getLookupComboList(String lookupName) throws Exception {
-
-		List<Lookup> lookupList = lookupDao.getLookupComboList(lookupName);
 		logger.info("LookupServiceImpl -> getLookupComboList");
-		List<LookupComboDto> lookupComboDtoList = new ArrayList<LookupComboDto>();
-		for (Lookup lookup : lookupList) {
-			LookupComboDto lookupComboDto = new LookupComboDto();
-			
-			lookupComboDto.setLookupId(lookup.getLookupId());
-			lookupComboDto.setLookupName(lookup.getLookupName());
-			lookupComboDto.setValue(lookup.getValue());
-			lookupComboDto.setDescription(lookup.getDescription());
-			lookupComboDtoList.add(lookupComboDto);
+		List<LookupComboDto> lookupComboList = new ArrayList<LookupComboDto>();
+		try {
+			lookupComboList = lookupDao.getLookupComboList(lookupName);
+		} catch (Exception e) {
+			throw e;
 		}
-		return lookupComboDtoList;
+		return lookupComboList;
 	}
 
 	public void setLookupDao(LookupDao lookupDao) {
