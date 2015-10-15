@@ -10,6 +10,9 @@ Ext.define('CapsPay.view.adminview.rules.mpruleassignment.MPRuleAssignmentContro
 	 * respective button click
 	 */
 	mixins : [ 'CapsPay.util.CommonToolbarFunction' ],
+	onMpRuleSelect : function(field, newValue, oldValue) {
+		this.lookupReference('dspDescription').setValue(field.getSelectedRecord().get('description'));
+	},
 	onContractNameSelect : function(cmb, rec, eOpts) {
 		var me = this;
 		var contractNameCmb = this.lookupReference('contractComboForMPRuleAssignment');

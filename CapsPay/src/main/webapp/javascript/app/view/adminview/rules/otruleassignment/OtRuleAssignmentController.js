@@ -70,7 +70,6 @@ Ext.define('CapsPay.view.adminview.rules.otruleassignment.OtRuleAssignmentContro
 		}
 	},
 	onDayTypeSelect : function(cmb, rec,eOpts) {
-		debugger;
 //		var dayTypeCmb = this.lookupReference('dayTypeCmb');
 		var workStatusStore = this.getStore('dayTypeStatusComboList');
 		var dayTypeCmb = this.lookupReference('dayTypeCmb');
