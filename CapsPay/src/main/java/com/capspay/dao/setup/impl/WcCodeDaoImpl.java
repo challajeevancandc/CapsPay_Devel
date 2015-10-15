@@ -20,8 +20,7 @@ import com.capspay.model.setup.WcCode;
  */
 @Repository
 public class WcCodeDaoImpl implements WcCodeDao {
-	private static final Logger logger = LoggerFactory
-			.getLogger(WcCodeDaoImpl.class);
+	private static final Logger logger = LoggerFactory.getLogger(WcCodeDaoImpl.class);
 
 	@PersistenceContext
 	private EntityManager entityManager;
@@ -39,11 +38,7 @@ public class WcCodeDaoImpl implements WcCodeDao {
 	@Override
 	public WcCode saveOrUpdateWcCode(WcCode wcCode) {
 		logger.info("WcCodeDaoImpl -> saveOrUpdateWcCode");
-		try {
-			wcCode = entityManager.merge(wcCode);
-		} catch (Exception e) {
-			e.printStackTrace();
-		}
+		wcCode = entityManager.merge(wcCode);
 		return wcCode;
 	}
 
@@ -57,13 +52,7 @@ public class WcCodeDaoImpl implements WcCodeDao {
 	@SuppressWarnings("unchecked")
 	public List<WcCode> getWcCodeComboList(String filterParam) {
 		logger.info("WcCodeDaoImpl -> getWcCodeComboList");
-		try {
-			logger.info("WcCodeDaoImpl -> getWcCodeList");
-			return  (List<WcCode>) entityManager.createNamedQuery(WcCode.GET_WC_CODE_COMBO_LIST).getResultList();
-		} catch (Exception e) {
-			e.printStackTrace();
-		}
-		return null;
+		return (List<WcCode>) entityManager.createNamedQuery(WcCode.GET_WC_CODE_COMBO_LIST).getResultList();
 	}
 
 	public void setEntityManager(EntityManager entityManager) {

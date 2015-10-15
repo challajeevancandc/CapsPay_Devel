@@ -32,12 +32,8 @@ public class DiskFormatDaoImpl implements DiskFormatDao {
 	public List<DiskFormat> getDiskFormatList() {
 		logger.info("DiskFormatDaoImpl -> getDiskFormatList");
 		List<DiskFormat> diskFormatList = new ArrayList<DiskFormat>();
-		try {
-			Query resultQuery = entityManager.createNamedQuery(DiskFormat.GET_DISK_FORMAT_LIST);
-			diskFormatList =  resultQuery.getResultList();
-		} catch (Exception e) {
-			e.printStackTrace();
-		}
+		Query resultQuery = entityManager.createNamedQuery(DiskFormat.GET_DISK_FORMAT_LIST);
+		diskFormatList = resultQuery.getResultList();
 		return diskFormatList;
 	}
 

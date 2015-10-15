@@ -32,12 +32,7 @@ public class SalespersonDaoImpl implements SalespersonDao {
 	public List<Salesperson> getSalespersonList() {
 		logger.info("SalespersonDaoImpl -> getSalespersonList");
 		List<Salesperson> salespersonList = new ArrayList<Salesperson>();
-		try {
-			salespersonList = entityManager.createNamedQuery(Salesperson.GET_SALES_PERSON_LIST).getResultList();
-		} catch (Exception e) {
-			// TODO Auto-generated catch block
-			e.printStackTrace();
-		}
+		salespersonList = entityManager.createNamedQuery(Salesperson.GET_SALES_PERSON_LIST).getResultList();
 		return salespersonList;
 	}
 
@@ -48,31 +43,25 @@ public class SalespersonDaoImpl implements SalespersonDao {
 	public Salesperson saveOrUpdateSalesperson(Salesperson salesperson) {
 		logger.info("SalespersonDaoImpl -> saveOrUpdateSalesperson");
 		Salesperson salespersonModel = new Salesperson();
-		try {
-			if(salesperson.getDeleted() == 1){
-				salespersonModel = (Salesperson)entityManager.find(Salesperson.class, salesperson.getSalespersonId());
-				salespersonModel.setDeleted(1);
-				salespersonModel.setUpdateCount(salesperson.getUpdateCount());
-				salespersonModel.setUpdateDatetime(salesperson.getUpdateDatetime());
-				salesperson = entityManager.merge(salespersonModel);
-			}
-			else if(salesperson.getSalespersonId() != null){
-				salespersonModel = (Salesperson)entityManager.find(Salesperson.class, salesperson.getSalespersonId());
-				salespersonModel.setIsActive(salesperson.getIsActive());
-				salespersonModel.setName(salesperson.getName());
-				salespersonModel.setSalespersonCode(salesperson.getSalespersonCode());
-				salespersonModel.setUpdateCount(salesperson.getUpdateCount());
-				salespersonModel.setUpdateDatetime(salesperson.getUpdateDatetime());
-				salespersonModel.setUpdateUser(salesperson.getUpdateUser());
-				salesperson = entityManager.merge(salespersonModel);
-			}
-			else{
-				salesperson = entityManager.merge(salesperson);
-			}
-			
-		} catch (Exception e) {
-			e.printStackTrace();
+		if (salesperson.getDeleted() == 1) {
+			salespersonModel = (Salesperson) entityManager.find(Salesperson.class, salesperson.getSalespersonId());
+			salespersonModel.setDeleted(1);
+			salespersonModel.setUpdateCount(salesperson.getUpdateCount());
+			salespersonModel.setUpdateDatetime(salesperson.getUpdateDatetime());
+			salesperson = entityManager.merge(salespersonModel);
+		} else if (salesperson.getSalespersonId() != null) {
+			salespersonModel = (Salesperson) entityManager.find(Salesperson.class, salesperson.getSalespersonId());
+			salespersonModel.setIsActive(salesperson.getIsActive());
+			salespersonModel.setName(salesperson.getName());
+			salespersonModel.setSalespersonCode(salesperson.getSalespersonCode());
+			salespersonModel.setUpdateCount(salesperson.getUpdateCount());
+			salespersonModel.setUpdateDatetime(salesperson.getUpdateDatetime());
+			salespersonModel.setUpdateUser(salesperson.getUpdateUser());
+			salesperson = entityManager.merge(salespersonModel);
+		} else {
+			salesperson = entityManager.merge(salesperson);
 		}
+
 		return salesperson;
 		
 	}
@@ -87,14 +76,7 @@ public class SalespersonDaoImpl implements SalespersonDao {
 	@SuppressWarnings("unchecked")
 	public List<Salesperson> getSalespersonComboList() {
 		logger.info("SalespersonDaoImpl -> getSalespersonComboList");
-		try {
-
-			return (List<Salesperson>) entityManager.createNamedQuery(Salesperson.GET_SALES_PERSON_COMBO_LIST).getResultList();
-
-		} catch (Exception e) {
-			e.printStackTrace();
-		}
-		return null;
+		return (List<Salesperson>) entityManager.createNamedQuery(Salesperson.GET_SALES_PERSON_COMBO_LIST).getResultList();
 	}
 	public void setEntityManager(EntityManager entityManager) {
 		this.entityManager = entityManager;

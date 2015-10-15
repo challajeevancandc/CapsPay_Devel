@@ -30,17 +30,12 @@ public class ContractUnionScheduleOccupationScaleDaoImpl implements ContractUnio
 	
 	@Override
 	@SuppressWarnings("unchecked")
-	public List<ContractUnionScheduleOccupationScale> getContractUnionScheduleOccupationScaleList(
-			Long contractUnionScheduleOccupationId) {
+	public List<ContractUnionScheduleOccupationScale> getContractUnionScheduleOccupationScaleList(Long contractUnionScheduleOccupationId) {
 		logger.info("ContractUnionScheduleOccupationScaleDaoImpl -> getContractUnionScheduleOccupationScaleList");
 		List<ContractUnionScheduleOccupationScale> occupationScaleList = new ArrayList<ContractUnionScheduleOccupationScale>();
-		try {
-			Query resultQuery = entityManager.createNamedQuery(ContractUnionScheduleOccupationScale.GET_CONTRACT_UNION_SCHEDULE_OCCUPATION_SCALE_LIST);
-			resultQuery.setParameter("contractUnionScheduleOccupationId", contractUnionScheduleOccupationId);
-			occupationScaleList =  resultQuery.getResultList();
-		} catch (Exception e) {
-			e.printStackTrace();
-		}
+		Query resultQuery = entityManager.createNamedQuery(ContractUnionScheduleOccupationScale.GET_CONTRACT_UNION_SCHEDULE_OCCUPATION_SCALE_LIST);
+		resultQuery.setParameter("contractUnionScheduleOccupationId", contractUnionScheduleOccupationId);
+		occupationScaleList =  resultQuery.getResultList();
 		return occupationScaleList;
 	}
 
@@ -48,14 +43,9 @@ public class ContractUnionScheduleOccupationScaleDaoImpl implements ContractUnio
 	 * saving or update ContractUnionScheduleOccupationScale data to database .
 	 */
 	@Override
-	public ContractUnionScheduleOccupationScale saveOrUpdateContractUnionScheduleOccupationScale(
-			ContractUnionScheduleOccupationScale occupationScale) {
+	public ContractUnionScheduleOccupationScale saveOrUpdateContractUnionScheduleOccupationScale(ContractUnionScheduleOccupationScale occupationScale) {
 		logger.info("ContractUnionScheduleOccupationScaleDaoImpl -> saveOrUpdateContractUnionScheduleOccupationScale");
-		try {
-			occupationScale = entityManager.merge(occupationScale);
-		} catch (Exception e) {
-			e.printStackTrace();
-		}
+		occupationScale = entityManager.merge(occupationScale);
 		return occupationScale;
 	}
 

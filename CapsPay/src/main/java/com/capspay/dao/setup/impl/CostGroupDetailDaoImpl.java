@@ -41,21 +41,16 @@ public class CostGroupDetailDaoImpl implements CostGroupDetailDao {
 	String tk3Value, String tk4Value, String tk5Value) {
 		logger.info("CostGroupDetailDaoImpl -> getCostGroupDetailList");
 		List<CostGroupDetailDto> costGroupDetailList = new ArrayList<CostGroupDetailDto>();
-		try {
-			Map<String, Object> parameterMap = new HashMap<String, Object>();
-			parameterMap.put("eorId", eorId);
-			parameterMap.put("costGroupId", costGroupId);
-			parameterMap.put("categoryTypeId", categoryTypeId);
-			parameterMap.put("tk1Value", tk1Value);
-			parameterMap.put("tk2Value", tk2Value);
-			parameterMap.put("tk3Value", tk3Value);
-			parameterMap.put("tk4Value", tk4Value);
-			parameterMap.put("tk5Value", tk5Value);
-			
-			costGroupDetailList = sessionTemplate.selectList("costGroupDetailSqlMap.getCostGroupDetailList", parameterMap);
-		} catch (Exception e) {
-			e.printStackTrace();
-		}
+		Map<String, Object> parameterMap = new HashMap<String, Object>();
+		parameterMap.put("eorId", eorId);
+		parameterMap.put("costGroupId", costGroupId);
+		parameterMap.put("categoryTypeId", categoryTypeId);
+		parameterMap.put("tk1Value", tk1Value);
+		parameterMap.put("tk2Value", tk2Value);
+		parameterMap.put("tk3Value", tk3Value);
+		parameterMap.put("tk4Value", tk4Value);
+		parameterMap.put("tk5Value", tk5Value);
+		costGroupDetailList = sessionTemplate.selectList("costGroupDetailSqlMap.getCostGroupDetailList", parameterMap);
 		return costGroupDetailList;
 	}
 
@@ -63,76 +58,51 @@ public class CostGroupDetailDaoImpl implements CostGroupDetailDao {
 	public List<CostGroupOverHeadDto> getCostGroupOverHeadList(Long costGroupId, Long eorId, Long categoryTypeId) {
 		logger.info("CostGroupDetailDaoImpl -> getCostGroupOverHeadList");
 		List<CostGroupOverHeadDto> costGroupOverHeadList = new ArrayList<CostGroupOverHeadDto>();
-		try {
-			Map<String, Object> parameterMap = new HashMap<String, Object>();
-			parameterMap.put("eorId", eorId);
-			parameterMap.put("costGroupId", costGroupId);
-			parameterMap.put("categoryTypeId", categoryTypeId);
-			
-			costGroupOverHeadList = sessionTemplate.selectList("costGroupDetailSqlMap.getCostGroupOverHeadList", parameterMap);
-		} catch (Exception e) {
-			e.printStackTrace();
-		}
+		Map<String, Object> parameterMap = new HashMap<String, Object>();
+		parameterMap.put("eorId", eorId);
+		parameterMap.put("costGroupId", costGroupId);
+		parameterMap.put("categoryTypeId", categoryTypeId);
+		costGroupOverHeadList = sessionTemplate.selectList("costGroupDetailSqlMap.getCostGroupOverHeadList", parameterMap);
 		return costGroupOverHeadList;
 	}
 	
 	@Override
 	public CostGroupOverHead saveOrUpdateCostGroupOverHead(CostGroupOverHead costGroupOverHead) {
 		logger.info("CostGroupDetailDaoImpl -> saveOrUpdateCostGroupOverHead");
-		try {
-			costGroupOverHead = entityManager.merge(costGroupOverHead);
-		} catch (Exception e) {
-			e.printStackTrace();
-		}
+		costGroupOverHead = entityManager.merge(costGroupOverHead);
 		return costGroupOverHead;
 	}
 	
 	@Override
 	public CostGroupDetail saveOrUpdateCostGroupDetail(CostGroupDetail CostGroupDetail) {
 		logger.info("CostGroupDetailDaoImpl -> saveOrUpdateCostGroupDetail");
-		try {
-			CostGroupDetail = entityManager.merge(CostGroupDetail);
-		} catch (Exception e) {
-			e.printStackTrace();
-		}
+		CostGroupDetail = entityManager.merge(CostGroupDetail);
 		return CostGroupDetail;
 	}
 	
 	@Override
 	public Long checkCostGroupDetailAlternateKey(Long costCodeId, Long costGroupId) {
-		logger.info( "CostGroupDetailDaoImpl -> checkCostGroupDetailAlternateKey");
+		logger.info("CostGroupDetailDaoImpl -> checkCostGroupDetailAlternateKey");
 		Long dupCount = 0L;
-		try {
-			Map<String, Object> parameterMap = new HashMap<String, Object>();
-			parameterMap.put("costGroupId", costGroupId);
-			parameterMap.put("costCodeId", costCodeId);
-			dupCount = sessionTemplate.selectOne("costGroupDetailSqlMap.checkCostGroupDetailAlternateKey");
-			if(dupCount != null)
-				dupCount = dupCount.longValue();
-			
-		} catch (Exception e) {
-			e.printStackTrace();
-		}
+		Map<String, Object> parameterMap = new HashMap<String, Object>();
+		parameterMap.put("costGroupId", costGroupId);
+		parameterMap.put("costCodeId", costCodeId);
+		dupCount = sessionTemplate.selectOne("costGroupDetailSqlMap.checkCostGroupDetailAlternateKey");
+		if (dupCount != null)
+			dupCount = dupCount.longValue();
 		return dupCount;
 	}
 	
 	@Override
 	public CostCodeDto checkCostCodeId(Long eorId, String tk1Value, String accountType) {
-		logger.info( "CostGroupDetailDaoImpl -> checkCostCodeId");
-//		List<CostCodeDto> costCodeList = new ArrayList<CostCodeDto>();
+		logger.info("CostGroupDetailDaoImpl -> checkCostCodeId");
+		// List<CostCodeDto> costCodeList = new ArrayList<CostCodeDto>();
 		CostCodeDto costCodeList = new CostCodeDto();
-		try {
-			Map<String, Object> parameterMap = new HashMap<String, Object>();
-			parameterMap.put("eorId", eorId);
-			parameterMap.put("tk1Value", tk1Value);
-			parameterMap.put("accountType", accountType);
-			costCodeList = sessionTemplate.selectOne("costGroupDetailSqlMap.checkCostCodeId");
-//			if(costCodeId != null)
-//				costCodeId = costCodeId.longValue();
-			
-		} catch (Exception e) {
-			e.printStackTrace();
-		}
+		Map<String, Object> parameterMap = new HashMap<String, Object>();
+		parameterMap.put("eorId", eorId);
+		parameterMap.put("tk1Value", tk1Value);
+		parameterMap.put("accountType", accountType);
+		costCodeList = sessionTemplate.selectOne("costGroupDetailSqlMap.checkCostCodeId");
 		return costCodeList;
 	}
 	
@@ -142,11 +112,7 @@ public class CostGroupDetailDaoImpl implements CostGroupDetailDao {
 	@Override
 	public CostCode saveOrUpdateCostCode(CostCode costCode) {
 		logger.info( "CostGroupDetailDaoImpl -> saveOrUpdateCostCode");
-		try {
-			costCode = entityManager.merge(costCode);
-		} catch (Exception e) {
-			e.printStackTrace();
-		}
+		costCode = entityManager.merge(costCode);
 		return costCode;
 	}
 	

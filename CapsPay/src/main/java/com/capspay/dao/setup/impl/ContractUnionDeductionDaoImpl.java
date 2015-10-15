@@ -36,11 +36,7 @@ private static final Logger logger = LoggerFactory.getLogger(ContractUnionDeduct
 	public List<ContractUnionDeductionDto> getContractUnionDeductionList(Long contractUnionId) {
 		logger.info("ContractUnionScheduleOccupationDaoImpl -> getContractUnionDeductionList");
 		List<ContractUnionDeductionDto> contractUnionDeductionDtoList = new ArrayList<ContractUnionDeductionDto>();
-		try {
-			contractUnionDeductionDtoList = sessionTemplate.selectList("contractUnionDeductionSqlMap.getContractUnionDeductionList", contractUnionId);
-		} catch (Exception e) {
-			e.printStackTrace();
-		}
+		contractUnionDeductionDtoList = sessionTemplate.selectList("contractUnionDeductionSqlMap.getContractUnionDeductionList", contractUnionId);
 		return contractUnionDeductionDtoList;
 	}
 	
@@ -51,11 +47,7 @@ private static final Logger logger = LoggerFactory.getLogger(ContractUnionDeduct
 	@Override
 	public ContractUnionDeduction saveOrUpdateContractUnionDeduction(ContractUnionDeduction contractUnionDeduction) {
 		logger.info("ContractUnionScheduleOccupationDaoImpl -> saveOrUpdateContractUnionDeduction");
-		try {
-			contractUnionDeduction = entityManager.merge(contractUnionDeduction);
-		} catch (Exception e) {
-			e.printStackTrace();
-		}
+		contractUnionDeduction = entityManager.merge(contractUnionDeduction);
 		return contractUnionDeduction;
 	}
 	

@@ -31,11 +31,7 @@ public class MinimumCallSetupDaoImpl implements MinimumCallSetupDao {
 	public List<MinimumCallSetupDto> getMinimumCallSetupList(Long contractId) {
 		List<MinimumCallSetupDto> minimumCallSetupList = new ArrayList<MinimumCallSetupDto>();
 		logger.info("MinimumCallSetupDaoImpl -> getMinimumCallSetupList");
-		try {
-			minimumCallSetupList = sessionTemplate.selectList("minimumCallSetupSqlMap.getMinimumCallSetupList", contractId);
-		} catch (Exception e) {
-			e.printStackTrace();
-		}
+		minimumCallSetupList = sessionTemplate.selectList("minimumCallSetupSqlMap.getMinimumCallSetupList", contractId);
 		return minimumCallSetupList;
 	}
 
@@ -44,7 +40,7 @@ public class MinimumCallSetupDaoImpl implements MinimumCallSetupDao {
 	 */
 	@Override
 	public MinimumCallSetup saveOrUpdateMinimumCallSetup(MinimumCallSetup minimumCallSetup) {
-		logger.info("MinimumCallSetupDaoImpl -> save MinimumCallSetup");
+		logger.info("MinimumCallSetupDaoImpl -> saveOrUpdateMinimumCallSetup");
 		minimumCallSetup = entityManager.merge(minimumCallSetup);
 		return minimumCallSetup;
 	}

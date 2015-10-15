@@ -52,14 +52,7 @@ public class BenefitGroupDaoImpl implements BenefitGroupDao {
 	@SuppressWarnings("unchecked")
 	public List<BenefitGroup> getBenefitGroupComboList(String filterParam) {
 		logger.info("BenefitGroupDaoImpl -> getBenefitGroupComboList");
-		try {
-
-			return (List<BenefitGroup>) entityManager.createNamedQuery(BenefitGroup.GET_BENEFIT_GROUP_COMBO_LIST).getResultList();
-
-		} catch (Exception e) {
-			e.printStackTrace();
-		}
-		return null;
+		return (List<BenefitGroup>) entityManager.createNamedQuery(BenefitGroup.GET_BENEFIT_GROUP_COMBO_LIST).getResultList();
 	}
 
 	public void setEntityManager(EntityManager entityManager) {

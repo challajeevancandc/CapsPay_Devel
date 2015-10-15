@@ -20,20 +20,16 @@ import com.capspay.model.setup.PaymentType;
  */
 @Repository
 public class PaymentTypeDaoImpl implements PaymentTypeDao {
-	private static final Logger logger = LoggerFactory
-			.getLogger(PaymentTypeDaoImpl.class);
+	private static final Logger logger = LoggerFactory.getLogger(PaymentTypeDaoImpl.class);
 
 	@PersistenceContext
 	private EntityManager entityManager;
 
 	@Override
 	@SuppressWarnings("unchecked")
-	public List<PaymentType> getPaymentTypeList(Integer page,
-			Integer startIndex, Integer pageSize, String sortColumn,
-			String sortDirection, String filter) {
+	public List<PaymentType> getPaymentTypeList(Integer page,Integer startIndex, Integer pageSize, String sortColumn,String sortDirection, String filter) {
 		logger.info("PaymentTypeDaoImpl -> getPaymentTypeList");
 		return (List<PaymentType>) entityManager.createNamedQuery(PaymentType.GET_PAYMENT_TYPE_LIST).getResultList();
-
 	}
 
 	public Long getTotalPaymentType(String filter) {
@@ -64,11 +60,7 @@ public class PaymentTypeDaoImpl implements PaymentTypeDao {
 	@Override
 	public PaymentType saveOrUpdatePaymentType(PaymentType paymentType) {
 		logger.info("PaymentTypeDaoImpl -> saveOrUpdatePaymentType");
-		try {
-			paymentType = entityManager.merge(paymentType);
-		} catch (Exception e) {
-			e.printStackTrace();
-		}
+		paymentType = entityManager.merge(paymentType);
 		return paymentType;
 
 	}

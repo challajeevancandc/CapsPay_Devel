@@ -42,20 +42,6 @@ public class OfficeDaoImpl implements OfficeDao {
 	public Office saveOrUpdateOffice(Office office) {
 		logger.info("OfficeDaoImpl -> saveOrUpdateOffice");
 		office = entityManager.merge(office);
-		/*
-		 * Serializable idOffice = null; Session session =
-		 * this.sessionFactory.getCurrentSession();
-		 * logger.info("OfficeDaoImpl -> saveOrUpdateOffice"); //
-		 * session.saveOrUpdate(contract); try { // To update/delete Office if
-		 * office id is already exist if (office.getId() != null) {
-		 * logger.info("OfficeDaoImpl -> Update Office");
-		 * session.update(office); idOffice = office.getId(); } else { // save
-		 * Office in case of new or copy
-		 * logger.info("OfficeDaoImpl -> save Office"); idOffice =
-		 * session.save(office); } } catch (Exception e) { e.printStackTrace();
-		 * } Object obj = session.get(Office.class, idOffice); Office
-		 * contractObj = (Office) obj; return contractObj;
-		 */
 		return office;
 	}
 
@@ -70,13 +56,9 @@ public class OfficeDaoImpl implements OfficeDao {
 	public List<Office> getOfficeComboList(Integer isVirtualOffice) {
 		logger.info("OfficeDaoImpl -> getOfficeComboList");
 		List<Office> officeComboList = new ArrayList<Office>();
-		try {
-			Query resultQuery = entityManager.createNamedQuery(Office.GET_OFFICE_COMBO_LIST);
-			resultQuery.setParameter("isVirtualOffice", isVirtualOffice);
-			officeComboList =  resultQuery.getResultList();
-		} catch (Exception e) {
-			e.printStackTrace();
-		}
+		Query resultQuery = entityManager.createNamedQuery(Office.GET_OFFICE_COMBO_LIST);
+		resultQuery.setParameter("isVirtualOffice", isVirtualOffice);
+		officeComboList = resultQuery.getResultList();
 		return officeComboList;
 	}
 

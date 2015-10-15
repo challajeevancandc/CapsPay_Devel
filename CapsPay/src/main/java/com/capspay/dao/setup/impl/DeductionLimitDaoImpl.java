@@ -34,12 +34,8 @@ public class DeductionLimitDaoImpl implements DeductionLimitDao {
 		logger.info("DeductionLimitDaoImpl -> getDeductionLimitList");
 		List<DeductionLimit> deductionLimits = new ArrayList<DeductionLimit>();
 		Query query = null;
-		try {
-			query = entityManager.createNamedQuery(DeductionLimit.GET_DEDUCTION_LIMIT_LIST);
-			deductionLimits = query.getResultList();
-		} catch (Exception e) {
-			e.printStackTrace();
-		}
+		query = entityManager.createNamedQuery(DeductionLimit.GET_DEDUCTION_LIMIT_LIST);
+		deductionLimits = query.getResultList();
 		return deductionLimits;
 	}
 	
@@ -50,11 +46,7 @@ public class DeductionLimitDaoImpl implements DeductionLimitDao {
 	@Override
 	public DeductionLimit saveOrUpateDeductionLimit(DeductionLimit deductionLimit) {
 		logger.info("DeductionLimitDaoImpl -> saveOrUpateDeductionLimit");
-		try {
-			deductionLimit = entityManager.merge(deductionLimit);
-		} catch (Exception e) {
-			e.printStackTrace();
-		}
+		deductionLimit = entityManager.merge(deductionLimit);
 		return deductionLimit;
 	}
 
@@ -66,11 +58,7 @@ public class DeductionLimitDaoImpl implements DeductionLimitDao {
 	public DeductionClass getDeductionClassById(final Long symmetryTaxId){
 		logger.info("DeductionLimitDaoImpl -> getDeductionClassById");
 		DeductionClass deductionClass = new DeductionClass();
-		try {
-			deductionClass = (DeductionClass)entityManager.find(DeductionClass.class, symmetryTaxId);
-		} catch (Exception e) {
-			e.printStackTrace();
-		}
+		deductionClass = (DeductionClass) entityManager.find(DeductionClass.class, symmetryTaxId);
 		return deductionClass;
 	}
 	

@@ -44,11 +44,7 @@ public class ContractUnionScheduleOccupationDaoImpl implements ContractUnionSche
 	public List<ContractUnionScheduleOccupationComboDto> getContractUnionScheduleOccupationComboListByScheduleId(Long contractUnionScheduleId) {
 		logger.info("ContractUnionScheduleOccupationDaoImpl -> getContractUnionScheduleOccupationComboListByScheduleId");
 		List<ContractUnionScheduleOccupationComboDto> contractUnionScheduleOccupationComboList = new ArrayList<ContractUnionScheduleOccupationComboDto>();
-		try {
-			contractUnionScheduleOccupationComboList = sessionTemplate.selectList("contractUnionSheduleOccupationSqlMap.getContractUnionScheduleOccupationComboListByScheduleId", contractUnionScheduleId);
-		} catch (Exception e) {
-			e.printStackTrace();
-		}
+		contractUnionScheduleOccupationComboList = sessionTemplate.selectList("contractUnionSheduleOccupationSqlMap.getContractUnionScheduleOccupationComboListByScheduleId", contractUnionScheduleId);
 		return contractUnionScheduleOccupationComboList;
 	}
 	
@@ -60,14 +56,10 @@ public class ContractUnionScheduleOccupationDaoImpl implements ContractUnionSche
 	public List<ContractUnionScheduleOccupationDto> getContractUnionScheduleOccupationList(final Long contractUnionScheduleId, final int isActive) {
 		logger.info("ContractUnionScheduleOccupationDaoImpl -> getContractUnionScheduleOccupationList");
 		List<ContractUnionScheduleOccupationDto> contractUnionScheduleOccupationList = new ArrayList<ContractUnionScheduleOccupationDto>();
-		try {
-			Map<String, Object> params = new HashMap<String, Object>();
-			params.put("contractUnionScheduleId", contractUnionScheduleId);
-			params.put("isActive", isActive);
-			contractUnionScheduleOccupationList = sessionTemplate.selectList("contractUnionSheduleOccupationSqlMap.getContractUnionScheduleOccupationList", params);
-		} catch (Exception e) {
-			e.printStackTrace();
-		}
+		Map<String, Object> params = new HashMap<String, Object>();
+		params.put("contractUnionScheduleId", contractUnionScheduleId);
+		params.put("isActive", isActive);
+		contractUnionScheduleOccupationList = sessionTemplate.selectList("contractUnionSheduleOccupationSqlMap.getContractUnionScheduleOccupationList", params);
 		return contractUnionScheduleOccupationList;
 	}
 	
@@ -78,11 +70,7 @@ public class ContractUnionScheduleOccupationDaoImpl implements ContractUnionSche
 	@Override
 	public ContractUnionScheduleOccupation saveOrUpdateContractUnionScheduleOccupation(ContractUnionScheduleOccupation contractUnionScheduleOccupation) {
 		logger.info("ContractUnionScheduleOccupationDaoImpl -> saveOrUpdateContractUnionScheduleOccupation");
-		try {
-			contractUnionScheduleOccupation = entityManager.merge(contractUnionScheduleOccupation);
-		} catch (Exception e) {
-			e.printStackTrace();
-		}
+		contractUnionScheduleOccupation = entityManager.merge(contractUnionScheduleOccupation);
 		return contractUnionScheduleOccupation;
 	}
 	
@@ -90,14 +78,9 @@ public class ContractUnionScheduleOccupationDaoImpl implements ContractUnionSche
 	public String checkScheduleOccupationInUseInPayCard(final Long contractUnionScheduleOccupationId) {
 		logger.info("ContractUnionScheduleOccupationDaoImpl -> checkScheduleOccupationInUseInPayCard");
 		String batchId = "";
-		try {
-			batchId = sessionTemplate.selectOne("contractUnionSheduleOccupationSqlMap.checkScheduleOccupationInUseInPayCard", contractUnionScheduleOccupationId);
-			if(batchId != null)
-				batchId = batchId.toString();
-			
-		} catch (Exception e) {
-			e.printStackTrace();
-		}
+		batchId = sessionTemplate.selectOne("contractUnionSheduleOccupationSqlMap.checkScheduleOccupationInUseInPayCard", contractUnionScheduleOccupationId);
+		if(batchId != null)
+		batchId = batchId.toString();
 		return batchId;
 	}
 
@@ -105,14 +88,9 @@ public class ContractUnionScheduleOccupationDaoImpl implements ContractUnionSche
 	public String checkScheduleOccupationInUseOnDay(final Long contractUnionScheduleOccupationId) {
 		logger.info("ContractUnionScheduleOccupationDaoImpl -> checkScheduleOccupationInUseOnDay");
 		String batchId = "";
-		try {
-			batchId = sessionTemplate.selectOne("contractUnionSheduleOccupationSqlMap.checkScheduleOccupationInUseOnDay", contractUnionScheduleOccupationId);
-			if(batchId != null)
-				batchId = batchId.toString();
-			
-		} catch (Exception e) {
-			e.printStackTrace();
-		}
+		batchId = sessionTemplate.selectOne("contractUnionSheduleOccupationSqlMap.checkScheduleOccupationInUseOnDay", contractUnionScheduleOccupationId);
+		if(batchId != null)
+		batchId = batchId.toString();
 		return batchId;
 	}
 

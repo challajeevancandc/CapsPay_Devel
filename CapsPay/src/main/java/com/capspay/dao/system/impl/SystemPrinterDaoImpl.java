@@ -34,9 +34,9 @@ public class SystemPrinterDaoImpl implements SystemPrinterDao {
 		logger.info("SystemPrinterDaoImpl -> getAllSystemPrintersList");
 		List<SystemPrinter> systemPrinter = new ArrayList<SystemPrinter>();
 		Query query = null;
-			query = entityManager.createNamedQuery(SystemPrinter.GET_ALL_SYSTEM_PRINTERS_LIST);
-			systemPrinter = query.getResultList();
-		    return systemPrinter;
+		query = entityManager.createNamedQuery(SystemPrinter.GET_ALL_SYSTEM_PRINTERS_LIST);
+		systemPrinter = query.getResultList();
+		return systemPrinter;
 	}
 	
 	/**
@@ -46,8 +46,8 @@ public class SystemPrinterDaoImpl implements SystemPrinterDao {
 	@Override
 	public SystemPrinter saveOrUpateSystemPrinters(SystemPrinter systemPrinter) {
 		logger.info("SystemPrinterDaoImpl -> saveOrUpateSystemPrinters");
-			systemPrinter = entityManager.merge(systemPrinter);
-		    return systemPrinter;
+		systemPrinter = entityManager.merge(systemPrinter);
+		return systemPrinter;
 	}
 
 	/**
@@ -55,10 +55,10 @@ public class SystemPrinterDaoImpl implements SystemPrinterDao {
 	 */
 	
 	@Override
-	public Office getOfficeById(final Long officeId){
+	public Office getOfficeById(final Long officeId) {
 		logger.info("SystemPrinterDaoImpl -> getOfficeById");
 		Office office = new Office();
-			office = (Office)entityManager.find(Office.class, officeId);
+		office = (Office) entityManager.find(Office.class, officeId);
 		return office;
 	}
 	public void setEntityManager(EntityManager entityManager) {

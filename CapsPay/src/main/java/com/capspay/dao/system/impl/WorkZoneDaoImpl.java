@@ -41,14 +41,14 @@ private static final Logger logger = LoggerFactory.getLogger(WorkZoneDaoImpl.cla
 		logger.info("WorkZoneDaoImpl -> getWorkZoneList");
 		List<WorkZone> workZoneList = new ArrayList<WorkZone>();
 		Query query = null;
-			query = entityManager.createNamedQuery(WorkZone.GET_WORK_ZONE_LIST);
-			query.setParameter("contractType", contractType);
-			if (unionLocalId == null) {
-				query.setParameter("unionLocalId", 0L);
-			} else {
-				query.setParameter("unionLocalId", unionLocalId);
-			}
-			workZoneList = query.getResultList();
+		query = entityManager.createNamedQuery(WorkZone.GET_WORK_ZONE_LIST);
+		query.setParameter("contractType", contractType);
+		if (unionLocalId == null) {
+			query.setParameter("unionLocalId", 0L);
+		} else {
+			query.setParameter("unionLocalId", unionLocalId);
+		}
+		workZoneList = query.getResultList();
 		return workZoneList;
 	}
 	

@@ -38,13 +38,9 @@ public class OverheadTypeDaoImpl implements OverheadTypeDao {
 	public List<OverheadType> getOverheadTypeList(Long eorId) {
 		logger.info("OverheadTypeDaoImpl -> getOverheadTypeList");
 		List<OverheadType> overheadTypeList = new ArrayList<OverheadType>();
-		try {
-			Query resultQuery = entityManager.createNamedQuery(OverheadType.GET_OVERHEAD_TYPE_LIST);
-			resultQuery.setParameter("eorId", eorId);
-			overheadTypeList =  resultQuery.getResultList();
-		} catch (Exception e) {
-			e.printStackTrace();
-		}
+		Query resultQuery = entityManager.createNamedQuery(OverheadType.GET_OVERHEAD_TYPE_LIST);
+		resultQuery.setParameter("eorId", eorId);
+		overheadTypeList = resultQuery.getResultList();
 		return overheadTypeList;
 	}
 
@@ -68,11 +64,7 @@ public class OverheadTypeDaoImpl implements OverheadTypeDao {
 	public List<OverheadTypeComboDto> getOverheadTypeComboList(Long eorId) {
 		logger.info("OverheadTypeDaoImpl -> getOverheadTypeComboList");
 		List<OverheadTypeComboDto> overheadTypeComboDtoList = new ArrayList<OverheadTypeComboDto>();
-		try {
-			overheadTypeComboDtoList = sessionTemplate.selectList("overheadTypeComboSqlMap.getOverheadTypeComboList", eorId);
-		} catch (Exception e) {
-			e.printStackTrace();
-		}
+		overheadTypeComboDtoList = sessionTemplate.selectList("overheadTypeComboSqlMap.getOverheadTypeComboList", eorId);
 		return overheadTypeComboDtoList;
 	}
 
