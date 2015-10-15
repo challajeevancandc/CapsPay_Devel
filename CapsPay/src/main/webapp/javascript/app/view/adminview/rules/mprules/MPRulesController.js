@@ -178,7 +178,6 @@ Ext.define('CapsPay.view.adminview.rules.mprules.MPRulesController', {
 	
 	save : function(controller){
 		var me = controller;
-		debugger;
 		if(me.currentForm.isValid() && me.isValidContent()){
 			
 			// update the record
