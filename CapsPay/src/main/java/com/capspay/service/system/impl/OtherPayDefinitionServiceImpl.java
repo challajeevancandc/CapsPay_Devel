@@ -66,9 +66,9 @@ public class OtherPayDefinitionServiceImpl extends ConcurrencyControllServiceUti
 			logger.info("OtherPayDefinitionServiceImpl -> saveOrUpdateOtherPayDefinition");
 			
 			OtherPayDefinition otherPayDefinition = new OtherPayDefinition();
-			if(otherPayDefinition.getOtherPayDefinitionId() == null || otherPayDefinition.getOtherPayDefinitionId() <= 0){
+			if(otherPayDefinitionDto.getOtherPayDefinitionId() != null && otherPayDefinitionDto.getOtherPayDefinitionId() > 0){
 				otherPayDefinition = (OtherPayDefinition)getEntityById(OtherPayDefinition.class, otherPayDefinitionDto.getOtherPayDefinitionId());
-				checkConcurrencyControl(otherPayDefinition.getUpdateCount(), otherPayDefinition.getUpdateCount());
+				checkConcurrencyControl(otherPayDefinition.getUpdateCount(), otherPayDefinitionDto.getUpdateCount());
 			}
 			
 			BeanUtils.copyProperties(otherPayDefinitionDto, otherPayDefinition);

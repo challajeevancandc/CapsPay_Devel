@@ -64,7 +64,7 @@ public class ExpenseDefinitionServiceImpl extends ConcurrencyControllServiceUtil
 		try {
 			logger.info("ExpenseDefinitionServiceImpl -> saveOrUpdateExpenseDefinition");
 			ExpenseDefinition expenseDefinition = new ExpenseDefinition();
-			if (expenseDefinition.getExpenseDefinitionId() == null || expenseDefinition.getExpenseDefinitionId() <= 0) {
+			if (expenseDefinitionDto.getExpenseDefinitionId() != null && expenseDefinitionDto.getExpenseDefinitionId() > 0) {
 				expenseDefinition = (ExpenseDefinition) getEntityById(ExpenseDefinition.class, expenseDefinitionDto.getExpenseDefinitionId());	
 				checkConcurrencyControl(expenseDefinition.getUpdateCount(), expenseDefinitionDto.getUpdateCount());
 			}

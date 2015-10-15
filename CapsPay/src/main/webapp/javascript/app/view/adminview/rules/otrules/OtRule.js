@@ -24,6 +24,7 @@ Ext.define('CapsPay.view.adminview.rules.otrules.OtRule', {
 	items : [ {
 		region : 'center',
 		xtype : 'customgrid',
+		modelName : 'CapsPay.model.rules.OtRule', 
 //		titleText : 'Overtime Rule',
 		reference : 'otRulesGrid',
 		listeners: {

@@ -25,7 +25,7 @@ public class OtRuleHeaderDetail implements Serializable {
 	private Long otRuleHeaderId;
 
 	@Column(name = "day_code")
-	private String daycode;
+	private String dayCode;
 
 	@Column(name = "r1_100x", precision = 5, scale = 2)
 	private BigDecimal r1100x;
@@ -127,12 +127,12 @@ public class OtRuleHeaderDetail implements Serializable {
 		this.otRuleHeaderId = otRuleHeaderId;
 	}
 
-	public String getDaycode() {
-		return daycode;
+	public String getDayCode() {
+		return dayCode;
 	}
 
-	public void setDaycode(String daycode) {
-		this.daycode = daycode;
+	public void setDayCode(String dayCode) {
+		this.dayCode = dayCode;
 	}
 
 	public BigDecimal getR1100x() {

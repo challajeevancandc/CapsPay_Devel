@@ -11,6 +11,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import org.springframework.util.StringUtils;
 
 import com.capspay.dao.rules.OtRuleDao;
 import com.capspay.dto.combo.OtRuleComboDto;
@@ -19,7 +20,11 @@ import com.capspay.dto.rules.OtRuleDto;
 import com.capspay.dto.rules.OtRuleHeaderDetailDto;
 import com.capspay.dto.rules.OtRuleHeaderDto;
 import com.capspay.model.rules.OtRule;
+import com.capspay.model.rules.OtRuleHeader;
+import com.capspay.model.rules.OtRuleHeaderDetail;
+import com.capspay.service.common.ConcurrencyControllServiceUtility;
 import com.capspay.service.rules.OtRuleService;
+import com.capspay.utils.DateUtil;
 
 /**
  * This service class performs CRUD operation for the hg_rule(OTRules) table
@@ -30,7 +35,7 @@ import com.capspay.service.rules.OtRuleService;
 
 @Service(value = "otRuleService")
 @Transactional
-public class OtRuleServiceImpl implements OtRuleService {
+public class OtRuleServiceImpl extends ConcurrencyControllServiceUtility implements OtRuleService {
 	private static final Logger logger = LoggerFactory.getLogger(OtRuleServiceImpl.class);
 
 	@Autowired
@@ -41,46 +46,47 @@ public class OtRuleServiceImpl implements OtRuleService {
 	 */
 	@Override
 	public List<OtRuleComboDto> getOtRuleComboList() {
-		logger.info("OTRuleServiceImpl -> getOTRulesComboList");
-		List<OtRule> otRuleList = this.otRuleDao.getOTRuleList();
-		List<OtRuleComboDto> otRulesComboDtoList = new ArrayList<OtRuleComboDto>();
-		for (OtRule otRule : otRuleList) {
-			OtRuleComboDto otRuleComboDto = new OtRuleComboDto();
-			otRuleComboDto.setOtRuleId(otRule.getOtRuleId());
-			otRuleComboDto.setOtRuleName(otRule.getRuleName());
-			otRuleComboDto.setDescription(otRule.getDescription());
-			otRulesComboDtoList.add(otRuleComboDto);
+		try {
+			logger.info("OTRuleServiceImpl -> getOTRulesComboList");
+			List<OtRule> otRuleList = this.otRuleDao.getOTRuleList();
+			List<OtRuleComboDto> otRulesComboDtoList = new ArrayList<OtRuleComboDto>();
+			for (OtRule otRule : otRuleList) {
+				OtRuleComboDto otRuleComboDto = new OtRuleComboDto();
+				otRuleComboDto.setOtRuleId(otRule.getOtRuleId());
+				otRuleComboDto.setOtRuleName(otRule.getRuleName());
+				otRuleComboDto.setDescription(otRule.getDescription());
+				otRulesComboDtoList.add(otRuleComboDto);
+			}
+			return otRulesComboDtoList;
+		} catch (Exception e) {
+			e.printStackTrace();
+			throw e;
 		}
-		return otRulesComboDtoList;
-
 	}
-	
+
 	/**
 	 * To get the OTRules list for Over time rules
 	 */
 	@Override
 	public List<OtRuleDto> getOtRuleList() {
-		logger.info("OTRuleServiceImpl -> getOtRuleList");
-		List<OtRule> otRuleList = this.otRuleDao.getOTRuleList();
-		List<OtRuleDto> otRuleDtoList = new ArrayList<OtRuleDto>();
-		for (OtRule otRule : otRuleList) {
-			OtRuleDto otRuleDto = new OtRuleDto();
-			BeanUtils.copyProperties(otRule, otRuleDto);
-			/*List<OtRuleHeader> otRuleHeaderList = otRule.getOtRuleHeaderList();
-			List<OtRuleHeaderDto> otRuleHeaderDtoList = new ArrayList<OtRuleHeaderDto>();
-			for (OtRuleHeader otRuleHeader : otRuleHeaderList) {
-				OtRuleHeaderDto otRuleHeaderDto = new OtRuleHeaderDto();
-				BeanUtils.copyProperties(otRuleHeader, otRuleHeaderDto);
-				otRuleHeaderDtoList.add(otRuleHeaderDto);
+		try {
+			logger.info("OTRuleServiceImpl -> getOtRuleList");
+			List<OtRule> otRuleList = this.otRuleDao.getOTRuleList();
+			List<OtRuleDto> otRuleDtoList = new ArrayList<OtRuleDto>();
+			for (OtRule otRule : otRuleList) {
+				OtRuleDto otRuleDto = new OtRuleDto();
+				BeanUtils.copyProperties(otRule, otRuleDto);
+				otRuleDtoList.add(otRuleDto);
 			}
-			otRuleDto.setOtRuleHeaderDtoList(otRuleHeaderDtoList);*/
-			otRuleDtoList.add(otRuleDto);
+			return otRuleDtoList;
+		} catch (Exception e) {
+			e.printStackTrace();
+			throw e;
 		}
-		return otRuleDtoList;
 	}
-	
+
 	@Override
-	public List<RulesEffectiveDateComboDto> getOtRuleEffectiveDateList(final Long otRuleId) {
+	public List<RulesEffectiveDateComboDto> getOtRuleEffectiveDateList(final Long otRuleId) throws Exception {
 		List<RulesEffectiveDateComboDto> otRuleEffectiveDates = new ArrayList<RulesEffectiveDateComboDto>();
 		List<Object> effectiveDateList = otRuleDao.getOtRuleEffectiveDateList(otRuleId);
 		int count = 0;
@@ -94,25 +100,101 @@ public class OtRuleServiceImpl implements OtRuleService {
 	}
 
 	@Override
-	public OtRuleHeaderDto getOtHeaderDetailsList(final Long otRuleId, Date effectiveDate) {
-		logger.info("OtRuleServiceImpl -> getOtHeaderDetailsList");
-		if (effectiveDate == null || effectiveDate.toString().length() < 10) {
-			effectiveDate = new Date();
+	public OtRuleHeaderDto getOtHeaderDetailsList(final Long otRuleId, String effectiveDate) throws Exception {
+		try {
+			Date dbEffectiveDate = null;
+			logger.info("OtRuleServiceImpl -> getOtHeaderDetailsList");
+			if (!StringUtils.isEmpty(effectiveDate)) {
+				dbEffectiveDate = DateUtil.parseDate(effectiveDate);
+			}
+
+			OtRuleHeaderDto otRuleHeaderDto = this.otRuleDao.getOtHeader(otRuleId, dbEffectiveDate);
+
+			if (otRuleHeaderDto != null) {
+				List<OtRuleHeaderDetailDto> otRuleHeaderDetailDtoList = new ArrayList<OtRuleHeaderDetailDto>();
+				otRuleHeaderDetailDtoList = this.otRuleDao.getOtHeaderDetails(otRuleHeaderDto.getOtRuleHeaderId());
+				otRuleHeaderDto.setOtRuleHeaderDetailDtoList(otRuleHeaderDetailDtoList);
+			}
+			return otRuleHeaderDto;
+		} catch (Exception e) {
+			e.printStackTrace();
+			throw e;
 		}
-		
-		OtRuleHeaderDto otRuleHeaderDto = this.otRuleDao.getOtHeader(otRuleId, effectiveDate); 
-		
-		if (otRuleHeaderDto != null ) {
-			List<OtRuleHeaderDetailDto> otRuleHeaderDetailDtoList = new ArrayList<OtRuleHeaderDetailDto>();
-			otRuleHeaderDetailDtoList = this.otRuleDao.getOtHeaderDetails(otRuleHeaderDto.getOtRuleHeaderId()); 
-			otRuleHeaderDto.setOtRuleHeaderDetailDtoList(otRuleHeaderDetailDtoList);
-		}
-		return otRuleHeaderDto;
 	}
-	
+
+	@Override
+	public OtRuleDto saveOrUpdateOtRule(OtRuleDto otRuleDto) throws Exception {
+		try {
+			logger.info("OtRuleServiceImpl -> saveOrUpdateOtRule");
+			
+			OtRule otRule = new OtRule();
+			
+			if (otRuleDto.getOtRuleId() != null && otRuleDto.getOtRuleId() > 0) {
+				otRule = (OtRule) getEntityById(OtRule.class, otRuleDto.getOtRuleId());
+				checkConcurrencyControl(otRule.getUpdateCount(), otRuleDto.getUpdateCount());
+			}
+			
+			BeanUtils.copyProperties(otRuleDto, otRule);
+			
+			if (otRule.getOtRuleId() == null || otRule.getOtRuleId() <= 0) {
+				otRule.setOtRuleId(null);
+				otRule.setUpdateCount(0);
+			} else {
+				otRule.setUpdateCount(otRuleDto.getUpdateCount() + 1);
+			}
+			
+			otRule.setUpdateDatetime(new Date());
+			otRule = otRuleDao.saveOrUpdateOtRule(otRule);
+			
+			if (otRuleDto.getOtRuleHeaderDto() != null) {
+				OtRuleHeader otRuleHeader = new OtRuleHeader();
+				BeanUtils.copyProperties(otRuleDto.getOtRuleHeaderDto(), otRuleHeader);
+				if (otRuleHeader.getOtRuleHeaderId() == null || otRuleHeader.getOtRuleHeaderId() <= 0) {
+					otRuleHeader.setOtRuleHeaderId(null);
+				} 
+				otRuleHeader.setUpdateCount(otRule.getUpdateCount());
+				otRuleHeader.setDeleted(otRule.getDeleted());
+				
+				otRuleHeader.setOtRuleId(otRule.getOtRuleId());
+				otRuleHeader.setUpdateDatetime(new Date());
+				otRuleHeader.setUpdateUser(otRule.getUpdateUser());
+				
+				otRuleHeader = otRuleDao.saveOrUpdateOtRuleHeader(otRuleHeader);
+				
+				if (otRuleDto.getOtRuleHeaderDto().getOtRuleHeaderDetailDtoList() != null 
+						&& !otRuleDto.getOtRuleHeaderDto().getOtRuleHeaderDetailDtoList().isEmpty()) {
+					for (OtRuleHeaderDetailDto otRuleHeaderDetailDto : otRuleDto.getOtRuleHeaderDto().getOtRuleHeaderDetailDtoList()) {
+						OtRuleHeaderDetail otRuleHeaderDetail = new OtRuleHeaderDetail();
+						
+						BeanUtils.copyProperties(otRuleHeaderDetailDto, otRuleHeaderDetail);
+						
+						if (otRuleHeaderDetail.getOtRuleDetailId() == null || otRuleHeaderDetail.getOtRuleDetailId() <= 0) {
+							otRuleHeaderDetail.setOtRuleDetailId(null);
+						}
+						
+						if (otRuleHeaderDetailDto.getHasMultiGoldTimeRule() == null) {
+							otRuleHeaderDetail.setHasMultiGoldTimeRule(0);
+						}
+						
+						otRuleHeaderDetail.setDeleted(otRule.getDeleted());
+						otRuleHeaderDetail.setOtRuleHeaderId(otRuleHeader.getOtRuleHeaderId());
+						otRuleHeaderDetail = otRuleDao.saveOrUpdateOtRuleHeaderDetail(otRuleHeaderDetail);
+					}
+					
+					
+				}
+			}
+			
+			BeanUtils.copyProperties(otRule, otRuleDto);
+			return otRuleDto;
+		} catch (Exception e) {
+			e.printStackTrace();
+			throw e;
+		}
+	}
+
 	public void setOtRuleDao(OtRuleDao otRuleDao) {
 		this.otRuleDao = otRuleDao;
 	}
 
-	
 }
