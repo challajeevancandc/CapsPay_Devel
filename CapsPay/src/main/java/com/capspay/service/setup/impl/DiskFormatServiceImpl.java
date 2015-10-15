@@ -2,12 +2,15 @@ package com.capspay.service.setup.impl;
 
 import java.util.ArrayList;
 import java.util.List;
+
 import javax.transaction.Transactional;
+
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+
 import com.capspay.dao.setup.DiskFormatDao;
 import com.capspay.dto.setup.DiskFormatDto;
 import com.capspay.model.setup.DiskFormat;
@@ -75,6 +78,22 @@ public class DiskFormatServiceImpl extends ConcurrencyControllServiceUtility imp
 		}
 	}
 
+	/**
+	 * get all DiskFormat values from database for Combo
+	 * 
+	 */
+	@Override
+	public List<DiskFormatDto> getDiskFormatComboList() throws Exception {
+		logger.info("DiskFormatServiceImpl -> getDiskFormatComboList");
+		List<DiskFormatDto> diskFormatList = new ArrayList<DiskFormatDto>();
+		try {
+			diskFormatList = diskFormatDao.getDiskFormatComboList();
+		} catch (Exception e) {
+			throw e;
+		}
+		return diskFormatList;
+	}
+	
 	public void setDiskFormatDao(DiskFormatDao diskFormatDao) {
 		this.diskFormatDao = diskFormatDao;
 	}

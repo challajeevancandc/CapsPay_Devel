@@ -14,9 +14,6 @@ public class DiskFormatDto implements Serializable {
 	private Integer updateCount = 0;
 	private Date updateDatetime;
 	private Long updateUser;
-	private Boolean success = false;
-
-	
 
 	public Long getDiskFormatId() {
 		return diskFormatId;
@@ -73,13 +70,4 @@ public class DiskFormatDto implements Serializable {
 	public void setUpdateUser(Long updateUser) {
 		this.updateUser = updateUser;
 	}
-
-	public Boolean getSuccess() {
-		return success;
-	}
-
-	public void setSuccess(Boolean success) {
-		this.success = success;
-	}
-
 }

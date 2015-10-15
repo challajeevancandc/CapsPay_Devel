@@ -7,11 +7,14 @@ import javax.persistence.EntityManager;
 import javax.persistence.PersistenceContext;
 import javax.persistence.Query;
 
+import org.mybatis.spring.SqlSessionTemplate;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Repository;
 
 import com.capspay.dao.setup.DiskFormatDao;
+import com.capspay.dto.setup.DiskFormatDto;
 import com.capspay.model.setup.DiskFormat;
 
 /**
@@ -26,6 +29,9 @@ public class DiskFormatDaoImpl implements DiskFormatDao {
 	
 	@PersistenceContext
 	private EntityManager entityManager;
+	
+	@Autowired
+	private SqlSessionTemplate sessionTemplate;
 
 	@Override
 	@SuppressWarnings("unchecked")
@@ -46,8 +52,29 @@ public class DiskFormatDaoImpl implements DiskFormatDao {
 		diskFormat = entityManager.merge(diskFormat);
 		return diskFormat;
 	}
+	
+	/**
+	 * get all DiskFormat values from database for Combo
+	 * 
+	 */
+	@Override
+	public List<DiskFormatDto> getDiskFormatComboList() {
+		logger.info("DiskFormatDaoImpl -> saveOrUpdateDiskFormat");
+		List<DiskFormatDto> diskFormatList = new ArrayList<DiskFormatDto>();
+		try {
+			diskFormatList = sessionTemplate.selectList("diskFormatComboSqlMap.getDiskFormatComboList");
+		} catch (Exception e) {
+			e.printStackTrace();
+		}
+		return diskFormatList;
+	}
 
 	public void setEntityManager(EntityManager entityManager) {
 		this.entityManager = entityManager;
 	}
+
+	public void setSessionTemplate(SqlSessionTemplate sessionTemplate) {
+		this.sessionTemplate = sessionTemplate;
+	}
+
 }
