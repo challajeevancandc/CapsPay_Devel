@@ -47,10 +47,10 @@ Ext.define('CapsPay.view.adminview.rules.consecdaypayband.ConsecDayPayBand', {
 			flex : 1,
 			dataIndex : 'description'
 		}, {
-			text : 'idconsecDayPayBand',
+			text : 'ConsecDayPayBand Id',
 			width : 100,
 			hidden : true,
-			dataIndex : 'id'
+			dataIndex : 'consecutiveDayPayBandId'
 		}, {
 			text : 'Update Count',
 			width : 100,

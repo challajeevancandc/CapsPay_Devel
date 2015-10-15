@@ -19,9 +19,19 @@ Ext.define('CapsPay.view.adminview.rules.consecdaypayband.ConsecDayPayBandForm',
 	fieldDefaults : {
 		labelSeparator : ''
 	},
-	items : [
-
-	{
+	items : [{
+		xtype : 'customtextfield',
+		fieldLabel : 'ConsecutiveDay PayBand Id',
+		hidden : true,
+		name : 'consecutiveDayPayBandId',
+		anchor : '70%'
+	}, {
+		xtype : 'customtextfield',
+		fieldLabel : 'UpdateCount',
+		hidden : true,
+		name : 'updateCount',
+		anchor : '70%'
+	},{
 		xtype : 'form',
 		border : false,
 		reference : 'consecdaypaybandform',

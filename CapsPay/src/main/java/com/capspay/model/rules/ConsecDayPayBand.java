@@ -20,7 +20,9 @@ import javax.persistence.Table;
  */
 @NamedQueries({
   	@NamedQuery(name="ConsecDayPayBand.getConsecDayPayBandComboListByRules" , 
-  	                      query="SELECT cpb FROM ConsecDayPayBand cpb WHERE cpb.deleted = 0 ORDER BY id, payBandName, description ")
+  	                      query="SELECT cpb FROM ConsecDayPayBand cpb WHERE cpb.deleted = 0 ORDER BY consecutiveDayPayBandId, payBandName, description "),
+  	@NamedQuery(name="ConsecDayPayBand.getConsecDayPayBandList" , 
+	                      query="SELECT cpb FROM ConsecDayPayBand cpb WHERE cpb.deleted = 0 ORDER BY payBandName")
 })
 
 
@@ -32,11 +34,12 @@ public class ConsecDayPayBand implements Serializable {
 
 	public static final String GET_CONSEC_DAY_PAY_BAND_COMBO_LIST_BY_RULES = "ConsecDayPayBand.getConsecDayPayBandComboListByRules";
 	
+	public static final String GET_CONSEC_DAY_PAY_BAND_LIST = "ConsecDayPayBand.getConsecDayPayBandList";
 	
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
 	@Column(name = "idconsec_day_pay_band")
-	private Long id;
+	private Long consecutiveDayPayBandId;
 	
 	@Column(name = "pay_band_name")
 	private String payBandName;
@@ -59,12 +62,12 @@ public class ConsecDayPayBand implements Serializable {
 	@Column(name = "update_user")
 	private Long updateUser;
 
-	public Long getId() {
-		return id;
+	public Long getConsecutiveDayPayBandId() {
+		return consecutiveDayPayBandId;
 	}
 
-	public void setId(Long id) {
-		this.id = id;
+	public void setConsecutiveDayPayBandId(Long consecutiveDayPayBandId) {
+		this.consecutiveDayPayBandId = consecutiveDayPayBandId;
 	}
 
 	public String getPayBandName() {

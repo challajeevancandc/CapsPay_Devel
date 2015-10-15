@@ -11,7 +11,9 @@ import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.capspay.controller.ErrorHandlingController;
 import com.capspay.dto.combo.ConsecDayPayBandComboDto;
+import com.capspay.dto.rules.ConsecDayPayBandDto;
 import com.capspay.service.rules.ConsecDayPayBandService;
 
 /**
@@ -21,7 +23,8 @@ import com.capspay.service.rules.ConsecDayPayBandService;
  * 
  */
 @RestController
-public class ConsecDayPayBandController {
+public class ConsecDayPayBandController extends ErrorHandlingController {
+	
 	private static final Logger logger = LoggerFactory.getLogger(ConsecDayPayBandController.class);
 
 	@Autowired
@@ -37,7 +40,7 @@ public class ConsecDayPayBandController {
 
 	@RequestMapping(value = "/consecDayPayBandController/getConsecDayPayBandComboList", method = RequestMethod.GET)
 	public @ResponseBody
-	List<ConsecDayPayBandComboDto> getConsecDayPayBandComboList() {
+	List<ConsecDayPayBandComboDto> getConsecDayPayBandComboList() throws Exception {
 		logger.info("ConsecDayPayBandController -> getConsecDayPayBandComboList");
 		List<ConsecDayPayBandComboDto> consecDayPayBandComboDtos = this.consecDayPayBandService.getConsecDayPayBandComboList();
 		return consecDayPayBandComboDtos;
@@ -51,14 +54,9 @@ public class ConsecDayPayBandController {
 
 	@RequestMapping(value = "/consecDayPayBandController/getConsecDayPayBandList", method = RequestMethod.GET)
 	public @ResponseBody
-	List<Object> getConsecDayPayBandList() {
-		try {
-			logger.info("ConsecDayPayBandController -> getConsecDayPayBandList");
-
-		} catch (Exception e) {
-			e.printStackTrace();
-		}
-		return null;
+	List<ConsecDayPayBandDto> getConsecDayPayBandList() throws Exception {
+		logger.info("ConsecDayPayBandController -> getConsecDayPayBandList");
+		return consecDayPayBandService.getConsecDayPayBandList();
 	}
 	
 	/**
@@ -67,13 +65,9 @@ public class ConsecDayPayBandController {
 	 */
 	@RequestMapping(value = "/consecDayPayBandController/saveOrUpdateConsecDayPayBand", method = RequestMethod.POST, headers = "Accept=application/json")
 	public @ResponseBody
-	Object saveOrUpdateConsecDayPayBand(@RequestBody Object object) {
-		try {
-			logger.info("ConsecDayPayBandController -> saveOrUpdateConsecDayPayBand");
-		} catch (Exception e) {
-			e.printStackTrace();
-		}
-		return null;
+	ConsecDayPayBandDto saveOrUpdateConsecDayPayBand(@RequestBody ConsecDayPayBandDto consecDayPayBandDto) throws Exception {
+		logger.info("ConsecDayPayBandController -> saveOrUpdateConsecDayPayBand");
+		return consecDayPayBandService.saveOrUpdateConsecDayPayBand(consecDayPayBandDto);
 	}
 	
 	public void setConsecDayPayBandService(ConsecDayPayBandService consecDayPayBandService) {

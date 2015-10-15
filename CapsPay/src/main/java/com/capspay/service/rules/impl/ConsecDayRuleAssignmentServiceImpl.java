@@ -1,0 +1,81 @@
+package com.capspay.service.rules.impl;
+
+import java.util.ArrayList;
+import java.util.Date;
+import java.util.List;
+
+import javax.transaction.Transactional;
+
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.beans.BeanUtils;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+
+import com.capspay.dao.rules.ConsecDayRuleAssignmentDao;
+import com.capspay.dto.rules.ConsecDayRuleAssignmentDto;
+import com.capspay.model.rules.ConsecDayRuleAssignment;
+import com.capspay.service.common.ConcurrencyControllServiceUtility;
+import com.capspay.service.rules.ConsecDayRuleAssignmentService;
+
+@Service(value = "consecDayRuleAssignmentService")
+@Transactional
+public class ConsecDayRuleAssignmentServiceImpl extends ConcurrencyControllServiceUtility implements ConsecDayRuleAssignmentService {
+	
+	private static final Logger logger = LoggerFactory.getLogger(ConsecDayRuleAssignmentServiceImpl.class);
+	
+	@Autowired
+	ConsecDayRuleAssignmentDao consecDayRuleAssignmentDao;
+
+	/**
+	 * get all Consec Day Rule Assignment list of Rules section(admin)
+	 * 
+	 * @return
+	 */
+	@Override
+	public List<ConsecDayRuleAssignmentDto> getConsecDayRuleAssignmentList(Long contractId) throws Exception {
+		logger.info("ConsecDayRuleAssignmentServiceImpl -> getConsecDayRuleAssignmentList");
+		try {
+			List<ConsecDayRuleAssignmentDto> consecDayRuleAssignmentDtoList = new ArrayList<ConsecDayRuleAssignmentDto>();
+			consecDayRuleAssignmentDtoList = this.consecDayRuleAssignmentDao.getConsecDayRuleAssignmentList(contractId);
+			return consecDayRuleAssignmentDtoList;
+		} catch (Exception e) {
+			throw e;
+		}
+	}
+
+	/**
+	 * For adding/Updating/Deleting Consec Day Rule Assignment
+	 * 
+	 */
+	@Override
+	public ConsecDayRuleAssignmentDto saveOrUpdateConsecDayRuleAssignment(ConsecDayRuleAssignmentDto consecDayRuleAssignmentDto) throws Exception {
+		logger.info("ConsecDayRuleAssignmentServiceImpl -> saveOrUpdateConsecDayRuleAssignment");
+		try {
+			ConsecDayRuleAssignment consecDayRuleAssignment = new ConsecDayRuleAssignment();
+			if(consecDayRuleAssignmentDto.getConsecutiveDayRuleAssignmentId() != null && consecDayRuleAssignmentDto.getConsecutiveDayRuleAssignmentId() > 0) {
+				consecDayRuleAssignment = getEntityById(ConsecDayRuleAssignment.class, consecDayRuleAssignmentDto.getConsecutiveDayRuleAssignmentId());
+				checkConcurrencyControl(consecDayRuleAssignment.getUpdateCount(), consecDayRuleAssignmentDto.getUpdateCount());
+			}
+			BeanUtils.copyProperties(consecDayRuleAssignmentDto, consecDayRuleAssignment);
+			logger.info("ConsecDayRuleAssignmentServiceImpl -> saveOrUpdateConsecDayRuleAssignment");
+			if(consecDayRuleAssignment.getConsecutiveDayRuleAssignmentId() == null || consecDayRuleAssignment.getConsecutiveDayRuleAssignmentId() <= 0) {
+				consecDayRuleAssignment.setConsecutiveDayRuleAssignmentId(null);
+				consecDayRuleAssignment.setUpdateCount(0);
+			}else{
+				consecDayRuleAssignment.setUpdateCount(consecDayRuleAssignmentDto.getUpdateCount() + 1);
+			}
+			consecDayRuleAssignment.setUpdateDatetime(new Date());
+			if(consecDayRuleAssignment.getDeleted() == 1 && consecDayRuleAssignment.getContractUnionScheduleOccupationId() == 0) {
+				consecDayRuleAssignment.setContractUnionScheduleOccupationId(null);
+			}
+			consecDayRuleAssignment = consecDayRuleAssignmentDao.saveOrUpdateConsecDayRuleAssignment(consecDayRuleAssignment);
+			BeanUtils.copyProperties(consecDayRuleAssignment, consecDayRuleAssignmentDto);
+			
+			return consecDayRuleAssignmentDto;
+		} catch (Exception e) {
+			throw e;
+		}
+	}
+
+}

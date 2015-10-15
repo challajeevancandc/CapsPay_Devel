@@ -4,11 +4,16 @@ import java.util.List;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.bind.annotation.RestController;
+
+import com.capspay.controller.ErrorHandlingController;
+import com.capspay.dto.rules.ConsecDayRuleAssignmentDto;
+import com.capspay.service.rules.ConsecDayRuleAssignmentService;
 
 
 
@@ -19,25 +24,27 @@ import org.springframework.web.bind.annotation.RestController;
  */
 
 @RestController
-public class ConsecDayRuleAssignmentController {
+public class ConsecDayRuleAssignmentController extends ErrorHandlingController {
+	
 	private static final Logger logger = LoggerFactory.getLogger(ConsecDayRuleAssignmentController.class);
+	
+	@Autowired
+	ConsecDayRuleAssignmentService consecDayRuleAssignmentService;
 	
 	/**
 	 * get all Consec Day Rule Assignment list of Rules section(admin)
 	 * 
 	 * @return
 	 */
-
 	@RequestMapping(value = "/consecDayRuleAssignmentController/getConsecDayRuleAssignmentList", method = RequestMethod.GET)
 	public @ResponseBody
-	List<Object> getConsecDayRuleAssignmentList() {
+	List<ConsecDayRuleAssignmentDto> getConsecDayRuleAssignmentList(Long contractId) throws Exception {
+		logger.info("ConsecDayRuleAssignmentController -> getConsecDayRuleAssignmentList");
 		try {
-			logger.info("ConsecDayRuleAssignmentController -> getConsecDayRuleAssignmentList");
-
+			return this.consecDayRuleAssignmentService.getConsecDayRuleAssignmentList(contractId);
 		} catch (Exception e) {
-			e.printStackTrace();
+			throw e;
 		}
-		return null;
 	}
 	
 	/**
@@ -46,12 +53,12 @@ public class ConsecDayRuleAssignmentController {
 	 */
 	@RequestMapping(value = "/consecDayRuleAssignmentController/saveOrUpdateConsecDayRuleAssignment", method = RequestMethod.POST, headers = "Accept=application/json")
 	public @ResponseBody
-	Object saveOrUpdateConsecDayRuleAssignment(@RequestBody Object object) {
+	ConsecDayRuleAssignmentDto saveOrUpdateConsecDayRuleAssignment(@RequestBody ConsecDayRuleAssignmentDto consecDayRuleAssignmentDto) throws Exception {
+		logger.info("ConsecDayRuleAssignmentController -> saveOrUpdateConsecDayRuleAssignment");
 		try {
-			logger.info("ConsecDayRuleAssignmentController -> saveOrUpdateConsecDayRuleAssignment");
+			return this.consecDayRuleAssignmentService.saveOrUpdateConsecDayRuleAssignment(consecDayRuleAssignmentDto);
 		} catch (Exception e) {
-			e.printStackTrace();
+			throw e;
 		}
-		return null;
 	}
 }
