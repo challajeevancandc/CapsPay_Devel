@@ -41,7 +41,6 @@ public class FeeTypeDaoImpl implements FeeTypeDao {
 		Query resultQuery = entityManager.createNamedQuery(FeeType.GET_FEE_TYPE_LIST);
 		resultQuery.setFirstResult(startIndex);
 		resultQuery.setMaxResults(pageSize);
-		
 		return (List<FeeType>) resultQuery.getResultList();
 	}
 

@@ -38,11 +38,7 @@ public class DeductionTypeDaoImpl implements DeductionTypeDao {
 	public List<DeductionTypeDto> getDeductionTypeList(Long deductionClassId) {
 		logger.info("DeductionTypeDaoImpl -> getDeductionTypeList");
 		List<DeductionTypeDto> deductionTypeList = new ArrayList<DeductionTypeDto>();
-		try {
-			deductionTypeList = sessionTemplate.selectList("deductionTypeSqlMap.getDeductionTypeList", deductionClassId);
-		} catch (Exception e) {
-			e.printStackTrace();
-		}
+		deductionTypeList = sessionTemplate.selectList("deductionTypeSqlMap.getDeductionTypeList", deductionClassId);
 		return deductionTypeList;
 	}
 	
@@ -53,11 +49,7 @@ public class DeductionTypeDaoImpl implements DeductionTypeDao {
 	@Override
 	public DeductionType saveOrUpateDeductionType(DeductionType deductionType) {
 		logger.info("DeductionTypeDaoImpl -> saveOrUpateDeductionType");
-		try {
-			deductionType = entityManager.merge(deductionType);
-		} catch (Exception e) {
-			e.printStackTrace();
-		}
+		deductionType = entityManager.merge(deductionType);
 		return deductionType;
 	}
 
@@ -69,11 +61,7 @@ public class DeductionTypeDaoImpl implements DeductionTypeDao {
 	public DeductionClass getDeductionClassById(final Long deductionClassId){
 		logger.info("DeductionTypeDaoImpl -> getDeductionClassById");
 		DeductionClass deductionClass = new DeductionClass();
-		try {
-			deductionClass = (DeductionClass)entityManager.find(DeductionClass.class, deductionClassId);
-		} catch (Exception e) {
-			e.printStackTrace();
-		}
+		deductionClass = (DeductionClass)entityManager.find(DeductionClass.class, deductionClassId);
 		return deductionClass;
 	}
 	
@@ -84,11 +72,7 @@ public class DeductionTypeDaoImpl implements DeductionTypeDao {
 	public List<DeductionTypeComboDto> getDeductionTypeComboList() {
 		logger.info("DeductionTypeDaoImpl -> getDeductionTypeComboList");
 		List<DeductionTypeComboDto> deductionTypeComboList = new ArrayList<DeductionTypeComboDto>();
-		try {
-			deductionTypeComboList = sessionTemplate.selectList("deductionTypeSqlMap.getDeductionTypeComboList");
-		} catch (Exception e) {
-			e.printStackTrace();
-		}
+		deductionTypeComboList = sessionTemplate.selectList("deductionTypeSqlMap.getDeductionTypeComboList");
 		return deductionTypeComboList;
 	}
 	

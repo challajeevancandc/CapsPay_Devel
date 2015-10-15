@@ -40,7 +40,7 @@ public class UnionHolidayDaoImpl implements UnionHolidayDao {
 		Map<String, Object> params = new HashMap<String, Object>();
 		params.put("contractId", contractId);
 		params.put("unionLocalId", unionLocalId);
-		unionHolidayDtoList = sqlSessionTemplate.selectList("unionHolidaySqlMap.getUnionHolidayList",params);
+		unionHolidayDtoList = sqlSessionTemplate.selectList("unionHolidaySqlMap.getUnionHolidayList", params);
 		return unionHolidayDtoList;
 	}
 
@@ -54,7 +54,7 @@ public class UnionHolidayDaoImpl implements UnionHolidayDao {
 	@Override
 	public UnionHolidayDto getUnionHolidayListById(Long unionHolidayId) {
 		UnionHolidayDto unionHolidayDto = new UnionHolidayDto();
-		unionHolidayDto = sqlSessionTemplate.selectOne("unionHolidaySqlMap.getUnionHolidayListById",unionHolidayId);
+		unionHolidayDto = sqlSessionTemplate.selectOne("unionHolidaySqlMap.getUnionHolidayListById", unionHolidayId);
 		return unionHolidayDto;
 	}
 }

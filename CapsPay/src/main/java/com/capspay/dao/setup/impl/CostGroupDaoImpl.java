@@ -40,13 +40,9 @@ public class CostGroupDaoImpl implements CostGroupDao {
 	public List<CostGroup> getCostGroupList(Long eorId) {
 		logger.info("CostGroupDaoImpl -> getCostGroupList");
 		List<CostGroup> costGroupList = new ArrayList<CostGroup>();
-		try {
-			Query resultQuery = entityManager.createNamedQuery(CostGroup.GET_COST_GROUP_LIST_BY_EOR);
-			resultQuery.setParameter("eorId", eorId);
-			costGroupList =  resultQuery.getResultList();
-		} catch (Exception e) {
-			e.printStackTrace();
-		}
+		Query resultQuery = entityManager.createNamedQuery(CostGroup.GET_COST_GROUP_LIST_BY_EOR);
+		resultQuery.setParameter("eorId", eorId);
+		costGroupList =  resultQuery.getResultList();
 		return costGroupList;
 	}
 
@@ -55,13 +51,8 @@ public class CostGroupDaoImpl implements CostGroupDao {
 	 */
 	@Override
 	public CostGroup saveOrUpdateCostGroup(CostGroup costGroup) {
-		
 		logger.info("CostGroupDaoImpl -> saveOrUpdateCostGroup");
-		try {
-			costGroup = entityManager.merge(costGroup);
-		} catch (Exception e) {
-			e.printStackTrace();
-		}
+		costGroup = entityManager.merge(costGroup);
 		return costGroup;
 
 	}
@@ -76,15 +67,11 @@ public class CostGroupDaoImpl implements CostGroupDao {
 	public List<CostGroupComboDto> getCostGroupComboList(Long eorId, String costGroup, Long costGroupid) {
 		logger.info("CostGroupDaoImpl -> getCostGroupComboList");
 		List<CostGroupComboDto> costGroupComboDtoList = new ArrayList<CostGroupComboDto>();
-		try {
-			Map<String, Object> params = new HashMap<String, Object>();
-			params.put("eorId", eorId);
-			params.put("costGroup", costGroup);
-			params.put("costGroupid", costGroupid);
-			costGroupComboDtoList = sessionTemplate.selectList("costGroupComboSqlMap.getCostGroupComboList", params);
-		} catch (Exception e) {
-			e.printStackTrace();
-		}
+		Map<String, Object> params = new HashMap<String, Object>();
+		params.put("eorId", eorId);
+		params.put("costGroup", costGroup);
+		params.put("costGroupid", costGroupid);
+		costGroupComboDtoList = sessionTemplate.selectList("costGroupComboSqlMap.getCostGroupComboList", params);
 		return costGroupComboDtoList;
 	}	
 	

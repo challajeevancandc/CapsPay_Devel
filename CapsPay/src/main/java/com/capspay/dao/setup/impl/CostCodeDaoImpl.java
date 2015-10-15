@@ -28,21 +28,16 @@ public class CostCodeDaoImpl implements CostCodeDao {
 	private SqlSessionTemplate sessionTemplate;
 
 	@Override
-	public List<CostCodeComboDto> getCostCodeComboList(String tk1Value,
-			String tk2Value, String tk3Value, String tk4Value, String tk5Value) {
+	public List<CostCodeComboDto> getCostCodeComboList(String tk1Value,String tk2Value, String tk3Value, String tk4Value, String tk5Value) {
 		logger.info("CostCodeDaoImpl -> getCostCodeComboList");
 		List<CostCodeComboDto> costCodeComboDtoList = new ArrayList<CostCodeComboDto>();
-		try {
-			Map<String, Object> params = new HashMap<String, Object>();
-			params.put("tk1Value", tk1Value);
-			params.put("tk2Value", tk2Value);
-			params.put("tk3Value", tk3Value);
-			params.put("tk4Value", tk4Value);
-			params.put("tk5Value", tk5Value);
-			costCodeComboDtoList = sessionTemplate.selectList("costCodeComboSqlMap.getCostCodeComboList", params);
-		} catch (Exception e) {
-			e.printStackTrace();
-		}
+		Map<String, Object> params = new HashMap<String, Object>();
+		params.put("tk1Value", tk1Value);
+		params.put("tk2Value", tk2Value);
+		params.put("tk3Value", tk3Value);
+		params.put("tk4Value", tk4Value);
+		params.put("tk5Value", tk5Value);
+		costCodeComboDtoList = sessionTemplate.selectList("costCodeComboSqlMap.getCostCodeComboList", params);
 		return costCodeComboDtoList;
 	}
 

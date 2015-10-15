@@ -41,11 +41,7 @@ public class ContractUnionScheduleDaoImpl implements ContractUnionScheduleDao {
 	public List<ContractUnionScheduleDto> getContractUnionScheduleList(final Long contractUnionId) {
 		logger.info("ContractUnionScheduleDaoImpl -> getContractUnionScheduleList");
 		List<ContractUnionScheduleDto> contractUnionScheduleDtoList = new ArrayList<ContractUnionScheduleDto>();
-		try {
-			contractUnionScheduleDtoList = sessionTemplate.selectList("contractUnionSheduleSqlMap.getContractUnionScheduleList", contractUnionId);
-		} catch (Exception e) {
-			e.printStackTrace();
-		}
+		contractUnionScheduleDtoList = sessionTemplate.selectList("contractUnionSheduleSqlMap.getContractUnionScheduleList", contractUnionId);
 		return contractUnionScheduleDtoList;
 	}
 
@@ -56,11 +52,7 @@ public class ContractUnionScheduleDaoImpl implements ContractUnionScheduleDao {
 	@Override
 	public ContractUnionSchedule saveOrUpdateContractUnionSchedule(ContractUnionSchedule contractUnionSchedule) {
 		logger.info("ContractUnionScheduleDaoImpl -> saveOrUpdateContractUnionSchedule");
-		try {
-			contractUnionSchedule = entityManager.merge(contractUnionSchedule);
-		} catch (Exception e) {
-			e.printStackTrace();
-		}
+		contractUnionSchedule = entityManager.merge(contractUnionSchedule);
 		return contractUnionSchedule;
 	}
 	
@@ -74,11 +66,7 @@ public class ContractUnionScheduleDaoImpl implements ContractUnionScheduleDao {
 	public List<ContractUnionScheduleComboDto> getContractUnionScheduleComboListByUnionId(Long contractUnionId) {
 		logger.info("ContractUnionScheduleDaoImpl -> getContractUnionScheduleComboListByUnionId");
 		List<ContractUnionScheduleComboDto> contractUnionScheduleComboListByUnionId = new ArrayList<ContractUnionScheduleComboDto>();
-		try {
-			contractUnionScheduleComboListByUnionId = sessionTemplate.selectList("contractUnionSheduleSqlMap.getContractUnionScheduleComboListByContractUnionId", contractUnionId);
-		} catch (Exception e) {
-			e.printStackTrace();
-		}
+		contractUnionScheduleComboListByUnionId = sessionTemplate.selectList("contractUnionSheduleSqlMap.getContractUnionScheduleComboListByContractUnionId", contractUnionId);
 		return contractUnionScheduleComboListByUnionId;
 	}
 	
@@ -90,14 +78,9 @@ public class ContractUnionScheduleDaoImpl implements ContractUnionScheduleDao {
 	public Long checkContractUnionScheduleIsInUseOrNot(final Long contractUnionScheduleId) {
 		logger.info( "ContractUnionScheduleDaoImpl -> checkContractUnionScheduleIsInUseOrNot");
 		Long cnt = 0L;
-		try {
-			cnt = sessionTemplate.selectOne("contractUnionSheduleSqlMap.checkContractUnionScheduleIsInUseOrNot", contractUnionScheduleId);
-			if(cnt != null)
-			cnt = cnt.longValue();
-			
-		} catch (Exception e) {
-			e.printStackTrace();
-		}
+		cnt = sessionTemplate.selectOne("contractUnionSheduleSqlMap.checkContractUnionScheduleIsInUseOrNot", contractUnionScheduleId);
+		if(cnt != null)
+		cnt = cnt.longValue();
 		return cnt;
 	}
 

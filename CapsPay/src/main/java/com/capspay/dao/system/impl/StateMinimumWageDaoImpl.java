@@ -35,7 +35,6 @@ public class StateMinimumWageDaoImpl implements StateMinimumWageDao {
 		return stateMinimumWageList;	
 		}
 	
-
 	/**
 	 * saving or update State Minimum Wages data to database .
 	 */

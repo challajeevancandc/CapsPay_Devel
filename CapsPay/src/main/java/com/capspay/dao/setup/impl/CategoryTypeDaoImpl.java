@@ -40,13 +40,9 @@ public class CategoryTypeDaoImpl implements CategoryTypeDao {
 	public List<CategoryType> getCategoryTypeList(Long eorId) {
 		logger.info("CategoryTypeDaoImpl -> getCategoryTypeList");
 		List<CategoryType> categoryTypeList = new ArrayList<CategoryType>();
-		try {
-			Query resultQuery = entityManager.createNamedQuery(CategoryType.GET_CATEGORY_TYPE_LIST);
-			resultQuery.setParameter("eorId", eorId);
-			categoryTypeList =  resultQuery.getResultList();
-		} catch (Exception e) {
-			e.printStackTrace();
-		}
+		Query resultQuery = entityManager.createNamedQuery(CategoryType.GET_CATEGORY_TYPE_LIST);
+		resultQuery.setParameter("eorId", eorId);
+		categoryTypeList =  resultQuery.getResultList();
 		return categoryTypeList;
 	}
 
@@ -56,11 +52,7 @@ public class CategoryTypeDaoImpl implements CategoryTypeDao {
 	@Override
 	public CategoryType saveOrUpdateCategoryType(CategoryType categoryType) {
 		logger.info("CategoryTypeDaoImpl -> saveOrUpdateCategoryType");
-		try {
-			categoryType = entityManager.merge(categoryType);
-		} catch (Exception e) {
-			e.printStackTrace();
-		}
+		categoryType = entityManager.merge(categoryType);
 		return categoryType;
 	}
 
@@ -74,11 +66,7 @@ public class CategoryTypeDaoImpl implements CategoryTypeDao {
 	public List<CategoryTypeComboDto> getCategoryTypeComboList(Long eorId) {
 		logger.info("CategoryTypeDaoImpl -> getCategoryTypeComboList");
 		List<CategoryTypeComboDto> categoryTypeComboDtoList = new ArrayList<CategoryTypeComboDto>();
-		try {
-			categoryTypeComboDtoList = sessionTemplate.selectList("categoryTypeComboSqlMap.getCategoryTypeComboList", eorId);
-		} catch (Exception e) {
-			e.printStackTrace();
-		}
+		categoryTypeComboDtoList = sessionTemplate.selectList("categoryTypeComboSqlMap.getCategoryTypeComboList", eorId);
 		return categoryTypeComboDtoList;
 	}
 	
@@ -92,14 +80,10 @@ public class CategoryTypeDaoImpl implements CategoryTypeDao {
 	public List<CategoryTypeComboDto> getCategoryTypeComboListByCostGroup(Long eorId, Long costGroupid) {
 		logger.info("CategoryTypeDaoImpl -> getCategoryTypeComboList");
 		List<CategoryTypeComboDto> categoryTypeComboDtoList = new ArrayList<CategoryTypeComboDto>();
-		try {
-			Map<String, Object> params = new HashMap<String, Object>();
-			params.put("eorId", eorId);
-			params.put("costGroupid", costGroupid);
-			categoryTypeComboDtoList = sessionTemplate.selectList("categoryTypeComboSqlMap.getCategoryTypeComboListByCostGroup", params);
-		} catch (Exception e) {
-			e.printStackTrace();
-		}
+		Map<String, Object> params = new HashMap<String, Object>();
+		params.put("eorId", eorId);
+		params.put("costGroupid", costGroupid);
+		categoryTypeComboDtoList = sessionTemplate.selectList("categoryTypeComboSqlMap.getCategoryTypeComboListByCostGroup", params);
 		return categoryTypeComboDtoList;
 	}
 

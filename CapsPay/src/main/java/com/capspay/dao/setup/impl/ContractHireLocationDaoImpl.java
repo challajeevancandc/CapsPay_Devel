@@ -30,13 +30,9 @@ public class ContractHireLocationDaoImpl implements ContractHireLocationDao {
 	public List<ContractHireLocation> getContractHireLocationsList(Long contractId) {
 		logger.info("ContractHireLocationDaoImpl -> getContractHireLocationsList");
 		List<ContractHireLocation> contractHireLocationList = new ArrayList<ContractHireLocation>();
-		try {
-			Query resultQuery = entityManager.createNamedQuery(ContractHireLocation.GET_CONTRACT_HIRE_LOCATION_LIST);
-			resultQuery.setParameter("contractId", contractId);
-			contractHireLocationList =  resultQuery.getResultList();
-		} catch (Exception e) {
-			e.printStackTrace();
-		}
+		Query resultQuery = entityManager.createNamedQuery(ContractHireLocation.GET_CONTRACT_HIRE_LOCATION_LIST);
+		resultQuery.setParameter("contractId", contractId);
+		contractHireLocationList =  resultQuery.getResultList();
 		return contractHireLocationList;
 		
 	}
@@ -48,11 +44,7 @@ public class ContractHireLocationDaoImpl implements ContractHireLocationDao {
 	@Override
 	public ContractHireLocation saveOrUpdateContractHireLocation(ContractHireLocation contractHireLocation){
 		logger.info("ContractHireLocationDaoImpl -> saveOrUpdateContractHireLocation");
-		try {
-			contractHireLocation = entityManager.merge(contractHireLocation);
-		} catch (Exception e) {
-			e.printStackTrace();
-		}
+		contractHireLocation = entityManager.merge(contractHireLocation);
 		return contractHireLocation;
 	}
 	
@@ -64,11 +56,7 @@ public class ContractHireLocationDaoImpl implements ContractHireLocationDao {
 	public HireLocation getHireLocationById(final Long hireLocationId){
 		logger.info("ContractHireLocationDaoImpl -> getHireLocationById");
 		HireLocation hireLocation = new HireLocation();
-		try {
-			hireLocation = (HireLocation)entityManager.find(HireLocation.class, hireLocationId);
-		} catch (Exception e) {
-			e.printStackTrace();
-		}
+		hireLocation = (HireLocation)entityManager.find(HireLocation.class, hireLocationId);
 		return hireLocation;
 	}
 

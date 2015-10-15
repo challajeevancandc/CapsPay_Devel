@@ -32,12 +32,8 @@ public class ProductLineDaoImpl implements ProductLineDao {
 	public List<ProductLine> getProductLineList() {
 		logger.info("ProductLineDaoImpl -> getProductLineList");
 		List<ProductLine> productLineList = new ArrayList<ProductLine>();
-		try {
-			Query resultQuery = entityManager.createNamedQuery(ProductLine.GET_PRODUCT_LINE_LIST);
-			productLineList =  resultQuery.getResultList();
-		} catch (Exception e) {
-			e.printStackTrace();
-		}
+		Query resultQuery = entityManager.createNamedQuery(ProductLine.GET_PRODUCT_LINE_LIST);
+		productLineList = resultQuery.getResultList();
 		return productLineList;
 	}
 
@@ -47,11 +43,7 @@ public class ProductLineDaoImpl implements ProductLineDao {
 	@Override
 	public ProductLine saveOrUpdateProductLine(ProductLine productLine) {
 		logger.info("ProductLineDaoImpl -> saveOrUpdateProductLine");
-		try {
-			productLine = entityManager.merge(productLine);
-		} catch (Exception e) {
-			e.printStackTrace();
-		}
+		productLine = entityManager.merge(productLine);
 		return productLine;
 	}
 

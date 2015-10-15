@@ -35,14 +35,10 @@ public class WcGroupDetailDaoImpl implements WcGroupDetailDao {
 		logger.info("WcGroupDetailDaoImpl -> getWcGroupDetailList");
 		List<WcGroupDetail> wcGroupDetails = new ArrayList<WcGroupDetail>();
 		Query resultQuery = null;
-		try {
-			resultQuery = entityManager.createNamedQuery(WcGroupDetail.GET_WC_GROUP_DETAIL_LIST_BY_WC_GROUP);
-			resultQuery.setParameter("wcGroupId", wcGroupId);
-			resultQuery.setParameter("state", state);
-			wcGroupDetails = resultQuery.getResultList();
-		} catch (Exception e) {
-			e.printStackTrace();
-		}
+		resultQuery = entityManager.createNamedQuery(WcGroupDetail.GET_WC_GROUP_DETAIL_LIST_BY_WC_GROUP);
+		resultQuery.setParameter("wcGroupId", wcGroupId);
+		resultQuery.setParameter("state", state);
+		wcGroupDetails = resultQuery.getResultList();
 		return wcGroupDetails;
 	}
 	
@@ -53,11 +49,7 @@ public class WcGroupDetailDaoImpl implements WcGroupDetailDao {
 	@Override
 	public WcGroupDetail saveOrUpateWcGroupDetail(WcGroupDetail wcGroupDetail) {
 		logger.info("WcGroupDetailDaoImpl -> saveOrUpateWcGroupDetail");
-		try {
-			wcGroupDetail = entityManager.merge(wcGroupDetail);
-		} catch (Exception e) {
-			e.printStackTrace();
-		}
+		wcGroupDetail = entityManager.merge(wcGroupDetail);
 		return wcGroupDetail;
 	}
 
@@ -69,11 +61,7 @@ public class WcGroupDetailDaoImpl implements WcGroupDetailDao {
 	public WcCode getWcCodeById(final Long wcCodeId){
 		logger.info("WcGroupDetailDaoImpl -> getWcCodeById");
 		WcCode wcCode = new WcCode();
-		try {
-			wcCode = (WcCode)entityManager.find(WcCode.class, wcCodeId);
-		} catch (Exception e) {
-			e.printStackTrace();
-		}
+		wcCode = (WcCode) entityManager.find(WcCode.class, wcCodeId);
 		return wcCode;
 	}
 	

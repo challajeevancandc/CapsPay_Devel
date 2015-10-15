@@ -33,11 +33,7 @@ public class WcGroupDaoImpl implements WcGroupDao {
 	public List<WcGroup> getWcGroupList() {
 		logger.info("WcGroupDaoImpl -> getWcGroupList");
 		List<WcGroup> wcGroupList = new ArrayList<WcGroup>();
-		try {
-			wcGroupList = entityManager.createNamedQuery(WcGroup.GET_WC_GROUP_LIST).getResultList();
-		} catch (Exception e) {
-			e.printStackTrace();
-		}
+		wcGroupList = entityManager.createNamedQuery(WcGroup.GET_WC_GROUP_LIST).getResultList();
 		return wcGroupList;
 	}
 
@@ -46,22 +42,16 @@ public class WcGroupDaoImpl implements WcGroupDao {
 	 */
 	@Override
 	public WcGroup saveOrUpdateWcGroup(WcGroup wcGroup) {
-		
 		logger.info("WcGroupDaoImpl -> saveOrUpdateWcGroup");
-		try {
-			if(wcGroup.getDeleted() == 1 ){
+		if (wcGroup.getDeleted() == 1) {
+			wcGroup = entityManager.merge(wcGroup);
+		} else {
+			Long cnt = checkWcGroupExistsOrNot(wcGroup);
+			if (cnt > 0) {
+				wcGroup.setUpdateCount(-1);
+			} else {
 				wcGroup = entityManager.merge(wcGroup);
 			}
-			else{
-				Long cnt = checkWcGroupExistsOrNot(wcGroup);
-				if (cnt > 0) {
-					wcGroup.setUpdateCount(-1);
-				} else {
-					wcGroup = entityManager.merge(wcGroup);
-				}
-			}
-		} catch (Exception e) {
-			e.printStackTrace();
 		}
 		return wcGroup;
 	}
@@ -74,21 +64,17 @@ public class WcGroupDaoImpl implements WcGroupDao {
 	
 	public Long checkWcGroupExistsOrNot(WcGroup wcGroup)
 	{
-		logger.info( "WcGroupDaoImpl -> checkWcGroupExistsOrNot");
+		logger.info("WcGroupDaoImpl -> checkWcGroupExistsOrNot");
 		Long cnt = 0L;
-		try {
-			Query query = null;
-			if(wcGroup.getWcGroupId() == null ||  wcGroup.getWcGroupId() < 1){
-				 query = entityManager.createNativeQuery("SELECT count(*) FROM cf_wc_group	WHERE wc_group = :wcGroup AND DELETED = 0");
-			} else {
-				 query = entityManager.createNativeQuery("SELECT count(*) FROM cf_wc_group	WHERE wc_group = :wcGroup AND IDWC_GROUP <> :wcGroupId AND DELETED = 0");
-				 query.setParameter("wcGroupId", wcGroup.getWcGroupId());
-			}
-			query.setParameter("wcGroup", wcGroup.getWcGroup());
-			cnt = ((Number) query.getSingleResult()).longValue();
-		} catch (Exception e) {
-			e.printStackTrace();
+		Query query = null;
+		if (wcGroup.getWcGroupId() == null || wcGroup.getWcGroupId() < 1) {
+			query = entityManager.createNativeQuery("SELECT count(*) FROM cf_wc_group	WHERE wc_group = :wcGroup AND DELETED = 0");
+		} else {
+			query = entityManager.createNativeQuery("SELECT count(*) FROM cf_wc_group	WHERE wc_group = :wcGroup AND IDWC_GROUP <> :wcGroupId AND DELETED = 0");
+			query.setParameter("wcGroupId", wcGroup.getWcGroupId());
 		}
+		query.setParameter("wcGroup", wcGroup.getWcGroup());
+		cnt = ((Number) query.getSingleResult()).longValue();
 		return cnt;
 	}
 
@@ -102,12 +88,7 @@ public class WcGroupDaoImpl implements WcGroupDao {
 	@SuppressWarnings("unchecked")
 	public List<WcGroup> getWcGroupComboList(String filterParam) {
 		logger.info("WcGroupDaoImpl -> getWcGroupComboList");
-		try {
-			return (List<WcGroup>) entityManager.createNamedQuery(WcGroup.GET_WC_GROUP_COMBO_LIST).getResultList();
-		} catch (Exception e) {
-			e.printStackTrace();
-		}
-		return null;
+		return (List<WcGroup>) entityManager.createNamedQuery(WcGroup.GET_WC_GROUP_COMBO_LIST).getResultList();
 	}
 
 	public void setEntityManager(EntityManager entityManager) {

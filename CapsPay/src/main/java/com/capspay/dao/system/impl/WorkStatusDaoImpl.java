@@ -48,15 +48,14 @@ public class WorkStatusDaoImpl implements WorkStatusDao {
 		logger.info("WorkStatusDaoImpl -> getWorkStatusList");
 		List<WorkStatus> workStatusList = new ArrayList<WorkStatus>();
 		Query query = null;
-			query = entityManager.createNamedQuery(WorkStatus.GET_WORK_STATUS_LIST);
-			query.setParameter("contractType", contractType);
-			if (unionLocalId == null) {
-				query.setParameter("unionLocalId", 0L);
-			} else {
-				query.setParameter("unionLocalId", unionLocalId);
-			}
-			workStatusList = query.getResultList();
-		
+		query = entityManager.createNamedQuery(WorkStatus.GET_WORK_STATUS_LIST);
+		query.setParameter("contractType", contractType);
+		if (unionLocalId == null) {
+			query.setParameter("unionLocalId", 0L);
+		} else {
+			query.setParameter("unionLocalId", unionLocalId);
+		}
+		workStatusList = query.getResultList();
 		return workStatusList;
 	}
 	
@@ -67,11 +66,7 @@ public class WorkStatusDaoImpl implements WorkStatusDao {
 	@Override
 	public WorkStatus saveOrUpateWorkStatus(WorkStatus workStatus) {
 		logger.info("WorkStatusDaoImpl -> saveOrUpateWorkStatus");
-		try {
-			workStatus = entityManager.merge(workStatus);
-		} catch (Exception e) {
-			e.printStackTrace();
-		}
+		workStatus = entityManager.merge(workStatus);
 		return workStatus;
 	}
 	
@@ -85,11 +80,7 @@ public class WorkStatusDaoImpl implements WorkStatusDao {
 	public List<WorkStatusComboDto> getWorkStatusComboListByDistinctStatus(String filterParam) {
 		logger.info("WorkStatusDaoImpl -> getWorkStatusComboListByDistinctStatus");
 		List<WorkStatusComboDto> workStatusComboDtoDistinctList = new ArrayList<WorkStatusComboDto>();
-		try {
-			workStatusComboDtoDistinctList = sessionTemplate.selectList("workStatusComboSqlMap.getWorkStatusComboListByDistinctStatus");
-		} catch (Exception e) {
-			e.printStackTrace();
-		}
+		workStatusComboDtoDistinctList = sessionTemplate.selectList("workStatusComboSqlMap.getWorkStatusComboListByDistinctStatus");
 		return workStatusComboDtoDistinctList;
 	}
 	
@@ -103,11 +94,7 @@ public class WorkStatusDaoImpl implements WorkStatusDao {
 	public List<WorkStatusComboDto> getWorkStatusComboListForDayType() {
 		logger.info("WorkStatusDaoImpl -> getWorkStatusComboListForDayType");
 		List<WorkStatusComboDto> workStatusComboDtoList = new ArrayList<WorkStatusComboDto>();
-		try {
-			workStatusComboDtoList = sessionTemplate.selectList("workStatusComboSqlMap.getWorkStatusComboListForDayType");
-		} catch (Exception e) {
-			e.printStackTrace();
-		}
+		workStatusComboDtoList = sessionTemplate.selectList("workStatusComboSqlMap.getWorkStatusComboListForDayType");
 		return workStatusComboDtoList;
 	}
 	
@@ -121,11 +108,7 @@ public class WorkStatusDaoImpl implements WorkStatusDao {
 	public List<WorkStatusComboDto> getWorkStatusComboListAddPayCode() {
 		logger.info("WorkStatusDaoImpl -> getWorkStatusComboListAddPayCode");
 		List<WorkStatusComboDto> workStatusComboDtoList = new ArrayList<WorkStatusComboDto>();
-		try {
-			workStatusComboDtoList = sessionTemplate.selectList("workStatusComboSqlMap.getWorkStatusComboListAddPayCode");
-		} catch (Exception e) {
-			e.printStackTrace();
-		}
+		workStatusComboDtoList = sessionTemplate.selectList("workStatusComboSqlMap.getWorkStatusComboListAddPayCode");
 		return workStatusComboDtoList;
 	}
 	

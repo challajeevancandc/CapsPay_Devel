@@ -32,18 +32,10 @@ public class HolidayDateDaoImpl implements HolidayDateDao {
 	public List<HolidayDate> getHolidayDateList(final Integer year) {
 		logger.info("HolidayDateDaoImpl -> getHolidayDateList");
 		List<HolidayDate> holidayDateList = new ArrayList<HolidayDate>();
-		/*try {
-			Query resultQuery = entityManager.createNativeQuery("SELECT effective_date FROM hg_rule_header WHERE deleted = 0 AND idhg_rule = :otRuleId ORDER BY effective_date DESC ");
-			resultQuery.setParameter("year", year);
-			holidayDateList = (List<HolidayDate>) resultQuery.getResultList();
-		}*/
-		try {
-			Query query = entityManager.createNamedQuery(HolidayDate.GET_HOLIDAY_DATE_LIST);
-			query.setParameter("year", year);
-			holidayDateList =  query.getResultList();
-		} catch (Exception e) {
-			e.printStackTrace();
-		}
+		Query query = entityManager.createNamedQuery(HolidayDate.GET_HOLIDAY_DATE_LIST);
+		query.setParameter("year", year);
+		holidayDateList = query.getResultList();
+
 		return holidayDateList;
 	}
 

@@ -39,11 +39,7 @@ public class UnionDaoImpl implements UnionDao {
 	public List<Union> getUnionList() {
 		logger.info("UnionDaoImpl -> getUnionList");
 		List<Union> unionList = new ArrayList<Union>();
-		try {
-			unionList = entityManager.createNamedQuery(Union.GET_UNION_LIST).getResultList();
-		} catch (Exception e) {
-			e.printStackTrace();
-		}
+		unionList = entityManager.createNamedQuery(Union.GET_UNION_LIST).getResultList();
 		return unionList;
 	}
 
@@ -53,21 +49,15 @@ public class UnionDaoImpl implements UnionDao {
 	@Override
 	public Union saveOrUpdateUnion(Union union) {
 		logger.info("UnionDaoImpl -> saveOrUpdateUnion");
-		try {
-			if(union.getDeleted() == 1){
-				Long cnt = checkUnionIsInUseOrNot(union.getUnionLocalId());
-				if(cnt > 0){
-					union.setUpdateCount(-2);
-				}
-				else{
-					union = entityManager.merge(union);
-				}
-			}
-			else{
+		if (union.getDeleted() == 1) {
+			Long cnt = checkUnionIsInUseOrNot(union.getUnionLocalId());
+			if (cnt > 0) {
+				union.setUpdateCount(-2);
+			} else {
 				union = entityManager.merge(union);
 			}
-		} catch (Exception e) {
-			e.printStackTrace();
+		} else {
+			union = entityManager.merge(union);
 		}
 		return union;
 	}
@@ -78,23 +68,18 @@ public class UnionDaoImpl implements UnionDao {
 	 * @return
 	 */
 	
-	public Long checkUnionIsInUseOrNot(final Long unionLocalId )
-	{
-		logger.info( "UnionDaoImpl -> checkUnionIsInUseOrNot");
+	public Long checkUnionIsInUseOrNot(final Long unionLocalId) {
+		logger.info("UnionDaoImpl -> checkUnionIsInUseOrNot");
 		Long cnt = 0L;
-		try {
-			Query query = entityManager.createNativeQuery("SELECT MAX(t1.idUnionLocal) FROM ax_union_local t1 "+
-															"INNER JOIN hg_union_contract t2 ON t2.idUnionLocal=t1.idUnionLocal "+
-															"INNER JOIN em_project_employee t3 ON t3.idContract=t2.idContract "+
-															"WHERE t1.idUnionLocal = :unionLocalId");
-			query.setParameter("unionLocalId", unionLocalId);
-			Number count = (Number)query.getSingleResult();
-			if(count != null)
+
+		Query query = entityManager.createNativeQuery("SELECT MAX(t1.idUnionLocal) FROM ax_union_local t1 "
+						+ "INNER JOIN hg_union_contract t2 ON t2.idUnionLocal=t1.idUnionLocal "
+						+ "INNER JOIN em_project_employee t3 ON t3.idContract=t2.idContract "
+						+ "WHERE t1.idUnionLocal = :unionLocalId");
+		query.setParameter("unionLocalId", unionLocalId);
+		Number count = (Number) query.getSingleResult();
+		if (count != null)
 			cnt = count.longValue();
-			
-		} catch (Exception e) {
-			e.printStackTrace();
-		}
 		return cnt;
 	}
 
@@ -108,12 +93,7 @@ public class UnionDaoImpl implements UnionDao {
 	public List<UnionComboDto> getUnionComboList(String filterParam) {
 		logger.info("UnionDaoImpl -> getUnionComboList");
 		List<UnionComboDto> unionComboList = new ArrayList<UnionComboDto>();
-		try {
-			unionComboList = sessionTemplate.selectList("unionLocalComboSqlMap.getUnionLocalComboList");
-			//unionComboList = entityManager.createNamedQuery(Union.GET_UNION_COMBO_LIST).getResultList();
-		} catch (Exception e) {
-			e.printStackTrace();
-		}
+		unionComboList = sessionTemplate.selectList("unionLocalComboSqlMap.getUnionLocalComboList");
 		return unionComboList;
 	}
 	
@@ -127,12 +107,7 @@ public class UnionDaoImpl implements UnionDao {
 	public List<UnionComboDto> getUnionComboListByContractType(String contractType) {
 		logger.info("UnionDaoImpl -> getUnionComboListByContractType");
 		List<UnionComboDto> unionComboListByContractType = new ArrayList<UnionComboDto>();
-		try {
-			unionComboListByContractType = sessionTemplate.selectList("unionLocalComboSqlMap.getUnionLocalComboListByContractType", contractType);
-			//unionComboList = entityManager.createNamedQuery(Union.GET_UNION_COMBO_LIST).getResultList();
-		} catch (Exception e) {
-			e.printStackTrace();
-		}
+		unionComboListByContractType = sessionTemplate.selectList("unionLocalComboSqlMap.getUnionLocalComboListByContractType",contractType);
 		return unionComboListByContractType;
 	}
 
