@@ -20,6 +20,7 @@ Ext.define('CapsPay.view.adminview.rules.otrules.OtRuleController', {
 	// On Grid Data selection populate detail form
 	onGridRecordSelect : function(view, selectedRecord, item, index, event) {
 		if (selectedRecord != undefined) {
+			Helper.showProgressWin('Loading...','Please wait...');
 			var me =  this;
 			// store otRuleId
 			this.otRuleId = selectedRecord.get('otRuleId');
@@ -67,6 +68,7 @@ Ext.define('CapsPay.view.adminview.rules.otrules.OtRuleController', {
 		var otRuleHeaderDetailStore = Helper.getStoreObject('otRulesController/getOtRuleHeaderDetails','CapsPay.model.rules.OtRule',paramsObject,false);
 		otRuleHeaderDetailStore.load(function(records, operation,success) {
 			if (success) {
+				Ext.MessageBox.hide();
 				if(records.length > 0){
 					//ot rule header data
 					var otRuleHeaderData = records[0];
