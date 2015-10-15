@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+ 
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="reportGroupCombosqlMap">
+    
+    <select id="getReportGroupComboWithDetailList" resultType="com.capspay.dto.combo.ReportGroupComboDto">
+    	  SELECT DISTINCT
+	             t1.idReport_group AS reportGroupId,
+	             t1.report_group_code AS reportGroupCode,
+	             t1.DELETED AS deleted,
+	             t1.update_count AS updateCount,
+	             COALESCE(t1.update_user, 0) AS updateUser
+	      FROM   rp_report_group t1
+	             INNER JOIN rp_report_group_detail t2 ON t2.idReport_group = t1.idReport_group
+	             			AND t2.deleted = 0
+	             INNER JOIN rp_report t3 ON t3.idreport = t2.idReport
+	             			AND t3.deleted = 0
+	      WHERE  t1.Deleted = 0
+	  	  ORDER BY 
+	  	  		 t1.report_group_code;
+    </select>
+</mapper>
+

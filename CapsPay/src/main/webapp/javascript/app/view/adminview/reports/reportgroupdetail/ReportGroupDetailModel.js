@@ -28,7 +28,7 @@ Ext.define('CapsPay.view.adminview.reports.reportgroupdetail.ReportGroupDetailMo
 			autoDestroy : true,
 			proxy : {
 				type : 'ajax',
-				url : 'reportGroupController/reportGroupComboWithDetailList',
+				url : 'reportGroupController/getReportGroupComboWithDetailList',
 				reader : {
 					type : 'json',
 					rootProperty : ''

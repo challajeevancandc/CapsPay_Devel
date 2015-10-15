@@ -11,5 +11,5 @@ public interface ReportGroupService {
 
 	ReportGroupDto saveOrUpdateReportGroup(ReportGroupDto reportGroupDto) throws Exception;
 	
-	List<ReportGroupComboDto> reportGroupComboWithDetailList() throws Exception;
+	List<ReportGroupComboDto> getReportGroupComboWithDetailList() throws Exception;
 }
