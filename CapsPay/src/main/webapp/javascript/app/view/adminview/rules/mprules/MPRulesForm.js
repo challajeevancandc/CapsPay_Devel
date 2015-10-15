@@ -51,6 +51,7 @@ Ext.define('CapsPay.view.adminview.rules.mprules.MPRulesForm', {
 			width : '50%',
 			maxLength : 45,
 			allowBlank : false,
+			reference : 'mpNameField',
 			name : 'mpName'
 		}, {
 			xtype : 'customtextarea',
@@ -65,23 +66,6 @@ Ext.define('CapsPay.view.adminview.rules.mprules.MPRulesForm', {
 			allowBlank : false,
 			name : 'description'
 		}
-		/*
-		{
-			xtype : 'textfield',
-			fieldLabel : 'Mp Name',
-			maxWidth : 510,
-			maxLength : 45,
-			name : 'mpName'
-		}, {
-			xtype : 'customtextarea',
-			fieldLabel : 'Description',
-			grow      : true,
-			height : 40,
-			maxWidth : 510,
-			maxLength : 255,
-			name : 'description'
-		} */
-		
 		]
 	}
 		]
@@ -95,14 +79,13 @@ Ext.define('CapsPay.view.adminview.rules.mprules.MPRulesForm', {
 			reference : 'mpRuleDetailForm',
 			border : false,
 			autoHeight : true,
-//			layout : 'column',
 			items : [
-	{
+		{
+			xtype:'hiddenfield',
+			name : 'mpRuleDetailId'
+		},
+	   {
 		xtype : 'fieldcontainer',
-//		layout : {
-//			type : 'hbox',
-//			pack : 'start'
-//		},
 		layout : 'hbox',
 		items : [ {
 			xtype : 'datefield',
@@ -127,8 +110,11 @@ Ext.define('CapsPay.view.adminview.rules.mprules.MPRulesForm', {
 				store  : '{mpRulesEffectiveDateComboList}'
 			},
 			submitValue : false,
-			reference : 'mpRulesEffectiveDateList',
-			name : 'effectiveDate'
+			reference : 'effectiveDateList',
+			name : 'effectiveDate',
+			listeners : {
+				select : 'onEffectiveDateSelect'
+			}
 		}, {
 			xtype : 'tbspacer',
 			width : 85
@@ -677,17 +663,30 @@ Ext.define('CapsPay.view.adminview.rules.mprules.MPRulesForm', {
 			xtype:'hiddenfield',
 			name:'mealNumber',
 			value:'1'
-		}, {
+		},
+		{
+			xtype:'hiddenfield',
+			name : 'mpRuleDetailId'
+		},
+		{
+			xtype:'hiddenfield',
+			name : 'mpRuleMealId'
+		},
+		{
 			columnWidth : .05,
-			xtype : 'numberfield',
-			hideTrigger : true,
+			xtype : 'customnumberfield',
+			minValue : 0,
+			decimalPrecision : 4,
+			maxValue : 999,
 			maxLength : 8,
 			name : 'mealElapsedMinimum',
 			value : '0.00'
 		}, {
 			columnWidth : .05,
-			xtype : 'numberfield',
-			hideTrigger : true,
+			xtype : 'customnumberfield',
+			minValue : 0,
+			decimalPrecision : 4,
+			maxValue : 999,
 			maxLength : 8,
 			name : 'mealElapsedMaximum',
 			value : '0.00'
@@ -695,6 +694,7 @@ Ext.define('CapsPay.view.adminview.rules.mprules.MPRulesForm', {
 			columnWidth : .05,
 			xtype : 'numberfield',
 			hideTrigger : true,
+			allowDecimals : false,
 			maxLength : 2,
 			minValue : 0,
 			name : 'mealIntervals',
@@ -716,8 +716,9 @@ Ext.define('CapsPay.view.adminview.rules.mprules.MPRulesForm', {
 			name : 'mealInterval1Code'
 		}, {
 			columnWidth : .05,
-			xtype : 'numberfield',
-			hideTrigger : true,
+			xtype : 'customnumberfield',
+			minValue : 0,
+			maxValue : 9999999,
 			name : 'mealInterval1Amount',
 			maxLength : 9
 		}, {
@@ -741,8 +742,9 @@ Ext.define('CapsPay.view.adminview.rules.mprules.MPRulesForm', {
 			name : 'mealInterval2Code'
 		}, {
 			columnWidth : .05,
-			xtype : 'numberfield',
-			hideTrigger : true,
+			xtype : 'customnumberfield',
+			minValue : 0,
+			maxValue : 9999999,
 			name : 'mealInterval2Amount',
 			maxLength : 9
 		}, {
@@ -766,8 +768,9 @@ Ext.define('CapsPay.view.adminview.rules.mprules.MPRulesForm', {
 			name : 'mealInterval3Code'
 		}, {
 			columnWidth : .05,
-			xtype : 'numberfield',
-			hideTrigger : true,
+			xtype : 'customnumberfield',
+			minValue : 0,
+			maxValue : 9999999,
 			name : 'mealInterval3Amount',
 			maxLength : 9
 		}, {
@@ -791,8 +794,9 @@ Ext.define('CapsPay.view.adminview.rules.mprules.MPRulesForm', {
 			name : 'mealInterval4Code'
 		}, {
 			columnWidth : .05,
-			xtype : 'numberfield',
-			hideTrigger : true,
+			xtype : 'customnumberfield',
+			minValue : 0,
+			maxValue : 9999999,
 			name : 'mealInterval4Amount',
 			maxLength : 9
 		}, {
@@ -816,8 +820,9 @@ Ext.define('CapsPay.view.adminview.rules.mprules.MPRulesForm', {
 			name : 'mealInterval5Code'
 		}, {
 			columnWidth : .05,
-			xtype : 'numberfield',
-			hideTrigger : true,
+			xtype : 'customnumberfield',
+			minValue : 0,
+			maxValue : 9999999,
 			name : 'mealInterval5Amount',
 			maxLength : 9
 		}, {
@@ -860,17 +865,30 @@ Ext.define('CapsPay.view.adminview.rules.mprules.MPRulesForm', {
 			xtype:'hiddenfield',
 			name:'mealNumber',
 			value:'2'
-		}, {
+		}, 
+		{
+			xtype:'hiddenfield',
+			name : 'mpRuleDetailId'
+		},
+		{
+			xtype:'hiddenfield',
+			name : 'mpRuleMealId'
+		},
+		{
 			columnWidth : .05,
-			xtype : 'numberfield',
-			hideTrigger : true,
+			xtype : 'customnumberfield',
+			minValue : 0,
+			decimalPrecision : 4,
+			maxValue : 999,
 			maxLength : 8,
 			name : 'mealElapsedMinimum',
 			value : '0.00'
 		}, {
 			columnWidth : .05,
-			xtype : 'numberfield',
-			hideTrigger : true,
+			xtype : 'customnumberfield',
+			minValue : 0,
+			decimalPrecision : 4,
+			maxValue : 999,
 			maxLength : 8,
 			name : 'mealElapsedMaximum',
 			value : '0.00'
@@ -878,6 +896,7 @@ Ext.define('CapsPay.view.adminview.rules.mprules.MPRulesForm', {
 			columnWidth : .05,
 			xtype : 'numberfield',
 			hideTrigger : true,
+			allowDecimals : false,
 			maxLength : 2,
 			minValue : 0,
 			name : 'mealIntervals',
@@ -898,8 +917,9 @@ Ext.define('CapsPay.view.adminview.rules.mprules.MPRulesForm', {
 			name : 'mealInterval1Code'
 		}, {
 			columnWidth : .05,
-			xtype : 'numberfield',
-			hideTrigger : true,
+			xtype : 'customnumberfield',
+			minValue : 0,
+			maxValue : 9999999,
 			name : 'mealInterval1Amount',
 			maxLength : 9
 		}, {
@@ -923,8 +943,9 @@ Ext.define('CapsPay.view.adminview.rules.mprules.MPRulesForm', {
 			name : 'mealInterval2Code'
 		}, {
 			columnWidth : .05,
-			xtype : 'numberfield',
-			hideTrigger : true,
+			xtype : 'customnumberfield',
+			minValue : 0,
+			maxValue : 9999999,
 			name : 'mealInterval2Amount',
 			maxLength : 9
 		}, {
@@ -948,8 +969,9 @@ Ext.define('CapsPay.view.adminview.rules.mprules.MPRulesForm', {
 			name : 'mealInterval3Code'
 		}, {
 			columnWidth : .05,
-			xtype : 'numberfield',
-			hideTrigger : true,
+			xtype : 'customnumberfield',
+			minValue : 0,
+			maxValue : 9999999,
 			name : 'mealInterval3Amount',
 			maxLength : 9
 		}, {
@@ -973,8 +995,9 @@ Ext.define('CapsPay.view.adminview.rules.mprules.MPRulesForm', {
 			name : 'mealInterval4Code'
 		}, {
 			columnWidth : .05,
-			xtype : 'numberfield',
-			hideTrigger : true,
+			xtype : 'customnumberfield',
+			minValue : 0,
+			maxValue : 9999999,
 			name : 'mealInterval4Amount',
 			maxLength : 9
 		}, {
@@ -998,8 +1021,9 @@ Ext.define('CapsPay.view.adminview.rules.mprules.MPRulesForm', {
 			name : 'mealInterval5Code'
 		}, {
 			columnWidth : .05,
-			xtype : 'numberfield',
-			hideTrigger : true,
+			xtype : 'customnumberfield',
+			minValue : 0,
+			maxValue : 9999999,
 			name : 'mealInterval5Amount',
 			maxLength : 9
 		}, {
@@ -1012,6 +1036,7 @@ Ext.define('CapsPay.view.adminview.rules.mprules.MPRulesForm', {
 			columnWidth : .07,
 			xtype : 'numberfield',
 			maxLength : 3,
+			allowDecimals : false,
 			name : 'mealIntervalXMaximum',
 			hideTrigger : true,
 			padding : '5 0 0 15',
@@ -1043,17 +1068,30 @@ Ext.define('CapsPay.view.adminview.rules.mprules.MPRulesForm', {
 			xtype:'hiddenfield',
 			name:'mealNumber',
 			value:'3'
-		}, {
+		},
+		{
+			xtype:'hiddenfield',
+			name : 'mpRuleDetailId'
+		},
+		{
+			xtype:'hiddenfield',
+			name : 'mpRuleMealId'
+		},
+		{
 			columnWidth : .05,
-			xtype : 'numberfield',
-			hideTrigger : true,
+			xtype : 'customnumberfield',
+			minValue : 0,
+			decimalPrecision : 4,
+			maxValue : 999,
 			maxLength : 8,
 			name : 'mealElapsedMinimum',
 			value : '0.00'
 		}, {
 			columnWidth : .05,
-			xtype : 'numberfield',
-			hideTrigger : true,
+			xtype : 'customnumberfield',
+			minValue : 0,
+			decimalPrecision : 4,
+			maxValue : 999,
 			maxLength : 8,
 			name : 'mealElapsedMaximum',
 			value : '0.00'
@@ -1077,8 +1115,9 @@ Ext.define('CapsPay.view.adminview.rules.mprules.MPRulesForm', {
 			name : 'mealInterval1Code'
 		}, {
 			columnWidth : .05,
-			xtype : 'numberfield',
-			hideTrigger : true,
+			xtype : 'customnumberfield',
+			minValue : 0,
+			maxValue : 9999999,
 			name : 'mealInterval1Amount',
 			maxLength : 9
 		}, {
@@ -1098,8 +1137,9 @@ Ext.define('CapsPay.view.adminview.rules.mprules.MPRulesForm', {
 			name : 'mealInterval2Code'
 		}, {
 			columnWidth : .05,
-			xtype : 'numberfield',
-			hideTrigger : true,
+			xtype : 'customnumberfield',
+			minValue : 0,
+			maxValue : 9999999,
 			name : 'mealInterval2Amount',
 			maxLength : 9
 		}, {
@@ -1119,8 +1159,9 @@ Ext.define('CapsPay.view.adminview.rules.mprules.MPRulesForm', {
 			name : 'mealInterval3Code'
 		}, {
 			columnWidth : .05,
-			xtype : 'numberfield',
-			hideTrigger : true,
+			xtype : 'customnumberfield',
+			minValue : 0,
+			maxValue : 9999999,
 			name : 'mealInterval3Amount',
 			maxLength : 9
 		}, {
@@ -1140,8 +1181,9 @@ Ext.define('CapsPay.view.adminview.rules.mprules.MPRulesForm', {
 			name : 'mealInterval4Code'
 		}, {
 			columnWidth : .05,
-			xtype : 'numberfield',
-			hideTrigger : true,
+			xtype : 'customnumberfield',
+			minValue : 0,
+			maxValue : 9999999,
 			name : 'mealInterval4Amount',
 			maxLength : 9
 		}, {
@@ -1161,8 +1203,9 @@ Ext.define('CapsPay.view.adminview.rules.mprules.MPRulesForm', {
 			name : 'mealInterval5Code'
 		}, {
 			columnWidth : .05,
-			xtype : 'numberfield',
-			hideTrigger : true,
+			xtype : 'customnumberfield',
+			minValue : 0,
+			maxValue : 9999999,
 			name : 'mealInterval5Amount',
 			maxLength : 9
 		}, {
@@ -1175,6 +1218,7 @@ Ext.define('CapsPay.view.adminview.rules.mprules.MPRulesForm', {
 			columnWidth : .07,
 			xtype : 'numberfield',
 			maxLength : 3,
+			allowDecimals : false,
 			name : 'mealIntervalXMaximum',
 			hideTrigger : true,
 			padding : '5 0 0 15',
