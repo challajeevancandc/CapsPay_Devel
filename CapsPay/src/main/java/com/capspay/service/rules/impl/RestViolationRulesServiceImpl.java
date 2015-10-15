@@ -26,8 +26,8 @@ import com.capspay.service.rules.RestViolationRulesService;
 @Service(value = "restViolationRulesService")
 @Transactional
 public class RestViolationRulesServiceImpl implements RestViolationRulesService {
-	private static final Logger logger = LoggerFactory
-			.getLogger(RestViolationRulesServiceImpl.class);
+	
+	private static final Logger logger = LoggerFactory.getLogger(RestViolationRulesServiceImpl.class);
 
 	@Autowired
 	RestViolationRulesDao restViolationRulesDao;
@@ -40,12 +40,11 @@ public class RestViolationRulesServiceImpl implements RestViolationRulesService 
 	@Override
 	public List<RestViolationRulesComboDto> getRestViolationRulesComboList() {
 		logger.info("RestViolationRulesServiceImpl -> getRestViolationRulesComboList");
-		List<RestViolationRules> restViolationRulesArray = this.restViolationRulesDao
-				.getRestViolationRulesComboList();
+		List<RestViolationRules> restViolationRulesArray = this.restViolationRulesDao.getRestViolationRulesComboList();
 		List<RestViolationRulesComboDto> restViolationRulesComboDtoList = new ArrayList<RestViolationRulesComboDto>();
 		for (RestViolationRules restViolationRules : restViolationRulesArray) {
 			RestViolationRulesComboDto restViolationRulesComboDto = new RestViolationRulesComboDto();
-			restViolationRulesComboDto.setId(restViolationRules.getId());
+			restViolationRulesComboDto.setRestViolationRuleId(restViolationRules.getRestViolationRuleId());
 			restViolationRulesComboDto.setRuleName(restViolationRules.getRuleName());
 			restViolationRulesComboDto.setDescription(restViolationRules.getDescription());
 			restViolationRulesComboDtoList.add(restViolationRulesComboDto);

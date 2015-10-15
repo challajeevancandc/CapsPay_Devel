@@ -114,13 +114,13 @@ Ext.define('CapsPay.view.adminview.rules.mpruleassignment.MPRuleAssignmentForm',
 			}
 
 			]
-		}/*, {
+		}, {
 			columnWidth : .4,
 			padding : '0 0 0 10',
 			xtype : 'customtextarea',
 			height : 100,
 			name : 'description'
-		}*/ ]
+		} ]
 
 	}, {
 		xtype : 'combo',

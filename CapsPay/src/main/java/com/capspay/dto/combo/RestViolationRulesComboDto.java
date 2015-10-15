@@ -6,16 +6,17 @@ public class RestViolationRulesComboDto implements Serializable {
 
 	private static final long serialVersionUID = 8968721146689846768L;
 
-	private Long id;
+	private Long restViolationRuleId;
 	private String ruleName;
 	private String description;
 
-	public Long getId() {
-		return id;
+
+	public Long getRestViolationRuleId() {
+		return restViolationRuleId;
 	}
 
-	public void setId(Long id) {
-		this.id = id;
+	public void setRestViolationRuleId(Long restViolationRuleId) {
+		this.restViolationRuleId = restViolationRuleId;
 	}
 
 	public String getRuleName() {
