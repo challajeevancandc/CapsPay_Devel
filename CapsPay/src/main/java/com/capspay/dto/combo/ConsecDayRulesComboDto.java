@@ -6,25 +6,25 @@ public class ConsecDayRulesComboDto implements Serializable {
 
 	private static final long serialVersionUID = 3845817997630462763L;
 
-	private Long id;
-	private String ruleName;
+	private Long consecutiveDayRuleId;
+	private String consecutiveDayRuleName;
 	private String description;
 	private Integer any2IdleDaysBreakWk;
 
-	public Long getId() {
-		return id;
+	public Long getConsecutiveDayRuleId() {
+		return consecutiveDayRuleId;
 	}
 
-	public void setId(Long id) {
-		this.id = id;
+	public void setConsecutiveDayRuleId(Long consecutiveDayRuleId) {
+		this.consecutiveDayRuleId = consecutiveDayRuleId;
 	}
 
-	public String getRuleName() {
-		return ruleName;
+	public String getConsecutiveDayRuleName() {
+		return consecutiveDayRuleName;
 	}
 
-	public void setRuleName(String ruleName) {
-		this.ruleName = ruleName;
+	public void setConsecutiveDayRuleName(String consecutiveDayRuleName) {
+		this.consecutiveDayRuleName = consecutiveDayRuleName;
 	}
 
 	public String getDescription() {

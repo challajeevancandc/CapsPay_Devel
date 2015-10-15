@@ -1,0 +1,14 @@
+package com.capspay.dao.rules;
+
+import java.util.List;
+
+import com.capspay.dto.rules.ConsecDayRuleAssignmentDto;
+import com.capspay.model.rules.ConsecDayRuleAssignment;
+
+public interface ConsecDayRuleAssignmentDao {
+	
+	List<ConsecDayRuleAssignmentDto> getConsecDayRuleAssignmentList(Long contractId);
+	
+	ConsecDayRuleAssignment saveOrUpdateConsecDayRuleAssignment(ConsecDayRuleAssignment consecDayRuleAssignment);
+
+}

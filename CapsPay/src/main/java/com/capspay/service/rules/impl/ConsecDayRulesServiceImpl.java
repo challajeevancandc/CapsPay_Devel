@@ -26,8 +26,8 @@ import com.capspay.service.rules.ConsecDayRulesService;
 @Service(value = "consecDayRulesService")
 @Transactional
 public class ConsecDayRulesServiceImpl implements ConsecDayRulesService {
-	private static final Logger logger = LoggerFactory
-			.getLogger(ConsecDayPayBandServiceImpl.class);
+	
+	private static final Logger logger = LoggerFactory.getLogger(ConsecDayPayBandServiceImpl.class);
 
 	@Autowired
 	ConsecDayRulesDao consecDayRulesDao;
@@ -40,16 +40,14 @@ public class ConsecDayRulesServiceImpl implements ConsecDayRulesService {
 	@Override
 	public List<ConsecDayRulesComboDto> getConsecDayRulesComboList() {
 		logger.info("ConsecDayRulesServiceImpl -> getConsecDayRulesComboList");
-		List<ConsecDayRules> consecDayRulesArray = this.consecDayRulesDao
-				.getConsecDayRulesComboList();
+		List<ConsecDayRules> consecDayRulesArray = this.consecDayRulesDao.getConsecDayRulesComboList();
 		List<ConsecDayRulesComboDto> consecDayRulesComboDtoList = new ArrayList<ConsecDayRulesComboDto>();
 		for (ConsecDayRules consecDayRules : consecDayRulesArray) {
 			ConsecDayRulesComboDto consecDayRulesComboDto = new ConsecDayRulesComboDto();
-			consecDayRulesComboDto.setId(consecDayRules.getId());
-			consecDayRulesComboDto.setRuleName(consecDayRules.getRuleName());
+			consecDayRulesComboDto.setConsecutiveDayRuleId(consecDayRules.getConsecutiveDayRuleId());
+			consecDayRulesComboDto.setConsecutiveDayRuleName(consecDayRules.getConsecutiveDayRuleName());
 			consecDayRulesComboDto.setDescription(consecDayRules.getDescription());
-			consecDayRulesComboDto
-					.setAny2IdleDaysBreakWk(consecDayRules.getAny2IdleDaysBreakWk());
+			consecDayRulesComboDto.setAny2IdleDaysBreakWk(consecDayRules.getAny2IdleDaysBreakWk());
 			consecDayRulesComboDtoList.add(consecDayRulesComboDto);
 		}
 		return consecDayRulesComboDtoList;

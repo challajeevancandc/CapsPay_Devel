@@ -20,7 +20,7 @@ import javax.persistence.Table;
  */
 @NamedQueries({
   	@NamedQuery(name="ConsecDayRules.getConsecDayRulesComboListByRules" , 
-  	                      query="SELECT cd FROM ConsecDayRules cd WHERE cd.deleted = 0 ORDER BY ruleName ")	                      
+  	                      query="SELECT cd FROM ConsecDayRules cd WHERE cd.deleted = 0 ORDER BY consecutiveDayRuleName ")	                      
 })
 
 
@@ -36,10 +36,10 @@ public class ConsecDayRules implements Serializable {
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
 	@Column(name = "idhg_consec_day_rule")
-	private Long id;
+	private Long consecutiveDayRuleId;
 	
 	@Column(name = "rule_name")
-	private String ruleName;
+	private String consecutiveDayRuleName;
 	
 	@Column(name = "description")
 	private String description;
@@ -80,20 +80,20 @@ public class ConsecDayRules implements Serializable {
 	@Column(name = "update_user")
 	private Long updateUser;
 
-	public Long getId() {
-		return id;
+	public Long getConsecutiveDayRuleId() {
+		return consecutiveDayRuleId;
 	}
 
-	public void setId(Long id) {
-		this.id = id;
+	public void setConsecutiveDayRuleId(Long consecutiveDayRuleId) {
+		this.consecutiveDayRuleId = consecutiveDayRuleId;
 	}
 
-	public String getRuleName() {
-		return ruleName;
+	public String getConsecutiveDayRuleName() {
+		return consecutiveDayRuleName;
 	}
 
-	public void setRuleName(String ruleName) {
-		this.ruleName = ruleName;
+	public void setConsecutiveDayRuleName(String consecutiveDayRuleName) {
+		this.consecutiveDayRuleName = consecutiveDayRuleName;
 	}
 
 	public String getDescription() {

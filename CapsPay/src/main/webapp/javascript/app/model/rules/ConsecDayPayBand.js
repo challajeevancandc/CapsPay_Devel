@@ -1,9 +1,10 @@
 Ext.define('CapsPay.model.rules.ConsecDayPayBand', {
 	extend : 'Ext.data.Model',
+	idProperty : 'consecutiveDayPayBandId',
 	fields : [
 			/* consec day pay band model for grid store */
 			{
-				name : 'id',
+				name : 'consecutiveDayPayBandId',
 				type : 'int'
 			},
 			{
@@ -34,9 +35,7 @@ Ext.define('CapsPay.model.rules.ConsecDayPayBand', {
 				name : 'updateDatetime',
 				type : 'date',
 				convert : function(v, record) {
-					return Ext.util.Format.date(new Date(
-							record.data.updateDatetime), Helper
-							.getDefaultDateTimeFormat());
+					return Ext.util.Format.date(new Date(record.data.updateDatetime), Helper.getDefaultDateTimeFormat());
 				}
 			},
 			
@@ -82,9 +81,7 @@ Ext.define('CapsPay.model.rules.ConsecDayPayBand', {
 				name:'effectiveDate',
 				type : 'date',
 				convert : function(v, record) {
-					return Ext.util.Format.date(new Date(
-							record.data.effectiveDate), Helper
-							.getDefaultDateFormat());
+					return Ext.util.Format.date(new Date(record.data.effectiveDate), Helper.getDefaultDateFormat());
 				}
 			}
 			

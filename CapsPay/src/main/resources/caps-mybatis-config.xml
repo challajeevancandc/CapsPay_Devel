@@ -45,6 +45,8 @@
 		<mapper resource="mybatis/clientSqlMap.xml"/>
 		<mapper resource="mybatis/mpRuleAssignmentSqlMap.xml"/>
 		<mapper resource="mybatis/nonSymmetryTaxLocationSqlMap.xml"/>
+		<mapper resource="mybatis/consecDayRuleAssignmentSqlMap.xml"/>
+		
 	</mappers>
 	
 </configuration>

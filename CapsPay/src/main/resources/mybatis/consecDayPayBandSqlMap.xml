@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+ 
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="consecDayPayBandSqlMap">
+    
+    <select id="getConsecDayPayBandDetailList" parameterType="java.util.map" resultType="com.capspay.dto.rules.ConsecDayPayBandDetailDto">
+    
+		SELECT  t1.idconsec_day_pay_band_detail AS consecutiveDayPayBandDetailId,
+				t1.band_num AS bandNumber,
+				t1.effective_date AS effectiveDate,
+				t1.band_repeat_count AS bandRepeatCount,
+				t1.elapsed_hrs AS elapsedHours,
+				t1.pay_code AS payCode,
+				t1.pay_rate_src AS payRateSrc,
+				t1.pay_hours AS payHours,
+				t1.pension_code AS pensionCode,
+				t1.pension_hours AS pensionHours,
+				t1.idconsec_day_pay_band AS consecutiveDayPayBandId,
+				t1.deleted AS deleted
+		FROM hg_consec_day_pay_band_detail t1
+		WHERE t1.idconsec_day_pay_band = #{consecutiveDayPayBandId}
+			AND t1.deleted = 0
+			AND t1.effective_date = <![CDATA[
+			           (SELECT MAX(effective_date)
+			            FROM   hg_consec_day_pay_band_detail
+			            WHERE  idconsec_day_pay_band = #{consecutiveDayPayBandId}
+			                   AND deleted = 0
+			                   AND effective_date <= #{effectiveDate}
+			           )
+	        		]]>
+		ORDER BY
+			t1.idconsec_day_pay_band,
+			t1.band_num; 
+    	
+    </select>
+</mapper>
+

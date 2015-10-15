@@ -58,7 +58,7 @@ public class OTRuleAssignmentServiceImpl extends ConcurrencyControllServiceUtili
 			}
 			BeanUtils.copyProperties(otRuleAssignmentDto, otRuleAssignment);
 			
-			if(otRuleAssignment.getOtRuleAssignmentId() == null && otRuleAssignment.getOtRuleAssignmentId() <= 0){
+			if(otRuleAssignment.getOtRuleAssignmentId() == null || otRuleAssignment.getOtRuleAssignmentId() <= 0){
 				otRuleAssignment.setOtRuleAssignmentId(null);
 				otRuleAssignment.setUpdateCount(0);
 			}else{

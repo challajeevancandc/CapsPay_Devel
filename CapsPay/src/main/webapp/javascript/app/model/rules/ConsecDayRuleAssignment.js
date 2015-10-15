@@ -6,21 +6,22 @@
 
 Ext.define('CapsPay.model.rules.ConsecDayRuleAssignment', {
 	extend : 'Ext.data.Model',
+	idProperty : 'consecutiveDayRuleAssignmentId',
 	fields : [
 			{
-				name : 'id',
+				name : 'consecutiveDayRuleAssignmentId',
 				type : 'int'
 			},
 			{
-				name : 'idcontract',
+				name : 'contractId',
 				type : 'int'
 			},
 			{
-				name : 'unworkedDayType',
+				name : 'dayType',
 				type : 'string'
 			},
 			{
-				name : 'workStatusDesc',
+				name : 'workStatusDescription',
 				type : 'string'
 			},
 			{
@@ -32,21 +33,21 @@ Ext.define('CapsPay.model.rules.ConsecDayRuleAssignment', {
 				type : 'string'
 			},
 			{
-				name : 'idunioncontract',
+				name : 'contractUnionId',
 				type : 'int'
 			},
 			{
-				name : 'idschedule',
+				name : 'contractUnionScheduleId',
 				type : 'int'
 			},
 			{
-				name : 'idscheduleoccupation',
+				name : 'contractUnionScheduleOccupationId',
 				type : 'int'
 			},
-			{
+			/*{
 				name : 'idUnionjurisdiction',
 				type : 'int'
-			},
+			},*/
 			{
 				name : 'contractType',
 				type : 'string'
@@ -72,8 +73,12 @@ Ext.define('CapsPay.model.rules.ConsecDayRuleAssignment', {
 				type : 'string'
 			},
 			{
-				name : 'idhgConsecDayRule',
+				name : 'consecutiveDayRuleId',
 				type : 'int'
+			},
+			{
+				name : 'consecutiveDayRuleDescription',
+				type : 'string'
 			},
 			{
 				name : 'deleted',
@@ -87,9 +92,7 @@ Ext.define('CapsPay.model.rules.ConsecDayRuleAssignment', {
 				name : 'updateDatetime',
 				type : 'date',
 				convert : function(v, record) {
-					return Ext.util.Format.date(new Date(
-							record.data.updateDatetime), Helper
-							.getDefaultDateTimeFormat());
+					return Ext.util.Format.date(new Date(record.data.updateDatetime), Helper.getDefaultDateTimeFormat());
 				}
 			}, {
 				name : 'updateUser',

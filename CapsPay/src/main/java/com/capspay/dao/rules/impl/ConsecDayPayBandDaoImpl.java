@@ -1,16 +1,22 @@
 package com.capspay.dao.rules.impl;
 
 import java.util.ArrayList;
+import java.util.Date;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 import javax.persistence.EntityManager;
 import javax.persistence.PersistenceContext;
 
+import org.mybatis.spring.SqlSessionTemplate;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Repository;
 
 import com.capspay.dao.rules.ConsecDayPayBandDao;
+import com.capspay.dto.rules.ConsecDayPayBandDetailDto;
 import com.capspay.model.rules.ConsecDayPayBand;
 
 /**
@@ -21,11 +27,14 @@ import com.capspay.model.rules.ConsecDayPayBand;
  */
 @Repository
 public class ConsecDayPayBandDaoImpl implements ConsecDayPayBandDao {
-	private static final Logger logger = LoggerFactory
-			.getLogger(ConsecDayPayBandDaoImpl.class);
+	
+	private static final Logger logger = LoggerFactory.getLogger(ConsecDayPayBandDaoImpl.class);
 
 	@PersistenceContext
 	private EntityManager entityManager;
+	
+	@Autowired
+	private SqlSessionTemplate sessiontemplate;
 
 	/**
 	 * Get Consec Day Pay Band list for combo
@@ -34,8 +43,10 @@ public class ConsecDayPayBandDaoImpl implements ConsecDayPayBandDao {
 	@Override
 	@SuppressWarnings("unchecked")
 	public List<ConsecDayPayBand> getConsecDayPayBandComboList() {
-		List<ConsecDayPayBand> consecDayPayBandComboList = new ArrayList<ConsecDayPayBand>();
+		
 		logger.info("ConsecDayPayBandDaoImpl -> getConsecDayPayBandComboList");
+		List<ConsecDayPayBand> consecDayPayBandComboList = new ArrayList<ConsecDayPayBand>();
+		
 		try {
 			return (List<ConsecDayPayBand>) entityManager.createNamedQuery(ConsecDayPayBand.GET_CONSEC_DAY_PAY_BAND_COMBO_LIST_BY_RULES).getResultList();
 		} catch (Exception e) {
@@ -69,7 +80,40 @@ public class ConsecDayPayBandDaoImpl implements ConsecDayPayBandDao {
 		return consecDayPayBandArray;*/
 	}
 
+	@SuppressWarnings("unchecked")
+	@Override
+	public List<ConsecDayPayBand> getConsecDayPayBandList() {
+		logger.info("ConsecDayPayBandDaoImpl -> getConsecDayPayBandList");
+		return (List<ConsecDayPayBand>) entityManager.createNamedQuery(ConsecDayPayBand.GET_CONSEC_DAY_PAY_BAND_LIST).getResultList();
+	}
+
+	@Override
+	public ConsecDayPayBand saveOrUpdateConsecDayPayBand(ConsecDayPayBand consecDayPayBand) {
+		logger.info("ConsecDayPayBandDaoImpl -> saveOrUpdateConsecDayPayBand");
+		consecDayPayBand = entityManager.merge(consecDayPayBand);
+		return consecDayPayBand;
+	}
+	
+	@Override
+	public List<ConsecDayPayBandDetailDto> getConsecDayPayBandDetailList(Long consecutiveDayPayBandId, Date effectiveDate) {
+		
+		logger.info("ConsecDayPayBandDaoImpl -> getConsecDayPayBandDetailList");
+		List<ConsecDayPayBandDetailDto> consecDayPayBandDetailDtoList = new ArrayList<ConsecDayPayBandDetailDto>();
+		
+		Map<String, Object> params = new HashMap<String, Object>();
+		params.put("consecutiveDayPayBandId", consecutiveDayPayBandId);
+		params.put("effectiveDate", effectiveDate);
+		
+		consecDayPayBandDetailDtoList = sessiontemplate.selectList("consecDayPayBandSqlMap.getConsecDayPayBandDetailList", params);
+		
+		return consecDayPayBandDetailDtoList;
+	}
 	public void setEntityManager(EntityManager entityManager) {
 		this.entityManager = entityManager;
 	}
+
+	public void setSessiontemplate(SqlSessionTemplate sessiontemplate) {
+		this.sessiontemplate = sessiontemplate;
+	}
+
 }

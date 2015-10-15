@@ -35,10 +35,10 @@ Ext.define('CapsPay.view.adminview.rules.consecdayruleassignment.ConsecDayRuleAs
 			selectOnFocus : true,
 			fieldLabel : 'Contract Name',
 			cls : 'tbLblCls',
-			valueField : 'id',
+			valueField : 'contractId',
 			displayField : 'contractName',
 			emptyText : 'Select Contract...',
-			reference : 'gridConsecDayRuleAssignmentContractCmb',
+			reference : 'contractComboForConsecDayRuleAssignment',
 			width : '50%',
 			labelSeparator : '',
 			maxWidth:450,
@@ -48,10 +48,10 @@ Ext.define('CapsPay.view.adminview.rules.consecdayruleassignment.ConsecDayRuleAs
 			bind : {
 				store : '{contractList}'
 			}
-//			,
-//			listeners : {
-//				select : 'onContractSelect'
-//			}
+			,
+			listeners : {
+				select : 'onContractNameSelect'
+			}
 		} ],
 		columns : [ {
 			xtype : 'rownumberer',
@@ -61,37 +61,37 @@ Ext.define('CapsPay.view.adminview.rules.consecdayruleassignment.ConsecDayRuleAs
 			hidden : true,
 			minWidth : 100,
 			flex : 1,
-			dataIndex : 'id'
+			dataIndex : 'consecutiveDayRuleAssignmentId'
 		}, {
 			text : 'Idhg Consec Day Rule',
 			hidden : true,
 			minWidth : 100,
 			flex : 1,
-			dataIndex : 'idhgConsecDayRule'
+			dataIndex : 'consecutiveDayRuleId'
 		}, {
 			text : 'Idcontract',
 			hidden : true,
 			minWidth : 100,
 			flex : 1,
-			dataIndex : 'idcontract'
+			dataIndex : 'contractId'
 		}, {
 			text : 'Idunioncontract',
 			hidden : true,
 			minWidth : 100,
 			flex : 1,
-			dataIndex : 'idunioncontract'
+			dataIndex : 'contractUnionId'
 		}, {
 			text : 'Idschedule',
 			hidden : true,
 			minWidth : 100,
 			flex : 1,
-			dataIndex : 'idschedule'
+			dataIndex : 'contractUnionScheduleId'
 		}, {
 			text : 'Idscheduleoccupation',
 			hidden : true,
 			minWidth : 100,
 			flex : 1,
-			dataIndex : 'idscheduleoccupation'
+			dataIndex : 'contractUnionScheduleOccupationId'
 		}, {
 			text : 'Update Count',
 			minWidth : 130,
@@ -112,7 +112,7 @@ Ext.define('CapsPay.view.adminview.rules.consecdayruleassignment.ConsecDayRuleAs
 			text : 'Occ Code',
 			minWidth : 90,
 			//flex : 1,
-			dataIndex : 'occCode'
+			dataIndex : 'occupationCode'
 		}, {
 			text : 'Budget',
 			minWidth : 70,
@@ -142,12 +142,12 @@ Ext.define('CapsPay.view.adminview.rules.consecdayruleassignment.ConsecDayRuleAs
 			text : 'Day Type',
 			minWidth : 90,
 			//flex : 1,
-			dataIndex : 'dayType'
+			dataIndex : 'dayType'// ???????????????????????????????????????????????????????????????????????????????????????????????
 		}, {
 			text : 'Work Status',
 			minWidth : 120,
 			//flex : 1,
-			dataIndex : 'workStatusDesc'
+			dataIndex : 'workStatusDescription'
 		}, {
 			text : 'Day Number',
 			minWidth : 120,
@@ -162,7 +162,7 @@ Ext.define('CapsPay.view.adminview.rules.consecdayruleassignment.ConsecDayRuleAs
 			text : 'Rule Name',
 			minWidth : 150,
 			//flex : 1,
-			dataIndex : 'ruleName'
+			dataIndex : 'consecutiveDayRuleName'
 		}, {
 			text : 'Update User',
 			minWidth : 130,
@@ -175,6 +175,11 @@ Ext.define('CapsPay.view.adminview.rules.consecdayruleassignment.ConsecDayRuleAs
 			hidden : true,
 			flex : 1,
 			dataIndex : 'updateDatetime'
+		},{
+			xtype : 'textfield',
+			hidden : true,
+			reference : 'txtContractType',
+			name : 'contractType'
 		}],
 		bind : {
 			store : '{consecDayRuleAssignmentList}'
