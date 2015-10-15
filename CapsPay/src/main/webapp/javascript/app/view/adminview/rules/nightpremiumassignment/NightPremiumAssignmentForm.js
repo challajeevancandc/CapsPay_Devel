@@ -28,19 +28,18 @@ Ext.define('CapsPay.view.adminview.rules.nightpremiumassignment.NightPremiumAssi
 				xtype : 'customtextfield',
 				fieldLabel : 'id NightPremiumAssignment',
 				hidden : true,
-				name : 'id',
-				anchor : '70%'
+				name : 'nightPremiumAssignmentId',
 			}, {
 				xtype : 'customtextfield',
 				fieldLabel : 'UpdateCount',
 				hidden : true,
 				name : 'updateCount',
-				anchor : '70%'
 			},
 			/* eof the hidden field */
 			{
 				xtype : 'fieldcontainer',
 				anchor : '100%',
+				margin : '0 0 0 0',
 				layout : 'hbox',
 				items : [ {
 					xtype : 'container',
@@ -53,63 +52,63 @@ Ext.define('CapsPay.view.adminview.rules.nightpremiumassignment.NightPremiumAssi
 						xtype : 'combo',
 						selectOnFocus : true,
 						fieldLabel : 'Union Local',
-						anchor:'40%',
-						valueField : 'unionId',
-						displayField : 'unionId',
-						reference : 'UnionLocalCmb',
-						queryMode : 'local',
+						bind : {
+							store : '{contractUnionComboListByContractId}'
+						},
 						listConfig : {
 							minWidth : 300
 						},
-						/*bind : {
-							store : '{}'
-						},*/
-						maxWidth : 170,
-						name : 'unionId'
+						maxWidth : 400,
+						allowBlank : false,
+						forceSelection : true,
+						valueField : 'contractUnionId',
+						displayField : 'unionId',
+						queryMode : 'local',
+						name : 'contractUnionId',
+						reference : 'contractUnoinLocalCmb',
+						listeners : {
+							change : 'onContractUnionLocalSelect'
+						}
 					}, {
 						xtype : 'combo',
 						selectOnFocus : true,
 						fieldLabel : 'Schedule',
-						anchor:'40%',
-						maxWidth : 170,
-						valueField : 'idschedule',
-						displayField : 'idschedule',
-						reference : 'scheduleCmb',
-						queryMode : 'local',
-						listConfig : {
-							minWidth : 300
+						maxWidth : 400,
+						allowBlank : false,
+						bind : {
+							store : '{contractUnionScheduleComboListByUnionId}'
 						},
-						/*bind : {
-							store : '{}'
-						},*/
-						name : 'idschedule'
+						valueField : 'contractUnionScheduleId',
+						displayField : 'scheduleName',
+						queryMode : 'local',
+						forceSelection : true,
+						name : 'contractUnionScheduleId',
+						reference : 'contractUnoinScheduleCmb',
+						listeners : {
+							change : 'onContractUnionLocalScheduleSelect'
+						}
 					}, {
 						xtype : 'combo',
 						selectOnFocus : true,
 						fieldLabel : 'Occ Code',
-						anchor:'40%',
-						maxWidth : 170,
-						valueField : 'idscheduleoccupation',
-						displayField : 'idscheduleoccupation',
-						reference : 'occCodeCmb',
-						queryMode : 'local',
-						listConfig : {
-							minWidth : 300
+						maxWidth : 400,
+						bind : {
+							store : '{contractUnionScheduleOccupationComboListByScheduleId}'
 						},
-						/*bind : {
-							store : '{}'
-						},*/
-						name : 'idscheduleoccupation'
+						valueField : 'contractUnionScheduleOccupationId',
+						displayField : 'occupationCode',
+						queryMode : 'local',
+						forceSelection : true,
+						name : 'contractUnionScheduleOccupationId'
 					}, {
 						xtype : 'combo',
 						selectOnFocus : true,
 						fieldLabel : 'Budget',
-						anchor:'40%',
-						maxWidth : 170,
 						valueField : 'value',
 						displayField : 'value',
 						queryMode : 'local',
 						forceSelection : true,
+						maxWidth : 300,
 						bind : {
 							store : '{budgetList}'
 						},
@@ -120,60 +119,57 @@ Ext.define('CapsPay.view.adminview.rules.nightpremiumassignment.NightPremiumAssi
 					}, {
 						xtype : 'combo',
 						selectOnFocus : true,
-						fieldLabel : 'Special Rule',
-						anchor:'40%',
-						maxWidth : 170,
-						valueField : 'value',
-						displayField : 'value',
 						queryMode : 'local',
+						displayField : 'value',
+						valueField : 'value',
+						fieldLabel : 'Special Rule',
+						anchor : '100%',
+						maxWidth : 300,
 						forceSelection : true,
 						listConfig : {
 							minWidth : 250
 						},
 						bind : {
-							store : '{specialRuleList}'
+							store : '{specialRuleComboList}'
 						},
 						name : 'projectSpecialRule'
 					}, {
 						xtype : 'combo',
 						selectOnFocus : true,
 						fieldLabel : 'Project Category',
-						anchor:'40%',
-						maxWidth : 170,
+						anchor : '30%',
 						valueField : 'value',
 						displayField : 'value',
 						queryMode : 'local',
 						forceSelection : true,
-//						listConfig : {
-//							minWidth : 250
-//						},
+						maxWidth : 300,
 						bind : {
-							store : '{projectCategoryList}'
+							store : '{projectCategoryComboList}'
 						},
 						name : 'projectCategory'
 					}, {
 						xtype : 'combo',
 						selectOnFocus : true,
 						fieldLabel : 'Work Zone',
-						anchor:'40%',
-						maxWidth : 170,
-						valueField : 'workZone',
-						displayField : 'workZone',
-						reference : 'workZoneCmb',
-						queryMode : 'local',
+						maxWidth : 400,
+						bind : {
+							store : '{workZoneComboList}'
+						},
 						listConfig : {
 							minWidth : 300
 						},
-						/*bind : {
-							store : '{}'
-						},*/
-						name : 'workZone'
+						valueField : 'workZone',
+						displayField : 'workZone',
+						queryMode : 'local',
+						forceSelection : true,
+						name : 'workZone',
+						reference : 'workZoneCmb'
 					}, {
 						xtype : 'combo',
 						selectOnFocus : true,
 						fieldLabel : 'Prod',
-						anchor:'40%',
-						width : 200,
+						anchor : '30%',
+						maxWidth : 200,
 						valueField : 'prodValue',
 						displayField : 'prodValue',
 						queryMode : 'local',
@@ -184,37 +180,38 @@ Ext.define('CapsPay.view.adminview.rules.nightpremiumassignment.NightPremiumAssi
 							store : '{prodComboList}'
 						},
 						name : 'prod'
-					}, {
+					},{
 						xtype : 'combo',
 						selectOnFocus : true,
 						fieldLabel : 'Night Premium Rule',
 						anchor:'40%',
-						maxWidth : 170,
-						valueField : 'id',
-						displayField : 'npName',
+						maxWidth : 300,
+						valueField : 'nightPremiumId',
+						displayField : 'nightPremiumName',
 						queryMode : 'local',
 						forceSelection : true,
 						bind : {
 							store : '{nightPremiumComboList}'
 						},
-						listConfig : {
-							minWidth : 300
-						},
-						name : 'idhgNightPremium'
-					}
-					]
+						name : 'nightPremiumId',
+							listeners : {
+								select : 'onNightPremiumRuleSelect'
+							}
+				
+				} ]
 				}, {
 					xtype : 'customtextarea',
-//					fieldLabel : 'Max Hourly Rate',
 					width : '65%',
 					maxWidth : 350,
-					height:100,
-					margin : '0 0 0 20px',
-					name : ''
+					height : 100,
+					reference : 'dspDescription',
+					margin : '0 0 0 10px',
+					name : 'nightPremiumRuleDescription',
+					
 				}
 
 				]
-			},  {
+			}, {
 				xtype : 'container',
 				layout : 'hbox',
 				padding : '5 5 0 0',
