@@ -12,6 +12,7 @@ import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.capspay.controller.ErrorHandlingController;
 import com.capspay.dto.combo.OtRuleComboDto;
 import com.capspay.dto.combo.RulesEffectiveDateComboDto;
 import com.capspay.dto.rules.OtRuleDto;
@@ -25,7 +26,7 @@ import com.capspay.service.rules.OtRuleService;
  * 
  */
 @RestController
-public class OtRulesController {
+public class OtRulesController extends ErrorHandlingController {
 	private static final Logger logger = LoggerFactory.getLogger(OtRulesController.class);
 
 	@Autowired
@@ -38,11 +39,12 @@ public class OtRulesController {
 	 * 
 	 * @author svangara
 	 * @return
+	 * @throws Exception 
 	 */
 
 	@RequestMapping(value = "/otRulesController/getOtRulesComboList", method = RequestMethod.GET)
 	public @ResponseBody
-	List<OtRuleComboDto> getOtRulesComboList() {
+	List<OtRuleComboDto> getOtRulesComboList() throws Exception {
 		logger.info("OTRulesController -> getOtRulesComboList");
 		List<OtRuleComboDto> otRulesComboDtos = this.otRuleService.getOtRuleComboList();
 		return otRulesComboDtos;
@@ -50,7 +52,7 @@ public class OtRulesController {
 	
 	@RequestMapping(value = "/otRulesController/getOtRuleList", method = RequestMethod.GET)
 	public @ResponseBody
-	List<OtRuleDto> getOtRuleList() {
+	List<OtRuleDto> getOtRuleList() throws Exception {
 		logger.info("OTRulesController -> getOtRuleList");
 		List<OtRuleDto> otRuleDtos = this.otRuleService.getOtRuleList();
 		return otRuleDtos;
@@ -58,7 +60,7 @@ public class OtRulesController {
 	
 	@RequestMapping(value = "/otRulesController/getOtRuleEfectiveDateList", method = RequestMethod.GET)
 	public @ResponseBody
-	List<RulesEffectiveDateComboDto> getOtRuleEffectiveDates(final Long otRuleId) {
+	List<RulesEffectiveDateComboDto> getOtRuleEffectiveDates(final Long otRuleId) throws Exception {
 		logger.info("OTRulesController -> getOtRuleEfectiveDateList");
 		// otRuleId = 228l;
 		List<RulesEffectiveDateComboDto> otRuleDtos = this.otRuleService.getOtRuleEffectiveDateList(otRuleId);
@@ -67,22 +69,16 @@ public class OtRulesController {
 	
 	@RequestMapping(value = "/otRulesController/getOtRuleHeaderDetails", method = RequestMethod.GET)
 	public @ResponseBody
-	OtRuleHeaderDto getOtRuleHeaderDetails(final Long otRuleId, final Date effectiveDate) {
+	OtRuleHeaderDto getOtRuleHeaderDetails(final Long otRuleId, final String effectiveDate) throws Exception {
 		logger.info("OTRulesController -> getOtRuleHeaderDetails");
 		return this.otRuleService.getOtHeaderDetailsList(otRuleId, effectiveDate);
 	}
-	
-	//@RequestMapping(value = "/otRulesController/saveOrUpdateOtRule", method = RequestMethod.GET)
+
 	@RequestMapping(value = "/otRulesController/saveOrUpdateOtRule", method = RequestMethod.POST, headers = "Accept=application/json")
 	public @ResponseBody
-	OtRuleDto saveOrUpdateOtRule(@RequestBody OtRuleDto otRuleDto) {
+	OtRuleDto saveOrUpdateOtRule(@RequestBody OtRuleDto otRuleDto) throws Exception {
 		logger.info("OTRulesController -> saveOrUpdateOtRule");
-		 try {
-			 otRuleDto = new OtRuleDto();
-		} catch (Exception e) {
-			e.printStackTrace();
-		}
-		return otRuleDto;
+		return otRuleService.saveOrUpdateOtRule(otRuleDto);
 	}
 
 	public void setOtRuleService(OtRuleService otRuleService) {

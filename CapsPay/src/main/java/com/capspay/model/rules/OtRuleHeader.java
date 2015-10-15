@@ -3,12 +3,17 @@ package com.capspay.model.rules;
 import java.io.Serializable;
 import java.math.BigDecimal;
 import java.util.Date;
+import java.util.List;
 
+import javax.persistence.CascadeType;
 import javax.persistence.Column;
 import javax.persistence.Entity;
+import javax.persistence.FetchType;
 import javax.persistence.GeneratedValue;
 import javax.persistence.GenerationType;
 import javax.persistence.Id;
+import javax.persistence.JoinColumn;
+import javax.persistence.OneToMany;
 import javax.persistence.Table;
 
 @Entity
@@ -81,9 +86,9 @@ public class OtRuleHeader implements Serializable {
 	@Column(name = "update_user")
 	private Long updateUser;
 
-	/*@OneToMany(orphanRemoval = true, fetch = FetchType.LAZY)
+	@OneToMany(orphanRemoval = true, fetch = FetchType.LAZY, cascade = CascadeType.PERSIST)
 	@JoinColumn(name="otRuleHeaderId")
-	List<OtRuleDetail> otRuleDetailList;*/
+	List<OtRuleHeaderDetail> otRuleHeaderDetailList;
 	
 	public Long getOtRuleHeaderId() {
 		return otRuleHeaderId;
@@ -251,5 +256,14 @@ public class OtRuleHeader implements Serializable {
 
 	public void setUpdateUser(Long updateUser) {
 		this.updateUser = updateUser;
+	}
+
+	public List<OtRuleHeaderDetail> getOtRuleHeaderDetailList() {
+		return otRuleHeaderDetailList;
+	}
+
+	public void setOtRuleHeaderDetailList(
+			List<OtRuleHeaderDetail> otRuleHeaderDetailList) {
+		this.otRuleHeaderDetailList = otRuleHeaderDetailList;
 	}
 }
