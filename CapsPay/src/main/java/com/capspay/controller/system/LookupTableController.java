@@ -1,5 +1,6 @@
 package com.capspay.controller.system;
 
+import java.util.ArrayList;
 import java.util.List;
 
 import org.slf4j.Logger;
@@ -50,7 +51,13 @@ public class LookupTableController extends ErrorHandlingController {
 	public @ResponseBody
 	List<LookupComboDto> getLookupComboList(String lookupName)  throws Exception {
 		logger.info("LookupTableController -> getLookupComboList");
-		return this.lookupService.getLookupComboList(lookupName);
+		List<LookupComboDto> lookupComboList = new ArrayList<LookupComboDto>();
+		try {
+			lookupComboList = this.lookupService.getLookupComboList(lookupName);
+		} catch (Exception e) {
+			throw e;
+		}
+		return lookupComboList;
 	}
 
 	public void setLookupService(LookupService lookupService) {

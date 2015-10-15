@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+ 
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="lookUpTableComboSqlMap">
+    
+    <select id="getLookUpTableComboList" resultType="com.capspay.dto.combo.LookupComboDto" parameterType="java.lang.String">
+    	SELECT t1.idLookup AS lookupId,
+		       t1.lookup_name AS lookupName,
+		       t1.value AS value,
+		       t1.description AS description,
+		       t1.Deleted AS deleted,
+		       t1.update_count AS updateCount,
+		       t1.update_user AS updateUser
+		FROM   su_lookup t1
+		WHERE  Deleted = 0
+		       AND lookup_name = #{lookupName}
+		ORDER BY
+			   t1.lookup_name,
+			   t1.value;
+    </select>
+</mapper>
+
