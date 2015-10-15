@@ -1,5 +1,6 @@
 package com.capspay.controller.setup;
 
+import java.util.ArrayList;
 import java.util.List;
 
 import org.slf4j.Logger;
@@ -51,11 +52,29 @@ public class DiskFormatController extends ErrorHandlingController {
 		logger.info("DiskFormatController -> saveOrUpdateDiskFormat");
 		try {
 			diskFormatDto = this.diskFormatService.saveOrUpdateDiskFormat(diskFormatDto);
-			diskFormatDto.setSuccess(true);
 			return diskFormatDto;
 		} catch (Exception e) {
 			throw e;
 		}
+	}
+	
+	
+	/**
+	 * get all DiskFormat list for Combo
+	 * 
+	 * @return
+	 */
+	@RequestMapping(value = "/diskFormatController/getDiskFormatComboList", method = RequestMethod.GET)
+	@ResponseBody
+	public List<DiskFormatDto> getDiskFormatComboList() throws Exception {
+		logger.info("DiskFormatController -> getDiskFormatComboList");
+		List<DiskFormatDto> diskFormatList = new ArrayList<DiskFormatDto>();
+		try {
+			diskFormatList = this.diskFormatService.getDiskFormatComboList();
+		} catch (Exception e) {
+			throw e;
+		}
+		return diskFormatList;		
 	}
 
 	public void setDiskFormatService(DiskFormatService diskFormatService) {
