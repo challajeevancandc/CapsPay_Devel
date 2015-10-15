@@ -1,6 +1,7 @@
 package com.capspay.service.setup.impl;
 
 import java.util.ArrayList;
+import java.util.Date;
 import java.util.List;
 
 import javax.transaction.Transactional;
@@ -28,6 +29,7 @@ import com.capspay.service.setup.OfficeService;
 @Service(value = "officeService")
 @Transactional
 public class OfficeServiceImpl extends ConcurrencyControllServiceUtility implements OfficeService {
+	
 	private static final Logger logger = LoggerFactory.getLogger(OfficeServiceImpl.class);
 
 	@Autowired
@@ -35,50 +37,68 @@ public class OfficeServiceImpl extends ConcurrencyControllServiceUtility impleme
 
 	@Override
 	public List<OfficeDto> getOfficesList() throws Exception {
-		List<Office> officeList = officeDao.getOfficeList();
 		logger.info("OfficeServiceImpl -> getOfficesList");
-		List<OfficeDto> result = new ArrayList<OfficeDto>();
-		for (Office office : officeList) {
-			OfficeDto officeDto = new OfficeDto();
-			BeanUtils.copyProperties(office, officeDto);
-			result.add(officeDto);
+		try {
+			List<Office> officeList = officeDao.getOfficeList();
+			List<OfficeDto> result = new ArrayList<OfficeDto>();
+			for (Office office : officeList) {
+				OfficeDto officeDto = new OfficeDto();
+				BeanUtils.copyProperties(office, officeDto);
+				result.add(officeDto);
+			}
+			return result;
+		} catch (Exception e) {
+			e.printStackTrace();
+			throw e;
 		}
-		return result;
 	}
 
 	@Override
 	public OfficeDto saveOrUpdateOffice(OfficeDto officeDto) throws Exception {
-		Office office = new Office();
-		if(office.getOfficeId() == null || office.getOfficeId() <= 0 ) {
-			office = getEntityById(Office.class, officeDto.getOfficeId());
-			checkConcurrencyControl(office.getUpdateCount(), officeDto.getUpdateCount());
-		}
-		BeanUtils.copyProperties(officeDto, office);
-		
-		if(office.getOfficeId() <= 0) {
-			office.setOfficeId(null);
-			office.setUpdateCount(0);
-		}
-		office = this.officeDao.saveOrUpdateOffice(office);
 		logger.info("OfficeServiceImpl -> saveOrUpdateOffice");
-		BeanUtils.copyProperties(office, officeDto);
-		return officeDto;
+		try {
+			Office office = new Office();
+			if(officeDto.getOfficeId() != null && officeDto.getOfficeId() > 0 ) {
+				office = getEntityById(Office.class, officeDto.getOfficeId());
+				checkConcurrencyControl(office.getUpdateCount(), officeDto.getUpdateCount());
+			}
+			BeanUtils.copyProperties(officeDto, office);
+			
+			if(office.getOfficeId() == null || office.getOfficeId() <= 0) {
+				office.setOfficeId(null);
+				office.setUpdateCount(0);
+			}else{
+				office.setUpdateCount(officeDto.getUpdateCount() + 1);
+			}
+			office.setUpdateDatetime(new Date());
+			office = this.officeDao.saveOrUpdateOffice(office);
+			BeanUtils.copyProperties(office, officeDto);
+			return officeDto;
+		} catch (Exception e) {
+			e.printStackTrace();
+			throw e;
+		}
 	}
 	
 	@Override
 	public List<OfficeComboDto> getOfficeComboList(Integer isVirtualOffice) throws Exception {
-		List<Office> officeList = officeDao.getOfficeComboList(isVirtualOffice);
 		logger.info("OfficeServiceImpl -> getOfficeComboList");
-		List<OfficeComboDto> officeComboDtoList = new ArrayList<OfficeComboDto>();
-		for (Office office : officeList) {
-			OfficeComboDto officeComboDto = new OfficeComboDto();
-			officeComboDto.setOfficeId(office.getOfficeId());
-			officeComboDto.setOfficeAbbreviation(office.getOfficeAbbreviation());
-			officeComboDto.setOfficeName(office.getOfficeName());
-			officeComboDto.setIsVirtualOffice(office.getIsVirtualOffice());
-			officeComboDtoList.add(officeComboDto);
+		try {
+			List<Office> officeList = officeDao.getOfficeComboList(isVirtualOffice);
+			List<OfficeComboDto> officeComboDtoList = new ArrayList<OfficeComboDto>();
+			for (Office office : officeList) {
+				OfficeComboDto officeComboDto = new OfficeComboDto();
+				officeComboDto.setOfficeId(office.getOfficeId());
+				officeComboDto.setOfficeAbbreviation(office.getOfficeAbbreviation());
+				officeComboDto.setOfficeName(office.getOfficeName());
+				officeComboDto.setIsVirtualOffice(office.getIsVirtualOffice());
+				officeComboDtoList.add(officeComboDto);
+			}
+			return officeComboDtoList;
+		} catch (Exception e) {
+			e.printStackTrace();
+			throw e;
 		}
-		return officeComboDtoList;
 	}
 
 	public void setOfficeDao(OfficeDao officeDao) {
