@@ -1,6 +1,5 @@
 package com.capspay.service.reports.impl;
 
-import java.math.BigInteger;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -87,24 +86,16 @@ public class ReportGroupServiceImpl extends ConcurrencyControllServiceUtility im
 	 * detail(reports)
 	 */
 
-
 	@Override
-	public List<ReportGroupComboDto> reportGroupComboWithDetailList() throws Exception {
-		logger.info("ReportGroupServiceImpl -> reportGroupComboWithDetailList");
+	public List<ReportGroupComboDto> getReportGroupComboWithDetailList() throws Exception {
+		logger.info("ReportGroupServiceImpl -> getReportGroupComboWithDetailList");
+		List<ReportGroupComboDto> reportGroupComboList = new ArrayList<ReportGroupComboDto>();
 		try {
-			List<ReportGroupComboDto> reportGroupComboDtos = new ArrayList<ReportGroupComboDto>();
-			List<Object[]> reportGroupList = reportGroupDao.reportGroupComboWithDetailList();
-			
-			for (Object[] reportGroup : reportGroupList) {
-				ReportGroupComboDto reportGroupComboDto = new ReportGroupComboDto();
-				reportGroupComboDto.setReportGroupId((BigInteger) reportGroup[0]);
-				reportGroupComboDto.setReportGroupCode((String) reportGroup[1]);
-				reportGroupComboDtos.add(reportGroupComboDto);
-			}
-			return reportGroupComboDtos;
+			reportGroupComboList = reportGroupDao.getReportGroupComboWithDetailList();
 		} catch (Exception e) {
 			throw e;
 		}
+		return reportGroupComboList;
 	}
 	
 	public void setReportGroupDao(ReportGroupDao reportGroupDao) {
