@@ -218,11 +218,11 @@ Ext.define('CapsPay.view.adminview.rules.otrules.OtRuleController', {
 		
 		if (deleteBtn) {
 			//enabling delete button
-			deleteBtn.setDisabled(false);
+			deleteBtn.setDisabled(true);
 		}
 		if (duplicateBtn) {
 			//enabling duplicate button
-			duplicateBtn.setDisabled(false);
+			duplicateBtn.setDisabled(true);
 		}
 		this.lookupReference('effectiveDateList').getStore().removeAll();
 		this.lookupReference('otRulesForm').reset();
