@@ -1,5 +1,6 @@
 package com.capspay.controller.system;
 
+import java.util.ArrayList;
 import java.util.List;
 
 import org.slf4j.Logger;
@@ -12,6 +13,7 @@ import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.capspay.controller.ErrorHandlingController;
+import com.capspay.dto.combo.TrackingKeySetComboDto;
 import com.capspay.dto.system.TrackingKeySetDto;
 import com.capspay.service.system.TrackingKeySetService;
 
@@ -63,6 +65,19 @@ public class TrackingKeySetController extends ErrorHandlingController {
 		logger.info("TrackingKeySetController -> getCurrentTrackingKeySetDetailByTrackingKeySetId");
 		List<TrackingKeySetDto> currentTrackingKeySetDtos = trackingKeySetService.getCurrentTrackingKeySetDetailByTrackingKeySetId(trackingKeySetId);
 		return currentTrackingKeySetDtos;
+	}
+	
+	@RequestMapping(value = "/trackingKeySetController/getTrackingKeySetComboList", method = RequestMethod.GET)
+	@ResponseBody
+	public List<TrackingKeySetComboDto> getTrackingKeySetComboList() throws Exception {
+		logger.info("TrackingKeySetController -> getTrackingKeySetComboList");
+		List<TrackingKeySetComboDto> trackingKeySetComboList = new ArrayList<TrackingKeySetComboDto>();
+		try {
+			trackingKeySetComboList = this.trackingKeySetService.getTrackingKeySetComboList();
+		} catch (Exception e) {
+			throw e;
+		}
+		return trackingKeySetComboList;
 	}
 
 	public void setTrackingKeySetService(TrackingKeySetService trackingKeySetService) {

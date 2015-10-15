@@ -11,6 +11,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.capspay.dao.system.TrackingKeySetDao;
+import com.capspay.dto.combo.TrackingKeySetComboDto;
 import com.capspay.dto.system.TrackingKeySetDto;
 import com.capspay.model.system.TrackingKeySet;
 import com.capspay.service.common.ConcurrencyControllServiceUtility;
@@ -37,7 +38,7 @@ public class TrackingKeySetServiceImpl extends ConcurrencyControllServiceUtility
 	@Override
 	public List<TrackingKeySetDto> getTrackingKeySetList() throws Exception {
 		logger.info("TrackingKeySetServiceImpl -> getTrackingKeySetList");
-		try{
+		try{		
 		List<TrackingKeySet> trackingKeySetList = trackingKeySetDao.getTrackingKeySetList();
 		List<TrackingKeySetDto> result = new ArrayList<TrackingKeySetDto>();
 		for (TrackingKeySet trackingKeySet : trackingKeySetList) {
@@ -94,6 +95,23 @@ public class TrackingKeySetServiceImpl extends ConcurrencyControllServiceUtility
 		} catch (Exception e) {
     		throw e;
     	}
+	}
+	
+	
+	/**
+	 * To get Current Tracking Key set combo 
+	 */
+	
+	@Override
+	public List<TrackingKeySetComboDto> getTrackingKeySetComboList() throws Exception {
+		logger.info("TrackingKeySetServiceImpl -> getTrackingKeySetComboList");
+		List<TrackingKeySetComboDto> trackingKeySetComboList = new ArrayList<TrackingKeySetComboDto>();
+		try {
+			trackingKeySetComboList = trackingKeySetDao.getTrackingKeySetComboList();
+		} catch (Exception e) {
+			throw e;
+		}
+		return trackingKeySetComboList;
 	}
 	
 	public void setTrackingKeySetDao(TrackingKeySetDao trackingKeySetDao) {

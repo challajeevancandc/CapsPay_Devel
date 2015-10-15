@@ -2,6 +2,7 @@ package com.capspay.service.system;
 
 import java.util.List;
 
+import com.capspay.dto.combo.TrackingKeySetComboDto;
 import com.capspay.dto.system.TrackingKeySetDto;
 
 public interface TrackingKeySetService {
@@ -11,4 +12,6 @@ public interface TrackingKeySetService {
 	TrackingKeySetDto saveOrUpdateTrackingKeySet(TrackingKeySetDto trackingKeySetDto) throws Exception;
 	
 	List<TrackingKeySetDto> getCurrentTrackingKeySetDetailByTrackingKeySetId(Long trackingKeySetId) throws Exception;
+	
+	List<TrackingKeySetComboDto> getTrackingKeySetComboList() throws Exception; 
 }

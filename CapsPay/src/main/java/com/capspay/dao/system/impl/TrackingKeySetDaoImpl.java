@@ -7,11 +7,14 @@ import javax.persistence.EntityManager;
 import javax.persistence.PersistenceContext;
 import javax.persistence.Query;
 
+import org.mybatis.spring.SqlSessionTemplate;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Repository;
 
 import com.capspay.dao.system.TrackingKeySetDao;
+import com.capspay.dto.combo.TrackingKeySetComboDto;
 import com.capspay.model.system.TrackingKeySet;
 
 /**
@@ -22,9 +25,15 @@ import com.capspay.model.system.TrackingKeySet;
  */
 @Repository
 public class TrackingKeySetDaoImpl implements TrackingKeySetDao {
+	
 	private static final Logger logger = LoggerFactory.getLogger(TrackingKeySetDaoImpl.class);
+	
 	@PersistenceContext
 	private EntityManager entityManager;
+	
+	@Autowired
+	private SqlSessionTemplate sessionTemplate; 
+	
 
 	@Override
 	@SuppressWarnings("unchecked")
@@ -53,9 +62,27 @@ public class TrackingKeySetDaoImpl implements TrackingKeySetDao {
 		TrackingKeySetList = query.getResultList();
 		return TrackingKeySetList;
 	}
+	
+	@Override
+	public List<TrackingKeySetComboDto> getTrackingKeySetComboList() {
+		logger.info("TrackingKeySetDaoImpl -> getTrackingKeySetComboList");
+		List<TrackingKeySetComboDto> trackingKeySetComboList = new ArrayList<TrackingKeySetComboDto>();
+		try {
+			trackingKeySetComboList = sessionTemplate.selectList("trackingKeySetCombosqlMap.getTrackingKeySetComboList");
+		} catch (Exception e) {
+			e.printStackTrace();
+		}
+		return trackingKeySetComboList;
+	}
+
 
 	public void setEntityManager(EntityManager entityManager) {
 		this.entityManager = entityManager;
 	}
+
+	public void setSessionTemplate(SqlSessionTemplate sessionTemplate) {
+		this.sessionTemplate = sessionTemplate;
+	}
+	
 
 }
