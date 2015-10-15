@@ -56,8 +56,6 @@ public class ClientDaoImpl implements ClientDao {
 		logger.info("ClientDaoIpml -> getClientList");
 		Map<String, Object> params = new HashMap<String, Object>();
 		params.put("eorId", eorId);
-		/*params.put("clientId", clientId);
-		params.put("clientName", clientName);*/
 		return sessionTemplate.selectList("clientSqlMap.getClientList", params);
 	}
 
@@ -66,7 +64,7 @@ public class ClientDaoImpl implements ClientDao {
 		logger.info("ClientDaoIpml -> getCurrentClientDetailByClientId");
 		List<Object[]> resultList = new ArrayList<Object[]>();
 		Query resultQuery = null;
-			resultQuery = entityManager.createNativeQuery("SELECT t1.idclient, t1.client_name, t1.client_type, t1.idtracking_key_set, "
+		resultQuery = entityManager.createNativeQuery("SELECT t1.idclient, t1.client_name, t1.client_type, t1.idtracking_key_set, "
 					+ "t1.wcomp_type_code, t1.am_dept, t1.user_id_prefix, t1.time_card_sow, t1.waive_mp, t1.ignore_premium_ot, "
 					+ "t1.calc_fringes, t1.calc_taxes, t1.allow_client_use, t1.project_special_rule, t1.am_customer_num, "
 					+ "t1.client_coordinator_email, COALESCE(t1.idclient_parent,'') AS idclientParent, "

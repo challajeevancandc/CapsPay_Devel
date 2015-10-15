@@ -35,12 +35,12 @@ public class ClientFringeMappingDaoImpl implements ClientFringeMappingDao {
 	@Override
 	public List<ClientFringeMapping> getAllClientFringeMappingList(Long clientId,Long fringeRuleId) {
 		logger.info("ClientFringeMappingDaoImpl -> getAllClientFringeMappingList");
-		List<ClientFringeMapping> clientFringeMappingList = new ArrayList<ClientFringeMapping>(); 
-			Query query = entityManager.createNamedQuery(ClientFringeMapping.GET_ALL_CLIENT_FINGE_MAPPING_LIST);
-			query.setParameter("clientId", clientId);
-			query.setParameter("fringeRuleId", fringeRuleId);
-			clientFringeMappingList = query.getResultList();
-		    return clientFringeMappingList;
+		List<ClientFringeMapping> clientFringeMappingList = new ArrayList<ClientFringeMapping>();
+		Query query = entityManager.createNamedQuery(ClientFringeMapping.GET_ALL_CLIENT_FINGE_MAPPING_LIST);
+		query.setParameter("clientId", clientId);
+		query.setParameter("fringeRuleId", fringeRuleId);
+		clientFringeMappingList = query.getResultList();
+		return clientFringeMappingList;
 	}
 	
 	/**
@@ -55,31 +55,29 @@ public class ClientFringeMappingDaoImpl implements ClientFringeMappingDao {
 		return clientFringeMapping;
 	}
 
-	public void setEntityManager(EntityManager entityManager) {
-		this.entityManager = entityManager;
-	}
-
 	@SuppressWarnings("unchecked")
 	@Override
 	public List<Object[]> getFringeLineComboListByFringeRule(Long fringeRuleId) {
 		ArrayList<Object[]> fringeLineComboList = new ArrayList<Object[]>();
-			Query query = entityManager.createNativeQuery("SELECT"
-			           +" t1.IDFR_FRINGE_TYPE AS fringeLineId"
-			           +" ,t1.FRINGE_TYPE AS fringeType"
-			           +" ,t1.FRINGE_SUB_TYPE AS fringeSubType"
-			           +" FROM"
-			           +" fr_fringe_type t1   WITH (NOLOCK)"
-			           +" INNER JOIN fr_fringe_line frl   WITH (NOLOCK) ON frl.idfr_fringe_type = t1.idfr_fringe_type AND frl.Deleted = 0"
-			           +" WHERE"
-			           +" t1.Deleted = 0"
-			           +" AND frl.idfr_fringe_rule =:fringeRuleId"
-			           +" ORDER BY"
-			           +" t1.FRINGE_TYPE,"
-			           +" t1.FRINGE_SUB_TYPE");
-			query.setParameter("fringeRuleId", fringeRuleId);
-			fringeLineComboList = (ArrayList<Object[]>) query.getResultList();
-	
+		Query query = entityManager.createNativeQuery("SELECT"
+						+ " t1.IDFR_FRINGE_TYPE AS fringeLineId"
+						+ " ,t1.FRINGE_TYPE AS fringeType"
+						+ " ,t1.FRINGE_SUB_TYPE AS fringeSubType"
+						+ " FROM"
+						+ " fr_fringe_type t1   WITH (NOLOCK)"
+						+ " INNER JOIN fr_fringe_line frl   WITH (NOLOCK) ON frl.idfr_fringe_type = t1.idfr_fringe_type AND frl.Deleted = 0"
+						+ " WHERE" + " t1.Deleted = 0"
+						+ " AND frl.idfr_fringe_rule =:fringeRuleId"
+						+ " ORDER BY" + " t1.FRINGE_TYPE,"
+						+ " t1.FRINGE_SUB_TYPE");
+		query.setParameter("fringeRuleId", fringeRuleId);
+		fringeLineComboList = (ArrayList<Object[]>) query.getResultList();
+
 		return fringeLineComboList;
+	}
+	
+	public void setEntityManager(EntityManager entityManager) {
+		this.entityManager = entityManager;
 	}
 
 }

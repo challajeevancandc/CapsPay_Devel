@@ -29,10 +29,10 @@ public class ClientProdJobNumberDaoImpl implements ClientProdJobNumberDao {
 	public List<ClientProdJobNumber> getClientProdJobNumberList(final Long clientId) {
 		logger.info("ClientProdJobNumberDaoIpml -> getClientProdJobNumberList");
 		List<ClientProdJobNumber> clientProdJobNumberList = new ArrayList<ClientProdJobNumber>();
-			Query resultQuery = entityManager.createNamedQuery(ClientProdJobNumber.GET_CLIENT_PROD_JOB_NUM_LIST);
-			resultQuery.setParameter("clientId", clientId);
-			clientProdJobNumberList =  resultQuery.getResultList();
-		    return clientProdJobNumberList;	
+		Query resultQuery = entityManager.createNamedQuery(ClientProdJobNumber.GET_CLIENT_PROD_JOB_NUM_LIST);
+		resultQuery.setParameter("clientId", clientId);
+		clientProdJobNumberList = resultQuery.getResultList();
+		return clientProdJobNumberList;
 	}
 	
 	@Override

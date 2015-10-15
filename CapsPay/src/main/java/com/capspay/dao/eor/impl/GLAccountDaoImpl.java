@@ -29,14 +29,11 @@ public class GLAccountDaoImpl implements GLAccountDao {
 	
 	@Override
 	@SuppressWarnings("unchecked")
-	public List<GLAccount> getGLAccountList(Integer page, Integer startIndex,
-			Integer pageSize, String sortColumn, String sortDirection,
-			String filter) {
+	public List<GLAccount> getGLAccountList(Integer page, Integer startIndex,Integer pageSize, String sortColumn, String sortDirection,String filter) {
 		logger.info("GLAccountDaoImpl -> getGLAccountList");
 		Query resultQuery = entityManager.createNamedQuery(GLAccount.GET_GLACCOUNT_LIST_BY_EOR);
 		resultQuery.setFirstResult(startIndex);
 		resultQuery.setMaxResults(pageSize);
-		
 		return (List<GLAccount>) resultQuery.getResultList();
 	}
 
@@ -66,14 +63,8 @@ public class GLAccountDaoImpl implements GLAccountDao {
 	public List<GLAccount> getGLAccountComboList(String filterParam) {
 		List<GLAccount> glAccountComboList = new ArrayList<GLAccount>();
 		logger.info("GLAccountDaoImpl -> getGLAccountComboList");
-		try {
-			return (List<GLAccount>) entityManager.createNamedQuery(GLAccount.GET_GLACCOUNT_COMBO_LIST_BY_EOR).getResultList();
-		} catch (Exception e) {
-			e.printStackTrace();
-		}
+		glAccountComboList=(List<GLAccount>) entityManager.createNamedQuery(GLAccount.GET_GLACCOUNT_COMBO_LIST_BY_EOR).getResultList();
 		return glAccountComboList;
-		
-		
 	}
 
 	public void setEntityManager(EntityManager entityManager) {

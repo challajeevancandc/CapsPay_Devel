@@ -28,21 +28,14 @@ public class TaxPaymentDaoImpl implements TaxPaymentDao {
 	
 	@SuppressWarnings({ "rawtypes", "unchecked" })
 	@Override
-	public List<TaxPaymentDto> getTaxPaymentList(Long eorId, String state,
-			Integer taxYear, Integer taxQuarter) {
+	public List<TaxPaymentDto> getTaxPaymentList(Long eorId, String state,Integer taxYear, Integer taxQuarter) {
 		List<TaxPaymentDto> resultList = new ArrayList<TaxPaymentDto>();
-		try {
-			Map parameterMap = new HashMap();
-			parameterMap.put("eorId", eorId);
-			parameterMap.put("state", state);
-			parameterMap.put("taxYear", taxYear);
-			parameterMap.put("taxQuarter", taxQuarter);
-			
-			resultList = sessionTemplate.selectList("taxPaymentSqlMap.getTaxPaymentList", parameterMap);
-		} catch (Exception e) {
-			e.printStackTrace();
-		}
-
+		Map parameterMap = new HashMap();
+		parameterMap.put("eorId", eorId);
+		parameterMap.put("state", state);
+		parameterMap.put("taxYear", taxYear);
+		parameterMap.put("taxQuarter", taxQuarter);
+		resultList = sessionTemplate.selectList("taxPaymentSqlMap.getTaxPaymentList", parameterMap);
 		return resultList;
 	}
 

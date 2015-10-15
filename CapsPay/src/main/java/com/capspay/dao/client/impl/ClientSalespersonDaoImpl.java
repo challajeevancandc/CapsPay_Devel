@@ -35,7 +35,6 @@ public class ClientSalespersonDaoImpl implements ClientSalespersonDao {
 		resultQuery.setParameter("clientId", clientId);
 		clientSalespersonList =  resultQuery.getResultList();
 		return clientSalespersonList;
-		
 	}
 	
 	/**

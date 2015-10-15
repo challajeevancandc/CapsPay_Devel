@@ -22,6 +22,7 @@ import com.capspay.model.eor.EorStatus;
 public class EorDaoImpl implements EorDao {
 
 	private static final Logger logger = LoggerFactory.getLogger(EorDaoImpl.class);
+	
 	@PersistenceContext
 	private EntityManager entityManager;
 
@@ -31,11 +32,7 @@ public class EorDaoImpl implements EorDao {
 	@Override
 	public List<EorDto> getEorList() {
 		List<EorDto> eorList = new ArrayList<EorDto>();
-		try {
 		eorList = sessionTemplate.selectList("eorSqlMap.getEorList");
-		} catch (Exception e) {
-			e.printStackTrace();
-		}
 		return eorList;
 	}
 
@@ -45,7 +42,7 @@ public class EorDaoImpl implements EorDao {
 	
 	@Override
 	public Eor saveOrUpdateEor(Eor eor) {
-		 logger.info("EorDaoImpl -> saveOrUpdateEor");
+		logger.info("EorDaoImpl -> saveOrUpdateEor");
 		eor = entityManager.merge(eor);
 		return eor;
 	}
@@ -60,22 +57,17 @@ public class EorDaoImpl implements EorDao {
 	@Override
 	@SuppressWarnings("unchecked")
 	public List<Eor> getEorComboList(String filterParam) {
-		return (List<Eor>) entityManager.createNamedQuery(
-				Eor.GET_ALL_EORS_FOR_COMBO).getResultList();
+		return (List<Eor>) entityManager.createNamedQuery(Eor.GET_ALL_EORS_FOR_COMBO).getResultList();
 	}
 	
 	@Override
 	@SuppressWarnings("unchecked")
 	public List<EorStatus> getEorStatusList(Long eorId) {
 		List<EorStatus> eorStatusList = new ArrayList<EorStatus>();
-		try {
-			Query query = entityManager.createNamedQuery(EorStatus.GET_EOR_STATUS_LIST);
-			query.setParameter("eorId", eorId);
-			eorStatusList = query.getResultList();
-		} catch (Exception e) {
-			e.printStackTrace();
-		}
-		return  eorStatusList;
+		Query query = entityManager.createNamedQuery(EorStatus.GET_EOR_STATUS_LIST);
+		query.setParameter("eorId", eorId);
+		eorStatusList = query.getResultList();
+		return eorStatusList;
 	}
 
 	public void setEntityManager(EntityManager entityManager) {
