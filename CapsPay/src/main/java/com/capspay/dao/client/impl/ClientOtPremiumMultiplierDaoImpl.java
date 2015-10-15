@@ -35,15 +35,11 @@ public class ClientOtPremiumMultiplierDaoImpl implements ClientOtPremiumMultipli
 	public List<ClientOtPremiumMultiplier> getClientOtPremiumMultiplierList(Long clientId, Integer otPremiumBasedOn) {
 		logger.info("ClientOtPremiumMultiplierDaoImpl -> getClientOtPremiumMultiplierList");
 		List<ClientOtPremiumMultiplier> clientOtPremiumMultiplierList = new ArrayList<ClientOtPremiumMultiplier>();
-		try {
 			Query resultQuery = entityManager.createNamedQuery(ClientOtPremiumMultiplier.GET_CLIENT_OT_PREMIUM_MULTIPLIER_LIST_BY_OT);
 			resultQuery.setParameter("clientId", clientId);
 			resultQuery.setParameter("otPremiumBasedOn", otPremiumBasedOn);
 			clientOtPremiumMultiplierList =  resultQuery.getResultList();
-		} catch (Exception e) {
-			e.printStackTrace();
-		}
-		return clientOtPremiumMultiplierList;
+		    return clientOtPremiumMultiplierList;
 	}
 	
 	/**
@@ -52,11 +48,7 @@ public class ClientOtPremiumMultiplierDaoImpl implements ClientOtPremiumMultipli
 	@Override
 	public ClientOtPremiumMultiplier saveOrUpdateClientOtPremiumMultiplier(ClientOtPremiumMultiplier clientOtPremiumMultiplier) {
 		logger.info("ClientOtPremiumMultiplierDaoImpl -> saveOrUpdateClientOtPremiumMultiplier");
-		try {
-			clientOtPremiumMultiplier = entityManager.merge(clientOtPremiumMultiplier);
-		} catch (Exception e) {
-			e.printStackTrace();
-		}
+		clientOtPremiumMultiplier = entityManager.merge(clientOtPremiumMultiplier);
 		return clientOtPremiumMultiplier;
 	}
 

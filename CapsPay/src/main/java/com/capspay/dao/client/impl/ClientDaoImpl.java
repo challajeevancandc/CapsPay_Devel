@@ -66,7 +66,6 @@ public class ClientDaoImpl implements ClientDao {
 		logger.info("ClientDaoIpml -> getCurrentClientDetailByClientId");
 		List<Object[]> resultList = new ArrayList<Object[]>();
 		Query resultQuery = null;
-		try {
 			resultQuery = entityManager.createNativeQuery("SELECT t1.idclient, t1.client_name, t1.client_type, t1.idtracking_key_set, "
 					+ "t1.wcomp_type_code, t1.am_dept, t1.user_id_prefix, t1.time_card_sow, t1.waive_mp, t1.ignore_premium_ot, "
 					+ "t1.calc_fringes, t1.calc_taxes, t1.allow_client_use, t1.project_special_rule, t1.am_customer_num, "
@@ -107,12 +106,8 @@ public class ClientDaoImpl implements ClientDao {
 					+ "WHERE t1.deleted = 0 AND t1.idclient = :clientId ");
 			
 			resultQuery.setParameter("clientId", clientId);
-			
 			resultList = (List<Object[]>) resultQuery.getResultList();
-		} catch (Exception e) {
-			e.printStackTrace();
-		}
-		return resultList;
+		    return resultList;
 	}
 	
 	@Override

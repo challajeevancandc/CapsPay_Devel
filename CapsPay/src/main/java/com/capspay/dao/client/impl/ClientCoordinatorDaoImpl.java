@@ -38,11 +38,7 @@ public class ClientCoordinatorDaoImpl implements ClientCoordinatorDao {
 	public List<ClientCoordinatorDto> getClientCoordinatorList(final Long clientId) {
 		logger.info("ClientCoordinatorDaoIpml -> getClientsComboList");
 		List<ClientCoordinatorDto> clientCoordinatorList = new ArrayList<ClientCoordinatorDto>();
-		try {
-			clientCoordinatorList = sessionTemplate.selectList("clientCoordinatorSqlMap.getClientCoordinatorList", clientId);
-		} catch (Exception e) {
-			e.printStackTrace();
-		}
+		clientCoordinatorList = sessionTemplate.selectList("clientCoordinatorSqlMap.getClientCoordinatorList", clientId);
 		return clientCoordinatorList;
 		
 	}

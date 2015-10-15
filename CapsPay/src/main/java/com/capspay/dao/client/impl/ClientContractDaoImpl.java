@@ -31,14 +31,10 @@ public class ClientContractDaoImpl implements ClientContractDao {
 	public List<ClientContract> getClientContractsList(Long clientId) {
 		logger.info("ClientContractDaoImpl -> gtClientContractsList");
 		List<ClientContract> clientContractList = new ArrayList<ClientContract>();
-		try {
 			Query query = entityManager.createNamedQuery(ClientContract.GET_CLIENT_CONTRACT_LIST);
 			query.setParameter("clientId", clientId);
 			clientContractList = query.getResultList();
-		} catch (Exception e) {
-			e.printStackTrace();
-		}
-		return clientContractList;
+			return clientContractList;
 	}
 	
 	/**

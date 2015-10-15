@@ -24,36 +24,28 @@ public class ClientSalespersonDaoImpl implements ClientSalespersonDao {
 	private EntityManager entityManager;
 	
 	/**
-	 * Get Clients benefit group list 
+	 * Get Client Salesperson list 
 	 */
 	@SuppressWarnings("unchecked")
 	@Override
 	public List<ClientSalesperson> getClientSalespersonList(final Long clientId) {
 		logger.info("ClientSalespersonDaoIpml -> getClientSalespersonList");
 		List<ClientSalesperson> clientSalespersonList = new ArrayList<ClientSalesperson>();
-		try {
-			Query resultQuery = entityManager.createNamedQuery(ClientSalesperson.GET_CLIENT_SALES_PERSON_LIST);
-			resultQuery.setParameter("clientId", clientId);
-			clientSalespersonList =  resultQuery.getResultList();
-		} catch (Exception e) {
-			e.printStackTrace();
-		}
+		Query resultQuery = entityManager.createNamedQuery(ClientSalesperson.GET_CLIENT_SALES_PERSON_LIST);
+		resultQuery.setParameter("clientId", clientId);
+		clientSalespersonList =  resultQuery.getResultList();
 		return clientSalespersonList;
 		
 	}
 	
 	/**
-	 * Save or update client benefit group
+	 * Save or update Client Salesperson
 	 */
 	
 	@Override
 	public ClientSalesperson saveOrUpdateClientSalesperson(ClientSalesperson clientSalesperson) {
 		logger.info("ClientSalespersonDaoImpl -> saveOrUpdateClientSalesperson");
-		try {
-			clientSalesperson = entityManager.merge(clientSalesperson);
-		} catch (Exception e) {
-			e.printStackTrace();
-		}
+		clientSalesperson = entityManager.merge(clientSalesperson);
 		return clientSalesperson;
 	}
 	
@@ -65,11 +57,7 @@ public class ClientSalespersonDaoImpl implements ClientSalespersonDao {
 	public Salesperson getSalespersonById(final Long salespersonId) {
 		logger.info("ClientSalespersonDaoImpl -> getSalespersonById");
 		Salesperson salesperson = new Salesperson();
-		try {
-			salesperson = (Salesperson)entityManager.find(Salesperson.class, salespersonId);
-		} catch (Exception e) {
-			e.printStackTrace();
-		}
+		salesperson = (Salesperson)entityManager.find(Salesperson.class, salespersonId);
 		return salesperson;
 	}
 

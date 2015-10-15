@@ -35,11 +35,7 @@ public class ClientFeesDaoImpl implements ClientFeesDao {
 	public List<ClientFeesDto> getClientFeesList(final Long clientId) {
 		logger.info("ClientFeesDaoImpl -> getClientFeesList");
 		List<ClientFeesDto> clientFeesList = new ArrayList<ClientFeesDto>();
-		try {
-			clientFeesList = sessionTemplate.selectList("clientFeeSqlMap.getclientFeeList", clientId);
-		} catch (Exception e) {
-			e.printStackTrace();
-		}
+		clientFeesList = sessionTemplate.selectList("clientFeeSqlMap.getclientFeeList", clientId);
 		return clientFeesList;
 	}
 	
@@ -50,11 +46,7 @@ public class ClientFeesDaoImpl implements ClientFeesDao {
 	@Override
 	public ClientFees saveOrUpdateClientFees(ClientFees clientFees) {
 		logger.info("ClientFeesDaoImpl -> saveOrUpdateClientFees");
-		try {
-			clientFees = entityManager.merge(clientFees);
-		} catch (Exception e) {
-			e.printStackTrace();
-		}
+		clientFees = entityManager.merge(clientFees);
 		return clientFees;
 	}
 

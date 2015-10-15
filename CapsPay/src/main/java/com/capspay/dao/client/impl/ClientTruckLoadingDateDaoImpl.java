@@ -35,14 +35,10 @@ public class ClientTruckLoadingDateDaoImpl implements ClientTruckLoadingDateDao 
 	public List<ClientTruckLoadingDate> getClientTruckLoadingDateList(Long clientId, Integer yearKey) {
 		logger.info("ClientTruckLoadingDateDaoImpl -> getClientTruckLoadingDateList");
 		List<ClientTruckLoadingDate> clientTruckLoadingDateList = new ArrayList<ClientTruckLoadingDate>();
-		try {
-			Query resultQuery = entityManager.createNamedQuery(ClientTruckLoadingDate.GET_CLIENT_TRUCK_LOADING_DATE_LIST_BY_YEAR);
-			resultQuery.setParameter("clientId", clientId);
-			resultQuery.setParameter("yearKey", yearKey);
-			clientTruckLoadingDateList =  resultQuery.getResultList();
-		} catch (Exception e) {
-			e.printStackTrace();
-		}
+		Query resultQuery = entityManager.createNamedQuery(ClientTruckLoadingDate.GET_CLIENT_TRUCK_LOADING_DATE_LIST_BY_YEAR);
+		resultQuery.setParameter("clientId", clientId);
+		resultQuery.setParameter("yearKey", yearKey);
+		clientTruckLoadingDateList =  resultQuery.getResultList();
 		return clientTruckLoadingDateList;
 	}
 	
@@ -52,11 +48,7 @@ public class ClientTruckLoadingDateDaoImpl implements ClientTruckLoadingDateDao 
 	@Override
 	public ClientTruckLoadingDate saveOrUpdateClientTruckLoadingDate(ClientTruckLoadingDate clientTruckLoadingDate) {
 		logger.info("ClientTruckLoadingDateDaoImpl -> saveOrUpdateClientTruckLoadingDate");
-		try {
-			clientTruckLoadingDate = entityManager.merge(clientTruckLoadingDate);
-		} catch (Exception e) {
-			e.printStackTrace();
-		}
+		clientTruckLoadingDate = entityManager.merge(clientTruckLoadingDate);
 		return clientTruckLoadingDate;
 	}
 
