@@ -1,9 +1,10 @@
 Ext.define('CapsPay.model.rules.ConsecDayRules', {
 	extend : 'Ext.data.Model',
+	idProperty : 'consecutiveDayRuleId',
 	fields : [
 			/* consec day rule model for grid store */
 			{
-				name : 'id',
+				name : 'consecutiveDayRuleId',
 				type : 'int'
 			},
 			{
@@ -27,7 +28,7 @@ Ext.define('CapsPay.model.rules.ConsecDayRules', {
 				type : 'int'
 			},
 			{
-				name : 'idleBeforeAfterOK',
+				name : 'idleBeforeAfterOk',
 				type : 'int'
 			},
 			{
@@ -62,13 +63,9 @@ Ext.define('CapsPay.model.rules.ConsecDayRules', {
 				name : 'updateDatetime',
 				type : 'date',
 				convert : function(v, record) {
-					return Ext.util.Format.date(new Date(
-							record.data.updateDatetime), Helper
-							.getDefaultDateTimeFormat());
+					return Ext.util.Format.date(new Date(record.data.updateDatetime), Helper.getDefaultDateTimeFormat());
 				}
 			},
-			
-			
 			/* consec day rules details model for grid store */
 			{
 				name:'dayType',
@@ -126,9 +123,7 @@ Ext.define('CapsPay.model.rules.ConsecDayRules', {
 				name:'effectiveDate',
 				type : 'date',
 				convert : function(v, record) {
-					return Ext.util.Format.date(new Date(
-							record.data.effectiveDate), Helper
-							.getDefaultDateFormat());
+					return Ext.util.Format.date(new Date(record.data.effectiveDate), Helper.getDefaultDateFormat());
 				}
 			}
 			

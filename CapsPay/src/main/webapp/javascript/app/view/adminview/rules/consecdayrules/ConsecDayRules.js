@@ -37,12 +37,13 @@ Ext.define('CapsPay.view.adminview.rules.consecdayrules.ConsecDayRules', {
 //		titleText : 'Consecutive Day Rules',
 		columns : [ {
 			xtype : 'rownumberer',
-			width : 40
+			width : 45,
+			resizable : true
 		}, {
-			text : 'Idhg Consec Day Rule',
+			text : 'Consec Day Rule Id',
 			width : 130,
 			hidden : true,
-			dataIndex : 'id'
+			dataIndex : 'consecutiveDayRuleId'
 		}, {
 			text : 'Update Count',
 			width : 100,
@@ -87,7 +88,7 @@ Ext.define('CapsPay.view.adminview.rules.consecdayrules.ConsecDayRules', {
 			text : 'Idle Before After Ok',
 			width : 140,
 			hidden : true,
-			dataIndex : 'idleBeforeAfterOK'
+			dataIndex : 'idleBeforeAfterOk'
 		}, {
 			text : 'Must Be Day 1-5',
 			width : 120,
@@ -105,16 +106,16 @@ Ext.define('CapsPay.view.adminview.rules.consecdayrules.ConsecDayRules', {
 			width : 100,
 			align : 'center',
 			hidden:true,
-			dataIndex : 'DetailIndex'
+			dataIndex : 'detailIndex'
 		} ],
 		bind : {
-			store : '{consecDayRulesList}'
+			store : '{consecDayRuleList}'
 		},
 		flex : 1
 	}, {
 		xtype : 'rules-consecdayrulesform',
 		region : 'south',
-		url : 'consecDayRulesController/saveOrUpdateConsecDayRules',
+		url : 'consecDayRulesController/saveOrUpdateConsecDayRule',
 		flex : 2,
 		maxHeight : 500,
 		split : true,

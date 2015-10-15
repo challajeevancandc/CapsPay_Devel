@@ -1,5 +1,6 @@
 package com.capspay.controller.rules;
 
+import java.util.ArrayList;
 import java.util.List;
 
 import org.slf4j.Logger;
@@ -12,6 +13,8 @@ import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.capspay.dto.combo.ConsecDayRulesComboDto;
+import com.capspay.dto.combo.RulesEffectiveDateComboDto;
+import com.capspay.dto.rules.ConsecDayRulesDto;
 import com.capspay.service.rules.ConsecDayRulesService;
 
 /**
@@ -49,15 +52,37 @@ public class ConsecDayRulesController {
 	 * @return
 	 */
 
-	@RequestMapping(value = "/consecDayRulesController/getConsecDayRulesList", method = RequestMethod.GET)
+	@RequestMapping(value = "/consecDayRulesController/getConsecDayRuleList", method = RequestMethod.GET)
 	public @ResponseBody
-	List<Object> getConsecDayRulesList() {
+	List<ConsecDayRulesDto> getConsecDayRuleList() {
+		List<ConsecDayRulesDto> consecDayRuleList = new ArrayList<ConsecDayRulesDto>();
 		try {
-			logger.info("ConsecDayRulesController -> getConsecDayRulesList");
-
+			logger.info("ConsecDayRulesController -> getConsecDayRuleList");
 		} catch (Exception e) {
 			e.printStackTrace();
 		}
+		return consecDayRuleList;
+	}
+	
+	@RequestMapping(value = "/consecDayRulesController/getConsecDayRuleEfectiveDateComboList", method = RequestMethod.GET)
+	public @ResponseBody
+	List<RulesEffectiveDateComboDto> getConsecDayRuleEfectiveDateComboList(final Long consecutiveDayRuleId) {
+		logger.info("ConsecDayRulesController -> getConsecDayRuleEfectiveDateComboList");
+		//List<RulesEffectiveDateComboDto> consecDayRuleEffectiveDateList = this.consecDayRulesService.getConsecDayRuleEfectiveDateList(consecutiveDayRuleId);
+		//return consecDayRuleEffectiveDateList;
+		return null;
+	}
+	
+	/**
+	 * Get consecutive day rules detail
+	 * 
+	 */
+	
+	@RequestMapping(value = "/consecDayRulesController/getConsecDayRuleDetails", method = RequestMethod.GET)
+	public @ResponseBody
+	ConsecDayRulesDto getConsecDayRuleDetails(final Long consecutiveDayRuleId, final String effectiveDate) {
+		logger.info("ConsecDayRulesController -> getConsecDayRuleDetails");
+		//this.consecDayRulesService.getConsecDayRuleDetails(consecutiveDayRuleId, effectiveDate);
 		return null;
 	}
 	
@@ -65,11 +90,11 @@ public class ConsecDayRulesController {
 	 * For adding/Updating/Deleting Consec Day Rules
 	 * 
 	 */
-	@RequestMapping(value = "/consecDayRulesController/saveOrUpdateConsecDayRules", method = RequestMethod.POST, headers = "Accept=application/json")
+	@RequestMapping(value = "/consecDayRulesController/saveOrUpdateConsecDayRule", method = RequestMethod.POST, headers = "Accept=application/json")
 	public @ResponseBody
-	Object saveOrUpdateConsecDayRules(@RequestBody Object object) {
+	ConsecDayRulesDto saveOrUpdateConsecDayRule(@RequestBody ConsecDayRulesDto consecDayRulesDto) {
 		try {
-			logger.info("ConsecDayRulesController -> saveOrUpdateConsecDayRules");
+			logger.info("ConsecDayRulesController -> saveOrUpdateConsecDayRule");
 		} catch (Exception e) {
 			e.printStackTrace();
 		}
