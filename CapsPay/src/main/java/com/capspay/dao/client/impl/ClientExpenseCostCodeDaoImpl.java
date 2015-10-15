@@ -42,12 +42,7 @@ public class ClientExpenseCostCodeDaoImpl implements ClientExpenseCostCodeDao {
 		Map<String, Object> parms = new HashMap<String, Object>();
 		parms.put("clientId", clientId);
 		parms.put("contractId", contractId);
-		try {
-			clientExpenseCostCodeDtoList = sessionTemplate.selectList("clientExpenseCostCodeSqlMap.getClientExpenseCostCodeList", parms);
-		} catch (Exception e) {
-			e.printStackTrace();
-		}
-		
+		clientExpenseCostCodeDtoList = sessionTemplate.selectList("clientExpenseCostCodeSqlMap.getClientExpenseCostCodeList", parms);
 		return clientExpenseCostCodeDtoList;
 	}
 

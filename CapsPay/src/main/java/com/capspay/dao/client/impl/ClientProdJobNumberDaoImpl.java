@@ -27,27 +27,18 @@ public class ClientProdJobNumberDaoImpl implements ClientProdJobNumberDao {
 	@SuppressWarnings("unchecked")
 	@Override
 	public List<ClientProdJobNumber> getClientProdJobNumberList(final Long clientId) {
-		logger.info("ClientProdJobNumberDaoIpml -> getClientsComboList");
+		logger.info("ClientProdJobNumberDaoIpml -> getClientProdJobNumberList");
 		List<ClientProdJobNumber> clientProdJobNumberList = new ArrayList<ClientProdJobNumber>();
-		try {
 			Query resultQuery = entityManager.createNamedQuery(ClientProdJobNumber.GET_CLIENT_PROD_JOB_NUM_LIST);
 			resultQuery.setParameter("clientId", clientId);
 			clientProdJobNumberList =  resultQuery.getResultList();
-		} catch (Exception e) {
-			e.printStackTrace();
-		}
-		return clientProdJobNumberList;
-		
+		    return clientProdJobNumberList;	
 	}
 	
 	@Override
 	public ClientProdJobNumber saveOrUpdateClientProdJobNumber(ClientProdJobNumber clientProdJobNumber){
 		logger.info("ClientProdJobNumberDaoImpl -> saveOrUpdateClientProdJobNumber");
-		try {
-			clientProdJobNumber = entityManager.merge(clientProdJobNumber);
-		} catch (Exception e) {
-			e.printStackTrace();
-		}
+		clientProdJobNumber = entityManager.merge(clientProdJobNumber);
 		return clientProdJobNumber;
 	}
 

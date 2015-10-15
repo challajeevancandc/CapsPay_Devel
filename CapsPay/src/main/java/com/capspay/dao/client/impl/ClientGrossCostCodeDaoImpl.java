@@ -36,11 +36,7 @@ public class ClientGrossCostCodeDaoImpl implements ClientGrossCostCodeDao {
 	public List<ClientGrossCostCodeDto> getClientGrossCostCodeList(Long clientId) {
 		logger.info("ClientGrossCostCodeDaoImpl -> getClientGrossCostCodeList");
 		List<ClientGrossCostCodeDto> clientGrossCostCodeDtoList = new ArrayList<ClientGrossCostCodeDto>();
-		try {
-			clientGrossCostCodeDtoList = sessionTemplate.selectList("clientGrossCostCodeSqlMap.getClientGrossCostCodeList", clientId);
-		} catch (Exception e) {
-			e.printStackTrace();
-		}
+		clientGrossCostCodeDtoList = sessionTemplate.selectList("clientGrossCostCodeSqlMap.getClientGrossCostCodeList", clientId);
 		return clientGrossCostCodeDtoList;
 	}
 
@@ -51,11 +47,7 @@ public class ClientGrossCostCodeDaoImpl implements ClientGrossCostCodeDao {
 	@Override
 	public ClientGrossCostCode saveOrUpdateClientGrossCostCode(ClientGrossCostCode clientGrossCostCode) {
 		logger.info("ClientGrossCostCodeDaoImpl -> saveOrUpdateClientGrossCostCode");
-		try {
-			clientGrossCostCode = entityManager.merge(clientGrossCostCode);
-		} catch (Exception e) {
-			e.printStackTrace();
-		}
+		clientGrossCostCode = entityManager.merge(clientGrossCostCode);
 		return clientGrossCostCode;
 	}
 	

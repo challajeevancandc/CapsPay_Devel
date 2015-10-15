@@ -31,13 +31,9 @@ public class ClientBenefitGroupDaoImpl implements ClientBenefitGroupDao {
 	public List<ClientBenefitGroup> getClientBenefitGroupList(final Long clientId) {
 		logger.info("ClientBenefitGroupDaoIpml -> getClientBenefitGroupList");
 		List<ClientBenefitGroup> clientBenefitGroupList = new ArrayList<ClientBenefitGroup>();
-		try {
-			Query resultQuery = entityManager.createNamedQuery(ClientBenefitGroup.GET_CLIENT_BENEFIT_GROUP_LIST);
-			resultQuery.setParameter("clientId", clientId);
-			clientBenefitGroupList =  resultQuery.getResultList();
-		} catch (Exception e) {
-			e.printStackTrace();
-		}
+		Query resultQuery = entityManager.createNamedQuery(ClientBenefitGroup.GET_CLIENT_BENEFIT_GROUP_LIST);
+		resultQuery.setParameter("clientId", clientId);
+		clientBenefitGroupList =  resultQuery.getResultList();
 		return clientBenefitGroupList;
 		
 	}
@@ -49,11 +45,7 @@ public class ClientBenefitGroupDaoImpl implements ClientBenefitGroupDao {
 	@Override
 	public ClientBenefitGroup saveOrUpdateClientBenefitGroup(ClientBenefitGroup clientBenefitGroup) {
 		logger.info("ClientBenefitGroupDaoImpl -> saveOrUpdateClientBenefitGroup");
-		try {
-			clientBenefitGroup = entityManager.merge(clientBenefitGroup);
-		} catch (Exception e) {
-			e.printStackTrace();
-		}
+		clientBenefitGroup = entityManager.merge(clientBenefitGroup);
 		return clientBenefitGroup;
 	}
 	
@@ -65,11 +57,7 @@ public class ClientBenefitGroupDaoImpl implements ClientBenefitGroupDao {
 	public BenefitGroup getBenefitGroupById(final Long benefitGroupId) {
 		logger.info("ClientBenefitGroupDaoImpl -> getBenefitGroupById");
 		BenefitGroup benefitGroup = new BenefitGroup();
-		try {
-			 benefitGroup = (BenefitGroup)entityManager.find(BenefitGroup.class, benefitGroupId);
-		} catch (Exception e) {
-			e.printStackTrace();
-		}
+		benefitGroup = (BenefitGroup)entityManager.find(BenefitGroup.class, benefitGroupId);
 		return benefitGroup;
 	}
 

@@ -28,17 +28,12 @@ public class ClientBillingSuiDaoImpl implements ClientBillingSuiDao {
 	public List<ClientBillingSui> getClientBillingSuiList(final Long eorId,final Long clientId, final Integer year) {
 		logger.info("ClientBillingSuiDaoImpl -> getClientBillingSuiList");
 		List<ClientBillingSui> clientBillingSuiList = new ArrayList<ClientBillingSui>();
-		try {
 			Query query = entityManager.createNamedQuery(ClientBillingSui.GET_CLIENT_BILLING_SUI_LIST);
 			query.setParameter("eorId", eorId);
 			query.setParameter("clientId", clientId);
 			query.setParameter("year", year);
 			clientBillingSuiList = query.getResultList();
-		} catch (Exception e) {
-			e.printStackTrace();
-		}
-		
-		return clientBillingSuiList;
+			return clientBillingSuiList;
 	}
 	
 	/**
@@ -52,7 +47,6 @@ public class ClientBillingSuiDaoImpl implements ClientBillingSuiDao {
 		
 		logger.info("ClientBillingSuiDaoImpl -> getClientBillingSuiYearComboList");
 		ArrayList<Object[]> clientBillingSuiYearComboList = new ArrayList<Object[]>();
-		try {
 			Query query = entityManager.createNativeQuery("SELECT DISTINCT cl.year, cl.deleted FROM cl_client_sui cl WHERE cl.deleted = 0 AND cl.ideor =:eorId ORDER BY cl.year ");
 			query.setParameter("eorId", eorId);
 			List<Object[]> yearList =  query.getResultList();
@@ -61,10 +55,7 @@ public class ClientBillingSuiDaoImpl implements ClientBillingSuiDao {
 				Object[] yearObj =  (Object[])it.next();
 				clientBillingSuiYearComboList.add(yearObj);
 			}
-		} catch (Exception e) {
-			e.printStackTrace();
-		}
-		return clientBillingSuiYearComboList;
+			return clientBillingSuiYearComboList;
 	}
 	
 	@Override
