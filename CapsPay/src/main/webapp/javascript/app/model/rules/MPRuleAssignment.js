@@ -23,10 +23,10 @@ Ext.define('CapsPay.model.rules.MPRuleAssignment', {
 				name : 'contractUnionScheduleOccupationId',
 				type : 'int'
 			},
-			/*{
-				name : 'hireLocationId',
-				type : 'int'
-			},*/
+			{
+				name : 'mpRuleDescription',
+				type : 'string'
+			},
 			{
 				name : 'contractType',
 				type : 'string'

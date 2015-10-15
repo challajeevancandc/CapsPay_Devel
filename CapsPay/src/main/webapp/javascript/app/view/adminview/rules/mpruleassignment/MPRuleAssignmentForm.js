@@ -114,12 +114,23 @@ Ext.define('CapsPay.view.adminview.rules.mpruleassignment.MPRuleAssignmentForm',
 			}
 
 			]
-		}, {
+		}, {/*
+			xtype : 'customtextarea',
+			// fieldLabel : 'Max Hourly Rate',
+			width : '65%',
+			maxWidth : 350,
+			height : 100,
+			reference : 'dspDescription',
+			margin : '0 0 0 10px',
+			name : 'consecutiveDayRuleDescription'			
+		*/
 			columnWidth : .4,
-			padding : '0 0 0 10',
+			margin : '0 0 0 10px',
 			xtype : 'customtextarea',
 			height : 100,
-			name : 'description'
+			reference : 'dspDescription',
+			name : 'mpRuleDescription',
+			editable : false
 		} ]
 
 	}, {
@@ -217,7 +228,10 @@ Ext.define('CapsPay.view.adminview.rules.mpruleassignment.MPRuleAssignmentForm',
 		listConfig : {
 			minWidth : 400
 		},
-		name : 'mpRuleId'
+		name : 'mpRuleId',
+		listeners : {
+			select : 'onMpRuleSelect'
+		}
 	},
 	{
 		xtype : 'container',

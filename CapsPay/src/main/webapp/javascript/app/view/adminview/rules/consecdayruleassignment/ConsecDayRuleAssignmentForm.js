@@ -191,8 +191,8 @@ Ext.define('CapsPay.view.adminview.rules.consecdayruleassignment.ConsecDayRuleAs
 			height : 100,
 			reference : 'dspDescription',
 			margin : '0 0 0 10px',
-			name : 'consecutiveDayRuleDescription',
-			
+			editable : false,
+			name : 'consecutiveDayRuleDescription'			
 		}
 
 		]
