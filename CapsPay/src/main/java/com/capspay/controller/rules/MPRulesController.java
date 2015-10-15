@@ -1,5 +1,6 @@
 package com.capspay.controller.rules;
 
+import java.util.Date;
 import java.util.List;
 
 import org.slf4j.Logger;
@@ -69,7 +70,7 @@ public class MPRulesController {
 	
 	@RequestMapping(value = "/mpRulesController/getMPRuleDetailList", method = RequestMethod.GET)
 	public @ResponseBody
-	MPRuleDetailDto getMPRuleDetail(final Long mpRuleId) {
+	MPRuleDetailDto getMPRuleDetail(final Long mpRuleId, final Date effectiveDate) {
 		logger.info("MPRulesController -> getOtRuleHeaderDetails");
 		MPRuleDetailDto mpRuleDetailDto = new MPRuleDetailDto();
 		return mpRuleDetailDto;
