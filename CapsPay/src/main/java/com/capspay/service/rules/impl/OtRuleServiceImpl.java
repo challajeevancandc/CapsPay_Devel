@@ -43,9 +43,10 @@ public class OtRuleServiceImpl extends ConcurrencyControllServiceUtility impleme
 
 	/**
 	 * To get the OTRules list for OTRules Assignment combo in Rules - OTRules
+	 * @throws Exception 
 	 */
 	@Override
-	public List<OtRuleComboDto> getOtRuleComboList() {
+	public List<OtRuleComboDto> getOtRuleComboList() throws Exception {
 		try {
 			logger.info("OTRuleServiceImpl -> getOTRulesComboList");
 			List<OtRule> otRuleList = this.otRuleDao.getOTRuleList();
@@ -66,9 +67,10 @@ public class OtRuleServiceImpl extends ConcurrencyControllServiceUtility impleme
 
 	/**
 	 * To get the OTRules list for Over time rules
+	 * @throws Exception 
 	 */
 	@Override
-	public List<OtRuleDto> getOtRuleList() {
+	public List<OtRuleDto> getOtRuleList() throws Exception {
 		try {
 			logger.info("OTRuleServiceImpl -> getOtRuleList");
 			List<OtRule> otRuleList = this.otRuleDao.getOTRuleList();
