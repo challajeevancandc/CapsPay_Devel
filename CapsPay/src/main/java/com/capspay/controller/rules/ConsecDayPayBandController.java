@@ -13,7 +13,9 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.capspay.controller.ErrorHandlingController;
 import com.capspay.dto.combo.ConsecDayPayBandComboDto;
+import com.capspay.dto.combo.RulesEffectiveDateComboDto;
 import com.capspay.dto.rules.ConsecDayPayBandDto;
+import com.capspay.dto.rules.ConsecDayRulesDto;
 import com.capspay.service.rules.ConsecDayPayBandService;
 
 /**
@@ -57,6 +59,33 @@ public class ConsecDayPayBandController extends ErrorHandlingController {
 	List<ConsecDayPayBandDto> getConsecDayPayBandList() throws Exception {
 		logger.info("ConsecDayPayBandController -> getConsecDayPayBandList");
 		return consecDayPayBandService.getConsecDayPayBandList();
+	}
+	
+	/**
+	 * Get effective date list
+	 * @param consecutiveDayRuleId
+	 * @return
+	 */
+	@RequestMapping(value = "/consecDayPayBandController/getConsecDayPayBandEfectiveDateComboList", method = RequestMethod.GET)
+	public @ResponseBody
+	List<RulesEffectiveDateComboDto> getConsecDayPayBandEfectiveDateComboList(final Long consecutiveDayPayBandId) {
+		logger.info("ConsecDayPayBandController -> getConsecDayPayBandEfectiveDateComboList");
+		//List<RulesEffectiveDateComboDto> consecDayRuleEffectiveDateList = this.consecDayRulesService.getConsecDayRuleEfectiveDateList(consecutiveDayRuleId);
+		//return consecDayRuleEffectiveDateList;
+		return null;
+	}
+	
+	/**
+	 * Get consecutive day pay band rule detail
+	 * 
+	 */
+	
+	@RequestMapping(value = "/consecDayPayBandController/getConsecDayPayBandDetails", method = RequestMethod.GET)
+	public @ResponseBody
+	ConsecDayPayBandDto getConsecDayPayBandDetails(final Long consecutiveDayPayBandId, final String effectiveDate) {
+		logger.info("ConsecDayPayBandController -> getConsecDayPayBandDetails");
+		//this.consecDayRulesService.getConsecDayRuleDetails(consecutiveDayRuleId, effectiveDate);
+		return null;
 	}
 	
 	/**
