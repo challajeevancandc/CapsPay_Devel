@@ -31,8 +31,7 @@ import com.capspay.model.rules.OtRuleHeaderDetail;
 @Repository
 @SuppressWarnings("unchecked")
 public class OtRuleDaoImpl implements OtRuleDao {
-	private static final Logger logger = LoggerFactory
-			.getLogger(OtRuleDaoImpl.class);
+	private static final Logger logger = LoggerFactory.getLogger(OtRuleDaoImpl.class);
 
 	@PersistenceContext
 	private EntityManager entityManager;

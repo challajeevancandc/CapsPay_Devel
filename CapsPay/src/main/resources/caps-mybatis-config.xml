@@ -60,6 +60,7 @@
 		<mapper resource="mybatis/mpRuleHeaderDetailSqlMap.xml"/>
 		<mapper resource="mybatis/consecDayPayBandSqlMap.xml"/>
 		<mapper resource="mybatis/fringeRuleAssignmentSqlMap.xml"/>
+		<mapper resource="mybatis/fringeRuleLineMap.xml"/>
 	</mappers>
 	
 </configuration>

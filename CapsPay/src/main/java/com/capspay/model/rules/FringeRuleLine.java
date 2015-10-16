@@ -1,7 +1,6 @@
 package com.capspay.model.rules;
 
 import java.io.Serializable;
-import java.math.BigDecimal;
 import java.util.Date;
 
 import javax.persistence.Column;
@@ -11,117 +10,82 @@ import javax.persistence.GenerationType;
 import javax.persistence.Id;
 import javax.persistence.Table;
 
-/**
- * @author apuppala
- *
- */
 @Entity
-@Table(name = "fr_fringe_line_detail")
+@Table(name = "fr_fringe_line")
 public class FringeRuleLine implements Serializable {
 
 	private static final long serialVersionUID = 1999549113236075464L;
-	
-	//public static final String GET_FRINGE_RULE_LINE_LIST = "FringeRuleLine.getFringeRuleLineList";
-	
+
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
-	@Column(name = "idfr_fringe_line_detail")
-	private Long fringeRuleLineId;
-	
 	@Column(name = "idfr_fringe_line")
 	private Long fringeLineId;
-	
-	@Column(name = "effective_date")
-	private Date effectiveDate;
-	
-	@Column(name = "expiry_date")
-	private Date expiryDate;
-	
-	@Column(name = "idpr_vendor")
-	private Long vendorId;
-	
-	@Column(name = "amount")
-	private BigDecimal amount;
-	
-	@Column(name = "multiplier_code")
-	private String multiplierCode;
-	
-	@Column(name = "rounding_code")
-	private String roundingCode;
-	
-	@Column(name = "min_units")
-	private BigDecimal minimumUnits;
-	
-	@Column(name = "max_units")
-	private BigDecimal maximumUnits;
-	
-	@Column(name = "max_units_daily")
-	private BigDecimal maximumUnitsDaily;
-	
-	@Column(name = "cap_daily")
-	private BigDecimal capDaily;
-	
-	@Column(name = "cap_episode")
-	private BigDecimal capEpisode;
-	
-	@Column(name = "cap_project")
-	private BigDecimal capProject;
-	
-	@Column(name = "cap_annual")
-	private BigDecimal capAnnual;
-	
-	@Column(name = "cap_annual_per_client")
-	private BigDecimal capAnnualPerClient;
-	
-	@Column(name = "tk1_val")
-	private String tk1Value;
-	
-	@Column(name = "tk2_val")
-	private String tk2Value;
-	
-	@Column(name = "tk3_val")
-	private String tk3Value;
-	
-	@Column(name = "tk4_val")
-	private String tk4Value;
-	
-	@Column(name = "tk5_val")
-	private String tk5Value;
-	
-	@Column(name = "tk6_val")
-	private String tk6Value;
-	
-	@Column(name = "tk7_val")
-	private String tk7Value;
-	
-	@Column(name = "tk8_val")
-	private String tk8Value;
-	
-	@Column(name = "tk9_val")
-	private String tk9Value;
-	
-	@Column(name = "tk10_val")
-	private String tk10Value;
-	
+
+	@Column(name = "idfr_fringe_rule")
+	private Long fringeRuleId;
+
+	@Column(name = "idfr_fringe_type")
+	private Long fringeTypeId;
+
+	@Column(name = "overhead_type")
+	private String overheadType;
+
+	@Column(name = "pay_to_employee")
+	private Integer payToEmployee;
+
+	@Column(name = "bill_to_client")
+	private Integer billToClient;
+
+	@Column(name = "send_to_AM")
+	private Integer sentToAm;
+
+	@Column(name = "pay_type_code")
+	private String payTypeCode;
+
+	@Column(name = "include_mp")
+	private Integer includeMp;
+
+	@Column(name = "include_np")
+	private Integer includeNp;
+
+	@Column(name = "include_ld")
+	private Integer includeLd;
+
+	@Column(name = "include_rv")
+	private Integer includeRv;
+
+	@Column(name = "include_pf")
+	private Integer includePf;
+
+	@Column(name = "incl_gross")
+	private Integer includeGross;
+
+	@Column(name = "incl_holiday")
+	private Integer includeHoliday;
+
+	@Column(name = "incl_vacation")
+	private Integer includeVacation;
+
+	@Column(name = "incl_travel_day")
+	private Integer includeTravelday;
+
+	@Column(name = "incl_idle_day")
+	private Integer includeIdleDay;
+
+	@Column(name = "include_expenses")
+	private Integer includeExpense;
+
 	@Column(name = "Deleted")
-	private int deleted = 0;
-	
+	private Integer deleted = 0;
+
 	@Column(name = "update_count")
-	private int updateCount = 0;
-	
+	private Integer updateCount = 0;
+
 	@Column(name = "update_datetime")
 	private Date updateDatetime = new Date();
-	
+
 	@Column(name = "update_user")
 	private Long updateUser;
-
-	public Long getFringeRuleLineId() {
-		return fringeRuleLineId;
-	}
-
-	public void setFringeRuleLineId(Long fringeRuleLineId) {
-		this.fringeRuleLineId = fringeRuleLineId;
-	}
 
 	public Long getFringeLineId() {
 		return fringeLineId;
@@ -131,211 +95,163 @@ public class FringeRuleLine implements Serializable {
 		this.fringeLineId = fringeLineId;
 	}
 
-	public Date getEffectiveDate() {
-		return effectiveDate;
+	public Long getFringeRuleId() {
+		return fringeRuleId;
 	}
 
-	public void setEffectiveDate(Date effectiveDate) {
-		this.effectiveDate = effectiveDate;
+	public void setFringeRuleId(Long fringeRuleId) {
+		this.fringeRuleId = fringeRuleId;
 	}
 
-	public Date getExpiryDate() {
-		return expiryDate;
+	public Long getFringeTypeId() {
+		return fringeTypeId;
 	}
 
-	public void setExpiryDate(Date expiryDate) {
-		this.expiryDate = expiryDate;
+	public void setFringeTypeId(Long fringeTypeId) {
+		this.fringeTypeId = fringeTypeId;
 	}
 
-	public Long getVendorId() {
-		return vendorId;
+	public String getOverheadType() {
+		return overheadType;
 	}
 
-	public void setVendorId(Long vendorId) {
-		this.vendorId = vendorId;
+	public void setOverheadType(String overheadType) {
+		this.overheadType = overheadType;
 	}
 
-	public BigDecimal getAmount() {
-		return amount;
+	public Integer getPayToEmployee() {
+		return payToEmployee;
 	}
 
-	public void setAmount(BigDecimal amount) {
-		this.amount = amount;
+	public void setPayToEmployee(Integer payToEmployee) {
+		this.payToEmployee = payToEmployee;
 	}
 
-	public String getMultiplierCode() {
-		return multiplierCode;
+	public Integer getBillToClient() {
+		return billToClient;
 	}
 
-	public void setMultiplierCode(String multiplierCode) {
-		this.multiplierCode = multiplierCode;
+	public void setBillToClient(Integer billToClient) {
+		this.billToClient = billToClient;
 	}
 
-	public String getRoundingCode() {
-		return roundingCode;
+	public Integer getSentToAm() {
+		return sentToAm;
 	}
 
-	public void setRoundingCode(String roundingCode) {
-		this.roundingCode = roundingCode;
+	public void setSentToAm(Integer sentToAm) {
+		this.sentToAm = sentToAm;
 	}
 
-	public BigDecimal getMinimumUnits() {
-		return minimumUnits;
+	public String getPayTypeCode() {
+		return payTypeCode;
 	}
 
-	public void setMinimumUnits(BigDecimal minimumUnits) {
-		this.minimumUnits = minimumUnits;
+	public void setPayTypeCode(String payTypeCode) {
+		this.payTypeCode = payTypeCode;
 	}
 
-	public BigDecimal getMaximumUnits() {
-		return maximumUnits;
+	public Integer getIncludeMp() {
+		return includeMp;
 	}
 
-	public void setMaximumUnits(BigDecimal maximumUnits) {
-		this.maximumUnits = maximumUnits;
+	public void setIncludeMp(Integer includeMp) {
+		this.includeMp = includeMp;
 	}
 
-	public BigDecimal getMaximumUnitsDaily() {
-		return maximumUnitsDaily;
+	public Integer getIncludeNp() {
+		return includeNp;
 	}
 
-	public void setMaximumUnitsDaily(BigDecimal maximumUnitsDaily) {
-		this.maximumUnitsDaily = maximumUnitsDaily;
+	public void setIncludeNp(Integer includeNp) {
+		this.includeNp = includeNp;
 	}
 
-	public BigDecimal getCapDaily() {
-		return capDaily;
+	public Integer getIncludeLd() {
+		return includeLd;
 	}
 
-	public void setCapDaily(BigDecimal capDaily) {
-		this.capDaily = capDaily;
+	public void setIncludeLd(Integer includeLd) {
+		this.includeLd = includeLd;
 	}
 
-	public BigDecimal getCapEpisode() {
-		return capEpisode;
+	public Integer getIncludeRv() {
+		return includeRv;
 	}
 
-	public void setCapEpisode(BigDecimal capEpisode) {
-		this.capEpisode = capEpisode;
+	public void setIncludeRv(Integer includeRv) {
+		this.includeRv = includeRv;
 	}
 
-	public BigDecimal getCapProject() {
-		return capProject;
+	public Integer getIncludePf() {
+		return includePf;
 	}
 
-	public void setCapProject(BigDecimal capProject) {
-		this.capProject = capProject;
+	public void setIncludePf(Integer includePf) {
+		this.includePf = includePf;
 	}
 
-	public BigDecimal getCapAnnual() {
-		return capAnnual;
+	public Integer getIncludeGross() {
+		return includeGross;
 	}
 
-	public void setCapAnnual(BigDecimal capAnnual) {
-		this.capAnnual = capAnnual;
+	public void setIncludeGross(Integer includeGross) {
+		this.includeGross = includeGross;
 	}
 
-	public BigDecimal getCapAnnualPerClient() {
-		return capAnnualPerClient;
+	public Integer getIncludeHoliday() {
+		return includeHoliday;
 	}
 
-	public void setCapAnnualPerClient(BigDecimal capAnnualPerClient) {
-		this.capAnnualPerClient = capAnnualPerClient;
+	public void setIncludeHoliday(Integer includeHoliday) {
+		this.includeHoliday = includeHoliday;
 	}
 
-	public String getTk1Value() {
-		return tk1Value;
+	public Integer getIncludeVacation() {
+		return includeVacation;
 	}
 
-	public void setTk1Value(String tk1Value) {
-		this.tk1Value = tk1Value;
+	public void setIncludeVacation(Integer includeVacation) {
+		this.includeVacation = includeVacation;
 	}
 
-	public String getTk2Value() {
-		return tk2Value;
+	public Integer getIncludeTravelday() {
+		return includeTravelday;
 	}
 
-	public void setTk2Value(String tk2Value) {
-		this.tk2Value = tk2Value;
+	public void setIncludeTravelday(Integer includeTravelday) {
+		this.includeTravelday = includeTravelday;
 	}
 
-	public String getTk3Value() {
-		return tk3Value;
+	public Integer getIncludeIdleDay() {
+		return includeIdleDay;
 	}
 
-	public void setTk3Value(String tk3Value) {
-		this.tk3Value = tk3Value;
+	public void setIncludeIdleDay(Integer includeIdleDay) {
+		this.includeIdleDay = includeIdleDay;
 	}
 
-	public String getTk4Value() {
-		return tk4Value;
+	public Integer getIncludeExpense() {
+		return includeExpense;
 	}
 
-	public void setTk4Value(String tk4Value) {
-		this.tk4Value = tk4Value;
+	public void setIncludeExpense(Integer includeExpense) {
+		this.includeExpense = includeExpense;
 	}
 
-	public String getTk5Value() {
-		return tk5Value;
-	}
-
-	public void setTk5Value(String tk5Value) {
-		this.tk5Value = tk5Value;
-	}
-
-	public String getTk6Value() {
-		return tk6Value;
-	}
-
-	public void setTk6Value(String tk6Value) {
-		this.tk6Value = tk6Value;
-	}
-
-	public String getTk7Value() {
-		return tk7Value;
-	}
-
-	public void setTk7Value(String tk7Value) {
-		this.tk7Value = tk7Value;
-	}
-
-	public String getTk8Value() {
-		return tk8Value;
-	}
-
-	public void setTk8Value(String tk8Value) {
-		this.tk8Value = tk8Value;
-	}
-
-	public String getTk9Value() {
-		return tk9Value;
-	}
-
-	public void setTk9Value(String tk9Value) {
-		this.tk9Value = tk9Value;
-	}
-
-	public String getTk10Value() {
-		return tk10Value;
-	}
-
-	public void setTk10Value(String tk10Value) {
-		this.tk10Value = tk10Value;
-	}
-
-	public int getDeleted() {
+	public Integer getDeleted() {
 		return deleted;
 	}
 
-	public void setDeleted(int deleted) {
+	public void setDeleted(Integer deleted) {
 		this.deleted = deleted;
 	}
 
-	public int getUpdateCount() {
+	public Integer getUpdateCount() {
 		return updateCount;
 	}
 
-	public void setUpdateCount(int updateCount) {
+	public void setUpdateCount(Integer updateCount) {
 		this.updateCount = updateCount;
 	}
 
@@ -353,10 +269,6 @@ public class FringeRuleLine implements Serializable {
 
 	public void setUpdateUser(Long updateUser) {
 		this.updateUser = updateUser;
-	}
-
-	public static long getSerialversionuid() {
-		return serialVersionUID;
 	}
 
 }

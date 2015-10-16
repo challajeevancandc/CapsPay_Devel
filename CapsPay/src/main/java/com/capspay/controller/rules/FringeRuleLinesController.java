@@ -4,54 +4,52 @@ import java.util.List;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.bind.annotation.RestController;
 
-
-
-/**
- * Fringe Rule Lines Controller
- * @author svangara
- *
- */
+import com.capspay.controller.ErrorHandlingController;
+import com.capspay.dto.combo.RulesEffectiveDateComboDto;
+import com.capspay.dto.rules.FringeRuleLineDetailDto;
+import com.capspay.dto.rules.FringeRuleLineDto;
+import com.capspay.service.rules.FringeRuleLineService;
 
 @RestController
-public class FringeRuleLinesController {
+public class FringeRuleLinesController extends ErrorHandlingController {
+	
 	private static final Logger logger = LoggerFactory.getLogger(FringeRuleLinesController.class);
 	
-	/**
-	 * get all Fringe Rule Lines list of Rules section(admin)
-	 * 
-	 * @return
-	 */
-
-	@RequestMapping(value = "/fringeRuleLinesController/getFringeRuleLinesList", method = RequestMethod.GET)
+	@Autowired
+	FringeRuleLineService fringeRuleLineService;
+	
+	@RequestMapping(value = "/fringeRuleLinesController/getFringeRuleLineList", method = RequestMethod.GET)
 	public @ResponseBody
-	List<Object> getFringeRuleLinesList() {
-		try {
-			logger.info("FringeRuleLinesController -> getFringeRuleLinesList");
-
-		} catch (Exception e) {
-			e.printStackTrace();
-		}
-		return null;
+	List<FringeRuleLineDto> getFringeRuleLineList(final Long fringeRuleId) throws Exception {
+		logger.info("FringeRuleLinesController -> getFringeRuleLineList");
+		return fringeRuleLineService.getFringeRuleLineList(fringeRuleId);
 	}
 	
-	/**
-	 * For adding/Updating/Deleting Fringe Rule Lines
-	 * 
-	 */
+	@RequestMapping(value = "/fringeRuleLinesController/getFringeRuleLineDetails", method = RequestMethod.GET)
+	public @ResponseBody
+	FringeRuleLineDetailDto getFringeRuleLineDetails(final Long fringeLineId, final String effectiveDate) throws Exception {
+		logger.info("FringeRuleLinesController -> getFringeRuleLineDetails");
+		return fringeRuleLineService.getFringeRuleLineDetails(fringeLineId, effectiveDate);
+	}
+	
+	@RequestMapping(value = "/fringeRuleLinesController/getOtRuleEffectiveDateList", method = RequestMethod.GET)
+	public @ResponseBody
+	List<RulesEffectiveDateComboDto> getOtRuleEffectiveDateList(Long fringeLineId) throws Exception {
+		logger.info("FringeRuleLinesController -> getOtRuleEffectiveDateList");
+		return fringeRuleLineService.getOtRuleEffectiveDateList(fringeLineId);
+	}
+	
 	@RequestMapping(value = "/fringeRuleLinesController/saveOrUpdateFringeRuleLines", method = RequestMethod.POST, headers = "Accept=application/json")
 	public @ResponseBody
-	Object saveOrUpdateFringeRuleLines(@RequestBody Object object) {
-		try {
-			logger.info("FringeRuleLinesController -> saveOrUpdateFringeRuleLines");
-		} catch (Exception e) {
-			e.printStackTrace();
-		}
-		return null;
+	FringeRuleLineDto saveOrUpdateFringeRuleLines(@RequestBody FringeRuleLineDto fringeRuleLineDto) throws Exception {
+		logger.info("FringeRuleLinesController -> saveOrUpdateFringeRuleLines");
+		return fringeRuleLineService.saveOrUpdateFringeRuleLine(fringeRuleLineDto);
 	}
 }
