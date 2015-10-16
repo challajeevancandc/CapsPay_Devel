@@ -84,9 +84,9 @@ public class ClientServiceImpl extends ConcurrencyControllServiceUtility impleme
 		try {
 			logger.info("ClientServiceImpl -> saveOrUpdateClient");
 			Client client = new Client();
-			if (client.getClientId() == null || client.getClientId() <= 0) {
-				client = (Client) getEntityById(Client.class, clientDto.getClientId());	
-				checkConcurrencyControl(client.getUpdateCount(), clientDto.getUpdateCount());
+			if (clientDto.getClientId() != null && clientDto.getClientId() > 0) {
+				client = getEntityById(Client.class,clientDto.getClientId());
+				checkConcurrencyControl(client.getUpdateCount(),clientDto.getUpdateCount());
 			}
 			
 			BeanUtils.copyProperties(clientDto, client);
@@ -96,6 +96,27 @@ public class ClientServiceImpl extends ConcurrencyControllServiceUtility impleme
 				client.setUpdateCount(0);
 			} else {
 				 client.setUpdateCount(clientDto.getUpdateCount() + 1);
+			}
+			if (client.getCalcFringes() == null) {
+				client.setCalcFringes(1);
+			}
+			if (client.getCalcTaxes() == null) {
+				client.setCalcTaxes(1);
+			}
+			if (client.getIsCalcFlatPercent() == null) {
+				client.setIsCalcFlatPercent(0);
+			}
+			if (client.getIsSendCheckToClient() == null) {
+				client.setIsSendCheckToClient(0);
+			}
+			if (client.getAllowClientUse() == null) {
+				client.setAllowClientUse(0);
+			}
+			if(client.getWaiveMp() == null) {
+				client.setWaiveMp(0);
+			}
+			if (client.getIsUseShowMaint() == null) {
+				client.setIsUseShowMaint(0);
 			}
 			client.setUpdateDatetime(new Date());
 			client = this.clientDao.saveOrUpdateClient(client);

@@ -13,5 +13,5 @@ public interface CategoryTypeDao {
 
 	List<CategoryTypeComboDto> getCategoryTypeComboList(Long eorId);
 	
-	List<CategoryTypeComboDto> getCategoryTypeComboListByCostGroup(Long eorId, Long costGroupid);
+	List<CategoryTypeComboDto> getCategoryTypeComboListByCostGroup(Long eorId, Long costGroupId);
 }

@@ -24,7 +24,7 @@
 		           t5.description
 		FROM       cc_cat_type t5
 		INNER JOIN cc_cost_group_detail t1 ON t1.idCat_type = t5.idcat_type
-		           AND t1.idcost_group = #{costGroupid}
+		           AND t1.idcost_group = #{costGroupId}
 		           AND t1.Deleted = 0
 		           AND t5.Deleted = 0
 		WHERE      t5.idEor = #{eorId}

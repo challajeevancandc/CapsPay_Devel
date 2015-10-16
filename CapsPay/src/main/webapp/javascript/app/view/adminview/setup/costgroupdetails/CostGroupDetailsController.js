@@ -77,7 +77,7 @@ Ext.define('CapsPay.view.adminview.setup.costgroupdetails.CostGroupDetailsContro
 			// To populate Union Local Combo based on contractID
 			categoryTypeByCostCodeStore.getProxy().setExtraParams({
 				'eorId' : eorCmb.getValue(),
-				'costGroupid' : costGroupCmb.getValue()
+				'costGroupId' : costGroupCmb.getValue()
 			});
 			categoryTypeByCostCodeStore.load();
 		}

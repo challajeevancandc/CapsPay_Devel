@@ -69,11 +69,11 @@ public class CostGroupController extends ErrorHandlingController {
 
 	@RequestMapping(value = "/costGroupController/getCostGroupComboList", method = RequestMethod.GET)
 	public @ResponseBody
-	List<CostGroupComboDto> getCostGroupComboList(Long eorId, String costGroup, Long costGroupid) throws Exception {
+	List<CostGroupComboDto> getCostGroupComboList(Long eorId, String costGroup, Long costGroupId) throws Exception {
 		List<CostGroupComboDto> costGroupComboDtoList = new ArrayList<CostGroupComboDto>();
 		logger.info("CostGroupController -> getCostGroupComboList");
 		try {
-			costGroupComboDtoList = this.costGroupService.getCostGroupComboList(eorId, costGroup, costGroupid);
+			costGroupComboDtoList = this.costGroupService.getCostGroupComboList(eorId, costGroup, costGroupId);
 			return costGroupComboDtoList;
 		} catch (Exception e) {
 			throw e;

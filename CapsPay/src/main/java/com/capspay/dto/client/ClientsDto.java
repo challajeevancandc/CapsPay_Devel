@@ -66,7 +66,7 @@ public class ClientsDto implements Serializable {
 	private Integer isSickTimeAccrual;
 
 	private Integer deleted = 0;
-	private Integer updateCount = 0;
+	private Integer updateCount;
 	private Date updateDatetime;
 	private Long updateUser;
 

@@ -64,13 +64,13 @@ public class CostGroupDaoImpl implements CostGroupDao {
 	 */
 
 	@Override
-	public List<CostGroupComboDto> getCostGroupComboList(Long eorId, String costGroup, Long costGroupid) {
+	public List<CostGroupComboDto> getCostGroupComboList(Long eorId, String costGroup, Long costGroupId) {
 		logger.info("CostGroupDaoImpl -> getCostGroupComboList");
 		List<CostGroupComboDto> costGroupComboDtoList = new ArrayList<CostGroupComboDto>();
 		Map<String, Object> params = new HashMap<String, Object>();
 		params.put("eorId", eorId);
 		params.put("costGroup", costGroup);
-		params.put("costGroupid", costGroupid);
+		params.put("costGroupId", costGroupId);
 		costGroupComboDtoList = sessionTemplate.selectList("costGroupComboSqlMap.getCostGroupComboList", params);
 		return costGroupComboDtoList;
 	}	
