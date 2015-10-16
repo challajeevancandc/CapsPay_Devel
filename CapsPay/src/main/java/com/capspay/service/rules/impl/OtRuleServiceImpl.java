@@ -163,8 +163,7 @@ public class OtRuleServiceImpl extends ConcurrencyControllServiceUtility impleme
 				
 				otRuleHeader = otRuleDao.saveOrUpdateOtRuleHeader(otRuleHeader);
 				
-				if (otRuleDto.getOtRuleHeaderDto().getOtRuleHeaderDetailDtoList() != null 
-						&& !otRuleDto.getOtRuleHeaderDto().getOtRuleHeaderDetailDtoList().isEmpty()) {
+				if (otRuleDto.getOtRuleHeaderDto().getOtRuleHeaderDetailDtoList() != null && !otRuleDto.getOtRuleHeaderDto().getOtRuleHeaderDetailDtoList().isEmpty()) {
 					for (OtRuleHeaderDetailDto otRuleHeaderDetailDto : otRuleDto.getOtRuleHeaderDto().getOtRuleHeaderDetailDtoList()) {
 						OtRuleHeaderDetail otRuleHeaderDetail = new OtRuleHeaderDetail();
 						

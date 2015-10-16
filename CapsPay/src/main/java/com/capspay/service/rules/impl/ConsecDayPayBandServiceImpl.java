@@ -11,14 +11,17 @@ import org.slf4j.LoggerFactory;
 import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import org.springframework.util.StringUtils;
 
 import com.capspay.dao.rules.ConsecDayPayBandDao;
 import com.capspay.dto.combo.ConsecDayPayBandComboDto;
 import com.capspay.dto.rules.ConsecDayPayBandDetailDto;
 import com.capspay.dto.rules.ConsecDayPayBandDto;
 import com.capspay.model.rules.ConsecDayPayBand;
+import com.capspay.model.rules.ConsecDayPayBandDetail;
 import com.capspay.service.common.ConcurrencyControllServiceUtility;
 import com.capspay.service.rules.ConsecDayPayBandService;
+import com.capspay.utils.DateUtil;
 
 /**
  * This service class performs CRUD operation for the
@@ -74,11 +77,11 @@ public class ConsecDayPayBandServiceImpl extends ConcurrencyControllServiceUtili
 				ConsecDayPayBandDto consecDayPayBandDto = new ConsecDayPayBandDto();
 				BeanUtils.copyProperties(consecDayPayBand, consecDayPayBandDto);
 				result.add(consecDayPayBandDto);
-				if(consecDayPayBandList != null && consecDayPayBandList.size() > 0){
+				/*if(consecDayPayBandList != null && consecDayPayBandList.size() > 0){
 					@SuppressWarnings("unused")
 					List<ConsecDayPayBandDetailDto> consecDayPayBandDetailDtoList = new ArrayList<ConsecDayPayBandDetailDto>();
 					consecDayPayBandDetailDtoList = consecDayPayBandDao.getConsecDayPayBandDetailList(consecDayPayBandDto.getConsecutiveDayPayBandId(),new Date()); // date needs to be changed
-				}
+				}*/
 			}
 			return result;
 		} catch (Exception e) {
@@ -94,14 +97,14 @@ public class ConsecDayPayBandServiceImpl extends ConcurrencyControllServiceUtili
 		logger.info("ConsecDayPayBandServiceImpl -> saveOrUpdateConsecDayPayBand");
 		try {
 			ConsecDayPayBand consecDayPayBand = new ConsecDayPayBand();
-			if(consecDayPayBandDto.getConsecutiveDayPayBandId() != null && consecDayPayBandDto.getConsecutiveDayPayBandId() > 0) {
+			if (consecDayPayBandDto.getConsecutiveDayPayBandId() != null && consecDayPayBandDto.getConsecutiveDayPayBandId() > 0) {
 				consecDayPayBand = getEntityById(ConsecDayPayBand.class, consecDayPayBandDto.getConsecutiveDayPayBandId());
 				checkConcurrencyControl(consecDayPayBand.getUpdateCount(), consecDayPayBandDto.getUpdateCount());
 			}
 			
 			BeanUtils.copyProperties(consecDayPayBandDto, consecDayPayBand);
 			
-			if(consecDayPayBand.getConsecutiveDayPayBandId() <= 0) { 
+			if (consecDayPayBand.getConsecutiveDayPayBandId() <= 0) { 
 				consecDayPayBand.setConsecutiveDayPayBandId(null);
 				consecDayPayBand.setUpdateCount(0);
 			}else{
@@ -109,6 +112,18 @@ public class ConsecDayPayBandServiceImpl extends ConcurrencyControllServiceUtili
 			}
 			consecDayPayBand.setUpdateDatetime(new Date());
 			consecDayPayBand = this.consecDayPayBandDao.saveOrUpdateConsecDayPayBand(consecDayPayBand);
+			
+			if (consecDayPayBandDto.getConsecDayPayBandDetailDto() != null) {
+				ConsecDayPayBandDetail consecDayPayBandDetail = new ConsecDayPayBandDetail();
+				BeanUtils.copyProperties(consecDayPayBandDto.getConsecDayPayBandDetailDto(), consecDayPayBandDetail);
+				if (consecDayPayBandDetail.getConsecutiveDayPayBandDetailId() == null || consecDayPayBandDetail.getConsecutiveDayPayBandDetailId() <=0 ) {
+					consecDayPayBandDetail.setConsecutiveDayPayBandDetailId(null);
+				}
+				consecDayPayBandDetail.setDeleted(consecDayPayBand.getDeleted());
+				consecDayPayBandDetail.setConsecutiveDayPayBandId(consecDayPayBand.getConsecutiveDayPayBandId());
+				consecDayPayBandDetail = this.consecDayPayBandDao.saveOrUpdateConsecDayPayBandDetail(consecDayPayBandDetail);
+			}
+			
 			BeanUtils.copyProperties(consecDayPayBand, consecDayPayBandDto);
 			return consecDayPayBandDto;
 		} catch (Exception e) {
@@ -116,7 +131,24 @@ public class ConsecDayPayBandServiceImpl extends ConcurrencyControllServiceUtili
 		}
 	}
 	
+	@Override
+	public List<ConsecDayPayBandDetailDto> getConsecDayPayBandDetailList(Long consecutiveDayPayBandId, String effectiveDate) throws Exception {
+		logger.info("ConsecDayPayBandServiceImpl -> getConsecDayPayBandDetailList");
+		try {
+			Date dbEffectiveDate = null;
+			if (!StringUtils.isEmpty(effectiveDate)) {
+				dbEffectiveDate = DateUtil.parseDate(effectiveDate);
+			}
+			return consecDayPayBandDao.getConsecDayPayBandDetailList(consecutiveDayPayBandId, dbEffectiveDate);
+		} catch (Exception e) {
+			e.printStackTrace();
+			throw e;
+		}
+	}
+	
 	public void setConsecDayPayBandDao(ConsecDayPayBandDao consecDayPayBandDao) {
 		this.consecDayPayBandDao = consecDayPayBandDao;
 	}
+
+	
 }

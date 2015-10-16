@@ -5,6 +5,7 @@ import java.util.List;
 
 import com.capspay.dto.rules.ConsecDayPayBandDetailDto;
 import com.capspay.model.rules.ConsecDayPayBand;
+import com.capspay.model.rules.ConsecDayPayBandDetail;
 
 public interface ConsecDayPayBandDao {
 
@@ -13,6 +14,8 @@ public interface ConsecDayPayBandDao {
 	List<ConsecDayPayBand> getConsecDayPayBandList();
 	
 	ConsecDayPayBand saveOrUpdateConsecDayPayBand(ConsecDayPayBand consecDayPayBand);
+	
+	ConsecDayPayBandDetail saveOrUpdateConsecDayPayBandDetail(ConsecDayPayBandDetail consecDayPayBandDetail);
 	
 	List<ConsecDayPayBandDetailDto> getConsecDayPayBandDetailList(Long consecutiveDayPayBandId, Date effectiveDate);
 }

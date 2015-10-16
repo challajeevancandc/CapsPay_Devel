@@ -18,6 +18,7 @@ import org.springframework.stereotype.Repository;
 import com.capspay.dao.rules.ConsecDayPayBandDao;
 import com.capspay.dto.rules.ConsecDayPayBandDetailDto;
 import com.capspay.model.rules.ConsecDayPayBand;
+import com.capspay.model.rules.ConsecDayPayBandDetail;
 
 /**
  * DB layer for hg_consec_day_pay_band(ConsecDayPayBand) table
@@ -95,6 +96,12 @@ public class ConsecDayPayBandDaoImpl implements ConsecDayPayBandDao {
 	}
 	
 	@Override
+	public ConsecDayPayBandDetail saveOrUpdateConsecDayPayBandDetail(ConsecDayPayBandDetail consecDayPayBandDetail) {
+		logger.info("ConsecDayPayBandDaoImpl -> saveOrUpdateConsecDayPayBandDetail");
+		return entityManager.merge(consecDayPayBandDetail);
+	}
+	
+	@Override
 	public List<ConsecDayPayBandDetailDto> getConsecDayPayBandDetailList(Long consecutiveDayPayBandId, Date effectiveDate) {
 		
 		logger.info("ConsecDayPayBandDaoImpl -> getConsecDayPayBandDetailList");
@@ -115,5 +122,6 @@ public class ConsecDayPayBandDaoImpl implements ConsecDayPayBandDao {
 	public void setSessiontemplate(SqlSessionTemplate sessiontemplate) {
 		this.sessiontemplate = sessiontemplate;
 	}
+
 
 }

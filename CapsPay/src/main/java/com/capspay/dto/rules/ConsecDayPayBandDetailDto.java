@@ -19,7 +19,7 @@ public class ConsecDayPayBandDetailDto implements Serializable {
 	private String payCode;
 	private String payRateSrc;
 	private BigDecimal payHours;
-	private BigDecimal pensionCode;
+	private String pensionCode;
 	private BigDecimal pensionHours;
 	private Integer deleted = 0;
 	
@@ -89,10 +89,10 @@ public class ConsecDayPayBandDetailDto implements Serializable {
 	public void setPayHours(BigDecimal payHours) {
 		this.payHours = payHours;
 	}
-	public BigDecimal getPensionCode() {
+	public String getPensionCode() {
 		return pensionCode;
 	}
-	public void setPensionCode(BigDecimal pensionCode) {
+	public void setPensionCode(String pensionCode) {
 		this.pensionCode = pensionCode;
 	}
 	public BigDecimal getPensionHours() {

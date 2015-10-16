@@ -56,6 +56,7 @@
 		<mapper resource="mybatis/wcGroupComboSqlMap.xml"/>
 		<mapper resource="mybatis/restViolationRuleAssignmentSqlMap.xml"/>
 		<mapper resource="mybatis/mpRuleHeaderDetailSqlMap.xml"/>
+		<mapper resource="mybatis/consecDayPayBandSqlMap.xml"/>
 	</mappers>
 	
 </configuration>
