@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+ 
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="productionFeeAssignmentSqlMap">
+
+	<select id="getProductionFeeAssignmentList" parameterType="java.lang.Long" resultType="com.capspay.dto.rules.ProductionFeeAssignmentDto">
+    	 SELECT
+          t1.idcontract AS contractId
+          ,t1.work_status AS workStatus
+          ,t1.day_number AS dayNumber
+          ,t1.day_of_week AS dayOfWeek
+          ,t1.work_zone AS workZone
+          ,t1.prod AS prod
+          ,t1.budget AS budget
+          ,COALESCE(t1.project_category,'') AS projectCategory
+          ,COALESCE(t1.work_status,'') AS workStatus
+          ,COALESCE(t1.work_status_desc,'') AS workStatusDescription
+          ,COALESCE(t1.idunioncontract,'') AS contractUnionId
+          ,COALESCE(t5.union_id,'') AS unionId
+          ,COALESCE(t1.idschedule,'') AS contractUnionScheduleId
+          ,COALESCE(t6.schedule_name,'') AS scheduleName
+          ,COALESCE(t1.idscheduleoccupation,'') AS contractUnionScheduleOccupationId
+          ,COALESCE(t7.occ_code,'') AS occupationCode
+          ,COALESCE(t1.project_special_rule,'') AS projectSpecialRule
+          ,t1.deleted AS deleted
+          ,t1.update_count AS updateCount
+          ,t1.update_user AS updateUser
+          ,t1.idprod_fee_assignment AS productionFeeAssignemntId
+          ,t1.pay_prod_fee AS payProductionFee
+      FROM 
+          hg_prod_fee_assignment t1
+          LEFT OUTER JOIN hg_union_contract t4 ON t4.idunioncontract = t1.idunioncontract
+          LEFT OUTER JOIN ax_union_local t5 ON t4.idUnionLocal = t5.idUnionLocal
+          LEFT OUTER JOIN hg_schedule t6 ON t6.idSchedule = t1.idSchedule
+          LEFT OUTER JOIN hg_schedule_occupation t7 ON t7.idScheduleOccupation = t1.idScheduleOccupation
+      WHERE
+          t1.Deleted = 0
+          AND t1.idcontract = #{contractId}
+      ORDER BY
+          COALESCE(t5.union_id,''),
+          COALESCE(t6.schedule_name,''),
+          COALESCE(t7.occ_code,''),
+          t1.budget,
+          COALESCE(t1.project_category,''),
+          COALESCE(t1.project_special_rule,''),
+          t1.work_zone,
+          t1.prod,
+          t1.work_status,
+          COALESCE(t1.work_status_desc,''),
+          t1.day_number,
+          t1.day_of_week
+
+    </select>
+</mapper>
