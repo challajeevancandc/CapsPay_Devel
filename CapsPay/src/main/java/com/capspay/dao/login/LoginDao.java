@@ -1,7 +1,8 @@
 package com.capspay.dao.login;
 
-import com.capspay.model.security.User;
+import com.capspay.dto.security.UserDto;
 
 public interface LoginDao {
-	User getUserByUserName(String userName);
+	UserDto getUserByUserName(String userName);
+	void updateFailedAttempt(String userName, Integer numberOfFailedAttempt, Integer isLocked);
 }
