@@ -60,7 +60,7 @@ public class OtRuleHeader implements Serializable {
 	private Integer isSundayDay7;
 	
 	@Column(name = "wk_tot_days_to_count")
-	private Integer weekTotalDaysToCount;
+	private String weekTotalDaysToCount;
 
 	@Column(name = "daily_unpaid_travel", precision = 9, scale = 2)
 	private BigDecimal dailyUnPaidTravel;
@@ -185,12 +185,35 @@ public class OtRuleHeader implements Serializable {
 	public void setIsSundayDay7(Integer isSundayDay7) {
 		this.isSundayDay7 = isSundayDay7;
 	}
+	public BigDecimal getWeekTotal1x() {
+		return weekTotal1x;
+	}
 
-	public Integer getWorkTotalDaysToCount() {
+	public void setWeekTotal1x(BigDecimal weekTotal1x) {
+		this.weekTotal1x = weekTotal1x;
+	}
+
+	public String getWeekTotalCalcMethod() {
+		return weekTotalCalcMethod;
+	}
+
+	public void setWeekTotalCalcMethod(String weekTotalCalcMethod) {
+		this.weekTotalCalcMethod = weekTotalCalcMethod;
+	}
+
+	public Integer getWeekTotalIncludeTravel() {
+		return weekTotalIncludeTravel;
+	}
+
+	public void setWeekTotalIncludeTravel(Integer weekTotalIncludeTravel) {
+		this.weekTotalIncludeTravel = weekTotalIncludeTravel;
+	}
+
+	public String getWeekTotalDaysToCount() {
 		return weekTotalDaysToCount;
 	}
 
-	public void setWorkTotalDaysToCount(Integer weekTotalDaysToCount) {
+	public void setWeekTotalDaysToCount(String weekTotalDaysToCount) {
 		this.weekTotalDaysToCount = weekTotalDaysToCount;
 	}
 

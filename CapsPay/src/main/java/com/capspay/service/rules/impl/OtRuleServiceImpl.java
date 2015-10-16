@@ -106,8 +106,11 @@ public class OtRuleServiceImpl extends ConcurrencyControllServiceUtility impleme
 		try {
 			Date dbEffectiveDate = null;
 			logger.info("OtRuleServiceImpl -> getOtHeaderDetailsList");
+			
 			if (!StringUtils.isEmpty(effectiveDate)) {
 				dbEffectiveDate = DateUtil.parseDate(effectiveDate);
+			} else {
+				dbEffectiveDate = new Date();
 			}
 
 			OtRuleHeaderDto otRuleHeaderDto = this.otRuleDao.getOtHeader(otRuleId, dbEffectiveDate);

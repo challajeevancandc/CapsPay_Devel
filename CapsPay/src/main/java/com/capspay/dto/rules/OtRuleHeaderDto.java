@@ -129,19 +129,18 @@ public class OtRuleHeaderDto implements Serializable {
 	// public void setIsSundayDay7(Integer isSundayDay7) {
 	// this.isSundayDay7 = isSundayDay7;
 	// }
-
-	public String getWorkTotalDaysToCount() {
+	public String getWeekTotalDaysToCount() {
 		return weekTotalDaysToCount;
 	}
 
-	public void setWorkTotalDaysToCount(String weekTotalDaysToCount) {
+	public void setWeekTotalDaysToCount(String weekTotalDaysToCount) {
 		this.weekTotalDaysToCount = weekTotalDaysToCount;
 	}
 
 	public BigDecimal getDailyUnPaidTravel() {
 		return dailyUnPaidTravel;
 	}
-
+	
 	public void setDailyUnPaidTravel(BigDecimal dailyUnPaidTravel) {
 		this.dailyUnPaidTravel = dailyUnPaidTravel;
 	}
@@ -225,15 +224,7 @@ public class OtRuleHeaderDto implements Serializable {
 	public void setWeekTotalIncludeTravel(Integer weekTotalIncludeTravel) {
 		this.weekTotalIncludeTravel = weekTotalIncludeTravel;
 	}
-
-	public String getWeekTotalDaysToCount() {
-		return weekTotalDaysToCount;
-	}
-
-	public void setWeekTotalDaysToCount(String weekTotalDaysToCount) {
-		this.weekTotalDaysToCount = weekTotalDaysToCount;
-	}
-
+	
 	public List<OtRuleHeaderDetailDto> getOtRuleHeaderDetailDtoList() {
 		return otRuleHeaderDetailDtoList;
 	}
