@@ -37,7 +37,7 @@ public class BillingSuiController extends ErrorHandlingController {
 	 */
 	@RequestMapping(value = "/billingSuiController/getBillingSuiList", method = RequestMethod.GET)
 	@ResponseBody
-	public List<BillingSuiDto> getBillingSuiList(Long eorId, Integer year) throws Exception{
+	public List<BillingSuiDto> getBillingSuiList(Long eorId, Integer year) throws Exception {
 		logger.info("BillingSuiController -> getBillingSuiList");
 		List<BillingSuiDto> billingSuiDto = billingSuiService.getBillingSuiList(eorId, year);
 		return billingSuiDto;

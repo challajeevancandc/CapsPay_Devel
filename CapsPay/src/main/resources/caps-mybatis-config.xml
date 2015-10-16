@@ -55,6 +55,7 @@
 		<mapper resource="mybatis/productLineComboSqlMap.xml"/>
 		<mapper resource="mybatis/wcGroupComboSqlMap.xml"/>
 		<mapper resource="mybatis/restViolationRuleAssignmentSqlMap.xml"/>
+		<mapper resource="mybatis/mpRuleHeaderDetailSqlMap.xml"/>
 	</mappers>
 	
 </configuration>

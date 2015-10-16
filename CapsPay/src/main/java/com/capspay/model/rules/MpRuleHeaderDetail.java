@@ -13,7 +13,7 @@ import javax.persistence.Table;
 
 @Entity
 @Table(name = "hg_meal_penalty_meal")
-public class MPRuleMeal implements Serializable {
+public class MpRuleHeaderDetail implements Serializable {
 
 	private static final long serialVersionUID = 6518951914013218270L;
 
@@ -102,6 +102,7 @@ public class MPRuleMeal implements Serializable {
 
 	@Column(name = "update_user")
 	private Long updateUser;
+	
 
 	public Long getMpRuleMealId() {
 		return mpRuleMealId;

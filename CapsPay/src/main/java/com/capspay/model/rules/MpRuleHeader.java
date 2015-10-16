@@ -5,6 +5,7 @@ import java.math.BigDecimal;
 import java.util.Date;
 import java.util.List;
 
+import javax.persistence.CascadeType;
 import javax.persistence.Column;
 import javax.persistence.Entity;
 import javax.persistence.FetchType;
@@ -17,7 +18,7 @@ import javax.persistence.Table;
 
 @Entity
 @Table(name = "hg_meal_penalty_detail")
-public class MPRuleDetail implements Serializable {
+public class MpRuleHeader implements Serializable {
 
 	private static final long serialVersionUID = -1972055062840691687L;
 
@@ -145,10 +146,11 @@ public class MPRuleDetail implements Serializable {
 
 	@Column(name = "update_user")
 	private Long updateUser;
+	
+	@OneToMany(orphanRemoval = true, fetch = FetchType.LAZY, cascade = CascadeType.PERSIST)
+	@JoinColumn(name="mpRuleDetailId")
+	List<MpRuleHeaderDetail> mpRuleHeaderDetailList;
 
-	@OneToMany(orphanRemoval = true, fetch = FetchType.LAZY)
-	@JoinColumn(name = "mpRuleDetailId")
-	List<MPRuleMeal> mpRuleMealList;
 
 	public Long getMpRuleDetailId() {
 		return mpRuleDetailId;
@@ -480,12 +482,12 @@ public class MPRuleDetail implements Serializable {
 		this.updateUser = updateUser;
 	}
 
-	public List<MPRuleMeal> getMpRuleMealList() {
-		return mpRuleMealList;
+	public List<MpRuleHeaderDetail> getMpRuleHeaderDetailList() {
+		return mpRuleHeaderDetailList;
 	}
 
-	public void setMpRuleMealList(List<MPRuleMeal> mpRuleMealList) {
-		this.mpRuleMealList = mpRuleMealList;
+	public void setMpRuleHeaderDetailList(List<MpRuleHeaderDetail> mpRuleHeaderDetailList) {
+		this.mpRuleHeaderDetailList = mpRuleHeaderDetailList;
 	}
 
 }
