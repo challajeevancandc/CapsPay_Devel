@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+ 
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="wcGroupComboSqlMap">
+    
+    <select id="getWcGroupComboList" resultType="com.capspay.dto.combo.WcGroupComboDto">
+    	 SELECT t1.idwc_group AS wcGroupId,
+		        CONCAT(t1.wc_group, ' - ', t1.description) AS wcGroup,
+		        t1.description AS description,
+		        t1.is_exclude_corp AS isExcludeCorp,
+		        t1.DELETED AS deleted,
+		        t1.update_count AS updateCount,
+		        COALESCE(t1.update_user, 0) AS updateUser
+		 FROM   cf_wc_group t1
+		 WHERE  Deleted = 0
+		 ORDER BY 
+		 		t1.wc_group;
+    </select>
+</mapper>
+

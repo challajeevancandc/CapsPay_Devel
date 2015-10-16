@@ -93,23 +93,15 @@ public class WcGroupServiceImpl extends ConcurrencyControllServiceUtility implem
 	 */
 
 	@Override
-	public List<WcGroupComboDto> getWcGroupComboList(String filterParam) throws Exception {
+	public List<WcGroupComboDto> getWcGroupComboList() throws Exception {
 		logger.info("WcGroupServiceImpl -> getWcGroupComboList");
+		List<WcGroupComboDto> wcGroupComboList = new ArrayList<WcGroupComboDto>();
 		try {
-			List<WcGroup> wcGroupList = wcGroupDao.getWcGroupComboList(filterParam);
-			List<WcGroupComboDto> wcGroupComboDtoList = new ArrayList<WcGroupComboDto>();
-			for (WcGroup wcGroup : wcGroupList) {
-				WcGroupComboDto wcGroupComboDto = new WcGroupComboDto();
-				wcGroupComboDto.setWcGroupId(wcGroup.getWcGroupId());
-				wcGroupComboDto.setWcGroup(wcGroup.getWcGroup());
-				wcGroupComboDto.setDescription(wcGroup.getDescription());
-				wcGroupComboDto.setIsExcludeCorp(wcGroup.getIsExcludeCorp());
-				wcGroupComboDtoList.add(wcGroupComboDto);
-			}
-			return wcGroupComboDtoList;
+			wcGroupComboList = this.wcGroupDao.getWcGroupComboList();
 		} catch (Exception e) {
 			throw e;
 		}
+		return wcGroupComboList;
 	}
 
 	public void setWcGroupDao(WcGroupDao wcGroupDao) {

@@ -7,11 +7,14 @@ import javax.persistence.EntityManager;
 import javax.persistence.PersistenceContext;
 import javax.persistence.Query;
 
+import org.mybatis.spring.SqlSessionTemplate;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Repository;
 
 import com.capspay.dao.setup.WcGroupDao;
+import com.capspay.dto.combo.WcGroupComboDto;
 import com.capspay.model.setup.WcGroup;
 
 /**
@@ -28,6 +31,9 @@ public class WcGroupDaoImpl implements WcGroupDao {
 	@PersistenceContext
 	private EntityManager entityManager;
 	
+	@Autowired
+	private SqlSessionTemplate sessionTemplate;
+
 	@Override
 	@SuppressWarnings("unchecked")
 	public List<WcGroup> getWcGroupList() {
@@ -85,13 +91,23 @@ public class WcGroupDaoImpl implements WcGroupDao {
 	 */
 
 	@Override
-	@SuppressWarnings("unchecked")
-	public List<WcGroup> getWcGroupComboList(String filterParam) {
+	public List<WcGroupComboDto> getWcGroupComboList() {
 		logger.info("WcGroupDaoImpl -> getWcGroupComboList");
-		return (List<WcGroup>) entityManager.createNamedQuery(WcGroup.GET_WC_GROUP_COMBO_LIST).getResultList();
+		List<WcGroupComboDto> productLineComboList = new ArrayList<WcGroupComboDto>();
+		try {
+			productLineComboList = sessionTemplate.selectList("wcGroupComboSqlMap.getWcGroupComboList");
+		} catch (Exception e) {
+			e.printStackTrace();
+		}
+		return productLineComboList;
 	}
 
 	public void setEntityManager(EntityManager entityManager) {
 		this.entityManager = entityManager;
 	}
+
+	public void setSessionTemplate(SqlSessionTemplate sessionTemplate) {
+		this.sessionTemplate = sessionTemplate;
+	}
+	
 }

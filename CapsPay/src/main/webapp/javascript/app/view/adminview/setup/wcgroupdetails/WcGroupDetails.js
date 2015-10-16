@@ -39,7 +39,7 @@ Ext.define('CapsPay.view.adminview.setup.wcgroupdetails.WcGroupDetails', {
 			cls : 'tbLblCls',
 			labelSeparator : '',
 			valueField : 'wcGroupId',
-			displayField : 'wcGroupDesc',
+			displayField : 'wcGroup',
 			name:'wcGroupId',
 			emptyText : 'Select Group...',
 			reference : 'wcGroupCmb',
