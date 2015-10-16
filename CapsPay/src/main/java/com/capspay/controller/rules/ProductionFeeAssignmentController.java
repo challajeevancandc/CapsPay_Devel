@@ -1,14 +1,20 @@
 package com.capspay.controller.rules;
 
+import java.util.ArrayList;
 import java.util.List;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.bind.annotation.RestController;
+
+import com.capspay.controller.ErrorHandlingController;
+import com.capspay.dto.rules.ProductionFeeAssignmentDto;
+import com.capspay.service.rules.ProductionFeeAssignmentService;
 
 
 
@@ -19,8 +25,11 @@ import org.springframework.web.bind.annotation.RestController;
  */
 
 @RestController
-public class ProductionFeeAssignmentController {
+public class ProductionFeeAssignmentController extends ErrorHandlingController {
 	private static final Logger logger = LoggerFactory.getLogger(ProductionFeeAssignmentController.class);
+	
+	@Autowired
+	private ProductionFeeAssignmentService productionFeeAssignmentService;
 	
 	/**
 	 * get all Production Fee Assignment list of Rules section(admin)
@@ -30,14 +39,17 @@ public class ProductionFeeAssignmentController {
 
 	@RequestMapping(value = "/productionFeeAssignmentController/getProductionFeeAssignmentList", method = RequestMethod.GET)
 	public @ResponseBody
-	List<Object> getProductionFeeAssignmentList() {
+	List<ProductionFeeAssignmentDto> getProductionFeeAssignmentList(Long contractId) throws Exception {
+		logger.info("ProductionFeeAssignmentController -> getProductionFeeAssignmentList");
+		List<ProductionFeeAssignmentDto> productionFeeAssignmentDto=new ArrayList<ProductionFeeAssignmentDto>();
 		try {
-			logger.info("ProductionFeeAssignmentController -> getProductionFeeAssignmentList");
+			 productionFeeAssignmentDto = productionFeeAssignmentService.getProductionFeeAssignmentList(contractId);
+			 return productionFeeAssignmentDto;
 
 		} catch (Exception e) {
-			e.printStackTrace();
+			throw e;
 		}
-		return null;
+		
 	}
 	
 	/**
@@ -46,12 +58,13 @@ public class ProductionFeeAssignmentController {
 	 */
 	@RequestMapping(value = "/productionFeeAssignmentController/saveOrUpdateProductionFeeAssignment", method = RequestMethod.POST, headers = "Accept=application/json")
 	public @ResponseBody
-	Object saveOrUpdateProductionFeeAssignment(@RequestBody Object object) {
+	ProductionFeeAssignmentDto saveOrUpdateProductionFeeAssignment(@RequestBody ProductionFeeAssignmentDto productionFeeAssignmentDto) throws Exception {
+		logger.info("ProductionFeeAssignmentController -> saveOrUpdateProductionFeeAssignment");
 		try {
-			logger.info("ProductionFeeAssignmentController -> saveOrUpdateProductionFeeAssignment");
+			productionFeeAssignmentDto = this.productionFeeAssignmentService.saveOrUpdateProductionFeeAssignment(productionFeeAssignmentDto);
+			return productionFeeAssignmentDto;
 		} catch (Exception e) {
-			e.printStackTrace();
+			throw e;
 		}
-		return null;
 	}
 }
