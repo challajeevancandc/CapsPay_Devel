@@ -1,14 +1,19 @@
 package com.capspay.service.setup.impl;
 
+import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
+
 import javax.transaction.Transactional;
+
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+
 import com.capspay.dao.setup.ClientBillingPoolDao;
+import com.capspay.dto.combo.ClientBillingPoolComboDto;
 import com.capspay.dto.setup.ClientBillingPoolDto;
 import com.capspay.model.setup.ClientBillingPool;
 import com.capspay.service.setup.ClientBillingPoolService;
@@ -57,4 +62,20 @@ public class ClientBillingPoolServiceImpl implements ClientBillingPoolService {
 
 	}
 
+	@Override
+	public List<ClientBillingPoolComboDto> getClientBillingPoolComboList(Long eorId) throws Exception {
+		logger.info("ClientBillingPoolServiceImpl -> getClientBillingPoolComboList");
+		List<ClientBillingPoolComboDto> clientBillingPoolComboList = new ArrayList<ClientBillingPoolComboDto>();
+		try {
+			clientBillingPoolComboList = this.clientBillingPoolDao.getClientBillingPoolComboList(eorId);
+		} catch (Exception e) {
+			throw e;
+		}
+		return clientBillingPoolComboList;
+	}
+
+	public void setClientBillingPoolDao(ClientBillingPoolDao clientBillingPoolDao) {
+		this.clientBillingPoolDao = clientBillingPoolDao;
+	}
+	
 }

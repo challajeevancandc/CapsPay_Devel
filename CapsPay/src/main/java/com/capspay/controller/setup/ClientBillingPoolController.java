@@ -2,6 +2,7 @@ package com.capspay.controller.setup;
 
 import java.util.ArrayList;
 import java.util.List;
+
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -10,6 +11,8 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.bind.annotation.RestController;
+
+import com.capspay.dto.combo.ClientBillingPoolComboDto;
 import com.capspay.dto.setup.ClientBillingPoolDto;
 import com.capspay.service.setup.ClientBillingPoolService;
 
@@ -79,4 +82,22 @@ public class ClientBillingPoolController {
 		}
 		return clientBillingPoolDto;
 	}
+	
+	@RequestMapping(value = "/clientBillingPoolController/getClientBillingPoolComboList", method = RequestMethod.GET)
+	@ResponseBody
+	public List<ClientBillingPoolComboDto> getClientBillingPoolComboList(Long eorId) throws Exception {
+		logger.info("ClientBillingPoolController -> getClientBillingPoolComboList");
+		List<ClientBillingPoolComboDto> clientBillingPoolComboList = new ArrayList<ClientBillingPoolComboDto>();
+		try {
+			clientBillingPoolComboList = this.clientBillingPoolService.getClientBillingPoolComboList(eorId);
+		} catch (Exception e) {
+			throw e;
+		}
+		return clientBillingPoolComboList;		
+	}
+
+	public void setClientBillingPoolService(ClientBillingPoolService clientBillingPoolService) {
+		this.clientBillingPoolService = clientBillingPoolService;
+	}
+	
 }

@@ -26,4 +26,17 @@
           t1.description,
           t1.is_active;
     </select>
+    
+    <select id="getClientBillingPoolComboList" parameterType="java.lang.Long" resultType="com.capspay.dto.combo.ClientBillingPoolComboDto">
+		SELECT  t1.idClient_billing_pool AS clientBillingPoolId ,
+		        t1.pool_name AS poolName ,
+		        t1.ideor AS eorId ,
+		        t1.DELETED AS deleted ,
+		        t1.update_count AS updateCount ,
+		        t1.update_user AS updateUser
+		FROM    cl_client_billing_pool t1
+		WHERE   Deleted = 0
+		        AND ideor = #{eorId}
+		ORDER BY t1.pool_name;
+    </select>
 </mapper>
