@@ -77,12 +77,12 @@ public class CategoryTypeDaoImpl implements CategoryTypeDao {
 	 */
 
 	@Override
-	public List<CategoryTypeComboDto> getCategoryTypeComboListByCostGroup(Long eorId, Long costGroupid) {
+	public List<CategoryTypeComboDto> getCategoryTypeComboListByCostGroup(Long eorId, Long costGroupId) {
 		logger.info("CategoryTypeDaoImpl -> getCategoryTypeComboList");
 		List<CategoryTypeComboDto> categoryTypeComboDtoList = new ArrayList<CategoryTypeComboDto>();
 		Map<String, Object> params = new HashMap<String, Object>();
 		params.put("eorId", eorId);
-		params.put("costGroupid", costGroupid);
+		params.put("costGroupId", costGroupId);
 		categoryTypeComboDtoList = sessionTemplate.selectList("categoryTypeComboSqlMap.getCategoryTypeComboListByCostGroup", params);
 		return categoryTypeComboDtoList;
 	}

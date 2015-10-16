@@ -87,11 +87,11 @@ public class CategoryTypeController extends ErrorHandlingController {
 	
 	@RequestMapping(value = "/categoryTypeController/getCategoryTypeComboListByCostGroup", method = RequestMethod.GET)
 	public @ResponseBody
-	List<CategoryTypeComboDto> getCategoryTypeComboListByCostGroup(Long eorId, Long costGroupid) throws Exception {
+	List<CategoryTypeComboDto> getCategoryTypeComboListByCostGroup(Long eorId, Long costGroupId) throws Exception {
 		logger.info("CategoryTypeController -> getCategoryTypeComboListByCostGroup");
 		List<CategoryTypeComboDto> categoryTypeComboDtoList = new ArrayList<CategoryTypeComboDto>();
 		try {
-			categoryTypeComboDtoList = this.categoryTypeService.getCategoryTypeComboListByCostGroup(eorId, costGroupid);
+			categoryTypeComboDtoList = this.categoryTypeService.getCategoryTypeComboListByCostGroup(eorId, costGroupId);
 			return categoryTypeComboDtoList;
 		} catch (Exception e) {
 			throw e;

@@ -46,13 +46,13 @@ Ext.define('CapsPay.view.adminview.setup.costgroupdetails.CostGroupDetails', {
 			items : [ {
 				xtype : 'combo',
 				selectOnFocus : true,
-				valueField : 'costGroupid',
+				valueField : 'costGroupId',
 				displayField : 'costGroup',
 				queryMode : 'local',
 				bind : {
 					store : '{costGroupComboList}'
 				},
-				name : 'costGroupid',
+				name : 'costGroupId',
 				reference : 'costGroupCmb',
 				width : '40%',
 				maxWidth : 300,

@@ -86,7 +86,7 @@ public class CostGroupServiceImpl extends ConcurrencyControllServiceUtility impl
 	 * @author svangara
 	 */
 	@Override
-	public List<CostGroupComboDto> getCostGroupComboList(Long eorId, String costGroup, Long costGroupid) throws Exception {
+	public List<CostGroupComboDto> getCostGroupComboList(Long eorId, String costGroup, Long costGroupId) throws Exception {
 		logger.info("CostGroupServiceImpl -> getCostGroupComboList");
 		try {
 			if (costGroup == null) {
@@ -94,10 +94,10 @@ public class CostGroupServiceImpl extends ConcurrencyControllServiceUtility impl
 			} else {
 				costGroup.trim();
 			}
-			if (costGroupid == null) {
-				costGroupid = 0L;
+			if (costGroupId == null) {
+				costGroupId = 0L;
 			}
-			List<CostGroupComboDto> costGroupComboDtoList = this.costGroupDao.getCostGroupComboList(eorId, costGroup, costGroupid);
+			List<CostGroupComboDto> costGroupComboDtoList = this.costGroupDao.getCostGroupComboList(eorId, costGroup, costGroupId);
 			return costGroupComboDtoList;
 		} catch (Exception e) {
 			throw e;

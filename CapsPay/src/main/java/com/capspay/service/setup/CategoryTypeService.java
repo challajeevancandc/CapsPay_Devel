@@ -13,5 +13,5 @@ public interface CategoryTypeService {
 
 	List<CategoryTypeComboDto> getCategoryTypeComboList(Long eorId) throws Exception;
 	
-	List<CategoryTypeComboDto> getCategoryTypeComboListByCostGroup(Long eorId, Long costGroupid) throws Exception;
+	List<CategoryTypeComboDto> getCategoryTypeComboListByCostGroup(Long eorId, Long costGroupId) throws Exception;
 }
