@@ -2,7 +2,6 @@ package com.capspay.dto.rules;
 
 import java.io.Serializable;
 import java.util.Date;
-import java.util.List;
 
 /**
  * @author apuppala
@@ -20,7 +19,7 @@ public class ConsecDayPayBandDto implements Serializable {
 	private Integer updateCount = 0;
 	private Date updateDatetime = new Date();
 	private Long updateUser;
-	private List<ConsecDayPayBandDetailDto> consecDayPayBandDetailList;
+	private ConsecDayPayBandDetailDto consecDayPayBandDetailDto;
 	
 	
 	public Long getConsecutiveDayPayBandId() {
@@ -71,12 +70,10 @@ public class ConsecDayPayBandDto implements Serializable {
 	public void setUpdateUser(Long updateUser) {
 		this.updateUser = updateUser;
 	}
-	public List<ConsecDayPayBandDetailDto> getConsecDayPayBandDetailList() {
-		return consecDayPayBandDetailList;
+	public ConsecDayPayBandDetailDto getConsecDayPayBandDetailDto() {
+		return consecDayPayBandDetailDto;
 	}
-	public void setConsecDayPayBandDetailList(List<ConsecDayPayBandDetailDto> consecDayPayBandDetailList) {
-		this.consecDayPayBandDetailList = consecDayPayBandDetailList;
+	public void setConsecDayPayBandDetailDto(ConsecDayPayBandDetailDto consecDayPayBandDetailDto) {
+		this.consecDayPayBandDetailDto = consecDayPayBandDetailDto;
 	}
-	
-
 }

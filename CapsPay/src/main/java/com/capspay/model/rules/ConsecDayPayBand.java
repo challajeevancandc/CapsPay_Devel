@@ -2,14 +2,19 @@ package com.capspay.model.rules;
 
 import java.io.Serializable;
 import java.util.Date;
+import java.util.List;
 
+import javax.persistence.CascadeType;
 import javax.persistence.Column;
 import javax.persistence.Entity;
+import javax.persistence.FetchType;
 import javax.persistence.GeneratedValue;
 import javax.persistence.GenerationType;
 import javax.persistence.Id;
+import javax.persistence.JoinColumn;
 import javax.persistence.NamedQueries;
 import javax.persistence.NamedQuery;
+import javax.persistence.OneToMany;
 import javax.persistence.Table;
 
 /**
@@ -61,6 +66,10 @@ public class ConsecDayPayBand implements Serializable {
 
 	@Column(name = "update_user")
 	private Long updateUser;
+	
+	@OneToMany(orphanRemoval = true, fetch = FetchType.LAZY, cascade =  CascadeType.PERSIST)
+	@JoinColumn(name="consecutiveDayPayBandId")
+	List<ConsecDayPayBandDetail> consecDayPayBandDetailList;
 
 	public Long getConsecutiveDayPayBandId() {
 		return consecutiveDayPayBandId;
@@ -123,12 +132,7 @@ public class ConsecDayPayBand implements Serializable {
 	}
 
 	public void setUpdateDatetime(Date updateDatetime) {
-		Date today = new Date();
-		if (updateDatetime == null) {
-			this.updateDatetime = today;
-		} else {
 			this.updateDatetime = updateDatetime;
-		}
 	}
 
 	public Long getUpdateUser() {
@@ -137,6 +141,14 @@ public class ConsecDayPayBand implements Serializable {
 
 	public void setUpdateUser(Long updateUser) {
 		this.updateUser = updateUser;
+	}
+
+	public List<ConsecDayPayBandDetail> getConsecDayPayBandDetailList() {
+		return consecDayPayBandDetailList;
+	}
+
+	public void setConsecDayPayBandDetailList(List<ConsecDayPayBandDetail> consecDayPayBandDetailList) {
+		this.consecDayPayBandDetailList = consecDayPayBandDetailList;
 	}
 
 }

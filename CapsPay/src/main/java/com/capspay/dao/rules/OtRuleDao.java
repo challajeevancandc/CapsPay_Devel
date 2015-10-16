@@ -17,6 +17,5 @@ public interface OtRuleDao {
 	OtRuleHeaderDto getOtHeader(Long otRuleId, Date effectiveDate);
 	OtRule saveOrUpdateOtRule(OtRule otRule);
 	OtRuleHeader saveOrUpdateOtRuleHeader(OtRuleHeader otRuleHeader);
-	OtRuleHeaderDetail saveOrUpdateOtRuleHeaderDetail(
-			OtRuleHeaderDetail otRuleHeaderDetail);
+	OtRuleHeaderDetail saveOrUpdateOtRuleHeaderDetail(OtRuleHeaderDetail otRuleHeaderDetail);
 }
