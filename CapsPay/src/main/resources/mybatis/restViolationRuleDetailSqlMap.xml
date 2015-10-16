@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+ 
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="restViolationRuleDetailSqlMap">
+
+    <select id="getRestViolationRuleDetails" parameterType="java.util.Map" resultType="com.capspay.dto.rules.RestViolationRuleDetailDto">
+	SELECT t1.idhg_rest_violation_rule_detail AS restViolationRuleDetailId,
+			t1.effective_date AS effectiveDate,
+			t1.interval AS interval,
+			COALESCE(t1.rv_total_cap, 0) AS rvTotalCap,
+			COALESCE(t1.rv_multiplier_cap, 0) AS rvMultiplierCap,
+			COALESCE(t1.allow_overrides, 0) AS allowOverrides,
+			COALESCE(t1.portal_to_portal, 0) AS portalToPortal,
+			COALESCE(t1.is_multi_band, 0) AS isMultiBand,
+			t1.calc_on_elapsed AS calcOnElapsed,
+			t1.band_1_daily AS band1Daily,
+			t1.rule_1_duration_daily AS rule1DurationDaily,
+			t1.rule_1_payment_daily AS rule1PaymentDaily,
+			t1.band_2_daily AS band2Daily,
+			t1.rule_2_duration_daily AS rule2DurationDaily,
+			t1.rule_2_payment_daily AS rule2PaymentDaily,
+			t1.band_3_daily AS band3Daily,
+			t1.rule_3_duration_daily AS rule3DurationDaily,
+			t1.rule_3_payment_daily AS rule3PaymentDaily,
+			t1.weekly_5day_duration_band1 AS weekly5DayDurationBand1,
+			t1.weekly_5day_duration_band2 AS weekly5DayDurationBand2,
+			t1.weekly_5day_payment_band1 AS weekly5DayPaymentBand1,
+			t1.weekly_5day_payment_band2 AS weekly5DayPaymentBand2,
+			t1.weekly_5day_weekend_len_band1 AS weekly5DayWeekendLengthBand1,
+			t1.weekly_5day_weekend_len_band2 AS weekly5DayWeekendLenthBand2,
+			t1.weekly_6day_duration AS weekly6DayDuration,
+			t1.weekly_6day_payment AS weekly6DayPayment,
+			t1.weekly_6day_weekend_len AS weekly6dayWeekendLength,
+			t1.weekly_7day_duration AS weekly7DayDuration,
+			t1.weekly_7day_payment AS weekly7DayPayment,
+			t1.weekly_7day_weekend_len AS weekly7DayWeekendLength,
+			t1.weekly_day1_start_time AS weeklyDay1StartTime,
+			t1.idhg_rest_violation_rule AS restViolationRuleId,
+			t1.incl_travel_am AS includeTravelAm,
+			t1.incl_travel_pm AS includeTravelPm,
+			t1.incl_mkup_am AS includeMakeupAm,
+			t1.incl_mkup_pm AS includeMakeupPm,
+			t1.am_adjustment_hrs AS amAdjustmentHours,
+			t1.pm_adjustment_hrs AS pmAdjustmentHours,
+			t1.deleted AS deleted
+	FROM hg_rest_violation_rule_detail t1
+	WHERE t1.idhg_rest_violation_rule = #{restViolationRuleId}
+			AND t1.deleted = 0
+			AND t1.effective_date = <![CDATA[
+											(SELECT Max(effective_date)
+											FROM hg_rest_violation_rule_detail
+											WHERE idhg_rest_violation_rule = #{restViolationRuleId}
+											AND deleted = #{effectiveDate}
+											AND effective_date <= 1)
+											]]>
+	ORDER BY t1.effective_date 
+
+
+    </select>
+</mapper>
+
