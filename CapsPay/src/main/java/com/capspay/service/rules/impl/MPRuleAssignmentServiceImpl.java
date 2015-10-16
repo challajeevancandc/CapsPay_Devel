@@ -47,10 +47,10 @@ public class MPRuleAssignmentServiceImpl extends ConcurrencyControllServiceUtili
 		Date effectiveDate = simpleDateFormat.parse("2008-01-01");
 		MPRuleAssignment mpRuleAssignment = new MPRuleAssignment();
 		BeanUtils.copyProperties(mpRuleAssignmentDto, mpRuleAssignment);
-		if(mpRuleAssignment.getMealPenaltyAssignmentId() == null || mpRuleAssignment.getMealPenaltyAssignmentId() < 1) {
+		if (mpRuleAssignment.getMealPenaltyAssignmentId() == null || mpRuleAssignment.getMealPenaltyAssignmentId() < 1) {
 			mpRuleAssignment.setMealPenaltyAssignmentId(null);
 			mpRuleAssignment.setUpdateCount(0);
-		}else{
+		} else {
 			mpRuleAssignment.setUpdateCount(mpRuleAssignmentDto.getUpdateCount() + 1);
 		}
 		mpRuleAssignment.setUpdateDatetime(new Date());

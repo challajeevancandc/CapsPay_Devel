@@ -4,15 +4,16 @@ import java.io.Serializable;
 import java.util.Date;
 import java.util.List;
 
+import javax.persistence.CascadeType;
 import javax.persistence.Column;
 import javax.persistence.Entity;
 import javax.persistence.FetchType;
 import javax.persistence.GeneratedValue;
 import javax.persistence.GenerationType;
 import javax.persistence.Id;
+import javax.persistence.JoinColumn;
 import javax.persistence.NamedQueries;
 import javax.persistence.NamedQuery;
-import javax.persistence.JoinColumn;
 import javax.persistence.OneToMany;
 import javax.persistence.Table;
 
@@ -23,20 +24,20 @@ import javax.persistence.Table;
  * 
  */
 @NamedQueries({
-  	@NamedQuery(name="MPRules.getMPRulesComboList" , 
-  	                      query="SELECT mp FROM MPRules mp WHERE mp.deleted = 0 ORDER BY mp.mpRuleId, mp.mpName, mp.description "),
-  	@NamedQuery(name="MPRules.getMPRulesList" , 
-	                      query="SELECT mp FROM MPRules mp WHERE mp.deleted = 0 ORDER BY mp.mpName, mp.description, mp.mpRuleNum ")
+  	@NamedQuery(name="MpRule.getMpRulesComboList" , 
+  	                      query="SELECT mp FROM MpRule mp WHERE mp.deleted = 0 ORDER BY mp.mpRuleId, mp.mpName, mp.description "),
+  	@NamedQuery(name="MpRule.getMpRulesList" , 
+	                      query="SELECT mp FROM MpRule mp WHERE mp.deleted = 0 ORDER BY mp.mpName, mp.description, mp.mpRuleNum ")
 })
 
 @Entity
 @Table(name = "hg_meal_penalty")
-public class MPRules implements Serializable {
+public class MpRule implements Serializable {
 
 	private static final long serialVersionUID = -4350255799729862323L;
 
-	public static final String GET_MP_RULES_COMBO_LIST = "MPRules.getMPRulesComboList";
-	public static final String GET_MP_RULES_LIST = "MPRules.getMPRulesList";
+	public static final String GET_MP_RULES_COMBO_LIST = "MpRule.getMpRulesComboList";
+	public static final String GET_MP_RULES_LIST = "MpRule.getMpRulesList";
 
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -63,10 +64,10 @@ public class MPRules implements Serializable {
 
 	@Column(name = "update_user")
 	private Long updateUser;
-
-	@OneToMany(orphanRemoval = true, fetch = FetchType.LAZY)
-	@JoinColumn(name = "idMeal_penalty")
-	List<MPRuleDetail> mpRuleDetailList;
+	
+	@OneToMany(orphanRemoval = true, fetch = FetchType.LAZY, cascade =  CascadeType.PERSIST)
+	@JoinColumn(name="idMeal_penalty")
+	List<MpRuleHeader> mpRuleHeaderList;
 
 	public Long getMpRuleId() {
 		return mpRuleId;
@@ -132,12 +133,12 @@ public class MPRules implements Serializable {
 		this.updateUser = updateUser;
 	}
 
-	public List<MPRuleDetail> getMpRuleDetailList() {
-		return mpRuleDetailList;
+	public List<MpRuleHeader> getMpRuleHeaderList() {
+		return mpRuleHeaderList;
 	}
 
-	public void setMpRuleDetailList(List<MPRuleDetail> mpRuleDetailList) {
-		this.mpRuleDetailList = mpRuleDetailList;
+	public void setMpRuleHeaderList(List<MpRuleHeader> mpRuleHeaderList) {
+		this.mpRuleHeaderList = mpRuleHeaderList;
 	}
 
 }

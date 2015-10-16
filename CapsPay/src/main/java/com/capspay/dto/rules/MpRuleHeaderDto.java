@@ -5,7 +5,7 @@ import java.math.BigDecimal;
 import java.util.Date;
 import java.util.List;
 
-public class MPRuleDetailDto implements Serializable {
+public class MpRuleHeaderDto implements Serializable {
 
 	private static final long serialVersionUID = 3696564948588812864L;
 
@@ -50,7 +50,7 @@ public class MPRuleDetailDto implements Serializable {
 	private Integer updateCount;
 	private Date updateDatetime;
 	private Long updateUser;
-	private List<MPRuleMealDto> mpRuleMealDtoList;
+	private List<MpRuleHeaderDetailDto> mpRuleHeaderDetailDtoList;
 
 	public Long getMpRuleDetailId() {
 		return mpRuleDetailId;
@@ -382,12 +382,13 @@ public class MPRuleDetailDto implements Serializable {
 		this.updateUser = updateUser;
 	}
 
-	public List<MPRuleMealDto> getMpRuleMealDtoList() {
-		return mpRuleMealDtoList;
+	public List<MpRuleHeaderDetailDto> getMpRuleHeaderDetailDtoList() {
+		return mpRuleHeaderDetailDtoList;
 	}
 
-	public void setMpRuleMealDtoList(List<MPRuleMealDto> mpRuleMealDtoList) {
-		this.mpRuleMealDtoList = mpRuleMealDtoList;
+	public void setMpRuleHeaderDetailDtoList(
+			List<MpRuleHeaderDetailDto> mpRuleHeaderDetailDtoList) {
+		this.mpRuleHeaderDetailDtoList = mpRuleHeaderDetailDtoList;
 	}
 
 }

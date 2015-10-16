@@ -3,7 +3,7 @@ package com.capspay.dto.rules;
 import java.io.Serializable;
 import java.util.Date;
 
-public class MPRulesDto implements Serializable {
+public class MpRuleDto implements Serializable {
 
 	private static final long serialVersionUID = -8795856347823799253L;
 
@@ -15,7 +15,8 @@ public class MPRulesDto implements Serializable {
 	private Integer updateCount = 0;
 	private Date updateDatetime;
 	private Long updateUser;
-	private MPRuleDetailDto  mpRuleDetailDto;
+	
+	private MpRuleHeaderDto mpRuleHeaderDto;
 
 	public Long getMpRuleId() {
 		return mpRuleId;
@@ -81,12 +82,12 @@ public class MPRulesDto implements Serializable {
 		this.updateUser = updateUser;
 	}
 
-	public MPRuleDetailDto getMpRuleDetailDto() {
-		return mpRuleDetailDto;
+	public MpRuleHeaderDto getMpRuleHeaderDto() {
+		return mpRuleHeaderDto;
 	}
 
-	public void setMpRuleDetailDto(MPRuleDetailDto mpRuleDetailDto) {
-		this.mpRuleDetailDto = mpRuleDetailDto;
+	public void setMpRuleHeaderDto(MpRuleHeaderDto mpRuleHeaderDto) {
+		this.mpRuleHeaderDto = mpRuleHeaderDto;
 	}
-	
+
 }

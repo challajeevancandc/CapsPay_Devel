@@ -4,7 +4,7 @@ import java.io.Serializable;
 import java.math.BigDecimal;
 import java.util.Date;
 
-public class MPRuleMealDto implements Serializable {
+public class MpRuleHeaderDetailDto implements Serializable {
 
 	private static final long serialVersionUID = -6057486647987393417L;
 
@@ -36,6 +36,7 @@ public class MPRuleMealDto implements Serializable {
 	private Integer updateCount;
 	private Date updateDatetime;
 	private Long updateUser;
+	
 
 	public Long getMpRuleMealId() {
 		return mpRuleMealId;

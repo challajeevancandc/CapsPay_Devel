@@ -35,6 +35,7 @@ public class MPRuleAssignmentDto implements Serializable {
 	private String scheduleName;
 	private String occupationCode;
 	private String mpName;
+	private String mpRuleDescription;
 	
 	
 	public Long getMealPenaltyAssignmentId() {
@@ -176,8 +177,10 @@ public class MPRuleAssignmentDto implements Serializable {
 	public void setMpName(String mpName) {
 		this.mpName = mpName;
 	}
-	
-	
-	
-
+	public String getMpRuleDescription() {
+		return mpRuleDescription;
+	}
+	public void setMpRuleDescription(String mpRuleDescription) {
+		this.mpRuleDescription = mpRuleDescription;
+	}
 }
