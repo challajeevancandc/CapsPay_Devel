@@ -7,7 +7,7 @@ public class UserDto implements Serializable {
 
 	private static final long serialVersionUID = 5563404975730575354L;
 
-	private Long securityUserId ;// userId
+	private Long securityUserId;// userId
 	private Long officeId;
 	private Long clientId;
 	private Long projectId;
@@ -26,12 +26,30 @@ public class UserDto implements Serializable {
 	private Date lastPasswordUpdatedDate;
 	private Integer numOfFailedAttempts;
 	private Date passwordExpiryDate;
+	private Integer lastPwdChangedDays;
+	private Integer passwordResetTime;
+	private Integer passwordLockedTime;
 	private String salt;
 	private String passwordHash;
 	private Integer deleted;
 	private Integer updateCount;
 	private Date updateDatetime;
 	private Long updateUser;
+
+	// Security Questions
+	private String securityAnswerSalt;
+	private Long securityQuestionId1;
+	private Long securityQuestionId2;
+	private Long securityQuestionId3;
+	private String securityAnswer1;
+	private String securityAnswer2;
+	private String securityAnswer3;
+
+	private boolean isLoginSuccess;
+	private String errorMessage;
+	private boolean isPasswordChange;
+	private boolean isSetupSecurityQuestions;
+	private String systemMessage;
 
 	public Long getSecurityUserId() {
 		return securityUserId;
@@ -185,6 +203,30 @@ public class UserDto implements Serializable {
 		this.passwordExpiryDate = passwordExpiryDate;
 	}
 
+	public Integer getLastPwdChangedDays() {
+		return lastPwdChangedDays;
+	}
+
+	public void setLastPwdChangedDays(Integer lastPwdChangedDays) {
+		this.lastPwdChangedDays = lastPwdChangedDays;
+	}
+
+	public Integer getPasswordResetTime() {
+		return passwordResetTime;
+	}
+
+	public void setPasswordResetTime(Integer passwordResetTime) {
+		this.passwordResetTime = passwordResetTime;
+	}
+
+	public Integer getPasswordLockedTime() {
+		return passwordLockedTime;
+	}
+
+	public void setPasswordLockedTime(Integer passwordLockedTime) {
+		this.passwordLockedTime = passwordLockedTime;
+	}
+
 	public String getSalt() {
 		return salt;
 	}
@@ -233,4 +275,99 @@ public class UserDto implements Serializable {
 		this.updateUser = updateUser;
 	}
 
+	public String getSecurityAnswerSalt() {
+		return securityAnswerSalt;
+	}
+
+	public void setSecurityAnswerSalt(String securityAnswerSalt) {
+		this.securityAnswerSalt = securityAnswerSalt;
+	}
+
+	public Long getSecurityQuestionId1() {
+		return securityQuestionId1;
+	}
+
+	public void setSecurityQuestionId1(Long securityQuestionId1) {
+		this.securityQuestionId1 = securityQuestionId1;
+	}
+
+	public Long getSecurityQuestionId2() {
+		return securityQuestionId2;
+	}
+
+	public void setSecurityQuestionId2(Long securityQuestionId2) {
+		this.securityQuestionId2 = securityQuestionId2;
+	}
+
+	public Long getSecurityQuestionId3() {
+		return securityQuestionId3;
+	}
+
+	public void setSecurityQuestionId3(Long securityQuestionId3) {
+		this.securityQuestionId3 = securityQuestionId3;
+	}
+
+	public String getSecurityAnswer1() {
+		return securityAnswer1;
+	}
+
+	public void setSecurityAnswer1(String securityAnswer1) {
+		this.securityAnswer1 = securityAnswer1;
+	}
+
+	public String getSecurityAnswer2() {
+		return securityAnswer2;
+	}
+
+	public void setSecurityAnswer2(String securityAnswer2) {
+		this.securityAnswer2 = securityAnswer2;
+	}
+
+	public String getSecurityAnswer3() {
+		return securityAnswer3;
+	}
+
+	public void setSecurityAnswer3(String securityAnswer3) {
+		this.securityAnswer3 = securityAnswer3;
+	}
+
+	public boolean isLoginSuccess() {
+		return isLoginSuccess;
+	}
+
+	public void setLoginSuccess(boolean isLoginSuccess) {
+		this.isLoginSuccess = isLoginSuccess;
+	}
+
+	public String getErrorMessage() {
+		return errorMessage;
+	}
+
+	public void setErrorMessage(String errorMessage) {
+		this.errorMessage = errorMessage;
+	}
+
+	public boolean isPasswordChange() {
+		return isPasswordChange;
+	}
+
+	public void setPasswordChange(boolean isPasswordChange) {
+		this.isPasswordChange = isPasswordChange;
+	}
+
+	public boolean isSetupSecurityQuestions() {
+		return isSetupSecurityQuestions;
+	}
+
+	public void setSetupSecurityQuestions(boolean isSetupSecurityQuestions) {
+		this.isSetupSecurityQuestions = isSetupSecurityQuestions;
+	}
+
+	public String getSystemMessage() {
+		return systemMessage;
+	}
+
+	public void setSystemMessage(String systemMessage) {
+		this.systemMessage = systemMessage;
+	}
 }

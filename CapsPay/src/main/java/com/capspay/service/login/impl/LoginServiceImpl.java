@@ -1,0 +1,69 @@
+package com.capspay.service.login.impl;
+
+
+import javax.transaction.Transactional;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+
+import com.capspay.dao.login.LoginDao;
+import com.capspay.dto.security.UserDto;
+import com.capspay.service.login.LoginService;
+import com.capspay.utils.PasswordEncryptionService;
+
+@Service(value = "loginService")
+@Transactional
+public class LoginServiceImpl implements LoginService {
+
+	@Autowired
+	LoginDao loginDao;
+	
+	@Override
+	public UserDto getUserDetailsByName(final String userName, final String password) throws Exception {
+		UserDto userDto = loginDao.getUserByUserName(userName);
+		
+		if (userDto != null) {
+			// Verify authentication- compare encrypted password with DB's encrypted password.
+			if (userDto.getPasswordHash().equals(PasswordEncryptionService.getSHA512SecurePassword(password, userDto.getSalt()))) {
+				userDto.setLoginSuccess(true);
+				if (userDto.getIsLocked() == 1
+						&& userDto.getPasswordLockedTime() < 30) {
+					userDto.setLoginSuccess(false);
+					userDto.setErrorMessage("Your account has been locked.  Please contact a system administrator, or the account will automatically unlock in 30 minutes");
+				} else if (userDto.getPasswordResetTime() >= 4320) {
+					// Password reset time is 3 day = 4320 minutes
+					userDto.setLoginSuccess(false);
+					userDto.setErrorMessage("Your one time password is expired. Please contact system administrator.");
+				} else if (userDto.getLastPasswordUpdatedDate() == null
+						|| userDto.getPasswordExpiryDate() != null
+						|| (userDto.getIsEnforcePasswordExpire() == 1 && userDto.getLastPwdChangedDays() > 90)) {
+					// all internal users are enforced to change the password every 90 days.
+					userDto.setLoginSuccess(false);
+					userDto.setPasswordChange(true);
+					// If security questions are not set. Enforce users to set all 3 security questions.
+					if (userDto.getSecurityQuestionId1() == 0
+							|| userDto.getSecurityQuestionId2() == 0
+							|| userDto.getSecurityQuestionId3() == 0) {
+						userDto.setSetupSecurityQuestions(true);
+					}
+				} 
+
+			} else {
+				userDto.setLoginSuccess(false);
+				userDto.setNumOfFailedAttempts(userDto.getNumOfFailedAttempts() + 1);
+				if (userDto.getNumOfFailedAttempts() >= 5) {
+					userDto.setIsLocked(1);
+					userDto.setErrorMessage("Your account has been locked.  Please contact a system administrator, or the account will automatically unlock in 30 minutes");
+				} else {
+					userDto.setErrorMessage("Invalid username or password");
+				}
+				loginDao.updateFailedAttempt(userName, userDto.getNumOfFailedAttempts(), userDto.getIsLocked());
+			}
+		} else {
+			userDto = new UserDto();
+			userDto.setLoginSuccess(false);
+			userDto.setErrorMessage("Invalid username or password");
+		}
+		return userDto;
+	}	
+}

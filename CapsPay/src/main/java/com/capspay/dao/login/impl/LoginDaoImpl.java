@@ -1,17 +1,19 @@
 package com.capspay.dao.login.impl;
 
-import java.util.List;
+import java.util.HashMap;
+import java.util.Map;
 
 import javax.persistence.EntityManager;
 import javax.persistence.PersistenceContext;
-import javax.persistence.Query;
 
+import org.mybatis.spring.SqlSessionTemplate;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Repository;
 
 import com.capspay.dao.login.LoginDao;
-import com.capspay.model.security.User;
+import com.capspay.dto.security.UserDto;
 
 @SuppressWarnings("unchecked")
 @Repository
@@ -21,23 +23,25 @@ public class LoginDaoImpl implements LoginDao {
 	@PersistenceContext
 	private EntityManager entityManager;
 	
-	@Override
-	public User getUserByUserName(String userName) {
-		logger.info("fetching login details for userName : " + userName);
-		User loginUser = null;
-		try {
-			Query query = entityManager.createNamedQuery(User.GET_USER_BY_USER_NAME);
-			query.setParameter("userName", userName);
-			List<User> users = query.getResultList();
-			if (users != null && !users.isEmpty()) {
-				loginUser = (User) users.get(0);
-			}
-		} catch (Exception e) {
-			e.printStackTrace();
-		}
-		return loginUser;
-	}
 
+	@Autowired
+	SqlSessionTemplate sessionTemplate;
+	
+	@Override
+	public UserDto getUserByUserName(final String userName) {
+		logger.info("LoginDaoImpl -> getUserByUserName");
+		return sessionTemplate.selectOne("userSqlMap.getUserLoginDetails", userName);
+	}
+	
+	@Override
+	public void updateFailedAttempt(final String userName, final Integer numberOfFailedAttempt, final Integer isLocked) {
+		Map params = new HashMap();
+		params.put("userName", userName);
+		params.put("numberOfFailedAttempt", numberOfFailedAttempt);
+		params.put("isLocked", isLocked);
+		
+		sessionTemplate.selectOne("userSqlMap.updateFailedAttempt", params);
+	}
 	public void setEntityManager(EntityManager entityManager) {
 		this.entityManager = entityManager;
 	}
