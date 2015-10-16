@@ -35,10 +35,11 @@ Ext.define('CapsPay.view.adminview.rules.prodfeeassignment.ProdFeeAssignment', {
 			selectOnFocus : true,
 			fieldLabel : 'Contract Name',
 			cls : 'tbLblCls',
-			valueField : 'id',
+			valueField : 'contractId',
 			displayField : 'contractName',
 			emptyText : 'Select Contract...',
 			labelSeparator : '',
+			queryMode : 'local',
 			reference : 'gridProdFeeAssignmentContractCmb',
 			width : '50%',
 			maxWidth:450,
@@ -48,10 +49,17 @@ Ext.define('CapsPay.view.adminview.rules.prodfeeassignment.ProdFeeAssignment', {
 			bind : {
 				store : '{contractList}'
 			}
-//			,
-//			listeners : {
-//				select : 'onContractSelect'
-//			}
+		,
+		listeners : {
+			select : 'onContractSelect'
+		},
+		name : 'contractId'
+		},
+		{
+			xtype : 'textfield',
+			hidden : true,
+			reference : 'txtContractType',
+			name : 'contractType'
 		}],
 		columns : [ {
 			xtype : 'rownumberer',
@@ -61,37 +69,31 @@ Ext.define('CapsPay.view.adminview.rules.prodfeeassignment.ProdFeeAssignment', {
 			hidden : true,
 			minWidth : 100,
 			flex : 1,
-			dataIndex : 'id'
+			dataIndex : 'productionFeeAssignemntId'
 		},{
 			text : 'Idcontract',
 			hidden : true,
 			minWidth : 100,
 			flex : 1,
-			dataIndex : 'idcontract'
+			dataIndex : 'contractId'
 		}, {
 			text : 'Idunioncontract',
 			hidden : true,
 			minWidth : 100,
 			flex : 1,
-			dataIndex : 'idunioncontract'
+			dataIndex : 'contractUnionId'
 		}, {
 			text : 'Idschedule',
 			hidden : true,
 			minWidth : 100,
 			flex : 1,
-			dataIndex : 'idschedule'
+			dataIndex : 'contractUnionScheduleId'
 		}, {
 			text : 'Idscheduleoccupation',
 			hidden : true,
 			minWidth : 100,
 			flex : 1,
-			dataIndex : 'idscheduleoccupation'
-		}, {
-			text : 'idUnionjurisdiction',
-			hidden : true,
-			minWidth : 100,
-			flex : 1,
-			dataIndex : 'idUnionjurisdiction'
+			dataIndex : 'contractUnionScheduleOccupationId'
 		}, {
 			text : 'Update Count',
 			minWidth : 130,
@@ -115,7 +117,7 @@ Ext.define('CapsPay.view.adminview.rules.prodfeeassignment.ProdFeeAssignment', {
 			minWidth : 90,
 			width: 90,
 			//flex : 1,
-			dataIndex : 'occCode'
+			dataIndex : 'occupationCode'
 		}, {
 			text : 'Budget',
 			minWidth : 70,
@@ -151,13 +153,13 @@ Ext.define('CapsPay.view.adminview.rules.prodfeeassignment.ProdFeeAssignment', {
 			minWidth : 80,
 			width: 80,
 			//flex : 1,
-			dataIndex : 'dayType'
+			dataIndex : 'workStatus'
 		}, {
 			text : 'Work Status',
 			minWidth : 120,
 			width: 90,
 			//flex : 1,
-			dataIndex : 'workStatusDesc'
+			dataIndex : 'workStatusDescription'
 		}, {
 			text : 'Day Number',
 			minWidth : 120,
@@ -175,7 +177,7 @@ Ext.define('CapsPay.view.adminview.rules.prodfeeassignment.ProdFeeAssignment', {
 			minWidth : 120,
 			width: 120,
 			//flex : 1,
-			dataIndex : 'payProdFee'
+			dataIndex : 'payProductionFee'
 		}, {
 			text : 'Update User',
 			minWidth : 130,
