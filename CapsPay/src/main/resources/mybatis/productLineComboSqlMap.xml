@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+ 
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="productLineComboSqlMap">
+    
+    <select id="getProductLineComboList" resultType="com.capspay.dto.combo.ProductLineComboDto">
+    	SELECT  t1.idProduct_line AS productLineId,
+        		CONCAT(COALESCE(t1.product_line, ''), ' - ', COALESCE(t1.description, '')) AS productLine,
+		        t1.DELETED AS deleted,
+		        t1.update_count AS updateCount,
+		        COALESCE(t1.update_user, 0) AS updateUser
+		FROM    ax_product_line t1
+		WHERE   Deleted = 0
+		ORDER BY 
+				t1.product_line;
+    </select>
+</mapper>
+

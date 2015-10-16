@@ -7,11 +7,14 @@ import javax.persistence.EntityManager;
 import javax.persistence.PersistenceContext;
 import javax.persistence.Query;
 
+import org.mybatis.spring.SqlSessionTemplate;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Repository;
 
 import com.capspay.dao.setup.ProductLineDao;
+import com.capspay.dto.combo.ProductLineComboDto;
 import com.capspay.model.setup.ProductLine;
 
 /**
@@ -26,6 +29,9 @@ public class ProductLineDaoImpl implements ProductLineDao {
 
 	@PersistenceContext
 	private EntityManager entityManager;
+	
+	@Autowired
+	private SqlSessionTemplate sessionTemplate;
 
 	@Override
 	@SuppressWarnings("unchecked")
@@ -46,9 +52,25 @@ public class ProductLineDaoImpl implements ProductLineDao {
 		productLine = entityManager.merge(productLine);
 		return productLine;
 	}
-
+	
+	@Override
+	public List<ProductLineComboDto> getProductLineComboList() {
+		logger.info("ProductLineDaoImpl -> getProductLineComboList");
+		List<ProductLineComboDto> productLineComboList = new ArrayList<ProductLineComboDto>();
+		try {
+			productLineComboList = sessionTemplate.selectList("productLineComboSqlMap.getProductLineComboList");
+		} catch (Exception e) {
+			e.printStackTrace();
+		}
+		return productLineComboList;
+	}
+	
 	public void setEntityManager(EntityManager entityManager) {
 		this.entityManager = entityManager;
+	}
+
+	public void setSessionTemplate(SqlSessionTemplate sessionTemplate) {
+		this.sessionTemplate = sessionTemplate;
 	}
 
 }

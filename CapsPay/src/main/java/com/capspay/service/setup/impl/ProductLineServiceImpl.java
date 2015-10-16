@@ -12,6 +12,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import com.capspay.dao.setup.ProductLineDao;
+import com.capspay.dto.combo.ProductLineComboDto;
 import com.capspay.dto.setup.ProductLineDto;
 import com.capspay.model.setup.ProductLine;
 import com.capspay.service.common.ConcurrencyControllServiceUtility;
@@ -79,6 +80,18 @@ public class ProductLineServiceImpl extends ConcurrencyControllServiceUtility im
 		}
 	}
 
+	@Override
+	public List<ProductLineComboDto> getProductLineComboList() throws Exception {
+		logger.info("ProductLineServiceImpl -> getProductLineComboList");
+		List<ProductLineComboDto> productLineComboList = new ArrayList<ProductLineComboDto>();
+		try {
+			productLineComboList = productLineDao.getProductLineComboList();
+		} catch (Exception e) {
+			throw e;
+		}
+		return productLineComboList;
+	}
+	
 	public void setProductLineDao(ProductLineDao productLineDao) {
 		this.productLineDao = productLineDao;
 	}

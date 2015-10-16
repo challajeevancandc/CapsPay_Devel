@@ -1,5 +1,6 @@
 package com.capspay.controller.setup;
 
+import java.util.ArrayList;
 import java.util.List;
 
 import org.slf4j.Logger;
@@ -12,6 +13,7 @@ import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.capspay.controller.ErrorHandlingController;
+import com.capspay.dto.combo.ProductLineComboDto;
 import com.capspay.dto.setup.ProductLineDto;
 import com.capspay.service.setup.ProductLineService;
 
@@ -51,13 +53,25 @@ public class ProductLineController extends ErrorHandlingController {
 		try {
 			logger.info("ProductLineController -> saveOrUpdateProductLine");
 			productLineDto = this.productLineService.saveOrUpdateProductLine(productLineDto);
-			productLineDto.setSuccess(true);
 			return productLineDto;
 		} catch (Exception e) {
 			throw e;
 		}
 	}
 
+	@RequestMapping(value = "/productLineController/getProductLineComboList", method = RequestMethod.GET)
+	@ResponseBody
+	public List<ProductLineComboDto> getProductLineComboList() throws Exception {
+		logger.info("ProductLineController -> getProductLineComboList");
+		List<ProductLineComboDto> productLineComboList = new ArrayList<ProductLineComboDto>();
+		try {
+			productLineComboList = this.productLineService.getProductLineComboList();
+		} catch (Exception e) {
+			throw e;
+		}
+		return productLineComboList;		
+	}
+	
 	public void setProductLineService(ProductLineService productLineService) {
 		this.productLineService = productLineService;
 	}
