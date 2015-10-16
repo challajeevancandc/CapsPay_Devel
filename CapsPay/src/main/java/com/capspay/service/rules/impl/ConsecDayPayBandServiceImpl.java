@@ -138,6 +138,8 @@ public class ConsecDayPayBandServiceImpl extends ConcurrencyControllServiceUtili
 			Date dbEffectiveDate = null;
 			if (!StringUtils.isEmpty(effectiveDate)) {
 				dbEffectiveDate = DateUtil.parseDate(effectiveDate);
+			} else {
+				dbEffectiveDate =  new Date();
 			}
 			return consecDayPayBandDao.getConsecDayPayBandDetailList(consecutiveDayPayBandId, dbEffectiveDate);
 		} catch (Exception e) {
