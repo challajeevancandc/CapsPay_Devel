@@ -100,4 +100,62 @@ Ext.define('CapsPay.view.adminview.client.clients.ClientsController', {
     		
     	});
     },
+    onClientNameEnter : function(field, e){
+        if (e.getKey() == e.ENTER) {
+			this.onClientName();	
+        } else if (e.getKey() == e.TAB) {
+			this.onClientName();	
+        }
+    },
+    onClientName : function() {
+    	debugger;
+		var me = this;
+		var clientName = me.lookupReference('txtClientName').getValue();
+		var userIdPrefix = me.lookupReference('txtUserIdPrefix');
+		userIdPrefix.setValue();
+		if ((userIdPrefix.getValue().length < 1) && (clientName.length > 0)) {
+			var prefix = clientName.replace(/\s/g,"").toLowerCase();
+			prefix = prefix.replace(".", "");
+			prefix = prefix.replace("@", "");
+			prefix = prefix.replace("-", "");
+			prefix = prefix.replace("/", "");
+			prefix = prefix.replace("\\", "");
+			if (prefix.length > 8) {
+				prefix = prefix.substring(0, 8);
+			}
+			userIdPrefix.setValue(prefix);
+		}
+	},
+	
+	onProducersWeekSow : function() {
+    	var me = this;
+		var cmbProducersWeekSow = me.lookupReference('cmbProducersWeekSow').getValue();
+		var dfStartOfProducersWeek = me.lookupReference('dfStartOfProducersWeek');
+		
+		if (cmbProducersWeekSow == 'ANY') {
+			dfStartOfProducersWeek.setDisabledDays();
+		} else if (cmbProducersWeekSow == 'SUNONLY') {
+			
+		} else {
+			
+		}
+	},
+ // Saving/Updating the form
+	onSaveBtnClick : function(btn) {
+		debugger;
+		this.currentForm = this.lookupReference('clientsForm');
+		this.currentGrid = this.lookupReference('clientsGrid');
+		var eorCombo =  Ext.ComponentQuery.query('#headerEorComboItemId')[0];
+		
+		var formFieldValues = this.currentForm.getValues();
+		formFieldValues.eorId = eorCombo.getValue();
+		
+		if(this.currentForm.isValid()){
+			if (formFieldValues.clientId != null && formFieldValues.clientId != '') { // update the record
+				this.saveFormDetails(this.currentGrid, this.currentForm, formFieldValues, true);
+			} else { // new record saving
+				this.saveFormDetails(this.currentGrid, this.currentForm, formFieldValues, false);
+			}
+		}
+	},
 });

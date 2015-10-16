@@ -21,6 +21,7 @@ Ext.define('CapsPay.view.adminview.rules.mprules.MPRulesController', {
 	// On Grid Data selection populate detail form
 	onGridRecordSelect : function(view, selectedRecord, item, index, event) {
 		if (selectedRecord != undefined) {
+			Helper.showProgressWin('Loading...','Please wait...');
 			var me =  this;
 			// store mpRuleId
 			this.mpRuleId = selectedRecord.get('mpRuleId');
