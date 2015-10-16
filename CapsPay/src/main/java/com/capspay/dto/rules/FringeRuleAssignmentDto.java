@@ -1,0 +1,238 @@
+package com.capspay.dto.rules;
+
+import java.io.Serializable;
+import java.util.Date;
+
+public class FringeRuleAssignmentDto implements Serializable {
+
+	private static final long serialVersionUID = 4122180704114849570L;
+
+	private Long fringeRuleAssignmentId;
+	private Long contractId;
+	private String dayType;
+	private String workStatusDescription;
+	private String dayNumber;
+	private String dayOfWeek;
+	private Long contractUnionId;
+	private Long contractUnionScheduleId;
+	private Long contractUnionScheduleOccupationId;
+	private String contractType;
+	private String subContractType;
+	private String workZone;
+	private String prod;
+	private String budget;
+	private String projectSpecialRule;
+	private String projectCategory;
+	private String fringeRuleId;
+	private Integer deleted = 0;
+	private Integer updateCount = 0;
+	private Date updateDatetime = new Date();
+	private Long updateUser;
+
+	private String userId;
+	private String scheduleName;
+	private String occupationCode;
+	private String ruleName;
+
+	public Long getFringeRuleAssignmentId() {
+		return fringeRuleAssignmentId;
+	}
+
+	public void setFringeRuleAssignmentId(Long fringeRuleAssignmentId) {
+		this.fringeRuleAssignmentId = fringeRuleAssignmentId;
+	}
+
+	public Long getContractId() {
+		return contractId;
+	}
+
+	public void setContractId(Long contractId) {
+		this.contractId = contractId;
+	}
+
+	public String getDayType() {
+		return dayType;
+	}
+
+	public void setDayType(String dayType) {
+		this.dayType = dayType;
+	}
+
+	public String getWorkStatusDescription() {
+		return workStatusDescription;
+	}
+
+	public void setWorkStatusDescription(String workStatusDescription) {
+		this.workStatusDescription = workStatusDescription;
+	}
+
+	public String getDayNumber() {
+		return dayNumber;
+	}
+
+	public void setDayNumber(String dayNumber) {
+		this.dayNumber = dayNumber;
+	}
+
+	public String getDayOfWeek() {
+		return dayOfWeek;
+	}
+
+	public void setDayOfWeek(String dayOfWeek) {
+		this.dayOfWeek = dayOfWeek;
+	}
+
+	public Long getContractUnionId() {
+		return contractUnionId;
+	}
+
+	public void setContractUnionId(Long contractUnionId) {
+		this.contractUnionId = contractUnionId;
+	}
+
+	public Long getContractUnionScheduleId() {
+		return contractUnionScheduleId;
+	}
+
+	public void setContractUnionScheduleId(Long contractUnionScheduleId) {
+		this.contractUnionScheduleId = contractUnionScheduleId;
+	}
+
+	public Long getContractUnionScheduleOccupationId() {
+		return contractUnionScheduleOccupationId;
+	}
+
+	public void setContractUnionScheduleOccupationId(
+			Long contractUnionScheduleOccupationId) {
+		this.contractUnionScheduleOccupationId = contractUnionScheduleOccupationId;
+	}
+
+	public String getContractType() {
+		return contractType;
+	}
+
+	public void setContractType(String contractType) {
+		this.contractType = contractType;
+	}
+
+	public String getSubContractType() {
+		return subContractType;
+	}
+
+	public void setSubContractType(String subContractType) {
+		this.subContractType = subContractType;
+	}
+
+	public String getWorkZone() {
+		return workZone;
+	}
+
+	public void setWorkZone(String workZone) {
+		this.workZone = workZone;
+	}
+
+	public String getProd() {
+		return prod;
+	}
+
+	public void setProd(String prod) {
+		this.prod = prod;
+	}
+
+	public String getBudget() {
+		return budget;
+	}
+
+	public void setBudget(String budget) {
+		this.budget = budget;
+	}
+
+	public String getProjectSpecialRule() {
+		return projectSpecialRule;
+	}
+
+	public void setProjectSpecialRule(String projectSpecialRule) {
+		this.projectSpecialRule = projectSpecialRule;
+	}
+
+	public String getProjectCategory() {
+		return projectCategory;
+	}
+
+	public void setProjectCategory(String projectCategory) {
+		this.projectCategory = projectCategory;
+	}
+
+	public String getFringeRuleId() {
+		return fringeRuleId;
+	}
+
+	public void setFringeRuleId(String fringeRuleId) {
+		this.fringeRuleId = fringeRuleId;
+	}
+
+	public Integer getDeleted() {
+		return deleted;
+	}
+
+	public void setDeleted(Integer deleted) {
+		this.deleted = deleted;
+	}
+
+	public Integer getUpdateCount() {
+		return updateCount;
+	}
+
+	public void setUpdateCount(Integer updateCount) {
+		this.updateCount = updateCount;
+	}
+
+	public Date getUpdateDatetime() {
+		return updateDatetime;
+	}
+
+	public void setUpdateDatetime(Date updateDatetime) {
+		this.updateDatetime = updateDatetime;
+	}
+
+	public Long getUpdateUser() {
+		return updateUser;
+	}
+
+	public void setUpdateUser(Long updateUser) {
+		this.updateUser = updateUser;
+	}
+
+	public String getUserId() {
+		return userId;
+	}
+
+	public void setUserId(String userId) {
+		this.userId = userId;
+	}
+
+	public String getScheduleName() {
+		return scheduleName;
+	}
+
+	public void setScheduleName(String scheduleName) {
+		this.scheduleName = scheduleName;
+	}
+
+	public String getOccupationCode() {
+		return occupationCode;
+	}
+
+	public void setOccupationCode(String occupationCode) {
+		this.occupationCode = occupationCode;
+	}
+
+	public String getRuleName() {
+		return ruleName;
+	}
+
+	public void setRuleName(String ruleName) {
+		this.ruleName = ruleName;
+	}
+
+}
