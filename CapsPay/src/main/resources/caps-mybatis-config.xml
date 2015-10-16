@@ -45,6 +45,7 @@
 		<mapper resource="mybatis/clientSqlMap.xml"/>
 		<mapper resource="mybatis/mpRuleAssignmentSqlMap.xml"/>
 		<mapper resource="mybatis/nonSymmetryTaxLocationSqlMap.xml"/>
+		<mapper resource="mybatis/productionFeeAssignmentSqlMap.xml"/>
 		<mapper resource="mybatis/nightPremiumAssignmentSqlMap.xml"/>
  	  	<mapper resource="mybatis/consecDayRuleAssignmentSqlMap.xml"/>
 		<mapper resource="mybatis/lookUpTableComboSqlMap.xml"/>
@@ -55,6 +56,7 @@
 		<mapper resource="mybatis/productLineComboSqlMap.xml"/>
 		<mapper resource="mybatis/wcGroupComboSqlMap.xml"/>
 		<mapper resource="mybatis/restViolationRuleAssignmentSqlMap.xml"/>
+		<mapper resource="mybatis/restViolationRuleDetailSqlMap.xml"/>
 		<mapper resource="mybatis/mpRuleHeaderDetailSqlMap.xml"/>
 		<mapper resource="mybatis/consecDayPayBandSqlMap.xml"/>
 	</mappers>
