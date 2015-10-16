@@ -97,11 +97,8 @@ public class MpRuleDaoImpl implements MpRuleDao {
 		Map<String, Object> params = new HashMap<String, Object>();
 		params.put("mpRuleId", mpRuleId);
 		params.put("effectiveDate", effectiveDate);
-		System.out.println("mpRuleId : "+mpRuleId);
-		System.out.println("effectiveDate: "+effectiveDate);
 		MpRuleHeaderDto MpRuleHeaderDto = new MpRuleHeaderDto();
 		MpRuleHeaderDto = sessionTemplate.selectOne("mpRuleHeaderDetailSqlMap.getMpRuleHeader", params);
-		System.out.println(MpRuleHeaderDto);
 		return MpRuleHeaderDto;
 	}
 
