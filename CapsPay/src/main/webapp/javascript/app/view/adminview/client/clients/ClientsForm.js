@@ -59,7 +59,11 @@ Ext.define('CapsPay.view.adminview.client.clients.ClientsForm',
 										maxWidth : 470,
 										maxLength : 100,
 										allowBlank : false,
-										name : 'clientName'
+										reference : 'txtClientName',
+										name : 'clientName', 
+										 listeners : { 
+											 specialkey : 'onClientNameEnter'
+										}
 									},
 									{
 										xtype : 'fieldcontainer',
@@ -157,12 +161,13 @@ Ext.define('CapsPay.view.adminview.client.clients.ClientsForm',
 													}
 												},
 												{
-													xtype : 'customtextfield',
+													xtype : 'textfield',
 													fieldLabel : 'User Id Prefix',
 													margin : '0 0 0 10',
 													labelWidth : 100,
 													maxLength : 9,
 												    flex:1,
+												    reference : 'txtUserIdPrefix',
 													//maxWidth : 220,
 													name : 'userIdPrefix'
 												}
@@ -332,8 +337,8 @@ Ext.define('CapsPay.view.adminview.client.clients.ClientsForm',
 										xtype : 'combo',
 										selectOnFocus : true,
 										fieldLabel : 'Cost Group',
-										name : 'costGroupid',
-										valueField : 'costGroupid',
+										name : 'costGroupId',
+										valueField : 'costGroupId',
 										displayField : 'costGroup',
 										queryMode : 'local',
 										bind : {
@@ -352,7 +357,7 @@ Ext.define('CapsPay.view.adminview.client.clients.ClientsForm',
 										xtype : 'combo',
 										selectOnFocus : true,
 										fieldLabel : 'Client Parent',
-//										name : 'clientParentId',
+										name : 'clientParentId',
 										valueField : 'clientId',
 										displayField : 'clientName',
 										reference : 'clientParentCombo',
@@ -459,7 +464,7 @@ Ext.define('CapsPay.view.adminview.client.clients.ClientsForm',
 							},
 							items : [
 									{
-										xtype : 'customtextfield',
+										xtype : 'textfield',
 										fieldLabel : 'Client Email',
 										maxLength : 50,
 										vtype : 'email',
@@ -548,6 +553,7 @@ Ext.define('CapsPay.view.adminview.client.clients.ClientsForm',
 										name : 'producersWeekSow',
 										valueField : 'producersWeekSow',
 										displayField : 'producersWeekSOWDesc',
+										reference : 'cmbProducersWeekSow',
 										queryMode : 'local',
 										listConfig : {
 											minWidth : 500
@@ -555,7 +561,10 @@ Ext.define('CapsPay.view.adminview.client.clients.ClientsForm',
 										bind : {
 											store : '{producersWeekSOWComboList}'
 										},
-										maxWidth : 500
+										maxWidth : 500/*, 
+										 listeners : { 
+											 change : 'onProducersWeekSow'
+										}*/
 									},
 									{
 										xtype : 'fieldcontainer',
@@ -573,7 +582,8 @@ Ext.define('CapsPay.view.adminview.client.clients.ClientsForm',
 													xtype : 'datefield',
 													fieldLabel : 'Default Producers Wk',
 													name : 'startOfProducersWeek',
-													value : new Date(),
+													reference : 'dfStartOfProducersWeek',
+//													disabledDays :  [0, 6],
 													format : Helper.getDefaultDateFormat(),
 													maxWidth : 300
 												},
