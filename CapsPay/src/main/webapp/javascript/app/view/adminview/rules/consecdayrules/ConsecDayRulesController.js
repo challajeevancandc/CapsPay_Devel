@@ -78,28 +78,29 @@ Ext.define('CapsPay.view.adminview.rules.consecdayrules.ConsecDayRulesController
 					me.lookupReference('consecDayRuleForm').loadRecord(consecDayRuleData);
 					//consec Day rule detail data
 					var consecDayRuleDetailData = records[0].get('consecutiveDayRuleDetailList');
+					var effectiveDate = new Date();
 					//populate the consec Day rule detail 
-					for(var i = 0; i < consecDayRuleDetailData.length; i++){
-						var consecDayRuleDetailModel = Ext.create('CapsPay.model.rules.ConsecDayRuleDetail');
-						Ext.apply(consecDayRuleDetailModel.data,consecDayRuleDetailData[i]);
-						//me.lookupReference('otMultiplierForm').loadRecord(otRuleDetailModel);
-						var effectiveDate = new Date();
-						if(consecDayRuleDetailModel.get('effectiveDate')){
-							effectiveDate = Ext.util.Format.date(new Date(consecDayRuleDetailModel.get('effectiveDate')), Helper.getDefaultDateFormat());
-							me.currentEffectiveDate = effectiveDate;
-						}
-						me.lookupReference('effectiveDate').setValue(new Date(effectiveDate));
-						if(consecDayRuleDetailData[i].dayType == '1' ){
-							me.lookupReference('dayType1Form').loadRecord(consecDayRuleDetailModel);
-						}
-						else if(consecDayRuleDetailData[i].dayType == '2' ){
-							me.lookupReference('dayType2Form').loadRecord(consecDayRuleDetailModel);
-						}
-						else if(consecDayRuleDetailData[i].dayType == '3' ){
-							me.lookupReference('dayType3Form').loadRecord(consecDayRuleDetailModel);
-						}
-						else if(consecDayRuleDetailData[i].dayType == '4' ){
-							me.lookupReference('dayType4Form').loadRecord(consecDayRuleDetailModel);
+					if(consecDayRuleDetailData){
+						for(var i = 0; i < consecDayRuleDetailData.length; i++){
+							var consecDayRuleDetailModel = Ext.create('CapsPay.model.rules.ConsecDayRuleDetail');
+							Ext.apply(consecDayRuleDetailModel.data,consecDayRuleDetailData[i]);
+							if(consecDayRuleDetailModel.get('effectiveDate')){
+								effectiveDate = Ext.util.Format.date(new Date(consecDayRuleDetailModel.get('effectiveDate')), Helper.getDefaultDateFormat());
+								me.currentEffectiveDate = effectiveDate;
+							}
+							me.lookupReference('effectiveDate').setValue(new Date(effectiveDate));
+							if(consecDayRuleDetailData[i].dayType == '1' ){
+								me.lookupReference('dayType1Form').loadRecord(consecDayRuleDetailModel);
+							}
+							else if(consecDayRuleDetailData[i].dayType == '2' ){
+								me.lookupReference('dayType2Form').loadRecord(consecDayRuleDetailModel);
+							}
+							else if(consecDayRuleDetailData[i].dayType == '3' ){
+								me.lookupReference('dayType3Form').loadRecord(consecDayRuleDetailModel);
+							}
+							else if(consecDayRuleDetailData[i].dayType == '4' ){
+								me.lookupReference('dayType4Form').loadRecord(consecDayRuleDetailModel);
+							}
 						}
 					}
 				}
