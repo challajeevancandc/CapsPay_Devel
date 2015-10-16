@@ -2,7 +2,7 @@ package com.capspay.dto.combo;
 
 import java.io.Serializable;
 
-public class RestViolationRulesComboDto implements Serializable {
+public class RestViolationRuleComboDto implements Serializable {
 
 	private static final long serialVersionUID = 8968721146689846768L;
 
