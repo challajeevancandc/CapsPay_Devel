@@ -13,6 +13,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Repository;
 
 import com.capspay.dao.setup.ClientBillingPoolDao;
+import com.capspay.dto.combo.ClientBillingPoolComboDto;
 import com.capspay.dto.setup.ClientBillingPoolDto;
 import com.capspay.model.setup.ClientBillingPool;
 
@@ -47,8 +48,24 @@ public class ClientBillingPoolDaoImpl implements ClientBillingPoolDao {
 		return clientBillingPool;
 	}
 
+	@Override
+	public List<ClientBillingPoolComboDto> getClientBillingPoolComboList(Long eorId) {
+		logger.info("ClientBillingPoolDaoImpl -> getClientBillingPoolComboList");
+		List<ClientBillingPoolComboDto> clientBillingPoolComboList = new ArrayList<ClientBillingPoolComboDto>();
+		try {
+			clientBillingPoolComboList = sessionTemplate.selectList("clientBillingPoolSqlMap.getClientBillingPoolComboList", eorId);
+		} catch (Exception e) {
+			e.printStackTrace();
+		}
+		return clientBillingPoolComboList;
+	}
+	
 	public void setEntityManager(EntityManager entityManager) {
 		this.entityManager = entityManager;
+	}
+
+	public void setSessionTemplate(SqlSessionTemplate sessionTemplate) {
+		this.sessionTemplate = sessionTemplate;
 	}
 
 }
