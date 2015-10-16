@@ -1,0 +1,100 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+ 
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="fringeRuleLineMap">
+    
+	<select id="getFringeRuleLineList" parameterType="java.lang.Long" resultType="com.capspay.dto.rules.FringeRuleLineDto">
+     	SELECT     
+			t1.idfr_fringe_line AS fringeLineId,
+			t1.idfr_fringe_rule AS fringeRuleId,
+			t1.idfr_fringe_type AS fringeTypeId,
+			t1.overhead_type AS overheadType,
+			t1.pay_to_employee AS payToEmployee,
+			t1.bill_to_client AS billToClient,
+			t1.send_to_AM AS sentToAm,
+			t1.pay_type_code AS payTypeCode,
+			t1.include_mp AS includeMp,
+			t1.include_np AS includeNp,
+			t1.include_ld AS includeLd,
+			t1.include_rv AS includeRv,
+			t1.include_pf AS includePf,
+			t1.incl_gross AS includeGross,
+			t1.incl_holiday AS includeHoliday,
+			t1.incl_vacation AS includeVacation,
+			t1.incl_travel_day AS includeTravelday,
+			t1.incl_idle_day AS includeIdleDay,
+			t1.include_expenses AS includeExpense,
+			t1.deleted AS deleted,
+			t1.update_count AS updateCount,
+			t1.update_datetime AS updateDatetime,
+			t1.update_user AS updateUser,
+			t2.fringe_type AS fringeType,
+			t2.fringe_sub_type AS fringeSubType
+		FROM       dbo.fr_fringe_line t1
+		INNER JOIN fr_fringe_type t2 ON t1.idfr_fringe_type = t2.idfr_fringe_type
+		WHERE      t1.Deleted = 0
+		           AND t2.Deleted = 0
+		           AND t1.idfr_fringe_rule = #{fringeRuleId} 
+		
+	</select>
+    
+    <select id="getFringeRuleLineDetails" parameterType="java.util.Map" resultType="com.capspay.dto.rules.FringeRuleLineDetailDto">
+		SELECT    
+			t1.idfr_fringe_line_detail AS fringeLineDetailId,
+			t1.idfr_fringe_line AS fringeLineId,
+			t1.effective_date AS effectiveDate,
+			t1.expiry_date AS expiryDate,
+			t1.idpr_vendor AS vendorId,
+			t1.amount AS amount,
+			t1.multiplier_code AS multiplierCode,
+			t1.rounding_code AS roundingCode,
+			t1.min_units AS minimumUnits,
+			t1.max_units AS maximumUnits,
+			t1.max_units_daily AS maximumUnitsDaily,
+			t1.cap_daily AS capDaily,
+			t1.cap_episode AS capEpisode,
+			t1.cap_project AS capProject,
+			t1.cap_annual AS capAnnual,
+			t1.cap_annual_per_client AS capAnnualPerClient,
+			t1.tk1_val AS tk1Value,
+			t1.tk2_val AS tk2Value,
+			t1.tk3_val AS tk3Value,
+			t1.tk4_val AS tk4Value,
+			t1.tk5_val AS tk5Value,
+			t1.tk6_val AS tk6Value, 
+			t1.tk7_val AS tk7Value,
+			t1.tk8_val AS tk8Value,
+			t1.tk9_val AS tk9Value,
+			t1.tk10_val AS tk10Value,
+			t1.Deleted AS deleted,
+			t1.update_count AS updateCount,
+			t1.update_datetime AS updateDatetime,
+			t1.update_user AS  updateUser,
+			COALESCE(t2.vendor_name, '') AS vendorName,
+			COALESCE(t2.am_vendor_no, '') AS vendorNumber
+		FROM	dbo.fr_fringe_line_detail t1
+		LEFT JOIN dbo.pr_vendor t2 ON t1.idpr_vendor = t2.idpr_vendor
+		WHERE     t1.Deleted = 0
+		          AND t1.idfr_fringe_line =  #{fringeLineId}
+		          AND t1.effective_date =  <![CDATA[  (SELECT MAX(t3.effective_date)
+		                                   FROM   dbo.fr_fringe_line_detail t3
+		                                   WHERE  t3.Deleted = 0
+		                                          AND t3.idfr_fringe_line =  #{fringeLineId}
+		                                          AND t3.effective_date <=  #{effectiveDate}) ]]>
+
+    </select>
+    
+    <select id="getFringeLineEffectiveDateList" parameterType="java.lang.Long" resultType="java.lang.String">
+    	SELECT 
+    		row_number() OVER (ORDER BY effective_date DESC) AS id,
+       		effective_date
+		FROM   fr_fringe_line_detail
+		WHERE  deleted = 0
+		       AND idfr_fringe_line = #{fringeLineId}
+		ORDER  BY
+		  effective_date DESC 
+
+    </select>
+    
+</mapper>
