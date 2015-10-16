@@ -50,6 +50,8 @@
 		<mapper resource="mybatis/diskFormatComboSqlMap.xml"/>
 		<mapper resource="mybatis/reportGroupCombosqlMap.xml"/>
 		<mapper resource="mybatis/consecDayRuleAssignmentSqlMap.xml"/>
+		<mapper resource="mybatis/productLineComboSqlMap.xml"/>
+		<mapper resource="mybatis/wcGroupComboSqlMap.xml"/>
 		<mapper resource="mybatis/restViolationRuleAssignmentSqlMap.xml"/>
 	</mappers>
 	
