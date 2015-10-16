@@ -6,25 +6,22 @@
 
 Ext.define('CapsPay.model.rules.ProdFeeAssignment', {
 	extend : 'Ext.data.Model',
+	idProperty : 'productionFeeAssignemntId',
 	fields : [
 			{
-				name : 'id',
+				name : 'productionFeeAssignemntId',
 				type : 'int'
 			},
 			{
-				name : 'idcontract',
+				name : 'contractId',
 				type : 'int'
-			},
-			{
-				name : 'dayType',
-				type : 'string'
 			},
 			{
 				name : 'workStatus',
 				type : 'string'
 			},
 			{
-				name : 'workStatusDesc',
+				name : 'workStatusDescription',
 				type : 'string'
 			},
 			{
@@ -36,19 +33,15 @@ Ext.define('CapsPay.model.rules.ProdFeeAssignment', {
 				type : 'string'
 			},
 			{
-				name : 'idunioncontract',
+				name : 'contractUnionId',
 				type : 'int'
 			},
 			{
-				name : 'idschedule',
+				name : 'contractUnionScheduleId',
 				type : 'int'
 			},
 			{
-				name : 'idscheduleoccupation',
-				type : 'int'
-			},
-			{
-				name : 'idUnionjurisdiction',
+				name : 'contractUnionScheduleOccupationId',
 				type : 'int'
 			},
 			{
@@ -72,8 +65,20 @@ Ext.define('CapsPay.model.rules.ProdFeeAssignment', {
 				type : 'string'
 			},
 			{
-				name : 'payProdFee',
+				name : 'payProductionFee',
 				type : 'int'
+			},
+			{
+				name : 'unionId',
+				type : 'string'
+			},
+			{
+				name : 'sheduleName',
+				type : 'string'
+			},
+			{
+				name : 'occupationCode',
+				type : 'string'
 			},
 			{
 				name : 'deleted',
