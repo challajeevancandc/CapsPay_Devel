@@ -12,7 +12,7 @@ Ext.define('CapsPay.view.adminview.rules.consecdaypayband.ConsecDayPayBandModel'
 		/* Consec Day Pay Band store declaration */
 		consecDayPayBandList : {
 			model : 'CapsPay.model.rules.ConsecDayPayBand',
-			autoLoad : false,
+			autoLoad : true,
 			proxy : {
 				type : 'ajax',
 				url : 'consecDayPayBandController/getConsecDayPayBandList',
@@ -21,7 +21,20 @@ Ext.define('CapsPay.view.adminview.rules.consecdaypayband.ConsecDayPayBandModel'
 					rootProperty : ''
 				}
 			}
+		},
+		consecDayPayBandEfectiveDateComboList : {
+			fields : [{name:'id',type : 'int'},{name : 'effectiveDate',type:'string'}],
+			autoLoad : false,
+			proxy : {
+				type : 'ajax',
+				url : 'consecDayPayBandController/getConsecDayPayBandEfectiveDateComboList',
+				reader : {
+					type : 'json',
+					rootProperty : ''
+				}
+			}
 		}
+
 	/* declaration end */
 	}
 });

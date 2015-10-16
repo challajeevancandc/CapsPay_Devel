@@ -19,39 +19,43 @@ Ext.define('CapsPay.view.adminview.rules.consecdaypayband.ConsecDayPayBandForm',
 	fieldDefaults : {
 		labelSeparator : ''
 	},
-	items : [{
-		xtype : 'customtextfield',
-		fieldLabel : 'ConsecutiveDay PayBand Id',
-		hidden : true,
-		name : 'consecutiveDayPayBandId',
-		anchor : '70%'
-	}, {
-		xtype : 'customtextfield',
-		fieldLabel : 'UpdateCount',
-		hidden : true,
-		name : 'updateCount',
-		anchor : '70%'
-	},{
+	items : [
+		{
 		xtype : 'form',
 		border : false,
-		reference : 'consecdaypaybandform',
-		items : [ {
+		reference : 'consecDayPayBandInfoForm',
+		items : [ 
+			//hidden field is used to save or update the form detail
+			{
+				xtype : 'hiddenfield',
+				name : 'consecutiveDayPayBandId'
+			}, {
+				xtype : 'hiddenfield',
+				name : 'updateCount'
+			},
+			// end         
+		{
 			xtype : 'customtextfield',
 			fieldLabel : 'Incr Name',
-			width : '55%',
-			maxWIdth : 450,
+			width : '100%',
+			maxWidth : 530,
 			labelWidth : 100,
+			allowBlank : false,
+			reference : 'payBandNameField',
 			name : 'payBandName'
 		}, {
 			xtype : 'customtextarea',
 			fieldLabel : 'Description',
-			width : '55%',
-			maxWIdth : 450,
+			width : '100%',
+			maxWidth : 530,
 			labelWidth : 100,
+			allowBlank : false,
 			name : 'description'
 		}, {
 			xtype : 'checkbox',
 			fieldLabel : 'Is Active',
+			inputValue : 1,
+			uncheckedValue : 0,
 			labelWidth : 100,
 			name : 'isActive'
 		} ]
@@ -59,7 +63,7 @@ Ext.define('CapsPay.view.adminview.rules.consecdaypayband.ConsecDayPayBandForm',
 	}, {
 		xtype : 'form',
 		border : false,
-		reference : 'consecdaypaybanddetailsform',
+		reference : 'consecutiveDayPayBandDetailForm',
 		items : [ {
 			xtype : 'fieldcontainer',
 			fieldLabel : 'Effective Date',
@@ -70,302 +74,420 @@ Ext.define('CapsPay.view.adminview.rules.consecdaypayband.ConsecDayPayBandForm',
 			},
 			items : [ {
 				xtype : 'datefield',
-				//width : '15%',
+				allowBlank : false,
 				width : 100,
 				format : Helper.getDefaultDateFormat(),
 				padding : '0 0 0 0',
+				reference : 'effectiveDate',
 				name : 'effectiveDate'
 			}, {
 				xtype : 'combo',
 				selectOnFocus : true,
 				width : '15%',
 				maxWidth : 150,
-				// padding:'0 0 0 10',
-				valueField : 'id',
-				displayField : 'value',
+				valueField : 'effectiveDate',
+				displayField : 'effectiveDate',
+				reference : 'effectiveDateList',
 				queryMode : 'local',
-				name : ''
+				bind : {
+					store : '{consecDayPayBandEfectiveDateComboList}'
+				},
+				submitValue : false,
+				name : 'effectiveDate',
+				listeners : {
+					select : 'onEffectiveDateSelect'
+				}
 			} ]
 		},
 		/* first row */
+		
 		{
 			xtype : 'container',
-//			border : '1 0 0 0',
-			style : 'padding-top : 10px;',
-			/*
-			 * bodyStyle : { paddingTop : 10 },
-			 */
-			layout : 'hbox',
-			items : [
-			         {
-				columnWidth : .19,
-				xtype : 'container',
-				maxWidth : 190,
-				layout : {
-					type : 'vbox',
-					align : 'stretch'
-				},
-				defaults : {
-					maxWidth : 190
-				},
-				items : [ {
-					xtype : 'displayfield',
-					fieldLabel : 'Band',
-//					labelStyle : 'visibility : hidden;',
-					value : 'Repeat Count'
-				}, {
-					xtype : 'numberfield',
-					fieldLabel : '1',
-					hideTrigger : true,
-					maxLength : 2,
-					name:'bandRepeatCount'
-				}, {
-					xtype : 'numberfield',
-					fieldLabel : '2',
-					hideTrigger : true,
-					maxLength : 2,
-					name:'bandRepeatCount'
-				}, {
-					xtype : 'numberfield',
-					fieldLabel : '3',
-					hideTrigger : true,
-					maxLength : 2,
-					name:'bandRepeatCount'
-				}, {
-					xtype : 'numberfield',
-					fieldLabel : '4',
-					hideTrigger : true,
-					maxLength : 2,
-					name:'bandRepeatCount'
-				} ]
-			},{
-				columnWidth : .09,
-				xtype : 'container',
-				margin : '0 0 0 10',
-				maxWidth : 90,
-				layout : {
-					type : 'vbox',
-					align : 'stretch'
-				},
-				defaults : {
-					maxWidth : 90
-				},
-				items : [ {
-					xtype : 'displayfield',
-					fieldLabel : 'Elapsed Hours',
-				}, {
-					xtype : 'numberfield',
-					hideTrigger : true,
-					maxLength : 2,
-					name:'elapsedHrs'
-				}, {
-					xtype : 'numberfield',
-					hideTrigger : true,
-					maxLength : 2,
-					name:'elapsedHrs'
-				}, {
-					xtype : 'numberfield',
-					hideTrigger : true,
-					maxLength : 2,
-					name:'elapsedHrs'
-				}, {
-					xtype : 'numberfield',
-					hideTrigger : true,
-					maxLength : 2,
-					name:'elapsedHrs'
-				} ]
-			}, {
-				columnWidth : .10,
-				xtype : 'container',
-				margin : '0 0 0 10',
-				maxWidth : 100,
-				layout : {
-					type : 'vbox',
-					align : 'stretch'
-				},
-				defaults : {
-					maxWidth : 100
-				},
-				items : [ {
-					xtype : 'displayfield',
-					fieldLabel : 'Pay Code'
-				}, {
-					xtype : 'combo',
-					selectOnFocus : true,
-					valueField : 'payCode',
-					displayField : 'payCodeDesc',
-					queryMode : 'local',
-					forceSelection : true,
-					bind : {
-						store : '{payCodeList}'
-					},
-					listConfig : {
-						minWidth : 500
-					},
-					name : 'payCode'
-				}, {
-					xtype : 'combo',
-					selectOnFocus : true,
-					valueField : 'payCode',
-					displayField : 'payCodeDesc',
-					queryMode : 'local',
-					forceSelection : true,
-					bind : {
-						store : '{payCodeList}'
-					},
-					listConfig : {
-						minWidth : 500
-					},
-					name : 'payCode'
-				}, {
-					xtype : 'combo',
-					selectOnFocus : true,
-					valueField : 'payCode',
-					displayField : 'payCodeDesc',
-					queryMode : 'local',
-					forceSelection : true,
-					bind : {
-						store : '{payCodeList}'
-					},
-					listConfig : {
-						minWidth : 500
-					},
-					name : 'payCode'
-				}, {
-					xtype : 'combo',
-					selectOnFocus : true,
-					valueField : 'payCode',
-					displayField : 'payCodeDesc',
-					queryMode : 'local',
-					forceSelection : true,
-					bind : {
-						store : '{payCodeList}'
-					},
-					listConfig : {
-						minWidth : 500
-					},
-					name : 'payCode'
-				}]
-			},{
-				columnWidth : .09,
-				xtype : 'container',
-				margin : '0 0 0 10',
-				maxWidth : 90,
-				layout : {
-					type : 'vbox',
-					align : 'stretch'
-				},
-				defaults : {
-					maxWidth : 90
-				},
-				items : [ {
-					xtype : 'displayfield',
-					fieldLabel : 'Pay Rate Src'
-				}, {
-					xtype : 'combo',
-					selectOnFocus : true,
-					valueField : 'value',
-					displayField : 'value',
-					queryMode : 'local',
-					forceSelection : true,
-					bind : {
-						store : '{payRateSrcList}'
-					},
-					name : 'payRateSrc'
-				}, {
-					xtype : 'combo',
-					selectOnFocus : true,
-					valueField : 'value',
-					displayField : 'value',
-					queryMode : 'local',
-					forceSelection : true,
-					bind : {
-						store : '{payRateSrcList}'
-					},
-					name : 'payRateSrc'
-				}, {
-					xtype : 'combo',
-					selectOnFocus : true,
-					valueField : 'value',
-					displayField : 'value',
-					queryMode : 'local',
-					forceSelection : true,
-					bind : {
-						store : '{payRateSrcList}'
-					},
-					name : 'payRateSrc'
-				}, {
-					xtype : 'combo',
-					selectOnFocus : true,
-					valueField : 'value',
-					displayField : 'value',
-					queryMode : 'local',
-					forceSelection : true,
-					bind : {
-						store : '{payRateSrcList}'
-					},
-					name : 'payRateSrc'
-				}]
+			layout :{
+				type : 'vbox',
+				pack : 'start'
 			},
-			{
-				columnWidth : .08,
-				xtype : 'container',
-				margin : '0 0 0 10',
-				maxWidth : 80,
-				layout : {
-					type : 'vbox',
-					align : 'stretch'
-				},
-				defaults : {
-					maxWidth : 80
-				},
-				items : [ {
-					xtype : 'displayfield',
-					fieldLabel : 'Pay Hours',
-				}, {
-					xtype : 'customnumberfield',
-					hideTrigger : true,
-					maxLength : 2,
-					name:'payHours'
-				}, {
-					xtype : 'customnumberfield',
-					hideTrigger : true,
-					maxLength : 2,
-					name:'payHours'
-				}, {
-					xtype : 'customnumberfield',
-					hideTrigger : true,
-					maxLength : 2,
-					name:'payHours'
-				}, {
-					xtype : 'customnumberfield',
-					hideTrigger : true,
-					maxLength : 2,
-					name:'payHours'
-				} ]
-			}
-			]
+			items : [
+			      {
+			    	  xtype : 'form',
+			    	  border : false,
+			    	  reference : 'bandNumber1Form',
+			    	  layout : 'hbox',
+			    	  defaults : {
+			    		  width : 80
+			    	  },
+			    	  items : [
+			    	           {
+			    	        	xtype : 'displayfield',
+			   					fieldLabel : 'Band',
+			   					labelAlign : 'top',
+			   					width : 105,
+			   					value : '1',
+			   					submitValue : true,
+			   					name : 'bandNumber'
+			    	           },
+			    	           {
+			    	        	   xtype : 'hiddenfield',
+			    	        	   name : 'consecutiveDayPayBandId'
+			    	           },
+			    	           {
+			    	        	   xtype : 'hiddenfield',
+			    	        	   name : 'consecutiveDayPayBandDetailId'
+			    	           },
+			    	           {
+			    	        	xtype : 'numberfield',
+			   					fieldLabel : 'Repeat Count',
+			   					labelAlign : 'top',
+			   					hideTrigger : true,
+			   					allowDecimals : false,
+			   					maxLength : 2,
+			   					labelWidth : 100,
+			   					minValue : 0,
+			   					value : 0,
+			   					name:'bandRepeatCount'
+			    	           },
+			    	           {
+			    	        	xtype : 'customnumberfield',
+			    	        	margin : '0 0 0 10',
+			   					maxValue : 99,
+			   					fieldLabel : 'Elapsed Hours',
+			   					labelAlign : 'top',
+			   					width : 90,
+			   					name:'elapsedHours'
+			    	           },
+			    	           {
+			    	        	xtype : 'combo',
+			    	        	margin : '0 0 0 10',
+			    	        	fieldLabel : 'Pay Code',
+			    	        	labelAlign : 'top',
+			    	        	labelWidth : 100,
+			   					selectOnFocus : true,
+			   					valueField : 'payCode',
+			   					displayField : 'payCodeDesc',
+			   					queryMode : 'local',
+			   					forceSelection : true,
+			   					bind : {
+			   						store : '{payCodeList}'
+			   					},
+			   					listConfig : {
+			   						minWidth : 500
+			   					},
+			   					name : 'payCode'
+			    	           },
+			    	           {
+			    	        	xtype : 'combo',
+			    	        	margin : '0 0 0 10',
+			    	        	fieldLabel : 'Pay Rate Src',
+			    	        	labelAlign : 'top',
+			    	        	labelWidth : 100,
+			   					selectOnFocus : true,
+			   					valueField : 'value',
+			   					displayField : 'value',
+			   					queryMode : 'local',
+			   					forceSelection : true,
+			   					bind : {
+			   						store : '{payRateSrcList}'
+			   					},
+			   					name : 'payRateSrc'
+			    	           },
+			    	           {
+			    	        	xtype : 'customnumberfield',
+			    	        	margin : '0 0 0 10',
+			    	        	fieldLabel : 'Pay Hours',
+			    	        	labelAlign : 'top',
+			    	        	width : 60,
+			   					maxLength : 9,
+			   					name:'payHours'
+			    	           }
+			    	           ]
+			      } ,
+			      {
+			    	  xtype : 'form',
+			    	  border : false,
+			    	  reference : 'bandNumber2Form',
+			    	  layout : 'hbox',
+			    	  defaults : {
+			    		  width : 80
+			    	  },
+			    	  items : [
+			    	           {
+			    	        	xtype : 'displayfield',
+			   					value : '2',
+			   					fieldLabel : '',
+			   					submitValue : true,
+			   					width : 105,
+			   					name : 'bandNumber'
+			    	           },
+			    	           {
+			    	        	   xtype : 'hiddenfield',
+			    	        	   name : 'consecutiveDayPayBandId'
+			    	           },
+			    	           {
+			    	        	   xtype : 'hiddenfield',
+			    	        	   name : 'consecutiveDayPayBandDetailId'
+			    	           },
+			    	           {
+			    	        	xtype : 'numberfield',
+			    	        	fieldLabel : '',
+			   					labelWidth : 100,
+			   					hideTrigger : true,
+			   					allowDecimals : false,
+			   					maxLength : 2,
+			   					minValue : 0,
+			   					value : 0,
+			   					name:'bandRepeatCount'
+			    	           },
+			    	           {
+			    	        	xtype : 'customnumberfield',
+			    	        	margin : '0 0 0 10',
+			    	        	fieldLabel : '',
+			    	        	width : 90,
+			   					maxValue : 99,
+			   					name:'elapsedHours'
+			    	           },
+			    	           {
+			    	        	xtype : 'combo',
+			    	        	margin : '0 0 0 10',
+			    	        	fieldLabel : '',
+			   					labelWidth : 100,
+			   					selectOnFocus : true,
+			   					valueField : 'payCode',
+			   					displayField : 'payCodeDesc',
+			   					queryMode : 'local',
+			   					forceSelection : true,
+			   					bind : {
+			   						store : '{payCodeList}'
+			   					},
+			   					listConfig : {
+			   						minWidth : 500
+			   					},
+			   					name : 'payCode'
+			    	           },
+			    	           {
+			    	        	xtype : 'combo',
+			    	        	margin : '0 0 0 10',
+			    	        	fieldLabel : '',
+			   					labelWidth : 100,
+			   					selectOnFocus : true,
+			   					valueField : 'value',
+			   					displayField : 'value',
+			   					queryMode : 'local',
+			   					forceSelection : true,
+			   					bind : {
+			   						store : '{payRateSrcList}'
+			   					},
+			   					name : 'payRateSrc'
+			    	           },
+			    	           {
+			    	        	xtype : 'customnumberfield',
+			    	        	margin : '0 0 0 10',
+			    	        	fieldLabel : '',
+			    	        	width : 60,
+			   					maxLength : 9,
+			   					name:'payHours'
+			    	           }
+			    	           ]
+			      } ,
+			      {
+			    	  xtype : 'form',
+			    	  border : false,
+			    	  reference : 'bandNumber3Form',
+			    	  layout : 'hbox',
+			    	  defaults : {
+			    		  width : 80
+			    	  },
+			    	  items : [
+			    	           {
+			    	        	xtype : 'displayfield',
+			   					value : '3',
+			   					fieldLabel : '',
+			   					width : 105,
+			   					submitValue : true,
+			   					name : 'bandNumber'
+			    	           },
+			    	           {
+			    	        	   xtype : 'hiddenfield',
+			    	        	   name : 'consecutiveDayPayBandId'
+			    	           },
+			    	           {
+			    	        	   xtype : 'hiddenfield',
+			    	        	   name : 'consecutiveDayPayBandDetailId'
+			    	           },
+			    	           {
+			    	        	xtype : 'numberfield',
+			    	        	fieldLabel : '',
+			   					labelWidth : 100,
+			   					hideTrigger : true,
+			   					allowDecimals : false,
+			   					maxLength : 2,
+			   					minValue : 0,
+			   					value : 0,
+			   					name:'bandRepeatCount'
+			    	           },
+			    	           {
+			    	        	xtype : 'customnumberfield',
+			    	        	margin : '0 0 0 10',
+			    	        	fieldLabel : '',
+			    	        	width : 90,
+			   					maxValue : 99,
+			   					name:'elapsedHours'
+			    	           },
+			    	           {
+			    	        	xtype : 'combo',
+			    	        	margin : '0 0 0 10',
+			    	        	fieldLabel : '',
+			   					labelWidth : 100,
+			   					selectOnFocus : true,
+			   					valueField : 'payCode',
+			   					displayField : 'payCodeDesc',
+			   					queryMode : 'local',
+			   					forceSelection : true,
+			   					bind : {
+			   						store : '{payCodeList}'
+			   					},
+			   					listConfig : {
+			   						minWidth : 500
+			   					},
+			   					name : 'payCode'
+			    	           },
+			    	           {
+			    	        	xtype : 'combo',
+			    	        	margin : '0 0 0 10',
+			    	        	fieldLabel : '',
+			   					labelWidth : 100,
+			   					selectOnFocus : true,
+			   					valueField : 'value',
+			   					displayField : 'value',
+			   					queryMode : 'local',
+			   					forceSelection : true,
+			   					bind : {
+			   						store : '{payRateSrcList}'
+			   					},
+			   					name : 'payRateSrc'
+			    	           },
+			    	           {
+			    	        	xtype : 'customnumberfield',
+			    	        	margin : '0 0 0 10',
+			    	        	fieldLabel : '',
+			    	        	width : 60,
+			   					maxLength : 9,
+			   					name:'payHours'
+			    	           }
+			    	           ]
+			      } ,
+			      {
+			    	  xtype : 'form',
+			    	  border : false,
+			    	  reference : 'bandNumber4Form',
+			    	  layout : 'hbox',
+			    	  defaults : {
+			    		  width : 80
+			    	  },
+			    	  items : [
+			    	           {
+			    	        	xtype : 'displayfield',
+			   					value : '4',
+			   					fieldLabel : '',
+			   					submitValue : true,
+			   					width : 105,
+			   					name : 'bandNumber'
+			    	           },
+			    	           {
+			    	        	   xtype : 'hiddenfield',
+			    	        	   name : 'consecutiveDayPayBandId'
+			    	           },
+			    	           {
+			    	        	   xtype : 'hiddenfield',
+			    	        	   name : 'consecutiveDayPayBandDetailId'
+			    	           },
+			    	           {
+			    	        	xtype : 'numberfield',
+			    	        	fieldLabel : '',
+			   					labelWidth : 100,
+			   					hideTrigger : true,
+			   					allowDecimals : false,
+			   					minValue : 0,
+			   					value : 0,
+			   					maxLength : 2,
+			   					name:'bandRepeatCount'
+			    	           },
+			    	           {
+			    	        	xtype : 'customnumberfield',
+			    	        	margin : '0 0 0 10',
+			    	        	fieldLabel : '',
+			    	        	width : 90,
+			   					maxValue : 99,
+			   					name:'elapsedHours'
+			    	           },
+			    	           {
+			    	        	xtype : 'combo',
+			    	        	margin : '0 0 0 10',
+			    	        	fieldLabel : '',
+			   					labelWidth : 100,
+			   					selectOnFocus : true,
+			   					valueField : 'payCode',
+			   					displayField : 'payCodeDesc',
+			   					queryMode : 'local',
+			   					forceSelection : true,
+			   					bind : {
+			   						store : '{payCodeList}'
+			   					},
+			   					listConfig : {
+			   						minWidth : 500
+			   					},
+			   					name : 'payCode'
+			    	           },
+			    	           {
+			    	        	xtype : 'combo',
+			    	        	margin : '0 0 0 10',
+			    	        	fieldLabel : '',
+			   					labelWidth : 100,
+			   					selectOnFocus : true,
+			   					valueField : 'value',
+			   					displayField : 'value',
+			   					queryMode : 'local',
+			   					forceSelection : true,
+			   					bind : {
+			   						store : '{payRateSrcList}'
+			   					},
+			   					name : 'payRateSrc'
+			    	           },
+			    	           {
+			    	        	xtype : 'customnumberfield',
+			    	        	margin : '0 0 0 10',
+			    	        	fieldLabel : '',
+			    	        	width : 60,
+			   					maxLength : 9,
+			   					name:'payHours'
+			    	           }
+			    	           ]
+			      } 
+			      ]
 		},
-		/* end of fourth row */
+
 		{
 			xtype : 'container',
 			layout : 'hbox',
 			padding : '5 5 0 0',
 			items : [ {
 				xtype : 'displayfield',
+				submitValue : false,
 				labelWidth : 100,
 				fieldLabel : 'Last updated By'
 			}, {
 				xtype : 'displayfield',
+				submitValue : false,
 				name : 'updateUser'
 			}, {
 				xtype : 'displayfield',
+				submitValue : false,
 				labelSeparator : '',
 				margin : '0 0 0 10',
 				labelWidth : 15,
 				fieldLabel : ' @ '
 			}, {
 				xtype : 'displayfield',
+				submitValue : false,
 				margin : '0 0 0 10',
 				name : 'updateDatetime'
 			} ]
