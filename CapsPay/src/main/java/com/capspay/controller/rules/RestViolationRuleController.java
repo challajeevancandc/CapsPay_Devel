@@ -25,8 +25,8 @@ import com.capspay.service.rules.RestViolationRuleService;
  * 
  */
 @RestController
-public class RestViolationRulesController  extends ErrorHandlingController {
-	private static final Logger logger = LoggerFactory.getLogger(RestViolationRulesController.class);
+public class RestViolationRuleController  extends ErrorHandlingController {
+	private static final Logger logger = LoggerFactory.getLogger(RestViolationRuleController.class);
 
 	@Autowired
 	private RestViolationRuleService restViolationRuleService;
