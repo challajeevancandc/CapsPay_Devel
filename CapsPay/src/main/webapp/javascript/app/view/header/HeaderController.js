@@ -103,7 +103,7 @@ Ext.define('CapsPay.view.header.HeaderController',
         		var tabPanel = Ext.ComponentQuery.query('#centerTabPanelItemId')[0];
         		var clientTab = Ext.ComponentQuery.query('client-client');
         		var projectTab = Ext.ComponentQuery.query('client-projects');
-        		var batchTab = Ext.ComponentQuery.query('project-batches')
+        		var batchTab = Ext.ComponentQuery.query('project-batches');
             	if(clientTab){
             		tabPanel.remove(clientTab[0]);
             	}
@@ -173,7 +173,7 @@ Ext.define('CapsPay.view.header.HeaderController',
             	//fetch current client data
             	//this.getCurrentClientDetail(clientId);
             	//fetch current project data
-            	this.getCurrentProjectDetail(projectId)
+            	this.getCurrentProjectDetail(projectId);
             	
             	/*if (Helper.getTrackingKeySetId() != this.currentTrackingKeySetId) {
             		this.getCurrentTrackingSetDetail(this.currentTrackingKeySetId);
