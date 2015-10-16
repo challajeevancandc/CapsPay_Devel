@@ -11,8 +11,12 @@ import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.bind.annotation.RestController;
 
-import com.capspay.dto.combo.RestViolationRulesComboDto;
-import com.capspay.service.rules.RestViolationRulesService;
+import com.capspay.controller.ErrorHandlingController;
+import com.capspay.dto.combo.RestViolationRuleComboDto;
+import com.capspay.dto.combo.RulesEffectiveDateComboDto;
+import com.capspay.dto.rules.RestViolationRuleDetailDto;
+import com.capspay.dto.rules.RestViolationRuleDto;
+import com.capspay.service.rules.RestViolationRuleService;
 
 /**
  * Rules - Rest Violation Rules Controller
@@ -21,11 +25,11 @@ import com.capspay.service.rules.RestViolationRulesService;
  * 
  */
 @RestController
-public class RestViolationRulesController {
+public class RestViolationRulesController  extends ErrorHandlingController {
 	private static final Logger logger = LoggerFactory.getLogger(RestViolationRulesController.class);
 
 	@Autowired
-	private RestViolationRulesService restViolationRulesService;
+	private RestViolationRuleService restViolationRuleService;
 
 	/**
 	 * To get the RestViolationRules combo list for RestViolationRules page
@@ -37,47 +41,44 @@ public class RestViolationRulesController {
 
 	@RequestMapping(value = "/restViolationRulesController/getRestViolationRulesComboList", method = RequestMethod.GET)
 	public @ResponseBody
-	List<RestViolationRulesComboDto> getRestViolationRulesComboList() {
-		logger.info("RestViolationRulesController -> getRestViolationRulesComboList");
-		List<RestViolationRulesComboDto> restViolationRulesComboDtos = this.restViolationRulesService.getRestViolationRulesComboList();
+	List<RestViolationRuleComboDto> getRestViolationRulesComboList() throws Exception{
+		logger.info("RestViolationRulesController -> getRestViolationRuleComboList");
+		List<RestViolationRuleComboDto> restViolationRulesComboDtos = this.restViolationRuleService.getRestViolationRuleComboList();
 		return restViolationRulesComboDtos;
 	}
 
-	/**
-	 * get all Rest Violation Rules list of Rules section(admin)
-	 * 
-	 * @return
-	 */
-
-	@RequestMapping(value = "/restViolationRulesController/getRestViolationRulesList", method = RequestMethod.GET)
+	@RequestMapping(value = "/restViolationRulesController/getRestViolationRuleList", method = RequestMethod.GET)
 	public @ResponseBody
-	List<Object> getRestViolationRulesList() {
-		try {
-			logger.info("RestViolationRulesController -> getRestViolationRulesList");
-
-		} catch (Exception e) {
-			e.printStackTrace();
-		}
-		return null;
+	List<RestViolationRuleDto> getRestViolationRuleList() throws Exception {
+		logger.info("RestViolationRuleController -> getRestViolationRuleList");
+		List<RestViolationRuleDto> restViolationRuleDto = this.restViolationRuleService.getRestViolationRuleList();
+		return restViolationRuleDto;
 	}
 	
-	/**
-	 * For adding/Updating/Deleting Rest Violation Rules
-	 * 
-	 */
-	@RequestMapping(value = "/restViolationRulesController/saveOrUpdateRestViolationRules", method = RequestMethod.POST, headers = "Accept=application/json")
+	@RequestMapping(value = "/restViolationRulesController/getRestViolationRuleEfectiveDateList", method = RequestMethod.GET)
 	public @ResponseBody
-	Object saveOrUpdateRestViolationRules(@RequestBody Object object) {
-		try {
-			logger.info("RestViolationRulesController -> saveOrUpdateRestViolationRules");
-		} catch (Exception e) {
-			e.printStackTrace();
-		}
-		return null;
+	List<RulesEffectiveDateComboDto> getRestViolationRuleEffectiveDates(final Long restViolationRuleId) throws Exception {
+		logger.info("RestViolationRuleController -> getRestViolationRuleEffectiveDates");
+		List<RulesEffectiveDateComboDto> restViolationRuleDtos = this.restViolationRuleService.getRestViolationRuleEffectiveDateList(restViolationRuleId);
+		return restViolationRuleDtos;
 	}
 	
-	public void setRestViolationRulesService(RestViolationRulesService restViolationRulesService) {
-		this.restViolationRulesService = restViolationRulesService;
+	@RequestMapping(value = "/restViolationRuleController/getRestViolationRuleDetails", method = RequestMethod.GET)
+	public @ResponseBody
+	RestViolationRuleDetailDto getRestViolationRuleDetails(final Long restViolationRuleId, final String effectiveDate) throws Exception {
+		logger.info("RestViolationRuleController -> getOtRuleHeaderDetails");
+		return this.restViolationRuleService.getRestViolationRuleDetailsList(restViolationRuleId, effectiveDate);
+	}
+
+	@RequestMapping(value = "/restViolationRuleController/saveOrUpdateRestViolationRule", method = RequestMethod.POST, headers = "Accept=application/json")
+	public @ResponseBody
+	RestViolationRuleDto saveOrUpdateRestViolationRule(@RequestBody RestViolationRuleDto restViolationRuleDto) throws Exception {
+		logger.info("RestViolationRuleController -> saveOrUpdateRestViolationRule");
+		return restViolationRuleService.saveOrUpdatRestViolationRule(restViolationRuleDto);
+	}
+	
+	public void setRestViolationRuleService(RestViolationRuleService restViolationRuleService) {
+		this.restViolationRuleService = restViolationRuleService;
 	}
 
 }

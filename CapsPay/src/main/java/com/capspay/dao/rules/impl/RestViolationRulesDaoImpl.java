@@ -11,7 +11,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Repository;
 
 import com.capspay.dao.rules.RestViolationRulesDao;
-import com.capspay.model.rules.RestViolationRules;
+import com.capspay.model.rules.RestViolationRule;
 
 /**
  * DB layer for hg_rest_violation_rule(RestViolationRules) table
@@ -33,12 +33,12 @@ public class RestViolationRulesDaoImpl implements RestViolationRulesDao {
 
 	@Override
 	@SuppressWarnings("unchecked")
-	public List<RestViolationRules> getRestViolationRulesComboList() {
-		List<RestViolationRules> restViolationRulesComboList = new ArrayList<RestViolationRules>();
+	public List<RestViolationRule> getRestViolationRulesComboList() {
+		List<RestViolationRule> restViolationRulesComboList = new ArrayList<RestViolationRule>();
 		logger.info("RestViolationRulesDaoImpl -> getRestViolationRulesComboList");
 		
 		try {
-			return (List<RestViolationRules>) entityManager.createNamedQuery(RestViolationRules.GET_REST_VIOLATION_RULES_COMBO_LIST_BY_RULES).getResultList();
+			//return (List<RestViolationRule>) entityManager.createNamedQuery(RestViolationRule.GET_REST_VIOLATION_RULES_COMBO_LIST_BY_RULES).getResultList();
 		} catch (Exception e) {
 			e.printStackTrace();
 		}

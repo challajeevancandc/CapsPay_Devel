@@ -2,9 +2,9 @@ package com.capspay.dao.rules;
 
 import java.util.List;
 
-import com.capspay.model.rules.RestViolationRules;
+import com.capspay.model.rules.RestViolationRule;
 
 public interface RestViolationRulesDao {
 
-	List<RestViolationRules> getRestViolationRulesComboList();
+	List<RestViolationRule> getRestViolationRulesComboList();
 }

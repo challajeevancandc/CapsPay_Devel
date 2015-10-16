@@ -1,0 +1,365 @@
+package com.capspay.dto.rules;
+
+import java.io.Serializable;
+import java.math.BigDecimal;
+import java.util.Date;
+
+public class RestViolationRuleDetailDto implements Serializable {
+
+	private static final long serialVersionUID = -6656832648497265247L;
+
+	private Long restViolationRuleDetailId;
+	private Long restViolationRuleId;
+	private BigDecimal band1Daily;
+	private Integer interval;
+	private BigDecimal band2Daily;
+	private BigDecimal band3Daily;
+	private String rule1PaymentDaily;
+	private String rule1DurationDaily;
+	private String rule2PaymentDaily;
+	private String rule2DurationDaily;
+	private String rule3PaymentDaily;
+	private String rule3DurationDaily;
+	private BigDecimal weeklyDay1StartTime;
+	private String weekly5DayPaymentBand1;
+	private String weekly5DayDurationBand1;
+	private BigDecimal weekly5DayWeekendLengthBand1;
+	private String weekly5DayPaymentBand2;
+	private String weekly5DayDurationBand2;
+	private BigDecimal weekly5DayWeekendLenthBand2;
+	private String weekly6DayPayment;
+	private String weekly6DayDuration;
+	private BigDecimal weekly6dayWeekendLength;
+	private String weekly7DayPayment;
+	private String weekly7DayDuration;
+	private BigDecimal weekly7DayWeekendLength;
+	private BigDecimal rvTotalCap;
+	private Integer rvMultiplierCap;
+	private BigDecimal amAdjustmentHours;
+	private BigDecimal pmAdjustmentHours;
+	private Integer portalToPortal;
+	private Integer isMultiBand;
+	private Integer includeTravelAm;
+	private Integer includeTravelPm;
+	private Integer includeMakeupAm;
+	private Integer includeMakeupPm;
+	private Integer allowOverrides;
+	private Integer calcOnElapsed;
+	private Date effectiveDate;
+	private Integer deleted;
+
+	public Long getRestViolationRuleDetailId() {
+		return restViolationRuleDetailId;
+	}
+
+	public void setRestViolationRuleDetailId(Long restViolationRuleDetailId) {
+		this.restViolationRuleDetailId = restViolationRuleDetailId;
+	}
+
+	public Long getRestViolationRuleId() {
+		return restViolationRuleId;
+	}
+
+	public void setRestViolationRuleId(Long restViolationRuleId) {
+		this.restViolationRuleId = restViolationRuleId;
+	}
+
+	public BigDecimal getBand1Daily() {
+		return band1Daily;
+	}
+
+	public void setBand1Daily(BigDecimal band1Daily) {
+		this.band1Daily = band1Daily;
+	}
+
+	public Integer getInterval() {
+		return interval;
+	}
+
+	public void setInterval(Integer interval) {
+		this.interval = interval;
+	}
+
+	public BigDecimal getBand2Daily() {
+		return band2Daily;
+	}
+
+	public void setBand2Daily(BigDecimal band2Daily) {
+		this.band2Daily = band2Daily;
+	}
+
+	public BigDecimal getBand3Daily() {
+		return band3Daily;
+	}
+
+	public void setBand3Daily(BigDecimal band3Daily) {
+		this.band3Daily = band3Daily;
+	}
+
+	public String getRule1PaymentDaily() {
+		return rule1PaymentDaily;
+	}
+
+	public void setRule1PaymentDaily(String rule1PaymentDaily) {
+		this.rule1PaymentDaily = rule1PaymentDaily;
+	}
+
+	public String getRule1DurationDaily() {
+		return rule1DurationDaily;
+	}
+
+	public void setRule1DurationDaily(String rule1DurationDaily) {
+		this.rule1DurationDaily = rule1DurationDaily;
+	}
+
+	public String getRule2PaymentDaily() {
+		return rule2PaymentDaily;
+	}
+
+	public void setRule2PaymentDaily(String rule2PaymentDaily) {
+		this.rule2PaymentDaily = rule2PaymentDaily;
+	}
+
+	public String getRule2DurationDaily() {
+		return rule2DurationDaily;
+	}
+
+	public void setRule2DurationDaily(String rule2DurationDaily) {
+		this.rule2DurationDaily = rule2DurationDaily;
+	}
+
+	public String getRule3PaymentDaily() {
+		return rule3PaymentDaily;
+	}
+
+	public void setRule3PaymentDaily(String rule3PaymentDaily) {
+		this.rule3PaymentDaily = rule3PaymentDaily;
+	}
+
+	public String getRule3DurationDaily() {
+		return rule3DurationDaily;
+	}
+
+	public void setRule3DurationDaily(String rule3DurationDaily) {
+		this.rule3DurationDaily = rule3DurationDaily;
+	}
+
+	public BigDecimal getWeeklyDay1StartTime() {
+		return weeklyDay1StartTime;
+	}
+
+	public void setWeeklyDay1StartTime(BigDecimal weeklyDay1StartTime) {
+		this.weeklyDay1StartTime = weeklyDay1StartTime;
+	}
+
+	public String getWeekly5DayPaymentBand1() {
+		return weekly5DayPaymentBand1;
+	}
+
+	public void setWeekly5DayPaymentBand1(String weekly5DayPaymentBand1) {
+		this.weekly5DayPaymentBand1 = weekly5DayPaymentBand1;
+	}
+
+	public String getWeekly5DayDurationBand1() {
+		return weekly5DayDurationBand1;
+	}
+
+	public void setWeekly5DayDurationBand1(String weekly5DayDurationBand1) {
+		this.weekly5DayDurationBand1 = weekly5DayDurationBand1;
+	}
+
+	public BigDecimal getWeekly5DayWeekendLengthBand1() {
+		return weekly5DayWeekendLengthBand1;
+	}
+
+	public void setWeekly5DayWeekendLengthBand1(
+			BigDecimal weekly5DayWeekendLengthBand1) {
+		this.weekly5DayWeekendLengthBand1 = weekly5DayWeekendLengthBand1;
+	}
+
+	public String getWeekly5DayPaymentBand2() {
+		return weekly5DayPaymentBand2;
+	}
+
+	public void setWeekly5DayPaymentBand2(String weekly5DayPaymentBand2) {
+		this.weekly5DayPaymentBand2 = weekly5DayPaymentBand2;
+	}
+
+	public String getWeekly5DayDurationBand2() {
+		return weekly5DayDurationBand2;
+	}
+
+	public void setWeekly5DayDurationBand2(String weekly5DayDurationBand2) {
+		this.weekly5DayDurationBand2 = weekly5DayDurationBand2;
+	}
+
+	public BigDecimal getWeekly5DayWeekendLenthBand2() {
+		return weekly5DayWeekendLenthBand2;
+	}
+
+	public void setWeekly5DayWeekendLenthBand2(
+			BigDecimal weekly5DayWeekendLenthBand2) {
+		this.weekly5DayWeekendLenthBand2 = weekly5DayWeekendLenthBand2;
+	}
+
+	public String getWeekly6DayPayment() {
+		return weekly6DayPayment;
+	}
+
+	public void setWeekly6DayPayment(String weekly6DayPayment) {
+		this.weekly6DayPayment = weekly6DayPayment;
+	}
+
+	public String getWeekly6DayDuration() {
+		return weekly6DayDuration;
+	}
+
+	public void setWeekly6DayDuration(String weekly6DayDuration) {
+		this.weekly6DayDuration = weekly6DayDuration;
+	}
+
+	public BigDecimal getWeekly6dayWeekendLength() {
+		return weekly6dayWeekendLength;
+	}
+
+	public void setWeekly6dayWeekendLength(BigDecimal weekly6dayWeekendLength) {
+		this.weekly6dayWeekendLength = weekly6dayWeekendLength;
+	}
+
+	public String getWeekly7DayPayment() {
+		return weekly7DayPayment;
+	}
+
+	public void setWeekly7DayPayment(String weekly7DayPayment) {
+		this.weekly7DayPayment = weekly7DayPayment;
+	}
+
+	public String getWeekly7DayDuration() {
+		return weekly7DayDuration;
+	}
+
+	public void setWeekly7DayDuration(String weekly7DayDuration) {
+		this.weekly7DayDuration = weekly7DayDuration;
+	}
+
+	public BigDecimal getWeekly7DayWeekendLength() {
+		return weekly7DayWeekendLength;
+	}
+
+	public void setWeekly7DayWeekendLength(BigDecimal weekly7DayWeekendLength) {
+		this.weekly7DayWeekendLength = weekly7DayWeekendLength;
+	}
+
+	public BigDecimal getRvTotalCap() {
+		return rvTotalCap;
+	}
+
+	public void setRvTotalCap(BigDecimal rvTotalCap) {
+		this.rvTotalCap = rvTotalCap;
+	}
+
+	public Integer getRvMultiplierCap() {
+		return rvMultiplierCap;
+	}
+
+	public void setRvMultiplierCap(Integer rvMultiplierCap) {
+		this.rvMultiplierCap = rvMultiplierCap;
+	}
+
+	public BigDecimal getAmAdjustmentHours() {
+		return amAdjustmentHours;
+	}
+
+	public void setAmAdjustmentHours(BigDecimal amAdjustmentHours) {
+		this.amAdjustmentHours = amAdjustmentHours;
+	}
+
+	public BigDecimal getPmAdjustmentHours() {
+		return pmAdjustmentHours;
+	}
+
+	public void setPmAdjustmentHours(BigDecimal pmAdjustmentHours) {
+		this.pmAdjustmentHours = pmAdjustmentHours;
+	}
+
+	public Integer getPortalToPortal() {
+		return portalToPortal;
+	}
+
+	public void setPortalToPortal(Integer portalToPortal) {
+		this.portalToPortal = portalToPortal;
+	}
+
+	public Integer getIsMultiBand() {
+		return isMultiBand;
+	}
+
+	public void setIsMultiBand(Integer isMultiBand) {
+		this.isMultiBand = isMultiBand;
+	}
+
+	public Integer getIncludeTravelAm() {
+		return includeTravelAm;
+	}
+
+	public void setIncludeTravelAm(Integer includeTravelAm) {
+		this.includeTravelAm = includeTravelAm;
+	}
+
+	public Integer getIncludeTravelPm() {
+		return includeTravelPm;
+	}
+
+	public void setIncludeTravelPm(Integer includeTravelPm) {
+		this.includeTravelPm = includeTravelPm;
+	}
+
+	public Integer getIncludeMakeupAm() {
+		return includeMakeupAm;
+	}
+
+	public void setIncludeMakeupAm(Integer includeMakeupAm) {
+		this.includeMakeupAm = includeMakeupAm;
+	}
+
+	public Integer getIncludeMakeupPm() {
+		return includeMakeupPm;
+	}
+
+	public void setIncludeMakeupPm(Integer includeMakeupPm) {
+		this.includeMakeupPm = includeMakeupPm;
+	}
+
+	public Integer getAllowOverrides() {
+		return allowOverrides;
+	}
+
+	public void setAllowOverrides(Integer allowOverrides) {
+		this.allowOverrides = allowOverrides;
+	}
+
+	public Integer getCalcOnElapsed() {
+		return calcOnElapsed;
+	}
+
+	public void setCalcOnElapsed(Integer calcOnElapsed) {
+		this.calcOnElapsed = calcOnElapsed;
+	}
+
+	public Date getEffectiveDate() {
+		return effectiveDate;
+	}
+
+	public void setEffectiveDate(Date effectiveDate) {
+		this.effectiveDate = effectiveDate;
+	}
+
+	public Integer getDeleted() {
+		return deleted;
+	}
+
+	public void setDeleted(Integer deleted) {
+		this.deleted = deleted;
+	}
+
+}

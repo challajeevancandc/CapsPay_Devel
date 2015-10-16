@@ -2,12 +2,13 @@ package com.capspay.dto.rules;
 
 import java.io.Serializable;
 import java.util.Date;
+import java.util.List;
 
-public class RestViolationRulesDto implements Serializable {
+public class RestViolationRuleDto implements Serializable {
 
 	private static final long serialVersionUID = 3563787167049221738L;
 
-	private Long id;
+	private Long restViolationRuleId;
 	private String ruleName;
 	private String description;
 	private Integer isActive;
@@ -16,13 +17,14 @@ public class RestViolationRulesDto implements Serializable {
 	private Date updateDatetime;
 	private Long updateUser;
 	private Boolean success = false;
+	private List<RestViolationRuleDetailDto> restViolationRuleDetailDtoList;
 
-	public Long getId() {
-		return id;
+	public Long getRestViolationRuleId() {
+		return restViolationRuleId;
 	}
 
-	public void setId(Long id) {
-		this.id = id;
+	public void setRestViolationRuleId(Long restViolationRuleId) {
+		this.restViolationRuleId = restViolationRuleId;
 	}
 
 	public String getRuleName() {
@@ -87,6 +89,15 @@ public class RestViolationRulesDto implements Serializable {
 
 	public void setSuccess(Boolean success) {
 		this.success = success;
+	}
+
+	public List<RestViolationRuleDetailDto> getRestViolationRuleDetailDtoList() {
+		return restViolationRuleDetailDtoList;
+	}
+
+	public void setRestViolationRuleDetailDtoList(
+			List<RestViolationRuleDetailDto> restViolationRuleDetailDtoList) {
+		this.restViolationRuleDetailDtoList = restViolationRuleDetailDtoList;
 	}
 
 }

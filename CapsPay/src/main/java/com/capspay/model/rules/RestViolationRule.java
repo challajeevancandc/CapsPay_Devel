@@ -2,14 +2,19 @@ package com.capspay.model.rules;
 
 import java.io.Serializable;
 import java.util.Date;
+import java.util.List;
 
+import javax.persistence.CascadeType;
 import javax.persistence.Column;
 import javax.persistence.Entity;
+import javax.persistence.FetchType;
 import javax.persistence.GeneratedValue;
 import javax.persistence.GenerationType;
 import javax.persistence.Id;
+import javax.persistence.JoinColumn;
 import javax.persistence.NamedQueries;
 import javax.persistence.NamedQuery;
+import javax.persistence.OneToMany;
 import javax.persistence.Table;
 
 /**
@@ -19,18 +24,18 @@ import javax.persistence.Table;
  * 
  */
 @NamedQueries({
-  	@NamedQuery(name="RestViolationRules.getRestViolationRulesComboListByRules" , 
-  	                      query="SELECT r FROM RestViolationRules r WHERE r.deleted = 0 ORDER BY ruleName ")	                      
+  	@NamedQuery(name="RestViolationRule.getRestViolationRulesList" , 
+  	                      query="SELECT r FROM RestViolationRule r WHERE r.deleted = 0 ORDER BY ruleName ")	                      
 })
 
 
 @Entity
 @Table(name = "hg_rest_violation_rule")
-public class RestViolationRules implements Serializable {
+public class RestViolationRule implements Serializable {
 
 	private static final long serialVersionUID = -3962332905070495126L;
 
-	public static final String GET_REST_VIOLATION_RULES_COMBO_LIST_BY_RULES = "RestViolationRules.getRestViolationRulesComboListByRules";
+	public static final String GET_REST_VIOLATION_RULES_LIST = "RestViolationRule.getRestViolationRulesList";
 	
 	
 	@Id
@@ -58,6 +63,10 @@ public class RestViolationRules implements Serializable {
 
 	@Column(name = "update_user")
 	private Long updateUser;
+	
+	@OneToMany(orphanRemoval = true, fetch = FetchType.LAZY, cascade =  CascadeType.PERSIST)
+	@JoinColumn(name="idhg_rest_violation_rule")
+	List<RestViolationRuleDetail> restViolationRuleDetailList;
 	
 	public Long getRestViolationRuleId() {
 		return restViolationRuleId;
@@ -96,11 +105,7 @@ public class RestViolationRules implements Serializable {
 	}
 
 	public void setDeleted(Integer deleted) {
-		if (deleted == null) {
-			this.deleted = 0;
-		} else {
-			this.deleted = deleted;
-		}
+		this.deleted = deleted;
 	}
 
 	public Integer getUpdateCount() {
@@ -108,11 +113,7 @@ public class RestViolationRules implements Serializable {
 	}
 
 	public void setUpdateCount(Integer updateCount) {
-		if (updateCount == null) {
-			this.updateCount = 0;
-		} else {
-			this.updateCount = updateCount + 1;
-		}
+		this.updateCount = updateCount;
 	}
 
 	public Date getUpdateDatetime() {
@@ -120,12 +121,7 @@ public class RestViolationRules implements Serializable {
 	}
 
 	public void setUpdateDatetime(Date updateDatetime) {
-		Date today = new Date();
-		if (updateDatetime == null) {
-			this.updateDatetime = today;
-		} else {
-			this.updateDatetime = updateDatetime;
-		}
+		this.updateDatetime = updateDatetime;
 	}
 
 	public Long getUpdateUser() {
@@ -134,6 +130,15 @@ public class RestViolationRules implements Serializable {
 
 	public void setUpdateUser(Long updateUser) {
 		this.updateUser = updateUser;
+	}
+
+	public List<RestViolationRuleDetail> getRestViolationRuleDetailList() {
+		return restViolationRuleDetailList;
+	}
+
+	public void setRestViolationRuleDetailList(
+			List<RestViolationRuleDetail> restViolationRuleDetailList) {
+		this.restViolationRuleDetailList = restViolationRuleDetailList;
 	}
 	
 	
