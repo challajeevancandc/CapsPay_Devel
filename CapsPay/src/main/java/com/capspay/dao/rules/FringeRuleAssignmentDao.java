@@ -1,0 +1,13 @@
+package com.capspay.dao.rules;
+
+import java.util.List;
+
+import com.capspay.dto.rules.FringeRuleAssignmentDto;
+import com.capspay.model.rules.FringeRuleAssignment;
+
+public interface FringeRuleAssignmentDao {
+
+	List<FringeRuleAssignmentDto> getFringeRuleAssignmentList(Long contractId);
+
+	 FringeRuleAssignment saveOrUpdateFringeRuleAssignment(FringeRuleAssignment  fringeRuleAssignment);
+}
