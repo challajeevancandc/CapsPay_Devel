@@ -34,9 +34,7 @@ public class WcGroupDto implements Serializable {
 	private Date updateDatetime;
 	
 	private Long updateUser;
-	
-	private String wcGroupDesc;
-	
+		
 	private String message = "";
 	
 
@@ -151,14 +149,6 @@ public class WcGroupDto implements Serializable {
 
 	public void setUpdateUser(Long updateUser) {
 		this.updateUser = updateUser;
-	}
-
-	public String getWcGroupDesc() {
-		return wcGroupDesc;
-	}
-
-	public void setWcGroupDesc(String wcGroupDesc) {
-		this.wcGroupDesc = wcGroupDesc;
 	}
 
 	public String getMessage() {

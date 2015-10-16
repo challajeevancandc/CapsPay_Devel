@@ -11,5 +11,5 @@ public interface WcGroupService {
 
 	WcGroupDto saveOrUpdateWcGroup(WcGroupDto wcGroupDto) throws Exception;
 
-	List<WcGroupComboDto> getWcGroupComboList(String filterParam) throws Exception;
+	List<WcGroupComboDto> getWcGroupComboList() throws Exception;
 }

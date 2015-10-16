@@ -42,12 +42,16 @@ Ext.define('CapsPay.view.adminview.client.clients.ClientsModel', {
 				}
 			}
 		},
-		clietTypeComboList : {
-			model : 'CapsPay.model.client.Clients',
+		// client Type combo list from lookup by CLIENT-TYPE
+		clientTypeComboList : {
+			model : 'CapsPay.model.system.LookUpTable',
 			autoLoad : true,
 			proxy : {
 				type : 'ajax',
-				url : 'clientController/getClietTypeComboList',
+				url : 'lookupController/getContractTypeList',
+				extraParams : {
+					lookupName : 'CLIENT-TYPE'
+				},
 				reader : {
 					type : 'json',
 					rootProperty : ''
@@ -67,11 +71,14 @@ Ext.define('CapsPay.view.adminview.client.clients.ClientsModel', {
 			}
 		},
 		defaultDepartmentComboList : {
-			model : 'CapsPay.model.client.Clients',
+			model : 'CapsPay.model.system.LookUpTable',
 			autoLoad : true,
 			proxy : {
 				type : 'ajax',
-				url : 'clientController/getDefaultDepartmentComboList',
+				url : 'lookupController/getContractTypeList',
+				extraParams : {
+					lookupName : 'AM-DEPARTMENT'
+				},
 				reader : {
 					type : 'json',
 					rootProperty : ''
@@ -81,15 +88,17 @@ Ext.define('CapsPay.view.adminview.client.clients.ClientsModel', {
 		reportGroupComboList : {
 			model : 'CapsPay.model.reports.ReportGroup',
 			autoLoad : true,
+			autoDestroy : true,
 			proxy : {
 				type : 'ajax',
-				url : 'reportGroupController/getReportGroupComboList',
+				url : 'reportGroupController/getReportGroupComboWithDetailList',
 				reader : {
 					type : 'json',
-					rootProperty : 'Clients'
+					rootProperty : ''
 				}
 			}
 		},
+		
 		diskFormatComboList : {
 			model : 'CapsPay.model.setup.DiskFormat',
 			autoLoad : true,
@@ -98,40 +107,45 @@ Ext.define('CapsPay.view.adminview.client.clients.ClientsModel', {
 				url : 'diskFormatController/getDiskFormatComboList',
 				reader : {
 					type : 'json',
-					rootProperty : 'Clients'
+					rootProperty : ''
 				}
 			}
 		},
+		//for Cost  group combo
 		costGroupComboList : {
 			model : 'CapsPay.model.setup.CostGroup',
-			autoLoad : true,
+			autoLoad : false,
+			autoDestroy : true,
 			proxy : {
 				type : 'ajax',
 				url : 'costGroupController/getCostGroupComboList',
-				reader : {
-					type : 'json',
-					rootProperty : 'Clients'
-				}
-			}
-		},
-		clientParentComboList : {
-			model : 'CapsPay.model.client.Clients',
-			autoLoad : true,
-			proxy : {
-				type : 'ajax',
-				url : 'clientController/getClientParentComboList',
 				reader : {
 					type : 'json',
 					rootProperty : ''
 				}
 			}
 		},
-		defaultProjectSpecialRuleComboList : {
+		clientParentComboList : {
 			model : 'CapsPay.model.client.Clients',
+			autoLoad : false,
+			proxy : {
+				type : 'ajax',
+				url : 'clientController/clientHeaderComboDtoList',
+				reader : {
+					type : 'json',
+					rootProperty : ''
+				}
+			}
+		},
+		projectSpecialRuleComboList : {
+			model : 'CapsPay.model.system.LookUpTable',
 			autoLoad : true,
 			proxy : {
 				type : 'ajax',
-				url : 'clientController/getDefaultProjectSpecialRuleComboList',
+				url : 'lookupController/getContractTypeList',
+				extraParams : {
+					lookupName : 'PROJECT-SPECIAL-RULE'
+				},
 				reader : {
 					type : 'json',
 					rootProperty : ''
@@ -139,47 +153,40 @@ Ext.define('CapsPay.view.adminview.client.clients.ClientsModel', {
 			}
 		},
 		timecardSOWComboList : {
-			model : 'CapsPay.model.client.Clients',
-			autoLoad : true,
-			proxy : {
-				type : 'ajax',
-				url : 'clientController/getTimecardSOWComboList',
-				reader : {
-					type : 'json',
-					rootProperty : ''
-				}
-			}
+			fields : [ 'timeCardSow', 'timecardSOWDescription' ],
+			data : [ 
+					{"timeCardSow" : "ANY", "timecardSOWDescription" : "ANY - Allow any day as Start Of Week" },
+					{"timeCardSow" : "SUNPRIOR", "timecardSOWDescription" : "SUNPRIOR - Allow any day, but use prior Sunday as Start of Week" },
+					{"timeCardSow" : "SUNONLY", "timecardSOWDescription" : "SUNONLY - Only allow Sundays as Start Of Week" },
+					{"timeCardSow" : "MONONLY", "timecardSOWDescription" : "MONONLY - Only allow Mondays as Start Of Week" }    
+			// ...
+			]
 		},
 		producersWeekSOWComboList : {
-			model : 'CapsPay.model.client.Clients',
-			autoLoad : true,
-			proxy : {
-				type : 'ajax',
-				url : 'clientController/getProducersWeekSOWComboList',
-				reader : {
-					type : 'json',
-					rootProperty : ''
-				}
-			}
+			fields : [ 'producersWeekSow', 'producersWeekSOWDesc' ],
+			data : [ 
+					{"producersWeekSow" : " ", "producersWeekSOWDesc" : " " },
+					{"producersWeekSow" : "ANY", "producersWeekSOWDesc" : "ANY - Allow any day as Start Of Producer's Week" },
+					{"producersWeekSow" : "SUNONLY", "producersWeekSOWDesc" : "SUNONLY - Only allow Sundays as Start Of Producer's Week" },
+					{"producersWeekSow" : "MONONLY", "producersWeekSOWDesc" : "MONONLY - Only allow Mondays as Start Of Producer's Week" }
+			// ...
+			]
 		},
 		premiumOTComboList : {
-			model : 'CapsPay.model.client.Clients',
-			autoLoad : true,
-			proxy : {
-				type : 'ajax',
-				url : 'clientController/getPremiumOTComboList',
-				reader : {
-					type : 'json',
-					rootProperty : ''
-				}
-			}
+			fields : [ 'premiumOT', 'premiumOTDesc' ],
+			data : [ 
+					{"premiumOT" : "1", "premiumOTDesc" : "No Premium OT allowed" },
+					{"premiumOT" : "0", "premiumOTDesc" : "Original Premium OT allowed" },
+					{"premiumOT" : "2", "premiumOTDesc" : "New Premium OT via multipliers allowed" } 
+			// ...
+			]
 		},
-		billingPoolComboList : {
-			model : 'CapsPay.model.client.Clients',
-			autoLoad : true,
+		clientBillingPoolComboList : {
+			model : 'CapsPay.model.setup.ClientBillingPool',
+			autoLoad : false,
 			proxy : {
 				type : 'ajax',
-				url : 'clientController/getBillingPoolComboList',
+				url : 'clientBillingPoolController/getClientBillingPoolComboList',
 				reader : {
 					type : 'json',
 					rootProperty : ''
@@ -211,23 +218,25 @@ Ext.define('CapsPay.view.adminview.client.clients.ClientsModel', {
 			}
 		},
 		checkSubDetailComboList : {
-			model : 'CapsPay.model.client.Clients',
-			autoLoad : true,
-			proxy : {
-				type : 'ajax',
-				url : 'clientController/getCheckSubDetailComboList',
-				reader : {
-					type : 'json',
-					rootProperty : ''
-				}
-			}
+			fields : [ 'checkStubId', 'checkStubType' ],
+			data : [ 
+					{"checkStubId" : "none", "checkStubType" : "None" },
+					{"checkStubId" : "weeklycc", "checkStubType" : "Weekly with CC" },
+					{"checkStubId" : "dailywo", "checkStubType" : "Daily no CC" },
+					{"checkStubId" : "dailycc", "checkStubType" : "Daily with CC" },
+					{"checkStubId" : "feature", "checkStubType" : "Feature" } 
+			// ...
+			]
 		},
 		creditTermsComboList : {
-			model : 'CapsPay.model.client.Clients',
+			model : 'CapsPay.model.system.LookUpTable',
 			autoLoad : true,
 			proxy : {
 				type : 'ajax',
-				url : 'clientController/getCreditTermsComboList',
+				url : 'lookupController/getContractTypeList',
+				extraParams : {
+					lookupName : 'CLIENT_PAYMENT_TERMS'
+				},
 				reader : {
 					type : 'json',
 					rootProperty : ''

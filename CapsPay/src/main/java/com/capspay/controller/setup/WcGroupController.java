@@ -92,7 +92,7 @@ public class WcGroupController extends ErrorHandlingController {
 		logger.info("WcGroupController -> getWcGroupComboList");
 		List<WcGroupComboDto> wcGroupComboDtoList = new ArrayList<WcGroupComboDto>();
 		try {
-			wcGroupComboDtoList = this.wcGroupService.getWcGroupComboList(filterParam);
+			wcGroupComboDtoList = this.wcGroupService.getWcGroupComboList();
 			return wcGroupComboDtoList;
 		} catch (Exception e) {
 			throw e;
