@@ -2,7 +2,7 @@
  
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 
-<mapper namespace="fringeRuleLineMap">
+<mapper namespace="fringeRuleLineSqlMap">
     
 	<select id="getFringeRuleLineList" parameterType="java.lang.Long" resultType="com.capspay.dto.rules.FringeRuleLineDto">
      	SELECT     
