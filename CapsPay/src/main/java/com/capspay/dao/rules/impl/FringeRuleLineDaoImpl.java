@@ -35,7 +35,7 @@ public class FringeRuleLineDaoImpl implements FringeRuleLineDao {
 	@Override
 	public List<FringeRuleLineDto> getFringeRuleLineList(Long fringeRuleId)
 			{
-		return sessionTemplate.selectList("fringeRuleLineMap.getFringeRuleLineList", fringeRuleId);
+		return sessionTemplate.selectList("fringeRuleLineSqlMap.getFringeRuleLineList", fringeRuleId);
 	}
 
 	@Override
@@ -44,7 +44,7 @@ public class FringeRuleLineDaoImpl implements FringeRuleLineDao {
 		Map<String, Object> params = new HashMap<String, Object>();
 		params.put("fringeLineId", fringeLineId);
 		params.put("effectiveDate", effectiveDate);
-		return sessionTemplate.selectOne("fringeRuleLineMap.getFringeRuleLineDetails", params);
+		return sessionTemplate.selectOne("fringeRuleLineSqlMap.getFringeRuleLineDetails", params);
 	}
 
 	@Override
@@ -61,7 +61,7 @@ public class FringeRuleLineDaoImpl implements FringeRuleLineDao {
 
 	@Override
 	public List<RulesEffectiveDateComboDto> getFringeLineEffectiveDateList(Long fringeLineId) {
-		return sessionTemplate.selectList("fringeRuleLineMap.getFringeLineEffectiveDateList", fringeLineId);
+		return sessionTemplate.selectList("fringeRuleLineSqlMap.getFringeLineEffectiveDateList", fringeLineId);
 	}
 
 
