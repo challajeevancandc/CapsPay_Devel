@@ -20,7 +20,9 @@ import javax.persistence.Table;
  */
 @NamedQueries({
   	@NamedQuery(name="ConsecDayRules.getConsecDayRulesComboListByRules" , 
-  	                      query="SELECT cd FROM ConsecDayRules cd WHERE cd.deleted = 0 ORDER BY consecutiveDayRuleName ")	                      
+  	                      query="SELECT cd FROM ConsecDayRules cd WHERE cd.deleted = 0 ORDER BY consecutiveDayRuleName "),
+  	@NamedQuery(name="ConsecDayRules.getConsecDayRuleList" , 
+	                      query="SELECT cd FROM ConsecDayRules cd WHERE cd.deleted = 0 ORDER BY consecutiveDayRuleName ")
 })
 
 
@@ -31,6 +33,8 @@ public class ConsecDayRules implements Serializable {
 	private static final long serialVersionUID = 3642837262218458153L;
 
 	public static final String GET_CONSEC_DAY_RULES_COMBO_LIST_BY_RULES = "ConsecDayRules.getConsecDayRulesComboListByRules";
+	
+	public static final String GET_CONSEC_DAY_RULE_LIST = "ConsecDayRules.getConsecDayRuleList";
 	
 	
 	@Id
