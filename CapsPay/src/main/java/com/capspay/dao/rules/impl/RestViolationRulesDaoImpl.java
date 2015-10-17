@@ -21,8 +21,8 @@ import com.capspay.model.rules.RestViolationRule;
  */
 @Repository
 public class RestViolationRulesDaoImpl implements RestViolationRulesDao {
-	private static final Logger logger = LoggerFactory
-			.getLogger(RestViolationRulesDaoImpl.class);
+	
+	private static final Logger logger = LoggerFactory.getLogger(RestViolationRulesDaoImpl.class);
 
 	@PersistenceContext
 	private EntityManager entityManager;
@@ -32,7 +32,6 @@ public class RestViolationRulesDaoImpl implements RestViolationRulesDao {
 	 */
 
 	@Override
-	@SuppressWarnings("unchecked")
 	public List<RestViolationRule> getRestViolationRulesComboList() {
 		List<RestViolationRule> restViolationRulesComboList = new ArrayList<RestViolationRule>();
 		logger.info("RestViolationRulesDaoImpl -> getRestViolationRulesComboList");

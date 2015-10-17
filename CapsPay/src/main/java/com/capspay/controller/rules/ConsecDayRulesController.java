@@ -1,6 +1,5 @@
 package com.capspay.controller.rules;
 
-import java.util.ArrayList;
 import java.util.List;
 
 import org.slf4j.Logger;
@@ -12,8 +11,10 @@ import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.capspay.controller.ErrorHandlingController;
 import com.capspay.dto.combo.ConsecDayRulesComboDto;
 import com.capspay.dto.combo.RulesEffectiveDateComboDto;
+import com.capspay.dto.rules.ConsecDayRulesDetailDto;
 import com.capspay.dto.rules.ConsecDayRulesDto;
 import com.capspay.service.rules.ConsecDayRulesService;
 
@@ -24,7 +25,8 @@ import com.capspay.service.rules.ConsecDayRulesService;
  * 
  */
 @RestController
-public class ConsecDayRulesController {
+public class ConsecDayRulesController extends ErrorHandlingController {
+	
 	private static final Logger logger = LoggerFactory.getLogger(ConsecDayRulesController.class);
 
 	@Autowired
@@ -36,11 +38,12 @@ public class ConsecDayRulesController {
 	 * 
 	 * @author svangara
 	 * @return
+	 * @throws Exception 
 	 */
 
 	@RequestMapping(value = "/consecDayRulesController/getConsecDayRulesComboList", method = RequestMethod.GET)
 	public @ResponseBody
-	List<ConsecDayRulesComboDto> getConsecDayRulesComboList() {
+	List<ConsecDayRulesComboDto> getConsecDayRulesComboList() throws Exception {
 		logger.info("ConsecDayRulesController -> getConsecDayRulesComboList");
 		List<ConsecDayRulesComboDto> consecDayRulesComboDtos = this.consecDayRulesService.getConsecDayRulesComboList();
 		return consecDayRulesComboDtos;
@@ -50,27 +53,22 @@ public class ConsecDayRulesController {
 	 * get all Consec Day Rules list of Rules section(admin)
 	 * 
 	 * @return
+	 * @throws Exception 
 	 */
 
 	@RequestMapping(value = "/consecDayRulesController/getConsecDayRuleList", method = RequestMethod.GET)
 	public @ResponseBody
-	List<ConsecDayRulesDto> getConsecDayRuleList() {
-		List<ConsecDayRulesDto> consecDayRuleList = new ArrayList<ConsecDayRulesDto>();
-		try {
-			logger.info("ConsecDayRulesController -> getConsecDayRuleList");
-		} catch (Exception e) {
-			e.printStackTrace();
-		}
-		return consecDayRuleList;
+	List<ConsecDayRulesDto> getConsecDayRuleList() throws Exception {
+		logger.info("ConsecDayRulesController -> getConsecDayRuleList");
+		return this.consecDayRulesService.getConsecDayRuleList();
 	}
 	
 	@RequestMapping(value = "/consecDayRulesController/getConsecDayRuleEfectiveDateComboList", method = RequestMethod.GET)
 	public @ResponseBody
-	List<RulesEffectiveDateComboDto> getConsecDayRuleEfectiveDateComboList(final Long consecutiveDayRuleId) {
+	List<RulesEffectiveDateComboDto> getConsecDayRuleEfectiveDateComboList(final Long consecutiveDayRuleId) throws Exception {
 		logger.info("ConsecDayRulesController -> getConsecDayRuleEfectiveDateComboList");
-		//List<RulesEffectiveDateComboDto> consecDayRuleEffectiveDateList = this.consecDayRulesService.getConsecDayRuleEfectiveDateList(consecutiveDayRuleId);
-		//return consecDayRuleEffectiveDateList;
-		return null;
+		List<RulesEffectiveDateComboDto> consecDayRuleEffectiveDateList = this.consecDayRulesService.getConsecDayRuleEfectiveDateList(consecutiveDayRuleId);
+		return consecDayRuleEffectiveDateList;
 	}
 	
 	/**
@@ -78,27 +76,23 @@ public class ConsecDayRulesController {
 	 * 
 	 */
 	
-	@RequestMapping(value = "/consecDayRulesController/getConsecDayRuleDetails", method = RequestMethod.GET)
+	@RequestMapping(value = "/consecDayRulesController/getConsecDayRuleHeaderDetailsList", method = RequestMethod.GET)
 	public @ResponseBody
-	ConsecDayRulesDto getConsecDayRuleDetails(final Long consecutiveDayRuleId, final String effectiveDate) {
+	List<ConsecDayRulesDetailDto> getConsecDayRuleHeaderDetailsList(final Long consecutiveDayRuleId, final String effectiveDate) throws Exception {
 		logger.info("ConsecDayRulesController -> getConsecDayRuleDetails");
-		//this.consecDayRulesService.getConsecDayRuleDetails(consecutiveDayRuleId, effectiveDate);
-		return null;
+		return this.consecDayRulesService.getConsecDayRuleHeaderDetailsList(consecutiveDayRuleId, effectiveDate);
 	}
 	
 	/**
 	 * For adding/Updating/Deleting Consec Day Rules
+	 * @throws Exception 
 	 * 
 	 */
 	@RequestMapping(value = "/consecDayRulesController/saveOrUpdateConsecDayRule", method = RequestMethod.POST, headers = "Accept=application/json")
 	public @ResponseBody
-	ConsecDayRulesDto saveOrUpdateConsecDayRule(@RequestBody ConsecDayRulesDto consecDayRulesDto) {
-		try {
-			logger.info("ConsecDayRulesController -> saveOrUpdateConsecDayRule");
-		} catch (Exception e) {
-			e.printStackTrace();
-		}
-		return null;
+	ConsecDayRulesDto saveOrUpdateConsecDayRule(@RequestBody ConsecDayRulesDto consecDayRulesDto) throws Exception {
+		logger.info("ConsecDayRulesController -> saveOrUpdateConsecDayRule");
+		return this.consecDayRulesService.saveOrUpdateConsecDayRules(consecDayRulesDto);
 	}
 
 	public void setConsecDayRulesService(ConsecDayRulesService consecDayRulesService) {

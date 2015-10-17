@@ -150,7 +150,6 @@ public class RestViolationRuleServiceImpl extends ConcurrencyControllServiceUtil
 			
 			restViolationRule.setUpdateDatetime(new Date());
 			restViolationRule = restViolationRuleDao.saveOrUpdateRestViolationRule(restViolationRule);
-	
 				
 				if (restViolationRuleDto.getRestViolationRuleDetailDtoList()!= null 
 						&& !restViolationRuleDto.getRestViolationRuleDetailDtoList().isEmpty()) {

@@ -35,6 +35,7 @@ public class LoginDaoImpl implements LoginDao {
 	
 	@Override
 	public void updateFailedAttempt(final String userName, final Integer numberOfFailedAttempt, final Integer isLocked) {
+		@SuppressWarnings("rawtypes")
 		Map params = new HashMap();
 		params.put("userName", userName);
 		params.put("numberOfFailedAttempt", numberOfFailedAttempt);
