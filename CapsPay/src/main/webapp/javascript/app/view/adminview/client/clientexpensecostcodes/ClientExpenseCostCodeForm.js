@@ -68,7 +68,6 @@ Ext.define('CapsPay.view.adminview.client.clientexpensecostcodes.ClientExpenseCo
 				selectOnFocus : true,
 				fieldLabel : 'Schedule',
 				maxWidth : 400,
-				allowBlank : false,
 				bind : {
 					store : '{contractUnionScheduleComboListByUnionId}'
 				},

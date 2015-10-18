@@ -2,14 +2,19 @@ package com.capspay.model.rules;
 
 import java.io.Serializable;
 import java.util.Date;
+import java.util.List;
 
+import javax.persistence.CascadeType;
 import javax.persistence.Column;
 import javax.persistence.Entity;
+import javax.persistence.FetchType;
 import javax.persistence.GeneratedValue;
 import javax.persistence.GenerationType;
 import javax.persistence.Id;
+import javax.persistence.JoinColumn;
 import javax.persistence.NamedQueries;
 import javax.persistence.NamedQuery;
+import javax.persistence.OneToMany;
 import javax.persistence.Table;
 
 /**
@@ -73,6 +78,10 @@ public class OtLongDayRule implements Serializable {
 
 	@Column(name = "update_user")
 	private Long updateUser;
+	
+	@OneToMany(orphanRemoval = true, fetch = FetchType.LAZY, cascade =  CascadeType.PERSIST)
+	@JoinColumn(name="idrule_long_day")
+	List<OtLongDayRuleDetail> otLongDayRuleDetailList;
 
 	public Long getOtLongDayRuleId() {
 		return otLongDayRuleId;
@@ -176,5 +185,13 @@ public class OtLongDayRule implements Serializable {
 
 	public void setUpdateUser(Long updateUser) {
 		this.updateUser = updateUser;
+	}
+
+	public List<OtLongDayRuleDetail> getOtLongDayRuleDetailList() {
+		return otLongDayRuleDetailList;
+	}
+
+	public void setOtLongDayRuleDetailList (List<OtLongDayRuleDetail> otLongDayRuleDetailList) {
+		this.otLongDayRuleDetailList = otLongDayRuleDetailList;
 	}
 }

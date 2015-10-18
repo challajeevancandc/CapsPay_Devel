@@ -49,6 +49,7 @@ public class ClientExpenseCostCodeServiceImpl extends ConcurrencyControllService
 
 	@Override
 	public ClientExpenseCostCodeDto saveOrUpdateClientExpenseCostCodeDto(ClientExpenseCostCodeDto clientExpenseCostCodeDto) throws Exception {
+		
 		logger.info("ClientExpenseCostCodeServiceImpl -> saveOrUpdateClientExpenseCostCodeDto");
 		
 		try {
@@ -66,6 +67,9 @@ public class ClientExpenseCostCodeServiceImpl extends ConcurrencyControllService
 			if(clientExpenseCostCode.getContractType() == null){
 				clientExpenseCostCode.setContractType("");
 			}
+			if (clientExpenseCostCode.getHireLocationId() <= 0) {
+				clientExpenseCostCode.setHireLocationId(null);
+			}
 			clientExpenseCostCode.setEffectiveDate(effectiveDate);
 			clientExpenseCostCode = clientExpenseCostCodeDao.saveOrUpdateClientExpenseCostCode(clientExpenseCostCode);
 			BeanUtils.copyProperties(clientExpenseCostCode, clientExpenseCostCodeDto);
@@ -76,7 +80,6 @@ public class ClientExpenseCostCodeServiceImpl extends ConcurrencyControllService
 		} catch (Exception e) {
 			throw e;
 		}
-		
 	}
 
 	@Override

@@ -10,7 +10,11 @@ import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.capspay.controller.ErrorHandlingController;
 import com.capspay.dto.combo.OtLongDayRuleComboDto;
+import com.capspay.dto.combo.RulesEffectiveDateComboDto;
+import com.capspay.dto.rules.OtLongDayRuleDetailDto;
+import com.capspay.dto.rules.OtLongDayRuleDto;
 import com.capspay.service.rules.OTLongDayRuleService;
 
 /**
@@ -20,30 +24,59 @@ import com.capspay.service.rules.OTLongDayRuleService;
  * 
  */
 @RestController
-public class OtLongDayRuleController {
-	private static final Logger logger = LoggerFactory
-			.getLogger(OtLongDayRuleController.class);
+public class OtLongDayRuleController extends ErrorHandlingController {
+	
+	private static final Logger logger = LoggerFactory.getLogger(OtLongDayRuleController.class);
 
 	@Autowired
 	private OTLongDayRuleService otLongDayRuleService;
 
-	
 	/**
 	 * To get the OTLongDayRule combo list for OTLongDayRule page (admin's
 	 * rules section)
 	 * 
 	 * @author svangara
 	 * @return
+	 * @throws Exception 
 	 */
 
 	@RequestMapping(value = "/otLongDayRuleController/getOtLongDayRuleComboList", method = RequestMethod.GET)
 	public @ResponseBody
-	List<OtLongDayRuleComboDto> getOTLongDayRuleComboList() {
+	List<OtLongDayRuleComboDto> getOTLongDayRuleComboList() throws Exception {
 		logger.info("OTLongDayRuleController -> getOTLongDayRuleComboList");
 		List<OtLongDayRuleComboDto> otLongDayRuleComboDtos = this.otLongDayRuleService.getOTLongDayRuleComboList();
 		return otLongDayRuleComboDtos;
 	}
 	
+	@RequestMapping(value = "/otLongDayRuleController/getOTLongDayRuleList", method = RequestMethod.GET)
+	public @ResponseBody
+	List<OtLongDayRuleDto> getOTLongDayRuleList() throws Exception {
+		logger.info("OTLongDayRuleController -> getOTLongDayRuleList");
+		return this.otLongDayRuleService.getOTLongDayRuleList();
+	}
+	
+	@RequestMapping(value = "/otLongDayRuleController/getOTLongDayRuleDetailList", method = RequestMethod.GET)
+	public @ResponseBody
+	List<OtLongDayRuleDetailDto> getOTLongDayRuleDetailList(String effectiveDate, Long otLongDayRuleId) throws Exception {
+		logger.info("OTLongDayRuleController -> getOTLongDayRuleDetailList");
+		return this.otLongDayRuleService.getOTLongDayRuleDetailList(effectiveDate, otLongDayRuleId);
+		
+	}
+	
+	@RequestMapping(value = "/otLongDayRuleController/getOtLongDayRuleEfectiveDateList", method = RequestMethod.GET)
+	public @ResponseBody
+	List<RulesEffectiveDateComboDto> getOtLongDayRuleEfectiveDateList(Long otLongDayRuleId) throws Exception {
+		logger.info("OTLongDayRuleController -> getOtLongDayRuleEfectiveDateList");
+		return this.otLongDayRuleService.getOtLongDayRuleEfectiveDateList(otLongDayRuleId);
+	}
+
+	@RequestMapping(value = "/otLongDayRuleController/saveOrUpdateOtLongDayRule", method = RequestMethod.POST)
+	@ResponseBody
+	public OtLongDayRuleDto saveOrUpdateOtLongDayRuleDto(OtLongDayRuleDto otLongDayRuleDto) throws Exception {
+		logger.info("OTLongDayRuleController -> saveOrUpdateOtLongDayRuleDto");
+		return this.saveOrUpdateOtLongDayRuleDto(otLongDayRuleDto);
+		
+	}
 	
 	public void setOtLongDayRuleService(OTLongDayRuleService otLongDayRuleService) {
 		this.otLongDayRuleService = otLongDayRuleService;
