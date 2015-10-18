@@ -161,13 +161,10 @@ public class RestViolationRuleServiceImpl extends ConcurrencyControllServiceUtil
 						if (restViolationRuleDetail.getRestViolationRuleDetailId() == null || restViolationRuleDetail.getRestViolationRuleDetailId() <= 0) {
 							restViolationRuleDetail.setRestViolationRuleDetailId(null);
 						}
-						
 		
 						restViolationRuleDetail.setDeleted(restViolationRule.getDeleted());
 						restViolationRuleDetail = restViolationRuleDao.saveOrUpdateRestViolationRuleDetaill(restViolationRuleDetail);
 					}
-					
-					
 			}
 			BeanUtils.copyProperties(restViolationRule, restViolationRuleDto);
 			return restViolationRuleDto;

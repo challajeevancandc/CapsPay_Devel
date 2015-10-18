@@ -113,17 +113,19 @@ public class ConsecDayPayBandServiceImpl extends ConcurrencyControllServiceUtili
 			consecDayPayBand.setUpdateDatetime(new Date());
 			consecDayPayBand = this.consecDayPayBandDao.saveOrUpdateConsecDayPayBand(consecDayPayBand);
 			
-			if (consecDayPayBandDto.getConsecDayPayBandDetailDto() != null) {
-				ConsecDayPayBandDetail consecDayPayBandDetail = new ConsecDayPayBandDetail();
-				BeanUtils.copyProperties(consecDayPayBandDto.getConsecDayPayBandDetailDto(), consecDayPayBandDetail);
-				if (consecDayPayBandDetail.getConsecutiveDayPayBandDetailId() == null || consecDayPayBandDetail.getConsecutiveDayPayBandDetailId() <=0 ) {
-					consecDayPayBandDetail.setConsecutiveDayPayBandDetailId(null);
+			if (consecDayPayBandDto.getConsecDayPayBandDetailDto() != null && !consecDayPayBandDto.getConsecDayPayBandDetailDto().isEmpty()) {
+				
+				for (ConsecDayPayBandDetailDto consecDayPayBandDetailDto : consecDayPayBandDto.getConsecDayPayBandDetailDto()) {
+					ConsecDayPayBandDetail consecDayPayBandDetail = new ConsecDayPayBandDetail();
+					BeanUtils.copyProperties(consecDayPayBandDetailDto, consecDayPayBandDetail);
+					if (consecDayPayBandDetail.getConsecutiveDayPayBandDetailId() == null || consecDayPayBandDetail.getConsecutiveDayPayBandDetailId() <= 0) {
+						consecDayPayBandDetail.setConsecutiveDayPayBandDetailId(null);
+					}
+					consecDayPayBandDetail.setDeleted(consecDayPayBand.getDeleted());
+					consecDayPayBandDetail.setConsecutiveDayPayBandId(consecDayPayBand.getConsecutiveDayPayBandId());
+					consecDayPayBandDetail = this.consecDayPayBandDao.saveOrUpdateConsecDayPayBandDetail(consecDayPayBandDetail);
 				}
-				consecDayPayBandDetail.setDeleted(consecDayPayBand.getDeleted());
-				consecDayPayBandDetail.setConsecutiveDayPayBandId(consecDayPayBand.getConsecutiveDayPayBandId());
-				consecDayPayBandDetail = this.consecDayPayBandDao.saveOrUpdateConsecDayPayBandDetail(consecDayPayBandDetail);
 			}
-			
 			BeanUtils.copyProperties(consecDayPayBand, consecDayPayBandDto);
 			return consecDayPayBandDto;
 		} catch (Exception e) {

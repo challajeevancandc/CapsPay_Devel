@@ -63,6 +63,7 @@
 		<mapper resource="mybatis/changeOfDayAssignmentSqlMap.xml"/>
 		<mapper resource="mybatis/fringeRuleLineSqlMap.xml"/>
 		<mapper resource="mybatis/consecDayRuleSqlMap.xml"/>
+		<mapper resource="mybatis/otLongDayRuleSqlMap.xml"/>
 	</mappers>
 	
 </configuration>

@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+ 
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="otLongDayRuleSqlMap">
+
+    <select id="getOTLongDayRuleList" resultType="com.capspay.dto.rules.OtLongDayRuleDto">
+	
+		SELECT  t1.idrule_long_day AS otLongDayRuleId,
+				t1.long_day_name AS longDayName,
+				t1.description AS description,
+				t1.is_active AS isActive,
+				t1.number_of_hours AS numberOfHours,
+				COALESCE(t1.penalty_start_hours, 0.00) AS penaltyStartHours,
+				t1.elapsed_hours AS elapsedHours,
+				t1.include_travel AS includeTravel,
+				COALESCE(t1.replace_hours_after_penalty, 0) AS replaceHoursAfterPenalty,
+				t1.deleted AS deleted,
+				t1.update_count AS updateCount,
+				t1.update_user AS updateUser
+		FROM hg_rule_long_day t1
+		WHERE t1.deleted = 0
+		ORDER BY t1.long_day_name
+	    	
+    </select>
+    
+    <select id="getOtLongDayRuleEfectiveDateList" parameterType ="java.lang.Long" resultType="com.capspay.dto.combo.RulesEffectiveDateComboDto">
+
+		SELECT DISTINCT t1.effective_date AS effectiveDate
+		FROM hg_rule_long_day_detail t1
+		WHERE t1.idrule_long_day = #{otLongDayRuleId}
+			AND deleted = 0
+		ORDER BY t1.effective_date DESC
+		OFFSET 0 ROWS FETCH NEXT 50 ROWS ONLY 
+		
+	</select>
+    
+    <select id="getOTLongDayRuleDetailList" parameterType ="java.util.Map" resultType="com.capspay.dto.rules.OtLongDayRuleDetailDto">
+
+		SELECT  t1.idrule_long_day_detail AS otLongDayRuleDetailId,
+				t1.effective_date AS effectiveDate,
+				t1.intervals AS intervals,
+				t1.length_mins AS lengthInMinutes,
+				t1.day_5_type AS day5Type,
+				t1.day_5_penalty AS day5Penalty,
+				t1.day_6_type AS day6Type,
+				t1.day_6_penalty AS day6Penalty,
+				t1.day_7_type AS day7Type,
+				t1.day_7_penalty AS day7Penalty,
+				t1.hol_type AS holidayType,
+				t1.hol_penalty AS holidayPenalty,
+				t1.idrule_long_day AS otLongDayRuleId,
+				t1.band_num AS bandNumber,
+				t1.deleted AS deleted
+		FROM hg_rule_long_day_detail t1
+		WHERE t1.idrule_long_day = #{otLongDayRuleId}
+		AND t1.deleted = 0
+		AND t1.effective_date =
+	            <![CDATA[
+		           (SELECT MAX(effective_date)
+		            FROM   hg_rule_long_day_detail
+		            WHERE  idrule_long_day = #{otLongDayRuleId}
+		                   AND deleted = 0
+		                   AND effective_date <= #{effectiveDate}
+		           )
+	           ]]>
+		ORDER BY
+		t1.idrule_long_day,
+		t1.band_num; 
+     	
+     </select>
+    
+ </mapper>

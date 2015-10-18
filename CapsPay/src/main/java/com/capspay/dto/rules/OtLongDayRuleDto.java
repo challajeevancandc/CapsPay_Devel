@@ -2,12 +2,13 @@ package com.capspay.dto.rules;
 
 import java.io.Serializable;
 import java.util.Date;
+import java.util.List;
 
 public class OtLongDayRuleDto implements Serializable {
 
 	private static final long serialVersionUID = 8711618636155717382L;
 
-	private Long id;
+	private Long otLongDayRuleId;
 	private String longDayName;
 	private String description;
 	private Double numberOfHours;
@@ -21,13 +22,16 @@ public class OtLongDayRuleDto implements Serializable {
 	private Date updateDatetime;
 	private Long updateUser;
 	private Boolean success = false;
+	
+	List<OtLongDayRuleDetailDto> otLongDayRuleDetailDtoList;
 
-	public Long getId() {
-		return id;
+
+	public Long getOtLongDayRuleId() {
+		return otLongDayRuleId;
 	}
 
-	public void setId(Long id) {
-		this.id = id;
+	public void setOtLongDayRuleId(Long otLongDayRuleId) {
+		this.otLongDayRuleId = otLongDayRuleId;
 	}
 
 	public String getLongDayName() {
@@ -132,6 +136,14 @@ public class OtLongDayRuleDto implements Serializable {
 
 	public void setSuccess(Boolean success) {
 		this.success = success;
+	}
+
+	public List<OtLongDayRuleDetailDto> getOtLongDayRuleDetailDtoList() {
+		return otLongDayRuleDetailDtoList;
+	}
+
+	public void setOtLongDayRuleDetailDtoList(List<OtLongDayRuleDetailDto> otLongDayRuleDetailDtoList) {
+		this.otLongDayRuleDetailDtoList = otLongDayRuleDetailDtoList;
 	}
 
 }
