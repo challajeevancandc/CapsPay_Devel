@@ -12,6 +12,7 @@ import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.capspay.dto.combo.ChangeOfDayComboDto;
+import com.capspay.dto.combo.RulesEffectiveDateComboDto;
 import com.capspay.dto.rules.ChangeOfDayDto;
 import com.capspay.dto.rules.ChangeOfDayRuleDetailDto;
 import com.capspay.service.rules.ChangeOfDayService;
@@ -45,6 +46,19 @@ public class ChangeOfDayController {
 		return changeOfDayComboDtos;
 	}
 	
+	/**
+	 * Get effective date list
+	 * @param changeOfDayId
+	 * @return
+	 */
+	@RequestMapping(value = "/changeOfDayController/getChangeOfDayEfectiveDateComboList", method = RequestMethod.GET)
+	public @ResponseBody
+	List<RulesEffectiveDateComboDto> getChangeOfDayEfectiveDateComboList(final Long changeOfDayId) {
+		logger.info("ChangeOfDayController -> getChangeOfDayEfectiveDateComboList");
+		//List<RulesEffectiveDateComboDto> consecDayRuleEffectiveDateList = this.consecDayRulesService.getConsecDayRuleEfectiveDateList(consecutiveDayRuleId);
+		//return consecDayRuleEffectiveDateList;
+		return null;
+	}
 	
 	@RequestMapping(value = "/changeOfDayController/getChangeOfDayList", method = RequestMethod.GET)
 	public @ResponseBody
