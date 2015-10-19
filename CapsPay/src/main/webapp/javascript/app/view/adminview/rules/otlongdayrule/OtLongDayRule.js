@@ -31,12 +31,13 @@ Ext.define('CapsPay.view.adminview.rules.otlongdayrule.OtLongDayRule', {
 //		titleText : 'Long Day Rules',
 		columns : [ {
 			xtype : 'rownumberer',
-			width : 40
+			width : 45,
+			resizable : true
 		}, {
-			text : 'idrule Long Day',
+			text : 'Long Day Rule Id',
 			width : 100,
 			hidden : true,
-			dataIndex : 'id'
+			dataIndex : 'otLongDayRuleId'
 		}, {
 			text : 'Long Day Name',
 			width:200,
@@ -87,7 +88,7 @@ Ext.define('CapsPay.view.adminview.rules.otlongdayrule.OtLongDayRule', {
 			width : 100,
 			hidden : true,
 			align : 'center',
-			dataIndex : 'DetailIndex'
+			dataIndex : 'detailIndex'
 		} ],
 		bind : {
 			store : '{otLongDayRuleList}'
@@ -96,7 +97,7 @@ Ext.define('CapsPay.view.adminview.rules.otlongdayrule.OtLongDayRule', {
 	}, {
 		xtype : 'rules-otlongdayruleform',
 		region : 'south',
-		url : '',
+		url : 'otLongDayRuleController/saveOrUpdateOtLongDayRule',
 		flex : 2,
 		maxHeight : 500,
 		split : true,

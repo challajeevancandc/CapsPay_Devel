@@ -9,15 +9,26 @@ Ext.define('CapsPay.view.adminview.rules.otlongdayrule.OtLongDayRuleModel', {
 			autoLoad : true,
 			proxy : {
 				type : 'ajax',
-				url : CapsPay.util.Helper.getServicePath()
-						+ 'LongDayRules.json',
+				url : 'otLongDayRuleController/getOTLongDayRuleList',
 				reader : {
 					type : 'json',
-					rootProperty : 'LongDayRules'
+					rootProperty : ''
 				}
 			}
 		},
-		longDayPenaltyList : {
+		otLongDayRuleEfectiveDateComboList : {
+			fields : [{name:'id',type : 'int'},{name : 'effectiveDate',type:'string'}],
+			autoLoad : false,
+			proxy : {
+				type : 'ajax',
+				url : 'otLongDayRuleController/getOtLongDayRuleEfectiveDateList',
+				reader : {
+					type : 'json',
+					rootProperty : ''
+				}
+			}
+		},
+		longDayPenaltyComboList : {
 			fields : [ 'id', 'value' ],
 			data : [ {
 				"id" : "1",
@@ -42,7 +53,7 @@ Ext.define('CapsPay.view.adminview.rules.otlongdayrule.OtLongDayRuleModel', {
 				"value" : "None"
 			} ]
 		},
-		dayTypeList : {
+		dayTypeComboList : {
 			fields : [ 'id', 'value' ],
 			data : [ {
 				"id" : "1",
