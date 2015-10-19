@@ -75,6 +75,9 @@ public class LoginServiceImpl implements LoginService {
 					// Get Roles
 					userDto.setUserRoles(loginDao.getRolesByUserName(userName));
 					
+					if (userDto.getUserRoles() != null && !userDto.getUserRoles().isEmpty()) {
+						userDto.setAdmin(userDto.getUserRoles().contains("Admin"));
+					}
 					// Get Securables
 					userDto.setUserSecurables(loginDao.getSecurablesByUserName(userName));
 				}
