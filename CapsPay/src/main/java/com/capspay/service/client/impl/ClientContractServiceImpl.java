@@ -53,6 +53,7 @@ public class ClientContractServiceImpl extends ConcurrencyControllServiceUtility
 			}
 			return result;
 		} catch (BeansException e) {
+			e.printStackTrace();
 			throw e;
 		}
 	}
@@ -78,6 +79,7 @@ public class ClientContractServiceImpl extends ConcurrencyControllServiceUtility
 			BeanUtils.copyProperties(clientContract, clientContractDto);
 			return clientContractDto;
 		} catch (BeansException e) {
+			e.printStackTrace();
 			throw e;		
 		}
 	}

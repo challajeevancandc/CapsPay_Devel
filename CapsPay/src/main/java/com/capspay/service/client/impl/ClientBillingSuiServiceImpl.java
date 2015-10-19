@@ -40,6 +40,7 @@ public class ClientBillingSuiServiceImpl extends ConcurrencyControllServiceUtili
 			
 			return result;
 		} catch (Exception e) {
+			e.printStackTrace();
 			throw e;
 		}
 	}
@@ -60,6 +61,7 @@ public class ClientBillingSuiServiceImpl extends ConcurrencyControllServiceUtili
 			BeanUtils.copyProperties(clientBillingSui, clientBillingSuiDto);
 			return clientBillingSuiDto;
 		} catch (Exception e) {
+			e.printStackTrace();
 			throw e;
 		}
 	}
@@ -76,6 +78,7 @@ public class ClientBillingSuiServiceImpl extends ConcurrencyControllServiceUtili
 		try {
 			return clientBillingSuiDao.getClientBillingSuiYearComboList(eorId, filterParam);
 		} catch (Exception e) {
+			e.printStackTrace();
 			throw e;
 		}
 	}

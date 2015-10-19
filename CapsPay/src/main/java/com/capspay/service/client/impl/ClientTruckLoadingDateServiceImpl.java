@@ -51,6 +51,7 @@ public class ClientTruckLoadingDateServiceImpl extends ConcurrencyControllServic
 			}
 			return result;
 		} catch (Exception e) {
+			e.printStackTrace();
 			throw e;
 		}
 	}
@@ -76,6 +77,7 @@ public class ClientTruckLoadingDateServiceImpl extends ConcurrencyControllServic
 			BeanUtils.copyProperties(clientTruckLoadingDate, clientTruckLoadingDateDto);
 			return clientTruckLoadingDateDto;
 		} catch (Exception e) {
+			e.printStackTrace();
 			throw e;
 		}
 	}

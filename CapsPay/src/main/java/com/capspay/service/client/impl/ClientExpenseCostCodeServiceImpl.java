@@ -108,7 +108,6 @@ public class ClientExpenseCostCodeServiceImpl extends ConcurrencyControllService
 			throw e;
 		}
 	}
-		
 	
 	public void setClientExpenseCostCodeDao(ClientExpenseCostCodeDao clientExpenseCostCodeDao) {
 		this.clientExpenseCostCodeDao = clientExpenseCostCodeDao;

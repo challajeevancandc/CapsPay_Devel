@@ -38,6 +38,7 @@ public class ClientCoordinatorServiceImpl implements ClientCoordinatorService {
 			List<ClientCoordinatorDto> clientCoordinatorList = this.clientCoordinatorDao.getClientCoordinatorList(clientId);
 			return clientCoordinatorList;
 		} catch (Exception e) {
+			e.printStackTrace();
 			throw e;
 		}
 	}
@@ -68,6 +69,7 @@ public class ClientCoordinatorServiceImpl implements ClientCoordinatorService {
 			}
 			return clientCoordinatorDto;
 		} catch (Exception e) {
+			e.printStackTrace();
 			throw e;
 		}
 	}
@@ -84,6 +86,7 @@ public class ClientCoordinatorServiceImpl implements ClientCoordinatorService {
 			List<UserClientCoordinatorComboDto> clientCoordinatorComboDtoList = this.clientCoordinatorDao.getClientCoordinatorComboList();
 			return clientCoordinatorComboDtoList;
 		} catch (Exception e) {
+			e.printStackTrace();
 			throw e;
 		}
 

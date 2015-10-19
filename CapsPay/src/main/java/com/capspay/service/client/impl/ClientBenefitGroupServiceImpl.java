@@ -49,6 +49,7 @@ public class ClientBenefitGroupServiceImpl extends ConcurrencyControllServiceUti
 			}
 			return result;
 		} catch (Exception e) {
+			e.printStackTrace();
 			throw e;
 		}
 	}
@@ -87,6 +88,7 @@ public class ClientBenefitGroupServiceImpl extends ConcurrencyControllServiceUti
 			}
 			return clientBenefitGroupDto;
 		} catch (Exception e) {
+			e.printStackTrace();
 			throw e;
 		}
 	}

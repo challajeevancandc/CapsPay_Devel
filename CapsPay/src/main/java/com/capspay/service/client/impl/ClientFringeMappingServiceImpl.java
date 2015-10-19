@@ -56,7 +56,9 @@ public class ClientFringeMappingServiceImpl extends ConcurrencyControllServiceUt
 			}
 			return clientFringeMappingDtoList;
 		} catch (BeansException e) {
-			throw e;		}
+			e.printStackTrace();
+			throw e;
+		}
 	}
 	
 	/**
@@ -86,6 +88,7 @@ public class ClientFringeMappingServiceImpl extends ConcurrencyControllServiceUt
 			BeanUtils.copyProperties(clientFringeMapping, clientFringeMappingDto);
 			return clientFringeMappingDto;
 		} catch (Exception e) {
+			e.printStackTrace();
 			throw e;
 		}
 	}
@@ -108,6 +111,7 @@ public class ClientFringeMappingServiceImpl extends ConcurrencyControllServiceUt
 			
 			return fringeLineComboDtoList;
 		} catch (Exception e) {
+			e.printStackTrace();
 			throw e;
 		}
 	}

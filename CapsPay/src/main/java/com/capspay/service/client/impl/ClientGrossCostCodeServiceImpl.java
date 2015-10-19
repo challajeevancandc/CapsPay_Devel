@@ -42,6 +42,7 @@ public class ClientGrossCostCodeServiceImpl extends ConcurrencyControllServiceUt
 			return clientGrossCostCodeDtoList;
 			
 		} catch (Exception e) {
+			e.printStackTrace();
 			throw e;
 		}
 	}
@@ -74,6 +75,7 @@ public class ClientGrossCostCodeServiceImpl extends ConcurrencyControllServiceUt
 			}
 			return clientGrossCostCodeDto;
 		} catch (Exception e) {
+			e.printStackTrace();
 			throw e;
 		}
 	}

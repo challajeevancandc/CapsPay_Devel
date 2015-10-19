@@ -49,6 +49,7 @@ public class ClientSalespersonServiceImpl extends ConcurrencyControllServiceUtil
 			}
 			return result;
 		} catch (Exception e) {
+			e.printStackTrace();
 			throw e;
 		}
 	}
@@ -88,6 +89,7 @@ public class ClientSalespersonServiceImpl extends ConcurrencyControllServiceUtil
 			}
 			return clientSalespersonDto;
 		} catch (Exception e) {
+			e.printStackTrace();
 			throw e;
 		}
 	}
