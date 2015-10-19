@@ -1,6 +1,6 @@
 package com.capspay.service.rules.impl;
 
-import java.sql.Date;
+import java.util.Date;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -11,15 +11,18 @@ import org.slf4j.LoggerFactory;
 import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import org.springframework.util.StringUtils;
 
 import com.capspay.dao.rules.ChangeOfDayDao;
 import com.capspay.dto.combo.ChangeOfDayComboDto;
+import com.capspay.dto.combo.RulesEffectiveDateComboDto;
 import com.capspay.dto.rules.ChangeOfDayDto;
 import com.capspay.dto.rules.ChangeOfDayRuleDetailDto;
 import com.capspay.model.rules.ChangeOfDay;
 import com.capspay.model.rules.ChangeOfDayRuleDetail;
 import com.capspay.service.common.ConcurrencyControllServiceUtility;
 import com.capspay.service.rules.ChangeOfDayService;
+import com.capspay.utils.DateUtil;
 
 /**
  * This service class performs CRUD operation for the
@@ -81,20 +84,36 @@ public class ChangeOfDayServiceImpl extends ConcurrencyControllServiceUtility im
 		}
 	}
 	
+	@Override
+	public List<RulesEffectiveDateComboDto> getChangeOfDayEffectiveDateList(Long changeOfDayId) throws Exception {
+		List<RulesEffectiveDateComboDto> changeOfDayEffectiveDates = new ArrayList<RulesEffectiveDateComboDto>();
+		List<Object> effectiveDateList = changeOfDayDao.getChangeOfDayEffectiveDateList(changeOfDayId);
+		int count = 0;
+		for (Object object : effectiveDateList) {
+			RulesEffectiveDateComboDto effectiveDate = new RulesEffectiveDateComboDto();
+			effectiveDate.setEffectiveDate(object.toString());
+			effectiveDate.setId(count++);
+			changeOfDayEffectiveDates.add(effectiveDate);
+		}
+		return changeOfDayEffectiveDates;
+	}
+;
 	
-	public List<ChangeOfDayRuleDetailDto> getChangeOfDayRuleDetailList(Long changeOfDayId, Date effectiveDate) throws Exception {
+	
+	
+	public List<ChangeOfDayRuleDetailDto> getChangeOfDayRuleDetailList(Long changeOfDayId, String effectiveDate) throws Exception {
 		
 		try {
 			logger.info("ChangeOfDayServiceImpl -> getChangeOfDayList");
-			List<ChangeOfDayRuleDetail> changeOfDayList = changeOfDayDao.getChangeOfDayRulesDetails(changeOfDayId, effectiveDate);
-			List<ChangeOfDayRuleDetailDto> changeOfDayRuleDetailDtoList = new ArrayList<ChangeOfDayRuleDetailDto>();
-			for (ChangeOfDayRuleDetail changeOfDayRuleDetail : changeOfDayList) {
-				ChangeOfDayRuleDetailDto changeOfDayRuleDetailDto = new ChangeOfDayRuleDetailDto();
-				BeanUtils.copyProperties(changeOfDayRuleDetail, changeOfDayRuleDetailDto);
-				changeOfDayRuleDetailDtoList.add(changeOfDayRuleDetailDto);
+			Date dbEffectiveDate = null;
+			if (!StringUtils.isEmpty(effectiveDate)) {
+				dbEffectiveDate = DateUtil.parseDate(effectiveDate);
+			} else {
+				dbEffectiveDate =  new Date();
 			}
-			return changeOfDayRuleDetailDtoList;
-		} catch (Exception e) {
+			return changeOfDayDao.getChangeOfDayRulesDetails(changeOfDayId, dbEffectiveDate);
+			
+		}catch (Exception e) {
 			e.printStackTrace();
 			throw e;
 		}
@@ -148,7 +167,6 @@ public class ChangeOfDayServiceImpl extends ConcurrencyControllServiceUtility im
 	public void setChangeOfDayDao(ChangeOfDayDao changeOfDayDao) {
 		this.changeOfDayDao = changeOfDayDao;
 	}
-
 
 
 }

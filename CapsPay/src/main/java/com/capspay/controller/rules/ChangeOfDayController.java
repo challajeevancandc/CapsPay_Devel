@@ -1,6 +1,5 @@
 package com.capspay.controller.rules;
 
-import java.sql.Date;
 import java.util.List;
 
 import org.slf4j.Logger;
@@ -53,11 +52,10 @@ public class ChangeOfDayController {
 	 */
 	@RequestMapping(value = "/changeOfDayController/getChangeOfDayEfectiveDateComboList", method = RequestMethod.GET)
 	public @ResponseBody
-	List<RulesEffectiveDateComboDto> getChangeOfDayEfectiveDateComboList(final Long changeOfDayId) {
+	List<RulesEffectiveDateComboDto> getChangeOfDayEfectiveDateComboList(final Long changeOfDayId) throws Exception {
 		logger.info("ChangeOfDayController -> getChangeOfDayEfectiveDateComboList");
-		//List<RulesEffectiveDateComboDto> consecDayRuleEffectiveDateList = this.consecDayRulesService.getConsecDayRuleEfectiveDateList(consecutiveDayRuleId);
-		//return consecDayRuleEffectiveDateList;
-		return null;
+		List<RulesEffectiveDateComboDto> changeOfDayRuleDto = this.changeOfDayService.getChangeOfDayEffectiveDateList(changeOfDayId);
+		return changeOfDayRuleDto;
 	}
 	
 	@RequestMapping(value = "/changeOfDayController/getChangeOfDayList", method = RequestMethod.GET)
@@ -70,7 +68,7 @@ public class ChangeOfDayController {
 	
 	@RequestMapping(value = "/changeOfDayController/getChangeOfDayRulesDetailsList", method = RequestMethod.GET)
 	public @ResponseBody
-	List<ChangeOfDayRuleDetailDto> getChangeOfDayRulesDetailsList(Long changeOfDayId, Date effectiveDate) throws Exception {
+	List<ChangeOfDayRuleDetailDto> getChangeOfDayRulesDetailsList(final Long changeOfDayId, final  String effectiveDate) throws Exception {
 		logger.info("ChangeOfDayController -> getChangeOfDayRulesDetailsList");
 		List<ChangeOfDayRuleDetailDto> changeOfDayRuleDetailDtoList = this.changeOfDayService.getChangeOfDayRuleDetailList(changeOfDayId, effectiveDate);
 		return changeOfDayRuleDetailDtoList;
