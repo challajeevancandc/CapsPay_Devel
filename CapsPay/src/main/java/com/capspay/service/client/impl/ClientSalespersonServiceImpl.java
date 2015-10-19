@@ -65,11 +65,13 @@ public class ClientSalespersonServiceImpl extends ConcurrencyControllServiceUtil
 		logger.info("ClientSalespersonServiceImpl -> saveOrUpdateClientSalesperson");
 		try {
 			ClientSalesperson clientSalesperson = new ClientSalesperson();
-			if (clientSalespersonDto.getSalespersonId() != null && clientSalespersonDto.getSalespersonId() > 0) {
-				clientSalesperson = getEntityById(ClientSalesperson.class,clientSalespersonDto.getSalespersonId());
+			
+			if (clientSalespersonDto.getClientSalespersonId() != null && clientSalespersonDto.getClientSalespersonId() > 0) {
+				clientSalesperson = getEntityById(ClientSalesperson.class,clientSalespersonDto.getClientSalespersonId());
 				checkConcurrencyControl(clientSalesperson.getUpdateCount(),clientSalespersonDto.getUpdateCount());
 			}
 			BeanUtils.copyProperties(clientSalespersonDto, clientSalesperson);
+			
 			if (clientSalesperson.getClientSalespersonId() == null || clientSalesperson.getClientSalespersonId() < 1) {
 				clientSalesperson.setClientSalespersonId(null);
 				clientSalesperson.setUpdateCount(0);
