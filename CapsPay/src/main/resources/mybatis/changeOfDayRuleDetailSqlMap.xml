@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+ 
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="changeOfDayRuleDetailSqlMap">
+    
+    <select id="getChangeOfDayRuleDeatilList" parameterType="java.util.Map" resultType="com.capspay.dto.rules.ChangeOfDayRuleDetailDto">
+	SELECT
+		t1.idhg_change_of_day_rule_detail AS changeOfDayRuleDetailId,
+		t1.in_time_of_day AS inTimeOfDay,
+		t1.out_time_of_day AS outTimeOfDay,
+		t1.change_into AS isChangeInto,
+		t1.change_out AS changeOisChangeOutut,
+		t1.elapsed_hrs AS elapsedHours,
+		t1.elapsed_hrs_condition AS elapsedHoursCondition,
+		t1.affects_current_day AS isAffectsCurrentDay,
+		t1.process_option AS processOption,
+		t1.effective_date AS effectiveDate,
+		t1.idhg_change_of_day_rule AS changeOfDayId,
+		t1.deleted AS deleted
+	FROM hg_change_of_day_rule_detail t1
+		WHERE idhg_change_of_day_rule = #{changeOfDayId}
+		AND t1.deleted = 0
+		  <![CDATA[
+		  and effective_date <= #{effectiveDate}
+		  ]]>
+		ORDER BY t1.effective_date DESC
+		OFFSET 0 ROWS
+		FETCH NEXT 1 ROWS ONLY
+	  </select>
+</mapper>

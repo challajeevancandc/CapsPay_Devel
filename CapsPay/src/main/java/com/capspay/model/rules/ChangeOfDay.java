@@ -2,14 +2,19 @@ package com.capspay.model.rules;
 
 import java.io.Serializable;
 import java.util.Date;
+import java.util.List;
 
+import javax.persistence.CascadeType;
 import javax.persistence.Column;
 import javax.persistence.Entity;
+import javax.persistence.FetchType;
 import javax.persistence.GeneratedValue;
 import javax.persistence.GenerationType;
 import javax.persistence.Id;
+import javax.persistence.JoinColumn;
 import javax.persistence.NamedQueries;
 import javax.persistence.NamedQuery;
+import javax.persistence.OneToMany;
 import javax.persistence.Table;
 
 /**
@@ -51,27 +56,27 @@ public class ChangeOfDay implements Serializable {
 	private Integer isActive;
 
 	@Column(name = "Deleted")
-	private Integer deleted = 0;
+	private Integer deleted;
 
 	@Column(name = "update_count")
-	private Integer updateCount = 0;
+	private Integer updateCount;
 
 	@Column(name = "update_datetime")
-	private Date updateDatetime = new Date();
+	private Date updateDatetime;
 
 	@Column(name = "update_user")
 	private Long updateUser;
 
+	@OneToMany(orphanRemoval = true, fetch = FetchType.LAZY, cascade = CascadeType.PERSIST)
+	@JoinColumn(name="idhg_change_of_day_rule")
+	List<ChangeOfDayRuleDetail> changeofDayDetailList;
+	
 	public Long getChangeOfDayId() {
 		return changeOfDayId;
 	}
 
 	public void setChangeOfDayId(Long changeOfDayId) {
-		if(changeOfDayId == null){
-			this.changeOfDayId = 0L;
-		}else{
 			this.changeOfDayId = changeOfDayId;
-		}
 	}
 
 	public String getRuleName() {
@@ -103,11 +108,8 @@ public class ChangeOfDay implements Serializable {
 	}
 
 	public void setDeleted(Integer deleted) {
-		if (deleted == null) {
-			this.deleted = 0;
-		} else {
-			this.deleted = deleted;
-		}
+	
+		this.deleted = deleted;
 	}
 
 	public Integer getUpdateCount() {
@@ -115,11 +117,8 @@ public class ChangeOfDay implements Serializable {
 	}
 
 	public void setUpdateCount(Integer updateCount) {
-		if (updateCount == null) {
-			this.updateCount = 0;
-		} else {
-			this.updateCount = updateCount + 1;
-		}
+
+			this.updateCount = updateCount;
 	}
 
 	public Date getUpdateDatetime() {
@@ -127,12 +126,7 @@ public class ChangeOfDay implements Serializable {
 	}
 
 	public void setUpdateDatetime(Date updateDatetime) {
-		Date today = new Date();
-		if (updateDatetime == null) {
-			this.updateDatetime = today;
-		} else {
-			this.updateDatetime = updateDatetime;
-		}
+		this.updateDatetime = updateDatetime;
 	}
 
 	public Long getUpdateUser() {
@@ -143,4 +137,14 @@ public class ChangeOfDay implements Serializable {
 		this.updateUser = updateUser;
 	}
 
+	public List<ChangeOfDayRuleDetail> getChangeofDayDetailList() {
+		return changeofDayDetailList;
+	}
+
+	public void setChangeofDayDetailList(
+			List<ChangeOfDayRuleDetail> changeofDayDetailList) {
+		this.changeofDayDetailList = changeofDayDetailList;
+	}
+
+	
 }
