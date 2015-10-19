@@ -13,6 +13,6 @@ public interface RestViolationRuleDao {
 	List<Object> geRestViolationRuleEffectiveDateList(final Long restViolationRuleId);
 	RestViolationRuleDetailDto getRestViolationRuleDetail(Long restViolationRuleId,Date effectiveDate);
 	RestViolationRule saveOrUpdateRestViolationRule(RestViolationRule restViolationRule);
-	RestViolationRuleDetail saveOrUpdateRestViolationRuleDetaill(RestViolationRuleDetail restViolationRuleDetail);
+	RestViolationRuleDetail saveOrUpdateRestViolationRuleDetail(RestViolationRuleDetail restViolationRuleDetail);
 	
 }

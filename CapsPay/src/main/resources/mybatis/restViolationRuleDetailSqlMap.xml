@@ -51,8 +51,8 @@
 											(SELECT Max(effective_date)
 											FROM hg_rest_violation_rule_detail
 											WHERE idhg_rest_violation_rule = #{restViolationRuleId}
-											AND deleted = #{effectiveDate}
-											AND effective_date <= 1)
+											AND deleted = 0
+											AND effective_date <= #{effectiveDate})
 											]]>
 	ORDER BY t1.effective_date 
 

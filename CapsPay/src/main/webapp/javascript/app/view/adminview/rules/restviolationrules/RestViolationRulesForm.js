@@ -32,7 +32,13 @@ Ext
 							type : 'vbox',
 							align : 'stretch'
 						},
-						items : [
+						items : [{
+							xtype : 'form',
+							reference : 'restViolationRuleForm',
+							border : false,
+							autoHeight : true,
+//							layout : 'column',
+							items : [
 						         {
 						        	 xtype : 'fieldcontainer',
 						        	 layout : 'hbox',
@@ -41,12 +47,14 @@ Ext
 											fieldLabel : 'Rule Name',
 											width : '100%',
 											maxWidth : 600,
+											reference : 'ruleNameField',
 											name : 'ruleName' 
 						        	 },{
 						        		 xtype : 'checkbox',
 						        		 margin : '0 0 0 20',
 						        		 labelWidth :60,
 										 fieldLabel : 'Is Active',
+										 reference : 'isActive',
 										 inputValue : 1,
 										 uncheckedValue  : 0,
 										 name : 'isActive'
@@ -61,9 +69,11 @@ Ext
 							maxWidth : 600,
 							name : 'description'
 						} ]
+						}]
 					},
 					{
 						xtype : 'fieldset',
+						style : 'padding-top : 5px;',
 						//bodyStyle : 'margin-top : 2px;',
 						width : 900,
 						layout : {
@@ -71,6 +81,12 @@ Ext
 							align : 'stretch'
 						},
 						items :[{
+							xtype : 'form',
+							reference : 'restViolationRuleDetailForm',
+							border : false,
+							autoHeight : true,
+//							layout : 'column',
+							items : [{
 							xtype : 'fieldcontainer',
 							margin :'2 0 0 0',
 							layout : 'column',
@@ -90,6 +106,7 @@ Ext
 									maxWidth : 260,
 									fieldLabel : 'Effective Date',
 									format : Helper.getDefaultDateFormat(),
+									reference : 'effectiveDate',
 									name : 'effectiveDate'
 								}, {
 									xtype : 'numberfield',
@@ -117,10 +134,22 @@ Ext
 								items : [ {
 									xtype : 'combo',
 									selectOnFocus : true,
-									maxWidth : 250,
+					    			valueField : 'effectiveDate',
+					    			displayField : 'effectiveDate',
+					    			queryMode : 'local',
+					    			bind : {
+					    				store  : '{otRuleEffectiveDateComboList}'
+					    			},
+					    			submitValue : false,
+					    			maxWidth : 250,
+					    			labelStyle : 'visibility:hidden',
 									fieldLabel : 'blank',
-									labelStyle : 'visibility:hidden',
-									labelWidth : 110
+									labelWidth : 110,
+					    			reference : 'effectiveDateList',
+					    			name : 'effectiveDate',					    			
+					    			listeners : {
+					    				select : 'onEffectiveDateSelect'
+					    			}
 								}, {
 									xtype : 'customnumberfield',
 									hideTrigger : true,
@@ -185,14 +214,14 @@ Ext
 											labelWidth : 20,
 											inputValue : 1,
 											uncheckedValue : 0,
-											name : 'isInclTravelAM'
+											name : 'includeTravelAm'
 										}, {
 											xtype : 'checkbox',
 											fieldLabel : 'PM',
 											labelWidth : 20,
 											inputValue : 1,
 											uncheckedValue : 0,
-											name : 'isInclTravelPM'
+											name : 'includeTravelPm'
 										}
 
 										]
@@ -216,12 +245,12 @@ Ext
 											xtype : 'checkbox',
 											inputValue : 1,
 											uncheckedValue : 0,
-											name : ''
+											name : 'includeMakeupAm'
 										}, {
 											xtype : 'checkbox',
 											inputValue : 1,
 											uncheckedValue : 0,
-											name : ''
+											name : 'includeMakeupPm'
 										}
 
 										]
@@ -246,13 +275,13 @@ Ext
 											hideTrigger : true,
 											maxLength : 6,
 											minValue :  0,
-											name : ''
+											name : 'amAdjustmentHours'
 										}, {
 											xtype : 'customnumberfield',
 											hideTrigger : true,
 											maxLength : 6,
 											minValue :  0,
-											name : ''
+											name : 'pmAdjustmentHours'
 										}
 
 										]
@@ -277,7 +306,7 @@ Ext
 									fieldLabel : 'Calc On Elapsed',
 									inputValue : 1,
 									uncheckedValue : 0,
-									name : 'isCalcOnElapsed'
+									name : 'calcOnElapsed'
 								}]
 							},{
 								columnWidth : .30,
@@ -295,7 +324,7 @@ Ext
 									// maxWidth : 250,
 									inputValue : 1,
 									uncheckedValue : 0,
-									name : 'isPortalToPortal'
+									name : 'portalToPortal'
 								}]
 							},{
 								columnWidth : .30,
@@ -311,7 +340,7 @@ Ext
 									labelWidth : 140,
 									inputValue : 1,
 									uncheckedValue : 0,
-									name : 'isCommercialMultiBand'
+									name : 'isMultiBand'
 								}]
 							}]
 						},{
@@ -340,21 +369,24 @@ Ext
 									hideTrigger : true,
 									maxValue: 99,
 									maxLength : 5,
-									minValue : 0
+									minValue : 0,
+									name : 'band1Daily',
 								}, {
 									xtype : 'customnumberfield',
 									fieldLabel : 'Daily Band 2',
 									hideTrigger : true,
 									maxValue: 99,
 									maxLength : 5,
-									minValue : 0
+									minValue : 0,
+									name : 'band2Daily',
 								}, {
 									xtype : 'customnumberfield',
 									fieldLabel : 'Daily Band 3',
 									hideTrigger : true,
 									maxValue: 99,
 									maxLength : 5,
-									minValue : 0
+									minValue : 0,
+									name : 'band3Daily',
 								}]
 							},{
 								columnWidth : .30,
@@ -380,7 +412,7 @@ Ext
 									listConfig : {
 										minWidth : 600
 									},
-									name : 'duration'
+									name : 'rule1DurationDaily'
 								}, {
 									xtype : 'combo',
 									selectOnFocus : true,
@@ -394,7 +426,7 @@ Ext
 									listConfig : {
 										minWidth : 600
 									},
-									name : 'duration'
+									name : 'rule2DurationDaily'
 								}, {
 									xtype : 'combo',
 									selectOnFocus : true,
@@ -408,7 +440,7 @@ Ext
 									listConfig : {
 										minWidth : 600
 									},
-									name : 'duration'
+									name : 'rule3DurationDaily'
 								}]
 							},{
 								columnWidth : .30,
@@ -436,7 +468,7 @@ Ext
 									listConfig : {
 										minWidth : 550
 									},
-									name : 'penalty'
+									name : 'rule1PaymentDaily'
 								}, {
 									xtype : 'combo',
 									selectOnFocus : true,
@@ -451,7 +483,7 @@ Ext
 									listConfig : {
 										minWidth : 550
 									},
-									name : 'penalty'
+									name : 'rule2PaymentDaily'
 								}, {
 									xtype : 'combo',
 									selectOnFocus : true,
@@ -466,7 +498,7 @@ Ext
 									listConfig : {
 										minWidth : 550
 									},
-									name : 'penalty'
+									name : 'rule3PaymentDaily'
 								}]
 							}]
 						},{
@@ -495,7 +527,8 @@ Ext
 									maxLength : 4,
 									maxValue : 99,
 									allowDecimals : false,
-									minValue : 0
+									minValue : 0,
+									name : 'weekly5DayPaymentBand1'
 								}, {
 									fieldLabel : 'Weekly 5day Band 2',
 									xtype : 'numberfield',
@@ -503,28 +536,32 @@ Ext
 									maxLength : 4,
 									maxValue : 99,
 									allowDecimals : false,
-									minValue : 0
+									minValue : 0,
+									name : 'weekly5DayPaymentBand2'
 								}, {
 									fieldLabel : 'Weekly 6day Band',
 									xtype : 'numberfield',
 									hideTrigger : true,
 									maxLength : 5,
 									allowDecimals : false,
-									minValue : 0
+									minValue : 0,
+									name : 'weekly6DayPayment'
 								}, {
 									fieldLabel : 'Weekly 7day Band',
 									xtype : 'numberfield',
 									hideTrigger : true,
 									maxLength : 5,
 									allowDecimals : false,
-									minValue : 0
+									minValue : 0,
+									name : 'weekly7DayPayment'
 								}, {
 									fieldLabel : 'Weekly Day1 Start Time',
 									xtype : 'customnumberfield',
 									hideTrigger : true,
 									maxLength : 5,
 									maxValue : 99,
-									minValue : 0
+									minValue : 0,
+									name : 'weeklyDay1StartTime'
 								}]
 							},{
 								columnWidth : .30,
@@ -550,7 +587,7 @@ Ext
 									listConfig : {
 										minWidth : 550
 									},
-									name : 'penalty'
+									name : 'weekly5DayDurationBand1'
 								}, {
 									xtype : 'combo',
 									selectOnFocus : true,
@@ -564,7 +601,7 @@ Ext
 									listConfig : {
 										minWidth : 550
 									},
-									name : 'penalty'
+									name : 'weekly5DayDurationBand2'
 								}, {
 									xtype : 'combo',
 									selectOnFocus : true,
@@ -578,7 +615,7 @@ Ext
 									listConfig : {
 										minWidth : 550
 									},
-									name : 'penalty'
+									name : 'weekly6DayDuration'
 								}, {
 									xtype : 'combo',
 									selectOnFocus : true,
@@ -592,7 +629,7 @@ Ext
 									listConfig : {
 										minWidth : 550
 									},
-									name : 'penalty'
+									name : 'weekly7DayDuration'
 								}]
 							},{
 								columnWidth : .30,
@@ -611,32 +648,36 @@ Ext
 									maxWidth : 45,
 									maxLength : 5,
 									maxValue : 99,
-									minValue : 0
+									minValue : 0,
+									name : 'weekly5DayWeekendLengthBand1',
 								}, {
 									xtype : 'customnumberfield',
 									hideTrigger : true,
 									maxWidth : 45,
 									maxLength : 5,
 									maxValue : 99,
-									minValue : 0
+									minValue : 0,
+									name : 'weekly5DayWeekendLenthBand2',
 								}, {
 									xtype : 'customnumberfield',
 									hideTrigger : true,
 									maxWidth : 45,
 									maxLength : 5,
 									maxValue : 99,
-									minValue : 0
+									minValue : 0,
+									name : 'weekly6DayWeekendLength',
 								}, {
 									xtype : 'customnumberfield',
 									hideTrigger : true,
 									maxWidth : 45,
 									maxLength : 5,
 									maxValue : 99,
-									minValue : 0
+									minValue : 0,
+									name : 'weekly7DayWeekendLength',
 								}]
 							}]
 						}]
-						
+					}]
 					},
 					
 					

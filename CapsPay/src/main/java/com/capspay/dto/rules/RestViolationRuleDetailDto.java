@@ -29,7 +29,7 @@ public class RestViolationRuleDetailDto implements Serializable {
 	private BigDecimal weekly5DayWeekendLenthBand2;
 	private String weekly6DayPayment;
 	private String weekly6DayDuration;
-	private BigDecimal weekly6dayWeekendLength;
+	private BigDecimal weekly6DayWeekendLength;
 	private String weekly7DayPayment;
 	private String weekly7DayDuration;
 	private BigDecimal weekly7DayWeekendLength;
@@ -218,14 +218,6 @@ public class RestViolationRuleDetailDto implements Serializable {
 		this.weekly6DayDuration = weekly6DayDuration;
 	}
 
-	public BigDecimal getWeekly6dayWeekendLength() {
-		return weekly6dayWeekendLength;
-	}
-
-	public void setWeekly6dayWeekendLength(BigDecimal weekly6dayWeekendLength) {
-		this.weekly6dayWeekendLength = weekly6dayWeekendLength;
-	}
-
 	public String getWeekly7DayPayment() {
 		return weekly7DayPayment;
 	}
@@ -360,6 +352,14 @@ public class RestViolationRuleDetailDto implements Serializable {
 
 	public void setDeleted(Integer deleted) {
 		this.deleted = deleted;
+	}
+
+	public BigDecimal getWeekly6DayWeekendLength() {
+		return weekly6DayWeekendLength;
+	}
+
+	public void setWeekly6DayWeekendLength(BigDecimal weekly6DayWeekendLength) {
+		this.weekly6DayWeekendLength = weekly6DayWeekendLength;
 	}
 
 }
