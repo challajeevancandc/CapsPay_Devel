@@ -45,10 +45,11 @@ public class ClientOtherPayCostCodeServiceImpl extends ConcurrencyControllServic
 		List<ClientOtherPayCostCodeDto> clientOtherPayCostCodeDto = new ArrayList<ClientOtherPayCostCodeDto>();
 		try {
 			clientOtherPayCostCodeDto = clientOtherPayCostCodeDao.getClientOtherPayCostCodeList(clientId, contractId);
+			return clientOtherPayCostCodeDto;
 		} catch (Exception e) {
+			e.printStackTrace();
 			throw e;
 		}
-		return clientOtherPayCostCodeDto;
 	}
 
 	/**
@@ -76,6 +77,19 @@ public class ClientOtherPayCostCodeServiceImpl extends ConcurrencyControllServic
 			if(clientOtherPayCostCode.getContractType() == null){
 				clientOtherPayCostCode.setContractType("");
 			}
+			
+			if (clientOtherPayCostCode.getHireLocationId() == null || clientOtherPayCostCode.getHireLocationId().toString() == "" || clientOtherPayCostCode.getHireLocationId() <= 0) {
+				clientOtherPayCostCode.setHireLocationId(null);
+			}
+			
+			if (clientOtherPayCostCode.getContractUnionScheduleId() == null || clientOtherPayCostCode.getContractUnionScheduleId().toString() == "" || clientOtherPayCostCode.getContractUnionScheduleId() <=0 ) {
+				clientOtherPayCostCode.setContractUnionScheduleId(null);
+			}
+			
+			if (clientOtherPayCostCode.getContractUnionScheduleOccupationId() == null || clientOtherPayCostCode.getContractUnionScheduleOccupationId().toString() == "" || clientOtherPayCostCode.getContractUnionScheduleOccupationId() <=0 ) {
+				clientOtherPayCostCode.setContractUnionScheduleOccupationId(null);
+			}
+			
 			clientOtherPayCostCode.setUpdateDatetime(new Date());
 			clientOtherPayCostCode.setEffectiveDate(effectiveDate);
 			clientOtherPayCostCode = clientOtherPayCostCodeDao.saveOrUpdateClientExpenseCostCode(clientOtherPayCostCode);
@@ -85,6 +99,7 @@ public class ClientOtherPayCostCodeServiceImpl extends ConcurrencyControllServic
 			}
 			return clientOtherPayCostCodeDto;
 		} catch (Exception e) {
+			e.printStackTrace();
 			throw e;
 		} 
 	}

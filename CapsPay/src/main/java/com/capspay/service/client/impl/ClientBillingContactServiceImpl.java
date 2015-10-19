@@ -51,6 +51,7 @@ public class ClientBillingContactServiceImpl extends ConcurrencyControllServiceU
 			}
 			return result;
 		} catch (Exception e) {
+			e.printStackTrace();
 			throw e;
 		}
 	}
@@ -78,6 +79,7 @@ public class ClientBillingContactServiceImpl extends ConcurrencyControllServiceU
 			BeanUtils.copyProperties(clientBillingContact, clientBillingContactDto);
 			return clientBillingContactDto;
 		} catch (Exception e) {
+			e.printStackTrace();
 			throw e;
 		}
 	}

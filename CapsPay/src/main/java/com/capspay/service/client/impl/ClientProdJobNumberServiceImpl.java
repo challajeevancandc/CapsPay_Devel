@@ -50,6 +50,7 @@ public class ClientProdJobNumberServiceImpl extends ConcurrencyControllServiceUt
 			}
 			return result;
 		} catch (Exception e) {
+			e.printStackTrace();
 			throw e;
 		}
 	}
@@ -60,6 +61,7 @@ public class ClientProdJobNumberServiceImpl extends ConcurrencyControllServiceUt
 
 	@Override
 	public ClientProdJobNumberDto saveOrUpdateClientProdJobNumber(ClientProdJobNumberDto clientProdJobNumberDto) throws Exception {
+		
 		logger.info("ClientProdJobNumberServiceImpl -> saveOrUpdateClientProdJobNumber");
 		try {
 			ClientProdJobNumber clientProdJobNumber = new ClientProdJobNumber();
@@ -81,6 +83,7 @@ public class ClientProdJobNumberServiceImpl extends ConcurrencyControllServiceUt
 			BeanUtils.copyProperties(clientProdJobNumber, clientProdJobNumberDto);
 			return clientProdJobNumberDto;
 		} catch (Exception e) {
+			e.printStackTrace();
 			throw e;
 		}
 	}
