@@ -2,6 +2,7 @@ package com.capspay.dao.client;
 
 import java.util.List;
 
+import com.capspay.dto.client.ClientFringeMappingDto;
 import com.capspay.model.client.ClientFringeMapping;
 
 public interface ClientFringeMappingDao {
@@ -11,5 +12,8 @@ public interface ClientFringeMappingDao {
 	List<Object[]> getFringeLineComboListByFringeRule(Long fringeRuleId);
 	
 	ClientFringeMapping saveOrUpdateClientFringeMapping(ClientFringeMapping clientFringeMapping);
+	
+	Integer checkForDuplicateSet(ClientFringeMappingDto clientFringeMappingDto);
+	
 
 }

@@ -64,6 +64,8 @@
         <mapper resource="mybatis/fringeRuleLineSqlMap.xml"/> 
         <mapper resource="mybatis/changeOfDayRuleDetailSqlMap.xml"/> 
 		<mapper resource="mybatis/otLongDayRuleSqlMap.xml"/>
+		<mapper resource="mybatis/clientFringeMappingSqlMap.xml"/>
+		
 	</mappers>
 	
 </configuration>
