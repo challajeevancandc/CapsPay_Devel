@@ -39,6 +39,10 @@
 <title>CapsPay</title>
 	<!-- Extjs library inclusion -->
     <script type="text/javascript" src="javascript/extjs-6.0/ext-all-debug.js"></script>
+    <!-- Extjs ux library inclusion -->
+    <script type="text/javascript" src="javascript/extjs-6.0/packages/ux/classic/ux-debug.js"></script>
+    <!--  ux css file -->
+    <link rel="stylesheet" type="text/css" 	href="javascript/extjs-6.0/packages/ux/classic/classic/resources/ux-all.css">
     <!--  User define css file -->
     <link rel="stylesheet" type="text/css" 	href="resources/css/CapsPay.css">
     <!--  User define js files -->

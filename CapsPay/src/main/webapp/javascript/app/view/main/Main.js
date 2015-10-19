@@ -16,7 +16,7 @@ Ext.define('CapsPay.view.main.Main',
 			requires : [ 'CapsPay.view.main.MainController',
 					'CapsPay.view.main.MainModel',
 					'CapsPay.view.header.Header',
-					'CapsPay.util.TabCloseMenu',
+					'Ext.ux.TabCloseMenu',
 					'CapsPay.view.navigation.NavigationPanel' ],
 
 			xtype : 'app-main',

@@ -25,12 +25,10 @@ Ext.define('CapsPay.Application', {
               'CapsPay.util.Helper',
               'CapsPay.util.Searching',
               'CapsPay.util.Overrides',
-              'CapsPay.util.TabCloseMenu',
+              'Ext.ux.TabCloseMenu',
               'CapsPay.util.Validation',
               'CapsPay.util.InputTextMask',
               'CapsPay.util.MultiCheckBoxCombo',
-              //'CapsPay.util.ItemSelector',
-             // 'CapsPay.util.MultiSelect',
               //'CapsPay.util.CheckCombo',
               /*Common views*/
               'CapsPay.view.common.CustomNumberField',
