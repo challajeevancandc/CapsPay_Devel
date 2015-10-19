@@ -7,11 +7,14 @@ import javax.persistence.EntityManager;
 import javax.persistence.PersistenceContext;
 import javax.persistence.Query;
 
+import org.mybatis.spring.SqlSessionTemplate;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Repository;
 
 import com.capspay.dao.client.ClientFringeMappingDao;
+import com.capspay.dto.client.ClientFringeMappingDto;
 import com.capspay.model.client.ClientFringeMapping;
 
 /**
@@ -25,6 +28,9 @@ public class ClientFringeMappingDaoImpl implements ClientFringeMappingDao {
 	
 	@PersistenceContext
 	private EntityManager entityManager;
+	
+	@Autowired
+	private SqlSessionTemplate sessionTemplate;
 	
 	/**
 	 * get all Client Fringe Mapping list of client section(admin)
@@ -78,6 +84,12 @@ public class ClientFringeMappingDaoImpl implements ClientFringeMappingDao {
 	
 	public void setEntityManager(EntityManager entityManager) {
 		this.entityManager = entityManager;
+	}
+
+	@Override
+	public Integer checkForDuplicateSet(ClientFringeMappingDto clientFringeMappingDto) {
+		logger.info("ClientFringeMappingDaoImpl -> checkForDuplicateSet");
+		return sessionTemplate.selectOne("clientFringeMappingSqlMap.checkForDuplicateSet",clientFringeMappingDto);
 	}
 
 }

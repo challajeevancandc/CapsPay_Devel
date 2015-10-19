@@ -69,23 +69,42 @@ public class ClientFringeMappingServiceImpl extends ConcurrencyControllServiceUt
 	@Override
 	public ClientFringeMappingDto saveOrUpdateClientFringeMapping(ClientFringeMappingDto clientFringeMappingDto) throws Exception  {
 		logger.info("ClientFringeMappingServiceImpl->saveOrUpdateClientFringeMapping");
+		Boolean duplicate = false;
 		try {
 			ClientFringeMapping clientFringeMapping = new ClientFringeMapping();
 			if (clientFringeMappingDto.getClientFringeMappingId() != null && clientFringeMappingDto.getClientFringeMappingId() > 0) {
 				clientFringeMapping = getEntityById(ClientFringeMapping.class,clientFringeMappingDto.getClientFringeMappingId());
 				checkConcurrencyControl(clientFringeMapping.getUpdateCount(),clientFringeMappingDto.getUpdateCount());
 			}
-			BeanUtils.copyProperties(clientFringeMappingDto, clientFringeMapping);
-			if(clientFringeMapping.getClientFringeMappingId().equals("") || clientFringeMapping.getClientFringeMappingId() <= 0){
-				clientFringeMapping.setClientFringeMappingId(null);
-				clientFringeMapping.setUpdateCount(0);
-			}else{
-				clientFringeMapping.setUpdateCount(clientFringeMappingDto.getUpdateCount());
-			}
-			clientFringeMapping.setUpdateDatetime(new Date());
 			
-			clientFringeMapping = this.clientFringeMappingDao.saveOrUpdateClientFringeMapping(clientFringeMapping);
-			BeanUtils.copyProperties(clientFringeMapping, clientFringeMappingDto);
+			if (clientFringeMappingDto.getDayKeys().equalsIgnoreCase("All")) {
+				if (clientFringeMappingDto.getDeleted() == 0) {
+					if (clientFringeMappingDto.getClientFringeMappingId() == null || clientFringeMappingDto.getClientFringeMappingId().equals("") || clientFringeMappingDto.getClientFringeMappingId() <= 0) {
+						clientFringeMappingDto.setClientFringeMappingId(0L);
+					}
+					Integer duplicateSet = this.clientFringeMappingDao.checkForDuplicateSet(clientFringeMappingDto);
+					if (duplicateSet != null && duplicateSet > 0) {
+						clientFringeMappingDto.setMessage("You cannot have more than one 'All' row for each rule line.");
+						duplicate = true;
+					}
+				}
+			}
+			System.out.println(duplicate);
+			System.out.println(clientFringeMappingDto.getMessage());
+			if (!duplicate) {
+				BeanUtils.copyProperties(clientFringeMappingDto, clientFringeMapping);
+				
+				if (clientFringeMapping.getClientFringeMappingId().equals("") || clientFringeMapping.getClientFringeMappingId() <= 0) {
+					clientFringeMapping.setClientFringeMappingId(null);
+					clientFringeMapping.setUpdateCount(0);
+				} else {
+					clientFringeMapping.setUpdateCount(clientFringeMappingDto.getUpdateCount());
+				}
+				
+				clientFringeMapping.setUpdateDatetime(new Date());
+				clientFringeMapping = this.clientFringeMappingDao.saveOrUpdateClientFringeMapping(clientFringeMapping);
+				BeanUtils.copyProperties(clientFringeMapping,clientFringeMappingDto);
+			}
 			return clientFringeMappingDto;
 		} catch (Exception e) {
 			e.printStackTrace();

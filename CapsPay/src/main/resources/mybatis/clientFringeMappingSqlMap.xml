@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+ 
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="clientFringeMappingSqlMap">
+    
+    <select id="checkForDuplicateSet" resultType= "java.lang.Integer" parameterType= "com.capspay.dto.client.ClientFringeMappingDto">
+    
+		SELECT COUNT(t1.idfr_fringe_mapping) AS clientFringeMappingId
+			FROM fr_fringe_mapping t1
+		WHERE t1.deleted = 0
+			AND t1.idclient = #{clientId}
+			AND t1.idfr_fringe_rule = #{fringeRuleId}
+			AND idfr_fringe_type = #{fringeTypeId}
+			AND day_keys = #{dayKeys}
+			AND t1.idfr_fringe_mapping != #{clientFringeMappingId}
+    
+    </select>
+    </mapper>
