@@ -23,6 +23,19 @@ Ext.define('CapsPay.view.adminview.rules.changeofday.ChangeOfDayModel', {
 				}
 			}
 		},
+		
+		changeOfDayEfectiveDateComboList : {
+			fields : [{name:'id',type : 'int'},{name : 'effectiveDate',type:'string'}],
+			autoLoad : false,
+			proxy : {
+				type : 'ajax',
+				url : 'changeOfDayController/getChangeOfDayEfectiveDateComboList',
+				reader : {
+					type : 'json',
+					rootProperty : ''
+				}
+			}
+		},
 
 		// for Elapsed Hrs Condition Combo List
 		elapsedHrConditionList : {

@@ -6,6 +6,7 @@
 
 Ext.define('CapsPay.model.rules.ChangeOfDay', {
 	extend : 'Ext.data.Model',
+	idProperty : 'changeOfDayId',
 	fields : [
 			{
 				name : 'changeOfDayId',
@@ -35,56 +36,11 @@ Ext.define('CapsPay.model.rules.ChangeOfDay', {
 				name : 'updateDatetime',
 				type : 'date',
 				convert : function(v, record) {
-					return Ext.util.Format.date(new Date(
-							record.data.updateDatetime), Helper
-							.getDefaultDateTimeFormat());
+					return Ext.util.Format.date(new Date(record.data.updateDatetime), Helper.getDefaultDateTimeFormat());
 				}
 			}, {
 				name : 'updateUser',
 				type : 'int'
-			},
-			
-			/* Change Of Day Rule Datials*/
-			{
-				name : 'inTimeOfDay',
-				type : 'float'
-			},
-			{
-				name : 'outTimeOfDay',
-				type : 'float'
-			},
-			{
-				name : 'changeInto',
-				type : 'int'
-			},
-			{
-				name : 'changeOut',
-				type : 'int'
-			},
-			{
-				name : 'elapsedHours',
-				type : 'int'
-			},
-			{
-				name : 'elapsedHoursCondition',
-				type : 'string'
-			},
-			{
-				name : 'affectsCurrentDay',
-				type : 'int'
-			},
-			{
-				name : 'processOption',
-				type : 'string'
-			},
-			{
-				name : 'effectiveDate',
-				type : 'date',
-				convert : function(v, record) {
-					return Ext.util.Format.date(new Date(
-							record.data.effectiveDate), Helper
-							.getDefaultDateFormat());
-				}
 			}
 			]
 });
