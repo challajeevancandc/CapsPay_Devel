@@ -1,6 +1,7 @@
 package com.capspay.dao.login.impl;
 
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 
 import javax.persistence.EntityManager;
@@ -13,6 +14,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Repository;
 
 import com.capspay.dao.login.LoginDao;
+import com.capspay.dto.login.SystemMessageDto;
 import com.capspay.dto.security.UserDto;
 
 @SuppressWarnings("unchecked")
@@ -43,6 +45,22 @@ public class LoginDaoImpl implements LoginDao {
 		
 		sessionTemplate.selectOne("userSqlMap.updateFailedAttempt", params);
 	}
+	
+	@Override
+	public SystemMessageDto getSystemMessage() {
+		return sessionTemplate.selectOne("userSqlMap.getSystemMessage");
+	}
+	
+	@Override
+	public List<String> getRolesByUserName(final String userName) {
+		return sessionTemplate.selectList("userSqlMap.getRolesByUserName", userName);
+	}
+	
+	@Override
+	public List<String> getSecurablesByUserName(final String userName) {
+		return sessionTemplate.selectList("userSqlMap.getSecurablesByUserName", userName);
+	}
+	
 	public void setEntityManager(EntityManager entityManager) {
 		this.entityManager = entityManager;
 	}

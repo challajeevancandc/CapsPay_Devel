@@ -5,7 +5,6 @@ import java.io.Serializable;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestMethod;
@@ -13,6 +12,8 @@ import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.capspay.dto.login.LoginCredentialsDto;
+import com.capspay.dto.security.UserDto;
+import com.capspay.service.login.LoginService;
 
 @RestController
 public class LoginController implements Serializable {
@@ -20,30 +21,23 @@ public class LoginController implements Serializable {
 
 	private static final Logger logger = LoggerFactory.getLogger(LoginController.class);
 	
+/*	@Autowired
+	private static AuthenticationManager authenticationManager;*/
+	
 	@Autowired
-	private static AuthenticationManager authenticationManager;
+	LoginService loginService;
 	
 	@RequestMapping(value = "/loginController/login", method = RequestMethod.POST, headers = "Accept=application/json")
 	@ResponseBody
-	public LoginCredentialsDto login(@RequestBody LoginCredentialsDto loginDetails) {
+	public UserDto login(@RequestBody LoginCredentialsDto loginDetails) throws Exception {
 		logger.info("LoginController -> login");
-		/*try {
-			
-		
-				Authentication request = new UsernamePasswordAuthenticationToken(loginDetails.getUserId(), loginDetails.getPassword());
-				Authentication result = authenticationManager.authenticate(request);
-				SecurityContextHolder.getContext().setAuthentication(result);
-			System.out.println("Successfully authenticated. Security context contains: " +
-					SecurityContextHolder.getContext().getAuthentication());
-
-		} catch (Exception e) {
-			e.printStackTrace();
-		}*/
-		return loginDetails;
+		UserDto userDto = new UserDto();
+		userDto = loginService.verifyUserCredentials(loginDetails.getUserId(), loginDetails.getPassword());
+		return userDto;
 	}
 
-	public static void setAuthenticationManager(
+	/*public static void setAuthenticationManager(
 			AuthenticationManager authenticationManager) {
 		LoginController.authenticationManager = authenticationManager;
-	}
+	}*/
 }
