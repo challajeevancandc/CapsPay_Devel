@@ -39,7 +39,7 @@ public class ClientOtherPayCostCodeDto implements Serializable {
 	private Date updateDatetime = new Date();
 	private Long updateUser; 
 	
-	private Long unionId;
+	private String unionId;
 	private String scheduleName;
 	private String occupationCode;
 	private String otherPayCode;
@@ -209,10 +209,10 @@ public class ClientOtherPayCostCodeDto implements Serializable {
 	public void setUpdateUser(Long updateUser) {
 		this.updateUser = updateUser;
 	}
-	public Long getUnionId() {
+	public String getUnionId() {
 		return unionId;
 	}
-	public void setUnionId(Long unionId) {
+	public void setUnionId(String unionId) {
 		this.unionId = unionId;
 	}
 	public String getScheduleName() {

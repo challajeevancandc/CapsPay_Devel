@@ -42,7 +42,7 @@ Ext.define('CapsPay.model.client.ClientGrossCostCode', {
 			},
 			{
 				name : 'unionId',
-				type : 'int'
+				type : 'string'
 			},
 			{
 				name : 'scheduleName', //shedule
