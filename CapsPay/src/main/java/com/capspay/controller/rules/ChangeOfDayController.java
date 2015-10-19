@@ -1,5 +1,6 @@
 package com.capspay.controller.rules;
 
+import java.sql.Date;
 import java.util.List;
 
 import org.slf4j.Logger;
@@ -12,6 +13,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.capspay.dto.combo.ChangeOfDayComboDto;
 import com.capspay.dto.rules.ChangeOfDayDto;
+import com.capspay.dto.rules.ChangeOfDayRuleDetailDto;
 import com.capspay.service.rules.ChangeOfDayService;
 
 /**
@@ -37,7 +39,7 @@ public class ChangeOfDayController {
 
 	@RequestMapping(value = "/changeOfDayController/getChangeOfDayComboList", method = RequestMethod.GET)
 	public @ResponseBody
-	List<ChangeOfDayComboDto> getChangeOfDayComboList() {
+	List<ChangeOfDayComboDto> getChangeOfDayComboList() throws Exception {
 		logger.info("ChangeOfDayController -> getChangeOfDayComboList");
 		List<ChangeOfDayComboDto> changeOfDayComboDtos = this.changeOfDayService.getChangeOfDayComboList();
 		return changeOfDayComboDtos;
@@ -46,15 +48,23 @@ public class ChangeOfDayController {
 	
 	@RequestMapping(value = "/changeOfDayController/getChangeOfDayList", method = RequestMethod.GET)
 	public @ResponseBody
-	List<ChangeOfDayDto> getChangeOfDayList() {
+	List<ChangeOfDayDto> getChangeOfDayList() throws Exception {
 		logger.info("ChangeOfDayController -> getChangeOfDayList");
 		List<ChangeOfDayDto> changeOfDayDtoList = this.changeOfDayService.getChangeOfDayList();
 		return changeOfDayDtoList;
 	}
 	
+	@RequestMapping(value = "/changeOfDayController/getChangeOfDayRulesDetailsList", method = RequestMethod.GET)
+	public @ResponseBody
+	List<ChangeOfDayRuleDetailDto> getChangeOfDayRulesDetailsList(Long changeOfDayId, Date effectiveDate) throws Exception {
+		logger.info("ChangeOfDayController -> getChangeOfDayRulesDetailsList");
+		List<ChangeOfDayRuleDetailDto> changeOfDayRuleDetailDtoList = this.changeOfDayService.getChangeOfDayRuleDetailList(changeOfDayId, effectiveDate);
+		return changeOfDayRuleDetailDtoList;
+	}
+	
 	@RequestMapping(value = "/changeOfDayController/saveOrUpdateChangeOfDay", method = RequestMethod.POST, headers = "Accept=application/json")
 	public @ResponseBody
-	ChangeOfDayDto saveOrUpdateChangeOfDay(ChangeOfDayDto changeOfDayDto) {
+	ChangeOfDayDto saveOrUpdateChangeOfDay(ChangeOfDayDto changeOfDayDto) throws Exception {
 		logger.info("ChangeOfDayController -> saveOrUpdateChangeOfDay");
 		changeOfDayDto = this.changeOfDayService.saveOrUpdateChangeOfDay(changeOfDayDto);
 		return changeOfDayDto;

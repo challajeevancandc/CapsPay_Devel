@@ -2,6 +2,7 @@ package com.capspay.dto.rules;
 
 import java.io.Serializable;
 import java.util.Date;
+import java.util.List;
 
 public class ChangeOfDayDto implements Serializable {
 
@@ -16,6 +17,7 @@ public class ChangeOfDayDto implements Serializable {
 	private Date updateDatetime;
 	private Long updateUser;
 	private Boolean success = false;
+	private List<ChangeOfDayRuleDetailDto> changeOfDayRuleDetailDtoList;
 
 	public Long getChangeOfDayId() {
 		return changeOfDayId;
@@ -87,6 +89,15 @@ public class ChangeOfDayDto implements Serializable {
 
 	public void setSuccess(Boolean success) {
 		this.success = success;
+	}
+
+	public List<ChangeOfDayRuleDetailDto> getChangeOfDayRuleDetailDtoList() {
+		return changeOfDayRuleDetailDtoList;
+	}
+
+	public void setChangeOfDayRuleDetailDtoList(
+			List<ChangeOfDayRuleDetailDto> changeOfDayRuleDetailDtoList) {
+		this.changeOfDayRuleDetailDtoList = changeOfDayRuleDetailDtoList;
 	}
 
 }
