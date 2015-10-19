@@ -5,6 +5,7 @@ import java.util.List;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.ResponseBody;
@@ -76,7 +77,7 @@ public class ChangeOfDayController {
 	
 	@RequestMapping(value = "/changeOfDayController/saveOrUpdateChangeOfDay", method = RequestMethod.POST, headers = "Accept=application/json")
 	public @ResponseBody
-	ChangeOfDayDto saveOrUpdateChangeOfDay(ChangeOfDayDto changeOfDayDto) throws Exception {
+	ChangeOfDayDto saveOrUpdateChangeOfDay(@RequestBody ChangeOfDayDto changeOfDayDto) throws Exception {
 		logger.info("ChangeOfDayController -> saveOrUpdateChangeOfDay");
 		changeOfDayDto = this.changeOfDayService.saveOrUpdateChangeOfDay(changeOfDayDto);
 		return changeOfDayDto;
