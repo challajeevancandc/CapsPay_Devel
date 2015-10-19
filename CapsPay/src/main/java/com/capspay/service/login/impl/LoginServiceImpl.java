@@ -7,6 +7,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import com.capspay.dao.login.LoginDao;
+import com.capspay.dto.login.SystemMessageDto;
 import com.capspay.dto.security.UserDto;
 import com.capspay.service.login.LoginService;
 import com.capspay.utils.PasswordEncryptionService;
@@ -19,7 +20,7 @@ public class LoginServiceImpl implements LoginService {
 	LoginDao loginDao;
 	
 	@Override
-	public UserDto getUserDetailsByName(final String userName, final String password) throws Exception {
+	public UserDto verifyUserCredentials(final String userName, final String password) throws Exception {
 		UserDto userDto = loginDao.getUserByUserName(userName);
 		
 		if (userDto != null) {
@@ -58,6 +59,26 @@ public class LoginServiceImpl implements LoginService {
 					userDto.setErrorMessage("Invalid username or password");
 				}
 				loginDao.updateFailedAttempt(userName, userDto.getNumOfFailedAttempts(), userDto.getIsLocked());
+			}
+			
+			if (userDto.isLoginSuccess()) {
+				SystemMessageDto systemMessageDto = loginDao.getSystemMessage();
+				
+				if (systemMessageDto != null && !systemMessageDto.getSystemMessage().isEmpty()) {
+					userDto.setSystemMessage(systemMessageDto.getSystemMessage());
+					userDto.setSystemDown(systemMessageDto.isSystemDown());
+				}
+				
+				
+				
+				if (!userDto.isSystemDown()) {
+					// Get Roles
+					userDto.setUserRoles(loginDao.getRolesByUserName(userName));
+					
+					// Get Securables
+					userDto.setUserSecurables(loginDao.getSecurablesByUserName(userName));
+				}
+				
 			}
 		} else {
 			userDto = new UserDto();

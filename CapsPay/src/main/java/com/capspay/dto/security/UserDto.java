@@ -2,6 +2,7 @@ package com.capspay.dto.security;
 
 import java.io.Serializable;
 import java.util.Date;
+import java.util.List;
 
 public class UserDto implements Serializable {
 
@@ -50,6 +51,10 @@ public class UserDto implements Serializable {
 	private boolean isPasswordChange;
 	private boolean isSetupSecurityQuestions;
 	private String systemMessage;
+	private boolean isSystemDown;
+	
+	List<String> userRoles;
+	List<String> userSecurables;
 
 	public Long getSecurityUserId() {
 		return securityUserId;
@@ -369,5 +374,29 @@ public class UserDto implements Serializable {
 
 	public void setSystemMessage(String systemMessage) {
 		this.systemMessage = systemMessage;
+	}
+
+	public boolean isSystemDown() {
+		return isSystemDown;
+	}
+
+	public void setSystemDown(boolean isSystemDown) {
+		this.isSystemDown = isSystemDown;
+	}
+
+	public List<String> getUserRoles() {
+		return userRoles;
+	}
+
+	public void setUserRoles(List<String> userRoles) {
+		this.userRoles = userRoles;
+	}
+
+	public List<String> getUserSecurables() {
+		return userSecurables;
+	}
+
+	public void setUserSecurables(List<String> userSecurables) {
+		this.userSecurables = userSecurables;
 	}
 }

@@ -14,7 +14,7 @@
 		ORDER BY last_name, first_name
     </select>
     
-    <select id="getUserLoginDetails" resultType="com.capspay.dto.combo.UserClientCoordinatorComboDto" parameterType="java.lang.String">
+    <select id="getUserLoginDetails" resultType="com.capspay.dto.security.UserDto" parameterType="java.lang.String">
 		SELECT    
 			usr.idSecurity_user AS securityUserId,
 			usr.user_id AS userId,
@@ -52,6 +52,41 @@
 			update_datetime= GETDATE()
 		WHERE user_id= #{userName} AND deleted=0;
     </update>
+    
+     <select id="getSystemMessage" resultType="com.capspay.dto.login.SystemMessageDto">
+    	SELECT 
+    		is_system_down AS isSystemDown,
+       		system_message AS systemMessage
+		FROM   dbo.sys_system_status
+		WHERE  Deleted = 0; 
+    </select>
+
+
+	<select id="getRolesByUserName" resultType="java.lang.String" parameterType="java.lang.String">
+    	SELECT     DISTINCT t3.role_name
+		FROM       dbo.sys_security_user t1
+		INNER JOIN dbo.sys_security_user_role t2 ON t2.idSecurity_user = t1.idSecurity_user
+		INNER JOIN dbo.sys_security_role t3 ON t3.idSecurity_role = t2.idSecurity_role
+		WHERE t1.Deleted = 0
+           	AND t2.Deleted = 0
+           	AND t3.Deleted = 0
+			AND USER_ID = #{userName};
+    </select>
+
+	<select id="getSecurablesByUserName" resultType="java.lang.String" parameterType="java.lang.String">
+    	SELECT     DISTINCT t5.secureable_name
+		FROM       dbo.sys_security_user t1
+		INNER JOIN dbo.sys_security_user_role t2 ON t2.idSecurity_user = t1.idSecurity_user
+		INNER JOIN dbo.sys_security_role t3 ON t3.idSecurity_role = t2.idSecurity_role
+		INNER JOIN dbo.sys_security_role_securable t4 ON t4.idSecurity_role = t3.idSecurity_role
+		INNER JOIN dbo.sys_security_securable t5 ON t5.idSecurity_securable = t4.idSecurity_securable
+		WHERE      t1.Deleted = 0
+           AND t2.Deleted = 0
+           AND t3.Deleted = 0
+           AND t4.Deleted = 0
+           AND t5.Deleted = 0
+           AND USER_ID = #{userName};
+    </select>
 
 </mapper>
 
