@@ -43,6 +43,7 @@ public class ClientExpenseCostCodeServiceImpl extends ConcurrencyControllService
 			ClientExpenseCostCodeDtoList = clientExpenseCostCodeDao.getClientExpenseCostCodeList(clientId, contractId);
 			return ClientExpenseCostCodeDtoList;
 		} catch (Exception e) {
+			e.printStackTrace();
 			throw e;
 		}
 	}
@@ -56,19 +57,31 @@ public class ClientExpenseCostCodeServiceImpl extends ConcurrencyControllService
 			Date effectiveDate = simpleDateFormat.parse("2008-01-01");
 			
 			ClientExpenseCostCode clientExpenseCostCode = new ClientExpenseCostCode();
+			
+			if(clientExpenseCostCodeDto.getClientExpenseCostCodeId() != null && clientExpenseCostCodeDto.getClientExpenseCostCodeId() > 0) {
+				clientExpenseCostCode = getEntityById(ClientExpenseCostCode.class, clientExpenseCostCodeDto.getClientExpenseCostCodeId());
+				checkConcurrencyControl(clientExpenseCostCodeDto.getUpdateCount(), clientExpenseCostCode.getUpdateCount());
+			}
 			BeanUtils.copyProperties(clientExpenseCostCodeDto, clientExpenseCostCode);
-			if(clientExpenseCostCode.getClientExpenseCostCodeId() <=0) {
+			if(clientExpenseCostCode.getClientExpenseCostCodeId() == null || clientExpenseCostCode.getClientExpenseCostCodeId() <=0) {
 				clientExpenseCostCode.setClientExpenseCostCodeId(null);
 				clientExpenseCostCode.setUpdateCount(0);
 			}else{
 				clientExpenseCostCode.setUpdateCount(clientExpenseCostCodeDto.getUpdateCount()+1);
 			}
 			clientExpenseCostCode.setUpdateDatetime(new Date());
-			if(clientExpenseCostCode.getContractType() == null){
+			if (clientExpenseCostCode.getContractType() == null) {
 				clientExpenseCostCode.setContractType("");
 			}
-			if (clientExpenseCostCode.getHireLocationId() <= 0) {
+			if (clientExpenseCostCode.getHireLocationId() == null || clientExpenseCostCode.getHireLocationId().toString() == "" || clientExpenseCostCode.getHireLocationId() <= 0) {
 				clientExpenseCostCode.setHireLocationId(null);
+			}
+			if (clientExpenseCostCode.getContractUnionScheduleId() == null || clientExpenseCostCode.getContractUnionScheduleId().toString() == "" || clientExpenseCostCode.getContractUnionScheduleId() <=0 ) {
+				clientExpenseCostCode.setContractUnionScheduleId(null);
+			}
+			
+			if (clientExpenseCostCode.getContractUnionScheduleOccupationId() == null || clientExpenseCostCode.getContractUnionScheduleOccupationId().toString() == "" || clientExpenseCostCode.getContractUnionScheduleOccupationId() <=0 ) {
+				clientExpenseCostCode.setContractUnionScheduleOccupationId(null);
 			}
 			clientExpenseCostCode.setEffectiveDate(effectiveDate);
 			clientExpenseCostCode = clientExpenseCostCodeDao.saveOrUpdateClientExpenseCostCode(clientExpenseCostCode);
@@ -78,6 +91,7 @@ public class ClientExpenseCostCodeServiceImpl extends ConcurrencyControllService
 			}
 			return clientExpenseCostCodeDto;
 		} catch (Exception e) {
+			e.printStackTrace();
 			throw e;
 		}
 	}
@@ -90,6 +104,7 @@ public class ClientExpenseCostCodeServiceImpl extends ConcurrencyControllService
 			ClientExpenseCostCodeBudgetDtoList = clientExpenseCostCodeDao.getClientExpenseCostCodeBudgeList();
 			return ClientExpenseCostCodeBudgetDtoList;
 		} catch (Exception e) {
+			e.printStackTrace();
 			throw e;
 		}
 	}

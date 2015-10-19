@@ -41,7 +41,7 @@ Ext.define('CapsPay.model.rules.OtRuleAssignment', {
 			},
 			{
 				name : 'unionId',
-				type : 'int'
+				type : 'string'
 			},
 			{
 				name : 'contractType',
