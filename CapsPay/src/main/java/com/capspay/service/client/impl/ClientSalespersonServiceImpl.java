@@ -54,7 +54,6 @@ public class ClientSalespersonServiceImpl extends ConcurrencyControllServiceUtil
 		}
 	}
 	
-	
 
 	/**
 	 * adding/updating  ClientSalesperson values to database.
@@ -77,17 +76,17 @@ public class ClientSalespersonServiceImpl extends ConcurrencyControllServiceUtil
 				clientSalesperson.setUpdateCount(0);
 				clientSalesperson.setCreateDatetime(new Date());
 			}
-			else{
+			else {
 				clientSalesperson.setUpdateCount(clientSalespersonDto.getUpdateCount()+1);
 			}
 			clientSalesperson.setUpdateDatetime(new Date());
 			clientSalesperson = this.clientSalespersonDao.saveOrUpdateClientSalesperson(clientSalesperson);
 			BeanUtils.copyProperties(clientSalesperson, clientSalespersonDto);
-			//getting the benefit group based upon benefit group id
-			if(clientSalespersonDto.getDeleted() != 1){
-			Salesperson salesperson = this.clientSalespersonDao.getSalespersonById(clientSalesperson.getSalespersonId());
-			clientSalespersonDto.setSalespersonCode(salesperson.getSalespersonCode());
-			clientSalespersonDto.setSalespersonName(salesperson.getName());
+			
+			if (clientSalespersonDto.getDeleted() != 1) {
+				Salesperson salesperson = this.clientSalespersonDao.getSalespersonById(clientSalesperson.getSalespersonId());
+				clientSalespersonDto.setSalespersonCode(salesperson.getSalespersonCode());
+				clientSalespersonDto.setSalespersonName(salesperson.getName());
 			}
 			return clientSalespersonDto;
 		} catch (Exception e) {
