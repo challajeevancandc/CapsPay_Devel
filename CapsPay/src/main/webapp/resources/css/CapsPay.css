@@ -171,7 +171,12 @@
 	right: 0;
 	color: #87bde4;
 }
-
+#client-itemSelector .x-toolbar-default{
+	padding: 4px 0 4px 0px !important;
+    border-style: none !important;
+	background-image : none !important;
+	background-color : white !important;
+}
 #topHeaderItemId.x-toolbar-default {
 	background-color: whitesmoke !important;
 }
