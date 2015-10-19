@@ -52,6 +52,7 @@ public class UserDto implements Serializable {
 	private boolean isSetupSecurityQuestions;
 	private String systemMessage;
 	private boolean isSystemDown;
+	private boolean isAdmin;
 	
 	List<String> userRoles;
 	List<String> userSecurables;
@@ -398,5 +399,13 @@ public class UserDto implements Serializable {
 
 	public void setUserSecurables(List<String> userSecurables) {
 		this.userSecurables = userSecurables;
+	}
+
+	public boolean isAdmin() {
+		return isAdmin;
+	}
+
+	public void setAdmin(boolean isAdmin) {
+		this.isAdmin = isAdmin;
 	}
 }
