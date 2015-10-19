@@ -43,7 +43,7 @@ Ext.define('CapsPay.view.adminview.rules.restviolationrules.RestViolationRules',
 							hidden : true,
 							minWidth : 100,
 							flex : 1,
-							dataIndex : 'id'
+							dataIndex : 'restViolationRuleId'
 						}, {
 							text : 'Update Count',
 							minWidth : 200,
@@ -73,7 +73,7 @@ Ext.define('CapsPay.view.adminview.rules.restviolationrules.RestViolationRules',
 					}, {
 						xtype : 'rules-restviolationrulesform',
 						region : 'south',
-						url : 'restViolationRulesController/saveOrUpdateRestViolationRules',
+						url : 'restViolationRuleController/saveOrUpdateRestViolationRule',
 						 responsiveConfig: {
 				             'height < 800': {
 				            	 maxHeight : 400,

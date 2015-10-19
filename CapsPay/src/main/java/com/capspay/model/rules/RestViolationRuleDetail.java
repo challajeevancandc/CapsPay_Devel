@@ -83,7 +83,7 @@ public class RestViolationRuleDetail implements Serializable {
 	private String weekly6DayDuration;
 	
 	@Column(name = "weekly_6day_weekend_len")
-	private BigDecimal weekly6dayWeekendLength;
+	private BigDecimal weekly6DayWeekendLength;
 	
 	@Column(name = "weekly_7day_payment")
 	private String weekly7DayPayment;
@@ -128,7 +128,7 @@ public class RestViolationRuleDetail implements Serializable {
 	private Integer allowOverrides;
 	
 	@Column(name = "calc_on_elapsed")
-	private Integer calc_on_elapsed;
+	private Integer calcOnElapsed;
 	
 	@Column(name = "effective_date")
 	private Date effectiveDate;
@@ -306,14 +306,6 @@ public class RestViolationRuleDetail implements Serializable {
 		this.weekly6DayDuration = weekly6DayDuration;
 	}
 
-	public BigDecimal getWeekly6dayWeekendLength() {
-		return weekly6dayWeekendLength;
-	}
-
-	public void setWeekly6dayWeekendLength(BigDecimal weekly6dayWeekendLength) {
-		this.weekly6dayWeekendLength = weekly6dayWeekendLength;
-	}
-
 	public String getWeekly7DayPayment() {
 		return weekly7DayPayment;
 	}
@@ -426,14 +418,6 @@ public class RestViolationRuleDetail implements Serializable {
 		this.allowOverrides = allowOverrides;
 	}
 
-	public Integer getCalc_on_elapsed() {
-		return calc_on_elapsed;
-	}
-
-	public void setCalc_on_elapsed(Integer calc_on_elapsed) {
-		this.calc_on_elapsed = calc_on_elapsed;
-	}
-
 	public Date getEffectiveDate() {
 		return effectiveDate;
 	}
@@ -448,6 +432,22 @@ public class RestViolationRuleDetail implements Serializable {
 
 	public void setDeleted(Integer deleted) {
 		this.deleted = deleted;
+	}
+
+	public BigDecimal getWeekly6DayWeekendLength() {
+		return weekly6DayWeekendLength;
+	}
+
+	public void setWeekly6DayWeekendLength(BigDecimal weekly6DayWeekendLength) {
+		this.weekly6DayWeekendLength = weekly6DayWeekendLength;
+	}
+
+	public Integer getCalcOnElapsed() {
+		return calcOnElapsed;
+	}
+
+	public void setCalcOnElapsed(Integer calcOnElapsed) {
+		this.calcOnElapsed = calcOnElapsed;
 	}
 	
 }

@@ -13,18 +13,30 @@ Ext.define('CapsPay.view.adminview.rules.restviolationrules.RestViolationRulesMo
 		/* RestViolationRules store declaration */
 		restViolationRulesList : {
 			model : 'CapsPay.model.rules.RestViolationRules',
-			autoLoad : false,
+			autoLoad : true,
 			autoDestroy : true,
 			proxy : {
 				type : 'ajax',
-				url : 'restViolationRulesController/getRestViolationRulesList',
+				url : 'restViolationRuleController/getRestViolationRuleList',
 				reader : {
 					type : 'json',
 					rootProperty : ''
 				}
 			}
 		},
-
+		restViolationRuleEffectiveDateComboList : {
+			//model : 'CapsPay.model.rules.OtRule',
+			fields : [{name:'id',type : 'int'},{name : 'effectiveDate',type:'string'}],
+			autoLoad : false,
+			proxy : {
+				type : 'ajax',
+				url : 'restViolationRuleController/getRestViolationRuleEfectiveDateList',
+				reader : {
+					type : 'json',
+					rootProperty : ''
+				}
+			}
+		},
 		// for RV Multiplier Cap Combo list
 		rvMultiplierCapList : {
 			fields : [ 'rvMultiplierCap', 'rvMultiplierCapDesc' ],

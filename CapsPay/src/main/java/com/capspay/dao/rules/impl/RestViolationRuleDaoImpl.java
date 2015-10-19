@@ -41,7 +41,7 @@ public class RestViolationRuleDaoImpl implements RestViolationRuleDao {
 	@Override
 	public List<Object> geRestViolationRuleEffectiveDateList(final Long restViolationRuleId) {
 		logger.info("RestViolationRuleDaoImpl -> geRestViolationRuleEffectiveDateList");
-		Query resultQuery = entityManager.createNativeQuery("SELECT effective_date FROM hg_rest_violation_rule_detail WHERE deleted = 0 AND restViolationRuleId = :restViolationRuleId ORDER BY effective_date DESC ");
+		Query resultQuery = entityManager.createNativeQuery("SELECT effective_date FROM hg_rest_violation_rule_detail WHERE deleted = 0 AND idhg_rest_violation_rule = :restViolationRuleId ORDER BY effective_date DESC ");
 		resultQuery.setParameter("restViolationRuleId", restViolationRuleId);
 		return (List<Object>) resultQuery.getResultList();
 	}
@@ -63,8 +63,8 @@ public class RestViolationRuleDaoImpl implements RestViolationRuleDao {
 	
 	
 	@Override
-	public RestViolationRuleDetail saveOrUpdateRestViolationRuleDetaill(RestViolationRuleDetail restViolationRuleDetail) {
-		logger.info("RestViolationRuleDaoImpl -> saveOrUpdateRestViolationRuleDetaill");
+	public RestViolationRuleDetail saveOrUpdateRestViolationRuleDetail(RestViolationRuleDetail restViolationRuleDetail) {
+		logger.info("RestViolationRuleDaoImpl -> saveOrUpdateRestViolationRuleDetail");
 		return entityManager.merge(restViolationRuleDetail);
 	}
 
