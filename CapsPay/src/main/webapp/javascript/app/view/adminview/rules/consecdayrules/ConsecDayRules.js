@@ -52,7 +52,7 @@ Ext.define('CapsPay.view.adminview.rules.consecdayrules.ConsecDayRules', {
 		}, {
 			text : 'Rule Name',
 			flex : 1,
-			dataIndex : 'ruleName'
+			dataIndex : 'consecutiveDayRuleName'
 		}, {
 			text : 'Description',
 			flex : 1,

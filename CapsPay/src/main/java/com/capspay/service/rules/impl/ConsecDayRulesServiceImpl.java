@@ -127,6 +127,7 @@ public class ConsecDayRulesServiceImpl extends ConcurrencyControllServiceUtility
 				if (consecDayRulesDetail.getConsecutiveDayRuleDetailId() == null || consecDayRulesDetail.getConsecutiveDayRuleDetailId() <=0){
 					consecDayRulesDetail.setConsecutiveDayRuleDetailId(null);
 				}
+				consecDayRulesDetail.setConsecutiveDayRuleId(consecDayRules.getConsecutiveDayRuleId());
 				consecDayRulesDetail.setDeleted(consecDayRulesDto.getDeleted());
 				consecDayRulesDetail = this.consecDayRulesDao.saveOrUpdateConsecDayRuleHeaderDetails(consecDayRulesDetail);
 			}
