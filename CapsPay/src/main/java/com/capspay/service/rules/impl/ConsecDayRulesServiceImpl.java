@@ -1,5 +1,6 @@
 package com.capspay.service.rules.impl;
 
+import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
@@ -129,6 +130,127 @@ public class ConsecDayRulesServiceImpl extends ConcurrencyControllServiceUtility
 				}
 				consecDayRulesDetail.setConsecutiveDayRuleId(consecDayRules.getConsecutiveDayRuleId());
 				consecDayRulesDetail.setDeleted(consecDayRulesDto.getDeleted());
+				//dattype is 1
+				if (consecDayRulesDetail.getDayType() == 1) {
+					if (consecDayRulesDetail.getCountsToConsec() == null) {
+						consecDayRulesDetail.setCountsToConsec(1);
+					}
+					if (consecDayRulesDetail.getCountsToWorkweek() == null) {
+						consecDayRulesDetail.setCountsToWorkweek(1);
+					}
+					if (consecDayRulesDetail.getCountsTo2ConsecIdle() == null) {
+						consecDayRulesDetail.setCountsTo2ConsecIdle(0);
+					}
+					if (consecDayRulesDetail.getIncludeInWklyOtTotal() == null) {
+						consecDayRulesDetail.setIncludeInWklyOtTotal(1);
+					}
+					if (consecDayRulesDetail.getIncludeDayInWklyGuar() == null) {
+						consecDayRulesDetail.setIncludeDayInWklyGuar(1);
+					}
+					if (consecDayRulesDetail.getOtPremium() == null) {
+						consecDayRulesDetail.setOtPremium(new BigDecimal(0.000000));
+					}
+					if (consecDayRulesDetail.getPayHours() == null) {
+						consecDayRulesDetail.setPayHours(new BigDecimal(0.000000));
+					}
+					if (consecDayRulesDetail.getPayCode() == null) {
+						consecDayRulesDetail.setPayCode("");
+					}
+					if (consecDayRulesDetail.getPayRateSrc() == null) {
+						consecDayRulesDetail.setPayRateSrc("");
+					}
+				}
+				//dattype is 2
+				if (consecDayRulesDetail.getDayType() == 2) {
+					if (consecDayRulesDetail.getCountsToConsec() == null) {
+						consecDayRulesDetail.setCountsToConsec(0);
+					}
+					if (consecDayRulesDetail.getCountsToWorkweek() == null) {
+						consecDayRulesDetail.setCountsToWorkweek(0);
+					}
+					if (consecDayRulesDetail.getCountsTo2ConsecIdle() == null) {
+						consecDayRulesDetail.setCountsTo2ConsecIdle(0);
+					}
+					if (consecDayRulesDetail.getIncludeInWklyOtTotal() == null) {
+						consecDayRulesDetail.setIncludeInWklyOtTotal(0);
+					}
+					if (consecDayRulesDetail.getIncludeDayInWklyGuar() == null) {
+						consecDayRulesDetail.setIncludeDayInWklyGuar(0);
+					}
+					if (consecDayRulesDetail.getOtPremium() == null) {
+						consecDayRulesDetail.setOtPremium(new BigDecimal(0.000000));
+					}
+					if (consecDayRulesDetail.getPayHours() == null) {
+						consecDayRulesDetail.setPayHours(new BigDecimal(0.000000));
+					}
+					if (consecDayRulesDetail.getPayCode() == null) {
+						consecDayRulesDetail.setPayCode("");
+					}
+					if (consecDayRulesDetail.getPayRateSrc() == null) {
+						consecDayRulesDetail.setPayRateSrc("");
+					}
+				}
+				//dattype is 3
+				if (consecDayRulesDetail.getDayType() == 3) {
+					if (consecDayRulesDetail.getCountsToConsec() == null) {
+						consecDayRulesDetail.setCountsToConsec(0);
+					}
+					if (consecDayRulesDetail.getCountsToWorkweek() == null) {
+						consecDayRulesDetail.setCountsToWorkweek(0);
+					}
+					if (consecDayRulesDetail.getCountsTo2ConsecIdle() == null) {
+						consecDayRulesDetail.setCountsTo2ConsecIdle(0);
+					}
+					if (consecDayRulesDetail.getIncludeInWklyOtTotal() == null) {
+						consecDayRulesDetail.setIncludeInWklyOtTotal(0);
+					}
+					if (consecDayRulesDetail.getIncludeDayInWklyGuar() == null) {
+						consecDayRulesDetail.setIncludeDayInWklyGuar(0);
+					}
+					if (consecDayRulesDetail.getOtPremium() == null) {
+						consecDayRulesDetail.setOtPremium(new BigDecimal(0.000000));
+					}
+					if (consecDayRulesDetail.getPayHours() == null) {
+						consecDayRulesDetail.setPayHours(new BigDecimal(0.000000));
+					}
+					if (consecDayRulesDetail.getPayCode() == null) {
+						consecDayRulesDetail.setPayCode("");
+					}
+					if (consecDayRulesDetail.getPayRateSrc() == null) {
+						consecDayRulesDetail.setPayRateSrc("");
+					}
+				}
+				//dattype is 4
+				if (consecDayRulesDetail.getDayType() == 4) {
+					if (consecDayRulesDetail.getCountsToConsec() == null) {
+						consecDayRulesDetail.setCountsToConsec(0);
+					}
+					if (consecDayRulesDetail.getCountsToWorkweek() == null) {
+						consecDayRulesDetail.setCountsToWorkweek(0);
+					}
+					if (consecDayRulesDetail.getCountsTo2ConsecIdle() == null) {
+						consecDayRulesDetail.setCountsTo2ConsecIdle(0);
+					}
+					if (consecDayRulesDetail.getIncludeInWklyOtTotal() == null) {
+						consecDayRulesDetail.setIncludeInWklyOtTotal(0);
+					}
+					if (consecDayRulesDetail.getIncludeDayInWklyGuar() == null) {
+						consecDayRulesDetail.setIncludeDayInWklyGuar(0);
+					}
+					if (consecDayRulesDetail.getOtPremium() == null) {
+						consecDayRulesDetail.setOtPremium(new BigDecimal(0.000000));
+					}
+					if (consecDayRulesDetail.getPayHours() == null) {
+						consecDayRulesDetail.setPayHours(new BigDecimal(0.000000));
+					}
+					if (consecDayRulesDetail.getPayCode() == null) {
+						consecDayRulesDetail.setPayCode("");
+					}
+					if (consecDayRulesDetail.getPayRateSrc() == null) {
+						consecDayRulesDetail.setPayRateSrc("");
+					}
+				}
+				
 				consecDayRulesDetail = this.consecDayRulesDao.saveOrUpdateConsecDayRuleHeaderDetails(consecDayRulesDetail);
 			}
 		}
