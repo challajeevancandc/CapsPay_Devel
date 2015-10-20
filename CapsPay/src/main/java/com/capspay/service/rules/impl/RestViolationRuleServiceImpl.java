@@ -151,25 +151,25 @@ public class RestViolationRuleServiceImpl extends ConcurrencyControllServiceUtil
 			restViolationRule.setUpdateDatetime(new Date());
 			restViolationRule = restViolationRuleDao.saveOrUpdateRestViolationRule(restViolationRule);
 			
-			if (restViolationRuleDto.getRestViolationRuleDetailDto() != null) {
-				RestViolationRuleDetail restViolationRuleDetail = new RestViolationRuleDetail();
-				BeanUtils.copyProperties(restViolationRuleDto.getRestViolationRuleDetailDto(), restViolationRuleDetail);
-				if (restViolationRuleDetail.getRestViolationRuleDetailId() == null || restViolationRuleDetail.getRestViolationRuleDetailId() <= 0) {
-					restViolationRuleDetail.setRestViolationRuleDetailId(null);
-				} 
-//				restViolationRuleDetail.setUpdateCount(restViolationRule.getUpdateCount());
-				restViolationRuleDetail.setDeleted(restViolationRule.getDeleted());
-				if (restViolationRuleDetail.getInterval() == null) {
-					restViolationRuleDetail.setInterval(0);
-				}
-				restViolationRuleDetail.setRestViolationRuleId(restViolationRule.getRestViolationRuleId());
-//				restViolationRuleDetail.setUpdateDatetime(new Date());
-//				restViolationRuleDetail.setUpdateUser(restViolationRule.getUpdateUser());
-				
-				restViolationRuleDetail = restViolationRuleDao.saveOrUpdateRestViolationRuleDetail(restViolationRuleDetail);				
+			if (restViolationRuleDto.getRestViolationRuleDetailDtoList() != null 
+					&& !restViolationRuleDto.getRestViolationRuleDetailDtoList().isEmpty()) {
+				for (RestViolationRuleDetailDto restViolationRuleDetailDto : restViolationRuleDto.getRestViolationRuleDetailDtoList()){
+					RestViolationRuleDetail restViolationRuleDetail = new RestViolationRuleDetail();
 					
-				
+					BeanUtils.copyProperties(restViolationRuleDetailDto, restViolationRuleDetail);
+					
+					if (restViolationRuleDetail.getRestViolationRuleDetailId() == null || restViolationRuleDetail.getRestViolationRuleDetailId() <= 0) {
+						restViolationRuleDetail.setRestViolationRuleDetailId(null);
+					}
+					if (restViolationRuleDetail.getInterval() == null) {
+						restViolationRuleDetail.setInterval(0);
+					}
+					restViolationRuleDetail.setRestViolationRuleId(restViolationRule.getRestViolationRuleId());
+					restViolationRuleDetail.setDeleted(restViolationRule.getDeleted());
+					restViolationRuleDetail = restViolationRuleDao.saveOrUpdateRestViolationRuleDetail(restViolationRuleDetail);
+				}	
 			}
+			
 			BeanUtils.copyProperties(restViolationRule, restViolationRuleDto);
 			return restViolationRuleDto;
 		} catch (Exception e) {

@@ -39,6 +39,15 @@ Ext
 							autoHeight : true,
 //							layout : 'column',
 							items : [
+					         /* hidden field is used to save the form */
+			        	    	{
+			        	    		xtype : 'hiddenfield',
+			        	    		name : 'restViolationRuleId'
+			        	    	}, {
+			        	    		xtype : 'hiddenfield',
+			        	    		name : 'updateCount'
+			        	    	},
+			        	    	/* eof the hidden field */
 						         {
 						        	 xtype : 'fieldcontainer',
 						        	 layout : 'hbox',
@@ -87,6 +96,13 @@ Ext
 							autoHeight : true,
 //							layout : 'column',
 							items : [{
+								xtype : 'hiddenfield',
+								name : 'restViolationRuleDetailId'
+					         },
+					         {
+									xtype : 'hiddenfield',
+									name : 'restViolationRuleId'
+						    },{
 							xtype : 'fieldcontainer',
 							margin :'2 0 0 0',
 							layout : 'column',
@@ -105,6 +121,7 @@ Ext
 									xtype : 'datefield',
 									maxWidth : 260,
 									fieldLabel : 'Effective Date',
+									allowBlank : false,
 									format : Helper.getDefaultDateFormat(),
 									reference : 'effectiveDate',
 									name : 'effectiveDate'
@@ -528,7 +545,8 @@ Ext
 									maxValue : 99,
 									allowDecimals : false,
 									minValue : 0,
-									name : 'weekly5DayPaymentBand1'
+									reference : 'txtWeekly5DayDurationBand1',
+									name : 'weekly5DayDurationBand1'
 								}, {
 									fieldLabel : 'Weekly 5day Band 2',
 									xtype : 'numberfield',
@@ -537,7 +555,8 @@ Ext
 									maxValue : 99,
 									allowDecimals : false,
 									minValue : 0,
-									name : 'weekly5DayPaymentBand2'
+									reference : 'txtWeekly5DayDurationBand2',
+									name : 'weekly5DayDurationBand2'
 								}, {
 									fieldLabel : 'Weekly 6day Band',
 									xtype : 'numberfield',
@@ -545,7 +564,8 @@ Ext
 									maxLength : 5,
 									allowDecimals : false,
 									minValue : 0,
-									name : 'weekly6DayPayment'
+									reference : 'txtWeekly6DayDuration',
+									name : 'weekly6DayDuration'
 								}, {
 									fieldLabel : 'Weekly 7day Band',
 									xtype : 'numberfield',
@@ -553,7 +573,8 @@ Ext
 									maxLength : 5,
 									allowDecimals : false,
 									minValue : 0,
-									name : 'weekly7DayPayment'
+									reference : 'txtWeekly7DayDuration',
+									name : 'weekly7DayDuration'
 								}, {
 									fieldLabel : 'Weekly Day1 Start Time',
 									xtype : 'customnumberfield',
@@ -561,6 +582,7 @@ Ext
 									maxLength : 5,
 									maxValue : 99,
 									minValue : 0,
+									reference : 'txtWeeklyDay1StartTime',
 									name : 'weeklyDay1StartTime'
 								}]
 							},{
@@ -587,7 +609,8 @@ Ext
 									listConfig : {
 										minWidth : 550
 									},
-									name : 'weekly5DayDurationBand1'
+									reference : 'cmbWeekly5DayPaymentBand1',
+									name : 'weekly5DayPaymentBand1'
 								}, {
 									xtype : 'combo',
 									selectOnFocus : true,
@@ -601,7 +624,8 @@ Ext
 									listConfig : {
 										minWidth : 550
 									},
-									name : 'weekly5DayDurationBand2'
+									reference : 'cmbWeekly5DayPaymentBand2',
+									name : 'weekly5DayPaymentBand2'
 								}, {
 									xtype : 'combo',
 									selectOnFocus : true,
@@ -615,7 +639,8 @@ Ext
 									listConfig : {
 										minWidth : 550
 									},
-									name : 'weekly6DayDuration'
+									reference : 'cmbWeekly6DayPayment',
+									name : 'weekly6DayPayment'
 								}, {
 									xtype : 'combo',
 									selectOnFocus : true,
@@ -629,7 +654,8 @@ Ext
 									listConfig : {
 										minWidth : 550
 									},
-									name : 'weekly7DayDuration'
+									reference : 'cmbWeekly7DayPayment',
+									name : 'weekly7DayPayment'
 								}]
 							},{
 								columnWidth : .30,
@@ -657,6 +683,7 @@ Ext
 									maxLength : 5,
 									maxValue : 99,
 									minValue : 0,
+									reference : 'txtWeekly5DayWeekendLengthBand2',
 									name : 'weekly5DayWeekendLenthBand2',
 								}, {
 									xtype : 'customnumberfield',
@@ -665,6 +692,7 @@ Ext
 									maxLength : 5,
 									maxValue : 99,
 									minValue : 0,
+									reference : 'txtWeekly6DayWeekendLength',
 									name : 'weekly6DayWeekendLength',
 								}, {
 									xtype : 'customnumberfield',
@@ -673,6 +701,7 @@ Ext
 									maxLength : 5,
 									maxValue : 99,
 									minValue : 0,
+									reference : 'txtWeekly7DayWeekendLength',
 									name : 'weekly7DayWeekendLength',
 								}]
 							}]
