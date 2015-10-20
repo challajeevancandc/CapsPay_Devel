@@ -78,19 +78,19 @@ Ext.define('CapsPay.view.adminview.setup.clientbillingpool.ClientBillingPoolCont
 	
 	// On Grid Data selection populate detail form
 	onGridRecordSelect : function(view, selectedRecord, item, index, event) {
+		//Helper.showProgressWin('Loading...','Please wait...');
 		var me = this;
 		if (selectedRecord != undefined) {
 			//Getting the current form object
-			this.currentForm = this.lookupReference(this.getView().formReference);
-			debugger;
+			this.currentForm = this.lookupReference('clientBillingPoolForm');
 			// load record in form
 			this.currentForm.loadRecord(selectedRecord);
 			// calling this mixin function to enable the toolbar
 			// buttons like save/delete/duplicate
 			this.enableButtonsOnRecordSelection(this.currentForm);
 			
-			//load unsubscribed client list 
-			/*var serviceStore = Helper.getReadOperationStore('clientBillingPoolController/getSubscribedAndUnsubscribedClientList',{
+			/*//load unsubscribed client list 
+			var serviceStore = Helper.getReadOperationStore('clientBillingPoolController/getSubscribedAndUnsubscribedClientList',{
 				'clientBillingPoolId' : selectedRecord.get('clientBillingPoolId'),
 				'eorId' : selectedRecord.get('eorId'),
 				'isSubscribed' : false
@@ -108,9 +108,28 @@ Ext.define('CapsPay.view.adminview.setup.clientbillingpool.ClientBillingPoolCont
 				}
 			});*/
 			
+			var serviceDetailStore = Helper.getStoreObject('clientBillingPoolController/getSubscribedAndUnsubscribedClientList','CapsPay.model.setup.ClientBillingPool',
+					    {
+							'clientBillingPoolId' : selectedRecord.get('clientBillingPoolId'),
+							'eorId' : selectedRecord.get('eorId')
+						},
+					false);
+			serviceDetailStore.load(function(records, operation,success) {
+				if (success) {
+					Ext.MessageBox.hide();
+					if(records.length > 0){
+						var subscribedClientList = records[0].get('subscribedClientIds');
+						var unsubscribedClientList = records[0].get('unsubscribedClientList');
+						//me.lookupReference('itemSelectorField').getStore().loadData(unsubscribedClientList);
+						//me.lookupReference('itemSelectorField').setValue(subscribedClientList);
+						//me.lookupReference('itemselector-field').setValue(['1','2']);
+					}
+				}
+			});
 			
 			
-			//load unsubscribed client list
+			
+			/*//load unsubscribed client list
 			var unsubscribedClientStore = this.getStore('unsubscribedClientList');
 			unsubscribedClientStore.getProxy().setExtraParams({
 				'clientBillingPoolId' : selectedRecord.get('clientBillingPoolId'),
@@ -126,12 +145,11 @@ Ext.define('CapsPay.view.adminview.setup.clientbillingpool.ClientBillingPoolCont
 				'eorId' : selectedRecord.get('eorId'),
 				'isSubscribed' : true
 			});
-			subscribedClientStore.load();
+			subscribedClientStore.load();*/
 		}
 	},
 	
 	onSaveBtnClick : function(){
-		debugger;
 		this.currentForm = this.lookupReference('clientBillingPoolForm');
 		this.currentGrid = this.lookupReference('clientBillingPoolGrid');
 		var eorCmb = Ext.ComponentQuery.query('#headerEorComboItemId')[0];
@@ -139,23 +157,16 @@ Ext.define('CapsPay.view.adminview.setup.clientbillingpool.ClientBillingPoolCont
 		formFieldValues.eorId = eorCmb.getValue();
 		formFieldValues.deleted = 0;
 		// add login user id
-		formValues.updateUser = Helper.getLoginUserId();
-	/*	this.currentForm = this.lookupReference('clientBillingPoolForm');
-		this.currentGrid = this.lookupReference('clientBillingPoolGrid');
-		var formFieldValues = this.currentForm.getValues();
-		var subscribedClientListGrid = this.lookupReference('subscribedClientListGrid');
-		var unsubscribedClientListGrid = this.lookupReference('unsubscribedClientListGrid');
-		formFieldValues.subscribedClients = subscribedClientListGrid.getStore().getModifiedRecords();
-		formFieldValues.unsubscribedClients = unsubscribedClientListGrid.getStore().getModifiedRecords();*/
-		
-		///formFieldValues.subscribedClientIds = this.lookupReference('itemselector-field').getValue();
-		var subscribedClientListGridStore = this.lookupReference('subscribedClientListGrid').getStore();
+		formFieldValues.updateUser = Helper.getLoginUserId();
+			
+		formFieldValues.subscribedClientIds = this.lookupReference('itemSelectorField').getValue();
+		/*var subscribedClientListGridStore = this.lookupReference('subscribedClientListGrid').getStore();
 		var subscribedClientIds = [];
 		if(subscribedClientListGridStore.getCount() > 0){
 			for(var i = 0 ;i < subscribedClientListGridStore.getCount(); i++){
 				subscribedClientIds.push(subscribedClientListGridStore.getData().items[i].get('clientId'));
 			}
-		}
+		}*/
 		
 		//formFieldValues.subscribedClientIds = subscribedClientIds;
 		/*var requestData = {
@@ -201,13 +212,9 @@ Ext.define('CapsPay.view.adminview.setup.clientbillingpool.ClientBillingPoolCont
 			url : currentForm.url,
 			timeout: 120000, //120 seconds
 			method : 'POST',
-			params : {
-				'clientBillingPoolDto' : formFieldValues,
-				'subscribedClientIds' : subscribedClientIds
-			},
-			//jsonData : formValues,
+			jsonData : formValues,
 			success : function(response) {
-				try { debugger;
+				try { 
 					var record = Ext.decode(response.responseText);
 					if (record != undefined) {
 						//me.showPageSpecificMessageBasedUponUpdateCount(record);
