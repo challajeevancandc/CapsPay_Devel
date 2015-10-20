@@ -11,11 +11,13 @@ Ext.define('CapsPay.view.adminview.rules.consecdayrules.ConsecDayRulesController
 	 * respective button click
 	 */
 	mixins : [ 'CapsPay.util.CommonToolbarFunction' ],
+	requires : ['CapsPay.model.rules.ConsecDayRuleDetail', 'CapsPay.model.rules.ConsecDayRules'],
 	formFieldValues : '',
 	consecutiveDayRuleId : null,
 	currentEffectiveDate : null,
 	
 	onEffectiveDateSelect : function(combo, record, eOpts){
+		Helper.showProgressWin('Loading...','Please wait...');
 		this.lookupReference('effectiveDate').setValue(new Date(record.get('effectiveDate')));
 		this.fetchConsecDayRuleDetail(this.consecutiveDayRuleId, record.get('effectiveDate').toString());
 		this.currentEffectiveDate = Ext.util.Format.date(new Date(record.get('effectiveDate')), Helper.getDefaultDateFormat());
@@ -24,7 +26,7 @@ Ext.define('CapsPay.view.adminview.rules.consecdayrules.ConsecDayRulesController
 	// On Grid Data selection populate detail form
 	onGridRecordSelect : function(view, selectedRecord, item, index, event) {
 		if (selectedRecord != undefined) {
-			//Helper.showProgressWin('Loading...','Please wait...');
+			Helper.showProgressWin('Loading...','Please wait...');
 			var me =  this;
 			// store consecutiveDayRuleId
 			this.consecutiveDayRuleId = selectedRecord.get('consecutiveDayRuleId');
@@ -68,37 +70,33 @@ Ext.define('CapsPay.view.adminview.rules.consecdayrules.ConsecDayRulesController
 				 'effectiveDate' : effectiveDate
 				};
 		}
-		var consecDayRuleHeaderDetailStore = Helper.getStoreObject('consecDayRulesController/getConsecDayRuleDetails','CapsPay.model.rules.ConsecDayRules',paramsObject,false);
+		var consecDayRuleHeaderDetailStore = Helper.getStoreObject('consecDayRulesController/getConsecDayRuleHeaderDetailsList','CapsPay.model.rules.ConsecDayRules',paramsObject,false);
 		consecDayRuleHeaderDetailStore.load(function(records, operation,success) {
 			if (success) {
-				//Ext.MessageBox.hide();
+				Ext.MessageBox.hide();
 				if(records.length > 0){
-					//consec Day rule header data
-					var consecDayRuleData = records[0];
-					me.lookupReference('consecDayRuleForm').loadRecord(consecDayRuleData);
-					//consec Day rule detail data
-					var consecDayRuleDetailData = records[0].get('consecutiveDayRuleDetailList');
-					var effectiveDate = new Date();
+					var consecDayRuleDetailData = records;
 					//populate the consec Day rule detail 
 					if(consecDayRuleDetailData){
+						var effectiveDate = new Date();
 						for(var i = 0; i < consecDayRuleDetailData.length; i++){
 							var consecDayRuleDetailModel = Ext.create('CapsPay.model.rules.ConsecDayRuleDetail');
-							Ext.apply(consecDayRuleDetailModel.data,consecDayRuleDetailData[i]);
+							Ext.apply(consecDayRuleDetailModel.data,consecDayRuleDetailData[i].data);
 							if(consecDayRuleDetailModel.get('effectiveDate')){
 								effectiveDate = Ext.util.Format.date(new Date(consecDayRuleDetailModel.get('effectiveDate')), Helper.getDefaultDateFormat());
 								me.currentEffectiveDate = effectiveDate;
 							}
 							me.lookupReference('effectiveDate').setValue(new Date(effectiveDate));
-							if(consecDayRuleDetailData[i].dayType == '1' ){
+							if(consecDayRuleDetailData[i].data.dayType == '1' ){
 								me.lookupReference('dayType1Form').loadRecord(consecDayRuleDetailModel);
 							}
-							else if(consecDayRuleDetailData[i].dayType == '2' ){
+							else if(consecDayRuleDetailData[i].data.dayType == '2' ){
 								me.lookupReference('dayType2Form').loadRecord(consecDayRuleDetailModel);
 							}
-							else if(consecDayRuleDetailData[i].dayType == '3' ){
+							else if(consecDayRuleDetailData[i].data.dayType == '3' ){
 								me.lookupReference('dayType3Form').loadRecord(consecDayRuleDetailModel);
 							}
-							else if(consecDayRuleDetailData[i].dayType == '4' ){
+							else if(consecDayRuleDetailData[i].data.dayType == '4' ){
 								me.lookupReference('dayType4Form').loadRecord(consecDayRuleDetailModel);
 							}
 						}
@@ -120,18 +118,45 @@ Ext.define('CapsPay.view.adminview.rules.consecdayrules.ConsecDayRulesController
 				if(recordIndex > -1){
 					Helper.showMessage('Information','That effective date already exist - select it from the drop-down before making changes',null,Ext.MessageBox.INFO)
 				} else { // create new effective date
-					Helper.showConfirmation('Do you want to create a new effective-dated row?','Confirm',me.save(me));
+					this.formFieldValues = me.updateDetailId(this.formFieldValues, true);
+					me.getConfirmation('Do you want to create a new effective-dated row?','Confirm');
 				}
 			} else { // update record
 				me.save(me);
 			}
 		}
 		else{ //new record 
-			me.save(me);
+			me.getConfirmation('Do you want to create a new effective-dated row?','Confirm');
 		}
-		
-		//me.save();
-			
+	},
+	
+	//Common code to display the confirmation message before submision of form
+	getConfirmation : function(confirmationMsg, title) {
+		var me = this;
+		Ext.Msg.show({
+			title : (title != "") ? title : 'Confirm?',
+			msg : confirmationMsg,
+			buttons : Ext.Msg.YESNO,
+			icon : Ext.Msg.QUESTION,
+			fn : function(btn) {
+				if (btn === 'yes') {
+					//submiting the record
+					me.save(me);
+				} else {
+					return;
+				}
+			}
+
+		});
+	},
+	updateDetailId : function(formValues , isNewRecordUnderSameChangeOfDayId){
+		if(isNewRecordUnderSameChangeOfDayId){
+			var consecutiveDayRuleDetailList = formValues.consecutiveDayRuleDetailList;
+			for(var i = 0 ; i < consecutiveDayRuleDetailList.length ; i++){
+				consecutiveDayRuleDetailList[i].consecutiveDayRuleDetailId = null;
+			} 
+		}
+		return formValues;
 	},
 	
 	prepareRequestObject : function(){
