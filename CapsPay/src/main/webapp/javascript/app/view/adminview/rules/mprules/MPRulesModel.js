@@ -35,25 +35,25 @@ Ext.define('CapsPay.view.adminview.rules.mprules.MPRulesModel', {
 			}
 		},
 		
-		intervalsList:{
-			fields : [ 'id', 'value' ],
+		intervalsComboList : {
+			fields : [ 'code', 'value' ],
 			data:[
-			      {"id":"1","value":"F"},
-			      {"id":"2","value":"PR"},
-			      {"id":"3","value":"PR+F"},
-			      {"id":"4","value":"PR2X"},
-			      {"id":"5","value":"PR3X"},
-			      {"id":"6","value":"PAY1X"},
-			      {"id":"7","value":"PAY15"},
-			      {"id":"8","value":"PAY2X"},
-			      {"id":"9","value":"PAY3X"}
+			      {"code":"F","value":"F"},
+			      {"code":"PR","value":"PR"},
+			      {"code":"PR+F","value":"PR+F"},
+			      {"code":"PR2X","value":"PR2X"},
+			      {"code":"PR3X","value":"PR3X"},
+			      {"code":"PAY1X","value":"PAY1X"},
+			      {"code":"PAY15","value":"PAY15"},
+			      {"code":"PAY2X","value":"PAY2X"},
+			      {"code":"PAY3X","value":"PAY3X"}
 			      ]
 		},
-		only1MealList:{
-			fields : [ 'id', 'value' ],
+		only1MealComboList : {
+			fields : [ 'code', 'value' ],
 			data:[
-			      {"id":"1","value":"MC"},
-			      {"id":"2","value":"NS"}
+			      {"code":"MC","value":"MC"},
+			      {"code":"NS","value":"NS"}
 			        ]
 		}
 		/*declaration end*/

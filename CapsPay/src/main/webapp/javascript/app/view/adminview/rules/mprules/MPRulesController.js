@@ -7,12 +7,13 @@ Ext.define('CapsPay.view.adminview.rules.mprules.MPRulesController', {
 	alias : 'controller.rules-mprules-viewctrl',
 	/*this mixin provides the save/delete/update/clear/refresh functionality on respective button click*/
 	mixins : [ 'CapsPay.util.CommonToolbarFunction' ],
-	
+	requires : ['CapsPay.model.rules.MPRuleMeal'],
 	formFieldValues : '',
 	mpRuleId : null,
 	currentEffectiveDate : null,
 	
 	onEffectiveDateSelect : function(combo, record, eOpts){
+		Helper.showProgressWin('Loading...','Please wait...');
 		this.lookupReference('effectiveDate').setValue(new Date(record.get('effectiveDate')));
 		this.fetchMpRuleDetail(this.mpRuleId, record.get('effectiveDate').toString());
 		this.currentEffectiveDate = Ext.util.Format.date(new Date(record.get('effectiveDate')), Helper.getDefaultDateFormat());
@@ -84,19 +85,21 @@ Ext.define('CapsPay.view.adminview.rules.mprules.MPRulesController', {
 					me.lookupReference('effectiveDate').setValue(new Date(effectiveDate));
 					
 					//mp rule meal detail data
-					var mpRuleMealDetailData = records[0].get('mpRuleMealDtoList');
+					var mpRuleMealDetailData = records[0].get('mpRuleHeaderDetailDtoList');
 					//populate the header detail 
-					for(var i = 0; i < mpRuleMealDetailData.length; i++){
-						var mpRuleMealDetailModel = Ext.create('CapsPay.model.rules.MPRuleMeal');
-						Ext.apply(mpRuleMealDetailModel.data,mpRuleMealDetailData[i]);
-						if(mpRuleMealDetailData[i].mealNumber == '1' ){
-							me.lookupReference('meal1Form').loadRecord(mpRuleMealDetailModel);
-						}
-						else if(mpRuleMealDetailData[i].mealNumber == '2' ){
-							me.lookupReference('meal2Form').loadRecord(mpRuleMealDetailModel);
-						}
-						else if(mpRuleMealDetailData[i].mealNumber == '3' ){
-							me.lookupReference('meal3Form').loadRecord(mpRuleMealDetailModel);
+					if(mpRuleMealDetailData){
+						for(var i = 0; i < mpRuleMealDetailData.length; i++){
+							var mpRuleMealDetailModel = Ext.create('CapsPay.model.rules.MPRuleMeal');
+							Ext.apply(mpRuleMealDetailModel.data,mpRuleMealDetailData[i]);
+							if(mpRuleMealDetailData[i].mealNumber == '1' ){
+								me.lookupReference('meal1Form').loadRecord(mpRuleMealDetailModel);
+							}
+							else if(mpRuleMealDetailData[i].mealNumber == '2' ){
+								me.lookupReference('meal2Form').loadRecord(mpRuleMealDetailModel);
+							}
+							else if(mpRuleMealDetailData[i].mealNumber == '3' ){
+								me.lookupReference('meal3Form').loadRecord(mpRuleMealDetailModel);
+							}
 						}
 					}
 				}
@@ -116,16 +119,46 @@ Ext.define('CapsPay.view.adminview.rules.mprules.MPRulesController', {
 				if(recordIndex > -1){
 					Helper.showMessage('Information','That effective date already exist - select it from the drop-down before making changes',null,Ext.MessageBox.INFO)
 				} else { // create new effective date
-					Helper.showConfirmation('Do you want to create a new effective-dated row?','Confirm',me.save(me));
+					this.formFieldValues = me.updateDetailId(this.formFieldValues, true);
+					me.getConfirmation('Do you want to create a new effective-dated row?','Confirm');
 				}
 			} else { // update record
 				me.save(me);
 			}
 		}
 		else{ //new record 
-			me.save(me);
+			me.getConfirmation('Do you want to create a new effective-dated row?','Confirm');
 		}
 			
+	},
+	
+	//Common code to display the confirmation message before submision of form
+	getConfirmation : function(confirmationMsg, title) {
+		var me = this;
+		Ext.Msg.show({
+			title : (title != "") ? title : 'Confirm?',
+			msg : confirmationMsg,
+			buttons : Ext.Msg.YESNO,
+			icon : Ext.Msg.QUESTION,
+			fn : function(btn) {
+				if (btn === 'yes') {
+					//submiting the record
+					me.save(me);
+				} else {
+					return;
+				}
+			}
+
+		});
+	},
+	updateDetailId : function(formValues , isNewRecordUnderSameChangeOfDayId){
+		if(isNewRecordUnderSameChangeOfDayId){
+			var mpRuleDetailList = formValues.mpRuleHeaderDto.mpRuleHeaderDetailDtoList;
+			for(var i = 0 ; i < mpRuleDetailList.length ; i++){
+				mpRuleDetailList[i].mpRuleDetailId = null;
+			} 
+		}
+		return formValues;
 	},
 	
 	prepareRequestObject : function(){
@@ -147,8 +180,8 @@ Ext.define('CapsPay.view.adminview.rules.mprules.MPRulesController', {
 		mpRuleMealDtoList.push(meal2_mpRuleMeal);
 		mpRuleMealDtoList.push(meal3_mpRuleMeal);
 		
-		mpRuleDetail.mpRuleMealDtoList = mpRuleMealDtoList;
-		mpRule.mpRuleDetailDto = mpRuleDetail;
+		mpRuleDetail.mpRuleHeaderDetailDtoList = mpRuleMealDtoList;
+		mpRule.mpRuleHeaderDto = mpRuleDetail;
 		this.formFieldValues = mpRule;
 		return mpRule;
 		
@@ -163,9 +196,9 @@ Ext.define('CapsPay.view.adminview.rules.mprules.MPRulesController', {
 		var copyRuleName = this.lookupReference('mpNameField').getValue()+ " - Copy";
 		this.formFieldValues.mpName = copyRuleName;
 		this.formFieldValues.mpRuleId = null;
-		this.formFieldValues.mpRuleDetailDto.mpRuleDetailId = null;
-		this.formFieldValues.mpRuleDetailDto.mpRuleId = null;
-		var mpRuleMealDtoList = this.formFieldValues.mpRuleDetailDto.mpRuleMealDtoList;
+		this.formFieldValues.mpRuleHeaderDto.mpRuleDetailId = null;
+		this.formFieldValues.mpRuleHeaderDto.mpRuleId = null;
+		var mpRuleMealDtoList = this.formFieldValues.mpRuleHeaderDto.mpRuleHeaderDetailDtoList;
 		//if(me.mpRuleDetailId != null){
 			for(var i = 0 ; i < mpRuleMealDtoList.length ; i++){
 				mpRuleMealDtoList[i].mpRuleMealId = null;
@@ -180,7 +213,6 @@ Ext.define('CapsPay.view.adminview.rules.mprules.MPRulesController', {
 	save : function(controller){
 		var me = controller;
 		if(me.currentForm.isValid() && me.isValidContent()){
-			
 			// update the record
 			if (me.formFieldValues.mpRuleId != null && me.formFieldValues.mpRuleId != '') { 
 				me.saveFormDetails(me.currentGrid, me.currentForm, me.formFieldValues, true);

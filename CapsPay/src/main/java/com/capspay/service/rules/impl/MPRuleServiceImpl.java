@@ -98,6 +98,8 @@ public class MPRuleServiceImpl extends ConcurrencyControllServiceUtility impleme
 			Date dbEffectiveDate = null;
 			if (!StringUtils.isEmpty(effectiveDate)) {
 				dbEffectiveDate = DateUtil.parseDate(effectiveDate);
+			} else {
+				dbEffectiveDate = new Date();
 			}
 			MpRuleHeaderDto mpRuleHeaderDto = this.mpRuleDao.getMpHeader(mpRuleId, dbEffectiveDate);
 			if(mpRuleHeaderDto != null) {
