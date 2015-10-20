@@ -49,38 +49,38 @@ Ext.define('CapsPay.view.adminview.rules.fringerulelines.FringeRuleLines', {
 			forceSelection : true,
 			bind : {
 				store : '{fringeRuleList}'
-			}
-		// listeners : {
-		// select : 'onFringeRuleSelect'
-		// }
+			},
+		 	listeners : {
+		 		select : 'onFringeRuleSelect'
+		 	}
 		}],
 		columns : [ {
 			xtype : 'rownumberer',
 			width : 40
 		}, {
-			text : 'Id frFringeLineDetail',
+			text : 'FringeLineDetail Id',
 			hidden : true,
 			minWidth : 100,
 			flex : 1,
-			dataIndex : 'id'
+			dataIndex : 'fringeLineDetailId'
 		}, {
-			text : 'idfrFringeLine',
+			text : 'FringeLine Id',
 			hidden : true,
 			minWidth : 100,
 			flex : 1,
-			dataIndex : 'idfrFringeLine'
+			dataIndex : 'fringeLineId'
 		}, {
-			text : 'idfrFringeRule',
+			text : 'FringeRule Id',
 			hidden : true,
 			minWidth : 100,
 			flex : 1,
 			dataIndex : 'fringeRuleId'
 		}, {
-			text : 'idfrFringeType',
+			text : 'FringeType Id',
 			hidden : true,
 			minWidth : 100,
 			flex : 1,
-			dataIndex : 'idfrFringeType'
+			dataIndex : 'fringeTypeId'
 		}, {
 			text : 'Update Count',
 			minWidth : 130,
@@ -123,21 +123,21 @@ Ext.define('CapsPay.view.adminview.rules.fringerulelines.FringeRuleLines', {
 			width : 90,
 			hidden : true,
 			// flex : 1,
-			dataIndex : 'minUnits'
+			dataIndex : 'minimumUnits'
 		},{
 			text : 'Max Units',
 			minWidth : 80,
 			width : 90,
 			hidden : true,
 			// flex : 1,
-			dataIndex : 'maxUnits'
+			dataIndex : 'maximumUnits'
 		},{
 			text : 'Max Units Daily',
 			minWidth : 80,
 			width : 90,
 			hidden : true,
 			// flex : 1,
-			dataIndex : 'maxUnitsDaily'
+			dataIndex : 'maximumUnitsDaily'
 		},{
 			text : 'Cap Daily',
 			minWidth : 80,
@@ -172,70 +172,70 @@ Ext.define('CapsPay.view.adminview.rules.fringerulelines.FringeRuleLines', {
 			width : 90,
 			hidden : true,
 			// flex : 1,
-			dataIndex : 'tk1Val'
+			dataIndex : 'tk1Value'
 		},{
 			text : 'Tk2 Val',
 			minWidth : 80,
 			width : 90,
 			hidden : true,
 			// flex : 1,
-			dataIndex : 'tk2Val'
+			dataIndex : 'tk2Value'
 		},{
 			text : 'Tk3 Val',
 			minWidth : 80,
 			width : 90,
 			hidden : true,
 			// flex : 1,
-			dataIndex : 'tk3Val'
+			dataIndex : 'tk3Value'
 		},{
 			text : 'Tk4 Val',
 			minWidth : 80,
 			width : 90,
 			hidden : true,
 			// flex : 1,
-			dataIndex : 'tk4Val'
+			dataIndex : 'tk4Value'
 		},{
 			text : 'Tk5 Val',
 			minWidth : 80,
 			width : 90,
 			hidden : true,
 			// flex : 1,
-			dataIndex : 'tk5Val'
+			dataIndex : 'tk5Value'
 		},{
 			text : 'Tk6 Val',
 			minWidth : 80,
 			width : 90,
 			hidden : true,
 			// flex : 1,
-			dataIndex : 'tk6Val'
+			dataIndex : 'tk6Value'
 		},{
 			text : 'Tk7 Val',
 			minWidth : 80,
 			width : 90,
 			hidden : true,
 			// flex : 1,
-			dataIndex : 'tk7Val'
+			dataIndex : 'tk7Value'
 		},{
 			text : 'Tk8 Val',
 			minWidth : 80,
 			width : 90,
 			hidden : true,
 			// flex : 1,
-			dataIndex : 'tk8Val'
+			dataIndex : 'tk8Value'
 		},{
 			text : 'Tk9 Val',
 			minWidth : 80,
 			width : 90,
 			hidden : true,
 			// flex : 1,
-			dataIndex : 'tk9Val'
+			dataIndex : 'tk9Value'
 		},{
 			text : 'Tk10 Val',
 			minWidth : 80,
 			width : 90,
 			hidden : true,
 			// flex : 1,
-			dataIndex : 'tk10Val'
+			dataIndex : 'tk10Value'
 		},{
 			text : 'Update User',
 			minWidth : 130,

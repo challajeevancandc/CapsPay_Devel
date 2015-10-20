@@ -6,139 +6,109 @@
 
 Ext.define('CapsPay.model.rules.FringeRuleLines', {
 	extend : 'Ext.data.Model',
+	idProperty : 'fringeLineId',
 	fields : [
 			{
-				name : 'id',
+				name : 'fringeLineId',
 				type : 'int'
 			},
 			{
-				name : 'idfrFringeLine',
+				name : 'fringeRuleId',
 				type : 'int'
 			},
 			{
-				name : 'effectiveDate',
-				type : 'date',
-				convert : function(v, record) {
-					return Ext.util.Format.date(new Date(
-							record.data.effectiveDate), Helper
-							.getDefaultDateFormat());
-				}
-			},
-			{
-				name : 'expiryDate',
-				type : 'date',
-				convert : function(v, record) {
-					return Ext.util.Format.date(
-							new Date(record.data.expiryDate), Helper
-									.getDefaultDateFormat());
-				}
-			},
-			{
-				name : 'idPrVendor',
+				name : 'fringeTypeId',
 				type : 'int'
 			},
 			{
-				name : 'amount',
-				type : 'float'
-			},
-			{
-				name : 'multiplierCode',
+				name : 'overheadType',
 				type : 'string'
 			},
 			{
-				name : 'roundingCode',
+				name : 'payToEmployee',
+				type : 'int'
+			},
+			{
+				name : 'billToClient',
+				type : 'int'
+			},
+			{
+				name : 'sentToAm',
+				type : 'int'
+			},
+			{
+				name : 'payTypeCode',
 				type : 'string'
 			},
 			{
-				name : 'minUnits',
-				type : 'float'
+				name : 'includeMp',
+				type : 'int'
 			},
 			{
-				name : 'maxUnits',
-				type : 'float'
+				name : 'includeNp',
+				type : 'int'
 			},
 			{
-				name : 'maxUnitsDaily',
-				type : 'float'
+				name : 'includeLd',
+				type : 'int'
 			},
 			{
-				name : 'capDaily',
-				type : 'float'
+				name : 'includeRv',
+				type : 'int'
 			},
 			{
-				name : 'capEpisode',
-				type : 'float'
+				name : 'includePf',
+				type : 'int'
 			},
 			{
-				name : 'capProject',
-				type : 'float'
+				name : 'includeGross',
+				type : 'int'
 			},
 			{
-				name : 'capAnnual',
-				type : 'float'
+				name : 'includeHoliday',
+				type : 'int'
 			},
 			{
-				name : 'capAnnualPerClient',
-				type : 'float'
+				name : 'includeVacation',
+				type : 'int'
 			},
 			{
-				name : 'tk1Val',
+				name : 'includeTravelday',
+				type : 'int'
+			},
+			{
+				name : 'includeIdleDay',
+				type : 'int'
+			},
+			{
+				name : 'includeExpense',
+				type : 'int'
+			},
+			{
+				name : 'fringeType',
 				type : 'string'
 			},
 			{
-				name : 'tk2Val',
-				type : 'string'
-			},
-			{
-				name : 'tk3Val',
-				type : 'string'
-			},
-			{
-				name : 'tk4Val',
-				type : 'string'
-			},
-			{
-				name : 'tk5Val',
-				type : 'string'
-			},
-			{
-				name : 'tk6Val',
-				type : 'string'
-			},
-			{
-				name : 'tk7Val',
-				type : 'string'
-			},
-			{
-				name : 'tk8Val',
-				type : 'string'
-			},
-			{
-				name : 'tk9Val',
-				type : 'string'
-			},
-			{
-				name : 'tk10Val',
+				name : 'fringeSubType',
 				type : 'string'
 			},
 			{
 				name : 'deleted',
-				type : 'string'
+				type : 'int'
 			},
 			{
 				name : 'updateCount',
-				type : 'string'
+				type : 'int'
 			},
 			{
 				name : 'updateDatetime',
 				type : 'date',
 				convert : function(v, record) {
-					return Ext.util.Format.date(new Date(
-							record.data.updateDatetime), Helper
-							.getDefaultDateTimeFormat());
+					return Ext.util.Format.date(new Date(record.data.updateDatetime), Helper.getDefaultDateTimeFormat());
 				}
 			}, {
 				name : 'updateUser',
-				type : 'string'
-			} ]
+				type : 'int'
+			}]
+			
 });

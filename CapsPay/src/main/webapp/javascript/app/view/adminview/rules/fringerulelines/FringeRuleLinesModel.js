@@ -17,7 +17,20 @@ Ext.define('CapsPay.view.adminview.rules.fringerulelines.FringeRuleLinesModel',
 			autoDestroy : true,
 			proxy : {
 				type : 'ajax',
-				url : 'fringeRuleLinesController/getFringeRuleLinesList',
+				url : 'fringeRuleLinesController/getFringeRuleLineList',
+				reader : {
+					type : 'json',
+					rootProperty : ''
+				}
+			}
+		},
+		
+		fringeLineEfectiveDateComboList : {
+			fields : [{name:'id',type : 'int'},{name : 'effectiveDate',type:'string'}],
+			autoLoad : false,
+			proxy : {
+				type : 'ajax',
+				url : 'fringeRuleLinesController/getOtRuleEffectiveDateList',
 				reader : {
 					type : 'json',
 					rootProperty : ''

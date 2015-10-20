@@ -85,10 +85,10 @@
 
     </select>
     
-    <select id="getFringeLineEffectiveDateList" parameterType="java.lang.Long" resultType="java.lang.String">
+    <select id="getFringeLineEffectiveDateList" parameterType="java.lang.Long" resultType="com.capspay.dto.combo.RulesEffectiveDateComboDto">
     	SELECT 
     		row_number() OVER (ORDER BY effective_date DESC) AS id,
-       		effective_date
+       		effective_date AS effectiveDate
 		FROM   fr_fringe_line_detail
 		WHERE  deleted = 0
 		       AND idfr_fringe_line = #{fringeLineId}
