@@ -18,7 +18,7 @@ Ext.define('CapsPay.view.adminview.rules.changeofday.ChangeOfDayController', {
 	currentEffectiveDate : null,
 	
 	onEffectiveDateSelect : function(combo, record, eOpts){
-		//Helper.showProgressWin('Loading...','Please wait...');
+		Helper.showProgressWin('Loading...','Please wait...');
 		this.lookupReference('effectiveDate').setValue(new Date(record.get('effectiveDate')));
 		this.fetchChangeOfDayDetail(this.changeOfDayId, record.get('effectiveDate').toString());
 		this.currentEffectiveDate = Ext.util.Format.date(new Date(record.get('effectiveDate')), Helper.getDefaultDateFormat());
@@ -27,7 +27,7 @@ Ext.define('CapsPay.view.adminview.rules.changeofday.ChangeOfDayController', {
 	// On Grid Data selection populate detail form
 	onGridRecordSelect : function(view, selectedRecord, item, index, event) {
 		if (selectedRecord != undefined) {
-			//Helper.showProgressWin('Loading...','Please wait...');
+			Helper.showProgressWin('Loading...','Please wait...');
 			var me =  this;
 			// store changeOfDayId
 			this.changeOfDayId = selectedRecord.get('changeOfDayId');
@@ -111,16 +111,35 @@ Ext.define('CapsPay.view.adminview.rules.changeofday.ChangeOfDayController', {
 					Helper.showMessage('Information','That effective date already exist - select it from the drop-down before making changes',null,Ext.MessageBox.INFO)
 				} else { // create new effective date
 					this.formFieldValues = me.updateDetailId(this.formFieldValues, true);
-					Helper.showConfirmation('Do you want to create a new effective-dated row?','Confirm',me.save(me));
+					me.getConfirmation('Do you want to create a new effective-dated row?','Confirm');
 				}
 			} else { // update record
 				me.save(me);
 			}
 		}
 		else{ //new record 
-			//me.save(me);
-			Helper.showConfirmation('Do you want to create a new effective-dated row?','Confirm',me.save(me));
+			me.getConfirmation('Do you want to create a new effective-dated row?','Confirm');
 		}
+	},
+	
+	//Common code to display the confirmation message before submision of form
+	getConfirmation : function(confirmationMsg, title) {
+		var me = this;
+		Ext.Msg.show({
+			title : (title != "") ? title : 'Confirm?',
+			msg : confirmationMsg,
+			buttons : Ext.Msg.YESNO,
+			icon : Ext.Msg.QUESTION,
+			fn : function(btn) {
+				if (btn === 'yes') {
+					//submiting the record
+					me.save(me);
+				} else {
+					return;
+				}
+			}
+
+		});
 	},
 	
 	updateDetailId : function(formValues , isNewRecordUnderSameChangeOfDayId){
