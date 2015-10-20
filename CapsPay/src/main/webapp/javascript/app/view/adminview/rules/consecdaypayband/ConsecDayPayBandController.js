@@ -11,6 +11,7 @@ Ext.define('CapsPay.view.adminview.rules.consecdaypayband.ConsecDayPayBandContro
 	 * respective button click
 	 */
 	mixins : [ 'CapsPay.util.CommonToolbarFunction' ],
+	requires : ['CapsPay.model.rules.ConsecDayPayBandDetail'],
 	formFieldValues : '',
 	consecutiveDayRuleId : null,
 	currentEffectiveDate : null,
@@ -122,16 +123,47 @@ Ext.define('CapsPay.view.adminview.rules.consecdaypayband.ConsecDayPayBandContro
 				if(recordIndex > -1){
 					Helper.showMessage('Information','That effective date already exist - select it from the drop-down before making changes',null,Ext.MessageBox.INFO)
 				} else { // create new effective date
-					Helper.showConfirmation('Do you want to create a new effective-dated row?','Confirm',me.save(me));
+					this.formFieldValues = me.updateDetailId(this.formFieldValues, true);
+					me.getConfirmation('Do you want to create a new effective-dated row?','Confirm');
 				}
 			} else { // update record
 				me.save(me);
 			}
 		}
 		else{ //new record 
-			me.save(me);
+			me.getConfirmation('Do you want to create a new effective-dated row?','Confirm');
 		}
 	},
+	
+	//Common code to display the confirmation message before submision of form
+	getConfirmation : function(confirmationMsg, title) {
+		var me = this;
+		Ext.Msg.show({
+			title : (title != "") ? title : 'Confirm?',
+			msg : confirmationMsg,
+			buttons : Ext.Msg.YESNO,
+			icon : Ext.Msg.QUESTION,
+			fn : function(btn) {
+				if (btn === 'yes') {
+					//submiting the record
+					me.save(me);
+				} else {
+					return;
+				}
+			}
+
+		});
+	},
+	updateDetailId : function(formValues , isNewRecordWithSameConsecDayPayBandId){
+		if(isNewRecordWithSameConsecDayPayBandId){
+			var consecDayPayBandDetailList = formValues.consecDayPayBandDetailDto;
+			for(var i = 0 ; i < consecDayPayBandDetailList.length ; i++){
+				consecDayPayBandDetailList[i].consecutiveDayPayBandDetailId = null;
+			} 
+		}
+		return formValues;
+	},
+	
 	
 	prepareRequestObject : function(){
 		var me = this;	
@@ -157,7 +189,7 @@ Ext.define('CapsPay.view.adminview.rules.consecdaypayband.ConsecDayPayBandContro
 		consecDayPayBandDetailList.push(band2Detail);
 		consecDayPayBandDetailList.push(band3Detail);
 		consecDayPayBandDetailList.push(band4Detail);
-		consecDayPayBandDetail.consecDayPayBandDetailList = consecDayPayBandDetailList;
+		consecDayPayBandDetail.consecDayPayBandDetailDto = consecDayPayBandDetailList;
 		this.formFieldValues = consecDayPayBandDetail;
 		return this.formFieldValues;
 	},
@@ -171,7 +203,7 @@ Ext.define('CapsPay.view.adminview.rules.consecdaypayband.ConsecDayPayBandContro
 		var copyPayBandName = this.lookupReference('payBandNameField').getValue()+ " - Copy";
 		this.formFieldValues.payBandName = copyPayBandName;
 		this.formFieldValues.consecutiveDayPayBandId = null;
-		var consecDayPayBandDetailList = this.formFieldValues.consecDayPayBandDetailList;
+		var consecDayPayBandDetailList = this.formFieldValues.consecDayPayBandDetailDto;
 		//if(me.consecutiveDayPayBandDetailId != null){
 			for(var i = 0 ; i < consecDayPayBandDetailList.length ; i++){
 				consecDayPayBandDetailList[i].consecutiveDayPayBandId = null;
