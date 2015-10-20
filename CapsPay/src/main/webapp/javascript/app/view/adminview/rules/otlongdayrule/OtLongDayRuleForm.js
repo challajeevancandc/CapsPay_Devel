@@ -37,6 +37,7 @@ Ext.define('CapsPay.view.adminview.rules.otlongdayrule.OtLongDayRuleForm', {
 			maxWidth : 625,
 			allowBlank : false,
 			maxLength : 45,
+			reference : 'longDayNameField',
 			name : 'longDayName'
 		}, {
 			xtype : 'customtextarea',
