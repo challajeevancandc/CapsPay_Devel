@@ -2,19 +2,14 @@ package com.capspay.model.rules;
 
 import java.io.Serializable;
 import java.util.Date;
-import java.util.List;
 
-import javax.persistence.CascadeType;
 import javax.persistence.Column;
 import javax.persistence.Entity;
-import javax.persistence.FetchType;
 import javax.persistence.GeneratedValue;
 import javax.persistence.GenerationType;
 import javax.persistence.Id;
-import javax.persistence.JoinColumn;
 import javax.persistence.NamedQueries;
 import javax.persistence.NamedQuery;
-import javax.persistence.OneToMany;
 import javax.persistence.Table;
 
 /**
@@ -64,9 +59,9 @@ public class RestViolationRule implements Serializable {
 	@Column(name = "update_user")
 	private Long updateUser;
 	
-	@OneToMany(orphanRemoval = true, fetch = FetchType.LAZY, cascade =  CascadeType.PERSIST)
+	/*@OneToMany(orphanRemoval = true, fetch = FetchType.LAZY, cascade =  CascadeType.PERSIST)
 	@JoinColumn(name="idhg_rest_violation_rule")
-	List<RestViolationRuleDetail> restViolationRuleDetailList;
+	List<RestViolationRuleDetail> restViolationRuleDetailList;*/
 	
 	public Long getRestViolationRuleId() {
 		return restViolationRuleId;
@@ -132,14 +127,14 @@ public class RestViolationRule implements Serializable {
 		this.updateUser = updateUser;
 	}
 
-	public List<RestViolationRuleDetail> getRestViolationRuleDetailList() {
+	/*public List<RestViolationRuleDetail> getRestViolationRuleDetailList() {
 		return restViolationRuleDetailList;
 	}
 
 	public void setRestViolationRuleDetailList(
 			List<RestViolationRuleDetail> restViolationRuleDetailList) {
 		this.restViolationRuleDetailList = restViolationRuleDetailList;
-	}
+	}*/
 	
 	
 }

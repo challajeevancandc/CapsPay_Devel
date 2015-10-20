@@ -65,15 +65,16 @@ public class ConsecDayPayBandController extends ErrorHandlingController {
 	 * Get effective date list
 	 * @param consecutiveDayRuleId
 	 * @return
+	 * @throws Exception 
 	 */
 	@RequestMapping(value = "/consecDayPayBandController/getConsecDayPayBandEfectiveDateComboList", method = RequestMethod.GET)
 	public @ResponseBody
-	List<RulesEffectiveDateComboDto> getConsecDayPayBandEfectiveDateComboList(final Long consecutiveDayPayBandId) {
+	List<RulesEffectiveDateComboDto> getConsecDayPayBandEfectiveDateComboList(final Long consecutiveDayPayBandId) throws Exception {
+		return null;/*
 		logger.info("ConsecDayPayBandController -> getConsecDayPayBandEfectiveDateComboList");
-		//List<RulesEffectiveDateComboDto> consecDayRuleEffectiveDateList = this.consecDayRulesService.getConsecDayRuleEfectiveDateList(consecutiveDayRuleId);
-		//return consecDayRuleEffectiveDateList;
-		return null;
-	}
+		List<RulesEffectiveDateComboDto> consecDayRuleEffectiveDateList = this.consecDayPayBandService.getConsecDayRuleEfectiveDateList(consecutiveDayPayBandId);
+		return consecDayRuleEffectiveDateList;
+	*/}
 	
 	/**
 	 * Get consecutive day pay band rule detail

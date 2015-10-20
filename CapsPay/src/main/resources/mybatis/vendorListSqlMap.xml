@@ -4,7 +4,7 @@
 
 <mapper namespace="vendorListSqlMap">
     
-    <select id="getVendorList" parameterType="java.lang.String" resultType="com.capspay.dto.rules.VendorDto">
+    <select id="getVendorList" parameterType="java.util.Map" resultType="com.capspay.dto.rules.VendorDto">
     
 		SELECT t1.idpr_vendor AS vendorId,
 				t1.ideor AS eorId,
@@ -26,9 +26,9 @@
 			LEFT JOIN sys_security_user t3 ON t3.idsecurity_user = t1.update_user
 		WHERE t1.deleted = 0
 			AND t1.is_active = 1
-		$whereclause$
+		<!-- AND (t1.vendor_name LIKE #{vendorName} OR t1.am_vendor_no LIKE #{vendorNumber}) -->
+        AND t1.idEor = #{eorId}
 		ORDER BY t1.am_vendor_no; 
-    	
    	 
     </select>
 </mapper>

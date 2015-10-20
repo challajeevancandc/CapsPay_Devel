@@ -62,6 +62,13 @@ public class RestViolationRuleAssignmentServiceImpl extends ConcurrencyControllS
 			}else{
 				restViolationRuleAssignment.setUpdateCount(restViolationRuleAssignmentDto.getUpdateCount() + 1);
 			}
+			
+			if (restViolationRuleAssignment.getContractUnionScheduleOccupationId() == null || restViolationRuleAssignment.getContractUnionScheduleOccupationId() <= 0 ) {
+				restViolationRuleAssignment.setContractUnionScheduleOccupationId(null);
+			}
+			if (restViolationRuleAssignment.getContractUnionScheduleId() == null || restViolationRuleAssignment.getContractUnionScheduleId() <= 0 ) {
+				restViolationRuleAssignment.setContractUnionScheduleId(null);
+			}
 			restViolationRuleAssignment.setUpdateDatetime(new Date());
 			restViolationRuleAssignment = restViolationRuleAssignmentDao.saveOrUpdateRestViolationRuleAssignment(restViolationRuleAssignment);
 			BeanUtils.copyProperties(restViolationRuleAssignment, restViolationRuleAssignmentDto);

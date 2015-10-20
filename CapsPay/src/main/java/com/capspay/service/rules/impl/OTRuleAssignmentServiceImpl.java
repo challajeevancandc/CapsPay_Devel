@@ -64,6 +64,12 @@ public class OTRuleAssignmentServiceImpl extends ConcurrencyControllServiceUtili
 			}else{
 				otRuleAssignment.setUpdateCount(otRuleAssignmentDto.getUpdateCount() + 1);
 			}
+			if(otRuleAssignment.getContractUnionScheduleOccupationId() == null || otRuleAssignment.getContractUnionScheduleOccupationId() <= 0 ) {
+				otRuleAssignment.setContractUnionScheduleOccupationId(null);
+			}
+			if(otRuleAssignment.getContractUnionScheduleId() == null || otRuleAssignment.getContractUnionScheduleId() <= 0 ) {
+				otRuleAssignment.setContractUnionScheduleId(null);
+			}
 			otRuleAssignment.setUpdateDatetime(new Date());
 			otRuleAssignment.setEffectiveDate(effectiveDate);
 			otRuleAssignment = this.otRuleAssignmentDao.saveOrUpdateOTRuleAssignment(otRuleAssignment);

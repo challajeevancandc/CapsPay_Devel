@@ -3,17 +3,12 @@ package com.capspay.model.rules;
 import java.io.Serializable;
 import java.math.BigDecimal;
 import java.util.Date;
-import java.util.List;
 
-import javax.persistence.CascadeType;
 import javax.persistence.Column;
 import javax.persistence.Entity;
-import javax.persistence.FetchType;
 import javax.persistence.GeneratedValue;
 import javax.persistence.GenerationType;
 import javax.persistence.Id;
-import javax.persistence.JoinColumn;
-import javax.persistence.OneToMany;
 import javax.persistence.Table;
 
 @Entity
@@ -147,10 +142,10 @@ public class MpRuleHeader implements Serializable {
 	@Column(name = "update_user")
 	private Long updateUser;
 	
-	@OneToMany(orphanRemoval = true, fetch = FetchType.LAZY, cascade = CascadeType.PERSIST)
+	/*@OneToMany(orphanRemoval = true, fetch = FetchType.LAZY, cascade = CascadeType.PERSIST)
 	@JoinColumn(name="mpRuleDetailId")
 	List<MpRuleHeaderDetail> mpRuleHeaderDetailList;
-
+*/
 
 	public Long getMpRuleDetailId() {
 		return mpRuleDetailId;
@@ -482,12 +477,12 @@ public class MpRuleHeader implements Serializable {
 		this.updateUser = updateUser;
 	}
 
-	public List<MpRuleHeaderDetail> getMpRuleHeaderDetailList() {
+	/*public List<MpRuleHeaderDetail> getMpRuleHeaderDetailList() {
 		return mpRuleHeaderDetailList;
 	}
 
 	public void setMpRuleHeaderDetailList(List<MpRuleHeaderDetail> mpRuleHeaderDetailList) {
 		this.mpRuleHeaderDetailList = mpRuleHeaderDetailList;
-	}
+	}*/
 
 }

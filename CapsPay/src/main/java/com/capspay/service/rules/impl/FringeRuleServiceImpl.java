@@ -28,8 +28,8 @@ import com.capspay.service.rules.FringeRuleService;
 @Service(value = "fringeRuleService")
 @Transactional
 public class FringeRuleServiceImpl implements FringeRuleService {
-	private static final Logger logger = LoggerFactory
-			.getLogger(FringeRuleServiceImpl.class);
+	
+	private static final Logger logger = LoggerFactory.getLogger(FringeRuleServiceImpl.class);
 
 	@Autowired
 	FringeRuleDao fringeRuleDao;

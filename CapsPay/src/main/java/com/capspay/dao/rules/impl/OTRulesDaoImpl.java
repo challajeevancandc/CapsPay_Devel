@@ -21,8 +21,7 @@ import com.capspay.model.rules.OTRules;
  */
 @Repository
 public class OTRulesDaoImpl implements OTRulesDao {
-	private static final Logger logger = LoggerFactory
-			.getLogger(OTRulesDaoImpl.class);
+	private static final Logger logger = LoggerFactory.getLogger(OTRulesDaoImpl.class);
 
 	@PersistenceContext
 	private EntityManager entityManager;

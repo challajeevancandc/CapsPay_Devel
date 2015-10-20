@@ -18,6 +18,7 @@ import com.capspay.dao.rules.FringeRuleLineDao;
 import com.capspay.dto.combo.RulesEffectiveDateComboDto;
 import com.capspay.dto.rules.FringeRuleLineDetailDto;
 import com.capspay.dto.rules.FringeRuleLineDto;
+import com.capspay.dto.rules.VendorDto;
 import com.capspay.model.rules.FringeRuleLine;
 import com.capspay.model.rules.FringeRuleLineDetail;
 
@@ -62,6 +63,24 @@ public class FringeRuleLineDaoImpl implements FringeRuleLineDao {
 	@Override
 	public List<RulesEffectiveDateComboDto> getFringeLineEffectiveDateList(Long fringeLineId) {
 		return sessionTemplate.selectList("fringeRuleLineSqlMap.getFringeLineEffectiveDateList", fringeLineId);
+	}
+
+	@Override
+	public List<VendorDto> getVendorList(String vendorName, String vendorNumber, Long eorId) {
+		logger.info("FringeRuleLineDaoImpl -> getVendorList");
+		Map<String, Object> param = new HashMap<String, Object>();
+		if( vendorName == null){
+			param.put("vendorName", "");
+		}else{
+			param.put("vendorName", vendorName);
+		}
+		if( vendorNumber == null){
+			param.put("vendorNumber", "");
+		}else{
+			param.put("vendorNumber", vendorNumber);
+		}
+		param.put("eorId", eorId);
+		return sessionTemplate.selectList("vendorListSqlMap.getVendorList", param);
 	}
 
 

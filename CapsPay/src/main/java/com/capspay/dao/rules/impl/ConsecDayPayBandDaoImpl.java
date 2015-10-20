@@ -123,5 +123,17 @@ public class ConsecDayPayBandDaoImpl implements ConsecDayPayBandDao {
 		this.sessiontemplate = sessiontemplate;
 	}
 
+	/*@Override
+	public List<Object> getConsecDayPayBandRuleEfectiveDateList(Long consecutiveDayPayBandId) {
+		logger.info("FringeRuleAssignmentServiceImpl -> getConsecDayPayBandRuleEfectiveDateList");
+		try {
+			List<FringeRuleAssignmentDto> fringeRuleAssignmentList = fringeRuleAssignmentDao.getFringeRuleAssignmentList(contractId);
+			return fringeRuleAssignmentList;
+		} catch (Exception e) {
+			e.printStackTrace();
+			throw e;
+		}
+	}*/
+
 
 }
