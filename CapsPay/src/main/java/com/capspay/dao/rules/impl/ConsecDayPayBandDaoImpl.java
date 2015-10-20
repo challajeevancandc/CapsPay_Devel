@@ -16,6 +16,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Repository;
 
 import com.capspay.dao.rules.ConsecDayPayBandDao;
+import com.capspay.dto.combo.RulesEffectiveDateComboDto;
 import com.capspay.dto.rules.ConsecDayPayBandDetailDto;
 import com.capspay.model.rules.ConsecDayPayBand;
 import com.capspay.model.rules.ConsecDayPayBandDetail;
@@ -115,6 +116,13 @@ public class ConsecDayPayBandDaoImpl implements ConsecDayPayBandDao {
 		
 		return consecDayPayBandDetailDtoList;
 	}
+	
+	@Override
+	public List<RulesEffectiveDateComboDto> getConsecDayPayBandRuleEfectiveDateList(Long consecutiveDayPayBandId) {
+		logger.info("ConsecDayPayBandDaoImpl -> getConsecDayPayBandDetailList");
+		return sessiontemplate.selectList("consecDayPayBandSqlMap.getConsecDayPayBandRuleEfectiveDateList", consecutiveDayPayBandId);
+	}
+	
 	public void setEntityManager(EntityManager entityManager) {
 		this.entityManager = entityManager;
 	}
@@ -122,18 +130,5 @@ public class ConsecDayPayBandDaoImpl implements ConsecDayPayBandDao {
 	public void setSessiontemplate(SqlSessionTemplate sessiontemplate) {
 		this.sessiontemplate = sessiontemplate;
 	}
-
-	/*@Override
-	public List<Object> getConsecDayPayBandRuleEfectiveDateList(Long consecutiveDayPayBandId) {
-		logger.info("FringeRuleAssignmentServiceImpl -> getConsecDayPayBandRuleEfectiveDateList");
-		try {
-			List<FringeRuleAssignmentDto> fringeRuleAssignmentList = fringeRuleAssignmentDao.getFringeRuleAssignmentList(contractId);
-			return fringeRuleAssignmentList;
-		} catch (Exception e) {
-			e.printStackTrace();
-			throw e;
-		}
-	}*/
-
 
 }

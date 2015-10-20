@@ -35,7 +35,16 @@
     	
     </select>
     
-    <!-- <select id="getConsecDayPayBandDetailList" parameterType="java.util.Map" resultType="com.capspay.dto.rules.ConsecDayPayBandDetailDto">
-    </select> -->
+    <select id="getConsecDayPayBandRuleEfectiveDateList" parameterType="java.lang.Long" resultType="com.capspay.dto.combo.RulesEffectiveDateComboDto">
+
+		SELECT DISTINCT
+			t1.effective_date AS effectiveDate
+		FROM hg_consec_day_pay_band_detail t1
+		WHERE t1.idconsec_day_pay_band = #{consecutiveDayPayBandId}
+			AND deleted = 0
+		ORDER BY t1.effective_date DESC
+		OFFSET 0 ROWS FETCH NEXT 50 ROWS only ;
+    
+    </select>
 </mapper>
 
