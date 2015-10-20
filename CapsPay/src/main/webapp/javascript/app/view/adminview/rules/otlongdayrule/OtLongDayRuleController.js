@@ -6,7 +6,7 @@ Ext.define('CapsPay.view.adminview.rules.otlongdayrule.OtLongDayRuleController',
 	 * respective button click
 	 */
 	mixins : [ 'CapsPay.util.CommonToolbarFunction' ],
-	requires : [ 'CapsPay.model.rules.OtLongDayRuleDetail' ],
+	requires : [ 'CapsPay.model.rules.OtLongDayRuleDetail','CapsPay.model.rules.OtLongDayRule' ],
 	formFieldValues : '',
 	otLongDayRuleId : null,
 	currentEffectiveDate : null,
@@ -70,7 +70,6 @@ Ext.define('CapsPay.view.adminview.rules.otlongdayrule.OtLongDayRuleController',
 			if (success) {
 				Ext.MessageBox.hide();
 				if(records.length > 0){
-					debugger;
 					var otLongDayDetailData = records;
 					if(otLongDayDetailData){
 						var effectiveDate = new Date();
@@ -111,15 +110,45 @@ Ext.define('CapsPay.view.adminview.rules.otlongdayrule.OtLongDayRuleController',
 				if(recordIndex > -1){
 					Helper.showMessage('Information','That effective date already exist - select it from the drop-down before making changes',null,Ext.MessageBox.INFO)
 				} else { // create new effective date
-					Helper.showConfirmation('Do you want to create a new effective-dated row?','Confirm',me.save(me));
+					this.formFieldValues = me.updateDetailId(this.formFieldValues, true);
+					me.getConfirmation('Do you want to create a new effective-dated row?','Confirm');
 				}
 			} else { // update record
 				me.save(me);
 			}
 		}
 		else{ //new record 
-			me.save(me);
+			me.getConfirmation('Do you want to create a new effective-dated row?','Confirm');
 		}
+	},
+	
+	//Common code to display the confirmation message before submision of form
+	getConfirmation : function(confirmationMsg, title) {
+		var me = this;
+		Ext.Msg.show({
+			title : (title != "") ? title : 'Confirm?',
+			msg : confirmationMsg,
+			buttons : Ext.Msg.YESNO,
+			icon : Ext.Msg.QUESTION,
+			fn : function(btn) {
+				if (btn === 'yes') {
+					//submiting the record
+					me.save(me);
+				} else {
+					return;
+				}
+			}
+
+		});
+	},
+	updateDetailId : function(formValues , isNewRecordUnderSameOtLongDayRuleId){
+		if(isNewRecordUnderSameOtLongDayRuleId){
+			var otLongDayRuleDetailDtoList = formValues.otLongDayRuleDetailDtoList;
+			for(var i = 0 ; i < otLongDayRuleDetailDtoList.length ; i++){
+				otLongDayRuleDetailDtoList[i].otLongDayRuleDetailId = null;
+			} 
+		}
+		return formValues;
 	},
 	
 	prepareRequestObject : function(){
@@ -201,7 +230,6 @@ Ext.define('CapsPay.view.adminview.rules.otlongdayrule.OtLongDayRuleController',
 		this.lookupReference('otLongDayRuleForm').reset();
 	},
 	isValidContent : function(){ 
-		
 			if ((this.lookupReference('day5TypeCombo').getRawValue() == 'DAY')) {
 				if(!(this.lookupReference('day5PenaltyCombo').getRawValue() == 'GUAR') && !(this.lookupReference('day5PenaltyCombo').getRawValue() == 'MC')) {
 					Helper.showMessage('Error','Band 1 Day 1- 5, Only valid options for Day are GUAR and MC',null,Ext.MessageBox.ERROR);

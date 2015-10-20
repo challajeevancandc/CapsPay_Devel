@@ -5,6 +5,7 @@ import java.util.List;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.ResponseBody;
@@ -70,11 +71,11 @@ public class OtLongDayRuleController extends ErrorHandlingController {
 		return this.otLongDayRuleService.getOtLongDayRuleEfectiveDateList(otLongDayRuleId);
 	}
 
-	@RequestMapping(value = "/otLongDayRuleController/saveOrUpdateOtLongDayRule", method = RequestMethod.POST)
+	@RequestMapping(value = "/otLongDayRuleController/saveOrUpdateOtLongDayRule", method = RequestMethod.POST, headers = "Accept=application/json")
 	@ResponseBody
-	public OtLongDayRuleDto saveOrUpdateOtLongDayRuleDto(OtLongDayRuleDto otLongDayRuleDto) throws Exception {
-		logger.info("OTLongDayRuleController -> saveOrUpdateOtLongDayRuleDto");
-		return this.saveOrUpdateOtLongDayRuleDto(otLongDayRuleDto);
+	public OtLongDayRuleDto saveOrUpdateOtLongDayRule(@RequestBody OtLongDayRuleDto otLongDayRuleDto) throws Exception {
+		logger.info("OTLongDayRuleController -> saveOrUpdateOtLongDayRule");
+		return this.otLongDayRuleService.saveOrUpdateOtLongDayRule(otLongDayRuleDto);
 		
 	}
 	
