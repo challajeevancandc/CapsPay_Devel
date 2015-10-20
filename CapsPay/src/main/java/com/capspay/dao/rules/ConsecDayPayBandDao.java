@@ -3,6 +3,7 @@ package com.capspay.dao.rules;
 import java.util.Date;
 import java.util.List;
 
+import com.capspay.dto.combo.RulesEffectiveDateComboDto;
 import com.capspay.dto.rules.ConsecDayPayBandDetailDto;
 import com.capspay.model.rules.ConsecDayPayBand;
 import com.capspay.model.rules.ConsecDayPayBandDetail;
@@ -19,5 +20,5 @@ public interface ConsecDayPayBandDao {
 	
 	List<ConsecDayPayBandDetailDto> getConsecDayPayBandDetailList(Long consecutiveDayPayBandId, Date effectiveDate);
 
-//	List<Object> getConsecDayPayBandRuleEfectiveDateList(Long consecutiveDayPayBandId);
+	List<RulesEffectiveDateComboDto> getConsecDayPayBandRuleEfectiveDateList(Long consecutiveDayPayBandId);
 }

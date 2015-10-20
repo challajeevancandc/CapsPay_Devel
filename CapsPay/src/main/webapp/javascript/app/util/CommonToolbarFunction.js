@@ -114,6 +114,7 @@ Ext.define('CapsPay.util.CommonToolbarFunction', {
 		if (!currentForm.isValid()) {
 			return;
 		}
+		debugger;
 		formFieldValues.deleted = 1;
 		this.showConfirmation('Are you sure you want to delete this row?', 'Confirm?', Helper.DELETE_OPERATION, currentGrid, currentForm, formFieldValues, false);
 

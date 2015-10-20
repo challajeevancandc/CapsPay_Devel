@@ -156,27 +156,13 @@ public class ConsecDayPayBandServiceImpl extends ConcurrencyControllServiceUtili
 	}
 
 	@Override
-	public List<RulesEffectiveDateComboDto> getConsecDayPayBandRuleEfectiveDateList(Long consecutiveDayPayBandId) throws Exception {/*
-		
-		List<RulesEffectiveDateComboDto> consecDayRulePayBandEfectiveDates = new ArrayList<RulesEffectiveDateComboDto>();
-//		List<Object> effectiveDateList = consecDayPayBandDao.getConsecDayPayBandRuleEfectiveDateList(consecutiveDayPayBandId);
-		int count = 0;
-		for (Object object : effectiveDateList) {
-			RulesEffectiveDateComboDto effectiveDate = new RulesEffectiveDateComboDto();
-			effectiveDate.setEffectiveDate(object.toString());
-			effectiveDate.setId(count++);
-			consecDayRulePayBandEfectiveDates.add(effectiveDate);
+	public List<RulesEffectiveDateComboDto> getConsecDayPayBandRuleEfectiveDateList(Long consecutiveDayPayBandId) throws Exception {
+		try {
+			return this.consecDayPayBandDao.getConsecDayPayBandRuleEfectiveDateList(consecutiveDayPayBandId);
+		} catch (Exception e) {
+			e.printStackTrace();
+			throw e;
 		}
-		return consecDayRulePayBandEfectiveDates;
-	*/
-		return null;}
+		}
 
-//	@Override
-//	public List<RulesEffectiveDateComboDto> getConsecDayPayBandRuleEfectiveDateList(
-//			Long consecutiveDayPayBandId) throws Exception {
-//		// TODO Auto-generated method stub
-//		return null;
-//	}
-
-	
 }
