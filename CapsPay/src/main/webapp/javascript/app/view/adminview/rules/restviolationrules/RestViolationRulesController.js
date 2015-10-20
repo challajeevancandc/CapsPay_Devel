@@ -19,9 +19,8 @@ Ext.define('CapsPay.view.adminview.rules.restviolationrules.RestViolationRulesCo
 	currentEffectiveDate : null,
 	
 	onEffectiveDateSelect : function(combo, record, eOpts){
-		Helper.showProgressWin('Loading...','Please wait...');
+		//Helper.showProgressWin('Loading...','Please wait...');
 		this.lookupReference('effectiveDate').setValue(new Date(record.get('effectiveDate')));
-		debugger;
 		this.fetchRestViolationRuleDetail(this.restViolationRuleId, record.get('effectiveDate').toString());
 		this.currentEffectiveDate = Ext.util.Format.date(new Date(record.get('effectiveDate')), Helper.getDefaultDateFormat());
 	},
@@ -29,7 +28,7 @@ Ext.define('CapsPay.view.adminview.rules.restviolationrules.RestViolationRulesCo
 	// On Grid Data selection populate detail form
 	onGridRecordSelect : function(view, selectedRecord, item, index, event) {
 		if (selectedRecord != undefined) {
-			Helper.showProgressWin('Loading...','Please wait...');
+			//Helper.showProgressWin('Loading...','Please wait...');
 			var me =  this;
 			// store restViolationRuleId
 			this.restViolationRuleId = selectedRecord.get('restViolationRuleId');
@@ -42,22 +41,20 @@ Ext.define('CapsPay.view.adminview.rules.restviolationrules.RestViolationRulesCo
 			this.enableButtonsOnRecordSelection(this.currentForm);
 			
 			//Load effective dated rows combo store
-			var restViolationRuleEffectiveDateComboStore = this.getStore('restViolationRuleEffectiveDateComboList');
-			restViolationRuleEffectiveDateComboStore.getProxy().setExtraParams({
+			var restViolationRuleEfectiveDateComboStore = this.getStore('restViolationRuleEffectiveDateComboList');
+			restViolationRuleEfectiveDateComboStore.getProxy().setExtraParams({
 				restViolationRuleId : selectedRecord.get('restViolationRuleId')
 			});
-			restViolationRuleEffectiveDateComboStore.load(function(records,operation,success){
+			restViolationRuleEfectiveDateComboStore.load(function(records,operation,success){
 				if(success){
 					if(records.length > 0){
-						me.lookupReference('effectiveDateList').setValue(restViolationRuleEffectiveDateComboStore.first().data.effectiveDate);
-						me.lookupReference('effectiveDate').setValue(new Date(restViolationRuleEffectiveDateComboStore.first().data.effectiveDate));
+						me.lookupReference('effectiveDateList').setValue(restViolationRuleEfectiveDateComboStore.first().data.effectiveDate);
+						me.lookupReference('effectiveDate').setValue(new Date(restViolationRuleEfectiveDateComboStore.first().data.effectiveDate));
 					}
-					
 				}
 			});
 			
-			//load ot rule header detail
-			debugger;
+			//load change of day rule detail
 			me.fetchRestViolationRuleDetail(selectedRecord.get('restViolationRuleId'),null);
 		}
 	},
@@ -75,40 +72,26 @@ Ext.define('CapsPay.view.adminview.rules.restviolationrules.RestViolationRulesCo
 				 'effectiveDate' : effectiveDate
 				};
 		}
-		var restViolationRuleDetailStore = Helper.getStoreObject('restViolationRuleController/getRestViolationRuleDetails','CapsPay.model.rules.RestViolationRules',paramsObject,false);
+		var restViolationRuleDetailStore = Helper.getStoreObject('restViolationRuleController/getRestViolationRuleDetails','CapsPay.model.rules.RestViolationRuleDetail',paramsObject,false);
 		restViolationRuleDetailStore.load(function(records, operation,success) {
 			if (success) {
 				Ext.MessageBox.hide();
 				if(records.length > 0){
-					//ot rule header data
-					var restViolationDetailData = records[0];
-					var effectiveDate = new Date();
-					if(restViolationDetailData.get('effectiveDate')){
-						effectiveDate = Ext.util.Format.date(new Date(restViolationDetailData.get('effectiveDate')), Helper.getDefaultDateFormat());
-						me.currentEffectiveDate = effectiveDate;
-					}
-					me.lookupReference('restViolationRuleDetailForm').loadRecord(restViolationDetailData);
-					me.lookupReference('effectiveDate').setValue(new Date(effectiveDate));
-					
-					//ot rule header detail data
-					var restViolationRuleDetailData = records[0].get('restViolationRuleDetailDtoList');
-//					populate the header detail 
-					for(var i = 0; i < restViolationRuleDetailData.length; i++){
-						var restViolationRuleDetailModel = Ext.create('CapsPay.model.rules.RestViolationRuleDetail');
-						Ext.apply(restViolationRuleDetailModel.data,restViolationRuleDetailData[i]);
-						me.lookupReference('restViolationRuleDetailForm').loadRecord(restViolationRuleDetailModel);
-//						if(restViolationRuleDetailData[i].dayCode == '5' ){
-//							me.lookupReference('dayCode5Form').loadRecord(restViolationRuleDetailModel);
-//						}
-//						else if(restViolationRuleDetailData[i].dayCode == '6' ){
-//							me.lookupReference('dayCode6Form').loadRecord(restViolationRuleDetailModel);
-//						}
-//						else if(restViolationRuleDetailData[i].dayCode == '7' ){
-//							me.lookupReference('dayCode7Form').loadRecord(restViolationRuleDetailModel);
-//						}
-//						else if(restViolationRuleDetailData[i].dayCode == 'H' ){
-//							me.lookupReference('dayCodeHForm').loadRecord(restViolationRuleDetailModel);
-//						}
+					//change of day detail data
+					var restViolationRuleDetailData = records;
+					if(restViolationRuleDetailData){
+						var effectiveDate = new Date();
+						//populate the change of day detail  
+						for(var i = 0; i < restViolationRuleDetailData.length; i++){
+							var restViolationRuleDetailModel = Ext.create('CapsPay.model.rules.RestViolationRuleDetail');
+							Ext.apply(restViolationRuleDetailModel.data,restViolationRuleDetailData[i].data);
+							if(restViolationRuleDetailModel.get('effectiveDate')){
+								effectiveDate = Ext.util.Format.date(new Date(restViolationRuleDetailModel.get('effectiveDate')), Helper.getDefaultDateFormat());
+								me.currentEffectiveDate = effectiveDate;
+							}
+							me.lookupReference('effectiveDate').setValue(new Date(effectiveDate));
+							me.lookupReference('restViolationRuleDetailForm').loadRecord(restViolationRuleDetailModel);
+						}
 					}
 				}
 			}
@@ -117,6 +100,7 @@ Ext.define('CapsPay.view.adminview.rules.restviolationrules.RestViolationRulesCo
 	
 	//saving/updating the form
 	onSaveBtnClick : function(btn) {
+		debugger;
 		var me = this;
 		this.formFieldValues = this.prepareRequestObject();
 		// checking effective date exists or not
@@ -127,6 +111,7 @@ Ext.define('CapsPay.view.adminview.rules.restviolationrules.RestViolationRulesCo
 				if(recordIndex > -1){
 					Helper.showMessage('Information','That effective date already exist - select it from the drop-down before making changes',null,Ext.MessageBox.INFO)
 				} else { // create new effective date
+					this.formFieldValues = me.updateDetailId(this.formFieldValues, true);
 					Helper.showConfirmation('Do you want to create a new effective-dated row?','Confirm',me.save(me));
 				}
 			} else { // update record
@@ -134,53 +119,33 @@ Ext.define('CapsPay.view.adminview.rules.restviolationrules.RestViolationRulesCo
 			}
 		}
 		else{ //new record 
-			me.save(me);
+			//me.save(me);
+			Helper.showConfirmation('Do you want to create a new effective-dated row?','Confirm',me.save(me));
 		}
-		
-		//me.save();
-			
+	},
+	
+	updateDetailId : function(formValues , isNewRecordUnderSameRestViolationRuleId){
+		if(isNewRecordUnderSameRestViolationRuleId){
+			var restViolationRuleDetailDtoList = formValues.restViolationRuleDetailDtoList;
+			for(var i = 0 ; i < restViolationRuleDetailDtoList.length ; i++){
+				restViolationRuleDetailDtoList[i].restViolationRuleDetailId = null;
+			} 
+		}
+		return formValues;
 	},
 	
 	prepareRequestObject : function(){
-		debugger;
 		var me = this;	
 		this.currentForm = this.lookupReference('restViolationRulesForm');
 		this.currentGrid = this.lookupReference('restViolationRulesGrid');
-		var restViolationRuleForm = this.lookupReference('restViolationRuleForm').getValues();
-		restViolationRuleForm.isActive = this.lookupReference('isActive').getValue() ? 1 : 0;
-//		restViolationRuleForm.isStandardRule = this.lookupReference('isStandardRule').getValue() ? 1 : 0;
-		var restViolationRuleDetail = this.lookupReference('restViolationRuleDetailForm').getValues();
-//		if(this.lookupReference('longDayRuleCombo').getValue() != null){
-//			restViolationRuleDetail.otRuleLongDayId = this.lookupReference('longDayRuleCombo').getValue();
-//		}
-//		else{
-//			restViolationRuleDetail.otRuleLongDayId = null;
-//		}
-//		var otMultiplierDetail = this.lookupReference('otMultiplierForm').getValues();
-		
-		
-		//get Day1-5 ot rule header detail
-//		var day1to5_OtHeaderDetail = this.lookupReference('dayCode5Form').getValues();
-//		Ext.apply(day1to5_OtHeaderDetail,otMultiplierDetail);
-//		//get Day6 ot rule header detail
-//		var day6_OtHeaderDetail = this.lookupReference('dayCode6Form').getValues();
-//		Ext.apply(day6_OtHeaderDetail,otMultiplierDetail);
-//		//get Day7 ot rule header detail
-//		var day7_OtHeaderDetail = this.lookupReference('dayCode7Form').getValues();
-//		Ext.apply(day7_OtHeaderDetail,otMultiplierDetail);
-//		//get Holiday ot rule header detail
-//		var dayHoliday_OtHeaderDetail = this.lookupReference('dayCodeHForm').getValues();
-//		Ext.apply(dayHoliday_OtHeaderDetail,otMultiplierDetail);
-		// creating otRuledetail list
-//		var otRuleHeaderDetailDtoList = [];
-//		otRuleHeaderDetailDtoList.push(day1to5_OtHeaderDetail);
-//		otRuleHeaderDetailDtoList.push(day6_OtHeaderDetail);
-//		otRuleHeaderDetailDtoList.push(day7_OtHeaderDetail);
-//		otRuleHeaderDetailDtoList.push(dayHoliday_OtHeaderDetail);
-		
-//		restViolationRuleDetail.otRuleHeaderDetailDtoList = otRuleHeaderDetailDtoList;
-		restViolationRuleForm.restViolationRuleDetailDto = restViolationRuleDetail;
-		this.formFieldValues = restViolationRuleForm;
+		var restViolationRule = this.lookupReference('restViolationRuleForm').getValues();
+		var restViolationRuleDetails = this.lookupReference('restViolationRuleDetailForm').getValues();
+		var effectiveDate = this.lookupReference('effectiveDate').getRawValue();
+		restViolationRuleDetails.effectiveDate = effectiveDate;
+		var restViolationDetails = [];
+		restViolationDetails.push(restViolationRuleDetails);
+		restViolationRule.restViolationRuleDetailDtoList = restViolationDetails;
+		this.formFieldValues = restViolationRule;
 		return this.formFieldValues;
 	},
 	
@@ -193,14 +158,12 @@ Ext.define('CapsPay.view.adminview.rules.restviolationrules.RestViolationRulesCo
 		var copyRuleName = this.lookupReference('ruleNameField').getValue()+ " - Copy";
 		this.formFieldValues.ruleName = copyRuleName;
 		this.formFieldValues.restViolationRuleId = null;
-		this.formFieldValues.restViolationRuleDetailDto.restViolationRuleDetailId = null;
-		this.formFieldValues.restViolationRuleDetailDto.restViolationRuleId = null;
-//		var otRuleDetailDtoList = this.formFieldValues.restViolationRuleDetailDto.otRuleHeaderDetailDtoList;
-		//if(me.otRuleDetailId != null){
-//			for(var i = 0 ; i < otRuleDetailDtoList.length ; i++){
-//				otRuleDetailDtoList[i].otRuleDetailId = null;
-//				otRuleDetailDtoList[i].otRuleHeaderId = null;
-//			} 
+		var restViolationRuleDetailDtoList = this.formFieldValues.restViolationRuleDetailDtoList;
+		//if(me.restViolationRuleDetailId != null){
+			for(var i = 0 ; i < restViolationRuleDetailDtoList.length ; i++){
+				restViolationRuleDetailDtoList[i].restViolationRuleId = null;
+				restViolationRuleDetailDtoList[i].restViolationRuleDetailId = null;
+			} 
 		//}
 		// code to copy record
 		this.showConfirmation('Confirm that you want to copy this row to "'+ copyRuleName + '"?', 'Confirm?',Helper.COPY_OPERATION,
@@ -209,8 +172,7 @@ Ext.define('CapsPay.view.adminview.rules.restviolationrules.RestViolationRulesCo
 	
 	save : function(me){
 		var me = this;
-//		if(me.currentForm.isValid() && me.isValidContent()){
-		if(me.currentForm.isValid()) {
+		if(me.currentForm.isValid() && me.isValidContent()){
 			// update the record
 			if (me.formFieldValues.restViolationRuleId != null && me.formFieldValues.restViolationRuleId != '') { 
 				me.saveFormDetails(me.currentGrid, me.currentForm, me.formFieldValues, true);
@@ -243,31 +205,63 @@ Ext.define('CapsPay.view.adminview.rules.restviolationrules.RestViolationRulesCo
 	
 		
 	isValidContent : function(){
-		if(parseFloat(this.lookupReference('weekOtAfterField').getValue()) < 24){
-			Helper.showMessage('Error','Weekly total hours must be greater than 24',null,Ext.MessageBox.ERROR);
-			this.lookupReference('weekOtAfterField').focus();
+		debugger;
+		//weekly duration
+		var txtWeekly5DayDurationBand1 = this.lookupReference('txtWeekly5DayDurationBand1').getValue();
+		var txtWeekly5DayDurationBand2 = this.lookupReference('txtWeekly5DayDurationBand2').getValue();
+		var txtWeekly6DayDuration = this.lookupReference('txtWeekly6DayDuration').getValue();
+		var txtWeekly7DayDuration = this.lookupReference('txtWeekly7DayDuration').getValue();
+		var txtWeeklyDay1StartTime = this.lookupReference('txtWeeklyDay1StartTime').getValue();
+		
+		//weekly payment
+		var cmbWeekly5DayPaymentBand2 = this.lookupReference('cmbWeekly5DayPaymentBand2').getValue();
+		var cmbWeekly6DayPayment = this.lookupReference('cmbWeekly6DayPayment').getValue();
+		var cmbWeekly7DayPayment = this.lookupReference('cmbWeekly7DayPayment').getValue();
+		//length
+		var txtWeekly5DayWeekendLengthBand2 = this.lookupReference('txtWeekly5DayWeekendLengthBand2').getValue();
+		var txtWeekly6DayWeekendLength = this.lookupReference('txtWeekly6DayWeekendLength').getValue();
+		var txtWeekly7DayWeekendLength = this.lookupReference('txtWeekly7DayWeekendLength').getValue();
+		
+		if((parseFloat(txtWeekly5DayDurationBand2) > 0) && (parseFloat(txtWeekly5DayDurationBand1) == 0)) {
+			Helper.showMessage('Error','If Weekly 5-Day Band 2 fields entered then the Weekly 5-Day Band 1 fields must also be entered',null,Ext.MessageBox.ERROR);
 			return false;
 		}
-		if((parseFloat(this.lookupReference('default100xField').getValue()) > 0)
-		|| (parseFloat(this.lookupReference('default150xField').getValue()) > 0	)
-		|| (parseFloat(this.lookupReference('default200xField').getValue()) > 0	)
-		){
-			if((parseFloat(this.lookupReference('default100xField').getValue()) != 99)
-			&& (parseFloat(this.lookupReference('default150xField').getValue()) != 99)
-			&& (parseFloat(this.lookupReference('default150xField').getValue()) != 99)
-			){
-				Helper.showMessage('Error','If Defaults specified, one entry must have 99',null,Ext.MessageBox.ERROR);
-				this.lookupReference('default100xField').focus();
-				return false;
-			}
+		
+		if((parseFloat(txtWeekly5DayDurationBand2) > 0) && ((cmbWeekly5DayPaymentBand2 == null) 
+				|| (cmbWeekly5DayPaymentBand2 <= 0) 
+				|| (txtWeekly5DayWeekendLengthBand2 == null) 
+				|| (txtWeekly5DayWeekendLengthBand2 <= 0) )) {
+			Helper.showMessage('Error','If Weekly 5-Day Band 2 Period Hours are entered then the associated Payment and Length fields must also be completed',null,Ext.MessageBox.ERROR);
+			return false;
 		}
-		else{
-			if(parseFloat(this.lookupReference('r1100x').getValue()) == 0){
-				Helper.showMessage('Error','When Day 1-5 1X Value is Zero, Defaults must be entered.',null,Ext.MessageBox.ERROR);
-				this.lookupReference('default100xField').focus();
-				return false;
-			}
+		
+		if((parseFloat(txtWeekly6DayDuration) > 0) && ((cmbWeekly6DayPayment == null) 
+				|| (cmbWeekly6DayPayment <= 0) 
+				|| (txtWeekly6DayWeekendLength == null) 
+				|| (txtWeekly6DayWeekendLength <= 0) )) {
+			Helper.showMessage('Error','If Weekly 6-Day Duration is entered then the associated Payment and Length fields must also be completed',null,Ext.MessageBox.ERROR);
+			return false;
 		}
+		
+		if((parseFloat(txtWeekly7DayDuration) > 0) && ((cmbWeekly7DayPayment == null) 
+				|| (cmbWeekly7DayPayment <= 0) 
+				|| (txtWeekly7DayWeekendLength == null) 
+				|| (txtWeekly7DayWeekendLength <= 0) )) {
+			Helper.showMessage('Error','If Weekly 7-Day Duration is entered then the associated Payment and Length fields must also be completed',null,Ext.MessageBox.ERROR);
+			return false;
+		}
+		
+		if((parseFloat(cmbWeekly5DayPaymentBand2) > 0) && (parseFloat(txtWeeklyDay1StartTime) == 0)) {
+			Helper.showMessage('Error','If Weekly 5-Day Band 2 Period Hours are entered then Weekly Day 1 Start Time must also be completed',null,Ext.MessageBox.ERROR);
+			return false;
+		}
+		
+		if((parseFloat(cmbWeekly5DayPaymentBand2) == 0) && (parseFloat(txtWeeklyDay1StartTime) > 0.00)) {
+			Helper.showMessage('Error','If Weekly Day 1 Start Time is entered then Weekly 5-Day Band 2 fields must also be completed',null,Ext.MessageBox.ERROR);
+//			this.lookupReference('weekOtAfterField').focus();
+			return false;
+		}
+		
 		
 		return true;
 	}
