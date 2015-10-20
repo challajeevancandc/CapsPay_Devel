@@ -19,7 +19,7 @@ Ext.define('CapsPay.view.adminview.rules.restviolationrules.RestViolationRulesCo
 	currentEffectiveDate : null,
 	
 	onEffectiveDateSelect : function(combo, record, eOpts){
-		//Helper.showProgressWin('Loading...','Please wait...');
+		Helper.showProgressWin('Loading...','Please wait...');
 		this.lookupReference('effectiveDate').setValue(new Date(record.get('effectiveDate')));
 		this.fetchRestViolationRuleDetail(this.restViolationRuleId, record.get('effectiveDate').toString());
 		this.currentEffectiveDate = Ext.util.Format.date(new Date(record.get('effectiveDate')), Helper.getDefaultDateFormat());
@@ -28,7 +28,7 @@ Ext.define('CapsPay.view.adminview.rules.restviolationrules.RestViolationRulesCo
 	// On Grid Data selection populate detail form
 	onGridRecordSelect : function(view, selectedRecord, item, index, event) {
 		if (selectedRecord != undefined) {
-			//Helper.showProgressWin('Loading...','Please wait...');
+			Helper.showProgressWin('Loading...','Please wait...');
 			var me =  this;
 			// store restViolationRuleId
 			this.restViolationRuleId = selectedRecord.get('restViolationRuleId');
@@ -54,7 +54,7 @@ Ext.define('CapsPay.view.adminview.rules.restviolationrules.RestViolationRulesCo
 				}
 			});
 			
-			//load change of day rule detail
+			//load rest violation rule detail
 			me.fetchRestViolationRuleDetail(selectedRecord.get('restViolationRuleId'),null);
 		}
 	},
@@ -89,8 +89,8 @@ Ext.define('CapsPay.view.adminview.rules.restviolationrules.RestViolationRulesCo
 								effectiveDate = Ext.util.Format.date(new Date(restViolationRuleDetailModel.get('effectiveDate')), Helper.getDefaultDateFormat());
 								me.currentEffectiveDate = effectiveDate;
 							}
-							me.lookupReference('effectiveDate').setValue(new Date(effectiveDate));
 							me.lookupReference('restViolationRuleDetailForm').loadRecord(restViolationRuleDetailModel);
+							me.lookupReference('effectiveDate').setValue(new Date(effectiveDate));
 						}
 					}
 				}

@@ -57,6 +57,7 @@ Ext
 											width : '100%',
 											maxWidth : 600,
 											reference : 'ruleNameField',
+											allowBlank : false,
 											name : 'ruleName' 
 						        	 },{
 						        		 xtype : 'checkbox',
@@ -76,6 +77,7 @@ Ext
 							height : 40,
 							width : '100%',
 							maxWidth : 600,
+							allowBlank : false,
 							name : 'description'
 						} ]
 						}]
@@ -155,7 +157,7 @@ Ext
 					    			displayField : 'effectiveDate',
 					    			queryMode : 'local',
 					    			bind : {
-					    				store  : '{otRuleEffectiveDateComboList}'
+					    				store  : '{restViolationRuleEffectiveDateComboList}'
 					    			},
 					    			submitValue : false,
 					    			maxWidth : 250,
@@ -221,7 +223,7 @@ Ext
 										{
 											xtype : 'displayfield',
 											//margin : '0 0 2 0',
-											
+											submitValue : false,
 											labelWidth : 62,
 											height : 20,
 											fieldLabel : 'Incl Travel'
@@ -255,7 +257,7 @@ Ext
 
 										{
 											xtype : 'displayfield',
-											//margin : '0 0 2 0',
+											submitValue : false,
 											height : 20,
 											fieldLabel : 'Incl Makeup'
 										}, {
@@ -285,7 +287,7 @@ Ext
 										{
 											xtype : 'displayfield',
 											height : 20,
-											//margin : '0 0 2 0',
+											submitValue : false,
 											fieldLabel : 'Adj Hrs'
 										}, {
 											xtype : 'customnumberfield',
@@ -376,6 +378,7 @@ Ext
 								},
 								items : [{
 									xtype : 'displayfield',
+									submitValue : false,
 									maxWidth : 220,
 									fieldLabel : 'blank',
 									labelStyle : 'visibility : hidden;',
@@ -415,6 +418,7 @@ Ext
 								},
 								items : [{
 									xtype : 'displayfield',
+									submitValue : false,
 									fieldLabel : 'Penalty Dur'
 								}, {
 									xtype : 'combo',
@@ -469,6 +473,7 @@ Ext
 								},
 								items : [{
 									xtype : 'displayfield',
+									submitValue : false,
 									fieldLabel : 'Penalty Pymt'
 								}, {
 									xtype : 'combo',
@@ -534,6 +539,7 @@ Ext
 								},
 								items : [{
 									xtype : 'displayfield',
+									submitValue : false,
 									fieldLabel : 'Duration',
 									style : 'visibility : hidden',
 									value : 'Duration'
@@ -595,6 +601,7 @@ Ext
 								},
 								items : [{
 									xtype : 'displayfield',
+									submitValue : false,
 									fieldLabel : 'Payment'
 								}, {
 									xtype : 'combo',
@@ -667,6 +674,7 @@ Ext
 								},
 								items : [{
 									xtype : 'displayfield',
+									submitValue : false,
 									fieldLabel : 'Length'
 								}, {
 									xtype : 'customnumberfield',
@@ -1182,19 +1190,23 @@ Ext
 						padding : '0 5 0 10',
 						items : [ {
 							xtype : 'displayfield',
+							submitValue : false,
 							// labelWidth : 110,
 							fieldLabel : 'Last updated By'
 						}, {
 							xtype : 'displayfield',
+							submitValue : false,
 							name : 'updateUser'
 						}, {
 							xtype : 'displayfield',
+							submitValue : false,
 							labelSeparator : '',
 							margin : '0 0 0 0',
 							labelWidth : 15,
 							fieldLabel : ' @ '
 						}, {
 							xtype : 'displayfield',
+							submitValue : false,
 							margin : '0 0 0 10',
 							name : 'updateDatetime'
 						} ]
