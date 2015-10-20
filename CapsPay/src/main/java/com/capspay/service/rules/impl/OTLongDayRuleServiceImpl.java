@@ -102,8 +102,8 @@ public class OTLongDayRuleServiceImpl extends ConcurrencyControllServiceUtility 
 	}
 	
 	@Override
-	public OtLongDayRuleDto saveOrUpdateOtLongDayRuleDto( OtLongDayRuleDto otLongDayRuleDto) throws Exception {
-		logger.info("OTLongDayRuleServiceImpl -> saveOrUpdateOtLongDayRuleDto");
+	public OtLongDayRuleDto saveOrUpdateOtLongDayRule( OtLongDayRuleDto otLongDayRuleDto) throws Exception {
+		logger.info("OTLongDayRuleServiceImpl -> saveOrUpdateOtLongDayRule");
 		try {
 			OtLongDayRule otLongDayRule = new OtLongDayRule();
 			if (otLongDayRuleDto.getOtLongDayRuleId() != null && otLongDayRuleDto.getOtLongDayRuleId() > 0) {

@@ -16,7 +16,7 @@ public interface OTLongDayRuleService {
 	
 	List<OtLongDayRuleDto> getOTLongDayRuleList() throws Exception;
 	
-	OtLongDayRuleDto saveOrUpdateOtLongDayRuleDto(OtLongDayRuleDto otLongDayRuleDto) throws Exception;
+	OtLongDayRuleDto saveOrUpdateOtLongDayRule(OtLongDayRuleDto otLongDayRuleDto) throws Exception;
 	
 	List<OtLongDayRuleDetailDto> getOTLongDayRuleDetailList(String effectiveDate, Long otLongDayRuleId) throws Exception;
 	
