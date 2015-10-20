@@ -42,5 +42,6 @@ Ext.define('CapsPay.model.rules.ChangeOfDay', {
 				name : 'updateUser',
 				type : 'int'
 			}
-			]
+			],
+			hasMany : 'CapsPay.model.rules.ChangeOfDayDetail'
 });
