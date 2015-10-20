@@ -1,5 +1,6 @@
 package com.capspay.service.rules.impl;
 
+import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
@@ -134,7 +135,9 @@ public class MPRuleServiceImpl extends ConcurrencyControllServiceUtility impleme
 			} else {
 				mpRule.setUpdateCount(mpRuleDto.getUpdateCount() + 1);
 			}
-			
+			if (mpRule.getMpRuleNum() == null) {
+				mpRule.setMpRuleNum(0);
+			}
 			mpRule.setUpdateDatetime(new Date());
 			mpRule = mpRuleDao.saveOrUpdateMpRule(mpRule);
 			
@@ -150,6 +153,31 @@ public class MPRuleServiceImpl extends ConcurrencyControllServiceUtility impleme
 				mpRuleHeader.setMpRuleId(mpRule.getMpRuleId());
 				mpRuleHeader.setUpdateDatetime(new Date());
 				mpRuleHeader.setUpdateUser(mpRule.getUpdateUser());
+				
+				if (mpRuleHeader.getLastMealMinimumHoursAmount() == null) {
+					mpRuleHeader.setLastMealMinimumHoursAmount(new BigDecimal(0.00));
+				}
+				if (mpRuleHeader.getLastMealMinimumHoursCode() == null) {
+					mpRuleHeader.setLastMealMinimumHoursCode("");
+				}
+				if (mpRuleHeader.getPayLastMealTimeCode() == null) {
+					mpRuleHeader.setPayLastMealTimeCode("");
+				}
+				if (mpRuleHeader.getPenaltyIncrementMinutes() == null) {
+					mpRuleHeader.setPenaltyIncrementMinutes(0);
+				}
+				if (mpRuleHeader.getPenaltyMeal1Code() == null) {
+					mpRuleHeader.setPenaltyMeal1Code("");
+				}
+				if (mpRuleHeader.getPenaltyMeal1Rate() == null) {
+					mpRuleHeader.setPenaltyMeal1Rate(new BigDecimal(0.00));
+				}
+				if (mpRuleHeader.getPenaltyTimeMaximum() == null) {
+					mpRuleHeader.setPenaltyTimeMaximum(new BigDecimal(0.00));
+				}
+				if (mpRuleHeader.getPenaltyTimeMinimum() == null) {
+					mpRuleHeader.setPenaltyTimeMinimum(new BigDecimal(0.00));
+				}
 				
 				mpRuleHeader = mpRuleDao.saveOrUpdateMpRuleHeader(mpRuleHeader);
 				
@@ -167,8 +195,17 @@ public class MPRuleServiceImpl extends ConcurrencyControllServiceUtility impleme
 						/*if (mpRuleHeaderDetailDto.getHgetHasMultiGoldTimeRule() == null) {
 							otRuleHeaderDetail.setHasMultiGoldTimeRule(0);
 						}*/
+						if (mpRuleHeaderDetail.getMealLateFlat() == null) {
+							mpRuleHeaderDetail.setMealLateFlat(new BigDecimal(0.00));
+						}
+						if (mpRuleHeaderDetail.getMealMissedFlat() == null) {
+							mpRuleHeaderDetail.setMealMissedFlat(new BigDecimal(0.00));
+						}
 						
+						mpRuleHeaderDetail.setUpdateUser(mpRule.getUpdateUser());
+						mpRuleHeaderDetail.setUpdateCount(mpRule.getUpdateCount());
 						mpRuleHeaderDetail.setDeleted(mpRule.getDeleted());
+						mpRuleHeaderDetail.setUpdateDatetime(new Date());
 						mpRuleHeaderDetail.setMpRuleDetailId(mpRuleHeader.getMpRuleDetailId());
 						mpRuleHeaderDetail = mpRuleDao.saveOrUpdateMpRuleHeaderDetail(mpRuleHeaderDetail);
 					}
