@@ -169,8 +169,10 @@ Ext.define('CapsPay.view.adminview.setup.clientbillingpool.ClientBillingPoolForm
 	        layout: 'fit',
 	        items:[{
 	            xtype: 'itemselector',
-	            name: 'itemselector',
+	            submitValue : false,
+	            //name: 'itemselector',
 	            id : 'client-itemSelector',
+	            reference : 'itemSelectorField',
 	            border : false,
 	            anchor: '100%',
 	           // fieldLabel: 'ItemSelector',

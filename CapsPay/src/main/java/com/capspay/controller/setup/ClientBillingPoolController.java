@@ -70,14 +70,13 @@ public class ClientBillingPoolController {
 	 * Get subscribed and unsubscribed client list
 	 * 
 	 */
-	@RequestMapping(value = "/clientBillingPoolController/getSubscribedAndUnsubscribedClientList", method = RequestMethod.POST)
+	@RequestMapping(value = "/clientBillingPoolController/getSubscribedAndUnsubscribedClientList", method = RequestMethod.GET)
 	public @ResponseBody ClientBillingPoolDto getSubscribedAndUnsubscribedClientList(Long clientBillingPoolId, Long eorId) {
 		ClientBillingPoolDto clientBillingPoolDto = new ClientBillingPoolDto();
 		try {
 			logger.info("ClientBillingPoolController -> getSubscribedAndUnsubscribedClientList");
 			//clientBillingPoolDto = this.clientBillingPoolService.getSubscribedAndUnsubscribedClientList(clientBillingPoolDto);
 		} catch (Exception e) {
-			;
 			e.printStackTrace();
 		}
 		return clientBillingPoolDto;
