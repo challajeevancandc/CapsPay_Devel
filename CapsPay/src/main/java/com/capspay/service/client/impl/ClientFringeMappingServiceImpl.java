@@ -85,12 +85,11 @@ public class ClientFringeMappingServiceImpl extends ConcurrencyControllServiceUt
 					Integer duplicateSet = this.clientFringeMappingDao.checkForDuplicateSet(clientFringeMappingDto);
 					if (duplicateSet != null && duplicateSet > 0) {
 						clientFringeMappingDto.setMessage("You cannot have more than one 'All' row for each rule line.");
+						clientFringeMappingDto.setUpdateCount(-1);
 						duplicate = true;
 					}
 				}
 			}
-			System.out.println(duplicate);
-			System.out.println(clientFringeMappingDto.getMessage());
 			if (!duplicate) {
 				BeanUtils.copyProperties(clientFringeMappingDto, clientFringeMapping);
 				
@@ -103,7 +102,7 @@ public class ClientFringeMappingServiceImpl extends ConcurrencyControllServiceUt
 				
 				clientFringeMapping.setUpdateDatetime(new Date());
 				clientFringeMapping = this.clientFringeMappingDao.saveOrUpdateClientFringeMapping(clientFringeMapping);
-				BeanUtils.copyProperties(clientFringeMapping,clientFringeMappingDto);
+				BeanUtils.copyProperties(clientFringeMapping, clientFringeMappingDto);
 			}
 			return clientFringeMappingDto;
 		} catch (Exception e) {
