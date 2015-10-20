@@ -18,4 +18,6 @@ public interface ConsecDayPayBandDao {
 	ConsecDayPayBandDetail saveOrUpdateConsecDayPayBandDetail(ConsecDayPayBandDetail consecDayPayBandDetail);
 	
 	List<ConsecDayPayBandDetailDto> getConsecDayPayBandDetailList(Long consecutiveDayPayBandId, Date effectiveDate);
+
+//	List<Object> getConsecDayPayBandRuleEfectiveDateList(Long consecutiveDayPayBandId);
 }

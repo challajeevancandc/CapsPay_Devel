@@ -15,6 +15,7 @@ import org.springframework.util.StringUtils;
 
 import com.capspay.dao.rules.ConsecDayPayBandDao;
 import com.capspay.dto.combo.ConsecDayPayBandComboDto;
+import com.capspay.dto.combo.RulesEffectiveDateComboDto;
 import com.capspay.dto.rules.ConsecDayPayBandDetailDto;
 import com.capspay.dto.rules.ConsecDayPayBandDto;
 import com.capspay.model.rules.ConsecDayPayBand;
@@ -153,6 +154,29 @@ public class ConsecDayPayBandServiceImpl extends ConcurrencyControllServiceUtili
 	public void setConsecDayPayBandDao(ConsecDayPayBandDao consecDayPayBandDao) {
 		this.consecDayPayBandDao = consecDayPayBandDao;
 	}
+
+	@Override
+	public List<RulesEffectiveDateComboDto> getConsecDayPayBandRuleEfectiveDateList(Long consecutiveDayPayBandId) throws Exception {/*
+		
+		List<RulesEffectiveDateComboDto> consecDayRulePayBandEfectiveDates = new ArrayList<RulesEffectiveDateComboDto>();
+//		List<Object> effectiveDateList = consecDayPayBandDao.getConsecDayPayBandRuleEfectiveDateList(consecutiveDayPayBandId);
+		int count = 0;
+		for (Object object : effectiveDateList) {
+			RulesEffectiveDateComboDto effectiveDate = new RulesEffectiveDateComboDto();
+			effectiveDate.setEffectiveDate(object.toString());
+			effectiveDate.setId(count++);
+			consecDayRulePayBandEfectiveDates.add(effectiveDate);
+		}
+		return consecDayRulePayBandEfectiveDates;
+	*/
+		return null;}
+
+//	@Override
+//	public List<RulesEffectiveDateComboDto> getConsecDayPayBandRuleEfectiveDateList(
+//			Long consecutiveDayPayBandId) throws Exception {
+//		// TODO Auto-generated method stub
+//		return null;
+//	}
 
 	
 }

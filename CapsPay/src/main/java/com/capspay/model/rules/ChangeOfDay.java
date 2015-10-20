@@ -2,19 +2,14 @@ package com.capspay.model.rules;
 
 import java.io.Serializable;
 import java.util.Date;
-import java.util.List;
 
-import javax.persistence.CascadeType;
 import javax.persistence.Column;
 import javax.persistence.Entity;
-import javax.persistence.FetchType;
 import javax.persistence.GeneratedValue;
 import javax.persistence.GenerationType;
 import javax.persistence.Id;
-import javax.persistence.JoinColumn;
 import javax.persistence.NamedQueries;
 import javax.persistence.NamedQuery;
-import javax.persistence.OneToMany;
 import javax.persistence.Table;
 
 /**
@@ -67,9 +62,9 @@ public class ChangeOfDay implements Serializable {
 	@Column(name = "update_user")
 	private Long updateUser;
 
-	@OneToMany(orphanRemoval = true, fetch = FetchType.LAZY, cascade = CascadeType.PERSIST)
-	@JoinColumn(name="idhg_change_of_day_rule")
-	List<ChangeOfDayRuleDetail> changeofDayDetailList;
+//	@OneToMany(orphanRemoval = true, fetch = FetchType.LAZY, cascade = CascadeType.PERSIST)
+//	@JoinColumn(name="idhg_change_of_day_rule")
+//	List<ChangeOfDayRuleDetail> changeofDayDetailList;
 	
 	public Long getChangeOfDayId() {
 		return changeOfDayId;
@@ -137,14 +132,14 @@ public class ChangeOfDay implements Serializable {
 		this.updateUser = updateUser;
 	}
 
-	public List<ChangeOfDayRuleDetail> getChangeofDayDetailList() {
+	/*public List<ChangeOfDayRuleDetail> getChangeofDayDetailList() {
 		return changeofDayDetailList;
 	}
 
 	public void setChangeofDayDetailList(
 			List<ChangeOfDayRuleDetail> changeofDayDetailList) {
 		this.changeofDayDetailList = changeofDayDetailList;
-	}
+	}*/
 
 	
 }

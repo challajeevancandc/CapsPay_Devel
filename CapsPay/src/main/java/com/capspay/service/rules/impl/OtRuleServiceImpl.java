@@ -36,6 +36,7 @@ import com.capspay.utils.DateUtil;
 @Service(value = "otRuleService")
 @Transactional
 public class OtRuleServiceImpl extends ConcurrencyControllServiceUtility implements OtRuleService {
+	
 	private static final Logger logger = LoggerFactory.getLogger(OtRuleServiceImpl.class);
 
 	@Autowired
