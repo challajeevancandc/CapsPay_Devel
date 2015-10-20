@@ -127,10 +127,11 @@ public class OTLongDayRuleServiceImpl extends ConcurrencyControllServiceUtility 
 
 					BeanUtils.copyProperties(otLongDayRuleDetailDto, otLongDayRuleDetail);
 
-					if (otLongDayRuleDetail.getOtLongDayRuleDetailId() == null && otLongDayRuleDetail.getOtLongDayRuleDetailId() <= 0) {
+					if (otLongDayRuleDetail.getOtLongDayRuleDetailId() == null || otLongDayRuleDetail.getOtLongDayRuleDetailId() <= 0) {
 						otLongDayRuleDetail.setOtLongDayRuleDetailId(null);
 					}
-					otLongDayRuleDetail.setDeleted(otLongDayRule.getUpdateCount());
+					otLongDayRuleDetail.setOtLongDayRuleId(otLongDayRule.getOtLongDayRuleId());
+					otLongDayRuleDetail.setDeleted(otLongDayRule.getDeleted());
 					otLongDayRuleDetail = this.otLongDayRuleDao.saveOrUpdateOtLongDayRuleDetail(otLongDayRuleDetail);
 				}
 			}
