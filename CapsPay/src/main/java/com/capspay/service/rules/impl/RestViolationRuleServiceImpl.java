@@ -115,6 +115,8 @@ public class RestViolationRuleServiceImpl extends ConcurrencyControllServiceUtil
 			logger.info("RestViolationRulesServiceImpl -> getRestViolationRuleDetailsList");
 			if (!StringUtils.isEmpty(effectiveDate)) {
 				dbEffectiveDate = DateUtil.parseDate(effectiveDate);
+			} else {
+				dbEffectiveDate = new Date(); 
 			}
 
 			RestViolationRuleDetailDto restViolationRuleDetailDto = this.restViolationRuleDao.getRestViolationRuleDetail(restViolationRuleId, dbEffectiveDate);
