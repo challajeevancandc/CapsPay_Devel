@@ -7,7 +7,7 @@
 	<select id="getConsecDayRuleList" resultType="com.capspay.dto.rules.ConsecDayRulesDto">
 	
 		SELECT t1.idhg_consec_day_rule AS consecutiveDayRuleId,
-				t1.rule_name AS ruleName,
+				t1.rule_name AS consecutiveDayRuleName,
 				t1.description AS description,
 				t1.any_2_idle_days_break_wk AS any2IdleDaysBreakWk,
 				COALESCE(t1.must_work_before, 0) AS mustWorkBefore,

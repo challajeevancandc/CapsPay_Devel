@@ -161,6 +161,7 @@ Ext.define('CapsPay.view.adminview.rules.consecdayrules.ConsecDayRulesController
 	
 	prepareRequestObject : function(){
 		var me = this;	
+		debugger;
 		this.currentForm = this.lookupReference('consecDayRulesForm');
 		this.currentGrid = this.lookupReference('consecDayRulesGrid');
 		var consecDayRuleDetail = this.lookupReference('consecDayRuleForm').getValues();
@@ -194,7 +195,7 @@ Ext.define('CapsPay.view.adminview.rules.consecdayrules.ConsecDayRulesController
 		this.formFieldValues = this.prepareRequestObject();
 		//get the form values
 		var copyRuleName = this.lookupReference('ruleNameField').getValue()+ " - Copy";
-		this.formFieldValues.ruleName = copyRuleName;
+		this.formFieldValues.consecutiveDayRuleName = copyRuleName;
 		this.formFieldValues.consecutiveDayRuleId = null;
 		var consecutiveDayRuleDetailList = this.formFieldValues.consecutiveDayRuleDetailList;
 		//if(me.consecutiveDayRuleDetailId != null){

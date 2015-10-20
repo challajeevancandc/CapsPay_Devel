@@ -8,7 +8,7 @@ Ext.define('CapsPay.model.rules.ConsecDayRules', {
 				type : 'int'
 			},
 			{
-				name : 'ruleName',
+				name : 'consecutiveDayRuleName',
 				type : 'string'
 			},
 			{
@@ -65,68 +65,7 @@ Ext.define('CapsPay.model.rules.ConsecDayRules', {
 				convert : function(v, record) {
 					return Ext.util.Format.date(new Date(record.data.updateDatetime), Helper.getDefaultDateTimeFormat());
 				}
-			},
-			/* consec day rules details model for grid store */
-			{
-				name:'dayType',
-				type : 'int'
-			},
-			{
-				name:'countsToConsec',
-				type : 'int'
-			},
-			{
-				name:'countsToWorkweek',
-				type : 'int'
-			},
-			{
-				name:'countsTo2ConsecIdle',
-				type : 'int'
-			},
-			{
-				name:'includeInWklyOtTotal',
-				type : 'int'
-			},
-			{
-				name:'includeDayInWklyGuar',
-				type : 'int'
-			},
-			{
-				name:'payCode',
-				type : 'string'
-			},
-			{
-				name:'payRateSrc',
-				type : 'string'
-			},
-			{
-				name:'idconsecDayPayBand',
-				type : 'int'
-			},
-			{
-				name:'payHours',
-				type : 'float'
-			},
-			{
-				name:'otPremium',
-				type : 'float'
-			},
-			{
-				name:'pensionCode',
-				type : 'string'
-			},
-			{
-				name:'pensionHours',
-				type : 'float'
-			},
-			{
-				name:'effectiveDate',
-				type : 'date',
-				convert : function(v, record) {
-					return Ext.util.Format.date(new Date(record.data.effectiveDate), Helper.getDefaultDateFormat());
-				}
-			}
-			
+			}		
 			]
 
 });

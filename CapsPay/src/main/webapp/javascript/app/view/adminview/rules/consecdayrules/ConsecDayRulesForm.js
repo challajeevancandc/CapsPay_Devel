@@ -48,7 +48,7 @@ Ext.define('CapsPay.view.adminview.rules.consecdayrules.ConsecDayRulesForm', {
 				allowBlank : false,
 				maxLength : 45,
 				reference : 'ruleNameField',
-				name : 'ruleName'
+				name : 'consecutiveDayRuleName'
 			}, {
 				xtype : 'customtextarea',
 				fieldLabel : 'Description',
