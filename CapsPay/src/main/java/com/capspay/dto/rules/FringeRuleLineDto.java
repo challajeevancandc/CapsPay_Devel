@@ -45,9 +45,9 @@ public class FringeRuleLineDto implements Serializable {
 
 	private Integer includeExpense;
 
-	private int deleted = 0;
+	private Integer deleted;
 
-	private int updateCount = 0;
+	private Integer updateCount = 0;
 
 	private Date updateDatetime = new Date();
 
@@ -211,22 +211,6 @@ public class FringeRuleLineDto implements Serializable {
 		this.includeExpense = includeExpense;
 	}
 
-	public int getDeleted() {
-		return deleted;
-	}
-
-	public void setDeleted(int deleted) {
-		this.deleted = deleted;
-	}
-
-	public int getUpdateCount() {
-		return updateCount;
-	}
-
-	public void setUpdateCount(int updateCount) {
-		this.updateCount = updateCount;
-	}
-
 	public Date getUpdateDatetime() {
 		return updateDatetime;
 	}
@@ -266,6 +250,22 @@ public class FringeRuleLineDto implements Serializable {
 	public void setFringeRuleLineDetailDto(
 			FringeRuleLineDetailDto fringeRuleLineDetailDto) {
 		this.fringeRuleLineDetailDto = fringeRuleLineDetailDto;
+	}
+
+	public Integer getDeleted() {
+		return deleted;
+	}
+
+	public void setDeleted(Integer deleted) {
+		this.deleted = deleted;
+	}
+
+	public Integer getUpdateCount() {
+		return updateCount;
+	}
+
+	public void setUpdateCount(Integer updateCount) {
+		this.updateCount = updateCount;
 	}
 
 }

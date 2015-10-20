@@ -27,21 +27,13 @@ Ext.define('CapsPay.view.adminview.rules.fringerulelines.FringeRuleLinesForm', {
 	// labelStyle: 'font-weight:bold'
 	},
 	items : [
-	/* hidden field is used to save the form */
-	{
-		xtype : 'customtextfield',
-		fieldLabel : 'id FringeRuleLine',
-		hidden : true,
-		name : 'id',
-		anchor : '70%'
-	}, {
-		xtype : 'customtextfield',
-		fieldLabel : 'UpdateCount',
-		hidden : true,
-		name : 'updateCount',
-		anchor : '70%'
-	},
-	/* eof the hidden field */
+{
+	xtype : 'form',
+	reference : 'fringleLineEffectiveForm',
+	border : false,
+	autoHeight : true,
+//	layout : 'column',
+	items : [
 	/*1st row*/
 	{
 		xtype : 'fieldcontainer',
@@ -51,17 +43,17 @@ Ext.define('CapsPay.view.adminview.rules.fringerulelines.FringeRuleLinesForm', {
 			fieldLabel : 'Effective Date',
 			width : '25%',
 			maxWidth : 120,
-			value : new Date(),
 			format : Helper.getDefaultDateFormat(),
+			reference : 'effectiveDate',
 			name : 'effectiveDate'
 		}, {
 			xtype : 'datefield',
 			fieldLabel : 'Expiry Date',
 			width : '25%',
 			maxWidth : 120,
-			value : new Date(),
 			format : Helper.getDefaultDateFormat(),
 			margin : '0 0 0 10',
+			reference : 'expiryDate',
 			name : 'expiryDate'
 		},
 		{
@@ -78,10 +70,29 @@ Ext.define('CapsPay.view.adminview.rules.fringerulelines.FringeRuleLinesForm', {
 			width : '25%',
 			maxWidth : 130,
 			margin : '0 0 0 10',
-			name : 'effectiveDateRows'
+			valueField : 'effectiveDate',
+			displayField : 'effectiveDate',
+			reference : 'effectiveDateList',
+			queryMode : 'local',
+			bind : {
+				store : '{fringeLineEfectiveDateComboList}'
+			},
+			submitValue : false,
+			name : 'effectiveDate',
+			listeners : {
+				select : 'onEffectiveDateSelect'
+			}
 		}
 		]
-	},
+	}
+	]},
+	{
+		xtype : 'form',
+		reference : 'fringleRuleLineInfoForm',
+		border : false,
+		autoHeight : true,
+//		layout : 'column',
+		items : [
 	/*2nd row*/
 	{
 		xtype : 'fieldcontainer',
@@ -89,7 +100,22 @@ Ext.define('CapsPay.view.adminview.rules.fringerulelines.FringeRuleLinesForm', {
 		defaults:{
 			labelSeparator:''
 		},
-		items : [ {
+		items : [ /* hidden field is used to save the form */
+		      	{
+		    		xtype : 'customtextfield',
+		    		fieldLabel : 'id FringeRuleLine',
+		    		hidden : true,
+		    		name : 'fringeLineId',
+		    		anchor : '70%'
+		    	}, {
+		    		xtype : 'customtextfield',
+		    		fieldLabel : 'UpdateCount',
+		    		hidden : true,
+		    		name : 'updateCount',
+		    		anchor : '70%'
+		    	},
+		    	/* eof the hidden field */
+		    	{
 			xtype : 'combo',
 			selectOnFocus : true,
 			fieldLabel : 'Fringe Type & Sub-Type',
@@ -105,7 +131,7 @@ Ext.define('CapsPay.view.adminview.rules.fringerulelines.FringeRuleLinesForm', {
 			bind : {
 				store : '{fringeTypeList}'
 			},
-			name : 'idfrFringeType'
+			name : 'fringeTypeId'
 		}, {
 			xtype : 'checkbox',
 			fieldLabel : 'Pay To Employee',
@@ -182,10 +208,24 @@ Ext.define('CapsPay.view.adminview.rules.fringerulelines.FringeRuleLinesForm', {
 			inputValue : 1,
 			uncheckedValue : 0,
 			margin : '0 0 0 10',
-			name : 'includeNP'
+			name : 'includeNp'
 		}
 		]
-	},
+	}
+	]},
+	{
+		xtype : 'form',
+		reference : 'fringeLineRuleDetailForm',
+		border : false,
+		autoHeight : true,
+//		layout : 'column',
+		items : [{
+			xtype : 'customtextfield',
+			fieldLabel : 'vendorId',
+			hidden : true,
+			name : 'vendorId',
+			anchor : '70%'
+		},
 	/*4th row*/
 	{
 		xtype : 'fieldcontainer',
@@ -199,6 +239,7 @@ Ext.define('CapsPay.view.adminview.rules.fringerulelines.FringeRuleLinesForm', {
 			width : '35%',
 			labelWidth:250,
 			maxWidth : 250,
+			decimalPrecision : 6,
 			cls:'fringeamount',
 			name : 'amount'
 		}, {
@@ -249,28 +290,28 @@ Ext.define('CapsPay.view.adminview.rules.fringerulelines.FringeRuleLinesForm', {
 			fieldLabel : 'Min Units per TC',
 			width : '30%',
 			maxWidth : 120,
-			name : 'minUnits'
+			name : 'minimumUnits'
 		},{
 			xtype : 'customnumberfield',
 			fieldLabel : 'Max Units per TC',
 			width : '30%',
 			maxWidth : 120,
 			margin : '0 0 0 10',
-			name : 'maxUnits'
+			name : 'maximumUnits'
 		},{
 			xtype : 'customnumberfield',
 			fieldLabel : 'Max Units per Day',
 			width : '30%',
 			maxWidth : 120,
 			margin : '0 0 0 10',
-			name : 'maxUnitsDaily'
+			name : 'maximumUnitsDaily'
 		},{
 			xtype : 'customtextfield',
 			fieldLabel : 'Vendor Number',
 			width : '30%',
 			maxWidth : 120,
 			margin : '0 0 0 10',
-			name : ''
+			name : 'vendorNumber'
 		},
 		{
 			xtype : 'button',
@@ -285,7 +326,7 @@ Ext.define('CapsPay.view.adminview.rules.fringerulelines.FringeRuleLinesForm', {
 			xtype:'displayfield',
 			fieldLabel : 'Vendor Name',
 			margin : '0 0 0 10',
-			name : ''
+			name : 'vendorName'
 		}
 		
 		]
@@ -347,35 +388,35 @@ Ext.define('CapsPay.view.adminview.rules.fringerulelines.FringeRuleLinesForm', {
 			fieldLabel : 'Tk1 Val',
 			width : '20%',
 			maxWidth : 120,
-			name : 'tk1Val'
+			name : 'tk1Value'
 		},{
 			xtype : 'customtextfield',
 			fieldLabel : 'Tk2 Val',
 			width : '20%',
 			maxWidth : 120,
 			margin : '0 0 0 10',
-			name : 'tk2Val'
+			name : 'tk2Value'
 		},{
 			xtype : 'customtextfield',
 			fieldLabel : 'Tk3 Val',
 			width : '20%',
 			maxWidth : 120,
 			margin : '0 0 0 10',
-			name : 'tk3Val'
+			name : 'tk3Value'
 		},{
 			xtype : 'customtextfield',
 			fieldLabel : 'Tk4 Val',
 			width : '20%',
 			maxWidth : 120,
 			margin : '0 0 0 10',
-			name : 'tk4Val'
+			name : 'tk4Value'
 		},{
 			xtype : 'customtextfield',
 			fieldLabel : 'Tk5 Val',
 			width : '20%',
 			maxWidth : 120,
 			margin : '0 0 0 10',
-			name : 'tk5Val'
+			name : 'tk5Value'
 		}
 		]
 	},
@@ -392,38 +433,39 @@ Ext.define('CapsPay.view.adminview.rules.fringerulelines.FringeRuleLinesForm', {
 			width : '20%',
 			maxWidth : 120,
 //			margin : '0 0 0 10',
-			name : 'tk6Val'
+			name : 'tk6Value'
 		},{
 			xtype : 'customtextfield',
 			fieldLabel : 'Tk7 Val',
 			width : '20%',
 			maxWidth : 120,
 			margin : '0 0 0 10',
-			name : 'tk7Val'
+			name : 'tk7Value'
 		},{
 			xtype : 'customtextfield',
 			fieldLabel : 'Tk8 Val',
 			width : '20%',
 			maxWidth : 120,
 			margin : '0 0 0 10',
-			name : 'tk8Val'
+			name : 'tk8Value'
 		},{
 			xtype : 'customtextfield',
 			fieldLabel : 'Tk9 Val',
 			width : '20%',
 			maxWidth : 120,
 			margin : '0 0 0 10',
-			name : 'tk9Val'
+			name : 'tk9Value'
 		},{
 			xtype : 'customtextfield',
 			fieldLabel : 'Tk10 Val',
 			width : '20%',
 			maxWidth : 120,
 			margin : '0 0 0 10',
-			name : 'tk10Val'
+			name : 'tk10Value'
 		}
 		]
-	},
+	}
+	]},
 	{
 		xtype : 'container',
 		layout : 'hbox',

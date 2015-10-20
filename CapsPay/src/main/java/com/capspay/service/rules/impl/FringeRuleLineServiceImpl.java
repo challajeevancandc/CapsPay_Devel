@@ -78,6 +78,30 @@ public class FringeRuleLineServiceImpl extends ConcurrencyControllServiceUtility
 			}
 			
 			fringeRuleLine.setUpdateDatetime(new Date());
+			if (fringeRuleLineDto.getIncludeExpense() == null) {
+				fringeRuleLine.setIncludeExpense(0);
+			}
+			if (fringeRuleLineDto.getIncludeIdleDay() == null) {
+				fringeRuleLine.setIncludeIdleDay(0);
+			}
+			if (fringeRuleLineDto.getIncludeLd() == null) {
+				fringeRuleLine.setIncludeLd(0);
+			}
+			if (fringeRuleLineDto.getIncludeMp() == null) {
+				fringeRuleLine.setIncludeMp(0);
+			}
+			if (fringeRuleLineDto.getIncludePf() == null) {
+				fringeRuleLine.setIncludePf(0);
+			}
+			if (fringeRuleLineDto.getIncludeRv() == null) {
+				fringeRuleLine.setIncludeRv(0);
+			}
+			if (fringeRuleLineDto.getIncludeTravelday() == null) {
+				fringeRuleLine.setIncludeTravelday(0);
+			}
+			if (fringeRuleLineDto.getSentToAm() == null) {
+				fringeRuleLine.setSentToAm(0);
+			}
 			fringeRuleLine = fringeRuleLineDao.saveOrUpdateFringeRuleLine(fringeRuleLine);
 			
 			if (fringeRuleLineDto.getFringeRuleLineDetailDto() != null) {
@@ -90,6 +114,8 @@ public class FringeRuleLineServiceImpl extends ConcurrencyControllServiceUtility
 				} else {
 					fringeRuleLineDetail.setUpdateCount(fringeRuleLineDetail.getUpdateCount() + 1);
 				}
+				fringeRuleLineDetail.setUpdateUser(fringeRuleLine.getUpdateUser());
+				fringeRuleLineDetail.setUpdateDatetime(new Date());
 				fringeRuleLineDetail.setFringeLineId(fringeRuleLine.getFringeLineId());
 				fringeRuleLineDetail = fringeRuleLineDao.saveOrUpdateFringeRuleLineDetail(fringeRuleLineDetail);
 			}
