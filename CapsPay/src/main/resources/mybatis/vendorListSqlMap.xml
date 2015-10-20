@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+ 
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="vendorListSqlMap">
+    
+    <select id="getVendorList" parameterType="java.lang.String" resultType="com.capspay.dto.rules.VendorDto">
+    
+		SELECT t1.idpr_vendor AS vendorId,
+				t1.ideor AS eorId,
+				t1.am_vendor_no AS vendorNumber,
+				t1.vendor_name AS vendorName,
+				t1.address_1 AS address1,
+				t1.address_2 AS address2,
+				t1.city AS city,
+				t1.state AS state,
+				t1.zip AS zip,
+				t1.country AS country,
+				t1.is_active AS isActive,
+				t1.deleted AS deleted,
+				t1.update_count AS updateCount,
+				t1.update_datetime AS updateDatetime,
+				t1.update_user AS updateUser,
+				t3.user_id AS updateUserId
+		FROM pr_vendor t1
+			LEFT JOIN sys_security_user t3 ON t3.idsecurity_user = t1.update_user
+		WHERE t1.deleted = 0
+			AND t1.is_active = 1
+		$whereclause$
+		ORDER BY t1.am_vendor_no; 
+    	
+   	 
+    </select>
+</mapper>

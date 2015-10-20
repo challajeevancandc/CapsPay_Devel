@@ -24,6 +24,7 @@ public class VendorDto implements Serializable {
 	private Date updateDatetime;
 	private Integer updateUser;
 
+	private String updateUserId;
 	
 	public Long getVendorId() {
 		return vendorId;
@@ -151,6 +152,14 @@ public class VendorDto implements Serializable {
 
 	public void setUpdateUser(Integer updateUser) {
 		this.updateUser = updateUser;
+	}
+
+	public String getUpdateUserId() {
+		return updateUserId;
+	}
+
+	public void setUpdateUserId(String updateUserId) {
+		this.updateUserId = updateUserId;
 	}
 
 }
