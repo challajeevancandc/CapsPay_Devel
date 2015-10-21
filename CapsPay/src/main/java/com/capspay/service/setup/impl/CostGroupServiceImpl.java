@@ -1,6 +1,7 @@
 package com.capspay.service.setup.impl;
 
 import java.util.ArrayList;
+import java.util.Date;
 import java.util.List;
 
 import javax.transaction.Transactional;
@@ -62,6 +63,8 @@ public class CostGroupServiceImpl extends ConcurrencyControllServiceUtility impl
 	@Override
 	public CostGroupDto saveOrUpdateCostGroup(CostGroupDto costGroupDto) throws Exception {
 		logger.info("CostGroupServiceImpl -> saveOrUpdateCostGroup");
+		Long oldCostGroupId = costGroupDto.getCostGroupId();
+		System.out.println(oldCostGroupId);
 		try {
 			CostGroup costGroup = new CostGroup();
 			if (costGroupDto.getCostGroupId() != null && costGroupDto.getCostGroupId() > 0) {
@@ -69,10 +72,29 @@ public class CostGroupServiceImpl extends ConcurrencyControllServiceUtility impl
 				checkConcurrencyControl(costGroup.getUpdateCount(),costGroupDto.getUpdateCount());
 			}
 			BeanUtils.copyProperties(costGroupDto, costGroup);
-			if (costGroup.getCostGroupId() <= 0) {
+			
+			if (costGroupDto.isCopyCostGroup() || costGroup.getCostGroupId() == null || costGroup.getCostGroupId() <= 0) {
 				costGroup.setCostGroupId(null);
+				costGroup.setUpdateCount(0);
+				
+				if (costGroupDto.isCopyCostGroup()) {
+					costGroup.setDescription(costGroupDto.getDescription() + "-Copy");
+					costGroup.setCostGroup(costGroupDto.getCostGroup() + "-Copy");
+				}
+				
+			} else {
+				costGroup.setUpdateCount(costGroupDto.getUpdateCount() + 1);
 			}
+			
+			costGroup.setUpdateDatetime(new Date());
 			costGroup = this.costGroupDao.saveOrUpdateCostGroup(costGroup);
+			System.out.println(costGroup.getCostGroupId());
+			
+			if(costGroupDto.isCopyCostGroup()) {
+				
+				this.costGroupDao.copyCostGroup(costGroup.getCostGroupId(), oldCostGroupId, costGroup.getUpdateUser());
+			}
+			
 			BeanUtils.copyProperties(costGroup, costGroupDto);
 			return costGroupDto;
 		} catch (BeansException e) {
@@ -103,9 +125,10 @@ public class CostGroupServiceImpl extends ConcurrencyControllServiceUtility impl
 			throw e;
 		}
 	}	
-
+	
 	public void setCostGroupDao(CostGroupDao costGroupDao) {
 		this.costGroupDao = costGroupDao;
 	}
+
 
 }

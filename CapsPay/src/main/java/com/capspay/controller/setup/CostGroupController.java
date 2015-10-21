@@ -79,7 +79,19 @@ public class CostGroupController extends ErrorHandlingController {
 			throw e;
 		}
 	}
-
+	
+	/*@RequestMapping(value = "/costGroupController/copyCostGroup", method = RequestMethod.GET)
+	public @ResponseBody
+	void copyCostGroup(Long oldCostGroupId, Long costGroupId, Long updateUser) throws Exception {
+		logger.info("CostGroupController -> copyCostGroup");
+		try {
+			this.costGroupService.copyCostGroup(oldCostGroupId, costGroupId, updateUser);
+		} catch (Exception e) {
+			e.printStackTrace();
+			throw e;
+		}
+	}
+*/
 	public void setCostGroupService(CostGroupService costGroupService) {
 		this.costGroupService = costGroupService;
 	}

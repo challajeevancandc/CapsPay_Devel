@@ -27,6 +27,7 @@ import com.capspay.model.setup.CostGroup;
  */
 @Repository
 public class CostGroupDaoImpl implements CostGroupDao {
+	
 	private static final Logger logger = LoggerFactory.getLogger(CostGroupDaoImpl.class);
 
 	@PersistenceContext
@@ -38,6 +39,7 @@ public class CostGroupDaoImpl implements CostGroupDao {
 	@Override
 	@SuppressWarnings("unchecked")
 	public List<CostGroup> getCostGroupList(Long eorId) {
+		
 		logger.info("CostGroupDaoImpl -> getCostGroupList");
 		List<CostGroup> costGroupList = new ArrayList<CostGroup>();
 		Query resultQuery = entityManager.createNamedQuery(CostGroup.GET_COST_GROUP_LIST_BY_EOR);
@@ -51,6 +53,7 @@ public class CostGroupDaoImpl implements CostGroupDao {
 	 */
 	@Override
 	public CostGroup saveOrUpdateCostGroup(CostGroup costGroup) {
+		
 		logger.info("CostGroupDaoImpl -> saveOrUpdateCostGroup");
 		costGroup = entityManager.merge(costGroup);
 		return costGroup;
@@ -65,6 +68,7 @@ public class CostGroupDaoImpl implements CostGroupDao {
 
 	@Override
 	public List<CostGroupComboDto> getCostGroupComboList(Long eorId, String costGroup, Long costGroupId) {
+		
 		logger.info("CostGroupDaoImpl -> getCostGroupComboList");
 		List<CostGroupComboDto> costGroupComboDtoList = new ArrayList<CostGroupComboDto>();
 		Map<String, Object> params = new HashMap<String, Object>();
@@ -74,6 +78,16 @@ public class CostGroupDaoImpl implements CostGroupDao {
 		costGroupComboDtoList = sessionTemplate.selectList("costGroupComboSqlMap.getCostGroupComboList", params);
 		return costGroupComboDtoList;
 	}	
+	
+	@Override
+	public void copyCostGroup(Long oldCostCodeGroupId, Long costCodeGroupId, Long updateUser) {
+		logger.info("CostGroupDaoImpl -> copyCostGroup");
+		Query query = entityManager.createNativeQuery("EXEC usp_copy_costcode :oldCostCodeGroupId, :costCodeGroupId, :updateUser");
+		query.setParameter("oldCostCodeGroupId", oldCostCodeGroupId);
+		query.setParameter("costCodeGroupId", costCodeGroupId);
+		query.setParameter("updateUser", updateUser);
+		query.executeUpdate();
+	}
 	
 	public void setEntityManager(EntityManager entityManager) {
 		this.entityManager = entityManager;
