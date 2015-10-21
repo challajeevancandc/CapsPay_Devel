@@ -100,7 +100,6 @@ Ext.define('CapsPay.view.adminview.rules.restviolationrules.RestViolationRulesCo
 	
 	//saving/updating the form
 	onSaveBtnClick : function(btn) {
-		debugger;
 		var me = this;
 		this.formFieldValues = this.prepareRequestObject();
 		// checking effective date exists or not
@@ -205,7 +204,6 @@ Ext.define('CapsPay.view.adminview.rules.restviolationrules.RestViolationRulesCo
 	
 		
 	isValidContent : function(){
-		debugger;
 		//weekly duration
 		var txtWeekly5DayDurationBand1 = this.lookupReference('txtWeekly5DayDurationBand1').getValue();
 		var txtWeekly5DayDurationBand2 = this.lookupReference('txtWeekly5DayDurationBand2').getValue();

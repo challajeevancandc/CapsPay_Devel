@@ -34,6 +34,8 @@ Ext.define('CapsPay.view.adminview.rules.restviolationrules.RestViolationRules',
 						region : 'center',
 						xtype : 'customgrid',
 						reference : 'restViolationRulesGrid',
+						//this model  name property is used to add  column level filter based upon model data type
+						modelName : 'CapsPay.model.rules.RestViolationRules',
 //						titleText : 'Rest Violation Rules',
 						columns : [ {
 							xtype : 'rownumberer',
