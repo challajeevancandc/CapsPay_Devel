@@ -1,5 +1,6 @@
 package com.capspay.service.rules.impl;
 
+import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
@@ -105,10 +106,10 @@ public class ConsecDayPayBandServiceImpl extends ConcurrencyControllServiceUtili
 			
 			BeanUtils.copyProperties(consecDayPayBandDto, consecDayPayBand);
 			
-			if (consecDayPayBand.getConsecutiveDayPayBandId() <= 0) { 
+			if (consecDayPayBand.getConsecutiveDayPayBandId() == null || consecDayPayBand.getConsecutiveDayPayBandId() <= 0) { 
 				consecDayPayBand.setConsecutiveDayPayBandId(null);
 				consecDayPayBand.setUpdateCount(0);
-			}else{
+			} else {
 				consecDayPayBand.setUpdateCount(consecDayPayBandDto.getUpdateCount() + 1);
 			}
 			consecDayPayBand.setUpdateDatetime(new Date());
@@ -121,6 +122,18 @@ public class ConsecDayPayBandServiceImpl extends ConcurrencyControllServiceUtili
 					BeanUtils.copyProperties(consecDayPayBandDetailDto, consecDayPayBandDetail);
 					if (consecDayPayBandDetail.getConsecutiveDayPayBandDetailId() == null || consecDayPayBandDetail.getConsecutiveDayPayBandDetailId() <= 0) {
 						consecDayPayBandDetail.setConsecutiveDayPayBandDetailId(null);
+					}
+					if (consecDayPayBandDetail.getFromTime() == null) {
+						consecDayPayBandDetail.setFromTime(new BigDecimal(0.00));
+					}
+					if (consecDayPayBandDetail.getToTime() == null) {
+						consecDayPayBandDetail.setToTime(new BigDecimal(0.00));
+					}
+					if (consecDayPayBandDetail.getPensionCode() == null) {
+						consecDayPayBandDetail.setPensionCode("");
+					}
+					if (consecDayPayBandDetail.getPensionHours() == null) {
+						consecDayPayBandDetail.setPensionHours(new BigDecimal(0.00));
 					}
 					consecDayPayBandDetail.setDeleted(consecDayPayBand.getDeleted());
 					consecDayPayBandDetail.setConsecutiveDayPayBandId(consecDayPayBand.getConsecutiveDayPayBandId());
