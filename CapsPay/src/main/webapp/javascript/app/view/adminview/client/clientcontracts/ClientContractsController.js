@@ -44,6 +44,27 @@ Ext.define('CapsPay.view.adminview.client.clientcontracts.ClientContractsControl
 				this.lookupReference('copyContractsFieldContainer').show();
 			},
 			onCopyContractsBtnClick : function(btn) {
+				var me = this;
 				// add code here to copy the contract to targeted client
+				var clientHeaderCombo = Ext.ComponentQuery.query('#headerClientComboItemId')[0];
+				var clientCombo = this.lookupReference('clientCombo');
+				if(!clientCombo.isValid() || clientCombo.getValue() == ''){
+					Helper.showMessage('Error', 'You must select a client to copy to', btn, Ext.MessageBox.ERROR);
+					return ;
+				}
+				
+				if(clientCombo.isValid() && clientCombo.getValue() == clientHeaderCombo.getValue()){
+					Helper.showMessage('Error', 'You must select a different client to copy to', btn, Ext.MessageBox.ERROR);
+					return ;
+				}
+				var copyToClientId = clientCombo.getValue();
+				if(copyToClientId != null && clientHeaderCombo.getValue() != null){
+					var paramsObject = {
+							'clientId' : clientHeaderCombo.getValue(),
+							'copyToClientId' : copyToClientId
+					}
+					// copy contract to targeted client
+					Helper.sendAjaxRequest(me, '', paramsObject, this.lookupReference('clientContractsForm'), this.lookupReference('clientContractsGrid'), false);
+				}
 			}
 		});
