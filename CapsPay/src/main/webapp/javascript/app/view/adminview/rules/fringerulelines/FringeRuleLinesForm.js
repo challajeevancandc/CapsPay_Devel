@@ -221,6 +221,12 @@ Ext.define('CapsPay.view.adminview.rules.fringerulelines.FringeRuleLinesForm', {
 //		layout : 'column',
 		items : [{
 			xtype : 'customtextfield',
+			fieldLabel : 'fringeLineDetailId',
+			hidden : true,
+			name : 'fringeLineDetailId',
+			anchor : '70%'
+		},{
+			xtype : 'customtextfield',
 			fieldLabel : 'vendorId',
 			hidden : true,
 			name : 'vendorId',
