@@ -216,6 +216,35 @@ Ext.define('CapsPay.util.Helper', {
 				interval : 200
 			}
 		});
+	},
+	
+	sendAjaxRequest : function(viewController, serviceUrl, paramsObject, currentForm , currentGrid , isReloadGrid){
+		Ext.Ajax.setTimeout(120000);
+		Ext.Ajax.request({
+			url : serviceUrl,
+			timeout: 120000, //120 seconds
+			method : 'POST',
+			params : paramsObject,
+			//jsonData : formValues,
+			success : function(response) {
+				try {
+					if(isReloadGrid)
+						viewController.reloadGrid(currentGrid,	currentForm);
+				} catch (ex) {
+					//Hide the progress bar upon success of operation
+					Ext.MessageBox.hide();
+					Ext.Msg.alert('Status', 'Exception: ' + ex.Message);
+
+				}
+			},
+			failure : function(response) {
+				if (response.responseText) {
+					Ext.Msg.alert('Error', response.responseText);
+				} else {
+					Ext.Msg.alert('Whoops', 'Something wrong happened!');
+				}
+			}
+		});
 	}
 
 });

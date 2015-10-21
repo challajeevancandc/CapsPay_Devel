@@ -65,7 +65,7 @@ Ext.define('CapsPay.view.adminview.client.clientcontracts.ClientContractsForm', 
 			xtype : 'combo',
 			selectOnFocus : true,
 			fieldLabel : 'Copy these Contracts to this Client ==>',
-			reference : 'clientCmb',
+			reference : 'clientCombo',
 			bind : {
 				store : '{clientComboList}'
 			},
