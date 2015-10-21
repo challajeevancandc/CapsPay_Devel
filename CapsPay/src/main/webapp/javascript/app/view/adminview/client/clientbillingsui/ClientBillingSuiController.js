@@ -15,7 +15,6 @@ Ext.define('CapsPay.view.adminview.client.clientbillingsui.ClientBillingSuiContr
 	
 	// For year combo store
 	populateClientBillingSuiYearCombo : function() {
-		debugger;
 		var eorCmb = Ext.ComponentQuery.query('#headerEorComboItemId')[0];
 		var store = this.getStore('clientBillingSuiYearComboList');
 		// load cost group combo based on eor selection header combo
