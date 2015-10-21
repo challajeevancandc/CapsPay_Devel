@@ -10,7 +10,7 @@ Ext.define('CapsPay.view.adminview.eor.eormaintenance.EorMaintenanceForm', {
 	xtype : 'eor-maintenanceform',
 	autoScroll : true,
 	bodyPadding : '5 10 5 10',
-	gridReference : 'eorStatusGrid',
+	//gridReference : 'eorStatusGrid',
 	layout : {
 		type : 'column'
 	},
@@ -214,7 +214,11 @@ Ext.define('CapsPay.view.adminview.eor.eormaintenance.EorMaintenanceForm', {
 		} ]
 	}, {
 		columnWidth : 0.50,
-		layout : 'vbox',
+		maxWidth : 220,
+		xtype : 'container',
+		/*layout : {
+			type : 'vbox',
+		},*/
 		border : false,
 		bodyPadding : 10,
 		// margin:'20 0 20 50',
@@ -228,7 +232,7 @@ Ext.define('CapsPay.view.adminview.eor.eormaintenance.EorMaintenanceForm', {
 			flex : 1,
 			maxHeight : 100,
 			border : true,
-			reference : 'eorStatusGrid',
+			//reference : 'eorStatusGrid',
 			bind : {
 				store : '{eorStatusList}'
 			},
@@ -254,7 +258,8 @@ Ext.define('CapsPay.view.adminview.eor.eormaintenance.EorMaintenanceForm', {
 			} ]
 		},{
 			xtype : 'textarea',
-			width : '60%',
+			width : 250,
+			//width : '60%',
 			fieldLabel : 'System Message',
 			emptyText : 'Enter system message here..',
 			labelAlign : 'top',

@@ -38,7 +38,7 @@ Ext.define('CapsPay.view.adminview.client.clientbillingsui.ClientBillingSui', {
 			fieldLabel : 'Year',
 			cls : 'tbLblCls',
 			valueField : 'year',
-			displayField : 'deleted',
+			displayField : 'year',
 			emptyText : 'Select year...',
 			reference : 'gridClientBillingSuiYearCmb',
 			queryMode : 'local',
