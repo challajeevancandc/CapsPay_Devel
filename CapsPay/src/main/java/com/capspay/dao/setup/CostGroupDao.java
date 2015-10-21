@@ -12,4 +12,6 @@ public interface CostGroupDao {
 	CostGroup saveOrUpdateCostGroup(CostGroup costGroup);
 
 	List<CostGroupComboDto> getCostGroupComboList(Long eorId, String costGroup, Long costGroupId);
+	
+	void copyCostGroup(Long oldCostCodeGroupId, Long costCodeGroupId, Long updateUser);
 }
