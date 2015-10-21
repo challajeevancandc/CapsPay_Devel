@@ -70,12 +70,12 @@ public class FringeRuleLineDaoImpl implements FringeRuleLineDao {
 		logger.info("FringeRuleLineDaoImpl -> getVendorList");
 		Map<String, Object> param = new HashMap<String, Object>();
 		if( vendorName == null){
-			param.put("vendorName", "");
+			param.put("vendorName", "%");
 		}else{
 			param.put("vendorName", vendorName);
 		}
 		if( vendorNumber == null){
-			param.put("vendorNumber", "");
+			param.put("vendorNumber", "%");
 		}else{
 			param.put("vendorNumber", vendorNumber);
 		}
