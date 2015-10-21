@@ -1,6 +1,5 @@
 package com.capspay.controller.client;
 
-import java.util.ArrayList;
 import java.util.List;
 
 import org.slf4j.Logger;
@@ -40,14 +39,7 @@ public class ClientContractsController extends ErrorHandlingController {
 	public @ResponseBody
 	List<ClientContractDto> getClientContractsList(final Long clientId) throws Exception {
 		logger.info("ClientContractsController -> getClientContractsList");
-		List<ClientContractDto> clientContractDto= new ArrayList<ClientContractDto>();
-		try {
-			clientContractDto = clientContractService.getClientContractsList(clientId); 
-			return clientContractDto;
-
-		} catch (Exception e) {
-			throw e;
-		}
+		return clientContractService.getClientContractsList(clientId); 
 	}
 	
 	/**
@@ -58,11 +50,17 @@ public class ClientContractsController extends ErrorHandlingController {
 	public @ResponseBody
 	ClientContractDto saveOrUpdateClientContracts(@RequestBody ClientContractDto clientContractDto) throws Exception {
 		logger.info("ClientContractsController -> saveOrUpdateClientContracts");
-		try {
-				clientContractDto = clientContractService.saveOrUpdateClientContracts(clientContractDto);
-				return clientContractDto;
-		} catch (Exception e) {
-			throw e;
-		}
+		return clientContractService.saveOrUpdateClientContracts(clientContractDto);
+	}
+	
+	/**
+	 * For checking Target Client Contracts
+	 * 
+	 */
+	@RequestMapping(value = "/clientContractsController/checkTargetClientContracts", method = RequestMethod.POST, headers = "Accept=application/json")
+	public @ResponseBody
+	ClientContractDto checkTargetClientContracts(@RequestBody ClientContractDto clientContractDto) throws Exception {
+		logger.info("ClientContractsController -> copyClientContracts");
+		return clientContractService.checkTargetClientContracts(clientContractDto);
 	}
 }

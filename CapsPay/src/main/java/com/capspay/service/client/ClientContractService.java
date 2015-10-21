@@ -10,5 +10,6 @@ public interface ClientContractService {
 	
 	ClientContractDto saveOrUpdateClientContracts(ClientContractDto clientContractDto) throws Exception;
 	
-
+	ClientContractDto checkTargetClientContracts(ClientContractDto clientContractDto) throws Exception;
+	
 }

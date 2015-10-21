@@ -16,6 +16,10 @@ public class ClientContractDto implements Serializable {
 	private Long updateUser;
 	private String contractName;
 	private String contractType;
+	private Long copyToClientId;
+	private boolean isCopyTargetOverwrite = false;
+	private boolean isCopyTargetHasContracts = false;
+	private String message = "";
 	
 
 	public Long getClientId() {
@@ -88,6 +92,38 @@ public class ClientContractDto implements Serializable {
 
 	public void setContractType(String contractType) {
 		this.contractType = contractType;
+	}
+
+	public Long getCopyToClientId() {
+		return copyToClientId;
+	}
+
+	public void setCopyToClientId(Long copyToClientId) {
+		this.copyToClientId = copyToClientId;
+	}
+
+	public boolean isCopyTargetOverwrite() {
+		return isCopyTargetOverwrite;
+	}
+
+	public void setCopyTargetOverwrite(boolean isCopyTargetOverwrite) {
+		this.isCopyTargetOverwrite = isCopyTargetOverwrite;
+	}
+
+	public boolean isCopyTargetHasContracts() {
+		return isCopyTargetHasContracts;
+	}
+
+	public void setCopyTargetHasContracts(boolean isCopyTargetHasContracts) {
+		this.isCopyTargetHasContracts = isCopyTargetHasContracts;
+	}
+
+	public String getMessage() {
+		return message;
+	}
+
+	public void setMessage(String message) {
+		this.message = message;
 	}
 
 }

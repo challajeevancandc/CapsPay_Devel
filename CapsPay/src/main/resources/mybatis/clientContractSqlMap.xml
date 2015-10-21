@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+ 
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="clientContractSqlMap">
+
+	<select id="checkTargetClientContracts" parameterType="com.capspay.dto.client.ClientContractDto" resultType="java.lang.Long">
+		
+		SELECT COUNT(*) AS inUse
+			FROM cl_client_contract cx
+		WHERE
+			cx.idclient = #{copyToClientId}
+			AND cx.deleted = 0;
+			
+	</select>
+	
+	<update id="deleteTargetClientContracts" parameterType="com.capspay.dto.client.ClientContractDto">
+		
+		UPDATE cl_client_contract
+			SET DELETED = 1
+		WHERE idclient = #{copyToClientId}
+			AND deleted = 0;
+			
+	</update>
+
+	<insert id="copyClientContracts" parameterType="com.capspay.dto.client.ClientContractDto">
+	
+		INSERT INTO cl_client_contract
+		(
+			idcontract,
+			idclient,
+			deleted,
+			update_count,
+			update_datetime,
+			update_user
+		)
+		SELECT 
+			cc.idcontract,
+			#{copyToClientId},
+			0,
+			0,
+			GETDATE(),
+			#{updateUser}
+		FROM cl_client_contract cc
+		LEFT OUTER JOIN cl_client_contract cx ON cc.idcontract = cx.idcontract
+			AND cx.deleted = 0
+			AND cx.idclient = #{copyToClientId}
+		WHERE cc.idclient = #{clientId}
+			AND cc.deleted = 0
+			AND cx.idclient_contract IS NULL 
+	</insert>
+</mapper>
