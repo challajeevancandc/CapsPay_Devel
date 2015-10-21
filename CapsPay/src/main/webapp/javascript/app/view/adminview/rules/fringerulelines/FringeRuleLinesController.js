@@ -19,12 +19,7 @@ Ext.define('CapsPay.view.adminview.rules.fringerulelines.FringeRuleLinesControll
 	fringeLineId : null,
 	currentEffectiveDate : null,
 	
-	onFindVendorBtnClick : function(btn){
-    	//open tax type search window
-    	Ext.create('CapsPay.view.adminview.rules.fringerulelines.VendorSearchWindow');
-    },
-    
-    onFringeRuleSelect : function(cmb, rec, eOpts) {
+	onFringeRuleSelect : function(cmb, rec, eOpts) {
 		//reset the view fields
 		var fringeRuleId = this.lookupReference('gridFringeRuleCmb');
 		var fringeLineStore = this.getStore('fringeRuleLinesList');
@@ -227,5 +222,24 @@ Ext.define('CapsPay.view.adminview.rules.fringerulelines.FringeRuleLinesControll
 		}
 		this.lookupReference('effectiveDateList').getStore().removeAll();
 		this.lookupReference('fringeRuleLinesForm').reset();
-	}
+	},
+	
+	onFindVendorBtnClick : function(btn){
+    	//open tax type search window
+		var me = this ;
+		var vendorSearchWindow = Ext.create('CapsPay.view.adminview.rules.fringerulelines.VendorSearchWindow');
+    	var vendorSearchViewController = vendorSearchWindow.getController();
+		if(this.lookupReference('txtVendorNumber')){
+			if(this.lookupReference('txtVendorNumber').getValue().trim() != '') {
+				vendorSearchViewController.lookupReference('txtVendorNumber').setValue(this.lookupReference('txtVendorNumber').getValue());
+				var vendorSearchStore = vendorSearchViewController.getStore('vendorSearchList');
+				vendorSearchStore.getProxy().setExtraParams({
+					'vendorNumber' : me.lookupReference('txtVendorNumber').getValue().trim()
+				});
+				vendorSearchStore.load();
+			}
+		}
+//		// pass parent controller to pop up window
+		vendorSearchViewController.parentViewController = me;
+    },
 });
