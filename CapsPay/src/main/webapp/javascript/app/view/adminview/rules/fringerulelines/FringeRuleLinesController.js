@@ -127,16 +127,35 @@ Ext.define('CapsPay.view.adminview.rules.fringerulelines.FringeRuleLinesControll
 					Helper.showMessage('Information','That effective date already exist - select it from the drop-down before making changes',null,Ext.MessageBox.INFO)
 				} else { // create new effective date
 					this.formFieldValues = me.updateDetailId(this.formFieldValues, true);
-					Helper.showConfirmation('Do you want to create a new effective-dated row?','Confirm',me.save(me));
+					me.getConfirmation('Do you want to create a new effective-dated row?','Confirm');
 				}
 			} else { // update record
 				me.save(me);
 			}
 		}
 		else{ //new record 
-			//me.save(me);
-			Helper.showConfirmation('Do you want to create a new effective-dated row?','Confirm',me.save(me));
+			me.getConfirmation('Do you want to create a new effective-dated row?','Confirm');
 		}
+	},
+	
+	//Common code to display the confirmation message before submision of form
+	getConfirmation : function(confirmationMsg, title) {
+		var me = this;
+		Ext.Msg.show({
+			title : (title != "") ? title : 'Confirm?',
+			msg : confirmationMsg,
+			buttons : Ext.Msg.YESNO,
+			icon : Ext.Msg.QUESTION,
+			fn : function(btn) {
+				if (btn === 'yes') {
+					//submiting the record
+					me.save(me);
+				} else {
+					return;
+				}
+			}
+
+		});
 	},
 	
 	updateDetailId : function(formValues , isNewRecordUnderSameFringeRuleLineId){
@@ -174,10 +193,11 @@ Ext.define('CapsPay.view.adminview.rules.fringerulelines.FringeRuleLinesControll
 	onDuplicateBtnClick : function(btn) {
 		var me = this;
 		// prepare request object
+		debugger;
 		this.formFieldValues = this.prepareRequestObject();
 		//get the form values
-		var copyRuleName = this.lookupReference('ruleNameField').getValue()+ " - Copy";
-		this.formFieldValues.ruleName = copyRuleName;
+//		var copyRuleName = this.lookupReference('ruleNameField').getValue()+ " - Copy";
+//		this.formFieldValues.ruleName = copyRuleName;
 		this.formFieldValues.fringeLineId = null;
 		var fringeRuleLineDetailDto = this.formFieldValues.fringeRuleLineDetailDto;
 		//if(me.fringeLineDetailId != null){
@@ -187,7 +207,7 @@ Ext.define('CapsPay.view.adminview.rules.fringerulelines.FringeRuleLinesControll
 			} 
 		//}
 		// code to copy record
-		this.showConfirmation('Confirm that you want to copy this row to "'+ copyRuleName + '"?', 'Confirm?',Helper.COPY_OPERATION,
+		this.showConfirmation('Confirm that you want to duplicate this row"?', 'Confirm?',Helper.COPY_OPERATION,
 				this.lookupReference('fringeRuleLinesGrid'),this.lookupReference('fringeRuleLinesForm').getForm(), me.formFieldValues);
 	},
 	
