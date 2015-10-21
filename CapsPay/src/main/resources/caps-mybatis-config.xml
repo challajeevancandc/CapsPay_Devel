@@ -67,6 +67,7 @@
 		<mapper resource="mybatis/clientFringeMappingSqlMap.xml"/>
 		<mapper resource="mybatis/consecDayRuleSqlMap.xml"/>
 		<mapper resource="mybatis/vendorListSqlMap.xml"/>
+		<mapper resource="mybatis/clientContractSqlMap.xml"/>
 		
 	</mappers>
 	

@@ -63,6 +63,24 @@ public class ClientContractServiceImpl extends ConcurrencyControllServiceUtility
 		logger.info("ClientContractServiceImpl -> saveOrUpdateClientContracts");
 		try {
 			ClientContract clientContract = new ClientContract();
+			if (clientContractDto.getCopyToClientId() != null && clientContractDto.getCopyToClientId() > 0 ) {
+				if (clientContractDto.isCopyTargetOverwrite()) {
+					this.clientContractDao.deleteTargetClientContracts(clientContractDto.getCopyToClientId());
+					clientContractDto.setCopyTargetHasContracts(false);
+				} else {
+					clientContractDto.setCopyTargetHasContracts(true);
+				}
+			if (!clientContractDto.isCopyTargetHasContracts()) {
+				clientContract.setClientId(clientContractDto.getClientId());
+				clientContract.setDeleted(0);
+				clientContract.setUpdateCount(0);
+				clientContract.setUpdateDatetime(new Date());
+				clientContract.setUpdateUser(clientContractDto.getUpdateUser());
+				this.clientContractDao.saveOrUpdateClientContracts(clientContract);
+				BeanUtils.copyProperties(clientContract, clientContractDto);
+			}
+			return clientContractDto;
+		} else {
 			if (clientContractDto.getClientContractId() != null && clientContractDto.getClientContractId() > 0) {
 				clientContract = getEntityById(ClientContract.class,clientContractDto.getClientContractId());
 				checkConcurrencyControl(clientContract.getUpdateCount(),clientContractDto.getUpdateCount());
@@ -78,9 +96,33 @@ public class ClientContractServiceImpl extends ConcurrencyControllServiceUtility
 			clientContract = this.clientContractDao.saveOrUpdateClientContracts(clientContract);
 			BeanUtils.copyProperties(clientContract, clientContractDto);
 			return clientContractDto;
+		}
 		} catch (BeansException e) {
 			e.printStackTrace();
 			throw e;		
+		}
+	}
+	
+	@Override
+	public ClientContractDto checkTargetClientContracts(ClientContractDto clientContractDto) throws Exception {
+		logger.info("ClientContractServiceImpl -> checkTargetClientContracts");
+		try {
+			if (clientContractDto.getCopyToClientId() != null && clientContractDto.getCopyToClientId() > 0 ) {
+				Long inUse = this.clientContractDao.checkTargetClientContracts(clientContractDto);
+				if(inUse != null && inUse > 0) {
+					clientContractDto.setMessage("Copy Contract Error");
+					clientContractDto.setCopyTargetHasContracts(true);
+				} else {
+					clientContractDto.setCopyTargetHasContracts(false);
+					saveOrUpdateClientContracts(clientContractDto);
+				}
+			} else {
+				saveOrUpdateClientContracts(clientContractDto);
+			}
+			return clientContractDto;
+		} catch (Exception e) {
+			e.printStackTrace();
+			throw e;
 		}
 	}
 
