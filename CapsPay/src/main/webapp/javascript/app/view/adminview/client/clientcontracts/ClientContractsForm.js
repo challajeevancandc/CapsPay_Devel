@@ -81,7 +81,11 @@ Ext.define('CapsPay.view.adminview.client.clientcontracts.ClientContractsForm', 
 			valueField : 'clientId',
 			displayField : 'clientName',
 			queryMode : 'local',
-			name : 'clientId'
+			name : 'clientId',
+			enableKeyEvents : true,
+			listeners : {
+				specialkey : 'onKeyEnter'
+			}
 		}, {
 			xtype : 'button',
 			margin : '0 0 0 20',
