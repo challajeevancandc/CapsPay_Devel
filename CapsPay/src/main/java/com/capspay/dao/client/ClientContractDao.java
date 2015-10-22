@@ -15,4 +15,6 @@ public interface ClientContractDao {
 	
 	void deleteTargetClientContracts(Long copyToClientId);
 
+	void copyClientContracts(ClientContractDto clientContractDto);
+
 }
