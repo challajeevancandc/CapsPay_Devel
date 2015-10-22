@@ -20,14 +20,23 @@ Ext.define('CapsPay.view.adminview.client.clientcontracts.ClientContractsControl
 				Helper.getStoreRecordsBasedUponId(clientContractListStore, clientCmb);
 				
 				// load copy to client combo list
+				this.fetchClientList(Helper.getClientId(), '');
+			},
+			
+			onKeyEnter :  function(clientCombo, e){
+		        if (e.getKey() == e.ENTER) {
+		        	this.fetchClientList(Helper.getClientId(), clientCombo.getRawValue());
+		        }
+		    },
+			
+			fetchClientList : function(clientId, clientName) {
 				var eorHeaderCombo = Ext.ComponentQuery.query('#headerEorComboItemId')[0];
 				var copyToClientListStore = this.getStore('clientComboList');
 				copyToClientListStore.getProxy().setExtraParams({
 					'eorId' : eorHeaderCombo.getValue(),
-					'clientId' : Helper.getClientId(),
-					'clientName' : ''
+					'clientId' : clientId,
+					'clientName' : clientName
 				});
-				
 				copyToClientListStore.load();
 			},
 			
