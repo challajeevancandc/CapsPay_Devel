@@ -62,7 +62,14 @@ public class ClientContractDaoImpl implements ClientContractDao {
 
 	@Override
 	public void deleteTargetClientContracts(Long copyToClientId) {
+		logger.info("ClientContractDaoImpl -> deleteTargetClientContracts");
 		sessionTemplate.update("deleteTargetClientContracts", copyToClientId);
+	}
+	
+	@Override
+	public void copyClientContracts(ClientContractDto clientContractDto) {
+		logger.info("ClientContractDaoImpl -> copyClientContracts");
+		sessionTemplate.insert("copyClientContracts", clientContractDto);
 	}
 
 }

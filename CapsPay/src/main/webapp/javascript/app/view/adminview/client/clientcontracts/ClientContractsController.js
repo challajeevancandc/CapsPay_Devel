@@ -12,6 +12,7 @@ Ext.define('CapsPay.view.adminview.client.clientcontracts.ClientContractsControl
 			 */
 			mixins : [ 'CapsPay.util.CommonToolbarFunction' ],
 			alias : 'controller.client-clientcontracts-viewctrl',
+			
 			populateClientContractListBasedUponClient : function() {
 				var clientCmb = Ext.ComponentQuery.query('#headerClientComboItemId')[0];
 				var clientContractListStore = this.getStore('clientContractList');
@@ -72,18 +73,13 @@ Ext.define('CapsPay.view.adminview.client.clientcontracts.ClientContractsControl
 				if(copyToClientId != null && clientHeaderCombo.getValue() != null){
 					var formFieldValues = this.lookupReference('clientContractsForm').getValues();
 					formFieldValues.copyToClientId = copyToClientId;
+					formFieldValues.clientId = clientHeaderCombo.getValue();
 					formFieldValues.clientContractId = null;
 					formFieldValues.copyTargetOverwrite = false ;
 					formFieldValues.copyTargetHasContracts = false;
 					formFieldValues.updateUser = Helper.getLoginUserId();
+					Helper.showProgressWin('Copying...','Please wait...');
 					this.submitAjaxRequest(formFieldValues);
-					
-					/*var paramsObject = {
-							'clientId' : clientHeaderCombo.getValue(),
-							'copyToClientId' : copyToClientId
-					};
-					// copy contract to targeted client
-					Helper.sendAjaxRequest(me, '', paramsObject, this.lookupReference('clientContractsForm'), this.lookupReference('clientContractsGrid'), false,'The contracts were copied to the selected client.');*/
 				}
 			},
 			
@@ -91,12 +87,13 @@ Ext.define('CapsPay.view.adminview.client.clientcontracts.ClientContractsControl
 				var me = this;
 				Ext.Ajax.setTimeout(120000);
 				Ext.Ajax.request({
-					url : 'clientContractsController/checkTargetClientContracts',
+					url : 'clientContractsController/copyClientContracts',
 					timeout: 120000, //120 seconds
 					method : 'POST',
 					jsonData : formValues,
 					success : function(response) {
 						try {
+							Ext.MessageBox.hide();
 							var record = Ext.decode(response.responseText);
 							if (record != undefined) {
 								if(record.copyTargetHasContracts == true){
@@ -107,6 +104,7 @@ Ext.define('CapsPay.view.adminview.client.clientcontracts.ClientContractsControl
 									    icon: Ext.Msg.QUESTION,
 									    fn: function(btn) {
 									        if (btn === 'yes') {
+									        	Helper.showProgressWin('Copying...','Please wait...');
 									        	record.copyTargetOverwrite = true;
 									        	me.submitAjaxRequest(record);
 									        }
@@ -118,11 +116,12 @@ Ext.define('CapsPay.view.adminview.client.clientcontracts.ClientContractsControl
 								 }
 							}
 						} catch (ex) {
+							Ext.MessageBox.hide();
 							Ext.Msg.alert('Status', 'Exception: ' + ex.Message);
-
 						}
 					},
 					failure : function(response) {
+						Ext.MessageBox.hide();
 						if (response.responseText) {
 							Ext.Msg.alert('Error', response.responseText);
 						} else {

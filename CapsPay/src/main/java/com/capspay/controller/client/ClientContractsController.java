@@ -63,4 +63,11 @@ public class ClientContractsController extends ErrorHandlingController {
 		logger.info("ClientContractsController -> checkTargetClientContracts");
 		return clientContractService.checkTargetClientContracts(clientContractDto);
 	}
+	
+	@RequestMapping(value = "/clientContractsController/copyClientContracts", method = RequestMethod.POST, headers = "Accept=application/json")
+	public @ResponseBody
+	ClientContractDto copyClientContracts(@RequestBody ClientContractDto clientContractDto) throws Exception {
+		logger.info("ClientContractsController -> copyClientContracts");
+		return clientContractService.copyClientContracts(clientContractDto);
+	}
 }

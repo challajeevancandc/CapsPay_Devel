@@ -125,5 +125,31 @@ public class ClientContractServiceImpl extends ConcurrencyControllServiceUtility
 			throw e;
 		}
 	}
+	
+	@Override
+	public ClientContractDto copyClientContracts(ClientContractDto clientContractDto) throws Exception {
+		logger.info("ClientContractServiceImpl -> copyClientContracts");
+		try {
+			if (clientContractDto.getCopyToClientId() != null && clientContractDto.getCopyToClientId() > 0 && !clientContractDto.isCopyTargetOverwrite() ) {
+				Long inUse = this.clientContractDao.checkTargetClientContracts(clientContractDto);
+				if(inUse != null && inUse > 0) {
+					clientContractDto.setMessage("The target client already has contracts. If you click OK, they will be deleted and these will be copied.");
+					clientContractDto.setCopyTargetHasContracts(true);
+				} else {
+					this.clientContractDao.copyClientContracts(clientContractDto);
+					clientContractDto.setCopyTargetHasContracts(false);
+				}
+			} else {
+				if(clientContractDto.isCopyTargetOverwrite())
+				this.clientContractDao.deleteTargetClientContracts(clientContractDto.getCopyToClientId());
+				this.clientContractDao.copyClientContracts(clientContractDto);
+				clientContractDto.setCopyTargetHasContracts(false);
+			}
+			return clientContractDto;
+		} catch (Exception e) {
+			e.printStackTrace();
+			throw e;
+		}
+	}
 
 }
