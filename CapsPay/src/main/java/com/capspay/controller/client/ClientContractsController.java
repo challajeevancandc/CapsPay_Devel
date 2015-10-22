@@ -60,7 +60,7 @@ public class ClientContractsController extends ErrorHandlingController {
 	@RequestMapping(value = "/clientContractsController/checkTargetClientContracts", method = RequestMethod.POST, headers = "Accept=application/json")
 	public @ResponseBody
 	ClientContractDto checkTargetClientContracts(@RequestBody ClientContractDto clientContractDto) throws Exception {
-		logger.info("ClientContractsController -> copyClientContracts");
+		logger.info("ClientContractsController -> checkTargetClientContracts");
 		return clientContractService.checkTargetClientContracts(clientContractDto);
 	}
 }

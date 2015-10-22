@@ -110,7 +110,7 @@ public class ClientContractServiceImpl extends ConcurrencyControllServiceUtility
 			if (clientContractDto.getCopyToClientId() != null && clientContractDto.getCopyToClientId() > 0 ) {
 				Long inUse = this.clientContractDao.checkTargetClientContracts(clientContractDto);
 				if(inUse != null && inUse > 0) {
-					clientContractDto.setMessage("Copy Contract Error");
+					clientContractDto.setMessage("The target client already has contracts. If you click OK, they will be deleted and these will be copied.");
 					clientContractDto.setCopyTargetHasContracts(true);
 				} else {
 					clientContractDto.setCopyTargetHasContracts(false);

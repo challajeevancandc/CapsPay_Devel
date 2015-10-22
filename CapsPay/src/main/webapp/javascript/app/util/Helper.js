@@ -196,8 +196,7 @@ Ext.define('CapsPay.util.Helper', {
 	showConfirmation : function(confirmMsg, title, targetFn) {
 		Ext.Msg.show({
 			title : (title != "") ? title : 'Confirm?',
-			msg : (confirmMsg != "") ? confirmMsg
-					: 'Are you sure you want to delete this row?',
+			msg : (confirmMsg != "") ? confirmMsg : 'Are you sure you want to delete this row?',
 			buttons : Ext.Msg.YESNO,
 			icon : Ext.Msg.QUESTION,
 			fn : targetFn
@@ -218,7 +217,7 @@ Ext.define('CapsPay.util.Helper', {
 		});
 	},
 	
-	sendAjaxRequest : function(viewController, serviceUrl, paramsObject, currentForm , currentGrid , isReloadGrid){
+	sendAjaxRequest : function(viewController, serviceUrl, paramsObject, currentForm , currentGrid , isReloadGrid , message){
 		Ext.Ajax.setTimeout(120000);
 		Ext.Ajax.request({
 			url : serviceUrl,
@@ -230,6 +229,9 @@ Ext.define('CapsPay.util.Helper', {
 				try {
 					if(isReloadGrid)
 						viewController.reloadGrid(currentGrid,	currentForm);
+					if(message != '' && message != null){
+						Helper.showMessage('Information', message, null, Ext.MessageBox.INFO);
+					}
 				} catch (ex) {
 					//Hide the progress bar upon success of operation
 					Ext.MessageBox.hide();

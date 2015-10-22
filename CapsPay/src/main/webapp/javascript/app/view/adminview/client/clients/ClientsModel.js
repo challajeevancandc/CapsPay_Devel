@@ -130,7 +130,7 @@ Ext.define('CapsPay.view.adminview.client.clients.ClientsModel', {
 			autoLoad : false,
 			proxy : {
 				type : 'ajax',
-				url : 'clientController/clientHeaderComboDtoList',
+				url : 'clientController/clientHeaderComboList',
 				reader : {
 					type : 'json',
 					rootProperty : ''

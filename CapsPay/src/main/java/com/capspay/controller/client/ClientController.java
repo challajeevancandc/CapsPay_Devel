@@ -38,7 +38,7 @@ public class ClientController extends ErrorHandlingController {
 	 * @return
 	 */
 
-	@RequestMapping(value = "/clientController/clientHeaderComboDtoList", method = RequestMethod.GET)
+	@RequestMapping(value = "/clientController/clientHeaderComboList", method = RequestMethod.GET)
 	public @ResponseBody
 	List<ClientHeaderComboDto> getClientHeaderComboList(Long eorId, Long clientId, String clientName) throws Exception {
 		logger.info("ClientController -> getClientHeaderComboList");
