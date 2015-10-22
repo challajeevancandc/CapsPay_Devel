@@ -44,7 +44,8 @@ Ext.define('CapsPay.view.adminview.setup.costgroup.CostGroupForm', {
 		allowBlank : false,
 		anchor : '70%',
 		maxWidth : 200,
-		maxLength : 10,
+		maxLength : 16,
+		reference : 'costGroupField',
 		name : 'costGroup'
 	}, {
 		xtype : 'customtextfield',
@@ -54,6 +55,7 @@ Ext.define('CapsPay.view.adminview.setup.costgroup.CostGroupForm', {
 		allowBlank : false,
 		anchor : '70%',
 		maxLength : 40,
+		reference : 'descriptionField',
 		name : 'description'
 	}, {
 		xtype : 'customtextfield',
