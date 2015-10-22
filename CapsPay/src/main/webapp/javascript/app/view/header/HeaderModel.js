@@ -28,7 +28,7 @@ Ext.define('CapsPay.view.header.HeaderModel', {
 			autoLoad : false,
 			proxy : {
 				type : 'ajax',
-				url : 'clientController/clientHeaderComboDtoList',
+				url : 'clientController/clientHeaderComboList',
 				reader : {
 					type : 'json',
 					rootProperty : ''
