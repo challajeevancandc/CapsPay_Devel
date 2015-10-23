@@ -7,11 +7,14 @@ import javax.persistence.EntityManager;
 import javax.persistence.PersistenceContext;
 import javax.persistence.Query;
 
+import org.mybatis.spring.SqlSessionTemplate;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Repository;
 
 import com.capspay.dao.system.HolidayDefinitionDao;
+import com.capspay.dto.system.HolidayDefinitionDto;
 import com.capspay.model.system.HolidayDefinition;
 
 /**
@@ -27,15 +30,16 @@ public class HolidayDefinitionDaoImpl implements HolidayDefinitionDao {
 	
 	@PersistenceContext
 	private EntityManager entityManager;
+	
+	@Autowired
+	private SqlSessionTemplate sessionTemplate;
 
 	@Override
 	@SuppressWarnings("unchecked")
-	public List<HolidayDefinition> getAllHolidayDetails() {
+	public List<HolidayDefinitionDto> getAllHolidayDetails() {
 		logger.info("HolidayDefinitionDaoImpl -> getAllHolidayDetails");
-		List<HolidayDefinition> holidayDefinitionList = new ArrayList<HolidayDefinition>();
-		Query resultQuery = null;
-		resultQuery = entityManager.createNamedQuery(HolidayDefinition.GET_HOLIDAY_DEFINITION_LIST);
-		holidayDefinitionList =  resultQuery.getResultList();
+		List<HolidayDefinitionDto> holidayDefinitionList = new ArrayList<HolidayDefinitionDto>();
+		holidayDefinitionList = sessionTemplate.selectList("holidayDefinitionSqlMap.getHolidayDefinitionList");
 		return holidayDefinitionList;
 	}
 

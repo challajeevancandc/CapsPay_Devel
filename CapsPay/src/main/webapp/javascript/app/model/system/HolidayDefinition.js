@@ -42,6 +42,10 @@ Ext.define('CapsPay.model.system.HolidayDefinition', {
 				type : 'int'
 			},
 			{
+				name : 'userId',
+				type : 'string'
+			},
+			{
 				name : 'updateDatetime',
 				type : 'date',
 				convert : function(v, record) {

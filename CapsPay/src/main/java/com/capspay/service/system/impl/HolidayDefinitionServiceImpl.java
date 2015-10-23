@@ -38,15 +38,14 @@ public class HolidayDefinitionServiceImpl extends ConcurrencyControllServiceUtil
 	 */
 	@Override
 	public List<HolidayDefinitionDto> getAllHolidayDetails() throws Exception {
-		List<HolidayDefinition> holidayDefinitionList = holidayDefinitionDao.getAllHolidayDetails();
 		logger.info("HolidayDefinitionServiceImpl -> getAllHolidayDetails");
-		List<HolidayDefinitionDto> result = new ArrayList<HolidayDefinitionDto>();
-		for (HolidayDefinition holidayDefinition : holidayDefinitionList) {
-			HolidayDefinitionDto holidayDefinitionDto = new HolidayDefinitionDto();
-			BeanUtils.copyProperties(holidayDefinition, holidayDefinitionDto);
-			result.add(holidayDefinitionDto);
+		try {
+			List<HolidayDefinitionDto> holidayDefinitionList = holidayDefinitionDao.getAllHolidayDetails();
+			return holidayDefinitionList;
+		} catch (Exception e) {
+			e.printStackTrace();
+			throw e;
 		}
-		return result;
 	}
 
 	/**
