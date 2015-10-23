@@ -20,8 +20,6 @@ import javax.persistence.Table;
  */
 
 @NamedQueries({
-	@NamedQuery(name="HireLocation.getAllHireLocationsDetails" , 
-	                      query="SELECT h FROM HireLocation h WHERE h.deleted = 0"),
   	@NamedQuery(name="HireLocation.getHireLocationComboList" , 
   	                      query="SELECT h FROM HireLocation h WHERE h.deleted = 0 ORDER BY h.hireLocationCode,h.hireLocationName")	                      
 })
@@ -32,7 +30,6 @@ public class HireLocation implements Serializable {
 
 	private static final long serialVersionUID = -8113413928059938016L;
 	
-	public static final String GET_HIRE_LOCATION_DETAILS_LIST = "HireLocation.getAllHireLocationsDetails";
 	public static final String GET_HIRE_LOCATION_COMBO_LIST = "HireLocation.getHireLocationComboList";
 
 	@Id

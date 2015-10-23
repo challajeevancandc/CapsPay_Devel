@@ -8,18 +8,13 @@ public class HireLocationDto implements Serializable {
 	private static final long serialVersionUID = 4981108265663493036L;
 
 	private Long hireLocationId;
-	
 	private String hireLocationCode;
-	
 	private String hireLocationName;
-	
 	private Integer deleted;
-	
 	private Integer updateCount;
-	
 	private Date updateDatetime;
-	
 	private Long updateUser;
+	private String userId;
 
 	public Long getHireLocationId() {
 		return hireLocationId;
@@ -76,5 +71,14 @@ public class HireLocationDto implements Serializable {
 	public void setUpdateUser(Long updateUser) {
 		this.updateUser = updateUser;
 	}
+
+	public String getUserId() {
+		return userId;
+	}
+
+	public void setUserId(String userId) {
+		this.userId = userId;
+	}
+	
 
 }

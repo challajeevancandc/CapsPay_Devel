@@ -6,11 +6,14 @@ import java.util.List;
 import javax.persistence.EntityManager;
 import javax.persistence.PersistenceContext;
 
+import org.mybatis.spring.SqlSessionTemplate;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Repository;
 
 import com.capspay.dao.system.HireLocationDao;
+import com.capspay.dto.system.HireLocationDto;
 import com.capspay.model.system.HireLocation;
 
 /**
@@ -25,14 +28,17 @@ public class HireLocationDaoImpl implements HireLocationDao {
 
 	@PersistenceContext
 	private EntityManager entityManager;
+	
+	@Autowired
+	private SqlSessionTemplate sessionTemplate;
 
 	@Override
 	@SuppressWarnings("unchecked")
-	public List<HireLocation> getAllHireLocationsDetails() {
+	public List<HireLocationDto> getAllHireLocationsDetails() {
 		logger.info("HireLocationDaoImpl -> getAllHireLocationsDetails");
-		List<HireLocation> arrayHireLocation = new ArrayList<HireLocation>();
-		arrayHireLocation = entityManager.createNamedQuery(HireLocation.GET_HIRE_LOCATION_DETAILS_LIST).getResultList();
-		return arrayHireLocation;
+		List<HireLocationDto> hireLocationList = new ArrayList<HireLocationDto>();
+		hireLocationList = sessionTemplate.selectList("hireLocationSqlMap.getHireLocationList");
+		return hireLocationList;
 	}
 
 	/**
