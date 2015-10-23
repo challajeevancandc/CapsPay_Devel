@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+ 
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="trackingKeySetSqlMap">
+    
+    <select id="getTrackingKeySetList" resultType="com.capspay.dto.system.TrackingKeySetDto">
+
+          SELECT    t1.idTracking_key_set AS trackingKeySetId ,
+                    t1.set_name AS setName ,
+                    t1.TK1_name AS tk1Name ,
+                    t1.TK1_Allow AS tk1Allow ,
+                    t1.TK1_Req AS tk1Req ,
+                    t1.TK2_name AS tk2Name ,
+                    t1.TK2_Allow AS tk2Allow ,
+                    t1.TK2_Req AS tk2Req ,
+                    t1.TK3_name AS tk3Name ,
+                    t1.TK3_Allow AS tk3Allow ,
+                    t1.TK3_Req AS tk3Req ,
+                    t1.TK4_name AS tk4Name ,
+                    t1.TK4_Allow AS tk4Allow ,
+                    t1.TK4_Req AS tk4Req ,
+                    t1.TK5_name AS tk5Name ,
+                    t1.TK5_Allow AS tk5Allow ,
+                    t1.TK5_Req AS tk5Req ,
+                    t1.TK6_name AS tk6Name ,
+                    t1.TK6_Allow AS tk6Allow ,
+                    t1.TK6_Req AS tk6Req ,
+                    t1.TK7_name AS tk7Name ,
+                    t1.TK7_Allow AS tk7Allow ,
+                    t1.TK7_Req AS tk7Req ,
+                    t1.TK8_name AS tk8Name ,
+                    t1.TK8_Allow AS tk8Allow ,
+                    t1.TK8_Req AS tk8Req ,
+                    t1.TK9_name AS tk9Name ,
+                    t1.TK9_Allow AS tk9Allow ,
+                    t1.TK9_Req AS tk9Req ,
+                    t1.TK10_name AS tk10Name ,
+                    t1.TK10_Allow AS tk10Allow ,
+                    t1.TK10_Req AS tk10Req ,
+                    t1.deleted AS deleted ,
+                    t1.update_count AS updateCount ,
+                    t2.user_id AS userId
+          FROM      su_tracking_key_set t1
+                    INNER JOIN sys_security_user t2 ON t2.idSecurity_user = t1.update_user
+          WHERE     t1.deleted = 0
+          ORDER BY  t1.set_name ,
+                    t1.TK1_name;
+
+    </select>
+</mapper>

@@ -39,14 +39,8 @@ public class TrackingKeySetServiceImpl extends ConcurrencyControllServiceUtility
 	public List<TrackingKeySetDto> getTrackingKeySetList() throws Exception {
 		logger.info("TrackingKeySetServiceImpl -> getTrackingKeySetList");
 		try{		
-		List<TrackingKeySet> trackingKeySetList = trackingKeySetDao.getTrackingKeySetList();
-		List<TrackingKeySetDto> result = new ArrayList<TrackingKeySetDto>();
-		for (TrackingKeySet trackingKeySet : trackingKeySetList) {
-			TrackingKeySetDto trackingKeySetDto = new TrackingKeySetDto();
-			BeanUtils.copyProperties(trackingKeySet, trackingKeySetDto);
-			result.add(trackingKeySetDto);
-		}
-		return result;
+		List<TrackingKeySetDto> trackingKeySetList = trackingKeySetDao.getTrackingKeySetList();
+		return trackingKeySetList;
 		} catch (Exception e) {
     		throw e;
     	}
