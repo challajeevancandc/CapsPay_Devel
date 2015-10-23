@@ -23,7 +23,7 @@ Ext.define('CapsPay.view.adminview.client.clientbillingsui.ClientBillingSuiContr
 
 	onYearSelect : function(yearCmb, rec, eOpts) {
 		// reload eor sui list based upon year
-		debugger;
+		/*debugger;
 		var store = this.getStore('clientBillingSuiList');
 		var eorCmb = Ext.ComponentQuery.query('#headerEorComboItemId')[0];
 		var clientCmb = Ext.ComponentQuery.query('#headerClientComboItemId')[0];
@@ -35,6 +35,8 @@ Ext.define('CapsPay.view.adminview.client.clientbillingsui.ClientBillingSuiContr
 			});
 			store.load();
 		}
+		*/
+		this.loadClientBillingSuiListByYear();
 		// reload eor sui list based upon year
 		// Helper.getStoreRecordsBasedUponId(store, cmb);
 		// Searching the save button
@@ -45,6 +47,61 @@ Ext.define('CapsPay.view.adminview.client.clientbillingsui.ClientBillingSuiContr
 		}
 	},
 	
+	onYearEnter : function(field, e){
+        if (e.getKey() == e.ENTER) {
+        	//load billing sui list
+    		this.loadClientBillingSuiListByYear();
+        }
+    },
+    
+    onKeyUp : function( field, e, eOpts){
+    	if(field.getRawValue().trim() !=  '' && field.getRawValue().length == 4){
+    		//load billing sui list
+    		this.loadClientBillingSuiListByYear();
+    	}
+    },
+	
+	 loadClientBillingSuiListByYear : function(){
+	    	var regExp = /^\.?\d+$/;
+	    	if(!regExp.test(this.lookupReference('clientBillingSuiYearCmb').getRawValue().trim())){
+	    		Helper.showMessage('Information','Please enter valid year', null, Ext.MessageBox.INFO);
+	    		return ;
+	    	}
+	    	// load billing sui list based upon year
+		/*	var store = this.getStore('billingSuiList');
+			var eorCmb = Ext.ComponentQuery.query('#headerEorComboItemId')[0];
+			var yearCmb = this.lookupReference('clientBillingSuiYearCmb');
+			if (eorCmb) {
+				store.getProxy().setExtraParams({
+					'eorId' : eorCmb.getValue(),
+					'year' : yearCmb.getRawValue()
+				});
+				store.load();
+			}*/
+			
+			var store = this.getStore('clientBillingSuiList');
+			var eorCmb = Ext.ComponentQuery.query('#headerEorComboItemId')[0];
+			var yearCmb = this.lookupReference('clientBillingSuiYearCmb');
+			var clientCmb = Ext.ComponentQuery.query('#headerClientComboItemId')[0];
+			if (eorCmb) {
+				store.getProxy().setExtraParams({
+					'eorId' : eorCmb.getValue(),
+					'year' : yearCmb.getValue(),
+					'clientId' : clientCmb.getValue()
+				});
+				store.load();
+			}
+			
+			var recordIndex = this.getStore('yearComboList').findExact('year',parseInt(this.lookupReference('clientBillingSuiYearCmb').getRawValue()));
+			if(recordIndex == -1){
+				// Searching the save button
+				var saveBtn = Ext.ComponentQuery.query('button[text="Save"]',this.getView())[0];
+				saveBtn.setDisabled(false);
+				// if year does not exist in combo then reload year combo
+				this.getStore('yearComboList').reload();
+			}
+	    },
+	
 	//overriding save functionality
 	onSaveBtnClick : function(btn) {
 		this.currentForm = this.lookupReference('clientBillingSuiForm');
@@ -52,7 +109,7 @@ Ext.define('CapsPay.view.adminview.client.clientbillingsui.ClientBillingSuiContr
 		var eorCmb = Ext.ComponentQuery.query('#headerEorComboItemId')[0];
 		var clientCmb = Ext.ComponentQuery.query('#headerClientComboItemId')[0];
 		var formFieldValues = this.currentForm.getValues();
-		formFieldValues.year = this.lookupReference('gridClientBillingSuiYearCmb').getValue();
+		formFieldValues.year = this.lookupReference('clientBillingSuiYearCmb').getValue();
 		formFieldValues.eorId = eorCmb.getValue();
 		formFieldValues.clientId = clientCmb.getValue();
 		//Mixin - function to save the form

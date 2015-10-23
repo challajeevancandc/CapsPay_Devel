@@ -40,19 +40,26 @@ Ext.define('CapsPay.view.adminview.client.clientbillingsui.ClientBillingSui', {
 			valueField : 'year',
 			displayField : 'year',
 			emptyText : 'Select year...',
-			reference : 'gridClientBillingSuiYearCmb',
+			reference : 'clientBillingSuiYearCmb',
 			queryMode : 'local',
 			width : '60%',
 			labelSeparator : '',
 			labelWidth : 50,
 			maxWidth : 200,
 			editable : true,
+			minLength : 4,
 			maxLength : 4,
+			hideTrigger : true,
+			enableKeyEvents : true,
+			vtype : 'numberOnly',
+			vtypeText : 'Number only',
 			bind : {
 				store : '{clientBillingSuiYearComboList}'
 			},
 			listeners : {
-				select : 'onYearSelect'
+				select : 'onYearSelect',
+				specialkey : 'onYearEnter',
+				keyup : 'onKeyUp'
 			},
 			name : 'year'
 		}],
