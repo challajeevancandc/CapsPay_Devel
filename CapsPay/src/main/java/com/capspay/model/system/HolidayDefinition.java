@@ -20,8 +20,6 @@ import javax.persistence.Table;
  */
 
 @NamedQueries({
-	@NamedQuery(name="HolidayDefinition.getAllHolidayDetails" , 
-	                      query="SELECT h FROM HolidayDefinition h WHERE h.deleted = 0"),
   	@NamedQuery(name="HolidayDefinition.getHolidayDefinitionComboList" , 
   	                      query="SELECT h FROM HolidayDefinition h WHERE h.deleted = 0 ORDER BY h.holidayOrder")	                      
 })
@@ -31,7 +29,6 @@ import javax.persistence.Table;
 public class HolidayDefinition implements Serializable {
 	private static final long serialVersionUID = -4562945954549137454L;
 	
-	public static final String GET_HOLIDAY_DEFINITION_LIST = "HolidayDefinition.getAllHolidayDetails";
 	public static final String GET_HOLIDAY_DEFINITION_COMBO_LIST = "HolidayDefinition.getHolidayDefinitionComboList";
 
 	@Id

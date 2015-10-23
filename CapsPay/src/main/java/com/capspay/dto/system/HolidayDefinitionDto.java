@@ -15,6 +15,7 @@ public class HolidayDefinitionDto implements Serializable {
 	private Integer updateCount = 0;
 	private Date updateDatetime = new Date();
 	private Long updateUser;
+	private String userId;
 
 	public Long getHolidayDefinitionId() {
 		return holidayDefinitionId;
@@ -88,4 +89,12 @@ public class HolidayDefinitionDto implements Serializable {
 		this.updateUser = updateUser;
 	}
 
+	public String getUserId() {
+		return userId;
+	}
+
+	public void setUserId(String userId) {
+		this.userId = userId;
+	}
+	
 }
