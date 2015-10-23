@@ -26,6 +26,7 @@ public class LocationDto implements Serializable {
 	private String updateDatetime;
 	private Long updateUser;
 	private Boolean success = false;
+	private String userId;
 
 	public Long getLocationId() {
 		return locationId;
@@ -186,6 +187,14 @@ public class LocationDto implements Serializable {
 
 	public void setUpdateUser(Long updateUser) {
 		this.updateUser = updateUser;
+	}
+
+	public String getUserId() {
+		return userId;
+	}
+
+	public void setUserId(String userId) {
+		this.userId = userId;
 	}
 
 }
