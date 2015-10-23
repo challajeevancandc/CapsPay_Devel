@@ -92,13 +92,13 @@ Ext.define('CapsPay.view.adminview.client.clientbillingsui.ClientBillingSuiContr
 				store.load();
 			}
 			
-			var recordIndex = this.getStore('yearComboList').findExact('year',parseInt(this.lookupReference('clientBillingSuiYearCmb').getRawValue()));
+			var recordIndex = this.getStore('clientBillingSuiYearComboList').findExact('year',parseInt(this.lookupReference('clientBillingSuiYearCmb').getRawValue()));
 			if(recordIndex == -1){
 				// Searching the save button
 				var saveBtn = Ext.ComponentQuery.query('button[text="Save"]',this.getView())[0];
 				saveBtn.setDisabled(false);
 				// if year does not exist in combo then reload year combo
-				this.getStore('yearComboList').reload();
+				this.getStore('clientBillingSuiYearComboList').reload();
 			}
 	    },
 	
