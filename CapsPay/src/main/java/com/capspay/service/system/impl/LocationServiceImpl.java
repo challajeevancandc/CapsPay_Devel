@@ -43,17 +43,12 @@ public class LocationServiceImpl extends ConcurrencyControllServiceUtility imple
 	 */
 	@Override
 	public List<LocationDto> getAllLocationDetails() throws Exception {
-		try {
-			List<Location> locationList = locationDao.getAllLocationDetails();
-			logger.info("LocationServiceImpl -> getAllLocationDetails");
-			List<LocationDto> result = new ArrayList<LocationDto>();
-			for (Location location : locationList) {
-				LocationDto locationDto = new LocationDto();
-				BeanUtils.copyProperties(location, locationDto);
-				result.add(locationDto);
-			}
-			return result;
+		logger.info("LocationServiceImpl -> getAllLocationDetails");
+		try{
+			List<LocationDto> locationList = locationDao.getAllLocationDetails();
+			return locationList;
 		} catch (Exception e) {
+			e.printStackTrace();
 			throw e;
 		}
 	}
@@ -115,6 +110,7 @@ public class LocationServiceImpl extends ConcurrencyControllServiceUtility imple
 			BeanUtils.copyProperties(location, locationDto);
 			return locationDto;
 		} catch (Exception e) {
+			e.printStackTrace();
 			throw e;
 		}
 	}
@@ -137,6 +133,7 @@ public class LocationServiceImpl extends ConcurrencyControllServiceUtility imple
 			}
 			return locationComboDtoList;
 		} catch (Exception e) {
+			e.printStackTrace();
 			throw e;
 		}
 	}

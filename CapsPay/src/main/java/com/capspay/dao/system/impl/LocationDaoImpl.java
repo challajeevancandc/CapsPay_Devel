@@ -6,11 +6,14 @@ import java.util.List;
 import javax.persistence.EntityManager;
 import javax.persistence.PersistenceContext;
 
+import org.mybatis.spring.SqlSessionTemplate;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Repository;
 
 import com.capspay.dao.system.LocationDao;
+import com.capspay.dto.system.LocationDto;
 import com.capspay.model.system.Location;
 
 /**
@@ -28,12 +31,15 @@ public class LocationDaoImpl implements LocationDao {
 	@PersistenceContext
 	private EntityManager entityManager;
 
+	@Autowired
+	private SqlSessionTemplate sessionTemplate;
+	
 	@Override
 	@SuppressWarnings("unchecked")
-	public List<Location> getAllLocationDetails() {
+	public List<LocationDto> getAllLocationDetails() {
 		logger.info("LocationDaoImpl -> getAllLocationDetails");
-		List<Location> locationList = new ArrayList<Location>();
-	    locationList = entityManager.createNamedQuery(Location.GET_LOCATION_LIST).getResultList();
+		List<LocationDto> locationList = new ArrayList<LocationDto>();
+		locationList = sessionTemplate.selectList("locationSqlMap.getLocationList");
 		return locationList;
 	}
 

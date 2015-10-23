@@ -135,7 +135,7 @@ Ext.define('CapsPay.view.adminview.system.location.LocationForm', {
 			fieldLabel : 'Last updated By'
 		}, {
 			xtype : 'displayfield',
-			name : 'updateUser'
+			name : 'userId'
 		}, {
 			xtype : 'displayfield',
 			labelSeparator : '',
