@@ -94,6 +94,17 @@ public class ContractUnionScheduleOccupationDaoImpl implements ContractUnionSche
 		return batchId;
 	}
 
+	@Override
+	public List<ContractUnionScheduleOccupationDto> getContractUnionScheduleOccupationListByColumns(String occupationCode, String description) {
+		logger.info("ContractUnionScheduleOccupationDaoImpl -> getContractUnionScheduleOccupationListByColumns");
+		List<ContractUnionScheduleOccupationDto> contractUnionScheduleOccupationListByColumns = new ArrayList<ContractUnionScheduleOccupationDto>();
+		Map<String, Object> params = new HashMap<String, Object>();
+		params.put("occupationCode", occupationCode);
+		params.put("description", description);
+		contractUnionScheduleOccupationListByColumns = sessionTemplate.selectList("contractUnionSheduleOccupationSqlMap.getContractUnionScheduleOccupationListByColumns", params);
+		return contractUnionScheduleOccupationListByColumns;
+	}
+	
 	public void setEntityManager(EntityManager entityManager) {
 		this.entityManager = entityManager;
 	}
@@ -101,11 +112,5 @@ public class ContractUnionScheduleOccupationDaoImpl implements ContractUnionSche
 	public void setSessionTemplate(SqlSessionTemplate sessionTemplate) {
 		this.sessionTemplate = sessionTemplate;
 	}
-
-	
-
-	
-
-	
 
 }
