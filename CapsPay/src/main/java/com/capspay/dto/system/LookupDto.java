@@ -16,6 +16,7 @@ public class LookupDto implements Serializable {
 	private Integer updateCount;
 	private Date updateDatetime;
 	private Long updateUser;
+	private String userId;
 
 	public Long getLookupId() {
 		return lookupId;
@@ -88,4 +89,13 @@ public class LookupDto implements Serializable {
 	public void setUpdateUser(Long updateUser) {
 		this.updateUser = updateUser;
 	}
+
+	public String getUserId() {
+		return userId;
+	}
+
+	public void setUserId(String userId) {
+		this.userId = userId;
+	}
+
 }

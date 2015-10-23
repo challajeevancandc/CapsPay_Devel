@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+ 
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="lookupSqlMap">
+    
+    <select id="getLookupList" resultType="com.capspay.dto.system.LookupDto">
+     SELECT t1.idLookup AS lookupId,
+            t1.lookup_name AS lookupName,
+            t1.value AS value,
+            t1.value_number AS valueNumber,
+            t1.description AS description,
+            t1.deleted AS deleted,
+            t1.update_count AS updateCount,
+            t2.user_id AS userId
+     FROM   su_lookup t1
+     INNER JOIN sys_security_user t2 ON t2.idSecurity_user = t1.update_user
+     WHERE  t1.deleted = 0
+     ORDER BY t1.lookup_name,
+            t1.value,
+            t1.value_number,
+            t1.description;
+
+    </select>
+</mapper>

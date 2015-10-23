@@ -15,6 +15,8 @@ import org.springframework.stereotype.Repository;
 
 import com.capspay.dao.system.LookupDao;
 import com.capspay.dto.combo.LookupComboDto;
+import com.capspay.dto.system.LookupDto;
+import com.capspay.dto.system.PayTypeMappingDto;
 import com.capspay.model.system.Lookup;
 
 /**
@@ -35,12 +37,10 @@ public class LookupDaoImpl implements LookupDao {
 	
 	@Override
 	@SuppressWarnings("unchecked")
-	public List<Lookup> getAllLookupDetails() {
+	public List<LookupDto> getAllLookupDetails() {
 		logger.info("LookupDaoImpl -> getAllLookupDetails");
-		List<Lookup> lookupList = new ArrayList<Lookup>();
-		Query resultQuery = null;
-		resultQuery = entityManager.createNamedQuery(Lookup.GET_LOOK_UP_LIST);
-		lookupList =  resultQuery.getResultList();
+		List<LookupDto> lookupList = new ArrayList<LookupDto>();
+		lookupList = sessionTemplate.selectList("lookupSqlMap.getLookupList");
 		return lookupList;
 	}
 
