@@ -59,7 +59,7 @@ Ext.define('CapsPay.view.adminview.system.wcmapping.WcMappingForm', {
 			fieldLabel : 'Last updated By'
 		}, {
 			xtype : 'displayfield',
-			name : 'updateUser'
+			name : 'userId'
 		}, {
 			xtype : 'displayfield',
 			labelSeparator : '',

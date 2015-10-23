@@ -15,6 +15,7 @@ public class WcMappingDto implements Serializable {
 	private Integer updateCount;
 	private Date updateDatetime;
 	private Long updateUser;
+	private String userId;
 
 
 	public Long getWorkersCompenastionMappingId() {
@@ -81,5 +82,14 @@ public class WcMappingDto implements Serializable {
 	public void setUpdateUser(Long updateUser) {
 		this.updateUser = updateUser;
 	}
+
+	public String getUserId() {
+		return userId;
+	}
+
+	public void setUserId(String userId) {
+		this.userId = userId;
+	}
+	
 
 }

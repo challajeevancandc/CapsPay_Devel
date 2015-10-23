@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+ 
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="wcMappingSqlMap">
+    
+    <select id="getWcMappingList" parameterType="java.lang.Long" resultType="com.capspay.dto.system.WcMappingDto">
+      SELECT    t1.idax_work_comp_mapping AS workersCompenastionMappingId,
+                t1.idax_work_comp_def AS workersCompensationId,
+                t1.state AS state,
+                t1.am_wcomp_code AS workersCompensationCode,
+                t1.deleted AS deleted,
+                t1.update_count AS updateCount,
+                t2.user_id AS userId
+      FROM      ax_work_comp_mapping t1
+      INNER JOIN sys_security_user t2 ON t2.idSecurity_user = t1.update_user
+      WHERE     t1.idax_work_comp_def = #{workersCompensationId}
+                AND t1.deleted = 0
+      ORDER BY  t1.state,
+                t1.am_wcomp_code;
+
+    </select>
+</mapper>
