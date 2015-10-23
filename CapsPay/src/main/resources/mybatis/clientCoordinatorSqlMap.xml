@@ -12,7 +12,7 @@
 			,t2.idSecurity_user AS securityUserId
 			,t1.deleted AS deleted
 			,t1.update_datetime AS updateDatetime
-			,t1.update_user AS updateUser
+			,t2.user_id AS userId
 			FROM cl_client_coordinators t1
 		INNER JOIN
 			sys_security_user t2 ON
