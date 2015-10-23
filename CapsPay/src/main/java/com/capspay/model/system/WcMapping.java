@@ -8,8 +8,6 @@ import javax.persistence.Entity;
 import javax.persistence.GeneratedValue;
 import javax.persistence.GenerationType;
 import javax.persistence.Id;
-import javax.persistence.NamedQueries;
-import javax.persistence.NamedQuery;
 import javax.persistence.Table;
 
 /**
@@ -18,20 +16,12 @@ import javax.persistence.Table;
  * @author apuppala
  * 
  */
-@NamedQueries({
-	@NamedQuery(name="WcMapping.getAllWcMappingListByWcType" , 
-						query="SELECT wm FROM WcMapping wm WHERE wm.deleted = 0 and wm.workersCompensationId = :workersCompensationId "
-								+ "ORDER BY wm.state, wm.workersCompensationCode ")                      
-})
-
 
 @Entity
 @Table(name = "ax_work_comp_mapping")
 public class WcMapping implements Serializable {
 
 	private static final long serialVersionUID = -8276331755131310096L;
-	
-	public static final String GET_WC_MAPPING_LIST_BY_WC_TYPE = "WcMapping.getAllWcMappingListByWcType";
 
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)

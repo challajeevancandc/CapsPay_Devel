@@ -1,6 +1,5 @@
 package com.capspay.service.system.impl;
 
-import java.util.ArrayList;
 import java.util.List;
 
 import org.slf4j.Logger;
@@ -38,15 +37,10 @@ public class WcMappingServiceImpl extends ConcurrencyControllServiceUtility impl
 	public List<WcMappingDto> getAllWcMappingList(Long workersCompensationId) throws Exception {
 		try{
 	    logger.info("WcMappingServiceImpl -> getAllWcMappingList");
-		List<WcMapping> wcMappingsList = wcMappingDao.getAllWcMappingList(workersCompensationId);
-		List<WcMappingDto> result = new ArrayList<WcMappingDto>();
-		for (WcMapping wcMapping : wcMappingsList) {
-			WcMappingDto wcMappingDto = new WcMappingDto();
-			BeanUtils.copyProperties(wcMapping, wcMappingDto);
-			result.add(wcMappingDto);
-		}
-		return result;
+		List<WcMappingDto> wcMappingsList = wcMappingDao.getAllWcMappingList(workersCompensationId);
+		return wcMappingsList;
 		}catch(Exception e){
+			e.printStackTrace();
 			throw e;
 		}
 	}
@@ -73,6 +67,7 @@ public class WcMappingServiceImpl extends ConcurrencyControllServiceUtility impl
 		BeanUtils.copyProperties(wcMapping, wcMappingDto);
 		return wcMappingDto;
 		}catch(Exception e){
+			e.printStackTrace();
 			throw e;
 		}
 	}
