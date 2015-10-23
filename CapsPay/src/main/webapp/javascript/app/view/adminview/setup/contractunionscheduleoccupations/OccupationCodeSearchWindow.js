@@ -7,6 +7,19 @@
 Ext.define('CapsPay.view.adminview.setup.contractunionscheduleoccupations.OccupationCodeSearchWindow',
 {
 	extend : 'Ext.window.Window',
+	requires : [
+	 			//'CapsPay.model.setup.CostGroupDetail', 'CapsPay.model.setup.CostGroupOverHead', 'CapsPay.model.setup.CostCode',
+	 			///CapsPay/src/main/webapp/javascript/app/view/adminview/setup/costgroupdetails/CostGroupDetailsController
+	 			// 'Ext.grid.filters.Filters',
+	 			'CapsPay.view.adminview.setup.contractunionscheduleoccupations.OccupationCodeSearchWindowController',
+	 			'CapsPay.view.adminview.setup.contractunionscheduleoccupations.OccupationCodeSearchWindowModel' ],
+	controller : 'setup-contractunionscheduleoccupations-occupationcodesearch-viewctrl',
+	viewModel : {
+		type : 'setup-contractunionscheduleoccupations-occupationcodesearch-viewmodel'
+	},
+	//parentViewController : null,
+	xtype : 'occupationCodeSearchWindow',
+	gridReference : 'occupationCodeSearchGrid',
 	layout : 'border',
 	modal : true,
 	autoShow : true,
@@ -28,47 +41,36 @@ Ext.define('CapsPay.view.adminview.setup.contractunionscheduleoccupations.Occupa
 			valueField : 'id',
 			displayField : 'value',
 			queryMode : 'local',
-			/*
-			 * bind : { store : '{costCodeSearchableFieldList}' },
-			 */
-			store : {
-				fields : [ {
-					name : 'id'
-				}, {
-					name : 'value'
-				} ],
-				data : [ {
-					id : 'OCCCode',
-					value : 'OCC Code'
-				}, {
-					id : 'Description',
-					value : 'Description'
-				} ]
-			},
+			bind : { 
+				store : '{occupationComboList}' 
+			},			
 			value : 'OCCCode',
 			forceSelection : true,
 			width : '30%',
 			maxWidth : 150,
-			reference : 'costCodeSearchableFieldCmb'
+			reference : 'occupationCodeSearchableFieldCmb'
 		}, {
 			xtype : 'textfield',
 			margin : '0 0 0 10',
 			width : '30%',
 			maxWidth : 150,
-			reference : 'costCodeSearchTf'
+			reference : 'txtOccupationCode'
 		}, {
 			xtype : 'button',
 			margin : '0 0 0 10',
-			text : 'Submit'
+			text : 'Submit',
+			handler : 'onOccupationCodeSearchBtnClick'
 		} ]
 	}, {
 		xtype : 'grid',
 		flex : 1,
+		reference : 'occupationCodeSearchGrid',
+		modelName : 'CapsPay.model.setup.ContractUnionScheduleOccupation',
 		autoScroll : true,
 		// title : 'Cost Code Search',
 		columns : [ {
 			text : 'Contract',
-			dataIndex : 'contract',
+			dataIndex : 'contractName',
 			flex : 1,
 			minWidth : 150
 		}, {
@@ -78,11 +80,14 @@ Ext.define('CapsPay.view.adminview.setup.contractunionscheduleoccupations.Occupa
 			minWidth : 200
 		}, {
 			text : 'Occ Code',
-			dataIndex : 'occCode',
+			dataIndex : 'occupationCode',
 			minWidth : 100
 		} ],
 		bind : {
-			store : '{costCodeResultList}'
+			store : '{occupationCodeSearchList}'
+		},
+		listeners : {
+			itemdblclick : 'onGridRecordSelect'
 		}
 	}
 

@@ -190,6 +190,20 @@ Ext.define('CapsPay.view.adminview.setup.contractunionscheduleoccupations.Contra
 	},
 	openOccupationCodeSearchWin : function(btn) {
 		// open cost code search window
-		Ext.create('CapsPay.view.adminview.setup.contractunionscheduleoccupations.OccupationCodeSearchWindow');
+		var me = this ;
+		var occupationCodeSearchWindow = Ext.create('CapsPay.view.adminview.setup.contractunionscheduleoccupations.OccupationCodeSearchWindow');
+		var occupationCodeSearchViewController = occupationCodeSearchWindow.getController();
+		if(this.lookupReference('txtOccupationCode')){
+			if(this.lookupReference('txtOccupationCode').getValue().trim() != '') {
+				occupationCodeSearchViewController.lookupReference('txtOccupationCode').setValue(this.lookupReference('txtOccupationCode').getValue());
+				var occupationCodeSearchStore = occupationCodeSearchViewController.getStore('occupationCodeSearchList');
+				occupationCodeSearchStore.getProxy().setExtraParams({
+					'occupationCode' : me.lookupReference('txtOccupationCode').getValue().trim()
+				});
+				occupationCodeSearchStore.load();
+			}
+		}
+		// pass parent controller to pop up window
+		occupationCodeSearchViewController.parentViewController = me;
 	}
 });

@@ -54,6 +54,7 @@ Ext.define('CapsPay.view.adminview.setup.contractunionscheduleoccupations.Contra
 				xtype : 'customtextfield',
 				flex : 1,
 				fieldLabel : 'Occ Code',
+				reference : 'txtOccupationCode',
 				name : 'occupationCode'
 			}, {
 				xtype : 'button',
@@ -81,6 +82,7 @@ Ext.define('CapsPay.view.adminview.setup.contractunionscheduleoccupations.Contra
 		labelWidth : 150,
 		maxWidth : 570,
 		maxLength : 255,
+		reference : 'txtDescription',
 		name : 'description'
 	}, {
 		xtype : 'container',

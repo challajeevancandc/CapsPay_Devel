@@ -83,6 +83,20 @@ public class ContractUnionScheduleOccupationController extends ErrorHandlingCont
 		
 	}
 
+	@RequestMapping(value = "/contractUnionScheduleOccupationController/getContractUnionScheduleOccupationListByColumns", method = RequestMethod.GET)
+	public @ResponseBody
+	List<ContractUnionScheduleOccupationDto> getContractUnionScheduleOccupationListByColumns(String occupationCode, String description) throws Exception {
+		logger.info("ContractUnionScheduleOccupationController -> getContractUnionScheduleOccupationListByColumns");
+		List<ContractUnionScheduleOccupationDto> contractUnionScheduleOccupationListByColumns = new ArrayList<ContractUnionScheduleOccupationDto>();
+		try {
+			contractUnionScheduleOccupationListByColumns = contractUnionScheduleOccupationService.getContractUnionScheduleOccupationListByColumns(occupationCode, description);
+			return contractUnionScheduleOccupationListByColumns;
+		} catch (Exception e) {
+			throw e;
+		}
+		
+	}
+	
 	public void setContractUnionScheduleOccupationService(ContractUnionScheduleOccupationService contractUnionScheduleOccupationService) {
 		this.contractUnionScheduleOccupationService = contractUnionScheduleOccupationService;
 	}

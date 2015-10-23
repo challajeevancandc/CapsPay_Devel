@@ -30,6 +30,7 @@ public class ContractUnionScheduleOccupationDto implements Serializable {
 	private Integer updateCount;
 	private Integer deleted;
 	private Date updateDatetime;
+	private String contractName;
 	private String message = "";
 	
 	public Long getContractUnionScheduleOccupationId() {
@@ -172,6 +173,11 @@ public class ContractUnionScheduleOccupationDto implements Serializable {
 	public void setIsExecutive(Integer isExecutive) {
 		this.isExecutive = isExecutive;
 	}
-	
-	
+	public String getContractName() {
+		return contractName;
+	}
+	public void setContractName(String contractName) {
+		this.contractName = contractName;
+	}
+		
 }
