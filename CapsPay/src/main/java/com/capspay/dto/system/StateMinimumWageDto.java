@@ -27,6 +27,7 @@ public class StateMinimumWageDto implements Serializable {
 	private Date updateDatetime;
 	private Long updateUser;
 	private Boolean success = false;
+	private String userId;
 	
 	public Long getStateMinimumWageId() {
 		return stateMinimumWageId;
@@ -94,5 +95,10 @@ public class StateMinimumWageDto implements Serializable {
 	public void setSuccess(Boolean success) {
 		this.success = success;
 	}
-
+	public String getUserId() {
+		return userId;
+	}
+	public void setUserId(String userId) {
+		this.userId = userId;
+	}
 }

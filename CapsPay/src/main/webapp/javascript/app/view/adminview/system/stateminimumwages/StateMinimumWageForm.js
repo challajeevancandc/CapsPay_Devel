@@ -44,7 +44,7 @@ Ext.define(
 				bind : {
 					store : '{stateList}'
 				},
-				valueField : 'id',
+				valueField : 'state',
 				displayField : 'state',
 				queryMode : 'local',
 				maxWidth : 210,
@@ -87,7 +87,7 @@ Ext.define(
 					fieldLabel : 'Last updated By'
 				}, {
 					xtype : 'displayfield',
-					name : 'updateUser'
+					name : 'userId'
 				}, {
 					xtype : 'displayfield',
 					labelSeparator : '',
