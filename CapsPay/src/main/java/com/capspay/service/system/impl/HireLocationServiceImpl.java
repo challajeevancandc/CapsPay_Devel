@@ -42,15 +42,10 @@ public class HireLocationServiceImpl extends ConcurrencyControllServiceUtility i
 	public List<HireLocationDto> getAllHireLocationsDetails() throws Exception {
 		logger.info("HireLocationServiceImpl -> getAllHireLocationsDetails");
 		try{
-		List<HireLocation> hireLocationList = hireLocationDao.getAllHireLocationsDetails();
-		List<HireLocationDto> result = new ArrayList<HireLocationDto>();
-		for (HireLocation hireLocation : hireLocationList) {
-			HireLocationDto hireLocationDto = new HireLocationDto();
-			BeanUtils.copyProperties(hireLocation, hireLocationDto);
-			result.add(hireLocationDto);
-		}
-		return result;
+		List<HireLocationDto> hireLocationList = hireLocationDao.getAllHireLocationsDetails();
+		return hireLocationList;
 		} catch (Exception e) {
+			e.printStackTrace();
 			throw e;
 		}
 		
@@ -76,6 +71,7 @@ public class HireLocationServiceImpl extends ConcurrencyControllServiceUtility i
 		BeanUtils.copyProperties(hireLocation, hireLocationDto);
 		return hireLocationDto;
 		} catch (Exception e) {
+			e.printStackTrace();
 			throw e;
 		}
 
@@ -96,6 +92,7 @@ public class HireLocationServiceImpl extends ConcurrencyControllServiceUtility i
 		}
 		return hireLocationComboDtoList;
 		} catch (Exception e) {
+			e.printStackTrace();
 			throw e;
 		}
 	}
