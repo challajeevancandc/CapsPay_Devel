@@ -33,6 +33,10 @@ Ext.define('CapsPay.model.client.ClientCoordinator', {
 				type : 'int'
 			},
 			{
+				name : 'userId',
+				type : 'string'
+			},
+			{
 				name : 'updateDatetime',
 				type : 'date',
 				convert : function(v, record) {
