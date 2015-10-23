@@ -5,58 +5,54 @@
 <mapper namespace="bankAccountMap">
     
     <select id="getBankAccountsList" parameterType="com.capspay.dto.eor.BankAccountDto" resultType="com.capspay.dto.eor.BankAccountDto">
-    	 SELECT
-           t1.IDBANK as bankAccountId
-          ,t1.BANK_NO as bankAccountNumber
-          ,t1.disbursement_type as disbursementType
-          ,t1.BANK_NAME as bankName
-          ,t1.DESCRIPTION as accountDescription
-          ,t1.ACCT_TYPE as accountType
-          ,t1.BANK_ACCOUNT as bankAccount
-          ,t1.BANK_ROUTE as bankRouteNumber
-          ,t1.BRANCH_NO as branchNumber
-          ,t1.ACH_ROUTE as directDepositingRouteNumber
-          ,t1.COUNTRY as country
-          ,t1.CITY as city
-          ,t1.STATE as state
-          ,t1.GL_ACC as glAccount
-          ,t1.CURR_CODE as currencyCode
-          ,t1.SIGNATURE as bankSignature
-          ,t1.POS_PAY as positivePayFormat
-          ,t1.EXPORT_DIR_AP as apPositivePayDirectory
-          ,t1.EXPORT_DIR_PR as prPositivePayDirectory
-          ,t1.FILE_NAME as fileName
-          ,t1.NEXT_BATCH as nextPositivePayBatch
-          ,t1.IS_ACH_OFFSET as includeOffsetDebitInDirectDepositFile
-          ,t1.IS_ACH_ZERO_DEBIT as isUseZeroDebitInDirectDeposit
-          ,t1.IS_AUTO_DEP_NO as isUseSystemGeneratedDepositNumber
-          ,t1.ACH_DIR as directDepositDirectory
-          ,t1.NEXT_DEP_NO as nextDepositNumber
-          ,cn.next_check_num as nextCheckNumber
-          ,t1.NEXT_HAND as nextHandWrittenCheckNumber
-          ,t1.IS_USE_AP as isAccountPayable
-          ,t1.IS_USE_PR as isPayroll
-          ,t1.IS_USE_AR_SO as isSalesOrderAndReceivables
-          ,t1.MAX_COMP as maxComputerWrittenCheck
-          ,t1.MAX_HAND as maxHandWrittenCheck
-          ,t1.UPDATE_DATETIME as updateDatetime
-          ,t1.IS_SHARE as isShare
-          ,t1.DELETED as deleted
-          ,t1.UPDATE_COUNT as updateCount
-          ,t2.USER_ID as updateUser
-          ,t1.IDEOR as eorId
-          ,t1.ZIP as zip
-      FROM 
-           aa_bank t1 
-           LEFT outer join aa_bank_check_num cn on t1.idBank = cn.idBank
-           LEFT OUTER JOIN sys_security_user t2 ON t1.update_user = t2.idsecurity_user
-      WHERE
-          t1.Deleted = 0
-      and t1.is_use_pr = 1
-      AND t1.IDEOR = #{eorId} 
-      ORDER BY
-          t1.BANK_NO,
-          t1.BANK_NAME;
+     SELECT t1.idBank AS bankAccountId,
+            t1.bank_no AS bankNumber,
+            t1.disbursement_type AS disbursementType,
+            t1.bank_name AS bankName,
+            t1.description AS accountDescription,
+            t1.acct_type AS accountType,
+            t1.bank_account AS bankAccountNumber,
+            t1.bank_route AS bankRouteNumber,
+            t1.branch_no AS branchNumber,
+            t1.ach_route AS directDepositingRouteNumber,
+            t1.country AS country,
+            t1.city AS city,
+            t1.state AS state,
+            t1.gl_acc AS glAccount,
+            t1.curr_code AS currencyCode,
+            t1.signature AS bankSignature,
+            t1.pos_pay AS positivePayFormat,
+            t1.export_dir_ap AS apPositivePayDirectory,
+            t1.export_dir_pr AS prPositivePayDirectory,
+            t1.file_name AS filename,
+            t1.next_batch AS nextPositivePayBatch,
+            t1.is_ach_offset AS includeOffsetDebitInDirectDepositFile,
+            t1.is_ach_zero_debit AS isUseZeroDebitInDirectDeposit,
+            t1.is_auto_dep_no AS isUseSystemGeneratedDepositNumber,
+            t1.ach_dir AS directDepositDirectory,
+            t1.next_dep_no AS nextDepositNumber,
+            cn.next_check_num AS nextCheckNumber,
+            t1.next_hand AS nextHandWrittenCheckNumber,
+            t1.is_use_ap AS isAccountPayable,
+            t1.is_use_pr AS isPayroll,
+            t1.is_use_ar_so AS isSalesOrderAndReceivables,
+            t1.max_comp AS maxComputerWrittenCheck,
+            t1.max_hand AS maxHandWrittenCheck,
+            t1.update_datetime AS updateDatetime,
+            t1.is_share AS isShare,
+            t1.deleted AS deleted,
+            t1.update_count AS updateCount,
+            t2.user_id AS userId,
+            t1.ideor AS eorId,
+            t1.zip AS zip
+     FROM   aa_bank t1
+            LEFT OUTER JOIN aa_bank_check_num cn ON t1.idBank = cn.idBank
+            LEFT OUTER JOIN sys_security_user t2 ON t1.update_user = t2.idSecurity_user
+     WHERE  t1.deleted = 0
+            AND t1.is_use_pr = 1
+            AND t1.ideor = #{eorId}
+     ORDER BY t1.bank_no,
+            t1.bank_name;
     </select>
     
     <select id="getBankAccountComboListAP" parameterType="java.util.Map" resultType="com.capspay.dto.combo.BankAccountComboDto">
