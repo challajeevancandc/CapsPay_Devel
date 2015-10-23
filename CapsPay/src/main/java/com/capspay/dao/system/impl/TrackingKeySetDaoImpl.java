@@ -15,6 +15,8 @@ import org.springframework.stereotype.Repository;
 
 import com.capspay.dao.system.TrackingKeySetDao;
 import com.capspay.dto.combo.TrackingKeySetComboDto;
+import com.capspay.dto.system.LookupDto;
+import com.capspay.dto.system.TrackingKeySetDto;
 import com.capspay.model.system.TrackingKeySet;
 
 /**
@@ -37,9 +39,11 @@ public class TrackingKeySetDaoImpl implements TrackingKeySetDao {
 
 	@Override
 	@SuppressWarnings("unchecked")
-	public List<TrackingKeySet> getTrackingKeySetList() {
+	public List<TrackingKeySetDto> getTrackingKeySetList() {
 		logger.info("TrackingKeySetDaoImpl -> getTrackingKeySetList");
-		return (List<TrackingKeySet>) entityManager.createNamedQuery(TrackingKeySet.GET_TRACKING_KEY_SET_LIST_BY_EOR).getResultList();
+		List<TrackingKeySetDto> trackingKeySetList = new ArrayList<TrackingKeySetDto>();
+		trackingKeySetList = sessionTemplate.selectList("trackingKeySetSqlMap.getTrackingKeySetList");
+		return trackingKeySetList;
 	}
 
 	/**

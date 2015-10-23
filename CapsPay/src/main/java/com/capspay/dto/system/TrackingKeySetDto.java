@@ -47,6 +47,7 @@ public class TrackingKeySetDto implements Serializable {
 	private Date updateDatetime;
 	private Long updateUser;
 	private Boolean success = true;
+	private String userId;
 
 	public Long getTrackingKeySetId() {
 		return trackingKeySetId;
@@ -342,6 +343,14 @@ public class TrackingKeySetDto implements Serializable {
 
 	public void setUpdateUser(Long updateUser) {
 		this.updateUser = updateUser;
+	}
+
+	public String getUserId() {
+		return userId;
+	}
+
+	public void setUserId(String userId) {
+		this.userId = userId;
 	}
 
 }
