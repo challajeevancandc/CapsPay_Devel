@@ -8,8 +8,6 @@ import javax.persistence.Entity;
 import javax.persistence.GeneratedValue;
 import javax.persistence.GenerationType;
 import javax.persistence.Id;
-import javax.persistence.NamedQueries;
-import javax.persistence.NamedQuery;
 import javax.persistence.Table;
 
 /**
@@ -18,19 +16,12 @@ import javax.persistence.Table;
  * @author svangara
  * 
  */
-@NamedQueries({
-	@NamedQuery(name="WcType.getAllWcTypeListByContractType" , 
-	                      query="SELECT w FROM WcType w WHERE w.deleted = 0 and w.contractType =:contractType ")                      
-})
-
 
 @Entity
 @Table(name = "ax_work_comp_def")
 public class WcType implements Serializable {
 
 	private static final long serialVersionUID = 882937399422258558L;
-	
-	public static final String GET_WC_TYPE_LIST_BY_CONTRACT_TYPE = "WcType.getAllWcTypeListByContractType";
 
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
