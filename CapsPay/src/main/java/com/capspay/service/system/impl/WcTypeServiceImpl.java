@@ -35,16 +35,15 @@ public class WcTypeServiceImpl implements WcTypeService {
 	 * dtos.
 	 */
 	@Override
-	public List<WcTypeDto> getAllWcTypeList(String contractType) {
-		List<WcType> wcTypesList = wcTypeDao.getAllWcTypeList(contractType);
+	public List<WcTypeDto> getAllWcTypeList(String contractType) throws Exception {
 		logger.info("WcTypeServiceImpl -> getAllWcTypeList");
-		List<WcTypeDto> result = new ArrayList<WcTypeDto>();
-		for (WcType wcType : wcTypesList) {
-			WcTypeDto wcTypeDto = new WcTypeDto();
-			BeanUtils.copyProperties(wcType, wcTypeDto);
-			result.add(wcTypeDto);
+		try {
+			List<WcTypeDto> wcTypesList = wcTypeDao.getAllWcTypeList(contractType);
+			return wcTypesList;
+		} catch (Exception e) {
+			e.printStackTrace();
+			throw e;
 		}
-		return result;
 	}
 
 	/**
@@ -52,17 +51,23 @@ public class WcTypeServiceImpl implements WcTypeService {
 	 */
 
 	@Override
-	public WcTypeDto saveOrUpdateWcType(WcTypeDto wcTypeDto) {
-//		wcTypeDto.setUpdateUser(7003L);
-		WcType wcType = new WcType();
-		BeanUtils.copyProperties(wcTypeDto, wcType);
-		if (wcType.getWorkersCompensationId() <= 0) {
-			wcType.setWorkersCompensationId(null);
-		}
-		wcType = this.wcTypeDao.saveOrUpdateWcType(wcType);
+	public WcTypeDto saveOrUpdateWcType(WcTypeDto wcTypeDto) throws Exception {
 		logger.info("WcTypeServiceImpl -> saveOrUpdateWcType");
-		BeanUtils.copyProperties(wcType, wcTypeDto);
-		return wcTypeDto;
+
+		try {
+			WcType wcType = new WcType();
+			BeanUtils.copyProperties(wcTypeDto, wcType);
+			if (wcType.getWorkersCompensationId() <= 0) {
+				wcType.setWorkersCompensationId(null);
+			}
+			wcType = this.wcTypeDao.saveOrUpdateWcType(wcType);
+			
+			BeanUtils.copyProperties(wcType, wcTypeDto);
+			return wcTypeDto;
+		} catch (Exception e) {
+			e.printStackTrace();
+			throw e;
+		}
 	}
 	
 	/**
@@ -72,15 +77,17 @@ public class WcTypeServiceImpl implements WcTypeService {
 	 */
 
 	@Override
-	public List<WcTypeComboDto> getWcTypeComboListByContractType(String contractType) {
+	public List<WcTypeComboDto> getWcTypeComboListByContractType(String contractType) throws Exception {
 		logger.info("WcTypeServiceImpl -> getWcTypeComboListByContractType");
 		List<WcTypeComboDto> wcTypeComboDtoList = new ArrayList<WcTypeComboDto>();
 		try {
 			wcTypeComboDtoList = wcTypeDao.getWcTypeComboListByContractType(contractType);
+			return wcTypeComboDtoList;
 		} catch (Exception e) {
 			e.printStackTrace();
+			throw e;
 		}
-		return wcTypeComboDtoList;
+
 	}
 
 	public void setWcTypeDao(WcTypeDao wcTypeDao) {

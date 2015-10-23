@@ -5,7 +5,6 @@ import java.util.List;
 
 import javax.persistence.EntityManager;
 import javax.persistence.PersistenceContext;
-import javax.persistence.Query;
 
 import org.mybatis.spring.SqlSessionTemplate;
 import org.slf4j.Logger;
@@ -15,6 +14,7 @@ import org.springframework.stereotype.Repository;
 
 import com.capspay.dao.system.WcTypeDao;
 import com.capspay.dto.combo.WcTypeComboDto;
+import com.capspay.dto.system.WcTypeDto;
 import com.capspay.model.system.WcType;
 
 /**
@@ -36,13 +36,10 @@ public class WcTypeDaoImpl implements WcTypeDao {
 	private SqlSessionTemplate sessionTemplate;
 
 	@Override
-	@SuppressWarnings("unchecked")
-	public List<WcType> getAllWcTypeList(String contractType) {
+	public List<WcTypeDto> getAllWcTypeList(String contractType) {
 		logger.info("WcTypeDaoImpl -> getAllWcTypeList");
-		List<WcType> wcTypeList = new ArrayList<WcType>();
-		Query resultQuery = entityManager.createNamedQuery(WcType.GET_WC_TYPE_LIST_BY_CONTRACT_TYPE);
-		resultQuery.setParameter("contractType", contractType);
-		wcTypeList = resultQuery.getResultList();
+		List<WcTypeDto> wcTypeList = new ArrayList<WcTypeDto>();
+		wcTypeList = sessionTemplate.selectList("wcTypeSqlMap.getWcTypeList",contractType);
 		return wcTypeList;
 	}
 
