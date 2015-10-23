@@ -19,8 +19,6 @@ import javax.persistence.Table;
  * 
  */
 @NamedQueries({
-		@NamedQuery(name = "Location.getAllLocationDetails", 
-							 	query = "SELECT l FROM Location l WHERE l.deleted = 0 ORDER BY l.locationCode, l.locationName, l.locationState, l.locationLocalTaxCode"),
 		@NamedQuery(name = "Location.getLocationComboList", 
 								query = "SELECT l FROM Location l WHERE l.deleted = 0 ORDER BY l.locationCode, l.locationName") 
 		})
@@ -29,8 +27,7 @@ import javax.persistence.Table;
 @Table(name = "su_location")
 public class Location implements Serializable {
 	private static final long serialVersionUID = 2055626922012384863L;
-	
-	public static final String GET_LOCATION_LIST = "Location.getAllLocationDetails";
+
 	public static final String GET_LOCATION_COMBO_LIST = "Location.getLocationComboList";
 
 	@Id

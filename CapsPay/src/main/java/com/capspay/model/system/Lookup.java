@@ -22,8 +22,6 @@ import javax.persistence.Table;
 
 
 @NamedQueries({
-	@NamedQuery(name="Lookup.getLookupList" , 
-	                      query="SELECT l FROM Lookup l WHERE l.deleted = 0 "),
   	@NamedQuery(name="Lookup.getLookupComboListByLookupName" , 
   	                      query="SELECT l FROM Lookup l WHERE l.deleted = 0 AND l.lookupName = :lookupName ORDER BY l.lookupName, l.value ")	                      
 })
@@ -33,7 +31,6 @@ import javax.persistence.Table;
 public class Lookup implements Serializable {
 	private static final long serialVersionUID = -6858006300379165373L;
 	
-	public static final String GET_LOOK_UP_LIST = "Lookup.getLookupList";
 	public static final String GET_LOOK_UP_COMBO_LIST_BY_LOOKUPNAME = "Lookup.getLookupComboListByLookupName";
 
 	@Id
