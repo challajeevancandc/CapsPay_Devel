@@ -118,6 +118,10 @@ Ext.define('CapsPay.model.system.PayTypeMapping', {
 				type : 'int'
 			},
 			{
+				name : 'updateId',
+				type : 'string'
+			},
+			{
 				name : 'updateDatetime',
 				type : 'date',
 				convert : function(v, record) {

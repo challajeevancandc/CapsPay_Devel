@@ -37,6 +37,7 @@ public class PayTypeMappingDto implements Serializable {
 	private Integer updateCount;
 	private Date updateDatetime;
 	private Long updateUser;
+	private String userId;
 
 	public Long getGrossMappingId() {
 		return grossMappingId;
@@ -279,4 +280,12 @@ public class PayTypeMappingDto implements Serializable {
 		this.updateUser = updateUser;
 	}
 
+	public String getUserId() {
+		return userId;
+	}
+
+	public void setUserId(String userId) {
+		this.userId = userId;
+	}
+	
 }
