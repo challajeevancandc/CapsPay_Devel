@@ -47,17 +47,6 @@ public class ClientController extends ErrorHandlingController {
 		return this.clientService.getClientHeaderComboList(eorId, clientId, clientName);
 	}
 	
-//	@RequestMapping(value = "/clientsController/getClientsList", method = RequestMethod.GET)
-//	@ResponseBody
-//	List<ClientDto> getClientsLists(final Long eorId, final Integer page,
-//			Integer startIndex, Integer pageSize, String sortColumn,
-//			String sortOrder, final String filterParam) throws Exception {
-//		logger.info("ClientController -> getClientsLists");
-//		if (pageSize <= 0) {
-//			pageSize = 500;
-//		}
-//		return this.clientService.getClientLists(eorId,  page, startIndex, pageSize, sortColumn, sortOrder, filterParam);
-//	}
 	@RequestMapping(value = "/clientsController/getClientsList", method = RequestMethod.GET)
 	public @ResponseBody
 	ResponseList<List<ClientDto>> getFeeTypeList(@RequestParam Long eorId,
