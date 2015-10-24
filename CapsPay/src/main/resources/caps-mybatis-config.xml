@@ -68,7 +68,7 @@
 		<mapper resource="mybatis/consecDayRuleSqlMap.xml"/>
 		<mapper resource="mybatis/vendorListSqlMap.xml"/>
 		<mapper resource="mybatis/clientContractSqlMap.xml"/>
-		
+		<mapper resource="mybatis/employeeTypeComboSqlMap.xml"/>
 	</mappers>
 	
 </configuration>
