@@ -5,6 +5,8 @@ import java.util.List;
 
 import javax.transaction.Transactional;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -28,7 +30,8 @@ import com.capspay.service.common.CommonService;
 @Service(value = "commonService")
 @Transactional
 public class CommonServiceImpl implements CommonService {
-
+	private static final Logger logger = LoggerFactory.getLogger(CommonServiceImpl.class);
+	
 	@Autowired
 	CommonDao commonDao;
 
@@ -87,20 +90,15 @@ public class CommonServiceImpl implements CommonService {
 	 */
 
 	@Override
-	public List<EmployeeTypeComboDto> getEmployeeTypeComboList(String filterParam) {
-		List<Object[]> employeeTypeList = commonDao
-				.getEmployeeTypeComboList(filterParam);
-		List<EmployeeTypeComboDto> employeeTypeComboDtoList = new ArrayList<EmployeeTypeComboDto>();
-		for (Object[] employeeType : employeeTypeList) {
-			EmployeeTypeComboDto employeeTypeComboDto = new EmployeeTypeComboDto();
-			employeeTypeComboDto.setId((Long) employeeType[0]);
-			employeeTypeComboDto.setEmployeeType((String) employeeType[1]);
-			employeeTypeComboDto.setDescription((String) employeeType[2]);
-			employeeTypeComboDto.setIsCorp((Integer) employeeType[3]);
-			employeeTypeComboDto.setAllowFedW4Override((Integer) employeeType[4]);
-			employeeTypeComboDtoList.add(employeeTypeComboDto);
+	public List<EmployeeTypeComboDto> getEmployeeTypeComboList() throws Exception {
+		logger.info("CommonServiceImpl -> getEmployeeTypeComboList");
+		try {
+			List<EmployeeTypeComboDto> employeeTypeComboList = this.commonDao.getEmployeeTypeComboList();
+			return employeeTypeComboList;
+		} catch (Exception e) {
+			e.printStackTrace();
+			throw e;
 		}
-		return employeeTypeComboDtoList;
 	}
 
 	public void setCommonDao(CommonDao commonDao) {

@@ -26,16 +26,16 @@ public class EmployeeType implements Serializable {
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
 	@Column(name = "idemployee_type")
-	private Long id;
+	private Long employeeTypeId;
 	
 	@Column(name = "employee_type")
 	private String employeeType;
 	
 	@Column(name = "description")
-	private String description;
+	private String employeeTypeDescription;
 	
 	@Column(name = "is_corp")
-	private Integer isCorp;
+	private Integer isCorporation;
 	
 	@Column(name = "exempt_fwt")
 	private Integer exemptFwt;

@@ -6,42 +6,42 @@ public class EmployeeTypeComboDto implements Serializable {
 
 	private static final long serialVersionUID = 7187553376157352627L;
 
-	private Long id;
+	private Long employeeTypeId;
 	private String employeeType;
-	private String description;
-	private Integer isCorp;
+	private String employeeTypeDescription;
+	private Integer isCorporation;
 	private Integer allowFedW4Override;
 
-	public Long getId() {
-		return id;
+	public Long getEmployeeTypeId() {
+		return employeeTypeId;
 	}
 
-	public void setId(Long id) {
-		this.id = id;
+	public void setEmployeeTypeId(Long employeeTypeId) {
+		this.employeeTypeId = employeeTypeId;
 	}
 
 	public String getEmployeeType() {
 		return employeeType;
 	}
+	
+	public String getEmployeeTypeDescription() {
+		return employeeTypeDescription;
+	}
 
+	public void setEmployeeTypeDescription(String employeeTypeDescription) {
+		this.employeeTypeDescription = employeeTypeDescription;
+	}
+	
 	public void setEmployeeType(String employeeType) {
 		this.employeeType = employeeType;
 	}
 
-	public String getDescription() {
-		return description;
+	public Integer getIsCorporation() {
+		return isCorporation;
 	}
 
-	public void setDescription(String description) {
-		this.description = description;
-	}
-
-	public Integer getIsCorp() {
-		return isCorp;
-	}
-
-	public void setIsCorp(Integer isCorp) {
-		this.isCorp = isCorp;
+	public void setIsCorporation(Integer isCorporation) {
+		this.isCorporation = isCorporation;
 	}
 
 	public Integer getAllowFedW4Override() {

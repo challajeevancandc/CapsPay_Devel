@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+ 
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="employeeTypeComboSqlMap">
+    
+    <select id="getEmployeeTypeComboList" resultType="com.capspay.dto.combo.EmployeeTypeComboDto">
+    	SELECT  t1.idemployee_type AS employeeTypeId,
+		        t1.description AS employeeTypeDescription,
+		        t1.employee_type AS employeeType,
+		        t1.DELETED AS deleted,
+		        t1.update_count AS updateCount,
+		        t1.update_user AS updateUser
+		FROM    aa_employee_type t1
+		WHERE   Deleted = 0
+		ORDER BY t1.idemployee_type;
+    </select>
+</mapper>

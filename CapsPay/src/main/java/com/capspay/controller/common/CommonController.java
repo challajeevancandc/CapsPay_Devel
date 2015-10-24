@@ -1,5 +1,6 @@
 package com.capspay.controller.common;
 
+import java.util.ArrayList;
 import java.util.List;
 
 import org.slf4j.Logger;
@@ -31,57 +32,6 @@ public class CommonController extends ErrorHandlingController {
 
 	@Autowired
 	private CommonService commonService;
-
-	/**
-	 * load all comboboxes like contract type/time rounding day mins/time
-	 * rounding punch mins/ot rounding times
-	 * 
-	 * @author kshahu
-	 * @return
-	 */
-
-	// @RequestMapping(value = "/commonController/getLookupComboList", method =
-	// RequestMethod.GET)
-	// public @ResponseBody ResponseList getLookupComboList() {
-	// ResponseList resultList = new ResponseList();
-	// try {
-	// logger.info("CommonController -> getLookupComboList");
-	//
-	// List<LookupComboDto> contractTypeList = this.commonService
-	// .getLookupComboList("CONTRACT-TYPE");
-	// List<LookupComboDto> timeRoundingDayMinsList, timeRoundingPunchMinsList;
-	// timeRoundingDayMinsList = timeRoundingPunchMinsList = this.commonService
-	// .getLookupComboList("TIME-ROUNDING-NUMBER");
-	// List<LookupComboDto> otRoundingMinsList = this.commonService
-	// .getLookupComboList("OT-ROUNDING-NUMBER");
-	//
-	// // Modifying the description value of OT Rounding Times
-	// for (LookupComboDto lookupDto : otRoundingMinsList) {
-	// lookupDto.setDescription(lookupDto.getValue() + " - "
-	// + lookupDto.getDescription());
-	// }
-	//
-	// // Modifying the description value of Time Rounding Day Mins List
-	// for (LookupComboDto lookupDto : timeRoundingDayMinsList) {
-	// lookupDto.setDescription(lookupDto.getValue() + " - "
-	// + lookupDto.getDescription());
-	// }
-	//
-	// // Modifying the description value of Time Rounding Punch Mins List
-	// for (LookupComboDto lookupDto : timeRoundingPunchMinsList) {
-	// lookupDto.setDescription(lookupDto.getValue() + " - "
-	// + lookupDto.getDescription());
-	// }
-	//
-	// resultList.setContractTypeList(contractTypeList);
-	// resultList.setTimeRoundingDayMinsList(timeRoundingDayMinsList);
-	// resultList.setTimeRoundingPunchMinsList(timeRoundingPunchMinsList);
-	// resultList.setOtRoundingMinsList(otRoundingMinsList);
-	// } catch (Exception e) {
-	// }
-	//
-	// return resultList;
-	// }
 
 	/**
 	 * this return all country list
@@ -153,11 +103,16 @@ public class CommonController extends ErrorHandlingController {
 
 	@RequestMapping(value = "/commonController/getEmployeeTypeComboList", method = RequestMethod.GET)
 	public @ResponseBody
-	List<EmployeeTypeComboDto> getEmployeeTypeComboList(String filterParam) {
+	List<EmployeeTypeComboDto> getEmployeeTypeComboList() throws Exception {
 		logger.info("CommonController -> getEmployeeTypeComboList");
-		List<EmployeeTypeComboDto> employeeTypeComboDtoList = this.commonService
-				.getEmployeeTypeComboList(filterParam);
-		return employeeTypeComboDtoList;
+		List<EmployeeTypeComboDto> employeeTypeComboList = new ArrayList<EmployeeTypeComboDto>();
+		try {
+			employeeTypeComboList = this.commonService.getEmployeeTypeComboList();
+			return employeeTypeComboList;
+		} catch (Exception e) {
+			e.printStackTrace();
+			throw e;
+		}
 	}
 
 	public void setCommonService(CommonService commonService) {

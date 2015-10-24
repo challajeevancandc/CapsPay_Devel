@@ -15,7 +15,31 @@ Ext.define('CapsPay.view.adminview.system.nonsymmetrytax.NonSymmetryTaxControlle
     	Ext.create('CapsPay.view.adminview.system.nonsymmetrytax.TaxTypeSearchWindow');
     },
     
-    onSaveBtnClick : function(btn) {
+    onEorSelect : function(cmb, rec, eOpts) {
+    	var eorId = this.lookupReference('cmbEorList');
+    	var clientStore = this.lookupReference('clientItemSelectorField');
+		clientStore.getStore().getProxy().setExtraParams({
+			'eorId' : eorId.getValue()
+		});
+		clientStore.getStore().load();
+    },
+    
+    onSaveBtnClick : function(btn) {    	
+    	this.currentForm = this.lookupReference('nonSymmetryTaxForm');
+		this.currentGrid = this.lookupReference('nonSymmetryTaxGrid');
+		var formFieldValues = this.currentForm.getValues();
+		formFieldValues.selectedClientId = this.lookupReference('clientItemSelectorField').getValue();
+		if(this.currentForm.isValid() && this.isValidContent()) {
+			// update the record
+			if (formFieldValues.nonSymmetryTaxId != null && formFieldValues.nonSymmetryTaxId != '') { 
+				this.saveFormDetails(this.currentGrid, this.currentForm, formFieldValues, true);
+			} else { // new record saving
+				this.saveFormDetails(this.currentGrid, this.currentForm, formFieldValues, false);
+			}
+		}
+    },
+    
+    isValidContent : function(){
     	var me = this;
     	var taxTypeCombo = me.lookupReference('taxTypeCombo').getValue();
     	var taxTypeReplaceCombo = me.lookupReference('taxTypeReplaceCombo').getValue();
@@ -39,14 +63,6 @@ Ext.define('CapsPay.view.adminview.system.nonsymmetrytax.NonSymmetryTaxControlle
     		return false;
     	}
     	
-    	this.currentForm = this.lookupReference('nonSymmetryTaxForm');
-		this.currentGrid = this.lookupReference('nonSymmetryTaxGrid');
-		var formFieldValues = this.currentForm.getValues();
-		// update the record
-		if (formFieldValues.nonSymmetryTaxId != null && formFieldValues.nonSymmetryTaxId != '') { 
-			this.saveFormDetails(this.currentGrid, this.currentForm, formFieldValues, true);
-		} else { // new record saving
-			this.saveFormDetails(this.currentGrid, this.currentForm, formFieldValues, false);
-		}
+    	return true;
     }
 });
