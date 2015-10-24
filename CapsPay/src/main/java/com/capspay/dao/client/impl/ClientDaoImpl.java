@@ -62,9 +62,6 @@ public class ClientDaoImpl implements ClientDao {
 
 	@Override
 	public Long getTotalClients(Long eorId) {
-//		Query resultQuery = entityManager.createNamedQuery(FeeType.GET_FEE_TYPE_COUNT);
-//		Long feeTypeCount = (Long) resultQuery.getSingleResult();
-//		return feeTypeCount;
 		logger.info("ClientDaoIpml -> getTotalClients");
 		return sessionTemplate.selectOne("clientSqlMap.getTotalClients", eorId);
 	}
