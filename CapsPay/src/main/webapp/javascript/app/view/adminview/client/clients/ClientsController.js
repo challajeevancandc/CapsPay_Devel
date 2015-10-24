@@ -8,32 +8,32 @@ Ext.define('CapsPay.view.adminview.client.clients.ClientsController', {
 	mixins : [ 'CapsPay.util.CommonToolbarFunction' ],
 	initViewModel : function(viewModel){
 		var clientListStore = this.getStore('clientList');
-		
+		var eorCmb = Ext.ComponentQuery.query('#headerEorComboItemId')[0];
 		var clientBillingPoolComboStore = this.getStore('clientBillingPoolComboList');
 		var costGroupComboStore = this.getStore('costGroupComboList');
 		var clientParentComboStore = this.getStore('clientParentComboList');
 		
 		//Populate client list in grid
 		clientListStore.getProxy().setExtraParams({
-			'eorId' : Helper.getEorId()
+			'eorId' : eorCmb.getValue()
 			});
 		clientListStore.load();
 		
 		//populate client billing pool combo list
 		clientBillingPoolComboStore.getProxy().setExtraParams({
-			'eorId' : Helper.getEorId()
+			'eorId' : eorCmb.getValue()
 			});
 		clientBillingPoolComboStore.load();
 		
 		//populate cost group combo list
 		costGroupComboStore.getProxy().setExtraParams({
-			'eorId' : Helper.getEorId()
+			'eorId' : eorCmb.getValue()
 			});
 		costGroupComboStore.load();
 		
 		//populate client combo list
 		clientParentComboStore.getProxy().setExtraParams({
-			'eorId' : Helper.getEorId()
+			'eorId' : eorCmb.getValue()
 			});
 		clientParentComboStore.load();
 	},
@@ -87,7 +87,7 @@ Ext.define('CapsPay.view.adminview.client.clients.ClientsController', {
     	}
     },
     
-    getClientList : function(eorId,clientName, clientId){
+    getClientList : function(eorId, clientName, clientId){
     	var clientStore = this.getStore('clientParentComboList');
     	clientStore.getProxy().setExtraParams({
     		'eorId' : eorId,

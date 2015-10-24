@@ -9,36 +9,33 @@ Ext.define('CapsPay.view.adminview.client.clients.ClientsModel', {
 	stores : {
 		/*Clients store declaration*/
 		clientList : {
-			 model : 'CapsPay.model.client.Clients',
-			 autoLoad : false,
-			 autoDestroy : true,
-			 remoteSort:true,
-			 pageSize: 200,//Helper.getDefaultPageSize(),
-			 startIndex: 0,
-			 remoteFilter:true,
-			 sorters:[{
-				 property:'clientName',
-				 direction:'asc'
-			 }],
+			model : 'CapsPay.model.client.Clients',
+			autoLoad : true,
+			autoDestroy : true,
+			remoteSort : true,
+			pageSize : Helper.getDefaultPageSize(),
+			startIndex : 0,
+			remoteFilter : false,
+			sorters : [ {
+				property : 'clientName',
+				direction : 'asc'
+			} ],
 			proxy : {
 				type : 'ajax',
 				url : 'clientsController/getClientsList',
-				extraParams : {
-					eorId : 1//Helper.getEorId()
+				simpleSortMode : true,
+				startParam : 'startIndex',
+				limitParam : 'pageSize',
+				sortParam : 'sortColumn',
+				directionParam : 'sortOrder',
+				actionMethods : {
+					read : 'GET'
 				},
-				simpleSortMode: true,
-	            startParam: 'startIndex',
-	            limitParam: 'pageSize',
-	            sortParam: 'sortColumn',
-	            directionParam: 'sortOrder',
-	            actionMethods: {
-	                read: 'GET'
-	            },
+				jsonData : true,
 				reader : {
 					type : 'json',
-					rootProperty : ''
-					//rootProperty: 'data',
-		            //totalProperty: 'total'
+					rootProperty : 'data',
+					totalProperty : 'total'
 				}
 			}
 		},

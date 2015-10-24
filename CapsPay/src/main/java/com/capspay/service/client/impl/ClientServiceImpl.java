@@ -69,6 +69,12 @@ public class ClientServiceImpl extends ConcurrencyControllServiceUtility impleme
 	}
 	
 	@Override
+	public Long getTotalClients(Long eorId) {
+		logger.info("ClientServiceImpl -> getTotalClients");
+		return clientDao.getTotalClients(eorId);
+	}
+	
+	@Override
 	public List<Object[]> getCurrentClientDetailByClientId(final Long clientId) throws Exception {
 		try {
 			logger.info("ClientServiceImpl -> getCurrentClientDetailByClientId");
