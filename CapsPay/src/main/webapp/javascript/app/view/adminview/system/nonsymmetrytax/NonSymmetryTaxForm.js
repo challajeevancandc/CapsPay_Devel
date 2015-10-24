@@ -107,7 +107,7 @@ Ext.define('CapsPay.view.adminview.system.nonsymmetrytax.NonSymmetryTaxForm', {
 				selectOnFocus : true,
 				fieldLabel : 'EOR',
 				maxWidth : 215,
-				valueField : 'id',
+				valueField : 'eorId',
 				//forceSelection : true,
 				displayField : 'corpCode',
 				queryMode : 'local',
@@ -115,48 +115,10 @@ Ext.define('CapsPay.view.adminview.system.nonsymmetrytax.NonSymmetryTaxForm', {
 				bind : {
 					store : '{eorList}'
 				},
-				name : 'eorId'
-			}, {
-				xtype : 'container',
-				layout : {
-					type : 'hbox',
-					align : 'stretch'
-				},
-				items : [ {
-					xtype : 'combo',
-					valueField : 'id',
-					displayField : 'value',
-					queryMode : 'local',
-					bind : {
-						store : '{symmetryClientlist}'
-					},
-					selectOnFocus : true,
-					flex : 1,
-					fieldLabel : 'Client',
-					name : 'clientId'
-				}, {
-					xtype : 'button',
-					margin : '0 0 0 20',
-					iconCls : 'rightarrow-icon'
-				} ]
-			}, {
-				xtype : 'container',
-				margin : '5 0 0 0',
-				layout : {
-					type : 'hbox',
-					align : 'stretch'
-				},
-				items : [ {
-					xtype : 'checkbox',
-					inputValue : 1,
-					uncheckedValue : 0,
-					flex : 1,
-					fieldLabel : 'Is Client List Exempt',
-					name : 'isExcludeClient'
-				}, {
-					xtype : 'button',
-					iconCls : 'leftarrow-icon'
-				} ]
+				name : 'eorId',
+				listeners : {
+					select : 'onEorSelect'
+				}
 			} ]
 		}, {
 			columnWidth : 0.50,
@@ -205,7 +167,17 @@ Ext.define('CapsPay.view.adminview.system.nonsymmetrytax.NonSymmetryTaxForm', {
 				uncheckedValue : 0,
 				fieldLabel : 'Replace Other Local Tax',
 				name : 'isReplaceOtherLocalTax'
-			}, {
+			},
+			{
+				xtype : 'checkbox',
+				labelWidth : 150,
+				inputValue : 1,
+				uncheckedValue : 0,
+				flex : 1,
+				fieldLabel : 'Is Client List Exempt',
+				name : 'isExcludeClient'
+			}
+			/*{
 				xtype : 'grid',
 				width : 382,
 				height : 100,
@@ -217,8 +189,49 @@ Ext.define('CapsPay.view.adminview.system.nonsymmetrytax.NonSymmetryTaxForm', {
 					text : 'Client List',
 					flex : 1
 				} ]
-			} ]
+			}*/ ]
 		} ]
+	},
+	{       
+		xtype : 'container',
+		border : false,
+	   // title: 'ItemSelector Test',
+        width: 350,
+       // bodyPadding: 10,
+        height: 180,
+        layout: 'fit',
+       
+        items:[{
+            xtype: 'itemselector',
+            submitValue : false,
+            //name: 'itemselector',
+            id : 'client-itemSelector',
+            reference : 'clientItemSelectorField',
+            border : false,
+            anchor: '100%',
+           // fieldLabel: 'ItemSelector',
+            imagePath: '../ux/images/',
+            store :{
+            	model : 'CapsPay.model.client.Clients',
+    			autoLoad : false,
+    			proxy : {
+    				type : 'ajax',
+    				url : 'clientController/clientHeaderComboList',
+    				reader : {
+    					type : 'json',
+    					rootProperty : ''
+    				}
+    			}
+		    },
+            displayField: 'clientName',
+            valueField: 'clientId',
+            name : 'clientName',
+            //allowBlank: false,
+            msgTarget: 'side',
+            fromTitle: 'Unselected Client List',
+            toTitle: 'Selected Client List'
+        }
+        ]
 	},
 	//////////////////////////////////////////item 2////////////////////////////////
 	{

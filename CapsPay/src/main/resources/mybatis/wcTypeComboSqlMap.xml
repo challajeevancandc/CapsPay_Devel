@@ -16,8 +16,7 @@
     </select>
     
     <select id="getWcTypeComboList" resultType="com.capspay.dto.combo.WcTypeComboDto">
-		SELECT 0 as workersCompensationId,
-			   t1.work_comp_type as workersCompensationType
+		SELECT t1.work_comp_type as workersCompensationType
       	FROM   ax_work_comp_def t1
       	WHERE  t1.Deleted = 0
       	GROUP BY

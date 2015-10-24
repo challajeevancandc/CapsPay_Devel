@@ -6,9 +6,14 @@ import java.util.List;
 import javax.persistence.EntityManager;
 import javax.persistence.PersistenceContext;
 
+import org.mybatis.spring.SqlSessionTemplate;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Repository;
 
 import com.capspay.dao.common.CommonDao;
+import com.capspay.dto.combo.EmployeeTypeComboDto;
 import com.capspay.model.common.Country;
 import com.capspay.model.common.DeductionClass;
 import com.capspay.model.common.State;
@@ -16,12 +21,15 @@ import com.capspay.model.common.State;
 @Repository
 @SuppressWarnings("unchecked")
 public class CommonDaoImpl<K, E> implements CommonDao {
-
+	private static final Logger logger = LoggerFactory.getLogger(CommonDaoImpl.class);
+	
 	@PersistenceContext
 	private EntityManager entityManager;
 	
 	protected Class<E> entityClass;
 
+	@Autowired
+	private SqlSessionTemplate sessionTemplate;
 	/**
 	 * to get the all country list
 	 * 
@@ -76,39 +84,14 @@ public class CommonDaoImpl<K, E> implements CommonDao {
 	 * to get the all EmployeeType combo list
 	 * 
 	 * @author svangara
-	 *//*
-
-	@Override
-	@SuppressWarnings("unchecked")
-	public List<Object[]> getEmployeeTypeComboList(String filterParam) {
-		ArrayList<Object[]> employeeTypeArray = new ArrayList<Object[]>();
-		try {
-			List<Object[]> employeeTypeList = this.sessionFactory
-					.getCurrentSession()
-					.createCriteria(EmployeeType.class)
-					.setProjection(
-							Projections.projectionList()
-									.add(Projections.property("id"))
-									.add(Projections.property("employeeType"))
-									.add(Projections.property("description")).add(Projections.property("isCorp")).add(Projections.property("allowFedW4Override")))
-					.add(Restrictions.ne("deleted", 1))
-					.addOrder(Order.asc("displayOrder")).list();
-			Iterator<Object[]> it = employeeTypeList.iterator();
-			while (it.hasNext()) {
-				Object[] employeeTypeObj = (Object[]) it.next();
-				employeeTypeArray.add(employeeTypeObj);
-			}
-		} catch (Exception e) {
-			e.printStackTrace();
-		}
-		return employeeTypeArray;
-	}*/
-
+	 */
 	
 	@Override
-	public List<Object[]> getEmployeeTypeComboList(String filterParam) {
-		// TODO Auto-generated method stub
-		return null;
+	public List<EmployeeTypeComboDto> getEmployeeTypeComboList() {
+		logger.info("CommonDaoImpl -> getEmployeeTypeComboList");
+		List<EmployeeTypeComboDto> employeeTypeComboList = new ArrayList<EmployeeTypeComboDto>();
+		employeeTypeComboList = sessionTemplate.selectList("employeeTypeComboSqlMap.getEmployeeTypeComboList");
+		return employeeTypeComboList;
 	}
 
 	public void setEntityManager(EntityManager entityManager) {
@@ -118,6 +101,10 @@ public class CommonDaoImpl<K, E> implements CommonDao {
 	@Override
 	public <T> T  getEntityById(Class<T> entity, Long id) {
 		return entityManager.find(entity, id);
+	}
+
+	public void setSessionTemplate(SqlSessionTemplate sessionTemplate) {
+		this.sessionTemplate = sessionTemplate;
 	}
 
 }

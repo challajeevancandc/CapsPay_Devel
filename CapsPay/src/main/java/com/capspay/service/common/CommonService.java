@@ -15,5 +15,5 @@ public interface CommonService {
 
 	List<DeductionClassComboDto> getDeductionClassComboList(String filterParam);
 	
-	List<EmployeeTypeComboDto> getEmployeeTypeComboList(String filterParam);
+	List<EmployeeTypeComboDto> getEmployeeTypeComboList() throws Exception;
 }

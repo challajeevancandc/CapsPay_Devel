@@ -3,6 +3,7 @@ package com.capspay.dto.system;
 import java.io.Serializable;
 import java.math.BigDecimal;
 import java.util.Date;
+import java.util.List;
 
 public class NonSymmetryTaxDto implements Serializable {
 
@@ -61,6 +62,8 @@ public class NonSymmetryTaxDto implements Serializable {
 	private String clientName;
 	private String employeeType;
 	private String updateUserId;
+
+	private List<Long> selectedClientId;
 	
 	public Long getNonSymmetryTaxId() {
 		return nonSymmetryTaxId;
@@ -361,6 +364,12 @@ public class NonSymmetryTaxDto implements Serializable {
 	}
 	public void setUpdateUserId(String updateUserId) {
 		this.updateUserId = updateUserId;
+	}
+	public List<Long> getSelectedClientId() {
+		return selectedClientId;
+	}
+	public void setSelectedClientId(List<Long> selectedClientId) {
+		this.selectedClientId = selectedClientId;
 	}
 
 }
