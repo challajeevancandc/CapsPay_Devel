@@ -6,14 +6,15 @@
 
 Ext.define('CapsPay.model.common.EmployeeType', {
 	extend : 'Ext.data.Model',
+	idProperty : 'employeeTypeId',
 	fields : [ {
-		name : 'id'
+		name : 'employeeTypeId'
 	}, {
 		name : 'employeeType'
 	}, {
-		name : 'description'
+		name : 'employeeTypeDescription'
 	}, {
-		name : 'isCorp'
+		name : 'isCorporation'
 	}, {
 		name : 'exemptFwt'
 	}, {

@@ -99,6 +99,18 @@
 		          ) t4 ON t4.idClient = t1.idClient
 		WHERE     t1.Deleted = 0
 		          AND t1.ideor = #{eorId}
+		ORDER BY t1.Client_Name, 
+				 t1.client_type, 
+				 t1.am_dept
+		OFFSET #{startIndex} ROWS      
+ 		FETCH NEXT 101 ROWS ONLY;
+    </select>
+    
+    <select id="getTotalClients" parameterType="java.lang.Long" resultType="java.lang.Long">
+    	SELECT  COUNT(t1.idClient)
+		FROM    cl_client t1
+		WHERE   t1.deleted = 0
+		        AND t1.ideor = #{eorId};
     </select>
 </mapper>
 

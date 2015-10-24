@@ -8,6 +8,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestMethod;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.bind.annotation.RestController;
 
@@ -15,6 +16,7 @@ import com.capspay.controller.ErrorHandlingController;
 import com.capspay.dto.client.ClientDto;
 import com.capspay.dto.combo.ClientHeaderComboDto;
 import com.capspay.service.client.ClientService;
+import com.capspay.utils.ResponseList;
 
 /**
  * Clients - Clients Controller
@@ -45,14 +47,35 @@ public class ClientController extends ErrorHandlingController {
 		return this.clientService.getClientHeaderComboList(eorId, clientId, clientName);
 	}
 	
+//	@RequestMapping(value = "/clientsController/getClientsList", method = RequestMethod.GET)
+//	@ResponseBody
+//	List<ClientDto> getClientsLists(final Long eorId, final Integer page,
+//			Integer startIndex, Integer pageSize, String sortColumn,
+//			String sortOrder, final String filterParam) throws Exception {
+//		logger.info("ClientController -> getClientsLists");
+//		if (pageSize <= 0) {
+//			pageSize = 500;
+//		}
+//		return this.clientService.getClientLists(eorId,  page, startIndex, pageSize, sortColumn, sortOrder, filterParam);
+//	}
 	@RequestMapping(value = "/clientsController/getClientsList", method = RequestMethod.GET)
-	@ResponseBody
-	List<ClientDto> getClientsLists(final Long eorId, final Integer page,Integer startIndex, Integer pageSize, String sortColumn, String sortOrder, final String filterParam) throws Exception {
-		logger.info("ClientController -> getClientsLists");
-		if (pageSize <= 0) {
-			pageSize = 500;
+	public @ResponseBody
+	ResponseList<List<ClientDto>> getFeeTypeList(@RequestParam Long eorId,
+			@RequestParam Integer page, @RequestParam Integer startIndex,
+			@RequestParam Integer pageSize, @RequestParam String sortColumn,
+			@RequestParam String sortOrder, String filterParam) {
+		try {
+			logger.info("ClientController -> getClientsLists");
+			List<ClientDto> clientDtoList = this.clientService.getClientLists(eorId, page, startIndex, pageSize, sortColumn, sortOrder, filterParam);
+			Long totalRecords = this.clientService.getTotalClients(eorId);
+			System.out.println(totalRecords);
+			ResponseList<List<ClientDto>> response = new ResponseList<List<ClientDto>>(clientDtoList, totalRecords, true);
+
+			return response;
+
+		} catch (Exception e) {
+			return new ResponseList<List<ClientDto>>(null, 0L, false);
 		}
-		return this.clientService.getClientLists(eorId,  page, startIndex, pageSize, sortColumn, sortOrder, filterParam);
 	}
 	
 	// For adding/Updating/Deleting(means just update deleted column) Clients data

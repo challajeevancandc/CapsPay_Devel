@@ -17,4 +17,6 @@ public interface ClientDao {
 	Client saveOrUpdateClient(Client client);
 
 	List<ClientDto> getClientList(Long eorId, Integer page, Integer startIndex,Integer pageSize, String sortColumn, String sortOrder, String filterParam);
+	
+	Long getTotalClients(Long eorId);
 }

@@ -17,4 +17,5 @@ public interface ClientService {
 
 	List<ClientDto> getClientLists(Long eorId, Integer page,Integer startIndex, Integer pageSize, String sortColumn,String sortOrder, String filterParam) throws Exception;
 	
+	Long getTotalClients(Long eorId);
 }

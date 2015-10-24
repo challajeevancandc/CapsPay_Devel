@@ -56,9 +56,19 @@ public class ClientDaoImpl implements ClientDao {
 		logger.info("ClientDaoIpml -> getClientList");
 		Map<String, Object> params = new HashMap<String, Object>();
 		params.put("eorId", eorId);
+		params.put("startIndex", startIndex);
 		return sessionTemplate.selectList("clientSqlMap.getClientList", params);
 	}
 
+	@Override
+	public Long getTotalClients(Long eorId) {
+//		Query resultQuery = entityManager.createNamedQuery(FeeType.GET_FEE_TYPE_COUNT);
+//		Long feeTypeCount = (Long) resultQuery.getSingleResult();
+//		return feeTypeCount;
+		logger.info("ClientDaoIpml -> getTotalClients");
+		return sessionTemplate.selectOne("clientSqlMap.getTotalClients", eorId);
+	}
+	
 	@Override
 	public List<Object[]> getCurrentClientDetailByClientId(final Long clientId) {
 		logger.info("ClientDaoIpml -> getCurrentClientDetailByClientId");
