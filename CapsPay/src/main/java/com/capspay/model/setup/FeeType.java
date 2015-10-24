@@ -170,7 +170,7 @@ public class FeeType implements Serializable {
 	
 	@OneToMany(orphanRemoval = true, fetch = FetchType.EAGER)
 	@JoinColumn(name="idfee_type")
-	List<FeeWorkersCompensation> feeWorkersCompensations;
+	List<FeeWorkersCompensation> feeWorkersCompensationsList;
 
 	public Long getFeeTypeId() {
 		return feeTypeId;
@@ -530,12 +530,13 @@ public class FeeType implements Serializable {
 		this.updateUser = updateUser;
 	}
 
-	public List<FeeWorkersCompensation> getFeeWorkersCompensations() {
-		return feeWorkersCompensations;
+	public List<FeeWorkersCompensation> getFeeWorkersCompensationsList() {
+		return feeWorkersCompensationsList;
 	}
 
-	public void setFeeWorkersCompensations(List<FeeWorkersCompensation> feeWorkersCompensations) {
-		this.feeWorkersCompensations = feeWorkersCompensations;
+	public void setFeeWorkersCompensationsList(List<FeeWorkersCompensation> feeWorkersCompensationsList) {
+		this.feeWorkersCompensationsList = feeWorkersCompensationsList;
 	}
+
 	
 }

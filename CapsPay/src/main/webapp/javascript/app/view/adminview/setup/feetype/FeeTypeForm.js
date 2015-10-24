@@ -6,7 +6,7 @@
 
 Ext.define('CapsPay.view.adminview.setup.feetype.FeeTypeForm', {
 	extend : 'CapsPay.view.common.CustomForm',
-	requires : [ 'CapsPay.view.common.CustomForm' ],
+	requires : [ 'CapsPay.view.common.CustomForm','Ext.ux.form.ItemSelector'],
 	xtype : 'setup-feetypeform',
 	bodyPadding : '5 0 5 10',
 	autoScroll : true,
@@ -524,62 +524,123 @@ Ext.define('CapsPay.view.adminview.setup.feetype.FeeTypeForm', {
 		height : 5,
 		anchor : '100%'
 	},
-	{
-		xtype : 'fieldcontainer',
-		layout : 'hbox',
-		anchor : '100%',
-		defaults : {
-			maxWidth : 120,
-			width : '35%'
-		},
+//	{
+//		xtype : 'fieldcontainer',
+//		layout : 'hbox',
+//		anchor : '100%',
+//		defaults : {
+//			maxWidth : 120,
+//			width : '35%'
+//		},
+//		bind : {
+//			hidden : '{!cbBasedOnWcomp.checked}'
+//		},
+//		fieldLabel : 'WComp Type',
+//		labelWidth : 170,
+//		items : [ {
+//			xtype : 'combo',
+//			selectOnFocus : true,
+//			reference : 'cmbWCompType1',
+//			bind : {
+//				store : '{wcTypeComboList}'
+//			},
+//			valueField : 'workersCompensationType',
+//			displayField : 'workersCompensationType',
+//			queryMode : 'local',
+//			forceSelection : true,
+//			name : 'workersCompensationType'
+//		}, {
+//			xtype : 'combo',
+//			selectOnFocus : true,
+//			margin : '0 0 0 10',
+//			name : ''
+//		}, {
+//			xtype : 'combo',
+//			selectOnFocus : true,
+//			margin : '0 0 0 10',
+//			name : ''
+//		}, {
+//			xtype : 'combo',
+//			selectOnFocus : true,
+//			margin : '0 0 0 10',
+//			name : ''
+//		}, {
+//			xtype : 'combo',
+//			selectOnFocus : true,
+//			margin : '0 0 0 10',
+//			name : ''
+//		}, {
+//			xtype : 'combo',
+//			selectOnFocus : true,
+//			margin : '0 0 0 10',
+//			name : ''
+//		}]
+//	},
+	{       
+		xtype : 'form',
+		reference : 'feeTypeWCompForm',
+		border : false,
 		bind : {
 			hidden : '{!cbBasedOnWcomp.checked}'
 		},
-		fieldLabel : 'WComp Type',
-		labelWidth : 170,
-		items : [ {
-			xtype : 'combo',
-			selectOnFocus : true,
-			reference : 'cmbWCompType1',
-			name : ''
-		}, {
-			xtype : 'combo',
-			selectOnFocus : true,
-			margin : '0 0 0 10',
-			name : ''
-		}, {
-			xtype : 'combo',
-			selectOnFocus : true,
-			margin : '0 0 0 10',
-			name : ''
-		}, {
-			xtype : 'combo',
-			selectOnFocus : true,
-			margin : '0 0 0 10',
-			name : ''
-		}, {
-			xtype : 'combo',
-			selectOnFocus : true,
-			margin : '0 0 0 10',
-			name : ''
-		}, {
-			xtype : 'combo',
-			selectOnFocus : true,
-			margin : '0 0 0 10',
-			name : ''
-		}]
-	},
-	{
-		xtype : 'checkbox',
-		inputValue : 1,
-		uncheckedValue : 0,
-		fieldLabel : 'Exclude?',
-		labelWidth : 170,
-		bind : {
-			hidden : '{!cbBasedOnWcomp.checked}'
+		items : [
+		{
+			xtype : 'customtextfield',
+			fieldLabel : 'Fee WComp Id',
+			hidden : true,
+			name : 'feeWorkersCompensationId',
+			anchor : '70%'
 		},
-		name : 'isExcludeWorkersCompensationType'
-	},
+		{       
+			xtype : 'form',
+			border : false,
+		   // title: 'ItemSelector Test',
+	        width: 430,
+	       // bodyPadding: 10,
+	        height: 200,
+	        layout: 'fit',
+	       
+	        items:[{
+	            xtype: 'itemselector',
+	            submitValue : false,
+	            //name: 'itemselector',
+	            id : 'wcompType-itemSelector',
+	            reference : 'itemSelectorField',
+	            border : false,
+	            anchor: '100%',
+	           // fieldLabel: 'ItemSelector',
+	            imagePath: '../ux/images/',
+	            store :{
+	            	model : 'CapsPay.model.system.WcType',
+	    			autoLoad : true,
+	    			proxy : {
+	    				type : 'ajax',
+	    				url : 'wcTypeController/getWcTypeComboListByContractType',
+	    				reader : {
+	    					type : 'json',
+	    					rootProperty : ''
+	    				}
+	    			}
+			    },
+	            displayField: 'workersCompensationType',
+	            valueField: 'workersCompensationType',
+	            name : 'workersCompensationType',
+	            //allowBlank: false,
+	            msgTarget: 'side',
+	            fromTitle: 'Unselected WComp Type',
+	            toTitle: 'Selected WComp Type'
+	        }
+	        ]
+		},
+		{
+			xtype : 'checkbox',
+			inputValue : 1,
+			uncheckedValue : 0,
+			fieldLabel : 'Exclude?',
+			labelWidth : 170,
+			name : 'isExcludeWorkersCompensationType'
+		}
+	]},
 	{
 		xtype : 'displayfield',
 		anchor : '100%',

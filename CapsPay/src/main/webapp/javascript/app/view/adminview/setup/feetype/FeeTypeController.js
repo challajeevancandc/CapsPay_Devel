@@ -22,10 +22,23 @@ Ext.define('CapsPay.view.adminview.setup.feetype.FeeTypeController', {
 	},
 	// Saving/Updating the form
 	onSaveBtnClick : function(btn) {
+		debugger;
 		this.currentForm = this.lookupReference('feeTypeForm');
 		this.currentGrid = this.lookupReference('feeTypeGrid');
 		var formFieldValues = this.currentForm.getValues();
-		if(this.currentForm.isValid() && this.isFeeTypeValid(this.lookupReference('cbBasedOnWcomp'),this.lookupReference('cmbWCompType1'))){
+		
+		var feeWorkersCompensation = this.lookupReference('feeTypeWCompForm').getValues();
+		
+		var itemSelectorField = this.lookupReference('itemSelectorField').getValue();
+		Ext.apply(itemSelectorField,feeWorkersCompensation);
+		
+		var feeWorkersCompensationDtoList = [];
+		feeWorkersCompensationDtoList.push(itemSelectorField);
+		
+		formFieldValues.feeWorkersCompensationDtoList = feeWorkersCompensationDtoList;
+		
+		if(this.currentForm.isValid()) {
+//		if(this.currentForm.isValid() && this.isFeeTypeValid(this.lookupReference('cbBasedOnWcomp'),this.lookupReference('cmbWCompType1'))){
 			// update the record
 			if (formFieldValues.feeTypeId != null && formFieldValues.feeTypeId != '') { 
 				this.saveFormDetails(this.currentGrid, this.currentForm, formFieldValues, true);

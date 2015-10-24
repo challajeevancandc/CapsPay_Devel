@@ -109,11 +109,8 @@ Ext.define('CapsPay.view.adminview.setup.feetype.FeeTypeModel', {
 			proxy : {
 				type : 'ajax',
 				url : 'unionController/getUnionComboList',
-				actionMethods : {
-					read : 'GET'
-				},
 				reader : {
-					type : 'array',
+					type : 'json',
 					rootProperty : ''
 				}
 			}
@@ -138,6 +135,19 @@ Ext.define('CapsPay.view.adminview.setup.feetype.FeeTypeModel', {
 			proxy : {
 				type : 'ajax',
 				url : 'glAccountController/getGLAccountComboList',
+				reader : {
+					type : 'json',
+					rootProperty : ''
+				}
+			}
+		},
+		
+		wcTypeComboList : {
+			model : 'CapsPay.model.system.WcType',
+			autoLoad : true,
+			proxy : {
+				type : 'ajax',
+				url : 'wcTypeController/getWcTypeComboListByContractType',
 				reader : {
 					type : 'json',
 					rootProperty : ''

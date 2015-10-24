@@ -54,7 +54,7 @@ public class FeeTypeDto implements Serializable {
 	private Date updateDatetime;
 	private Long updateUser;
 	
-	private List<FeeWorkersCompensationDto> feeWorkersCompensationDtos;
+	private List<FeeWorkersCompensationDto> feeWorkersCompensationDtoList;
 
 	private String overheadType;
 	private String costCodeOverheadType;
@@ -448,12 +448,12 @@ public class FeeTypeDto implements Serializable {
 		this.uploadFilesOverheadType = uploadFilesOverheadType;
 	}
 
-	public List<FeeWorkersCompensationDto> getFeeWorkersCompensationDtos() {
-		return feeWorkersCompensationDtos;
+	public List<FeeWorkersCompensationDto> getFeeWorkersCompensationDtoList() {
+		return feeWorkersCompensationDtoList;
 	}
 
-	public void setFeeWorkersCompensationDtos(List<FeeWorkersCompensationDto> feeWorkersCompensationDtos) {
-		this.feeWorkersCompensationDtos = feeWorkersCompensationDtos;
+	public void setFeeWorkersCompensationDtoList(List<FeeWorkersCompensationDto> feeWorkersCompensationDtoList) {
+		this.feeWorkersCompensationDtoList = feeWorkersCompensationDtoList;
 	}
 
 }
