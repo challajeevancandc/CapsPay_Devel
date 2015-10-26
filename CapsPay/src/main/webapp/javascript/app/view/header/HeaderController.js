@@ -42,23 +42,21 @@ Ext.define('CapsPay.view.header.HeaderController',
 			onEorSelection : function(cmb, record, eOpts) {
 				// store eor value in local storage
 				localStorage.setItem('eorId', cmb.getValue());
+				//clear the header store combo
+				this.clearStoreData(true, true, true);
 				//remove the dependent pages based upon Eor selection from tabpanel
 				Helper.removeDependentTabItem('isEorHeaderDependent');
 				//populate the client header combo based upon eor selection in header section
 				var headerClientComboStore = this.getStore('clientComboList');
 				Helper.getStoreRecordsBasedUponId(headerClientComboStore,cmb);
-				//clear the project store data
-				var projectComboStore =  this.getStore('projectComboList');
-				projectComboStore.removeAll();
-				//Clear the Batch list store data
-				var batchComboStore =  this.getStore('batchComboList');
-				batchComboStore.removeAll();
 			},
 			// Client Selection Code
 			onClientSelect : function(cmb, record, eOpts) {
 				// store client value in local storage
 				localStorage.setItem('clientId', cmb.getValue());
 				localStorage.setItem('clientName', cmb.getRawValue());
+				//clear the header store combo
+				this.clearStoreData(false, true, true);
 				//remove the dependent pages based upon client selection from tabpanel
 				Helper.removeDependentTabItem('isClientHeaderDependent');
 				Helper.setClientId(record.get('clientId'));
@@ -79,6 +77,8 @@ Ext.define('CapsPay.view.header.HeaderController',
                 if (e.getKey() == e.ENTER) {
                 	localStorage.setItem('clientId', '0');
 					localStorage.setItem('clientName', '');
+					//clear the header store combo
+					this.clearStoreData(false, true, true);
                 	// add code here on enter button 
                 	this.closeClientTabs();
                 	Helper.setClientId(0);
@@ -515,6 +515,8 @@ Ext.define('CapsPay.view.header.HeaderController',
             },
 			// Project Selection Code
             onProjectSelect : function(cmb, record, eOpts) {
+            	//clear the header store combo
+				this.clearStoreData(false, false, true);
             	// store projectId
             	localStorage.setItem('projectId', cmb.getValue());
             	
@@ -853,5 +855,22 @@ Ext.define('CapsPay.view.header.HeaderController',
 				localStorage.setItem('projectId', 0);
 				localStorage.setItem('batchId', 0);
 				localStorage.setItem('batchType', '');
+			},
+			
+			clearStoreData : function(isClientClear, isProjectClear, isBatchClear){
+				if(isClientClear){
+					this.getStore('clientComboList').removeAll();
+					this.lookupReference('headerClientCombo').setValue('');
+				}
+				if(isProjectClear){
+					this.getStore('projectComboList').removeAll();
+					this.lookupReference('headerProjectCombo').setValue('');
+				}
+				if(isBatchClear){
+					this.getStore('batchComboList').removeAll();
+					this.lookupReference('headerBatchCombo').setValue('');
+				}
 			}
+			
+			
 		});
