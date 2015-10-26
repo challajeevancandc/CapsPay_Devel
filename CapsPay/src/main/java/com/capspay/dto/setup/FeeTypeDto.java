@@ -53,7 +53,7 @@ public class FeeTypeDto implements Serializable {
 	private Integer updateCount = 0;
 	private Date updateDatetime;
 	private Long updateUser;
-	
+
 	private List<FeeWorkersCompensationDto> feeWorkersCompensationDtoList;
 
 	private String overheadType;
@@ -452,7 +452,8 @@ public class FeeTypeDto implements Serializable {
 		return feeWorkersCompensationDtoList;
 	}
 
-	public void setFeeWorkersCompensationDtoList(List<FeeWorkersCompensationDto> feeWorkersCompensationDtoList) {
+	public void setFeeWorkersCompensationDtoList(
+			List<FeeWorkersCompensationDto> feeWorkersCompensationDtoList) {
 		this.feeWorkersCompensationDtoList = feeWorkersCompensationDtoList;
 	}
 
