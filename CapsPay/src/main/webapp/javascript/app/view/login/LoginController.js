@@ -63,20 +63,6 @@ Ext.define('CapsPay.view.login.LoginController', {
 						buttons : Ext.Msg.OK
 					});
 				}
-				/*success: function(result, request) {
-	    	    	var json = Ext.decode(result.responseText);
-	    	    	sessionStorage.setItem("CapsPayLoggedIn", true);
-	    	    	 Ext.Msg.alert('Error', 'Password submitted');
-	    	    	// Remove Login Window
-	    	    		me.getView().destroy();
-	    	        // Add the main view to the viewport
-		    	        Ext.widget('app-main');
-		    	    	//Display login user
-		    	    	Ext.ComponentQuery.query('#loggedInUserDisplayLbl')[0].setText(Ext.util.Format.ellipsis(user,25,false));
-	    	      },
-	    	      failure: function(result, request) {
-	    	        Ext.Msg.alert('Error', 'Invalid Userid or password');
-	    	      }*/
 	    	    });
     	    
     	}
