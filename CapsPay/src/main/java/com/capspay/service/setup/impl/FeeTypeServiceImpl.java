@@ -14,7 +14,9 @@ import org.springframework.transaction.annotation.Transactional;
 import com.capspay.dao.setup.FeeTypeDao;
 import com.capspay.dto.setup.FeeTypeComboDto;
 import com.capspay.dto.setup.FeeTypeDto;
+import com.capspay.dto.setup.FeeWorkersCompensationDto;
 import com.capspay.model.setup.FeeType;
+import com.capspay.model.setup.FeeWorkersCompensation;
 import com.capspay.service.setup.FeeTypeService;
 
 /**
@@ -42,14 +44,27 @@ public class FeeTypeServiceImpl implements FeeTypeService {
 			Integer startIndex, Integer pageSize, String sortColumn,
 			String sortDirection, String filter) {
 		
-		List<FeeType> feeTypeList = feeTypeDao.getFeeTypeList(page,
-				startIndex, pageSize, sortColumn, sortDirection, filter);
+		List<FeeType> feeTypeList = feeTypeDao.getFeeTypeList(page, startIndex, pageSize, sortColumn, sortDirection, filter);
 		
 		logger.info("FeeTypeServiceImpl -> getFeeTypeList");
 		List<FeeTypeDto> result = new ArrayList<FeeTypeDto>();
 		for (FeeType feeType : feeTypeList) {
 			FeeTypeDto feeTypeDto = new FeeTypeDto();
 			BeanUtils.copyProperties(feeType, feeTypeDto);
+			
+			if (feeType.getFeeWorkersCompensationsList() != null && !feeType.getFeeWorkersCompensationsList().isEmpty()) {
+			
+				List<FeeWorkersCompensationDto> workersCompensationDtos = new ArrayList<FeeWorkersCompensationDto>();
+				
+				for (FeeWorkersCompensation feeWorkersCompensation : feeType.getFeeWorkersCompensationsList()) {
+					if (feeWorkersCompensation.getDeleted() == 0) {
+						FeeWorkersCompensationDto feeWorkersCompensationDto = new FeeWorkersCompensationDto();
+						BeanUtils.copyProperties(feeWorkersCompensation, feeWorkersCompensationDto);
+						workersCompensationDtos.add(feeWorkersCompensationDto);
+					}
+				}
+				feeTypeDto.setFeeWorkersCompensationDtoList(workersCompensationDtos);
+			}
 			result.add(feeTypeDto);
 		}
 		return result;
@@ -83,6 +98,8 @@ public class FeeTypeServiceImpl implements FeeTypeService {
 		}
 		feeType.setUpdateDatetime(new Date());
 		feeType = this.feeTypeDao.saveOrUpdateFeeType(feeType);
+		
+	//	if (feeType.getFeeWorkersCompensationsList() != null && )
 		logger.info("LocationServiceImpl -> saveOrUpdateFeeType");
 		BeanUtils.copyProperties(feeType, feeTypeDto);
 		return feeTypeDto;
