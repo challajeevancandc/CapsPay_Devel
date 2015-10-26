@@ -13,6 +13,7 @@ import org.springframework.stereotype.Service;
 
 import com.capspay.dao.client.ClientDao;
 import com.capspay.dto.client.ClientDto;
+import com.capspay.dto.combo.ClientComboDto;
 import com.capspay.dto.combo.ClientHeaderComboDto;
 import com.capspay.model.client.Client;
 import com.capspay.service.client.ClientService;
@@ -134,6 +135,17 @@ public class ClientServiceImpl extends ConcurrencyControllServiceUtility impleme
 		}
 	}
 
+	@Override
+	public List<ClientComboDto> getClientItemSelectorList(Long eorId) throws Exception {
+		try {
+			logger.info("ClientServiceImpl -> getClientItemSelectorList");
+			return this.clientDao.getClientItemSelectorList(eorId);
+		} catch (Exception e) {
+			e.printStackTrace();
+			throw e;
+		}
+	}
+	
 	public void setClientDao(ClientDao clientDao) {
 		this.clientDao = clientDao;
 	}

@@ -112,5 +112,16 @@
 		WHERE   t1.deleted = 0
 		        AND t1.ideor = #{eorId};
     </select>
+    
+    <select id="getClientItemSelectorList" parameterType="java.lang.Long" resultType="com.capspay.dto.combo.ClientComboDto">
+		SELECT  t1.idClient AS clientId ,
+		        CONCAT(COALESCE(t1.Client_Name, ''), ' - ', COALESCE(t1.am_customer_num, '')) AS clientName ,
+		        t1.idTracking_key_set AS trackingKeySetId
+		FROM    cl_client t1
+		WHERE   Deleted = 0
+		        AND t1.is_active = 1
+		        AND t1.ideor = #{eorId}
+		ORDER BY t1.Client_Name
+    </select>
 </mapper>
 

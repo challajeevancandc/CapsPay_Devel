@@ -208,15 +208,15 @@ Ext.define('CapsPay.view.adminview.system.nonsymmetrytax.NonSymmetryTaxForm', {
             id : 'client-itemSelector',
             reference : 'clientItemSelectorField',
             border : false,
-            anchor: '100%',
+//            anchor: '100%',
            // fieldLabel: 'ItemSelector',
             imagePath: '../ux/images/',
             store :{
             	model : 'CapsPay.model.client.Clients',
-    			autoLoad : false,
+    			autoLoad : true,
     			proxy : {
     				type : 'ajax',
-    				url : 'clientController/clientHeaderComboList',
+    				url : 'clientsController/getClientItemSelectorList',
     				reader : {
     					type : 'json',
     					rootProperty : ''

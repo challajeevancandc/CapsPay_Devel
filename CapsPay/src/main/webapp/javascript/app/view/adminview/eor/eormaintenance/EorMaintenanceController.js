@@ -30,6 +30,7 @@ Ext.define('CapsPay.view.adminview.eor.eormaintenance.EorMaintenanceController',
 	},
 	//Saving/Updating the form
 	onSaveBtnClick : function(btn) {
+		debugger;
 		this.currentForm = this.lookupReference('eorMaintenanceForm');
 		this.currentGrid = this.lookupReference('eorMaintenanceGrid');
 		var formFieldValues = this.currentForm.getValues();
