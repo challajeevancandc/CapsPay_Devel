@@ -4,6 +4,7 @@ import java.util.List;
 
 import com.capspay.dto.setup.FeeTypeComboDto;
 import com.capspay.model.setup.FeeType;
+import com.capspay.model.setup.FeeWorkersCompensation;
 
 public interface FeeTypeDao {
 
@@ -12,6 +13,10 @@ public interface FeeTypeDao {
 	Long getTotalFeeType(String filter);
 
 	FeeType saveOrUpdateFeeType(FeeType feeType);
+	
+	void deleteAllFeeWorkersCompensations(Long feeTypeId);
+	
+	FeeWorkersCompensation saveFeeWorkersCompensation(FeeWorkersCompensation feeWorkersCompensation);
 
 	List<FeeTypeComboDto> getFeeTypeComboList(String feeType);
 }

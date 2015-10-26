@@ -19,5 +19,11 @@
           t1.update_datetime,
           t1.update_user
     </select>
+    
+    <update id="deleteAllFeeWorkersCompensations">
+    	UPDATE cf_fee_wcomp 
+    	SET deleted = 1
+    	WHERE idfee_type = #{feeTypeId}
+    </update>
 </mapper>
 

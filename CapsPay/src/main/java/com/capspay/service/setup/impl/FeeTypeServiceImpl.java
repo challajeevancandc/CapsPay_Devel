@@ -85,25 +85,37 @@ public class FeeTypeServiceImpl implements FeeTypeService {
 
 	@Override
 	public FeeTypeDto saveOrUpdateFeeType(FeeTypeDto feeTypeDto) {
-		
+		logger.info("LocationServiceImpl -> saveOrUpdateFeeType");
 		FeeType feeType = new FeeType();
 		BeanUtils.copyProperties(feeTypeDto, feeType);
 		if (feeType.getFeeTypeId() == null || feeType.getFeeTypeId() < 1) {
 			feeType.setFeeTypeId(null);
 			feeType.setUpdateCount(0);
 			feeType.setCreateDatetime(new Date());
-		}
-		else{
-			feeType.setUpdateCount(feeTypeDto.getUpdateCount()+1);
+		} else {
+			feeType.setUpdateCount(feeTypeDto.getUpdateCount() + 1);
+			feeTypeDao.deleteAllFeeWorkersCompensations(feeTypeDto.getFeeTypeId());
 		}
 		feeType.setUpdateDatetime(new Date());
 		feeType = this.feeTypeDao.saveOrUpdateFeeType(feeType);
-		
-	//	if (feeType.getFeeWorkersCompensationsList() != null && )
-		logger.info("LocationServiceImpl -> saveOrUpdateFeeType");
+
 		BeanUtils.copyProperties(feeType, feeTypeDto);
-		return feeTypeDto;
 		
+		if (feeTypeDto.getFeeWorkersCompensationDtoList() != null
+				&& !feeTypeDto.getFeeWorkersCompensationDtoList().isEmpty()) {
+			List<FeeWorkersCompensationDto> workersCompensationDtos = new ArrayList<FeeWorkersCompensationDto>();
+			for (FeeWorkersCompensationDto workersCompensationDto : feeTypeDto.getFeeWorkersCompensationDtoList()) {
+				FeeWorkersCompensation workersCompensation = new FeeWorkersCompensation();
+				BeanUtils.copyProperties(workersCompensationDto, workersCompensation);
+				workersCompensation = feeTypeDao.saveFeeWorkersCompensation(workersCompensation);
+				BeanUtils.copyProperties(workersCompensation, workersCompensationDto);
+				workersCompensationDtos.add(workersCompensationDto);
+			}
+			feeTypeDto.setFeeWorkersCompensationDtoList(workersCompensationDtos);
+		}
+		
+		return feeTypeDto;
+
 	}
 
 	/**
@@ -111,21 +123,6 @@ public class FeeTypeServiceImpl implements FeeTypeService {
 	 * 
 	 * @author svangara
 	 */
-
-//	@Override
-//	public List<FeeTypeComboDto> getFeeTypeComboList(String filterParam) {
-//		List<FeeType> feeTypeComboList = feeTypeDao.getFeeTypeComboList(filterParam);
-//		logger.info("FeeTypeServiceImpl -> getFeeTypeComboList");
-//		List<FeeTypeComboDto> feeTypeComboDtoList = new ArrayList<FeeTypeComboDto>();
-//		for (FeeType feeType : feeTypeComboList) {
-//			FeeTypeComboDto feeTypeComboDto = new FeeTypeComboDto();
-//			// workStatusComboDto.setId((Long) workStatus[0]);
-//			feeTypeComboDto.setFeeTypeId(feeType.getFeeTypeId());
-//			feeTypeComboDto.setDescription(feeType.getDescription());
-//			feeTypeComboDtoList.add(feeTypeComboDto);
-//		}
-//		return feeTypeComboDtoList;
-//	}
 
 	@Override
 	public List<FeeTypeComboDto> getFeeTypeComboList(String feeType) {
