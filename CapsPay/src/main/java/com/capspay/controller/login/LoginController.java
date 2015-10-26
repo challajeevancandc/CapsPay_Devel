@@ -33,10 +33,7 @@ public class LoginController implements Serializable {
 		logger.info("LoginController -> login");
 		
 		UserDto userDto = new UserDto();
-		userDto.setUserId("apuppala");
-		userDto.setAdmin(true);
-		userDto.setLoginSuccess(true);
-		//userDto = loginService.verifyUserCredentials(loginDetails.getUserId(), loginDetails.getPassword());
+		userDto = loginService.verifyUserCredentials(loginDetails.getUserId(), loginDetails.getPassword());
 		return userDto;
 	}
 
