@@ -14,6 +14,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.capspay.controller.ErrorHandlingController;
 import com.capspay.dto.client.ClientDto;
+import com.capspay.dto.combo.ClientComboDto;
 import com.capspay.dto.combo.ClientHeaderComboDto;
 import com.capspay.service.client.ClientService;
 import com.capspay.utils.ResponseList;
@@ -82,6 +83,19 @@ public class ClientController extends ErrorHandlingController {
 		return clientService.getCurrentClientDetailByClientId(clientId);
 	}
 
+	@RequestMapping(value = "/clientsController/getClientItemSelectorList", method = RequestMethod.GET)
+	@ResponseBody
+	public List<ClientComboDto> getClientItemSelectorList(Long eorId) throws Exception {
+		logger.info("ClientController -> getClientItemSelectorList");
+		List<ClientComboDto> clientComboDtoList = null;
+		try {
+			clientComboDtoList = clientService.getClientItemSelectorList(eorId);
+			return clientComboDtoList;
+		} catch (Exception e) {
+			throw e;
+		}
+	}
+	
 	public void setClientService(ClientService clientService) {
 		this.clientService = clientService;
 	}
