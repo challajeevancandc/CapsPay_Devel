@@ -87,6 +87,60 @@
            AND t5.Deleted = 0
            AND USER_ID = #{userName};
     </select>
+    
+    <select id="getUserList" parameterType="java.lang.Integer" resultType="com.capspay.dto.security.UserDto">
+		SELECT 
+				t1.idsecurity_user AS securityUserId,
+				t1.user_id AS userId,
+				t1.last_name AS lastName,
+				t1.first_name AS firstName,
+				t1.email AS email,
+				COALESCE(t1.idoffice, 0) AS officeId,
+				COALESCE(t1.idclient, 0) AS clientId,
+				COALESCE(cl.client_name, '') AS clientName,
+				t1.is_active AS isActive,
+				COALESCE(t1.idproject, 0) AS projectId,
+				COALESCE(proj.proj_name, '') AS projectName,
+				t1.is_supervisor_flag AS isSupervisorFlag,
+				t1.supervisor_user_key AS supervisorUserKey,
+				t1.is_client_coordinator AS isClientCoordinator,
+				t1.deleted AS deleted,
+				t1.update_count AS updateCount,
+				t2.user_id AS userId,
+				t1.update_datetime AS updateDatetime,
+				t1.is_enforce_password_expire AS isEnforcePasswordExpire
+		FROM sys_security_user t1
+		LEFT OUTER JOIN cl_client cl ON cl.idclient = t1.idclient
+		LEFT OUTER JOIN cl_project proj ON proj.idproject = t1.idproject
+		LEFT OUTER JOIN sys_security_user t2 ON t2.idsecurity_user = t1.update_user
+		WHERE t1.deleted = 0 AND ((#{showClientId} = 0) OR (COALESCE(t1.idclient, 0) > 0))
+		ORDER BY t1.user_id; 
+    </select>
+    
+    <select id="getUserRoleList" parameterType="java.lang.Long" resultType="com.capspay.dto.security.RoleDto">
+		SELECT DISTINCT
+				t1.idsecurity_role AS securityRoleId,
+				t1.role_name AS roleName,
+				t1.description AS description,
+				CASE WHEN COALESCE(t2.idsecurity_user_role, 0) = 0 THEN 0 ELSE 1 END AS securityUserRoleId,
+				#{securityUserId} AS securityUserId,
+				t1.deleted AS deleted,
+				t1.update_count AS updateCount,
+				t1.update_user AS updateUser
+		FROM sys_security_role t1
+		LEFT OUTER JOIN sys_security_user_role t2 ON t1.idsecurity_role = t2.idsecurity_role
+			AND t2.deleted = 0
+			AND t2.idsecurity_user = #{securityUserId}
+		WHERE t1.deleted = 0
+		ORDER BY t1.role_name; 
+    </select>
+    
+    <select id="checkUniqueUser"  parameterType="java.lang.String" resultType="java.lang.Integer">
+		SELECT COUNT(idsecurity_user) AS maximumIds
+			FROM sys_security_user
+		WHERE deleted = 0
+			AND user_id = #{userId}; 
+    </select>
 
 </mapper>
 

@@ -20,6 +20,10 @@ import com.capspay.model.security.RoleSecurablesMapping;
 import com.capspay.service.common.ConcurrencyControllServiceUtility;
 import com.capspay.service.security.RoleService;
 
+/**
+ * @author apuppala
+ *
+ */
 @Service(value = "roleService")
 @Transactional
 public class RoleServiceImpl extends ConcurrencyControllServiceUtility implements RoleService {
@@ -51,43 +55,49 @@ public class RoleServiceImpl extends ConcurrencyControllServiceUtility implement
 		
 		logger.info("RoleServiceImpl -> saveOrUpdateRoleSecurables");
 		
-		RoleSecurablesMapping roleSecurablesMapping = new RoleSecurablesMapping();
-		Role role = new Role();
-		
-		if(roleSecurablesMappingDto.getRoleList().getSecurityRoleId() != null && roleSecurablesMappingDto.getRoleList().getSecurityRoleId() > 0) {
-			role = getEntityById(Role.class, roleSecurablesMappingDto.getRoleList().getSecurityRoleId());
-			checkConcurrencyControl(role.getUpdateCount(), roleSecurablesMappingDto.getRoleList().getUpdateCount());
-		}
-		
-		BeanUtils.copyProperties(roleSecurablesMappingDto.getRoleList(), role);
-		
-		if(role.getSecurityRoleId() == null || role.getSecurityRoleId() <= 0) {
-			role.setSecurityRoleId(null);
-			role.setUpdateCount(0);
-		} else {
-			role.setUpdateCount(roleSecurablesMappingDto.getRoleList().getUpdateCount() + 1);
-		}
-		role.setUpdateDatetime(new Date());
-		role = roleDao.saveOrUpdateRole(role);
-		BeanUtils.copyProperties(roleSecurablesMappingDto, roleSecurablesMapping);
-		
-		if (roleSecurablesMappingDto.getSecurableDtoList() != null && roleSecurablesMappingDto.getRoleList() != null) {
+		try {
+			RoleSecurablesMapping roleSecurablesMapping = new RoleSecurablesMapping();
+			Role role = new Role();
 			
-			if (roleSecurablesMapping.getSecurableRoleId() == null || roleSecurablesMapping.getSecurableRoleId() <= 0) {
-				roleSecurablesMapping.setSecurableRoleId(null);
+			if(roleSecurablesMappingDto.getRoleDtoList().getSecurityRoleId() != null && roleSecurablesMappingDto.getRoleDtoList().getSecurityRoleId() > 0) {
+				role = getEntityById(Role.class, roleSecurablesMappingDto.getRoleDtoList().getSecurityRoleId());
+				checkConcurrencyControl(role.getUpdateCount(), roleSecurablesMappingDto.getRoleDtoList().getUpdateCount());
 			}
 			
-			roleSecurablesMapping.setSecurableId(roleSecurablesMappingDto.getSecurableDtoList().getSecurableId());
-			roleSecurablesMapping.setSecurableRoleId(role.getSecurityRoleId());
-			roleSecurablesMapping.setUpdateCount(role.getUpdateCount() + 1);
-			roleSecurablesMapping.setDeleted(role.getDeleted());
-			roleSecurablesMapping.setUpdateDatetime(role.getUpdateDatetime());
-			roleSecurablesMapping.setUpdateUser(role.getUpdateUser());
-		}
-		
-		roleSecurablesMapping = roleDao.saveOrUpdateRoleSecurables(roleSecurablesMapping);		
-		BeanUtils.copyProperties(roleSecurablesMapping, roleSecurablesMappingDto);
-		return roleSecurablesMappingDto; 
+			BeanUtils.copyProperties(roleSecurablesMappingDto.getRoleDtoList(), role);
+			
+			if(role.getSecurityRoleId() == null || role.getSecurityRoleId() <= 0) {
+				role.setSecurityRoleId(null);
+				role.setUpdateCount(0);
+			} else {
+				role.setUpdateCount(roleSecurablesMappingDto.getRoleDtoList().getUpdateCount() + 1);
+			}
+			role.setUpdateDatetime(new Date());
+			role = roleDao.saveOrUpdateRole(role);
+			
+			BeanUtils.copyProperties(roleSecurablesMappingDto, roleSecurablesMapping);
+			
+			if (roleSecurablesMappingDto.getSecurableDtoList() != null && roleSecurablesMappingDto.getRoleDtoList() != null) {
+				
+				if (roleSecurablesMapping.getSecurableRoleId() == null || roleSecurablesMapping.getSecurableRoleId() <= 0) {
+					roleSecurablesMapping.setSecurableRoleId(null);
+				}
+				
+				roleSecurablesMapping.setSecurableId(roleSecurablesMappingDto.getSecurableDtoList().getSecurableId());
+				roleSecurablesMapping.setSecurableRoleId(role.getSecurityRoleId());
+				roleSecurablesMapping.setUpdateCount(role.getUpdateCount() + 1);
+				roleSecurablesMapping.setDeleted(role.getDeleted());
+				roleSecurablesMapping.setUpdateDatetime(role.getUpdateDatetime());
+				roleSecurablesMapping.setUpdateUser(role.getUpdateUser());
+				roleSecurablesMapping = roleDao.saveOrUpdateRoleSecurables(roleSecurablesMapping);	
+				BeanUtils.copyProperties(roleSecurablesMapping, roleSecurablesMappingDto);
+			}
+			
+			return roleSecurablesMappingDto;
+		} catch (Exception e) {
+			e.printStackTrace();
+			throw e;
+		} 
 	}
 
 	

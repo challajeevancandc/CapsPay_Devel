@@ -7,6 +7,10 @@ import com.capspay.dto.security.SecurableDto;
 import com.capspay.model.security.Role;
 import com.capspay.model.security.RoleSecurablesMapping;
 
+/**
+ * @author apuppala
+ *
+ */
 public interface RoleDao {
 
 	List<RoleDto> getRolesList();

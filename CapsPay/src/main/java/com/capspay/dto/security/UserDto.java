@@ -53,6 +53,9 @@ public class UserDto implements Serializable {
 	private String systemMessage;
 	private boolean isSystemDown;
 	private boolean isAdmin;
+	private String clientName;
+	
+	private String projectName;
 	
 	List<String> userRoles;
 	List<String> userSecurables;
@@ -408,4 +411,21 @@ public class UserDto implements Serializable {
 	public void setAdmin(boolean isAdmin) {
 		this.isAdmin = isAdmin;
 	}
+
+	public String getProjectName() {
+		return projectName;
+	}
+
+	public void setProjectName(String projectName) {
+		this.projectName = projectName;
+	}
+
+	public String getClientName() {
+		return clientName;
+	}
+
+	public void setClientName(String clientName) {
+		this.clientName = clientName;
+	}
+	
 }
