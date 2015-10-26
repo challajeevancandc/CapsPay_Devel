@@ -35,7 +35,6 @@ public class HolidayDefinitionDaoImpl implements HolidayDefinitionDao {
 	private SqlSessionTemplate sessionTemplate;
 
 	@Override
-	@SuppressWarnings("unchecked")
 	public List<HolidayDefinitionDto> getAllHolidayDetails() {
 		logger.info("HolidayDefinitionDaoImpl -> getAllHolidayDetails");
 		List<HolidayDefinitionDto> holidayDefinitionList = new ArrayList<HolidayDefinitionDto>();

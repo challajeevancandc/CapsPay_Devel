@@ -36,7 +36,7 @@ Ext.define('CapsPay.view.adminview.security.roles.Roles', {
 		columns : [ {
 			xtype : 'rownumberer'
 		}, {
-			text : 'Idsecurity Role',
+			text : 'Security Role Id',
 			minWidth : 100,
 			hidden : true,
 			dataIndex : 'securityRoleId'
@@ -100,20 +100,20 @@ Ext.define('CapsPay.view.adminview.security.roles.Roles', {
 			selType : 'checkboxmodel',
 			flex : 1,
 			columns : [ {
-				text : 'IdSysSecurity Role Secureable',
+				text : 'SysSecurity Role Securable Id',
 				minWidth : 100,
 				hidden : true,
-				dataIndex : 'id'
+				dataIndex : 'securableRoleId'
 			}, {
 				text : 'Security RoleId',
 				minWidth : 200,
 				hidden : true,
 				dataIndex : 'securityRoleId'
 			}, {
-				text : 'IdSecurity Securable',
+				text : 'Security Securable Id',
 				minWidth : 200,
 				hidden : true,
-				dataIndex : 'idSecuritySecurable'
+				dataIndex : 'securableId'
 			}, {
 				text : 'Securable Name',
 				minWidth : 200,

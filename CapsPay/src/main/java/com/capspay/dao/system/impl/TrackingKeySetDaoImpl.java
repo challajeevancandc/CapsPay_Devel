@@ -15,7 +15,6 @@ import org.springframework.stereotype.Repository;
 
 import com.capspay.dao.system.TrackingKeySetDao;
 import com.capspay.dto.combo.TrackingKeySetComboDto;
-import com.capspay.dto.system.LookupDto;
 import com.capspay.dto.system.TrackingKeySetDto;
 import com.capspay.model.system.TrackingKeySet;
 
@@ -38,7 +37,6 @@ public class TrackingKeySetDaoImpl implements TrackingKeySetDao {
 	
 
 	@Override
-	@SuppressWarnings("unchecked")
 	public List<TrackingKeySetDto> getTrackingKeySetList() {
 		logger.info("TrackingKeySetDaoImpl -> getTrackingKeySetList");
 		List<TrackingKeySetDto> trackingKeySetList = new ArrayList<TrackingKeySetDto>();

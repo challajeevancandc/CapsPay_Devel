@@ -60,8 +60,7 @@ public class ContractUnionBenefitController extends ErrorHandlingController {
 		
 	}
 
-	public void setContractUnionBenefitService(
-			ContractUnionBenefitService contractUnionBenefitService) {
+	public void setContractUnionBenefitService(ContractUnionBenefitService contractUnionBenefitService) {
 		this.contractUnionBenefitService = contractUnionBenefitService;
 	}
 	

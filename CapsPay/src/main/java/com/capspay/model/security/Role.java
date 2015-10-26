@@ -8,23 +8,14 @@ import javax.persistence.Entity;
 import javax.persistence.GeneratedValue;
 import javax.persistence.GenerationType;
 import javax.persistence.Id;
-import javax.persistence.NamedQueries;
-import javax.persistence.NamedQuery;
 import javax.persistence.Table;
 
-@NamedQueries({
-	@NamedQuery(name = "Role.getRoleList",
-		                         query = "SELECT r FROM Role r WHERE r.deleted=0 ORDER BY r.roleName, r.description") 
-		
-})
 
 @Entity
 @Table(name = "sys_security_role")
 public class Role implements Serializable {
 	
 	private static final long serialVersionUID = 7773855166514536730L;
-	
-	public static final String GET_ROLE_LIST = "Role.getRoleList";
 	
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -41,7 +32,7 @@ public class Role implements Serializable {
 	private int deleted = 0;
 	
 	@Column(name = "update_count")
-	private Long updateCount;
+	private int updateCount;
 	
 	@Column(name = "update_user")
 	private Long updateUser;
@@ -77,10 +68,10 @@ public class Role implements Serializable {
 	public void setDeleted(int deleted) {
 		this.deleted = deleted;
 	}
-	public Long getUpdateCount() {
+	public int getUpdateCount() {
 		return updateCount;
 	}
-	public void setUpdateCount(Long updateCount) {
+	public void setUpdateCount(int updateCount) {
 		this.updateCount = updateCount;
 	}
 	public Long getUpdateUser() {

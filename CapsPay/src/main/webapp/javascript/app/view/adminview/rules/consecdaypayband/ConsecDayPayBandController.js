@@ -23,7 +23,7 @@ Ext.define('CapsPay.view.adminview.rules.consecdaypayband.ConsecDayPayBandContro
 		this.currentEffectiveDate = Ext.util.Format.date(new Date(record.get('effectiveDate')), Helper.getDefaultDateFormat());
 	},
 	
-	// On Grid Data selection populate detail form
+	// On Grid Data selection populate Securables
 	onGridRecordSelect : function(view, selectedRecord, item, index, event) {
 		if (selectedRecord != undefined) {
 			Helper.showProgressWin('Loading...','Please wait...');

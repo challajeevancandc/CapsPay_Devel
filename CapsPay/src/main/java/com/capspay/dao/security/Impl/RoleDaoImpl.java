@@ -1,18 +1,21 @@
 package com.capspay.dao.security.Impl;
 
-import java.util.ArrayList;
 import java.util.List;
 
 import javax.persistence.EntityManager;
 import javax.persistence.PersistenceContext;
-import javax.persistence.Query;
 
+import org.mybatis.spring.SqlSessionTemplate;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Repository;
 
 import com.capspay.dao.security.RoleDao;
+import com.capspay.dto.security.RoleDto;
+import com.capspay.dto.security.SecurableDto;
 import com.capspay.model.security.Role;
+import com.capspay.model.security.RoleSecurablesMapping;
 
 /**
  * DB layer for sys_security_role(Roles) table
@@ -28,30 +31,54 @@ public class RoleDaoImpl implements RoleDao {
 	@PersistenceContext
 	private EntityManager entityManager;
 	
-	@SuppressWarnings("unchecked")
+	@Autowired
+	private SqlSessionTemplate sessionTemplate;
+	
+	
+	/**
+	 * To get Role List
+	 */
 	@Override
-	public List<Role> getRolesList() {
+	public List<RoleDto> getRolesList() {
 		logger.info("RoleDaoImpl -> getRolesList");
-		List<Role> roleList = new ArrayList<Role>();
-		try {
-			Query query = entityManager.createNamedQuery(Role.GET_ROLE_LIST);
-					//createNativeQuery("SELECT s FROM sys_security_role s WHERE deleted=0 ORDER BY s.role_name, s.description ");
-			roleList = query.getResultList();
-		} catch (Exception e) {
-			e.printStackTrace();
-		}
-		return  roleList;
+		return sessionTemplate.selectList("roleSqlMap.getRoleList");
+	}
+	
+	
+	/**
+	 * To get Securable List
+	 * @param securityRoleId
+	 */
+	@Override
+	public List<SecurableDto> getSecurableList(Long securityRoleId) {
+		logger.info("RoleDaoImpl -> getSecurableList");
+		return sessionTemplate.selectList("roleSqlMap.getSecurableList", securityRoleId);
 	}
 
+	/**
+	 * To save Or Update Roles
+	 * @param Role
+	 */
 	@Override
 	public Role saveOrUpdateRole(Role role) {
 		logger.info("RoleDaoImpl -> saveOrUpdateRole");
-		role = entityManager.merge(role);
-		return role;
+		return entityManager.merge(role);
 	}
 
+	/**
+	 * To save Or Update RoleSecurables
+	 */
+	@Override
+	public RoleSecurablesMapping saveOrUpdateRoleSecurables(RoleSecurablesMapping roleSecurablesMapping) {
+		logger.info("RoleDaoImpl -> saveOrUpdateRoleSecurables");
+		return entityManager.merge(roleSecurablesMapping);
+	}
+	
 	public void setEntityManager(EntityManager entityManager) {
 		this.entityManager = entityManager;
 	}
 
+	public void setSessionTemplate(SqlSessionTemplate sessionTemplate) {
+		this.sessionTemplate = sessionTemplate;
+	}
 }

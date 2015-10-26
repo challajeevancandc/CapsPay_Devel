@@ -2,12 +2,19 @@ package com.capspay.dao.security;
 
 import java.util.List;
 
+import com.capspay.dto.security.RoleDto;
+import com.capspay.dto.security.SecurableDto;
 import com.capspay.model.security.Role;
+import com.capspay.model.security.RoleSecurablesMapping;
 
 public interface RoleDao {
 
-	List<Role> getRolesList();
+	List<RoleDto> getRolesList();
 
 	Role saveOrUpdateRole(Role role);
+	
+	List<SecurableDto> getSecurableList(Long securityRoleId);
+	
+	RoleSecurablesMapping saveOrUpdateRoleSecurables(RoleSecurablesMapping roleSecurablesMapping);
 
 }
