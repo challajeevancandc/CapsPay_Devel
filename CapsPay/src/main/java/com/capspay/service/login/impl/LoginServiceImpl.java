@@ -41,6 +41,7 @@ public class LoginServiceImpl implements LoginService {
 					// all internal users are enforced to change the password every 90 days.
 					userDto.setLoginSuccess(false);
 					userDto.setPasswordChange(true);
+					userDto.setErrorMessage("Your Passowrd is expired. Please change the password.");
 					// If security questions are not set. Enforce users to set all 3 security questions.
 					if (userDto.getSecurityQuestionId1() == 0
 							|| userDto.getSecurityQuestionId2() == 0
