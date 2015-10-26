@@ -62,7 +62,7 @@ Ext.define('CapsPay.view.adminview.rules.restviolationruleassignment.RestViolati
 										 }
 										} ],
 								columns : [ {
-									xtype : 'rownumberer',
+									xtype : 'rownumberer', minWidth : 30,
 									width : 40
 								}, {
 									text : 'Rest Violation Rule Assignment Id',

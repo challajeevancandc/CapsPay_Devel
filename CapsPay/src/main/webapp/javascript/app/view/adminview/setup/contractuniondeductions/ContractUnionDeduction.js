@@ -86,7 +86,7 @@ Ext.define('CapsPay.view.adminview.setup.contractuniondeductions.ContractUnionDe
 						}],
 
 				columns : [ {
-					xtype : 'rownumberer',
+					xtype : 'rownumberer', minWidth : 30,
 					width : 40
 				}, {
 					text : 'Contract Union Deduction Id',

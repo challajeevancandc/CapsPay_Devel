@@ -35,7 +35,7 @@ Ext.define('CapsPay.view.adminview.client.clientcoordinators.ClientCoordinator',
 						modelName : 'CapsPay.model.client.ClientCoordinator',
 						reference : 'clientCoordinatorGrid',
 						columns : [ {
-							xtype : 'rownumberer'
+							xtype : 'rownumberer', minWidth : 30
 						}, {
 							text : 'Client Coordinator Id',
 							minWidth : 120,

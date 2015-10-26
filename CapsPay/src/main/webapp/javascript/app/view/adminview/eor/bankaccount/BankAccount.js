@@ -31,7 +31,7 @@ Ext.define('CapsPay.view.adminview.eor.bankaccount.BankAccount', {
 		modelName : 'CapsPay.model.eor.BankAccount',
 		reference : 'bankAccountGrid',
 		columns : [ {
-			xtype : 'rownumberer'
+			xtype : 'rownumberer', minWidth : 30
 		}, {
 			text : 'IdBank',
 			minWidth : 100,

@@ -61,7 +61,7 @@ Ext.define('CapsPay.view.adminview.setup.contracthirelocations.ContractHireLocat
 
 		}],
 		columns : [ {
-			xtype : 'rownumberer',
+			xtype : 'rownumberer', minWidth : 30,
 			width : 40
 		}, {
 			text : 'ContractHireLocationId',

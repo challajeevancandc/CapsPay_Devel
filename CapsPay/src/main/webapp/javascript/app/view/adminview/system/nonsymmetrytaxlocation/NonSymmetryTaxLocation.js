@@ -36,7 +36,7 @@ Ext.define('CapsPay.view.adminview.system.nonsymmetrytaxlocation.NonSymmetryTaxL
 						reference : 'nonSymmetryTaxLocationGrid',
 						region : 'center',
 						columns : [ {
-							xtype : 'rownumberer',
+							xtype : 'rownumberer', minWidth : 30,
 							width : 40
 						}, {
 							text : 'nonSymmetryTaxLocation Id',

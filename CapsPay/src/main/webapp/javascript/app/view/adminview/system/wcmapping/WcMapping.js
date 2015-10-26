@@ -88,7 +88,7 @@ Ext
 							} ]
 						} ],
 						columns : [ {
-							xtype : 'rownumberer'
+							xtype : 'rownumberer', minWidth : 30
 						}, {
 							text : 'WcMapping Id',
 							dataIndex : 'workersCompenastionMappingId',

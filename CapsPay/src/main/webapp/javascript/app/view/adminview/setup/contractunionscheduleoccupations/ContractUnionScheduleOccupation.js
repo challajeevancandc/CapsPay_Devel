@@ -118,7 +118,7 @@ Ext.define('CapsPay.view.adminview.setup.contractunionscheduleoccupations.Contra
 						}],
 
 				columns : [ {
-					xtype : 'rownumberer',
+					xtype : 'rownumberer', minWidth : 30,
 					width : 40
 				}, {
 					text : 'ScheduleOccupationId',

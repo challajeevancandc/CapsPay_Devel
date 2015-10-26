@@ -25,7 +25,7 @@ Ext.define('CapsPay.view.adminview.setup.costgroupdetails.CostCodeDetail', {
 		modelName : 'CapsPay.model.setup.CostGroupDetail',
 		reference : 'costCodeGrid',
 		columns : [ {
-			xtype : 'rownumberer',
+			xtype : 'rownumberer', minWidth : 30,
 			width : 40
 		}, {
 			text : 'Cost Code Id',

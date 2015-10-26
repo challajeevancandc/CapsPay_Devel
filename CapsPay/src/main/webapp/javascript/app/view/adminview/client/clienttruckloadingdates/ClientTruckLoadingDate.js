@@ -58,7 +58,7 @@ Ext.define('CapsPay.view.adminview.client.clienttruckloadingdates.ClientTruckLoa
 
 		}],
 		columns : [ {
-			xtype : 'rownumberer'
+			xtype : 'rownumberer', minWidth : 30
 		}, {
 			text : 'ClientVenueLoadDate Id',
 			minWidth : 130,

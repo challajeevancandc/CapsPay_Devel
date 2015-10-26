@@ -33,7 +33,7 @@ Ext.define('CapsPay.view.adminview.system.systemprinters.SystemPrinter', {
 		region : 'center',
 		//titleText : 'System Printers',
 		columns : [ {
-			xtype : 'rownumberer',
+			xtype : 'rownumberer', minWidth : 30,
 			width : 40
 		}, {
 			text : 'Printer Id',

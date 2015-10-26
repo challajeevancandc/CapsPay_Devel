@@ -80,7 +80,7 @@ Ext.define('CapsPay.view.adminview.setup.unionholidays.UnionHoliday', {
 		} ],
 
 		columns : [ {
-			xtype : 'rownumberer',
+			xtype : 'rownumberer', minWidth : 30,
 			width : 40
 		}, {
 			text : 'UnionHoliday Id',

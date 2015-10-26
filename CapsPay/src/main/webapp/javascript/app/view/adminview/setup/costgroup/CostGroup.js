@@ -35,6 +35,7 @@ Ext.define('CapsPay.view.adminview.setup.costgroup.CostGroup', {
 	    enablePaging:{storeName : '{setupCostGroupList}'},
 		columns : [ {
 			xtype : 'rownumberer',
+			minWidth : 50,
 			width : 40
 		}, {
 			text : 'Cost Group Id',

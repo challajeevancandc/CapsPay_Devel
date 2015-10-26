@@ -35,7 +35,7 @@ Ext.define('CapsPay.view.adminview.client.clientgrosscostcodes.ClientGrossCostCo
 						modelName : 'CapsPay.model.client.ClientGrossCostCode',
 						reference : 'clientGrossCostCodeGrid',
 						columns : [ {
-							xtype : 'rownumberer'
+							xtype : 'rownumberer', minWidth : 30
 						}, {
 							text : 'ClientGrossCostCodeId',
 							minWidth : 120,

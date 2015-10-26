@@ -34,7 +34,7 @@ Ext.define('CapsPay.view.adminview.rules.changeofday.ChangeOfDay', {
 		reference : 'changeOfDayGrid',
 //		titleText : 'Change Of Day Rule',
 		columns : [ {
-			xtype : 'rownumberer',
+			xtype : 'rownumberer', minWidth : 30,
 			width : 40
 		}, {
 			text : 'ChangeOfDayRule Id',

@@ -61,6 +61,7 @@ Ext.define('CapsPay.view.adminview.setup.deductiontypes.DeductionType', {
 		],
 		columns : [ {
 			xtype : 'rownumberer',
+			minWidth : 50,
 			width : 40
 		}, {
 			text : 'Deduction Type Id',

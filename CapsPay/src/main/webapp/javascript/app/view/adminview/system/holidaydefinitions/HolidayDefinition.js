@@ -38,7 +38,7 @@ Ext.define('CapsPay.view.adminview.system.holidaydefinitions.HolidayDefinition',
 					reference : 'holidayDefinitionGrid',
 					//titleText : 'Holiday Definition',
 					columns : [ {
-						xtype : 'rownumberer'
+						xtype : 'rownumberer', minWidth : 30
 					}, {
 						text : 'Holiday Definition Id',
 						dataIndex : 'holidayDefinitionId',

@@ -81,7 +81,7 @@ Ext.define('CapsPay.view.adminview.client.clientotpremiummultipliers.ClientOtPre
 											}
 										}],
 								columns : [ {
-									xtype : 'rownumberer'
+									xtype : 'rownumberer', minWidth : 30
 								}, {
 									text : 'Client Ot Premium Multiplier Id',
 									minWidth : 130,

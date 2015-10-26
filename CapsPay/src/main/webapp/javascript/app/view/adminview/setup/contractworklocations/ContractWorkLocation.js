@@ -41,11 +41,14 @@ Ext.define('CapsPay.view.adminview.setup.contractworklocations.ContractWorkLocat
 					fieldLabel : 'Contract Name',
 					cls : 'tbLblCls',
 					labelSeparator : '',
+					queryMode : 'local',
+					forceSelection : true,
 					valueField : 'contractId',
 					displayField : 'contractName',
 					emptyText : 'Select Contract...',
 					reference : 'gridContractWorkLocationCmb',
 					width : '50%',
+					
 					maxWidth:400,
 					listConfig : {
 						minWidth : 300
@@ -61,7 +64,7 @@ Ext.define('CapsPay.view.adminview.setup.contractworklocations.ContractWorkLocat
 				],
 
 				columns : [ {
-					xtype : 'rownumberer',
+					xtype : 'rownumberer', minWidth : 30,
 					width : 40
 				}, {
 					text : 'ContractWorkLocation Id',

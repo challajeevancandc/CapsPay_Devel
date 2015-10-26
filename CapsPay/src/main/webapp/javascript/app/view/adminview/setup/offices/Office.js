@@ -32,7 +32,7 @@ Ext.define('CapsPay.view.adminview.setup.offices.Office', {
 		titleText : 'Offices',
 		reference : 'officeGrid',
 		columns : [ {
-			xtype : 'rownumberer',
+			xtype : 'rownumberer', minWidth : 30,
 			width : 40
 		}, {
 			text : 'Office Id',

@@ -38,6 +38,7 @@ Ext.define('CapsPay.view.adminview.setup.signatorymaintenance.SignatoryMaintenan
 		reference:'signatoryMaintenanceGrid',
 		columns : [ {
 			xtype : 'rownumberer',
+			minWidth : 50,
 			width : 40
 		}, {
 			text : 'SignatoryId',

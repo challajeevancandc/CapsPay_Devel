@@ -35,7 +35,7 @@ Ext.define('CapsPay.view.adminview.setup.categorytype.CategoryType', {
 		modelName : 'CapsPay.model.setup.CategoryType',
 		reference : 'categoryTypeGrid',
 		columns : [ {
-			xtype : 'rownumberer',
+			xtype : 'rownumberer', minWidth : 30,
 			resizable : true,
 			width : 45
 		}, {

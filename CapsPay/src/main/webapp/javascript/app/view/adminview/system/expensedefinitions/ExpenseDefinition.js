@@ -34,7 +34,7 @@ Ext.define('CapsPay.view.adminview.system.expensedefinitions.ExpenseDefinition',
 		reference : 'expenseDefinitionGrid',
 		region : 'center',
 		columns : [ {
-			xtype : 'rownumberer',
+			xtype : 'rownumberer', minWidth : 30,
 			width : 40
 		}, {
 			text : 'Expense Definition Id',

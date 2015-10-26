@@ -35,7 +35,8 @@ Ext.define('CapsPay.view.adminview.client.clientcontracts.ClientContracts',
 						modelName : 'CapsPay.model.client.ClientContract',
 						reference : 'clientContractsGrid',
 						columns : [ {
-							xtype : 'rownumberer'
+							xtype : 'rownumberer',
+							minWidth : 50
 						}, {
 							text : 'Client Contract Id',
 							minWidth : 120,

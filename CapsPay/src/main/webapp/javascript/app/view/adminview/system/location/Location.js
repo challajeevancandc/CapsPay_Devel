@@ -32,7 +32,7 @@ Ext.define('CapsPay.view.adminview.system.location.Location', {
 		region : 'center',
 		reference : 'locationGrid',
 		columns : [ {
-			xtype : 'rownumberer'//,
+			xtype : 'rownumberer', minWidth : 30//,
 			//minWidth : 40
 		}, {
 			text : 'Location Id',

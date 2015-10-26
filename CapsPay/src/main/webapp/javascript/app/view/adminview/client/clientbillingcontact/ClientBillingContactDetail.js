@@ -35,7 +35,7 @@ Ext.define('CapsPay.view.adminview.client.clientbillingcontact.ClientBillingCont
 						modelName : 'CapsPay.model.client.ClientBillingContact',
 						reference : 'clientBillingContactGrid',
 						columns : [ {
-							xtype : 'rownumberer'
+							xtype : 'rownumberer', minWidth : 30
 						}, {
 							text : 'Client Billing Contact Id',
 							minWidth : 120,

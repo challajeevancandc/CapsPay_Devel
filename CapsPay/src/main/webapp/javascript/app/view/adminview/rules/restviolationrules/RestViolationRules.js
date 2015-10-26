@@ -38,7 +38,7 @@ Ext.define('CapsPay.view.adminview.rules.restviolationrules.RestViolationRules',
 						modelName : 'CapsPay.model.rules.RestViolationRules',
 //						titleText : 'Rest Violation Rules',
 						columns : [ {
-							xtype : 'rownumberer',
+							xtype : 'rownumberer', minWidth : 30,
 							width : 40
 						}, {
 							text : 'Idhg Rest Violation Rule',

@@ -36,7 +36,7 @@ Ext.define('CapsPay.view.adminview.rules.consecdayrules.ConsecDayRules', {
 		autoScroll : true,
 //		titleText : 'Consecutive Day Rules',
 		columns : [ {
-			xtype : 'rownumberer',
+			xtype : 'rownumberer', minWidth : 30,
 			width : 45,
 			resizable : true
 		}, {

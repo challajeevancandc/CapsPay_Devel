@@ -33,7 +33,7 @@ Ext.define('CapsPay.view.adminview.setup.productline.ProductLine', {
 		reference : 'productLineGrid',
 		titleText : 'Product Line',
 		columns : [ {
-			xtype : 'rownumberer',
+			xtype : 'rownumberer', minWidth : 30,
 			width : 40
 		}, {
 			text : 'Product Line Id',

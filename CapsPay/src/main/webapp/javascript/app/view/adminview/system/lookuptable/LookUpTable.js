@@ -37,6 +37,7 @@ Ext.define('CapsPay.view.adminview.system.lookuptable.LookUpTable',
 						reference : 'lookUpTableGrid',
 						columns : [ {
 							xtype : 'rownumberer',
+							minWidth : 50,
 							width : 40
 						}, {
 							text : 'LookUp Id',
