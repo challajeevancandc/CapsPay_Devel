@@ -1,6 +1,6 @@
 package com.capspay.service.security.impl;
 
-import java.util.ArrayList;
+import java.util.Date;
 import java.util.List;
 
 import javax.transaction.Transactional;
@@ -13,35 +13,102 @@ import org.springframework.stereotype.Service;
 
 import com.capspay.dao.security.RoleDao;
 import com.capspay.dto.security.RoleDto;
+import com.capspay.dto.security.RoleSecurablesMappingDto;
+import com.capspay.dto.security.SecurableDto;
 import com.capspay.model.security.Role;
+import com.capspay.model.security.RoleSecurablesMapping;
+import com.capspay.service.common.ConcurrencyControllServiceUtility;
 import com.capspay.service.security.RoleService;
 
 @Service(value = "roleService")
 @Transactional
-public class RoleServiceImpl implements RoleService {
+public class RoleServiceImpl extends ConcurrencyControllServiceUtility implements RoleService {
 	
 	private static final Logger logger = LoggerFactory.getLogger(RoleServiceImpl.class);
 	
 	@Autowired
 	RoleDao roleDao;
 	
+	
+	/**
+	 * To get Role List
+	 * @return List of RoleDto
+	 * @throws Exception
+	 */
 	@Override
-	public List<RoleDto> getRolesList() {
-		List<Role> roleList = roleDao.getRolesList();
+	public List<RoleDto> getRolesList() throws Exception {
 		logger.info("RoleServiceImpl -> getRolesList");
-		List<RoleDto> result = new ArrayList<RoleDto>();
-		for (Role role : roleList) {
-			RoleDto roleDto = new RoleDto();
-			BeanUtils.copyProperties(role, roleDto);
-			result.add(roleDto);
+		try {
+			return roleDao.getRolesList();
+		} catch (Exception e) {
+			e.printStackTrace();
+			throw e;
 		}
-		return result;
 	}
 
 	@Override
-	public RoleDto saveOrUpdateRole(RoleDto roleDto) {
-		// TODO Auto-generated method stub
-		return null;
+	public RoleSecurablesMappingDto saveOrUpdateRoleSecurables(RoleSecurablesMappingDto roleSecurablesMappingDto) throws Exception {
+		
+		logger.info("RoleServiceImpl -> saveOrUpdateRoleSecurables");
+		
+		RoleSecurablesMapping roleSecurablesMapping = new RoleSecurablesMapping();
+		Role role = new Role();
+		
+		if(roleSecurablesMappingDto.getRoleList().getSecurityRoleId() != null && roleSecurablesMappingDto.getRoleList().getSecurityRoleId() > 0) {
+			role = getEntityById(Role.class, roleSecurablesMappingDto.getRoleList().getSecurityRoleId());
+			checkConcurrencyControl(role.getUpdateCount(), roleSecurablesMappingDto.getRoleList().getUpdateCount());
+		}
+		
+		BeanUtils.copyProperties(roleSecurablesMappingDto.getRoleList(), role);
+		
+		if(role.getSecurityRoleId() == null || role.getSecurityRoleId() <= 0) {
+			role.setSecurityRoleId(null);
+			role.setUpdateCount(0);
+		} else {
+			role.setUpdateCount(roleSecurablesMappingDto.getRoleList().getUpdateCount() + 1);
+		}
+		role.setUpdateDatetime(new Date());
+		role = roleDao.saveOrUpdateRole(role);
+		BeanUtils.copyProperties(roleSecurablesMappingDto, roleSecurablesMapping);
+		
+		if (roleSecurablesMappingDto.getSecurableDtoList() != null && roleSecurablesMappingDto.getRoleList() != null) {
+			
+			if (roleSecurablesMapping.getSecurableRoleId() == null || roleSecurablesMapping.getSecurableRoleId() <= 0) {
+				roleSecurablesMapping.setSecurableRoleId(null);
+			}
+			
+			roleSecurablesMapping.setSecurableId(roleSecurablesMappingDto.getSecurableDtoList().getSecurableId());
+			roleSecurablesMapping.setSecurableRoleId(role.getSecurityRoleId());
+			roleSecurablesMapping.setUpdateCount(role.getUpdateCount() + 1);
+			roleSecurablesMapping.setDeleted(role.getDeleted());
+			roleSecurablesMapping.setUpdateDatetime(role.getUpdateDatetime());
+			roleSecurablesMapping.setUpdateUser(role.getUpdateUser());
+		}
+		
+		roleSecurablesMapping = roleDao.saveOrUpdateRoleSecurables(roleSecurablesMapping);		
+		BeanUtils.copyProperties(roleSecurablesMapping, roleSecurablesMappingDto);
+		return roleSecurablesMappingDto; 
+	}
+
+	
+	/**
+	 * To get Securable List
+	 * @param securityRoleId
+	 * @return List of SecurableDto
+	 * @throws Exception
+	 */
+	@Override
+	public List<SecurableDto> getSecurableList(Long securityRoleId) throws Exception {
+		logger.info("RoleServiceImpl -> getSecurableList");
+		try {
+			if (securityRoleId == null || securityRoleId <= 0) {
+				securityRoleId = 0L;
+			}
+			return roleDao.getSecurableList(securityRoleId);
+		} catch (Exception e) {
+			e.printStackTrace();
+			throw e;
+		}
 	}
 
 	

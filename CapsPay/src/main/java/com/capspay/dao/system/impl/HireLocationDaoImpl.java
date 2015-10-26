@@ -33,7 +33,6 @@ public class HireLocationDaoImpl implements HireLocationDao {
 	private SqlSessionTemplate sessionTemplate;
 
 	@Override
-	@SuppressWarnings("unchecked")
 	public List<HireLocationDto> getAllHireLocationsDetails() {
 		logger.info("HireLocationDaoImpl -> getAllHireLocationsDetails");
 		List<HireLocationDto> hireLocationList = new ArrayList<HireLocationDto>();

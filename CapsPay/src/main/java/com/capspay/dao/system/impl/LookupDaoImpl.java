@@ -5,7 +5,6 @@ import java.util.List;
 
 import javax.persistence.EntityManager;
 import javax.persistence.PersistenceContext;
-import javax.persistence.Query;
 
 import org.mybatis.spring.SqlSessionTemplate;
 import org.slf4j.Logger;
@@ -16,7 +15,6 @@ import org.springframework.stereotype.Repository;
 import com.capspay.dao.system.LookupDao;
 import com.capspay.dto.combo.LookupComboDto;
 import com.capspay.dto.system.LookupDto;
-import com.capspay.dto.system.PayTypeMappingDto;
 import com.capspay.model.system.Lookup;
 
 /**
@@ -36,7 +34,6 @@ public class LookupDaoImpl implements LookupDao {
 	private SqlSessionTemplate sessionTemplate;
 	
 	@Override
-	@SuppressWarnings("unchecked")
 	public List<LookupDto> getAllLookupDetails() {
 		logger.info("LookupDaoImpl -> getAllLookupDetails");
 		List<LookupDto> lookupList = new ArrayList<LookupDto>();

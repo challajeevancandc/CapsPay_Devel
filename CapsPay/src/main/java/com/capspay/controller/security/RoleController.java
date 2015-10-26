@@ -1,0 +1,66 @@
+package com.capspay.controller.security;
+
+import java.util.List;
+
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestMethod;
+import org.springframework.web.bind.annotation.ResponseBody;
+import org.springframework.web.bind.annotation.RestController;
+
+import com.capspay.controller.ErrorHandlingController;
+import com.capspay.dto.security.RoleDto;
+import com.capspay.dto.security.RoleSecurablesMappingDto;
+import com.capspay.dto.security.SecurableDto;
+import com.capspay.service.security.RoleService;
+
+@RestController
+public class RoleController extends ErrorHandlingController {
+	
+	private static final Logger logger = LoggerFactory.getLogger(RoleController.class);
+	
+	@Autowired
+	private RoleService roleService;
+	
+	/**
+	 * To get Role List
+	 * @return List of RoleDto
+	 * @throws Exception
+	 */
+	@RequestMapping(value = "/roleController/getRolesList", method = RequestMethod.GET)
+	@ResponseBody
+	public List<RoleDto> getRolesList() throws Exception {
+		logger.info("RoleController -> getRolesList");
+		return roleService.getRolesList();
+	}
+	
+	/**
+	 * To get Securable List
+	 * @param securityRoleId
+	 * @return List of SecurableDto
+	 * @throws Exception
+	 */
+	@RequestMapping(value = "/roleController/getSecurableList", method = RequestMethod.GET)
+	@ResponseBody
+	public List<SecurableDto> getSecurableList(Long securityRoleId) throws Exception {
+		logger.info("RoleController -> getSecurableList");
+		return roleService.getSecurableList(securityRoleId);
+	}
+	
+	/**
+	 * @param RoleDto
+	 * @return
+	 * @throws Exception
+	 */
+	@RequestMapping(value = "/roleController/saveOrUpdateRoleSecurables", method = RequestMethod.POST, headers = "Accept=application/json")
+	public @ResponseBody
+	RoleSecurablesMappingDto saveOrUpdateRoleSecurables(@RequestBody RoleSecurablesMappingDto roleSecurablesMappingDto) throws Exception {
+		logger.info("RoleController -> saveOrUpdateRoleSecurables");
+		return this.roleService.saveOrUpdateRoleSecurables(roleSecurablesMappingDto);
+		
+	}
+
+}

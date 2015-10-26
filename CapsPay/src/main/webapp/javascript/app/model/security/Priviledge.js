@@ -7,16 +7,22 @@
 Ext.define('CapsPay.model.security.Priviledge', {
 	extend : 'Ext.data.Model',
 	fields : [ {
-		name : 'id'
+		name : 'securableRoleId',
+		type : 'int'
 	}, {
-		name : 'idSecurityRole'
+		name : 'securityRoleId',
+		type : 'int'
 	}, {
-		name : 'idSecuritySecurable'
+		name : 'securableId',
+		type : 'int'
 	}, {
-		name : 'secureableName'
+		name : 'securableName',
+		type : 'string'
 	}, {
-		name : 'description'
+		name : 'description',
+		type : 'string'
 	}, {
-		name : 'updateCount'
+		name : 'updateCount',
+		type : 'int'
 	} ]
 });

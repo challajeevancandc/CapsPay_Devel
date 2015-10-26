@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+ 
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="roleSqlMap">
+
+	<select id="getRoleList" resultType="com.capspay.dto.security.RoleDto">
+
+		SELECT t1.idsecurity_role AS securityRoleId,
+			t1.role_name AS roleName,
+			t1.description AS description,
+			t1.deleted AS deleted,
+			t1.update_count AS updateCount,
+			t2.user_id AS updateUserId,
+			t2.idSecurity_user AS updateUser,
+			t1.update_datetime AS updateDatetime
+		FROM sys_security_role t1
+		LEFT OUTER JOIN sys_security_user t2 ON t1.update_user = t2.idsecurity_user
+			WHERE t1.deleted = 0
+		ORDER BY t1.role_name,
+			t1.description; 
+	
+	</select>
+
+	<select id="getSecurableList" parameterType="java.lang.Long" resultType="com.capspay.dto.security.SecurableDto">
+		
+		SELECT DISTINCT
+				t1.idsecurity_securable AS securableId,
+				t1.secureable_name AS securableName,
+				t1.description AS description,
+				CASE WHEN COALESCE(t2.idsys_security_role_securable, 0) = 0 THEN 0
+				ELSE 1 END AS securableRoleId,
+				#{securityRoleId} AS securityRoleId,
+				t1.deleted AS deleted,
+				t1.update_count AS updateCount,
+				t1.update_user AS updateUserId
+		FROM sys_security_securable t1
+			LEFT OUTER JOIN sys_security_role_securable t2 ON t1.idsecurity_securable = t2.idsecurity_securable
+				AND t2.deleted = 0
+				AND t2.idsecurity_role = #{securityRoleId}
+		WHERE t1.deleted = 0
+		ORDER BY t1.secureable_name,
+			t1.description;
+
+	</select>
+</mapper>

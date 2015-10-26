@@ -35,7 +35,6 @@ public class LocationDaoImpl implements LocationDao {
 	private SqlSessionTemplate sessionTemplate;
 	
 	@Override
-	@SuppressWarnings("unchecked")
 	public List<LocationDto> getAllLocationDetails() {
 		logger.info("LocationDaoImpl -> getAllLocationDetails");
 		List<LocationDto> locationList = new ArrayList<LocationDto>();

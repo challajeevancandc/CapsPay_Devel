@@ -38,6 +38,7 @@ import com.capspay.utils.DateUtil;
 @Service(value = "mpRulesService")
 @Transactional
 public class MPRuleServiceImpl extends ConcurrencyControllServiceUtility implements MpRuleService {
+	
 	private static final Logger logger = LoggerFactory.getLogger(MPRuleServiceImpl.class);
 
 	@Autowired
@@ -45,51 +46,71 @@ public class MPRuleServiceImpl extends ConcurrencyControllServiceUtility impleme
 
 	/**
 	 * To get the MPRules list for MPRules Assignment combo in Rules - MPRules
+	 * @throws Exception 
 	 */
 
 	@Override
-	public List<MPRulesComboDto> getMPRulesComboList() {
+	public List<MPRulesComboDto> getMPRulesComboList() throws Exception {
+		
 		logger.info("MPRulesServiceImpl -> getMPRulesComboList");
-		List<MpRule> mpRulesArray = this.mpRuleDao.getMpRulesComboList();
-		List<MPRulesComboDto> mpRulesComboDtoList = new ArrayList<MPRulesComboDto>();
-		for (MpRule mpRules : mpRulesArray) {
-			MPRulesComboDto mpRulesComboDto = new MPRulesComboDto();
-			mpRulesComboDto.setMpRuleId(mpRules.getMpRuleId());
-			mpRulesComboDto.setMpName(mpRules.getMpName());
-			mpRulesComboDto.setDescription(mpRules.getDescription());
-			mpRulesComboDtoList.add(mpRulesComboDto);
+		try {
+			List<MpRule> mpRulesArray = this.mpRuleDao.getMpRulesComboList();
+			List<MPRulesComboDto> mpRulesComboDtoList = new ArrayList<MPRulesComboDto>();
+			for (MpRule mpRules : mpRulesArray) {
+				MPRulesComboDto mpRulesComboDto = new MPRulesComboDto();
+				mpRulesComboDto.setMpRuleId(mpRules.getMpRuleId());
+				mpRulesComboDto.setMpName(mpRules.getMpName());
+				mpRulesComboDto.setDescription(mpRules.getDescription());
+				mpRulesComboDtoList.add(mpRulesComboDto);
+			}
+			return mpRulesComboDtoList;
+		} catch (Exception e) {
+			e.printStackTrace();
+			throw e;
 		}
-		return mpRulesComboDtoList;
 	}
 	
 	/**
 	 * To get the MPRules list for Meal Penalty rules
 	 */
 	@Override
-	public List<MpRuleDto> getMPRulesList() {
+	public List<MpRuleDto> getMPRulesList() throws Exception {
+		
 		logger.info("MPRulesServiceImpl -> getMPRulesList");
-		List<MpRule> mpRulesList = this.mpRuleDao.getMpRulesList();
-		List<MpRuleDto> mpRulesDtoList = new ArrayList<MpRuleDto>();
-		for (MpRule mpRules : mpRulesList) {
-			MpRuleDto mpRulesDto = new MpRuleDto();
-			BeanUtils.copyProperties(mpRules, mpRulesDto);
-			mpRulesDtoList.add(mpRulesDto);
+		try {
+			List<MpRule> mpRulesList = this.mpRuleDao.getMpRulesList();
+			List<MpRuleDto> mpRulesDtoList = new ArrayList<MpRuleDto>();
+			for (MpRule mpRules : mpRulesList) {
+				MpRuleDto mpRulesDto = new MpRuleDto();
+				BeanUtils.copyProperties(mpRules, mpRulesDto);
+				mpRulesDtoList.add(mpRulesDto);
+			}
+			return mpRulesDtoList;
+		} catch (Exception e) {
+			e.printStackTrace();
+			throw e;
 		}
-		return mpRulesDtoList;
 	}
 	
 	@Override
-	public List<RulesEffectiveDateComboDto> getMPRulesEffectiveDates(Long mpRuleId) {
-		List<RulesEffectiveDateComboDto> mpRuleEffectiveDates = new ArrayList<RulesEffectiveDateComboDto>();
-		List<Object> effectiveDateList = mpRuleDao.getMpRulesEffectiveDates(mpRuleId);
-		int count = 0;
-		for (Object object : effectiveDateList) {
-			RulesEffectiveDateComboDto effectiveDate = new RulesEffectiveDateComboDto();
-			effectiveDate.setEffectiveDate(object.toString());
-			effectiveDate.setId(count++);
-			mpRuleEffectiveDates.add(effectiveDate);
+	public List<RulesEffectiveDateComboDto> getMPRulesEffectiveDates(Long mpRuleId) throws Exception {
+		
+		logger.info("MPRulesServiceImpl -> getMPRulesEffectiveDates");
+		try {
+			List<RulesEffectiveDateComboDto> mpRuleEffectiveDates = new ArrayList<RulesEffectiveDateComboDto>();
+			List<Object> effectiveDateList = mpRuleDao.getMpRulesEffectiveDates(mpRuleId);
+			int count = 0;
+			for (Object object : effectiveDateList) {
+				RulesEffectiveDateComboDto effectiveDate = new RulesEffectiveDateComboDto();
+				effectiveDate.setEffectiveDate(object.toString());
+				effectiveDate.setId(count++);
+				mpRuleEffectiveDates.add(effectiveDate);
+			}
+			return mpRuleEffectiveDates;
+		} catch (Exception e) {
+			e.printStackTrace();
+			throw e;
 		}
-		return mpRuleEffectiveDates;
 	}
 
 	@Override
@@ -117,11 +138,10 @@ public class MPRuleServiceImpl extends ConcurrencyControllServiceUtility impleme
 
 	@Override
 	public MpRuleDto saveOrUpdateMpRule(MpRuleDto mpRuleDto) throws Exception {
+		
+		logger.info("OtRuleServiceImpl -> saveOrUpdateOtRule");
 		try {
-			logger.info("OtRuleServiceImpl -> saveOrUpdateOtRule");
-			
 			MpRule mpRule = new MpRule();
-			
 			if (mpRuleDto.getMpRuleId() != null && mpRuleDto.getMpRuleId() > 0) {
 				mpRule = (MpRule) getEntityById(MpRule.class, mpRuleDto.getMpRuleId());
 				checkConcurrencyControl(mpRule.getUpdateCount(), mpRuleDto.getUpdateCount());
@@ -209,8 +229,6 @@ public class MPRuleServiceImpl extends ConcurrencyControllServiceUtility impleme
 						mpRuleHeaderDetail.setMpRuleDetailId(mpRuleHeader.getMpRuleDetailId());
 						mpRuleHeaderDetail = mpRuleDao.saveOrUpdateMpRuleHeaderDetail(mpRuleHeaderDetail);
 					}
-					
-					
 				}
 			}
 			

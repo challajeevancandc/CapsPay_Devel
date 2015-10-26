@@ -22,7 +22,7 @@ public class Securable implements Serializable {
 	private Long securableId;
 
 	@Column(name = "secureable_name")
-	private String secureableName;
+	private String securableName;
 
 	@Column(name = "description")
 	private String description;
@@ -31,7 +31,7 @@ public class Securable implements Serializable {
 	private int deleted = 0;
 
 	@Column(name = "update_count")
-	private Long updateCount;
+	private int updateCount;
 
 	@Column(name = "update_user")
 	private Long updateUser;
@@ -47,12 +47,12 @@ public class Securable implements Serializable {
 		this.securableId = securableId;
 	}
 
-	public String getSecureableName() {
-		return secureableName;
+	public String getSecurableName() {
+		return securableName;
 	}
 
-	public void setSecureableName(String secureableName) {
-		this.secureableName = secureableName;
+	public void setSecurableName(String securableName) {
+		this.securableName = securableName;
 	}
 
 	public String getDescription() {
@@ -71,11 +71,11 @@ public class Securable implements Serializable {
 		this.deleted = deleted;
 	}
 
-	public Long getUpdateCount() {
+	public int getUpdateCount() {
 		return updateCount;
 	}
 
-	public void setUpdateCount(Long updateCount) {
+	public void setUpdateCount(int updateCount) {
 		this.updateCount = updateCount;
 	}
 

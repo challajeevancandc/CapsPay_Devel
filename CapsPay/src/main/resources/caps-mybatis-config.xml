@@ -69,6 +69,8 @@
 		<mapper resource="mybatis/vendorListSqlMap.xml"/>
 		<mapper resource="mybatis/clientContractSqlMap.xml"/>
 		<mapper resource="mybatis/employeeTypeComboSqlMap.xml"/>
+		<mapper resource="mybatis/roleSqlMap.xml"/>
+		
 	</mappers>
 	
 </configuration>
