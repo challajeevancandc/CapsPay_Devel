@@ -17,7 +17,7 @@ Ext.define('CapsPay.view.adminview.rules.fringerulelines.VendorSearchWindowModel
 			autoDestroy : true,
 			proxy : {
 				type : 'ajax',
-				url : 'fringeRuleLinesController/getVendorList',
+				url : 'vendorController/getVendorList',
 				reader : {
 					type : 'json',
 					rootProperty : ''

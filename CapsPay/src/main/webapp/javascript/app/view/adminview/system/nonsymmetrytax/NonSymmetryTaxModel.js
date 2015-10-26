@@ -23,7 +23,30 @@ Ext.define('CapsPay.view.adminview.system.nonsymmetrytax.NonSymmetryTaxModel',
 				}
 			}
 		},
-
+		employeeTypelist : {
+			model : 'CapsPay.model.common.EmployeeType',
+			autoLoad : true,
+			proxy : {
+				type : 'ajax',
+				url : 'commonController/getEmployeeTypeComboList',
+				reader : {
+					type : 'json',
+					rootProperty : ''
+				}
+			}
+		},
+		workersCompensationCombolist : {
+			model : 'CapsPay.model.system.WcType',
+			autoLoad : true,
+			proxy : {
+				type : 'ajax',
+				url : 'wcTypeController/getWcTypeComboListByContractType',
+				reader : {
+					type : 'json',
+					rootProperty : ''
+				}
+			}
+		},
 		// for Calc By Combo list
 		calcByList : {
 			fields : [ 'calcByValue', 'calcByDescription' ],
@@ -77,45 +100,6 @@ Ext.define('CapsPay.view.adminview.system.nonsymmetrytax.NonSymmetryTaxModel',
 		},
 
 		symmetryTaxTypelist : {
-			model : 'CapsPay.model.system.NonSymmetryTax',
-			autoLoad : false,
-			proxy : {
-				type : 'ajax',
-				url : '',
-				reader : {
-					type : 'json',
-					rootProperty : 'd'
-				}
-			}
-		},
-
-		employeeTypelist : {
-			model : 'CapsPay.model.common.EmployeeType',
-			autoLoad : true,
-			proxy : {
-				type : 'ajax',
-				url : 'commonController/getEmployeeTypeComboList',
-				reader : {
-					type : 'json',
-					rootProperty : ''
-				}
-			}
-		},
-
-		workersComplist : {
-			model : 'CapsPay.model.system.NonSymmetryTax',
-			autoLoad : false,
-			proxy : {
-				type : 'ajax',
-				url : '',
-				reader : {
-					type : 'json',
-					rootProperty : 'd'
-				}
-			}
-		},
-
-		symmetryClientlist : {
 			model : 'CapsPay.model.system.NonSymmetryTax',
 			autoLoad : false,
 			proxy : {
