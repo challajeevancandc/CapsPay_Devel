@@ -69,6 +69,13 @@
 		<mapper resource="mybatis/vendorListSqlMap.xml"/>
 		<mapper resource="mybatis/clientContractSqlMap.xml"/>
 		<mapper resource="mybatis/employeeTypeComboSqlMap.xml"/>
+		<mapper resource="mybatis/lookupSqlMap.xml"/>
+        <mapper resource="mybatis/trackingKeySetSqlMap.xml"/>
+        <mapper resource="mybatis/locationSqlMap.xml"/>
+        <mapper resource="mybatis/holidatDefinitionSqlMap.xml"/>
+        <mapper resource="mybatis/hireLocationSqlMap.xml"/>
+        <mapper resource="mybatis/wcTypeSqlMap.xml"/>
+        <mapper resource="mybatis/wcMappingSqlMap.xml"/> 
 		<mapper resource="mybatis/roleSqlMap.xml"/>
 		
 	</mappers>
