@@ -16,6 +16,7 @@ import org.springframework.stereotype.Repository;
 import com.capspay.dao.setup.FeeTypeDao;
 import com.capspay.dto.setup.FeeTypeComboDto;
 import com.capspay.model.setup.FeeType;
+import com.capspay.model.setup.FeeWorkersCompensation;
 /**
  * DB layer for cf_fee_type(FeeType) table
  * 
@@ -62,25 +63,6 @@ public class FeeTypeDaoImpl implements FeeTypeDao {
 	/**
 	 * to get the all FeeType combo list
 	 * 
-	 * @author svangara
-	 */
-
-//	@Override
-//	@SuppressWarnings("unchecked")
-//	public List<FeeType> getFeeTypeComboList(String filterParam) {
-//		List<FeeType> feeTypeComboList = new ArrayList<FeeType>();
-//		logger.info("FeeTypeDaoImpl -> getFeeTypeComboList");
-//		try {
-//			//return (List<FeeType>) entityManager.createNamedQuery(FeeType.GET_FEE_TYPE_COMBO_LIST).getResultList();
-//		} catch (Exception e) {
-//			e.printStackTrace();
-//		}
-//		return feeTypeComboList;
-//	}
-
-	/**
-	 * to get the all FeeType combo list
-	 * 
 	 */
 
 	@Override
@@ -88,12 +70,24 @@ public class FeeTypeDaoImpl implements FeeTypeDao {
 		logger.info("FeeTypeDaoImpl -> getFeeTypeComboList");
 		feeType = "";
 		List<FeeTypeComboDto> feeTypeComboList = new ArrayList<FeeTypeComboDto>();
-		feeTypeComboList = sessionTemplate.selectList("feeTypeComboSqlMap.getFeeTypeComboList",feeType);
+		feeTypeComboList = sessionTemplate.selectList(
+				"feeTypeComboSqlMap.getFeeTypeComboList", feeType);
 		return feeTypeComboList;
+	}
+	
+	@Override
+	public void deleteAllFeeWorkersCompensations(final Long feeTypeId) {
+		sessionTemplate.update("feeTypeComboSqlMap.deleteAllFeeWorkersCompensations", feeTypeId);
+	}
+
+	@Override
+	public FeeWorkersCompensation saveFeeWorkersCompensation(FeeWorkersCompensation feeWorkersCompensation) {
+		feeWorkersCompensation = entityManager.merge(feeWorkersCompensation);
+		return feeWorkersCompensation;
 	}
 	
 	public void setEntityManager(EntityManager entityManager) {
 		this.entityManager = entityManager;
 	}
-	
+
 }
