@@ -6,7 +6,7 @@
 
 Ext.define('CapsPay.view.adminview.system.nonsymmetrytax.NonSymmetryTaxForm', {
 	extend : 'CapsPay.view.common.CustomForm',
-	requires : [ 'CapsPay.view.common.CustomForm' ],
+	requires : [ 'CapsPay.view.common.CustomForm', 'Ext.ux.form.ItemSelector' ],
 	xtype : 'system-nonsymmetrytaxform',
 	isDuplicateBtn : false,
 	autoScroll : true,
