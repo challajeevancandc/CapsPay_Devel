@@ -188,19 +188,19 @@ Ext.define('CapsPay.view.adminview.security.users.Users', {
 				text : 'Idsecurity Role',
 				minWidth : 100,
 				hidden : true,
-				dataIndex : 'id'
+				dataIndex : 'securityRoleId'
 			},
 			 {
 				text : 'Idsecurity User',
 				minWidth : 100,
 				hidden : true,
-				dataIndex : 'idSecurityUser'
+				dataIndex : 'securityUserId'
 			},
 			 {
 				text : 'Idsecurity User Role',
 				minWidth : 150,
 				hidden : true,
-				dataIndex : 'idSecurityUserRole'
+				dataIndex : 'securityUserRoleId'
 			},
 			{
 				text : 'Role Name',

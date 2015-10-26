@@ -17,7 +17,7 @@ Ext.define('CapsPay.view.adminview.security.users.UsersModel',
 			autoDestroy : true,
 			proxy : {
 				type : 'ajax',
-				url : 'userDetailController/getUserList',
+				url : 'userController/getUserList',
 				reader : {
 					type : 'json',
 					rootProperty : ''
@@ -26,11 +26,11 @@ Ext.define('CapsPay.view.adminview.security.users.UsersModel',
 		},
 		assignedRoleListBasedUponUser : {
 			model : 'CapsPay.model.security.Role',
-			autoLoad : false,
+			autoLoad : true,
 			autoDestroy : true,
 			proxy : {
 				type : 'ajax',
-				url : 'userDetailController/getAssignedRoleListBasedUponUser',
+				url : 'userController/getUserRoleList',
 				reader : {
 					type : 'json',
 					rootProperty : ''

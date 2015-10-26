@@ -1,0 +1,87 @@
+package com.capspay.dao.security.Impl;
+
+import java.util.List;
+
+import javax.persistence.EntityManager;
+import javax.persistence.PersistenceContext;
+
+import org.mybatis.spring.SqlSessionTemplate;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Repository;
+
+import com.capspay.dao.security.UserDao;
+import com.capspay.dto.security.RoleDto;
+import com.capspay.dto.security.UserDto;
+import com.capspay.model.security.User;
+import com.capspay.model.security.UserRolesMapping;
+import com.capspay.service.security.impl.UserServiceImpl;
+
+/**
+ * @author apuppala
+ *
+ */
+@Repository
+public class UserDaoImpl implements UserDao {
+	
+	private static final Logger logger = LoggerFactory.getLogger(UserServiceImpl.class);
+	
+	@PersistenceContext
+	private EntityManager entityManager;
+	
+	@Autowired
+	private SqlSessionTemplate sessionTemplate;
+
+	
+	/**
+	 * To get User List
+	 */
+	@Override
+	public List<UserDto> getUserList() {
+		logger.info("UserDaoImpl -> getUserList");
+		Integer showClientId = 0;
+		return sessionTemplate.selectList("userSqlMap.getUserList", showClientId);
+	}
+
+	/**
+	 * To get Role List for Users
+	 */
+	@Override
+	public List<RoleDto> getUserRoleList(Long securityUserId) {
+		logger.info("UserDaoImpl -> getUserRoleList");
+		return sessionTemplate.selectList("userSqlMap.getUserRoleList", securityUserId);
+	}
+
+	/**
+	 * To save/update User 
+	 */
+	@Override
+	public User saveOrUpdateUser(User user) {
+		logger.info("UserDaoImpl -> saveOrUpdateUser");
+		return entityManager.merge(user);
+	}
+
+	/**
+	 * To save/update UserRole Mapping Details
+	 */
+	@Override
+	public UserRolesMapping saveOrUpdateUserRolesMapping(UserRolesMapping userRolesMapping) {
+		logger.info("UserDaoImpl -> saveOrUpdateUserRolesMapping");
+		return entityManager.merge(userRolesMapping);
+	}
+	
+	@Override
+	public Integer checkUniqueUser(String userId) {
+		logger.info("UserDaoImpl -> saveOrUpdateUserRolesMapping");
+		return sessionTemplate.selectOne("userSqlMap.checkUniqueUser", userId);
+	}
+
+	public void setEntityManager(EntityManager entityManager) {
+		this.entityManager = entityManager;
+	}
+
+	public void setSessionTemplate(SqlSessionTemplate sessionTemplate) {
+		this.sessionTemplate = sessionTemplate;
+	}
+}
