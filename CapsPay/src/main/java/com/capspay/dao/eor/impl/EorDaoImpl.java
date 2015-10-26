@@ -17,6 +17,7 @@ import com.capspay.dao.eor.EorDao;
 import com.capspay.dto.eor.EorDto;
 import com.capspay.model.eor.Eor;
 import com.capspay.model.eor.EorStatus;
+import com.capspay.model.eor.SystemStatus;
 
 @Repository
 public class EorDaoImpl implements EorDao {
@@ -70,8 +71,21 @@ public class EorDaoImpl implements EorDao {
 		return eorStatusList;
 	}
 
+	@Override
+	public SystemStatus saveSystemStatus(SystemStatus systemStatus) {
+		logger.info("EorDaoImpl -> saveSystemStatus");
+		systemStatus = entityManager.merge(systemStatus);
+		return systemStatus;
+	}
+
+	@Override
+	public SystemStatus getSystemStatus() {
+		logger.info("EorDaoImpl -> getSystemStatus");
+		SystemStatus systemStatus = entityManager.find(SystemStatus.class, 1L);
+		return systemStatus;
+	}
+	
 	public void setEntityManager(EntityManager entityManager) {
 		this.entityManager = entityManager;
 	}
-
 }

@@ -9,14 +9,17 @@ import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.util.StringUtils;
 
 import com.capspay.dao.eor.EorDao;
 import com.capspay.dto.eor.EorDto;
 import com.capspay.dto.eor.EorStatusDto;
 import com.capspay.model.eor.Eor;
 import com.capspay.model.eor.EorStatus;
+import com.capspay.model.eor.SystemStatus;
 import com.capspay.service.common.ConcurrencyControllServiceUtility;
 import com.capspay.service.eor.EorService;
+import com.capspay.utils.ApplicationConstants;
 
 /**
  * Eor service implementation
@@ -70,6 +73,20 @@ public class EorServiceImpl extends ConcurrencyControllServiceUtility implements
 				eor.setUpdateCount(eorDto.getUpdateCount() + 1);
 			}
 			eor = this.eorDao.saveOrUpdateEor(eor);
+			
+			SystemStatus systemStatus = eorDao.getSystemStatus();
+			
+			if (eorDto.getSystemMessage() != null && !StringUtils.isEmpty(eorDto.getSystemMessage())) {
+				systemStatus.setDeleted(0);
+				systemStatus.setSystemMessage(eorDto.getSystemMessage());
+				this.eorDao.saveSystemStatus(systemStatus);
+			} else {
+				if (systemStatus.getDeleted() != 0) {
+					systemStatus.setDeleted(1);
+					systemStatus.setSystemMessage(ApplicationConstants.EMPTY_STRING);
+					this.eorDao.saveSystemStatus(systemStatus);
+				}
+			}
 			BeanUtils.copyProperties(eor, eorDto);
 			return eorDto;
 		} catch (Exception e) {
