@@ -59,7 +59,7 @@ Ext.define('CapsPay.view.adminview.setup.contractunions.ContractUnionForm', {
 				fieldLabel : 'Union Local',
 				bind : { store : '{unionLocalComboList}' },
 				valueField : 'unionLocalId',
-				displayField : 'description',
+				displayField : 'unionId',
 				queryMode : 'local',
 				listConfig : {
 					minWidth : 400
