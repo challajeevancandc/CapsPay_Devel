@@ -7,9 +7,9 @@ import com.capspay.dto.system.WcTypeDto;
 
 public interface WcTypeService {
 
-	List<WcTypeDto> getAllWcTypeList(String contractType);
+	List<WcTypeDto> getAllWcTypeList(String contractType) throws Exception;
 
-	WcTypeDto saveOrUpdateWcType(WcTypeDto wcTypeDto);
+	WcTypeDto saveOrUpdateWcType(WcTypeDto wcTypeDto) throws Exception;
 	
-	List<WcTypeComboDto> getWcTypeComboListByContractType(String contractType);
+	List<WcTypeComboDto> getWcTypeComboListByContractType(String contractType) throws Exception;
 }
