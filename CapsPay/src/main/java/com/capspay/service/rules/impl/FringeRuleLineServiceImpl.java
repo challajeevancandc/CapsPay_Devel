@@ -14,7 +14,6 @@ import com.capspay.dao.rules.FringeRuleLineDao;
 import com.capspay.dto.combo.RulesEffectiveDateComboDto;
 import com.capspay.dto.rules.FringeRuleLineDetailDto;
 import com.capspay.dto.rules.FringeRuleLineDto;
-import com.capspay.dto.rules.VendorDto;
 import com.capspay.model.rules.FringeRuleLine;
 import com.capspay.model.rules.FringeRuleLineDetail;
 import com.capspay.service.common.ConcurrencyControllServiceUtility;
@@ -132,17 +131,6 @@ public class FringeRuleLineServiceImpl extends ConcurrencyControllServiceUtility
 		try {
 			logger.info("FringeRuleLineServiceImpl -> getOtRuleEffectiveDateList");
 			return fringeRuleLineDao.getFringeLineEffectiveDateList(fringeLineId);
-		} catch (Exception e) {
-			e.printStackTrace();
-			throw e;
-		}
-	}
-	
-	@Override
-	public List<VendorDto> getVendorList(String vendorName, String vendorNumber, Long eorId) throws Exception {
-		logger.info("FringeRuleLineServiceImpl -> getVendorList");
-		try {
-			return fringeRuleLineDao.getVendorList(vendorName, vendorNumber, eorId);
 		} catch (Exception e) {
 			e.printStackTrace();
 			throw e;

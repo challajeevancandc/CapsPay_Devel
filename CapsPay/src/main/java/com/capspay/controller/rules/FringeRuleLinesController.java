@@ -15,7 +15,6 @@ import com.capspay.controller.ErrorHandlingController;
 import com.capspay.dto.combo.RulesEffectiveDateComboDto;
 import com.capspay.dto.rules.FringeRuleLineDetailDto;
 import com.capspay.dto.rules.FringeRuleLineDto;
-import com.capspay.dto.rules.VendorDto;
 import com.capspay.service.rules.FringeRuleLineService;
 
 @RestController
@@ -53,12 +52,9 @@ public class FringeRuleLinesController extends ErrorHandlingController {
 		logger.info("FringeRuleLinesController -> saveOrUpdateFringeRuleLines");
 		return fringeRuleLineService.saveOrUpdateFringeRuleLine(fringeRuleLineDto);
 	}
-	
-	@RequestMapping(value = "/fringeRuleLinesController/getVendorList", method = RequestMethod.GET)
-	public @ResponseBody
-	List<VendorDto> getVendorList(String vendorName, String vendorNumber, Long eorId) throws Exception {
-		logger.info("FringeRuleLinesController -> getVendorList");
-		return fringeRuleLineService.getVendorList(vendorName, vendorNumber, eorId);
+
+	public void setFringeRuleLineService(FringeRuleLineService fringeRuleLineService) {
+		this.fringeRuleLineService = fringeRuleLineService;
 	}
-	
+		
 }

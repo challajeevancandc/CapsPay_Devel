@@ -347,18 +347,16 @@ Ext.define('CapsPay.view.adminview.system.nonsymmetrytax.NonSymmetryTaxForm', {
 				items : [ {
 					xtype : 'combo',
 					selectOnFocus : true,
-					valueField : 'id',
-					displayField : 'value',
+					valueField : 'employeeTypeId',
+					displayField : 'employeeTypeDescription',
 					queryMode : 'local',
 					bind : {
-						store : '{employeeTypelist}'
+						store : '{employeeTypelist}',
+						disabled : '{cbAllEmployeeTypesExceptCorps.checked}'
 					},
 					fieldLabel : 'Employee Type',
 					listConfig : {
-						minWidth : 200
-					},
-					bind : {
-						disabled : '{cbAllEmployeeTypesExceptCorps.checked}'
+						minWidth : 400
 					},
 					name : 'employeeTypeId'
 				}, {
@@ -412,11 +410,11 @@ Ext.define('CapsPay.view.adminview.system.nonsymmetrytax.NonSymmetryTaxForm', {
 				},
 				items : [ {
 					xtype : 'combo',
-					valueField : 'id',
-					displayField : 'value',
+					valueField : 'workersCompensationType',
+					displayField : 'workersCompensationType',
 					queryMode : 'local',
 					bind : {
-						store : '{workersComplist}'
+						store : '{workersCompensationCombolist}'
 					},
 					listConfig : {
 						minWidth : 200
@@ -426,11 +424,11 @@ Ext.define('CapsPay.view.adminview.system.nonsymmetrytax.NonSymmetryTaxForm', {
 					name : 'workersCompensationTypeCode'
 				}, {
 					xtype : 'combo',
-					valueField : 'id',
-					displayField : 'value',
+					valueField : 'workersCompensationType',
+					displayField : 'workersCompensationType',
 					queryMode : 'local',
 					bind : {
-						store : '{workersComplist}'
+						store : '{workersCompensationCombolist}'
 					},
 					listConfig : {
 						minWidth : 200

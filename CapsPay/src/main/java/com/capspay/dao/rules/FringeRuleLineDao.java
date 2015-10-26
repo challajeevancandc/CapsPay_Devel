@@ -6,7 +6,6 @@ import java.util.List;
 import com.capspay.dto.combo.RulesEffectiveDateComboDto;
 import com.capspay.dto.rules.FringeRuleLineDetailDto;
 import com.capspay.dto.rules.FringeRuleLineDto;
-import com.capspay.dto.rules.VendorDto;
 import com.capspay.model.rules.FringeRuleLine;
 import com.capspay.model.rules.FringeRuleLineDetail;
 
@@ -21,6 +20,4 @@ public interface FringeRuleLineDao {
 	FringeRuleLineDetail saveOrUpdateFringeRuleLineDetail(FringeRuleLineDetail fringeRuleLineDetail);
 	
 	List<RulesEffectiveDateComboDto> getFringeLineEffectiveDateList(Long fringeLineId);
-	
-	List<VendorDto> getVendorList(String vendorName, String vendorNumber, Long eorId);
 }
