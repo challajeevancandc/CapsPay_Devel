@@ -37,9 +37,15 @@ Ext.define('CapsPay.view.login.LoginController', {
 						// Display login user
 						var systemMsg = '<p id="prodMaintenanceMsg" class="capspay marquee"><span>'+result.systemMessage+'</span></p>';
 						Ext.ComponentQuery.query('#loggedInUserDisplayLbl')[0].setText(Ext.util.Format.ellipsis(user, 25, false));
-						if (result.systemMessage != null) {
+						
 						Ext.get('prodMaintenanceMessage').update(systemMsg);
-						alert(result.systemMessage);
+						if (result.systemMessage != undefined || result.systemMessage != "") {
+							Ext.Msg.show({
+								title : 'Info',
+								msg : result.systemMessage,
+								icon : Ext.Msg.INFO,
+								buttons : Ext.Msg.OK
+							});
 						}
 						
 					} else if (result.loginSuccess == false) {
