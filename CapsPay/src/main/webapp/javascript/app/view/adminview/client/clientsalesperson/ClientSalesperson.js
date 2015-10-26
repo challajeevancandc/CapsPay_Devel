@@ -35,7 +35,7 @@ Ext.define('CapsPay.view.adminview.client.clientsalesperson.ClientSalesperson',
 						modelName : 'CapsPay.model.client.ClientSalesperson',
 						reference : 'clientSalespersonGrid',
 						columns : [ {
-							xtype : 'rownumberer'
+							xtype : 'rownumberer', minWidth : 30
 						}, {
 							text : 'SalespersonId',
 							minWidth : 120,

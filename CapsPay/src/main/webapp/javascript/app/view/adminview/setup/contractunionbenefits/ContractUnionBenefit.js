@@ -84,7 +84,7 @@ Ext.define('CapsPay.view.adminview.setup.contractunionbenefits.ContractUnionBene
 
 				
 				columns : [ {
-					xtype : 'rownumberer',
+					xtype : 'rownumberer', minWidth : 30,
 					resizable : true,
 					minWidth : 40
 				}, {

@@ -32,6 +32,7 @@ Ext.define('CapsPay.view.adminview.system.hirelocation.HireLocation', {
 		reference : 'hireLocationGrid',
 		columns : [ {
 			xtype : 'rownumberer',
+			minWidth : 50,
 			minWidth : 40
 		}, {
 			text : 'Hire Location Id',

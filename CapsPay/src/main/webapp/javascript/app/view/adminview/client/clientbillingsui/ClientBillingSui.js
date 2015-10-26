@@ -64,7 +64,7 @@ Ext.define('CapsPay.view.adminview.client.clientbillingsui.ClientBillingSui', {
 			name : 'year'
 		}],
 		columns : [ {
-			xtype : 'rownumberer'
+			xtype : 'rownumberer', minWidth : 30
 		}, {
 			text : 'Client Billing Sui Id',
 			minWidth : 100,

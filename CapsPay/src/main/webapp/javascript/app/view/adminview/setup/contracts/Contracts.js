@@ -35,9 +35,9 @@ Ext.define('CapsPay.view.adminview.setup.contracts.Contracts', {
 		// enablePaging:{storeName : '{setUpContractsList}'},
 		reference : 'setupContractsGrid',
 		columns : [ {
-			xtype : 'rownumberer',
-			resizable : true,
-			minWidth : 40
+			xtype : 'rownumberer', 
+			minWidth : 50,
+			resizable : true
 		}, {
 			text : 'Contract Name',
 			minWidth : 250,

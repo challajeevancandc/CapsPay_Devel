@@ -37,6 +37,7 @@ Ext.define('CapsPay.view.adminview.system.paytypemapping.PayTypeMapping',
 			//titleText : 'PayType Mapping',
 			columns : [ {
 				xtype : 'rownumberer',
+				minWidth : 50,
 				width : 40
 			}, {
 				text : 'Pay Type Mapping Id',

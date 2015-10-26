@@ -39,7 +39,7 @@ Ext.define('CapsPay.view.adminview.setup.futacreditreduction.FutaCreditReduction
 				reference : 'futaCreditReductionGrid',
 				columns : [
 						{
-							xtype : 'rownumberer',
+							xtype : 'rownumberer', minWidth : 30,
 							resizable : true,
 							minWidth : 45
 						},

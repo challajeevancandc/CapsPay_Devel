@@ -39,6 +39,7 @@ Ext.define('CapsPay.view.adminview.setup.feetype.FeeType', {
 		reference : 'feeTypeGrid',
 		columns : [ {
 			xtype : 'rownumberer',
+			minWidth : 30,
 			width : 40
 		}, {
 			text : 'Fee Type Id',

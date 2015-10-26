@@ -81,7 +81,7 @@ Ext.define('CapsPay.view.adminview.system.workzones.WorkZone', {
 			} ]
 		} ],
 		columns : [ {
-			xtype : 'rownumberer'
+			xtype : 'rownumberer', minWidth : 30
 		}, {
 			text : 'Work Zone Id',
 			dataIndex : 'workZoneId',

@@ -40,7 +40,7 @@ Ext.define('CapsPay.view.adminview.setup.overheadtype.OverHeadType',
 				reference : 'overheadTypeGrid',
 				columns : [
 						{
-							xtype : 'rownumberer',
+							xtype : 'rownumberer', minWidth : 30,
 							width : 40
 						},
 						{

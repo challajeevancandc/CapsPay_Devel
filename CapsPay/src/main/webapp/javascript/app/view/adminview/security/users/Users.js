@@ -45,7 +45,7 @@ Ext.define('CapsPay.view.adminview.security.users.Users', {
 		region : 'center',
 		reference : 'usersGrid',
 		columns : [ {
-			xtype : 'rownumberer'
+			xtype : 'rownumberer', minWidth : 30
 		}, {
 			text : 'Idsecurity User',
 			minWidth : 100,

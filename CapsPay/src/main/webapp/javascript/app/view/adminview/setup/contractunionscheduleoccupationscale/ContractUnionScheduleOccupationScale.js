@@ -127,7 +127,7 @@ Ext.define('CapsPay.view.adminview.setup.contractunionscheduleoccupationscale.Co
 						} ],
 
 				columns : [ {
-					xtype : 'rownumberer',
+					xtype : 'rownumberer', minWidth : 30,
 					width : 40
 				}, {
 					text : 'Scale Rate Id',

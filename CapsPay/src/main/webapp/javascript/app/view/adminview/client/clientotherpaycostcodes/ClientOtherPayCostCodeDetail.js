@@ -57,7 +57,7 @@ Ext.define('CapsPay.view.adminview.client.clientotherpaycostcodes.ClientOtherPay
 								}
 						   }],
 						columns : [ {
-							xtype : 'rownumberer'
+							xtype : 'rownumberer', minWidth : 30
 						}, {
 							text : 'ClientOtherPayCostCodeId',
 							minWidth : 120,

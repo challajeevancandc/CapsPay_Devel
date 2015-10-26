@@ -39,6 +39,7 @@ Ext.define('CapsPay.view.adminview.setup.paymenttype.PaymentType', {
 		reference : 'paymentTypeGrid',
 		columns : [ {
 			xtype : 'rownumberer',
+			minWidth : 50,
 			width : 40
 		}, {
 			text : 'PaymentTypeId',

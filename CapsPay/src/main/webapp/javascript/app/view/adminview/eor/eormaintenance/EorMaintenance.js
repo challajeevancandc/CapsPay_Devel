@@ -37,7 +37,7 @@ Ext.define('CapsPay.view.adminview.eor.eormaintenance.EorMaintenance',
 				modelName : 'CapsPay.model.eor.Eor',
 				reference : 'eorMaintenanceGrid',
 				columns : [ {
-					xtype : 'rownumberer'
+					xtype : 'rownumberer', minWidth : 30
 				}, {
 					text : 'Corp Code',
 					minWidth : 100,

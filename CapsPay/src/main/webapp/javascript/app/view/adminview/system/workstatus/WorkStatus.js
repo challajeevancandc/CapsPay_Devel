@@ -82,7 +82,7 @@ Ext.define('CapsPay.view.adminview.system.workstatus.WorkStatus', {
 			} ]
 		} ],
 		columns : [ {
-			xtype : 'rownumberer'
+			xtype : 'rownumberer', minWidth : 30
 		}, {
 			text : 'Work Status Id',
 			dataIndex : 'workStatusId',

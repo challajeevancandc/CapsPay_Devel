@@ -36,7 +36,7 @@ Ext.define('CapsPay.view.adminview.rules.mprules.MPRules', {
 		reference : 'mpRulesGrid',
 //		titleText : 'Meal Penalties',
 		columns : [ {
-			xtype : 'rownumberer',
+			xtype : 'rownumberer', minWidth : 30,
 			width : 40
 		}, {
 			text : 'Meal Penalty Id',

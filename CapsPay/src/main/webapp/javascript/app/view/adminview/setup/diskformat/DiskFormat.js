@@ -33,7 +33,7 @@ Ext.define('CapsPay.view.adminview.setup.diskformat.DiskFormat', {
 		reference : 'diskFormatGrid',
 		titleText : 'Disk Format',
 		columns : [ {
-			xtype : 'rownumberer',
+			xtype : 'rownumberer', minWidth : 30,
 			width : 40
 		}, {
 			text : 'Disk Format Id',

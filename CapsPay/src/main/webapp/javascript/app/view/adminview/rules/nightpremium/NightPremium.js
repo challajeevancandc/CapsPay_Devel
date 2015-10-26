@@ -33,7 +33,7 @@ Ext.define('CapsPay.view.adminview.rules.nightpremium.NightPremium', {
 		reference : 'nightPremiumGrid',
 		//titleText : 'Night Premium',
 		columns : [ {
-			xtype : 'rownumberer',
+			xtype : 'rownumberer', minWidth : 30,
 			width : 40
 		}, {
 			text : 'NightPremium Id',

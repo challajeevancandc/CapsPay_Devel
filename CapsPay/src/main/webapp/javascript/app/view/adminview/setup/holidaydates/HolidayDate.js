@@ -60,7 +60,7 @@ Ext.define('CapsPay.view.adminview.setup.holidaydates.HolidayDate', {
 
 		}],
 		columns : [ {
-			xtype : 'rownumberer',
+			xtype : 'rownumberer', minWidth : 30,
 			width : 40
 		}, {
 			text : 'Holiday Date Id',

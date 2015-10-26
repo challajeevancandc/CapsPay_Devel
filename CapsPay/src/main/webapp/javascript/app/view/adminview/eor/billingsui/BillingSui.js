@@ -64,6 +64,7 @@ Ext.define('CapsPay.view.adminview.eor.billingsui.BillingSui', {
 		} ],
 		columns : [ {
 			xtype : 'rownumberer',
+			minWidth : 50,
 			minWidth : 45,
 			resizable : true
 		}, {

@@ -34,7 +34,7 @@ Ext.define('CapsPay.view.adminview.security.roles.Roles', {
 		region : 'center',
 		reference : 'rolesGrid',
 		columns : [ {
-			xtype : 'rownumberer'
+			xtype : 'rownumberer', minWidth : 30
 		}, {
 			text : 'Security Role Id',
 			minWidth : 100,

@@ -37,7 +37,7 @@ Ext.define('CapsPay.view.adminview.setup.deductionlimits.DeductionLimit',
 						modelName : 'CapsPay.model.setup.DeductionLimit',
 						reference : 'deductionLimitGrid',
 						columns : [ {
-							xtype : 'rownumberer',
+							xtype : 'rownumberer', minWidth : 30,
 							width : 40
 						}, {
 							text : 'DeductionLimitId',

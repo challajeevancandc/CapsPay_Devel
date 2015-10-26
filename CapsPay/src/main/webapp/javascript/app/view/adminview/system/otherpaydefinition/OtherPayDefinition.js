@@ -36,7 +36,7 @@ Ext.define('CapsPay.view.adminview.system.otherpaydefinition.OtherPayDefinition'
 			reference : 'otherPayDefinitionGrid',
 			region : 'center',
 			columns : [ {
-				xtype : 'rownumberer',
+				xtype : 'rownumberer', minWidth : 30,
 				width : 40
 			}, {
 				text : 'Other Pay Definition Id',

@@ -30,7 +30,7 @@ Ext.define('CapsPay.view.adminview.rules.otlongdayrule.OtLongDayRule', {
 		autoScroll : true,
 //		titleText : 'Long Day Rules',
 		columns : [ {
-			xtype : 'rownumberer',
+			xtype : 'rownumberer', minWidth : 30,
 			width : 45,
 			resizable : true
 		}, {

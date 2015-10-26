@@ -33,7 +33,7 @@ Ext.define('CapsPay.view.adminview.rules.otrules.OtRule', {
 			}
 		},
 		columns : [ {
-			xtype : 'rownumberer',
+			xtype : 'rownumberer', minWidth : 30,
 			width : 60
 		}, {
 			text : 'Ot Rule Id',

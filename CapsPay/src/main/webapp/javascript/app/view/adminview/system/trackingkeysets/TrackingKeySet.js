@@ -38,7 +38,7 @@ Ext.define('CapsPay.view.adminview.system.trackingkeysets.TrackingKeySet',
 					reference : 'trackingKeySetGrid',
 					//titleText : 'Tracking Key Sets',
 					columns : [ {
-						xtype : 'rownumberer',
+						xtype : 'rownumberer', minWidth : 30,
 						width : 40
 					}, {
 						text : 'Tracking Key Set Id',

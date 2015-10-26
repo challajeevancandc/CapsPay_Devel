@@ -63,7 +63,7 @@ Ext.define('CapsPay.view.adminview.eor.eorsui.EorSui', {
 			name : 'year'
 		} ],
 		columns : [ {
-			xtype : 'rownumberer',
+			xtype : 'rownumberer', minWidth : 30,
 			minWidth : 45,
 			resizable : true
 		}, {

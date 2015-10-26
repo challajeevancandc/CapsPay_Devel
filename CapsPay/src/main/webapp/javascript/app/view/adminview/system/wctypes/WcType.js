@@ -60,7 +60,7 @@ Ext.define('CapsPay.view.adminview.system.wctypes.WcType', {
 		region : 'center',
 		reference : 'wcTypeGrid',
 		columns : [ {
-			xtype : 'rownumberer'
+			xtype : 'rownumberer', minWidth : 30
 		}, {
 			text : 'workers Compensation Id',
 			dataIndex : 'workersCompensationId',

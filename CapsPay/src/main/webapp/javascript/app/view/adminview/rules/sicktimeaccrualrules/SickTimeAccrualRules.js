@@ -37,7 +37,7 @@ Ext.define('CapsPay.view.adminview.rules.sicktimeaccrualrules.SickTimeAccrualRul
 		reference : 'sickTimeAccrualRulesGrid',
 		//titleText : 'Sick Time Rule',
 		columns : [ {
-			xtype : 'rownumberer',
+			xtype : 'rownumberer', minWidth : 30,
 			width : 40
 		}, {
 			text : 'SickTimeAccrualRule Id',

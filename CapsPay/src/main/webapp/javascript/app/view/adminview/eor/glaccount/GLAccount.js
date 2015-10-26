@@ -34,7 +34,7 @@ Ext.define('CapsPay.view.adminview.eor.glaccount.GLAccount', {
 		},
 		reference : 'glAccountGrid',
 		columns : [ {
-			xtype : 'rownumberer',
+			xtype : 'rownumberer', minWidth : 30,
 			resizable : true,
 			minWidth : 45
 		}, {

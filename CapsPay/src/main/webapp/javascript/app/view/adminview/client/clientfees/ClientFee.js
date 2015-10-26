@@ -33,7 +33,7 @@ Ext.define('CapsPay.view.adminview.client.clientfees.ClientFee', {
 		modelName : 'CapsPay.model.client.ClientFee',
 		reference : 'clientFeeGrid',
 		columns : [ {
-			xtype : 'rownumberer'
+			xtype : 'rownumberer', minWidth : 30
 		}, {
 			text : 'Fee Type',
 			minWidth : 100,

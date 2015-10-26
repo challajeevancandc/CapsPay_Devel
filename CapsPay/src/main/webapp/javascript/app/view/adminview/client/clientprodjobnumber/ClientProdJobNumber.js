@@ -35,7 +35,7 @@ Ext.define('CapsPay.view.adminview.client.clientprodjobnumber.ClientProdJobNumbe
 						modelName : 'CapsPay.model.client.ClientProdJobNumber',
 						reference : 'clientProdJobNumberGrid',
 						columns : [ {
-							xtype : 'rownumberer'
+							xtype : 'rownumberer', minWidth : 30
 						}, {
 							text : 'ClientProductionJobNumberId',
 							minWidth : 150,

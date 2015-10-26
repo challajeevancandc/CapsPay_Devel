@@ -40,7 +40,7 @@ Ext.define('CapsPay.view.adminview.setup.benefitgroup.BenefitGroup',
 				reference : 'benefitGroupGrid',
 				columns : [
 						{
-							xtype : 'rownumberer',
+							xtype : 'rownumberer', minWidth : 30,
 							resizable : true,
 							minWidth : 45
 						},
