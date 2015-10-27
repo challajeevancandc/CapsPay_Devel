@@ -5,17 +5,12 @@ import java.util.Date;
 
 import javax.persistence.Column;
 import javax.persistence.Entity;
-import javax.persistence.FetchType;
 import javax.persistence.GeneratedValue;
 import javax.persistence.GenerationType;
 import javax.persistence.Id;
-import javax.persistence.JoinColumn;
 import javax.persistence.NamedQueries;
 import javax.persistence.NamedQuery;
-import javax.persistence.OneToOne;
 import javax.persistence.Table;
-
-import com.capspay.model.setup.Contract;
 
 @NamedQueries({ 
 	@NamedQuery(name = "ClientContract.getClientContractsList", 
@@ -53,16 +48,16 @@ public class ClientContract implements Serializable {
 	@Column(name = "update_user")
 	private Long updateUser;
 
-	@OneToOne(orphanRemoval = true, fetch = FetchType.EAGER)
+	/*@OneToOne(orphanRemoval = true, fetch = FetchType.EAGER)
 	@JoinColumn(name = "idContract", updatable = false, insertable = false)
-	Contract contracts;
+	Contract contracts;*/
 
-	public Contract getContracts() {
+	/*public Contract getContracts() {
 		return contracts;
 	}
 	public void setContracts(Contract contracts) {
 		this.contracts = contracts;
-	}
+	}*/
 
 	public Long getClientContractId() {
 		return clientContractId;

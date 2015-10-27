@@ -16,6 +16,8 @@ public class ClientCoordinatorDto implements Serializable {
 	private Date updateDatetime;
 	private Long updateUser;
 	private String userId;
+	private String message = "";
+	private Integer updateCount = 0;
 
 	public Long getClientCoordinatorId() {
 		return clientCoordinatorId;
@@ -87,6 +89,22 @@ public class ClientCoordinatorDto implements Serializable {
 
 	public void setUserId(String userId) {
 		this.userId = userId;
+	}
+
+	public String getMessage() {
+		return message;
+	}
+
+	public void setMessage(String message) {
+		this.message = message;
+	}
+
+	public Integer getUpdateCount() {
+		return updateCount;
+	}
+
+	public void setUpdateCount(Integer updateCount) {
+		this.updateCount = updateCount;
 	}
 	
 }

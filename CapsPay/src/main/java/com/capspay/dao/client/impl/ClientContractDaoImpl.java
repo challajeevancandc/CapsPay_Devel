@@ -1,11 +1,11 @@
 package com.capspay.dao.client.impl;
 
-import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 import javax.persistence.EntityManager;
 import javax.persistence.PersistenceContext;
-import javax.persistence.Query;
 
 import org.mybatis.spring.SqlSessionTemplate;
 import org.slf4j.Logger;
@@ -32,15 +32,15 @@ public class ClientContractDaoImpl implements ClientContractDao {
 	 * Get Client Contract list 
 	 */
 
-	@SuppressWarnings("unchecked")
 	@Override
-	public List<ClientContract> getClientContractsList(Long clientId) {
-		logger.info("ClientContractDaoImpl -> gtClientContractsList");
-		List<ClientContract> clientContractList = new ArrayList<ClientContract>();
+	public List<ClientContractDto> getClientContractsList(Long clientId) {
+		logger.info("ClientContractDaoImpl -> getClientContractsList");
+		return sessionTemplate.selectList("clientContractSqlMap.getClientContractsList", clientId);
+		/*List<ClientContract> clientContractList = new ArrayList<ClientContract>();
 		Query query = entityManager.createNamedQuery(ClientContract.GET_CLIENT_CONTRACT_LIST);
 		query.setParameter("clientId", clientId);
 		clientContractList = query.getResultList();
-		return clientContractList;
+		return clientContractList;*/
 	}
 	
 	/**
@@ -57,19 +57,28 @@ public class ClientContractDaoImpl implements ClientContractDao {
 	@Override
 	public Long checkTargetClientContracts(ClientContractDto clientContractDto) {
 		logger.info("ClientContractDaoImpl -> checkTargetClientContracts");
-		return sessionTemplate.selectOne("checkTargetClientContracts", clientContractDto);
+		return sessionTemplate.selectOne("clientContractSqlMap.checkTargetClientContracts", clientContractDto);
 	}
 
 	@Override
 	public void deleteTargetClientContracts(Long copyToClientId) {
 		logger.info("ClientContractDaoImpl -> deleteTargetClientContracts");
-		sessionTemplate.update("deleteTargetClientContracts", copyToClientId);
+		sessionTemplate.update("clientContractSqlMap.deleteTargetClientContracts", copyToClientId);
 	}
 	
 	@Override
 	public void copyClientContracts(ClientContractDto clientContractDto) {
 		logger.info("ClientContractDaoImpl -> copyClientContracts");
-		sessionTemplate.insert("copyClientContracts", clientContractDto);
+		sessionTemplate.insert("clientContractSqlMap.copyClientContracts", clientContractDto);
+	}
+
+	@Override
+	public Integer checkDuplicate(Long clientId, Long contractId) {
+		logger.info("ClientContractDaoImpl -> checkDuplicate");
+		Map<String, Object> params = new HashMap<String, Object>();
+		params.put("clientId", clientId);
+		params.put("contractId", contractId);
+		return sessionTemplate.selectOne("clientContractSqlMap.checkDuplicate", params);
 	}
 
 }

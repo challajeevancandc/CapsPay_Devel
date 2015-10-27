@@ -1,6 +1,5 @@
 package com.capspay.service.client.impl;
 
-import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
 
@@ -16,7 +15,6 @@ import org.springframework.stereotype.Service;
 import com.capspay.dao.client.ClientContractDao;
 import com.capspay.dto.client.ClientContractDto;
 import com.capspay.model.client.ClientContract;
-import com.capspay.model.setup.Contract;
 import com.capspay.service.client.ClientContractService;
 import com.capspay.service.common.ConcurrencyControllServiceUtility;
 /**
@@ -36,7 +34,7 @@ public class ClientContractServiceImpl extends ConcurrencyControllServiceUtility
 	@Autowired
 	ClientContractDao clientContractDao;
 
-	@Override
+	/*@Override
 	public List<ClientContractDto> getClientContractsList(final Long clientId) throws Exception {
 		logger.info("ClientContractServiceImpl -> gtClientContractsList");
 		try {
@@ -56,11 +54,22 @@ public class ClientContractServiceImpl extends ConcurrencyControllServiceUtility
 			e.printStackTrace();
 			throw e;
 		}
+	}*/
+	@Override
+	public List<ClientContractDto> getClientContractsList(final Long clientId) throws Exception {
+		logger.info("ClientContractServiceImpl -> gtClientContractsList");
+		try {
+			return this.clientContractDao.getClientContractsList(clientId);
+		} catch (Exception e) {
+			e.printStackTrace();
+			throw e;
+		}
 	}
 
 	@Override
 	public ClientContractDto saveOrUpdateClientContracts(ClientContractDto clientContractDto) throws Exception {
 		logger.info("ClientContractServiceImpl -> saveOrUpdateClientContracts");
+		Integer duplicates = 0;
 		try {
 			ClientContract clientContract = new ClientContract();
 			if (clientContractDto.getCopyToClientId() != null && clientContractDto.getCopyToClientId() > 0 ) {
@@ -93,8 +102,16 @@ public class ClientContractServiceImpl extends ConcurrencyControllServiceUtility
 				clientContract.setUpdateCount(clientContractDto.getUpdateCount()+1);
 			}
 			clientContract.setUpdateDatetime(new Date());
-			clientContract = this.clientContractDao.saveOrUpdateClientContracts(clientContract);
-			BeanUtils.copyProperties(clientContract, clientContractDto);
+			if (clientContract.getDeleted() != 1 && clientContract.getUpdateCount() == 0) {
+				duplicates = this.clientContractDao.checkDuplicate(clientContractDto.getClientId(), clientContractDto.getContractId());
+			}
+			if (duplicates > 0) {
+				clientContractDto.setMessage("The contract "+clientContractDto.getContractName()+" has already been added.");
+				clientContractDto.setUpdateCount(-1);
+			} else {
+				clientContract = this.clientContractDao.saveOrUpdateClientContracts(clientContract);
+				BeanUtils.copyProperties(clientContract, clientContractDto);
+			}
 			return clientContractDto;
 		}
 		} catch (BeansException e) {

@@ -39,11 +39,11 @@ Ext.define('CapsPay.view.adminview.security.users.UsersModel',
 		},
 		officeList : {
 			model : 'CapsPay.model.security.User',
-			autoLoad : false,
+			autoLoad : true,
 			autoDestroy : true,
 			proxy : {
 				type : 'ajax',
-				url : 'userDetailController/getOfficeList',
+				url : 'officeController/getOfficeComboList',
 				reader : {
 					type : 'json',
 					rootProperty : ''

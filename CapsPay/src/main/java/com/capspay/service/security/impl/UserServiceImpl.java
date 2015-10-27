@@ -89,6 +89,7 @@ public class UserServiceImpl extends ConcurrencyControllServiceUtility implement
 				existingUser = userDao.checkUniqueUser(userRolesMappingDto.getUserDtoList().getUserId());
 				if (existingUser > 0) {
 					userRolesMappingDto.setErrorMessage("The userid "+userRolesMappingDto.getUserDtoList().getUserId()+" already exists - cannot have duplicates.");
+					userRolesMappingDto.setUpdateCount(-1);
 				} else {
 					user = userDao.saveOrUpdateUser(user);
 					UserRolesMapping userRolesMapping = new UserRolesMapping();

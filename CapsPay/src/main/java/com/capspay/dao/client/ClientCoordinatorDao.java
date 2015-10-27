@@ -19,4 +19,6 @@ public interface ClientCoordinatorDao {
 	User getUserById(final Long securityUserId);
 	
 	Client getClientById(final Long clientId);
+	
+	Integer checkDuplicateCoOrdinator(Long clientId, Long securityUserId);
 }
