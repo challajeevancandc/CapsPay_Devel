@@ -60,7 +60,7 @@ Ext.define('CapsPay.view.adminview.client.clientbenefitgroup.ClientBenefitGroupF
 		fieldLabel : 'Benefit Group Id',
 		maxWidth : 250,
 		maxLength : 50,
-		allowBlank : false,
+		allowBlank : true,
 		name : 'benefitGrpId'
 	}, {
 		xtype : 'container',
