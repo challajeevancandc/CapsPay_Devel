@@ -91,7 +91,7 @@ Ext.define('CapsPay.view.adminview.client.clientbillingsui.ClientBillingSui', {
 			text : 'Include Other States',
 			minWidth : 150,
 			flex : 1,
-			dataIndex : 'includeOtherStateSuiWagesInYtd'
+			dataIndex : 'isIncludeOtherStateSuiWagesInYtd'
 		}, {
 			text : 'Update Count',
 			minWidth : 100,
