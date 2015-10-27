@@ -52,12 +52,14 @@ Ext.define('CapsPay.view.adminview.security.users.UsersForm', {
 		maxLength : 45,
 		name : 'firstName'
 	}, {
+		xtype : 'textfield',
 		fieldLabel : 'Email',
 		allowBlank : false,
 		maxWidth : 390,
 		maxLength : 100,
 		vtype : 'email',
-		name : 'email'
+		name : 'email',
+		fieldStyle : 'text-transform: lowercase'
 	}, {
 		xtype : 'fieldcontainer',
 		layout : 'hbox',
@@ -70,8 +72,8 @@ Ext.define('CapsPay.view.adminview.security.users.UsersForm', {
 			xtype : 'combo',
 			selectOnFocus : true,
 			fieldLabel : 'Office',
-			valueField : 'id',
-			displayField : 'value',
+			valueField : 'officeId',
+			displayField : 'officeName',
 			queryMode : 'local',
 			bind : {
 				store : '{officeList}'

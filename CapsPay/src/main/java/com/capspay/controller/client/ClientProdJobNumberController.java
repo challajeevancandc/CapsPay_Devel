@@ -63,8 +63,7 @@ public class ClientProdJobNumberController extends ErrorHandlingController {
 		}
 	}
 
-	public void setclientProdJobNumberService(
-			ClientProdJobNumberService clientProdJobNumberService) {
+	public void setclientProdJobNumberService(ClientProdJobNumberService clientProdJobNumberService) {
 		this.clientProdJobNumberService = clientProdJobNumberService;
 	}
 }

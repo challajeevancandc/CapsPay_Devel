@@ -1,7 +1,9 @@
 package com.capspay.dao.client.impl;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 import javax.persistence.EntityManager;
 import javax.persistence.PersistenceContext;
@@ -88,12 +90,24 @@ public class ClientCoordinatorDaoImpl implements ClientCoordinatorDao {
 		return client;
 	}
 	
+	/**
+	 * To check Duplicate Coordinator
+	 */
+	@Override
+	public Integer checkDuplicateCoOrdinator(Long clientId, Long securityUserId) {
+		logger.info("ClientCoordinatorsDaoImpl -> checkDuplicateCoOrdinator");
+		Map<String, Object> params = new HashMap<String, Object>();
+		params.put("clientId", clientId);
+		params.put("securityUserId", securityUserId);
+		return sessionTemplate.selectOne("clientCoordinatorSqlMap.checkDuplicateCoOrdinator", params);
+	}	
+	
 	public void setEntityManager(EntityManager entityManager) {
 		this.entityManager = entityManager;
 	}
 
 	public void setSessionTemplate(SqlSessionTemplate sessionTemplate) {
 		this.sessionTemplate = sessionTemplate;
-	}	
+	}
 
 }
