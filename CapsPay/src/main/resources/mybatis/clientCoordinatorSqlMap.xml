@@ -24,16 +24,13 @@
 		AND t1.deleted=0
 		WHERE t3.idClient= #{clientId}
     </select>
-     <!-- <select id="getClientCoordinatorList" parameterType="com.capspay.dto.client.ClientCoordinatorDto" resultType="java.lang.integer">
-     	SELECT MAX(cc.coordinator_id)
-	FROM 
-	cl_client_coordinators cc
-	WHERE 
-	cc.coordinator_user_id = #{securityUserId} AND 
-	cc.client_id = #{clientId} AND
-	cc.deleted=0
-     
-     </select> -->
+   <select id="checkDuplicateCoOrdinator" parameterType="java.util.Map" resultType="java.lang.Integer">
+		SELECT COUNT(cc.coordinator_id)
+		FROM cl_client_coordinators cc
+		WHERE cc.coordinator_user_id = #{securityUserId} 
+			AND cc.client_id = #{clientId} 
+			AND cc.deleted=0
+     </select>
     
 </mapper>
 

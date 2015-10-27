@@ -50,6 +50,7 @@ public class ClientCoordinatorServiceImpl implements ClientCoordinatorService {
 	@Override
 	public ClientCoordinatorDto saveOrUpdateClientCoordinator(ClientCoordinatorDto clientCoordinatorDto) throws Exception {
 		logger.info("ClientCoordinatorServiceImpl -> saveOrUpdateClientCoordinator");
+		Integer duplicate = 0;
 		try {
 			ClientCoordinator clientCoordinator = new ClientCoordinator();
 			BeanUtils.copyProperties(clientCoordinatorDto, clientCoordinator);
@@ -57,11 +58,19 @@ public class ClientCoordinatorServiceImpl implements ClientCoordinatorService {
 				clientCoordinator.setClientCoordinatorId(null);
 			}
 			clientCoordinator.setUpdateDatetime(new Date());
-			clientCoordinator = this.clientCoordinatorDao.saveOrUpdateClientCoordinator(clientCoordinator);
-			BeanUtils.copyProperties(clientCoordinator, clientCoordinatorDto);
 			
-			//getting the user based upon securityUserId
 			if(clientCoordinatorDto.getDeleted() != 1) {
+				duplicate = this.clientCoordinatorDao.checkDuplicateCoOrdinator(clientCoordinatorDto.getClientId(), clientCoordinatorDto.getSecurityUserId());
+			}
+			if (duplicate > 0 && clientCoordinator.getClientCoordinatorId() == null) {
+				clientCoordinatorDto.setMessage("Cannot Save - Coordinator is already added to this Client");
+				clientCoordinatorDto.setUpdateCount(-1);
+			} else {
+				clientCoordinator = this.clientCoordinatorDao.saveOrUpdateClientCoordinator(clientCoordinator);
+				BeanUtils.copyProperties(clientCoordinator, clientCoordinatorDto);
+			}
+			//getting the user based upon securityUserId
+			if(clientCoordinatorDto.getDeleted() != 1 && duplicate <=0) {
 				User user = this.clientCoordinatorDao.getUserById(clientCoordinator.getSecurityUserId());
 				clientCoordinatorDto.setClientCoordinatorName(user.getLastName() +" "+user.getFirstName());
 				Client client = this.clientCoordinatorDao.getClientById(clientCoordinator.getClientId());
