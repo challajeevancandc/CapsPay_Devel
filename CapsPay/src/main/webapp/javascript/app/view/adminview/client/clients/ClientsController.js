@@ -146,8 +146,10 @@ Ext.define('CapsPay.view.adminview.client.clients.ClientsController', {
 		this.currentForm = this.lookupReference('clientsForm');
 		this.currentGrid = this.lookupReference('clientsGrid');
 		var eorCombo =  Ext.ComponentQuery.query('#headerEorComboItemId')[0];
-		
+		var txtFeinNumber = this.lookupReference('txtFeinNumber').getValue();
+		txtFeinNumber = txtFeinNumber.replace("-", "");
 		var formFieldValues = this.currentForm.getValues();
+		formFieldValues.feinNumber = txtFeinNumber;
 		formFieldValues.eorId = eorCombo.getValue();
 		
 		if(this.currentForm.isValid()){
