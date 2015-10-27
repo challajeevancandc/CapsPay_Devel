@@ -38,8 +38,9 @@ Ext.define('CapsPay.view.login.LoginController', {
 						var systemMsg = '<p id="prodMaintenanceMsg" class="capspay marquee"><span>'+result.systemMessage+'</span></p>';
 						Ext.ComponentQuery.query('#loggedInUserDisplayLbl')[0].setText(Ext.util.Format.ellipsis(user, 25, false));
 						
-						Ext.get('prodMaintenanceMessage').update(systemMsg);
-						if (result.systemMessage != undefined || result.systemMessage != "") {
+						
+						if (result.systemMessage != undefined && result.systemMessage != "") {
+							Ext.get('prodMaintenanceMessage').update(systemMsg);
 							Ext.Msg.show({
 								title : 'Info',
 								msg : result.systemMessage,
