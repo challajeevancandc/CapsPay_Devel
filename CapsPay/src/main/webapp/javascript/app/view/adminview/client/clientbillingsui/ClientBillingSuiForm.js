@@ -85,6 +85,7 @@ Ext.define('CapsPay.view.adminview.client.clientbillingsui.ClientBillingSuiForm'
 	}, {
 		xtype : 'datefield',
 		fieldLabel : 'Effective Date',
+		allowBlank : false,
 		maxWidth : 210,
 		format : Helper.getDefaultDateFormat(),
 		name : 'effectiveDate'
