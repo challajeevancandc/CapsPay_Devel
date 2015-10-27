@@ -80,7 +80,6 @@ Ext.define('CapsPay.view.adminview.client.clientsalesperson.ClientSalespersonFor
 		maxLength : 9,
 		decimalPrecision : 2,
 		minValue : 0,
-		allowBlank : false,
 		name : 'rateYear2'
 	}, {
 		xtype : 'customnumberfield',
@@ -89,7 +88,6 @@ Ext.define('CapsPay.view.adminview.client.clientsalesperson.ClientSalespersonFor
 		maxLength : 9,
 		decimalPrecision : 2,
 		minValue : 0,
-		allowBlank : false,
 		name : 'rateYear3'
 	}, {
 		xtype : 'datefield',
