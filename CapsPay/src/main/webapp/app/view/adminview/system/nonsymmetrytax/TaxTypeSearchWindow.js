@@ -67,7 +67,7 @@ Ext.define('CapsPay.view.adminview.system.nonsymmetrytax.TaxTypeSearchWindow', {
 		defaults : {
 			labelSeparator : '',
 			labelAlign : 'top',
-			margin:'0 0 0 20'
+			margin:'0 0 0 20',
 		},
 		items : [ {
 			xtype : 'checkbox',

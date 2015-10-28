@@ -57,7 +57,7 @@ Ext.define('CapsPay.view.adminview.client.clientexpensecostcodes.ClientExpenseCo
 								}
 						   }],
 						columns : [ {
-							xtype : 'rownumberer'
+							xtype : 'rownumberer', minWidth : 30
 						}, {
 							text : 'IdhgRVRuleAssignment',
 							minWidth : 120,

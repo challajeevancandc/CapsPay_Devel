@@ -30,7 +30,7 @@ Ext.define('CapsPay.view.adminview.system.nonsymmetrytax.NonSymmetryTax', {
 		xtype : 'customgrid',
 		reference  : 'nonSymmetryTaxGrid',
 		columns : [ {
-			xtype : 'rownumberer',
+			xtype : 'rownumberer', minWidth : 30,
 			width : 40
 		}, {
 			text : 'Effective Date',
