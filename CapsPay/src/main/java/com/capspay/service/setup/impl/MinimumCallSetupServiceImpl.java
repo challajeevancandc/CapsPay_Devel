@@ -2,15 +2,12 @@ package com.capspay.service.setup.impl;
 
 import java.util.Date;
 import java.util.List;
-
 import javax.transaction.Transactional;
-
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
-
 import com.capspay.dao.setup.MinimumCallSetupDao;
 import com.capspay.dto.setup.MinimumCallSetupDto;
 import com.capspay.model.setup.MinimumCallSetup;
@@ -38,6 +35,7 @@ public class MinimumCallSetupServiceImpl extends ConcurrencyControllServiceUtili
 			List<MinimumCallSetupDto> minimumCallSetupList = minimumCallSetupDao.getMinimumCallSetupList(contractId);
 			return minimumCallSetupList;
 		} catch (Exception e) {
+			e.printStackTrace();
 			throw e;
 		}
 	}
@@ -47,7 +45,7 @@ public class MinimumCallSetupServiceImpl extends ConcurrencyControllServiceUtili
 	 */
 	@Override
 	public MinimumCallSetupDto saveOrUpdateMinimumCallSetup(MinimumCallSetupDto minimumCallSetupDto) throws Exception {
-
+		logger.info("minCallSetup -> saveOrUpdateMinCallSetup");
 		try {
 			MinimumCallSetup minimumCallSetup = new MinimumCallSetup();
 			if (minimumCallSetupDto.getHgMinCallAssignmentId() != null && minimumCallSetupDto.getHgMinCallAssignmentId() > 0) {
@@ -62,15 +60,25 @@ public class MinimumCallSetupServiceImpl extends ConcurrencyControllServiceUtili
 				minimumCallSetup.setUpdateCount(minimumCallSetupDto.getUpdateCount() + 1);
 			}
 			minimumCallSetup.setUpdateDatetime(new Date());
-
+			if (minimumCallSetup.getContractUnionScheduleId() == null || minimumCallSetup.getContractUnionScheduleId() == 0) {
+				minimumCallSetup.setContractUnionScheduleId(null);
+			}
+			if (minimumCallSetup.getContractUnionScheduleOccupationId() == null || minimumCallSetup.getContractUnionScheduleOccupationId() == 0) {
+				minimumCallSetup.setContractUnionScheduleOccupationId(null);
+			}
+			if (minimumCallSetup.getUnionContractId() == null || minimumCallSetup.getUnionContractId() == 0) {
+				minimumCallSetup.setUnionContractId(null);
+			}
+			
 			minimumCallSetup = this.minimumCallSetupDao.saveOrUpdateMinimumCallSetup(minimumCallSetup);
-			logger.info("minCallSetup -> saveOrUpdateMinCallSetup");
+
 			BeanUtils.copyProperties(minimumCallSetup, minimumCallSetupDto);
-			if(minimumCallSetupDto.getDeleted() != 1) {
+			if (minimumCallSetupDto.getDeleted() != 1) {
 				minimumCallSetupDto = minimumCallSetupDao.getMinimumCallSetupListById(minimumCallSetupDto.getHgMinCallAssignmentId());
 			}
 			return minimumCallSetupDto;
 		} catch (Exception e) {
+			e.printStackTrace();
 			throw e;
 		}
 	}
@@ -79,5 +87,4 @@ public class MinimumCallSetupServiceImpl extends ConcurrencyControllServiceUtili
 		this.minimumCallSetupDao = minimumCallSetupDao;
 	}
 
-	
 }
