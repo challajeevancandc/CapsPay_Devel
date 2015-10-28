@@ -152,10 +152,11 @@ Ext.define('CapsPay.view.adminview.eor.taxpayments.TaxPayment', {
 			xtype : 'customgrid',
 			//this model  name property is used to add  column level filter based upon model data type
 			modelName : 'CapsPay.model.eor.TaxPayment',
-			selType : 'checkboxmodel',
+			selType : 'cellmodel',
 			reference : 'taxPaymentGrid',
 			selModel: {
-	            selType: 'cellmodel'
+	            selType: 'checkboxmodel',
+	            minWidth : 20
 	        },
 		    plugins: [
 		        Ext.create('Ext.grid.plugin.CellEditing', {

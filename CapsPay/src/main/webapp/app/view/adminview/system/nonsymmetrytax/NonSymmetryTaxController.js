@@ -17,11 +17,13 @@ Ext.define('CapsPay.view.adminview.system.nonsymmetrytax.NonSymmetryTaxControlle
     
     onEorSelect : function(cmb, rec, eOpts) {
     	var eorId = this.lookupReference('cmbEorList');
-    	var clientStore = this.lookupReference('clientItemSelectorField');
+    	var clientStore = this.lookupReference('clientItemSelectorField');    
+    	
 		clientStore.getStore().getProxy().setExtraParams({
 			'eorId' : eorId.getValue()
 		});
 		clientStore.getStore().load();
+		clientStore.clearFilter();
     },
     
     onSaveBtnClick : function(btn) {    	
@@ -38,7 +40,7 @@ Ext.define('CapsPay.view.adminview.system.nonsymmetrytax.NonSymmetryTaxControlle
 			}
 		}
     },
-    
+	
     isValidContent : function(){
     	var me = this;
     	var taxTypeCombo = me.lookupReference('taxTypeCombo').getValue();

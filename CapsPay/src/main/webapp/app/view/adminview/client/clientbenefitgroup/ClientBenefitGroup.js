@@ -35,7 +35,7 @@ Ext.define('CapsPay.view.adminview.client.clientbenefitgroup.ClientBenefitGroup'
 						modelName : 'CapsPay.model.client.ClientBenefitGroup',
 						reference : 'clientBenefitGroupGrid',
 						columns : [ {
-							xtype : 'rownumberer'
+							xtype : 'rownumberer', minWidth : 30
 						}, {
 							text : 'Client Benefit Group Id',
 							minWidth : 120,
