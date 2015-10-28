@@ -38,6 +38,7 @@ Ext.define('CapsPay.view.adminview.setup.benefitgroup.BenefitGroupForm', {
 	{
 		xtype : 'customtextfield',
 		fieldLabel : 'Benefit Group',
+		vtype : 'spaceNotAllowed',
 		anchor : '70%',
 		maxWidth : 300,
 		allowBlank : false,
@@ -46,6 +47,7 @@ Ext.define('CapsPay.view.adminview.setup.benefitgroup.BenefitGroupForm', {
 	}, {
 		xtype : 'customtextfield',
 		fieldLabel : 'Description',
+		vtype : 'spaceNotAllowed',
 		anchor : '70%',
 		allowBlank : false,
 		maxLength : 40,
@@ -120,7 +122,6 @@ Ext.define('CapsPay.view.adminview.setup.benefitgroup.BenefitGroupForm', {
 		listConfig : {
 			minWidth : 300
 		},
-		allowBlank : false,
 		valueField : 'iso',
 		displayField : 'name',
 		queryMode : 'local',

@@ -17,8 +17,9 @@ Ext.define('CapsPay.view.adminview.client.clientotpremiummultipliers.ClientOtPre
 					// For  ot based on hours combo store
 					populateOtBasedOnHours : function() {
 						var clientCmb = Ext.ComponentQuery.query('#headerClientComboItemId')[0];
-						if(clientCmb.getSelectedRecord())
-						this.lookupReference('clientNameDispField').setValue(clientCmb.getSelectedRecord().get('clientName'));
+						if(clientCmb.getSelectedRecord()) {
+							this.lookupReference('clientNameDispField').setValue(clientCmb.getSelectedRecord().get('clientName'));
+						}
 					},
 
 					onOtBasedOnHoursSelect : function(cmb, rec, eOpts) {
@@ -51,6 +52,7 @@ Ext.define('CapsPay.view.adminview.client.clientotpremiummultipliers.ClientOtPre
 
 					//overriding save functionality
 					onSaveBtnClick : function(btn) {
+						debugger;
 						this.currentForm = this.lookupReference('clientOtPremiumMultiplierForm');
 						this.currentGrid = this.lookupReference('clientOtPremiumMultiplierGrid');
 						var clientCmb = Ext.ComponentQuery.query('#headerClientComboItemId')[0];

@@ -42,7 +42,7 @@ Ext.define('CapsPay.view.adminview.setup.contractunions.ContractUnionModel', {
 				type : 'ajax',
 				url :'unionController/getUnionComboList',
 				reader : {
-					type : 'array',
+					type : 'json',
 					rootProperty : ''
 				}
 			}

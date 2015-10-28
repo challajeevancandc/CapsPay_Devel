@@ -18,7 +18,7 @@ Ext.define('CapsPay.view.adminview.client.clients.ClientsForm',
 	},
 	fieldDefaults : {
 		labelSeparator : '',
-		labelWidth : 140
+		labelWidth : 140,
 	},
 	items : [
 
@@ -89,9 +89,12 @@ Ext.define('CapsPay.view.adminview.client.clients.ClientsForm',
 												{
 													xtype : 'customtextfield',
 													fieldLabel : 'FEIN Number',
+													allowBlank : false,
 													margin : '0 0 0 10',
 													labelWidth : 100,
 													flex : 1,
+													reference : 'txtFeinNumber',
+													minLength :9,
 													maxLength : 10,
 													plugins : [ new CapsPay.util.InputTextMask('99-9999999') ],
 													// maxWidth:250,

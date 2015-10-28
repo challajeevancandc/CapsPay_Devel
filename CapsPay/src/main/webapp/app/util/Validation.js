@@ -20,6 +20,14 @@ Ext.define('CapsPay.util.Validation', {
 			}(),
 			'txtlastName' : 'Last Name may only have characters A-Z , \"-\" , \" ` \" and \",\"',
 			 
+			'spaceNotAllowed' : function() {
+//				var re = /^\d{3}-\d{2}-\d{4}$/;
+				var re = /^[-_a-zA-Z0-9]+(\s+[-_a-zA-Z0-9]+)*$/;
+				return function(v) {
+					return re.test(v);
+				};
+			}(),
+			'txtfield' : 'First letter could not be space',
 			// number Only vtype validation function
 		    numberOnly : function(val, field) {
 		    	var regExp = /^\.?\d+$/;
@@ -52,7 +60,7 @@ Ext.define('CapsPay.util.Validation', {
 	            return true;
 	        },
 
-	        daterangeText: 'Start date must be less than end date'
+	        daterangeText: 'Start date must be less than end date',
 		});
 		
 		// End

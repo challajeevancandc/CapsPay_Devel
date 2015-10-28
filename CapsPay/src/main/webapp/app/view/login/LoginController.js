@@ -20,7 +20,6 @@ Ext.define('CapsPay.view.login.LoginController', {
 	    	    method: 'POST',
 	    	    success : function(conn, response, options, eOpts) {
 					var result = Ext.JSON.decode(conn.responseText, true); // #1
-
 					if (!result) { 
 						result = {};
 						result.loginSuccess = false;
@@ -36,8 +35,20 @@ Ext.define('CapsPay.view.login.LoginController', {
 						// Add the main view to the viewport
 						Ext.widget('app-main');
 						// Display login user
+						var systemMsg = '<p id="prodMaintenanceMsg" class="capspay marquee"><span>'+result.systemMessage+'</span></p>';
 						Ext.ComponentQuery.query('#loggedInUserDisplayLbl')[0].setText(Ext.util.Format.ellipsis(user, 25, false));
-
+						
+						
+						if (result.systemMessage != undefined && result.systemMessage != "") {
+							Ext.get('prodMaintenanceMessage').update(systemMsg);
+							Ext.Msg.show({
+								title : 'Info',
+								msg : result.systemMessage,
+								icon : Ext.Msg.INFO,
+								buttons : Ext.Msg.OK
+							});
+						}
+						
 					} else if (result.loginSuccess == false) {
 						Ext.Msg.show({
 							title : 'Error',
