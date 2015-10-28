@@ -5,7 +5,6 @@ import java.util.List;
 
 import javax.persistence.EntityManager;
 import javax.persistence.PersistenceContext;
-import javax.persistence.Query;
 
 import org.mybatis.spring.SqlSessionTemplate;
 import org.slf4j.Logger;
@@ -15,6 +14,7 @@ import org.springframework.stereotype.Repository;
 
 import com.capspay.dao.setup.UnionDao;
 import com.capspay.dto.combo.UnionComboDto;
+import com.capspay.dto.setup.UnionDto;
 import com.capspay.model.setup.Union;
 
 /**
@@ -35,12 +35,9 @@ public class UnionDaoImpl implements UnionDao {
 	private SqlSessionTemplate sessionTemplate;
 	
 	@Override
-	@SuppressWarnings("unchecked")
-	public List<Union> getUnionList() {
+	public List<UnionDto> getUnionList() {
 		logger.info("UnionDaoImpl -> getUnionList");
-		List<Union> unionList = new ArrayList<Union>();
-		unionList = entityManager.createNamedQuery(Union.GET_UNION_LIST).getResultList();
-		return unionList;
+		return sessionTemplate.selectList("unionSqlMap.getUnionList");
 	}
 
 	/**
@@ -48,18 +45,9 @@ public class UnionDaoImpl implements UnionDao {
 	 */
 	@Override
 	public Union saveOrUpdateUnion(Union union) {
+		System.out.println("UnionDaoImpl -> saveOrUpdateUnion");
 		logger.info("UnionDaoImpl -> saveOrUpdateUnion");
-		if (union.getDeleted() == 1) {
-			Long cnt = checkUnionIsInUseOrNot(union.getUnionLocalId());
-			if (cnt > 0) {
-				union.setUpdateCount(-2);
-			} else {
-				union = entityManager.merge(union);
-			}
-		} else {
-			union = entityManager.merge(union);
-		}
-		return union;
+		return entityManager.merge(union);
 	}
 	
 	/**
@@ -68,19 +56,9 @@ public class UnionDaoImpl implements UnionDao {
 	 * @return
 	 */
 	
-	public Long checkUnionIsInUseOrNot(final Long unionLocalId) {
+	public Integer checkUnionIsInUseOrNot(final Long unionLocalId) {
 		logger.info("UnionDaoImpl -> checkUnionIsInUseOrNot");
-		Long cnt = 0L;
-
-		Query query = entityManager.createNativeQuery("SELECT MAX(t1.idUnionLocal) FROM ax_union_local t1 "
-						+ "INNER JOIN hg_union_contract t2 ON t2.idUnionLocal=t1.idUnionLocal "
-						+ "INNER JOIN em_project_employee t3 ON t3.idContract=t2.idContract "
-						+ "WHERE t1.idUnionLocal = :unionLocalId");
-		query.setParameter("unionLocalId", unionLocalId);
-		Number count = (Number) query.getSingleResult();
-		if (count != null)
-			cnt = count.longValue();
-		return cnt;
+		return sessionTemplate.selectOne("unionSqlMap.checkUnionIsInUseOrNot", unionLocalId);
 	}
 
 	/**
