@@ -109,7 +109,7 @@ Ext.define('CapsPay.view.adminview.system.paytypemapping.PayTypeMappingForm', {
 			minWidth : 350
 		},
 		maxWidth : 400,
-		allowBlank : false,
+	/*	allowBlank : false,*/
 		forceSelection : true,
 		valueField : 'contractId',
 		displayField : 'contractName',

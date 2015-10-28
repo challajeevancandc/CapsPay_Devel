@@ -118,7 +118,7 @@ Ext.define('CapsPay.model.system.PayTypeMapping', {
 				type : 'int'
 			},
 			{
-				name : 'updateId',
+				name : 'userId',
 				type : 'string'
 			},
 			{
