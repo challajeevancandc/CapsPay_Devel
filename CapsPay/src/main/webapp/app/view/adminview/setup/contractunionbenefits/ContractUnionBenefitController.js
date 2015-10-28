@@ -21,7 +21,6 @@ Ext.define('CapsPay.view.adminview.setup.contractunionbenefits.ContractUnionBene
 	},
 
 	onContractSelect : function(cmb, rec, eOpts) {
-		debugger;
 		var contractNameCmb = this.lookupReference('contractNameCombo');
 		var unionLocalStore = this.getStore('contractUnionComboListByContractId');
 		
@@ -36,7 +35,6 @@ Ext.define('CapsPay.view.adminview.setup.contractunionbenefits.ContractUnionBene
 	
 
 	onUnionLocalSelect : function(cmb, rec, eOpts) {
-	debugger;
 	var contractUnionCmb = this.lookupReference('unionLocalCombo');
 	var contractUnionBenefitStore = this.getStore('setupContractUnionBenefitList');
 	
