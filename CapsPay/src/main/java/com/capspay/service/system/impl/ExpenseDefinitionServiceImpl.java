@@ -85,6 +85,7 @@ public class ExpenseDefinitionServiceImpl extends ConcurrencyControllServiceUtil
 				ExpenseScaleRate expenseScaleRate = new ExpenseScaleRate();
 				BeanUtils.copyProperties(expenseDefinitionDto.getExpenseScaleRateList().get(0), expenseScaleRate);
 				expenseScaleRate.setUpdateDatetime(new Date());
+				expenseScaleRate.setExpenseDefinitionId(expenseDefinition.getExpenseDefinitionId());
 				expenseScaleRate = expenseDefinitionDao.saveOrUpdateExpenseScaleRate(expenseScaleRate);
 			}
 
