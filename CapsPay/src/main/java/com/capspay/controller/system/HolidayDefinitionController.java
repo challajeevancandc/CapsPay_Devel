@@ -41,7 +41,7 @@ public class HolidayDefinitionController extends ErrorHandlingController {
 		return holidayDefinitionDtos;
 	}
 
-	// For adding/Updating/Deleting(means just update deleted column) LookUp
+	// For adding/Updating/Deleting(means just update deleted column) holidayDefinition
 	// table data
 	@RequestMapping(value = "/holidayDefinitionController/saveOrUpdateHolidayDefinition", method = RequestMethod.POST)
 	public @ResponseBody

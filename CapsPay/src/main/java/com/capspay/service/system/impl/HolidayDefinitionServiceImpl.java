@@ -1,6 +1,7 @@
 package com.capspay.service.system.impl;
 
 import java.util.ArrayList;
+import java.util.Date;
 import java.util.List;
 
 import org.slf4j.Logger;
@@ -52,22 +53,27 @@ public class HolidayDefinitionServiceImpl extends ConcurrencyControllServiceUtil
 	 * adding Holiday Definition values to database.
 	 */
 	@Override
-	public HolidayDefinitionDto saveOrUpdateHolidayDefinition(HolidayDefinitionDto holidayDefinitionDto) throws  Exception {
+	public HolidayDefinitionDto saveOrUpdateHolidayDefinition(HolidayDefinitionDto holidayDefinitionDto) throws Exception {
 		logger.info("HolidayDefinitionServiceImpl -> saveOrUpdateHolidayDefinition");
-		try{
-		HolidayDefinition holidayDefinition = new HolidayDefinition();
-		if (holidayDefinitionDto.getHolidayDefinitionId() != null || holidayDefinitionDto.getHolidayDefinitionId() > 0) {
-			holidayDefinition = (HolidayDefinition) getEntityById(HolidayDefinition.class, holidayDefinitionDto.getHolidayDefinitionId());	
-			checkConcurrencyControl(holidayDefinition.getUpdateCount(), holidayDefinitionDto.getUpdateCount());
-		}
-		BeanUtils.copyProperties(holidayDefinitionDto, holidayDefinition);
-		if (holidayDefinition.getHolidayDefinitionId() <= 0) {
-			holidayDefinition.setHolidayDefinitionId(null);
-		}
-		holidayDefinition = this.holidayDefinitionDao.saveOrUpdateHolidayDefinition(holidayDefinition);
-		BeanUtils.copyProperties(holidayDefinition, holidayDefinitionDto);
-		return holidayDefinitionDto;
+		try {
+			HolidayDefinition holidayDefinition = new HolidayDefinition();
+			if (holidayDefinitionDto.getHolidayDefinitionId() != null && holidayDefinitionDto.getHolidayDefinitionId() > 0) {
+				holidayDefinition = (HolidayDefinition) getEntityById(HolidayDefinition.class, holidayDefinitionDto.getHolidayDefinitionId());
+				checkConcurrencyControl(holidayDefinition.getUpdateCount(), holidayDefinitionDto.getUpdateCount());
+			}
+			BeanUtils.copyProperties(holidayDefinitionDto, holidayDefinition);
+			if (holidayDefinition.getHolidayDefinitionId() == null || holidayDefinition.getHolidayDefinitionId() <= 0) {
+				holidayDefinition.setHolidayDefinitionId(null);
+				holidayDefinition.setUpdateCount(0);
+			} else {
+				holidayDefinition.setUpdateCount(holidayDefinitionDto.getUpdateCount() + 1);
+			}
+			holidayDefinition.setUpdateDatetime(new Date());
+			holidayDefinition = this.holidayDefinitionDao.saveOrUpdateHolidayDefinition(holidayDefinition);
+			BeanUtils.copyProperties(holidayDefinition, holidayDefinitionDto);
+			return holidayDefinitionDto;
 		} catch (Exception e) {
+			e.printStackTrace();
 			throw e;
 		}
 	}
