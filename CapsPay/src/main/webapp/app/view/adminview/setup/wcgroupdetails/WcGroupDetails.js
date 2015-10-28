@@ -129,11 +129,13 @@ Ext.define('CapsPay.view.adminview.setup.wcgroupdetails.WcGroupDetails', {
 			text : 'Rate',
 			minWidth : 200,
 			flex : 1,
+			renderer:  Ext.util.Format.numberRenderer('0.00'),
 			dataIndex : 'rate'
 		}, {
 			text : 'Limit',
 			minWidth : 200,
 			flex : 1,
+			renderer:  Ext.util.Format.numberRenderer('0.00'),
 			dataIndex : 'limit'
 		}, {
 			text : 'Effective Date',
