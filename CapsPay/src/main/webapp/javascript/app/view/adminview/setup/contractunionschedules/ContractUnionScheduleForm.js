@@ -331,9 +331,11 @@ Ext.define('CapsPay.view.adminview.setup.contractunionschedules.ContractUnionSch
 				    keyNavEnabled : false,
 				    mouseWheelEnabled : false,
 				    allowDecimals : false,
+				    allowBlank : false,
 					fieldLabel : 'Guarantee Days',
 					width : '40%',
 					maxWidth : 310,
+					maxValue : 9999,
 					name : 'guaranteeDays'
 				}, {
 					xtype : 'customnumberfield',
