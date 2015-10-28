@@ -1,14 +1,16 @@
 package com.capspay.service.setup.impl;
 
-import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
+
 import javax.transaction.Transactional;
+
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+
 import com.capspay.dao.setup.UnionDao;
 import com.capspay.dto.combo.UnionComboDto;
 import com.capspay.dto.setup.UnionDto;
@@ -39,15 +41,9 @@ public class UnionServiceImpl extends ConcurrencyControllServiceUtility implemen
 	public List<UnionDto> getUnionList() throws Exception {
 		logger.info("UnionServiceImpl -> getUnionList");
 		try {
-			List<Union> unionList = unionDao.getUnionList();
-			List<UnionDto> result = new ArrayList<UnionDto>();
-			for (Union union : unionList) {
-				UnionDto unionDto = new UnionDto();
-				BeanUtils.copyProperties(union, unionDto);
-				result.add(unionDto);
-			}
-			return result;
+			return this.unionDao.getUnionList();
 		} catch (Exception e) {
+			e.printStackTrace();
 			throw e;
 		}
 	}
@@ -59,6 +55,7 @@ public class UnionServiceImpl extends ConcurrencyControllServiceUtility implemen
 	@Override
 	public UnionDto saveOrUpdateUnion(UnionDto unionDto) throws Exception {
 		logger.info("UnionServiceImpl -> saveOrUpdateUnion");
+		Integer rowInUse = 0;
 		try {
 			Union union = new Union();
 			if (unionDto.getUnionLocalId() != null && unionDto.getUnionLocalId() > 0) {
@@ -74,10 +71,20 @@ public class UnionServiceImpl extends ConcurrencyControllServiceUtility implemen
 				union.setUpdateCount(unionDto.getUpdateCount() + 1);
 			}
 			union.setUpdateDatetime(new Date());
-			union = this.unionDao.saveOrUpdateUnion(union);
-			BeanUtils.copyProperties(union, unionDto);
+			if (unionDto.getDeleted() == 1) {
+				rowInUse = this.unionDao.checkUnionIsInUseOrNot(unionDto.getUnionLocalId());
+			}
+			if (rowInUse > 0) {
+				unionDto.setUpdateCount(-2);
+				unionDto.setDeleted(0);
+				union.setDeleted(0);
+			} else {
+				union = this.unionDao.saveOrUpdateUnion(union);
+				BeanUtils.copyProperties(union, unionDto);
+			}
 			return unionDto;
 		} catch (Exception e) {
+			e.printStackTrace();
 			throw e;
 		}
 	}
@@ -95,6 +102,7 @@ public class UnionServiceImpl extends ConcurrencyControllServiceUtility implemen
 			List<UnionComboDto> unionComboList = unionDao.getUnionComboList(filterParam);
 			return unionComboList;
 		} catch (Exception e) {
+			e.printStackTrace();
 			throw e;
 		}
 	}
@@ -112,6 +120,7 @@ public class UnionServiceImpl extends ConcurrencyControllServiceUtility implemen
 			List<UnionComboDto> unionComboListByContractType = unionDao.getUnionComboListByContractType(contractType);
 			return unionComboListByContractType;
 		} catch (Exception e) {
+			e.printStackTrace();
 			throw e;
 		}
 	}

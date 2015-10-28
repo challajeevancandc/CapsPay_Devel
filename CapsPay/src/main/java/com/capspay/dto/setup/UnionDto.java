@@ -28,6 +28,7 @@ public class UnionDto implements Serializable {
 	private Date updateDatetime;
 	private Long updateUser;
 	private String message = "";
+	private String updateUserId; //Login name
 
 	
 	public Long getUnionLocalId() {
@@ -196,6 +197,14 @@ public class UnionDto implements Serializable {
 
 	public void setMessage(String message) {
 		this.message = message;
+	}
+
+	public String getUpdateUserId() {
+		return updateUserId;
+	}
+
+	public void setUpdateUserId(String updateUserId) {
+		this.updateUserId = updateUserId;
 	}
 
 	
