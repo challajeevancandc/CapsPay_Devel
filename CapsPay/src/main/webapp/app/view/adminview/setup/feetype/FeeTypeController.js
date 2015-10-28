@@ -25,7 +25,6 @@ Ext.define('CapsPay.view.adminview.setup.feetype.FeeTypeController', {
 	onGridRecordSelect : function(view, selectedRecord, item, index, event) {
 		if (selectedRecord != undefined) {
 			//Getting the current form object
-			debugger;
 			this.currentForm = this.lookupReference('feeTypeForm');
 			// load record in form
 			this.currentForm.loadRecord(selectedRecord);
@@ -60,7 +59,6 @@ Ext.define('CapsPay.view.adminview.setup.feetype.FeeTypeController', {
 	
 	// Saving/Updating the form
 	onSaveBtnClick : function(btn) {
-		debugger;
 		this.currentForm = this.lookupReference('feeTypeForm');
 		this.currentGrid = this.lookupReference('feeTypeGrid');
 		var formFieldValues = this.currentForm.getValues();
