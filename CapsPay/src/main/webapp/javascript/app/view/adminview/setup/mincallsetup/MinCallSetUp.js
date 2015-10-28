@@ -132,6 +132,7 @@ Ext.define('CapsPay.view.adminview.setup.mincallsetup.MinCallSetUp', {
 			text : 'Min Call Hours',
 			dataIndex : 'minimumCallHours',
 			//flex : 1,
+			renderer:  Ext.util.Format.numberRenderer('0.00'),
 			minWidth : 150
 		}, {
 			text : 'RPV Min Call Hours',

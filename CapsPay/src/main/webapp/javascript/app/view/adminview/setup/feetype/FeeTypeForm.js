@@ -576,6 +576,18 @@ Ext.define('CapsPay.view.adminview.setup.feetype.FeeTypeForm', {
 //			name : ''
 //		}]
 //	},
+
+	{
+		xtype : 'checkbox',
+		inputValue : 1,
+		uncheckedValue : 0,
+		fieldLabel : 'Exclude?',
+		labelWidth : 170,
+		bind : {
+			hidden : '{!cbBasedOnWcomp.checked}'
+		},
+		name : 'isExcludeWorkersCompensationType'
+	},
 	{       
 		xtype : 'form',
 		reference : 'feeTypeWCompForm',
@@ -592,14 +604,6 @@ Ext.define('CapsPay.view.adminview.setup.feetype.FeeTypeForm', {
 			name : 'feeWorkersCompensationId',
 			anchor : '70%'
 		},
-		{
-			xtype : 'checkbox',
-			inputValue : 1,
-			uncheckedValue : 0,
-			fieldLabel : 'Exclude?',
-			labelWidth : 170,
-			name : 'isExcludeWorkersCompensationType'
-		},
 		{       
 			xtype : 'form',
 			border : false,
@@ -613,12 +617,13 @@ Ext.define('CapsPay.view.adminview.setup.feetype.FeeTypeForm', {
 	            xtype: 'itemselector',
 	            submitValue : false,
 	            //name: 'itemselector',
-	            id : 'wcompType-itemSelector',
-	            reference : 'itemSelectorField',
+//	            id : 'workersCompensationType',
+	            reference : 'workersCompensationType',
 	            border : false,
-//	            anchor: '100%',
+	            anchor: '100%',
 	           // fieldLabel: 'ItemSelector',
-	            imagePath: '../ux/images/',
+//	            imagePath: '../ux/images/',
+	            buttons: ['add', 'remove'],
 	            store :{
 	            	model : 'CapsPay.model.system.WcType',
 	    			autoLoad : true,

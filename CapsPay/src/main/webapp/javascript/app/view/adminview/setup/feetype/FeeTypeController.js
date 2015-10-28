@@ -25,20 +25,33 @@ Ext.define('CapsPay.view.adminview.setup.feetype.FeeTypeController', {
 	onGridRecordSelect : function(view, selectedRecord, item, index, event) {
 		if (selectedRecord != undefined) {
 			//Getting the current form object
+			debugger;
 			this.currentForm = this.lookupReference('feeTypeForm');
 			// load record in form
 			this.currentForm.loadRecord(selectedRecord);
 			// setting the contract name and contract scale rate
-			if(selectedRecord.get('feeWorkersCompensationDtoList').length > 0){
-				this.feeWorkersCompensationDtoList = selectedRecord.get('feeWorkersCompensationDtoList');
-				for(var i =0 ; i < this.feeWorkersCompensationDtoList.length ; i++){
-					this.lookupReference('itemSelectorField').setValue(this.feeWorkersCompensationDtoList[i].workersCompensationType);
-				}
-				this.lookupReference('txtFeeWorkersCompensationId').setValue(this.feeWorkersCompensationDtoList[0].feeWorkersCompensationId);
+			var feeWorkersCompensationDtoList = [];
+			feeWorkersCompensationDtoList = selectedRecord.get('feeWorkersCompensationDtoList');
+			// Check for deactivated sets.
+            
+            if (feeWorkersCompensationDtoList) {
+            	var json = [];
+    			// json = '[';
+    			var deactivatedSets = "";
+	            for(var i =0 ; i < feeWorkersCompensationDtoList.length ; i++) {
+	                if (feeWorkersCompensationDtoList[i].workersCompensationType) {
+	                    if (deactivatedSets.length > 0) deactivatedSets += '","';
+	                    deactivatedSets += feeWorkersCompensationDtoList[i].workersCompensationType;
+	                    json[i] = feeWorkersCompensationDtoList[i].workersCompensationType; 
+	                }
+	            }
+	            //json += '"' + deactivatedSets + '"' + ']';
+				
+				var itemSelectorField = this.lookupReference('workersCompensationType');
+				itemSelectorField.setValue(json);
 			}
-			else{
-				this.feeWorkersCompensationDtoList = [];
-			}
+//			itemSelectorField.setValue(["ACTOR", "BUS DRIVER"]);
+			
 			// calling this mixin function to enable the toolbar
 			// buttons like save/delete/duplicate
 			this.enableButtonsOnRecordSelection(this.currentForm);
@@ -57,10 +70,8 @@ Ext.define('CapsPay.view.adminview.setup.feetype.FeeTypeController', {
 		var itemSelectorField = this.lookupReference('itemSelectorField').getValue();
 		Ext.apply(itemSelectorField,feeWorkersCompensation);
 		
-		feeWorkersCompensationId : (this.feeWorkersCompensationId != undefined ) ? this.feeWorkersCompensationId : null;
 		var feeWorkersCompensationDtoList = [];
 		feeWorkersCompensationDtoList.push(itemSelectorField);
-		feeWorkersCompensationDtoList.feeWorkersCompensationId = feeWorkersCompensationId;
 		/*this.expenseScaleRateList = [{
 			contractId : (this.lookupReference('contractNameCombo').getValue() != null) ? this.lookupReference('contractNameCombo').getValue() : null,
 			expenseDefinitionId : formFieldValues.expenseDefinitionId != '' ? formFieldValues.expenseDefinitionId : null,
