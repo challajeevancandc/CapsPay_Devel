@@ -1,9 +1,0 @@
-{
-"LongDayRules":[
-{ 'longDayName': 'DGA-COMMERCIAL - NEW',  "id":"16",  "description":"DGA - COMMERCIAL - NEW", "IsActive":"1",  "numberOfHours":"10.00","updateCount":"0","penaltyStartHours":"12.00","elapsedHours":"1","includeTravel":"1","replaceHoursAfterPenalty":"1","DetailIndex":"1"},
-{ 'longDayName': 'DGA-COMMERCIAL - NEW1',  "id":"17",  "description":"DGA - COMMERCIAL - NEW1", "IsActive":"0",  "numberOfHours":"13.00","updateCount":"2","penaltyStartHours":"14.00","elapsedHours":"0","includeTravel":"0","replaceHoursAfterPenalty":"0","DetailIndex":"2"},
-{ 'longDayName': 'DGA-COMMERCIAL - NEW2',  "id":"18",  "description":"DGA - COMMERCIAL - NEW2", "IsActive":"0",  "numberOfHours":"15.00","updateCount":"3","penaltyStartHours":"11.00","elapsedHours":"0","includeTravel":"1","replaceHoursAfterPenalty":"1","DetailIndex":"3"},
-{ 'longDayName': 'DGA-COMMERCIAL - NEW3',  "id":"18",  "description":"DGA - COMMERCIAL - NEW7", "IsActive":"1",  "numberOfHours":"12.00","updateCount":"5","penaltyStartHours":"10.00","elapsedHours":"1","includeTravel":"0","replaceHoursAfterPenalty":"1","DetailIndex":"4"}
-]
-}
-     		       

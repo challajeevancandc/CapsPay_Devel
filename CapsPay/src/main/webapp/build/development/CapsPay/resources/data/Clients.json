@@ -1,9 +1,0 @@
-{
-"Clients":[
-{'clientName': '1 AND 4 PRODUCTIONS, INC.', "clientType":"COMMERCIAL", "amDept":"", "userIdPrefix":"1and4pro", "timecardSOW":"SUNPRIOR", "IsActive":"1", "projectCount":"7", "isSendCheckToClient":"0"},
-{'clientName': 'ABC STUDIOS "SECRETS AND LIES"', "clientType":"EXTRAS", "amDept":"", "userIdPrefix":"abcstudi", "timecardSOW":"ANY", "IsActive":"1", "projectCount":"2", "isSendCheckToClient":"0"},
-{'clientName': 'BARK BARK, LLC INTERSTITIAL', "clientType":"COMMERCIAL", "amDept":"CR", "userIdPrefix":"barkbark", "timecardSOW":"SUNPRIOR", "IsActive":"0", "projectCount":"12", "isSendCheckToClient":"0"},
-{'clientName': 'C ENTERTAINMENT INC.', "clientType":"COMMERCIAL", "amDept":"CR", "userIdPrefix":"c-ent", "timecardSOW":"SUNPRIOR", "IsActive":"0", "projectCount":"11", "isSendCheckToClient":"0"}
-
-]
-}
