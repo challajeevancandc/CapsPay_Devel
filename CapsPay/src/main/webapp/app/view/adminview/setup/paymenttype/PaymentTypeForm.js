@@ -1,0 +1,396 @@
+/**
+ * Admin's setup - PaymentType form
+ * 
+ * @author kshahu
+ */
+
+Ext.define('CapsPay.view.adminview.setup.paymenttype.PaymentTypeForm', {
+	extend : 'CapsPay.view.common.CustomForm',
+	requires : [ 'CapsPay.view.common.CustomForm' ],
+	xtype : 'setup-paymenttypeform',
+	bodyPadding : '5 0 5 10',
+	autoScroll : true,
+	layout : {
+		type : 'anchor',
+		align : 'stretch',
+		pack : 'start'
+	},
+	defaults : {
+		
+	},
+	fieldDefaults :{
+		labelWidth : 130,
+		labelSeparator : ''
+	},
+	items : [
+	/* hidden field is used to save the form */
+	{
+		xtype : 'customtextfield',
+		fieldLabel : 'PaymentTypeId',
+		hidden : true,
+		name : 'paymentTypeId',
+		anchor : '70%'
+	}, {
+		xtype : 'customtextfield',
+		fieldLabel : 'UpdateCount',
+		hidden : true,
+		name : 'updateCount',
+		anchor : '70%'
+	},
+	/* eof the hidden field */
+	{
+		xtype : 'customtextfield',
+		fieldLabel : 'Payment Type',
+		anchor : '70%',
+		maxWidth : 300,
+		allowBlank : false,
+		style : {
+			marginLeft : '10px;'
+		},
+		marginLeft : '10',
+		maxLength : 20,
+		name : 'paymentType'
+	}, {
+		xtype : 'container',
+		layout : 'hbox',
+		anchor : '100%',
+		defaults : {
+			labelWidth : 130,
+			margin : '0 0 5 10'
+		},
+		items : [ {
+			xtype : 'customtextfield',
+			fieldLabel : 'Description',
+			// anchor : '70%',
+			width : '50%',
+			allowBlank : false,
+			maxLength : 40,
+			maxWidth : 400,
+			name : 'description'
+		}, {
+			xtype : 'combo',
+			selectOnFocus : true,
+			fieldLabel : 'Status',
+			bind : {
+				store : '{statusList}'
+			},
+			valueField : 'id',
+			displayField : 'value',
+			queryMode : 'local',
+			allowBlank : false,
+			forceSelection : true,
+			labelWidth : 160,
+			width : '50%',
+			maxWidth : 300,
+			name : 'status'
+		}
+
+		]
+	}, {
+		xtype : 'container',
+		layout : 'hbox',
+		anchor : '100%',
+		defaults : {
+			labelWidth : 130,
+			margin : '0 0 5 10'
+		},
+		items : [ {
+			xtype : 'customnumberfield',
+			fieldLabel : 'Multiplier',
+			decimalPrecision : 4,
+			// anchor : '70%',
+			width : '50%',
+			allowBlank : false,
+			maxLength : 16,
+			maxWidth : 300,
+			name : 'scale'
+		}, {
+			xtype : 'tbspacer',
+			maxWidth : 90,
+			width : 90
+		}, {
+			xtype : 'numberfield',
+			fieldLabel : 'Sort Order',
+			hideTrigger : true,
+			keyNavEnabled : false,
+			mouseWheelEnabled : false,
+			minValue : 0,
+			width : '50%',
+			maxLength : 4,
+			allowBlank : false,
+			labelWidth : 160,
+			maxWidth : 300,
+			name : 'sortOrder'
+		}
+
+		]
+	}, {
+		xtype : 'container',
+		layout : 'hbox',
+		anchor : '100%',
+		defaults : {
+			labelWidth : 130,
+			margin : '0 0 5 10'
+		},
+		items : [ {
+			xtype : 'customtextfield',
+			fieldLabel : 'Revenue Mask',
+			anchor : '70%',
+			width : '50%',
+			allowBlank : false,
+			maxLength : 30,
+			maxWidth : 400,
+			name : 'revenueMask'
+		}, {
+			xtype : 'customtextfield',
+			fieldLabel : 'Corporate Revenue Mask',
+			width : '50%',
+			maxLength : 30,
+			allowBlank : false,
+			maxWidth : 300,
+			labelWidth : 160,
+			name : 'revenueMaskCorp'
+		} ]
+	}, {
+		xtype : 'container',
+		layout : 'hbox',
+		anchor : '100%',
+		defaults : {
+			labelWidth : 130,
+			margin : '0 0 5 10'
+		},
+		items : [ {
+			xtype : 'customtextfield',
+			fieldLabel : 'Expense Mask',
+			anchor : '70%',
+			width : '50%',
+			allowBlank : false,
+			maxLength : 30,
+			maxWidth : 400,
+			name : 'expenseMask'
+		}, {
+			xtype : 'customtextfield',
+			fieldLabel : 'Corporate Expense Mask',
+			width : '50%',
+			maxLength : 30,
+			labelWidth : 160,
+			allowBlank : false,
+			maxWidth : 300,
+			name : 'expenseMaskCorp'
+		} ]
+	}, {
+		xtype : 'tbspacer',
+		height : 10,
+		anchor : '100%'
+	}, {
+		xtype : 'container',
+		margin : '0 0 5 0',
+		layout : 'hbox',
+		anchor : '100%',
+		defaults : {
+			inputValue : 1,
+			uncheckedValue : 0
+		},
+		items : [ {
+			xtype : 'checkbox',
+			fieldLabel : 'Other Pay',
+			labelWidth : 130,
+			margin : '0 0 0 10',
+			width : '25%',
+			maxWidth : 150,
+			name : 'isSession'
+		}, {
+			xtype : 'checkbox',
+			fieldLabel : 'Vacation Pay',
+			labelWidth : 120,
+			margin : '0 0 0 10',
+			width : '25%',
+			maxWidth : 145,
+			name : 'isVacation'
+		}, {
+			xtype : 'checkbox',
+			fieldLabel : 'Taxable',
+			labelWidth : 90,
+			margin : '0 0 0 10',
+			width : '25%',
+			maxWidth : 155,
+			name : 'isTaxable'
+		}, {
+			xtype : 'checkbox',
+			fieldLabel : 'Expense',
+			labelWidth : 100,
+			width : '25%',
+			maxWidth : 150,
+			name : 'isExpense'
+		}, {
+			xtype : 'checkbox',
+			fieldLabel : 'Regular Pay',
+			labelWidth : 110,
+			width : '25%',
+			maxWidth : 150,
+			name : 'isRegularPay'
+		} ]
+	}, {
+		xtype : 'container',
+		margin : '0 0 5 0',
+		layout : 'hbox',
+		anchor : '100%',
+		defaults : {
+			inputValue : 1,
+			uncheckedValue : 0
+		},
+		items : [ {
+			xtype : 'checkbox',
+			fieldLabel : 'Multiple Rates',
+			labelWidth : 130,
+			margin : '0 0 0 10',
+			width : '25%',
+			maxWidth : 150,
+			name : 'isMultiple'
+		}, {
+			xtype : 'checkbox',
+			fieldLabel : 'Holiday Pay',
+			labelWidth : 120,
+			margin : '0 0 0 10',
+			width : '25%',
+			maxWidth : 145,
+			name : 'isHoliday'
+		}, {
+			xtype : 'checkbox',
+			fieldLabel : 'Fringeable',
+			labelWidth : 90,
+			margin : '0 0 0 10',
+			width : '25%',
+			maxWidth : 155,
+			name : 'isFringeable'
+		}, {
+			xtype : 'checkbox',
+			fieldLabel : 'Compable',
+			labelWidth : 100,
+			width : '25%',
+			maxWidth : 150,
+			name : 'isCompable'
+		}, {
+			xtype : 'checkbox',
+			fieldLabel : 'Overtime Pay',
+			labelWidth : 110,
+			width : '25%',
+			maxWidth : 150,
+			name : 'isOvertimePay'
+		} ]
+	}, {
+		xtype : 'container',
+		margin : '0 0 5 0',
+		layout : 'hbox',
+		anchor : '100%',
+		defaults : {
+			inputValue : 1,
+			uncheckedValue : 0
+		},
+		items : [ {
+			xtype : 'checkbox',
+			fieldLabel : 'Based on Usage',
+			labelWidth : 130,
+			margin : '0 0 0 10',
+			width : '25%',
+			maxWidth : 150,
+			name : 'isUsage'
+		}, {
+			xtype : 'checkbox',
+			fieldLabel : 'Miscellaneuos Pay',
+			labelWidth : 120,
+			margin : '0 0 0 10',
+			width : '25%',
+			maxWidth : 145,
+			name : 'isMisc'
+		}, {
+			xtype : 'checkbox',
+			fieldLabel : 'Feasable',
+			labelWidth : 90,
+			margin : '0 0 0 10',
+			width : '25%',
+			maxWidth : 155,
+			name : 'isFeesable'
+		}, {
+			xtype : 'checkbox',
+			fieldLabel : 'Commissionable',
+			labelWidth : 100,
+			width : '25%',
+			maxWidth : 150,
+			name : 'isCommissionable'
+		}, {
+			xtype : 'checkbox',
+			fieldLabel : 'Supplemental Pay',
+			labelWidth : 110,
+			width : '25%',
+			maxWidth : 150,
+			name : 'isSupplementalPay'
+		} ]
+	}, {
+		xtype : 'container',
+		margin : '0 0 5 0',
+		layout : 'hbox',
+		anchor : '100%',
+		defaults : {
+			inputValue : 1,
+			uncheckedValue : 0
+		},
+		items : [ {
+			xtype : 'checkbox',
+			labelWidth : 130,
+			margin : '0 0 0 10',
+			fieldLabel : 'Artist',
+			width : '25%',
+			maxWidth : 150,
+			name : 'isArtist'
+		}, {
+			xtype : 'checkbox',
+			fieldLabel : 'Show Hours',
+			labelWidth : 120,
+			margin : '0 0 0 10',
+			width : '25%',
+			maxWidth : 145,
+			name : 'isShowHours'
+		}, {
+			xtype : 'checkbox',
+			fieldLabel : 'Show Location',
+			labelWidth : 90,
+			margin : '0 0 0 10',
+			width : '25%',
+			maxWidth : 155,
+			name : 'isShowLocation'
+		}, {
+			xtype : 'checkbox',
+			fieldLabel : 'Sicktime Accrual',
+			labelWidth : 100,
+			width : '25%',
+			maxWidth : 150,
+			name : 'isSickTimeAccrual'
+		} ]
+	},/* {
+		xtype : 'tbspacer',
+		height : 5,
+		anchor : '100%'
+	},*/ {
+		xtype : 'container',
+		layout : 'hbox',
+		padding : '5 5 0 10',
+		items : [ {
+			xtype : 'displayfield',
+			fieldLabel : 'Last updated By'
+		}, {
+			xtype : 'displayfield',
+			name : 'updateUser'
+		}, {
+			xtype : 'displayfield',
+			labelSeparator : '',
+			margin : '0 0 0 10',
+			labelWidth : 15,
+			fieldLabel : ' @ '
+		}, {
+			xtype : 'displayfield',
+			margin : '0 0 0 10',
+			name : 'updateDatetime'
+		} ]
+	} ]
+});

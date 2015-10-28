@@ -1,0 +1,20 @@
+CACHE MANIFEST
+#rev2
+
+# Explicitly cached entries
+CACHE:
+index.html
+ext/build/ext-all-debug.js
+build/production/CapsPay/classic/resources/CapsPay-all_1.css 
+build/production/CapsPay/classic/resources/CapsPay-all_2.css 
+build/production/CapsPay/classic/resources/CapsPay-all.css
+resources/css/CapsPay.css
+build/production/CapsPay/classic/app.js
+
+
+# Resources that require the user to be online.
+NETWORK:
+
+
+#If source in inaccessible serve other file. for example: /index.php /index.html
+FALLBACK:

@@ -1,0 +1,150 @@
+/**
+ * Main's client - AccruedFringes view
+ * 
+ * @author svangara
+ */
+
+Ext.define('CapsPay.view.mainview.client.accruedfringes.AccruedFringes', {
+	extend : 'Ext.container.Container',
+	xtype : 'client-accruedfringes',
+	title : 'Project Accrued',
+	requires : [ 'Ext.container.Container',
+			'CapsPay.view.mainview.client.accruedfringes.AccruedFringesModel',
+			'CapsPay.view.mainview.client.accruedfringes.AccruedFringesController' ],
+	controller : 'client-accruedfringes-viewctrl',
+	viewModel : {
+		type : 'client-accruedfringes-viewmodel'
+	},
+	// added property to get the grid object and form dynamically
+	gridReference : 'accruedFringesGrid',
+	formReference : 'accruedFringesForm',
+	// End
+	layout : {
+		type : 'border',
+		align : 'stretch',
+		pack : 'start'
+	},
+	items : [{
+		region : 'north',
+		xtype : 'container',
+		margin : '5 5 5 5',
+		layout : {
+			type : 'hbox'
+		},
+		items : [ {
+			xtype : 'combo',
+			selectOnFocus : true,
+			fieldLabel : 'Fringe Type',
+			cls : 'tbLblCls',
+			labelWidth : 80,
+			emptyText : 'Select Fringe Type...',
+			reference : 'gridFringeTypeCmb',
+			valueField : 'id',
+			displayField : 'fringeTypes',
+			queryMode : 'local',
+			forceSelection : true,
+			width : '30%',
+			maxWidth : 250,
+			labelSeparator : '',
+			// listConfig : {
+			// minWidth : 350
+			// },
+			// bind : {
+			// store : '{fringeTypeList}'
+			// },
+			name : 'idfrFringeType'
+		// listeners : {
+		// select : 'onFringeTypeSelect'
+		// }
+		}, {
+			xtype : 'checkbox',
+			fieldLabel : 'Show all Clients',
+			cls : 'tbLblCls',
+			width : '20%',
+			maxWidth : 130,
+			labelSeparator : '',
+			margin : '0 0 0 10',
+			inputValue : 1,
+			uncheckedValue : 0
+		}, {
+			xtype : 'checkbox',
+			fieldLabel : 'Show Pending',
+			cls : 'tbLblCls',
+			width : '20%',
+			maxWidth : 130,
+			labelSeparator : '',
+			margin : '0 0 0 10',
+			inputValue : 1,
+			uncheckedValue : 0
+		}]
+	}, {
+		xtype : 'customgrid',
+		titleText : 'Projects with Unpaid Accrued Fringes',
+		region : 'center',
+		reference : 'accruedFringesGrid',
+		enablePaging : {
+			storeName : '{accruedFringesList}',
+			buttons : [ {
+				xtype : 'button',
+				text : 'Report',
+				iconCls : '',
+				handler : 'onReportBtnClick'
+			}, {
+				xtype : 'tbseparator'
+			} ]
+		},
+		columns : [ {
+			xtype : 'rownumberer',
+			minWidth : 40
+		}, {
+			text : 'IdProject',
+			dataIndex : 'idProject',
+			minWidth : 100,
+			// flex : 1,
+			hidden : true
+		}, {
+			text : 'idClient',
+			dataIndex : 'idClient',
+			minWidth : 100,
+			// flex : 1,
+			hidden : true
+		}, {
+			text : 'Update Count',
+			dataIndex : 'updateCount',
+			minWidth : 100,
+			flex : 1,
+			hidden : true
+		}, {
+			text : 'Client',
+			dataIndex : 'clientName',
+			flex:1,
+			minWidth : 100
+		},{
+			text : 'Project',
+			dataIndex : 'projName',
+			flex:1,
+			minWidth : 100
+		},{
+			text : 'Fringe Type',
+			dataIndex : 'fringeType',
+			flex:1,
+			minWidth : 100
+		}, {
+			text : 'Batch',
+			dataIndex : 'idBatch',
+			flex:1,
+			minWidth : 100
+		},{
+			text : 'Amount',
+			dataIndex : 'fringeAmount',
+			flex:1,
+			minWidth : 100
+		} ],
+		bind : {
+			store : '{accruedFringesList}'
+		},
+		//flex : 1,
+		split : true
+	}
+	]
+});
