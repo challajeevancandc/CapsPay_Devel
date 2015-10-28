@@ -60,7 +60,7 @@ Ext.define('CapsPay.view.adminview.setup.wcgroupdetails.WcGroupDetailsForm', {
 			width : '40%',
 			name : 'wcCodeId',
 			listeners : {
-				select : 'onWcCodeSelect'
+				change : 'onWcCodeSelect'
 			}
 		}, {
 			xtype : 'displayfield',
