@@ -1,0 +1,47 @@
+/**
+ * ChangeOfDay model
+ * 
+ * @author svangara
+ */
+
+Ext.define('CapsPay.model.rules.ChangeOfDay', {
+	extend : 'Ext.data.Model',
+	idProperty : 'changeOfDayId',
+	fields : [
+			{
+				name : 'changeOfDayId',
+				type : 'int'
+			},
+			{
+				name : 'ruleName',
+				type : 'string'
+			},
+			{
+				name : 'description',
+				type : 'string'
+			},
+			{
+				name : 'isActive',
+				type : 'int'
+			},
+			{
+				name : 'deleted',
+				type : 'int'
+			},
+			{
+				name : 'updateCount',
+				type : 'int'
+			},
+			{
+				name : 'updateDatetime',
+				type : 'date',
+				convert : function(v, record) {
+					return Ext.util.Format.date(new Date(record.data.updateDatetime), Helper.getDefaultDateTimeFormat());
+				}
+			}, {
+				name : 'updateUser',
+				type : 'int'
+			}
+			],
+			hasMany : 'CapsPay.model.rules.ChangeOfDayDetail'
+});

@@ -1,0 +1,247 @@
+/**
+ * Clients model
+ * 
+ * @author kshahu
+ */
+
+Ext.define('CapsPay.model.client.Clients', {
+	extend : 'Ext.data.Model',
+	idProperty : 'clientId',
+	fields : [
+			{
+				name : 'clientId',
+				type : 'int'
+			},
+			{
+				name : 'clientName',
+				type : 'string'
+			},
+			{
+				name : 'clientName',
+				type : 'string'
+			},
+			{
+				name : 'clientType',
+				type : 'string'
+			},
+			{
+				name : 'trackingKeySetId',
+				type : 'int'
+			},
+			{
+				name : 'amDept',
+				type : 'string'
+			},
+			{
+				name : 'userIdPrefix',
+				type : 'string'
+			},
+			{
+				name : 'timeCardSow',
+				type : 'string'
+			},
+			{
+				name : 'isActive',
+				type : 'int'
+			},
+			{
+				name : 'projectCount',
+				type : 'int'
+			},
+			{
+				name : 'projectSpecialRule',
+				type : 'string'
+			},
+			{
+				name : 'isSendCheckToClient',
+				type : 'int'
+			},
+			{
+				name : 'waiveMp',
+				type : 'int'
+			},
+			{
+				name : 'ignorePremiumOt',
+				type : 'int'
+			},
+			{
+				name : 'calcFringes',
+				type : 'int'
+			},
+			{
+				name : 'calcTaxes',
+				type : 'int'
+			},
+			{
+				name : 'allowClientUse',
+				type : 'int'
+			},
+			{
+				name : 'amCustomerNum', 
+				type : 'int'
+			},
+			{
+				name : 'clientCoordinatorEmail',
+				type : 'string'
+			},
+			{
+				name : 'producersWeekSow',
+				type : 'string'
+			},
+			{
+				name : 'inclGoldHrsInWeeklyGty', 
+				type : 'int'
+			},
+			{
+				name : 'useCostcodeMapping',
+				type : 'int'
+			},
+			{
+				name : 'hideGrossFromProjectUser',
+				type : 'int'
+			},
+			{
+				name : 'isEgnyte',
+				type : 'int'
+			},
+			{
+				name : 'startOfProducersWeek',
+				type : 'date'
+			},
+			{
+				name : 'unlockCommercialOccPayRates',
+				type : 'int'
+			},
+			{
+				name : 'eorId',
+				type : 'int'
+			},
+			{
+				name : 'clientBillingPoolId',
+				type : 'int'
+			},
+			{
+				name : 'reportGroupId',
+				type : 'int'
+			},
+			{
+				name : 'productLineId',
+				type : 'int'
+			},
+			{
+				name : 'diskFormatId',
+				type : 'int'
+			},
+			{
+				name : 'costGroupId',
+				type : 'int'
+			},
+			{
+				name : 'wcGroupId',
+				type : 'int'
+			},
+			{
+				name : 'homeVenue',
+				type : 'string'
+			},
+			{
+				name : 'isAutoTimecardRefresh',
+				type : 'int'
+			},
+			{
+				name : 'isUseShowMaint',
+				type : 'int'
+			},
+			{
+				name : 'checkStubDetail',
+				type : 'string'
+			},
+			{
+				name : 'isNoBillingCutoffs',
+				type : 'int'
+			},
+			{
+				name : 'clientParentId',
+				type : 'int'
+			},
+			{
+				name : 'isAllowEmployeePunch',
+				type : 'int'
+			},
+			{
+				name : 'isForceSuiOnRes',
+				type : 'int'
+			},
+			{
+				name : 'isForceWcOnRes',
+				type : 'int'
+			},
+			{
+				name : 'isForceNoFringeCalc',
+				type : 'int'
+			},
+			{
+				name : 'isNoBillFutaCr',
+				type : 'int'
+			},
+			{
+				name : 'externalClientIdLen',
+				type : 'int'
+			},
+			{
+				name : 'externalClientId',
+				type : 'string'
+			},
+			{
+				name : 'creditTerms',
+				type : 'string'
+			},
+			{
+				name : 'creditLimit',
+				type : 'float'
+			},
+			{
+				name : 'createDate',
+				type : 'date'
+			},
+			{
+				name : 'startOfWorkPeriod',
+				type : 'date'
+			},
+			{
+				name : 'invoiceCount', 
+				type : 'int'
+			},
+			{
+				name : 'wageBasePerClient',
+				type : 'int'
+			},
+			{
+				name : 'feinNumber', 
+				type : 'string'
+			},
+			{
+				name : 'isSickTimeAccrual',
+				type : 'int'
+			},
+			{
+				name : 'deleted',
+				type : 'int'
+			},
+			{
+				name : 'updateDatetime',
+				type : 'date',
+				convert : function(v, record) {
+					return Ext.util.Format.date(new Date(record.data.updateDatetime), Helper.getDefaultDateTimeFormat());
+				}
+			}, {
+				name : 'updateCount',
+				type : 'int'
+			}, {
+				name : 'updateUser',
+				type : 'int'
+			}
+
+	]
+
+});
