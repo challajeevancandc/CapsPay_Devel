@@ -71,12 +71,12 @@ Ext.define('CapsPay.view.adminview.system.trackingkeysets.TrackingKeySetForm',{
 			},
 			defaults : {
 				maxWidth : 120,
-				xtype : 'customtextfield',
+				xtype : 'customtextfield'
 			},
 			items : [ {
 				xtype : 'label',
 				margin : '0 0 5 0',
-				text : 'Tracking Key Name',
+				text : 'Tracking Key Name'
 			}, {
 				name : 'tk1Name',
 				maxLength : 15
@@ -127,7 +127,7 @@ Ext.define('CapsPay.view.adminview.system.trackingkeysets.TrackingKeySetForm',{
 			items : [ {
 				xtype : 'label',
 				margin : '0 0 5 0',
-				text : 'Allowed',
+				text : 'Allowed'
 			}, {
 				name : 'tk1Allow',
 				reference:'cbTk1Allow',
@@ -188,7 +188,7 @@ Ext.define('CapsPay.view.adminview.system.trackingkeysets.TrackingKeySetForm',{
 			items : [ {
 				xtype : 'label',
 				margin : '0 0 5 0',
-				text : 'Required',
+				text : 'Required'
 			}, {
 				name : 'tk1Req',
 				margin : '0 0 0 15',
@@ -249,7 +249,7 @@ Ext.define('CapsPay.view.adminview.system.trackingkeysets.TrackingKeySetForm',{
 				bind:{
 					disabled:'{!cbTk10Allow.checked}'
 				}
-			},]
+			}]
 		}
 		]
 	},

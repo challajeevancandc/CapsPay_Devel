@@ -18,7 +18,7 @@ Ext.define('CapsPay.view.adminview.client.clients.ClientsForm',
 	},
 	fieldDefaults : {
 		labelSeparator : '',
-		labelWidth : 140,
+		labelWidth : 140
 	},
 	items : [
 

@@ -103,7 +103,7 @@ Ext.define('CapsPay.view.adminview.security.users.UsersForm', {
 			layout : 'hbox',
 			defaults : {
 				maxWidth : 200,
-				width : '50%',
+				width : '50%'
 			},
 			items : [ {
 				xtype : 'checkbox',
@@ -145,7 +145,7 @@ Ext.define('CapsPay.view.adminview.security.users.UsersForm', {
 			layout : 'hbox',
 			defaults : {
 				maxWidth : 200,
-				width : '50%',
+				width : '50%'
 			},
 			items : [ {
 				xtype : 'checkbox',
