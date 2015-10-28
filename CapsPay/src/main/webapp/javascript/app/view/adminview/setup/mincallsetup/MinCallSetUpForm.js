@@ -214,7 +214,7 @@ Ext.define('CapsPay.view.adminview.setup.mincallsetup.MinCallSetUpForm', {
 		maxLength : 1,
 		maxValue : 7,
 		minValue : 0,
-		allowBlank : false,
+		/*allowBlank : false,*/
 		hideTrigger : true,
 		keyNavEnabled : false,
 		mouseWheelEnabled : false,
@@ -244,21 +244,18 @@ Ext.define('CapsPay.view.adminview.setup.mincallsetup.MinCallSetUpForm', {
 			maxValue : 99,
 			minValue : 0,
 			decimalPrecision : 2,
-			allowBlank : false,
+			/*allowBlank : false,*/
 			name : 'rpvMinimumCallHours'
 		}, {
-			xtype : 'numberfield',
+			xtype : 'customnumberfield',
 			fieldLabel : 'RPV Min Call Mult(100 = 1x)',
-			allowDecimals : false,
 			margin : '0 0 0 20',
 			labelWidth : 180,
 			maxWidth : 300,
 			maxLength : 4,
 			minValue : 0,
-			hideTrigger : true,
-			keyNavEnabled : false,
-			mouseWheelEnabled : false,
-			allowBlank : false,
+			decimalPrecision : 0,
+			/*allowBlank : false,*/
 			name : 'rpvMinimumCallMult'
 		} ]
 	}, {
