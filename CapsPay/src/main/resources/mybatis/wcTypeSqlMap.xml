@@ -13,7 +13,7 @@
                 t1.update_count AS updateCount,
                 t2.user_id AS userId
       FROM      ax_work_comp_def t1
-      INNER JOIN sys_security_user t2 ON t2.idSecurity_user = t1.update_user
+      LEFT JOIN sys_security_user t2 ON t2.idSecurity_user = t1.update_user
       WHERE     t1.contract_type = #{contractType}
                 AND t1.deleted = 0          
       ORDER BY  t1.work_comp_type;

@@ -42,7 +42,7 @@
                     t1.update_count AS updateCount ,
                     t2.user_id AS userId
           FROM      su_tracking_key_set t1
-                    INNER JOIN sys_security_user t2 ON t2.idSecurity_user = t1.update_user
+                    LEFT JOIN sys_security_user t2 ON t2.idSecurity_user = t1.update_user
           WHERE     t1.deleted = 0
           ORDER BY  t1.set_name ,
                     t1.TK1_name;
