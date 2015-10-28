@@ -15,7 +15,9 @@ Ext.define('CapsPay.view.adminview.setup.contractunionbenefits.ContractUnionBene
 	alias : 'controller.setup-contractunionbenefit-viewctrl',
 	
 	onBenefitGroupSelect : function(field, newValue, oldValue) {
-		this.lookupReference('descriptionDisplayField').setValue(field.getSelectedRecord().get('description'));
+		if (field.getSelectedRecord()) {
+			this.lookupReference('descriptionDisplayField').setValue(field.getSelectedRecord().get('description'));
+		}
 	},
 
 	onContractSelect : function(cmb, rec, eOpts) {
