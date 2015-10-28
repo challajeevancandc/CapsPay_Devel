@@ -63,14 +63,13 @@ public class LookupServiceImpl extends ConcurrencyControllServiceUtility impleme
 			}
 
 			BeanUtils.copyProperties(lookupDto, lookup);
-
 			if (lookup.getLookupId() == null || lookup.getLookupId() <= 0) {
 				lookup.setLookupId(null);
 				lookup.setUpdateCount(0);
+				lookup.setDeleted(0);
 			} else {
 				lookup.setUpdateCount(lookupDto.getUpdateCount() + 1);
 			}
-
 			lookup.setUpdateDatetime(new Date());
 			lookup = this.lookupDao.addLookupForm(lookup);
 			BeanUtils.copyProperties(lookup, lookupDto);
