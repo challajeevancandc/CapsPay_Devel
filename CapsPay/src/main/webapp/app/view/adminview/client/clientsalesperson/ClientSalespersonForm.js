@@ -6,7 +6,7 @@
 
 Ext.define('CapsPay.view.adminview.client.clientsalesperson.ClientSalespersonForm', {
 	extend : 'CapsPay.view.common.CustomForm',
-	requires : [ 'CapsPay.view.common.CustomForm','Ext.form.field.Date' ],
+	requires : [ 'CapsPay.view.common.CustomForm' ],
 	xtype : 'client-clientsalespersonform',
 	bodyPadding : '5 10 5 10',
 	autoScroll : true,
@@ -80,7 +80,6 @@ Ext.define('CapsPay.view.adminview.client.clientsalesperson.ClientSalespersonFor
 		maxLength : 9,
 		decimalPrecision : 2,
 		minValue : 0,
-		allowBlank : false,
 		name : 'rateYear2'
 	}, {
 		xtype : 'customnumberfield',
@@ -89,7 +88,6 @@ Ext.define('CapsPay.view.adminview.client.clientsalesperson.ClientSalespersonFor
 		maxLength : 9,
 		decimalPrecision : 2,
 		minValue : 0,
-		allowBlank : false,
 		name : 'rateYear3'
 	}, {
 		xtype : 'datefield',

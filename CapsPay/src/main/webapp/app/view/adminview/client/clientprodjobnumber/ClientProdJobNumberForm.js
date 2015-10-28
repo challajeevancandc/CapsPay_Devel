@@ -44,6 +44,7 @@ Ext.define('CapsPay.view.adminview.client.clientprodjobnumber.ClientProdJobNumbe
 		maxWidth:250,
 		maxLength:'15',
 		allowBlank:false,
+		reference : 'txtProductionJobNumber',
 		name:'productionJobNumber'
 	},
 	{

@@ -81,6 +81,10 @@ Ext.define('CapsPay.model.setup.Union', {
 				type : 'int'
 			},
 			{
+				name : 'updateUserId',
+				type : 'string'
+			},
+			{
 				name : 'updateUser',
 				type : 'int'
 			},

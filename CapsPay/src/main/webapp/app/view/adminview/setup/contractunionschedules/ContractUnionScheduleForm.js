@@ -331,9 +331,11 @@ Ext.define('CapsPay.view.adminview.setup.contractunionschedules.ContractUnionSch
 				    keyNavEnabled : false,
 				    mouseWheelEnabled : false,
 				    allowDecimals : false,
+				    allowBlank : false,
 					fieldLabel : 'Guarantee Days',
 					width : '40%',
 					maxWidth : 310,
+					maxValue : 9999,
 					name : 'guaranteeDays'
 				}, {
 					xtype : 'customnumberfield',
@@ -549,6 +551,7 @@ Ext.define('CapsPay.view.adminview.setup.contractunionschedules.ContractUnionSch
 				}, {
 					xtype : 'customnumberfield',
 					maxWidth : 300,
+					maxValue : 99,
 					labelWidth : 200,
 					margin : '0 0 0 10',
 					fieldLabel : 'Gold Time Unpaid Gap',
@@ -659,6 +662,7 @@ Ext.define('CapsPay.view.adminview.setup.contractunionschedules.ContractUnionSch
 				items : [ {
 					xtype : 'customnumberfield',
 					fieldLabel : 'Gold Time Paid Gap',
+					maxValue : 99,
 					width : '40%',
 					maxWidth : 310,
 					decimalPrecision : 4,

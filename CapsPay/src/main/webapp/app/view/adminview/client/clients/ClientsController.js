@@ -63,6 +63,7 @@ Ext.define('CapsPay.view.adminview.client.clients.ClientsController', {
     },
     
     refreshClientList : function(){
+    	debugger;
 		var eorCombo =  Ext.ComponentQuery.query('#headerEorComboItemId')[0];
     	var clientCombo = this.lookupReference('clientParentCombo');
     	if(Helper.getClientId() > 0){
@@ -107,6 +108,7 @@ Ext.define('CapsPay.view.adminview.client.clients.ClientsController', {
         }
     },
     onClientName : function() {
+    	debugger;
 		var me = this;
 		var clientName = me.lookupReference('txtClientName').getValue();
 		var userIdPrefix = me.lookupReference('txtUserIdPrefix');
@@ -140,11 +142,14 @@ Ext.define('CapsPay.view.adminview.client.clients.ClientsController', {
 	},
  // Saving/Updating the form
 	onSaveBtnClick : function(btn) {
+		debugger;
 		this.currentForm = this.lookupReference('clientsForm');
 		this.currentGrid = this.lookupReference('clientsGrid');
 		var eorCombo =  Ext.ComponentQuery.query('#headerEorComboItemId')[0];
-		
+		var txtFeinNumber = this.lookupReference('txtFeinNumber').getValue();
+		txtFeinNumber = txtFeinNumber.replace("-", "");
 		var formFieldValues = this.currentForm.getValues();
+		formFieldValues.feinNumber = txtFeinNumber;
 		formFieldValues.eorId = eorCombo.getValue();
 		
 		if(this.currentForm.isValid()){
@@ -154,5 +159,5 @@ Ext.define('CapsPay.view.adminview.client.clients.ClientsController', {
 				this.saveFormDetails(this.currentGrid, this.currentForm, formFieldValues, false);
 			}
 		}
-	}
+	},
 });

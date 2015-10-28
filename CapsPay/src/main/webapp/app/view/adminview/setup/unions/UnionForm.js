@@ -149,18 +149,27 @@ Ext.define('CapsPay.view.adminview.setup.unions.UnionForm', {
 				anchor : '100%'
 			},
 			items : [ {
-				xtype : 'customtextfield',
+				xtype : 'numberfield',
 				fieldLabel : 'Phone 1',
+				allowDecimals: false,
+				hideTrigger : true,
+				keyNavEnabled : false,
 				maxLength : 20,
 				name : 'phone1'
 			}, {
-				xtype : 'customtextfield',
+				xtype : 'numberfield',
 				fieldLabel : 'Phone 2',
+				allowDecimals: false,
+				hideTrigger : true,
+				keyNavEnabled : false,
 				maxLength : 20,
 				width : '50%',
 				name : 'phone2'
 			}, {
-				xtype : 'customtextfield',
+				xtype : 'numberfield',
+				allowDecimals: false,
+				hideTrigger : true,
+				keyNavEnabled : false,
 				fieldLabel : 'Fax',
 				maxLength : 20,
 				name : 'fax'
@@ -180,7 +189,7 @@ Ext.define('CapsPay.view.adminview.setup.unions.UnionForm', {
 			fieldLabel : 'Last updated By'
 		}, {
 			xtype : 'displayfield',
-			name : 'updateUser'
+			name : 'updateUserId'
 		}, {
 			xtype : 'displayfield',
 			labelSeparator : '',

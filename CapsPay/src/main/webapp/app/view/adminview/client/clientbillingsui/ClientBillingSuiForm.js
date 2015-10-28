@@ -6,13 +6,7 @@
 
 Ext.define('CapsPay.view.adminview.client.clientbillingsui.ClientBillingSuiForm', {
 	extend : 'CapsPay.view.common.CustomForm',
-	requires : [ 'CapsPay.view.common.CustomForm','Ext.form.field.File',
-	'Ext.form.field.Checkbox',
-	'Ext.form.field.Display','Ext.form.FieldContainer',
-	'Ext.container.Container',
-	'Ext.layout.container.HBox',
-	'Ext.layout.container.Anchor'
-	],
+	requires : [ 'CapsPay.view.common.CustomForm' ],
 	xtype : 'client-clientbillingsuiform',
 	bodyPadding : '5 10 5 10',
 	autoScroll : true,
@@ -91,6 +85,7 @@ Ext.define('CapsPay.view.adminview.client.clientbillingsui.ClientBillingSuiForm'
 	}, {
 		xtype : 'datefield',
 		fieldLabel : 'Effective Date',
+		allowBlank : false,
 		maxWidth : 210,
 		format : Helper.getDefaultDateFormat(),
 		name : 'effectiveDate'

@@ -477,7 +477,7 @@ Ext.define('CapsPay.view.adminview.setup.feetype.FeeTypeForm', {
 				labelWidth : 160,
 				items : [ {
 					xtype : 'displayfield',
-					style : 'visibility:hidden;'
+					style : 'visibility:hidden;',
 					
 				}, {
 					xtype : 'customnumberfield',
@@ -576,6 +576,18 @@ Ext.define('CapsPay.view.adminview.setup.feetype.FeeTypeForm', {
 //			name : ''
 //		}]
 //	},
+
+	{
+		xtype : 'checkbox',
+		inputValue : 1,
+		uncheckedValue : 0,
+		fieldLabel : 'Exclude?',
+		labelWidth : 170,
+		bind : {
+			hidden : '{!cbBasedOnWcomp.checked}'
+		},
+		name : 'isExcludeWorkersCompensationType'
+	},
 	{       
 		xtype : 'form',
 		reference : 'feeTypeWCompForm',
@@ -588,6 +600,7 @@ Ext.define('CapsPay.view.adminview.setup.feetype.FeeTypeForm', {
 			xtype : 'customtextfield',
 			fieldLabel : 'Fee WComp Id',
 			hidden : true,
+			reference : 'txtFeeWorkersCompensationId',
 			name : 'feeWorkersCompensationId',
 			anchor : '70%'
 		},
@@ -604,12 +617,13 @@ Ext.define('CapsPay.view.adminview.setup.feetype.FeeTypeForm', {
 	            xtype: 'itemselector',
 	            submitValue : false,
 	            //name: 'itemselector',
-	            id : 'wcompType-itemSelector',
-	            reference : 'itemSelectorField',
+//	            id : 'workersCompensationType',
+	            reference : 'workersCompensationType',
 	            border : false,
 	            anchor: '100%',
 	           // fieldLabel: 'ItemSelector',
-	            imagePath: '../ux/images/',
+//	            imagePath: '../ux/images/',
+	            buttons: ['add', 'remove'],
 	            store :{
 	            	model : 'CapsPay.model.system.WcType',
 	    			autoLoad : true,
@@ -631,15 +645,8 @@ Ext.define('CapsPay.view.adminview.setup.feetype.FeeTypeForm', {
 	            toTitle: 'Selected WComp Type'
 	        }
 	        ]
-		},
-		{
-			xtype : 'checkbox',
-			inputValue : 1,
-			uncheckedValue : 0,
-			fieldLabel : 'Exclude?',
-			labelWidth : 170,
-			name : 'isExcludeWorkersCompensationType'
 		}
+		
 	]},
 	{
 		xtype : 'displayfield',
@@ -648,7 +655,7 @@ Ext.define('CapsPay.view.adminview.setup.feetype.FeeTypeForm', {
 		visible : false,
 		bind : {
 			hidden : '{cbBasedOnWcomp.checked}'
-		}
+		},
 	},
 	{
 		xtype : 'container',

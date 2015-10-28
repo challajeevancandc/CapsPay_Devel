@@ -60,7 +60,7 @@ Ext.define('CapsPay.view.adminview.setup.mincallsetup.MinCallSetUp', {
 
 		// gridSearchEnabled : false,
 		columns : [ {
-			xtype : 'rownumberer',
+			xtype : 'rownumberer', minWidth : 30,
 			width : 40
 		}, {
 			text : 'RV Rule Assignment Id',
@@ -132,6 +132,7 @@ Ext.define('CapsPay.view.adminview.setup.mincallsetup.MinCallSetUp', {
 			text : 'Min Call Hours',
 			dataIndex : 'minimumCallHours',
 			//flex : 1,
+			renderer:  Ext.util.Format.numberRenderer('0.00'),
 			minWidth : 150
 		}, {
 			text : 'RPV Min Call Hours',

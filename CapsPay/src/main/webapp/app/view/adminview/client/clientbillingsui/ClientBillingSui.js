@@ -64,7 +64,7 @@ Ext.define('CapsPay.view.adminview.client.clientbillingsui.ClientBillingSui', {
 			name : 'year'
 		}],
 		columns : [ {
-			xtype : 'rownumberer'
+			xtype : 'rownumberer', minWidth : 30
 		}, {
 			text : 'Client Billing Sui Id',
 			minWidth : 100,
@@ -91,7 +91,7 @@ Ext.define('CapsPay.view.adminview.client.clientbillingsui.ClientBillingSui', {
 			text : 'Include Other States',
 			minWidth : 150,
 			flex : 1,
-			dataIndex : 'includeOtherStateSuiWagesInYtd'
+			dataIndex : 'isIncludeOtherStateSuiWagesInYtd'
 		}, {
 			text : 'Update Count',
 			minWidth : 100,
