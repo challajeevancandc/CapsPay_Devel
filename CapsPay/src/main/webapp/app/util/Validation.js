@@ -60,7 +60,7 @@ Ext.define('CapsPay.util.Validation', {
 	            return true;
 	        },
 
-	        daterangeText: 'Start date must be less than end date',
+	        daterangeText: 'Start date must be less than end date'
 		});
 		
 		// End
