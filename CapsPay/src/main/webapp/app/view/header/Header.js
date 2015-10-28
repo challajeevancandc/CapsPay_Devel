@@ -64,7 +64,8 @@ Ext.define('CapsPay.view.header.Header',{
 													{
 														xtype : 'label',
 														flex : 1,
-														html : '<p id="prodMaintenanceMsg" class="capspay marquee"><span>System will be down for a scheduled maintenance from 1st September 2015, 9.00 PM to 3rd September, 2015 9.AM</span></p>'
+														id : 'prodMaintenanceMessage',
+														html : ''
 													},
 
 													// '->',
