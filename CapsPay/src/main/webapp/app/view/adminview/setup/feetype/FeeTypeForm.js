@@ -477,8 +477,7 @@ Ext.define('CapsPay.view.adminview.setup.feetype.FeeTypeForm', {
 				labelWidth : 160,
 				items : [ {
 					xtype : 'displayfield',
-					style : 'visibility:hidden;',
-					
+					style : 'visibility:hidden;'					
 				}, {
 					xtype : 'customnumberfield',
 					margin : '0 0 0 10',
@@ -655,7 +654,7 @@ Ext.define('CapsPay.view.adminview.setup.feetype.FeeTypeForm', {
 		visible : false,
 		bind : {
 			hidden : '{cbBasedOnWcomp.checked}'
-		},
+		}
 	},
 	{
 		xtype : 'container',

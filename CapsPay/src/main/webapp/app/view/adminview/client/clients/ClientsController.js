@@ -156,5 +156,5 @@ Ext.define('CapsPay.view.adminview.client.clients.ClientsController', {
 				this.saveFormDetails(this.currentGrid, this.currentForm, formFieldValues, false);
 			}
 		}
-	},
+	}
 });
