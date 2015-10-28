@@ -549,6 +549,7 @@ Ext.define('CapsPay.view.adminview.setup.contractunionschedules.ContractUnionSch
 				}, {
 					xtype : 'customnumberfield',
 					maxWidth : 300,
+					maxValue : 99,
 					labelWidth : 200,
 					margin : '0 0 0 10',
 					fieldLabel : 'Gold Time Unpaid Gap',
@@ -659,6 +660,7 @@ Ext.define('CapsPay.view.adminview.setup.contractunionschedules.ContractUnionSch
 				items : [ {
 					xtype : 'customnumberfield',
 					fieldLabel : 'Gold Time Paid Gap',
+					maxValue : 99,
 					width : '40%',
 					maxWidth : 310,
 					decimalPrecision : 4,
