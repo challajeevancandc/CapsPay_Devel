@@ -43,6 +43,7 @@ Ext.define('CapsPay.view.adminview.system.trackingkeysets.TrackingKeySetForm',{
 		},
 		/*end*/
 		{
+			vtype : 'spaceNotAllowed',
 			xtype : 'customtextfield',
 			fieldLabel : 'Set Name',
 			name : 'setName',
