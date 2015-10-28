@@ -94,7 +94,7 @@ public class LocationServiceImpl extends ConcurrencyControllServiceUtility imple
 				locationDto.setSchoolDistrictCode(avd.getSchoolDistrictCode());
 				locationDto.setTransitDistrictCode(avd.getTransitDistrictCode());
 			} else {
-				throw new Exception("Not able to geacode address. Please verify");
+				throw new Exception("Not able to geocode address. Please verify");
 			}
 			
 		
