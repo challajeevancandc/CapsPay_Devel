@@ -93,11 +93,19 @@ Ext.define('CapsPay.view.adminview.security.roles.Roles', {
 			xtype : 'security-rolesform',
 			isCopyBtn : false,
 			height : 210,
+			url : 'roleController/saveOrUpdateRoleSecurables',
 			reference : 'rolesForm'
 		}, {
 			region : 'center',
 			xtype : 'grid',
-			selType : 'checkboxmodel',
+			selModel : {
+				selType : 'checkboxmodel',
+				listeners : {
+					select : 'onSecurableSelect',
+					deselect : 'onSecurableDeselect'
+				}
+			},
+			reference : 'roleSecurablesGrid',
 			flex : 1,
 			columns : [ {
 				text : 'SysSecurity Role Securable Id',

@@ -26,12 +26,11 @@ Ext.define('CapsPay.view.adminview.security.roles.RolesModel',
 		},
 		assignedPreviledgeListBasedUponRole : {
 			model : 'CapsPay.model.security.Priviledge',
-			autoLoad : true,
+			autoLoad : false,
 			autoDestroy : true,
 			proxy : {
 				type : 'ajax',
 				url : 'roleController/getSecurableList',
-//				url : 'roleDetailController/getAssignedPreviledgeListBasedUponRole',
 				reader : {
 					type : 'json',
 					rootProperty : ''
