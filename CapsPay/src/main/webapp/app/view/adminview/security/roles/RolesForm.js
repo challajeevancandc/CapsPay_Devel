@@ -25,12 +25,12 @@ Ext.define('CapsPay.view.adminview.security.roles.RolesForm', {
 	items : [
 	/* hidden field is used to save the form */
 	{
+		xtype : 'hiddenfield',
 		fieldLabel : 'Security Role Id',
-		hidden : true,
 		name : 'securityRoleId'
 	}, {
+		xtype : 'hiddenfield',
 		fieldLabel : 'UpdateCount',
-		hidden : true,
 		name : 'updateCount'
 	},
 	/* eof the hidden field */
