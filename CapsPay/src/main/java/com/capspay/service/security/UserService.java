@@ -2,16 +2,16 @@ package com.capspay.service.security;
 
 import java.util.List;
 
-import com.capspay.dto.security.RoleDto;
+import com.capspay.dto.security.SecurityUserDto;
 import com.capspay.dto.security.UserDto;
-import com.capspay.dto.security.UserRolesMappingDto;
+import com.capspay.dto.security.UserRoleMappingDto;
 
 public interface UserService {
 	
-	 List<UserDto> getUserList() throws Exception;
+	 List<UserDto> getUserList(Integer isShowClientUser) throws Exception;
 	 
-	 List<RoleDto> getUserRoleList(Long securityUserId) throws Exception;
+	 List<UserRoleMappingDto> getUserRoleList(Long securityUserId) throws Exception;
 
-	UserRolesMappingDto saveOrUpdateUserRoles(UserRolesMappingDto userRolesMappingDto) throws Exception;
+	 SecurityUserDto saveOrUpdateUserRoles(SecurityUserDto securityUserDto) throws Exception;
 
 }

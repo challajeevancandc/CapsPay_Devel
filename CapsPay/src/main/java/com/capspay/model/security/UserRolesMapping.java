@@ -34,7 +34,7 @@ public class UserRolesMapping implements Serializable {
 	private int deleted = 0;
 
 	@Column(name = "update_count")
-	private Long updateCount;
+	private Integer updateCount;
 
 	@Column(name = "update_user")
 	private Long updateUser;
@@ -82,11 +82,11 @@ public class UserRolesMapping implements Serializable {
 		this.deleted = deleted;
 	}
 
-	public Long getUpdateCount() {
+	public Integer getUpdateCount() {
 		return updateCount;
 	}
 
-	public void setUpdateCount(Long updateCount) {
+	public void setUpdateCount(Integer updateCount) {
 		this.updateCount = updateCount;
 	}
 

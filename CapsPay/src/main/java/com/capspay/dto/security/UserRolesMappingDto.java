@@ -15,10 +15,7 @@ public class UserRolesMappingDto implements Serializable {
 	private Long updateUser;
 	private Date updateDatetime;
 	
-	private UserDto userDtoList;
-	private RoleDto roleDtoList;
 	
-	private String errorMessage = ""; 
 
 	public Long getSecurityUserRoleId() {
 		return securityUserRoleId;
@@ -74,30 +71,6 @@ public class UserRolesMappingDto implements Serializable {
 
 	public void setUpdateDatetime(Date updateDatetime) {
 		this.updateDatetime = updateDatetime;
-	}
-
-	public UserDto getUserDtoList() {
-		return userDtoList;
-	}
-
-	public void setUserDtoList(UserDto userDtoList) {
-		this.userDtoList = userDtoList;
-	}
-
-	public RoleDto getRoleDtoList() {
-		return roleDtoList;
-	}
-
-	public void setRoleDtoList(RoleDto roleDtoList) {
-		this.roleDtoList = roleDtoList;
-	}
-
-	public String getErrorMessage() {
-		return errorMessage;
-	}
-
-	public void setErrorMessage(String errorMessage) {
-		this.errorMessage = errorMessage;
 	}
 
 }
