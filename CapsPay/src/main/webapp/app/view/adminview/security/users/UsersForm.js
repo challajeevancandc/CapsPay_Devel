@@ -169,6 +169,7 @@ Ext.define('CapsPay.view.adminview.security.users.UsersForm', {
 				xtype : 'displayfield',
 				fieldLabel : '',
 				labelSeparator : '',
+				reference : 'projectNameDisplayField',
 				name : 'projectName'
 			} ]
 		}, {

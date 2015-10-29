@@ -12,6 +12,8 @@ public class SecurableDto implements Serializable {
 	private static final long serialVersionUID = -2281656976761407974L;
 	
 	private Long securableId;
+	private Integer securableRoleId;
+	private Long securityRoleId;
 	private String securableName;
 	private String description;
 	private int deleted = 0;
@@ -73,6 +75,22 @@ public class SecurableDto implements Serializable {
 
 	public void setUpdateDatetime(Date updateDatetime) {
 		this.updateDatetime = updateDatetime;
+	}
+
+	public Integer getSecurableRoleId() {
+		return securableRoleId;
+	}
+
+	public void setSecurableRoleId(Integer securableRoleId) {
+		this.securableRoleId = securableRoleId;
+	}
+
+	public Long getSecurityRoleId() {
+		return securityRoleId;
+	}
+
+	public void setSecurityRoleId(Long securityRoleId) {
+		this.securityRoleId = securityRoleId;
 	}
 
 }
