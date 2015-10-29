@@ -138,10 +138,14 @@ Ext.define('CapsPay.view.adminview.security.users.UsersController', {
 	prepareRequestObject : function(){
 		debugger;
 		var me = this;	
+		var headerClientCombo = Ext.ComponentQuery.query('#headerClientComboItemId')[0];
+		var headerProjectCombo = Ext.ComponentQuery.query('#headerProjectComboItemId')[0];
 		this.currentForm = this.lookupReference('usersForm');
 		this.currentGrid = this.lookupReference('usersGrid');
 		var rolesGrid = this.lookupReference('userRolesGrid');
 		var formValues = this.currentForm.getValues();
+		formValues.clientId = (this.lookupReference('cbIsAttachToClient').getValue() == 1 ) ? headerClientCombo.getValue() : null; 
+		formValues.projectId = (this.lookupReference('lockToProjectCheckBox').getValue() == 1) ? headerProjectCombo.getValue() : null;
 		var userRolesMappingList = [];
 		var modifiedRecords = rolesGrid.getStore().getModifiedRecords();
 		var modifiedRecordObject = {};

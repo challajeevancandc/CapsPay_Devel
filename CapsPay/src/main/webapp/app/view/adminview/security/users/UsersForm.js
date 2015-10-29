@@ -111,8 +111,11 @@ Ext.define('CapsPay.view.adminview.security.users.UsersForm', {
 				fieldLabel : 'Attach to Client',
 				labelWidth : 120,
 				maxWidth : 150,
+				inputValue : 1,
+				uncheckedValue : 0,
+				submitValue : false,
 				reference : 'cbIsAttachToClient',
-				name : 'isAttachToClient',
+				//name : 'isAttachToClient',
 				listeners : {
 					change : 'onClientChecked'
 				}
@@ -151,8 +154,12 @@ Ext.define('CapsPay.view.adminview.security.users.UsersForm', {
 			items : [ {
 				xtype : 'checkbox',
 				fieldLabel : 'Lock to Project',
+				submitValue : false,
 //				disabledCls: 'ux-item-disabled',
-				name : 'isLockToProject',
+				//name : 'isLocked',
+				reference : 'lockToProjectCheckBox',
+				inputValue : 1,
+				uncheckedValue : 0,
 				labelWidth : 120,
 				bind : {
 					disabled : '{!cbIsAttachToClient.checked}'
