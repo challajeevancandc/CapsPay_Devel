@@ -19,10 +19,6 @@ public class RoleSecurablesMappingDto implements Serializable {
 	private Long updateUser;
 	private Date updateDatetime;
 	
-	SecurableDto securableDtoList;
-	
-	RoleDto roleDtoList;
-	
 	public Long getSecurableRoleId() {
 		return securableRoleId;
 	}
@@ -79,7 +75,7 @@ public class RoleSecurablesMappingDto implements Serializable {
 		this.updateDatetime = updateDatetime;
 	}
 
-	public SecurableDto getSecurableDtoList() {
+	/*public SecurableDto getSecurableDtoList() {
 		return securableDtoList;
 	}
 
@@ -93,6 +89,6 @@ public class RoleSecurablesMappingDto implements Serializable {
 
 	public void setRoleDtoList(RoleDto roleDtoList) {
 		this.roleDtoList = roleDtoList;
-	}
+	}*/
 
 }

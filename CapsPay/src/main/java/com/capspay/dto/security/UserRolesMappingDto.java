@@ -14,8 +14,6 @@ public class UserRolesMappingDto implements Serializable {
 	private Integer updateCount;
 	private Long updateUser;
 	private Date updateDatetime;
-	
-	
 
 	public Long getSecurityUserRoleId() {
 		return securityUserRoleId;

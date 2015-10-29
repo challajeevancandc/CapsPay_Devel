@@ -14,7 +14,7 @@ import org.springframework.stereotype.Service;
 import com.capspay.dao.security.UserDao;
 import com.capspay.dto.security.SecurityUserDto;
 import com.capspay.dto.security.UserDto;
-import com.capspay.dto.security.UserRoleMappingDto;
+import com.capspay.dto.security.RoleMappingDto;
 import com.capspay.dto.security.UserRolesMappingDto;
 import com.capspay.model.security.User;
 import com.capspay.model.security.UserRolesMapping;
@@ -54,7 +54,7 @@ public class UserServiceImpl extends ConcurrencyControllServiceUtility implement
 	 * @throws Exception
 	 */
 	@Override
-	public List<UserRoleMappingDto> getUserRoleList(Long securityUserId) throws Exception {
+	public List<RoleMappingDto> getUserRoleList(Long securityUserId) throws Exception {
 		logger.info("UserServiceImpl -> getUserRoleList");
 		try {
 			return userDao.getUserRoleList(securityUserId);

@@ -14,7 +14,7 @@ import org.springframework.web.bind.annotation.RestController;
 import com.capspay.controller.ErrorHandlingController;
 import com.capspay.dto.security.SecurityUserDto;
 import com.capspay.dto.security.UserDto;
-import com.capspay.dto.security.UserRoleMappingDto;
+import com.capspay.dto.security.RoleMappingDto;
 import com.capspay.service.security.UserService;
 
 /**
@@ -47,7 +47,7 @@ public class UserController extends ErrorHandlingController {
 	 */
 	@RequestMapping(value = "/userController/getUserRoleList", method = RequestMethod.GET)
 	@ResponseBody
-	public List<UserRoleMappingDto> getUserRoleList(final Long securityUserId) throws Exception {
+	public List<RoleMappingDto> getUserRoleList(final Long securityUserId) throws Exception {
 		logger.info("UserController -> getUserRoleList");
 		return userService.getUserRoleList(securityUserId);
 	}

@@ -15,6 +15,7 @@ import com.capspay.dao.security.RoleDao;
 import com.capspay.dto.security.RoleDto;
 import com.capspay.dto.security.RoleSecurablesMappingDto;
 import com.capspay.dto.security.SecurableDto;
+import com.capspay.dto.security.SecurityRoleDto;
 import com.capspay.model.security.Role;
 import com.capspay.model.security.RoleSecurablesMapping;
 import com.capspay.service.common.ConcurrencyControllServiceUtility;
@@ -51,53 +52,44 @@ public class RoleServiceImpl extends ConcurrencyControllServiceUtility implement
 	}
 
 	@Override
-	public RoleSecurablesMappingDto saveOrUpdateRoleSecurables(RoleSecurablesMappingDto roleSecurablesMappingDto) throws Exception {
-		
+	public SecurityRoleDto saveOrUpdateRoleSecurables(SecurityRoleDto securityRoleDto) throws Exception {
 		logger.info("RoleServiceImpl -> saveOrUpdateRoleSecurables");
-		
 		try {
-			RoleSecurablesMapping roleSecurablesMapping = new RoleSecurablesMapping();
 			Role role = new Role();
-			
-			if(roleSecurablesMappingDto.getRoleDtoList().getSecurityRoleId() != null && roleSecurablesMappingDto.getRoleDtoList().getSecurityRoleId() > 0) {
-				role = getEntityById(Role.class, roleSecurablesMappingDto.getRoleDtoList().getSecurityRoleId());
-				checkConcurrencyControl(role.getUpdateCount(), roleSecurablesMappingDto.getRoleDtoList().getUpdateCount());
+			if(securityRoleDto.getSecurityRoleId() != null && securityRoleDto.getSecurityRoleId() > 0) {
+				role = getEntityById(Role.class, securityRoleDto.getSecurityRoleId());
+				checkConcurrencyControl(role.getUpdateCount(), securityRoleDto.getUpdateCount());
 			}
-			
-			BeanUtils.copyProperties(roleSecurablesMappingDto.getRoleDtoList(), role);
+			BeanUtils.copyProperties(securityRoleDto, role);
 			
 			if(role.getSecurityRoleId() == null || role.getSecurityRoleId() <= 0) {
 				role.setSecurityRoleId(null);
 				role.setUpdateCount(0);
 			} else {
-				role.setUpdateCount(roleSecurablesMappingDto.getRoleDtoList().getUpdateCount() + 1);
+				role.setUpdateCount(securityRoleDto.getUpdateCount() + 1);
 			}
 			role.setUpdateDatetime(new Date());
 			role = roleDao.saveOrUpdateRole(role);
 			
-			BeanUtils.copyProperties(roleSecurablesMappingDto, roleSecurablesMapping);
-			
-			if (roleSecurablesMappingDto.getSecurableDtoList() != null && roleSecurablesMappingDto.getRoleDtoList() != null) {
-				
-				if (roleSecurablesMapping.getSecurableRoleId() == null || roleSecurablesMapping.getSecurableRoleId() <= 0) {
-					roleSecurablesMapping.setSecurableRoleId(null);
+			if (securityRoleDto.getRoleSecurablesMappingDtoList() != null && !securityRoleDto.getRoleSecurablesMappingDtoList().isEmpty()) {
+				for (RoleSecurablesMappingDto roleSecurablesMappingDto : securityRoleDto.getRoleSecurablesMappingDtoList()) {
+					RoleSecurablesMapping roleSecurablesMapping = new RoleSecurablesMapping();
+					BeanUtils.copyProperties(roleSecurablesMappingDto, roleSecurablesMapping);
+					roleSecurablesMapping.setSecurableRoleId(role.getSecurityRoleId());
+					roleSecurablesMapping.setUpdateCount(role.getUpdateCount());
+					roleSecurablesMapping.setDeleted(role.getDeleted());
+					roleSecurablesMapping.setUpdateDatetime(role.getUpdateDatetime());
+					if (roleSecurablesMappingDto.getSecurableRoleId() == null || roleSecurablesMappingDto.getSecurableRoleId() < 1) {
+						roleSecurablesMapping.setSecurableRoleId(null);
+					}
+					roleSecurablesMapping = roleDao.saveOrUpdateRoleSecurables(roleSecurablesMapping);
 				}
-				
-				roleSecurablesMapping.setSecurableId(roleSecurablesMappingDto.getSecurableDtoList().getSecurableId());
-				roleSecurablesMapping.setSecurableRoleId(role.getSecurityRoleId());
-				roleSecurablesMapping.setUpdateCount(role.getUpdateCount() + 1);
-				roleSecurablesMapping.setDeleted(role.getDeleted());
-				roleSecurablesMapping.setUpdateDatetime(role.getUpdateDatetime());
-				roleSecurablesMapping.setUpdateUser(role.getUpdateUser());
-				roleSecurablesMapping = roleDao.saveOrUpdateRoleSecurables(roleSecurablesMapping);	
-				BeanUtils.copyProperties(roleSecurablesMapping, roleSecurablesMappingDto);
 			}
-			
-			return roleSecurablesMappingDto;
+			return securityRoleDto;
 		} catch (Exception e) {
 			e.printStackTrace();
 			throw e;
-		} 
+		}
 	}
 
 	
