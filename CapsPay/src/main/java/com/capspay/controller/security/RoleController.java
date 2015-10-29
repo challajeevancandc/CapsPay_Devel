@@ -13,8 +13,8 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.capspay.controller.ErrorHandlingController;
 import com.capspay.dto.security.RoleDto;
-import com.capspay.dto.security.RoleSecurablesMappingDto;
 import com.capspay.dto.security.SecurableDto;
+import com.capspay.dto.security.SecurityRoleDto;
 import com.capspay.service.security.RoleService;
 
 @RestController
@@ -57,9 +57,9 @@ public class RoleController extends ErrorHandlingController {
 	 */
 	@RequestMapping(value = "/roleController/saveOrUpdateRoleSecurables", method = RequestMethod.POST, headers = "Accept=application/json")
 	public @ResponseBody
-	RoleSecurablesMappingDto saveOrUpdateRoleSecurables(@RequestBody RoleSecurablesMappingDto roleSecurablesMappingDto) throws Exception {
+	SecurityRoleDto saveOrUpdateRoleSecurables(@RequestBody SecurityRoleDto securityRoleDto) throws Exception {
 		logger.info("RoleController -> saveOrUpdateRoleSecurables");
-		return this.roleService.saveOrUpdateRoleSecurables(roleSecurablesMappingDto);
+		return this.roleService.saveOrUpdateRoleSecurables(securityRoleDto);
 		
 	}
 

@@ -18,9 +18,6 @@ public class RoleDto implements Serializable {
 	private Long securityUserId;
 	private Long securityUserRoleId;
 	
-	private SecurableDto securableDtoList;
-	
-	
 	public Long getSecurityRoleId() {
 		return securityRoleId;
 	}
@@ -83,14 +80,6 @@ public class RoleDto implements Serializable {
 
 	public void setUpdateUserId(String updateUserId) {
 		this.updateUserId = updateUserId;
-	}
-
-	public SecurableDto getSecurableDtoList() {
-		return securableDtoList;
-	}
-
-	public void setSecurableDtoList(SecurableDto securableDtoList) {
-		this.securableDtoList = securableDtoList;
 	}
 
 	public Long getSecurityUserId() {

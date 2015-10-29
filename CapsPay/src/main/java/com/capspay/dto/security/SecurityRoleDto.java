@@ -2,10 +2,15 @@ package com.capspay.dto.security;
 
 import java.io.Serializable;
 import java.util.Date;
+import java.util.List;
 
-public class UserRoleMappingDto implements Serializable{
-
-	private static final long serialVersionUID = 2543407268533381719L;
+/**
+ * @author apuppala
+ *
+ */
+public class SecurityRoleDto implements Serializable {
+	
+	private static final long serialVersionUID = -5668021991132477950L;
 	
 	private Long securityRoleId;
 	private String roleName;
@@ -16,7 +21,8 @@ public class UserRoleMappingDto implements Serializable{
 	private Date updateDatetime;
 	private String updateUserId;
 	
-	
+	List<RoleSecurablesMappingDto> roleSecurablesMappingDtoList;
+
 	public Long getSecurityRoleId() {
 		return securityRoleId;
 	}
@@ -81,4 +87,11 @@ public class UserRoleMappingDto implements Serializable{
 		this.updateUserId = updateUserId;
 	}
 
+	public List<RoleSecurablesMappingDto> getRoleSecurablesMappingDtoList() {
+		return roleSecurablesMappingDtoList;
+	}
+
+	public void setRoleSecurablesMappingDtoList(List<RoleSecurablesMappingDto> roleSecurablesMappingDtoList) {
+		this.roleSecurablesMappingDtoList = roleSecurablesMappingDtoList;
+	}
 }

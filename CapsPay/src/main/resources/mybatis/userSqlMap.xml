@@ -117,7 +117,7 @@
 		ORDER BY t1.user_id; 
     </select>
     
-    <select id="getUserRoleList" parameterType="java.lang.Long" resultType="com.capspay.dto.security.UserRoleMappingDto">
+    <select id="getUserRoleList" parameterType="java.lang.Long" resultType="com.capspay.dto.security.RoleMappingDto">
 		SELECT DISTINCT
 				t1.idsecurity_role AS securityRoleId,
 				t1.role_name AS roleName,
