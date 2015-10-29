@@ -11,18 +11,18 @@ public class OtherPayDefinitionDto implements Serializable {
 	private Long	otherPayDefinitionId;
 	private String	otherPayCode;
 	private String	description;
-	private String	otherPayDescription = "";
+	private String	otherPayDescription;
 	private String	amPayCode; 
 	private Double	scaleRate;
 	private Integer	isAffectsOtRate;
-	private Integer isPayUsingOccScaleRate = 0;
+	private Integer isPayUsingOccScaleRate;
 	private Integer deleted;
 	private Integer updateCount;
-	private Date 	updateDatetime = new Date();
+	private Date 	updateDatetime;
 	private Integer	updateUser;
 	private Integer	isSupplementalPay;
 	
-	List<OtherPayScaleRateDto> otherPayScaleRateList;
+	private List<OtherPayScaleRateDto> otherPayScaleRateList;
 
 	public Long getOtherPayDefinitionId() {
 		return otherPayDefinitionId;
