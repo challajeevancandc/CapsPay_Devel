@@ -30,6 +30,7 @@ Ext.define('CapsPay.view.adminview.setup.feetype.FeeTypeController', {
 			this.currentForm.loadRecord(selectedRecord);
 			// setting the contract name and contract scale rate
 			var feeWorkersCompensationDtoList = [];
+			debugger;
 			feeWorkersCompensationDtoList = selectedRecord.get('feeWorkersCompensationDtoList');
 			// Check for deactivated sets.
             
@@ -59,30 +60,42 @@ Ext.define('CapsPay.view.adminview.setup.feetype.FeeTypeController', {
 	
 	// Saving/Updating the form
 	onSaveBtnClick : function(btn) {
+		debugger;
 		this.currentForm = this.lookupReference('feeTypeForm');
 		this.currentGrid = this.lookupReference('feeTypeGrid');
-		var formFieldValues = this.currentForm.getValues();
-		
-		var feeWorkersCompensation = this.lookupReference('feeTypeWCompForm').getValues();
-		
-		var itemSelectorField = this.lookupReference('itemSelectorField').getValue();
-		Ext.apply(itemSelectorField,feeWorkersCompensation);
-		
+		var feeTypesForm = this.lookupReference('feeTypesForm').getValues();
+//		var formFieldValues = this.currentForm.getValues();
+		var feeWorkersCompensation = [];
+		feeWorkersCompensation = this.lookupReference('feeTypeWCompForm').getValues();
+		feeWorkersCompensation.feeTypeId = this.lookupReference('feeTypeId').getValue();
 		var feeWorkersCompensationDtoList = [];
-		feeWorkersCompensationDtoList.push(itemSelectorField);
-		/*this.expenseScaleRateList = [{
-			contractId : (this.lookupReference('contractNameCombo').getValue() != null) ? this.lookupReference('contractNameCombo').getValue() : null,
-			expenseDefinitionId : formFieldValues.expenseDefinitionId != '' ? formFieldValues.expenseDefinitionId : null,
-			//expenseScaleRateId : (this.expenseScaleRateList[0] != undefined) ? this.expenseScaleRateList[0].expenseScaleRateId : null,
-			expenseScaleRateId : (this.expenseScaleRateId != undefined ) ? this.expenseScaleRateId : null,
-			scaleRate : this.lookupReference('contractScaleRateField').getValue(),
-			deleted : 0,
-			updateCount : 0,
-			updateDatetime : null,
-			updateUser :  Helper.getLoginUserId()
-		}];*/
+		var itemSelectorFieldList = [];
+		itemSelectorFieldList = this.lookupReference('workersCompensationType').getValue();
+//		Ext.apply(itemSelectorField,feeWorkersCompensation);
 		
-		formFieldValues.feeWorkersCompensationDtoList = feeWorkersCompensationDtoList;
+//		var json = [];
+		// json = '[';
+		var workersCompensationType = "";
+        for(var i =0 ; i < itemSelectorFieldList.length ; i++) {
+            if (itemSelectorFieldList[i]) {
+                if (workersCompensationType.length > 0) workersCompensationType = '';
+                	 workersCompensationType = itemSelectorFieldList[i];
+                	 
+            }
+            feeWorkersCompensation.workersCompensationType = workersCompensationType
+          feeWorkersCompensationDtoList.push(feeWorkersCompensation);
+        }
+       
+        //json += '"' + deactivatedSets + '"' + ']';
+		
+		/*var itemSelectorField = this.lookupReference('workersCompensationType');
+		itemSelectorField.setValue(json);*/
+		
+		
+        feeTypesForm.feeWorkersCompensationDtoList = feeWorkersCompensationDtoList;
+        var formFieldValues = feeTypesForm;
+		
+//		formFieldValues.feeWorkersCompensationDtoList = feeWorkersCompensationDtoList;
 		
 		if(this.currentForm.isValid()) {
 //		if(this.currentForm.isValid() && this.isFeeTypeValid(this.lookupReference('cbBasedOnWcomp'),this.lookupReference('cmbWCompType1'))){

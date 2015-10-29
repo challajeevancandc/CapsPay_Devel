@@ -85,7 +85,7 @@ public class FeeTypeServiceImpl implements FeeTypeService {
 
 	@Override
 	public FeeTypeDto saveOrUpdateFeeType(FeeTypeDto feeTypeDto) {
-		logger.info("LocationServiceImpl -> saveOrUpdateFeeType");
+		logger.info("FeeTypeServiceImpl -> saveOrUpdateFeeType");
 		FeeType feeType = new FeeType();
 		BeanUtils.copyProperties(feeTypeDto, feeType);
 		if (feeType.getFeeTypeId() == null || feeType.getFeeTypeId() < 1) {
@@ -96,6 +96,9 @@ public class FeeTypeServiceImpl implements FeeTypeService {
 			feeType.setUpdateCount(feeTypeDto.getUpdateCount() + 1);
 			feeTypeDao.deleteAllFeeWorkersCompensations(feeTypeDto.getFeeTypeId());
 		}
+		feeType.setIsBasedOnLocation(0);
+		feeType.setIsReplaceBillingTaxes(0);
+		feeType.setIsGlBreakdown(0);
 		feeType.setUpdateDatetime(new Date());
 		feeType = this.feeTypeDao.saveOrUpdateFeeType(feeType);
 
@@ -107,6 +110,9 @@ public class FeeTypeServiceImpl implements FeeTypeService {
 			for (FeeWorkersCompensationDto workersCompensationDto : feeTypeDto.getFeeWorkersCompensationDtoList()) {
 				FeeWorkersCompensation workersCompensation = new FeeWorkersCompensation();
 				BeanUtils.copyProperties(workersCompensationDto, workersCompensation);
+				workersCompensation.setUpdateCount(0);
+				workersCompensation.setCreateDatetime(new Date());
+				workersCompensation.setUpdateDatetime(new Date());
 				workersCompensation = feeTypeDao.saveFeeWorkersCompensation(workersCompensation);
 				BeanUtils.copyProperties(workersCompensation, workersCompensationDto);
 				workersCompensationDtos.add(workersCompensationDto);
