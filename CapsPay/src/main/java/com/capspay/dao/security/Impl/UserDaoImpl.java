@@ -12,8 +12,8 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Repository;
 
 import com.capspay.dao.security.UserDao;
-import com.capspay.dto.security.RoleDto;
 import com.capspay.dto.security.UserDto;
+import com.capspay.dto.security.UserRoleMappingDto;
 import com.capspay.model.security.User;
 import com.capspay.model.security.UserRolesMapping;
 import com.capspay.service.security.impl.UserServiceImpl;
@@ -38,17 +38,16 @@ public class UserDaoImpl implements UserDao {
 	 * To get User List
 	 */
 	@Override
-	public List<UserDto> getUserList() {
+	public List<UserDto> getUserList(Integer isShowClientUser) {
 		logger.info("UserDaoImpl -> getUserList");
-		Integer showClientId = 0;
-		return sessionTemplate.selectList("userSqlMap.getUserList", showClientId);
+		return sessionTemplate.selectList("userSqlMap.getUserList", isShowClientUser);
 	}
 
 	/**
 	 * To get Role List for Users
 	 */
 	@Override
-	public List<RoleDto> getUserRoleList(Long securityUserId) {
+	public List<UserRoleMappingDto> getUserRoleList(Long securityUserId) {
 		logger.info("UserDaoImpl -> getUserRoleList");
 		return sessionTemplate.selectList("userSqlMap.getUserRoleList", securityUserId);
 	}

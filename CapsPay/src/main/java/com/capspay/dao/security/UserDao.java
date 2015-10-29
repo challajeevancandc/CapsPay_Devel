@@ -2,8 +2,8 @@ package com.capspay.dao.security;
 
 import java.util.List;
 
-import com.capspay.dto.security.RoleDto;
 import com.capspay.dto.security.UserDto;
+import com.capspay.dto.security.UserRoleMappingDto;
 import com.capspay.model.security.User;
 import com.capspay.model.security.UserRolesMapping;
 
@@ -13,9 +13,9 @@ import com.capspay.model.security.UserRolesMapping;
  */
 public interface UserDao {
 	
-	List<UserDto> getUserList();
+	List<UserDto> getUserList(Integer isShowClientUser);
 	
-	List<RoleDto> getUserRoleList(Long securityUserId);
+	List<UserRoleMappingDto> getUserRoleList(Long securityUserId);
 	
 	User saveOrUpdateUser(User user);
 	

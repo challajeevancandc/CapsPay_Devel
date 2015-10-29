@@ -113,11 +113,11 @@
 		LEFT OUTER JOIN cl_client cl ON cl.idclient = t1.idclient
 		LEFT OUTER JOIN cl_project proj ON proj.idproject = t1.idproject
 		LEFT OUTER JOIN sys_security_user t2 ON t2.idsecurity_user = t1.update_user
-		WHERE t1.deleted = 0 AND ((#{showClientId} = 0) OR (COALESCE(t1.idclient, 0) > 0))
+		WHERE t1.deleted = 0 AND ((#{isShowClientUser} = 0) OR (COALESCE(t1.idclient, 0) > 0))
 		ORDER BY t1.user_id; 
     </select>
     
-    <select id="getUserRoleList" parameterType="java.lang.Long" resultType="com.capspay.dto.security.RoleDto">
+    <select id="getUserRoleList" parameterType="java.lang.Long" resultType="com.capspay.dto.security.UserRoleMappingDto">
 		SELECT DISTINCT
 				t1.idsecurity_role AS securityRoleId,
 				t1.role_name AS roleName,

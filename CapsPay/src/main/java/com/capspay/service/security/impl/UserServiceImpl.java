@@ -12,8 +12,9 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import com.capspay.dao.security.UserDao;
-import com.capspay.dto.security.RoleDto;
+import com.capspay.dto.security.SecurityUserDto;
 import com.capspay.dto.security.UserDto;
+import com.capspay.dto.security.UserRoleMappingDto;
 import com.capspay.dto.security.UserRolesMappingDto;
 import com.capspay.model.security.User;
 import com.capspay.model.security.UserRolesMapping;
@@ -38,10 +39,10 @@ public class UserServiceImpl extends ConcurrencyControllServiceUtility implement
 	 * @throws Exception
 	 */
 	@Override
-	public List<UserDto> getUserList() throws Exception {
+	public List<UserDto> getUserList(Integer isShowClientUser) throws Exception {
 		logger.info("UserServiceImpl -> getUserList");
 		try {
-			return userDao.getUserList();
+			return userDao.getUserList(isShowClientUser);
 		} catch (Exception e) {
 			e.printStackTrace();
 			throw e;
@@ -53,7 +54,7 @@ public class UserServiceImpl extends ConcurrencyControllServiceUtility implement
 	 * @throws Exception
 	 */
 	@Override
-	public List<RoleDto> getUserRoleList(Long securityUserId) throws Exception {
+	public List<UserRoleMappingDto> getUserRoleList(Long securityUserId) throws Exception {
 		logger.info("UserServiceImpl -> getUserRoleList");
 		try {
 			return userDao.getUserRoleList(securityUserId);
@@ -62,58 +63,57 @@ public class UserServiceImpl extends ConcurrencyControllServiceUtility implement
 			throw e;
 		}
 	}
-
+	
 	/**
 	 * To save/update User with Roles 
 	 * @throws Exception
 	 */
 	@Override
-	public UserRolesMappingDto saveOrUpdateUserRoles(UserRolesMappingDto userRolesMappingDto) throws Exception {
+	public SecurityUserDto saveOrUpdateUserRoles(SecurityUserDto securityUserDto) throws Exception {
 		logger.info("UserServiceImpl -> saveOrUpdateUserRoles");
 		User user = new User(); 
 		Integer existingUser = 0 ;
 		try {
-			if (userRolesMappingDto.getUserDtoList().getSecurityUserId() != null && userRolesMappingDto.getUserDtoList().getSecurityUserId() > 0) {
-				user = getEntityById(User.class, userRolesMappingDto.getUserDtoList().getSecurityUserId());
-				checkConcurrencyControl( user.getUpdateCount(), userRolesMappingDto.getUserDtoList().getUpdateCount());
+			if (securityUserDto.getSecurityUserId() != null && securityUserDto.getSecurityUserId() > 0) {
+				user = getEntityById(User.class, securityUserDto.getSecurityUserId());
+				checkConcurrencyControl(user.getUpdateCount(), securityUserDto.getUpdateCount());
 			}
-			BeanUtils.copyProperties(userRolesMappingDto.getUserDtoList(), user);
-			if (userRolesMappingDto.getUserDtoList().getSecurityUserId() == null || userRolesMappingDto.getUserDtoList().getSecurityUserId() <=0 ) {
+			BeanUtils.copyProperties(securityUserDto, user);
+			if (securityUserDto.getSecurityUserId() == null || securityUserDto.getSecurityUserId() <= 0 ) {
 				user.setSecurityUserId(null);
 				user.setUpdateCount(0);
 			} else {
-				user.setUpdateCount(userRolesMappingDto.getUserDtoList().getUpdateCount() + 1);
+				user.setUpdateCount(securityUserDto.getUpdateCount() + 1);
 			}
 			user.setUpdateDatetime(new Date());
-			if(userRolesMappingDto.getUserDtoList().getUserId().length() > 0) {
-				existingUser = userDao.checkUniqueUser(userRolesMappingDto.getUserDtoList().getUserId());
+			if(securityUserDto.getUserId().length() > 0) {
+				existingUser = userDao.checkUniqueUser(securityUserDto.getUserId());
 				if (existingUser > 0) {
-					userRolesMappingDto.setErrorMessage("The userid "+userRolesMappingDto.getUserDtoList().getUserId()+" already exists - cannot have duplicates.");
-					userRolesMappingDto.setUpdateCount(-1);
+					securityUserDto.setErrorMessage("The userid "+securityUserDto.getUserId()+" already exists - cannot have duplicates.");
+					securityUserDto.setUpdateCount(-1);
 				} else {
 					user = userDao.saveOrUpdateUser(user);
-					UserRolesMapping userRolesMapping = new UserRolesMapping();
-					if (userRolesMappingDto.getUserDtoList() != null && userRolesMappingDto.getRoleDtoList() != null) {
-						if (userRolesMappingDto.getSecurityUserRoleId() == null || userRolesMappingDto.getSecurityUserRoleId() <=0) {
-							userRolesMappingDto.setSecurityUserRoleId(null);
+					if (securityUserDto.getUserRolesMappingDtoList() != null && !securityUserDto.getUserRolesMappingDtoList().isEmpty()) {
+						
+						for (UserRolesMappingDto userRolesMappingDto : securityUserDto.getUserRolesMappingDtoList()) {
+							UserRolesMapping userRolesMapping = new UserRolesMapping();
+							BeanUtils.copyProperties(userRolesMappingDto, userRolesMapping);
+							if (userRolesMappingDto.getSecurityUserRoleId() == null || userRolesMappingDto.getSecurityUserRoleId() < 1) {
+								userRolesMapping.setSecurityUserRoleId(null);
+							}
+							userRolesMapping.setSecurityUserId(user.getSecurityUserId());
+							userRolesMapping.setUpdateCount(user.getUpdateCount());
+							userRolesMapping.setUpdateDatetime(user.getUpdateDatetime());
+							userRolesMapping.setDeleted(user.getDeleted());
+							userRolesMapping = userDao.saveOrUpdateUserRolesMapping(userRolesMapping);
 						}
-						userRolesMappingDto.setDeleted(user.getDeleted());
-						userRolesMappingDto.setSecurityRoleId(userRolesMappingDto.getRoleDtoList().getSecurityRoleId());
-						userRolesMappingDto.setSecurityUserId(user.getSecurityUserId());
-						userRolesMappingDto.setUpdateCount(user.getUpdateCount());
-						userRolesMappingDto.setUpdateUser(user.getUpdateUser());
-						userRolesMappingDto.setUpdateDatetime(user.getUpdateDatetime());
-						BeanUtils.copyProperties(userRolesMappingDto, userRolesMapping);
-						userDao.saveOrUpdateUserRolesMapping(userRolesMapping);
-						BeanUtils.copyProperties(userRolesMapping, userRolesMappingDto);
 					}
 				}
 			}
-			return userRolesMappingDto;
+			return securityUserDto;
 		} catch (Exception e) {
 			e.printStackTrace();
 			throw e;
 		}
 	}
-
 }

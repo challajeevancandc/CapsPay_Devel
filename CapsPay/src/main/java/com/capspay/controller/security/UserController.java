@@ -12,9 +12,9 @@ import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.capspay.controller.ErrorHandlingController;
-import com.capspay.dto.security.RoleDto;
+import com.capspay.dto.security.SecurityUserDto;
 import com.capspay.dto.security.UserDto;
-import com.capspay.dto.security.UserRolesMappingDto;
+import com.capspay.dto.security.UserRoleMappingDto;
 import com.capspay.service.security.UserService;
 
 /**
@@ -35,9 +35,10 @@ public class UserController extends ErrorHandlingController {
 	 */
 	@RequestMapping(value = "/userController/getUserList", method = RequestMethod.GET)
 	@ResponseBody
-	public List<UserDto> getUserList() throws Exception {
+	public List<UserDto> getUserList(Integer isShowClientUser) throws Exception {
 		logger.info("UserController -> getUserList");
-		return userService.getUserList();
+		isShowClientUser= 0;
+		return userService.getUserList(isShowClientUser);
 	}
 	
 	/**
@@ -46,7 +47,7 @@ public class UserController extends ErrorHandlingController {
 	 */
 	@RequestMapping(value = "/userController/getUserRoleList", method = RequestMethod.GET)
 	@ResponseBody
-	public List<RoleDto> getUserRoleList(final Long securityUserId) throws Exception {
+	public List<UserRoleMappingDto> getUserRoleList(final Long securityUserId) throws Exception {
 		logger.info("UserController -> getUserRoleList");
 		return userService.getUserRoleList(securityUserId);
 	}
@@ -57,9 +58,9 @@ public class UserController extends ErrorHandlingController {
 	 */
 	@RequestMapping(value = "/userController/saveOrUpdateUserRoles", method = RequestMethod.POST, headers = "Accept=application/json")
 	public @ResponseBody
-	UserRolesMappingDto saveOrUpdateUserRoles(@RequestBody UserRolesMappingDto userRolesMappingDto) throws Exception {
+	SecurityUserDto saveOrUpdateUserRoles(@RequestBody SecurityUserDto securityUserDto) throws Exception {
 		logger.info("UserController -> saveOrUpdateUserRoles");
-		return this.userService.saveOrUpdateUserRoles(userRolesMappingDto);
+		return this.userService.saveOrUpdateUserRoles(securityUserDto);
 	}
 
 }

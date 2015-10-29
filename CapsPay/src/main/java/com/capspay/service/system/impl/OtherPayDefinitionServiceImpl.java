@@ -86,6 +86,7 @@ public class OtherPayDefinitionServiceImpl extends ConcurrencyControllServiceUti
 				OtherPayScaleRate otherPayScaleRate = new OtherPayScaleRate(); 
 				BeanUtils.copyProperties(otherPayDefinitionDto.getOtherPayScaleRateList().get(0), otherPayScaleRate);
 				otherPayScaleRate.setUpdateDatetime(new Date());
+				otherPayScaleRate.setOtherPayDefinitionId(otherPayDefinition.getOtherPayDefinitionId());
 				otherPayScaleRate = otherPayDefinitionDao.saveOrUpdateOtherPayScaleRate(otherPayScaleRate);
 				BeanUtils.copyProperties(otherPayScaleRate, otherPayDefinitionDto.getOtherPayScaleRateList().get(0));
 			}
