@@ -65,7 +65,7 @@ public class ClientSalesperson implements Serializable {
 	@Column(name = "rate_year_3",precision = 9, scale = 2)
 	private BigDecimal rateYear3;
 	
-	@Column(name = "effectiveDate")
+	@Column(name = "effective_date")
 	private String effectiveDate;
 	
 	@Column(name = "Deleted")
