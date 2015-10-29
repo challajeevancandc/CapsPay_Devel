@@ -37,7 +37,6 @@ public class UserController extends ErrorHandlingController {
 	@ResponseBody
 	public List<UserDto> getUserList(Integer isShowClientUser) throws Exception {
 		logger.info("UserController -> getUserList");
-		isShowClientUser= 0;
 		return userService.getUserList(isShowClientUser);
 	}
 	

@@ -24,11 +24,12 @@ Ext.define('CapsPay.view.adminview.security.users.UsersForm', {
 	},
 	items : [
 	/* hidden field is used to save the form */
-	{
+	{   xtype : 'hiddenfield',
 		fieldLabel : 'Idsecurity User',
 		hidden : true,
 		name : 'securityUserId'
 	}, {
+		 xtype : 'hiddenfield',
 		fieldLabel : 'UpdateCount',
 		hidden : true,
 		name : 'updateCount'
@@ -127,7 +128,7 @@ Ext.define('CapsPay.view.adminview.security.users.UsersForm', {
 			fieldLabel : 'Enforce Password Expire',
 			labelWidth : 160,
 			margin : '0 0 0 20',
-			name : 'isEnforePasswordExpiry'
+			name : 'isEnforcePasswordExpire'
 		} ]
 	}, {
 		xtype : 'fieldcontainer',

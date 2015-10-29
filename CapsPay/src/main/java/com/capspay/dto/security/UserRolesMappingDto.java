@@ -10,7 +10,7 @@ public class UserRolesMappingDto implements Serializable {
 	private Long securityUserRoleId;
 	private Long securityUserId;
 	private Long securityRoleId;
-	private int roleDeleted = 0;
+	private int deleted = 0;
 	private Integer updateCount;
 	private Long updateUser;
 	private Date updateDatetime;
@@ -39,12 +39,12 @@ public class UserRolesMappingDto implements Serializable {
 		this.securityRoleId = securityRoleId;
 	}
 
-	public int getRoleDeleted() {
-		return roleDeleted;
+	public int getDeleted() {
+		return deleted;
 	}
 
-	public void setRoleDeleted(int roleDeleted) {
-		this.roleDeleted = roleDeleted;
+	public void setDeleted(int deleted) {
+		this.deleted = deleted;
 	}
 
 	public Integer getUpdateCount() {

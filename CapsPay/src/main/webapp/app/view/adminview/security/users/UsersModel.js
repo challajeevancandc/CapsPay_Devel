@@ -26,7 +26,7 @@ Ext.define('CapsPay.view.adminview.security.users.UsersModel',
 		},
 		assignedRoleListBasedUponUser : {
 			model : 'CapsPay.model.security.Role',
-			autoLoad : true,
+			autoLoad : false,
 			autoDestroy : true,
 			proxy : {
 				type : 'ajax',

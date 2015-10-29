@@ -40,7 +40,10 @@ Ext.define('CapsPay.view.adminview.security.users.Users', {
 			uncheckedValue : 0,
 			width : '60%',
 			labelWidth : 150,
-			maxWidth : 180
+			maxWidth : 180,
+			listeners : {
+				change : 'showClientUsersOnly'
+			}
 		}],
 		region : 'center',
 		reference : 'usersGrid',
@@ -176,28 +179,36 @@ Ext.define('CapsPay.view.adminview.security.users.Users', {
 		items : [ {
 			region : 'north',
 			xtype : 'security-usersform',
+			url : 'userController/saveOrUpdateUserRoles',
 			isResetPassword:true,
 			height : 300,
 			reference : 'usersForm'
 		}, {
 			region : 'center',
 			xtype : 'grid',
-			selType : 'checkboxmodel',
+			reference : 'userRolesGrid',
+			selModel : {
+				selType : 'checkboxmodel',
+				listeners : {
+					select : 'onRoleSelect',
+					deselect : 'onRoleDeselect'
+				}
+			},
 			flex : 1,
 			columns : [ {
-				text : 'Idsecurity Role',
+				text : 'Security Role Id',
 				minWidth : 100,
 				hidden : true,
 				dataIndex : 'securityRoleId'
 			},
 			 {
-				text : 'Idsecurity User',
+				text : 'Security User Id',
 				minWidth : 100,
 				hidden : true,
 				dataIndex : 'securityUserId'
 			},
 			 {
-				text : 'Idsecurity User Role',
+				text : 'Security User Role Id',
 				minWidth : 150,
 				hidden : true,
 				dataIndex : 'securityUserRoleId'
