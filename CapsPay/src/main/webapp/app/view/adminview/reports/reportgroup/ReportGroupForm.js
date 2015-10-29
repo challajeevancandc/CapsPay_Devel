@@ -46,27 +46,27 @@ Ext.define('CapsPay.view.adminview.reports.reportgroup.ReportGroupForm', {
 	}, {
 		xtype : 'customtextfield',
 		fieldLabel : 'Description',
-		allowBlank : false,
+		/*allowBlank : false,*/
 		maxWidth : 500,
 		maxLength : 50,
 		reference : 'txtDescription',
 		name : 'description'
 	}, {
-		xtype : 'numberfield',
+		xtype : 'customnumberfield',
 		fieldLabel : 'Edit Copies',
-		allowBlank : false,
+		decimalPrecision : 0,
+		/*allowBlank : false,*/
 		maxWidth : 170,
 		minValue : 0, //prevents negative numbers
 		// Remove spinner buttons, and arrow key and mouse wheel listeners
-		hideTrigger : true,
-		keyNavEnabled : false,
-		mouseWheelEnabled : false,
+	
 		maxLength : 2,
 		name : 'editCopies'
 	}, {
-		xtype : 'numberfield',
+		xtype : 'customnumberfield',
 		fieldLabel : 'Invoice Copies',
-		allowBlank : false,
+		decimalPrecision : 0,
+		/*allowBlank : false,*/
 		maxWidth : 170,
 		minValue : 0, //prevents negative numbers
 		// Remove spinner buttons, and arrow key and mouse wheel listeners
