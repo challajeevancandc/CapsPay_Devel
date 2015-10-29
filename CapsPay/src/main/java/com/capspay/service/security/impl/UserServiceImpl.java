@@ -104,7 +104,7 @@ public class UserServiceImpl extends ConcurrencyControllServiceUtility implement
 							userRolesMapping.setSecurityUserId(user.getSecurityUserId());
 							userRolesMapping.setUpdateCount(user.getUpdateCount());
 							userRolesMapping.setUpdateDatetime(user.getUpdateDatetime());
-							userRolesMapping.setDeleted(user.getDeleted());
+							userRolesMapping.setRoleDeleted(userRolesMappingDto.getRoleDeleted());
 							userRolesMapping = userDao.saveOrUpdateUserRolesMapping(userRolesMapping);
 						}
 					}
