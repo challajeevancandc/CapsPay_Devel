@@ -86,7 +86,7 @@ Ext.define('CapsPay.view.adminview.reports.reportgroupdetail.ReportGroupDetailFo
 			keyNavEnabled : false,
 			mouseWheelEnabled : false,
 			maxLength : 2,
-			allowBlank : false,
+			/*allowBlank : false,*/
 			allowDecimals : false,
 			maxWidth : 35,
 			width : '30%'
@@ -116,7 +116,7 @@ Ext.define('CapsPay.view.adminview.reports.reportgroupdetail.ReportGroupDetailFo
 			fieldLabel : 'Last updated By'
 		},{
 			xtype : 'displayfield',
-			name : 'userId'
+			name : 'updateUser'
 		},  {
 			xtype : 'displayfield',
 			labelSeparator : '',
