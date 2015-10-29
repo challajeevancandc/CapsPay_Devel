@@ -8,8 +8,10 @@ public class RoleMappingDto implements Serializable{
 	private static final long serialVersionUID = 2543407268533381719L;
 	
 	private Long securityRoleId;
+	private Long securityUserId;
 	private String roleName;
 	private String description;
+	private Integer securityUserRoleId;
 	private int deleted = 0;
 	private int updateCount;
 	private Long updateUser;
@@ -80,5 +82,24 @@ public class RoleMappingDto implements Serializable{
 	public void setUpdateUserId(String updateUserId) {
 		this.updateUserId = updateUserId;
 	}
+
+	public Integer getSecurityUserRoleId() {
+		return securityUserRoleId;
+	}
+
+	public void setSecurityUserRoleId(Integer securityUserRoleId) {
+		this.securityUserRoleId = securityUserRoleId;
+	}
+
+	public Long getSecurityUserId() {
+		return securityUserId;
+	}
+
+	public void setSecurityUserId(Long securityUserId) {
+		this.securityUserId = securityUserId;
+	}
+	
+	
+	
 
 }

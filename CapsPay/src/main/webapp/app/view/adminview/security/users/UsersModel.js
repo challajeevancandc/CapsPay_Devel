@@ -9,7 +9,7 @@ Ext.define('CapsPay.view.adminview.security.users.UsersModel',
 	extend : 'Ext.app.ViewModel',
 	alias : 'viewmodel.security-users-viewmodel',
 	requires : [ 'CapsPay.model.security.Role',
-			'CapsPay.model.security.User' ],
+			'CapsPay.model.security.User','CapsPay.model.setup.Office' ],
 	stores : {
 		userList : {
 			model : 'CapsPay.model.security.User',
@@ -26,7 +26,7 @@ Ext.define('CapsPay.view.adminview.security.users.UsersModel',
 		},
 		assignedRoleListBasedUponUser : {
 			model : 'CapsPay.model.security.Role',
-			autoLoad : false,
+			autoLoad : true,
 			autoDestroy : true,
 			proxy : {
 				type : 'ajax',
@@ -38,7 +38,7 @@ Ext.define('CapsPay.view.adminview.security.users.UsersModel',
 			}
 		},
 		officeList : {
-			model : 'CapsPay.model.security.User',
+			model : 'CapsPay.model.setup.Office',
 			autoLoad : true,
 			autoDestroy : true,
 			proxy : {

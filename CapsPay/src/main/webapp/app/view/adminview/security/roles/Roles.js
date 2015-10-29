@@ -99,11 +99,7 @@ Ext.define('CapsPay.view.adminview.security.roles.Roles', {
 			region : 'center',
 			xtype : 'grid',
 			selModel : {
-				selType : 'checkboxmodel',
-				listeners : {
-					select : 'onSecurableSelect',
-					deselect : 'onSecurableDeselect'
-				}
+				selType : 'checkboxmodel'
 			},
 			reference : 'roleSecurablesGrid',
 			flex : 1,

@@ -12,6 +12,8 @@ Ext.define('CapsPay.view.adminview.security.roles.RolesController', {
 		 */
 		mixins : [ 'CapsPay.util.CommonToolbarFunction' ],
 		alias : 'controller.security-roles-viewctrl',
+		
+		previousSelectedSecurables : null,
 		// On Grid Data selection populate detail form
 		onGridRecordSelect : function(view, selectedRecord, item, index, event) {
 			if (selectedRecord != undefined) {
@@ -30,19 +32,21 @@ Ext.define('CapsPay.view.adminview.security.roles.RolesController', {
 		},
 		getSecurableList : function(securityRoleId){
 			var me =  this ;
+			this.lookupReference('roleSecurablesGrid').getStore().removeAll();
 			var securableListStore = this.getStore('assignedPreviledgeListBasedUponRole');
 			securableListStore.getProxy().setExtraParams({
 				securityRoleId : securityRoleId
 			});
-			securableListStore.load(function(store,records,success){
+			securableListStore.load(function(records,operation,success){
 				if(success) {
 					Ext.MessageBox.hide();
 					if(securableListStore.getCount() > 0 ) {
 						  var grid = me.lookupReference('roleSecurablesGrid');
 				          var view = grid.getView();
 				          var selModel = grid.getSelectionModel();
-				            recordsToSelect = Ext.Array.filter(records, function (record) { return (record.data.securableRoleId == 1) ? true : false; });
-				                if (view.viewReady) {
+				          var recordsToSelect = Ext.Array.filter(records, function (record) { return (record.data.securableRoleId == 1) ? true : false; });
+				            me.previousSelectedSecurables =  recordsToSelect;   
+				            if (view.viewReady) {
 				                	selModel.select(recordsToSelect);
 				                } else {
 				                    view.on("viewready", function () { selModel.select(recordsToSelect); });
@@ -63,12 +67,16 @@ Ext.define('CapsPay.view.adminview.security.roles.RolesController', {
 			}
 			this.lookupReference('rolesForm').reset();
 			//load all roles list
-			//this.getSecurableList(null);
+			this.getSecurableList(null);
 		},
 		
+		// Refreshing the grid data
+		onRefreshBtnClick : function(btn) {
+			this.reloadGrid(this.lookupReference('rolesGrid'),	this.lookupReference('rolesForm'));
+			this.getSecurableList(null);
+		},
 		//overriding save/update functionality
 		onSaveBtnClick : function(btn) {
-			debugger;
 			this.currentForm = this.lookupReference('rolesForm');
 			this.currentGrid = this.lookupReference('rolesGrid');
 			var formFieldValues = this.prepareRequestObject();
@@ -79,38 +87,46 @@ Ext.define('CapsPay.view.adminview.security.roles.RolesController', {
 				} else { // new record saving
 					this.saveFormDetails(this.currentGrid, this.currentForm, formFieldValues, false);
 				}
+				//load all roles list
+				this.getSecurableList(null);
 			}
 		},
 		
-		onSecurableSelect : function(rowModel, record, index, eOpts){
-			debugger;
-			record.set('deleted', 0) ;
-			var securableStore = this.getStore('assignedPreviledgeListBasedUponRole');
-			if(securableStore.getCount() > 0){
-				securableStore.removeAt(index);
-				securableStore.insert(index, record);
-			}
+		// Deleting the form
+		onDeleteBtnClick : function(btn) {
+			this.currentForm = this.lookupReference('rolesForm');
+			this.currentGrid = this.lookupReference('rolesGrid');
+			var selectedRecord  = this.currentGrid.getSelectionModel().getSelection()[0].data;
+			selectedRecord.updateDatetime = null;
+			this.deleteFormDetails(this.currentGrid, this.currentForm, selectedRecord);
+			this.getSecurableList(null);
 		},
-		
-		onSecurableDeselect : function(rowModel , record, index, eOpts){
-			debugger;
-			record.set('deleted' , 1);
-			var securableStore = this.getStore('assignedPreviledgeListBasedUponRole');
-			if(securableStore.getCount() > 0){
-				securableStore.removeAt(index);
-				securableStore.insert(index, record);
-			}
-		},
+
 		
 		prepareRequestObject : function(){
-			debugger;
 			var me = this;
 			this.currentForm = this.lookupReference('rolesForm');
 			this.currentGrid = this.lookupReference('rolesGrid');
 			var securablesGrid = this.lookupReference('roleSecurablesGrid');
 			var formValues = this.currentForm.getValues();
+			
+			var currentSelectedSecurables = securablesGrid.getSelectionModel().getSelection();
+			for(var i= 0 ; i < currentSelectedSecurables.length; i++) {
+				for(var j = 0 ; j < me.previousSelectedSecurables.length ; j++){
+					if(currentSelectedSecurables[i].get('securableId') == me.previousSelectedSecurables[j].get('securableId')) {
+						me.previousSelectedSecurables.pop(me.previousSelectedSecurables[j]);
+						j=0;
+					}
+				}
+			}
+			
+			for(var j = 0 ; j < me.previousSelectedSecurables.length ; j++) {
+					me.previousSelectedSecurables[j].set('deleted',1);
+					currentSelectedSecurables.push(me.previousSelectedSecurables[j]);
+			}
+			
 			var roleSecurablesMappingList = [];
-			var modifiedRecords = securablesGrid.getStore().getModifiedRecords();
+			var modifiedRecords = currentSelectedSecurables;
 			var modifiedRecordObject = {};
 			for(var i = 0 ; i < modifiedRecords.length ; i++){
 				modifiedRecordObject = {
