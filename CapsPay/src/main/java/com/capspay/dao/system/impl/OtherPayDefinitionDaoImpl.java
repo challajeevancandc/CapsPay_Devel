@@ -4,7 +4,6 @@ import java.util.List;
 
 import javax.persistence.EntityManager;
 import javax.persistence.PersistenceContext;
-import javax.persistence.Query;
 
 import org.mybatis.spring.SqlSessionTemplate;
 import org.slf4j.Logger;
@@ -14,7 +13,6 @@ import org.springframework.stereotype.Repository;
 
 import com.capspay.dao.system.OtherPayDefinitionDao;
 import com.capspay.dto.system.OtherPayDefinitionComboDto;
-import com.capspay.dto.system.OtherPayDefinitionDto;
 import com.capspay.model.system.OtherPayDefinition;
 import com.capspay.model.system.OtherPayScaleRate;
 
@@ -70,9 +68,9 @@ public class OtherPayDefinitionDaoImpl implements OtherPayDefinitionDao {
 	}
 	
 	/**
-	 * To Get OtherPayDefinition Record By Id
+	 * To Get OtherPayDefinition Record By Id 
 	 */
-	@Override
+	/*@Override
 	public OtherPayDefinitionDto getOtherPayDefinitionListById(Long otherPayDefinitionId) {
 		logger.info("OtherPayDefinitionDaoImpl -> getOtherPayDefinitionListById");
 		OtherPayDefinitionDto otherPayDefinitionDto = new OtherPayDefinitionDto();
@@ -80,7 +78,7 @@ public class OtherPayDefinitionDaoImpl implements OtherPayDefinitionDao {
 		query.setParameter("otherPayDefinitionId", otherPayDefinitionId);
 		otherPayDefinitionDto = (OtherPayDefinitionDto) query.getSingleResult();
 		return otherPayDefinitionDto;
-	}
+	}*/
 
 	public void setEntityManager(EntityManager entityManager) {
 		this.entityManager = entityManager;

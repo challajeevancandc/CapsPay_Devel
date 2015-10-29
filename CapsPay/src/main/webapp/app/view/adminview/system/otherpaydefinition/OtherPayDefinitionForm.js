@@ -92,16 +92,17 @@ Ext.define('CapsPay.view.adminview.system.otherpaydefinition.OtherPayDefinitionF
 							valueField : 'contractId',
 							displayField : 'contractName',
 							reference : 'contractNameCombo',
-							queryMode : 'local',
-							width : '40%',
+							width : 300,
 							labelWidth : 150,
+							queryMode : 'local',
 							listConfig : {
 								minWidth : 350
 							},
-							submitValue : false,
 							bind : {
 								store : '{contractList}'
 							},
+							submitValue : false,
+							name : 'contractId',
 							listeners : {
 								select : 'onContractNameSelect'
 							}

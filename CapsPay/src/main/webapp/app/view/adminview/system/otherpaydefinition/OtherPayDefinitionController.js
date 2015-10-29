@@ -50,7 +50,7 @@ Ext.define('CapsPay.view.adminview.system.otherpaydefinition.OtherPayDefinitionC
 			if(record.get('contractId') == this.otherPayScaleRateList[i].contractId ){
 				if(this.otherPayScaleRateList[i].scaleRate != undefined){
 					this.lookupReference('contractScaleRateField').setValue(this.otherPayScaleRateList[i].scaleRate);
-					this.lookupReference('contractAffectsOtRateField').setValue(this.otherPayScaleRateList[i].isAffectsOtRate)
+					this.lookupReference('contractAffectsOtRateField').setValue(this.otherPayScaleRateList[i].isAffectsOtRate);
 					this.otherPayScaleRateId = this.otherPayScaleRateList[i].otherPayScaleRateId;
 					break;
 				}
