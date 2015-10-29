@@ -18,12 +18,17 @@ Ext.define('CapsPay.view.adminview.setup.feetype.FeeTypeForm', {
 	fieldDefaults :{
 		labelSeparator : ''
 	},
-	items : [
+	items : [{
+		xtype : 'form',
+		border : false,
+		reference : 'feeTypesForm',
+		items : [ 
 	/* hidden field is used to save the form */
 	{
 		xtype : 'customtextfield',
 		fieldLabel : 'Fee Type Id',
 		hidden : true,
+		reference : 'feeTypeId',
 		name : 'feeTypeId',
 		anchor : '70%'
 	}, {
@@ -52,6 +57,7 @@ Ext.define('CapsPay.view.adminview.setup.feetype.FeeTypeForm', {
 				maxWidth : 300,
 				maxLength : 20,
 				allowBlank : false,
+				reference : 'feeType',
 				name : 'feeType'
 			}, {
 				xtype : 'customtextfield',
@@ -586,25 +592,19 @@ Ext.define('CapsPay.view.adminview.setup.feetype.FeeTypeForm', {
 			hidden : '{!cbBasedOnWcomp.checked}'
 		},
 		name : 'isExcludeWorkersCompensationType'
-	},
+	}
+	]},
 	{       
 		xtype : 'form',
-		reference : 'feeTypeWCompForm',
+		
 		border : false,
 		bind : {
 			hidden : '{!cbBasedOnWcomp.checked}'
 		},
 		items : [
-		{
-			xtype : 'customtextfield',
-			fieldLabel : 'Fee WComp Id',
-			hidden : true,
-			reference : 'txtFeeWorkersCompensationId',
-			name : 'feeWorkersCompensationId',
-			anchor : '70%'
-		},
 		{       
 			xtype : 'form',
+			reference : 'feeTypeWCompForm',
 			border : false,
 		   // title: 'ItemSelector Test',
 	        width: 430,
@@ -613,6 +613,25 @@ Ext.define('CapsPay.view.adminview.setup.feetype.FeeTypeForm', {
 	        layout: 'fit',
 	       
 	        items:[{
+				xtype : 'customtextfield',
+				fieldLabel : 'Fee WComp Id',
+				hidden : true,
+				reference : 'txtFeeWorkersCompensationId',
+				name : 'feeWorkersCompensationId',
+				anchor : '70%'
+			},{
+				xtype : 'customtextfield',
+				fieldLabel : 'Fee Type Id',
+				hidden : true,
+				name : 'feeTypeId',
+				anchor : '70%'
+			}, {
+				xtype : 'customtextfield',
+				fieldLabel : 'UpdateCount',
+				hidden : true,
+				name : 'updateCount',
+				anchor : '70%'
+			},{
 	            xtype: 'itemselector',
 	            submitValue : false,
 	            //name: 'itemselector',

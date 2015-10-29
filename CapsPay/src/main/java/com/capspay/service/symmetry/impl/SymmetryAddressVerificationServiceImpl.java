@@ -10,9 +10,9 @@ import com.symmetry.ste.STEPayrollCalculator;
 import com.symmetry.ste.WebServiceLocationCodeV2;
 import com.symmetry.ste.WebServiceType;
 
-@Service (value = "symmetryAddressVerificationService")
+//@Service (value = "symmetryAddressVerificationService")
 public class SymmetryAddressVerificationServiceImpl implements SymmetryAddressVerificationService {
-	@Autowired
+	//@Autowired
 	STEObjectPool steObjectPool;
 	
 	@Override
