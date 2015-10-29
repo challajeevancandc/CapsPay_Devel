@@ -20,7 +20,7 @@ import javax.persistence.Table;
  */
 @NamedQueries({
 		@NamedQuery(name = "CategoryType.getCategoryTypeList",
-								query = "SELECT c FROM CategoryType c WHERE c.deleted = 0 AND c.eorId = :eorId ") 
+								query = "SELECT c FROM CategoryType c WHERE c.deleted = 0 AND c.eorId = :eorId ORDER BY c.categoryType") 
 		})
 @Entity
 @Table(name = "cc_cat_type")

@@ -55,7 +55,7 @@ Ext.define('CapsPay.view.adminview.setup.categorytype.CategoryType', {
 			minWidth : 130,
 			hidden : true,
 			flex : 1,
-			dataIndex : 'updateDateTime'
+			dataIndex : 'updateDatetime'
 		}, {
 			text : 'Update User',
 			minWidth : 130,

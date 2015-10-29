@@ -13,8 +13,8 @@ Ext.define('CapsPay.view.adminview.setup.categorytype.CategoryTypeModel', {
 		setupCategoryTypeList : {
 			model : 'CapsPay.model.setup.CategoryType',
 			autoLoad: false,
-			remoteSort:true,
-			remoteFilter:true,
+/*			remoteSort:true,
+			remoteFilter:true,*/
 			autoDestroy : true,
 			proxy : {
 				type : 'ajax',
