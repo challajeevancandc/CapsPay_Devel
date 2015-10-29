@@ -14,6 +14,14 @@ Ext.define('CapsPay.model.security.Role', {
 				type : 'int'
 			},
 			{
+				name : 'securityUserId',
+				type : 'int'
+			},
+			{
+				name : 'securityUserRoleId',
+				type : 'int'
+			},
+			{
 				name : 'roleName',
 				type : 'string'
 			},

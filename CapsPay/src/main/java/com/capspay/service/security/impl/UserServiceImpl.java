@@ -42,6 +42,9 @@ public class UserServiceImpl extends ConcurrencyControllServiceUtility implement
 	public List<UserDto> getUserList(Integer isShowClientUser) throws Exception {
 		logger.info("UserServiceImpl -> getUserList");
 		try {
+			if(isShowClientUser == null){
+				isShowClientUser = 0;
+			}
 			return userDao.getUserList(isShowClientUser);
 		} catch (Exception e) {
 			e.printStackTrace();
@@ -104,7 +107,7 @@ public class UserServiceImpl extends ConcurrencyControllServiceUtility implement
 							userRolesMapping.setSecurityUserId(user.getSecurityUserId());
 							userRolesMapping.setUpdateCount(user.getUpdateCount());
 							userRolesMapping.setUpdateDatetime(user.getUpdateDatetime());
-							userRolesMapping.setRoleDeleted(userRolesMappingDto.getRoleDeleted());
+							userRolesMapping.setRoleDeleted(userRolesMappingDto.getDeleted());
 							userRolesMapping = userDao.saveOrUpdateUserRolesMapping(userRolesMapping);
 						}
 					}
