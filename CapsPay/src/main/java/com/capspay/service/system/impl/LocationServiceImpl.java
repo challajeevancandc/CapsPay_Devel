@@ -15,6 +15,7 @@ import com.capspay.dto.combo.LocationComboDto;
 import com.capspay.dto.system.LocationDto;
 import com.capspay.model.system.Location;
 import com.capspay.service.common.ConcurrencyControllServiceUtility;
+import com.capspay.service.symmetry.SymmetryAddressVerificationService;
 import com.capspay.service.symmetry.impl.AddressVerificationData;
 import com.capspay.service.system.LocationService;
 import com.capspay.utils.ApplicationConstants;
@@ -33,8 +34,8 @@ public class LocationServiceImpl extends ConcurrencyControllServiceUtility imple
 	@Autowired
 	LocationDao locationDao;
 
-/*	@Autowired
-	SymmetryAddressVerificationService addressVerificationService;*/
+	@Autowired
+	SymmetryAddressVerificationService addressVerificationService;
 	
 	/**
 	 * get all Location values from database and assign it to list of location
@@ -81,7 +82,7 @@ public class LocationServiceImpl extends ConcurrencyControllServiceUtility imple
 					+ ApplicationConstants.STR_COMMA_SPACE
 					+ locationDto.getZip());
 		
-			//avd = addressVerificationService.geoCodeAddress(avd);
+			avd = addressVerificationService.geoCodeAddress(avd);
 			
 			if (avd.isGeoCoded()) {
 				locationDto.setAddress1(avd.getNormalizedAddress1());
