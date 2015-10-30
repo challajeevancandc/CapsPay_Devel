@@ -64,6 +64,7 @@ Ext.define('CapsPay.view.adminview.system.stateminimumwages.StateMinimumWage', {
 			hidden : true
 		}, {
 			text : 'Min Wage',
+			renderer:  Ext.util.Format.numberRenderer('0.00'),
 			dataIndex : 'minimumWage',
 			minWidth : 100,
 			flex : 1

@@ -13,7 +13,8 @@
 		        t1.effective_date AS effectiveDate,
 		        t1.deleted AS deleted,
 		        t1.update_count AS updateCount,
-		        t3.user_id AS userId
+		        t3.user_id AS userId,
+		        t1.update_datetime AS updateDatetime
 		FROM    hg_state_min_wage t1
 		        LEFT OUTER JOIN su_location t2 ON t1.idLocation = t2.idLocation
 		        LEFT JOIN sys_security_user t3 ON t3.idSecurity_user = t1.update_user
