@@ -20,6 +20,8 @@ public class SecurityRoleDto implements Serializable {
 	private Long updateUser;
 	private Date updateDatetime;
 	private String updateUserId;
+	private Long securityUserId;
+	private Long securityUserRoleId;
 	
 	List<RoleSecurablesMappingDto> roleSecurablesMappingDtoList;
 
