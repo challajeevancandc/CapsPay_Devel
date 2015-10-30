@@ -57,7 +57,7 @@ Ext.define('CapsPay.view.adminview.client.clientbenefitgroup.ClientBenefitGroup'
 							flex : 1,
 							dataIndex : 'description'
 						}, {
-							text : 'Benefit Grp Id',
+							text : 'Benefit Group Id',
 							minWidth : 150,
 							dataIndex : 'benefitGrpId'
 						} ],
