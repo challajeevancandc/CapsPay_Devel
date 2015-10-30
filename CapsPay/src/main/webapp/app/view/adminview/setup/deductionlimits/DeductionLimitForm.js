@@ -73,26 +73,27 @@ Ext.define('CapsPay.view.adminview.setup.deductionlimits.DeductionLimitForm', {
 		maxLength : 16,
 		name : 'ytdLimit'
 	}, {
-		xtype : 'numberfield',
+		xtype : 'customnumberfield',
 		fieldLabel : 'Min Age For Catch Up',
-		allowDecimals : false,
+		decimalPrecision : 0,
+		/*allowDecimals : false,
 		hideTrigger : true,
 		keyNavEnabled : false,
 		mouseWheelEnabled : false,
-		hideTriggers : true,
+		hideTriggers : true,*/
 		anchor : '70%',
 		maxWidth : 250,
 		maxLength : 4,
 		reference : 'nfMinAgeForCatchUp',
 		name : 'minimumAgeForCatchUp'
 	}, {
-		xtype : 'numberfield',
+		xtype : 'customnumberfield',
 		fieldLabel : 'Catch Up Limit',
-		allowDecimals : false,
-		hideTrigger : true,
+		decimalPrecision : 0,
+	/*	hideTrigger : true,
 		keyNavEnabled : false,
 		mouseWheelEnabled : false,
-		hideTriggers : true,
+		hideTriggers : true,*/
 		anchor : '70%',
 		maxWidth : 250,
 		maxLength : 16,
