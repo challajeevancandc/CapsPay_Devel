@@ -79,26 +79,19 @@ Ext.define('CapsPay.view.adminview.setup.feetype.FeeTypeController', {
         for(var i =0 ; i < itemSelectorFieldList.length ; i++) {
             if (itemSelectorFieldList[i]) {
                 if (workersCompensationType.length > 0) workersCompensationType = '';
-                	 workersCompensationType = itemSelectorFieldList[i];
-                	 
+                	 workersCompensationType = itemSelectorFieldList[i];                	 
             }
             feeWorkersCompensation.workersCompensationType = workersCompensationType
           feeWorkersCompensationDtoList.push(feeWorkersCompensation);
         }
-       
-        //json += '"' + deactivatedSets + '"' + ']';
-		
-		/*var itemSelectorField = this.lookupReference('workersCompensationType');
-		itemSelectorField.setValue(json);*/
-		
 		
         feeTypesForm.feeWorkersCompensationDtoList = feeWorkersCompensationDtoList;
         var formFieldValues = feeTypesForm;
 		
 //		formFieldValues.feeWorkersCompensationDtoList = feeWorkersCompensationDtoList;
 		
-		if(this.currentForm.isValid()) {
-//		if(this.currentForm.isValid() && this.isFeeTypeValid(this.lookupReference('cbBasedOnWcomp'),this.lookupReference('cmbWCompType1'))){
+//		if(this.currentForm.isValid()) {
+		if(this.currentForm.isValid() && this.isFeeTypeValid(this.lookupReference('cbBasedOnWcomp'),this.lookupReference('cmbWCompType1'))){
 			// update the record
 			if (formFieldValues.feeTypeId != null && formFieldValues.feeTypeId != '') { 
 				this.saveFormDetails(this.currentGrid, this.currentForm, formFieldValues, true);

@@ -1,15 +1,23 @@
 package com.capspay.service.system.impl;
 
+import java.util.ArrayList;
+import java.util.Date;
 import java.util.List;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.BeanUtils;
+import org.springframework.beans.BeansException;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.capspay.dao.system.NonSymmetryTaxDao;
+import com.capspay.dto.system.NonSymmetryTaxClientDto;
 import com.capspay.dto.system.NonSymmetryTaxDto;
+import com.capspay.model.system.NonSymmetryTax;
+import com.capspay.model.system.NonSymmetryTaxClient;
+import com.capspay.service.common.ConcurrencyControllServiceUtility;
 import com.capspay.service.system.NonSymmetryTaxService;
 
 /**
@@ -18,7 +26,7 @@ import com.capspay.service.system.NonSymmetryTaxService;
  */
 @Service(value = "nonSymmetryTaxService")
 @Transactional
-public class NonSymmetryTaxServiceImpl implements NonSymmetryTaxService {
+public class NonSymmetryTaxServiceImpl extends ConcurrencyControllServiceUtility implements NonSymmetryTaxService {
 	
 	private static final Logger logger = LoggerFactory.getLogger(NonSymmetryTaxServiceImpl.class);
 	
@@ -31,10 +39,86 @@ public class NonSymmetryTaxServiceImpl implements NonSymmetryTaxService {
 	 * @return NonSymmetryTaxDto
 	 */
 	@Override
-	public List<NonSymmetryTaxDto> getNonSymmetryTaxComboList() {
-		logger.info("NonSymmetryTaxServiceImpl -> getNonSymmetryTaxComboList");
-		List<NonSymmetryTaxDto> nonSymmetryTaxDtoList = this.nonSymmetryTaxDao.getNonSymmetryTaxComboList();
-		return nonSymmetryTaxDtoList;
+	public List<NonSymmetryTaxDto> getNonSymmetryTaxList() throws Exception{
+		logger.info("NonSymmetryTaxServiceImpl -> getNonSymmetryTaxList");
+		try {
+			return nonSymmetryTaxDao.getNonSymmetryTaxList();
+		} catch (Exception e) {
+			e.printStackTrace();
+			throw e;
+		}
+		
 	}
+	
+	@Override
+	public List<NonSymmetryTaxClientDto> getNonSymmetryTaxClientListForTax(Long nonSymmetryTaxId) throws Exception{
+		logger.info("NonSymmetryTaxServiceImpl -> getNonSymmetryTaxClientListForTax");
+		try {
+			return nonSymmetryTaxDao.getNonSymmetryTaxClientListForTax(nonSymmetryTaxId);
+		} catch (Exception e) {
+			e.printStackTrace();
+			throw e;
+		}
+		
+	}
+	
+	/**
+	 * adding/updating setup FeeType values to database.
+	 * @throws Exception 
+	 */
+
+	@Override
+	public NonSymmetryTaxDto saveOrUpdateNonSymmetryTax(NonSymmetryTaxDto nonSymmetryTaxDto) throws Exception {
+		logger.info("NonSymmetryTaxServiceImpl -> saveOrUpdateNonSymmetryTax");
+		
+		try {
+			NonSymmetryTax nonSymmetryTax = new NonSymmetryTax();
+			if (nonSymmetryTaxDto.getNonSymmetryTaxId() != null && nonSymmetryTaxDto.getNonSymmetryTaxId() > 0) {
+				nonSymmetryTax = getEntityById(NonSymmetryTax.class, nonSymmetryTaxDto.getNonSymmetryTaxId());
+				checkConcurrencyControl(nonSymmetryTax.getUpdateCount(), nonSymmetryTaxDto.getUpdateCount());
+			}
+			BeanUtils.copyProperties(nonSymmetryTaxDto, nonSymmetryTax);
+			if (nonSymmetryTax.getNonSymmetryTaxId() == null || nonSymmetryTax.getNonSymmetryTaxId() < 1) {
+				nonSymmetryTax.setNonSymmetryTaxId(null);
+				nonSymmetryTax.setUpdateCount(0);
+			} else {
+				nonSymmetryTax.setUpdateCount(nonSymmetryTaxDto.getUpdateCount() + 1);
+				nonSymmetryTaxDao.deleteNonSymmetryTaxClientListForTax(nonSymmetryTaxDto.getNonSymmetryTaxId(), nonSymmetryTaxDto.getUpdateUser());
+			}
+			nonSymmetryTax.setUpdateDatetime(new Date());
+			nonSymmetryTax.setIsFlat(0);
+			nonSymmetryTax = this.nonSymmetryTaxDao.saveOrUpdateNonSymmetryTax(nonSymmetryTax);
+
+			BeanUtils.copyProperties(nonSymmetryTax, nonSymmetryTaxDto);
+			
+			if (nonSymmetryTaxDto.getNonSymmetryTaxClientDtoList() != null
+					&& !nonSymmetryTaxDto.getNonSymmetryTaxClientDtoList().isEmpty()) {
+				List<NonSymmetryTaxClientDto> nonSymmetryTaxClientDtoList = new ArrayList<NonSymmetryTaxClientDto>();
+				for (NonSymmetryTaxClientDto nonSymmetryTaxClientDto : nonSymmetryTaxDto.getNonSymmetryTaxClientDtoList()) {
+					NonSymmetryTaxClient nonSymmetryTaxClient = new NonSymmetryTaxClient();
+					BeanUtils.copyProperties(nonSymmetryTaxClientDto, nonSymmetryTaxClient);
+					nonSymmetryTaxClient.setUpdateCount(0);
+					nonSymmetryTaxClient.setUpdateDatetime(new Date());
+					nonSymmetryTaxClient.setDeleted(0);
+					nonSymmetryTaxClient.setUpdateUser(nonSymmetryTaxDto.getUpdateUser());
+					nonSymmetryTaxClient = nonSymmetryTaxDao.saveNonSymmetryTaxClient(nonSymmetryTaxClient);
+					BeanUtils.copyProperties(nonSymmetryTaxClient, nonSymmetryTaxClientDto);
+					nonSymmetryTaxClientDtoList.add(nonSymmetryTaxClientDto);
+				}
+				nonSymmetryTaxDto.setNonSymmetryTaxClientDtoList(nonSymmetryTaxClientDtoList);
+			}
+			
+			return nonSymmetryTaxDto;
+		} catch (BeansException e) {
+			e.printStackTrace();
+			throw e;
+		}
+
+	}
+
+	public void setNonSymmetryTaxDao(NonSymmetryTaxDao nonSymmetryTaxDao) {
+		this.nonSymmetryTaxDao = nonSymmetryTaxDao;
+	}
+	
 
 }

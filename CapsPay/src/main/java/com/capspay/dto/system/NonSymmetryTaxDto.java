@@ -8,21 +8,20 @@ import java.util.List;
 public class NonSymmetryTaxDto implements Serializable {
 
 	private static final long serialVersionUID = 8244538907723014989L;
-	
+
 	private Long nonSymmetryTaxId;
 	private Long taxTypeId;
 	private Long taxTypeToReplaceId;
 	private Long eorId;
-	private Long clientId;
-	private int isAllEmployeeTypesExceptCorp = 0;
-	private Long employeTypeId;
+	private Integer isAllEmployeeTypesExceptCorporation;
+	private Long employeeTypeId;
 	private Date effectiveDate;
-	private String calculatedOn;
-	private String calculatedBy;
-	private int isFlat = 0;
-	private int isEorTax = 0;
-	private int isBillingTax = 0;
-	private int isExcludeClient = 0;
+	private String calculateOn;
+	private String calculateBy;
+	private Integer isFlat;
+	private Integer isEorTax;
+	private Integer isBillingTax;
+	private Integer isExcludeClient;
 	private BigDecimal taxRate;
 	private BigDecimal wageMinimumDay;
 	private BigDecimal wageMinimumWeek;
@@ -32,7 +31,7 @@ public class NonSymmetryTaxDto implements Serializable {
 	private BigDecimal wageMinimumQuarterly;
 	private BigDecimal wageMinimumSemiAnnual;
 	private BigDecimal wageMinimumAnnual;
-	
+
 	private BigDecimal wageBaseDay;
 	private BigDecimal wageBaseWeek;
 	private BigDecimal wageBaseByWeekly;
@@ -41,335 +40,419 @@ public class NonSymmetryTaxDto implements Serializable {
 	private BigDecimal wageBaseQuarterly;
 	private BigDecimal wageBaseSemiAnnual;
 	private BigDecimal wageBaseAnnual;
-	
-	private int isBasedOnLocation = 0;
-	private int isCreditFWT = 0;
-	private int isReplaceOtherLocalTax = 0;
-	private String country = "US";//Default
-	private String state = "";
-	private String workersCompTypeCode;
-	private String excludeWorkerscompTypeCode;
-	private int isActive = 1;//Default
-	private int deleted = 0;
-	private int updateCount = 0;
-	private Date updateDatetime = new Date(); 
-	private Integer updateUser = 0;
-	
-	private String description;
-	private String taxType;
-	private String taxTypeToReplace;
-	private String corpCode;
-	private String clientName;
-	private String employeeType;
-	private String updateUserId;
 
-	private List<Long> selectedClientId;
+	private Integer isBasedOnLocation;
+	private Integer isCreditFWT;
+	private Integer isReplaceOtherLocalTax;
+	private String country;
+	private String state = "";
+	private String workersCompensationTypeCode;
+	private String excludeWorkersCompensationTypeCode;
+	private Integer isActive;
+	private Integer deleted;
+	private Integer updateCount;
+	private Date updateDatetime = new Date();
+	private Integer updateUser;
+
+	private String taxTypeDescription;
+	private String taxType;
+	private String replaceTaxType;
+	private String corpCode;
+	private String employeeType;
+	private String userId;
 	
+	private List<NonSymmetryTaxClientDto> nonSymmetryTaxClientDtoList;
+
 	public Long getNonSymmetryTaxId() {
 		return nonSymmetryTaxId;
 	}
+
 	public void setNonSymmetryTaxId(Long nonSymmetryTaxId) {
 		this.nonSymmetryTaxId = nonSymmetryTaxId;
 	}
+
 	public Long getTaxTypeId() {
 		return taxTypeId;
 	}
+
 	public void setTaxTypeId(Long taxTypeId) {
 		this.taxTypeId = taxTypeId;
 	}
+
 	public Long getTaxTypeToReplaceId() {
 		return taxTypeToReplaceId;
 	}
+
 	public void setTaxTypeToReplaceId(Long taxTypeToReplaceId) {
 		this.taxTypeToReplaceId = taxTypeToReplaceId;
 	}
+
 	public Long getEorId() {
 		return eorId;
 	}
+
 	public void setEorId(Long eorId) {
 		this.eorId = eorId;
 	}
-	public Long getClientId() {
-		return clientId;
+
+	public Integer getIsAllEmployeeTypesExceptCorporation() {
+		return isAllEmployeeTypesExceptCorporation;
 	}
-	public void setClientId(Long clientId) {
-		this.clientId = clientId;
+
+	public void setIsAllEmployeeTypesExceptCorporation(Integer isAllEmployeeTypesExceptCorporation) {
+		this.isAllEmployeeTypesExceptCorporation = isAllEmployeeTypesExceptCorporation;
 	}
-	public int getIsAllEmployeeTypesExceptCorp() {
-		return isAllEmployeeTypesExceptCorp;
+
+	public Long getEmployeeTypeId() {
+		return employeeTypeId;
 	}
-	public void setIsAllEmployeeTypesExceptCorp(int isAllEmployeeTypesExceptCorp) {
-		this.isAllEmployeeTypesExceptCorp = isAllEmployeeTypesExceptCorp;
+
+	public void setEmployeeTypeId(Long employeeTypeId) {
+		this.employeeTypeId = employeeTypeId;
 	}
-	public Long getEmployeTypeId() {
-		return employeTypeId;
-	}
-	public void setEmployeTypeId(Long employeTypeId) {
-		this.employeTypeId = employeTypeId;
-	}
+
 	public Date getEffectiveDate() {
 		return effectiveDate;
 	}
+
 	public void setEffectiveDate(Date effectiveDate) {
 		this.effectiveDate = effectiveDate;
 	}
-	public String getCalculatedOn() {
-		return calculatedOn;
+
+	public String getCalculateOn() {
+		return calculateOn;
 	}
-	public void setCalculatedOn(String calculatedOn) {
-		this.calculatedOn = calculatedOn;
+
+	public void setCalculateOn(String calculateOn) {
+		this.calculateOn = calculateOn;
 	}
-	public String getCalculatedBy() {
-		return calculatedBy;
+
+	public String getCalculateBy() {
+		return calculateBy;
 	}
-	public void setCalculatedBy(String calculatedBy) {
-		this.calculatedBy = calculatedBy;
+
+	public void setCalculateBy(String calculateBy) {
+		this.calculateBy = calculateBy;
 	}
-	public int getIsFlat() {
+
+	public Integer getIsFlat() {
 		return isFlat;
 	}
-	public void setIsFlat(int isFlat) {
+
+	public void setIsFlat(Integer isFlat) {
 		this.isFlat = isFlat;
 	}
-	public int getIsEorTax() {
+
+	public Integer getIsEorTax() {
 		return isEorTax;
 	}
-	public void setIsEorTax(int isEorTax) {
+
+	public void setIsEorTax(Integer isEorTax) {
 		this.isEorTax = isEorTax;
 	}
-	public int getIsBillingTax() {
+
+	public Integer getIsBillingTax() {
 		return isBillingTax;
 	}
-	public void setIsBillingTax(int isBillingTax) {
+
+	public void setIsBillingTax(Integer isBillingTax) {
 		this.isBillingTax = isBillingTax;
 	}
-	public int getIsExcludeClient() {
+
+	public Integer getIsExcludeClient() {
 		return isExcludeClient;
 	}
-	public void setIsExcludeClient(int isExcludeClient) {
+
+	public void setIsExcludeClient(Integer isExcludeClient) {
 		this.isExcludeClient = isExcludeClient;
 	}
+
 	public BigDecimal getTaxRate() {
 		return taxRate;
 	}
+
 	public void setTaxRate(BigDecimal taxRate) {
 		this.taxRate = taxRate;
 	}
+
 	public BigDecimal getWageMinimumDay() {
 		return wageMinimumDay;
 	}
+
 	public void setWageMinimumDay(BigDecimal wageMinimumDay) {
 		this.wageMinimumDay = wageMinimumDay;
 	}
+
 	public BigDecimal getWageMinimumWeek() {
 		return wageMinimumWeek;
 	}
+
 	public void setWageMinimumWeek(BigDecimal wageMinimumWeek) {
 		this.wageMinimumWeek = wageMinimumWeek;
 	}
+
 	public BigDecimal getWageMinimumByWeekly() {
 		return wageMinimumByWeekly;
 	}
+
 	public void setWageMinimumByWeekly(BigDecimal wageMinimumByWeekly) {
 		this.wageMinimumByWeekly = wageMinimumByWeekly;
 	}
+
 	public BigDecimal getWageMinimumSemiMonthly() {
 		return wageMinimumSemiMonthly;
 	}
+
 	public void setWageMinimumSemiMonthly(BigDecimal wageMinimumSemiMonthly) {
 		this.wageMinimumSemiMonthly = wageMinimumSemiMonthly;
 	}
+
 	public BigDecimal getWageMinimumMonthly() {
 		return wageMinimumMonthly;
 	}
+
 	public void setWageMinimumMonthly(BigDecimal wageMinimumMonthly) {
 		this.wageMinimumMonthly = wageMinimumMonthly;
 	}
+
 	public BigDecimal getWageMinimumQuarterly() {
 		return wageMinimumQuarterly;
 	}
+
 	public void setWageMinimumQuarterly(BigDecimal wageMinimumQuarterly) {
 		this.wageMinimumQuarterly = wageMinimumQuarterly;
 	}
+
 	public BigDecimal getWageMinimumSemiAnnual() {
 		return wageMinimumSemiAnnual;
 	}
+
 	public void setWageMinimumSemiAnnual(BigDecimal wageMinimumSemiAnnual) {
 		this.wageMinimumSemiAnnual = wageMinimumSemiAnnual;
 	}
+
 	public BigDecimal getWageMinimumAnnual() {
 		return wageMinimumAnnual;
 	}
+
 	public void setWageMinimumAnnual(BigDecimal wageMinimumAnnual) {
 		this.wageMinimumAnnual = wageMinimumAnnual;
 	}
+
 	public BigDecimal getWageBaseDay() {
 		return wageBaseDay;
 	}
+
 	public void setWageBaseDay(BigDecimal wageBaseDay) {
 		this.wageBaseDay = wageBaseDay;
 	}
+
 	public BigDecimal getWageBaseWeek() {
 		return wageBaseWeek;
 	}
+
 	public void setWageBaseWeek(BigDecimal wageBaseWeek) {
 		this.wageBaseWeek = wageBaseWeek;
 	}
+
 	public BigDecimal getWageBaseByWeekly() {
 		return wageBaseByWeekly;
 	}
+
 	public void setWageBaseByWeekly(BigDecimal wageBaseByWeekly) {
 		this.wageBaseByWeekly = wageBaseByWeekly;
 	}
+
 	public BigDecimal getWageBaseSemiMonthly() {
 		return wageBaseSemiMonthly;
 	}
+
 	public void setWageBaseSemiMonthly(BigDecimal wageBaseSemiMonthly) {
 		this.wageBaseSemiMonthly = wageBaseSemiMonthly;
 	}
+
 	public BigDecimal getWageBaseMonthly() {
 		return wageBaseMonthly;
 	}
+
 	public void setWageBaseMonthly(BigDecimal wageBaseMonthly) {
 		this.wageBaseMonthly = wageBaseMonthly;
 	}
+
 	public BigDecimal getWageBaseQuarterly() {
 		return wageBaseQuarterly;
 	}
+
 	public void setWageBaseQuarterly(BigDecimal wageBaseQuarterly) {
 		this.wageBaseQuarterly = wageBaseQuarterly;
 	}
+
 	public BigDecimal getWageBaseSemiAnnual() {
 		return wageBaseSemiAnnual;
 	}
+
 	public void setWageBaseSemiAnnual(BigDecimal wageBaseSemiAnnual) {
 		this.wageBaseSemiAnnual = wageBaseSemiAnnual;
 	}
+
 	public BigDecimal getWageBaseAnnual() {
 		return wageBaseAnnual;
 	}
+
 	public void setWageBaseAnnual(BigDecimal wageBaseAnnual) {
 		this.wageBaseAnnual = wageBaseAnnual;
 	}
-	public int getIsBasedOnLocation() {
+
+	public Integer getIsBasedOnLocation() {
 		return isBasedOnLocation;
 	}
-	public void setIsBasedOnLocation(int isBasedOnLocation) {
+
+	public void setIsBasedOnLocation(Integer isBasedOnLocation) {
 		this.isBasedOnLocation = isBasedOnLocation;
 	}
-	public int getIsCreditFWT() {
+
+	public Integer getIsCreditFWT() {
 		return isCreditFWT;
 	}
-	public void setIsCreditFWT(int isCreditFWT) {
+
+	public void setIsCreditFWT(Integer isCreditFWT) {
 		this.isCreditFWT = isCreditFWT;
 	}
-	public int getIsReplaceOtherLocalTax() {
+
+	public Integer getIsReplaceOtherLocalTax() {
 		return isReplaceOtherLocalTax;
 	}
-	public void setIsReplaceOtherLocalTax(int isReplaceOtherLocalTax) {
+
+	public void setIsReplaceOtherLocalTax(Integer isReplaceOtherLocalTax) {
 		this.isReplaceOtherLocalTax = isReplaceOtherLocalTax;
 	}
+
 	public String getCountry() {
 		return country;
 	}
+
 	public void setCountry(String country) {
 		this.country = country;
 	}
+
 	public String getState() {
 		return state;
 	}
+
 	public void setState(String state) {
 		this.state = state;
 	}
-	public String getWorkersCompTypeCode() {
-		return workersCompTypeCode;
+
+	public String getWorkersCompensationTypeCode() {
+		return workersCompensationTypeCode;
 	}
-	public void setWorkersCompTypeCode(String workersCompTypeCode) {
-		this.workersCompTypeCode = workersCompTypeCode;
+
+	public void setWorkersCompensationTypeCode(String workersCompensationTypeCode) {
+		this.workersCompensationTypeCode = workersCompensationTypeCode;
 	}
-	public String getExcludeWorkerscompTypeCode() {
-		return excludeWorkerscompTypeCode;
+
+	public String getExcludeWorkersCompensationTypeCode() {
+		return excludeWorkersCompensationTypeCode;
 	}
-	public void setExcludeWorkerscompTypeCode(String excludeWorkerscompTypeCode) {
-		this.excludeWorkerscompTypeCode = excludeWorkerscompTypeCode;
+
+	public void setExcludeWorkersCompensationTypeCode(String excludeWorkersCompensationTypeCode) {
+		this.excludeWorkersCompensationTypeCode = excludeWorkersCompensationTypeCode;
 	}
-	public int getIsActive() {
+
+	public Integer getIsActive() {
 		return isActive;
 	}
-	public void setIsActive(int isActive) {
+
+	public void setIsActive(Integer isActive) {
 		this.isActive = isActive;
 	}
-	public int getDeleted() {
+
+	public Integer getDeleted() {
 		return deleted;
 	}
-	public void setDeleted(int deleted) {
+
+	public void setDeleted(Integer deleted) {
 		this.deleted = deleted;
 	}
-	public int getUpdateCount() {
+
+	public Integer getUpdateCount() {
 		return updateCount;
 	}
-	public void setUpdateCount(int updateCount) {
+
+	public void setUpdateCount(Integer updateCount) {
 		this.updateCount = updateCount;
 	}
+
 	public Date getUpdateDatetime() {
 		return updateDatetime;
 	}
+
 	public void setUpdateDatetime(Date updateDatetime) {
 		this.updateDatetime = updateDatetime;
 	}
+
 	public Integer getUpdateUser() {
 		return updateUser;
 	}
+
 	public void setUpdateUser(Integer updateUser) {
 		this.updateUser = updateUser;
 	}
-	public String getDescription() {
-		return description;
+
+	public String getTaxTypeDescription() {
+		return taxTypeDescription;
 	}
-	public void setDescription(String description) {
-		this.description = description;
+
+	public void setTaxTypeDescription(String taxTypeDescription) {
+		this.taxTypeDescription = taxTypeDescription;
 	}
+
 	public String getTaxType() {
 		return taxType;
 	}
+
 	public void setTaxType(String taxType) {
 		this.taxType = taxType;
 	}
-	public String getTaxTypeToReplace() {
-		return taxTypeToReplace;
+
+	public String getReplaceTaxType() {
+		return replaceTaxType;
 	}
-	public void setTaxTypeToReplace(String taxTypeToReplace) {
-		this.taxTypeToReplace = taxTypeToReplace;
+
+	public void setReplaceTaxType(String replaceTaxType) {
+		this.replaceTaxType = replaceTaxType;
 	}
+
 	public String getCorpCode() {
 		return corpCode;
 	}
+
 	public void setCorpCode(String corpCode) {
 		this.corpCode = corpCode;
 	}
-	public String getClientName() {
-		return clientName;
-	}
-	public void setClientName(String clientName) {
-		this.clientName = clientName;
-	}
+
 	public String getEmployeeType() {
 		return employeeType;
 	}
+
 	public void setEmployeeType(String employeeType) {
 		this.employeeType = employeeType;
 	}
-	public String getUpdateUserId() {
-		return updateUserId;
+
+	public String getUserId() {
+		return userId;
 	}
-	public void setUpdateUserId(String updateUserId) {
-		this.updateUserId = updateUserId;
+
+	public void setUserId(String userId) {
+		this.userId = userId;
 	}
-	public List<Long> getSelectedClientId() {
-		return selectedClientId;
+
+	public List<NonSymmetryTaxClientDto> getNonSymmetryTaxClientDtoList() {
+		return nonSymmetryTaxClientDtoList;
 	}
-	public void setSelectedClientId(List<Long> selectedClientId) {
-		this.selectedClientId = selectedClientId;
+
+	public void setNonSymmetryTaxClientDtoList(List<NonSymmetryTaxClientDto> nonSymmetryTaxClientDtoList) {
+		this.nonSymmetryTaxClientDtoList = nonSymmetryTaxClientDtoList;
 	}
 
 }

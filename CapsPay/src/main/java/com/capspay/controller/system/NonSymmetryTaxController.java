@@ -12,6 +12,7 @@ import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.capspay.dto.system.NonSymmetryTaxClientDto;
 import com.capspay.dto.system.NonSymmetryTaxDto;
 import com.capspay.service.system.NonSymmetryTaxService;
 
@@ -38,11 +39,11 @@ public class NonSymmetryTaxController {
 	 */
 	@RequestMapping(value = "/nonSymmetryTaxController/getNonSymmetryTaxList", method = RequestMethod.GET)
 	public @ResponseBody
-	List<NonSymmetryTaxDto> getNonSymmetryTaxComboList() {
-		logger.info("NonSymmetryTaxController -> getNonSymmetryTaxComboList");
+	List<NonSymmetryTaxDto> getNonSymmetryTaxList() {
+		logger.info("NonSymmetryTaxController -> getNonSymmetryTaxList");
 		List<NonSymmetryTaxDto> nonSymmetryTaxDtoList =  new ArrayList<NonSymmetryTaxDto>();
 		try {
-			nonSymmetryTaxDtoList = this.nonSymmetryTaxService.getNonSymmetryTaxComboList();
+			nonSymmetryTaxDtoList = this.nonSymmetryTaxService.getNonSymmetryTaxList();
 
 		} catch (Exception e) {
 			e.printStackTrace();
@@ -50,33 +51,39 @@ public class NonSymmetryTaxController {
 		return nonSymmetryTaxDtoList;
 	}
 	
-	/*
-
-	@RequestMapping(value = "/nonSymmetryTaxController/getNonSymmetryTaxList", method = RequestMethod.GET)
+	@RequestMapping(value = "/nonSymmetryTaxController/getNonSymmetryTaxClientListForTax", method = RequestMethod.GET)
 	public @ResponseBody
-	List<NonSymmetryTaxDto> getNonSymmetryTaxList() {
+	List<NonSymmetryTaxClientDto> getNonSymmetryTaxClientListForTax(Long nonSymmetryTaxId) {
+		logger.info("NonSymmetryTaxController -> getNonSymmetryTaxClientListForTax");
+		List<NonSymmetryTaxClientDto> nonSymmetryTaxClientDtoList =  new ArrayList<NonSymmetryTaxClientDto>();
 		try {
-			logger.info("NonSymmetryTaxController -> getNonSymmetryTaxList");
+			nonSymmetryTaxClientDtoList = this.nonSymmetryTaxService.getNonSymmetryTaxClientListForTax(nonSymmetryTaxId);
+
 		} catch (Exception e) {
 			e.printStackTrace();
 		}
-		return null;
+		return nonSymmetryTaxClientDtoList;
 	}
-	*/
+	
 	/**
 	 * For adding/Updating/Deleting Non-Symmetry Tax
 	 * 
 	 */
 	@RequestMapping(value = "/nonSymmetryTaxController/saveOrUpdateNonSymmetryTax", method = RequestMethod.POST, headers = "Accept=application/json")
 	public @ResponseBody
-	NonSymmetryTaxDto saveOrUpdateNonSymmetryTax(@RequestBody NonSymmetryTaxDto nonSymmetryTaxDto) {
+	NonSymmetryTaxDto saveOrUpdateNonSymmetryTax(@RequestBody NonSymmetryTaxDto nonSymmetryTaxDto) throws Exception {
 		try {
 			logger.info("NonSymmetryTaxController -> saveOrUpdateNonSymmetryTax");
+			nonSymmetryTaxDto = this.nonSymmetryTaxService.saveOrUpdateNonSymmetryTax(nonSymmetryTaxDto);
+			return nonSymmetryTaxDto;
 		} catch (Exception e) {
 			e.printStackTrace();
+			return nonSymmetryTaxDto;
 		}
-		return nonSymmetryTaxDto;
 	}
-	
+
+	public void setNonSymmetryTaxService(NonSymmetryTaxService nonSymmetryTaxService) {
+		this.nonSymmetryTaxService = nonSymmetryTaxService;
+	}
 	
 }

@@ -596,76 +596,66 @@ Ext.define('CapsPay.view.adminview.setup.feetype.FeeTypeForm', {
 	]},
 	{       
 		xtype : 'form',
-		
+		reference : 'feeTypeWCompForm',
 		border : false,
-		bind : {
+	   // title: 'ItemSelector Test',
+        maxWidth: 430,
+       // bodyPadding: 10,
+        height: 200,
+        layout: 'fit',
+        bind : {
 			hidden : '{!cbBasedOnWcomp.checked}'
 		},
-		items : [
-		{       
-			xtype : 'form',
-			reference : 'feeTypeWCompForm',
-			border : false,
-		   // title: 'ItemSelector Test',
-	        width: 430,
-	       // bodyPadding: 10,
-	        height: 200,
-	        layout: 'fit',
-	       
-	        items:[{
-				xtype : 'customtextfield',
-				fieldLabel : 'Fee WComp Id',
-				hidden : true,
-				reference : 'txtFeeWorkersCompensationId',
-				name : 'feeWorkersCompensationId',
-				anchor : '70%'
-			},{
-				xtype : 'customtextfield',
-				fieldLabel : 'Fee Type Id',
-				hidden : true,
-				name : 'feeTypeId',
-				anchor : '70%'
-			}, {
-				xtype : 'customtextfield',
-				fieldLabel : 'UpdateCount',
-				hidden : true,
-				name : 'updateCount',
-				anchor : '70%'
-			},{
-	            xtype: 'itemselector',
-	            submitValue : false,
-	            //name: 'itemselector',
+        items:[{
+			xtype : 'customtextfield',
+			fieldLabel : 'Fee WComp Id',
+			hidden : true,
+			reference : 'txtFeeWorkersCompensationId',
+			name : 'feeWorkersCompensationId',
+			anchor : '70%'
+		},{
+			xtype : 'customtextfield',
+			fieldLabel : 'Fee Type Id',
+			hidden : true,
+			name : 'feeTypeId',
+			anchor : '70%'
+		}, {
+			xtype : 'customtextfield',
+			fieldLabel : 'UpdateCount',
+			hidden : true,
+			name : 'updateCount',
+			anchor : '70%'
+		},{
+            xtype: 'itemselector',
+            submitValue : false,
 //	            id : 'workersCompensationType',
-	            reference : 'workersCompensationType',
-	            border : false,
-	            anchor: '100%',
-	           // fieldLabel: 'ItemSelector',
-//	            imagePath: '../ux/images/',
-	            buttons: ['add', 'remove'],
-	            store :{
-	            	model : 'CapsPay.model.system.WcType',
-	    			autoLoad : true,
-	    			proxy : {
-	    				type : 'ajax',
-	    				url : 'wcTypeController/getWcTypeComboListByContractType',
-	    				reader : {
-	    					type : 'json',
-	    					rootProperty : ''
-	    				}
-	    			}
-			    },
-	            displayField: 'workersCompensationType',
-	            valueField: 'workersCompensationType',
-	            name : 'workersCompensationType',
-	            //allowBlank: false,
-	            msgTarget: 'side',
-	            fromTitle: 'Unselected WComp Type',
-	            toTitle: 'Selected WComp Type'
-	        }
-	        ]
-		}
+            reference : 'workersCompensationType',
+            border : false,
+            anchor: '100%',
+            buttons: ['add', 'remove'],
+            store :{
+            	model : 'CapsPay.model.system.WcType',
+    			autoLoad : true,
+    			proxy : {
+    				type : 'ajax',
+    				url : 'wcTypeController/getWcTypeComboListByContractType',
+    				reader : {
+    					type : 'json',
+    					rootProperty : ''
+    				}
+    			}
+		    },
+            displayField: 'workersCompensationType',
+            valueField: 'workersCompensationType',
+            name : 'workersCompensationType',
+            //allowBlank: false,
+            msgTarget: 'side',
+            fromTitle: 'Unselected WComp Type',
+            toTitle: 'Selected WComp Type'
+        }
+        ]
+	},
 		
-	]},
 	{
 		xtype : 'displayfield',
 		anchor : '100%',

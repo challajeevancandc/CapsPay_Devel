@@ -10,7 +10,6 @@ Ext.define('CapsPay.model.system.NonSymmetryTax', {
 	fields : [
 			{
 				name : 'nonSymmetryTaxId',
-				defaultValue : 0,
 				type : 'int'
 			},
 			{
@@ -22,6 +21,10 @@ Ext.define('CapsPay.model.system.NonSymmetryTax', {
 				type : 'string'
 			},
 			{
+				name : 'taxTypeDescription',
+				type : 'string'
+			},
+			{
 				name : 'taxTypeToReplaceId',
 				type : 'int'
 			},
@@ -30,31 +33,15 @@ Ext.define('CapsPay.model.system.NonSymmetryTax', {
 				type : 'string'
 			},
 			{
-				name : 'description',
-				type : 'string'
-			},
-			{
-				name : 'isReplaceOtherLocalTax',
-				type : 'int'
-			},
-			{
 				name : 'eorId',
 				type : 'int'
 			},
 			{
-				name : 'eor',
+				name : 'corpCode',
 				type : 'string'
 			},
 			{
-				name : 'clientId',
-				type : 'int'
-			},
-			{
-				name : 'clientName',
-				type : 'string'
-			},
-			{
-				name : 'isAllEmployeeTypesExceptCorps',
+				name : 'isAllEmployeeTypesExceptCorporation',
 				type : 'int'
 			},
 			{
@@ -63,6 +50,10 @@ Ext.define('CapsPay.model.system.NonSymmetryTax', {
 			},
 			{
 				name : 'employeeType',
+				type : 'string'
+			},
+			{
+				name : 'employeeTypeDescription',
 				type : 'string'
 			},
 			{
@@ -101,67 +92,67 @@ Ext.define('CapsPay.model.system.NonSymmetryTax', {
 				type : 'float'
 			},
 			{
-				name : 'wageMinD',
+				name : 'wageMinimumDay',
 				type : 'float'
 			},
 			{
-				name : 'wageMinW',
+				name : 'wageMinimumWeek',
 				type : 'float'
 			},
 			{
-				name : 'wageMinBw',
+				name : 'wageMinimumByWeekly',
 				type : 'float'
 			},
 			{
-				name : 'wageMinSm',
+				name : 'wageMinimumSemiMonthly',
 				type : 'float'
 			},
 			{
-				name : 'wageMinM',
+				name : 'wageMinimumMonthly',
 				type : 'float'
 			},
 			{
-				name : 'wageMinQ',
+				name : 'wageMinimumQuarterly',
 				type : 'float'
 			},
 			{
-				name : 'wageMinSa',
+				name : 'wageMinimumSemiAnnual',
 				type : 'float'
 			},
 			{
-				name : 'wageMinA',
+				name : 'wageMinimumAnnual',
 				type : 'float'
 			},
 			{
-				name : 'wageBaseD',
+				name : 'wageBaseDay',
 				type : 'float'
 			},
 			{
-				name : 'wageBaseW',
+				name : 'wageBaseWeek',
 				type : 'float'
 			},
 			{
-				name : 'wageBaseBw',
+				name : 'wageBaseByWeekly',
 				type : 'float'
 			},
 			{
-				name : 'wageBaseSm',
+				name : 'wageBaseSemiMonthly',
 				type : 'float'
 			},
 			{
-				name : 'wageBaseM',
+				name : 'wageBaseMonthly',
 				type : 'float'
 			},
 			{
-				name : 'wageBaseQ',
+				name : 'wageBaseQuarterly',
 				type : 'float'
 			},
 			{
-				name : 'wageBaseSa',
+				name : 'wageBaseSemiAnnual',
 				type : 'float'
 			},
 			{
-				name : 'wageBaseA',
+				name : 'wageBaseAnnual',
 				type : 'float'
 			},
 			{
@@ -169,7 +160,11 @@ Ext.define('CapsPay.model.system.NonSymmetryTax', {
 				type : 'int'
 			},
 			{
-				name : 'isCreditFwt',
+				name : 'isCreditFWT',
+				type : 'int'
+			},
+			{
+				name : 'isReplaceOtherLocalTax',
 				type : 'int'
 			},
 			{
@@ -203,6 +198,10 @@ Ext.define('CapsPay.model.system.NonSymmetryTax', {
 			{
 				name : 'updateUser',
 				type : 'int'
+			},
+			{
+				name : 'userId',
+				type : 'string'
 			},
 			{
 				name : 'updateDatetime',
