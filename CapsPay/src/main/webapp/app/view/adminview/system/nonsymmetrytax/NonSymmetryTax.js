@@ -30,9 +30,14 @@ Ext.define('CapsPay.view.adminview.system.nonsymmetrytax.NonSymmetryTax', {
 		xtype : 'customgrid',
 		reference  : 'nonSymmetryTaxGrid',
 		columns : [ {
-			xtype : 'rownumberer', minWidth : 30,
-			width : 40
+			xtype : 'rownumberer', 
+			minWidth : 30
 		}, {
+			text : 'NonSymmetryTax Id',
+			dataIndex : 'nonSymmetryTaxId',
+			hidden : true,
+			width : 80
+		},{
 			text : 'Effective Date',
 			dataIndex : 'effectiveDate',
 			renderer : Ext.util.Format.dateRenderer('Y-m-d'),
@@ -48,7 +53,7 @@ Ext.define('CapsPay.view.adminview.system.nonsymmetrytax.NonSymmetryTax', {
 			width : 80
 		}, {
 			text : 'Description',
-			dataIndex : 'description',
+			dataIndex : 'taxTypeDescription',
 			width : 250
 		}, {
 			text : 'EOR',
@@ -60,7 +65,7 @@ Ext.define('CapsPay.view.adminview.system.nonsymmetrytax.NonSymmetryTax', {
 			width : 200
 		}, {
 			text : 'Except Corp',
-			dataIndex : 'isAllEmployeeTypesExceptCorps'
+			dataIndex : 'isAllEmployeeTypesExceptCorporation'
 		}, {
 			text : 'Employee Type',
 			dataIndex : 'employeeType',
@@ -96,42 +101,42 @@ Ext.define('CapsPay.view.adminview.system.nonsymmetrytax.NonSymmetryTax', {
 
 		{
 			text : 'Base D',
-			dataIndex : 'wageBaseD',
+			dataIndex : 'wageBaseDay',
 			hidden : true,
 			width : 80
 		}, {
 			text : 'Base W',
-			dataIndex : 'wageBaseW',
+			dataIndex : 'wageBaseWeek',
 			hidden : true,
 			width : 80
 		}, {
 			text : 'Base BW',
-			dataIndex : 'wageBaseBw',
+			dataIndex : 'wageBaseByWeekly',
 			hidden : true,
 			width : 80
 		}, {
 			text : 'Base SM',
-			dataIndex : 'wageBaseSm',
+			dataIndex : 'wageBaseSemiMonthly',
 			hidden : true,
 			width : 80
 		}, {
 			text : 'Base M',
-			dataIndex : 'wageBaseM',
+			dataIndex : 'wageBaseMonthly',
 			hidden : true,
 			width : 80
 		}, {
 			text : 'Base Q',
-			dataIndex : 'wageBaseQ',
+			dataIndex : 'wageBaseQuarterly',
 			hidden : true,
 			width : 80
 		}, {
 			text : 'Base SA',
-			dataIndex : 'wageBaseSa',
+			dataIndex : 'wageBaseSemiAnnual',
 			hidden : true,
 			width : 80
 		}, {
 			text : 'Base A',
-			dataIndex : 'wageBaseA',
+			dataIndex : 'wageBaseAnnual',
 			hidden : true,
 			width : 80
 		},
@@ -142,7 +147,7 @@ Ext.define('CapsPay.view.adminview.system.nonsymmetrytax.NonSymmetryTax', {
 			width : 120
 		}, {
 			text : 'Credit FWT',
-			dataIndex : 'isCreditFwt',
+			dataIndex : 'isCreditFWT',
 			hidden : true,
 			width : 80
 		}, {

@@ -9,7 +9,7 @@ Ext.define('CapsPay.view.adminview.system.nonsymmetrytax.NonSymmetryTaxModel',
 {
 	extend : 'Ext.app.ViewModel',
 	alias : 'viewmodel.system-nonsymmetrytax-viewmodel',
-	requires : [ 'CapsPay.model.system.NonSymmetryTax' ],
+	requires : [ 'CapsPay.model.system.NonSymmetryTax','CapsPay.model.common.TaxType', 'CapsPay.model.system.NonSymmetryTaxClient'],
 	stores : {
 		systemNonSymmetryTaxList : {
 			model : 'CapsPay.model.system.NonSymmetryTax',
@@ -17,6 +17,30 @@ Ext.define('CapsPay.view.adminview.system.nonsymmetrytax.NonSymmetryTaxModel',
 			proxy : {
 				type : 'ajax',
 				url : 'nonSymmetryTaxController/getNonSymmetryTaxList',
+				reader : {
+					type : 'json',
+					rootProperty : ''
+				}
+			}
+		},
+		systemNonSymmetryTaxClientList : {
+			model : 'CapsPay.model.system.NonSymmetryTaxClient',
+			autoLoad : false,
+			proxy : {
+				type : 'ajax',
+				url : 'nonSymmetryTaxController/getNonSymmetryTaxClientListForTax',
+				reader : {
+					type : 'json',
+					rootProperty : ''
+				}
+			}
+		},
+		taxTypeCombolist : {
+			model : 'CapsPay.model.common.TaxType',
+			autoLoad : true,
+			proxy : {
+				type : 'ajax',
+				url : 'taxTypeController/getTaxTypeComboList',
 				reader : {
 					type : 'json',
 					rootProperty : ''
@@ -97,19 +121,6 @@ Ext.define('CapsPay.view.adminview.system.nonsymmetrytax.NonSymmetryTaxModel',
 			}
 			// ...
 			]
-		},
-
-		symmetryTaxTypelist : {
-			model : 'CapsPay.model.system.NonSymmetryTax',
-			autoLoad : false,
-			proxy : {
-				type : 'ajax',
-				url : '',
-				reader : {
-					type : 'json',
-					rootProperty : 'd'
-				}
-			}
 		}
 	}
 

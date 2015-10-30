@@ -106,7 +106,8 @@ public class ClientContractServiceImpl extends ConcurrencyControllServiceUtility
 				duplicates = this.clientContractDao.checkDuplicate(clientContractDto.getClientId(), clientContractDto.getContractId());
 			}
 			if (duplicates > 0) {
-				clientContractDto.setMessage("The contract "+clientContractDto.getContractName()+" has already been added.");
+//				clientContractDto.setMessage("The contract "+clientContractDto.getContractName()+" has already been added.");
+				clientContractDto.setMessage("The contract has already been added.");
 				clientContractDto.setUpdateCount(-1);
 			} else {
 				clientContract = this.clientContractDao.saveOrUpdateClientContracts(clientContract);

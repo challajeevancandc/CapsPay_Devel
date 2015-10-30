@@ -5,7 +5,7 @@
 
 Ext.define('CapsPay.view.adminview.system.nonsymmetrytax.NonSymmetryTaxController', {
     extend: 'Ext.app.ViewController',
-    /*this mixin provides the save/delete/update/clear/refresh functionality on respective button click*/
+    /*me mixin provides the save/delete/update/clear/refresh functionality on respective button click*/
     mixins:['CapsPay.util.CommonToolbarFunction'],
     alias: 'controller.system-nonsymmetrytax-viewctrl',
     requires : ['CapsPay.view.adminview.system.nonsymmetrytax.TaxTypeSearchWindow'],
@@ -16,30 +16,107 @@ Ext.define('CapsPay.view.adminview.system.nonsymmetrytax.NonSymmetryTaxControlle
     },
     
     onEorSelect : function(cmb, rec, eOpts) {
-    	var eorId = this.lookupReference('cmbEorList');
-    	var clientStore = this.lookupReference('clientItemSelectorField');    
-    	
+    	var me = this;
+    	var eorId = me.lookupReference('cmbEorList');
+    	me.lookupReference('clientItemSelectorField').getStore().removeAll();
+    	var clientStore = me.lookupReference('clientItemSelectorField');
 		clientStore.getStore().getProxy().setExtraParams({
 			'eorId' : eorId.getValue()
 		});
 		clientStore.getStore().load();
-		clientStore.clearFilter();
+		
     },
     
-    onSaveBtnClick : function(btn) {    	
-    	this.currentForm = this.lookupReference('nonSymmetryTaxForm');
-		this.currentGrid = this.lookupReference('nonSymmetryTaxGrid');
-		var formFieldValues = this.currentForm.getValues();
-		formFieldValues.selectedClientId = this.lookupReference('clientItemSelectorField').getValue();
-		if(this.currentForm.isValid() && this.isValidContent()) {
+    onGridRecordSelect : function(view, selectedRecord, item, index, event) {
+		if (selectedRecord != undefined) {
+			Helper.showProgressWin('Loading...','Please wait...');
+			var me =  this;
+			// store nonSymmetryTaxId
+			this.nonSymmetryTaxId = selectedRecord.get('nonSymmetryTaxId');
+			//Getting the current form object
+			this.currentForm = this.lookupReference('nonSymmetryTaxForm');
+			// load record in form
+			this.currentForm.loadRecord(selectedRecord);
+			// calling this mixin function to enable the toolbar
+			// buttons like save/delete/duplicate
+			this.enableButtonsOnRecordSelection(this.currentForm);
+			
+			//Load effective dated rows combo store
+			var nonSymmetryTaxClientListStore = this.getStore('systemNonSymmetryTaxClientList');
+			nonSymmetryTaxClientListStore.getProxy().setExtraParams({
+				nonSymmetryTaxId : selectedRecord.get('nonSymmetryTaxId')
+			});
+//			nonSymmetryTaxClientListStore.load();
+			
+			nonSymmetryTaxClientListStore.load(function(records,operation,success){
+				if(success){
+					Ext.MessageBox.hide();
+					if(records.length > 0){						
+						if (nonSymmetryTaxClientListStore) {
+			            	var json = [];
+			    			var deactivatedSets = "";
+				            for(var i =0 ; i < nonSymmetryTaxClientListStore.getCount() ; i++) {
+				                if (nonSymmetryTaxClientListStore.getAt(i).data.clientId) {
+				                    if (deactivatedSets.length > 0) deactivatedSets += '","';
+				                    deactivatedSets += nonSymmetryTaxClientListStore.getAt(i).data.clientId;
+				                    json[i] = nonSymmetryTaxClientListStore.getAt(i).data.clientId; 
+				                }
+				            }							
+							var itemSelectorField = me.lookupReference('clientItemSelectorField');
+							itemSelectorField.setValue(json);
+						}
+					}
+				}
+			});
+			
+		}
+	},
+		
+    onSaveBtnClick : function(btn) {
+    	var me = this;
+    	debugger;
+    	me.currentForm = me.lookupReference('nonSymmetryTaxForm');
+		me.currentGrid = me.lookupReference('nonSymmetryTaxGrid');
+//		var formFieldValues = me.currentForm.getValues();
+		var nonSymmetryTax = me.lookupReference('nonSymmetryTax').getValues();
+		
+		var nonSymmetryTaxClientDtoList = [];		
+		var nonSymmetryTaxClientForm = [];
+		nonSymmetryTaxClientForm = this.lookupReference('nonSymmetryTaxClientForm').getValues();
+		nonSymmetryTaxClientForm.nonSymmetryTaxId = me.lookupReference('txtNonSymmetryTaxId').getValue();
+		
+		var itemSelectorFieldList = [];
+		itemSelectorFieldList = me.lookupReference('clientItemSelectorField').getValue();
+		var clientId = "";
+        for(var i =0 ; i < itemSelectorFieldList.length ; i++) {
+            if (itemSelectorFieldList[i]) {
+                if (clientId.length > 0) clientId = '';
+                clientId = itemSelectorFieldList[i];                	 
+            }
+            nonSymmetryTaxClientForm.clientId = clientId
+            nonSymmetryTaxClientDtoList.push(nonSymmetryTaxClientForm);
+        }
+		
+		
+//		nonSymmetryTaxClientDtoList.push(nonSymmetryTaxClientForm);
+		nonSymmetryTax.nonSymmetryTaxClientDtoList = nonSymmetryTaxClientDtoList;
+		
+		var formFieldValues = nonSymmetryTax;
+		if(me.currentForm.isValid() && me.isValidContent()) {
 			// update the record
 			if (formFieldValues.nonSymmetryTaxId != null && formFieldValues.nonSymmetryTaxId != '') { 
-				this.saveFormDetails(this.currentGrid, this.currentForm, formFieldValues, true);
+				me.saveFormDetails(me.currentGrid, me.currentForm, formFieldValues, true);
 			} else { // new record saving
-				this.saveFormDetails(this.currentGrid, this.currentForm, formFieldValues, false);
+				me.sav8eFormDetails(me.currentGrid, me.currentForm, formFieldValues, false);
 			}
 		}
     },
+    
+    onClearBtnClick : function(){
+    	var me = this;
+		me.lookupReference('clientItemSelectorField').getStore().removeAll();
+		me.lookupReference('nonSymmetryTaxForm').reset();
+	},
 	
     isValidContent : function(){
     	var me = this;
@@ -48,18 +125,18 @@ Ext.define('CapsPay.view.adminview.system.nonsymmetrytax.NonSymmetryTaxControlle
     	var taxRateField = me.lookupReference('taxRateField').getValue();
     	var effectiveDateField = me.lookupReference('effectiveDateField').getValue();
     	
-    	if(taxTypeCombo == null || taxTypeCombo.isEmpty()) {
+    	if(taxTypeCombo == null || taxTypeCombo == "") {
     		Ext.Msg.alert('Non Symmetry Tax Error', 'A valid Tax Type must be selected.');
     		taxTypeCombo.focus();
     		return false;
     	}
     	else if((taxRateField == null || taxRateField == 0)
-				&& (taxTypeReplaceCombo == null || taxTypeReplaceCombo.isEmpty()) ) {
+				&& (taxTypeReplaceCombo == null || taxTypeReplaceCombo == "") ) {
     		Ext.Msg.alert('Non Symmetry Tax Error', 'Tax Rate can not be 0 or blank if Tax Type To Replace is not selected.');
     		taxRateField.focus();
     		return false;
     	}
-    	else if(effectiveDateField == null || effectiveDateField.isEmpty()) {
+    	else if(effectiveDateField == null || effectiveDateField == "") {
     		Ext.Msg.alert('Non Symmetry Tax Error', 'Effective Date can not be blank.');
     		effectiveDateField.focus();
     		return false;

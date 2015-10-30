@@ -407,6 +407,10 @@ img.logoImg {
        opacity: .3;
 }
 
+.taxCls {
+	top : 116px !important;
+}
+
 .logoCls {
     border-width: 1px;
     border-style: solid;

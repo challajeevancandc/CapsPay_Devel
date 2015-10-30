@@ -78,6 +78,7 @@
         <mapper resource="mybatis/wcMappingSqlMap.xml"/> 
 		<mapper resource="mybatis/roleSqlMap.xml"/>
 		<mapper resource="mybatis/unionSqlMap.xml"/>
+		<mapper resource="mybatis/taxTypeSqlMap.xml"/>
 		<mapper resource="mybatis/feeTypeSqlMap.xml"/>
 	</mappers>
 	
