@@ -62,6 +62,7 @@ Ext.define('CapsPay.view.adminview.setup.deductionlimits.DeductionLimit',
 						}, {
 							text : 'Ytd Limit',
 							minWidth : 200,
+							renderer:  Ext.util.Format.numberRenderer('0.00'),
 							dataIndex : 'ytdLimit'
 						}, {
 							text : 'Min Age For Catch Up',
@@ -70,6 +71,7 @@ Ext.define('CapsPay.view.adminview.setup.deductionlimits.DeductionLimit',
 						}, {
 							text : 'Catch Up Limit',
 							minWidth : 200,
+							renderer:  Ext.util.Format.numberRenderer('0.00'),
 							dataIndex : 'catchUpLimit'
 						}, {
 							text : 'Update User',
