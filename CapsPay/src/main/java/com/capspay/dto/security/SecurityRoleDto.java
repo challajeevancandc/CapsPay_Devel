@@ -96,4 +96,20 @@ public class SecurityRoleDto implements Serializable {
 	public void setRoleSecurablesMappingDtoList(List<RoleSecurablesMappingDto> roleSecurablesMappingDtoList) {
 		this.roleSecurablesMappingDtoList = roleSecurablesMappingDtoList;
 	}
+
+	public Long getSecurityUserId() {
+		return securityUserId;
+	}
+
+	public void setSecurityUserId(Long securityUserId) {
+		this.securityUserId = securityUserId;
+	}
+
+	public Long getSecurityUserRoleId() {
+		return securityUserRoleId;
+	}
+
+	public void setSecurityUserRoleId(Long securityUserRoleId) {
+		this.securityUserRoleId = securityUserRoleId;
+	}
 }

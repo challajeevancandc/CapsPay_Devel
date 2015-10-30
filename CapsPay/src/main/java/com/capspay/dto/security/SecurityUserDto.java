@@ -39,7 +39,7 @@ public class SecurityUserDto implements Serializable {
 	
 	public List<UserRolesMappingDto> userRolesMappingDtoList;
 	
-	private String errorMessage = ""; 
+	private String message = ""; 
 
 	public Long getSecurityUserId() {
 		return securityUserId;
@@ -272,13 +272,12 @@ public class SecurityUserDto implements Serializable {
 	public void setUserRolesMappingDtoList(List<UserRolesMappingDto> userRolesMappingDtoList) {
 		this.userRolesMappingDtoList = userRolesMappingDtoList;
 	}
-	
-	public String getErrorMessage() {
-		return errorMessage;
+
+	public String getMessage() {
+		return message;
 	}
 
-	public void setErrorMessage(String errorMessage) {
-		this.errorMessage = errorMessage;
+	public void setMessage(String message) {
+		this.message = message;
 	}
-
 }
