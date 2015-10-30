@@ -117,7 +117,7 @@ Ext.define('CapsPay.view.adminview.security.users.UsersController', {
 				this.saveFormDetails(this.currentGrid, this.currentForm, formFieldValues, false);
 			}
 			// get all roles list after save/update
-			this.getRoleList(null);
+//			this.getRoleList(null);
 		}
 	},
 	
@@ -143,18 +143,19 @@ Ext.define('CapsPay.view.adminview.security.users.UsersController', {
 		formValues.projectId = (this.lookupReference('lockToProjectCheckBox').getValue() == 1) ? headerProjectCombo.getValue() : null;
 		
 		var currentSelectedRoles = rolesGrid.getSelectionModel().getSelection();
-		for(var i= 0 ; i < currentSelectedRoles.length; i++) {
-			for(var j = 0 ; j < me.previousSelectedRoles.length ; j++){
-				if(currentSelectedRoles[i].get('securityRoleId') == me.previousSelectedRoles[j].get('securityRoleId')) {
-					me.previousSelectedRoles.pop(me.previousSelectedRoles[j]);
-					j=0;
+		if (me.previousSelectedRoles) {
+			for(var i= 0 ; i < currentSelectedRoles.length; i++) {
+				for(var j = 0 ; j < me.previousSelectedRoles.length ; j++){
+					if(currentSelectedRoles[i].get('securityRoleId') == me.previousSelectedRoles[j].get('securityRoleId')) {
+						me.previousSelectedRoles.pop(me.previousSelectedRoles[j]);
+						j=0;
+					}
 				}
 			}
-		}
-		
-		for(var j = 0 ; j < me.previousSelectedRoles.length ; j++) {
+			for(var j = 0 ; j < me.previousSelectedRoles.length ; j++) {
 				me.previousSelectedRoles[j].set('deleted',1);
 				currentSelectedRoles.push(me.previousSelectedRoles[j]);
+			}
 		}
 		
 		var userRolesMappingList = [];

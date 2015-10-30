@@ -93,16 +93,18 @@ public class UserServiceImpl extends ConcurrencyControllServiceUtility implement
 			user.setNumOfFailedAttempts(0);
 			user.setIsInternalOps(0);
 			user.setIsLocked(0);
+			user.setSupervisorUserKey(0);
 			user.setPhone("");
 			if(securityUserDto.getUserId().length() > 0) {
 				existingUser = userDao.checkUniqueUser(securityUserDto.getUserId());
-				if (existingUser > 0) {
-					securityUserDto.setErrorMessage("The userid "+securityUserDto.getUserId()+" already exists - cannot have duplicates.");
+				if (existingUser > 0 && securityUserDto.getSecurityUserId() == null) {
+					securityUserDto.setMessage("The userid "+securityUserDto.getUserId()+" already exists - cannot have duplicates.");
 					securityUserDto.setUpdateCount(-1);
 				} else {
+					
 					user = userDao.saveOrUpdateUser(user);
-					if (securityUserDto.getUserRolesMappingDtoList() != null && !securityUserDto.getUserRolesMappingDtoList().isEmpty()) {
-						
+					
+//					if (securityUserDto.getUserRolesMappingDtoList() != null && !securityUserDto.getUserRolesMappingDtoList().isEmpty()) {
 						for (UserRolesMappingDto userRolesMappingDto : securityUserDto.getUserRolesMappingDtoList()) {
 							UserRolesMapping userRolesMapping = new UserRolesMapping();
 							BeanUtils.copyProperties(userRolesMappingDto, userRolesMapping);
@@ -115,7 +117,7 @@ public class UserServiceImpl extends ConcurrencyControllServiceUtility implement
 							userRolesMapping.setRoleDeleted(userRolesMappingDto.getDeleted());
 							userRolesMapping = userDao.saveOrUpdateUserRolesMapping(userRolesMapping);
 						}
-					}
+//					}
 				}
 			}
 			return securityUserDto;
