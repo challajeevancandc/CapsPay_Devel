@@ -58,7 +58,7 @@ Ext.define('CapsPay.view.adminview.setup.contractworklocations.ContractWorkLocat
 	}, {
 		xtype : 'customtextfield',
 		fieldLabel : 'Work Loc Code',
-		allowBlank : false,
+		/*allowBlank : false,*/
 		editable : false,
 		name : 'locationCode',
 		reference : 'txtLocationCode'

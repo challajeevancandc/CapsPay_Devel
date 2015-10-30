@@ -25,7 +25,7 @@ import com.capspay.model.system.Location;
  */
 @NamedQueries({ 
 	@NamedQuery(name = "ContractWorkLocation.getContractWorkLocationsList", 
-			query = "SELECT c FROM ContractWorkLocation c WHERE c.deleted = 0 AND c.contractId = :contractId ") 
+			query = "SELECT c FROM ContractWorkLocation c WHERE c.deleted = 0 AND c.contractId = :contractId ORDER BY locationObj.locationCode") 
 	})
 
 @Entity
