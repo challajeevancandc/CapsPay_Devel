@@ -94,12 +94,85 @@ Ext.define('CapsPay.view.adminview.security.roles.RolesController', {
 		
 		// Deleting the form
 		onDeleteBtnClick : function(btn) {
+			var me = this;
 			this.currentForm = this.lookupReference('rolesForm');
 			this.currentGrid = this.lookupReference('rolesGrid');
 			var selectedRecord  = this.currentGrid.getSelectionModel().getSelection()[0].data;
 			selectedRecord.updateDatetime = null;
-			this.deleteFormDetails(this.currentGrid, this.currentForm, selectedRecord);
-			this.getSecurableList(null);
+			selectedRecord.deleted = 1;
+			selectedRecord.updateUser = Helper.getLoginUserId();
+		/*	this.deleteFormDetails(this.currentGrid, this.currentForm, selectedRecord);
+			this.getSecurableList(null);*/
+			
+			Ext.Msg.show({
+				title : 'Confirm?',
+				msg : 'Are you sure you want to delete this row?',
+				buttons : Ext.Msg.YESNO,
+				icon : Ext.Msg.QUESTION,
+				fn : function(btn) {
+					if (btn === 'yes') {
+						//Showing the progress bar
+						me.showProgressWindow('Updating, please wait...', 'Updating...');
+						//delete the record
+						me.deleteRole(Helper.DELETE_OPERATION, me.currentGrid, me.currentForm, selectedRecord, false);
+					} else {
+						return;
+					}
+				}
+
+			});
+		},
+		
+		deleteRole : function(operation, currentGrid, currentForm, formValues, isGridListRefresh) {
+			var me = this;
+			//Validating form data
+			if (!currentForm.isValid()) {
+				return;
+			}
+			Ext.Ajax.setTimeout(120000);
+			Ext.Ajax.request({
+				url : currentForm.url,
+				timeout: 120000, //120 seconds
+				method : 'POST',
+				jsonData : formValues,
+				success : function(response) {
+					try {
+						var record = Ext.decode(response.responseText);
+						if (record != undefined) {
+							//me.showPageSpecificMessageBasedUponUpdateCount(record);
+							if(me.showPageSpecificMessageBasedUponUpdateCount(record)){
+								if(currentGrid.modelName != undefined ){
+									if(isGridListRefresh == null || !isGridListRefresh){
+										var modelObj = Ext.create(currentGrid.modelName);
+										// copy all record data to model object
+										Ext.apply(modelObj.data,record);
+										var uniqueFieldNameToSearch = modelObj.getIdProperty();
+										var uniqueValueToSearch = modelObj.get(uniqueFieldNameToSearch);
+										me.updateStoreRecord(operation, record, currentGrid, currentForm,uniqueFieldNameToSearch,uniqueValueToSearch);
+									    me.getSecurableList(null);
+									}
+								}
+								else{
+									//Hide the progress bar upon success of operation
+									Ext.MessageBox.hide();
+								}
+						  }
+						}
+					} catch (ex) {
+						//Hide the progress bar upon success of operation
+						Ext.MessageBox.hide();
+						Ext.Msg.alert('Status', 'Exception: ' + ex.Message);
+
+					}
+				},
+				failure : function(response) {
+					if (response.responseText) {
+						Ext.Msg.alert('Error', response.responseText);
+					} else {
+						Ext.Msg.alert('Whoops', 'Something wrong happened!');
+					}
+				}
+			});
 		},
 
 		
