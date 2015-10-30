@@ -3,12 +3,14 @@ package com.capspay.dao.setup;
 import java.util.List;
 
 import com.capspay.dto.setup.FeeTypeComboDto;
+import com.capspay.dto.setup.FeeTypeDto;
+import com.capspay.dto.setup.FeeWorkersCompensationDto;
 import com.capspay.model.setup.FeeType;
 import com.capspay.model.setup.FeeWorkersCompensation;
 
 public interface FeeTypeDao {
 
-	List<FeeType> getFeeTypeList(Integer page, Integer startIndex, Integer pageSize, String sortColumn, String sortDirection,String filter);
+	List<FeeTypeDto> getFeeTypeList(Integer page, Integer startIndex, Integer pageSize, String sortColumn, String sortDirection,String filter);
 
 	Long getTotalFeeType(String filter);
 
@@ -19,4 +21,6 @@ public interface FeeTypeDao {
 	FeeWorkersCompensation saveFeeWorkersCompensation(FeeWorkersCompensation feeWorkersCompensation);
 
 	List<FeeTypeComboDto> getFeeTypeComboList(String feeType);
+	
+	List<FeeWorkersCompensationDto> getFeeWcCompList(Long feeTypeId);
 }
