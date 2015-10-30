@@ -89,8 +89,11 @@ public class UserServiceImpl extends ConcurrencyControllServiceUtility implement
 				user.setUpdateCount(securityUserDto.getUpdateCount() + 1);
 			}
 			user.setUpdateDatetime(new Date());
+			user.setIsSupervisorFlag(0);
+			user.setNumOfFailedAttempts(0);
 			user.setIsInternalOps(0);
 			user.setIsLocked(0);
+			user.setPhone("");
 			if(securityUserDto.getUserId().length() > 0) {
 				existingUser = userDao.checkUniqueUser(securityUserDto.getUserId());
 				if (existingUser > 0) {
