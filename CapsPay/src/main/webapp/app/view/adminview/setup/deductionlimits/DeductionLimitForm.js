@@ -89,7 +89,7 @@ Ext.define('CapsPay.view.adminview.setup.deductionlimits.DeductionLimitForm', {
 	}, {
 		xtype : 'customnumberfield',
 		fieldLabel : 'Catch Up Limit',
-		decimalPrecision : 0,
+		decimalPrecision : 2,
 	/*	hideTrigger : true,
 		keyNavEnabled : false,
 		mouseWheelEnabled : false,
