@@ -15,6 +15,8 @@ import org.springframework.stereotype.Repository;
 
 import com.capspay.dao.setup.FeeTypeDao;
 import com.capspay.dto.setup.FeeTypeComboDto;
+import com.capspay.dto.setup.FeeTypeDto;
+import com.capspay.dto.setup.FeeWorkersCompensationDto;
 import com.capspay.model.setup.FeeType;
 import com.capspay.model.setup.FeeWorkersCompensation;
 /**
@@ -36,13 +38,9 @@ public class FeeTypeDaoImpl implements FeeTypeDao {
 
 	
 	@Override
-	@SuppressWarnings("unchecked")
-	public List<FeeType> getFeeTypeList(Integer page, Integer startIndex,Integer pageSize, String sortColumn, String sortDirection,String filter) {
+	public List<FeeTypeDto> getFeeTypeList(Integer page, Integer startIndex, Integer pageSize, String sortColumn, String sortDirection,String filter) {
 		logger.info("FeeTypeDaoImpl -> getFeeTypeList");
-		Query resultQuery = entityManager.createNamedQuery(FeeType.GET_FEE_TYPE_LIST);
-		resultQuery.setFirstResult(startIndex);
-		resultQuery.setMaxResults(pageSize);
-		return (List<FeeType>) resultQuery.getResultList();
+		return sessionTemplate.selectList("feeTypeSqlMap.getFeeTypeList", startIndex);
 	}
 
 	public Long getTotalFeeType(String filter) {
@@ -77,13 +75,19 @@ public class FeeTypeDaoImpl implements FeeTypeDao {
 	
 	@Override
 	public void deleteAllFeeWorkersCompensations(final Long feeTypeId) {
-		sessionTemplate.update("feeTypeComboSqlMap.deleteAllFeeWorkersCompensations", feeTypeId);
+		sessionTemplate.update("feeTypeSqlMap.deleteAllFeeWorkersCompensations", feeTypeId);
 	}
 
 	@Override
 	public FeeWorkersCompensation saveFeeWorkersCompensation(FeeWorkersCompensation feeWorkersCompensation) {
 		feeWorkersCompensation = entityManager.merge(feeWorkersCompensation);
 		return feeWorkersCompensation;
+	}
+	
+	@Override
+	public List<FeeWorkersCompensationDto> getFeeWcCompList(Long feeTypeId) {
+		logger.info("FeeTypeDaoImpl -> getFeeWcCompList");
+		return sessionTemplate.selectList("feeTypeSqlMap.getFeeWcCompList", feeTypeId);
 	}
 	
 	public void setEntityManager(EntityManager entityManager) {

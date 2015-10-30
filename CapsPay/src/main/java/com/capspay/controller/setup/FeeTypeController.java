@@ -13,8 +13,10 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.capspay.controller.ErrorHandlingController;
 import com.capspay.dto.setup.FeeTypeComboDto;
 import com.capspay.dto.setup.FeeTypeDto;
+import com.capspay.dto.setup.FeeWorkersCompensationDto;
 import com.capspay.service.setup.FeeTypeService;
 import com.capspay.utils.ResponseList;
 
@@ -27,7 +29,7 @@ import com.capspay.utils.ResponseList;
  */
 
 @RestController
-public class FeeTypeController {
+public class FeeTypeController extends ErrorHandlingController {
 	private static final Logger logger = LoggerFactory.getLogger(FeeTypeController.class);
 	
 	@Autowired
@@ -41,17 +43,13 @@ public class FeeTypeController {
 
 	@RequestMapping(value = "/feeTypeController/getFeeTypeList", method = RequestMethod.GET)
 	public @ResponseBody
-	ResponseList<List<FeeTypeDto>> getFeeTypeList(
-			@RequestParam Integer page, @RequestParam Integer startIndex,
-			@RequestParam Integer pageSize, @RequestParam String sortColumn,
-			@RequestParam String sortDirection, String filter) {
+	ResponseList<List<FeeTypeDto>> getFeeTypeList(@RequestParam Integer page, @RequestParam Integer startIndex,@RequestParam Integer pageSize, @RequestParam String sortColumn,
+			@RequestParam String sortDirection, String filter) throws Exception {
 		try {
 			logger.info("FeeTypeController -> getFeeTypeList");
 			List<FeeTypeDto> feeTypeDtos = feeTypeService.getFeeTypeList(page, startIndex, pageSize, sortColumn, sortDirection, filter);
 			Long totalRecords = feeTypeService.getTotalFeeType(filter);
-
 			ResponseList<List<FeeTypeDto>> response = new ResponseList<List<FeeTypeDto>>(feeTypeDtos, totalRecords, true);
-
 			return response;
 
 		} catch (Exception e) {
@@ -65,7 +63,7 @@ public class FeeTypeController {
 	 */
 	@RequestMapping(value = "/feeTypeController/saveOrUpdateFeeType", method = RequestMethod.POST, headers = "Accept=application/json")
 	public @ResponseBody
-	FeeTypeDto saveOrUpdateFeeType(@RequestBody FeeTypeDto feeTypeDto) {
+	FeeTypeDto saveOrUpdateFeeType(@RequestBody FeeTypeDto feeTypeDto) throws Exception {
 		try {
 			logger.info("FeeTypeController -> saveOrUpdateFeeType");
 			feeTypeDto = this.feeTypeService.saveOrUpdateFeeType(feeTypeDto);
@@ -79,14 +77,28 @@ public class FeeTypeController {
 	 * get all Fee Type combo list 
 	 * 
 	 * @return FeeTypeComboDto List
+	 * @throws Exception 
 	 */
 	@RequestMapping(value = "/feeTypeController/getFeeTypeComboList", method = RequestMethod.GET)
 	public @ResponseBody
-	List<FeeTypeComboDto> getFeeTypeComboList(final String feeType) {
+	List<FeeTypeComboDto> getFeeTypeComboList(final String feeType) throws Exception {
 		logger.info("FeeTypeController -> getFeeTypeComboList");
 		List<FeeTypeComboDto> feeTypeComboList = new ArrayList<FeeTypeComboDto>();
 		feeTypeComboList = feeTypeService.getFeeTypeComboList(feeType);
 		return feeTypeComboList;
+	}
+	
+	/**
+	 * get Wc Comp list 
+	 * 
+	 * @return FeeWorkersCompensationDto List
+	 * @throws Exception 
+	 */
+	@RequestMapping(value = "/feeTypeController/getFeeWcCompList", method = RequestMethod.GET)
+	public @ResponseBody
+	List<FeeWorkersCompensationDto> getFeeWcCompList(final Long feeTypeId) throws Exception {
+		logger.info("FeeTypeController -> getFeeWcCompList");
+		return feeTypeService.getFeeWcCompList(feeTypeId);
 	}
 
 	public void setFeeTypeService(FeeTypeService feeTypeService) {

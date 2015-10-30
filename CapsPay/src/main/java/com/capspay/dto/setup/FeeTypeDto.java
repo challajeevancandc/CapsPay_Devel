@@ -53,6 +53,7 @@ public class FeeTypeDto implements Serializable {
 	private Integer updateCount = 0;
 	private Date updateDatetime;
 	private Long updateUser;
+	private String userId;
 
 	private List<FeeWorkersCompensationDto> feeWorkersCompensationDtoList;
 
@@ -452,9 +453,16 @@ public class FeeTypeDto implements Serializable {
 		return feeWorkersCompensationDtoList;
 	}
 
-	public void setFeeWorkersCompensationDtoList(
-			List<FeeWorkersCompensationDto> feeWorkersCompensationDtoList) {
+	public void setFeeWorkersCompensationDtoList(List<FeeWorkersCompensationDto> feeWorkersCompensationDtoList) {
 		this.feeWorkersCompensationDtoList = feeWorkersCompensationDtoList;
+	}
+
+	public String getUserId() {
+		return userId;
+	}
+
+	public void setUserId(String userId) {
+		this.userId = userId;
 	}
 
 }

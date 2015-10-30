@@ -1,0 +1,90 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+ 
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="feeTypeSqlMap">
+    
+    <select id="getFeeWcCompList" parameterType ="java.lang.Long" resultType="com.capspay.dto.setup.FeeWorkersCompensationDto">
+    
+    	SELECT t1.idfee_wcomp AS feeWorkersCompensationId
+            ,t1.work_comp_type AS workersCompensationType
+            ,t1.update_count AS updateCount
+      FROM 
+           cf_fee_wcomp t1
+      WHERE
+          t1.deleted = 0
+      AND t1.idfee_type = #{feeTypeId}
+      ORDER BY t1.work_comp_type;
+      
+    </select>
+    
+    <update id="deleteAllFeeWorkersCompensations">
+    	UPDATE cf_fee_wcomp 
+    	SET deleted = 1
+    	WHERE idfee_type = #{feeTypeId}
+    </update>
+    
+    <select id="getFeeTypeList" parameterType ="java.lang.Integer" resultType="com.capspay.dto.setup.FeeTypeDto">
+    
+		SELECT t1.idfee_type AS feeTypeId,
+				t1.fee_type AS feeType,
+				t1.description AS description,
+				t1.acct_id AS accountId,
+				COALESCE(t1.rate, 0) AS rate,
+				t1.ratetype AS rateType,
+				t1.employee_type AS employeeType,
+				t4.overhead_type AS overheadType,
+				t1.idoverhead_type AS overheadTypeId,
+				COALESCE(t1.idunionlocal, '') AS unionLocalId,
+				COALESCE(t1.not_before_client_payroll_weeks, 0) AS notBeforeClientPayrollWeeks,
+				COALESCE(t1.not_before_client_total_gross, 0) AS notBeforeClientTotalGross,
+				COALESCE(t1.min_invoice_amt, 0) AS minInvoiceAmount,
+				COALESCE(t1.min_person_invoice_amt, 0) AS minPersonInvoiceAmount,
+				COALESCE(t1.cap_person_invoice_amt, 0) AS capPersonInvoiceAmount,
+				COALESCE(t1.cap_person_day_invoice_amt, 0) AS capPersonDayInvoiceAmount,
+				COALESCE(t1.min_person_day_invoice_amt, 0) AS minPersonDayInvoiceAmount,
+				COALESCE(t1.cap_person_period_invoice_amt, 0) AS capPersonPeriodInvoiceAmount,
+				COALESCE(t1.min_person_period_invoice_amt, 0) AS minPersonPeriodInvoiceAmount,
+				COALESCE(t1.cap_ytd_limit_amt, 0) AS capPersonYTDAmount,
+				COALESCE(t1.cap_total_invoice_amt, 0) AS capTotalInvoiceAmount,
+				t1.status AS status,
+				t1.is_calc_on_gross_taxable AS isCalculateOnTaxableGross,
+				t1.is_calc_on_gross_nontaxable AS isCalculateOnNonTaxableGross,
+				t1.is_calc_on_expense_taxable AS isCalculateOnTaxableExpenses,
+				t1.is_calc_on_expense_nontaxable AS isCalculateOnNonTaxableExpenses,
+				t1.is_calc_on_taxes AS isCalculateOnTaxes,
+				t1.is_calc_on_fringes AS isCalculateOnFringes,
+				t1.is_calc_on_wcomp AS isCalculateOnWorkersCompensation,
+				t1.is_based_on_location AS isBasedOnLocation,
+				t1.is_calc_on_invoice_total AS isCalculateOnInvoiceTotal,
+				t1.is_replace_billing_taxes AS isReplaceBillingTaxes,
+				t1.is_based_on_wcomp AS isCalculateOnWorkersCompensation,
+				t1.is_exclude_wcomp AS isExcludeWorkersCompensationType,
+				COALESCE(t1.is_gl_breakdown, 0) AS isGlBreakdown,
+				COALESCE(t1.is_allow_for_batch, 0) AS isAllowForBatch,
+				t1.idcontract AS contractId,
+				t1.not_before_pay_date AS notBeforePayDate,
+				t1.update_datetime AS updateDatetime,
+				t1.deleted AS deleted,
+				t1.update_count AS updateCount,
+				t2.user_id AS userId,
+				t1.idoverhead_type_cc costCodeOverheadTypeId,
+				t1.idoverhead_type_uf uploadFilesOverheadTypeId,
+				t5.overhead_type AS costCodeOverheadType,
+				t6.overhead_type AS uploadFilesOverheadType,
+				t1.update_user AS updateUser
+		FROM cf_fee_type t1
+			LEFT OUTER JOIN sys_security_user t2 ON t1.update_user = t2.idsecurity_user
+			LEFT OUTER JOIN cc_overhead_type t4 ON t1.idoverhead_type = t4.idoverhead_type AND t4.deleted = 0
+			LEFT OUTER JOIN cc_overhead_type t5 ON t1.idoverhead_type_cc = t5.idoverhead_type AND t5.deleted = 0
+			LEFT OUTER JOIN cc_overhead_type t6 ON t1.idoverhead_type_uf = t6.idoverhead_type AND t6.deleted = 0
+			WHERE t1.deleted = 0
+		<!-- and t1.fee_type like #feetype:varchar# local filter enabled-->
+		ORDER BY t1.fee_type,
+			t1.description
+		OFFSET #{startIndex} ROWS FETCH NEXT 101 ROWS ONLY
+	      
+    </select>
+    
+</mapper>
+
