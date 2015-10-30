@@ -26,11 +26,11 @@ Ext.define('CapsPay.model.security.Priviledge', {
 		name : 'updateCount',
 		type : 'int'
 	},
-	, {
+	 {
 		name : 'updateUser',
 		type : 'int'
 	},
-	, {
+	 {
 		name : 'deleted',
 		type : 'int'
 	}
