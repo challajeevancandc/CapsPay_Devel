@@ -7,7 +7,7 @@
 Ext.define('CapsPay.view.common.CustomGrid', {
 	extend : 'Ext.grid.Panel',
 	xtype : 'customgrid',
-	requires : [ 'Ext.grid.Panel','Ext.grid.plugin.CellEditing', 'Ext.grid.plugin.RowEditing' ],
+	requires : [ 'Ext.grid.Panel','Ext.grid.plugin.CellEditing', 'Ext.grid.plugin.RowEditing', 'Ext.grid.filters.Filters' ],
 	rowLines : true ,
 	columnLines : true ,
 	/* Configurable properties */
