@@ -97,6 +97,7 @@ Ext.define('CapsPay.view.adminview.setup.productline.ProductLine', {
 		hideCollapseTool : true,
 		header : false,
 		isCopyBtn : false,
+		permissionType : 'AxProductLine',
 		reference : 'productLineForm'
 	}
 

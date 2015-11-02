@@ -121,6 +121,7 @@ Ext.define('CapsPay.view.adminview.setup.contractunions.ContractUnion', {
 		header : false,
 		isMoveBtn : true,
 		isCopyBtn : true,
+		permissionType : 'HgUnionContract',
 		reference : 'contractUnionForm'
 	}
 

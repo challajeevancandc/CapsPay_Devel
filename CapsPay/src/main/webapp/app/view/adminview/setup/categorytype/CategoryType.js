@@ -93,6 +93,7 @@ Ext.define('CapsPay.view.adminview.setup.categorytype.CategoryType', {
 		hideCollapseTool : true,
 		header : false,
 		isCopyBtn : false,
+		permissionType : 'CcCatType',
 		reference : 'categoryTypeForm'
 	} ]
 });

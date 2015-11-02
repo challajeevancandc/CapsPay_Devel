@@ -153,6 +153,7 @@ Ext.define('CapsPay.view.adminview.setup.contractunionbenefits.ContractUnionBene
 				collapsible : true,
 				hideCollapseTool : true,
 				header : false,
+				permissionType : 'HgUnionContractBenefitGroup',
 				reference : 'contractUnionBenefitForm'
 			}
 

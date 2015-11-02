@@ -96,6 +96,7 @@ Ext.define('CapsPay.view.adminview.setup.overheadtype.OverHeadType',
 				hideCollapseTool : true,
 				header : false,
 				isCopyBtn : false,
+				permissionType : 'CcOverheadType',
 				reference : 'overheadTypeForm'
 			} ]
 });

@@ -240,6 +240,7 @@ Ext.define('CapsPay.view.adminview.setup.paymenttype.PaymentType', {
 		hideCollapseTool : true,
 		header : false,
 		isCopyBtn : false,
+		permissionType : 'PrPayType',
 		reference : 'paymentTypeForm'
 	} ]
 });

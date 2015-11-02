@@ -93,6 +93,7 @@ Ext.define('CapsPay.view.adminview.setup.costgroup.CostGroup', {
 		hideCollapseTool : true,
 		header : false,
 		isCopyBtn : true,
+		permissionType : 'CcCostGroup',
 		reference : 'costGroupForm'
 	}
 

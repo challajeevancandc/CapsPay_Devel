@@ -87,6 +87,7 @@ Ext.define('CapsPay.view.adminview.setup.diskformat.DiskFormat', {
 		hideCollapseTool : true,
 		header : false,
 		isCopyBtn : false,
+		permissionType : 'AxDiskFormat',
 		reference : 'diskFormatForm'
 	}
 

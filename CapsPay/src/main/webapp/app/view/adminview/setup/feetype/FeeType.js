@@ -310,9 +310,9 @@ Ext.define('CapsPay.view.adminview.setup.feetype.FeeType', {
 		hideCollapseTool : true,
 		header : false,
 		isCopyBtn : false,
+		permissionType : 'CfFeeType',
 		reference : 'feeTypeForm'
-	} ],
-	
+	} ],	
 	listeners:{
 		afterrender : 'onOverheadTypeViewRender'
 	}

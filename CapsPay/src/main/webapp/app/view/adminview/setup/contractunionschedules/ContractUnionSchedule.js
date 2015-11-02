@@ -447,6 +447,7 @@ Ext.define('CapsPay.view.adminview.setup.contractunionschedules.ContractUnionSch
 				collapsible : true,
 				hideCollapseTool : true,
 				header : false,
+				permissionType : 'HgSchedule',
 				reference : 'contractUnionScheduleForm'
 			}
 

@@ -244,6 +244,7 @@ Ext.define('CapsPay.view.adminview.setup.contractunionscheduleoccupations.Contra
 				collapsible : true,
 				hideCollapseTool : true,
 				header : false,
+				permissionType : 'HgScheduleOccupation',
 				reference : 'contractUnionScheduleOccupationForm'
 			}
 

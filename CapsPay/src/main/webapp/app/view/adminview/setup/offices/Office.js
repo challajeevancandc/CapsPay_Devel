@@ -96,6 +96,7 @@ Ext.define('CapsPay.view.adminview.setup.offices.Office', {
 		collapsible : true,
 		hideCollapseTool : true,
 		header : false,
+		permissionType : 'OfficeMaint',
 		reference : 'officeForm'
 	}
 

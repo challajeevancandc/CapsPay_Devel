@@ -247,6 +247,7 @@ Ext.define('CapsPay.view.adminview.setup.contractunionscheduleoccupationscale.Co
 				collapsible : true,
 				hideCollapseTool : true,
 				header : false,
+				permissionType : 'HgScaleRate',
 				reference : 'contractUnionScheduleOccupationScaleForm'
 			}
 

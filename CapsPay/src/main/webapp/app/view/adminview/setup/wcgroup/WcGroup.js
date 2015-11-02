@@ -119,6 +119,7 @@ Ext.define('CapsPay.view.adminview.setup.wcgroup.WcGroup', {
 		hideCollapseTool : true,
 		header : false,
 		isCopyBtn : false,
+		permissionType : 'CfWcGroup',
 		reference : 'wcGroupForm'
 	}
 
