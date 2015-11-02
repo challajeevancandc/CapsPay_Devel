@@ -50,9 +50,10 @@ Ext.define('CapsPay.view.adminview.system.lookuptable.LookUpTableForm', {
 		reference : 'txtValue',
 		name : 'value'
 	}, {
-		xtype : 'numberfield',
+		xtype : 'customnumberfield',
 		fieldLabel : 'Value Number',
 		hideTrigger : true,
+		decimalPrecision : 2,
 		maxLength : 9,
 		maxWidth : 180,
 		allowBlank : false,
