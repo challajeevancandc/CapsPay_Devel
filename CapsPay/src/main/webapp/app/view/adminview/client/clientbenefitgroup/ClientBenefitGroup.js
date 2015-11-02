@@ -77,6 +77,7 @@ Ext.define('CapsPay.view.adminview.client.clientbenefitgroup.ClientBenefitGroup'
 						collapsible : true,
 						hideCollapseTool : true,
 						header : false,
+						permissionType : 'ClClientBenefitGrp',
 						reference : 'clientBenefitGroupForm'
 					}
 

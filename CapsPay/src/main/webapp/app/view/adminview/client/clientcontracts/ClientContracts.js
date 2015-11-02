@@ -85,6 +85,7 @@ Ext.define('CapsPay.view.adminview.client.clientcontracts.ClientContracts',
 						hideCollapseTool : true,
 						header : false,
 						isCopyContractBtn : true,
+						permissionType : 'ClClientContract',
 						reference : 'clientContractsForm'
 					}
 

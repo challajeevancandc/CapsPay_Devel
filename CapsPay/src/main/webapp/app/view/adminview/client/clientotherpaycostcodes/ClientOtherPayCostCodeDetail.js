@@ -220,6 +220,7 @@ Ext.define('CapsPay.view.adminview.client.clientotherpaycostcodes.ClientOtherPay
 						collapsible : true,
 						hideCollapseTool : true,
 						header : false,
+						permissionType : 'AsOtherPayAssignment',
 						reference : 'clientOtherPayCostCodeForm'
 					}
 
