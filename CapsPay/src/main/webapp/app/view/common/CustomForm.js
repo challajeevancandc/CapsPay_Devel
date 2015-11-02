@@ -172,6 +172,7 @@ Ext.define('CapsPay.view.common.CustomForm', {
 			tbarItems.push({
 				xtype : 'button',
 				text : 'Import',
+				hidden : !isPermitable,
 				handler : 'onImportBtnClick'
 			});
 		}
