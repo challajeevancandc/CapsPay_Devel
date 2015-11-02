@@ -187,7 +187,10 @@ Ext.define('CapsPay.view.adminview.setup.deductiontypes.DeductionTypeForm', {
 					width : '50%',
 					maxWidth : 170,
 					reference : 'cbIsUnionDeduction',
-					name : 'isUnionDeduction'
+					name : 'isUnionDeduction',
+					listeners : {
+						change : 'onUnionDeductionChecked'
+					}
 				}, {
 					xtype : 'checkbox',
 					fieldLabel : 'DGA Employee Pension',
@@ -223,6 +226,7 @@ Ext.define('CapsPay.view.adminview.setup.deductiontypes.DeductionTypeForm', {
 					bind : {
 						disabled : '{cbIsUnionDeduction.checked}'
 					},
+					reference : 'cbIsAllowForBatch',
 					name : 'isAllowForBatch'
 				} ]
 			}, {
@@ -243,6 +247,7 @@ Ext.define('CapsPay.view.adminview.setup.deductiontypes.DeductionTypeForm', {
 					bind : {
 						disabled : '{cbIsUnionDeduction.checked}'
 					},
+					reference : 'cbIsAllowForTc',
 					name : 'isAllowForTc'
 				} ]
 			} ]
