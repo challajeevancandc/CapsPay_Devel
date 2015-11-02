@@ -96,6 +96,7 @@ Ext.define('CapsPay.view.adminview.reports.reportgroup.ReportGroup', {
 		hideCollapseTool : true,
 		isCopyBtn : true,
 		header : false,
+		permissionType : 'RpReportGroup',
 		reference : 'reportGroupForm'
 	}
 
