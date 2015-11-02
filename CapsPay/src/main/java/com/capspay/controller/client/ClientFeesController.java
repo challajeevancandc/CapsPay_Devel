@@ -10,6 +10,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestMethod;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.bind.annotation.RestController;
 
@@ -40,7 +41,7 @@ public class ClientFeesController extends ErrorHandlingController {
 
 	@RequestMapping(value = "/clientFeesController/getClientFeesList", method = RequestMethod.GET)
 	public @ResponseBody
-	List<ClientFeesDto> getClientFeesList(@Param("clientId") Long clientId) throws Exception {
+	List<ClientFeesDto> getClientFeesList(@RequestParam("clientId") Long clientId) throws Exception {
 		logger.info("ClientFeesController -> getClientFeesList");
 		List<ClientFeesDto> clientFeesDtoList = new ArrayList<ClientFeesDto>();
 		try {

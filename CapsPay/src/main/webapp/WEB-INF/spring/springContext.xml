@@ -105,4 +105,8 @@
         <constructor-arg index="4" 	value="${STE_FORCE_RECOVERY_TIME}" />
         <constructor-arg index="5" 	value="${STE_MAX_OBJECTS}" />
     </bean>
+    
+    <mvc:interceptors>
+      <bean class="com.capspay.config.AuthenticationTokenProcessingInterceptor" />
+    </mvc:interceptors> 
 </beans>

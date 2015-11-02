@@ -23,7 +23,7 @@
 			usr.is_enforce_password_expire AS isEnforcePasswordExpire,
 			usr.is_internal_ops AS isInternalOps,
 			usr.is_locked AS isLocked,
-			usr.num_of_failed_attempts AS numberOfAttemptsFailed,
+			usr.num_of_failed_attempts AS numOfFailedAttempts,
 			usr.last_pwd_updated_date AS lastPasswordUpdatedDate,
 			usr.salt AS salt,
 			usr.password_hash AS passwordHash,

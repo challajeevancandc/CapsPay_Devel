@@ -1,15 +1,21 @@
 package com.capspay.service.login.impl;
 
 
+import java.util.Date;
+
 import javax.transaction.Transactional;
 
+import org.apache.commons.lang.RandomStringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import org.springframework.util.StringUtils;
 
 import com.capspay.dao.login.LoginDao;
 import com.capspay.dto.login.SystemMessageDto;
 import com.capspay.dto.security.UserDto;
 import com.capspay.service.login.LoginService;
+import com.capspay.utils.ApplicationConstants;
+import com.capspay.utils.CapsPayCache;
 import com.capspay.utils.PasswordEncryptionService;
 
 @Service(value = "loginService")
@@ -81,6 +87,9 @@ public class LoginServiceImpl implements LoginService {
 					}
 					// Get Securables
 					userDto.setUserSecurables(loginDao.getSecurablesByUserName(userName));
+					userDto.setSecuredToken(PasswordEncryptionService.getSHA512SecurePassword(RandomStringUtils.random(10, true, true), PasswordEncryptionService.getSalt()));
+					
+					CapsPayCache.securedTokenCache.put(userDto.getSecuredToken(), new Date().getTime());
 				}
 				
 			}
@@ -89,6 +98,12 @@ public class LoginServiceImpl implements LoginService {
 			userDto.setLoginSuccess(false);
 			userDto.setErrorMessage("Invalid username or password");
 		}
+		
+		userDto.setPasswordHash(ApplicationConstants.EMPTY_STRING);
+		userDto.setSalt(ApplicationConstants.EMPTY_STRING);
+		if (userDto.getSystemMessage() == null || StringUtils.isEmpty(userDto.getSystemMessage())) {
+			userDto.setSystemMessage(ApplicationConstants.EMPTY_STRING);
+		}			
 		return userDto;
 	}	
 }

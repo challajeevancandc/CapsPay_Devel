@@ -227,6 +227,44 @@ Ext.define('CapsPay.Application', {
         // otherwise, we display the main view
 		 //Ext.widget(true ? 'app-main' : 'login');
          Ext.widget(loggedIn ? 'app-main' : 'login');
+        
+        Ext.Ajax.on('requestexception', function(conn, response, options, e) {
+        	  // do stuff
+        	var message = '';
+        	if (response.status == 440) {
+        		message = 'Your session is expired/timeout. Please login again.';
+   			} else if (response.status == 0) {
+   				message = 'Server is not available. Please login after sometime.';
+   			} else if (response.status == 401) {
+   				message = 'Un-authorized access.';
+   			}
+        	
+        	
+			//Ext.Msg.alert('Error', message);
+        	Ext.Msg.show({
+    			title : 'Error',
+    			msg : message,
+    			buttons : Ext.Msg.OK,
+    			icon : Ext.Msg.Error,
+    			fn : function(btn) {
+    				var mainView = Ext.ComponentQuery.query('app-main')[0];
+    				if (mainView) {
+    					mainView.destroy();
+    				}
+    				// clear the session storage
+    				sessionStorage.removeItem("CapsPayLoggedIn");
+    				Ext.Ajax.setDefaultHeaders(
+    						{
+    							'securedToken': ''
+    						}
+    				);
+    				
+    				// Open login window
+    				Ext.widget('login');
+    			}
+    		});
+        	
+        });
     },
 
     onAppUpdate: function () {

@@ -30,7 +30,6 @@ Ext.define('CapsPay.view.adminview.setup.feetype.FeeTypeController', {
 			this.currentForm.loadRecord(selectedRecord);
 			// setting the contract name and contract scale rate
 			var feeWorkersCompensationDtoList = [];
-			debugger;
 			feeWorkersCompensationDtoList = selectedRecord.get('feeWorkersCompensationDtoList');
 			// Check for deactivated sets.
             
@@ -60,7 +59,6 @@ Ext.define('CapsPay.view.adminview.setup.feetype.FeeTypeController', {
 	
 	// Saving/Updating the form
 	onSaveBtnClick : function(btn) {
-		debugger;
 		this.currentForm = this.lookupReference('feeTypeForm');
 		this.currentGrid = this.lookupReference('feeTypeGrid');
 		var feeTypesForm = this.lookupReference('feeTypesForm').getValues();

@@ -59,6 +59,8 @@ public class UserDto implements Serializable {
 	
 	List<String> userRoles;
 	List<String> userSecurables;
+	
+	private String securedToken;
 
 	public Long getSecurityUserId() {
 		return securityUserId;
@@ -427,5 +429,12 @@ public class UserDto implements Serializable {
 	public void setClientName(String clientName) {
 		this.clientName = clientName;
 	}
-	
+
+	public String getSecuredToken() {
+		return securedToken;
+	}
+
+	public void setSecuredToken(String securedToken) {
+		this.securedToken = securedToken;
+	}
 }
