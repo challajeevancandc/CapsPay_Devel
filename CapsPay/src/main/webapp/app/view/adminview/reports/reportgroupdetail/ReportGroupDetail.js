@@ -142,6 +142,7 @@ Ext.define('CapsPay.view.adminview.reports.reportgroupdetail.ReportGroupDetail',
 		collapsible : true,
 		hideCollapseTool : true,
 		header : false,
+		permissionType : 'RpReportGroupDetail',
 		reference : 'reportGroupDetailForm'
 	}
 
