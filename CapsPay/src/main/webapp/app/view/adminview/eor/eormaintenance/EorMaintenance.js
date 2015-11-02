@@ -160,6 +160,7 @@ Ext.define('CapsPay.view.adminview.eor.eormaintenance.EorMaintenance',
 				collapsible : true,
 				hideCollapseTool : true,
 				header : false,
+				permissionType : 'AaEor',
 				reference : 'eorMaintenanceForm'
 			}
 

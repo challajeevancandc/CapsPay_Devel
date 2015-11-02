@@ -237,6 +237,7 @@ Ext.define('CapsPay.view.adminview.eor.taxpayments.TaxPayment', {
 			collapsible : true,
 			hideCollapseTool : true,
 			header : false,
+			permissionType : 'PrTaxPayment',
 			reference : 'taxPaymentForm'
 		}
 
