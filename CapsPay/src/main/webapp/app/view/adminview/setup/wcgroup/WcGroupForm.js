@@ -92,18 +92,18 @@ Ext.define('CapsPay.view.adminview.setup.wcgroup.WcGroupForm', {
 		}, {
 			xtype : 'checkbox',
 			fieldLabel : 'Exclude Corps',
-			labelWidth : 100,
+			labelWidth : 90,
 			inputValue : 1,
 			uncheckedValue : 0,
-			margin : '0 0 0 25',
+			margin : '0 0 0 36',
 			name : 'isExcludeCorp'
 		}, {
 			xtype : 'checkbox',
 			fieldLabel : 'Active',
-			labelWidth : 75,
+			labelWidth : 50,
 			inputValue : 1,
 			uncheckedValue : 0,
-			margin : '0 0 0 20',
+			margin : '0 0 0 47',
 			name : 'isActive'
 		} ]
 	}, {
