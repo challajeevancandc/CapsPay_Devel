@@ -179,6 +179,7 @@ Ext.define('CapsPay.view.adminview.client.clientfees.ClientFee', {
 		collapsible : true,
 		hideCollapseTool : true,
 		header : false,
+		permissionType : 'ClClientFee',
 		reference : 'clientFeeForm'
 	}
 	],

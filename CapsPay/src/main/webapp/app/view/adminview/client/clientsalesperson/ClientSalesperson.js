@@ -103,6 +103,7 @@ Ext.define('CapsPay.view.adminview.client.clientsalesperson.ClientSalesperson',
 						collapsible : true,
 						hideCollapseTool : true,
 						header : false,
+						permissionType : 'AxSalesperson',
 						reference : 'clientSalespersonForm'
 					}
 

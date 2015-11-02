@@ -176,6 +176,7 @@ Ext.define('CapsPay.view.adminview.client.clientgrosscostcodes.ClientGrossCostCo
 						collapsible : true,
 						hideCollapseTool : true,
 						header : false,
+						permissionType : 'ClClientGrossCCMapping',
 						reference : 'clientGrossCostCodeForm'
 					}
 					],

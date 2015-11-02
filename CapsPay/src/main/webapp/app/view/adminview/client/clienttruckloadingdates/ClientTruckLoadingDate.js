@@ -103,6 +103,7 @@ Ext.define('CapsPay.view.adminview.client.clienttruckloadingdates.ClientTruckLoa
 		collapsible : true,
 		hideCollapseTool : true,
 		header : false,
+		permissionType : 'VenueLoadDate',
 		reference : 'clientTruckLoadingDateForm'
 	}
 

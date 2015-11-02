@@ -169,6 +169,7 @@ Ext.define('CapsPay.view.adminview.client.clientbillingcontact.ClientBillingCont
 						collapsible : true,
 						hideCollapseTool : true,
 						header : false,
+						permissionType : 'ClClientBillingContact',
 						reference : 'clientBillingContactForm'
 					}
 

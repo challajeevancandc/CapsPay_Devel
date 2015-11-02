@@ -79,6 +79,7 @@ Ext.define('CapsPay.view.adminview.client.clientcoordinators.ClientCoordinator',
 						collapsible : true,
 						hideCollapseTool : true,
 						header : false,
+						permissionType : 'ClClientCoOrdinator',
 						reference : 'clientCoordinatorForm'
 					}
 

@@ -90,6 +90,7 @@ Ext.define('CapsPay.view.adminview.client.clientprodjobnumber.ClientProdJobNumbe
 						collapsible : true,
 						hideCollapseTool : true,
 						header : false,
+						permissionType : 'ClClientProdJobNum',
 						reference : 'clientProdJobNumberForm'
 					}
 

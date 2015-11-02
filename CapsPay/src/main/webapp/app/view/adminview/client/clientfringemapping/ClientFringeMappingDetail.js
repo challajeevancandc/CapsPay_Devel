@@ -284,6 +284,7 @@ Ext.define('CapsPay.view.adminview.client.clientfringemapping.ClientFringeMappin
 								collapsible : true,
 								hideCollapseTool : true,
 								header : false,
+								permissionType : 'FrFringeMapping',
 								reference : 'clientFringeMappingForm'
 							}
 

@@ -145,6 +145,7 @@ Ext.define('CapsPay.view.adminview.client.clientotpremiummultipliers.ClientOtPre
 								collapsible : true,
 								hideCollapseTool : true,
 								header : false,
+								permissionType : 'ClClientOtPremMult',
 								reference : 'clientOtPremiumMultiplierForm'
 							}
 
