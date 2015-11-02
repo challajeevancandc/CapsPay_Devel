@@ -31,14 +31,20 @@ Ext.define('CapsPay.view.login.Login', {
 			name : 'userId',
 			anchor : '100%',
 			fieldLabel : 'UserId',
-			allowBlank : false
+			allowBlank : false,
+			listeners : {
+				specialkey : 'onLoginButtonClick'
+			}
 		}, {
 			xtype : 'textfield',
 			name : 'password',
 			anchor : '100%',
 			inputType : 'password',
 			fieldLabel : 'Password',
-			allowBlank : false
+			allowBlank : false,
+			listeners : {
+				specialkey : 'onLoginButtonClick'
+			}
 		} ]
 	} ],
 	buttons : [ {
