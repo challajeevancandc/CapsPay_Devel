@@ -45,7 +45,6 @@ public class UnionDaoImpl implements UnionDao {
 	 */
 	@Override
 	public Union saveOrUpdateUnion(Union union) {
-		System.out.println("UnionDaoImpl -> saveOrUpdateUnion");
 		logger.info("UnionDaoImpl -> saveOrUpdateUnion");
 		return entityManager.merge(union);
 	}

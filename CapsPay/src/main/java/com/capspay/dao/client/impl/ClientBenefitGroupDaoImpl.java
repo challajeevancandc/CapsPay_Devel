@@ -1,17 +1,18 @@
 package com.capspay.dao.client.impl;
 
-import java.util.ArrayList;
 import java.util.List;
 
 import javax.persistence.EntityManager;
 import javax.persistence.PersistenceContext;
-import javax.persistence.Query;
 
+import org.mybatis.spring.SqlSessionTemplate;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Repository;
 
 import com.capspay.dao.client.ClientBenefitGroupDao;
+import com.capspay.dto.client.ClientBenefitGroupDto;
 import com.capspay.model.client.ClientBenefitGroup;
 import com.capspay.model.setup.BenefitGroup;
 
@@ -23,10 +24,18 @@ public class ClientBenefitGroupDaoImpl implements ClientBenefitGroupDao {
 	@PersistenceContext
 	private EntityManager entityManager;
 	
+	@Autowired
+	private SqlSessionTemplate sessionTemplate;
+	
 	/**
 	 * Get Clients benefit group list 
 	 */
-	@SuppressWarnings("unchecked")
+	
+	@Override
+	public List<ClientBenefitGroupDto> getClientBenefitGroupList(Long clientId) {
+		return sessionTemplate.selectList("clientBenefitGroupSqlMap.getClientBenefitGroupList", clientId);
+	}
+	/*@SuppressWarnings("unchecked")
 	@Override
 	public List<ClientBenefitGroup> getClientBenefitGroupList(final Long clientId) {
 		logger.info("ClientBenefitGroupDaoIpml -> getClientBenefitGroupList");
@@ -35,7 +44,7 @@ public class ClientBenefitGroupDaoImpl implements ClientBenefitGroupDao {
 		resultQuery.setParameter("clientId", clientId);
 		clientBenefitGroupList =  resultQuery.getResultList();
 		return clientBenefitGroupList;
-	}
+	}*/
 	
 	/**
 	 * Save or update client benefit group
@@ -63,6 +72,8 @@ public class ClientBenefitGroupDaoImpl implements ClientBenefitGroupDao {
 	public void setEntityManager(EntityManager entityManager) {
 		this.entityManager = entityManager;
 	}
+
+	
 
 	
 

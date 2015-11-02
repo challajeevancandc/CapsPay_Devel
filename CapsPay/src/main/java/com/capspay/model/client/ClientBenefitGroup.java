@@ -10,8 +10,6 @@ import javax.persistence.GeneratedValue;
 import javax.persistence.GenerationType;
 import javax.persistence.Id;
 import javax.persistence.JoinColumn;
-import javax.persistence.NamedQueries;
-import javax.persistence.NamedQuery;
 import javax.persistence.OneToOne;
 import javax.persistence.Table;
 
@@ -25,17 +23,13 @@ import com.capspay.model.setup.BenefitGroup;
  * 
  */
 
-@NamedQueries({
-	@NamedQuery(name = "ClientBenefitGroup.getClientBenefitGroupList", 
-			query="SELECT c FROM ClientBenefitGroup c WHERE c.deleted = 0 AND c.clientId=:clientId") 
-	                      
-})
+
 @Entity
 @Table(name = "cl_client_benefit_grp")
 public class ClientBenefitGroup implements Serializable {
 
 	private static final long serialVersionUID = -7473025154729741409L;
-	public static String GET_CLIENT_BENEFIT_GROUP_LIST = "ClientBenefitGroup.getClientBenefitGroupList";
+	
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
 	@Column(name = "idclient_benefit_grp")
