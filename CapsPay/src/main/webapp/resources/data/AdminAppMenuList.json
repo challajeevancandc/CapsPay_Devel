@@ -3,7 +3,7 @@
 "expanded":true,
 "children":[
 {"text":"Main App",'leaf':true,"iconCls":"app-icon",securableName : "AdminNav", categoryName : ''},
-{'text':"Client",'iconCls':"content-icon","expanded":true,
+{'text':"Client",'iconCls':"content-icon","expanded":true,securableName : "client-category", categoryName : '',
 	'children':[
 	{'text':"Clients",'leaf':true,'iconCls':"clients-icon","xtype":"client-clients",securableName : "ClientMaint", categoryName : 'client-category',isEorHeaderDependent : true,isClientHeaderDependent : false},
 	{'text':"Client Contracts",'leaf':true,'iconCls':"table-icon",'xtype':'client-clientcontracts',securableName : "ClClientContract", categoryName : 'client-category',isEorHeaderDependent : true,isClientHeaderDependent : true},
@@ -23,7 +23,7 @@
 	]
 },
 
-{'text':"Rules",'iconCls':"content-icon","expanded":true,
+{'text':"Rules",'iconCls':"content-icon","expanded":true,securableName : "rules-category", categoryName : '',
 	'children':[
 	{'text':"OT Rules",'leaf':true,'iconCls':"table-icon","xtype":"rules-otrules",securableName : "HgRuleOvertime", categoryName : 'rules-category'},
 	{'text':"OT Long Day Rule",'leaf':true,'iconCls':"table-icon","xtype":"rules-otlongdayrule",securableName : "HgRuleLongDay", categoryName : 'rules-category'},
@@ -48,7 +48,7 @@
 	{'text':"Sick Time Accrual Rules",'leaf':true,'iconCls':"table-icon","xtype":"rules-sicktimeaccrualrules",securableName : "HgRuleSickTime", categoryName : 'rules-category'}
 	]
 },
-{'text':"Set Up",'iconCls':"content-icon","expanded":true,
+{'text':"Set Up",'iconCls':"content-icon","expanded":true,securableName : "setup-category", categoryName : '',
 	'children':[
 	{'text':"Offices",'leaf':true,'iconCls':"offices-icon",'xtype':"setup-office",securableName : "OfficeMaint", categoryName : 'setup-category'},
 	{'text':"Contracts",'leaf':true,'iconCls':"table-icon",'xtype':"setup-contracts",securableName : "HgContract", categoryName : 'setup-category'},
@@ -84,13 +84,13 @@
 	{'text':"Salesperson",'leaf':true,'iconCls':"table-icon",'xtype':'setup-salesperson',securableName : "AxSalesperson", categoryName : 'setup-category'}
 	]
 },
-{'text':"Security",'iconCls':"content-icon","expanded":true,
+{'text':"Security",'iconCls':"content-icon","expanded":true,securableName : "security-category", categoryName : '',
 	'children':[
 	{'text':"Users",'leaf':true,'iconCls':"table-icon",'xtype':'security-users',securableName : "SysSecurityUser", categoryName : 'security-category'},
 	{'text':"Roles",'leaf':true,'iconCls':"table-icon",'xtype':'security-roles',securableName : "SysSecurityRole", categoryName : 'security-category'}
 	]
 },
-{'text':"EOR",'iconCls':"content-icon","expanded":true,
+{'text':"EOR",'iconCls':"content-icon","expanded":true,securableName : "eor-category", categoryName : '',
 	'children':[
 	{'text':"EOR Maintenance",'leaf':true,'iconCls':"table-icon",'xtype':'eor-maintenance',securableName : "AaEor", categoryName : 'eor-category'},
 	{'text':"Bank Account",'leaf':true,'iconCls':"table-icon",'xtype':'eor-bankaccount',isEorHeaderDependent : true,securableName : "AaBankAccount", categoryName : 'eor-category'},
@@ -100,7 +100,7 @@
 	{'text':"Tax Payments",'leaf':true,'iconCls':"table-icon",'xtype':'eor-taxpayment',isEorHeaderDependent : true,securableName : "PrTaxPayment", categoryName : 'eor-category'}
 	]
 },
-{'text':"System",'iconCls':"content-icon","expanded":true,
+{'text':"System",'iconCls':"content-icon","expanded":true,securableName : "system-category", categoryName : '',
 	'children':[
 	{'text':"Lookup Table",'leaf':true,'iconCls':"table-icon",xtype:'system-lookuptable',securableName : "SuLookup", categoryName : 'system-category'},
 	{'text':"Tracking-Key Sets",'leaf':true,'iconCls':"table-icon",xtype:'system-trackingkeyset',securableName : "SuTrackingKeySet", categoryName : 'system-category'},
@@ -120,7 +120,7 @@
 	{'text':"System Printers",'leaf':true,'iconCls':"table-icon",xtype:'system-systemprinter',securableName : "SuPrinter", categoryName : 'system-category'}
 	]
 },
-{'text':"Reports",'iconCls':"content-icon","expanded":true,
+{'text':"Reports",'iconCls':"content-icon","expanded":true,securableName : "report-category", categoryName : '',
 	'children':[
 	{'text':"Report Group",'leaf':true,'iconCls':"table-icon",'xtype':'reports-reportgroup',securableName : "RpReportGroup", categoryName : 'report-category'},
 	{'text':"Report Group Detail",'leaf':true,'iconCls':"table-icon",'xtype':'reports-reportgroupdetail',securableName : "RpReportGroupDetail", categoryName : 'report-category'}
