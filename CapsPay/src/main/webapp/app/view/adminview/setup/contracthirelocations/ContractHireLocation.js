@@ -108,6 +108,7 @@ Ext.define('CapsPay.view.adminview.setup.contracthirelocations.ContractHireLocat
 		hideCollapseTool : true,
 		header : false,
 		isCopyBtn : false,
+		permissionType : 'HgContractHireLocation',
 		reference : 'contractHireLocationForm'
 	}
 

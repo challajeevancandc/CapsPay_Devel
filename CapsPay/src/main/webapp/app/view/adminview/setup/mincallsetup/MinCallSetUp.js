@@ -211,9 +211,9 @@ Ext.define('CapsPay.view.adminview.setup.mincallsetup.MinCallSetUp', {
 		collapsible : true,
 		hideCollapseTool : true,
 		header : false,
+		permissionType : 'HgMinCallAssignment',
 		reference : 'minCallSetUpForm'
 	}
-
 	]
 	,
 	listeners:{

@@ -102,6 +102,7 @@ Ext.define('CapsPay.view.adminview.setup.clientbillingpool.ClientBillingPool',
 		hideCollapseTool : true,
 		header : false,
 		isCopyBtn : false,
+		permissionType : 'ClClientBillingPool',
 		reference : 'clientBillingPoolForm'
 	}
 

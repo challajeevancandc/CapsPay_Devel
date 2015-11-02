@@ -152,6 +152,7 @@ Ext.define('CapsPay.view.adminview.setup.contractuniondeductions.ContractUnionDe
 				collapsible : true,
 				hideCollapseTool : true,
 				header : false,
+				permissionType : 'HgUnionContractDeduction',
 				reference : 'contractUnionDeductionForm'
 			}
 

@@ -186,6 +186,7 @@ Ext.define('CapsPay.view.adminview.setup.deductiontypes.DeductionType', {
 		hideCollapseTool : true,
 		header : false,
 		isCopyBtn : false,
+		permissionType : 'PrDeductionType',
 		reference : 'deductionTypeForm'
 	} ]
 });

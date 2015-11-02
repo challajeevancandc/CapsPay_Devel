@@ -174,6 +174,7 @@ Ext.define('CapsPay.view.adminview.setup.benefitgroup.BenefitGroup',
 				hideCollapseTool : true,
 				header : false,
 				isCopyBtn : false,
+				permissionType : 'CcBenefitGroup',
 				reference : 'benefitGroupform'
 			} ]
 });

@@ -104,6 +104,7 @@ Ext.define('CapsPay.view.adminview.setup.deductionlimits.DeductionLimit',
 						hideCollapseTool : true,
 						header : false,
 						isCopyBtn : false,
+						permissionType : 'PrDeductionLimit',
 						reference : 'deductionLimitForm'
 					} ]
 				});

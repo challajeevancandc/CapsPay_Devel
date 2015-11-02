@@ -130,6 +130,7 @@ Ext.define('CapsPay.view.adminview.setup.holidaydates.HolidayDate', {
 		header : false,
 		isCopyBtn : false,
 		isCopyPrevYear : true,
+		permissionType : 'SuHolidayDate',
 		reference : 'holidayDateForm'
 	}
 

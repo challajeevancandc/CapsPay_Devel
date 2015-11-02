@@ -154,6 +154,7 @@ Ext.define('CapsPay.view.adminview.setup.unionholidays.UnionHoliday', {
 		isAddGrp1 : true,
 		isAddGrp2 : true,
 		isAddGrp3 : true,
+		permissionType : 'AxUnionHoliday',
 		reference : 'unionHolidayForm'
 	}
 

@@ -108,8 +108,8 @@ Ext.define('CapsPay.view.adminview.setup.signatorymaintenance.SignatoryMaintenan
 		collapsible : true,
 		hideCollapseTool : true,
 		header : false,
+		permissionType : 'AaSignatory',
 		reference : 'signatoryMaintenanceForm'
 	}
-
 	]
 });

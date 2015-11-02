@@ -83,6 +83,7 @@ Ext.define('CapsPay.view.adminview.setup.wccode.WcCode', {
 		hideCollapseTool : true,
 		header : false,
 		isCopyBtn : false,
+		permissionType : 'CfWcCode',
 		reference : 'wcCodeForm'
 	} ]
 });

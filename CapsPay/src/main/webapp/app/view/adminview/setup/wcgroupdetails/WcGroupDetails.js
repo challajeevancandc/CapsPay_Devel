@@ -181,6 +181,7 @@ Ext.define('CapsPay.view.adminview.setup.wcgroupdetails.WcGroupDetails', {
 		isCopyBtn : false,
 		isExportBtn : true,
 		isImportBtn : true,
+		permissionType : 'CfWcState',
 		reference : 'wcGroupDetailsForm'
 	}
 
