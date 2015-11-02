@@ -20,6 +20,7 @@ Ext.define('CapsPay.util.Permission', {
 			return true;
 		} else {
 			//check through the list of secureables for this user
+			var userSecurables = this.getUserSecurablesList();
 			for(var i = 0 ; i < userSecurables.length ; i ++) {
 				var index = (delimiter == null || Ext.isEmpty(delimiter) )?-1:userSecurables[i].lastIndexOf(delimiter);
 				if(index == -1) {
@@ -34,6 +35,7 @@ Ext.define('CapsPay.util.Permission', {
 	
 	isUserAdmin : function(userRoles) {
 		var isAdmin = false;
+		var userRoles = this.getUserRolesList();
 		for(var i = 0; i < userRoles.length; i++) {
 			if(userRoles[i] == 'Admin' ) {
 				isAdmin  = true;
