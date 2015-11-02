@@ -122,6 +122,7 @@ Ext.define('CapsPay.view.adminview.rules.consecdayrules.ConsecDayRules', {
 		collapsible : true,
 		hideCollapseTool : true,
 		header : false,
+		permissionType : 'HgConsecDayRule',
 		reference : 'consecDayRulesForm'
 	}
 

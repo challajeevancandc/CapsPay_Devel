@@ -184,6 +184,7 @@ Ext.define('CapsPay.view.adminview.rules.nightpremiumdetail.NightPremiumDetail',
 		hideCollapseTool : true,
 		header : false,
 		isCopyBtn : false,
+		permissionType : 'HgNightPremiumDetail',
 		reference : 'nightPremiumDetailForm'
 	} ]
 });

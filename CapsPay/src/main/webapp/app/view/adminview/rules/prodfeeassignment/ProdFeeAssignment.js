@@ -206,6 +206,7 @@ Ext.define('CapsPay.view.adminview.rules.prodfeeassignment.ProdFeeAssignment', {
 		hideCollapseTool : true,
 		header : false,
 		isCopyBtn : false,
+		permissionType : 'HgProdFeeAssignment',
 		reference : 'prodFeeAssignmentForm'
 	} ]
 });

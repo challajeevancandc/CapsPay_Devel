@@ -104,6 +104,7 @@ Ext.define('CapsPay.view.adminview.rules.otlongdayrule.OtLongDayRule', {
 		collapsible : true,
 		hideCollapseTool : true,
 		header : false,
+		permissionType : 'HgRuleLongDay',
 		reference : 'otLongDayRuleForm'
 	}
 

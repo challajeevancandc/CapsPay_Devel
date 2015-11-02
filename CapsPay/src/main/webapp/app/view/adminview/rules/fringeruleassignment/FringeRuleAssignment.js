@@ -210,6 +210,7 @@ Ext.define('CapsPay.view.adminview.rules.fringeruleassignment.FringeRuleAssignme
 		hideCollapseTool : true,
 		header : false,
 		isCopyBtn : false,
+		permissionType : 'FrFringeRuleAssignment',
 		reference : 'fringeRuleAssignmentForm'
 	} ]
 });

@@ -210,6 +210,7 @@ Ext.define('CapsPay.view.adminview.rules.changeofdayassignment.ChangeOfDayAssign
 		hideCollapseTool : true,
 		header : false,
 		isCopyBtn : false,
+		permissionType : 'HgChangeOfDayAssignment',
 		reference : 'changeOfDayAssignmentForm'
 	} ]
 });

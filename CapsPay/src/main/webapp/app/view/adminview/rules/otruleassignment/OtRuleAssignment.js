@@ -178,6 +178,7 @@ Ext.define('CapsPay.view.adminview.rules.otruleassignment.OtRuleAssignment', {
 		collapsible : true,
 		hideCollapseTool : true,
 		header : false,
+		permissionType : 'HgRuleAssignment',
 		reference : 'otRuleAssignmentForm'
 	}
 

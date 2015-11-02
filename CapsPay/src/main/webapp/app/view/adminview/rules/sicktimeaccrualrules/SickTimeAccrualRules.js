@@ -164,6 +164,7 @@ Ext.define('CapsPay.view.adminview.rules.sicktimeaccrualrules.SickTimeAccrualRul
 		hideCollapseTool : true,
 		header : false,
 		isCopyBtn : false,
+		permissionType : 'HgRuleSicktime',
 		reference : 'sickTimeAccrualRulesForm'
 	} ]
 });

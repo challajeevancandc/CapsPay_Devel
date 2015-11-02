@@ -89,6 +89,7 @@ Ext.define('CapsPay.view.adminview.rules.otrules.OtRule', {
 		collapsible : true,
 		hideCollapseTool : true,
 		header : false,
+		permissionType : 'HgRuleOvertime',
 		reference : 'otRulesForm'
 	}
 

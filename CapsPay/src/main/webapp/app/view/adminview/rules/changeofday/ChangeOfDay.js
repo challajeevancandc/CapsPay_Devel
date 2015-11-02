@@ -92,6 +92,7 @@ Ext.define('CapsPay.view.adminview.rules.changeofday.ChangeOfDay', {
 		hideCollapseTool : true,
 		header : false,
 		isCopyBtn : false,
+		permissionType : 'HgChangeOfDay',
 		reference : 'changeOfDayForm'
 	} ]
 });
