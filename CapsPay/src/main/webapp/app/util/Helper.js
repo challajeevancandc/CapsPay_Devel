@@ -54,27 +54,6 @@ Ext.define('CapsPay.util.Helper', {
 		this.initConfig(config);
 						
 	},
-	// function to check whether user has permission or not
-	isUserAuthorized : function(menuName, delimiter) {
-		/*if (loginData.isMasterAdmin()) {
-			//Admin role is authorized for everything
-			return true;
-		} else {
-			//check through the list of secureables for this user
-			Set<String> secured = loginData.getAuths();
-			for(String securable : secured){
-				int domain = (delimiter==null||delimiter.isEmpty())?-1:securable.lastIndexOf(delimiter);
-				if(domain==-1){
-					if(menuName.equals(securable)) return true;
-				}else{
-					if(menuName.equals(securable.substring(0,domain))) return true;
-				}
-			}
-		}
-		return false;*/
-
-		return true;
-	},
 	
 	//Common Function to Show Screen if not openend as tab item
 	showScreen : function(nodeText, titleText, icon, xtypeofview,
