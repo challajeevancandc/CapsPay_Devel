@@ -182,6 +182,7 @@ Ext.define('CapsPay.view.adminview.security.users.Users', {
 			url : 'userController/saveOrUpdateUserRoles',
 			isResetPassword:true,
 			height : 300,
+			permissionType : 'SysSecurityUser',
 			reference : 'usersForm'
 		}, {
 			region : 'center',
