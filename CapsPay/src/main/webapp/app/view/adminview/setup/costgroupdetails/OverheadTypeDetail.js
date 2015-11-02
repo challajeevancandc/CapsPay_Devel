@@ -136,6 +136,7 @@ Ext.define('CapsPay.view.adminview.setup.costgroupdetails.OverheadTypeDetail', {
 		hideCollapseTool : true,
 		header : false,
 		isCopyBtn : false,
+		permissionType : 'CcCostCode',
 		reference : 'overheadTypeForm',
 		layout : 'anchor',
 		bodyPadding : 10,
