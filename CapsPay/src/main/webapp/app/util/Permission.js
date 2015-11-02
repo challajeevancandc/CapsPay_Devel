@@ -22,14 +22,18 @@ Ext.define('CapsPay.util.Permission', {
 			//check through the list of secureables for this user
 			var userSecurables = this.getUserSecurablesList();
 			if(userSecurables != null || userSecurables != undefined) {
-			for(var i = 0 ; i < userSecurables.length ; i ++) {
-				var index = (delimiter == null || Ext.isEmpty(delimiter) )?-1:userSecurables[i].lastIndexOf(delimiter);
-				if(index == -1) {
-					if(menuName == userSecurables[i]) return true;
-				} else {
-					if(menuName == userSecurables[i].substring(0 , index)) return true;
+				for(var i = 0 ; i < userSecurables.length ; i ++) {
+					var index = (delimiter == null || Ext.isEmpty(delimiter)) ? -1:userSecurables[i].lastIndexOf(delimiter);
+					if(index == -1) {
+						if(menuName == userSecurables[i]) {
+							return true;
+						}
+					} else {
+						if(menuName == userSecurables[i].substring(0 , index)) {
+							return true;
+						}
+					}
 				}
-			}
 			}
 		}
 		return false;

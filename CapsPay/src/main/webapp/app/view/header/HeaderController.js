@@ -30,6 +30,13 @@ Ext.define('CapsPay.view.header.HeaderController',
 				mainView.destroy();
 				// clear the session storage
 				sessionStorage.removeItem("CapsPayLoggedIn");
+				
+				Ext.Ajax.setDefaultHeaders(
+						{
+							'securedToken': ''
+						}
+				);
+				
 				// Open login window
 				Ext.widget('login');
 			},

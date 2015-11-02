@@ -14,6 +14,7 @@ import org.springframework.web.bind.annotation.RestController;
 import com.capspay.dto.login.LoginCredentialsDto;
 import com.capspay.dto.security.UserDto;
 import com.capspay.service.login.LoginService;
+import com.capspay.utils.ApplicationConstants;
 
 @RestController
 public class LoginController implements Serializable {
@@ -34,11 +35,16 @@ public class LoginController implements Serializable {
 		
 		UserDto userDto = new UserDto();
 		userDto = loginService.verifyUserCredentials(loginDetails.getUserId(), loginDetails.getPassword());
+
 		return userDto;
 	}
-
-	/*public static void setAuthenticationManager(
-			AuthenticationManager authenticationManager) {
-		LoginController.authenticationManager = authenticationManager;
-	}*/
+	
+	@RequestMapping(value = "/loginController/logout", method = RequestMethod.POST, headers = "Accept=application/json")
+	@ResponseBody
+	public UserDto logout(@RequestBody LoginCredentialsDto loginDetails) throws Exception {
+		logger.info("LoginController -> login");
+		
+		UserDto userDto = new UserDto();
+		return userDto;
+	}
 }

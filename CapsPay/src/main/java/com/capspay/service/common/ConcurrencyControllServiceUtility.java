@@ -6,6 +6,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import com.capspay.dao.common.CommonDao;
+import com.capspay.utils.ApplicationConstants;
 
 @Service(value = "concurrencyControllServiceUtility")
 @Transactional
@@ -20,7 +21,7 @@ public class ConcurrencyControllServiceUtility  {
 	
 	public void checkConcurrencyControl(int dtoUpdateCount, int dbUpdateCount) throws Exception {
 		if (dtoUpdateCount != dbUpdateCount) {
-			throw new Exception("Concurrency Error - Record is modified by some other user, please refresh and save again.");
+			throw new Exception(ApplicationConstants.CONCURRENCY_ERROR);
 		}
 	}
 	

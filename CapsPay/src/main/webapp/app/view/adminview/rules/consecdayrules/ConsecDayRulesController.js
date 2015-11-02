@@ -161,7 +161,6 @@ Ext.define('CapsPay.view.adminview.rules.consecdayrules.ConsecDayRulesController
 	
 	prepareRequestObject : function(){
 		var me = this;
-		debugger;
 		this.currentForm = this.lookupReference('consecDayRulesForm');
 		this.currentGrid = this.lookupReference('consecDayRulesGrid');
 		var consecDayRuleDetail = this.lookupReference('consecDayRuleForm').getValues();
