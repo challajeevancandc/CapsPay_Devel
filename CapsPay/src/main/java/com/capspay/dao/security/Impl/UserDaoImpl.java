@@ -40,7 +40,6 @@ public class UserDaoImpl implements UserDao {
 	@Override
 	public List<UserDto> getUserList(Integer isShowClientUser) {
 		logger.info("UserDaoImpl -> getUserList");
-		System.out.println("daoImpl");
 		return sessionTemplate.selectList("userSqlMap.getUserList", isShowClientUser);
 	}
 
@@ -67,7 +66,6 @@ public class UserDaoImpl implements UserDao {
 	 */
 	@Override
 	public UserRolesMapping saveOrUpdateUserRolesMapping(UserRolesMapping userRolesMapping) {
-		System.out.println("daoImpl");
 		logger.info("UserDaoImpl -> saveOrUpdateUserRolesMapping");
 		return entityManager.merge(userRolesMapping);
 	}

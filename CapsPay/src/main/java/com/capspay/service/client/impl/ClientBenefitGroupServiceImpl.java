@@ -1,6 +1,5 @@
 package com.capspay.service.client.impl;
 
-import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
 
@@ -36,18 +35,7 @@ public class ClientBenefitGroupServiceImpl extends ConcurrencyControllServiceUti
 	public List<ClientBenefitGroupDto> getClientBenefitGroupList(final Long clientId) throws Exception {
 		logger.info("ClientBenefitGroupServiceImpl -> getClientBenefitGroupList");
 		try {
-			List<ClientBenefitGroup> clientBenefitGroupList = clientBenefitGroupDao.getClientBenefitGroupList(clientId);
-			List<ClientBenefitGroupDto> result = new ArrayList<ClientBenefitGroupDto>();
-			for (ClientBenefitGroup clientBenefitGroup : clientBenefitGroupList) {
-				ClientBenefitGroupDto clientBenefitGroupDto = new ClientBenefitGroupDto();
-				BeanUtils.copyProperties(clientBenefitGroup, clientBenefitGroupDto);
-				
-				BenefitGroup benefitGroup = clientBenefitGroup.getBenefitGroupObj();
-				clientBenefitGroupDto.setBenefitGroup(benefitGroup.getBenefitGroup());
-				clientBenefitGroupDto.setDescription(benefitGroup.getDescription());
-				result.add(clientBenefitGroupDto);
-			}
-			return result;
+			return clientBenefitGroupDao.getClientBenefitGroupList(clientId);
 		} catch (Exception e) {
 			e.printStackTrace();
 			throw e;

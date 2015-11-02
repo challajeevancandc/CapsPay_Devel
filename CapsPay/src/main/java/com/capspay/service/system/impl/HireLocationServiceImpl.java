@@ -1,6 +1,7 @@
 package com.capspay.service.system.impl;
 
 import java.util.ArrayList;
+import java.util.Date;
 import java.util.List;
 
 import org.slf4j.Logger;
@@ -41,9 +42,9 @@ public class HireLocationServiceImpl extends ConcurrencyControllServiceUtility i
 	@Override
 	public List<HireLocationDto> getAllHireLocationsDetails() throws Exception {
 		logger.info("HireLocationServiceImpl -> getAllHireLocationsDetails");
-		try{
-		List<HireLocationDto> hireLocationList = hireLocationDao.getAllHireLocationsDetails();
-		return hireLocationList;
+		try {
+			List<HireLocationDto> hireLocationList = hireLocationDao.getAllHireLocationsDetails();
+			return hireLocationList;
 		} catch (Exception e) {
 			e.printStackTrace();
 			throw e;
@@ -58,39 +59,42 @@ public class HireLocationServiceImpl extends ConcurrencyControllServiceUtility i
 	public HireLocationDto saveOrUpdateHireLocation(HireLocationDto hireLocationDto) throws Exception {
 		logger.info("HireLocationServiceImpl -> saveOrUpdateHireLocation");
 		try{
-		HireLocation hireLocation = new HireLocation();
-		if (hireLocationDto.getHireLocationId() != null && hireLocationDto.getHireLocationId() > 0) {
-			hireLocation = getEntityById(HireLocation.class,hireLocationDto.getHireLocationId());
-			checkConcurrencyControl(hireLocation.getUpdateCount(),hireLocationDto.getUpdateCount());
-		}
-		BeanUtils.copyProperties(hireLocationDto, hireLocation);
-		if(hireLocation.getHireLocationId() <= 0){
-			hireLocation.setHireLocationId(null);
-		}
-		hireLocation = this.hireLocationDao.saveOrUpdateHireLocation(hireLocation);
-		BeanUtils.copyProperties(hireLocation, hireLocationDto);
-		return hireLocationDto;
+			HireLocation hireLocation = new HireLocation();
+			if (hireLocationDto.getHireLocationId() != null && hireLocationDto.getHireLocationId() > 0) {
+				hireLocation = getEntityById(HireLocation.class,hireLocationDto.getHireLocationId());
+				checkConcurrencyControl(hireLocation.getUpdateCount(),hireLocationDto.getUpdateCount());
+			}
+			BeanUtils.copyProperties(hireLocationDto, hireLocation);
+			if(hireLocation.getHireLocationId() == null || hireLocation.getHireLocationId() <= 0){
+				hireLocation.setHireLocationId(null);
+				hireLocation.setUpdateCount(0);
+			} else {
+				hireLocation.setUpdateCount(hireLocationDto.getUpdateCount() + 1);
+			}
+			hireLocation.setUpdateDatetime(new Date());
+			hireLocation = this.hireLocationDao.saveOrUpdateHireLocation(hireLocation);
+			BeanUtils.copyProperties(hireLocation, hireLocationDto);
+			return hireLocationDto;
 		} catch (Exception e) {
 			e.printStackTrace();
 			throw e;
 		}
-
 	}
 	
 	@Override
 	public List<HireLocationComboDto> getHireLocationComboList(String filterParam) throws Exception {
 		logger.info("HireLocationServiceImpl -> getHireLocationComboList");
 		try{
-		List<HireLocation> hireLocationList = hireLocationDao.getHireLocationComboList(filterParam);
-		List<HireLocationComboDto> hireLocationComboDtoList = new ArrayList<HireLocationComboDto>();
-		for (HireLocation hireLocation : hireLocationList) {
-			HireLocationComboDto hireLocationComboDto = new HireLocationComboDto();
-			hireLocationComboDto.setHireLocationId(hireLocation.getHireLocationId());
-			hireLocationComboDto.setHireLocationCode(hireLocation.getHireLocationCode());
-			hireLocationComboDto.setHireLocationName(hireLocation.getHireLocationName());
-			hireLocationComboDtoList.add(hireLocationComboDto);
-		}
-		return hireLocationComboDtoList;
+			List<HireLocation> hireLocationList = hireLocationDao.getHireLocationComboList(filterParam);
+			List<HireLocationComboDto> hireLocationComboDtoList = new ArrayList<HireLocationComboDto>();
+			for (HireLocation hireLocation : hireLocationList) {
+				HireLocationComboDto hireLocationComboDto = new HireLocationComboDto();
+				hireLocationComboDto.setHireLocationId(hireLocation.getHireLocationId());
+				hireLocationComboDto.setHireLocationCode(hireLocation.getHireLocationCode());
+				hireLocationComboDto.setHireLocationName(hireLocation.getHireLocationName());
+				hireLocationComboDtoList.add(hireLocationComboDto);
+			}
+			return hireLocationComboDtoList;
 		} catch (Exception e) {
 			e.printStackTrace();
 			throw e;
