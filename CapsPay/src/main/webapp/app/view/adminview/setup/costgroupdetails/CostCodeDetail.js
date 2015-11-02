@@ -125,6 +125,7 @@ Ext.define('CapsPay.view.adminview.setup.costgroupdetails.CostCodeDetail', {
 		hideCollapseTool : true,
 		header : false,
 		isCopyBtn : false,
+		permissionType : 'CcCostCode',
 		reference : 'costCodeForm',
 		layout : 'anchor',
 		bodyPadding : 10,
