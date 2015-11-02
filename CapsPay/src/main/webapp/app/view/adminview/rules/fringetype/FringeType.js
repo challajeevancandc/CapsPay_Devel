@@ -144,6 +144,7 @@ Ext.define('CapsPay.view.adminview.rules.fringetype.FringeType', {
 		hideCollapseTool : true,
 		header : false,
 		isCopyBtn : false,
+		permissionType : 'FrFringeType',
 		reference : 'fringeTypeForm'
 	} ]
 });

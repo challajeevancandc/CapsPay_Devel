@@ -196,6 +196,7 @@ Ext.define('CapsPay.view.adminview.rules.consecdayruleassignment.ConsecDayRuleAs
 		hideCollapseTool : true,
 		header : false,
 		isCopyBtn : false,
+		permissionType : 'HgConsecDayRuleAssignment',
 		reference : 'consecDayRuleAssignmentForm'
 	} ]
 });

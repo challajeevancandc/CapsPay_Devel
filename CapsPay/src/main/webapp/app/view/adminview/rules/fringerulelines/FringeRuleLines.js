@@ -264,6 +264,7 @@ Ext.define('CapsPay.view.adminview.rules.fringerulelines.FringeRuleLines', {
 		hideCollapseTool : true,
 		header : false,
 		isCopyBtn : false,
+		permissionType : 'FrFringeRuleLines',
 		reference : 'fringeRuleLinesForm'
 	} ]
 });

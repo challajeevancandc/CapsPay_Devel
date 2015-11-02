@@ -195,6 +195,7 @@ Ext.define('CapsPay.view.adminview.rules.restviolationruleassignment.RestViolati
 								hideCollapseTool : true,
 								header : false,
 								isCopyBtn : false,
+								permissionType : 'HgRestViolationRuleAssignment',
 								reference : 'restViolationRuleAssignmentForm'
 							} ]
 				});

@@ -82,6 +82,7 @@ Ext.define('CapsPay.view.adminview.rules.consecdaypayband.ConsecDayPayBand', {
 		collapsible : true,
 		hideCollapseTool : true,
 		header : false,
+		permissionType : 'HgConsecDayPayBand',
 		reference : 'consecDayPayBandForm'
 	}
 

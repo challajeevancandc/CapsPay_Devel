@@ -145,6 +145,7 @@ Ext.define('CapsPay.view.adminview.rules.mpruleassignment.MPRuleAssignment', {
 		collapsible : true,
 		hideCollapseTool : true,
 		header : false,
+		permissionType : 'HgMealPenaltyAssignment',
 		reference : 'mpRuleAssignmentForm'
 	}
 

@@ -195,6 +195,7 @@ Ext.define('CapsPay.view.adminview.rules.nightpremiumassignment.NightPremiumAssi
 		hideCollapseTool : true,
 		header : false,
 		isCopyBtn : false,
+		permissionType : 'HgNightPremiumAssignment',
 		reference : 'nightPremiumAssignmentForm'
 	} ]
 });
