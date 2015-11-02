@@ -35,6 +35,12 @@ Ext.define('CapsPay.view.adminview.client.clientcontracts.ClientContractsForm', 
 		fieldLabel : 'UpdateCount',
 		hidden : true,
 		name : 'updateCount'
+	}, {
+		xtype : 'customtextfield',
+		fieldLabel : 'contractType',
+		hidden : true,
+		reference : 'txtContractType',
+		name : 'contractType'
 	},
 	/* eof the hidden field */
 	{
@@ -54,8 +60,12 @@ Ext.define('CapsPay.view.adminview.client.clientcontracts.ClientContractsForm', 
 		forceSelection : true,
 		valueField : 'contractId',
 		displayField : 'contractName',
+		reference : 'cmbContract',
 		queryMode : 'local',
-		name : 'contractId'
+		name : 'contractId',
+		listeners : {
+			change : 'onContractSelect'
+		}
 	}, {
 		xtype : 'fieldcontainer',
 		reference : 'copyContractsFieldContainer',

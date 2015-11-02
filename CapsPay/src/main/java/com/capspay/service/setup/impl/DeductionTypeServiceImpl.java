@@ -67,6 +67,12 @@ public class DeductionTypeServiceImpl extends ConcurrencyControllServiceUtility 
 				deductionType.setUpdateCount(deductionTypeDto.getUpdateCount() + 1);
 			}
 			deductionType.setUpdateDatetime(new Date());
+			if (deductionType.getIsAllowForBatch() == null) {
+				deductionType.setIsAllowForBatch(0);
+			}
+			if (deductionType.getIsAllowForTc() == null) {
+				deductionType.setIsAllowForTc(0);
+			}
 			deductionType = this.deductionTypeDao.saveOrUpateDeductionType(deductionType);
 			BeanUtils.copyProperties(deductionType, deductionTypeDto);
 			if(deductionTypeDto.getDeleted() != 1) {

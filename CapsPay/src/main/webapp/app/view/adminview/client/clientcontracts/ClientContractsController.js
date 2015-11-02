@@ -40,13 +40,22 @@ Ext.define('CapsPay.view.adminview.client.clientcontracts.ClientContractsControl
 				copyToClientListStore.load();
 			},
 			
+			onContractSelect : function(field, newValue, oldValue) {
+				if (field.getSelectedRecord()) {
+					this.lookupReference('txtContractType').setValue(field.getSelectedRecord().get('contractType'));
+				}
+			},
+			
 			//overriding save functionality
 			onSaveBtnClick : function(btn) {
+				debugger;
 				this.currentForm = this.lookupReference('clientContractsForm');
 				this.currentGrid = this.lookupReference('clientContractsGrid');
 				var clientCmb = Ext.ComponentQuery.query('#headerClientComboItemId')[0];
+				var cmbContract = this.lookupReference('cmbContract').getRawValue();
 				var formFieldValues = this.currentForm.getValues();
 				formFieldValues.clientId = clientCmb.getValue();
+				formFieldValues.contractName = cmbContract;
 				//Mixin - function to save the form
 				if (formFieldValues.clientContractId != null && formFieldValues.clientContractId != '') { // update the record
 					this.saveFormDetails(this.currentGrid, this.currentForm, formFieldValues, true);
