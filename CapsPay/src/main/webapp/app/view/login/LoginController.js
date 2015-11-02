@@ -52,6 +52,11 @@ Ext.define('CapsPay.view.login.LoginController', {
 							Ext.ComponentQuery.query('#loggedInUserDisplayLbl')[0].setText(Ext.util.Format.ellipsis(user, 25, false));
 							
 							
+							Ext.Ajax.setDefaultHeaders(
+									{
+										'securedToken': result.securedToken
+									}
+							);
 							if (result.systemMessage != undefined && result.systemMessage != "") {
 								Ext.get('prodMaintenanceMessage').update(systemMsg);
 								Ext.Msg.show({
@@ -61,6 +66,7 @@ Ext.define('CapsPay.view.login.LoginController', {
 									buttons : Ext.Msg.OK
 								});
 							}
+							
 							
 						} else if (result.loginSuccess == false) {
 							Ext.Msg.show({
@@ -72,7 +78,7 @@ Ext.define('CapsPay.view.login.LoginController', {
 						} else if (result.systemDown == true) {
 							Ext.Msg.show({
 								title : 'Error',
-								msg : result.errorMessage,
+								msg : result.systemMessage,
 								icon : Ext.Msg.ERROR,
 								buttons : Ext.Msg.OK
 							});
