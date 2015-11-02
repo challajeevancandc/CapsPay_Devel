@@ -34,7 +34,12 @@ Ext.define('CapsPay.view.login.LoginController', {
 						Permission.setUserSecurablesList(result.userSecurables);
 						if(result.userRoles){
 							Permission.setUserRolesList(result.userRoles);
-							Permission.setIsMasterAdmin(Permission.isUserAdmin(result.userRoles));
+							//Permission.setIsMasterAdmin(Permission.isUserAdmin(result.userRoles));
+						}
+						if(result.admin){
+							Permission.setIsMasterAdmin(result.admin);
+						} else {
+							Permission.setIsMasterAdmin(false);
 						}
 						// end 
 						// Remove Login Window
