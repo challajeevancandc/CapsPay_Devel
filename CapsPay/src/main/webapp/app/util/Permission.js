@@ -39,6 +39,11 @@ Ext.define('CapsPay.util.Permission', {
 		return false;
 	},
 	
+	isUserPermitable : function(menuName){
+		//This is the default behavior - delimiter is "_".
+		return this.isUserAuthorized(menuName,"_");
+	},
+	
 	isUserAdmin : function(userRoles) {
 		var isAdmin = false;
 		var userRoles = this.getUserRolesList();
