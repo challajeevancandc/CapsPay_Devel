@@ -1,0 +1,46 @@
+Ext.define('CapsPay.util.Permission', {
+	alternateClassName : 'Permission',
+	singleton : true,
+	config : {
+		//for external client settings
+		isClientUser : false,
+		isProjectUser : false,
+		isMasterAdmin : false,
+		userSecurablesList : null,
+		userRolesList : null
+	},
+	constructor : function(config) {
+		this.initConfig(config);
+	},
+	
+	// function to check whether user has permission or not
+	isUserAuthorized : function(menuName, delimiter) {
+		if (Permission.getIsMasterAdmin()) {
+			//Admin role is authorized for everything
+			return true;
+		} else {
+			//check through the list of secureables for this user
+			for(var i = 0 ; i < userSecurables.length ; i ++) {
+				var index = (delimiter == null || Ext.isEmpty(delimiter) )?-1:userSecurables[i].lastIndexOf(delimiter);
+				if(index == -1) {
+					if(menuName == userSecurables[i]) return true;
+				} else {
+					if(menuName == userSecurables[i].substring(0 , index)) return true;
+				}
+			}
+		}
+		return false;
+	},
+	
+	isUserAdmin : function(userRoles) {
+		var isAdmin = false;
+		for(var i = 0; i < userRoles.length; i++) {
+			if(userRoles[i] == 'Admin' ) {
+				isAdmin  = true;
+				break;
+			}
+		}
+		return isAdmin;
+	}
+	
+});
