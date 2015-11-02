@@ -92,6 +92,7 @@ Ext.define('CapsPay.view.adminview.system.holidaydefinitions.HolidayDefinition',
 					collapsible : true,
 					hideCollapseTool : true,
 					header : false,
+					permissionType : 'SuHolidayDef',
 					reference : 'holidayDefinitionForm'
 				}
 

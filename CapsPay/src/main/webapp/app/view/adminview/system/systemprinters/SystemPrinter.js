@@ -76,6 +76,7 @@ Ext.define('CapsPay.view.adminview.system.systemprinters.SystemPrinter', {
 		collapsible : true,
 		hideCollapseTool : true,
 		header : false,
+		permissionType : 'SuPrinter',
 		reference : 'systemPrinterForm'
 	}
 

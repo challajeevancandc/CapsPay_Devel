@@ -234,6 +234,7 @@ Ext.define('CapsPay.view.adminview.system.trackingkeysets.TrackingKeySet',
 					collapsible : true,
 					hideCollapseTool : true,
 					header : false,
+					permissionType : 'SuTrackingKeySet',
 					reference : 'trackingKeySetForm'
 				}
 

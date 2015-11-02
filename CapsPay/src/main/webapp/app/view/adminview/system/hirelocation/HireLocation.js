@@ -70,6 +70,7 @@ Ext.define('CapsPay.view.adminview.system.hirelocation.HireLocation', {
 		collapsible : true,
 		hideCollapseTool : true,
 		header : false,
+		permissionType : 'SuUnionJurisdiction',
 		reference : 'hireLocationForm'
 	}
 

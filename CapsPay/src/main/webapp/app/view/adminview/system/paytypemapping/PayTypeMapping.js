@@ -193,6 +193,7 @@ Ext.define('CapsPay.view.adminview.system.paytypemapping.PayTypeMapping',
 			collapsible : true,
 			hideCollapseTool : true,
 			header : false,
+			permissionType : 'SuGrossMapping',
 			reference : 'payTypeMappingForm'
 		}
 

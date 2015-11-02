@@ -207,6 +207,7 @@ Ext.define('CapsPay.view.adminview.system.nonsymmetrytax.NonSymmetryTax', {
 		collapsible : true,
 		hideCollapseTool : true,
 		header : false,
+		permissionType : 'NonSymmetryTax',
 		reference : 'nonSymmetryTaxForm'
 	}
 

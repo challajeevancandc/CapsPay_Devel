@@ -139,6 +139,7 @@ Ext
 						collapsible : true,
 						hideCollapseTool : true,
 						header : false,
+						permissionType : 'AxWorkCompMapping',
 						reference : 'wcMappingForm'
 					}
 

@@ -21,7 +21,7 @@ Ext.define('CapsPay.util.Permission', {
 		} else {
 			//check through the list of secureables for this user
 			var userSecurables = this.getUserSecurablesList();
-			if(userSecurables){
+			if(userSecurables != null || userSecurables != undefined) {
 			for(var i = 0 ; i < userSecurables.length ; i ++) {
 				var index = (delimiter == null || Ext.isEmpty(delimiter) )?-1:userSecurables[i].lastIndexOf(delimiter);
 				if(index == -1) {

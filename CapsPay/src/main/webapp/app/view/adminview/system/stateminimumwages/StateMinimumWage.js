@@ -88,6 +88,7 @@ Ext.define('CapsPay.view.adminview.system.stateminimumwages.StateMinimumWage', {
 		collapsible : true,
 		hideCollapseTool : true,
 		header : false,
+		permissionType : 'HgStateMinWage',
 		reference : 'stateMinimumWageForm'
 	}
 

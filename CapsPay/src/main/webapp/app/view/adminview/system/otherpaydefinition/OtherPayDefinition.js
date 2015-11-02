@@ -103,6 +103,7 @@ Ext.define('CapsPay.view.adminview.system.otherpaydefinition.OtherPayDefinition'
 			collapsible : true,
 			hideCollapseTool : true,
 			header : false,
+			permissionType : 'AsOtherPayDefinition',
 			reference : 'otherPayDefinitionForm'
 		}
 

@@ -85,6 +85,7 @@ Ext.define('CapsPay.view.adminview.system.lookuptable.LookUpTable',
 						collapsible : true,
 						hideCollapseTool : true,
 						header : false,
+						permissionType : 'SuLookup',
 						reference : 'lookUpTableForm'
 					}
 

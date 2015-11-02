@@ -155,6 +155,7 @@ Ext.define('CapsPay.view.adminview.system.location.Location', {
 		collapsible : true,
 		hideCollapseTool : true,
 		header : false,
+		permissionType : 'SuLocation',
 		reference : 'locationForm'
 	}
 
