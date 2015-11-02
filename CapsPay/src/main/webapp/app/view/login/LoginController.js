@@ -7,95 +7,99 @@
 Ext.define('CapsPay.view.login.LoginController', {
     extend: 'Ext.app.ViewController',
     alias: 'controller.login',
-    onLoginButtonClick: function(button, e, options) {
+    onEnterClick : function(button, e, options) {
     	if(e.getKey() == e.ENTER) { 
-	        var formPanel = this.lookupReference('loginform');
-	        var user = formPanel.down('textfield[name=userId]').getValue();
-	        var pass = formPanel.down('textfield[name=password]').getValue();
-	    	
-	    	if (formPanel.getForm().isValid()) {
-	    		var me=this;
-	    	    Ext.Ajax.request({
-	    	        url: 'loginController/login',
-	    	        jsonData: formPanel.getValues(),
-		    	    method: 'POST',
-		    	    success : function(conn, response, options, eOpts) {
-						var result = Ext.JSON.decode(conn.responseText, true); // #1
-						if (!result) { 
-							result = {};
-							result.loginSuccess = false;
-							result.errorMessage = conn.responseText;
+    		this.onLoginButtonClick(button, e, options);
+    	}
+    },
+    onLoginButtonClick: function(button, e, options) {
+        var formPanel = this.lookupReference('loginform');
+        var user = formPanel.down('textfield[name=userId]').getValue();
+        var pass = formPanel.down('textfield[name=password]').getValue();
+    	
+    	if (formPanel.getForm().isValid()) {
+    		var me=this;
+    	    Ext.Ajax.request({
+    	        url: 'loginController/login',
+    	        jsonData: formPanel.getValues(),
+	    	    method: 'POST',
+	    	    success : function(conn, response, options, eOpts) {
+					var result = Ext.JSON.decode(conn.responseText, true); // #1
+					if (!result) { 
+						result = {};
+						result.loginSuccess = false;
+						result.errorMessage = conn.responseText;
+					}
+
+					if (result.loginSuccess) { 
+						// store user and header information in local storage
+						me.setLocalStorageValue(result);
+//						Helper.setLoginUserId(result.securityUserId);
+						// for permission
+						if(result.userSecurables)
+						Permission.setUserSecurablesList(result.userSecurables);
+						if(result.userRoles){
+							Permission.setUserRolesList(result.userRoles);
+							//Permission.setIsMasterAdmin(Permission.isUserAdmin(result.userRoles));
 						}
-	
-						if (result.loginSuccess) { 
-							// store user and header information in local storage
-							me.setLocalStorageValue(result);
-							// for permission
-							if(result.userSecurables)
-							Permission.setUserSecurablesList(result.userSecurables);
-							if(result.userRoles){
-								Permission.setUserRolesList(result.userRoles);
-								//Permission.setIsMasterAdmin(Permission.isUserAdmin(result.userRoles));
-							}
-							if(result.admin){
-								Permission.setIsMasterAdmin(result.admin);
-							} else {
-								Permission.setIsMasterAdmin(false);
-							}
-							// end 
-							// Remove Login Window
-							me.getView().destroy();
-							// Add the main view to the viewport
-							Ext.widget('app-main');
-							// Display login user
-							var systemMsg = '<p id="prodMaintenanceMsg" class="capspay marquee"><span>'+result.systemMessage+'</span></p>';
-							Ext.ComponentQuery.query('#loggedInUserDisplayLbl')[0].setText(Ext.util.Format.ellipsis(user, 25, false));
-							
-							
-							Ext.Ajax.setDefaultHeaders(
-									{
-										'securedToken': result.securedToken
-									}
-							);
-							if (result.systemMessage != undefined && result.systemMessage != "") {
-								Ext.get('prodMaintenanceMessage').update(systemMsg);
-								Ext.Msg.show({
-									title : 'Info',
-									msg : result.systemMessage,
-									icon : Ext.Msg.INFO,
-									buttons : Ext.Msg.OK
-								});
-							}
-							
-							
-						} else if (result.loginSuccess == false) {
-							Ext.Msg.show({
-								title : 'Error',
-								msg : result.errorMessage,
-								icon : Ext.Msg.ERROR,
-								buttons : Ext.Msg.OK
-							});
-						} else if (result.systemDown == true) {
-							Ext.Msg.show({
-								title : 'Error',
-								msg : result.systemMessage,
-								icon : Ext.Msg.ERROR,
-								buttons : Ext.Msg.OK
-							});
+						if(result.admin){
+							Permission.setIsMasterAdmin(result.admin);
+						} else {
+							Permission.setIsMasterAdmin(false);
 						}
-					},
-					failure : function(conn, response, options, eOpts) {
+						// end 
+						// Remove Login Window
+						me.getView().destroy();
+						// Add the main view to the viewport
+						Ext.widget('app-main');
+						// Display login user
+						var systemMsg = '<p id="prodMaintenanceMsg" class="capspay marquee"><span>'+result.systemMessage+'</span></p>';
+						Ext.ComponentQuery.query('#loggedInUserDisplayLbl')[0].setText(Ext.util.Format.ellipsis(user, 25, false));
 						
+						
+						Ext.Ajax.setDefaultHeaders(
+								{
+									'securedToken': result.securedToken
+								}
+						);
+						if (result.systemMessage != undefined && result.systemMessage != "") {
+							Ext.get('prodMaintenanceMessage').update(systemMsg);
+							Ext.Msg.show({
+								title : 'Info',
+								msg : result.systemMessage,
+								icon : Ext.Msg.INFO,
+								buttons : Ext.Msg.OK
+							});
+						}
+						
+						
+					} else if (result.loginSuccess == false) {
 						Ext.Msg.show({
 							title : 'Error',
-							msg: 'Invalid username or password',
+							msg : result.errorMessage,
+							icon : Ext.Msg.ERROR,
+							buttons : Ext.Msg.OK
+						});
+					} else if (result.systemDown == true) {
+						Ext.Msg.show({
+							title : 'Error',
+							msg : result.systemMessage,
 							icon : Ext.Msg.ERROR,
 							buttons : Ext.Msg.OK
 						});
 					}
-		    	    });
-	    	    
-	    	}
+				},
+				failure : function(conn, response, options, eOpts) {
+					
+					Ext.Msg.show({
+						title : 'Error',
+						msg: 'Invalid username or password',
+						icon : Ext.Msg.ERROR,
+						buttons : Ext.Msg.OK
+					});
+				}
+	    	    });
+    	    
     	}
     },
     
