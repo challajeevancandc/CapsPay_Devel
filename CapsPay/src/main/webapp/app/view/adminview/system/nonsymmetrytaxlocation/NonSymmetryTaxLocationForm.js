@@ -76,6 +76,7 @@ Ext.define('CapsPay.view.adminview.system.nonsymmetrytaxlocation.NonSymmetryTaxL
 						xtype : 'combo',
 						selectOnFocus : true,
 						fieldLabel : 'Location Level',
+						value : 0,
 						bind : {
 							store : '{locationLevelComboList}'
 						},

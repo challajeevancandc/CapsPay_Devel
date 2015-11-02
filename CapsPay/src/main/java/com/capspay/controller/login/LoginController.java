@@ -14,7 +14,6 @@ import org.springframework.web.bind.annotation.RestController;
 import com.capspay.dto.login.LoginCredentialsDto;
 import com.capspay.dto.security.UserDto;
 import com.capspay.service.login.LoginService;
-import com.capspay.utils.ApplicationConstants;
 
 @RestController
 public class LoginController implements Serializable {
