@@ -391,25 +391,25 @@ Ext
 										xtype : 'button',
 										text : 'Update Due Date',
 										iconCls : 'save-icon',
-										hidden : Helper.isUserAuthorized("PreInvAudit",null),
+										hidden : Permission.isUserAuthorized("PreInvAudit",null),
 										handler : 'onUpdateDueDateBtnClick'
 									},
 									{
 										xtype : 'button',
 										text : 'Un-Consolidate',
-										hidden : Helper.isUserAuthorized("PreInvAudit",null),
+										hidden : Permission.isUserAuthorized("PreInvAudit",null),
 										handler : 'onUnConsolidateBtnClick'
 									},
 									{
 										xtype : 'button',
 										text : 'Re-Run Invoicing',
-										hidden : Helper.isUserAuthorized("PreInvAudit",null),
+										hidden : Permission.isUserAuthorized("PreInvAudit",null),
 										handler : 'onReRunInvoiceBtnClick'
 									},
 									{
 										xtype : 'button',
 										text : 'Regenerate Reports',
-										hidden : Helper.isUserAuthorized("PreInvAudit",null),
+										hidden : Permission.isUserAuthorized("PreInvAudit",null),
 										handler : 'onRegenerateReportBtnClick'
 									},
 									{
@@ -420,7 +420,7 @@ Ext
 									{
 										xtype : 'button',
 										text : 'Finalize',
-										hidden : Helper.isUserAuthorized("InvoiceFinalize",null),
+										hidden : Permission.isUserAuthorized("InvoiceFinalize",null),
 										handler : 'onFinalizeBtnClick'
 									},
 									{

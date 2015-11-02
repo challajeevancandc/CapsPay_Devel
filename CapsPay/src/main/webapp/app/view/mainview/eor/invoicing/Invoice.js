@@ -431,29 +431,29 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.Invoice', {
 			 {
 				xtype : 'button',
 				text : 'UnFinalize',
-				hidden : !Helper.isUserAuthorized("InvoiceUnFinalize",null),
+				hidden : !Permission.isUserAuthorized("InvoiceUnFinalize",null),
 				handler : 'onUnFinalizeBtnClick'
 			},
 			 {
 				xtype : 'button',
 				text : 'Recalc Fees',
-				hidden : (!(Helper.isUserAuthorized("Invoicing",null)) || !Helper.getIsMasterAdmin()) ? false : true,
+				hidden : (!(Permission.isUserAuthorized("Invoicing",null)) || !Permission.getIsMasterAdmin()) ? false : true,
 				handler : 'onRecalcFeesBtnClick'
 			},
 			{
 				xtype : 'button',
 				text : 'Regenerate Reports',
-				hidden : (!(Helper.isUserAuthorized("Invoicing",null)) || (!Helper.getIsMasterAdmin())) ? false : true,
+				hidden : (!(Permission.isUserAuthorized("Invoicing",null)) || (!Permission.getIsMasterAdmin())) ? false : true,
 				handler : 'onRegenerateReportBtnClick'
 			}, {
 				xtype : 'button',
 				text : 'Adjust Taxes',
-				hidden : !Helper.isUserAuthorized("InvoiceAdjustTaxes",null),
+				hidden : !Permission.isUserAuthorized("InvoiceAdjustTaxes",null),
 				handler : 'onAdjustTaxesBtnClick'
 			}, {
 				xtype : 'button',
 				text : 'Adjust Billing',
-				hidden : !Helper.isUserAuthorized("InvoiceAdjustBilling",null),
+				hidden : !Permission.isUserAuthorized("InvoiceAdjustBilling",null),
 				handler : 'onAdjustBillingBtnClick'
 			}, {
 				xtype : 'button',
@@ -462,7 +462,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.Invoice', {
 			}, {
 				xtype : 'button',
 				text : 'Print Checks',
-				hidden : (!Helper.isUserAuthorized("InvoicePrintChecks",null) || !Helper.isUserAuthorized("InvoiceReprintChecks",null)),
+				hidden : (!Permission.isUserAuthorized("InvoicePrintChecks",null) || !Permission.isUserAuthorized("InvoiceReprintChecks",null)),
 				handler : 'onPrintChecksBtnClick'
 			}, {
 				xtype : 'button',
@@ -477,12 +477,12 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.Invoice', {
 				xtype : 'button',
 				text : 'Notes',
 				iconCls : 'note-icon',
-				hidden : (!Helper.isUserAuthorized("Invoicing",null) || !Helper.getIsMasterAdmin()) ? false : true,
+				hidden : (!Permission.isUserAuthorized("Invoicing",null) || !Permission.getIsMasterAdmin()) ? false : true,
 				handler : 'onNotesBtnClick'
 			},{
 				xtype : 'button',
 				text : 'Hold from GL',
-				hidden : !Helper.isUserAuthorized("InvoiceHoldFromGL",null),
+				hidden : !Permission.isUserAuthorized("InvoiceHoldFromGL",null),
 				handler : 'onHoldfromGLBtnClick'
 			}, {
 				xtype : 'button',
