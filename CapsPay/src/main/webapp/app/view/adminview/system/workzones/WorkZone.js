@@ -130,6 +130,7 @@ Ext.define('CapsPay.view.adminview.system.workzones.WorkZone', {
 		collapsible : true,
 		hideCollapseTool : true,
 		header : false,
+		permissionType : 'SuWorkZone',
 		reference : 'workZoneForm'
 	}
 

@@ -115,6 +115,7 @@ Ext.define('CapsPay.view.adminview.system.expensedefinitions.ExpenseDefinition',
 		collapsible : true,
 		hideCollapseTool : true,
 		header : false,
+		permissionType : 'AsExpenseDefinition',
 		reference : 'expenseDefinitionForm'
 	}
 

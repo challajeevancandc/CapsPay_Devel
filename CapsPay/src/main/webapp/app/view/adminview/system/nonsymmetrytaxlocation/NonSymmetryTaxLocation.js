@@ -92,6 +92,7 @@ Ext.define('CapsPay.view.adminview.system.nonsymmetrytaxlocation.NonSymmetryTaxL
 						collapsible : true,
 						hideCollapseTool : true,
 						header : false,
+						permissionType : 'NonSymmetryTaxLocation',
 						reference : 'nonSymmetryTaxLocationForm'
 					}
 

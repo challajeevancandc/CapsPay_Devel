@@ -107,6 +107,7 @@ Ext.define('CapsPay.view.adminview.system.wctypes.WcType', {
 		collapsible : true,
 		hideCollapseTool : true,
 		header : false,
+		permissionType : 'AxWorkCompDef',
 		reference : 'wcTypeForm'
 	}
 

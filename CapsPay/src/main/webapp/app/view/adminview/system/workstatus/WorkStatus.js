@@ -138,6 +138,7 @@ Ext.define('CapsPay.view.adminview.system.workstatus.WorkStatus', {
 		collapsible : true,
 		hideCollapseTool : true,
 		header : false,
+		permissionType : 'SuWorkStatus',
 		reference : 'workStatusForm'
 	}
 
