@@ -198,6 +198,10 @@ Ext.define('CapsPay.model.setup.FeeType', {
 			{
 				name : 'updateUser',
 				type : 'int'
-			} ]
+			},
+			{
+				name : 'userId',
+				type : 'string'
+			}]
 
 });

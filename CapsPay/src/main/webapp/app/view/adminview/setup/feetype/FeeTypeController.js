@@ -24,36 +24,46 @@ Ext.define('CapsPay.view.adminview.setup.feetype.FeeTypeController', {
 	// On Grid Data selection populate detail form
 	onGridRecordSelect : function(view, selectedRecord, item, index, event) {
 		if (selectedRecord != undefined) {
+			Helper.showProgressWin('Loading...','Please wait...');
+			var me =  this;
+			// store feeTypeId
+			this.feeTypeId = selectedRecord.get('feeTypeId');
 			//Getting the current form object
 			this.currentForm = this.lookupReference('feeTypeForm');
 			// load record in form
 			this.currentForm.loadRecord(selectedRecord);
-			// setting the contract name and contract scale rate
-			var feeWorkersCompensationDtoList = [];
-			feeWorkersCompensationDtoList = selectedRecord.get('feeWorkersCompensationDtoList');
-			// Check for deactivated sets.
-            
-            if (feeWorkersCompensationDtoList) {
-            	var json = [];
-    			// json = '[';
-    			var deactivatedSets = "";
-	            for(var i =0 ; i < feeWorkersCompensationDtoList.length ; i++) {
-	                if (feeWorkersCompensationDtoList[i].workersCompensationType) {
-	                    if (deactivatedSets.length > 0) deactivatedSets += '","';
-	                    deactivatedSets += feeWorkersCompensationDtoList[i].workersCompensationType;
-	                    json[i] = feeWorkersCompensationDtoList[i].workersCompensationType; 
-	                }
-	            }
-	            //json += '"' + deactivatedSets + '"' + ']';
-				
-				var itemSelectorField = this.lookupReference('workersCompensationType');
-				itemSelectorField.setValue(json);
-			}
-//			itemSelectorField.setValue(["ACTOR", "BUS DRIVER"]);
-			
 			// calling this mixin function to enable the toolbar
 			// buttons like save/delete/duplicate
 			this.enableButtonsOnRecordSelection(this.currentForm);
+			
+			//Load effective dated rows combo store
+			var feeWorkersCompensationListStore = this.getStore('feeWorkersCompensationList');
+			feeWorkersCompensationListStore.getProxy().setExtraParams({
+				feeTypeId : selectedRecord.get('feeTypeId')
+			});
+//			feeWorkersCompensationListStore.load();
+			
+			feeWorkersCompensationListStore.load(function(records,operation,success){
+				if(success){
+					Ext.MessageBox.hide();
+					if(records.length > 0){						
+						if (feeWorkersCompensationListStore) {
+			            	var json = [];
+			    			var selectedWComp = "";
+				            for(var i =0 ; i < feeWorkersCompensationListStore.getCount() ; i++) {
+				                if (feeWorkersCompensationListStore.getAt(i).data.workersCompensationType) {
+				                    if (selectedWComp.length > 0) selectedWComp += '","';
+				                    selectedWComp += feeWorkersCompensationListStore.getAt(i).data.workersCompensationType;
+				                    json[i] = feeWorkersCompensationListStore.getAt(i).data.workersCompensationType; 
+				                }
+				            }							
+							var itemSelectorField = me.lookupReference('workersCompensationType');
+							itemSelectorField.setValue(json);
+						}
+					}
+				}
+			});
+			
 		}
 	},
 	

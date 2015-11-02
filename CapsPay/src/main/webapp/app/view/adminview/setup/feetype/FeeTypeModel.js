@@ -6,7 +6,7 @@
  */
 Ext.define('CapsPay.view.adminview.setup.feetype.FeeTypeModel', {
 	extend : 'Ext.app.ViewModel',
-	requires : [ 'CapsPay.model.setup.FeeType' ],
+	requires : [ 'CapsPay.model.setup.FeeType', 'CapsPay.model.setup.FeeWorkersCompensation' ],
 	alias : 'viewmodel.setup-feetype-viewmodel',
 	stores : {
 		/* FeeType store declaration */
@@ -38,6 +38,20 @@ Ext.define('CapsPay.view.adminview.setup.feetype.FeeTypeModel', {
 					type : 'json',
 					rootProperty : 'data',
 					totalProperty : 'total'
+				}
+			}
+		},
+		
+		feeWorkersCompensationList : {
+			model : 'CapsPay.model.setup.FeeWorkersCompensation',
+			autoLoad : false,
+			autoDestroy : true,
+			proxy : {
+				type : 'ajax',
+				url : 'feeTypeController/getFeeWcCompList',
+				reader : {
+					type : 'json',
+					rootProperty : ''
 				}
 			}
 		},
