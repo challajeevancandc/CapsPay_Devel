@@ -29,6 +29,13 @@ Ext.define('CapsPay.view.login.LoginController', {
 					if (result.loginSuccess) { 
 						// store user and header information in local storage
 						me.setLocalStorageValue(result);
+						// for permission
+						if(result.userSecurables)
+						Permission.setUserSecurablesList(result.userSecurables);
+						if(result.userRoles){
+							Permission.setUserRolesList(result.userRoles);
+							Permission.setIsMasterAdmin(Permission.isUserAdmin(result.userRoles));
+						}
 						// end 
 						// Remove Login Window
 						me.getView().destroy();

@@ -3,6 +3,8 @@
  * calls Ext.application(). This is the ideal place to handle application launch and
  * initialization details.
  */
+
+
 Ext.override(Ext.data.proxy.Ajax, { timeout: 1200000 });
 Ext.Ajax.setTimeout(120000);
 Ext.define('CapsPay.Application', {
@@ -39,6 +41,8 @@ Ext.define('CapsPay.Application', {
 				'CapsPay.util.InputTextMask',
 				'CapsPay.view.common.CustomTextField',
 				'CapsPay.util.Validation',
+				'Ext.grid.filters.Filters',
+				'CapsPay.util.Permission',
 				//'CapsPay.util.Overrides',
 				/*Common views*/
               'CapsPay.view.common.CustomNumberField',
@@ -221,8 +225,8 @@ Ext.define('CapsPay.Application', {
         // This ternary operator determines the value of the TutorialLoggedIn key.
         // If TutorialLoggedIn isn't true, we display the login window,
         // otherwise, we display the main view
-		//Ext.widget(true ? 'app-main' : 'login');
-        Ext.widget(loggedIn ? 'app-main' : 'login');
+		 //Ext.widget(true ? 'app-main' : 'login');
+         Ext.widget(loggedIn ? 'app-main' : 'login');
     },
 
     onAppUpdate: function () {
