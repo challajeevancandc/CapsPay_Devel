@@ -675,7 +675,7 @@ Ext.define('CapsPay.view.adminview.setup.feetype.FeeTypeForm', {
 			fieldLabel : 'Last updated By'
 		}, {
 			xtype : 'displayfield',
-			name : 'updateUser'
+			name : 'userId'
 		}, {
 			xtype : 'displayfield',
 			labelSeparator : '',

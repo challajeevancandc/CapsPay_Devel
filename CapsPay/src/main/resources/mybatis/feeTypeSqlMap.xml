@@ -60,6 +60,7 @@
 				t1.is_replace_billing_taxes AS isReplaceBillingTaxes,
 				t1.is_based_on_wcomp AS isCalculateOnWorkersCompensation,
 				t1.is_exclude_wcomp AS isExcludeWorkersCompensationType,
+				t1.is_based_on_wcomp AS isBasedOnWorkersCompensationType,
 				COALESCE(t1.is_gl_breakdown, 0) AS isGlBreakdown,
 				COALESCE(t1.is_allow_for_batch, 0) AS isAllowForBatch,
 				t1.idcontract AS contractId,
