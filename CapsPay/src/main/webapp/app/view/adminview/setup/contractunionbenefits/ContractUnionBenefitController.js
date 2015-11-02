@@ -21,19 +21,30 @@ Ext.define('CapsPay.view.adminview.setup.contractunionbenefits.ContractUnionBene
 	},
 
 	onContractSelect : function(cmb, rec, eOpts) {
-		var contractNameCmb = this.lookupReference('contractNameCombo');
-		var unionLocalStore = this.getStore('contractUnionComboListByContractId');
+		var me = this;
+		var contractNameCmb = me.lookupReference('contractNameCombo');
+		var unionLocalStore = me.getStore('contractUnionComboListByContractId');
 		
 		if (contractNameCmb.getValue()) {
 			// To populate Union Local Combo based on contractID
 			unionLocalStore.getProxy().setExtraParams({
 				'contractId' : contractNameCmb.getValue()
 			});
-			unionLocalStore.load();
+			unionLocalStore.load(function(records, operation, success){
+				if(success) {
+					//clear store of grid
+					me.getStore('setupContractUnionBenefitList').removeAll();
+					// reset form value
+					me.lookupReference('contractUnionBenefitForm').reset();
+					if(records.length > 0) {
+						me.lookupReference('unionLocalCombo').select(unionLocalStore.first().data.contractUnionId);
+						me.lookupReference('unionLocalCombo').fireEvent('select');
+					}
+				}
+			});
 		}
 	},
 	
-
 	onUnionLocalSelect : function(cmb, rec, eOpts) {
 	var contractUnionCmb = this.lookupReference('unionLocalCombo');
 	var contractUnionBenefitStore = this.getStore('setupContractUnionBenefitList');
