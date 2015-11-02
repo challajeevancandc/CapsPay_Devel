@@ -33,7 +33,7 @@ Ext.define('CapsPay.view.login.Login', {
 			fieldLabel : 'UserId',
 			allowBlank : false,
 			listeners : {
-				specialkey : 'onLoginButtonClick'
+				specialkey : 'onEnterClick'
 			}
 		}, {
 			xtype : 'textfield',
@@ -43,7 +43,7 @@ Ext.define('CapsPay.view.login.Login', {
 			fieldLabel : 'Password',
 			allowBlank : false,
 			listeners : {
-				specialkey : 'onLoginButtonClick'
+				specialkey : 'onEnterClick'
 			}
 		} ]
 	} ],
