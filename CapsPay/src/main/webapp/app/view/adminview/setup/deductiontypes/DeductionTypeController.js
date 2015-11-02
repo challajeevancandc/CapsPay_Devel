@@ -19,6 +19,14 @@ Ext.define('CapsPay.view.adminview.setup.deductiontypes.DeductionTypeController'
 		Helper.getStoreRecordsBasedUponId(store, cmb);
 	},
 	
+	onUnionDeductionChecked : function(checkbox, newValue, oldValue, eOpts) {
+		if (newValue) {
+			this.lookupReference('cbIsAllowForBatch').setValue(false);
+			this.lookupReference('cbIsAllowForTc').setValue(false);
+		}
+
+	},
+	
 	//saving/updating the form
 	onSaveBtnClick : function(btn) {
 		this.currentForm = this.lookupReference('deductionTypeForm');
