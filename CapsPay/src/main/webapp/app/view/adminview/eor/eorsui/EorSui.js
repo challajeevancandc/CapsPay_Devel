@@ -133,6 +133,7 @@ Ext.define('CapsPay.view.adminview.eor.eorsui.EorSui', {
 		header : false,
 		isExportBtn : true,
 		isImportBtn : true,
+		permissionType : 'AaEorSui',
 		reference : 'eorSuiForm'
 	}
 
