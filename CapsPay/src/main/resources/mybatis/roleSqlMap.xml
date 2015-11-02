@@ -28,8 +28,9 @@
 				t1.idsecurity_securable AS securableId,
 				t1.secureable_name AS securableName,
 				t1.description AS description,
+				t2.idsys_security_role_securable AS securableRoleId
 				CASE WHEN COALESCE(t2.idsys_security_role_securable, 0) = 0 THEN 0
-				ELSE 1 END AS securableRoleId,
+				ELSE 1 END AS isChecked,
 				#{securityRoleId} AS securityRoleId,
 				t1.deleted AS deleted,
 				t1.update_count AS updateCount,

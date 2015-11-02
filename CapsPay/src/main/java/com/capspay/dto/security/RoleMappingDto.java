@@ -17,7 +17,7 @@ public class RoleMappingDto implements Serializable{
 	private Long updateUser;
 	private Date updateDatetime;
 	private String updateUserId;
-	
+	private Integer isChecked;
 	
 	public Long getSecurityRoleId() {
 		return securityRoleId;
@@ -98,8 +98,13 @@ public class RoleMappingDto implements Serializable{
 	public void setSecurityUserId(Long securityUserId) {
 		this.securityUserId = securityUserId;
 	}
-	
-	
-	
+
+	public Integer getIsChecked() {
+		return isChecked;
+	}
+
+	public void setIsChecked(Integer isChecked) {
+		this.isChecked = isChecked;
+	}
 
 }

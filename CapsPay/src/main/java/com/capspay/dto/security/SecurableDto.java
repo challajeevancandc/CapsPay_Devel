@@ -20,6 +20,7 @@ public class SecurableDto implements Serializable {
 	private int updateCount;
 	private Long updateUser;
 	private Date updateDatetime;
+	private Integer isChecked;
 
 	public Long getSecurableId() {
 		return securableId;
@@ -91,6 +92,14 @@ public class SecurableDto implements Serializable {
 
 	public void setSecurityRoleId(Long securityRoleId) {
 		this.securityRoleId = securityRoleId;
+	}
+
+	public Integer getIsChecked() {
+		return isChecked;
+	}
+
+	public void setIsChecked(Integer isChecked) {
+		this.isChecked = isChecked;
 	}
 
 }
