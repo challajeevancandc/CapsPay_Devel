@@ -58,7 +58,7 @@ Ext.define('CapsPay.view.adminview.system.nonsymmetrytaxlocation.NonSymmetryTaxL
 							flex : 1
 						}, {
 							text : 'Tax Description',
-							dataIndex : 'description',
+							dataIndex : 'taxTypeDescription',
 							minWidth : 380,
 							flex : 1
 						}, {

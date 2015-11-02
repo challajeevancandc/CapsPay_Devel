@@ -10,7 +10,7 @@
 			t1.idtax_non_symmetry AS nonSymmetryTaxId,
 			t1.idlocation AS locationId,
 			t1.location_level AS locationLevel,
-			prtt.description AS description,
+			prtt.description AS taxTypeDescription,
 			sul.loc_code AS locationCode,
 			sul.loc_name AS locationName,
 			sul.loc_state AS locationState,

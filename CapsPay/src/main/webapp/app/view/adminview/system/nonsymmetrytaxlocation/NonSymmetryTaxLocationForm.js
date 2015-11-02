@@ -46,7 +46,7 @@ Ext.define('CapsPay.view.adminview.system.nonsymmetrytaxlocation.NonSymmetryTaxL
 							selectOnFocus : true,
 							fieldLabel : 'Non-Symmetry Tax',
 							valueField : 'nonSymmetryTaxId',
-							displayField : 'description',
+							displayField : 'taxTypeDescription',
 							queryMode : 'local',
 							bind : {
 								store : '{nonSymmetryTaxComboList}'
