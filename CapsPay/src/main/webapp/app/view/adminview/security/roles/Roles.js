@@ -94,6 +94,7 @@ Ext.define('CapsPay.view.adminview.security.roles.Roles', {
 			isCopyBtn : false,
 			height : 210,
 			url : 'roleController/saveOrUpdateRoleSecurables',
+			permissionType : 'SysSecurityRole',
 			reference : 'rolesForm'
 		}, {
 			region : 'center',
