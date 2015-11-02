@@ -45,7 +45,10 @@ Ext.define('CapsPay.view.common.CustomForm', {
 	permissionType : '',
 	// parentContainerOfToolBar : null,
 	initComponent : function() {
+		// checking permisstion to show  buttons
 		var me = this;
+		var isPermitable = Permission.isUserAuthorized(me.permissionType, null);
+		
 		var tbarItems = [];
 		if (me.isClearBtn) {
 			tbarItems.push({
@@ -58,7 +61,7 @@ Ext.define('CapsPay.view.common.CustomForm', {
 			tbarItems.push({
 				xtype : 'button',
 				text : 'Save',
-				hidden : !Helper.isUserAuthorized(me.permissionType, null),
+				hidden : !isPermitable,//!Permission.isUserAuthorized(me.permissionType, null),
 				iconCls : 'save-icon',
 				handler : 'onSaveBtnClick'
 			});
@@ -67,7 +70,7 @@ Ext.define('CapsPay.view.common.CustomForm', {
 			tbarItems.push({
 				xtype : 'button',
 				text : 'Copy prev year',
-				hidden : !Helper.isUserAuthorized(me.permissionType, null),
+				hidden : !isPermitable,//!Permission.isUserAuthorized(me.permissionType, null),
 				handler : 'onCopyPrevYearBtnClick'
 			});
 		}
@@ -75,7 +78,7 @@ Ext.define('CapsPay.view.common.CustomForm', {
 			tbarItems.push({
 				xtype : 'button',
 				text : 'Add Grp 1',
-				hidden : !Helper.isUserAuthorized(me.permissionType, null),
+				hidden : !isPermitable,//!Permission.isUserAuthorized(me.permissionType, null),
 				handler : 'onAddGrp1BtnClick'
 			});
 		}
@@ -83,7 +86,7 @@ Ext.define('CapsPay.view.common.CustomForm', {
 			tbarItems.push({
 				xtype : 'button',
 				text : 'Add Grp 2',
-				hidden : !Helper.isUserAuthorized(me.permissionType, null),
+				hidden : !isPermitable,//!Permission.isUserAuthorized(me.permissionType, null),
 				handler : 'onAddGrp2BtnClick'
 			});
 		}
@@ -91,7 +94,7 @@ Ext.define('CapsPay.view.common.CustomForm', {
 			tbarItems.push({
 				xtype : 'button',
 				text : 'Add Grp 3',
-				hidden : !Helper.isUserAuthorized(me.permissionType, null),
+				hidden : !isPermitable,//!Permission.isUserAuthorized(me.permissionType, null),
 				handler : 'onAddGrp3BtnClick'
 			});
 		}
@@ -101,7 +104,7 @@ Ext.define('CapsPay.view.common.CustomForm', {
 				text : 'Delete',
 				iconCls : 'delete-icon',
 				disabled : true,
-				hidden : !Helper.isUserAuthorized(me.permissionType, null),
+				hidden : !isPermitable,//!Permission.isUserAuthorized(me.permissionType, null),
 				handler : 'onDeleteBtnClick'
 			});
 		}
@@ -109,7 +112,7 @@ Ext.define('CapsPay.view.common.CustomForm', {
 			tbarItems.push({
 				xtype : 'button',
 				text : 'Reset Password',
-				hidden : !Helper.isUserAuthorized(me.permissionType, null),
+				hidden : !isPermitable,//!Permission.isUserAuthorized(me.permissionType, null),
 				handler : 'onResetPasswordBtnClick'
 			});
 		}
@@ -118,7 +121,7 @@ Ext.define('CapsPay.view.common.CustomForm', {
 				xtype : 'button',
 				text : 'Duplicate',
 				disabled : true,
-				hidden : !Helper.isUserAuthorized(me.permissionType, null),
+				hidden : !isPermitable,//!Permission.isUserAuthorized(me.permissionType, null),
 				handler : 'onDuplicateBtnClick'
 			});
 		}
@@ -128,7 +131,7 @@ Ext.define('CapsPay.view.common.CustomForm', {
 				xtype : 'button',
 				text : 'Move',
 				disabled : true,
-				hidden : !Helper.isUserAuthorized(me.permissionType, null),
+				hidden : !isPermitable,//!Permission.isUserAuthorized(me.permissionType, null),
 				handler : 'onMoveBtnClick'
 			});
 		}
@@ -138,7 +141,7 @@ Ext.define('CapsPay.view.common.CustomForm', {
 				xtype : 'button',
 				text : 'Copy',
 				disabled : true,
-				hidden : !Helper.isUserAuthorized(me.permissionType, null),
+				hidden : !isPermitable,//!Permission.isUserAuthorized(me.permissionType, null),
 				handler : 'onCopyBtnClick'
 			});
 		}
@@ -154,7 +157,7 @@ Ext.define('CapsPay.view.common.CustomForm', {
 			tbarItems.push({
 				xtype : 'button',
 				text : 'Copy Contracts',
-				hidden : !Helper.isUserAuthorized(me.permissionType, null),
+				hidden : !isPermitable,//!Permission.isUserAuthorized(me.permissionType, null),
 				handler : 'onToolBarCopyContractBtnClick'
 			});
 		}
@@ -162,7 +165,7 @@ Ext.define('CapsPay.view.common.CustomForm', {
 			tbarItems.push({
 				xtype : 'button',
 				text : 'Export',
-				hidden : !Helper.isUserAuthorized(me.permissionType, null),
+				hidden : !isPermitable,//!Permission.isUserAuthorized(me.permissionType, null),
 				handler : 'onExportBtnClick'
 			});
 		}
@@ -177,7 +180,7 @@ Ext.define('CapsPay.view.common.CustomForm', {
 			tbarItems.push({
 				xtype : 'button',
 				text : 'Client-Emp',
-				hidden : !Helper.isUserAuthorized(me.permissionType, null),
+				hidden : !isPermitable,//!Permission.isUserAuthorized(me.permissionType, null),
 				handler : 'onClientEmpBtnClick'
 			});
 		}
@@ -185,7 +188,7 @@ Ext.define('CapsPay.view.common.CustomForm', {
 			tbarItems.push({
 				xtype : 'button',
 				text : 'EOR-Emp',
-				hidden : !Helper.isUserAuthorized(me.permissionType, null),
+				hidden : !isPermitable,//!Permission.isUserAuthorized(me.permissionType, null),
 				handler : 'onEOREmpBtnClick'
 			});
 		}
@@ -193,7 +196,7 @@ Ext.define('CapsPay.view.common.CustomForm', {
 			tbarItems.push({
 				xtype : 'button',
 				text : 'Add All Locations',
-				hidden : !Helper.isUserAuthorized(me.permissionType, null),
+				hidden : !isPermitable,//!Permission.isUserAuthorized(me.permissionType, null),
 				handler : 'onAddAllLocationsBtnClick'
 			});
 		}
@@ -201,7 +204,7 @@ Ext.define('CapsPay.view.common.CustomForm', {
 			tbarItems.push({
 				xtype : 'button',
 				text : 'Reset to Default',
-				hidden : !Helper.isUserAuthorized(me.permissionType, null),
+				hidden : !isPermitable,//!Permission.isUserAuthorized(me.permissionType, null),
 				handler : 'onResetDefaultBtnClick'
 			});
 		}
@@ -211,7 +214,7 @@ Ext.define('CapsPay.view.common.CustomForm', {
 				text : 'Notes',
 				iconCls : 'note-icon',
 				disabled : true,
-				hidden : !Helper.isUserAuthorized(me.permissionType, null),
+				hidden : !isPermitable,//!Permission.isUserAuthorized(me.permissionType, null),
 				handler : 'onNotesBtnClick'
 			});
 		}
