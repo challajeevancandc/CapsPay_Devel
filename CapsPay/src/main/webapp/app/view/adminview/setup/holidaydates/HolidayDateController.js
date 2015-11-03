@@ -14,32 +14,46 @@ Ext.define('CapsPay.view.adminview.setup.holidaydates.HolidayDateController', {
 	mixins : [ 'CapsPay.util.CommonToolbarFunction' ],
 
 	onHolidaySelect : function(field, newValue, oldValue) {
-		this.lookupReference('cmbHolidayName').setValue(
-				field.getSelectedRecord().get('holidayName'));
+		if (field.getSelectedRecord()) {
+			this.lookupReference('txtHolidayName').setValue(field.getSelectedRecord().get('holidayName'));
+		}
 	},
 	
 	onHolidayYearSelect : function(cmb, rec, eOpts) {
 		var store = this.getStore('setupHolidayDatesList');
 		// reload records based upon id selection
 		Helper.getStoreRecordsBasedUponId(store, cmb);
-		var selectedHolidayYear = this.lookupReference('gridHolidayYearCmb')
-				.getValue();
+		var selectedHolidayYear = this.lookupReference('gridHolidayYearCmb').getValue();
 		// this.lookupReference('relatedContractId').setValue(selectedContractId);
 		// Searching the save button
-		var saveBtn = Ext.ComponentQuery.query('button[text="Save"]', cmb.up(
-				'tabpanel').getActiveTab())[0];
+		var saveBtn = Ext.ComponentQuery.query('button[text="Save"]', cmb.up('tabpanel').getActiveTab())[0];
 		if (saveBtn) {
 			// enabling save button
 			saveBtn.setDisabled(false);
 		}
 	},
+	
+	onSaveBtnClick : function(btn) {
+		this.currentForm = this.lookupReference('holidayDateForm');
+		this.currentGrid = this.lookupReference('holidayDateGrid');
+		var formFieldValues = this.currentForm.getValues();
+		formFieldValues.holidayOrder = this.lookupReference('holidayDefinitionCmb').getSelectedRecord().get('holidayOrder');
+		// update the record
+		if (formFieldValues.holidayDateId != null && formFieldValues.holidayDateId != '') { 
+			this.saveFormDetails(this.currentGrid, this.currentForm, formFieldValues, true);
+		} else { // new record saving
+			this.saveFormDetails(this.currentGrid, this.currentForm, formFieldValues, false);
+		}
+	
+	},
+	
 	// used this viewmodel initialization function to disable the save button
 	// when viewmodel is initializing
 	initViewModel : function(viewModel) {
-		var saveBtn = Ext.ComponentQuery.query('button[text="Save"]', this
-				.getView())[0];
-		if (saveBtn != undefined)
+		var saveBtn = Ext.ComponentQuery.query('button[text="Save"]', this.getView())[0];
+		if (saveBtn != undefined) {
 			saveBtn.setDisabled(true);
+		}
 	}
 
 });

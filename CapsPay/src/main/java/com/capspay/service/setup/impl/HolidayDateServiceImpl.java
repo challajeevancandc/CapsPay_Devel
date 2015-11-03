@@ -68,7 +68,7 @@ public class HolidayDateServiceImpl extends ConcurrencyControllServiceUtility im
 				checkConcurrencyControl(holidayDate.getUpdateCount(),holidayDateDto.getUpdateCount());
 			}
 			BeanUtils.copyProperties(holidayDateDto, holidayDate);
-			if(holidayDate.getHolidayDateId() <= 0){
+			if(holidayDate.getHolidayDateId() == null || holidayDate.getHolidayDateId() <= 0){
 				holidayDate.setHolidayDateId(null);
 				holidayDate.setUpdateCount(0);
 			}else{

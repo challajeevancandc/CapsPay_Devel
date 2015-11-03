@@ -61,7 +61,7 @@ Ext.define('CapsPay.view.adminview.setup.holidaydates.HolidayDateForm', {
 		valueField : 'holidayDefinitionId',
 		displayField : 'holidayCode',
 		name : 'holidayDefinitionId',
-		reference : 'holidayCmb',
+		reference : 'holidayDefinitionCmb',
 		anchor : '70%',
 		listeners : {
 			change : 'onHolidaySelect'
@@ -72,7 +72,7 @@ Ext.define('CapsPay.view.adminview.setup.holidaydates.HolidayDateForm', {
 		maxWidth : 400,
 		labelWidth : 100,
 		anchor : '70%',
-		reference : 'cmbHolidayName',
+		reference : 'txtHolidayName',
 		name : 'holidayName'
 	}, {
 		xtype : 'container',
