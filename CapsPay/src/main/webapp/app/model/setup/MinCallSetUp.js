@@ -25,6 +25,10 @@ Ext.define('CapsPay.model.setup.MinCallSetUp', {
 				type : 'string'
 			},
 			{
+				name : 'scheduleName',
+				type : 'string'
+			},
+			{
 				name : 'occupationCode',
 				type : 'string'
 			},
