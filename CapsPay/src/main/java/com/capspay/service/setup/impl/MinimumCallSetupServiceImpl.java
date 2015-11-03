@@ -53,7 +53,7 @@ public class MinimumCallSetupServiceImpl extends ConcurrencyControllServiceUtili
 				checkConcurrencyControl(minimumCallSetup.getUpdateCount(),minimumCallSetupDto.getUpdateCount());
 			}
 			BeanUtils.copyProperties(minimumCallSetupDto, minimumCallSetup);
-			if (minimumCallSetup.getHgMinCallAssignmentId() < 1) {
+			if (minimumCallSetup.getHgMinCallAssignmentId() == null || minimumCallSetup.getHgMinCallAssignmentId() < 1) {
 				minimumCallSetup.setHgMinCallAssignmentId(null);
 				minimumCallSetup.setUpdateCount(0);
 			} else {
