@@ -40,7 +40,7 @@ Ext.define('CapsPay.view.adminview.reports.reportgroup.ReportGroupForm', {
 		fieldLabel : 'Report Group Code',
 		allowBlank : false,
 		maxWidth : 300,
-		maxLength : 20,
+		maxLength : 100,
 		reference : 'txtReportGroupCode',
 		name : 'reportGroupCode'
 	}, {
@@ -48,7 +48,7 @@ Ext.define('CapsPay.view.adminview.reports.reportgroup.ReportGroupForm', {
 		fieldLabel : 'Description',
 		/*allowBlank : false,*/
 		maxWidth : 500,
-		maxLength : 50,
+		maxLength : 100,
 		reference : 'txtDescription',
 		name : 'description'
 	}, {
