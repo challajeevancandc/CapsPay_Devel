@@ -61,11 +61,7 @@ public class HolidayDate implements Serializable{
 		return holidayDateId;
 	}
 	public void setHolidayDateId(Long holidayDateId) {
-		if(holidayDateId == null){
-			this.holidayDateId = 0L;
-		}else{
-			this.holidayDateId = holidayDateId;
-		}
+		this.holidayDateId = holidayDateId;
 	}
 	
 	public Date getHolidayDate() {

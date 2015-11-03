@@ -17,13 +17,8 @@ public class HolidayDateDto implements Serializable {
 	private int updateCount = 0;
 	private Long updateUser;
 	private Date updateDatetime = new Date();
-	
-	/*public Date getYearKey() {
-		return yearKey;
-	}
-	public void setYearKey(Date yearKey) {
-		this.yearKey = yearKey;
-	}*/
+	private String userId;
+
 	public Long getHolidayDateId() {
 		return holidayDateId;
 	}
@@ -78,6 +73,12 @@ public class HolidayDateDto implements Serializable {
 	}
 	public void setUpdateDatetime(Date updateDatetime) {
 		this.updateDatetime = updateDatetime;
+	}
+	public String getUserId() {
+		return userId;
+	}
+	public void setUserId(String userId) {
+		this.userId = userId;
 	}
 
 }

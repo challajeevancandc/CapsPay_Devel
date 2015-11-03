@@ -36,6 +36,10 @@ Ext.define('CapsPay.model.setup.HolidayDate', {
 				type : 'int'
 			},
 			{
+				name : 'userId',
+				type : 'string'
+			},
+			{
 				name : 'updateCount',
 				type : 'int'
 			},
