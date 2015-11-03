@@ -64,6 +64,7 @@ Ext.define(	'CapsPay.view.adminview.setup.contractuniondeductions.ContractUnionD
 				displayField : 'deductionType',
 				queryMode : 'local',
 //				allowBlank : false,
+				reference : 'deductionTypeCmb',
 				name : 'deductionTypeId',
 				listeners : {
 					select : 'onDeductionTypeSelect'
@@ -346,7 +347,7 @@ Ext.define(	'CapsPay.view.adminview.setup.contractuniondeductions.ContractUnionD
 			fieldLabel : 'Last updated By'
 		}, {
 			xtype : 'displayfield',
-			name : 'updateUser'
+			name : 'userId'
 		}, {
 			xtype : 'displayfield',
 			labelSeparator : '',
