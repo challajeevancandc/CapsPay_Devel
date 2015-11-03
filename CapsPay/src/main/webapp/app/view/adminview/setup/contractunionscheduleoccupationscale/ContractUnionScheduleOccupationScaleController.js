@@ -15,6 +15,7 @@ Ext.define('CapsPay.view.adminview.setup.contractunionscheduleoccupationscale.Co
 	alias : 'controller.setup-contractunionscheduleoccupationscale-viewctrl',
 
 	onContractSelect : function(cmb, rec, eOpts) {
+		this.resetViewFields();
 		var contractNameCmb = this.lookupReference('gridContractNameCmb');
 		var unionLocalStore = this.getStore('contractUnionComboListByContractId');
 		
@@ -26,10 +27,28 @@ Ext.define('CapsPay.view.adminview.setup.contractunionscheduleoccupationscale.Co
 			unionLocalStore.load();
 		}
 	},
+	resetViewFields : function (){
+		var unionLocalStore = this.getStore('contractUnionComboListByContractId');
+		unionLocalStore.removeAll();
+		var contractUnionScheduleStore = this.getStore('contractUnionScheduleComboListByUnionId');
+		contractUnionScheduleStore.removeAll();
+		var contractUnionScheduleOccupationStore = this.getStore('contractUnionScheduleOccupationComboListByScheduleId');
+		contractUnionScheduleOccupationStore.removeAll();
+		var contractUnionScheduleOccupationScaleStore = this.getStore('setupContractUnionScheduleOccupationScaleList');
+		contractUnionScheduleOccupationScaleStore.removeAll();
+		this.lookupReference('contractUnionScheduleOccupationScaleForm').reset();
+		// Searching the save button
+		var saveBtn = Ext.ComponentQuery.query('button[text="Save"]', this.getView())[0];
+		if (saveBtn) {
+			//enabling save button
+			saveBtn.setDisabled(true);
+		}
+		
+	},
 	onContractUnionLocalSelect : function(cmb, rec, eOpts) {
 		var contractUnionCmb = this.lookupReference('gridContractUnoinLocalCmb');
 		var contractUnionScheduleStore = this.getStore('contractUnionScheduleComboListByUnionId');
-		
+		contractUnionScheduleStore.removeAll();
 		if (contractUnionCmb.getValue()) {
 			// To populate Contract Union Schedule List based on UnionLocalId
 			contractUnionScheduleStore.getProxy().setExtraParams({
@@ -110,8 +129,7 @@ Ext.define('CapsPay.view.adminview.setup.contractunionscheduleoccupationscale.Co
 	// viewmodel is
 	// initializing
 	initViewModel : function(viewModel) {
-		var saveBtn = Ext.ComponentQuery.query(
-				'button[text="Save"]', this.getView())[0];
+		var saveBtn = Ext.ComponentQuery.query('button[text="Save"]', this.getView())[0];
 		if (saveBtn != undefined)
 			saveBtn.setDisabled(true);
 	}
