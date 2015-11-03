@@ -60,7 +60,6 @@ Ext.define('CapsPay.view.adminview.client.clientcontracts.ClientContractsForm', 
 		forceSelection : true,
 		valueField : 'contractId',
 		displayField : 'contractName',
-		reference : 'cmbContract',
 		queryMode : 'local',
 		name : 'contractId',
 		listeners : {
