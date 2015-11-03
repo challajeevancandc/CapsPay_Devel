@@ -13,7 +13,6 @@ import org.springframework.transaction.annotation.Transactional;
 import com.capspay.dao.setup.DeductionTypeDao;
 import com.capspay.dto.combo.DeductionTypeComboDto;
 import com.capspay.dto.setup.DeductionTypeDto;
-import com.capspay.model.common.DeductionClass;
 import com.capspay.model.setup.DeductionType;
 import com.capspay.service.common.ConcurrencyControllServiceUtility;
 import com.capspay.service.setup.DeductionTypeService;
@@ -75,11 +74,6 @@ public class DeductionTypeServiceImpl extends ConcurrencyControllServiceUtility 
 			}
 			deductionType = this.deductionTypeDao.saveOrUpateDeductionType(deductionType);
 			BeanUtils.copyProperties(deductionType, deductionTypeDto);
-			if(deductionTypeDto.getDeleted() != 1) {
-				DeductionClass deductionClass = this.deductionTypeDao.getDeductionClassById(deductionType.getDeductionClassId());
-				deductionTypeDto.setDeductionClassId(deductionClass.getDeductionClassId());
-				deductionTypeDto.setDeductionClass(deductionClass.getDescription());
-			}
 			return deductionTypeDto;
 		} catch (Exception e) {
 			throw e;

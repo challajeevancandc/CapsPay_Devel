@@ -33,6 +33,7 @@ public class DeductionTypeDto implements Serializable {
 	private Date createDatetime;
 	private Date updateDatetime;
 	private Long updateUser;
+	private String userId;
 
 	public Long getDeductionTypeId() {
 		return deductionTypeId;
@@ -232,6 +233,14 @@ public class DeductionTypeDto implements Serializable {
 
 	public void setUpdateUser(Long updateUser) {
 		this.updateUser = updateUser;
+	}
+
+	public String getUserId() {
+		return userId;
+	}
+
+	public void setUserId(String userId) {
+		this.userId = userId;
 	}
 
 }

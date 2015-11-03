@@ -78,6 +78,7 @@ Ext.define('CapsPay.view.adminview.setup.deductiontypes.DeductionTypeForm', {
 				queryMode : 'local',
 				allowBlank : false,
 				forceSelection : true,
+				reference : 'deductionClassCmb',
 				name : 'deductionClassId'
 			}, {
 				xtype : 'customnumberfield',
@@ -265,7 +266,7 @@ Ext.define('CapsPay.view.adminview.setup.deductiontypes.DeductionTypeForm', {
 			fieldLabel : 'Last updated By'
 		}, {
 			xtype : 'displayfield',
-			name : 'updateUser'
+			name : 'userId'
 		}, {
 			xtype : 'displayfield',
 			labelSeparator : '',
