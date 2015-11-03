@@ -41,6 +41,7 @@ public class ContractUnionDeductionDto implements Serializable {
 	private Date createDatetime;
 	private Date updateDatetime;
 	private Long updateUser;
+	private String userId;
 	private String deductionType;
 	private String description;
 	private String amVendorNo;
@@ -385,6 +386,14 @@ public class ContractUnionDeductionDto implements Serializable {
 
 	public void setVendorCountry(String vendorCountry) {
 		this.vendorCountry = vendorCountry;
+	}
+
+	public String getUserId() {
+		return userId;
+	}
+
+	public void setUserId(String userId) {
+		this.userId = userId;
 	}
 
 }

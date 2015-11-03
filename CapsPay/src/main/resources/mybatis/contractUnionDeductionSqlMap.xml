@@ -47,7 +47,7 @@
 	          
 	          COALESCE(t4.deduction_type, '') AS deductionType,
 	          COALESCE(t4.description, '') AS description,
-	          t3.USER_ID AS updateUserid
+	          t3.USER_ID AS userId
 	FROM      hg_union_contract_deduction t1
 	LEFT JOIN pr_vendor t2 ON t2.idpr_vendor = t1.idpr_vendor
 	LEFT JOIN sys_security_user t3 ON t3.idSecurity_user = t1.update_user

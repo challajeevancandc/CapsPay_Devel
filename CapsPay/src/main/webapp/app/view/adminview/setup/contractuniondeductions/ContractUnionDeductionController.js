@@ -15,16 +15,17 @@ Ext.define('CapsPay.view.adminview.setup.contractuniondeductions.ContractUnionDe
 	alias : 'controller.setup-contractuniondeduction-viewctrl',
 	
 	onDeductionTypeSelect : function(field, newValue, oldValue) {
-		this.lookupReference('descriptionDisplayField').setValue(field.getSelectedRecord().get('description'));
-		this.lookupReference('hiddenBilling').setValue(field.getSelectedRecord().get('isBillableDeduction'));
-		if (this.lookupReference('hiddenBilling').getValue() == 1) {
-			this.lookupReference('dsfBillingDeduction').show();
-			this.lookupReference('dsfEmpty').hide();
-		} else {
-			this.lookupReference('dsfBillingDeduction').hide();
-			this.lookupReference('dsfEmpty').show();
+		if (field.getSelectedRecord()) {
+			this.lookupReference('descriptionDisplayField').setValue(field.getSelectedRecord().get('description'));
+			this.lookupReference('hiddenBilling').setValue(field.getSelectedRecord().get('isBillableDeduction'));
+			if (this.lookupReference('hiddenBilling').getValue() == 1) {
+				this.lookupReference('dsfBillingDeduction').show();
+				this.lookupReference('dsfEmpty').hide();
+			} else {
+				this.lookupReference('dsfBillingDeduction').hide();
+				this.lookupReference('dsfEmpty').show();
+			}
 		}
-		
 	},
 	
 	onContractSelect : function(cmb, rec, eOpts) {
@@ -67,6 +68,9 @@ Ext.define('CapsPay.view.adminview.setup.contractuniondeductions.ContractUnionDe
 		this.currentGrid = this.lookupReference('contractUnionDeductionGrid');
 		var formFieldValues = this.currentForm.getValues();
 		formFieldValues.contractUnionId = this.lookupReference('gridContractUnoinLocalCmb').getValue();
+		formFieldValues.deductionType = this.lookupReference('deductionTypeCmb').getRawValue();
+		formFieldValues.description = this.lookupReference('deductionTypeCmb').getSelectedRecord().get('description');
+		
 		if(this.currentForm.isValid() && this.isContractUnionDeductionValid(this.lookupReference('cbIsActive'), this.lookupReference('cmbInActiveReason'),this.lookupReference('cbZeroNetCheck'),
 				this.lookupReference('nfNetCheckMinimum'),this.lookupReference('txtBankRoute'),this.lookupReference('txtBankAccount'))){
 			if (formFieldValues.contractUnionDeductionId != null && formFieldValues.contractUnionDeductionId != '') { // update the record

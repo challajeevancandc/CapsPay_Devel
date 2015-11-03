@@ -172,6 +172,10 @@ Ext.define('CapsPay.model.setup.ContractUnionDeduction', {
 				type : 'int'
 			},
 			{
+				name : 'userId',
+				type : 'string'
+			},
+			{
 				name : 'createDatetime',
 				type : 'date'
 			},
