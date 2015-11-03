@@ -48,13 +48,13 @@ public class MinimumCallSetupServiceImpl extends ConcurrencyControllServiceUtili
 		logger.info("minCallSetup -> saveOrUpdateMinCallSetup");
 		try {
 			MinimumCallSetup minimumCallSetup = new MinimumCallSetup();
-			if (minimumCallSetupDto.getHgMinCallAssignmentId() != null && minimumCallSetupDto.getHgMinCallAssignmentId() > 0) {
-				minimumCallSetup = getEntityById(MinimumCallSetup.class,minimumCallSetupDto.getHgMinCallAssignmentId());
+			if (minimumCallSetupDto.getMinimumCallSetupId() != null && minimumCallSetupDto.getMinimumCallSetupId() > 0) {
+				minimumCallSetup = getEntityById(MinimumCallSetup.class,minimumCallSetupDto.getMinimumCallSetupId());
 				checkConcurrencyControl(minimumCallSetup.getUpdateCount(),minimumCallSetupDto.getUpdateCount());
 			}
 			BeanUtils.copyProperties(minimumCallSetupDto, minimumCallSetup);
-			if (minimumCallSetup.getHgMinCallAssignmentId() == null || minimumCallSetup.getHgMinCallAssignmentId() < 1) {
-				minimumCallSetup.setHgMinCallAssignmentId(null);
+			if (minimumCallSetup.getMinimumCallSetupId() == null || minimumCallSetup.getMinimumCallSetupId() <= 0) {
+				minimumCallSetup.setMinimumCallSetupId(null);
 				minimumCallSetup.setUpdateCount(0);
 			} else {
 				minimumCallSetup.setUpdateCount(minimumCallSetupDto.getUpdateCount() + 1);
@@ -74,7 +74,7 @@ public class MinimumCallSetupServiceImpl extends ConcurrencyControllServiceUtili
 
 			BeanUtils.copyProperties(minimumCallSetup, minimumCallSetupDto);
 			if (minimumCallSetupDto.getDeleted() != 1) {
-				minimumCallSetupDto = minimumCallSetupDao.getMinimumCallSetupListById(minimumCallSetupDto.getHgMinCallAssignmentId());
+				minimumCallSetupDto = minimumCallSetupDao.getMinimumCallSetupListById(minimumCallSetupDto.getMinimumCallSetupId());
 			}
 			return minimumCallSetupDto;
 		} catch (Exception e) {

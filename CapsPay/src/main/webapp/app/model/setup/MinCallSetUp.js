@@ -6,10 +6,10 @@
 
 Ext.define('CapsPay.model.setup.MinCallSetUp', {
 	extend : 'Ext.data.Model',
-	idProperty : 'hgMinCallAssignmentId',
+	idProperty : 'minimumCallSetupId',
 	fields : [
 			{
-				name : 'hgMinCallAssignmentId',
+				name : 'minimumCallSetupId',
 				type : 'int'
 			},
 			{
