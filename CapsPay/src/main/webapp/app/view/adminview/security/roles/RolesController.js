@@ -279,6 +279,7 @@ Ext.define('CapsPay.view.adminview.security.roles.RolesController', {
 				}
 			}
 			
+			// if no selection then update delete field
 			if(currentSelectedSecurablesCount == 0){
 				for(var j = 0 ; j < me.previousSelectedSecurables.length ; j++) {
 						me.previousSelectedSecurables[j].set('deleted',1);
