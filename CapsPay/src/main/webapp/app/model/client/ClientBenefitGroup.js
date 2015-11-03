@@ -37,6 +37,18 @@ Ext.define('CapsPay.model.client.ClientBenefitGroup', {
 				type : 'int'
 			},
 			{
+				name : 'updateCount',
+				type : 'int'
+			},
+			{
+				name : 'updateUser',
+				type : 'int'
+			},
+			{
+				name : 'userId',
+				type : 'string'
+			},
+			{
 				name : 'updateDatetime',
 				type : 'date',
 				convert : function(v, record) {

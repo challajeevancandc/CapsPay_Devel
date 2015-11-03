@@ -54,6 +54,7 @@ Ext.define('CapsPay.view.adminview.client.clientbenefitgroup.ClientBenefitGroupF
 		valueField : 'benefitGroupId',
 		displayField : 'benefitGroup',
 		queryMode : 'local',
+		reference : 'benefitGroupCmb',
 		name : 'benefitGroupId'
 	}, {
 		xtype : 'customtextfield',
@@ -71,7 +72,7 @@ Ext.define('CapsPay.view.adminview.client.clientbenefitgroup.ClientBenefitGroupF
 			fieldLabel : 'Last updated By'
 		}, {
 			xtype : 'displayfield',
-			name : 'updateUser'
+			name : 'userId'
 		}, {
 			xtype : 'displayfield',
 			labelSeparator : '',

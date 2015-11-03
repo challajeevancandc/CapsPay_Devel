@@ -27,6 +27,7 @@ Ext.define('CapsPay.view.adminview.client.clientbenefitgroup.ClientBenefitGroupC
 				var clientHeaderCmb = Ext.ComponentQuery.query('#headerClientComboItemId')[0];
 				var formFieldValues = this.currentForm.getValues();
 				formFieldValues.clientId = clientHeaderCmb.getValue();
+				formFieldValues.benefitGroup = this.lookupReference('benefitGroupCmb').getRawValue();
 				if(this.currentForm.isValid()){
 					if (formFieldValues.clientBenefitGroupId != null && formFieldValues.clientBenefitGroupId != '') { // update the record
 						this.saveFormDetails(this.currentGrid, this.currentForm, formFieldValues, true);
