@@ -124,7 +124,6 @@ Ext.define('CapsPay.view.adminview.setup.wcgroupdetails.WcGroupDetails', {
 			text : 'Exclude Corps',
 			minWidth : 120,
 			flex : 1,
-			markDirty:false,
 			dataIndex : 'isExcludeCorporations'
 		}, {
 			text : 'Rate',

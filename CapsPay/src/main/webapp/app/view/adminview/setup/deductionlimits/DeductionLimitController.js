@@ -19,6 +19,7 @@ Ext.define('CapsPay.view.adminview.setup.deductionlimits.DeductionLimitControlle
 				this.currentForm = this.lookupReference('deductionLimitForm');
 				this.currentGrid = this.lookupReference('deductionLimitGrid');
 				var formFieldValues = this.currentForm.getValues();
+				formFieldValues.description = this.lookupReference('cmbDeductionClass').getRawValue();
 				if(this.currentForm.isValid() && this.isDeductionLimitValid(this.lookupReference('cmbDeductionClass'),this.lookupReference('nfMinAgeForCatchUp'),this.lookupReference('nfCatchUpLimit'))){
 					 // update the record
 					if (formFieldValues.deductionLimitId != null && formFieldValues.deductionLimitId != '') {

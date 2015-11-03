@@ -79,11 +79,7 @@ public class DeductionLimitServiceImpl extends ConcurrencyControllServiceUtility
 			deductionLimit.setUpdateDatetime(new Date());
 			deductionLimit = this.deductionLimitDao.saveOrUpateDeductionLimit(deductionLimit);
 			BeanUtils.copyProperties(deductionLimit, deductionLimitDto);
-			if(deductionLimitDto.getDeleted() != 1){
-				DeductionClass deductionClass = this.deductionLimitDao.getDeductionClassById(deductionLimit.getSymmetryTaxId());
-				deductionLimitDto.setSymmetryTaxId(deductionClass.getSymmetryTaxId());
-				deductionLimitDto.setDescription(deductionClass.getDescription());
-			}
+			
 			return deductionLimitDto;
 		} catch (Exception e) {
 			throw e;
