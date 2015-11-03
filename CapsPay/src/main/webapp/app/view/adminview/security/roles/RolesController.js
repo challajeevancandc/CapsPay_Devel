@@ -26,6 +26,7 @@ Ext.define('CapsPay.view.adminview.security.roles.RolesController', {
 				// calling this mixin function to enable the toolbar
 				// buttons like save/delete/duplicate
 				this.enableButtonsOnRecordSelection(this.currentForm);
+				debugger;
 				//load roles list based upon user
 				this.getSecurableList(selectedRecord.get('securityRoleId'));
 			}
@@ -39,12 +40,13 @@ Ext.define('CapsPay.view.adminview.security.roles.RolesController', {
 			});
 			securableListStore.load(function(records,operation,success){
 				if(success) {
+					debugger;
 					Ext.MessageBox.hide();
 					if(securableListStore.getCount() > 0 ) {
 						  var grid = me.lookupReference('roleSecurablesGrid');
 				          var view = grid.getView();
 				          var selModel = grid.getSelectionModel();
-				          var recordsToSelect = Ext.Array.filter(records, function (record) { return (record.data.securableRoleId == 1) ? true : false; });
+				          var recordsToSelect = Ext.Array.filter(records, function (record) { return (record.data.isChecked == 1) ? true : false; });
 				            me.previousSelectedSecurables =  recordsToSelect;   
 				            if (view.viewReady) {
 				                	selModel.select(recordsToSelect);
@@ -88,7 +90,7 @@ Ext.define('CapsPay.view.adminview.security.roles.RolesController', {
 					this.saveFormDetails(this.currentGrid, this.currentForm, formFieldValues, false);
 				}
 				//load all roles list
-				this.getSecurableList(null);
+				//this.getSecurableList(null);
 			}
 		},
 		
@@ -99,12 +101,12 @@ Ext.define('CapsPay.view.adminview.security.roles.RolesController', {
 			this.currentGrid = this.lookupReference('rolesGrid');
 			var selectedRecord  = this.currentGrid.getSelectionModel().getSelection()[0].data;
 			selectedRecord.updateDatetime = null;
-			selectedRecord.deleted = 1;
-			selectedRecord.updateUser = Helper.getLoginUserId();
-		/*	this.deleteFormDetails(this.currentGrid, this.currentForm, selectedRecord);
-			this.getSecurableList(null);*/
+			//selectedRecord.deleted = 1;
+			//selectedRecord.updateUser = Helper.getLoginUserId();
+			this.deleteFormDetails(this.currentGrid, this.currentForm, selectedRecord);
+		/*	this.getSecurableList(null);*/
 			
-			Ext.Msg.show({
+			/*Ext.Msg.show({
 				title : 'Confirm?',
 				msg : 'Are you sure you want to delete this row?',
 				buttons : Ext.Msg.YESNO,
@@ -120,10 +122,64 @@ Ext.define('CapsPay.view.adminview.security.roles.RolesController', {
 					}
 				}
 
+			});*/
+		},
+		
+		/*function is called to save/delete/update/duplicate the form */
+		submitFormDetails : function(operation, currentGrid, currentForm, formValues, isGridListRefresh) {
+			// add login user id
+			formValues.updateUser = Helper.getLoginUserId();
+			var me = this;
+			//Validating form data
+			if (!currentForm.isValid()) {
+				return;
+			}
+			Ext.Ajax.setTimeout(120000);
+			Ext.Ajax.request({
+				url : currentForm.url,
+				timeout: 120000, //120 seconds
+				method : 'POST',
+				jsonData : formValues,
+				success : function(response) {
+					try {
+						var record = Ext.decode(response.responseText);
+						if (record != undefined) {
+							if(me.showPageSpecificMessageBasedUponUpdateCount(record)){
+								if(currentGrid.modelName != undefined ){
+									if(isGridListRefresh == null || !isGridListRefresh){
+										var modelObj = Ext.create(currentGrid.modelName);
+										// copy all record data to model object
+										Ext.apply(modelObj.data,record);
+										var uniqueFieldNameToSearch = modelObj.getIdProperty();
+										var uniqueValueToSearch = modelObj.get(uniqueFieldNameToSearch);
+										me.updateStoreRecord(operation, record, currentGrid, currentForm,uniqueFieldNameToSearch,uniqueValueToSearch);
+										me.getSecurableList(null);
+									}
+								}
+								else{
+									//Hide the progress bar upon success of operation
+									Ext.MessageBox.hide();
+								}
+						  }
+						}
+					} catch (ex) {
+						//Hide the progress bar upon success of operation
+						Ext.MessageBox.hide();
+						Ext.Msg.alert('Status', 'Exception: ' + ex.Message);
+
+					}
+				},
+				failure : function(response) {
+					if (response.responseText) {
+						Ext.Msg.alert('Error', response.responseText);
+					} else {
+						Ext.Msg.alert('Whoops', 'Something wrong happened!');
+					}
+				}
 			});
 		},
 		
-		deleteRole : function(operation, currentGrid, currentForm, formValues, isGridListRefresh) {
+/*		deleteRole : function(operation, currentGrid, currentForm, formValues, isGridListRefresh) {
 			var me = this;
 			//Validating form data
 			if (!currentForm.isValid()) {
@@ -173,7 +229,7 @@ Ext.define('CapsPay.view.adminview.security.roles.RolesController', {
 					}
 				}
 			});
-		},
+		},*/
 
 		
 		prepareRequestObject : function(){
@@ -182,21 +238,28 @@ Ext.define('CapsPay.view.adminview.security.roles.RolesController', {
 			this.currentGrid = this.lookupReference('rolesGrid');
 			var securablesGrid = this.lookupReference('roleSecurablesGrid');
 			var formValues = this.currentForm.getValues();
-			
+			debugger;
 			var currentSelectedSecurables = securablesGrid.getSelectionModel().getSelection();
+			
 			for(var i= 0 ; i < currentSelectedSecurables.length; i++) {
 				for(var j = 0 ; j < me.previousSelectedSecurables.length ; j++){
-					if(currentSelectedSecurables[i].get('securableId') == me.previousSelectedSecurables[j].get('securableId')) {
+					if(currentSelectedSecurables[i].get('securableRoleId') == me.previousSelectedSecurables[j].get('securableRoleId')) {
+						debugger;
 						me.previousSelectedSecurables.pop(me.previousSelectedSecurables[j]);
+						currentSelectedSecurables.pop(currentSelectedSecurables[i]);
 						j=0;
+						break ;
 					}
 				}
+				i= 0;
 			}
 			
 			for(var j = 0 ; j < me.previousSelectedSecurables.length ; j++) {
 					me.previousSelectedSecurables[j].set('deleted',1);
 					currentSelectedSecurables.push(me.previousSelectedSecurables[j]);
 			}
+			
+			
 			
 			var roleSecurablesMappingList = [];
 			var modifiedRecords = currentSelectedSecurables;
