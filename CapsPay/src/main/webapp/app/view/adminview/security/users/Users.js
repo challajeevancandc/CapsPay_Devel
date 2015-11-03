@@ -226,31 +226,6 @@ Ext.define('CapsPay.view.adminview.security.users.Users', {
 				hidden : true,
 				dataIndex : 'updateCount'
 			} ],
-			
-			/*store : {
-				fields : ['securityRoleId'],
-				data : [{
-					securityRoleId : 23, roleName : 'kamal', selected : 1
-				},
-				{
-					securityRoleId : 24, roleName : 'kamal1', selected : 0
-				},
-				{
-					securityRoleId : 25, roleName : 'kamal2', selected : 0
-				},
-				{
-					securityRoleId : 26, roleName : 'kamal3', selected : 1
-				},
-				{
-					securityRoleId : 27, roleName : 'kamal4', selected : 0
-				},
-				{
-					securityRoleId : 28, roleName : 'kamal5', selected : 1
-				}
-				]
-			}//,
-*/			
-			
 			bind : {
 				store : '{assignedRoleListBasedUponUser}'
 			}

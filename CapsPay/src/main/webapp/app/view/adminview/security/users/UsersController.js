@@ -13,7 +13,6 @@ Ext.define('CapsPay.view.adminview.security.users.UsersController', {
 	mixins : [ 'CapsPay.util.CommonToolbarFunction' ],
 	alias : 'controller.security-users-viewctrl',
 	previousSelectedRoles : null,
-	currentSelectedRoles : null,
 	
 	// On Grid Data selection populate detail form
 	onGridRecordSelect : function(view, selectedRecord, item, index, event) {
@@ -128,7 +127,61 @@ Ext.define('CapsPay.view.adminview.security.users.UsersController', {
 		var selectedRecord  = this.currentGrid.getSelectionModel().getSelection()[0].data;
 		selectedRecord.updateDatetime = null;
 		this.deleteFormDetails(this.currentGrid, this.currentForm, selectedRecord);
-		this.getRoleList(null);
+		//this.getRoleList(null);
+	},
+	
+	/*function is called to save/delete/update/duplicate the form */
+	submitFormDetails : function(operation, currentGrid, currentForm, formValues, isGridListRefresh) {
+		// add login user id
+		formValues.updateUser = Helper.getLoginUserId();
+		var me = this;
+		//Validating form data
+		if (!currentForm.isValid()) {
+			return;
+		}
+		Ext.Ajax.setTimeout(120000);
+		Ext.Ajax.request({
+			url : currentForm.url,
+			timeout: 120000, //120 seconds
+			method : 'POST',
+			jsonData : formValues,
+			success : function(response) {
+				try {
+					var record = Ext.decode(response.responseText);
+					if (record != undefined) {
+						if(me.showPageSpecificMessageBasedUponUpdateCount(record)){
+							if(currentGrid.modelName != undefined ){
+								if(isGridListRefresh == null || !isGridListRefresh){
+									var modelObj = Ext.create(currentGrid.modelName);
+									// copy all record data to model object
+									Ext.apply(modelObj.data,record);
+									var uniqueFieldNameToSearch = modelObj.getIdProperty();
+									var uniqueValueToSearch = modelObj.get(uniqueFieldNameToSearch);
+									me.updateStoreRecord(operation, record, currentGrid, currentForm,uniqueFieldNameToSearch,uniqueValueToSearch);
+									me.getRoleList(null);
+								}
+							}
+							else{
+								//Hide the progress bar upon success of operation
+								Ext.MessageBox.hide();
+							}
+					  }
+					}
+				} catch (ex) {
+					//Hide the progress bar upon success of operation
+					Ext.MessageBox.hide();
+					Ext.Msg.alert('Status', 'Exception: ' + ex.Message);
+
+				}
+			},
+			failure : function(response) {
+				if (response.responseText) {
+					Ext.Msg.alert('Error', response.responseText);
+				} else {
+					Ext.Msg.alert('Whoops', 'Something wrong happened!');
+				}
+			}
+		});
 	},
 			
 	prepareRequestObject : function(){
@@ -143,7 +196,9 @@ Ext.define('CapsPay.view.adminview.security.users.UsersController', {
 		formValues.projectId = (this.lookupReference('lockToProjectCheckBox').getValue() == 1) ? headerProjectCombo.getValue() : null;
 		
 		var currentSelectedRoles = rolesGrid.getSelectionModel().getSelection();
-		if (me.previousSelectedRoles) {
+		var previouslySelectedCount = me.previousSelectedRoles.length > 0 ? me.previousSelectedRoles.length : 0;
+		
+		/*if (me.previousSelectedRoles) {
 			for(var i= 0 ; i < currentSelectedRoles.length; i++) {
 				for(var j = 0 ; j < me.previousSelectedRoles.length ; j++){
 					if(currentSelectedRoles[i].get('securityUserRoleId') == me.previousSelectedRoles[j].get('securityUserRoleId')) {
@@ -161,6 +216,39 @@ Ext.define('CapsPay.view.adminview.security.users.UsersController', {
 				me.previousSelectedRoles[j].set('deleted',1);
 				currentSelectedRoles.push(me.previousSelectedRoles[j]);
 			}
+		}*/
+		
+		var currentSelectedRolesCount = currentSelectedRoles.length;
+		for(var i= 0 ; i < currentSelectedRoles.length;) {
+			var deleteItem = false;
+			for(var j = 0 ; j < me.previousSelectedRoles.length ; j++){
+				if(currentSelectedRoles[i].get('securityUserRoleId') == me.previousSelectedRoles[j].get('securityUserRoleId')) {
+					me.previousSelectedRoles.splice(j,1);
+					currentSelectedRoles.splice(i,1);
+					deleteItem = true;
+					break ;
+				}
+			}
+			if(deleteItem){
+				i= 0;
+			} else {
+				i++;
+			}
+		}
+		
+		// if no selection then update delete field
+		if(currentSelectedRolesCount == 0){
+			for(var j = 0 ; j < me.previousSelectedRoles.length ; j++) {
+					me.previousSelectedRoles[j].set('deleted',1);
+					currentSelectedRoles.push(me.previousSelectedRoles[j]);
+			}
+		} else {
+			if(previouslySelectedCount != me.previousSelectedRoles.length){
+			for(var j = 0 ; j < me.previousSelectedRoles.length ; j++) {
+					me.previousSelectedRoles[j].set('deleted',1);
+					currentSelectedRoles.push(me.previousSelectedRoles[j]);
+			}
+		}
 		}
 		
 		var userRolesMappingList = [];
