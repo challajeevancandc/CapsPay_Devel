@@ -14,7 +14,9 @@ Ext.define('CapsPay.view.adminview.setup.wcgroupdetails.WcGroupDetailsController
 	mixins : [ 'CapsPay.util.CommonToolbarFunction' ],
 	
 	onWcCodeSelect : function(cmb, rec, eOpts) {
-		this.lookupReference('wcCodeDescription').setValue(cmb.getSelectedRecord().get('description'));
+		if (cmb.getSelectedRecord()) {
+			this.lookupReference('wcCodeDescription').setValue(cmb.getSelectedRecord().get('description'));
+		}
 	},
 
 	onWcGroupStateSelect : function(cmb, rec, eOpts) {
