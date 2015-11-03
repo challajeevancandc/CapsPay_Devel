@@ -8,7 +8,7 @@ Ext.define('CapsPay.view.adminview.setup.wcgroupdetails.WcGroupDetails', {
 	extend : 'Ext.container.Container',
 	xtype : 'setup-wcgroupdetails',
 	title : 'W/C Group Details',
-	requires : [ 'Ext.container.Container', 'Ext.grid.filters.Filters',
+	requires : [ 'Ext.container.Container', 'Ext.grid.filters.Filters', 'Ext.ux.CheckColumn',
 			'CapsPay.view.adminview.setup.wcgroupdetails.WcGroupDetailsController',
 			'CapsPay.view.adminview.setup.wcgroupdetails.WcGroupDetailsModel',
 			'CapsPay.view.adminview.setup.wcgroupdetails.WcGroupDetailsForm' ],
@@ -118,16 +118,13 @@ Ext.define('CapsPay.view.adminview.setup.wcgroupdetails.WcGroupDetails', {
 			text : 'Based On Hours',
 			minWidth : 150,
 			flex : 1,
-			inputValue : 1,
-			uncheckedValue : 0,
 			dataIndex : 'isBasedOnHours'
 		}, {
 			xtype: 'checkcolumn',
 			text : 'Exclude Corps',
 			minWidth : 120,
 			flex : 1,
-			inputValue : 1,
-			uncheckedValue : 0,
+			markDirty:false,
 			dataIndex : 'isExcludeCorporations'
 		}, {
 			text : 'Rate',
