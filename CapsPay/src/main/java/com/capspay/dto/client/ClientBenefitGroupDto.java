@@ -17,6 +17,7 @@ public class ClientBenefitGroupDto implements Serializable {
 	private Date createDatetime;
 	private Date updateDatetime;
 	private Long updateUser;
+	private String userId;
 
 	public Long getClientBenefitGroupId() {
 		return clientBenefitGroupId;
@@ -104,6 +105,14 @@ public class ClientBenefitGroupDto implements Serializable {
 
 	public void setDescription(String description) {
 		this.description = description;
+	}
+
+	public String getUserId() {
+		return userId;
+	}
+
+	public void setUserId(String userId) {
+		this.userId = userId;
 	}
 
 }
