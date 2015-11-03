@@ -50,6 +50,7 @@ public class ClientFringeMappingDto implements Serializable {
 	private Date updateDatetime = new Date();
 	private Long updateUser;
 	private String fringeType;
+	private String userId;
 	
 	private String message ;
 	private FringeTypeDto fringeTypeDto;
@@ -396,6 +397,14 @@ public class ClientFringeMappingDto implements Serializable {
 
 	public void setMessage(String message) {
 		this.message = message;
+	}
+
+	public String getUserId() {
+		return userId;
+	}
+
+	public void setUserId(String userId) {
+		this.userId = userId;
 	}
 
 }
