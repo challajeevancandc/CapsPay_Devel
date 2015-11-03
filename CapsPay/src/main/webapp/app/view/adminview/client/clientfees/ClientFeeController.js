@@ -18,6 +18,7 @@ Ext.define('CapsPay.view.adminview.client.clientfees.ClientFeeController', {
 				var clientHeaderCmb = Ext.ComponentQuery.query('#headerClientComboItemId')[0];
 				var formFieldValues = this.currentForm.getValues();
 				formFieldValues.clientId = clientHeaderCmb.getValue();
+				formFieldValues.feeType = this.lookupReference('feeTypeCombo').getRawValue();
 				if(this.currentForm.isValid()){
 					// update the record
 					if (formFieldValues.clientFeeId != null && formFieldValues.clientFeeId != '') { 
