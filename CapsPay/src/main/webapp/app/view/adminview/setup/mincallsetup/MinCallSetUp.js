@@ -190,7 +190,7 @@ Ext.define('CapsPay.view.adminview.setup.mincallsetup.MinCallSetUp', {
 			flex : 1
 		}, {
 			text : 'UpdateDatetime',
-			dataIndex : 'UpdateDatetime',
+			dataIndex : 'updateDatetime',
 			minWidth : 150,
 			hidden : true,
 			flex : 1
