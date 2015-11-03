@@ -236,22 +236,18 @@ Ext.define('CapsPay.view.adminview.security.roles.RolesController', {
 			this.currentGrid = this.lookupReference('rolesGrid');
 			var securablesGrid = this.lookupReference('roleSecurablesGrid');
 			var formValues = this.currentForm.getValues();
-			debugger;
 			var currentSelectedSecurables = securablesGrid.getSelectionModel().getSelection();
-			var i= 0;
-			var j = 0;
-			for( i= 0 ; i < currentSelectedSecurables.length; i++) {
-				for( j = 0 ; j < me.previousSelectedSecurables.length ; j++){
+			
+			for(var i= 0 ; i < currentSelectedSecurables.length; i++) {
+				for(var j = 0 ; j < me.previousSelectedSecurables.length ; j++){
 					if(currentSelectedSecurables[i].get('securableRoleId') == me.previousSelectedSecurables[j].get('securableRoleId')) {
-						debugger;
 						me.previousSelectedSecurables.pop(me.previousSelectedSecurables[j]);
 						currentSelectedSecurables.pop(currentSelectedSecurables[i]);
 						j=0;
-						i=0;
+						i= 0;
 						break ;
 					}
 				}
-				//i= 0;
 			}
 			
 			for(var j = 0 ; j < me.previousSelectedSecurables.length ; j++) {

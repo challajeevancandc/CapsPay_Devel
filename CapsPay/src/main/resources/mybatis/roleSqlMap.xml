@@ -44,4 +44,12 @@
 			t1.description;
 
 	</select>
+	
+	<update id="deleteSecurables" parameterType="java.lang.Long">
+	
+		UPDATE sys_security_role_securable 
+		SET Deleted = 1
+		WHERE idSecurity_role = #{securityRoleId}
+	
+	</update>
 </mapper>

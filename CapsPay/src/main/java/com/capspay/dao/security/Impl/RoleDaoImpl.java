@@ -74,6 +74,12 @@ public class RoleDaoImpl implements RoleDao {
 		return entityManager.merge(roleSecurablesMapping);
 	}
 	
+	@Override
+	public void deleteSecurables(Long securityRoleId) {
+		logger.info("RoleDaoImpl -> deleteSecurables");
+		sessionTemplate.update("roleSqlMap.deleteSecurables", securityRoleId);
+	}
+	
 	public void setEntityManager(EntityManager entityManager) {
 		this.entityManager = entityManager;
 	}
@@ -81,4 +87,7 @@ public class RoleDaoImpl implements RoleDao {
 	public void setSessionTemplate(SqlSessionTemplate sessionTemplate) {
 		this.sessionTemplate = sessionTemplate;
 	}
+
+
+	
 }
