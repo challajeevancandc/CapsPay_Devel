@@ -620,7 +620,7 @@ Ext.define('CapsPay.view.header.HeaderController',
 					// search for batch
                 	var batchStore = this.getStore('batchComboList');
                 	var recordIndex = batchStore.findExact('batchId', parseInt(batchCombo.getValue()));
-					this.openTimecardScreen(batchStore, recordIndex, batchCombo);
+					//this.openTimecardScreen(batchStore, recordIndex, batchCombo);
 				}
 			},
 			onBatchEnter : function(field, e){
@@ -664,7 +664,7 @@ Ext.define('CapsPay.view.header.HeaderController',
         					this.removeAllTabs(tabPanel); // No tabs in external-client mode
         				}*/
         				
-        				this.openTimecardScreen(batchStore, recordIndex, batchCombo);
+        				//this.openTimecardScreen(batchStore, recordIndex, batchCombo);
         				
         				
                 	} else {
