@@ -33,6 +33,10 @@ Ext.define('CapsPay.model.security.Priviledge', {
 	 {
 		name : 'deleted',
 		type : 'int'
+	},
+	{
+		name : 'isChecked',
+		type : 'int'
 	}
 	]
 });
