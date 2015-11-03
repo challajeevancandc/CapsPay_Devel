@@ -10,7 +10,6 @@ Ext.define('CapsPay.model.security.Role', {
 	fields : [
 			{
 				name : 'securityRoleId',
-				default : 0,
 				type : 'int'
 			},
 			{
