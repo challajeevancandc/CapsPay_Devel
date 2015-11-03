@@ -26,7 +26,6 @@ public class BenefitGroupDto implements Serializable {
 	private Long updateUser;
 	private Boolean success = false;
 	
-
 	public Long getBenefitGroupId() {
 		return benefitGroupId;
 	}
