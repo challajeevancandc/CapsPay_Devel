@@ -66,7 +66,7 @@ Ext.define('CapsPay.view.adminview.client.clientotpremiummultipliers.ClientOtPre
 						}
 						formFieldValues.otPremiumBasedOn = otPremiumBasedOn.getValue();
 						//Mixin - function to save the form
-						if(this.isValidContent()) {
+						if(this.isValidContent() && this.currentForm.isValid()) {
 							if (formFieldValues.clientOtPremiumMultiplierId != null && formFieldValues.clientOtPremiumMultiplierId != '') { // update the record
 								this.saveFormDetails(this.currentGrid, this.currentForm, formFieldValues, true);
 							} else { // new record saving
