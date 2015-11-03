@@ -233,6 +233,7 @@ Ext
 											labelWidth : 20,
 											inputValue : 1,
 											uncheckedValue : 0,
+											reference : 'includeTravelAmCheckBox',
 											name : 'includeTravelAm'
 										}, {
 											xtype : 'checkbox',
@@ -240,6 +241,7 @@ Ext
 											labelWidth : 20,
 											inputValue : 1,
 											uncheckedValue : 0,
+											reference : 'includeTravelPmCheckBox',
 											name : 'includeTravelPm'
 										}
 
@@ -264,11 +266,13 @@ Ext
 											xtype : 'checkbox',
 											inputValue : 1,
 											uncheckedValue : 0,
+											reference : 'includeMakeupAmCheckBox',
 											name : 'includeMakeupAm'
 										}, {
 											xtype : 'checkbox',
 											inputValue : 1,
 											uncheckedValue : 0,
+											reference : 'includeMakeupPmCheckBox',
 											name : 'includeMakeupPm'
 										}
 
@@ -343,6 +347,7 @@ Ext
 									// maxWidth : 250,
 									inputValue : 1,
 									uncheckedValue : 0,
+									reference : 'portalToPortalCheckBox',
 									name : 'portalToPortal'
 								}]
 							},{
@@ -390,6 +395,7 @@ Ext
 									maxValue: 99,
 									maxLength : 5,
 									minValue : 0,
+									reference : 'dailyBand1',
 									name : 'band1Daily'
 								}, {
 									xtype : 'customnumberfield',
@@ -398,6 +404,7 @@ Ext
 									maxValue: 99,
 									maxLength : 5,
 									minValue : 0,
+									reference : 'dailyBand2',
 									name : 'band2Daily'
 								}, {
 									xtype : 'customnumberfield',
@@ -406,6 +413,7 @@ Ext
 									maxValue: 99,
 									maxLength : 5,
 									minValue : 0,
+									reference : 'dailyBand3',
 									name : 'band3Daily'
 								}]
 							},{
@@ -433,6 +441,7 @@ Ext
 									listConfig : {
 										minWidth : 600
 									},
+									reference : 'cmbRule1DurationDaily',
 									name : 'rule1DurationDaily'
 								}, {
 									xtype : 'combo',
@@ -447,6 +456,7 @@ Ext
 									listConfig : {
 										minWidth : 600
 									},
+									reference : 'cmbRule2DurationDaily',
 									name : 'rule2DurationDaily'
 								}, {
 									xtype : 'combo',
@@ -461,6 +471,7 @@ Ext
 									listConfig : {
 										minWidth : 600
 									},
+									reference : 'cmbRule3DurationDaily',
 									name : 'rule3DurationDaily'
 								}]
 							},{
@@ -490,6 +501,7 @@ Ext
 									listConfig : {
 										minWidth : 550
 									},
+									reference : 'cmbRule1PaymentDaily',
 									name : 'rule1PaymentDaily'
 								}, {
 									xtype : 'combo',
@@ -505,6 +517,7 @@ Ext
 									listConfig : {
 										minWidth : 550
 									},
+									reference : 'cmbRule2PaymentDaily',
 									name : 'rule2PaymentDaily'
 								}, {
 									xtype : 'combo',
@@ -520,6 +533,7 @@ Ext
 									listConfig : {
 										minWidth : 550
 									},
+									reference : 'cmbRule3PaymentDaily',
 									name : 'rule3PaymentDaily'
 								}]
 							}]
@@ -683,6 +697,7 @@ Ext
 									maxLength : 5,
 									maxValue : 99,
 									minValue : 0,
+									reference : 'txtWeekly5DayWeekendLengthBand1',
 									name : 'weekly5DayWeekendLengthBand1'
 								}, {
 									xtype : 'customnumberfield',
