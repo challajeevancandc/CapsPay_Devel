@@ -61,7 +61,7 @@ public class ClientGrossCostCodeServiceImpl extends ConcurrencyControllServiceUt
 				checkConcurrencyControl(clientGrossCostCode.getUpdateCount(),clientGrossCostCodeDto.getUpdateCount());
 			}
 			BeanUtils.copyProperties(clientGrossCostCodeDto, clientGrossCostCode);
-			if(clientGrossCostCode.getClientGrossCostCodeId() <= 0){
+			if(clientGrossCostCode.getClientGrossCostCodeId() == null || clientGrossCostCode.getClientGrossCostCodeId() <= 0){
 				clientGrossCostCode.setClientGrossCostCodeId(null);
 				clientGrossCostCode.setUpdateCount(0);
 			}else{

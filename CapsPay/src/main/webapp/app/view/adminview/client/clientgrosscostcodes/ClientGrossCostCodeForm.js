@@ -131,7 +131,7 @@ Ext.define('CapsPay.view.adminview.client.clientgrosscostcodes.ClientGrossCostCo
 				name : 'contractUnionId',
 				reference : 'contractUnoinLocalCmb',
 				listeners : {
-					select : 'onContractUnionLocalSelect'
+					change : 'onContractUnionLocalSelect'
 				}
 			}, {
 				xtype : 'combo',
@@ -143,13 +143,13 @@ Ext.define('CapsPay.view.adminview.client.clientgrosscostcodes.ClientGrossCostCo
 					store : '{contractUnionScheduleComboListByUnionId}'
 				},
 				valueField : 'contractUnionScheduleId',
-				displayField : 'scheduleCode',
+				displayField : 'scheduleName',
 				queryMode : 'local',
 				forceSelection : true,
 				name : 'contractUnionScheduleId',
 				reference : 'contractUnoinScheduleCmb',
 				listeners : {
-					select : 'onContractUnionLocalScheduleSelect'
+					change : 'onContractUnionLocalScheduleSelect'
 				}
 			}, {
 				xtype : 'combo',
@@ -163,6 +163,7 @@ Ext.define('CapsPay.view.adminview.client.clientgrosscostcodes.ClientGrossCostCo
 				displayField : 'occupationCode',
 				queryMode : 'local',
 				forceSelection : true,
+				reference : 'contractUnoinScheduleOccupationCmb',
 				name : 'contractUnionScheduleOccupationId'
 			}, {
 				xtype : 'fieldcontainer',
@@ -261,7 +262,7 @@ Ext.define('CapsPay.view.adminview.client.clientgrosscostcodes.ClientGrossCostCo
 					fieldLabel : 'Last updated By'
 				}, {
 					xtype : 'displayfield',
-					name : 'updateUser'
+					name : 'userId'
 				}, {
 					xtype : 'displayfield',
 					labelSeparator : '',

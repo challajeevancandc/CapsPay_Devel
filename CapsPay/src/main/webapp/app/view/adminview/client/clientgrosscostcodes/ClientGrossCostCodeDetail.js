@@ -52,7 +52,7 @@ Ext.define('CapsPay.view.adminview.client.clientgrosscostcodes.ClientGrossCostCo
 							hidden : true,
 							dataIndex : 'contractUnionId'
 						}, {
-							text : 'Schedule',
+							text : 'Schedule Id',
 							minWidth : 200,
 							hidden : true,
 							dataIndex : 'contractUnionScheduleId'
