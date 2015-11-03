@@ -29,20 +29,36 @@ Ext.define('CapsPay.view.adminview.setup.contractuniondeductions.ContractUnionDe
 	},
 	
 	onContractSelect : function(cmb, rec, eOpts) {
-		var contractNameCmb = this.lookupReference('gridContractNameCmb');
-		var unionLocalStore = this.getStore('contractUnionComboListByContractId');
+		var me = this;
+		var contractNameCmb = me.lookupReference('gridContractNameCmb');
+		var unionLocalStore = me.getStore('contractUnionComboListByContractId');
 		unionLocalStore.removeAll();
 		if (contractNameCmb.getValue()) {
 			// To populate Union Local Combo based on contractID
 			unionLocalStore.getProxy().setExtraParams({
 				'contractId' : contractNameCmb.getValue()
 			});
-			unionLocalStore.load();
+			unionLocalStore.load(function(records, operation, success){
+				if(success) {
+					//clear store of grid
+					me.getStore('contractUnionDeductionList').removeAll();
+					// reset form value
+					me.lookupReference('contractUnionDeductionForm').reset();
+					if(records.length > 0) {
+						me.lookupReference('gridContractUnoinLocalCmb').select(unionLocalStore.first().data.contractUnionId);
+						me.lookupReference('gridContractUnoinLocalCmb').fireEvent('select');
+					}
+				}
+			});
 		}
 	},
 	onContractUnionLocalSelect : function(cmb, rec, eOpts) {
 		var contractUnionCmb = this.lookupReference('gridContractUnoinLocalCmb');
 		var contractUnionDeductionStore = this.getStore('contractUnionDeductionList');
+		//clear store of grid
+		contractUnionDeductionStore.removeAll();
+		// reset form value
+		this.lookupReference('contractUnionDeductionForm').reset();
 		if (contractUnionCmb.getValue()) {
 			// To populate Contract Union Deduction List based on UnionLocalId
 			contractUnionDeductionStore.getProxy().setExtraParams({

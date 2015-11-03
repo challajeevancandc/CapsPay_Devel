@@ -81,7 +81,7 @@ Ext.define('CapsPay.view.adminview.setup.contractuniondeductions.ContractUnionDe
 							emptyText : 'Select Union...',
 							width : '25%',
 							listeners : {
-								select : 'onContractUnionLocalSelect'
+								change : 'onContractUnionLocalSelect'
 							}
 						}],
 
