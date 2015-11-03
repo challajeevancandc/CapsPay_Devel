@@ -19,7 +19,7 @@ public class MinimumCallSetup implements Serializable {
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
 	@Column(name = "idhg_min_call_assignment")
-	private Long hgMinCallAssignmentId;
+	private Long minimumCallSetupId;
 
 	@Column(name = "idContract")
 	private Long contractId;
@@ -87,13 +87,6 @@ public class MinimumCallSetup implements Serializable {
 	@Column(name = "update_user")
 	private Long updateUser;
 
-	public Long getHgMinCallAssignmentId() {
-		return hgMinCallAssignmentId;
-	}
-
-	public void setHgMinCallAssignmentId(Long hgMinCallAssignmentId) {
-		this.hgMinCallAssignmentId = hgMinCallAssignmentId;
-	}
 
 	public Long getContractId() {
 		return contractId;
@@ -270,6 +263,14 @@ public class MinimumCallSetup implements Serializable {
 
 	public void setUpdateUser(Long updateUser) {
 		this.updateUser = updateUser;
+	}
+
+	public Long getMinimumCallSetupId() {
+		return minimumCallSetupId;
+	}
+
+	public void setMinimumCallSetupId(Long minimumCallSetupId) {
+		this.minimumCallSetupId = minimumCallSetupId;
 	}
 
 }

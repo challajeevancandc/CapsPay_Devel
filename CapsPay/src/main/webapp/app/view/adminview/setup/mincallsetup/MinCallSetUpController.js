@@ -90,8 +90,12 @@ Ext.define('CapsPay.view.adminview.setup.mincallsetup.MinCallSetUpController', {
 		var contractCmb = this.lookupReference('gridContractNameCmb');
 		var formFieldValues = this.currentForm.getValues();
 		formFieldValues.contractId = contractCmb.getValue();
+		formFieldValues.unionId = this.lookupReference('contractUnoinLocalCmb').getRawValue();
+		formFieldValues.scheduleCode = this.lookupReference('contractUnoinScheduleCmb').getRawValue();
+		formFieldValues.occupationCode = this.lookupReference('occupationCodeCmb').getRawValue();
+		
 		if(this.currentForm.isValid()){
-			if (formFieldValues.hgMinCallAssignmentId != null && formFieldValues.hgMinCallAssignmentId != '') { // update the record
+			if (formFieldValues.minimumCallSetupId != null && formFieldValues.minimumCallSetupId != '') { // update the record
 				this.saveFormDetails(this.currentGrid, this.currentForm, formFieldValues, true);
 			} else { // new record saving
 				this.saveFormDetails(this.currentGrid, this.currentForm, formFieldValues, false);

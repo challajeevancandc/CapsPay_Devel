@@ -26,7 +26,7 @@ Ext.define('CapsPay.view.adminview.setup.mincallsetup.MinCallSetUpForm', {
 	{
 		fieldLabel : 'RV Rule Assignment Id',
 		hidden : true,
-		name : 'hgMinCallAssignmentId'
+		name : 'minimumCallSetupId'
 	}, {
 		fieldLabel : 'UpdateCount',
 		hidden : true,
@@ -48,7 +48,7 @@ Ext.define('CapsPay.view.adminview.setup.mincallsetup.MinCallSetUpForm', {
 		name : 'unionContractId',
 		reference : 'contractUnoinLocalCmb',
 		listeners : {
-			select : 'onContractUnionLocalSelect'
+			change : 'onContractUnionLocalSelect'
 		}
 	}, {
 		xtype : 'combo',
@@ -65,7 +65,7 @@ Ext.define('CapsPay.view.adminview.setup.mincallsetup.MinCallSetUpForm', {
 		name : 'contractUnionScheduleId',
 		reference : 'contractUnoinScheduleCmb',
 		listeners : {
-			select : 'onContractUnionLocalScheduleSelect'
+			change : 'onContractUnionLocalScheduleSelect'
 		}
 	}, {
 		xtype : 'combo',
@@ -79,6 +79,7 @@ Ext.define('CapsPay.view.adminview.setup.mincallsetup.MinCallSetUpForm', {
 		displayField : 'occupationCode',
 		queryMode : 'local',
 		forceSelection : true,
+		reference : 'occupationCodeCmb',
 		name : 'contractUnionScheduleOccupationId'
 	}, {
 		xtype : 'combo',

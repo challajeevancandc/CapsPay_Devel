@@ -64,7 +64,7 @@ Ext.define('CapsPay.view.adminview.setup.mincallsetup.MinCallSetUp', {
 			width : 40
 		}, {
 			text : 'RV Rule Assignment Id',
-			dataIndex : 'hgMinCallAssignmentId',
+			dataIndex : 'minimumCallSetupId',
 			minWidth : 150,
 			//flex : 1,
 			hidden : true

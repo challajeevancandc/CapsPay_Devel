@@ -8,7 +8,7 @@ public class MinimumCallSetupDto implements Serializable {
 
 	private static final long serialVersionUID = 4274533111796656670L;
 	
-	private Long hgMinCallAssignmentId;
+	private Long minimumCallSetupId;
 	private Long contractId;
 	private String dayType;
 	private String dayNumber;
@@ -37,11 +37,11 @@ public class MinimumCallSetupDto implements Serializable {
 	private String scheduleName;
 	private String userId;
 	
-	public Long getHgMinCallAssignmentId() {
-		return hgMinCallAssignmentId;
+	public Long getMinimumCallSetupId() {
+		return minimumCallSetupId;
 	}
-	public void setHgMinCallAssignmentId(Long hgMinCallAssignmentId) {
-		this.hgMinCallAssignmentId = hgMinCallAssignmentId;
+	public void setMinimumCallSetupId(Long minimumCallSetupId) {
+		this.minimumCallSetupId = minimumCallSetupId;
 	}
 	public Long getContractId() {
 		return contractId;
@@ -193,6 +193,7 @@ public class MinimumCallSetupDto implements Serializable {
 	public void setUnionJurisdictionId(Long unionJurisdictionId) {
 		this.unionJurisdictionId = unionJurisdictionId;
 	}*/
+	
 	public String getScheduleName() {
 		return scheduleName;
 	}
