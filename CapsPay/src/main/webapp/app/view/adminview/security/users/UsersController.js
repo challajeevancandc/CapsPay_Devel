@@ -12,7 +12,7 @@ Ext.define('CapsPay.view.adminview.security.users.UsersController', {
 	 */
 	mixins : [ 'CapsPay.util.CommonToolbarFunction' ],
 	alias : 'controller.security-users-viewctrl',
-	previousSelectedRoles : null,
+	previousSelectedRoles : [],
 	
 	// On Grid Data selection populate detail form
 	onGridRecordSelect : function(view, selectedRecord, item, index, event) {
