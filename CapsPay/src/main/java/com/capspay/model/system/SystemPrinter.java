@@ -19,7 +19,7 @@ import com.capspay.model.setup.Office;
 
 @NamedQueries({
 	@NamedQuery(name="SystemPrinter.getSystemPrinterList" , 
-	                      query="SELECT s FROM SystemPrinter s WHERE s.deleted = 0 ")
+	                      query="SELECT s FROM SystemPrinter s WHERE s.deleted = 0 ORDER BY s.printerName")
 })
 
 @Entity
