@@ -102,11 +102,7 @@ public class ClientGrossCostCode implements Serializable {
 	}
 
 	public void setClientGrossCostCodeId(Long clientGrossCostCodeId) {
-		if(clientGrossCostCodeId == null){
-			this.clientGrossCostCodeId = 0L;
-		}else{
-			this.clientGrossCostCodeId = clientGrossCostCodeId;
-		}
+		this.clientGrossCostCodeId = clientGrossCostCodeId;
 	}
 
 	public Long getClientId() {
@@ -145,8 +141,7 @@ public class ClientGrossCostCode implements Serializable {
 		return contractUnionScheduleOccupationId;
 	}
 
-	public void setContractUnionScheduleOccupationId(
-			Long contractUnionScheduleOccupationId) {
+	public void setContractUnionScheduleOccupationId(Long contractUnionScheduleOccupationId) {
 		this.contractUnionScheduleOccupationId = contractUnionScheduleOccupationId;
 	}
 
