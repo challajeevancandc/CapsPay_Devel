@@ -35,7 +35,7 @@
 			END as isRecoup
 	          ,t1.UPDATE_DATETIME AS updateDatetime
 	          ,t1.update_user AS updateUser
-	         <!--  ,t2.USER_ID AS userId -->
+	          ,t2.USER_ID AS userId
       	FROM 
            pr_deduction_type t1
            LEFT OUTER JOIN pr_deduction_class prc ON t1.iddeduction_class = prc.iddeduction_class AND prc.deleted = 0 

@@ -6,15 +6,10 @@ import java.util.Date;
 
 import javax.persistence.Column;
 import javax.persistence.Entity;
-import javax.persistence.FetchType;
 import javax.persistence.GeneratedValue;
 import javax.persistence.GenerationType;
 import javax.persistence.Id;
-import javax.persistence.JoinColumn;
-import javax.persistence.OneToOne;
 import javax.persistence.Table;
-
-import com.capspay.model.common.DeductionClass;
 
 @Entity
 @Table(name = "pr_deduction_type")
@@ -95,10 +90,6 @@ public class DeductionType implements Serializable {
 
 	@Column(name = "update_user")
 	private Long updateUser;
-
-	@OneToOne(orphanRemoval = true, fetch = FetchType.EAGER)
-	@JoinColumn(name = "iddeduction_class", updatable = false, insertable = false)
-	DeductionClass deductionClassObj;
 
 	public Long getDeductionTypeId() {
 		return deductionTypeId;
@@ -290,14 +281,6 @@ public class DeductionType implements Serializable {
 
 	public void setUpdateUser(Long updateUser) {
 		this.updateUser = updateUser;
-	}
-
-	public DeductionClass getDeductionClassObj() {
-		return deductionClassObj;
-	}
-
-	public void setDeductionClassObj(DeductionClass deductionClassObj) {
-		this.deductionClassObj = deductionClassObj;
 	}
 
 }

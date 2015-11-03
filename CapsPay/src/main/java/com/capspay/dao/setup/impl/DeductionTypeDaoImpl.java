@@ -15,7 +15,6 @@ import org.springframework.stereotype.Repository;
 import com.capspay.dao.setup.DeductionTypeDao;
 import com.capspay.dto.combo.DeductionTypeComboDto;
 import com.capspay.dto.setup.DeductionTypeDto;
-import com.capspay.model.common.DeductionClass;
 import com.capspay.model.setup.DeductionType;
 
 @Repository
@@ -51,18 +50,6 @@ public class DeductionTypeDaoImpl implements DeductionTypeDao {
 		logger.info("DeductionTypeDaoImpl -> saveOrUpateDeductionType");
 		deductionType = entityManager.merge(deductionType);
 		return deductionType;
-	}
-
-	/**
-	 * Get DeductionClass information based upon symmetryTaxId
-	 */
-	
-	@Override
-	public DeductionClass getDeductionClassById(final Long deductionClassId){
-		logger.info("DeductionTypeDaoImpl -> getDeductionClassById");
-		DeductionClass deductionClass = new DeductionClass();
-		deductionClass = (DeductionClass)entityManager.find(DeductionClass.class, deductionClassId);
-		return deductionClass;
 	}
 	
 	/**
