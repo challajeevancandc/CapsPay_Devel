@@ -48,7 +48,10 @@ Ext.define('CapsPay.view.adminview.setup.contractunionbenefits.ContractUnionBene
 	onUnionLocalSelect : function(cmb, rec, eOpts) {
 	var contractUnionCmb = this.lookupReference('unionLocalCombo');
 	var contractUnionBenefitStore = this.getStore('setupContractUnionBenefitList');
-	
+	//clear store of grid
+	contractUnionBenefitStore.removeAll();
+	// reset form value
+	this.lookupReference('contractUnionBenefitForm').reset();
 	if (contractUnionCmb.getValue()) {
 		// To populate Contract Union Benefit List based on UnionLocalId
 		contractUnionBenefitStore.getProxy().setExtraParams({

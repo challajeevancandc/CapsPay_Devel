@@ -78,7 +78,7 @@ Ext.define('CapsPay.view.adminview.setup.contractunionbenefits.ContractUnionBene
 					width : '25%',
 					name : 'contractUnionId',
 					listeners : {
-						select : 'onUnionLocalSelect'
+						change : 'onUnionLocalSelect'
 					}
 				} ],
 
