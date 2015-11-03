@@ -64,7 +64,7 @@ Ext.define('CapsPay.view.adminview.security.users.UsersController', {
 					  var grid = me.lookupReference('userRolesGrid');
 			          var view = grid.getView();
 			          var selModel = grid.getSelectionModel();
-			          var recordsToSelect = Ext.Array.filter(records, function (record) { return (record.data.securityUserRoleId == 1) ? true : false; });
+			          var recordsToSelect = Ext.Array.filter(records, function (record) { return (record.data.isChecked == 1) ? true : false; });
 			          me.previousSelectedRoles =  recordsToSelect;    
 			          if (view.viewReady) {
 			                	selModel.select(recordsToSelect);
@@ -146,11 +146,16 @@ Ext.define('CapsPay.view.adminview.security.users.UsersController', {
 		if (me.previousSelectedRoles) {
 			for(var i= 0 ; i < currentSelectedRoles.length; i++) {
 				for(var j = 0 ; j < me.previousSelectedRoles.length ; j++){
-					if(currentSelectedRoles[i].get('securityRoleId') == me.previousSelectedRoles[j].get('securityRoleId')) {
+					if(currentSelectedRoles[i].get('securityUserRoleId') == me.previousSelectedRoles[j].get('securityUserRoleId')) {
 						me.previousSelectedRoles.pop(me.previousSelectedRoles[j]);
+						currentSelectedRoles.pop(currentSelectedRoles[i]);
 						j=0;
+						i=0;
+						break;
 					}
 				}
+				
+				//i= 0;
 			}
 			for(var j = 0 ; j < me.previousSelectedRoles.length ; j++) {
 				me.previousSelectedRoles[j].set('deleted',1);
