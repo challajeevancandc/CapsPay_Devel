@@ -19,7 +19,23 @@ Ext.define('CapsPay.view.adminview.system.systemprinters.SystemPrinterModel', {
 		                rootProperty: ''
 		            }
 		        }
-		}
+		},
+		// for office combo list
+		officeList : {
+			model : 'CapsPay.model.setup.Office',
+			autoLoad : true,
+			proxy : {
+				type : 'ajax',
+				url : 'officeController/getOfficeComboList',
+				extraParams:{
+					isVirtualOffice : 0
+				},
+				reader : {
+					type : 'json',
+					rootProperty : ''
+				}
+			}
+		},
 	}
    
 });

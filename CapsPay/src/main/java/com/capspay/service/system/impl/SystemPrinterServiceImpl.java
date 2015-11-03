@@ -51,6 +51,7 @@ public class SystemPrinterServiceImpl extends ConcurrencyControllServiceUtility 
 		}
 		return systemPrinterDtoList;
 		} catch (Exception e) {
+			e.printStackTrace();
 			throw e;
 		}
 		
@@ -80,6 +81,9 @@ public class SystemPrinterServiceImpl extends ConcurrencyControllServiceUtility 
 			systemPrinter.setUpdateCount(systemPrinterDto.getUpdateCount()+1);
 		}
 		systemPrinter.setUpdateDatetime(new Date());
+		if (systemPrinter.getOfficeId() == null) {
+			systemPrinter.setOfficeId(0L);
+		}
 		systemPrinter = this.systemPrinterDao.saveOrUpateSystemPrinters(systemPrinter);
 		BeanUtils.copyProperties(systemPrinter, systemPrinterDto);
 		if(systemPrinterDto.getDeleted() != 1){
@@ -89,6 +93,7 @@ public class SystemPrinterServiceImpl extends ConcurrencyControllServiceUtility 
 		}
 		return systemPrinterDto;
         } catch (Exception e) {
+        	e.printStackTrace();
     		throw e;
     	}
 	}

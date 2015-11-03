@@ -29,5 +29,28 @@ Ext.define('CapsPay.view.adminview.system.systemprinters.SystemPrinterController
 						formValues.printerId = null;
 						// code to copy record
 						this.addDuplicateRecord(this.lookupReference('systemPrinterGrid'), printerForm, formValues);
+					},
+					// overriding save functionality
+					onSaveBtnClick : function(btn) {
+						debugger;
+						this.currentForm = this.lookupReference('systemPrinterForm');
+						this.currentGrid = this.lookupReference('systemPrinterGrid');
+						var officeStore = this.getStore('officeList');
+						var office = this.lookupReference('officeListCombo').getValue();
+						var officeId = null;
+						if (office == undefined || office == null) {
+							officeId = this.lookupReference('officeListCombo').setValue(officeStore.first().data.officeId);
+						}
+						var formFieldValues = this.currentForm.getValues();
+						if (office == undefined || office == null) {
+							formFieldValues.officeId = officeId.getValue();
+						}
+						// Mixin - function to save the form
+						// update the record
+						if (formFieldValues.printerId != null && formFieldValues.printerId != '') {
+							this.saveFormDetails(this.currentGrid, this.currentForm, formFieldValues, true);
+						} else { // new record saving
+							this.saveFormDetails(this.currentGrid, this.currentForm, formFieldValues, false);
+						}
 					}
 				});
