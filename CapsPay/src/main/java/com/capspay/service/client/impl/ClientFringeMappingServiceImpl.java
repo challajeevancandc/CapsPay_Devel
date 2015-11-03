@@ -93,7 +93,7 @@ public class ClientFringeMappingServiceImpl extends ConcurrencyControllServiceUt
 			if (!duplicate) {
 				BeanUtils.copyProperties(clientFringeMappingDto, clientFringeMapping);
 				
-				if (clientFringeMapping.getClientFringeMappingId().equals("") || clientFringeMapping.getClientFringeMappingId() <= 0) {
+				if (clientFringeMapping.getClientFringeMappingId() == null || clientFringeMapping.getClientFringeMappingId() <= 0) {
 					clientFringeMapping.setClientFringeMappingId(null);
 					clientFringeMapping.setUpdateCount(0);
 				} else {
