@@ -120,7 +120,6 @@ Ext.define('CapsPay.view.adminview.client.clientexpensecostcodes.ClientExpenseCo
 							}
 						},
 						prodComboList : {
-							//model : 'CapsPay.model.system.HireLocation',
 							fields:[{name : 'prod'}],
 							autoLoad : false,
 							data : [

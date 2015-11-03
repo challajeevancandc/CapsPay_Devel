@@ -94,20 +94,5 @@
 	ORDER BY COALESCE(t5.union_id, ''), COALESCE(t6.schedule_name, ''), COALESCE(t7.occ_code, ''), t1.contract_type, t1.budget, t1.work_zone, t1.prod 
 
 </select>
-
-<select id="costCodeBudgetList" resultType="com.capspay.dto.client.ClientExpenseCostCodeBudgetDto">
-	 SELECT lookup_name AS lookupName,
-			idLookup AS lookupId,
-			value AS value,
-			deleted AS deleted,
-			update_count AS updateCount,
-			update_user AS updateUser
-	 FROM  dbo.su_lookup
-	 WHERE 	deleted = 0
-			AND lookup_name = 'BUDGET'
-     ORDER BY lookup_name,
-			value; 
-
-</select>
 </mapper>
 

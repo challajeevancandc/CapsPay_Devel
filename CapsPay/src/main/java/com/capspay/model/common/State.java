@@ -13,7 +13,7 @@ import javax.persistence.Table;
 
 @NamedQueries({
 	@NamedQuery(name="State.getStateList" , 
-	                      query="SELECT s FROM State s")
+	                      query="SELECT s FROM State s ORDER BY s.name")
 })
 
 @Entity

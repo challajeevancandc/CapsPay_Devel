@@ -43,7 +43,7 @@ public class ClientExpenseCostCodeDto implements Serializable {
 	private String scheduleName;
 	private String occupationCode;
 	private String expenseCode;
-	//private String userId; // logged in Name
+	private String userId; 
 
 	public Long getClientExpenseCostCodeId() {
 		return clientExpenseCostCodeId;
@@ -294,12 +294,12 @@ public class ClientExpenseCostCodeDto implements Serializable {
 		this.expenseCode = expenseCode;
 	}
 
-	/*public String getUserId() {
+	public String getUserId() {
 		return userId;
 	}
 
 	public void setUserId(String userId) {
 		this.userId = userId;
-	}*/
+	}
 
 }
