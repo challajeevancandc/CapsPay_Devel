@@ -26,7 +26,6 @@ Ext.define('CapsPay.view.adminview.security.roles.RolesController', {
 				// calling this mixin function to enable the toolbar
 				// buttons like save/delete/duplicate
 				this.enableButtonsOnRecordSelection(this.currentForm);
-				debugger;
 				//load roles list based upon user
 				this.getSecurableList(selectedRecord.get('securityRoleId'));
 			}
@@ -40,7 +39,6 @@ Ext.define('CapsPay.view.adminview.security.roles.RolesController', {
 			});
 			securableListStore.load(function(records,operation,success){
 				if(success) {
-					debugger;
 					Ext.MessageBox.hide();
 					if(securableListStore.getCount() > 0 ) {
 						  var grid = me.lookupReference('roleSecurablesGrid');
@@ -240,18 +238,20 @@ Ext.define('CapsPay.view.adminview.security.roles.RolesController', {
 			var formValues = this.currentForm.getValues();
 			debugger;
 			var currentSelectedSecurables = securablesGrid.getSelectionModel().getSelection();
-			
-			for(var i= 0 ; i < currentSelectedSecurables.length; i++) {
-				for(var j = 0 ; j < me.previousSelectedSecurables.length ; j++){
+			var i= 0;
+			var j = 0;
+			for( i= 0 ; i < currentSelectedSecurables.length; i++) {
+				for( j = 0 ; j < me.previousSelectedSecurables.length ; j++){
 					if(currentSelectedSecurables[i].get('securableRoleId') == me.previousSelectedSecurables[j].get('securableRoleId')) {
 						debugger;
 						me.previousSelectedSecurables.pop(me.previousSelectedSecurables[j]);
 						currentSelectedSecurables.pop(currentSelectedSecurables[i]);
 						j=0;
+						i=0;
 						break ;
 					}
 				}
-				i= 0;
+				//i= 0;
 			}
 			
 			for(var j = 0 ; j < me.previousSelectedSecurables.length ; j++) {
