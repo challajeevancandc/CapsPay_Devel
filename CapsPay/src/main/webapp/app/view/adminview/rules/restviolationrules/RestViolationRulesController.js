@@ -250,14 +250,13 @@ Ext.define('CapsPay.view.adminview.rules.restviolationrules.RestViolationRulesCo
 		var dailyBand2 = this.lookupReference('dailyBand2').getValue();
 		var dailyBand3 = this.lookupReference('dailyBand3').getValue();
 		// daily band duration
-		var cmbRule1DurationDaily = this.lookupReference('cmbRule1DurationDaily').getValue();
-		var cmbRule2DurationDaily = this.lookupReference('cmbRule2DurationDaily').getValue();
-		var cmbRule3DurationDaily = this.lookupReference('cmbRule3DurationDaily').getValue();
+		var cmbRule1DurationDaily = this.lookupReference('cmbRule1DurationDaily');//.getValue();
+		var cmbRule2DurationDaily = this.lookupReference('cmbRule2DurationDaily');//.getValue();
+		var cmbRule3DurationDaily = this.lookupReference('cmbRule3DurationDaily');//.getValue();
 		// daily penalty pmt
-		var cmbRule1PaymentDaily = this.lookupReference('cmbRule1PaymentDaily').getValue();
-		var cmbRule2PaymentDaily = this.lookupReference('cmbRule2PaymentDaily').getValue();
-		var cmbRule3PaymentDaily = this.lookupReference('cmbRule3PaymentDaily').getValue();
-		
+		var cmbRule1PaymentDaily = this.lookupReference('cmbRule1PaymentDaily');//.getValue();
+		var cmbRule2PaymentDaily = this.lookupReference('cmbRule2PaymentDaily');//.getValue();
+		var cmbRule3PaymentDaily = this.lookupReference('cmbRule3PaymentDaily');//.getValue();
 		if((this.lookupReference('portalToPortalCheckBox').getValue()) &&
 		((this.lookupReference('includeTravelAmCheckBox').getValue())||(this.lookupReference('includeTravelPmCheckBox').getValue())
 				||(this.lookupReference('includeMakeupAmCheckBox').getValue())||(this.lookupReference('includeMakeupAmCheckBox').getValue()))		
@@ -266,21 +265,41 @@ Ext.define('CapsPay.view.adminview.rules.restviolationrules.RestViolationRulesCo
 			return false;
 		}
 		
-		if((parseFloat(dailyBand1) > 0) && (((cmbRule1DurationDaily == null) || (cmbRule1DurationDaily.length <= 0) && ((cmbRule1PaymentDaily != null)&&(cmbRule1PaymentDaily.length > 0)) )
+		/*if((parseFloat(dailyBand1) > 0) && (((cmbRule1DurationDaily == null) || (cmbRule1DurationDaily.length <= 0) && ((cmbRule1PaymentDaily != null)&&(cmbRule1PaymentDaily.length > 0)) )
 		|| ((cmbRule1DurationDaily != null) && (cmbRule1DurationDaily.length > 0) && ((cmbRule1PaymentDaily == null) || (cmbRule1PaymentDaily.length <= 0)))		
 		) ) {
 			Helper.showMessage('Error','Either both or neither of the Daily Band 1 rules must be completed',null,Ext.MessageBox.ERROR);
 			return false;
-		}
+		}*/
 		
-		if((parseFloat(dailyBand2) > 0) && (((cmbRule2DurationDaily == null) || (cmbRule2DurationDaily.length <= 0) && ((cmbRule2PaymentDaily != null)&&(cmbRule2PaymentDaily.length > 0)) )
+		if((parseFloat(dailyBand1) > 0) && (((cmbRule1DurationDaily.getRawValue() == '') || (cmbRule1DurationDaily.getRawValue().trim().length <= 0) && ((cmbRule1PaymentDaily.getRawValue().trim() != '')&&(cmbRule1PaymentDaily.getRawValue().trim().length > 0)) )
+				|| ((cmbRule1DurationDaily.getRawValue().trim() != '') && (cmbRule1DurationDaily.getRawValue().trim().length > 0) && ((cmbRule1PaymentDaily.getRawValue().trim() == '') || (cmbRule1PaymentDaily.getRawValue().trim().length <= 0)))		
+				) ) {
+					Helper.showMessage('Error','Either both or neither of the Daily Band 1 rules must be completed',null,Ext.MessageBox.ERROR);
+					return false;
+				}
+		
+		/*if((parseFloat(dailyBand2) > 0) && (((cmbRule1DurationDaily == null) || (cmbRule2DurationDaily.length <= 0) && ((cmbRule2PaymentDaily != null)&&(cmbRule2PaymentDaily.length > 0)) )
 				|| ((cmbRule2DurationDaily != null) && (cmbRule2DurationDaily.length > 0) && ((cmbRule2PaymentDaily == null) || (cmbRule2PaymentDaily.length <= 0)))		
 				) ) {
 					Helper.showMessage('Error','Either both or neither of the Daily Band 2 rules must be completed',null,Ext.MessageBox.ERROR);
 					return false;
+				}*/
+		
+		if((parseFloat(dailyBand2) > 0) && (((cmbRule1DurationDaily.getRawValue().trim() == '') || (cmbRule1DurationDaily.getRawValue().length <= 0) && ((cmbRule2PaymentDaily.getRawValue().trim() != '')&&(cmbRule2PaymentDaily.getRawValue().trim().length > 0)) )
+				|| ((cmbRule1DurationDaily.getRawValue().trim() != '') && (cmbRule1DurationDaily.getRawValue().trim().length > 0) && ((cmbRule2PaymentDaily.getRawValue().trim() == '') || (cmbRule2PaymentDaily.getRawValue().trim().length <= 0)))		
+				) ) {
+					Helper.showMessage('Error','Either both or neither of the Daily Band 2 rules must be completed',null,Ext.MessageBox.ERROR);
+					return false;
 				}
-		if((parseFloat(dailyBand3) > 0) && (((cmbRule3DurationDaily == null) || (cmbRule3DurationDaily.length <= 0) && ((cmbRule3PaymentDaily != null)&&(cmbRule3PaymentDaily.length > 0)) )
+		/*if((parseFloat(dailyBand3) > 0) && (((cmbRule3DurationDaily == null) || (cmbRule3DurationDaily.length <= 0) && ((cmbRule3PaymentDaily != null)&&(cmbRule3PaymentDaily.length > 0)) )
 				|| ((cmbRule3DurationDaily != null) && (cmbRule3DurationDaily.length > 0) && ((cmbRule3PaymentDaily == null) || (cmbRule3PaymentDaily.length <= 0)))		
+				) ) {
+					Helper.showMessage('Error','Either both or neither of the Daily Band 3 rules must be completed',null,Ext.MessageBox.ERROR);
+					return false;
+				}*/
+		if((parseFloat(dailyBand3) > 0) && (((cmbRule3DurationDaily.getRawValue().trim() == '') || (cmbRule3DurationDaily.getRawValue().trim().length <= 0) && ((cmbRule3PaymentDaily.getRawValue().trim() != '')&&(cmbRule3PaymentDaily.getRawValue().trim().length > 0)) )
+				|| ((cmbRule3DurationDaily.getRawValue().trim() != '') && (cmbRule3DurationDaily.getRawValue().trim().length > 0) && ((cmbRule3PaymentDaily.getRawValue().trim() == '') || (cmbRule3PaymentDaily.getRawValue().trim().length <= 0)))		
 				) ) {
 					Helper.showMessage('Error','Either both or neither of the Daily Band 3 rules must be completed',null,Ext.MessageBox.ERROR);
 					return false;
