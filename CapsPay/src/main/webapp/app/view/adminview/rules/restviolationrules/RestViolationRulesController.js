@@ -50,12 +50,14 @@ Ext.define('CapsPay.view.adminview.rules.restviolationrules.RestViolationRulesCo
 					if(records.length > 0){
 						me.lookupReference('effectiveDateList').setValue(restViolationRuleEfectiveDateComboStore.first().data.effectiveDate);
 						me.lookupReference('effectiveDate').setValue(new Date(restViolationRuleEfectiveDateComboStore.first().data.effectiveDate));
+						//load rest violation rule detail
+						me.fetchRestViolationRuleDetail(selectedRecord.get('restViolationRuleId'),me.lookupReference('effectiveDate').getRawValue());
 					}
 				}
 			});
 			
-			//load rest violation rule detail
-			me.fetchRestViolationRuleDetail(selectedRecord.get('restViolationRuleId'),null);
+			/*//load rest violation rule detail
+			me.fetchRestViolationRuleDetail(selectedRecord.get('restViolationRuleId'),null);*/
 		}
 	},
 	
