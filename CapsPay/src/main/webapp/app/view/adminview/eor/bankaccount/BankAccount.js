@@ -191,11 +191,13 @@ Ext.define('CapsPay.view.adminview.eor.bankaccount.BankAccount', {
 			text : 'Max Comp',
 			minWidth : 100,
 			hidden : true,
+			renderer:  Ext.util.Format.numberRenderer('0.00'),
 			dataIndex : 'maxComputerWrittenCheck'
 		}, {
 			text : 'Max Hand',
 			minWidth : 100,
 			hidden : true,
+			renderer:  Ext.util.Format.numberRenderer('0.00'),
 			dataIndex : 'maxHandWrittenCheck'
 		}, {
 			text : 'IdEor',
