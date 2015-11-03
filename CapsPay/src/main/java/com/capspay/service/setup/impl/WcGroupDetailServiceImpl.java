@@ -49,6 +49,7 @@ public class WcGroupDetailServiceImpl extends ConcurrencyControllServiceUtility 
 			}
 			return wcGroupDetailDtoList;
 		} catch (Exception e) {
+			e.printStackTrace();
 			throw e;
 		}
 	}
@@ -85,6 +86,7 @@ public class WcGroupDetailServiceImpl extends ConcurrencyControllServiceUtility 
 			}
 			return wcGroupDetailDto;
 		} catch (Exception e) {
+			e.printStackTrace();
 			throw e;
 		}
 	}

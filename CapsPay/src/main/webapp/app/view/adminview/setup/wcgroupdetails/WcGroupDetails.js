@@ -118,24 +118,28 @@ Ext.define('CapsPay.view.adminview.setup.wcgroupdetails.WcGroupDetails', {
 			text : 'Based On Hours',
 			minWidth : 150,
 			flex : 1,
+			inputValue : 1,
+			uncheckedValue : 0,
 			dataIndex : 'isBasedOnHours'
 		}, {
 			xtype: 'checkcolumn',
 			text : 'Exclude Corps',
 			minWidth : 120,
 			flex : 1,
+			inputValue : 1,
+			uncheckedValue : 0,
 			dataIndex : 'isExcludeCorporations'
 		}, {
 			text : 'Rate',
 			minWidth : 200,
 			flex : 1,
-			renderer:  Ext.util.Format.numberRenderer('0.00'),
+			renderer:  Ext.util.Format.numberRenderer('0.0000'),
 			dataIndex : 'rate'
 		}, {
 			text : 'Limit',
 			minWidth : 200,
 			flex : 1,
-			renderer:  Ext.util.Format.numberRenderer('0.00'),
+			renderer:  Ext.util.Format.numberRenderer('0.0000'),
 			dataIndex : 'limit'
 		}, {
 			text : 'Effective Date',
