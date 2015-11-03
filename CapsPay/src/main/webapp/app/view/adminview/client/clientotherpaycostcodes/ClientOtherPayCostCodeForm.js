@@ -88,6 +88,7 @@ Ext.define('CapsPay.view.adminview.client.clientotherpaycostcodes.ClientOtherPay
 				displayField : 'occupationCode',
 				queryMode : 'local',
 				forceSelection : true,
+				reference : 'contractUnoinScheduleOccupationCmb',
 				name : 'contractUnionScheduleOccupationId'
 			}, {
 				xtype : 'combo',
@@ -179,6 +180,7 @@ Ext.define('CapsPay.view.adminview.client.clientotherpaycostcodes.ClientOtherPay
 				valueField : 'otherPayDefinitionId',
 				displayField : 'otherPayCode',
 				queryMode : 'local',
+				reference : 'otherPayDefinitionCmb',
 				name : 'otherPayDefinitionId'
 			}, 
 			{
@@ -278,7 +280,7 @@ Ext.define('CapsPay.view.adminview.client.clientotherpaycostcodes.ClientOtherPay
 					fieldLabel : 'Last updated By'
 				}, {
 					xtype : 'displayfield',
-					name : 'updateUser'
+					name : 'userId'
 				}, {
 					xtype : 'displayfield',
 					labelSeparator : '',
