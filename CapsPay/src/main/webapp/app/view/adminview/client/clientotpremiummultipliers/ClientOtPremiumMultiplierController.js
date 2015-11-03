@@ -66,10 +66,12 @@ Ext.define('CapsPay.view.adminview.client.clientotpremiummultipliers.ClientOtPre
 						}
 						formFieldValues.otPremiumBasedOn = otPremiumBasedOn.getValue();
 						//Mixin - function to save the form
-						if (formFieldValues.clientOtPremiumMultiplierId != null && formFieldValues.clientOtPremiumMultiplierId != '') { // update the record
-							this.saveFormDetails(this.currentGrid, this.currentForm, formFieldValues, true);
-						} else { // new record saving
-							this.saveFormDetails(this.currentGrid, this.currentForm, formFieldValues, false);
+						if(this.isValidContent()) {
+							if (formFieldValues.clientOtPremiumMultiplierId != null && formFieldValues.clientOtPremiumMultiplierId != '') { // update the record
+								this.saveFormDetails(this.currentGrid, this.currentForm, formFieldValues, true);
+							} else { // new record saving
+								this.saveFormDetails(this.currentGrid, this.currentForm, formFieldValues, false);
+							}
 						}
 					},
 					
@@ -81,5 +83,40 @@ Ext.define('CapsPay.view.adminview.client.clientotpremiummultipliers.ClientOtPre
 						var saveBtn = Ext.ComponentQuery.query('button[text="Save"]', this.getView())[0];
 						if (saveBtn != undefined)
 							saveBtn.setDisabled(true);
+					},
+					
+					isValidContent : function() {
+						var me = this ;
+						var otBasedCombo = me.lookupReference('otBasedOnHrsCombo');
+						var htgMultiplier = me.lookupReference('htgMultiplierField');
+						var otPremiumMultiplierField = me.lookupReference('otPremiumMultiplierField');
+						var otPremiumMultiplierDecimalField = me.lookupReference('otPremiumMultiplierDecimalField');
+						if(otBasedCombo.getValue().length <= 0){
+							Helper.showMessage('Error', 'You must select an OT based-on value', null, Ext.MessageBox.ERROR);
+							otBasedCombo.focus();
+							return false;
+						}
+						
+						if((htgMultiplier.getRawValue() != '') || (htgMultiplier.getRawValue().length < 3) || (htgMultiplier.getValue() <= 100) || (htgMultiplier.getValue() > 2000))
+						{
+							Helper.showMessage('Error', 'You must enter an HTG Mult > 100, where 150 = 1.5x', null, Ext.MessageBox.ERROR);
+							htgMultiplier.focus();
+							return false;
+						}
+						
+						if((otPremiumMultiplierField.getRawValue() != '') || (otPremiumMultiplierField.getRawValue().length < 3) || (otPremiumMultiplierField.getValue() <= 100) || (otPremiumMultiplierField.getValue() > 2000))
+						{
+							Helper.showMessage('Error', 'You must enter an OT Prem Mult > 100, where 150 = 1.5x', null, Ext.MessageBox.ERROR);
+							otPremiumMultiplierField.focus();
+							return false;
+						}
+						
+						if((otPremiumMultiplierDecimalField.getRawValue() != '') || (otPremiumMultiplierDecimalField.getRawValue().length < 3) || (otPremiumMultiplierDecimalField.getValue() <= 1.5) || (otPremiumMultiplierDecimalField.getValue() > 20))
+						{
+							Helper.showMessage('Error', 'You must enter an OT Prem Mult Decimal > 1.5, where 1.65 = 1.65x', null, Ext.MessageBox.ERROR);
+							otPremiumMultiplierDecimalField.focus();
+							return false;
+						}
+						return true;
 					}
 				});

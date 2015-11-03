@@ -56,6 +56,7 @@ Ext.define('CapsPay.view.adminview.client.clientotpremiummultipliers.ClientOtPre
 					    keyNavEnabled: false,
 					    allowBlank:false,
 					    mouseWheelEnabled: false,
+					    reference : 'htgMultiplierField',
 						name:'htgMultiplier'
 					},
 					{
@@ -70,6 +71,7 @@ Ext.define('CapsPay.view.adminview.client.clientotpremiummultipliers.ClientOtPre
 					    keyNavEnabled: false,
 					    mouseWheelEnabled: false,
 					    allowBlank:false,
+					    reference : 'otPremiumMultiplierField',
 						name:'otPremiumMultiplier'
 					},
 					{
@@ -79,6 +81,7 @@ Ext.define('CapsPay.view.adminview.client.clientotpremiummultipliers.ClientOtPre
 						maxLength:9,
 						decimalPrecision:6,
 						allowBlank : false,
+						reference : 'otPremiumMultiplierDecimalField',
 						name : 'otPremiumMultiplierDecimal'
 					}, {
 						xtype : 'container',
