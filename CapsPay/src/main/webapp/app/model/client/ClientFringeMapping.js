@@ -172,5 +172,8 @@ Ext.define('CapsPay.model.client.ClientFringeMapping', {
 			}, {
 				name : 'updateUser',
 				type : 'int'
+			}, {
+				name : 'userId',
+				type : 'string'
 			} ]
 });
