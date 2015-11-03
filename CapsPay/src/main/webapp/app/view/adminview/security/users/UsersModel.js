@@ -42,6 +42,9 @@ Ext.define('CapsPay.view.adminview.security.users.UsersModel',
 			autoLoad : true,
 			autoDestroy : true,
 			proxy : {
+				extraParams : {
+					isVirtualOffice : 0
+				},
 				type : 'ajax',
 				url : 'officeController/getOfficeComboList',
 				reader : {
