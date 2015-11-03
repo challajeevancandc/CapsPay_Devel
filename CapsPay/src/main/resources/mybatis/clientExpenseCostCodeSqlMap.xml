@@ -23,7 +23,7 @@
 			t1.deleted AS deleted,
 			t1.update_count AS updateCount,
 			t1.update_datetime AS updateDatetime,
-<!-- 			su.user_id AS userId, -->
+			su.user_id AS userId,
 			t1.update_user AS updateUser,
 			t1.idexpense_assignment AS clientExpenseCostCodeId,
 			COALESCE(t1.tk1_val, '') AS tk1Value,
@@ -68,7 +68,7 @@
 			t1.deleted AS deleted,
 			t1.update_count AS updateCount,
 			t1.update_datetime AS updateDatetime,
-<!-- 			su.user_id AS userId, -->
+			su.user_id AS userId,
 			t1.update_user AS updateUser,
 			t1.idexpense_assignment AS clientExpenseCostCodeId,
 			COALESCE(t1.tk1_val, '') AS tk1Value,

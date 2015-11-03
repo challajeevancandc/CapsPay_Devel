@@ -24,6 +24,8 @@
 			t1.deleted AS deleted,
 			t1.update_count AS updateCount,
 			t1.update_user AS updateUser,
+			su.user_id AS userId,
+			t1.update_user AS updateUser,
 			t1.idother_pay_assignment AS clientOtherPayCostCodeId,
 			COALESCE(t1.tk1_val, '') AS tk1Value,
 			COALESCE(t1.tk2_val, '') AS tk2Value,
@@ -41,6 +43,7 @@
 		LEFT OUTER JOIN ax_union_local t5 ON t4.idunionlocal = t5.idunionlocal AND t5.deleted = 0
 		LEFT OUTER JOIN hg_schedule t6 ON t6.idschedule = t1.idschedule AND t6.deleted = 0
 		LEFT OUTER JOIN hg_schedule_occupation t7 ON t7.idscheduleoccupation = t1.idscheduleoccupation AND t7.deleted = 0
+		LEFT OUTER JOIN sys_security_user su ON su.idsecurity_user = t1.update_user
 	WHERE t1.deleted = 0
 		AND t1.idcontract = #{contractId}
 		AND t1.idclient = #{clientId}
@@ -74,6 +77,8 @@
 			t1.deleted AS deleted,
 			t1.update_count AS updateCount,
 			t1.update_user AS updateUser,
+			su.user_id AS userId,
+			t1.update_user AS updateUser,
 			t1.idother_pay_assignment AS clientOtherPayCostCodeId,
 			COALESCE(t1.tk1_val, '') AS tk1Value,
 			COALESCE(t1.tk2_val, '') AS tk2Value,
@@ -91,6 +96,7 @@
 		LEFT OUTER JOIN ax_union_local t5 ON t4.idunionlocal = t5.idunionlocal AND t5.deleted = 0
 		LEFT OUTER JOIN hg_schedule t6 ON t6.idschedule = t1.idschedule AND t6.deleted = 0
 		LEFT OUTER JOIN hg_schedule_occupation t7 ON t7.idscheduleoccupation = t1.idscheduleoccupation AND t7.deleted = 0
+		LEFT OUTER JOIN sys_security_user su ON su.idsecurity_user = t1.update_user
 	WHERE t1.deleted = 0
 		AND t1.idother_pay_assignment = #{clientOtherPayCostCodeId}
 	ORDER BY COALESCE(t5.union_id, ''),
