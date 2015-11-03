@@ -70,7 +70,7 @@ Ext.define('CapsPay.view.adminview.setup.unionholidays.UnionHolidayForm', {
 			fieldLabel : 'Last updated By'
 		}, {
 			xtype : 'displayfield',
-			name : 'updateUser'
+			name : 'userId'
 		}, {
 			xtype : 'displayfield',
 			labelSeparator : '',

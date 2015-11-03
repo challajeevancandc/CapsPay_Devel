@@ -12,20 +12,32 @@ Ext.define('CapsPay.view.adminview.setup.unionholidays.UnionHolidayController', 
 		this.lookupReference('cmbHolidayName').setValue(field.getValue());
 	},
 	onContractSelect : function(cmb, rec, eOpts) {
-		var contractNameCmb = this.lookupReference('gridContractNameCmb');
-		var unionLocalStore = this.getStore('contractUnionComboListByContractId');
+		var me = this;
+		var contractNameCmb = me.lookupReference('gridContractNameCmb');
+		var unionLocalStore = me.getStore('contractUnionComboListByContractId');
 		
 		if (contractNameCmb.getValue()) {
 			// To populate Union Local Combo based on contractID
 			unionLocalStore.getProxy().setExtraParams({
 				'contractId' : contractNameCmb.getValue()
 			});
-			unionLocalStore.load();
+			unionLocalStore.load(function(records, operation, success){
+				if(success) {
+					//clear store of grid
+					me.getStore('setupUnionHolidaysList').removeAll();
+					// reset form value
+					me.lookupReference('unionHolidayForm').reset();
+					if(records.length > 0) {
+						me.lookupReference('gridContractUnoinLocalCmb').select(unionLocalStore.first().data.unionLocalId);
+						me.lookupReference('gridContractUnoinLocalCmb').fireEvent('select');
+					}
+				}
+			});
 		}
 	},
 	onContractUnionLocalSelect : function(cmb, rec, eOpts) {
 		var contractNameCmb = this.lookupReference('gridContractNameCmb');
-		var unionLocalId = cmb.getSelectedRecord().get('unionLocalId');
+		var unionLocalId = this.lookupReference('gridContractUnoinLocalCmb').getValue();
 		var unionHolidayStore = this.getStore('setupUnionHolidaysList');
 		
 		if (unionLocalId) {
@@ -51,6 +63,8 @@ Ext.define('CapsPay.view.adminview.setup.unionholidays.UnionHolidayController', 
 		var formFieldValues = this.currentForm.getValues();
 		formFieldValues.contractId = this.lookupReference('gridContractNameCmb').getValue();
 		formFieldValues.unionLocalId = this.lookupReference('gridContractUnoinLocalCmb').getValue();
+		formFieldValues.holidayCode = this.lookupReference('cmbHolidayName').getRawValue();
+		formFieldValues.holidayName = this.lookupReference('cmbHolidayName').getSelectedRecord().get('holidayName');
 		// update the record
 		if (formFieldValues.unionHolidayId != null && formFieldValues.unionHolidayId != '') { 
 			this.saveFormDetails(this.currentGrid, this.currentForm, formFieldValues, true);

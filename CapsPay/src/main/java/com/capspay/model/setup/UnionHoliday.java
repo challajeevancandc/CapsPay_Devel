@@ -48,11 +48,7 @@ public class UnionHoliday implements Serializable {
 	}
 
 	public void setUnionHolidayId(Long unionHolidayId) {
-		if(unionHolidayId == null){
-			this.unionHolidayId = 0L;
-		}else{
-			this.unionHolidayId = unionHolidayId;
-		}
+		this.unionHolidayId = unionHolidayId;
 	}
 
 	public Long getHolidayDefinitionId() {
