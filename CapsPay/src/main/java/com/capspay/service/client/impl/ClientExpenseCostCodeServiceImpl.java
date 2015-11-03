@@ -14,7 +14,6 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import com.capspay.dao.client.ClientExpenseCostCodeDao;
-import com.capspay.dto.client.ClientExpenseCostCodeBudgetDto;
 import com.capspay.dto.client.ClientExpenseCostCodeDto;
 import com.capspay.model.client.ClientExpenseCostCode;
 import com.capspay.service.client.ClientExpenseCostCodeService;
@@ -90,19 +89,6 @@ public class ClientExpenseCostCodeServiceImpl extends ConcurrencyControllService
 				clientExpenseCostCodeDto = clientExpenseCostCodeDao.getClientExpenseCostCodeListById(clientExpenseCostCodeDto.getClientExpenseCostCodeId());
 			}
 			return clientExpenseCostCodeDto;
-		} catch (Exception e) {
-			e.printStackTrace();
-			throw e;
-		}
-	}
-
-	@Override
-	public List<ClientExpenseCostCodeBudgetDto> getClientExpenseCostCodeBudgeList() throws Exception {
-		logger.info("ClientExpenseCostCodeServiceImpl -> getClientExpenseCostCodeBudgeList");
-		List<ClientExpenseCostCodeBudgetDto> ClientExpenseCostCodeBudgetDtoList = new ArrayList<ClientExpenseCostCodeBudgetDto>();
-		try {
-			ClientExpenseCostCodeBudgetDtoList = clientExpenseCostCodeDao.getClientExpenseCostCodeBudgeList();
-			return ClientExpenseCostCodeBudgetDtoList;
 		} catch (Exception e) {
 			e.printStackTrace();
 			throw e;

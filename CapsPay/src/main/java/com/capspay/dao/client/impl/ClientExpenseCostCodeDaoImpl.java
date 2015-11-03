@@ -15,7 +15,6 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Repository;
 
 import com.capspay.dao.client.ClientExpenseCostCodeDao;
-import com.capspay.dto.client.ClientExpenseCostCodeBudgetDto;
 import com.capspay.dto.client.ClientExpenseCostCodeDto;
 import com.capspay.model.client.ClientExpenseCostCode;
 
@@ -50,14 +49,6 @@ public class ClientExpenseCostCodeDaoImpl implements ClientExpenseCostCodeDao {
 		logger.info("ClientExpenseCostCodeDaoImpl -> saveOrUpdateClientExpenseCostCode");
 		clientExpenseCostCode = entityManager.merge(clientExpenseCostCode);
 		return clientExpenseCostCode;
-	}
-
-	@Override
-	public List<ClientExpenseCostCodeBudgetDto> getClientExpenseCostCodeBudgeList() {
-		logger.info("ClientExpenseCostCodeDaoImpl -> getClientExpenseCostCodeBudgeList");
-		List<ClientExpenseCostCodeBudgetDto> clientExpenseCostCodeBudgetDtoList = new ArrayList<ClientExpenseCostCodeBudgetDto>();
-		clientExpenseCostCodeBudgetDtoList = sessionTemplate.selectList("clientExpenseCostCodeSqlMap.costCodeBudgetList");
-		return clientExpenseCostCodeBudgetDtoList;
 	}
 	
 	@Override

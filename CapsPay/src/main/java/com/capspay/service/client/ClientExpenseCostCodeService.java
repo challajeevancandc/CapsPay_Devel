@@ -2,7 +2,6 @@ package com.capspay.service.client;
 
 import java.util.List;
 
-import com.capspay.dto.client.ClientExpenseCostCodeBudgetDto;
 import com.capspay.dto.client.ClientExpenseCostCodeDto;
 
 public interface ClientExpenseCostCodeService {
@@ -11,6 +10,4 @@ public interface ClientExpenseCostCodeService {
 	
 	ClientExpenseCostCodeDto saveOrUpdateClientExpenseCostCodeDto(ClientExpenseCostCodeDto clientExpenseCostCodeDto) throws Exception;
 	
-	List<ClientExpenseCostCodeBudgetDto> getClientExpenseCostCodeBudgeList() throws Exception;
-
 }

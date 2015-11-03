@@ -93,6 +93,7 @@ Ext.define('CapsPay.view.adminview.client.clientexpensecostcodes.ClientExpenseCo
 				displayField : 'occupationCode',
 				queryMode : 'local',
 				forceSelection : true,
+				reference : 'contractUnoinScheduleOccupationCmb',
 				name : 'contractUnionScheduleOccupationId'
 			}, {
 				xtype : 'combo',
@@ -160,9 +161,6 @@ Ext.define('CapsPay.view.adminview.client.clientexpensecostcodes.ClientExpenseCo
 				bind : {
 					store : '{prodComboList}'
 				},
-				listConfig : {
-					minWidth : 300
-				},
 				maxWidth : 250,
 				valueField : 'prod',
 				displayField : 'prod',
@@ -184,6 +182,7 @@ Ext.define('CapsPay.view.adminview.client.clientexpensecostcodes.ClientExpenseCo
 				valueField : 'expenseDefinitionId',
 				displayField : 'expenseCode',
 				queryMode : 'local',
+				reference : 'expenseDefinitionCmb',
 				name : 'expenseDefinitionId'
 			}, 
 			{
@@ -283,7 +282,7 @@ Ext.define('CapsPay.view.adminview.client.clientexpensecostcodes.ClientExpenseCo
 					fieldLabel : 'Last updated By'
 				}, {
 					xtype : 'displayfield',
-					name : 'updateUser'
+					name : 'userId'
 				}, {
 					xtype : 'displayfield',
 					labelSeparator : '',

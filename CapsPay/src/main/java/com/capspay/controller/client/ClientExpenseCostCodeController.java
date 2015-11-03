@@ -14,7 +14,6 @@ import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.capspay.controller.ErrorHandlingController;
-import com.capspay.dto.client.ClientExpenseCostCodeBudgetDto;
 import com.capspay.dto.client.ClientExpenseCostCodeDto;
 import com.capspay.service.client.ClientExpenseCostCodeService;
 
@@ -65,18 +64,6 @@ public class ClientExpenseCostCodeController extends ErrorHandlingController {
 			
 			clientExpenseCostCodeDto = clientExpenseCostCodeService.saveOrUpdateClientExpenseCostCodeDto(clientExpenseCostCodeDto);
 			return clientExpenseCostCodeDto;
-		} catch (Exception e) {
-			throw e;
-		}
-	}
-	
-	@RequestMapping(value = "/clientExpenseCostCodeController/getClientExpenseCostCodeBudgeList", method = RequestMethod.GET)
-	public @ResponseBody
-	List<ClientExpenseCostCodeBudgetDto> getClientExpenseCostCodeBudgeList() throws Exception {
-		List<ClientExpenseCostCodeBudgetDto> clientExpenseCostCodeBudgetDtoList = new ArrayList<ClientExpenseCostCodeBudgetDto>();
-		try {
-			clientExpenseCostCodeBudgetDtoList = clientExpenseCostCodeService.getClientExpenseCostCodeBudgeList();
-			return clientExpenseCostCodeBudgetDtoList;
 		} catch (Exception e) {
 			throw e;
 		}

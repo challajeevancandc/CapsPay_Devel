@@ -128,9 +128,9 @@ Ext.define('CapsPay.model.client.ClientExpenseCostCode', {
 			}, {
 				name : 'updateUser',
 				type : 'int'
-			}/*,
+			},
 			{
 				name : 'userId',
-				type : 'int'
-			}*/]
+				type : 'string'
+			}]
 });
