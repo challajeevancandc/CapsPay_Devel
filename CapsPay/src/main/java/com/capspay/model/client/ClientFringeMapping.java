@@ -160,11 +160,7 @@ public class ClientFringeMapping implements Serializable {
 	}
 
 	public void setClientFringeMappingId(Long clientFringeMappingId) {
-		if(clientFringeMappingId == null){
-			this.clientFringeMappingId = 0L;
-		}else{
-			this.clientFringeMappingId = clientFringeMappingId;
-		}
+		this.clientFringeMappingId = clientFringeMappingId;
 	}
 
 	public Long getClientId() {
