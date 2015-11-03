@@ -1,7 +1,9 @@
 package com.capspay.dao.client.impl;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 import javax.persistence.EntityManager;
 import javax.persistence.PersistenceContext;
@@ -37,18 +39,14 @@ public class ClientFringeMappingDaoImpl implements ClientFringeMappingDao {
 	 * 
 	 * @return List of ClientFringeMapping
 	 */
-	@SuppressWarnings("unchecked")
 	@Override
-	public List<ClientFringeMapping> getAllClientFringeMappingList(Long clientId,Long fringeRuleId) {
+	public List<ClientFringeMappingDto> getAllClientFringeMappingList(Long clientId, Long fringeRuleId) {
 		logger.info("ClientFringeMappingDaoImpl -> getAllClientFringeMappingList");
-		List<ClientFringeMapping> clientFringeMappingList = new ArrayList<ClientFringeMapping>();
-		Query query = entityManager.createNamedQuery(ClientFringeMapping.GET_ALL_CLIENT_FINGE_MAPPING_LIST);
-		query.setParameter("clientId", clientId);
-		query.setParameter("fringeRuleId", fringeRuleId);
-		clientFringeMappingList = query.getResultList();
-		return clientFringeMappingList;
+		Map<String, Object> parameter = new HashMap<String, Object>();
+		parameter.put("clientId", clientId);
+		parameter.put("fringeRuleId", fringeRuleId);
+		return sessionTemplate.selectList("clientFringeMappingSqlMap.getAllClientFringeMappingList", parameter);
 	}
-	
 	/**
 	 * For adding/Updating/Deleting Client Fringe Mapping
 	 * 
@@ -91,5 +89,7 @@ public class ClientFringeMappingDaoImpl implements ClientFringeMappingDao {
 		logger.info("ClientFringeMappingDaoImpl -> checkForDuplicateSet");
 		return sessionTemplate.selectOne("clientFringeMappingSqlMap.checkForDuplicateSet",clientFringeMappingDto);
 	}
+
+	
 
 }

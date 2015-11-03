@@ -18,7 +18,6 @@ import com.capspay.dao.client.ClientFringeMappingDao;
 import com.capspay.dto.client.ClientFringeMappingDto;
 import com.capspay.dto.combo.FringeTypeComboDto;
 import com.capspay.model.client.ClientFringeMapping;
-import com.capspay.model.rules.FringeType;
 import com.capspay.service.client.ClientFringeMappingService;
 import com.capspay.service.common.ConcurrencyControllServiceUtility;
 
@@ -42,19 +41,9 @@ public class ClientFringeMappingServiceImpl extends ConcurrencyControllServiceUt
 	 */
 	@Override
 	public List<ClientFringeMappingDto> getAllClientFringeMappingList(Long clientId,Long fringeRuleId) throws Exception {
-		logger.info("ClientFringeMappingServiceImpl->getAllClientFringeMappingList");
+		logger.info("ClientFringeMappingServiceImpl-> getAllClientFringeMappingList");
 		try {
-			List<ClientFringeMapping> clientFringeMappingList = clientFringeMappingDao.getAllClientFringeMappingList(clientId, fringeRuleId);
-			List<ClientFringeMappingDto> clientFringeMappingDtoList = new ArrayList<ClientFringeMappingDto>();
-			
-			for(ClientFringeMapping clientFringeMapping : clientFringeMappingList){
-				ClientFringeMappingDto clientFringeMappingDto = new ClientFringeMappingDto();
-				BeanUtils.copyProperties(clientFringeMapping, clientFringeMappingDto);
-				FringeType fringeType = clientFringeMapping.getFringeType();
-				clientFringeMappingDto.setFringeType(fringeType.getFringeType());
-				clientFringeMappingDtoList.add(clientFringeMappingDto);
-			}
-			return clientFringeMappingDtoList;
+			return clientFringeMappingDao.getAllClientFringeMappingList(clientId, fringeRuleId);
 		} catch (BeansException e) {
 			e.printStackTrace();
 			throw e;

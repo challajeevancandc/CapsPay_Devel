@@ -16,4 +16,75 @@
 			AND t1.idfr_fringe_mapping != #{clientFringeMappingId}
     
     </select>
+     <select id="getAllClientFringeMappingList" resultType= "java.util.Map" parameterType= "com.capspay.dto.client.ClientFringeMappingDto">
+
+		SELECT  t1.idfr_fringe_mapping AS clientFringeMappingId,
+				t1.idclient AS clientId,
+				t1.idfr_fringe_rule AS fringeRuleId,
+				t1.idfr_fringe_type AS fringeTypeId,
+				frt.fringe_type AS fringeType,
+				t1.day_keys AS dayKeys,
+				t1.tk1_from AS tk1From,
+				t1.tk2_from AS tk2From,
+				t1.tk3_from AS tk3From,
+				t1.tk4_from AS tk4From,
+				t1.tk5_from AS tk5From,
+				t1.tk6_from AS tk6From,
+				t1.tk7_from AS tk7From,
+				t1.tk8_from AS tk8From,
+				t1.tk9_from AS tk9From,
+				t1.tk10_from AS tk10From,
+				t1.tk1_to AS tk1To,
+				t1.tk2_to AS tk2To,
+				t1.tk3_to AS tk3To,
+				t1.tk4_to AS tk4To,
+				t1.tk5_to AS tk5To,
+				t1.tk6_to AS tk6To,
+				t1.tk7_to AS tk7To,
+				t1.tk8_to AS tk8To,
+				t1.tk9_to AS tk9To,
+				t1.tk10_to AS tk10To,
+				t1.map_type AS mapType,
+				t1.tk1_val AS tk1Val,
+				t1.tk2_val AS tk2Val,
+				t1.tk3_val AS tk3Val,
+				t1.tk4_val AS tk4Val,
+				t1.tk5_val AS tk5Val,
+				t1.tk6_val AS tk6Val,
+				t1.tk7_val AS tk7Val,
+				t1.tk8_val AS tk8Val,
+				t1.tk9_val AS tk9Val,
+				t1.tk10_val AS tk10Val,
+				t1.deleted AS deleted,
+				t1.update_count AS updateCount,
+				t1.update_user AS updateUser,
+				su.user_id AS userId,
+				t1.update_datetime AS updateDatetime 
+		FROM fr_fringe_mapping t1
+		INNER JOIN fr_fringe_type frt ON frt.idfr_fringe_type = t1.idfr_fringe_type AND frt.deleted = 0
+		LEFT JOIN sys_security_user su ON su.idSecurity_user = t1.update_user AND su.deleted =0
+		WHERE t1.idclient = #{clientId}
+			AND t1.idfr_fringe_rule = #{fringeRuleId}
+			AND t1.deleted = 0
+		ORDER BY t1.idfr_fringe_type,
+			t1.day_keys,
+			t1.map_type,
+			t1.tk1_val,
+			t1.tk2_val,
+			t1.tk3_val,
+			t1.tk4_val,
+			t1.tk5_val,
+			t1.tk6_val,
+			t1.tk7_val,
+			t1.tk8_val,
+			t1.tk9_val,
+			t1.tk10_val,
+			t1.tk1_from,
+			t1.tk2_from,
+			t1.tk3_from,
+			t1.tk4_from,
+			t1.tk5_from 
+
+    
+    </select>
     </mapper>

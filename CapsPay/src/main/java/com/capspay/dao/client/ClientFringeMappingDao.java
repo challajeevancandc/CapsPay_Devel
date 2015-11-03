@@ -7,7 +7,9 @@ import com.capspay.model.client.ClientFringeMapping;
 
 public interface ClientFringeMappingDao {
 	
-	List<ClientFringeMapping> getAllClientFringeMappingList(Long clientId, Long fringeRuleId); 
+//	List<ClientFringeMapping> getAllClientFringeMappingList(Long clientId, Long fringeRuleId); 
+	
+	List<ClientFringeMappingDto> getAllClientFringeMappingList(Long clientId, Long fringeRuleId); 
 	
 	List<Object[]> getFringeLineComboListByFringeRule(Long fringeRuleId);
 	
