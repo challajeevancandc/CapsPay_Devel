@@ -16,11 +16,18 @@ Ext.define('CapsPay.view.adminview.client.clientcontracts.ClientContractsControl
 			populateClientContractListBasedUponClient : function() {
 				var clientCmb = Ext.ComponentQuery.query('#headerClientComboItemId')[0];
 				var clientContractListStore = this.getStore('clientContractList');
-				// load cost group combo based on eor selection header combo
-				Helper.getStoreRecordsBasedUponId(clientContractListStore, clientCmb);
+				
+				if (clientCmb.getValue()) {
+					// To populate Union Local Combo based on contractID
+					clientContractListStore.getProxy().setExtraParams({
+						'clientId' : clientCmb.getValue()
+					});
+					clientContractListStore.load();
+				}
 				
 				// load copy to client combo list
 				this.fetchClientList(Helper.getClientId(), '');
+
 			},
 			
 			onKeyEnter :  function(clientCombo, e){
@@ -48,11 +55,10 @@ Ext.define('CapsPay.view.adminview.client.clientcontracts.ClientContractsControl
 			
 			//overriding save functionality
 			onSaveBtnClick : function(btn) {
-				debugger;
 				this.currentForm = this.lookupReference('clientContractsForm');
 				this.currentGrid = this.lookupReference('clientContractsGrid');
 				var clientCmb = Ext.ComponentQuery.query('#headerClientComboItemId')[0];
-				var cmbContract = this.lookupReference('cmbContract').getRawValue();
+				var cmbContract = this.lookupReference('contractCmb').getRawValue();
 				var formFieldValues = this.currentForm.getValues();
 				formFieldValues.clientId = clientCmb.getValue();
 				formFieldValues.contractName = cmbContract;
