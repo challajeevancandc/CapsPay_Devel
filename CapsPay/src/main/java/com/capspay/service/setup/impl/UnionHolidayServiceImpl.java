@@ -54,7 +54,7 @@ public class UnionHolidayServiceImpl extends ConcurrencyControllServiceUtility i
 				checkConcurrencyControl(unionHoliday.getUpdateCount(),unionHolidayDto.getUpdateCount());
 			}
 			BeanUtils.copyProperties(unionHolidayDto, unionHoliday);
-			if(unionHoliday.getUnionHolidayId() <=0){
+			if(unionHoliday.getUnionHolidayId() == null || unionHoliday.getUnionHolidayId() <= 0){
 				unionHoliday.setUnionHolidayId(null);
 				unionHoliday.setUpdateCount(0);
 			}else{

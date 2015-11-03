@@ -14,7 +14,7 @@
           t1.idunionlocal AS unionLocalId,
           t1.deleted AS deleted,
           t1.update_count AS updateCount,
-<!--           su.user_id  -->
+          su.user_id AS userId,
           t1.update_user AS updateUser,
           t1.update_datetime AS updateDatetime
       FROM 
@@ -39,7 +39,7 @@
           t1.idunionlocal AS unionLocalId,
           t1.deleted AS deleted,
           t1.update_count AS updateCount,
-<!--           su.user_id  -->
+          su.user_id AS userId,
           t1.update_user AS updateUser,
           t1.update_datetime AS updateDatetime
       FROM 

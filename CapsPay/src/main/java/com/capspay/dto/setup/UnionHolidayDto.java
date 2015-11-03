@@ -17,17 +17,14 @@ public class UnionHolidayDto implements Serializable {
 	private Long updateUser;
 	private String holidayCode;
 	private String holidayName;
+	private String userId;
 
 	public Long getUnionHolidayId() {
 		return unionHolidayId;
 	}
 
 	public void setUnionHolidayId(Long unionHolidayId) {
-		if(unionHolidayId == null){
-			this.unionHolidayId = 0L;
-		}else{
-			this.unionHolidayId = unionHolidayId;
-		}
+		this.unionHolidayId = unionHolidayId;
 	}
 
 	public Long getHolidayDefinitionId() {
@@ -100,6 +97,14 @@ public class UnionHolidayDto implements Serializable {
 
 	public void setHolidayName(String holidayName) {
 		this.holidayName = holidayName;
+	}
+
+	public String getUserId() {
+		return userId;
+	}
+
+	public void setUserId(String userId) {
+		this.userId = userId;
 	}
 
 }
