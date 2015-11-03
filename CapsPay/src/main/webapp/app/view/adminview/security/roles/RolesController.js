@@ -237,12 +237,15 @@ Ext.define('CapsPay.view.adminview.security.roles.RolesController', {
 			var securablesGrid = this.lookupReference('roleSecurablesGrid');
 			var formValues = this.currentForm.getValues();
 			var currentSelectedSecurables = securablesGrid.getSelectionModel().getSelection();
+			var previouslySelectedCount = me.previousSelectedSecurables.length > 0 ? me.previousSelectedSecurables.length : 0;
 			
-			for(var i= 0 ; i < currentSelectedSecurables.length; i++) {
+			/*for(var i= 0 ; i < currentSelectedSecurables.length; i++) {
 				for(var j = 0 ; j < me.previousSelectedSecurables.length ; j++){
 					if(currentSelectedSecurables[i].get('securableRoleId') == me.previousSelectedSecurables[j].get('securableRoleId')) {
 						me.previousSelectedSecurables.pop(me.previousSelectedSecurables[j]);
 						currentSelectedSecurables.pop(currentSelectedSecurables[i]);
+						previousSelectedSecurables.splice(j,1);
+						currentSelectedSecurables.splice(i,1);
 						j=0;
 						i= 0;
 						break ;
@@ -254,7 +257,41 @@ Ext.define('CapsPay.view.adminview.security.roles.RolesController', {
 					me.previousSelectedSecurables[j].set('deleted',1);
 					currentSelectedSecurables.push(me.previousSelectedSecurables[j]);
 			}
+			*/
 			
+			var currentSelectedSecurablesCount = currentSelectedSecurables.length;
+			for(var i= 0 ; i < currentSelectedSecurables.length;) {
+				var deleteItem = false;
+				for(var j = 0 ; j < me.previousSelectedSecurables.length ; j++){
+					if(currentSelectedSecurables[i].get('securableRoleId') == me.previousSelectedSecurables[j].get('securableRoleId')) {
+						//previousSelectedSecurables.pop(previousSelectedSecurables[j]);
+						//currentSelectedSecurables.pop(currentSelectedSecurables[i]);
+						me.previousSelectedSecurables.splice(j,1);
+						currentSelectedSecurables.splice(i,1);
+						deleteItem = true;
+						break ;
+					}
+				}
+				if(deleteItem){
+					i= 0;
+				} else {
+					i++;
+				}
+			}
+			
+			if(currentSelectedSecurablesCount == 0){
+				for(var j = 0 ; j < me.previousSelectedSecurables.length ; j++) {
+						me.previousSelectedSecurables[j].set('deleted',1);
+						currentSelectedSecurables.push(me.previousSelectedSecurables[j]);
+				}
+			} else {
+				if(previouslySelectedCount != me.previousSelectedSecurables.length){
+				for(var j = 0 ; j < me.previousSelectedSecurables.length ; j++) {
+						me.previousSelectedSecurables[j].set('deleted',1);
+						currentSelectedSecurables.push(me.previousSelectedSecurables[j]);
+				}
+			}
+			}
 			
 			
 			var roleSecurablesMappingList = [];
