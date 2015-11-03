@@ -97,21 +97,21 @@ Ext.define('CapsPay.view.adminview.client.clientotpremiummultipliers.ClientOtPre
 							return false;
 						}
 						
-						if((htgMultiplier.getRawValue() != '') || (htgMultiplier.getRawValue().length < 3) || (htgMultiplier.getValue() <= 100) || (htgMultiplier.getValue() > 2000))
+						if((htgMultiplier.getRawValue() == '') || (htgMultiplier.getRawValue().length < 3) || (htgMultiplier.getValue() <= 100) || (htgMultiplier.getValue() > 2000))
 						{
 							Helper.showMessage('Error', 'You must enter an HTG Mult > 100, where 150 = 1.5x', null, Ext.MessageBox.ERROR);
 							htgMultiplier.focus();
 							return false;
 						}
 						
-						if((otPremiumMultiplierField.getRawValue() != '') || (otPremiumMultiplierField.getRawValue().length < 3) || (otPremiumMultiplierField.getValue() <= 100) || (otPremiumMultiplierField.getValue() > 2000))
+						if((otPremiumMultiplierField.getRawValue() == '') || (otPremiumMultiplierField.getRawValue().length < 3) || (otPremiumMultiplierField.getValue() <= 100) || (otPremiumMultiplierField.getValue() > 2000))
 						{
 							Helper.showMessage('Error', 'You must enter an OT Prem Mult > 100, where 150 = 1.5x', null, Ext.MessageBox.ERROR);
 							otPremiumMultiplierField.focus();
 							return false;
 						}
 						
-						if((otPremiumMultiplierDecimalField.getRawValue() != '') || (otPremiumMultiplierDecimalField.getRawValue().length < 3) || (otPremiumMultiplierDecimalField.getValue() <= 1.5) || (otPremiumMultiplierDecimalField.getValue() > 20))
+						if((otPremiumMultiplierDecimalField.getRawValue() == '') || (otPremiumMultiplierDecimalField.getRawValue().length < 3) || (parseFloat(otPremiumMultiplierDecimalField.getValue()) <= 1.5) || (parseFloat(otPremiumMultiplierDecimalField.getValue()) > 20))
 						{
 							Helper.showMessage('Error', 'You must enter an OT Prem Mult Decimal > 1.5, where 1.65 = 1.65x', null, Ext.MessageBox.ERROR);
 							otPremiumMultiplierDecimalField.focus();
