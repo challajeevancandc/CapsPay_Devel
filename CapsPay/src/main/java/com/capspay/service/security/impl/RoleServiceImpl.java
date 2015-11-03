@@ -71,17 +71,18 @@ public class RoleServiceImpl extends ConcurrencyControllServiceUtility implement
 			role.setUpdateDatetime(new Date());
 			role = roleDao.saveOrUpdateRole(role);
 			
-			if (securityRoleDto.getRoleSecurablesMappingDtoList() != null && !securityRoleDto.getRoleSecurablesMappingDtoList().isEmpty()) {
+			if (role.getDeleted() == 1) {
+				roleDao.deleteSecurables(role.getSecurityRoleId());
+			} else if (securityRoleDto.getRoleSecurablesMappingDtoList() != null && !securityRoleDto.getRoleSecurablesMappingDtoList().isEmpty()) {
 				for (RoleSecurablesMappingDto roleSecurablesMappingDto : securityRoleDto.getRoleSecurablesMappingDtoList()) {
-					
-					
 					RoleSecurablesMapping roleSecurablesMapping = new RoleSecurablesMapping();
 					BeanUtils.copyProperties(roleSecurablesMappingDto, roleSecurablesMapping);
 					roleSecurablesMapping.setSecurityRoleId(role.getSecurityRoleId());
-					roleSecurablesMapping.setUpdateCount(role.getUpdateCount());
-					roleSecurablesMapping.setUpdateCount(role.getDeleted());
+					System.out.println("RoleId::"+roleSecurablesMapping.getSecurityRoleId());
+					System.out.println("SecurableId::"+roleSecurablesMappingDto.getSecurableId());
+					System.out.println("Deleted::"+roleSecurablesMappingDto.getDeleted());
+					roleSecurablesMapping.setDeleted(roleSecurablesMappingDto.getDeleted());
 					roleSecurablesMapping.setUpdateDatetime(role.getUpdateDatetime());
-					
 					
 					if (roleSecurablesMappingDto.getSecurableRoleId() == null || roleSecurablesMappingDto.getSecurableRoleId() < 1) {
 						roleSecurablesMapping.setSecurableRoleId(null);
@@ -89,6 +90,8 @@ public class RoleServiceImpl extends ConcurrencyControllServiceUtility implement
 					roleSecurablesMapping = roleDao.saveOrUpdateRoleSecurables(roleSecurablesMapping);
 				}
 			}
+
+			BeanUtils.copyProperties(role, securityRoleDto);
 			return securityRoleDto;
 		} catch (Exception e) {
 			e.printStackTrace();
