@@ -12,7 +12,6 @@ import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Repository;
 
 import com.capspay.dao.setup.DeductionLimitDao;
-import com.capspay.model.common.DeductionClass;
 import com.capspay.model.setup.DeductionLimit;
 
 @Repository
@@ -48,18 +47,6 @@ public class DeductionLimitDaoImpl implements DeductionLimitDao {
 		logger.info("DeductionLimitDaoImpl -> saveOrUpateDeductionLimit");
 		deductionLimit = entityManager.merge(deductionLimit);
 		return deductionLimit;
-	}
-
-	/**
-	 * Get DeductionClass information based upon symmetryTaxId
-	 */
-	
-	@Override
-	public DeductionClass getDeductionClassById(final Long symmetryTaxId){
-		logger.info("DeductionLimitDaoImpl -> getDeductionClassById");
-		DeductionClass deductionClass = new DeductionClass();
-		deductionClass = (DeductionClass) entityManager.find(DeductionClass.class, symmetryTaxId);
-		return deductionClass;
 	}
 	
 	public void setEntityManager(EntityManager entityManager) {
