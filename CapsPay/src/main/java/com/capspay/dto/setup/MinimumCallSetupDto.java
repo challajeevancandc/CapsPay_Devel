@@ -34,6 +34,7 @@ public class MinimumCallSetupDto implements Serializable {
 	private Integer updateCount = 0;
 	private Date updateDatetime = new Date();
 	private Long updateUser;
+	private String scheduleName;
 	
 	public Long getHgMinCallAssignmentId() {
 		return hgMinCallAssignmentId;
@@ -195,5 +196,11 @@ public class MinimumCallSetupDto implements Serializable {
 	public void setUnionJurisdictionId(Long unionJurisdictionId) {
 		this.unionJurisdictionId = unionJurisdictionId;
 	}*/
+	public String getScheduleName() {
+		return scheduleName;
+	}
+	public void setScheduleName(String scheduleName) {
+		this.scheduleName = scheduleName;
+	}
 	
 }
