@@ -108,7 +108,7 @@ Ext.define('CapsPay.view.adminview.security.roles.Roles', {
 				text : 'SysSecurity Role Securable Id',
 				minWidth : 100,
 				hidden : true,
-				dataIndex : 'isChecked'
+				dataIndex : 'securableRoleId'
 			}, {
 				text : 'Security RoleId',
 				minWidth : 200,
@@ -128,7 +128,8 @@ Ext.define('CapsPay.view.adminview.security.roles.Roles', {
 				minWidth : 300,
 				flex : 1,
 				dataIndex : 'description'
-			}, {
+			},
+			{
 				text : 'Update Count',
 				minWidth : 100,
 				hidden : true,
