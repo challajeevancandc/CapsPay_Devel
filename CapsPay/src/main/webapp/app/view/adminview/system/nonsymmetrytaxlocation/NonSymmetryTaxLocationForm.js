@@ -54,6 +54,7 @@ Ext.define('CapsPay.view.adminview.system.nonsymmetrytaxlocation.NonSymmetryTaxL
 							allowBlank : false,
 							maxWidth : 400,
 							width : '70%',
+							reference : 'nonSymmetryTaxCmb',
 							name : 'nonSymmetryTaxId'
 						}, {
 							xtype : 'combo',
@@ -69,6 +70,7 @@ Ext.define('CapsPay.view.adminview.system.nonsymmetrytaxlocation.NonSymmetryTaxL
 							maxWidth : 200,
 							labelWidth : 60,
 							width : '30%',
+							reference : 'locationCmb',
 							name : 'locationId',
 							margin : '0 0 0 15px'
 						} ]
@@ -94,7 +96,7 @@ Ext.define('CapsPay.view.adminview.system.nonsymmetrytaxlocation.NonSymmetryTaxL
 							fieldLabel : 'Last updated By'
 						}, {
 							xtype : 'displayfield',
-							name : 'updateUser'
+							name : 'userId'
 						}, {
 							xtype : 'displayfield',
 							labelSeparator : '',

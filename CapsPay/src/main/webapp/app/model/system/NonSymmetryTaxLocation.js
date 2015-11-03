@@ -50,7 +50,7 @@ Ext.define('CapsPay.model.system.NonSymmetryTaxLocation', {
 				type : 'int'
 			},
 			{
-				name :'updateUserId',
+				name :'userId',
 				type : 'string'
 			},
 			{

@@ -20,7 +20,7 @@ public class NonSymmetryTaxLocationDto implements Serializable {
 	private String locationCode;
 	private String locationName;
 	private String locationState;
-	private String updateUserId; // login userId
+	private String userId; // login userId
 	
 	
 	public Long getNonSymmetryTaxLocationId() {
@@ -119,12 +119,12 @@ public class NonSymmetryTaxLocationDto implements Serializable {
 		this.locationState = locationState;
 	}
 
-	public String getUpdateUserId() {
-		return updateUserId;
+	public String getUserId() {
+		return userId;
 	}
 
-	public void setUpdateUserId(String updateUserId) {
-		this.updateUserId = updateUserId;
+	public void setUserId(String userId) {
+		this.userId = userId;
 	}
 
 }

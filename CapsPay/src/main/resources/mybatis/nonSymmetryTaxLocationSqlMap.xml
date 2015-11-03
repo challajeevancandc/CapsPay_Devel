@@ -18,7 +18,7 @@
 			t1.update_count AS updateCount,
 			t1.update_datetime AS updateDatetime,
 			t1.update_user AS updateUser,
-			t2.user_id AS updateUserId
+			t2.user_id AS userId
 	FROM pr_tax_non_symmetry_location t1
 	LEFT JOIN sys_security_user t2 ON t2.idsecurity_user = t1.update_user
 		INNER JOIN pr_tax_non_symmetry prtns ON prtns.idtax_non_symmetry = t1.idtax_non_symmetry
