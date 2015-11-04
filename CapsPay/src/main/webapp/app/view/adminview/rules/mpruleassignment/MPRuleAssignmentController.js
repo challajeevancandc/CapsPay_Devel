@@ -88,6 +88,7 @@ Ext.define('CapsPay.view.adminview.rules.mpruleassignment.MPRuleAssignmentContro
 		formFieldValues.unionId = this.lookupReference('contractUnoinLocalCmb').getRawValue();
 		formFieldValues.scheduleName = this.lookupReference('contractUnoinScheduleCmb').getRawValue();
 		formFieldValues.occupationCode = this.lookupReference('scheduleOccupationCmb').getRawValue();
+		formFieldValues.mpName = this.lookupReference('mpRuleCmb').getRawValue();
 		// update the record
 		if (formFieldValues.mealPenaltyAssignmentId != null && formFieldValues.mealPenaltyAssignmentId != '') { 
 			this.saveFormDetails(this.currentGrid, this.currentForm, formFieldValues, true);
