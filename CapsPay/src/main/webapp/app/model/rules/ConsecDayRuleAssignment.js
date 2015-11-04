@@ -44,10 +44,6 @@ Ext.define('CapsPay.model.rules.ConsecDayRuleAssignment', {
 				name : 'contractUnionScheduleOccupationId',
 				type : 'int'
 			},
-			/*{
-				name : 'idUnionjurisdiction',
-				type : 'int'
-			},*/
 			{
 				name : 'contractType',
 				type : 'string'
@@ -94,8 +90,13 @@ Ext.define('CapsPay.model.rules.ConsecDayRuleAssignment', {
 				convert : function(v, record) {
 					return Ext.util.Format.date(new Date(record.data.updateDatetime), Helper.getDefaultDateTimeFormat());
 				}
-			}, {
+			},
+			{
 				name : 'updateUser',
 				type : 'int'
+			},
+			{
+				name : 'userId',
+				type : 'string'
 			} ]
 });
