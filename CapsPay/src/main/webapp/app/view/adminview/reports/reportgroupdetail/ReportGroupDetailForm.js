@@ -46,6 +46,7 @@ Ext.define('CapsPay.view.adminview.reports.reportgroupdetail.ReportGroupDetailFo
 		bind : {
 			store : '{reportList}'
 		},
+		reference : 'reportCmb',
 		name : 'reportId'
 	}, {
 		xtype : 'checkbox',
