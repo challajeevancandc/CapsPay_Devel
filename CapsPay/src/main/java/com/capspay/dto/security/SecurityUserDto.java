@@ -11,7 +11,9 @@ public class SecurityUserDto implements Serializable {
 	private Long securityUserId;// userId
 	private Long officeId;
 	private Long clientId;
+	private String clientName;
 	private Long projectId;
+	private String projectName;
 	private String userId; // userName
 	private String firstName;
 	private String lastName;
@@ -280,4 +282,22 @@ public class SecurityUserDto implements Serializable {
 	public void setMessage(String message) {
 		this.message = message;
 	}
+
+	public String getClientName() {
+		return clientName;
+	}
+
+	public void setClientName(String clientName) {
+		this.clientName = clientName;
+	}
+
+	public String getProjectName() {
+		return projectName;
+	}
+
+	public void setProjectName(String projectName) {
+		this.projectName = projectName;
+	}
+	
+	
 }
