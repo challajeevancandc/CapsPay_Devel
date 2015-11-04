@@ -19,6 +19,14 @@ Ext.define('CapsPay.view.adminview.system.holidaydefinitions.HolidayDefinitionMo
 		                rootProperty: 'd'
 		            }
 		        }
+		},
+		holidayGroupComboList : {
+			fields : [ 'holidayGroup'],
+			data : [ {"holidayGroup" : "1"},
+			         {"holidayGroup" : "2"},
+			         {"holidayGroup" : "3"}
+			// ...
+			]
 		}
 	}
    
