@@ -20,7 +20,7 @@ Ext.define('CapsPay.model.security.User', {
 				type : 'int'
 			},
 			{
-				name : 'clientName',
+				name : 'clientName', 
 				type : 'string'
 			},
 			{
@@ -28,7 +28,7 @@ Ext.define('CapsPay.model.security.User', {
 				type : 'int'
 			},
 			{
-				name : 'projectName',
+				name : 'projectName', 
 				type : 'string'
 			},
 			{
@@ -47,10 +47,10 @@ Ext.define('CapsPay.model.security.User', {
 				name : 'email',
 				type : 'string'
 			},
-			{
-				name : 'flag',
+			/*{
+				name : 'flag', //
 				type : 'int'
-			},
+			},*/
 			{
 				name : 'isSupervisorFlag',
 				type : 'int'
