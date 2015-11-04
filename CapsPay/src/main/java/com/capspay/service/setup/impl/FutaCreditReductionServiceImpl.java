@@ -51,6 +51,7 @@ public class FutaCreditReductionServiceImpl extends ConcurrencyControllServiceUt
 			}
 			return result;
 		} catch (Exception e) {
+			e.printStackTrace();
 			throw e;
 		}
 	}
@@ -81,6 +82,7 @@ public class FutaCreditReductionServiceImpl extends ConcurrencyControllServiceUt
 			BeanUtils.copyProperties(futaCreditReduction, futaCreditReductionDto);
 			return futaCreditReductionDto;
 		} catch (Exception e) {
+			e.printStackTrace();
 			throw e;
 		}
 	}

@@ -1,7 +1,5 @@
 package com.capspay.dao.setup.impl;
 
-import java.text.DateFormat;
-import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -86,8 +84,8 @@ public class FutaCreditReductionDaoImpl implements FutaCreditReductionDao {
 
 		query.setParameter("state", futaCreditReduction.getState());
 		query.setParameter("year", futaCreditReduction.getYear());
-		DateFormat dateFormat = new SimpleDateFormat("yyyy-MM-dd");
-		String datestring = dateFormat.format(futaCreditReduction.getEffectiveDate());
+		/*DateFormat dateFormat = new SimpleDateFormat("yyyy-MM-dd");*/
+		String datestring = futaCreditReduction.getEffectiveDate();
 		query.setParameter("effectiveDate", datestring);
 		cnt = ((Number) query.getSingleResult()).longValue();
 

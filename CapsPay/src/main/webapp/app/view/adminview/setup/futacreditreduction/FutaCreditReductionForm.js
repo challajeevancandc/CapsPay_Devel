@@ -77,10 +77,8 @@ Ext.define('CapsPay.view.adminview.setup.futacreditreduction.FutaCreditReduction
 	}, {
 		xtype : 'datefield',
 		fieldLabel : 'Effective Date',
-		anchor : '70%',
-		maxWidth : 210,
 		format : Helper.getDefaultDateFormat(),
-		maxLength : 10,
+		maxWidth : 210,
 		name : 'effectiveDate'
 	}, {
 		xtype : 'container',
