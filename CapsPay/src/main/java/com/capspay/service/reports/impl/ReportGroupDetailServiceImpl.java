@@ -115,12 +115,7 @@ public class ReportGroupDetailServiceImpl extends ConcurrencyControllServiceUtil
 			reportGroupDetail.setUpdateDatetime(new Date());
 			reportGroupDetail = this.reportGroupDetailDao.saveOrUpateReportGroupDetail(reportGroupDetail);
 			BeanUtils.copyProperties(reportGroupDetail, reportGroupDetailDto);
-			if(reportGroupDetailDto.getDeleted() != 1){
-				Report report = this.reportGroupDetailDao.getReportById(reportGroupDetail.getReportId());
-				reportGroupDetailDto.setReportId(report.getReportId());
-				reportGroupDetailDto.setReportCode(report.getReportCode());
-				reportGroupDetailDto.setReportName(report.getReportName());
-			}
+			
 			return reportGroupDetailDto;
 		} catch (Exception e) {
 			throw e;
