@@ -32,7 +32,6 @@ Ext.define('CapsPay.view.adminview.system.systemprinters.SystemPrinterController
 					},
 					// overriding save functionality
 					onSaveBtnClick : function(btn) {
-						debugger;
 						this.currentForm = this.lookupReference('systemPrinterForm');
 						this.currentGrid = this.lookupReference('systemPrinterGrid');
 						var officeStore = this.getStore('officeList');

@@ -121,7 +121,7 @@ Ext.define('CapsPay.view.adminview.eor.bankaccount.BankAccountForm', {
 			fieldLabel : 'Bank Routing #',
 			name : 'bankRouteNumber',
 			maxWidth : 280,
-			maxLength : 9,
+			maxLength : 9
 			//flex : 1
 		}, {
 			fieldLabel : 'Branch #',
@@ -148,7 +148,7 @@ Ext.define('CapsPay.view.adminview.eor.bankaccount.BankAccountForm', {
 			fieldLabel : 'Direct Deposit Routing #',
 			name : 'directDepositingRouteNumber',
 			maxLength : 9,
-			maxWidth : 280,
+			maxWidth : 280
 		}, {
 			fieldLabel : 'Bank City',
 			name : 'city',

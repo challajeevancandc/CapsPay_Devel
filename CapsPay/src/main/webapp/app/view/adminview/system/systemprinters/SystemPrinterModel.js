@@ -35,7 +35,7 @@ Ext.define('CapsPay.view.adminview.system.systemprinters.SystemPrinterModel', {
 					rootProperty : ''
 				}
 			}
-		},
+		}
 	}
    
 });

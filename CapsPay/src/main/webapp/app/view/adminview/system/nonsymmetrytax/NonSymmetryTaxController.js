@@ -74,7 +74,6 @@ Ext.define('CapsPay.view.adminview.system.nonsymmetrytax.NonSymmetryTaxControlle
 		
     onSaveBtnClick : function(btn) {
     	var me = this;
-    	debugger;
     	me.currentForm = me.lookupReference('nonSymmetryTaxForm');
 		me.currentGrid = me.lookupReference('nonSymmetryTaxGrid');
 //		var formFieldValues = me.currentForm.getValues();
