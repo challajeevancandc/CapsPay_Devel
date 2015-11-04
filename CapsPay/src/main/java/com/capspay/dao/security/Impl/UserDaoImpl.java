@@ -75,6 +75,12 @@ public class UserDaoImpl implements UserDao {
 		logger.info("UserDaoImpl -> checkUniqueUser");
 		return sessionTemplate.selectOne("userSqlMap.checkUniqueUser", userId);
 	}
+	
+	@Override
+	public void deleteUserRoles(Long securityUserId) {
+		logger.info("UserDaoImpl -> deleteUserRoles");
+		sessionTemplate.update("userSqlMap.deleteUserRoles", securityUserId);
+	}
 
 	public void setEntityManager(EntityManager entityManager) {
 		this.entityManager = entityManager;
@@ -83,4 +89,6 @@ public class UserDaoImpl implements UserDao {
 	public void setSessionTemplate(SqlSessionTemplate sessionTemplate) {
 		this.sessionTemplate = sessionTemplate;
 	}
+
+	
 }

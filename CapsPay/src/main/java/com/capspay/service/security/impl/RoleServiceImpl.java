@@ -78,9 +78,6 @@ public class RoleServiceImpl extends ConcurrencyControllServiceUtility implement
 					RoleSecurablesMapping roleSecurablesMapping = new RoleSecurablesMapping();
 					BeanUtils.copyProperties(roleSecurablesMappingDto, roleSecurablesMapping);
 					roleSecurablesMapping.setSecurityRoleId(role.getSecurityRoleId());
-					System.out.println("RoleId::"+roleSecurablesMapping.getSecurityRoleId());
-					System.out.println("SecurableId::"+roleSecurablesMappingDto.getSecurableId());
-					System.out.println("Deleted::"+roleSecurablesMappingDto.getDeleted());
 					roleSecurablesMapping.setDeleted(roleSecurablesMappingDto.getDeleted());
 					roleSecurablesMapping.setUpdateDatetime(role.getUpdateDatetime());
 					
