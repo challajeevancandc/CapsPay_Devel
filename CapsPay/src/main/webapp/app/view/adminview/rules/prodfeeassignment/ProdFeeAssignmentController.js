@@ -97,6 +97,9 @@ Ext.define('CapsPay.view.adminview.rules.prodfeeassignment.ProdFeeAssignmentCont
 		var contractId = this.lookupReference('gridProdFeeAssignmentContractCmb').getValue();
 		var formFieldValues = this.currentForm.getValues();
 		formFieldValues.contractId = contractId;
+		formFieldValues.unionId = this.lookupReference('contractUnoinLocalCmb').getRawValue();
+		formFieldValues.scheduleName = this.lookupReference('contractUnoinScheduleCmb').getRawValue();
+		formFieldValues.occupationCode = this.lookupReference('scheduleOccupationCmb').getRawValue();
 		// update the record
 		if (formFieldValues.productionFeeAssignemntId != null && formFieldValues.productionFeeAssignemntId != '') { 
 			this.saveFormDetails(this.currentGrid, this.currentForm, formFieldValues, true);

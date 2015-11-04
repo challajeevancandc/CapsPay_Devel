@@ -81,6 +81,7 @@ Ext.define('CapsPay.view.adminview.rules.prodfeeassignment.ProdFeeAssignmentForm
 				selectOnFocus : true,
 				fieldLabel : 'Occ Code',
 				maxWidth : 400,
+				reference : 'scheduleOccupationCmb',
 				bind : {
 					store : '{contractUnionScheduleOccupationComboListByScheduleId}'
 				},
@@ -180,6 +181,7 @@ Ext.define('CapsPay.view.adminview.rules.prodfeeassignment.ProdFeeAssignmentForm
 					displayField : 'workStatusDescription',
 					queryMode : 'local',
 					maxWidth : 300,
+					allowBlank : false,
 					reference : 'dayTypeCmb',
 					bind : {
 						store : '{dayTypeComboList}'
@@ -249,7 +251,7 @@ Ext.define('CapsPay.view.adminview.rules.prodfeeassignment.ProdFeeAssignmentForm
 					fieldLabel : 'Last updated By'
 				}, {
 					xtype : 'displayfield',
-					name : 'updateUser'
+					name : 'userId'
 				}, {
 					xtype : 'displayfield',
 					labelSeparator : '',
