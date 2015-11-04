@@ -2,69 +2,69 @@
 "text":"Admin App",
 "expanded":true,
 "children":[
-{"text":"Admin App",'leaf':true,"iconCls":"app-icon"},
-{'text':"EOR",'iconCls':"content-icon","expanded":true,
+{"text":"Admin App",'leaf':true,"iconCls":"app-icon",securableName : "AdminNav", categoryName : ''},
+{'text':"EOR",'iconCls':"content-icon","expanded":true,securableName : "eor-category", categoryName : '',
 	'children':[
-	{'text':"EOR Employee",'leaf':true,'iconCls':"table-icon","xtype":'eor-eoremployee'},
-	{'text':"Consolidate",'leaf':true,'iconCls':"book-icon",'xtype':'main-eor-consolidate'},
-	{'text':"Pre-Invoice/Audit",'leaf':true,'iconCls':"book-icon",'xtype':'main-eor-preinvoiceaudit'},
-	{'text':"Invoicing",'leaf':true,'iconCls':"book-icon",'xtype':'main-eor-invoice'},
-	{'text':"Agent Maintenance",'leaf':true,'iconCls':"table-icon",'xtype':'main-eor-agentmaintenance'},
-	{'text':"Void/Adjustment",'leaf':true,'iconCls':"book-icon",'xtype':'eor-voidadjustments'}
+	{'text':"EOR Employee",'leaf':true,'iconCls':"table-icon","xtype":'eor-eoremployee',securableName : "EorEmployee", categoryName : 'eor-category'},
+	{'text':"Consolidate",'leaf':true,'iconCls':"book-icon",'xtype':'main-eor-consolidate',securableName : "Consolidate", categoryName : 'eor-category'},
+	{'text':"Pre-Invoice/Audit",'leaf':true,'iconCls':"book-icon",'xtype':'main-eor-preinvoiceaudit',securableName : "PreInvAudit", categoryName : 'eor-category'},
+	{'text':"Invoicing",'leaf':true,'iconCls':"book-icon",'xtype':'main-eor-invoice',securableName : "Invoicing", categoryName : 'eor-category'},
+	{'text':"Agent Maintenance",'leaf':true,'iconCls':"table-icon",'xtype':'main-eor-agentmaintenance',securableName : "AxAgent", categoryName : 'eor-category'},
+	{'text':"Void/Adjustment",'leaf':true,'iconCls':"book-icon",'xtype':'eor-voidadjustments',securableName : "VoidAdjustments", categoryName : 'eor-category'}
 	]
 },
 
-{'text':"Client",'iconCls':"content-icon","expanded":true,
+{'text':"Client",'iconCls':"content-icon","expanded":true,securableName : "client-category", categoryName : '',
 	'children':[
-	{'text':"Clients",'leaf':true,'iconCls':"table-icon","xtype":'client-client'},
-	{'text':"Client Billing Contact",'leaf':true,'iconCls':"table-icon","xtype":'client-clientbillingcontact'},
-	{'text':"Client Expense CostCodes",'leaf':true,'iconCls':"table-icon","xtype":'client-clientexpensecostcode'},
-	{'text':"Client Other Pay CostCodes",'leaf':true,'iconCls':"table-icon","xtype":'client-clientotherpaycostcode'},
-	{'text':"Client Gross CostCodes",'leaf':true,'iconCls':"table-icon","xtype":'client-clientgrosscostcode'},
-	{'text':"Projects",'leaf':true,'iconCls':"projects-icon","xtype":'client-projects'},
-	{'text':"Client Employees",'leaf':true,'iconCls':"table-icon","xtype":'client-clientemployees'},
-	{'text':"Truck Loading Dates",'leaf':true,'iconCls':"table-icon","xtype":'client-truckloadingdate'},
-	{'text':"Accrued Fringes",'leaf':true,'iconCls':"table-icon","xtype":'client-accruedfringes'}
+	{'text':"Clients",'leaf':true,'iconCls':"table-icon","xtype":'client-client',securableName : "ClClient", categoryName : 'client-category'},
+	{'text':"Client Billing Contact",'leaf':true,'iconCls':"table-icon","xtype":'client-clientbillingcontact',securableName : "ClClientBillingContact", categoryName : 'client-category'},
+	{'text':"Client Expense CostCodes",'leaf':true,'iconCls':"table-icon","xtype":'client-clientexpensecostcode',securableName : "AsExpenseAssignment", categoryName : 'client-category'},
+	{'text':"Client Other Pay CostCodes",'leaf':true,'iconCls':"table-icon","xtype":'client-clientotherpaycostcode',securableName : "AsOtherPayAssignment", categoryName : 'client-category'},
+	{'text':"Client Gross CostCodes",'leaf':true,'iconCls':"table-icon","xtype":'client-clientgrosscostcode',securableName : "ClClientGrossCCMapping", categoryName : 'client-category'},
+	{'text':"Projects",'leaf':true,'iconCls':"projects-icon","xtype":'client-projects',securableName : "ClProject", categoryName : 'client-category'},
+	{'text':"Client Employees",'leaf':true,'iconCls':"table-icon","xtype":'client-clientemployees',securableName : "EmEmployee", categoryName : 'client-category'},
+	{'text':"Truck Loading Dates",'leaf':true,'iconCls':"table-icon","xtype":'client-truckloadingdate',securableName : "VenueLoadDate", categoryName : 'client-category'},
+	{'text':"Accrued Fringes",'leaf':true,'iconCls':"table-icon","xtype":'client-accruedfringes',securableName : "TcFringeAccrual", categoryName : 'client-category'}
 	]
 },
-{'text':"Project",'iconCls':"content-icon","expanded":true,
+{'text':"Project",'iconCls':"content-icon","expanded":true,securableName : "project-category", categoryName : '',
 	'children':[
-	{'text':"Project Employees",'leaf':true,'iconCls':"table-icon",'xtype':'project-projectemployees'},
-	{'text':"Project Locations",'leaf':true,'iconCls':"table-icon",'xtype':'project-projectlocations'},
-	{'text':"Batches",'leaf':true,'iconCls':"book-icon",'xtype':'project-batches'},
-	{'text':"Project Accrued",'leaf':true,'iconCls':"table-icon",'xtype':'project-projectaccrued'},
-	{'text':"Report Group Detail",'leaf':true,'iconCls':"table-icon",'xtype':'project-reportgroupdetail'},
-	{'text':"Project Benefit Group",'leaf':true,'iconCls':"table-icon",'xtype':'project-projectbenefitgroup'},
-	{'text':"Project Batch Fees",'leaf':true,'iconCls':"table-icon",'xtype':'project-projectbatchfees'},
-	{'text':"Project Contracts",'leaf':true,'iconCls':"table-icon",'xtype':'project-projectcontract'}
+	{'text':"Project Employees",'leaf':true,'iconCls':"table-icon",'xtype':'project-projectemployees',securableName : "EmProjectEmployee", categoryName : 'project-category'},
+	{'text':"Project Locations",'leaf':true,'iconCls':"table-icon",'xtype':'project-projectlocations',securableName : "ClProjectLocation", categoryName : 'project-category'},
+	{'text':"Batches",'leaf':true,'iconCls':"book-icon",'xtype':'project-batches',securableName : "PaBatch", categoryName : 'project-category'},
+	{'text':"Project Accrued",'leaf':true,'iconCls':"table-icon",'xtype':'project-projectaccrued',securableName : "TcFringeAccrualProject", categoryName : 'project-category'},
+	{'text':"Report Group Detail",'leaf':true,'iconCls':"table-icon",'xtype':'project-reportgroupdetail',securableName : "RpReportGroupDetailProject", categoryName : 'project-category'},
+	{'text':"Project Benefit Group",'leaf':true,'iconCls':"table-icon",'xtype':'project-projectbenefitgroup',securableName : "ClProjectBenefitGroup", categoryName : 'project-category'},
+	{'text':"Project Batch Fees",'leaf':true,'iconCls':"table-icon",'xtype':'project-projectbatchfees',securableName : "ClProjectBatchFee", categoryName : 'project-category'},
+	{'text':"Project Contracts",'leaf':true,'iconCls':"table-icon",'xtype':'project-projectcontract',securableName : "ClProjectContract", categoryName : 'project-category'}
 	]
 },
-{'text':"Batch",'iconCls':"content-icon","expanded":true,
+{'text':"Batch",'iconCls':"content-icon","expanded":true,securableName : "batch-category", categoryName : '',
 	'children':[
-	{'text':"Timecards",'leaf':true,'iconCls':"timecards-icon",'xtype':'batch-timecard'},
-	{'text':"Batch Fees",'leaf':true,'iconCls':"table-icon",'xtype':'batch-batchfees'},
-	{'text':"Batch Deductions",'leaf':true,'iconCls':"table-icon",'xtype':'batch-batchdeduction'},
-	{'text':"Batch Expense CostCodes",'leaf':true,'iconCls':"table-icon",'xtype':'batch-batchexpensecostcode'},
-	{'text':"Batch Other Pay CostCodes",'leaf':true,'iconCls':"table-icon",'xtype':'batch-batchotherpaycostcode'},
-	{'text':"Batch Gross CostCodes",'leaf':true,'iconCls':"table-icon",'xtype':'batch-batchgrosscostcode'},
-	{'text':"Unclaimed Timecards",'leaf':true,'isWin':true,'iconCls':"timecards-icon",'xtype':'batch-unclaimedtimecard'}
+	{'text':"Timecards",'leaf':true,'iconCls':"timecards-icon",'xtype':'batch-timecard',securableName : "PcWorkBatch", categoryName : 'batch-category'},
+	{'text':"Batch Fees",'leaf':true,'iconCls':"table-icon",'xtype':'batch-batchfees',securableName : "PaBatchFee", categoryName : 'batch-category'},
+	{'text':"Batch Deductions",'leaf':true,'iconCls':"table-icon",'xtype':'batch-batchdeduction',securableName : "PaBatchDeduction", categoryName : 'batch-category'},
+	{'text':"Batch Expense CostCodes",'leaf':true,'iconCls':"table-icon",'xtype':'batch-batchexpensecostcode',securableName : "PaBatchExpenseAssignment", categoryName : 'batch-category'},
+	{'text':"Batch Other Pay CostCodes",'leaf':true,'iconCls':"table-icon",'xtype':'batch-batchotherpaycostcode',securableName : "PaBatchOtherPayAssignment", categoryName : 'batch-category'},
+	{'text':"Batch Gross CostCodes",'leaf':true,'iconCls':"table-icon",'xtype':'batch-batchgrosscostcode',securableName : "PaBatchGrossCCAssignment", categoryName : 'batch-category'},
+	{'text':"Unclaimed Timecards",'leaf':true,'isWin':true,'iconCls':"timecards-icon",'xtype':'batch-unclaimedtimecard',securableName : "UnclaimedTimecards", categoryName : 'batch-category'}
 	]
 },
-{'text':"Reports",'iconCls':"content-icon","expanded":true,
+{'text':"Reports",'iconCls':"content-icon","expanded":true,securableName : "report-category", categoryName : '',
 	'children':[
-	{'text':"Report Manager",'leaf':true,'iconCls':"table-icon",'xtype':'reports-reportmanager'},
-	{'text':"Submit Reports",'leaf':true,'iconCls':"table-icon",'xtype':'main-reports-submitreport'}
+	{'text':"Report Manager",'leaf':true,'iconCls':"table-icon",'xtype':'reports-reportmanager',securableName : "RpReportManager", categoryName : 'report-category'},
+	{'text':"Submit Reports",'leaf':true,'iconCls':"table-icon",'xtype':'main-reports-submitreport',securableName : "RpReportSub1", categoryName : 'report-category'}
 	]
 },
-{'text':"Inquiry",'iconCls':"content-icon","expanded":true,
+{'text':"Inquiry",'iconCls':"content-icon","expanded":true,securableName : "inquiry-category", categoryName : '',
 	'children':[
-	{'text':"Monthly Wage Count",'leaf':true,'iconCls':"table-icon",xtype:'inquiry-monthlywagecount'},
-	{'text':"Employee",'leaf':true,'iconCls':"table-icon",xtype:'inquiry-employee'},
-	{'text':"Batch",'leaf':true,'iconCls':"table-icon",xtype:'inquiry-batch'},
-	{'text':"Employee Check",'leaf':true,'iconCls':"table-icon",xtype:'inquiry-employeecheck'},
-	{'text':"Payroll History",'leaf':true,'iconCls':"table-icon",xtype:'inquiry-payrollhistory'},
-	{'text':"Duplicate Payments",'leaf':true,'iconCls':"table-icon",xtype:'inquiry-duplicatepayments'},
-	{'text':"Employee Worked By State",'leaf':true,'iconCls':"table-icon",xtype:'inquiry-employeeworkedbystate'}
+	{'text':"Monthly Wage Count",'leaf':true,'iconCls':"table-icon",xtype:'inquiry-monthlywagecount',securableName : "IqMonthlyWageCount", categoryName : 'inquiry-category'},
+	{'text':"Employee",'leaf':true,'iconCls':"table-icon",xtype:'inquiry-employee',securableName : "IqEmployee", categoryName : 'inquiry-category'},
+	{'text':"Batch",'leaf':true,'iconCls':"table-icon",xtype:'inquiry-batch',securableName : "IqTransaction", categoryName : 'inquiry-category'},
+	{'text':"Employee Check",'leaf':true,'iconCls':"table-icon",xtype:'inquiry-employeecheck',securableName : "IqEmployeeCheck", categoryName : 'inquiry-category'},
+	{'text':"Payroll History",'leaf':true,'iconCls':"table-icon",xtype:'inquiry-payrollhistory',securableName : "IqEmpPayrollHist", categoryName : 'inquiry-category'},
+	{'text':"Duplicate Payments",'leaf':true,'iconCls':"table-icon",xtype:'inquiry-duplicatepayments',securableName : "IqDuplicatePayments", categoryName : 'inquiry-category'},
+	{'text':"Employee Worked By State",'leaf':true,'iconCls':"table-icon",xtype:'inquiry-employeeworkedbystate',securableName : "IqEmployeeWorkedByState", categoryName : 'inquiry-category'}
 	]
 }
 ]

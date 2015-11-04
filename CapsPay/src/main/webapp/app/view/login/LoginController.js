@@ -36,8 +36,9 @@ Ext.define('CapsPay.view.login.LoginController', {
 						me.setLocalStorageValue(result);
 //						Helper.setLoginUserId(result.securityUserId);
 						// for permission
-						if(result.userSecurables)
-						Permission.setUserSecurablesList(result.userSecurables);
+						if(result.userSecurables) {
+							Permission.setUserSecurablesList(result.userSecurables);
+						}
 						if(result.userRoles){
 							Permission.setUserRolesList(result.userRoles);
 							//Permission.setIsMasterAdmin(Permission.isUserAdmin(result.userRoles));

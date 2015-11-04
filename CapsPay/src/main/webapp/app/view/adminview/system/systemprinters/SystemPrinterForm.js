@@ -71,7 +71,7 @@ Ext.define('CapsPay.view.adminview.system.systemprinters.SystemPrinterForm', {
 			fieldLabel : 'Report Printer',
 			width : '50%',
 			maxWidth : 170,
-			name : 'reportPrinter',
+			name : 'reportPrinter'
 			/*checked : true*/
 		}, {
 			xtype : 'checkbox',

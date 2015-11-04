@@ -31,7 +31,7 @@ public class UserRolesMapping implements Serializable {
 	private Long securityRoleId;
 
 	@Column(name = "Deleted")
-	private int roleDeleted = 0;
+	private int roleDeleted;
 
 	@Column(name = "update_count")
 	private Integer updateCount;

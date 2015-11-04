@@ -14,7 +14,6 @@ Ext.define('CapsPay.view.adminview.system.nonsymmetrytaxlocation.NonSymmetryTaxL
 		this.currentForm = this.lookupReference('nonSymmetryTaxLocationForm');
 		this.currentGrid = this.lookupReference('nonSymmetryTaxLocationGrid');
 		var formFieldValues = this.currentForm.getValues();
-		debugger;
 		formFieldValues.taxTypeDescription = this.lookupReference('nonSymmetryTaxCmb').getRawValue();
 		formFieldValues.locationName = this.lookupReference('locationCmb').getSelectedRecord().get('locationName');
 		if(this.currentForm.isValid()){
