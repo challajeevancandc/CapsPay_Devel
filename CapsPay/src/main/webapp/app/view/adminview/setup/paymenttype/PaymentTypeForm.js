@@ -297,7 +297,7 @@ Ext.define('CapsPay.view.adminview.setup.paymenttype.PaymentTypeForm', {
 			name : 'isUsage'
 		}, {
 			xtype : 'checkbox',
-			fieldLabel : 'Miscellaneuos Pay',
+			fieldLabel : 'Miscellaneous Pay',
 			labelWidth : 120,
 			margin : '0 0 0 10',
 			width : '25%',
@@ -305,7 +305,7 @@ Ext.define('CapsPay.view.adminview.setup.paymenttype.PaymentTypeForm', {
 			name : 'isMisc'
 		}, {
 			xtype : 'checkbox',
-			fieldLabel : 'Feasable',
+			fieldLabel : 'Feesable',
 			labelWidth : 90,
 			margin : '0 0 0 10',
 			width : '25%',
