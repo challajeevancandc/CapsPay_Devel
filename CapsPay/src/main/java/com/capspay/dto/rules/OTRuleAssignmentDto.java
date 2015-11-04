@@ -37,6 +37,7 @@ public class OTRuleAssignmentDto implements Serializable {
 	private Integer updateCount = 0;
 	private Date updateDatetime = new Date();
 	private Long updateUser;
+	private String userId;
 	
 	private String unionId;
 	private String scheduleName;
@@ -218,6 +219,12 @@ public class OTRuleAssignmentDto implements Serializable {
 	}
 	public void setOtRuleName(String otRuleName) {
 		this.otRuleName = otRuleName;
+	}
+	public String getUserId() {
+		return userId;
+	}
+	public void setUserId(String userId) {
+		this.userId = userId;
 	}
 	
 }

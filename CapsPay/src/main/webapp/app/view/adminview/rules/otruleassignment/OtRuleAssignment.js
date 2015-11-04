@@ -71,23 +71,23 @@ Ext.define('CapsPay.view.adminview.rules.otruleassignment.OtRuleAssignment', {
 			hidden : true,
 			dataIndex : 'otRuleId'
 		}, {
-			text : 'IdContract',
+			text : 'ContractId',
 			width : 100,
 			hidden : true,
-			dataIndex : 'idcontract'
+			dataIndex : 'contractId'
 		}, {
-			text : 'IdUnionContract',
+			text : 'ContractUnion Id',
 			width : 100,
 			hidden : true,
 			dataIndex : 'contractUnionId'
 		}, {
-			text : 'Id Schedule',
+			text : 'Schedule Id',
 			width : 100,
 			hidden : true,
 			align : 'center',
 			dataIndex : 'contractUnionScheduleId'
 		}, {
-			text : 'Id Schedule Occupation',
+			text : 'Schedule Occupation Id',
 			width : 100,
 			hidden : true,
 			dataIndex : 'contractUnionScheduleOccupationId'
@@ -101,11 +101,11 @@ Ext.define('CapsPay.view.adminview.rules.otruleassignment.OtRuleAssignment', {
 			width : 100,
 			dataIndex : 'unionId'
 		}, {
-			text : 'Schedule',
+			text : 'Schedule Name',
 			width : 100,
 			dataIndex : 'scheduleName'
 		}, {
-			text : 'Occ Code',
+			text : 'Occupation Code',
 			width : 100,
 			dataIndex : 'occupationCode'
 		}, {

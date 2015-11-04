@@ -89,6 +89,10 @@ Ext.define('CapsPay.view.adminview.rules.otruleassignment.OtRuleAssignmentContro
 		
 		var contractId = this.lookupReference('contractComboForOtRuleAssignment').getValue();
 		var formFieldValues = this.currentForm.getValues();
+		
+		formFieldValues.unionId = this.lookupReference('contractUnoinLocalCmb').getRawValue();
+		formFieldValues.scheduleName = this.lookupReference('contractUnoinScheduleCmb').getRawValue();
+		formFieldValues.occupationCode = this.lookupReference('scheduleOccupationCmb').getRawValue();
 		formFieldValues.contractId = contractId;
 		// update the record
 		if (formFieldValues.otRuleAssignmentId != null && formFieldValues.otRuleAssignmentId != '') { 

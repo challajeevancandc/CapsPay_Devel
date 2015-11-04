@@ -72,6 +72,7 @@ Ext.define('CapsPay.view.adminview.rules.otruleassignment.OtRuleAssignmentForm',
 				displayField : 'occupationCode',
 				queryMode : 'local',
 				forceSelection : true,
+				reference : 'scheduleOccupationCmb',
 				name : 'contractUnionScheduleOccupationId'
 			}, {
 				xtype : 'combo',
@@ -263,6 +264,7 @@ Ext.define('CapsPay.view.adminview.rules.otruleassignment.OtRuleAssignmentForm',
 			}, {
 				xtype : 'combo',
 				selectOnFocus : true,
+				allowBlank : false,
 				queryMode : 'local',
 				displayField : 'otRuleName',
 				valueField : 'otRuleId',
@@ -287,7 +289,7 @@ Ext.define('CapsPay.view.adminview.rules.otruleassignment.OtRuleAssignmentForm',
 					fieldLabel : 'Last updated By'
 				}, {
 					xtype : 'displayfield',
-					name : 'updateUser'
+					name : 'userId'
 				}, {
 					xtype : 'displayfield',
 					labelSeparator : '',
