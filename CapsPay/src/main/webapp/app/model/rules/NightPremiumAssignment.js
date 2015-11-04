@@ -63,7 +63,7 @@ Ext.define('CapsPay.model.rules.NightPremiumAssignment', {
 			},
 			
 			{
-				name : 'sheduleName',
+				name : 'scheduleName',
 				type : 'string'
 			},
 			{
