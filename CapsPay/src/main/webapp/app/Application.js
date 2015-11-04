@@ -36,6 +36,7 @@ Ext.define('CapsPay.Application', {
 				'Ext.form.field.Text',
 				'Ext.form.field.ComboBox',
 				'Ext.form.field.Radio',
+				'Ext.form.field.File',
 
 				'CapsPay.util.Helper',
 				'CapsPay.util.InputTextMask',
