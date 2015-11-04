@@ -1,6 +1,5 @@
 package com.capspay.service.setup.impl;
 
-import java.util.ArrayList;
 import java.util.List;
 
 import javax.transaction.Transactional;
@@ -37,18 +36,12 @@ public class PaymentTypeServiceImpl extends ConcurrencyControllServiceUtility im
 	 * PaymentType dtos.
 	 */
 	@Override
-	public List<PaymentTypeDto> getPaymentTypeList(Integer page,Integer startIndex, Integer pageSize, String sortColumn,String sortDirection, String filter) throws Exception {
+	public List<PaymentTypeDto> getPaymentTypeList(Integer page,Integer startIndex, Integer pageSize, String sortColumn, String sortDirection, String filter) throws Exception {
 		logger.info("PaymentTypeServiceImpl -> getPaymentTypeList");
 		try {
-			List<PaymentType> paymentTypeList = paymentTypeDao.getPaymentTypeList(page, startIndex, pageSize, sortColumn, sortDirection, filter);
-			List<PaymentTypeDto> result = new ArrayList<PaymentTypeDto>();
-			for (PaymentType paymentType : paymentTypeList) {
-				PaymentTypeDto paymentTypeDto = new PaymentTypeDto();
-				BeanUtils.copyProperties(paymentType, paymentTypeDto);
-				result.add(paymentTypeDto);
-			}
-			return result;
+			return paymentTypeDao.getPaymentTypeList(page, startIndex, pageSize, sortColumn, sortDirection, filter);
 		} catch (Exception e) {
+			e.printStackTrace();
 			throw e;
 		}
 	}
@@ -57,11 +50,12 @@ public class PaymentTypeServiceImpl extends ConcurrencyControllServiceUtility im
 	 * method to get total count
 	 */
 	@Override
-	public Long getTotalPaymentType(String filter) throws Exception {
+	public Long getTotalPaymentType() throws Exception {
 		logger.info("PaymentTypeServiceImpl -> getTotalPaymentType");
 		try {
-			return paymentTypeDao.getTotalPaymentType(filter);
+			return paymentTypeDao.getTotalPaymentType();
 		} catch (Exception e) {
+			e.printStackTrace();
 			throw e;
 		}
 	}

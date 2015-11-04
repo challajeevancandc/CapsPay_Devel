@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+ 
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="paymentTypeSqlMap">
+  
+    <select id="getPaymentTypeList" parameterType ="java.lang.Integer" resultType="com.capspay.dto.setup.PaymentTypeDto">
+		SELECT  t1.idPay_type AS paymentTypeId,
+		        t1.pay_type AS paymentType,
+		        t1.description AS description,
+		        t1.scale AS scale,
+		        t1.sort_order AS sortOrder,
+		        t1.status AS status,
+		        t1.exp_mask AS expenseMask,
+		        t1.exp_mask_corp AS expenseMaskCorp,
+		        t1.rev_mask AS revenueMask,
+		        t1.rev_mask_corp AS revenueMaskCorp,
+		        t1.is_vacation AS isVacation,
+		        t1.is_usage AS isUsage,
+		        t1.is_taxable AS isTaxable,
+		        t1.is_session AS isSession,
+		        t1.is_multiple AS isMultiple,
+		        t1.is_misc AS isMisc,
+		        t1.is_holiday AS isHoliday,
+		        t1.is_fringeable AS isFringeable,
+		        t1.is_feesable AS isFeesable,
+		        t1.is_expense AS isExpense,
+		        t1.is_compable AS isCompable,
+		        t1.is_commissionable AS isCommissionable,
+		        t1.is_regular_pay AS isRegularPay,
+		        t1.is_overtime_pay AS isOvertimePay,
+		        t1.is_supplemental_pay AS isSupplementalPay,
+		        t1.update_datetime AS updateDatetime,
+		        t1.DELETED AS deleted,
+		        t1.update_count AS updateCount,
+		        t1.update_user AS updateUser,
+		        t2.user_id AS userId,
+		        t1.is_artist isArtist,
+		        t1.is_show_hours isShowHours,
+		        t1.is_show_location isShowLocation,
+		        t1.is_sicktime_accrual isSickTimeAccrual
+		FROM    pr_pay_type t1
+		        LEFT OUTER JOIN sys_security_user t2 ON t1.update_user = t2.idSecurity_user
+		WHERE   t1.Deleted = 0
+		ORDER BY t1.description ,
+		        t1.pay_type
+        OFFSET #{startIndex} ROWS 
+        FETCH NEXT 100 ROWS ONLY;
+    </select>
+    
+    <select id="getTotalPaymentType" resultType="java.lang.Long">
+    	SELECT  COUNT(idPay_type)
+		FROM    pr_pay_type
+		WHERE   Deleted = 0;
+    </select>
+</mapper>
+

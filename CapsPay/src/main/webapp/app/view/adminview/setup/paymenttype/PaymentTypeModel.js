@@ -10,25 +10,12 @@ Ext.define('CapsPay.view.adminview.setup.paymenttype.PaymentTypeModel', {
 	alias : 'viewmodel.setup-paymenttype-viewmodel',
 	stores : {
 		/* PaymentType store declaration */
-		//						setupPaymentTypeList : {
-		//							model : 'CapsPay.model.setup.PaymentType',
-		//							autoLoad : true,
-		//							autoDestroy : true,
-		//							proxy : {
-		//								type : 'ajax',
-		//								url : 'paymentTypeController/getPaymentTypeList',
-		//								reader : {
-		//									type : 'json',
-		//									rootProperty : ''
-		//								}
-		//							}
-		//						},
 		setupPaymentTypeList : {
 			model : 'CapsPay.model.setup.PaymentType',
 			autoLoad : true,
 			autoDestroy : true,
 			remoteSort : true,
-			pageSize : Helper.getDefaultPageSize(),
+			pageSize : 100,
 			startIndex : 0,
 			remoteFilter : false,
 			sorters : [ {
