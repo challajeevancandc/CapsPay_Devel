@@ -30,10 +30,7 @@ Ext.define('CapsPay.model.system.StateMinimumWage', {
 			},
 			{
 				name : 'effectiveDate',
-				type : 'date',
-				convert : function(v, record) {
-					return Ext.util.Format.date(new Date(record.data.effectiveDate), Helper.getDefaultDateFormat());
-				}
+				type : 'string'
 			},
 			{
 				name : 'deleted',
