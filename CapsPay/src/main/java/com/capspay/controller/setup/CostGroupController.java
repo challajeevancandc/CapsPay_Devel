@@ -9,6 +9,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestMethod;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.bind.annotation.RestController;
 
@@ -16,6 +17,7 @@ import com.capspay.controller.ErrorHandlingController;
 import com.capspay.dto.combo.CostGroupComboDto;
 import com.capspay.dto.setup.CostGroupDto;
 import com.capspay.service.setup.CostGroupService;
+import com.capspay.utils.ResponseList;
 
 /**
  * This controller is used to perform CRUD operation on cc_cost_group(setup
@@ -39,11 +41,19 @@ public class CostGroupController extends ErrorHandlingController {
 	 * @return
 	 */
 	@RequestMapping(value = "/costGroupController/getCostGroupList", method = RequestMethod.GET)
-	@ResponseBody
-	public List<CostGroupDto> getCostGroupList(Long eorId) throws Exception {
-		logger.info("CostGroupController -> getCostGroupList");
-		List<CostGroupDto> costGroupDtos = costGroupService.getCostGroupList(eorId);
-		return costGroupDtos;
+	public @ResponseBody
+	ResponseList<List<CostGroupDto>> getCostGroupList(@RequestParam Long eorId, @RequestParam Integer page, @RequestParam Integer startIndex,@RequestParam Integer pageSize, @RequestParam String sortColumn,
+			@RequestParam String sortDirection, String filter) throws Exception {
+		try {
+			logger.info("CostGroupController -> getCostGroupList");
+			List<CostGroupDto> costGroupDtos = costGroupService.getCostGroupList(eorId, page, startIndex, pageSize, sortColumn, sortDirection, filter);
+			Long totalRecords = costGroupService.getTotalCostGroup(eorId);
+			ResponseList<List<CostGroupDto>> response = new ResponseList<List<CostGroupDto>>(costGroupDtos, totalRecords, true);
+			return response;
+
+		} catch (Exception e) {
+			return new ResponseList<List<CostGroupDto>>(null, 0L, false);
+		}
 	}
 
 	// For adding/Updating/Deleting(means just update deleted column)

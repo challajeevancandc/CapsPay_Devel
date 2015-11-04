@@ -17,10 +17,9 @@ public class CostGroupDto implements Serializable {
 	private Integer updateCount = 0;
 	private Date updateDatetime;
 	private Long updateUser;
+	private String userId;
 	private boolean isCopyCostGroup = false;
 //	private List<CostGroupDetailDto> costGroupDetails;
-
-	
 
 	public Long getCostGroupId() {
 		return costGroupId;
@@ -100,6 +99,14 @@ public class CostGroupDto implements Serializable {
 
 	public void setCopyCostGroup(boolean isCopyCostGroup) {
 		this.isCopyCostGroup = isCopyCostGroup;
+	}
+
+	public String getUserId() {
+		return userId;
+	}
+
+	public void setUserId(String userId) {
+		this.userId = userId;
 	}
 
 //	public List<CostGroupDetailDto> getCostGroupDetails() {

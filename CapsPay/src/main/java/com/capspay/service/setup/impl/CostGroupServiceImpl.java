@@ -1,6 +1,5 @@
 package com.capspay.service.setup.impl;
 
-import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
 
@@ -40,22 +39,26 @@ public class CostGroupServiceImpl extends ConcurrencyControllServiceUtility impl
 	 * dtos.
 	 */
 	@Override
-	public List<CostGroupDto> getCostGroupList(Long eorId) throws Exception {
+	public List<CostGroupDto> getCostGroupList(Long eorId, Integer page,Integer startIndex, Integer pageSize, String sortColumn, String sortDirection, String filter) throws Exception {
 		logger.info("CostGroupServiceImpl -> getCostGroupList");
 		try {
-			List<CostGroup> costGroupList = costGroupDao.getCostGroupList(eorId);
-			List<CostGroupDto> result = new ArrayList<CostGroupDto>();
-			for (CostGroup costGroup : costGroupList) {
-				CostGroupDto costGroupDto = new CostGroupDto();
-				BeanUtils.copyProperties(costGroup, costGroupDto);
-				result.add(costGroupDto);
-			}
-			return result;
-		} catch (BeansException e) {
+			return costGroupDao.getCostGroupList(eorId, page, startIndex, pageSize, sortColumn, sortDirection, filter);
+		} catch (Exception e) {
+			e.printStackTrace();
 			throw e;
 		}
 	}
 
+	@Override
+	public Long getTotalCostGroup(Long eorId) throws Exception {
+		logger.info("CostGroupServiceImpl -> getTotalCostGroup");
+		try {
+			return costGroupDao.getTotalCostGroup(eorId);
+		} catch (Exception e) {
+			e.printStackTrace();
+			throw e;
+		}
+	}
 	/**
 	 * adding/updating setup costGroup values to database.
 	 */

@@ -17,6 +17,7 @@ import org.springframework.stereotype.Repository;
 
 import com.capspay.dao.setup.CostGroupDao;
 import com.capspay.dto.combo.CostGroupComboDto;
+import com.capspay.dto.setup.CostGroupDto;
 import com.capspay.model.setup.CostGroup;
 
 /**
@@ -37,15 +38,16 @@ public class CostGroupDaoImpl implements CostGroupDao {
 	private SqlSessionTemplate sessionTemplate;
 	
 	@Override
-	@SuppressWarnings("unchecked")
-	public List<CostGroup> getCostGroupList(Long eorId) {
-		
-		logger.info("CostGroupDaoImpl -> getCostGroupList");
-		List<CostGroup> costGroupList = new ArrayList<CostGroup>();
-		Query resultQuery = entityManager.createNamedQuery(CostGroup.GET_COST_GROUP_LIST_BY_EOR);
-		resultQuery.setParameter("eorId", eorId);
-		costGroupList =  resultQuery.getResultList();
-		return costGroupList;
+	public List<CostGroupDto> getCostGroupList(Long eorId, Integer page, Integer startIndex, Integer pageSize, String sortColumn, String sortDirection,String filter) {
+		logger.info("PaymentTypeDaoImpl -> getCostGroupList");
+		Map<String, Object> params = new HashMap<String, Object>();
+		params.put("eorId", eorId);
+		params.put("startIndex", startIndex);
+		return sessionTemplate.selectList("costGroupSqlMap.getCostGroupList", params);
+	}
+
+	public Long getTotalCostGroup(Long eorId) {
+		return sessionTemplate.selectOne("costGroupSqlMap.getTotalCostGroup", eorId);
 	}
 
 	/**

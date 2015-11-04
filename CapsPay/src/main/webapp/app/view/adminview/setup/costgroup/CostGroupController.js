@@ -17,7 +17,9 @@ Ext.define('CapsPay.view.adminview.setup.costgroup.CostGroupController', {
 		var store=viewModel.getStore('setupCostGroupList');
 		var eorCmb=Ext.ComponentQuery.query('#headerEorComboItemId')[0];
 		if(eorCmb){
-			store.getProxy().setExtraParams({'eorId':eorCmb.getValue()});
+			store.getProxy().setExtraParams({
+				'eorId':eorCmb.getValue()
+			});
 			store.load();
 		}
 	},
