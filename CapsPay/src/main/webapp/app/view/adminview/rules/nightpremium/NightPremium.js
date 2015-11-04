@@ -45,7 +45,7 @@ Ext.define('CapsPay.view.adminview.rules.nightpremium.NightPremium', {
 			text : 'Np Name',
 			minWidth : 200,
 			//flex : 1,
-			dataIndex : 'nightPremiumName'
+			dataIndex : 'ruleName'
 		}, {
 			text : 'Description',
 			minWidth : 400,

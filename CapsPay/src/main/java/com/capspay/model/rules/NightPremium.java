@@ -20,9 +20,9 @@ import javax.persistence.Table;
  */
 @NamedQueries({
 	@NamedQuery(name="NightPremium.getNightPremiumList" , 
-	                      query="SELECT n FROM NightPremium n WHERE n.deleted = 0 ORDER BY n.nightPremiumName, n.description "),
+	                      query="SELECT n FROM NightPremium n WHERE n.deleted = 0 ORDER BY n.ruleName, n.description "),
   	@NamedQuery(name="NightPremium.getNightPremiumComboList" , 
-  	                      query="SELECT n FROM NightPremium n WHERE n.deleted = 0 ORDER BY n.nightPremiumName ")	                      
+  	                      query="SELECT n FROM NightPremium n WHERE n.deleted = 0 ORDER BY n.ruleName ")	                      
 })
 
 
@@ -42,7 +42,7 @@ public class NightPremium implements Serializable {
 	private Long nightPremiumId;
 	
 	@Column(name = "NP_name")
-	private String nightPremiumName;
+	private String ruleName;
 	
 	@Column(name = "description")
 	private String description;
@@ -71,12 +71,12 @@ public class NightPremium implements Serializable {
 		}
 	}
 
-	public String getNightPremiumName() {
-		return nightPremiumName;
+	public String getRuleName() {
+		return ruleName;
 	}
 
-	public void setNightPremiumName(String nightPremiumName) {
-		this.nightPremiumName = nightPremiumName;
+	public void setRuleName(String ruleName) {
+		this.ruleName = ruleName;
 	}
 
 	public String getDescription() {
@@ -92,11 +92,7 @@ public class NightPremium implements Serializable {
 	}
 
 	public void setDeleted(Integer deleted) {
-		if (deleted == null) {
-			this.deleted = 0;
-		} else {
-			this.deleted = deleted;
-		}
+		this.deleted = deleted;
 	}
 
 	public Integer getUpdateCount() {
@@ -104,11 +100,7 @@ public class NightPremium implements Serializable {
 	}
 
 	public void setUpdateCount(Integer updateCount) {
-		if (updateCount == null) {
-			this.updateCount = 0;
-		} else {
-			this.updateCount = updateCount + 1;
-		}
+		this.updateCount = updateCount;
 	}
 
 	public Date getUpdateDatetime() {
@@ -116,12 +108,7 @@ public class NightPremium implements Serializable {
 	}
 
 	public void setUpdateDatetime(Date updateDatetime) {
-		Date today = new Date();
-		if (updateDatetime == null) {
-			this.updateDatetime = today;
-		} else {
-			this.updateDatetime = updateDatetime;
-		}
+		this.updateDatetime = updateDatetime;
 	}
 
 	public Long getUpdateUser() {

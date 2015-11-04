@@ -44,7 +44,7 @@ Ext.define('CapsPay.view.adminview.rules.nightpremium.NightPremiumForm', {
 		anchor : '100%',
 		maxLength : 10,
 		maxWidth : 300,
-		name : 'nightPremiumName'
+		name : 'ruleName'
 	}, {
 		xtype : 'customtextarea',
 		fieldLabel : 'Description',

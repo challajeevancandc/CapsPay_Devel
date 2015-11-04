@@ -53,6 +53,9 @@ public class MPRuleAssignmentServiceImpl extends ConcurrencyControllServiceUtili
 		} else {
 			mpRuleAssignment.setUpdateCount(mpRuleAssignmentDto.getUpdateCount() + 1);
 		}
+		if (mpRuleAssignment.getContractUnionScheduleOccupationId() == null || mpRuleAssignment.getContractUnionScheduleOccupationId() == 0) {
+			mpRuleAssignment.setContractUnionScheduleOccupationId(null);
+		}
 		mpRuleAssignment.setUpdateDatetime(new Date());
 		mpRuleAssignment.setEffectiveDate(effectiveDate);
 		mpRuleAssignment = mpRuleAssignmentDao.saveOrUpdateMPRuleAssignment(mpRuleAssignment);
