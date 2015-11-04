@@ -26,7 +26,7 @@ Ext.define('CapsPay.view.adminview.rules.restviolationruleassignment.RestViolati
 					/* hidden field is used to save the form */
 					{
 						xtype : 'customtextfield',
-						fieldLabel : 'IdhgRVRuleAssignment',
+						fieldLabel : 'RVRuleAssignment Id',
 						hidden : true,
 						name : 'restViolationRuleAssignmentId',
 						anchor : '70%'
@@ -100,6 +100,7 @@ Ext.define('CapsPay.view.adminview.rules.restviolationruleassignment.RestViolati
 								displayField : 'occupationCode',
 								queryMode : 'local',
 								forceSelection : true,
+								reference : 'scheduleOccupationCmb',
 								name : 'contractUnionScheduleOccupationId'
 							}, {
 								xtype : 'combo',
@@ -216,6 +217,7 @@ Ext.define('CapsPay.view.adminview.rules.restviolationruleassignment.RestViolati
 							}, {
 								xtype : 'combo',
 								selectOnFocus : true,
+								allowBlank : false,
 								fieldLabel : 'Rest Violation Rule',
 								anchor : '40%',
 								maxWidth : 170,
@@ -230,6 +232,7 @@ Ext.define('CapsPay.view.adminview.rules.restviolationruleassignment.RestViolati
 									minWidth : 300
 								},
 								name : 'restViolationRuleId',
+								reference : 'restViolationRulecmb',
 								listeners : {
 									select : 'onRestViolationRuleSelect'
 								}
@@ -244,7 +247,7 @@ Ext.define('CapsPay.view.adminview.rules.restviolationruleassignment.RestViolati
 							name : 'description',
 							reference : 'dspDescription',
 							editable : false,
-							name : 'restViolationRuleDescription'
+							name : 'ruleName'
 						}
 
 						]
@@ -258,7 +261,7 @@ Ext.define('CapsPay.view.adminview.rules.restviolationruleassignment.RestViolati
 							fieldLabel : 'Last updated By'
 						}, {
 							xtype : 'displayfield',
-							name : 'updateUser'
+							name : 'userId'
 						}, {
 							xtype : 'displayfield',
 							labelSeparator : '',

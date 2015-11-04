@@ -115,12 +115,12 @@ Ext.define('CapsPay.view.adminview.rules.restviolationruleassignment.RestViolati
 									text : 'Schedule',
 									minWidth : 90,
 									// flex : 1,
-									dataIndex : 'contractUnionScheduleOccupationId'
+									dataIndex : 'scheduleName'
 								}, {
 									text : 'Occ Code',
 									minWidth : 90,
 									// flex : 1,
-									dataIndex : 'contractUnionScheduleOccupationId'
+									dataIndex : 'occupationCode'
 								}, {
 									text : 'Budget',
 									minWidth : 110,
