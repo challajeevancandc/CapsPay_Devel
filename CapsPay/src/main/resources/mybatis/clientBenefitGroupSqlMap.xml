@@ -12,6 +12,7 @@
 				bg.benefit_group AS benefitGroup,
 				t1.benefit_grp_id AS benefitGrpId,
 				su.user_id AS userId,
+				t1.update_count AS updateCount,
 				t1.update_datetime AS updateDatetime
 		FROM cl_client_benefit_grp t1
 			INNER JOIN cc_benefit_group bg ON t1.idbenefit_group = bg.idbenefit_group AND bg.deleted = 0
