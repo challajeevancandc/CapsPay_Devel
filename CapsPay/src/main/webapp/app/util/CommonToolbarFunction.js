@@ -350,26 +350,31 @@ Ext.define('CapsPay.util.CommonToolbarFunction', {
 	onClearFilterBtnClick : function(btn) {
 		//Get current grid Object
 		var currentGrid = this.lookupReference(this.getView().gridReference);
-		var len = currentGrid.getColumns().length;
-		var columns = currentGrid.getColumns();
+		var len = currentGrid.getVisibleColumns().length;
+		var columns = currentGrid.getVisibleColumns();
 		// To remove the text from filter
 		for (var i = 0; i < len; i++) {
 			var filter = columns[i].filter;
-			if (columns[i].xtype != 'rownumberer'
-					&& filter.inputItem != undefined) {
+			//if (columns[i].xtype != 'rownumberer' && filter.inputItem != undefined) {
+			if (columns[i].xtype != 'rownumberer') {
 
-				if (filter.type == 'int' || filter.type == 'float') {
-					filter.filter.setValue({
-						eq : null,
-						lt : null,
-						gt : null
-					});
+				if (filter.type == 'int' || filter.type == 'number' || filter.type == 'float') {
+					//filter.setValue(null);
+					if(filter.filter.eq.getValue() || filter.filter.gt.getValue() || filter.filter.lt.getValue()) {
+						filter.setValue({
+							eq : null,
+							lt : null,
+							gt : null
+						});
+					}
 				} else if (filter.type == 'date') {
-					filter.filter.setValue({
+					if(filter.filter.on.getValue() || filter.filter.after.getValue() || filter.filter.before.getValue()) {
+					filter.setValue({
 						on : null,
 						after : null,
 						before : null
-					});
+					}); 
+					}
 				} else if (filter.type == 'boolean'
 						&& filter.dataIndex == 'IsActive'
 						&& filter.defaultValue) {
