@@ -5,11 +5,14 @@ import java.util.List;
 import javax.persistence.EntityManager;
 import javax.persistence.PersistenceContext;
 
+import org.mybatis.spring.SqlSessionTemplate;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Repository;
 
 import com.capspay.dao.setup.PaymentTypeDao;
+import com.capspay.dto.setup.PaymentTypeDto;
 import com.capspay.model.setup.PaymentType;
 
 /**
@@ -25,33 +28,17 @@ public class PaymentTypeDaoImpl implements PaymentTypeDao {
 	@PersistenceContext
 	private EntityManager entityManager;
 
+	@Autowired
+	private SqlSessionTemplate sessionTemplate;
+
 	@Override
-	@SuppressWarnings("unchecked")
-	public List<PaymentType> getPaymentTypeList(Integer page,Integer startIndex, Integer pageSize, String sortColumn,String sortDirection, String filter) {
+	public List<PaymentTypeDto> getPaymentTypeList(Integer page, Integer startIndex, Integer pageSize, String sortColumn, String sortDirection,String filter) {
 		logger.info("PaymentTypeDaoImpl -> getPaymentTypeList");
-		return (List<PaymentType>) entityManager.createNamedQuery(PaymentType.GET_PAYMENT_TYPE_LIST).getResultList();
+		return sessionTemplate.selectList("paymentTypeSqlMap.getPaymentTypeList", startIndex);
 	}
 
-	public Long getTotalPaymentType(String filter) {
-		/*
-		 * Session session = this.sessionFactory.getCurrentSession(); Criteria
-		 * criteria = session.createCriteria(PaymentType.class);
-		 * criteria.add(Restrictions.ne("deleted", 1)); if (filter != null) {
-		 * JsonElement root = new JsonParser().parse(filter); JsonArray
-		 * jsonArray = root.getAsJsonArray(); JsonObject jsonObject =
-		 * jsonArray.get(0).getAsJsonObject(); String operator =
-		 * jsonObject.get("operator").getAsString(); String value =
-		 * jsonObject.get("value").getAsString(); String property =
-		 * jsonObject.get("property").getAsString();
-		 * 
-		 * if (operator.equalsIgnoreCase("like")) {
-		 * criteria.add(Restrictions.like(property, value, MatchMode.ANYWHERE));
-		 * } } logger.info("PaymentTypeDaoImpl -> getTotalPaymentType"); Long
-		 * totalResult = ((Long) criteria.setProjection(
-		 * Projections.rowCount()).uniqueResult()).longValue(); return
-		 * totalResult;
-		 */
-		return null;
+	public Long getTotalPaymentType() {
+		return sessionTemplate.selectOne("paymentTypeSqlMap.getTotalPaymentType");
 	}
 
 	/**
@@ -68,4 +55,9 @@ public class PaymentTypeDaoImpl implements PaymentTypeDao {
 	public void setEntityManager(EntityManager entityManager) {
 		this.entityManager = entityManager;
 	}
+
+	public void setSessionTemplate(SqlSessionTemplate sessionTemplate) {
+		this.sessionTemplate = sessionTemplate;
+	}
+	
 }

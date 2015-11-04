@@ -39,24 +39,18 @@ public class PaymentTypeController extends ErrorHandlingController {
 	 */
 
 	@RequestMapping(value = "/paymentTypeController/getPaymentTypeList", method = RequestMethod.GET)
-	public @ResponseBody ResponseList<List<PaymentTypeDto>> getPaymentTypeList(
-			@RequestParam Integer page, @RequestParam Integer startIndex,
-			@RequestParam Integer pageSize, @RequestParam String sortColumn,
+	public @ResponseBody
+	ResponseList<List<PaymentTypeDto>> getPaymentTypeList(@RequestParam Integer page, @RequestParam Integer startIndex,@RequestParam Integer pageSize, @RequestParam String sortColumn,
 			@RequestParam String sortDirection, String filter) throws Exception {
-		logger.info("PaymentTypeController -> getPaymentTypeList");
 		try {
-			List<PaymentTypeDto> paymentTypeDtos = paymentTypeService.getPaymentTypeList(page, startIndex, pageSize, sortColumn,sortDirection, filter);
-			Long total = paymentTypeService.getTotalPaymentType(filter);
-
-			ResponseList<List<PaymentTypeDto>> response = new ResponseList<List<PaymentTypeDto>>(paymentTypeDtos, total, true);
-
+			logger.info("PaymentTypeController -> getPaymentTypeList");
+			List<PaymentTypeDto> paymentTypeDtos = paymentTypeService.getPaymentTypeList(page, startIndex, pageSize, sortColumn, sortDirection, filter);
+			Long totalRecords = paymentTypeService.getTotalPaymentType();
+			ResponseList<List<PaymentTypeDto>> response = new ResponseList<List<PaymentTypeDto>>(paymentTypeDtos, totalRecords, true);
 			return response;
-
 		} catch (Exception e) {
-			throw e;
-			//return new ResponseList<List<PaymentTypeDto>>(null, 0L, false);
+			return new ResponseList<List<PaymentTypeDto>>(null, 0L, false);
 		}
-
 	}
 
 	/**
@@ -69,7 +63,6 @@ public class PaymentTypeController extends ErrorHandlingController {
 		logger.info("PaymentTypeController -> saveOrUpdatePaymentType");
 		try {
 			paymentTypeDto = this.paymentTypeService.saveOrUpdatePaymentType(paymentTypeDto);
-			paymentTypeDto.setSuccess(true);
 			return paymentTypeDto;
 		} catch (Exception e) {
 			throw e;

@@ -8,8 +8,6 @@ import javax.persistence.Entity;
 import javax.persistence.GeneratedValue;
 import javax.persistence.GenerationType;
 import javax.persistence.Id;
-import javax.persistence.NamedQueries;
-import javax.persistence.NamedQuery;
 import javax.persistence.Table;
 
 /**
@@ -18,18 +16,12 @@ import javax.persistence.Table;
  * @author pdevi
  * 
  */
-@NamedQueries({ 
-	@NamedQuery(name = "PaymentType.getPaymentTypeList", 
-							query = "SELECT paytType FROM PaymentType paytType WHERE paytType.deleted = 0  ") 
-})
-
 
 @Entity
 @Table(name = "pr_pay_type")
 public class PaymentType implements Serializable {
 
 	private static final long serialVersionUID = -6919380619953338237L;
-	public static final String GET_PAYMENT_TYPE_LIST = "PaymentType.getPaymentTypeList";
 
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -135,8 +127,14 @@ public class PaymentType implements Serializable {
 	@Column(name = "update_user")
 	private Long updateUser;
 
-	
+	public Long getPaymentTypeId() {
+		return paymentTypeId;
+	}
 
+	public void setPaymentTypeId(Long paymentTypeId) {
+		this.paymentTypeId = paymentTypeId;
+	}
+	
 	public String getPaymentType() {
 		return paymentType;
 	}
@@ -287,19 +285,6 @@ public class PaymentType implements Serializable {
 
 	public void setIsSupplementalPay(Integer isSupplementalPay) {
 		this.isSupplementalPay = isSupplementalPay;
-	}
-
-	public Long getPaymentTypeId() {
-		return paymentTypeId;
-	}
-
-	public void setPaymentTypeId(Long paymentTypeId) {
-		if(paymentTypeId==null){
-			this.paymentTypeId = 0L;	
-		}
-		else{
-		this.paymentTypeId = paymentTypeId;
-		}
 	}
 
 	public String getRevenueMask() {

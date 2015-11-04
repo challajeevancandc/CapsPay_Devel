@@ -74,10 +74,7 @@ public class PaymentTypeDto implements Serializable {
 	private Date createDatetime;
 	
 	private Long updateUser;
-	
-	private Boolean success = false;
-
-	
+	private String userId;
 
 	public Long getPaymentTypeId() {
 		return paymentTypeId;
@@ -351,12 +348,12 @@ public class PaymentTypeDto implements Serializable {
 		this.updateUser = updateUser;
 	}
 
-	public Boolean getSuccess() {
-		return success;
+	public String getUserId() {
+		return userId;
 	}
 
-	public void setSuccess(Boolean success) {
-		this.success = success;
+	public void setUserId(String userId) {
+		this.userId = userId;
 	}
 
 }
