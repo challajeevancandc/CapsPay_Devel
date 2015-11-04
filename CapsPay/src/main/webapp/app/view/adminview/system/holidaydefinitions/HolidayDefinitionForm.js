@@ -51,10 +51,22 @@ Ext.define('CapsPay.view.adminview.system.holidaydefinitions.HolidayDefinitionFo
 		maxWidth : 150,
 		maxLength : 5,
 		name : 'holidayOrder'
-	}, {
+	}, /*{
 		fieldLabel : 'Holiday Group',
 		maxWidth : 150,
 		maxLength : 5,
+		name : 'holidayGroup'
+	},*/{
+		xtype : 'combo',
+		selectOnFocus : true,
+		fieldLabel : 'Holiday Group',
+		bind : {
+			store : '{holidayGroupComboList}'
+		},
+		valueField : 'holidayGroup',
+		displayField : 'holidayGroup',
+		queryMode : 'local',
+		maxWidth : 150,
 		name : 'holidayGroup'
 	},
 	{
