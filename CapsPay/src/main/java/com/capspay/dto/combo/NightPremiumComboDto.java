@@ -7,7 +7,7 @@ public class NightPremiumComboDto implements Serializable {
 	private static final long serialVersionUID = 6831869285426532046L;
 
 	private Long nightPremiumId;
-	private String nightPremiumName;
+	private String ruleName;
 	private String description;
 
 	public Long getNightPremiumId() {
@@ -18,12 +18,12 @@ public class NightPremiumComboDto implements Serializable {
 		this.nightPremiumId = nightPremiumId;
 	}
 
-	public String getNightPremiumName() {
-		return nightPremiumName;
+	public String getRuleName() {
+		return ruleName;
 	}
 
-	public void setNightPremiumName(String nightPremiumName) {
-		this.nightPremiumName = nightPremiumName;
+	public void setRuleName(String ruleName) {
+		this.ruleName = ruleName;
 	}
 
 	public String getDescription() {

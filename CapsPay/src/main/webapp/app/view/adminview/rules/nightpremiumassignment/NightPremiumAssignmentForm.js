@@ -92,6 +92,7 @@ Ext.define('CapsPay.view.adminview.rules.nightpremiumassignment.NightPremiumAssi
 						selectOnFocus : true,
 						fieldLabel : 'Occ Code',
 						maxWidth : 400,
+						reference : 'scheduleOccupationCmb', 
 						bind : {
 							store : '{contractUnionScheduleOccupationComboListByScheduleId}'
 						},
@@ -183,13 +184,15 @@ Ext.define('CapsPay.view.adminview.rules.nightpremiumassignment.NightPremiumAssi
 					},{
 						xtype : 'combo',
 						selectOnFocus : true,
+						allowBlank : false,
 						fieldLabel : 'Night Premium Rule',
 						anchor:'40%',
 						maxWidth : 300,
 						valueField : 'nightPremiumId',
-						displayField : 'nightPremiumName',
+						displayField : 'ruleName',
 						queryMode : 'local',
 						forceSelection : true,
+						reference : 'nightPremiumRuleCmb',
 						bind : {
 							store : '{nightPremiumComboList}'
 						},
@@ -206,9 +209,9 @@ Ext.define('CapsPay.view.adminview.rules.nightpremiumassignment.NightPremiumAssi
 					height : 100,
 					reference : 'dspDescription',
 					margin : '0 0 0 10px',
-					name : 'nightPremiumRuleDescription'
+					name : 'ruleName',
+					editable : false
 				}
-
 				]
 			}, {
 				xtype : 'container',
@@ -220,7 +223,7 @@ Ext.define('CapsPay.view.adminview.rules.nightpremiumassignment.NightPremiumAssi
 					fieldLabel : 'Last updated By'
 				}, {
 					xtype : 'displayfield',
-					name : 'updateUser'
+					name : 'userId'
 				}, {
 					xtype : 'displayfield',
 					labelSeparator : '',

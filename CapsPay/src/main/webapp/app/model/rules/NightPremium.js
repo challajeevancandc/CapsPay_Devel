@@ -14,7 +14,7 @@ Ext.define('CapsPay.model.rules.NightPremium', {
 				type : 'int'
 			},
 			{
-				name : 'nightPremiumName',
+				name : 'ruleName',
 				type : 'string'
 			},
 			{

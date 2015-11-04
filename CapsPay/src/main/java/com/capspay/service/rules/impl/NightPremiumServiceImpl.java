@@ -81,7 +81,7 @@ public class NightPremiumServiceImpl implements NightPremiumService {
 		for (NightPremium nightPremium : nightPremiumArray) {
 			NightPremiumComboDto nightPremiumComboDto = new NightPremiumComboDto();
 			nightPremiumComboDto.setNightPremiumId(nightPremium.getNightPremiumId());
-			nightPremiumComboDto.setNightPremiumName(nightPremium.getNightPremiumName());
+			nightPremiumComboDto.setRuleName(nightPremium.getRuleName());
 			nightPremiumComboDto.setDescription(nightPremium.getDescription());
 			nightPremiumComboDtoList.add(nightPremiumComboDto);
 		}

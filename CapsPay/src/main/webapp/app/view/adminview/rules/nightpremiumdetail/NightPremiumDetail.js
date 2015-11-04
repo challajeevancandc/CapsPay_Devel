@@ -43,7 +43,7 @@ Ext.define('CapsPay.view.adminview.rules.nightpremiumdetail.NightPremiumDetail',
 			reference : 'cmbNightPremiumGrid',
 			width : '50%',
 			valueField : 'nightPremiumId',
-			displayField : 'nightPremiumName',
+			displayField : 'ruleName',
 			queryMode : 'local',
 			forceSelection : true,
 			bind : {

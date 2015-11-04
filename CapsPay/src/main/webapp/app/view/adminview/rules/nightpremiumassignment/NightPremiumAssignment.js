@@ -59,37 +59,37 @@ Ext.define('CapsPay.view.adminview.rules.nightpremiumassignment.NightPremiumAssi
 			xtype : 'rownumberer',
 			width : 40
 		}, {
-			text : 'Id NightPremiumAssignment',
+			text : 'NightPremiumAssignment Id',
 			hidden : true,
 			minWidth : 100,
 			flex : 1,
 			dataIndex : 'nightPremiumAssignmentId'
 		}, {
-			text : 'IdhgNightPremium',
+			text : 'NightPremium Id',
 			hidden : true,
 			minWidth : 100,
 			flex : 1,
 			dataIndex : 'nightPremiumId'
 		}, {
-			text : 'Idcontract',
+			text : 'Contract Id',
 			hidden : true,
 			minWidth : 100,
 			flex : 1,
 			dataIndex : 'contractId'
 		}, {
-			text : 'Idunioncontract',
+			text : 'Unioncontract Id',
 			hidden : true,
 			minWidth : 100,
 			flex : 1,
 			dataIndex : 'contractUnionId'
 		}, {
-			text : 'Idschedule',
+			text : 'ScheduleId',
 			hidden : true,
 			minWidth : 100,
 			flex : 1,
 			dataIndex : 'contractUnionScheduleId'
 		}, {
-			text : 'Idscheduleoccupation',
+			text : 'Scheduleoccupation Id',
 			hidden : true,
 			minWidth : 100,
 			flex : 1,
@@ -107,7 +107,7 @@ Ext.define('CapsPay.view.adminview.rules.nightpremiumassignment.NightPremiumAssi
 			//flex : 1,
 			dataIndex : 'unionId'
 		}, {
-			text : 'Schedule',
+			text : 'ScheduleName',
 			minWidth : 90,
 			width: 90,
 			//flex : 1,
@@ -150,11 +150,6 @@ Ext.define('CapsPay.view.adminview.rules.nightpremiumassignment.NightPremiumAssi
 			dataIndex : 'prod'
 		}, 
 		{
-			text : 'Day Type',
-			minWidth : 90,
-			//flex : 1,
-			dataIndex : 'dayType'
-		},{
 			text : 'Rule Name',
 			minWidth : 200,
 			width: 200,
