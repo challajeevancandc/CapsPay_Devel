@@ -142,6 +142,12 @@
 		WHERE deleted = 0
 			AND user_id = #{userId}; 
     </select>
+    
+    <update id="deleteUserRoles" parameterType="java.lang.Long">
+		UPDATE sys_security_user_role 
+		SET Deleted = 1
+		WHERE idSecurity_user = #{securityUserId}
+	</update>
 
 </mapper>
 

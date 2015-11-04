@@ -22,5 +22,8 @@ public interface UserDao {
 	UserRolesMapping saveOrUpdateUserRolesMapping(UserRolesMapping userRolesMapping);
 	
 	Integer checkUniqueUser(String userId);
+	
+	void deleteUserRoles(Long securityUserId);
+	
 
 }

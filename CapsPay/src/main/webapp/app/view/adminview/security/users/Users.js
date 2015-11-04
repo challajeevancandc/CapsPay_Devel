@@ -209,7 +209,7 @@ Ext.define('CapsPay.view.adminview.security.users.Users', {
 				text : 'Security User Role Id',
 				minWidth : 150,
 				hidden : true,
-				dataIndex : 'securityUserRoleId'
+				dataIndex : 'isChecked'
 			},
 			{
 				text : 'Role Name',

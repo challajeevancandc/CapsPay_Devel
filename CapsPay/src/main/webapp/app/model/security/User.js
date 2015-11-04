@@ -6,6 +6,7 @@
 
 Ext.define('CapsPay.model.security.User', {
 	extend : 'Ext.data.Model',
+	idProperty : 'securityUserId',
 	fields : [
 			{
 				name : 'securityUserId',

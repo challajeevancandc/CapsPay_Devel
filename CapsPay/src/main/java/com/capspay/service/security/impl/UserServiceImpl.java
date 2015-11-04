@@ -82,7 +82,8 @@ public class UserServiceImpl extends ConcurrencyControllServiceUtility implement
 				checkConcurrencyControl(user.getUpdateCount(), securityUserDto.getUpdateCount());
 			}
 			BeanUtils.copyProperties(securityUserDto, user);
-			if (securityUserDto.getSecurityUserId() == null || securityUserDto.getSecurityUserId() <= 0 ) {
+
+			if (securityUserDto.getSecurityUserId() == null || securityUserDto.getSecurityUserId() <= 0) {
 				user.setSecurityUserId(null);
 				user.setUpdateCount(0);
 			} else {
@@ -95,31 +96,31 @@ public class UserServiceImpl extends ConcurrencyControllServiceUtility implement
 			user.setIsLocked(0);
 			user.setSupervisorUserKey(0);
 			user.setPhone("");
-			if(securityUserDto.getUserId().length() > 0) {
+			if (securityUserDto.getUserId().length() > 0) {
 				existingUser = userDao.checkUniqueUser(securityUserDto.getUserId());
-				if (existingUser > 0 && securityUserDto.getSecurityUserId() == null) {
-					securityUserDto.setMessage("The userid "+securityUserDto.getUserId()+" already exists - cannot have duplicates.");
-					securityUserDto.setUpdateCount(-1);
-				} else {
-					
-					user = userDao.saveOrUpdateUser(user);
-					
-//					if (securityUserDto.getUserRolesMappingDtoList() != null && !securityUserDto.getUserRolesMappingDtoList().isEmpty()) {
-						for (UserRolesMappingDto userRolesMappingDto : securityUserDto.getUserRolesMappingDtoList()) {
-							UserRolesMapping userRolesMapping = new UserRolesMapping();
-							BeanUtils.copyProperties(userRolesMappingDto, userRolesMapping);
-							if (userRolesMappingDto.getSecurityUserRoleId() == null || userRolesMappingDto.getSecurityUserRoleId() < 1) {
-								userRolesMapping.setSecurityUserRoleId(null);
-							}
-							userRolesMapping.setSecurityUserId(user.getSecurityUserId());
-							userRolesMapping.setUpdateCount(user.getUpdateCount());
-							userRolesMapping.setUpdateDatetime(user.getUpdateDatetime());
-							userRolesMapping.setRoleDeleted(userRolesMappingDto.getDeleted());
-							userRolesMapping = userDao.saveOrUpdateUserRolesMapping(userRolesMapping);
+			}
+			if (existingUser > 0 && securityUserDto.getSecurityUserId() == null) {
+				securityUserDto.setMessage("The userid " + securityUserDto.getUserId() + " already exists - cannot have duplicates.");
+				securityUserDto.setUpdateCount(-1);
+			} else {
+				user = userDao.saveOrUpdateUser(user);
+				if (user.getDeleted() == 1) {
+					userDao.deleteUserRoles(user.getSecurityUserId());
+				} else if (securityUserDto.getUserRolesMappingDtoList() != null && !securityUserDto.getUserRolesMappingDtoList().isEmpty()) {
+					for (UserRolesMappingDto userRolesMappingDto : securityUserDto.getUserRolesMappingDtoList()) {
+						UserRolesMapping userRolesMapping = new UserRolesMapping();
+						BeanUtils.copyProperties(userRolesMappingDto, userRolesMapping);
+						if (userRolesMappingDto.getSecurityUserRoleId() == null || userRolesMappingDto.getSecurityUserRoleId() < 1) {
+							userRolesMapping.setSecurityUserRoleId(null);
 						}
-//					}
+						userRolesMapping.setSecurityUserId(user.getSecurityUserId());
+						userRolesMapping.setUpdateDatetime(user.getUpdateDatetime());
+						userRolesMapping.setRoleDeleted(userRolesMappingDto.getDeleted());
+						userRolesMapping = userDao.saveOrUpdateUserRolesMapping(userRolesMapping);
+					}
 				}
 			}
+			BeanUtils.copyProperties(user, securityUserDto);
 			return securityUserDto;
 		} catch (Exception e) {
 			e.printStackTrace();
