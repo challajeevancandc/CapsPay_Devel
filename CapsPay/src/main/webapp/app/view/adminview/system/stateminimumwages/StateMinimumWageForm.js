@@ -61,6 +61,7 @@ Ext.define(
 				displayField : 'locationCode',
 				queryMode : 'local',
 				maxWidth : 210,
+				reference : 'locationCmb',
 				name : 'locationId'
 			}, {
 				xtype : 'customnumberfield',

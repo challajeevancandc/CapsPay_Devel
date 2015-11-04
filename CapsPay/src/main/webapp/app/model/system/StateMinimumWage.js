@@ -10,7 +10,6 @@ Ext.define('CapsPay.model.system.StateMinimumWage', {
 	fields : [
 			{
 				name : 'stateMinimumWageId',
-				defaultValue : 0,
 				type : 'int'
 			},
 			{
@@ -52,7 +51,6 @@ Ext.define('CapsPay.model.system.StateMinimumWage', {
 				name : 'userId',
 				type : 'string'
 			},
-			
 			{
 				name : 'updateDatetime',
 				type : 'date',
