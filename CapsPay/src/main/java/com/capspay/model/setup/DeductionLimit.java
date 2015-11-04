@@ -6,23 +6,12 @@ import java.util.Date;
 
 import javax.persistence.Column;
 import javax.persistence.Entity;
-import javax.persistence.FetchType;
 import javax.persistence.GeneratedValue;
 import javax.persistence.GenerationType;
 import javax.persistence.Id;
-import javax.persistence.JoinColumn;
-import javax.persistence.NamedQueries;
-import javax.persistence.NamedQuery;
-import javax.persistence.OneToOne;
 import javax.persistence.Table;
 
-import com.capspay.model.common.DeductionClass;
 
-
-@NamedQueries({
-	@NamedQuery(name="DeductionLimit.getDeductionLimitList" , 
-	                      query="SELECT dl FROM DeductionLimit dl WHERE dl.deleted = 0 ORDER BY dl.year, dl.ytdLimit ")
-})
 
 @Entity
 @Table(name = "pr_deduction_limit")
@@ -30,8 +19,6 @@ public class DeductionLimit implements Serializable {
 
 	private static final long serialVersionUID = -1410801125067120620L;
 
-	public static final String GET_DEDUCTION_LIMIT_LIST = "DeductionLimit.getDeductionLimitList";
-	
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
 	@Column(name = "iddeduction_limit")
@@ -67,9 +54,6 @@ public class DeductionLimit implements Serializable {
 	@Column(name = "update_user")
 	private Long updateUser;
 	
-	@OneToOne(orphanRemoval = true, fetch = FetchType.EAGER)
-	@JoinColumn(name = "symmetry_tax_id", updatable = false, insertable = false)
-	DeductionClass deductionClassObj;
 	
 	public Long getDeductionLimitId() {
 		return deductionLimitId;
@@ -157,14 +141,6 @@ public class DeductionLimit implements Serializable {
 
 	public void setUpdateUser(Long updateUser) {
 		this.updateUser = updateUser;
-	}
-
-	public DeductionClass getDeductionClassObj() {
-		return deductionClassObj;
-	}
-
-	public void setDeductionClassObj(DeductionClass deductionClassObj) {
-		this.deductionClassObj = deductionClassObj;
 	}
 
 }

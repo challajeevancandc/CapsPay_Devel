@@ -1,17 +1,18 @@
 package com.capspay.dao.setup.impl;
 
-import java.util.ArrayList;
 import java.util.List;
 
 import javax.persistence.EntityManager;
 import javax.persistence.PersistenceContext;
-import javax.persistence.Query;
 
+import org.mybatis.spring.SqlSessionTemplate;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Repository;
 
 import com.capspay.dao.setup.DeductionLimitDao;
+import com.capspay.dto.setup.DeductionLimitDto;
 import com.capspay.model.setup.DeductionLimit;
 
 @Repository
@@ -22,20 +23,17 @@ public class DeductionLimitDaoImpl implements DeductionLimitDao {
 	@PersistenceContext
 	private EntityManager entityManager;
 	
+	@Autowired
+	private SqlSessionTemplate sessionTemplate;
+	
 	/**
 	 * get all DeductionLimit values from database and assign it to list of
 	 * DeductionLimit dtos.
 	 */
 
-	@SuppressWarnings("unchecked")
 	@Override
-	public List<DeductionLimit> getDeductionLimitList() {
-		logger.info("DeductionLimitDaoImpl -> getDeductionLimitList");
-		List<DeductionLimit> deductionLimits = new ArrayList<DeductionLimit>();
-		Query query = null;
-		query = entityManager.createNamedQuery(DeductionLimit.GET_DEDUCTION_LIMIT_LIST);
-		deductionLimits = query.getResultList();
-		return deductionLimits;
+	public List<DeductionLimitDto> getDeductionLimitList() {
+		return sessionTemplate.selectList("deductionLimitSqlMap.getDeductionLimitList");
 	}
 	
 	/**
