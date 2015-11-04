@@ -10,7 +10,6 @@ Ext.define('CapsPay.model.system.PayTypeMapping', {
 	fields : [
 			{
 				name : 'grossMappingId',
-				defaultValue : 0,
 				type : 'int'
 			},
 			{

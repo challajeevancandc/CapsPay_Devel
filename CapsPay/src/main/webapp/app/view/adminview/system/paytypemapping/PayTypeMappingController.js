@@ -62,6 +62,11 @@ Ext.define('CapsPay.view.adminview.system.paytypemapping.PayTypeMappingControlle
 		this.currentForm = this.lookupReference('payTypeMappingForm');
 		this.currentGrid = this.lookupReference('payTypeMappingGrid');
 		var formFieldValues = this.currentForm.getValues();
+		formFieldValues.contractName = this.lookupReference('contractNameCmb').getRawValue();
+		formFieldValues.unionId = this.lookupReference('contractUnoinLocalCmb').getRawValue();
+		formFieldValues.scheduleName = this.lookupReference('contractUnoinScheduleCmb').getRawValue();
+		formFieldValues.occupationCode = this.lookupReference('contractUnoinScheduleOccupationCmb').getRawValue();
+		
 		if(this.currentForm.isValid()){
 			if (formFieldValues.grossMappingId != null && formFieldValues.grossMappingId != '') { // update the record
 				this.saveFormDetails(this.currentGrid, this.currentForm, formFieldValues, true);

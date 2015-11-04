@@ -161,6 +161,7 @@ Ext.define('CapsPay.view.adminview.system.paytypemapping.PayTypeMappingForm', {
 		displayField : 'occupationCode',
 		queryMode : 'local',
 		forceSelection : true,
+		reference : 'contractUnoinScheduleOccupationCmb',
 		name : 'contractUnionScheduleOccupationId'
 	}, {
 		fieldLabel : 'Include Gold Hrs in Weekly Gty',
