@@ -10,7 +10,6 @@ Ext.define('CapsPay.model.setup.CostGroup', {
 	fields : [
 			{
 				name : 'costGroupId',
-				defaultValue : 0,
 				type : 'int'
 			},
 			{
@@ -30,6 +29,10 @@ Ext.define('CapsPay.model.setup.CostGroup', {
 				type : 'int'
 			},
 			{
+				name : 'userId',
+				type : 'string'
+			},
+			{
 				name : 'updateCount',
 				type : 'int'
 			},
@@ -41,9 +44,7 @@ Ext.define('CapsPay.model.setup.CostGroup', {
 				name : 'updateDatetime',
 				type : 'date',
 				convert : function(v, record) {
-					return Ext.util.Format.date(new Date(
-							record.data.updateDatetime), Helper
-							.getDefaultDateTimeFormat());
+					return Ext.util.Format.date(new Date(record.data.updateDatetime), Helper.getDefaultDateTimeFormat());
 				}
 			} ]
 
