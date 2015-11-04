@@ -1,6 +1,5 @@
 package com.capspay.service.setup.impl;
 
-import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
 
@@ -13,7 +12,6 @@ import org.springframework.transaction.annotation.Transactional;
 
 import com.capspay.dao.setup.DeductionLimitDao;
 import com.capspay.dto.setup.DeductionLimitDto;
-import com.capspay.model.common.DeductionClass;
 import com.capspay.model.setup.DeductionLimit;
 import com.capspay.service.common.ConcurrencyControllServiceUtility;
 import com.capspay.service.setup.DeductionLimitService;
@@ -36,18 +34,7 @@ public class DeductionLimitServiceImpl extends ConcurrencyControllServiceUtility
 	public List<DeductionLimitDto> getDeductionLimitList() throws Exception {
 		logger.info("DeductionLimitServiceImpl -> getDeductionLimitList");
 		try {
-			List<DeductionLimit> deductionLimitList = deductionLimitDao.getDeductionLimitList();
-			List<DeductionLimitDto> deductionLimitDtoList = new ArrayList<DeductionLimitDto>();
-			for (DeductionLimit deductionLimit : deductionLimitList) {
-				DeductionLimitDto deductionLimitDto = new DeductionLimitDto();
-				BeanUtils.copyProperties(deductionLimit, deductionLimitDto);
-				
-				DeductionClass deductionClass = deductionLimit.getDeductionClassObj();
-				deductionLimitDto.setSymmetryTaxId(deductionClass.getSymmetryTaxId());
-				deductionLimitDto.setDescription(deductionClass.getDescription());
-				deductionLimitDtoList.add(deductionLimitDto);
-			}
-			return deductionLimitDtoList;
+			return deductionLimitDao.getDeductionLimitList();
 		} catch (Exception e) {
 			throw e;
 		}
