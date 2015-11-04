@@ -53,7 +53,7 @@ Ext.define('CapsPay.view.adminview.rules.mpruleassignment.MPRuleAssignment', {
 			xtype : 'rownumberer',
 			width : 40
 		}, {
-			text : 'Idmeal Penalty Assignment',
+			text : 'Meal Penalty Assignment Id',
 			width : 150,
 			hidden : true,
 			dataIndex : 'mealPenaltyAssignmentId'

@@ -17,7 +17,6 @@ public class MPRuleAssignmentDto implements Serializable {
 	private Long contractUnionId;
 	private Long contractUnionScheduleId;
 	private Long contractUnionScheduleOccupationId;
-//	private Long hireLocationId;
 	private String contractType;
 	private String workZone;
 	private String workState;
@@ -30,157 +29,204 @@ public class MPRuleAssignmentDto implements Serializable {
 	private int updateCount;
 	private Date updateDatetime = new Date();
 	private Long updateUser;
+	private String userId;
 	
+	//Joined Table Columns
 	private String unionId;
 	private String scheduleName;
 	private String occupationCode;
 	private String mpName;
 	private String mpRuleDescription;
-	
-	
+
 	public Long getMealPenaltyAssignmentId() {
 		return mealPenaltyAssignmentId;
 	}
+
 	public void setMealPenaltyAssignmentId(Long mealPenaltyAssignmentId) {
 		this.mealPenaltyAssignmentId = mealPenaltyAssignmentId;
 	}
+
 	public Long getContractId() {
 		return contractId;
 	}
+
 	public void setContractId(Long contractId) {
 		this.contractId = contractId;
 	}
+
 	public Date getEffectiveDate() {
 		return effectiveDate;
 	}
+
 	public void setEffectiveDate(Date effectiveDate) {
 		this.effectiveDate = effectiveDate;
 	}
+
 	public Long getContractUnionId() {
 		return contractUnionId;
 	}
+
 	public void setContractUnionId(Long contractUnionId) {
 		this.contractUnionId = contractUnionId;
 	}
+
 	public Long getContractUnionScheduleId() {
 		return contractUnionScheduleId;
 	}
+
 	public void setContractUnionScheduleId(Long contractUnionScheduleId) {
 		this.contractUnionScheduleId = contractUnionScheduleId;
 	}
+
 	public Long getContractUnionScheduleOccupationId() {
 		return contractUnionScheduleOccupationId;
 	}
-	public void setContractUnionScheduleOccupationId(
-			Long contractUnionScheduleOccupationId) {
+
+	public void setContractUnionScheduleOccupationId(Long contractUnionScheduleOccupationId) {
 		this.contractUnionScheduleOccupationId = contractUnionScheduleOccupationId;
 	}
-	/*public Long getHireLocationId() {
-		return hireLocationId;
-	}
-	public void setHireLocationId(Long hireLocationId) {
-		this.hireLocationId = hireLocationId;
-	}*/
+
 	public String getContractType() {
 		return contractType;
 	}
+
 	public void setContractType(String contractType) {
 		this.contractType = contractType;
 	}
+
 	public String getWorkZone() {
 		return workZone;
 	}
+
 	public void setWorkZone(String workZone) {
 		this.workZone = workZone;
 	}
+
 	public String getWorkState() {
 		return workState;
 	}
+
 	public void setWorkState(String workState) {
 		this.workState = workState;
 	}
+
 	public String getProd() {
 		return prod;
 	}
+
 	public void setProd(String prod) {
 		this.prod = prod;
 	}
+
 	public String getBudget() {
 		return budget;
 	}
+
 	public void setBudget(String budget) {
 		this.budget = budget;
 	}
+
 	public String getProjectCategory() {
 		return projectCategory;
 	}
+
 	public void setProjectCategory(String projectCategory) {
 		this.projectCategory = projectCategory;
 	}
+
 	public String getProjectSpecialRule() {
 		return projectSpecialRule;
 	}
+
 	public void setProjectSpecialRule(String projectSpecialRule) {
 		this.projectSpecialRule = projectSpecialRule;
 	}
+
 	public Long getMpRuleId() {
 		return mpRuleId;
 	}
+
 	public void setMpRuleId(Long mpRuleId) {
 		this.mpRuleId = mpRuleId;
 	}
+
 	public int getDeleted() {
 		return deleted;
 	}
+
 	public void setDeleted(int deleted) {
 		this.deleted = deleted;
 	}
+
 	public int getUpdateCount() {
 		return updateCount;
 	}
+
 	public void setUpdateCount(int updateCount) {
 		this.updateCount = updateCount;
 	}
+
 	public Date getUpdateDatetime() {
 		return updateDatetime;
 	}
+
 	public void setUpdateDatetime(Date updateDatetime) {
 		this.updateDatetime = updateDatetime;
 	}
+
 	public Long getUpdateUser() {
 		return updateUser;
 	}
+
 	public void setUpdateUser(Long updateUser) {
 		this.updateUser = updateUser;
 	}
+
 	public String getUnionId() {
 		return unionId;
 	}
+
 	public void setUnionId(String unionId) {
 		this.unionId = unionId;
 	}
+
 	public String getScheduleName() {
 		return scheduleName;
 	}
+
 	public void setScheduleName(String scheduleName) {
 		this.scheduleName = scheduleName;
 	}
+
 	public String getOccupationCode() {
 		return occupationCode;
 	}
+
 	public void setOccupationCode(String occupationCode) {
 		this.occupationCode = occupationCode;
 	}
+
 	public String getMpName() {
 		return mpName;
 	}
+
 	public void setMpName(String mpName) {
 		this.mpName = mpName;
 	}
+
 	public String getMpRuleDescription() {
 		return mpRuleDescription;
 	}
+
 	public void setMpRuleDescription(String mpRuleDescription) {
 		this.mpRuleDescription = mpRuleDescription;
+	}
+
+	public String getUserId() {
+		return userId;
+	}
+
+	public void setUserId(String userId) {
+		this.userId = userId;
 	}
 }

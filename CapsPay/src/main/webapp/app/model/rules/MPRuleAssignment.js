@@ -76,6 +76,10 @@ Ext.define('CapsPay.model.rules.MPRuleAssignment', {
 				type : 'int'
 			},
 			{
+				name : 'userId',
+				type : 'string'
+			},
+			{
 				name : 'effectiveDate',
 				type : 'date'
 				/*convert : function(v, record) {

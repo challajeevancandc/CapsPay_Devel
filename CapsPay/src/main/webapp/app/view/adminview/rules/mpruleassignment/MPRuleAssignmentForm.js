@@ -87,6 +87,7 @@ Ext.define('CapsPay.view.adminview.rules.mpruleassignment.MPRuleAssignmentForm',
 				selectOnFocus : true,
 				fieldLabel : 'Occ Code',
 				maxWidth : 400,
+				reference : 'scheduleOccupationCmb',
 				bind : {
 					store : '{contractUnionScheduleOccupationComboListByScheduleId}'
 				},
@@ -216,7 +217,8 @@ Ext.define('CapsPay.view.adminview.rules.mpruleassignment.MPRuleAssignmentForm',
 	}, {
 		xtype : 'combo',
 		selectOnFocus : true,
-		fieldLabel : 'MP Penalty Rule',
+		allowBlank : false,
+		fieldLabel : 'Meal Penalty Rule',
 		anchor : '40%',
 		valueField : 'mpRuleId',
 		displayField : 'mpName',
@@ -243,7 +245,7 @@ Ext.define('CapsPay.view.adminview.rules.mpruleassignment.MPRuleAssignmentForm',
 			fieldLabel : 'Last updated By'
 		}, {
 			xtype : 'displayfield',
-			name : 'updateUser'
+			name : 'userId'
 		}, {
 			xtype : 'displayfield',
 			labelSeparator : '',

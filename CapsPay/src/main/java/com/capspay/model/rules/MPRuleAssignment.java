@@ -238,9 +238,4 @@ public class MPRuleAssignment implements Serializable {
 		this.updateUser = updateUser;
 	}
 	
-	
-	
-	
-	
-
 }
