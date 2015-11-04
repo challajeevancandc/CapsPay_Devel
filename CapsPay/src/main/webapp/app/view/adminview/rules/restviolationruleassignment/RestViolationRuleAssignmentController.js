@@ -56,8 +56,6 @@ Ext.define('CapsPay.view.adminview.rules.restviolationruleassignment.RestViolati
 							workZoneStore.load();
 						}
 					},
-					
-					
 					onContractUnionLocalSelect : function(cmb, rec, eOpts) {
 						var contractUnionCmb = this.lookupReference('contractUnoinLocalCmb');
 						var contractUnionScheduleStore = this.getStore('contractUnionScheduleComboListByUnionId');
@@ -85,12 +83,16 @@ Ext.define('CapsPay.view.adminview.rules.restviolationruleassignment.RestViolati
 					onSaveBtnClick : function(btn) {
 						this.currentForm = this.lookupReference('restViolationRuleAssignmentForm');
 						this.currentGrid = this.lookupReference('restViolationRuleAssignmentGrid');
-						
+
 						var contractId = this.lookupReference('contractComboForRVRuleAssignment').getValue();
 						var formFieldValues = this.currentForm.getValues();
+						formFieldValues.unionId = this.lookupReference('contractUnoinLocalCmb').getRawValue();
+						formFieldValues.scheduleName = this.lookupReference('contractUnoinScheduleCmb').getRawValue();
+						formFieldValues.occupationCode = this.lookupReference('scheduleOccupationCmb').getRawValue();
+						formFieldValues.ruleName = this.lookupReference('restViolationRulecmb').getRawValue();
 						formFieldValues.contractId = contractId;
 						// update the record
-						if (formFieldValues.restViolationRuleAssignmentId != null && formFieldValues.restViolationRuleAssignmentId != '') { 
+						if (formFieldValues.restViolationRuleAssignmentId != null && formFieldValues.restViolationRuleAssignmentId != '') {
 							this.saveFormDetails(this.currentGrid, this.currentForm, formFieldValues, true);
 						} else { // new record saving
 							this.saveFormDetails(this.currentGrid, this.currentForm, formFieldValues, false);

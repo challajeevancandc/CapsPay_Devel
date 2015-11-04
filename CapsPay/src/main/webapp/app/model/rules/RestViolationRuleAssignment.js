@@ -31,10 +31,10 @@ Ext.define('CapsPay.model.rules.RestViolationRuleAssignment', {
 				name : 'contractUnionScheduleOccupationId',
 				type : 'int'
 			},
-			/*{
-				name : 'idUnionjurisdiction',
-				type : 'int'
-			},*/
+			{
+				name : 'scheduleName',
+				type : 'string'
+			},
 			{
 				name : 'contractType',
 				type : 'string'
@@ -92,5 +92,8 @@ Ext.define('CapsPay.model.rules.RestViolationRuleAssignment', {
 			}, {
 				name : 'updateUser',
 				type : 'int'
+			}, {
+				name : 'userId',
+				type : 'string'
 			} ]
 });
