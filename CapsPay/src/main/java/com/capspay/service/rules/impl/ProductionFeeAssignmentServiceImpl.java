@@ -36,6 +36,7 @@ public class ProductionFeeAssignmentServiceImpl extends ConcurrencyControllServi
 			List<ProductionFeeAssignmentDto> productionFeeAssignmentList = productionFeeAssignmentDao.getProductionFeeAssignmentList(contractId);	
 			return productionFeeAssignmentList;
 		} catch (Exception e) {
+			e.printStackTrace();
 			throw e;
 		}
 	}
@@ -62,11 +63,21 @@ public class ProductionFeeAssignmentServiceImpl extends ConcurrencyControllServi
 				productionFeeAssignment.setUpdateCount(productionFeeAssignmentDto.getUpdateCount() + 1);
 			}
 			productionFeeAssignment.setUpdateDatetime(new Date());
+			if (productionFeeAssignment.getContractUnionScheduleId() == null || productionFeeAssignment.getContractUnionScheduleId() == 0) {
+				productionFeeAssignment.setContractUnionScheduleId(null);
+			}
+			if (productionFeeAssignment.getContractUnionScheduleOccupationId() == null || productionFeeAssignment.getContractUnionScheduleOccupationId() == 0) {
+				productionFeeAssignment.setContractUnionScheduleOccupationId(null);
+			}
+			if (productionFeeAssignment.getContractUnionId() == null || productionFeeAssignment.getContractUnionId() == 0) {
+				productionFeeAssignment.setContractUnionId(null);
+			}
 			productionFeeAssignment = this.productionFeeAssignmentDao.saveOrUpdateProductionFeeAssignment(productionFeeAssignment);
 			BeanUtils.copyProperties(productionFeeAssignment, productionFeeAssignmentDto);
 			return productionFeeAssignmentDto;
 			
 		} catch (Exception e) {
+			e.printStackTrace();
 			throw e;
 		}
 	}

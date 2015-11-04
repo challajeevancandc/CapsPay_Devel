@@ -73,7 +73,7 @@ Ext.define('CapsPay.model.rules.ProdFeeAssignment', {
 				type : 'string'
 			},
 			{
-				name : 'sheduleName',
+				name : 'scheduleName',
 				type : 'string'
 			},
 			{
@@ -99,5 +99,9 @@ Ext.define('CapsPay.model.rules.ProdFeeAssignment', {
 			}, {
 				name : 'updateUser',
 				type : 'int'
-			} ]
+			},
+			{
+				name : 'userId',
+				type : 'string'
+			}]
 });
