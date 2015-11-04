@@ -6,7 +6,7 @@
 
 Ext.define('CapsPay.view.adminview.client.clientbillingsui.ClientBillingSuiForm', {
 	extend : 'CapsPay.view.common.CustomForm',
-	requires : [ 'CapsPay.view.common.CustomForm' ],
+	requires : [ 'CapsPay.view.common.CustomForm', 'Ext.form.field.File' ],
 	xtype : 'client-clientbillingsuiform',
 	bodyPadding : '5 10 5 10',
 	autoScroll : true,
