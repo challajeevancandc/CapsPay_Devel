@@ -57,37 +57,37 @@ Ext.define('CapsPay.view.adminview.rules.consecdayruleassignment.ConsecDayRuleAs
 			xtype : 'rownumberer',
 			width : 40
 		}, {
-			text : 'Idhg Consec Day Rule Assignment',
+			text : 'Consec Day Rule Assignment Id',
 			hidden : true,
 			minWidth : 100,
 			flex : 1,
 			dataIndex : 'consecutiveDayRuleAssignmentId'
 		}, {
-			text : 'Idhg Consec Day Rule',
+			text : 'Consec Day Rule Id',
 			hidden : true,
 			minWidth : 100,
 			flex : 1,
 			dataIndex : 'consecutiveDayRuleId'
 		}, {
-			text : 'Idcontract',
+			text : 'Contract Id',
 			hidden : true,
 			minWidth : 100,
 			flex : 1,
 			dataIndex : 'contractId'
 		}, {
-			text : 'Idunioncontract',
+			text : 'UnionContract Id',
 			hidden : true,
 			minWidth : 100,
 			flex : 1,
 			dataIndex : 'contractUnionId'
 		}, {
-			text : 'Idschedule',
+			text : 'Schedule Id',
 			hidden : true,
 			minWidth : 100,
 			flex : 1,
 			dataIndex : 'contractUnionScheduleId'
 		}, {
-			text : 'Idscheduleoccupation',
+			text : 'Scheduleoccupation Id',
 			hidden : true,
 			minWidth : 100,
 			flex : 1,
@@ -101,67 +101,54 @@ Ext.define('CapsPay.view.adminview.rules.consecdayruleassignment.ConsecDayRuleAs
 		}, {
 			text : 'Union Id',
 			minWidth : 90,
-			//flex : 1,
 			dataIndex : 'unionId'
 		}, {
-			text : 'Schedule',
+			text : 'Schedule Name',
 			minWidth : 90,
-			//flex : 1,
 			dataIndex : 'scheduleName'
 		}, {
 			text : 'Occ Code',
 			minWidth : 90,
-			//flex : 1,
 			dataIndex : 'occupationCode'
 		}, {
 			text : 'Budget',
 			minWidth : 70,
-			//flex : 1,
 			dataIndex : 'budget'
 		}, {
 			text : 'Special Rule',
 			minWidth : 110,
-			//flex : 1,
 			dataIndex : 'projectSpecialRule'
 		}, {
 			text : 'Category',
 			minWidth : 90,
-			//flex : 1,
 			dataIndex : 'projectCategory'
 		}, {
 			text : 'Work Zone',
 			minWidth : 100,
-			//flex : 1,
 			dataIndex : 'workZone'
 		}, {
 			text : 'Prod',
 			minWidth : 60,
-			//flex : 1,
 			dataIndex : 'prod'
 		}, {
 			text : 'Day Type',
 			minWidth : 90,
-			//flex : 1,
-			dataIndex : 'dayType'// ???????????????????????????????????????????????????????????????????????????????????????????????
+			dataIndex : 'dayType'
 		}, {
 			text : 'Work Status',
 			minWidth : 120,
-			//flex : 1,
 			dataIndex : 'workStatusDescription'
 		}, {
 			text : 'Day Number',
 			minWidth : 120,
-			//flex : 1,
 			dataIndex : 'dayNumber'
 		}, {
 			text : 'Day Of Week',
 			minWidth : 120,
-			//flex : 1,
 			dataIndex : 'dayOfWeek'
 		}, {
 			text : 'Rule Name',
 			minWidth : 150,
-			//flex : 1,
 			dataIndex : 'consecutiveDayRuleName'
 		}, {
 			text : 'Update User',

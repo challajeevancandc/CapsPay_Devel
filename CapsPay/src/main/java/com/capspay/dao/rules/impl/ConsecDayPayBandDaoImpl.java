@@ -55,31 +55,6 @@ public class ConsecDayPayBandDaoImpl implements ConsecDayPayBandDao {
 			e.printStackTrace();
 		}
 		return consecDayPayBandComboList;
-		
-		/*logger.info("ConsecDayPayBandDaoImpl -> getConsecDayPayBandComboList");
-		ArrayList<Object[]> consecDayPayBandArray = new ArrayList<Object[]>();
-		try {
-			List<Object[]> consecDayPayBandList = this.sessionFactory
-					.getCurrentSession()
-					.createCriteria(ConsecDayPayBand.class)
-					.setProjection(
-							Projections.projectionList()
-									.add(Projections.property("id"))
-									.add(Projections.property("payBandName"))
-									.add(Projections.property("description")))
-					.add(Restrictions.ne("deleted", 1))
-					.addOrder(Order.asc("id"))
-					.addOrder(Order.asc("payBandName"))
-					.addOrder(Order.asc("description")).list();
-			Iterator<Object[]> it = consecDayPayBandList.iterator();
-			while (it.hasNext()) {
-				Object[] consecDayPayBandObj = (Object[]) it.next();
-				consecDayPayBandArray.add(consecDayPayBandObj);
-			}
-		} catch (Exception e) {
-			e.printStackTrace();
-		}
-		return consecDayPayBandArray;*/
 	}
 
 	@SuppressWarnings("unchecked")

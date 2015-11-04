@@ -26,7 +26,7 @@ Ext.define('CapsPay.view.adminview.rules.consecdayruleassignment.ConsecDayRuleAs
 	/* hidden field is used to save the form */
 	{
 		xtype : 'customtextfield',
-		fieldLabel : 'Idhg Consec Day Rule Assignment',
+		fieldLabel : ' Consec Day Rule Assignment Id',
 		hidden : true,
 		name : 'consecutiveDayRuleAssignmentId',
 		anchor : '70%'
@@ -94,6 +94,7 @@ Ext.define('CapsPay.view.adminview.rules.consecdayruleassignment.ConsecDayRuleAs
 				selectOnFocus : true,
 				fieldLabel : 'Occ Code',
 				maxWidth : 400,
+				reference : 'scheduleOccupationCmb',
 				bind : {
 					store : '{contractUnionScheduleOccupationComboListByScheduleId}'
 				},
@@ -114,9 +115,6 @@ Ext.define('CapsPay.view.adminview.rules.consecdayruleassignment.ConsecDayRuleAs
 				bind : {
 					store : '{budgetList}'
 				},
-//				listConfig : {
-//					minWidth : 200
-//				},
 				name : 'budget'
 			}, {
 				xtype : 'combo',
@@ -206,6 +204,7 @@ Ext.define('CapsPay.view.adminview.rules.consecdayruleassignment.ConsecDayRuleAs
 		items : [ {
 			xtype : 'combo',
 			selectOnFocus : true,
+			allowBlank : false,
 			fieldLabel : 'Day Type',
 			valueField : 'workStatus',
 			displayField : 'workStatusDescription',
@@ -270,6 +269,7 @@ Ext.define('CapsPay.view.adminview.rules.consecdayruleassignment.ConsecDayRuleAs
 		fieldLabel : 'Consec Day Rule',
 		width : '40%',
 		maxWidth : 305,
+		allowBlank : false,
 		valueField : 'consecutiveDayRuleId',
 		displayField : 'consecutiveDayRuleName',
 		reference : 'ConsecDayRuleCmb',
@@ -294,7 +294,7 @@ Ext.define('CapsPay.view.adminview.rules.consecdayruleassignment.ConsecDayRuleAs
 			fieldLabel : 'Last updated By'
 		}, {
 			xtype : 'displayfield',
-			name : 'updateUser'
+			name : 'userId'
 		}, {
 			xtype : 'displayfield',
 			labelSeparator : '',

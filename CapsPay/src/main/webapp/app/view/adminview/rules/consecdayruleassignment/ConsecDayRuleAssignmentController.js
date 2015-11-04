@@ -101,6 +101,11 @@ Ext.define('CapsPay.view.adminview.rules.consecdayruleassignment.ConsecDayRuleAs
 		
 		var contractId = this.lookupReference('contractComboForConsecDayRuleAssignment').getValue();
 		var formFieldValues = this.currentForm.getValues();
+		formFieldValues.unionId = this.lookupReference('contractUnoinLocalCmb').getRawValue();
+		formFieldValues.scheduleName = this.lookupReference('contractUnoinScheduleCmb').getRawValue();
+		formFieldValues.occupationCode = this.lookupReference('scheduleOccupationCmb').getRawValue();
+		formFieldValues.consecutiveDayRuleName = this.lookupReference('ConsecDayRuleCmb').getRawValue();
+		
 		formFieldValues.contractId = contractId;
 		// update the record
 		if (formFieldValues.consecutiveDayRuleAssignmentId != null && formFieldValues.consecutiveDayRuleAssignmentId != '') { 
