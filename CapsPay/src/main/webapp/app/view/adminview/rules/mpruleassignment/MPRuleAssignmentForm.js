@@ -231,6 +231,7 @@ Ext.define('CapsPay.view.adminview.rules.mpruleassignment.MPRuleAssignmentForm',
 			minWidth : 400
 		},
 		name : 'mpRuleId',
+		reference : 'mpRuleCmb',
 		listeners : {
 			select : 'onMpRuleSelect'
 		}
