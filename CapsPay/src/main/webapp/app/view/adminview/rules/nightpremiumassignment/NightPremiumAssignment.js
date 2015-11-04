@@ -111,7 +111,7 @@ Ext.define('CapsPay.view.adminview.rules.nightpremiumassignment.NightPremiumAssi
 			minWidth : 90,
 			width: 90,
 			//flex : 1,
-			dataIndex : 'sheduleName'
+			dataIndex : 'scheduleName'
 		}, {
 			text : 'Occ Code',
 			minWidth : 90,
