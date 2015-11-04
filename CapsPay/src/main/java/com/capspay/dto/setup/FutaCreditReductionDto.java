@@ -11,7 +11,7 @@ public class FutaCreditReductionDto implements Serializable {
 	private String state;
 	private Integer year;
 	private Double rate;
-	private Date effectiveDate;
+	private String effectiveDate;
 	private Integer deleted = 0;
 	private Integer updateCount = 0;
 	private Date createDatetime;
@@ -51,12 +51,12 @@ public class FutaCreditReductionDto implements Serializable {
 	public void setRate(Double rate) {
 		this.rate = rate;
 	}
-
-	public Date getEffectiveDate() {
+	
+	public String getEffectiveDate() {
 		return effectiveDate;
 	}
 
-	public void setEffectiveDate(Date effectiveDate) {
+	public void setEffectiveDate(String effectiveDate) {
 		this.effectiveDate = effectiveDate;
 	}
 

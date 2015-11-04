@@ -18,10 +18,7 @@ Ext.define('CapsPay.model.setup.FutaCreditReduction', {
 			},
 			{
 				name : 'effectiveDate',
-				type : 'date',
-				convert : function(v, record) {
-					return Ext.util.Format.date(new Date(record.data.effectiveDate), Helper.getDefaultDateFormat());
-				}
+				type : 'string',
 			},
 			{
 				name : 'year',

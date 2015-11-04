@@ -64,9 +64,9 @@ Ext.define('CapsPay.view.adminview.setup.futacreditreduction.FutaCreditReduction
 						},
 						{
 							text : 'Effective Date',
+							dataIndex : 'effectiveDate',
 							minWidth : 200,
-						    flex : 1,
-							dataIndex : 'effectiveDate'
+							flex : 1
 						}, {
 							text : 'Rate',
 							minWidth : 200,
