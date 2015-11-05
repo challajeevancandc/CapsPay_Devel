@@ -45,6 +45,7 @@ Ext.define('CapsPay.view.adminview.rules.fringerulelines.FringeRuleLinesForm', {
 			maxWidth : 120,
 			format : Helper.getDefaultDateFormat(),
 			reference : 'effectiveDate',
+			allowBlank : false,
 			name : 'effectiveDate'
 		}, {
 			xtype : 'datefield',
@@ -125,12 +126,14 @@ Ext.define('CapsPay.view.adminview.rules.fringerulelines.FringeRuleLinesForm', {
 			displayField : 'fringeTypes',
 			queryMode : 'local',
 			forceSelection : true,
+			allowBlank : false,
 			listConfig : {
 				minWidth : 350
 			},
 			bind : {
 				store : '{fringeTypeList}'
 			},
+			reference : 'fringeTypeCombo',
 			name : 'fringeTypeId'
 		}, {
 			xtype : 'checkbox',
@@ -140,6 +143,7 @@ Ext.define('CapsPay.view.adminview.rules.fringerulelines.FringeRuleLinesForm', {
 			width : '30%',
 			maxWidth : 120,
 			margin : '0 0 0 10',
+			reference : 'payToEmployeeCheckBox',
 			name : 'payToEmployee'
 		},{
 			xtype : 'checkbox',
@@ -149,6 +153,7 @@ Ext.define('CapsPay.view.adminview.rules.fringerulelines.FringeRuleLinesForm', {
 			margin : '0 0 0 10',
 			width : '30%',
 			maxWidth : 120,
+			reference : 'billToClientCheckBox',
 			name : 'billToClient'
 		}, {
 			xtype : 'customtextfield',
@@ -156,6 +161,7 @@ Ext.define('CapsPay.view.adminview.rules.fringerulelines.FringeRuleLinesForm', {
 			width : '25%',
 			maxWidth : 130,
 			margin : '0 0 0 10',
+			reference : 'payTypeCodeField',
 			name : 'payTypeCode'
 		}
 		]
@@ -183,6 +189,7 @@ Ext.define('CapsPay.view.adminview.rules.fringerulelines.FringeRuleLinesForm', {
 				margin : '0 0 0 10',
 				width : '40%',
 				maxWidth : 130,
+				reference : 'includeHolidayCheckBox',
 				name : 'includeHoliday'
 		}]},{
 			xtype : 'checkbox',
@@ -192,6 +199,7 @@ Ext.define('CapsPay.view.adminview.rules.fringerulelines.FringeRuleLinesForm', {
 			margin : '0 0 0 10',
 			width : '30%',
 			maxWidth : 120,
+			reference : 'includeVacationCheckBox',
 			name : 'includeVacation'
 		},{
 			xtype : 'checkbox',
@@ -201,6 +209,7 @@ Ext.define('CapsPay.view.adminview.rules.fringerulelines.FringeRuleLinesForm', {
 			width : '30%',
 			maxWidth : 120,
 			margin : '0 0 0 10',
+			reference : 'includeGrossCheckBox',
 			name : 'includeGross'
 		},{
 			xtype : 'checkbox',
@@ -208,6 +217,7 @@ Ext.define('CapsPay.view.adminview.rules.fringerulelines.FringeRuleLinesForm', {
 			inputValue : 1,
 			uncheckedValue : 0,
 			margin : '0 0 0 10',
+			reference : 'includeNpCheckBox',
 			name : 'includeNp'
 		}
 		]
@@ -230,6 +240,7 @@ Ext.define('CapsPay.view.adminview.rules.fringerulelines.FringeRuleLinesForm', {
 			fieldLabel : 'vendorId',
 			hidden : true,
 			name : 'vendorId',
+			reference : 'vendorId',
 			anchor : '70%'
 		},
 	/*4th row*/
@@ -247,6 +258,7 @@ Ext.define('CapsPay.view.adminview.rules.fringerulelines.FringeRuleLinesForm', {
 			maxWidth : 250,
 			decimalPrecision : 6,
 			cls:'fringeamount',
+			reference : 'fringeAmountField',
 			name : 'amount'
 		}, {
 			xtype : 'combo',
@@ -259,12 +271,14 @@ Ext.define('CapsPay.view.adminview.rules.fringerulelines.FringeRuleLinesForm', {
 			displayField : 'multiplierCodeDesc',
 			queryMode : 'local',
 			forceSelection : true,
+			allowBlank : false,
 			listConfig : {
 				minWidth : 450
 			},
 			bind : {
 				store : '{multiplierCodeList}'
 			},
+			reference : 'multiplierCodeCombo',
 			name : 'multiplierCode'
 		},{
 			xtype : 'combo',
@@ -277,6 +291,7 @@ Ext.define('CapsPay.view.adminview.rules.fringerulelines.FringeRuleLinesForm', {
 			displayField : 'roundingCodeDesc',
 			queryMode : 'local',
 			forceSelection : true,
+			allowBlank : false,
 			bind : {
 				store : '{roundingCodeList}'
 			},
