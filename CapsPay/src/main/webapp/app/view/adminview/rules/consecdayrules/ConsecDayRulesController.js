@@ -48,12 +48,11 @@ Ext.define('CapsPay.view.adminview.rules.consecdayrules.ConsecDayRulesController
 					if(records.length > 0){
 						me.lookupReference('effectiveDateList').setValue(consecDayRuleEffectiveDateComboStore.first().data.effectiveDate);
 						me.lookupReference('effectiveDate').setValue(new Date(consecDayRuleEffectiveDateComboStore.first().data.effectiveDate));
+						//load consecutive day rule detail
+						me.fetchConsecDayRuleDetail(selectedRecord.get('consecutiveDayRuleId'),me.lookupReference('effectiveDate').getRawValue());
 					}
 				}
 			});
-			
-			//load consecutive day rule detail
-			me.fetchConsecDayRuleDetail(selectedRecord.get('consecutiveDayRuleId'),null);
 		}
 	},
 	
@@ -112,21 +111,23 @@ Ext.define('CapsPay.view.adminview.rules.consecdayrules.ConsecDayRulesController
 		this.formFieldValues = this.prepareRequestObject();
 		// checking effective date exists or not
 		var effeticeDateListStore = this.lookupReference('effectiveDateList').getStore();
-		if(this.formFieldValues.consecutiveDayRuleId != '' && this.lookupReference('effectiveDate').getValue() != undefined && effeticeDateListStore.getCount() > 0){
-			if(this.currentEffectiveDate != this.lookupReference('effectiveDate').getRawValue()){
-				var recordIndex = effeticeDateListStore.findExact('effectiveDate', this.lookupReference('effectiveDate').getRawValue());
-				if(recordIndex > -1){
-					Helper.showMessage('Information','That effective date already exist - select it from the drop-down before making changes',null,Ext.MessageBox.INFO)
-				} else { // create new effective date
-					this.formFieldValues = me.updateDetailId(this.formFieldValues, true);
-					me.getConfirmation('Do you want to create a new effective-dated row?','Confirm');
+		if(me.currentForm.isValid() && me.isValidContent()){
+			if(this.formFieldValues.consecutiveDayRuleId != '' && this.lookupReference('effectiveDate').getValue() != undefined && effeticeDateListStore.getCount() > 0){
+				if(this.currentEffectiveDate != this.lookupReference('effectiveDate').getRawValue()){
+					var recordIndex = effeticeDateListStore.findExact('effectiveDate', this.lookupReference('effectiveDate').getRawValue());
+					if(recordIndex > -1){
+						Helper.showMessage('Information','That effective date already exist - select it from the drop-down before making changes',null,Ext.MessageBox.INFO)
+					} else { // create new effective date
+						this.formFieldValues = me.updateDetailId(this.formFieldValues, true);
+						me.getConfirmation('Do you want to create a new effective-dated row?','Confirm');
+					}
+				} else { // update record
+					me.save(me);
 				}
-			} else { // update record
-				me.save(me);
 			}
-		}
-		else{ //new record 
-			me.getConfirmation('Do you want to create a new effective-dated row?','Confirm');
+			else{ //new record 
+				me.getConfirmation('Do you want to create a new effective-dated row?','Confirm');
+			}
 		}
 	},
 	
