@@ -40,7 +40,7 @@ Ext.define('CapsPay.view.adminview.setup.costgroup.CostGroupModel', {
 					totalProperty : 'total'
 				}
 			}
-		},
+		}
 	/* declaration end */
 	}
 });
