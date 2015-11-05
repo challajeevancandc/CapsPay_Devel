@@ -278,6 +278,7 @@ Ext.define('CapsPay.view.adminview.rules.fringeruleassignment.FringeRuleAssignme
 				displayField : 'fringeCode',
 				queryMode : 'local',
 				forceSelection : true,
+				allowBlank : false,
 				listConfig : {
 					minWidth : 250
 				},
