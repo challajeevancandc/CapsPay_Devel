@@ -45,7 +45,7 @@ public class FutaCreditReduction implements Serializable {
 	private Double rate;
 
 	@Column(name = "effective_date")
-	private Date effectiveDate;
+	private String effectiveDate;
 
 	@Column(name = "Deleted")
 	private Integer deleted = 0;
@@ -96,11 +96,11 @@ public class FutaCreditReduction implements Serializable {
 		this.rate = rate;
 	}
 
-	public Date getEffectiveDate() {
+	public String getEffectiveDate() {
 		return effectiveDate;
 	}
 
-	public void setEffectiveDate(Date effectiveDate) {
+	public void setEffectiveDate(String effectiveDate) {
 		this.effectiveDate = effectiveDate;
 	}
 
