@@ -17,7 +17,7 @@ Ext.define('CapsPay.view.adminview.rules.nightpremiumdetail.NightPremiumDetailFo
 		pack : 'start'
 	},
 	fieldDefaults : {
-		msgTarget : 'side',
+		//msgTarget : 'side',
 		anchor : '100%',
 		labelAlign : 'top',
 		labelWidth : 100,
@@ -61,31 +61,43 @@ Ext.define('CapsPay.view.adminview.rules.nightpremiumdetail.NightPremiumDetailFo
 			fieldLabel : 'Called To Work Begin',
 			width : '20%',
 			maxWidth : 130,
+			reference : 'calledToWorkBeginField',
+			allowBlank : false,
 			name : 'calledToWorkBegin'
 		}, {
 			fieldLabel : 'Called To Work End',
 			width : '20%',
 			maxWidth : 130,
+			reference : 'calledToWorkEndField',
+			allowBlank : false,
 			name : 'calledToWorkEnd'
 		}, {
 			fieldLabel : 'Night Premium Begin',
 			width : '20%',
 			maxWidth : 130,
+			reference : 'workDayStartBeginField',
+			allowBlank : false,
 			name : 'workDayStartBegin'
 		}, {
 			fieldLabel : 'Night Premium End',
 			width : '20%',
 			maxWidth : 130,
+			reference : 'workDayStartEndField',
+			allowBlank : false,
 			name : 'workDayStartEnd'
 		}, {
 			fieldLabel : 'Premium Percentage',
 			width : '20%',
 			maxWidth : 130,
+			reference : 'premiumPercentageField',
+			allowBlank : false,
 			name : 'premiumPercentage'
 		}, {
 			fieldLabel : 'Max Hourly Rate',
 			width : '20%',
 			maxWidth : 130,
+			reference : 'maximumHourlyRateField',
+			allowBlank : false,
 			name : 'maximumHourlyRate'
 		}
 
@@ -103,12 +115,14 @@ Ext.define('CapsPay.view.adminview.rules.nightpremiumdetail.NightPremiumDetailFo
 			fieldLabel : 'Pay On 1x Only',
 			width : '20%',
 			maxWidth : 130,
+			reference : 'payOn1xOnlyCheckBox',
 			name : 'payOn1xOnly'
 		}, {
 			fieldLabel : 'Pay at 1x Only',
 			width : '20%',
 			maxWidth : 130,
 			margin : '0 0 0 10px',
+			reference : 'payAt1xOnlyCheckBox',
 			name : 'payAt1xOnly'
 		}, {
 			fieldLabel : 'Pay Worked Only',
