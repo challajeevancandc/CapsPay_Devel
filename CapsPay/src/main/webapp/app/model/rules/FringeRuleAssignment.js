@@ -6,13 +6,14 @@
 
 Ext.define('CapsPay.model.rules.FringeRuleAssignment', {
 	extend : 'Ext.data.Model',
+	idProperty : 'fringeRuleAssignmentId',
 	fields : [
 			{
-				name : 'id',
+				name : 'fringeRuleAssignmentId',
 				type : 'int'
 			},
 			{
-				name : 'idcontract',
+				name : 'contractId',
 				type : 'int'
 			},
 			{
@@ -20,7 +21,7 @@ Ext.define('CapsPay.model.rules.FringeRuleAssignment', {
 				type : 'string'
 			},
 			{
-				name : 'workStatusDesc',
+				name : 'workStatusDescription',
 				type : 'string'
 			},
 			{
@@ -32,27 +33,19 @@ Ext.define('CapsPay.model.rules.FringeRuleAssignment', {
 				type : 'string'
 			},
 			{
-				name : 'idunioncontract',
+				name : 'contractUnionId',
 				type : 'int'
 			},
 			{
-				name : 'idschedule',
+				name : 'contractUnionScheduleId',
 				type : 'int'
 			},
 			{
-				name : 'idscheduleoccupation',
-				type : 'int'
-			},
-			{
-				name : 'idUnionjurisdiction',
+				name : 'contractUnionScheduleOccupationId',
 				type : 'int'
 			},
 			{
 				name : 'contractType',
-				type : 'string'
-			},
-			{
-				name : 'subcontractType',
 				type : 'string'
 			},
 			{
@@ -76,12 +69,20 @@ Ext.define('CapsPay.model.rules.FringeRuleAssignment', {
 				type : 'string'
 			},
 			{
-				name : 'idfrFringeRule',
+				name : 'fringeRuleId',
 				type : 'int'
 			},
+			/*{
+				name : 'ruleName',
+				type : 'string'
+			},*/
 			{
 				name : 'deleted',
 				type : 'int'
+			},
+			{
+				name : 'fringeCode',
+				type : 'string'
 			},
 			{
 				name : 'updateCount',
@@ -91,12 +92,13 @@ Ext.define('CapsPay.model.rules.FringeRuleAssignment', {
 				name : 'updateDatetime',
 				type : 'date',
 				convert : function(v, record) {
-					return Ext.util.Format.date(new Date(
-							record.data.updateDatetime), Helper
-							.getDefaultDateTimeFormat());
+					return Ext.util.Format.date(new Date(record.data.updateDatetime), Helper.getDefaultDateTimeFormat());
 				}
 			}, {
 				name : 'updateUser',
 				type : 'int'
+			},{
+				name : 'userId',
+				type : 'string'
 			} ]
 });
