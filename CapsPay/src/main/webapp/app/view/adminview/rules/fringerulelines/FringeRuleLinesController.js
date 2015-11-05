@@ -64,12 +64,11 @@ Ext.define('CapsPay.view.adminview.rules.fringerulelines.FringeRuleLinesControll
 					if(records.length > 0){
 						me.lookupReference('effectiveDateList').setValue(fringeRuleLineEfectiveDateComboStore.first().data.effectiveDate);
 						me.lookupReference('effectiveDate').setValue(new Date(fringeRuleLineEfectiveDateComboStore.first().data.effectiveDate));
+						//load change of day rule detail
+						me.fetchFringeRuleLineDetail(selectedRecord.get('fringeLineId'),me.lookupReference('effectiveDate').getRawValue());
 					}
 				}
 			});
-			
-			//load change of day rule detail
-			me.fetchFringeRuleLineDetail(selectedRecord.get('fringeLineId'),null);
 		}
 	},
 	
@@ -119,21 +118,23 @@ Ext.define('CapsPay.view.adminview.rules.fringerulelines.FringeRuleLinesControll
 		this.formFieldValues = this.prepareRequestObject();
 		// checking effective date exists or not
 		var effeticeDateListStore = this.lookupReference('effectiveDateList').getStore();
-		if(this.formFieldValues.fringeLineId != '' && this.lookupReference('effectiveDate').getValue() != undefined && effeticeDateListStore.getCount() > 0){
-			if(this.currentEffectiveDate != this.lookupReference('effectiveDate').getRawValue()){
-				var recordIndex = effeticeDateListStore.findExact('effectiveDate', this.lookupReference('effectiveDate').getRawValue());
-				if(recordIndex > -1){
-					Helper.showMessage('Information','That effective date already exist - select it from the drop-down before making changes',null,Ext.MessageBox.INFO)
-				} else { // create new effective date
-					this.formFieldValues = me.updateDetailId(this.formFieldValues, true);
-					me.getConfirmation('Do you want to create a new effective-dated row?','Confirm');
+		if(me.currentForm.isValid() && me.isValidContent()) {
+			if(this.formFieldValues.fringeLineId != '' && this.lookupReference('effectiveDate').getValue() != undefined && effeticeDateListStore.getCount() > 0){
+				if(this.currentEffectiveDate != this.lookupReference('effectiveDate').getRawValue()){
+					var recordIndex = effeticeDateListStore.findExact('effectiveDate', this.lookupReference('effectiveDate').getRawValue());
+					if(recordIndex > -1){
+						Helper.showMessage('Information','That effective date already exist - select it from the drop-down before making changes',null,Ext.MessageBox.INFO)
+					} else { // create new effective date
+						this.formFieldValues = me.updateDetailId(this.formFieldValues, true);
+						me.getConfirmation('Do you want to create a new effective-dated row?','Confirm');
+					}
+				} else { // update record
+					me.save(me);
 				}
-			} else { // update record
-				me.save(me);
 			}
-		}
-		else{ //new record 
-			me.getConfirmation('Do you want to create a new effective-dated row?','Confirm');
+			else{ //new record 
+				me.getConfirmation('Do you want to create a new effective-dated row?','Confirm');
+			}
 		}
 	},
 	
@@ -257,7 +258,65 @@ Ext.define('CapsPay.view.adminview.rules.fringerulelines.FringeRuleLinesControll
 				vendorSearchStore.load();
 			}
 		}
-//		// pass parent controller to pop up window
+    	// pass parent controller to pop up window
 		vendorSearchViewController.parentViewController = me;
+    } ,
+    
+    isValidContent : function() {
+    	
+		var payToEmployeeCheckBox = this.lookupReference('payToEmployeeCheckBox');
+		var billToClientCheckBox = this.lookupReference('billToClientCheckBox');
+		var payTypeCodeField = this.lookupReference('payTypeCodeField');
+		var fringeTypeCombo = this.lookupReference('fringeTypeCombo');
+		var includeHolidayCheckBox = this.lookupReference('includeHolidayCheckBox');
+		var includeVacationCheckBox = this.lookupReference('includeVacationCheckBox');
+		var includeGrossCheckBox = this.lookupReference('includeGrossCheckBox');
+		var includeNpCheckBox = this.lookupReference('includeNpCheckBox');
+		var fringeAmountField = this.lookupReference('fringeAmountField');
+		var txtVendorNumber = this.lookupReference('txtVendorNumber');
+				
+		if((payToEmployeeCheckBox.getValue() != 1) && ((txtVendorNumber.getRawValue().length > 0) && (this.lookupReference('vendorId').getValue() < 1))) {
+			Helper.showMessage('Error',"You must select a valid Vendor Number",null,Ext.MessageBox.ERROR);
+			fringeAmountField.focus();
+			return false;
+		}
+		
+		if(fringeAmountField.getValue().length < 1) {
+			Helper.showMessage('Error',"You must enter an amount for the fringe calculation",null,Ext.MessageBox.ERROR);
+			fringeAmountField.focus();
+			return false;
+		}
+		
+		if((includeHolidayCheckBox.getValue() != 1) && (includeVacationCheckBox.getValue() != 1) && (includeGrossCheckBox.getValue() != 1)) {
+			Helper.showMessage('Error',"You must include at least one type of payment",null,Ext.MessageBox.ERROR);
+			includeHolidayCheckBox.focus();
+			return false;
+		}
+		
+		if((payToEmployeeCheckBox.getValue() == 1) && (!payTypeCodeField.getRawValue().trim().startsWith("FR-"))) {
+			Helper.showMessage('Error',"Pay Type Code must start with 'FR-'",null,Ext.MessageBox.ERROR);
+			payTypeCodeField.focus();
+			return false;
+		}
+		
+		if((payToEmployeeCheckBox.getValue() == 1) && (payTypeCodeField.getRawValue().trim().length < 1)) {
+			Helper.showMessage('Error','You must enter a Pay Type Code for an Employee Fringe.',null,Ext.MessageBox.ERROR);
+			payTypeCodeField.focus();
+			return false;
+		}
+		
+		if((payToEmployeeCheckBox.getValue() == 1) && (billToClientCheckBox.getValue() == 1)) {
+			Helper.showMessage('Error',"You cannot check both 'pay to employee' and 'bill to client'",null,Ext.MessageBox.ERROR);
+			fringeTypeCombo.focus();
+			return false;
+		}
+    	
+    	if(this.lookupReference('scheduleOccupationCmb').getRawValue().trim().length > 0){
+			if((this.lookupReference('contractUnoinLocalCmb').getRawValue().length() < 0) || (this.lookupReference('contractUnoinScheduleCmb').getRawValue().length() < 0)) {
+				Helper.showMessage('Error','If you select an occ code, you must select both the union and schedule before saving.',null,Ext.MessageBox.ERROR);
+				return false;
+			}
+		}
+		return true;
     }
 });
