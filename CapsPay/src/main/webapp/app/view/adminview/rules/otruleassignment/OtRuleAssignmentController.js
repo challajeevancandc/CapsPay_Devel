@@ -94,13 +94,26 @@ Ext.define('CapsPay.view.adminview.rules.otruleassignment.OtRuleAssignmentContro
 		formFieldValues.scheduleName = this.lookupReference('contractUnoinScheduleCmb').getRawValue();
 		formFieldValues.occupationCode = this.lookupReference('scheduleOccupationCmb').getRawValue();
 		formFieldValues.contractId = contractId;
-		// update the record
-		if (formFieldValues.otRuleAssignmentId != null && formFieldValues.otRuleAssignmentId != '') { 
-			this.saveFormDetails(this.currentGrid, this.currentForm, formFieldValues, true);
-		} else { // new record saving
-			this.saveFormDetails(this.currentGrid, this.currentForm, formFieldValues, false);
+		if(this.currentForm.isValid() && this.isValidContent()) {
+			// update the record
+			if (formFieldValues.otRuleAssignmentId != null && formFieldValues.otRuleAssignmentId != '') { 
+				this.saveFormDetails(this.currentGrid, this.currentForm, formFieldValues, true);
+			} else { // new record saving
+				this.saveFormDetails(this.currentGrid, this.currentForm, formFieldValues, false);
+			}
 		}
 	},
+	
+	isValidContent : function(){
+		if(this.lookupReference('scheduleOccupationCmb').getRawValue().trim().length > 0){
+			if((this.lookupReference('contractUnoinLocalCmb').getRawValue().length() < 0) || (this.lookupReference('contractUnoinScheduleCmb').getRawValue().length() < 0)) {
+				Helper.showMessage('Error','If you select an occ code, you must select both the union and schedule before saving.',null,Ext.MessageBox.ERROR);
+				return false;
+			}
+		}
+		return true;
+	},
+	
 	// used this viewmodel initialization function to disable the save
 	// button when viewmodel is initializing
 	initViewModel : function(viewModel) {
