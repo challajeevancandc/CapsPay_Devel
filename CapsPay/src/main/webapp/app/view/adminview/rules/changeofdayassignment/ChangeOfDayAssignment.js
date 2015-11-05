@@ -35,7 +35,7 @@ Ext.define('CapsPay.view.adminview.rules.changeofdayassignment.ChangeOfDayAssign
 			selectOnFocus : true,
 			fieldLabel : 'Contract Name',
 			cls : 'tbLblCls',
-			valueField : 'id',
+			valueField : 'contractId',
 			displayField : 'contractName',
 			emptyText : 'Select Contract...',
 			labelSeparator : '',
@@ -47,11 +47,10 @@ Ext.define('CapsPay.view.adminview.rules.changeofdayassignment.ChangeOfDayAssign
 			},
 			bind : {
 				store : '{contractList}'
+			},
+			listeners : {
+				select : 'onContractSelect'
 			}
-//			,
-//			listeners : {
-//				select : 'onContractSelect'
-//			}
 		} ],
 		columns : [ {
 			xtype : 'rownumberer',
