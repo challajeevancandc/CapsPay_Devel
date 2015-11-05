@@ -51,7 +51,7 @@ Ext.define('CapsPay.view.adminview.system.otherpaydefinition.OtherPayDefinitionF
 					}, {
 						fieldLabel : 'Am Pay Code',
 						maxWidth : 240,
-						maxLength : 40,
+						maxLength : 5,
 						name : 'amPayCode'
 					}, {
 						xtype : 'customnumberfield',
