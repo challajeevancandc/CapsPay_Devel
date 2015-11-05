@@ -55,52 +55,58 @@ Ext.define('CapsPay.view.adminview.rules.changeofdayassignment.ChangeOfDayAssign
 						selectOnFocus : true,
 						fieldLabel : 'Union Local',
 						anchor : '40%',
-						valueField : 'unionId',
+						valueField : 'contractUnionId',
 						displayField : 'unionId',
-						reference : 'unionLocalCmb',
 						queryMode : 'local',
-						listConfig : {
-							minWidth : 300
+						name : 'contractUnionId',
+						reference : 'contractUnoinLocalCmb',
+						bind : {
+							store : '{contractUnionComboListByContractId}'
 						},
-						/*bind : {
-							store : '{}'
-						},*/
 						maxWidth : 160,
-						name : 'unionId'
+						listeners : {
+							change : 'onContractUnionLocalSelect'
+						}
 					}, {
 						xtype : 'combo',
 						selectOnFocus : true,
 						fieldLabel : 'Schedule',
 						anchor : '40%',
 						maxWidth : 160,
-						valueField : 'idschedule',
-						displayField : 'idschedule',
-						reference : 'scheduleCmb',
-						queryMode : 'local',
-						listConfig : {
-							minWidth : 300
+//						listConfig : {
+//							minWidth : 300
+//						},
+						bind : {
+							store : '{contractUnionScheduleComboListByUnionId}'
 						},
-						/*bind : {
-							store : '{}'
-						},*/
-						name : 'idschedule'
+						valueField : 'contractUnionScheduleId',
+						displayField : 'scheduleName',
+						queryMode : 'local',
+						forceSelection : true,
+						name : 'contractUnionScheduleId',
+						reference : 'contractUnoinScheduleCmb',
+						listeners : {
+							change : 'onContractUnionLocalScheduleSelect'
+						}
+						
 					}, {
 						xtype : 'combo',
 						selectOnFocus : true,
 						fieldLabel : 'Occ Code',
 						anchor : '40%',
 						maxWidth : 160,
-						valueField : 'idscheduleoccupation',
-						displayField : 'idscheduleoccupation',
-						reference : 'occCodeCmb',
-						queryMode : 'local',
 						listConfig : {
 							minWidth : 300
 						},
-						/*bind : {
-							store : '{}'
-						},*/
-						name : 'idscheduleoccupation'
+						reference : 'scheduleOccupationCmb', 
+						bind : {
+							store : '{contractUnionScheduleOccupationComboListByScheduleId}'
+						},
+						valueField : 'contractUnionScheduleOccupationId',
+						displayField : 'occupationCode',
+						queryMode : 'local',
+						forceSelection : true,
+						name : 'contractUnionScheduleOccupationId'
 					}, {
 						xtype : 'combo',
 						selectOnFocus : true,
@@ -192,8 +198,9 @@ Ext.define('CapsPay.view.adminview.rules.changeofdayassignment.ChangeOfDayAssign
 					width : '65%',
 					maxWidth : 350,
 					height : 100,
+					reference : 'changeOfDayDescription',
 					margin : '0 0 0 10px',
-					name : ''
+					name : 'ruleName'
 				}
 
 				]
@@ -277,7 +284,7 @@ Ext.define('CapsPay.view.adminview.rules.changeofdayassignment.ChangeOfDayAssign
 				fieldLabel : 'Change Of Day Rule',
 				width : '40%',
 				maxWidth : 305,
-				valueField : 'id',
+				valueField : 'changeOfDayId',
 				displayField : 'ruleName',
 				queryMode : 'local',
 				forceSelection : true,
@@ -287,7 +294,10 @@ Ext.define('CapsPay.view.adminview.rules.changeofdayassignment.ChangeOfDayAssign
 				listConfig : {
 					minWidth : 300
 				},
-				name : 'idhgChangeOfDay'
+				name : 'changeOfDayId',
+				listeners : {
+					select : 'onChangeOfDaySelect'
+				}
 			}, {
 				xtype : 'container',
 				layout : 'hbox',
