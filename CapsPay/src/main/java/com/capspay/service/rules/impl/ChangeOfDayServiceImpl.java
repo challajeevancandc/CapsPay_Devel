@@ -53,7 +53,7 @@ public class ChangeOfDayServiceImpl extends ConcurrencyControllServiceUtility im
 			List<ChangeOfDayComboDto> changeOfDayComboDtoList = new ArrayList<ChangeOfDayComboDto>();
 			for (ChangeOfDay changeOfDay : changeOfDayArray) {
 				ChangeOfDayComboDto changeOfDayComboDto = new ChangeOfDayComboDto();
-				changeOfDayComboDto.setChangeOfDayId(changeOfDay.getChangeOfDayId());
+				changeOfDayComboDto.setChangeOfDayRuleId(changeOfDay.getChangeOfDayRuleId());
 				changeOfDayComboDto.setRuleName(changeOfDay.getRuleName());
 				changeOfDayComboDto.setDescription(changeOfDay.getDescription());
 				changeOfDayComboDtoList.add(changeOfDayComboDto);
@@ -85,9 +85,9 @@ public class ChangeOfDayServiceImpl extends ConcurrencyControllServiceUtility im
 	}
 	
 	@Override
-	public List<RulesEffectiveDateComboDto> getChangeOfDayEffectiveDateList(Long changeOfDayId) throws Exception {
+	public List<RulesEffectiveDateComboDto> getChangeOfDayEffectiveDateList(Long changeOfDayRuleId) throws Exception {
 		List<RulesEffectiveDateComboDto> changeOfDayEffectiveDates = new ArrayList<RulesEffectiveDateComboDto>();
-		List<Object> effectiveDateList = changeOfDayDao.getChangeOfDayEffectiveDateList(changeOfDayId);
+		List<Object> effectiveDateList = changeOfDayDao.getChangeOfDayEffectiveDateList(changeOfDayRuleId);
 		int count = 0;
 		for (Object object : effectiveDateList) {
 			RulesEffectiveDateComboDto effectiveDate = new RulesEffectiveDateComboDto();
@@ -101,7 +101,7 @@ public class ChangeOfDayServiceImpl extends ConcurrencyControllServiceUtility im
 	
 	
 	
-	public List<ChangeOfDayRuleDetailDto> getChangeOfDayRuleDetailList(Long changeOfDayId, String effectiveDate) throws Exception {
+	public List<ChangeOfDayRuleDetailDto> getChangeOfDayRuleDetailList(Long changeOfDayRuleId, String effectiveDate) throws Exception {
 		
 		try {
 			logger.info("ChangeOfDayServiceImpl -> getChangeOfDayList");
@@ -111,7 +111,7 @@ public class ChangeOfDayServiceImpl extends ConcurrencyControllServiceUtility im
 			} else {
 				dbEffectiveDate =  new Date();
 			}
-			return changeOfDayDao.getChangeOfDayRulesDetails(changeOfDayId, dbEffectiveDate);
+			return changeOfDayDao.getChangeOfDayRulesDetails(changeOfDayRuleId, dbEffectiveDate);
 			
 		}catch (Exception e) {
 			e.printStackTrace();
@@ -126,15 +126,15 @@ public class ChangeOfDayServiceImpl extends ConcurrencyControllServiceUtility im
 		
 		ChangeOfDay changeOfDayRule = new ChangeOfDay();
 		
-		if (changeOfDayDto.getChangeOfDayId()!= null && changeOfDayDto.getChangeOfDayId() > 0) {
-			changeOfDayRule = (ChangeOfDay) getEntityById(ChangeOfDay.class, changeOfDayDto.getChangeOfDayId());
+		if (changeOfDayDto.getChangeOfDayRuleId()!= null && changeOfDayDto.getChangeOfDayRuleId() > 0) {
+			changeOfDayRule = (ChangeOfDay) getEntityById(ChangeOfDay.class, changeOfDayDto.getChangeOfDayRuleId());
 			checkConcurrencyControl(changeOfDayRule.getUpdateCount(), changeOfDayDto.getUpdateCount());
 		}
 		
 		BeanUtils.copyProperties(changeOfDayDto, changeOfDayRule);
 		
-		if (changeOfDayRule.getChangeOfDayId() == null || changeOfDayRule.getChangeOfDayId() <= 0) {
-			changeOfDayRule.setChangeOfDayId(null);
+		if (changeOfDayRule.getChangeOfDayRuleId() == null || changeOfDayRule.getChangeOfDayRuleId() <= 0) {
+			changeOfDayRule.setChangeOfDayRuleId(null);
 			changeOfDayRule.setUpdateCount(0);
 		} else {
 			changeOfDayRule.setUpdateCount(changeOfDayDto.getUpdateCount() + 1);
@@ -154,7 +154,7 @@ public class ChangeOfDayServiceImpl extends ConcurrencyControllServiceUtility im
 						changeOfDayRuleDetail.setChangeOfDayRuleDetailId(null);
 					}
 					
-					changeOfDayRuleDetail.setChangeOfDayId(changeOfDayRule.getChangeOfDayId());
+					changeOfDayRuleDetail.setChangeOfDayRuleId(changeOfDayRule.getChangeOfDayRuleId());
 					changeOfDayRuleDetail.setDeleted(changeOfDayRule.getDeleted());
 					changeOfDayRuleDetail = changeOfDayDao.saveOrUpdateChangeOfDayRuleDetail(changeOfDayRuleDetail);
 				}

@@ -6,10 +6,10 @@
 
 Ext.define('CapsPay.model.rules.ChangeOfDay', {
 	extend : 'Ext.data.Model',
-	idProperty : 'changeOfDayId',
+	idProperty : 'changeOfDayRuleId',
 	fields : [
 			{
-				name : 'changeOfDayId',
+				name : 'changeOfDayRuleId',
 				type : 'int'
 			},
 			{

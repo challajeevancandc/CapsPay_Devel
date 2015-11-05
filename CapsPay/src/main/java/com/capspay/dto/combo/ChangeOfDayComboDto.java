@@ -6,16 +6,17 @@ public class ChangeOfDayComboDto implements Serializable {
 
 	private static final long serialVersionUID = -7890694232653555528L;
 
-	private Long changeOfDayId;
+	private Long changeOfDayRuleId;
 	private String ruleName;
 	private String description;
 
-	public Long getChangeOfDayId() {
-		return changeOfDayId;
+
+	public Long getChangeOfDayRuleId() {
+		return changeOfDayRuleId;
 	}
 
-	public void setChangeOfDayId(Long changeOfDayId) {
-		this.changeOfDayId = changeOfDayId;
+	public void setChangeOfDayRuleId(Long changeOfDayRuleId) {
+		this.changeOfDayRuleId = changeOfDayRuleId;
 	}
 
 	public String getRuleName() {

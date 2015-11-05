@@ -26,9 +26,9 @@ Ext.define('CapsPay.view.adminview.rules.changeofdayassignment.ChangeOfDayAssign
 			/* hidden field is used to save the form */
 			{
 				xtype : 'customtextfield',
-				fieldLabel : 'Idhg Change Of Day Rule Assignment',
+				fieldLabel : 'ChangeOfDayRuleAssignment Id',
 				hidden : true,
-				name : 'id',
+				name : 'changeOfDayRuleAssignmentId',
 				anchor : '70%'
 			}, {
 				xtype : 'customtextfield',
@@ -54,16 +54,20 @@ Ext.define('CapsPay.view.adminview.rules.changeofdayassignment.ChangeOfDayAssign
 						xtype : 'combo',
 						selectOnFocus : true,
 						fieldLabel : 'Union Local',
-						anchor : '40%',
+						bind : {
+							store : '{contractUnionComboListByContractId}'
+						},
+						listConfig : {
+							minWidth : 300
+						},
+						maxWidth : 400,
+						allowBlank : false,
+						forceSelection : true,
 						valueField : 'contractUnionId',
 						displayField : 'unionId',
 						queryMode : 'local',
 						name : 'contractUnionId',
 						reference : 'contractUnoinLocalCmb',
-						bind : {
-							store : '{contractUnionComboListByContractId}'
-						},
-						maxWidth : 160,
 						listeners : {
 							change : 'onContractUnionLocalSelect'
 						}
@@ -71,11 +75,8 @@ Ext.define('CapsPay.view.adminview.rules.changeofdayassignment.ChangeOfDayAssign
 						xtype : 'combo',
 						selectOnFocus : true,
 						fieldLabel : 'Schedule',
-						anchor : '40%',
-						maxWidth : 160,
-//						listConfig : {
-//							minWidth : 300
-//						},
+						maxWidth : 400,
+						allowBlank : false,
 						bind : {
 							store : '{contractUnionScheduleComboListByUnionId}'
 						},
@@ -88,16 +89,11 @@ Ext.define('CapsPay.view.adminview.rules.changeofdayassignment.ChangeOfDayAssign
 						listeners : {
 							change : 'onContractUnionLocalScheduleSelect'
 						}
-						
 					}, {
 						xtype : 'combo',
 						selectOnFocus : true,
 						fieldLabel : 'Occ Code',
-						anchor : '40%',
-						maxWidth : 160,
-						listConfig : {
-							minWidth : 300
-						},
+						maxWidth : 400,
 						reference : 'scheduleOccupationCmb', 
 						bind : {
 							store : '{contractUnionScheduleOccupationComboListByScheduleId}'
@@ -106,17 +102,17 @@ Ext.define('CapsPay.view.adminview.rules.changeofdayassignment.ChangeOfDayAssign
 						displayField : 'occupationCode',
 						queryMode : 'local',
 						forceSelection : true,
+						reference : 'scheduleOccupationCmb',
 						name : 'contractUnionScheduleOccupationId'
 					}, {
 						xtype : 'combo',
 						selectOnFocus : true,
 						fieldLabel : 'Budget',
-						anchor : '40%',
-						maxWidth : 160,
 						valueField : 'value',
 						displayField : 'value',
 						queryMode : 'local',
 						forceSelection : true,
+						maxWidth : 300,
 						bind : {
 							store : '{budgetList}'
 						},
@@ -127,60 +123,57 @@ Ext.define('CapsPay.view.adminview.rules.changeofdayassignment.ChangeOfDayAssign
 					}, {
 						xtype : 'combo',
 						selectOnFocus : true,
-						fieldLabel : 'Special Rule',
-						anchor : '40%',
-						maxWidth : 160,
-						valueField : 'value',
-						displayField : 'value',
 						queryMode : 'local',
+						displayField : 'value',
+						valueField : 'value',
+						fieldLabel : 'Special Rule',
+						anchor : '100%',
+						maxWidth : 300,
 						forceSelection : true,
 						listConfig : {
 							minWidth : 250
 						},
 						bind : {
-							store : '{specialRuleList}'
+							store : '{specialRuleComboList}'
 						},
 						name : 'projectSpecialRule'
 					}, {
 						xtype : 'combo',
 						selectOnFocus : true,
 						fieldLabel : 'Project Category',
-						anchor : '40%',
-						maxWidth : 160,
+						anchor : '30%',
 						valueField : 'value',
 						displayField : 'value',
 						queryMode : 'local',
 						forceSelection : true,
-//						listConfig : {
-//							minWidth : 250
-//						},
+						maxWidth : 300,
 						bind : {
-							store : '{projectCategoryList}'
+							store : '{projectCategoryComboList}'
 						},
 						name : 'projectCategory'
 					}, {
 						xtype : 'combo',
 						selectOnFocus : true,
 						fieldLabel : 'Work Zone',
-						anchor : '40%',
-						maxWidth : 160,
-						valueField : 'workZone',
-						displayField : 'workZone',
-						reference : 'workZoneCmb',
-						queryMode : 'local',
+						maxWidth : 400,
+						bind : {
+							store : '{workZoneComboList}'
+						},
 						listConfig : {
 							minWidth : 300
 						},
-						/*bind : {
-							store : '{}'
-						},*/
-						name : 'workZone'
+						valueField : 'workZone',
+						displayField : 'workZone',
+						queryMode : 'local',
+						forceSelection : true,
+						name : 'workZone',
+						reference : 'workZoneCmb'
 					}, {
 						xtype : 'combo',
 						selectOnFocus : true,
 						fieldLabel : 'Prod',
 						anchor : '30%',
-						width : 200,
+						maxWidth : 200,
 						valueField : 'prodValue',
 						displayField : 'prodValue',
 						queryMode : 'local',
@@ -200,8 +193,18 @@ Ext.define('CapsPay.view.adminview.rules.changeofdayassignment.ChangeOfDayAssign
 					height : 100,
 					reference : 'changeOfDayDescription',
 					margin : '0 0 0 10px',
+					editable : false,
+					name : 'ruleName'			
+				/*
+					xtype : 'customtextarea',
+					// fieldLabel : 'Max Hourly Rate',
+					width : '65%',
+					maxWidth : 350,
+					height : 100,
+					reference : 'changeOfDayDescription',
+					margin : '0 0 0 10px',
 					name : 'ruleName'
-				}
+				*/}
 
 				]
 			}, {
@@ -214,68 +217,63 @@ Ext.define('CapsPay.view.adminview.rules.changeofdayassignment.ChangeOfDayAssign
 				items : [ {
 					xtype : 'combo',
 					selectOnFocus : true,
+					allowBlank : false,
 					fieldLabel : 'Day Type',
-					/*bind : {
-						store : '{}'
-					},*/
-					listConfig : {
-						minWidth : 300
-					},
-					valueField : 'dayType',
-					displayField : 'dayType',
+					valueField : 'workStatus',
+					displayField : 'workStatusDescription',
 					queryMode : 'local',
-					width : '50%',
-					maxWidth : 305,
-					name : 'dayType'
+					maxWidth : 300,
+					reference : 'dayTypeCmb',
+					bind : {
+						store : '{dayTypeComboList}'
+					},
+					listConfig : {
+						minWidth : 250
+					},
+					name : 'workStatus',
+					listeners : {
+						change : 'onDayTypeSelect'
+					}
 				}, {
 					xtype : 'combo',
 					selectOnFocus : true,
-					/*bind : {
-						store : '{}'
-					},*/
-					listConfig : {
-						minWidth : 300
-					},
-					valueField : 'dayType1',
-					displayField : 'dayType1',
 					queryMode : 'local',
-					width : '50%',
-					maxWidth : 170,
-					margin:'0 0 0 10',
-					name : 'dayType1'
+					displayField : 'workStatusDescription',
+					valueField : 'workStatusDescription',
+					padding : '0 0 0 20',
+					 bind : {
+					 store : '{dayTypeStatusComboList}'
+					 },
+					width : '30%',
+					width : 150,
+					name : 'workStatusDescription'
 				} ]
 			}, {
 				xtype : 'combo',
 				selectOnFocus : true,
-				fieldLabel : 'Day Number',
-				width : '40%',
-				maxWidth : 305,
-				valueField : 'dayNumber',
-			    displayField : 'description',
 				queryMode : 'local',
+				displayField : 'description',
+				valueField : 'dayNumber',
+				fieldLabel : 'Day Number',
+				anchor : '100%',
+				maxWidth : 300,
 				forceSelection : true,
-//				listConfig : {
-//					minWidth : 300
-//				},
 				bind : {
 					store : '{dayNumberComboList}'
-			    },
+				},
 				name : 'dayNumber'
 			}, {
 				xtype : 'combo',
 				selectOnFocus : true,
-				fieldLabel : 'Day of Week',
-				width : '40%',
-				maxWidth : 305,
-				valueField : 'dayOfWeek',
-				displayField : 'dayOfWeekDescription',
 				queryMode : 'local',
+				displayField : 'dayOfWeekDescription',
+				valueField : 'dayOfWeek',
+				fieldLabel : 'Day of Week',
+				anchor : '100%',
+				maxWidth : 300,
 				forceSelection : true,
-//				listConfig : {
-//					minWidth : 200
-//				},
 				bind : {
-					store : '{dayOfWeekList}'
+					store : '{dayOfWeekComboList}'
 				},
 				name : 'dayOfWeek'
 			}, {
@@ -284,7 +282,8 @@ Ext.define('CapsPay.view.adminview.rules.changeofdayassignment.ChangeOfDayAssign
 				fieldLabel : 'Change Of Day Rule',
 				width : '40%',
 				maxWidth : 305,
-				valueField : 'changeOfDayId',
+				allowBlank : false,
+				valueField : 'changeOfDayRuleId',
 				displayField : 'ruleName',
 				queryMode : 'local',
 				forceSelection : true,
@@ -294,7 +293,7 @@ Ext.define('CapsPay.view.adminview.rules.changeofdayassignment.ChangeOfDayAssign
 				listConfig : {
 					minWidth : 300
 				},
-				name : 'changeOfDayId',
+				name : 'changeOfDayRuleId',
 				listeners : {
 					select : 'onChangeOfDaySelect'
 				}
@@ -308,7 +307,7 @@ Ext.define('CapsPay.view.adminview.rules.changeofdayassignment.ChangeOfDayAssign
 					fieldLabel : 'Last updated By'
 				}, {
 					xtype : 'displayfield',
-					name : 'updateUser'
+					name : 'userId'
 				}, {
 					xtype : 'displayfield',
 					labelSeparator : '',

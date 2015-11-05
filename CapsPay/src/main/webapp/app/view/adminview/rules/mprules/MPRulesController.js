@@ -45,14 +45,13 @@ Ext.define('CapsPay.view.adminview.rules.mprules.MPRulesController', {
 					if(records.length > 0){
 						me.lookupReference('effectiveDateList').setValue(mpRulesEffectiveDateComboStore.first().data.effectiveDate);
 						me.lookupReference('effectiveDate').setValue(new Date(mpRulesEffectiveDateComboStore.first().data.effectiveDate));
-						//fetch mp rule detail
-						me.fetchMpRuleDetail(selectedRecord.get('mpRuleId'),me.lookupReference('effectiveDate'));
 					}
 					
 				}
 			});
 			
-			
+			//fetch mp rule detail
+			me.fetchMpRuleDetail(selectedRecord.get('mpRuleId'),null);
 					
 		}
 	},
@@ -114,23 +113,21 @@ Ext.define('CapsPay.view.adminview.rules.mprules.MPRulesController', {
 		this.formFieldValues = this.prepareRequestObject();
 		// checking effective date exists or not
 		var effeticeDateListStore = this.lookupReference('effectiveDateList').getStore();
-		if(me.currentForm.isValid() && me.isValidContent()){
-			if(this.formFieldValues.mpRuleId != '' && this.lookupReference('effectiveDate').getValue() != undefined && effeticeDateListStore.getCount() > 0){
-				if(this.currentEffectiveDate != this.lookupReference('effectiveDate').getRawValue()){
-					var recordIndex = effeticeDateListStore.findExact('effectiveDate', this.lookupReference('effectiveDate').getRawValue());
-					if(recordIndex > -1){
-						Helper.showMessage('Information','That effective date already exist - select it from the drop-down before making changes',null,Ext.MessageBox.INFO)
-					} else { // create new effective date
-						this.formFieldValues = me.updateDetailId(this.formFieldValues, true);
-						me.getConfirmation('Do you want to create a new effective-dated row?','Confirm');
-					}
-				} else { // update record
-					me.save(me);
+		if(this.formFieldValues.mpRuleId != '' && this.lookupReference('effectiveDate').getValue() != undefined && effeticeDateListStore.getCount() > 0){
+			if(this.currentEffectiveDate != this.lookupReference('effectiveDate').getRawValue()){
+				var recordIndex = effeticeDateListStore.findExact('effectiveDate', this.lookupReference('effectiveDate').getRawValue());
+				if(recordIndex > -1){
+					Helper.showMessage('Information','That effective date already exist - select it from the drop-down before making changes',null,Ext.MessageBox.INFO)
+				} else { // create new effective date
+					this.formFieldValues = me.updateDetailId(this.formFieldValues, true);
+					me.getConfirmation('Do you want to create a new effective-dated row?','Confirm');
 				}
+			} else { // update record
+				me.save(me);
 			}
-			else{ //new record 
-				me.getConfirmation('Do you want to create a new effective-dated row?','Confirm');
-			}
+		}
+		else{ //new record 
+			me.getConfirmation('Do you want to create a new effective-dated row?','Confirm');
 		}
 			
 	},
@@ -154,8 +151,8 @@ Ext.define('CapsPay.view.adminview.rules.mprules.MPRulesController', {
 
 		});
 	},
-	updateDetailId : function(formValues , isNewRecordUnderSameChangeOfDayId){
-		if(isNewRecordUnderSameChangeOfDayId){
+	updateDetailId : function(formValues , isNewRecordUnderSameChangeOfDayRuleId){
+		if(isNewRecordUnderSameChangeOfDayRuleId){
 			var mpRuleDetailList = formValues.mpRuleHeaderDto.mpRuleHeaderDetailDtoList;
 			for(var i = 0 ; i < mpRuleDetailList.length ; i++){
 				mpRuleDetailList[i].mpRuleDetailId = null;
@@ -269,7 +266,9 @@ Ext.define('CapsPay.view.adminview.rules.mprules.MPRulesController', {
 				&& (this.lookupReference('cbSubtractMealInGoldTime').getValue() == 1)) {
 			Helper.showMessage('Error','Subtract Meal cannot be selected when either ND option is also selected',null,Ext.MessageBox.ERROR);
 			return false;
-		}	
+		}
+		
+			
 		return true;
 	}
 });

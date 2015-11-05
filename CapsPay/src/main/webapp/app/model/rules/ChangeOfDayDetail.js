@@ -14,7 +14,7 @@ Ext.define('CapsPay.model.rules.ChangeOfDayDetail', {
 				type : 'int'
 			},
 			{
-				name : 'changeOfDayId',
+				name : 'changeOfDayRuleId',
 				type : 'int'
 			},
 			

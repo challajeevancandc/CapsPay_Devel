@@ -75,17 +75,17 @@ public class ChangeOfDayDaoImpl implements ChangeOfDayDao {
 	
 	@SuppressWarnings("unchecked")
 	@Override
-	public List<Object> getChangeOfDayEffectiveDateList(Long changeOfDayId) {
+	public List<Object> getChangeOfDayEffectiveDateList(Long changeOfDayRuleId) {
 		logger.info("ChangeOfDayDaoImpl -> getChangeOfDayEffectiveDateList");
 		Query resultQuery = entityManager.createNativeQuery("SELECT effective_date FROM hg_change_of_day_rule_detail WHERE deleted = 0 AND idhg_change_of_day_rule = :changeOfDayId ORDER BY effective_date DESC ");
-		resultQuery.setParameter("changeOfDayId", changeOfDayId);
+		resultQuery.setParameter("changeOfDayRuleId", changeOfDayRuleId);
 		return (List<Object>) resultQuery.getResultList();
 	}
 
-	public List<ChangeOfDayRuleDetailDto> getChangeOfDayRulesDetails(Long changeOfDayId, Date effectiveDate){
+	public List<ChangeOfDayRuleDetailDto> getChangeOfDayRulesDetails(Long changeOfDayRuleId, Date effectiveDate){
 		logger.info("ChangeOfDayDaoImpl -> getChangeOfDayRulesDetails");
 		Map<String, Object> params = new HashMap<String, Object>();
-		params.put("changeOfDayId", changeOfDayId);
+		params.put("changeOfDayRuleId", changeOfDayRuleId);
 		params.put("effectiveDate", effectiveDate);
 		return sessionTemplate.selectList("changeOfDayRuleDetailSqlMap.getChangeOfDayRuleDeatilList", params);
 	}

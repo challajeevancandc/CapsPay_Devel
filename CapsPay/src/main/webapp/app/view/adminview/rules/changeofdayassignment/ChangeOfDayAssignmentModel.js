@@ -60,31 +60,32 @@ Ext.define('CapsPay.view.adminview.rules.changeofdayassignment.ChangeOfDayAssign
 				}
 			}
 		},
+
 		// Budget combo list from lookup by BUDGET
-		budgetList : {
-			model : 'CapsPay.model.system.LookUpTable',
-			autoLoad : true,
-			proxy : {
-				type : 'ajax',
-				url : 'lookupController/getContractTypeList',
-				extraParams : {
-					filterByParam : 'BUDGET'
-				},
-				reader : {
-					type : 'json',
-					rootProperty : ''
-				}
-			}
+		budgetList:{
+			model:'CapsPay.model.system.LookUpTable',
+			autoLoad: true,
+			proxy: {
+		            type: 'ajax',
+		            url:'lookupController/getContractTypeList',
+		            extraParams:{
+		            	lookupName:'BUDGET'		            	
+		            },
+		            reader: {
+		                type: 'json',
+		                rootProperty: ''
+		            }
+		        }
 		},
 		// Budget combo list from lookup by PROJECT-SPECIAL-RULE
-		specialRuleList : {
+		specialRuleComboList : {
 			model : 'CapsPay.model.system.LookUpTable',
 			autoLoad : true,
 			proxy : {
 				type : 'ajax',
 				url : 'lookupController/getContractTypeList',
 				extraParams : {
-					filterByParam : 'PROJECT-SPECIAL-RULE'
+					lookupName : 'PROJECT-SPECIAL-RULE'
 				},
 				reader : {
 					type : 'json',
@@ -93,20 +94,85 @@ Ext.define('CapsPay.view.adminview.rules.changeofdayassignment.ChangeOfDayAssign
 			}
 		},
 		// Budget combo list from lookup by PROJECT-CATEGORY
-		projectCategoryList : {
+		projectCategoryComboList : {
 			model : 'CapsPay.model.system.LookUpTable',
 			autoLoad : true,
 			proxy : {
 				type : 'ajax',
 				url : 'lookupController/getContractTypeList',
 				extraParams : {
-					filterByParam : 'PROJECT-CATEGORY'
+					lookupName : 'PROJECT-CATEGORY'
 				},
 				reader : {
 					type : 'json',
 					rootProperty : ''
 				}
 			}
+		},
+		workZoneComboList : {
+			model : 'CapsPay.model.system.WorkZone',
+			autoLoad : true,
+			proxy : {
+				type : 'ajax',
+				url : 'workZoneController/getWorkZoneComboList',
+				reader : {
+					type : 'json',
+					rootProperty : ''
+				}
+			}
+		},
+		// dayType combo list
+		dayTypeComboList : {
+			model : 'CapsPay.model.system.WorkStatus',
+			autoLoad : true,
+			proxy : {
+				type : 'ajax',
+				url : 'workStatusController/getWorkStatusComboListForDayType',
+				reader : {
+					type : 'json',
+					rootProperty : ''
+				}
+			}
+		},
+		// dayType status combo list
+		dayTypeStatusComboList : {
+			model : 'CapsPay.model.system.WorkStatus',
+			autoLoad : false,
+			proxy : {
+				type : 'ajax',
+				url : 'workStatusController/getWorkStatusComboListByStatus',
+				reader : {
+					type : 'json',
+					rootProperty : ''
+				}
+			}
+		},
+		dayOfWeekComboList : {
+			fields : [ 'dayOfWeek', 'dayOfWeekDescription' ],
+			data : [ {
+				"dayOfWeek" : "1",
+				"dayOfWeekDescription" : "Sunday"
+			}, {
+				"dayOfWeek" : "2",
+				"dayOfWeekDescription" : "Monday"
+			}, {
+				"dayOfWeek" : "3",
+				"dayOfWeekDescription" : "Tuesday"
+			}, {
+				"dayOfWeek" : "4",
+				"dayOfWeekDescription" : "Wednesday"
+			}, {
+				"dayOfWeek" : "5",
+				"dayOfWeekDescription" : "Thrusday"
+			}, {
+				"dayOfWeek" : "6",
+				"dayOfWeekDescription" : "Friday"
+			}, {
+				"dayOfWeek" : "7",
+				"dayOfWeekDescription" : "Saturday"
+			}
+			// ...
+			]
 		},
 		// Change of Day combo list
 		changeOfDayList : {
