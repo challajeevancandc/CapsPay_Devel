@@ -39,7 +39,7 @@ Ext.define('CapsPay.view.adminview.rules.changeofdayassignment.ChangeOfDayAssign
 			displayField : 'contractName',
 			emptyText : 'Select Contract...',
 			labelSeparator : '',
-			reference : 'gridChangeOfDayAssignmentContractCmb',
+			reference : 'contractComboForChangeOfDayRuleAssignment',
 			width : '50%',
 			maxWidth:450,
 			listConfig : {
@@ -49,55 +49,55 @@ Ext.define('CapsPay.view.adminview.rules.changeofdayassignment.ChangeOfDayAssign
 				store : '{contractList}'
 			},
 			listeners : {
-				select : 'onContractSelect'
+				select : 'onContractNameSelect'
 			}
 		} ],
 		columns : [ {
 			xtype : 'rownumberer',
 			width : 40
 		}, {
-			text : 'Idhg Change Of Day Rule Assignment',
+			text : 'ChangeOfDayRuleAssignment Id',
 			hidden : true,
 			minWidth : 100,
 			flex : 1,
-			dataIndex : 'id'
+			dataIndex : 'changeOfDayRuleAssignmentId'
 		}, {
-			text : 'Idhg Change Of Day Rule',
+			text : 'ChangeOfDayRule Id',
 			hidden : true,
 			minWidth : 100,
 			flex : 1,
-			dataIndex : 'idhgChangeOfDay'
+			dataIndex : 'changeOfDayRuleId'
 		}, {
-			text : 'Idcontract',
+			text : 'ContractId',
 			hidden : true,
 			minWidth : 100,
 			flex : 1,
-			dataIndex : 'idcontract'
+			dataIndex : 'contractId'
 		}, {
-			text : 'Idunioncontract',
+			text : 'ContractUnion Id',
 			hidden : true,
 			minWidth : 100,
 			flex : 1,
-			dataIndex : 'idunioncontract'
+			dataIndex : 'contractUnionId'
 		}, {
-			text : 'Idschedule',
+			text : 'ContractUnionSchedule Id',
 			hidden : true,
 			minWidth : 100,
 			flex : 1,
-			dataIndex : 'idschedule'
+			dataIndex : 'contractUnionScheduleId'
 		}, {
-			text : 'Idscheduleoccupation',
+			text : 'contractUnionScheduleOccupationId',
 			hidden : true,
 			minWidth : 100,
 			flex : 1,
-			dataIndex : 'idscheduleoccupation'
-		}, {
+			dataIndex : 'contractUnionScheduleOccupationId'
+		}, /*{
 			text : 'idUnionjurisdiction',
 			hidden : true,
 			minWidth : 100,
 			flex : 1,
 			dataIndex : 'idUnionjurisdiction'
-		}, {
+		}, */{
 			text : 'Update Count',
 			minWidth : 130,
 			hidden : true,
@@ -120,7 +120,7 @@ Ext.define('CapsPay.view.adminview.rules.changeofdayassignment.ChangeOfDayAssign
 			minWidth : 90,
 			width: 90,
 			//flex : 1,
-			dataIndex : 'occCode'
+			dataIndex : 'occupationCode'
 		}, {
 			text : 'Budget',
 			minWidth : 70,
@@ -162,7 +162,7 @@ Ext.define('CapsPay.view.adminview.rules.changeofdayassignment.ChangeOfDayAssign
 			minWidth : 90,
 			width: 90,
 			//flex : 1,
-			dataIndex : 'workStatusDesc'
+			dataIndex : 'workStatusDescription'
 		}, {
 			text : 'Day Number',
 			minWidth : 90,
@@ -193,6 +193,11 @@ Ext.define('CapsPay.view.adminview.rules.changeofdayassignment.ChangeOfDayAssign
 			hidden : true,
 			flex : 1,
 			dataIndex : 'updateDatetime'
+		},{
+			xtype : 'textfield',
+			hidden : true,
+			reference : 'txtContractType',
+			name : 'contractType'
 		}],
 		bind : {
 			store : '{changeOfDayAssignmentList}'

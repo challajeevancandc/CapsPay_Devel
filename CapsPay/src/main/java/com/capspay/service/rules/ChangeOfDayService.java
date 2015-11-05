@@ -14,9 +14,9 @@ public interface ChangeOfDayService {
 	
 	List<ChangeOfDayDto> getChangeOfDayList() throws Exception;
 	
-	List<RulesEffectiveDateComboDto> getChangeOfDayEffectiveDateList(Long changeOfDayId) throws Exception;
+	List<RulesEffectiveDateComboDto> getChangeOfDayEffectiveDateList(Long changeOfDayRuleId) throws Exception;
 	
-	List<ChangeOfDayRuleDetailDto> getChangeOfDayRuleDetailList(Long changeOfDayId, String effectiveDate) throws Exception;
+	List<ChangeOfDayRuleDetailDto> getChangeOfDayRuleDetailList(Long changeOfDayRuleId, String effectiveDate) throws Exception;
 	
 	ChangeOfDayDto saveOrUpdateChangeOfDay(ChangeOfDayDto changeOfDayDto) throws Exception;
 	

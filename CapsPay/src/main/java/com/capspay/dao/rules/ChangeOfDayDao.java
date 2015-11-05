@@ -13,9 +13,9 @@ public interface ChangeOfDayDao {
 	
 	List<ChangeOfDay> getChangeOfDayList();
 	
-	List<Object> getChangeOfDayEffectiveDateList(Long changeOfDayId);
+	List<Object> getChangeOfDayEffectiveDateList(Long changeOfDayRuleId);
 	
-	public List<ChangeOfDayRuleDetailDto> getChangeOfDayRulesDetails(Long changeOfDayId, Date effectiveDate);
+	public List<ChangeOfDayRuleDetailDto> getChangeOfDayRulesDetails(Long changeOfDayRuleId, Date effectiveDate);
 	
 	ChangeOfDay saveOrUpdateChangeOfDay(ChangeOfDay changeOfDay);
 	

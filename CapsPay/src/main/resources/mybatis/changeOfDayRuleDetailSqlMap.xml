@@ -16,10 +16,10 @@
 		t1.affects_current_day AS isAffectsCurrentDay,
 		t1.process_option AS processOption,
 		t1.effective_date AS effectiveDate,
-		t1.idhg_change_of_day_rule AS changeOfDayId,
+		t1.idhg_change_of_day_rule AS changeOfDayRuleId,
 		t1.deleted AS deleted
 	FROM hg_change_of_day_rule_detail t1
-		WHERE idhg_change_of_day_rule = #{changeOfDayId}
+		WHERE idhg_change_of_day_rule = #{changeOfDayRuleId}
 		AND t1.deleted = 0
 		  <![CDATA[
 		  and effective_date <= #{effectiveDate}

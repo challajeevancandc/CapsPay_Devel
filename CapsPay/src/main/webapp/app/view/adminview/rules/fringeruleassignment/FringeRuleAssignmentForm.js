@@ -195,15 +195,7 @@ Ext.define('CapsPay.view.adminview.rules.fringeruleassignment.FringeRuleAssignme
 					margin : '0 0 0 10px',
 					editable : false,
 					name : 'fringeCode'			
-				/*
-					xtype : 'customtextarea',
-					// fieldLabel : 'Max Hourly Rate',
-					width : '65%',
-					maxWidth : 350,
-					height : 100,
-					margin : '0 0 0 10px',
-					name : ''
-				*/}
+				}
 
 				]
 			}, {

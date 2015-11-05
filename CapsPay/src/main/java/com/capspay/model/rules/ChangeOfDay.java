@@ -39,7 +39,7 @@ public class ChangeOfDay implements Serializable {
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
 	@Column(name = "idhg_change_of_day_rule")
-	private Long changeOfDayId;
+	private Long changeOfDayRuleId;
 
 	@Column(name = "rule_name")
 	private String ruleName;
@@ -66,16 +66,17 @@ public class ChangeOfDay implements Serializable {
 //	@JoinColumn(name="idhg_change_of_day_rule")
 //	List<ChangeOfDayRuleDetail> changeofDayDetailList;
 	
-	public Long getChangeOfDayId() {
-		return changeOfDayId;
-	}
-
-	public void setChangeOfDayId(Long changeOfDayId) {
-			this.changeOfDayId = changeOfDayId;
-	}
 
 	public String getRuleName() {
 		return ruleName;
+	}
+
+	public Long getChangeOfDayRuleId() {
+		return changeOfDayRuleId;
+	}
+
+	public void setChangeOfDayRuleId(Long changeOfDayRuleId) {
+		this.changeOfDayRuleId = changeOfDayRuleId;
 	}
 
 	public void setRuleName(String ruleName) {

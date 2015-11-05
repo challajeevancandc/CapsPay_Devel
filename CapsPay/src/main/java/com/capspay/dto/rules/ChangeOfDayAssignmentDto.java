@@ -27,6 +27,8 @@ public class ChangeOfDayAssignmentDto implements Serializable {
 	private Integer updateCount;
 	private Date updateDatetime;
 	private Long updateUser;
+	private String userId;
+	private String dayType;
 
 	private String scheduleName;
 	private String unionId;
@@ -224,6 +226,22 @@ public class ChangeOfDayAssignmentDto implements Serializable {
 
 	public void setRuleName(String ruleName) {
 		this.ruleName = ruleName;
+	}
+
+	public String getUserId() {
+		return userId;
+	}
+
+	public void setUserId(String userId) {
+		this.userId = userId;
+	}
+
+	public String getDayType() {
+		return dayType;
+	}
+
+	public void setDayType(String dayType) {
+		this.dayType = dayType;
 	}
 
 }

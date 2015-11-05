@@ -38,7 +38,7 @@ Ext.define('CapsPay.view.adminview.rules.changeofday.ChangeOfDayForm', {
 	        	      	/* hidden field is used to save the form */
 	        	    	{
 	        	    		xtype : 'hiddenfield',
-	        	    		name : 'changeOfDayId'
+	        	    		name : 'changeOfDayRuleId'
 	        	    	}, {
 	        	    		xtype : 'hiddenfield',
 	        	    		name : 'updateCount'
@@ -84,7 +84,7 @@ Ext.define('CapsPay.view.adminview.rules.changeofday.ChangeOfDayForm', {
 	         },
 	         {
 					xtype : 'hiddenfield',
-					name : 'changeOfDayId'
+					name : 'changeOfDayRuleId'
 		    },
 			{
 				xtype : 'fieldcontainer',
