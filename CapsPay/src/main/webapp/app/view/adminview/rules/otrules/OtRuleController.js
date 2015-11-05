@@ -43,13 +43,15 @@ Ext.define('CapsPay.view.adminview.rules.otrules.OtRuleController', {
 					if(records.length > 0){
 						me.lookupReference('effectiveDateList').setValue(otRuleEffectiveDateComboStore.first().data.effectiveDate);
 						me.lookupReference('effectiveDate').setValue(new Date(otRuleEffectiveDateComboStore.first().data.effectiveDate));
+						//load ot rule header detail
+						me.fetchOtRuleHeaderDetail(selectedRecord.get('otRuleId'),me.lookupReference('effectiveDate').getRawValue());
 					}
 					
 				}
 			});
 			
-			//load ot rule header detail
-			me.fetchOtRuleHeaderDetail(selectedRecord.get('otRuleId'),null);
+			/*//load ot rule header detail
+			me.fetchOtRuleHeaderDetail(selectedRecord.get('otRuleId'),null);*/
 		}
 	},
 	
@@ -112,6 +114,7 @@ Ext.define('CapsPay.view.adminview.rules.otrules.OtRuleController', {
 		this.formFieldValues = this.prepareRequestObject();
 		// checking effective date exists or not
 		var effeticeDateListStore = this.lookupReference('effectiveDateList').getStore();
+		if(me.lookupReference('otRulesForm').isValid() && me.isValidContent()){
 		if(this.formFieldValues.otRuleId != '' && this.lookupReference('effectiveDate').getValue() != undefined && effeticeDateListStore.getCount() > 0){
 			if(this.currentEffectiveDate != this.lookupReference('effectiveDate').getRawValue()){
 				var recordIndex = effeticeDateListStore.findExact('effectiveDate', this.lookupReference('effectiveDate').getRawValue());
@@ -128,8 +131,7 @@ Ext.define('CapsPay.view.adminview.rules.otrules.OtRuleController', {
 		else{ //new record 
 			me.getConfirmation('Do you want to create a new effective-dated row?','Confirm');
 		}
-		
-		//me.save();
+		}
 			
 	},
 	
