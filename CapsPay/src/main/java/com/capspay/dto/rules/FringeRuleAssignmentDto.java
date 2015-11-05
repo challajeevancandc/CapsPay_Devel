@@ -32,7 +32,8 @@ public class FringeRuleAssignmentDto implements Serializable {
 	private String userId;
 	private String scheduleName;
 	private String occupationCode;
-	private String ruleName;
+	private String fringeCode;
+	private String unionId;
 
 	public Long getFringeRuleAssignmentId() {
 		return fringeRuleAssignmentId;
@@ -227,12 +228,20 @@ public class FringeRuleAssignmentDto implements Serializable {
 		this.occupationCode = occupationCode;
 	}
 
-	public String getRuleName() {
-		return ruleName;
+	public String getFringeCode() {
+		return fringeCode;
 	}
 
-	public void setRuleName(String ruleName) {
-		this.ruleName = ruleName;
+	public void setFringeCode(String fringeCode) {
+		this.fringeCode = fringeCode;
+	}
+
+	public String getUnionId() {
+		return unionId;
+	}
+
+	public void setUnionId(String unionId) {
+		this.unionId = unionId;
 	}
 
 }

@@ -59,7 +59,6 @@ public class FringeRuleAssignmentServiceImpl extends ConcurrencyControllServiceU
 			if (fringeRuleAssignment.getFringeRuleAssignmentId() == null || fringeRuleAssignment.getFringeRuleAssignmentId() <= 0) {
 				fringeRuleAssignment.setFringeRuleAssignmentId(null);
 				fringeRuleAssignment.setUpdateCount(0);
-
 			} else {
 				fringeRuleAssignment.setUpdateCount(fringeRuleAssignmentDto.getUpdateCount() + 1);
 			}

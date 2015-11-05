@@ -35,11 +35,33 @@ Ext.define('CapsPay.view.adminview.rules.fringeruleassignment.FringeRuleAssignme
 			selectOnFocus : true,
 			fieldLabel : 'Contract Name',
 			cls : 'tbLblCls',
+			valueField : 'contractId',
+			displayField : 'contractName',
+			emptyText : 'Select Contract...',
+			reference : 'contractComboForFringeRuleAssignment',
+			width : '50%',
+			labelSeparator : '',
+			maxWidth:450,
+			listConfig : {
+				minWidth : 300
+			},
+			bind : {
+				store : '{contractList}'
+			}
+			,
+			listeners : {
+				select : 'onContractNameSelect'
+			}
+		/*
+			xtype : 'combo',
+			selectOnFocus : true,
+			fieldLabel : 'Contract Name',
+			cls : 'tbLblCls',
 			valueField : 'id',
 			displayField : 'contractName',
 			emptyText : 'Select Contract...',
 			labelSeparator : '',
-			reference : 'gridFringeRuleAssignmentContractCmb',
+			reference : 'contractComboForFringeRuleAssignment',
 			width : '50%',
 			maxWidth:450,
 			listConfig : {
@@ -48,57 +70,57 @@ Ext.define('CapsPay.view.adminview.rules.fringeruleassignment.FringeRuleAssignme
 			bind : {
 				store : '{contractList}'
 			}
-//			,
-//			listeners : {
-//				select : 'onContractSelect'
-//			}
-		} ],
+			,
+			listeners : {
+				select : 'onContractSelect'
+			}
+		*/} ],
 		columns : [ {
 			xtype : 'rownumberer',
 			width : 40
 		}, {
-			text : 'Id frFringeRuleAssignment',
+			text : 'FringeRuleAssignment Id',
 			hidden : true,
 			minWidth : 100,
 			flex : 1,
-			dataIndex : 'id'
+			dataIndex : 'fringeRuleAssignmentId'
 		}, {
-			text : 'idfrFringeRule',
+			text : 'FringeRule Id',
 			hidden : true,
 			minWidth : 100,
 			flex : 1,
-			dataIndex : 'idfrFringeRule'
+			dataIndex : 'fringeRuleId'
 		}, {
-			text : 'Idcontract',
+			text : 'ContractId',
 			hidden : true,
 			minWidth : 100,
 			flex : 1,
-			dataIndex : 'idcontract'
+			dataIndex : 'contractId'
 		}, {
-			text : 'Idunioncontract',
+			text : 'ContractUnionId',
 			hidden : true,
 			minWidth : 100,
 			flex : 1,
-			dataIndex : 'idunioncontract'
+			dataIndex : 'contractUnionId'
 		}, {
-			text : 'Idschedule',
+			text : 'ContractUnionSchedule Id',
 			hidden : true,
 			minWidth : 100,
 			flex : 1,
-			dataIndex : 'idschedule'
+			dataIndex : 'contractUnionScheduleId'
 		}, {
-			text : 'Idscheduleoccupation',
+			text : 'ContractUnionScheduleOccupation Id',
 			hidden : true,
 			minWidth : 100,
 			flex : 1,
-			dataIndex : 'idscheduleoccupation'
-		}, {
+			dataIndex : 'contractUnionScheduleOccupationId'
+		}, /*{
 			text : 'idUnionjurisdiction',
 			hidden : true,
 			minWidth : 100,
 			flex : 1,
 			dataIndex : 'idUnionjurisdiction'
-		}, {
+		}, */{
 			text : 'Update Count',
 			minWidth : 130,
 			hidden : true,
@@ -121,7 +143,7 @@ Ext.define('CapsPay.view.adminview.rules.fringeruleassignment.FringeRuleAssignme
 			minWidth : 90,
 			width: 90,
 			//flex : 1,
-			dataIndex : 'occCode'
+			dataIndex : 'occupationCode'
 		}, {
 			text : 'Budget',
 			minWidth : 70,
@@ -163,7 +185,7 @@ Ext.define('CapsPay.view.adminview.rules.fringeruleassignment.FringeRuleAssignme
 			minWidth : 90,
 			width: 90,
 			//flex : 1,
-			dataIndex : 'workStatusDesc'
+			dataIndex : 'workStatusDescription'
 		}, {
 			text : 'Day Number',
 			minWidth : 90,
@@ -181,7 +203,7 @@ Ext.define('CapsPay.view.adminview.rules.fringeruleassignment.FringeRuleAssignme
 			minWidth : 150,
 			width: 150,
 			//flex : 1,
-			dataIndex : 'ruleName'
+			dataIndex : 'fringeCode'
 		}, {
 			text : 'Update User',
 			minWidth : 130,
@@ -194,6 +216,11 @@ Ext.define('CapsPay.view.adminview.rules.fringeruleassignment.FringeRuleAssignme
 			hidden : true,
 			flex : 1,
 			dataIndex : 'updateDatetime'
+		},{
+			xtype : 'textfield',
+			hidden : true,
+			reference : 'txtContractType',
+			name : 'contractType'
 		}],
 		bind : {
 			store : '{fringeRuleAssignmentList}'
