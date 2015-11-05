@@ -41,7 +41,7 @@ public class ContractUnionBenefit implements Serializable {
 	private Long benefitGroupId;
 	
 	@Column(name = "effective_date")
-	private Date effectiveDate;
+	private String effectiveDate;
 	
 	@Column(name = "union_code")
 	private String unionCode;
@@ -95,11 +95,11 @@ public class ContractUnionBenefit implements Serializable {
 		this.benefitGroupId = benefitGroupId;
 	}
 
-	public Date getEffectiveDate() {
+	public String getEffectiveDate() {
 		return effectiveDate;
 	}
 
-	public void setEffectiveDate(Date effectiveDate) {
+	public void setEffectiveDate(String effectiveDate) {
 		this.effectiveDate = effectiveDate;
 	}
 

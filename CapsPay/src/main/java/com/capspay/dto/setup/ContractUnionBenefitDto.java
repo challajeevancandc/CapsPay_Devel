@@ -12,7 +12,7 @@ public class ContractUnionBenefitDto implements Serializable {
 	private Long benefitGroupId;
 	private String benefitGroup;
 	private String description;
-	private Date effectiveDate;
+	private String effectiveDate;
 	private String unionCode;
 	private String rateGroup;
 	private String productionCode;
@@ -62,11 +62,11 @@ public class ContractUnionBenefitDto implements Serializable {
 		this.description = description;
 	}
 
-	public Date getEffectiveDate() {
+	public String getEffectiveDate() {
 		return effectiveDate;
 	}
 
-	public void setEffectiveDate(Date effectiveDate) {
+	public void setEffectiveDate(String effectiveDate) {
 		this.effectiveDate = effectiveDate;
 	}
 
