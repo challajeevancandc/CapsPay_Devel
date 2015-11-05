@@ -47,7 +47,7 @@ Ext.define('CapsPay.view.adminview.setup.unions.UnionForm', {
 		name : 'description'
 	}, {
 		fieldLabel : 'Parent Union',
-		maxLength : 45,
+		maxLength : 20,
 		maxWidth : 300,
 		name : 'parentUnion'
 	}, {
@@ -64,11 +64,11 @@ Ext.define('CapsPay.view.adminview.setup.unions.UnionForm', {
 		name : 'allowOtPremium'
 	}, {
 		fieldLabel : 'Address 1',
-		maxLength : 45,
+		maxLength : 40,
 		name : 'address1'
 	}, {
 		fieldLabel : 'Address 2',
-		maxLength : 45,
+		maxLength : 40,
 		name : 'address2'
 	}, {
 		fieldLabel : 'City',
@@ -128,11 +128,15 @@ Ext.define('CapsPay.view.adminview.setup.unions.UnionForm', {
 				listConfig : {
 					minWidth : 300
 				},
+				value : 'US',
 				valueField : 'iso',
 				displayField : 'name',
 				queryMode : 'local',
 				reference : 'countryCombo',
-				name : 'country'
+				name : 'country',
+				listeners : {
+					change : 'onCountrySelect'
+				}
 			} ]
 		}, {
 			columnWidth : .5,
