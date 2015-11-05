@@ -4,9 +4,7 @@
  * @author svangara
  */
 
-Ext
-		.define(
-				'CapsPay.view.adminview.rules.sicktimeaccrualrules.SickTimeAccrualRulesForm',
+Ext.define('CapsPay.view.adminview.rules.sicktimeaccrualrules.SickTimeAccrualRulesForm',
 				{
 					extend : 'CapsPay.view.common.CustomForm',
 					requires : [ 'CapsPay.view.common.CustomForm' ],
@@ -126,6 +124,7 @@ Ext
 								labelWidth : 130,
 								//margin : '0 0 0 10',
 								//width : '35%',
+								allowBlank : false,
 								maxWidth : 250,
 								format : Helper.getDefaultDateFormat(),
 								name : 'effectiveDate'
