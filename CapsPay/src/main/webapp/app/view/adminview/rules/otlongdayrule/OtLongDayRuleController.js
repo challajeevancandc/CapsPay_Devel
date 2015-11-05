@@ -43,12 +43,11 @@ Ext.define('CapsPay.view.adminview.rules.otlongdayrule.OtLongDayRuleController',
 					if(records.length > 0){
 						me.lookupReference('effectiveDateList').setValue(otLongDayRuleEfectiveDateComboStore.first().data.effectiveDate);
 						me.lookupReference('effectiveDate').setValue(new Date(otLongDayRuleEfectiveDateComboStore.first().data.effectiveDate));
+						//load ot long day rule detail
+						me.fetchOtLongDayDetail(selectedRecord.get('otLongDayRuleId'),me.lookupReference('effectiveDate').getRawValue());
 					}
 				}
 			});
-			
-			//load ot long day rule detail
-			me.fetchOtLongDayDetail(selectedRecord.get('otLongDayRuleId'),null);
 		}
 	},
 	
@@ -104,6 +103,7 @@ Ext.define('CapsPay.view.adminview.rules.otlongdayrule.OtLongDayRuleController',
 		this.formFieldValues = this.prepareRequestObject();
 		// checking effective date exists or not
 		var effeticeDateListStore = this.lookupReference('effectiveDateList').getStore();
+		if(me.currentForm.isValid() && me.isValidContent()){
 		if(this.formFieldValues.otLongDayRuleId != '' && this.lookupReference('effectiveDate').getValue() != undefined && effeticeDateListStore.getCount() > 0){
 			if(this.currentEffectiveDate != this.lookupReference('effectiveDate').getRawValue()){
 				var recordIndex = effeticeDateListStore.findExact('effectiveDate', this.lookupReference('effectiveDate').getRawValue());
@@ -119,6 +119,7 @@ Ext.define('CapsPay.view.adminview.rules.otlongdayrule.OtLongDayRuleController',
 		}
 		else{ //new record 
 			me.getConfirmation('Do you want to create a new effective-dated row?','Confirm');
+		}
 		}
 	},
 	
