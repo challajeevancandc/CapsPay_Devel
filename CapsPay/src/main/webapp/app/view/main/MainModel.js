@@ -22,7 +22,7 @@ Ext.define('CapsPay.view.main.MainModel', {
 		name : 'CapsPay V4.3 Admin'
 	},
 	stores : {
-		navigationMenuList : {
+		/*navigationMenuList : {
 			type : 'tree',
 			model : 'CapsPay.model.NavigationMenuList',
 			autoLoad : true,
@@ -53,7 +53,7 @@ Ext.define('CapsPay.view.main.MainModel', {
 					rootProperty : 'Themes'
 				}
 			}
-		},
+		},*/
 		// For Country combo list
 		countryList : {
 			model : 'CapsPay.model.common.Country',

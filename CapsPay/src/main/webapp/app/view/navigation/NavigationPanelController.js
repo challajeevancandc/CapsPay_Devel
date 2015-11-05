@@ -19,6 +19,25 @@ Ext.define('CapsPay.view.navigation.NavigationPanelController',
 		// reload page after the change
 		window.location.reload();
 	},
+	onMenuRender : function(store,records,success){
+		if(store.getCount() > 0) {
+			for(var i =0 ; i<store.data.items.length;) {
+				var isChildNodes = true;
+				if(store.data.items[i].data.securableName == ''){
+					//remove the parent node if child items is not there(if no menu items under parent menu)
+					if(!(store.data.items[i].childNodes.length > 0)){
+						store.removeAt(i);
+						isChildNodes= false;
+					}
+				}
+				if(isChildNodes){
+						i++;
+					} else {
+						i=0;
+					}
+			}
+		}
+	},
 	onMenuItemClick : function(view, record, item, index, e, eventArgs) {
 		// get tabPanel object
 		var tabPanel = Ext.ComponentQuery.query('#centerTabPanelItemId')[0];

@@ -6,10 +6,15 @@
 Ext.define('CapsPay.view.navigation.NavigationPanel', {
 	extend : 'Ext.panel.Panel',
 	requires : [ 'Ext.panel.Panel', 'Ext.tree.Panel',
-			'CapsPay.view.navigation.NavigationPanelController' ],
+			'CapsPay.view.navigation.NavigationPanelController',
+			'CapsPay.view.navigation.NavigationPanelModel'
+			],
 	xtype : 'navigationpanel',
 	title : 'Navigation',
 	controller : 'navigationctrl',
+	viewModel : {
+		type : 'navigation'
+	},
 	layout : {
 		type : 'vbox',
 		align : 'stretch'
