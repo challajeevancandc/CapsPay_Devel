@@ -69,50 +69,36 @@ Ext.define('CapsPay.view.adminview.setup.feetype.FeeTypeController', {
 	
 	// Saving/Updating the form
 	onSaveBtnClick : function(btn) {
-		this.currentForm = this.lookupReference('feeTypeForm');
-		this.currentGrid = this.lookupReference('feeTypeGrid');
-		var feeTypesForm = this.lookupReference('feeTypesForm').getValues();
-//		var formFieldValues = this.currentForm.getValues();
-		var feeWorkersCompensation = [];
-		feeWorkersCompensation = this.lookupReference('feeTypeWCompForm').getValues();
-		feeWorkersCompensation.feeTypeId = this.lookupReference('feeTypeId').getValue();
+		var me = this;
+		me.currentForm = me.lookupReference('feeTypeForm');
+		me.currentGrid = me.lookupReference('feeTypeGrid');
+		var feeTypesForm = me.lookupReference('feeTypesForm').getValues();
 		var feeWorkersCompensationDtoList = [];
-		var itemSelectorFieldList = [];
-		itemSelectorFieldList = this.lookupReference('workersCompensationType').getValue();
-//		Ext.apply(itemSelectorField,feeWorkersCompensation);
-		
-//		var json = [];
-		// json = '[';
-		var workersCompensationType = "";
+		var itemSelectorFieldList = me.lookupReference('workersCompensationType').getValue();
         for(var i =0 ; i < itemSelectorFieldList.length ; i++) {
-            if (itemSelectorFieldList[i]) {
-                if (workersCompensationType.length > 0) workersCompensationType = '';
-                	 workersCompensationType = itemSelectorFieldList[i];                	 
-            }
-            feeWorkersCompensation.workersCompensationType = workersCompensationType
-          feeWorkersCompensationDtoList.push(feeWorkersCompensation);
+        	feeTypeWCompForm = me.lookupReference('feeTypeWCompForm').getValues();
+    		feeTypeWCompForm.feeTypeId = me.lookupReference('feeTypeId').getValue();
+            feeTypeWCompForm.workersCompensationType = itemSelectorFieldList[i];
+            feeWorkersCompensationDtoList.push(feeTypeWCompForm);
         }
+		feeTypesForm.feeWorkersCompensationDtoList = feeWorkersCompensationDtoList;
 		
-        feeTypesForm.feeWorkersCompensationDtoList = feeWorkersCompensationDtoList;
-        var formFieldValues = feeTypesForm;
-		
-//		formFieldValues.feeWorkersCompensationDtoList = feeWorkersCompensationDtoList;
-		
+		var formFieldValues = feeTypesForm;		
 //		if(this.currentForm.isValid()) {
-		if(this.currentForm.isValid() && this.isFeeTypeValid(this.lookupReference('cbBasedOnWcomp'),this.lookupReference('cmbWCompType1'))){
+		if(me.currentForm.isValid() && this.isFeeTypeValid()){
 			// update the record
 			if (formFieldValues.feeTypeId != null && formFieldValues.feeTypeId != '') { 
-				this.saveFormDetails(this.currentGrid, this.currentForm, formFieldValues, true);
+				me.saveFormDetails(me.currentGrid, me.currentForm, formFieldValues, true);
 			} else { // new record saving
-				this.saveFormDetails(this.currentGrid, this.currentForm, formFieldValues, false);
+				me.saveFormDetails(me.currentGrid, me.currentForm, formFieldValues, false);
 			}
 		}
 	},
 	
-	isFeeTypeValid : function(cbBasedOnWcomp, cmbWCompType1) {
-		if(cbBasedOnWcomp.getValue() && cmbWCompType1.getValue() == null) {
-			Helper.showMessage('Error','You must select at least one WComp code',null,Ext.MessageBox.ERROR);
-			cmbWCompType1.focus();
+	isFeeTypeValid : function() {
+		if(this.lookupReference('cbBasedOnWcomp').getValue() && this.lookupReference('workersCompensationType').getValue().length <= 0) {
+			Helper.showMessage('Error','You must select at least one WComp Type',null,Ext.MessageBox.ERROR);
+//			cmbWCompType1.focus();
 			return false;
 		}
 		return true;

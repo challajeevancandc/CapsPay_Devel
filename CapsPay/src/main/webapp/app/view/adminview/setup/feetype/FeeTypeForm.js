@@ -523,65 +523,11 @@ Ext.define('CapsPay.view.adminview.setup.feetype.FeeTypeForm', {
 
 		]
 	},
-
 	{
 		xtype : 'tbspacer',
 		height : 5,
 		anchor : '100%'
 	},
-//	{
-//		xtype : 'fieldcontainer',
-//		layout : 'hbox',
-//		anchor : '100%',
-//		defaults : {
-//			maxWidth : 120,
-//			width : '35%'
-//		},
-//		bind : {
-//			hidden : '{!cbBasedOnWcomp.checked}'
-//		},
-//		fieldLabel : 'WComp Type',
-//		labelWidth : 170,
-//		items : [ {
-//			xtype : 'combo',
-//			selectOnFocus : true,
-//			reference : 'cmbWCompType1',
-//			bind : {
-//				store : '{wcTypeComboList}'
-//			},
-//			valueField : 'workersCompensationType',
-//			displayField : 'workersCompensationType',
-//			queryMode : 'local',
-//			forceSelection : true,
-//			name : 'workersCompensationType'
-//		}, {
-//			xtype : 'combo',
-//			selectOnFocus : true,
-//			margin : '0 0 0 10',
-//			name : ''
-//		}, {
-//			xtype : 'combo',
-//			selectOnFocus : true,
-//			margin : '0 0 0 10',
-//			name : ''
-//		}, {
-//			xtype : 'combo',
-//			selectOnFocus : true,
-//			margin : '0 0 0 10',
-//			name : ''
-//		}, {
-//			xtype : 'combo',
-//			selectOnFocus : true,
-//			margin : '0 0 0 10',
-//			name : ''
-//		}, {
-//			xtype : 'combo',
-//			selectOnFocus : true,
-//			margin : '0 0 0 10',
-//			name : ''
-//		}]
-//	},
-
 	{
 		xtype : 'checkbox',
 		inputValue : 1,
@@ -598,9 +544,7 @@ Ext.define('CapsPay.view.adminview.setup.feetype.FeeTypeForm', {
 		xtype : 'form',
 		reference : 'feeTypeWCompForm',
 		border : false,
-	   // title: 'ItemSelector Test',
         maxWidth: 430,
-       // bodyPadding: 10,
         height: 200,
         layout: 'fit',
         bind : {
@@ -628,7 +572,6 @@ Ext.define('CapsPay.view.adminview.setup.feetype.FeeTypeForm', {
 		},{
             xtype: 'itemselector',
             submitValue : false,
-//	            id : 'workersCompensationType',
             reference : 'workersCompensationType',
             border : false,
             anchor: '100%',
