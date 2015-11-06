@@ -12,7 +12,7 @@ public class FeeTypeComboDto implements Serializable {
 	
 	private Long feeTypeId;
 	private String feeType;
-	
+	private String description;
 	
 	public Long getFeeTypeId() {
 		return feeTypeId;
@@ -25,6 +25,12 @@ public class FeeTypeComboDto implements Serializable {
 	}
 	public void setFeeType(String feeType) {
 		this.feeType = feeType;
+	}
+	public String getDescription() {
+		return description;
+	}
+	public void setDescription(String description) {
+		this.description = description;
 	}
 
 }
