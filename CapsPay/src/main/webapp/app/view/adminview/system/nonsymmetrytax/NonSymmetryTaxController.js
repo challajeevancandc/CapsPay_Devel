@@ -76,28 +76,15 @@ Ext.define('CapsPay.view.adminview.system.nonsymmetrytax.NonSymmetryTaxControlle
     	var me = this;
     	me.currentForm = me.lookupReference('nonSymmetryTaxForm');
 		me.currentGrid = me.lookupReference('nonSymmetryTaxGrid');
-//		var formFieldValues = me.currentForm.getValues();
 		var nonSymmetryTax = me.lookupReference('nonSymmetryTax').getValues();
-		
-		var nonSymmetryTaxClientDtoList = [];		
-		var nonSymmetryTaxClientForm = [];
-		nonSymmetryTaxClientForm = this.lookupReference('nonSymmetryTaxClientForm').getValues();
-		nonSymmetryTaxClientForm.nonSymmetryTaxId = me.lookupReference('txtNonSymmetryTaxId').getValue();
-		
-		var itemSelectorFieldList = [];
-		itemSelectorFieldList = me.lookupReference('clientItemSelectorField').getValue();
-		var clientId = "";
+		var nonSymmetryTaxClientDtoList = [];
+		var itemSelectorFieldList = me.lookupReference('clientItemSelectorField').getValue();
         for(var i =0 ; i < itemSelectorFieldList.length ; i++) {
-            if (itemSelectorFieldList[i]) {
-                if (clientId.length > 0) clientId = '';
-                clientId = itemSelectorFieldList[i];                	 
-            }
-            nonSymmetryTaxClientForm.clientId = clientId
+        	nonSymmetryTaxClientForm = me.lookupReference('nonSymmetryTaxClientForm').getValues();
+    		nonSymmetryTaxClientForm.nonSymmetryTaxId = me.lookupReference('txtNonSymmetryTaxId').getValue();
+            nonSymmetryTaxClientForm.clientId = itemSelectorFieldList[i];
             nonSymmetryTaxClientDtoList.push(nonSymmetryTaxClientForm);
         }
-		
-		
-//		nonSymmetryTaxClientDtoList.push(nonSymmetryTaxClientForm);
 		nonSymmetryTax.nonSymmetryTaxClientDtoList = nonSymmetryTaxClientDtoList;
 		
 		var formFieldValues = nonSymmetryTax;
