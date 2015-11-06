@@ -17,6 +17,7 @@ public class RestViolationRuleDto implements Serializable {
 	private Date updateDatetime;
 	private Long updateUser;
 	private Boolean success = false;
+	private String userId;
 	private List<RestViolationRuleDetailDto> restViolationRuleDetailDtoList;
 
 	public Long getRestViolationRuleId() {
@@ -91,12 +92,19 @@ public class RestViolationRuleDto implements Serializable {
 		this.success = success;
 	}
 
+	public String getUserId() {
+		return userId;
+	}
+
+	public void setUserId(String userId) {
+		this.userId = userId;
+	}
+
 	public List<RestViolationRuleDetailDto> getRestViolationRuleDetailDtoList() {
 		return restViolationRuleDetailDtoList;
 	}
 
-	public void setRestViolationRuleDetailDtoList(
-			List<RestViolationRuleDetailDto> restViolationRuleDetailDtoList) {
+	public void setRestViolationRuleDetailDtoList(List<RestViolationRuleDetailDto> restViolationRuleDetailDtoList) {
 		this.restViolationRuleDetailDtoList = restViolationRuleDetailDtoList;
 	}
 

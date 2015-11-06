@@ -32,6 +32,10 @@ Ext.define('CapsPay.model.rules.RestViolationRules', {
 				type : 'int'
 			},
 			{
+				name : 'userId',
+				type : 'string'
+			},
+			{
 				name : 'updateDatetime',
 				type : 'date',
 				convert : function(v, record) {

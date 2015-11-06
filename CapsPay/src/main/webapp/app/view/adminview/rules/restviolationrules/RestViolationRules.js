@@ -41,7 +41,7 @@ Ext.define('CapsPay.view.adminview.rules.restviolationrules.RestViolationRules',
 							xtype : 'rownumberer',
 							width : 40
 						}, {
-							text : 'Idhg Rest Violation Rule',
+							text : 'Rest ViolationRule Id',
 							hidden : true,
 							minWidth : 100,
 							flex : 1,

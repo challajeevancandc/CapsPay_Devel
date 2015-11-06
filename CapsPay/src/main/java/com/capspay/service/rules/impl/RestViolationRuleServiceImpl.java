@@ -50,9 +50,9 @@ public class RestViolationRuleServiceImpl extends ConcurrencyControllServiceUtil
 	public List<RestViolationRuleComboDto> getRestViolationRuleComboList() throws Exception {
 		logger.info("RestViolationRulesServiceImpl -> getRestViolationRulesComboList");
 		try {
-			List<RestViolationRule> restViolationRulesArray = this.restViolationRuleDao.getRestViolationRuleList();
+			List<RestViolationRuleDto> restViolationRulesArray = this.restViolationRuleDao.getRestViolationRuleList();
 			List<RestViolationRuleComboDto> restViolationRulesComboDtoList = new ArrayList<RestViolationRuleComboDto>();
-			for (RestViolationRule restViolationRules : restViolationRulesArray) {
+			for (RestViolationRuleDto restViolationRules : restViolationRulesArray) {
 				RestViolationRuleComboDto restViolationRulesComboDto = new RestViolationRuleComboDto();
 				restViolationRulesComboDto.setRestViolationRuleId(restViolationRules.getRestViolationRuleId());
 				restViolationRulesComboDto.setRuleName(restViolationRules.getRuleName());
@@ -74,14 +74,7 @@ public class RestViolationRuleServiceImpl extends ConcurrencyControllServiceUtil
 	public List<RestViolationRuleDto> getRestViolationRuleList() throws Exception {
 		try {
 			logger.info("RestViolationRulesServiceImpl -> getRestViolationRuleList");
-			List<RestViolationRule> restViolationRuleList = this.restViolationRuleDao.getRestViolationRuleList();
-			List<RestViolationRuleDto> restViolationRuleDtoList = new ArrayList<RestViolationRuleDto>();
-			for (RestViolationRule restViolationRule : restViolationRuleList) {
-				RestViolationRuleDto restViolationRuleDto = new RestViolationRuleDto();
-				BeanUtils.copyProperties(restViolationRule, restViolationRuleDto);
-				restViolationRuleDtoList.add(restViolationRuleDto);
-			}
-			return restViolationRuleDtoList;
+			return this.restViolationRuleDao.getRestViolationRuleList();
 		} catch (Exception e) {
 			e.printStackTrace();
 			throw e;
