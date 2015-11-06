@@ -230,7 +230,7 @@ Ext.define('CapsPay.view.adminview.rules.changeofdayassignment.ChangeOfDayAssign
 					listConfig : {
 						minWidth : 250
 					},
-					name : 'workStatus',
+					name : 'dayType',
 					listeners : {
 						change : 'onDayTypeSelect'
 					}
