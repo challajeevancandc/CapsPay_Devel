@@ -196,28 +196,6 @@ Ext.define('CapsPay.view.adminview.security.users.UsersController', {
 		formValues.projectId = (this.lookupReference('lockToProjectCheckBox').getValue() == 1) ? headerProjectCombo.getValue() : null;
 		
 		var currentSelectedRoles = rolesGrid.getSelectionModel().getSelection();
-		var previouslySelectedCount = me.previousSelectedRoles.length > 0 ? me.previousSelectedRoles.length : 0;
-		
-		/*if (me.previousSelectedRoles) {
-			for(var i= 0 ; i < currentSelectedRoles.length; i++) {
-				for(var j = 0 ; j < me.previousSelectedRoles.length ; j++){
-					if(currentSelectedRoles[i].get('securityUserRoleId') == me.previousSelectedRoles[j].get('securityUserRoleId')) {
-						me.previousSelectedRoles.pop(me.previousSelectedRoles[j]);
-						currentSelectedRoles.pop(currentSelectedRoles[i]);
-						j=0;
-						i=0;
-						break;
-					}
-				}
-				
-				//i= 0;
-			}
-			for(var j = 0 ; j < me.previousSelectedRoles.length ; j++) {
-				me.previousSelectedRoles[j].set('deleted',1);
-				currentSelectedRoles.push(me.previousSelectedRoles[j]);
-			}
-		}*/
-		
 		var currentSelectedRolesCount = currentSelectedRoles.length;
 		for(var i= 0 ; i < currentSelectedRoles.length;) {
 			var deleteItem = false;
@@ -227,6 +205,8 @@ Ext.define('CapsPay.view.adminview.security.users.UsersController', {
 					currentSelectedRoles.splice(i,1);
 					deleteItem = true;
 					break ;
+				} else {
+					me.previousSelectedRoles[j].set('deleted',1);
 				}
 			}
 			if(deleteItem){
@@ -243,9 +223,9 @@ Ext.define('CapsPay.view.adminview.security.users.UsersController', {
 					currentSelectedRoles.push(me.previousSelectedRoles[j]);
 			}
 		} else {
-			if(previouslySelectedCount != me.previousSelectedRoles.length){
+			if(me.previousSelectedRoles.length > 0){
 			for(var j = 0 ; j < me.previousSelectedRoles.length ; j++) {
-					me.previousSelectedRoles[j].set('deleted',1);
+					//me.previousSelectedRoles[j].set('deleted',1);
 					currentSelectedRoles.push(me.previousSelectedRoles[j]);
 			}
 		}
