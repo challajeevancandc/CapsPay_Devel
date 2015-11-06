@@ -22,10 +22,10 @@ Ext.define('CapsPay.model.setup.HolidayDate', {
 			},
 			{
 				name : 'holidayDate',
-				type : 'date',
+				type : 'string'/*,
 				convert : function(v, record) {
 					return Ext.util.Format.date(new Date(record.data.holidayDate), Helper.getDefaultDateFormat());
-				}
+				}*/
 			},
 			{
 				name : 'holidayDefinitionId',

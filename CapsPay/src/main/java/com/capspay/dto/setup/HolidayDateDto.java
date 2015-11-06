@@ -9,7 +9,7 @@ public class HolidayDateDto implements Serializable {
 	
 //	private Date yearKey; 
 	private Long holidayDateId;
-	private Date holidayDate;
+	private String holidayDate;
 	private Long holidayDefinitionId;
 	private String holidayOrder;
 	private String  holidayName;
@@ -25,16 +25,17 @@ public class HolidayDateDto implements Serializable {
 	public void setHolidayDateId(Long holidayDateId) {
 		this.holidayDateId = holidayDateId;
 	}
-	public Date getHolidayDate() {
+	
+	public String getHolidayDate() {
 		return holidayDate;
 	}
-	public void setHolidayDate(Date holidayDate) {
+	public void setHolidayDate(String holidayDate) {
 		this.holidayDate = holidayDate;
 	}
 	public Long getHolidayDefinitionId() {
 		return holidayDefinitionId;
 	}
-	public void setHolidayDefinitionId(Long holidayDefinitionId) {
+	public void setHolidayDefinitionId(Long holidayDefinitionId) {                                 
 		this.holidayDefinitionId = holidayDefinitionId;
 	}
 	
