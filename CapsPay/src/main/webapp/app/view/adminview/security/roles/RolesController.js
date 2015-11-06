@@ -239,26 +239,6 @@ Ext.define('CapsPay.view.adminview.security.roles.RolesController', {
 			var currentSelectedSecurables = securablesGrid.getSelectionModel().getSelection();
 			var previouslySelectedCount = me.previousSelectedSecurables.length > 0 ? me.previousSelectedSecurables.length : 0;
 			
-			/*for(var i= 0 ; i < currentSelectedSecurables.length; i++) {
-				for(var j = 0 ; j < me.previousSelectedSecurables.length ; j++){
-					if(currentSelectedSecurables[i].get('securableRoleId') == me.previousSelectedSecurables[j].get('securableRoleId')) {
-						me.previousSelectedSecurables.pop(me.previousSelectedSecurables[j]);
-						currentSelectedSecurables.pop(currentSelectedSecurables[i]);
-						previousSelectedSecurables.splice(j,1);
-						currentSelectedSecurables.splice(i,1);
-						j=0;
-						i= 0;
-						break ;
-					}
-				}
-			}
-			
-			for(var j = 0 ; j < me.previousSelectedSecurables.length ; j++) {
-					me.previousSelectedSecurables[j].set('deleted',1);
-					currentSelectedSecurables.push(me.previousSelectedSecurables[j]);
-			}
-			*/
-			
 			var currentSelectedSecurablesCount = currentSelectedSecurables.length;
 			for(var i= 0 ; i < currentSelectedSecurables.length;) {
 				var deleteItem = false;
@@ -270,6 +250,8 @@ Ext.define('CapsPay.view.adminview.security.roles.RolesController', {
 						currentSelectedSecurables.splice(i,1);
 						deleteItem = true;
 						break ;
+					} else {
+						previousSelectedSecurables[j].set('deleted',1);
 					}
 				}
 				if(deleteItem){
@@ -281,20 +263,20 @@ Ext.define('CapsPay.view.adminview.security.roles.RolesController', {
 			
 			// if no selection then update delete field
 			if(currentSelectedSecurablesCount == 0){
-				for(var j = 0 ; j < me.previousSelectedSecurables.length ; j++) {
-						me.previousSelectedSecurables[j].set('deleted',1);
-						currentSelectedSecurables.push(me.previousSelectedSecurables[j]);
+				for(var j = 0 ; j < previousSelectedSecurables.length ; j++) {
+						previousSelectedSecurables[j].set('deleted',1);
+						currentSelectedSecurables.push(previousSelectedSecurables[j]);
 				}
 			} else {
-				if(previouslySelectedCount != me.previousSelectedSecurables.length){
-				for(var j = 0 ; j < me.previousSelectedSecurables.length ; j++) {
-						me.previousSelectedSecurables[j].set('deleted',1);
-						currentSelectedSecurables.push(me.previousSelectedSecurables[j]);
+				if(previousSelectedSecurables.length > 0){
+				for(var j = 0 ; j < previousSelectedSecurables.length ; j++) {
+						previousSelectedSecurables[j].set('deleted',1);
+						currentSelectedSecurables.push(previousSelectedSecurables[j]);
 				}
 			}
 			}
 			
-			
+					
 			var roleSecurablesMappingList = [];
 			var modifiedRecords = currentSelectedSecurables;
 			var modifiedRecordObject = {};
