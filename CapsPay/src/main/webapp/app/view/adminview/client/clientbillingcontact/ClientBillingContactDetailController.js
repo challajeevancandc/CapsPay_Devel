@@ -28,7 +28,7 @@ Ext.define('CapsPay.view.adminview.client.clientbillingcontact.ClientBillingCont
 				var formFieldValues = this.currentForm.getValues();
 				formFieldValues.clientId = clientCmb.getValue();
 				//Mixin - function to save the form
-				if(this.currentForm.isValid() && !(this.isValidContent()) && Validation.isValidZipCode(this.lookupReference('cmbCountry'),this.lookupReference('cmbState'),this.lookupReference('txtZip'))){
+				if(this.currentForm.isValid() && !(this.isValidContent(formFieldValues.clientBillingContactId, formFieldValues.addressType)) && Validation.isValidZipCode(this.lookupReference('cmbCountry'),this.lookupReference('cmbState'),this.lookupReference('txtZip'))){
 				if (formFieldValues.clientBillingContactId != null && formFieldValues.clientBillingContactId != '') { // update the record
 					this.saveFormDetails(this.currentGrid, this.currentForm, formFieldValues, true);
 				} else { // new record saving
@@ -37,13 +37,13 @@ Ext.define('CapsPay.view.adminview.client.clientbillingcontact.ClientBillingCont
 				}
 			},
 			
-			isValidContent : function() {
+			isValidContent : function(clientBillingContactId,addressType) {
 				var gridListStore = this.lookupReference('clientBillingContactGrid').getStore();
 				var recordCount = gridListStore.getCount();
-				var  contactType = this.lookupReference('contactTypeCmb').getValue();
 				var isMainType = false;
 				for(var i = 0; i < recordCount; i++ ) {
-					if(contactType == gridListStore.get('addressType')) {
+					var record = gridListStore.data.items[i];
+					if((addressType == record.get('addressType')) && (clientBillingContactId != record.get('clientBillingContactId') )) {
 						Helper.showMessage('Error','Only one Main contact type can exist.',null,Ext.MessageBox.ERROR);
 						return true;
 					}
