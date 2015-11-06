@@ -115,6 +115,11 @@ Ext.define('CapsPay.view.adminview.client.clientgrosscostcodes.ClientGrossCostCo
 							flex : 1,
 							dataIndex : 'tk4Value'
 						}, {
+							text : 'TK 5 Val',
+							minWidth : 100,
+							flex : 1,
+							dataIndex : 'tk5Value'
+						}, {
 							text : 'TK 6 Val',
 							minWidth : 100,
 							flex : 1,
