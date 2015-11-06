@@ -109,6 +109,16 @@ public class ContractDaoImpl implements ContractDao {
 		return (List<Contract>) entityManager.createNamedQuery(Contract.GET_CONTRACT_COMBO_LIST).getResultList();
 	}
 
+	@Override
+	public void copyContract(Long fromContractId, Long toContractId, Long updateUser) {
+		logger.info("ContractDaoImpl -> getContractComboList");
+		Query query = entityManager.createNativeQuery("EXEC usp_copy_contract :fromContractId, :toContractId, :updateUser");
+		query.setParameter("fromContractId", fromContractId);
+		query.setParameter("toContractId", toContractId);
+		query.setParameter("updateUser", updateUser);
+		query.executeUpdate();
+	}
+	
 	public void setEntityManager(EntityManager entityManager) {
 		this.entityManager = entityManager;
 	}

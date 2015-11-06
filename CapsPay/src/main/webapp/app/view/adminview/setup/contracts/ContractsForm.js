@@ -29,6 +29,7 @@ Ext.define('CapsPay.view.adminview.setup.contracts.ContractsForm', {
 		xtype : 'customtextfield',
 		fieldLabel : 'ContractId',
 		hidden : true,
+		reference : 'txtContractId',
 		name : 'contractId'
 	}, {
 		fieldLabel : 'UpdateCount',
