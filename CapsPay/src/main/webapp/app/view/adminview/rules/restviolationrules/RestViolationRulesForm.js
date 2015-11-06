@@ -1211,7 +1211,7 @@ Ext
 						}, {
 							xtype : 'displayfield',
 							submitValue : false,
-							name : 'updateUser'
+							name : 'userId'
 						}, {
 							xtype : 'displayfield',
 							submitValue : false,

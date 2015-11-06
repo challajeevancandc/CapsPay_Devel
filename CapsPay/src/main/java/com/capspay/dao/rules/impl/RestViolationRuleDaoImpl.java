@@ -17,6 +17,7 @@ import org.springframework.stereotype.Repository;
 
 import com.capspay.dao.rules.RestViolationRuleDao;
 import com.capspay.dto.rules.RestViolationRuleDetailDto;
+import com.capspay.dto.rules.RestViolationRuleDto;
 import com.capspay.model.rules.RestViolationRule;
 import com.capspay.model.rules.RestViolationRuleDetail;
 
@@ -33,9 +34,9 @@ public class RestViolationRuleDaoImpl implements RestViolationRuleDao {
 	SqlSessionTemplate sessionTemplate;
 
 	@Override
-	public List<RestViolationRule> getRestViolationRuleList() {
+	public List<RestViolationRuleDto> getRestViolationRuleList() {
 		logger.info("RestViolationRuleDaoImpl -> getRestViolationRuleList");
-		return (List<RestViolationRule>) entityManager.createNamedQuery(RestViolationRule.GET_REST_VIOLATION_RULES_LIST).getResultList();
+		return sessionTemplate.selectList("restViolationRulesqlmap.getRestViolationRuleList");
 	}
 
 	@Override
