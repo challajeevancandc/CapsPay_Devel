@@ -57,13 +57,13 @@ Ext.define('CapsPay.view.adminview.system.expensedefinitions.ExpenseDefinitionFo
 					}, {
 						fieldLabel : 'Am Pay Code',
 						maxWidth : 240,
-						maxLength : 40,
+						maxLength : 5,
 						name : 'amPayCode'
 					}, {
 						xtype : 'customnumberfield',
 						fieldLabel : 'Scale Rate',
 						maxWidth : 240,
-						decimalPrecision : 3,
+						decimalPrecision : 4,
 						maxLength : 9,
 						name : 'scaleRate'
 					}, {
