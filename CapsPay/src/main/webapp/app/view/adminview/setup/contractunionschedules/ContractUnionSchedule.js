@@ -395,7 +395,7 @@ Ext.define('CapsPay.view.adminview.setup.contractunionschedules.ContractUnionSch
 					flex : 1
 				}, {
 					text : 'One Idle Day Breaks Wk',
-					dataIndex : 'oneIdleDayBreaksWk',
+					dataIndex : 'isOneIdleDayBreaksWeek',
 					minWidth : 200,
 					hidden : true,
 					flex : 1
