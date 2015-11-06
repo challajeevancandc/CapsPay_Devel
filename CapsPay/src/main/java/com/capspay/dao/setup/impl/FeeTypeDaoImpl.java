@@ -1,7 +1,8 @@
 package com.capspay.dao.setup.impl;
 
-import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 import javax.persistence.EntityManager;
 import javax.persistence.PersistenceContext;
@@ -64,13 +65,13 @@ public class FeeTypeDaoImpl implements FeeTypeDao {
 	 */
 
 	@Override
-	public List<FeeTypeComboDto> getFeeTypeComboList(String feeType) {
+	public List<FeeTypeComboDto> getFeeTypeComboList(String feeType, Long feeTypeId, Integer isGlBreakdown) {
 		logger.info("FeeTypeDaoImpl -> getFeeTypeComboList");
-		feeType = "";
-		List<FeeTypeComboDto> feeTypeComboList = new ArrayList<FeeTypeComboDto>();
-		feeTypeComboList = sessionTemplate.selectList(
-				"feeTypeComboSqlMap.getFeeTypeComboList", feeType);
-		return feeTypeComboList;
+		Map<String, Object> parameterMap = new HashMap<String, Object>();
+		parameterMap.put("feeType", feeType);
+		parameterMap.put("feeTypeId", feeTypeId);
+		parameterMap.put("isGlBreakdown", isGlBreakdown);
+		return sessionTemplate.selectList("feeTypeComboSqlMap.getFeeTypeComboList", parameterMap);
 	}
 	
 	@Override

@@ -90,10 +90,11 @@ Ext.define('CapsPay.model.client.ClientFee', {
 			},
 			{
 				name : 'notBeforePayDate',
-				type : 'date',
+				type : 'string'
+				/*,
 				convert : function(v, record) {
 					return Ext.util.Format.date(new Date(record.data.notBeforePayDate), Helper.getDefaultDateFormat());
-				}
+				}*/
 			},
 			{
 				name : 'updateUser',

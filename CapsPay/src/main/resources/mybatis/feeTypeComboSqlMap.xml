@@ -3,8 +3,25 @@
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 
 <mapper namespace="feeTypeComboSqlMap">
+    <select id="getFeeTypeComboList" parameterType="java.util.Map" resultType="com.capspay.dto.setup.FeeTypeComboDto">
+    	SELECT  t1.idfee_type AS feeTypeId,
+    			t1.fee_type AS feeType,
+		        CONCAT(t1.fee_type, ' - ', t1.description) AS description
+		FROM    cf_fee_type t1
+		WHERE   t1.Deleted = 0
+		        AND ( ( t1.fee_type >= #{feeType}
+		                AND t1.is_gl_breakdown IN (#{isGlBreakdown}, 1 )
+		              )
+		              OR t1.idfee_type = #{feeTypeId}
+		            )
+		ORDER BY t1.fee_type ,
+		        t1.update_datetime ,
+		        t1.update_user
+		        OFFSET 0 ROWS 
+				FETCH NEXT 250 ROWS ONLY;
+    </select>
     
-    <select id="getFeeTypeComboList" resultType="com.capspay.dto.setup.FeeTypeComboDto">
+    <select id="getFeeTypeComboListOnlyBatch" resultType="com.capspay.dto.setup.FeeTypeComboDto">
     	SELECT
            t1.idfee_type AS feeTypeId,
            CONCAT(t1.fee_type,' - ',t1.description) AS feeType

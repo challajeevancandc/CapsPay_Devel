@@ -86,18 +86,14 @@ public class ClientFees implements Serializable {
 	private int updateUser;
 	
 	@Column(name = "not_before_pay_date")
-	private Date notBeforePayDate;
+	private String notBeforePayDate;
 
 	public Long getClientFeeId() {
 		return clientFeeId;
 	}
 
 	public void setClientFeeId(Long clientFeeId) {
-		if(clientFeeId == null){
-			this.clientFeeId = 0L;
-		}else{
-			this.clientFeeId = clientFeeId;
-		}
+		this.clientFeeId = clientFeeId;
 	}
 
 	public Long getClientId() {
@@ -186,8 +182,7 @@ public class ClientFees implements Serializable {
 		return minimumPersonPeriodInvoiceAmount;
 	}
 
-	public void setMinimumPersonPeriodInvoiceAmount(
-			BigDecimal minimumPersonPeriodInvoiceAmount) {
+	public void setMinimumPersonPeriodInvoiceAmount(BigDecimal minimumPersonPeriodInvoiceAmount) {
 		this.minimumPersonPeriodInvoiceAmount = minimumPersonPeriodInvoiceAmount;
 	}
 
@@ -271,18 +266,12 @@ public class ClientFees implements Serializable {
 		this.updateUser = updateUser;
 	}
 
-	public Date getNotBeforePayDate() {
+	public String getNotBeforePayDate() {
 		return notBeforePayDate;
 	}
 
-	public void setNotBeforePayDate(Date notBeforePayDate) {
+	public void setNotBeforePayDate(String notBeforePayDate) {
 		this.notBeforePayDate = notBeforePayDate;
 	}
-	
-	/*@Column(name = "min_invoice_amt", precision = 16, scale = 2)
-	private String[] defaultRate;*/
-	/*
-	@Column(name = "min_invoice_amt", precision = 16, scale = 2)
-	private String description;*/
 
 }

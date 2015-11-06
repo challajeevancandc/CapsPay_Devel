@@ -1,6 +1,5 @@
 package com.capspay.service.client.impl;
 
-import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
@@ -24,9 +23,7 @@ import com.capspay.service.common.ConcurrencyControllServiceUtility;
 public class ClientFeesServiceImpl extends ConcurrencyControllServiceUtility implements ClientFeesService {
 	
 	private static final Logger logger = LoggerFactory.getLogger(ClientFeesServiceImpl.class);
-	
-	SimpleDateFormat simpleDateFormat = new SimpleDateFormat("yyyy-M-dd");
-	
+		
 	@Autowired
 	ClientFeesDao clientFeesDao;
 	
@@ -55,7 +52,7 @@ public class ClientFeesServiceImpl extends ConcurrencyControllServiceUtility imp
 	public ClientFeesDto saveOrUpdateClientFees(ClientFeesDto clientFeesDto) throws Exception {
 		logger.info("ClientFeesServiceImpl -> saveOrUpdateClientFees");
 		try {
-			Date notBeforePayDate = simpleDateFormat.parse("1900-01-01");
+//			St notBeforePayDate = simpleDateFormat.parse("1900-01-01");
 			ClientFees clientFees = new ClientFees();
 			if (clientFeesDto.getClientFeeId() != null && clientFeesDto.getClientFeeId() > 0) {
 				clientFees = getEntityById(ClientFees.class,clientFeesDto.getClientFeeId());
@@ -70,7 +67,7 @@ public class ClientFeesServiceImpl extends ConcurrencyControllServiceUtility imp
 				clientFees.setUpdateCount(clientFeesDto.getUpdateCount()+1);
 			}
 			if(clientFees.getNotBeforePayDate() == null || clientFees.getNotBeforePayDate().toString().equals("")){
-				clientFees.setNotBeforePayDate(notBeforePayDate);
+				clientFees.setNotBeforePayDate("1900-01-01");
 			}
 			clientFees.setUpdateDatetime(new Date());
 			clientFees = clientFeesDao.saveOrUpdateClientFees(clientFees);

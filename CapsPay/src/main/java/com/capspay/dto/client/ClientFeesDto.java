@@ -33,7 +33,7 @@ public class ClientFeesDto implements Serializable {
 	private Date updateDatetime;
 	private int deleted = 0;
 	private int updateCount = 0;
-	private Date notBeforePayDate;
+	private String notBeforePayDate;
 	private int updateUser;	//user Id
 	private String userId;	//user Name Login name
 	private String feeType;
@@ -175,10 +175,10 @@ public class ClientFeesDto implements Serializable {
 	public void setUpdateUser(int updateUser) {
 		this.updateUser = updateUser;
 	}
-	public Date getNotBeforePayDate() {
+	public String getNotBeforePayDate() {
 		return notBeforePayDate;
 	}
-	public void setNotBeforePayDate(Date notBeforePayDate) {
+	public void setNotBeforePayDate(String notBeforePayDate) {
 		this.notBeforePayDate = notBeforePayDate;
 	}
 	public String getUserId() {

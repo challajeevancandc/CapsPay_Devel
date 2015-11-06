@@ -14,9 +14,7 @@ public interface FeeTypeService {
 
 	FeeTypeDto saveOrUpdateFeeType(FeeTypeDto feeTypeDto) throws Exception;
 	
-	List<FeeTypeComboDto> getFeeTypeComboList(String feeType) throws Exception;
-	
-//	List<FeeTypeComboDto> getFeeTypeComboList(String filterParam) throws Exception;
+	List<FeeTypeComboDto> getFeeTypeComboList(String feeType, Long feeTypeId, Integer isGlBreakdown) throws Exception;
 	
 	List<FeeWorkersCompensationDto> getFeeWcCompList(Long feeTypeId) throws Exception;
 }
