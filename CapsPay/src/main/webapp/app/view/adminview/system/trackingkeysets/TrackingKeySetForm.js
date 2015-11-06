@@ -49,6 +49,7 @@ Ext.define('CapsPay.view.adminview.system.trackingkeysets.TrackingKeySetForm',{
 			name : 'setName',
 			maxLength : 45,
 			maxWidth : 300,
+			msgTarget: 'side',
 			width : '100%',
 			allowBlank:false
 		}
