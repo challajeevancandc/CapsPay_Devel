@@ -4,6 +4,12 @@
  * initialization details.
  */
 
+if (!String.prototype.startsWith) {
+  String.prototype.startsWith = function(searchString, position) {
+    position = position || 0;
+    return this.indexOf(searchString, position) === position;
+  };
+}
 
 Ext.override(Ext.data.proxy.Ajax, { timeout: 1200000 });
 Ext.Ajax.setTimeout(120000);
@@ -226,7 +232,7 @@ Ext.define('CapsPay.Application', {
         // This ternary operator determines the value of the TutorialLoggedIn key.
         // If TutorialLoggedIn isn't true, we display the login window,
         // otherwise, we display the main view
-		 //Ext.widget(true ? 'app-main' : 'login');
+		//Ext.widget(true ? 'app-main' : 'login');
          Ext.widget(loggedIn ? 'app-main' : 'login');
         
         Ext.Ajax.on('requestexception', function(conn, response, options, e) {
