@@ -1,6 +1,5 @@
 package com.capspay.service.client.impl;
 
-import java.util.ArrayList;
 import java.util.List;
 
 import javax.transaction.Transactional;
@@ -39,18 +38,10 @@ public class ClientOtPremiumMultiplierServiceImpl extends ConcurrencyControllSer
 	 * ClientOtPremiumMultiplier dtos.
 	 */
 	@Override
-	public List<ClientOtPremiumMultiplierDto> getClientOtPremiumMultiplierList(Long clientId, Integer otPremiumBasedOn) throws Exception {
+	public List<ClientOtPremiumMultiplierDto> getClientOtPremiumMultiplierList(final Long clientId, final Integer otPremiumBasedOn) throws Exception {
 		logger.info("ClientOtPremiumMultiplierServiceImpl -> getClientOtPremiumMultiplierList");
 		try {
-			List<ClientOtPremiumMultiplier> clientOtPremiumMultiplierList = clientOtPremiumMultiplierDao.getClientOtPremiumMultiplierList(clientId, otPremiumBasedOn);
-
-			List<ClientOtPremiumMultiplierDto> result = new ArrayList<ClientOtPremiumMultiplierDto>();
-			for (ClientOtPremiumMultiplier clientOtPremiumMultiplier : clientOtPremiumMultiplierList) {
-				ClientOtPremiumMultiplierDto clientOtPremiumMultiplierDto = new ClientOtPremiumMultiplierDto();
-				BeanUtils.copyProperties(clientOtPremiumMultiplier, clientOtPremiumMultiplierDto);
-				result.add(clientOtPremiumMultiplierDto);
-			}
-			return result;
+			return clientOtPremiumMultiplierDao.getClientOtPremiumMultiplierList(clientId, otPremiumBasedOn);
 		} catch (Exception e) {
 			e.printStackTrace();
 			throw e;

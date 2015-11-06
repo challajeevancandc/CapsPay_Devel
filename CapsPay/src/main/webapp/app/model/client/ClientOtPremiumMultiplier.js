@@ -49,5 +49,9 @@ Ext.define('CapsPay.model.client.ClientOtPremiumMultiplier', {
 			}, {
 				name : 'updateUser',
 				type : 'int'
-			} ]
+			},
+			{
+				name : 'userId',
+				type : 'string'
+			}]
 });

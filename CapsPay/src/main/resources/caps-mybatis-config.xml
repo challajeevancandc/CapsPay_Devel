@@ -84,6 +84,8 @@
 		<mapper resource="mybatis/deductionLimitSqlMap.xml"/>
 		<mapper resource="mybatis/paymentTypeSqlMap.xml"/>
 		<mapper resource="mybatis/costGroupSqlMap.xml"/>
+		<mapper resource="mybatis/clientOtPremiumMultiplierSqlMap.xml"/>
+		
 	</mappers>
 	
 </configuration>
