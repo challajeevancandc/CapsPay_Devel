@@ -244,14 +244,12 @@ Ext.define('CapsPay.view.adminview.security.roles.RolesController', {
 				var deleteItem = false;
 				for(var j = 0 ; j < me.previousSelectedSecurables.length ; j++){
 					if(currentSelectedSecurables[i].get('securableRoleId') == me.previousSelectedSecurables[j].get('securableRoleId')) {
-						//previousSelectedSecurables.pop(previousSelectedSecurables[j]);
-						//currentSelectedSecurables.pop(currentSelectedSecurables[i]);
 						me.previousSelectedSecurables.splice(j,1);
 						currentSelectedSecurables.splice(i,1);
 						deleteItem = true;
 						break ;
 					} else {
-						previousSelectedSecurables[j].set('deleted',1);
+						me.previousSelectedSecurables[j].set('deleted',1);
 					}
 				}
 				if(deleteItem){
@@ -263,15 +261,15 @@ Ext.define('CapsPay.view.adminview.security.roles.RolesController', {
 			
 			// if no selection then update delete field
 			if(currentSelectedSecurablesCount == 0){
-				for(var j = 0 ; j < previousSelectedSecurables.length ; j++) {
-						previousSelectedSecurables[j].set('deleted',1);
-						currentSelectedSecurables.push(previousSelectedSecurables[j]);
+				for(var j = 0 ; j < me.previousSelectedSecurables.length ; j++) {
+						me.previousSelectedSecurables[j].set('deleted',1);
+						currentSelectedSecurables.push(me.previousSelectedSecurables[j]);
 				}
 			} else {
-				if(previousSelectedSecurables.length > 0){
-				for(var j = 0 ; j < previousSelectedSecurables.length ; j++) {
-						previousSelectedSecurables[j].set('deleted',1);
-						currentSelectedSecurables.push(previousSelectedSecurables[j]);
+				if(me.previousSelectedSecurables.length > 0){
+				for(var j = 0 ; j < me.previousSelectedSecurables.length ; j++) {
+						me.previousSelectedSecurables[j].set('deleted',1);
+						currentSelectedSecurables.push(me.previousSelectedSecurables[j]);
 				}
 			}
 			}
