@@ -119,7 +119,7 @@ Ext.define('CapsPay.view.adminview.rules.consecdayruleassignment.ConsecDayRuleAs
 	
 	isValidContent : function(){
 		if(this.lookupReference('scheduleOccupationCmb').getRawValue().trim().length > 0){
-			if((this.lookupReference('contractUnoinLocalCmb').getRawValue().length() < 0) || (this.lookupReference('contractUnoinScheduleCmb').getRawValue().length() < 0)) {
+			if((this.lookupReference('contractUnoinLocalCmb').getRawValue().length < 0) || (this.lookupReference('contractUnoinScheduleCmb').getRawValue().length < 0)) {
 				Helper.showMessage('Error','If you select an occ code, you must select both the union and schedule before saving.',null,Ext.MessageBox.ERROR);
 				return false;
 			}

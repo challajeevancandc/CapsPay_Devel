@@ -194,7 +194,7 @@ Ext.define('CapsPay.view.header.HeaderController',
             },
             
             getCurrentTrackingSetDetail : function(trackingKeySetId){
-            	if ((this.currentTrackingKeySetId.length() > 0)) {
+            	if ((this.currentTrackingKeySetId.length > 0)) {
             		var me = this;
             		//xml file getOneSuTrackingKeySetList
             		var readOperationStore = Helper.getReadOperationStore('trackingKeySetController/getCurrentTrackingKeySetDetailByTrackingKeySetId',{'trackingKeySetId' : trackingKeySetId});
