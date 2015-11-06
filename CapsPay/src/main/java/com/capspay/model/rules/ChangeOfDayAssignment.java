@@ -24,7 +24,7 @@ public class ChangeOfDayAssignment implements Serializable {
 	private Long contractId;
 
 	@Column(name = "work_status")
-	private String workStatus;
+	private String dayType;
 
 	@Column(name = "work_status_desc")
 	private String workStatusDescription;
@@ -91,14 +91,6 @@ public class ChangeOfDayAssignment implements Serializable {
 
 	public void setContractId(Long contractId) {
 		this.contractId = contractId;
-	}
-
-	public String getWorkStatus() {
-		return workStatus;
-	}
-
-	public void setWorkStatus(String workStatus) {
-		this.workStatus = workStatus;
 	}
 
 	public String getWorkStatusDescription() {
@@ -236,6 +228,14 @@ public class ChangeOfDayAssignment implements Serializable {
 
 	public void setUpdateUser(Long updateUser) {
 		this.updateUser = updateUser;
+	}
+
+	public String getDayType() {
+		return dayType;
+	}
+
+	public void setDayType(String dayType) {
+		this.dayType = dayType;
 	}
 
 }

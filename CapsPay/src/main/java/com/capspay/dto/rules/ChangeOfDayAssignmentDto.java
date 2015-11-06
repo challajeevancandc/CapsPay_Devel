@@ -9,7 +9,7 @@ public class ChangeOfDayAssignmentDto implements Serializable {
 
 	private Long changeOfDayRuleAssignmentId;
 	private Long contractId;
-	private String workStatus;
+	private String dayType;
 	private String workStatusDescription;
 	private String dayNumber;
 	private String dayOfWeek;
@@ -28,7 +28,7 @@ public class ChangeOfDayAssignmentDto implements Serializable {
 	private Date updateDatetime;
 	private Long updateUser;
 	private String userId;
-	private String dayType;
+	
 
 	private String scheduleName;
 	private String unionId;
@@ -49,14 +49,6 @@ public class ChangeOfDayAssignmentDto implements Serializable {
 
 	public void setContractId(Long contractId) {
 		this.contractId = contractId;
-	}
-
-	public String getWorkStatus() {
-		return workStatus;
-	}
-
-	public void setWorkStatus(String workStatus) {
-		this.workStatus = workStatus;
 	}
 
 	public String getWorkStatusDescription() {
