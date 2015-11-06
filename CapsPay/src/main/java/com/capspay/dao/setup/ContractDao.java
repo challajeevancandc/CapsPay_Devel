@@ -13,4 +13,6 @@ public interface ContractDao {
 	Long getTotalContracts(String filter);
 
 	List<Contract> getContractComboList(String filterByParam, String orderByParam1, String orderByParam2);
+	
+	void copyContract(Long fromContractId, Long toContractId, Long updateUser);
 }

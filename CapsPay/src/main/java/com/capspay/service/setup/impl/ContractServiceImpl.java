@@ -78,24 +78,27 @@ public class ContractServiceImpl extends ConcurrencyControllServiceUtility imple
 	@Override
 	public ContractDto saveOrUpdateContract(ContractDto contractDto) throws Exception {
 		logger.info("contractsServiceImpl -> saveOrUpdateContract");
-		try{
-		Contract contract = new Contract();
-		if (contractDto.getContractId() != null && contractDto.getContractId() > 0) {
-			contract = getEntityById(Contract.class,contractDto.getContractId());
-			checkConcurrencyControl(contract.getUpdateCount(),contractDto.getUpdateCount());
-		}
-		BeanUtils.copyProperties(contractDto, contract);
-		if(contract.getContractId() ==  null || contract.getContractId() < 1){
-			contract.setContractId(null);
-			contract.setUpdateCount(0);
-		} else {
-			contract.setUpdateCount(contractDto.getUpdateCount() + 1);
-		}
-		contract.setUpdateDatetime(new Date());
-		contract = this.contractDao.saveOrUpdateContract(contract);
-		BeanUtils.copyProperties(contract, contractDto);
-		return contractDto;
-		}catch(Exception e){
+		try {
+			Contract contract = new Contract();
+			if (contractDto.getContractId() != null && contractDto.getContractId() > 0) {
+				contract = getEntityById(Contract.class, contractDto.getContractId());
+				checkConcurrencyControl(contract.getUpdateCount(), contractDto.getUpdateCount());
+			}
+			BeanUtils.copyProperties(contractDto, contract);
+			if (contract.getContractId() == null || contract.getContractId() < 1) {
+				contract.setContractId(null);
+				contract.setUpdateCount(0);
+			} else {
+				contract.setUpdateCount(contractDto.getUpdateCount() + 1);
+			}
+			contract.setUpdateDatetime(new Date());
+			contract = this.contractDao.saveOrUpdateContract(contract);
+			if (contractDto.isCopyContract() == 1) {
+				this.contractDao.copyContract(contractDto.getFromContractId(), contract.getContractId(), contractDto.getUpdateUser());
+			}
+			BeanUtils.copyProperties(contract, contractDto);
+			return contractDto;
+		} catch(Exception e){
 			throw e;
 		}
 	}
@@ -103,19 +106,19 @@ public class ContractServiceImpl extends ConcurrencyControllServiceUtility imple
 	@Override
 	public List<ContractComboDto> getContractComboList(final String filterByParam,final String orderByParam1, final String orderByParam2) throws Exception  {
 		logger.info("contractsServiceImpl -> getContractComboList");
-		try{
-		List<Contract> contractList = contractDao.getContractComboList(filterByParam, orderByParam1, orderByParam2);
-		List<ContractComboDto> contractComboDtoList = new ArrayList<ContractComboDto>();
-		for (Contract contract : contractList) {
-			ContractComboDto contractComboDto = new ContractComboDto();
-			contractComboDto.setContractId(contract.getContractId());
-			contractComboDto.setContractName(contract.getContractName());
-			contractComboDto.setContractType(contract.getContractType());
-			contractComboDto.setIsHideDriveTime(contract.getIsHideDriveTime());
-			contractComboDtoList.add(contractComboDto);
-		}
-		return contractComboDtoList;
-		}catch(Exception e){
+		try {
+			List<Contract> contractList = contractDao.getContractComboList(filterByParam, orderByParam1, orderByParam2);
+			List<ContractComboDto> contractComboDtoList = new ArrayList<ContractComboDto>();
+			for (Contract contract : contractList) {
+				ContractComboDto contractComboDto = new ContractComboDto();
+				contractComboDto.setContractId(contract.getContractId());
+				contractComboDto.setContractName(contract.getContractName());
+				contractComboDto.setContractType(contract.getContractType());
+				contractComboDto.setIsHideDriveTime(contract.getIsHideDriveTime());
+				contractComboDtoList.add(contractComboDto);
+			}
+			return contractComboDtoList;
+		} catch(Exception e) {
 			throw e;
 		}
 	}
