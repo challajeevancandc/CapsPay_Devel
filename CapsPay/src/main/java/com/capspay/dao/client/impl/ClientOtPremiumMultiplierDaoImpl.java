@@ -1,17 +1,20 @@
 package com.capspay.dao.client.impl;
 
-import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 import javax.persistence.EntityManager;
 import javax.persistence.PersistenceContext;
-import javax.persistence.Query;
 
+import org.mybatis.spring.SqlSessionTemplate;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Repository;
 
 import com.capspay.dao.client.ClientOtPremiumMultiplierDao;
+import com.capspay.dto.client.ClientOtPremiumMultiplierDto;
 import com.capspay.model.client.ClientOtPremiumMultiplier;
 /**
  * DB layer for cl_client_ot_prem_mult(ClientOtPremiumMultiplier) table
@@ -26,20 +29,20 @@ public class ClientOtPremiumMultiplierDaoImpl implements ClientOtPremiumMultipli
 
 	@PersistenceContext
 	private EntityManager entityManager;
+	
+	@Autowired
+	private SqlSessionTemplate sessionTemplate;
 
 	/**
 	 * Get Client Truck Loading Date list
 	 */
 	@Override
-	@SuppressWarnings("unchecked")
-	public List<ClientOtPremiumMultiplier> getClientOtPremiumMultiplierList(Long clientId, Integer otPremiumBasedOn) {
+	public List<ClientOtPremiumMultiplierDto> getClientOtPremiumMultiplierList(final Long clientId, final Integer otPremiumBasedOn) {
 		logger.info("ClientOtPremiumMultiplierDaoImpl -> getClientOtPremiumMultiplierList");
-		List<ClientOtPremiumMultiplier> clientOtPremiumMultiplierList = new ArrayList<ClientOtPremiumMultiplier>();
-		Query resultQuery = entityManager.createNamedQuery(ClientOtPremiumMultiplier.GET_CLIENT_OT_PREMIUM_MULTIPLIER_LIST_BY_OT);
-		resultQuery.setParameter("clientId", clientId);
-		resultQuery.setParameter("otPremiumBasedOn", otPremiumBasedOn);
-		clientOtPremiumMultiplierList = resultQuery.getResultList();
-		return clientOtPremiumMultiplierList;
+		Map<String, Object> params = new HashMap<String, Object>();
+		params.put("clientId", clientId);
+		params.put("otPremiumBasedOn", otPremiumBasedOn);
+		return sessionTemplate.selectList("clientOtPremiumMultiplierSqlMap.getClientOtPremiumMultiplierList", params);
 	}
 	
 	/**

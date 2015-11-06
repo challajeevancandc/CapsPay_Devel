@@ -110,6 +110,7 @@ Ext.define('CapsPay.view.adminview.client.clientotpremiummultipliers.ClientOtPre
 								}, {
 									text : 'OT Premium Mult Decimal',
 									minWidth : 200,
+									renderer:  Ext.util.Format.numberRenderer('0.000000'),
 									flex : 1,
 									dataIndex : 'otPremiumMultiplierDecimal'
 								}, {

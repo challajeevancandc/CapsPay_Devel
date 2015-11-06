@@ -92,7 +92,7 @@ Ext.define('CapsPay.view.adminview.client.clientotpremiummultipliers.ClientOtPre
 							fieldLabel : 'Last updated By'
 						}, {
 							xtype : 'displayfield',
-							name : 'updateUser'
+							name : 'userId'
 						}, {
 							xtype : 'displayfield',
 							labelSeparator : '',
