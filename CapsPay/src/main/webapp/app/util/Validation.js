@@ -27,7 +27,7 @@ Ext.define('CapsPay.util.Validation', {
 					return re.test(v);
 				};
 			}(),
-			'txtfield' : 'First letter could not be space',
+			'spaceNotAllowedText' : 'First letter could not be space',
 			// number Only vtype validation function
 		    numberOnly : function(val, field) {
 		    	var regExp = /^\.?\d+$/;
