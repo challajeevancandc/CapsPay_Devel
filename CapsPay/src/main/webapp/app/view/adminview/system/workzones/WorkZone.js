@@ -76,7 +76,8 @@ Ext.define('CapsPay.view.adminview.system.workzones.WorkZone', {
 				labelWidth : 50,
 				anchor : '25%',
 				listeners : {
-					select : 'onWorkZoneContractTypeUnionSelect'
+					select : 'onWorkZoneUnionSelect',
+					blur : 'checkEnteredValue'
 				}
 			} ]
 		} ],
