@@ -79,19 +79,28 @@ Ext.define('CapsPay.view.adminview.setup.unionholidays.UnionHolidayController', 
 	// viewmodel is
 	// initializing
 	initViewModel : function(viewModel) {
-		var saveBtn = Ext.ComponentQuery.query('button[text="Save"]', this
-				.getView())[0];
+		var saveBtn = Ext.ComponentQuery.query('button[text="Save"]', this.getView())[0];
 		if (saveBtn != undefined)
 			saveBtn.setDisabled(true);
 	},
 	onAddGrp1BtnClick : function(btn) {
-
+		this.loadHolidayGroup(1);
 	},
 	onAddGrp2BtnClick : function(btn) {
-
+		this.loadHolidayGroup(2);
 	},
 	onAddGrp3BtnClick : function(btn) {
-
+		this.loadHolidayGroup(3);
+	},
+	
+	loadHolidayGroup : function(groupValue) {
+		var me = this;
+		var params = {
+				contractId : me.lookupReference('gridContractNameCmb').getValue(),
+				unionLocalId : me.lookupReference('gridContractUnoinLocalCmb').getValue(),
+				holidayGroup : groupValue
+		};
+		Helper.sendAjaxRequest(me,'unionHolidayController/addHolidayGroup',params, me.lookupReference('unionHolidayForm'),me.lookupReference('unionHolidayGrid'),true,"");
 	}
 
 });
