@@ -105,9 +105,13 @@ Ext.define('CapsPay.view.adminview.security.users.UsersController', {
 	
 	//overriding save/update functionality
 	onSaveBtnClick : function(btn) {
+		this.saveUserDetails(0);
+	},
+	
+	saveUserDetails : function(isResetPassword){
 		this.currentForm = this.lookupReference('usersForm');
 		this.currentGrid = this.lookupReference('usersGrid');
-		var formFieldValues = this.prepareRequestObject();
+		var formFieldValues = this.prepareRequestObject(isResetPassword);
 		//Mixin - function to save the form
 		if(this.currentForm.isValid()){
 			if (formFieldValues.securityUserId != null && formFieldValues.securityUserId != '') { // update the record
@@ -115,8 +119,6 @@ Ext.define('CapsPay.view.adminview.security.users.UsersController', {
 			} else { // new record saving
 				this.saveFormDetails(this.currentGrid, this.currentForm, formFieldValues, false);
 			}
-			// get all roles list after save/update
-//			this.getRoleList(null);
 		}
 	},
 	
@@ -184,7 +186,7 @@ Ext.define('CapsPay.view.adminview.security.users.UsersController', {
 		});
 	},
 			
-	prepareRequestObject : function(){
+	prepareRequestObject : function(isResetPassword){
 		var me = this;	
 		var headerClientCombo = Ext.ComponentQuery.query('#headerClientComboItemId')[0];
 		var headerProjectCombo = Ext.ComponentQuery.query('#headerProjectComboItemId')[0];
@@ -194,7 +196,7 @@ Ext.define('CapsPay.view.adminview.security.users.UsersController', {
 		var formValues = this.currentForm.getValues();
 		formValues.clientId = (this.lookupReference('cbIsAttachToClient').getValue() == 1 ) ? headerClientCombo.getValue() : null; 
 		formValues.projectId = (this.lookupReference('lockToProjectCheckBox').getValue() == 1) ? headerProjectCombo.getValue() : null;
-		
+		formValues.isResetPassword = isResetPassword;
 		var currentSelectedRoles = rolesGrid.getSelectionModel().getSelection();
 		var currentSelectedRolesCount = currentSelectedRoles.length;
 		for(var i= 0 ; i < currentSelectedRoles.length;) {
@@ -270,5 +272,6 @@ Ext.define('CapsPay.view.adminview.security.users.UsersController', {
 
 	onResetPasswordBtnClick : function(btn) {
 		// reset password code willcome here
+		this.saveUserDetails(1);
 	}
 });

@@ -12,8 +12,8 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Repository;
 
 import com.capspay.dao.security.UserDao;
-import com.capspay.dto.security.UserDto;
 import com.capspay.dto.security.RoleMappingDto;
+import com.capspay.dto.security.UserDto;
 import com.capspay.model.security.User;
 import com.capspay.model.security.UserRolesMapping;
 import com.capspay.service.security.impl.UserServiceImpl;
@@ -80,6 +80,12 @@ public class UserDaoImpl implements UserDao {
 	public void deleteUserRoles(Long securityUserId) {
 		logger.info("UserDaoImpl -> deleteUserRoles");
 		sessionTemplate.update("userSqlMap.deleteUserRoles", securityUserId);
+	}
+	
+	@Override
+	public void resetPassword(UserDto userDto) {
+		logger.info("UserDaoImpl -> resetPassword");
+		sessionTemplate.update("userSqlMap.resetPassword", userDto);
 	}
 
 	public void setEntityManager(EntityManager entityManager) {

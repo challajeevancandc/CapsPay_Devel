@@ -148,6 +148,23 @@
 		SET Deleted = 1
 		WHERE idSecurity_user = #{securityUserId}
 	</update>
+	
+	<update id="resetPassword" parameterType="com.capspay.dto.security.UserDto">
+	
+		UPDATE sys_security_user
+		SET update_count = update_count + 1,
+		update_datetime = GETDATE(),
+		update_user = #{updateUser},
+		is_locked = 0,
+		salt = #{salt},
+		password_hash = #{passwordHash},
+		last_pwd_updated_date = NULL,
+		password_expiry_date = GETDATE(),
+		num_of_failed_attempts = 0
+		WHERE idsecurity_user = #{securityUserId}
+		AND update_count = #{updateCount}
+	
+	</update>
 
 </mapper>
 
