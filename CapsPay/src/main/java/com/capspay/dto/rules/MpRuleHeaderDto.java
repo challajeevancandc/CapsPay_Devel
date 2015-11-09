@@ -11,7 +11,7 @@ public class MpRuleHeaderDto implements Serializable {
 
 	private Long mpRuleDetailId;
 	private Long mpRuleId;
-	private Date effectiveDate;
+	private String effectiveDate;
 	private BigDecimal mealLengthMinimum;
 	private BigDecimal mealLengthMaximum;
 	private String only1MealWithinCode;
@@ -67,12 +67,12 @@ public class MpRuleHeaderDto implements Serializable {
 	public void setMpRuleId(Long mpRuleId) {
 		this.mpRuleId = mpRuleId;
 	}
-
-	public Date getEffectiveDate() {
+	
+	public String getEffectiveDate() {
 		return effectiveDate;
 	}
 
-	public void setEffectiveDate(Date effectiveDate) {
+	public void setEffectiveDate(String effectiveDate) {
 		this.effectiveDate = effectiveDate;
 	}
 

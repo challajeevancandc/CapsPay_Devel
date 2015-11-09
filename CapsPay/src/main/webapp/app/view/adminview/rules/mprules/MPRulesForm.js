@@ -137,9 +137,10 @@ Ext.define('CapsPay.view.adminview.rules.mprules.MPRulesForm', {
 		xtype : 'fieldcontainer',
 		layout : 'hbox',
 		items : [  {
-			xtype : 'numberfield',
+			xtype : 'customnumberfield',
 			fieldLabel : 'Min Meal Length(Mins)',
 			width : '30%',
+			decimalPrecision : 0,
 			maxWidth : 200,
 			allowDecimals : false,
 			hideTrigger : true,
@@ -206,8 +207,9 @@ Ext.define('CapsPay.view.adminview.rules.mprules.MPRulesForm', {
 		xtype : 'fieldcontainer',
 		layout : 'hbox',
 		items : [ {
-			xtype : 'numberfield',
+			xtype : 'customnumberfield',
 			fieldLabel : 'Last Meal Total Work Minimum (Hrs)',
+			decimalPrecision : 0,
 			width : '50%',
 			maxWidth : 200,
 			hideTrigger : true,
@@ -231,8 +233,9 @@ Ext.define('CapsPay.view.adminview.rules.mprules.MPRulesForm', {
 			xtype : 'tbspacer',
 			width : 50
 		}, {
-			xtype : 'numberfield',
+			xtype : 'customnumberfield',
 			fieldLabel : 'Max Meals with Penalties',
+			decimalPrecision : 0,
 			labelWidth : 160,
 			margin : '5 0 0 10',
 			width : '30%',
@@ -248,9 +251,10 @@ Ext.define('CapsPay.view.adminview.rules.mprules.MPRulesForm', {
 		xtype : 'fieldcontainer',
 		layout : 'hbox',
 		items : [ {
-			xtype : 'numberfield',
+			xtype : 'customnumberfield',
 			hideTrigger : true,
 			allowDecimals : false,
+			decimalPrecision : 0,
 			fieldLabel : 'Grace Period (Mins)',
 			maxLength : 3,
 			width : '50%',
@@ -306,8 +310,9 @@ Ext.define('CapsPay.view.adminview.rules.mprules.MPRulesForm', {
 		xtype : 'fieldcontainer',
 		layout : 'hbox',
 		items : [ {
-			xtype : 'numberfield',
+			xtype : 'customnumberfield',
 			fieldLabel : 'Wrap Grace Period(Mins)',
+			decimalPrecision : 0,
 			width : '50%',
 			maxWidth : 200,
 			hideTrigger : true,
@@ -334,9 +339,10 @@ Ext.define('CapsPay.view.adminview.rules.mprules.MPRulesForm', {
 			xtype : 'tbspacer',
 			width : 50
 		}, {
-			xtype : 'numberfield',
+			xtype : 'customnumberfield',
 			fieldLabel : 'Subsequent Interval (Mins)',
 			labelWidth : 160,
+			decimalPrecision : 0,
 			margin : '5 0 0 10',
 			width : '30%',
 			maxWidth : 220,
@@ -415,8 +421,9 @@ Ext.define('CapsPay.view.adminview.rules.mprules.MPRulesForm', {
 			xtype : 'tbspacer',
 			width : 50
 		}, {
-			xtype : 'numberfield',
+			xtype : 'customnumberfield',
 			fieldLabel : 'Last Meal Walking Grace Period (Mins)',
+			decimalPrecision : 0,
 			labelWidth : 140,
 			allowDecimals : false,
 			hideTrigger : true,
@@ -575,11 +582,13 @@ Ext.define('CapsPay.view.adminview.rules.mprules.MPRulesForm', {
 		}, {
 			columnWidth : .05,
 			xtype : 'label',
+			margin : '0 0 0 4px',
 			html : '<br><br>Flat'
 		}, {
 			columnWidth : .02,
 			xtype : 'label',
-			html : '<br><br>Hr'
+			html : '<br><br>Hr',
+			margin : '0 0 0 3px'
 		}, {
 			columnWidth : .07,
 			xtype : 'label',
@@ -588,10 +597,12 @@ Ext.define('CapsPay.view.adminview.rules.mprules.MPRulesForm', {
 		}, {
 			columnWidth : .05,
 			xtype : 'label',
+			margin : '0 0 0 4px',
 			html : '<br><br>Flat'
 		}, {
 			columnWidth : .02,
 			xtype : 'label',
+			margin : '0 0 0 3px',
 			html : '<br><br>Hr'
 		}, {
 			columnWidth : .07,
@@ -601,10 +612,12 @@ Ext.define('CapsPay.view.adminview.rules.mprules.MPRulesForm', {
 		}, {
 			columnWidth : .05,
 			xtype : 'label',
+			margin : '0 0 0 4px',
 			html : '<br><br>Flat'
 		}, {
 			columnWidth : .02,
 			xtype : 'label',
+			margin : '0 0 0 3px',
 			html : '<br><br>Hr'
 		}, {
 			columnWidth : .07,
@@ -614,10 +627,12 @@ Ext.define('CapsPay.view.adminview.rules.mprules.MPRulesForm', {
 		}, {
 			columnWidth : .05,
 			xtype : 'label',
+			margin : '0 0 0 4px',
 			html : '<br><br>Flat'
 		}, {
 			columnWidth : .02,
 			xtype : 'label',
+			margin : '0 0 0 3px',
 			html : '<br><br>Hr'
 		}, {
 			columnWidth : .07,
@@ -627,10 +642,12 @@ Ext.define('CapsPay.view.adminview.rules.mprules.MPRulesForm', {
 		}, {
 			columnWidth : .05,
 			xtype : 'label',
+			margin : '0 0 0 4px',
 			html : '<br><br>Flat'
 		}, {
 			columnWidth : .02,
 			xtype : 'label',
+			margin : '0 0 0 3px',
 			html : '<br><br>Hr'
 		}, {
 			columnWidth : .10,
@@ -723,6 +740,7 @@ Ext.define('CapsPay.view.adminview.rules.mprules.MPRulesForm', {
 			maxLength : 9
 		}, {
 			columnWidth : .02,
+			margin : '0 0 0 3px',
 			xtype : 'checkbox',
 			inputValue : 1,
 			uncheckedValue : 0,
@@ -749,6 +767,7 @@ Ext.define('CapsPay.view.adminview.rules.mprules.MPRulesForm', {
 			maxLength : 9
 		}, {
 			columnWidth : .02,
+			margin : '0 0 0 3px',
 			xtype : 'checkbox',
 			inputValue : 1,
 			uncheckedValue : 0,
@@ -775,6 +794,7 @@ Ext.define('CapsPay.view.adminview.rules.mprules.MPRulesForm', {
 			maxLength : 9
 		}, {
 			columnWidth : .02,
+			margin : '0 0 0 3px',
 			xtype : 'checkbox',
 			inputValue : 1,
 			uncheckedValue : 0,
@@ -801,6 +821,7 @@ Ext.define('CapsPay.view.adminview.rules.mprules.MPRulesForm', {
 			maxLength : 9
 		}, {
 			columnWidth : .02,
+			margin : '0 0 0 3px',
 			xtype : 'checkbox',
 			inputValue : 1,
 			uncheckedValue : 0,
@@ -827,6 +848,7 @@ Ext.define('CapsPay.view.adminview.rules.mprules.MPRulesForm', {
 			maxLength : 9
 		}, {
 			columnWidth : .02,
+			margin : '0 0 0 3px',
 			xtype : 'checkbox',
 			inputValue : 1,
 			uncheckedValue : 0,
@@ -924,6 +946,7 @@ Ext.define('CapsPay.view.adminview.rules.mprules.MPRulesForm', {
 			maxLength : 9
 		}, {
 			columnWidth : .02,
+			margin : '0 0 0 3px',
 			xtype : 'checkbox',
 			inputValue : 1,
 			uncheckedValue : 0,
@@ -950,6 +973,7 @@ Ext.define('CapsPay.view.adminview.rules.mprules.MPRulesForm', {
 			maxLength : 9
 		}, {
 			columnWidth : .02,
+			margin : '0 0 0 3px',
 			xtype : 'checkbox',
 			inputValue : 1,
 			uncheckedValue : 0,
@@ -976,6 +1000,7 @@ Ext.define('CapsPay.view.adminview.rules.mprules.MPRulesForm', {
 			maxLength : 9
 		}, {
 			columnWidth : .02,
+			margin : '0 0 0 3px',
 			xtype : 'checkbox',
 			inputValue : 1,
 			uncheckedValue : 0,
@@ -1002,6 +1027,7 @@ Ext.define('CapsPay.view.adminview.rules.mprules.MPRulesForm', {
 			maxLength : 9
 		}, {
 			columnWidth : .02,
+			margin : '0 0 0 3px',
 			xtype : 'checkbox',
 			inputValue : 1,
 			uncheckedValue : 0,
@@ -1028,6 +1054,7 @@ Ext.define('CapsPay.view.adminview.rules.mprules.MPRulesForm', {
 			maxLength : 9
 		}, {
 			columnWidth : .02,
+			margin : '0 0 0 3px',
 			xtype : 'checkbox',
 			inputValue : 1,
 			uncheckedValue : 0,
@@ -1125,6 +1152,7 @@ Ext.define('CapsPay.view.adminview.rules.mprules.MPRulesForm', {
 			maxLength : 9
 		}, {
 			columnWidth : .02,
+			margin : '0 0 0 3px',
 			xtype : 'checkbox',
 			inputValue : 1,
 			uncheckedValue : 0,
@@ -1150,6 +1178,7 @@ Ext.define('CapsPay.view.adminview.rules.mprules.MPRulesForm', {
 			maxLength : 9
 		}, {
 			columnWidth : .02,
+			margin : '0 0 0 3px',
 			xtype : 'checkbox',
 			inputValue : 1,
 			uncheckedValue : 0,
@@ -1175,6 +1204,7 @@ Ext.define('CapsPay.view.adminview.rules.mprules.MPRulesForm', {
 			maxLength : 9
 		}, {
 			columnWidth : .02,
+			margin : '0 0 0 3px',
 			xtype : 'checkbox',
 			inputValue : 1,
 			uncheckedValue : 0,
@@ -1200,6 +1230,7 @@ Ext.define('CapsPay.view.adminview.rules.mprules.MPRulesForm', {
 			maxLength : 9
 		}, {
 			columnWidth : .02,
+			margin : '0 0 0 3px',
 			xtype : 'checkbox',
 			inputValue : 1,
 			uncheckedValue : 0,
@@ -1225,6 +1256,7 @@ Ext.define('CapsPay.view.adminview.rules.mprules.MPRulesForm', {
 			maxLength : 9
 		}, {
 			columnWidth : .02,
+			margin : '0 0 0 3px',
 			xtype : 'checkbox',
 			inputValue : 1,
 			uncheckedValue : 0,

@@ -26,7 +26,7 @@ public class MpRuleHeader implements Serializable {
 	private Long mpRuleId;
 
 	@Column(name = "effective_date")
-	private Date effectiveDate;
+	private String effectiveDate;
 
 	@Column(name = "meal_len_min", precision = 9, scale = 2)
 	private BigDecimal mealLengthMinimum;
@@ -163,11 +163,11 @@ public class MpRuleHeader implements Serializable {
 		this.mpRuleId = mpRuleId;
 	}
 
-	public Date getEffectiveDate() {
+	public String getEffectiveDate() {
 		return effectiveDate;
 	}
 
-	public void setEffectiveDate(Date effectiveDate) {
+	public void setEffectiveDate(String effectiveDate) {
 		this.effectiveDate = effectiveDate;
 	}
 
