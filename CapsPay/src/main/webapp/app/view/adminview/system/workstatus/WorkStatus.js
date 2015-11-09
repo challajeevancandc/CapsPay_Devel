@@ -53,6 +53,7 @@ Ext.define('CapsPay.view.adminview.system.workstatus.WorkStatus', {
 				queryMode : 'local',
 				fieldLabel : 'Contract Type',
 				cls : 'tbLblCls',
+				editable : true,
 				forceSelection : true,
 				reference : 'contractTypeCombo',
 				//allowBlank : false,
@@ -77,7 +78,8 @@ Ext.define('CapsPay.view.adminview.system.workstatus.WorkStatus', {
 				labelWidth : 50,
 				anchor : '25%',
 				listeners : {
-					select : 'onWorkStatusContractTypeUnionSelect'
+					select : 'onWorkStatusUnionSelect',
+					blur : 'checkEnteredValue'
 				}
 			} ]
 		} ],
