@@ -20,7 +20,7 @@ import javax.persistence.Table;
 
 @NamedQueries({
 	@NamedQuery(name = "Office.getOfficeList", 
-				            query = "SELECT f FROM Office f WHERE f.deleted = 0  "),
+				            query = "SELECT f FROM Office f WHERE f.deleted = 0 ORDER BY f.officeAbbreviation"),
 	@NamedQuery(name = "Office.getOfficeComboList", 
 		                    query = "SELECT f FROM Office f WHERE f.deleted = 0 AND f.isVirtualOffice = :isVirtualOffice ORDER BY f.officeName ") 
 		
