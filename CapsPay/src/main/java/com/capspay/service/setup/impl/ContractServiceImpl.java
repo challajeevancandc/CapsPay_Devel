@@ -93,7 +93,7 @@ public class ContractServiceImpl extends ConcurrencyControllServiceUtility imple
 			}
 			contract.setUpdateDatetime(new Date());
 			contract = this.contractDao.saveOrUpdateContract(contract);
-			if (contractDto.isCopyContract() == 1) {
+			if (contractDto.getIsCopyContract() == 1) {
 				this.contractDao.copyContract(contractDto.getFromContractId(), contract.getContractId(), contractDto.getUpdateUser());
 			}
 			BeanUtils.copyProperties(contract, contractDto);

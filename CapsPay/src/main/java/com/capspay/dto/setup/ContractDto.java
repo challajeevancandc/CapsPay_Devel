@@ -40,7 +40,7 @@ public class ContractDto implements Serializable {
 	private Long updateUser;
 	private Integer deleted = 0;
 	private String message = "";
-	private Integer isCopyContract = 0;
+	private Integer isCopyContract;
 	private Long fromContractId;
 	
 		
@@ -252,20 +252,20 @@ public class ContractDto implements Serializable {
 		this.message = message;
 	}
 
-	public Integer isCopyContract() {
-		return isCopyContract;
-	}
-
-	public void setCopyContract(Integer isCopyContract) {
-		this.isCopyContract = isCopyContract;
-	}
-
 	public Long getFromContractId() {
 		return fromContractId;
 	}
 
 	public void setFromContractId(Long fromContractId) {
 		this.fromContractId = fromContractId;
+	}
+
+	public Integer getIsCopyContract() {
+		return isCopyContract;
+	}
+
+	public void setIsCopyContract(Integer isCopyContract) {
+		this.isCopyContract = isCopyContract;
 	}
 	
 }
