@@ -39,6 +39,7 @@ Ext.define('CapsPay.view.adminview.rules.changeofdayassignment.ChangeOfDayAssign
 			displayField : 'contractName',
 			emptyText : 'Select Contract...',
 			labelSeparator : '',
+			queryMode : 'local', 
 			reference : 'contractComboForChangeOfDayRuleAssignment',
 			width : '50%',
 			maxWidth:450,
