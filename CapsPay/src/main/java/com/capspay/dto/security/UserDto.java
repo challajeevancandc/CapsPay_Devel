@@ -55,6 +55,8 @@ public class UserDto implements Serializable {
 	private boolean isAdmin;
 	private String clientName;
 	
+	private String oneTimePassword;
+	
 	private String projectName;
 	
 	List<String> userRoles;
@@ -436,5 +438,13 @@ public class UserDto implements Serializable {
 
 	public void setSecuredToken(String securedToken) {
 		this.securedToken = securedToken;
+	}
+
+	public String getOneTimePassword() {
+		return oneTimePassword;
+	}
+
+	public void setOneTimePassword(String oneTimePassword) {
+		this.oneTimePassword = oneTimePassword;
 	}
 }

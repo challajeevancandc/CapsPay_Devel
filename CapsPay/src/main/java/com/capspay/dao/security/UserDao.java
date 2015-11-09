@@ -2,8 +2,8 @@ package com.capspay.dao.security;
 
 import java.util.List;
 
-import com.capspay.dto.security.UserDto;
 import com.capspay.dto.security.RoleMappingDto;
+import com.capspay.dto.security.UserDto;
 import com.capspay.model.security.User;
 import com.capspay.model.security.UserRolesMapping;
 
@@ -24,6 +24,7 @@ public interface UserDao {
 	Integer checkUniqueUser(String userId);
 	
 	void deleteUserRoles(Long securityUserId);
-	
+
+	void resetPassword(UserDto userDto);
 
 }

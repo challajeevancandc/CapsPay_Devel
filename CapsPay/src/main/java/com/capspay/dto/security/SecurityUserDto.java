@@ -38,6 +38,7 @@ public class SecurityUserDto implements Serializable {
 	private Integer updateCount;
 	private Date updateDatetime;
 	private Long updateUser;
+	private Integer isResetPassword;
 	
 	public List<UserRolesMappingDto> userRolesMappingDtoList;
 	
@@ -298,6 +299,13 @@ public class SecurityUserDto implements Serializable {
 	public void setProjectName(String projectName) {
 		this.projectName = projectName;
 	}
-	
+
+	public Integer getIsResetPassword() {
+		return isResetPassword;
+	}
+
+	public void setIsResetPassword(Integer isResetPassword) {
+		this.isResetPassword = isResetPassword;
+	}
 	
 }

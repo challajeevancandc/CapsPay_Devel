@@ -1,10 +1,14 @@
 package com.capspay.service.security.impl;
 
+import java.security.MessageDigest;
+import java.security.NoSuchAlgorithmException;
+import java.security.SecureRandom;
 import java.util.Date;
 import java.util.List;
 
 import javax.transaction.Transactional;
 
+import org.apache.commons.lang.RandomStringUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.BeanUtils;
@@ -12,14 +16,15 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import com.capspay.dao.security.UserDao;
+import com.capspay.dto.security.RoleMappingDto;
 import com.capspay.dto.security.SecurityUserDto;
 import com.capspay.dto.security.UserDto;
-import com.capspay.dto.security.RoleMappingDto;
 import com.capspay.dto.security.UserRolesMappingDto;
 import com.capspay.model.security.User;
 import com.capspay.model.security.UserRolesMapping;
 import com.capspay.service.common.ConcurrencyControllServiceUtility;
 import com.capspay.service.security.UserService;
+import com.capspay.utils.EmailService;
 
 /**
  * @author apuppala
@@ -74,14 +79,29 @@ public class UserServiceImpl extends ConcurrencyControllServiceUtility implement
 	@Override
 	public SecurityUserDto saveOrUpdateUserRoles(SecurityUserDto securityUserDto) throws Exception {
 		logger.info("UserServiceImpl -> saveOrUpdateUserRoles");
+		
 		User user = new User(); 
 		Integer existingUser = 0 ;
+		EmailService emailService = new EmailService();
+		UserDto userDto = new UserDto();
+		
 		try {
 			if (securityUserDto.getSecurityUserId() != null && securityUserDto.getSecurityUserId() > 0) {
 				user = getEntityById(User.class, securityUserDto.getSecurityUserId());
 				checkConcurrencyControl(user.getUpdateCount(), securityUserDto.getUpdateCount());
 			}
 			BeanUtils.copyProperties(securityUserDto, user);
+			
+			if (securityUserDto.getSecurityUserId() == null || securityUserDto.getIsResetPassword() == 1) {
+				userDto.setOneTimePassword(RandomStringUtils.random(10, true, true));
+				String toAddresses = securityUserDto.getEmail();
+				String ccAddresses = "";
+				String fromAddress = "capspay@capspayroll.com";
+				String subject = "One Time Password";
+				String message = "One Time Password for user -  " + securityUserDto.getUserId() + " : " + userDto.getOneTimePassword() +" \n" + "\n"
+						 + "Please note, the temporary password above will expire after 24 hours. For support assistance, contact capspaysupport@capspayroll.com .";
+				emailService.sendEmail(fromAddress, toAddresses, ccAddresses, subject, message);
+			}
 
 			if (securityUserDto.getSecurityUserId() == null || securityUserDto.getSecurityUserId() <= 0) {
 				user.setSecurityUserId(null);
@@ -103,20 +123,29 @@ public class UserServiceImpl extends ConcurrencyControllServiceUtility implement
 				securityUserDto.setMessage("The userid " + securityUserDto.getUserId() + " already exists - cannot have duplicates.");
 				securityUserDto.setUpdateCount(-1);
 			} else {
-				user = userDao.saveOrUpdateUser(user);
-				if (user.getDeleted() == 1) {
-					userDao.deleteUserRoles(user.getSecurityUserId());
-				} else if (securityUserDto.getUserRolesMappingDtoList() != null && !securityUserDto.getUserRolesMappingDtoList().isEmpty()) {
-					for (UserRolesMappingDto userRolesMappingDto : securityUserDto.getUserRolesMappingDtoList()) {
-						UserRolesMapping userRolesMapping = new UserRolesMapping();
-						BeanUtils.copyProperties(userRolesMappingDto, userRolesMapping);
-						if (userRolesMappingDto.getSecurityUserRoleId() == null || userRolesMappingDto.getSecurityUserRoleId() < 1) {
-							userRolesMapping.setSecurityUserRoleId(null);
+				if (securityUserDto.getIsResetPassword() == 1) {
+					userDto.setSecurityUserId(securityUserDto.getSecurityUserId());
+					userDto.setUpdateUser(securityUserDto.getUpdateUser());
+					userDto.setSalt(getSalt());
+					userDto.setOneTimePassword(RandomStringUtils.random(10, true, true));
+					userDto.setPasswordHash(getSHA512SecurePassword(userDto.getOneTimePassword(),userDto.getSalt()));
+					userDao.resetPassword(userDto);
+				} else {
+					user = userDao.saveOrUpdateUser(user);
+					if (user.getDeleted() == 1) {
+						userDao.deleteUserRoles(user.getSecurityUserId());
+					} else if (securityUserDto.getUserRolesMappingDtoList() != null && !securityUserDto.getUserRolesMappingDtoList().isEmpty()) {
+						for (UserRolesMappingDto userRolesMappingDto : securityUserDto.getUserRolesMappingDtoList()) {
+							UserRolesMapping userRolesMapping = new UserRolesMapping();
+							BeanUtils.copyProperties(userRolesMappingDto, userRolesMapping);
+							if (userRolesMappingDto.getSecurityUserRoleId() == null || userRolesMappingDto.getSecurityUserRoleId() < 1) {
+								userRolesMapping.setSecurityUserRoleId(null);
+							}
+							userRolesMapping.setSecurityUserId(user.getSecurityUserId());
+							userRolesMapping.setUpdateDatetime(user.getUpdateDatetime());
+							userRolesMapping.setRoleDeleted(userRolesMappingDto.getDeleted());
+							userRolesMapping = userDao.saveOrUpdateUserRolesMapping(userRolesMapping);
 						}
-						userRolesMapping.setSecurityUserId(user.getSecurityUserId());
-						userRolesMapping.setUpdateDatetime(user.getUpdateDatetime());
-						userRolesMapping.setRoleDeleted(userRolesMappingDto.getDeleted());
-						userRolesMapping = userDao.saveOrUpdateUserRolesMapping(userRolesMapping);
 					}
 				}
 			}
@@ -127,4 +156,31 @@ public class UserServiceImpl extends ConcurrencyControllServiceUtility implement
 			throw e;
 		}
 	}
+
+	private String getSHA512SecurePassword(String passwordToHash, String salt) {
+        String generatedPassword = null;
+        try {
+            MessageDigest md = MessageDigest.getInstance("SHA-512");
+            md.update(salt.getBytes());
+            byte[] bytes = md.digest(passwordToHash.getBytes());
+            StringBuilder sb = new StringBuilder();
+            for(int i=0; i< bytes.length ;i++)
+            {
+                sb.append(Integer.toString((bytes[i] & 0xff) + 0x100, 16).substring(1));
+            }
+            generatedPassword = sb.toString();
+        }
+        catch (NoSuchAlgorithmException e)
+        {
+            e.printStackTrace();
+        }
+        return generatedPassword;
+    }
+
+	private String getSalt() throws NoSuchAlgorithmException {
+        SecureRandom sr = SecureRandom.getInstance("SHA1PRNG");
+        byte[] salt = new byte[64];
+        sr.nextBytes(salt);
+        return salt.toString();
+    }
 }
