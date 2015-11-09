@@ -53,8 +53,20 @@ public class UnionHolidayDaoImpl implements UnionHolidayDao {
 
 	@Override
 	public UnionHolidayDto getUnionHolidayListById(Long unionHolidayId) {
+		logger.info("UnionHolidayDaoImpl -> getUnionHolidayListById");
 		UnionHolidayDto unionHolidayDto = new UnionHolidayDto();
 		unionHolidayDto = sqlSessionTemplate.selectOne("unionHolidaySqlMap.getUnionHolidayListById", unionHolidayId);
 		return unionHolidayDto;
+	}
+
+	@Override
+	public UnionHolidayDto addHolidayGroup(Long contractId, Long unionLocalId,Integer holidayGroup) {
+		logger.info("UnionHolidayDaoImpl -> addHolidayGroup");
+		Map<String, Object> parameter = new HashMap<String, Object>();
+		parameter.put("contractId", contractId);
+		parameter.put("unionLocalId", unionLocalId);
+		parameter.put("holidayGroup", holidayGroup);
+		sqlSessionTemplate.insert("unionHolidaySqlMap.addHolidayGroup", parameter);
+		return null;
 	}
 }

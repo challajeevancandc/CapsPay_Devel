@@ -10,4 +10,6 @@ public interface UnionHolidayService {
 	
 	UnionHolidayDto saveOrUpdateUnionHoliday(UnionHolidayDto unionHolidayDto) throws Exception;
 	
+	void addHolidayGroup(Long contractId, Long unionLocalId, Integer holidayGroup) throws Exception;
+	
 }

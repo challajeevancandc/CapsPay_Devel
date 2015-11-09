@@ -65,4 +65,15 @@ public class UnionHolidayController extends ErrorHandlingController {
 		}
 		
 	}
+	
+	@RequestMapping(value = "/unionHolidayController/addHolidayGroup", method = RequestMethod.POST, headers = "Accept=application/json")
+	public @ResponseBody
+	void addHolidayGroup(final Long contractId, final Long unionLocalId, final Integer holidayGroup) throws Exception {
+		try {
+			logger.info("UnionHolidayController -> addHolidayGroup");
+			unionHolidayService.addHolidayGroup(contractId, unionLocalId, holidayGroup);
+		} catch (Exception e) {
+			throw e;
+		}
+	}
 }

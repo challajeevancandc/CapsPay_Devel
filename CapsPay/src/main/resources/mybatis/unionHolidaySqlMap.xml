@@ -52,5 +52,35 @@
       ORDER BY
           t2.holiday_code;
     </select>
+    <insert id="addHolidayGroup" parameterType="java.util.Map">
+		INSERT INTO ax_union_holiday
+			(idholiday_def,
+			idcontract,
+			idunionlocal,
+			deleted,
+			update_count,
+			update_datetime,
+			update_user)
+			SELECT t1.idholiday_def,
+			#{contractId},
+			#{unionLocalId},
+			0,
+			0,
+			GETDATE(),
+			0
+		FROM su_holiday_def t1
+		WHERE t1.deleted = 0
+			AND t1.holiday_group = #{holidayGroup}
+			AND t1.idholiday_def NOT IN (SELECT t2.idholiday_def 
+											FROM ax_union_holiday t2
+											WHERE t2.deleted = 0
+											AND t2.idcontract = #{contractId}
+											AND t2.idunionlocal = #{unionLocalId}
+										 )
+		ORDER BY
+		holiday_code; 
+    	
+    
+    </insert>
 </mapper>
 
