@@ -18,6 +18,7 @@ Ext.define('CapsPay.view.adminview.setup.unions.UnionController', {
 		var countryCombo = me.lookupReference('countryCombo');
 		var stateStore = me.getStore('stateList');
 		stateStore.removeAll();
+		this.lookupReference('stateCombo').reset();
 		if (countryCombo.getValue() == 'US') {
 			// To populate Union Local Combo based on contractID
 			stateStore.getProxy().setExtraParams({
