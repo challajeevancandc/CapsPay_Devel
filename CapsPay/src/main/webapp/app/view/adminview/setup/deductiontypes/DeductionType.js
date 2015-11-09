@@ -164,7 +164,7 @@ Ext.define('CapsPay.view.adminview.setup.deductiontypes.DeductionType', {
 			text : 'updateDateTime',
 			minWidth : 130,
 			hidden : true,
-			dataIndex : 'UpdateDateTime'
+			dataIndex : 'updateDatetime'
 		}, {
 			text : 'Update Count',
 			minWidth : 130,
