@@ -68,7 +68,7 @@ Ext.define('CapsPay.view.adminview.system.otherpaydefinition.OtherPayDefinition'
 			}, {
 				text : 'Scale Rate',
 				dataIndex : 'scaleRate',
-				renderer:  Ext.util.Format.numberRenderer('0.00'),
+				renderer:  Ext.util.Format.numberRenderer('0.0000'),
 				minWidth : 120,
 				flex : 1
 			}, {
