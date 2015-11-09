@@ -46,7 +46,7 @@ public class WcGroupDetail implements Serializable {
 	private String state;
 	
 	@Column(name = "effective_date")
-	private Date effectiveDate;
+	private String effectiveDate;
 	
 	@Column(name = "import_datetime")
 	private Date importDatetime;
@@ -114,11 +114,11 @@ public class WcGroupDetail implements Serializable {
 		this.state = state;
 	}
 
-	public Date getEffectiveDate() {
+	public String getEffectiveDate() {
 		return effectiveDate;
 	}
 
-	public void setEffectiveDate(Date effectiveDate) {
+	public void setEffectiveDate(String effectiveDate) {
 		this.effectiveDate = effectiveDate;
 	}
 

@@ -13,7 +13,7 @@ public class WcGroupDetailDto implements Serializable {
 	private Long wcCodeId;
 	private String wcCode;
 	private String state;
-	private Date effectiveDate;
+	private String effectiveDate;
 	private Date importDatetime;
 	private String importFileName;
 	private Integer isBasedOnHours;
@@ -65,11 +65,11 @@ public class WcGroupDetailDto implements Serializable {
 		this.state = state;
 	}
 
-	public Date getEffectiveDate() {
+	public String getEffectiveDate() {
 		return effectiveDate;
 	}
 
-	public void setEffectiveDate(Date effectiveDate) {
+	public void setEffectiveDate(String effectiveDate) {
 		this.effectiveDate = effectiveDate;
 	}
 
