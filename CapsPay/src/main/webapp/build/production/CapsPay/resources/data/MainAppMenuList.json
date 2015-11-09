@@ -3,7 +3,7 @@
 "expanded":true,
 "children":[
 {"text":"Admin App",'leaf':true,"iconCls":"app-icon",securableName : "AdminNav", categoryName : ''},
-{'text':"EOR",'iconCls':"content-icon","expanded":true,securableName : "eor-category", categoryName : '',
+{'text':"EOR",'iconCls':"content-icon","expanded":true,securableName : "", categoryName : 'eor-category',
 	'children':[
 	{'text':"EOR Employee",'leaf':true,'iconCls':"table-icon","xtype":'eor-eoremployee',securableName : "EorEmployee", categoryName : 'eor-category'},
 	{'text':"Consolidate",'leaf':true,'iconCls':"book-icon",'xtype':'main-eor-consolidate',securableName : "Consolidate", categoryName : 'eor-category'},
@@ -14,7 +14,7 @@
 	]
 },
 
-{'text':"Client",'iconCls':"content-icon","expanded":true,securableName : "client-category", categoryName : '',
+{'text':"Client",'iconCls':"content-icon","expanded":true,securableName : "", categoryName : 'client-category',
 	'children':[
 	{'text':"Clients",'leaf':true,'iconCls':"table-icon","xtype":'client-client',securableName : "ClClient", categoryName : 'client-category'},
 	{'text':"Client Billing Contact",'leaf':true,'iconCls':"table-icon","xtype":'client-clientbillingcontact',securableName : "ClClientBillingContact", categoryName : 'client-category'},
@@ -27,7 +27,7 @@
 	{'text':"Accrued Fringes",'leaf':true,'iconCls':"table-icon","xtype":'client-accruedfringes',securableName : "TcFringeAccrual", categoryName : 'client-category'}
 	]
 },
-{'text':"Project",'iconCls':"content-icon","expanded":true,securableName : "project-category", categoryName : '',
+{'text':"Project",'iconCls':"content-icon","expanded":true,securableName : "", categoryName : 'project-category',
 	'children':[
 	{'text':"Project Employees",'leaf':true,'iconCls':"table-icon",'xtype':'project-projectemployees',securableName : "EmProjectEmployee", categoryName : 'project-category'},
 	{'text':"Project Locations",'leaf':true,'iconCls':"table-icon",'xtype':'project-projectlocations',securableName : "ClProjectLocation", categoryName : 'project-category'},
@@ -39,7 +39,7 @@
 	{'text':"Project Contracts",'leaf':true,'iconCls':"table-icon",'xtype':'project-projectcontract',securableName : "ClProjectContract", categoryName : 'project-category'}
 	]
 },
-{'text':"Batch",'iconCls':"content-icon","expanded":true,securableName : "batch-category", categoryName : '',
+{'text':"Batch",'iconCls':"content-icon","expanded":true,securableName : "", categoryName : 'batch-category',
 	'children':[
 	{'text':"Timecards",'leaf':true,'iconCls':"timecards-icon",'xtype':'batch-timecard',securableName : "PcWorkBatch", categoryName : 'batch-category'},
 	{'text':"Batch Fees",'leaf':true,'iconCls':"table-icon",'xtype':'batch-batchfees',securableName : "PaBatchFee", categoryName : 'batch-category'},
@@ -50,13 +50,13 @@
 	{'text':"Unclaimed Timecards",'leaf':true,'isWin':true,'iconCls':"timecards-icon",'xtype':'batch-unclaimedtimecard',securableName : "UnclaimedTimecards", categoryName : 'batch-category'}
 	]
 },
-{'text':"Reports",'iconCls':"content-icon","expanded":true,securableName : "report-category", categoryName : '',
+{'text':"Reports",'iconCls':"content-icon","expanded":true,securableName : "", categoryName : 'report-category',
 	'children':[
 	{'text':"Report Manager",'leaf':true,'iconCls':"table-icon",'xtype':'reports-reportmanager',securableName : "RpReportManager", categoryName : 'report-category'},
 	{'text':"Submit Reports",'leaf':true,'iconCls':"table-icon",'xtype':'main-reports-submitreport',securableName : "RpReportSub1", categoryName : 'report-category'}
 	]
 },
-{'text':"Inquiry",'iconCls':"content-icon","expanded":true,securableName : "inquiry-category", categoryName : '',
+{'text':"Inquiry",'iconCls':"content-icon","expanded":true,securableName : "", categoryName : 'inquiry-category',
 	'children':[
 	{'text':"Monthly Wage Count",'leaf':true,'iconCls':"table-icon",xtype:'inquiry-monthlywagecount',securableName : "IqMonthlyWageCount", categoryName : 'inquiry-category'},
 	{'text':"Employee",'leaf':true,'iconCls':"table-icon",xtype:'inquiry-employee',securableName : "IqEmployee", categoryName : 'inquiry-category'},
