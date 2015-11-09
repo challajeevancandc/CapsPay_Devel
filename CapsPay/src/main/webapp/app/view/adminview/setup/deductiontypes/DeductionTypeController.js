@@ -27,6 +27,15 @@ Ext.define('CapsPay.view.adminview.setup.deductiontypes.DeductionTypeController'
 
 	},
 	
+	// Refreshing the grid data
+	onRefreshBtnClick : function(btn) {
+		if(this.lookupReference('gridDeductionClassCmb').getRawValue().trim() == "") {
+			var gridStore = this.lookupReference('deductionTypeGrid').getStore();
+			gridStore.getProxy().setExtraParams({});
+		}
+		this.reloadGrid(this.lookupReference(this.getView().gridReference),	this.lookupReference(this.getView().formReference));
+	},
+	
 	//saving/updating the form
 	onSaveBtnClick : function(btn) {
 		this.currentForm = this.lookupReference('deductionTypeForm');
