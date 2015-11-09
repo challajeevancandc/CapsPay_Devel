@@ -67,13 +67,13 @@ Ext.define('CapsPay.model.common.Vendor', {
 			{
 				name : 'createDatetime',
 				type : 'date'
-			},
+			}/*,
 			{
 				name : 'updateDatetime',
 				type : 'date',
 				convert : function(v, record) {
 					return Ext.util.Format.date(new Date(record.data.updateDateTime), Helper.getDefaultDateTimeFormat());
 				}
-			} ]
+			} */]
 
 });

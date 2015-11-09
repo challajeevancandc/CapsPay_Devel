@@ -1,4 +1,4 @@
-package com.capspay.dto.rules;
+package com.capspay.dto.common;
 
 import java.io.Serializable;
 import java.util.Date;
