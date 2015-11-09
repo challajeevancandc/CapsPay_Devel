@@ -49,10 +49,13 @@ Ext.define('CapsPay.view.adminview.setup.offices.Office', {
 			text : 'Name',
 			dataIndex : 'officeName',
 			flex : 1
+		},{
+			text : 'Virtual',
+			dataIndex : 'isVirtualOffice'
 		}, {
 			text : 'Line 1',
 			dataIndex : 'addressLine1',
-			hidden : true
+			/*hidden : true*/
 		}, {
 			text : 'Line 2',
 			dataIndex : 'addressLine2',
@@ -61,10 +64,7 @@ Ext.define('CapsPay.view.adminview.setup.offices.Office', {
 			text : 'Check Memo',
 			dataIndex : 'checkMemo',
 			hidden : true
-		}, {
-			text : 'Virtual',
-			dataIndex : 'isVirtualOffice'
-		}, {
+		},  {
 			text : 'City',
 			dataIndex : 'city'
 		}, {
