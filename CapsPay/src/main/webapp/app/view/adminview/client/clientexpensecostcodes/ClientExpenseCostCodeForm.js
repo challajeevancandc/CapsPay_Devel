@@ -21,9 +21,6 @@ Ext.define('CapsPay.view.adminview.client.clientexpensecostcodes.ClientExpenseCo
 				anchor : '100%',
 				labelSeparator : ''
 			},
-			defaults : {
-//				maxWidth : 700
-			},
 			items : [
 			/* hidden field is used to save the form */
 			{
@@ -37,14 +34,6 @@ Ext.define('CapsPay.view.adminview.client.clientexpensecostcodes.ClientExpenseCo
 				hidden : true,
 				name : 'updateCount'
 			}, 
-//			{
-//				xtype : 'displayfield',
-//				fieldLabel : 'contractType',
-//				hidden : true,
-//				reference : 'dspContractType',
-//				name : 'contractType'
-//			},
-			/* eof the hidden field */
 			{
 				xtype : 'combo',
 				selectOnFocus : true,
@@ -85,7 +74,6 @@ Ext.define('CapsPay.view.adminview.client.clientexpensecostcodes.ClientExpenseCo
 				selectOnFocus : true,
 				fieldLabel : 'Occ Code',
 				maxWidth : 400,
-//				allowBlank : false,
 				bind : {
 					store : '{contractUnionScheduleOccupationComboListByScheduleId}'
 				},
@@ -122,7 +110,6 @@ Ext.define('CapsPay.view.adminview.client.clientexpensecostcodes.ClientExpenseCo
 				selectOnFocus : true,
 				fieldLabel : 'Hiring Location',
 				maxLength : 128,
-//				allowBlank : false,
 				bind : {
 					store : '{hiringLocationComboList}'
 				},
@@ -136,16 +123,12 @@ Ext.define('CapsPay.view.adminview.client.clientexpensecostcodes.ClientExpenseCo
 				displayField : 'hireLocationName',
 				name : 'hireLocationId',
 				reference : 'cmbHireLocationName',
-				/*listeners : {
-					select : 'onHireLocationNameSelect'
-				},*/
 				name : 'hireLocationId'
 			}, {
 				xtype : 'combo',
 				selectOnFocus : true,
 				fieldLabel : 'Work Zone',
 				maxWidth : 400,
-//				allowBlank : false,
 				bind : {
 					store : '{workZoneComboList}'
 				},
@@ -157,10 +140,7 @@ Ext.define('CapsPay.view.adminview.client.clientexpensecostcodes.ClientExpenseCo
 				queryMode : 'local',
 				forceSelection : true,
 				name : 'workZone',
-				reference : 'workZoneCmb'/*,
-				listeners : {
-					change : 'onWorkZoneSelect'//'onContractUnionLocalSelect'
-				}*/
+				reference : 'workZoneCmb'
 			}, {
 				xtype : 'combo',
 				selectOnFocus : true,
