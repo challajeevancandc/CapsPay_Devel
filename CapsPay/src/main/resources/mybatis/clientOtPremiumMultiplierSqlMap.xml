@@ -14,7 +14,8 @@
 			t1.deleted AS deleted,
 			t1.update_count AS updateCount,
 			t1.update_user AS updateUser,
-			su.user_id AS userId
+			su.user_id AS userId,
+			t1.update_datetime AS updateDatetime
 		FROM cl_client_ot_prem_mult t1
 		LEFT OUTER JOIN sys_security_user su ON su.idsecurity_user = t1.update_user
 		WHERE t1.idclient = #{clientId}
