@@ -12,4 +12,6 @@ public interface UnionHolidayDao {
 	UnionHoliday saveOrUpdateUnionHoliday(UnionHoliday unionHoliday);
 	
 	UnionHolidayDto getUnionHolidayListById(Long unionHolidayId);
+	
+	UnionHolidayDto addHolidayGroup(Long contractId, Long unionLocalId, Integer holidayGroup);
 }
