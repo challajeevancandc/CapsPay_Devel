@@ -21,7 +21,7 @@ import com.capspay.service.system.WorkZoneService;
 @Transactional
 public class WorkZoneServiceImpl extends ConcurrencyControllServiceUtility implements WorkZoneService {
 
-private static final Logger logger = LoggerFactory.getLogger(WorkZoneServiceImpl.class);
+	private static final Logger logger = LoggerFactory.getLogger(WorkZoneServiceImpl.class);
 	
 	@Autowired
 	WorkZoneDao workZoneDao;
@@ -34,17 +34,18 @@ private static final Logger logger = LoggerFactory.getLogger(WorkZoneServiceImpl
 	@Override
 	public List<WorkZoneDto> getWorkZoneList(String contractType, Long unionLocalId) throws Exception {
 		logger.info("WorkZoneServiceImpl -> getWorkZoneList");
-		try{
-		List<WorkZone> workZoneList = workZoneDao.getWorkZoneList(contractType, unionLocalId);
-		
-		List<WorkZoneDto> workZoneDtoList = new ArrayList<WorkZoneDto>();
-		for (WorkZone workZone : workZoneList) {
-			WorkZoneDto workZoneDto = new WorkZoneDto();
-			BeanUtils.copyProperties(workZone, workZoneDto);
-			workZoneDtoList.add(workZoneDto);
-		}
-		return workZoneDtoList;
-		}catch(Exception e){
+		try {
+			List<WorkZone> workZoneList = workZoneDao.getWorkZoneList( contractType, unionLocalId);
+
+			List<WorkZoneDto> workZoneDtoList = new ArrayList<WorkZoneDto>();
+			for (WorkZone workZone : workZoneList) {
+				WorkZoneDto workZoneDto = new WorkZoneDto();
+				BeanUtils.copyProperties(workZone, workZoneDto);
+				workZoneDtoList.add(workZoneDto);
+			}
+			return workZoneDtoList;
+		} catch (Exception e) {
+			e.printStackTrace();
 			throw e;
 		}
 	}
@@ -55,43 +56,40 @@ private static final Logger logger = LoggerFactory.getLogger(WorkZoneServiceImpl
 
 	@Override
 	public WorkZoneDto saveOrUpateWorkZone(WorkZoneDto workZoneDto) throws Exception {
-		logger.info("WorkZoneServiceImpl -> saveOrUpateWorkZone");		
-       try{
-		WorkZone workZone = new WorkZone();
-		if (workZoneDto.getWorkZoneId() != null && workZoneDto.getWorkZoneId() > 0) {
-			workZone = getEntityById(WorkZone.class,workZoneDto.getWorkZoneId());
-			checkConcurrencyControl(workZone.getUpdateCount(),workZoneDto.getUpdateCount());
+		logger.info("WorkZoneServiceImpl -> saveOrUpateWorkZone");
+		try {
+			WorkZone workZone = new WorkZone();
+			if (workZoneDto.getWorkZoneId() != null && workZoneDto.getWorkZoneId() > 0) {
+				workZone = getEntityById(WorkZone.class, workZoneDto.getWorkZoneId());
+				checkConcurrencyControl(workZone.getUpdateCount(), workZoneDto.getUpdateCount());
+			}
+
+			BeanUtils.copyProperties(workZoneDto, workZone);
+
+			if (workZone.getWorkZoneId() == null || workZone.getWorkZoneId() <= 0) {
+				workZone.setWorkZoneId(null);
+				workZone.setUpdateCount(0);
+			} else {
+				workZone.setUpdateCount(workZoneDto.getUpdateCount() + 1);
+			}
+			if (workZone.getUnionLocalId() == null) {
+				workZone.setUnionLocalId(0L);
+			}
+			workZone.setUpdateDatetime(new Date());
+			workZone = this.workZoneDao.saveOrUpateWorkZone(workZone);
+			BeanUtils.copyProperties(workZone, workZoneDto);
+			return workZoneDto;
+		} catch (Exception e) {
+			e.printStackTrace();
+			throw e;
 		}
-		if (workZone.getWorkZoneId() != null || workZone.getWorkZoneId() > 0) {
-			workZone = (WorkZone) getEntityById(WorkZone.class, workZoneDto.getWorkZoneId());	
-			checkConcurrencyControl(workZone.getUpdateCount(), workZoneDto.getUpdateCount());
-		}
-		
-		BeanUtils.copyProperties(workZoneDto, workZone);
-		
-		if (workZone.getWorkZoneId() == null || workZone.getWorkZoneId() <= 0) {
-			workZone.setWorkZoneId(null);
-			workZone.setUpdateCount(0);
-		} else {
-			workZone.setUpdateCount(workZoneDto.getUpdateCount() + 1);
-		}
-		if (workZone.getUnionLocalId() == null) {
-			workZone.setUnionLocalId(0L);
-		}
-		workZone.setUpdateDatetime(new Date());
-		workZone = this.workZoneDao.saveOrUpateWorkZone(workZone);
-		BeanUtils.copyProperties(workZone, workZoneDto);
-		return workZoneDto;
-       }catch(Exception e){
-    	   throw e;
-       }
 	}
 	
 	@Override
 	public List<WorkZoneDto> getWorkZoneComboList(String contractType, Long unionLocalId) throws Exception {
 		logger.info("WorkZoneServiceImpl -> getWorkZoneComboList");
-		try{
-		List<WorkZoneDto> WorkZoneDtoList = new ArrayList<WorkZoneDto>();
+		try {
+			List<WorkZoneDto> WorkZoneDtoList = new ArrayList<WorkZoneDto>();
 			if (contractType == null) {
 				contractType = "";
 			}
@@ -101,9 +99,10 @@ private static final Logger logger = LoggerFactory.getLogger(WorkZoneServiceImpl
 			WorkZoneDtoList = workZoneDao.getWorkZoneComboList(contractType, unionLocalId);
 			return WorkZoneDtoList;
 		} catch (Exception e) {
+			e.printStackTrace();
 			throw e;
 		}
-		
+
 	}
 
 	public void setWorkZoneDao(WorkZoneDao workZoneDao) {
