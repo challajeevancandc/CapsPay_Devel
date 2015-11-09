@@ -69,7 +69,6 @@ Ext.define('CapsPay.view.adminview.setup.costgroup.CostGroup', {
 			minWidth : 130,
 			hidden : true,
 			flex : 1,
-			renderer : Ext.util.Format.dateRenderer('Y-m-d'),
 			dataIndex : 'updateDatetime'
 		}, {
 			text : 'Update Count',
