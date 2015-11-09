@@ -84,6 +84,7 @@ Ext.define('CapsPay.view.main.MainModel', {
 		contractList : {
 			model : 'CapsPay.model.setup.Contracts',
 			autoLoad : true,
+			autoDestroy : true,
 			proxy : {
 				type : 'ajax',
 				url : 'contractController/getContractComboList',

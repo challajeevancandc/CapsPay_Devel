@@ -15,7 +15,6 @@ Ext.define('CapsPay.view.adminview.setup.contracts.ContractsController',
 			mixins : [ 'CapsPay.util.CommonToolbarFunction' ],
 			/* function to provide the copy functionality */
 			onCopyBtnClick : function(btn) {
-				//debugger;
 				// getting value
 				var copyContractName = this.lookupReference('contractName').getValue()+ " - Copy";
 				var copyContractDescription = this.lookupReference('description').getValue()+ " - Copy";
@@ -32,6 +31,22 @@ Ext.define('CapsPay.view.adminview.setup.contracts.ContractsController',
 				// code to copy record
 				this.showConfirmation('Confirm that you want to copy this row to "'+ copyContractName + '"?', 'Confirm?',Helper.COPY_OPERATION,
 						this.lookupReference('setupContractsGrid'),contractForm, formValues);
+			},
+			
+			onSaveBtnClick : function(btn) {
+				this.currentForm = this.lookupReference('setupContractsForm');
+				this.currentGrid = this.lookupReference('setupContractsGrid');
+				var formFieldValues = this.currentForm.getValues();
+				formFieldValues.fromContractId = null;
+				formFieldValues.isCopyContract = 0;
+				
+				if(this.currentForm.isValid()){
+					if (formFieldValues.contractId != null && formFieldValues.contractId != '') { // update the record
+						this.saveFormDetails(this.currentGrid, this.currentForm, formFieldValues, true);
+					} else { // new record saving
+						this.saveFormDetails(this.currentGrid, this.currentForm, formFieldValues, false);
+					}
+				}
 			}
 
 		});
