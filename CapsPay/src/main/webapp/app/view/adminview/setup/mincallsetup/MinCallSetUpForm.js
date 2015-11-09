@@ -77,6 +77,13 @@ Ext.define('CapsPay.view.adminview.setup.mincallsetup.MinCallSetUpForm', {
 		},
 		valueField : 'contractUnionScheduleOccupationId',
 		displayField : 'occupationCode',
+		tpl: Ext.create('Ext.XTemplate',
+                '<tpl for=".">',
+                 '<div class="x-boundlist-item">',
+                   '{occupationCode} - {description}',
+                 '</div>',
+                '</tpl>'
+		),
 		queryMode : 'local',
 		forceSelection : true,
 		reference : 'occupationCodeCmb',

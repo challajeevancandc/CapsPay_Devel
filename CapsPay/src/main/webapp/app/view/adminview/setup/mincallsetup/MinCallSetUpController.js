@@ -92,7 +92,7 @@ Ext.define('CapsPay.view.adminview.setup.mincallsetup.MinCallSetUpController', {
 		formFieldValues.contractId = contractCmb.getValue();
 		formFieldValues.unionId = this.lookupReference('contractUnoinLocalCmb').getRawValue();
 		formFieldValues.scheduleCode = this.lookupReference('contractUnoinScheduleCmb').getRawValue();
-		formFieldValues.occupationCode = this.lookupReference('occupationCodeCmb').getRawValue();
+		formFieldValues.occupationCode = this.lookupReference('occupationCodeCmb').getSelectedRecord().get('occupationCode');
 		
 		if(this.currentForm.isValid()){
 			if (formFieldValues.minimumCallSetupId != null && formFieldValues.minimumCallSetupId != '') { // update the record
