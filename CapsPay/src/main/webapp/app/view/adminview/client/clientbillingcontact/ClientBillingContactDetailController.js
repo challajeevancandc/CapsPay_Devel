@@ -38,17 +38,18 @@ Ext.define('CapsPay.view.adminview.client.clientbillingcontact.ClientBillingCont
 			},
 			
 			isValidContent : function(clientBillingContactId,addressType) {
-				var gridListStore = this.lookupReference('clientBillingContactGrid').getStore();
-				var recordCount = gridListStore.getCount();
-				var isMainType = false;
-				for(var i = 0; i < recordCount; i++ ) {
-					var record = gridListStore.data.items[i];
-					if((addressType == record.get('addressType')) && (clientBillingContactId != record.get('clientBillingContactId') )) {
-						Helper.showMessage('Error','Only one Main contact type can exist.',null,Ext.MessageBox.ERROR);
-						return true;
+				if(addressType == 'P' ) {
+					var gridListStore = this.lookupReference('clientBillingContactGrid').getStore();
+					var recordCount = gridListStore.getCount();
+					var isMainType = false;
+					for(var i = 0; i < recordCount; i++ ) {
+						var record = gridListStore.data.items[i];
+						if(("P" == record.get('addressType')) && (clientBillingContactId != record.get('clientBillingContactId') )) {
+							Helper.showMessage('Error','Only one Main contact type can exist.',null,Ext.MessageBox.ERROR);
+							return true;
+						}
 					}
 				}
-				
 				return false;
 			}
 		});
