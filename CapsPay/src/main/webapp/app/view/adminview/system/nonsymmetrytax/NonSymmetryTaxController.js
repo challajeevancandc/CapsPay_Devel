@@ -55,6 +55,7 @@ Ext.define('CapsPay.view.adminview.system.nonsymmetrytax.NonSymmetryTaxControlle
 						if (nonSymmetryTaxClientListStore) {
 			            	var json = [];
 			    			var deactivatedSets = "";
+			    			debugger;
 				            for(var i =0 ; i < nonSymmetryTaxClientListStore.getCount() ; i++) {
 				                if (nonSymmetryTaxClientListStore.getAt(i).data.clientId) {
 				                    if (deactivatedSets.length > 0) deactivatedSets += '","';
