@@ -23,7 +23,7 @@ public class ContractUnionScheduleOccupationScaleDto implements Serializable {
 	private BigDecimal scaleProdFee;
 	private BigDecimal distantScaleProdFee;
 	private String scaleProdFeeUnits;
-	private Date effectiveDate;
+	private String effectiveDate;
 	private Date importDatetime;
 	private String importFileName;
 	private Integer deleted = 0;
@@ -153,11 +153,11 @@ public class ContractUnionScheduleOccupationScaleDto implements Serializable {
 		this.scaleProdFeeUnits = scaleProdFeeUnits;
 	}
 
-	public Date getEffectiveDate() {
+	public String getEffectiveDate() {
 		return effectiveDate;
 	}
 
-	public void setEffectiveDate(Date effectiveDate) {
+	public void setEffectiveDate(String effectiveDate) {
 		this.effectiveDate = effectiveDate;
 	}
 

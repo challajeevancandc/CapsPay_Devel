@@ -76,7 +76,7 @@ public class ContractUnionScheduleOccupationScale implements Serializable {
 	private String scaleProdFeeUnits;
 	
 	@Column(name = "effective_date")
-	private Date effectiveDate;
+	private String effectiveDate;
 	
 	@Column(name = "import_datetime")
 	private Date importDatetime;
@@ -216,11 +216,11 @@ public class ContractUnionScheduleOccupationScale implements Serializable {
 		this.scaleProdFeeUnits = scaleProdFeeUnits;
 	}
 
-	public Date getEffectiveDate() {
+	public String getEffectiveDate() {
 		return effectiveDate;
 	}
 
-	public void setEffectiveDate(Date effectiveDate) {
+	public void setEffectiveDate(String effectiveDate) {
 		this.effectiveDate = effectiveDate;
 	}
 
