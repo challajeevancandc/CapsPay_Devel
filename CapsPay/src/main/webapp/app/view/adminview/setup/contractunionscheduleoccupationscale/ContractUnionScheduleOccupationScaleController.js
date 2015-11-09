@@ -30,10 +30,16 @@ Ext.define('CapsPay.view.adminview.setup.contractunionscheduleoccupationscale.Co
 	resetViewFields : function (){
 		var unionLocalStore = this.getStore('contractUnionComboListByContractId');
 		unionLocalStore.removeAll();
+		this.lookupReference('gridContractUnoinLocalCmb').clearValue();
+		this.lookupReference('gridContractUnoinLocalCmb').setValue('');
 		var contractUnionScheduleStore = this.getStore('contractUnionScheduleComboListByUnionId');
 		contractUnionScheduleStore.removeAll();
+		this.lookupReference('gridContractUnoinScheduleCmb').clearValue();
+		this.lookupReference('gridContractUnoinScheduleCmb').setValue('');
 		var contractUnionScheduleOccupationStore = this.getStore('contractUnionScheduleOccupationComboListByScheduleId');
 		contractUnionScheduleOccupationStore.removeAll();
+		this.lookupReference('gridContractUnoinScheduleOccCmb').clearValue();
+		this.lookupReference('gridContractUnoinScheduleOccCmb').setValue('');
 		var contractUnionScheduleOccupationScaleStore = this.getStore('setupContractUnionScheduleOccupationScaleList');
 		contractUnionScheduleOccupationScaleStore.removeAll();
 		this.lookupReference('contractUnionScheduleOccupationScaleForm').reset();

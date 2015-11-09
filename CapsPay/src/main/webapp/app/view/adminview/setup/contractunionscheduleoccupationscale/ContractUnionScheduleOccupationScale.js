@@ -10,7 +10,7 @@ Ext.define('CapsPay.view.adminview.setup.contractunionscheduleoccupationscale.Co
 	xtype : 'setup-contractunionscheduleoccupationscale',
 	title : 'Contract-Union-Schedule-Occ-Scale',
 	requires : [
-			'Ext.container.Container',
+			'Ext.container.Container', 'Ext.grid.filters.Filters',
 			'CapsPay.view.adminview.setup.contractunionscheduleoccupationscale.ContractUnionScheduleOccupationScaleModel',
 			'CapsPay.view.adminview.setup.contractunionscheduleoccupationscale.ContractUnionScheduleOccupationScaleController',
 			'CapsPay.view.adminview.setup.contractunionscheduleoccupationscale.ContractUnionScheduleOccupationScaleForm' ],
@@ -114,6 +114,16 @@ Ext.define('CapsPay.view.adminview.setup.contractunionscheduleoccupationscale.Co
 							},
 							valueField : 'contractUnionScheduleOccupationId',
 							displayField : 'occupationCode',
+							tpl: Ext.create('Ext.XTemplate',
+					                  '<tpl for=".">',
+					                   '<div class="x-boundlist-item">',
+					                     '{occupationCode} - {description}',
+					                   '</div>',
+					                  '</tpl>'
+							),
+							listConfig : {
+								minWidth : 300
+							},
 							queryMode : 'local',
 							emptyText : 'Select Occ Code...',
 							reference : 'gridContractUnoinScheduleOccCmb',
