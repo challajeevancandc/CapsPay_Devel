@@ -47,9 +47,14 @@ Ext.define('CapsPay.view.adminview.system.workzones.WorkZoneForm', {
 		maxLength : 15,
 		name : 'workZone'
 	}, {
+		xtype : 'numberfield',
 		fieldLabel : 'Sort Order',
 		allowBlank : false,
 		maxWidth : 200,
+		minValue : 0,
+		hideTrigger : true,
+		keyNavEnabled : false,
+		mouseWheelEnabled : false,
 		maxLength : 4,
 		name : 'workZoneOrder'
 	}, {
