@@ -55,7 +55,12 @@ Ext.define('CapsPay.view.adminview.system.workstatus.WorkStatusForm', {
 		maxWidth : 350,
 		name : 'workStatus'
 	}, {
+		xtype : 'numberfield',
 		fieldLabel : 'Sort Order',
+		minValue : 0,
+		hideTrigger : true,
+		keyNavEnabled : false,
+		mouseWheelEnabled : false,
 		allowBlank : false,
 		maxWidth : 200,
 		maxLength : 4,

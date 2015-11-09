@@ -35,11 +35,6 @@ Ext.define('CapsPay.view.adminview.system.workstatus.WorkStatusController', {
 		var contractTypeCmb = this.lookupReference('contractTypeCombo');
 		var unionLocalStore = this.getStore('unionComboListByContractType');
 		if (contractTypeCmb.getValue()) {
-			//To populate Union Local Combo based on contract type
-			unionLocalStore.getProxy().setExtraParams({
-				'contractType' : contractTypeCmb.getValue()
-			});
-			unionLocalStore.load();
 			this.loadWorkStatus();
 		}
 	},
@@ -48,6 +43,7 @@ Ext.define('CapsPay.view.adminview.system.workstatus.WorkStatusController', {
 		var contractTypeCmb = this.lookupReference('contractTypeCombo');
 		var unionLocalCmb = this.lookupReference('unionLocalCombo');
 		var workStatusStore = this.getStore('systemWorkStatus');
+		workStatusStore.removeAll();
 		if(contractTypeCmb.getValue() != null && contractTypeCmb.getRawValue().trim() != "") {
 			workStatusStore.getProxy().setExtraParams({
 				'contractType' : contractTypeCmb.getValue(),
@@ -58,15 +54,13 @@ Ext.define('CapsPay.view.adminview.system.workstatus.WorkStatusController', {
 	},
 	
 	checkEnteredValue : function(component){
-		 if (component.store.getCount() == 0) 
-         {
+		 if (component.store.getCount() == 0) {
 			 component.clearValue();
 			 component.setValue('');
          }
-         else 
-         {
+         else {
              var rv = component.getRawValue(); 
-             var idx = component.store.find("unionLocalId", rv); 
+             var idx = component.store.find("unionId", rv); 
              if (idx == -1) 
              { 
             	 component.clearValue(); 
@@ -80,7 +74,6 @@ Ext.define('CapsPay.view.adminview.system.workstatus.WorkStatusController', {
 	onRefreshBtnClick : function(btn) {
 		this.loadWorkStatus();
 		this.lookupReference('workStatusForm').reset();
-		//this.reloadGrid(this.lookupReference(this.getView().gridReference),	this.lookupReference(this.getView().formReference));
 	},
 
 	//saving/updating the form
