@@ -14,7 +14,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Repository;
 
 import com.capspay.dao.common.VendorDao;
-import com.capspay.dto.rules.VendorDto;
+import com.capspay.dto.common.VendorSearchDto;
 
 @Repository
 public class VendorDaoImpl implements VendorDao {
@@ -28,7 +28,7 @@ public class VendorDaoImpl implements VendorDao {
 	SqlSessionTemplate sessionTemplate;
 	
 	@Override
-	public List<VendorDto> getVendorList(String vendorName, String vendorNumber, Long eorId) {
+	public List<VendorSearchDto> getVendorList(String vendorName, String vendorNumber, Long eorId) {
 		logger.info("VendorDaoImpl -> getVendorList");
 		Map<String, Object> param = new HashMap<String, Object>();
 		if( vendorName == null){

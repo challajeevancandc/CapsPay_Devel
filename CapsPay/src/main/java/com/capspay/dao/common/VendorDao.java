@@ -2,9 +2,9 @@ package com.capspay.dao.common;
 
 import java.util.List;
 
-import com.capspay.dto.rules.VendorDto;
+import com.capspay.dto.common.VendorSearchDto;
 
 public interface VendorDao {
 	
-	List<VendorDto> getVendorList(String vendorName, String vendorNumber, Long eorId);
+	List<VendorSearchDto> getVendorList(String vendorName, String vendorNumber, Long eorId);
 }

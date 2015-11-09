@@ -2,10 +2,10 @@ package com.capspay.service.common;
 
 import java.util.List;
 
-import com.capspay.dto.rules.VendorDto;
+import com.capspay.dto.common.VendorSearchDto;
 
 public interface VendorService {
 
-	List<VendorDto> getVendorList(String vendorName, String vendorNumber, Long eorId) throws Exception;
+	List<VendorSearchDto> getVendorList(String vendorName, String vendorNumber, Long eorId) throws Exception;
 
 }
