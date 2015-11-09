@@ -101,7 +101,7 @@ Ext.define('CapsPay.view.adminview.rules.changeofdayassignment.ChangeOfDayAssign
 		var formFieldValues = this.currentForm.getValues();
 		formFieldValues.unionId = this.lookupReference('contractUnoinLocalCmb').getRawValue();
 		formFieldValues.scheduleName = this.lookupReference('contractUnoinScheduleCmb').getRawValue();
-		formFieldValues.occupationCode = this.lookupReference('scheduleOccupationCmb').getRawValue();
+		formFieldValues.occupationCode = this.lookupReference('scheduleOccupationCmb').getSelectedRecord().get('occupationCode');
 		
 		formFieldValues.contractId = contractId;
 		// update the record
