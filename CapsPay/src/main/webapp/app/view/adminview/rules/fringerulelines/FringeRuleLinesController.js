@@ -175,6 +175,8 @@ Ext.define('CapsPay.view.adminview.rules.fringerulelines.FringeRuleLinesControll
 		
 		var fringeRuleId = this.lookupReference('gridFringeRuleCmb').getValue();
 		var fringeRuleLine = this.lookupReference('fringleRuleLineInfoForm').getValues();
+		fringeRuleLine.fringeType = this.lookupReference('fringeTypeCombo').getSelectedRecord().get('fringeType');
+		fringeRuleLine.fringeSubType = this.lookupReference('fringeTypeCombo').getSelectedRecord().get('fringeSubType');
 		fringeRuleLine.fringeRuleId = fringeRuleId;
 		
 		var fringeRuleLineDetails = this.lookupReference('fringeLineRuleDetailForm').getValues();
@@ -311,12 +313,6 @@ Ext.define('CapsPay.view.adminview.rules.fringerulelines.FringeRuleLinesControll
 			return false;
 		}
     	
-    	if(this.lookupReference('scheduleOccupationCmb').getRawValue().trim().length > 0){
-			if((this.lookupReference('contractUnoinLocalCmb').getRawValue().length < 0) || (this.lookupReference('contractUnoinScheduleCmb').getRawValue().length < 0)) {
-				Helper.showMessage('Error','If you select an occ code, you must select both the union and schedule before saving.',null,Ext.MessageBox.ERROR);
-				return false;
-			}
-		}
 		return true;
     }
 });
