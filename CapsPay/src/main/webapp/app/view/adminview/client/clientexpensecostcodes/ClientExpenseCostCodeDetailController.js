@@ -16,6 +16,8 @@ Ext.define('CapsPay.view.adminview.client.clientexpensecostcodes.ClientExpenseCo
 
 	onContractSelect : function(cmb, rec, eOpts) {
 		var me = this;
+		//clear dependent combo store
+		me.clearComboStore();
 		var contractNameCmb = this.lookupReference('contractComboForClientExpenseCostCode');
 		var clientCmb = Ext.ComponentQuery.query('#headerClientComboItemId')[0];
 		var unionLocalStore = this.getStore('contractUnionComboListByContractId');
@@ -26,7 +28,14 @@ Ext.define('CapsPay.view.adminview.client.clientexpensecostcodes.ClientExpenseCo
 			unionLocalStore.getProxy().setExtraParams({
 				'contractId' : contractNameCmb.getValue()
 			});
-			unionLocalStore.load();
+			unionLocalStore.load(function(records,operation,success){
+				if(success){
+					if(unionLocalStore.getCount() == 1){
+						me.lookupReference('contractUnoinLocalCmb').select(unionLocalStore.getAt(0));
+						
+					}
+				}
+			});
 			
 			store.getProxy().setExtraParams({
 				'contractId' : contractNameCmb.getValue(),
@@ -44,8 +53,6 @@ Ext.define('CapsPay.view.adminview.client.clientexpensecostcodes.ClientExpenseCo
 		}
 	},
 	populateWorkZone : function(contractType) {
-//						var contractType = this.lookupReference('dspContractType');
-//						var contractUnionCmb = this.lookupReference('contractUnoinLocalCmb');
 		var workZoneStore = this.getStore('workZoneComboList');
 		if (contractType) {
 			// To populate WORK zone List based on UnionLocalId and contractType
@@ -57,6 +64,7 @@ Ext.define('CapsPay.view.adminview.client.clientexpensecostcodes.ClientExpenseCo
 		}
 	},
 	onContractUnionLocalSelect : function(cmb, rec, eOpts) {
+		var me = this;
 		var contractUnionCmb = this.lookupReference('contractUnoinLocalCmb');
 		var contractUnionScheduleStore = this.getStore('contractUnionScheduleComboListByUnionId');
 		
@@ -65,10 +73,20 @@ Ext.define('CapsPay.view.adminview.client.clientexpensecostcodes.ClientExpenseCo
 			contractUnionScheduleStore.getProxy().setExtraParams({
 				'contractUnionId' : contractUnionCmb.getValue()
 			});
-			contractUnionScheduleStore.load();
+			contractUnionScheduleStore.load(function(records,operation,success){
+				if(success){
+					if(contractUnionScheduleStore.getCount() == 1){
+						me.lookupReference('contractUnoinScheduleCmb').select(contractUnionScheduleStore.getAt(0));
+						
+					}
+				}
+			}
+			);
 		}
 	},
+	
 	onContractUnionLocalScheduleSelect : function(cmb, rec,eOpts) {
+		var me = this;
 		var contractUnionScheduleCmb = this.lookupReference('contractUnoinScheduleCmb');
 		var contractUnionScheduleOccStore = this.getStore('contractUnionScheduleOccupationComboListByScheduleId');
 		
@@ -77,9 +95,47 @@ Ext.define('CapsPay.view.adminview.client.clientexpensecostcodes.ClientExpenseCo
 			contractUnionScheduleOccStore.getProxy().setExtraParams({
 				'contractUnionScheduleId' : contractUnionScheduleCmb.getValue()
 			});
-			contractUnionScheduleOccStore.load();
+			contractUnionScheduleOccStore.load( function(records,operation,success){
+				if(success){
+					if(contractUnionScheduleOccStore.getCount() == 1){
+						me.lookupReference('contractUnoinScheduleOccupationCmb').select(contractUnionScheduleOccStore.getAt(0));
+					}
+				}
+			}
+					
+			);
 		}
 	},
+	
+	// Refreshing the grid data
+	onRefreshBtnClick : function(btn) {
+		var me = this;
+		me.onContractSelect(me.lookupReference('contractComboForClientExpenseCostCode'));
+		me.lookupReference('clientExpenseCostCodeForm').reset();
+		//me.reloadGrid(me.lookupReference('clientExpenseCostCodeGrid'),	me.lookupReference('clientExpenseCostCodeForm'));
+		
+	},
+		
+	clearComboStore : function() {
+		var me = this;
+		var unionLocalStore = me.getStore('contractUnionComboListByContractId');
+		unionLocalStore.removeAll();
+		me.lookupReference('contractUnoinLocalCmb').clearValue();
+		//me.lookupReference('contractUnoinLocalCmb').setValue('');
+		var contractUnionScheduleStore = me.getStore('contractUnionScheduleComboListByUnionId');
+		contractUnionScheduleStore.removeAll();
+		me.lookupReference('contractUnoinScheduleCmb').clearValue();
+		//me.lookupReference('contractUnoinScheduleCmb').setValue('');
+		var contractUnionScheduleOccStore = me.getStore('contractUnionScheduleOccupationComboListByScheduleId');
+		contractUnionScheduleOccStore.removeAll();
+		me.lookupReference('contractUnoinScheduleOccupationCmb').clearValue();
+		//me.lookupReference('contractUnoinScheduleOccupationCmb').setValue('');
+		var workZoneStore = me.getStore('workZoneComboList');
+		workZoneStore.removeAll();
+		me.lookupReference('workZoneCmb').clearValue();
+		//me.lookupReference('workZoneCmb').setValue('');
+	},
+	
 	// Saving/Updating the form
 	onSaveBtnClick : function(btn) {
 		this.currentForm = this.lookupReference('clientExpenseCostCodeForm');
