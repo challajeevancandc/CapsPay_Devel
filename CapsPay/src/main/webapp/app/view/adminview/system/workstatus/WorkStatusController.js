@@ -11,30 +11,76 @@ Ext.define('CapsPay.view.adminview.system.workstatus.WorkStatusController', {
 	onWorkStatusContractTypeUnionSelect : function(cmb, rec, eOpts) {
 		var contractTypeCmb = this.lookupReference('contractTypeCombo');
 		var unionLocalCmb = this.lookupReference('unionLocalCombo');
-		var workStatusStore = this.getStore('systemWorkStatus');
 		var unionLocalStore = this.getStore('unionComboListByContractType');
-		// load work Status based upon state
+		if (contractTypeCmb.getValue()) {
+			unionLocalCmb.clearValue();
+			unionLocalCmb.setValue('');
+			//To populate Union Local Combo based on contract type
+			unionLocalStore.getProxy().setExtraParams({
+				'contractType' : contractTypeCmb.getValue()
+			});
+			unionLocalStore.load();
+			this.loadWorkStatus();
 		
+			// Searching the save button
+			var saveBtn = Ext.ComponentQuery.query('button[text="Save"]', cmb.up('tabpanel').getActiveTab())[0];
+			if (saveBtn) {
+				// enabling save button
+				saveBtn.setDisabled(false);
+			}
+		}
+	},
+	
+	onWorkStatusUnionSelect : function() {
+		var contractTypeCmb = this.lookupReference('contractTypeCombo');
+		var unionLocalStore = this.getStore('unionComboListByContractType');
 		if (contractTypeCmb.getValue()) {
 			//To populate Union Local Combo based on contract type
 			unionLocalStore.getProxy().setExtraParams({
 				'contractType' : contractTypeCmb.getValue()
 			});
 			unionLocalStore.load();
-			//To get work zone list based on contract type and union local
+			this.loadWorkStatus();
+		}
+	},
+	
+	loadWorkStatus : function() {
+		var contractTypeCmb = this.lookupReference('contractTypeCombo');
+		var unionLocalCmb = this.lookupReference('unionLocalCombo');
+		var workStatusStore = this.getStore('systemWorkStatus');
+		if(contractTypeCmb.getValue() != null && contractTypeCmb.getRawValue().trim() != "") {
 			workStatusStore.getProxy().setExtraParams({
 				'contractType' : contractTypeCmb.getValue(),
 				'unionLocalId' : unionLocalCmb.getValue()
 			});
-			workStatusStore.load();
-		
-		// Searching the save button
-		var saveBtn = Ext.ComponentQuery.query('button[text="Save"]', cmb.up('tabpanel').getActiveTab())[0];
-		if (saveBtn) {
-			// enabling save button
-			saveBtn.setDisabled(false);
 		}
-		}
+		workStatusStore.load();
+	},
+	
+	checkEnteredValue : function(component){
+		 if (component.store.getCount() == 0) 
+         {
+			 component.clearValue();
+			 component.setValue('');
+         }
+         else 
+         {
+             var rv = component.getRawValue(); 
+             var idx = component.store.find("unionLocalId", rv); 
+             if (idx == -1) 
+             { 
+            	 component.clearValue(); 
+            	 component.setValue(''); 
+             }
+         }
+		 component.collapse();
+	},
+	
+	// Refreshing the grid data
+	onRefreshBtnClick : function(btn) {
+		this.loadWorkStatus();
+		this.lookupReference('workStatusForm').reset();
+		//this.reloadGrid(this.lookupReference(this.getView().gridReference),	this.lookupReference(this.getView().formReference));
 	},
 
 	//saving/updating the form
