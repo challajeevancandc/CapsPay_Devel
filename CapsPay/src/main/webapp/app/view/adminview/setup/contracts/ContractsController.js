@@ -15,7 +15,7 @@ Ext.define('CapsPay.view.adminview.setup.contracts.ContractsController',
 			mixins : [ 'CapsPay.util.CommonToolbarFunction' ],
 			/* function to provide the copy functionality */
 			onCopyBtnClick : function(btn) {
-				debugger;
+				//debugger;
 				// getting value
 				var copyContractName = this.lookupReference('contractName').getValue()+ " - Copy";
 				var copyContractDescription = this.lookupReference('description').getValue()+ " - Copy";
