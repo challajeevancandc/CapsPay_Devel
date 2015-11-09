@@ -8,6 +8,20 @@ Ext.define('CapsPay.view.adminview.setup.offices.OfficeController', {
 	/*this mixin provides the save/delete/update/clear/refresh functionality on respective button click*/
 	mixins : [ 'CapsPay.util.CommonToolbarFunction' ],
 	alias : 'controller.setup-office-viewctrl',
+	
+	onCountrySelect : function(cmb, rec, eOpts) {
+		var me = this;
+		var countryCombo = me.lookupReference('cmbCountry');
+		var stateStore = me.getStore('stateList');
+		stateStore.removeAll();
+		this.lookupReference('cmbState').reset();
+		if (countryCombo.getValue() == 'US') {
+			// To populate Union Local Combo based on contractID
+			stateStore.getProxy().setExtraParams({
+			});
+			stateStore.load();
+		}
+	},
 	 // Saving/Updating the form
 	onSaveBtnClick : function(btn) {
 		this.currentForm = this.lookupReference(this.getView().formReference);

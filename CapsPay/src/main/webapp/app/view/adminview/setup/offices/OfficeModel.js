@@ -19,6 +19,32 @@ Ext.define('CapsPay.view.adminview.setup.offices.OfficeModel', {
 		                rootProperty: ''
 		            }
 		        }
+		},
+		// For Country combo list
+		countryList : {
+			model : 'CapsPay.model.common.Country',
+			autoLoad : true,
+			proxy : {
+				type : 'ajax',
+				url : 'commonController/getCountryList',
+				reader : {
+					type : 'json',
+					rootProperty : ''
+				}
+			}
+		},
+		// for State combo list
+		stateList : {
+			model : 'CapsPay.model.common.State',
+			autoLoad : true,
+			proxy : {
+				type : 'ajax',
+				url : 'commonController/getStateList',
+				reader : {
+					type : 'json',
+					rootProperty : ''
+				}
+			}
 		}
 		
 	}
