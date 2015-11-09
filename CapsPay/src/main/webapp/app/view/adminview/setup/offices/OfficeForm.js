@@ -113,11 +113,15 @@ Ext.define('CapsPay.view.adminview.setup.offices.OfficeForm', {
 				listConfig : {
 					minWidth : 300
 				},
+				value : 'US',
 				valueField : 'iso',
 				displayField : 'name',
 				queryMode : 'local',
 				reference : 'cmbCountry',
-				name : 'country'
+				name : 'country',
+				listeners : {
+					change : 'onCountrySelect'
+				}
 			} ]
 		}, {
 			columnWidth : .5,
