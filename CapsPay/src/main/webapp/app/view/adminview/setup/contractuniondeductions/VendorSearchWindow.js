@@ -1,11 +1,21 @@
 /**
  * Vendor Search window view
  * 
- * @author kamal
+ * @author svangara
  */
 
 Ext.define('CapsPay.view.adminview.setup.contractuniondeductions.VendorSearchWindow', {
 	extend : 'Ext.window.Window',
+	requires : ['CapsPay.view.adminview.setup.contractuniondeductions.VendorSearchWindowController',
+	 			'CapsPay.view.adminview.setup.contractuniondeductions.VendorSearchWindowModel' ],
+	controller : 'setup-contractuniondeductions-vendorsearch-viewctrl',
+	viewModel : {
+		type : 'setup-contractuniondeductions-vendorsearch-viewmodel'
+	},
+	//parentViewController : null,
+	xtype : 'vendorSearchWindow',
+	gridReference : 'vendorSearchGrid',
+	layout : 'border',
 	modal : true,
 	autoShow : true,
 	width : 800,
@@ -26,24 +36,10 @@ Ext.define('CapsPay.view.adminview.setup.contractuniondeductions.VendorSearchWin
 			valueField : 'id',
 			displayField : 'value',
 			queryMode : 'local',
-			/*
-			 * bind : { store : '{vendorSearchableFieldList}' },
-			 */
-			store : {
-				fields : [ {
-					name : 'id'
-				}, {
-					name : 'value'
-				} ],
-				data : [ {
-					id : 'VendorNumber',
-					value : 'Vendor Number'
-				}, {
-					id : 'VendorName',
-					value : 'Vendor Name'
-				} ]
+			bind : { 
+				store : '{vendorComboList}' 
 			},
-			value : 'VendorName',
+			value : 'amVendorNo',
 			forceSelection : true,
 			width : '30%',
 			maxWidth : 150,
@@ -53,48 +49,58 @@ Ext.define('CapsPay.view.adminview.setup.contractuniondeductions.VendorSearchWin
 			margin : '0 0 0 10',
 			width : '30%',
 			maxWidth : 150,
-			reference : 'venderSearchTf'
+			name : 'vendorName',
+			reference : 'txtVendorNumber'
 		}, {
 			xtype : 'button',
 			margin : '0 0 0 10',
-			text : 'Submit'
+			text : 'Submit',
+			handler : 'onVendorSearchBtnClick'
 		} ]
 	}, {
 		xtype : 'grid',
+		reference : 'vendorSearchGrid',
+		modelName : 'CapsPay.model.common.Vendor',
 		flex : 1,
 		autoScroll : true,
-		// title : 'Vendor Search',
+		 title : 'Vendor Search Results',
 		columns : [ {
-			text : 'ipdrVendor #',
-			dataIndex : 'ipdrVendor',
-			minWidth : 100,
-			hidden : true
+			text : 'Vendor Id',
+			dataIndex : 'vendorId',
+			minWidth : 150,
+			hidden:true
 		}, {
 			text : 'Vendor No',
 			dataIndex : 'vendorNumber',
 			flex : 1,
-			minWidth : 80
-		}, {
+			minWidth : 150
+		},{
 			text : 'Vendor Name',
 			dataIndex : 'vendorName',
 			flex : 1,
-			minWidth : 200
-		}, {
+			minWidth : 150
+		},{
 			text : 'Address',
-			dataIndex : 'address',
-			minWidth : 200,
-			flex : 1
-		}, {
+			dataIndex : 'address1',
+			flex : 1,
+			minWidth : 150
+		},{
 			text : 'City',
 			dataIndex : 'city',
+			flex : 1,
 			minWidth : 150
-		}, {
+		},{
 			text : 'State',
 			dataIndex : 'state',
-			minWidth : 100
+			flex : 1,
+			minWidth : 150
 		} ],
 		bind : {
-			store : '{vendorList}'
+			store : '{vendorSearchList}'
+		},
+		listeners : {
+//			afterrender : 'onVendorSearchBtnClick',
+			itemdblclick : 'onGridRecordSelect'
 		}
 	}
 

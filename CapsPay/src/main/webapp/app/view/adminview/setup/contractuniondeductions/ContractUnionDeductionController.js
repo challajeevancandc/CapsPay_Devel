@@ -73,11 +73,25 @@ Ext.define('CapsPay.view.adminview.setup.contractuniondeductions.ContractUnionDe
 			saveBtn.setDisabled(false);
 		}
 	},
-	openVendorSearchWin:function(btn){
+	onFindVendorBtnClick : function(btn){
 		//To Open the vendor search window
-		Ext.create('CapsPay.view.adminview.setup.contractuniondeductions.VendorSearchWindow');
+		var me = this ;
+		var vendorSearchWindow = Ext.create('CapsPay.view.adminview.setup.contractuniondeductions.VendorSearchWindow');
+		var vendorSearchViewController = vendorSearchWindow.getController();
+		if(this.lookupReference('txtVendorNumber')){
+			if(this.lookupReference('txtVendorNumber').getValue().trim() != '') {
+				vendorSearchViewController.lookupReference('txtVendorNumber').setValue(this.lookupReference('txtVendorNumber').getValue());
+				var vendorSearchStore = vendorSearchViewController.getStore('vendorSearchList');
+				vendorSearchStore.getProxy().setExtraParams({
+					'vendorNumber' : me.lookupReference('txtVendorNumber').getValue().trim()
+				});
+				vendorSearchStore.load();
+			}
+		}
+    	// pass parent controller to pop up window
+		vendorSearchViewController.parentViewController = me;
 	},	
-
+	
 	// Saving/Updating the form
 	onSaveBtnClick : function(btn) {
 		this.currentForm = this.lookupReference('contractUnionDeductionForm');

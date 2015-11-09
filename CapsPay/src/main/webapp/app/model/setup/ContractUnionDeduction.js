@@ -81,10 +81,6 @@ Ext.define('CapsPay.model.setup.ContractUnionDeduction', {
 				type : 'float'
 			},
 			{
-				name : 'prVendorId',
-				type : 'int'
-			},
-			{
 				name : 'bankAccount',
 				type : 'string'
 			},
@@ -132,31 +128,15 @@ Ext.define('CapsPay.model.setup.ContractUnionDeduction', {
 				type : 'int'
 			},
 			{
-				name : 'amVendorNo',
+				name : 'vendorId',
+				type : 'int'
+			},
+			{
+				name : 'vendorNumber',
 				type : 'string'
 			},
 			{
 				name : 'vendorName',
-				type : 'string'
-			},
-			{
-				name : 'vendorAddress',
-				type : 'string'
-			},
-			{
-				name : 'vendorCity',
-				type : 'string'
-			},
-			{
-				name : 'vendorState',
-				type : 'string'
-			},
-			{
-				name : 'vendorZip',
-				type : 'string'
-			},
-			{
-				name : 'vendorCountry',
 				type : 'string'
 			},
 			{
@@ -183,7 +163,7 @@ Ext.define('CapsPay.model.setup.ContractUnionDeduction', {
 				name : 'updateDatetime',
 				type : 'date',
 				convert : function(v, record) {
-					return Ext.util.Format.date(new Date(record.data.updateDateTime), Helper.getDefaultDateTimeFormat());
+					return Ext.util.Format.date(new Date(record.data.updateDatetime), Helper.getDefaultDateTimeFormat());
 				}
 			} ]
 

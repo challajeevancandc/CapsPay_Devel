@@ -147,14 +147,20 @@ Ext.define(	'CapsPay.view.adminview.setup.contractuniondeductions.ContractUnionD
 				},
 				items : [ {
 					xtype : 'textfield',
-					name : 'prVendorId',
+					name : 'vendorId',
+					hidden : true,
+					flex : 1
+				}, {
+					xtype : 'textfield',
+					name : 'vendorNumber',
+					reference : 'txtVendorNumber',
 					flex : 1
 				}, {
 					xtype : 'button',
 					width : 20,
 					iconCls : 'magnifier-icon',
 					listeners : {
-						click : 'openVendorSearchWin'
+						click : 'onFindVendorBtnClick'
 					}
 				} ]
 
@@ -181,14 +187,12 @@ Ext.define(	'CapsPay.view.adminview.setup.contractuniondeductions.ContractUnionD
 				reference : 'descriptionDisplayField',
 				name : 'description'
 			}, {
-				xtype : 'numberfield',
+				xtype : 'customnumberfield',
 				fieldLabel : 'Priority',
 				name : 'priority',
 				minValue : 0,
+				decimalPrecision : 0,
 				allowDecimals : false,
-				hideTrigger : true,
-				keyNavEnabled : false,
-				mouseWheelEnabled : false
 			}, {
 				xtype : 'combo',
 				selectOnFocus : true,
@@ -257,6 +261,7 @@ Ext.define(	'CapsPay.view.adminview.setup.contractuniondeductions.ContractUnionD
 			}, {
 				xtype : 'textfield',
 				fieldLabel : 'Vendor Name',
+				reference : 'txtVendorName',
 				name : 'vendorName'
 			} ]
 		}, {

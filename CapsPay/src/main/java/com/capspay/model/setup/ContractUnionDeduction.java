@@ -68,7 +68,7 @@ public class ContractUnionDeduction implements Serializable {
 	private BigDecimal capCheckAmount;
 
 	@Column(name = "idpr_vendor")
-	private Long prVendorId;
+	private Long vendorId;
 
 	@Column(name = "bank_account")
 	private String bankAccount;
@@ -246,14 +246,6 @@ public class ContractUnionDeduction implements Serializable {
 		this.capCheckAmount = capCheckAmount;
 	}
 
-	public Long getPrVendorId() {
-		return prVendorId;
-	}
-
-	public void setPrVendorId(Long prVendorId) {
-		this.prVendorId = prVendorId;
-	}
-
 	public String getBankAccount() {
 		return bankAccount;
 	}
@@ -380,6 +372,14 @@ public class ContractUnionDeduction implements Serializable {
 
 	public void setUpdateUser(Long updateUser) {
 		this.updateUser = updateUser;
+	}
+
+	public Long getVendorId() {
+		return vendorId;
+	}
+
+	public void setVendorId(Long vendorId) {
+		this.vendorId = vendorId;
 	}
 
 }

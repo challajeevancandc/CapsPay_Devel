@@ -24,7 +24,7 @@ public class ContractUnionDeductionDto implements Serializable {
 	private BigDecimal capWorkPeriodAmount;
 	private BigDecimal capMonthAmount;
 	private BigDecimal capCheckAmount;
-	private Long prVendorId;
+	private Long vendorId;
 	private String bankAccount;
 	private String bankRoute;
 	private BigDecimal netCheckMinimum;
@@ -44,7 +44,7 @@ public class ContractUnionDeductionDto implements Serializable {
 	private String userId;
 	private String deductionType;
 	private String description;
-	private String amVendorNo;
+	private String vendorNumber;
 	private String vendorName;
 	private String vendorAddress;
 	private String vendorCity;
@@ -178,14 +178,6 @@ public class ContractUnionDeductionDto implements Serializable {
 
 	public void setCapCheckAmount(BigDecimal capCheckAmount) {
 		this.capCheckAmount = capCheckAmount;
-	}
-
-	public Long getPrVendorId() {
-		return prVendorId;
-	}
-
-	public void setPrVendorId(Long prVendorId) {
-		this.prVendorId = prVendorId;
 	}
 
 	public String getBankAccount() {
@@ -332,14 +324,6 @@ public class ContractUnionDeductionDto implements Serializable {
 		this.description = description;
 	}
 
-	public String getAmVendorNo() {
-		return amVendorNo;
-	}
-
-	public void setAmVendorNo(String amVendorNo) {
-		this.amVendorNo = amVendorNo;
-	}
-
 	public String getVendorName() {
 		return vendorName;
 	}
@@ -394,6 +378,22 @@ public class ContractUnionDeductionDto implements Serializable {
 
 	public void setUserId(String userId) {
 		this.userId = userId;
+	}
+
+	public Long getVendorId() {
+		return vendorId;
+	}
+
+	public void setVendorId(Long vendorId) {
+		this.vendorId = vendorId;
+	}
+
+	public String getVendorNumber() {
+		return vendorNumber;
+	}
+
+	public void setVendorNumber(String vendorNumber) {
+		this.vendorNumber = vendorNumber;
 	}
 
 }
