@@ -34,7 +34,8 @@ Ext.define('CapsPay.view.adminview.setup.mincallsetup.MinCallSetUp', {
 		//titleText : 'Contract-Unions',
 		tbar : [ {
 			xtype : 'combo',
-			selectOnFocus : true,
+			selectOnFocus : true, 
+			forceSelection : true,
 			fieldLabel : 'Contract Name',
 			cls : 'tbLblCls',
 			labelSeparator : '',
@@ -43,7 +44,6 @@ Ext.define('CapsPay.view.adminview.setup.mincallsetup.MinCallSetUp', {
 			emptyText : 'Select Contract...',
 			reference : 'gridContractNameCmb',
 			queryMode : 'local',
-			forceSelection : true,
 			maxWidth : 300,
 			width : '50%',
 			listConfig : {
