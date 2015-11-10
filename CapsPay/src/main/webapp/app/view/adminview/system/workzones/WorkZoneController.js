@@ -22,15 +22,14 @@ Ext.define('CapsPay.view.adminview.system.workzones.WorkZoneController', {
 			unionLocalStore.load();
 			this.loadWorkZoneList();
 			// Searching the save button
-			// Searching the save button
-			var saveBtn = Ext.ComponentQuery.query('button[text="Save"]', cmb.up('tabpanel').getActiveTab())[0];
-			var refreshBtn = Ext.ComponentQuery.query('button[text="Refresh"]', cmb.up('tabpanel').getActiveTab())[0];
+			var saveBtn = Ext.ComponentQuery.query('button[text="Save"]', this.getView())[0];
+			var refreshBtn = Ext.ComponentQuery.query('button[text="Refresh"]', this.getView())[0];
 			if (saveBtn) {
 				// enabling save button
 				saveBtn.setDisabled(false);
 			}
 			if (refreshBtn) {
-				// enabling save button
+				// enabling refresh button
 				refreshBtn.setDisabled(false);
 			}
 		}
