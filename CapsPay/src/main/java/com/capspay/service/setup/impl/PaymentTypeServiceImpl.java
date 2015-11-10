@@ -1,5 +1,6 @@
 package com.capspay.service.setup.impl;
 
+import java.util.Date;
 import java.util.List;
 
 import javax.transaction.Transactional;
@@ -66,7 +67,7 @@ public class PaymentTypeServiceImpl extends ConcurrencyControllServiceUtility im
 
 	@Override
 	public PaymentTypeDto saveOrUpdatePaymentType(PaymentTypeDto paymentTypeDto) throws Exception {
-		logger.info("paymentTypeServiceImpl -> saveOrUpdatePaymentType");
+		logger.info("PaymentTypeServiceImpl -> saveOrUpdatePaymentType");
 		try {
 			PaymentType paymentType = new PaymentType();
 			if (paymentTypeDto.getPaymentTypeId() != null && paymentTypeDto.getPaymentTypeId() > 0) {
@@ -74,13 +75,18 @@ public class PaymentTypeServiceImpl extends ConcurrencyControllServiceUtility im
 				checkConcurrencyControl(paymentType.getUpdateCount(),paymentTypeDto.getUpdateCount());
 			}
 			BeanUtils.copyProperties(paymentTypeDto, paymentType);
-			if (paymentType.getPaymentTypeId() <= 0) {
+			if (paymentType.getPaymentTypeId() == null || paymentType.getPaymentTypeId() <= 0) {
 				paymentType.setPaymentTypeId(null);
+				paymentType.setUpdateCount(0);
+			} else {
+				paymentType.setUpdateCount(paymentTypeDto.getUpdateCount() + 1);
 			}
+			paymentType.setUpdateDatetime(new Date());
 			paymentType = this.paymentTypeDao.saveOrUpdatePaymentType(paymentType);
 			BeanUtils.copyProperties(paymentType, paymentTypeDto);
 			return paymentTypeDto;
 		} catch (Exception e) {
+			e.printStackTrace();
 			throw e;
 		}
 	}
