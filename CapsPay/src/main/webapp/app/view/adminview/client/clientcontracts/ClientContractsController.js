@@ -23,22 +23,28 @@ Ext.define('CapsPay.view.adminview.client.clientcontracts.ClientContractsControl
 			clientContractListStore.getProxy().setExtraParams({
 				'clientId' : clientCmb.getValue()
 			});
-			clientContractListStore.load(function(records, operation, success){
-				if(success) {
-					if(records.length > 0) {
-						var copyContractBtn = Ext.ComponentQuery.query('button[text="Copy Contracts"]', me.getView())[0];
-						if (copyContractBtn) {
-							copyContractBtn.setDisabled(false);
-						}
-					}
-				}
-			});
+			clientContractListStore.load();
 		}
 		
 		// load copy to client combo list
 		this.fetchClientList(Helper.getClientId(), '');
 
 	},
+	
+	onStoreDataChange : function(store,eOpts){
+		var me = this;
+		var copyContractBtn = Ext.ComponentQuery.query('button[text="Copy Contracts"]', me.getView())[0];
+		if(store.getCount() > 0) {
+			if (copyContractBtn) {
+				copyContractBtn.setDisabled(false);
+			}
+		} else {
+			if (copyContractBtn) {
+				copyContractBtn.setDisabled(true);
+			}
+		}
+	},
+	
 	initViewModel : function(viewModel) {
 		var copyContractBtn = Ext.ComponentQuery.query('button[text="Copy Contracts"]', this.getView())[0];
 		if (copyContractBtn != undefined) {
