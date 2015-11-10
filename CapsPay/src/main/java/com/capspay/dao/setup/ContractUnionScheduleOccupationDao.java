@@ -4,6 +4,7 @@ import java.util.List;
 
 import com.capspay.dto.combo.ContractUnionScheduleOccupationComboDto;
 import com.capspay.dto.setup.ContractUnionScheduleOccupationDto;
+import com.capspay.dto.setup.ContractUnionScheduleOccupationSearchDto;
 import com.capspay.model.setup.ContractUnionScheduleOccupation;
 
 public interface ContractUnionScheduleOccupationDao {
@@ -18,5 +19,5 @@ public interface ContractUnionScheduleOccupationDao {
 	
 	String checkScheduleOccupationInUseOnDay(final Long contractUnionScheduleOccupationId);
 	
-	List<ContractUnionScheduleOccupationDto> getContractUnionScheduleOccupationListByColumns(String occupationCode, String description);
+	List<ContractUnionScheduleOccupationSearchDto> getContractUnionScheduleOccupationListByColumns(String occupationCode, String description);
 }
