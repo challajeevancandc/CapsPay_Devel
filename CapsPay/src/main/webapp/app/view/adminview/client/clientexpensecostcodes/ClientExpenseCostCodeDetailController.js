@@ -4,8 +4,7 @@
  * @author kshahu
  */
 
-Ext.define('CapsPay.view.adminview.client.clientexpensecostcodes.ClientExpenseCostCodeDetailController',
-{
+Ext.define('CapsPay.view.adminview.client.clientexpensecostcodes.ClientExpenseCostCodeDetailController',{
 	extend : 'Ext.app.ViewController',
 	/*
 	 * this mixin provides the save/delete/update/clear/refresh
@@ -17,7 +16,7 @@ Ext.define('CapsPay.view.adminview.client.clientexpensecostcodes.ClientExpenseCo
 	onContractSelect : function(cmb, rec, eOpts) {
 		var me = this;
 		//clear dependent combo store
-		me.clearComboStore();
+		me.clearComboStore(true, true, true, true);
 		var contractNameCmb = this.lookupReference('contractComboForClientExpenseCostCode');
 		var clientCmb = Ext.ComponentQuery.query('#headerClientComboItemId')[0];
 		var unionLocalStore = this.getStore('contractUnionComboListByContractId');
@@ -65,6 +64,8 @@ Ext.define('CapsPay.view.adminview.client.clientexpensecostcodes.ClientExpenseCo
 	},
 	onContractUnionLocalSelect : function(cmb, rec, eOpts) {
 		var me = this;
+		//clear dependent combo store
+		me.clearComboStore(false, true, true, false);
 		var contractUnionCmb = this.lookupReference('contractUnoinLocalCmb');
 		var contractUnionScheduleStore = this.getStore('contractUnionScheduleComboListByUnionId');
 		
@@ -80,13 +81,13 @@ Ext.define('CapsPay.view.adminview.client.clientexpensecostcodes.ClientExpenseCo
 						
 					}
 				}
-			}
-			);
+			});
 		}
 	},
 	
 	onContractUnionLocalScheduleSelect : function(cmb, rec,eOpts) {
 		var me = this;
+		me.clearComboStore(false, false, true, false);
 		var contractUnionScheduleCmb = this.lookupReference('contractUnoinScheduleCmb');
 		var contractUnionScheduleOccStore = this.getStore('contractUnionScheduleOccupationComboListByScheduleId');
 		
@@ -101,9 +102,7 @@ Ext.define('CapsPay.view.adminview.client.clientexpensecostcodes.ClientExpenseCo
 						me.lookupReference('contractUnoinScheduleOccupationCmb').select(contractUnionScheduleOccStore.getAt(0));
 					}
 				}
-			}
-					
-			);
+			});
 		}
 	},
 	
@@ -112,28 +111,30 @@ Ext.define('CapsPay.view.adminview.client.clientexpensecostcodes.ClientExpenseCo
 		var me = this;
 		me.onContractSelect(me.lookupReference('contractComboForClientExpenseCostCode'));
 		me.lookupReference('clientExpenseCostCodeForm').reset();
-		//me.reloadGrid(me.lookupReference('clientExpenseCostCodeGrid'),	me.lookupReference('clientExpenseCostCodeForm'));
-		
 	},
 		
-	clearComboStore : function() {
+	clearComboStore : function(isUnion, isSchedule, isOccCode, isWorkZone) {
 		var me = this;
-		var unionLocalStore = me.getStore('contractUnionComboListByContractId');
-		unionLocalStore.removeAll();
-		me.lookupReference('contractUnoinLocalCmb').clearValue();
-		//me.lookupReference('contractUnoinLocalCmb').setValue('');
-		var contractUnionScheduleStore = me.getStore('contractUnionScheduleComboListByUnionId');
-		contractUnionScheduleStore.removeAll();
-		me.lookupReference('contractUnoinScheduleCmb').clearValue();
-		//me.lookupReference('contractUnoinScheduleCmb').setValue('');
-		var contractUnionScheduleOccStore = me.getStore('contractUnionScheduleOccupationComboListByScheduleId');
-		contractUnionScheduleOccStore.removeAll();
-		me.lookupReference('contractUnoinScheduleOccupationCmb').clearValue();
-		//me.lookupReference('contractUnoinScheduleOccupationCmb').setValue('');
-		var workZoneStore = me.getStore('workZoneComboList');
-		workZoneStore.removeAll();
-		me.lookupReference('workZoneCmb').clearValue();
-		//me.lookupReference('workZoneCmb').setValue('');
+		if(isUnion){
+			var unionLocalStore = me.getStore('contractUnionComboListByContractId');
+			unionLocalStore.removeAll();
+			me.lookupReference('contractUnoinLocalCmb').clearValue();
+		}
+		if(isSchedule){
+			var contractUnionScheduleStore = me.getStore('contractUnionScheduleComboListByUnionId');
+			contractUnionScheduleStore.removeAll();
+			me.lookupReference('contractUnoinScheduleCmb').clearValue();
+		}
+		if(isOccCode){
+			var contractUnionScheduleOccStore = me.getStore('contractUnionScheduleOccupationComboListByScheduleId');
+			contractUnionScheduleOccStore.removeAll();
+			me.lookupReference('contractUnoinScheduleOccupationCmb').clearValue();
+		}
+		if(isWorkZone){
+			var workZoneStore = me.getStore('workZoneComboList');
+			workZoneStore.removeAll();
+			me.lookupReference('workZoneCmb').clearValue();
+		}
 	},
 	
 	// Saving/Updating the form
@@ -145,14 +146,11 @@ Ext.define('CapsPay.view.adminview.client.clientexpensecostcodes.ClientExpenseCo
 		var formFieldValues = this.currentForm.getValues();
 		formFieldValues.clientId = clientHeaderCmb.getValue();
 		formFieldValues.contractId = contractNameCmb.getValue();
-		
 		formFieldValues.unionId = this.lookupReference('contractUnoinLocalCmb').getRawValue();
-		formFieldValues.scheduleName = this.lookupReference('contractUnoinScheduleCmb').getSelectedRecord().get('scheduleName');
-		formFieldValues.occupationCode = this.lookupReference('contractUnoinScheduleOccupationCmb').getSelectedRecord().get('occupationCode');
+		formFieldValues.scheduleName = this.lookupReference('contractUnoinScheduleCmb').getRawValue();
+		formFieldValues.occupationCode = this.lookupReference('contractUnoinScheduleOccupationCmb').getValue();
 		formFieldValues.expenseCode = this.lookupReference('expenseDefinitionCmb').getRawValue();
-		
-		
-		if(this.currentForm.isValid()){
+		if(this.currentForm.isValid() && this.isValidContent()){
 			if (formFieldValues.clientExpenseCostCodeId != null && formFieldValues.clientExpenseCostCodeId != '') { // update the record
 				this.saveFormDetails(this.currentGrid, this.currentForm, formFieldValues, true);
 			} else { // new record saving
@@ -160,6 +158,17 @@ Ext.define('CapsPay.view.adminview.client.clientexpensecostcodes.ClientExpenseCo
 			}
 		}
 	},
+	
+	isValidContent : function() {
+		if (this.lookupReference('contractUnoinScheduleOccupationCmb').getRawValue().trim().length > 0) {
+			if ((this.lookupReference('contractUnoinLocalCmb').getRawValue().length < 0) || (this.lookupReference('contractUnoinScheduleCmb').getRawValue().length < 0)) {
+				Helper.showMessage('Error','If you select an occ code, you must select both the union and schedule before saving.',null,Ext.MessageBox.ERROR);
+				return false;
+			}
+		}
+		return true;
+	},
+	
 	// used this viewmodel initialization function to disable
 	// the save
 	// button when
