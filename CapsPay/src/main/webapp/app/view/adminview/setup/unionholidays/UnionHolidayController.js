@@ -48,10 +48,22 @@ Ext.define('CapsPay.view.adminview.setup.unionholidays.UnionHolidayController', 
 			});
 			unionHolidayStore.load();
 			//Searching the save button
-			var saveBtn = Ext.ComponentQuery.query('button[text="Save"]', cmb.up('tabpanel').getActiveTab())[0];
+			var saveBtn = Ext.ComponentQuery.query('button[text="Save"]', this.getView())[0];
+			var isAddGrp1Btn = Ext.ComponentQuery.query('button[text="Add Grp 1"]', this.getView())[0];
+			var isAddGrp2Btn = Ext.ComponentQuery.query('button[text="Add Grp 2"]', this.getView())[0];
+			var isAddGrp3Btn = Ext.ComponentQuery.query('button[text="Add Grp 3"]', this.getView())[0];
 			if (saveBtn) {
 				//enabling save button
 				saveBtn.setDisabled(false);
+			}
+			if (isAddGrp1Btn) {
+				isAddGrp1Btn.setDisabled(false);
+			}
+			if (isAddGrp2Btn) {
+				isAddGrp2Btn.setDisabled(false);
+			}
+			if (isAddGrp3Btn) {
+				isAddGrp3Btn.setDisabled(false);
 			}
 		}
 	},
@@ -80,8 +92,23 @@ Ext.define('CapsPay.view.adminview.setup.unionholidays.UnionHolidayController', 
 	// initializing
 	initViewModel : function(viewModel) {
 		var saveBtn = Ext.ComponentQuery.query('button[text="Save"]', this.getView())[0];
-		if (saveBtn != undefined)
+		var isAddGrp1Btn = Ext.ComponentQuery.query('button[text="Add Grp 1"]', this.getView())[0];
+		var isAddGrp2Btn = Ext.ComponentQuery.query('button[text="Add Grp 2"]', this.getView())[0];
+		var isAddGrp3Btn = Ext.ComponentQuery.query('button[text="Add Grp 3"]', this.getView())[0];
+		
+		if (saveBtn != undefined) {
 			saveBtn.setDisabled(true);
+		}
+		if (isAddGrp1Btn != undefined) {
+			isAddGrp1Btn.setDisabled(true);
+		}
+		if (isAddGrp2Btn != undefined) {
+			isAddGrp2Btn.setDisabled(true);
+		}
+		if (isAddGrp3Btn != undefined) {
+			isAddGrp3Btn.setDisabled(true);
+		}
+		
 	},
 	onAddGrp1BtnClick : function(btn) {
 		this.loadHolidayGroup(1);
