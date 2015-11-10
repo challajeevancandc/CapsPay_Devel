@@ -245,31 +245,26 @@ Ext.define('CapsPay.Application', {
    			} else if (response.status == 401) {
    				message = 'Un-authorized access.';
    			}
-        	
-        	
-			//Ext.Msg.alert('Error', message);
-        	Ext.Msg.show({
-    			title : 'Error',
-    			msg : message,
-    			buttons : Ext.Msg.OK,
-    			icon : Ext.Msg.Error,
-    			fn : function(btn) {
-    				var mainView = Ext.ComponentQuery.query('app-main')[0];
-    				if (mainView) {
-    					mainView.destroy();
-    				}
-    				// clear the session storage
-    				sessionStorage.removeItem("CapsPayLoggedIn");
-    				Ext.Ajax.setDefaultHeaders(
-    						{
-    							'securedToken': ''
-    						}
-    				);
-    				
-    				// Open login window
-    				Ext.widget('login');
-    			}
-    		});
+        	// show message if any thing happend wrong
+        	if(response.status != -1) {
+	        	Ext.Msg.show({
+	    			title : 'Error',
+	    			msg : message,
+	    			buttons : Ext.Msg.OK,
+	    			icon : Ext.Msg.Error,
+	    			fn : function(btn) {
+	    				var mainView = Ext.ComponentQuery.query('app-main')[0];
+	    				if (mainView) {
+	    					mainView.destroy();
+	    				}
+	    				// clear the session storage
+	    				sessionStorage.removeItem("CapsPayLoggedIn");
+	    				Ext.Ajax.setDefaultHeaders({'securedToken': ''});
+	    				// Open login window
+	    				Ext.widget('login');
+	    			}
+	    		});
+        	}
         	
         });
     },
