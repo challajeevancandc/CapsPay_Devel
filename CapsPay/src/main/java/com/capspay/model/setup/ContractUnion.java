@@ -10,17 +10,15 @@ import javax.persistence.GeneratedValue;
 import javax.persistence.GenerationType;
 import javax.persistence.Id;
 import javax.persistence.JoinColumn;
-import javax.persistence.NamedQueries;
-import javax.persistence.NamedQuery;
 import javax.persistence.OneToOne;
 import javax.persistence.Table;
 
 
-@NamedQueries({
+/*@NamedQueries({
 	@NamedQuery(name = "ContractUnion.getContractUnionList", 
 				            query = "SELECT c FROM ContractUnion c WHERE c.deleted = 0 AND c.contractId = :contractId  ORDER BY c.unionLocalId")
 		
-})
+})*/
 
 @Entity
 @Table(name = "hg_union_contract")
@@ -28,7 +26,7 @@ public class ContractUnion implements Serializable {
 
 	private static final long serialVersionUID = -3374875618531030350L;
 	
-	public static final String GET_CONTRACT_UNION_LIST = "ContractUnion.getContractUnionList";
+//	public static final String GET_CONTRACT_UNION_LIST = "ContractUnion.getContractUnionList";
 	
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
