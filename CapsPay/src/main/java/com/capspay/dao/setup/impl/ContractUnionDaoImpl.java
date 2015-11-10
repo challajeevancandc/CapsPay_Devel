@@ -15,6 +15,7 @@ import org.springframework.stereotype.Repository;
 
 import com.capspay.dao.setup.ContractUnionDao;
 import com.capspay.dto.combo.ContractUnionComboDto;
+import com.capspay.dto.setup.ContractUnionDto;
 import com.capspay.model.setup.ContractUnion;
 import com.capspay.model.setup.Union;
 
@@ -32,13 +33,10 @@ public class ContractUnionDaoImpl implements ContractUnionDao{
 	/**
 	 * get contract union list based upon contract id
 	 */
-	@SuppressWarnings("unchecked")
 	@Override
-	public List<ContractUnion> getContractUnionList(final Long contractId) {
+	public List<ContractUnionDto> getContractUnionList(final Long contractId) {
 		logger.info("ContractUnionDaoImpl -> getContractUnionList");
-		Query query = entityManager.createNamedQuery(ContractUnion.GET_CONTRACT_UNION_LIST);
-		query.setParameter("contractId", contractId);
-		return (List<ContractUnion>) query.getResultList();
+		return sessionTemplate.selectList("contractUnionComboSqlMap.getContractUnionList", contractId);
 	}
 
 	/**

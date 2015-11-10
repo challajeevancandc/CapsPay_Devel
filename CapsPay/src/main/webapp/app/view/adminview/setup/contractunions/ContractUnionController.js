@@ -24,7 +24,7 @@ Ext.define('CapsPay.view.adminview.setup.contractunions.ContractUnionController'
 			saveBtn.setDisabled(false);
 			this.lookupReference('formContractNameCombo').setDisabled(false);
 			this.lookupReference('unionToCopyCombo').setDisabled(true);
-			this.lookupReference('unionLocalCombo').setDisabled(true);
+			//this.lookupReference('unionLocalCombo').setDisabled(true);
 		}
 		this.lookupReference('contractUnionForm').reset();
 	},
@@ -45,7 +45,7 @@ Ext.define('CapsPay.view.adminview.setup.contractunions.ContractUnionController'
 			moveBtn.setDisabled(true);
 			this.lookupReference('formContractNameCombo').setDisabled(false);
 			this.lookupReference('unionToCopyCombo').setDisabled(true);
-			this.lookupReference('unionLocalCombo').setDisabled(true);
+			//this.lookupReference('unionLocalCombo').setDisabled(true);
 			this.getMissingContractUnionLocalsByContractId(this.selectedContractUnion.get('contractId'),true);
 		}
 	},
@@ -149,11 +149,9 @@ Ext.define('CapsPay.view.adminview.setup.contractunions.ContractUnionController'
 		me.currentForm = me.lookupReference('contractUnionForm');
 		me.currentGrid = me.lookupReference('contractUnionGrid');
 		var contractId = me.lookupReference('formContractNameCombo').getValue();
-		var unionLocalId = me.selectedContractUnion.get('unionLocalId');
 		var formFieldValues = me.currentForm.getValues();
 		formFieldValues.contractId = contractId;
 		formFieldValues.unionLocalId = this.selectedContractUnion.get('unionLocalId');
-		//formFieldValues.contractUnionId = null;
 		if (formFieldValues.contractUnionId != null && formFieldValues.contractUnionId != ''){
 			me.saveFormDetails(me.currentGrid, me.currentForm, formFieldValues, true, true);
 		}
@@ -177,8 +175,6 @@ Ext.define('CapsPay.view.adminview.setup.contractunions.ContractUnionController'
 			        }
 			    }
 			});
-		//Helper.showConfirmation('Are you sure you want to copy this row to contract: "'+ this.lookupReference('formContractNameCombo').getRawValue() +"', union: '" + this.lookupReference('unionToCopyCombo').getSelection().get('unionId') +'"?', 'Confirm?', me.copy);
-		
 		}
 	},
 	
@@ -190,8 +186,6 @@ Ext.define('CapsPay.view.adminview.setup.contractunions.ContractUnionController'
 			Helper.showMessage('Error','Please select record before copy', null, Ext.MessageBox.ERROR);
 			return ;
 		} else {
-			var toContractId = me.lookupReference('formContractNameCombo').getValue();
-			var toUnionLocalId = me.lookupReference('unionToCopyCombo').getValue();
 			var params = {
 					contractId : record.get('contractId'),
 					unionLocalId : record.get('unionLocalId'),
@@ -200,22 +194,10 @@ Ext.define('CapsPay.view.adminview.setup.contractunions.ContractUnionController'
 					updateUser : Helper.getLoginUserId()
 				};
 		        var crdOperation = new Ext.data.Operation({ action: 'update' });
-		       // updateRecordStore.getProxy().create(crdOperation, function(response) { });
 				var serviceStore = Helper.getUpdateOperationStore('contractUnionController/copyUnion',params);
 				serviceStore.getProxy().create(crdOperation, function(response) {
 			     });
-			
 		}
-		//var contractId = me.lookupReference('formContractNameCombo').getValue();
-		//var unionLocalId = me.lookupReference('unionToCopyCombo').getValue();
-		//var formFieldValues = me.currentForm.getValues();
-		//formFieldValues.contractId = contractId;
-		//formFieldValues.unionLocalId = unionLocalId;
-		//formFieldValues.contractUnionId = null;
-		//Mixin - function to save the form
-		/*if(toContractId != null && toUnionLocalId != null){
-			this.saveFormDetails(me.currentGrid, me.currentForm, formFieldValues, false, true);
-		}*/
 	},
 	
 	initViewModel : function(viewModel) { //used this viewmodel initialization function to disable the save button when viewmodel is initializing
@@ -224,6 +206,6 @@ Ext.define('CapsPay.view.adminview.setup.contractunions.ContractUnionController'
 			saveBtn.setDisabled(true);
 		this.lookupReference('formContractNameCombo').setDisabled(true);
 		this.lookupReference('unionToCopyCombo').setDisabled(true);
-		this.lookupReference('unionLocalCombo').setDisabled(true);
+		//this.lookupReference('unionLocalCombo').setDisabled(true);
 	}
 });

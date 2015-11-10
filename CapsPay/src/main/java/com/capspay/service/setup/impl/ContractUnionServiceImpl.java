@@ -45,21 +45,9 @@ public class ContractUnionServiceImpl extends ConcurrencyControllServiceUtility 
 	public List<ContractUnionDto> getContractUnionList(Long contractId) throws Exception {
 		logger.info("ContractUnionServiceImpl -> getContractUnionList");
 		try {
-			List<ContractUnion> ContractUnionList = contractUnionDao.getContractUnionList(contractId);
-			List<ContractUnionDto> ContractUnionDtoList = new ArrayList<ContractUnionDto>();
-			
-			for (ContractUnion contractUnion : ContractUnionList) {
-				ContractUnionDto contractUnionDto = new ContractUnionDto();
-				BeanUtils.copyProperties(contractUnion, contractUnionDto);
-				Union union = contractUnion.getUnion();
-				contractUnionDto.setParentUnion(union.getParentUnion());
-				contractUnionDto.setUnionId(union.getUnionId());
-				contractUnionDto.setDescription(union.getDescription());
-				ContractUnionDtoList.add(contractUnionDto);
-			}
-			
-			return ContractUnionDtoList;
+			return contractUnionDao.getContractUnionList(contractId);
 		} catch (Exception e) {
+			e.printStackTrace();
             throw e;
 		}
 	}
@@ -74,46 +62,42 @@ public class ContractUnionServiceImpl extends ConcurrencyControllServiceUtility 
 		try {
 			ContractUnion contractUnion = new ContractUnion();
 			if (contractUnionDto.getContractUnionId() != null && contractUnionDto.getContractUnionId() > 0) {
-				contractUnion = getEntityById(ContractUnion.class,contractUnionDto.getContractUnionId());
-				checkConcurrencyControl(contractUnion.getUpdateCount(),contractUnionDto.getUpdateCount());
+				contractUnion = getEntityById(ContractUnion.class, contractUnionDto.getContractUnionId());
+				checkConcurrencyControl(contractUnion.getUpdateCount(), contractUnionDto.getUpdateCount());
 			}
-			
+
 			BeanUtils.copyProperties(contractUnionDto, contractUnion);
-			if(contractUnion.getContractUnionId() == null || contractUnion.getContractUnionId() < 1){
+			if (contractUnion.getContractUnionId() == null || contractUnion.getContractUnionId() < 1) {
 				contractUnion.setContractUnionId(null);
 				contractUnion.setUpdateCount(0);
-			}
-			else{
+			} else {
 				contractUnion.setUpdateCount(contractUnionDto.getUpdateCount() + 1);
 			}
 			contractUnion.setUpdateDatetime(new Date());
-			
-			if(contractUnion.getDeleted() == 1 ){
+
+			if (contractUnion.getDeleted() == 1) {
 				Long cnt = contractUnionDao.checkContractUnionIsInUseOrNot(contractUnion.getUnionLocalId());
-				if(cnt > 0){
-					// -2 -> if contract union is  in use we can not delete
+				if (cnt > 0) {
 					contractUnion.setUpdateCount(-2);
-				}
-				else{
-					// delete(update) if not in use
+				} else {
 					contractUnion = this.contractUnionDao.saveOrUpdateContractUnion(contractUnion);
 				}
-			}
-			else{
+			} else {
 				Long cnt = contractUnionDao.checkContractUnionExistsOrNot(contractUnion.getUnionLocalId(), contractUnion.getContractId());
-				if(cnt > 0){
-					// -1 -> if contract union is  already exists for this contract id 
+				if (cnt > 0) {
+					// -1 -> if contract union is already exists for this
 					contractUnion.setUpdateCount(-1);
-				}
-				else{
+				} else {
 					// insert/update contract union
 					contractUnion = this.contractUnionDao.saveOrUpdateContractUnion(contractUnion);
+					
 				}
 			}
-			
-			//contractUnion = this.contractUnionDao.saveOrUpdateContractUnion(contractUnion);
+
+			// contractUnion =
+			// this.contractUnionDao.saveOrUpdateContractUnion(contractUnion);
 			BeanUtils.copyProperties(contractUnion, contractUnionDto);
-			if(contractUnionDto.getDeleted() == 0){
+			if (contractUnionDto.getDeleted() == 0) {
 				Union union = this.contractUnionDao.getUnionByUnionLocalId(contractUnionDto.getUnionLocalId());
 				contractUnionDto.setDescription(union.getDescription());
 				contractUnionDto.setParentUnion(union.getParentUnion());
@@ -121,6 +105,7 @@ public class ContractUnionServiceImpl extends ConcurrencyControllServiceUtility 
 			}
 			return contractUnionDto;
 		} catch (Exception e) {
+			e.printStackTrace();
 			throw e;
 		}
 	}
@@ -149,6 +134,7 @@ public class ContractUnionServiceImpl extends ConcurrencyControllServiceUtility 
 			contractUnionDao.copyUnion(contractId, unionLocalId, contractIdTo, unionLocalIdTo, updateUser);
 			return null;
 		} catch (Exception e) {
+			e.printStackTrace();
 			throw e;
 		}
 	}
@@ -166,6 +152,7 @@ public class ContractUnionServiceImpl extends ConcurrencyControllServiceUtility 
 			List<ContractUnionComboDto> contractUnionComboListByContractId = contractUnionDao.getContractUnionComboListByContractId(contractId);
 			return contractUnionComboListByContractId;
 		} catch (Exception e) {
+			e.printStackTrace();
 			throw e;
 		}
 	}
@@ -173,6 +160,4 @@ public class ContractUnionServiceImpl extends ConcurrencyControllServiceUtility 
 	public void setContractUnionDao(ContractUnionDao contractUnionDao) {
 		this.contractUnionDao = contractUnionDao;
 	}
-	
-	
 }

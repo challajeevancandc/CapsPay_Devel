@@ -3,12 +3,13 @@ package com.capspay.dao.setup;
 import java.util.List;
 
 import com.capspay.dto.combo.ContractUnionComboDto;
+import com.capspay.dto.setup.ContractUnionDto;
 import com.capspay.model.setup.ContractUnion;
 import com.capspay.model.setup.Union;
 
 public interface ContractUnionDao {
 	
-	List<ContractUnion> getContractUnionList(final Long contractId);
+	List<ContractUnionDto> getContractUnionList(final Long contractId);
 	
 	ContractUnion saveOrUpdateContractUnion(ContractUnion contractUnions);
 
