@@ -138,7 +138,7 @@ Ext.define('CapsPay.model.setup.FeeType', {
 			},
 			{
 				name : 'notBeforePayDate',
-				type : 'date'
+				type : 'string'
 			},
 			{
 				name : 'minInvoiceAmount',

@@ -83,7 +83,7 @@
 		<!-- and t1.fee_type like #feetype:varchar# local filter enabled-->
 		ORDER BY t1.fee_type,
 			t1.description
-		OFFSET #{startIndex} ROWS FETCH NEXT 101 ROWS ONLY
+		OFFSET #{startIndex} ROWS FETCH NEXT 100 ROWS ONLY
 	      
     </select>
     

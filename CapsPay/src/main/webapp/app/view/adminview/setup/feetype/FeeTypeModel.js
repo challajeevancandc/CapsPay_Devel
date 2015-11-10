@@ -15,7 +15,7 @@ Ext.define('CapsPay.view.adminview.setup.feetype.FeeTypeModel', {
 			autoLoad : true,
 			autoDestroy : true,
 			remoteSort : true,
-			pageSize : Helper.getDefaultPageSize(),
+			pageSize : 100,
 			startIndex : 0,
 			remoteFilter : false,
 			sorters : [ {
