@@ -34,27 +34,29 @@ Ext.define('CapsPay.view.adminview.client.clientotherpaycostcodes.ClientOtherPay
 						// upon model data type
 						modelName : 'CapsPay.model.client.ClientOtherPayCostCode',
 						reference : 'clientOtherPayCostCodeGrid',
-						 tbar : [ { xtype : 'combo',
-								selectOnFocus : true, 
-							  fieldLabel : 'Contract Name',
-							  cls : 'tbLblCls',
-							  labelSeparator : '',
-							  valueField : 'contractId',
-							  displayField : 'contractName', 
-							  emptyText : 'Select Contract...', 
-							  reference : 'contractComboForClientOtherPayCostCode', 
-							  queryMode : 'local', 
-							  width : '50%',
-								maxWidth:450,
-								listConfig : {
-									minWidth : 300
-								},
-								  bind : { 
-									  store :  '{contractList}' 
-								  }, 
-								 listeners : { 
-									 select : 'onContractSelect'
-								}
+						 tbar : [ {
+									xtype : 'combo',
+									selectOnFocus : true,
+									forceSelection : true,
+									fieldLabel : 'Contract Name',
+									cls : 'tbLblCls',
+									labelSeparator : '',
+									valueField : 'contractId',
+									displayField : 'contractName',
+									emptyText : 'Select Contract...',
+									reference : 'contractComboForClientOtherPayCostCode',
+									queryMode : 'local',
+									width : '50%',
+									maxWidth : 450,
+									listConfig : {
+										minWidth : 300
+									},
+									bind : {
+										store : '{contractList}'
+									},
+									listeners : {
+										select : 'onContractSelect'
+									}
 						   }],
 						columns : [ {
 							xtype : 'rownumberer'
