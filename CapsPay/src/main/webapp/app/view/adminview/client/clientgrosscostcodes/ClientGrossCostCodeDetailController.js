@@ -56,12 +56,7 @@ Ext.define('CapsPay.view.adminview.client.clientgrosscostcodes.ClientGrossCostCo
 		}
 	},
 	
-	loadComboStore : function(){
-		
-	},
-	
 	onContractUnionLocalSelect : function(cmb, rec, eOpts) {
-		debugger;
 		var me = this;
 		var contractUnionCmb = me.lookupReference('contractUnoinLocalCmb');
 		var contractUnionScheduleStore = me.getStore('contractUnionScheduleComboListByUnionId');
@@ -73,7 +68,6 @@ Ext.define('CapsPay.view.adminview.client.clientgrosscostcodes.ClientGrossCostCo
 			});
 			contractUnionScheduleStore.load(function(records,operation,success){
 				if(success){
-					debugger;
 					if(contractUnionScheduleStore.getCount() == 1){
 						me.lookupReference('contractUnoinScheduleCmb').select(contractUnionScheduleStore.getAt(0));
 					}
