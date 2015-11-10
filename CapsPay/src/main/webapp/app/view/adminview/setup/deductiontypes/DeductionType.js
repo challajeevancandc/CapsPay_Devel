@@ -44,6 +44,7 @@ Ext.define('CapsPay.view.adminview.setup.deductiontypes.DeductionType', {
 			valueField : 'deductionClassId',
 			displayField : 'description',
 			reference : 'gridDeductionClassCmb',
+			queryMode : 'local',
 			name : 'deductionClassId',
 			width : '50%',
 			maxWidth:400,
