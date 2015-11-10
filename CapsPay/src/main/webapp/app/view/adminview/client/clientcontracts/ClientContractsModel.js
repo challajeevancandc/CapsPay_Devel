@@ -20,6 +20,9 @@ Ext.define('CapsPay.view.adminview.client.clientcontracts.ClientContractsModel',
 							type : 'json',
 							rootProperty : ''
 						}
+					},
+					listeners : {
+						datachanged : 'onStoreDataChange'
 					}
 				},
 				contractList : {
