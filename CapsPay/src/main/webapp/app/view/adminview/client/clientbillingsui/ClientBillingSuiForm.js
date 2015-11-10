@@ -64,7 +64,7 @@ Ext.define('CapsPay.view.adminview.client.clientbillingsui.ClientBillingSuiForm'
 			name : 'state'
 		}, {
 			xtype : 'checkbox',
-			fieldLabel : 'Include Other State Sui Wages In Ytd',
+			fieldLabel : 'Include Other State SUI Wages In YTD',
 			margin : '0 0 0 20',
 			labelWidth : 230,
 			labelAlign : 'left',
