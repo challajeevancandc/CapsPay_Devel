@@ -120,7 +120,7 @@ Ext.define('CapsPay.view.adminview.client.clientgrosscostcodes.ClientGrossCostCo
 					minWidth : 300
 				},
 				maxWidth : 400,
-				allowBlank : false,
+				//allowBlank : false,
 				bind : {
 					store : '{contractUnionComboListByContractId}'
 				},
