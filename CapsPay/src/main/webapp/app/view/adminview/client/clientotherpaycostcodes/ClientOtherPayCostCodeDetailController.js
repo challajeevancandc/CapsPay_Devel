@@ -16,9 +16,8 @@ Ext.define('CapsPay.view.adminview.client.clientotherpaycostcodes.ClientOtherPay
 
 	onContractSelect : function(cmb, rec, eOpts) {
 		var me = this;
-		me.clearComboStore();
+		me.clearComboStore(true, true, true, true);
 		var contractNameCmb = me.lookupReference('contractComboForClientOtherPayCostCode');
-//						me.lookupReference('dspContractType').setValue(cmb.getSelectedRecord().get('contractType'));
 		var clientCmb = Ext.ComponentQuery.query('#headerClientComboItemId')[0];
 		var unionLocalStore = me.getStore('contractUnionComboListByContractId');
 		var store = me.getStore('clientOtherPayCostCodeMappingList');
@@ -32,7 +31,6 @@ Ext.define('CapsPay.view.adminview.client.clientotherpaycostcodes.ClientOtherPay
 				if(success){
 					if(unionLocalStore.getCount() == 1){
 						me.lookupReference('contractUnoinLocalCmb').select(unionLocalStore.getAt(0));
-						
 					}
 				}
 			});
@@ -42,11 +40,6 @@ Ext.define('CapsPay.view.adminview.client.clientotherpaycostcodes.ClientOtherPay
 				'clientId' : clientCmb.getValue()
 			});
 			store.load();
-//							store.load(function(records,operation,success){
-//								if(success){
-//									me.populateWorkZone(rec.get('contractType'),0);
-//								}
-//							});
 			me.populateWorkZone(cmb.getSelectedRecord().get('contractType'));
 			//Searching the save button
 			var saveBtn = Ext.ComponentQuery.query('button[text="Save"]', cmb.up('tabpanel').getActiveTab())[0];
@@ -57,8 +50,6 @@ Ext.define('CapsPay.view.adminview.client.clientotherpaycostcodes.ClientOtherPay
 		}
 	},
 	populateWorkZone : function(contractType) {
-//						var contractType = this.lookupReference('dspContractType');
-//						var contractUnionCmb = this.lookupReference('contractUnoinLocalCmb');
 		var workZoneStore = this.getStore('workZoneComboList');
 		if (contractType) {
 			// To populate WORK zone List based on UnionLocalId and contractType
@@ -71,6 +62,7 @@ Ext.define('CapsPay.view.adminview.client.clientotherpaycostcodes.ClientOtherPay
 	},
 	onContractUnionLocalSelect : function(cmb, rec, eOpts) {
 		var me = this;
+		me.clearComboStore(false, true, true, false);
 		var contractUnionCmb = me.lookupReference('contractUnoinLocalCmb');
 		var contractUnionScheduleStore = me.getStore('contractUnionScheduleComboListByUnionId');
 		
@@ -83,7 +75,6 @@ Ext.define('CapsPay.view.adminview.client.clientotherpaycostcodes.ClientOtherPay
 				if(success){
 					if(contractUnionScheduleStore.getCount() == 1){
 						me.lookupReference('contractUnoinScheduleCmb').select(contractUnionScheduleStore.getAt(0));
-						
 					}
 				}
 			});
@@ -91,6 +82,7 @@ Ext.define('CapsPay.view.adminview.client.clientotherpaycostcodes.ClientOtherPay
 	},
 	onContractUnionLocalScheduleSelect : function(cmb, rec,eOpts) {
 		var me = this;
+		me.clearComboStore(false, false, true, false);
 		var contractUnionScheduleCmb = me.lookupReference('contractUnoinScheduleCmb');
 		var contractUnionScheduleOccStore = me.getStore('contractUnionScheduleOccupationComboListByScheduleId');
 		
@@ -114,28 +106,30 @@ Ext.define('CapsPay.view.adminview.client.clientotherpaycostcodes.ClientOtherPay
 		var me = this;
 		me.onContractSelect(me.lookupReference('contractComboForClientOtherPayCostCode'));
 		me.lookupReference('clientOtherPayCostCodeForm').reset();
-		//me.reloadGrid(me.lookupReference('clientExpenseCostCodeGrid'),	me.lookupReference('clientExpenseCostCodeForm'));
-		
 	},
-		
-	clearComboStore : function() {
+			
+	clearComboStore : function(isUnion, isSchedule, isOccCode, isWorkZone) {
 		var me = this;
-		var unionLocalStore = me.getStore('contractUnionComboListByContractId');
-		unionLocalStore.removeAll();
-		me.lookupReference('contractUnoinLocalCmb').clearValue();
-		//me.lookupReference('contractUnoinLocalCmb').setValue('');
-		var contractUnionScheduleStore = me.getStore('contractUnionScheduleComboListByUnionId');
-		contractUnionScheduleStore.removeAll();
-		me.lookupReference('contractUnoinScheduleCmb').clearValue();
-		//me.lookupReference('contractUnoinScheduleCmb').setValue('');
-		var contractUnionScheduleOccStore = me.getStore('contractUnionScheduleOccupationComboListByScheduleId');
-		contractUnionScheduleOccStore.removeAll();
-		me.lookupReference('contractUnoinScheduleOccupationCmb').clearValue();
-		//me.lookupReference('contractUnoinScheduleOccupationCmb').setValue('');
-		var workZoneStore = me.getStore('workZoneComboList');
-		workZoneStore.removeAll();
-		me.lookupReference('workZoneCmb').clearValue();
-		//me.lookupReference('workZoneCmb').setValue('');
+		if(isUnion){
+			var unionLocalStore = me.getStore('contractUnionComboListByContractId');
+			unionLocalStore.removeAll();
+			me.lookupReference('contractUnoinLocalCmb').clearValue();
+		}
+		if(isSchedule){
+			var contractUnionScheduleStore = me.getStore('contractUnionScheduleComboListByUnionId');
+			contractUnionScheduleStore.removeAll();
+			me.lookupReference('contractUnoinScheduleCmb').clearValue();
+		}
+		if(isOccCode){
+			var contractUnionScheduleOccStore = me.getStore('contractUnionScheduleOccupationComboListByScheduleId');
+			contractUnionScheduleOccStore.removeAll();
+			me.lookupReference('contractUnoinScheduleOccupationCmb').clearValue();
+		}
+		if(isWorkZone){
+			var workZoneStore = me.getStore('workZoneComboList');
+			workZoneStore.removeAll();
+			me.lookupReference('workZoneCmb').clearValue();
+		}
 	},
 	
 	// Saving/Updating the form
@@ -150,11 +144,11 @@ Ext.define('CapsPay.view.adminview.client.clientotherpaycostcodes.ClientOtherPay
 		formFieldValues.contractId = contractNameCmb.getValue();
 		
 		formFieldValues.unionId = me.lookupReference('contractUnoinLocalCmb').getRawValue();
-		formFieldValues.scheduleName = me.lookupReference('contractUnoinScheduleCmb').getSelectedRecord().get('scheduleName');
-		formFieldValues.occupationCode = me.lookupReference('contractUnoinScheduleOccupationCmb').getSelectedRecord().get('occupationCode');
+		formFieldValues.scheduleName = me.lookupReference('contractUnoinScheduleCmb').getRawValue();
+		formFieldValues.occupationCode = me.lookupReference('contractUnoinScheduleOccupationCmb').getValue();
 		formFieldValues.otherPayCode = me.lookupReference('otherPayDefinitionCmb').getRawValue();
 		
-		if(me.currentForm.isValid()){
+		if(me.currentForm.isValid() && this.isValidContent()){
 			if (formFieldValues.clientOtherPayCostCodeId != null && formFieldValues.clientOtherPayCostCodeId != '') { // update the record
 				me.saveFormDetails(me.currentGrid, me.currentForm, formFieldValues, true);
 			} else { // new record saving
@@ -162,6 +156,17 @@ Ext.define('CapsPay.view.adminview.client.clientotherpaycostcodes.ClientOtherPay
 			}
 		}
 	},
+	
+	isValidContent : function() {
+		if (this.lookupReference('contractUnoinScheduleOccupationCmb').getRawValue().trim().length > 0) {
+			if ((this.lookupReference('contractUnoinLocalCmb').getRawValue().length < 0) || (this.lookupReference('contractUnoinScheduleCmb').getRawValue().length < 0)) {
+				Helper.showMessage('Error','If you select an occ code, you must select both the union and schedule before saving.',null,Ext.MessageBox.ERROR);
+				return false;
+			}
+		}
+		return true;
+	},
+	
 	// used this viewmodel initialization function to disable
 	// the save
 	// button when
