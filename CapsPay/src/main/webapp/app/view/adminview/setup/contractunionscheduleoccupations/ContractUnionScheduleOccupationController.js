@@ -23,38 +23,44 @@ Ext.define('CapsPay.view.adminview.setup.contractunionscheduleoccupations.Contra
 	},
 	onContractSelect : function(cmb, rec, eOpts) {
 		//reset the view fields
-		this.resetViewFields();
-		var contractNameCmb = this.lookupReference('gridContractNameCmb');
-		var unionLocalStore = this.getStore('contractUnionComboListByContractId');
+		var me = this;
+		me.clearComboStore();
+		var contractNameCmb = me.lookupReference('gridContractNameCmb');
+		var unionLocalStore = me.getStore('contractUnionComboListByContractId');
 		if (contractNameCmb.getValue()) {
 			// To populate Union Local Combo based on contractID
 			unionLocalStore.getProxy().setExtraParams({
 				'contractId' : contractNameCmb.getValue()
 			});
-			unionLocalStore.load();
-			this.populateWcType(cmb.getSelectedRecord().get('contractType'));
+			unionLocalStore.load(function(records,operation,success){
+				if(success){
+					if(unionLocalStore.getCount() == 1){
+						me.lookupReference('gridContractUnoinLocalCmb').select(unionLocalStore.getAt(0));
+						var selectedRecord = unionLocalStore.getAt(0);
+						var contractUnionCombo = me.lookupReference('gridContractUnoinLocalCmb');
+						contractUnionCombo.select(selectedRecord);
+						contractUnionCombo.fireEvent('select',contractUnionCombo,selectedRecord);
+					}
+				}
+			});
+			me.populateWcType(cmb.getSelectedRecord().get('contractType'));
 		}
 	},
-	
-	resetViewFields : function (){
-		var wcTypeStore = this.getStore('wcTypeComboList');
-		wcTypeStore.removeAll();
-		var unionLocalStore = this.getStore('contractUnionComboListByContractId');
+	clearComboStore : function() {
+		var me = this;
+		var unionLocalStore = me.getStore('contractUnionComboListByContractId');
 		unionLocalStore.removeAll();
-		var contractUnionScheduleStore = this.getStore('contractUnionScheduleComboListByUnionId');
+		me.lookupReference('gridContractUnoinLocalCmb').clearValue();
+		//me.lookupReference('contractUnoinLocalCmb').setValue('');
+		var contractUnionScheduleStore = me.getStore('contractUnionScheduleComboListByUnionId');
 		contractUnionScheduleStore.removeAll();
-		var contractUnionScheduleOccupationStore = this.getStore('setupContractUnionScheduleOccupationList');
-		contractUnionScheduleOccupationStore.removeAll();
-		this.lookupReference('contractUnionScheduleOccupationForm').reset();
-		// Searching the save button
-		var saveBtn = Ext.ComponentQuery.query('button[text="Save"]', this.getView())[0];
-		if (saveBtn) {
-			//enabling save button
-			saveBtn.setDisabled(true);
-		}
-		
+		me.lookupReference('contractUnionScheduleCombo').clearValue();
+		//me.lookupReference('contractUnoinScheduleCmb').setValue('');
+		var workZoneStore = me.getStore('wcTypeComboList');
+		workZoneStore.removeAll();
+		me.lookupReference('workZoneCmb').clearValue();
+		//me.lookupReference('workZoneCmb').setValue('');
 	},
-	
 	onClearBtnClick : function(btn){
 		this.lookupReference('contractUnionScheduleOccupationForm').reset();
 		// load default schedule values
@@ -88,15 +94,24 @@ Ext.define('CapsPay.view.adminview.setup.contractunionscheduleoccupations.Contra
 		}
 	},
 	onContractUnionLocalSelect : function(cmb, rec, eOpts) {
-		var contractUnionCmb = this.lookupReference('gridContractUnoinLocalCmb');
-		var contractUnionScheduleStore = this.getStore('contractUnionScheduleComboListByUnionId');
-		contractUnionScheduleStore.removeAll();
+		var me = this;
+		var contractUnionCmb = me.lookupReference('gridContractUnoinLocalCmb');
+		var contractUnionScheduleStore = me.getStore('contractUnionScheduleComboListByUnionId');
 		if (contractUnionCmb.getValue()) {
 			// To populate Contract Union Schedule List based on UnionLocalId
 			contractUnionScheduleStore.getProxy().setExtraParams({
 				'contractUnionId' : contractUnionCmb.getValue()
 			});
-			contractUnionScheduleStore.load();
+			contractUnionScheduleStore.load(function(records,operation,success){
+				if(success){
+					if(contractUnionScheduleStore.getCount() == 1){
+						var selectedRecord = contractUnionScheduleStore.getAt(0);
+						var contractUnionScheduleCombo = me.lookupReference('contractUnionScheduleCombo');
+						contractUnionScheduleCombo.select(selectedRecord);
+						contractUnionScheduleCombo.fireEvent('select',contractUnionScheduleCombo,selectedRecord);
+					}
+				}
+			});
 		}
 	},
 
@@ -108,7 +123,7 @@ Ext.define('CapsPay.view.adminview.setup.contractunionscheduleoccupations.Contra
 		// Searching the save button
 		var saveBtn = Ext.ComponentQuery.query('button[text="Save"]', this.getView())[0];
 		if (saveBtn) {
-			// enabling save button
+			//enabling save button
 			saveBtn.setDisabled(false);
 		}
 	},

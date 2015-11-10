@@ -65,7 +65,7 @@ Ext.define('CapsPay.view.adminview.setup.contractunionscheduleoccupations.Occupa
 		xtype : 'grid',
 		flex : 1,
 		reference : 'occupationCodeSearchGrid',
-		modelName : 'CapsPay.model.setup.ContractUnionScheduleOccupation',
+		modelName : 'CapsPay.model.setup.ContractUnionScheduleOccupationSearch',
 		autoScroll : true,
 		// title : 'Cost Code Search',
 		columns : [ {

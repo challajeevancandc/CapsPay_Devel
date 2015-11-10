@@ -15,6 +15,7 @@ import org.springframework.web.bind.annotation.RestController;
 import com.capspay.controller.ErrorHandlingController;
 import com.capspay.dto.combo.ContractUnionScheduleOccupationComboDto;
 import com.capspay.dto.setup.ContractUnionScheduleOccupationDto;
+import com.capspay.dto.setup.ContractUnionScheduleOccupationSearchDto;
 import com.capspay.service.setup.ContractUnionScheduleOccupationService;
 
 
@@ -85,9 +86,9 @@ public class ContractUnionScheduleOccupationController extends ErrorHandlingCont
 
 	@RequestMapping(value = "/contractUnionScheduleOccupationController/getContractUnionScheduleOccupationListByColumns", method = RequestMethod.GET)
 	public @ResponseBody
-	List<ContractUnionScheduleOccupationDto> getContractUnionScheduleOccupationListByColumns(String occupationCode, String description) throws Exception {
+	List<ContractUnionScheduleOccupationSearchDto> getContractUnionScheduleOccupationListByColumns(String occupationCode, String description) throws Exception {
 		logger.info("ContractUnionScheduleOccupationController -> getContractUnionScheduleOccupationListByColumns");
-		List<ContractUnionScheduleOccupationDto> contractUnionScheduleOccupationListByColumns = new ArrayList<ContractUnionScheduleOccupationDto>();
+		List<ContractUnionScheduleOccupationSearchDto> contractUnionScheduleOccupationListByColumns = new ArrayList<ContractUnionScheduleOccupationSearchDto>();
 		try {
 			contractUnionScheduleOccupationListByColumns = contractUnionScheduleOccupationService.getContractUnionScheduleOccupationListByColumns(occupationCode, description);
 			return contractUnionScheduleOccupationListByColumns;

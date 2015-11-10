@@ -7,12 +7,13 @@
 Ext.define('CapsPay.view.adminview.setup.contractunionscheduleoccupations.OccupationCodeSearchWindowModel',
 {
 	extend : 'Ext.app.ViewModel',
-	requires : ['CapsPay.model.setup.ContractUnionScheduleOccupation' ],
+	requires : ['CapsPay.model.setup.ContractUnionScheduleOccupation',
+	            'CapsPay.model.setup.ContractUnionScheduleOccupationSearch' ],
 	alias : 'viewmodel.setup-contractunionscheduleoccupations-occupationcodesearch-viewmodel',
 	stores : {
 		/* CostGroupDetails store declaration */
 		occupationCodeSearchList : {
-			model : 'CapsPay.model.setup.ContractUnionScheduleOccupation',
+			model : 'CapsPay.model.setup.ContractUnionScheduleOccupationSearch',
 			autoLoad : false,
 			autoDestroy : true,
 			proxy : {
