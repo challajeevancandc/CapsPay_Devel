@@ -33,7 +33,14 @@ Ext.define('CapsPay.view.adminview.client.clienttruckloadingdates.ClientTruckLoa
 				saveBtn.setDisabled(false);
 			}
 		},
-		
+		// Refreshing the grid data
+		onRefreshBtnClick : function(btn) {
+			if(this.lookupReference('yearCmbForClientTruckLoadingDate').getRawValue().trim() == "") {
+				var gridStore = this.lookupReference('clientTruckLoadingDateGrid').getStore();
+				gridStore.getProxy().setExtraParams({});
+			}
+			this.reloadGrid(this.lookupReference(this.getView().gridReference),	this.lookupReference(this.getView().formReference));
+		},
 		//overriding save functionality
 		onSaveBtnClick : function(btn) {
 			this.currentForm = this.lookupReference('clientTruckLoadingDateForm');
