@@ -42,7 +42,9 @@ public class CostGroupDetailServiceImpl implements CostGroupDetailService {
 		if (tk1Value == null || tk1Value == "") {
 			tk1Value = "%";
 		}
-		
+		if (categoryTypeId == null) {
+			categoryTypeId = 0L;
+		}
 		List<CostGroupDetailDto> costGroupDetailList = costGroupDetailDao.getCostGroupDetailList(eorId, costGroupId, tk1Value, categoryTypeId, tk2Value, tk3Value, tk4Value, tk5Value);
 		logger.info("CostGroupDetailServiceImpl -> getCostGroupDetailList testubg");
 		return costGroupDetailList;
