@@ -110,7 +110,7 @@ Ext.define('CapsPay.view.adminview.client.clientgrosscostcodes.ClientGrossCostCo
 				queryMode : 'local',
 				name : 'contractId',
 				listeners : {
-					change : 'onContractSelect'
+					select : 'onContractSelect'
 				}
 			}, {
 				xtype : 'combo',
@@ -127,11 +127,11 @@ Ext.define('CapsPay.view.adminview.client.clientgrosscostcodes.ClientGrossCostCo
 				valueField : 'contractUnionId',
 				displayField : 'unionId',
 				queryMode : 'local',
-				forceSelection : true,
+				//forceSelection : true,
 				name : 'contractUnionId',
 				reference : 'contractUnoinLocalCmb',
 				listeners : {
-					change : 'onContractUnionLocalSelect'
+					select : 'onContractUnionLocalSelect'
 				}
 			}, {
 				xtype : 'combo',
@@ -145,11 +145,11 @@ Ext.define('CapsPay.view.adminview.client.clientgrosscostcodes.ClientGrossCostCo
 				valueField : 'contractUnionScheduleId',
 				displayField : 'scheduleName',
 				queryMode : 'local',
-				forceSelection : true,
+				//forceSelection : true,
 				name : 'contractUnionScheduleId',
 				reference : 'contractUnoinScheduleCmb',
 				listeners : {
-					change : 'onContractUnionLocalScheduleSelect'
+					select : 'onContractUnionLocalScheduleSelect'
 				}
 			}, {
 				xtype : 'combo',
@@ -169,7 +169,7 @@ Ext.define('CapsPay.view.adminview.client.clientgrosscostcodes.ClientGrossCostCo
 		                  '</tpl>'
 				),
 				queryMode : 'local',
-				forceSelection : true,
+				//forceSelection : true,
 				reference : 'contractUnoinScheduleOccupationCmb',
 				name : 'contractUnionScheduleOccupationId'
 			}, {
