@@ -20,7 +20,7 @@ Ext.define('CapsPay.view.navigation.NavigationPanel', {
 		align : 'stretch'
 	},
 	//border:true,
-	tbar : [ '->', {
+	/*tbar : [ '->', {
 		xtype : 'combo',
 		fieldLabel : 'Theme',
 		labelSeparator : '',
@@ -37,7 +37,7 @@ Ext.define('CapsPay.view.navigation.NavigationPanel', {
 			select : 'onThemeChange',
 			afterrender : 'onThemeComboRender'
 		}
-	} ],
+	} ],*/
 	items : [ {
 		xtype : 'treepanel',
 		useArrows : true,
