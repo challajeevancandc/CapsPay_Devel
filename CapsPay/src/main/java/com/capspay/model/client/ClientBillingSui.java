@@ -50,7 +50,7 @@ public class ClientBillingSui implements Serializable {
 	private Integer year;
 	
 	@Column(name = "effective_date")
-	private Date effectiveDate;
+	private String effectiveDate;
 	
 	@Column(name = "update_datetime")
 	private Date updateDatetime;
@@ -128,11 +128,11 @@ public class ClientBillingSui implements Serializable {
 		this.year = year;
 	}
 
-	public Date getEffectiveDate() {
+	public String getEffectiveDate() {
 		return effectiveDate;
 	}
 
-	public void setEffectiveDate(Date effectiveDate) {
+	public void setEffectiveDate(String effectiveDate) {
 		this.effectiveDate = effectiveDate;
 	}
 

@@ -101,7 +101,14 @@ Ext.define('CapsPay.view.adminview.client.clientbillingsui.ClientBillingSuiContr
 				this.getStore('clientBillingSuiYearComboList').reload();
 			}
 	    },
-	
+		// Refreshing the grid data
+		onRefreshBtnClick : function(btn) {
+			if(this.lookupReference('clientBillingSuiYearCmb').getRawValue().trim() == "") {
+				var gridStore = this.lookupReference('clientBillingSuiGrid').getStore();
+				gridStore.getProxy().setExtraParams({});
+			}
+			this.reloadGrid(this.lookupReference(this.getView().gridReference),	this.lookupReference(this.getView().formReference));
+		},
 	//overriding save functionality
 	onSaveBtnClick : function(btn) {
 		this.currentForm = this.lookupReference('clientBillingSuiForm');
