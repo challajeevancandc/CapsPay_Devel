@@ -121,6 +121,7 @@ Ext.define('CapsPay.view.adminview.system.nonsymmetrytax.NonSymmetryTaxForm', {
 				bind : {
 					store : '{eorList}'
 				},
+				reference : 'eorCmb',
 				name : 'eorId',
 				listeners : {
 					change : 'onEorSelect'
@@ -351,6 +352,7 @@ Ext.define('CapsPay.view.adminview.system.nonsymmetrytax.NonSymmetryTaxForm', {
 					listConfig : {
 						minWidth : 400
 					},
+					reference : 'employeeTypeCmb',
 					name : 'employeeTypeId'
 				}, {
 					xtype : 'combo',

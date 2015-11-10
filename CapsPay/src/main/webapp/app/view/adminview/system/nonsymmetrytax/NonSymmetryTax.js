@@ -28,6 +28,9 @@ Ext.define('CapsPay.view.adminview.system.nonsymmetrytax.NonSymmetryTax', {
 	},
 	items : [ {
 		xtype : 'customgrid',
+		// this model name property is used to add column level
+		// filter based upon model data type
+		modelName : 'CapsPay.model.system.NonSymmetryTax',
 		reference  : 'nonSymmetryTaxGrid',
 		columns : [ {
 			xtype : 'rownumberer', 

@@ -24,7 +24,6 @@ Ext.define('CapsPay.view.adminview.system.nonsymmetrytax.NonSymmetryTaxControlle
 			'eorId' : eorId.getValue()
 		});
 		clientStore.getStore().load();
-		
     },
     
     onGridRecordSelect : function(view, selectedRecord, item, index, event) {
@@ -40,7 +39,6 @@ Ext.define('CapsPay.view.adminview.system.nonsymmetrytax.NonSymmetryTaxControlle
 			// calling this mixin function to enable the toolbar
 			// buttons like save/delete/duplicate
 			this.enableButtonsOnRecordSelection(this.currentForm);
-			
 			//Load effective dated rows combo store
 			var nonSymmetryTaxClientListStore = this.getStore('systemNonSymmetryTaxClientList');
 			nonSymmetryTaxClientListStore.getProxy().setExtraParams({
@@ -55,7 +53,6 @@ Ext.define('CapsPay.view.adminview.system.nonsymmetrytax.NonSymmetryTaxControlle
 						if (nonSymmetryTaxClientListStore) {
 			            	var json = [];
 			    			var deactivatedSets = "";
-			    			//debugger;
 				            for(var i =0 ; i < nonSymmetryTaxClientListStore.getCount() ; i++) {
 				                if (nonSymmetryTaxClientListStore.getAt(i).data.clientId) {
 				                    if (deactivatedSets.length > 0) deactivatedSets += '","';
@@ -78,6 +75,9 @@ Ext.define('CapsPay.view.adminview.system.nonsymmetrytax.NonSymmetryTaxControlle
     	me.currentForm = me.lookupReference('nonSymmetryTaxForm');
 		me.currentGrid = me.lookupReference('nonSymmetryTaxGrid');
 		var nonSymmetryTax = me.lookupReference('nonSymmetryTax').getValues();
+		nonSymmetryTax.taxType = me.lookupReference('taxTypeCombo').getSelectedRecord().get('taxType');
+		nonSymmetryTax.corpCode = me.lookupReference('eorCmb').getRawValue();
+		nonSymmetryTax.employeeType = me.lookupReference('employeeTypeCmb').getSelectedRecord().get('employeeType');
 		var nonSymmetryTaxClientDtoList = [];
 		var itemSelectorFieldList = me.lookupReference('clientItemSelectorField').getValue();
         for(var i =0 ; i < itemSelectorFieldList.length ; i++) {
@@ -94,7 +94,7 @@ Ext.define('CapsPay.view.adminview.system.nonsymmetrytax.NonSymmetryTaxControlle
 			if (formFieldValues.nonSymmetryTaxId != null && formFieldValues.nonSymmetryTaxId != '') { 
 				me.saveFormDetails(me.currentGrid, me.currentForm, formFieldValues, true);
 			} else { // new record saving
-				me.sav8eFormDetails(me.currentGrid, me.currentForm, formFieldValues, false);
+				me.saveFormDetails(me.currentGrid, me.currentForm, formFieldValues, false);
 			}
 		}
     },
