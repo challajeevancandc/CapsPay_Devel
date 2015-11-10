@@ -114,17 +114,26 @@ Ext.define('CapsPay.view.adminview.setup.wcgroupdetails.WcGroupDetails', {
 			flex : 1,
 			dataIndex : 'wcCode'
 		}, {
-			xtype: 'checkcolumn',
+			//xtype: 'checkcolumn',
 			text : 'Based On Hours',
 			minWidth : 150,
 			flex : 1,
-			dataIndex : 'isBasedOnHours'
+			dataIndex : 'isBasedOnHours',
+			align : 'center',
+			renderer : function(value, metaData, record, rowIndex, colIndex, store, view) {
+			 	 var checked = parseInt(value);
+			 	 return '<img src="resources/images/' + (checked ? "checked.gif" : "unchecked.gif") + '">';
+			}
 		}, {
-			xtype: 'checkcolumn',
 			text : 'Exclude Corps',
 			minWidth : 120,
 			flex : 1,
-			dataIndex : 'isExcludeCorporations'
+			dataIndex : 'isExcludeCorporations',
+			align : 'center',
+			renderer : function(value, metaData, record, rowIndex, colIndex, store, view) {
+			 	 var checked = parseInt(value);
+			 	 return '<img src="resources/images/' + (checked ? "checked.gif" : "unchecked.gif") + '">';
+			}
 		}, {
 			text : 'Rate',
 			minWidth : 200,
