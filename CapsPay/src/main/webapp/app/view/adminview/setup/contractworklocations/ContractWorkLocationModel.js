@@ -15,7 +15,7 @@ Ext.define('CapsPay.view.adminview.setup.contractworklocations.ContractWorkLocat
 		/* Contracts store declaration */
 		setupContractWorkLocationList : {
 			model : 'CapsPay.model.setup.ContractWorkLocation',
-			autoLoad: true,
+			autoLoad: false,
 			proxy : {
 				type : 'ajax',
 				url : 'contractWorkLocationController/getContractWorkLocationList',
