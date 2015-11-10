@@ -151,6 +151,7 @@ Ext.define('CapsPay.view.adminview.setup.mincallsetup.MinCallSetUpForm', {
 		bind : {
 			store : '{workZoneComboList}'
 		},
+		reference : 'workZoneCmb',
 		name : 'workZone'
 	}, {
 		xtype : 'combo',
