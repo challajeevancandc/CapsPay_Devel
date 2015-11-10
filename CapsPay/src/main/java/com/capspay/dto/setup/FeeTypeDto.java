@@ -38,7 +38,7 @@ public class FeeTypeDto implements Serializable {
 	private String status;
 	private BigDecimal notBeforeClientTotalGross;
 	private Integer notBeforeClientPayrollWeeks;
-	private Date notBeforePayDate;
+	private String notBeforePayDate;
 	private BigDecimal minInvoiceAmount;
 	private BigDecimal minPersonInvoiceAmount;
 	private BigDecimal capPersonInvoiceAmount;
@@ -301,11 +301,11 @@ public class FeeTypeDto implements Serializable {
 		this.notBeforeClientPayrollWeeks = notBeforeClientPayrollWeeks;
 	}
 
-	public Date getNotBeforePayDate() {
+	public String getNotBeforePayDate() {
 		return notBeforePayDate;
 	}
 
-	public void setNotBeforePayDate(Date notBeforePayDate) {
+	public void setNotBeforePayDate(String notBeforePayDate) {
 		this.notBeforePayDate = notBeforePayDate;
 	}
 

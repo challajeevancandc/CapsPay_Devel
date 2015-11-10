@@ -124,7 +124,7 @@ public class FeeType implements Serializable {
 	private Integer notBeforeClientPayrollWeeks;
 	
 	@Column(name = "not_before_pay_date")
-	private Date notBeforePayDate;
+	private String notBeforePayDate;
 	
 	@Column(name = "min_invoice_amt")
 	private BigDecimal minInvoiceAmount;
@@ -408,11 +408,11 @@ public class FeeType implements Serializable {
 		this.notBeforeClientPayrollWeeks = notBeforeClientPayrollWeeks;
 	}
 
-	public Date getNotBeforePayDate() {
+	public String getNotBeforePayDate() {
 		return notBeforePayDate;
 	}
 
-	public void setNotBeforePayDate(Date notBeforePayDate) {
+	public void setNotBeforePayDate(String notBeforePayDate) {
 		this.notBeforePayDate = notBeforePayDate;
 	}
 
