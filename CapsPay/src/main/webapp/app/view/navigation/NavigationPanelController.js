@@ -4,21 +4,23 @@
  * @author kshahu
  */
 
-Ext.define('CapsPay.view.navigation.NavigationPanelController',
-{
+Ext.define('CapsPay.view.navigation.NavigationPanelController', {
 	extend : 'Ext.app.ViewController',
 	alias : 'controller.navigationctrl',
-	onThemeComboRender : function() {
+	
+	/*onThemeComboRender : function() {
 		this.lookupReference('themeCmb').setValue(
 				sessionStorage.getItem('newTheme'));
-	},
-	onThemeChange : function(cmb, record) {
+	},*/
+	
+	/*onThemeChange : function(cmb, record) {
 		// Adding new them into session storage
 		sessionStorage.removeItem('newTheme');
 		sessionStorage.setItem('newTheme', cmb.getValue());
 		// reload page after the change
 		window.location.reload();
-	},
+	},*/
+	
 	onMenuRender : function(store,records,success){
 		if(store.getCount() > 0) {
 			for(var i =0 ; i<store.data.items.length;) {

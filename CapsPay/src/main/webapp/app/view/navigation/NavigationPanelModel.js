@@ -15,7 +15,6 @@ Ext.define('CapsPay.view.navigation.NavigationPanelModel', {
 			autoLoad : true,
 			rootVisible : false,
 			defaultRootProperty : 'children',
-			// defaultRootText:'Admin App',
 			root : {
 				text : 'CapsPay'
 			},
@@ -30,7 +29,9 @@ Ext.define('CapsPay.view.navigation.NavigationPanelModel', {
 			 listeners : {
 				 load : 'onMenuRender'
 			 }
-		},
+		}
+
+		/*,
 
 		themesList : {
 			model : 'CapsPay.model.ComboModel',
@@ -43,7 +44,7 @@ Ext.define('CapsPay.view.navigation.NavigationPanelModel', {
 					rootProperty : 'Themes'
 				}
 			}
-		}
+		}*/
 	}
 // TODO - add data, formulas and/or methods to support your view
 });
