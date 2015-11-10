@@ -39,8 +39,10 @@
     <select id="checkUnionIsInUseOrNot" resultType="java.lang.Integer" parameterType ="java.lang.Long">
 		SELECT COUNT(*)
 		FROM ax_union_local t1
-		INNER JOIN hg_union_contract t2 ON t2.idunionlocal = t1.idunionlocal
-		INNER JOIN em_project_employee t3 ON t3.idcontract = t2.idcontract
+			INNER JOIN hg_union_contract t2 ON t2.idunionlocal = t1.idunionlocal
+			INNER JOIN em_project_employee t3 ON t3.idcontract = t2.idcontract
 		WHERE t1.idunionlocal = #{unionLocalId}
+			AND t2.deleted = 0
+<!-- 			AND t3.deleted = 0 -->
     </select>
 </mapper>

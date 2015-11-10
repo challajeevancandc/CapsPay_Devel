@@ -58,28 +58,26 @@ public class UnionServiceImpl extends ConcurrencyControllServiceUtility implemen
 		Integer rowInUse = 0;
 		try {
 			Union union = new Union();
-			if (unionDto.getUnionLocalId() != null && unionDto.getUnionLocalId() > 0) {
-				union = getEntityById(Union.class,unionDto.getUnionLocalId());
-				checkConcurrencyControl(union.getUpdateCount(),unionDto.getUpdateCount());
-			}
-			BeanUtils.copyProperties(unionDto, union);
-			if(union.getUnionLocalId() == null || union.getUnionLocalId() < 1){
-				union.setUnionLocalId(null);
-				union.setUpdateCount(0);
-			}
-			else{
-				union.setUpdateCount(unionDto.getUpdateCount() + 1);
-			}
-			union.setUpdateDatetime(new Date());
 			if (unionDto.getDeleted() == 1) {
 				rowInUse = this.unionDao.checkUnionIsInUseOrNot(unionDto.getUnionLocalId());
 			}
-			
 			if (rowInUse > 0) {
 				unionDto.setUpdateCount(-2);
 				unionDto.setDeleted(0);
 				union.setDeleted(0);
 			} else {
+				if (unionDto.getUnionLocalId() != null && unionDto.getUnionLocalId() > 0) {
+					union = getEntityById(Union.class, unionDto.getUnionLocalId());
+					checkConcurrencyControl(union.getUpdateCount(), unionDto.getUpdateCount());
+				}
+				BeanUtils.copyProperties(unionDto, union);
+				if (union.getUnionLocalId() == null || union.getUnionLocalId() < 1) {
+					union.setUnionLocalId(null);
+					union.setUpdateCount(0);
+				} else {
+					union.setUpdateCount(unionDto.getUpdateCount() + 1);
+				}
+				union.setUpdateDatetime(new Date());
 				union = this.unionDao.saveOrUpdateUnion(union);
 				BeanUtils.copyProperties(union, unionDto);
 			}
