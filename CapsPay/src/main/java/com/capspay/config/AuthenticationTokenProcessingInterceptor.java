@@ -1,7 +1,6 @@
 package com.capspay.config;
 
 import java.util.Date;
-import java.util.Enumeration;
 
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
@@ -13,17 +12,13 @@ import com.capspay.utils.CapsPayCache;
 
 public class AuthenticationTokenProcessingInterceptor extends HandlerInterceptorAdapter {
 	
-	@SuppressWarnings("unchecked")
 	public boolean preHandle(HttpServletRequest request, HttpServletResponse response, Object handler) throws Exception {
 		boolean validRequest = true;
 		// No security for Java scripts and login page.
 		if (request.getRequestURL() != null && request.getRequestURL().toString().matches("(.*)CapsPay/(.*)Controller/(.*)")
 				&& !request.getRequestURL().toString().contains("/loginController/")) {
-			Enumeration<String> parameterNames = request.getHeaderNames();
 			boolean isSecured = false;
 			// Check whether request contains token or not.
-			System.out.println( request.getHeader("securedtoken"));
-			
 			String securedToken = request.getHeader("securedtoken");
 			if (securedToken != null && !securedToken.isEmpty()) {
 				isSecured = true;

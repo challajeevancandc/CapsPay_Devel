@@ -74,6 +74,7 @@ public class UnionServiceImpl extends ConcurrencyControllServiceUtility implemen
 			if (unionDto.getDeleted() == 1) {
 				rowInUse = this.unionDao.checkUnionIsInUseOrNot(unionDto.getUnionLocalId());
 			}
+			
 			if (rowInUse > 0) {
 				unionDto.setUpdateCount(-2);
 				unionDto.setDeleted(0);

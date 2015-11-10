@@ -381,6 +381,8 @@ $include-capspay-view-adminview-setup-contractuniondeductions-contractuniondeduc
 $include-capspay-view-adminview-setup-contractuniondeductions-contractuniondeductionform: dynamic(true);;
 $include-capspay-view-adminview-setup-contractuniondeductions-contractuniondeductionmodel: dynamic(true);;
 $include-capspay-view-adminview-setup-contractuniondeductions-vendorsearchwindow: dynamic(true);;
+$include-capspay-view-adminview-setup-contractuniondeductions-vendorsearchwindowcontroller: dynamic(true);;
+$include-capspay-view-adminview-setup-contractuniondeductions-vendorsearchwindowmodel: dynamic(true);;
 $include-capspay-view-adminview-setup-contractunions-contractunion: dynamic(true);;
 $include-capspay-view-adminview-setup-contractunions-contractunioncontroller: dynamic(true);;
 $include-capspay-view-adminview-setup-contractunions-contractunionform: dynamic(true);;
