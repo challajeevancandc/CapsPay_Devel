@@ -161,7 +161,7 @@ Ext.define('CapsPay.view.adminview.client.clientgrosscostcodes.ClientGrossCostCo
 							dataIndex : 'updateCount'
 						}, {
 							text : 'UpdateDatetime',
-							minWidth : 120,
+							minWidth : 150,
 							hidden : true,
 							dataIndex : 'updateDatetime'
 						} ],
