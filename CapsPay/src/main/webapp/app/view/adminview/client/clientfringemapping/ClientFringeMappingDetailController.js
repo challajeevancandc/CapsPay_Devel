@@ -63,7 +63,7 @@ Ext.define('CapsPay.view.adminview.client.clientfringemapping.ClientFringeMappin
 	
 	isValidFringeMap : function() {
 		var me = this;
-		debugger;
+		//debugger;
 //		var textTk1Val = me.lookupReference('txtTk1Val');
 		var mapTypeCombo = me.lookupReference('cmbMapType');
 		var textTk1Val = me.lookupReference('txtTk1Val').getValue().toString();

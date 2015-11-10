@@ -47,7 +47,7 @@ Ext.define('CapsPay.model.common.Vendor', {
 			{
 				name : 'country',
 				type : 'string'
-			},/*
+			}/*
 			{
 				name : 'isActive',
 				type : 'int'

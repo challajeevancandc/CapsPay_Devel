@@ -192,7 +192,7 @@ Ext.define(	'CapsPay.view.adminview.setup.contractuniondeductions.ContractUnionD
 				name : 'priority',
 				minValue : 0,
 				decimalPrecision : 0,
-				allowDecimals : false,
+				allowDecimals : false
 			}, {
 				xtype : 'combo',
 				selectOnFocus : true,

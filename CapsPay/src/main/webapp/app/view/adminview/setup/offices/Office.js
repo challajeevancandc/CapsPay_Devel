@@ -54,7 +54,7 @@ Ext.define('CapsPay.view.adminview.setup.offices.Office', {
 			dataIndex : 'isVirtualOffice'
 		}, {
 			text : 'Line 1',
-			dataIndex : 'addressLine1',
+			dataIndex : 'addressLine1'
 			/*hidden : true*/
 		}, {
 			text : 'Line 2',
