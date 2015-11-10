@@ -61,41 +61,39 @@ public class ContractUnionServiceImpl extends ConcurrencyControllServiceUtility 
 		logger.info("ContractUnionServiceImpl -> saveOrUpdateContractUnion");
 		try {
 			ContractUnion contractUnion = new ContractUnion();
-			if (contractUnionDto.getContractUnionId() != null && contractUnionDto.getContractUnionId() > 0) {
-				contractUnion = getEntityById(ContractUnion.class, contractUnionDto.getContractUnionId());
-				checkConcurrencyControl(contractUnion.getUpdateCount(), contractUnionDto.getUpdateCount());
+			Long cnt = 0L;
+			Long count = 0L;
+			
+			if (contractUnionDto.getDeleted() == 1) {
+				cnt = contractUnionDao.checkContractUnionIsInUseOrNot(contractUnion.getUnionLocalId());
 			}
-
-			BeanUtils.copyProperties(contractUnionDto, contractUnion);
-			if (contractUnion.getContractUnionId() == null || contractUnion.getContractUnionId() < 1) {
-				contractUnion.setContractUnionId(null);
-				contractUnion.setUpdateCount(0);
+			if (cnt > 0) {
+				contractUnion.setUpdateCount(-2);
 			} else {
-				contractUnion.setUpdateCount(contractUnionDto.getUpdateCount() + 1);
-			}
-			contractUnion.setUpdateDatetime(new Date());
-
-			if (contractUnion.getDeleted() == 1) {
-				Long cnt = contractUnionDao.checkContractUnionIsInUseOrNot(contractUnion.getUnionLocalId());
-				if (cnt > 0) {
-					contractUnion.setUpdateCount(-2);
-				} else {
-					contractUnion = this.contractUnionDao.saveOrUpdateContractUnion(contractUnion);
+				if (contractUnionDto.getContractUnionId() != null && contractUnionDto.getContractUnionId() > 0) {
+					contractUnion = getEntityById(ContractUnion.class, contractUnionDto.getContractUnionId());
+					checkConcurrencyControl(contractUnion.getUpdateCount(), contractUnionDto.getUpdateCount());
 				}
-			} else {
-				Long cnt = contractUnionDao.checkContractUnionExistsOrNot(contractUnion.getUnionLocalId(), contractUnion.getContractId());
-				if (cnt > 0) {
-					// -1 -> if contract union is already exists for this
+				BeanUtils.copyProperties(contractUnionDto, contractUnion);
+				if (contractUnion.getContractUnionId() == null || contractUnion.getContractUnionId() < 1) {
+					contractUnion.setContractUnionId(null);
+					contractUnion.setUpdateCount(0);
+				} else {
+					contractUnion.setUpdateCount(contractUnionDto.getUpdateCount() + 1);
+				}
+				contractUnion.setUpdateDatetime(new Date());
+				if (contractUnion.getUnionLocalId() != null) {
+					count = contractUnionDao.checkContractUnionExistsOrNot(contractUnion.getUnionLocalId(), contractUnion.getContractId());
+				}
+				if (count > 0) {
 					contractUnion.setUpdateCount(-1);
 				} else {
-					// insert/update contract union
 					contractUnion = this.contractUnionDao.saveOrUpdateContractUnion(contractUnion);
-					
 				}
+				BeanUtils.copyProperties(contractUnion, contractUnionDto);
 			}
+			
 
-			// contractUnion =
-			// this.contractUnionDao.saveOrUpdateContractUnion(contractUnion);
 			BeanUtils.copyProperties(contractUnion, contractUnionDto);
 			if (contractUnionDto.getDeleted() == 0) {
 				Union union = this.contractUnionDao.getUnionByUnionLocalId(contractUnionDto.getUnionLocalId());
