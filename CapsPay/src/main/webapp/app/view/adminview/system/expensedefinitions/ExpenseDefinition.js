@@ -98,9 +98,7 @@ Ext.define('CapsPay.view.adminview.system.expensedefinitions.ExpenseDefinition',
 			minWidth : 100,
 			flex : 1,
 			hidden : true
-		}
-
-		],
+		}],
 		bind : {
 			store : '{systemExpenseDefinitionList}'
 		},

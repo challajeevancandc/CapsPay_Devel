@@ -112,7 +112,7 @@ Ext.define('CapsPay.view.adminview.system.expensedefinitions.ExpenseDefinitionFo
 								minWidth : 350
 							},
 							bind : {
-								store : '{contractList}'
+								store : '{contractComboList}'
 							},
 							submitValue : false,
 							name : 'contractId',
