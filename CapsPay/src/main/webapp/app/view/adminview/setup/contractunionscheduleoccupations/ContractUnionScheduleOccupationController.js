@@ -35,7 +35,7 @@ Ext.define('CapsPay.view.adminview.setup.contractunionscheduleoccupations.Contra
 			unionLocalStore.load(function(records,operation,success){
 				if(success){
 					if(unionLocalStore.getCount() == 1){
-						me.lookupReference('gridContractUnoinLocalCmb').select(unionLocalStore.getAt(0));
+						//me.lookupReference('gridContractUnoinLocalCmb').select(unionLocalStore.getAt(0));
 						var selectedRecord = unionLocalStore.getAt(0);
 						var contractUnionCombo = me.lookupReference('gridContractUnoinLocalCmb');
 						contractUnionCombo.select(selectedRecord);
