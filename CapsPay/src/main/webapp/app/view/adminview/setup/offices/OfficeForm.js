@@ -105,7 +105,6 @@ Ext.define('CapsPay.view.adminview.setup.offices.OfficeForm', {
 				xtype : 'combo',
 				selectOnFocus : true,
 				fieldLabel : 'Country',
-				allowBlank : false,
 				forceSelection : true,
 				bind : {
 					store : '{countryList}'
