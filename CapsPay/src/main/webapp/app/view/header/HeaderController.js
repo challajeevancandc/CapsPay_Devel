@@ -506,6 +506,7 @@ Ext.define('CapsPay.view.header.HeaderController',
             	},
             
             getClientList : function(eorId,clientName, clientId){
+            	var me = this;
             	var clientStore = this.getStore('clientComboList');
             	clientStore.getProxy().setExtraParams({
             		'eorId' : eorId,
@@ -514,6 +515,12 @@ Ext.define('CapsPay.view.header.HeaderController',
             	});
             	clientStore.load(function(records,operation, success){
             		if(success){
+            			if(clientStore.getCount() == 1){
+            				var selectedRecord = clientStore.getAt(0);
+    						var headerClientCombo = me.lookupReference('headerClientCombo');
+    						headerClientCombo.select(selectedRecord);
+    						headerClientCombo.fireEvent('select',headerClientCombo,selectedRecord);
+            			}
             		}
             		
             	});
