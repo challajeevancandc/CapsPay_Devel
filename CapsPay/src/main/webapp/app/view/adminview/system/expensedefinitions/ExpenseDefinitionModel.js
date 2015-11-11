@@ -8,7 +8,7 @@ Ext.define('CapsPay.view.adminview.system.expensedefinitions.ExpenseDefinitionMo
     alias : 'viewmodel.system-expensedefinition-viewmodel',
     requires : ['CapsPay.model.system.ExpenseDefinition'],
 	stores:{
-		systemExpenseDefinitionList:{
+		systemExpenseDefinitionList : {
 			 model : 'CapsPay.model.system.ExpenseDefinition',
 			 autoLoad : true,
 			 timeout : 120000,
@@ -20,6 +20,26 @@ Ext.define('CapsPay.view.adminview.system.expensedefinitions.ExpenseDefinitionMo
 		                rootProperty : ''
 		            }
 		        }
+		},
+		
+		// for contract name combo list
+		contractComboList : {
+			model : 'CapsPay.model.setup.Contracts',
+			autoLoad : true,
+			autoDestroy : true,
+			proxy : {
+				type : 'ajax',
+				url : 'contractController/getContractComboList',
+				extraParams : {
+					filterByParam : 'deleted',
+					orderByParam1 : 'contractName',
+					orderByParam2 : 'contractType'
+				},
+				reader : {
+					type : 'json',
+					rootProperty : ''
+				}
+			}
 		}
 	}
    

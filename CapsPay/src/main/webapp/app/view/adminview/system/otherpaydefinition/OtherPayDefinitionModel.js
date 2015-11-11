@@ -22,6 +22,25 @@ Ext.define('CapsPay.view.adminview.system.otherpaydefinition.OtherPayDefinitionM
 									rootProperty : ''
 								}
 							}
+						},
+						// for contract name combo list
+						contractComboList : {
+							model : 'CapsPay.model.setup.Contracts',
+							autoLoad : true,
+							autoDestroy : true,
+							proxy : {
+								type : 'ajax',
+								url : 'contractController/getContractComboList',
+								extraParams : {
+									filterByParam : 'deleted',
+									orderByParam1 : 'contractName',
+									orderByParam2 : 'contractType'
+								},
+								reader : {
+									type : 'json',
+									rootProperty : ''
+								}
+							}
 						}
 					}
 
