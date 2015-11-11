@@ -18,10 +18,16 @@ Ext.define('CapsPay.view.adminview.reports.reportgroupdetail.ReportGroupDetailCo
 				// load report list based upon report group
 				Helper.getStoreRecordsBasedUponId(store, cmb);
 				// Searching the save button
-				var saveBtn = Ext.ComponentQuery.query('button[text="Save"]',this.getView())[0];
+				// Searching the save button
+				var saveBtn = Ext.ComponentQuery.query('button[text="Save"]', this.getView())[0];
+				var refreshBtn = Ext.ComponentQuery.query('button[text="Refresh"]', this.getView())[0];
 				if (saveBtn) {
 					// enabling save button
 					saveBtn.setDisabled(false);
+				}
+				if (refreshBtn) {
+					// enabling refresh button
+					refreshBtn.setDisabled(false);
 				}
 			},
 			
@@ -35,10 +41,12 @@ Ext.define('CapsPay.view.adminview.reports.reportgroupdetail.ReportGroupDetailCo
 				formFieldValues.reportCode = this.lookupReference('reportCmb').getSelectedRecord().get('reportCode');
 				//Mixin - function to save the form
 				// update the record
-				if (formFieldValues.reportGroupDetailId != null && formFieldValues.reportGroupDetailId != '') { 
-					this.saveFormDetails(this.currentGrid, this.currentForm, formFieldValues, true);
-				} else { // new record saving
-					this.saveFormDetails(this.currentGrid, this.currentForm, formFieldValues, false);
+				if(this.currentForm.isValid()) {
+					if (formFieldValues.reportGroupDetailId != null && formFieldValues.reportGroupDetailId != '') { 
+						this.saveFormDetails(this.currentGrid, this.currentForm, formFieldValues, true);
+					} else { // new record saving
+						this.saveFormDetails(this.currentGrid, this.currentForm, formFieldValues, false);
+					}
 				}
 			},
 			/*
@@ -47,7 +55,12 @@ Ext.define('CapsPay.view.adminview.reports.reportgroupdetail.ReportGroupDetailCo
 			 */
 			initViewModel : function(viewModel) {
 				var saveBtn = Ext.ComponentQuery.query('button[text="Save"]', this.getView())[0];
-				if (saveBtn != undefined)
+				var refreshBtn = Ext.ComponentQuery.query('button[text="Refresh"]', this.getView())[0];
+				if (saveBtn != undefined) {
 					saveBtn.setDisabled(true);
+				}
+				if (refreshBtn != undefined) {
+					refreshBtn.setDisabled(true);
+				}
 			}
 		});
