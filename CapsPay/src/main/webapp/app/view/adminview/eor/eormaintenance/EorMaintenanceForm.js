@@ -61,6 +61,7 @@ Ext.define('CapsPay.view.adminview.eor.eormaintenance.EorMaintenanceForm', {
 				name : 'corpCode',
 				maxLength : 8,
 				labelWidth : 130,
+				allowBlank : false,
 				maxWidth : 220,
 				flex : 1
 			}, {
@@ -70,6 +71,7 @@ Ext.define('CapsPay.view.adminview.eor.eormaintenance.EorMaintenanceForm', {
 				maxWidth : 250,
 				labelWidth : 110,
 				maxLength : 8,
+				allowBlank : false,
 				name : 'mastertaxCode',
 				flex : 1
 			} ]
@@ -77,6 +79,7 @@ Ext.define('CapsPay.view.adminview.eor.eormaintenance.EorMaintenanceForm', {
 			fieldLabel : 'Corp Name',
 			maxLength : 45,
 			maxWidth : 480,
+			allowBlank : false,
 			name : 'corpName'
 		}, {
 			fieldLabel : 'DBA Name',
@@ -121,7 +124,6 @@ Ext.define('CapsPay.view.adminview.eor.eormaintenance.EorMaintenanceForm', {
 			fieldLabel : 'Zip',
 			maxLength : 10,
 			maxWidth : 220,
-			allowBlank : false,
 			reference : 'txtZip',
 			name : 'zip'
 		}, {
@@ -157,6 +159,7 @@ Ext.define('CapsPay.view.adminview.eor.eormaintenance.EorMaintenanceForm', {
 			fieldLabel : 'Export Dir',
 			maxLength : 200,
 			maxWidth : 480,
+			allowBlank : false,
 			name : 'exportDirectory'
 		}, {
 			fieldLabel : 'Accountmate Db',
