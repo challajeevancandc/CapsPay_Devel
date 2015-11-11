@@ -48,7 +48,6 @@ Ext.define('CapsPay.view.adminview.system.wctypes.WcType', {
 			cls : 'tbLblCls',
 			maxWidth : 300,
 			forceSelection : true,
-			allowBlank : false,
 			labelSeparator : '',
 			name : 'contractType',
 			listeners : {
