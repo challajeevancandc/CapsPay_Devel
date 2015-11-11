@@ -72,6 +72,7 @@ Ext.define('CapsPay.view.adminview.system.nonsymmetrytax.NonSymmetryTaxForm', {
 					flex : 1,
 					reference : 'taxTypeCombo',
 					fieldLabel : 'Tax Type',
+					allowBlank : false,
 					name : 'taxTypeId'
 				}, {
 					xtype : 'button',

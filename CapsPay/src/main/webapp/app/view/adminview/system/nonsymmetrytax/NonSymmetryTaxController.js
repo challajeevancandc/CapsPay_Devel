@@ -75,9 +75,9 @@ Ext.define('CapsPay.view.adminview.system.nonsymmetrytax.NonSymmetryTaxControlle
     	me.currentForm = me.lookupReference('nonSymmetryTaxForm');
 		me.currentGrid = me.lookupReference('nonSymmetryTaxGrid');
 		var nonSymmetryTax = me.lookupReference('nonSymmetryTax').getValues();
-		nonSymmetryTax.taxType = me.lookupReference('taxTypeCombo').getSelectedRecord().get('taxType');
+		nonSymmetryTax.taxType = me.lookupReference('taxTypeCombo').getValue();
 		nonSymmetryTax.corpCode = me.lookupReference('eorCmb').getRawValue();
-		nonSymmetryTax.employeeType = me.lookupReference('employeeTypeCmb').getSelectedRecord().get('employeeType');
+		nonSymmetryTax.employeeType = me.lookupReference('employeeTypeCmb').getValue();
 		var nonSymmetryTaxClientDtoList = [];
 		var itemSelectorFieldList = me.lookupReference('clientItemSelectorField').getValue();
         for(var i =0 ; i < itemSelectorFieldList.length ; i++) {
