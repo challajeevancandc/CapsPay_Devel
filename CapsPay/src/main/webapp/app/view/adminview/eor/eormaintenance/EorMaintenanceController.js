@@ -34,12 +34,12 @@ Ext.define('CapsPay.view.adminview.eor.eormaintenance.EorMaintenanceController',
 		this.currentGrid = this.lookupReference('eorMaintenanceGrid');
 		var formFieldValues = this.currentForm.getValues();
 		if(this.currentForm.isValid() && Validation.isValidZipCode(this.lookupReference('cmbCountry'),this.lookupReference('cmbState'),this.lookupReference('txtZip'))){
-		// update the record
-		if (formFieldValues.eorId != null && formFieldValues.eorId != '') { 
-			this.saveFormDetails(this.currentGrid, this.currentForm, formFieldValues, true);
-		} else { // new record saving
-			this.saveFormDetails(this.currentGrid, this.currentForm, formFieldValues, false);
-		}
+			// update the record
+			if (formFieldValues.eorId != null && formFieldValues.eorId != '') { 
+				this.saveFormDetails(this.currentGrid, this.currentForm, formFieldValues, true);
+			} else { // new record saving
+				this.saveFormDetails(this.currentGrid, this.currentForm, formFieldValues, false);
+			}
 		}
 	}
 	
