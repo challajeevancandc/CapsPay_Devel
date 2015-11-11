@@ -60,7 +60,6 @@ Ext
 								cls : 'tbLblCls',
 								forceSelection : true,
 								reference : 'contractTypeCombo',
-								allowBlank : false,
 								name : 'contractType',
 								listeners : {
 									select : 'onContractTypeSelect'
@@ -80,7 +79,6 @@ Ext
 								name : 'workersCompensationId',
 								valueField : 'workersCompensationId',
 								displayField : 'workersCompensationType',
-								allowBlank : false,
 								anchor : '25%',
 								listeners : {
 									select : 'onWorkCompTypeSelect'
