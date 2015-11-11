@@ -244,6 +244,9 @@ Ext.define('CapsPay.view.adminview.eor.bankaccount.BankAccount', {
 		hideCollapseTool : true,
 		header : false,
 		permissionType : 'AaBankAccount',
+		isClearBtn : false,
+		isSaveBtn : false,
+		isDeleteBtn :false,
 		reference : 'bankAccountForm'
 	}
 

@@ -25,13 +25,12 @@ Ext.define('CapsPay.view.adminview.eor.bankaccount.BankAccountController', {
 		var eorCmb = Ext.ComponentQuery.query('#headerEorComboItemId')[0];
 		var formFieldValues = this.currentForm.getValues();
 		formFieldValues.eorId = eorCmb.getValue();
-		
-		
+		if(this.currentForm.isValid()){
 			if (formFieldValues.bankAccountId != null && formFieldValues.bankAccountId != '') { // update the record
 				this.saveFormDetails(this.currentGrid, this.currentForm, formFieldValues, true);
 			} else { // new record saving
 				this.saveFormDetails(this.currentGrid, this.currentForm, formFieldValues, false);
 			}
-		
+		}
 	}
 });
