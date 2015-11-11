@@ -16,7 +16,7 @@ Ext.define('CapsPay.view.adminview.setup.offices.OfficeController', {
 		stateStore.removeAll();
 		this.lookupReference('cmbState').reset();
 		if (countryCombo.getValue() == 'US') {
-			// To populate Union Local Combo based on contractID
+			// To populate state store
 			stateStore.getProxy().setExtraParams({
 			});
 			stateStore.load();
@@ -24,17 +24,13 @@ Ext.define('CapsPay.view.adminview.setup.offices.OfficeController', {
 	},
 	 // Saving/Updating the form
 	onSaveBtnClick : function(btn) {
-		this.currentForm = this.lookupReference(this.getView().formReference);
+		this.currentForm = this.lookupReference('officeForm');
 		var formFieldValues = this.currentForm.getValues();
 		if(this.currentForm.isValid() && Validation.isValidZipCode(this.lookupReference('cmbCountry'),this.lookupReference('cmbState'),this.lookupReference('txtZip'))){
 			if (formFieldValues.officeId != null && formFieldValues.officeId != '') { // update the record
-				this.saveFormDetails(this
-						.lookupReference(this.getView().gridReference),
-						this.currentForm, formFieldValues, true);
+				this.saveFormDetails(this.lookupReference('officeGrid'),this.currentForm, formFieldValues, true);
 			} else { // new record saving
-				this.saveFormDetails(this
-						.lookupReference(this.getView().gridReference),
-						this.currentForm, formFieldValues, false);
+				this.saveFormDetails(this.lookupReference('officeGrid'),this.currentForm, formFieldValues, false);
 			}
 		}
 	}
