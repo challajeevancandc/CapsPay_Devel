@@ -5,7 +5,6 @@ import java.util.List;
 
 import javax.persistence.EntityManager;
 import javax.persistence.PersistenceContext;
-import javax.persistence.Query;
 
 import org.mybatis.spring.SqlSessionTemplate;
 import org.slf4j.Logger;
@@ -56,13 +55,16 @@ public class TrackingKeySetDaoImpl implements TrackingKeySetDao {
 	
 	@SuppressWarnings("unchecked")
 	@Override
-	public List<TrackingKeySet> getCurrentTrackingKeySetDetailByTrackingKeySetId(Long trackingKeySetId) {
+	public List<TrackingKeySetDto> getCurrentTrackingKeySetDetailByTrackingKeySetId(Long trackingKeySetId) {
 		logger.info("TrackingKeySetDaoImpl -> getCurrentTrackingKeySetDetailByTrackingKeySetId");
-		List<TrackingKeySet> TrackingKeySetList = new ArrayList<TrackingKeySet>();
-		Query query = entityManager.createNamedQuery(TrackingKeySet.GET_TRACKING_KEY_SET_LIST_BY_CLIENT_TRACKING_KEY_SET_ID);
+		TrackingKeySetDto trackingKeySet = new TrackingKeySetDto();
+		trackingKeySet.setTrackingKeySetId(trackingKeySetId);
+		List<TrackingKeySetDto> trackingKeySetList = new ArrayList<TrackingKeySetDto>();
+		trackingKeySetList = sessionTemplate.selectList("trackingKeySetSqlMap.getOneSuTrackingKeySetList",trackingKeySet);
+		/*Query query = entityManager.createNamedQuery(TrackingKeySet.GET_TRACKING_KEY_SET_LIST_BY_CLIENT_TRACKING_KEY_SET_ID);
 		query.setParameter("trackingKeySetId", trackingKeySetId);
-		TrackingKeySetList = query.getResultList();
-		return TrackingKeySetList;
+		TrackingKeySetList = query.getResultList();*/
+		return trackingKeySetList;
 	}
 	
 	@Override

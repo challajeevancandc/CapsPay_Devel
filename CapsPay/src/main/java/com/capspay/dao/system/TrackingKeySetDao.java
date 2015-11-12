@@ -12,7 +12,7 @@ public interface TrackingKeySetDao {
 
 	TrackingKeySet saveOrUpdateTrackingKeySet(TrackingKeySet trackingKeySet);
 	
-	List<TrackingKeySet> getCurrentTrackingKeySetDetailByTrackingKeySetId(Long trackingKeySetId);
+	List<TrackingKeySetDto> getCurrentTrackingKeySetDetailByTrackingKeySetId(Long trackingKeySetId);
 	
 	List<TrackingKeySetComboDto> getTrackingKeySetComboList();
 }
