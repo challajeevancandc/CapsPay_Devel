@@ -16,6 +16,26 @@ Ext.define('CapsPay.view.adminview.client.clientotpremiummultipliers.ClientOtPre
 
 					// For  ot based on hours combo store
 					populateOtBasedOnHours : function() {
+						this.setClientName();
+					},
+					
+					// Refreshing the grid data
+					onRefreshBtnClick : function(btn) {
+						if(this.lookupReference('otBasedOnHrsCombo').getRawValue().trim() == "") {
+							var gridStore = this.lookupReference('clientOtPremiumMultiplierGrid').getStore();
+							gridStore.getProxy().setExtraParams({});
+						}
+						this.reloadGrid(this.lookupReference('clientOtPremiumMultiplierGrid'),	this.lookupReference('clientOtPremiumMultiplierForm'));
+						this.setClientName();
+					},
+					
+					// Reseting the form
+					onClearBtnClick : function(btn) {
+						this.resetFormFields(this.lookupReference('clientOtPremiumMultiplierForm'));
+						this.setClientName();
+					},
+					
+					setClientName : function(){
 						var clientCmb = Ext.ComponentQuery.query('#headerClientComboItemId')[0];
 						if(clientCmb.getSelectedRecord()) {
 							this.lookupReference('clientNameDispField').setValue(clientCmb.getSelectedRecord().get('clientName'));
@@ -50,6 +70,10 @@ Ext.define('CapsPay.view.adminview.client.clientotpremiummultipliers.ClientOtPre
 						}
 					},
 
+					onStoreDataChanged : function(){
+						this.setClientName();
+					},
+					
 					//overriding save functionality
 					onSaveBtnClick : function(btn) {
 						this.currentForm = this.lookupReference('clientOtPremiumMultiplierForm');

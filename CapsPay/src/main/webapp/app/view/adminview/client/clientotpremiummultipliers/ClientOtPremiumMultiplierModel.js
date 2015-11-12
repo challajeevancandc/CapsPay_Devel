@@ -19,6 +19,10 @@ Ext.define('CapsPay.view.adminview.client.clientotpremiummultipliers.ClientOtPre
 					type : 'json',
 					rootProperty : ''
 				}
+			},
+			
+			listeners : {
+				datachanged : 'onStoreDataChanged'
 			}
 		},
 		// for OT Based on Hours combo list
