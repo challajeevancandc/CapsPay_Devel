@@ -158,8 +158,8 @@ Ext.define('CapsPay.view.adminview.setup.wcgroupdetails.WcGroupDetails', {
 			flex : 1,
 			dataIndex : 'updateUser'
 		}, {
-			text : 'updateDateTime',
-			minWidth : 130,
+			text : 'UpdateDatetime',
+			minWidth : 150,
 			hidden : true,
 			flex : 1,
 			dataIndex : 'updateDatetime'
