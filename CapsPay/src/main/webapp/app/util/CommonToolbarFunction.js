@@ -290,6 +290,8 @@ Ext.define('CapsPay.util.CommonToolbarFunction', {
 	},
 
 	updateStoreRecord : function(operation, record, currentGrid, currentForm, fieldName, fieldValue) {
+		//resetting the form
+		currentForm.reset();
 		var gridStore = currentGrid.getStore();
 		if (operation == Helper.DELETE_OPERATION) { //To Remove the record from grid store after delete operation success
 			var recordIndex = gridStore.findExact(fieldName, fieldValue);
@@ -309,8 +311,7 @@ Ext.define('CapsPay.util.CommonToolbarFunction', {
 			}
 
 		}
-		//resetting the form
-		currentForm.reset();
+		
 		//Disabling the buttons like delete and duplicate when list reload
 		this.disableButtonsOnListReload(currentForm);
 		//Hide the progress bar upon success of operation
