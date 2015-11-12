@@ -20,6 +20,20 @@ Ext.define('CapsPay.view.adminview.client.clientbillingcontact.ClientBillingCont
 				Helper.getStoreRecordsBasedUponId(clientBillingContactListStore, clientCmb);
 			},
 			
+			onCountrySelect : function(cmb, rec, eOpts) {
+				var me = this;
+				var countryCombo = me.lookupReference('cmbCountry');
+				var stateStore = me.lookupReference('cmbState').getStore();
+				stateStore.removeAll();
+				this.lookupReference('cmbState').reset();
+				if (countryCombo.getValue() == 'US') {
+					// To populate state store
+					stateStore.getProxy().setExtraParams({
+					});
+					stateStore.load();
+				}
+			},
+			
 			//overriding save functionality
 			onSaveBtnClick : function(btn) {
 				this.currentForm = this.lookupReference('clientBillingContactForm');
