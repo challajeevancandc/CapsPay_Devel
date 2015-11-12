@@ -72,6 +72,14 @@ Ext.define('CapsPay.view.adminview.eor.billingsui.BillingSuiController', {
 			this.getStore('yearComboList').reload();
 		}
     },
+	// Refreshing the grid data
+	onRefreshBtnClick : function(btn) {
+		if(this.lookupReference('billingSuiYearCombo').getRawValue().trim() == "") {
+			var gridStore = this.lookupReference('billingSuiGrid').getStore();
+			gridStore.getProxy().setExtraParams({});
+		}
+		this.reloadGrid(this.lookupReference(this.getView().gridReference),	this.lookupReference(this.getView().formReference));
+	},
 	
 	//overriding save functionality
 	onSaveBtnClick : function(btn) {

@@ -14,7 +14,7 @@ public class BillingSuiDto implements Serializable {
 	private Integer year;
 	private Double rate;
 	private Integer includeOtherStateSuiWagesInYtd;
-	private Date effectiveDate;
+	private String effectiveDate;
 	private Date importDateTime;
 	private String importFileName;
 	private Integer deleted = 0;
@@ -81,11 +81,11 @@ public class BillingSuiDto implements Serializable {
 		this.includeOtherStateSuiWagesInYtd = includeOtherStateSuiWagesInYtd;
 	}
 
-	public Date getEffectiveDate() {
+	public String getEffectiveDate() {
 		return effectiveDate;
 	}
 
-	public void setEffectiveDate(Date effectiveDate) {
+	public void setEffectiveDate(String effectiveDate) {
 		this.effectiveDate = effectiveDate;
 	}
 

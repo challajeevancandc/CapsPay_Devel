@@ -2,15 +2,12 @@ package com.capspay.service.eor.impl;
 
 import java.util.ArrayList;
 import java.util.List;
-
 import javax.transaction.Transactional;
-
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
-
 import com.capspay.dao.eor.BillingSuiDao;
 import com.capspay.dto.eor.BillingSuiDto;
 import com.capspay.model.eor.BillingSui;
@@ -67,13 +64,17 @@ public class BillingSuiServiceImpl extends ConcurrencyControllServiceUtility imp
 				checkConcurrencyControl(billingSui.getUpdateCount(),billingSuiDto.getUpdateCount());
 			}
 			BeanUtils.copyProperties(billingSuiDto, billingSui);
-			if(billingSui.getBillingSuiId() <= 0){
+			if (billingSui.getBillingSuiId() <= 0) {
 				billingSui.setBillingSuiId(null);
+			}
+			if (billingSui.getClientId() == 0) {
+				billingSui.setClientId(null);
 			}
 			billingSui = this.billingSuiDao.saveOrUpdateBillingSui(billingSui);
 			BeanUtils.copyProperties(billingSui, billingSuiDto);
 			return billingSuiDto;
 		} catch (Exception e) {
+			e.printStackTrace();
 			throw e;
 		}
 	}
