@@ -23,10 +23,10 @@ Ext.define('CapsPay.view.adminview.client.clientbillingcontact.ClientBillingCont
 			onCountrySelect : function(cmb, rec, eOpts) {
 				var me = this;
 				var countryCombo = me.lookupReference('cmbCountry');
-				var stateStore = me.lookupReference('cmbState').getStore();
+				var stateStore = me.getStore('stateList');
 				stateStore.removeAll();
 				this.lookupReference('cmbState').reset();
-				if (countryCombo.getValue() == 'US') {
+				if (countryCombo.getRawValue() == 'USA') {
 					// To populate state store
 					stateStore.getProxy().setExtraParams({
 					});
