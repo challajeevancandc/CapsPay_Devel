@@ -115,14 +115,16 @@ Ext.define('CapsPay.view.adminview.setup.contractunions.ContractUnionController'
 		
 		var contractId = this.lookupReference('gridContractNameCombo').getValue();
 		var formFieldValues = this.currentForm.getValues();
+			formFieldValues.description= this.lookupReference('unionLocalCombo').getRawValue();
+			formFieldValues.unionId = this.lookupReference('unionLocalCombo').getSelectedRecord().get('unionId');
 		formFieldValues.contractId = contractId;
 		//Mixin - function to save the form
-		if(this.currentForm.isValid()){
-		if (formFieldValues.contractUnionId != null && formFieldValues.contractUnionId != '') { // update the record
-			this.saveFormDetails(this.currentGrid, this.currentForm, formFieldValues, true);
-		} else { // new record saving
-			this.saveFormDetails(this.currentGrid, this.currentForm, formFieldValues, false);
-		}
+		if (this.currentForm.isValid()) {
+			if (formFieldValues.contractUnionId != null && formFieldValues.contractUnionId != '') { // update the record
+				this.saveFormDetails(this.currentGrid, this.currentForm, formFieldValues, true);
+			} else { // new record saving
+				this.saveFormDetails(this.currentGrid, this.currentForm, formFieldValues, false);
+			}
 		}
 	},
 	//move button functionality

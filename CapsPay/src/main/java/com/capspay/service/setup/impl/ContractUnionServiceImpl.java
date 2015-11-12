@@ -63,7 +63,7 @@ public class ContractUnionServiceImpl extends ConcurrencyControllServiceUtility 
 			Long cnt = 0L;
 			Long count = 0L;
 			if (contractUnionDto.getDeleted() == 1) {
-				cnt = contractUnionDao.checkContractUnionIsInUseOrNot(contractUnionDto.getUnionLocalId());
+				cnt = contractUnionDao.checkContractUnionIsInUseOrNot(contractUnionDto.getUnionLocalId(), contractUnionDto.getContractId());
 			}
 			if (cnt > 0) {
 				contractUnionDto.setUpdateCount(-2);
@@ -91,13 +91,6 @@ public class ContractUnionServiceImpl extends ConcurrencyControllServiceUtility 
 				}
 				BeanUtils.copyProperties(contractUnion, contractUnionDto);
 			}
-
-			/*if (contractUnionDto.getDeleted() == 0) {
-				Union union = this.contractUnionDao.getUnionByUnionLocalId(contractUnionDto.getUnionLocalId());
-				contractUnionDto.setDescription(union.getDescription());
-				contractUnionDto.setParentUnion(union.getParentUnion());
-				contractUnionDto.setUnionId(union.getUnionId());
-			}*/
 			return contractUnionDto;
 		} catch (Exception e) {
 			e.printStackTrace();
