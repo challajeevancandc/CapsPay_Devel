@@ -12,6 +12,20 @@ Ext.define('CapsPay.view.adminview.client.clientfees.ClientFeeController', {
 			 */
 			mixins : [ 'CapsPay.util.CommonToolbarFunction' ],
 			alias : 'controller.client-clientfee-viewctrl',
+			
+			// On Grid Data selection populate detail form
+			onGridRecordSelect : function(view, selectedRecord, item, index, event) {
+				if (selectedRecord != undefined) {
+					//Getting the current form object
+					this.currentForm = this.lookupReference(this.getView().formReference);
+					// load record in form
+					this.currentForm.loadRecord(selectedRecord);
+					// calling this mixin function to enable the toolbar
+					// buttons like save/delete/duplicate
+					this.enableButtonsOnRecordSelection(this.currentForm);
+				}
+			},
+			
 			onSaveBtnClick : function(btn) {
 				this.currentForm = this.lookupReference('clientFeeForm');
 				this.currentGrid = this.lookupReference('clientFeeGrid');
