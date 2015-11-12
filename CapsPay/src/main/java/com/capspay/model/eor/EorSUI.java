@@ -58,7 +58,7 @@ public class EorSUI implements Serializable {
 	private Integer includeOtherStateSuiWagesInYtd;
 
 	@Column(name = "effective_date")
-	private Date effectiveDate;
+	private String effectiveDate;
 
 	@Column(name = "import_datetime")
 	private Date importDatetime;
@@ -134,11 +134,11 @@ public class EorSUI implements Serializable {
 		this.includeOtherStateSuiWagesInYtd = includeOtherStateSuiWagesInYtd;
 	}
 
-	public Date getEffectiveDate() {
+	public String getEffectiveDate() {
 		return effectiveDate;
 	}
 
-	public void setEffectiveDate(Date effectiveDate) {
+	public void setEffectiveDate(String effectiveDate) {
 		this.effectiveDate = effectiveDate;
 	}
 

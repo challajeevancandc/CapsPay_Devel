@@ -73,7 +73,14 @@ Ext.define('CapsPay.view.adminview.eor.eorsui.EorSuiController',
 			this.getStore('yearComboList').reload();
 		}
     },
-
+   // Refreshing the grid data
+	onRefreshBtnClick : function(btn) {
+		if(this.lookupReference('eorSuiYearCombo').getRawValue().trim() == "") {
+			var gridStore = this.lookupReference('eorSuiGrid').getStore();
+			gridStore.getProxy().setExtraParams({});
+		}
+		this.reloadGrid(this.lookupReference(this.getView().gridReference),	this.lookupReference(this.getView().formReference));
+	},
 	// overriding save functionality
 	onSaveBtnClick : function(btn) {
 		this.currentForm = this.lookupReference('eorSuiForm');
