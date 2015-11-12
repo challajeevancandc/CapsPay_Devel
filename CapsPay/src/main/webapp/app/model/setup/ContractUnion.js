@@ -22,7 +22,7 @@ Ext.define('CapsPay.model.setup.ContractUnion', {
 			},
 			{
 				name : 'parentUnion',
-				type : 'int'
+				type : 'string'
 			},
 			{
 				name : 'contractId',
