@@ -83,15 +83,20 @@ public class ContractUnionDaoImpl implements ContractUnionDao{
 	 * check  contract union is in use or not before delete
 	 */
 	@Override
-	public Long checkContractUnionIsInUseOrNot(final Long unionLocalId )
+	public Long checkContractUnionIsInUseOrNot(final Long unionLocalId, final Long contractId)
 	{
 		logger.info( "ContractUnionDaoImpl -> checkContractUnionIsInUseOrNot");
 		Long cnt = 0L;
-			Query query = entityManager.createNativeQuery(" SELECT MAX(t1.idUnionLocal) FROM ax_union_local t1 "
-					+ "INNER JOIN hg_union_contract t2 ON t2.idUnionLocal = t1.idUnionLocal "
-					+ "INNER JOIN em_project_employee t3 ON t3.idContract = t2.idContract "
-					+ "WHERE t1.idUnionLocal = :unionLocalId");
+			Query query = entityManager.createNativeQuery("SELECT MAX(t1.idunionlocal) "
+									+ "FROM ax_union_local t1 "
+									+ "INNER JOIN hg_union_contract t2 ON t2.idunionlocal=t1.idunionlocal AND t2.Deleted=0 "
+									+ "INNER JOIN em_project_employee t3 ON t3.idcontract=t2.idcontract AND t3.idunioncontract=t2.idunioncontract "
+									+ "AND t3.deleted=0 "
+									+ "WHERE t1.idunionlocal = :unionLocalId "
+									+ "AND t2.idcontract = :contractId "
+									+ "AND t1.deleted=0");
 			query.setParameter("unionLocalId", unionLocalId);
+			query.setParameter("contractId", contractId);
 			Number count = (Number)query.getSingleResult();
 			if(count != null)
 			cnt = count.longValue();
