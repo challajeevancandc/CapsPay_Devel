@@ -86,6 +86,8 @@
 		<mapper resource="mybatis/costGroupSqlMap.xml"/>
 		<mapper resource="mybatis/clientOtPremiumMultiplierSqlMap.xml"/>
 		<mapper resource="mybatis/restViolationRulesqlmap.xml"/>
+		<mapper resource="mybatis/contractSqlMap.xml"/>
+		
 	</mappers>
 	
 </configuration>

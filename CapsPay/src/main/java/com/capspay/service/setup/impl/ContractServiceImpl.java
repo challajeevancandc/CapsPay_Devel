@@ -78,27 +78,38 @@ public class ContractServiceImpl extends ConcurrencyControllServiceUtility imple
 	@Override
 	public ContractDto saveOrUpdateContract(ContractDto contractDto) throws Exception {
 		logger.info("contractsServiceImpl -> saveOrUpdateContract");
+		Integer count = 0;
 		try {
-			Contract contract = new Contract();
-			if (contractDto.getContractId() != null && contractDto.getContractId() > 0) {
-				contract = getEntityById(Contract.class, contractDto.getContractId());
-				checkConcurrencyControl(contract.getUpdateCount(), contractDto.getUpdateCount());
+			if (contractDto.getDeleted() == 1) {
+				count = this.contractDao.isContractInUse(contractDto.getContractId());
 			}
-			BeanUtils.copyProperties(contractDto, contract);
-			if (contract.getContractId() == null || contract.getContractId() < 1) {
-				contract.setContractId(null);
-				contract.setUpdateCount(0);
+			
+			if (count > 0) {
+				contractDto.setUpdateCount(-2);
+				contractDto.setDeleted(0);
 			} else {
-				contract.setUpdateCount(contractDto.getUpdateCount() + 1);
+				Contract contract = new Contract();
+				if (contractDto.getContractId() != null && contractDto.getContractId() > 0) {
+					contract = getEntityById(Contract.class, contractDto.getContractId());
+					checkConcurrencyControl(contract.getUpdateCount(), contractDto.getUpdateCount());
+				}
+				BeanUtils.copyProperties(contractDto, contract);
+				if (contract.getContractId() == null || contract.getContractId() < 1) {
+					contract.setContractId(null);
+					contract.setUpdateCount(0);
+				} else {
+					contract.setUpdateCount(contractDto.getUpdateCount() + 1);
+				}
+				contract.setUpdateDatetime(new Date());
+				contract = this.contractDao.saveOrUpdateContract(contract);
+				if (contractDto.getIsCopyContract() == 1) {
+					this.contractDao.copyContract(contractDto.getFromContractId(), contract.getContractId(), contractDto.getUpdateUser());
+				}
+				BeanUtils.copyProperties(contract, contractDto);
 			}
-			contract.setUpdateDatetime(new Date());
-			contract = this.contractDao.saveOrUpdateContract(contract);
-			if (contractDto.getIsCopyContract() == 1) {
-				this.contractDao.copyContract(contractDto.getFromContractId(), contract.getContractId(), contractDto.getUpdateUser());
-			}
-			BeanUtils.copyProperties(contract, contractDto);
 			return contractDto;
-		} catch(Exception e){
+		} catch(Exception e) {
+			e.printStackTrace();
 			throw e;
 		}
 	}
@@ -119,6 +130,7 @@ public class ContractServiceImpl extends ConcurrencyControllServiceUtility imple
 			}
 			return contractComboDtoList;
 		} catch(Exception e) {
+			e.printStackTrace();
 			throw e;
 		}
 	}

@@ -22,7 +22,7 @@ Ext.define('CapsPay.util.Validation', {
 			 
 			'spaceNotAllowed' : function() {
 //				var re = /^\d{3}-\d{2}-\d{4}$/;
-				var re = /^[-_a-zA-Z0-9!@#$%&()_{}]+(\s+[-_a-zA-Z0-9!@#$%&()_{}]+)*$/;
+				var re = /^[-_a-zA-Z0-9!@#$%&()_{}]+(\s+[-_a-zA-Z0-9!@#$%&+//,()_{}]+)*$/;
 				return function(v) {
 					return re.test(v);
 				};
