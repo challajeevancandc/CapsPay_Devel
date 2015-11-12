@@ -34,7 +34,11 @@ Ext.define('CapsPay.view.adminview.client.clientgrosscostcodes.ClientGrossCostCo
 			unionLocalStore.load(function(records,operation,success){
 				if(success){
 					if(unionLocalStore.getCount() == 1){
-						me.lookupReference('contractUnoinLocalCmb').select(unionLocalStore.getAt(0));
+						//me.lookupReference('contractUnoinLocalCmb').select(unionLocalStore.getAt(0));
+						var selectedRecord = unionLocalStore.getAt(0);
+						var unionCombo = me.lookupReference('contractUnoinLocalCmb');
+						unionCombo.select(selectedRecord);
+						unionCombo.fireEvent('select',unionCombo,selectedRecord);
 					}
 				}
 			});
@@ -116,7 +120,10 @@ Ext.define('CapsPay.view.adminview.client.clientgrosscostcodes.ClientGrossCostCo
 			contractUnionScheduleStore.load(function(records,operation,success){
 				if(success){
 					if(contractUnionScheduleStore.getCount() == 1){
-						me.lookupReference('contractUnoinScheduleCmb').select(contractUnionScheduleStore.getAt(0));
+						var selectedRecord = contractUnionScheduleStore.getAt(0);
+						var scheduleCombo = me.lookupReference('contractUnoinScheduleCmb');
+						scheduleCombo.select(selectedRecord);
+						scheduleCombo.fireEvent('select',scheduleCombo,selectedRecord);
 					}
 				}
 			}
@@ -137,7 +144,10 @@ Ext.define('CapsPay.view.adminview.client.clientgrosscostcodes.ClientGrossCostCo
 			contractUnionScheduleOccStore.load( function(records,operation,success){
 				if(success){
 					if(contractUnionScheduleOccStore.getCount() == 1){
-						me.lookupReference('contractUnoinScheduleOccupationCmb').select(contractUnionScheduleOccStore.getAt(0));
+						var selectedRecord = contractUnionScheduleOccStore.getAt(0);
+						var occupationCombo = me.lookupReference('contractUnoinScheduleOccupationCmb');
+						occupationCombo.select(selectedRecord);
+						occupationCombo.fireEvent('select',occupationCombo,selectedRecord);
 					}
 				}
 			});
