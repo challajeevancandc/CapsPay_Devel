@@ -153,7 +153,10 @@ Ext.define('CapsPay.view.adminview.client.clientbillingcontact.ClientBillingCont
 					value : Helper.getDefaultCountry(),
 					queryMode : 'local',
 					reference : 'cmbCountry',
-					name : 'country'
+					name : 'country',
+					listeners : {
+						change : 'onCountrySelect'
+					}
 				} ]
 			}, {
 				xtype : 'customtextfield',
