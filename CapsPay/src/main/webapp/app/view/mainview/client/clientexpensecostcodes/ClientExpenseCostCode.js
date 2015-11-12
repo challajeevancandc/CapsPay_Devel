@@ -191,8 +191,8 @@ Ext.define('CapsPay.view.mainview.client.clientexpensecostcodes.ClientExpenseCos
 							hidden : true,
 							dataIndex : 'updateCount'
 						}, {
-							text : 'UpdateDateTime',
-							minWidth : 120,
+							text : 'UpdateDatetime',
+							minWidth : 150,
 							hidden : true,
 							dataIndex : 'updateDatetime'
 						} ],
