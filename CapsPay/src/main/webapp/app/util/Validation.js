@@ -74,7 +74,7 @@ Ext.define('CapsPay.util.Validation', {
 		var zipValue = zipField.getValue() == null ? '': zipField.getValue().toString();
 		
 		//Require a valid State if the country is either US or CA.
-		if((countryValue == 'US' || countryValue == 'CA') && stateValue.trim().length == 0){
+		if((countryValue == 'US' || countryValue == 'USA' || countryValue == 'CA') && stateValue.trim().length == 0){
 			Helper.showMessage('State Error','State must not be blank if the country is either USA or Canada.',null,Ext.MessageBox.ERROR);
 			stateField.focus();
 			return false;
@@ -85,7 +85,7 @@ Ext.define('CapsPay.util.Validation', {
 			return false;
 		}
 		//Require a valid ZIP if the country is US
-		if(countryValue == 'US' && !(regExp1.test(zipValue.trim()) || regExp2.test(zipValue.trim()))){
+		if((countryValue == 'US' || countryValue == 'USA') && !(regExp1.test(zipValue.trim()) || regExp2.test(zipValue.trim()))){
 			Helper.showMessage('Zip Error','Zip is not valid for a '+countryField.getRawValue()+' address.',null,Ext.MessageBox.ERROR);
 			zipField.focus();
 			return false;
