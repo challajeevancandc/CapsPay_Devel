@@ -6,8 +6,10 @@ import javax.persistence.EntityManager;
 import javax.persistence.PersistenceContext;
 import javax.persistence.Query;
 
+import org.mybatis.spring.SqlSessionTemplate;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Repository;
 
 import com.capspay.dao.setup.ContractDao;
@@ -25,6 +27,9 @@ public class ContractDaoImpl implements ContractDao {
 
 	@PersistenceContext
 	private EntityManager entityManager;
+	
+	@Autowired
+	private SqlSessionTemplate sessiontemplate;
 
 	@Override
 	@SuppressWarnings("unchecked")
@@ -60,19 +65,8 @@ public class ContractDaoImpl implements ContractDao {
 	 */
 	@Override
 	public Contract saveOrUpdateContract(Contract contract) {
-
 		logger.info("ContractDaoImpl -> saveOrUpdateContract");
-		if (contract.getDeleted() == 1) {
-			Long cnt = checkContractIsInUseOrNot(contract.getContractId());
-			if (cnt > 0) {
-				contract.setUpdateCount(-2);
-			} else {
-				contract = entityManager.merge(contract);
-			}
-		} else {
-			contract = entityManager.merge(contract);
-		}
-		return contract;
+		return entityManager.merge(contract);
 	}
 	
 
@@ -81,21 +75,12 @@ public class ContractDaoImpl implements ContractDao {
 	 * @param contractId
 	 * @return
 	 */
-	
-	public Long checkContractIsInUseOrNot(final Long contractId )
-	{
-		logger.info("ContractDaoImpl -> checkContractIsInUseOrNot");
-		Long cnt = 0L;
-		Query query = entityManager.createNativeQuery("SELECT MAX(epe.idContract) as inUse "
-						+ "FROM hg_contract t1 INNER JOIN em_project_employee epe  ON t1.idcontract = epe.idContract "
-						+ "WHERE t1.idContract = :contractId AND t1.Deleted = 0");
-		query.setParameter("contractId", contractId);
-		Number count = (Number) query.getSingleResult();
-		if (count != null)
-			cnt = count.longValue();
-		return cnt;
+	@Override
+	public Integer isContractInUse(final Long contractId) {
+		logger.info("ContractDaoImpl -> isContractInUse");
+		return sessiontemplate.selectOne("contractSqlMap.isContractInUse", contractId);
 	}
-
+	
 	/**
 	 * to get the all Contract Combo list
 	 * 
@@ -122,5 +107,7 @@ public class ContractDaoImpl implements ContractDao {
 	public void setEntityManager(EntityManager entityManager) {
 		this.entityManager = entityManager;
 	}
+
+	
 
 }
