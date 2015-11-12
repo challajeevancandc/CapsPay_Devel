@@ -47,7 +47,7 @@ Ext.define('CapsPay.view.adminview.setup.contracts.ContractsModel', {
 			model:'CapsPay.model.setup.Contracts',
 			 autoLoad: true,
 			 autoDestroy:true,
-			 remoteSort:true,
+			 remoteSort:false,
 			 pageSize: Helper.getDefaultPageSize(),
 			 startIndex: 0,
 			 remoteFilter:false,
