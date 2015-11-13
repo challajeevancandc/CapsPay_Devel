@@ -70,7 +70,7 @@ public class ClientBillingSui implements Serializable {
 	@Column(name = "update_count")
 	private Integer updateCount = 0;
 	
-	@Column(name = "updateUser")
+	@Column(name = "update_user")
 	private Long updateUser;
 	
 	@Column(name = "create_datetime", updatable = false)

@@ -1,13 +1,16 @@
 package com.capspay.service.eor.impl;
 
-import java.util.ArrayList;
+import java.util.Date;
 import java.util.List;
+
 import javax.transaction.Transactional;
+
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+
 import com.capspay.dao.eor.BillingSuiDao;
 import com.capspay.dto.eor.BillingSuiDto;
 import com.capspay.model.eor.BillingSui;
@@ -34,18 +37,12 @@ public class BillingSuiServiceImpl extends ConcurrencyControllServiceUtility imp
 	 * BillingSui dtos.
 	 */
 	@Override
-	public List<BillingSuiDto> getBillingSuiList(Long ideor, Integer year) throws Exception {
+	public List<BillingSuiDto> getBillingSuiList(Long eorId, Integer year) throws Exception {
 		logger.info("BillingSuiServiceImpl -> getBillingSuiList");
 		try {
-			List<BillingSui> billingSuiList = billingSuiDao.getBillingSuiList(ideor, year);
-			List<BillingSuiDto> result = new ArrayList<BillingSuiDto>();
-			for (BillingSui billingSui : billingSuiList) {
-				BillingSuiDto billingSuiDto = new BillingSuiDto();
-				BeanUtils.copyProperties(billingSui, billingSuiDto);
-				result.add(billingSuiDto);
-			}
-			return result;
+			return billingSuiDao.getBillingSuiList(eorId, year);
 		} catch (Exception e) {
+			e.printStackTrace();
 			throw e;
 		}
 	}
@@ -64,10 +61,14 @@ public class BillingSuiServiceImpl extends ConcurrencyControllServiceUtility imp
 				checkConcurrencyControl(billingSui.getUpdateCount(),billingSuiDto.getUpdateCount());
 			}
 			BeanUtils.copyProperties(billingSuiDto, billingSui);
-			if (billingSui.getBillingSuiId() <= 0) {
+			if (billingSui.getBillingSuiId() == null || billingSui.getBillingSuiId() <= 0) {
 				billingSui.setBillingSuiId(null);
+				billingSui.setUpdateCount(0);
+			} else {
+				billingSui.setUpdateCount(billingSuiDto.getUpdateCount() + 1);
 			}
-			if (billingSui.getClientId() == 0) {
+			billingSui.setUpdateDatetime(new Date());
+			if (billingSui.getClientId() == null || billingSui.getClientId() == 0) {
 				billingSui.setClientId(null);
 			}
 			billingSui = this.billingSuiDao.saveOrUpdateBillingSui(billingSui);
@@ -90,6 +91,7 @@ public class BillingSuiServiceImpl extends ConcurrencyControllServiceUtility imp
 		try {
 			return billingSuiDao.getYearBillingSuiComboList(eorId, filterParam);
 		} catch (Exception e) {
+			e.printStackTrace();
 			throw e;
 		}
 	}
