@@ -14,7 +14,7 @@ Ext.define('CapsPay.view.adminview.setup.contractuniondeductions.ContractUnionDe
 	requires:['CapsPay.view.adminview.setup.contractuniondeductions.VendorSearchWindow'],
 	alias : 'controller.setup-contractuniondeduction-viewctrl',
 	
-	onDeductionTypeSelect : function(field, newValue, oldValue) {
+	onDeductionTypeSelect : function(field, record, eOpts) {
 		if (field.getSelectedRecord()) {
 			this.lookupReference('descriptionDisplayField').setValue(field.getSelectedRecord().get('description'));
 			this.lookupReference('hiddenBilling').setValue(field.getSelectedRecord().get('isBillableDeduction'));
@@ -25,6 +25,13 @@ Ext.define('CapsPay.view.adminview.setup.contractuniondeductions.ContractUnionDe
 				this.lookupReference('dsfBillingDeduction').hide();
 				this.lookupReference('dsfEmpty').show();
 			}
+		}
+		this.setDefaultValue(record);
+	},
+	setDefaultValue :  function(record){
+		if(record.get('calculateBy') != undefined && record.get('calculateBy').toString().length > 0){
+			this.lookupReference('calculateByField').setValue(record.get('calculateBy'));
+			this.defaultScheduleValues.calculateBy = (record.get('calculateBy') != null) ? record.get('calculateBy') : 0;
 		}
 	},
 	

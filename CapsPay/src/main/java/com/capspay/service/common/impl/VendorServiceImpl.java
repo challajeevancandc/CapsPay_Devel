@@ -24,6 +24,16 @@ public class VendorServiceImpl extends ConcurrencyControllServiceUtility impleme
 	public List<VendorSearchDto> getVendorList(String vendorName, String vendorNumber, Long eorId) throws Exception {
 		logger.info("VendorServiceImpl -> getVendorList");
 		try {
+			if( vendorName == null){
+				vendorName = "%";
+			}else{
+				vendorName = "%"+vendorName+"%";
+			}
+			if( vendorNumber == null){
+				vendorNumber = "%";
+			}else{
+				vendorNumber = "%"+vendorNumber+"%";
+			}
 			return vendorDao.getVendorList(vendorName, vendorNumber, eorId);
 		} catch (Exception e) {
 			e.printStackTrace();

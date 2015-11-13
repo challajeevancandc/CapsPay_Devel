@@ -57,11 +57,14 @@ Ext.define(	'CapsPay.view.adminview.setup.contractuniondeductions.ContractUnionD
 				xtype : 'combo',
 				selectOnFocus : true,
 				fieldLabel : 'Deduction Type',
+				listConfig : {
+					minWidth : 250
+				},
 				bind : { 
 					store : '{deductionTypeComboList}' 
 				},
 				valueField : 'deductionTypeId',
-				displayField : 'deductionType',
+				displayField : 'deductionTypeDescription',
 				queryMode : 'local',
 //				allowBlank : false,
 				reference : 'deductionTypeCmb',
@@ -96,6 +99,7 @@ Ext.define(	'CapsPay.view.adminview.setup.contractuniondeductions.ContractUnionD
 				queryMode : 'local',
 				forceSelection : true,
 				allowBlank : false,
+				reference : 'calculateOnField',
 				name : 'calculateOn'
 			}, {
 				xtype : 'combo',
@@ -198,14 +202,14 @@ Ext.define(	'CapsPay.view.adminview.setup.contractuniondeductions.ContractUnionD
 				selectOnFocus : true,
 				fieldLabel : 'Inactive Reason',
 				listConfig : {
-					minWidth : 300
+					minWidth : 150
 				},
 				bind : {
-					disabled : '{cbIsActive.checked}'//,
-					//store : '{contractList}' 
+					disabled : '{cbIsActive.checked}',
+					store : '{inactiveReasonComboList}' 
 				},
-				valueField : 'id',
-				displayField : 'value',
+				valueField : 'inactiveReasonValue',
+				displayField : 'inactiveReasonDescription',
 				queryMode : 'local',
 				reference : 'cmbInActiveReason',
 				name : 'inActiveReason'
@@ -221,6 +225,7 @@ Ext.define(	'CapsPay.view.adminview.setup.contractuniondeductions.ContractUnionD
 				queryMode : 'local',
 				forceSelection : true,
 				allowBlank : false,
+				reference : 'calculateByField',
 				name : 'calculateBy'
 			}, {
 				xtype : 'customnumberfield',

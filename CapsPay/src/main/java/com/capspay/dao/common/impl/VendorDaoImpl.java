@@ -31,16 +31,8 @@ public class VendorDaoImpl implements VendorDao {
 	public List<VendorSearchDto> getVendorList(String vendorName, String vendorNumber, Long eorId) {
 		logger.info("VendorDaoImpl -> getVendorList");
 		Map<String, Object> param = new HashMap<String, Object>();
-		if( vendorName == null){
-			param.put("vendorName", "%");
-		}else{
-			param.put("vendorName", vendorName);
-		}
-		if( vendorNumber == null){
-			param.put("vendorNumber", "%");
-		}else{
-			param.put("vendorNumber", vendorNumber);
-		}
+		param.put("vendorName", vendorName);
+		param.put("vendorNumber", vendorNumber);
 		param.put("eorId", eorId);
 		return sessionTemplate.selectList("vendorListSqlMap.getVendorList", param);
 	}
