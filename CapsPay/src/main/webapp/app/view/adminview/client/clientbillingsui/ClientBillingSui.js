@@ -39,7 +39,7 @@ Ext.define('CapsPay.view.adminview.client.clientbillingsui.ClientBillingSui', {
 			cls : 'tbLblCls',
 			valueField : 'year',
 			displayField : 'year',
-			emptyText : 'Select year...',
+			emptyText : 'Enter year...',
 			reference : 'clientBillingSuiYearCmb',
 			queryMode : 'local',
 			width : '60%',
