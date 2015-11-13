@@ -369,11 +369,11 @@ Ext.define('CapsPay.util.CommonToolbarFunction', {
 						});
 					}
 				} else if (filter.type == 'date') {
-					if(filter.filter.on.getValue() || filter.filter.after.getValue() || filter.filter.before.getValue()) {
+					if(filter.filter.eq.getValue() || filter.filter.gt.getValue() || filter.filter.lt.getValue()) {
 					filter.setValue({
-						on : null,
-						after : null,
-						before : null
+						eq : null,
+						lt : null,
+						gt : null
 					}); 
 					}
 				} else if (filter.type == 'boolean'
