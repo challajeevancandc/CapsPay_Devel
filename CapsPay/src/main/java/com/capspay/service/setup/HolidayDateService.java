@@ -8,6 +8,6 @@ public interface HolidayDateService {
 	
 	HolidayDateDto saveOrUpdateHolidayDate(HolidayDateDto holidayDateDto) throws Exception;
 
-	List<HolidayDateDto> getHolidayDateList(Integer year) throws Exception;
+	List<HolidayDateDto> getHolidayDateList(Integer year, boolean isCopyPreviousYear) throws Exception;
 
 }

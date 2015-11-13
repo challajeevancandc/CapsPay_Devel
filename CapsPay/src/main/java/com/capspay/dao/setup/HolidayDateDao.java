@@ -9,5 +9,7 @@ public interface HolidayDateDao {
 	List<HolidayDate> getHolidayDateList(Integer year);
 
 	HolidayDate saveOrUpdateHolidayDate(HolidayDate holidayDate);
+	
+	void insertPreviousYearHolidayDates(Long updateUser, Integer year);
 
 }

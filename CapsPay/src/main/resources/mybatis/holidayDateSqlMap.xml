@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+ 
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="holidayDateSqlMap">
+    <insert id="insertPreviousYearHolidayDates" parameterType = "java.util.Map">
+	    INSERT INTO su_holiday_date
+	            (holiday_date,
+	             idholiday_def,
+	             deleted,
+	             update_count,
+	             update_datetime,
+	             update_user)
+		SELECT DATEADD(year, 1, t1.holiday_date),
+		       idholiday_def,
+		       0,
+		       0,
+		       GETDATE(),
+		       #{updateUser}
+		FROM   su_holiday_date t1
+		WHERE  YEAR(t1.holiday_date) = (#{year} - 1)
+		       AND t1.deleted = 0
+		       AND t1.idholiday_def NOT IN (SELECT t2.idholiday_def
+		                                    FROM   su_holiday_date t2
+		                                    WHERE  YEAR(holiday_date) = #{year}); 
+    </insert>
+    
+</mapper>

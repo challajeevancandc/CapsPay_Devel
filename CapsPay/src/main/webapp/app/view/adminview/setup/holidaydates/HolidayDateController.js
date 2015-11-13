@@ -22,8 +22,14 @@ Ext.define('CapsPay.view.adminview.setup.holidaydates.HolidayDateController', {
 	onHolidayYearSelect : function(cmb, rec, eOpts) {
 		var store = this.getStore('setupHolidayDatesList');
 		// reload records based upon id selection
-		Helper.getStoreRecordsBasedUponId(store, cmb);
+		//Helper.getStoreRecordsBasedUponId(store, cmb);
 		var selectedHolidayYear = this.lookupReference('gridHolidayYearCmb').getValue();
+		var store = this.getStore('setupHolidayDatesList');
+		store.getProxy().setExtraParams({
+			'year' : selectedHolidayYear,
+			'isCopyPreviousYear' : false
+		});
+		store.load();
 		// this.lookupReference('relatedContractId').setValue(selectedContractId);
 		// Searching the save button
 		var saveBtn = Ext.ComponentQuery.query('button[text="Save"]', cmb.up('tabpanel').getActiveTab())[0];
@@ -31,6 +37,17 @@ Ext.define('CapsPay.view.adminview.setup.holidaydates.HolidayDateController', {
 			// enabling save button
 			saveBtn.setDisabled(false);
 		}
+	},
+	
+	onCopyPrevYearBtnClick : function() {
+		//copyPreviousYear
+		var selectedHolidayYear = this.lookupReference('gridHolidayYearCmb').getValue();
+		var store = this.getStore('setupHolidayDatesList');
+		store.getProxy().setExtraParams({
+			'year' : selectedHolidayYear,
+			'isCopyPreviousYear' : true
+		});
+		store.load();
 	},
 	
 	onSaveBtnClick : function(btn) {
