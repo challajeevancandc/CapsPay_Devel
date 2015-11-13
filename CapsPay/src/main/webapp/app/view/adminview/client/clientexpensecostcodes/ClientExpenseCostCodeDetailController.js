@@ -186,7 +186,6 @@ Ext.define('CapsPay.view.adminview.client.clientexpensecostcodes.ClientExpenseCo
 	
 	// Refreshing the grid data
 	onRefreshBtnClick : function(btn) {
-		this.clearComboStore(true, true, true, true);
 		this.loadExpenseCostCodeMappingList(true);
 		this.reloadGrid(this.lookupReference('clientExpenseCostCodeGrid'), this.lookupReference('clientExpenseCostCodeForm'));
 	},
@@ -198,16 +197,13 @@ Ext.define('CapsPay.view.adminview.client.clientexpensecostcodes.ClientExpenseCo
 		var selectedRecord  = this.currentGrid.getSelectionModel().getSelection()[0].data;
 		selectedRecord.updateDatetime = null;
 		this.deleteFormDetails(this.currentGrid, this.currentForm, selectedRecord);
-		this.clearComboStore(true, true, true,true);
-		this.loadExpenseCostCodeMappingList(false);
 	},
 	
 	// Reseting the form
 	onClearBtnClick : function(btn) {
 		var me = this;
-		me.clearComboStore(true, true, true,true);
-		this.loadExpenseCostCodeMappingList(false);
 		me.resetFormFields(me.lookupReference('clientExpenseCostCodeForm'));
+		this.loadExpenseCostCodeMappingList(false);
 	},
 	
 	clearComboStore : function(isUnion, isSchedule, isOccCode, isWorkZone) {
@@ -253,10 +249,115 @@ Ext.define('CapsPay.view.adminview.client.clientexpensecostcodes.ClientExpenseCo
 			} else { // new record saving
 				this.saveFormDetails(this.currentGrid, this.currentForm, formFieldValues, false);
 			}
-			// clear dependent combo
-			this.clearComboStore(true, true, true,true);
-			this.loadExpenseCostCodeMappingList(false);
 		}
+	},
+	
+	//common function to save/update the form
+	saveFormDetails : function(currentGrid, currentForm, formFieldValues, isUpdate, isGridListRefresh) {
+		formFieldValues.deleted = 0;
+		if (!currentForm.isValid()) {
+			return;
+		}
+		if (isUpdate) {
+			//Showing the progress bar
+			this.showProgressWindow('Updating, please wait...', 'Updating...');
+		} else {
+			//Showing the progress bar
+			this.showProgressWindow('Saving, please wait...', 'Saving...');
+		}
+		//code to save record(create/update operation)
+		this.submitFormDetails(Helper.CREATE_OPERATION, currentGrid, currentForm, formFieldValues, isGridListRefresh);
+	},
+
+	/*common code is used to provide the delete functionality in the any form*/
+	deleteFormDetails : function(currentGrid, currentForm, formFieldValues) {
+		if (!currentForm.isValid()) {
+			return;
+		}
+		formFieldValues.deleted = 1;
+		this.showConfirmation('Are you sure you want to delete this row?', 'Confirm?', Helper.DELETE_OPERATION, currentGrid, currentForm, formFieldValues, false);
+
+	},
+	
+	//Common code to display the confirmation message before submision of form
+	showConfirmation : function(confirmationMsg, title, operation, currentGrid,	currentForm, formFieldValues, isGridListRefresh) {
+		var me = this;
+		Ext.Msg.show({
+			title : (title != "") ? title : 'Confirm?',
+			msg : (confirmationMsg != "") ? confirmationMsg	: 'Are you sure you want to delete this row?',
+			buttons : Ext.Msg.YESNO,
+			icon : Ext.Msg.QUESTION,
+			fn : function(btn) {
+				if (btn === 'yes') {
+					//Showing the progress bar
+					me.showProgressWindow('Updating, please wait...', 'Updating...');
+					//submiting the record
+					me.submitFormDetails(operation, currentGrid, currentForm, formFieldValues, isGridListRefresh);
+				} else {
+					return;
+				}
+			}
+
+		});
+	},
+	
+	/*function is called to save/delete/update/duplicate the form */
+	submitFormDetails : function(operation, currentGrid, currentForm, formValues, isGridListRefresh) {
+		// add login user id
+		formValues.updateUser = Helper.getLoginUserId();
+		var me = this;
+		//Validating form data
+		if (!currentForm.isValid()) {
+			return;
+		}
+		Ext.Ajax.setTimeout(120000);
+		Ext.Ajax.request({
+			url : currentForm.url,
+			timeout: 120000, //120 seconds
+			method : 'POST',
+			jsonData : formValues,
+			success : function(response) {
+				try {
+					var record = Ext.decode(response.responseText);
+					if (record != undefined) {
+						//me.showPageSpecificMessageBasedUponUpdateCount(record);
+						if(me.showPageSpecificMessageBasedUponUpdateCount(record)){
+							if(currentGrid.modelName != undefined ){
+								if(isGridListRefresh == null || !isGridListRefresh){
+									var modelObj = Ext.create(currentGrid.modelName);
+									// copy all record data to model object
+									Ext.apply(modelObj.data,record);
+									var uniqueFieldNameToSearch = modelObj.getIdProperty();
+									var uniqueValueToSearch = modelObj.get(uniqueFieldNameToSearch);
+									me.updateStoreRecord(operation, record, currentGrid, currentForm,uniqueFieldNameToSearch,uniqueValueToSearch);
+									me.loadExpenseCostCodeMappingList(false);
+								}
+								else {
+									// reload grid data if isGridListRefresh = true
+									me.reloadGrid(currentGrid,	currentForm);
+								}
+							}
+							else{
+								//Hide the progress bar upon success of operation
+								Ext.MessageBox.hide();
+							}
+					  }
+					}
+				} catch (ex) {
+					//Hide the progress bar upon success of operation
+					Ext.MessageBox.hide();
+					Ext.Msg.alert('Status', 'Exception: ' + ex.Message);
+
+				}
+			},
+			failure : function(response) {
+				if (response.responseText) {
+					Ext.Msg.alert('Error', response.responseText);
+				} else {
+					Ext.Msg.alert('Whoops', 'Something wrong happened!');
+				}
+			}
+		});
 	},
 	
 	isValidContent : function() {
