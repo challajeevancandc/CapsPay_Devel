@@ -98,7 +98,7 @@ Ext.define('CapsPay.view.adminview.setup.costgroupdetails.CostCodeDetail', {
 			minWidth : 130,
 			hidden : true,
 			flex : 1,
-			renderer : Ext.util.Format.dateRenderer('Y-m-d'),
+//			renderer : Ext.util.Format.dateRenderer('Y-m-d'),
 			dataIndex : 'updateDatetime'
 		}, {
 			text : 'Update Count',
@@ -181,6 +181,7 @@ Ext.define('CapsPay.view.adminview.setup.costgroupdetails.CostCodeDetail', {
 		}, {
 			xtype : 'combo',
 			selectOnFocus : true,
+			forceSelection : true,
 			anchor : '100%',
 			maxWidth : 400,
 			valueField : 'categoryTypeId',
@@ -202,7 +203,7 @@ Ext.define('CapsPay.view.adminview.setup.costgroupdetails.CostCodeDetail', {
 				fieldLabel : 'Last updated By'
 			}, {
 				xtype : 'displayfield',
-				name : 'updateUser'
+				name : 'userId'
 			}, {
 				xtype : 'displayfield',
 				labelSeparator : '',

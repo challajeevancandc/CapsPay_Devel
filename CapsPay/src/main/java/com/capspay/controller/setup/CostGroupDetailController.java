@@ -73,15 +73,17 @@ public class CostGroupDetailController {
 	 */
 	@RequestMapping(value = "/costGroupDetailController/saveOrUpdateCostGroupCostCode", method = RequestMethod.POST, headers = "Accept=application/json")
 	public @ResponseBody
-	CostGroupDetailDto saveOrUpdateCostGroupDetail(@RequestBody CostGroupDetailDto costGroupDetailDto) {
+	CostGroupDetailDto saveOrUpdateCostGroupDetail(@RequestBody CostGroupDetailDto costGroupDetailDto) throws Exception {
 		try {
 			logger.info("CostGroupDetailController -> saveOrUpdateCostGroupCostCode");
 			costGroupDetailDto = this.costGroupDetailService.saveOrUpdateCostGroupDetail(costGroupDetailDto);
+			if (costGroupDetailDto.getUpdateCount() == -1) {
+				costGroupDetailDto.setMessage("Cost Code and Cost Group cannot be the same as an existing record");
+			}
 			return costGroupDetailDto;
 		} catch (Exception e) {
-			e.printStackTrace();
+			throw e;
 		}
-		return costGroupDetailDto;
 	}
 	
 	/**

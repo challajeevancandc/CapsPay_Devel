@@ -26,6 +26,7 @@ public class CostGroupOverHeadDto implements Serializable {
 	private String costGroup;
 	private String costGroupDescription;
 	private String overheadDescription;
+	private String userId;
 
 	public Long getCostGroupOverheadTypeId() {
 		return costGroupOverheadTypeId;
@@ -177,6 +178,14 @@ public class CostGroupOverHeadDto implements Serializable {
 
 	public void setOverheadDescription(String overheadDescription) {
 		this.overheadDescription = overheadDescription;
+	}
+
+	public String getUserId() {
+		return userId;
+	}
+
+	public void setUserId(String userId) {
+		this.userId = userId;
 	}
 
 }

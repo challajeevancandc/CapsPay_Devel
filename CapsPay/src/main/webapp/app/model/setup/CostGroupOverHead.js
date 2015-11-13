@@ -77,6 +77,10 @@ Ext.define('CapsPay.model.setup.CostGroupOverHead', {
 				type : 'int'
 			},
 			{
+				name : 'userId',
+				type : 'string'
+			},
+			{
 				name : 'deleted',
 				type : 'int'
 			},

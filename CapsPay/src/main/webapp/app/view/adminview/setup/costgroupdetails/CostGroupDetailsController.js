@@ -99,8 +99,17 @@ Ext.define('CapsPay.view.adminview.setup.costgroupdetails.CostGroupDetailsContro
 			});
 			overheadTypeStore.load();
 		}
+		var saveBtn = Ext.ComponentQuery.query('button[text="Save"]', cmb.up('tabpanel').getActiveTab())[0];
+		if (saveBtn) {
+			// enabling save button
+			saveBtn.setDisabled(false);
+		}
 	},
-	
+	initViewModel : function(viewModel) {
+		var saveBtn = Ext.ComponentQuery.query('button[text="Save"]', this.getView())[0];
+		if (saveBtn != undefined)
+			saveBtn.setDisabled(true);
+	},
 	// For category type combo store
 	onCategoryTypeViewRender : function() {
 		var eorCmb = Ext.ComponentQuery.query('#headerEorComboItemId')[0];
@@ -127,10 +136,14 @@ Ext.define('CapsPay.view.adminview.setup.costgroupdetails.CostGroupDetailsContro
 		if (this.lookupReference('costGroupPanel').getActiveTab() == this.lookupReference('costCodeTab')) {
 			this.currentForm = this.lookupReference('costCodeForm');
 			this.currentGrid = this.lookupReference('costCodeGrid');
+			debugger;
 			var formFieldValues = this.currentForm.getValues();
 			formFieldValues.eorId = eorCmb.getValue();
 			formFieldValues.costGroupId = costGroupCmb.getValue();
-			formFieldValues.categoryTypeId = categoryTypeCmb.getValue();
+			/*if (categoryTypeCmb.getValue() != undefined || categoryTypeCmb.getValue() != null) {
+				formFieldValues.categoryTypeId = categoryTypeCmb.getValue();
+			}*/
+			formFieldValues.categoryType = this.lookupReference('categoryTypeField').getSelectedRecord().get('categoryType');
 			formFieldValues.accountType = accountType.getValue();
 			if(this.currentForm.isValid()){
 				 // update the record
@@ -148,7 +161,9 @@ Ext.define('CapsPay.view.adminview.setup.costgroupdetails.CostGroupDetailsContro
 			formFieldValues.eorId = eorCmb.getValue();
 			formFieldValues.costGroupId = costGroupCmb.getValue();
 			formFieldValues.categoryTypeId = overheadCategoryTypeCmb.getValue();
-			if(this.currentForm.isValid()){
+			formFieldValues.overheadType = this.lookupReference('overheadTypeCmb').getSelectedRecord().get('overheadType');
+			formFieldValues.overheadDescription = this.lookupReference('overheadTypeCmb').getSelectedRecord().get('description');
+			if(this.currentForm.isValid() && this.overHeadTypeValid()){
 				 // update the record
 				if (formFieldValues.costGroupOverheadTypeId != null && formFieldValues.costGroupOverheadTypeId != '') {
 					this.saveFormDetails(this.currentGrid, this.currentForm, formFieldValues, true);
@@ -158,7 +173,15 @@ Ext.define('CapsPay.view.adminview.setup.costgroupdetails.CostGroupDetailsContro
 			}
 		}
 	},	
-	
+	overHeadTypeValid : function() {
+		var overheadCategoryTypeCmb = this.lookupReference('overheadCategoryTypeCmb');
+		if (overheadCategoryTypeCmb.getValue() == null || overheadCategoryTypeCmb.getValue() == undefined) {
+			Helper.showMessage('Error','You must select overhead Type before saving',null,Ext.MessageBox.ERROR);
+			overheadCategoryTypeCmb.focus();
+			return false;
+		}
+		return true;
+	},
 	// Deleting the form
 	onDeleteBtnClick : function(btn) {
 		if (this.lookupReference('costGroupPanel').getActiveTab() == this.lookupReference('costCodeTab')) {

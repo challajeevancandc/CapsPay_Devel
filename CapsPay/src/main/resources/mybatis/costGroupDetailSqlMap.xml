@@ -18,6 +18,7 @@
                 t2.UPDATE_DATETIME AS updateDatetime,
                 t2.DELETED AS deleted,
                 t2.UPDATE_COUNT AS updateCount,
+ 				t2.update_user AS updateUser,               
                 t5.USER_ID AS userId,
                 t2.IDCOST_GROUP_DETAIL AS costGroupDetailId
 		FROM    cc_cost_group cg
@@ -93,7 +94,7 @@
     </select>
     
     <select id="checkCostCodeId" parameterType="java.util.Map" resultType="com.capspay.dto.setup.CostCodeDto">
-    	SELECT COALESCE(MAX(idcost_code), 0) AS idcostCode
+    	SELECT COALESCE(MAX(idcost_code), 0) AS costCodeId
 		FROM   cc_cost_code
 		WHERE  TK1_VAL = #{tk1Value}
 		       AND ACCT_TYPE = #{accountType}

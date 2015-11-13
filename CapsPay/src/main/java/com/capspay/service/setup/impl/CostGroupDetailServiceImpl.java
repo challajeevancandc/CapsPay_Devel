@@ -18,6 +18,7 @@ import com.capspay.dto.setup.CostGroupOverHeadDto;
 import com.capspay.model.setup.CostCode;
 import com.capspay.model.setup.CostGroupDetail;
 import com.capspay.model.setup.CostGroupOverHead;
+import com.capspay.service.common.ConcurrencyControllServiceUtility;
 import com.capspay.service.setup.CostGroupDetailService;
 
 /**
@@ -26,7 +27,7 @@ import com.capspay.service.setup.CostGroupDetailService;
  */
 @Service(value = "costGroupDetailService")
 @Transactional
-public class CostGroupDetailServiceImpl implements CostGroupDetailService {
+public class CostGroupDetailServiceImpl extends ConcurrencyControllServiceUtility implements CostGroupDetailService {
 
 	private static final Logger logger = LoggerFactory.getLogger(CostGroupDetailServiceImpl.class);
 	
@@ -77,57 +78,75 @@ public class CostGroupDetailServiceImpl implements CostGroupDetailService {
 	}
 
 	@Override
-	public CostGroupDetailDto saveOrUpdateCostGroupDetail(CostGroupDetailDto costGroupDetailDto) {
+	public CostGroupDetailDto saveOrUpdateCostGroupDetail(CostGroupDetailDto costGroupDetailDto) throws Exception {
 		CostGroupDetail costGroupDetail = new CostGroupDetail();
-//		List<CostCodeDto> costCodeDtoList = null;
+		// List<CostCodeDto> costCodeDtoList = null;
 		CostCodeDto costCodeDto = new CostCodeDto();
-//		Long costCodeId = 0L;
-		BeanUtils.copyProperties(costGroupDetailDto, costGroupDetail);
-		
-		if (costGroupDetail.getCostGroupDetailId() == null || costGroupDetail.getCostGroupDetailId() <= 0) {
-			costGroupDetail.setCostGroupDetailId(null);
-			costGroupDetail.setUpdateCount(0);
-		} else {
-			costGroupDetail.setUpdateCount(costGroupDetailDto.getUpdateCount() + 1);
-		}
-		costGroupDetail.setUpdateDatetime(new Date());
-		
-		Long costCodeId = 0L;
-		if (costGroupDetail.getCostGroupDetailId() == null || costGroupDetail.getCostGroupDetailId() <= 0) {
-			costCodeDto = costGroupDetailDao.checkCostCodeId(costGroupDetailDto.getEorId(), costGroupDetailDto.getTk1Value(), costGroupDetailDto.getAccountType());
-			if (costCodeDto == null || costCodeDto.getCostCodeId() == 0) {
-				CostCode code = new CostCode();
-				code.setCostCodeId(null);
-				code.setEorId(costGroupDetailDto.getEorId());
-				code.setTk1Value(costGroupDetailDto.getTk1Value());
-				code.setAccountType(costGroupDetailDto.getAccountType());
-				code.setDescription(costGroupDetailDto.getDescription());
-				code.setDeleted(0);
-				code.setUpdateCount(0);
-				code.setUpdateDatetime(new Date());
-				code.setUpdateUser(8264L);
-				code = this.costGroupDetailDao.saveOrUpdateCostCode(code);
-				if (code.getCostCodeId() > 0) {
-					costCodeId = code.getCostCodeId();
+		try {
+			BeanUtils.copyProperties(costGroupDetailDto, costGroupDetail);
+			
+//			if (costGroupDetail.getCostGroupDetailId() == null || costGroupDetail.getCostGroupDetailId() <= 0) {
+//				costGroupDetail.setCostGroupDetailId(null);
+//				costGroupDetail.setUpdateCount(0);
+//			} else {
+//				costGroupDetail.setUpdateCount(costGroupDetailDto.getUpdateCount() + 1);
+//			}
+//			costGroupDetail.setUpdateDatetime(new Date());
+			Long costCodeId = 0L;
+			if (costGroupDetail.getCostGroupDetailId() == null || costGroupDetail.getCostGroupDetailId() <= 0) {
+				costCodeDto = costGroupDetailDao.checkCostCodeId(costGroupDetailDto.getEorId(),	costGroupDetailDto.getTk1Value(), costGroupDetailDto.getAccountType());
+				if (costCodeDto == null || costCodeDto.getCostCodeId() == 0) {
+					CostCode code = new CostCode();
+					code.setCostCodeId(null);
+					code.setEorId(costGroupDetailDto.getEorId());
+					code.setTk1Value(costGroupDetailDto.getTk1Value());
+					code.setAccountType(costGroupDetailDto.getAccountType());
+					code.setDescription(costGroupDetailDto.getDescription());
+					code.setDeleted(0);
+					code.setUpdateCount(0);
+					code.setUpdateDatetime(new Date());
+					code.setUpdateUser(8264L);
+					logger.info("CostGroupServiceImpl -> saveOrUpdateCostCode");
+					code = this.costGroupDetailDao.saveOrUpdateCostCode(code);
+					if (code.getCostCodeId() > 0) {
+						costCodeId = code.getCostCodeId();
+					}
+				} else {
+					costCodeId = costCodeDto.getCostCodeId();
+				}
+			}
+			logger.info("CostGroupServiceImpl -> saveOrUpdateCostGroup");
+			Long cnt = 0L;
+			if (costGroupDetailDto.getCostGroupDetailId() != null&& costGroupDetailDto.getCostGroupDetailId() > 0) {
+				costGroupDetail = getEntityById(CostGroupDetail.class, costGroupDetailDto.getCostGroupDetailId());
+				checkConcurrencyControl(costGroupDetail.getUpdateCount(), costGroupDetailDto.getUpdateCount());
+			}
+			if (costGroupDetail.getCostGroupDetailId() == null || costGroupDetail.getCostGroupDetailId() <= 0) {
+				costGroupDetail.setCostGroupDetailId(null);
+				costGroupDetail.setUpdateCount(0);
+				costGroupDetail.setCostCodeId(costCodeId);
+				costGroupDetail.setUpdateDatetime(new Date());
+				cnt = costGroupDetailDao.checkCostGroupDetailAlternateKey(costGroupDetail.getCostCodeId(), costGroupDetail.getCostGroupId());
+				if (cnt != 0 && costGroupDetail.getDeleted() == 0) {
+					costGroupDetailDto.setUpdateCount(-1);
+					return costGroupDetailDto;
+				} else {
+					costGroupDetail = this.costGroupDetailDao.saveOrUpdateCostGroupDetail(costGroupDetail);
+//					BeanUtils.copyProperties(costGroupDetail, costGroupDetailDto);
 				}
 			} else {
-				costCodeId = costCodeDto.getCostCodeId();
+				costGroupDetail.setUpdateCount(costGroupDetailDto.getUpdateCount() + 1);
+				costGroupDetail.setUpdateDatetime(new Date());
+				costGroupDetail = this.costGroupDetailDao.saveOrUpdateCostGroupDetail(costGroupDetail);
+//				BeanUtils.copyProperties(costGroupDetail, costGroupDetailDto);
 			}
+			BeanUtils.copyProperties(costGroupDetail, costGroupDetailDto);
+//			 }
+			return costGroupDetailDto;
+		} catch (Exception e) {
+			e.printStackTrace();
+			throw e;
 		}
-		logger.info("CostGroupServiceImpl -> saveOrUpdateCostGroup");
-		Long cnt = 0L;
-		if (costGroupDetail.getCostGroupDetailId() == null || costGroupDetail.getCostGroupDetailId() <= 0) {
-			costGroupDetail.setCostCodeId(costCodeId);
-			cnt = costGroupDetailDao.checkCostGroupDetailAlternateKey(costGroupDetail.getCostCodeId(), costGroupDetail.getCostGroupId());
-			if (!cnt.equals(0) && costGroupDetail.getDeleted() == 0) {
-				costGroupDetail.setUpdateCount(-1);
-			}
-			costGroupDetail = this.costGroupDetailDao.saveOrUpdateCostGroupDetail(costGroupDetail);
-		} else {
-			costGroupDetail = this.costGroupDetailDao.saveOrUpdateCostGroupDetail(costGroupDetail);
-		}
-		BeanUtils.copyProperties(costGroupDetail, costGroupDetailDto);
-		return costGroupDetailDto;
 	}
 	
 	public void setCostGroupDetailDao(CostGroupDetailDao costGroupDetailDao) {
