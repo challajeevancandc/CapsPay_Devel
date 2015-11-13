@@ -9,7 +9,6 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestMethod;
-import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.bind.annotation.RestController;
 
@@ -66,10 +65,10 @@ public class ContractController extends ErrorHandlingController {
 
 	@RequestMapping(value = "/contractController/getContractsList", method = RequestMethod.GET)
 	@ResponseBody
-	public List<ContractDto> getContractsList(@RequestParam final Integer page, @RequestParam final Integer startIndex, @RequestParam final Integer pageSize, @RequestParam final String sortColumn, @RequestParam final String sortDirection, final String filter) throws Exception {
+	public List<ContractDto> getContractsList() throws Exception {
 		logger.info("ContractController -> getContractsList");
 		List<ContractDto> contractDtos = new ArrayList<ContractDto>();
-		contractDtos = contractService.getContractsList(page, startIndex, pageSize, sortColumn, sortDirection, filter);
+		contractDtos = contractService.getContractsList();
 		return contractDtos;
 	}
 

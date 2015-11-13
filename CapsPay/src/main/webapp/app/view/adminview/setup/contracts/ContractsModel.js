@@ -43,36 +43,18 @@ Ext.define('CapsPay.view.adminview.setup.contracts.ContractsModel', {
 		            }
 		        }
 		},*/
-		setUpContractsList:{
-			model:'CapsPay.model.setup.Contracts',
-			 autoLoad: true,
-			 autoDestroy:true,
-			 remoteSort:false,
-			 pageSize: Helper.getDefaultPageSize(),
-			 startIndex: 0,
-			 remoteFilter:false,
-			 sorters:[{
-				 property:'contractName',
-				 direction:'asc'
-			 }],
-			 proxy: {
-		            type: 'ajax',
-		            url:'contractController/getContractsList',
-		            simpleSortMode: true,
-		            startParam: 'startIndex',
-		            limitParam: 'pageSize',
-		            sortParam: 'sortColumn',
-		            directionParam: 'sortDirection',
-		            actionMethods: {
-		                read: 'GET'
-		            },
-		            jsonData:true,
-		            reader: {
-		                type: 'json',
-		                rootProperty: 'data',
-		                totalProperty: 'total'
-		            }
-		        }
+		setUpContractsList : {
+			model : 'CapsPay.model.setup.Contracts',
+			autoLoad : true,
+			autoDestroy:true,
+			proxy : {
+				type : 'ajax',
+				url : 'contractController/getContractsList',
+				reader : {
+					type : 'json',
+					rootProperty : ''
+				}
+			}
 		},
 		// for contract type combo list
 		contractTypeComboList : {

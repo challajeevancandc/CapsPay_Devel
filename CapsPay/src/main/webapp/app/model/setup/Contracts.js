@@ -122,6 +122,10 @@ Ext.define('CapsPay.model.setup.Contracts', {
 			{
 				name : 'isCopyContract',
 				type : 'int'
-			}]
+			},
+			{
+				name : 'userId',
+				type : 'string'
+			},]
 
 });

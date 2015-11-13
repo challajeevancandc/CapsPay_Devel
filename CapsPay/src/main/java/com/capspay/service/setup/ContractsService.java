@@ -7,7 +7,7 @@ import com.capspay.dto.setup.ContractDto;
 
 public interface ContractsService {
 
-	List<ContractDto> getContractsList(Integer page, Integer startIndex, Integer pageSize, String sortColumn, String sortDirection, String filter) throws Exception;
+	List<ContractDto> getContractsList() throws Exception;
 
 	ContractDto saveOrUpdateContract(ContractDto contractDto) throws Exception;
 

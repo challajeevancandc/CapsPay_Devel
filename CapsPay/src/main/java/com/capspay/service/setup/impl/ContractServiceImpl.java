@@ -41,19 +41,12 @@ public class ContractServiceImpl extends ConcurrencyControllServiceUtility imple
 	 */
 
 	@Override
-	public List<ContractDto> getContractsList(final Integer page, final Integer startIndex, final Integer pageSize, final String sortColumn, final String sortDirection, final String filter) throws Exception {
+	public List<ContractDto> getContractsList() throws Exception {
 		logger.info("ContractsServiceImpl -> getContractsList");
-		try{
-		List<Contract> contractsList = contractDao.getContractList(page, startIndex, pageSize, sortColumn, sortDirection, filter);
-		
-		List<ContractDto> result = new ArrayList<ContractDto>();
-		for (Contract contract : contractsList) {
-			ContractDto contractDto = new ContractDto();
-			BeanUtils.copyProperties(contract, contractDto);
-			result.add(contractDto);
-		}
-		return result;
-		}catch(Exception e){
+		try {
+			return contractDao.getContractList();
+		} catch (Exception e) {
+			e.printStackTrace();
 			throw e;
 		}
 	}
@@ -64,9 +57,10 @@ public class ContractServiceImpl extends ConcurrencyControllServiceUtility imple
 	@Override
 	public Long getTotalContracts(final String filter) throws Exception {
 		logger.info("ContractsServiceImpl -> getTotalContracts");
-		try{
-		return contractDao.getTotalContracts(filter);
-		}catch(Exception e){
+		try {
+			return contractDao.getTotalContracts(filter);
+		} catch (Exception e) {
+			e.printStackTrace();
 			throw e;
 		}
 	}
@@ -83,8 +77,7 @@ public class ContractServiceImpl extends ConcurrencyControllServiceUtility imple
 			if (contractDto.getDeleted() == 1) {
 				count = this.contractDao.isContractInUse(contractDto.getContractId());
 			}
-			
-			if (count > 0) {
+			if (count == null || count > 0) {
 				contractDto.setUpdateCount(-2);
 				contractDto.setDeleted(0);
 			} else {
@@ -108,7 +101,7 @@ public class ContractServiceImpl extends ConcurrencyControllServiceUtility imple
 				BeanUtils.copyProperties(contract, contractDto);
 			}
 			return contractDto;
-		} catch(Exception e) {
+		} catch (Exception e) {
 			e.printStackTrace();
 			throw e;
 		}
