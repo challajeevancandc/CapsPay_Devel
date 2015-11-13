@@ -11,6 +11,14 @@ if (!String.prototype.startsWith) {
   };
 }
 
+// override for date field filters
+Ext.override(Ext.Date,{
+	 clone: function(date) {
+	    	date = new Date(date);
+	        return new Date(date.getTime());
+	    }
+})
+
 Ext.override(Ext.data.proxy.Ajax, { timeout: 1200000 });
 Ext.Ajax.setTimeout(120000);
 Ext.define('CapsPay.Application', {

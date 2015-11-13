@@ -65,9 +65,11 @@ Ext.define('CapsPay.view.adminview.client.clienttruckloadingdates.ClientTruckLoa
 			hidden : true,
 			dataIndex : 'clientTruckLoadingDateId'
 		}, {
+			xtype : 'datecolumn',
 			text : 'Load Date',
 			minWidth : 100,
 			flex:1,
+			renderer: Ext.util.Format.dateRenderer('Y-m-d'),
 			dataIndex : 'loadDate'
 		},{
 			text : 'Update Count',
@@ -80,7 +82,9 @@ Ext.define('CapsPay.view.adminview.client.clienttruckloadingdates.ClientTruckLoa
 			hidden : true,
 			dataIndex : 'updateUser'
 		}, {
+			xtype : 'datecolumn',
 			text : 'Update DateTime',
+			format:'Y-m-d h:i:s',
 			minWidth : 150,
 			hidden : true,
 			dataIndex : 'updateDatetime',

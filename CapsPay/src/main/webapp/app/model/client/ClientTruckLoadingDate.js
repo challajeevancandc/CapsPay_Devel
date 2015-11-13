@@ -19,7 +19,7 @@ Ext.define('CapsPay.model.client.ClientTruckLoadingDate', {
 			},
 			{
 				name : 'loadDate',
-				type : 'date',
+				type : 'date'
 				convert : function(v, record) {
 					return Ext.util.Format.date(new Date(record.data.loadDate), Helper.getDefaultDateFormat());
 				}
