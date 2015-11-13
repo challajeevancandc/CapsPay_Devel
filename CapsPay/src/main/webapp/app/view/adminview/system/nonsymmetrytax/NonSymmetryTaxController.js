@@ -17,7 +17,7 @@ Ext.define('CapsPay.view.adminview.system.nonsymmetrytax.NonSymmetryTaxControlle
     
     onEorSelect : function(cmb, rec, eOpts) {
     	var me = this;
-    	var eorId = me.lookupReference('cmbEorList');
+    	var eorId = me.lookupReference('eorCmb');
     	me.lookupReference('clientItemSelectorField').getStore().removeAll();
     	var clientStore = me.lookupReference('clientItemSelectorField');
 		clientStore.getStore().getProxy().setExtraParams({
