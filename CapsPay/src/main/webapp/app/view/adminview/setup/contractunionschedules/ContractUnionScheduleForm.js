@@ -61,6 +61,7 @@ Ext.define('CapsPay.view.adminview.setup.contractunionschedules.ContractUnionSch
 							fieldLabel : 'Schedule Code',
 							width : '60%',
 							maxWidth : 600,
+							maxLength : 20,
 							labelWidth : 180,
 							allowBlank : false,
 							name : 'scheduleCode'
@@ -91,6 +92,7 @@ Ext.define('CapsPay.view.adminview.setup.contractunionschedules.ContractUnionSch
 						xtype : 'customtextfield',
 						fieldLabel : 'Schedule Name',
 						maxWidth : 800,
+						maxLength : 50,
 						labelWidth : 180,
 						allowBlank : false,
 						name : 'scheduleName'
@@ -189,6 +191,7 @@ Ext.define('CapsPay.view.adminview.setup.contractunionschedules.ContractUnionSch
 				xtype : 'customtextarea',
 				fieldLabel : 'Description',
 				maxWidth : 800,
+				maxLength : 255,
 				labelWidth : 180,
 				width : '70%',
 				name : 'description'
@@ -286,6 +289,8 @@ Ext.define('CapsPay.view.adminview.setup.contractunionschedules.ContractUnionSch
 					fieldLabel : 'Premium Cap for Day 6',
 					margin : '0 0 0 10',
 					width : '30%',
+					maxLength : 10,
+					maxValue : 9999999,
 					decimalPrecision : 2,
 					name : 'premiumCapForDay6'
 				}, {
@@ -336,6 +341,7 @@ Ext.define('CapsPay.view.adminview.setup.contractunionschedules.ContractUnionSch
 					width : '40%',
 					maxWidth : 310,
 					maxValue : 9999,
+					maxLength : 4,
 					name : 'guaranteeDays'
 				}, {
 					xtype : 'customnumberfield',
@@ -344,6 +350,8 @@ Ext.define('CapsPay.view.adminview.setup.contractunionschedules.ContractUnionSch
 					fieldLabel : 'Premium Cap for Day 7',
 					width : '30%',
 					margin : '0 0 0 10',
+					maxLength : 10,
+					maxValue : 9999999,
 					decimalPrecision : 2,
 					name : 'premiumCapForDay7'
 				}, {
@@ -386,6 +394,9 @@ Ext.define('CapsPay.view.adminview.setup.contractunionschedules.ContractUnionSch
 					fieldLabel : 'Guarantee Hrs',
 					width : '40%',
 					maxWidth : 310,
+					maxLength : 7,
+					maxValue : 9999,
+					decimalPrecision : 2,
 					reference : 'nfGuaranteeHrs',
 					name : 'guaranteeHours'
 				}, {
@@ -395,6 +406,8 @@ Ext.define('CapsPay.view.adminview.setup.contractunionschedules.ContractUnionSch
 					fieldLabel : 'Weekly Cap',
 					width : '30%',
 					margin : '0 0 0 10',
+					maxLength : 14,
+					maxValue : 9999999,
 					decimalPrecision : 6,
 					name : 'weeklyCap'
 				}, {
@@ -442,6 +455,8 @@ Ext.define('CapsPay.view.adminview.setup.contractunionschedules.ContractUnionSch
 				    allowDecimals : false,
 					fieldLabel : 'Distant Gty Days',
 					width : '40%',
+					maxLength : 4,
+					maxValue : 9999,
 					maxWidth : 310,
 					name : 'distantGuaranteeDays'
 				}, {
@@ -494,6 +509,8 @@ Ext.define('CapsPay.view.adminview.setup.contractunionschedules.ContractUnionSch
 							fieldLabel : 'Distant Gty Hrs',
 							width : '35%',
 							maxWidth : 310,
+							maxLength : 9,
+							maxValue : 9999999,
 							name : 'distantGuaranteeHours'
 						},
 						{
@@ -505,6 +522,8 @@ Ext.define('CapsPay.view.adminview.setup.contractunionschedules.ContractUnionSch
 							width : '30%',
 							margin : '0 0 0 10',
 							decimalPrecision : 2,
+							maxLength : 5,
+							maxValue : 99,
 							name : 'maximumMultiplierWhenOTCapReached'
 						},
 						{
@@ -528,6 +547,7 @@ Ext.define('CapsPay.view.adminview.setup.contractunionschedules.ContractUnionSch
 							fieldLabel : 'Venue Maint Costcode Value',
 							reference : 'venueMaintCostcodeValue',
 							disabled : true,
+							maxLength : 15,
 							name : 'venueMaintCostCodeValue'
 						} ]
 			},
@@ -547,10 +567,12 @@ Ext.define('CapsPay.view.adminview.setup.contractunionschedules.ContractUnionSch
 					maxWidth : 310,
 					decimalPrecision : 6,
 					maxLength : 14,
+					maxValue : 9999999,			
 					name : 'maximumBasicHourlyRate'
 				}, {
 					xtype : 'customnumberfield',
 					maxWidth : 300,
+					maxLength : 7,
 					maxValue : 99,
 					labelWidth : 200,
 					margin : '0 0 0 10',
@@ -596,6 +618,7 @@ Ext.define('CapsPay.view.adminview.setup.contractunionschedules.ContractUnionSch
 					xtype : 'customnumberfield',
 					fieldLabel : 'Hourly Overtime Rate Cap',
 					maxLength : 14,
+					maxValue : 9999999,
 					decimalPrecision : 6,
 					width : '40%',
 					maxWidth : 310,
@@ -662,6 +685,7 @@ Ext.define('CapsPay.view.adminview.setup.contractunionschedules.ContractUnionSch
 				items : [ {
 					xtype : 'customnumberfield',
 					fieldLabel : 'Gold Time Paid Gap',
+					maxLength : 7,
 					maxValue : 99,
 					width : '40%',
 					maxWidth : 310,
