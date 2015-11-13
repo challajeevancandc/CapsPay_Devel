@@ -101,7 +101,7 @@ Ext.define('CapsPay.view.adminview.client.clientexpensecostcodes.ClientExpenseCo
 					minWidth : 300
 				},
 				maxWidth : 400,
-				valueField : 'lookupName',
+				valueField : 'value',
 				displayField : 'value',
 				queryMode : 'local',
 				name : 'budget'
