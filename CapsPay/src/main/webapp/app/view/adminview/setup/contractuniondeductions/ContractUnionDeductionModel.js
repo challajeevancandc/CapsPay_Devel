@@ -74,6 +74,18 @@ Ext.define('CapsPay.view.adminview.setup.contractuniondeductions.ContractUnionDe
 		    ]
 		},
 		
+		inactiveReasonComboList : {
+			fields: ['inactiveReasonValue', 'inactiveReasonDescription'],
+		    data : [
+		        {"inactiveReasonValue":"TEMPORARY", "inactiveReasonDescription":"Temporarily Suspended"},
+		        {"inactiveReasonValue":"COMPLETED", "inactiveReasonDescription":"Completed"},
+		        {"inactiveReasonValue":"CANCELLED", "inactiveReasonDescription":"Cancelled"},
+		        {"inactiveReasonValue":"BANKRUPTCY", "inactiveReasonDescription":"Bankruptcy Order received"},
+		        
+		        //...
+		    ]
+		},
+		
 		//for Deduction Pay (When to Deduct)Combo list
 		whenToDeductionComboList:{
 			fields: ['deductPayValue', 'deductPayDescription'],

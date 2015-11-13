@@ -1,6 +1,7 @@
 package com.capspay.dto.combo;
 
 import java.io.Serializable;
+import java.math.BigDecimal;
 
 public class DeductionTypeComboDto implements Serializable {
 
@@ -9,8 +10,22 @@ public class DeductionTypeComboDto implements Serializable {
 	private Long deductionTypeId;
 	private String deductionType;
 	private String description;
+	private String deductionTypeDescription;
 	private Integer isBillableDeduction;
-
+	private String calculateBy;
+	private String calculateOn;
+	private BigDecimal calculateRate;
+	private String payableAccount;
+	private BigDecimal capLifeTimeAmount;
+	private BigDecimal capYtdAmount;
+	private BigDecimal capWorkPeriodAmount;
+	private BigDecimal capMonthAmount;
+	private BigDecimal capCheckAmount;
+	private Integer isUnionDeduction;
+	private Integer isAllowForBatch;
+	private Integer isAllowForTc;
+	private Integer isDgaEmployeePension;
+	
 	public Long getDeductionTypeId() {
 		return deductionTypeId;
 	}
@@ -43,4 +58,117 @@ public class DeductionTypeComboDto implements Serializable {
 		this.isBillableDeduction = isBillableDeduction;
 	}
 
+	public String getDeductionTypeDescription() {
+		return deductionTypeDescription;
+	}
+
+	public void setDeductionTypeDescription(String deductionTypeDescription) {
+		this.deductionTypeDescription = deductionTypeDescription;
+	}
+
+	public String getCalculateBy() {
+		return calculateBy;
+	}
+
+	public void setCalculateBy(String calculateBy) {
+		this.calculateBy = calculateBy;
+	}
+
+	public String getCalculateOn() {
+		return calculateOn;
+	}
+
+	public void setCalculateOn(String calculateOn) {
+		this.calculateOn = calculateOn;
+	}
+
+	public BigDecimal getCalculateRate() {
+		return calculateRate;
+	}
+
+	public void setCalculateRate(BigDecimal calculateRate) {
+		this.calculateRate = calculateRate;
+	}
+
+	public String getPayableAccount() {
+		return payableAccount;
+	}
+
+	public void setPayableAccount(String payableAccount) {
+		this.payableAccount = payableAccount;
+	}
+
+	public BigDecimal getCapLifeTimeAmount() {
+		return capLifeTimeAmount;
+	}
+
+	public void setCapLifeTimeAmount(BigDecimal capLifeTimeAmount) {
+		this.capLifeTimeAmount = capLifeTimeAmount;
+	}
+
+	public BigDecimal getCapYtdAmount() {
+		return capYtdAmount;
+	}
+
+	public void setCapYtdAmount(BigDecimal capYtdAmount) {
+		this.capYtdAmount = capYtdAmount;
+	}
+
+	public BigDecimal getCapWorkPeriodAmount() {
+		return capWorkPeriodAmount;
+	}
+
+	public void setCapWorkPeriodAmount(BigDecimal capWorkPeriodAmount) {
+		this.capWorkPeriodAmount = capWorkPeriodAmount;
+	}
+
+	public BigDecimal getCapMonthAmount() {
+		return capMonthAmount;
+	}
+
+	public void setCapMonthAmount(BigDecimal capMonthAmount) {
+		this.capMonthAmount = capMonthAmount;
+	}
+
+	public BigDecimal getCapCheckAmount() {
+		return capCheckAmount;
+	}
+
+	public void setCapCheckAmount(BigDecimal capCheckAmount) {
+		this.capCheckAmount = capCheckAmount;
+	}
+
+	public Integer getIsUnionDeduction() {
+		return isUnionDeduction;
+	}
+
+	public void setIsUnionDeduction(Integer isUnionDeduction) {
+		this.isUnionDeduction = isUnionDeduction;
+	}
+
+	public Integer getIsAllowForBatch() {
+		return isAllowForBatch;
+	}
+
+	public void setIsAllowForBatch(Integer isAllowForBatch) {
+		this.isAllowForBatch = isAllowForBatch;
+	}
+
+	public Integer getIsAllowForTc() {
+		return isAllowForTc;
+	}
+
+	public void setIsAllowForTc(Integer isAllowForTc) {
+		this.isAllowForTc = isAllowForTc;
+	}
+
+	public Integer getIsDgaEmployeePension() {
+		return isDgaEmployeePension;
+	}
+
+	public void setIsDgaEmployeePension(Integer isDgaEmployeePension) {
+		this.isDgaEmployeePension = isDgaEmployeePension;
+	}
+
+	
 }
