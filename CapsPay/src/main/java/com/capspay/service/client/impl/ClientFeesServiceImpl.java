@@ -59,12 +59,12 @@ public class ClientFeesServiceImpl extends ConcurrencyControllServiceUtility imp
 				checkConcurrencyControl(clientFees.getUpdateCount(),clientFeesDto.getUpdateCount());
 			}
 			BeanUtils.copyProperties(clientFeesDto, clientFees);
-			if(clientFees.getClientFeeId() <= 0){
+			if(clientFees.getClientFeeId() == null || clientFees.getClientFeeId() <= 0){
 				clientFees.setClientFeeId(null);
 				clientFees.setUpdateCount(0);
 				clientFees.setCreateDatetime(new Date());
 			}else{
-				clientFees.setUpdateCount(clientFeesDto.getUpdateCount()+1);
+				clientFees.setUpdateCount(clientFeesDto.getUpdateCount() + 1);
 			}
 			if(clientFees.getNotBeforePayDate() == null || clientFees.getNotBeforePayDate().toString().equals("")){
 				clientFees.setNotBeforePayDate("1900-01-01");
