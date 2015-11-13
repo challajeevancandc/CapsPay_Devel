@@ -22,7 +22,7 @@ Ext.define('CapsPay.view.adminview.setup.contractunions.ContractUnionController'
 		if (saveBtn) {
 			//enabling save button
 			saveBtn.setDisabled(false);
-			this.lookupReference('formContractNameCombo').setDisabled(false);
+			this.lookupReference('formContractNameCombo').setDisabled(true);
 			this.lookupReference('unionToCopyCombo').setDisabled(true);
 			//this.lookupReference('unionLocalCombo').setDisabled(true);
 		}
@@ -200,6 +200,13 @@ Ext.define('CapsPay.view.adminview.setup.contractunions.ContractUnionController'
 				serviceStore.getProxy().create(crdOperation, function(response) {
 			     });
 		}
+	},
+	
+	// Reseting the form
+	onClearBtnClick : function(btn) {
+		this.resetFormFields(this.lookupReference(this.getView().formReference));
+		this.lookupReference('formContractNameCombo').setDisabled(true);
+		this.lookupReference('unionToCopyCombo').setDisabled(true);
 	},
 	
 	initViewModel : function(viewModel) { //used this viewmodel initialization function to disable the save button when viewmodel is initializing
