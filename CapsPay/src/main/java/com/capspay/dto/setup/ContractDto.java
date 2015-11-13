@@ -42,6 +42,7 @@ public class ContractDto implements Serializable {
 	private String message = "";
 	private Integer isCopyContract;
 	private Long fromContractId;
+	private String userId;
 	
 		
 	public Long getContractId() {
@@ -266,6 +267,14 @@ public class ContractDto implements Serializable {
 
 	public void setIsCopyContract(Integer isCopyContract) {
 		this.isCopyContract = isCopyContract;
+	}
+
+	public String getUserId() {
+		return userId;
+	}
+
+	public void setUserId(String userId) {
+		this.userId = userId;
 	}
 	
 }

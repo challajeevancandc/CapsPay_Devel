@@ -235,7 +235,7 @@ Ext.define('CapsPay.view.adminview.setup.contracts.ContractsForm', {
 			fieldLabel : 'Last updated By'
 		}, {
 			xtype : 'displayfield',
-			name : 'updateUser'
+			name : 'userId'
 		}, {
 			xtype : 'displayfield',
 			labelSeparator : '',

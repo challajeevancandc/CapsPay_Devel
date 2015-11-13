@@ -13,6 +13,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Repository;
 
 import com.capspay.dao.setup.ContractDao;
+import com.capspay.dto.setup.ContractDto;
 import com.capspay.model.setup.Contract;
 
 /**
@@ -32,10 +33,9 @@ public class ContractDaoImpl implements ContractDao {
 	private SqlSessionTemplate sessiontemplate;
 
 	@Override
-	@SuppressWarnings("unchecked")
-	public List<Contract> getContractList(Integer page, Integer startIndex,Integer pageSize, String sortColumn, String sortDirection,String filter) {
+	public List<ContractDto> getContractList() {
 		logger.info("ContractDaoImpl -> getContractList");
-		return (List<Contract>) entityManager.createNamedQuery(Contract.GET_CONTRACT_LIST).getResultList();
+		return sessiontemplate.selectList("contractSqlMap.getContractList");
 	}
 
 	public Long getTotalContracts(String filter) {

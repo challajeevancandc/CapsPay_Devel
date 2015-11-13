@@ -2,11 +2,12 @@ package com.capspay.dao.setup;
 
 import java.util.List;
 
+import com.capspay.dto.setup.ContractDto;
 import com.capspay.model.setup.Contract;
 
 public interface ContractDao {
 
-	List<Contract> getContractList(Integer page, Integer startIndex, Integer pageSize, String sortColumn, String sortDirection, String filter);
+	List<ContractDto> getContractList();
 
 	Contract saveOrUpdateContract(Contract contract);
 
