@@ -22,6 +22,7 @@ public class BillingSuiDto implements Serializable {
 	private Date createDatetime;
 	private Date updateDatetime;
 	private Long updateUser;
+	private String userId;
 	private Boolean success = false;
 
 	public Long getBillingSuiId() {
@@ -151,6 +152,14 @@ public class BillingSuiDto implements Serializable {
 
 	public void setSuccess(Boolean success) {
 		this.success = success;
+	}
+
+	public String getUserId() {
+		return userId;
+	}
+
+	public void setUserId(String userId) {
+		this.userId = userId;
 	}
 
 }
