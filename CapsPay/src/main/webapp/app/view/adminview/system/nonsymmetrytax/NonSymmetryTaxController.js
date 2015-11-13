@@ -39,34 +39,43 @@ Ext.define('CapsPay.view.adminview.system.nonsymmetrytax.NonSymmetryTaxControlle
 			// calling this mixin function to enable the toolbar
 			// buttons like save/delete/duplicate
 			this.enableButtonsOnRecordSelection(this.currentForm);
-			//Load effective dated rows combo store
-			var nonSymmetryTaxClientListStore = this.getStore('systemNonSymmetryTaxClientList');
-			nonSymmetryTaxClientListStore.getProxy().setExtraParams({
-				nonSymmetryTaxId : selectedRecord.get('nonSymmetryTaxId')
+			me.lookupReference('clientItemSelectorField').getStore().removeAll();
+			var eorId = me.lookupReference('eorCmb');
+			var clientStore = me.lookupReference('clientItemSelectorField');
+			clientStore.getStore().getProxy().setExtraParams({
+				'eorId' : eorId.getValue()
 			});
-//			nonSymmetryTaxClientListStore.load();
-			
-			nonSymmetryTaxClientListStore.load(function(records,operation,success){
+			clientStore.getStore().load(function(records, operation, success){
 				if(success){
-					Ext.MessageBox.hide();
-					if(records.length > 0){						
-						if (nonSymmetryTaxClientListStore) {
-			            	var json = [];
-			    			var deactivatedSets = "";
-				            for(var i =0 ; i < nonSymmetryTaxClientListStore.getCount() ; i++) {
-				                if (nonSymmetryTaxClientListStore.getAt(i).data.clientId) {
-				                    if (deactivatedSets.length > 0) deactivatedSets += '","';
-				                    deactivatedSets += nonSymmetryTaxClientListStore.getAt(i).data.clientId;
-				                    json[i] = nonSymmetryTaxClientListStore.getAt(i).data.clientId; 
-				                }
-				            }							
-							var itemSelectorField = me.lookupReference('clientItemSelectorField');
-							itemSelectorField.setValue(json);
+					//Load effective dated rows combo store
+					var nonSymmetryTaxClientListStore = me.getStore('systemNonSymmetryTaxClientList');
+					nonSymmetryTaxClientListStore.getProxy().setExtraParams({
+						nonSymmetryTaxId : selectedRecord.get('nonSymmetryTaxId')
+					});
+//					nonSymmetryTaxClientListStore.load();
+					
+					nonSymmetryTaxClientListStore.load(function(records,operation,success){
+						if(success){
+							Ext.MessageBox.hide();
+							if(records.length > 0){						
+								if (nonSymmetryTaxClientListStore) {
+					            	var json = [];
+					    			var deactivatedSets = "";
+						            for(var i =0 ; i < nonSymmetryTaxClientListStore.getCount() ; i++) {
+						                if (nonSymmetryTaxClientListStore.getAt(i).data.clientId) {
+						                    if (deactivatedSets.length > 0) deactivatedSets += '","';
+						                    deactivatedSets += nonSymmetryTaxClientListStore.getAt(i).data.clientId;
+						                    json[i] = nonSymmetryTaxClientListStore.getAt(i).data.clientId; 
+						                }
+						            }							
+									var itemSelectorField = me.lookupReference('clientItemSelectorField');
+									itemSelectorField.setValue(json);
+								}
+							}
 						}
-					}
+					});
 				}
 			});
-			
 		}
 	},
 		
@@ -75,7 +84,10 @@ Ext.define('CapsPay.view.adminview.system.nonsymmetrytax.NonSymmetryTaxControlle
     	me.currentForm = me.lookupReference('nonSymmetryTaxForm');
 		me.currentGrid = me.lookupReference('nonSymmetryTaxGrid');
 		var nonSymmetryTax = me.lookupReference('nonSymmetryTax').getValues();
-		nonSymmetryTax.taxType = me.lookupReference('taxTypeCombo').getValue();
+		if( me.lookupReference('taxTypeCombo').getSelectedRecord()){
+			nonSymmetryTax.taxType = me.lookupReference('taxTypeCombo').getSelectedRecord().get('taxType');
+			nonSymmetryTax.taxTypeDescription = me.lookupReference('taxTypeCombo').getSelectedRecord().get('description');
+		}
 		nonSymmetryTax.corpCode = me.lookupReference('eorCmb').getRawValue();
 		nonSymmetryTax.employeeType = me.lookupReference('employeeTypeCmb').getValue();
 		var nonSymmetryTaxClientDtoList = [];
