@@ -131,18 +131,18 @@ Ext.define('CapsPay.view.adminview.setup.contractunionscheduleoccupations.Contra
 	setDefaultValue :  function(record){
 		if(record.get('guaranteeDays') != undefined && record.get('guaranteeDays').toString().length > 0){
 			this.lookupReference('guaranteeDaysField').setValue(record.get('guaranteeDays'));
-			this.lookupReference('distantGuaranteeDaysField').setValue(record.get('guaranteeDays'));
+			this.lookupReference('distantGuaranteeDaysField').setValue(record.get('distantGuaranteeDays'));
 			this.defaultScheduleValues.guaranteeDays = (record.get('guaranteeDays') != null) ? record.get('guaranteeDays') : 0;
-			this.defaultScheduleValues.distantGuaranteeDays = (record.get('guaranteeDays') != null) ? record.get('guaranteeDays') : 0;
+			this.defaultScheduleValues.distantGuaranteeDays = (record.get('distantGuaranteeDays') != null) ? record.get('distantGuaranteeDays') : 0;
 		}
 		if(record.get('guaranteeHours') != undefined && record.get('guaranteeHours').toString().length > 0){
 			this.lookupReference('guaranteeHoursField').setValue(record.get('guaranteeHours'));
-			this.lookupReference('distantGuaranteeHoursField').setValue(record.get('guaranteeHours'));
+			this.lookupReference('distantGuaranteeHoursField').setValue(record.get('distantGuaranteeHours'));
 			this.defaultScheduleValues.guaranteeHours = (record.get('guaranteeHours') != null) ? record.get('guaranteeHours') : 0;
-			this.defaultScheduleValues.distantGuaranteeHours = (record.get('guaranteeHours') != null) ? record.get('guaranteeHours') : 0;
+			this.defaultScheduleValues.distantGuaranteeHours = (record.get('distantGuaranteeHours') != null) ? record.get('distantGuaranteeHours') : 0;
 		}
 		if(record.get('isPayProdFee') != undefined && record.get('isPayProdFee').toString().length > 0){
-			if(record.get('isPayProdFee') != 1){
+			if(record.get('isPayProdFee') == 1){
 				this.lookupReference('calcProdFeeField').setValue(true);
 				this.lookupReference('calcProdFeeField').enable();
 				this.defaultScheduleValues.isCalcProdFee = 1;
