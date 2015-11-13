@@ -30,9 +30,9 @@ public class HolidayDateController extends ErrorHandlingController {
 	
 	@RequestMapping(value = "/holidayDateController/getHolidayDateList", method = RequestMethod.GET)
 	@ResponseBody
-	public List<HolidayDateDto> getHolidayDateList(final Integer year) throws Exception {
+	public List<HolidayDateDto> getHolidayDateList(final Integer year, boolean isCopyPreviousYear) throws Exception {
 		logger.info("HolidayDateController -> getHolidayDateList");
-		List<HolidayDateDto> holidayDateDto = holidayDateService.getHolidayDateList(year); 
+		List<HolidayDateDto> holidayDateDto = holidayDateService.getHolidayDateList(year, isCopyPreviousYear); 
 		return holidayDateDto;
 		
 	}

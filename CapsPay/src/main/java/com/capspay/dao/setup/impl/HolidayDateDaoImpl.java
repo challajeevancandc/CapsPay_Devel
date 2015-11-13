@@ -1,14 +1,18 @@
 package com.capspay.dao.setup.impl;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 import javax.persistence.EntityManager;
 import javax.persistence.PersistenceContext;
 import javax.persistence.Query;
 
+import org.mybatis.spring.SqlSessionTemplate;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Repository;
 
 import com.capspay.dao.setup.HolidayDateDao;
@@ -26,6 +30,9 @@ public class HolidayDateDaoImpl implements HolidayDateDao {
 	
 	@PersistenceContext
 	private EntityManager entityManager;
+	
+	@Autowired
+	private SqlSessionTemplate sessionTemplate;
 
 	@SuppressWarnings("unchecked")
 	@Override
@@ -45,9 +52,20 @@ public class HolidayDateDaoImpl implements HolidayDateDao {
 		holidayDate = entityManager.merge(holidayDate);
 		return holidayDate;
 	}
+	
+	@Override
+	public void insertPreviousYearHolidayDates(Long updateUser, Integer year) {
+		Map<String, Object> parameter = new HashMap<String, Object>(); 
+		System.out.println("year ::"+ year);
+		parameter.put("updateUser", updateUser);
+		parameter.put("year", year);
+		sessionTemplate.insert("holidayDateSqlMap.insertPreviousYearHolidayDates", parameter);
+	}
 
 	public void setEntityManager(EntityManager entityManager) {
 		this.entityManager = entityManager;
 	}
+
+	
 
 }

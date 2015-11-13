@@ -36,9 +36,12 @@ public class HolidayDateServiceImpl extends ConcurrencyControllServiceUtility im
 	HolidayDateDao holidayDateDao;
 
 	@Override
-	public List<HolidayDateDto> getHolidayDateList(final Integer year) throws Exception {
+	public List<HolidayDateDto> getHolidayDateList(final Integer year, boolean isCopyPreviousYear) throws Exception {
 		logger.info("HolidayDateServiceImpl -> getHolidayDateList");
 		try {
+			if (isCopyPreviousYear) {
+				holidayDateDao.insertPreviousYearHolidayDates(0L, year);
+			}
 			List<HolidayDate> holidayDateList = holidayDateDao.getHolidayDateList(year);
 			List<HolidayDateDto> resultList = new ArrayList<HolidayDateDto>();
 			
@@ -54,6 +57,7 @@ public class HolidayDateServiceImpl extends ConcurrencyControllServiceUtility im
 			}
 			return resultList;
 		} catch (Exception e) {
+			e.printStackTrace();
 			throw e;
 		}
 	}
@@ -80,6 +84,7 @@ public class HolidayDateServiceImpl extends ConcurrencyControllServiceUtility im
 
 			return holidayDateDto;
 		} catch (Exception e) {
+			e.printStackTrace();
 			throw e;
 		}
 	}
