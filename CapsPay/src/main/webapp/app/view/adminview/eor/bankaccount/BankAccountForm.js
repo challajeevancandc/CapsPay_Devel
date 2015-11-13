@@ -161,7 +161,7 @@ Ext.define('CapsPay.view.adminview.eor.bankaccount.BankAccountForm', {
 			xtype : 'combo',
 			selectOnFocus : true,
 			valueField : 'state',
-			displayField : 'name',
+			displayField : 'state',
 			queryMode : 'local',
 			labelWidth : 100,
 			maxWidth : 200,
@@ -169,7 +169,7 @@ Ext.define('CapsPay.view.adminview.eor.bankaccount.BankAccountForm', {
 				store : '{stateList}'
 			},
 			listConfig : {
-				minWidth : 250
+				minWidth : 50
 			},
 			fieldLabel : 'Bank State',
 			reference : 'cmbState',
