@@ -13,46 +13,9 @@ Ext.define('CapsPay.view.adminview.client.clientotherpaycostcodes.ClientOtherPay
 	 */
 	mixins : [ 'CapsPay.util.CommonToolbarFunction' ],
 	alias : 'controller.client-clientotherpaycostcodedetail-viewctrl',
-
+	selectedGridRecord : null,
 	onContractSelect : function(cmb, rec, eOpts) {
-		var me = this;
-		me.clearComboStore(true, true, true, true);
-		var contractNameCmb = me.lookupReference('contractComboForClientOtherPayCostCode');
-		var clientCmb = Ext.ComponentQuery.query('#headerClientComboItemId')[0];
-		var unionLocalStore = me.getStore('contractUnionComboListByContractId');
-		var store = me.getStore('clientOtherPayCostCodeMappingList');
-		
-		if (contractNameCmb.getValue()) {
-			// To populate Union Local Combo based on contractID
-			unionLocalStore.getProxy().setExtraParams({
-				'contractId' : contractNameCmb.getValue()
-			});
-			unionLocalStore.load(function(records,operation,success){
-				if(success){
-					if(unionLocalStore.getCount() == 1){
-						me.lookupReference('contractUnoinLocalCmb').select(unionLocalStore.getAt(0));
-					}
-				}
-			});
-			
-			store.getProxy().setExtraParams({
-				'contractId' : contractNameCmb.getValue(),
-				'clientId' : clientCmb.getValue()
-			});
-			store.load();
-			me.populateWorkZone(cmb.getSelectedRecord().get('contractType'));
-			// Searching the save button
-			var saveBtn = Ext.ComponentQuery.query('button[text="Save"]', this.getView())[0];
-			var refreshBtn = Ext.ComponentQuery.query('button[text="Refresh"]', this.getView())[0];
-			if (saveBtn) {
-				// enabling save button
-				saveBtn.setDisabled(false);
-			}
-			if (refreshBtn) {
-				// enabling refresh button
-				refreshBtn.setDisabled(false);
-			}
-		}
+		this.loadOtherCostCodeMappingList(true);
 	},
 	populateWorkZone : function(contractType) {
 		var workZoneStore = this.getStore('workZoneComboList');
@@ -79,7 +42,10 @@ Ext.define('CapsPay.view.adminview.client.clientotherpaycostcodes.ClientOtherPay
 			contractUnionScheduleStore.load(function(records,operation,success){
 				if(success){
 					if(contractUnionScheduleStore.getCount() == 1){
-						me.lookupReference('contractUnoinScheduleCmb').select(contractUnionScheduleStore.getAt(0));
+						var selectedRecord = contractUnionScheduleStore.getAt(0);
+						var scheduleCombo = me.lookupReference('contractUnoinScheduleCmb');
+						scheduleCombo.select(selectedRecord);
+						scheduleCombo.fireEvent('select',scheduleCombo,selectedRecord);
 					}
 				}
 			});
@@ -99,19 +65,144 @@ Ext.define('CapsPay.view.adminview.client.clientotherpaycostcodes.ClientOtherPay
 			contractUnionScheduleOccStore.load( function(records,operation,success){
 				if(success){
 					if(contractUnionScheduleOccStore.getCount() == 1){
-						me.lookupReference('contractUnoinScheduleOccupationCmb').select(contractUnionScheduleOccStore.getAt(0));
+						var selectedRecord = contractUnionScheduleOccStore.getAt(0);
+						var occupationCombo = me.lookupReference('contractUnoinScheduleOccupationCmb');
+						occupationCombo.select(selectedRecord);
+						occupationCombo.fireEvent('select',occupationCombo,selectedRecord);
 					}
 				}
 			});
 		}
 	},
 	
+	// On Grid Data selection populate detail form
+	onGridRecordSelect : function(view, selectedRecord, item, index, event) {
+		if (selectedRecord != undefined) {
+			Helper.showProgressWin('Loading...','Please wait...');
+			this.selectedGridRecord = selectedRecord;
+			//Getting the current form object
+			this.currentForm = this.lookupReference('clientOtherPayCostCodeForm');
+			// load dependent combo and record in form
+			this.loadDependentComboStore(selectedRecord);
+			// calling this mixin function to enable the toolbar
+			// buttons like save/delete/duplicate
+			this.enableButtonsOnRecordSelection(this.currentForm);
+		}
+	},
+	
+	loadOtherCostCodeMappingList : function(isGridListReload) {
+		var me = this;
+		me.clearComboStore(true, true, true, true);
+		var contractNameCmb = me.lookupReference('contractComboForClientOtherPayCostCode');
+		var clientCmb = Ext.ComponentQuery.query('#headerClientComboItemId')[0];
+		var unionLocalStore = me.getStore('contractUnionComboListByContractId');
+		var store = me.getStore('clientOtherPayCostCodeMappingList');
+		
+		if (contractNameCmb.getValue()) {
+			// To populate Union Local Combo based on contractID
+			unionLocalStore.getProxy().setExtraParams({
+				'contractId' : contractNameCmb.getValue()
+			});
+			unionLocalStore.load(function(records,operation,success){
+				if(success){
+					if(unionLocalStore.getCount() == 1){
+						var selectedRecord = unionLocalStore.getAt(0);
+						var unionCombo = me.lookupReference('contractUnoinLocalCmb');
+						unionCombo.select(selectedRecord);
+						unionCombo.fireEvent('select',unionCombo,selectedRecord);
+					}
+				}
+			});
+			
+			if(isGridListReload) {
+				store.removeAll();
+				store.getProxy().setExtraParams({
+					'contractId' : contractNameCmb.getValue(),
+					'clientId' : clientCmb.getValue()
+				});
+				store.load();
+			}
+			me.populateWorkZone(contractNameCmb.getSelectedRecord().get('contractType'));
+			// Searching the save button
+			var saveBtn = Ext.ComponentQuery.query('button[text="Save"]', this.getView())[0];
+			var refreshBtn = Ext.ComponentQuery.query('button[text="Refresh"]', this.getView())[0];
+			if (saveBtn) {
+				// enabling save button
+				saveBtn.setDisabled(false);
+			}
+			if (refreshBtn) {
+				// enabling refresh button
+				refreshBtn.setDisabled(false);
+			}
+		}
+	},
+		
+	loadDependentComboStore : function(selectedRecord){
+		var me = this;
+		var unionLocalStore = me.getStore('contractUnionComboListByContractId');
+		if(selectedRecord.get('contractId')) {
+		unionLocalStore.getProxy().setExtraParams({'contractId' : selectedRecord.get('contractId')});
+		unionLocalStore.load(function(records,operation,success){
+			if(success){
+				if(selectedRecord.get('contractUnionId')){
+					var contractUnionScheduleStore = me.getStore('contractUnionScheduleComboListByUnionId');
+					contractUnionScheduleStore.getProxy().setExtraParams({'contractUnionId' : selectedRecord.get('contractUnionId')});
+					contractUnionScheduleStore.load(function(records,operation,success){
+						if(success){
+							if(selectedRecord.get('contractUnionScheduleId')){
+								var contractUnionScheduleOccStore = me.getStore('contractUnionScheduleOccupationComboListByScheduleId');
+								contractUnionScheduleOccStore.getProxy().setExtraParams({'contractUnionScheduleId' : selectedRecord.get('contractUnionScheduleId')});
+								contractUnionScheduleOccStore.load( function(records,operation,success){
+									if(success){
+										// load form data
+										me.lookupReference('clientOtherPayCostCodeForm').loadRecord(selectedRecord);
+										Ext.MessageBox.hide();
+									}
+								});
+							
+							} else {
+								// load form data
+								me.lookupReference('clientOtherPayCostCodeForm').loadRecord(selectedRecord);
+								Ext.MessageBox.hide();
+							}
+						}
+					});
+				} else {
+					// load form data
+					me.lookupReference('clientOtherPayCostCodeForm').loadRecord(selectedRecord);
+					Ext.MessageBox.hide();
+				}
+			}  
+		});
+		} else {
+			// load form data
+			me.lookupReference('clientOtherPayCostCodeForm').loadRecord(selectedRecord);
+			Ext.MessageBox.hide();
+		}
+	},
+	
 	// Refreshing the grid data
 	onRefreshBtnClick : function(btn) {
-		var me = this;
-		me.onContractSelect(me.lookupReference('contractComboForClientOtherPayCostCode'));
-		me.lookupReference('clientOtherPayCostCodeForm').reset();
+		this.loadOtherCostCodeMappingList(true);
+		this.reloadGrid(this.lookupReference('clientOtherPayCostCodeGrid'), this.lookupReference('clientOtherPayCostCodeForm'));
 	},
+	
+	// Deleting the form
+	onDeleteBtnClick : function(btn) {
+		this.currentForm = this.lookupReference('clientOtherPayCostCodeForm');
+		this.currentGrid = this.lookupReference('clientOtherPayCostCodeGrid');
+		var selectedRecord  = this.currentGrid.getSelectionModel().getSelection()[0].data;
+		selectedRecord.updateDatetime = null;
+		this.deleteFormDetails(this.currentGrid, this.currentForm, selectedRecord);
+	},
+	
+	// Reseting the form
+	onClearBtnClick : function(btn) {
+		var me = this;
+		this.loadOtherCostCodeMappingList(false);
+		me.resetFormFields(me.lookupReference('clientOtherPayCostCodeForm'));
+	},
+	
 			
 	clearComboStore : function(isUnion, isSchedule, isOccCode, isWorkZone) {
 		var me = this;
@@ -162,6 +253,114 @@ Ext.define('CapsPay.view.adminview.client.clientotherpaycostcodes.ClientOtherPay
 		}
 	},
 	
+	//common function to save/update the form
+	saveFormDetails : function(currentGrid, currentForm, formFieldValues, isUpdate, isGridListRefresh) {
+		formFieldValues.deleted = 0;
+		if (!currentForm.isValid()) {
+			return;
+		}
+		if (isUpdate) {
+			//Showing the progress bar
+			this.showProgressWindow('Updating, please wait...', 'Updating...');
+		} else {
+			//Showing the progress bar
+			this.showProgressWindow('Saving, please wait...', 'Saving...');
+		}
+		//code to save record(create/update operation)
+		this.submitFormDetails(Helper.CREATE_OPERATION, currentGrid, currentForm, formFieldValues, isGridListRefresh);
+	},
+
+	/*common code is used to provide the delete functionality in the any form*/
+	deleteFormDetails : function(currentGrid, currentForm, formFieldValues) {
+		if (!currentForm.isValid()) {
+			return;
+		}
+		formFieldValues.deleted = 1;
+		this.showConfirmation('Are you sure you want to delete this row?', 'Confirm?', Helper.DELETE_OPERATION, currentGrid, currentForm, formFieldValues, false);
+
+	},
+	
+	//Common code to display the confirmation message before submision of form
+	showConfirmation : function(confirmationMsg, title, operation, currentGrid,	currentForm, formFieldValues, isGridListRefresh) {
+		var me = this;
+		Ext.Msg.show({
+			title : (title != "") ? title : 'Confirm?',
+			msg : (confirmationMsg != "") ? confirmationMsg	: 'Are you sure you want to delete this row?',
+			buttons : Ext.Msg.YESNO,
+			icon : Ext.Msg.QUESTION,
+			fn : function(btn) {
+				if (btn === 'yes') {
+					//Showing the progress bar
+					me.showProgressWindow('Updating, please wait...', 'Updating...');
+					//submiting the record
+					me.submitFormDetails(operation, currentGrid, currentForm, formFieldValues, isGridListRefresh);
+				} else {
+					return;
+				}
+			}
+
+		});
+	},
+	
+	/*function is called to save/delete/update/duplicate the form */
+	submitFormDetails : function(operation, currentGrid, currentForm, formValues, isGridListRefresh) {
+		// add login user id
+		formValues.updateUser = Helper.getLoginUserId();
+		var me = this;
+		//Validating form data
+		if (!currentForm.isValid()) {
+			return;
+		}
+		Ext.Ajax.setTimeout(120000);
+		Ext.Ajax.request({
+			url : currentForm.url,
+			timeout: 120000, //120 seconds
+			method : 'POST',
+			jsonData : formValues,
+			success : function(response) {
+				try {
+					var record = Ext.decode(response.responseText);
+					if (record != undefined) {
+						if(me.showPageSpecificMessageBasedUponUpdateCount(record)){
+							if(currentGrid.modelName != undefined ){
+								if(isGridListRefresh == null || !isGridListRefresh){
+									var modelObj = Ext.create(currentGrid.modelName);
+									// copy all record data to model object
+									Ext.apply(modelObj.data,record);
+									var uniqueFieldNameToSearch = modelObj.getIdProperty();
+									var uniqueValueToSearch = modelObj.get(uniqueFieldNameToSearch);
+									me.updateStoreRecord(operation, record, currentGrid, currentForm,uniqueFieldNameToSearch,uniqueValueToSearch);
+									me.loadOtherCostCodeMappingList(false);
+								}
+								else {
+									// reload grid data if isGridListRefresh = true
+									me.reloadGrid(currentGrid,	currentForm);
+								}
+							}
+							else{
+								//Hide the progress bar upon success of operation
+								Ext.MessageBox.hide();
+							}
+					  }
+					}
+				} catch (ex) {
+					//Hide the progress bar upon success of operation
+					Ext.MessageBox.hide();
+					Ext.Msg.alert('Status', 'Exception: ' + ex.Message);
+
+				}
+			},
+			failure : function(response) {
+				if (response.responseText) {
+					Ext.Msg.alert('Error', response.responseText);
+				} else {
+					Ext.Msg.alert('Whoops', 'Something wrong happened!');
+				}
+			}
+		});
+	},
+	
+		
 	isValidContent : function() {
 		if (this.lookupReference('contractUnoinScheduleOccupationCmb').getRawValue().trim().length > 0) {
 			if ((this.lookupReference('contractUnoinLocalCmb').getRawValue().length < 0) || (this.lookupReference('contractUnoinScheduleCmb').getRawValue().length < 0)) {

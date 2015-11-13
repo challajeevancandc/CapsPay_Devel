@@ -57,7 +57,7 @@ Ext.define('CapsPay.view.adminview.client.clientotherpaycostcodes.ClientOtherPay
 				name : 'contractUnionId',
 				reference : 'contractUnoinLocalCmb',
 				listeners : {
-					change : 'onContractUnionLocalSelect'
+					select : 'onContractUnionLocalSelect'
 				}
 			}, {
 				xtype : 'combo',
@@ -74,7 +74,7 @@ Ext.define('CapsPay.view.adminview.client.clientotherpaycostcodes.ClientOtherPay
 				name : 'contractUnionScheduleId',
 				reference : 'contractUnoinScheduleCmb',
 				listeners : {
-					change : 'onContractUnionLocalScheduleSelect'
+					select : 'onContractUnionLocalScheduleSelect'
 				}
 			}, {
 				xtype : 'combo',
@@ -152,10 +152,7 @@ Ext.define('CapsPay.view.adminview.client.clientotherpaycostcodes.ClientOtherPay
 				queryMode : 'local',
 				forceSelection : true,
 				name : 'workZone',
-				reference : 'workZoneCmb'/*,
-				listeners : {
-					change : 'onWorkZoneSelect'//'onContractUnionLocalSelect'
-				}*/
+				reference : 'workZoneCmb'
 			}, {
 				xtype : 'combo',
 				selectOnFocus : true,
