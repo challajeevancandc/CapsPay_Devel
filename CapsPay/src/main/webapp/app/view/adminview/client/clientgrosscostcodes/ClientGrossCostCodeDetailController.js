@@ -173,6 +173,28 @@ Ext.define('CapsPay.view.adminview.client.clientgrosscostcodes.ClientGrossCostCo
 		}
 	},
 	
+	// Refreshing the grid data
+	onRefreshBtnClick : function(btn) {
+		this.clearComboStore(true, true, true);
+		this.reloadGrid(this.lookupReference('clientGrossCostCodeGrid'), this.lookupReference('clientGrossCostCodeForm'));
+	},
+	
+	// Deleting the form
+	onDeleteBtnClick : function(btn) {
+		this.clearComboStore(true, true, true);
+		this.currentForm = this.lookupReference('clientGrossCostCodeForm');
+		this.currentGrid = this.lookupReference('clientGrossCostCodeGrid');
+		var selectedRecord  = this.currentGrid.getSelectionModel().getSelection()[0].data;
+		selectedRecord.updateDatetime = null;
+		this.deleteFormDetails(this.currentGrid, this.currentForm, selectedRecord);
+	},
+	
+	// Reseting the form
+	onClearBtnClick : function(btn) {
+		this.clearComboStore(true, true, true);
+		this.resetFormFields(this.lookupReference('clientGrossCostCodeForm'));
+	},
+	
 	onSaveBtnClick : function(btn) {
 		var me = this;
 		me.selectedGridRecord = null;
@@ -193,6 +215,7 @@ Ext.define('CapsPay.view.adminview.client.clientgrosscostcodes.ClientGrossCostCo
 			} else { // new record saving
 				me.saveFormDetails(me.currentGrid, me.currentForm, formFieldValues, false);
 			}
+			this.clearComboStore(true, true, true);
 		}
 	},
 	
