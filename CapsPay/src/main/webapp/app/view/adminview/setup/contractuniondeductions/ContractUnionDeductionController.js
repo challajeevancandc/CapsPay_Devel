@@ -31,7 +31,12 @@ Ext.define('CapsPay.view.adminview.setup.contractuniondeductions.ContractUnionDe
 	setDefaultValue :  function(record){
 		if(record.get('calculateBy') != undefined && record.get('calculateBy').toString().length > 0){
 			this.lookupReference('calculateByField').setValue(record.get('calculateBy'));
-			this.defaultScheduleValues.calculateBy = (record.get('calculateBy') != null) ? record.get('calculateBy') : 0;
+		}
+		if(record.get('calculateOn') != undefined && record.get('calculateOn').toString().length > 0){
+			this.lookupReference('calculateOnField').setValue(record.get('calculateOn'));
+		}
+		if(record.get('calculateRate') != undefined && record.get('calculateRate').toString().length > 0){
+			this.lookupReference('calculateRateField').setValue(record.get('calculateRate'));
 		}
 	},
 	

@@ -314,6 +314,7 @@ Ext.define(	'CapsPay.view.adminview.setup.contractuniondeductions.ContractUnionD
 				xtype : 'customnumberfield',
 				fieldLabel : 'Amount/Percentage',
 				decimalPrecision : 4,
+				reference : 'calculateRateField',
 				name : 'calculateRate'
 			}, {
 				xtype : 'checkbox',
