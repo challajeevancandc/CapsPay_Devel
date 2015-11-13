@@ -70,10 +70,11 @@ Ext.define('CapsPay.view.adminview.client.clientbillingcontact.ClientBillingCont
 				maxWidth : 300,
 				allowBlank : false,
 				forceSelection : true,
-				valueField : 'addressType',
+				valueField : 'addressTypeDescription',
 				displayField : 'addressTypeDescription',
 				queryMode : 'local',
-				value:'P',
+				value:'Main',
+				reference : 'addressTypeCmb',
 				name : 'addressType'
 			}, {
 				xtype : 'customtextfield',

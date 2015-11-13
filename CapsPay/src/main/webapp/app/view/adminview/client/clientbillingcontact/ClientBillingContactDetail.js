@@ -50,7 +50,7 @@ Ext.define('CapsPay.view.adminview.client.clientbillingcontact.ClientBillingCont
 		 {
 			text : 'Contact Type',
 			minWidth : 300,
-			hidden : true,
+			hidden : false,
 			dataIndex : 'addressType'
 		},
 		{

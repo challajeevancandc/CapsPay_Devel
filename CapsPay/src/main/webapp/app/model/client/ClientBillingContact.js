@@ -19,7 +19,10 @@ Ext.define('CapsPay.model.client.ClientBillingContact', {
 			},
 			{
 				name : 'addressType',
-				type : 'string'
+				type : 'string',
+				convert : function(v, record) {
+					return (record.data.addressType == 'C')?'Additional':'Main';
+				}
 			},
 			{
 				name : 'clientName',
@@ -97,9 +100,7 @@ Ext.define('CapsPay.model.client.ClientBillingContact', {
 				name : 'updateDatetime',
 				type : 'date',
 				convert : function(v, record) {
-					return Ext.util.Format.date(new Date(
-							record.data.updateDatetime), Helper
-							.getDefaultDateTimeFormat());
+					return Ext.util.Format.date(new Date(record.data.updateDatetime), Helper.getDefaultDateTimeFormat());
 				}
 			}, {
 				name : 'updateCount',

@@ -41,8 +41,9 @@ Ext.define('CapsPay.view.adminview.client.clientbillingcontact.ClientBillingCont
 				var clientCmb = Ext.ComponentQuery.query('#headerClientComboItemId')[0];
 				var formFieldValues = this.currentForm.getValues();
 				formFieldValues.clientId = clientCmb.getValue();
+				formFieldValues.addressType = this.lookupReference('addressTypeCmb').getSelectedRecord().get('addressType');
 				//Mixin - function to save the form
-				if(this.currentForm.isValid() && !(this.isValidContent(formFieldValues.clientBillingContactId, formFieldValues.addressType)) && Validation.isValidZipCode(this.lookupReference('cmbCountry'),this.lookupReference('cmbState'),this.lookupReference('txtZip'))){
+				if(this.currentForm.isValid() && !(this.isValidContent(formFieldValues.clientBillingContactId, this.lookupReference('addressTypeCmb').getValue())) && Validation.isValidZipCode(this.lookupReference('cmbCountry'),this.lookupReference('cmbState'),this.lookupReference('txtZip'))){
 				if (formFieldValues.clientBillingContactId != null && formFieldValues.clientBillingContactId != '') { // update the record
 					this.saveFormDetails(this.currentGrid, this.currentForm, formFieldValues, true);
 				} else { // new record saving
@@ -52,13 +53,12 @@ Ext.define('CapsPay.view.adminview.client.clientbillingcontact.ClientBillingCont
 			},
 			
 			isValidContent : function(clientBillingContactId,addressType) {
-				if(addressType == 'P' ) {
+				if(addressType == 'Main' ) {
 					var gridListStore = this.lookupReference('clientBillingContactGrid').getStore();
 					var recordCount = gridListStore.getCount();
-					var isMainType = false;
 					for(var i = 0; i < recordCount; i++ ) {
 						var record = gridListStore.data.items[i];
-						if(("P" == record.get('addressType')) && (clientBillingContactId != record.get('clientBillingContactId') )) {
+						if (("Main" == record.get('addressType')) && (clientBillingContactId != record.get('clientBillingContactId') )) {
 							Helper.showMessage('Error','Only one Main contact type can exist.',null,Ext.MessageBox.ERROR);
 							return true;
 						}
