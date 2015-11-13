@@ -61,13 +61,18 @@ public class ContractUnionServiceImpl extends ConcurrencyControllServiceUtility 
 		try {
 			ContractUnion contractUnion = new ContractUnion();
 			Long cnt = 0L;
-			Long count = 0L;
+			Long isExistingcount = 0L;
 			if (contractUnionDto.getDeleted() == 1) {
 				cnt = contractUnionDao.checkContractUnionIsInUseOrNot(contractUnionDto.getUnionLocalId(), contractUnionDto.getContractId());
+			}
+			if (contractUnionDto.getDeleted() == 0 && (contractUnionDto.getContractUnionId() == null || contractUnionDto.getContractUnionId() < 1)) {
+				isExistingcount = contractUnionDao.checkContractUnionExistsOrNot(contractUnionDto.getUnionLocalId(), contractUnionDto.getContractId());
 			}
 			if (cnt > 0) {
 				contractUnionDto.setUpdateCount(-2);
 				contractUnionDto.setDeleted(0); 
+			} else if(isExistingcount > 0) {
+				contractUnionDto.setUpdateCount(-1);
 			} else {
 				if (contractUnionDto.getContractUnionId() != null && contractUnionDto.getContractUnionId() > 0) {
 					contractUnion = getEntityById(ContractUnion.class, contractUnionDto.getContractUnionId());
@@ -81,14 +86,7 @@ public class ContractUnionServiceImpl extends ConcurrencyControllServiceUtility 
 					contractUnion.setUpdateCount(contractUnionDto.getUpdateCount() + 1);
 				}
 				contractUnion.setUpdateDatetime(new Date());
-				if (contractUnion.getUnionLocalId() != null) {
-					count = contractUnionDao.checkContractUnionExistsOrNot(contractUnion.getUnionLocalId(), contractUnion.getContractId());
-				}
-				if (count > 0) {
-					contractUnionDto.setUpdateCount(-1);
-				} else {
-					contractUnion = this.contractUnionDao.saveOrUpdateContractUnion(contractUnion);
-				}
+				contractUnion = this.contractUnionDao.saveOrUpdateContractUnion(contractUnion);
 				BeanUtils.copyProperties(contractUnion, contractUnionDto);
 			}
 			return contractUnionDto;

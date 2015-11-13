@@ -68,9 +68,9 @@ public class ContractUnionDaoImpl implements ContractUnionDao{
 	{
 		logger.info( "ContractUnionDaoImpl -> checkContractUnionExistsOrNot");
 		Long cnt = 0L;
-			Query query = entityManager.createNativeQuery("SELECT COUNT(*) AS count FROM hg_union_contract  WHERE Deleted = 0 "+
-												          "AND IDCONTRACT = :contractId "+
-												          "AND IDUNIONLOCAL = :unionLocalId");
+			Query query = entityManager.createNativeQuery("SELECT COUNT(*) AS count FROM hg_union_contract  WHERE deleted = 0 "+
+												          "AND idcontract = :contractId "+
+												          "AND idunionlocal = :unionLocalId");
 			query.setParameter("contractId", contractId);
 			query.setParameter("unionLocalId", unionLocalId);
 			Number count = (Number)query.getSingleResult();
