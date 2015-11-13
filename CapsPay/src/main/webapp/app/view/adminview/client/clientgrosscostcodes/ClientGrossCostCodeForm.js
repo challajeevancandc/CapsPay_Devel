@@ -143,7 +143,7 @@ Ext.define('CapsPay.view.adminview.client.clientgrosscostcodes.ClientGrossCostCo
 					store : '{contractUnionScheduleComboListByUnionId}'
 				},
 				valueField : 'contractUnionScheduleId',
-				displayField : 'scheduleName',
+				displayField : 'scheduleCode',
 				queryMode : 'local',
 				//forceSelection : true,
 				name : 'contractUnionScheduleId',
