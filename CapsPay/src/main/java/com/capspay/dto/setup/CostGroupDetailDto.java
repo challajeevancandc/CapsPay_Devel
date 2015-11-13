@@ -32,8 +32,8 @@ public class CostGroupDetailDto implements Serializable {
 	private String tk5Value;
 	
 	private String categoryType;
-//	private CostCodeDto costCodeObj;
-//	private CategoryTypeDto categoryTypeObj;
+	private String userId;
+	private String message;
 
 	public Long getCostGroupDetailId() {
 		return costGroupDetailId;
@@ -179,20 +179,20 @@ public class CostGroupDetailDto implements Serializable {
 		this.categoryType = categoryType;
 	}
 
-//	public CostCodeDto getCostCodeObj() {
-//		return costCodeObj;
-//	}
-//
-//	public void setCostCodeObj(CostCodeDto costCodeObj) {
-//		this.costCodeObj = costCodeObj;
-//	}
-//
-//	public CategoryTypeDto getCategoryTypeObj() {
-//		return categoryTypeObj;
-//	}
-//
-//	public void setCategoryTypeObj(CategoryTypeDto categoryTypeObj) {
-//		this.categoryTypeObj = categoryTypeObj;
-//	}
+	public String getMessage() {
+		return message;
+	}
+
+	public void setMessage(String message) {
+		this.message = message;
+	}
+
+	public String getUserId() {
+		return userId;
+	}
+
+	public void setUserId(String userId) {
+		this.userId = userId;
+	}
 
 }

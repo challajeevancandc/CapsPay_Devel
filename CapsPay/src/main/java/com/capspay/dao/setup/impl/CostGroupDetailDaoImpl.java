@@ -87,7 +87,7 @@ public class CostGroupDetailDaoImpl implements CostGroupDetailDao {
 		Map<String, Object> parameterMap = new HashMap<String, Object>();
 		parameterMap.put("costGroupId", costGroupId);
 		parameterMap.put("costCodeId", costCodeId);
-		dupCount = sessionTemplate.selectOne("costGroupDetailSqlMap.checkCostGroupDetailAlternateKey");
+		dupCount = sessionTemplate.selectOne("costGroupDetailSqlMap.checkCostGroupDetailAlternateKey", parameterMap);
 		if (dupCount != null)
 			dupCount = dupCount.longValue();
 		return dupCount;
@@ -102,7 +102,7 @@ public class CostGroupDetailDaoImpl implements CostGroupDetailDao {
 		parameterMap.put("eorId", eorId);
 		parameterMap.put("tk1Value", tk1Value);
 		parameterMap.put("accountType", accountType);
-		costCodeList = sessionTemplate.selectOne("costGroupDetailSqlMap.checkCostCodeId");
+		costCodeList = sessionTemplate.selectOne("costGroupDetailSqlMap.checkCostCodeId", parameterMap);
 		return costCodeList;
 	}
 	

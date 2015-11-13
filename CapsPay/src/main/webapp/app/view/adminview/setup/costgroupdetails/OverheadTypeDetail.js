@@ -28,6 +28,7 @@ Ext.define('CapsPay.view.adminview.setup.costgroupdetails.OverheadTypeDetail', {
 		tbar : [ {
 			xtype : 'combo',
 			selectOnFocus : true,
+			forceSelection : true,
 			fieldLabel : 'Category',
 			valueField : 'categoryTypeId',
 			displayField : 'description',
@@ -109,7 +110,7 @@ Ext.define('CapsPay.view.adminview.setup.costgroupdetails.OverheadTypeDetail', {
 			minWidth : 130,
 			hidden : true,
 			flex : 1,
-			renderer : Ext.util.Format.dateRenderer('Y-m-d'),
+//			renderer : Ext.util.Format.dateRenderer('Y-m-d'),
 			dataIndex : 'updateDatetime'
 		}, {
 			text : 'Update Count',
@@ -123,7 +124,7 @@ Ext.define('CapsPay.view.adminview.setup.costgroupdetails.OverheadTypeDetail', {
 		},
 		flex : 1,
 		listeners:{
-    		selectionchange:'onOverHeadTypeSelect'
+    		selectionchange : 'onOverHeadTypeSelect'
 		}
 	}, {
 		xtype : 'customform',
@@ -158,6 +159,7 @@ Ext.define('CapsPay.view.adminview.setup.costgroupdetails.OverheadTypeDetail', {
 		},{
 			xtype : 'combo',
 			selectOnFocus : true,
+			forceSelection : true,
 			anchor : '100%',
 			maxWidth : 400,
 			valueField : 'overheadTypeId',
@@ -167,6 +169,7 @@ Ext.define('CapsPay.view.adminview.setup.costgroupdetails.OverheadTypeDetail', {
 			bind : {
 				store : '{overheadTypeComboList}'
 			},
+			reference : 'overheadTypeCmb',
 			fieldLabel : 'Overhead Type',
 			name : 'overheadTypeId'
 		}, {
@@ -184,7 +187,7 @@ Ext.define('CapsPay.view.adminview.setup.costgroupdetails.OverheadTypeDetail', {
 				fieldLabel : 'Last updated By'
 			}, {
 				xtype : 'displayfield',
-				name : 'updateUser'
+				name : 'userId'
 			}, {
 				xtype : 'displayfield',
 				labelSeparator : '',
