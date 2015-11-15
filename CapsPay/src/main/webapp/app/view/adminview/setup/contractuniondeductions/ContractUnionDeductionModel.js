@@ -80,7 +80,7 @@ Ext.define('CapsPay.view.adminview.setup.contractuniondeductions.ContractUnionDe
 		        {"inactiveReasonValue":"TEMPORARY", "inactiveReasonDescription":"Temporarily Suspended"},
 		        {"inactiveReasonValue":"COMPLETED", "inactiveReasonDescription":"Completed"},
 		        {"inactiveReasonValue":"CANCELLED", "inactiveReasonDescription":"Cancelled"},
-		        {"inactiveReasonValue":"BANKRUPTCY", "inactiveReasonDescription":"Bankruptcy Order received"},
+		        {"inactiveReasonValue":"BANKRUPTCY", "inactiveReasonDescription":"Bankruptcy Order received"}
 		        
 		        //...
 		    ]

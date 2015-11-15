@@ -10,7 +10,6 @@ Ext.define('CapsPay.model.NavigationMenuList', {
 	} ],
 	listeners : {
 		beforeappend : function(currentNode, newNode, eOpts) {
-			// debugger;
 			var menu = newNode.get('securableName');
 			if (menu) {
 				if (newNode.get('securableName').indexOf('-') == -1) {
