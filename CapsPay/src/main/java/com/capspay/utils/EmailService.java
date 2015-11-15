@@ -34,9 +34,15 @@ public class EmailService {
 			
 			mailSender.send(smm);
 		} catch (Exception e) {
+			e.printStackTrace();
 			logger.error(e.getMessage());
 		}
 		
+	}
+
+
+	public void setMailSender(MailSender mailSender) {
+		this.mailSender = mailSender;
 	}
 
 }

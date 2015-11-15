@@ -136,7 +136,6 @@ Ext.define('CapsPay.view.adminview.setup.costgroupdetails.CostGroupDetailsContro
 		if (this.lookupReference('costGroupPanel').getActiveTab() == this.lookupReference('costCodeTab')) {
 			this.currentForm = this.lookupReference('costCodeForm');
 			this.currentGrid = this.lookupReference('costCodeGrid');
-			debugger;
 			var formFieldValues = this.currentForm.getValues();
 			formFieldValues.eorId = eorCmb.getValue();
 			formFieldValues.costGroupId = costGroupCmb.getValue();

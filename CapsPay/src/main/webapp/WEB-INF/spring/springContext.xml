@@ -107,13 +107,12 @@
     </bean>
     
 	<bean id="mailSender" class="org.springframework.mail.javamail.JavaMailSenderImpl">
-		<property name="host" value="${SMTP_SERVER}" />
+		<property name="host" value="mail.capsop.local" />
 		<property name="javaMailProperties">
 			<props>
 				<prop key="mail.transport.protocol">smtp</prop>
 				<prop key="mail.smtp.auth">false</prop>
-				<prop key="mail.smtp.starttls.enable">true</prop>
-				<prop key="mail.debug">${EMAIL_DEBUG} </prop>
+				<prop key="mail.debug">true</prop>
 			</props>
 		</property>
 	</bean> 
