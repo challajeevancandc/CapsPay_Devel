@@ -1,5 +1,6 @@
 package com.capspay.controller.common;
 
+import java.util.ArrayList;
 import java.util.List;
 
 import org.slf4j.Logger;
@@ -12,6 +13,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.capspay.controller.ErrorHandlingController;
 import com.capspay.dto.common.TaxTypeDto;
+import com.capspay.dto.common.TaxTypeSearchDto;
 import com.capspay.service.common.TaxTypeService;
 
 
@@ -31,7 +33,31 @@ public class TaxTypeController extends ErrorHandlingController {
 	public @ResponseBody
 	List<TaxTypeDto> getTaxTypeComboList() throws Exception {
 		logger.info("TaxTypeController -> getTaxTypeComboList");
-		return this.taxTypeService.getTaxTypeComboList();
+		List<TaxTypeDto> taxTypeComboList = new ArrayList<TaxTypeDto>();
+		try {
+			taxTypeComboList = taxTypeService.getTaxTypeComboList();
+			return taxTypeComboList;
+		} catch (Exception e) {
+			throw e;
+		}
+	}
+	
+	@RequestMapping(value = "/taxTypeController/getTaxTypeSearchList", method = RequestMethod.GET)
+	public @ResponseBody
+	List<TaxTypeSearchDto> getTaxTypeSearchList(String paramType,
+			String paramValue, Integer isFederal, Integer isEmployer,
+			String state, Integer isState, Integer isLocal,
+			Integer excludeBilling, Integer excludeEor) throws Exception {
+		logger.info("TaxTypeController -> getTaxTypeSearchList");
+		List<TaxTypeSearchDto> taxTypeSearchList = new ArrayList<TaxTypeSearchDto>();
+		try {
+			taxTypeSearchList = taxTypeService.getTaxTypeSearchList(paramType,
+					paramValue, isFederal, isEmployer, state, isState, isLocal,
+					excludeBilling, excludeEor);
+			return taxTypeSearchList;
+		} catch (Exception e) {
+			throw e;
+		}
 	}
 
 	public void setTaxTypeService(TaxTypeService taxTypeService) {

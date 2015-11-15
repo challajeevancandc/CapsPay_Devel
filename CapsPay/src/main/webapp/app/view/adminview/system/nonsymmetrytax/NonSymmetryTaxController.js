@@ -11,10 +11,39 @@ Ext.define('CapsPay.view.adminview.system.nonsymmetrytax.NonSymmetryTaxControlle
     requires : ['CapsPay.view.adminview.system.nonsymmetrytax.TaxTypeSearchWindow'],
     
     onFindTaxTypeBtnClick : function(btn){
-    	//open tax type search window
-    	Ext.create('CapsPay.view.adminview.system.nonsymmetrytax.TaxTypeSearchWindow');
+    	//open tax type search window  
+		var me = this ;
+		var taxTypeSearchWindow = Ext.create('CapsPay.view.adminview.system.nonsymmetrytax.TaxTypeSearchWindow');
+		var taxTypeSearchViewController = taxTypeSearchWindow.getController();
+		if(me.lookupReference('taxTypeCombo')){
+			if(me.lookupReference('taxTypeCombo').getRawValue() != '') {
+				taxTypeSearchViewController.lookupReference('txtTaxTypeSearch').setValue(me.lookupReference('taxTypeCombo').getRawValue());
+				var taxTypeSearchStore = taxTypeSearchViewController.getStore('taxTypeSearchList');
+				taxTypeSearchStore.getProxy().setExtraParams({
+					'paramValue' : me.lookupReference('taxTypeCombo').getRawValue(),
+					'paramType' : taxTypeSearchViewController.lookupReference('taxTypeSearchableFieldCmb').getValue(),
+					'isFederal' : taxTypeSearchViewController.lookupReference('isFederalCmb').getValue() ? 1 : 0,
+					'isEmployer' : taxTypeSearchViewController.lookupReference('isEmployerCmb').getValue() ? 1 : 0,
+					'state' : taxTypeSearchViewController.lookupReference('stateTaxFieldCmb').getValue(),
+					'isState' : taxTypeSearchViewController.lookupReference('isStateCmb').getValue() ? 1 : 0,
+					'isLocal' : taxTypeSearchViewController.lookupReference('isLocalCmb').getValue() ? 1 : 0,
+					'excludeBilling' : taxTypeSearchViewController.lookupReference('excludeBillingCmb').getValue() ? 1 : 0,
+					'excludeEor' : taxTypeSearchViewController.lookupReference('excludeEorCmb').getValue() ? 1 : 0
+				});
+				taxTypeSearchStore.load(function(records,operation,success){
+					if(success){
+						if(taxTypeSearchStore.getCount() == 0){
+							Helper.showMessage('Error','This Tax Type cannot be found. Please enter a valid Tax Type.',null,Ext.MessageBox.ERROR);
+							txtTaxTypeSearch.focus();
+						}
+					}
+				});
+			}
+		}
+    	// pass parent controller to pop up window
+		taxTypeSearchViewController.parentViewController = me;
     },
-    
+        
     onEorSelect : function(cmb, rec, eOpts) {
     	var me = this;
     	var eorId = me.lookupReference('eorCmb');

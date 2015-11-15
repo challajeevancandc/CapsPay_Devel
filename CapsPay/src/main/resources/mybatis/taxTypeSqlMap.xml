@@ -37,4 +37,38 @@
 		OFFSET 0 ROWS FETCH NEXT 100 ROWS ONLY
 
     </select>
+    
+    <select id="getTaxTypeSearchList" parameterType="java.util.Map" resultType="com.capspay.dto.common.TaxTypeSearchDto">
+    	SELECT	t1.idTax_type AS taxTypeId,
+    			t1.tax_type AS taxType,
+    			t1.description AS description,
+    			t1.idSymmetry AS symmetryId,
+    			t1.overhead_type AS overHeadType,
+    			t1.state AS state,
+    			t1.is_employer AS isEmployer,
+    			t1.is_fed AS isFederal,
+    			t1.is_state AS isState,
+				t1.is_local AS isLocal,
+				t1.is_symmetry AS isSymmetry,
+				t1.is_rate_available AS isRateAvailable,
+				t1.exclude_billing AS excludeBilling,
+				t1.exclude_eor AS excludeEor,
+				t1.sort_order AS sortOrder,
+				t1.rev_gl_acct AS revenueGlAccount,
+				t1.exp_gl_acct AS expenseGlAccount,
+				t1.lia_gl_acct AS liaGlAccount,
+				t1.Deleted AS deleted,
+				t1.update_count AS updateCount,
+				t1.create_datetime AS createDatetime,
+				t1.update_datetime AS updateDatetime,
+				t1.update_user AS updateUser,
+				t2.USER_ID AS userId
+			FROM pr_tax_type t1
+			LEFT JOIN sys_security_user t2 ON t2.idSecurity_user = t1.update_user
+			WHERE
+				t1.deleted = 0
+				${whereClause}
+			ORDER BY ${column}
+			OFFSET 0 ROWS FETCH NEXT 100 ROWS ONLY
+    </select>
 </mapper>
