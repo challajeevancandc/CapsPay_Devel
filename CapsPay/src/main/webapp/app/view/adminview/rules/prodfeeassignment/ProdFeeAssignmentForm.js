@@ -68,7 +68,7 @@ Ext.define('CapsPay.view.adminview.rules.prodfeeassignment.ProdFeeAssignmentForm
 					store : '{contractUnionScheduleComboListByUnionId}'
 				},
 				valueField : 'contractUnionScheduleId',
-				displayField : 'scheduleName',
+				displayField : 'scheduleCode',
 				queryMode : 'local',
 				forceSelection : true,
 				name : 'contractUnionScheduleId',
@@ -81,12 +81,22 @@ Ext.define('CapsPay.view.adminview.rules.prodfeeassignment.ProdFeeAssignmentForm
 				selectOnFocus : true,
 				fieldLabel : 'Occ Code',
 				maxWidth : 400,
-				reference : 'scheduleOccupationCmb',
+				reference : 'contractUnoinScheduleOccupationCmb',
+				listConfig : {
+					minWidth : 250
+				},
 				bind : {
 					store : '{contractUnionScheduleOccupationComboListByScheduleId}'
 				},
 				valueField : 'contractUnionScheduleOccupationId',
 				displayField : 'occupationCode',
+				tpl: Ext.create('Ext.XTemplate',
+		                  '<tpl for=".">',
+		                   '<div class="x-boundlist-item">',
+		                     '{occupationCode} - {description}',
+		                   '</div>',
+		                  '</tpl>'
+				),
 				queryMode : 'local',
 				forceSelection : true,
 				name : 'contractUnionScheduleOccupationId'
@@ -97,13 +107,14 @@ Ext.define('CapsPay.view.adminview.rules.prodfeeassignment.ProdFeeAssignmentForm
 				bind : {
 					store : '{budgetList}'
 				},
-				listConfig : {
+				/*listConfig : {
 					minWidth : 300
-				},
+				},*/
 				maxWidth : 400,
 				valueField : 'value',
 				displayField : 'value',
 				queryMode : 'local',
+				forceSelection : true,
 				name : 'budget'
 			}, {
 				xtype : 'combo',
@@ -112,8 +123,8 @@ Ext.define('CapsPay.view.adminview.rules.prodfeeassignment.ProdFeeAssignmentForm
 				displayField : 'value',
 				valueField : 'value',
 				fieldLabel : 'Special Rule',
-				anchor : '100%',
-				maxWidth : 300,
+//				anchor : '100%',
+				maxWidth : 400,
 				forceSelection : true,
 				listConfig : {
 					minWidth : 250
@@ -126,12 +137,12 @@ Ext.define('CapsPay.view.adminview.rules.prodfeeassignment.ProdFeeAssignmentForm
 				xtype : 'combo',
 				selectOnFocus : true,
 				fieldLabel : 'Project Category',
-				anchor : '30%',
+//				anchor : '30%',
 				valueField : 'value',
 				displayField : 'value',
 				queryMode : 'local',
 				forceSelection : true,
-				maxWidth : 300,
+				maxWidth : 400,
 				bind : {
 					store : '{projectCategoryComboList}'
 				},
@@ -144,9 +155,9 @@ Ext.define('CapsPay.view.adminview.rules.prodfeeassignment.ProdFeeAssignmentForm
 				bind : {
 					store : '{workZoneComboList}'
 				},
-				listConfig : {
+				/*listConfig : {
 					minWidth : 300
-				},
+				},*/
 				valueField : 'workZone',
 				displayField : 'workZone',
 				queryMode : 'local',
@@ -157,14 +168,15 @@ Ext.define('CapsPay.view.adminview.rules.prodfeeassignment.ProdFeeAssignmentForm
 				xtype : 'combo',
 				selectOnFocus : true,
 				fieldLabel : 'Prod',
-				anchor : '30%',
+//				anchor : '30%',
 				valueField : 'prodValue',
 				displayField : 'prodValue',
 				queryMode : 'local',
-				maxWidth : 300,
+				maxWidth : 400,
 				bind : {
 					store : '{prodComboList}'
 				},
+				forceSelection : true,
 				name : 'prod'
 			},  {
 				xtype : 'fieldcontainer',
@@ -180,7 +192,7 @@ Ext.define('CapsPay.view.adminview.rules.prodfeeassignment.ProdFeeAssignmentForm
 					valueField : 'workStatus',
 					displayField : 'workStatusDescription',
 					queryMode : 'local',
-					maxWidth : 300,
+					maxWidth : 400,
 					allowBlank : false,
 					reference : 'dayTypeCmb',
 					bind : {
@@ -190,6 +202,7 @@ Ext.define('CapsPay.view.adminview.rules.prodfeeassignment.ProdFeeAssignmentForm
 						minWidth : 250
 					},
 					name : 'workStatus',
+					forceSelection : true,
 					listeners : {
 						change : 'onDayTypeSelect'
 					}
@@ -205,6 +218,7 @@ Ext.define('CapsPay.view.adminview.rules.prodfeeassignment.ProdFeeAssignmentForm
 					 },
 					width : '30%',
 					width : 150,
+					forceSelection : true,
 					name : 'workStatusDescription'
 				} ]
 			}, {
@@ -214,8 +228,8 @@ Ext.define('CapsPay.view.adminview.rules.prodfeeassignment.ProdFeeAssignmentForm
 				displayField : 'description',
 				valueField : 'dayNumber',
 				fieldLabel : 'Day Number',
-				anchor : '100%',
-				maxWidth : 300,
+//				anchor : '100%',
+				maxWidth : 400,
 				forceSelection : true,
 				bind : {
 					store : '{dayNumberComboList}'
@@ -228,8 +242,8 @@ Ext.define('CapsPay.view.adminview.rules.prodfeeassignment.ProdFeeAssignmentForm
 				displayField : 'dayOfWeekDescription',
 				valueField : 'dayOfWeek',
 				fieldLabel : 'Day of Week',
-				anchor : '100%',
-				maxWidth : 300,
+//				anchor : '100%',
+				maxWidth : 400,
 				forceSelection : true,
 				bind : {
 					store : '{dayOfWeekComboList}'

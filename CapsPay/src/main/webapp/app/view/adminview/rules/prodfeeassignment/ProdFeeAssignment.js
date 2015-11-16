@@ -33,6 +33,7 @@ Ext.define('CapsPay.view.adminview.rules.prodfeeassignment.ProdFeeAssignment', {
 		tbar : [ {
 			xtype : 'combo',
 			selectOnFocus : true,
+			forceSelection : true,
 			fieldLabel : 'Contract Name',
 			cls : 'tbLblCls',
 			valueField : 'contractId',
@@ -96,9 +97,8 @@ Ext.define('CapsPay.view.adminview.rules.prodfeeassignment.ProdFeeAssignment', {
 			dataIndex : 'contractUnionScheduleOccupationId'
 		}, {
 			text : 'Update Count',
-			minWidth : 130,
+			minWidth : 100,
 			hidden : true,
-			flex : 1,
 			dataIndex : 'updateCount'
 		}, {
 			text : 'Union Id',
@@ -114,14 +114,14 @@ Ext.define('CapsPay.view.adminview.rules.prodfeeassignment.ProdFeeAssignment', {
 			dataIndex : 'scheduleName'
 		}, {
 			text : 'Occ Code',
-			minWidth : 90,
-			width: 90,
+			minWidth : 100,
+			width: 100,
 			//flex : 1,
 			dataIndex : 'occupationCode'
 		}, {
 			text : 'Budget',
-			minWidth : 70,
-			width: 70,
+			minWidth : 100,
+			width: 100,
 			//flex : 1,
 			dataIndex : 'budget'
 		}, {
@@ -132,8 +132,8 @@ Ext.define('CapsPay.view.adminview.rules.prodfeeassignment.ProdFeeAssignment', {
 			dataIndex : 'projectSpecialRule'
 		}, {
 			text : 'Category',
-			minWidth : 90,
-			width: 90,
+			minWidth : 100,
+			width: 100,
 			//flex : 1,
 			dataIndex : 'projectCategory'
 		}, {
