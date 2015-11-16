@@ -11,6 +11,7 @@ import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.capspay.controller.ErrorHandlingController;
 import com.capspay.dto.combo.FringeTypeComboDto;
 import com.capspay.dto.rules.FringeTypeDto;
 import com.capspay.service.rules.FringeTypeService;
@@ -22,7 +23,7 @@ import com.capspay.service.rules.FringeTypeService;
  * 
  */
 @RestController
-public class FringeTypeController {
+public class FringeTypeController extends ErrorHandlingController {
 	private static final Logger logger = LoggerFactory.getLogger(FringeTypeController.class);
 
 	@Autowired
@@ -32,31 +33,26 @@ public class FringeTypeController {
 	 * get all FringeType list of setup section
 	 * 
 	 * @return
+	 * @throws Exception 
 	 */
 	@RequestMapping(value = "/fringeTypeController/getFringeTypeList", method = RequestMethod.GET)
 	@ResponseBody
-	public List<FringeTypeDto> getFringeTypeList() {
+	public List<FringeTypeDto> getFringeTypeList() throws Exception {
 		logger.info("FringeTypeController -> getFringeTypeList");
-		List<FringeTypeDto> fringeTypeDtos = fringeTypeService.getFringeTypeList();
-		return fringeTypeDtos;
+		return fringeTypeService.getFringeTypeList();
 	}
 
 	/**
 	 * For adding/Updating/Deleting(means just update deleted column)
 	 * fr_fringe_type(FringeType) table data
+	 * @throws Exception 
 	 * 
 	 */
 	@RequestMapping(value = "/fringeTypeController/saveOrUpdateFringeType", method = RequestMethod.POST, headers = "Accept=application/json")
 	public @ResponseBody
-	FringeTypeDto saveOrUpdateFringeType(@RequestBody FringeTypeDto fringeTypeDto) {
-		try {
-			logger.info("FringeTypeController -> saveOrUpdateFringeType");
-			fringeTypeDto = this.fringeTypeService.saveOrUpdateFringeType(fringeTypeDto);
-			return fringeTypeDto;
-		} catch (Exception e) {
-			e.printStackTrace();
-			return fringeTypeDto;
-		}
+	FringeTypeDto saveOrUpdateFringeType(@RequestBody FringeTypeDto fringeTypeDto) throws Exception {
+		logger.info("FringeTypeController -> saveOrUpdateFringeType");
+		return this.fringeTypeService.saveOrUpdateFringeType(fringeTypeDto);
 	}
 	
 	/**
@@ -65,11 +61,12 @@ public class FringeTypeController {
 	 * 
 	 * @author svangara
 	 * @return
+	 * @throws Exception 
 	 */
 
 	@RequestMapping(value = "/fringeTypeController/getFringeTypeComboList", method = RequestMethod.GET)
 	public @ResponseBody
-	List<FringeTypeComboDto> getFringeTypeComboList() {
+	List<FringeTypeComboDto> getFringeTypeComboList() throws Exception {
 		logger.info("FringeTypeController -> getFringeTypeComboList");
 		List<FringeTypeComboDto> fringeTypeComboDtos = this.fringeTypeService.getFringeTypeComboList();
 		return fringeTypeComboDtos;

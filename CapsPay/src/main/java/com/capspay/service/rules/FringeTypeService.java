@@ -7,9 +7,9 @@ import com.capspay.dto.rules.FringeTypeDto;
 
 public interface FringeTypeService {
 
-	List<FringeTypeDto> getFringeTypeList();
+	List<FringeTypeDto> getFringeTypeList() throws Exception;
 
-	FringeTypeDto saveOrUpdateFringeType(FringeTypeDto fringeTypeDto);
+	FringeTypeDto saveOrUpdateFringeType(FringeTypeDto fringeTypeDto) throws Exception;
 	
-	List<FringeTypeComboDto> getFringeTypeComboList();
+	List<FringeTypeComboDto> getFringeTypeComboList()  throws Exception;
 }

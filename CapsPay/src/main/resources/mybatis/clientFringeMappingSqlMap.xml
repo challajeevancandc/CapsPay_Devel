@@ -4,6 +4,20 @@
 
 <mapper namespace="clientFringeMappingSqlMap">
     
+    <select id="getFringeLineComboListByFringeRule" parameterType= "java.lang.Long"  resultType= "com.capspay.dto.combo.FringeTypeComboDto">
+		
+		SELECT t1.idfr_fringe_type AS fringeTypeId,
+			t1.fringe_type AS fringeType,
+			t1.fringe_sub_type AS fringeSubType
+		FROM fr_fringe_type t1 WITH (nolock)
+			INNER JOIN fr_fringe_line frl WITH (nolock) ON frl.idfr_fringe_type = t1.idfr_fringe_type AND frl.deleted = 0
+		WHERE t1.deleted = 0
+			AND frl.idfr_fringe_rule = #{fringeRuleId}
+		ORDER BY t1.fringe_type,
+		t1.fringe_sub_type 
+		
+    </select>
+    
     <select id="checkForDuplicateSet" resultType= "java.lang.Integer" parameterType= "com.capspay.dto.client.ClientFringeMappingDto">
     
 		SELECT COUNT(t1.idfr_fringe_mapping) AS clientFringeMappingId

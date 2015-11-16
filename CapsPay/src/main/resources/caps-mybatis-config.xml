@@ -89,6 +89,8 @@
 		<mapper resource="mybatis/contractSqlMap.xml"/>
 		<mapper resource="mybatis/holidayDateSqlMap.xml"/>
 		<mapper resource="mybatis/billingSuiSqlMap.xml"/>
+		<mapper resource="mybatis/fringeTypeSqlMap.xml"/>
+		
 	</mappers>
 	
 </configuration>

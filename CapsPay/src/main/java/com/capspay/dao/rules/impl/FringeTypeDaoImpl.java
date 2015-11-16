@@ -7,11 +7,14 @@ import javax.persistence.EntityManager;
 import javax.persistence.PersistenceContext;
 import javax.persistence.Query;
 
+import org.mybatis.spring.SqlSessionTemplate;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Repository;
 
 import com.capspay.dao.rules.FringeTypeDao;
+import com.capspay.dto.rules.FringeTypeDto;
 import com.capspay.model.rules.FringeType;
 
 /**
@@ -26,22 +29,17 @@ public class FringeTypeDaoImpl implements FringeTypeDao {
 
 	@PersistenceContext
 	private EntityManager entityManager;
+	
+	@Autowired
+	private SqlSessionTemplate sessionTemplate;
 
 	/**
 	 * Get Fringe Type list
 	 */
 	@Override
-	@SuppressWarnings("unchecked")
-	public List<FringeType> getFringeTypeList() {
+	public List<FringeTypeDto> getFringeTypeList() {
 		logger.info("FringeTypeDaoImpl -> getFringeTypeList");
-		List<FringeType> fringeTypeList = new ArrayList<FringeType>();
-		try {
-			Query resultQuery = entityManager.createNamedQuery(FringeType.GET_FRINGE_TYPE_LIST);
-			fringeTypeList =  resultQuery.getResultList();
-		} catch (Exception e) {
-			e.printStackTrace();
-		}
-		return fringeTypeList;
+		return sessionTemplate.selectList("fringeTypeSqlMap.getFringeTypeList");
 	}
 
 	/**

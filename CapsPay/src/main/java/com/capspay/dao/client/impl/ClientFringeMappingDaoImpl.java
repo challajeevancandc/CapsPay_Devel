@@ -1,13 +1,11 @@
 package com.capspay.dao.client.impl;
 
-import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
 import javax.persistence.EntityManager;
 import javax.persistence.PersistenceContext;
-import javax.persistence.Query;
 
 import org.mybatis.spring.SqlSessionTemplate;
 import org.slf4j.Logger;
@@ -17,6 +15,7 @@ import org.springframework.stereotype.Repository;
 
 import com.capspay.dao.client.ClientFringeMappingDao;
 import com.capspay.dto.client.ClientFringeMappingDto;
+import com.capspay.dto.combo.FringeTypeComboDto;
 import com.capspay.model.client.ClientFringeMapping;
 
 /**
@@ -59,25 +58,10 @@ public class ClientFringeMappingDaoImpl implements ClientFringeMappingDao {
 		return clientFringeMapping;
 	}
 
-	@SuppressWarnings("unchecked")
 	@Override
-	public List<Object[]> getFringeLineComboListByFringeRule(Long fringeRuleId) {
-		ArrayList<Object[]> fringeLineComboList = new ArrayList<Object[]>();
-		Query query = entityManager.createNativeQuery("SELECT"
-						+ " t1.IDFR_FRINGE_TYPE AS fringeLineId"
-						+ " ,t1.FRINGE_TYPE AS fringeType"
-						+ " ,t1.FRINGE_SUB_TYPE AS fringeSubType"
-						+ " FROM"
-						+ " fr_fringe_type t1   WITH (NOLOCK)"
-						+ " INNER JOIN fr_fringe_line frl   WITH (NOLOCK) ON frl.idfr_fringe_type = t1.idfr_fringe_type AND frl.Deleted = 0"
-						+ " WHERE" + " t1.Deleted = 0"
-						+ " AND frl.idfr_fringe_rule =:fringeRuleId"
-						+ " ORDER BY" + " t1.FRINGE_TYPE,"
-						+ " t1.FRINGE_SUB_TYPE");
-		query.setParameter("fringeRuleId", fringeRuleId);
-		fringeLineComboList = (ArrayList<Object[]>) query.getResultList();
-
-		return fringeLineComboList;
+	public List<FringeTypeComboDto> getFringeLineComboListByFringeRule(Long fringeRuleId) {
+		logger.info("ClientFringeMappingDaoImpl -> getFringeLineComboListByFringeRule");
+		return sessionTemplate.selectList("clientFringeMappingSqlMap.getFringeLineComboListByFringeRule", fringeRuleId);
 	}
 	
 	public void setEntityManager(EntityManager entityManager) {
