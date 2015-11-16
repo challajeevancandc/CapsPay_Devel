@@ -41,6 +41,7 @@ public class ContractUnionScheduleServiceImpl extends ConcurrencyControllService
 			List<ContractUnionScheduleDto> contractUnionScheduleDtoList = this.contractUnionScheduleDao.getContractUnionScheduleList(contractUnionId);
 			return contractUnionScheduleDtoList;
 		} catch (Exception e) {
+			e.printStackTrace();
 		     throw e;
 		}
 	}
@@ -52,69 +53,61 @@ public class ContractUnionScheduleServiceImpl extends ConcurrencyControllService
 	@Override
 	public ContractUnionScheduleDto saveOrUpdateContractUnionSchedule(ContractUnionScheduleDto contractUnionScheduleDto) throws Exception {
 		logger.info("ContractUnionScheduleServiceImpl -> saveOrUpdateContractUnionSchedule");
+		Long cnt = 0L;
 		try {
 			ContractUnionSchedule contractUnionSchedule = new ContractUnionSchedule();
-			if (contractUnionScheduleDto.getContractUnionScheduleId() != null && contractUnionScheduleDto.getContractUnionScheduleId() > 0) {
-				contractUnionSchedule = getEntityById(ContractUnionSchedule.class,contractUnionScheduleDto.getContractUnionScheduleId());
-				checkConcurrencyControl(contractUnionSchedule.getUpdateCount(),contractUnionScheduleDto.getUpdateCount());
-			}
-			BeanUtils.copyProperties(contractUnionScheduleDto, contractUnionSchedule);
-			if(contractUnionSchedule.getContractUnionScheduleId() == null ||contractUnionSchedule.getContractUnionScheduleId()<=0) {
-				contractUnionSchedule.setContractUnionScheduleId(null);
-				contractUnionSchedule.setUpdateCount(0);
-			}else{
-				contractUnionSchedule.setUpdateCount(contractUnionScheduleDto.getUpdateCount()+1);
-			}
-			
-			if(contractUnionSchedule.getGuaranteeHours() == null)
-				contractUnionSchedule.setGuaranteeHours(new BigDecimal(0.00));
-			if(contractUnionSchedule.getGuaranteeDays() == null)
-				contractUnionSchedule.setGuaranteeDays(0);
-			if(contractUnionSchedule.getDistantGuaranteeHours() == null)
-				contractUnionSchedule.setDistantGuaranteeHours(new BigDecimal(0.00));
-			if(contractUnionSchedule.getDistantGuaranteeDays() == null)
-				contractUnionSchedule.setDistantGuaranteeDays(0);
-			if(contractUnionSchedule.getIsOnCallPaySameAsNonExempt() == null)
-				contractUnionSchedule.setIsOnCallPaySameAsNonExempt(0);
-			if(contractUnionSchedule.getIsPayGoldOTOnly() == null)
-				contractUnionSchedule.setIsPayGoldOTOnly(0);
-			if(contractUnionSchedule.getIsOnCallPayMealPenalty() == null)
-				contractUnionSchedule.setIsOnCallPayMealPenalty(0);
-			if(contractUnionSchedule.getIsOnCallPayNP() == null)
-				contractUnionSchedule.setIsOnCallPayNP(0);
-			if(contractUnionSchedule.getIsOnCallPayRV() == null)
-				contractUnionSchedule.setIsOnCallPayRV(0);
-			if(contractUnionSchedule.getIsOnCallPayLD() == null)
-				contractUnionSchedule.setIsOnCallPayLD(0);
-			if(contractUnionSchedule.getMaximumMultiplierWhenOTCapReached() == null)
-				contractUnionSchedule.setMaximumMultiplierWhenOTCapReached(new BigDecimal(0.00));
-			
-			contractUnionSchedule.setUpdateDateTime(new Date());
-			contractUnionSchedule.setMinimumCallHours(new BigDecimal(0.00));
-			Long cnt = 0L;
-			if(contractUnionSchedule.getDeleted() == 1 ){
-				 cnt = contractUnionScheduleDao.checkContractUnionScheduleIsInUseOrNot(contractUnionSchedule.getContractUnionScheduleId());
-				if(cnt != null){
-					// -2 -> if contract union schedule is  in use we can not delete
-					contractUnionSchedule.setUpdateCount(-2);
+			if (contractUnionScheduleDto.getDeleted() == 1 ) {
+				 cnt = contractUnionScheduleDao.checkContractUnionScheduleIsInUseOrNot(contractUnionScheduleDto.getContractUnionScheduleId());
+			} 
+			if (cnt != null && cnt > 0) {
+				contractUnionScheduleDto.setUpdateCount(-2);
+				contractUnionScheduleDto.setDeleted(0);
+				contractUnionScheduleDto.setMessage("Cannot remove schedule - it is in use in batch " + cnt);
+			} else {
+				if (contractUnionScheduleDto.getContractUnionScheduleId() != null && contractUnionScheduleDto.getContractUnionScheduleId() > 0) {
+					contractUnionSchedule = getEntityById(ContractUnionSchedule.class, contractUnionScheduleDto.getContractUnionScheduleId());
+					checkConcurrencyControl(contractUnionSchedule.getUpdateCount(), contractUnionScheduleDto.getUpdateCount());
 				}
-				else{
-					// delete(update) if not in use
-					contractUnionSchedule = this.contractUnionScheduleDao.saveOrUpdateContractUnionSchedule(contractUnionSchedule);
+				BeanUtils.copyProperties(contractUnionScheduleDto, contractUnionSchedule);
+				if (contractUnionSchedule.getContractUnionScheduleId() == null ||contractUnionSchedule.getContractUnionScheduleId() <= 0) {
+					contractUnionSchedule.setContractUnionScheduleId(null);
+					contractUnionSchedule.setUpdateCount(0);
+				} else {
+					contractUnionSchedule.setUpdateCount(contractUnionScheduleDto.getUpdateCount() + 1);
 				}
-			}
-			else{
-				//insert and update contract union schedule
+				
+				if (contractUnionSchedule.getGuaranteeHours() == null)
+					contractUnionSchedule.setGuaranteeHours(new BigDecimal(0.00));
+				if (contractUnionSchedule.getGuaranteeDays() == null)
+					contractUnionSchedule.setGuaranteeDays(0);
+				if (contractUnionSchedule.getDistantGuaranteeHours() == null)
+					contractUnionSchedule.setDistantGuaranteeHours(new BigDecimal(0.00));
+				if (contractUnionSchedule.getDistantGuaranteeDays() == null)
+					contractUnionSchedule.setDistantGuaranteeDays(0);
+				if (contractUnionSchedule.getIsOnCallPaySameAsNonExempt() == null)
+					contractUnionSchedule.setIsOnCallPaySameAsNonExempt(0);
+				if (contractUnionSchedule.getIsPayGoldOTOnly() == null)
+					contractUnionSchedule.setIsPayGoldOTOnly(0);
+				if (contractUnionSchedule.getIsOnCallPayMealPenalty() == null)
+					contractUnionSchedule.setIsOnCallPayMealPenalty(0);
+				if (contractUnionSchedule.getIsOnCallPayNP() == null)
+					contractUnionSchedule.setIsOnCallPayNP(0);
+				if (contractUnionSchedule.getIsOnCallPayRV() == null)
+					contractUnionSchedule.setIsOnCallPayRV(0);
+				if (contractUnionSchedule.getIsOnCallPayLD() == null)
+					contractUnionSchedule.setIsOnCallPayLD(0);
+				if (contractUnionSchedule.getMaximumMultiplierWhenOTCapReached() == null)
+					contractUnionSchedule.setMaximumMultiplierWhenOTCapReached(new BigDecimal(0.00));
+				
+				contractUnionSchedule.setUpdateDateTime(new Date());
+				contractUnionSchedule.setMinimumCallHours(new BigDecimal(0.00));
+				
 				contractUnionSchedule = this.contractUnionScheduleDao.saveOrUpdateContractUnionSchedule(contractUnionSchedule);
+				BeanUtils.copyProperties(contractUnionSchedule, contractUnionScheduleDto);
 			}
-			//contractUnionSchedule = this.contractUnionScheduleDao.saveOrUpdateContractUnionSchedule(contractUnionSchedule);
-			BeanUtils.copyProperties(contractUnionSchedule, contractUnionScheduleDto);
-			if(cnt != null ){
-				contractUnionScheduleDto.setMessage("Cannot remove schedule - it is in use in batch "+cnt);
-			}
-			
 			return contractUnionScheduleDto;
 		} catch (Exception e) {
+			e.printStackTrace();
 			throw e;
 		}
 	}
@@ -132,6 +125,7 @@ public class ContractUnionScheduleServiceImpl extends ConcurrencyControllService
 			List<ContractUnionScheduleComboDto> contractUnionScheduleComboListByUnionId = contractUnionScheduleDao.getContractUnionScheduleComboListByUnionId(contractUnionId);
 			return contractUnionScheduleComboListByUnionId;
 		} catch (Exception e) {
+			e.printStackTrace();
 			throw e;
 		}
 	}

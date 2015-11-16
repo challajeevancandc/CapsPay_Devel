@@ -4,13 +4,13 @@
 
 <mapper namespace="contractUnionSheduleSqlMap">
     <select id="getContractUnionScheduleList" parameterType="java.lang.Long" resultType="com.capspay.dto.setup.ContractUnionScheduleDto">
-	    SELECT t1.IDSCHEDULE AS contractUnionScheduleId,
-	       t1.IDUNIONCONTRACT AS contractUnionId,
-	       t1.SCHEDULE_CODE AS scheduleCode,
-	       t1.SCHEDULE_NAME AS scheduleName,
-	       t1.DESCRIPTION AS description,
-	       t1.EXEMPT_IND AS isExemptInd,
-	       COALESCE(t1.ON_CALL_IND, '0') AS isOnCallInd,
+	    SELECT t1.idschedule AS contractUnionScheduleId,
+	       t1.idunioncontract AS contractUnionId,
+	       t1.schedule_code AS scheduleCode,
+	       t1.schedule_name AS scheduleName,
+	       t1.description AS description,
+	       t1.exempt_ind AS isExemptInd,
+	       COALESCE(t1.on_call_ind, '0') AS isOnCallInd,
 	       COALESCE(t1.on_call_pay_same_as_non_exempt, '0') AS isOnCallPaySameAsNonExempt,
 	       COALESCE(t1.on_call_pay_gold_ot_only, '0') AS isPayGoldOTOnly,
 	       COALESCE(t1.on_call_pay_mp, '0') AS isOnCallPayMealPenalty,
@@ -18,9 +18,9 @@
 	       COALESCE(t1.on_call_pay_rv, '0') AS isOnCallPayRV,
 	       COALESCE(t1.on_call_pay_ld, '0') AS isOnCallPayLD,
 	       COALESCE(t1.scale_OT_ind, '0') AS isUseScaleOTRate,
-	       t1.MIN_CALL_HRS AS minimumCallHours,
-	       t1.GUARANTEE_DAYS AS guaranteeDays,
-	       t1.GUARANTEE_HRS AS guaranteeHours,
+	       t1.min_call_hrs AS minimumCallHours,
+	       t1.guarantee_days AS guaranteeDays,
+	       t1.guarantee_hrs AS guaranteeHours,
 	       t1.distant_guarantee_hrs AS distantGuaranteeHours,
 	       t1.distant_guarantee_days AS distantGuaranteeDays,
 	       COALESCE(t1.timecard_type, '') AS timeCardType,
@@ -60,16 +60,17 @@
 	       t1.disallow_pay_weekly AS isDisallowPayWeeklyOnTimeCard,
 	       t1.disallow_hourly_guarantee AS isDisallowPayHourlyGuaranteesOnTimeCard,
 	       t1.is_hide_drive_time AS isHideDriveTime,
-	       t1.DELETED AS deleted,
-	       t1.UPDATE_COUNT AS updateCount,
+	       t1.deleted AS deleted,
+	       t1.update_count AS updateCount,
 	       t1.update_datetime AS updateDatetime,
-	       t1.UPDATE_USER AS updateUser
+	       t1.update_user AS updateUser,
+		   su.user_id AS userId
 		FROM   hg_schedule t1
-		WHERE  t1.IDUNIONCONTRACT = #{contractUnionId}
-	       AND t1.Deleted = 0
-		ORDER  BY
-	  	   t1.SCHEDULE_CODE,
-	  	   t1.SCHEDULE_NAME; 
+			LEFT OUTER JOIN sys_security_user su ON t1.update_user = su.idsecurity_user AND su.deleted =0 
+		WHERE  t1.idunioncontract = #{contractUnionId}
+	    	AND t1.deleted = 0
+		ORDER  BY t1.schedule_code,
+	  	    t1.schedule_name;  
     
     </select>
     

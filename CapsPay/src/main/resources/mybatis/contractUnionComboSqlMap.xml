@@ -42,5 +42,13 @@
 		ORDER BY t1.idunionlocal; 
 
     </select>
+    
+     <select id="checkContractUnionExistsOrNot" parameterType="java.util.Map" resultType="java.lang.Integer">
+		SELECT COUNT(*) AS count
+		FROM hg_union_contract
+		WHERE deleted = 0
+			AND idcontract = #{contractId}
+			AND idunionlocal = #{unionLocalId} 
+    </select>
 </mapper>
 
