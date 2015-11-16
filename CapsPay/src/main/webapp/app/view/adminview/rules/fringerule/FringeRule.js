@@ -65,7 +65,7 @@ Ext.define('CapsPay.view.adminview.rules.fringerule.FringeRule', {
 			flex : 1,
 			dataIndex : 'updateUser'
 		}, {
-			text : 'updateDateTime',
+			text : 'UpdateDatetime',
 			minWidth : 130,
 			hidden : true,
 			flex : 1,
