@@ -1,6 +1,5 @@
 package com.capspay.controller.setup;
 
-import java.util.ArrayList;
 import java.util.List;
 
 import org.slf4j.Logger;
@@ -43,14 +42,7 @@ public class ContractUnionScheduleOccupationController extends ErrorHandlingCont
 	public @ResponseBody
 	List<ContractUnionScheduleOccupationDto> getContractUnionScheduleOccupationList(final Long contractUnionScheduleId, final int isActive) throws Exception {
 		logger.info("ContractUnionScheduleOccupationController -> getContractUnionScheduleOccupationList");
-		List<ContractUnionScheduleOccupationDto> contractUnionScheduleOccupationDtos = new ArrayList<ContractUnionScheduleOccupationDto>();
-		try {
-			contractUnionScheduleOccupationDtos = contractUnionScheduleOccupationService.getContractUnionScheduleOccupationList(contractUnionScheduleId, isActive);
-			return contractUnionScheduleOccupationDtos;
-		} catch (Exception e) {
-			throw e;
-		}
-		
+		return contractUnionScheduleOccupationService.getContractUnionScheduleOccupationList(contractUnionScheduleId, isActive);
 	}
 	
 	/**
@@ -60,27 +52,15 @@ public class ContractUnionScheduleOccupationController extends ErrorHandlingCont
 	@RequestMapping(value = "/contractUnionScheduleOccupationController/saveOrUpdateContractUnionScheduleOccupation", method = RequestMethod.POST, headers = "Accept=application/json")
 	public @ResponseBody
 	ContractUnionScheduleOccupationDto saveOrUpdateContractUnionScheduleOccupation(@RequestBody ContractUnionScheduleOccupationDto contractUnionScheduleOccupationDto) throws Exception {
-		try {
-			logger.info("ContractUnionScheduleOccupationController -> saveOrUpdateContractUnionScheduleOccupation");
-			contractUnionScheduleOccupationDto = contractUnionScheduleOccupationService.saveOrUpdateContractUnionScheduleOccupation(contractUnionScheduleOccupationDto);
-			return contractUnionScheduleOccupationDto;
-		} catch (Exception e) {
-			throw e;
-		}
-		
+		logger.info("ContractUnionScheduleOccupationController -> saveOrUpdateContractUnionScheduleOccupation");
+		return contractUnionScheduleOccupationService.saveOrUpdateContractUnionScheduleOccupation(contractUnionScheduleOccupationDto);
 	}
 	
 	@RequestMapping(value = "/contractUnionScheduleOccupationController/getContractUnionScheduleOccupationComboListByScheduleId", method = RequestMethod.GET)
 	public @ResponseBody
 	List<ContractUnionScheduleOccupationComboDto> getContractUnionScheduleOccupationComboListByScheduleId(Long contractUnionScheduleId) throws Exception {
 		logger.info("contractUnionScheduleController -> getContractUnionScheduleOccupationComboListByScheduleId");
-		List<ContractUnionScheduleOccupationComboDto> contractUnionScheduleOccupationComboList = new ArrayList<ContractUnionScheduleOccupationComboDto>();
-		try {
-			contractUnionScheduleOccupationComboList = this.contractUnionScheduleOccupationService.getContractUnionScheduleOccupationComboListByScheduleId(contractUnionScheduleId);
-			return contractUnionScheduleOccupationComboList;
-		} catch (Exception e) {
-			throw e;
-		}
+		return this.contractUnionScheduleOccupationService.getContractUnionScheduleOccupationComboListByScheduleId(contractUnionScheduleId);
 		
 	}
 
@@ -88,14 +68,7 @@ public class ContractUnionScheduleOccupationController extends ErrorHandlingCont
 	public @ResponseBody
 	List<ContractUnionScheduleOccupationSearchDto> getContractUnionScheduleOccupationListByColumns(String occupationCode, String description) throws Exception {
 		logger.info("ContractUnionScheduleOccupationController -> getContractUnionScheduleOccupationListByColumns");
-		List<ContractUnionScheduleOccupationSearchDto> contractUnionScheduleOccupationListByColumns = new ArrayList<ContractUnionScheduleOccupationSearchDto>();
-		try {
-			contractUnionScheduleOccupationListByColumns = contractUnionScheduleOccupationService.getContractUnionScheduleOccupationListByColumns(occupationCode, description);
-			return contractUnionScheduleOccupationListByColumns;
-		} catch (Exception e) {
-			throw e;
-		}
-		
+		return contractUnionScheduleOccupationService.getContractUnionScheduleOccupationListByColumns(occupationCode, description);
 	}
 	
 	public void setContractUnionScheduleOccupationService(ContractUnionScheduleOccupationService contractUnionScheduleOccupationService) {

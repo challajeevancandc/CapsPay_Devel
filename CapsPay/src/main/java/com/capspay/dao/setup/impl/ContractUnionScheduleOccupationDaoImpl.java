@@ -76,23 +76,15 @@ public class ContractUnionScheduleOccupationDaoImpl implements ContractUnionSche
 	}
 	
 	@Override
-	public String checkScheduleOccupationInUseInPayCard(final Long contractUnionScheduleOccupationId) {
+	public Long checkScheduleOccupationInUseInPayCard(final Long contractUnionScheduleOccupationId) {
 		logger.info("ContractUnionScheduleOccupationDaoImpl -> checkScheduleOccupationInUseInPayCard");
-		String batchId = "";
-		batchId = sessionTemplate.selectOne("contractUnionSheduleOccupationSqlMap.checkScheduleOccupationInUseInPayCard", contractUnionScheduleOccupationId);
-		if(batchId != null)
-		batchId = batchId.toString();
-		return batchId;
+		return sessionTemplate.selectOne("contractUnionSheduleOccupationSqlMap.checkScheduleOccupationInUseInPayCard", contractUnionScheduleOccupationId);
 	}
 
 	@Override
-	public String checkScheduleOccupationInUseOnDay(final Long contractUnionScheduleOccupationId) {
+	public Long checkScheduleOccupationInUseOnDay(final Long contractUnionScheduleOccupationId) {
 		logger.info("ContractUnionScheduleOccupationDaoImpl -> checkScheduleOccupationInUseOnDay");
-		String batchId = "";
-		batchId = sessionTemplate.selectOne("contractUnionSheduleOccupationSqlMap.checkScheduleOccupationInUseOnDay", contractUnionScheduleOccupationId);
-		if(batchId != null)
-		batchId = batchId.toString();
-		return batchId;
+		return sessionTemplate.selectOne("contractUnionSheduleOccupationSqlMap.checkScheduleOccupationInUseOnDay", contractUnionScheduleOccupationId);
 	}
 
 	@Override

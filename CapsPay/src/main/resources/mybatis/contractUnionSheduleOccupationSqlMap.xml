@@ -109,7 +109,7 @@
           t1.OCC_CODE;
      </select>
      
-    <select id="checkScheduleOccupationInUseInPayCard" parameterType="java.lang.Long" resultType="java.lang.String">
+    <select id="checkScheduleOccupationInUseInPayCard" parameterType="java.lang.Long" resultType="java.lang.Long">
      	SELECT MAX(t1.idBatch) AS inUse 
       	FROM 
           pc_pay_card t1
@@ -119,7 +119,7 @@
           AND t1.Deleted = 0;
   	</select>
   
-   	<select id="checkScheduleOccupationInUseOnDay" parameterType="java.lang.Long" resultType="java.lang.String">
+   	<select id="checkScheduleOccupationInUseOnDay" parameterType="java.lang.Long" resultType="java.lang.Long">
       SELECT MAX(t2.idBatch) AS inUse 
       FROM 
           tc_timecard_day t1
