@@ -1,7 +1,6 @@
 package com.capspay.model.rules;
 
 import java.io.Serializable;
-import java.util.Date;
 
 import javax.persistence.Column;
 import javax.persistence.Entity;
@@ -45,7 +44,7 @@ public class SickTimeAccrualRules implements Serializable {
 	private String city;
 	
 	@Column(name = "effective_date")
-	private Date effectiveDate;
+	private String effectiveDate;
 	
 	@Column(name = "employee_min_work_hours")
 	private Integer employeeMinimumWorkHours;
@@ -127,11 +126,11 @@ public class SickTimeAccrualRules implements Serializable {
 		this.city = city;
 	}
 
-	public Date getEffectiveDate() {
+	public String getEffectiveDate() {
 		return effectiveDate;
 	}
 
-	public void setEffectiveDate(Date effectiveDate) {
+	public void setEffectiveDate(String effectiveDate) {
 		this.effectiveDate = effectiveDate;
 	}
 
