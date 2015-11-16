@@ -74,10 +74,10 @@ Ext.define('CapsPay.view.adminview.rules.sicktimeaccrualrules.SickTimeAccrualRul
 									store : '{stateList}'
 								},
 								listConfig : {
-									minWidth : 200
+									minWidth : 50
 								},
 								valueField : 'state',
-								displayField : 'name',
+								displayField : 'state',
 								queryMode : 'local'
 							} ]
 						}, {

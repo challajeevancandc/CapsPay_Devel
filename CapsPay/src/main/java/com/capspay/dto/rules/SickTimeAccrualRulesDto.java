@@ -1,7 +1,6 @@
 package com.capspay.dto.rules;
 
 import java.io.Serializable;
-import java.util.Date;
 
 public class SickTimeAccrualRulesDto implements Serializable {
 
@@ -11,7 +10,7 @@ public class SickTimeAccrualRulesDto implements Serializable {
 	private String ruleName;
 	private String state;
 	private String city;
-	private Date effectiveDate;
+	private String effectiveDate;
 	private Integer employeeMinimumWorkHours;
 	private Integer employeeMinimumWorkDays;
 	private Integer employeeMinimumWeeklyWorkHours;
@@ -62,11 +61,11 @@ public class SickTimeAccrualRulesDto implements Serializable {
 		this.city = city;
 	}
 
-	public Date getEffectiveDate() {
+	public String getEffectiveDate() {
 		return effectiveDate;
 	}
 
-	public void setEffectiveDate(Date effectiveDate) {
+	public void setEffectiveDate(String effectiveDate) {
 		this.effectiveDate = effectiveDate;
 	}
 
