@@ -15,9 +15,9 @@ public interface ContractUnionScheduleOccupationDao {
 	
 	ContractUnionScheduleOccupation saveOrUpdateContractUnionScheduleOccupation(ContractUnionScheduleOccupation contractUnionScheduleOccupation);
 	
-	String checkScheduleOccupationInUseInPayCard(final Long contractUnionScheduleOccupationId);
+	Long checkScheduleOccupationInUseInPayCard(final Long contractUnionScheduleOccupationId);
 	
-	String checkScheduleOccupationInUseOnDay(final Long contractUnionScheduleOccupationId);
+	Long checkScheduleOccupationInUseOnDay(final Long contractUnionScheduleOccupationId);
 	
 	List<ContractUnionScheduleOccupationSearchDto> getContractUnionScheduleOccupationListByColumns(String occupationCode, String description);
 }

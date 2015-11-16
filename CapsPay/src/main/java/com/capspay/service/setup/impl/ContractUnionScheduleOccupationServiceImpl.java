@@ -45,6 +45,7 @@ public class ContractUnionScheduleOccupationServiceImpl extends ConcurrencyContr
 			List<ContractUnionScheduleOccupationComboDto> contractUnionScheduleOccupationComboList = contractUnionScheduleOccupationDao.getContractUnionScheduleOccupationComboListByScheduleId(contractUnionScheduleId);
 			return contractUnionScheduleOccupationComboList;
 		} catch (Exception e) {
+			e.printStackTrace();
 			throw e;
 		}
 	}
@@ -60,6 +61,7 @@ public class ContractUnionScheduleOccupationServiceImpl extends ConcurrencyContr
 			List<ContractUnionScheduleOccupationDto> contractUnionScheduleOccupationList = contractUnionScheduleOccupationDao.getContractUnionScheduleOccupationList(contractUnionScheduleId,isActive);
 			return contractUnionScheduleOccupationList;
 		} catch (Exception e) {
+			e.printStackTrace();
 			throw e;
 		}
 	}
@@ -71,55 +73,43 @@ public class ContractUnionScheduleOccupationServiceImpl extends ConcurrencyContr
 	@Override
 	public ContractUnionScheduleOccupationDto saveOrUpdateContractUnionScheduleOccupation(ContractUnionScheduleOccupationDto contractUnionScheduleOccupationDto) throws Exception {
 		logger.info("ContractUnionScheduleOccupationServiceImpl -> saveOrUpdateContractUnionScheduleOccupation");
+		Long batchIdInPayCard = 0L;
+		Long batchIdInDay = 0L;
 		try {
 			ContractUnionScheduleOccupation contractUnionScheduleOccupation = new ContractUnionScheduleOccupation();
-			if (contractUnionScheduleOccupationDto.getContractUnionScheduleOccupationId() != null && contractUnionScheduleOccupationDto.getContractUnionScheduleOccupationId() > 0) {
-				contractUnionScheduleOccupation = getEntityById(ContractUnionScheduleOccupation.class,contractUnionScheduleOccupationDto.getContractUnionScheduleOccupationId());
-				checkConcurrencyControl(contractUnionScheduleOccupation.getUpdateCount(),contractUnionScheduleOccupationDto.getUpdateCount());
-			}
-			BeanUtils.copyProperties(contractUnionScheduleOccupationDto, contractUnionScheduleOccupation);
-			if(contractUnionScheduleOccupation.getContractUnionScheduleOccupationId() == null){
-				contractUnionScheduleOccupation.setContractUnionScheduleOccupationId(null);
-				contractUnionScheduleOccupation.setUpdateCount(0);
-			}
-			else{
-				contractUnionScheduleOccupation.setUpdateCount(contractUnionScheduleOccupationDto.getUpdateCount()+1);
-			}
-			contractUnionScheduleOccupation.setUpdateDatetime(new Date());
-			if(contractUnionScheduleOccupation.getIsExecutive() == null){
-				contractUnionScheduleOccupation.setIsExecutive(0);
-			}
-			if(contractUnionScheduleOccupation.getIsCalcProdFee() == null){
-				contractUnionScheduleOccupation.setIsCalcProdFee(0);
+			if (contractUnionScheduleOccupationDto.getDeleted() == 1 ) {
+				batchIdInPayCard = contractUnionScheduleOccupationDao.checkScheduleOccupationInUseInPayCard(contractUnionScheduleOccupationDto.getContractUnionScheduleOccupationId());
+				batchIdInDay = contractUnionScheduleOccupationDao.checkScheduleOccupationInUseOnDay(contractUnionScheduleOccupationDto.getContractUnionScheduleOccupationId());
 			}
 			
-			String batchId = "";
-			if(contractUnionScheduleOccupation.getDeleted() == 1 ){
-				batchId = contractUnionScheduleOccupationDao.checkScheduleOccupationInUseInPayCard(contractUnionScheduleOccupation.getContractUnionScheduleOccupationId());
-				if(batchId != null){
-					// -2 -> if contract union schedule occupation in use in any batch or not
-					contractUnionScheduleOccupation.setUpdateCount(-2);
-					contractUnionScheduleOccupationDto.setMessage("This occupation is most recently in use in batch "+batchId);
+			if ((batchIdInPayCard != null && batchIdInPayCard > 0) || (batchIdInDay != null && batchIdInDay > 0)) {
+				contractUnionScheduleOccupationDto.setUpdateCount(-2);
+				contractUnionScheduleOccupationDto.setMessage("This Schedule Occupation is in use and cannot be deleted");
+			} else {
+				if (contractUnionScheduleOccupationDto.getContractUnionScheduleOccupationId() != null && contractUnionScheduleOccupationDto.getContractUnionScheduleOccupationId() > 0) {
+					contractUnionScheduleOccupation = getEntityById(ContractUnionScheduleOccupation.class, contractUnionScheduleOccupationDto.getContractUnionScheduleOccupationId());
+					checkConcurrencyControl(contractUnionScheduleOccupation.getUpdateCount(), contractUnionScheduleOccupationDto.getUpdateCount());
 				}
-				else{
-					batchId = contractUnionScheduleOccupationDao.checkScheduleOccupationInUseOnDay(contractUnionScheduleOccupation.getContractUnionScheduleOccupationId());
-					if(batchId != null){
-						// -2 -> if contract union schedule occupation in use in any batch or not
-						contractUnionScheduleOccupation.setUpdateCount(-2);
-						contractUnionScheduleOccupationDto.setMessage("This occupation is most recently in use in batch "+batchId);
-					} else {
-						// delete(update) if not in use
-						contractUnionScheduleOccupation = contractUnionScheduleOccupationDao.saveOrUpdateContractUnionScheduleOccupation(contractUnionScheduleOccupation);
-					}
+				BeanUtils.copyProperties(contractUnionScheduleOccupationDto, contractUnionScheduleOccupation);
+				if (contractUnionScheduleOccupation.getContractUnionScheduleOccupationId() == null) {
+					contractUnionScheduleOccupation.setContractUnionScheduleOccupationId(null);
+					contractUnionScheduleOccupation.setUpdateCount(0);
+				} else {
+					contractUnionScheduleOccupation.setUpdateCount(contractUnionScheduleOccupationDto.getUpdateCount() + 1);
 				}
-			}
-			else{
-				//insert and update contract union schedule occupation
+				contractUnionScheduleOccupation.setUpdateDatetime(new Date());
+				if (contractUnionScheduleOccupation.getIsExecutive() == null) {
+					contractUnionScheduleOccupation.setIsExecutive(0);
+				}
+				if (contractUnionScheduleOccupation.getIsCalcProdFee() == null) {
+					contractUnionScheduleOccupation.setIsCalcProdFee(0);
+				}
 				contractUnionScheduleOccupation = contractUnionScheduleOccupationDao.saveOrUpdateContractUnionScheduleOccupation(contractUnionScheduleOccupation);
+				BeanUtils.copyProperties(contractUnionScheduleOccupation, contractUnionScheduleOccupationDto);
 			}
-			BeanUtils.copyProperties(contractUnionScheduleOccupation, contractUnionScheduleOccupationDto);
 			return contractUnionScheduleOccupationDto;
 		} catch (Exception e) {
+			e.printStackTrace();
 			throw e;
 		}
 	}
@@ -138,6 +128,7 @@ public class ContractUnionScheduleOccupationServiceImpl extends ConcurrencyContr
 			contractUnionScheduleOccupationListByColumns = contractUnionScheduleOccupationDao.getContractUnionScheduleOccupationListByColumns(occupationCode, description);
 			return contractUnionScheduleOccupationListByColumns;
 		} catch (Exception e) {
+			e.printStackTrace();
 			throw e;
 		}
 	}
