@@ -151,7 +151,7 @@ Ext.define('CapsPay.view.adminview.client.clientfringemapping.ClientFringeMappin
 							},
 							{
 								xtype : 'container',
-								reference : 'fromRange',
+								reference : 'fromRangeNumberField',
 								defaults : {
 //									padding : '0 0 0 10'
 								},
@@ -243,7 +243,7 @@ Ext.define('CapsPay.view.adminview.client.clientfringemapping.ClientFringeMappin
 							},
 							{
 								xtype : 'container',
-								reference : 'toRange',
+								reference : 'toRangeNumberField',
 								defaults : {
 //									padding : '0 0 0 10'
 								},

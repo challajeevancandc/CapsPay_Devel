@@ -35,6 +35,7 @@ public class FringeTypeDto implements Serializable {
 	private Date updateDatetime;
 	private Long updateUser;
 	private String fringeTypes;
+	private String userId;
 
 	public Long getFringeTypeId() {
 		return fringeTypeId;
@@ -260,5 +261,12 @@ public class FringeTypeDto implements Serializable {
 		this.fringeTypes = fringeTypes;
 	}
 
+	public String getUserId() {
+		return userId;
+	}
+
+	public void setUserId(String userId) {
+		this.userId = userId;
+	}
 
 }

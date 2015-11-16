@@ -1,7 +1,5 @@
 package com.capspay.service.client.impl;
 
-import java.math.BigInteger;
-import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
 
@@ -88,7 +86,6 @@ public class ClientFringeMappingServiceImpl extends ConcurrencyControllServiceUt
 				} else {
 					clientFringeMapping.setUpdateCount(clientFringeMappingDto.getUpdateCount());
 				}
-				
 				clientFringeMapping.setUpdateDatetime(new Date());
 				clientFringeMapping = this.clientFringeMappingDao.saveOrUpdateClientFringeMapping(clientFringeMapping);
 				BeanUtils.copyProperties(clientFringeMapping, clientFringeMappingDto);
@@ -104,19 +101,7 @@ public class ClientFringeMappingServiceImpl extends ConcurrencyControllServiceUt
 	public List<FringeTypeComboDto> getFringeLineComboListByFringeRule(Long fringeRuleId) throws Exception {
 		logger.info("ClientFringeMappingServiceImpl->getFringeLineComboListByFringeRule");
 		try {
-			List<Object[]> fringeTypeComboDto = clientFringeMappingDao.getFringeLineComboListByFringeRule(fringeRuleId); 
-			List<FringeTypeComboDto> fringeLineComboDtoList = new ArrayList<FringeTypeComboDto>();
-			
-			for(Object[] obj :fringeTypeComboDto)
-			{
-				FringeTypeComboDto fringeLineComboDto = new FringeTypeComboDto();
-				fringeLineComboDto.setFringeTypeId((BigInteger) obj[0]);
-				fringeLineComboDto.setFringeType((String) obj[1]);
-				fringeLineComboDto.setFringeSubType((String) obj[2]);
-				fringeLineComboDtoList.add(fringeLineComboDto);
-			}
-			
-			return fringeLineComboDtoList;
+			return clientFringeMappingDao.getFringeLineComboListByFringeRule(fringeRuleId);
 		} catch (Exception e) {
 			e.printStackTrace();
 			throw e;

@@ -50,11 +50,11 @@ Ext.define('CapsPay.view.adminview.client.clientfringemapping.ClientFringeMappin
 	onDayKeySelect : function(cmb, rec, eOpts) {
 		var me = this;
 		if (cmb.getValue() == 'All') {
-			me.lookupReference('fromRange').setDisabled(true);
-			me.lookupReference('toRange').setDisabled(true);
+			me.lookupReference('fromRangeNumberField').setDisabled(true);
+			me.lookupReference('toRangeNumberField').setDisabled(true);
 		} else {
-			me.lookupReference('fromRange').setDisabled(false);
-			me.lookupReference('toRange').setDisabled(false);
+			me.lookupReference('fromRangeNumberField').setDisabled(false);
+			me.lookupReference('toRangeNumberField').setDisabled(false);
 		}
 	},
 	onMapTypeSelect : function(cmb, rec, eOpts) {
@@ -225,8 +225,8 @@ Ext.define('CapsPay.view.adminview.client.clientfringemapping.ClientFringeMappin
 		var me = this;
 		me.resetFormFields(me.lookupReference('clientFringeMappingForm'));
 		me.lookupReference('maskInfoDspField').hide();
-		me.lookupReference('fromAicpNumberField').setDisabled(false);
-		me.lookupReference('toAicpNumberField').setDisabled(false);
+		me.lookupReference('fromRangeNumberField').setDisabled(false);
+		me.lookupReference('toRangeNumberField').setDisabled(false);
 	},
 	
 	// Refreshing the grid data

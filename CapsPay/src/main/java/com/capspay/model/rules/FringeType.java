@@ -1,7 +1,6 @@
 package com.capspay.model.rules;
 
 import java.io.Serializable;
-import java.math.BigInteger;
 import java.util.Date;
 
 import javax.persistence.Column;
@@ -20,8 +19,6 @@ import javax.persistence.Table;
  * 
  */
 @NamedQueries({
-	@NamedQuery(name = "FringeType.getFringeTypeList",
-					query = "SELECT f FROM FringeType f WHERE f.deleted = 0 ORDER BY f.fringeType, f.fringeSubType, f.printOrder "),
 	@NamedQuery(name = "FringeType.getFringeTypeComboList", 
 					query = "SELECT f FROM FringeType f WHERE f.deleted = 0 ORDER BY f.fringeType, f.fringeSubType ") 
 })
@@ -31,13 +28,12 @@ public class FringeType implements Serializable {
 
 	private static final long serialVersionUID = 8278414424838695680L;
 
-	public static final String GET_FRINGE_TYPE_LIST = "FringeType.getFringeTypeList";
 	public static final String GET_FRINGE_TYPE_COMBO_LIST = "FringeType.getFringeTypeComboList";
 
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
 	@Column(name = "idfr_fringe_type")
-	private BigInteger fringeTypeId;
+	private Long fringeTypeId;
 
 	@Column(name = "fringe_type")
 	private String fringeType;
@@ -117,28 +113,25 @@ public class FringeType implements Serializable {
 	@Column(name = "update_user")
 	private Long updateUser;
 
-	public BigInteger getFringeTypeId() {
+	/*public BigInteger getFringeTypeId() {
 		return fringeTypeId;
 	}
 
 	public void setFringeTypeId(BigInteger fringeTypeId) {
 		this.fringeTypeId = fringeTypeId;
+	}*/
+
+	
+	public String getFringeType() {
+		return fringeType;
 	}
 
-	/*public Long getFringeTypeId() {
+	public Long getFringeTypeId() {
 		return fringeTypeId;
 	}
 
 	public void setFringeTypeId(Long fringeTypeId) {
-		if (fringeTypeId == null) {
-			this.fringeTypeId = 0L;
-		} else {
-			this.fringeTypeId = fringeTypeId;
-		}
-	}
-*/
-	public String getFringeType() {
-		return fringeType;
+		this.fringeTypeId = fringeTypeId;
 	}
 
 	public void setFringeType(String fringeType) {
