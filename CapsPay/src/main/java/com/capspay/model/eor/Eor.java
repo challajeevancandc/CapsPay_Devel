@@ -15,7 +15,7 @@ import javax.persistence.Table;
 
 @NamedQueries({
 	@NamedQuery(name="Eor.getAllEorsForCombo" , 
-	                      query="SELECT eor FROM Eor eor WHERE eor.deleted = 0")
+	                      query="SELECT eor FROM Eor eor WHERE eor.deleted = 0 AND eor.isActive = 1")
 })
 
 

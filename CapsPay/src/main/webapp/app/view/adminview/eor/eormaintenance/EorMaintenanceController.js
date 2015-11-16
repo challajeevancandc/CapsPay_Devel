@@ -41,6 +41,17 @@ Ext.define('CapsPay.view.adminview.eor.eormaintenance.EorMaintenanceController',
 				this.saveFormDetails(this.currentGrid, this.currentForm, formFieldValues, false);
 			}
 		}
+	},
+	
+	onClearBtnClick : function(btn) {
+		this.getStore('eorStatusList').removeAll();
+		this.resetFormFields(this.lookupReference('eorMaintenanceForm'));
+	},
+	
+	// Refreshing the grid data
+	onRefreshBtnClick : function(btn) {
+		this.getStore('eorStatusList').removeAll();
+		this.reloadGrid(this.lookupReference('eorMaintenanceGrid'), this.lookupReference('eorMaintenanceForm'));
 	}
 	
 });
