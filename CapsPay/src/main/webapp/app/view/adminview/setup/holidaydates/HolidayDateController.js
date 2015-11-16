@@ -49,7 +49,14 @@ Ext.define('CapsPay.view.adminview.setup.holidaydates.HolidayDateController', {
 		});
 		store.load();
 	},
-	
+	// Refreshing the grid data
+	onRefreshBtnClick : function(btn) {
+		if(this.lookupReference('holidayDefinitionCmb').getRawValue().trim() == "") {
+			var gridStore = this.lookupReference('holidayDateGrid').getStore();
+			gridStore.getProxy().setExtraParams({});
+		}
+		this.reloadGrid(this.lookupReference(this.getView().gridReference),	this.lookupReference(this.getView().formReference));
+	},
 	onSaveBtnClick : function(btn) {
 		this.currentForm = this.lookupReference('holidayDateForm');
 		this.currentGrid = this.lookupReference('holidayDateGrid');
