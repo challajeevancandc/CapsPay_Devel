@@ -51,8 +51,15 @@ Ext.define('CapsPay.view.adminview.system.nonsymmetrytax.TaxTypeSearchWindow', {
 			width : '30%',
 			maxWidth : 150,
 			name : 'paramValue',
-			reference : 'txtTaxTypeSearch'
-		}, {
+			reference : 'txtTaxTypeSearch',
+			listeners : {
+				specialkey : 'onEnterClick'
+			}
+		},{
+			xtype : 'hiddenfield',
+			name : 'currentTaxType',
+			reference : 'txtcurrentTaxType'
+		},  {
 			xtype : 'button',
 			margin : '0 0 0 10',
 			text : 'Submit',

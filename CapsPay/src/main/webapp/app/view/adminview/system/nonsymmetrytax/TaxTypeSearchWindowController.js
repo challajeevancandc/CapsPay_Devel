@@ -10,16 +10,28 @@ Ext.define('CapsPay.view.adminview.system.nonsymmetrytax.TaxTypeSearchWindowCont
 	parentViewController : null,
 	
 	onGridRecordSelect : function(view, selectedRecord, item, index, event) {
+		debugger;
 		if (selectedRecord != undefined) {
-			this.parentViewController.lookupReference('nonSymmetryTaxForm').loadRecord(selectedRecord);
-			this.parentViewController.lookupReference('taxTypeCombo').setValue(selectedRecord.get('taxTypeId'));
-			this.parentViewController.lookupReference('taxTypeCombo').setRawValue(selectedRecord.get('description'));
+			var txtcurrentTaxType = this.lookupReference('txtcurrentTaxType').getValue();
+			if (txtcurrentTaxType == 1) {
+//				this.parentViewController.lookupReference('nonSymmetryTaxForm').loadRecord(selectedRecord);
+				this.parentViewController.lookupReference('taxTypeCombo').setValue(selectedRecord.get('taxTypeId'));
+				this.parentViewController.lookupReference('taxTypeCombo').setRawValue(selectedRecord.get('description'));
+			} else if (txtcurrentTaxType == 2) {
+//				this.parentViewController.lookupReference('nonSymmetryTaxForm').loadRecord(selectedRecord);
+				this.parentViewController.lookupReference('taxTypeReplaceCombo').setValue(selectedRecord.get('taxTypeId'));
+				this.parentViewController.lookupReference('taxTypeReplaceCombo').setRawValue(selectedRecord.get('description'));
+			}
 			// close the window
 			this.getView().destroy();
 		}
 	},
-	
-	onTaxTypeSearchBtnClick : function(btn) {
+	onEnterClick : function(button, e, options) {
+    	if(e.getKey() == e.ENTER) { 
+    		this.onTaxTypeSearchBtnClick(button, e, options);
+    	}
+    },
+	onTaxTypeSearchBtnClick : function(button, e, options) {
 		var taxTypeFieldCmb = this.lookupReference('taxTypeSearchableFieldCmb').getValue();
 		var txtTaxTypeSearch = this.lookupReference('txtTaxTypeSearch');
 		var isFederalCmb = this.lookupReference('isFederalCmb').getValue() ? 1 : 0;

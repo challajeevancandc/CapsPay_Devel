@@ -9,36 +9,50 @@ Ext.define('CapsPay.view.adminview.system.nonsymmetrytax.NonSymmetryTaxControlle
     mixins:['CapsPay.util.CommonToolbarFunction'],
     alias: 'controller.system-nonsymmetrytax-viewctrl',
     requires : ['CapsPay.view.adminview.system.nonsymmetrytax.TaxTypeSearchWindow'],
-    
-    onFindTaxTypeBtnClick : function(btn){
+    onFindTaxTypeReplaceBtnClick : function(btn) {
+    	this.onFindTaxTypeClick(2);
+    },
+    onFindTaxTypeBtnClick : function(btn) {
+    	this.onFindTaxTypeClick(1);
+    },
+    onFindTaxTypeClick : function(txtcurrentTaxType){
     	//open tax type search window  
 		var me = this ;
 		var taxTypeSearchWindow = Ext.create('CapsPay.view.adminview.system.nonsymmetrytax.TaxTypeSearchWindow');
 		var taxTypeSearchViewController = taxTypeSearchWindow.getController();
-		if(me.lookupReference('taxTypeCombo')){
-			if(me.lookupReference('taxTypeCombo').getRawValue() != '') {
-				taxTypeSearchViewController.lookupReference('txtTaxTypeSearch').setValue(me.lookupReference('taxTypeCombo').getRawValue());
-				var taxTypeSearchStore = taxTypeSearchViewController.getStore('taxTypeSearchList');
-				taxTypeSearchStore.getProxy().setExtraParams({
-					'paramValue' : me.lookupReference('taxTypeCombo').getRawValue(),
-					'paramType' : taxTypeSearchViewController.lookupReference('taxTypeSearchableFieldCmb').getValue(),
-					'isFederal' : taxTypeSearchViewController.lookupReference('isFederalCmb').getValue() ? 1 : 0,
-					'isEmployer' : taxTypeSearchViewController.lookupReference('isEmployerCmb').getValue() ? 1 : 0,
-					'state' : taxTypeSearchViewController.lookupReference('stateTaxFieldCmb').getValue(),
-					'isState' : taxTypeSearchViewController.lookupReference('isStateCmb').getValue() ? 1 : 0,
-					'isLocal' : taxTypeSearchViewController.lookupReference('isLocalCmb').getValue() ? 1 : 0,
-					'excludeBilling' : taxTypeSearchViewController.lookupReference('excludeBillingCmb').getValue() ? 1 : 0,
-					'excludeEor' : taxTypeSearchViewController.lookupReference('excludeEorCmb').getValue() ? 1 : 0
-				});
-				taxTypeSearchStore.load(function(records,operation,success){
-					if(success){
-						if(taxTypeSearchStore.getCount() == 0){
-							Helper.showMessage('Error','This Tax Type cannot be found. Please enter a valid Tax Type.',null,Ext.MessageBox.ERROR);
-							txtTaxTypeSearch.focus();
-						}
-					}
-				});
+		taxTypeSearchViewController.lookupReference('txtcurrentTaxType').setValue(txtcurrentTaxType);
+		debugger;
+		var taxtype = null;
+		if(txtcurrentTaxType == 1) {
+			if(me.lookupReference('taxTypeCombo').getRawValue() != ''){
+				taxtype = me.lookupReference('taxTypeCombo').getRawValue();
 			}
+		} else if(txtcurrentTaxType == 2) {
+			if (me.lookupReference('taxTypeReplaceCombo').getRawValue() != ''){
+				taxtype = me.lookupReference('taxTypeReplaceCombo').getRawValue();
+			}
+		}
+		if (taxtype != null) {
+			taxTypeSearchViewController.lookupReference('txtTaxTypeSearch').setValue(taxtype);
+			var taxTypeSearchStore = taxTypeSearchViewController.getStore('taxTypeSearchList');
+			taxTypeSearchStore.getProxy().setExtraParams({
+				'paramValue' : taxtype,
+				'paramType' : taxTypeSearchViewController.lookupReference('taxTypeSearchableFieldCmb').getValue(),
+				'isFederal' : taxTypeSearchViewController.lookupReference('isFederalCmb').getValue() ? 1 : 0,
+				'isEmployer' : taxTypeSearchViewController.lookupReference('isEmployerCmb').getValue() ? 1 : 0,
+				'state' : taxTypeSearchViewController.lookupReference('stateTaxFieldCmb').getValue(),
+				'isState' : taxTypeSearchViewController.lookupReference('isStateCmb').getValue() ? 1 : 0,
+				'isLocal' : taxTypeSearchViewController.lookupReference('isLocalCmb').getValue() ? 1 : 0,
+				'excludeBilling' : taxTypeSearchViewController.lookupReference('excludeBillingCmb').getValue() ? 1 : 0,
+				'excludeEor' : taxTypeSearchViewController.lookupReference('excludeEorCmb').getValue() ? 1 : 0
+			});
+			taxTypeSearchStore.load(function(records,operation,success){
+				if(success){
+					if(taxTypeSearchStore.getCount() == 0){
+						Helper.showMessage('Error','This Tax Type cannot be found. Please enter a valid Tax Type.',null,Ext.MessageBox.ERROR);
+					}
+				}
+			});
 		}
     	// pass parent controller to pop up window
 		taxTypeSearchViewController.parentViewController = me;
@@ -60,16 +74,18 @@ Ext.define('CapsPay.view.adminview.system.nonsymmetrytax.NonSymmetryTaxControlle
 			Helper.showProgressWin('Loading...','Please wait...');
 			var me =  this;
 			// store nonSymmetryTaxId
-			this.nonSymmetryTaxId = selectedRecord.get('nonSymmetryTaxId');
+			me.nonSymmetryTaxId = selectedRecord.get('nonSymmetryTaxId');
 			//Getting the current form object
-			this.currentForm = this.lookupReference('nonSymmetryTaxForm');
+			me.currentForm = this.lookupReference('nonSymmetryTaxForm');
 			// load record in form
-			this.currentForm.loadRecord(selectedRecord);
+			me.currentForm.loadRecord(selectedRecord);
 			// calling this mixin function to enable the toolbar
 			// buttons like save/delete/duplicate
-			this.enableButtonsOnRecordSelection(this.currentForm);
+			me.enableButtonsOnRecordSelection(this.currentForm);
 			me.lookupReference('clientItemSelectorField').getStore().removeAll();
+			me.lookupReference('clientItemSelectorField').clearValue();
 			var eorId = me.lookupReference('eorCmb');
+//			if (eorId.getValue()) {
 			var clientStore = me.lookupReference('clientItemSelectorField');
 			clientStore.getStore().getProxy().setExtraParams({
 				'eorId' : eorId.getValue()
@@ -105,6 +121,7 @@ Ext.define('CapsPay.view.adminview.system.nonsymmetrytax.NonSymmetryTaxControlle
 					});
 				}
 			});
+//		}
 		}
 	},
 		
@@ -120,15 +137,17 @@ Ext.define('CapsPay.view.adminview.system.nonsymmetrytax.NonSymmetryTaxControlle
 		nonSymmetryTax.corpCode = me.lookupReference('eorCmb').getRawValue();
 		nonSymmetryTax.employeeType = me.lookupReference('employeeTypeCmb').getValue();
 		var nonSymmetryTaxClientDtoList = [];
+		debugger;
 		var itemSelectorFieldList = me.lookupReference('clientItemSelectorField').getValue();
-        for(var i =0 ; i < itemSelectorFieldList.length ; i++) {
-        	nonSymmetryTaxClientForm = me.lookupReference('nonSymmetryTaxClientForm').getValues();
-    		nonSymmetryTaxClientForm.nonSymmetryTaxId = me.lookupReference('txtNonSymmetryTaxId').getValue();
-            nonSymmetryTaxClientForm.clientId = itemSelectorFieldList[i];
-            nonSymmetryTaxClientDtoList.push(nonSymmetryTaxClientForm);
-        }
-		nonSymmetryTax.nonSymmetryTaxClientDtoList = nonSymmetryTaxClientDtoList;
-		
+		if (itemSelectorFieldList.length != 0) {
+	        for(var i =0 ; i < itemSelectorFieldList.length ; i++) {
+	        	nonSymmetryTaxClientForm = me.lookupReference('nonSymmetryTaxClientForm').getValues();
+	    		nonSymmetryTaxClientForm.nonSymmetryTaxId = me.lookupReference('txtNonSymmetryTaxId').getValue();
+	            nonSymmetryTaxClientForm.clientId = itemSelectorFieldList[i];
+	            nonSymmetryTaxClientDtoList.push(nonSymmetryTaxClientForm);
+	        }
+			nonSymmetryTax.nonSymmetryTaxClientDtoList = nonSymmetryTaxClientDtoList;
+		}
 		var formFieldValues = nonSymmetryTax;
 		if(me.currentForm.isValid() && me.isValidContent()) {
 			// update the record

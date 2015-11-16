@@ -165,7 +165,7 @@ Ext.define('CapsPay.view.adminview.system.nonsymmetrytax.NonSymmetryTaxForm', {
 					iconCls : 'magnifier-icon',
 					tooltip : 'Find TaxType',
 					listeners : {
-						click : 'onFindTaxTypeBtnClick'
+						click : 'onFindTaxTypeReplaceBtnClick'
 					}
 				} ]
 			}, {

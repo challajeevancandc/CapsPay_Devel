@@ -78,7 +78,7 @@ public class NonSymmetryTaxController {
 			return nonSymmetryTaxDto;
 		} catch (Exception e) {
 			e.printStackTrace();
-			return nonSymmetryTaxDto;
+			throw e;
 		}
 	}
 
