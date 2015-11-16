@@ -76,11 +76,11 @@ public class ContractUnionScheduleDaoImpl implements ContractUnionScheduleDao {
 	
 	@Override
 	public Long checkContractUnionScheduleIsInUseOrNot(final Long contractUnionScheduleId) {
-		logger.info( "ContractUnionScheduleDaoImpl -> checkContractUnionScheduleIsInUseOrNot");
+		logger.info("ContractUnionScheduleDaoImpl -> checkContractUnionScheduleIsInUseOrNot");
 		Long cnt = 0L;
 		cnt = sessionTemplate.selectOne("contractUnionSheduleSqlMap.checkContractUnionScheduleIsInUseOrNot", contractUnionScheduleId);
-		if(cnt != null)
-		cnt = cnt.longValue();
+		if (cnt != null)
+			cnt = cnt.longValue();
 		return cnt;
 	}
 

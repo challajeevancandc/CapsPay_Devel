@@ -807,7 +807,7 @@ Ext.define('CapsPay.view.adminview.setup.contractunionschedules.ContractUnionSch
 					fieldLabel : 'Last updated By'
 				}, {
 					xtype : 'displayfield',
-					name : 'updateUser'
+					name : 'userId'
 				}, {
 					xtype : 'displayfield',
 					labelSeparator : '',
@@ -817,7 +817,7 @@ Ext.define('CapsPay.view.adminview.setup.contractunionschedules.ContractUnionSch
 				}, {
 					xtype : 'displayfield',
 					margin : '0 0 0 10',
-					name : 'updateDateTime'
+					name : 'updateDatetime'
 				} ]
 			} ]
 });

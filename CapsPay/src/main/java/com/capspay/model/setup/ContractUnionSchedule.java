@@ -691,7 +691,5 @@ public class ContractUnionSchedule implements Serializable {
 	public static long getSerialversionuid() {
 		return serialVersionUID;
 	}
-
-	
 	
 }
