@@ -165,7 +165,8 @@ Ext.define('CapsPay.view.adminview.setup.contractunionscheduleoccupationscale.Co
 					text : 'Prod',
 					dataIndex : 'prod',
 					// flex : 1,
-					minWidth : 120
+					minWidth : 120,
+					renderer:  Ext.util.Format.numberRenderer('0.00'),
 				}, {
 					text : 'Effective Date',
 					dataIndex : 'effectiveDate',
@@ -177,7 +178,8 @@ Ext.define('CapsPay.view.adminview.setup.contractunionscheduleoccupationscale.Co
 					text : 'Scale Rate',
 					dataIndex : 'scaleRate',
 					// flex:1,
-					minWidth : 100
+					minWidth : 100,
+					renderer:  Ext.util.Format.numberRenderer('0.000000')
 				}, {
 					text : 'Rate Units',
 					dataIndex : 'rateUnits',
@@ -187,17 +189,20 @@ Ext.define('CapsPay.view.adminview.setup.contractunionscheduleoccupationscale.Co
 					text : 'Distant Scale Rate',
 					dataIndex : 'distantScaleRate',
 					// flex:1,
-					minWidth : 150
+					minWidth : 150,
+					renderer:  Ext.util.Format.numberRenderer('0.000000')
 				}, {
 					text : 'Hourly Scale Rate',
 					dataIndex : 'hourlyScaleRate',
 					// flex:1,
 					hidden : true,
-					minWidth : 120
+					minWidth : 120,
+					renderer:  Ext.util.Format.numberRenderer('0.000000')
 				}, {
 					text : 'Hourly OT Scale Rate',
 					dataIndex : 'hourlyScaleOtRate',
 					minWidth : 150,
+					renderer:  Ext.util.Format.numberRenderer('0.00'),
 					// flex : 1,
 					hidden : true
 				}, {
@@ -208,6 +213,7 @@ Ext.define('CapsPay.view.adminview.setup.contractunionscheduleoccupationscale.Co
 					hidden : true
 				}, {
 					text : 'Prod Fee',
+					renderer:  Ext.util.Format.numberRenderer('0.00'),
 					dataIndex : 'scaleProdFee',
 					minWidth : 100
 				}, {
@@ -218,23 +224,27 @@ Ext.define('CapsPay.view.adminview.setup.contractunionscheduleoccupationscale.Co
 				}, {
 					text : 'Distant Hourly Scale Rate',
 					dataIndex : 'distantHourlyScaleRate',
+					renderer:  Ext.util.Format.numberRenderer('0.000000'),
 					hidden : true,
 					minWidth : 150
 				}, {
 					text : 'Distant Hourly OT Rate',
 					dataIndex : 'distantHourlyScaleOtRate',
+					renderer:  Ext.util.Format.numberRenderer('0.00'),
 					hidden : true,
 					minWidth : 150
 				},
 				{
 					text : 'Distant Prod Fee',
 					dataIndex : 'distantScaleProdFee',
+					renderer:  Ext.util.Format.numberRenderer('0.00'),
 					hidden : true,
 					minWidth : 100
 				},
 				{
 					text : 'Benefit Hourly Scale Rate',
 					dataIndex : 'benefitHourlyScaleRate',
+					renderer:  Ext.util.Format.numberRenderer('0.000000'),
 					hidden : true,
 					minWidth : 200
 				},
