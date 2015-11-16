@@ -128,7 +128,28 @@ Ext.define('CapsPay.view.adminview.setup.contractunionscheduleoccupationscale.Co
 		}
 	
 	},
-	
+	onGridRecordSelect : function(view, selectedRecord, item, index, event) {
+		if (selectedRecord != undefined) {
+			//Getting the current form object
+			this.currentForm = this.lookupReference(this.getView().formReference);
+			// load record in form
+			this.currentForm.loadRecord(selectedRecord);
+			// calling this mixin function to enable the toolbar
+			// buttons like save/delete/duplicate
+			this.enableButtonsOnRecordSelection(this.currentForm);
+		}
+	},
+	enableButtonsOnRecordSelection : function(currentForm) {
+		if (currentForm) {
+			//Searching the delete button
+			var deleteBtn = Ext.ComponentQuery.query('button[text="Delete"]', currentForm)[0];
+			if (deleteBtn) {
+				//enabling delete button
+				deleteBtn.setDisabled(true);
+			}
+		}
+
+	},
 	// used this viewmodel initialization function to disable
 	// the save
 	// button when
@@ -136,7 +157,9 @@ Ext.define('CapsPay.view.adminview.setup.contractunionscheduleoccupationscale.Co
 	// initializing
 	initViewModel : function(viewModel) {
 		var saveBtn = Ext.ComponentQuery.query('button[text="Save"]', this.getView())[0];
-		if (saveBtn != undefined)
+		
+		if (saveBtn != undefined) {
 			saveBtn.setDisabled(true);
+		}
 	}
 });
