@@ -77,7 +77,7 @@ public class ContractServiceImpl extends ConcurrencyControllServiceUtility imple
 			if (contractDto.getDeleted() == 1) {
 				count = this.contractDao.isContractInUse(contractDto.getContractId());
 			}
-			if (count == null || count > 0) {
+			if (count != null && count > 0) {
 				contractDto.setUpdateCount(-2);
 				contractDto.setDeleted(0);
 			} else {
