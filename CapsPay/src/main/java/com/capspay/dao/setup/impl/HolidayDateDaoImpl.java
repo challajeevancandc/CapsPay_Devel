@@ -56,7 +56,6 @@ public class HolidayDateDaoImpl implements HolidayDateDao {
 	@Override
 	public void insertPreviousYearHolidayDates(Long updateUser, Integer year) {
 		Map<String, Object> parameter = new HashMap<String, Object>(); 
-		System.out.println("year ::"+ year);
 		parameter.put("updateUser", updateUser);
 		parameter.put("year", year);
 		sessionTemplate.insert("holidayDateSqlMap.insertPreviousYearHolidayDates", parameter);

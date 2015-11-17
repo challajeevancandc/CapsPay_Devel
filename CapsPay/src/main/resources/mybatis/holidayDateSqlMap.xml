@@ -22,7 +22,8 @@
 		       AND t1.deleted = 0
 		       AND t1.idholiday_def NOT IN (SELECT t2.idholiday_def
 		                                    FROM   su_holiday_date t2
-		                                    WHERE  YEAR(holiday_date) = #{year}); 
+		                                    WHERE  YEAR(holiday_date) = #{year}
+		                                    AND deleted = 0); 
     </insert>
     
 </mapper>
