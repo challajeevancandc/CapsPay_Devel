@@ -240,8 +240,7 @@ Ext.define('CapsPay.view.adminview.rules.fringerulelines.FringeRuleLinesForm', {
 			fieldLabel : 'vendorId',
 			hidden : true,
 			name : 'vendorId',
-			reference : 'vendorId',
-			anchor : '70%'
+			reference : 'txtVendorId'
 		},
 	/*4th row*/
 	{

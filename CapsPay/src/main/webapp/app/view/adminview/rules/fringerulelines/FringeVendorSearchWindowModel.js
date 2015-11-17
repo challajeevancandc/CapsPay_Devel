@@ -4,11 +4,11 @@
  * @author kshahu
  * 
  */
-Ext.define('CapsPay.view.adminview.rules.fringerulelines.VendorSearchWindowModel',
+Ext.define('CapsPay.view.adminview.rules.fringerulelines.FringeVendorSearchWindowModel',
 {
 	extend : 'Ext.app.ViewModel',
 	requires : ['CapsPay.model.common.Vendor' ],
-	alias : 'viewmodel.rules-fringerulelines-vendorsearch-viewmodel',
+	alias : 'viewmodel.rules-fringerulelines-fringevendorsearch-viewmodel',
 	stores : {
 		/* vendor store declaration */
 		vendorSearchList : {
@@ -29,7 +29,7 @@ Ext.define('CapsPay.view.adminview.rules.fringerulelines.VendorSearchWindowModel
 		vendorComboList : {
 			fields : [ 'id', 'value' ],
 			data : [ {
-				"id" : "amVendorNo",
+				"id" : "vendorNumber",
 				"value" : "Vendor Number"
 			}, {
 				"id" : "vendorName",

@@ -4,7 +4,7 @@
 
 <mapper namespace="vendorListSqlMap">
     
-    <select id="getVendorList" parameterType="java.util.Map" resultType="com.capspay.dto.common.VendorSearchDto">
+    <select id="getVendorList" parameterType="java.util.Map" resultType="com.capspay.dto.common.VendorDto">
     
 		SELECT t1.idpr_vendor AS vendorId,
 				t1.ideor AS eorId,
