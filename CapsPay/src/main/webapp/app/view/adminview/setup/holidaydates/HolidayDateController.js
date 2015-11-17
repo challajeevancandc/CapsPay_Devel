@@ -51,7 +51,7 @@ Ext.define('CapsPay.view.adminview.setup.holidaydates.HolidayDateController', {
 	},
 	// Refreshing the grid data
 	onRefreshBtnClick : function(btn) {
-		if(this.lookupReference('holidayDefinitionCmb').getRawValue().trim() == "") {
+		if(this.lookupReference('gridHolidayYearCmb').getRawValue().trim() == "") {
 			var gridStore = this.lookupReference('holidayDateGrid').getStore();
 			gridStore.getProxy().setExtraParams({});
 		}
