@@ -43,11 +43,12 @@ Ext.define('CapsPay.view.adminview.system.nonsymmetrytax.TaxTypeSearchWindowCont
 		
 		var taxTypeSearchStore = this.getStore('taxTypeSearchList');
 		if (isStateCmb == 1 && stateTaxFieldCmb.getValue() == null) {
-			Helper.showMessage('Error','If State Taxes is selected a State is required.',null,Ext.MessageBox.ERROR);
+//			Helper.showMessage('Error','If State Taxes is selected a State is required.',null,Ext.MessageBox.ERROR);
 			stateTaxFieldCmb.focus();
 			return false;
-		} else if (isLocalCmb == 1 && stateTaxFieldCmb.getValue() == null) {
-			Helper.showMessage('Error','If Local Taxes is selected a State is required.',null,Ext.MessageBox.ERROR);
+		}
+		if (isLocalCmb == 1 && stateTaxFieldCmb.getValue() == null) {
+//			Helper.showMessage('Error','If Local Taxes is selected a State is required.',null,Ext.MessageBox.ERROR);
 			stateTaxFieldCmb.focus();
 			return false;
 		}
