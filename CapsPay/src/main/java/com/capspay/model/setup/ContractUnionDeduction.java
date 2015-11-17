@@ -86,7 +86,7 @@ public class ContractUnionDeduction implements Serializable {
 	private Integer priority;
 
 	@Column(name = "effective_date")
-	private Date effectiveDate;
+	private String effectiveDate;
 
 	@Column(name = "cap_ytd_catchup_amt", precision = 16, scale = 2)
 	private BigDecimal capYtdCatchupAmount;
@@ -286,11 +286,11 @@ public class ContractUnionDeduction implements Serializable {
 		this.priority = priority;
 	}
 
-	public Date getEffectiveDate() {
+	public String getEffectiveDate() {
 		return effectiveDate;
 	}
 
-	public void setEffectiveDate(Date effectiveDate) {
+	public void setEffectiveDate(String effectiveDate) {
 		this.effectiveDate = effectiveDate;
 	}
 

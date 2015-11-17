@@ -104,6 +104,7 @@ Ext.define('CapsPay.view.adminview.setup.contractuniondeductions.ContractUnionDe
 				}, {
 					text : 'Effective Date',
 					dataIndex : 'effectiveDate',
+					renderer : Ext.util.Format.dateRenderer('Y-m-d'),
 					minWidth : 120,
 					flex : 1
 				}, {
