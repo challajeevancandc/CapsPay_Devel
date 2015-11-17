@@ -11,6 +11,7 @@ import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.capspay.controller.ErrorHandlingController;
 import com.capspay.dto.rules.NightPremiumDetailDto;
 import com.capspay.service.rules.NightPremiumDetailService;
 
@@ -21,7 +22,8 @@ import com.capspay.service.rules.NightPremiumDetailService;
  * 
  */
 @RestController
-public class NightPremiumDetailController {
+public class NightPremiumDetailController extends ErrorHandlingController {
+	
 	private static final Logger logger = LoggerFactory.getLogger(NightPremiumDetailController.class);
 
 	@Autowired
@@ -34,7 +36,7 @@ public class NightPremiumDetailController {
 	 */
 	@RequestMapping(value = "/nightPremiumDetailController/getNightPremiumDetailList", method = RequestMethod.GET)
 	@ResponseBody
-	public List<NightPremiumDetailDto> getNightPremiumDetailList(Long nightPremiumId) {
+	public List<NightPremiumDetailDto> getNightPremiumDetailList(Long nightPremiumId) throws Exception {
 		logger.info("NightPremiumDetailController -> getNightPremiumDetailList");
 		List<NightPremiumDetailDto> nightPremiumDetailDtos = nightPremiumDetailService.getNightPremiumDetailList(nightPremiumId);
 		return nightPremiumDetailDtos;
@@ -47,15 +49,10 @@ public class NightPremiumDetailController {
 	 */
 	@RequestMapping(value = "/nightPremiumDetailController/saveOrUpdateNightPremiumDetail", method = RequestMethod.POST, headers = "Accept=application/json")
 	public @ResponseBody
-	NightPremiumDetailDto saveOrUpdateNightPremiumDetail(@RequestBody NightPremiumDetailDto nightPremiumDetailDto) {
-		try {
-			logger.info("NightPremiumDetailController -> saveOrUpdateNightPremiumDetail");
-			nightPremiumDetailDto = this.nightPremiumDetailService.saveOrUpdateNightPremiumDetail(nightPremiumDetailDto);
-			return nightPremiumDetailDto;
-		} catch (Exception e) {
-			e.printStackTrace();
-			return nightPremiumDetailDto;
-		}
+	NightPremiumDetailDto saveOrUpdateNightPremiumDetail(@RequestBody NightPremiumDetailDto nightPremiumDetailDto) throws Exception {
+		logger.info("NightPremiumDetailController -> saveOrUpdateNightPremiumDetail");
+		nightPremiumDetailDto = this.nightPremiumDetailService.saveOrUpdateNightPremiumDetail(nightPremiumDetailDto);
+		return nightPremiumDetailDto;
 	}
 
 	public void setNightPremiumDetailService(NightPremiumDetailService nightPremiumDetailService) {

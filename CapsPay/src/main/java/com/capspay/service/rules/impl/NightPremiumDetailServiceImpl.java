@@ -1,6 +1,7 @@
 package com.capspay.service.rules.impl;
 
 import java.util.ArrayList;
+import java.util.Date;
 import java.util.List;
 
 import javax.transaction.Transactional;
@@ -8,12 +9,14 @@ import javax.transaction.Transactional;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.BeanUtils;
+import org.springframework.beans.BeansException;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import com.capspay.dao.rules.NightPremiumDetailDao;
 import com.capspay.dto.rules.NightPremiumDetailDto;
 import com.capspay.model.rules.NightPremiumDetail;
+import com.capspay.service.common.ConcurrencyControllServiceUtility;
 import com.capspay.service.rules.NightPremiumDetailService;
 
 /**
@@ -26,7 +29,8 @@ import com.capspay.service.rules.NightPremiumDetailService;
 
 @Service(value = "nightPremiumDetailService")
 @Transactional
-public class NightPremiumDetailServiceImpl implements NightPremiumDetailService {
+public class NightPremiumDetailServiceImpl extends ConcurrencyControllServiceUtility implements NightPremiumDetailService {
+	
 	private static final Logger logger = LoggerFactory.getLogger(NightPremiumDetailServiceImpl.class);
 
 	@Autowired
@@ -37,16 +41,21 @@ public class NightPremiumDetailServiceImpl implements NightPremiumDetailService 
 	 * NightPremiumDetail dtos.
 	 */
 	@Override
-	public List<NightPremiumDetailDto> getNightPremiumDetailList(Long nightPremiumId) {
+	public List<NightPremiumDetailDto> getNightPremiumDetailList(Long nightPremiumId)  throws Exception {
 		List<NightPremiumDetail> nightPremiumDetailList = nightPremiumDetailDao.getNightPremiumDetailList(nightPremiumId);
 		logger.info("NightPremiumDetailServiceImpl -> getNightPremiumDetailList");
-		List<NightPremiumDetailDto> result = new ArrayList<NightPremiumDetailDto>();
-		for (NightPremiumDetail nightPremiumDetail : nightPremiumDetailList) {
-			NightPremiumDetailDto nightPremiumDetailDto = new NightPremiumDetailDto();
-			BeanUtils.copyProperties(nightPremiumDetail, nightPremiumDetailDto);
-			result.add(nightPremiumDetailDto);
+		try {
+			List<NightPremiumDetailDto> result = new ArrayList<NightPremiumDetailDto>();
+			for (NightPremiumDetail nightPremiumDetail : nightPremiumDetailList) {
+				NightPremiumDetailDto nightPremiumDetailDto = new NightPremiumDetailDto();
+				BeanUtils.copyProperties(nightPremiumDetail, nightPremiumDetailDto);
+				result.add(nightPremiumDetailDto);
+			}
+			return result;
+		} catch (Exception e) {
+			e.printStackTrace();
+			throw e;
 		}
-		return result;
 	}
 
 	/**
@@ -54,17 +63,29 @@ public class NightPremiumDetailServiceImpl implements NightPremiumDetailService 
 	 */
 
 	@Override
-	public NightPremiumDetailDto saveOrUpdateNightPremiumDetail(NightPremiumDetailDto nightPremiumDetailDto) {
-		nightPremiumDetailDto.setUpdateUser(8264L);
-		NightPremiumDetail nightPremiumDetail = new NightPremiumDetail();
-		BeanUtils.copyProperties(nightPremiumDetailDto, nightPremiumDetail);
-		if (nightPremiumDetail.getNightPremiumDetailId() <= 0) {
-			nightPremiumDetail.setNightPremiumDetailId(null);
-		}
-		nightPremiumDetail = this.nightPremiumDetailDao.saveOrUpdateNightPremiumDetail(nightPremiumDetail);
+	public NightPremiumDetailDto saveOrUpdateNightPremiumDetail(NightPremiumDetailDto nightPremiumDetailDto) throws Exception {
 		logger.info("NightPremiumDetailServiceImpl -> saveOrUpdateNightPremiumDetail");
-		BeanUtils.copyProperties(nightPremiumDetail, nightPremiumDetailDto);
-		return nightPremiumDetailDto;
+		NightPremiumDetail nightPremiumDetail = new NightPremiumDetail();
+		try {
+			if (nightPremiumDetailDto.getNightPremiumDetailId() != null && nightPremiumDetailDto.getNightPremiumDetailId() > 0) {
+				nightPremiumDetail = getEntityById(NightPremiumDetail.class, nightPremiumDetailDto.getNightPremiumDetailId());
+				checkConcurrencyControl(nightPremiumDetail.getUpdateCount(), nightPremiumDetailDto.getUpdateCount());
+			}
+			BeanUtils.copyProperties(nightPremiumDetailDto, nightPremiumDetail);
+			if (nightPremiumDetail.getNightPremiumDetailId() == null || nightPremiumDetail.getNightPremiumDetailId() <= 0) {
+				nightPremiumDetail.setNightPremiumDetailId(null);
+				nightPremiumDetail.setUpdateCount(0);
+			} else {
+				nightPremiumDetail.setUpdateCount(nightPremiumDetailDto.getUpdateCount() + 1);
+			}
+			nightPremiumDetail.setUpdateDatetime(new Date());
+			nightPremiumDetail = this.nightPremiumDetailDao.saveOrUpdateNightPremiumDetail(nightPremiumDetail);
+			BeanUtils.copyProperties(nightPremiumDetail, nightPremiumDetailDto);
+			return nightPremiumDetailDto;
+		} catch (Exception e) {
+			e.printStackTrace();
+			throw e;
+		}
 	}
 
 	public void setNightPremiumDetailDao(NightPremiumDetailDao nightPremiumDetailDao) {

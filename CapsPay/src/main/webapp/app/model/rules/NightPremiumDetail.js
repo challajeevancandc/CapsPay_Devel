@@ -10,7 +10,6 @@ Ext.define('CapsPay.model.rules.NightPremiumDetail', {
 	fields : [
 			{
 				name : 'nightPremiumDetailId',
-				defaultValue : 0,
 				type : 'int'
 			},
 			{
