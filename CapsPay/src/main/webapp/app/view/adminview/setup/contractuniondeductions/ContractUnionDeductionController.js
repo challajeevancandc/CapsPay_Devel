@@ -11,7 +11,7 @@ Ext.define('CapsPay.view.adminview.setup.contractuniondeductions.ContractUnionDe
 	 * respective button click
 	 */
 	mixins : [ 'CapsPay.util.CommonToolbarFunction' ],
-	requires:['CapsPay.view.adminview.setup.contractuniondeductions.VendorSearchWindow'],
+	requires:['CapsPay.view.adminview.setup.contractuniondeductions.DeductionVendorSearchWindow'],
 	alias : 'controller.setup-contractuniondeduction-viewctrl',
 	
 	onDeductionTypeSelect : function(field, record, eOpts) {
@@ -88,16 +88,24 @@ Ext.define('CapsPay.view.adminview.setup.contractuniondeductions.ContractUnionDe
 	onFindVendorBtnClick : function(btn){
 		//To Open the vendor search window
 		var me = this ;
-		var vendorSearchWindow = Ext.create('CapsPay.view.adminview.setup.contractuniondeductions.VendorSearchWindow');
+		var vendorSearchWindow = Ext.create('CapsPay.view.adminview.setup.contractuniondeductions.DeductionVendorSearchWindow');
 		var vendorSearchViewController = vendorSearchWindow.getController();
-		if(this.lookupReference('txtVendorNumber')){
-			if(this.lookupReference('txtVendorNumber').getValue().trim() != '') {
-				vendorSearchViewController.lookupReference('txtVendorNumber').setValue(this.lookupReference('txtVendorNumber').getValue());
+		var eorCmb = Ext.ComponentQuery.query('#headerEorComboItemId')[0];
+		if(me.lookupReference('txtVendorNumber').getValue()){
+			if(me.lookupReference('txtVendorNumber').getValue().trim() != '') {
+				vendorSearchViewController.lookupReference('txtVendorNumber').setValue(me.lookupReference('txtVendorNumber').getValue());
 				var vendorSearchStore = vendorSearchViewController.getStore('vendorSearchList');
 				vendorSearchStore.getProxy().setExtraParams({
+					'eorId' : eorCmb.getValue(),
 					'vendorNumber' : me.lookupReference('txtVendorNumber').getValue().trim()
 				});
-				vendorSearchStore.load();
+				vendorSearchStore.load(function(records,operation,success){
+					if(success){
+						if(vendorSearchStore.getCount() == 0){
+							Helper.showMessage('Error','No Vendors found for this criteria.',null,Ext.MessageBox.ERROR);
+						}
+					}
+				});
 			}
 		}
     	// pass parent controller to pop up window
