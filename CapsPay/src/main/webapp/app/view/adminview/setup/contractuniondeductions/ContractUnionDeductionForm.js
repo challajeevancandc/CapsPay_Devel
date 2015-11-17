@@ -119,7 +119,7 @@ Ext.define(	'CapsPay.view.adminview.setup.contractuniondeductions.ContractUnionD
 				maxLength : 9,
 				decimalPrecision : 2,
 				maxWidth : 260,
-				allowBlank : false,
+				/*allowBlank : false,*/
 				name : 'capLifetimeAmount'
 			}, {
 				xtype : 'customnumberfield',
@@ -127,7 +127,7 @@ Ext.define(	'CapsPay.view.adminview.setup.contractuniondeductions.ContractUnionD
 				maxLength : 9,
 				decimalPrecision : 2,
 				maxWidth : 260,
-				allowBlank : false,
+				/*allowBlank : false,*/
 				name : 'capMonthAmount'
 			}, {
 				xtype : 'customnumberfield',
@@ -194,7 +194,7 @@ Ext.define(	'CapsPay.view.adminview.setup.contractuniondeductions.ContractUnionD
 				xtype : 'customnumberfield',
 				fieldLabel : 'Priority',
 				name : 'priority',
-				minValue : 0,
+				minValue : 2,
 				decimalPrecision : 0,
 				allowDecimals : false
 			}, {
@@ -233,7 +233,7 @@ Ext.define(	'CapsPay.view.adminview.setup.contractuniondeductions.ContractUnionD
 				maxLength : 9,
 				decimalPrecision : 2,
 				maxWidth : 260,
-				allowBlank : false,
+			   /*allowBlank : false,*/
 				reference : 'nfNetCheckMinimum',
 				name : 'netCheckMinimum'
 			}, {
@@ -242,7 +242,7 @@ Ext.define(	'CapsPay.view.adminview.setup.contractuniondeductions.ContractUnionD
 				maxLength : 9,
 				decimalPrecision : 2,
 				maxWidth : 260,
-				allowBlank : false,
+				/*allowBlank : false,*/
 				name : 'capYtdAmount'
 			}, {
 				xtype : 'customnumberfield',
@@ -250,7 +250,7 @@ Ext.define(	'CapsPay.view.adminview.setup.contractuniondeductions.ContractUnionD
 				maxLength : 9,
 				decimalPrecision : 2,
 				maxWidth : 260,
-				allowBlank : false,
+				/*allowBlank : false,*/
 				name : 'capCheckAmount'
 			}, {
 				xtype : 'customnumberfield',
@@ -332,7 +332,7 @@ Ext.define(	'CapsPay.view.adminview.setup.contractuniondeductions.ContractUnionD
 				xtype : 'customnumberfield',
 				fieldLabel : 'Cap Work Period Amount',
 				decimalPrecision : 2,
-				allowBlank : false,
+				/*allowBlank : false,*/
 				name : 'capWorkPeriodAmount'
 			}, {
 				xtype : 'checkbox',

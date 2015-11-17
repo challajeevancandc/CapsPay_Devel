@@ -30,7 +30,7 @@ public class ContractUnionDeductionDto implements Serializable {
 	private BigDecimal netCheckMinimum;
 	private String inActiveReason;
 	private Integer priority;
-	private Date effectiveDate;
+	private String effectiveDate;
 	private BigDecimal capYtdCatchupAmount;
 	private Integer zeroNet;
 	private BigDecimal employerMatchPercent;
@@ -220,11 +220,11 @@ public class ContractUnionDeductionDto implements Serializable {
 		this.priority = priority;
 	}
 
-	public Date getEffectiveDate() {
+	public String getEffectiveDate() {
 		return effectiveDate;
 	}
 
-	public void setEffectiveDate(Date effectiveDate) {
+	public void setEffectiveDate(String effectiveDate) {
 		this.effectiveDate = effectiveDate;
 	}
 
