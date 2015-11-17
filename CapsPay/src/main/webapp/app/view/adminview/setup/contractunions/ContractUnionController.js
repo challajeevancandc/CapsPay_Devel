@@ -153,12 +153,21 @@ Ext.define('CapsPay.view.adminview.setup.contractunions.ContractUnionController'
 		var contractId = me.lookupReference('formContractNameCombo').getValue();
 		var formFieldValues = me.currentForm.getValues();
 		formFieldValues.contractId = contractId;
+		if (this.isMoveValid()) {
 		formFieldValues.unionLocalId = this.selectedContractUnion.get('unionLocalId');
 		if (formFieldValues.contractUnionId != null && formFieldValues.contractUnionId != ''){
 			me.saveFormDetails(me.currentGrid, me.currentForm, formFieldValues, true, true);
 		}
+		}
 	},
-	
+	isMoveValid : function() {
+		var unionLocalCombo = this.lookupReference('unionLocalCombo').getValue();
+		if (unionLocalCombo == null) {
+			Helper.showMessage('Error','You must select a Union Local before saving/moving',null,Ext.MessageBox.ERROR);
+			return false;
+		}
+		return true;
+	},
 	//copy btn functionality
 	onCopyBtnClick : function(btn){
 		var me = this;
