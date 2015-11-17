@@ -137,7 +137,7 @@ Ext.define('CapsPay.view.adminview.system.nonsymmetrytax.TaxTypeSearchWindow', {
 	}, {
 		xtype : 'grid',
 		reference : 'taxTypeSearchGrid',
-		modelName : 'CapsPay.model.common.TaxTypeSearch',
+		modelName : 'CapsPay.model.common.TaxType',
 		flex : 1,
 		autoScroll : true,
 		// title : 'Tax Type Search',

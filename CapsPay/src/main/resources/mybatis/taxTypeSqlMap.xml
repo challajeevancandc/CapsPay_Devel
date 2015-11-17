@@ -38,7 +38,7 @@
 
     </select>
     
-    <select id="getTaxTypeSearchList" parameterType="java.util.Map" resultType="com.capspay.dto.common.TaxTypeSearchDto">
+    <select id="getTaxTypeSearchList" parameterType="java.util.Map" resultType="com.capspay.dto.common.TaxTypeDto">
     	SELECT	t1.idTax_type AS taxTypeId,
     			t1.tax_type AS taxType,
     			t1.description AS description,

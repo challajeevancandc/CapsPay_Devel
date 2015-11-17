@@ -31,28 +31,20 @@ Ext.define('CapsPay.view.adminview.system.nonsymmetrytax.TaxTypeSearchWindowCont
     	}
     },
 	onTaxTypeSearchBtnClick : function(button, e, options) {
-		var taxTypeFieldCmb = this.lookupReference('taxTypeSearchableFieldCmb').getValue();
-		var txtTaxTypeSearch = this.lookupReference('txtTaxTypeSearch');
-		var isFederalCmb = this.lookupReference('isFederalCmb').getValue() ? 1 : 0;
-		var isEmployerCmb = this.lookupReference('isEmployerCmb').getValue() ? 1 : 0;
-		var stateTaxFieldCmb = this.lookupReference('stateTaxFieldCmb');
-		var isStateCmb = this.lookupReference('isStateCmb').getValue() ? 1 : 0;
-		var isLocalCmb = this.lookupReference('isLocalCmb').getValue() ? 1 : 0;
-		var excludeBillingCmb = this.lookupReference('excludeBillingCmb').getValue() ? 1 : 0;
-		var excludeEorCmb = this.lookupReference('excludeEorCmb').getValue() ? 1 : 0;
+		var me = this;
+		var taxTypeFieldCmb = me.lookupReference('taxTypeSearchableFieldCmb').getValue();
+		var txtTaxTypeSearch = me.lookupReference('txtTaxTypeSearch');
+		var isFederalCmb = me.lookupReference('isFederalCmb').getValue() ? 1 : 0;
+		var isEmployerCmb = me.lookupReference('isEmployerCmb').getValue() ? 1 : 0;
+		var stateTaxFieldCmb = me.lookupReference('stateTaxFieldCmb');
+		var isStateCmb = me.lookupReference('isStateCmb').getValue() ? 1 : 0;
+		var isLocalCmb = me.lookupReference('isLocalCmb').getValue() ? 1 : 0;
+		var excludeBillingCmb = me.lookupReference('excludeBillingCmb').getValue() ? 1 : 0;
+		var excludeEorCmb = me.lookupReference('excludeEorCmb').getValue() ? 1 : 0;
 		
-		var taxTypeSearchStore = this.getStore('taxTypeSearchList');
-		if (isStateCmb == 1 && stateTaxFieldCmb.getValue() == null) {
-//			Helper.showMessage('Error','If State Taxes is selected a State is required.',null,Ext.MessageBox.ERROR);
-			stateTaxFieldCmb.focus();
-			return false;
-		}
-		if (isLocalCmb == 1 && stateTaxFieldCmb.getValue() == null) {
-//			Helper.showMessage('Error','If Local Taxes is selected a State is required.',null,Ext.MessageBox.ERROR);
-			stateTaxFieldCmb.focus();
-			return false;
-		}
-//		if (this.validateParams()) {
+		var taxTypeSearchStore = me.getStore('taxTypeSearchList');
+		
+		if (me.validateParams()) {
 		if (txtTaxTypeSearch) {
 			taxTypeSearchStore.getProxy().setExtraParams({
 					'paramType' : taxTypeFieldCmb,
@@ -66,21 +58,32 @@ Ext.define('CapsPay.view.adminview.system.nonsymmetrytax.TaxTypeSearchWindowCont
 					'excludeEor' : excludeEorCmb
 				});
 			taxTypeSearchStore.load(function(records,operation,success){
-				if(success){
-//					if (isStateCmb == 1 && stateTaxFieldCmb.getValue() == null) {
-//						Helper.showMessage('Error','If State Taxes is selected a State is required.',null,Ext.MessageBox.ERROR);
-//						stateTaxFieldCmb.focus();
-//					} else if (isLocalCmb == 1 && stateTaxFieldCmb.getValue() == null) {
-//						Helper.showMessage('Error','If Local Taxes is selected a State is required.',null,Ext.MessageBox.ERROR);
-//						stateTaxFieldCmb.focus();
-//					}
-					if(taxTypeSearchStore.getCount() == 0){
+				if (success) {
+					if (taxTypeSearchStore.getCount() == 0) {
 						Helper.showMessage('Error','This Tax Type cannot be found. Please enter a valid Tax Type.',null,Ext.MessageBox.ERROR);
 						txtTaxTypeSearch.focus();
 					}
 				}
 			});
 		}
-//		}
+		}
+	},
+	validateParams : function() {
+		var me = this;
+		var stateTaxFieldCmb = me.lookupReference('stateTaxFieldCmb');
+		var isStateCmb = me.lookupReference('isStateCmb').getValue() ? 1 : 0;
+		var isLocalCmb = me.lookupReference('isLocalCmb').getValue() ? 1 : 0;
+		if (isStateCmb == 1 && stateTaxFieldCmb.getValue() == null) {
+//			Helper.showMessage('Error','If State Taxes is selected a State is required.',null,Ext.MessageBox.ERROR);
+			stateTaxFieldCmb.focus();
+			return false;
+		}
+		if (isLocalCmb == 1 && stateTaxFieldCmb.getValue() == null) {
+//			Ext.Msg.alert('Error', 'If Local Taxes is selected a State is required.');
+//			Helper.showMessage('Error','If Local Taxes is selected a State is required.',null,Ext.MessageBox.ERROR);
+			stateTaxFieldCmb.focus();
+			return false;
+		}
+		return true;
 	}
 });
