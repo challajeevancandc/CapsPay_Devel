@@ -11,7 +11,7 @@ import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.capspay.controller.ErrorHandlingController;
-import com.capspay.dto.common.VendorSearchDto;
+import com.capspay.dto.common.VendorDto;
 import com.capspay.service.common.VendorService;
 
 @RestController
@@ -24,7 +24,7 @@ public class VendorController extends ErrorHandlingController {
 	
 	@RequestMapping(value = "/vendorController/getVendorList", method = RequestMethod.GET)
 	public @ResponseBody
-	List<VendorSearchDto> getVendorList(String vendorName, String vendorNumber, Long eorId) throws Exception {
+	List<VendorDto> getVendorList(String vendorName, String vendorNumber, Long eorId) throws Exception {
 		logger.info("VendorController -> getVendorList");
 		return vendorService.getVendorList(vendorName, vendorNumber, eorId);
 	}

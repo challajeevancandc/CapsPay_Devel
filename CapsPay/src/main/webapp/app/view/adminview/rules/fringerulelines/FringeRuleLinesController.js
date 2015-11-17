@@ -13,7 +13,7 @@ Ext.define('CapsPay.view.adminview.rules.fringerulelines.FringeRuleLinesControll
 	 */
 	mixins : [ 'CapsPay.util.CommonToolbarFunction' ],
 	
-	requires : ['CapsPay.view.adminview.rules.fringerulelines.VendorSearchWindow', 'CapsPay.model.rules.FringeRuleLineDetail'],
+	requires : ['CapsPay.view.adminview.rules.fringerulelines.FringeVendorSearchWindow', 'CapsPay.model.rules.FringeRuleLineDetail'],
 	
 	formFieldValues : '',
 	fringeLineId : null,
@@ -123,7 +123,7 @@ Ext.define('CapsPay.view.adminview.rules.fringerulelines.FringeRuleLinesControll
 				if(this.currentEffectiveDate != this.lookupReference('effectiveDate').getRawValue()){
 					var recordIndex = effeticeDateListStore.findExact('effectiveDate', this.lookupReference('effectiveDate').getRawValue());
 					if(recordIndex > -1){
-						Helper.showMessage('Information','That effective date already exist - select it from the drop-down before making changes',null,Ext.MessageBox.INFO);
+						Helper.showMessage('Information','That effective date already exist - select it from the drop-down before making changes',null,Ext.MessageBox.INFO)
 					} else { // create new effective date
 						this.formFieldValues = me.updateDetailId(this.formFieldValues, true);
 						me.getConfirmation('Do you want to create a new effective-dated row?','Confirm');
@@ -169,7 +169,7 @@ Ext.define('CapsPay.view.adminview.rules.fringerulelines.FringeRuleLinesControll
 	},
 	
 	prepareRequestObject : function(){
-		/*var me = this;	*/
+		var me = this;	
 		this.currentForm = this.lookupReference('fringeRuleLinesForm');
 		this.currentGrid = this.lookupReference('fringeRuleLinesGrid');
 		
@@ -208,7 +208,7 @@ Ext.define('CapsPay.view.adminview.rules.fringerulelines.FringeRuleLinesControll
 			} 
 		//}
 		// code to copy record
-		this.showConfirmation('Confirm that you want to duplicate this row?', 'Confirm?',Helper.COPY_OPERATION,
+		this.showConfirmation('Confirm that you want to duplicate this row"?', 'Confirm?',Helper.COPY_OPERATION,
 				this.lookupReference('fringeRuleLinesGrid'),this.lookupReference('fringeRuleLinesForm').getForm(), me.formFieldValues);
 	},
 	
@@ -248,16 +248,24 @@ Ext.define('CapsPay.view.adminview.rules.fringerulelines.FringeRuleLinesControll
 	onFindVendorBtnClick : function(btn){
     	//open tax type search window
 		var me = this ;
-		var vendorSearchWindow = Ext.create('CapsPay.view.adminview.rules.fringerulelines.VendorSearchWindow');
+		var vendorSearchWindow = Ext.create('CapsPay.view.adminview.rules.fringerulelines.FringeVendorSearchWindow');
     	var vendorSearchViewController = vendorSearchWindow.getController();
-		if(this.lookupReference('txtVendorNumber')){
-			if(this.lookupReference('txtVendorNumber').getValue().trim() != '') {
-				vendorSearchViewController.lookupReference('txtVendorNumber').setValue(this.lookupReference('txtVendorNumber').getValue());
+    	var eorCmb = Ext.ComponentQuery.query('#headerEorComboItemId')[0];
+		if(me.lookupReference('txtVendorNumber').getValue()){
+			if(me.lookupReference('txtVendorNumber').getValue().trim() != '') {
+				vendorSearchViewController.lookupReference('txtVendorNumber').setValue(me.lookupReference('txtVendorNumber').getValue());
 				var vendorSearchStore = vendorSearchViewController.getStore('vendorSearchList');
 				vendorSearchStore.getProxy().setExtraParams({
+					'eorId' : eorCmb.getValue(),
 					'vendorNumber' : me.lookupReference('txtVendorNumber').getValue().trim()
 				});
-				vendorSearchStore.load();
+				vendorSearchStore.load(function(records,operation,success){
+					if(success){
+						if(vendorSearchStore.getCount() == 0){
+							Helper.showMessage('Error','No Vendors found for this criteria.',null,Ext.MessageBox.ERROR);
+						}
+					}
+				});
 			}
 		}
     	// pass parent controller to pop up window
@@ -273,7 +281,7 @@ Ext.define('CapsPay.view.adminview.rules.fringerulelines.FringeRuleLinesControll
 		var includeHolidayCheckBox = this.lookupReference('includeHolidayCheckBox');
 		var includeVacationCheckBox = this.lookupReference('includeVacationCheckBox');
 		var includeGrossCheckBox = this.lookupReference('includeGrossCheckBox');
-//		var includeNpCheckBox = this.lookupReference('includeNpCheckBox');
+		var includeNpCheckBox = this.lookupReference('includeNpCheckBox');
 		var fringeAmountField = this.lookupReference('fringeAmountField');
 		var txtVendorNumber = this.lookupReference('txtVendorNumber');
 				

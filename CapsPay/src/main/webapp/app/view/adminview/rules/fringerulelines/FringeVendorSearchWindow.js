@@ -4,17 +4,17 @@
  * @author svangara
  */
 
-Ext.define('CapsPay.view.adminview.rules.fringerulelines.VendorSearchWindow', {
+Ext.define('CapsPay.view.adminview.rules.fringerulelines.FringeVendorSearchWindow', {
 	extend : 'Ext.window.Window',
-	requires : ['CapsPay.view.adminview.rules.fringerulelines.VendorSearchWindowController',
-	 			'CapsPay.view.adminview.rules.fringerulelines.VendorSearchWindowModel' ],
-	controller : 'rules-fringerulelines-vendorsearch-viewctrl',
+	requires : ['CapsPay.view.adminview.rules.fringerulelines.FringeVendorSearchWindowController',
+	 			'CapsPay.view.adminview.rules.fringerulelines.FringeVendorSearchWindowModel' ],
+	controller : 'rules-fringerulelines-fringevendorsearch-viewctrl',
 	viewModel : {
-		type : 'rules-fringerulelines-vendorsearch-viewmodel'
+		type : 'rules-fringerulelines-fringevendorsearch-viewmodel'
 	},
 	//parentViewController : null,
-	xtype : 'vendorSearchWindow',
-	gridReference : 'vendorSearchGrid',
+	xtype : 'fringevendorSearchWindow',
+	gridReference : 'fringevendorSearchGrid',
 	layout : 'border',
 	modal : true,
 	autoShow : true,
@@ -39,7 +39,7 @@ Ext.define('CapsPay.view.adminview.rules.fringerulelines.VendorSearchWindow', {
 			bind : { 
 				store : '{vendorComboList}' 
 			},
-			value : 'amVendorNo',
+			value : 'vendorNumber',
 			forceSelection : true,
 			width : '30%',
 			maxWidth : 150,
@@ -50,7 +50,10 @@ Ext.define('CapsPay.view.adminview.rules.fringerulelines.VendorSearchWindow', {
 			width : '30%',
 			maxWidth : 150,
 			name : 'vendorName',
-			reference : 'txtVendorNumber'
+			reference : 'txtVendorNumber',
+			listeners : {
+				specialkey : 'onEnterClick'
+			}
 		}, {
 			xtype : 'button',
 			margin : '0 0 0 10',
@@ -59,13 +62,13 @@ Ext.define('CapsPay.view.adminview.rules.fringerulelines.VendorSearchWindow', {
 		} ]
 	}, {
 		xtype : 'grid',
-		reference : 'vendorSearchGrid',
+		reference : 'fringevendorSearchGrid',
 		modelName : 'CapsPay.model.common.Vendor',
 		flex : 1,
 		autoScroll : true,
 		 title : 'Vendor Search Results',
 		columns : [ {
-			text : 'ipdrVendor',
+			text : 'Vendor Id',
 			dataIndex : 'vendorId',
 			minWidth : 150,
 			hidden:true
@@ -99,7 +102,6 @@ Ext.define('CapsPay.view.adminview.rules.fringerulelines.VendorSearchWindow', {
 			store : '{vendorSearchList}'
 		},
 		listeners : {
-			afterrender : 'onVendorSearchBtnClick',
 			itemdblclick : 'onGridRecordSelect'
 		}
 	}

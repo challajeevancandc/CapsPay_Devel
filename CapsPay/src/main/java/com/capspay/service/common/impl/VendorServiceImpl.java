@@ -8,7 +8,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import com.capspay.dao.common.VendorDao;
-import com.capspay.dto.common.VendorSearchDto;
+import com.capspay.dto.common.VendorDto;
 import com.capspay.service.common.ConcurrencyControllServiceUtility;
 import com.capspay.service.common.VendorService;
 
@@ -21,7 +21,7 @@ public class VendorServiceImpl extends ConcurrencyControllServiceUtility impleme
 	VendorDao vendorDao;
 	
 	@Override
-	public List<VendorSearchDto> getVendorList(String vendorName, String vendorNumber, Long eorId) throws Exception {
+	public List<VendorDto> getVendorList(String vendorName, String vendorNumber, Long eorId) throws Exception {
 		logger.info("VendorServiceImpl -> getVendorList");
 		try {
 			if( vendorName == null){
@@ -32,7 +32,7 @@ public class VendorServiceImpl extends ConcurrencyControllServiceUtility impleme
 			if( vendorNumber == null){
 				vendorNumber = "%";
 			}else{
-				vendorNumber = "%"+vendorNumber+"%";
+				vendorNumber = vendorNumber+"%";
 			}
 			return vendorDao.getVendorList(vendorName, vendorNumber, eorId);
 		} catch (Exception e) {
