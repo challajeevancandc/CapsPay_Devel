@@ -4,17 +4,17 @@
  * @author svangara
  */
 
-Ext.define('CapsPay.view.adminview.setup.contractuniondeductions.VendorSearchWindow', {
+Ext.define('CapsPay.view.adminview.setup.contractuniondeductions.DeductionVendorSearchWindow', {
 	extend : 'Ext.window.Window',
-	requires : ['CapsPay.view.adminview.setup.contractuniondeductions.VendorSearchWindowController',
-	 			'CapsPay.view.adminview.setup.contractuniondeductions.VendorSearchWindowModel' ],
-	controller : 'setup-contractuniondeductions-vendorsearch-viewctrl',
+	requires : ['CapsPay.view.adminview.setup.contractuniondeductions.DeductionVendorSearchWindowController',
+	 			'CapsPay.view.adminview.setup.contractuniondeductions.DeductionVendorSearchWindowModel' ],
+	controller : 'setup-contractuniondeductions-deductionvendorsearch-viewctrl',
 	viewModel : {
-		type : 'setup-contractuniondeductions-vendorsearch-viewmodel'
+		type : 'setup-contractuniondeductions-deductionvendorsearch-viewmodel'
 	},
 	//parentViewController : null,
-	xtype : 'vendorSearchWindow',
-	gridReference : 'vendorSearchGrid',
+	xtype : 'deductionVendorSearchWindow',
+	gridReference : 'deductionVendorSearchGrid',
 	layout : 'border',
 	modal : true,
 	autoShow : true,
@@ -39,7 +39,7 @@ Ext.define('CapsPay.view.adminview.setup.contractuniondeductions.VendorSearchWin
 			bind : { 
 				store : '{vendorComboList}' 
 			},
-			value : 'amVendorNo',
+			value : 'vendorNumber',
 			forceSelection : true,
 			width : '30%',
 			maxWidth : 150,
@@ -50,7 +50,10 @@ Ext.define('CapsPay.view.adminview.setup.contractuniondeductions.VendorSearchWin
 			width : '30%',
 			maxWidth : 150,
 			name : 'vendorName',
-			reference : 'txtVendorNumber'
+			reference : 'txtVendorNumber',
+			listeners : {
+				specialkey : 'onEnterClick'
+			}
 		}, {
 			xtype : 'button',
 			margin : '0 0 0 10',
@@ -59,7 +62,7 @@ Ext.define('CapsPay.view.adminview.setup.contractuniondeductions.VendorSearchWin
 		} ]
 	}, {
 		xtype : 'grid',
-		reference : 'vendorSearchGrid',
+		reference : 'deductionVendorSearchGrid',
 		modelName : 'CapsPay.model.common.Vendor',
 		flex : 1,
 		autoScroll : true,
@@ -99,7 +102,6 @@ Ext.define('CapsPay.view.adminview.setup.contractuniondeductions.VendorSearchWin
 			store : '{vendorSearchList}'
 		},
 		listeners : {
-//			afterrender : 'onVendorSearchBtnClick',
 			itemdblclick : 'onGridRecordSelect'
 		}
 	}

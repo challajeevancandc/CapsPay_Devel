@@ -152,6 +152,7 @@ Ext.define(	'CapsPay.view.adminview.setup.contractuniondeductions.ContractUnionD
 				items : [ {
 					xtype : 'textfield',
 					name : 'vendorId',
+					reference : 'txtVendorId',
 					hidden : true,
 					flex : 1
 				}, {
@@ -161,7 +162,7 @@ Ext.define(	'CapsPay.view.adminview.setup.contractuniondeductions.ContractUnionD
 					flex : 1
 				}, {
 					xtype : 'button',
-					width : 20,
+					width : 25,
 					iconCls : 'magnifier-icon',
 					listeners : {
 						click : 'onFindVendorBtnClick'
