@@ -58,10 +58,10 @@ Ext.define('CapsPay.model.system.NonSymmetryTax', {
 			},
 			{
 				name : 'effectiveDate',
-				type : 'date',
+				type : 'date'/*,
 				convert : function(v, record) {
 					return Ext.util.Format.date(new Date(record.data.effectiveDate), Helper.getDefaultDateFormat());
-				}
+				}*/
 			},
 			{
 				name : 'calculateOn',
