@@ -26,10 +26,10 @@ public class FringeRuleLineDetail implements Serializable {
 	private Long fringeLineId;
 
 	@Column(name = "effective_date")
-	private Date effectiveDate;
+	private String effectiveDate;
 
 	@Column(name = "expiry_date")
-	private Date expiryDate;
+	private String expiryDate;
 
 	@Column(name = "idpr_vendor")
 	private Long vendorId;
@@ -125,19 +125,19 @@ public class FringeRuleLineDetail implements Serializable {
 		this.fringeLineId = fringeLineId;
 	}
 
-	public Date getEffectiveDate() {
+	public String getEffectiveDate() {
 		return effectiveDate;
 	}
 
-	public void setEffectiveDate(Date effectiveDate) {
+	public void setEffectiveDate(String effectiveDate) {
 		this.effectiveDate = effectiveDate;
 	}
 
-	public Date getExpiryDate() {
+	public String getExpiryDate() {
 		return expiryDate;
 	}
 
-	public void setExpiryDate(Date expiryDate) {
+	public void setExpiryDate(String expiryDate) {
 		this.expiryDate = expiryDate;
 	}
 

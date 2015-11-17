@@ -253,7 +253,7 @@ Ext.define('CapsPay.view.adminview.rules.fringerulelines.FringeRuleLinesForm', {
 		items : [ {
 			xtype : 'customnumberfield',
 			fieldLabel : 'Amount(e.g. enter 3.719% as 0.03719)',
-			width : '35%',
+			width : '30%',
 			labelWidth:250,
 			maxWidth : 250,
 			decimalPrecision : 6,
@@ -311,12 +311,14 @@ Ext.define('CapsPay.view.adminview.rules.fringerulelines.FringeRuleLinesForm', {
 			fieldLabel : 'Min Units per TC',
 			width : '30%',
 			maxWidth : 120,
+			decimalPrecision :4,
 			name : 'minimumUnits'
 		},{
 			xtype : 'customnumberfield',
 			fieldLabel : 'Max Units per TC',
 			width : '30%',
 			maxWidth : 120,
+			decimalPrecision : 4,
 			margin : '0 0 0 10',
 			name : 'maximumUnits'
 		},{
@@ -324,6 +326,7 @@ Ext.define('CapsPay.view.adminview.rules.fringerulelines.FringeRuleLinesForm', {
 			fieldLabel : 'Max Units per Day',
 			width : '30%',
 			maxWidth : 120,
+			decimalPrecision : 4,
 			margin : '0 0 0 10',
 			name : 'maximumUnitsDaily'
 		},{
@@ -411,17 +414,20 @@ Ext.define('CapsPay.view.adminview.rules.fringerulelines.FringeRuleLinesForm', {
 			fieldLabel : 'Tk1 Val',
 			width : '20%',
 			maxWidth : 120,
+			maxLength : 20,
 			name : 'tk1Value'
 		},{
 			xtype : 'customtextfield',
 			fieldLabel : 'Tk2 Val',
 			width : '20%',
 			maxWidth : 120,
+			maxLength : 20,
 			margin : '0 0 0 10',
 			name : 'tk2Value'
 		},{
 			xtype : 'customtextfield',
 			fieldLabel : 'Tk3 Val',
+			maxLength : 20,
 			width : '20%',
 			maxWidth : 120,
 			margin : '0 0 0 10',
@@ -429,6 +435,7 @@ Ext.define('CapsPay.view.adminview.rules.fringerulelines.FringeRuleLinesForm', {
 		},{
 			xtype : 'customtextfield',
 			fieldLabel : 'Tk4 Val',
+			maxLength : 20,
 			width : '20%',
 			maxWidth : 120,
 			margin : '0 0 0 10',
@@ -436,8 +443,9 @@ Ext.define('CapsPay.view.adminview.rules.fringerulelines.FringeRuleLinesForm', {
 		},{
 			xtype : 'customtextfield',
 			fieldLabel : 'Tk5 Val',
+			maxLength : 20,
 			width : '20%',
-			maxWidth : 120,
+			maxWidth : 130,
 			margin : '0 0 0 10',
 			name : 'tk5Value'
 		}
@@ -453,6 +461,7 @@ Ext.define('CapsPay.view.adminview.rules.fringerulelines.FringeRuleLinesForm', {
 		items : [{
 			xtype : 'customtextfield',
 			fieldLabel : 'Tk6 Val',
+			maxLength : 20,
 			width : '20%',
 			maxWidth : 120,
 //			margin : '0 0 0 10',
@@ -460,6 +469,7 @@ Ext.define('CapsPay.view.adminview.rules.fringerulelines.FringeRuleLinesForm', {
 		},{
 			xtype : 'customtextfield',
 			fieldLabel : 'Tk7 Val',
+			maxLength : 20,
 			width : '20%',
 			maxWidth : 120,
 			margin : '0 0 0 10',
@@ -467,6 +477,7 @@ Ext.define('CapsPay.view.adminview.rules.fringerulelines.FringeRuleLinesForm', {
 		},{
 			xtype : 'customtextfield',
 			fieldLabel : 'Tk8 Val',
+			maxLength : 20,
 			width : '20%',
 			maxWidth : 120,
 			margin : '0 0 0 10',
@@ -474,6 +485,7 @@ Ext.define('CapsPay.view.adminview.rules.fringerulelines.FringeRuleLinesForm', {
 		},{
 			xtype : 'customtextfield',
 			fieldLabel : 'Tk9 Val',
+			maxLength : 20,
 			width : '20%',
 			maxWidth : 120,
 			margin : '0 0 0 10',
@@ -481,8 +493,9 @@ Ext.define('CapsPay.view.adminview.rules.fringerulelines.FringeRuleLinesForm', {
 		},{
 			xtype : 'customtextfield',
 			fieldLabel : 'Tk10 Val',
+			maxLength : 20,
 			width : '20%',
-			maxWidth : 120,
+			maxWidth : 130,
 			margin : '0 0 0 10',
 			name : 'tk10Value'
 		}
