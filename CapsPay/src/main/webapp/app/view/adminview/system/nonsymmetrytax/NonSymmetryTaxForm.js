@@ -195,11 +195,11 @@ Ext.define('CapsPay.view.adminview.system.nonsymmetrytax.NonSymmetryTaxForm', {
        // bodyPadding: 10,
         height: 180,
         layout: 'fit',
-       
+        
         items:[{
             xtype: 'itemselector',
             submitValue : false,
-            id : 'client-itemSelector',
+            id : 'nonSymmetricTaxClient-itemSelector',
             reference : 'clientItemSelectorField',
             border : false,
             anchor: '100%',
@@ -381,7 +381,7 @@ Ext.define('CapsPay.view.adminview.system.nonsymmetrytax.NonSymmetryTaxForm', {
 					bind : {
 						store : '{countryList}'
 					},
-					value : Helper.getDefaultCountry(),
+					value : 'US',
 					valueField : 'iso',
 					displayField : 'name',
 					queryMode : 'local',

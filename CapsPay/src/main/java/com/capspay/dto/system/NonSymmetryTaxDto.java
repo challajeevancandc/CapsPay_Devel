@@ -15,7 +15,7 @@ public class NonSymmetryTaxDto implements Serializable {
 	private Long eorId;
 	private Integer isAllEmployeeTypesExceptCorporation;
 	private Long employeeTypeId;
-	private Date effectiveDate;
+	private String effectiveDate;
 	private String calculateOn;
 	private String calculateBy;
 	private Integer isFlat;
@@ -111,11 +111,11 @@ public class NonSymmetryTaxDto implements Serializable {
 		this.employeeTypeId = employeeTypeId;
 	}
 
-	public Date getEffectiveDate() {
+	public String getEffectiveDate() {
 		return effectiveDate;
 	}
 
-	public void setEffectiveDate(Date effectiveDate) {
+	public void setEffectiveDate(String effectiveDate) {
 		this.effectiveDate = effectiveDate;
 	}
 

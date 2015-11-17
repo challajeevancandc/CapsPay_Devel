@@ -38,7 +38,7 @@ public class NonSymmetryTax implements Serializable {
 	private Long employeeTypeId;
 
 	@Column(name = "effective_date")
-	private Date effectiveDate;
+	private String effectiveDate;
 
 	@Column(name = "calc_on")
 	private String calculateOn;
@@ -193,11 +193,11 @@ public class NonSymmetryTax implements Serializable {
 		this.employeeTypeId = employeeTypeId;
 	}
 
-	public Date getEffectiveDate() {
+	public String getEffectiveDate() {
 		return effectiveDate;
 	}
 
-	public void setEffectiveDate(Date effectiveDate) {
+	public void setEffectiveDate(String effectiveDate) {
 		this.effectiveDate = effectiveDate;
 	}
 

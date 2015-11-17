@@ -43,7 +43,7 @@ Ext.define('CapsPay.view.adminview.system.nonsymmetrytax.NonSymmetryTax', {
 		},{
 			text : 'Effective Date',
 			dataIndex : 'effectiveDate',
-			renderer : Ext.util.Format.dateRenderer('Y-m-d'),
+//			renderer : Ext.util.Format.dateRenderer('Y-m-d'),
 			width : 150
 		}, {
 			text : 'Is Active',

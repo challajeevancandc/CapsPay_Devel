@@ -572,6 +572,7 @@ Ext.define('CapsPay.view.adminview.setup.feetype.FeeTypeForm', {
 		},{
             xtype: 'itemselector',
             submitValue : false,
+            id : 'feetype-itemSelector',
             reference : 'workersCompensationType',
             border : false,
             anchor: '100%',

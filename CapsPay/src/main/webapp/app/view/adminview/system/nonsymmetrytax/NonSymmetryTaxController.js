@@ -9,6 +9,7 @@ Ext.define('CapsPay.view.adminview.system.nonsymmetrytax.NonSymmetryTaxControlle
     mixins:['CapsPay.util.CommonToolbarFunction'],
     alias: 'controller.system-nonsymmetrytax-viewctrl',
     requires : ['CapsPay.view.adminview.system.nonsymmetrytax.TaxTypeSearchWindow'],
+    
     onFindTaxTypeReplaceBtnClick : function(btn) {
     	this.onFindTaxTypeClick(2);
     },
@@ -21,7 +22,6 @@ Ext.define('CapsPay.view.adminview.system.nonsymmetrytax.NonSymmetryTaxControlle
 		var taxTypeSearchWindow = Ext.create('CapsPay.view.adminview.system.nonsymmetrytax.TaxTypeSearchWindow');
 		var taxTypeSearchViewController = taxTypeSearchWindow.getController();
 		taxTypeSearchViewController.lookupReference('txtcurrentTaxType').setValue(txtcurrentTaxType);
-		debugger;
 		var taxtype = null;
 		if(txtcurrentTaxType == 1) {
 			if(me.lookupReference('taxTypeCombo').getRawValue() != ''){
@@ -135,9 +135,10 @@ Ext.define('CapsPay.view.adminview.system.nonsymmetrytax.NonSymmetryTaxControlle
 			nonSymmetryTax.taxTypeDescription = me.lookupReference('taxTypeCombo').getSelectedRecord().get('description');
 		}
 		nonSymmetryTax.corpCode = me.lookupReference('eorCmb').getRawValue();
-		nonSymmetryTax.employeeType = me.lookupReference('employeeTypeCmb').getValue();
+		if (me.lookupReference('employeeTypeCmb').getSelectedRecord()) {
+			nonSymmetryTax.employeeType = me.lookupReference('employeeTypeCmb').getSelectedRecord().get('employeeType');
+		}
 		var nonSymmetryTaxClientDtoList = [];
-		debugger;
 		var itemSelectorFieldList = me.lookupReference('clientItemSelectorField').getValue();
 		if (itemSelectorFieldList.length != 0) {
 	        for(var i =0 ; i < itemSelectorFieldList.length ; i++) {
@@ -158,7 +159,17 @@ Ext.define('CapsPay.view.adminview.system.nonsymmetrytax.NonSymmetryTaxControlle
 			}
 		}
     },
-    
+ // Deleting the form
+	onDeleteBtnClick : function(btn) {
+		var me = this;
+		me.currentForm = me.lookupReference('nonSymmetryTaxForm');
+		me.currentGrid = me.lookupReference('nonSymmetryTaxGrid');
+//		var selectedRecord  = me.currentGrid.getSelectionModel().getSelection()[0].data;
+		var nonSymmetryTax = me.lookupReference('nonSymmetryTax').getValues();
+		nonSymmetryTax.updateDatetime = null;
+		me.deleteFormDetails(me.currentGrid, me.currentForm, nonSymmetryTax);
+	},
+	
     onClearBtnClick : function(){
     	var me = this;
 		me.lookupReference('clientItemSelectorField').getStore().removeAll();
