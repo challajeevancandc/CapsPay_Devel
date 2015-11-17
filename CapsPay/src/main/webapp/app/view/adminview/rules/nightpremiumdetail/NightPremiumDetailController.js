@@ -41,7 +41,17 @@ Ext.define('CapsPay.view.adminview.rules.nightpremiumdetail.NightPremiumDetailCo
 			}
 		}
 	},
-	
+	/* function to provide the duplicate functionality */
+	onDuplicateBtnClick : function(btn) {
+		var me = this;
+		var contractForm = me.lookupReference('nightPremiumDetailForm').getForm();
+		var formValues = contractForm.getValues();
+		formValues.nightPremiumId = me.lookupReference('cmbNightPremiumGrid').getValue();
+		formValues.nightPremiumDetailId = null;
+		// code to copy record
+		me.showConfirmation('Confirm that you want to duplicate this row?', 'Confirm?',Helper.DUPLICATE_OPERATION,
+				this.lookupReference('nightPremiumDetailGrid'),contractForm, formValues);
+	},
 	
 	isValidContent : function() {
 		var premiumPercentageField = this.lookupReference('premiumPercentageField');

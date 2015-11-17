@@ -55,7 +55,9 @@ Ext.define('CapsPay.view.adminview.rules.nightpremiumdetail.NightPremiumDetailFo
 		layout : 'hbox',
 		defaults : {
 			xtype : 'customnumberfield',
-			margin : '0 0 0 10px'
+			margin : '0 0 0 10px',
+			maxLength : 9,
+			decimalPrecision : 2
 		},
 		items : [ {
 			fieldLabel : 'Called To Work Begin',
