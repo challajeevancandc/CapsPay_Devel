@@ -44,7 +44,7 @@ Ext.define('CapsPay.view.adminview.setup.contractunionscheduleoccupations.Occupa
 			bind : { 
 				store : '{occupationComboList}' 
 			},			
-			value : 'OCCCode',
+			value : 'occ_code',
 			forceSelection : true,
 			width : '30%',
 			maxWidth : 150,
@@ -54,7 +54,10 @@ Ext.define('CapsPay.view.adminview.setup.contractunionscheduleoccupations.Occupa
 			margin : '0 0 0 10',
 			width : '30%',
 			maxWidth : 150,
-			reference : 'txtOccupationCode'
+			reference : 'txtOccupationCode',
+			listeners : {
+				specialkey : 'onEnterClick'
+			}
 		}, {
 			xtype : 'button',
 			margin : '0 0 0 10',
@@ -65,7 +68,7 @@ Ext.define('CapsPay.view.adminview.setup.contractunionscheduleoccupations.Occupa
 		xtype : 'grid',
 		flex : 1,
 		reference : 'occupationCodeSearchGrid',
-		modelName : 'CapsPay.model.setup.ContractUnionScheduleOccupationSearch',
+		modelName : 'CapsPay.model.setup.ContractUnionScheduleOccupation',
 		autoScroll : true,
 		// title : 'Cost Code Search',
 		columns : [ {

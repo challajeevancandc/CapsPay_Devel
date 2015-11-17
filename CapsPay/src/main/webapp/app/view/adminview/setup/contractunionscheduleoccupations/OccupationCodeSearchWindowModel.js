@@ -7,13 +7,12 @@
 Ext.define('CapsPay.view.adminview.setup.contractunionscheduleoccupations.OccupationCodeSearchWindowModel',
 {
 	extend : 'Ext.app.ViewModel',
-	requires : ['CapsPay.model.setup.ContractUnionScheduleOccupation',
-	            'CapsPay.model.setup.ContractUnionScheduleOccupationSearch' ],
+	requires : ['CapsPay.model.setup.ContractUnionScheduleOccupation' ],
 	alias : 'viewmodel.setup-contractunionscheduleoccupations-occupationcodesearch-viewmodel',
 	stores : {
 		/* CostGroupDetails store declaration */
 		occupationCodeSearchList : {
-			model : 'CapsPay.model.setup.ContractUnionScheduleOccupationSearch',
+			model : 'CapsPay.model.setup.ContractUnionScheduleOccupation',
 			autoLoad : false,
 			autoDestroy : true,
 			proxy : {
@@ -29,10 +28,10 @@ Ext.define('CapsPay.view.adminview.setup.contractunionscheduleoccupations.Occupa
 		occupationComboList : {
 			fields : [ 'id', 'value' ],
 			data : [ {
-				"id" : "OCCCode",
+				"id" : "occ_code",
 				"value" : "OCC Code"
 			}, {
-				"id" : "Description",
+				"id" : "description",
 				"value" : "Description"
 			}
 			// ...

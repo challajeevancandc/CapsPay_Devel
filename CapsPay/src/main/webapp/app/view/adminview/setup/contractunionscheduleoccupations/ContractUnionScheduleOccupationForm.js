@@ -58,7 +58,7 @@ Ext.define('CapsPay.view.adminview.setup.contractunionscheduleoccupations.Contra
 				name : 'occupationCode'
 			}, {
 				xtype : 'button',
-				width : 20,
+				width : 25,
 				iconCls : 'magnifier-icon',
 				listeners : {
 					click : 'openOccupationCodeSearchWin'

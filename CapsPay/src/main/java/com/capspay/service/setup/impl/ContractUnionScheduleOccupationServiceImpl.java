@@ -14,7 +14,6 @@ import org.springframework.stereotype.Service;
 import com.capspay.dao.setup.ContractUnionScheduleOccupationDao;
 import com.capspay.dto.combo.ContractUnionScheduleOccupationComboDto;
 import com.capspay.dto.setup.ContractUnionScheduleOccupationDto;
-import com.capspay.dto.setup.ContractUnionScheduleOccupationSearchDto;
 import com.capspay.model.setup.ContractUnionScheduleOccupation;
 import com.capspay.service.common.ConcurrencyControllServiceUtility;
 import com.capspay.service.setup.ContractUnionScheduleOccupationService;
@@ -115,17 +114,11 @@ public class ContractUnionScheduleOccupationServiceImpl extends ConcurrencyContr
 	}
 
 	@Override
-	public List<ContractUnionScheduleOccupationSearchDto> getContractUnionScheduleOccupationListByColumns(String occupationCode, String description) throws Exception {
+	public List<ContractUnionScheduleOccupationDto> getContractUnionScheduleOccupationListByColumns(String occupationCode, String occupationType) throws Exception {
 		logger.info("ContractUnionScheduleOccupationServiceImpl -> getContractUnionScheduleOccupationListByColumns");
-		List<ContractUnionScheduleOccupationSearchDto> contractUnionScheduleOccupationListByColumns = null;
+		List<ContractUnionScheduleOccupationDto> contractUnionScheduleOccupationListByColumns = null;
 		try {
-			if (occupationCode == null) {
-				occupationCode = "%";
-			}
-			if (description == null) {
-				description = "%";
-			}
-			contractUnionScheduleOccupationListByColumns = contractUnionScheduleOccupationDao.getContractUnionScheduleOccupationListByColumns(occupationCode, description);
+			contractUnionScheduleOccupationListByColumns = contractUnionScheduleOccupationDao.getContractUnionScheduleOccupationListByColumns(occupationCode, occupationType);
 			return contractUnionScheduleOccupationListByColumns;
 		} catch (Exception e) {
 			e.printStackTrace();

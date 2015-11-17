@@ -208,14 +208,22 @@ Ext.define('CapsPay.view.adminview.setup.contractunionscheduleoccupations.Contra
 		var me = this ;
 		var occupationCodeSearchWindow = Ext.create('CapsPay.view.adminview.setup.contractunionscheduleoccupations.OccupationCodeSearchWindow');
 		var occupationCodeSearchViewController = occupationCodeSearchWindow.getController();
-		if(this.lookupReference('txtOccupationCode')){
-			if(this.lookupReference('txtOccupationCode').getValue().trim() != '') {
-				occupationCodeSearchViewController.lookupReference('txtOccupationCode').setValue(this.lookupReference('txtOccupationCode').getValue());
+		if(me.lookupReference('txtOccupationCode').getValue()){
+			if(me.lookupReference('txtOccupationCode').getValue().trim() != '') {
+				occupationCodeSearchViewController.lookupReference('txtOccupationCode').setValue(me.lookupReference('txtOccupationCode').getValue());
+				var occupation = occupationCodeSearchViewController.lookupReference('occupationCodeSearchableFieldCmb').getValue();
 				var occupationCodeSearchStore = occupationCodeSearchViewController.getStore('occupationCodeSearchList');
 				occupationCodeSearchStore.getProxy().setExtraParams({
+					'occupationType' : occupation,
 					'occupationCode' : me.lookupReference('txtOccupationCode').getValue().trim()
 				});
-				occupationCodeSearchStore.load();
+				occupationCodeSearchStore.load(function(records,operation,success){
+					if(success){
+						if(occupationCodeSearchStore.getCount() == 0){
+							Helper.showMessage('Error','No Occupation found for this criteria.',null,Ext.MessageBox.ERROR);
+						}
+					}
+				});
 			}
 		}
 		// pass parent controller to pop up window
