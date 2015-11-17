@@ -7,12 +7,12 @@
 Ext.define('CapsPay.view.adminview.system.nonsymmetrytax.TaxTypeSearchWindowModel',
 {
 	extend : 'Ext.app.ViewModel',
-	requires : ['CapsPay.model.common.TaxTypeSearch' ],
+	requires : ['CapsPay.model.common.TaxType' ],
 	alias : 'viewmodel.system-nonsymmetrytax-taxtypesearch-viewmodel',
 	stores : {
 		/* vendor store declaration */
 		taxTypeSearchList : {
-			model : 'CapsPay.model.common.TaxTypeSearch',
+			model : 'CapsPay.model.common.TaxType',
 			autoLoad : false,
 			autoDestroy : true,
 			proxy : {

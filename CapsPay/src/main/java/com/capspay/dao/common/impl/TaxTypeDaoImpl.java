@@ -15,7 +15,6 @@ import org.springframework.stereotype.Repository;
 
 import com.capspay.dao.common.TaxTypeDao;
 import com.capspay.dto.common.TaxTypeDto;
-import com.capspay.dto.common.TaxTypeSearchDto;
 import com.capspay.service.common.impl.TaxTypeServiceImpl;
 
 /**
@@ -40,7 +39,7 @@ public class TaxTypeDaoImpl implements TaxTypeDao {
 	}
 
 	@Override
-	public List<TaxTypeSearchDto> getTaxTypeSearchList(String paramType,
+	public List<TaxTypeDto> getTaxTypeSearchList(String paramType,
 			String paramValue, Integer isFederal, Integer isEmployer,
 			String state, Integer isState, Integer isLocal,
 			Integer excludeBilling, Integer excludeEor) {
