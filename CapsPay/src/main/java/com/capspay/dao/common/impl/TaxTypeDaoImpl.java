@@ -65,8 +65,6 @@ public class TaxTypeDaoImpl implements TaxTypeDao {
 		if(isLocal == 1) {
 			buf.append(" AND t1.is_local = 1 AND state = '").append(state).append("' ");
 		}
-		System.out.println(buf.toString());
-		System.out.println(column);
 		Map<String,String> params = new HashMap<String,String>();
 		params.put("column",column);
 		params.put("whereClause",buf.toString());

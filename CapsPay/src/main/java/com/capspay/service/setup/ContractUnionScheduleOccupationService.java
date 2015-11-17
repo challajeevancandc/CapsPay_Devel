@@ -4,7 +4,6 @@ import java.util.List;
 
 import com.capspay.dto.combo.ContractUnionScheduleOccupationComboDto;
 import com.capspay.dto.setup.ContractUnionScheduleOccupationDto;
-import com.capspay.dto.setup.ContractUnionScheduleOccupationSearchDto;
 
 public interface ContractUnionScheduleOccupationService {
 
@@ -14,5 +13,5 @@ public interface ContractUnionScheduleOccupationService {
 
 	ContractUnionScheduleOccupationDto saveOrUpdateContractUnionScheduleOccupation(ContractUnionScheduleOccupationDto contractUnionScheduleOccupationDto) throws Exception;
 
-	List<ContractUnionScheduleOccupationSearchDto> getContractUnionScheduleOccupationListByColumns(String occupationCode, String description)	throws Exception;
+	List<ContractUnionScheduleOccupationDto> getContractUnionScheduleOccupationListByColumns(String occupationCode, String occupationType)	throws Exception;
 }

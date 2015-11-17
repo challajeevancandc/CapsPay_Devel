@@ -17,7 +17,6 @@ import org.springframework.stereotype.Repository;
 import com.capspay.dao.setup.ContractUnionScheduleOccupationDao;
 import com.capspay.dto.combo.ContractUnionScheduleOccupationComboDto;
 import com.capspay.dto.setup.ContractUnionScheduleOccupationDto;
-import com.capspay.dto.setup.ContractUnionScheduleOccupationSearchDto;
 import com.capspay.model.setup.ContractUnionScheduleOccupation;
 
 /**
@@ -88,12 +87,14 @@ public class ContractUnionScheduleOccupationDaoImpl implements ContractUnionSche
 	}
 
 	@Override
-	public List<ContractUnionScheduleOccupationSearchDto> getContractUnionScheduleOccupationListByColumns(String occupationCode, String description) {
+	public List<ContractUnionScheduleOccupationDto> getContractUnionScheduleOccupationListByColumns(String occupationCode, String occupationType) {
 		logger.info("ContractUnionScheduleOccupationDaoImpl -> getContractUnionScheduleOccupationListByColumns");
-		List<ContractUnionScheduleOccupationSearchDto> contractUnionScheduleOccupationListByColumns = new ArrayList<ContractUnionScheduleOccupationSearchDto>();
-		Map<String, Object> params = new HashMap<String, Object>();
-		params.put("occupationCode", occupationCode);
-		params.put("description", description);
+		List<ContractUnionScheduleOccupationDto> contractUnionScheduleOccupationListByColumns = new ArrayList<ContractUnionScheduleOccupationDto>();
+		StringBuilder buf = new StringBuilder();
+		buf.append(" AND t1.").append(occupationType).append(" LIKE '").append(occupationCode).append("%'");
+		System.out.println(buf.toString());
+		Map<String,String> params = new HashMap<String,String>();
+		params.put("whereClause",buf.toString());
 		contractUnionScheduleOccupationListByColumns = sessionTemplate.selectList("contractUnionSheduleOccupationSqlMap.getContractUnionScheduleOccupationListByColumns", params);
 		return contractUnionScheduleOccupationListByColumns;
 	}

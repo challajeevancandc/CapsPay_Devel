@@ -14,7 +14,6 @@ import org.springframework.web.bind.annotation.RestController;
 import com.capspay.controller.ErrorHandlingController;
 import com.capspay.dto.combo.ContractUnionScheduleOccupationComboDto;
 import com.capspay.dto.setup.ContractUnionScheduleOccupationDto;
-import com.capspay.dto.setup.ContractUnionScheduleOccupationSearchDto;
 import com.capspay.service.setup.ContractUnionScheduleOccupationService;
 
 
@@ -66,9 +65,9 @@ public class ContractUnionScheduleOccupationController extends ErrorHandlingCont
 
 	@RequestMapping(value = "/contractUnionScheduleOccupationController/getContractUnionScheduleOccupationListByColumns", method = RequestMethod.GET)
 	public @ResponseBody
-	List<ContractUnionScheduleOccupationSearchDto> getContractUnionScheduleOccupationListByColumns(String occupationCode, String description) throws Exception {
+	List<ContractUnionScheduleOccupationDto> getContractUnionScheduleOccupationListByColumns(String occupationCode, String occupationType) throws Exception {
 		logger.info("ContractUnionScheduleOccupationController -> getContractUnionScheduleOccupationListByColumns");
-		return contractUnionScheduleOccupationService.getContractUnionScheduleOccupationListByColumns(occupationCode, description);
+		return contractUnionScheduleOccupationService.getContractUnionScheduleOccupationListByColumns(occupationCode, occupationType);
 	}
 	
 	public void setContractUnionScheduleOccupationService(ContractUnionScheduleOccupationService contractUnionScheduleOccupationService) {

@@ -130,7 +130,7 @@
           AND t1.Deleted = 0;
   	</select>
   
-  	<select id="getContractUnionScheduleOccupationListByColumns" parameterType="java.util.Map" resultType="com.capspay.dto.setup.ContractUnionScheduleOccupationSearchDto">
+  	<select id="getContractUnionScheduleOccupationListByColumns" parameterType="java.util.Map" resultType="com.capspay.dto.setup.ContractUnionScheduleOccupationDto">
   		SELECT  DISTINCT
 		        t1.idScheduleOccupation AS contractUnionScheduleOccupationId,
 		        t1.idSchedule AS contractUnionScheduleId,
@@ -162,7 +162,7 @@
 		        INNER JOIN hg_contract hgc ON hgc.idContract = hguc.idContract
 		WHERE   t1.deleted = 0
 		        AND t1.is_active = 1
-		        AND ( t1.occ_code LIKE #{occupationCode} AND t1.description LIKE #{description})
+		        ${whereClause}
 		ORDER BY t1.description;
   	</select>
     </mapper>
