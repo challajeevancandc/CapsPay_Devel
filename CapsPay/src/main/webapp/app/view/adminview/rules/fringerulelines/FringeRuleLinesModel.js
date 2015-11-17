@@ -71,7 +71,7 @@ Ext.define('CapsPay.view.adminview.rules.fringerulelines.FringeRuleLinesModel',
 				"roundingCode" : "NONE",
 				"roundingCodeDesc" : "None"
 			}, {
-				"timeRoundingCode" : "06",
+				"roundingCode" : "06",
 				"roundingCodeDesc" : "06 Mins"
 			}, {
 				"roundingCode" : "10",

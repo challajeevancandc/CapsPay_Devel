@@ -8,53 +8,29 @@ public class FringeRuleLineDto implements Serializable {
 	private static final long serialVersionUID = 3356617249798596027L;
 
 	private Long fringeLineId;
-
 	private Long fringeRuleId;
-
 	private Long fringeTypeId;
-
 	private String overheadType;
-
 	private Integer payToEmployee;
-
 	private Integer billToClient;
-
 	private Integer sentToAm;
-
 	private String payTypeCode;
-
 	private Integer includeMp;
-
 	private Integer includeNp;
-
 	private Integer includeLd;
-
 	private Integer includeRv;
-
 	private Integer includePf;
-
 	private Integer includeGross;
-
 	private Integer includeHoliday;
-
 	private Integer includeVacation;
-
 	private Integer includeTravelday;
-
 	private Integer includeIdleDay;
-
 	private Integer includeExpense;
-
 	private Integer deleted;
-
 	private Integer updateCount = 0;
-
 	private Date updateDatetime = new Date();
-
 	private Long updateUser;
-
 	private String fringeType;
-
 	private String fringeSubType;
 	
 	FringeRuleLineDetailDto fringeRuleLineDetailDto;

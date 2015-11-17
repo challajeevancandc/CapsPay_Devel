@@ -102,6 +102,9 @@ public class FringeRuleLineServiceImpl extends ConcurrencyControllServiceUtility
 			if (fringeRuleLineDto.getSentToAm() == null) {
 				fringeRuleLine.setSentToAm(0);
 			}
+			if (fringeRuleLineDto.getDeleted() == null) {
+				fringeRuleLine.setDeleted(0);
+			}
 			fringeRuleLine = fringeRuleLineDao.saveOrUpdateFringeRuleLine(fringeRuleLine);
 			
 			if (fringeRuleLineDto.getFringeRuleLineDetailDto() != null) {

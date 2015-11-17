@@ -53,7 +53,6 @@ public class TrackingKeySetDaoImpl implements TrackingKeySetDao {
 		return trackingKeySet;
 	}
 	
-	@SuppressWarnings("unchecked")
 	@Override
 	public List<TrackingKeySetDto> getCurrentTrackingKeySetDetailByTrackingKeySetId(Long trackingKeySetId) {
 		logger.info("TrackingKeySetDaoImpl -> getCurrentTrackingKeySetDetailByTrackingKeySetId");

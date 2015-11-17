@@ -123,7 +123,7 @@ Ext.define('CapsPay.view.adminview.rules.fringerulelines.FringeRuleLinesControll
 				if(this.currentEffectiveDate != this.lookupReference('effectiveDate').getRawValue()){
 					var recordIndex = effeticeDateListStore.findExact('effectiveDate', this.lookupReference('effectiveDate').getRawValue());
 					if(recordIndex > -1){
-						Helper.showMessage('Information','That effective date already exist - select it from the drop-down before making changes',null,Ext.MessageBox.INFO)
+						Helper.showMessage('Information','That effective date already exist - select it from the drop-down before making changes',null,Ext.MessageBox.INFO);
 					} else { // create new effective date
 						this.formFieldValues = me.updateDetailId(this.formFieldValues, true);
 						me.getConfirmation('Do you want to create a new effective-dated row?','Confirm');
@@ -169,7 +169,7 @@ Ext.define('CapsPay.view.adminview.rules.fringerulelines.FringeRuleLinesControll
 	},
 	
 	prepareRequestObject : function(){
-		var me = this;	
+		/*var me = this;	*/
 		this.currentForm = this.lookupReference('fringeRuleLinesForm');
 		this.currentGrid = this.lookupReference('fringeRuleLinesGrid');
 		
@@ -208,7 +208,7 @@ Ext.define('CapsPay.view.adminview.rules.fringerulelines.FringeRuleLinesControll
 			} 
 		//}
 		// code to copy record
-		this.showConfirmation('Confirm that you want to duplicate this row"?', 'Confirm?',Helper.COPY_OPERATION,
+		this.showConfirmation('Confirm that you want to duplicate this row?', 'Confirm?',Helper.COPY_OPERATION,
 				this.lookupReference('fringeRuleLinesGrid'),this.lookupReference('fringeRuleLinesForm').getForm(), me.formFieldValues);
 	},
 	
@@ -273,7 +273,7 @@ Ext.define('CapsPay.view.adminview.rules.fringerulelines.FringeRuleLinesControll
 		var includeHolidayCheckBox = this.lookupReference('includeHolidayCheckBox');
 		var includeVacationCheckBox = this.lookupReference('includeVacationCheckBox');
 		var includeGrossCheckBox = this.lookupReference('includeGrossCheckBox');
-		var includeNpCheckBox = this.lookupReference('includeNpCheckBox');
+//		var includeNpCheckBox = this.lookupReference('includeNpCheckBox');
 		var fringeAmountField = this.lookupReference('fringeAmountField');
 		var txtVendorNumber = this.lookupReference('txtVendorNumber');
 				

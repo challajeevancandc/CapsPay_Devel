@@ -11,8 +11,8 @@ public class FringeRuleLineDetailDto implements Serializable {
 	
 	private Long fringeLineDetailId;
 	private Long fringeLineId;
-	private Date effectiveDate;
-	private Date expiryDate;
+	private String effectiveDate;
+	private String expiryDate;
 	private Long vendorId;
 	private BigDecimal amount;
 	private String multiplierCode;
@@ -58,14 +58,6 @@ public class FringeRuleLineDetailDto implements Serializable {
 
 	public void setFringeLineId(Long fringeLineId) {
 		this.fringeLineId = fringeLineId;
-	}
-
-	public Date getEffectiveDate() {
-		return effectiveDate;
-	}
-
-	public void setEffectiveDate(Date effectiveDate) {
-		this.effectiveDate = effectiveDate;
 	}
 
 	public Long getVendorId() {
@@ -268,14 +260,6 @@ public class FringeRuleLineDetailDto implements Serializable {
 		this.updateUser = updateUser;
 	}
 
-	public Date getExpiryDate() {
-		return expiryDate;
-	}
-
-	public void setExpiryDate(Date expiryDate) {
-		this.expiryDate = expiryDate;
-	}
-
 	public int getUpdateCount() {
 		return updateCount;
 	}
@@ -300,4 +284,19 @@ public class FringeRuleLineDetailDto implements Serializable {
 		this.vendorNumber = vendorNumber;
 	}
 
+	public String getEffectiveDate() {
+		return effectiveDate;
+	}
+
+	public void setEffectiveDate(String effectiveDate) {
+		this.effectiveDate = effectiveDate;
+	}
+
+	public String getExpiryDate() {
+		return expiryDate;
+	}
+
+	public void setExpiryDate(String expiryDate) {
+		this.expiryDate = expiryDate;
+	}
 }
