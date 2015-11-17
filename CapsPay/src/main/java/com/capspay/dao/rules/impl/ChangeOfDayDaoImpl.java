@@ -77,7 +77,8 @@ public class ChangeOfDayDaoImpl implements ChangeOfDayDao {
 	@Override
 	public List<Object> getChangeOfDayEffectiveDateList(Long changeOfDayRuleId) {
 		logger.info("ChangeOfDayDaoImpl -> getChangeOfDayEffectiveDateList");
-		Query resultQuery = entityManager.createNativeQuery("SELECT effective_date FROM hg_change_of_day_rule_detail WHERE deleted = 0 AND idhg_change_of_day_rule = :changeOfDayId ORDER BY effective_date DESC ");
+		Query resultQuery = entityManager.createNativeQuery("SELECT effective_date FROM hg_change_of_day_rule_detail "
+															+ "WHERE deleted = 0 AND idhg_change_of_day_rule = :changeOfDayRuleId ORDER BY effective_date DESC ");
 		resultQuery.setParameter("changeOfDayRuleId", changeOfDayRuleId);
 		return (List<Object>) resultQuery.getResultList();
 	}
