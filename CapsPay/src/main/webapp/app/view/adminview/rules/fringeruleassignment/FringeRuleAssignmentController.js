@@ -87,7 +87,7 @@ Ext.define('CapsPay.view.adminview.rules.fringeruleassignment.FringeRuleAssignme
 		if (contractType) {
 			// To populate WORK zone List based on UnionLocalId and contractType
 			workZoneStore.getProxy().setExtraParams({
-				'contractType' : '',
+				'contractType' : contractType,
 				'unionLocalId' : 0
 			});
 			workZoneStore.load();

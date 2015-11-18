@@ -112,7 +112,7 @@ Ext.define('CapsPay.view.adminview.rules.fringeruleassignment.FringeRuleAssignme
 				},
 				workZoneComboList : {
 					model : 'CapsPay.model.system.WorkZone',
-					autoLoad : true,
+					autoLoad : false,
 					proxy : {
 						type : 'ajax',
 						url : 'workZoneController/getWorkZoneComboList',
