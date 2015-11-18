@@ -4,9 +4,7 @@
  * @author kshahu
  */
 
-Ext
-		.define(
-				'CapsPay.view.adminview.rules.mpruleassignment.MPRuleAssignmentForm',
+Ext.define('CapsPay.view.adminview.rules.mpruleassignment.MPRuleAssignmentForm',
 				{
 					extend : 'CapsPay.view.common.CustomForm',
 					requires : [ 'CapsPay.view.common.CustomForm',
@@ -62,7 +60,7 @@ Ext
 															minWidth : 300
 														},
 														maxWidth : 400,
-														allowBlank : false,
+														//allowBlank : false,
 														forceSelection : true,
 														valueField : 'contractUnionId',
 														displayField : 'unionId',
@@ -70,7 +68,7 @@ Ext
 														name : 'contractUnionId',
 														reference : 'contractUnoinLocalCmb',
 														listeners : {
-															change : 'onContractUnionLocalSelect'
+															select : 'onContractUnionLocalSelect'
 														}
 													},
 													{
@@ -78,18 +76,18 @@ Ext
 														selectOnFocus : true,
 														fieldLabel : 'Schedule',
 														maxWidth : 400,
-														allowBlank : false,
+														//allowBlank : false,
 														bind : {
 															store : '{contractUnionScheduleComboListByUnionId}'
 														},
 														valueField : 'contractUnionScheduleId',
-														displayField : 'scheduleName',
+														displayField : 'scheduleCode',
 														queryMode : 'local',
 														forceSelection : true,
 														name : 'contractUnionScheduleId',
 														reference : 'contractUnoinScheduleCmb',
 														listeners : {
-															change : 'onContractUnionLocalScheduleSelect'
+															select : 'onContractUnionLocalScheduleSelect'
 														}
 													},
 													{
@@ -101,8 +99,18 @@ Ext
 														bind : {
 															store : '{contractUnionScheduleOccupationComboListByScheduleId}'
 														},
+														listConfig : {
+															minWidth : 300
+														},
 														valueField : 'contractUnionScheduleOccupationId',
 														displayField : 'occupationCode',
+														tpl: Ext.create('Ext.XTemplate',
+												                  '<tpl for=".">',
+												                   '<div class="x-boundlist-item">',
+												                     '{occupationCode} - {description}',
+												                   '</div>',
+												                  '</tpl>'
+														),
 														queryMode : 'local',
 														forceSelection : true,
 														name : 'contractUnionScheduleOccupationId'
@@ -126,21 +134,14 @@ Ext
 													}
 
 											]
-										}, {/*
-											 * xtype : 'customtextarea', //
-											 * fieldLabel : 'Max Hourly Rate',
-											 * width : '65%', maxWidth : 350,
-											 * height : 100, reference :
-											 * 'dspDescription', margin : '0 0 0
-											 * 10px', name :
-											 * 'consecutiveDayRuleDescription'
-											 */
+										}, {
 											columnWidth : .4,
 											margin : '0 0 0 10px',
 											xtype : 'customtextarea',
 											height : 100,
 											reference : 'dspDescription',
-											name : 'mpName',
+											name : 'description',
+											submitValue : false,
 											editable : false
 										} ]
 
@@ -217,9 +218,6 @@ Ext
 								valueField : 'prodValue',
 								displayField : 'prodValue',
 								queryMode : 'local',
-								//		listConfig : {
-								//			minWidth : 200
-								//		},
 								bind : {
 									store : '{prodComboList}'
 								},
@@ -243,7 +241,7 @@ Ext
 								name : 'mpRuleId',
 								reference : 'mpRuleCmb',
 								listeners : {
-									select : 'onMpRuleSelect'
+									change : 'onMpRuleSelect'
 								}
 							}, {
 								xtype : 'container',
