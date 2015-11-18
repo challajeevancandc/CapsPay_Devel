@@ -9,7 +9,6 @@ import javax.transaction.Transactional;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.BeanUtils;
-import org.springframework.beans.BeansException;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -42,8 +41,8 @@ public class NightPremiumDetailServiceImpl extends ConcurrencyControllServiceUti
 	 */
 	@Override
 	public List<NightPremiumDetailDto> getNightPremiumDetailList(Long nightPremiumId)  throws Exception {
-		List<NightPremiumDetail> nightPremiumDetailList = nightPremiumDetailDao.getNightPremiumDetailList(nightPremiumId);
 		logger.info("NightPremiumDetailServiceImpl -> getNightPremiumDetailList");
+		List<NightPremiumDetail> nightPremiumDetailList = nightPremiumDetailDao.getNightPremiumDetailList(nightPremiumId);
 		try {
 			List<NightPremiumDetailDto> result = new ArrayList<NightPremiumDetailDto>();
 			for (NightPremiumDetail nightPremiumDetail : nightPremiumDetailList) {

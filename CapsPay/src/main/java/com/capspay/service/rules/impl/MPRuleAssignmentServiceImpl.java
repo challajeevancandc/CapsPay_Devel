@@ -37,30 +37,43 @@ public class MPRuleAssignmentServiceImpl extends ConcurrencyControllServiceUtili
 	@Override
 	public List<MPRuleAssignmentDto> getMPRuleAssignmentList(Long contractId) throws Exception {
 		logger.info("OTRuleAssignmentServiceImpl -> getMPRuleAssignmentList");
-		return this.mpRuleAssignmentDao.getMPRuleAssignmentList(contractId);
+		try {
+			return this.mpRuleAssignmentDao.getMPRuleAssignmentList(contractId);
+		} catch (Exception e) {
+			e.printStackTrace();
+			throw e;
+		}
 	}
 
 	@Override
 	public MPRuleAssignmentDto saveOrUpdateMPRuleAssignment(MPRuleAssignmentDto mpRuleAssignmentDto) throws Exception {
 		logger.info("MPRuleAssignmentServiceImpl -> saveOrUpdateMPRuleAssignment");
-		
-		Date effectiveDate = simpleDateFormat.parse("2008-01-01");
-		MPRuleAssignment mpRuleAssignment = new MPRuleAssignment();
-		BeanUtils.copyProperties(mpRuleAssignmentDto, mpRuleAssignment);
-		if (mpRuleAssignment.getMealPenaltyAssignmentId() == null || mpRuleAssignment.getMealPenaltyAssignmentId() < 1) {
-			mpRuleAssignment.setMealPenaltyAssignmentId(null);
-			mpRuleAssignment.setUpdateCount(0);
-		} else {
-			mpRuleAssignment.setUpdateCount(mpRuleAssignmentDto.getUpdateCount() + 1);
+		try {
+			Date effectiveDate = simpleDateFormat.parse("2008-01-01");
+			MPRuleAssignment mpRuleAssignment = new MPRuleAssignment();
+			if (mpRuleAssignmentDto.getMealPenaltyAssignmentId() != null && mpRuleAssignmentDto.getMealPenaltyAssignmentId() > 0) {
+				mpRuleAssignment = getEntityById(MPRuleAssignment.class, mpRuleAssignmentDto.getMealPenaltyAssignmentId());
+				checkConcurrencyControl(mpRuleAssignment.getUpdateCount(), mpRuleAssignmentDto.getUpdateCount());
+			}
+			BeanUtils.copyProperties(mpRuleAssignmentDto, mpRuleAssignment);
+			if (mpRuleAssignment.getMealPenaltyAssignmentId() == null || mpRuleAssignment.getMealPenaltyAssignmentId() < 1) {
+				mpRuleAssignment.setMealPenaltyAssignmentId(null);
+				mpRuleAssignment.setUpdateCount(0);
+			} else {
+				mpRuleAssignment.setUpdateCount(mpRuleAssignmentDto.getUpdateCount() + 1);
+			}
+			if (mpRuleAssignment.getContractUnionScheduleOccupationId() == null || mpRuleAssignment.getContractUnionScheduleOccupationId() == 0) {
+				mpRuleAssignment.setContractUnionScheduleOccupationId(null);
+			}
+			mpRuleAssignment.setUpdateDatetime(new Date());
+			mpRuleAssignment.setEffectiveDate(effectiveDate);
+			mpRuleAssignment = mpRuleAssignmentDao.saveOrUpdateMPRuleAssignment(mpRuleAssignment);
+			BeanUtils.copyProperties(mpRuleAssignment, mpRuleAssignmentDto);
+			return mpRuleAssignmentDto;
+		} catch (Exception e) {
+			e.printStackTrace();
+			throw e;
 		}
-		if (mpRuleAssignment.getContractUnionScheduleOccupationId() == null || mpRuleAssignment.getContractUnionScheduleOccupationId() == 0) {
-			mpRuleAssignment.setContractUnionScheduleOccupationId(null);
-		}
-		mpRuleAssignment.setUpdateDatetime(new Date());
-		mpRuleAssignment.setEffectiveDate(effectiveDate);
-		mpRuleAssignment = mpRuleAssignmentDao.saveOrUpdateMPRuleAssignment(mpRuleAssignment);
-		BeanUtils.copyProperties(mpRuleAssignment, mpRuleAssignmentDto);
-		return mpRuleAssignmentDto;
 	}
 
 }

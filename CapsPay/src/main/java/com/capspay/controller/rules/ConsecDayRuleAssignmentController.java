@@ -40,11 +40,7 @@ public class ConsecDayRuleAssignmentController extends ErrorHandlingController {
 	public @ResponseBody
 	List<ConsecDayRuleAssignmentDto> getConsecDayRuleAssignmentList(Long contractId) throws Exception {
 		logger.info("ConsecDayRuleAssignmentController -> getConsecDayRuleAssignmentList");
-		try {
-			return this.consecDayRuleAssignmentService.getConsecDayRuleAssignmentList(contractId);
-		} catch (Exception e) {
-			throw e;
-		}
+		return this.consecDayRuleAssignmentService.getConsecDayRuleAssignmentList(contractId);
 	}
 	
 	/**
@@ -55,10 +51,6 @@ public class ConsecDayRuleAssignmentController extends ErrorHandlingController {
 	public @ResponseBody
 	ConsecDayRuleAssignmentDto saveOrUpdateConsecDayRuleAssignment(@RequestBody ConsecDayRuleAssignmentDto consecDayRuleAssignmentDto) throws Exception {
 		logger.info("ConsecDayRuleAssignmentController -> saveOrUpdateConsecDayRuleAssignment");
-		try {
 			return this.consecDayRuleAssignmentService.saveOrUpdateConsecDayRuleAssignment(consecDayRuleAssignmentDto);
-		} catch (Exception e) {
-			throw e;
-		}
 	}
 }

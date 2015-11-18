@@ -1,6 +1,5 @@
 package com.capspay.controller.rules;
 
-import java.util.ArrayList;
 import java.util.List;
 
 import org.slf4j.Logger;
@@ -41,15 +40,7 @@ public class ProductionFeeAssignmentController extends ErrorHandlingController {
 	public @ResponseBody
 	List<ProductionFeeAssignmentDto> getProductionFeeAssignmentList(Long contractId) throws Exception {
 		logger.info("ProductionFeeAssignmentController -> getProductionFeeAssignmentList");
-		List<ProductionFeeAssignmentDto> productionFeeAssignmentDto=new ArrayList<ProductionFeeAssignmentDto>();
-		try {
-			 productionFeeAssignmentDto = productionFeeAssignmentService.getProductionFeeAssignmentList(contractId);
-			 return productionFeeAssignmentDto;
-
-		} catch (Exception e) {
-			throw e;
-		}
-		
+		return productionFeeAssignmentService.getProductionFeeAssignmentList(contractId);
 	}
 	
 	/**
@@ -60,11 +51,6 @@ public class ProductionFeeAssignmentController extends ErrorHandlingController {
 	public @ResponseBody
 	ProductionFeeAssignmentDto saveOrUpdateProductionFeeAssignment(@RequestBody ProductionFeeAssignmentDto productionFeeAssignmentDto) throws Exception {
 		logger.info("ProductionFeeAssignmentController -> saveOrUpdateProductionFeeAssignment");
-		try {
-			productionFeeAssignmentDto = this.productionFeeAssignmentService.saveOrUpdateProductionFeeAssignment(productionFeeAssignmentDto);
-			return productionFeeAssignmentDto;
-		} catch (Exception e) {
-			throw e;
-		}
+		return this.productionFeeAssignmentService.saveOrUpdateProductionFeeAssignment(productionFeeAssignmentDto);
 	}
 }

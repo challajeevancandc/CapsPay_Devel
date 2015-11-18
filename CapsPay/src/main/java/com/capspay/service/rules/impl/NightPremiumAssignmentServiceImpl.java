@@ -21,6 +21,7 @@ import com.capspay.service.rules.NightPremiumAssignmentService;
 @Service(value = "nightPremiumAssignmentService")
 @Transactional
 public class NightPremiumAssignmentServiceImpl extends ConcurrencyControllServiceUtility implements NightPremiumAssignmentService {
+	
 	private static final Logger logger = LoggerFactory.getLogger(NightPremiumAssignmentServiceImpl.class);
 
 	SimpleDateFormat simpleDateFormat = new SimpleDateFormat("yyyy-M-dd");
@@ -62,7 +63,6 @@ public class NightPremiumAssignmentServiceImpl extends ConcurrencyControllServic
 			if (nightPremiumAssignment.getNightPremiumAssignmentId() == null || nightPremiumAssignment.getNightPremiumAssignmentId() <= 0) {
 				nightPremiumAssignment.setNightPremiumAssignmentId(null);
 				nightPremiumAssignment.setUpdateCount(0);
-
 			} else {
 				nightPremiumAssignment.setUpdateCount(nightPremiumAssignmentDto.getUpdateCount() + 1);
 			}

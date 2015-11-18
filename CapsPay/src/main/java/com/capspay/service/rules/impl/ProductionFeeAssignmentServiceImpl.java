@@ -82,9 +82,7 @@ public class ProductionFeeAssignmentServiceImpl extends ConcurrencyControllServi
 		}
 	}
 
-
-	public void setProductionFeeAssignmentDao(
-			ProductionFeeAssignmentDao productionFeeAssignmentDao) {
+	public void setProductionFeeAssignmentDao(ProductionFeeAssignmentDao productionFeeAssignmentDao) {
 		this.productionFeeAssignmentDao = productionFeeAssignmentDao;
 	}
 

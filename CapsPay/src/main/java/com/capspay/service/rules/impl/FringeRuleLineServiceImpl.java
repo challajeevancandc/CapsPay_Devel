@@ -30,8 +30,8 @@ public class FringeRuleLineServiceImpl extends ConcurrencyControllServiceUtility
 	
 	@Override
 	public List<FringeRuleLineDto> getFringeRuleLineList(Long fringeRuleId) throws Exception {
+		logger.info("FringeRuleLineServiceImpl -> getFringeRuleLineList");
 		try {
-			logger.info("FringeRuleLineServiceImpl -> getFringeRuleLineList");
 			return fringeRuleLineDao.getFringeRuleLineList(fringeRuleId);
 		} catch (Exception e) {
 			e.printStackTrace();
@@ -41,9 +41,9 @@ public class FringeRuleLineServiceImpl extends ConcurrencyControllServiceUtility
 
 	@Override
 	public FringeRuleLineDetailDto getFringeRuleLineDetails(final Long fringeLineId, String effectiveDate) throws Exception {
+		logger.info("FringeRuleLineServiceImpl -> getFringeRuleLineDetails");
 		try {
 			Date dbEffectiveDate = null;
-			logger.info("FringeRuleLineServiceImpl -> getFringeRuleLineDetails");
 			if (!StringUtils.isEmpty(effectiveDate)) {
 				dbEffectiveDate = DateUtil.parseDate(effectiveDate);
 			} else {
@@ -58,25 +58,20 @@ public class FringeRuleLineServiceImpl extends ConcurrencyControllServiceUtility
 
 	@Override
 	public FringeRuleLineDto saveOrUpdateFringeRuleLine(FringeRuleLineDto fringeRuleLineDto) throws Exception {
+		logger.info("FringeRuleLineServiceImpl -> saveOrUpdateFringeRuleLine");
 		try {
-			logger.info("FringeRuleLineServiceImpl -> saveOrUpdateFringeRuleLine");
-			
 			FringeRuleLine fringeRuleLine = new FringeRuleLine();
-			
 			if (fringeRuleLineDto.getFringeLineId() != null && fringeRuleLineDto.getFringeLineId() > 0) {
 				fringeRuleLine = (FringeRuleLine) getEntityById(FringeRuleLine.class, fringeRuleLineDto.getFringeLineId());
 				checkConcurrencyControl(fringeRuleLine.getUpdateCount(), fringeRuleLineDto.getUpdateCount());
 			}
-			
 			BeanUtils.copyProperties(fringeRuleLineDto, fringeRuleLine);
-			
 			if (fringeRuleLineDto.getFringeLineId() == null || fringeRuleLineDto.getFringeLineId() <= 0) {
 				fringeRuleLine.setFringeLineId(null);
 				fringeRuleLine.setUpdateCount(0);
 			} else {
 				fringeRuleLine.setUpdateCount(fringeRuleLineDto.getUpdateCount() + 1);
 			}
-			
 			fringeRuleLine.setUpdateDatetime(new Date());
 			if (fringeRuleLineDto.getIncludeExpense() == null) {
 				fringeRuleLine.setIncludeExpense(0);
@@ -106,11 +101,9 @@ public class FringeRuleLineServiceImpl extends ConcurrencyControllServiceUtility
 				fringeRuleLine.setDeleted(0);
 			}
 			fringeRuleLine = fringeRuleLineDao.saveOrUpdateFringeRuleLine(fringeRuleLine);
-			
 			if (fringeRuleLineDto.getFringeRuleLineDetailDto() != null) {
 				FringeRuleLineDetail fringeRuleLineDetail = new FringeRuleLineDetail();
 				BeanUtils.copyProperties(fringeRuleLineDto.getFringeRuleLineDetailDto(), fringeRuleLineDetail);
-				
 				if (fringeRuleLineDetail.getFringeLineDetailId() == null || fringeRuleLineDetail.getFringeLineDetailId() <= 0) {
 					fringeRuleLineDetail.setFringeLineDetailId(null);
 					fringeRuleLineDetail.setUpdateCount(0);

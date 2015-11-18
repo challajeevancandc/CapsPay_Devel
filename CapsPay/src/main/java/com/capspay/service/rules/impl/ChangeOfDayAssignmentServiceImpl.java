@@ -38,7 +38,6 @@ public class ChangeOfDayAssignmentServiceImpl extends ConcurrencyControllService
 		try {
 			List<ChangeOfDayAssignmentDto> changeOfDayAssignmentList = changeOfDayAssignmentDao.getChangeOfDayAssignmentList(contractId);
 			return changeOfDayAssignmentList;
-			
 		} catch (Exception e) {
 			e.printStackTrace();
 			throw e;
@@ -82,8 +81,7 @@ public class ChangeOfDayAssignmentServiceImpl extends ConcurrencyControllService
 		}
 	}
 
-	public void setChangeOfDayAssignmentDao(
-			ChangeOfDayAssignmentDao changeOfDayAssignmentDao) {
+	public void setChangeOfDayAssignmentDao(ChangeOfDayAssignmentDao changeOfDayAssignmentDao) {
 		this.changeOfDayAssignmentDao = changeOfDayAssignmentDao;
 	}
 

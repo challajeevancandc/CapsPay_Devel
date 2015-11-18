@@ -1,6 +1,7 @@
 package com.capspay.service.rules.impl;
 
 import java.util.ArrayList;
+import java.util.Date;
 import java.util.List;
 
 import javax.transaction.Transactional;
@@ -71,6 +72,7 @@ public class FringeTypeServiceImpl extends ConcurrencyControllServiceUtility imp
 			} else {
 				fringeType.setUpdateCount(fringeTypeDto.getUpdateCount() + 1);
 			}
+			fringeType.setUpdateDatetime(new Date());
 			fringeType.setTk1Val("");
 			fringeType.setTk2Val("");
 			fringeType.setTk3Val("");
@@ -78,7 +80,6 @@ public class FringeTypeServiceImpl extends ConcurrencyControllServiceUtility imp
 			fringeType.setTk5Val("");
 			fringeType = this.fringeTypeDao.saveOrUpdateFringeType(fringeType);
 			BeanUtils.copyProperties(fringeType, fringeTypeDto);
-			
 			return fringeTypeDto;
 		} catch (Exception e) {
 			e.printStackTrace();
@@ -95,17 +96,21 @@ public class FringeTypeServiceImpl extends ConcurrencyControllServiceUtility imp
 	@Override
 	public List<FringeTypeComboDto> getFringeTypeComboList() throws Exception {
 		logger.info("FringeTypeServiceImpl -> getFringeTypeComboList");
-		List<FringeType> fringeTypeArray = this.fringeTypeDao.getFringeTypeComboList();
-		List<FringeTypeComboDto> fringeTypeComboDtoList = new ArrayList<FringeTypeComboDto>();
-		for (FringeType fringeType : fringeTypeArray) {
-			FringeTypeComboDto fringeTypeComboDto = new FringeTypeComboDto();
-			fringeTypeComboDto.setFringeTypeId(fringeType.getFringeTypeId());
-			fringeTypeComboDto.setFringeType(fringeType.getFringeType());
-			fringeTypeComboDto.setFringeSubType(fringeType.getFringeSubType());
-			fringeTypeComboDtoList.add(fringeTypeComboDto);
+		try {
+			List<FringeType> fringeTypeArray = this.fringeTypeDao.getFringeTypeComboList();
+			List<FringeTypeComboDto> fringeTypeComboDtoList = new ArrayList<FringeTypeComboDto>();
+			for (FringeType fringeType : fringeTypeArray) {
+				FringeTypeComboDto fringeTypeComboDto = new FringeTypeComboDto();
+				fringeTypeComboDto.setFringeTypeId(fringeType.getFringeTypeId());
+				fringeTypeComboDto.setFringeType(fringeType.getFringeType());
+				fringeTypeComboDto.setFringeSubType(fringeType.getFringeSubType());
+				fringeTypeComboDtoList.add(fringeTypeComboDto);
+			}
+			return fringeTypeComboDtoList;
+		} catch (Exception e) {
+			e.printStackTrace();
+			throw e;
 		}
-		return fringeTypeComboDtoList;
-
 	}
 
 	public void setFringeTypeDao(FringeTypeDao fringeTypeDao) {

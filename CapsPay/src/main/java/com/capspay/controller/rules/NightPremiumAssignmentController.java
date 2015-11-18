@@ -1,6 +1,5 @@
 package com.capspay.controller.rules;
 
-import java.util.ArrayList;
 import java.util.List;
 
 import org.slf4j.Logger;
@@ -39,14 +38,7 @@ public class NightPremiumAssignmentController extends ErrorHandlingController {
 	@RequestMapping(value = "/nightPremiumAssignmentController/getNightPremiumAssignmentList", method = RequestMethod.GET)
 	List<NightPremiumAssignmentDto> getNightPremiumAssignmentList(Long contractId) throws Exception {
 		logger.info("NightPremiumAssignmentController -> getNightPremiumAssignmentList");
-		List<NightPremiumAssignmentDto> nightPremiumAssignmentDto=new ArrayList<NightPremiumAssignmentDto>();
-		try {
-			nightPremiumAssignmentDto = nightPremiumAssignmentService.getNightPremiumAssignmentList(contractId);
-			return nightPremiumAssignmentDto;
-
-		} catch (Exception e) {
-			throw e;
-		}	
+		return nightPremiumAssignmentService.getNightPremiumAssignmentList(contractId);
 	}
 	
 	/**
@@ -57,11 +49,7 @@ public class NightPremiumAssignmentController extends ErrorHandlingController {
 	public @ResponseBody
 	NightPremiumAssignmentDto saveOrUpdateNightPremiumAssignment(@RequestBody NightPremiumAssignmentDto nightPremiumAssignmentDto) throws Exception {
 		logger.info("NightPremiumAssignmentController -> saveOrUpdateNightPremiumAssignment");
-		try {
-			nightPremiumAssignmentDto = this.nightPremiumAssignmentService.saveOrUpdateNightPremiumAssignment(nightPremiumAssignmentDto);
-			return nightPremiumAssignmentDto;
-		} catch (Exception e) {
-			throw e;
-		}
+		nightPremiumAssignmentDto = this.nightPremiumAssignmentService.saveOrUpdateNightPremiumAssignment(nightPremiumAssignmentDto);
+		return nightPremiumAssignmentDto;
 	}
 }

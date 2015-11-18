@@ -103,18 +103,15 @@ public class RestViolationRuleServiceImpl extends ConcurrencyControllServiceUtil
 
 	@Override
 	public RestViolationRuleDetailDto getRestViolationRuleDetailsList(final Long restViolationRuleId, String effectiveDate) throws Exception {
+		logger.info("RestViolationRulesServiceImpl -> getRestViolationRuleDetailsList");
 		try {
 			Date dbEffectiveDate = null;
-			logger.info("RestViolationRulesServiceImpl -> getRestViolationRuleDetailsList");
 			if (!StringUtils.isEmpty(effectiveDate)) {
 				dbEffectiveDate = DateUtil.parseDate(effectiveDate);
 			} else {
 				dbEffectiveDate = new Date(); 
 			}
-
 			RestViolationRuleDetailDto restViolationRuleDetailDto = this.restViolationRuleDao.getRestViolationRuleDetail(restViolationRuleId, dbEffectiveDate);
-
-			
 			return restViolationRuleDetailDto;
 		} catch (Exception e) {
 			e.printStackTrace();
@@ -124,35 +121,28 @@ public class RestViolationRuleServiceImpl extends ConcurrencyControllServiceUtil
 
 	@Override
 	public RestViolationRuleDto saveOrUpdatRestViolationRule(RestViolationRuleDto restViolationRuleDto) throws Exception {
+		logger.info("RestViolationRulesServiceImpl -> saveOrUpdatRestViolationRule");
 		try {
-			logger.info("RestViolationRulesServiceImpl -> saveOrUpdatRestViolationRule");
-			
 			RestViolationRule restViolationRule = new RestViolationRule();
-			
 			if (restViolationRuleDto.getRestViolationRuleId() != null && restViolationRuleDto.getRestViolationRuleId() > 0) {
 				restViolationRule = (RestViolationRule) getEntityById(RestViolationRule.class, restViolationRuleDto.getRestViolationRuleId());
 				checkConcurrencyControl(restViolationRule.getUpdateCount(), restViolationRuleDto.getUpdateCount());
 			}
-			
 			BeanUtils.copyProperties(restViolationRuleDto, restViolationRule);
-			
 			if (restViolationRule.getRestViolationRuleId() == null || restViolationRule.getRestViolationRuleId() <= 0) {
 				restViolationRule.setRestViolationRuleId(null);
 				restViolationRule.setUpdateCount(0);
 			} else {
 				restViolationRule.setUpdateCount(restViolationRuleDto.getUpdateCount() + 1);
 			}
-			
 			restViolationRule.setUpdateDatetime(new Date());
 			restViolationRule = restViolationRuleDao.saveOrUpdateRestViolationRule(restViolationRule);
 			
-			if (restViolationRuleDto.getRestViolationRuleDetailDtoList() != null 
-					&& !restViolationRuleDto.getRestViolationRuleDetailDtoList().isEmpty()) {
+			if (restViolationRuleDto.getRestViolationRuleDetailDtoList() != null && !restViolationRuleDto.getRestViolationRuleDetailDtoList().isEmpty()) {
 				for (RestViolationRuleDetailDto restViolationRuleDetailDto : restViolationRuleDto.getRestViolationRuleDetailDtoList()){
 					RestViolationRuleDetail restViolationRuleDetail = new RestViolationRuleDetail();
 					
 					BeanUtils.copyProperties(restViolationRuleDetailDto, restViolationRuleDetail);
-					
 					if (restViolationRuleDetail.getRestViolationRuleDetailId() == null || restViolationRuleDetail.getRestViolationRuleDetailId() <= 0) {
 						restViolationRuleDetail.setRestViolationRuleDetailId(null);
 					}
@@ -164,7 +154,6 @@ public class RestViolationRuleServiceImpl extends ConcurrencyControllServiceUtil
 					restViolationRuleDetail = restViolationRuleDao.saveOrUpdateRestViolationRuleDetail(restViolationRuleDetail);
 				}	
 			}
-			
 			BeanUtils.copyProperties(restViolationRule, restViolationRuleDto);
 			return restViolationRuleDto;
 		} catch (Exception e) {
@@ -173,8 +162,7 @@ public class RestViolationRuleServiceImpl extends ConcurrencyControllServiceUtil
 		}
 	}
 	
-	public void setRestViolationRuleDao(
-			RestViolationRuleDao restViolationRuleDao) {
+	public void setRestViolationRuleDao(RestViolationRuleDao restViolationRuleDao) {
 		this.restViolationRuleDao = restViolationRuleDao;
 	}
 

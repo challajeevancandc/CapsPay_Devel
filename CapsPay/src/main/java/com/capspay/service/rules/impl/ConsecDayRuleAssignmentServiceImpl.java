@@ -40,6 +40,7 @@ public class ConsecDayRuleAssignmentServiceImpl extends ConcurrencyControllServi
 			consecDayRuleAssignmentDtoList = this.consecDayRuleAssignmentDao.getConsecDayRuleAssignmentList(contractId);
 			return consecDayRuleAssignmentDtoList;
 		} catch (Exception e) {
+			e.printStackTrace();
 			throw e;
 		}
 	}
@@ -53,27 +54,27 @@ public class ConsecDayRuleAssignmentServiceImpl extends ConcurrencyControllServi
 		logger.info("ConsecDayRuleAssignmentServiceImpl -> saveOrUpdateConsecDayRuleAssignment");
 		try {
 			ConsecDayRuleAssignment consecDayRuleAssignment = new ConsecDayRuleAssignment();
-			if(consecDayRuleAssignmentDto.getConsecutiveDayRuleAssignmentId() != null && consecDayRuleAssignmentDto.getConsecutiveDayRuleAssignmentId() > 0) {
+			if (consecDayRuleAssignmentDto.getConsecutiveDayRuleAssignmentId() != null && consecDayRuleAssignmentDto.getConsecutiveDayRuleAssignmentId() > 0) {
 				consecDayRuleAssignment = getEntityById(ConsecDayRuleAssignment.class, consecDayRuleAssignmentDto.getConsecutiveDayRuleAssignmentId());
 				checkConcurrencyControl(consecDayRuleAssignment.getUpdateCount(), consecDayRuleAssignmentDto.getUpdateCount());
 			}
 			BeanUtils.copyProperties(consecDayRuleAssignmentDto, consecDayRuleAssignment);
 			logger.info("ConsecDayRuleAssignmentServiceImpl -> saveOrUpdateConsecDayRuleAssignment");
-			if(consecDayRuleAssignment.getConsecutiveDayRuleAssignmentId() == null || consecDayRuleAssignment.getConsecutiveDayRuleAssignmentId() <= 0) {
+			if (consecDayRuleAssignment.getConsecutiveDayRuleAssignmentId() == null || consecDayRuleAssignment.getConsecutiveDayRuleAssignmentId() <= 0) {
 				consecDayRuleAssignment.setConsecutiveDayRuleAssignmentId(null);
 				consecDayRuleAssignment.setUpdateCount(0);
-			}else{
+			} else {
 				consecDayRuleAssignment.setUpdateCount(consecDayRuleAssignmentDto.getUpdateCount() + 1);
 			}
 			consecDayRuleAssignment.setUpdateDatetime(new Date());
-			if(consecDayRuleAssignment.getDeleted() == 1 && consecDayRuleAssignment.getContractUnionScheduleOccupationId() == 0) {
+			if (consecDayRuleAssignment.getDeleted() == 1 && consecDayRuleAssignment.getContractUnionScheduleOccupationId() == 0) {
 				consecDayRuleAssignment.setContractUnionScheduleOccupationId(null);
 			}
 			consecDayRuleAssignment = consecDayRuleAssignmentDao.saveOrUpdateConsecDayRuleAssignment(consecDayRuleAssignment);
 			BeanUtils.copyProperties(consecDayRuleAssignment, consecDayRuleAssignmentDto);
-			
 			return consecDayRuleAssignmentDto;
 		} catch (Exception e) {
+			e.printStackTrace();
 			throw e;
 		}
 	}

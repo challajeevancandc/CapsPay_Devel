@@ -51,22 +51,22 @@ public class RestViolationRuleAssignmentServiceImpl extends ConcurrencyControllS
 		logger.info("RestViolationRuleAssignmentServiceImpl -> saveOrUpdateRestViolationRuleAssignment");
 		try {
 			RestViolationRuleAssignment restViolationRuleAssignment = new RestViolationRuleAssignment();
-			if(restViolationRuleAssignmentDto.getRestViolationRuleAssignmentId() != null && restViolationRuleAssignmentDto.getRestViolationRuleAssignmentId() > 0) {
+			if (restViolationRuleAssignmentDto.getRestViolationRuleAssignmentId() != null && restViolationRuleAssignmentDto.getRestViolationRuleAssignmentId() > 0) {
 				restViolationRuleAssignment = getEntityById(RestViolationRuleAssignment.class, restViolationRuleAssignmentDto.getRestViolationRuleAssignmentId());
 				checkConcurrencyControl(restViolationRuleAssignment.getUpdateCount(), restViolationRuleAssignmentDto.getUpdateCount());
 			}
 			BeanUtils.copyProperties(restViolationRuleAssignmentDto, restViolationRuleAssignment);
-			if(restViolationRuleAssignment.getRestViolationRuleAssignmentId() == null || restViolationRuleAssignment.getRestViolationRuleAssignmentId() <=0 ) {
+			if (restViolationRuleAssignment.getRestViolationRuleAssignmentId() == null || restViolationRuleAssignment.getRestViolationRuleAssignmentId() <= 0) {
 				restViolationRuleAssignment.setRestViolationRuleAssignmentId(null);
 				restViolationRuleAssignment.setUpdateCount(0);
-			}else{
+			} else {
 				restViolationRuleAssignment.setUpdateCount(restViolationRuleAssignmentDto.getUpdateCount() + 1);
 			}
-			
-			if (restViolationRuleAssignment.getContractUnionScheduleOccupationId() == null || restViolationRuleAssignment.getContractUnionScheduleOccupationId() <= 0 ) {
+
+			if (restViolationRuleAssignment.getContractUnionScheduleOccupationId() == null || restViolationRuleAssignment.getContractUnionScheduleOccupationId() <= 0) {
 				restViolationRuleAssignment.setContractUnionScheduleOccupationId(null);
 			}
-			if (restViolationRuleAssignment.getContractUnionScheduleId() == null || restViolationRuleAssignment.getContractUnionScheduleId() <= 0 ) {
+			if (restViolationRuleAssignment.getContractUnionScheduleId() == null || restViolationRuleAssignment.getContractUnionScheduleId() <= 0) {
 				restViolationRuleAssignment.setContractUnionScheduleId(null);
 			}
 			restViolationRuleAssignment.setUpdateDatetime(new Date());

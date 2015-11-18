@@ -27,6 +27,7 @@ import com.capspay.service.rules.SickTimeAccrualRulesService;
 @Service(value = "sickTimeAccrualRulesService")
 @Transactional
 public class SickTimeAccrualRulesServiceImpl implements SickTimeAccrualRulesService {
+	
 	private static final Logger logger = LoggerFactory.getLogger(SickTimeAccrualRulesServiceImpl.class);
 
 	@Autowired
@@ -37,16 +38,21 @@ public class SickTimeAccrualRulesServiceImpl implements SickTimeAccrualRulesServ
 	 * SickTimeAccrualRules dtos.
 	 */
 	@Override
-	public List<SickTimeAccrualRulesDto> getSickTimeAccrualRulesList() {
-		List<SickTimeAccrualRules> sickTimeAccrualRulesList = sickTimeAccrualRulesDao.getSickTimeAccrualRulesList();
+	public List<SickTimeAccrualRulesDto> getSickTimeAccrualRulesList() throws Exception {
 		logger.info("SickTimeAccrualRulesServiceImpl -> getSickTimeAccrualRulesList");
-		List<SickTimeAccrualRulesDto> result = new ArrayList<SickTimeAccrualRulesDto>();
-		for (SickTimeAccrualRules sickTimeAccrualRules : sickTimeAccrualRulesList) {
-			SickTimeAccrualRulesDto sickTimeAccrualRulesDto = new SickTimeAccrualRulesDto();
-			BeanUtils.copyProperties(sickTimeAccrualRules, sickTimeAccrualRulesDto);
-			result.add(sickTimeAccrualRulesDto);
+		try {
+			List<SickTimeAccrualRules> sickTimeAccrualRulesList = sickTimeAccrualRulesDao.getSickTimeAccrualRulesList();
+			List<SickTimeAccrualRulesDto> result = new ArrayList<SickTimeAccrualRulesDto>();
+			for (SickTimeAccrualRules sickTimeAccrualRules : sickTimeAccrualRulesList) {
+				SickTimeAccrualRulesDto sickTimeAccrualRulesDto = new SickTimeAccrualRulesDto();
+				BeanUtils.copyProperties(sickTimeAccrualRules, sickTimeAccrualRulesDto);
+				result.add(sickTimeAccrualRulesDto);
+			}
+			return result;
+		} catch (Exception e) {
+			e.printStackTrace();
+			throw e;
 		}
-		return result;
 	}
 
 	/**
@@ -54,17 +60,21 @@ public class SickTimeAccrualRulesServiceImpl implements SickTimeAccrualRulesServ
 	 */
 
 	@Override
-	public SickTimeAccrualRulesDto saveOrUpdateSickTimeAccrualRules(SickTimeAccrualRulesDto sickTimeAccrualRulesDto) {
-//		nightPremiumDto.setUpdateUser(8264L);
-		SickTimeAccrualRules sickTimeAccrualRules = new SickTimeAccrualRules();
-		BeanUtils.copyProperties(sickTimeAccrualRulesDto, sickTimeAccrualRules);
-		if (sickTimeAccrualRules.getSickTimeAccrualRuleId() == null || sickTimeAccrualRules.getSickTimeAccrualRuleId() < 1) {
-			sickTimeAccrualRules.setSickTimeAccrualRuleId(null);
-		}
-		sickTimeAccrualRules = this.sickTimeAccrualRulesDao.saveOrUpdateSickTimeAccrualRules(sickTimeAccrualRules);
+	public SickTimeAccrualRulesDto saveOrUpdateSickTimeAccrualRules(SickTimeAccrualRulesDto sickTimeAccrualRulesDto) throws Exception {
 		logger.info("SickTimeAccrualRulesServiceImpl -> saveOrUpdateSickTimeAccrualRules");
-		BeanUtils.copyProperties(sickTimeAccrualRules, sickTimeAccrualRulesDto);
-		return sickTimeAccrualRulesDto;
+		try {
+			SickTimeAccrualRules sickTimeAccrualRules = new SickTimeAccrualRules();
+			BeanUtils.copyProperties(sickTimeAccrualRulesDto, sickTimeAccrualRules);
+			if (sickTimeAccrualRules.getSickTimeAccrualRuleId() == null || sickTimeAccrualRules.getSickTimeAccrualRuleId() < 1) {
+				sickTimeAccrualRules.setSickTimeAccrualRuleId(null);
+			}
+			sickTimeAccrualRules = this.sickTimeAccrualRulesDao.saveOrUpdateSickTimeAccrualRules(sickTimeAccrualRules);
+			BeanUtils.copyProperties(sickTimeAccrualRules, sickTimeAccrualRulesDto);
+			return sickTimeAccrualRulesDto;
+		} catch (Exception e) {
+			e.printStackTrace();
+			throw e;
+		}
 	}
 
 	public void setSickTimeAccrualRulesDao(SickTimeAccrualRulesDao sickTimeAccrualRulesDao) {

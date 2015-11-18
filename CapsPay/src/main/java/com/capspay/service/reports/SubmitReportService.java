@@ -7,8 +7,11 @@ import com.capspay.dto.reports.ReportParamsDto;
 
 public interface SubmitReportService {
 
-	List<ReportComboDto> getSubmitReportComboList();
-	List<ReportComboDto> getSubmitReportComboList1();
-	List<ReportParamsDto> getSubmitReportParams(String reportCode);
-	List<ReportParamsDto> getSubmitReportParams1(String reportCode);
+	List<ReportComboDto> getSubmitReportComboList() throws Exception;
+	
+	List<ReportComboDto> getSubmitReportComboList1() throws Exception;
+	
+	List<ReportParamsDto> getSubmitReportParams(String reportCode) throws Exception;
+	
+	List<ReportParamsDto> getSubmitReportParams1(String reportCode) throws Exception;
 }

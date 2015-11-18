@@ -10,6 +10,7 @@ import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.capspay.controller.ErrorHandlingController;
 import com.capspay.dto.combo.ReportComboDto;
 import com.capspay.dto.reports.ReportParamsDto;
 import com.capspay.service.reports.SubmitReportService;
@@ -22,11 +23,9 @@ import com.capspay.service.reports.SubmitReportService;
  */
 
 @RestController
-public class SubmitReportController {
+public class SubmitReportController extends ErrorHandlingController {
 
-	
-	private static final Logger logger = LoggerFactory
-			.getLogger(SubmitReportController.class);
+	private static final Logger logger = LoggerFactory.getLogger(SubmitReportController.class);
 	
 	@Autowired
 	private SubmitReportService submitReportService;
@@ -36,22 +35,21 @@ public class SubmitReportController {
 	 * section
 	 * 
 	 * @return
+	 * @throws Exception 
 	 */
 	@RequestMapping(value = "/submitReportController/getSubmitReportComboList", method = RequestMethod.GET)
 	@ResponseBody
-	public List<ReportComboDto> getSubmitReportComboList() {
+	public List<ReportComboDto> getSubmitReportComboList() throws Exception {
 		logger.info("SubmitReportController -> getSubmitReportComboList");
-		List<ReportComboDto> reportComboDtos = this.submitReportService
-				.getSubmitReportComboList();
+		List<ReportComboDto> reportComboDtos = this.submitReportService.getSubmitReportComboList();
 		return reportComboDtos;
 	}
 	
 	@RequestMapping(value = "/submitReportController/getSubmitReportComboList1", method = RequestMethod.GET)
 	@ResponseBody
-	public List<ReportComboDto> getSubmitReportComboList1() {
+	public List<ReportComboDto> getSubmitReportComboList1() throws Exception {
 		logger.info("SubmitReportController -> getSubmitReportComboList1");
-		List<ReportComboDto> reportComboDtos = this.submitReportService
-				.getSubmitReportComboList1();
+		List<ReportComboDto> reportComboDtos = this.submitReportService.getSubmitReportComboList1();
 		return reportComboDtos;
 	}
 	
@@ -61,22 +59,21 @@ public class SubmitReportController {
 	 * section
 	 * 
 	 * @return
+	 * @throws Exception 
 	 */
 	@RequestMapping(value = "/submitReportController/getSubmitReportParams", method = RequestMethod.GET)
 	@ResponseBody
-	public List<ReportParamsDto> getSubmitReportParams(String reportCode) {
+	public List<ReportParamsDto> getSubmitReportParams(String reportCode) throws Exception {
 		logger.info("submitReportController -> getSubmitReportParams");
-		List<ReportParamsDto> ReportParamsDtos = this.submitReportService
-				.getSubmitReportParams(reportCode);
+		List<ReportParamsDto> ReportParamsDtos = this.submitReportService.getSubmitReportParams(reportCode);
 		return ReportParamsDtos;
 	}
 	
 	@RequestMapping(value = "/submitReportController/getSubmitReportParams1", method = RequestMethod.GET)
 	@ResponseBody
-	public List<ReportParamsDto> getSubmitReportParams1(String reportCode) {
+	public List<ReportParamsDto> getSubmitReportParams1(String reportCode) throws Exception {
 		logger.info("submitReportController -> getSubmitReportParams1");
-		List<ReportParamsDto> ReportParamsDtos = this.submitReportService
-				.getSubmitReportParams1(reportCode);
+		List<ReportParamsDto> ReportParamsDtos = this.submitReportService.getSubmitReportParams1(reportCode);
 		return ReportParamsDtos;
 	}
 

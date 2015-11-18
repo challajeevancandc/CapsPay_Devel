@@ -1,7 +1,7 @@
 package com.capspay.controller.rules;
 
-import java.util.ArrayList;
 import java.util.List;
+
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -10,6 +10,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.bind.annotation.RestController;
+
 import com.capspay.controller.ErrorHandlingController;
 import com.capspay.dto.rules.ChangeOfDayAssignmentDto;
 import com.capspay.service.rules.ChangeOfDayAssignmentService;
@@ -39,15 +40,7 @@ public class ChangeOfDayAssignmentController extends ErrorHandlingController {
 	public @ResponseBody
 	List<ChangeOfDayAssignmentDto> getChangeOfDayAssignmentList(Long contractId) throws Exception {
 		logger.info("ChangeOfDayAssignmentController -> getChangeOfDayAssignmentList");
-		List<ChangeOfDayAssignmentDto> changeOfDayAssignmentDto=new ArrayList<ChangeOfDayAssignmentDto>();
-		try {
-			changeOfDayAssignmentDto = changeOfDayAssignmentService.getChangeOfDayAssignmentList(contractId);
-
-		} catch (Exception e) {
-			e.printStackTrace();
-			throw e;
-		}
-		return changeOfDayAssignmentDto;
+		return changeOfDayAssignmentService.getChangeOfDayAssignmentList(contractId);
 	}
 	
 	/**
@@ -57,12 +50,7 @@ public class ChangeOfDayAssignmentController extends ErrorHandlingController {
 	@RequestMapping(value = "/changeOfDayAssignmentController/saveOrUpdateChangeOfDayAssignment", method = RequestMethod.POST, headers = "Accept=application/json")
 	public @ResponseBody
 	ChangeOfDayAssignmentDto saveOrUpdateChangeOfDayAssignment(@RequestBody ChangeOfDayAssignmentDto changeOfDayAssignmentDto) throws Exception {
-		try {
-			changeOfDayAssignmentDto = this.changeOfDayAssignmentService.saveOrUpdateChangeOfDayAssignment(changeOfDayAssignmentDto);
-		} catch (Exception e) {
-			e.printStackTrace();
-			throw e;
-		}
-		return changeOfDayAssignmentDto;
+		logger.info("ChangeOfDayAssignmentController -> saveOrUpdateChangeOfDayAssignment");
+		return this.changeOfDayAssignmentService.saveOrUpdateChangeOfDayAssignment(changeOfDayAssignmentDto);
 	}
 }

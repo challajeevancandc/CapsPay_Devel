@@ -7,9 +7,9 @@ import com.capspay.dto.rules.FringeRuleDto;
 
 public interface FringeRuleService {
 
-	List<FringeRuleDto> getFringeRuleList();
+	List<FringeRuleDto> getFringeRuleList() throws Exception;
 
-	FringeRuleDto saveOrUpdateFringeRule(FringeRuleDto fringeRuleDto);
+	FringeRuleDto saveOrUpdateFringeRule(FringeRuleDto fringeRuleDto) throws Exception;
 	
-	List<FringeRuleComboDto> getFringeRuleComboList();
+	List<FringeRuleComboDto> getFringeRuleComboList() throws Exception;
 }
