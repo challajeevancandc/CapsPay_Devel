@@ -33,11 +33,13 @@ Ext.define('CapsPay.view.adminview.rules.fringeruleassignment.FringeRuleAssignme
 		tbar : [ {
 			xtype : 'combo',
 			selectOnFocus : true,
+			forceSelection : true,
 			fieldLabel : 'Contract Name',
 			cls : 'tbLblCls',
 			valueField : 'contractId',
 			displayField : 'contractName',
 			emptyText : 'Select Contract...',
+			queryMode : 'local',
 			reference : 'contractComboForFringeRuleAssignment',
 			width : '50%',
 			labelSeparator : '',
@@ -211,7 +213,7 @@ Ext.define('CapsPay.view.adminview.rules.fringeruleassignment.FringeRuleAssignme
 			flex : 1,
 			dataIndex : 'updateUser'
 		}, {
-			text : 'updateDateTime',
+			text : 'UpdateDateTime',
 			minWidth : 130,
 			hidden : true,
 			flex : 1,
