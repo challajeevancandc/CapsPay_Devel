@@ -2,7 +2,6 @@ package com.capspay.dto.rules;
 
 import java.io.Serializable;
 import java.math.BigDecimal;
-import java.util.Date;
 
 public class ConsecDayRulesDetailDto implements Serializable {
 	
@@ -11,7 +10,7 @@ public class ConsecDayRulesDetailDto implements Serializable {
 	private Long consecutiveDayRuleDetailId;
 	private Long consecutiveDayRuleId;
 	private Integer dayType;
-	private Date effectiveDate;
+	private String effectiveDate;
 	private Integer countsToConsec;
 	private Integer countsToWorkweek;
 	private Integer countsTo2ConsecIdle;
@@ -52,11 +51,11 @@ public class ConsecDayRulesDetailDto implements Serializable {
 		this.dayType = dayType;
 	}
 
-	public Date getEffectiveDate() {
+	public String getEffectiveDate() {
 		return effectiveDate;
 	}
 
-	public void setEffectiveDate(Date effectiveDate) {
+	public void setEffectiveDate(String effectiveDate) {
 		this.effectiveDate = effectiveDate;
 	}
 

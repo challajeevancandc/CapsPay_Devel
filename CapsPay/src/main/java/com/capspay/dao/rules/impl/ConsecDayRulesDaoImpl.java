@@ -8,7 +8,6 @@ import java.util.Map;
 
 import javax.persistence.EntityManager;
 import javax.persistence.PersistenceContext;
-import javax.persistence.Query;
 
 import org.mybatis.spring.SqlSessionTemplate;
 import org.slf4j.Logger;
@@ -17,6 +16,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Repository;
 
 import com.capspay.dao.rules.ConsecDayRulesDao;
+import com.capspay.dto.combo.RulesEffectiveDateComboDto;
 import com.capspay.dto.rules.ConsecDayRulesDetailDto;
 import com.capspay.dto.rules.ConsecDayRulesDto;
 import com.capspay.model.rules.ConsecDayRules;
@@ -46,40 +46,8 @@ public class ConsecDayRulesDaoImpl implements ConsecDayRulesDao {
 	@Override
 	@SuppressWarnings("unchecked")
 	public List<ConsecDayRules> getConsecDayRulesComboList() {
-		List<ConsecDayRules> consecDayRulesComboList = new ArrayList<ConsecDayRules>();
 		logger.info("ConsecDayRulesDaoImpl -> getConsecDayRulesComboList");
-		try {
-			return (List<ConsecDayRules>) entityManager.createNamedQuery(ConsecDayRules.GET_CONSEC_DAY_RULES_COMBO_LIST_BY_RULES).getResultList();
-		} catch (Exception e) {
-			e.printStackTrace();
-		}
-		return consecDayRulesComboList;
-		
-		/*logger.info("ConsecDayRulesDaoImpl -> getConsecDayRulesComboList");
-		ArrayList<Object[]> consecDayRulesArray = new ArrayList<Object[]>();
-		try {
-			List<Object[]> consecDayRulesList = this.sessionFactory
-					.getCurrentSession()
-					.createCriteria(ConsecDayRules.class)
-					.setProjection(
-							Projections
-									.projectionList()
-									.add(Projections.property("id"))
-									.add(Projections.property("ruleName"))
-									.add(Projections.property("description"))
-									.add(Projections
-											.property("any2IdleDaysBreakWk")))
-					.add(Restrictions.ne("deleted", 1))
-					.addOrder(Order.asc("ruleName")).list();
-			Iterator<Object[]> it = consecDayRulesList.iterator();
-			while (it.hasNext()) {
-				Object[] consecDayRulesObj = (Object[]) it.next();
-				consecDayRulesArray.add(consecDayRulesObj);
-			}
-		} catch (Exception e) {
-			e.printStackTrace();
-		}
-		return consecDayRulesArray;*/
+		return entityManager.createNamedQuery(ConsecDayRules.GET_CONSEC_DAY_RULES_COMBO_LIST_BY_RULES).getResultList();
 	}
 	
 	/**
@@ -108,20 +76,10 @@ public class ConsecDayRulesDaoImpl implements ConsecDayRulesDao {
 	/**
 	 * Get EffectiveDate List
 	 */
-	@SuppressWarnings("unchecked")
 	@Override
-	public List<Object> getConsecDayRuleEfectiveDateList(final Long consecutiveDayRuleId) {
+	public List<RulesEffectiveDateComboDto> getConsecDayRuleEfectiveDateList(final Long consecutiveDayRuleId) {
 		logger.info("ConsecDayRulesDaoImpl -> getConsecDayRuleEfectiveDateList"); // change to MyBatis
-		Query resultQuery = entityManager.createNativeQuery("SELECT DISTINCT"
-																+" t1.effective_date AS effectiveDate"
-																+" FROM hg_consec_day_rule_detail t1"
-																+" WHERE t1.idhg_consec_day_rule =:consecutiveDayRuleId"
-																+" AND deleted = 0"
-																+" ORDER BY"
-																+" t1.effective_date DESC"
-															);
-		resultQuery.setParameter("consecutiveDayRuleId", consecutiveDayRuleId);
-		return (List<Object>) resultQuery.getResultList();
+		return sessionTemplate.selectList("consecDayRuleSqlMap.getConsecDayRuleEfectiveDateList", consecutiveDayRuleId);
 	}
 
 
