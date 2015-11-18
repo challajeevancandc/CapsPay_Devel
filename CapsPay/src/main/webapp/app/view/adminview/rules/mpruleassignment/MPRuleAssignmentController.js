@@ -50,6 +50,7 @@ Ext.define('CapsPay.view.adminview.rules.mpruleassignment.MPRuleAssignmentContro
 				});
 				store.load();
 			}
+			
 			me.populateWorkZone(contractNameCmb.getSelectedRecord().get('contractType'));
 			// Searching the save button
 			var saveBtn = Ext.ComponentQuery.query('button[text="Save"]', this.getView())[0];
@@ -70,7 +71,7 @@ Ext.define('CapsPay.view.adminview.rules.mpruleassignment.MPRuleAssignmentContro
 		if (contractType) {
 			// To populate WORK zone List based on UnionLocalId and contractType
 			workZoneStore.getProxy().setExtraParams({
-				'contractType' : '',
+				'contractType' : contractType,
 				'unionLocalId' : 0
 			});
 			workZoneStore.load();
@@ -224,7 +225,6 @@ Ext.define('CapsPay.view.adminview.rules.mpruleassignment.MPRuleAssignmentContro
 	
 	/*function is called to save/delete/update/duplicate the form */
 	submitFormDetails : function(operation, currentGrid, currentForm, formValues, isGridListRefresh) {
-		//debugger;
 		// add login user id
 		formValues.updateUser = Helper.getLoginUserId();
 		var me = this;
@@ -243,7 +243,6 @@ Ext.define('CapsPay.view.adminview.rules.mpruleassignment.MPRuleAssignmentContro
 					var record = Ext.decode(response.responseText);
 					if (record != undefined) {
 						if(me.showPageSpecificMessageBasedUponUpdateCount(record)) {
-							//debugger;
 							if(currentGrid.modelName != undefined ){
 								if(isGridListRefresh == null || !isGridListRefresh){
 									var modelObj = Ext.create(currentGrid.modelName);
