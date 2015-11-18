@@ -7,11 +7,14 @@ import javax.persistence.EntityManager;
 import javax.persistence.PersistenceContext;
 import javax.persistence.Query;
 
+import org.mybatis.spring.SqlSessionTemplate;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Repository;
 
 import com.capspay.dao.rules.NightPremiumDao;
+import com.capspay.dto.rules.NightPremiumDto;
 import com.capspay.model.rules.NightPremium;
 
 /**
@@ -22,26 +25,22 @@ import com.capspay.model.rules.NightPremium;
  */
 @Repository
 public class NightPremiumDaoImpl implements NightPremiumDao {
+	
 	private static final Logger logger = LoggerFactory.getLogger(NightPremiumDaoImpl.class);
 
 	@PersistenceContext
 	private EntityManager entityManager;
+	
+	@Autowired
+	private SqlSessionTemplate sessionTemplate;
 
 	/**
 	 * Get Night Premium list
 	 */
 	@Override
-	@SuppressWarnings("unchecked")
-	public List<NightPremium> getNightPremiumList() {
+	public List<NightPremiumDto> getNightPremiumList() {
 		logger.info("NightPremiumDaoImpl -> getNightPremiumList");
-		List<NightPremium> nightPremiumList = new ArrayList<NightPremium>();
-		try {
-			Query resultQuery = entityManager.createNamedQuery(NightPremium.GET_NIGHT_PREMIUM_LIST);
-			nightPremiumList =  resultQuery.getResultList();
-		} catch (Exception e) {
-			e.printStackTrace();
-		}
-		return nightPremiumList;
+		return sessionTemplate.selectList("getNightPremiumList");
 	}
 
 	/**
@@ -62,12 +61,8 @@ public class NightPremiumDaoImpl implements NightPremiumDao {
 	public List<NightPremium> getNightPremiumComboList() {
 		List<NightPremium> nightPremiumComboList = new ArrayList<NightPremium>();
 		logger.info("NightPremiumDaoImpl -> getNightPremiumComboList");
-		try {
-			Query resultQuery = entityManager.createNamedQuery(NightPremium.GET_NIGHT_PREMIUM_COMBO_LIST);
-			nightPremiumComboList =  resultQuery.getResultList();
-		} catch (Exception e) {
-			e.printStackTrace();
-		}
+		Query resultQuery = entityManager.createNamedQuery(NightPremium.GET_NIGHT_PREMIUM_COMBO_LIST);
+		nightPremiumComboList =  resultQuery.getResultList();
 		return nightPremiumComboList;
 	}
 

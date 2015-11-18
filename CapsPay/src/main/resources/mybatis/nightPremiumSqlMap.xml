@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+ 
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="nightPremiumSqlMap">
+	
+    <select id="getNightPremiumList" resultType="com.capspay.dto.rules.NightPremiumDto">
+    
+		SELECT  t1.idnight_premium AS nightPremiumId,
+				t1.np_name AS ruleName,
+				t1.description AS description,
+				t1.deleted AS deleted,
+				t1.update_count AS updateCount,
+				t1.update_user AS updateUser,
+				t1.update_datetime AS updateDatetime,
+				t2.user_id AS userId
+		FROM hg_night_premium t1
+			LEFT OUTER JOIN sys_security_user t2 ON t1.update_user = t2.idSecurity_user
+		WHERE t1.deleted = 0
+		ORDER BY t1.np_name,
+			t1.description; 
+    
+    </select>
+
+</mapper>

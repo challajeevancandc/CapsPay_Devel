@@ -10,10 +10,11 @@ public class NightPremiumDto implements Serializable {
 	private Long nightPremiumId;
 	private String ruleName;
 	private String description;
-	private Integer deleted = 0;
-	private Integer updateCount = 0;
+	private Integer deleted;
+	private Integer updateCount;
 	private Date updateDatetime;
 	private Long updateUser;
+	private String userId; 
 
 	public Long getNightPremiumId() {
 		return nightPremiumId;
@@ -69,6 +70,14 @@ public class NightPremiumDto implements Serializable {
 
 	public void setUpdateUser(Long updateUser) {
 		this.updateUser = updateUser;
+	}
+
+	public String getUserId() {
+		return userId;
+	}
+
+	public void setUserId(String userId) {
+		this.userId = userId;
 	}
 
 }
