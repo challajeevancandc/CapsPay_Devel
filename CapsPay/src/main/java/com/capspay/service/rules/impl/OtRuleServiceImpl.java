@@ -48,8 +48,8 @@ public class OtRuleServiceImpl extends ConcurrencyControllServiceUtility impleme
 	 */
 	@Override
 	public List<OtRuleComboDto> getOtRuleComboList() throws Exception {
+		logger.info("OTRuleServiceImpl -> getOTRulesComboList");
 		try {
-			logger.info("OTRuleServiceImpl -> getOTRulesComboList");
 			List<OtRule> otRuleList = this.otRuleDao.getOTRuleList();
 			List<OtRuleComboDto> otRulesComboDtoList = new ArrayList<OtRuleComboDto>();
 			for (OtRule otRule : otRuleList) {
@@ -72,8 +72,8 @@ public class OtRuleServiceImpl extends ConcurrencyControllServiceUtility impleme
 	 */
 	@Override
 	public List<OtRuleDto> getOtRuleList() throws Exception {
+		logger.info("OTRuleServiceImpl -> getOtRuleList");
 		try {
-			logger.info("OTRuleServiceImpl -> getOtRuleList");
 			List<OtRule> otRuleList = this.otRuleDao.getOTRuleList();
 			List<OtRuleDto> otRuleDtoList = new ArrayList<OtRuleDto>();
 			for (OtRule otRule : otRuleList) {
@@ -90,32 +90,35 @@ public class OtRuleServiceImpl extends ConcurrencyControllServiceUtility impleme
 
 	@Override
 	public List<RulesEffectiveDateComboDto> getOtRuleEffectiveDateList(final Long otRuleId) throws Exception {
-		List<RulesEffectiveDateComboDto> otRuleEffectiveDates = new ArrayList<RulesEffectiveDateComboDto>();
-		List<Object> effectiveDateList = otRuleDao.getOtRuleEffectiveDateList(otRuleId);
-		int count = 0;
-		for (Object object : effectiveDateList) {
-			RulesEffectiveDateComboDto effectiveDate = new RulesEffectiveDateComboDto();
-			effectiveDate.setEffectiveDate(object.toString());
-			effectiveDate.setId(count++);
-			otRuleEffectiveDates.add(effectiveDate);
+		logger.info("OTRuleServiceImpl -> getOtRuleEffectiveDateList");
+		try {
+			List<RulesEffectiveDateComboDto> otRuleEffectiveDates = new ArrayList<RulesEffectiveDateComboDto>();
+			List<Object> effectiveDateList = otRuleDao.getOtRuleEffectiveDateList(otRuleId);
+			int count = 0;
+			for (Object object : effectiveDateList) {
+				RulesEffectiveDateComboDto effectiveDate = new RulesEffectiveDateComboDto();
+				effectiveDate.setEffectiveDate(object.toString());
+				effectiveDate.setId(count++);
+				otRuleEffectiveDates.add(effectiveDate);
+			}
+			return otRuleEffectiveDates;
+		} catch (Exception e) {
+			e.printStackTrace();
+			throw e;
 		}
-		return otRuleEffectiveDates;
 	}
 
 	@Override
 	public OtRuleHeaderDto getOtHeaderDetailsList(final Long otRuleId, String effectiveDate) throws Exception {
+		logger.info("OtRuleServiceImpl -> getOtHeaderDetailsList");
 		try {
 			Date dbEffectiveDate = null;
-			logger.info("OtRuleServiceImpl -> getOtHeaderDetailsList");
-			
 			if (!StringUtils.isEmpty(effectiveDate)) {
 				dbEffectiveDate = DateUtil.parseDate(effectiveDate);
 			} else {
 				dbEffectiveDate = new Date();
 			}
-
 			OtRuleHeaderDto otRuleHeaderDto = this.otRuleDao.getOtHeader(otRuleId, dbEffectiveDate);
-
 			if (otRuleHeaderDto != null) {
 				List<OtRuleHeaderDetailDto> otRuleHeaderDetailDtoList = new ArrayList<OtRuleHeaderDetailDto>();
 				otRuleHeaderDetailDtoList = this.otRuleDao.getOtHeaderDetails(otRuleHeaderDto.getOtRuleHeaderId());
@@ -130,28 +133,22 @@ public class OtRuleServiceImpl extends ConcurrencyControllServiceUtility impleme
 
 	@Override
 	public OtRuleDto saveOrUpdateOtRule(OtRuleDto otRuleDto) throws Exception {
+		logger.info("OtRuleServiceImpl -> saveOrUpdateOtRule");
 		try {
-			logger.info("OtRuleServiceImpl -> saveOrUpdateOtRule");
-			
 			OtRule otRule = new OtRule();
-			
 			if (otRuleDto.getOtRuleId() != null && otRuleDto.getOtRuleId() > 0) {
-				otRule = (OtRule) getEntityById(OtRule.class, otRuleDto.getOtRuleId());
+				otRule = getEntityById(OtRule.class, otRuleDto.getOtRuleId());
 				checkConcurrencyControl(otRule.getUpdateCount(), otRuleDto.getUpdateCount());
 			}
-			
 			BeanUtils.copyProperties(otRuleDto, otRule);
-			
 			if (otRule.getOtRuleId() == null || otRule.getOtRuleId() <= 0) {
 				otRule.setOtRuleId(null);
 				otRule.setUpdateCount(0);
 			} else {
 				otRule.setUpdateCount(otRuleDto.getUpdateCount() + 1);
 			}
-			
 			otRule.setUpdateDatetime(new Date());
 			otRule = otRuleDao.saveOrUpdateOtRule(otRule);
-			
 			if (otRuleDto.getOtRuleHeaderDto() != null) {
 				OtRuleHeader otRuleHeader = new OtRuleHeader();
 				BeanUtils.copyProperties(otRuleDto.getOtRuleHeaderDto(), otRuleHeader);
@@ -176,20 +173,15 @@ public class OtRuleServiceImpl extends ConcurrencyControllServiceUtility impleme
 						if (otRuleHeaderDetail.getOtRuleDetailId() == null || otRuleHeaderDetail.getOtRuleDetailId() <= 0) {
 							otRuleHeaderDetail.setOtRuleDetailId(null);
 						}
-						
 						if (otRuleHeaderDetailDto.getHasMultiGoldTimeRule() == null) {
 							otRuleHeaderDetail.setHasMultiGoldTimeRule(0);
 						}
-						
 						otRuleHeaderDetail.setDeleted(otRule.getDeleted());
 						otRuleHeaderDetail.setOtRuleHeaderId(otRuleHeader.getOtRuleHeaderId());
 						otRuleHeaderDetail = otRuleDao.saveOrUpdateOtRuleHeaderDetail(otRuleHeaderDetail);
 					}
-					
-					
 				}
 			}
-			
 			BeanUtils.copyProperties(otRule, otRuleDto);
 			return otRuleDto;
 		} catch (Exception e) {

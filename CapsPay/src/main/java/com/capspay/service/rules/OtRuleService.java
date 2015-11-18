@@ -10,8 +10,12 @@ import com.capspay.dto.rules.OtRuleHeaderDto;
 
 public interface OtRuleService {
 	List<OtRuleComboDto> getOtRuleComboList() throws Exception;
+
 	List<OtRuleDto> getOtRuleList() throws Exception;
+	
 	List<RulesEffectiveDateComboDto> getOtRuleEffectiveDateList(Long otRuleId) throws Exception;
+	
 	OtRuleHeaderDto getOtHeaderDetailsList(Long otRuleId, String effectiveDate) throws Exception;
+	
 	OtRuleDto saveOrUpdateOtRule(OtRuleDto otRuleDto) throws Exception;
 }

@@ -41,12 +41,7 @@ public class RestViolationRuleAssignmentController extends ErrorHandlingControll
 	public @ResponseBody
 	List<RestViolationRuleAssignmentDto> getRestViolationRuleAssignmentList(Long contractId) throws Exception {
 		logger.info("RestViolationRuleAssignmentController -> getRestViolationRuleAssignmentList");
-		try {
-			return restViolationRuleAssignmentService.getRestViolationRuleAssignmentList(contractId);
-		} catch (Exception e) {
-			e.printStackTrace();
-			throw e;
-		}
+		return restViolationRuleAssignmentService.getRestViolationRuleAssignmentList(contractId);
 	}
 	
 	/**
@@ -57,11 +52,6 @@ public class RestViolationRuleAssignmentController extends ErrorHandlingControll
 	public @ResponseBody
 	RestViolationRuleAssignmentDto saveOrUpdateRestViolationRuleAssignment(@RequestBody RestViolationRuleAssignmentDto restViolationRuleAssignmentDto) throws Exception {
 		logger.info("RestViolationRuleAssignmentController -> saveOrUpdateRestViolationRuleAssignment");
-		try {
-			return this.restViolationRuleAssignmentService.saveOrUpdateRestViolationRuleAssignment(restViolationRuleAssignmentDto);
-		} catch (Exception e) {
-			e.printStackTrace();
-			throw e;
-		}
+		return this.restViolationRuleAssignmentService.saveOrUpdateRestViolationRuleAssignment(restViolationRuleAssignmentDto);
 	}
 }

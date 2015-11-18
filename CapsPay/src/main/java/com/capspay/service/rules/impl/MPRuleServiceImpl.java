@@ -146,9 +146,7 @@ public class MPRuleServiceImpl extends ConcurrencyControllServiceUtility impleme
 				mpRule = (MpRule) getEntityById(MpRule.class, mpRuleDto.getMpRuleId());
 				checkConcurrencyControl(mpRule.getUpdateCount(), mpRuleDto.getUpdateCount());
 			}
-			
 			BeanUtils.copyProperties(mpRuleDto, mpRule);
-			
 			if (mpRule.getMpRuleId() == null || mpRule.getMpRuleId() <= 0) {
 				mpRule.setMpRuleId(null);
 				mpRule.setUpdateCount(0);

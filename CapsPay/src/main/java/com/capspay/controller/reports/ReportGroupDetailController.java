@@ -1,6 +1,5 @@
 package com.capspay.controller.reports;
 
-import java.util.ArrayList;
 import java.util.List;
 
 import org.slf4j.Logger;
@@ -41,8 +40,7 @@ public class ReportGroupDetailController extends ErrorHandlingController {
 	public @ResponseBody
 	List<ReportsComboDto> getReportComboList() throws Exception {
 		logger.info("ReportGroupDetailController -> getReportComboList");
-		List<ReportsComboDto> reportComboDtoList = this.reportGroupDetailService.getReportComboList();
-		return reportComboDtoList;
+		return this.reportGroupDetailService.getReportComboList();
 	}
 	
 	/**
@@ -54,14 +52,8 @@ public class ReportGroupDetailController extends ErrorHandlingController {
 	@RequestMapping(value = "/reportGroupDetailController/getReportGroupDetailList", method = RequestMethod.GET)
 	public @ResponseBody
 	List<ReportGroupDetailDto> getReportGroupDetailList(Long reportGroupId) throws Exception {
-		List<ReportGroupDetailDto> reportGroupDetailDtoList = new ArrayList<ReportGroupDetailDto>();
-		try {
-			logger.info("ReportGroupDetailController -> getReportGroupDetailList");
-			reportGroupDetailDtoList = reportGroupDetailService.getReportGroupDetailList(reportGroupId);
-			return reportGroupDetailDtoList;
-		} catch (Exception e) {
-			throw e;
-		}
+		logger.info("ReportGroupDetailController -> getReportGroupDetailList");
+		return reportGroupDetailService.getReportGroupDetailList(reportGroupId);
 	}
 	
 	/**
@@ -72,17 +64,11 @@ public class ReportGroupDetailController extends ErrorHandlingController {
 	@RequestMapping(value = "/reportGroupDetailController/saveOrUpateReportGroupDetail", method = RequestMethod.POST, headers = "Accept=application/json")
 	public @ResponseBody
 	ReportGroupDetailDto saveOrUpateReportGroupDetail(@RequestBody ReportGroupDetailDto reportGroupDetailDto) throws Exception {
-		try {
-			logger.info("ReportGroupDetailController -> saveOrUpateReportGroupDetail");
-			reportGroupDetailDto = this.reportGroupDetailService.saveOrUpateReportGroupDetail(reportGroupDetailDto);
-			return reportGroupDetailDto;
-		} catch (Exception e) {
-			throw e;
-		}
+		logger.info("ReportGroupDetailController -> saveOrUpateReportGroupDetail");
+		return this.reportGroupDetailService.saveOrUpateReportGroupDetail(reportGroupDetailDto);
 	}
 
-	public void setReportGroupDetailService(
-			ReportGroupDetailService reportGroupDetailService) {
+	public void setReportGroupDetailService(ReportGroupDetailService reportGroupDetailService) {
 		this.reportGroupDetailService = reportGroupDetailService;
 	}
 }

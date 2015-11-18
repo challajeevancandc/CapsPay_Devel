@@ -48,18 +48,22 @@ public class OTLongDayRuleServiceImpl extends ConcurrencyControllServiceUtility 
 
 	@Override
 	public List<OtLongDayRuleComboDto> getOTLongDayRuleComboList() throws Exception {
-		
 		logger.info("OTLongDayRuleServiceImpl -> getOTLongDayRuleComboList");
-		List<OtLongDayRule> otLongDayRuleArray = this.otLongDayRuleDao.getOTLongDayRuleComboList();
-		List<OtLongDayRuleComboDto> otLongDayRuleComboDtoList = new ArrayList<OtLongDayRuleComboDto>();
-		for (OtLongDayRule otLongDayRule : otLongDayRuleArray) {
-			OtLongDayRuleComboDto otLongDayRuleComboDto = new OtLongDayRuleComboDto();
-			otLongDayRuleComboDto.setId(otLongDayRule.getOtLongDayRuleId());
-			otLongDayRuleComboDto.setLongDayName(otLongDayRule.getLongDayName());
-			otLongDayRuleComboDto.setDescription(otLongDayRule.getDescription());
-			otLongDayRuleComboDtoList.add(otLongDayRuleComboDto);
+		try {
+			List<OtLongDayRule> otLongDayRuleArray = this.otLongDayRuleDao.getOTLongDayRuleComboList();
+			List<OtLongDayRuleComboDto> otLongDayRuleComboDtoList = new ArrayList<OtLongDayRuleComboDto>();
+			for (OtLongDayRule otLongDayRule : otLongDayRuleArray) {
+				OtLongDayRuleComboDto otLongDayRuleComboDto = new OtLongDayRuleComboDto();
+				otLongDayRuleComboDto.setId(otLongDayRule.getOtLongDayRuleId());
+				otLongDayRuleComboDto.setLongDayName(otLongDayRule.getLongDayName());
+				otLongDayRuleComboDto.setDescription(otLongDayRule.getDescription());
+				otLongDayRuleComboDtoList.add(otLongDayRuleComboDto);
+			}
+			return otLongDayRuleComboDtoList;
+		} catch (Exception e) {
+			e.printStackTrace();
+			throw e;
 		}
-		return otLongDayRuleComboDtoList;
 
 	}
 

@@ -1,6 +1,5 @@
 package com.capspay.controller.reports;
 
-import java.util.ArrayList;
 import java.util.List;
 
 import org.slf4j.Logger;
@@ -53,13 +52,9 @@ public class ReportGroupController extends ErrorHandlingController {
 	public @ResponseBody
 	ReportGroupDto saveOrUpdateReportGroup(@RequestBody ReportGroupDto reportGroupDto) throws Exception {
 		logger.info("reportGroupController -> saveOrUpdateReportGroup");
-		try {
-			reportGroupDto = this.reportGroupService.saveOrUpdateReportGroup(reportGroupDto);
-			reportGroupDto.setSuccess(true);
-			return reportGroupDto;
-		} catch (Exception e) {
-			throw e;
-		}
+		reportGroupDto = this.reportGroupService.saveOrUpdateReportGroup(reportGroupDto);
+		reportGroupDto.setSuccess(true);
+		return reportGroupDto;
 	}
 
 	/**
@@ -73,13 +68,7 @@ public class ReportGroupController extends ErrorHandlingController {
 	public @ResponseBody
 	List<ReportGroupComboDto> getReportGroupComboWithDetailList() throws Exception {
 		logger.info("reportGroupController -> getReportGroupComboWithDetailList");
-		List<ReportGroupComboDto> reportGroupComboList = new ArrayList<ReportGroupComboDto>();
-		try {
-			reportGroupComboList = this.reportGroupService.getReportGroupComboWithDetailList();
-		} catch (Exception e) {
-			throw e;
-		}
-		return reportGroupComboList;
+		return this.reportGroupService.getReportGroupComboWithDetailList();
 	}
 	public void setReportGroupService(ReportGroupService reportGroupService) {
 		this.reportGroupService = reportGroupService;

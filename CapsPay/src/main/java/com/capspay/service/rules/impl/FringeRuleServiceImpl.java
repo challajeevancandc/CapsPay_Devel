@@ -1,6 +1,7 @@
 package com.capspay.service.rules.impl;
 
 import java.util.ArrayList;
+import java.util.Date;
 import java.util.List;
 
 import javax.transaction.Transactional;
@@ -8,6 +9,7 @@ import javax.transaction.Transactional;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.BeanUtils;
+import org.springframework.beans.BeansException;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -15,6 +17,7 @@ import com.capspay.dao.rules.FringeRuleDao;
 import com.capspay.dto.combo.FringeRuleComboDto;
 import com.capspay.dto.rules.FringeRuleDto;
 import com.capspay.model.rules.FringeRule;
+import com.capspay.service.common.ConcurrencyControllServiceUtility;
 import com.capspay.service.rules.FringeRuleService;
 
 /**
@@ -27,7 +30,7 @@ import com.capspay.service.rules.FringeRuleService;
 
 @Service(value = "fringeRuleService")
 @Transactional
-public class FringeRuleServiceImpl implements FringeRuleService {
+public class FringeRuleServiceImpl extends ConcurrencyControllServiceUtility implements FringeRuleService {
 	
 	private static final Logger logger = LoggerFactory.getLogger(FringeRuleServiceImpl.class);
 
@@ -39,16 +42,21 @@ public class FringeRuleServiceImpl implements FringeRuleService {
 	 * FringeRule dtos.
 	 */
 	@Override
-	public List<FringeRuleDto> getFringeRuleList() {
-		List<FringeRule> fringeRuleList = fringeRuleDao.getFringeRuleList();
+	public List<FringeRuleDto> getFringeRuleList() throws Exception {
 		logger.info("FringeRuleServiceImpl -> getFringeRuleList");
-		List<FringeRuleDto> result = new ArrayList<FringeRuleDto>();
-		for (FringeRule fringeRule : fringeRuleList) {
-			FringeRuleDto fringeRuleDto = new FringeRuleDto();
-			BeanUtils.copyProperties(fringeRule, fringeRuleDto);
-			result.add(fringeRuleDto);
+		try {
+			List<FringeRule> fringeRuleList = fringeRuleDao.getFringeRuleList();
+			List<FringeRuleDto> result = new ArrayList<FringeRuleDto>();
+			for (FringeRule fringeRule : fringeRuleList) {
+				FringeRuleDto fringeRuleDto = new FringeRuleDto();
+				BeanUtils.copyProperties(fringeRule, fringeRuleDto);
+				result.add(fringeRuleDto);
+			}
+			return result;
+		} catch (BeansException e) {
+			e.printStackTrace();
+			throw e; 
 		}
-		return result;
 	}
 
 	/**
@@ -56,24 +64,29 @@ public class FringeRuleServiceImpl implements FringeRuleService {
 	 */
 
 	@Override
-	public FringeRuleDto saveOrUpdateFringeRule(FringeRuleDto fringeRuleDto) {
-		FringeRule fringeRule = new FringeRule();
-		BeanUtils.copyProperties(fringeRuleDto, fringeRule);
-		if (fringeRule.getFringeRuleId() <= 0) {
-			fringeRule.setFringeRuleId(null);
-		}
-		if (fringeRule.getUpdateCount() == null) {
-			fringeRule.setUpdateCount(0);
-		} 
-		else {
-			fringeRule.setUpdateCount(fringeRule.getUpdateCount() + 1);
-		}
-	
-		fringeRule = this.fringeRuleDao.saveOrUpdateFringeRule(fringeRule);
+	public FringeRuleDto saveOrUpdateFringeRule(FringeRuleDto fringeRuleDto) throws Exception {
 		logger.info("FringeRuleServiceImpl -> saveOrUpdateFringeRule");
-		BeanUtils.copyProperties(fringeRule, fringeRuleDto);
-		return fringeRuleDto;
-		
+		try {
+			FringeRule fringeRule = new FringeRule();
+			if (fringeRuleDto.getFringeRuleId() != null && fringeRuleDto.getFringeRuleId() > 0) {
+				fringeRule = getEntityById(FringeRule.class, fringeRuleDto.getFringeRuleId());
+				checkConcurrencyControl(fringeRule.getUpdateCount(), fringeRuleDto.getUpdateCount());
+			}
+			BeanUtils.copyProperties(fringeRuleDto, fringeRule);
+			if (fringeRule.getFringeRuleId() == null || fringeRule.getFringeRuleId() <= 0) {
+				fringeRule.setFringeRuleId(null);
+				fringeRule.setUpdateCount(0);
+			} else {
+				fringeRule.setUpdateCount(fringeRuleDto.getUpdateCount() + 1);
+			}
+			fringeRule.setUpdateDatetime(new Date());
+			fringeRule = this.fringeRuleDao.saveOrUpdateFringeRule(fringeRule);
+			BeanUtils.copyProperties(fringeRule, fringeRuleDto);
+			return fringeRuleDto;
+		} catch (Exception e) {
+			e.printStackTrace();
+			throw e;
+		}
 	}
 
 	/**
@@ -82,20 +95,23 @@ public class FringeRuleServiceImpl implements FringeRuleService {
 	 */
 
 	@Override
-	public List<FringeRuleComboDto> getFringeRuleComboList() {
+	public List<FringeRuleComboDto> getFringeRuleComboList() throws Exception {
 		logger.info("FringeRuleServiceImpl -> getFringeRuleComboList");
-		List<FringeRule> fringeRuleArray = this.fringeRuleDao
-				.getFringeRuleComboList();
-		List<FringeRuleComboDto> fringeRuleComboDtoList = new ArrayList<FringeRuleComboDto>();
-		for (FringeRule fringeRule : fringeRuleArray) {
-			FringeRuleComboDto fringeRuleComboDto = new FringeRuleComboDto();
-			fringeRuleComboDto.setFringeRuleId(fringeRule.getFringeRuleId());
-			fringeRuleComboDto.setFringeCode(fringeRule.getFringeCode());
-			fringeRuleComboDto.setFringeDescription(fringeRule.getFringeDescription());
-			fringeRuleComboDtoList.add(fringeRuleComboDto);
+		try {
+			List<FringeRule> fringeRuleArray = this.fringeRuleDao.getFringeRuleComboList();
+			List<FringeRuleComboDto> fringeRuleComboDtoList = new ArrayList<FringeRuleComboDto>();
+			for (FringeRule fringeRule : fringeRuleArray) {
+				FringeRuleComboDto fringeRuleComboDto = new FringeRuleComboDto();
+				fringeRuleComboDto.setFringeRuleId(fringeRule.getFringeRuleId());
+				fringeRuleComboDto.setFringeCode(fringeRule.getFringeCode());
+				fringeRuleComboDto.setFringeDescription(fringeRule.getFringeDescription());
+				fringeRuleComboDtoList.add(fringeRuleComboDto);
+			}
+			return fringeRuleComboDtoList;
+		} catch (Exception e) {
+			e.printStackTrace();
+			throw e;
 		}
-		return fringeRuleComboDtoList;
-
 	}
 
 	public void setFringeRuleDao(FringeRuleDao fringeRuleDao) {

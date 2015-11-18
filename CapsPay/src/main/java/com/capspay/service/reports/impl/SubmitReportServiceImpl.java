@@ -9,6 +9,7 @@ import javax.transaction.Transactional;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.BeanUtils;
+import org.springframework.beans.BeansException;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -23,8 +24,7 @@ import com.capspay.service.reports.SubmitReportService;
 @Transactional
 public class SubmitReportServiceImpl implements SubmitReportService {
 
-	public static final Logger logger = LoggerFactory
-			.getLogger(SubmitReportServiceImpl.class);
+	public static final Logger logger = LoggerFactory.getLogger(SubmitReportServiceImpl.class);
 	@Autowired
 	SubmitReportDao submitReportDao;
 	
@@ -34,26 +34,27 @@ public class SubmitReportServiceImpl implements SubmitReportService {
 	 */
 	
 	@Override
-	public List<ReportComboDto> getSubmitReportComboList() {
+	public List<ReportComboDto> getSubmitReportComboList() throws Exception {
 		logger.info("SubmitReportServiceImpl -> getSubmitReportComboList");
-		List<Report> reportList = this.submitReportDao
-				.getSubmitReportComboList();
-		List<ReportComboDto> reportComboList = new ArrayList<ReportComboDto>();
-		for (Report report : reportList) {
-			
-			
-			ReportComboDto reportDto = new ReportComboDto();
-			BeanUtils.copyProperties(report, reportDto);
-			reportComboList.add(reportDto);
+		try {
+			List<Report> reportList = this.submitReportDao.getSubmitReportComboList();
+			List<ReportComboDto> reportComboList = new ArrayList<ReportComboDto>();
+			for (Report report : reportList) {
+				ReportComboDto reportDto = new ReportComboDto();
+				BeanUtils.copyProperties(report, reportDto);
+				reportComboList.add(reportDto);
+			}
+			return reportComboList;
+		} catch (BeansException e) {
+			e.printStackTrace();
+			throw e;
 		}
-		return reportComboList;
 	}
 	
 	@Override
 	public List<ReportComboDto> getSubmitReportComboList1() {
 		logger.info("SubmitReportServiceImpl -> getSubmitReportComboList");
-		List<Object[]> reportList = this.submitReportDao
-				.getSubmitReportComboList1();
+		List<Object[]> reportList = this.submitReportDao.getSubmitReportComboList1();
 		List<ReportComboDto> reportComboList = new ArrayList<ReportComboDto>();
 		for (Object[] report : reportList) {
 			ReportComboDto reportDto = new ReportComboDto();

@@ -57,7 +57,6 @@ public class OTRuleAssignmentServiceImpl extends ConcurrencyControllServiceUtili
 				checkConcurrencyControl(otRuleAssignment.getUpdateCount(),otRuleAssignmentDto.getUpdateCount());
 			}
 			BeanUtils.copyProperties(otRuleAssignmentDto, otRuleAssignment);
-			
 			if(otRuleAssignment.getOtRuleAssignmentId() == null || otRuleAssignment.getOtRuleAssignmentId() <= 0){
 				otRuleAssignment.setOtRuleAssignmentId(null);
 				otRuleAssignment.setUpdateCount(0);
@@ -79,4 +78,9 @@ public class OTRuleAssignmentServiceImpl extends ConcurrencyControllServiceUtili
 			throw e;
 		}
 	}
+
+	public void setOtRuleAssignmentDao(OTRuleAssignmentDao otRuleAssignmentDao) {
+		this.otRuleAssignmentDao = otRuleAssignmentDao;
+	}
+	
 }

@@ -6,7 +6,7 @@ import com.capspay.dto.rules.SickTimeAccrualRulesDto;
 
 public interface SickTimeAccrualRulesService {
 
-	List<SickTimeAccrualRulesDto> getSickTimeAccrualRulesList();
+	List<SickTimeAccrualRulesDto> getSickTimeAccrualRulesList() throws Exception;
 
-	SickTimeAccrualRulesDto saveOrUpdateSickTimeAccrualRules(SickTimeAccrualRulesDto sickTimeAccrualRulesDto);
+	SickTimeAccrualRulesDto saveOrUpdateSickTimeAccrualRules(SickTimeAccrualRulesDto sickTimeAccrualRulesDto) throws Exception;
 }

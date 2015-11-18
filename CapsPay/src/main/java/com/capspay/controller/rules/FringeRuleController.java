@@ -32,10 +32,11 @@ public class FringeRuleController {
 	 * get all FringeRule list of setup section
 	 * 
 	 * @return
+	 * @throws Exception 
 	 */
 	@RequestMapping(value = "/fringeRuleController/getFringeRuleList", method = RequestMethod.GET)
 	@ResponseBody
-	public List<FringeRuleDto> getFringeRuleList() {
+	public List<FringeRuleDto> getFringeRuleList() throws Exception {
 		logger.info("FringeRuleController -> getFringeRuleList");
 		List<FringeRuleDto> fringeRuleDtos = fringeRuleService.getFringeRuleList();
 		return fringeRuleDtos;
@@ -44,20 +45,17 @@ public class FringeRuleController {
 	/**
 	 * For adding/Updating/Deleting(means just update deleted column)
 	 * fr_fringe_rule(FringeRule) table data
+	 * @throws Exception 
 	 * 
 	 */
 	@RequestMapping(value = "/fringeRuleController/saveOrUpdateFringeRule", method = RequestMethod.POST, headers = "Accept=application/json")
 	public @ResponseBody
-	FringeRuleDto saveOrUpdateFringeRule(@RequestBody FringeRuleDto fringeRuleDto) {
-		try {
-			logger.info("FringeRuleController -> saveOrUpdateFringeRule");
-			fringeRuleDto = this.fringeRuleService.saveOrUpdateFringeRule(fringeRuleDto);
-			fringeRuleDto.setSuccess(true);
-			return fringeRuleDto;
-		} catch (Exception e) {
-			e.printStackTrace();
-			return fringeRuleDto;
-		}
+	FringeRuleDto saveOrUpdateFringeRule(@RequestBody FringeRuleDto fringeRuleDto) throws Exception {
+		logger.info("FringeRuleController -> saveOrUpdateFringeRule");
+		fringeRuleDto = this.fringeRuleService.saveOrUpdateFringeRule(fringeRuleDto);
+		fringeRuleDto.setSuccess(true);
+		return fringeRuleDto;
+		
 	}
 
 	/**
@@ -66,11 +64,12 @@ public class FringeRuleController {
 	 * 
 	 * @author svangara
 	 * @return
+	 * @throws Exception 
 	 */
 
 	@RequestMapping(value = "/fringeRuleController/getFringeRuleComboList", method = RequestMethod.GET)
 	public @ResponseBody
-	List<FringeRuleComboDto> getFringeRuleComboList() {
+	List<FringeRuleComboDto> getFringeRuleComboList() throws Exception {
 		logger.info("FringeRuleController -> getFringeRuleComboList");
 		List<FringeRuleComboDto> fringeRuleComboDtos = this.fringeRuleService.getFringeRuleComboList();
 		return fringeRuleComboDtos;

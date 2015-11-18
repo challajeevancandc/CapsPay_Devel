@@ -1,6 +1,7 @@
 package com.capspay.service.reports.impl;
 
 import java.util.ArrayList;
+import java.util.Date;
 import java.util.List;
 
 import javax.transaction.Transactional;
@@ -52,6 +53,7 @@ public class ReportGroupServiceImpl extends ConcurrencyControllServiceUtility im
 			}
 			return result;
 		} catch (Exception e) {
+			e.printStackTrace();
 			throw e;
 		}
 	}
@@ -66,17 +68,22 @@ public class ReportGroupServiceImpl extends ConcurrencyControllServiceUtility im
 		try {
 			ReportGroup reportGroup = new ReportGroup();
 			if (reportGroupDto.getReportGroupId() != null && reportGroupDto.getReportGroupId() > 0) {
-				reportGroup = getEntityById(ReportGroup.class,reportGroupDto.getReportGroupId());
-				checkConcurrencyControl(reportGroup.getUpdateCount(),reportGroupDto.getUpdateCount());
+				reportGroup = getEntityById(ReportGroup.class, reportGroupDto.getReportGroupId());
+				checkConcurrencyControl(reportGroup.getUpdateCount(), reportGroupDto.getUpdateCount());
 			}
 			BeanUtils.copyProperties(reportGroupDto, reportGroup);
-			if(reportGroup.getReportGroupId() <= 0){
+			if (reportGroup.getReportGroupId() == null || reportGroup.getReportGroupId() <= 0) {
 				reportGroup.setReportGroupId(null);
+				reportGroup.setUpdateCount(0);
+			} else {
+				reportGroup.setUpdateCount(reportGroupDto.getUpdateCount() + 1);
 			}
+			reportGroup.setUpdateDatetime(new Date());
 			reportGroup = this.reportGroupDao.saveOrUpdateReportGroup(reportGroup);
 			BeanUtils.copyProperties(reportGroup, reportGroupDto);
 			return reportGroupDto;
 		} catch (Exception e) {
+			e.printStackTrace();
 			throw e;
 		}
 	}
@@ -89,13 +96,12 @@ public class ReportGroupServiceImpl extends ConcurrencyControllServiceUtility im
 	@Override
 	public List<ReportGroupComboDto> getReportGroupComboWithDetailList() throws Exception {
 		logger.info("ReportGroupServiceImpl -> getReportGroupComboWithDetailList");
-		List<ReportGroupComboDto> reportGroupComboList = new ArrayList<ReportGroupComboDto>();
 		try {
-			reportGroupComboList = reportGroupDao.getReportGroupComboWithDetailList();
+			return reportGroupDao.getReportGroupComboWithDetailList();
 		} catch (Exception e) {
+			e.printStackTrace();
 			throw e;
 		}
-		return reportGroupComboList;
 	}
 	
 	public void setReportGroupDao(ReportGroupDao reportGroupDao) {

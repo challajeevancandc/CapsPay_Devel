@@ -70,7 +70,6 @@ public class FringeRuleAssignmentServiceImpl extends ConcurrencyControllServiceU
 			fringeRuleAssignment = this.fringeRuleAssignmentDao.saveOrUpdateFringeRuleAssignment(fringeRuleAssignment);
 			BeanUtils.copyProperties(fringeRuleAssignment,fringeRuleAssignmentDto);
 			return fringeRuleAssignmentDto;
-
 		} catch (Exception e) {
 			e.printStackTrace();
 			throw e;
@@ -81,8 +80,7 @@ public class FringeRuleAssignmentServiceImpl extends ConcurrencyControllServiceU
 		return fringeRuleAssignmentDao;
 	}
 
-	public void setFringeRuleAssignmentDao(
-			FringeRuleAssignmentDao fringeRuleAssignmentDao) {
+	public void setFringeRuleAssignmentDao(FringeRuleAssignmentDao fringeRuleAssignmentDao) {
 		this.fringeRuleAssignmentDao = fringeRuleAssignmentDao;
 	}
 

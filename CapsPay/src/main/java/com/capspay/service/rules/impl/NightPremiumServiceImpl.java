@@ -73,7 +73,6 @@ public class NightPremiumServiceImpl extends ConcurrencyControllServiceUtility i
 			}
 			nightPremium.setUpdateDatetime(new Date());
 			nightPremium = this.nightPremiumDao.saveOrUpdateNightPremium(nightPremium);
-			
 			BeanUtils.copyProperties(nightPremium, nightPremiumDto);
 			return nightPremiumDto;
 		} catch (Exception e) {

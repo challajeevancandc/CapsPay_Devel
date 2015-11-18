@@ -11,6 +11,7 @@ import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.capspay.controller.ErrorHandlingController;
 import com.capspay.dto.combo.ChangeOfDayComboDto;
 import com.capspay.dto.combo.RulesEffectiveDateComboDto;
 import com.capspay.dto.rules.ChangeOfDayDto;
@@ -24,7 +25,8 @@ import com.capspay.service.rules.ChangeOfDayService;
  * 
  */
 @RestController
-public class ChangeOfDayController {
+public class ChangeOfDayController extends ErrorHandlingController {
+	
 	private static final Logger logger = LoggerFactory.getLogger(ChangeOfDayController.class);
 
 	@Autowired

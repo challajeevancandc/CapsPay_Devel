@@ -1,6 +1,5 @@
 package com.capspay.controller.rules;
 
-import java.util.ArrayList;
 import java.util.List;
 
 import org.slf4j.Logger;
@@ -40,15 +39,8 @@ public class FringeRuleAssignmentController extends ErrorHandlingController {
 	@RequestMapping(value = "/fringeRuleAssignmentController/getFringeRuleAssignmentList", method = RequestMethod.GET)
 	public @ResponseBody
 	List<FringeRuleAssignmentDto> getFringeRuleAssignmentList(Long contractId) throws Exception{
-		List<FringeRuleAssignmentDto> fringeRuleAssignmentDtos=new ArrayList<FringeRuleAssignmentDto>();
-		try {
-			logger.info("FringeRuleAssignmentController -> getFringeRuleAssignmentList");
-		    fringeRuleAssignmentDtos = fringeRuleAssignmentService.getFringeRuleAssignmentList(contractId);
-
-		} catch (Exception e) {
-			e.printStackTrace();
-		}
-		return fringeRuleAssignmentDtos;
+		logger.info("FringeRuleAssignmentController -> getFringeRuleAssignmentList");
+		return fringeRuleAssignmentService.getFringeRuleAssignmentList(contractId);
 	}
 	
 	/**
@@ -59,11 +51,6 @@ public class FringeRuleAssignmentController extends ErrorHandlingController {
 	public @ResponseBody
 	FringeRuleAssignmentDto saveOrUpdateFringeRuleAssignment(@RequestBody FringeRuleAssignmentDto fringeRuleAssignmentDto) throws Exception {
 		logger.info("FringeRuleAssignmentController -> saveOrUpdateFringeRuleAssignment");
-		try {
-			fringeRuleAssignmentDto = this.fringeRuleAssignmentService.saveOrUpdateFringeRuleAssignment(fringeRuleAssignmentDto);
-		} catch (Exception e) {
-			e.printStackTrace();
-		}
-		return fringeRuleAssignmentDto;
+		return this.fringeRuleAssignmentService.saveOrUpdateFringeRuleAssignment(fringeRuleAssignmentDto);
 	}
 }
