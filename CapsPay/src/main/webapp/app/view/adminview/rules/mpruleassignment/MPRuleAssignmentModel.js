@@ -110,7 +110,7 @@ Ext.define('CapsPay.view.adminview.rules.mpruleassignment.MPRuleAssignmentModel'
 		},
 		workZoneComboList : {
 			model : 'CapsPay.model.system.WorkZone',
-			autoLoad : true,
+			autoLoad : false,
 			proxy : {
 				type : 'ajax',
 				url : 'workZoneController/getWorkZoneComboList',
