@@ -12,7 +12,8 @@
 				t1.deleted AS deleted,
 				t1.update_count AS updateCount,
 				t1.update_user AS updateUser,
-				su.user_id AS userId
+				su.user_id AS userId,
+				t1.update_datetime AS updateDatetime 
 		FROM hg_rest_violation_rule t1
 			LEFT JOIN sys_security_user su ON su.idsecurity_user = t1.update_user AND su.deleted = 0
 		WHERE t1.deleted = 0
