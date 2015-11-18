@@ -42,7 +42,7 @@ Ext.define('CapsPay.view.adminview.rules.nightpremium.NightPremiumForm', {
 		fieldLabel : 'Np Name',
 		allowBlank : false,
 		anchor : '100%',
-		maxLength : 10,
+		maxLength : 45,
 		maxWidth : 300,
 		name : 'ruleName'
 	}, {
@@ -51,7 +51,7 @@ Ext.define('CapsPay.view.adminview.rules.nightpremium.NightPremiumForm', {
 		allowBlank : false,
 		anchor : '100%',
 		maxWidth : 500,
-		maxLength : 60,
+		maxLength : 225,
 		name : 'description'
 	}, {
 		xtype : 'container',
@@ -63,7 +63,7 @@ Ext.define('CapsPay.view.adminview.rules.nightpremium.NightPremiumForm', {
 			fieldLabel : 'Last updated By'
 		}, {
 			xtype : 'displayfield',
-			name : 'updateUser'
+			name : 'userId'
 		}, {
 			xtype : 'displayfield',
 			labelSeparator : '',

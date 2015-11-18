@@ -7,9 +7,9 @@ import com.capspay.dto.rules.NightPremiumDto;
 
 public interface NightPremiumService {
 
-	List<NightPremiumDto> getNightPremiumList();
+	List<NightPremiumDto> getNightPremiumList() throws Exception;
 
-	NightPremiumDto saveOrUpdateNightPremium(NightPremiumDto nightPremiumDto);
+	NightPremiumDto saveOrUpdateNightPremium(NightPremiumDto nightPremiumDto) throws Exception;
 	
-	List<NightPremiumComboDto> getNightPremiumComboList();
+	List<NightPremiumComboDto> getNightPremiumComboList() throws Exception;
 }
