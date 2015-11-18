@@ -14,9 +14,9 @@ Ext.define('CapsPay.view.adminview.rules.mprules.MPRulesController', {
 	
 	onEffectiveDateSelect : function(combo, record, eOpts){
 		Helper.showProgressWin('Loading...','Please wait...');
-		this.lookupReference('effectiveDate').setValue(new Date(record.get('effectiveDate')));
+		this.lookupReference('effectiveDate').setValue(record.get('effectiveDate'));
 		this.fetchMpRuleDetail(this.mpRuleId, record.get('effectiveDate').toString());
-		this.currentEffectiveDate = Ext.util.Format.date(new Date(record.get('effectiveDate')), Helper.getDefaultDateFormat());
+		this.currentEffectiveDate = record.get('effectiveDate'); //Ext.util.Format.date(new Date(record.get('effectiveDate')), Helper.getDefaultDateFormat());
 	},
 	
 	// On Grid Data selection populate detail form
@@ -44,7 +44,7 @@ Ext.define('CapsPay.view.adminview.rules.mprules.MPRulesController', {
 				if(success){
 					if(records.length > 0){
 						me.lookupReference('effectiveDateList').setValue(mpRulesEffectiveDateComboStore.first().data.effectiveDate);
-						me.lookupReference('effectiveDate').setValue(new Date(mpRulesEffectiveDateComboStore.first().data.effectiveDate));
+						me.lookupReference('effectiveDate').setValue(mpRulesEffectiveDateComboStore.first().data.effectiveDate);
 					}
 					
 				}
@@ -78,11 +78,11 @@ Ext.define('CapsPay.view.adminview.rules.mprules.MPRulesController', {
 					var mpRuleDetailData = records[0];
 					var effectiveDate = new Date();
 					if(mpRuleDetailData.get('effectiveDate')){
-						effectiveDate = Ext.util.Format.date(new Date(mpRuleDetailData.get('effectiveDate')), Helper.getDefaultDateFormat());
-						me.currentEffectiveDate = effectiveDate;
+						effectiveDate = mpRuleDetailData.get('effectiveDate'); //Ext.util.Format.date(new Date(mpRuleDetailData.get('effectiveDate')), Helper.getDefaultDateFormat());
+						me.currentEffectiveDate = mpRuleDetailData.get('effectiveDate');
 					}
 					me.lookupReference('mpRuleDetailForm').loadRecord(mpRuleDetailData);
-					me.lookupReference('effectiveDate').setValue(new Date(effectiveDate));
+					me.lookupReference('effectiveDate').setValue(effectiveDate);
 					
 					//mp rule meal detail data
 					var mpRuleMealDetailData = records[0].get('mpRuleHeaderDetailDtoList');

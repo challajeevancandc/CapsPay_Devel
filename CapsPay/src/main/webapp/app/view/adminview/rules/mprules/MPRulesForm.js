@@ -709,9 +709,9 @@ Ext.define('CapsPay.view.adminview.rules.mprules.MPRulesForm', {
 			value : '0.00'
 		}, {
 			columnWidth : .05,
-			xtype : 'numberfield',
+			xtype : 'customnumberfield',
 			hideTrigger : true,
-			allowDecimals : false,
+			decimalPrecision : 0,
 			maxLength : 2,
 			minValue : 0,
 			name : 'mealIntervals',
@@ -855,8 +855,9 @@ Ext.define('CapsPay.view.adminview.rules.mprules.MPRulesForm', {
 			name : 'mealInterval5PayHour'
 		}, {
 			columnWidth : .07,
-			xtype : 'numberfield',
+			xtype : 'customnumberfield',
 			maxLength : 3,
+			decimalPrecision : 0,
 			name : 'mealIntervalXMaximum',
 			hideTrigger : true,
 			padding : '5 0 0 15',
@@ -916,9 +917,9 @@ Ext.define('CapsPay.view.adminview.rules.mprules.MPRulesForm', {
 			value : '0.00'
 		}, {
 			columnWidth : .05,
-			xtype : 'numberfield',
+			xtype : 'customnumberfield',
+			decimalPrecision : 0,
 			hideTrigger : true,
-			allowDecimals : false,
 			maxLength : 2,
 			minValue : 0,
 			name : 'mealIntervals',
@@ -1061,9 +1062,9 @@ Ext.define('CapsPay.view.adminview.rules.mprules.MPRulesForm', {
 			name : 'mealInterval5PayHour'
 		}, {
 			columnWidth : .07,
-			xtype : 'numberfield',
+			xtype : 'customnumberfield',
 			maxLength : 3,
-			allowDecimals : false,
+			decimalPrecision : 0,
 			name : 'mealIntervalXMaximum',
 			hideTrigger : true,
 			padding : '5 0 0 15',
@@ -1124,12 +1125,12 @@ Ext.define('CapsPay.view.adminview.rules.mprules.MPRulesForm', {
 			value : '0.00'
 		}, {
 			columnWidth : .05,
-			xtype : 'numberfield',
+			xtype : 'customnumberfield',
 			hideTrigger : true,
 			maxLength : 2,
 			minValue : 0,
 			name : 'mealIntervals',
-			allowDecimals : false,
+			decimalPrecision : 0,
 			value : '0'
 		}, {
 			columnWidth : .07,
@@ -1263,10 +1264,10 @@ Ext.define('CapsPay.view.adminview.rules.mprules.MPRulesForm', {
 			name : 'mealInterval5PayHour'
 		}, {
 			columnWidth : .07,
-			xtype : 'numberfield',
+			xtype : 'customnumberfield',
 			maxLength : 3,
-			allowDecimals : false,
 			name : 'mealIntervalXMaximum',
+			decimalPrecision : 0,
 			hideTrigger : true,
 			padding : '5 0 0 15',
 			minValue : 0,
