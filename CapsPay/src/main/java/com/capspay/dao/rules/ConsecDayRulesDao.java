@@ -3,6 +3,7 @@ package com.capspay.dao.rules;
 import java.util.Date;
 import java.util.List;
 
+import com.capspay.dto.combo.RulesEffectiveDateComboDto;
 import com.capspay.dto.rules.ConsecDayRulesDetailDto;
 import com.capspay.dto.rules.ConsecDayRulesDto;
 import com.capspay.model.rules.ConsecDayRules;
@@ -16,7 +17,7 @@ public interface ConsecDayRulesDao {
 	
 	ConsecDayRules saveOrUpdateConsecDayRules(ConsecDayRules consecDayRules);
 	
-	List<Object> getConsecDayRuleEfectiveDateList(Long consecutiveDayRuleId);
+	List<RulesEffectiveDateComboDto> getConsecDayRuleEfectiveDateList(Long consecutiveDayRuleId);
 	
 	List<ConsecDayRulesDetailDto> getConsecDayRuleHeaderDetailsList(Long consecutiveDayRuleId, Date effectiveDate);
 	

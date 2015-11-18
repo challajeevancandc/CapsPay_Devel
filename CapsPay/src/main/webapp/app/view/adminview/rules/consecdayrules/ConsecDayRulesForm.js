@@ -162,31 +162,35 @@ Ext.define('CapsPay.view.adminview.rules.consecdayrules.ConsecDayRulesForm', {
 			border : '0 0 0 0',
 			items : [ {
 				xtype : 'fieldcontainer',
-				fieldLabel : 'Effective Date',
 				layout : 'hbox',
 				defaults : {
 					padding : '0 0 0 0'
 				},
 				items : [ {
-					xtype : 'datefield',
-					width : 100,
+		    		xtype : 'datefield',
+					fieldLabel : 'Effective Date',
+					width : '40%',
+					maxWidth : 300,
 					allowBlank : false,
 					format : Helper.getDefaultDateFormat(),
 					reference : 'effectiveDate',
 					name : 'effectiveDate'
-				}, {
+		    	}, {
 					xtype : 'combo',
 					selectOnFocus : true,
-					width : 100,
-					padding : '0 0 0 10',
+					fieldLabel : 'Effective-Dated Rows',
 					valueField : 'effectiveDate',
 					displayField : 'effectiveDate',
-					reference : 'effectiveDateList',
+					labelWidth : 140,
+					margin : '0 0 0 10',
+					width : '40%',
+					maxWidth : 250,
 					queryMode : 'local',
 					bind : {
-						store : '{consecDayRuleEfectiveDateComboList}'
+						store  : '{consecDayRuleEfectiveDateComboList}'
 					},
 					submitValue : false,
+					reference : 'effectiveDateList',
 					name : 'effectiveDate',
 					listeners : {
 						select : 'onEffectiveDateSelect'
@@ -1058,7 +1062,7 @@ Ext.define('CapsPay.view.adminview.rules.consecdayrules.ConsecDayRulesForm', {
 			}, {
 				xtype : 'displayfield',
 				submitValue : false,
-				name : 'updateUser'
+				name : 'userId'
 			}, {
 				xtype : 'displayfield',
 				submitValue : false,

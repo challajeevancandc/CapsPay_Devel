@@ -19,8 +19,11 @@
 				COALESCE(t1.is_work, 0) AS isWork,
 				t1.deleted AS deleted,
 				t1.update_count AS updateCount,
-				t1.update_user AS updateUser
+				t1.update_user AS updateUser,
+				t2.user_id AS userId,
+				t1.update_datetime AS updateDatetime
 		FROM hg_consec_day_rule t1
+		LEFT OUTER JOIN sys_security_user t2 ON t1.update_user = t2.idsecurity_user
 		WHERE t1.deleted = 0
 		ORDER BY t1.rule_name; 
 	
@@ -33,6 +36,8 @@
 		WHERE t1.idhg_consec_day_rule = #{consecutiveDayRuleId}
 			AND deleted = 0
 		ORDER BY t1.effective_date DESC
+		OFFSET 0 ROWS 
+			FETCH NEXT 50 ROWS ONLY
 		
 	</select>
 	

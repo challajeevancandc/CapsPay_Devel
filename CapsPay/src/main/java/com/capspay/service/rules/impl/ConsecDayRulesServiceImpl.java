@@ -84,16 +84,7 @@ public class ConsecDayRulesServiceImpl extends ConcurrencyControllServiceUtility
 	public List<RulesEffectiveDateComboDto> getConsecDayRuleEfectiveDateList(Long consecutiveDayRuleId) throws Exception {
 		logger.info("ConsecDayRulesServiceImpl -> getConsecDayRuleEfectiveDateList");
 		try {
-			List<RulesEffectiveDateComboDto> consecDayRuleEfectiveDates = new ArrayList<RulesEffectiveDateComboDto>();
-			List<Object> effectiveDateList = consecDayRulesDao.getConsecDayRuleEfectiveDateList(consecutiveDayRuleId);
-			int count = 0;
-			for (Object object : effectiveDateList) {
-				RulesEffectiveDateComboDto effectiveDate = new RulesEffectiveDateComboDto();
-				effectiveDate.setEffectiveDate(object.toString());
-				effectiveDate.setId(count++);
-				consecDayRuleEfectiveDates.add(effectiveDate);
-			}
-			return consecDayRuleEfectiveDates;
+			return consecDayRulesDao.getConsecDayRuleEfectiveDateList(consecutiveDayRuleId);
 		} catch (Exception e) {
 			e.printStackTrace();
 			throw e;
@@ -104,6 +95,7 @@ public class ConsecDayRulesServiceImpl extends ConcurrencyControllServiceUtility
 	public List<ConsecDayRulesDetailDto> getConsecDayRuleHeaderDetailsList(Long consecutiveDayRuleId, String effectiveDate) throws Exception {
 		logger.info("ConsecDayRulesServiceImpl -> getConsecDayRuleHeaderDetailsList");
 		try {
+			System.out.println("effectiveDate:: "+effectiveDate);
 			Date dbEffectiveDate = null;
 			if (!StringUtils.isEmpty(effectiveDate)) {
 				dbEffectiveDate = DateUtil.parseDate(effectiveDate);

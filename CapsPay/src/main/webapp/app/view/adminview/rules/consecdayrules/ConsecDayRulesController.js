@@ -18,9 +18,9 @@ Ext.define('CapsPay.view.adminview.rules.consecdayrules.ConsecDayRulesController
 	
 	onEffectiveDateSelect : function(combo, record, eOpts){
 		Helper.showProgressWin('Loading...','Please wait...');
-		this.lookupReference('effectiveDate').setValue(new Date(record.get('effectiveDate')));
+		this.lookupReference('effectiveDate').setValue(record.get('effectiveDate'));
 		this.fetchConsecDayRuleDetail(this.consecutiveDayRuleId, record.get('effectiveDate').toString());
-		this.currentEffectiveDate = Ext.util.Format.date(new Date(record.get('effectiveDate')), Helper.getDefaultDateFormat());
+		this.currentEffectiveDate = record.get('effectiveDate');//Ext.util.Format.date(new Date(record.get('effectiveDate')), Helper.getDefaultDateFormat());
 	},
 	
 	// On Grid Data selection populate detail form
@@ -46,14 +46,15 @@ Ext.define('CapsPay.view.adminview.rules.consecdayrules.ConsecDayRulesController
 			consecDayRuleEffectiveDateComboStore.load(function(records,operation,success){
 				if(success){
 					if(records.length > 0){
-						me.lookupReference('effectiveDateList').setValue(consecDayRuleEffectiveDateComboStore.first().data.effectiveDate);
-						me.lookupReference('effectiveDate').setValue(new Date(consecDayRuleEffectiveDateComboStore.first().data.effectiveDate));
+						/*me.lookupReference('effectiveDateList').setValue(consecDayRuleEffectiveDateComboStore.first().data.effectiveDate);
+						me.lookupReference('effectiveDate').setValue(new Date(consecDayRuleEffectiveDateComboStore.first().data.effectiveDate));*/
+						//load consecutive day rule detail
+						me.fetchConsecDayRuleDetail(selectedRecord.get('consecutiveDayRuleId'), null);
 					}
 				}
 			});
 			
-			//load consecutive day rule detail
-			me.fetchConsecDayRuleDetail(selectedRecord.get('consecutiveDayRuleId'),null);
+			
 		}
 	},
 	
@@ -83,10 +84,17 @@ Ext.define('CapsPay.view.adminview.rules.consecdayrules.ConsecDayRulesController
 							var consecDayRuleDetailModel = Ext.create('CapsPay.model.rules.ConsecDayRuleDetail');
 							Ext.apply(consecDayRuleDetailModel.data,consecDayRuleDetailData[i].data);
 							if(consecDayRuleDetailModel.get('effectiveDate')){
-								effectiveDate = Ext.util.Format.date(new Date(consecDayRuleDetailModel.get('effectiveDate')), Helper.getDefaultDateFormat());
+								effectiveDate = consecDayRuleDetailModel.get('effectiveDate');//Ext.util.Format.date(new Date(consecDayRuleDetailModel.get('effectiveDate')), Helper.getDefaultDateFormat());
 								me.currentEffectiveDate = effectiveDate;
 							}
-							me.lookupReference('effectiveDate').setValue(new Date(effectiveDate));
+							me.lookupReference('effectiveDate').setValue(effectiveDate);
+							if(me.lookupReference('effectiveDateList').getStore().getCount() > 0){
+								var effectiveDateListStore = me.lookupReference('effectiveDateList').getStore();
+								var index = effectiveDateListStore.findExact('effectiveDate', effectiveDate);
+								if (index > -1) {
+									me.lookupReference('effectiveDateList').select(effectiveDateListStore.getAt(index));
+								}
+							}
 							if(consecDayRuleDetailData[i].data.dayType == '1' ){
 								me.lookupReference('dayType1Form').loadRecord(consecDayRuleDetailModel);
 							}
