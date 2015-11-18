@@ -35,7 +35,7 @@ Ext.define('CapsPay.view.adminview.rules.nightpremiumassignment.NightPremiumAssi
 								'contractId' : contractNameCmb.getValue()
 							});
 							prodFeeStore.load();
-							// me.populateWorkZone(cmb.getSelectedRecord().get('contractType'));
+							 me.populateWorkZone(cmb.getSelectedRecord().get('contractType'));
 							// Searching the save button
 							var saveBtn = Ext.ComponentQuery.query('button[text="Save"]', cmb.up('tabpanel').getActiveTab())[0];
 							if (saveBtn) {
@@ -50,7 +50,7 @@ Ext.define('CapsPay.view.adminview.rules.nightpremiumassignment.NightPremiumAssi
 							// To populate WORK zone List based on UnionLocalId
 							// and contractType
 							workZoneStore.getProxy().setExtraParams({
-								'contractType' : '',
+								'contractType' : contractType,
 								'unionLocalId' : 0
 							});
 							workZoneStore.load();
