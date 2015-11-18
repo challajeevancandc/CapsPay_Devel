@@ -81,7 +81,7 @@ Ext.define('CapsPay.view.adminview.rules.fringeruleassignment.FringeRuleAssignme
 							store : '{contractUnionScheduleComboListByUnionId}'
 						},
 						valueField : 'contractUnionScheduleId',
-						displayField : 'scheduleName',
+						displayField : 'scheduleCode',
 						queryMode : 'local',
 						forceSelection : true,
 						name : 'contractUnionScheduleId',
@@ -100,6 +100,13 @@ Ext.define('CapsPay.view.adminview.rules.fringeruleassignment.FringeRuleAssignme
 						},
 						valueField : 'contractUnionScheduleOccupationId',
 						displayField : 'occupationCode',
+						tpl: Ext.create('Ext.XTemplate',
+				                  '<tpl for=".">',
+				                   '<div class="x-boundlist-item">',
+				                     '{occupationCode} - {description}',
+				                   '</div>',
+				                  '</tpl>'
+						),
 						queryMode : 'local',
 						forceSelection : true,
 						reference : 'scheduleOccupationCmb',
@@ -177,6 +184,7 @@ Ext.define('CapsPay.view.adminview.rules.fringeruleassignment.FringeRuleAssignme
 						valueField : 'prodValue',
 						displayField : 'prodValue',
 						queryMode : 'local',
+						forceSelection : true,
 //						listConfig : {
 //							minWidth : 200
 //						},
@@ -211,6 +219,7 @@ Ext.define('CapsPay.view.adminview.rules.fringeruleassignment.FringeRuleAssignme
 					allowBlank : false,
 					fieldLabel : 'Day Type',
 					valueField : 'workStatus',
+					forceSelection : true,
 					displayField : 'workStatusDescription',
 					queryMode : 'local',
 					maxWidth : 300,
@@ -231,6 +240,7 @@ Ext.define('CapsPay.view.adminview.rules.fringeruleassignment.FringeRuleAssignme
 					queryMode : 'local',
 					displayField : 'workStatusDescription',
 					valueField : 'workStatusDescription',
+					forceSelection : true,
 					padding : '0 0 0 20',
 					 bind : {
 					 store : '{dayTypeStatusComboList}'
