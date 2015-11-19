@@ -33,24 +33,20 @@ Ext.define('CapsPay.view.adminview.rules.consecdayrules.ConsecDayRulesController
 	},
 
 	onPayBand1Select : function(){
-		debugger;
 		var me = this;
 		me.enableAndDisablePayBandDependentField('payBandCombo1', 'payCodeCombo1', 'payRateSrcCombo1', 'payHoursField1');
 	},
 	
 	onPayBand2Select : function() {
-		debugger;
 		var me = this;
 		me.enableAndDisablePayBandDependentField('payBandCombo2', 'payCodeCombo2', 'payRateSrcCombo2', 'payHoursField2');
 	},
 	onPayBand3Select : function() {
-		debugger;
 		var me = this;
 		me.enableAndDisablePayBandDependentField('payBandCombo3', 'payCodeCombo3', 'payRateSrcCombo3', 'payHoursField3');
 	},
 	
 	onPayBand4Select : function() {
-		debugger;
 		var me = this;
 		me.enableAndDisablePayBandDependentField('payBandCombo4', 'payCodeCombo4', 'payRateSrcCombo4', 'payHoursField4');
 	},
@@ -367,7 +363,6 @@ Ext.define('CapsPay.view.adminview.rules.consecdayrules.ConsecDayRulesController
 	},
 	
 	isWorkChecked : function(checkbox, newValue, oldValue, eOpts) {
-		debugger;
 		if (newValue) {
 			this.lookupReference('cbCountsToConsec1').setValue(true);
 			this.lookupReference('cbCountsToConsec2').setValue(false);
