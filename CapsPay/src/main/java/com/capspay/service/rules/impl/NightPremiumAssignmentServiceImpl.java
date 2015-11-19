@@ -67,8 +67,14 @@ public class NightPremiumAssignmentServiceImpl extends ConcurrencyControllServic
 				nightPremiumAssignment.setUpdateCount(nightPremiumAssignmentDto.getUpdateCount() + 1);
 			}
 			nightPremiumAssignment.setUpdateDatetime(new Date());
-			if (nightPremiumAssignment.getDeleted() == 1 && nightPremiumAssignment.getContractUnionScheduleOccupationId() == 0) {
+			if (nightPremiumAssignment.getContractUnionScheduleOccupationId() == null || nightPremiumAssignment.getContractUnionScheduleOccupationId() == 0) {
 				nightPremiumAssignment.setContractUnionScheduleOccupationId(null);
+			}
+			if (nightPremiumAssignment.getContractUnionId() == null || nightPremiumAssignment.getContractUnionId() == 0) {
+				nightPremiumAssignment.setContractUnionId(null);
+			}
+			if (nightPremiumAssignment.getContractUnionScheduleId() == null || nightPremiumAssignment.getContractUnionScheduleId() == 0) {
+				nightPremiumAssignment.setContractUnionScheduleId(null);
 			}
 			nightPremiumAssignment.setEffectiveDate(effectiveDate);
 			nightPremiumAssignment.setWorkState("");
