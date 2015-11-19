@@ -66,6 +66,7 @@ public class ConsecDayRuleAssignmentServiceImpl extends ConcurrencyControllServi
 			} else {
 				consecDayRuleAssignment.setUpdateCount(consecDayRuleAssignmentDto.getUpdateCount() + 1);
 			}
+		
 			consecDayRuleAssignment.setUpdateDatetime(new Date());
 			if (consecDayRuleAssignment.getContractUnionId() == null || consecDayRuleAssignment.getContractUnionId() == 0) {
 				consecDayRuleAssignment.setContractUnionId(null);
@@ -76,6 +77,8 @@ public class ConsecDayRuleAssignmentServiceImpl extends ConcurrencyControllServi
 			if (consecDayRuleAssignment.getContractUnionScheduleOccupationId() == null || consecDayRuleAssignment.getContractUnionScheduleOccupationId() == 0) {
 				consecDayRuleAssignment.setContractUnionScheduleOccupationId(null);
 			}
+			consecDayRuleAssignment.setUpdateDatetime(new Date());
+			
 			consecDayRuleAssignment = consecDayRuleAssignmentDao.saveOrUpdateConsecDayRuleAssignment(consecDayRuleAssignment);
 			BeanUtils.copyProperties(consecDayRuleAssignment, consecDayRuleAssignmentDto);
 			return consecDayRuleAssignmentDto;

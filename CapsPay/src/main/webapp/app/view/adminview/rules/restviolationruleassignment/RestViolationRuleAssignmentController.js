@@ -21,11 +21,12 @@ Ext.define('CapsPay.view.adminview.rules.restviolationruleassignment.RestViolati
 	},
 	
 	onContractNameSelect : function(cmb, rec, eOpts) {
-		this.loadMealPenaltyRuleList(true);
+		this.loadRestViolationRuleList(true);
 	},
 	
-	loadMealPenaltyRuleList : function(isGridListReload) {
+	loadRestViolationRuleList : function(isGridListReload) {
 		var me = this;
+		me.resetFormFields(me.lookupReference('restViolationRuleAssignmentForm'));
 		me.clearComboStore(true, true, true, true);
 		var contractNameCmb = this.lookupReference('contractComboForRVRuleAssignment');
 		var unionLocalStore = this.getStore('contractUnionComboListByContractId');
@@ -176,14 +177,14 @@ Ext.define('CapsPay.view.adminview.rules.restviolationruleassignment.RestViolati
 	
 	// Refreshing the grid data
 	onRefreshBtnClick : function(btn) {
-		this.loadMealPenaltyRuleList(true);
+		this.loadRestViolationRuleList(true);
 		this.reloadGrid(this.lookupReference('restViolationRuleAssignmentGrid'), this.lookupReference('restViolationRuleAssignmentForm'));
 	},
 	
 	// Reseting the form
 	onClearBtnClick : function(btn) {
 		var me = this;
-		this.loadMealPenaltyRuleList(false);
+		this.loadRestViolationRuleList(false);
 		me.resetFormFields(me.lookupReference('restViolationRuleAssignmentForm'));
 	},
 	
@@ -256,7 +257,7 @@ Ext.define('CapsPay.view.adminview.rules.restviolationruleassignment.RestViolati
 									var uniqueFieldNameToSearch = modelObj.getIdProperty();
 									var uniqueValueToSearch = modelObj.get(uniqueFieldNameToSearch);
 									me.updateStoreRecord(operation, record, currentGrid, currentForm,uniqueFieldNameToSearch,uniqueValueToSearch);
-									me.loadMealPenaltyRuleList(false);
+									me.loadRestViolationRuleList(false);
 								}
 								else {
 									// reload grid data if isGridListRefresh = true
