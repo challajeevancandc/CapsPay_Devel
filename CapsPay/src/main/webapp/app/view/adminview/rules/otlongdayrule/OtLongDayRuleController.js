@@ -13,9 +13,9 @@ Ext.define('CapsPay.view.adminview.rules.otlongdayrule.OtLongDayRuleController',
 	
 	onEffectiveDateSelect : function(combo, record, eOpts){
 		Helper.showProgressWin('Loading...','Please wait...');
-		this.lookupReference('effectiveDate').setValue(new Date(record.get('effectiveDate')));
+		this.lookupReference('effectiveDate').setValue(record.get('effectiveDate'));
 		this.fetchOtLongDayDetail(this.otLongDayRuleId, record.get('effectiveDate').toString());
-		this.currentEffectiveDate = Ext.util.Format.date(new Date(record.get('effectiveDate')), Helper.getDefaultDateFormat());
+		this.currentEffectiveDate = record.get('effectiveDate');
 	},
 	
 	// On Grid Data selection populate detail form
@@ -42,7 +42,7 @@ Ext.define('CapsPay.view.adminview.rules.otlongdayrule.OtLongDayRuleController',
 				if(success){
 					if(records.length > 0){
 						me.lookupReference('effectiveDateList').setValue(otLongDayRuleEfectiveDateComboStore.first().data.effectiveDate);
-						me.lookupReference('effectiveDate').setValue(new Date(otLongDayRuleEfectiveDateComboStore.first().data.effectiveDate));
+						me.lookupReference('effectiveDate').setValue(otLongDayRuleEfectiveDateComboStore.first().data.effectiveDate);
 						//load ot long day rule detail
 						me.fetchOtLongDayDetail(selectedRecord.get('otLongDayRuleId'),me.lookupReference('effectiveDate').getRawValue());
 					}
@@ -77,10 +77,10 @@ Ext.define('CapsPay.view.adminview.rules.otlongdayrule.OtLongDayRuleController',
 							var otLongDayDetailModel = Ext.create('CapsPay.model.rules.OtLongDayRuleDetail');
 							Ext.apply(otLongDayDetailModel.data,otLongDayDetailData[i].data);
 							if(otLongDayDetailModel.get('effectiveDate')){
-								effectiveDate = Ext.util.Format.date(new Date(otLongDayDetailModel.get('effectiveDate')), Helper.getDefaultDateFormat());
+								effectiveDate = Ext.util.Format.date(otLongDayDetailModel.get('effectiveDate')), Helper.getDefaultDateFormat();
 								me.currentEffectiveDate = effectiveDate;
 							}
-							me.lookupReference('effectiveDate').setValue(new Date(effectiveDate));
+							me.lookupReference('effectiveDate').setValue(effectiveDate);
 							if(otLongDayDetailData[i].data.bandNumber == '1' ){
 								me.lookupReference('bandNumber1Form').loadRecord(otLongDayDetailModel);
 							}
@@ -108,7 +108,7 @@ Ext.define('CapsPay.view.adminview.rules.otlongdayrule.OtLongDayRuleController',
 			if(this.currentEffectiveDate != this.lookupReference('effectiveDate').getRawValue()){
 				var recordIndex = effeticeDateListStore.findExact('effectiveDate', this.lookupReference('effectiveDate').getRawValue());
 				if(recordIndex > -1){
-					Helper.showMessage('Information','That effective date already exist - select it from the drop-down before making changes',null,Ext.MessageBox.INFO)
+					Helper.showMessage('Information','That effective date already exist - select it from the drop-down before making changes',null,Ext.MessageBox.INFO);
 				} else { // create new effective date
 					this.formFieldValues = me.updateDetailId(this.formFieldValues, true);
 					me.getConfirmation('Do you want to create a new effective-dated row?','Confirm');
@@ -153,7 +153,6 @@ Ext.define('CapsPay.view.adminview.rules.otlongdayrule.OtLongDayRuleController',
 	},
 	
 	prepareRequestObject : function(){
-		var me = this;	
 		this.currentForm = this.lookupReference('otLongDayRuleForm');
 		this.currentGrid = this.lookupReference('otLongDayRuleGrid');
 		var otLongDayDetail = this.lookupReference('otLongDayRuleInfoForm').getValues();

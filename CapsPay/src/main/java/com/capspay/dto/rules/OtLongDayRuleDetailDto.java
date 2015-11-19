@@ -1,7 +1,6 @@
 package com.capspay.dto.rules;
 
 import java.io.Serializable;
-import java.util.Date;
 
 public class OtLongDayRuleDetailDto implements Serializable {
 
@@ -9,7 +8,7 @@ public class OtLongDayRuleDetailDto implements Serializable {
 	
 	private Long otLongDayRuleDetailId;
 	private Long otLongDayRuleId;
-	private Date effectiveDate;
+	private String effectiveDate;
 	private Integer bandNumber;
 	private Integer intervals;
 	private Integer lengthInMinutes;
@@ -39,11 +38,11 @@ public class OtLongDayRuleDetailDto implements Serializable {
 		this.otLongDayRuleId = otLongDayRuleId;
 	}
 
-	public Date getEffectiveDate() {
+	public String getEffectiveDate() {
 		return effectiveDate;
 	}
 
-	public void setEffectiveDate(Date effectiveDate) {
+	public void setEffectiveDate(String effectiveDate) {
 		this.effectiveDate = effectiveDate;
 	}
 
