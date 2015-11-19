@@ -136,8 +136,10 @@ Ext.define('CapsPay.view.adminview.rules.sicktimeaccrualrules.SickTimeAccrualRul
 								hideTrigger : true,
 								keyNavEnabled : false,
 								mouseWheelEnabled : false,
+								allowDecimals : false,
 								labelWidth : 130,
 								maxWidth : 250,
+								maxLength : 4,
 								name : 'employeeMinimumWorkHours'
 							}, {
 								xtype : 'numberfield',
@@ -147,8 +149,10 @@ Ext.define('CapsPay.view.adminview.rules.sicktimeaccrualrules.SickTimeAccrualRul
 								hideTrigger : true,
 								keyNavEnabled : false,
 								mouseWheelEnabled : false,
+								allowDecimals : false,
 								labelWidth : 130,
 								maxWidth : 250,
+								maxLength : 4,
 								name : 'minimumEmployeeCount'
 							}, {
 								xtype : 'numberfield',
@@ -158,8 +162,10 @@ Ext.define('CapsPay.view.adminview.rules.sicktimeaccrualrules.SickTimeAccrualRul
 								hideTrigger : true,
 								keyNavEnabled : false,
 								mouseWheelEnabled : false,
+								allowDecimals : false,
 								labelWidth : 130,
 								maxWidth : 250,
+								maxLength : 4,
 								name : 'accrualRate'
 							}, {
 								xtype : 'checkbox',
@@ -201,7 +207,9 @@ Ext.define('CapsPay.view.adminview.rules.sicktimeaccrualrules.SickTimeAccrualRul
 								hideTrigger : true,
 								keyNavEnabled : false,
 								mouseWheelEnabled : false,
+								allowDecimals : false,
 								labelWidth : 130,
+								maxLength : 4,
 								maxWidth : 250,
 								name : 'employeeMinimumWorkDays'
 							}, {
@@ -212,8 +220,10 @@ Ext.define('CapsPay.view.adminview.rules.sicktimeaccrualrules.SickTimeAccrualRul
 								hideTrigger : true,
 								keyNavEnabled : false,
 								mouseWheelEnabled : false,
+								allowDecimals : false,
 								maxWidth : 250,
 								labelWidth : 130,
+								maxLength : 4,
 								name : 'maximumEmployeeCount'
 							}, {
 								xtype : 'numberfield',
@@ -223,8 +233,10 @@ Ext.define('CapsPay.view.adminview.rules.sicktimeaccrualrules.SickTimeAccrualRul
 								hideTrigger : true,
 								keyNavEnabled : false,
 								mouseWheelEnabled : false,
+								allowDecimals : false,
 								maxWidth : 250,
 								labelWidth : 130,
+								maxLength : 4,
 								name : 'accrualMinimumHours'
 							}, {
 								xtype : 'checkbox',
@@ -243,8 +255,10 @@ Ext.define('CapsPay.view.adminview.rules.sicktimeaccrualrules.SickTimeAccrualRul
 								hideTrigger : true,
 								keyNavEnabled : false,
 								mouseWheelEnabled : false,
+								allowDecimals : false,
 								maxWidth : 250,
 								labelWidth : 130,
+								maxLength : 4,
 								name : 'rehiredMonths'
 							} ]
 						}, {
@@ -268,8 +282,10 @@ Ext.define('CapsPay.view.adminview.rules.sicktimeaccrualrules.SickTimeAccrualRul
 								hideTrigger : true,
 								keyNavEnabled : false,
 								mouseWheelEnabled : false,
+								allowDecimals : false,
 								maxWidth : 250,
 								labelWidth : 150,
+								maxLength : 4,
 								name : 'employeeMinimumWeeklyWorkHours'
 							}, {
 								xtype : 'numberfield',
@@ -279,8 +295,10 @@ Ext.define('CapsPay.view.adminview.rules.sicktimeaccrualrules.SickTimeAccrualRul
 								hideTrigger : true,
 								keyNavEnabled : false,
 								mouseWheelEnabled : false,
+								allowDecimals : false,
 								maxWidth : 250,
 								labelWidth : 150,
+								maxLength : 4,
 								name : 'waitPeriodDays'
 							}, {
 								xtype : 'numberfield',
@@ -290,8 +308,10 @@ Ext.define('CapsPay.view.adminview.rules.sicktimeaccrualrules.SickTimeAccrualRul
 								hideTrigger : true,
 								keyNavEnabled : false,
 								mouseWheelEnabled : false,
+								allowDecimals : false,
 								maxWidth : 250,
 								labelWidth : 150,
+								maxLength : 4,
 								name : 'maximumAccrualPerYear'
 							} ]
 						} ]
