@@ -275,6 +275,7 @@ Ext.define('CapsPay.view.adminview.rules.consecdayrules.ConsecDayRulesController
 	},
 	
 	onClearBtnClick : function(){
+		var me = this;
 		this.formFieldValues = '';
 		this.consecutiveDayRuleId = null;
 		this.currentEffectiveDate = null;
@@ -294,6 +295,10 @@ Ext.define('CapsPay.view.adminview.rules.consecdayrules.ConsecDayRulesController
 		this.lookupReference('effectiveDateList').getStore().removeAll();
 		this.lookupReference('consecDayRulesForm').reset();
 		
+		me.enableAndDisablePayBandDependentField('payBandCombo1', 'payCodeCombo1', 'payRateSrcCombo1', 'payHoursField1');
+		me.enableAndDisablePayBandDependentField('payBandCombo2', 'payCodeCombo2', 'payRateSrcCombo2', 'payHoursField2');
+		me.enableAndDisablePayBandDependentField('payBandCombo3', 'payCodeCombo3', 'payRateSrcCombo3', 'payHoursField3');
+		me.enableAndDisablePayBandDependentField('payBandCombo4', 'payCodeCombo4', 'payRateSrcCombo4', 'payHoursField4');
 		
 	},
 	
