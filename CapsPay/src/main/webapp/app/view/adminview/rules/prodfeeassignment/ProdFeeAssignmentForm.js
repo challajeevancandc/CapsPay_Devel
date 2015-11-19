@@ -26,7 +26,7 @@ Ext.define('CapsPay.view.adminview.rules.prodfeeassignment.ProdFeeAssignmentForm
 			/* hidden field is used to save the form */
 			{
 				xtype : 'customtextfield',
-				fieldLabel : 'Idhg Prod Fee Rule Assignment',
+				fieldLabel : 'Prod Fee Rule Assignment Id',
 				hidden : true,
 				name : 'productionFeeAssignemntId',
 				anchor : '70%'
@@ -48,7 +48,6 @@ Ext.define('CapsPay.view.adminview.rules.prodfeeassignment.ProdFeeAssignmentForm
 					minWidth : 300
 				},
 				maxWidth : 400,
-				allowBlank : false,
 				forceSelection : true,
 				valueField : 'contractUnionId',
 				displayField : 'unionId',
@@ -63,7 +62,6 @@ Ext.define('CapsPay.view.adminview.rules.prodfeeassignment.ProdFeeAssignmentForm
 				selectOnFocus : true,
 				fieldLabel : 'Schedule',
 				maxWidth : 400,
-				allowBlank : false,
 				bind : {
 					store : '{contractUnionScheduleComboListByUnionId}'
 				},

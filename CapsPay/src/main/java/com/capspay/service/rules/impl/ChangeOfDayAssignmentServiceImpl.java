@@ -67,14 +67,20 @@ public class ChangeOfDayAssignmentServiceImpl extends ConcurrencyControllService
 				changeOfDayAssignment.setUpdateCount(changeOfDayAssignmentDto.getUpdateCount() + 1);
 			}
 			changeOfDayAssignment.setUpdateDatetime(new Date());
-			if (changeOfDayAssignment.getDeleted() == 1 && changeOfDayAssignment.getContractUnionScheduleOccupationId() == 0) {
+			
+			if (changeOfDayAssignment.getContractUnionId() == null || changeOfDayAssignment.getContractUnionId() == 0) {
+				changeOfDayAssignment.setContractUnionId(null);
+			}
+			if (changeOfDayAssignment.getContractUnionScheduleId() == null || changeOfDayAssignment.getContractUnionScheduleId() == 0) {
+				changeOfDayAssignment.setContractUnionScheduleId(null);
+			}
+			if (changeOfDayAssignment.getContractUnionScheduleOccupationId() == null || changeOfDayAssignment.getContractUnionScheduleOccupationId() == 0) {
 				changeOfDayAssignment.setContractUnionScheduleOccupationId(null);
 			}
 		
 			changeOfDayAssignment = this.changeOfDayAssignmentDao.saveOrUpdateChangeOfDayAssignment(changeOfDayAssignment);
 			BeanUtils.copyProperties(changeOfDayAssignment,changeOfDayAssignmentDto);
 			return changeOfDayAssignmentDto;
-
 		} catch (Exception e) {
 			e.printStackTrace();
 			throw e;

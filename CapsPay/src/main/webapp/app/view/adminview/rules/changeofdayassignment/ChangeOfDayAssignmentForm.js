@@ -61,7 +61,6 @@ Ext.define('CapsPay.view.adminview.rules.changeofdayassignment.ChangeOfDayAssign
 							minWidth : 300
 						},
 						maxWidth : 400,
-						allowBlank : false,
 						forceSelection : true,
 						valueField : 'contractUnionId',
 						displayField : 'unionId',
@@ -76,7 +75,6 @@ Ext.define('CapsPay.view.adminview.rules.changeofdayassignment.ChangeOfDayAssign
 						selectOnFocus : true,
 						fieldLabel : 'Schedule',
 						maxWidth : 400,
-						allowBlank : false,
 						bind : {
 							store : '{contractUnionScheduleComboListByUnionId}'
 						},
@@ -94,7 +92,6 @@ Ext.define('CapsPay.view.adminview.rules.changeofdayassignment.ChangeOfDayAssign
 						selectOnFocus : true,
 						fieldLabel : 'Occ Code',
 						maxWidth : 400,
-						reference : 'scheduleOccupationCmb', 
 						bind : {
 							store : '{contractUnionScheduleOccupationComboListByScheduleId}'
 						},

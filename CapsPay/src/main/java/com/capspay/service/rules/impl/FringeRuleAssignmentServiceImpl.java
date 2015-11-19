@@ -63,8 +63,14 @@ public class FringeRuleAssignmentServiceImpl extends ConcurrencyControllServiceU
 				fringeRuleAssignment.setUpdateCount(fringeRuleAssignmentDto.getUpdateCount() + 1);
 			}
 			fringeRuleAssignment.setUpdateDatetime(new Date());
-			if (fringeRuleAssignment.getDeleted() == 1 && fringeRuleAssignment.getContractUnionScheduleOccupationId() == 0) {
+			if (fringeRuleAssignment.getContractUnionScheduleOccupationId() == null || fringeRuleAssignment.getContractUnionScheduleOccupationId() == 0) {
 				fringeRuleAssignment.setContractUnionScheduleOccupationId(null);
+			}
+			if (fringeRuleAssignment.getContractUnionId() == null || fringeRuleAssignment.getContractUnionId() == 0) {
+				fringeRuleAssignment.setContractUnionId(null);
+			}
+			if (fringeRuleAssignment.getContractUnionScheduleId() == null || fringeRuleAssignment.getContractUnionScheduleId() == 0) {
+				fringeRuleAssignment.setContractUnionScheduleId(null);
 			}
 		
 			fringeRuleAssignment = this.fringeRuleAssignmentDao.saveOrUpdateFringeRuleAssignment(fringeRuleAssignment);
