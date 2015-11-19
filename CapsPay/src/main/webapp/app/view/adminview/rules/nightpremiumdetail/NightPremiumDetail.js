@@ -82,35 +82,41 @@ Ext.define('CapsPay.view.adminview.rules.nightpremiumdetail.NightPremiumDetail',
 			text : 'Call Begin',
 			minWidth : 90,
 			width:100,
+			renderer:  Ext.util.Format.numberRenderer('0.00'),
 			//flex : 1,
 			dataIndex : 'calledToWorkBegin'
 		},{
 			text : 'Call End',
 			minWidth : 70,
 			width:90,
+			renderer:  Ext.util.Format.numberRenderer('0.00'),
 			//flex : 1,
 			dataIndex : 'calledToWorkEnd'
 		},{
 			text : 'NP Begin',
 			minWidth : 80,
 			width:90,
+			renderer:  Ext.util.Format.numberRenderer('0.00'),
 			//flex : 1,
 			dataIndex : 'workDayStartBegin'
 		},{
 			text : 'NP End',
 			minWidth : 70,
 			width:80,
+			renderer:  Ext.util.Format.numberRenderer('0.00'),
 			//flex : 1,
 			dataIndex : 'workDayStartEnd'
 		},{
 			text : 'Premium %',
 			minWidth : 100,
+			renderer:  Ext.util.Format.numberRenderer('0.00'),
 			//flex : 1,
 			dataIndex : 'premiumPercentage'
 		},{
 			text : 'Max Hourly Rate',
 			minWidth : 100,
-			width:110,
+			width:130,
+			renderer:  Ext.util.Format.numberRenderer('0.00'),
 			//flex : 1,
 			dataIndex : 'maximumHourlyRate'
 		},{
