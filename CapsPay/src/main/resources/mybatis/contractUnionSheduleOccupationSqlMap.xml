@@ -152,7 +152,8 @@
 		        t1.update_datetime AS updateDatetime,
 		        t1.update_user AS updateUser,
 		        t2.user_id AS userId,
-		        hgc.contract_name AS contractName
+		        hgc.contract_name AS contractName,
+		        ul.union_id AS unionId
 		FROM    hg_schedule_occupation t1
 		        LEFT JOIN sys_security_user t2 ON t2.idSecurity_user = t1.update_user
 		        INNER JOIN hg_schedule hgs ON hgs.idSchedule = t1.idSchedule
@@ -160,6 +161,7 @@
 		        INNER JOIN hg_union_contract hguc ON hguc.idUnionContract = hgs.idUnionContract
 		                                             AND hguc.deleted = 0
 		        INNER JOIN hg_contract hgc ON hgc.idContract = hguc.idContract
+		        INNER JOIN ax_union_local ul ON ul.idunionlocal = hguc.idunionlocal
 		WHERE   t1.deleted = 0
 		        AND t1.is_active = 1
 		        ${whereClause}

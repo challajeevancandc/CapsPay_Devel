@@ -23,7 +23,7 @@ Ext.define('CapsPay.view.adminview.setup.contractunionscheduleoccupations.Occupa
 	layout : 'border',
 	modal : true,
 	autoShow : true,
-	width : 500,
+	width : 550,
 	height : 500,
 	title : 'Occupation Code Search',
 	layout : {
@@ -81,6 +81,10 @@ Ext.define('CapsPay.view.adminview.setup.contractunionscheduleoccupations.Occupa
 			dataIndex : 'description',
 			flex : 1,
 			minWidth : 200
+		}, {
+			text : 'Union #',
+			dataIndex : 'unionId',
+			minWidth : 100
 		}, {
 			text : 'Occ Code',
 			dataIndex : 'occupationCode',
