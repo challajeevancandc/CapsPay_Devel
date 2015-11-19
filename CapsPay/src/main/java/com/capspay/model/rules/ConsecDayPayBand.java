@@ -20,9 +20,7 @@ import javax.persistence.Table;
  */
 @NamedQueries({
   	@NamedQuery(name="ConsecDayPayBand.getConsecDayPayBandComboListByRules" , 
-  	                      query="SELECT cpb FROM ConsecDayPayBand cpb WHERE cpb.deleted = 0 ORDER BY consecutiveDayPayBandId, payBandName, description "),
-  	@NamedQuery(name="ConsecDayPayBand.getConsecDayPayBandList" , 
-	                      query="SELECT cpb FROM ConsecDayPayBand cpb WHERE cpb.deleted = 0 ORDER BY payBandName")
+  	                      query="SELECT cpb FROM ConsecDayPayBand cpb WHERE cpb.deleted = 0 ORDER BY consecutiveDayPayBandId, payBandName, description ")
 })
 
 
@@ -33,8 +31,6 @@ public class ConsecDayPayBand implements Serializable {
 	private static final long serialVersionUID = 455605796696167995L;
 
 	public static final String GET_CONSEC_DAY_PAY_BAND_COMBO_LIST_BY_RULES = "ConsecDayPayBand.getConsecDayPayBandComboListByRules";
-	
-	public static final String GET_CONSEC_DAY_PAY_BAND_LIST = "ConsecDayPayBand.getConsecDayPayBandList";
 	
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -62,10 +58,6 @@ public class ConsecDayPayBand implements Serializable {
 	@Column(name = "update_user")
 	private Long updateUser;
 	
-	/*@OneToMany(orphanRemoval = true, fetch = FetchType.LAZY, cascade =  CascadeType.PERSIST)
-	@JoinColumn(name="consecutiveDayPayBandId")
-	List<ConsecDayPayBandDetail> consecDayPayBandDetailList;*/
-
 	public Long getConsecutiveDayPayBandId() {
 		return consecutiveDayPayBandId;
 	}
@@ -137,13 +129,5 @@ public class ConsecDayPayBand implements Serializable {
 	public void setUpdateUser(Long updateUser) {
 		this.updateUser = updateUser;
 	}
-
-	/*public List<ConsecDayPayBandDetail> getConsecDayPayBandDetailList() {
-		return consecDayPayBandDetailList;
-	}
-
-	public void setConsecDayPayBandDetailList(List<ConsecDayPayBandDetail> consecDayPayBandDetailList) {
-		this.consecDayPayBandDetailList = consecDayPayBandDetailList;
-	}*/
 
 }

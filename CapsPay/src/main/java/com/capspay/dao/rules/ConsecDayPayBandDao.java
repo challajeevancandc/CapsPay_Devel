@@ -5,6 +5,7 @@ import java.util.List;
 
 import com.capspay.dto.combo.RulesEffectiveDateComboDto;
 import com.capspay.dto.rules.ConsecDayPayBandDetailDto;
+import com.capspay.dto.rules.ConsecDayPayBandDto;
 import com.capspay.model.rules.ConsecDayPayBand;
 import com.capspay.model.rules.ConsecDayPayBandDetail;
 
@@ -12,7 +13,7 @@ public interface ConsecDayPayBandDao {
 
 	List<ConsecDayPayBand> getConsecDayPayBandComboList();
 	
-	List<ConsecDayPayBand> getConsecDayPayBandList();
+	List<ConsecDayPayBandDto> getConsecDayPayBandList();
 	
 	ConsecDayPayBand saveOrUpdateConsecDayPayBand(ConsecDayPayBand consecDayPayBand);
 	

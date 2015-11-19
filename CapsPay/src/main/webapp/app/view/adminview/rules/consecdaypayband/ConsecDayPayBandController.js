@@ -16,11 +16,11 @@ Ext.define('CapsPay.view.adminview.rules.consecdaypayband.ConsecDayPayBandContro
 	consecutiveDayRuleId : null,
 	currentEffectiveDate : null,
 	
-	onEffectiveDateSelect : function(combo, record, eOpts){
+	onEffectiveDateSelect : function(combo, record, eOpts) {
 		Helper.showProgressWin('Loading...','Please wait...');
-		this.lookupReference('effectiveDate').setValue(new Date(record.get('effectiveDate')));
+		this.lookupReference('effectiveDate').setValue(record.get('effectiveDate'));
 		this.fetchConsecDayPayBandDetail(this.consecutiveDayPayBandId, record.get('effectiveDate').toString());
-		this.currentEffectiveDate = Ext.util.Format.date(new Date(record.get('effectiveDate')), Helper.getDefaultDateFormat());
+		this.currentEffectiveDate = record.get('effectiveDate'); // Ext.util.Format.date(new Date(record.get('effectiveDate')), Helper.getDefaultDateFormat());
 	},
 	
 	// On Grid Data selection populate detail form
@@ -43,13 +43,11 @@ Ext.define('CapsPay.view.adminview.rules.consecdaypayband.ConsecDayPayBandContro
 			consecDayPayBandEfectiveDateComboStore.getProxy().setExtraParams({
 				consecutiveDayPayBandId : selectedRecord.get('consecutiveDayPayBandId')
 			});
-			consecDayPayBandEfectiveDateComboStore.load(function(records,operation,success){
-				if(success){
-					if(records.length > 0){
-						me.lookupReference('effectiveDateList').setValue(consecDayPayBandEfectiveDateComboStore.first().data.effectiveDate);
-						me.lookupReference('effectiveDate').setValue(new Date(consecDayPayBandEfectiveDateComboStore.first().data.effectiveDate));
+			consecDayPayBandEfectiveDateComboStore.load(function(records,operation,success) {
+				if (success) {
+					if (records.length > 0) {
 						//load consecutive day rule detail
-						me.fetchConsecDayPayBandDetail(selectedRecord.get('consecutiveDayPayBandId'),me.lookupReference('effectiveDate').getRawValue());
+						me.fetchConsecDayPayBandDetail(selectedRecord.get('consecutiveDayPayBandId'),null);
 					}
 				}
 			});
@@ -61,7 +59,7 @@ Ext.define('CapsPay.view.adminview.rules.consecdaypayband.ConsecDayPayBandContro
 	fetchConsecDayPayBandDetail : function(consecutiveDayPayBandId , effectiveDate) {
 		var me = this;
 		var paramsObject = '';
-		if(effectiveDate ==  null){
+		if (effectiveDate ==  null) {
 			 paramsObject = {
 					 'consecutiveDayPayBandId' : consecutiveDayPayBandId
 					};
@@ -75,34 +73,36 @@ Ext.define('CapsPay.view.adminview.rules.consecdaypayband.ConsecDayPayBandContro
 		consecDayPayBandDetailStore.load(function(records, operation,success) {
 			if (success) {
 				Ext.MessageBox.hide();
-				if(records.length > 0){
-					/*//consec Day pay band data
-					var consecDayPayBandData = records[0];
-					me.lookupReference('consecDayPayBandForm').loadRecord(consecDayPayBandData);
-					//consec Day pay band detail data
-					var consecDayPayBandDetailData = records[0].get('consecDayPayBandDetailList');*/
+				if (records.length > 0) {
 					var consecDayPayBandDetailData = records;
-					if(consecDayPayBandDetailData){
+					if (consecDayPayBandDetailData) {
 						var effectiveDate = new Date();
 						//populate the consec Day pay band detail  
-						for(var i = 0; i < consecDayPayBandDetailData.length; i++){
+						for (var i = 0; i < consecDayPayBandDetailData.length; i++) {
 							var consecDayPayBandDetailModel = Ext.create('CapsPay.model.rules.ConsecDayPayBandDetail');
 							Ext.apply(consecDayPayBandDetailModel.data,consecDayPayBandDetailData[i].data);
-							if(consecDayPayBandDetailModel.get('effectiveDate')){
-								effectiveDate = Ext.util.Format.date(new Date(consecDayPayBandDetailModel.get('effectiveDate')), Helper.getDefaultDateFormat());
+							if (consecDayPayBandDetailModel.get('effectiveDate')) {
+								effectiveDate = consecDayPayBandDetailModel.get('effectiveDate'); // Ext.util.Format.date(new Date(consecDayPayBandDetailModel.get('effectiveDate')), Helper.getDefaultDateFormat());
 								me.currentEffectiveDate = effectiveDate;
 							}
-							me.lookupReference('effectiveDate').setValue(new Date(effectiveDate));
-							if(consecDayPayBandDetailData[i].data.bandNumber == '1' ){
+							me.lookupReference('effectiveDate').setValue(effectiveDate);
+							if(me.lookupReference('effectiveDateList').getStore().getCount() > 0){
+								var effectiveDateListStore = me.lookupReference('effectiveDateList').getStore();
+								var index = effectiveDateListStore.findExact('effectiveDate', effectiveDate);
+								if (index > -1) {
+									me.lookupReference('effectiveDateList').select(effectiveDateListStore.getAt(index));
+								}
+							}
+							if (consecDayPayBandDetailData[i].data.bandNumber == '1' ) {
 								me.lookupReference('bandNumber1Form').loadRecord(consecDayPayBandDetailModel);
 							}
-							else if(consecDayPayBandDetailData[i].data.bandNumber == '2' ){
+							else if (consecDayPayBandDetailData[i].data.bandNumber == '2' ) {
 								me.lookupReference('bandNumber2Form').loadRecord(consecDayPayBandDetailModel);
 							}
-							else if(consecDayPayBandDetailData[i].data.bandNumber == '3' ){
+							else if (consecDayPayBandDetailData[i].data.bandNumber == '3' ) {
 								me.lookupReference('bandNumber3Form').loadRecord(consecDayPayBandDetailModel);
 							}
-							else if(consecDayPayBandDetailData[i].data.bandNumber == '4' ){
+							else if (consecDayPayBandDetailData[i].data.bandNumber == '4' ) {
 								me.lookupReference('bandNumber4Form').loadRecord(consecDayPayBandDetailModel);
 							}
 						}
@@ -118,12 +118,12 @@ Ext.define('CapsPay.view.adminview.rules.consecdaypayband.ConsecDayPayBandContro
 		this.formFieldValues = this.prepareRequestObject();
 		// checking effective date exists or not
 		var effeticeDateListStore = this.lookupReference('effectiveDateList').getStore();
-		if(me.currentForm.isValid()) {
-			if(this.formFieldValues.consecutiveDayPayBandId != '' && this.lookupReference('effectiveDate').getValue() != undefined && effeticeDateListStore.getCount() > 0){
-				if(this.currentEffectiveDate != this.lookupReference('effectiveDate').getRawValue()){
+		if (me.currentForm.isValid()) {
+			if (this.formFieldValues.consecutiveDayPayBandId != '' && this.lookupReference('effectiveDate').getValue() != undefined && effeticeDateListStore.getCount() > 0) {
+				if (this.currentEffectiveDate != this.lookupReference('effectiveDate').getRawValue()) {
 					var recordIndex = effeticeDateListStore.findExact('effectiveDate', this.lookupReference('effectiveDate').getRawValue());
-					if(recordIndex > -1){
-						Helper.showMessage('Information','That effective date already exist - select it from the drop-down before making changes',null,Ext.MessageBox.INFO)
+					if (recordIndex > -1) {
+						Helper.showMessage('Information','That effective date already exist - select it from the drop-down before making changes',null,Ext.MessageBox.INFO);
 					} else { // create new effective date
 						this.formFieldValues = me.updateDetailId(this.formFieldValues, true);
 						me.getConfirmation('Do you want to create a new effective-dated row?','Confirm');
@@ -132,7 +132,7 @@ Ext.define('CapsPay.view.adminview.rules.consecdaypayband.ConsecDayPayBandContro
 					me.save(me);
 				}
 			}
-			else{ //new record 
+			else { //new record 
 				me.getConfirmation('Do you want to create a new effective-dated row?','Confirm');
 			}
 		}
@@ -157,10 +157,10 @@ Ext.define('CapsPay.view.adminview.rules.consecdaypayband.ConsecDayPayBandContro
 
 		});
 	},
-	updateDetailId : function(formValues , isNewRecordWithSameConsecDayPayBandId){
-		if(isNewRecordWithSameConsecDayPayBandId){
+	updateDetailId : function(formValues , isNewRecordWithSameConsecDayPayBandId) {
+		if (isNewRecordWithSameConsecDayPayBandId) {
 			var consecDayPayBandDetailList = formValues.consecDayPayBandDetailDto;
-			for(var i = 0 ; i < consecDayPayBandDetailList.length ; i++){
+			for (var i = 0 ; i < consecDayPayBandDetailList.length ; i++) {
 				consecDayPayBandDetailList[i].consecutiveDayPayBandDetailId = null;
 			} 
 		}
@@ -168,8 +168,7 @@ Ext.define('CapsPay.view.adminview.rules.consecdaypayband.ConsecDayPayBandContro
 	},
 	
 	
-	prepareRequestObject : function(){
-		var me = this;	
+	prepareRequestObject : function() {
 		this.currentForm = this.lookupReference('consecDayPayBandForm');
 		this.currentGrid = this.lookupReference('consecDayPayBandGrid');
 		var consecDayPayBandDetail = this.lookupReference('consecDayPayBandInfoForm').getValues();
@@ -207,8 +206,8 @@ Ext.define('CapsPay.view.adminview.rules.consecdaypayband.ConsecDayPayBandContro
 		this.formFieldValues.payBandName = copyPayBandName;
 		this.formFieldValues.consecutiveDayPayBandId = null;
 		var consecDayPayBandDetailList = this.formFieldValues.consecDayPayBandDetailDto;
-		//if(me.consecutiveDayPayBandDetailId != null){
-			for(var i = 0 ; i < consecDayPayBandDetailList.length ; i++){
+		//if (me.consecutiveDayPayBandDetailId != null) {
+			for (var i = 0 ; i < consecDayPayBandDetailList.length ; i++) {
 				consecDayPayBandDetailList[i].consecutiveDayPayBandId = null;
 				consecDayPayBandDetailList[i].consecutiveDayPayBandDetailId = null;
 			} 
@@ -218,9 +217,9 @@ Ext.define('CapsPay.view.adminview.rules.consecdaypayband.ConsecDayPayBandContro
 				this.lookupReference('consecDayPayBandGrid'),this.lookupReference('consecDayPayBandForm').getForm(), me.formFieldValues);
 	},
 	
-	save : function(controller){
+	save : function(controller) {
 		var me = controller;
-		if(me.currentForm.isValid()){
+		if (me.currentForm.isValid()) {
 			// update the record
 			if (me.formFieldValues.consecutiveDayPayBandId != null && me.formFieldValues.consecutiveDayPayBandId != '') { 
 				me.saveFormDetails(me.currentGrid, me.currentForm, me.formFieldValues, true);
@@ -230,7 +229,7 @@ Ext.define('CapsPay.view.adminview.rules.consecdaypayband.ConsecDayPayBandContro
 		}
 	},
 	
-	onClearBtnClick : function(){
+	onClearBtnClick : function() {
 		this.formFieldValues = '';
 		this.consecutiveDayRuleId = null;
 		this.currentEffectiveDate = null;

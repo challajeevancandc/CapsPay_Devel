@@ -32,6 +32,14 @@ Ext.define('CapsPay.model.rules.ConsecDayPayBand', {
 				type : 'int'
 			},
 			{
+				name : 'userId',
+				type : 'string'
+			},
+			{
+				name : 'detailIndex',
+				type : 'int'
+			},
+			{
 				name : 'updateDatetime',
 				type : 'date',
 				convert : function(v, record) {

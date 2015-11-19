@@ -5,17 +5,16 @@
 <mapper namespace="workZoneComboSqlMap">
     
     <select id="getWorkZoneComboList" parameterType="java.util.Map" resultType="com.capspay.dto.system.WorkZoneDto">
-	SELECT DISTINCT t1.work_zone_desc AS workZoneDescription,
-			t1.work_zone AS workZone,
-			t1.work_zone_order AS workZoneOrder
-	FROM su_work_zone t1
-	WHERE deleted = 0
-		  AND (contract_type = #{contractType} OR #{contractType} = '')
-		  AND idunionlocal = #{unionLocalId}
-	ORDER BY
-	t1.work_zone_order,
-	t1.work_zone_desc,
-	t1.work_zone 
+		SELECT DISTINCT t1.work_zone_desc AS workZoneDescription,
+				t1.work_zone AS workZone,
+				t1.work_zone_order AS workZoneOrder
+		FROM su_work_zone t1
+		WHERE deleted = 0
+		  	AND (contract_type = #{contractType} OR #{contractType} = '')
+		  	AND idunionlocal = #{unionLocalId}
+		ORDER BY t1.work_zone_order,
+			t1.work_zone_desc,
+			t1.work_zone 
 
     </select>
 </mapper>

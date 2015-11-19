@@ -66,7 +66,7 @@ Ext.define('CapsPay.view.adminview.rules.consecdaypayband.ConsecDayPayBand', {
 			width : 100,
 			align : 'center',
 			hidden : true,
-			dataIndex : 'DetailIndex'
+			dataIndex : 'detailIndex'
 		} ],
 		bind : {
 			store : '{consecDayPayBandList}'
