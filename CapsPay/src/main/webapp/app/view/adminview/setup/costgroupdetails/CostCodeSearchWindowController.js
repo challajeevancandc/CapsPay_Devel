@@ -15,8 +15,10 @@ Ext.define('CapsPay.view.adminview.setup.costgroupdetails.CostCodeSearchWindowCo
 		if (selectedRecord != undefined) {
 			//set the tracking key set data
 			//this.parentViewController.trackingKeyData = selectedRecord;
-			this.parentViewController.lookupReference('costCodeForm').loadRecord(selectedRecord);
+//			this.parentViewController.lookupReference('costCodeForm').loadRecord(selectedRecord);
+			this.parentViewController.lookupReference('costCodeIdField').setValue(selectedRecord.get('costCodeId'));
 			this.parentViewController.lookupReference('txtTk1Value').setValue(selectedRecord.get('tk1Value'));
+			this.parentViewController.lookupReference('descriptionField').setValue(selectedRecord.get('description'));
 			// close the window
 			this.getView().destroy();
 		}

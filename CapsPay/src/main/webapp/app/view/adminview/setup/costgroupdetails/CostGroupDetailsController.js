@@ -219,7 +219,7 @@ Ext.define('CapsPay.view.adminview.setup.costgroupdetails.CostGroupDetailsContro
 		var me = this ;
 		var costCodeSearchWindow = Ext.create('CapsPay.view.adminview.setup.costgroupdetails.CostCodeSearchWindow');
 		var costCodeSearchViewController = costCodeSearchWindow.getController();
-		if(this.lookupReference('txtTk1Value')){
+		if(this.lookupReference('txtTk1Value').getValue()){
 			if(this.lookupReference('txtTk1Value').getValue().trim() != '') {
 				costCodeSearchViewController.lookupReference('txtTk1Value').setValue(this.lookupReference('txtTk1Value').getValue());
 				var costCodeSearchStore = costCodeSearchViewController.getStore('costCodeSearchList');

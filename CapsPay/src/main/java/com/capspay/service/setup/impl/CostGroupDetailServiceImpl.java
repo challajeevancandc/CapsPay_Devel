@@ -80,18 +80,14 @@ public class CostGroupDetailServiceImpl extends ConcurrencyControllServiceUtilit
 	@Override
 	public CostGroupDetailDto saveOrUpdateCostGroupDetail(CostGroupDetailDto costGroupDetailDto) throws Exception {
 		CostGroupDetail costGroupDetail = new CostGroupDetail();
-		// List<CostCodeDto> costCodeDtoList = null;
 		CostCodeDto costCodeDto = new CostCodeDto();
 		try {
+			if (costGroupDetailDto.getCostGroupDetailId() != null&& costGroupDetailDto.getCostGroupDetailId() > 0) {
+				costGroupDetail = getEntityById(CostGroupDetail.class, costGroupDetailDto.getCostGroupDetailId());
+				checkConcurrencyControl(costGroupDetail.getUpdateCount(), costGroupDetailDto.getUpdateCount());
+			}
 			BeanUtils.copyProperties(costGroupDetailDto, costGroupDetail);
 			
-//			if (costGroupDetail.getCostGroupDetailId() == null || costGroupDetail.getCostGroupDetailId() <= 0) {
-//				costGroupDetail.setCostGroupDetailId(null);
-//				costGroupDetail.setUpdateCount(0);
-//			} else {
-//				costGroupDetail.setUpdateCount(costGroupDetailDto.getUpdateCount() + 1);
-//			}
-//			costGroupDetail.setUpdateDatetime(new Date());
 			Long costCodeId = 0L;
 			if (costGroupDetail.getCostGroupDetailId() == null || costGroupDetail.getCostGroupDetailId() <= 0) {
 				costCodeDto = costGroupDetailDao.checkCostCodeId(costGroupDetailDto.getEorId(),	costGroupDetailDto.getTk1Value(), costGroupDetailDto.getAccountType());
@@ -117,10 +113,7 @@ public class CostGroupDetailServiceImpl extends ConcurrencyControllServiceUtilit
 			}
 			logger.info("CostGroupServiceImpl -> saveOrUpdateCostGroup");
 			Long cnt = 0L;
-			if (costGroupDetailDto.getCostGroupDetailId() != null&& costGroupDetailDto.getCostGroupDetailId() > 0) {
-				costGroupDetail = getEntityById(CostGroupDetail.class, costGroupDetailDto.getCostGroupDetailId());
-				checkConcurrencyControl(costGroupDetail.getUpdateCount(), costGroupDetailDto.getUpdateCount());
-			}
+			
 			if (costGroupDetail.getCostGroupDetailId() == null || costGroupDetail.getCostGroupDetailId() <= 0) {
 				costGroupDetail.setCostGroupDetailId(null);
 				costGroupDetail.setUpdateCount(0);
