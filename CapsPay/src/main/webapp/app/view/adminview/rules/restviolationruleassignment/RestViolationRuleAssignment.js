@@ -37,30 +37,30 @@ Ext.define('CapsPay.view.adminview.rules.restviolationruleassignment.RestViolati
 								// upon model data type
 								modelName : 'CapsPay.model.rules.RestViolationRuleAssignment',
 								reference : 'restViolationRuleAssignmentGrid',
-								tbar : [
-										{
-											xtype : 'combo',
-											selectOnFocus : true,
-											fieldLabel : 'Contract Name',
-											cls : 'tbLblCls',
-											valueField : 'contractId',
-											displayField : 'contractName',
-											emptyText : 'Select Contract...',
-											reference : 'contractComboForRVRuleAssignment',
-											labelSeparator : '',
-											width : '50%',
-											maxWidth : 450,
-											listConfig : {
-												minWidth : 300
-											},
-											bind : {
-												store : '{contractList}'
-											}
-										 ,
-										 listeners : {
-										 select : 'onContractNameSelect'
-										 }
-										} ],
+								tbar : [ {
+									xtype : 'combo',
+									selectOnFocus : true,
+									forceSelection : true,
+									fieldLabel : 'Contract Name',
+									cls : 'tbLblCls',
+									valueField : 'contractId',
+									displayField : 'contractName',
+									emptyText : 'Select Contract...',
+									reference : 'contractComboForRVRuleAssignment',
+									queryMode : 'local',
+									labelSeparator : '',
+									width : '50%',
+									maxWidth : 450,
+									listConfig : {
+										minWidth : 300
+									},
+									bind : {
+										store : '{contractList}'
+									},
+									listeners : {
+										select : 'onContractNameSelect'
+									}
+								} ],
 								columns : [ {
 									xtype : 'rownumberer',
 									width : 40

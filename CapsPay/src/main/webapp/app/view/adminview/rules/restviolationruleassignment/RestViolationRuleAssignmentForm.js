@@ -60,8 +60,6 @@ Ext.define('CapsPay.view.adminview.rules.restviolationruleassignment.RestViolati
 									minWidth : 300
 								},
 								maxWidth : 400,
-								allowBlank : false,
-								forceSelection : true,
 								valueField : 'contractUnionId',
 								displayField : 'unionId',
 								queryMode : 'local',
@@ -75,14 +73,12 @@ Ext.define('CapsPay.view.adminview.rules.restviolationruleassignment.RestViolati
 								selectOnFocus : true,
 								fieldLabel : 'Schedule',
 								maxWidth : 400,
-								allowBlank : false,
 								bind : {
 									store : '{contractUnionScheduleComboListByUnionId}'
 								},
 								valueField : 'contractUnionScheduleId',
-								displayField : 'scheduleName',
+								displayField : 'scheduleCode',
 								queryMode : 'local',
-								forceSelection : true,
 								name : 'contractUnionScheduleId',
 								reference : 'contractUnoinScheduleCmb',
 								listeners : {
@@ -98,8 +94,14 @@ Ext.define('CapsPay.view.adminview.rules.restviolationruleassignment.RestViolati
 								},
 								valueField : 'contractUnionScheduleOccupationId',
 								displayField : 'occupationCode',
+								tpl: Ext.create('Ext.XTemplate',
+						                  '<tpl for=".">',
+						                   '<div class="x-boundlist-item">',
+						                     '{occupationCode} - {description}',
+						                   '</div>',
+						                  '</tpl>'
+								),
 								queryMode : 'local',
-								forceSelection : true,
 								reference : 'scheduleOccupationCmb',
 								name : 'contractUnionScheduleOccupationId'
 							}, {
@@ -126,7 +128,6 @@ Ext.define('CapsPay.view.adminview.rules.restviolationruleassignment.RestViolati
 								fieldLabel : 'Special Rule',
 								anchor : '100%',
 								maxWidth : 300,
-								forceSelection : true,
 								listConfig : {
 									minWidth : 250
 								},
@@ -142,7 +143,6 @@ Ext.define('CapsPay.view.adminview.rules.restviolationruleassignment.RestViolati
 								valueField : 'value',
 								displayField : 'value',
 								queryMode : 'local',
-								forceSelection : true,
 								maxWidth : 300,
 								bind : {
 									store : '{projectCategoryComboList}'
@@ -162,7 +162,6 @@ Ext.define('CapsPay.view.adminview.rules.restviolationruleassignment.RestViolati
 								valueField : 'workZone',
 								displayField : 'workZone',
 								queryMode : 'local',
-								forceSelection : true,
 								name : 'workZone',
 								reference : 'workZoneCmb'
 							}, {
@@ -195,7 +194,6 @@ Ext.define('CapsPay.view.adminview.rules.restviolationruleassignment.RestViolati
 								fieldLabel : 'Day Number',
 								anchor : '100%',
 								maxWidth : 300,
-								forceSelection : true,
 								bind : {
 									store : '{dayNumberComboList}'
 								},
@@ -209,7 +207,6 @@ Ext.define('CapsPay.view.adminview.rules.restviolationruleassignment.RestViolati
 								fieldLabel : 'Day of Week',
 								anchor : '100%',
 								maxWidth : 300,
-								forceSelection : true,
 								bind : {
 									store : '{dayOfWeekComboList}'
 								},
