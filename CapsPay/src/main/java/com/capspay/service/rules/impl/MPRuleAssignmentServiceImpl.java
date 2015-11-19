@@ -62,6 +62,12 @@ public class MPRuleAssignmentServiceImpl extends ConcurrencyControllServiceUtili
 			} else {
 				mpRuleAssignment.setUpdateCount(mpRuleAssignmentDto.getUpdateCount() + 1);
 			}
+			if (mpRuleAssignment.getContractUnionId() == null || mpRuleAssignment.getContractUnionId() == 0) {
+				mpRuleAssignment.setContractUnionId(null); 
+			}
+			if (mpRuleAssignment.getContractUnionScheduleId() == null || mpRuleAssignment.getContractUnionScheduleId() == 0) {
+				mpRuleAssignment.setContractUnionScheduleId(null);
+			}
 			if (mpRuleAssignment.getContractUnionScheduleOccupationId() == null || mpRuleAssignment.getContractUnionScheduleOccupationId() == 0) {
 				mpRuleAssignment.setContractUnionScheduleOccupationId(null);
 			}
