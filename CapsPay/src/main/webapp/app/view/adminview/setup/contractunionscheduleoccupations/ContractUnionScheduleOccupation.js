@@ -161,11 +161,13 @@ Ext.define('CapsPay.view.adminview.setup.contractunionscheduleoccupations.Contra
 				}, {
 					text : 'Gty Hours',
 					dataIndex : 'guaranteeHours',
+					renderer:  Ext.util.Format.numberRenderer('0.00'),
 					// flex:1,
 					minWidth : 100
 				}, {
 					text : 'Dist Gty Hours',
 					dataIndex : 'distantGuaranteeHours',
+					renderer:  Ext.util.Format.numberRenderer('0.00'),
 					// flex:1,
 					hidden : true,
 					minWidth : 120

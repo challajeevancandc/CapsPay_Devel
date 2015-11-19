@@ -55,6 +55,7 @@ Ext.define('CapsPay.view.adminview.setup.contractunionscheduleoccupations.Contra
 				flex : 1,
 				fieldLabel : 'Occ Code',
 				reference : 'txtOccupationCode',
+				maxLength : 20,
 				name : 'occupationCode'
 			}, {
 				xtype : 'button',
