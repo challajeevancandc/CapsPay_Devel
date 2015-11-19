@@ -61,7 +61,6 @@ Ext.define('CapsPay.view.adminview.rules.consecdayruleassignment.ConsecDayRuleAs
 					minWidth : 300
 				},
 				maxWidth : 400,
-				forceSelection : true,
 				valueField : 'contractUnionId',
 				displayField : 'unionId',
 				queryMode : 'local',
@@ -79,9 +78,8 @@ Ext.define('CapsPay.view.adminview.rules.consecdayruleassignment.ConsecDayRuleAs
 					store : '{contractUnionScheduleComboListByUnionId}'
 				},
 				valueField : 'contractUnionScheduleId',
-				displayField : 'scheduleName',
+				displayField : 'scheduleCode',
 				queryMode : 'local',
-				forceSelection : true,
 				name : 'contractUnionScheduleId',
 				reference : 'contractUnoinScheduleCmb',
 				listeners : {
@@ -98,8 +96,14 @@ Ext.define('CapsPay.view.adminview.rules.consecdayruleassignment.ConsecDayRuleAs
 				},
 				valueField : 'contractUnionScheduleOccupationId',
 				displayField : 'occupationCode',
+				tpl: Ext.create('Ext.XTemplate',
+		                  '<tpl for=".">',
+		                   '<div class="x-boundlist-item">',
+		                     '{occupationCode} - {description}',
+		                   '</div>',
+		                  '</tpl>'
+				),
 				queryMode : 'local',
-				forceSelection : true,
 				name : 'contractUnionScheduleOccupationId'
 			}, {
 				xtype : 'combo',
@@ -108,7 +112,6 @@ Ext.define('CapsPay.view.adminview.rules.consecdayruleassignment.ConsecDayRuleAs
 				valueField : 'value',
 				displayField : 'value',
 				queryMode : 'local',
-				forceSelection : true,
 				maxWidth : 300,
 				bind : {
 					store : '{budgetList}'
@@ -123,7 +126,6 @@ Ext.define('CapsPay.view.adminview.rules.consecdayruleassignment.ConsecDayRuleAs
 				fieldLabel : 'Special Rule',
 				anchor : '100%',
 				maxWidth : 300,
-				forceSelection : true,
 				listConfig : {
 					minWidth : 250
 				},
@@ -139,7 +141,6 @@ Ext.define('CapsPay.view.adminview.rules.consecdayruleassignment.ConsecDayRuleAs
 				valueField : 'value',
 				displayField : 'value',
 				queryMode : 'local',
-				forceSelection : true,
 				maxWidth : 300,
 				bind : {
 					store : '{projectCategoryComboList}'
@@ -159,7 +160,6 @@ Ext.define('CapsPay.view.adminview.rules.consecdayruleassignment.ConsecDayRuleAs
 				valueField : 'workZone',
 				displayField : 'workZone',
 				queryMode : 'local',
-				forceSelection : true,
 				name : 'workZone',
 				reference : 'workZoneCmb'
 			}, {
@@ -181,14 +181,13 @@ Ext.define('CapsPay.view.adminview.rules.consecdayruleassignment.ConsecDayRuleAs
 			} ]
 		}, {
 			xtype : 'customtextarea',
-			// fieldLabel : 'Max Hourly Rate',
 			width : '65%',
 			maxWidth : 350,
 			height : 100,
-			reference : 'dspDescription',
 			margin : '0 0 0 10px',
-			editable : false,
-			name : 'consecutiveDayRuleDescription'			
+			name : 'consecutiveDayRuleName',
+			reference : 'dspDescription',
+			editable : false
 		}
 
 		]
@@ -202,12 +201,13 @@ Ext.define('CapsPay.view.adminview.rules.consecdayruleassignment.ConsecDayRuleAs
 		items : [ {
 			xtype : 'combo',
 			selectOnFocus : true,
+			forceSelection : true,
 			allowBlank : false,
 			fieldLabel : 'Day Type',
 			valueField : 'workStatus',
 			displayField : 'workStatusDescription',
 			queryMode : 'local',
-			maxWidth : 300,
+			maxWidth : 400,
 			reference : 'dayTypeCmb',
 			bind : {
 				store : '{dayTypeComboList}'
@@ -225,7 +225,7 @@ Ext.define('CapsPay.view.adminview.rules.consecdayruleassignment.ConsecDayRuleAs
 			queryMode : 'local',
 			displayField : 'workStatusDescription',
 			valueField : 'workStatusDescription',
-			padding : '0 0 0 20',
+			padding : '0 0 0 10',
 			 bind : {
 			 store : '{dayTypeStatusComboList}'
 			 },
@@ -240,9 +240,8 @@ Ext.define('CapsPay.view.adminview.rules.consecdayruleassignment.ConsecDayRuleAs
 		displayField : 'description',
 		valueField : 'dayNumber',
 		fieldLabel : 'Day Number',
-		anchor : '100%',
-		maxWidth : 300,
-		forceSelection : true,
+		anchor : '40%',
+		maxWidth : 305,
 		bind : {
 			store : '{dayNumberComboList}'
 		},
@@ -254,9 +253,8 @@ Ext.define('CapsPay.view.adminview.rules.consecdayruleassignment.ConsecDayRuleAs
 		displayField : 'dayOfWeekDescription',
 		valueField : 'dayOfWeek',
 		fieldLabel : 'Day of Week',
-		anchor : '100%',
-		maxWidth : 300,
-		forceSelection : true,
+		anchor : '40%',
+		maxWidth : 305,
 		bind : {
 			store : '{dayOfWeekComboList}'
 		},
@@ -264,6 +262,7 @@ Ext.define('CapsPay.view.adminview.rules.consecdayruleassignment.ConsecDayRuleAs
 	}, {
 		xtype : 'combo',
 		selectOnFocus : true,
+		forceSelection : true,
 		fieldLabel : 'Consec Day Rule',
 		width : '40%',
 		maxWidth : 305,
@@ -280,7 +279,7 @@ Ext.define('CapsPay.view.adminview.rules.consecdayruleassignment.ConsecDayRuleAs
 		},
 		name : 'consecutiveDayRuleId',
 		listeners : {
-			select : 'onConsecutiveDayRuleSelect'
+			change : 'onConsecutiveDayRuleSelect'
 		}
 	}, {
 		xtype : 'container',

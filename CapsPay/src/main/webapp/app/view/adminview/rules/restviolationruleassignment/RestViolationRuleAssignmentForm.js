@@ -241,7 +241,6 @@ Ext.define('CapsPay.view.adminview.rules.restviolationruleassignment.RestViolati
 							height : 100,
 							maxWidth : 350,
 							width : '65%',
-							name : 'description',
 							reference : 'dspDescription',
 							editable : false,
 							name : 'ruleName'

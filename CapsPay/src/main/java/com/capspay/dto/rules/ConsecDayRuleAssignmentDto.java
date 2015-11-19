@@ -231,14 +231,6 @@ public class ConsecDayRuleAssignmentDto implements Serializable {
 		this.consecutiveDayRuleName = consecutiveDayRuleName;
 	}
 
-	public String getConsecutiveDayRuleDescription() {
-		return consecutiveDayRuleDescription;
-	}
-
-	public void setConsecutiveDayRuleDescription(String consecutiveDayRuleDescription) {
-		this.consecutiveDayRuleDescription = consecutiveDayRuleDescription;
-	}
-
 	public String getUserId() {
 		return userId;
 	}
@@ -246,4 +238,14 @@ public class ConsecDayRuleAssignmentDto implements Serializable {
 	public void setUserId(String userId) {
 		this.userId = userId;
 	}
+
+	public String getConsecutiveDayRuleDescription() {
+		return consecutiveDayRuleDescription;
+	}
+
+	public void setConsecutiveDayRuleDescription(
+			String consecutiveDayRuleDescription) {
+		this.consecutiveDayRuleDescription = consecutiveDayRuleDescription;
+	}
+
 }

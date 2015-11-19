@@ -33,11 +33,13 @@ Ext.define('CapsPay.view.adminview.rules.consecdayruleassignment.ConsecDayRuleAs
 		tbar : [ {
 			xtype : 'combo',
 			selectOnFocus : true,
+			forceSelection : true,
 			fieldLabel : 'Contract Name',
 			cls : 'tbLblCls',
 			valueField : 'contractId',
 			displayField : 'contractName',
 			emptyText : 'Select Contract...',
+			queryMode : 'local',
 			reference : 'contractComboForConsecDayRuleAssignment',
 			width : '50%',
 			labelSeparator : '',
