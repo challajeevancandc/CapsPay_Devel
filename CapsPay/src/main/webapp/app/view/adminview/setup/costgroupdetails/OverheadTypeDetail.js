@@ -122,10 +122,7 @@ Ext.define('CapsPay.view.adminview.setup.costgroupdetails.OverheadTypeDetail', {
 		bind : {
 			store : '{costGroupOverheadTypeList}'
 		},
-		flex : 1,
-		listeners:{
-    		selectionchange : 'onOverHeadTypeSelect'
-		}
+		flex : 1
 	}, {
 		xtype : 'customform',
 		region : 'south',

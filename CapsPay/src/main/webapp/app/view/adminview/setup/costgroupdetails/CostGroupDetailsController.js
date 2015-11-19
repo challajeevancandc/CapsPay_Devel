@@ -26,25 +26,13 @@ Ext.define('CapsPay.view.adminview.setup.costgroupdetails.CostGroupDetailsContro
 			store.load();
 		}
 	},
-		
-	onCostCodeSelect : function(view, selectedRecord, item, index, event) {
+			
+	onGridRecordSelect : function(view, selectedRecord, item, index, event) {
 		if (selectedRecord != undefined) {
 			//Getting the current form object
-			this.currentForm = this.lookupReference('costCodeForm');
+			this.currentForm = this.lookupReference(this.lookupReference('costGroupPanel').getActiveTab().formReference);
 			// load record in form
-			this.currentForm.loadRecord(selectedRecord[0]);
-			// calling this mixin function to enable the toolbar
-			// buttons like save/delete/duplicate
-			this.enableButtonsOnRecordSelection(this.currentForm);
-		}
-	},
-	
-	onOverHeadTypeSelect : function(view, selectedRecord, item, index, event) {
-		if (selectedRecord != undefined) {
-			//Getting the current form object
-			this.currentForm = this.lookupReference('overheadTypeForm');
-			// load record in form
-			this.currentForm.loadRecord(selectedRecord[0]);
+			this.currentForm.loadRecord(selectedRecord);
 			// calling this mixin function to enable the toolbar
 			// buttons like save/delete/duplicate
 			this.enableButtonsOnRecordSelection(this.currentForm);
