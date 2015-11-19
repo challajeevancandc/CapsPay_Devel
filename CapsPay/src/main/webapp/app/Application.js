@@ -17,7 +17,28 @@ Ext.override(Ext.Date,{
 	    	date = new Date(date);
 	        return new Date(date.getTime());
 	    }
-})
+});
+
+
+Ext.override(Ext.form.field.ComboBox,{
+	 beforeBlur: function () {
+         //if (this.getRawValue().length != 0) {
+        	 var r = this.findRecord(this.displayField, this.getRawValue());         
+        	 if (!r.data) {
+        		 this.lastSelection = [];
+        		 this.setValue('');
+        	     var index = this.store.indexOf(r);
+        	     this.initSelect = true;
+        	     this.fireEvent("select", this, r, index);
+        	     this.initSelect = false;
+        	 }
+        /* } else {
+        	 this.lastSelection = [];
+         }*/
+         
+         this.callOverridden();
+     }
+});
 
 Ext.override(Ext.data.proxy.Ajax, { timeout: 1200000 });
 Ext.Ajax.setTimeout(120000);
