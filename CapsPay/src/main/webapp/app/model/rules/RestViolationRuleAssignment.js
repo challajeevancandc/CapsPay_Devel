@@ -15,7 +15,12 @@ Ext.define('CapsPay.model.rules.RestViolationRuleAssignment', {
 			{
 				name : 'contractId',
 				type : 'int'
-			},{
+			},
+			{
+				name : 'ruleName',
+				type : 'string'
+			},
+			{
 				name : 'restViolationRuleDescription',
 				type : 'string'
 			},
