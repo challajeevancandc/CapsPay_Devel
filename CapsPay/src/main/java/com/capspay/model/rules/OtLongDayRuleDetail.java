@@ -1,7 +1,6 @@
 package com.capspay.model.rules;
 
 import java.io.Serializable;
-import java.util.Date;
 
 import javax.persistence.Column;
 import javax.persistence.Entity;
@@ -25,7 +24,7 @@ public class OtLongDayRuleDetail implements Serializable {
 	private Long otLongDayRuleId;
 	
 	@Column(name = "effective_date")
-	private Date effectiveDate;
+	private String effectiveDate;
 	
 	@Column(name = "band_num")
 	private Integer bandNumber;
@@ -80,11 +79,11 @@ public class OtLongDayRuleDetail implements Serializable {
 		this.otLongDayRuleId = otLongDayRuleId;
 	}
 
-	public Date getEffectiveDate() {
+	public String getEffectiveDate() {
 		return effectiveDate;
 	}
 
-	public void setEffectiveDate(Date effectiveDate) {
+	public void setEffectiveDate(String effectiveDate) {
 		this.effectiveDate = effectiveDate;
 	}
 

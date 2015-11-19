@@ -21,6 +21,7 @@ public class OtLongDayRuleDto implements Serializable {
 	private Integer updateCount = 0;
 	private Date updateDatetime;
 	private Long updateUser;
+	private String userId;
 	private Boolean success = false;
 	
 	List<OtLongDayRuleDetailDto> otLongDayRuleDetailDtoList;
@@ -144,6 +145,14 @@ public class OtLongDayRuleDto implements Serializable {
 
 	public void setOtLongDayRuleDetailDtoList(List<OtLongDayRuleDetailDto> otLongDayRuleDetailDtoList) {
 		this.otLongDayRuleDetailDtoList = otLongDayRuleDetailDtoList;
+	}
+
+	public String getUserId() {
+		return userId;
+	}
+
+	public void setUserId(String userId) {
+		this.userId = userId;
 	}
 
 }
