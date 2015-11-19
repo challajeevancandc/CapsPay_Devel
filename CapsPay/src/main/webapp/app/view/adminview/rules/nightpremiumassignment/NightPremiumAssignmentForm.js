@@ -26,7 +26,7 @@ Ext.define('CapsPay.view.adminview.rules.nightpremiumassignment.NightPremiumAssi
 			/* hidden field is used to save the form */
 			{
 				xtype : 'customtextfield',
-				fieldLabel : 'id NightPremiumAssignment',
+				fieldLabel : 'NightPremiumAssignmentId',
 				hidden : true,
 				name : 'nightPremiumAssignmentId'
 			}, {
@@ -59,33 +59,33 @@ Ext.define('CapsPay.view.adminview.rules.nightpremiumassignment.NightPremiumAssi
 							minWidth : 300
 						},
 						maxWidth : 400,
-						allowBlank : false,
-						forceSelection : true,
+						//allowBlank : false,
+						//forceSelection : true,
 						valueField : 'contractUnionId',
 						displayField : 'unionId',
 						queryMode : 'local',
 						name : 'contractUnionId',
 						reference : 'contractUnoinLocalCmb',
 						listeners : {
-							change : 'onContractUnionLocalSelect'
+							select : 'onContractUnionLocalSelect'
 						}
 					}, {
 						xtype : 'combo',
 						selectOnFocus : true,
 						fieldLabel : 'Schedule',
 						maxWidth : 400,
-						allowBlank : false,
+						//allowBlank : false,
 						bind : {
 							store : '{contractUnionScheduleComboListByUnionId}'
 						},
 						valueField : 'contractUnionScheduleId',
-						displayField : 'scheduleName',
+						displayField : 'scheduleCode',
 						queryMode : 'local',
-						forceSelection : true,
+						//forceSelection : true,
 						name : 'contractUnionScheduleId',
 						reference : 'contractUnoinScheduleCmb',
 						listeners : {
-							change : 'onContractUnionLocalScheduleSelect'
+							select : 'onContractUnionLocalScheduleSelect'
 						}
 					}, {
 						xtype : 'combo',
@@ -96,10 +96,19 @@ Ext.define('CapsPay.view.adminview.rules.nightpremiumassignment.NightPremiumAssi
 						bind : {
 							store : '{contractUnionScheduleOccupationComboListByScheduleId}'
 						},
+						tpl: Ext.create('Ext.XTemplate',
+				                  '<tpl for=".">',
+				                   '<div class="x-boundlist-item">',
+				                     '{occupationCode} - {description}',
+				                   '</div>',
+				                  '</tpl>'
+						),
+						listConfig : {
+							minWidth : 400
+						},
 						valueField : 'contractUnionScheduleOccupationId',
 						displayField : 'occupationCode',
 						queryMode : 'local',
-						forceSelection : true,
 						name : 'contractUnionScheduleOccupationId'
 					}, {
 						xtype : 'combo',
@@ -108,7 +117,7 @@ Ext.define('CapsPay.view.adminview.rules.nightpremiumassignment.NightPremiumAssi
 						valueField : 'value',
 						displayField : 'value',
 						queryMode : 'local',
-						forceSelection : true,
+						//forceSelection : true,
 						maxWidth : 300,
 						bind : {
 							store : '{budgetList}'
@@ -126,7 +135,7 @@ Ext.define('CapsPay.view.adminview.rules.nightpremiumassignment.NightPremiumAssi
 						fieldLabel : 'Special Rule',
 						anchor : '100%',
 						maxWidth : 300,
-						forceSelection : true,
+						//forceSelection : true,
 						listConfig : {
 							minWidth : 250
 						},
@@ -142,7 +151,7 @@ Ext.define('CapsPay.view.adminview.rules.nightpremiumassignment.NightPremiumAssi
 						valueField : 'value',
 						displayField : 'value',
 						queryMode : 'local',
-						forceSelection : true,
+						//forceSelection : true,
 						maxWidth : 300,
 						bind : {
 							store : '{projectCategoryComboList}'
@@ -162,12 +171,13 @@ Ext.define('CapsPay.view.adminview.rules.nightpremiumassignment.NightPremiumAssi
 						valueField : 'workZone',
 						displayField : 'workZone',
 						queryMode : 'local',
-						forceSelection : true,
+						//forceSelection : true,
 						name : 'workZone',
 						reference : 'workZoneCmb'
 					}, {
 						xtype : 'combo',
 						selectOnFocus : true,
+						//forceSelection : true,
 						fieldLabel : 'Prod',
 						anchor : '30%',
 						maxWidth : 200,
@@ -198,7 +208,7 @@ Ext.define('CapsPay.view.adminview.rules.nightpremiumassignment.NightPremiumAssi
 						},
 						name : 'nightPremiumId',
 							listeners : {
-								select : 'onNightPremiumRuleSelect'
+								change : 'onNightPremiumRuleSelect'
 							}
 				
 				} ]
@@ -207,7 +217,7 @@ Ext.define('CapsPay.view.adminview.rules.nightpremiumassignment.NightPremiumAssi
 					width : '65%',
 					maxWidth : 350,
 					height : 100,
-					reference : 'dspDescription',
+					reference : 'nightPremiumRuleDescription',
 					margin : '0 0 0 10px',
 					name : 'ruleName',
 					editable : false
