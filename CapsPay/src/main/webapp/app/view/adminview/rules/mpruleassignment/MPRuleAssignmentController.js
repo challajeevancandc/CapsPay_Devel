@@ -128,16 +128,16 @@ Ext.define('CapsPay.view.adminview.rules.mpruleassignment.MPRuleAssignmentContro
 	loadDependentComboStore : function(selectedRecord){
 		var me = this;
 		var unionLocalStore = me.getStore('contractUnionComboListByContractId');
-		if(selectedRecord.get('contractId')) {
+		if(selectedRecord.get('contractId') >= 0) {
 		unionLocalStore.getProxy().setExtraParams({'contractId' : selectedRecord.get('contractId')});
 		unionLocalStore.load(function(records,operation,success){
 			if(success){
-				if(selectedRecord.get('contractUnionId')){
+				if(selectedRecord.get('contractUnionId') >= 0 ){
 					var contractUnionScheduleStore = me.getStore('contractUnionScheduleComboListByUnionId');
 					contractUnionScheduleStore.getProxy().setExtraParams({'contractUnionId' : selectedRecord.get('contractUnionId')});
 					contractUnionScheduleStore.load(function(records,operation,success){
 						if(success){
-							if(selectedRecord.get('contractUnionScheduleId')){
+							if(selectedRecord.get('contractUnionScheduleId') >= 0 ){
 								var contractUnionScheduleOccStore = me.getStore('contractUnionScheduleOccupationComboListByScheduleId');
 								contractUnionScheduleOccStore.getProxy().setExtraParams({'contractUnionScheduleId' : selectedRecord.get('contractUnionScheduleId')});
 								contractUnionScheduleOccStore.load( function(records,operation,success){
