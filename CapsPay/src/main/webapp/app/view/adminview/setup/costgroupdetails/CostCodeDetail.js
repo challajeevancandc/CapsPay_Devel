@@ -110,10 +110,7 @@ Ext.define('CapsPay.view.adminview.setup.costgroupdetails.CostCodeDetail', {
 		bind : {
 			store : '{costGroupCostCodeList}'
 		},
-		flex : 1,
-		listeners:{
-    		selectionchange:'onCostCodeSelect'
-		}
+		flex : 1
 	}, {
 		xtype : 'customform',
 		region : 'south',
