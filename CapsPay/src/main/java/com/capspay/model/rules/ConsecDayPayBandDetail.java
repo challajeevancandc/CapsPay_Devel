@@ -2,7 +2,6 @@ package com.capspay.model.rules;
 
 import java.io.Serializable;
 import java.math.BigDecimal;
-import java.util.Date;
 
 import javax.persistence.Column;
 import javax.persistence.Entity;
@@ -26,7 +25,7 @@ public class ConsecDayPayBandDetail implements Serializable {
 	private Long consecutiveDayPayBandId;
 	
 	@Column(name = "effective_date")
-	private Date effectiveDate;
+	private String effectiveDate;
 	
 	@Column(name = "band_num")
 	private Integer bandNumber;
@@ -78,11 +77,11 @@ public class ConsecDayPayBandDetail implements Serializable {
 		this.consecutiveDayPayBandId = consecutiveDayPayBandId;
 	}
 
-	public Date getEffectiveDate() {
+	public String getEffectiveDate() {
 		return effectiveDate;
 	}
 
-	public void setEffectiveDate(Date effectiveDate) {
+	public void setEffectiveDate(String effectiveDate) {
 		this.effectiveDate = effectiveDate;
 	}
 

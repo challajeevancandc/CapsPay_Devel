@@ -73,15 +73,7 @@ public class ConsecDayPayBandServiceImpl extends ConcurrencyControllServiceUtili
 	public List<ConsecDayPayBandDto> getConsecDayPayBandList() throws Exception {
 		logger.info("ConsecDayPayBandServiceImpl -> getConsecDayPayBandList");
 		try {
-			List<ConsecDayPayBand> consecDayPayBandList = consecDayPayBandDao.getConsecDayPayBandList();
-			List<ConsecDayPayBandDto> result = new ArrayList<ConsecDayPayBandDto>();
-			
-			for(ConsecDayPayBand consecDayPayBand: consecDayPayBandList) {
-				ConsecDayPayBandDto consecDayPayBandDto = new ConsecDayPayBandDto();
-				BeanUtils.copyProperties(consecDayPayBand, consecDayPayBandDto);
-				result.add(consecDayPayBandDto);
-			}
-			return result;
+			return consecDayPayBandDao.getConsecDayPayBandList();
 		} catch (Exception e) {
 			e.printStackTrace();
 			throw e;

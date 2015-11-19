@@ -477,7 +477,7 @@ Ext.define('CapsPay.view.adminview.rules.consecdaypayband.ConsecDayPayBandForm',
 			}, {
 				xtype : 'displayfield',
 				submitValue : false,
-				name : 'updateUser'
+				name : 'userId'
 			}, {
 				xtype : 'displayfield',
 				submitValue : false,

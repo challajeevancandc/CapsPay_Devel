@@ -18,6 +18,7 @@ import org.springframework.stereotype.Repository;
 import com.capspay.dao.rules.ConsecDayPayBandDao;
 import com.capspay.dto.combo.RulesEffectiveDateComboDto;
 import com.capspay.dto.rules.ConsecDayPayBandDetailDto;
+import com.capspay.dto.rules.ConsecDayPayBandDto;
 import com.capspay.model.rules.ConsecDayPayBand;
 import com.capspay.model.rules.ConsecDayPayBandDetail;
 
@@ -57,11 +58,10 @@ public class ConsecDayPayBandDaoImpl implements ConsecDayPayBandDao {
 		return consecDayPayBandComboList;
 	}
 
-	@SuppressWarnings("unchecked")
 	@Override
-	public List<ConsecDayPayBand> getConsecDayPayBandList() {
+	public List<ConsecDayPayBandDto> getConsecDayPayBandList() {
 		logger.info("ConsecDayPayBandDaoImpl -> getConsecDayPayBandList");
-		return (List<ConsecDayPayBand>) entityManager.createNamedQuery(ConsecDayPayBand.GET_CONSEC_DAY_PAY_BAND_LIST).getResultList();
+		return sessiontemplate.selectList("consecDayPayBandSqlMap.getConsecDayPayBandList");
 	}
 
 	@Override
