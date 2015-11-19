@@ -97,8 +97,8 @@ Ext.define('CapsPay.view.adminview.rules.changeofday.ChangeOfDayForm', {
 				items : [ {
 					xtype : 'datefield',
 					allowBlank : false,
-					width : '15%',
-					maxWidth : 250,
+					/*width : '15%',*/
+					maxWidth : 100,
 					padding : '0 0 0 0',
 					//value : new Date(),
 					format : Helper.getDefaultDateFormat(),
@@ -107,8 +107,8 @@ Ext.define('CapsPay.view.adminview.rules.changeofday.ChangeOfDayForm', {
 				}, {
 					xtype : 'combo',
 					selectOnFocus : true,
-					width : '15%',
-					maxWidth : 250,
+					/*width : '15%',*/
+					maxWidth : 100,
 					valueField : 'effectiveDate',
 					displayField : 'effectiveDate',
 					reference : 'effectiveDateList',
@@ -136,6 +136,7 @@ Ext.define('CapsPay.view.adminview.rules.changeofday.ChangeOfDayForm', {
 				xtype : 'customnumberfield',
 				fieldLabel : 'Out Time Of Day',
 				labelWidth : 130,
+				width : '35%',
 				allowBlank : false,
 				maxLength : 9,
 				maxWidth : 200,
@@ -151,7 +152,7 @@ Ext.define('CapsPay.view.adminview.rules.changeofday.ChangeOfDayForm', {
 					keyNavEnabled : false,
 					mouseWheelEnabled : false,
 					labelWidth : 130,
-					width : '30%',
+					width : '35%',
 					maxValue : 24,
 					maxWidth : 200,
 					minValue : 0,
@@ -162,14 +163,14 @@ Ext.define('CapsPay.view.adminview.rules.changeofday.ChangeOfDayForm', {
 					selectOnFocus : true,
 					fieldLabel : 'Condition',
 					labelWidth : 60,
-					width : '30%',
-					maxWidth : 205,
+					width : '50%',
+					maxWidth : 320,
 					margin : '0 0 0 20px',
 					valueField : 'hrsCondition',
 					displayField : 'hrsConditionDesc',
 					queryMode : 'local',
 					 listConfig : {
-					 minWidth : 300
+					 minWidth : 255
 					 },
 					bind : {
 						store : '{elapsedHrConditionList}'
@@ -183,15 +184,16 @@ Ext.define('CapsPay.view.adminview.rules.changeofday.ChangeOfDayForm', {
 				selectOnFocus : true,
 				fieldLabel : 'Process Option',
 				labelWidth : 130,
+				width : '35%',
 				allowBlank : false,
 			//	anchor : '70%',
 				maxLength : 50,
-				maxWidth : 425,
+				maxWidth : 390,
 				valueField : 'processOption',
 				displayField : 'processOptionDesc',
 				queryMode : 'local',
 				listConfig : {
-					minWidth : 300
+					minWidth : 260
 				 },
 				bind : {
 					store : '{processOptionList}'
@@ -210,6 +212,7 @@ Ext.define('CapsPay.view.adminview.rules.changeofday.ChangeOfDayForm', {
 			{
 				xtype : 'customnumberfield',
 				fieldLabel : 'In Time Of Day',
+				width : '35%',
 				labelWidth : 130,
 				allowBlank : false,
 				maxLength : 9,
