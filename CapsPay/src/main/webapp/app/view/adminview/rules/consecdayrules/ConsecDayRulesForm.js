@@ -381,8 +381,10 @@ Ext.define('CapsPay.view.adminview.rules.consecdayrules.ConsecDayRulesForm', {
 					listConfig : {
 						minWidth : 250
 					},
-
-					name : 'consecutiveDayPayBandId'
+					name : 'consecutiveDayPayBandId',
+					listeners : {
+						select : 'onPayBand1Select'
+					}
 				}, {
 					columnWidth : .07,
 					xtype : 'combo',
@@ -578,7 +580,10 @@ Ext.define('CapsPay.view.adminview.rules.consecdayrules.ConsecDayRulesForm', {
 						minWidth : 250
 					},
 
-					name : 'consecutiveDayPayBandId'
+					name : 'consecutiveDayPayBandId',
+					listeners : {
+						select : 'onPayBand2Select'
+					}
 				}, {
 					columnWidth : .07,
 					xtype : 'combo',
@@ -775,7 +780,10 @@ Ext.define('CapsPay.view.adminview.rules.consecdayrules.ConsecDayRulesForm', {
 						minWidth : 250
 					},
 
-					name : 'consecutiveDayPayBandId'
+					name : 'consecutiveDayPayBandId',
+					listeners : {
+						select : 'onPayBand3Select'
+					}
 				}, {
 					columnWidth : .07,
 					xtype : 'combo',
@@ -972,7 +980,10 @@ Ext.define('CapsPay.view.adminview.rules.consecdayrules.ConsecDayRulesForm', {
 						minWidth : 250
 					},
 
-					name : 'consecutiveDayPayBandId'
+					name : 'consecutiveDayPayBandId',
+					listeners : {
+						select : 'onPayBand4Select'
+					}
 				}, {
 					columnWidth : .07,
 					xtype : 'combo',
