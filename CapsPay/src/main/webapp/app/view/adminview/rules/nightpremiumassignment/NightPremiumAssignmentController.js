@@ -20,10 +20,12 @@ Ext.define('CapsPay.view.adminview.rules.nightpremiumassignment.NightPremiumAssi
 					},
 
 					onContractSelect : function(cmb, rec, eOpts) {
+						var me = this;
+						me.resetFormFields(me.lookupReference('nightPremiumAssignmentForm'));
 						this.loadNightPremiumList(true);
 					},
 					
-					loadNightPremiumList : function(isGridListReload){
+					loadNightPremiumList : function(isGridListReload) {
 						var me = this;
 						me.clearComboStore(true, true, true, true);
 						var contractNameCmb = this.lookupReference('gridNightPremiumContractCmb');
