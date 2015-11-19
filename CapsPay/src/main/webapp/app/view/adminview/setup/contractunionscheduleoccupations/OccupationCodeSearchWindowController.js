@@ -30,7 +30,6 @@ Ext.define('CapsPay.view.adminview.setup.contractunionscheduleoccupations.Occupa
     },
 	onOccupationCodeSearchBtnClick : function(btn) {
 		var me = this;
-		debugger;
 		var occupationCodeCmb = me.lookupReference('occupationCodeSearchableFieldCmb').getValue();
 		var txtOccupationCode = me.lookupReference('txtOccupationCode').getValue();
 		var occupationCodeSearchStore = me.getStore('occupationCodeSearchList');
