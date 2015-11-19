@@ -332,10 +332,6 @@ Ext.define('CapsPay.view.adminview.rules.otruleassignment.OtRuleAssignmentContro
 			if (refreshBtn != undefined) {
 				refreshBtn.setDisabled(true);
 			}
-		/*
-			var saveBtn = Ext.ComponentQuery.query('button[text="Save"]', this.getView())[0];
-			if (saveBtn != undefined)
-				saveBtn.setDisabled(true);
-		*/}
+		}
 
 });
