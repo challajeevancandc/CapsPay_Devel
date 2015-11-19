@@ -67,7 +67,7 @@ Ext.define('CapsPay.view.adminview.rules.otruleassignment.OtRuleAssignmentForm',
 					store : '{contractUnionScheduleOccupationComboListByScheduleId}'
 				},
 				valueField : 'contractUnionScheduleOccupationId',
-				displayField : 'occupationCode',
+				displayField : 'occupationCode'+'-'+'description',
 				queryMode : 'local',
 				forceSelection : true,
 				reference : 'scheduleOccupationCmb',
@@ -95,7 +95,7 @@ Ext.define('CapsPay.view.adminview.rules.otruleassignment.OtRuleAssignmentForm',
 				valueField : 'value',
 				fieldLabel : 'Special Rule',
 				anchor : '100%',
-				maxWidth : 300,
+				maxWidth : 325,
 				forceSelection : true,
 				listConfig : {
 					minWidth : 250
@@ -111,8 +111,9 @@ Ext.define('CapsPay.view.adminview.rules.otruleassignment.OtRuleAssignmentForm',
 				displayField : 'name',
 				valueField : 'state',
 				fieldLabel : 'Work State',
+				forceSelection : true,
 				anchor : '30%',
-				maxWidth : 300,
+				maxWidth : 500,
 				bind : {
 					store : '{stateList}'
 				},
@@ -129,7 +130,7 @@ Ext.define('CapsPay.view.adminview.rules.otruleassignment.OtRuleAssignmentForm',
 				displayField : 'value',
 				queryMode : 'local',
 				forceSelection : true,
-				maxWidth : 300,
+				maxWidth : 325,
 				bind : {
 					store : '{projectCategoryComboList}'
 				},
@@ -158,8 +159,9 @@ Ext.define('CapsPay.view.adminview.rules.otruleassignment.OtRuleAssignmentForm',
 				anchor : '30%',
 				valueField : 'prodValue',
 				displayField : 'prodValue',
+				forceSelection : true,
 				queryMode : 'local',
-				maxWidth : 300,
+				maxWidth : 325,
 				bind : {
 					store : '{prodComboList}'
 				},
@@ -169,7 +171,7 @@ Ext.define('CapsPay.view.adminview.rules.otruleassignment.OtRuleAssignmentForm',
 				selectOnFocus : true,
 				fieldLabel : 'Holiday',
 				anchor : '100%',
-				maxWidth : 300,
+				maxWidth : 325,
 				bind : {
 					store : '{holidayComboList}'
 				},
@@ -201,11 +203,12 @@ Ext.define('CapsPay.view.adminview.rules.otruleassignment.OtRuleAssignmentForm',
 				items : [ {
 					xtype : 'combo',
 					selectOnFocus : true,
+					forceSelection : true,
 					fieldLabel : 'Day Type',
 					valueField : 'workStatus',
 					displayField : 'workStatusDescription',
 					queryMode : 'local',
-					maxWidth : 300,
+					maxWidth : 325,
 					reference : 'dayTypeCmb',
 					bind : {
 						store : '{dayTypeComboList}'
@@ -224,6 +227,7 @@ Ext.define('CapsPay.view.adminview.rules.otruleassignment.OtRuleAssignmentForm',
 					displayField : 'workStatusDescription',
 					valueField : 'workStatusDescription',
 					padding : '0 0 0 20',
+					forceSelection : true,
 					 bind : {
 					 store : '{dayTypeStatusComboList}'
 					 },
@@ -239,7 +243,7 @@ Ext.define('CapsPay.view.adminview.rules.otruleassignment.OtRuleAssignmentForm',
 				valueField : 'dayNumber',
 				fieldLabel : 'Day Number',
 				anchor : '100%',
-				maxWidth : 300,
+				maxWidth : 325,
 				forceSelection : true,
 				bind : {
 					store : '{dayNumberComboList}'
@@ -253,7 +257,7 @@ Ext.define('CapsPay.view.adminview.rules.otruleassignment.OtRuleAssignmentForm',
 				valueField : 'dayOfWeek',
 				fieldLabel : 'Day of Week',
 				anchor : '100%',
-				maxWidth : 300,
+				maxWidth : 325,
 				forceSelection : true,
 				bind : {
 					store : '{dayOfWeekComboList}'
