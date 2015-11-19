@@ -66,31 +66,31 @@ Ext.define('CapsPay.view.adminview.rules.prodfeeassignment.ProdFeeAssignment', {
 			xtype : 'rownumberer',
 			width : 40
 		}, {
-			text : 'Idhg Prod Fee Rule Assignment',
+			text : 'Prod Fee Rule Assignment Id',
 			hidden : true,
 			minWidth : 100,
 			flex : 1,
 			dataIndex : 'productionFeeAssignemntId'
 		},{
-			text : 'Idcontract',
+			text : 'contractId',
 			hidden : true,
 			minWidth : 100,
 			flex : 1,
 			dataIndex : 'contractId'
 		}, {
-			text : 'Idunioncontract',
+			text : 'UnioncontractId',
 			hidden : true,
 			minWidth : 100,
 			flex : 1,
 			dataIndex : 'contractUnionId'
 		}, {
-			text : 'Idschedule',
+			text : 'ScheduleId',
 			hidden : true,
 			minWidth : 100,
 			flex : 1,
 			dataIndex : 'contractUnionScheduleId'
 		}, {
-			text : 'Idscheduleoccupation',
+			text : 'ScheduleoccupationId',
 			hidden : true,
 			minWidth : 100,
 			flex : 1,

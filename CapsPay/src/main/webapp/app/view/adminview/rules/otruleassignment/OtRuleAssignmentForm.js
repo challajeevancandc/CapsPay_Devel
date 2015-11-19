@@ -32,7 +32,6 @@ Ext.define('CapsPay.view.adminview.rules.otruleassignment.OtRuleAssignmentForm',
 					minWidth : 300
 				},
 				maxWidth : 400,
-				allowBlank : false,
 				forceSelection : true,
 				valueField : 'contractUnionId',
 				displayField : 'unionId',
@@ -47,7 +46,6 @@ Ext.define('CapsPay.view.adminview.rules.otruleassignment.OtRuleAssignmentForm',
 				selectOnFocus : true,
 				fieldLabel : 'Schedule',
 				maxWidth : 400,
-				allowBlank : false,
 				bind : {
 					store : '{contractUnionScheduleComboListByUnionId}'
 				},

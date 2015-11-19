@@ -61,7 +61,6 @@ Ext.define('CapsPay.view.adminview.rules.fringeruleassignment.FringeRuleAssignme
 							minWidth : 300
 						},
 						maxWidth : 400,
-						allowBlank : false,
 						forceSelection : true,
 						valueField : 'contractUnionId',
 						displayField : 'unionId',
@@ -76,7 +75,6 @@ Ext.define('CapsPay.view.adminview.rules.fringeruleassignment.FringeRuleAssignme
 						selectOnFocus : true,
 						fieldLabel : 'Schedule',
 						maxWidth : 400,
-						allowBlank : false,
 						bind : {
 							store : '{contractUnionScheduleComboListByUnionId}'
 						},

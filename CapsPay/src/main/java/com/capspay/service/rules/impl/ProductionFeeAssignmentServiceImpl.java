@@ -50,32 +50,32 @@ public class ProductionFeeAssignmentServiceImpl extends ConcurrencyControllServi
 		logger.info("ProductionFeeAssignmentServiceImpl -> saveOrUpdateProductionFeeAssignment");
 		try {
 			ProductionFeeAssignment productionFeeAssignment = new ProductionFeeAssignment();
-			if(productionFeeAssignmentDto.getProductionFeeAssignemntId() != null && productionFeeAssignmentDto.getProductionFeeAssignemntId() > 0){
+			if (productionFeeAssignmentDto.getProductionFeeAssignemntId() != null && productionFeeAssignmentDto.getProductionFeeAssignemntId() > 0) {
 				productionFeeAssignment = getEntityById(ProductionFeeAssignment.class, productionFeeAssignmentDto.getProductionFeeAssignemntId());
 				checkConcurrencyControl(productionFeeAssignment.getUpdateCount(),productionFeeAssignmentDto.getUpdateCount());
 			}
 			BeanUtils.copyProperties(productionFeeAssignmentDto, productionFeeAssignment);
 			
-			if(productionFeeAssignment.getProductionFeeAssignemntId() == null || productionFeeAssignment.getProductionFeeAssignemntId() <= 0){
+			if (productionFeeAssignment.getProductionFeeAssignemntId() == null || productionFeeAssignment.getProductionFeeAssignemntId() <= 0) {
 				productionFeeAssignment.setProductionFeeAssignemntId(null);
 				productionFeeAssignment.setUpdateCount(0);
-			}else{
+			} else {
 				productionFeeAssignment.setUpdateCount(productionFeeAssignmentDto.getUpdateCount() + 1);
 			}
 			productionFeeAssignment.setUpdateDatetime(new Date());
+			
 			if (productionFeeAssignment.getContractUnionScheduleId() == null || productionFeeAssignment.getContractUnionScheduleId() == 0) {
 				productionFeeAssignment.setContractUnionScheduleId(null);
-			}
-			if (productionFeeAssignment.getContractUnionScheduleOccupationId() == null || productionFeeAssignment.getContractUnionScheduleOccupationId() == 0) {
-				productionFeeAssignment.setContractUnionScheduleOccupationId(null);
 			}
 			if (productionFeeAssignment.getContractUnionId() == null || productionFeeAssignment.getContractUnionId() == 0) {
 				productionFeeAssignment.setContractUnionId(null);
 			}
+			if (productionFeeAssignment.getContractUnionScheduleOccupationId() == null || productionFeeAssignment.getContractUnionScheduleOccupationId() == 0) {
+				productionFeeAssignment.setContractUnionScheduleOccupationId(null);
+			}
 			productionFeeAssignment = this.productionFeeAssignmentDao.saveOrUpdateProductionFeeAssignment(productionFeeAssignment);
 			BeanUtils.copyProperties(productionFeeAssignment, productionFeeAssignmentDto);
 			return productionFeeAssignmentDto;
-			
 		} catch (Exception e) {
 			e.printStackTrace();
 			throw e;
