@@ -42,9 +42,10 @@ Ext.define('CapsPay.view.adminview.setup.costgroupdetails.CostGroupDetailsContro
 	onCostGroupSelect : function(cmb, rec, eOpts) {
 		var costGroupCmb = this.lookupReference('costGroupCmb');
 		//to set description and account type by cost group combo
-		this.lookupReference('costGroupDescriptionDspField').setValue(costGroupCmb.getSelectedRecord().get('costGroupDescription'));
-		this.lookupReference('accountTypeDspField').setValue(costGroupCmb.getSelectedRecord().get('accountType'));
-		
+		if (costGroupCmb.getSelectedRecord()) {
+			this.lookupReference('costGroupDescriptionDspField').setValue(costGroupCmb.getSelectedRecord().get('costGroupDescription'));
+			this.lookupReference('accountTypeDspField').setValue(costGroupCmb.getSelectedRecord().get('accountType'));
+		}
 		var eorCmb = Ext.ComponentQuery.query('#headerEorComboItemId')[0];
 		
 		
@@ -130,7 +131,9 @@ Ext.define('CapsPay.view.adminview.setup.costgroupdetails.CostGroupDetailsContro
 			/*if (categoryTypeCmb.getValue() != undefined || categoryTypeCmb.getValue() != null) {
 				formFieldValues.categoryTypeId = categoryTypeCmb.getValue();
 			}*/
-			formFieldValues.categoryType = this.lookupReference('categoryTypeField').getSelectedRecord().get('categoryType');
+			if (this.lookupReference('categoryTypeField').getSelectedRecord()) {
+				formFieldValues.categoryType = this.lookupReference('categoryTypeField').getSelectedRecord().get('categoryType');
+			}
 			formFieldValues.accountType = accountType.getValue();
 			if(this.currentForm.isValid()){
 				 // update the record
