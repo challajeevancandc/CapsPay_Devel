@@ -1,6 +1,5 @@
 package com.capspay.dao.rules;
 
-import java.util.Date;
 import java.util.List;
 
 import com.capspay.dto.rules.RestViolationRuleDetailDto;
@@ -12,7 +11,7 @@ public interface RestViolationRuleDao {
 
 	List<RestViolationRuleDto> getRestViolationRuleList();
 	List<Object> geRestViolationRuleEffectiveDateList(final Long restViolationRuleId);
-	RestViolationRuleDetailDto getRestViolationRuleDetail(Long restViolationRuleId,Date effectiveDate);
+	RestViolationRuleDetailDto getRestViolationRuleDetail(Long restViolationRuleId,String effectiveDate);
 	RestViolationRule saveOrUpdateRestViolationRule(RestViolationRule restViolationRule);
 	RestViolationRuleDetail saveOrUpdateRestViolationRuleDetail(RestViolationRuleDetail restViolationRuleDetail);
 	
