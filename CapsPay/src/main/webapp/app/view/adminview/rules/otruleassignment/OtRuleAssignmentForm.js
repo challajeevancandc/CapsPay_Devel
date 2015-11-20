@@ -249,6 +249,7 @@ Ext.define('CapsPay.view.adminview.rules.otruleassignment.OtRuleAssignmentForm',
 					queryMode : 'local',
 					displayField : 'workStatusDescription',
 					valueField : 'workStatusDescription',
+					reference : 'workStatusDescriptionCmb',
 					padding : '0 0 0 20',
 					forceSelection : true,
 					 bind : {
