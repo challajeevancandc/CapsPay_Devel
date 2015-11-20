@@ -202,12 +202,11 @@ Ext.define('CapsPay.view.adminview.rules.consecdayruleassignment.ConsecDayRuleAs
 			xtype : 'combo',
 			selectOnFocus : true,
 			forceSelection : true,
-			allowBlank : false,
 			fieldLabel : 'Day Type',
 			valueField : 'workStatus',
 			displayField : 'workStatusDescription',
 			queryMode : 'local',
-			maxWidth : 400,
+			maxWidth : 325,
 			reference : 'dayTypeCmb',
 			bind : {
 				store : '{dayTypeComboList}'
@@ -225,7 +224,8 @@ Ext.define('CapsPay.view.adminview.rules.consecdayruleassignment.ConsecDayRuleAs
 			queryMode : 'local',
 			displayField : 'workStatusDescription',
 			valueField : 'workStatusDescription',
-			padding : '0 0 0 10',
+			padding : '0 0 0 20',
+			forceSelection : true,
 			 bind : {
 			 store : '{dayTypeStatusComboList}'
 			 },
