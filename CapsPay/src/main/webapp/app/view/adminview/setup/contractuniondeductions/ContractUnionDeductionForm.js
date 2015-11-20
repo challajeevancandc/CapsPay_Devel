@@ -86,7 +86,10 @@ Ext.define(	'CapsPay.view.adminview.setup.contractuniondeductions.ContractUnionD
 				uncheckedValue : 0,
 				checked : true,
 				reference : 'cbIsActive',
-				name : 'isActive'
+				name : 'isActive',
+				listeners : {
+					change : 'isActiveChecked'
+				}
 			}, {
 				xtype : 'combo',
 				selectOnFocus : true,
@@ -195,23 +198,26 @@ Ext.define(	'CapsPay.view.adminview.setup.contractuniondeductions.ContractUnionD
 				xtype : 'customnumberfield',
 				fieldLabel : 'Priority',
 				name : 'priority',
-				minValue : 2,
+				minValue : 0,
+				maxLength : 2,
 				decimalPrecision : 0,
 				allowDecimals : false
 			}, {
 				xtype : 'combo',
 				selectOnFocus : true,
+				forceSelection : true,
 				fieldLabel : 'Inactive Reason',
 				listConfig : {
 					minWidth : 150
 				},
 				bind : {
-					disabled : '{cbIsActive.checked}',
 					store : '{inactiveReasonComboList}' 
 				},
+				disabled : true,
 				valueField : 'inactiveReasonValue',
 				displayField : 'inactiveReasonDescription',
 				queryMode : 'local',
+				
 				reference : 'cmbInActiveReason',
 				name : 'inActiveReason'
 			}, {
@@ -265,7 +271,7 @@ Ext.define(	'CapsPay.view.adminview.setup.contractuniondeductions.ContractUnionD
 				reference : 'txtBankRoute',
 				name : 'bankRoute'
 			}, {
-				xtype : 'textfield',
+				xtype : 'displayfield',
 				fieldLabel : 'Vendor Name',
 				reference : 'txtVendorName',
 				name : 'vendorName'

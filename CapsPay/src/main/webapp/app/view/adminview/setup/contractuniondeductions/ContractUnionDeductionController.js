@@ -39,7 +39,16 @@ Ext.define('CapsPay.view.adminview.setup.contractuniondeductions.ContractUnionDe
 			this.lookupReference('calculateRateField').setValue(record.get('calculateRate'));
 		}
 	},
-	
+	isActiveChecked : function(checkbox, newValue, oldValue, eOpts) {
+		var me = this;
+		if (newValue) {
+			me.lookupReference('cmbInActiveReason').setDisabled(true);
+			me.lookupReference('cmbInActiveReason').setValue("");
+		} else {
+			me.lookupReference('cmbInActiveReason').setDisabled(false);
+			me.lookupReference('cmbInActiveReason').setValue("");
+		}
+	},
 	onContractSelect : function(cmb, rec, eOpts) {
 		var me = this;
 		var contractNameCmb = me.lookupReference('gridContractNameCmb');
@@ -62,6 +71,18 @@ Ext.define('CapsPay.view.adminview.setup.contractuniondeductions.ContractUnionDe
 					}
 				}
 			});
+		}
+	},
+	onGridRecordSelect : function(view, selectedRecord, item, index, event) {
+		if (selectedRecord != undefined) {
+			selectedRecord.set('effectiveDate', selectedRecord.get('effectiveDate').substring(0, 10));
+			//Getting the current form object
+			this.currentForm = this.lookupReference(this.getView().formReference);
+			// load record in form
+			this.currentForm.loadRecord(selectedRecord);
+			// calling this mixin function to enable the toolbar
+			// buttons like save/delete/duplicate
+			this.enableButtonsOnRecordSelection(this.currentForm);
 		}
 	},
 	onContractUnionLocalSelect : function(cmb, rec, eOpts) {
