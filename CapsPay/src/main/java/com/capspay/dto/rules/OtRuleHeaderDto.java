@@ -12,7 +12,7 @@ public class OtRuleHeaderDto implements Serializable {
 	private Long otRuleHeaderId;
 	private Long otRuleId;
 	private Long otRuleLongDayId;
-	private Date effectiveDate;
+	private String effectiveDate;
 	private BigDecimal weekTotal1x;
 	private String weekTotalCalcMethod;
 	private String ruleCalcMethod;
@@ -57,11 +57,11 @@ public class OtRuleHeaderDto implements Serializable {
 		this.otRuleLongDayId = otRuleLongDayId;
 	}
 
-	public Date getEffectiveDate() {
+	public String getEffectiveDate() {
 		return effectiveDate;
 	}
 
-	public void setEffectiveDate(Date effectiveDate) {
+	public void setEffectiveDate(String effectiveDate) {
 		this.effectiveDate = effectiveDate;
 	}
 
