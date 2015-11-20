@@ -96,6 +96,9 @@ public class NonSymmetryTaxServiceImpl extends ConcurrencyControllServiceUtility
 				List<NonSymmetryTaxClientDto> nonSymmetryTaxClientDtoList = new ArrayList<NonSymmetryTaxClientDto>();
 				for (NonSymmetryTaxClientDto nonSymmetryTaxClientDto : nonSymmetryTaxDto.getNonSymmetryTaxClientDtoList()) {
 					NonSymmetryTaxClient nonSymmetryTaxClient = new NonSymmetryTaxClient();
+					if (nonSymmetryTaxClientDto.getNonSymmetryTaxId() == null || nonSymmetryTaxClientDto.getNonSymmetryTaxId() < 1) {
+						nonSymmetryTaxClientDto.setNonSymmetryTaxId(nonSymmetryTax.getNonSymmetryTaxId());
+					}
 					BeanUtils.copyProperties(nonSymmetryTaxClientDto, nonSymmetryTaxClient);
 					nonSymmetryTaxClient.setUpdateCount(0);
 					nonSymmetryTaxClient.setUpdateDatetime(new Date());

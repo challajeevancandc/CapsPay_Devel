@@ -62,6 +62,7 @@ Ext.define('CapsPay.view.adminview.system.nonsymmetrytax.NonSymmetryTaxControlle
     	var me = this;
     	var eorId = me.lookupReference('eorCmb');
     	me.lookupReference('clientItemSelectorField').getStore().removeAll();
+    	me.lookupReference('clientItemSelectorField').clearValue();
     	var clientStore = me.lookupReference('clientItemSelectorField');
 		clientStore.getStore().getProxy().setExtraParams({
 			'eorId' : eorId.getValue()
