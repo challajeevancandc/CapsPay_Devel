@@ -14,10 +14,12 @@ Ext.define('CapsPay.view.adminview.rules.nightpremiumdetail.NightPremiumDetailCo
 	mixins : [ 'CapsPay.util.CommonToolbarFunction' ],
 	
 	// On Selecting Night Premium
-	onNightPremiumSelect : function(cmb, rec, eOpts) {
+	onNightPremiumSelect : function(combo, rec, eOpts) {
 		var store = this.getStore('nightPremiumDetailList');
-		// reload records based upon id selection
-		Helper.getStoreRecordsBasedUponId(store, cmb);
+		store.getProxy().setExtraParams({
+			nightPremiumId : combo.getValue()
+		});
+		store.load();
 		// Searching the save button
 		var saveBtn = Ext.ComponentQuery.query('button[text="Save"]', this.getView())[0];
 		if (saveBtn) {
