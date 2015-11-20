@@ -1,6 +1,5 @@
 package com.capspay.dao.rules;
 
-import java.util.Date;
 import java.util.List;
 
 import com.capspay.dto.rules.MpRuleHeaderDetailDto;
@@ -16,7 +15,7 @@ public interface MpRuleDao {
 	List<Object> getMpRulesEffectiveDates(Long mpRuleId);
 	List<MpRuleHeaderDetailDto> getMpHeaderDetails(Long mpRuleMealId);
 	
-	MpRuleHeaderDto getMpHeader (Long mpRuleId, Date effectiveDate);
+	MpRuleHeaderDto getMpHeader (Long mpRuleId, String effectiveDate);
 	MpRule saveOrUpdateMpRule(MpRule mpRule);
 	MpRuleHeader saveOrUpdateMpRuleHeader(MpRuleHeader mpRuleHeader);
 	MpRuleHeaderDetail saveOrUpdateMpRuleHeaderDetail(MpRuleHeaderDetail mpRuleHeaderDetail);

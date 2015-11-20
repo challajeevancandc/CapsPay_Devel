@@ -1,7 +1,6 @@
 package com.capspay.dao.rules.impl;
 
 import java.util.ArrayList;
-import java.util.Date;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -17,8 +16,8 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Repository;
 
 import com.capspay.dao.rules.MpRuleDao;
-import com.capspay.dto.rules.MpRuleHeaderDto;
 import com.capspay.dto.rules.MpRuleHeaderDetailDto;
+import com.capspay.dto.rules.MpRuleHeaderDto;
 import com.capspay.model.rules.MpRule;
 import com.capspay.model.rules.MpRuleHeader;
 import com.capspay.model.rules.MpRuleHeaderDetail;
@@ -92,7 +91,7 @@ public class MpRuleDaoImpl implements MpRuleDao {
 	}
 
 	@Override
-	public MpRuleHeaderDto getMpHeader(Long mpRuleId, Date effectiveDate) {
+	public MpRuleHeaderDto getMpHeader(Long mpRuleId, String effectiveDate) {
 		logger.info("MpRuleDaoImpl -> getMpHeader");
 		Map<String, Object> params = new HashMap<String, Object>();
 		params.put("mpRuleId", mpRuleId);
