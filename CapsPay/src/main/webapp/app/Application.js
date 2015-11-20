@@ -27,10 +27,10 @@ Ext.override(Ext.form.field.ComboBox,{
         	 if (!r.data) {
         		 this.lastSelection = [];
         		 this.setValue('');
-        	     var index = this.store.indexOf(r);
+        	    /* var index = this.store.indexOf(r);
         	     this.initSelect = true;
         	     this.fireEvent("select", this, r, index);
-        	     this.initSelect = false;
+        	     this.initSelect = false;*/
         	 }
         /* } else {
         	 this.lastSelection = [];
