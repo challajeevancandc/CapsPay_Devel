@@ -45,7 +45,7 @@ Ext.define('CapsPay.view.adminview.setup.costgroupdetails.CostGroupDetails', {
 			},
 			items : [ {
 				xtype : 'combo',
-				selectOnFocus : true,
+				selectOnFocus : true, 
 				forceSelection : true,
 				valueField : 'costGroupId',
 				displayField : 'costGroup',
@@ -73,7 +73,6 @@ Ext.define('CapsPay.view.adminview.setup.costgroupdetails.CostGroupDetails', {
 			}, {
 				xtype : 'combo',
 				selectOnFocus : true,
-				forceSelection : true,
 				valueField : 'categoryTypeId',
 				displayField : 'categoryType',
 				queryMode : 'local',
