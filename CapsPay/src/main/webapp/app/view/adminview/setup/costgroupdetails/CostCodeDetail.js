@@ -94,7 +94,7 @@ Ext.define('CapsPay.view.adminview.setup.costgroupdetails.CostCodeDetail', {
 			flex : 1,
 			dataIndex : 'updateUser'
 		}, {
-			text : 'updateDateTime',
+			text : 'UpdateDateTime',
 			minWidth : 130,
 			hidden : true,
 			flex : 1,
