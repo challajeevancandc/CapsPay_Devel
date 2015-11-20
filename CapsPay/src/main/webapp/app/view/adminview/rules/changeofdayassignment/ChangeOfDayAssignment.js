@@ -33,6 +33,7 @@ Ext.define('CapsPay.view.adminview.rules.changeofdayassignment.ChangeOfDayAssign
 		tbar : [ {
 			xtype : 'combo',
 			selectOnFocus : true,
+			forceSelection : true,
 			fieldLabel : 'Contract Name',
 			cls : 'tbLblCls',
 			valueField : 'contractId',
@@ -112,14 +113,14 @@ Ext.define('CapsPay.view.adminview.rules.changeofdayassignment.ChangeOfDayAssign
 			dataIndex : 'unionId'
 		}, {
 			text : 'Schedule',
-			minWidth : 90,
-			width: 90,
+			minWidth : 150,
+			width: 150,
 			//flex : 1,
 			dataIndex : 'scheduleName'
 		}, {
 			text : 'Occ Code',
-			minWidth : 90,
-			width: 90,
+			minWidth : 150,
+			width: 150,
 			//flex : 1,
 			dataIndex : 'occupationCode'
 		}, {
@@ -190,7 +191,7 @@ Ext.define('CapsPay.view.adminview.rules.changeofdayassignment.ChangeOfDayAssign
 			dataIndex : 'updateUser'
 		}, {
 			text : 'updateDateTime',
-			minWidth : 130,
+			minWidth : 180,
 			hidden : true,
 			flex : 1,
 			dataIndex : 'updateDatetime'
