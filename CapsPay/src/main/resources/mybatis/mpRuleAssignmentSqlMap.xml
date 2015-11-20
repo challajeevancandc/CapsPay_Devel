@@ -25,7 +25,8 @@
 				t1.idmeal_penalty AS mpRuleId,
 				t3.mp_name AS mpName,
 				t1.effective_date AS effectiveDate,
-				ssu.user_id AS userId
+				ssu.user_id AS userId,
+				t1.update_datetime AS updateDatetime 
 		FROM hg_meal_penalty_assignment t1
 			INNER JOIN hg_meal_penalty t3 ON t1.idmeal_penalty = t3.idmeal_penalty
 			LEFT OUTER JOIN hg_union_contract t4 ON t4.idunioncontract = t1.idunioncontract

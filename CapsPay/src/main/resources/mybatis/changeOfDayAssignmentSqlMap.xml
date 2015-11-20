@@ -28,7 +28,8 @@
 				t1.idhg_change_of_day_rule_assignment AS changeOfDayRuleAssignmentId,
 				t1.idhg_change_of_day_rule AS changeOfDayRuleId,
 				t3.rule_name AS ruleName,
-				su.user_id AS userId
+				su.user_id AS userId,
+				t1.update_datetime AS updateDatetime 
 		FROM hg_change_of_day_rule_assignment t1
 			INNER JOIN hg_change_of_day_rule t3 ON t1.idhg_change_of_day_rule = t3.idhg_change_of_day_rule
 			LEFT OUTER JOIN hg_union_contract t4 ON t4.idunioncontract = t1.idunioncontract

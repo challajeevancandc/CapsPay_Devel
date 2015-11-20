@@ -27,7 +27,8 @@
 				t1.day_number AS dayNumber,
 				t1.day_of_week AS dayOfWeek,
 				t3.fringe_code AS fringeCode,
-				su.user_id AS userId
+				su.user_id AS userId,
+				t1.update_datetime AS updateDatetime 
 		FROM fr_fringe_rule_assignment t1
 			INNER JOIN fr_fringe_rule t3 ON t1.idfr_fringe_rule = t3.idfr_fringe_rule
 			LEFT OUTER JOIN hg_union_contract t4 ON t4.idunioncontract = t1.idunioncontract
