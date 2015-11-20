@@ -61,14 +61,13 @@ Ext.define('CapsPay.view.adminview.rules.changeofdayassignment.ChangeOfDayAssign
 							minWidth : 300
 						},
 						maxWidth : 400,
-						forceSelection : true,
 						valueField : 'contractUnionId',
 						displayField : 'unionId',
 						queryMode : 'local',
 						name : 'contractUnionId',
 						reference : 'contractUnoinLocalCmb',
 						listeners : {
-							change : 'onContractUnionLocalSelect'
+							select : 'onContractUnionLocalSelect'
 						}
 					}, {
 						xtype : 'combo',
@@ -79,19 +78,21 @@ Ext.define('CapsPay.view.adminview.rules.changeofdayassignment.ChangeOfDayAssign
 							store : '{contractUnionScheduleComboListByUnionId}'
 						},
 						valueField : 'contractUnionScheduleId',
-						displayField : 'scheduleName',
+						displayField : 'scheduleCode',
 						queryMode : 'local',
-						forceSelection : true,
 						name : 'contractUnionScheduleId',
 						reference : 'contractUnoinScheduleCmb',
 						listeners : {
-							change : 'onContractUnionLocalScheduleSelect'
+							select : 'onContractUnionLocalScheduleSelect'
 						}
 					}, {
 						xtype : 'combo',
 						selectOnFocus : true,
 						fieldLabel : 'Occ Code',
 						maxWidth : 400,
+						listConfig : {
+							minWidth : 400
+						},
 						bind : {
 							store : '{contractUnionScheduleOccupationComboListByScheduleId}'
 						},
@@ -105,7 +106,6 @@ Ext.define('CapsPay.view.adminview.rules.changeofdayassignment.ChangeOfDayAssign
 				                  '</tpl>'
 						),
 						queryMode : 'local',
-						forceSelection : true,
 						reference : 'scheduleOccupationCmb',
 						name : 'contractUnionScheduleOccupationId'
 					}, {
@@ -115,7 +115,6 @@ Ext.define('CapsPay.view.adminview.rules.changeofdayassignment.ChangeOfDayAssign
 						valueField : 'value',
 						displayField : 'value',
 						queryMode : 'local',
-						forceSelection : true,
 						maxWidth : 300,
 						bind : {
 							store : '{budgetList}'
@@ -133,7 +132,6 @@ Ext.define('CapsPay.view.adminview.rules.changeofdayassignment.ChangeOfDayAssign
 						fieldLabel : 'Special Rule',
 						anchor : '100%',
 						maxWidth : 300,
-						forceSelection : true,
 						listConfig : {
 							minWidth : 250
 						},
@@ -149,7 +147,6 @@ Ext.define('CapsPay.view.adminview.rules.changeofdayassignment.ChangeOfDayAssign
 						valueField : 'value',
 						displayField : 'value',
 						queryMode : 'local',
-						forceSelection : true,
 						maxWidth : 300,
 						bind : {
 							store : '{projectCategoryComboList}'
@@ -169,7 +166,6 @@ Ext.define('CapsPay.view.adminview.rules.changeofdayassignment.ChangeOfDayAssign
 						valueField : 'workZone',
 						displayField : 'workZone',
 						queryMode : 'local',
-						forceSelection : true,
 						name : 'workZone',
 						reference : 'workZoneCmb'
 					}, {
@@ -191,24 +187,15 @@ Ext.define('CapsPay.view.adminview.rules.changeofdayassignment.ChangeOfDayAssign
 					} ]
 				}, {
 					xtype : 'customtextarea',
-					// fieldLabel : 'Max Hourly Rate',
 					width : '65%',
 					maxWidth : 350,
 					height : 100,
 					reference : 'changeOfDayDescription',
 					margin : '0 0 0 10px',
-					editable : false,
-					name : 'ruleName'			
-				/*
-					xtype : 'customtextarea',
-					// fieldLabel : 'Max Hourly Rate',
-					width : '65%',
-					maxWidth : 350,
-					height : 100,
-					reference : 'changeOfDayDescription',
-					margin : '0 0 0 10px',
-					name : 'ruleName'
-				*/}
+					editable : false,	
+					name : 'description',
+					submitValue : false
+				}
 
 				]
 			}, {
@@ -222,11 +209,13 @@ Ext.define('CapsPay.view.adminview.rules.changeofdayassignment.ChangeOfDayAssign
 					xtype : 'combo',
 					selectOnFocus : true,
 					allowBlank : false,
+					forceSelection : true,
 					fieldLabel : 'Day Type',
 					valueField : 'workStatus',
 					displayField : 'workStatusDescription',
 					queryMode : 'local',
-					maxWidth : 300,
+					width : '50%',
+					maxWidth : 305,
 					reference : 'dayTypeCmb',
 					bind : {
 						store : '{dayTypeComboList}'
@@ -259,9 +248,8 @@ Ext.define('CapsPay.view.adminview.rules.changeofdayassignment.ChangeOfDayAssign
 				displayField : 'description',
 				valueField : 'dayNumber',
 				fieldLabel : 'Day Number',
-				anchor : '100%',
-				maxWidth : 300,
-				forceSelection : true,
+				width : '40%',
+				maxWidth : 305,
 				bind : {
 					store : '{dayNumberComboList}'
 				},
@@ -273,9 +261,8 @@ Ext.define('CapsPay.view.adminview.rules.changeofdayassignment.ChangeOfDayAssign
 				displayField : 'dayOfWeekDescription',
 				valueField : 'dayOfWeek',
 				fieldLabel : 'Day of Week',
-				anchor : '100%',
-				maxWidth : 300,
-				forceSelection : true,
+				width : '40%',
+				maxWidth : 305,
 				bind : {
 					store : '{dayOfWeekComboList}'
 				},
@@ -299,7 +286,7 @@ Ext.define('CapsPay.view.adminview.rules.changeofdayassignment.ChangeOfDayAssign
 				},
 				name : 'changeOfDayRuleId',
 				listeners : {
-					select : 'onChangeOfDaySelect'
+					change : 'onChangeOfDaySelect'
 				}
 			}, {
 				xtype : 'container',
