@@ -40,6 +40,7 @@ Ext.define('CapsPay.view.adminview.setup.contractunionschedules.ContractUnionSch
 				tbar : [ {
 					xtype : 'combo',
 					selectOnFocus : true,
+					forceSelection : true,
 					fieldLabel : 'Contract Name',
 					cls : 'tbLblCls',
 					labelSeparator : '',
@@ -62,6 +63,7 @@ Ext.define('CapsPay.view.adminview.setup.contractunionschedules.ContractUnionSch
 				}, {
 					xtype : 'combo',
 					selectOnFocus : true,
+					forceSelection : true,
 					fieldLabel : 'Union Local',
 					cls : 'tbLblCls',
 					labelSeparator : '',
@@ -136,6 +138,7 @@ Ext.define('CapsPay.view.adminview.setup.contractunionschedules.ContractUnionSch
 					dataIndex : 'minimumCallHours',
 					minWidth : 100,
 					hidden : true,
+					renderer:  Ext.util.Format.numberRenderer('0.00'),
 					flex : 1
 				}, {
 					text : 'Guarantee Days',
@@ -148,6 +151,7 @@ Ext.define('CapsPay.view.adminview.setup.contractunionschedules.ContractUnionSch
 					dataIndex : 'guaranteeHours',
 					minWidth : 100,
 					hidden : true,
+					renderer:  Ext.util.Format.numberRenderer('0.00'),
 					flex : 1
 				}, {
 					text : 'Timecard Type',
@@ -166,6 +170,7 @@ Ext.define('CapsPay.view.adminview.setup.contractunionschedules.ContractUnionSch
 					dataIndex : 'hourlyOTRateCap',
 					minWidth : 100,
 					hidden : true,
+					renderer:  Ext.util.Format.numberRenderer('0.000000'),
 					flex : 1
 				},
 
@@ -174,24 +179,28 @@ Ext.define('CapsPay.view.adminview.setup.contractunionschedules.ContractUnionSch
 					dataIndex : 'premiumCapForDay6',
 					minWidth : 100,
 					hidden : true,
+					renderer:  Ext.util.Format.numberRenderer('0.00'),
 					flex : 1
 				}, {
 					text : 'Prem Cap Day 7',
 					dataIndex : 'premiumCapForDay7',
 					minWidth : 100,
 					hidden : true,
+					renderer:  Ext.util.Format.numberRenderer('0.00'),
 					flex : 1
 				}, {
 					text : 'Weekly Cap',
 					dataIndex : 'weeklyCap',
 					minWidth : 100,
 					hidden : true,
+					renderer:  Ext.util.Format.numberRenderer('0.00'),
 					flex : 1
 				}, {
 					text : 'Max Basic Hourly Rate',
 					dataIndex : 'maximumBasicHourlyRate',
 					minWidth : 200,
 					hidden : true,
+					renderer:  Ext.util.Format.numberRenderer('0.000000'),
 					flex : 1
 				}, {
 					text : 'Sum To Total',
@@ -206,12 +215,14 @@ Ext.define('CapsPay.view.adminview.setup.contractunionschedules.ContractUnionSch
 					dataIndex : 'goldTimePaidGap',
 					minWidth : 200,
 					hidden : true,
+					renderer:  Ext.util.Format.numberRenderer('0.00'),
 					flex : 1
 				}, {
 					text : 'Gold Time Paid Gap Interval',
 					dataIndex : 'goldTimeUnPaidGap',
 					minWidth : 200,
 					hidden : true,
+					renderer:  Ext.util.Format.numberRenderer('0.00'),
 					flex : 1
 				}, {
 					text : 'Pay Same As Non-Exempt',
@@ -248,6 +259,7 @@ Ext.define('CapsPay.view.adminview.setup.contractunionschedules.ContractUnionSch
 					dataIndex : 'maximumMultiplierWhenOTCapReached',
 					minWidth : 250,
 					hidden : true,
+					renderer:  Ext.util.Format.numberRenderer('0.00'),
 					flex : 1
 				}, {
 					text : 'Weekly OT',
@@ -278,6 +290,7 @@ Ext.define('CapsPay.view.adminview.setup.contractunionschedules.ContractUnionSch
 					dataIndex : 'distantGuaranteeHours',
 					minWidth : 250,
 					hidden : true,
+					renderer:  Ext.util.Format.numberRenderer('0.00'),
 					flex : 1
 				}, {
 					text : 'Pay PF',

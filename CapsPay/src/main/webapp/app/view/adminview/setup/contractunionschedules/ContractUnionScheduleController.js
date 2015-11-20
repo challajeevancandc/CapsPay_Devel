@@ -117,7 +117,8 @@ Ext.define('CapsPay.view.adminview.setup.contractunionschedules.ContractUnionSch
 		var me = this;
 		var contractNameCmb = this.lookupReference('contractNameCombo');
 		var unionLocalStore = this.getStore('setupContractUnionLocals');
-		
+		unionLocalStore.removeAll();
+		me.lookupReference('unionLocalCombo').clearValue();
 		if (contractNameCmb.getValue()) {
 			//To populate Union Local Combo based on contractID
 			unionLocalStore.getProxy().setExtraParams({
@@ -129,7 +130,7 @@ Ext.define('CapsPay.view.adminview.setup.contractunionschedules.ContractUnionSch
 					me.getStore('setupContractUnionSchedules').removeAll();
 					// reset form value
 					me.lookupReference('contractUnionScheduleForm').reset();
-					if(records.length > 0) {
+					if(unionLocalStore.getCount() == 0) {
 						me.lookupReference('unionLocalCombo').select(unionLocalStore.first().data.contractUnionId);
 						me.lookupReference('unionLocalCombo').fireEvent('select');
 					}
