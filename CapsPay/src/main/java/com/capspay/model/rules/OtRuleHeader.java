@@ -28,7 +28,7 @@ public class OtRuleHeader implements Serializable {
 	private Long otRuleLongDayId;
 	
 	@Column(name = "effective_date")
-	private Date effectiveDate;
+	private String effectiveDate;
 	
 	@Column(name = "wk_tot_1x", precision = 9, scale = 2)
 	private BigDecimal weekTotal1x;
@@ -113,11 +113,11 @@ public class OtRuleHeader implements Serializable {
 		this.otRuleLongDayId = otRuleLongDayId;
 	}
 
-	public Date getEffectiveDate() {
+	public String getEffectiveDate() {
 		return effectiveDate;
 	}
 
-	public void setEffectiveDate(Date effectiveDate) {
+	public void setEffectiveDate(String effectiveDate) {
 		this.effectiveDate = effectiveDate;
 	}
 
