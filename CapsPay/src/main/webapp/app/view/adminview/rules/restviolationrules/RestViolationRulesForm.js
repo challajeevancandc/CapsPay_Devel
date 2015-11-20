@@ -555,7 +555,7 @@ Ext
 									xtype : 'displayfield',
 									submitValue : false,
 									fieldLabel : 'Duration',
-									style : 'visibility : hidden',
+									labelStyle : 'visibility : hidden;',
 									value : 'Duration'
 								}, {
 									fieldLabel : 'Weekly 5day Band 1',
