@@ -123,7 +123,7 @@ Ext.define('CapsPay.view.adminview.rules.fringerulelines.FringeRuleLinesControll
 				if(this.currentEffectiveDate != this.lookupReference('effectiveDate').getRawValue()){
 					var recordIndex = effeticeDateListStore.findExact('effectiveDate', this.lookupReference('effectiveDate').getRawValue());
 					if(recordIndex > -1){
-						Helper.showMessage('Information','That effective date already exist - select it from the drop-down before making changes',null,Ext.MessageBox.INFO)
+						Helper.showMessage('Information','That effective date already exist - select it from the drop-down before making changes',null,Ext.MessageBox.INFO);
 					} else { // create new effective date
 						this.formFieldValues = me.updateDetailId(this.formFieldValues, true);
 						me.getConfirmation('Do you want to create a new effective-dated row?','Confirm');
@@ -170,25 +170,25 @@ Ext.define('CapsPay.view.adminview.rules.fringerulelines.FringeRuleLinesControll
 	
 	prepareRequestObject : function(){
 		var me = this;	
-		this.currentForm = this.lookupReference('fringeRuleLinesForm');
-		this.currentGrid = this.lookupReference('fringeRuleLinesGrid');
+		me.currentForm = me.lookupReference('fringeRuleLinesForm');
+		me.currentGrid = me.lookupReference('fringeRuleLinesGrid');
 		
-		var fringeRuleId = this.lookupReference('gridFringeRuleCmb').getValue();
-		var fringeRuleLine = this.lookupReference('fringleRuleLineInfoForm').getValues();
-		fringeRuleLine.fringeType = this.lookupReference('fringeTypeCombo').getSelectedRecord().get('fringeType');
-		fringeRuleLine.fringeSubType = this.lookupReference('fringeTypeCombo').getSelectedRecord().get('fringeSubType');
+		var fringeRuleId = me.lookupReference('gridFringeRuleCmb').getValue();
+		var fringeRuleLine = me.lookupReference('fringleRuleLineInfoForm').getValues();
+		if (me.lookupReference('fringeTypeCombo').getSelectedRecord())
+		fringeRuleLine.fringeType = me.lookupReference('fringeTypeCombo').getSelectedRecord().get('fringeType');
+		if (me.lookupReference('fringeTypeCombo').getSelectedRecord())
+		fringeRuleLine.fringeSubType = me.lookupReference('fringeTypeCombo').getSelectedRecord().get('fringeSubType');
 		fringeRuleLine.fringeRuleId = fringeRuleId;
 		
-		var fringeRuleLineDetails = this.lookupReference('fringeLineRuleDetailForm').getValues();
-		var effectiveDate = this.lookupReference('effectiveDate').getRawValue();
+		var fringeRuleLineDetails = me.lookupReference('fringeLineRuleDetailForm').getValues();
+		var effectiveDate = me.lookupReference('effectiveDate').getRawValue();
 		var expiryDate = this.lookupReference('expiryDate').getRawValue();
 		fringeRuleLineDetails.effectiveDate = effectiveDate;
 		fringeRuleLineDetails.expiryDate = expiryDate;
-//		var fringeLineDetails = [];
-//		fringeLineDetails.push(fringeRuleLineDetails);
 		fringeRuleLine.fringeRuleLineDetailDto = fringeRuleLineDetails;
 		this.formFieldValues = fringeRuleLine;
-		return this.formFieldValues;
+		return me.formFieldValues;
 	},
 	
 	/* function to provide the duplicate functionality */
