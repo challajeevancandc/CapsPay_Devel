@@ -81,8 +81,6 @@ Ext.define('CapsPay.view.adminview.rules.consecdayrules.ConsecDayRulesController
 			consecDayRuleEffectiveDateComboStore.load(function(records,operation,success){
 				if(success){
 					if(records.length > 0){
-						/*me.lookupReference('effectiveDateList').setValue(consecDayRuleEffectiveDateComboStore.first().data.effectiveDate);
-						me.lookupReference('effectiveDate').setValue(new Date(consecDayRuleEffectiveDateComboStore.first().data.effectiveDate));*/
 						//load consecutive day rule detail
 						me.fetchConsecDayRuleDetail(selectedRecord.get('consecutiveDayRuleId'), null);
 					}
