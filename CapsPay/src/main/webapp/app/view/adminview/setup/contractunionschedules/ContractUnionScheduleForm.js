@@ -42,11 +42,12 @@ Ext.define('CapsPay.view.adminview.setup.contractunionschedules.ContractUnionSch
 				xtype : 'container',
 				anchor : '100%',
 				layout : 'column',
-				defaults : {
+				/*defaults : {
 					maxWidth : 700
-				},
+				},*/
 				items : [ {
 					columnWidth : .6,
+					maxWidth : 700,
 					xtype : 'fieldcontainer',
 					layout : 'anchor',
 					defaults : {
@@ -78,7 +79,7 @@ Ext.define('CapsPay.view.adminview.setup.contractunionschedules.ContractUnionSch
 							queryMode : 'local',
 							forceSelection : true,
 							allowBlank : false,
-							maxWidth : 200,
+							//maxWidth : 200,
 							width : '40%',
 							name : 'timeCardType',
 							listeners : {
@@ -91,6 +92,7 @@ Ext.define('CapsPay.view.adminview.setup.contractunionschedules.ContractUnionSch
 					{
 						xtype : 'customtextfield',
 						fieldLabel : 'Schedule Name',
+						width : '70%',
 						maxWidth : 800,
 						maxLength : 50,
 						labelWidth : 180,
@@ -100,7 +102,7 @@ Ext.define('CapsPay.view.adminview.setup.contractunionschedules.ContractUnionSch
 
 					]
 				}, {
-					width : 200,
+					width : 180,
 					xtype : 'fieldcontainer',
 					defaults : {
 						margin : '0 20 0 20'
@@ -111,7 +113,7 @@ Ext.define('CapsPay.view.adminview.setup.contractunionschedules.ContractUnionSch
 						fieldLabel : 'blank'
 					}, {
 						xtype : 'displayfield',
-						labelWidth : 180,
+						labelWidth : 130,
 						labelSeparator : '',
 						fieldLabel : 'Disallow on Timecard'
 					} ]
