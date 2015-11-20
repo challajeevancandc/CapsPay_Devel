@@ -2,7 +2,6 @@ package com.capspay.model.rules;
 
 import java.io.Serializable;
 import java.math.BigDecimal;
-import java.util.Date;
 
 import javax.persistence.Column;
 import javax.persistence.Entity;
@@ -29,7 +28,7 @@ public class ChangeOfDayRuleDetail implements Serializable {
 	private Long changeOfDayRuleId;
 	
 	@Column(name = "effective_date")
-	private Date effectiveDate;
+	private String effectiveDate;
 	
 	@Column(name = "change_into")
 	private int isChangeInto;
@@ -74,11 +73,11 @@ public class ChangeOfDayRuleDetail implements Serializable {
 		this.changeOfDayRuleId = changeOfDayRuleId;
 	}
 
-	public Date getEffectiveDate() {
+	public String getEffectiveDate() {
 		return effectiveDate;
 	}
 
-	public void setEffectiveDate(Date effectiveDate) {
+	public void setEffectiveDate(String effectiveDate) {
 		this.effectiveDate = effectiveDate;
 	}
 

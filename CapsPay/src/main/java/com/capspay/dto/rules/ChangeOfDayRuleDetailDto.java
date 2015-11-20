@@ -2,7 +2,6 @@ package com.capspay.dto.rules;
 
 import java.io.Serializable;
 import java.math.BigDecimal;
-import java.util.Date;
 
 public class ChangeOfDayRuleDetailDto implements Serializable {
 
@@ -10,7 +9,7 @@ public class ChangeOfDayRuleDetailDto implements Serializable {
 
 	private Long changeOfDayRuleDetailId;
 	private Long changeOfDayRuleId;
-	private Date effectiveDate;
+	private String effectiveDate;
 	private int isChangeInto;
 	private BigDecimal inTimeOfDay;
 	private int elapsedHours;
@@ -37,11 +36,11 @@ public class ChangeOfDayRuleDetailDto implements Serializable {
 		this.changeOfDayRuleId = changeOfDayRuleId;
 	}
 
-	public Date getEffectiveDate() {
+	public String getEffectiveDate() {
 		return effectiveDate;
 	}
 
-	public void setEffectiveDate(Date effectiveDate) {
+	public void setEffectiveDate(String effectiveDate) {
 		this.effectiveDate = effectiveDate;
 	}
 
