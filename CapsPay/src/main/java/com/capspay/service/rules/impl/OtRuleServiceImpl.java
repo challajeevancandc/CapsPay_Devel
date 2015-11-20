@@ -1,5 +1,6 @@
 package com.capspay.service.rules.impl;
 
+import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
@@ -24,7 +25,6 @@ import com.capspay.model.rules.OtRuleHeader;
 import com.capspay.model.rules.OtRuleHeaderDetail;
 import com.capspay.service.common.ConcurrencyControllServiceUtility;
 import com.capspay.service.rules.OtRuleService;
-import com.capspay.utils.DateUtil;
 
 /**
  * This service class performs CRUD operation for the hg_rule(OTRules) table
@@ -112,11 +112,12 @@ public class OtRuleServiceImpl extends ConcurrencyControllServiceUtility impleme
 	public OtRuleHeaderDto getOtHeaderDetailsList(final Long otRuleId, String effectiveDate) throws Exception {
 		logger.info("OtRuleServiceImpl -> getOtHeaderDetailsList");
 		try {
-			Date dbEffectiveDate = null;
+			String dbEffectiveDate = null;
+			Date newDate = new Date();
 			if (!StringUtils.isEmpty(effectiveDate)) {
-				dbEffectiveDate = DateUtil.parseDate(effectiveDate);
+				dbEffectiveDate = effectiveDate;
 			} else {
-				dbEffectiveDate = new Date();
+				dbEffectiveDate = new SimpleDateFormat("yyyy-MM-dd").format(newDate);
 			}
 			OtRuleHeaderDto otRuleHeaderDto = this.otRuleDao.getOtHeader(otRuleId, dbEffectiveDate);
 			if (otRuleHeaderDto != null) {
