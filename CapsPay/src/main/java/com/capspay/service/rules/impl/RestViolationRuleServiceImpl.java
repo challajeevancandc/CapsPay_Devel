@@ -1,5 +1,6 @@
 package com.capspay.service.rules.impl;
 
+import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
@@ -22,7 +23,6 @@ import com.capspay.model.rules.RestViolationRule;
 import com.capspay.model.rules.RestViolationRuleDetail;
 import com.capspay.service.common.ConcurrencyControllServiceUtility;
 import com.capspay.service.rules.RestViolationRuleService;
-import com.capspay.utils.DateUtil;
 
 /**
  * This service class performs CRUD operation for the
@@ -105,11 +105,12 @@ public class RestViolationRuleServiceImpl extends ConcurrencyControllServiceUtil
 	public RestViolationRuleDetailDto getRestViolationRuleDetailsList(final Long restViolationRuleId, String effectiveDate) throws Exception {
 		logger.info("RestViolationRulesServiceImpl -> getRestViolationRuleDetailsList");
 		try {
-			Date dbEffectiveDate = null;
+			String dbEffectiveDate = null;
+			Date newDate = new Date();
 			if (!StringUtils.isEmpty(effectiveDate)) {
-				dbEffectiveDate = DateUtil.parseDate(effectiveDate);
+				dbEffectiveDate = effectiveDate;
 			} else {
-				dbEffectiveDate = new Date(); 
+				dbEffectiveDate = new SimpleDateFormat("yyyy-MM-dd").format(newDate);
 			}
 			RestViolationRuleDetailDto restViolationRuleDetailDto = this.restViolationRuleDao.getRestViolationRuleDetail(restViolationRuleId, dbEffectiveDate);
 			return restViolationRuleDetailDto;

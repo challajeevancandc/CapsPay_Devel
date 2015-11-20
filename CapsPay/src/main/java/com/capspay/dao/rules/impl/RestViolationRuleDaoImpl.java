@@ -1,6 +1,5 @@
 package com.capspay.dao.rules.impl;
 
-import java.util.Date;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -48,7 +47,7 @@ public class RestViolationRuleDaoImpl implements RestViolationRuleDao {
 	}
 
 	@Override
-	public RestViolationRuleDetailDto getRestViolationRuleDetail(Long restViolationRuleId,Date effectiveDate) {
+	public RestViolationRuleDetailDto getRestViolationRuleDetail(Long restViolationRuleId,String effectiveDate) {
 		logger.info("RestViolationRuleDaoImpl -> getRestViolationRuleDetail");
 		Map<String, Object> params = new HashMap<String, Object>();
 		params.put("restViolationRuleId", restViolationRuleId);
