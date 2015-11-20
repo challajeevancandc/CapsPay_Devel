@@ -162,7 +162,7 @@ Ext.define('CapsPay.view.adminview.rules.fringeruleassignment.FringeRuleAssignme
 							store : '{workZoneComboList}'
 						},
 						listConfig : {
-							minWidth : 300
+							minWidth : 150
 						},
 						valueField : 'workZone',
 						displayField : 'workZone',
@@ -281,6 +281,7 @@ Ext.define('CapsPay.view.adminview.rules.fringeruleassignment.FringeRuleAssignme
 					store : '{fringeRuleList}'
 				},
 				name : 'fringeRuleId',
+				reference : 'fringeRuleField',
 				listeners : {
 					change : 'onFringeRuleSelect'
 				}
