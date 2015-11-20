@@ -322,7 +322,7 @@ Ext.define('CapsPay.view.adminview.rules.restviolationrules.RestViolationRulesCo
 		if((parseFloat(txtWeekly5DayDurationBand2) > 0) && ((cmbWeekly5DayPaymentBand2.getValue() == null) 	
 				|| (cmbWeekly5DayPaymentBand2.getRawValue().trim().length <= 0) 
 				|| (txtWeekly5DayWeekendLengthBand2 == null) 
-				|| (txtWeekly5DayWeekendLengthBand2 <= 0) )) {
+				|| (txtWeekly5DayWeekendLengthBand2.toString().length <= 0) )) {
 			Helper.showMessage('Error','If Weekly 5-Day Band 2 Period Hours are entered then the associated Payment and Length fields must also be completed',null,Ext.MessageBox.ERROR);
 			return false;
 		}
