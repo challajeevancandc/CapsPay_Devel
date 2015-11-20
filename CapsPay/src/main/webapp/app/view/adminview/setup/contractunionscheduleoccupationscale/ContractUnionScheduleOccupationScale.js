@@ -165,7 +165,7 @@ Ext.define('CapsPay.view.adminview.setup.contractunionscheduleoccupationscale.Co
 					text : 'Prod',
 					dataIndex : 'prod',
 					// flex : 1,
-					minWidth : 120,
+					minWidth : 120
 				}, {
 					text : 'Effective Date',
 					dataIndex : 'effectiveDate',

@@ -290,9 +290,9 @@ $include-capspay-view-adminview-rules-fringerulelines-fringerulelines: dynamic(t
 $include-capspay-view-adminview-rules-fringerulelines-fringerulelinescontroller: dynamic(true);;
 $include-capspay-view-adminview-rules-fringerulelines-fringerulelinesform: dynamic(true);;
 $include-capspay-view-adminview-rules-fringerulelines-fringerulelinesmodel: dynamic(true);;
-$include-capspay-view-adminview-rules-fringerulelines-vendorsearchwindow: dynamic(true);;
-$include-capspay-view-adminview-rules-fringerulelines-vendorsearchwindowcontroller: dynamic(true);;
-$include-capspay-view-adminview-rules-fringerulelines-vendorsearchwindowmodel: dynamic(true);;
+$include-capspay-view-adminview-rules-fringerulelines-fringevendorsearchwindow: dynamic(true);;
+$include-capspay-view-adminview-rules-fringerulelines-fringevendorsearchwindowcontroller: dynamic(true);;
+$include-capspay-view-adminview-rules-fringerulelines-fringevendorsearchwindowmodel: dynamic(true);;
 $include-capspay-view-adminview-rules-fringetype-fringetype: dynamic(true);;
 $include-capspay-view-adminview-rules-fringetype-fringetypecontroller: dynamic(true);;
 $include-capspay-view-adminview-rules-fringetype-fringetypeform: dynamic(true);;
@@ -381,9 +381,9 @@ $include-capspay-view-adminview-setup-contractuniondeductions-contractuniondeduc
 $include-capspay-view-adminview-setup-contractuniondeductions-contractuniondeductioncontroller: dynamic(true);;
 $include-capspay-view-adminview-setup-contractuniondeductions-contractuniondeductionform: dynamic(true);;
 $include-capspay-view-adminview-setup-contractuniondeductions-contractuniondeductionmodel: dynamic(true);;
-$include-capspay-view-adminview-setup-contractuniondeductions-vendorsearchwindow: dynamic(true);;
-$include-capspay-view-adminview-setup-contractuniondeductions-vendorsearchwindowcontroller: dynamic(true);;
-$include-capspay-view-adminview-setup-contractuniondeductions-vendorsearchwindowmodel: dynamic(true);;
+$include-capspay-view-adminview-setup-contractuniondeductions-deductionvendorsearchwindow: dynamic(true);;
+$include-capspay-view-adminview-setup-contractuniondeductions-deductionvendorsearchwindowcontroller: dynamic(true);;
+$include-capspay-view-adminview-setup-contractuniondeductions-deductionvendorsearchwindowmodel: dynamic(true);;
 $include-capspay-view-adminview-setup-contractunions-contractunion: dynamic(true);;
 $include-capspay-view-adminview-setup-contractunions-contractunioncontroller: dynamic(true);;
 $include-capspay-view-adminview-setup-contractunions-contractunionform: dynamic(true);;
@@ -516,6 +516,8 @@ $include-capspay-view-adminview-system-nonsymmetrytax-nonsymmetrytaxcontroller: 
 $include-capspay-view-adminview-system-nonsymmetrytax-nonsymmetrytaxform: dynamic(true);;
 $include-capspay-view-adminview-system-nonsymmetrytax-nonsymmetrytaxmodel: dynamic(true);;
 $include-capspay-view-adminview-system-nonsymmetrytax-taxtypesearchwindow: dynamic(true);;
+$include-capspay-view-adminview-system-nonsymmetrytax-taxtypesearchwindowcontroller: dynamic(true);;
+$include-capspay-view-adminview-system-nonsymmetrytax-taxtypesearchwindowmodel: dynamic(true);;
 $include-capspay-view-adminview-system-nonsymmetrytaxlocation-nonsymmetrytaxlocation: dynamic(true);;
 $include-capspay-view-adminview-system-nonsymmetrytaxlocation-nonsymmetrytaxlocationcontroller: dynamic(true);;
 $include-capspay-view-adminview-system-nonsymmetrytaxlocation-nonsymmetrytaxlocationform: dynamic(true);;
