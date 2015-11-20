@@ -28,6 +28,7 @@ Ext.define('CapsPay.view.adminview.rules.otlongdayrule.OtLongDayRuleController',
 			//Getting the current form object
 			this.currentForm = this.lookupReference('otLongDayRuleForm');
 			// load record in form
+			this.currentForm.reset();
 			this.currentForm.loadRecord(selectedRecord);
 			// calling this mixin function to enable the toolbar
 			// buttons like save/delete/duplicate
@@ -63,10 +64,10 @@ Ext.define('CapsPay.view.adminview.rules.otlongdayrule.OtLongDayRuleController',
 				};
 		}
 		var otLongDayDetailStore = Helper.getStoreObject('otLongDayRuleController/getOTLongDayRuleDetailList','CapsPay.model.rules.OtLongDayRule',paramsObject,false);
-		otLongDayDetailStore.load(function(records, operation,success) {
+		otLongDayDetailStore.load(function(records, operation, success) {
 			if (success) {
 				Ext.MessageBox.hide();
-				if (records.length > 0) {
+				if(operation._response.responseText != "" &&  operation._response.responseText != undefined) {
 					var otLongDayDetailData = records;
 					if (otLongDayDetailData) {
 						var effectiveDate = new Date();

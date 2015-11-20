@@ -34,9 +34,9 @@ Ext.define('CapsPay.view.adminview.rules.fringerulelines.FringeRuleLinesControll
 	
 	onEffectiveDateSelect : function(combo, record, eOpts){
 		//Helper.showProgressWin('Loading...','Please wait...');
-		this.lookupReference('effectiveDate').setValue(new Date(record.get('effectiveDate')));
+		this.lookupReference('effectiveDate').setValue(record.get('effectiveDate'));
 		this.fetchFringeRuleLineDetail(this.fringeLineId, record.get('effectiveDate').toString());
-		this.currentEffectiveDate = Ext.util.Format.date(new Date(record.get('effectiveDate')), Helper.getDefaultDateFormat());
+		this.currentEffectiveDate = record.get('effectiveDate');//Ext.util.Format.date(new Date(record.get('effectiveDate')), Helper.getDefaultDateFormat());
 	},
 	
 	// On Grid Data selection populate detail form
@@ -49,6 +49,7 @@ Ext.define('CapsPay.view.adminview.rules.fringerulelines.FringeRuleLinesControll
 			//Getting the current form object
 			this.currentForm = this.lookupReference('fringeRuleLinesForm');
 			// load record in form
+			this.currentForm.reset();
 			this.currentForm.loadRecord(selectedRecord);
 			// calling this mixin function to enable the toolbar
 			// buttons like save/delete/duplicate
@@ -62,8 +63,6 @@ Ext.define('CapsPay.view.adminview.rules.fringerulelines.FringeRuleLinesControll
 			fringeRuleLineEfectiveDateComboStore.load(function(records,operation,success){
 				if(success){
 					if(records.length > 0){
-						me.lookupReference('effectiveDateList').setValue(fringeRuleLineEfectiveDateComboStore.first().data.effectiveDate);
-						me.lookupReference('effectiveDate').setValue(new Date(fringeRuleLineEfectiveDateComboStore.first().data.effectiveDate));
 						//load change of day rule detail
 						me.fetchFringeRuleLineDetail(selectedRecord.get('fringeLineId'),me.lookupReference('effectiveDate').getRawValue());
 					}
@@ -89,7 +88,7 @@ Ext.define('CapsPay.view.adminview.rules.fringerulelines.FringeRuleLinesControll
 		fringeRuleLineDetailStore.load(function(records, operation,success) {
 			if (success) {
 				Ext.MessageBox.hide();
-				if(records.length > 0){
+				if(operation._response.responseText != "" &&  operation._response.responseText != undefined) {
 					//change of day detail data
 					var fringeRuleLineDetailData = records;
 					if(fringeRuleLineDetailData){
@@ -99,10 +98,17 @@ Ext.define('CapsPay.view.adminview.rules.fringerulelines.FringeRuleLinesControll
 							var fringeRuleLineDetailModel = Ext.create('CapsPay.model.rules.FringeRuleLineDetail');
 							Ext.apply(fringeRuleLineDetailModel.data,fringeRuleLineDetailData[i].data);
 							if(fringeRuleLineDetailModel.get('effectiveDate')){
-								effectiveDate = Ext.util.Format.date(new Date(fringeRuleLineDetailModel.get('effectiveDate')), Helper.getDefaultDateFormat());
+								effectiveDate = fringeRuleLineDetailModel.get('effectiveDate');//Ext.util.Format.date(new Date(fringeRuleLineDetailModel.get('effectiveDate')), Helper.getDefaultDateFormat());
 								me.currentEffectiveDate = effectiveDate;
 							}
 							me.lookupReference('effectiveDate').setValue(new Date(effectiveDate));
+							if(me.lookupReference('effectiveDateList').getStore().getCount() > 0){
+								var effectiveDateListStore = me.lookupReference('effectiveDateList').getStore();
+								var index = effectiveDateListStore.findExact('effectiveDate', effectiveDate);
+								if (index > -1) {
+									me.lookupReference('effectiveDateList').select(effectiveDateListStore.getAt(index));
+								}
+							}
 							me.lookupReference('fringleLineEffectiveForm').loadRecord(fringeRuleLineDetailModel);
 							me.lookupReference('fringeLineRuleDetailForm').loadRecord(fringeRuleLineDetailModel);
 						}

@@ -29,6 +29,7 @@ Ext.define('CapsPay.view.adminview.rules.mprules.MPRulesController', {
 			//Getting the current form object
 			this.currentForm = this.lookupReference('mpRulesForm');
 			// load record in form
+			this.currentForm.reset();
 			this.currentForm.loadRecord(selectedRecord);
 			// calling this mixin function to enable the toolbar
 			// buttons like save/delete/duplicate
@@ -42,17 +43,13 @@ Ext.define('CapsPay.view.adminview.rules.mprules.MPRulesController', {
 			//mpRulesEffectiveDateComboStore.load();
 			mpRulesEffectiveDateComboStore.load(function(records,operation,success){
 				if(success){
-					if(records.length > 0){
-						me.lookupReference('effectiveDateList').setValue(mpRulesEffectiveDateComboStore.first().data.effectiveDate);
-						me.lookupReference('effectiveDate').setValue(mpRulesEffectiveDateComboStore.first().data.effectiveDate);
+					if (records.length > 0) {
+						//fetch mp rule detail
+						me.fetchMpRuleDetail(selectedRecord.get('mpRuleId'), null);
 					}
 					
 				}
-			});
-			
-			//fetch mp rule detail
-			me.fetchMpRuleDetail(selectedRecord.get('mpRuleId'),null);
-					
+			});	
 		}
 	},
 	
@@ -73,17 +70,23 @@ Ext.define('CapsPay.view.adminview.rules.mprules.MPRulesController', {
 		mpRuleDetailStore.load(function(records, operation,success) {
 			if (success) {
 				Ext.MessageBox.hide();
-				if(records.length > 0){
+				if(operation._response.responseText != "" &&  operation._response.responseText != undefined) {
 					//mp rule detail data
 					var mpRuleDetailData = records[0];
 					var effectiveDate = new Date();
-					if(mpRuleDetailData.get('effectiveDate')){
-						effectiveDate = mpRuleDetailData.get('effectiveDate'); //Ext.util.Format.date(new Date(mpRuleDetailData.get('effectiveDate')), Helper.getDefaultDateFormat());
+					if(mpRuleDetailData.get('effectiveDate')) {
+						effectiveDate = mpRuleDetailData.get('effectiveDate'); 
 						me.currentEffectiveDate = mpRuleDetailData.get('effectiveDate');
 					}
 					me.lookupReference('mpRuleDetailForm').loadRecord(mpRuleDetailData);
 					me.lookupReference('effectiveDate').setValue(effectiveDate);
-					
+					if(me.lookupReference('effectiveDateList').getStore().getCount() > 0){
+						var effectiveDateListStore = me.lookupReference('effectiveDateList').getStore();
+						var index = effectiveDateListStore.findExact('effectiveDate', effectiveDate);
+						if (index > -1) {
+							me.lookupReference('effectiveDateList').select(effectiveDateListStore.getAt(index));
+						}
+					}
 					//mp rule meal detail data
 					var mpRuleMealDetailData = records[0].get('mpRuleHeaderDetailDtoList');
 					//populate the header detail 

@@ -68,6 +68,7 @@ Ext.define('CapsPay.view.adminview.rules.consecdayrules.ConsecDayRulesController
 			//Getting the current form object
 			this.currentForm = this.lookupReference('consecDayRulesForm');
 			// load record in form
+			this.currentForm.reset();
 			this.currentForm.loadRecord(selectedRecord);
 			// calling this mixin function to enable the toolbar
 			// buttons like save/delete/duplicate
@@ -108,7 +109,7 @@ Ext.define('CapsPay.view.adminview.rules.consecdayrules.ConsecDayRulesController
 		consecDayRuleHeaderDetailStore.load(function(records, operation,success) {
 			if (success) {
 				Ext.MessageBox.hide();
-				if(records.length > 0){
+				if(operation._response.responseText != "" &&  operation._response.responseText != undefined) {
 					var consecDayRuleDetailData = records;
 					//populate the consec Day rule detail 
 					if(consecDayRuleDetailData){
