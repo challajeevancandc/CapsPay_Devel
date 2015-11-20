@@ -50,7 +50,7 @@ Ext.define('CapsPay.view.adminview.rules.otruleassignment.OtRuleAssignmentForm',
 					store : '{contractUnionScheduleComboListByUnionId}'
 				},
 				valueField : 'contractUnionScheduleId',
-				displayField : 'scheduleName',
+				displayField : 'scheduleCode',
 				queryMode : 'local',
 				forceSelection : true,
 				name : 'contractUnionScheduleId',
@@ -63,16 +63,39 @@ Ext.define('CapsPay.view.adminview.rules.otruleassignment.OtRuleAssignmentForm',
 				selectOnFocus : true,
 				fieldLabel : 'Occ Code',
 				maxWidth : 400,
+				reference : 'scheduleOccupationCmb',
+				bind : {
+					store : '{contractUnionScheduleOccupationComboListByScheduleId}'
+				},
+				listConfig : {
+					minWidth : 300
+				},
+				valueField : 'contractUnionScheduleOccupationId',
+				displayField : 'occupationCode',
+				tpl: Ext.create('Ext.XTemplate',
+		                  '<tpl for=".">',
+		                   '<div class="x-boundlist-item">',
+		                     '{occupationCode} - {description}',
+		                   '</div>',
+		                  '</tpl>'
+				),
+				queryMode : 'local',
+				name : 'contractUnionScheduleOccupationId'
+			/*
+				xtype : 'combo',
+				selectOnFocus : true,
+				fieldLabel : 'Occ Code',
+				maxWidth : 400,
 				bind : {
 					store : '{contractUnionScheduleOccupationComboListByScheduleId}'
 				},
 				valueField : 'contractUnionScheduleOccupationId',
-				displayField : 'occupationCode'+'-'+'description',
+				displayField : 'occupationCode',
 				queryMode : 'local',
 				forceSelection : true,
 				reference : 'scheduleOccupationCmb',
 				name : 'contractUnionScheduleOccupationId'
-			}, {
+			*/}, {
 				xtype : 'combo',
 				selectOnFocus : true,
 				fieldLabel : 'Budget',
@@ -112,8 +135,8 @@ Ext.define('CapsPay.view.adminview.rules.otruleassignment.OtRuleAssignmentForm',
 				valueField : 'state',
 				fieldLabel : 'Work State',
 				forceSelection : true,
-				anchor : '30%',
-				maxWidth : 500,
+				anchor : '100%',
+				maxWidth : 325,
 				bind : {
 					store : '{stateList}'
 				},
@@ -125,7 +148,7 @@ Ext.define('CapsPay.view.adminview.rules.otruleassignment.OtRuleAssignmentForm',
 				xtype : 'combo',
 				selectOnFocus : true,
 				fieldLabel : 'Project Category',
-				anchor : '30%',
+				anchor : '100%',
 				valueField : 'value',
 				displayField : 'value',
 				queryMode : 'local',
@@ -156,7 +179,7 @@ Ext.define('CapsPay.view.adminview.rules.otruleassignment.OtRuleAssignmentForm',
 				xtype : 'combo',
 				selectOnFocus : true,
 				fieldLabel : 'Prod',
-				anchor : '30%',
+				anchor : '100%',
 				valueField : 'prodValue',
 				displayField : 'prodValue',
 				forceSelection : true,
@@ -272,7 +295,7 @@ Ext.define('CapsPay.view.adminview.rules.otruleassignment.OtRuleAssignmentForm',
 				valueField : 'otRuleId',
 				fieldLabel : 'Rule Name',
 				anchor : '100%',
-				maxWidth : 470,
+				maxWidth : 495,
 				forceSelection : true,
 				bind : {
 					store : '{otRulesComboList}'
