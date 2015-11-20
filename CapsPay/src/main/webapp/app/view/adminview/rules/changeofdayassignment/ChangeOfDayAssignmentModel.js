@@ -150,26 +150,23 @@ Ext.define('CapsPay.view.adminview.rules.changeofdayassignment.ChangeOfDayAssign
 		dayOfWeekComboList : {
 			fields : [ 'dayOfWeek', 'dayOfWeekDescription' ],
 			data : [ {
-				"dayOfWeek" : "1",
-				"dayOfWeekDescription" : "Sunday"
-			}, {
-				"dayOfWeek" : "2",
-				"dayOfWeekDescription" : "Monday"
-			}, {
-				"dayOfWeek" : "3",
-				"dayOfWeekDescription" : "Tuesday"
-			}, {
-				"dayOfWeek" : "4",
-				"dayOfWeekDescription" : "Wednesday"
-			}, {
-				"dayOfWeek" : "5",
-				"dayOfWeekDescription" : "Thursday"
-			}, {
 				"dayOfWeek" : "6",
 				"dayOfWeekDescription" : "Friday"
 			}, {
 				"dayOfWeek" : "7",
 				"dayOfWeekDescription" : "Saturday"
+			},
+			{
+				"dayOfWeek" : "1",
+				"dayOfWeekDescription" : "Sunday"
+			},
+			{
+				"dayOfWeek" : "H",
+				"dayOfWeekDescription" : "Holiday"
+			},
+			{
+				"dayOfWeek" : "DPH",
+				"dayOfWeekDescription" : "Day Prior to Holiday"
 			}
 			// ...
 			]
