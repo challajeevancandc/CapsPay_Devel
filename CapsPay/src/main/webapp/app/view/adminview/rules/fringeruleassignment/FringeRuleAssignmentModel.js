@@ -164,7 +164,7 @@ Ext.define('CapsPay.view.adminview.rules.fringeruleassignment.FringeRuleAssignme
 						"dayOfWeekDescription" : "Wednesday"
 					}, {
 						"dayOfWeek" : "5",
-						"dayOfWeekDescription" : "Thrusday"
+						"dayOfWeekDescription" : "Thursday"
 					}, {
 						"dayOfWeek" : "6",
 						"dayOfWeekDescription" : "Friday"

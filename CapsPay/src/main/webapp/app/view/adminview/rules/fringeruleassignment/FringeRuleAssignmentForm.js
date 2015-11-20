@@ -61,14 +61,13 @@ Ext.define('CapsPay.view.adminview.rules.fringeruleassignment.FringeRuleAssignme
 							minWidth : 300
 						},
 						maxWidth : 400,
-						forceSelection : true,
 						valueField : 'contractUnionId',
 						displayField : 'unionId',
 						queryMode : 'local',
 						name : 'contractUnionId',
 						reference : 'contractUnoinLocalCmb',
 						listeners : {
-							change : 'onContractUnionLocalSelect'
+							select : 'onContractUnionLocalSelect'
 						}
 					}, {
 						xtype : 'combo',
@@ -81,11 +80,10 @@ Ext.define('CapsPay.view.adminview.rules.fringeruleassignment.FringeRuleAssignme
 						valueField : 'contractUnionScheduleId',
 						displayField : 'scheduleCode',
 						queryMode : 'local',
-						forceSelection : true,
 						name : 'contractUnionScheduleId',
 						reference : 'contractUnoinScheduleCmb',
 						listeners : {
-							change : 'onContractUnionLocalScheduleSelect'
+							select : 'onContractUnionLocalScheduleSelect'
 						}
 					}, {
 						xtype : 'combo',
@@ -95,6 +93,9 @@ Ext.define('CapsPay.view.adminview.rules.fringeruleassignment.FringeRuleAssignme
 						reference : 'scheduleOccupationCmb', 
 						bind : {
 							store : '{contractUnionScheduleOccupationComboListByScheduleId}'
+						},
+						listConfig : {
+							minWidth : 400
 						},
 						valueField : 'contractUnionScheduleOccupationId',
 						displayField : 'occupationCode',
@@ -106,7 +107,6 @@ Ext.define('CapsPay.view.adminview.rules.fringeruleassignment.FringeRuleAssignme
 				                  '</tpl>'
 						),
 						queryMode : 'local',
-						forceSelection : true,
 						reference : 'scheduleOccupationCmb',
 						name : 'contractUnionScheduleOccupationId'
 					}, {
@@ -116,7 +116,6 @@ Ext.define('CapsPay.view.adminview.rules.fringeruleassignment.FringeRuleAssignme
 						valueField : 'value',
 						displayField : 'value',
 						queryMode : 'local',
-						forceSelection : true,
 						maxWidth : 300,
 						bind : {
 							store : '{budgetList}'
@@ -134,7 +133,6 @@ Ext.define('CapsPay.view.adminview.rules.fringeruleassignment.FringeRuleAssignme
 						fieldLabel : 'Special Rule',
 						anchor : '100%',
 						maxWidth : 300,
-						forceSelection : true,
 						listConfig : {
 							minWidth : 250
 						},
@@ -150,7 +148,6 @@ Ext.define('CapsPay.view.adminview.rules.fringeruleassignment.FringeRuleAssignme
 						valueField : 'value',
 						displayField : 'value',
 						queryMode : 'local',
-						forceSelection : true,
 						maxWidth : 300,
 						bind : {
 							store : '{projectCategoryComboList}'
@@ -170,7 +167,6 @@ Ext.define('CapsPay.view.adminview.rules.fringeruleassignment.FringeRuleAssignme
 						valueField : 'workZone',
 						displayField : 'workZone',
 						queryMode : 'local',
-						forceSelection : true,
 						name : 'workZone',
 						reference : 'workZoneCmb'
 					}, {
@@ -182,10 +178,6 @@ Ext.define('CapsPay.view.adminview.rules.fringeruleassignment.FringeRuleAssignme
 						valueField : 'prodValue',
 						displayField : 'prodValue',
 						queryMode : 'local',
-						forceSelection : true,
-//						listConfig : {
-//							minWidth : 200
-//						},
 						bind : {
 							store : '{prodComboList}'
 						},
@@ -200,7 +192,8 @@ Ext.define('CapsPay.view.adminview.rules.fringeruleassignment.FringeRuleAssignme
 					reference : 'dspDescription',
 					margin : '0 0 0 10px',
 					editable : false,
-					name : 'fringeCode'			
+					submitValue : false,
+					name : 'description'			
 				}
 
 				]
@@ -214,13 +207,11 @@ Ext.define('CapsPay.view.adminview.rules.fringeruleassignment.FringeRuleAssignme
 				items : [ {
 					xtype : 'combo',
 					selectOnFocus : true,
-					allowBlank : false,
 					fieldLabel : 'Day Type',
 					valueField : 'workStatus',
-					forceSelection : true,
 					displayField : 'workStatusDescription',
 					queryMode : 'local',
-					maxWidth : 300,
+					maxWidth : 305,
 					reference : 'dayTypeCmb',
 					bind : {
 						store : '{dayTypeComboList}'
@@ -238,7 +229,6 @@ Ext.define('CapsPay.view.adminview.rules.fringeruleassignment.FringeRuleAssignme
 					queryMode : 'local',
 					displayField : 'workStatusDescription',
 					valueField : 'workStatusDescription',
-					forceSelection : true,
 					padding : '0 0 0 20',
 					 bind : {
 					 store : '{dayTypeStatusComboList}'
@@ -254,9 +244,8 @@ Ext.define('CapsPay.view.adminview.rules.fringeruleassignment.FringeRuleAssignme
 				displayField : 'description',
 				valueField : 'dayNumber',
 				fieldLabel : 'Day Number',
-				anchor : '100%',
-				maxWidth : 300,
-				forceSelection : true,
+				width : '40%',
+				maxWidth : 305,
 				bind : {
 					store : '{dayNumberComboList}'
 				},
@@ -268,9 +257,8 @@ Ext.define('CapsPay.view.adminview.rules.fringeruleassignment.FringeRuleAssignme
 				displayField : 'dayOfWeekDescription',
 				valueField : 'dayOfWeek',
 				fieldLabel : 'Day of Week',
-				anchor : '100%',
-				maxWidth : 300,
-				forceSelection : true,
+				width : '40%',
+				maxWidth : 305,
 				bind : {
 					store : '{dayOfWeekComboList}'
 				},
@@ -278,7 +266,6 @@ Ext.define('CapsPay.view.adminview.rules.fringeruleassignment.FringeRuleAssignme
 			}, {
 				xtype : 'combo',
 				selectOnFocus : true,
-				allowBlank : false,
 				fieldLabel : 'Fringe Rule',
 				width : '40%',
 				maxWidth : 305,
@@ -295,7 +282,7 @@ Ext.define('CapsPay.view.adminview.rules.fringeruleassignment.FringeRuleAssignme
 				},
 				name : 'fringeRuleId',
 				listeners : {
-					select : 'onFringeRuleSelect'
+					change : 'onFringeRuleSelect'
 				}
 			}, {
 				xtype : 'container',
