@@ -16,6 +16,7 @@ Ext.define('CapsPay.view.adminview.rules.mpruleassignment.MPRuleAssignmentContro
 	},
 	
 	onContractNameSelect : function(cmb, rec, eOpts) {
+		this.resetFormFields(this.lookupReference('mpRuleAssignmentForm'));
 		this.loadMealPenaltyRuleList(true);
 	},
 	
