@@ -129,14 +129,15 @@ Ext.define('CapsPay.view.adminview.rules.sicktimeaccrualrules.SickTimeAccrualRul
 								format : Helper.getDefaultDateFormat(),
 								name : 'effectiveDate'
 							}, {
-								xtype : 'numberfield',
+								xtype : 'customnumberfield',
 								fieldLabel : 'Min Work Hours',
 								minValue : 0, //prevents negative numbers
 								// Remove spinner buttons, and arrow key and mouse wheel listeners
-								hideTrigger : true,
+							/*	hideTrigger : true,
 								keyNavEnabled : false,
 								mouseWheelEnabled : false,
-								allowDecimals : false,
+								allowDecimals : false,*/
+								decimalPrecision:0,
 								labelWidth : 130,
 								maxWidth : 250,
 								maxLength : 4,
@@ -155,14 +156,15 @@ Ext.define('CapsPay.view.adminview.rules.sicktimeaccrualrules.SickTimeAccrualRul
 								maxLength : 4,
 								name : 'minimumEmployeeCount'
 							}, {
-								xtype : 'numberfield',
+								xtype : 'customnumberfield',
 								fieldLabel : 'Accrual Rate',
 								minValue : 0, //prevents negative numbers
 								// Remove spinner buttons, and arrow key and mouse wheel listeners
-								hideTrigger : true,
+								/*hideTrigger : true,
 								keyNavEnabled : false,
 								mouseWheelEnabled : false,
-								allowDecimals : false,
+								allowDecimals : false,*/
+								decimalPrecision:0,
 								labelWidth : 130,
 								maxWidth : 250,
 								maxLength : 4,
@@ -200,14 +202,15 @@ Ext.define('CapsPay.view.adminview.rules.sicktimeaccrualrules.SickTimeAccrualRul
 								fieldLabel : 'Blank',
 								labelStyle : 'visibility : hidden ;'
 							}, {
-								xtype : 'numberfield',
+								xtype : 'customnumberfield',
 								fieldLabel : 'Min Work Days',
 								minValue : 0, //prevents negative numbers
 								// Remove spinner buttons, and arrow key and mouse wheel listeners
-								hideTrigger : true,
+								/*hideTrigger : true,
 								keyNavEnabled : false,
 								mouseWheelEnabled : false,
-								allowDecimals : false,
+								allowDecimals : false,*/
+								decimalPrecision:0,
 								labelWidth : 130,
 								maxLength : 4,
 								maxWidth : 250,
@@ -226,14 +229,15 @@ Ext.define('CapsPay.view.adminview.rules.sicktimeaccrualrules.SickTimeAccrualRul
 								maxLength : 4,
 								name : 'maximumEmployeeCount'
 							}, {
-								xtype : 'numberfield',
+								xtype : 'customnumberfield',
 								fieldLabel : 'Min Accrual Hours',
 								minValue : 0, //prevents negative numbers
 								// Remove spinner buttons, and arrow key and mouse wheel listeners
-								hideTrigger : true,
+								/*hideTrigger : true,
 								keyNavEnabled : false,
 								mouseWheelEnabled : false,
-								allowDecimals : false,
+								allowDecimals : false,*/
+								decimalPrecision:0,
 								maxWidth : 250,
 								labelWidth : 130,
 								maxLength : 4,
@@ -275,40 +279,43 @@ Ext.define('CapsPay.view.adminview.rules.sicktimeaccrualrules.SickTimeAccrualRul
 								fieldLabel : 'Blank',
 								labelStyle : 'visibility : hidden ;'
 							}, {
-								xtype : 'numberfield',
+								xtype : 'customnumberfield',
 								fieldLabel : 'Min Weekly Work Hours',
 								minValue : 0, //prevents negative numbers
 								// Remove spinner buttons, and arrow key and mouse wheel listeners
-								hideTrigger : true,
+								/*hideTrigger : true,
 								keyNavEnabled : false,
 								mouseWheelEnabled : false,
-								allowDecimals : false,
+								allowDecimals : false,*/
+								decimalPrecision:0,
 								maxWidth : 250,
 								labelWidth : 150,
 								maxLength : 4,
 								name : 'employeeMinimumWeeklyWorkHours'
 							}, {
-								xtype : 'numberfield',
+								xtype : 'customnumberfield',
 								fieldLabel : 'Wait Period',
 								minValue : 0, //prevents negative numbers
 								// Remove spinner buttons, and arrow key and mouse wheel listeners
-								hideTrigger : true,
+								/*hideTrigger : true,
 								keyNavEnabled : false,
 								mouseWheelEnabled : false,
-								allowDecimals : false,
+								allowDecimals : false,*/
+								decimalPrecision:0,
 								maxWidth : 250,
 								labelWidth : 150,
 								maxLength : 4,
 								name : 'waitPeriodDays'
 							}, {
-								xtype : 'numberfield',
+								xtype : 'customnumberfield',
 								fieldLabel : 'Max Accrual Per Year',
 								minValue : 0, //prevents negative numbers
 								// Remove spinner buttons, and arrow key and mouse wheel listeners
-								hideTrigger : true,
+								/*hideTrigger : true,
 								keyNavEnabled : false,
 								mouseWheelEnabled : false,
-								allowDecimals : false,
+								allowDecimals : false,*/
+								decimalPrecision:0,
 								maxWidth : 250,
 								labelWidth : 150,
 								maxLength : 4,
