@@ -118,6 +118,8 @@ Ext.define('CapsPay.view.adminview.rules.otruleassignment.OtRuleAssignmentContro
 		onDayTypeSelect : function(cmb, rec, eOpts) {
 			// var dayTypeCmb = this.lookupReference('dayTypeCmb');
 			var workStatusStore = this.getStore('dayTypeStatusComboList');
+			workStatusStore.removeAll();
+			this.lookupReference('workStatusDescriptionCmb').clearValue();
 			var dayTypeCmb = this.lookupReference('dayTypeCmb');
 			var contractType = this.lookupReference('txtContractType');
 			if (contractType) {

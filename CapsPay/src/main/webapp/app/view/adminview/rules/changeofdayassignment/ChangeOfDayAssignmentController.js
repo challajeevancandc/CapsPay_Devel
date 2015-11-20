@@ -289,6 +289,8 @@ Ext.define('CapsPay.view.adminview.rules.changeofdayassignment.ChangeOfDayAssign
 	
 	onDayTypeSelect : function(cmb, rec,eOpts) {
 		var workStatusStore = this.getStore('dayTypeStatusComboList');
+		workStatusStore.removeAll();
+		this.lookupReference('workStatusDescriptionCmb').clearValue();
 		var dayTypeCmb = this.lookupReference('dayTypeCmb');
 		var contractType = this.lookupReference('txtContractType');
 		if (contractType) {

@@ -210,6 +210,7 @@ Ext.define('CapsPay.view.adminview.rules.prodfeeassignment.ProdFeeAssignmentForm
 					queryMode : 'local',
 					displayField : 'workStatusDescription',
 					valueField : 'workStatusDescription',
+					reference : 'workStatusDescriptionCmb',
 					padding : '0 0 0 20',
 					 bind : {
 					 store : '{dayTypeStatusComboList}'

@@ -230,6 +230,7 @@ Ext.define('CapsPay.view.adminview.rules.fringeruleassignment.FringeRuleAssignme
 					queryMode : 'local',
 					displayField : 'workStatusDescription',
 					valueField : 'workStatusDescription',
+					reference : 'workStatusDescriptionCmb',
 					padding : '0 0 0 20',
 					 bind : {
 					 store : '{dayTypeStatusComboList}'
