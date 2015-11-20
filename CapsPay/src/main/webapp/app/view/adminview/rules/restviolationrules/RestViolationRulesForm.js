@@ -361,7 +361,7 @@ Ext
 								items : [{
 									xtype : 'checkbox',
 									fieldLabel : 'Commercial Multi-Band',
-									labelWidth : 140,
+									labelWidth : 205,
 									inputValue : 1,
 									uncheckedValue : 0,
 									name : 'isMultiBand'
