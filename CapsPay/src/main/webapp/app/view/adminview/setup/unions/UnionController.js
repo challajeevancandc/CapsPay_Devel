@@ -13,17 +13,21 @@ Ext.define('CapsPay.view.adminview.setup.unions.UnionController', {
 	mixins : [ 'CapsPay.util.CommonToolbarFunction' ],
 	alias : 'controller.setup-union-viewctrl',
 	
+	afterViewRender : function(){
+		var me = this;
+		var countryCombo = me.lookupReference('countryCombo');
+		var stateStore = me.getStore('stateComboList');
+		if (countryCombo.getValue()) {
+			stateStore.filter('iso' , countryCombo.getValue());
+		}
+	},
+	
 	onCountrySelect : function(cmb, rec, eOpts) {
 		var me = this;
 		var countryCombo = me.lookupReference('countryCombo');
-		var stateStore = me.getStore('stateList');
-		stateStore.removeAll();
-		this.lookupReference('stateCombo').reset();
-		if (countryCombo.getValue() == 'US') {
-			// To populate Union Local Combo based on contractID
-			stateStore.getProxy().setExtraParams({
-			});
-			stateStore.load();
+		var stateStore = me.getStore('stateComboList');
+		if (countryCombo.getValue()) {
+			stateStore.filter('iso' , countryCombo.getValue());
 		}
 	},
 	 // Saving/Updating the form

@@ -172,5 +172,8 @@ Ext.define('CapsPay.view.adminview.setup.unions.Union', {
 		reference : 'unionForm'
 	}
 
-	]
+	],
+	listeners : {
+		afterrender : 'afterViewRender'
+	}
 });
