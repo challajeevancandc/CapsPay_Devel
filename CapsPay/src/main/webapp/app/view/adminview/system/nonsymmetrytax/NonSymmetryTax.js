@@ -179,17 +179,17 @@ Ext.define('CapsPay.view.adminview.system.nonsymmetrytax.NonSymmetryTax', {
 			hidden : true,
 			width : 80
 		}, {
-			text : 'updateCount',
+			text : 'UpdateCount',
 			dataIndex : 'updateCount',
 			hidden : true,
 			width : 80
 		}, {
-			text : 'updateDatetime',
+			text : 'UpdateDatetime',
 			dataIndex : 'updateDatetime',
 			hidden : true,
 			width : 80
 		}, {
-			text : 'updateUser',
+			text : 'UpdateUser',
 			dataIndex : 'updateUser',
 			hidden : true,
 			width : 80
