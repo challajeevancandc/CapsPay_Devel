@@ -312,6 +312,11 @@ Ext.define('CapsPay.view.adminview.rules.fringeruleassignment.FringeRuleAssignme
 		} else {
 			formFieldValues.scheduleName = "";
 		}
+		if(this.lookupReference('fringeRuleField').getSelectedRecord()){
+			formFieldValues.fringeCode = this.lookupReference('fringeRuleField').getSelectedRecord().get('fringeCode');
+		} else {
+			formFieldValues.fringeCode = "";
+		}
 		formFieldValues.occupationCode = this.lookupReference('scheduleOccupationCmb').getRawValue();
 		
 		formFieldValues.contractId = contractId;
