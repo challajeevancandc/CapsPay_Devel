@@ -13,13 +13,19 @@ Ext.define('CapsPay.view.adminview.rules.fringeruleassignment.FringeRuleAssignme
 	 */
 	mixins : [ 'CapsPay.util.CommonToolbarFunction' ],
 	onFringeRuleSelect : function(field, newValue, oldValue) {
-		this.lookupReference('dspDescription').setValue(field.getSelectedRecord().get('fringeCode'));
+		if(field.getSelectedRecord())
+		this.lookupReference('dspDescription').setValue(field.getSelectedRecord().get('fringeDescription'));
 	},
 	onContractNameSelect : function(cmb, rec, eOpts) {
+		this.loadFringeRuleAssignmentList(true);
+	},
+	
+	loadFringeRuleAssignmentList : function(isGridListReload) {
 		var me = this;
+		me.clearComboStore(true, true, true, true);
 		var contractNameCmb = this.lookupReference('contractComboForFringeRuleAssignment');
-		//var clientCmb = Ext.ComponentQuery.query('#headerClientComboItemId')[0];
-		this.lookupReference('txtContractType').setValue(rec.get('contractType'));
+		if(contractNameCmb.getSelectedRecord())
+		this.lookupReference('txtContractType').setValue(contractNameCmb.getSelectedRecord().get('contractType'));
 		var unionLocalStore = this.getStore('contractUnionComboListByContractId');
 		var store = this.getStore('fringeRuleAssignmentList');
 		
@@ -28,6 +34,7 @@ Ext.define('CapsPay.view.adminview.rules.fringeruleassignment.FringeRuleAssignme
 			unionLocalStore.getProxy().setExtraParams({
 				'contractId' : contractNameCmb.getValue()
 			});
+			
 			unionLocalStore.load(function(records,operation,success){
 				if(success){
 					if(unionLocalStore.getCount() == 1){
@@ -38,6 +45,7 @@ Ext.define('CapsPay.view.adminview.rules.fringeruleassignment.FringeRuleAssignme
 					}
 				}
 			});
+			
 			if(isGridListReload) {
 				store.removeAll();
 				store.getProxy().setExtraParams({
@@ -45,43 +53,23 @@ Ext.define('CapsPay.view.adminview.rules.fringeruleassignment.FringeRuleAssignme
 				});
 				store.load();
 			}
-		/*	store.getProxy().setExtraParams({
-				'contractId' : contractNameCmb.getValue()
-			});
-			store.load();*/
-			me.populateWorkZone(cmb.getSelectedRecord().get('contractType'));
-			//Searching the save button
-			var saveBtn = Ext.ComponentQuery.query('button[text="Save"]', cmb.up('tabpanel').getActiveTab())[0];
+			
+			me.populateWorkZone(contractNameCmb.getSelectedRecord().get('contractType'));
+			// Searching the save button
+			var saveBtn = Ext.ComponentQuery.query('button[text="Save"]', this.getView())[0];
+			var refreshBtn = Ext.ComponentQuery.query('button[text="Refresh"]', this.getView())[0];
 			if (saveBtn) {
-				//enabling save button
+				// enabling save button
 				saveBtn.setDisabled(false);
 			}
+			if (refreshBtn) {
+				// enabling refresh button
+				refreshBtn.setDisabled(false);
+			}
 		}
-	},
-	onContractUnionLocalSelect : function(cmb, rec, eOpts) {
-		var contractUnionCmb = this.lookupReference('contractUnoinLocalCmb');
-		var contractUnionScheduleStore = this.getStore('contractUnionScheduleComboListByUnionId');
 		
-		if (contractUnionCmb.getValue()) {
-			// To populate Contract Union Schedule List based on UnionLocalId
-			contractUnionScheduleStore.getProxy().setExtraParams({
-				'contractUnionId' : contractUnionCmb.getValue()
-			});
-			contractUnionScheduleStore.load();
-		}
 	},
-	onContractUnionLocalScheduleSelect : function(cmb, rec, eOpts) {
-		var contractUnionScheduleCmb = this.lookupReference('contractUnoinScheduleCmb');
-		var contractUnionScheduleOccStore = this.getStore('contractUnionScheduleOccupationComboListByScheduleId');
-		
-		if (contractUnionScheduleCmb.getValue()) {
-			// To populate Contract Union Schedule Occupation List based on scheduleId
-			contractUnionScheduleOccStore.getProxy().setExtraParams({
-				'contractUnionScheduleId' : contractUnionScheduleCmb.getValue()
-			});
-			contractUnionScheduleOccStore.load();
-		}
-	},
+	
 	populateWorkZone : function(contractType) {
 		var workZoneStore = this.getStore('workZoneComboList');
 		if (contractType) {
@@ -93,8 +81,211 @@ Ext.define('CapsPay.view.adminview.rules.fringeruleassignment.FringeRuleAssignme
 			workZoneStore.load();
 		}
 	},
+	
+	onContractUnionLocalSelect : function(cmb, rec, eOpts) {
+		var me = this;
+		me.clearComboStore(false, true, true, false);
+		var contractUnionCmb = this.lookupReference('contractUnoinLocalCmb');
+		var contractUnionScheduleStore = this.getStore('contractUnionScheduleComboListByUnionId');
+		
+		if (contractUnionCmb.getValue()) {
+			// To populate Contract Union Schedule List based on UnionLocalId
+			contractUnionScheduleStore.getProxy().setExtraParams({
+				'contractUnionId' : contractUnionCmb.getValue()
+			});
+			contractUnionScheduleStore.load(function(records,operation,success){
+				if(success){
+					if(contractUnionScheduleStore.getCount() == 1){
+						var selectedRecord = contractUnionScheduleStore.getAt(0);
+						var scheduleCombo = me.lookupReference('contractUnoinScheduleCmb');
+						scheduleCombo.select(selectedRecord);
+						scheduleCombo.fireEvent('select',scheduleCombo,selectedRecord);
+					}
+				}
+			});
+		}
+	},
+	onContractUnionLocalScheduleSelect : function(cmb, rec, eOpts) {
+		var me = this;
+		me.clearComboStore(false, false, true, false);
+		var contractUnionScheduleCmb = this.lookupReference('contractUnoinScheduleCmb');
+		var contractUnionScheduleOccStore = this.getStore('contractUnionScheduleOccupationComboListByScheduleId');
+		
+		if (contractUnionScheduleCmb.getValue()) {
+			// To populate Contract Union Schedule Occupation List based on scheduleId
+			contractUnionScheduleOccStore.getProxy().setExtraParams({
+				'contractUnionScheduleId' : contractUnionScheduleCmb.getValue()
+			});
+			contractUnionScheduleOccStore.load( function(records,operation,success){
+				if(success){
+					if(contractUnionScheduleOccStore.getCount() == 1){
+						var selectedRecord = contractUnionScheduleOccStore.getAt(0);
+						var occupationCombo = me.lookupReference('scheduleOccupationCmb');
+						occupationCombo.select(selectedRecord);
+						occupationCombo.fireEvent('select',occupationCombo,selectedRecord);
+					}
+				}
+			});
+		}
+	},
+	
+	loadDependentComboStore : function(selectedRecord){
+		var me = this;
+		var unionLocalStore = me.getStore('contractUnionComboListByContractId');
+		if(selectedRecord.get('contractId') >= 0) {
+		unionLocalStore.getProxy().setExtraParams({'contractId' : selectedRecord.get('contractId')});
+		unionLocalStore.load(function(records,operation,success){
+			if(success){
+				if(selectedRecord.get('contractUnionId') >= 0 ){
+					var contractUnionScheduleStore = me.getStore('contractUnionScheduleComboListByUnionId');
+					contractUnionScheduleStore.getProxy().setExtraParams({'contractUnionId' : selectedRecord.get('contractUnionId')});
+					contractUnionScheduleStore.load(function(records,operation,success){
+						if(success){
+							if(selectedRecord.get('contractUnionScheduleId') >= 0 ){
+								var contractUnionScheduleOccStore = me.getStore('contractUnionScheduleOccupationComboListByScheduleId');
+								contractUnionScheduleOccStore.getProxy().setExtraParams({'contractUnionScheduleId' : selectedRecord.get('contractUnionScheduleId')});
+								contractUnionScheduleOccStore.load( function(records,operation,success){
+									if(success){
+										// load form data
+										me.lookupReference('fringeRuleAssignmentForm').loadRecord(selectedRecord);
+										Ext.MessageBox.hide();
+									}
+								});
+							
+							} else {
+								// load form data
+								me.lookupReference('fringeRuleAssignmentForm').loadRecord(selectedRecord);
+								Ext.MessageBox.hide();
+							}
+						}
+					});
+				} else {
+					// load form data
+					me.lookupReference('fringeRuleAssignmentForm').loadRecord(selectedRecord);
+					Ext.MessageBox.hide();
+				}
+			}  
+		});
+		} else {
+			// load form data
+			me.lookupReference('fringeRuleAssignmentForm').loadRecord(selectedRecord);
+			Ext.MessageBox.hide();
+		}
+	},
+	
+	// Refreshing the grid data
+	onRefreshBtnClick : function(btn) {
+		this.loadFringeRuleAssignmentList(true);
+		this.reloadGrid(this.lookupReference('fringeRuleAssignmentGrid'), this.lookupReference('fringeRuleAssignmentForm'));
+	},
+	
+	// Reseting the form
+	onClearBtnClick : function(btn) {
+		var me = this;
+		me.loadFringeRuleAssignmentList(false);
+		me.resetFormFields(me.lookupReference('fringeRuleAssignmentForm'));
+	},
+	
+			
+	clearComboStore : function(isUnion, isSchedule, isOccCode, isWorkZone) {
+		var me = this;
+		if(isUnion){
+			var unionLocalStore = me.getStore('contractUnionComboListByContractId');
+			unionLocalStore.removeAll();
+			me.lookupReference('contractUnoinLocalCmb').clearValue();
+		}
+		if(isSchedule){
+			var contractUnionScheduleStore = me.getStore('contractUnionScheduleComboListByUnionId');
+			contractUnionScheduleStore.removeAll();
+			me.lookupReference('contractUnoinScheduleCmb').clearValue();
+		}
+		if(isOccCode){
+			var contractUnionScheduleOccStore = me.getStore('contractUnionScheduleOccupationComboListByScheduleId');
+			contractUnionScheduleOccStore.removeAll();
+			me.lookupReference('scheduleOccupationCmb').clearValue();
+		}
+		if(isWorkZone){
+			var workZoneStore = me.getStore('workZoneComboList');
+			workZoneStore.removeAll();
+			me.lookupReference('workZoneCmb').clearValue();
+		}
+	},
+	
+	// On Grid Data selection populate detail form
+	onGridRecordSelect : function(view, selectedRecord, item, index, event) {
+		if (selectedRecord != undefined) {
+			Helper.showProgressWin('Loading...','Please wait...');
+			this.selectedGridRecord = selectedRecord;
+			//Getting the current form object
+			this.currentForm = this.lookupReference('fringeRuleAssignmentForm');
+			// load dependent combo and record in form
+			this.loadDependentComboStore(selectedRecord);
+			// calling this mixin function to enable the toolbar
+			// buttons like save/delete/duplicate
+			this.enableButtonsOnRecordSelection(this.currentForm);
+		}
+	},
+	
+	
+	/*function is called to save/delete/update/duplicate the form */
+	submitFormDetails : function(operation, currentGrid, currentForm, formValues, isGridListRefresh) {
+		// add login user id
+		formValues.updateUser = Helper.getLoginUserId();
+		var me = this;
+		//Validating form data
+		if (!currentForm.isValid()) {
+			return;
+		}
+		Ext.Ajax.setTimeout(120000);
+		Ext.Ajax.request({
+			url : currentForm.url,
+			timeout: 120000, //120 seconds
+			method : 'POST',
+			jsonData : formValues,
+			success : function(response) {
+				try {
+					var record = Ext.decode(response.responseText);
+					if (record != undefined) {
+						if(me.showPageSpecificMessageBasedUponUpdateCount(record)) {
+							if(currentGrid.modelName != undefined ){
+								if(isGridListRefresh == null || !isGridListRefresh){
+									var modelObj = Ext.create(currentGrid.modelName);
+									// copy all record data to model object
+									Ext.apply(modelObj.data,record);
+									var uniqueFieldNameToSearch = modelObj.getIdProperty();
+									var uniqueValueToSearch = modelObj.get(uniqueFieldNameToSearch);
+									me.updateStoreRecord(operation, record, currentGrid, currentForm,uniqueFieldNameToSearch,uniqueValueToSearch);
+									me.loadFringeRuleAssignmentList(false);
+								}
+								else {
+									// reload grid data if isGridListRefresh = true
+									me.reloadGrid(currentGrid,	currentForm);
+								}
+							}
+							else{
+								//Hide the progress bar upon success of operation
+								Ext.MessageBox.hide();
+							}
+					  }
+					}
+				} catch (ex) {
+					//Hide the progress bar upon success of operation
+					Ext.MessageBox.hide();
+					Ext.Msg.alert('Status', 'Exception: ' + ex.Message);
+
+				}
+			},
+			failure : function(response) {
+				if (response.responseText) {
+					Ext.Msg.alert('Error', response.responseText);
+				} else {
+					Ext.Msg.alert('Whoops', 'Something wrong happened!');
+				}
+			}
+		});
+	},
+	
 	onDayTypeSelect : function(cmb, rec,eOpts) {
-//		var dayTypeCmb = this.lookupReference('dayTypeCmb');
 		var workStatusStore = this.getStore('dayTypeStatusComboList');
 		var dayTypeCmb = this.lookupReference('dayTypeCmb');
 		var contractType = this.lookupReference('txtContractType');
@@ -107,14 +298,7 @@ Ext.define('CapsPay.view.adminview.rules.fringeruleassignment.FringeRuleAssignme
 			workStatusStore.load();
 		}
 	},
-	// Refreshing the grid data
-	onRefreshBtnClick : function(btn) {
-		if(this.lookupReference('contractComboForFringeRuleAssignment').getRawValue().trim() == "") {
-			var gridStore = this.lookupReference('fringeRuleAssignmentGrid').getStore();
-			gridStore.getProxy().setExtraParams({});
-		}
-		this.reloadGrid(this.lookupReference(this.getView().gridReference),	this.lookupReference(this.getView().formReference));
-	},
+			
 	//saving/updating the form
 	onSaveBtnClick : function(btn) {
 		this.currentForm = this.lookupReference('fringeRuleAssignmentForm');
@@ -123,23 +307,34 @@ Ext.define('CapsPay.view.adminview.rules.fringeruleassignment.FringeRuleAssignme
 		var contractId = this.lookupReference('contractComboForFringeRuleAssignment').getValue();
 		var formFieldValues = this.currentForm.getValues();
 		formFieldValues.unionId = this.lookupReference('contractUnoinLocalCmb').getRawValue();
-		formFieldValues.scheduleName = this.lookupReference('contractUnoinScheduleCmb').getRawValue();
+		if(this.lookupReference('contractUnoinScheduleCmb').getSelectedRecord()){
+			formFieldValues.scheduleName = this.lookupReference('contractUnoinScheduleCmb').getSelectedRecord().get('scheduleName');
+		} else {
+			formFieldValues.scheduleName = "";
+		}
 		formFieldValues.occupationCode = this.lookupReference('scheduleOccupationCmb').getRawValue();
 		
 		formFieldValues.contractId = contractId;
-		// update the record
-		if (formFieldValues.fringeRuleAssignmentId != null && formFieldValues.fringeRuleAssignmentId != '') { 
-			this.saveFormDetails(this.currentGrid, this.currentForm, formFieldValues, true);
-		} else { // new record saving
-			this.saveFormDetails(this.currentGrid, this.currentForm, formFieldValues, false);
+		if(this.currentForm.isValid()) {
+			// update the record
+			if (formFieldValues.fringeRuleAssignmentId != null && formFieldValues.fringeRuleAssignmentId != '') { 
+				this.saveFormDetails(this.currentGrid, this.currentForm, formFieldValues, true);
+			} else { // new record saving
+				this.saveFormDetails(this.currentGrid, this.currentForm, formFieldValues, false);
+			}
 		}
 	},
 	// used this viewmodel initialization function to disable the save
 	// button when viewmodel is initializing
 	initViewModel : function(viewModel) {
 		var saveBtn = Ext.ComponentQuery.query('button[text="Save"]', this.getView())[0];
-		if (saveBtn != undefined)
+		var refreshBtn = Ext.ComponentQuery.query('button[text="Refresh"]', this.getView())[0];
+		if (saveBtn != undefined) {
 			saveBtn.setDisabled(true);
+		}
+		if (refreshBtn != undefined) {
+			refreshBtn.setDisabled(true);
+		}
 	}
 
 });
