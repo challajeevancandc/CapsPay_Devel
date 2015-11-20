@@ -226,6 +226,7 @@ Ext.define('CapsPay.view.adminview.rules.fringeruleassignment.FringeRuleAssignme
 				}, {
 					xtype : 'combo',
 					selectOnFocus : true,
+					forceSelection : true,
 					queryMode : 'local',
 					displayField : 'workStatusDescription',
 					valueField : 'workStatusDescription',
