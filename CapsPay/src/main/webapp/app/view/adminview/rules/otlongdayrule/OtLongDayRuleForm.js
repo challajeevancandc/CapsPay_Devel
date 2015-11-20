@@ -363,9 +363,9 @@ Ext.define('CapsPay.view.adminview.rules.otlongdayrule.OtLongDayRuleForm', {
 				valueField : 'value',
 				displayField : 'value',
 				queryMode : 'local',
-				bind : {
-					store : '{dayTypeComboList}'
-				},
+				store: {
+			        type: 'daytype'
+			    },
 				reference : 'day5TypeCombo',
 				name : 'day5Type'
 			}, {
@@ -376,9 +376,9 @@ Ext.define('CapsPay.view.adminview.rules.otlongdayrule.OtLongDayRuleForm', {
 				valueField : 'value',
 				displayField : 'value',
 				queryMode : 'local',
-				bind : {
-					store : '{longDayPenaltyComboList}'
-				},
+				store: {
+			        type: 'longDayPenalty'
+			    },
 				reference : 'day5PenaltyCombo',
 				name : 'day5Penalty'
 			}, {
@@ -389,9 +389,9 @@ Ext.define('CapsPay.view.adminview.rules.otlongdayrule.OtLongDayRuleForm', {
 				valueField : 'value',
 				displayField : 'value',
 				queryMode : 'local',
-				bind : {
-					store : '{dayTypeComboList}'
-				},
+				store: {
+			        type: 'daytype'
+			    },
 				reference : 'day6TypeCombo',
 				name : 'day6Type'
 			}, {
@@ -402,9 +402,9 @@ Ext.define('CapsPay.view.adminview.rules.otlongdayrule.OtLongDayRuleForm', {
 				valueField : 'value',
 				displayField : 'value',
 				queryMode : 'local',
-				bind : {
-					store : '{longDayPenaltyComboList}'
-				},
+				store: {
+			        type: 'longDayPenalty'
+			    },
 				reference : 'day6PenaltyCombo',
 				name : 'day6Penalty'
 			}, {
@@ -415,9 +415,9 @@ Ext.define('CapsPay.view.adminview.rules.otlongdayrule.OtLongDayRuleForm', {
 				valueField : 'value',
 				displayField : 'value',
 				queryMode : 'local',
-				bind : {
-					store : '{dayTypeComboList}'
-				},
+				store: {
+			        type: 'daytype'
+			    },
 				reference : 'day7TypeCombo',
 				name : 'day7Type'
 			}, {
@@ -428,9 +428,9 @@ Ext.define('CapsPay.view.adminview.rules.otlongdayrule.OtLongDayRuleForm', {
 				valueField : 'value',
 				displayField : 'value',
 				queryMode : 'local',
-				bind : {
-					store : '{longDayPenaltyComboList}'
-				},
+				store: {
+			        type: 'longDayPenalty'
+			    },
 				reference : 'day7PenaltyCombo',
 				name : 'day7Penalty'
 			}, {
@@ -441,9 +441,9 @@ Ext.define('CapsPay.view.adminview.rules.otlongdayrule.OtLongDayRuleForm', {
 				valueField : 'value',
 				displayField : 'value',
 				queryMode : 'local',
-				bind : {
-					store : '{dayTypeComboList}'
-				},
+				store: {
+			        type: 'daytype'
+			    },
 				reference : 'holidayTypeCombo',
 				name : 'holidayType'
 			}, {
@@ -454,9 +454,9 @@ Ext.define('CapsPay.view.adminview.rules.otlongdayrule.OtLongDayRuleForm', {
 				valueField : 'value',
 				displayField : 'value',
 				queryMode : 'local',
-				bind : {
-					store : '{longDayPenaltyComboList}'
-				},
+				store: {
+			        type: 'longDayPenalty'
+			    },
 				reference : 'holidayPenaltyCombo',
 				name : 'holidayPenalty'
 			}
@@ -521,9 +521,9 @@ Ext.define('CapsPay.view.adminview.rules.otlongdayrule.OtLongDayRuleForm', {
 				valueField : 'value',
 				displayField : 'value',
 				queryMode : 'local',
-				bind : {
-					store : '{dayTypeComboList}'
-				},
+				store: {
+			        type: 'daytype'
+			    },
 				reference : 'day5TypeCombo1',
 				name : 'day5Type'
 			}, {
@@ -534,9 +534,9 @@ Ext.define('CapsPay.view.adminview.rules.otlongdayrule.OtLongDayRuleForm', {
 				valueField : 'value',
 				displayField : 'value',
 				queryMode : 'local',
-				bind : {
-					store : '{longDayPenaltyComboList}'
-				},
+				store: {
+			        type: 'longDayPenalty'
+			    },
 				reference : 'day5PenaltyCombo1',
 				name : 'day5Penalty'
 			}, {
@@ -547,9 +547,9 @@ Ext.define('CapsPay.view.adminview.rules.otlongdayrule.OtLongDayRuleForm', {
 				valueField : 'value',
 				displayField : 'value',
 				queryMode : 'local',
-				bind : {
-					store : '{dayTypeComboList}'
-				},
+				store: {
+			        type: 'daytype'
+			    },
 				reference : 'day6TypeCombo1',
 				name : 'day6Type'
 			}, {
@@ -560,9 +560,9 @@ Ext.define('CapsPay.view.adminview.rules.otlongdayrule.OtLongDayRuleForm', {
 				valueField : 'value',
 				displayField : 'value',
 				queryMode : 'local',
-				bind : {
-					store : '{longDayPenaltyComboList}'
-				},
+				store: {
+			        type: 'longDayPenalty'
+			    },
 				reference : 'day6PenaltyCombo1',
 				name : 'day6Penalty'
 			}, {
@@ -573,9 +573,9 @@ Ext.define('CapsPay.view.adminview.rules.otlongdayrule.OtLongDayRuleForm', {
 				valueField : 'value',
 				displayField : 'value',
 				queryMode : 'local',
-				bind : {
-					store : '{dayTypeComboList}'
-				},
+				store: {
+			        type: 'daytype'
+			    },
 				reference : 'day7TypeCombo1',
 				name : 'day7Type'
 			}, {
@@ -586,9 +586,9 @@ Ext.define('CapsPay.view.adminview.rules.otlongdayrule.OtLongDayRuleForm', {
 				valueField : 'value',
 				displayField : 'value',
 				queryMode : 'local',
-				bind : {
-					store : '{longDayPenaltyComboList}'
-				},
+				store: {
+			        type: 'longDayPenalty'
+			    },
 				reference : 'day7PenaltyCombo1',
 				name : 'day7Penalty'
 			}, {
@@ -599,9 +599,9 @@ Ext.define('CapsPay.view.adminview.rules.otlongdayrule.OtLongDayRuleForm', {
 				valueField : 'value',
 				displayField : 'value',
 				queryMode : 'local',
-				bind : {
-					store : '{dayTypeComboList}'
-				},
+				store: {
+			        type: 'daytype'
+			    },
 				reference : 'holidayTypeCombo1',
 				name : 'holidayType'
 			}, {
@@ -612,9 +612,9 @@ Ext.define('CapsPay.view.adminview.rules.otlongdayrule.OtLongDayRuleForm', {
 				valueField : 'value',
 				displayField : 'value',
 				queryMode : 'local',
-				bind : {
-					store : '{longDayPenaltyComboList}'
-				},
+				store: {
+			        type: 'longDayPenalty'
+			    },
 				reference : 'holidayPenaltyCombo1',
 				name : 'holidayPenalty'
 			}
@@ -678,9 +678,9 @@ Ext.define('CapsPay.view.adminview.rules.otlongdayrule.OtLongDayRuleForm', {
 				valueField : 'value',
 				displayField : 'value',
 				queryMode : 'local',
-				bind : {
-					store : '{dayTypeComboList}'
-				},
+				store: {
+			        type: 'daytype'
+			    },
 				reference : 'day5TypeCombo2',
 				name : 'day5Type'
 			}, {
@@ -691,9 +691,9 @@ Ext.define('CapsPay.view.adminview.rules.otlongdayrule.OtLongDayRuleForm', {
 				valueField : 'value',
 				displayField : 'value',
 				queryMode : 'local',
-				bind : {
-					store : '{longDayPenaltyComboList}'
-				},
+				store: {
+			        type: 'longDayPenalty'
+			    },
 				reference : 'day5PenaltyCombo2',
 				name : 'day5Penalty'
 			}, {
@@ -704,9 +704,9 @@ Ext.define('CapsPay.view.adminview.rules.otlongdayrule.OtLongDayRuleForm', {
 				valueField : 'value',
 				displayField : 'value',
 				queryMode : 'local',
-				bind : {
-					store : '{dayTypeComboList}'
-				},
+				store: {
+			        type: 'daytype'
+			    },
 				reference : 'day6TypeCombo2',
 				name : 'day6Type'
 			}, {
@@ -717,9 +717,9 @@ Ext.define('CapsPay.view.adminview.rules.otlongdayrule.OtLongDayRuleForm', {
 				valueField : 'value',
 				displayField : 'value',
 				queryMode : 'local',
-				bind : {
-					store : '{longDayPenaltyComboList}'
-				},
+				store: {
+			        type: 'longDayPenalty'
+			    },
 				reference : 'day6PenaltyCombo2',
 				name : 'day6Penalty'
 			}, {
@@ -730,9 +730,9 @@ Ext.define('CapsPay.view.adminview.rules.otlongdayrule.OtLongDayRuleForm', {
 				valueField : 'value',
 				displayField : 'value',
 				queryMode : 'local',
-				bind : {
-					store : '{dayTypeComboList}'
-				},
+				store: {
+			        type: 'daytype'
+			    },
 				reference : 'day7TypeCombo2',
 				name : 'day7Type'
 			}, {
@@ -743,9 +743,9 @@ Ext.define('CapsPay.view.adminview.rules.otlongdayrule.OtLongDayRuleForm', {
 				valueField : 'value',
 				displayField : 'value',
 				queryMode : 'local',
-				bind : {
-					store : '{longDayPenaltyComboList}'
-				},
+				store: {
+			        type: 'longDayPenalty'
+			    },
 				reference : 'day7PenaltyCombo2',
 				name : 'day7Penalty'
 			}, {
@@ -756,9 +756,9 @@ Ext.define('CapsPay.view.adminview.rules.otlongdayrule.OtLongDayRuleForm', {
 				valueField : 'value',
 				displayField : 'value',
 				queryMode : 'local',
-				bind : {
-					store : '{dayTypeComboList}'
-				},
+				store: {
+			        type: 'daytype'
+			    },
 				reference : 'holidayTypeCombo2',
 				name : 'holidayType'
 			}, {
@@ -769,9 +769,9 @@ Ext.define('CapsPay.view.adminview.rules.otlongdayrule.OtLongDayRuleForm', {
 				valueField : 'value',
 				displayField : 'value',
 				queryMode : 'local',
-				bind : {
-					store : '{longDayPenaltyComboList}'
-				},
+				store: {
+			        type: 'longDayPenalty'
+			    },
 				reference : 'holidayPenaltyCombo2',
 				name : 'holidayPenalty'
 			}
