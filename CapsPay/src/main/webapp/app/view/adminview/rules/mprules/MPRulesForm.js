@@ -123,7 +123,7 @@ Ext.define('CapsPay.view.adminview.rules.mprules.MPRulesForm', {
 			fieldLabel : 'MP Buyout',
 			labelWidth : 75,
 			hideTrigger : true,
-			maxLength : 6,
+			maxLength : 9,
 			maxWidth : 135,
 			width : '20%',
 			margin : '0 0 0 10',
@@ -209,11 +209,12 @@ Ext.define('CapsPay.view.adminview.rules.mprules.MPRulesForm', {
 		items : [ {
 			xtype : 'customnumberfield',
 			fieldLabel : 'Last Meal Total Work Minimum (Hrs)',
-			decimalPrecision : 0,
+			decimalPrecision : 4,
 			width : '50%',
 			maxWidth : 200,
 			hideTrigger : true,
 			maxLength : 8,
+			maxValue : 999,
 			name : 'lastMealTotalWorkMinimum',
 			value : '0'
 		}, {
@@ -317,7 +318,7 @@ Ext.define('CapsPay.view.adminview.rules.mprules.MPRulesForm', {
 			maxWidth : 200,
 			hideTrigger : true,
 			allowDecimals : false,
-			maxLength : 8,
+			maxLength : 3,
 			name : 'wrapGracePeriod',
 			value : '0'
 		}, {
@@ -332,6 +333,7 @@ Ext.define('CapsPay.view.adminview.rules.mprules.MPRulesForm', {
 			margin : '0 0 0 10',
 			width : '30%',
 			maxWidth : 200,
+			maxLength : 3,
 			reference : 'nfIntervalMinutes',
 			name : 'intervalMinutes',
 			value : '0'
