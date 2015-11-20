@@ -1,6 +1,7 @@
 package com.capspay.service.rules.impl;
 
 import java.math.BigDecimal;
+import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
@@ -25,7 +26,6 @@ import com.capspay.model.rules.MpRuleHeader;
 import com.capspay.model.rules.MpRuleHeaderDetail;
 import com.capspay.service.common.ConcurrencyControllServiceUtility;
 import com.capspay.service.rules.MpRuleService;
-import com.capspay.utils.DateUtil;
 
 /**
  * This service class performs CRUD operation for the hg_meal_penalty(MPRules)
@@ -117,11 +117,12 @@ public class MPRuleServiceImpl extends ConcurrencyControllServiceUtility impleme
 	public MpRuleHeaderDto getMpHeaderDetailsList(Long mpRuleId, String effectiveDate) throws Exception {
 		logger.info("MpRuleServiceImpl -> getMpHeaderDetailsList");
 		try {
-			Date dbEffectiveDate = null;
+			String dbEffectiveDate = null;
+			Date newDate = new Date();
 			if (!StringUtils.isEmpty(effectiveDate)) {
-				dbEffectiveDate = DateUtil.parseDate(effectiveDate);
+				dbEffectiveDate = effectiveDate;
 			} else {
-				dbEffectiveDate = new Date();
+				dbEffectiveDate = new SimpleDateFormat("yyyy-MM-dd").format(newDate);
 			}
 			MpRuleHeaderDto mpRuleHeaderDto = this.mpRuleDao.getMpHeader(mpRuleId, dbEffectiveDate);
 			if(mpRuleHeaderDto != null) {
@@ -138,7 +139,6 @@ public class MPRuleServiceImpl extends ConcurrencyControllServiceUtility impleme
 
 	@Override
 	public MpRuleDto saveOrUpdateMpRule(MpRuleDto mpRuleDto) throws Exception {
-		
 		logger.info("OtRuleServiceImpl -> saveOrUpdateOtRule");
 		try {
 			MpRule mpRule = new MpRule();
@@ -196,7 +196,6 @@ public class MPRuleServiceImpl extends ConcurrencyControllServiceUtility impleme
 				if (mpRuleHeader.getPenaltyTimeMinimum() == null) {
 					mpRuleHeader.setPenaltyTimeMinimum(new BigDecimal(0.00));
 				}
-				
 				mpRuleHeader = mpRuleDao.saveOrUpdateMpRuleHeader(mpRuleHeader);
 				
 				if (mpRuleDto.getMpRuleHeaderDto().getMpRuleHeaderDetailDtoList() != null
