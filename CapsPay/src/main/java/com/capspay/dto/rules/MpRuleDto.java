@@ -15,6 +15,7 @@ public class MpRuleDto implements Serializable {
 	private Integer updateCount = 0;
 	private Date updateDatetime;
 	private Long updateUser;
+	private String userId;
 	
 	private MpRuleHeaderDto mpRuleHeaderDto;
 
@@ -88,6 +89,14 @@ public class MpRuleDto implements Serializable {
 
 	public void setMpRuleHeaderDto(MpRuleHeaderDto mpRuleHeaderDto) {
 		this.mpRuleHeaderDto = mpRuleHeaderDto;
+	}
+
+	public String getUserId() {
+		return userId;
+	}
+
+	public void setUserId(String userId) {
+		this.userId = userId;
 	}
 
 }

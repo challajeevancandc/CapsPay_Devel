@@ -16,6 +16,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Repository;
 
 import com.capspay.dao.rules.MpRuleDao;
+import com.capspay.dto.rules.MpRuleDto;
 import com.capspay.dto.rules.MpRuleHeaderDetailDto;
 import com.capspay.dto.rules.MpRuleHeaderDto;
 import com.capspay.model.rules.MpRule;
@@ -57,15 +58,9 @@ public class MpRuleDaoImpl implements MpRuleDao {
 	}
 	
 	@Override
-	public List<MpRule> getMpRulesList() {
-		List<MpRule> mpRulesList = new ArrayList<MpRule>();
+	public List<MpRuleDto> getMpRulesList() {
 		logger.info("MpRuleDaoImpl -> getMpRulesList");
-		try {
-			mpRulesList = (List<MpRule>) entityManager.createNamedQuery(MpRule.GET_MP_RULES_LIST).getResultList();
-		} catch (Exception e) {
-			e.printStackTrace();
-		}
-		return  mpRulesList;
+		return sessionTemplate.selectList("mpRuleHeaderDetailSqlMap.getMpRulesList");
 	}
 	
 	

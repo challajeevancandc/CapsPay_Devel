@@ -34,6 +34,9 @@ Ext.define('CapsPay.model.rules.MPRules', {
 			}, {
 				name : 'updateUser',
 				type : 'int'
+			},{
+				name : 'userId',
+				type : 'string'
 			} ],
 	hasMany : 'CapsPay.model.rules.MPRuleDetail'
 });

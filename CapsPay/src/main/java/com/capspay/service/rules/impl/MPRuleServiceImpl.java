@@ -75,17 +75,9 @@ public class MPRuleServiceImpl extends ConcurrencyControllServiceUtility impleme
 	 */
 	@Override
 	public List<MpRuleDto> getMPRulesList() throws Exception {
-		
 		logger.info("MPRulesServiceImpl -> getMPRulesList");
 		try {
-			List<MpRule> mpRulesList = this.mpRuleDao.getMpRulesList();
-			List<MpRuleDto> mpRulesDtoList = new ArrayList<MpRuleDto>();
-			for (MpRule mpRules : mpRulesList) {
-				MpRuleDto mpRulesDto = new MpRuleDto();
-				BeanUtils.copyProperties(mpRules, mpRulesDto);
-				mpRulesDtoList.add(mpRulesDto);
-			}
-			return mpRulesDtoList;
+			return this.mpRuleDao.getMpRulesList();
 		} catch (Exception e) {
 			e.printStackTrace();
 			throw e;
