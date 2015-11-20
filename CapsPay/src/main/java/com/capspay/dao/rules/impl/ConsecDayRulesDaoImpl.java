@@ -1,7 +1,6 @@
 package com.capspay.dao.rules.impl;
 
 import java.util.ArrayList;
-import java.util.Date;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -63,7 +62,7 @@ public class ConsecDayRulesDaoImpl implements ConsecDayRulesDao {
 	 * Get Consec Day Rule details list
 	 */
 	@Override
-	public List<ConsecDayRulesDetailDto> getConsecDayRuleHeaderDetailsList(Long consecutiveDayRuleId, Date effectiveDate) {
+	public List<ConsecDayRulesDetailDto> getConsecDayRuleHeaderDetailsList(Long consecutiveDayRuleId, String effectiveDate) {
 		Map<String, Object> param = new HashMap<String, Object>();
 		param.put("consecutiveDayRuleId", consecutiveDayRuleId);
 		param.put("effectiveDate", effectiveDate);

@@ -1,6 +1,5 @@
 package com.capspay.dao.rules.impl;
 
-import java.util.Date;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -54,7 +53,7 @@ public class OtRuleDaoImpl implements OtRuleDao {
 	}
 
 	@Override
-	public OtRuleHeaderDto getOtHeader(Long otRuleId, Date effectiveDate) {
+	public OtRuleHeaderDto getOtHeader(Long otRuleId, String effectiveDate) {
 		logger.info("OTRulesDaoImpl -> getOtHeader");
 		Map<String, Object> params = new HashMap<String, Object>();
 		params.put("otRuleId", otRuleId);

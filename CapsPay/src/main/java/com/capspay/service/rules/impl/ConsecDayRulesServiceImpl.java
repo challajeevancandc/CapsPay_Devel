@@ -1,6 +1,7 @@
 package com.capspay.service.rules.impl;
 
 import java.math.BigDecimal;
+import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
@@ -23,7 +24,6 @@ import com.capspay.model.rules.ConsecDayRules;
 import com.capspay.model.rules.ConsecDayRulesDetail;
 import com.capspay.service.common.ConcurrencyControllServiceUtility;
 import com.capspay.service.rules.ConsecDayRulesService;
-import com.capspay.utils.DateUtil;
 
 /**
  * This service class performs CRUD operation for the
@@ -96,11 +96,12 @@ public class ConsecDayRulesServiceImpl extends ConcurrencyControllServiceUtility
 		logger.info("ConsecDayRulesServiceImpl -> getConsecDayRuleHeaderDetailsList");
 		try {
 			System.out.println("effectiveDate:: "+effectiveDate);
-			Date dbEffectiveDate = null;
+			String dbEffectiveDate = null;
+			Date newDate = new Date();
 			if (!StringUtils.isEmpty(effectiveDate)) {
-				dbEffectiveDate = DateUtil.parseDate(effectiveDate);
+				dbEffectiveDate = effectiveDate;
 			} else {
-				dbEffectiveDate = new Date();
+				dbEffectiveDate = new SimpleDateFormat("yyyy-MM-dd").format(newDate);
 			}
 			return this.consecDayRulesDao.getConsecDayRuleHeaderDetailsList(consecutiveDayRuleId, dbEffectiveDate);
 		} catch (Exception e) {

@@ -1,6 +1,5 @@
 package com.capspay.dao.rules;
 
-import java.util.Date;
 import java.util.List;
 
 import com.capspay.dto.rules.OtRuleHeaderDetailDto;
@@ -14,7 +13,7 @@ public interface OtRuleDao {
 	List<OtRule> getOTRuleList();
 	List<Object> getOtRuleEffectiveDateList(Long otRuleId);
 	List<OtRuleHeaderDetailDto> getOtHeaderDetails(Long otRuleHeaderId);
-	OtRuleHeaderDto getOtHeader(Long otRuleId, Date effectiveDate);
+	OtRuleHeaderDto getOtHeader(Long otRuleId, String effectiveDate);
 	OtRule saveOrUpdateOtRule(OtRule otRule);
 	OtRuleHeader saveOrUpdateOtRuleHeader(OtRuleHeader otRuleHeader);
 	OtRuleHeaderDetail saveOrUpdateOtRuleHeaderDetail(OtRuleHeaderDetail otRuleHeaderDetail);
