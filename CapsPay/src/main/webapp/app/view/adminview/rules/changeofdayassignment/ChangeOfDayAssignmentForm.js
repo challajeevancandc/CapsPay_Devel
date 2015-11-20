@@ -161,7 +161,7 @@ Ext.define('CapsPay.view.adminview.rules.changeofdayassignment.ChangeOfDayAssign
 							store : '{workZoneComboList}'
 						},
 						listConfig : {
-							minWidth : 300
+							minWidth : 150
 						},
 						valueField : 'workZone',
 						displayField : 'workZone',

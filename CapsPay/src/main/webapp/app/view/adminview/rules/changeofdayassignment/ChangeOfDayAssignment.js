@@ -190,7 +190,7 @@ Ext.define('CapsPay.view.adminview.rules.changeofdayassignment.ChangeOfDayAssign
 			flex : 1,
 			dataIndex : 'updateUser'
 		}, {
-			text : 'updateDateTime',
+			text : 'UpdateDatetime',
 			minWidth : 180,
 			hidden : true,
 			flex : 1,
