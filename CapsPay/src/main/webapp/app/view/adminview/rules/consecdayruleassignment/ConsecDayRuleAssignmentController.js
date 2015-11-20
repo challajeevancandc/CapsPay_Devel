@@ -14,7 +14,6 @@ Ext.define('CapsPay.view.adminview.rules.consecdayruleassignment.ConsecDayRuleAs
 	mixins : [ 'CapsPay.util.CommonToolbarFunction' ],
 	
 	onConsecutiveDayRuleSelect : function(field, newValue, oldValue) {
-		debugger;
 		if (field.getSelectedRecord()) {
 			this.lookupReference('dspDescription').setValue(field.getSelectedRecord().get('description'));
 		}
