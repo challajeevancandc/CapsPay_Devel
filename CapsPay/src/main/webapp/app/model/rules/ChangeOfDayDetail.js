@@ -52,10 +52,10 @@ Ext.define('CapsPay.model.rules.ChangeOfDayDetail', {
 			},
 			{
 				name : 'effectiveDate',
-				type : 'date',
+				type : 'string'/*,
 				convert : function(v, record) {
 					return Ext.util.Format.date(new Date(record.data.effectiveDate), Helper.getDefaultDateFormat());
-				}
+				}*/
 			}
 			]
 });

@@ -19,9 +19,9 @@ Ext.define('CapsPay.view.adminview.rules.changeofday.ChangeOfDayController', {
 	
 	onEffectiveDateSelect : function(combo, record, eOpts){
 		Helper.showProgressWin('Loading...','Please wait...');
-		this.lookupReference('effectiveDate').setValue(new Date(record.get('effectiveDate')));
+		this.lookupReference('effectiveDate').setValue(record.get('effectiveDate'));
 		this.fetchChangeOfDayDetail(this.changeOfDayId, record.get('effectiveDate').toString());
-		this.currentEffectiveDate = Ext.util.Format.date(new Date(record.get('effectiveDate')), Helper.getDefaultDateFormat());
+		this.currentEffectiveDate = record.get('effectiveDate');//Ext.util.Format.date(new Date(record.get('effectiveDate')), Helper.getDefaultDateFormat());
 	},
 	
 	// On Grid Data selection populate detail form
@@ -48,7 +48,7 @@ Ext.define('CapsPay.view.adminview.rules.changeofday.ChangeOfDayController', {
 				if(success){
 					if(records.length > 0){
 						me.lookupReference('effectiveDateList').setValue(changeOfDayEfectiveDateComboStore.first().data.effectiveDate);
-						me.lookupReference('effectiveDate').setValue(new Date(changeOfDayEfectiveDateComboStore.first().data.effectiveDate));
+						me.lookupReference('effectiveDate').setValue(changeOfDayEfectiveDateComboStore.first().data.effectiveDate);
 					}
 				}
 			});
@@ -85,10 +85,10 @@ Ext.define('CapsPay.view.adminview.rules.changeofday.ChangeOfDayController', {
 							var changeOfDayDetailModel = Ext.create('CapsPay.model.rules.ChangeOfDayDetail');
 							Ext.apply(changeOfDayDetailModel.data,changeOfDayDetailData[i].data);
 							if(changeOfDayDetailModel.get('effectiveDate')){
-								effectiveDate = Ext.util.Format.date(new Date(changeOfDayDetailModel.get('effectiveDate')), Helper.getDefaultDateFormat());
-								me.currentEffectiveDate = effectiveDate;
+								effectiveDate = changeOfDayDetailData.get('effectiveDate'); /*Ext.util.Format.date(new Date(changeOfDayDetailModel.get('effectiveDate')), Helper.getDefaultDateFormat());*/
+								me.currentEffectiveDate = changeOfDayDetailData.get('effectiveDate');
 							}
-							me.lookupReference('effectiveDate').setValue(new Date(effectiveDate));
+							me.lookupReference('effectiveDate').setValue(effectiveDate);
 							me.lookupReference('detailForm').loadRecord(changeOfDayDetailModel);
 						}
 					}
