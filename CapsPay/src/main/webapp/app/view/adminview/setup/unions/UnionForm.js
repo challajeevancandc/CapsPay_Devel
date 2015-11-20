@@ -95,7 +95,7 @@ Ext.define('CapsPay.view.adminview.setup.unions.UnionForm', {
 				selectOnFocus : true,
 				fieldLabel : 'State',
 				bind : {
-					store : '{stateList}'
+					store : '{stateComboList}'
 				},
 				listConfig : {
 					minWidth : 300
@@ -128,7 +128,7 @@ Ext.define('CapsPay.view.adminview.setup.unions.UnionForm', {
 				listConfig : {
 					minWidth : 300
 				},
-				//value : 'US',
+				value : 'US',
 				valueField : 'iso',
 				displayField : 'name',
 				queryMode : 'local',
