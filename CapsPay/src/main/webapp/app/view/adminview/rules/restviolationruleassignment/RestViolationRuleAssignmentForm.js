@@ -66,7 +66,7 @@ Ext.define('CapsPay.view.adminview.rules.restviolationruleassignment.RestViolati
 								name : 'contractUnionId',
 								reference : 'contractUnoinLocalCmb',
 								listeners : {
-									change : 'onContractUnionLocalSelect'
+									select : 'onContractUnionLocalSelect'
 								}
 							}, {
 								xtype : 'combo',
@@ -82,7 +82,7 @@ Ext.define('CapsPay.view.adminview.rules.restviolationruleassignment.RestViolati
 								name : 'contractUnionScheduleId',
 								reference : 'contractUnoinScheduleCmb',
 								listeners : {
-									change : 'onContractUnionLocalScheduleSelect'
+									select : 'onContractUnionLocalScheduleSelect'
 								}
 							}, {
 								xtype : 'combo',
@@ -231,7 +231,7 @@ Ext.define('CapsPay.view.adminview.rules.restviolationruleassignment.RestViolati
 								name : 'restViolationRuleId',
 								reference : 'restViolationRulecmb',
 								listeners : {
-									select : 'onRestViolationRuleSelect'
+									change : 'onRestViolationRuleSelect'
 								}
 							} ]
 						}, {
