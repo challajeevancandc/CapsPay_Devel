@@ -34,6 +34,7 @@ Ext.define('CapsPay.view.adminview.rules.changeofday.ChangeOfDayController', {
 			//Getting the current form object
 			this.currentForm = this.lookupReference('changeOfDayForm');
 			// load record in form
+			this.currentForm.reset();
 			this.currentForm.loadRecord(selectedRecord);
 			// calling this mixin function to enable the toolbar
 			// buttons like save/delete/duplicate
@@ -47,14 +48,16 @@ Ext.define('CapsPay.view.adminview.rules.changeofday.ChangeOfDayController', {
 			changeOfDayEfectiveDateComboStore.load(function(records,operation,success){
 				if(success){
 					if(records.length > 0){
-						me.lookupReference('effectiveDateList').setValue(changeOfDayEfectiveDateComboStore.first().data.effectiveDate);
-						me.lookupReference('effectiveDate').setValue(changeOfDayEfectiveDateComboStore.first().data.effectiveDate);
+						/*me.lookupReference('effectiveDateList').setValue(changeOfDayEfectiveDateComboStore.first().data.effectiveDate);
+						me.lookupReference('effectiveDate').setValue(changeOfDayEfectiveDateComboStore.first().data.effectiveDate);*/
+						
+						//load change of day rule detail
+						me.fetchChangeOfDayDetail(selectedRecord.get('changeOfDayRuleId'), null);
 					}
 				}
 			});
 			
-			//load change of day rule detail
-			me.fetchChangeOfDayDetail(selectedRecord.get('changeOfDayRuleId'),null);
+			
 		}
 	},
 	
@@ -75,7 +78,7 @@ Ext.define('CapsPay.view.adminview.rules.changeofday.ChangeOfDayController', {
 		changeOfDayDetailStore.load(function(records, operation,success) {
 			if (success) {
 				Ext.MessageBox.hide();
-				if(records.length > 0){
+				if(operation._response.responseText != "" &&  operation._response.responseText != undefined) {
 					//change of day detail data
 					var changeOfDayDetailData = records;
 					if(changeOfDayDetailData){
@@ -85,10 +88,17 @@ Ext.define('CapsPay.view.adminview.rules.changeofday.ChangeOfDayController', {
 							var changeOfDayDetailModel = Ext.create('CapsPay.model.rules.ChangeOfDayDetail');
 							Ext.apply(changeOfDayDetailModel.data,changeOfDayDetailData[i].data);
 							if(changeOfDayDetailModel.get('effectiveDate')){
-								effectiveDate = changeOfDayDetailData.get('effectiveDate'); /*Ext.util.Format.date(new Date(changeOfDayDetailModel.get('effectiveDate')), Helper.getDefaultDateFormat());*/
-								me.currentEffectiveDate = changeOfDayDetailData.get('effectiveDate');
+								effectiveDate = changeOfDayDetailModel.get('effectiveDate'); /*Ext.util.Format.date(new Date(changeOfDayDetailModel.get('effectiveDate')), Helper.getDefaultDateFormat());*/
+								me.currentEffectiveDate = changeOfDayDetailModel.get('effectiveDate');
 							}
 							me.lookupReference('effectiveDate').setValue(effectiveDate);
+							if(me.lookupReference('effectiveDateList').getStore().getCount() > 0){
+								var effectiveDateListStore = me.lookupReference('effectiveDateList').getStore();
+								var index = effectiveDateListStore.findExact('effectiveDate', effectiveDate);
+								if (index > -1) {
+									me.lookupReference('effectiveDateList').select(effectiveDateListStore.getAt(index));
+								}
+							}
 							me.lookupReference('detailForm').loadRecord(changeOfDayDetailModel);
 						}
 					}

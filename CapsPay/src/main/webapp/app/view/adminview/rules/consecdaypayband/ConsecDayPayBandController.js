@@ -33,6 +33,7 @@ Ext.define('CapsPay.view.adminview.rules.consecdaypayband.ConsecDayPayBandContro
 			//Getting the current form object
 			this.currentForm = this.lookupReference('consecDayPayBandForm');
 			// load record in form
+			this.currentForm.reset();
 			this.currentForm.loadRecord(selectedRecord);
 			// calling this mixin function to enable the toolbar
 			// buttons like save/delete/duplicate
@@ -73,7 +74,7 @@ Ext.define('CapsPay.view.adminview.rules.consecdaypayband.ConsecDayPayBandContro
 		consecDayPayBandDetailStore.load(function(records, operation,success) {
 			if (success) {
 				Ext.MessageBox.hide();
-				if (records.length > 0) {
+				if(operation._response.responseText != "" &&  operation._response.responseText != undefined) {
 					var consecDayPayBandDetailData = records;
 					if (consecDayPayBandDetailData) {
 						var effectiveDate = new Date();

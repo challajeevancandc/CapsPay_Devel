@@ -28,6 +28,7 @@ Ext.define('CapsPay.view.adminview.rules.otrules.OtRuleController', {
 			//Getting the current form object
 			this.currentForm = this.lookupReference('otRulesForm');
 			// load record in form
+			this.currentForm.reset();
 			this.currentForm.loadRecord(selectedRecord);
 			// calling this mixin function to enable the toolbar
 			// buttons like save/delete/duplicate
@@ -47,9 +48,7 @@ Ext.define('CapsPay.view.adminview.rules.otrules.OtRuleController', {
 					
 				}
 			});
-			
-			/*//load ot rule header detail
-			me.fetchOtRuleHeaderDetail(selectedRecord.get('otRuleId'),null);*/
+		
 		}
 	},
 	
@@ -67,10 +66,10 @@ Ext.define('CapsPay.view.adminview.rules.otrules.OtRuleController', {
 				};
 		}
 		var otRuleHeaderDetailStore = Helper.getStoreObject('otRulesController/getOtRuleHeaderDetails','CapsPay.model.rules.OtRule',paramsObject,false);
-		otRuleHeaderDetailStore.load(function(records, operation,success) {
+		otRuleHeaderDetailStore.load(function(records, operation, success) {
 			if (success) {
 				Ext.MessageBox.hide();
-				if (records.length > 0) {
+				if(operation._response.responseText != "" &&  operation._response.responseText != undefined) {
 					//ot rule header data
 					var otRuleHeaderData = records[0];
 					var effectiveDate = new Date();

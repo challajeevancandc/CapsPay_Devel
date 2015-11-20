@@ -35,6 +35,7 @@ Ext.define('CapsPay.view.adminview.rules.restviolationrules.RestViolationRulesCo
 			//Getting the current form object
 			this.currentForm = this.lookupReference('restViolationRulesForm');
 			// load record in form
+			this.currentForm.reset();
 			this.currentForm.loadRecord(selectedRecord);
 			// calling this mixin function to enable the toolbar
 			// buttons like save/delete/duplicate
@@ -47,15 +48,12 @@ Ext.define('CapsPay.view.adminview.rules.restviolationrules.RestViolationRulesCo
 			});
 			restViolationRuleEfectiveDateComboStore.load(function(records,operation,success){
 				if(success){
-					if(records.length > 0){
-/*						me.lookupReference('effectiveDateList').setValue(restViolationRuleEfectiveDateComboStore.first().data.effectiveDate);
-						me.lookupReference('effectiveDate').setValue(new Date(restViolationRuleEfectiveDateComboStore.first().data.effectiveDate));*/
+					if(records.length > 0) {
 						//load rest violation rule detail
 						me.fetchRestViolationRuleDetail(selectedRecord.get('restViolationRuleId'), null);
 					}
 				}
 			});
-			
 		}
 	},
 	
@@ -76,7 +74,7 @@ Ext.define('CapsPay.view.adminview.rules.restviolationrules.RestViolationRulesCo
 		restViolationRuleDetailStore.load(function(records, operation,success) {
 			if (success) {
 				Ext.MessageBox.hide();
-				if(records.length > 0){
+				if(operation._response.responseText != "" &&  operation._response.responseText != undefined) {
 					//change of day detail data
 					var restViolationRuleDetailData = records;
 					if(restViolationRuleDetailData){
