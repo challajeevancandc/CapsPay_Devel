@@ -230,6 +230,7 @@ Ext.define('CapsPay.view.adminview.rules.changeofdayassignment.ChangeOfDayAssign
 				}, {
 					xtype : 'combo',
 					selectOnFocus : true,
+					forceSelection : true,
 					queryMode : 'local',
 					displayField : 'workStatusDescription',
 					valueField : 'workStatusDescription',
