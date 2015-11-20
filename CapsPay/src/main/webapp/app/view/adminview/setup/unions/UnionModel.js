@@ -35,22 +35,8 @@ Ext.define('CapsPay.view.adminview.setup.unions.UnionModel', {
 			}
 		},
 		// for State combo list
-		stateList : {
-			model : 'CapsPay.model.common.State',
-			autoLoad : true,
-			proxy : {
-				type : 'ajax',
-				url : 'commonController/getStateList',
-				reader : {
-					type : 'json',
-					rootProperty : ''
-				}
-			}
-		},
-	
 		stateComboList : {
 			fields : ['state', 'iso', 'name'],
-//			autoLoad : false,
 			data : [{"state" : "AL", "iso" : "US", "name" : "ALABAMA"},
 			        {"state" : "AK", "iso" : "US", "name" : "ALASKA"},
 			        {"state" : "AS", "iso" : "US", "name" : "AMERICAN SAMOA"},
