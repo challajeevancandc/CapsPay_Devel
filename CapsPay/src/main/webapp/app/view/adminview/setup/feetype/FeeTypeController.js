@@ -73,6 +73,15 @@ Ext.define('CapsPay.view.adminview.setup.feetype.FeeTypeController', {
 		me.currentForm = me.lookupReference('feeTypeForm');
 		me.currentGrid = me.lookupReference('feeTypeGrid');
 		var feeTypesForm = me.lookupReference('feeTypesForm').getValues();
+		if (me.lookupReference('overheadTypeCmb').getSelectedRecord()) {
+			feeTypesForm.overheadType = me.lookupReference('overheadTypeCmb').getSelectedRecord().get('overheadType');
+		}
+		if (me.lookupReference('costCodeOverheadTypeCmb').getSelectedRecord()) {
+			feeTypesForm.costCodeOverheadType = me.lookupReference('costCodeOverheadTypeCmb').getSelectedRecord().get('overheadType');
+		}
+		if (me.lookupReference('uploadFilesOverheadTypeCmb').getSelectedRecord()) {
+			feeTypesForm.uploadFilesOverheadType = me.lookupReference('uploadFilesOverheadTypeCmb').getSelectedRecord().get('overheadType');
+		}
 		var feeWorkersCompensationDtoList = [];
 		var itemSelectorFieldList = me.lookupReference('workersCompensationType').getValue();
         for(var i =0 ; i < itemSelectorFieldList.length ; i++) {

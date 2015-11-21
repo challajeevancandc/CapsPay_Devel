@@ -17,7 +17,7 @@
       ORDER BY t1.work_comp_type;
       
     </select>
-    
+     
     <update id="deleteAllFeeWorkersCompensations">
     	UPDATE cf_fee_wcomp 
     	SET deleted = 1
@@ -86,6 +86,10 @@
 		OFFSET #{startIndex} ROWS FETCH NEXT 100 ROWS ONLY
 	      
     </select>
-    
+    <select id="getTotalFeeType" resultType="java.lang.Long">
+    	SELECT  COUNT(t1.idfee_type)
+		FROM    cf_fee_type t1
+		WHERE   t1.deleted = 0
+    </select>
 </mapper>
 
