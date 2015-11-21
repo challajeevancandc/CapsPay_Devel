@@ -117,7 +117,10 @@ Ext.define('CapsPay.view.adminview.setup.contractunionscheduleoccupations.Contra
 							inputValue : 1,
 							uncheckedValue : 0,
 							checked : true,
-							name : 'isActive'
+							name : 'isActive',
+							listeners : {
+								change : 'loadContractUnionScheduleOccupationList'
+							}
 						}],
 
 				columns : [ {

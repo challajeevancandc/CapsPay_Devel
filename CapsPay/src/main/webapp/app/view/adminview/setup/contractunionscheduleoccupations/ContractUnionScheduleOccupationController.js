@@ -25,6 +25,7 @@ Ext.define('CapsPay.view.adminview.setup.contractunionscheduleoccupations.Contra
 		//reset the view fields
 		var me = this;
 		me.clearComboStore();
+		me.onClearBtnClick();
 		var contractNameCmb = me.lookupReference('gridContractNameCmb');
 		var unionLocalStore = me.getStore('contractUnionComboListByContractId');
 		if (contractNameCmb.getValue()) {
@@ -48,6 +49,8 @@ Ext.define('CapsPay.view.adminview.setup.contractunionscheduleoccupations.Contra
 	},
 	clearComboStore : function() {
 		var me = this;
+		var contractUnionScheduleOccupationStore = me.getStore('setupContractUnionScheduleOccupationList');
+		contractUnionScheduleOccupationStore.removeAll();
 		var unionLocalStore = me.getStore('contractUnionComboListByContractId');
 		unionLocalStore.removeAll();
 		me.lookupReference('gridContractUnoinLocalCmb').clearValue();
@@ -62,24 +65,26 @@ Ext.define('CapsPay.view.adminview.setup.contractunionscheduleoccupations.Contra
 		//me.lookupReference('workZoneCmb').setValue('');
 	},
 	onClearBtnClick : function(btn){
-		this.lookupReference('contractUnionScheduleOccupationForm').reset();
+		var me = this ;
+		me.lookupReference('contractUnionScheduleOccupationForm').reset();
 		// load default schedule values
-		this.lookupReference('guaranteeDaysField').setValue(this.defaultScheduleValues.guaranteeDays);
-		this.lookupReference('distantGuaranteeDaysField').setValue(this.defaultScheduleValues.distantGuaranteeDays);
-		this.lookupReference('guaranteeHoursField').setValue(this.defaultScheduleValues.guaranteeHours);
-		this.lookupReference('distantGuaranteeHoursField').setValue(this.defaultScheduleValues.distantGuaranteeHours);
-		this.lookupReference('calcProdFeeField').setValue(this.defaultScheduleValues.isCalcProdFee);
+		me.lookupReference('guaranteeDaysField').setValue(me.defaultScheduleValues.guaranteeDays);
+		me.lookupReference('distantGuaranteeDaysField').setValue(me.defaultScheduleValues.distantGuaranteeDays);
+		me.lookupReference('guaranteeHoursField').setValue(me.defaultScheduleValues.guaranteeHours);
+		me.lookupReference('distantGuaranteeHoursField').setValue(me.defaultScheduleValues.distantGuaranteeHours);
+		me.lookupReference('calcProdFeeField').setValue(me.defaultScheduleValues.isCalcProdFee);
 	},
 	
 	onRefreshrBtnClick : function(btn){
-		this.lookupReference('contractUnionScheduleOccupationForm').reset();
-		this.lookupReference('contractUnionScheduleOccupationGrid').getStore().reload();
+		var me = this ;
+		me.lookupReference('contractUnionScheduleOccupationForm').reset();
+		me.lookupReference('contractUnionScheduleOccupationGrid').getStore().reload();
 		// load default schedule values
-		this.lookupReference('guaranteeDaysField').setValue(this.defaultScheduleValues.guaranteeDays);
-		this.lookupReference('distantGuaranteeDaysField').setValue(this.defaultScheduleValues.distantGuaranteeDays);
-		this.lookupReference('guaranteeHoursField').setValue(this.defaultScheduleValues.guaranteeHours);
-		this.lookupReference('distantGuaranteeHoursField').setValue(this.defaultScheduleValues.distantGuaranteeHours);
-		this.lookupReference('calcProdFeeField').setValue(this.defaultScheduleValues.isCalcProdFee);
+		me.lookupReference('guaranteeDaysField').setValue(me.defaultScheduleValues.guaranteeDays);
+		me.lookupReference('distantGuaranteeDaysField').setValue(me.defaultScheduleValues.distantGuaranteeDays);
+		me.lookupReference('guaranteeHoursField').setValue(me.defaultScheduleValues.guaranteeHours);
+		me.lookupReference('distantGuaranteeHoursField').setValue(me.defaultScheduleValues.distantGuaranteeHours);
+		me.lookupReference('calcProdFeeField').setValue(me.defaultScheduleValues.isCalcProdFee);
 	},
 	
 	populateWcType : function(contractType) {
@@ -119,7 +124,7 @@ Ext.define('CapsPay.view.adminview.setup.contractunionscheduleoccupations.Contra
 		//set default value in form 
 		this.setDefaultValue(record);
 		// populate contract union schedule occupation list
-		this.loadContractUnionScheduleOccupationList(cmb.getValue(),(this.lookupReference('isActiveCheckBox').getValue()? 1 : 0));
+		this.loadContractUnionScheduleOccupationList();
 		// Searching the save button
 		var saveBtn = Ext.ComponentQuery.query('button[text="Save"]', this.getView())[0];
 		if (saveBtn) {
@@ -129,77 +134,90 @@ Ext.define('CapsPay.view.adminview.setup.contractunionscheduleoccupations.Contra
 	},
 	
 	setDefaultValue :  function(record){
+		var me = this ;
 		if(record.get('guaranteeDays') != undefined && record.get('guaranteeDays').toString().length > 0){
-			this.lookupReference('guaranteeDaysField').setValue(record.get('guaranteeDays'));
-			this.lookupReference('distantGuaranteeDaysField').setValue(record.get('distantGuaranteeDays'));
-			this.defaultScheduleValues.guaranteeDays = (record.get('guaranteeDays') != null) ? record.get('guaranteeDays') : 0;
-			this.defaultScheduleValues.distantGuaranteeDays = (record.get('distantGuaranteeDays') != null) ? record.get('distantGuaranteeDays') : 0;
+			me.lookupReference('guaranteeDaysField').setValue(record.get('guaranteeDays'));
+			me.lookupReference('distantGuaranteeDaysField').setValue(record.get('distantGuaranteeDays'));
+			me.defaultScheduleValues.guaranteeDays = (record.get('guaranteeDays') != null) ? record.get('guaranteeDays') : 0;
+			me.defaultScheduleValues.distantGuaranteeDays = (record.get('distantGuaranteeDays') != null) ? record.get('distantGuaranteeDays') : 0;
 		}
 		if(record.get('guaranteeHours') != undefined && record.get('guaranteeHours').toString().length > 0){
-			this.lookupReference('guaranteeHoursField').setValue(record.get('guaranteeHours'));
-			this.lookupReference('distantGuaranteeHoursField').setValue(record.get('distantGuaranteeHours'));
-			this.defaultScheduleValues.guaranteeHours = (record.get('guaranteeHours') != null) ? record.get('guaranteeHours') : 0;
-			this.defaultScheduleValues.distantGuaranteeHours = (record.get('distantGuaranteeHours') != null) ? record.get('distantGuaranteeHours') : 0;
+			me.lookupReference('guaranteeHoursField').setValue(record.get('guaranteeHours'));
+			me.lookupReference('distantGuaranteeHoursField').setValue(record.get('distantGuaranteeHours'));
+			me.defaultScheduleValues.guaranteeHours = (record.get('guaranteeHours') != null) ? record.get('guaranteeHours') : 0;
+			me.defaultScheduleValues.distantGuaranteeHours = (record.get('distantGuaranteeHours') != null) ? record.get('distantGuaranteeHours') : 0;
 		}
 		if(record.get('isPayProdFee') != undefined && record.get('isPayProdFee').toString().length > 0){
 			if(record.get('isPayProdFee') == 1){
-				this.lookupReference('calcProdFeeField').setValue(true);
-				this.lookupReference('calcProdFeeField').enable();
-				this.defaultScheduleValues.isCalcProdFee = 1;
+				me.lookupReference('calcProdFeeField').setValue(true);
+				me.lookupReference('calcProdFeeField').enable();
+				me.defaultScheduleValues.isCalcProdFee = 1;
 			} else {
-				this.lookupReference('calcProdFeeField').setValue(false);
-				this.lookupReference('calcProdFeeField').disable();
-				this.defaultScheduleValues.isCalcProdFee = 0;
+				me.lookupReference('calcProdFeeField').setValue(false);
+				me.lookupReference('calcProdFeeField').disable();
+				me.defaultScheduleValues.isCalcProdFee = 0;
 			}
 		} else {
-			this.lookupReference('calcProdFeeField').setValue(false);
-			this.lookupReference('calcProdFeeField').disable();
-			this.defaultScheduleValues.isCalcProdFee = 0;
+			me.lookupReference('calcProdFeeField').setValue(false);
+			me.lookupReference('calcProdFeeField').disable();
+			me.defaultScheduleValues.isCalcProdFee = 0;
 		}
 	},
 	
 	onCalcProdFeeChange : function(field,newValue,oldValue){
+		var me = this ;
 		if(field.getValue()){
-			this.lookupReference('calcProdFeeField').enable();
+			me.lookupReference('calcProdFeeField').enable();
 		} else {
-			this.lookupReference('calcProdFeeField').disable();
+			me.lookupReference('calcProdFeeField').disable();
 		}
 	},
 	
-	loadContractUnionScheduleOccupationList : function(contractUnionScheduleId ,isActive){
-		var contractUnionScheduleOccupationStore = this.getStore('setupContractUnionScheduleOccupationList');
+	loadContractUnionScheduleOccupationList : function(){
+		var me = this ;
+		var contractUnionScheduleId = me.lookupReference('contractUnionScheduleCombo').getValue();
+		var isActive = me.lookupReference('isActiveCheckBox').getValue()? 1 : 0;
+		var contractUnionScheduleOccupationStore = me.getStore('setupContractUnionScheduleOccupationList');
 		contractUnionScheduleOccupationStore.removeAll();
-		contractUnionScheduleOccupationStore.getProxy().setExtraParams({
-			'contractUnionScheduleId' : contractUnionScheduleId,
-		    'isActive' : isActive
-		});
-		contractUnionScheduleOccupationStore.load();
+		if (contractUnionScheduleId) {
+			contractUnionScheduleOccupationStore.getProxy().setExtraParams({
+				'contractUnionScheduleId' : contractUnionScheduleId,
+			    'isActive' : isActive
+			});
+			contractUnionScheduleOccupationStore.load();
+		}
 	},
 	
 	//overriding save functionality
 	onSaveBtnClick : function(btn) {
-		this.currentForm = this.lookupReference('contractUnionScheduleOccupationForm');
-		this.currentGrid = this.lookupReference('contractUnionScheduleOccupationGrid');
-		var formFieldValues = this.currentForm.getValues();
-		formFieldValues.contractUnionScheduleId = this.lookupReference('contractUnionScheduleCombo').getValue();
+		var me= this ;
+		me.currentForm = me.lookupReference('contractUnionScheduleOccupationForm');
+		me.currentGrid = me.lookupReference('contractUnionScheduleOccupationGrid');
+		var formFieldValues = me.currentForm.getValues();
+		formFieldValues.contractUnionScheduleId = me.lookupReference('contractUnionScheduleCombo').getValue();
 		//Mixin - function to save the form
-		if(this.currentForm.isValid()){
+		if(me.currentForm.isValid() && me.isValidContent()){
 			if (formFieldValues.contractUnionId != null && formFieldValues.contractUnionId != '') { // update the record
-				this.saveFormDetails(this.currentGrid, this.currentForm, formFieldValues, true);
+				me.saveFormDetails(me.currentGrid, me.currentForm, formFieldValues, true);
 			} else { // new record saving
-				this.saveFormDetails(this.currentGrid, this.currentForm, formFieldValues, false);
+				me.saveFormDetails(me.currentGrid, me.currentForm, formFieldValues, false);
 			}
 		}
 	},
-	
+	isValidContent : function(){
+		if(this.lookupReference('contractUnionScheduleCombo').getValue() == null){
+			Helper.showMessage('Error','You must select schedule before saving.',null,Ext.MessageBox.ERROR);
+			return false;			
+		}
+		return true;
+	},
 	// used this viewmodel initialization function to disable
 	// the save
 	// button when
 	// viewmodel is
 	// initializing
 	initViewModel : function(viewModel) {
-		var saveBtn = Ext.ComponentQuery.query(
-				'button[text="Save"]', this.getView())[0];
+		var saveBtn = Ext.ComponentQuery.query('button[text="Save"]', this.getView())[0];
 		if (saveBtn != undefined)
 			saveBtn.setDisabled(true);
 	},
