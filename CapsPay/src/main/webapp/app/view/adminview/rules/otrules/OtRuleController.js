@@ -125,22 +125,22 @@ Ext.define('CapsPay.view.adminview.rules.otrules.OtRuleController', {
 				if (recordIndex > -1) {
 					Helper.showMessage('Information','That effective date already exist - select it from the drop-down before making changes',null,Ext.MessageBox.INFO);
 				} else { // create new effective date
-					this.formFieldValues = me.updateDetailId(this.formFieldValues, true);
-					me.getConfirmation('Do you want to create a new effective-dated row?','Confirm');
+					//this.formFieldValues = me.updateDetailId(this.formFieldValues, true);
+					me.getConfirmation('Do you want to create a new effective-dated row?','Confirm', me.formFieldValues.otRuleId);
 				}
 			} else { // update record
 				me.save(me);
 			}
 		}
 		else { //new record 
-			me.getConfirmation('Do you want to create a new effective-dated row?','Confirm');
+			me.getConfirmation('Do you want to create a new effective-dated row?','Confirm', me.formFieldValues.otRuleId);
 		}
 		}
 			
 	},
 	
 	//Common code to display the confirmation message before submision of form
-	getConfirmation : function(confirmationMsg, title) {
+	getConfirmation : function(confirmationMsg, title, otRuleId) {
 		var me = this;
 		Ext.Msg.show({
 			title : (title != "") ? title : 'Confirm?',
@@ -150,22 +150,51 @@ Ext.define('CapsPay.view.adminview.rules.otrules.OtRuleController', {
 			fn : function(btn) {
 				if (btn === 'yes') {
 					//submiting the record
+					if(otRuleId != '' && otRuleId != undefined) {
+						me.formFieldValues = me.updateDetailId(me.formFieldValues, true);
+					}
 					me.save(me);
 				} else {
-					return;
+					if(otRuleId != '' && otRuleId != undefined){
+						me.formFieldValues = me.updateDetailId(me.formFieldValues, false);
+						me.save(me);
+					} else {
+						return;
+					}
 				}
 			}
 
 		});
 	},
 	updateDetailId : function(formValues , isNewRecordWithSameOtRuleId) {
-		if (isNewRecordWithSameOtRuleId) {
 			var otRuleHeaderDetailDtoList = formValues.otRuleHeaderDto.otRuleHeaderDetailDtoList;
 			for (var i = 0 ; i < otRuleHeaderDetailDtoList.length ; i++) {
 				otRuleHeaderDetailDtoList[i].otRuleDetailId = null;
-			} 
-		}
+				if(isNewRecordWithSameOtRuleId) {
+					otRuleHeaderDetailDtoList[i].otRuleHeaderId = null;
+					formValues.otRuleHeaderDto.otRuleHeaderId = null;
+				}
+			}
 		return formValues;
+	},
+	
+	save : function(me) {
+		var me = this;
+		if (me.currentForm.isValid() && me.isValidContent()) {
+			// update the record
+			if (me.formFieldValues.otRuleId != null && me.formFieldValues.otRuleId != '') { 
+				me.saveFormDetails(me.currentGrid, me.currentForm, me.formFieldValues, true);
+			} else { // new record saving
+				me.saveFormDetails(me.currentGrid, me.currentForm, me.formFieldValues, false);
+			}
+			// clear the effective date combo
+			me.lookupReference('effectiveDateList').getStore().removeAll();
+		}
+	},
+	
+	onRefreshBtnClick : function(btn) {
+		this.lookupReference('effectiveDateList').getStore().removeAll();
+		this.reloadGrid(this.lookupReference('otRulesGrid'), this.lookupReference('otRulesForm'));
 	},
 	
 	prepareRequestObject : function() {
@@ -231,18 +260,7 @@ Ext.define('CapsPay.view.adminview.rules.otrules.OtRuleController', {
 				this.lookupReference('otRulesGrid'),this.lookupReference('otRulesForm').getForm(), me.formFieldValues);
 	},
 	
-	save : function(me) {
-		var me = this;
-		if (me.currentForm.isValid() && me.isValidContent()) {
-			// update the record
-			if (me.formFieldValues.otRuleId != null && me.formFieldValues.otRuleId != '') { 
-				me.saveFormDetails(me.currentGrid, me.currentForm, me.formFieldValues, true);
-			} else { // new record saving
-				me.saveFormDetails(me.currentGrid, me.currentForm, me.formFieldValues, false);
-			}
-		}
-	},
-	
+		
 	onClearBtnClick : function() {
 		this.formFieldValues = '';
 		this.otRuleId = null;
