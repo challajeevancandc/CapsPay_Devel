@@ -14,4 +14,7 @@ public interface UserService {
 
 	 SecurityUserDto saveOrUpdateUserRoles(SecurityUserDto securityUserDto) throws Exception;
 
+	void sendResetPassword(String toAddresses, String ccAddresses,
+			String userId, String oneTimePassword);
+
 }

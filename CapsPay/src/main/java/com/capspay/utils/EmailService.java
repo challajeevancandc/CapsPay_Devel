@@ -40,16 +40,6 @@ public class EmailService {
 		
 	}
 	
-	public void sendResetPassword(String toAddresses,  String ccAddresses, String userId, String oneTimePassword) {
-
-		String message = "One Time Password for user -  " + userId + " : " + oneTimePassword +" \n" + "\n"
-				 + "Please note, the temporary password above will expire after 24 hours. For support assistance, contact capspaysupport@capspayroll.com .";
-		
-		sendEmail(toAddresses, ccAddresses, ApplicationConstants.OTP, message);
-		
-	}
-
-
 	public void setMailSender(MailSender mailSender) {
 		this.mailSender = mailSender;
 	}
