@@ -39,7 +39,7 @@ Ext.define('CapsPay.view.adminview.rules.otruleassignment.OtRuleAssignmentForm',
 				name : 'contractUnionId',
 				reference : 'contractUnoinLocalCmb',
 				listeners : {
-					change : 'onContractUnionLocalSelect'
+					select : 'onContractUnionLocalSelect'
 				}
 			}, {
 				xtype : 'combo',
@@ -56,7 +56,7 @@ Ext.define('CapsPay.view.adminview.rules.otruleassignment.OtRuleAssignmentForm',
 				name : 'contractUnionScheduleId',
 				reference : 'contractUnoinScheduleCmb',
 				listeners : {
-					change : 'onContractUnionLocalScheduleSelect'
+					select : 'onContractUnionLocalScheduleSelect'
 				}
 			}, {
 				xtype : 'combo',
