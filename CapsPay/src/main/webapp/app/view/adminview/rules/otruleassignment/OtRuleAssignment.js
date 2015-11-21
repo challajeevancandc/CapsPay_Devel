@@ -37,6 +37,7 @@ Ext.define('CapsPay.view.adminview.rules.otruleassignment.OtRuleAssignment', {
 			queryMode : 'local',
 			emptyText : 'Select Contract...',
 			reference : 'contractComboForOtRuleAssignment',
+			forceSelection : true,
 			labelSeparator : '',
 			width : '50%',
 			maxWidth:450,
