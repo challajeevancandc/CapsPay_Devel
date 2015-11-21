@@ -137,7 +137,7 @@ public class ChangeOfDayServiceImpl extends ConcurrencyControllServiceUtility im
 			} else {
 				changeOfDayRule .setUpdateCount(changeOfDayDto.getUpdateCount() + 1);
 			}
-			changeOfDayRule.setUpdateDatetime(new Date(0));
+			changeOfDayRule.setUpdateDatetime(new Date());
 			changeOfDayRule = changeOfDayDao.saveOrUpdateChangeOfDay(changeOfDayRule);
 
 			if (changeOfDayDto.getChangeOfDayRuleDetailDtoList() != null && !changeOfDayDto.getChangeOfDayRuleDetailDtoList().isEmpty()) {

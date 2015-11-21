@@ -113,7 +113,8 @@ Ext.define('CapsPay.view.adminview.rules.changeofday.ChangeOfDayController', {
 		this.formFieldValues = this.prepareRequestObject();
 		// checking effective date exists or not
 		var effeticeDateListStore = this.lookupReference('effectiveDateList').getStore();
-		if(this.formFieldValues.changeOfDayRuleId != '' && this.lookupReference('effectiveDate').getValue() != undefined && effeticeDateListStore.getCount() > 0){
+		if(me.currentForm.isValid()) {
+		if(this.formFieldValues.changeOfDayRuleId != '' && this.lookupReference('effectiveDate').getValue() != undefined && effeticeDateListStore.getCount() > 0) {
 			if(this.currentEffectiveDate != this.lookupReference('effectiveDate').getRawValue()){
 				var recordIndex = effeticeDateListStore.findExact('effectiveDate', this.lookupReference('effectiveDate').getRawValue());
 				if(recordIndex > -1){
@@ -128,6 +129,7 @@ Ext.define('CapsPay.view.adminview.rules.changeofday.ChangeOfDayController', {
 		}
 		else{ //new record 
 			me.getConfirmation('Do you want to create a new effective-dated row?','Confirm');
+		}
 		}
 	},
 	
@@ -228,6 +230,11 @@ Ext.define('CapsPay.view.adminview.rules.changeofday.ChangeOfDayController', {
 		}
 		this.lookupReference('effectiveDateList').getStore().removeAll();
 		this.lookupReference('changeOfDayForm').reset();
+	},
+	
+	onRefreshBtnClick : function(btn) {
+		this.lookupReference('effectiveDateList').getStore().removeAll();
+		this.reloadGrid(this.lookupReference('changeOfDayGrid'), this.lookupReference('changeOfDayForm'));
 	}
 
 });
