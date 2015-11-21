@@ -15,11 +15,8 @@ Ext.define('CapsPay.view.adminview.setup.unions.UnionController', {
 	
 	afterViewRender : function(){
 		var me = this;
-		var countryCombo = me.lookupReference('countryCombo');
 		var stateStore = me.getStore('stateComboList');
-		if (countryCombo.getValue()) {
-			stateStore.filter('iso' , countryCombo.getValue());
-		}
+		stateStore.filter('iso' , 'None');
 	},
 	
 	onCountrySelect : function(cmb, rec, eOpts) {
