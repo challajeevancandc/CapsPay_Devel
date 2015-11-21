@@ -317,7 +317,7 @@ Ext.define('CapsPay.view.adminview.rules.changeofdayassignment.ChangeOfDayAssign
 			formFieldValues.scheduleName = "";
 		}
 		formFieldValues.occupationCode = this.lookupReference('scheduleOccupationCmb').getRawValue();
-		
+		formFieldValues.ruleName = this.lookupReference('ChangeOfDayRuleCmb').getRawValue();
 		formFieldValues.contractId = contractId;
 		if(this.currentForm.isValid()) {
 			// update the record
