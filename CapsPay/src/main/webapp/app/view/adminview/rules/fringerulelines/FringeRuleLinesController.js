@@ -131,21 +131,21 @@ Ext.define('CapsPay.view.adminview.rules.fringerulelines.FringeRuleLinesControll
 					if(recordIndex > -1){
 						Helper.showMessage('Information','That effective date already exist - select it from the drop-down before making changes',null,Ext.MessageBox.INFO);
 					} else { // create new effective date
-						this.formFieldValues = me.updateDetailId(this.formFieldValues, true);
-						me.getConfirmation('Do you want to create a new effective-dated row?','Confirm');
+						//this.formFieldValues = me.updateDetailId(this.formFieldValues, true);
+						me.getConfirmation('Do you want to create a new effective-dated row?','Confirm' , me.formFieldValues.fringeLineId);
 					}
 				} else { // update record
 					me.save(me);
 				}
 			}
 			else{ //new record 
-				me.getConfirmation('Do you want to create a new effective-dated row?','Confirm');
+				me.getConfirmation('Do you want to create a new effective-dated row?','Confirm' , me.formFieldValues.fringeLineId);
 			}
 		}
 	},
 	
 	//Common code to display the confirmation message before submision of form
-	getConfirmation : function(confirmationMsg, title) {
+	getConfirmation : function(confirmationMsg, title, fringeLineId) {
 		var me = this;
 		Ext.Msg.show({
 			title : (title != "") ? title : 'Confirm?',
@@ -155,9 +155,17 @@ Ext.define('CapsPay.view.adminview.rules.fringerulelines.FringeRuleLinesControll
 			fn : function(btn) {
 				if (btn === 'yes') {
 					//submiting the record
+					if(fringeLineId != '' && fringeLineId != undefined) {
+						me.formFieldValues = me.updateDetailId(me.formFieldValues, true);
+					}
 					me.save(me);
 				} else {
-					return;
+					if(fringeLineId != '' && fringeLineId != undefined) {
+						me.formFieldValues = me.updateDetailId(me.formFieldValues, false);
+						me.save(me);
+					} else {
+						return;
+					}
 				}
 			}
 
@@ -202,17 +210,12 @@ Ext.define('CapsPay.view.adminview.rules.fringerulelines.FringeRuleLinesControll
 		var me = this;
 		// prepare request object
 		this.formFieldValues = this.prepareRequestObject();
-		//get the form values
-//		var copyRuleName = this.lookupReference('ruleNameField').getValue()+ " - Copy";
-//		this.formFieldValues.ruleName = copyRuleName;
 		this.formFieldValues.fringeLineId = null;
 		var fringeRuleLineDetailDto = this.formFieldValues.fringeRuleLineDetailDto;
-		//if(me.fringeLineDetailId != null){
 			for(var i = 0 ; i < fringeRuleLineDetailDto.length ; i++){
 				fringeRuleLineDetailDto[i].fringeLineId = null;
 				fringeRuleLineDetailDto[i].fringeLineDetailId = null;
-			} 
-		//}
+			}
 		// code to copy record
 		this.showConfirmation('Confirm that you want to duplicate this row"?', 'Confirm?',Helper.COPY_OPERATION,
 				this.lookupReference('fringeRuleLinesGrid'),this.lookupReference('fringeRuleLinesForm').getForm(), me.formFieldValues);
@@ -244,13 +247,15 @@ Ext.define('CapsPay.view.adminview.rules.fringerulelines.FringeRuleLinesControll
 	
 	save : function(controller){
 		var me = controller;
-		if(me.currentForm.isValid()){
+		if (me.currentForm.isValid()) {
 			// update the record
 			if (me.formFieldValues.fringeLineId != null && me.formFieldValues.fringeLineId != '') { 
 				me.saveFormDetails(me.currentGrid, me.currentForm, me.formFieldValues, true);
 			} else { // new record saving
 				me.saveFormDetails(me.currentGrid, me.currentForm, me.formFieldValues, false);
 			}
+			// clear the effective combo
+			me.lookupReference('effectiveDateList').getStore().removeAll();
 		}
 	},
 	
@@ -273,6 +278,11 @@ Ext.define('CapsPay.view.adminview.rules.fringerulelines.FringeRuleLinesControll
 		}
 		this.lookupReference('effectiveDateList').getStore().removeAll();
 		this.lookupReference('fringeRuleLinesForm').reset();
+	},
+	
+	onRefreshBtnClick : function(btn) {
+		this.lookupReference('effectiveDateList').getStore().removeAll();
+		this.reloadGrid(this.lookupReference('fringeRuleLinesGrid'), this.lookupReference('fringeRuleLinesForm'));
 	},
 	
 	onFindVendorBtnClick : function(btn){
