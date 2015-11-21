@@ -19,6 +19,7 @@ Ext.define('CapsPay.view.adminview.rules.changeofdayassignment.ChangeOfDayAssign
 		},
 		
 		onContractNameSelect : function(cmb, rec, eOpts) {
+			this.resetFormFields(this.lookupReference('changeOfDayAssignmentForm'));
 			this.loadChangeOfDayAssignmentRuleList(true);
 		},
 		
