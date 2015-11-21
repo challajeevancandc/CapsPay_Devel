@@ -24,6 +24,7 @@ import com.capspay.model.security.User;
 import com.capspay.model.security.UserRolesMapping;
 import com.capspay.service.common.ConcurrencyControllServiceUtility;
 import com.capspay.service.security.UserService;
+import com.capspay.utils.ApplicationConstants;
 import com.capspay.utils.EmailService;
 
 /**
@@ -38,6 +39,9 @@ public class UserServiceImpl extends ConcurrencyControllServiceUtility implement
 	
 	@Autowired
 	UserDao userDao;
+	
+	@Autowired
+	EmailService emailService;
 	
 	/**
 	 * To get User List
@@ -82,7 +86,6 @@ public class UserServiceImpl extends ConcurrencyControllServiceUtility implement
 		
 		User user = new User(); 
 		Integer existingUser = 0 ;
-		EmailService emailService = new EmailService();
 		UserDto userDto = new UserDto();
 		
 		try {
@@ -94,13 +97,7 @@ public class UserServiceImpl extends ConcurrencyControllServiceUtility implement
 			
 			if (securityUserDto.getSecurityUserId() == null || securityUserDto.getIsResetPassword() == 1) {
 				userDto.setOneTimePassword(RandomStringUtils.random(10, true, true));
-				String toAddresses = securityUserDto.getEmail();
-				String ccAddresses = "";
-				String fromAddress = "capspay@capspayroll.com";
-				String subject = "One Time Password";
-				String message = "One Time Password for user -  " + securityUserDto.getUserId() + " : " + userDto.getOneTimePassword() +" \n" + "\n"
-						 + "Please note, the temporary password above will expire after 24 hours. For support assistance, contact capspaysupport@capspayroll.com .";
-				emailService.sendEmail(fromAddress, toAddresses, ccAddresses, subject, message);
+				emailService.sendEmail(securityUserDto.getEmail(), ApplicationConstants.EMPTY_STRING, securityUserDto.getUserId(), userDto.getOneTimePassword());
 			}
 
 			if (securityUserDto.getSecurityUserId() == null || securityUserDto.getSecurityUserId() <= 0) {

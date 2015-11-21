@@ -29,4 +29,8 @@ public class ApplicationConstants {
 	public static final String UN_AUTHORISED_USER = "Un-authorized access.";
 	public static final String SESSOIN_TIME_OUT = "Your session is expired/timeout. Please login again.";
 	
+	public static final String OTP = "One Time Password";
+	public static final String FROM_ADDRESS = "capspay@capspayroll.com";
+	
+	
 }

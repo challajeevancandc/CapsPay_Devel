@@ -17,13 +17,13 @@ public class EmailService {
 	private static final Logger logger = LoggerFactory.getLogger(EmailService.class);
 
 	
-	public void sendEmail(String fromAddress, String toAddresses,  String ccAddresses, String subject, String message) {
+	public void sendEmail(String toAddresses,  String ccAddresses, String subject, String message) {
 
 		try {
 			SimpleMailMessage smm = new SimpleMailMessage();
 			
 			smm.setTo(toAddresses.split(ApplicationConstants.STR_CAMMA));
-			smm.setFrom(fromAddress);
+			smm.setFrom(ApplicationConstants.FROM_ADDRESS);
 			
 			if (ccAddresses != null && !ccAddresses.isEmpty()) {
 				smm.setCc(ccAddresses.split(ApplicationConstants.STR_CAMMA));
@@ -37,6 +37,15 @@ public class EmailService {
 			e.printStackTrace();
 			logger.error(e.getMessage());
 		}
+		
+	}
+	
+	public void sendResetPassword(String toAddresses,  String ccAddresses, String userId, String oneTimePassword) {
+
+		String message = "One Time Password for user -  " + userId + " : " + oneTimePassword +" \n" + "\n"
+				 + "Please note, the temporary password above will expire after 24 hours. For support assistance, contact capspaysupport@capspayroll.com .";
+		
+		sendEmail(toAddresses, ccAddresses, ApplicationConstants.OTP, message);
 		
 	}
 
