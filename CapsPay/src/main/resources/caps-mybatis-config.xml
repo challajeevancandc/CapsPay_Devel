@@ -91,6 +91,7 @@
 		<mapper resource="mybatis/billingSuiSqlMap.xml"/>
 		<mapper resource="mybatis/fringeTypeSqlMap.xml"/>
 		<mapper resource="mybatis/nightPremiumSqlMap.xml"/>
+		<mapper resource="mybatis/glAccountSqlMap.xml"/>
 		
 	</mappers>
 	

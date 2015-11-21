@@ -11,7 +11,7 @@ public interface GLAccountService {
 			Integer pageSize, String sortColumn, String sortDirection,
 			String filter) throws Exception;
 
-	Long getTotalGLAccount(String filter) throws Exception;
+	Long getTotalGLAccount() throws Exception;
 
 	GLAccountDto saveOrUpdateGLAccount(GLAccountDto glAccountDto) throws Exception;
 	

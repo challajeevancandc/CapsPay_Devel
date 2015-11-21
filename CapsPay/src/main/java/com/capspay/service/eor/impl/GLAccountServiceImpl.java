@@ -40,24 +40,22 @@ public class GLAccountServiceImpl extends ConcurrencyControllServiceUtility impl
 	@Override
 	public List<GLAccountDto> getGLAccountList(Integer page,Integer startIndex, Integer pageSize, String sortColumn,String sortDirection, String filter) throws Exception {
 		logger.info("GLAccountServiceImpl -> getGLAccountList");
-		List<GLAccount> glAccountList = glAccountDao.getGLAccountList(page,startIndex, pageSize, sortColumn, sortDirection, filter);
-		List<GLAccountDto> result = new ArrayList<GLAccountDto>();
-		for (GLAccount glAccount : glAccountList) {
-			GLAccountDto glAccountDto = new GLAccountDto();
-			BeanUtils.copyProperties(glAccount, glAccountDto);
-			result.add(glAccountDto);
+		try {
+			return glAccountDao.getGLAccountList(page, startIndex, pageSize, sortColumn, sortDirection, filter);
+		} catch (Exception e) {
+			e.printStackTrace();
+			throw e;
 		}
-		return result;
 	}
 
 	/**
 	 * method to get total count of GLAccount
 	 */
 	@Override
-	public Long getTotalGLAccount(String filter) throws Exception {
+	public Long getTotalGLAccount() throws Exception {
 		logger.info("GLAccountServiceImpl -> getTotalGLAccount");
 		try {
-			return glAccountDao.getTotalGLAccount(filter);
+			return glAccountDao.getTotalGLAccount();
 		} catch (Exception e) {
 			throw e;
 		}
