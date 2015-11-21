@@ -116,9 +116,8 @@ Ext.define('CapsPay.view.adminview.rules.restviolationrules.RestViolationRulesCo
 				if(recordIndex > -1){
 					Helper.showMessage('Information','That effective date already exist - select it from the drop-down before making changes',null,Ext.MessageBox.INFO);
 				} else { // create new effective date
-					this.formFieldValues = me.updateDetailId(this.formFieldValues, true);
-					me.getConfirmation('Do you want to create a new effective-dated row?','Confirm');
-					//Helper.showConfirmation('Do you want to create a new effective-dated row?','Confirm',me.save(me));
+					me.getConfirmation('Do you want to create a new effective-dated row?','Confirm', me.formFieldValues.restViolationRuleId);
+					
 				}
 			} else { // update record
 				me.save(me);
@@ -126,14 +125,13 @@ Ext.define('CapsPay.view.adminview.rules.restviolationrules.RestViolationRulesCo
 		}
 		else{ //new record 
 			//me.save(me);
-			me.getConfirmation('Do you want to create a new effective-dated row?','Confirm');
-			//Helper.showConfirmation('Do you want to create a new effective-dated row?','Confirm',me.save(me));
+			me.getConfirmation('Do you want to create a new effective-dated row?','Confirm', me.formFieldValues.restViolationRuleId);
 		}
 	}
 	},
 	
 	//Common code to display the confirmation message before submision of form
-	getConfirmation : function(confirmationMsg, title) {
+	getConfirmation : function(confirmationMsg, title, restViolationRuleId) {
 		var me = this;
 		Ext.Msg.show({
 			title : (title != "") ? title : 'Confirm?',
@@ -143,9 +141,17 @@ Ext.define('CapsPay.view.adminview.rules.restviolationrules.RestViolationRulesCo
 			fn : function(btn) {
 				if (btn === 'yes') {
 					//submiting the record
+					if(restViolationRuleId != '' && restViolationRuleId != undefined) {
+						me.formFieldValues = me.updateDetailId(me.formFieldValues, true);
+					}
 					me.save(me);
 				} else {
-					return;
+					if(restViolationRuleId != '' && restViolationRuleId != undefined){
+						me.formFieldValues = me.updateDetailId(me.formFieldValues, false);
+						me.save(me);
+					} else {
+						return;
+					}
 				}
 			}
 
@@ -207,6 +213,8 @@ Ext.define('CapsPay.view.adminview.rules.restviolationrules.RestViolationRulesCo
 			} else { // new record saving
 				me.saveFormDetails(me.currentGrid, me.currentForm, me.formFieldValues, false);
 			}
+			// clear the effective date combo
+			me.lookupReference('effectiveDateList').getStore().removeAll();
 		}
 	},
 	
@@ -231,6 +239,10 @@ Ext.define('CapsPay.view.adminview.rules.restviolationrules.RestViolationRulesCo
 		this.lookupReference('restViolationRulesForm').reset();
 	},
 	
+	onRefreshBtnClick : function(btn) {
+		this.lookupReference('effectiveDateList').getStore().removeAll();
+		this.reloadGrid(this.lookupReference('restViolationRulesGrid'), this.lookupReference('restViolationRulesForm'));
+	},
 		
 	isValidContent : function(){
 		//weekly duration
@@ -255,13 +267,13 @@ Ext.define('CapsPay.view.adminview.rules.restviolationrules.RestViolationRulesCo
 		var dailyBand2 = this.lookupReference('dailyBand2').getValue();
 		var dailyBand3 = this.lookupReference('dailyBand3').getValue();
 		// daily band duration
-		var cmbRule1DurationDaily = this.lookupReference('cmbRule1DurationDaily');//.getValue();
-		var cmbRule2DurationDaily = this.lookupReference('cmbRule2DurationDaily');//.getValue();
-		var cmbRule3DurationDaily = this.lookupReference('cmbRule3DurationDaily');//.getValue();
+		var cmbRule1DurationDaily = this.lookupReference('cmbRule1DurationDaily');
+		var cmbRule2DurationDaily = this.lookupReference('cmbRule2DurationDaily');
+		var cmbRule3DurationDaily = this.lookupReference('cmbRule3DurationDaily');
 		// daily penalty pmt
-		var cmbRule1PaymentDaily = this.lookupReference('cmbRule1PaymentDaily');//.getValue();
-		var cmbRule2PaymentDaily = this.lookupReference('cmbRule2PaymentDaily');//.getValue();
-		var cmbRule3PaymentDaily = this.lookupReference('cmbRule3PaymentDaily');//.getValue();
+		var cmbRule1PaymentDaily = this.lookupReference('cmbRule1PaymentDaily');
+		var cmbRule2PaymentDaily = this.lookupReference('cmbRule2PaymentDaily');
+		var cmbRule3PaymentDaily = this.lookupReference('cmbRule3PaymentDaily');
 		if((this.lookupReference('portalToPortalCheckBox').getValue()) &&
 		((this.lookupReference('includeTravelAmCheckBox').getValue())||(this.lookupReference('includeTravelPmCheckBox').getValue())
 				||(this.lookupReference('includeMakeupAmCheckBox').getValue())||(this.lookupReference('includeMakeupAmCheckBox').getValue()))		
