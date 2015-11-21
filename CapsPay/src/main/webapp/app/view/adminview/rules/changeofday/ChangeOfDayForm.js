@@ -185,7 +185,7 @@ Ext.define('CapsPay.view.adminview.rules.changeofday.ChangeOfDayForm', {
 				fieldLabel : 'Process Option',
 				labelWidth : 130,
 				width : '35%',
-				allowBlank : false,
+				//allowBlank : false,
 			//	anchor : '70%',
 				maxLength : 50,
 				maxWidth : 390,
