@@ -117,21 +117,21 @@ Ext.define('CapsPay.view.adminview.rules.changeofday.ChangeOfDayController', {
 				if(recordIndex > -1){
 					Helper.showMessage('Information','That effective date already exist - select it from the drop-down before making changes',null,Ext.MessageBox.INFO);
 				} else { // create new effective date
-					this.formFieldValues = me.updateDetailId(this.formFieldValues, true);
-					me.getConfirmation('Do you want to create a new effective-dated row?','Confirm');
+					//this.formFieldValues = me.updateDetailId(this.formFieldValues, true);
+					me.getConfirmation('Do you want to create a new effective-dated row?','Confirm', me.formFieldValues.changeOfDayRuleId);
 				}
 			} else { // update record
 				me.save(me);
 			}
 		}
 		else{ //new record 
-			me.getConfirmation('Do you want to create a new effective-dated row?','Confirm');
+			me.getConfirmation('Do you want to create a new effective-dated row?','Confirm', me.formFieldValues.changeOfDayRuleId);
 		}
 		}
 	},
 	
 	//Common code to display the confirmation message before submision of form
-	getConfirmation : function(confirmationMsg, title) {
+	getConfirmation : function(confirmationMsg, title, changeOfDayRuleId) {
 		var me = this;
 		Ext.Msg.show({
 			title : (title != "") ? title : 'Confirm?',
@@ -141,9 +141,17 @@ Ext.define('CapsPay.view.adminview.rules.changeofday.ChangeOfDayController', {
 			fn : function(btn) {
 				if (btn === 'yes') {
 					//submiting the record
+					if(changeOfDayRuleId != '' && changeOfDayRuleId != undefined) {
+						me.formFieldValues = me.updateDetailId(me.formFieldValues, true);
+					}
 					me.save(me);
 				} else {
-					return;
+					if(changeOfDayRuleId != '' && changeOfDayRuleId != undefined){
+						me.formFieldValues = me.updateDetailId(me.formFieldValues, false);
+						me.save(me);
+					} else {
+						return;
+					}
 				}
 			}
 
