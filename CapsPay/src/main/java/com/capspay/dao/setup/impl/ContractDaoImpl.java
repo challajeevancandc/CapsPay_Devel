@@ -1,6 +1,8 @@
 package com.capspay.dao.setup.impl;
 
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 import javax.persistence.EntityManager;
 import javax.persistence.PersistenceContext;
@@ -13,6 +15,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Repository;
 
 import com.capspay.dao.setup.ContractDao;
+import com.capspay.dto.combo.ContractComboDto;
 import com.capspay.dto.setup.ContractDto;
 import com.capspay.model.setup.Contract;
 
@@ -102,6 +105,16 @@ public class ContractDaoImpl implements ContractDao {
 		query.setParameter("toContractId", toContractId);
 		query.setParameter("updateUser", updateUser);
 		query.executeUpdate();
+	}
+	
+	@Override
+	public List<ContractComboDto> getContractComboListForClient(Long clientId, String contractType, Long projectId) {
+		logger.info("ContractDaoImpl -> getContractComboListForClient");
+		Map<String, Object> parameterMap = new HashMap<String, Object>();
+		parameterMap.put("clientId", clientId);
+		parameterMap.put("contractType", contractType);
+		parameterMap.put("projectId", projectId);
+		return sessiontemplate.selectList("contractSqlMap.getContractComboListForClient", parameterMap);
 	}
 	
 	public void setEntityManager(EntityManager entityManager) {

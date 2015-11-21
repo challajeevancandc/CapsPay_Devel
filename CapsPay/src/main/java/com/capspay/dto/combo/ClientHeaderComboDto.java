@@ -8,6 +8,7 @@ public class ClientHeaderComboDto implements Serializable {
 
 	private Long clientId;
 	private String clientName;
+	private String clientType;
 	private Integer trackingKeySetId;
 
 	public Long getClientId() {
@@ -24,6 +25,14 @@ public class ClientHeaderComboDto implements Serializable {
 
 	public void setClientName(String clientName) {
 		this.clientName = clientName;
+	}
+
+	public String getClientType() {
+		return clientType;
+	}
+
+	public void setClientType(String clientType) {
+		this.clientType = clientType;
 	}
 
 	public Integer getTrackingKeySetId() {
