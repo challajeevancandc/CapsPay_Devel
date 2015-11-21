@@ -175,7 +175,7 @@ Ext.define('CapsPay.view.adminview.rules.otrules.OtRuleController', {
 					formValues.otRuleHeaderDto.otRuleHeaderId = null;
 				}
 			}
-		return formValues;
+			return formValues;
 	},
 	
 	save : function(me) {
