@@ -159,7 +159,7 @@ Ext.define('CapsPay.view.adminview.rules.consecdayrules.ConsecDayRulesController
 				if(this.currentEffectiveDate != this.lookupReference('effectiveDate').getRawValue()){
 					var recordIndex = effeticeDateListStore.findExact('effectiveDate', this.lookupReference('effectiveDate').getRawValue());
 					if(recordIndex > -1){
-						Helper.showMessage('Information','That effective date already exist - select it from the drop-down before making changes',null,Ext.MessageBox.INFO)
+						Helper.showMessage('Information','That effective date already exist - select it from the drop-down before making changes',null,Ext.MessageBox.INFO);
 					} else { // create new effective date
 						this.formFieldValues = me.updateDetailId(this.formFieldValues, true);
 						me.getConfirmation('Do you want to create a new effective-dated row?','Confirm');
