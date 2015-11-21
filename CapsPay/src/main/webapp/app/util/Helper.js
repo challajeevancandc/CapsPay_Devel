@@ -228,6 +228,13 @@ Ext.define('CapsPay.util.Helper', {
 				}
 			}
 		});
+	},
+	
+	checkUnionExistsOrNot : function(fieldName, fieldValue, fieldReference ,unionLocalStore , me) {
+		var recordIndex = unionLocalStore.findExact(fieldName , fieldValue);
+		if (recordIndex == -1  && fieldValue >= 0) { 
+			me.lookupReference(fieldReference).setValue('');
+		}
 	}
 
 });
