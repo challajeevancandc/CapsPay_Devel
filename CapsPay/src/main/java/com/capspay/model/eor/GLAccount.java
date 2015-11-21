@@ -25,9 +25,7 @@ import javax.persistence.Table;
 	@NamedQuery(name="GLAccount.getGLAccountList" , 
 	                      query="SELECT g FROM GLAccount g WHERE g.deleted = 0  "),
   	@NamedQuery(name="GLAccount.getGLAccountComboList" , 
-  	                      query="SELECT g FROM GLAccount g WHERE g.deleted = 0 ORDER BY g.glAccount, g.description "),
-  	@NamedQuery(name="GLAccount.getGLAccountCount" , 
-	                      query="SELECT COUNT(g.glAccountId) FROM GLAccount g WHERE g.deleted = 0 ")  	                      
+  	                      query="SELECT g FROM GLAccount g WHERE g.deleted = 0 ORDER BY g.glAccount, g.description ")
 })
 
 @Entity
@@ -39,7 +37,6 @@ public class GLAccount implements Serializable {
 	public static final String GET_GLACCOUNT_LIST_BY_EOR = "GLAccount.getGLAccountListByEor";
 	public static final String GET_GLACCOUNT_LIST = "GLAccount.getGLAccountList";
 	public static final String GET_GLACCOUNT_COMBO_LIST_BY_EOR = "GLAccount.getGLAccountComboList";
-	public static final String GET_GLACCOUNT_COUNT = "GLAccount.getGLAccountCount";
 
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)

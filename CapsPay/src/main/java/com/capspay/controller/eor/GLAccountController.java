@@ -48,7 +48,7 @@ public class GLAccountController extends ErrorHandlingController {
 		logger.info("GLAccountController -> getGLAccountList");
 		try {
 			List<GLAccountDto> glAccountDtos = glAccountService.getGLAccountList(page, startIndex, pageSize, sortColumn,sortDirection, filter);
-			Long totalRecords = glAccountService.getTotalGLAccount(filter);
+			Long totalRecords = glAccountService.getTotalGLAccount();
 
 			ResponseList<List<GLAccountDto>> response = new ResponseList<List<GLAccountDto>>(glAccountDtos, totalRecords, true);
 

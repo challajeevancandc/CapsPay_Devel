@@ -14,31 +14,31 @@ Ext.define('CapsPay.view.adminview.eor.glaccount.GLAccountModel', {
 			model : 'CapsPay.model.eor.GLAccount',
 			autoLoad : true,
 			autoDestroy : true,
-			 remoteSort:true,
-			 pageSize: 100,//Helper.getDefaultPageSize(),
-			 startIndex: 0,
-			 remoteFilter:true,
-			 sorters:[{
-				 property:'glAccount',
-				 direction:'asc'
-			 }],
+			remoteSort : true,
+			pageSize : 100,//Helper.getDefaultPageSize(),
+			startIndex : 0,
+			remoteFilter : true,
+			sorters : [ {
+				property : 'glAccount',
+				direction : 'asc'
+			} ],
 			proxy : {
 				type : 'ajax',
 				url : 'glAccountController/getGLAccountList',
-				simpleSortMode: true,
-	            startParam: 'startIndex',
-	            limitParam: 'pageSize',
-	            sortParam: 'sortColumn',
-	            directionParam: 'sortDirection',
-	            actionMethods: {
-	                read: 'GET'
-	            },
-	            jsonData:true,
-	            reader: {
-	                type: 'json',
-	                rootProperty: 'data',
-	                totalProperty: 'total'
-	            }
+				simpleSortMode : true,
+				startParam : 'startIndex',
+				limitParam : 'pageSize',
+				sortParam : 'sortColumn',
+				directionParam : 'sortDirection',
+				actionMethods : {
+					read : 'GET'
+				},
+				jsonData : true,
+				reader : {
+					type : 'json',
+					rootProperty : 'data',
+					totalProperty : 'total'
+				}
 			}
 		}
 	/* declaration end */
