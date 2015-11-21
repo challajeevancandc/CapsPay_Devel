@@ -148,28 +148,20 @@ Ext.define('CapsPay.view.adminview.rules.consecdayruleassignment.ConsecDayRuleAs
 		},
 		dayOfWeekComboList : {
 			fields : [ 'dayOfWeek', 'dayOfWeekDescription' ],
-			data : [ {
-				"dayOfWeek" : "1",
-				"dayOfWeekDescription" : "Sunday"
-			}, {
-				"dayOfWeek" : "2",
-				"dayOfWeekDescription" : "Monday"
-			}, {
-				"dayOfWeek" : "3",
-				"dayOfWeekDescription" : "Tuesday"
-			}, {
-				"dayOfWeek" : "4",
-				"dayOfWeekDescription" : "Wednesday"
-			}, {
-				"dayOfWeek" : "5",
-				"dayOfWeekDescription" : "Thrusday"
-			}, {
-				"dayOfWeek" : "6",
-				"dayOfWeekDescription" : "Friday"
-			}, {
-				"dayOfWeek" : "7",
-				"dayOfWeekDescription" : "Saturday"
-			}
+			data : [ 
+				   {
+					"dayOfWeek" : "6",
+					"dayOfWeekDescription" : "Friday"
+				}, {
+					"dayOfWeek" : "7",
+					"dayOfWeekDescription" : "Saturday"
+				},{
+					"dayOfWeek" : "1",
+					"dayOfWeekDescription" : "Sunday"
+				}, {
+					"dayOfWeek" : "4",
+					"dayOfWeekDescription" : "Holiday"
+				}
 			// ...
 			]
 		},
