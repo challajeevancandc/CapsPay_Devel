@@ -108,6 +108,7 @@ Ext.define('CapsPay.view.login.LoginController', {
     setLocalStorageValue : function(result){
 		localStorage.setItem('userId', result.userId);
 		localStorage.setItem('securityUserId', result.securityUserId);
+		Helper.setLoginUserId(result.securityUserId);
 		if(localStorage.getItem('eorId')) {
 			localStorage.setItem('eorId', localStorage.getItem('eorId'));
 		} else {
