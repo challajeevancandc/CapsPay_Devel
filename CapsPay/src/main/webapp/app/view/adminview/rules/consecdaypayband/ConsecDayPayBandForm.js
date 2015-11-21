@@ -135,15 +135,14 @@ Ext.define('CapsPay.view.adminview.rules.consecdaypayband.ConsecDayPayBandForm',
 			    	        	   name : 'consecutiveDayPayBandDetailId'
 			    	           },
 			    	           {
-			    	        	xtype : 'numberfield',
+			    	        	xtype : 'customnumberfield',
 			   					fieldLabel : 'Repeat Count',
 			   					labelAlign : 'top',
-			   					hideTrigger : true,
-			   					allowDecimals : false,
 			   					maxLength : 2,
 			   					labelWidth : 100,
 			   					minValue : 0,
 			   					value : 0,
+			   					decimalPrecision: 0,
 			   					name:'bandRepeatCount'
 			    	           },
 			    	           {
@@ -227,7 +226,7 @@ Ext.define('CapsPay.view.adminview.rules.consecdaypayband.ConsecDayPayBandForm',
 			    	        	   name : 'consecutiveDayPayBandDetailId'
 			    	           },
 			    	           {
-			    	        	xtype : 'numberfield',
+			    	        	xtype : 'customnumberfield',
 			    	        	fieldLabel : '',
 			   					labelWidth : 100,
 			   					hideTrigger : true,
@@ -235,6 +234,7 @@ Ext.define('CapsPay.view.adminview.rules.consecdaypayband.ConsecDayPayBandForm',
 			   					maxLength : 2,
 			   					minValue : 0,
 			   					value : 0,
+			   					decimalPrecision: 0,
 			   					name:'bandRepeatCount'
 			    	           },
 			    	           {
@@ -314,7 +314,7 @@ Ext.define('CapsPay.view.adminview.rules.consecdaypayband.ConsecDayPayBandForm',
 			    	        	   name : 'consecutiveDayPayBandDetailId'
 			    	           },
 			    	           {
-			    	        	xtype : 'numberfield',
+			    	        	xtype : 'customnumberfield',
 			    	        	fieldLabel : '',
 			   					labelWidth : 100,
 			   					hideTrigger : true,
@@ -322,6 +322,7 @@ Ext.define('CapsPay.view.adminview.rules.consecdaypayband.ConsecDayPayBandForm',
 			   					maxLength : 2,
 			   					minValue : 0,
 			   					value : 0,
+			   					decimalPrecision: 0,
 			   					name:'bandRepeatCount'
 			    	           },
 			    	           {
@@ -401,7 +402,7 @@ Ext.define('CapsPay.view.adminview.rules.consecdaypayband.ConsecDayPayBandForm',
 			    	        	   name : 'consecutiveDayPayBandDetailId'
 			    	           },
 			    	           {
-			    	        	xtype : 'numberfield',
+			    	        	xtype : 'customnumberfield',
 			    	        	fieldLabel : '',
 			   					labelWidth : 100,
 			   					hideTrigger : true,
@@ -409,6 +410,7 @@ Ext.define('CapsPay.view.adminview.rules.consecdaypayband.ConsecDayPayBandForm',
 			   					minValue : 0,
 			   					value : 0,
 			   					maxLength : 2,
+			   					decimalPrecision: 0,
 			   					name:'bandRepeatCount'
 			    	           },
 			    	           {
