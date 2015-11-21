@@ -278,6 +278,7 @@ Ext.define('CapsPay.view.adminview.rules.changeofdayassignment.ChangeOfDayAssign
 				allowBlank : false,
 				valueField : 'changeOfDayRuleId',
 				displayField : 'ruleName',
+				reference : 'ChangeOfDayRuleCmb',
 				queryMode : 'local',
 				forceSelection : true,
 				bind : {
