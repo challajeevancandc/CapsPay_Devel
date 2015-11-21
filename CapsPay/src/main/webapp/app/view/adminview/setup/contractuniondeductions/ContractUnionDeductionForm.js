@@ -143,6 +143,7 @@ Ext.define(	'CapsPay.view.adminview.setup.contractuniondeductions.ContractUnionD
 				xtype : 'textfield',
 				fieldLabel : 'Bank Account',
 				reference : 'txtBankAccount',
+				maxLength : 20,
 				name : 'bankAccount'
 			}, {
 				xtype : 'fieldcontainer',
@@ -268,6 +269,7 @@ Ext.define(	'CapsPay.view.adminview.setup.contractuniondeductions.ContractUnionD
 			}, {
 				xtype : 'textfield',
 				fieldLabel : 'Bank Route',
+				maxLength : 9,
 				reference : 'txtBankRoute',
 				name : 'bankRoute'
 			}, {
