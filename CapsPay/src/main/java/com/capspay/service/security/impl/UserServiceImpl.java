@@ -97,7 +97,7 @@ public class UserServiceImpl extends ConcurrencyControllServiceUtility implement
 			
 			if (securityUserDto.getSecurityUserId() == null || securityUserDto.getIsResetPassword() == 1) {
 				userDto.setOneTimePassword(RandomStringUtils.random(10, true, true));
-				emailService.sendEmail(securityUserDto.getEmail(), ApplicationConstants.EMPTY_STRING, securityUserDto.getUserId(), userDto.getOneTimePassword());
+				sendResetPassword(securityUserDto.getEmail(), ApplicationConstants.EMPTY_STRING, securityUserDto.getUserId(), userDto.getOneTimePassword());
 			}
 
 			if (securityUserDto.getSecurityUserId() == null || securityUserDto.getSecurityUserId() <= 0) {
@@ -153,6 +153,17 @@ public class UserServiceImpl extends ConcurrencyControllServiceUtility implement
 			throw e;
 		}
 	}
+	
+	@Override
+	public void sendResetPassword(String toAddresses,  String ccAddresses, String userId, String oneTimePassword) {
+
+		String message = "One Time Password for user -  " + userId + " : " + oneTimePassword +" \n" + "\n"
+				 + "Please note, the temporary password above will expire after 72 hours. For support assistance, contact capspaysupport@capspayroll.com .";
+		
+		emailService.sendEmail(toAddresses, ccAddresses, ApplicationConstants.OTP, message);
+		
+	}
+	
 
 	private String getSHA512SecurePassword(String passwordToHash, String salt) {
         String generatedPassword = null;
