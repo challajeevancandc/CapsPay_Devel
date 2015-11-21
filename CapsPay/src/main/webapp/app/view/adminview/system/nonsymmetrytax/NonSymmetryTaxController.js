@@ -57,7 +57,21 @@ Ext.define('CapsPay.view.adminview.system.nonsymmetrytax.NonSymmetryTaxControlle
     	// pass parent controller to pop up window
 		taxTypeSearchViewController.parentViewController = me;
     },
-        
+    afterViewRender : function(){
+		var me = this;
+		var countryCombo = me.lookupReference('countryCombo');
+		var stateStore = me.getStore('stateComboList');
+		stateStore.filter('iso' , countryCombo.getValue());
+	},
+	
+	onCountrySelect : function(cmb, rec, eOpts) {
+		var me = this;
+		var countryCombo = me.lookupReference('countryCombo');
+		var stateStore = me.getStore('stateComboList');
+		if (countryCombo.getValue()) {
+			stateStore.filter('iso' , countryCombo.getValue());
+		}
+	},
     onEorSelect : function(cmb, rec, eOpts) {
     	var me = this;
     	var eorId = me.lookupReference('eorCmb');
@@ -69,7 +83,16 @@ Ext.define('CapsPay.view.adminview.system.nonsymmetrytax.NonSymmetryTaxControlle
 		});
 		clientStore.getStore().load();
     },
-    
+    isAllEmployeeTypesExceptCorporationChecked : function(checkbox, newValue, oldValue, eOpts) {
+		var me = this;
+		if (newValue) {
+			me.lookupReference('employeeTypeCmb').setDisabled(false);
+			me.lookupReference('employeeTypeCmb').setValue("");
+		} else {
+			me.lookupReference('employeeTypeCmb').setDisabled(true);
+			me.lookupReference('employeeTypeCmb').setValue("");
+		}
+	},
     onGridRecordSelect : function(view, selectedRecord, item, index, event) {
 		if (selectedRecord != undefined) {
 			Helper.showProgressWin('Loading...','Please wait...');

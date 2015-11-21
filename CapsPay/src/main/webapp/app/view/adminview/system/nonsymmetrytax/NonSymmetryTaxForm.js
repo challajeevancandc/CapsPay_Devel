@@ -252,7 +252,10 @@ Ext.define('CapsPay.view.adminview.system.nonsymmetrytax.NonSymmetryTaxForm', {
 				fieldLabel : 'All Employee Types Except Corps',
 				labelWidth : 130,
 				reference : 'cbAllEmployeeTypesExceptCorps',
-				name : 'isAllEmployeeTypesExceptCorporation'
+				name : 'isAllEmployeeTypesExceptCorporation',
+				listeners : {
+					change : 'isAllEmployeeTypesExceptCorporationChecked'
+				}
 			}, {
 				xtype : 'combo',
 				selectOnFocus : true,
@@ -385,7 +388,11 @@ Ext.define('CapsPay.view.adminview.system.nonsymmetrytax.NonSymmetryTaxForm', {
 					valueField : 'iso',
 					displayField : 'name',
 					queryMode : 'local',
-					name : 'country'
+					name : 'country',
+					reference : 'countryCombo',
+					listeners : {
+						change : 'onCountrySelect'
+					}
 				}, {
 					xtype : 'checkbox',
 					inputValue : 1,
@@ -437,13 +444,20 @@ Ext.define('CapsPay.view.adminview.system.nonsymmetrytax.NonSymmetryTaxForm', {
 					selectOnFocus : true,
 					fieldLabel : 'State',
 					bind : {
-						store : '{stateList}'
+						store : '{stateComboList}'
 					},
 					listConfig : {
 						minWidth : 200
 					},
 					valueField : 'state',
-					displayField : 'name',
+					displayField : 'state',
+					tpl: Ext.create('Ext.XTemplate',
+			                  '<tpl for=".">',
+			                   '<div class="x-boundlist-item">',
+			                     '{state} - {name}',
+			                   '</div>',
+			                  '</tpl>'
+					),
 					queryMode : 'local',
 					name : 'state'
 				//allowBlank : false

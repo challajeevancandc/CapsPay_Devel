@@ -214,5 +214,8 @@ Ext.define('CapsPay.view.adminview.system.nonsymmetrytax.NonSymmetryTax', {
 		reference : 'nonSymmetryTaxForm'
 	}
 
-	]
+	],
+	listeners : {
+		afterrender : 'afterViewRender'
+	}
 });
