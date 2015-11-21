@@ -201,8 +201,8 @@ Ext.define('CapsPay.view.adminview.rules.consecdayrules.ConsecDayRulesController
 
 		});
 	},
-	updateDetailId : function(formValues , isNewRecordUnderSameChangeOfDayRuleId){
-		if(isNewRecordUnderSameChangeOfDayRuleId){
+	updateDetailId : function(formValues , isNewRecordUnderSameConsecutiveDayRuleId){
+		if(isNewRecordUnderSameConsecutiveDayRuleId){
 			var consecutiveDayRuleDetailList = formValues.consecutiveDayRuleDetailList;
 			for(var i = 0 ; i < consecutiveDayRuleDetailList.length ; i++){
 				consecutiveDayRuleDetailList[i].consecutiveDayRuleDetailId = null;
