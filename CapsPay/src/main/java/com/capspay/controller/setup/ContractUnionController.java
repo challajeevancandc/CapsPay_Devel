@@ -98,11 +98,13 @@ public class ContractUnionController extends ErrorHandlingController {
 		}
 	}
 	
-	@RequestMapping(value = "/contractUnionController/copyUnion", method = RequestMethod.POST, headers = "Accept=application/json")
+	@RequestMapping(value = "/contractUnionController/copyUnion", method = RequestMethod.GET, headers = "Accept=application/json")
 	public @ResponseBody
-	void copyUnion(Long contractId,Long unionLocalId,Long contractIdTo,Long unionLocalIdTo,Long updateUser) throws Exception {
+	ContractUnionDto copyUnion(Long contractId,Long unionLocalId,Long contractIdTo,Long unionLocalIdTo,Long updateUser) throws Exception {
 		logger.info("ContractUnionController -> copyUnion");
-		contractUnionService.copyUnion(contractId, unionLocalId, contractIdTo, unionLocalIdTo, updateUser);
+		ContractUnionDto contractUnionDto = new ContractUnionDto();
+		contractUnionDto = contractUnionService.copyUnion(contractId, unionLocalId, contractIdTo, unionLocalIdTo, updateUser);
+		return contractUnionDto;
 	}
 	
 	@RequestMapping(value = "/contractUnionController/getContractUnionComboListByContractId", method = RequestMethod.GET)
