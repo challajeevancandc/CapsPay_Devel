@@ -95,9 +95,9 @@ Ext.define('CapsPay.model.setup.Union', {
 			{
 				name : 'updateDatetime',
 				type : 'date',
-				format : 'Y-m-d',
+				//format : 'Y-m-d',
 				convert : function(v, record) {
-					return Ext.util.Format.date(new Date(record.data.updateDatetime), Helper.getDefaultDateFormat());
+					return Ext.util.Format.date(new Date(record.data.updateDatetime), Helper.getDefaultDateTimeFormat());
 				}
 			} ]
 

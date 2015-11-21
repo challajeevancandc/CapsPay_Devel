@@ -143,9 +143,6 @@ Ext.define('CapsPay.view.adminview.setup.unions.Union', {
 			hidden : true,
 			flex : 1
 		}, {
-			xtype: 'datecolumn',
-			format:'Y-m-d' ,
-			filter : true ,
 			text : 'Update Date Time',
 			dataIndex : 'updateDatetime',
 			minWidth : 100,
