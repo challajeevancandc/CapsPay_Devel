@@ -113,8 +113,7 @@ Ext.define('CapsPay.view.adminview.setup.unions.UnionModel', {
 
 			// ...
 			]
-		},
-
+		}
 	}
 
 });
