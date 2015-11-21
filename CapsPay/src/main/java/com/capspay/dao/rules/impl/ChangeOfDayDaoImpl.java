@@ -1,7 +1,6 @@
 package com.capspay.dao.rules.impl;
 
 import java.util.ArrayList;
-import java.util.Date;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -83,7 +82,7 @@ public class ChangeOfDayDaoImpl implements ChangeOfDayDao {
 		return (List<Object>) resultQuery.getResultList();
 	}
 
-	public List<ChangeOfDayRuleDetailDto> getChangeOfDayRulesDetails(Long changeOfDayRuleId, Date effectiveDate){
+	public List<ChangeOfDayRuleDetailDto> getChangeOfDayRulesDetails(Long changeOfDayRuleId, String effectiveDate){
 		logger.info("ChangeOfDayDaoImpl -> getChangeOfDayRulesDetails");
 		Map<String, Object> params = new HashMap<String, Object>();
 		params.put("changeOfDayRuleId", changeOfDayRuleId);

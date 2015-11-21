@@ -1,6 +1,5 @@
 package com.capspay.dao.rules;
 
-import java.util.Date;
 import java.util.List;
 
 import com.capspay.dto.rules.ChangeOfDayRuleDetailDto;
@@ -15,7 +14,7 @@ public interface ChangeOfDayDao {
 	
 	List<Object> getChangeOfDayEffectiveDateList(Long changeOfDayRuleId);
 	
-	public List<ChangeOfDayRuleDetailDto> getChangeOfDayRulesDetails(Long changeOfDayRuleId, Date effectiveDate);
+	public List<ChangeOfDayRuleDetailDto> getChangeOfDayRulesDetails(Long changeOfDayRuleId, String effectiveDate);
 	
 	ChangeOfDay saveOrUpdateChangeOfDay(ChangeOfDay changeOfDay);
 	
