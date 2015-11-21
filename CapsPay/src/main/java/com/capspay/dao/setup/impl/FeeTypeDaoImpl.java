@@ -6,7 +6,6 @@ import java.util.Map;
 
 import javax.persistence.EntityManager;
 import javax.persistence.PersistenceContext;
-import javax.persistence.Query;
 
 import org.mybatis.spring.SqlSessionTemplate;
 import org.slf4j.Logger;
@@ -45,9 +44,9 @@ public class FeeTypeDaoImpl implements FeeTypeDao {
 	}
 
 	public Long getTotalFeeType(String filter) {
-		Query resultQuery = entityManager.createNamedQuery(FeeType.GET_FEE_TYPE_COUNT);
-		Long feeTypeCount = (Long) resultQuery.getSingleResult();
-		return feeTypeCount;
+		logger.info("FeeTypeDaoImpl -> getTotalFeeType");
+		return sessionTemplate.selectOne("feeTypeSqlMap.getTotalFeeType");
+
 	}
 
 	/**

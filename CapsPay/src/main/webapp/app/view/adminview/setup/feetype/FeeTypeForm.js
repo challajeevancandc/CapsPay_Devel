@@ -97,6 +97,7 @@ Ext.define('CapsPay.view.adminview.setup.feetype.FeeTypeForm', {
 				displayField : 'glAccountName',
 				queryMode : 'local',
 				forceSelection : true,
+				reference : 'glAccountCmb',
 				name : 'accountId'
 			}, {
 				xtype : 'customnumberfield',
@@ -147,6 +148,7 @@ Ext.define('CapsPay.view.adminview.setup.feetype.FeeTypeForm', {
 				queryMode : 'local',
 				allowBlank : false,
 				forceSelection : true,
+				reference : 'overheadTypeCmb',
 				name : 'overheadTypeId'
 			}, {
 				xtype : 'combo',
@@ -161,6 +163,7 @@ Ext.define('CapsPay.view.adminview.setup.feetype.FeeTypeForm', {
 				queryMode : 'local',
 				allowBlank : false,
 				forceSelection : true,
+				reference : 'costCodeOverheadTypeCmb',
 				name : 'costCodeOverheadTypeId'
 			}, {
 				xtype : 'combo',
@@ -175,6 +178,7 @@ Ext.define('CapsPay.view.adminview.setup.feetype.FeeTypeForm', {
 				queryMode : 'local',
 				allowBlank : false,
 				forceSelection : true,
+				reference : 'uploadFilesOverheadTypeCmb',
 				name : 'uploadFilesOverheadTypeId'
 			}, {
 				xtype : 'combo',

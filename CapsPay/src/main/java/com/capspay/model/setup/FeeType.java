@@ -3,37 +3,20 @@ package com.capspay.model.setup;
 import java.io.Serializable;
 import java.math.BigDecimal;
 import java.util.Date;
-import java.util.List;
 
 import javax.persistence.Column;
 import javax.persistence.Entity;
-import javax.persistence.FetchType;
 import javax.persistence.GeneratedValue;
 import javax.persistence.GenerationType;
 import javax.persistence.Id;
-import javax.persistence.JoinColumn;
-import javax.persistence.NamedQueries;
-import javax.persistence.NamedQuery;
-import javax.persistence.OneToMany;
 import javax.persistence.Table;
-
-
-@NamedQueries({
-	@NamedQuery(name="FeeType.getFeeTypeList" , 
-	                      query="SELECT f FROM FeeType f WHERE f.deleted = 0 ORDER BY f.feeType "),
-    @NamedQuery(name="FeeType.getFeeTypeCount" , 
-	                      query="SELECT COUNT(f.feeTypeId) FROM FeeType f WHERE f.deleted = 0 ")  	    
-})
 
 @Entity
 @Table(name = "cf_fee_type")
 public class FeeType implements Serializable {
 
 	private static final long serialVersionUID = 8612523731895071205L;
-	
-	public static final String GET_FEE_TYPE_LIST = "FeeType.getFeeTypeList";
-	public static final String GET_FEE_TYPE_COUNT = "FeeType.getFeeTypeCount";
-	
+
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
 	@Column(name = "idfee_type")
@@ -167,10 +150,7 @@ public class FeeType implements Serializable {
 	
 	@Column(name = "update_user")
 	private Long updateUser;
-	
-	@OneToMany(orphanRemoval = true, fetch = FetchType.EAGER)
-	@JoinColumn(name="idfee_type")
-	List<FeeWorkersCompensation> feeWorkersCompensationsList;
+
 
 	public Long getFeeTypeId() {
 		return feeTypeId;
@@ -529,14 +509,5 @@ public class FeeType implements Serializable {
 	public void setUpdateUser(Long updateUser) {
 		this.updateUser = updateUser;
 	}
-
-	public List<FeeWorkersCompensation> getFeeWorkersCompensationsList() {
-		return feeWorkersCompensationsList;
-	}
-
-	public void setFeeWorkersCompensationsList(List<FeeWorkersCompensation> feeWorkersCompensationsList) {
-		this.feeWorkersCompensationsList = feeWorkersCompensationsList;
-	}
-
 	
 }
