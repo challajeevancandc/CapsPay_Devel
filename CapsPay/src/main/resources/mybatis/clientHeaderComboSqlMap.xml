@@ -7,6 +7,7 @@
     <select id="getClientHeaderComboList" parameterType="java.util.Map" resultType="com.capspay.dto.combo.ClientHeaderComboDto">
      SELECT t1.idclient AS clientId,
             CONCAT(COALESCE(t1.client_name,''),' - ', COALESCE(t1.am_customer_num,'')) AS clientName,
+            t1.client_type AS clientType,
             t1.idtracking_key_set AS trackingKeySetId
      FROM   cl_client t1
      WHERE  deleted = 0

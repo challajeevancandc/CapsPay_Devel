@@ -2,6 +2,7 @@ package com.capspay.dao.setup;
 
 import java.util.List;
 
+import com.capspay.dto.combo.ContractComboDto;
 import com.capspay.dto.setup.ContractDto;
 import com.capspay.model.setup.Contract;
 
@@ -18,4 +19,6 @@ public interface ContractDao {
 	void copyContract(Long fromContractId, Long toContractId, Long updateUser);
 	
 	Integer isContractInUse(Long contractId);
+	
+	List<ContractComboDto> getContractComboListForClient(Long clientId, String contractType, Long projectId);
 }
