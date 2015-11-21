@@ -48,7 +48,8 @@ Ext.define('CapsPay.view.adminview.rules.nightpremiumassignment.NightPremiumAssi
 									}
 								}
 							});
-							if(isGridListReload){
+							if(isGridListReload) {
+								nightPremiumStore.removeAll();
 								// To get min call setup list based on contractID
 								nightPremiumStore.getProxy().setExtraParams({
 									'contractId' : contractNameCmb.getValue()
