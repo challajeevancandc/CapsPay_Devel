@@ -40,7 +40,33 @@ public class FeeTypeDaoImpl implements FeeTypeDao {
 	@Override
 	public List<FeeTypeDto> getFeeTypeList(Integer page, Integer startIndex, Integer pageSize, String sortColumn, String sortDirection,String filter) {
 		logger.info("FeeTypeDaoImpl -> getFeeTypeList");
-		return sessionTemplate.selectList("feeTypeSqlMap.getFeeTypeList", startIndex);
+		if ((sortColumn == null) || (sortColumn.length() < 1)) {
+            sortColumn = "FeeType";
+       }
+       if ((sortDirection == null) || (sortDirection.length() < 1)) {
+            sortDirection = "ASC";
+       }
+
+       String orderCols = null;
+       if ("FeeType".equalsIgnoreCase(sortColumn)) {
+            orderCols = "t1.FEE_TYPE " + sortDirection;
+       } else { 
+            if ("Description".equalsIgnoreCase(sortColumn)) {
+                 orderCols = "t1.DESCRIPTION "+ sortDirection + ", t1.FEE_TYPE";
+            } else if ("Rate".equalsIgnoreCase(sortColumn)) {
+                 orderCols = "t1.RATE "+sortDirection+", t1.FEE_TYPE";
+            } else if ("OverheadType".equalsIgnoreCase(sortColumn)) {
+                 orderCols = "t4.OVERHEAD_TYPE "+sortDirection+", t1.FEE_TYPE";
+            } else if ("Ratetype".equalsIgnoreCase(sortColumn)) {
+                 orderCols = "t1.RATETYPE "+sortDirection+", t1.FEE_TYPE";
+            } else {
+                 orderCols = "t1.FEE_TYPE " + sortDirection;
+            }
+       }
+       Map<String, Object> parameterMap = new HashMap<String, Object>();
+       parameterMap.put("orderCols", orderCols);
+       parameterMap.put("startIndex", startIndex);
+       return sessionTemplate.selectList("feeTypeSqlMap.getFeeTypeList", parameterMap);
 	}
 
 	public Long getTotalFeeType(String filter) {

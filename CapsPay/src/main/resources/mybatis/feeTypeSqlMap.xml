@@ -24,7 +24,7 @@
     	WHERE idfee_type = #{feeTypeId}
     </update>
     
-    <select id="getFeeTypeList" parameterType ="java.lang.Integer" resultType="com.capspay.dto.setup.FeeTypeDto">
+    <select id="getFeeTypeList" parameterType ="java.util.Map" resultType="com.capspay.dto.setup.FeeTypeDto">
     
 		SELECT t1.idfee_type AS feeTypeId,
 				t1.fee_type AS feeType,
@@ -81,8 +81,7 @@
 			LEFT OUTER JOIN cc_overhead_type t6 ON t1.idoverhead_type_uf = t6.idoverhead_type AND t6.deleted = 0
 			WHERE t1.deleted = 0
 		<!-- and t1.fee_type like #feetype:varchar# local filter enabled-->
-		ORDER BY t1.fee_type,
-			t1.description
+		ORDER BY ${orderCols}
 		OFFSET #{startIndex} ROWS FETCH NEXT 100 ROWS ONLY
 	      
     </select>
