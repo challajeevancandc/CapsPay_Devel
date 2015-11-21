@@ -11,7 +11,7 @@ Ext.define('CapsPay.view.adminview.rules.mpruleassignment.MPRuleAssignmentContro
 	 */
 	mixins : [ 'CapsPay.util.CommonToolbarFunction' ],
 	onMpRuleSelect : function(field, newValue, oldValue) {
-		if(field.getSelectedRecord())
+		if (field.getSelectedRecord())
 		this.lookupReference('dspDescription').setValue(field.getSelectedRecord().get('description'));
 	},
 	
@@ -33,9 +33,9 @@ Ext.define('CapsPay.view.adminview.rules.mpruleassignment.MPRuleAssignmentContro
 				'contractId' : contractNameCmb.getValue()
 			});
 			
-			unionLocalStore.load(function(records,operation,success){
-				if(success){
-					if(unionLocalStore.getCount() == 1){
+			unionLocalStore.load(function(records,operation,success) {
+				if (success) {
+					if (unionLocalStore.getCount() == 1) {
 						var selectedRecord = unionLocalStore.getAt(0);
 						var unionCombo = me.lookupReference('contractUnoinLocalCmb');
 						unionCombo.select(selectedRecord);
@@ -44,7 +44,7 @@ Ext.define('CapsPay.view.adminview.rules.mpruleassignment.MPRuleAssignmentContro
 				}
 			});
 			
-			if(isGridListReload) {
+			if (isGridListReload) {
 				store.removeAll();
 				store.getProxy().setExtraParams({
 					'contractId' : contractNameCmb.getValue()
@@ -89,9 +89,9 @@ Ext.define('CapsPay.view.adminview.rules.mpruleassignment.MPRuleAssignmentContro
 			contractUnionScheduleStore.getProxy().setExtraParams({
 				'contractUnionId' : contractUnionCmb.getValue()
 			});
-			contractUnionScheduleStore.load(function(records,operation,success){
-				if(success){
-					if(contractUnionScheduleStore.getCount() == 1){
+			contractUnionScheduleStore.load(function(records,operation,success) {
+				if (success) {
+					if (contractUnionScheduleStore.getCount() == 1) {
 						var selectedRecord = contractUnionScheduleStore.getAt(0);
 						var scheduleCombo = me.lookupReference('contractUnoinScheduleCmb');
 						scheduleCombo.select(selectedRecord);
@@ -113,9 +113,9 @@ Ext.define('CapsPay.view.adminview.rules.mpruleassignment.MPRuleAssignmentContro
 				'contractUnionScheduleId' : contractUnionScheduleCmb.getValue()
 			});
 			//contractUnionScheduleOccStore.load();
-			contractUnionScheduleOccStore.load( function(records,operation,success){
-				if(success){
-					if(contractUnionScheduleOccStore.getCount() == 1){
+			contractUnionScheduleOccStore.load( function(records,operation,success) {
+				if (success) {
+					if (contractUnionScheduleOccStore.getCount() == 1) {
 						var selectedRecord = contractUnionScheduleOccStore.getAt(0);
 						var occupationCombo = me.lookupReference('scheduleOccupationCmb');
 						occupationCombo.select(selectedRecord);
@@ -126,25 +126,26 @@ Ext.define('CapsPay.view.adminview.rules.mpruleassignment.MPRuleAssignmentContro
 		}
 	},
 	
-	loadDependentComboStore : function(selectedRecord){
+	loadDependentComboStore : function(selectedRecord) {
 		var me = this;
 		var unionLocalStore = me.getStore('contractUnionComboListByContractId');
-		if(selectedRecord.get('contractId') >= 0) {
+		if (selectedRecord.get('contractId') >= 0) {
 		unionLocalStore.getProxy().setExtraParams({'contractId' : selectedRecord.get('contractId')});
-		unionLocalStore.load(function(records,operation,success){
-			if(success){
-				if(selectedRecord.get('contractUnionId') >= 0 ){
+		unionLocalStore.load(function(records,operation,success) {
+			if (success) {
+				if (selectedRecord.get('contractUnionId') >= 0 ) {
 					var contractUnionScheduleStore = me.getStore('contractUnionScheduleComboListByUnionId');
 					contractUnionScheduleStore.getProxy().setExtraParams({'contractUnionId' : selectedRecord.get('contractUnionId')});
-					contractUnionScheduleStore.load(function(records,operation,success){
-						if(success){
-							if(selectedRecord.get('contractUnionScheduleId') >= 0 ){
+					contractUnionScheduleStore.load(function(records,operation,success) {
+						if (success) {
+							if (selectedRecord.get('contractUnionScheduleId') >= 0 ) {
 								var contractUnionScheduleOccStore = me.getStore('contractUnionScheduleOccupationComboListByScheduleId');
 								contractUnionScheduleOccStore.getProxy().setExtraParams({'contractUnionScheduleId' : selectedRecord.get('contractUnionScheduleId')});
-								contractUnionScheduleOccStore.load( function(records,operation,success){
-									if(success){
+								contractUnionScheduleOccStore.load( function(records,operation,success) {
+									if (success) {
 										// load form data
 										me.lookupReference('mpRuleAssignmentForm').loadRecord(selectedRecord);
+										Helper.checkUnionExistsOrNot('contractUnionId', selectedRecord.get('contractUnionId'), 'contractUnoinLocalCmb', unionLocalStore, me);
 										Ext.MessageBox.hide();
 									}
 								});
@@ -152,6 +153,7 @@ Ext.define('CapsPay.view.adminview.rules.mpruleassignment.MPRuleAssignmentContro
 							} else {
 								// load form data
 								me.lookupReference('mpRuleAssignmentForm').loadRecord(selectedRecord);
+								Helper.checkUnionExistsOrNot('contractUnionId', selectedRecord.get('contractUnionId'), 'contractUnoinLocalCmb', unionLocalStore, me);
 								Ext.MessageBox.hide();
 							}
 						}
@@ -159,6 +161,7 @@ Ext.define('CapsPay.view.adminview.rules.mpruleassignment.MPRuleAssignmentContro
 				} else {
 					// load form data
 					me.lookupReference('mpRuleAssignmentForm').loadRecord(selectedRecord);
+					Helper.checkUnionExistsOrNot('contractUnionId', selectedRecord.get('contractUnionId'), 'contractUnoinLocalCmb', unionLocalStore, me);
 					Ext.MessageBox.hide();
 				}
 			}  
@@ -166,6 +169,7 @@ Ext.define('CapsPay.view.adminview.rules.mpruleassignment.MPRuleAssignmentContro
 		} else {
 			// load form data
 			me.lookupReference('mpRuleAssignmentForm').loadRecord(selectedRecord);
+			Helper.checkUnionExistsOrNot('contractUnionId', selectedRecord.get('contractUnionId'), 'contractUnoinLocalCmb', unionLocalStore, me);
 			Ext.MessageBox.hide();
 		}
 	},
@@ -186,22 +190,22 @@ Ext.define('CapsPay.view.adminview.rules.mpruleassignment.MPRuleAssignmentContro
 			
 	clearComboStore : function(isUnion, isSchedule, isOccCode, isWorkZone) {
 		var me = this;
-		if(isUnion){
+		if (isUnion) {
 			var unionLocalStore = me.getStore('contractUnionComboListByContractId');
 			unionLocalStore.removeAll();
 			me.lookupReference('contractUnoinLocalCmb').clearValue();
 		}
-		if(isSchedule){
+		if (isSchedule) {
 			var contractUnionScheduleStore = me.getStore('contractUnionScheduleComboListByUnionId');
 			contractUnionScheduleStore.removeAll();
 			me.lookupReference('contractUnoinScheduleCmb').clearValue();
 		}
-		if(isOccCode){
+		if (isOccCode) {
 			var contractUnionScheduleOccStore = me.getStore('contractUnionScheduleOccupationComboListByScheduleId');
 			contractUnionScheduleOccStore.removeAll();
 			me.lookupReference('scheduleOccupationCmb').clearValue();
 		}
-		if(isWorkZone){
+		if (isWorkZone) {
 			var workZoneStore = me.getStore('workZoneComboList');
 			workZoneStore.removeAll();
 			me.lookupReference('workZoneCmb').clearValue();
@@ -243,9 +247,9 @@ Ext.define('CapsPay.view.adminview.rules.mpruleassignment.MPRuleAssignmentContro
 				try {
 					var record = Ext.decode(response.responseText);
 					if (record != undefined) {
-						if(me.showPageSpecificMessageBasedUponUpdateCount(record)) {
-							if(currentGrid.modelName != undefined ){
-								if(isGridListRefresh == null || !isGridListRefresh){
+						if (me.showPageSpecificMessageBasedUponUpdateCount(record)) {
+							if (currentGrid.modelName != undefined ) {
+								if (isGridListRefresh == null || !isGridListRefresh) {
 									var modelObj = Ext.create(currentGrid.modelName);
 									// copy all record data to model object
 									Ext.apply(modelObj.data,record);
@@ -259,7 +263,7 @@ Ext.define('CapsPay.view.adminview.rules.mpruleassignment.MPRuleAssignmentContro
 									me.reloadGrid(currentGrid,	currentForm);
 								}
 							}
-							else{
+							else {
 								//Hide the progress bar upon success of operation
 								Ext.MessageBox.hide();
 							}
@@ -294,7 +298,7 @@ Ext.define('CapsPay.view.adminview.rules.mpruleassignment.MPRuleAssignmentContro
 		formFieldValues.scheduleName = this.lookupReference('contractUnoinScheduleCmb').getRawValue();
 		formFieldValues.occupationCode = this.lookupReference('scheduleOccupationCmb').getRawValue();
 		formFieldValues.mpName = this.lookupReference('mpRuleCmb').getRawValue();
-		if(this.currentForm.isValid() && this.isValidContent()) {
+		if (this.currentForm.isValid() && this.isValidContent()) {
 			// update the record
 			if (formFieldValues.mealPenaltyAssignmentId != null && formFieldValues.mealPenaltyAssignmentId != '') { 
 				this.saveFormDetails(this.currentGrid, this.currentForm, formFieldValues, true);
@@ -304,9 +308,9 @@ Ext.define('CapsPay.view.adminview.rules.mpruleassignment.MPRuleAssignmentContro
 		}
 	},
 	
-	isValidContent : function(){
-		if(this.lookupReference('scheduleOccupationCmb').getRawValue().trim().length > 0){
-			if((this.lookupReference('contractUnoinLocalCmb').getRawValue().length < 0) || (this.lookupReference('contractUnoinScheduleCmb').getRawValue().length < 0)) {
+	isValidContent : function() {
+		if (this.lookupReference('scheduleOccupationCmb').getRawValue().trim().length > 0) {
+			if ((this.lookupReference('contractUnoinLocalCmb').getRawValue().length < 0) || (this.lookupReference('contractUnoinScheduleCmb').getRawValue().length < 0)) {
 				Helper.showMessage('Error','If you select an occ code, you must select both the union and schedule before saving.',null,Ext.MessageBox.ERROR);
 				return false;
 			}
