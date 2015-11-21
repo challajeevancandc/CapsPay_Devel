@@ -116,21 +116,21 @@ Ext.define('CapsPay.view.adminview.rules.otlongdayrule.OtLongDayRuleController',
 				if (recordIndex > -1) {
 					Helper.showMessage('Information','That effective date already exist - select it from the drop-down before making changes',null,Ext.MessageBox.INFO);
 				} else { // create new effective date
-					this.formFieldValues = me.updateDetailId(this.formFieldValues, true);
-					me.getConfirmation('Do you want to create a new effective-dated row?','Confirm');
+					//this.formFieldValues = me.updateDetailId(this.formFieldValues, true);
+					me.getConfirmation('Do you want to create a new effective-dated row?','Confirm' , me.formFieldValues.otLongDayRuleId);
 				}
 			} else { // update record
 				me.save(me);
 			}
 		}
 		else{ //new record 
-			me.getConfirmation('Do you want to create a new effective-dated row?','Confirm');
+			me.getConfirmation('Do you want to create a new effective-dated row?','Confirm' , me.formFieldValues.otLongDayRuleId);
 		}
 		}
 	},
 	
 	//Common code to display the confirmation message before submision of form
-	getConfirmation : function(confirmationMsg, title) {
+	getConfirmation : function(confirmationMsg, title, otLongDayRuleId) {
 		var me = this;
 		Ext.Msg.show({
 			title : (title != "") ? title : 'Confirm?',
@@ -140,9 +140,17 @@ Ext.define('CapsPay.view.adminview.rules.otlongdayrule.OtLongDayRuleController',
 			fn : function(btn) {
 				if (btn === 'yes') {
 					//submiting the record
+					if(otLongDayRuleId != '' && otLongDayRuleId != undefined) {
+						me.formFieldValues = me.updateDetailId(me.formFieldValues, true);
+					}
 					me.save(me);
 				} else {
-					return;
+					if(otLongDayRuleId != '' && otLongDayRuleId != undefined){
+						me.formFieldValues = me.updateDetailId(me.formFieldValues, false);
+						me.save(me);
+					} else {
+						return;
+					}
 				}
 			}
 
@@ -212,6 +220,9 @@ Ext.define('CapsPay.view.adminview.rules.otlongdayrule.OtLongDayRuleController',
 			} else { // new record saving
 				me.saveFormDetails(me.currentGrid, me.currentForm, me.formFieldValues, false);
 			}
+			
+			// clear the effective date combo
+			me.lookupReference('effectiveDateList').getStore().removeAll();
 		}
 	},
 	
@@ -235,6 +246,12 @@ Ext.define('CapsPay.view.adminview.rules.otlongdayrule.OtLongDayRuleController',
 		this.lookupReference('effectiveDateList').getStore().removeAll();
 		this.lookupReference('otLongDayRuleForm').reset();
 	},
+	
+	onRefreshBtnClick : function(btn) {
+		this.lookupReference('effectiveDateList').getStore().removeAll();
+		this.reloadGrid(this.lookupReference('otLongDayRuleGrid'), this.lookupReference('otLongDayRuleForm'));
+	},
+	
 	isValidContent : function() { 
 			if ((this.lookupReference('day5TypeCombo').getRawValue() == 'DAY')) {
 				if (!(this.lookupReference('day5PenaltyCombo').getRawValue() == 'GUAR') && !(this.lookupReference('day5PenaltyCombo').getRawValue() == 'MC')) {
