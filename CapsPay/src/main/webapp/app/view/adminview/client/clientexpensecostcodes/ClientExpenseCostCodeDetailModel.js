@@ -26,17 +26,12 @@ Ext.define('CapsPay.view.adminview.client.clientexpensecostcodes.ClientExpenseCo
 								}
 							}
 						},
-						contractList : {
+						contractComboListForClient : {
 							model : 'CapsPay.model.setup.Contracts',
-							autoLoad : true,
+							autoLoad : false,
 							proxy : {
 								type : 'ajax',
-								url : 'contractController/getContractComboList',
-								extraParams : {
-									filterByParam : 'deleted',
-									orderByParam1 : 'contractName',
-									orderByParam2 : 'contractType'
-								},
+								url : 'contractController/getContractComboListForClient',
 								reader : {
 									type : 'json',
 									rootProperty : ''
