@@ -61,6 +61,7 @@ Ext.define('CapsPay.view.adminview.rules.sicktimeaccrualrules.SickTimeAccrualRul
 								//maxWidth : 300,
 								allowBlank : false,
 								maxLength : 45,
+								reference : 'ruleNameCmb',
 								name : 'ruleName'
 							}, {
 								xtype : 'combo',
