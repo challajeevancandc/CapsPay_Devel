@@ -10,7 +10,7 @@
 		t1.in_time_of_day AS inTimeOfDay,
 		t1.out_time_of_day AS outTimeOfDay,
 		t1.change_into AS isChangeInto,
-		t1.change_out AS changeOisChangeOutut,
+		t1.change_out AS isChangeOut,
 		t1.elapsed_hrs AS elapsedHours,
 		t1.elapsed_hrs_condition AS elapsedHoursCondition,
 		t1.affects_current_day AS isAffectsCurrentDay,
