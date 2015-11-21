@@ -260,6 +260,30 @@ Ext.define('CapsPay.view.adminview.rules.otrules.OtRuleController', {
 				this.lookupReference('otRulesGrid'),this.lookupReference('otRulesForm').getForm(), me.formFieldValues);
 	},
 	
+	//Common code to display the confirmation message before submision of form
+	showConfirmation : function(confirmationMsg, title, operation, currentGrid,	currentForm, formFieldValues, isGridListRefresh) {
+		var me = this;
+		Ext.Msg.show({
+			title : (title != "") ? title : 'Confirm?',
+			msg : (confirmationMsg != "") ? confirmationMsg	: 'Are you sure you want to delete this row?',
+			buttons : Ext.Msg.YESNO,
+			icon : Ext.Msg.QUESTION,
+			fn : function(btn) {
+				if (btn === 'yes') {
+					//Showing the progress bar
+					me.showProgressWindow('Updating, please wait...', 'Updating...');
+					//submiting the record
+					me.submitFormDetails(operation, currentGrid, currentForm, formFieldValues, isGridListRefresh);
+					// clear the effective date combo
+					me.lookupReference('effectiveDateList').getStore().removeAll();
+				} else {
+					return;
+				}
+			}
+
+		});
+	},
+	
 		
 	onClearBtnClick : function() {
 		this.formFieldValues = '';

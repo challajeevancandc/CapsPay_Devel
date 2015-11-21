@@ -20,7 +20,7 @@ Ext.define('CapsPay.view.adminview.rules.changeofday.ChangeOfDayController', {
 	onEffectiveDateSelect : function(combo, record, eOpts){
 		Helper.showProgressWin('Loading...','Please wait...');
 		this.lookupReference('effectiveDate').setValue(record.get('effectiveDate'));
-		this.fetchChangeOfDayDetail(this.changeOfDayId, record.get('effectiveDate').toString());
+		this.fetchChangeOfDayDetail(this.changeOfDayRuleId, record.get('effectiveDate').toString());
 		this.currentEffectiveDate = record.get('effectiveDate');//Ext.util.Format.date(new Date(record.get('effectiveDate')), Helper.getDefaultDateFormat());
 	},
 	
@@ -202,6 +202,30 @@ Ext.define('CapsPay.view.adminview.rules.changeofday.ChangeOfDayController', {
 		// code to copy record
 		this.showConfirmation('Confirm that you want to copy this row to "'+ copyRuleName + '"?', 'Confirm?',Helper.COPY_OPERATION,
 				this.lookupReference('changeOfDayGrid'),this.lookupReference('changeOfDayForm').getForm(), me.formFieldValues);
+	},
+	
+	//Common code to display the confirmation message before submision of form
+	showConfirmation : function(confirmationMsg, title, operation, currentGrid,	currentForm, formFieldValues, isGridListRefresh) {
+		var me = this;
+		Ext.Msg.show({
+			title : (title != "") ? title : 'Confirm?',
+			msg : (confirmationMsg != "") ? confirmationMsg	: 'Are you sure you want to delete this row?',
+			buttons : Ext.Msg.YESNO,
+			icon : Ext.Msg.QUESTION,
+			fn : function(btn) {
+				if (btn === 'yes') {
+					//Showing the progress bar
+					me.showProgressWindow('Updating, please wait...', 'Updating...');
+					//submiting the record
+					me.submitFormDetails(operation, currentGrid, currentForm, formFieldValues, isGridListRefresh);
+					// clear the effective date combo
+					me.lookupReference('effectiveDateList').getStore().removeAll();
+				} else {
+					return;
+				}
+			}
+
+		});
 	},
 	
 	save : function(controller){
