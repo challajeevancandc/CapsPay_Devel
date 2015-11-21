@@ -123,22 +123,22 @@ Ext.define('CapsPay.view.adminview.rules.mprules.MPRulesController', {
 					if(recordIndex > -1){
 						Helper.showMessage('Information','That effective date already exist - select it from the drop-down before making changes',null,Ext.MessageBox.INFO);
 					} else { // create new effective date
-						this.formFieldValues = me.updateDetailId(this.formFieldValues, true);
-						me.getConfirmation('Do you want to create a new effective-dated row?','Confirm');
+						//this.formFieldValues = me.updateDetailId(this.formFieldValues, true);
+						me.getConfirmation('Do you want to create a new effective-dated row?','Confirm' ,me.formFieldValues.mpRuleId);
 					}
 				} else { // update record
 					me.save(me);
 				}
 			}
 			else{ //new record 
-				me.getConfirmation('Do you want to create a new effective-dated row?','Confirm');
+				me.getConfirmation('Do you want to create a new effective-dated row?','Confirm' , me.formFieldValues.mpRuleId);
 			}
 		}
 			
 	},
 	
 	//Common code to display the confirmation message before submision of form
-	getConfirmation : function(confirmationMsg, title) {
+	getConfirmation : function(confirmationMsg, title, mpRuleId) {
 		var me = this;
 		Ext.Msg.show({
 			title : (title != "") ? title : 'Confirm?',
@@ -148,22 +148,34 @@ Ext.define('CapsPay.view.adminview.rules.mprules.MPRulesController', {
 			fn : function(btn) {
 				if (btn === 'yes') {
 					//submiting the record
+					if(mpRuleId != '' && mpRuleId != undefined) {
+						me.formFieldValues = me.updateDetailId(me.formFieldValues, true);
+					}
 					me.save(me);
 				} else {
-					return;
+					if(mpRuleId != '' && mpRuleId != undefined) {
+						me.formFieldValues = me.updateDetailId(me.formFieldValues, false);
+						me.save(me);
+					} else {
+						return;
+					}
 				}
 			}
 
 		});
 	},
-	updateDetailId : function(formValues , isNewRecordUnderSameChangeOfDayRuleId){
-		if(isNewRecordUnderSameChangeOfDayRuleId){
+	updateDetailId : function(formValues , isNewRecordUnderSameMpRuleId) {
 			var mpRuleDetailList = formValues.mpRuleHeaderDto.mpRuleHeaderDetailDtoList;
 			for(var i = 0 ; i < mpRuleDetailList.length ; i++){
 				mpRuleDetailList[i].mpRuleDetailId = null;
-			} 
-		}
-		return formValues;
+				if (isNewRecordUnderSameMpRuleId) {
+					//mpRuleDetailList[i].mpRuleDetailId = null;
+					mpRuleDetailList[i].mpRuleMealId = null;
+					formValues.mpRuleHeaderDto.mpRuleDetailId = null;
+				}
+			}
+			return formValues;
+		
 	},
 	
 	prepareRequestObject : function(){
@@ -224,6 +236,7 @@ Ext.define('CapsPay.view.adminview.rules.mprules.MPRulesController', {
 			} else { // new record saving
 				me.saveFormDetails(me.currentGrid, me.currentForm, me.formFieldValues, false);
 			}
+			me.lookupReference('effectiveDateList').getStore().removeAll();
 		}
 	},
 	
