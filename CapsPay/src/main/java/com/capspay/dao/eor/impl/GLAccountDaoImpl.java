@@ -51,7 +51,6 @@ public class GLAccountDaoImpl implements GLAccountDao {
 		else {
 			orderCols = "t1.GL_ACCT " + sortDirection;
 		} 
-		System.out.println(orderCols);
 		Map<String, Object> parameterMap = new HashMap<String, Object>();
 		parameterMap.put("orderCols", orderCols);
 		parameterMap.put("startIndex", startIndex);

@@ -17,9 +17,9 @@ Ext.define('CapsPay.view.adminview.setup.feetype.FeeTypeModel', {
 			remoteSort : true,
 			pageSize : 100,
 			startIndex : 0,
-			remoteFilter : false,
+			remoteFilter : true,
 			sorters : [ {
-				property : 'description',
+				property : 'feeType',
 				direction : 'asc'
 			} ],
 			proxy : {
