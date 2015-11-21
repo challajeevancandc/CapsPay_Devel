@@ -161,21 +161,21 @@ Ext.define('CapsPay.view.adminview.rules.consecdayrules.ConsecDayRulesController
 					if(recordIndex > -1){
 						Helper.showMessage('Information','That effective date already exist - select it from the drop-down before making changes',null,Ext.MessageBox.INFO);
 					} else { // create new effective date
-						this.formFieldValues = me.updateDetailId(this.formFieldValues, true);
-						me.getConfirmation('Do you want to create a new effective-dated row?','Confirm');
+						//this.formFieldValues = me.updateDetailId(this.formFieldValues, true);
+						me.getConfirmation('Do you want to create a new effective-dated row?','Confirm', me.formFieldValues.consecutiveDayRuleId);
 					}
 				} else { // update record
 					me.save(me);
 				}
 			}
 			else{ //new record 
-				me.getConfirmation('Do you want to create a new effective-dated row?','Confirm');
+				me.getConfirmation('Do you want to create a new effective-dated row?','Confirm', me.formFieldValues.consecutiveDayRuleId);
 			}
 		}
 	},
 	
 	//Common code to display the confirmation message before submision of form
-	getConfirmation : function(confirmationMsg, title) {
+	getConfirmation : function(confirmationMsg, title, consecutiveDayRuleId) {
 		var me = this;
 		Ext.Msg.show({
 			title : (title != "") ? title : 'Confirm?',
@@ -185,9 +185,17 @@ Ext.define('CapsPay.view.adminview.rules.consecdayrules.ConsecDayRulesController
 			fn : function(btn) {
 				if (btn === 'yes') {
 					//submiting the record
+					if(consecutiveDayRuleId != '' && consecutiveDayRuleId != undefined) {
+						me.formFieldValues = me.updateDetailId(me.formFieldValues, true);
+					}
 					me.save(me);
 				} else {
-					return;
+					if(consecutiveDayRuleId != '' && consecutiveDayRuleId != undefined){
+						me.formFieldValues = me.updateDetailId(me.formFieldValues, false);
+						me.save(me);
+					} else {
+						return;
+					}
 				}
 			}
 
@@ -266,6 +274,8 @@ Ext.define('CapsPay.view.adminview.rules.consecdayrules.ConsecDayRulesController
 			me.enableAndDisablePayBandDependentField('payBandCombo2', 'payCodeCombo2', 'payRateSrcCombo2', 'payHoursField2');
 			me.enableAndDisablePayBandDependentField('payBandCombo3', 'payCodeCombo3', 'payRateSrcCombo3', 'payHoursField3');
 			me.enableAndDisablePayBandDependentField('payBandCombo4', 'payCodeCombo4', 'payRateSrcCombo4', 'payHoursField4');
+			// clear the effective date combo
+			me.lookupReference('effectiveDateList').getStore().removeAll();
 		}
 	},
 	
@@ -301,6 +311,8 @@ Ext.define('CapsPay.view.adminview.rules.consecdayrules.ConsecDayRulesController
 	onRefreshBtnClick : function(btn) {
 		this.reloadGrid(this.lookupReference(this.getView().gridReference),	this.lookupReference(this.getView().formReference));
 		var me = this;
+		// clear the effective date combo
+		me.lookupReference('effectiveDateList').getStore().removeAll();
 		me.enableAndDisablePayBandDependentField('payBandCombo1', 'payCodeCombo1', 'payRateSrcCombo1', 'payHoursField1');
 		me.enableAndDisablePayBandDependentField('payBandCombo2', 'payCodeCombo2', 'payRateSrcCombo2', 'payHoursField2');
 		me.enableAndDisablePayBandDependentField('payBandCombo3', 'payCodeCombo3', 'payRateSrcCombo3', 'payHoursField3');
