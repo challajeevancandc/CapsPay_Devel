@@ -48,9 +48,6 @@ Ext.define('CapsPay.view.adminview.rules.changeofday.ChangeOfDayController', {
 			changeOfDayEfectiveDateComboStore.load(function(records,operation,success){
 				if(success){
 					if(records.length > 0){
-						/*me.lookupReference('effectiveDateList').setValue(changeOfDayEfectiveDateComboStore.first().data.effectiveDate);
-						me.lookupReference('effectiveDate').setValue(changeOfDayEfectiveDateComboStore.first().data.effectiveDate);*/
-						
 						//load change of day rule detail
 						me.fetchChangeOfDayDetail(selectedRecord.get('changeOfDayRuleId'), null);
 					}
@@ -208,6 +205,8 @@ Ext.define('CapsPay.view.adminview.rules.changeofday.ChangeOfDayController', {
 			} else { // new record saving
 				me.saveFormDetails(me.currentGrid, me.currentForm, me.formFieldValues, false);
 			}
+			// clear the effective date combo
+			me.lookupReference('effectiveDateList').getStore().removeAll();
 		}
 	},
 	
