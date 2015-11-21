@@ -14,6 +14,21 @@ Ext.define('CapsPay.view.adminview.client.clientotherpaycostcodes.ClientOtherPay
 	mixins : [ 'CapsPay.util.CommonToolbarFunction' ],
 	alias : 'controller.client-clientotherpaycostcodedetail-viewctrl',
 	selectedGridRecord : null,
+	
+	populateContractComboListForClient : function(cmb, rec, eOpts) {
+		var me = this;
+		var clientCmb = Ext.ComponentQuery.query('#headerClientComboItemId')[0];
+		var contractType = Ext.ComponentQuery.query('#headerClientComboItemId')[0].getSelectedRecord().get('clientType');
+		var store = me.getStore('contractComboListForClient');
+		if (clientCmb.getValue()) {
+			store.getProxy().setExtraParams({
+				'clientId' : clientCmb.getValue(),
+				'contractType' : contractType
+			});
+			store.load();
+		}
+	}, 
+	
 	onContractSelect : function(cmb, rec, eOpts) {
 		this.loadOtherCostCodeMappingList(true);
 	},

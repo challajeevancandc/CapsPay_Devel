@@ -15,7 +15,8 @@ Ext.define('CapsPay.view.adminview.client.clientotherpaycostcodes.ClientOtherPay
 					             'CapsPay.model.setup.ContractUnionScheduleOccupation',
 					             'CapsPay.model.system.HireLocation',
 					             'CapsPay.model.system.WorkZone',
-					             'CapsPay.model.system.OtherPayDefinition'
+					             'CapsPay.model.system.OtherPayDefinition',
+					             'CapsPay.model.setup.Contracts'
 					             ],
 					stores : {
 						clientOtherPayCostCodeMappingList : {
@@ -24,6 +25,18 @@ Ext.define('CapsPay.view.adminview.client.clientotherpaycostcodes.ClientOtherPay
 							proxy : {
 								type : 'ajax',
 								url : 'clientOtherPayCostCodeController/getClientOtherPayCostCodeList',
+								reader : {
+									type : 'json',
+									rootProperty : ''
+								}
+							}
+						},
+						contractComboListForClient : {
+							model : 'CapsPay.model.setup.Contracts',
+							autoLoad : false,
+							proxy : {
+								type : 'ajax',
+								url : 'contractController/getContractComboListForClient',
 								reader : {
 									type : 'json',
 									rootProperty : ''

@@ -52,7 +52,7 @@ Ext.define('CapsPay.view.adminview.client.clientotherpaycostcodes.ClientOtherPay
 										minWidth : 300
 									},
 									bind : {
-										store : '{contractList}'
+										store : '{contractComboListForClient}'
 									},
 									listeners : {
 										select : 'onContractSelect'
@@ -226,5 +226,8 @@ Ext.define('CapsPay.view.adminview.client.clientotherpaycostcodes.ClientOtherPay
 						reference : 'clientOtherPayCostCodeForm'
 					}
 
-					]
+					],
+					listeners:{
+						afterrender : 'populateContractComboListForClient'
+					}
 				});
