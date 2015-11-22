@@ -25,15 +25,15 @@ import com.capspay.model.system.Location;
 
 @Repository
 public class LocationDaoImpl implements LocationDao {
-	
+
 	private static final Logger logger = LoggerFactory.getLogger(LocationDaoImpl.class);
-	
+
 	@PersistenceContext
 	private EntityManager entityManager;
 
 	@Autowired
 	private SqlSessionTemplate sessionTemplate;
-	
+
 	@Override
 	public List<LocationDto> getAllLocationDetails() {
 		logger.info("LocationDaoImpl -> getAllLocationDetails");
@@ -42,21 +42,12 @@ public class LocationDaoImpl implements LocationDao {
 		return locationList;
 	}
 
-	/**
-	 * saving or update Location data to database .
-	 */
 	@Override
 	public Location saveOrUpdateLocation(Location location) {
 		logger.info("LocationDaoImpl -> saveOrUpdateLocation");
 		location = entityManager.merge(location);
 		return location;
 	}
-
-	/**
-	 * to get the all Location Combo list
-	 * 
-	 * @author svangara
-	 */
 
 	@Override
 	@SuppressWarnings("unchecked")
@@ -67,5 +58,12 @@ public class LocationDaoImpl implements LocationDao {
 		return arrayLocationComboList;
 	}
 
+	public void setEntityManager(EntityManager entityManager) {
+		this.entityManager = entityManager;
+	}
+
+	public void setSessionTemplate(SqlSessionTemplate sessionTemplate) {
+		this.sessionTemplate = sessionTemplate;
+	}
 
 }

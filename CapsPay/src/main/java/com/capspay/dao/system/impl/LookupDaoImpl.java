@@ -26,13 +26,13 @@ import com.capspay.model.system.Lookup;
 @Repository
 public class LookupDaoImpl implements LookupDao {
 	private static final Logger logger = LoggerFactory.getLogger(LookupDaoImpl.class);
-	
+
 	@PersistenceContext
 	private EntityManager entityManager;
 
 	@Autowired
 	private SqlSessionTemplate sessionTemplate;
-	
+
 	@Override
 	public List<LookupDto> getAllLookupDetails() {
 		logger.info("LookupDaoImpl -> getAllLookupDetails");
@@ -41,9 +41,6 @@ public class LookupDaoImpl implements LookupDao {
 		return lookupList;
 	}
 
-	/**
-	 * saving or update lookup data to database .
-	 */
 	@Override
 	public Lookup addLookupForm(Lookup lookup) {
 		logger.info("LookupDaoImpl -> addLookupForm");
@@ -51,22 +48,11 @@ public class LookupDaoImpl implements LookupDao {
 		return lookup;
 	}
 
-	/**
-	 * This is common code to get the list of values of lookup table for combo
-	 * field based upon some filter criteria
-	 * 
-	 * @author svangara
-	 */
-
 	@Override
 	public List<LookupComboDto> getLookupComboList(String lookupName) {
 		logger.info("LookupDaoImpl -> getLookupComboList");
 		List<LookupComboDto> lookupComboList = new ArrayList<LookupComboDto>();
-		try {
-			lookupComboList = sessionTemplate.selectList("lookUpTableComboSqlMap.getLookUpTableComboList", lookupName);
-		} catch (Exception e) {
-			e.printStackTrace();
-		}
+		lookupComboList = sessionTemplate.selectList("lookUpTableComboSqlMap.getLookUpTableComboList",lookupName);
 		return lookupComboList;
 	}
 

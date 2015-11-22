@@ -17,16 +17,11 @@ import com.capspay.model.system.SystemPrinter;
 
 @Repository
 public class SystemPrinterDaoImpl implements SystemPrinterDao {
-	
+
 	private static final Logger logger = LoggerFactory.getLogger(SystemPrinterDaoImpl.class);
-	
+
 	@PersistenceContext
 	private EntityManager entityManager;
-	
-	/**
-	 * get all SystemPrinter values from database and assign it to list of
-	 * SystemPrinter dtos.
-	 */
 
 	@SuppressWarnings("unchecked")
 	@Override
@@ -38,10 +33,6 @@ public class SystemPrinterDaoImpl implements SystemPrinterDao {
 		systemPrinter = query.getResultList();
 		return systemPrinter;
 	}
-	
-	/**
-	 * adding/updating/deleting SystemPrinter values to database.
-	 */
 
 	@Override
 	public SystemPrinter saveOrUpateSystemPrinters(SystemPrinter systemPrinter) {
@@ -50,10 +41,6 @@ public class SystemPrinterDaoImpl implements SystemPrinterDao {
 		return systemPrinter;
 	}
 
-	/**
-	 * Get office information based upon officeId
-	 */
-	
 	@Override
 	public Office getOfficeById(final Long officeId) {
 		logger.info("SystemPrinterDaoImpl -> getOfficeById");
@@ -61,6 +48,7 @@ public class SystemPrinterDaoImpl implements SystemPrinterDao {
 		office = (Office) entityManager.find(Office.class, officeId);
 		return office;
 	}
+
 	public void setEntityManager(EntityManager entityManager) {
 		this.entityManager = entityManager;
 	}

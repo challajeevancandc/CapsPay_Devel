@@ -28,7 +28,7 @@ public class HireLocationDaoImpl implements HireLocationDao {
 
 	@PersistenceContext
 	private EntityManager entityManager;
-	
+
 	@Autowired
 	private SqlSessionTemplate sessionTemplate;
 
@@ -40,21 +40,12 @@ public class HireLocationDaoImpl implements HireLocationDao {
 		return hireLocationList;
 	}
 
-	/**
-	 * saving or update Hire Location data to database .
-	 */
 	@Override
 	public HireLocation saveOrUpdateHireLocation(HireLocation hireLocation) {
 		logger.info("HireLocationDaoImpl -> saveOrUpdateHireLocation");
-	    hireLocation = entityManager.merge(hireLocation);
+		hireLocation = entityManager.merge(hireLocation);
 		return hireLocation;
 	}
-
-	/**
-	 * to get the all Hire location list
-	 * 
-	 * @author kshahu
-	 */
 
 	@Override
 	@SuppressWarnings("unchecked")
@@ -63,6 +54,14 @@ public class HireLocationDaoImpl implements HireLocationDao {
 		logger.info("HireLocationDaoImpl -> getHireLocationComboList");
 		hireLocationArray = entityManager.createNamedQuery(HireLocation.GET_HIRE_LOCATION_COMBO_LIST).getResultList();
 		return hireLocationArray;
+	}
+
+	public void setEntityManager(EntityManager entityManager) {
+		this.entityManager = entityManager;
+	}
+
+	public void setSessionTemplate(SqlSessionTemplate sessionTemplate) {
+		this.sessionTemplate = sessionTemplate;
 	}
 
 }

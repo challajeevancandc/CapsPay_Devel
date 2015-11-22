@@ -25,10 +25,10 @@ import com.capspay.model.system.WcMapping;
 @Repository
 public class WcMappingDaoImpl implements WcMappingDao {
 	private static final Logger logger = LoggerFactory.getLogger(WcMappingDaoImpl.class);
-	
+
 	@PersistenceContext
 	private EntityManager entityManager;
-	
+
 	@Autowired
 	private SqlSessionTemplate sessionTemplate;
 
@@ -36,20 +36,22 @@ public class WcMappingDaoImpl implements WcMappingDao {
 	public List<WcMappingDto> getAllWcMappingList(Long workersCompensationId) {
 		logger.info("WcMappingDaoImpl -> getAllWcMappingList");
 		List<WcMappingDto> wcMappingList = new ArrayList<WcMappingDto>();
-		wcMappingList = sessionTemplate.selectList("wcMappingSqlMap.getWcMappingList",workersCompensationId);
+		wcMappingList = sessionTemplate.selectList("wcMappingSqlMap.getWcMappingList", workersCompensationId);
 		return wcMappingList;
 	}
-	
-	/**
-	 * saving or update Wc Mapping data to database .
-	 */
+
 	@Override
 	public WcMapping saveOrUpdateWcMapping(WcMapping wcMapping) {
+		logger.info("WcMappingDaoImpl -> saveOrUpdateWcMapping");
 		wcMapping = entityManager.merge(wcMapping);
 		return wcMapping;
 	}
-	
+
 	public void setEntityManager(EntityManager entityManager) {
 		this.entityManager = entityManager;
+	}
+
+	public void setSessionTemplate(SqlSessionTemplate sessionTemplate) {
+		this.sessionTemplate = sessionTemplate;
 	}
 }

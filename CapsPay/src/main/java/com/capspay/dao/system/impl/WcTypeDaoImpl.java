@@ -28,10 +28,10 @@ import com.capspay.model.system.WcType;
 public class WcTypeDaoImpl implements WcTypeDao {
 
 	private static final Logger logger = LoggerFactory.getLogger(WcTypeDaoImpl.class);
-	
+
 	@PersistenceContext
 	private EntityManager entityManager;
-	
+
 	@Autowired
 	private SqlSessionTemplate sessionTemplate;
 
@@ -43,35 +43,27 @@ public class WcTypeDaoImpl implements WcTypeDao {
 		return wcTypeList;
 	}
 
-	/**
-	 * saving or update Wc Type data to database .
-	 */
 	@Override
 	public WcType saveOrUpdateWcType(WcType wcType) {
+		logger.info("WcTypeDaoImpl -> saveOrUpdateWcType");
 		wcType = entityManager.merge(wcType);
 		return wcType;
 	}
 
-	/**
-	 * to get the all Wc Type combo list by contract Type
-	 * 
-	 * @author svangara
-	 */
-
 	@Override
 	public List<WcTypeComboDto> getWcTypeComboListByContractType(String contractType) {
-		
+
 		List<WcTypeComboDto> wcTypeComboDtoList = new ArrayList<WcTypeComboDto>();
 		if (contractType == null) {
 			logger.info("WcTypeDaoImpl -> getWcTypeComboList");
 			wcTypeComboDtoList = sessionTemplate.selectList("wcTypeComboSqlMap.getWcTypeComboList");
 		} else {
 			logger.info("WcTypeDaoImpl -> getWcTypeComboListByContractType");
-			wcTypeComboDtoList = sessionTemplate.selectList("wcTypeComboSqlMap.getWcTypeComboListByContractType",contractType);
+			wcTypeComboDtoList = sessionTemplate.selectList("wcTypeComboSqlMap.getWcTypeComboListByContractType", contractType);
 		}
 		return wcTypeComboDtoList;
 	}
-	
+
 	public void setEntityManager(EntityManager entityManager) {
 		this.entityManager = entityManager;
 	}
@@ -79,5 +71,5 @@ public class WcTypeDaoImpl implements WcTypeDao {
 	public void setSessionTemplate(SqlSessionTemplate sessionTemplate) {
 		this.sessionTemplate = sessionTemplate;
 	}
-	
+
 }

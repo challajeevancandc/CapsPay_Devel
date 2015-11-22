@@ -32,9 +32,6 @@ public class PayTypeMappingDaoImpl implements PayTypeMappingDao {
 		return payTypeMappingList;
 	}
 
-	/**
-	 * saving or update PayType Mapping data to database .
-	 */
 	@Override
 	public PayTypeMapping saveOrUpdatePayTypeMapping(PayTypeMapping payTypeMapping) {
 		logger.info("PayTypeMappingDaoImpl -> save PayTypeMapping");
@@ -44,6 +41,10 @@ public class PayTypeMappingDaoImpl implements PayTypeMappingDao {
 
 	public void setEntityManager(EntityManager entityManager) {
 		this.entityManager = entityManager;
+	}
+
+	public void setSessionTemplate(SqlSessionTemplate sessionTemplate) {
+		this.sessionTemplate = sessionTemplate;
 	}
 
 }

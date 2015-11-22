@@ -20,17 +20,13 @@ import com.capspay.model.system.OtherPayScaleRate;
 public class OtherPayDefinitionDaoImpl implements OtherPayDefinitionDao {
 
 	private static final Logger logger = LoggerFactory.getLogger(OtherPayDefinitionDaoImpl.class);
-	
-	
+
 	@PersistenceContext
 	private EntityManager entityManager;
-	
+
 	@Autowired
 	private SqlSessionTemplate sessionTemplate;
 
-	/**
-	 * To Get OtherPayDefinition List
-	 */
 	@SuppressWarnings("unchecked")
 	@Override
 	public List<OtherPayDefinition> getOtherPayDefinitionList() {
@@ -38,47 +34,25 @@ public class OtherPayDefinitionDaoImpl implements OtherPayDefinitionDao {
 		return entityManager.createNamedQuery(OtherPayDefinition.GET_OTHER_PAY_DEFINITION_LIST).getResultList();
 	}
 
-	/**
-	 * saving or update OtherPayDefinition data to database .
-	 */
 	@Override
 	public OtherPayDefinition saveOrUpdateOtherPayDefinition(OtherPayDefinition otherPayDefinition) {
 		logger.info("OtherPayDefinitionDaoImpl -> saveOrUpdateOtherPayDefinition");
 		otherPayDefinition = entityManager.merge(otherPayDefinition);
 		return otherPayDefinition;
 	}
-	
-	/**
-	 * saving or update OtherPayScaleRate data to database .
-	 */
+
 	@Override
 	public OtherPayScaleRate saveOrUpdateOtherPayScaleRate(OtherPayScaleRate otherPayScaleRate) {
 		logger.info("OtherPayDefinitionDaoImpl -> saveOrUpdateOtherPayDefinition");
 		otherPayScaleRate = entityManager.merge(otherPayScaleRate);
 		return otherPayScaleRate;
 	}
-	
-	/**
-	 * To Get OtherPayDefinition Combo List
-	 */
+
 	@Override
 	public List<OtherPayDefinitionComboDto> getOtherPayDefinitionComboList() {
 		logger.info("OtherPayDefinitionDaoImpl -> getOtherPayDefinitionComboList");
 		return sessionTemplate.selectList("otherPayDefinitionComboSqlMap.getOtherPayComboList");
 	}
-	
-	/**
-	 * To Get OtherPayDefinition Record By Id 
-	 */
-	/*@Override
-	public OtherPayDefinitionDto getOtherPayDefinitionListById(Long otherPayDefinitionId) {
-		logger.info("OtherPayDefinitionDaoImpl -> getOtherPayDefinitionListById");
-		OtherPayDefinitionDto otherPayDefinitionDto = new OtherPayDefinitionDto();
-		Query query = entityManager.createNamedQuery(OtherPayDefinition.GET_OTHER_PAY_DEFINITION_LIST_BY_ID);
-		query.setParameter("otherPayDefinitionId", otherPayDefinitionId);
-		otherPayDefinitionDto = (OtherPayDefinitionDto) query.getSingleResult();
-		return otherPayDefinitionDto;
-	}*/
 
 	public void setEntityManager(EntityManager entityManager) {
 		this.entityManager = entityManager;
@@ -87,6 +61,5 @@ public class OtherPayDefinitionDaoImpl implements OtherPayDefinitionDao {
 	public void setSessionTemplate(SqlSessionTemplate sessionTemplate) {
 		this.sessionTemplate = sessionTemplate;
 	}
-	
 
 }

@@ -22,18 +22,13 @@ import com.capspay.model.system.WorkZone;
 @Repository
 public class WorkZoneDaoImpl implements WorkZoneDao {
 
-private static final Logger logger = LoggerFactory.getLogger(WorkZoneDaoImpl.class);
-	
+	private static final Logger logger = LoggerFactory.getLogger(WorkZoneDaoImpl.class);
+
 	@PersistenceContext
 	private EntityManager entityManager;
-	
+
 	@Autowired
 	private SqlSessionTemplate sessionTemplate;
-	
-	/**
-	 * get all WorkZone values from database and assign it to list of
-	 * WorkZone dtos.
-	 */
 
 	@SuppressWarnings("unchecked")
 	@Override
@@ -51,10 +46,6 @@ private static final Logger logger = LoggerFactory.getLogger(WorkZoneDaoImpl.cla
 		workZoneList = query.getResultList();
 		return workZoneList;
 	}
-	
-	/**
-	 * adding/updating/deleting  WorkZone values to database.
-	 */
 
 	@Override
 	public WorkZone saveOrUpateWorkZone(WorkZone workZone) {
@@ -62,9 +53,9 @@ private static final Logger logger = LoggerFactory.getLogger(WorkZoneDaoImpl.cla
 		workZone = entityManager.merge(workZone);
 		return workZone;
 	}
-	
+
 	@Override
-	public List<WorkZoneDto> getWorkZoneComboList(final String contractType,final Long unionLocalId) {
+	public List<WorkZoneDto> getWorkZoneComboList(final String contractType, final Long unionLocalId) {
 		logger.info("WorkZoneServiceImpl -> getWorkZoneComboList");
 		List<WorkZoneDto> WorkZoneDtoList = new ArrayList<WorkZoneDto>();
 		Map<String, Object> params = new HashMap<String, Object>();
@@ -73,9 +64,13 @@ private static final Logger logger = LoggerFactory.getLogger(WorkZoneDaoImpl.cla
 		WorkZoneDtoList = sessionTemplate.selectList("workZoneComboSqlMap.getWorkZoneComboList", params);
 		return WorkZoneDtoList;
 	}
-	
 
 	public void setEntityManager(EntityManager entityManager) {
 		this.entityManager = entityManager;
 	}
+
+	public void setSessionTemplate(SqlSessionTemplate sessionTemplate) {
+		this.sessionTemplate = sessionTemplate;
+	}
+
 }
