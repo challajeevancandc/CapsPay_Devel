@@ -7,21 +7,21 @@ import java.util.List;
 public class OtherPayDefinitionDto implements Serializable {
 
 	private static final long serialVersionUID = 6930228007874833527L;
-	
-	private Long	otherPayDefinitionId;
-	private String	otherPayCode;
-	private String	description;
-	private String	otherPayDescription;
-	private String	amPayCode; 
-	private Double	scaleRate;
-	private Integer	isAffectsOtRate;
+
+	private Long otherPayDefinitionId;
+	private String otherPayCode;
+	private String description;
+	private String otherPayDescription;
+	private String amPayCode;
+	private Double scaleRate;
+	private Integer isAffectsOtRate;
 	private Integer isPayUsingOccScaleRate;
 	private Integer deleted;
 	private Integer updateCount;
-	private Date 	updateDatetime;
-	private Integer	updateUser;
-	private Integer	isSupplementalPay;
-	
+	private Date updateDatetime;
+	private Integer updateUser;
+	private Integer isSupplementalPay;
+
 	private List<OtherPayScaleRateDto> otherPayScaleRateList;
 
 	public Long getOtherPayDefinitionId() {

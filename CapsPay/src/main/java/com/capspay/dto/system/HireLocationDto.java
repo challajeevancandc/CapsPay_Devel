@@ -79,6 +79,5 @@ public class HireLocationDto implements Serializable {
 	public void setUserId(String userId) {
 		this.userId = userId;
 	}
-	
 
 }

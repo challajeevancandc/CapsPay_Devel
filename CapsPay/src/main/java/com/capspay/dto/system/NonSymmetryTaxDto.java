@@ -60,7 +60,7 @@ public class NonSymmetryTaxDto implements Serializable {
 	private String corpCode;
 	private String employeeType;
 	private String userId;
-	
+
 	private List<NonSymmetryTaxClientDto> nonSymmetryTaxClientDtoList;
 
 	public Long getNonSymmetryTaxId() {
@@ -99,7 +99,8 @@ public class NonSymmetryTaxDto implements Serializable {
 		return isAllEmployeeTypesExceptCorporation;
 	}
 
-	public void setIsAllEmployeeTypesExceptCorporation(Integer isAllEmployeeTypesExceptCorporation) {
+	public void setIsAllEmployeeTypesExceptCorporation(
+			Integer isAllEmployeeTypesExceptCorporation) {
 		this.isAllEmployeeTypesExceptCorporation = isAllEmployeeTypesExceptCorporation;
 	}
 
@@ -347,7 +348,8 @@ public class NonSymmetryTaxDto implements Serializable {
 		return workersCompensationTypeCode;
 	}
 
-	public void setWorkersCompensationTypeCode(String workersCompensationTypeCode) {
+	public void setWorkersCompensationTypeCode(
+			String workersCompensationTypeCode) {
 		this.workersCompensationTypeCode = workersCompensationTypeCode;
 	}
 
@@ -355,7 +357,8 @@ public class NonSymmetryTaxDto implements Serializable {
 		return excludeWorkersCompensationTypeCode;
 	}
 
-	public void setExcludeWorkersCompensationTypeCode(String excludeWorkersCompensationTypeCode) {
+	public void setExcludeWorkersCompensationTypeCode(
+			String excludeWorkersCompensationTypeCode) {
 		this.excludeWorkersCompensationTypeCode = excludeWorkersCompensationTypeCode;
 	}
 
@@ -451,7 +454,8 @@ public class NonSymmetryTaxDto implements Serializable {
 		return nonSymmetryTaxClientDtoList;
 	}
 
-	public void setNonSymmetryTaxClientDtoList(List<NonSymmetryTaxClientDto> nonSymmetryTaxClientDtoList) {
+	public void setNonSymmetryTaxClientDtoList(
+			List<NonSymmetryTaxClientDto> nonSymmetryTaxClientDtoList) {
 		this.nonSymmetryTaxClientDtoList = nonSymmetryTaxClientDtoList;
 	}
 

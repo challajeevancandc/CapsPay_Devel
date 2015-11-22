@@ -5,9 +5,8 @@ import java.util.Date;
 
 public class NonSymmetryTaxLocationDto implements Serializable {
 
-	
 	private static final long serialVersionUID = -9088552390920515745L;
-	
+
 	private Long nonSymmetryTaxLocationId;
 	private Long nonSymmetryTaxId;
 	private Long locationId;
@@ -15,14 +14,13 @@ public class NonSymmetryTaxLocationDto implements Serializable {
 	private int deleted = 0;
 	private int updateCount = 0;
 	private Date updateDatetime;
-	private Integer updateUser; // syssecurityuserId 
+	private Integer updateUser; // syssecurityuserId
 	private String taxTypeDescription;
 	private String locationCode;
 	private String locationName;
 	private String locationState;
 	private String userId; // login userId
-	
-	
+
 	public Long getNonSymmetryTaxLocationId() {
 		return nonSymmetryTaxLocationId;
 	}
