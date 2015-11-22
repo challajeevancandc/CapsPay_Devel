@@ -34,27 +34,6 @@ public class ClientContractServiceImpl extends ConcurrencyControllServiceUtility
 	@Autowired
 	ClientContractDao clientContractDao;
 
-	/*@Override
-	public List<ClientContractDto> getClientContractsList(final Long clientId) throws Exception {
-		logger.info("ClientContractServiceImpl -> gtClientContractsList");
-		try {
-			List<ClientContract> clientContractList = clientContractDao.getClientContractsList(clientId);
-			List<ClientContractDto> result = new ArrayList<ClientContractDto>();
-			
-			for (ClientContract clientContract: clientContractList) {
-				ClientContractDto clientContractDto = new ClientContractDto();
-				BeanUtils.copyProperties(clientContract, clientContractDto);
-				Contract contract = clientContract.getContracts();
-				clientContractDto.setContractName(contract.getContractName());
-				clientContractDto.setContractType(contract.getContractType());
-				result.add(clientContractDto);
-			}
-			return result;
-		} catch (BeansException e) {
-			e.printStackTrace();
-			throw e;
-		}
-	}*/
 	@Override
 	public List<ClientContractDto> getClientContractsList(final Long clientId) throws Exception {
 		logger.info("ClientContractServiceImpl -> gtClientContractsList");
@@ -106,7 +85,6 @@ public class ClientContractServiceImpl extends ConcurrencyControllServiceUtility
 				duplicates = this.clientContractDao.checkDuplicate(clientContractDto.getClientId(), clientContractDto.getContractId());
 			}
 			if (duplicates > 0) {
-//				clientContractDto.setMessage("The contract "+clientContractDto.getContractName()+" has already been added.");
 				clientContractDto.setMessage("The contract has already been added.");
 				clientContractDto.setUpdateCount(-1);
 			} else {
@@ -169,5 +147,10 @@ public class ClientContractServiceImpl extends ConcurrencyControllServiceUtility
 			throw e;
 		}
 	}
+
+	public void setClientContractDao(ClientContractDao clientContractDao) {
+		this.clientContractDao = clientContractDao;
+	}
+	
 
 }

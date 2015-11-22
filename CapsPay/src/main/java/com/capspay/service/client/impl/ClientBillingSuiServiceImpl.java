@@ -1,10 +1,10 @@
 package com.capspay.service.client.impl;
 
 import java.util.ArrayList;
+import java.util.Date;
 import java.util.List;
 
 import org.springframework.transaction.annotation.Transactional;
-
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.BeanUtils;
@@ -19,7 +19,7 @@ import com.capspay.service.common.ConcurrencyControllServiceUtility;
 
 @Service(value = "clientBillingSuiService")
 @Transactional
-public class ClientBillingSuiServiceImpl extends ConcurrencyControllServiceUtility implements ClientBillingSuiService{
+public class ClientBillingSuiServiceImpl extends ConcurrencyControllServiceUtility implements ClientBillingSuiService {
 	
 	private static final Logger logger = LoggerFactory.getLogger(ClientBillingSuiServiceImpl.class);
 
@@ -37,7 +37,6 @@ public class ClientBillingSuiServiceImpl extends ConcurrencyControllServiceUtili
 				BeanUtils.copyProperties(clientBillingSui, clientBillingDto);
 				result.add(clientBillingDto);
 			}
-			
 			return result;
 		} catch (Exception e) {
 			e.printStackTrace();
@@ -54,9 +53,13 @@ public class ClientBillingSuiServiceImpl extends ConcurrencyControllServiceUtili
 				checkConcurrencyControl(clientBillingSui.getUpdateCount(),clientBillingSuiDto.getUpdateCount());
 			}
 			BeanUtils.copyProperties(clientBillingSuiDto, clientBillingSui);
-			if (clientBillingSui.getClientBillingSuiId() <= 0 || clientBillingSui.getClientBillingSuiId().equals("")) {
+			if (clientBillingSui.getClientBillingSuiId() == null || clientBillingSui.getClientBillingSuiId() <= 0 || clientBillingSui.getClientBillingSuiId().equals("")) {
 				clientBillingSui.setClientBillingSuiId(null);
+				clientBillingSui.setUpdateCount(0);
+			} else {
+				clientBillingSui.setUpdateCount(clientBillingSuiDto.getUpdateCount() + 1);
 			}
+			clientBillingSui.setUpdateDatetime(new Date());
 			clientBillingSui = this.clientBillingSuiDao.saveOrUpdateClientBillingSui(clientBillingSui);
 			BeanUtils.copyProperties(clientBillingSui, clientBillingSuiDto);
 			return clientBillingSuiDto;
@@ -68,10 +71,8 @@ public class ClientBillingSuiServiceImpl extends ConcurrencyControllServiceUtili
 
 	/**
 	 * to get the all Year combo from ClientBillingSui
-	 * 
 	 * @author svangara
 	 */
-
 	@Override
 	public List<Object[]> getClientBillingSuiYearComboList(final Long eorId,final String filterParam) throws Exception {
 		logger.info("ClientBillingSuiServiceImpl -> getClientBillingSuiYearComboList");
