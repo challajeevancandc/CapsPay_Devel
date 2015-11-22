@@ -17,57 +17,63 @@ import org.springframework.transaction.annotation.Transactional;
 import com.capspay.dao.system.NonSymmetryTaxLocationDao;
 import com.capspay.dto.system.NonSymmetryTaxLocationDto;
 import com.capspay.model.system.NonSymmetryTaxLocation;
+import com.capspay.service.common.ConcurrencyControllServiceUtility;
 import com.capspay.service.system.NonSymmetryTaxLocationService;
 
 /**
  * @author apuppala
- *
+ * 
  */
 @Service(value = "nonSymmetryTaxLocationService")
 @Transactional
-public class NonSymmetryTaxLocationServiceImpl implements NonSymmetryTaxLocationService {
-	
+public class NonSymmetryTaxLocationServiceImpl extends ConcurrencyControllServiceUtility implements NonSymmetryTaxLocationService {
+
 	private static final Logger logger = LoggerFactory.getLogger(NonSymmetryTaxLocationServiceImpl.class);
 
 	@Autowired
-	NonSymmetryTaxLocationDao nonSymmetryTaxLocationDao; 
-	/**
-	 * get all Non-Symmetry Tax Location list of system section(admin)
-	 * 
-	 * @return NonSymmetryTaxLocationDto
-	 */
+	NonSymmetryTaxLocationDao nonSymmetryTaxLocationDao;
+
 	@Override
-	public List<NonSymmetryTaxLocationDto> getNonSymmetryTaxLocationList() {
+	public List<NonSymmetryTaxLocationDto> getNonSymmetryTaxLocationList() throws Exception {
 		logger.info("NonSymmetryTaxLocationServiceImpl -> getNonSymmetryTaxLocationList");
-		List<NonSymmetryTaxLocationDto> nonSymmetryTaxLocationDtoList= new ArrayList<NonSymmetryTaxLocationDto>();
-		nonSymmetryTaxLocationDtoList = this.nonSymmetryTaxLocationDao.getNonSymmetryTaxLocationList();
-		return nonSymmetryTaxLocationDtoList;
+		try {
+			List<NonSymmetryTaxLocationDto> nonSymmetryTaxLocationDtoList = new ArrayList<NonSymmetryTaxLocationDto>();
+			nonSymmetryTaxLocationDtoList = this.nonSymmetryTaxLocationDao.getNonSymmetryTaxLocationList();
+			return nonSymmetryTaxLocationDtoList;
+		} catch (Exception e) {
+			e.printStackTrace();
+			throw e;
+		}
 	}
 
-	/**
-	 * For adding/Updating/Deleting Non-Symmetry Tax Location
-	 * 
-	 */
 	@Override
-	public NonSymmetryTaxLocationDto saveOrUpdateNonSymmetryTaxLocation(NonSymmetryTaxLocationDto nonSymmetryTaxLocationDto) {
-		logger.info("NonSymmetryTaxLocationServiceImpl -> getNonSymmetryTaxLocationList");
-		NonSymmetryTaxLocation nonSymmetryTaxLocation = new NonSymmetryTaxLocation();
-		BeanUtils.copyProperties(nonSymmetryTaxLocationDto, nonSymmetryTaxLocation);
-		if(nonSymmetryTaxLocation.getNonSymmetryTaxLocationId() == null || nonSymmetryTaxLocation.getNonSymmetryTaxLocationId() <=0){
-			nonSymmetryTaxLocation.setNonSymmetryTaxLocationId(null);
-			nonSymmetryTaxLocation.setUpdateCount(0);
-		}else{
-			nonSymmetryTaxLocation.setUpdateCount(nonSymmetryTaxLocationDto.getUpdateCount() + 1);
+	public NonSymmetryTaxLocationDto saveOrUpdateNonSymmetryTaxLocation(NonSymmetryTaxLocationDto nonSymmetryTaxLocationDto) throws Exception {
+		logger.info("NonSymmetryTaxLocationServiceImpl -> saveOrUpdateNonSymmetryTaxLocation");
+		try {
+			NonSymmetryTaxLocation nonSymmetryTaxLocation = new NonSymmetryTaxLocation();
+			if (nonSymmetryTaxLocationDto.getNonSymmetryTaxLocationId() != null && nonSymmetryTaxLocationDto.getNonSymmetryTaxLocationId() > 0) {
+				nonSymmetryTaxLocation = (NonSymmetryTaxLocation) getEntityById(NonSymmetryTaxLocation.class, nonSymmetryTaxLocationDto.getNonSymmetryTaxLocationId());
+				checkConcurrencyControl(nonSymmetryTaxLocation.getUpdateCount(), nonSymmetryTaxLocationDto.getUpdateCount());
+			}
+			BeanUtils.copyProperties(nonSymmetryTaxLocationDto, nonSymmetryTaxLocation);
+			if (nonSymmetryTaxLocation.getNonSymmetryTaxLocationId() == null || nonSymmetryTaxLocation.getNonSymmetryTaxLocationId() <= 0) {
+				nonSymmetryTaxLocation.setNonSymmetryTaxLocationId(null);
+				nonSymmetryTaxLocation.setUpdateCount(0);
+			} else {
+				nonSymmetryTaxLocation.setUpdateCount(nonSymmetryTaxLocationDto.getUpdateCount() + 1);
+			}
+			nonSymmetryTaxLocation.setUpdateDatetime(new Date());
+			nonSymmetryTaxLocation = this.nonSymmetryTaxLocationDao.saveOrUpdateNonSymmetryTaxLocation(nonSymmetryTaxLocation);
+			BeanUtils.copyProperties(nonSymmetryTaxLocation,nonSymmetryTaxLocationDto);
+			return nonSymmetryTaxLocationDto;
+		} catch (Exception e) {
+			e.printStackTrace();
+			throw e;
 		}
-		nonSymmetryTaxLocation.setUpdateDatetime(new Date());
-		nonSymmetryTaxLocation = this.nonSymmetryTaxLocationDao.saveOrUpdateNonSymmetryTaxLocation(nonSymmetryTaxLocation);
-		BeanUtils.copyProperties(nonSymmetryTaxLocation, nonSymmetryTaxLocationDto);
-		return nonSymmetryTaxLocationDto;
 	}
 
 	public void setNonSymmetryTaxLocationDao(NonSymmetryTaxLocationDao nonSymmetryTaxLocationDao) {
 		this.nonSymmetryTaxLocationDao = nonSymmetryTaxLocationDao;
 	}
 
-	
 }

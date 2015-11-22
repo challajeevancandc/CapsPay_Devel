@@ -36,15 +36,11 @@ public class LocationServiceImpl extends ConcurrencyControllServiceUtility imple
 
 	@Autowired
 	SymmetryAddressVerificationService addressVerificationService;
-	
-	/**
-	 * get all Location values from database and assign it to list of location
-	 * dtos.
-	 */
+
 	@Override
 	public List<LocationDto> getAllLocationDetails() throws Exception {
 		logger.info("LocationServiceImpl -> getAllLocationDetails");
-		try{
+		try {
 			List<LocationDto> locationList = locationDao.getAllLocationDetails();
 			return locationList;
 		} catch (Exception e) {
@@ -53,25 +49,22 @@ public class LocationServiceImpl extends ConcurrencyControllServiceUtility imple
 		}
 	}
 
-	/**
-	 * adding Location values to database.
-	 */
 	@Override
 	public LocationDto saveOrUpdateLocation(LocationDto locationDto) throws Exception {
+		logger.info("LocationServiceImpl -> saveOrUpdateLocation");
 		try {
-			logger.info("LocationServiceImpl -> saveOrUpdateLocation");
 			Location location = new Location();
 			if (locationDto.getLocationId() != null && locationDto.getLocationId() > 0) {
-				location = getEntityById(Location.class,locationDto.getLocationId());
-				checkConcurrencyControl(location.getUpdateCount(),locationDto.getUpdateCount());
+				location = getEntityById(Location.class, locationDto.getLocationId());
+				checkConcurrencyControl(location.getUpdateCount(), locationDto.getUpdateCount());
 			}
-			AddressVerificationData avd  = new AddressVerificationData();
+			AddressVerificationData avd = new AddressVerificationData();
 			avd.setOriginalAddress1(locationDto.getAddress1());
 			avd.setOriginalAddress2(ApplicationConstants.EMPTY_STRING);
 			avd.setOriginalCity(locationDto.getCity());
 			avd.setOriginalState(locationDto.getState());
 			avd.setOriginalZip(locationDto.getZip());
-			
+
 			avd.setOriginalAddress(locationDto.getAddress1()
 					+ ApplicationConstants.STR_COMMA_SPACE
 					+ ApplicationConstants.EMPTY_STRING
@@ -81,9 +74,9 @@ public class LocationServiceImpl extends ConcurrencyControllServiceUtility imple
 					+ locationDto.getState()
 					+ ApplicationConstants.STR_COMMA_SPACE
 					+ locationDto.getZip());
-		
+
 			avd = addressVerificationService.geoCodeAddress(avd);
-			
+
 			if (avd.isGeoCoded()) {
 				locationDto.setAddress1(avd.getNormalizedAddress1());
 				locationDto.setCity(avd.getNormalizedCity());
@@ -94,18 +87,17 @@ public class LocationServiceImpl extends ConcurrencyControllServiceUtility imple
 				locationDto.setSchoolDistrictCode(avd.getSchoolDistrictCode());
 				locationDto.setTransitDistrictCode(avd.getTransitDistrictCode());
 			} else {
-				throw new Exception("Not able to geocode address. Please verify");
+				throw new Exception(
+						"Not able to geocode address. Please verify");
 			}
-			
-		
+
 			BeanUtils.copyProperties(locationDto, location);
 			if (location.getLocationId() <= 0) {
 				location.setLocationId(null);
 				location.setUpdateCount(0);
-			}
-			else {
+			} else {
 				location.setUpdateCount(locationDto.getUpdateCount() + 1);
-		    }
+			}
 			location = this.locationDao.saveOrUpdateLocation(location);
 			BeanUtils.copyProperties(location, locationDto);
 			return locationDto;
@@ -115,14 +107,11 @@ public class LocationServiceImpl extends ConcurrencyControllServiceUtility imple
 		}
 	}
 
-	/**
-	 * Location combo values
-	 */
 	@Override
 	public List<LocationComboDto> getLocationComboList(String filterParam) throws Exception {
+		logger.info("LocationServiceImpl -> getLocationComboList");
 		try {
 			List<Location> locationList = locationDao.getLocationComboList(filterParam);
-			logger.info("LocationServiceImpl -> getLocationComboList");
 			List<LocationComboDto> locationComboDtoList = new ArrayList<LocationComboDto>();
 			for (Location location : locationList) {
 				LocationComboDto locationComboDto = new LocationComboDto();

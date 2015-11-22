@@ -29,16 +29,12 @@ import com.capspay.service.system.HireLocationService;
 @Service(value = "hireLocationService")
 @Transactional
 public class HireLocationServiceImpl extends ConcurrencyControllServiceUtility implements HireLocationService {
-	
+
 	private static final Logger logger = LoggerFactory.getLogger(HireLocationServiceImpl.class);
 
 	@Autowired
 	HireLocationDao hireLocationDao;
 
-	/**
-	 * get all Hire Location values from database and assign it to list of hire
-	 * location dtos.
-	 */
 	@Override
 	public List<HireLocationDto> getAllHireLocationsDetails() throws Exception {
 		logger.info("HireLocationServiceImpl -> getAllHireLocationsDetails");
@@ -49,23 +45,20 @@ public class HireLocationServiceImpl extends ConcurrencyControllServiceUtility i
 			e.printStackTrace();
 			throw e;
 		}
-		
+
 	}
 
-	/**
-	 * adding/updating hirelocation values to database.
-	 */
 	@Override
 	public HireLocationDto saveOrUpdateHireLocation(HireLocationDto hireLocationDto) throws Exception {
 		logger.info("HireLocationServiceImpl -> saveOrUpdateHireLocation");
-		try{
+		try {
 			HireLocation hireLocation = new HireLocation();
 			if (hireLocationDto.getHireLocationId() != null && hireLocationDto.getHireLocationId() > 0) {
-				hireLocation = getEntityById(HireLocation.class,hireLocationDto.getHireLocationId());
-				checkConcurrencyControl(hireLocation.getUpdateCount(),hireLocationDto.getUpdateCount());
+				hireLocation = getEntityById(HireLocation.class, hireLocationDto.getHireLocationId());
+				checkConcurrencyControl(hireLocation.getUpdateCount(), hireLocationDto.getUpdateCount());
 			}
 			BeanUtils.copyProperties(hireLocationDto, hireLocation);
-			if(hireLocation.getHireLocationId() == null || hireLocation.getHireLocationId() <= 0){
+			if (hireLocation.getHireLocationId() == null || hireLocation.getHireLocationId() <= 0) {
 				hireLocation.setHireLocationId(null);
 				hireLocation.setUpdateCount(0);
 			} else {
@@ -80,11 +73,12 @@ public class HireLocationServiceImpl extends ConcurrencyControllServiceUtility i
 			throw e;
 		}
 	}
-	
+
 	@Override
-	public List<HireLocationComboDto> getHireLocationComboList(String filterParam) throws Exception {
+	public List<HireLocationComboDto> getHireLocationComboList(
+			String filterParam) throws Exception {
 		logger.info("HireLocationServiceImpl -> getHireLocationComboList");
-		try{
+		try {
 			List<HireLocation> hireLocationList = hireLocationDao.getHireLocationComboList(filterParam);
 			List<HireLocationComboDto> hireLocationComboDtoList = new ArrayList<HireLocationComboDto>();
 			for (HireLocation hireLocation : hireLocationList) {
