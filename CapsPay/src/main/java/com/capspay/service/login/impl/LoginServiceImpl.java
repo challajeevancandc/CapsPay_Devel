@@ -3,11 +3,10 @@ package com.capspay.service.login.impl;
 
 import java.util.Date;
 
-import org.springframework.transaction.annotation.Transactional;
-
 import org.apache.commons.lang.RandomStringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.StringUtils;
 
 import com.capspay.dao.login.LoginDao;
@@ -36,18 +35,18 @@ public class LoginServiceImpl implements LoginService {
 				if (userDto.getIsLocked() == 1
 						&& userDto.getPasswordLockedTime() < 30) {
 					userDto.setLoginSuccess(false);
-					userDto.setErrorMessage("Your account has been locked.  Please contact a system administrator, or the account will automatically unlock in 30 minutes");
+					userDto.setErrorMessage(ApplicationConstants.ACCOUNT_LOCKED);
 				} else if (userDto.getPasswordResetTime() >= 4320) {
 					// Password reset time is 3 day = 4320 minutes
 					userDto.setLoginSuccess(false);
-					userDto.setErrorMessage("Your one time password is expired. Please contact system administrator.");
+					userDto.setErrorMessage(ApplicationConstants.OTP_EXPIRED);
 				} else if (userDto.getLastPasswordUpdatedDate() == null
 						|| userDto.getPasswordExpiryDate() != null
 						|| (userDto.getIsEnforcePasswordExpire() == 1 && userDto.getLastPwdChangedDays() > 90)) {
 					// all internal users are enforced to change the password every 90 days.
 					userDto.setLoginSuccess(false);
 					userDto.setPasswordChange(true);
-					userDto.setErrorMessage("Your Passowrd is expired. Please change the password.");
+					userDto.setErrorMessage(ApplicationConstants.PWD_EXPIRED);
 					// If security questions are not set. Enforce users to set all 3 security questions.
 					if (userDto.getSecurityQuestionId1() == 0
 							|| userDto.getSecurityQuestionId2() == 0
@@ -61,9 +60,9 @@ public class LoginServiceImpl implements LoginService {
 				userDto.setNumOfFailedAttempts(userDto.getNumOfFailedAttempts() + 1);
 				if (userDto.getNumOfFailedAttempts() >= 5) {
 					userDto.setIsLocked(1);
-					userDto.setErrorMessage("Your account has been locked.  Please contact a system administrator, or the account will automatically unlock in 30 minutes");
+					userDto.setErrorMessage(ApplicationConstants.ACCOUNT_LOCKED);
 				} else {
-					userDto.setErrorMessage("Invalid username or password");
+					userDto.setErrorMessage(ApplicationConstants.INVALID_CREDENTIALS);
 				}
 				loginDao.updateFailedAttempt(userName, userDto.getNumOfFailedAttempts(), userDto.getIsLocked());
 			}
@@ -83,7 +82,7 @@ public class LoginServiceImpl implements LoginService {
 					userDto.setUserRoles(loginDao.getRolesByUserName(userName));
 					
 					if (userDto.getUserRoles() != null && !userDto.getUserRoles().isEmpty()) {
-						userDto.setAdmin(userDto.getUserRoles().contains("Admin"));
+						userDto.setAdmin(userDto.getUserRoles().contains(ApplicationConstants.ADMIN));
 					}
 					// Get Securables
 					userDto.setUserSecurables(loginDao.getSecurablesByUserName(userName));
@@ -96,7 +95,7 @@ public class LoginServiceImpl implements LoginService {
 		} else {
 			userDto = new UserDto();
 			userDto.setLoginSuccess(false);
-			userDto.setErrorMessage("Invalid username or password");
+			userDto.setErrorMessage(ApplicationConstants.INVALID_CREDENTIALS);
 		}
 		
 		userDto.setPasswordHash(ApplicationConstants.EMPTY_STRING);
