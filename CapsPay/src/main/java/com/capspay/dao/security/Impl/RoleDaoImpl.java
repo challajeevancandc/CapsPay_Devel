@@ -87,7 +87,5 @@ public class RoleDaoImpl implements RoleDao {
 	public void setSessionTemplate(SqlSessionTemplate sessionTemplate) {
 		this.sessionTemplate = sessionTemplate;
 	}
-
-
 	
 }

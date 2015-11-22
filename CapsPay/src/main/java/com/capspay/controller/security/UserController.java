@@ -62,4 +62,8 @@ public class UserController extends ErrorHandlingController {
 		return this.userService.saveOrUpdateUserRoles(securityUserDto);
 	}
 
+	public void setUserService(UserService userService) {
+		this.userService = userService;
+	}
+
 }

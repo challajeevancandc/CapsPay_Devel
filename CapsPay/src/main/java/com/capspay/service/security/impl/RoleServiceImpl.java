@@ -56,13 +56,12 @@ public class RoleServiceImpl extends ConcurrencyControllServiceUtility implement
 		logger.info("RoleServiceImpl -> saveOrUpdateRoleSecurables");
 		try {
 			Role role = new Role();
-			if(securityRoleDto.getSecurityRoleId() != null && securityRoleDto.getSecurityRoleId() > 0) {
+			if (securityRoleDto.getSecurityRoleId() != null && securityRoleDto.getSecurityRoleId() > 0) {
 				role = getEntityById(Role.class, securityRoleDto.getSecurityRoleId());
 				checkConcurrencyControl(role.getUpdateCount(), securityRoleDto.getUpdateCount());
 			}
 			BeanUtils.copyProperties(securityRoleDto, role);
-			
-			if(role.getSecurityRoleId() == null || role.getSecurityRoleId() <= 0) {
+			if (role.getSecurityRoleId() == null || role.getSecurityRoleId() <= 0) {
 				role.setSecurityRoleId(null);
 				role.setUpdateCount(0);
 			} else {
@@ -70,7 +69,6 @@ public class RoleServiceImpl extends ConcurrencyControllServiceUtility implement
 			}
 			role.setUpdateDatetime(new Date());
 			role = roleDao.saveOrUpdateRole(role);
-			
 			if (role.getDeleted() == 1) {
 				roleDao.deleteSecurables(role.getSecurityRoleId());
 			} else if (securityRoleDto.getRoleSecurablesMappingDtoList() != null && !securityRoleDto.getRoleSecurablesMappingDtoList().isEmpty()) {
@@ -87,7 +85,6 @@ public class RoleServiceImpl extends ConcurrencyControllServiceUtility implement
 					roleSecurablesMapping = roleDao.saveOrUpdateRoleSecurables(roleSecurablesMapping);
 				}
 			}
-
 			BeanUtils.copyProperties(role, securityRoleDto);
 			return securityRoleDto;
 		} catch (Exception e) {

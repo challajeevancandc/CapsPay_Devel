@@ -324,8 +324,7 @@ public class User implements Serializable {
 		return userRoleMappingList;
 	}
 
-	public void setUserRoleMappingList(
-			List<UserRolesMapping> userRoleMappingList) {
+	public void setUserRoleMappingList(List<UserRolesMapping> userRoleMappingList) {
 		this.userRoleMappingList = userRoleMappingList;
 	}
 }
