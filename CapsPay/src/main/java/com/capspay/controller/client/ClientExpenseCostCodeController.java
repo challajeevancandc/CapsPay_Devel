@@ -61,7 +61,6 @@ public class ClientExpenseCostCodeController extends ErrorHandlingController {
 	ClientExpenseCostCodeDto saveOrUpdateClientExpenseCostCode(@RequestBody ClientExpenseCostCodeDto clientExpenseCostCodeDto) throws Exception {
 		logger.info("ClientExpenseCostCodeController -> saveOrUpdateClientExpenseCostCode");
 		try {
-			
 			clientExpenseCostCodeDto = clientExpenseCostCodeService.saveOrUpdateClientExpenseCostCodeDto(clientExpenseCostCodeDto);
 			return clientExpenseCostCodeDto;
 		} catch (Exception e) {

@@ -34,10 +34,8 @@ public class ClientFeesController extends ErrorHandlingController {
 	
 	/**
 	 * get all Client Fees list of client section(admin)
-	 * 
 	 * @return
 	 */
-
 	@RequestMapping(value = "/clientFeesController/getClientFeesList", method = RequestMethod.GET)
 	public @ResponseBody
 	List<ClientFeesDto> getClientFeesList(@RequestParam("clientId") Long clientId) throws Exception {
@@ -53,17 +51,21 @@ public class ClientFeesController extends ErrorHandlingController {
 	
 	/**
 	 * For adding/Updating/Deleting Client Fees
-	 * 
 	 */
 	@RequestMapping(value = "/clientFeesController/saveOrUpdateClientFees", method = RequestMethod.POST, headers = "Accept=application/json")
 	public @ResponseBody
 	ClientFeesDto saveOrUpdateClientFees(@RequestBody ClientFeesDto clientFeesDto) throws Exception {
+		logger.info("ClientFeesController -> saveOrUpdateClientFees");
 		try {
-			logger.info("ClientFeesController -> saveOrUpdateClientFees");
 			clientFeesDto = clientFeesService.saveOrUpdateClientFees(clientFeesDto);
 			return clientFeesDto;
 		} catch (Exception e) {
 			throw e;
 		}
 	}
+
+	public void setClientFeesService(ClientFeesService clientFeesService) {
+		this.clientFeesService = clientFeesService;
+	}
+	
 }

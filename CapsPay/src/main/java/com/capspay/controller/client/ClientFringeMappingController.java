@@ -68,10 +68,16 @@ public class ClientFringeMappingController extends ErrorHandlingController {
 			throw e;
 		}
 	}
+	
 	@RequestMapping(value = "/clientFringeMappingController/getFringeLineComboListByFringeRule", method = RequestMethod.GET)
 	public @ResponseBody
 	List<FringeTypeComboDto> getFringeLineComboListByFringeRule(Long fringeRuleId) throws Exception  {
-	  return this.clientFringeMappingService.getFringeLineComboListByFringeRule(fringeRuleId);
-
+		logger.info("ClientFringeMappingController -> getFringeLineComboListByFringeRule");
+		return this.clientFringeMappingService.getFringeLineComboListByFringeRule(fringeRuleId);
 	}
+
+	public void setClientFringeMappingService(ClientFringeMappingService clientFringeMappingService) {
+		this.clientFringeMappingService = clientFringeMappingService;
+	}
+	
 }

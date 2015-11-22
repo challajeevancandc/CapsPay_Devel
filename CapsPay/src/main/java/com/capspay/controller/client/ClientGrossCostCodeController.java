@@ -34,10 +34,7 @@ public class ClientGrossCostCodeController extends ErrorHandlingController {
 	
 	/**
 	 * get all Client Gross CostCode list of client section(admin)
-	 * 
-	 * @return ClientGrossCostCodeDto
 	 */
-
 	@RequestMapping(value = "/clientGrossCostCodeController/getClientGrossCostCodeList", method = RequestMethod.GET)
 	public @ResponseBody
 	List<ClientGrossCostCodeDto> getClientGrossCostCodeList(@RequestParam Long clientId) throws Exception {
@@ -54,7 +51,6 @@ public class ClientGrossCostCodeController extends ErrorHandlingController {
 	
 	/**
 	 * For adding/Updating/Deleting Client Gross CostCode
-	 * 
 	 */
 	@RequestMapping(value = "/clientGrossCostCodeController/saveOrUpdateClientGrossCostCode", method = RequestMethod.POST, headers = "Accept=application/json")
 	public @ResponseBody
@@ -66,7 +62,6 @@ public class ClientGrossCostCodeController extends ErrorHandlingController {
 		} catch (Exception e) {
 			throw e;
 		}
-		
 	}
 
 	public void setClientGrossCostCodeService(ClientGrossCostCodeService clientGrossCostCodeService) {

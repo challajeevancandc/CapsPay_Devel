@@ -28,6 +28,7 @@ import com.capspay.service.client.ClientCoordinatorService;
 
 @RestController
 public class ClientCoordinatorController extends ErrorHandlingController {
+	
 	private static final Logger logger = LoggerFactory.getLogger(ClientCoordinatorController.class);
 	
 	@Autowired
@@ -43,12 +44,10 @@ public class ClientCoordinatorController extends ErrorHandlingController {
 	public @ResponseBody
 	List<ClientCoordinatorDto> getClientCoordinatorList(@Param("clientId") Long clientId) throws Exception {
 		logger.info("ClientCoordinatorController -> getClientCoordinatorList");
-		
 		List<ClientCoordinatorDto> clientCoordinatorDto = new ArrayList<ClientCoordinatorDto>();
 		try {
 			clientCoordinatorDto = clientCoordinatorService.getClientCoordinatorList(clientId);
 			return clientCoordinatorDto;
-
 		} catch (Exception e) {
 			throw e;
 		}
@@ -61,9 +60,8 @@ public class ClientCoordinatorController extends ErrorHandlingController {
 	@RequestMapping(value = "/clientCoordinatorController/saveOrUpdateClientCoordinator", method = RequestMethod.POST, headers = "Accept=application/json")
 	public @ResponseBody
 	ClientCoordinatorDto saveOrUpdateClientCoordinator(@RequestBody ClientCoordinatorDto clientCoordinatorDto) throws Exception {
-	
+		logger.info("ClientCoordinatorController -> saveOrUpdateClientCoordinator");
 		try {
-			logger.info("ClientCoordinatorController -> saveOrUpdateClientCoordinator");
 			clientCoordinatorDto = this.clientCoordinatorService.saveOrUpdateClientCoordinator(clientCoordinatorDto);
 			return clientCoordinatorDto;
 		} catch (Exception e) {
@@ -72,11 +70,7 @@ public class ClientCoordinatorController extends ErrorHandlingController {
 	}
 	
 	/**
-	 * To get the ClientCoordinator combo list for ClientCoordinator page (admin's Client
-	 * section)
-	 * 
-	 * @author svangara
-	 * @return
+	 * To get the ClientCoordinator combo list for ClientCoordinator page (admin's Client section)
 	 */
 
 	@RequestMapping(value = "/clientCoordinatorController/getClientCoordinatorComboList", method = RequestMethod.GET)

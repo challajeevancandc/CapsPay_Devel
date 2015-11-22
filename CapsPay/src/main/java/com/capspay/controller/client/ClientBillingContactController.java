@@ -16,15 +16,14 @@ import com.capspay.dto.client.ClientBillingContactDto;
 import com.capspay.service.client.ClientBillingContactService;
 
 
-
 /**
  * Client Billing Contact Controller
  * @author svangara
  *
  */
-
 @RestController
 public class ClientBillingContactController extends ErrorHandlingController {
+	
 	private static final Logger logger = LoggerFactory.getLogger(ClientBillingContactController.class);
 	
 	@Autowired
@@ -55,7 +54,7 @@ public class ClientBillingContactController extends ErrorHandlingController {
 	@RequestMapping(value = "/clientBillingContactController/saveOrUpdateClientBillingContact", method = RequestMethod.POST, headers = "Accept=application/json")
 	public @ResponseBody
 	ClientBillingContactDto saveOrUpdateClientBillingContact(@RequestBody ClientBillingContactDto clientBillingContactDto) throws Exception {
-		logger.info("ClientBillingContactController -> getClientBillingContactList");
+		logger.info("ClientBillingContactController -> saveOrUpdateClientBillingContact");
 		try {
 			clientBillingContactDto = this.clientBillingContactService.saveOrUpdateClientBillingContact(clientBillingContactDto);
 			return clientBillingContactDto;

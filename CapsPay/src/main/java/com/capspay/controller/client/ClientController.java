@@ -34,11 +34,7 @@ public class ClientController extends ErrorHandlingController {
 	private ClientService clientService;
 
 	/**
-	 * To get the Clients combo list for Clients page (admin's
-	 * client section)
-	 * 
-	 * @author svangara
-	 * @return
+	 * To get the Clients combo list for Clients page (admin's client section)
 	 */
 
 	@RequestMapping(value = "/clientController/clientHeaderComboList", method = RequestMethod.GET)
@@ -50,19 +46,13 @@ public class ClientController extends ErrorHandlingController {
 	
 	@RequestMapping(value = "/clientsController/getClientsList", method = RequestMethod.GET)
 	public @ResponseBody
-	ResponseList<List<ClientDto>> getFeeTypeList(@RequestParam Long eorId,
-			@RequestParam Integer page, @RequestParam Integer startIndex,
-			@RequestParam Integer pageSize, @RequestParam String sortColumn,
-			@RequestParam String sortOrder, String filterParam) {
+	ResponseList<List<ClientDto>> getFeeTypeList(@RequestParam Long eorId, @RequestParam Integer page, @RequestParam Integer startIndex, @RequestParam Integer pageSize, @RequestParam String sortColumn, @RequestParam String sortOrder, String filterParam) {
+		logger.info("ClientController -> getClientsLists");
 		try {
-			logger.info("ClientController -> getClientsLists");
 			List<ClientDto> clientDtoList = this.clientService.getClientLists(eorId, page, startIndex, pageSize, sortColumn, sortOrder, filterParam);
 			Long totalRecords = this.clientService.getTotalClients(eorId);
-			System.out.println(totalRecords);
 			ResponseList<List<ClientDto>> response = new ResponseList<List<ClientDto>>(clientDtoList, totalRecords, true);
-
 			return response;
-
 		} catch (Exception e) {
 			return new ResponseList<List<ClientDto>>(null, 0L, false);
 		}

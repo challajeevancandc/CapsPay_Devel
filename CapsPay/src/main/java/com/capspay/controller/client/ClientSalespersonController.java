@@ -25,6 +25,7 @@ import com.capspay.service.client.ClientSalespersonService;
 
 @RestController
 public class ClientSalespersonController extends ErrorHandlingController {
+	
 	private static final Logger logger = LoggerFactory.getLogger(ClientSalespersonController.class);
 	
 	@Autowired
@@ -32,10 +33,7 @@ public class ClientSalespersonController extends ErrorHandlingController {
 	
 	/**
 	 * get all Client Salesperson list of client section(admin)
-	 * 
-	 * @return
 	 */
-
 	@RequestMapping(value = "/clientSalespersonController/getClientSalespersonList", method = RequestMethod.GET)
 	public @ResponseBody List<ClientSalespersonDto> getClientSalespersonList(@RequestParam Long clientId) throws Exception {
 		logger.info("ClientSalespersonController -> getClientSalespersonList");

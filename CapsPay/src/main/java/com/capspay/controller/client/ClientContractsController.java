@@ -20,7 +20,6 @@ import com.capspay.service.client.ClientContractService;
  * @author svangara
  *
  */
-
 @RestController
 public class ClientContractsController extends ErrorHandlingController {
 	
@@ -31,10 +30,8 @@ public class ClientContractsController extends ErrorHandlingController {
 	
 	/**
 	 * get all Client Contracts list of client section(admin)
-	 * 
 	 * @return
 	 */
-
 	@RequestMapping(value = "/clientContractsController/getClientContractsList", method = RequestMethod.GET)
 	public @ResponseBody
 	List<ClientContractDto> getClientContractsList(final Long clientId) throws Exception {
@@ -44,7 +41,6 @@ public class ClientContractsController extends ErrorHandlingController {
 	
 	/**
 	 * For adding/Updating/Deleting Client Contracts
-	 * 
 	 */
 	@RequestMapping(value = "/clientContractsController/saveOrUpdateClientContract", method = RequestMethod.POST, headers = "Accept=application/json")
 	public @ResponseBody
@@ -55,7 +51,6 @@ public class ClientContractsController extends ErrorHandlingController {
 	
 	/**
 	 * For checking Target Client Contracts
-	 * 
 	 */
 	@RequestMapping(value = "/clientContractsController/checkTargetClientContracts", method = RequestMethod.POST, headers = "Accept=application/json")
 	public @ResponseBody
@@ -70,4 +65,10 @@ public class ClientContractsController extends ErrorHandlingController {
 		logger.info("ClientContractsController -> copyClientContracts");
 		return clientContractService.copyClientContracts(clientContractDto);
 	}
+
+	public void setClientContractService(ClientContractService clientContractService) {
+		this.clientContractService = clientContractService;
+	}
+	
+	
 }

@@ -26,22 +26,21 @@ import com.capspay.service.client.ClientOtPremiumMultiplierService;
 
 @RestController
 public class ClientOtPremiumMultiplierController extends ErrorHandlingController {
+	
 	private static final Logger logger = LoggerFactory.getLogger(ClientOtPremiumMultiplierController.class);
 	
 	@Autowired
 	private ClientOtPremiumMultiplierService clientOtPremiumMultiplierService;
+	
 	/**
 	 * get all Client Truck Loading Date list of client section(admin)
-	 * 
-	 * @return
 	 */
-
 	@RequestMapping(value = "/clientOtPremiumMultiplierController/getClientOtPremiumMultiplierList", method = RequestMethod.GET)
 	@ResponseBody
 	public List<ClientOtPremiumMultiplierDto> getClientOtPremiumMultiplierList(Long clientId, Integer otPremiumBasedOn) throws Exception {
+		logger.info("ClientOtPremiumMultiplierController -> getClientOtPremiumMultiplierList");
 		List<ClientOtPremiumMultiplierDto> clientOtPremiumMultiplierDtos = null;
 		try {
-			logger.info("ClientOtPremiumMultiplierController -> getClientOtPremiumMultiplierList");
 			clientOtPremiumMultiplierDtos = clientOtPremiumMultiplierService.getClientOtPremiumMultiplierList(clientId, otPremiumBasedOn);
 			return clientOtPremiumMultiplierDtos;
 		} catch (Exception e) {
@@ -56,8 +55,8 @@ public class ClientOtPremiumMultiplierController extends ErrorHandlingController
 	@RequestMapping(value = "/clientOtPremiumMultiplierController/saveOrUpdateClientOtPremiumMultiplier", method = RequestMethod.POST, headers = "Accept=application/json")
 	public @ResponseBody
 	ClientOtPremiumMultiplierDto saveOrUpdateClientOtPremiumMultiplier(@RequestBody ClientOtPremiumMultiplierDto clientOtPremiumMultiplierDto) throws Exception {
+		logger.info("ClientOtPremiumMultiplierController -> saveOrUpdateClientOtPremiumMultiplier");
 		try {
-			logger.info("ClientOtPremiumMultiplierController -> saveOrUpdateClientOtPremiumMultiplier");
 			clientOtPremiumMultiplierDto = this.clientOtPremiumMultiplierService.saveOrUpdateClientOtPremiumMultiplier(clientOtPremiumMultiplierDto);
 			return clientOtPremiumMultiplierDto;
 		} catch (Exception e) {

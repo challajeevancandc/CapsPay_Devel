@@ -17,16 +17,14 @@ import com.capspay.controller.ErrorHandlingController;
 import com.capspay.dto.client.ClientBenefitGroupDto;
 import com.capspay.service.client.ClientBenefitGroupService;
 
-
-
 /**
  * Client Benefit group controller
  * @author kshahu
  *
  */
-
 @RestController
 public class ClientBenefitGroupController extends ErrorHandlingController {
+	
 	private static final Logger logger = LoggerFactory.getLogger(ClientBenefitGroupController.class);
 	
 	@Autowired
@@ -34,10 +32,8 @@ public class ClientBenefitGroupController extends ErrorHandlingController {
 	
 	/**
 	 * get all Client Benefit Group list of client section(admin)
-	 * 
 	 * @return
 	 */
-
 	@RequestMapping(value = "/clientBenefitGroupController/getClientBenefitGroupList", method = RequestMethod.GET)
 	public @ResponseBody
 	List<ClientBenefitGroupDto> getClientBenefitGroupList(@RequestParam Long clientId) throws Exception {
@@ -46,7 +42,6 @@ public class ClientBenefitGroupController extends ErrorHandlingController {
 		try {
 			clientBenefitGroupDto = clientBenefitGroupService.getClientBenefitGroupList(clientId);
 			return clientBenefitGroupDto;
-
 		} catch (Exception e) {
 			throw e;
 		}
@@ -54,7 +49,6 @@ public class ClientBenefitGroupController extends ErrorHandlingController {
 	
 	/**
 	 * For adding/Updating/Deleting Client Benefit Group
-	 * 
 	 */
 	@RequestMapping(value = "/clientBenefitGroupController/saveOrUpdateClientBenefitGroup", method = RequestMethod.POST, headers = "Accept=application/json")
 	public @ResponseBody
@@ -67,4 +61,9 @@ public class ClientBenefitGroupController extends ErrorHandlingController {
 			throw e;
 		}
 	}
+
+	public void setClientBenefitGroupService(ClientBenefitGroupService clientBenefitGroupService) {
+		this.clientBenefitGroupService = clientBenefitGroupService;
+	}
+	
 }

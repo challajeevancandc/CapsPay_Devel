@@ -26,6 +26,7 @@ import com.capspay.service.client.ClientTruckLoadingDateService;
 
 @RestController
 public class ClientTruckLoadingDateController extends ErrorHandlingController {
+	
 	private static final Logger logger = LoggerFactory.getLogger(ClientTruckLoadingDateController.class);
 	
 	@Autowired
@@ -39,8 +40,8 @@ public class ClientTruckLoadingDateController extends ErrorHandlingController {
 	@RequestMapping(value = "/clientTruckLoadingDateController/getClientTruckLoadingDateList", method = RequestMethod.GET)
 	@ResponseBody
 	public List<ClientTruckLoadingDateDto> getClientTruckLoadingDateList(Long clientId, Integer yearKey) throws Exception {
-		List<ClientTruckLoadingDateDto> clientTruckLoadingDateDtos = null;
 		logger.info("ClientTruckLoadingDateController -> getClientTruckLoadingDateList");
+		List<ClientTruckLoadingDateDto> clientTruckLoadingDateDtos = null;
 		try {
 			clientTruckLoadingDateDtos = clientTruckLoadingDateService.getClientTruckLoadingDateList(clientId, yearKey);
 			return clientTruckLoadingDateDtos;
