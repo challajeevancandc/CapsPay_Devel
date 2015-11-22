@@ -8,6 +8,6 @@ import com.capspay.model.system.WcMapping;
 public interface WcMappingDao {
 
 	List<WcMappingDto> getAllWcMappingList(Long workersCompensationId);
-	
+
 	WcMapping saveOrUpdateWcMapping(WcMapping wcMapping);
 }
