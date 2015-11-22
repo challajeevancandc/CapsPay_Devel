@@ -7,13 +7,13 @@ import com.capspay.model.system.ExpenseDefinition;
 import com.capspay.model.system.ExpenseScaleRate;
 
 public interface ExpenseDefinitionDao {
-	
+
 	List<ExpenseDefinition> getExpenseDefinitionList();
-	
+
 	ExpenseDefinition saveOrUpdateExpenseDefinition(ExpenseDefinition expenseDefinition);
-	
+
 	ExpenseScaleRate saveOrUpdateExpenseScaleRate(ExpenseScaleRate expenseScaleRate);
-	
+
 	List<ExpenseDefinitionDto> getExpenseDefinitionComboList();
-	
+
 }

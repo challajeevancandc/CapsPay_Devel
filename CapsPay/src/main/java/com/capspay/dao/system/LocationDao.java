@@ -10,6 +10,6 @@ public interface LocationDao {
 	List<LocationDto> getAllLocationDetails();
 
 	Location saveOrUpdateLocation(Location location);
-	
+
 	List<Location> getLocationComboList(String filterParam);
 }

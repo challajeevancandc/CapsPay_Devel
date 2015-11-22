@@ -10,6 +10,6 @@ public interface HireLocationDao {
 	List<HireLocationDto> getAllHireLocationsDetails();
 
 	HireLocation saveOrUpdateHireLocation(HireLocation hireLocation);
-	
+
 	List<HireLocation> getHireLocationComboList(String filterParam);
 }

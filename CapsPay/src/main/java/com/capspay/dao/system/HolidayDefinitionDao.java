@@ -10,6 +10,6 @@ public interface HolidayDefinitionDao {
 	List<HolidayDefinitionDto> getAllHolidayDetails();
 
 	HolidayDefinition saveOrUpdateHolidayDefinition(HolidayDefinition holidayDefinition);
-	
+
 	List<HolidayDefinition> getHolidayDefinitionComboList(String filterParam);
 }

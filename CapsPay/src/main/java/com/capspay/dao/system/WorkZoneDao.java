@@ -10,6 +10,6 @@ public interface WorkZoneDao {
 	List<WorkZone> getWorkZoneList(String contractType, Long unionLocalId);
 
 	WorkZone saveOrUpateWorkZone(WorkZone workZone);
-	
+
 	List<WorkZoneDto> getWorkZoneComboList(String contractType, Long unionLocalId);
 }
