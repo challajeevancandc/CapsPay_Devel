@@ -25,32 +25,30 @@ import com.capspay.service.system.OtherPayDefinitionService;
 public class OtherPayDefinitionServiceImpl extends ConcurrencyControllServiceUtility implements OtherPayDefinitionService {
 
 	private static final Logger logger = LoggerFactory.getLogger(OtherPayDefinitionServiceImpl.class);
-	
+
 	@Autowired
 	OtherPayDefinitionDao otherPayDefinitionDao;
-	
+
 	@Override
 	public List<OtherPayDefinitionDto> getOtherPayDefinitionList() throws Exception {
 		List<OtherPayDefinition> otherPayDefinitionList = otherPayDefinitionDao.getOtherPayDefinitionList();
 		logger.info("OtherPayDefinitionServiceImpl -> getOtherPayDefinitionList");
-		
 		try {
 			List<OtherPayDefinitionDto> result = new ArrayList<OtherPayDefinitionDto>();
 			for (OtherPayDefinition otherPayDefinition : otherPayDefinitionList) {
 				OtherPayDefinitionDto otherPayDefinitionDto = new OtherPayDefinitionDto();
 				BeanUtils.copyProperties(otherPayDefinition, otherPayDefinitionDto);
-				
+
 				List<OtherPayScaleRate> OtherPayScaleRatesList = otherPayDefinition.getOtherPayScaleRates();
 				List<OtherPayScaleRateDto> otherPayScaleRatesDtoList = new ArrayList<OtherPayScaleRateDto>();
 				if (OtherPayScaleRatesList != null && !OtherPayScaleRatesList.isEmpty()) {
 					for (OtherPayScaleRate otherPayScaleRate : OtherPayScaleRatesList) {
-						OtherPayScaleRateDto otherPayScaleRateDto = new OtherPayScaleRateDto(); 
-						BeanUtils.copyProperties(otherPayScaleRate, otherPayScaleRateDto);
+						OtherPayScaleRateDto otherPayScaleRateDto = new OtherPayScaleRateDto();
+						BeanUtils.copyProperties(otherPayScaleRate,otherPayScaleRateDto);
 						otherPayScaleRatesDtoList.add(otherPayScaleRateDto);
 					}
 				}
 				otherPayDefinitionDto.setOtherPayScaleRateList(otherPayScaleRatesDtoList);
-				
 				result.add(otherPayDefinitionDto);
 			}
 			return result;
@@ -61,34 +59,35 @@ public class OtherPayDefinitionServiceImpl extends ConcurrencyControllServiceUti
 	}
 
 	@Override
-	public OtherPayDefinitionDto saveOrUpdateOtherPayDefinition(OtherPayDefinitionDto otherPayDefinitionDto) throws Exception {
+	public OtherPayDefinitionDto saveOrUpdateOtherPayDefinition(
+			OtherPayDefinitionDto otherPayDefinitionDto) throws Exception {
 		try {
 			logger.info("OtherPayDefinitionServiceImpl -> saveOrUpdateOtherPayDefinition");
-			
+
 			OtherPayDefinition otherPayDefinition = new OtherPayDefinition();
-			if(otherPayDefinitionDto.getOtherPayDefinitionId() != null && otherPayDefinitionDto.getOtherPayDefinitionId() > 0){
-				otherPayDefinition = (OtherPayDefinition)getEntityById(OtherPayDefinition.class, otherPayDefinitionDto.getOtherPayDefinitionId());
+			if (otherPayDefinitionDto.getOtherPayDefinitionId() != null && otherPayDefinitionDto.getOtherPayDefinitionId() > 0) {
+				otherPayDefinition = (OtherPayDefinition) getEntityById(OtherPayDefinition.class, otherPayDefinitionDto.getOtherPayDefinitionId());
 				checkConcurrencyControl(otherPayDefinition.getUpdateCount(), otherPayDefinitionDto.getUpdateCount());
 			}
-			
+
 			BeanUtils.copyProperties(otherPayDefinitionDto, otherPayDefinition);
-			
-			if(otherPayDefinition.getOtherPayDefinitionId() == null || otherPayDefinition.getOtherPayDefinitionId() <= 0){
+
+			if (otherPayDefinition.getOtherPayDefinitionId() == null || otherPayDefinition.getOtherPayDefinitionId() <= 0) {
 				otherPayDefinition.setOtherPayDefinitionId(null);
 				otherPayDefinition.setUpdateCount(0);
-			}else{
+			} else {
 				otherPayDefinition.setUpdateCount(otherPayDefinitionDto.getUpdateCount() + 1);
 			}
 			otherPayDefinition.setUpdateDatetime(new Date());
 			otherPayDefinition = this.otherPayDefinitionDao.saveOrUpdateOtherPayDefinition(otherPayDefinition);
-			
-			if(otherPayDefinitionDto.getOtherPayScaleRateList() != null && !otherPayDefinitionDto.getOtherPayScaleRateList().isEmpty()) {
-				OtherPayScaleRate otherPayScaleRate = new OtherPayScaleRate(); 
+
+			if (otherPayDefinitionDto.getOtherPayScaleRateList() != null && !otherPayDefinitionDto.getOtherPayScaleRateList().isEmpty()) {
+				OtherPayScaleRate otherPayScaleRate = new OtherPayScaleRate();
 				BeanUtils.copyProperties(otherPayDefinitionDto.getOtherPayScaleRateList().get(0), otherPayScaleRate);
 				otherPayScaleRate.setUpdateDatetime(new Date());
 				otherPayScaleRate.setOtherPayDefinitionId(otherPayDefinition.getOtherPayDefinitionId());
 				otherPayScaleRate = otherPayDefinitionDao.saveOrUpdateOtherPayScaleRate(otherPayScaleRate);
-				BeanUtils.copyProperties(otherPayScaleRate, otherPayDefinitionDto.getOtherPayScaleRateList().get(0));
+				BeanUtils.copyProperties(otherPayScaleRate,otherPayDefinitionDto.getOtherPayScaleRateList().get(0));
 			}
 			BeanUtils.copyProperties(otherPayDefinition, otherPayDefinitionDto);
 			return otherPayDefinitionDto;
@@ -97,11 +96,7 @@ public class OtherPayDefinitionServiceImpl extends ConcurrencyControllServiceUti
 			throw e;
 		}
 	}
-	
-	/**
-	 * To Get OtherPayDefinition Combo List
-	 * @return
-	 */
+
 	@Override
 	public List<OtherPayDefinitionComboDto> getOtherPayDefinitionComboList() throws Exception {
 		logger.info("OtherPayDefinitionServiceImpl -> getOtherPayDefinitionComboList");
@@ -113,9 +108,9 @@ public class OtherPayDefinitionServiceImpl extends ConcurrencyControllServiceUti
 		}
 	}
 
-	public void setOtherPayDefinitionDao(OtherPayDefinitionDao otherPayDefinitionDao) {
+	public void setOtherPayDefinitionDao(
+			OtherPayDefinitionDao otherPayDefinitionDao) {
 		this.otherPayDefinitionDao = otherPayDefinitionDao;
 	}
-	
 
 }

@@ -29,44 +29,36 @@ public class WcMappingServiceImpl extends ConcurrencyControllServiceUtility impl
 	@Autowired
 	WcMappingDao wcMappingDao;
 
-	/**
-	 * get all wc mapping values from database and assign it to list of
-	 * wcmapping dtos.
-	 */
 	@Override
 	public List<WcMappingDto> getAllWcMappingList(Long workersCompensationId) throws Exception {
-		try{
-	    logger.info("WcMappingServiceImpl -> getAllWcMappingList");
-		List<WcMappingDto> wcMappingsList = wcMappingDao.getAllWcMappingList(workersCompensationId);
-		return wcMappingsList;
-		}catch(Exception e){
+		try {
+			logger.info("WcMappingServiceImpl -> getAllWcMappingList");
+			List<WcMappingDto> wcMappingsList = wcMappingDao.getAllWcMappingList(workersCompensationId);
+			return wcMappingsList;
+		} catch (Exception e) {
 			e.printStackTrace();
 			throw e;
 		}
 	}
-	
-	/**
-	 * adding/updating System WcMapping values to database.
-	 */
 
 	@Override
 	public WcMappingDto saveOrUpdateWcMapping(WcMappingDto wcMappingDto) throws Exception {
 		logger.info("WcMappingServiceImpl -> saveOrUpdateWcMapping");
-		try{
-		WcMapping wcMapping = new WcMapping();
-		if (wcMappingDto.getWorkersCompenastionMappingId() != null && wcMappingDto.getWorkersCompenastionMappingId() > 0) {
-			wcMapping = getEntityById(WcMapping.class,wcMappingDto.getWorkersCompenastionMappingId());
-			checkConcurrencyControl(wcMapping.getUpdateCount(),wcMappingDto.getUpdateCount());
-		}
-		BeanUtils.copyProperties(wcMappingDto, wcMapping);
-		if (wcMapping.getWorkersCompenastionMappingId() <= 0) {
-			wcMapping.setWorkersCompenastionMappingId(null);
-		}
-		wcMapping = this.wcMappingDao.saveOrUpdateWcMapping(wcMapping);
-		
-		BeanUtils.copyProperties(wcMapping, wcMappingDto);
-		return wcMappingDto;
-		}catch(Exception e){
+		try {
+			WcMapping wcMapping = new WcMapping();
+			if (wcMappingDto.getWorkersCompenastionMappingId() != null && wcMappingDto.getWorkersCompenastionMappingId() > 0) {
+				wcMapping = getEntityById(WcMapping.class, wcMappingDto.getWorkersCompenastionMappingId());
+				checkConcurrencyControl(wcMapping.getUpdateCount(),wcMappingDto.getUpdateCount());
+			}
+			BeanUtils.copyProperties(wcMappingDto, wcMapping);
+			if (wcMapping.getWorkersCompenastionMappingId() <= 0) {
+				wcMapping.setWorkersCompenastionMappingId(null);
+			}
+			wcMapping = this.wcMappingDao.saveOrUpdateWcMapping(wcMapping);
+
+			BeanUtils.copyProperties(wcMapping, wcMappingDto);
+			return wcMappingDto;
+		} catch (Exception e) {
 			e.printStackTrace();
 			throw e;
 		}

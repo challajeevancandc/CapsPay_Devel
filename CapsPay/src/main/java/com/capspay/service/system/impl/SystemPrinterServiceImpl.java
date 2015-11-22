@@ -21,81 +21,71 @@ import com.capspay.service.system.SystemPrinterService;
 @Service(value = "systemPrinterService")
 @Transactional
 public class SystemPrinterServiceImpl extends ConcurrencyControllServiceUtility implements SystemPrinterService {
-	
+
 	private static final Logger logger = LoggerFactory.getLogger(SystemPrinterServiceImpl.class);
-	
+
 	@Autowired
 	SystemPrinterDao systemPrinterDao;
-	
-	/**
-	 * get all SystemPrinter values from database and assign it to list of
-	 * SystemPrinter dtos.
-	 */
 
 	@Override
 	public List<SystemPrinterDto> getAllSystemPrintersList() throws Exception {
-
 		logger.info("SystemPrinterServiceImpl -> getAllSystemPrintersList");
-		try{
-		List<SystemPrinter> systemPrinterList = systemPrinterDao.getAllSystemPrintersList();
-		
-		List<SystemPrinterDto> systemPrinterDtoList = new ArrayList<SystemPrinterDto>();
-		for (SystemPrinter systemPrinter : systemPrinterList) {
-			SystemPrinterDto systemPrinterDto = new SystemPrinterDto();
-			BeanUtils.copyProperties(systemPrinter, systemPrinterDto);
-			
-			Office office = systemPrinter.getOfficeObj();
-			systemPrinterDto.setOfficeId(office.getOfficeId());
-			systemPrinterDto.setOfficeName(office.getOfficeName());
-			systemPrinterDtoList.add(systemPrinterDto);
-		}
-		return systemPrinterDtoList;
+		try {
+			List<SystemPrinter> systemPrinterList = systemPrinterDao.getAllSystemPrintersList();
+
+			List<SystemPrinterDto> systemPrinterDtoList = new ArrayList<SystemPrinterDto>();
+			for (SystemPrinter systemPrinter : systemPrinterList) {
+				SystemPrinterDto systemPrinterDto = new SystemPrinterDto();
+				BeanUtils.copyProperties(systemPrinter, systemPrinterDto);
+
+				Office office = systemPrinter.getOfficeObj();
+				systemPrinterDto.setOfficeId(office.getOfficeId());
+				systemPrinterDto.setOfficeName(office.getOfficeName());
+				systemPrinterDtoList.add(systemPrinterDto);
+			}
+			return systemPrinterDtoList;
 		} catch (Exception e) {
 			e.printStackTrace();
 			throw e;
 		}
-		
+
 	}
-	
-	/**
-	 * adding/updating/deleting  SystemPrinter values to database.
-	 */
 
 	@Override
 	public SystemPrinterDto saveOrUpateSystemPrinters(SystemPrinterDto systemPrinterDto) throws Exception {
-		logger.info("SystemPrinterServiceImpl -> getAllSystemPrintersList");		
-        try{
-		SystemPrinter systemPrinter = new SystemPrinter();
-		
-		if (systemPrinterDto.getPrinterId() != null && systemPrinterDto.getPrinterId() > 0) {
-			systemPrinter = getEntityById(SystemPrinter.class,systemPrinterDto.getPrinterId());
-			checkConcurrencyControl(systemPrinter.getUpdateCount(),systemPrinterDto.getUpdateCount());
+		logger.info("SystemPrinterServiceImpl -> getAllSystemPrintersList");
+		try {
+			SystemPrinter systemPrinter = new SystemPrinter();
+
+			if (systemPrinterDto.getPrinterId() != null && systemPrinterDto.getPrinterId() > 0) {
+				systemPrinter = getEntityById(SystemPrinter.class, systemPrinterDto.getPrinterId());
+				checkConcurrencyControl(systemPrinter.getUpdateCount(), systemPrinterDto.getUpdateCount());
+			}
+			BeanUtils.copyProperties(systemPrinterDto, systemPrinter);
+
+			if (systemPrinter.getPrinterId() == null || systemPrinter.getPrinterId() <= 0) {
+				systemPrinter.setPrinterId(null);
+				systemPrinter.setUpdateCount(0);
+				systemPrinter.setCreateDatetime(new Date());
+			} else {
+				systemPrinter.setUpdateCount(systemPrinterDto.getUpdateCount() + 1);
+			}
+			systemPrinter.setUpdateDatetime(new Date());
+			if (systemPrinter.getOfficeId() == null) {
+				systemPrinter.setOfficeId(0L);
+			}
+			systemPrinter = this.systemPrinterDao.saveOrUpateSystemPrinters(systemPrinter);
+			BeanUtils.copyProperties(systemPrinter, systemPrinterDto);
+			if (systemPrinterDto.getDeleted() != 1) {
+				Office office = this.systemPrinterDao.getOfficeById(systemPrinter.getOfficeId());
+				systemPrinterDto.setOfficeId(office.getOfficeId());
+				systemPrinterDto.setOfficeName(office.getOfficeName());
+			}
+			return systemPrinterDto;
+		} catch (Exception e) {
+			e.printStackTrace();
+			throw e;
 		}
-		BeanUtils.copyProperties(systemPrinterDto, systemPrinter);
-		
-		if(systemPrinter.getPrinterId() == null || systemPrinter.getPrinterId() <= 0) {
-			systemPrinter.setPrinterId(null);
-			systemPrinter.setUpdateCount(0);
-			systemPrinter.setCreateDatetime(new Date());
-		}else{
-			systemPrinter.setUpdateCount(systemPrinterDto.getUpdateCount()+1);
-		}
-		systemPrinter.setUpdateDatetime(new Date());
-		if (systemPrinter.getOfficeId() == null) {
-			systemPrinter.setOfficeId(0L);
-		}
-		systemPrinter = this.systemPrinterDao.saveOrUpateSystemPrinters(systemPrinter);
-		BeanUtils.copyProperties(systemPrinter, systemPrinterDto);
-		if(systemPrinterDto.getDeleted() != 1){
-			Office office = this.systemPrinterDao.getOfficeById(systemPrinter.getOfficeId());
-			systemPrinterDto.setOfficeId(office.getOfficeId());
-			systemPrinterDto.setOfficeName(office.getOfficeName());
-		}
-		return systemPrinterDto;
-        } catch (Exception e) {
-        	e.printStackTrace();
-    		throw e;
-    	}
 	}
 
 }

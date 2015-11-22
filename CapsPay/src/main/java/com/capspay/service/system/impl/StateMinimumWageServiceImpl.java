@@ -17,7 +17,6 @@ import com.capspay.service.common.ConcurrencyControllServiceUtility;
 import com.capspay.service.system.StateMinimumWageService;
 
 /**
- * This service class performs CRUD operation for the State Minimum Wages table
  * 
  * @author pdevi
  * 
@@ -30,11 +29,6 @@ public class StateMinimumWageServiceImpl extends ConcurrencyControllServiceUtili
 	@Autowired
 	StateMinimumWageDao stateMinimumWageDao;
 
-	/**
-	 * get all State Minimum Wage values from database and assign it to list of
-	 * StateMinimumWage dtos.
-	 */
-
 	@Override
 	public List<StateMinimumWageDto> getStateMinimumWageList() throws Exception {
 		logger.info("StateMinimumWageServiceImpl -> getStateMinimumWageList");
@@ -46,9 +40,6 @@ public class StateMinimumWageServiceImpl extends ConcurrencyControllServiceUtili
 		}
 	}
 
-	/**
-	 * adding State Minimum Wage values to database.
-	 */
 	@Override
 	public StateMinimumWageDto saveOrUpdateStateMinimumWage(StateMinimumWageDto stateMinimumWageDto) throws Exception {
 		logger.info("StateMinimumWageServiceImpl -> saveOrUpdateStateMinimumWage");
