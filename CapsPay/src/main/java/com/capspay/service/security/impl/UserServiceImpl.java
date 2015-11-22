@@ -6,7 +6,7 @@ import java.security.SecureRandom;
 import java.util.Date;
 import java.util.List;
 
-import javax.transaction.Transactional;
+import org.springframework.transaction.annotation.Transactional;
 
 import org.apache.commons.lang.RandomStringUtils;
 import org.slf4j.Logger;
