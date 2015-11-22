@@ -18,8 +18,6 @@ import com.capspay.dto.system.HireLocationDto;
 import com.capspay.service.system.HireLocationService;
 
 /**
- * This controller is used to perform CRUD operation on
- * su_union_jurisdiction(hire location) table.
  * 
  * @author kshahu
  * 
@@ -27,7 +25,7 @@ import com.capspay.service.system.HireLocationService;
 
 @RestController
 public class HireLocationController extends ErrorHandlingController {
-	
+
 	private static final Logger logger = LoggerFactory.getLogger(HireLocationController.class);
 
 	@Autowired
@@ -46,12 +44,6 @@ public class HireLocationController extends ErrorHandlingController {
 		return hireLocationDtos;
 	}
 
-	
-	/**
-	 * adding/Updating/Deleting(means just update deleted column) LookUp
-	 * @param hireLocationDto
-	 * @return
-	 */
 	@RequestMapping(value = "/hireLocationController/saveOrUpdateHireLocation", method = RequestMethod.POST)
 	public @ResponseBody
 	HireLocationDto saveOrUpdateHireLocation(@RequestBody HireLocationDto hireLocationDto) throws Exception {
@@ -63,12 +55,6 @@ public class HireLocationController extends ErrorHandlingController {
 		}
 		return hireLocationDto;
 	}
-
-	/**
-	 * this return all hire Location combo list
-	 * 
-	 * @author kshahu
-	 */
 
 	@RequestMapping(value = "/hireLocationController/getHireLocationComboList", method = RequestMethod.GET)
 	public @ResponseBody

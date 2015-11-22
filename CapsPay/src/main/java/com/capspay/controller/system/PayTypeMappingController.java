@@ -16,27 +16,18 @@ import com.capspay.controller.ErrorHandlingController;
 import com.capspay.dto.system.PayTypeMappingDto;
 import com.capspay.service.system.PayTypeMappingService;
 
-
-
 /**
- * PayType Mapping Controller
+ * 
  * @author svangara
- *
+ * 
  */
 
 @RestController
 public class PayTypeMappingController extends ErrorHandlingController {
 	private static final Logger logger = LoggerFactory.getLogger(PayTypeMappingController.class);
-	
 
 	@Autowired
 	private PayTypeMappingService payTypeMappingService;
-	
-	/**
-	 * get all PayType Mapping list of system section(admin)
-	 * 
-	 * @return
-	 */
 
 	@RequestMapping(value = "/payTypeMappingController/getPayTypeMappingList", method = RequestMethod.GET)
 	public @ResponseBody
@@ -50,18 +41,14 @@ public class PayTypeMappingController extends ErrorHandlingController {
 		}
 		return payTypeMappingDto;
 	}
-	
-	/**
-	 * For adding/Updating/Deleting PayType Mapping
-	 * 
-	 */
+
 	@RequestMapping(value = "/payTypeMappingController/saveOrUpdatePayTypeMapping", method = RequestMethod.POST, headers = "Accept=application/json")
 	public @ResponseBody
 	PayTypeMappingDto saveOrUpdatePayTypeMapping(@RequestBody PayTypeMappingDto payTypeMappingDto) throws Exception {
 		try {
 			logger.info("PayTypeMappingController -> saveOrUpdatePayTypeMapping");
 			payTypeMappingDto = this.payTypeMappingService.saveOrUpdatePayTypeMapping(payTypeMappingDto);
-			
+
 		} catch (Exception e) {
 			throw e;
 		}

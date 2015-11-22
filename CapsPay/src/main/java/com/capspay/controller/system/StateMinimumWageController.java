@@ -16,45 +16,30 @@ import com.capspay.controller.ErrorHandlingController;
 import com.capspay.dto.system.StateMinimumWageDto;
 import com.capspay.service.system.StateMinimumWageService;
 
-
-
-
 /**
- * State Minimum Wage Controller
+ * 
  * @author svangara
- *
+ * 
  */
 
 @RestController
 public class StateMinimumWageController extends ErrorHandlingController {
 	private static final Logger logger = LoggerFactory.getLogger(StateMinimumWageController.class);
-	
+
 	@Autowired
 	private StateMinimumWageService stateMinimumWageService;
-	
-	/**
-	 * get all State Minimum Wage list of system section(admin)
-	 * 
-	 * @return
-	 */
 
 	@RequestMapping(value = "/stateMinimumWageController/getStateMinimumWageList", method = RequestMethod.GET)
 	public @ResponseBody
-	
-
 	List<StateMinimumWageDto> getStateMinimumWageList() throws Exception {
-		
+
 		logger.info("StateMinimumWageController -> getStateMinimumWageList");
-		List<StateMinimumWageDto> stateMinimumWageDtos  = new ArrayList<StateMinimumWageDto>();
+		List<StateMinimumWageDto> stateMinimumWageDtos = new ArrayList<StateMinimumWageDto>();
 		stateMinimumWageDtos = stateMinimumWageService.getStateMinimumWageList();
 		return stateMinimumWageDtos;
-		
+
 	}
-	
-	/**
-	 * For adding/Updating/Deleting State Minimum Wage
-	 * 
-	 */
+
 	@RequestMapping(value = "/stateMinimumWageController/saveOrUpdateStateMinimumWage", method = RequestMethod.POST, headers = "Accept=application/json")
 	public @ResponseBody
 	StateMinimumWageDto saveOrUpdateStateMinimumWage(@RequestBody StateMinimumWageDto stateMinimumWageDto) throws Exception {
@@ -62,10 +47,10 @@ public class StateMinimumWageController extends ErrorHandlingController {
 			logger.info("StateMinimumWageController -> saveOrUpdateStateMinimumWage");
 			stateMinimumWageDto = this.stateMinimumWageService.saveOrUpdateStateMinimumWage(stateMinimumWageDto);
 			return stateMinimumWageDto;
-			
+
 		} catch (Exception e) {
 			throw e;
 		}
-		
+
 	}
 }

@@ -19,7 +19,6 @@ import com.capspay.dto.system.WorkStatusDto;
 import com.capspay.service.system.WorkStatusService;
 
 /**
- * This controller is used to perform CRUD operation on Work Status.
  * 
  * @author svangara
  * 
@@ -31,12 +30,6 @@ public class WorkStatusController extends ErrorHandlingController {
 
 	@Autowired
 	private WorkStatusService workStatusService;
-
-	/**
-	 * get all Work Status list of system section(admin)
-	 * 
-	 * @return
-	 */
 
 	@RequestMapping(value = "/workStatusController/getWorkStatusList", method = RequestMethod.GET)
 	public @ResponseBody
@@ -50,11 +43,7 @@ public class WorkStatusController extends ErrorHandlingController {
 		}
 		return workStatusDtoList;
 	}
-	
-	/**
-	 * For adding/Updating/Deleting Work Status
-	 * 
-	 */
+
 	@RequestMapping(value = "/workStatusController/saveOrUpdateWorkStatus", method = RequestMethod.POST, headers = "Accept=application/json")
 	public @ResponseBody
 	WorkStatusDto saveOrUpdateWorkStatus(@RequestBody WorkStatusDto workStatusDto) throws Exception {
@@ -65,15 +54,8 @@ public class WorkStatusController extends ErrorHandlingController {
 		} catch (Exception e) {
 			throw e;
 		}
-		
+
 	}
-	
-	/**
-	 * this return all Work Status Combo List By Distinct Status
-	 * 
-	 * @author svangara
-	 * @return
-	 */
 
 	@RequestMapping(value = "/workStatusController/getWorkStatusComboListByDistinctStatus", method = RequestMethod.GET)
 	public @ResponseBody
@@ -87,7 +69,7 @@ public class WorkStatusController extends ErrorHandlingController {
 		}
 		return workStatusComboDtoDistinctList;
 	}
-	
+
 	@RequestMapping(value = "/workStatusController/getWorkStatusComboListForDayType", method = RequestMethod.GET)
 	public @ResponseBody
 	List<WorkStatusComboDto> getWorkStatusComboListForDayType() throws Exception {
@@ -100,7 +82,7 @@ public class WorkStatusController extends ErrorHandlingController {
 		}
 		return workStatusComboDtoList;
 	}
-	
+
 	@RequestMapping(value = "/workStatusController/getWorkStatusComboListAddPayCode", method = RequestMethod.GET)
 	public @ResponseBody
 	List<WorkStatusComboDto> getWorkStatusComboListAddPayCode() throws Exception {
@@ -113,12 +95,12 @@ public class WorkStatusController extends ErrorHandlingController {
 		}
 		return workStatusComboDtoList;
 	}
-	
+
 	@RequestMapping(value = "/workStatusController/getWorkStatusComboListByStatus", method = RequestMethod.GET)
 	public @ResponseBody
 	List<WorkStatusComboDto> getWorkStatusComboListByStatus(String contractType, String workStatus) throws Exception {
 		logger.info("WorkStatusController -> getWorkStatusComboListByStatus");
-		return workStatusService.getWorkStatusComboListByStatus(contractType, workStatus);
+		return workStatusService.getWorkStatusComboListByStatus(contractType,workStatus);
 	}
 
 	public void setWorkStatusService(WorkStatusService workStatusService) {
