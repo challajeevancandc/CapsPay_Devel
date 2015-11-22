@@ -10,6 +10,6 @@ public interface WcTypeService {
 	List<WcTypeDto> getAllWcTypeList(String contractType) throws Exception;
 
 	WcTypeDto saveOrUpdateWcType(WcTypeDto wcTypeDto) throws Exception;
-	
+
 	List<WcTypeComboDto> getWcTypeComboListByContractType(String contractType) throws Exception;
 }

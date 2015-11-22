@@ -6,11 +6,11 @@ import com.capspay.dto.system.NonSymmetryTaxClientDto;
 import com.capspay.dto.system.NonSymmetryTaxDto;
 
 public interface NonSymmetryTaxService {
-	
+
 	List<NonSymmetryTaxDto> getNonSymmetryTaxList() throws Exception;
-	
+
 	List<NonSymmetryTaxClientDto> getNonSymmetryTaxClientListForTax(Long nonSymmetryTaxId) throws Exception;
-	
+
 	NonSymmetryTaxDto saveOrUpdateNonSymmetryTax(NonSymmetryTaxDto nonSymmetryTaxDto) throws Exception;
 
 }

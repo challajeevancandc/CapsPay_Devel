@@ -10,6 +10,6 @@ public interface LocationService {
 	List<LocationDto> getAllLocationDetails() throws Exception;
 
 	LocationDto saveOrUpdateLocation(LocationDto locationDto) throws Exception;
-	
+
 	List<LocationComboDto> getLocationComboList(String filterParam) throws Exception;
 }
