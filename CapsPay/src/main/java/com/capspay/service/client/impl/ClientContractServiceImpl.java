@@ -24,7 +24,6 @@ import com.capspay.service.common.ConcurrencyControllServiceUtility;
  * @author apuppala
  * 
  */
-
 @Service(value = "clientContractService")
 @Transactional
 public class ClientContractServiceImpl extends ConcurrencyControllServiceUtility implements ClientContractService {

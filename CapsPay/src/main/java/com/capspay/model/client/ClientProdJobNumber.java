@@ -134,5 +134,4 @@ public class ClientProdJobNumber implements Serializable {
 		this.updateUser = updateUser;
 	}
 	
-	
 }

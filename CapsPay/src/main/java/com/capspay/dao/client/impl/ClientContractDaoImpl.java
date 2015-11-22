@@ -36,22 +36,15 @@ public class ClientContractDaoImpl implements ClientContractDao {
 	public List<ClientContractDto> getClientContractsList(Long clientId) {
 		logger.info("ClientContractDaoImpl -> getClientContractsList");
 		return sessionTemplate.selectList("clientContractSqlMap.getClientContractsList", clientId);
-		/*List<ClientContract> clientContractList = new ArrayList<ClientContract>();
-		Query query = entityManager.createNamedQuery(ClientContract.GET_CLIENT_CONTRACT_LIST);
-		query.setParameter("clientId", clientId);
-		clientContractList = query.getResultList();
-		return clientContractList;*/
 	}
 	
 	/**
 	 * Save or update Client Contract
 	 */
-
 	@Override
 	public ClientContract saveOrUpdateClientContracts(ClientContract clientContract) {
 		logger.info("ClientContractDaoImpl -> saveOrUpdateClientContracts");
-		clientContract = entityManager.merge(clientContract);
-		return clientContract;
+		return entityManager.merge(clientContract);
 	}
 
 	@Override
@@ -79,6 +72,14 @@ public class ClientContractDaoImpl implements ClientContractDao {
 		params.put("clientId", clientId);
 		params.put("contractId", contractId);
 		return sessionTemplate.selectOne("clientContractSqlMap.checkDuplicate", params);
+	}
+
+	public void setEntityManager(EntityManager entityManager) {
+		this.entityManager = entityManager;
+	}
+
+	public void setSessionTemplate(SqlSessionTemplate sessionTemplate) {
+		this.sessionTemplate = sessionTemplate;
 	}
 
 }

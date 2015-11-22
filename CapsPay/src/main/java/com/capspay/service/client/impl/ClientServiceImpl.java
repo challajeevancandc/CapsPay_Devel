@@ -4,7 +4,6 @@ import java.util.Date;
 import java.util.List;
 
 import org.springframework.transaction.annotation.Transactional;
-
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.BeanUtils;
@@ -41,8 +40,8 @@ public class ClientServiceImpl extends ConcurrencyControllServiceUtility impleme
 
 	@Override
 	public List<ClientHeaderComboDto> getClientHeaderComboList(Long eorId, Long clientId, String clientName) throws Exception {
+		logger.info("ClientServiceImpl -> getClientHeaderComboList");
 		try {
-			logger.info("ClientServiceImpl -> getClientHeaderComboList");
 			if (clientId == null) {
 				clientId = 0L;
 			}
@@ -60,8 +59,8 @@ public class ClientServiceImpl extends ConcurrencyControllServiceUtility impleme
 
 	@Override
 	public List<ClientDto> getClientLists(final Long eorId,  final Integer page, final Integer startIndex, final Integer pageSize, final String sortColumn, final String sortOrder, final String filterParam ) throws Exception {
+		logger.info("ClientServiceImpl -> getClientLists");
 		try {
-			logger.info("ClientServiceImpl -> getClientLists");
 			return this.clientDao.getClientList(eorId, page, startIndex , pageSize, sortColumn, sortOrder, filterParam);
 		} catch (Exception e) {
 			e.printStackTrace();
@@ -70,15 +69,20 @@ public class ClientServiceImpl extends ConcurrencyControllServiceUtility impleme
 	}
 	
 	@Override
-	public Long getTotalClients(Long eorId) {
+	public Long getTotalClients(Long eorId) throws Exception {
 		logger.info("ClientServiceImpl -> getTotalClients");
-		return clientDao.getTotalClients(eorId);
+		try {
+			return clientDao.getTotalClients(eorId);
+		} catch (Exception e) {
+			e.printStackTrace();
+			throw e;
+		}
 	}
 	
 	@Override
 	public List<Object[]> getCurrentClientDetailByClientId(final Long clientId) throws Exception {
+		logger.info("ClientServiceImpl -> getCurrentClientDetailByClientId");
 		try {
-			logger.info("ClientServiceImpl -> getCurrentClientDetailByClientId");
 			return clientDao.getCurrentClientDetailByClientId(clientId);
 		} catch (Exception e) {
 			e.printStackTrace();
@@ -88,16 +92,14 @@ public class ClientServiceImpl extends ConcurrencyControllServiceUtility impleme
 	
 	@Override
 	public ClientDto saveOrUpdateClient(ClientDto clientDto) throws Exception {
+		logger.info("ClientServiceImpl -> saveOrUpdateClient");
 		try {
-			logger.info("ClientServiceImpl -> saveOrUpdateClient");
 			Client client = new Client();
 			if (clientDto.getClientId() != null && clientDto.getClientId() > 0) {
 				client = getEntityById(Client.class,clientDto.getClientId());
 				checkConcurrencyControl(client.getUpdateCount(),clientDto.getUpdateCount());
 			}
-			
 			BeanUtils.copyProperties(clientDto, client);
-			
 			if (client.getClientId() == null || client.getClientId() <= 0) {
 				client.setClientId(null);
 				client.setUpdateCount(0);
@@ -137,8 +139,8 @@ public class ClientServiceImpl extends ConcurrencyControllServiceUtility impleme
 
 	@Override
 	public List<ClientComboDto> getClientItemSelectorList(Long eorId) throws Exception {
+		logger.info("ClientServiceImpl -> getClientItemSelectorList");
 		try {
-			logger.info("ClientServiceImpl -> getClientItemSelectorList");
 			return this.clientDao.getClientItemSelectorList(eorId);
 		} catch (Exception e) {
 			e.printStackTrace();

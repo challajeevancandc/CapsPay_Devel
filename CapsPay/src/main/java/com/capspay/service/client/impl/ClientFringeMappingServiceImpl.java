@@ -50,7 +50,6 @@ public class ClientFringeMappingServiceImpl extends ConcurrencyControllServiceUt
 	
 	/**
 	 * For adding/Updating/Deleting Client Fringe Mapping
-	 * 
 	 */
 
 	@Override
@@ -63,7 +62,6 @@ public class ClientFringeMappingServiceImpl extends ConcurrencyControllServiceUt
 				clientFringeMapping = getEntityById(ClientFringeMapping.class,clientFringeMappingDto.getClientFringeMappingId());
 				checkConcurrencyControl(clientFringeMapping.getUpdateCount(),clientFringeMappingDto.getUpdateCount());
 			}
-			
 			if (clientFringeMappingDto.getDayKeys().equalsIgnoreCase("All")) {
 				if (clientFringeMappingDto.getDeleted() == 0) {
 					if (clientFringeMappingDto.getClientFringeMappingId() == null || clientFringeMappingDto.getClientFringeMappingId().equals("") || clientFringeMappingDto.getClientFringeMappingId() <= 0) {

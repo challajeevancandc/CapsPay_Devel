@@ -49,23 +49,19 @@ public class ClientExpenseCostCodeServiceImpl extends ConcurrencyControllService
 
 	@Override
 	public ClientExpenseCostCodeDto saveOrUpdateClientExpenseCostCodeDto(ClientExpenseCostCodeDto clientExpenseCostCodeDto) throws Exception {
-		
 		logger.info("ClientExpenseCostCodeServiceImpl -> saveOrUpdateClientExpenseCostCodeDto");
-		
 		try {
 			Date effectiveDate = simpleDateFormat.parse("2008-01-01");
-			
 			ClientExpenseCostCode clientExpenseCostCode = new ClientExpenseCostCode();
-			
-			if(clientExpenseCostCodeDto.getClientExpenseCostCodeId() != null && clientExpenseCostCodeDto.getClientExpenseCostCodeId() > 0) {
+			if (clientExpenseCostCodeDto.getClientExpenseCostCodeId() != null && clientExpenseCostCodeDto.getClientExpenseCostCodeId() > 0) {
 				clientExpenseCostCode = getEntityById(ClientExpenseCostCode.class, clientExpenseCostCodeDto.getClientExpenseCostCodeId());
 				checkConcurrencyControl(clientExpenseCostCodeDto.getUpdateCount(), clientExpenseCostCode.getUpdateCount());
 			}
 			BeanUtils.copyProperties(clientExpenseCostCodeDto, clientExpenseCostCode);
-			if(clientExpenseCostCode.getClientExpenseCostCodeId() == null || clientExpenseCostCode.getClientExpenseCostCodeId() <=0) {
+			if (clientExpenseCostCode.getClientExpenseCostCodeId() == null || clientExpenseCostCode.getClientExpenseCostCodeId() <=0) {
 				clientExpenseCostCode.setClientExpenseCostCodeId(null);
 				clientExpenseCostCode.setUpdateCount(0);
-			}else{
+			} else {
 				clientExpenseCostCode.setUpdateCount(clientExpenseCostCodeDto.getUpdateCount()+1);
 			}
 			clientExpenseCostCode.setUpdateDatetime(new Date());
@@ -78,14 +74,13 @@ public class ClientExpenseCostCodeServiceImpl extends ConcurrencyControllService
 			if (clientExpenseCostCode.getContractUnionScheduleId() == null || clientExpenseCostCode.getContractUnionScheduleId().toString() == "" || clientExpenseCostCode.getContractUnionScheduleId() <=0 ) {
 				clientExpenseCostCode.setContractUnionScheduleId(null);
 			}
-			
 			if (clientExpenseCostCode.getContractUnionScheduleOccupationId() == null || clientExpenseCostCode.getContractUnionScheduleOccupationId().toString() == "" || clientExpenseCostCode.getContractUnionScheduleOccupationId() <=0 ) {
 				clientExpenseCostCode.setContractUnionScheduleOccupationId(null);
 			}
 			clientExpenseCostCode.setEffectiveDate(effectiveDate);
 			clientExpenseCostCode = clientExpenseCostCodeDao.saveOrUpdateClientExpenseCostCode(clientExpenseCostCode);
 			BeanUtils.copyProperties(clientExpenseCostCode, clientExpenseCostCodeDto);
-			if(clientExpenseCostCodeDto.getDeleted()!= 1){
+			if (clientExpenseCostCodeDto.getDeleted()!= 1) {
 				clientExpenseCostCodeDto = clientExpenseCostCodeDao.getClientExpenseCostCodeListById(clientExpenseCostCodeDto.getClientExpenseCostCodeId());
 			}
 			return clientExpenseCostCodeDto;

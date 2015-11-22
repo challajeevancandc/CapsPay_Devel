@@ -59,7 +59,7 @@ public class ClientCoordinatorServiceImpl implements ClientCoordinatorService {
 			}
 			clientCoordinator.setUpdateDatetime(new Date());
 			
-			if(clientCoordinatorDto.getDeleted() != 1) {
+			if (clientCoordinatorDto.getDeleted() != 1) {
 				duplicate = this.clientCoordinatorDao.checkDuplicateCoOrdinator(clientCoordinatorDto.getClientId(), clientCoordinatorDto.getSecurityUserId());
 			}
 			if (duplicate > 0 && clientCoordinator.getClientCoordinatorId() == null) {
@@ -70,7 +70,7 @@ public class ClientCoordinatorServiceImpl implements ClientCoordinatorService {
 				BeanUtils.copyProperties(clientCoordinator, clientCoordinatorDto);
 			}
 			//getting the user based upon securityUserId
-			if(clientCoordinatorDto.getDeleted() != 1 && duplicate <=0) {
+			if (clientCoordinatorDto.getDeleted() != 1 && duplicate <=0) {
 				User user = this.clientCoordinatorDao.getUserById(clientCoordinator.getSecurityUserId());
 				clientCoordinatorDto.setClientCoordinatorName(user.getLastName() +" "+user.getFirstName());
 				Client client = this.clientCoordinatorDao.getClientById(clientCoordinator.getClientId());
@@ -84,10 +84,8 @@ public class ClientCoordinatorServiceImpl implements ClientCoordinatorService {
 	}
 
 	/**
-	 * To get the user list for Client Coordinator combo in Client -
-	 * NightPremium
+	 * To get the user list for Client Coordinator combo in Client - NightPremium
 	 */
-
 	@Override
 	public List<UserClientCoordinatorComboDto> getClientCoordinatorComboList() throws Exception {
 		logger.info("ClientCoordinatorsServiceImpl -> getClientCoordinatorComboList");
@@ -98,7 +96,6 @@ public class ClientCoordinatorServiceImpl implements ClientCoordinatorService {
 			e.printStackTrace();
 			throw e;
 		}
-
 	}
 
 	public void setClientCoordinatorDao(ClientCoordinatorDao clientCoordinatorDao) {

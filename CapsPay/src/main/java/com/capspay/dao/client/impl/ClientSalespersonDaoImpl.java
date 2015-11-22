@@ -51,13 +51,10 @@ public class ClientSalespersonDaoImpl implements ClientSalespersonDao {
 	/**
 	 * Get salesperson information based upon salespersonId
 	 */
-	
 	@Override
 	public Salesperson getSalespersonById(final Long salespersonId) {
 		logger.info("ClientSalespersonDaoImpl -> getSalespersonById");
-		Salesperson salesperson = new Salesperson();
-		salesperson = (Salesperson)entityManager.find(Salesperson.class, salespersonId);
-		return salesperson;
+		return entityManager.find(Salesperson.class, salespersonId);
 	}
 
 	public void setEntityManager(EntityManager entityManager) {

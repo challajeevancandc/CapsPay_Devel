@@ -1,10 +1,10 @@
 package com.capspay.service.client.impl;
 
 import java.util.ArrayList;
+import java.util.Date;
 import java.util.List;
 
 import org.springframework.transaction.annotation.Transactional;
-
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.BeanUtils;
@@ -59,7 +59,6 @@ public class ClientTruckLoadingDateServiceImpl extends ConcurrencyControllServic
 	/**
 	 * adding/updating setup Client Truck Loading Date values to database.
 	 */
-
 	@Override
 	public ClientTruckLoadingDateDto saveOrUpdateClientTruckLoadingDate(ClientTruckLoadingDateDto clientTruckLoadingDateDto) throws Exception {
 		logger.info("ClientTruckLoadingDateServiceImpl -> saveOrUpdateClientTruckLoadingDate");
@@ -70,9 +69,13 @@ public class ClientTruckLoadingDateServiceImpl extends ConcurrencyControllServic
 				checkConcurrencyControl(clientTruckLoadingDate.getUpdateCount(),clientTruckLoadingDateDto.getUpdateCount());
 			}
 			BeanUtils.copyProperties(clientTruckLoadingDateDto, clientTruckLoadingDate);
-			if (clientTruckLoadingDate.getClientTruckLoadingDateId() <= 0) {
+			if (clientTruckLoadingDate.getClientTruckLoadingDateId() == null || clientTruckLoadingDate.getClientTruckLoadingDateId() <= 0) {
 				clientTruckLoadingDate.setClientTruckLoadingDateId(null);
+				clientTruckLoadingDate.setUpdateCount(0);
+			} else {
+				clientTruckLoadingDate.setUpdateCount(clientTruckLoadingDateDto.getUpdateCount() + 1);
 			}
+			clientTruckLoadingDate.setUpdateDatetime(new Date());
 			clientTruckLoadingDate = this.clientTruckLoadingDateDao.saveOrUpdateClientTruckLoadingDate(clientTruckLoadingDate);
 			BeanUtils.copyProperties(clientTruckLoadingDate, clientTruckLoadingDateDto);
 			return clientTruckLoadingDateDto;

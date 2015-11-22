@@ -43,30 +43,27 @@ public class ClientFeesServiceImpl extends ConcurrencyControllServiceUtility imp
 		}
 	}
 	
-	
 	/**
 	 * For adding/Updating/Deleting Client Fees
-	 * 
 	 */
 	@Override
 	public ClientFeesDto saveOrUpdateClientFees(ClientFeesDto clientFeesDto) throws Exception {
 		logger.info("ClientFeesServiceImpl -> saveOrUpdateClientFees");
 		try {
-//			St notBeforePayDate = simpleDateFormat.parse("1900-01-01");
 			ClientFees clientFees = new ClientFees();
 			if (clientFeesDto.getClientFeeId() != null && clientFeesDto.getClientFeeId() > 0) {
 				clientFees = getEntityById(ClientFees.class,clientFeesDto.getClientFeeId());
 				checkConcurrencyControl(clientFees.getUpdateCount(),clientFeesDto.getUpdateCount());
 			}
 			BeanUtils.copyProperties(clientFeesDto, clientFees);
-			if(clientFees.getClientFeeId() == null || clientFees.getClientFeeId() <= 0){
+			if (clientFees.getClientFeeId() == null || clientFees.getClientFeeId() <= 0) {
 				clientFees.setClientFeeId(null);
 				clientFees.setUpdateCount(0);
 				clientFees.setCreateDatetime(new Date());
-			}else{
+			} else {
 				clientFees.setUpdateCount(clientFeesDto.getUpdateCount() + 1);
 			}
-			if(clientFees.getNotBeforePayDate() == null || clientFees.getNotBeforePayDate().toString().equals("")){
+			if (clientFees.getNotBeforePayDate() == null || clientFees.getNotBeforePayDate().toString().equals("")) {
 				clientFees.setNotBeforePayDate("1900-01-01");
 			}
 			clientFees.setUpdateDatetime(new Date());
@@ -77,6 +74,10 @@ public class ClientFeesServiceImpl extends ConcurrencyControllServiceUtility imp
 			e.printStackTrace();
 			throw e;
 		}
+	}
+
+	public void setClientFeesDao(ClientFeesDao clientFeesDao) {
+		this.clientFeesDao = clientFeesDao;
 	}
 
 }

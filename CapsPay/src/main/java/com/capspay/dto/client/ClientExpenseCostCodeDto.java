@@ -38,7 +38,6 @@ public class ClientExpenseCostCodeDto implements Serializable {
 	private int updateCount = 0;
 	private Date updateDatetime = new Date();
 	private Long updateUser;
-	
 	private String unionId;
 	private String scheduleName;
 	private String occupationCode;

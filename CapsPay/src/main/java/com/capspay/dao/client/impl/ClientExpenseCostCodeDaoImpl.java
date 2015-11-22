@@ -62,4 +62,9 @@ public class ClientExpenseCostCodeDaoImpl implements ClientExpenseCostCodeDao {
 	public void setEntityManager(EntityManager entityManager) {
 		this.entityManager = entityManager;
 	}
+
+	public void setSessionTemplate(SqlSessionTemplate sessionTemplate) {
+		this.sessionTemplate = sessionTemplate;
+	}
+	
 }

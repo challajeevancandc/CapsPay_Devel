@@ -3,11 +3,11 @@ package com.capspay.dto.client;
 import java.io.Serializable;
 import java.util.Date;
 
+/**
+ * @author apuppala
+ */
 public class ClientBillingSuiDto implements Serializable {
 
-	/**
-	 * @author apuppala
-	 */
 	private static final long serialVersionUID = -5631007741856328307L;
 
 	private Long clientId;

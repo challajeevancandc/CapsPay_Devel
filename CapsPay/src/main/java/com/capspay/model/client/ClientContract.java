@@ -48,17 +48,6 @@ public class ClientContract implements Serializable {
 	@Column(name = "update_user")
 	private Long updateUser;
 
-	/*@OneToOne(orphanRemoval = true, fetch = FetchType.EAGER)
-	@JoinColumn(name = "idContract", updatable = false, insertable = false)
-	Contract contracts;*/
-
-	/*public Contract getContracts() {
-		return contracts;
-	}
-	public void setContracts(Contract contracts) {
-		this.contracts = contracts;
-	}*/
-
 	public Long getClientContractId() {
 		return clientContractId;
 	}

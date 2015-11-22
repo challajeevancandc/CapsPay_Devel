@@ -55,6 +55,10 @@ public class ClientOtPremiumMultiplierDaoImpl implements ClientOtPremiumMultipli
 		return clientOtPremiumMultiplier;
 	}
 
+	public void setSessionTemplate(SqlSessionTemplate sessionTemplate) {
+		this.sessionTemplate = sessionTemplate;
+	}
+
 	public void setEntityManager(EntityManager entityManager) {
 		this.entityManager = entityManager;
 	}

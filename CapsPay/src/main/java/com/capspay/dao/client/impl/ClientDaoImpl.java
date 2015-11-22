@@ -106,7 +106,6 @@ public class ClientDaoImpl implements ClientDao {
 					+ "(SELECT COALESCE(COUNT(idinvoice_group), '0') FROM pr_invoice_group ig "
 					+ "WHERE ig.idclient = t1.idclient AND ig.deleted = 0 AND ig.is_finalized = 1 ) AS invoiceGroupCount, "
 					+ "t1.is_sick_time_accrual "
-//					+ ", t1.is_egnyte "
 					+ "FROM cl_client t1   WITH (NOLOCK) "
 					+ "LEFT OUTER JOIN sys_security_user t2   WITH (NOLOCK) ON t1.update_user = t2.idsecurity_user "
 					+ "WHERE t1.deleted = 0 AND t1.idclient = :clientId ");

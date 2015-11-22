@@ -46,11 +46,10 @@ public class ClientFringeMappingDaoImpl implements ClientFringeMappingDao {
 		parameter.put("fringeRuleId", fringeRuleId);
 		return sessionTemplate.selectList("clientFringeMappingSqlMap.getAllClientFringeMappingList", parameter);
 	}
+	
 	/**
 	 * For adding/Updating/Deleting Client Fringe Mapping
-	 * 
 	 */
-
 	@Override
 	public ClientFringeMapping saveOrUpdateClientFringeMapping(ClientFringeMapping clientFringeMapping) {
 		logger.info("ClientFringeMappingDaoImpl -> saveOrUpdateClientFringeMapping");
@@ -64,16 +63,18 @@ public class ClientFringeMappingDaoImpl implements ClientFringeMappingDao {
 		return sessionTemplate.selectList("clientFringeMappingSqlMap.getFringeLineComboListByFringeRule", fringeRuleId);
 	}
 	
-	public void setEntityManager(EntityManager entityManager) {
-		this.entityManager = entityManager;
-	}
-
 	@Override
 	public Integer checkForDuplicateSet(ClientFringeMappingDto clientFringeMappingDto) {
 		logger.info("ClientFringeMappingDaoImpl -> checkForDuplicateSet");
 		return sessionTemplate.selectOne("clientFringeMappingSqlMap.checkForDuplicateSet",clientFringeMappingDto);
 	}
-
 	
+	public void setSessionTemplate(SqlSessionTemplate sessionTemplate) {
+		this.sessionTemplate = sessionTemplate;
+	}
+
+	public void setEntityManager(EntityManager entityManager) {
+		this.entityManager = entityManager;
+	}
 
 }
