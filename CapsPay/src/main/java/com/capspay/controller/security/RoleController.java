@@ -60,7 +60,10 @@ public class RoleController extends ErrorHandlingController {
 	SecurityRoleDto saveOrUpdateRoleSecurables(@RequestBody SecurityRoleDto securityRoleDto) throws Exception {
 		logger.info("RoleController -> saveOrUpdateRoleSecurables");
 		return this.roleService.saveOrUpdateRoleSecurables(securityRoleDto);
-		
+	}
+
+	public void setRoleService(RoleService roleService) {
+		this.roleService = roleService;
 	}
 
 }

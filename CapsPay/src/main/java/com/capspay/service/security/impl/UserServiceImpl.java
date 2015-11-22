@@ -83,11 +83,9 @@ public class UserServiceImpl extends ConcurrencyControllServiceUtility implement
 	@Override
 	public SecurityUserDto saveOrUpdateUserRoles(SecurityUserDto securityUserDto) throws Exception {
 		logger.info("UserServiceImpl -> saveOrUpdateUserRoles");
-		
 		User user = new User(); 
 		Integer existingUser = 0 ;
 		UserDto userDto = new UserDto();
-		
 		try {
 			if (securityUserDto.getSecurityUserId() != null && securityUserDto.getSecurityUserId() > 0) {
 				user = getEntityById(User.class, securityUserDto.getSecurityUserId());
@@ -99,7 +97,6 @@ public class UserServiceImpl extends ConcurrencyControllServiceUtility implement
 				userDto.setOneTimePassword(RandomStringUtils.random(10, true, true));
 				sendResetPassword(securityUserDto.getEmail(), ApplicationConstants.EMPTY_STRING, securityUserDto.getUserId(), userDto.getOneTimePassword());
 			}
-
 			if (securityUserDto.getSecurityUserId() == null || securityUserDto.getSecurityUserId() <= 0) {
 				user.setSecurityUserId(null);
 				user.setUpdateCount(0);
@@ -157,33 +154,30 @@ public class UserServiceImpl extends ConcurrencyControllServiceUtility implement
 	@Override
 	public void sendResetPassword(String toAddresses,  String ccAddresses, String userId, String oneTimePassword) {
 
-		String message = "One Time Password for user -  " + userId + " : " + oneTimePassword +" \n" + "\n"
-				 + "Please note, the temporary password above will expire after 72 hours. For support assistance, contact capspaysupport@capspayroll.com .";
+		String message = "One Time Password for user -  " + userId + " : " + oneTimePassword +" \n" + "\n" + "Please note, the temporary password above will expire after 72 hours. For support assistance, contact capspaysupport@capspayroll.com .";
 		
 		emailService.sendEmail(toAddresses, ccAddresses, ApplicationConstants.OTP, message);
 		
 	}
-	
 
-	private String getSHA512SecurePassword(String passwordToHash, String salt) {
-        String generatedPassword = null;
-        try {
-            MessageDigest md = MessageDigest.getInstance("SHA-512");
-            md.update(salt.getBytes());
-            byte[] bytes = md.digest(passwordToHash.getBytes());
-            StringBuilder sb = new StringBuilder();
-            for(int i=0; i< bytes.length ;i++)
-            {
-                sb.append(Integer.toString((bytes[i] & 0xff) + 0x100, 16).substring(1));
-            }
-            generatedPassword = sb.toString();
-        }
-        catch (NoSuchAlgorithmException e)
-        {
-            e.printStackTrace();
-        }
-        return generatedPassword;
-    }
+	private String getSHA512SecurePassword(String passwordToHash, String salt) throws NoSuchAlgorithmException {
+		logger.info("UserServiceImpl -> getSHA512SecurePassword");
+		String generatedPassword = null;
+		try {
+			MessageDigest md = MessageDigest.getInstance("SHA-512");
+			md.update(salt.getBytes());
+			byte[] bytes = md.digest(passwordToHash.getBytes());
+			StringBuilder sb = new StringBuilder();
+			for (int i = 0; i < bytes.length; i++) {
+				sb.append(Integer.toString((bytes[i] & 0xff) + 0x100, 16).substring(1));
+			}
+			generatedPassword = sb.toString();
+			return generatedPassword;
+		} catch (NoSuchAlgorithmException e) {
+			e.printStackTrace();
+			throw e;
+		}
+	}
 
 	private String getSalt() throws NoSuchAlgorithmException {
         SecureRandom sr = SecureRandom.getInstance("SHA1PRNG");
@@ -191,4 +185,13 @@ public class UserServiceImpl extends ConcurrencyControllServiceUtility implement
         sr.nextBytes(salt);
         return salt.toString();
     }
+
+	public void setUserDao(UserDao userDao) {
+		this.userDao = userDao;
+	}
+
+	public void setEmailService(EmailService emailService) {
+		this.emailService = emailService;
+	}
+	
 }

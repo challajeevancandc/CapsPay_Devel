@@ -95,6 +95,4 @@ public class UserDaoImpl implements UserDao {
 	public void setSessionTemplate(SqlSessionTemplate sessionTemplate) {
 		this.sessionTemplate = sessionTemplate;
 	}
-
-	
 }
