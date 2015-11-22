@@ -1,6 +1,5 @@
 package com.capspay.dao.client.impl;
 
-import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -36,12 +35,9 @@ public class ClientCoordinatorDaoImpl implements ClientCoordinatorDao {
 	 * Get Client Coordinators list
 	 */
 	@Override
-//	@SuppressWarnings("unchecked")
 	public List<ClientCoordinatorDto> getClientCoordinatorList(final Long clientId) {
 		logger.info("ClientCoordinatorDaoIpml -> getClientsComboList");
-		List<ClientCoordinatorDto> clientCoordinatorList = new ArrayList<ClientCoordinatorDto>();
-		clientCoordinatorList = sessionTemplate.selectList("clientCoordinatorSqlMap.getClientCoordinatorList", clientId);
-		return clientCoordinatorList;
+		return sessionTemplate.selectList("clientCoordinatorSqlMap.getClientCoordinatorList", clientId);
 	}
 	
 	/**
@@ -50,8 +46,7 @@ public class ClientCoordinatorDaoImpl implements ClientCoordinatorDao {
 	@Override
 	public ClientCoordinator saveOrUpdateClientCoordinator(ClientCoordinator clientCoordinator) {
 		logger.info("ClientCoordinatorDaoImpl -> saveOrUpdateClientCoordinator");
-		clientCoordinator = entityManager.merge(clientCoordinator);
-		return clientCoordinator;
+		return entityManager.merge(clientCoordinator);
 	}
 	
 	/**
@@ -60,10 +55,8 @@ public class ClientCoordinatorDaoImpl implements ClientCoordinatorDao {
 
 	@Override
 	public List<UserClientCoordinatorComboDto> getClientCoordinatorComboList() {
-		List<UserClientCoordinatorComboDto> clientCoordinatorComboList = new ArrayList<UserClientCoordinatorComboDto>();
 		logger.info("ClientCoordinatorsDaoImpl -> getClientCoordinatorComboList");
-		clientCoordinatorComboList = sessionTemplate.selectList("userSqlMap.getClientCoordinatorComboList");
-		return clientCoordinatorComboList;
+		return sessionTemplate.selectList("userSqlMap.getClientCoordinatorComboList");
 	}
 	
 	/**
@@ -73,9 +66,7 @@ public class ClientCoordinatorDaoImpl implements ClientCoordinatorDao {
 	@Override
 	public User getUserById(final Long securityUserId){
 		logger.info("ClientCoordinatorsDaoImpl -> getUserById");
-		User user = new User();
-		user = (User)entityManager.find(User.class, securityUserId);
-		return user;
+		return entityManager.find(User.class, securityUserId);
 	}
 	
 	/**
@@ -85,9 +76,7 @@ public class ClientCoordinatorDaoImpl implements ClientCoordinatorDao {
 	@Override
 	public Client getClientById(final Long clientId){
 		logger.info("ClientCoordinatorsDaoImpl -> getClientById");
-		Client client = new Client();
-		client = (Client) entityManager.find(Client.class, clientId);
-		return client;
+		return entityManager.find(Client.class, clientId);
 	}
 	
 	/**

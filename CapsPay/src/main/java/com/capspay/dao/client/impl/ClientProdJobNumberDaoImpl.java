@@ -38,14 +38,11 @@ public class ClientProdJobNumberDaoImpl implements ClientProdJobNumberDao {
 	@Override
 	public ClientProdJobNumber saveOrUpdateClientProdJobNumber(ClientProdJobNumber clientProdJobNumber){
 		logger.info("ClientProdJobNumberDaoImpl -> saveOrUpdateClientProdJobNumber");
-		clientProdJobNumber = entityManager.merge(clientProdJobNumber);
-		return clientProdJobNumber;
+		return entityManager.merge(clientProdJobNumber);
 	}
 
 	public void setEntityManager(EntityManager entityManager) {
 		this.entityManager = entityManager;
 	}
-
-	
 
 }

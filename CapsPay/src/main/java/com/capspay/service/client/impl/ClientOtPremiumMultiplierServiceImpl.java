@@ -1,9 +1,9 @@
 package com.capspay.service.client.impl;
 
+import java.util.Date;
 import java.util.List;
 
 import org.springframework.transaction.annotation.Transactional;
-
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.BeanUtils;
@@ -21,9 +21,7 @@ import com.capspay.service.common.ConcurrencyControllServiceUtility;
  * cl_client_ot_prem_mult(ClientOtPremiumMultiplier) table
  * 
  * @author svangara
- * 
  */
-
 @Service(value = "clientOtPremiumMultiplierService")
 @Transactional
 public class ClientOtPremiumMultiplierServiceImpl extends ConcurrencyControllServiceUtility implements ClientOtPremiumMultiplierService {
@@ -62,9 +60,13 @@ public class ClientOtPremiumMultiplierServiceImpl extends ConcurrencyControllSer
 				checkConcurrencyControl(clientOtPremiumMultiplier.getUpdateCount(),clientOtPremiumMultiplierDto.getUpdateCount());
 			}
 			BeanUtils.copyProperties(clientOtPremiumMultiplierDto, clientOtPremiumMultiplier);
-			if (clientOtPremiumMultiplier.getClientOtPremiumMultiplierId() <= 0) {
+			if (clientOtPremiumMultiplier.getClientOtPremiumMultiplierId() == null || clientOtPremiumMultiplier.getClientOtPremiumMultiplierId() <= 0) {
 				clientOtPremiumMultiplier.setClientOtPremiumMultiplierId(null);
+				clientOtPremiumMultiplier.setUpdateCount(0);
+			} else {
+				clientOtPremiumMultiplier.setUpdateCount(clientOtPremiumMultiplierDto.getUpdateCount() + 1);
 			}
+			clientOtPremiumMultiplier.setUpdateDatetime(new Date());
 			clientOtPremiumMultiplier = this.clientOtPremiumMultiplierDao.saveOrUpdateClientOtPremiumMultiplier(clientOtPremiumMultiplier);
 			BeanUtils.copyProperties(clientOtPremiumMultiplier, clientOtPremiumMultiplierDto);
 			return clientOtPremiumMultiplierDto;

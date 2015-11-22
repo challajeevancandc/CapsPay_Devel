@@ -15,8 +15,6 @@ import javax.persistence.Table;
 @NamedQueries({
 	@NamedQuery(name="ClientBillingSui.getClientBillingSuiList" , 
 	                      query="SELECT cl FROM ClientBillingSui cl WHERE cl.eorId=:eorId AND cl.clientId =:clientId AND cl.year =:year AND cl.deleted = 0")
-	/*@NamedQuery(name="ClientBillingSui.getYearComboList" , 
-    					  query="SELECT DISTINCT cl.year,cl.deleted FROM ClientBillingSui cl WHERE cl.deleted = 0  ORDER BY cl.year ")*/
 })
 
 
@@ -27,7 +25,6 @@ public class ClientBillingSui implements Serializable {
 	private static final long serialVersionUID = 5727102161217564270L;
 
 	public static String GET_CLIENT_BILLING_SUI_LIST="ClientBillingSui.getClientBillingSuiList";
-//	public static String GET_CLIENT_BILLING_SUI_YEAR_COMBO_LIST_BY_EOR = "ClientBillingSui.getYearComboList";
 	
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)

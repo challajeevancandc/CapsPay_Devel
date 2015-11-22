@@ -41,7 +41,6 @@ public class ClientSalespersonServiceImpl extends ConcurrencyControllServiceUtil
 			for (ClientSalesperson clientSalesperson : clientSalespersonList) {
 				ClientSalespersonDto clientSalespersonDto = new ClientSalespersonDto();
 				BeanUtils.copyProperties(clientSalesperson, clientSalespersonDto);
-				
 				Salesperson salesperson = clientSalesperson.getSalesperson();
 				clientSalespersonDto.setSalespersonCode(salesperson.getSalespersonCode());
 				clientSalespersonDto.setSalespersonName(salesperson.getName());
@@ -64,25 +63,22 @@ public class ClientSalespersonServiceImpl extends ConcurrencyControllServiceUtil
 		logger.info("ClientSalespersonServiceImpl -> saveOrUpdateClientSalesperson");
 		try {
 			ClientSalesperson clientSalesperson = new ClientSalesperson();
-			
 			if (clientSalespersonDto.getClientSalespersonId() != null && clientSalespersonDto.getClientSalespersonId() > 0) {
 				clientSalesperson = getEntityById(ClientSalesperson.class,clientSalespersonDto.getClientSalespersonId());
 				checkConcurrencyControl(clientSalesperson.getUpdateCount(),clientSalespersonDto.getUpdateCount());
 			}
 			BeanUtils.copyProperties(clientSalespersonDto, clientSalesperson);
-			
 			if (clientSalesperson.getClientSalespersonId() == null || clientSalesperson.getClientSalespersonId() < 1) {
 				clientSalesperson.setClientSalespersonId(null);
 				clientSalesperson.setUpdateCount(0);
 				clientSalesperson.setCreateDatetime(new Date());
-			}
-			else {
-				clientSalesperson.setUpdateCount(clientSalespersonDto.getUpdateCount()+1);
+			} else {
+				clientSalesperson.setUpdateCount(clientSalespersonDto.getUpdateCount() + 1);
 			}
 			clientSalesperson.setUpdateDatetime(new Date());
 			clientSalesperson = this.clientSalespersonDao.saveOrUpdateClientSalesperson(clientSalesperson);
 			BeanUtils.copyProperties(clientSalesperson, clientSalespersonDto);
-			
+			//need to remove
 			if (clientSalespersonDto.getDeleted() != 1) {
 				Salesperson salesperson = this.clientSalespersonDao.getSalespersonById(clientSalesperson.getSalespersonId());
 				clientSalespersonDto.setSalespersonCode(salesperson.getSalespersonCode());

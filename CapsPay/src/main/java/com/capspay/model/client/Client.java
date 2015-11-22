@@ -199,13 +199,6 @@ public class Client implements Serializable {
 	@Column(name = "is_egnyte")
 	private Integer isEgnyte = 0;
 	
-/*	
-	@Formula(value = "SELECT COALESCE(COUNT(idclient), '0') FROM   cl_project cp  WHERE  cp.idclient = clientId  AND cp.deleted = 0")
-	private transient Long projectCount;
-	
-	@Formula(value = "SELECT COALESCE(COUNT(idInvoice_group), '0') FROM   pr_invoice_group ig  WHERE  ig.idclient = clientId  AND ig.deleted = 0  AND ig.is_finalized = 1")
-	private transient Long invoiceCount;
-	*/
 	public Long getClientId() {
 		return clientId;
 	}

@@ -34,8 +34,7 @@ public class ClientProdJobNumberServiceImpl extends ConcurrencyControllServiceUt
 	ClientProdJobNumberDao clientProdJobNumberDao;
 
 	/**
-	 * get all ClientProdJobNumber values from database and assign it to list of
-	 * ClientProdJobNumber dtos.
+	 * get all ClientProdJobNumber values from database and assign it to list of ClientProdJobNumber dtos.
 	 */
 	@Override
 	public List<ClientProdJobNumberDto> getClientProdJobNumberList(final Long clientId) throws Exception {
@@ -74,8 +73,7 @@ public class ClientProdJobNumberServiceImpl extends ConcurrencyControllServiceUt
 				clientProdJobNumber.setClientProductionJobNumberId(null);
 				clientProdJobNumber.setUpdateCount(0);
 				clientProdJobNumber.setCreateDatetime(new Date());
-			}
-			else{
+			} else {
 				clientProdJobNumber.setUpdateCount(clientProdJobNumberDto.getUpdateCount()+1);
 			}
 			clientProdJobNumber.setUpdateDatetime(new Date());

@@ -40,7 +40,6 @@ public class ClientGrossCostCodeServiceImpl extends ConcurrencyControllServiceUt
 		try {
 			clientGrossCostCodeDtoList = clientGrossCostCodeDao.getClientGrossCostCodeList(clientId);
 			return clientGrossCostCodeDtoList;
-			
 		} catch (Exception e) {
 			e.printStackTrace();
 			throw e;
@@ -49,7 +48,6 @@ public class ClientGrossCostCodeServiceImpl extends ConcurrencyControllServiceUt
 
 	/**
 	 * For adding/Updating/Deleting Client Gross CostCode
-	 * 
 	 */
 	@Override
 	public ClientGrossCostCodeDto saveOrUpdateClientGrossCostCode(ClientGrossCostCodeDto clientGrossCostCodeDto) throws Exception {

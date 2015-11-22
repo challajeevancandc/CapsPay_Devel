@@ -482,7 +482,5 @@ public class ClientFringeMapping implements Serializable {
 	public void setFringeType(FringeType fringeType) {
 		this.fringeType = fringeType;
 	}
-	
-	
 
 }

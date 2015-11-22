@@ -30,26 +30,15 @@ public class ClientBenefitGroupDaoImpl implements ClientBenefitGroupDao {
 	/**
 	 * Get Clients benefit group list 
 	 */
-	
 	@Override
 	public List<ClientBenefitGroupDto> getClientBenefitGroupList(Long clientId) {
+		logger.info("ClientBenefitGroupDaoImpl -> getClientBenefitGroupList");
 		return sessionTemplate.selectList("clientBenefitGroupSqlMap.getClientBenefitGroupList", clientId);
 	}
-	/*@SuppressWarnings("unchecked")
-	@Override
-	public List<ClientBenefitGroup> getClientBenefitGroupList(final Long clientId) {
-		logger.info("ClientBenefitGroupDaoIpml -> getClientBenefitGroupList");
-		List<ClientBenefitGroup> clientBenefitGroupList = new ArrayList<ClientBenefitGroup>();
-		Query resultQuery = entityManager.createNamedQuery(ClientBenefitGroup.GET_CLIENT_BENEFIT_GROUP_LIST);
-		resultQuery.setParameter("clientId", clientId);
-		clientBenefitGroupList =  resultQuery.getResultList();
-		return clientBenefitGroupList;
-	}*/
 	
 	/**
 	 * Save or update client benefit group
 	 */
-	
 	@Override
 	public ClientBenefitGroup saveOrUpdateClientBenefitGroup(ClientBenefitGroup clientBenefitGroup) {
 		logger.info("ClientBenefitGroupDaoImpl -> saveOrUpdateClientBenefitGroup");
@@ -60,21 +49,18 @@ public class ClientBenefitGroupDaoImpl implements ClientBenefitGroupDao {
 	/**
 	 * Get benefit group information based upon benefitGroupId
 	 */
-	
 	@Override
 	public BenefitGroup getBenefitGroupById(final Long benefitGroupId) {
 		logger.info("ClientBenefitGroupDaoImpl -> getBenefitGroupById");
-		BenefitGroup benefitGroup = new BenefitGroup();
-		benefitGroup = (BenefitGroup)entityManager.find(BenefitGroup.class, benefitGroupId);
-		return benefitGroup;
+		return entityManager.find(BenefitGroup.class, benefitGroupId);
 	}
 
 	public void setEntityManager(EntityManager entityManager) {
 		this.entityManager = entityManager;
 	}
 
+	public void setSessionTemplate(SqlSessionTemplate sessionTemplate) {
+		this.sessionTemplate = sessionTemplate;
+	}
 	
-
-	
-
 }

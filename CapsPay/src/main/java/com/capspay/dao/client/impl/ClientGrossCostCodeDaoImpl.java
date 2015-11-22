@@ -42,7 +42,6 @@ public class ClientGrossCostCodeDaoImpl implements ClientGrossCostCodeDao {
 
 	/**
 	 * For adding/Updating/Deleting Client Gross CostCode
-	 * 
 	 */
 	@Override
 	public ClientGrossCostCode saveOrUpdateClientGrossCostCode(ClientGrossCostCode clientGrossCostCode) {

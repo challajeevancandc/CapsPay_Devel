@@ -36,8 +36,6 @@ public class ClientOtherPayCostCodeServiceImpl extends ConcurrencyControllServic
 
 	/**
 	 * get all Client Other Pay CostCode list of client section(admin)
-	 * 
-	 * @return ClientOtherPayCostCodeDto
 	 */
 	@Override
 	public List<ClientOtherPayCostCodeDto> getClientOtherPayCostCodeList(Long clientId, Long contractId) throws Exception {
@@ -68,13 +66,13 @@ public class ClientOtherPayCostCodeServiceImpl extends ConcurrencyControllServic
 				checkConcurrencyControl(clientOtherPayCostCode.getUpdateCount(),clientOtherPayCostCodeDto.getUpdateCount());
 			}
 			BeanUtils.copyProperties(clientOtherPayCostCodeDto, clientOtherPayCostCode);
-			if(clientOtherPayCostCode.getClientOtherPayCostCodeId()<=0) {
+			if (clientOtherPayCostCode.getClientOtherPayCostCodeId() == null || clientOtherPayCostCode.getClientOtherPayCostCodeId() <= 0) {
 				clientOtherPayCostCode.setClientOtherPayCostCodeId(null);
 				clientOtherPayCostCode.setUpdateCount(0);
-			}else{
+			} else {
 				clientOtherPayCostCode.setUpdateCount(clientOtherPayCostCodeDto.getUpdateCount()+1);
 			}
-			if(clientOtherPayCostCode.getContractType() == null){
+			if (clientOtherPayCostCode.getContractType() == null) {
 				clientOtherPayCostCode.setContractType("");
 			}
 			
@@ -94,7 +92,7 @@ public class ClientOtherPayCostCodeServiceImpl extends ConcurrencyControllServic
 			clientOtherPayCostCode.setEffectiveDate(effectiveDate);
 			clientOtherPayCostCode = clientOtherPayCostCodeDao.saveOrUpdateClientExpenseCostCode(clientOtherPayCostCode);
 			BeanUtils.copyProperties(clientOtherPayCostCode, clientOtherPayCostCodeDto);
-			if(clientOtherPayCostCodeDto.getDeleted() != 1){
+			if (clientOtherPayCostCodeDto.getDeleted() != 1) {
 				clientOtherPayCostCodeDto = clientOtherPayCostCodeDao.getClientOtherPayCostCodeListById(clientOtherPayCostCodeDto.getClientOtherPayCostCodeId());
 			}
 			return clientOtherPayCostCodeDto;
