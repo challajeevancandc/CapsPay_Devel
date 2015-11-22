@@ -19,4 +19,6 @@ public interface ClientService {
 	Long getTotalClients(Long eorId) throws Exception;
 	
 	List<ClientComboDto> getClientItemSelectorList(Long eorId) throws Exception;
+	
+	List<ClientComboDto> getBillingPoolClientItemSelectorList(Long eorId, Long clientBillingPoolId) throws Exception;
 }

@@ -183,6 +183,12 @@
 	background-image:none!important;
 	background-color:white!important
 }
+#billingPoolClient-itemSelector .x-toolbar-default{
+	padding:4px 0 4px 0!important;
+	border-style:none!important;
+	background-image:none!important;
+	background-color:white!important
+}
 #feetype-itemSelector .x-toolbar-default{
 	padding:4px 0 4px 0!important;
 	border-style:none!important;

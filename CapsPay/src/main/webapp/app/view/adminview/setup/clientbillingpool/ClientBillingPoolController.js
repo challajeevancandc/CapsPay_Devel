@@ -21,12 +21,21 @@ Ext.define('CapsPay.view.adminview.setup.clientbillingpool.ClientBillingPoolCont
 	initViewModel:function(viewModel){
 		var store = viewModel.getStore('setupClientBillingPoolList');
 		var eorCmb = Ext.ComponentQuery.query('#headerEorComboItemId')[0];
+		var clientStore = this.lookupReference('billingPoolClientItemSelectorField');
 		if(eorCmb){
 			store.getProxy().setExtraParams({'eorId' : eorCmb.getValue()});
 			store.load();
 		}
+//		if(eorCmb){
+//			clientStore.getStore().getProxy().setExtraParams({
+//				'eorId' : eorCmb.getValue(),
+//				'clientBillingPoolId' : 1
+//			});
+//			clientStore.getStore().load();
+//		}
 		
 	},
+	
 	onSubscribedBtnClick : function(btn){
 		var unsubscribedClientListGrid = this.lookupReference('unsubscribedClientListGrid');
 		var subscribedClientListGrid = this.lookupReference('subscribedClientListGrid');
