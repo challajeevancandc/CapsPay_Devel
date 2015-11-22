@@ -31,9 +31,7 @@ public class ClientProdJobNumberController extends ErrorHandlingController {
 	private ClientProdJobNumberService clientProdJobNumberService;
 
 	/**
-	 * get all Client ProdJobNumber list of Client section
-	 * 
-	 * @return
+	 * TO get all Client ProdJobNumber list of Client section
 	 */
 	@RequestMapping(value = "/clientProdJobNumberController/getclientProdJobNumberList", method = RequestMethod.GET)
 	@ResponseBody

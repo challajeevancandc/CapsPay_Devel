@@ -17,6 +17,7 @@ import com.capspay.service.client.ClientBillingSuiService;
 
 @RestController
 public class ClientBillingSuiController extends ErrorHandlingController {
+	
 	private static final Logger logger = LoggerFactory.getLogger(ClientBillingSuiController.class);
 	
 	@Autowired
@@ -42,8 +43,7 @@ public class ClientBillingSuiController extends ErrorHandlingController {
 	public @ResponseBody
 	List<Object[]> getClientBillingSuiYearComboList(Long eorId, String filterParam) throws Exception {
 		logger.info("clientBillingSuiController -> getClientBillingSuiYearComboList");
-		
-		if(eorId == null || eorId < 1){
+		if (eorId == null || eorId < 1) {
 			eorId = 1l;
 		}
 		return this.clientBillingSuiService.getClientBillingSuiYearComboList(eorId, filterParam);
@@ -64,7 +64,5 @@ public class ClientBillingSuiController extends ErrorHandlingController {
 	public void setClientBillingSuiService(ClientBillingSuiService clientBillingSuiService) {
 		this.clientBillingSuiService = clientBillingSuiService;
 	}
-	
-	
 
 }

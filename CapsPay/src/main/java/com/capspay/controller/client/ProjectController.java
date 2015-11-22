@@ -11,6 +11,7 @@ import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.capspay.controller.ErrorHandlingController;
 import com.capspay.dto.combo.ProjectHeaderComboDto;
 import com.capspay.service.projects.ProjectService;
 
@@ -21,7 +22,7 @@ import com.capspay.service.projects.ProjectService;
  * 
  */
 @RestController
-public class ProjectController {
+public class ProjectController extends ErrorHandlingController {
 	
 	private static final Logger logger = LoggerFactory.getLogger(ProjectController.class);
 
@@ -31,7 +32,7 @@ public class ProjectController {
 	
 	@RequestMapping(value = "/projectController/getProjectHeaderComboList", method = RequestMethod.GET)
 	public @ResponseBody
-	List<ProjectHeaderComboDto> getProjectHeaderComboList(final Long clientId, final Long projectId) {
+	List<ProjectHeaderComboDto> getProjectHeaderComboList(final Long clientId, final Long projectId) throws Exception {
 		logger.info("ProjectController -> getProjectHeaderComboList");
 		List<ProjectHeaderComboDto> projectHeaderComboDtoList = new ArrayList<ProjectHeaderComboDto>();
 		try {
@@ -44,8 +45,8 @@ public class ProjectController {
 	
 	@RequestMapping(value = "/projectController/getRecentProjectHeaderComboListByClientId", method = RequestMethod.GET)
 	public @ResponseBody
-	List<ProjectHeaderComboDto> getRecentProjectHeaderComboListByClientId(Long clientId) {
-		logger.info("ProjectController -> getRecentProjectComboListByClientId");
+	List<ProjectHeaderComboDto> getRecentProjectHeaderComboListByClientId(Long clientId) throws Exception {
+		logger.info("ProjectController -> getRecentProjectHeaderComboListByClientId");
 		List<ProjectHeaderComboDto> projectHeaderComboDtoList = new ArrayList<ProjectHeaderComboDto>();
 		try {
 			projectHeaderComboDtoList = this.projectService.getRecentProjectHeaderComboListByClientId(clientId);
@@ -57,7 +58,7 @@ public class ProjectController {
 
 	@RequestMapping(value = "/projectController/getCurrentProjectDetailByProjectId", method = RequestMethod.GET)
 	public @ResponseBody
-	List<Object[]> getCurrentProjectDetailByProjectId(final Long projectId) {
+	List<Object[]> getCurrentProjectDetailByProjectId(final Long projectId) throws Exception {
 		logger.info("projectController -> getCurrentProjectDetailByProjectId");
 		List<Object[]> currentProjectDetailByProjectId = new ArrayList<Object[]>();
 		try {
@@ -71,6 +72,5 @@ public class ProjectController {
 	public void setProjectService(ProjectService projectService) {
 		this.projectService = projectService;
 	}
-	
 
 }

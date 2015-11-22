@@ -35,10 +35,7 @@ public class ClientOtherPayCostCodeController extends ErrorHandlingController {
 	
 	/**
 	 * get all Client Other Pay CostCode list of client section(admin)
-	 * 
-	 * @return
 	 */
-
 	@RequestMapping(value = "/clientOtherPayCostCodeController/getClientOtherPayCostCodeList", method = RequestMethod.GET)
 	public @ResponseBody
 	List<ClientOtherPayCostCodeDto> getClientOtherPayCostCodeList(@RequestParam Long clientId, @RequestParam Long contractId) throws Exception {
@@ -50,7 +47,6 @@ public class ClientOtherPayCostCodeController extends ErrorHandlingController {
 		} catch (Exception e) {
 			throw e;
 		}
-		
 	}
 	
 	/**
@@ -68,4 +64,9 @@ public class ClientOtherPayCostCodeController extends ErrorHandlingController {
 			throw e;
 		}
 	}
+
+	public void setClientOtherPayCostCodeService(ClientOtherPayCostCodeService clientOtherPayCostCodeService) {
+		this.clientOtherPayCostCodeService = clientOtherPayCostCodeService;
+	}
+	
 }
