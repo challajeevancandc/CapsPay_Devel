@@ -28,6 +28,7 @@ public class CostCodeDto implements Serializable {
 	private String tk10Value;
 	private String description;
 	private String accountType;
+	private Long categoryTypeId;
 	private int deleted;
 	private int updateCount;
 	private Date updateDatetime;
@@ -143,6 +144,14 @@ public class CostCodeDto implements Serializable {
 
 	public void setAccountType(String accountType) {
 		this.accountType = accountType;
+	}
+
+	public Long getCategoryTypeId() {
+		return categoryTypeId;
+	}
+
+	public void setCategoryTypeId(Long categoryTypeId) {
+		this.categoryTypeId = categoryTypeId;
 	}
 
 	public int getDeleted() {
