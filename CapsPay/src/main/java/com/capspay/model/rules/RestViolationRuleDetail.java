@@ -2,7 +2,6 @@ package com.capspay.model.rules;
 
 import java.io.Serializable;
 import java.math.BigDecimal;
-import java.util.Date;
 
 import javax.persistence.Column;
 import javax.persistence.Entity;
@@ -131,7 +130,7 @@ public class RestViolationRuleDetail implements Serializable {
 	private Integer calcOnElapsed;
 	
 	@Column(name = "effective_date")
-	private Date effectiveDate;
+	private String effectiveDate;
 	
 	@Column(name = "Deleted")
 	private Integer deleted;
@@ -418,11 +417,11 @@ public class RestViolationRuleDetail implements Serializable {
 		this.allowOverrides = allowOverrides;
 	}
 
-	public Date getEffectiveDate() {
+	public String getEffectiveDate() {
 		return effectiveDate;
 	}
 
-	public void setEffectiveDate(Date effectiveDate) {
+	public void setEffectiveDate(String effectiveDate) {
 		this.effectiveDate = effectiveDate;
 	}
 
