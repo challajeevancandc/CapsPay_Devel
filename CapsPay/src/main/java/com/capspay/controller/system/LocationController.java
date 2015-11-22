@@ -18,7 +18,6 @@ import com.capspay.dto.system.LocationDto;
 import com.capspay.service.system.LocationService;
 
 /**
- * This controller is used to perform CRUD operation on location table.
  * 
  * @author svangara
  * 
@@ -44,13 +43,11 @@ public class LocationController extends ErrorHandlingController {
 		return locationDtos;
 	}
 
-	// For adding/Updating/Deleting(means just update deleted column)
-	// su_location(Location) table data
 	@RequestMapping(value = "/locationController/saveOrUpdateLocation", method = RequestMethod.POST, headers = "Accept=application/json")
 	public @ResponseBody
 	LocationDto saveOrUpdateLocation(@RequestBody LocationDto locationDto) throws Exception {
+		logger.info("LocationController -> saveOrUpdateLocation");
 		try {
-			logger.info("LocationController -> saveOrUpdateLocation");
 			locationDto = this.locationService.saveOrUpdateLocation(locationDto);
 			return locationDto;
 		} catch (Exception e) {
@@ -58,26 +55,19 @@ public class LocationController extends ErrorHandlingController {
 		}
 	}
 
-	/**
-	 * this return all Location Combo list
-	 * 
-	 * @author svangara
-	 * @return
-	 */
-
 	@RequestMapping(value = "/locationController/getLocationComboList", method = RequestMethod.GET)
 	public @ResponseBody
 	List<LocationComboDto> getLocationComboList(String filterParam) throws Exception {
 		List<LocationComboDto> locationComboDtoList = null;
+		logger.info("LocationController -> getLocationComboList");
 		try {
-			logger.info("LocationController -> getLocationComboList");
 			locationComboDtoList = this.locationService.getLocationComboList(filterParam);
 		} catch (Exception e) {
 			e.printStackTrace();
 		}
 		return locationComboDtoList;
 	}
-	
+
 	public void setLocationService(LocationService locationService) {
 		this.locationService = locationService;
 	}

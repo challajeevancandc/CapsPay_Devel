@@ -16,7 +16,6 @@ import com.capspay.dto.system.WcMappingDto;
 import com.capspay.service.system.WcMappingService;
 
 /**
- * This controller is used to perform CRUD operation on wc mapping.
  * 
  * @author svangara
  * 
@@ -36,20 +35,18 @@ public class WcMappingController extends ErrorHandlingController {
 		return wcMappingDtos;
 	}
 
-	// For adding/Updating/Deleting(means just update deleted column)
-	// ax_work_comp_mapping(WcMapping) table data
 	@RequestMapping(value = "/wcMappingController/saveOrUpdateWcMapping", method = RequestMethod.POST, headers = "Accept=application/json")
 	public @ResponseBody
 	WcMappingDto saveOrUpdateWcMapping(@RequestBody WcMappingDto wcMappingDto) throws Exception {
 		try {
-			logger.info("WcTypeController -> saveOrUpdateWcType");
+			logger.info("WcTypeController -> saveOrUpdateWcMapping");
 			wcMappingDto = this.wcMappingService.saveOrUpdateWcMapping(wcMappingDto);
 			return wcMappingDto;
 		} catch (Exception e) {
 			throw e;
 		}
 	}
-	
+
 	public void setWcMappingService(WcMappingService wcMappingService) {
 		this.wcMappingService = wcMappingService;
 	}

@@ -12,34 +12,27 @@ import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.capspay.controller.ErrorHandlingController;
 import com.capspay.dto.system.NonSymmetryTaxLocationDto;
 import com.capspay.service.system.NonSymmetryTaxLocationService;
 
-
-
 /**
- * Non-Symmetry Tax Location Controller
+ * 
  * @author svangara
- *
+ * 
  */
 
 @RestController
-public class NonSymmetryTaxLocationController {
-	
+public class NonSymmetryTaxLocationController extends ErrorHandlingController {
+
 	private static final Logger logger = LoggerFactory.getLogger(NonSymmetryTaxLocationController.class);
-	
+
 	@Autowired
 	NonSymmetryTaxLocationService nonSymmetryTaxLocationService;
-	
-	/**
-	 * get all Non-Symmetry Tax Location list of system section(admin)
-	 * 
-	 * @return
-	 */
 
 	@RequestMapping(value = "/nonSymmetryTaxLocationController/getNonSymmetryTaxLocationList", method = RequestMethod.GET)
 	public @ResponseBody
-	List<NonSymmetryTaxLocationDto> getNonSymmetryTaxLocationList() {
+	List<NonSymmetryTaxLocationDto> getNonSymmetryTaxLocationList() throws Exception {
 		List<NonSymmetryTaxLocationDto> nonSymmetryTaxLocationDtoList = new ArrayList<NonSymmetryTaxLocationDto>();
 		try {
 			logger.info("NonSymmetryTaxLocationController -> getNonSymmetryTaxLocationList");
@@ -47,22 +40,20 @@ public class NonSymmetryTaxLocationController {
 
 		} catch (Exception e) {
 			e.printStackTrace();
+			throw e;
 		}
 		return nonSymmetryTaxLocationDtoList;
 	}
-	
-	/**
-	 * For adding/Updating/Deleting Non-Symmetry Tax Location
-	 * 
-	 */
+
 	@RequestMapping(value = "/nonSymmetryTaxLocationController/saveOrUpdateNonSymmetryTaxLocation", method = RequestMethod.POST, headers = "Accept=application/json")
 	public @ResponseBody
-	NonSymmetryTaxLocationDto saveOrUpdateNonSymmetryTaxLocation(@RequestBody NonSymmetryTaxLocationDto nonSymmetryTaxLocationDto) {
+	NonSymmetryTaxLocationDto saveOrUpdateNonSymmetryTaxLocation(@RequestBody NonSymmetryTaxLocationDto nonSymmetryTaxLocationDto) throws Exception {
 		try {
 			logger.info("NonSymmetryTaxLocationController -> saveOrUpdateNonSymmetryTaxLocation");
 			nonSymmetryTaxLocationDto = this.nonSymmetryTaxLocationService.saveOrUpdateNonSymmetryTaxLocation(nonSymmetryTaxLocationDto);
 		} catch (Exception e) {
 			e.printStackTrace();
+			throw e;
 		}
 		return nonSymmetryTaxLocationDto;
 	}
@@ -70,5 +61,5 @@ public class NonSymmetryTaxLocationController {
 	public void setNonSymmetryTaxLocationService(NonSymmetryTaxLocationService nonSymmetryTaxLocationService) {
 		this.nonSymmetryTaxLocationService = nonSymmetryTaxLocationService;
 	}
-	
+
 }

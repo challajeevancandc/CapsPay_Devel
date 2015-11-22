@@ -18,7 +18,6 @@ import com.capspay.dto.system.HolidayDefinitionDto;
 import com.capspay.service.system.HolidayDefinitionService;
 
 /**
- * This controller is used to perform CRUD operation on Holiday Definition.
  * 
  * @author svangara
  * 
@@ -26,7 +25,7 @@ import com.capspay.service.system.HolidayDefinitionService;
 
 @RestController
 public class HolidayDefinitionController extends ErrorHandlingController {
-	
+
 	private static final Logger logger = LoggerFactory.getLogger(HolidayDefinitionController.class);
 
 	@Autowired
@@ -41,8 +40,6 @@ public class HolidayDefinitionController extends ErrorHandlingController {
 		return holidayDefinitionDtos;
 	}
 
-	// For adding/Updating/Deleting(means just update deleted column) holidayDefinition
-	// table data
 	@RequestMapping(value = "/holidayDefinitionController/saveOrUpdateHolidayDefinition", method = RequestMethod.POST)
 	public @ResponseBody
 	HolidayDefinitionDto saveOrUpdateHolidayDefinition(@RequestBody HolidayDefinitionDto holidayDefinitionDto) throws Exception {
@@ -54,13 +51,6 @@ public class HolidayDefinitionController extends ErrorHandlingController {
 			throw e;
 		}
 	}
-	
-	/**
-	 * this return all HolidayDefinition combo list
-	 * 
-	 * @author svangara
-	 * @return
-	 */
 
 	@RequestMapping(value = "/holidayDefinitionController/getHolidayDefinitionComboList", method = RequestMethod.GET)
 	public @ResponseBody
@@ -71,7 +61,8 @@ public class HolidayDefinitionController extends ErrorHandlingController {
 		return holidayDefinitionComboDtos;
 	}
 
-	public void setHolidayDefinitionService(HolidayDefinitionService holidayDefinitionService) {
+	public void setHolidayDefinitionService(
+			HolidayDefinitionService holidayDefinitionService) {
 		this.holidayDefinitionService = holidayDefinitionService;
 	}
 

@@ -17,26 +17,18 @@ import com.capspay.controller.ErrorHandlingController;
 import com.capspay.dto.system.WorkZoneDto;
 import com.capspay.service.system.WorkZoneService;
 
-
-
 /**
- * Work Zone Controller
+ * 
  * @author svangara
- *
+ * 
  */
 
 @RestController
 public class WorkZoneController extends ErrorHandlingController {
 	private static final Logger logger = LoggerFactory.getLogger(WorkZoneController.class);
-	
+
 	@Autowired
 	private WorkZoneService workZoneService;
-	
-	/**
-	 * get all Work Zone list of system section(admin)
-	 * 
-	 * @return
-	 */
 
 	@RequestMapping(value = "/workZoneController/getWorkZoneList", method = RequestMethod.GET)
 	public @ResponseBody
@@ -50,13 +42,9 @@ public class WorkZoneController extends ErrorHandlingController {
 		} catch (Exception e) {
 			throw e;
 		}
-		
+
 	}
-	
-	/**
-	 * For adding/Updating/Deleting Work Zone
-	 * 
-	 */
+
 	@RequestMapping(value = "/workZoneController/saveOrUpdateWorkZone", method = RequestMethod.POST, headers = "Accept=application/json")
 	public @ResponseBody
 	WorkZoneDto saveOrUpdateWorkZone(@RequestBody WorkZoneDto workZoneDto) throws Exception {
@@ -68,7 +56,7 @@ public class WorkZoneController extends ErrorHandlingController {
 			throw e;
 		}
 	}
-	
+
 	@RequestMapping(value = "/workZoneController/getWorkZoneComboList", method = RequestMethod.GET)
 	public @ResponseBody
 	List<WorkZoneDto> getWorkZoneComboList(String contractType, Long unionLocalId) throws Exception {
@@ -85,5 +73,5 @@ public class WorkZoneController extends ErrorHandlingController {
 	public void setWorkZoneService(WorkZoneService workZoneService) {
 		this.workZoneService = workZoneService;
 	}
-	
+
 }

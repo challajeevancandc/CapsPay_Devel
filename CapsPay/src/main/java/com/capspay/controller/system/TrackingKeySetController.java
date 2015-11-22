@@ -18,7 +18,6 @@ import com.capspay.dto.system.TrackingKeySetDto;
 import com.capspay.service.system.TrackingKeySetService;
 
 /**
- * This controller is used to perform CRUD operation on tracking key set table.
  * 
  * @author svangara
  * 
@@ -40,8 +39,6 @@ public class TrackingKeySetController extends ErrorHandlingController {
 		return trackingKeySetDtos;
 	}
 
-	// For adding/Updating/Deleting(means just update deleted column)
-	// su_tracking_key_set(tracking key set) table data
 	@RequestMapping(value = "/trackingKeySetController/saveOrUpdateTrackingKeySet", method = RequestMethod.POST, headers = "Accept=application/json")
 	public @ResponseBody
 	TrackingKeySetDto saveOrUpdateTrackingKeySet(@RequestBody TrackingKeySetDto trackingKeySetDto) throws Exception {
@@ -54,11 +51,7 @@ public class TrackingKeySetController extends ErrorHandlingController {
 			throw e;
 		}
 	}
-	
-	/**
-	 * To get Current Tracking Key set by passing trackingKeySetId as Parameter
-	 */
-	
+
 	@RequestMapping(value = "/trackingKeySetController/getCurrentTrackingKeySetDetailByTrackingKeySetId", method = RequestMethod.GET)
 	@ResponseBody
 	public List<TrackingKeySetDto> getCurrentTrackingKeySetDetailByTrackingKeySetId(final Long trackingKeySetId) throws Exception {
@@ -66,7 +59,7 @@ public class TrackingKeySetController extends ErrorHandlingController {
 		List<TrackingKeySetDto> currentTrackingKeySetDtos = trackingKeySetService.getCurrentTrackingKeySetDetailByTrackingKeySetId(trackingKeySetId);
 		return currentTrackingKeySetDtos;
 	}
-	
+
 	@RequestMapping(value = "/trackingKeySetController/getTrackingKeySetComboList", method = RequestMethod.GET)
 	@ResponseBody
 	public List<TrackingKeySetComboDto> getTrackingKeySetComboList() throws Exception {

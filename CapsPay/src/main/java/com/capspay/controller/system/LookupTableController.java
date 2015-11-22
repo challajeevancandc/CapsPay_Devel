@@ -18,7 +18,6 @@ import com.capspay.dto.system.LookupDto;
 import com.capspay.service.system.LookupService;
 
 /**
- * This controller is used to perform CRUD operation on look up table.
  * 
  * @author svangara
  * 
@@ -41,15 +40,15 @@ public class LookupTableController extends ErrorHandlingController {
 
 	@RequestMapping(value = "/lookupController/addLookupValue", method = RequestMethod.POST)
 	public @ResponseBody
-	LookupDto addLookupForm(@RequestBody LookupDto lookupDto) throws Exception {	
+	LookupDto addLookupForm(@RequestBody LookupDto lookupDto) throws Exception {
 		logger.info("LookupTableController -> addLookupForm");
-		lookupDto = this.lookupService.addLookupForm(lookupDto);			
-		return lookupDto;		
+		lookupDto = this.lookupService.addLookupForm(lookupDto);
+		return lookupDto;
 	}
 
 	@RequestMapping(value = "/lookupController/getContractTypeList", method = RequestMethod.GET)
 	public @ResponseBody
-	List<LookupComboDto> getLookupComboList(String lookupName)  throws Exception {
+	List<LookupComboDto> getLookupComboList(String lookupName) throws Exception {
 		logger.info("LookupTableController -> getLookupComboList");
 		List<LookupComboDto> lookupComboList = new ArrayList<LookupComboDto>();
 		try {
@@ -63,6 +62,5 @@ public class LookupTableController extends ErrorHandlingController {
 	public void setLookupService(LookupService lookupService) {
 		this.lookupService = lookupService;
 	}
-	
-	
+
 }

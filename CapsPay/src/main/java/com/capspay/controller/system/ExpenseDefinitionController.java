@@ -16,8 +16,6 @@ import com.capspay.dto.system.ExpenseDefinitionDto;
 import com.capspay.service.system.ExpenseDefinitionService;
 
 /**
- * This controller is used to perform CRUD operation on
- * su_union_jurisdiction(hire location) table.
  * 
  * @author kshahu
  * 
@@ -38,11 +36,6 @@ public class ExpenseDefinitionController extends ErrorHandlingController {
 		return expenseDefinitionService.getExpenseDefinitionList();
 	}
 
-	/**
-	 * adding/Updating/Deleting(means just update deleted column) ExpenseDefinition
-	 * @param hireLocationDto
-	 * @return
-	 */
 	@RequestMapping(value = "/expenseDefinitionController/saveOrUpdateExpenseDefinition", method = RequestMethod.POST)
 	public @ResponseBody
 	ExpenseDefinitionDto saveOrUpdateExpenseDefinition(@RequestBody ExpenseDefinitionDto expenseDefinitionDto) throws Exception {
@@ -55,6 +48,10 @@ public class ExpenseDefinitionController extends ErrorHandlingController {
 	public List<ExpenseDefinitionDto> getExpenseDefinitionComboList() throws Exception {
 		logger.info("ExpenseDefinitionController -> getExpenseDefinitionComboList");
 		return expenseDefinitionService.getExpenseDefinitionComboList();
+	}
+
+	public void setExpenseDefinitionService(ExpenseDefinitionService expenseDefinitionService) {
+		this.expenseDefinitionService = expenseDefinitionService;
 	}
 
 }

@@ -16,26 +16,20 @@ import com.capspay.controller.ErrorHandlingController;
 import com.capspay.dto.system.SystemPrinterDto;
 import com.capspay.service.system.SystemPrinterService;
 
-
-
 /**
- * System Printer Controller
+ * 
  * @author svangara
- *
+ * 
  */
 
 @RestController
 public class SystemPrinterController extends ErrorHandlingController {
-	
+
 	private static final Logger logger = LoggerFactory.getLogger(SystemPrinterController.class);
-	
+
 	@Autowired
 	private SystemPrinterService systemPrinterService;
-	
-	/**
-	 * get all System Printer list of system section(admin)
-	 * @return
-	 */
+
 	@RequestMapping(value = "/systemPrinterController/getSystemPrinterList", method = RequestMethod.GET)
 	public @ResponseBody
 	List<SystemPrinterDto> getAllSystemPrintersList() throws Exception {
@@ -43,16 +37,12 @@ public class SystemPrinterController extends ErrorHandlingController {
 		List<SystemPrinterDto> systemPrinterDto = new ArrayList<SystemPrinterDto>();
 		try {
 			systemPrinterDto = systemPrinterService.getAllSystemPrintersList();
-
 		} catch (Exception e) {
 			throw e;
 		}
 		return systemPrinterDto;
 	}
-	
-	/**
-	 * For adding/Updating/Deleting System Printer
-	 */
+
 	@RequestMapping(value = "/systemPrinterController/saveOrUpdateSystemPrinter", method = RequestMethod.POST, headers = "Accept=application/json")
 	public @ResponseBody
 	SystemPrinterDto saveOrUpateSystemPrinters(@RequestBody SystemPrinterDto systemPrinterDto) throws Exception {
@@ -63,6 +53,6 @@ public class SystemPrinterController extends ErrorHandlingController {
 		} catch (Exception e) {
 			throw e;
 		}
-		
+
 	}
 }
