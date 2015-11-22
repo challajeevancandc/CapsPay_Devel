@@ -1,10 +1,10 @@
 package com.capspay.service.eor.impl;
 
 import java.util.ArrayList;
+import java.util.Date;
 import java.util.List;
 
 import org.springframework.transaction.annotation.Transactional;
-
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.BeanUtils;
@@ -49,6 +49,7 @@ public class EorSUIServiceImpl extends ConcurrencyControllServiceUtility impleme
 			}
 			return result;
 		} catch (Exception e) {
+			e.printStackTrace();
 			throw e;
 		}
 	}
@@ -58,33 +59,39 @@ public class EorSUIServiceImpl extends ConcurrencyControllServiceUtility impleme
 	 */
 
 	@Override
-	public EorSUIDto saveOrUpdateEorSUI(EorSUIDto eorSUIDto)  throws Exception {
+	public EorSUIDto saveOrUpdateEorSUI(EorSUIDto eorSUIDto) throws Exception {
 		logger.info("EorSUIServiceImpl -> saveOrUpdateEorSUI");
 		try {
 			EorSUI eorSUI = new EorSUI();
 			BeanUtils.copyProperties(eorSUIDto, eorSUI);
-			if(eorSUI.getEorSuiId() <= 0 ){
+			if (eorSUI.getEorSuiId() == null || eorSUI.getEorSuiId() <= 0) {
 				eorSUI.setEorSuiId(null);
+				eorSUI.setUpdateCount(0);
+			} else {
+				eorSUI.setUpdateCount(eorSUIDto.getUpdateCount() + 1);
 			}
+			eorSUI.setUpdateDatetime(new Date());
 			eorSUI = this.eorSUIDao.saveOrUpdateEorSUI(eorSUI);
 			BeanUtils.copyProperties(eorSUI, eorSUIDto);
 			return eorSUIDto;
 		} catch (Exception e) {
+			e.printStackTrace();
 			throw e;
 		}
 	}
 
 	/**
 	 * to get the all Year combo from EorSUI
-	 * 
 	 * @author svangara
 	 */
 
 	@Override
 	public List<Object[]> getYearComboList(final Long eorId, final String filterParam) throws Exception {
+		logger.info("EorSUIServiceImpl -> getYearComboList");
 		try {
 			return eorSUIDao.getYearComboList(eorId, filterParam);
 		} catch (Exception e) {
+			e.printStackTrace();
 			throw e;
 		}
 	}

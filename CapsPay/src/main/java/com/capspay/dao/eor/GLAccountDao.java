@@ -7,9 +7,7 @@ import com.capspay.model.eor.GLAccount;
 
 public interface GLAccountDao {
 
-	List<GLAccountDto> getGLAccountList(Integer page, Integer startIndex,
-			Integer pageSize, String sortColumn, String sortDirection,
-			String filter);
+	List<GLAccountDto> getGLAccountList(Integer page, Integer startIndex, Integer pageSize, String sortColumn, String sortDirection, String filter);
 
 	Long getTotalGLAccount();
 

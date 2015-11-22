@@ -26,6 +26,7 @@ import com.capspay.service.eor.BankAccountService;
 @Transactional
 
 public class BankAccountServiceImpl extends ConcurrencyControllServiceUtility implements BankAccountService {
+	
 	private static final Logger logger = LoggerFactory.getLogger(BankAccountServiceImpl.class);
 
 	@Autowired
@@ -42,6 +43,7 @@ public class BankAccountServiceImpl extends ConcurrencyControllServiceUtility im
 			List<BankAccountDto> bankAccountList = bankAccountDao.getBankAccountList(eorId);
 			return bankAccountList;
 		} catch (Exception e) {
+			e.printStackTrace();
 			throw e;
 		}
 	}
@@ -56,6 +58,7 @@ public class BankAccountServiceImpl extends ConcurrencyControllServiceUtility im
 			List<BankAccountComboDto> bankAccountList = bankAccountDao.getBankAccountComboListAP(eorId, bankNumber);
 			return bankAccountList;
 		} catch (Exception e) {
+			e.printStackTrace();
 			throw e;
 		}
 	}

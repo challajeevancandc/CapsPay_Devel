@@ -32,6 +32,7 @@ public class EorDaoImpl implements EorDao {
 
 	@Override
 	public List<EorDto> getEorList() {
+		logger.info("EorDaoImpl -> getEorList");
 		List<EorDto> eorList = new ArrayList<EorDto>();
 		eorList = sessionTemplate.selectList("eorSqlMap.getEorList");
 		return eorList;
@@ -54,16 +55,17 @@ public class EorDaoImpl implements EorDao {
 	 * 
 	 * @author svangara
 	 */
-
 	@Override
 	@SuppressWarnings("unchecked")
 	public List<Eor> getEorComboList(String filterParam) {
+		logger.info("EorDaoImpl -> getEorComboList");
 		return (List<Eor>) entityManager.createNamedQuery(Eor.GET_ALL_EORS_FOR_COMBO).getResultList();
 	}
 	
 	@Override
 	@SuppressWarnings("unchecked")
 	public List<EorStatus> getEorStatusList(Long eorId) {
+		logger.info("EorDaoImpl -> getEorStatusList");
 		List<EorStatus> eorStatusList = new ArrayList<EorStatus>();
 		Query query = entityManager.createNamedQuery(EorStatus.GET_EOR_STATUS_LIST);
 		query.setParameter("eorId", eorId);
@@ -88,4 +90,9 @@ public class EorDaoImpl implements EorDao {
 	public void setEntityManager(EntityManager entityManager) {
 		this.entityManager = entityManager;
 	}
+
+	public void setSessionTemplate(SqlSessionTemplate sessionTemplate) {
+		this.sessionTemplate = sessionTemplate;
+	}
+	
 }

@@ -7,9 +7,7 @@ import com.capspay.dto.eor.GLAccountDto;
 
 public interface GLAccountService {
 
-	List<GLAccountDto> getGLAccountList(Integer page, Integer startIndex,
-			Integer pageSize, String sortColumn, String sortDirection,
-			String filter) throws Exception;
+	List<GLAccountDto> getGLAccountList(Integer page, Integer startIndex, Integer pageSize, String sortColumn, String sortDirection, String filter) throws Exception;
 
 	Long getTotalGLAccount() throws Exception;
 
