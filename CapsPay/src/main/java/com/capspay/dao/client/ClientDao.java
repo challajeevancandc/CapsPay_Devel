@@ -20,4 +20,6 @@ public interface ClientDao {
 	Long getTotalClients(Long eorId);
 	
 	List<ClientComboDto> getClientItemSelectorList(Long eorId);
+	
+	List<ClientComboDto> getBillingPoolClientItemSelectorList(Long eorId, Long clientBillingPoolId);
 }

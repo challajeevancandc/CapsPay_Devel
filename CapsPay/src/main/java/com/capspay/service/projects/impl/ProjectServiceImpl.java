@@ -3,7 +3,6 @@ package com.capspay.service.projects.impl;
 import java.util.List;
 
 import org.springframework.transaction.annotation.Transactional;
-
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -23,33 +22,45 @@ public class ProjectServiceImpl implements ProjectService {
 	ProjectDao projectDao;
 	
 	@Override
-	public List<ProjectHeaderComboDto> getProjectHeaderComboList(Long clientId, Long projectId) {
+	public List<ProjectHeaderComboDto> getProjectHeaderComboList(Long clientId, Long projectId) throws Exception {
 		logger.info("ProjectServiceImpl -> getProjectHeaderComboList");
-		if (projectId == null) {
-			projectId = 0L;
+		try {
+			if (projectId == null) {
+				projectId = 0L;
+			}
+			List<ProjectHeaderComboDto> projectHeaderComboDto = projectDao.getProjectHeaderComboList(clientId, projectId);
+			return projectHeaderComboDto;
+		} catch (Exception e) {
+			e.printStackTrace();
+			throw e;
 		}
-		List<ProjectHeaderComboDto> projectHeaderComboDto = projectDao.getProjectHeaderComboList(clientId, projectId);
-		return projectHeaderComboDto;
 	}
 
 	@Override
-	public List<ProjectHeaderComboDto> getRecentProjectHeaderComboListByClientId(Long clientId) {
+	public List<ProjectHeaderComboDto> getRecentProjectHeaderComboListByClientId(Long clientId) throws Exception {
 		logger.info("ProjectServiceImpl -> getRecentProjectHeaderComboListByClientId");
-		List<ProjectHeaderComboDto> projectHeaderComboDto = projectDao.getRecentProjectHeaderComboListByClientId(clientId);
-		return projectHeaderComboDto;
+		try {
+			List<ProjectHeaderComboDto> projectHeaderComboDto = projectDao.getRecentProjectHeaderComboListByClientId(clientId);
+			return projectHeaderComboDto;
+		} catch (Exception e) {
+			e.printStackTrace();
+			throw e;
+		}
 	}
 	
 	@Override
-	public List<Object[]> getCurrentProjectDetailByProjectId(final Long projectId) {
+	public List<Object[]> getCurrentProjectDetailByProjectId(final Long projectId) throws Exception {
 		logger.info("ProjectServiceImpl -> getCurrentProjectDetailByProjectId");
-		return projectDao.getCurrentProjectDetailByProjectId(projectId);
+		try {
+			return projectDao.getCurrentProjectDetailByProjectId(projectId);
+		} catch (Exception e) {
+			e.printStackTrace();
+			throw e;
+		}
 	}
 	
 	public void setProjectDao(final ProjectDao projectDao) {
 		this.projectDao = projectDao;
 	}
-
-
-
 
 }

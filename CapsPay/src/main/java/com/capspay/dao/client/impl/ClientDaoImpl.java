@@ -127,6 +127,15 @@ public class ClientDaoImpl implements ClientDao {
 		logger.info("ClientDaoIpml -> getClientList");
 		return sessionTemplate.selectList("clientSqlMap.getClientItemSelectorList", eorId);
 	}
+
+	@Override
+	public List<ClientComboDto> getBillingPoolClientItemSelectorList(Long eorId, Long clientBillingPoolId) {
+		logger.info("ClientDaoIpml -> getBillingPoolClientItemSelectorList");
+		Map<String, Object> params = new HashMap<String, Object>();
+		params.put("eorId", eorId);
+		params.put("clientBillingPoolId", clientBillingPoolId);
+		return sessionTemplate.selectList("clientSqlMap.getBillingPoolClientItemSelectorList", params);
+	}
 	
 	public void setEntityManager(EntityManager entityManager) {
 		this.entityManager = entityManager;

@@ -86,6 +86,19 @@ public class ClientController extends ErrorHandlingController {
 		}
 	}
 	
+	@RequestMapping(value = "/clientsController/getBillingPoolClientItemSelectorList", method = RequestMethod.GET)
+	@ResponseBody
+	public List<ClientComboDto> getBillingPoolClientItemSelectorList(Long eorId, Long clientBillingPoolId) throws Exception {
+		logger.info("ClientController -> getBillingPoolClientItemSelectorList");
+		List<ClientComboDto> clientItemSelectorList = null;
+		try {
+			clientItemSelectorList = clientService.getBillingPoolClientItemSelectorList(clientBillingPoolId, clientBillingPoolId);
+			return clientItemSelectorList;
+		} catch (Exception e) {
+			throw e;
+		}
+	}
+	
 	public void setClientService(ClientService clientService) {
 		this.clientService = clientService;
 	}

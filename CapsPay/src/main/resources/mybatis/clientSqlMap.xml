@@ -123,5 +123,21 @@
 		        AND t1.ideor = #{eorId}
 		ORDER BY t1.Client_Name
     </select>
+    
+     <select id="getBillingPoolClientItemSelectorList" parameterType="java.util.Map" resultType="com.capspay.dto.combo.ClientComboDto">
+    	SELECT t1.IDCLIENT as clientId,
+	           t1.CLIENT_NAME as clientName,
+	           t1.AM_CUSTOMER_NUM as amCustomerNum,
+	           t1.UPDATE_COUNT as updateCount
+	      FROM 
+	          cl_client t1
+	          LEFT JOIN cl_client_billing_pool t2 ON t2.idClient_billing_pool = t1.idClient_billing_pool
+	      WHERE
+	          t1.Deleted = 0
+	          AND (t2.idClient_billing_pool IS NULL OR t2.deleted = 1 OR t2.is_active = 0)
+	          AND (t1.idClient_billing_pool != #{clientBillingPoolId} OR t1.idClient_billing_pool IS NULL)
+	          AND t1.ideor = #{eorId}         
+	      ORDER BY clientName
+    </select>
 </mapper>
 
