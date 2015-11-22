@@ -338,21 +338,21 @@ Ext.define('CapsPay.view.adminview.rules.otlongdayrule.OtLongDayRuleForm', {
 			},
 			{
 				columnWidth : .07,
-				xtype : 'numberfield',
+				xtype : 'customnumberfield',
 				hideTrigger : true,
 				minValue : 0,
 				value : 0,
 				maxValue : 99,
-				allowDecimals : false,
+				decimalPrecision : 0,
 				name : 'intervals'
 			}, {
 				columnWidth : .07,
-				xtype : 'numberfield',
+				xtype : 'customnumberfield',
 				hideTrigger : true,
 				minValue : 0,
 				value : 0,
 				maxValue : 9999,
-				allowDecimals : false,
+				decimalPrecision : 0,
 				name : 'lengthInMinutes',
 				value : '0'
 			}, {
@@ -497,21 +497,23 @@ Ext.define('CapsPay.view.adminview.rules.otlongdayrule.OtLongDayRuleForm', {
 			},
 			{
 				columnWidth : .07,
-				xtype : 'numberfield',
+				xtype : 'customnumberfield',
 				hideTrigger : true,
 				minValue : 0,
 				value : 0,
 				maxValue : 99,
 				value : 0,
+				decimalPrecision : 0,
 				name : 'intervals'
 			}, {
 				columnWidth : .07,
-				xtype : 'numberfield',
+				xtype : 'customnumberfield',
 				hideTrigger : true,
 				minValue : 0,
 				value : 0,
 				maxValue : 9999,
 				value : 0,
+				decimalPrecision : 0,
 				name : 'lengthInMinutes'
 			}, {
 				columnWidth : .07,
@@ -654,20 +656,22 @@ Ext.define('CapsPay.view.adminview.rules.otlongdayrule.OtLongDayRuleForm', {
 			},
 			{
 				columnWidth : .07,
-				xtype : 'numberfield',
+				xtype : 'customnumberfield',
 				hideTrigger : true,
 				minValue : 0,
 				value : 0,
 				maxValue : 99,
 				maxLength : 5,
+				decimalPrecision : 0,
 				name : 'intervals'
 			}, {
 				columnWidth : .07,
-				xtype : 'numberfield',
+				xtype : 'customnumberfield',
 				hideTrigger : true,
 				minValue : 0,
 				value : 0,
 				maxValue : 9999,
+				decimalPrecision : 0,
 				name : 'lengthInMinutes',
 				value : '0'
 			}, {
