@@ -24,63 +24,61 @@ import com.capspay.service.system.ExpenseDefinitionService;
 public class ExpenseDefinitionServiceImpl extends ConcurrencyControllServiceUtility implements ExpenseDefinitionService {
 
 	private static final Logger logger = LoggerFactory.getLogger(ExpenseDefinitionServiceImpl.class);
-	
+
 	@Autowired
 	ExpenseDefinitionDao expenseDefinitionDao;
-	
+
 	@Override
 	public List<ExpenseDefinitionDto> getExpenseDefinitionList() throws Exception {
+		logger.info("ExpenseDefinitionServiceImpl -> getExpenseDefinitionList");
 		try {
 			List<ExpenseDefinition> expenseDefinitionList = expenseDefinitionDao.getExpenseDefinitionList();
-			logger.info("ExpenseDefinitionServiceImpl -> getExpenseDefinitionList");
-			
 			List<ExpenseDefinitionDto> result = new ArrayList<ExpenseDefinitionDto>();
 			for (ExpenseDefinition expenseDefinition : expenseDefinitionList) {
 				ExpenseDefinitionDto expenseDefinitionDto = new ExpenseDefinitionDto();
 				BeanUtils.copyProperties(expenseDefinition, expenseDefinitionDto);
-				
+
 				List<ExpenseScaleRate> expenseScaleRatesList = expenseDefinition.getExpenseScaleRates();
 				List<ExpenseScaleRateDto> expenseScaleRatesDtoList = new ArrayList<ExpenseScaleRateDto>();
 				if (expenseScaleRatesList != null && !expenseScaleRatesList.isEmpty()) {
 					for (ExpenseScaleRate expenseScaleRate : expenseScaleRatesList) {
-						ExpenseScaleRateDto expenseScaleRateDto = new ExpenseScaleRateDto(); 
+						ExpenseScaleRateDto expenseScaleRateDto = new ExpenseScaleRateDto();
 						BeanUtils.copyProperties(expenseScaleRate, expenseScaleRateDto);
 						expenseScaleRatesDtoList.add(expenseScaleRateDto);
 					}
 				}
 				expenseDefinitionDto.setExpenseScaleRateList(expenseScaleRatesDtoList);
-				
 				result.add(expenseDefinitionDto);
 			}
 			return result;
 		} catch (Exception e) {
+			e.printStackTrace();
 			throw e;
 		}
 	}
 
 	@Override
 	public ExpenseDefinitionDto saveOrUpdateExpenseDefinition(ExpenseDefinitionDto expenseDefinitionDto) throws Exception {
-		
+		logger.info("ExpenseDefinitionServiceImpl -> saveOrUpdateExpenseDefinition");
 		try {
-			logger.info("ExpenseDefinitionServiceImpl -> saveOrUpdateExpenseDefinition");
 			ExpenseDefinition expenseDefinition = new ExpenseDefinition();
 			if (expenseDefinitionDto.getExpenseDefinitionId() != null && expenseDefinitionDto.getExpenseDefinitionId() > 0) {
-				expenseDefinition = (ExpenseDefinition) getEntityById(ExpenseDefinition.class, expenseDefinitionDto.getExpenseDefinitionId());	
+				expenseDefinition = (ExpenseDefinition) getEntityById(ExpenseDefinition.class, expenseDefinitionDto.getExpenseDefinitionId());
 				checkConcurrencyControl(expenseDefinition.getUpdateCount(), expenseDefinitionDto.getUpdateCount());
 			}
-			
+
 			BeanUtils.copyProperties(expenseDefinitionDto, expenseDefinition);
-			
+
 			if (expenseDefinition.getExpenseDefinitionId() == null || expenseDefinition.getExpenseDefinitionId() <= 0) {
 				expenseDefinition.setExpenseDefinitionId(null);
 				expenseDefinition.setUpdateCount(0);
 			} else {
-				 expenseDefinition.setUpdateCount(expenseDefinitionDto.getUpdateCount() + 1);
+				expenseDefinition.setUpdateCount(expenseDefinitionDto.getUpdateCount() + 1);
 			}
-			
+
 			expenseDefinition.setUpdateDatetime(new Date());
 			expenseDefinition = this.expenseDefinitionDao.saveOrUpdateExpenseDefinition(expenseDefinition);
-			
+
 			if (expenseDefinitionDto.getExpenseScaleRateList() != null && !expenseDefinitionDto.getExpenseScaleRateList().isEmpty()) {
 				ExpenseScaleRate expenseScaleRate = new ExpenseScaleRate();
 				BeanUtils.copyProperties(expenseDefinitionDto.getExpenseScaleRateList().get(0), expenseScaleRate);
@@ -90,12 +88,12 @@ public class ExpenseDefinitionServiceImpl extends ConcurrencyControllServiceUtil
 			}
 
 			BeanUtils.copyProperties(expenseDefinition, expenseDefinitionDto);
-			
+
 			List<ExpenseScaleRate> expenseScaleRatesList = expenseDefinition.getExpenseScaleRates();
 			List<ExpenseScaleRateDto> expenseScaleRatesDtoList = new ArrayList<ExpenseScaleRateDto>();
 			if (expenseScaleRatesList != null && !expenseScaleRatesList.isEmpty()) {
 				for (ExpenseScaleRate expenseScaleRate : expenseScaleRatesList) {
-					ExpenseScaleRateDto expenseScaleRateDto = new ExpenseScaleRateDto(); 
+					ExpenseScaleRateDto expenseScaleRateDto = new ExpenseScaleRateDto();
 					BeanUtils.copyProperties(expenseScaleRate, expenseScaleRateDto);
 					expenseScaleRatesDtoList.add(expenseScaleRateDto);
 				}
@@ -109,7 +107,7 @@ public class ExpenseDefinitionServiceImpl extends ConcurrencyControllServiceUtil
 	}
 
 	@Override
-	public List<ExpenseDefinitionDto> getExpenseDefinitionComboList() throws Exception  {
+	public List<ExpenseDefinitionDto> getExpenseDefinitionComboList() throws Exception {
 		logger.info("ExpenseDefinitionServiceImpl -> getExpenseDefinitionComboList");
 		try {
 			return expenseDefinitionDao.getExpenseDefinitionComboList();

@@ -32,9 +32,6 @@ public class LookupServiceImpl extends ConcurrencyControllServiceUtility impleme
 	@Autowired
 	LookupDao lookupDao;
 
-	/**
-	 * get all lookup values from database and assign it to list of lookup dtos.
-	 */
 	@Override
 	public List<LookupDto> getAllLookupDetails() throws Exception {
 		logger.info("LookupServiceImpl -> getAllLookupDetails");
@@ -44,22 +41,19 @@ public class LookupServiceImpl extends ConcurrencyControllServiceUtility impleme
 		} catch (Exception e) {
 			e.printStackTrace();
 			throw e;
-			
+
 		}
 
 	}
 
-	/**
-	 * adding lookup values to database.
-	 */
 	@Override
 	public LookupDto addLookupForm(LookupDto lookupDto) throws Exception {
 		logger.info("LookupServiceImpl -> saveOrUpdateLookupTable");
 		try {
 			Lookup lookup = new Lookup();
 			if (lookupDto.getLookupId() != null && lookupDto.getLookupId() > 0) {
-				lookup = (Lookup) getEntityById(Lookup.class,lookupDto.getLookupId());
-				checkConcurrencyControl(lookup.getUpdateCount(),lookupDto.getUpdateCount());
+				lookup = (Lookup) getEntityById(Lookup.class, lookupDto.getLookupId());
+				checkConcurrencyControl(lookup.getUpdateCount(), lookupDto.getUpdateCount());
 			}
 
 			BeanUtils.copyProperties(lookupDto, lookup);
@@ -83,7 +77,6 @@ public class LookupServiceImpl extends ConcurrencyControllServiceUtility impleme
 	@Override
 	public List<LookupComboDto> getLookupComboList(String lookupName) throws Exception {
 		logger.info("LookupServiceImpl -> getLookupComboList");
-
 		List<LookupComboDto> lookupComboList = new ArrayList<LookupComboDto>();
 		try {
 			lookupComboList = lookupDao.getLookupComboList(lookupName);

@@ -6,8 +6,8 @@ import com.capspay.dto.system.NonSymmetryTaxLocationDto;
 
 public interface NonSymmetryTaxLocationService {
 
-	List<NonSymmetryTaxLocationDto> getNonSymmetryTaxLocationList();
+	List<NonSymmetryTaxLocationDto> getNonSymmetryTaxLocationList() throws Exception;
 
-	NonSymmetryTaxLocationDto saveOrUpdateNonSymmetryTaxLocation(NonSymmetryTaxLocationDto nonSymmetryTaxLocationDto);
+	NonSymmetryTaxLocationDto saveOrUpdateNonSymmetryTaxLocation(NonSymmetryTaxLocationDto nonSymmetryTaxLocationDto) throws Exception;
 
 }
