@@ -14,6 +14,7 @@ import com.capspay.dao.system.WcTypeDao;
 import com.capspay.dto.combo.WcTypeComboDto;
 import com.capspay.dto.system.WcTypeDto;
 import com.capspay.model.system.WcType;
+import com.capspay.service.common.ConcurrencyControllServiceUtility;
 import com.capspay.service.system.WcTypeService;
 
 /**
@@ -24,16 +25,12 @@ import com.capspay.service.system.WcTypeService;
  */
 @Service(value = "wcTypeService")
 @Transactional
-public class WcTypeServiceImpl implements WcTypeService {
+public class WcTypeServiceImpl extends ConcurrencyControllServiceUtility implements WcTypeService {
 	private static final Logger logger = LoggerFactory.getLogger(WcTypeServiceImpl.class);
 
 	@Autowired
 	WcTypeDao wcTypeDao;
 
-	/**
-	 * get all wc type values from database and assign it to list of wctype
-	 * dtos.
-	 */
 	@Override
 	public List<WcTypeDto> getAllWcTypeList(String contractType) throws Exception {
 		logger.info("WcTypeServiceImpl -> getAllWcTypeList");
@@ -46,22 +43,21 @@ public class WcTypeServiceImpl implements WcTypeService {
 		}
 	}
 
-	/**
-	 * adding/updating System wctype values to database.
-	 */
-
 	@Override
 	public WcTypeDto saveOrUpdateWcType(WcTypeDto wcTypeDto) throws Exception {
 		logger.info("WcTypeServiceImpl -> saveOrUpdateWcType");
 
 		try {
 			WcType wcType = new WcType();
+			if (wcTypeDto.getWorkersCompensationId() != null && wcTypeDto.getWorkersCompensationId() > 0) {
+				wcType = getEntityById(WcType.class, wcTypeDto.getWorkersCompensationId());
+				checkConcurrencyControl(wcType.getUpdateCount(), wcTypeDto.getUpdateCount());
+			}
 			BeanUtils.copyProperties(wcTypeDto, wcType);
 			if (wcType.getWorkersCompensationId() <= 0) {
 				wcType.setWorkersCompensationId(null);
 			}
 			wcType = this.wcTypeDao.saveOrUpdateWcType(wcType);
-			
 			BeanUtils.copyProperties(wcType, wcTypeDto);
 			return wcTypeDto;
 		} catch (Exception e) {
@@ -69,12 +65,6 @@ public class WcTypeServiceImpl implements WcTypeService {
 			throw e;
 		}
 	}
-	
-	/**
-	 * to get the all Wc Type combo list by contract type
-	 * 
-	 * @author svangara
-	 */
 
 	@Override
 	public List<WcTypeComboDto> getWcTypeComboListByContractType(String contractType) throws Exception {

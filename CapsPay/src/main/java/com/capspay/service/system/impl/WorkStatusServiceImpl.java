@@ -32,66 +32,53 @@ public class WorkStatusServiceImpl extends ConcurrencyControllServiceUtility imp
 	@Autowired
 	WorkStatusDao workStatusDao;
 
-	/**
-	 * get all WorkStatus values from database and assign it to list of
-	 * WorkStatus dtos.
-	 */
-
 	@Override
-	public List<WorkStatusDto> getWorkStatusList(String contractType, Long unionLocalId) throws Exception {
+	public List<WorkStatusDto> getWorkStatusList(String contractType,Long unionLocalId) throws Exception {
 		logger.info("WorkStatusServiceImpl -> getWorkStatusList");
-		try{
-		List<WorkStatus> workStatusList = workStatusDao.getWorkStatusList(contractType, unionLocalId);
-		List<WorkStatusDto> workStatusDtoList = new ArrayList<WorkStatusDto>();
-		for (WorkStatus workStatus : workStatusList) {
-			WorkStatusDto workStatusDto = new WorkStatusDto();
-			BeanUtils.copyProperties(workStatus, workStatusDto);
-			workStatusDtoList.add(workStatusDto);
-		}
-		return workStatusDtoList;
-		}catch(Exception e){
+		try {
+			List<WorkStatus> workStatusList = workStatusDao.getWorkStatusList(contractType, unionLocalId);
+			List<WorkStatusDto> workStatusDtoList = new ArrayList<WorkStatusDto>();
+			for (WorkStatus workStatus : workStatusList) {
+				WorkStatusDto workStatusDto = new WorkStatusDto();
+				BeanUtils.copyProperties(workStatus, workStatusDto);
+				workStatusDtoList.add(workStatusDto);
+			}
+			return workStatusDtoList;
+		} catch (Exception e) {
+			e.printStackTrace();
 			throw e;
 		}
 	}
-	
-	/**
-	 * adding/updating/deleting  WorkStatus values to database.
-	 */
 
 	@Override
 	public WorkStatusDto saveOrUpateWorkStatus(WorkStatusDto workStatusDto) throws Exception {
-		logger.info("WorkStatusServiceImpl -> saveOrUpateWorkStatus");		
-        try{
-		WorkStatus workStatus = new WorkStatus();
-		if (workStatusDto.getWorkStatusId() != null && workStatusDto.getWorkStatusId() > 0) {
-			workStatus = getEntityById(WorkStatus.class,workStatusDto.getWorkStatusId());
-			checkConcurrencyControl(workStatus.getUpdateCount(),workStatusDto.getUpdateCount());
+		logger.info("WorkStatusServiceImpl -> saveOrUpateWorkStatus");
+		try {
+			WorkStatus workStatus = new WorkStatus();
+			if (workStatusDto.getWorkStatusId() != null && workStatusDto.getWorkStatusId() > 0) {
+				workStatus = getEntityById(WorkStatus.class, workStatusDto.getWorkStatusId());
+				checkConcurrencyControl(workStatus.getUpdateCount(), workStatusDto.getUpdateCount());
+			}
+			BeanUtils.copyProperties(workStatusDto, workStatus);
+
+			if (workStatus.getWorkStatusId() == null || workStatus.getWorkStatusId() <= 0) {
+				workStatus.setWorkStatusId(null);
+				workStatus.setUpdateCount(0);
+			} else {
+				workStatus.setUpdateCount(workStatusDto.getUpdateCount() + 1);
+			}
+			if (workStatus.getUnionLocalId() == null) {
+				workStatus.setUnionLocalId(0L);
+			}
+			workStatus.setUpdateDatetime(new Date());
+			workStatus = this.workStatusDao.saveOrUpateWorkStatus(workStatus);
+			BeanUtils.copyProperties(workStatus, workStatusDto);
+			return workStatusDto;
+		} catch (Exception e) {
+			e.printStackTrace();
+			throw e;
 		}
-		BeanUtils.copyProperties(workStatusDto, workStatus);
-		
-		if (workStatus.getWorkStatusId() == null || workStatus.getWorkStatusId() <= 0) {
-			workStatus.setWorkStatusId(null);
-			workStatus.setUpdateCount(0);
-		} else {
-			workStatus.setUpdateCount(workStatusDto.getUpdateCount() + 1);
-		}
-		if (workStatus.getUnionLocalId() == null) {
-			workStatus.setUnionLocalId(0L);
-		}
-		workStatus.setUpdateDatetime(new Date());
-		workStatus = this.workStatusDao.saveOrUpateWorkStatus(workStatus);
-		BeanUtils.copyProperties(workStatus, workStatusDto);
-		return workStatusDto;
-        }catch(Exception e){
-        	throw e;
-        }
 	}
-	
-	/**
-	 * to get the all Work Status Combo List By Distinct Status
-	 * 
-	 * @author svangara
-	 */
 
 	@Override
 	public List<WorkStatusComboDto> getWorkStatusComboListByDistinctStatus(String filterParam) throws Exception {
@@ -100,16 +87,11 @@ public class WorkStatusServiceImpl extends ConcurrencyControllServiceUtility imp
 		try {
 			workStatusComboDtoDistinctList = workStatusDao.getWorkStatusComboListByDistinctStatus(filterParam);
 		} catch (Exception e) {
+			e.printStackTrace();
 			throw e;
 		}
 		return workStatusComboDtoDistinctList;
 	}
-
-	/**
-	 * to get the all Work Status combo list for Day type
-	 * 
-	 * @author svangara
-	 */
 
 	@Override
 	public List<WorkStatusComboDto> getWorkStatusComboListForDayType() throws Exception {
@@ -118,11 +100,12 @@ public class WorkStatusServiceImpl extends ConcurrencyControllServiceUtility imp
 		try {
 			workStatusComboDtoList = workStatusDao.getWorkStatusComboListForDayType();
 		} catch (Exception e) {
+			e.printStackTrace();
 			throw e;
 		}
 		return workStatusComboDtoList;
 	}
-	
+
 	@Override
 	public List<WorkStatusComboDto> getWorkStatusComboListAddPayCode() throws Exception {
 		logger.info("WorkStatusServiceImpl -> getWorkStatusComboListAddPayCode");
@@ -165,24 +148,28 @@ public class WorkStatusServiceImpl extends ConcurrencyControllServiceUtility imp
 			workStatusComboDtoList.add(new WorkStatusComboDto("PO-ACC", "PO-ACC - Other Accruals Payout"));
 			
 		} catch (Exception e) {
+			e.printStackTrace();
 			throw e;
 		}
 		return workStatusComboDtoList;
 	}
-	
+
 	@Override
 	public List<WorkStatusComboDto> getWorkStatusComboListByStatus(String contractType, String workStatus) throws Exception {
 		logger.info("WorkStatusServiceImpl -> getWorkStatusComboListByStatus");
-		if(contractType == null || contractType.isEmpty()){
-			contractType = "";
+		try {
+			if (contractType == null || contractType.isEmpty()) {
+				contractType = "";
+			}
+			return this.workStatusDao.getWorkStatusComboListByStatus(contractType, workStatus);
+		} catch (Exception e) {
+			e.printStackTrace();
+			throw e;
 		}
-		return this.workStatusDao.getWorkStatusComboListByStatus(contractType, workStatus);
 	}
-	
+
 	public void setWorkStatusDao(WorkStatusDao workStatusDao) {
 		this.workStatusDao = workStatusDao;
 	}
-
-	
 
 }

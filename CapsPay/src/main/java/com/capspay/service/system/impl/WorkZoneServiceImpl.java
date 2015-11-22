@@ -22,20 +22,15 @@ import com.capspay.service.system.WorkZoneService;
 public class WorkZoneServiceImpl extends ConcurrencyControllServiceUtility implements WorkZoneService {
 
 	private static final Logger logger = LoggerFactory.getLogger(WorkZoneServiceImpl.class);
-	
+
 	@Autowired
 	WorkZoneDao workZoneDao;
-	
-	/**
-	 * get all WorkZone values from database and assign it to list of
-	 * WorkZone dtos.
-	 */
 
 	@Override
 	public List<WorkZoneDto> getWorkZoneList(String contractType, Long unionLocalId) throws Exception {
 		logger.info("WorkZoneServiceImpl -> getWorkZoneList");
 		try {
-			List<WorkZone> workZoneList = workZoneDao.getWorkZoneList( contractType, unionLocalId);
+			List<WorkZone> workZoneList = workZoneDao.getWorkZoneList(contractType, unionLocalId);
 
 			List<WorkZoneDto> workZoneDtoList = new ArrayList<WorkZoneDto>();
 			for (WorkZone workZone : workZoneList) {
@@ -49,10 +44,6 @@ public class WorkZoneServiceImpl extends ConcurrencyControllServiceUtility imple
 			throw e;
 		}
 	}
-	
-	/**
-	 * adding/updating/deleting  WorkZone values to database.
-	 */
 
 	@Override
 	public WorkZoneDto saveOrUpateWorkZone(WorkZoneDto workZoneDto) throws Exception {
@@ -84,7 +75,7 @@ public class WorkZoneServiceImpl extends ConcurrencyControllServiceUtility imple
 			throw e;
 		}
 	}
-	
+
 	@Override
 	public List<WorkZoneDto> getWorkZoneComboList(String contractType, Long unionLocalId) throws Exception {
 		logger.info("WorkZoneServiceImpl -> getWorkZoneComboList");

@@ -31,71 +31,52 @@ public class TrackingKeySetServiceImpl extends ConcurrencyControllServiceUtility
 	@Autowired
 	TrackingKeySetDao trackingKeySetDao;
 
-	/**
-	 * get all tracking key set values from database and assign it to list of
-	 * trackingkeyset dtos.
-	 */
 	@Override
 	public List<TrackingKeySetDto> getTrackingKeySetList() throws Exception {
 		logger.info("TrackingKeySetServiceImpl -> getTrackingKeySetList");
-		try{		
-		List<TrackingKeySetDto> trackingKeySetList = trackingKeySetDao.getTrackingKeySetList();
-		return trackingKeySetList;
+		try {
+			List<TrackingKeySetDto> trackingKeySetList = trackingKeySetDao.getTrackingKeySetList();
+			return trackingKeySetList;
 		} catch (Exception e) {
-    		throw e;
-    	}
+			e.printStackTrace();
+			throw e;
+		}
 	}
 
-	/**
-	 * adding tracking key set values to database.
-	 */
 	@Override
 	public TrackingKeySetDto saveOrUpdateTrackingKeySet(TrackingKeySetDto trackingKeySetDto) throws Exception {
 		logger.info("TrackingKeySetServiceImpl -> saveOrUpdateTrackingKeySet");
-		try{
-		TrackingKeySet trackingKeySet = new TrackingKeySet();
-		if (trackingKeySetDto.getTrackingKeySetId() != null && trackingKeySetDto.getTrackingKeySetId() > 0) {
-			trackingKeySet = getEntityById(TrackingKeySet.class,trackingKeySetDto.getTrackingKeySetId());
-			checkConcurrencyControl(trackingKeySet.getUpdateCount(),trackingKeySetDto.getUpdateCount());
-		}
-		BeanUtils.copyProperties(trackingKeySetDto, trackingKeySet);
-		if(trackingKeySet.getTrackingKeySetId()<=0){
-			trackingKeySet.setTrackingKeySetId(null);
-		}
-		trackingKeySet = this.trackingKeySetDao.saveOrUpdateTrackingKeySet(trackingKeySet);
-		BeanUtils.copyProperties(trackingKeySet, trackingKeySetDto);
-		return trackingKeySetDto;
+		try {
+			TrackingKeySet trackingKeySet = new TrackingKeySet();
+			if (trackingKeySetDto.getTrackingKeySetId() != null && trackingKeySetDto.getTrackingKeySetId() > 0) {
+				trackingKeySet = getEntityById(TrackingKeySet.class, trackingKeySetDto.getTrackingKeySetId());
+				checkConcurrencyControl(trackingKeySet.getUpdateCount(), trackingKeySetDto.getUpdateCount());
+			}
+			BeanUtils.copyProperties(trackingKeySetDto, trackingKeySet);
+			if (trackingKeySet.getTrackingKeySetId() <= 0) {
+				trackingKeySet.setTrackingKeySetId(null);
+			}
+			trackingKeySet = this.trackingKeySetDao.saveOrUpdateTrackingKeySet(trackingKeySet);
+			BeanUtils.copyProperties(trackingKeySet, trackingKeySetDto);
+			return trackingKeySetDto;
 		} catch (Exception e) {
-    		throw e;
-    	}
+			e.printStackTrace();
+			throw e;
+		}
 	}
-	
-	/**
-	 * To get Current Tracking Key set by passing Client Id as Parameter
-	 */
-	
+
 	@Override
 	public List<TrackingKeySetDto> getCurrentTrackingKeySetDetailByTrackingKeySetId(Long trackingKeySetId) throws Exception {
 		logger.info("TrackingKeySetServiceImpl -> getCurrentTrackingKeySetDetailByClientId");
-		try{
-		List<TrackingKeySetDto> trackingKeySetList = trackingKeySetDao.getCurrentTrackingKeySetDetailByTrackingKeySetId(trackingKeySetId);
-		/*List<TrackingKeySetDto> result = new ArrayList<TrackingKeySetDto>();
-		for (TrackingKeySet trackingKeySet : trackingKeySetList) {
-			TrackingKeySetDto trackingKeySetDto = new TrackingKeySetDto();
-			BeanUtils.copyProperties(trackingKeySet, trackingKeySetDto);
-			result.add(trackingKeySetDto);
-		}*/
-		return trackingKeySetList;
+		try {
+			List<TrackingKeySetDto> trackingKeySetList = trackingKeySetDao.getCurrentTrackingKeySetDetailByTrackingKeySetId(trackingKeySetId);
+			return trackingKeySetList;
 		} catch (Exception e) {
-    		throw e;
-    	}
+			e.printStackTrace();
+			throw e;
+		}
 	}
-	
-	
-	/**
-	 * To get Current Tracking Key set combo 
-	 */
-	
+
 	@Override
 	public List<TrackingKeySetComboDto> getTrackingKeySetComboList() throws Exception {
 		logger.info("TrackingKeySetServiceImpl -> getTrackingKeySetComboList");
@@ -103,14 +84,14 @@ public class TrackingKeySetServiceImpl extends ConcurrencyControllServiceUtility
 		try {
 			trackingKeySetComboList = trackingKeySetDao.getTrackingKeySetComboList();
 		} catch (Exception e) {
+			e.printStackTrace();
 			throw e;
 		}
 		return trackingKeySetComboList;
 	}
-	
+
 	public void setTrackingKeySetDao(TrackingKeySetDao trackingKeySetDao) {
 		this.trackingKeySetDao = trackingKeySetDao;
 	}
-	
 
 }
