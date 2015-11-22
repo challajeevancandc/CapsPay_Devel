@@ -10,6 +10,6 @@ public interface HireLocationService {
 	List<HireLocationDto> getAllHireLocationsDetails() throws Exception;
 
 	HireLocationDto saveOrUpdateHireLocation(HireLocationDto hireLocationDto) throws Exception;
-	
+
 	List<HireLocationComboDto> getHireLocationComboList(String filterParam) throws Exception;
 }

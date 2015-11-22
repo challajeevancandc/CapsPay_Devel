@@ -10,6 +10,6 @@ public interface HolidayDefinitionService {
 	List<HolidayDefinitionDto> getAllHolidayDetails() throws Exception;
 
 	HolidayDefinitionDto saveOrUpdateHolidayDefinition(HolidayDefinitionDto holidayDefinitionDto) throws Exception;
-	
+
 	List<HolidayDefinitionComboDto> getHolidayDefinitionComboList(String filterParam) throws Exception;
 }

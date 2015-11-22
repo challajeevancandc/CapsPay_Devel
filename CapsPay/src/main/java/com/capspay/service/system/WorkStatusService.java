@@ -10,12 +10,12 @@ public interface WorkStatusService {
 	List<WorkStatusDto> getWorkStatusList(String contractType, Long unionLocalId) throws Exception;
 
 	WorkStatusDto saveOrUpateWorkStatus(WorkStatusDto workStatusDto) throws Exception;
-	
+
 	List<WorkStatusComboDto> getWorkStatusComboListByDistinctStatus(String filterParam) throws Exception;
-	
+
 	List<WorkStatusComboDto> getWorkStatusComboListForDayType() throws Exception;
-	
+
 	List<WorkStatusComboDto> getWorkStatusComboListAddPayCode() throws Exception;
-	
+
 	List<WorkStatusComboDto> getWorkStatusComboListByStatus(String contractType, String workStatus) throws Exception;
 }
