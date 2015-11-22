@@ -28,6 +28,7 @@ import com.capspay.model.eor.BillingSui;
  */
 @Repository
 public class BillingSuiDaoImpl implements BillingSuiDao {
+	
 	private static final Logger logger = LoggerFactory.getLogger(BillingSuiDaoImpl.class);
 
 	@PersistenceContext
@@ -77,7 +78,9 @@ public class BillingSuiDaoImpl implements BillingSuiDao {
 		return billingSuiComboList;
 	}
 		
-	
+	public void setSessiontemplate(SqlSessionTemplate sessiontemplate) {
+		this.sessiontemplate = sessiontemplate;
+	}
 
 	public void setEntityManager(EntityManager entityManager) {
 		this.entityManager = entityManager;

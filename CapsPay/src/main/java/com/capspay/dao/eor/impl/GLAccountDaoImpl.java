@@ -1,6 +1,5 @@
 package com.capspay.dao.eor.impl;
 
-import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -25,6 +24,7 @@ import com.capspay.model.eor.GLAccount;
  */
 @Repository
 public class GLAccountDaoImpl implements GLAccountDao {
+	
 	private static final Logger logger = LoggerFactory.getLogger(GLAccountDaoImpl.class);
 
 	@PersistenceContext
@@ -39,16 +39,13 @@ public class GLAccountDaoImpl implements GLAccountDao {
 		if ((sortColumn == null) || (sortColumn.length() < 1)) {
 			sortColumn = "t1.GL_ACCT ";
 		}
-//		String sortDir = dmodel.getSortDir();
 		if ((sortDirection == null) || (sortDirection.length() < 1)) {
 			sortDirection = "ASC";
 		}
-
 		String orderCols = null;
 		if ("Description".equalsIgnoreCase(sortColumn)) {
 			orderCols = "t1.DESCRIPTION "+ sortDirection;
-		} 
-		else {
+		} else {
 			orderCols = "t1.GL_ACCT " + sortDirection;
 		} 
 		Map<String, Object> parameterMap = new HashMap<String, Object>();
@@ -57,6 +54,7 @@ public class GLAccountDaoImpl implements GLAccountDao {
 		return sessionTemplate.selectList("glAccountSqlMap.getGLAccountList", parameterMap);
 	}
 
+	@Override
 	public Long getTotalGLAccount() {
 		logger.info("GLAccountDaoImpl -> getTotalGLAccount");
 		return sessionTemplate.selectOne("glAccountSqlMap.getTotalGLAccount");
@@ -67,26 +65,28 @@ public class GLAccountDaoImpl implements GLAccountDao {
 	 */
 	@Override
 	public GLAccount saveOrUpdateGLAccount(GLAccount glAccount) {
+		logger.info("GLAccountDaoImpl -> saveOrUpdateGLAccount");
 		glAccount = entityManager.merge(glAccount);
 		return glAccount;
 	}
 
 	/**
 	 * to get the all GLAccount combo list
-	 * 
 	 * @author svangara
 	 */
-
 	@Override
 	@SuppressWarnings("unchecked")
 	public List<GLAccount> getGLAccountComboList(String filterParam) {
-		List<GLAccount> glAccountComboList = new ArrayList<GLAccount>();
 		logger.info("GLAccountDaoImpl -> getGLAccountComboList");
-		glAccountComboList=(List<GLAccount>) entityManager.createNamedQuery(GLAccount.GET_GLACCOUNT_COMBO_LIST_BY_EOR).getResultList();
-		return glAccountComboList;
+		return entityManager.createNamedQuery(GLAccount.GET_GLACCOUNT_COMBO_LIST_BY_EOR).getResultList();
 	}
 
 	public void setEntityManager(EntityManager entityManager) {
 		this.entityManager = entityManager;
 	}
+
+	public void setSessionTemplate(SqlSessionTemplate sessionTemplate) {
+		this.sessionTemplate = sessionTemplate;
+	}
+	
 }

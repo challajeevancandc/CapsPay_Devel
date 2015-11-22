@@ -1,10 +1,10 @@
 package com.capspay.service.eor.impl;
 
 import java.util.ArrayList;
+import java.util.Date;
 import java.util.List;
 
 import org.springframework.transaction.annotation.Transactional;
-
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.BeanUtils;
@@ -28,6 +28,7 @@ import com.capspay.service.eor.GLAccountService;
 @Service(value = "glAccountService")
 @Transactional
 public class GLAccountServiceImpl extends ConcurrencyControllServiceUtility implements GLAccountService {
+	
 	private static final Logger logger = LoggerFactory.getLogger(GLAccountServiceImpl.class);
 
 	@Autowired
@@ -57,6 +58,7 @@ public class GLAccountServiceImpl extends ConcurrencyControllServiceUtility impl
 		try {
 			return glAccountDao.getTotalGLAccount();
 		} catch (Exception e) {
+			e.printStackTrace();
 			throw e;
 		}
 	}
@@ -67,8 +69,7 @@ public class GLAccountServiceImpl extends ConcurrencyControllServiceUtility impl
 
 	@Override
 	public GLAccountDto saveOrUpdateGLAccount(GLAccountDto glAccountDto) throws Exception {
-		logger.info("LocationServiceImpl -> saveOrUpdateGLAccount");
-		
+		logger.info("GLAccountServiceImpl -> saveOrUpdateGLAccount");
 		try {
 			GLAccount glAccount = new GLAccount();
 			if (glAccountDto.getGlAccountId() != null && glAccountDto.getGlAccountId() > 0) {
@@ -76,17 +77,20 @@ public class GLAccountServiceImpl extends ConcurrencyControllServiceUtility impl
 				checkConcurrencyControl(glAccount.getUpdateCount(),glAccountDto.getUpdateCount());
 			}
 			BeanUtils.copyProperties(glAccountDto, glAccount);
-			if (glAccount.getGlAccountId() <= 0) {
+			if (glAccount.getGlAccountId() == null || glAccount.getGlAccountId() <= 0) {
 				glAccount.setGlAccountId(null);
+				glAccount.setUpdateCount(0);
+			} else {
+				glAccount.setUpdateCount(glAccountDto.getUpdateCount() + 1);
 			}
+			glAccount.setUpdateDatetime(new Date());
 			glAccount = this.glAccountDao.saveOrUpdateGLAccount(glAccount);
-			
 			BeanUtils.copyProperties(glAccount, glAccountDto);
 			return glAccountDto;
 		} catch (Exception e) {
+			e.printStackTrace();
 			throw e;
 		}
-		
 	}
 
 	/**
@@ -109,6 +113,7 @@ public class GLAccountServiceImpl extends ConcurrencyControllServiceUtility impl
 			}
 			return glAccountComboDtoList;
 		} catch (Exception e) {
+			e.printStackTrace();
 			throw e;
 		}
 	}

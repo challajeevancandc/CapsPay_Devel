@@ -17,11 +17,6 @@ public class TaxPayment implements Serializable {
 
 	private static final long serialVersionUID = 1L;
 
-	// idtax_payment idTax_type idBank ideor amount tax_year_month
-	// pmt_year_month check_type
-	// check_number check_date liability_date payment_comment send_to_gl
-	// sent_to_gl Deleted update_count update_datetime update_user
-
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
 	@Column(name = "idtax_payment")

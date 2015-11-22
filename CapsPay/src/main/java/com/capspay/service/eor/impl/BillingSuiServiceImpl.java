@@ -27,6 +27,7 @@ import com.capspay.service.eor.BillingSuiService;
 @Service(value = "billingSuiService")
 @Transactional
 public class BillingSuiServiceImpl extends ConcurrencyControllServiceUtility implements BillingSuiService {
+	
 	private static final Logger logger = LoggerFactory.getLogger(BillingSuiServiceImpl.class);
 
 	@Autowired
@@ -88,6 +89,7 @@ public class BillingSuiServiceImpl extends ConcurrencyControllServiceUtility imp
 
 	@Override
 	public List<Object[]> getYearBillingSuiComboList(final Long eorId,final String filterParam) throws Exception {
+		logger.info("BillingSuiServiceImpl -> getYearBillingSuiComboList");
 		try {
 			return billingSuiDao.getYearBillingSuiComboList(eorId, filterParam);
 		} catch (Exception e) {

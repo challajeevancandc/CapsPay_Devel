@@ -19,7 +19,6 @@ import com.capspay.model.eor.EorSUI;
  * DB layer for aa_eor_sui(EorSUI) table
  * 
  * @author svangara
- * 
  */
 @Repository
 public class EorSUIDaoImpl implements EorSUIDao {
@@ -53,17 +52,13 @@ public class EorSUIDaoImpl implements EorSUIDao {
 
 	/**
 	 * to get the all Year combo list from EorSUI
-	 * 
 	 * @author svangara
 	 */
-
 	@Override
 	@SuppressWarnings("unchecked")
 	public List<Object[]> getYearComboList(final Long eorId,final String filterParam) {
-
 		logger.info("EorSUIDaoImpl -> getYearEorSUIComboList");
 		ArrayList<Object[]> eorSuiComboList = new ArrayList<Object[]>();
-
 		Query query = entityManager.createNamedQuery(EorSUI.GET_Eor_SUI_YEAR_COMBO_LIST_BY_EOR);
 		query.setParameter("eorId", eorId);
 		List<Object[]> yearList = query.getResultList();
@@ -75,8 +70,7 @@ public class EorSUIDaoImpl implements EorSUIDao {
 		return eorSuiComboList;
 	}
 
-	public EntityManager getEntityManager() {
-		return entityManager;
+	public void setEntityManager(EntityManager entityManager) {
+		this.entityManager = entityManager;
 	}
-
 }

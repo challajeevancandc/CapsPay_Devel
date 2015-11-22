@@ -33,6 +33,7 @@ import com.capspay.utils.ApplicationConstants;
 public class EorServiceImpl extends ConcurrencyControllServiceUtility implements EorService {
 
 	private static final Logger logger = LoggerFactory.getLogger(EorServiceImpl.class);
+	
 	@Autowired
 	EorDao eorDao;
 
@@ -47,6 +48,7 @@ public class EorServiceImpl extends ConcurrencyControllServiceUtility implements
 			List<EorDto> eorList = eorDao.getEorList();
 			return eorList;
 		} catch (Exception e) {
+			e.printStackTrace();
 			throw e;
 		}
 	}
@@ -55,7 +57,6 @@ public class EorServiceImpl extends ConcurrencyControllServiceUtility implements
 	/**
 	 * adding/updating setup Eor values to database.
 	 */
-
 	@Override
 	public EorDto saveOrUpdateEor(EorDto eorDto) throws Exception {
 		logger.info("EorServiceImpl -> saveOrUpdateEor");
@@ -73,9 +74,7 @@ public class EorServiceImpl extends ConcurrencyControllServiceUtility implements
 				eor.setUpdateCount(eorDto.getUpdateCount() + 1);
 			}
 			eor = this.eorDao.saveOrUpdateEor(eor);
-			
 			SystemStatus systemStatus = eorDao.getSystemStatus();
-			
 			if (eorDto.getSystemMessage() != null && !StringUtils.isEmpty(eorDto.getSystemMessage())) {
 				systemStatus.setDeleted(0);
 				systemStatus.setSystemMessage(eorDto.getSystemMessage());
@@ -90,22 +89,26 @@ public class EorServiceImpl extends ConcurrencyControllServiceUtility implements
 			BeanUtils.copyProperties(eor, eorDto);
 			return eorDto;
 		} catch (Exception e) {
+			e.printStackTrace();
 			throw e;
 		}
 	}
 	
 	@Override
 	public List<Eor> getEorComboList(String filterParam) throws Exception {
+		logger.info("EorServiceImpl -> getEorComboList");
 		try {
 			List<Eor> eorList = eorDao.getEorComboList(filterParam);
 			return eorList;
 		} catch (Exception e) {
+			e.printStackTrace();
 			throw e;
 		}
 	}
 	
 	@Override
 	public List<EorStatusDto> getEorStatusList(Long eorId) throws Exception {
+		logger.info("EorServiceImpl -> getEorStatusList");
 		try {
 			List<EorStatus> eorStatusList = eorDao.getEorStatusList(eorId);
 			List<EorStatusDto> result = new ArrayList<EorStatusDto>();
@@ -116,6 +119,7 @@ public class EorServiceImpl extends ConcurrencyControllServiceUtility implements
 			}
 			return result;
 		} catch (Exception e) {
+			e.printStackTrace();
 			throw e;
 		}
 	}
@@ -123,5 +127,4 @@ public class EorServiceImpl extends ConcurrencyControllServiceUtility implements
 	public void setEorDao(EorDao eorDao) {
 		this.eorDao = eorDao;
 	}
-	
 }

@@ -63,6 +63,5 @@ public class BankAccountDaoImpl implements BankAccountDao {
 	public void setSessionTemplate(SqlSessionTemplate sessionTemplate) {
 		this.sessionTemplate = sessionTemplate;
 	}
-
 	
 }
