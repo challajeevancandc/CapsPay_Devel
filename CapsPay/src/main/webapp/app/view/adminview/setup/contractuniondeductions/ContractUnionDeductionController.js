@@ -46,7 +46,6 @@ Ext.define('CapsPay.view.adminview.setup.contractuniondeductions.ContractUnionDe
 			me.lookupReference('cmbInActiveReason').setValue("");
 		} else {
 			me.lookupReference('cmbInActiveReason').setDisabled(false);
-			me.lookupReference('cmbInActiveReason').setValue("");
 		}
 	},
 	onContractSelect : function(cmb, rec, eOpts) {
