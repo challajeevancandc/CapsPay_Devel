@@ -14,6 +14,7 @@ public class CostCodeComboDto implements Serializable {
 	private String tk5Value;
 	private String description;
 	private Long categoryTypeId;
+	private Integer updateCount;
 
 	public Long getCostCodeId() {
 		return costCodeId;
@@ -77,6 +78,14 @@ public class CostCodeComboDto implements Serializable {
 
 	public void setCategoryTypeId(Long categoryTypeId) {
 		this.categoryTypeId = categoryTypeId;
+	}
+
+	public Integer getUpdateCount() {
+		return updateCount;
+	}
+
+	public void setUpdateCount(Integer updateCount) {
+		this.updateCount = updateCount;
 	}
 
 }

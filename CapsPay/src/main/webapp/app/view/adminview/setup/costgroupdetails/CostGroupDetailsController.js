@@ -28,39 +28,80 @@ Ext.define('CapsPay.view.adminview.setup.costgroupdetails.CostGroupDetailsContro
 	},
 			
 	onGridRecordSelect : function(view, selectedRecord, item, index, event) {
+		var me = this;
 		if (selectedRecord != undefined) {
 			//Getting the current form object
-			this.currentForm = this.lookupReference(this.lookupReference('costGroupPanel').getActiveTab().formReference);
+			me.currentForm = me.lookupReference(me.lookupReference('costGroupPanel').getActiveTab().formReference);
 			// load record in form
-			this.currentForm.loadRecord(selectedRecord);
+			me.currentForm.loadRecord(selectedRecord);
 			// calling this mixin function to enable the toolbar
 			// buttons like save/delete/duplicate
-			this.enableButtonsOnRecordSelection(this.currentForm);
+			me.enableButtonsOnRecordSelection(this.currentForm);
 		}
+	},	
+	
+	clearComboStore : function() {
+		var me = this;
+		me.lookupReference('costGroupTk1Value').setValue('');
+		me.getStore('categoryTypeComboListByCostGroup').removeAll();
+		me.lookupReference('categoryTypeCmb').clearValue();
+		me.getStore('costGroupCostCodeList').removeAll();
+		//for Overhead Type
+		me.getStore('costGroupOverheadTypeList').removeAll();
 	},
 	
 	onCostGroupSelect : function(cmb, rec, eOpts) {
-		var costGroupCmb = this.lookupReference('costGroupCmb');
+		var me = this;
+		me.clearComboStore();
+		var costGroupCmb = me.lookupReference('costGroupCmb');
 		//to set description and account type by cost group combo
 		if (costGroupCmb.getSelectedRecord()) {
-			this.lookupReference('costGroupDescriptionDspField').setValue(costGroupCmb.getSelectedRecord().get('costGroupDescription'));
-			this.lookupReference('accountTypeDspField').setValue(costGroupCmb.getSelectedRecord().get('accountType'));
+			me.lookupReference('costGroupDescriptionDspField').setValue(costGroupCmb.getSelectedRecord().get('costGroupDescription'));
+			me.lookupReference('accountTypeDspField').setValue(costGroupCmb.getSelectedRecord().get('accountType'));
 		}
+		me.loadCostCode();
+		var saveBtn = Ext.ComponentQuery.query('button[text="Save"]', cmb.up('tabpanel').getActiveTab())[0];
+		if (saveBtn) {
+			// enabling save button
+			saveBtn.setDisabled(false);
+		}
+	},
+	
+	onTk1EnterClick : function(button, e, options) {
+    	if(e.getKey() == e.ENTER) { 
+    		this.loadCostCode(button, e, options);
+    	}
+    },
+    
+	onGridCategorySelect : function(cmb, rec, eOpts) {
+		var me = this;
+		me.loadCostCode();
+	},
+	
+	onOverheadCategorySelect : function(cmb, rec, eOpts) {
+		var me = this;
+		me.loadCostCode();
+	},
+	
+	loadCostCode : function() {
+		debugger;
+		var me = this;
 		var eorCmb = Ext.ComponentQuery.query('#headerEorComboItemId')[0];
 		
+		var costGroupCmb = me.lookupReference('costGroupCmb');		
+		var tk1Value = me.lookupReference('costGroupTk1Value');
+		var categoryTypeCmb = me.lookupReference('categoryTypeCmb');
 		
-		var tk1Value = this.lookupReference('costGroupTk1Value');
-		var categoryTypeCmb = this.lookupReference('categoryTypeCmb');
+		var overheadCategoryTypeCmb = me.lookupReference('overheadCategoryTypeCmb');
 		
-		var overheadCategoryTypeCmb = this.lookupReference('overheadCategoryTypeCmb');
-		
-		var categoryTypeByCostCodeStore = this.getStore('categoryTypeComboListByCostGroup');
+		var categoryTypeByCostCodeStore = me.getStore('categoryTypeComboListByCostGroup');
 		
 		//for cost code
-		var costCodeStore = this.getStore('costGroupCostCodeList');
+		var costCodeStore = me.getStore('costGroupCostCodeList');
 		//for Overhead Type
-		var overheadTypeStore = this.getStore('costGroupOverheadTypeList');
-		// load cost group combo based on eor selection header combo
+		var overheadTypeStore = me.getStore('costGroupOverheadTypeList');
+		if (costGroupCmb.getValue()) {
+		// load category combo based on eor selection header combo
 		if (eorCmb.getValue()) {
 			// To populate Union Local Combo based on contractID
 			categoryTypeByCostCodeStore.getProxy().setExtraParams({
@@ -70,6 +111,7 @@ Ext.define('CapsPay.view.adminview.setup.costgroupdetails.CostGroupDetailsContro
 			categoryTypeByCostCodeStore.load();
 		}
 		
+		//To populate cost code list
 		if (costGroupCmb.getValue() || tk1Value.getValue() || categoryTypeCmb.getValue()) {
 			costCodeStore.getProxy().setExtraParams({
 				'eorId' : eorCmb.getValue(),
@@ -79,7 +121,7 @@ Ext.define('CapsPay.view.adminview.setup.costgroupdetails.CostGroupDetailsContro
 			});
 			costCodeStore.load();
 		}
-		// To populate overhead type
+		// To populate overhead type list
 		if (overheadCategoryTypeCmb.getValue()) {
 			overheadTypeStore.getProxy().setExtraParams({
 				'costGroupId' : costGroupCmb.getValue(),
@@ -88,17 +130,18 @@ Ext.define('CapsPay.view.adminview.setup.costgroupdetails.CostGroupDetailsContro
 			});
 			overheadTypeStore.load();
 		}
-		var saveBtn = Ext.ComponentQuery.query('button[text="Save"]', cmb.up('tabpanel').getActiveTab())[0];
-		if (saveBtn) {
-			// enabling save button
-			saveBtn.setDisabled(false);
+		} else {
+			Helper.showMessage('Error','You must select Cost Group.',null,Ext.MessageBox.ERROR);
 		}
+		
 	},
+	
 	initViewModel : function(viewModel) {
 		var saveBtn = Ext.ComponentQuery.query('button[text="Save"]', this.getView())[0];
 		if (saveBtn != undefined)
 			saveBtn.setDisabled(true);
 	},
+	
 	// For category type combo store
 	onCategoryTypeViewRender : function() {
 		var eorCmb = Ext.ComponentQuery.query('#headerEorComboItemId')[0];
@@ -106,6 +149,7 @@ Ext.define('CapsPay.view.adminview.setup.costgroupdetails.CostGroupDetailsContro
 		// load cost group combo based on eor selection header combo
 		Helper.getStoreRecordsBasedUponId(store, eorCmb);
 	},
+	
 	// For Overhead type combo store
 	onOverheadTypeViewRender : function() {
 		var eorCmb = Ext.ComponentQuery.query('#headerEorComboItemId')[0];
@@ -115,56 +159,58 @@ Ext.define('CapsPay.view.adminview.setup.costgroupdetails.CostGroupDetailsContro
 	},
 	
 	onSaveBtnClick : function(btn) {
+		var me = this;
 		var eorCmb = Ext.ComponentQuery.query('#headerEorComboItemId')[0];
 		
-		var costGroupCmb = this.lookupReference('costGroupCmb');
-		var accountType = this.lookupReference('accountTypeDspField');
-		var categoryTypeCmb = this.lookupReference('categoryTypeCmb');
-		var overheadCategoryTypeCmb = this.lookupReference('overheadCategoryTypeCmb');
+		var costGroupCmb = me.lookupReference('costGroupCmb');
+		var accountType = me.lookupReference('accountTypeDspField');
+//		var categoryTypeCmb = me.lookupReference('categoryTypeCmb');
+		var overheadCategoryTypeCmb = me.lookupReference('overheadCategoryTypeCmb');
 		
-		if (this.lookupReference('costGroupPanel').getActiveTab() == this.lookupReference('costCodeTab')) {
-			this.currentForm = this.lookupReference('costCodeForm');
-			this.currentGrid = this.lookupReference('costCodeGrid');
-			var formFieldValues = this.currentForm.getValues();
+		if (me.lookupReference('costGroupPanel').getActiveTab() == me.lookupReference('costCodeTab')) {
+			me.currentForm = me.lookupReference('costCodeForm');
+			me.currentGrid = me.lookupReference('costCodeGrid');
+			var formFieldValues = me.currentForm.getValues();
 			formFieldValues.eorId = eorCmb.getValue();
 			formFieldValues.costGroupId = costGroupCmb.getValue();
 			/*if (categoryTypeCmb.getValue() != undefined || categoryTypeCmb.getValue() != null) {
 				formFieldValues.categoryTypeId = categoryTypeCmb.getValue();
 			}*/
-			if (this.lookupReference('categoryTypeField').getSelectedRecord()) {
-				formFieldValues.categoryType = this.lookupReference('categoryTypeField').getSelectedRecord().get('categoryType');
+			if (me.lookupReference('categoryTypeField').getSelectedRecord()) {
+				formFieldValues.categoryType = me.lookupReference('categoryTypeField').getSelectedRecord().get('categoryType');
 			}
 			formFieldValues.accountType = accountType.getValue();
-			if(this.currentForm.isValid()){
+			if(me.currentForm.isValid()){
 				 // update the record
 				if (formFieldValues.costGroupDetailId != null && formFieldValues.costGroupDetailId != '') {
-					this.saveFormDetails(this.currentGrid, this.currentForm, formFieldValues, true);
+					me.saveFormDetails(me.currentGrid, me.currentForm, formFieldValues, true);
 				} else { // new record saving
-					this.saveFormDetails(this.currentGrid, this.currentForm, formFieldValues, false);
+					me.saveFormDetails(me.currentGrid, me.currentForm, formFieldValues, false);
 				}
 			}
 			
 		} else {
-			this.currentForm = this.lookupReference('overheadTypeForm');
-			this.currentGrid = this.lookupReference('overheadTypeGrid');
-			var formFieldValues = this.currentForm.getValues();
+			me.currentForm = me.lookupReference('overheadTypeForm');
+			me.currentGrid = me.lookupReference('overheadTypeGrid');
+			var formFieldValues = me.currentForm.getValues();
 			formFieldValues.eorId = eorCmb.getValue();
 			formFieldValues.costGroupId = costGroupCmb.getValue();
 			formFieldValues.categoryTypeId = overheadCategoryTypeCmb.getValue();
-			formFieldValues.overheadType = this.lookupReference('overheadTypeCmb').getSelectedRecord().get('overheadType');
-			formFieldValues.overheadDescription = this.lookupReference('overheadTypeCmb').getSelectedRecord().get('description');
-			if(this.currentForm.isValid() && this.overHeadTypeValid()){
+			formFieldValues.overheadType = me.lookupReference('overheadTypeCmb').getSelectedRecord().get('overheadType');
+			formFieldValues.overheadDescription = me.lookupReference('overheadTypeCmb').getSelectedRecord().get('description');
+			if(me.currentForm.isValid() && me.overHeadTypeValid()){
 				 // update the record
 				if (formFieldValues.costGroupOverheadTypeId != null && formFieldValues.costGroupOverheadTypeId != '') {
-					this.saveFormDetails(this.currentGrid, this.currentForm, formFieldValues, true);
+					me.saveFormDetails(me.currentGrid, me.currentForm, formFieldValues, true);
 				} else { // new record saving
-					this.saveFormDetails(this.currentGrid, this.currentForm, formFieldValues, false);
+					me.saveFormDetails(me.currentGrid, me.currentForm, formFieldValues, false);
 				}
 			}
 		}
 	},	
+	
 	overHeadTypeValid : function() {
-		var overheadCategoryTypeCmb = this.lookupReference('overheadCategoryTypeCmb');
+		var overheadCategoryTypeCmb = me.lookupReference('overheadCategoryTypeCmb');
 		if (overheadCategoryTypeCmb.getValue() == null || overheadCategoryTypeCmb.getValue() == undefined) {
 			Helper.showMessage('Error','You must select overhead Type before saving',null,Ext.MessageBox.ERROR);
 			overheadCategoryTypeCmb.focus();
@@ -172,47 +218,62 @@ Ext.define('CapsPay.view.adminview.setup.costgroupdetails.CostGroupDetailsContro
 		}
 		return true;
 	},
+	
 	// Deleting the form
 	onDeleteBtnClick : function(btn) {
-		if (this.lookupReference('costGroupPanel').getActiveTab() == this.lookupReference('costCodeTab')) {
-			this.currentForm = this.lookupReference('costCodeForm');
-			this.currentGrid = this.lookupReference('costCodeGrid');
-			var selectedRecord  = this.currentGrid.getSelectionModel().getSelection()[0].data;
+		var me = this;
+		if (me.lookupReference('costGroupPanel').getActiveTab() == me.lookupReference('costCodeTab')) {
+			me.currentForm = me.lookupReference('costCodeForm');
+			me.currentGrid = me.lookupReference('costCodeGrid');
+			var selectedRecord  = me.currentGrid.getSelectionModel().getSelection()[0].data;
 			selectedRecord.updateDatetime = null;
-			this.deleteFormDetails(this.currentGrid, this.currentForm, selectedRecord);
+			me.deleteFormDetails(me.currentGrid, me.currentForm, selectedRecord);
 		} else {
-			this.currentForm = this.lookupReference('overheadTypeForm');
-			this.currentGrid = this.lookupReference('overheadTypeGrid');
-			var selectedRecord  = this.currentGrid.getSelectionModel().getSelection()[0].data;
+			me.currentForm = me.lookupReference('overheadTypeForm');
+			me.currentGrid = me.lookupReference('overheadTypeGrid');
+			var selectedRecord  = me.currentGrid.getSelectionModel().getSelection()[0].data;
 			selectedRecord.updateDatetime = null;
-			this.deleteFormDetails(this.currentGrid, this.currentForm, selectedRecord);
+			me.deleteFormDetails(me.currentGrid, me.currentForm, selectedRecord);
 		}
 	},
 	
 	onClearBtnClick : function(btn) {
-		if (this.lookupReference('costGroupPanel').getActiveTab() == this.lookupReference('costCodeTab')) {
-			this.resetFormFields(this.lookupReference('costCodeForm'));
+		var me = this;
+		if (me.lookupReference('costGroupPanel').getActiveTab() == me.lookupReference('costCodeTab')) {
+			me.resetFormFields(me.lookupReference('costCodeForm'));
 		} else {
-			this.resetFormFields(this.lookupReference('overheadTypeForm'));
+			me.resetFormFields(me.lookupReference('overheadTypeForm'));
 		}
 	},
 	
 	onRefreshBtnClick : function(btn) {
-		if (this.lookupReference('costGroupPanel').getActiveTab() == this.lookupReference('costCodeTab')) {
-			this.reloadGrid(this.lookupReference('costCodeGrid'), this.lookupReference('costCodeForm'));
+		var me = this;
+		if (me.lookupReference('costGroupPanel').getActiveTab() == me.lookupReference('costCodeTab')) {
+			me.reloadGrid(me.lookupReference('costCodeGrid'), me.lookupReference('costCodeForm'));
 		} else {
-			this.reloadGrid(this.lookupReference('overheadTypeGrid'), this.lookupReference('overheadTypeForm'));
+			me.reloadGrid(me.lookupReference('overheadTypeGrid'), me.lookupReference('overheadTypeForm'));
 		}
 		
 	},
 	
+	onTk1ValueEnterClick : function(button, e, options) {
+		var me = this;
+    	if(e.getKey() == e.ENTER) { 
+    		if (me.lookupReference('txtTk1Value').getValue() != "") {
+    			me.openCostCodeSearchWin(button, e, options);
+    		} else {
+    			Helper.showMessage('Error','To search for a cost code, you must enter a partial cost code.',null,Ext.MessageBox.ERROR);
+    		}
+    	}
+    },
+    
 	openCostCodeSearchWin : function(btn) {
-		var me = this ;
+		var me = this;
 		var costCodeSearchWindow = Ext.create('CapsPay.view.adminview.setup.costgroupdetails.CostCodeSearchWindow');
 		var costCodeSearchViewController = costCodeSearchWindow.getController();
-		if(this.lookupReference('txtTk1Value').getValue()){
-			if(this.lookupReference('txtTk1Value').getValue().trim() != '') {
-				costCodeSearchViewController.lookupReference('txtTk1Value').setValue(this.lookupReference('txtTk1Value').getValue());
+		if(me.lookupReference('txtTk1Value').getValue()){
+			if(me.lookupReference('txtTk1Value').getValue().trim() != '') {
+				costCodeSearchViewController.lookupReference('txtTk1Value').setValue(me.lookupReference('txtTk1Value').getValue());
 				var costCodeSearchStore = costCodeSearchViewController.getStore('costCodeSearchList');
 				costCodeSearchStore.getProxy().setExtraParams({
 					'tk1Value' : me.lookupReference('txtTk1Value').getValue().trim()

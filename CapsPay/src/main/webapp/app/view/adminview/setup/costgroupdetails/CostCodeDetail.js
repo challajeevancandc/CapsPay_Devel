@@ -151,7 +151,10 @@ Ext.define('CapsPay.view.adminview.setup.costgroupdetails.CostCodeDetail', {
 				fieldLabel : 'TK1',
 				reference : 'txtTk1Value',
 				allowBlank : false,
-				name : 'tk1Value'
+				name : 'tk1Value',
+				listeners : {
+					specialkey : 'onTk1ValueEnterClick'
+				}
 			},
 			{
 				xtype : 'hiddenfield',

@@ -46,7 +46,10 @@ Ext.define('CapsPay.view.adminview.setup.costgroupdetails.CostCodeSearchWindow',
 				xtype : 'customtextfield',
 				fieldLabel : 'Tk1 Val',
 				reference : 'txtTk1Value',
-				name : 'tk1Value'
+				name : 'tk1Value',
+				listeners : {
+					specialkey : 'onEnterClick'
+				}
 			}, {
 				xtype : 'customtextfield',
 				fieldLabel : 'Tk2 Val',
@@ -108,8 +111,22 @@ Ext.define('CapsPay.view.adminview.setup.costgroupdetails.CostCodeSearchWindow',
 			text : 'Tk5',
 			dataIndex : 'tk5Value',
 			minWidth : 100
+		}, {
+			text : 'Cost Code Id',
+			dataIndex : 'costCodeId',
+			hidden : true,
+			minWidth : 100
+		}, {
+			text : 'Category Type Id',
+			dataIndex : 'categoryTypeId',
+			hidden : true,
+			minWidth : 100
+		}, {
+			text : 'Update Count',
+			dataIndex : 'updateCount',
+			hidden : true,
+			minWidth : 100
 		}
-
 		],
 		bind : {
 			store : '{costCodeSearchList}'

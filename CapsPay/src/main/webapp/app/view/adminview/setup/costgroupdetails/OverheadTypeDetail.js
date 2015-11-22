@@ -45,7 +45,7 @@ Ext.define('CapsPay.view.adminview.setup.costgroupdetails.OverheadTypeDetail', {
 				store : '{categoryTypeComboListByCostGroup}'
 			},
 			listeners : {
-				select : 'onCostGroupSelect'
+				select : 'onOverheadCategorySelect'
 			}
 
 		} ],

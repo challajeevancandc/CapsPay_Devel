@@ -69,7 +69,10 @@ Ext.define('CapsPay.view.adminview.setup.costgroupdetails.CostGroupDetails', {
 				labelWidth : 50,
 				margin : '0 0 0 10',
 				reference : 'costGroupTk1Value',
-				name : 'tk1Value'
+				name : 'tk1Value',
+				listeners : {
+					specialkey : 'onTk1EnterClick'
+				}
 			}, {
 				xtype : 'combo',
 				selectOnFocus : true,
@@ -87,13 +90,13 @@ Ext.define('CapsPay.view.adminview.setup.costgroupdetails.CostGroupDetails', {
 				reference : 'categoryTypeCmb',
 				fieldLabel : 'Category',
 				listeners : {
-					select : 'onCostGroupSelect'
+					select : 'onGridCategorySelect'
 				}
 			}, {
 				xtype : 'button',
 				margin : '0 0 0 10',
 				text : 'Search',
-				handler : 'onCostGroupSelect'
+				handler : 'loadCostCode'
 			} ]
 		},
 
