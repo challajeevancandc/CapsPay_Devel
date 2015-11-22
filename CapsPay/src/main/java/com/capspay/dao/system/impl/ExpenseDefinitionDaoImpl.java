@@ -20,15 +20,13 @@ import com.capspay.model.system.ExpenseScaleRate;
 public class ExpenseDefinitionDaoImpl implements ExpenseDefinitionDao {
 
 	private static final Logger logger = LoggerFactory.getLogger(ExpenseDefinitionDaoImpl.class);
-	
-	
+
 	@PersistenceContext
 	private EntityManager entityManager;
-	
+
 	@Autowired
 	private SqlSessionTemplate sessionTemplate;
 
-	
 	@SuppressWarnings("unchecked")
 	@Override
 	public List<ExpenseDefinition> getExpenseDefinitionList() {
@@ -36,9 +34,6 @@ public class ExpenseDefinitionDaoImpl implements ExpenseDefinitionDao {
 		return entityManager.createNamedQuery(ExpenseDefinition.GET_EXPENSE_DEFINITION_LIST).getResultList();
 	}
 
-	/**
-	 * saving or update ExpenseDefinition data to database .
-	 */
 	@Override
 	public ExpenseDefinition saveOrUpdateExpenseDefinition(ExpenseDefinition expenseDefinition) {
 		logger.info("ExpenseDefinitionDaoImpl -> saveOrUpdateExpenseDefinition");
@@ -54,9 +49,17 @@ public class ExpenseDefinitionDaoImpl implements ExpenseDefinitionDao {
 
 	@Override
 	public ExpenseScaleRate saveOrUpdateExpenseScaleRate(ExpenseScaleRate expenseScaleRate) {
-		logger.info("ExpenseDefinitionDaoImpl -> saveOrUpdateExpenseDefinition");
+		logger.info("ExpenseDefinitionDaoImpl -> saveOrUpdateExpenseScaleRate");
 		expenseScaleRate = entityManager.merge(expenseScaleRate);
 		return expenseScaleRate;
+	}
+
+	public void setEntityManager(EntityManager entityManager) {
+		this.entityManager = entityManager;
+	}
+
+	public void setSessionTemplate(SqlSessionTemplate sessionTemplate) {
+		this.sessionTemplate = sessionTemplate;
 	}
 
 }

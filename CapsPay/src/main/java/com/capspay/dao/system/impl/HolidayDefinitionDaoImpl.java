@@ -27,10 +27,10 @@ import com.capspay.model.system.HolidayDefinition;
 public class HolidayDefinitionDaoImpl implements HolidayDefinitionDao {
 
 	private static final Logger logger = LoggerFactory.getLogger(HolidayDefinitionDaoImpl.class);
-	
+
 	@PersistenceContext
 	private EntityManager entityManager;
-	
+
 	@Autowired
 	private SqlSessionTemplate sessionTemplate;
 
@@ -42,22 +42,12 @@ public class HolidayDefinitionDaoImpl implements HolidayDefinitionDao {
 		return holidayDefinitionList;
 	}
 
-	/**
-	 * saving or update holiday definition data to database .
-	 */
-	
 	@Override
 	public HolidayDefinition saveOrUpdateHolidayDefinition(HolidayDefinition holidayDefinition) {
 		logger.info("HolidayDefinitionDaoImpl -> saveOrUpdateHolidayDefinition");
 		holidayDefinition = entityManager.merge(holidayDefinition);
 		return holidayDefinition;
 	}
-	
-	/**
-	 * to get the all HolidayDefinition combo list
-	 * 
-	 * @author svangara
-	 */
 
 	@Override
 	@SuppressWarnings("unchecked")
@@ -66,8 +56,16 @@ public class HolidayDefinitionDaoImpl implements HolidayDefinitionDao {
 		List<HolidayDefinition> holidayDefinitionComboList = new ArrayList<HolidayDefinition>();
 		Query resultQuery = null;
 		resultQuery = entityManager.createNamedQuery(HolidayDefinition.GET_HOLIDAY_DEFINITION_COMBO_LIST);
-		holidayDefinitionComboList =  resultQuery.getResultList();
+		holidayDefinitionComboList = resultQuery.getResultList();
 		return holidayDefinitionComboList;
 	}
 
+	public void setEntityManager(EntityManager entityManager) {
+		this.entityManager = entityManager;
+	}
+
+	public void setSessionTemplate(SqlSessionTemplate sessionTemplate) {
+		this.sessionTemplate = sessionTemplate;
+	}
+	
 }

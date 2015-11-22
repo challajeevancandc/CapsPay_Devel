@@ -31,11 +31,6 @@ public class NonSymmetryTaxLocationDaoImpl implements NonSymmetryTaxLocationDao 
 	@Autowired
 	private SqlSessionTemplate sessionTemplate;
 
-	/**
-	 * get all Non-Symmetry Tax Location list of system section(admin)
-	 * 
-	 * @return NonSymmetryTaxLocation
-	 */
 	@Override
 	public List<NonSymmetryTaxLocationDto> getNonSymmetryTaxLocationList() {
 		logger.info("NonSymmetryTaxLocationDaoImpl -> getNonSymmetryTaxLocationList");
@@ -44,10 +39,6 @@ public class NonSymmetryTaxLocationDaoImpl implements NonSymmetryTaxLocationDao 
 		return nonSymmetryTaxLocationDtoList;
 	}
 	
-	/**
-	 * For adding/Updating/Deleting Non-Symmetry Tax Location
-	 * 
-	 */
 	@Override
 	public NonSymmetryTaxLocation saveOrUpdateNonSymmetryTaxLocation(NonSymmetryTaxLocation nonSymmetryTaxLocation) {
 		logger.info("NonSymmetryTaxLocationDaoImpl -> saveOrUpdateNonSymmetryTaxLocation");
@@ -55,9 +46,12 @@ public class NonSymmetryTaxLocationDaoImpl implements NonSymmetryTaxLocationDao 
 		return nonSymmetryTaxLocation;
 	}
 
-
 	public void setEntityManager(EntityManager entityManager) {
 		this.entityManager = entityManager;
 	}
 
+	public void setSessionTemplate(SqlSessionTemplate sessionTemplate) {
+		this.sessionTemplate = sessionTemplate;
+	}
+	
 }

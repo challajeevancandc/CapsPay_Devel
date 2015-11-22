@@ -22,58 +22,56 @@ import com.capspay.model.system.NonSymmetryTaxClient;
 
 /**
  * @author apuppala
- *
+ * 
  */
 @Repository
 public class NonSymmetryTaxDaoImpl implements NonSymmetryTaxDao {
-	
+
 	private static final Logger logger = LoggerFactory.getLogger(NonSymmetryTaxDaoImpl.class);
-	
+
 	@PersistenceContext
 	private EntityManager entityManager;
-	
+
 	@Autowired
 	private SqlSessionTemplate sessionTemplate;
 
-	/**
-	 * get all Non-Symmetry Tax list of System Module
-	 * 
-	 * @return NonSymmetryTaxDtoList
-	 */
 	@Override
 	public List<NonSymmetryTaxDto> getNonSymmetryTaxList() {
 		logger.info("NonSymmetryTaxDaoImpl -> getNonSymmetryTaxList");
 		return sessionTemplate.selectList("nonSymmetryTaxSqlMap.getNonSymmetryTaxList");
 	}
-	
+
 	@Override
 	public List<NonSymmetryTaxClientDto> getNonSymmetryTaxClientListForTax(Long nonSymmetryTaxId) {
 		logger.info("NonSymmetryTaxDaoImpl -> getNonSymmetryTaxClientListForTax");
 		List<NonSymmetryTaxClientDto> nonSymmetryTaxClientDtoList = new ArrayList<NonSymmetryTaxClientDto>();
-		nonSymmetryTaxClientDtoList = sessionTemplate.selectList("nonSymmetryTaxSqlMap.getNonSymmetryTaxClientListForTax", nonSymmetryTaxId);
+		nonSymmetryTaxClientDtoList = sessionTemplate.selectList("nonSymmetryTaxSqlMap.getNonSymmetryTaxClientListForTax",nonSymmetryTaxId);
 		return nonSymmetryTaxClientDtoList;
 	}
-	
+
 	@Override
 	public NonSymmetryTax saveOrUpdateNonSymmetryTax(NonSymmetryTax nonSymmetryTax) {
+		logger.info("NonSymmetryTaxDaoImpl -> saveOrUpdateNonSymmetryTax");
 		nonSymmetryTax = entityManager.merge(nonSymmetryTax);
 		return nonSymmetryTax;
 	}
 
 	@Override
 	public void deleteNonSymmetryTaxClientListForTax(final Long nonSymmetryTaxId, Integer updateUser) {
-		Map<String, Object> param = new HashMap<String, Object>();		
+		logger.info("NonSymmetryTaxDaoImpl -> deleteNonSymmetryTaxClientListForTax");
+		Map<String, Object> param = new HashMap<String, Object>();
 		param.put("nonSymmetryTaxId", nonSymmetryTaxId);
 		param.put("updateUser", updateUser);
-		sessionTemplate.update("nonSymmetryTaxSqlMap.deleteNonSymmetryTaxClientListForTax", param);
+		sessionTemplate.update("nonSymmetryTaxSqlMap.deleteNonSymmetryTaxClientListForTax",param);
 	}
 
 	@Override
 	public NonSymmetryTaxClient saveNonSymmetryTaxClient(NonSymmetryTaxClient nonSymmetryTaxClient) {
+		logger.info("NonSymmetryTaxDaoImpl -> saveNonSymmetryTaxClient");
 		nonSymmetryTaxClient = entityManager.merge(nonSymmetryTaxClient);
 		return nonSymmetryTaxClient;
 	}
-	
+
 	public void setEntityManager(EntityManager entityManager) {
 		this.entityManager = entityManager;
 	}

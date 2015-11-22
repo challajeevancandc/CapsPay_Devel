@@ -33,18 +33,13 @@ public class WorkStatusDaoImpl implements WorkStatusDao {
 
 	@PersistenceContext
 	private EntityManager entityManager;
-	
+
 	@Autowired
 	private SqlSessionTemplate sessionTemplate;
 
-	/**
-	 * get all WorkStatus values from database and assign it to list of
-	 * WorkStatus dtos.
-	 */
-
 	@SuppressWarnings("unchecked")
 	@Override
-	public List<WorkStatus> getWorkStatusList(String contractType, Long unionLocalId) {
+	public List<WorkStatus> getWorkStatusList(String contractType,Long unionLocalId) {
 		logger.info("WorkStatusDaoImpl -> getWorkStatusList");
 		List<WorkStatus> workStatusList = new ArrayList<WorkStatus>();
 		Query query = null;
@@ -58,10 +53,6 @@ public class WorkStatusDaoImpl implements WorkStatusDao {
 		workStatusList = query.getResultList();
 		return workStatusList;
 	}
-	
-	/**
-	 * adding/updating/deleting  WorkStatus values to database.
-	 */
 
 	@Override
 	public WorkStatus saveOrUpateWorkStatus(WorkStatus workStatus) {
@@ -69,12 +60,6 @@ public class WorkStatusDaoImpl implements WorkStatusDao {
 		workStatus = entityManager.merge(workStatus);
 		return workStatus;
 	}
-	
-	/**
-	 * to get the all Work Status List By Distinct Status
-	 * 
-	 * @author svangara
-	 */
 
 	@Override
 	public List<WorkStatusComboDto> getWorkStatusComboListByDistinctStatus(String filterParam) {
@@ -83,12 +68,6 @@ public class WorkStatusDaoImpl implements WorkStatusDao {
 		workStatusComboDtoDistinctList = sessionTemplate.selectList("workStatusComboSqlMap.getWorkStatusComboListByDistinctStatus");
 		return workStatusComboDtoDistinctList;
 	}
-	
-	/**
-	 * to get the all Work ZOne combo list for Day Type
-	 * 
-	 * @author svangara
-	 */
 
 	@Override
 	public List<WorkStatusComboDto> getWorkStatusComboListForDayType() {
@@ -97,12 +76,6 @@ public class WorkStatusDaoImpl implements WorkStatusDao {
 		workStatusComboDtoList = sessionTemplate.selectList("workStatusComboSqlMap.getWorkStatusComboListForDayType");
 		return workStatusComboDtoList;
 	}
-	
-	/**
-	 * to get the all Work Status combo list Add Pay COde
-	 * 
-	 * @author svangara
-	 */
 
 	@Override
 	public List<WorkStatusComboDto> getWorkStatusComboListAddPayCode() {
@@ -111,7 +84,7 @@ public class WorkStatusDaoImpl implements WorkStatusDao {
 		workStatusComboDtoList = sessionTemplate.selectList("workStatusComboSqlMap.getWorkStatusComboListAddPayCode");
 		return workStatusComboDtoList;
 	}
-	
+
 	@Override
 	public List<WorkStatusComboDto> getWorkStatusComboListByStatus(String contractType, String workStatus) {
 		logger.info("WorkStatusDaoImpl -> getWorkStatusComboListByStatus");
@@ -119,7 +92,7 @@ public class WorkStatusDaoImpl implements WorkStatusDao {
 		Map<String, Object> params = new HashMap<String, Object>();
 		params.put("contractType", contractType);
 		params.put("workStatus", workStatus);
-		workStatusComboDtoList = sessionTemplate.selectList("workStatusComboSqlMap.getWorkStatusComboListByStatus",params);
+		workStatusComboDtoList = sessionTemplate.selectList("workStatusComboSqlMap.getWorkStatusComboListByStatus", params);
 		return workStatusComboDtoList;
 	}
 

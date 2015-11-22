@@ -18,12 +18,12 @@ import com.capspay.model.system.StateMinimumWage;
 
 @Repository
 public class StateMinimumWageDaoImpl implements StateMinimumWageDao {
-	
+
 	private static final Logger logger = LoggerFactory.getLogger(StateMinimumWageDaoImpl.class);
-	
+
 	@PersistenceContext
 	private EntityManager entityManager;
-	
+
 	@Autowired
 	private SqlSessionTemplate sessionTemplate;
 
@@ -32,12 +32,9 @@ public class StateMinimumWageDaoImpl implements StateMinimumWageDao {
 		logger.info("StateMinimumWageDaoImpl -> getStateMinimumWageList");
 		List<StateMinimumWageDto> stateMinimumWageList = new ArrayList<StateMinimumWageDto>();
 		stateMinimumWageList = sessionTemplate.selectList("stateMinimumWagesSqlMap.getStateMinimumWagesList");
-		return stateMinimumWageList;	
-		}
-	
-	/**
-	 * saving or update State Minimum Wages data to database .
-	 */
+		return stateMinimumWageList;
+	}
+
 	@Override
 	public StateMinimumWage saveOrUpdateStateMinimumWage(StateMinimumWage stateMinimumWage) {
 		logger.info("StateMinimumWageDaoImpl -> save StateMinimumWage");
@@ -49,5 +46,8 @@ public class StateMinimumWageDaoImpl implements StateMinimumWageDao {
 		this.entityManager = entityManager;
 	}
 
+	public void setSessionTemplate(SqlSessionTemplate sessionTemplate) {
+		this.sessionTemplate = sessionTemplate;
+	}
 
 }
