@@ -134,7 +134,7 @@ Ext.define('CapsPay.view.adminview.rules.otrules.OtRuleForm', {
 		    			maxValue : 999,
 		    			labelSeparator : '',
 		    			labelWidth : 150,
-		    			fieldLabel : ' Default Grid &nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp 100',
+		    			fieldLabel : ' Default Grid &nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp 100',
 		    			reference : 'default100xField',
 		    			name : 'default100x'
 		        	},
@@ -571,7 +571,7 @@ Ext.define('CapsPay.view.adminview.rules.otrules.OtRuleForm', {
 		}, {
 			columnWidth : .07,
 			width : 100,
-			padding : '5 0 0 20',
+			padding : '10 0 0 20',
 			xtype : 'label',
 			submitValue : false,
 			text : 'Premium Day'
