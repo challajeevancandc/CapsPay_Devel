@@ -76,7 +76,6 @@ public class LocationDto implements Serializable {
 		this.success = success;
 	}
 
-
 	public String getAddress1() {
 		return address1;
 	}

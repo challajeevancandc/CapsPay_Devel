@@ -5,26 +5,24 @@ import java.util.Date;
 import java.util.List;
 
 public class ExpenseDefinitionDto implements Serializable {
-	
+
 	private static final long serialVersionUID = 3387681670284729480L;
 
-	private Long	expenseDefinitionId;
-	private String	expenseCode;
-	private String	expenseName;
-	private String	expenseDescription;
-	private String	amPayCode;
-	private Double	scaleRate;
-	private Integer	isTaxable;
+	private Long expenseDefinitionId;
+	private String expenseCode;
+	private String expenseName;
+	private String expenseDescription;
+	private String amPayCode;
+	private Double scaleRate;
+	private Integer isTaxable;
 	private Integer isFringeable;
 	private Integer isAllowPaySepCheck;
 	private Integer deleted;
 	private Integer updateCount;
-	private Date 	updateDatetime;
-	private Integer	updateUser;
-	
+	private Date updateDatetime;
+	private Integer updateUser;
 
 	private List<ExpenseScaleRateDto> expenseScaleRateList;
-	
 
 	public Long getExpenseDefinitionId() {
 		return expenseDefinitionId;

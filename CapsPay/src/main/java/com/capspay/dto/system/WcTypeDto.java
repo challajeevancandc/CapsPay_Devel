@@ -15,7 +15,7 @@ public class WcTypeDto implements Serializable {
 	private Integer updateCount;
 	private Date updateDatetime;
 	private Long updateUser;
-    private String userId;
+	private String userId;
 
 	public Long getWorkersCompensationId() {
 		return workersCompensationId;
@@ -88,5 +88,5 @@ public class WcTypeDto implements Serializable {
 	public void setUserId(String userId) {
 		this.userId = userId;
 	}
-	
+
 }

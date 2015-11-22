@@ -17,12 +17,12 @@ public class WcMappingDto implements Serializable {
 	private Long updateUser;
 	private String userId;
 
-
 	public Long getWorkersCompenastionMappingId() {
 		return workersCompenastionMappingId;
 	}
 
-	public void setWorkersCompenastionMappingId(Long workersCompenastionMappingId) {
+	public void setWorkersCompenastionMappingId(
+			Long workersCompenastionMappingId) {
 		this.workersCompenastionMappingId = workersCompenastionMappingId;
 	}
 
@@ -49,7 +49,6 @@ public class WcMappingDto implements Serializable {
 	public void setState(String state) {
 		this.state = state;
 	}
-
 
 	public Integer getDeleted() {
 		return deleted;
@@ -90,6 +89,5 @@ public class WcMappingDto implements Serializable {
 	public void setUserId(String userId) {
 		this.userId = userId;
 	}
-	
 
 }

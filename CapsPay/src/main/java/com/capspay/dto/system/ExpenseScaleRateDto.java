@@ -4,17 +4,17 @@ import java.io.Serializable;
 import java.util.Date;
 
 public class ExpenseScaleRateDto implements Serializable {
-	
+
 	private static final long serialVersionUID = -5811659349652012847L;
-	
-	private Long	expenseScaleRateId;	
-	private Long	expenseDefinitionId;	
-	private Long 	contractId;	
-	private Double	scaleRate;	
+
+	private Long expenseScaleRateId;
+	private Long expenseDefinitionId;
+	private Long contractId;
+	private Double scaleRate;
 	private Integer deleted;
 	private Integer updateCount;
-	private Date 	updateDatetime;
-	private Long 	updateUser;
+	private Date updateDatetime;
+	private Long updateUser;
 
 	public Long getExpenseScaleRateId() {
 		return expenseScaleRateId;
