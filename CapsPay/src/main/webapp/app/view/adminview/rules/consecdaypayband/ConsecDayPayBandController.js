@@ -289,5 +289,5 @@ Ext.define('CapsPay.view.adminview.rules.consecdaypayband.ConsecDayPayBandContro
 	onRefreshBtnClick : function(btn) {
 		this.lookupReference('effectiveDateList').getStore().removeAll();
 		this.reloadGrid(this.lookupReference('consecDayPayBandGrid'), this.lookupReference('consecDayPayBandForm'));
-	},
+	}
 });
