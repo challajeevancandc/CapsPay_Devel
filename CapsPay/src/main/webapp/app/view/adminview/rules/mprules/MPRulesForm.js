@@ -152,13 +152,13 @@ Ext.define('CapsPay.view.adminview.rules.mprules.MPRulesForm', {
 			xtype : 'tbspacer',
 			width : 50
 		}, {
-			xtype : 'numberfield',
+			xtype : 'customnumberfield',
 			fieldLabel : 'Max Meal Length(Mins)',
 			labelWidth : 140,
 			width : '40%',
 			maxWidth : 200,
 			margin : '0 0 0 10',
-			allowDecimals : false,
+			decimalPrecision : 0,
 			hideTrigger : true,
 			maxLength : 3,
 			reference : 'nfMealLengthMaximum',
