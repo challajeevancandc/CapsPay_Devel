@@ -293,6 +293,7 @@ Ext.define('CapsPay.view.adminview.rules.otruleassignment.OtRuleAssignmentContro
 		
 		//saving/updating the form
 		onSaveBtnClick : function(btn) {
+			debugger;
 			this.currentForm = this.lookupReference('otRuleAssignmentForm');
 			this.currentGrid = this.lookupReference('otRuleAssignmentGrid');
 			
@@ -306,6 +307,7 @@ Ext.define('CapsPay.view.adminview.rules.otruleassignment.OtRuleAssignmentContro
 				formFieldValues.scheduleName = "";
 			}
 			formFieldValues.occupationCode = this.lookupReference('scheduleOccupationCmb').getRawValue();
+			formFieldValues.otRuleName = this.lookupReference('otRuleCmb').getRawValue();
 			formFieldValues.contractId = contractId;
 			if (this.currentForm.isValid() && this.isValidContent()) {
 				// update the record
