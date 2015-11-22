@@ -2,7 +2,6 @@ package com.capspay.dto.rules;
 
 import java.io.Serializable;
 import java.math.BigDecimal;
-import java.util.Date;
 
 public class RestViolationRuleDetailDto implements Serializable {
 
@@ -45,7 +44,7 @@ public class RestViolationRuleDetailDto implements Serializable {
 	private Integer includeMakeupPm;
 	private Integer allowOverrides;
 	private Integer calcOnElapsed;
-	private Date effectiveDate;
+	private String effectiveDate;
 	private Integer deleted;
 
 	public Long getRestViolationRuleDetailId() {
@@ -338,11 +337,11 @@ public class RestViolationRuleDetailDto implements Serializable {
 		this.calcOnElapsed = calcOnElapsed;
 	}
 
-	public Date getEffectiveDate() {
+	public String getEffectiveDate() {
 		return effectiveDate;
 	}
 
-	public void setEffectiveDate(Date effectiveDate) {
+	public void setEffectiveDate(String effectiveDate) {
 		this.effectiveDate = effectiveDate;
 	}
 
