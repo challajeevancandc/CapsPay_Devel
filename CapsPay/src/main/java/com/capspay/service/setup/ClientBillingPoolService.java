@@ -10,6 +10,6 @@ public interface ClientBillingPoolService {
 	List<ClientBillingPoolDto> getClientBillingPoolList(Long eorId);
 
 	ClientBillingPoolDto saveOrUpdateClientBillingPool(ClientBillingPoolDto clientBillingPoolDto);
-	
+
 	List<ClientBillingPoolComboDto> getClientBillingPoolComboList(Long eorId) throws Exception;
 }
