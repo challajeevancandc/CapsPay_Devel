@@ -125,7 +125,11 @@ public class User implements Serializable {
 	}
 
 	public void setSecurityUserId(Long securityUserId) {
-		this.securityUserId = securityUserId;
+		if (securityUserId == null) {
+			this.securityUserId = 0L;
+		} else {
+			this.securityUserId = securityUserId;
+		}
 	}
 
 	public Long getOfficeId() {
@@ -327,4 +331,5 @@ public class User implements Serializable {
 	public void setUserRoleMappingList(List<UserRolesMapping> userRoleMappingList) {
 		this.userRoleMappingList = userRoleMappingList;
 	}
+
 }

@@ -83,9 +83,9 @@ public class UserDaoImpl implements UserDao {
 	}
 	
 	@Override
-	public void resetPassword(UserDto userDto) {
+	public void resetPassword(User user) {
 		logger.info("UserDaoImpl -> resetPassword");
-		sessionTemplate.update("userSqlMap.resetPassword", userDto);
+		entityManager.merge(user);
 	}
 
 	public void setEntityManager(EntityManager entityManager) {
@@ -95,4 +95,6 @@ public class UserDaoImpl implements UserDao {
 	public void setSessionTemplate(SqlSessionTemplate sessionTemplate) {
 		this.sessionTemplate = sessionTemplate;
 	}
+
+	
 }

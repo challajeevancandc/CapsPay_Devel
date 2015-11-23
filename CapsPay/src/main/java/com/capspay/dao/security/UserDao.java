@@ -25,6 +25,6 @@ public interface UserDao {
 	
 	void deleteUserRoles(Long securityUserId);
 
-	void resetPassword(UserDto userDto);
+	void resetPassword(User user);
 
 }

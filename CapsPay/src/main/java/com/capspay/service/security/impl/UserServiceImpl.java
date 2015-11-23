@@ -83,66 +83,84 @@ public class UserServiceImpl extends ConcurrencyControllServiceUtility implement
 	@Override
 	public SecurityUserDto saveOrUpdateUserRoles(SecurityUserDto securityUserDto) throws Exception {
 		logger.info("UserServiceImpl -> saveOrUpdateUserRoles");
-		User user = new User(); 
-		Integer existingUser = 0 ;
-		UserDto userDto = new UserDto();
+		User user = new User();
+		Integer existingUser = 0;
+		String otp = null;
 		try {
+			if (securityUserDto.getUserId().length() > 0) {
+				existingUser = userDao.checkUniqueUser(securityUserDto.getUserId());
+			}
+			// concurrency
 			if (securityUserDto.getSecurityUserId() != null && securityUserDto.getSecurityUserId() > 0) {
 				user = getEntityById(User.class, securityUserDto.getSecurityUserId());
 				checkConcurrencyControl(user.getUpdateCount(), securityUserDto.getUpdateCount());
 			}
-			BeanUtils.copyProperties(securityUserDto, user);
-			
-			if (securityUserDto.getSecurityUserId() == null || securityUserDto.getIsResetPassword() == 1) {
-				userDto.setOneTimePassword(RandomStringUtils.random(10, true, true));
-				sendResetPassword(securityUserDto.getEmail(), ApplicationConstants.EMPTY_STRING, securityUserDto.getUserId(), userDto.getOneTimePassword());
+			if (securityUserDto.getSecurityUserId() == null || securityUserDto.getSecurityUserId() == 0 || securityUserDto.getIsResetPassword() == 1) {
+				otp = RandomStringUtils.random(10, true, true);
 			}
-			if (securityUserDto.getSecurityUserId() == null || securityUserDto.getSecurityUserId() <= 0) {
-				user.setSecurityUserId(null);
-				user.setUpdateCount(0);
+			// reset password
+			if (securityUserDto.getIsResetPassword() == 1) {
+				user.setSecurityUserId(securityUserDto.getSecurityUserId());
+				user.setUpdateUser(securityUserDto.getUpdateUser());
+				user.setSalt(getSalt());
+				user.setPasswordHash(getSHA512SecurePassword(otp, user.getSalt()));
+				user.setUpdateCount(securityUserDto.getUpdateCount());
+				userDao.resetPassword(user);
 			} else {
-				user.setUpdateCount(securityUserDto.getUpdateCount() + 1);
-			}
-			user.setUpdateDatetime(new Date());
-			user.setIsSupervisorFlag(0);
-			user.setNumOfFailedAttempts(0);
-			user.setIsInternalOps(0);
-			user.setIsLocked(0);
-			user.setSupervisorUserKey(0);
-			user.setPhone("");
-			if (securityUserDto.getUserId().length() > 0) {
-				existingUser = userDao.checkUniqueUser(securityUserDto.getUserId());
-			}
-			if (existingUser > 0 && securityUserDto.getSecurityUserId() == null) {
-				securityUserDto.setMessage("The userid " + securityUserDto.getUserId() + " already exists - cannot have duplicates.");
-				securityUserDto.setUpdateCount(-1);
-			} else {
-				if (securityUserDto.getIsResetPassword() == 1) {
-					userDto.setSecurityUserId(securityUserDto.getSecurityUserId());
-					userDto.setUpdateUser(securityUserDto.getUpdateUser());
-					userDto.setSalt(getSalt());
-					userDto.setOneTimePassword(RandomStringUtils.random(10, true, true));
-					userDto.setPasswordHash(getSHA512SecurePassword(userDto.getOneTimePassword(),userDto.getSalt()));
-					userDao.resetPassword(userDto);
-				} else {
+				// Duplicate Check
+				if (existingUser > 0 && securityUserDto.getSecurityUserId() == null) {
+					securityUserDto.setMessage("The userid " + securityUserDto.getUserId() + " already exists - cannot have duplicates.");
+					securityUserDto.setUpdateCount(-1);
+				}
+				BeanUtils.copyProperties(securityUserDto, user);
+				user.setUpdateDatetime(new Date());
+				user.setIsSupervisorFlag(0);
+				user.setNumOfFailedAttempts(0);
+				user.setIsInternalOps(0);
+				user.setIsLocked(0);
+				user.setSupervisorUserKey(0);
+				user.setPhone("");
+				if (user.getClientId()== null || user.getClientId() == 0) {
+					user.setClientId(null);
+				}
+				if (user.getProjectId() == null || user.getProjectId() == 0) {
+					user.setProjectId(null);
+				}
+				if (user.getOfficeId() == null || user.getOfficeId() == 0) {
+					user.setOfficeId(null);
+				}
+				// save/Update
+				if (user.getDeleted() != 1) {
+					if (securityUserDto.getSecurityUserId() == null || securityUserDto.getSecurityUserId() <= 0) {
+						user.setSecurityUserId(null);
+						user.setUpdateCount(0);
+					} else {
+						user.setUpdateCount(securityUserDto.getUpdateCount() + 1);
+					}
 					user = userDao.saveOrUpdateUser(user);
-					if (user.getDeleted() == 1) {
-						userDao.deleteUserRoles(user.getSecurityUserId());
-					} else if (securityUserDto.getUserRolesMappingDtoList() != null && !securityUserDto.getUserRolesMappingDtoList().isEmpty()) {
-						for (UserRolesMappingDto userRolesMappingDto : securityUserDto.getUserRolesMappingDtoList()) {
-							UserRolesMapping userRolesMapping = new UserRolesMapping();
-							BeanUtils.copyProperties(userRolesMappingDto, userRolesMapping);
-							if (userRolesMappingDto.getSecurityUserRoleId() == null || userRolesMappingDto.getSecurityUserRoleId() < 1) {
-								userRolesMapping.setSecurityUserRoleId(null);
-							}
-							userRolesMapping.setSecurityUserId(user.getSecurityUserId());
-							userRolesMapping.setUpdateDatetime(user.getUpdateDatetime());
-							userRolesMapping.setRoleDeleted(userRolesMappingDto.getDeleted());
-							userRolesMapping = userDao.saveOrUpdateUserRolesMapping(userRolesMapping);
+				}
+				if (user.getDeleted() == 1) {
+					userDao.deleteUserRoles(user.getSecurityUserId());
+				} else if (securityUserDto.getUserRolesMappingDtoList() != null && !securityUserDto.getUserRolesMappingDtoList().isEmpty()) {
+					for (UserRolesMappingDto userRolesMappingDto : securityUserDto.getUserRolesMappingDtoList()) {
+						UserRolesMapping userRolesMapping = new UserRolesMapping();
+						BeanUtils.copyProperties(userRolesMappingDto, userRolesMapping);
+						if (userRolesMappingDto.getSecurityUserRoleId() == null || userRolesMappingDto.getSecurityUserRoleId() < 1) {
+							userRolesMapping.setSecurityUserRoleId(null);
 						}
+						userRolesMapping.setSecurityUserId(user.getSecurityUserId());
+						userRolesMapping.setUpdateDatetime(user.getUpdateDatetime());
+						userRolesMapping.setRoleDeleted(userRolesMappingDto.getDeleted());
+						userRolesMapping = userDao.saveOrUpdateUserRolesMapping(userRolesMapping);
 					}
 				}
 			}
+
+			// Sending mail
+			if (otp != null) {
+				sendResetPassword(securityUserDto.getEmail(), ApplicationConstants.EMPTY_STRING, securityUserDto.getUserId(), otp);
+			}
+
 			BeanUtils.copyProperties(user, securityUserDto);
 			return securityUserDto;
 		} catch (Exception e) {
@@ -154,14 +172,14 @@ public class UserServiceImpl extends ConcurrencyControllServiceUtility implement
 	@Override
 	public void sendResetPassword(String toAddresses,  String ccAddresses, String userId, String oneTimePassword) {
 
-		String message = "One Time Password for user -  " + userId + " : " + oneTimePassword +" \n" + "\n" + "Please note, the temporary password above will expire after 72 hours. For support assistance, contact capspaysupport@capspayroll.com .";
+		String message = "One Time Password for user -  " + userId + " : " + oneTimePassword +" \n" + "\n"
+				 + "Please note, the temporary password above will expire after 72 hours. For support assistance, contact capspaysupport@capspayroll.com .";
 		
 		emailService.sendEmail(toAddresses, ccAddresses, ApplicationConstants.OTP, message);
 		
 	}
 
-	private String getSHA512SecurePassword(String passwordToHash, String salt) throws NoSuchAlgorithmException {
-		logger.info("UserServiceImpl -> getSHA512SecurePassword");
+	private String getSHA512SecurePassword(String passwordToHash, String salt) {
 		String generatedPassword = null;
 		try {
 			MessageDigest md = MessageDigest.getInstance("SHA-512");
@@ -172,11 +190,10 @@ public class UserServiceImpl extends ConcurrencyControllServiceUtility implement
 				sb.append(Integer.toString((bytes[i] & 0xff) + 0x100, 16).substring(1));
 			}
 			generatedPassword = sb.toString();
-			return generatedPassword;
 		} catch (NoSuchAlgorithmException e) {
 			e.printStackTrace();
-			throw e;
 		}
+		return generatedPassword;
 	}
 
 	private String getSalt() throws NoSuchAlgorithmException {
@@ -185,13 +202,4 @@ public class UserServiceImpl extends ConcurrencyControllServiceUtility implement
         sr.nextBytes(salt);
         return salt.toString();
     }
-
-	public void setUserDao(UserDao userDao) {
-		this.userDao = userDao;
-	}
-
-	public void setEmailService(EmailService emailService) {
-		this.emailService = emailService;
-	}
-	
 }

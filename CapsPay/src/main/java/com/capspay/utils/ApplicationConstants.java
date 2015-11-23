@@ -37,7 +37,7 @@ public class ApplicationConstants {
 	public static final String ADMIN = "Admin";
 	
 	public static final String OTP = "One Time Password";
-	public static final String FROM_ADDRESS = "capspay@capspayroll.com";
+	public static final String FROM_ADDRESS = "CapsPay_System <capspay@capspayroll.com>";
 	
 	
 }
