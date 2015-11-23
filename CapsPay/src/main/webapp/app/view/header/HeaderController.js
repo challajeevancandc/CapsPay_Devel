@@ -725,7 +725,10 @@ Ext.define('CapsPay.view.header.HeaderController',
             	batchComboStore.load(function(records,operation,success){
             		if(success){
             			if(batchComboStore.getCount() > 0) {
-            				if(localStorage.getItem('batchId') != '0'){
+            				me.lookupReference('headerBatchCombo').setValue(batchComboStore.first().data.batchId);
+            				// storing batch id value
+            				localStorage.setItem('batchId', batchComboStore.first().data.batchId);
+            				/*if(localStorage.getItem('batchId') != '0'){
             					// set batch number
             					me.lookupReference('headerBatchCombo').setValue(localStorage.getItem('batchId'));
 	            				// setBatchType all batches
@@ -734,7 +737,7 @@ Ext.define('CapsPay.view.header.HeaderController',
             					me.lookupReference('headerBatchCombo').setValue(batchComboStore.first().data.batchId);
                 				// storing batch id value
                 				localStorage.setItem('batchId', batchComboStore.first().data.batchId);
-            				}
+            				}*/
             				
             			}	
             		}
