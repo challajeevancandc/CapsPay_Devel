@@ -16,36 +16,36 @@ Ext.define('CapsPay.view.adminview.security.users.UsersController', {
 	
 	// On Grid Data selection populate detail form
 	onGridRecordSelect : function(view, selectedRecord, item, index, event) {
+		var me =  this;
 		if (selectedRecord != undefined) {
 			Helper.showProgressWin('Loading...','Please wait...');
-			var me =  this;
 			//Getting the current form object
-			this.currentForm = this.lookupReference('usersForm');
+			me.currentForm = me.lookupReference('usersForm');
 			// load record in form
-			this.currentForm.loadRecord(selectedRecord);
-			// calling this mixin function to enable the toolbar
+			me.currentForm.loadRecord(selectedRecord);
+			// calling me mixin function to enable the toolbar
 			// buttons like save/delete/duplicate
-			this.enableButtonsOnRecordSelection(this.currentForm);
+			me.enableButtonsOnRecordSelection(me.currentForm);
 			if(selectedRecord.get('clientId') != '' && selectedRecord.get('clientId') != null){
-				this.lookupReference('refClient').setValue(selectedRecord.get('clientName'));
-				this.lookupReference('cbIsAttachToClient').setValue(true);
-				this.lookupReference('cbIsAttachToClient').enable();
+				me.lookupReference('refClient').setValue(selectedRecord.get('clientName'));
+				me.lookupReference('cbIsAttachToClient').setValue(true);
+				me.lookupReference('cbIsAttachToClient').enable();
 			} else {
-				this.lookupReference('cbIsAttachToClient').disable();
-				this.lookupReference('cbIsAttachToClient').setValue(false);
+				me.lookupReference('cbIsAttachToClient').disable();
+				me.lookupReference('cbIsAttachToClient').setValue(false);
 			}
 			
 			if(selectedRecord.get('projectId') != '' && selectedRecord.get('projectId') != null){
-				this.lookupReference('projectNameDisplayField').setValue(selectedRecord.get('projectName'));
-				this.lookupReference('lockToProjectCheckBox').setValue(true);
-				this.lookupReference('lockToProjectCheckBox').enable();
+				me.lookupReference('projectNameDisplayField').setValue(selectedRecord.get('projectName'));
+				me.lookupReference('lockToProjectCheckBox').setValue(true);
+				me.lookupReference('lockToProjectCheckBox').enable();
 			} else {
-				this.lookupReference('lockToProjectCheckBox').disable();
-				this.lookupReference('lockToProjectCheckBox').setValue(false);
+				me.lookupReference('lockToProjectCheckBox').disable();
+				me.lookupReference('lockToProjectCheckBox').setValue(false);
 			}
 			
 			//load roles list based upon user
-			this.getRoleList(selectedRecord.get('securityUserId'));
+			me.getRoleList(selectedRecord.get('securityUserId'));
 		}
 	},
 	
@@ -261,17 +261,35 @@ Ext.define('CapsPay.view.adminview.security.users.UsersController', {
 	},
 	
 	onClientChecked : function(checkbox, newValue, oldValue, eOpts) {
-		var clientCmb = Ext.ComponentQuery.query('#headerClientComboItemId')[0];
 		if (newValue) {
-			this.lookupReference('refClient').setValue(clientCmb.getRawValue());
+			this.lookupReference('lockToProjectCheckBox').setDisabled(false);
 		} else {
-			this.lookupReference('refClient').setValue("");
+			this.lookupReference('lockToProjectCheckBox').setDisabled(true);
+			this.lookupReference('lockToProjectCheckBox').setValue(false);
 		}
-
 	},
-
 	onResetPasswordBtnClick : function(btn) {
 		// reset password code willcome here
-		this.saveUserDetails(1);
+		var me = this;
+		me.currentForm = me.lookupReference('usersForm');
+		if (me.currentForm.isValid()) {
+			Ext.Msg.show({
+				title :  'Confirm?',
+				msg : 'Are you sure you want to reset the password for this user?',
+				buttons : Ext.Msg.YESNO,
+				icon : Ext.Msg.QUESTION,
+				fn : function(btn) {
+					if (btn === 'yes') {
+						//Showing the progress bar
+						me.showProgressWindow('Updating, please wait...', 'Updating...');
+						//submiting the record
+						me.saveUserDetails(1);
+					} else {
+						return;
+					}
+				}
+
+			});
+		}
 	}
 });

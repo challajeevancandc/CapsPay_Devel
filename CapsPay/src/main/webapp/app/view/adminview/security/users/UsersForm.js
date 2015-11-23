@@ -161,9 +161,9 @@ Ext.define('CapsPay.view.adminview.security.users.UsersForm', {
 				inputValue : 1,
 				uncheckedValue : 0,
 				labelWidth : 120,
-				bind : {
+				/*bind : {
 					disabled : '{!cbIsAttachToClient.checked}'
-				},
+				},*/
 				maxWidth : 150
 			}, {
 				xtype : 'displayfield',

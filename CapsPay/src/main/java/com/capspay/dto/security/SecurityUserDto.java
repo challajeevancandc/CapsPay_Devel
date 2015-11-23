@@ -40,6 +40,22 @@ public class SecurityUserDto implements Serializable {
 	private Long updateUser;
 	private Integer isResetPassword;
 	
+	private String securityAnswerSalt;
+	private Long securityQuestionId1;
+	private Long securityQuestionId2;
+	private Long securityQuestionId3;
+	private String securityAnswer1;
+	private String securityAnswer2;
+	private String securityAnswer3;
+
+	private boolean loginSuccess;
+	private String errorMessage;
+	private boolean isPasswordChange;
+	private boolean isSetupSecurityQuestions;
+	private String systemMessage;
+	private boolean isSystemDown;
+	private boolean isAdmin;
+	
 	public List<UserRolesMappingDto> userRolesMappingDtoList;
 	
 	private String message = ""; 
@@ -306,6 +322,118 @@ public class SecurityUserDto implements Serializable {
 
 	public void setIsResetPassword(Integer isResetPassword) {
 		this.isResetPassword = isResetPassword;
+	}
+
+	public String getSecurityAnswerSalt() {
+		return securityAnswerSalt;
+	}
+
+	public void setSecurityAnswerSalt(String securityAnswerSalt) {
+		this.securityAnswerSalt = securityAnswerSalt;
+	}
+
+	public Long getSecurityQuestionId1() {
+		return securityQuestionId1;
+	}
+
+	public void setSecurityQuestionId1(Long securityQuestionId1) {
+		this.securityQuestionId1 = securityQuestionId1;
+	}
+
+	public Long getSecurityQuestionId2() {
+		return securityQuestionId2;
+	}
+
+	public void setSecurityQuestionId2(Long securityQuestionId2) {
+		this.securityQuestionId2 = securityQuestionId2;
+	}
+
+	public Long getSecurityQuestionId3() {
+		return securityQuestionId3;
+	}
+
+	public void setSecurityQuestionId3(Long securityQuestionId3) {
+		this.securityQuestionId3 = securityQuestionId3;
+	}
+
+	public String getSecurityAnswer1() {
+		return securityAnswer1;
+	}
+
+	public void setSecurityAnswer1(String securityAnswer1) {
+		this.securityAnswer1 = securityAnswer1;
+	}
+
+	public String getSecurityAnswer2() {
+		return securityAnswer2;
+	}
+
+	public void setSecurityAnswer2(String securityAnswer2) {
+		this.securityAnswer2 = securityAnswer2;
+	}
+
+	public String getSecurityAnswer3() {
+		return securityAnswer3;
+	}
+
+	public void setSecurityAnswer3(String securityAnswer3) {
+		this.securityAnswer3 = securityAnswer3;
+	}
+
+	public boolean isLoginSuccess() {
+		return loginSuccess;
+	}
+
+	public void setLoginSuccess(boolean loginSuccess) {
+		this.loginSuccess = loginSuccess;
+	}
+
+	public String getErrorMessage() {
+		return errorMessage;
+	}
+
+	public void setErrorMessage(String errorMessage) {
+		this.errorMessage = errorMessage;
+	}
+
+	public boolean isPasswordChange() {
+		return isPasswordChange;
+	}
+
+	public void setPasswordChange(boolean isPasswordChange) {
+		this.isPasswordChange = isPasswordChange;
+	}
+
+	public boolean isSetupSecurityQuestions() {
+		return isSetupSecurityQuestions;
+	}
+
+	public void setSetupSecurityQuestions(boolean isSetupSecurityQuestions) {
+		this.isSetupSecurityQuestions = isSetupSecurityQuestions;
+	}
+
+	public String getSystemMessage() {
+		return systemMessage;
+	}
+
+	public void setSystemMessage(String systemMessage) {
+		this.systemMessage = systemMessage;
+	}
+
+	public boolean isSystemDown() {
+		return isSystemDown;
+	}
+
+	public void setSystemDown(boolean isSystemDown) {
+		this.isSystemDown = isSystemDown;
+	}
+
+	public boolean isAdmin() {
+		return isAdmin;
+	}
+
+	public void setAdmin(boolean isAdmin) {
+		this.isAdmin = isAdmin;
 	}
 	
 }
