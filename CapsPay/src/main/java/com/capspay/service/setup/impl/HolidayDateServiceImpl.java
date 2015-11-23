@@ -20,7 +20,6 @@ import com.capspay.service.common.ConcurrencyControllServiceUtility;
 import com.capspay.service.setup.HolidayDateService;
 
 /**
- * This service class performs CRUD operation for the su_holiday_date(HolidayDate) table
  * 
  * @author apuppala
  * 
@@ -29,9 +28,9 @@ import com.capspay.service.setup.HolidayDateService;
 @Service(value = "holidayDateService")
 @Transactional
 public class HolidayDateServiceImpl extends ConcurrencyControllServiceUtility implements HolidayDateService {
-	
+
 	private static final Logger logger = LoggerFactory.getLogger(HolidayDateServiceImpl.class);
-	
+
 	@Autowired
 	HolidayDateDao holidayDateDao;
 
@@ -44,15 +43,15 @@ public class HolidayDateServiceImpl extends ConcurrencyControllServiceUtility im
 			}
 			List<HolidayDate> holidayDateList = holidayDateDao.getHolidayDateList(year);
 			List<HolidayDateDto> resultList = new ArrayList<HolidayDateDto>();
-			
-			for(HolidayDate holidayDate : holidayDateList){
+
+			for (HolidayDate holidayDate : holidayDateList) {
 				HolidayDateDto holidayDateDto = new HolidayDateDto();
 				BeanUtils.copyProperties(holidayDate, holidayDateDto);
-				
+
 				HolidayDefinition holidayDefinition = holidayDate.getHolidayDefinitions();
 				holidayDateDto.setHolidayOrder(holidayDefinition.getHolidayOrder());
 				holidayDateDto.setHolidayName(holidayDefinition.getHolidayName());
-				
+
 				resultList.add(holidayDateDto);
 			}
 			return resultList;
@@ -68,15 +67,15 @@ public class HolidayDateServiceImpl extends ConcurrencyControllServiceUtility im
 		try {
 			HolidayDate holidayDate = new HolidayDate();
 			if (holidayDateDto.getHolidayDateId() != null && holidayDateDto.getHolidayDateId() > 0) {
-				holidayDate = getEntityById(HolidayDate.class,holidayDateDto.getHolidayDateId());
-				checkConcurrencyControl(holidayDate.getUpdateCount(),holidayDateDto.getUpdateCount());
+				holidayDate = getEntityById(HolidayDate.class, holidayDateDto.getHolidayDateId());
+				checkConcurrencyControl(holidayDate.getUpdateCount(), holidayDateDto.getUpdateCount());
 			}
 			BeanUtils.copyProperties(holidayDateDto, holidayDate);
-			if(holidayDate.getHolidayDateId() == null || holidayDate.getHolidayDateId() <= 0){
+			if (holidayDate.getHolidayDateId() == null || holidayDate.getHolidayDateId() <= 0) {
 				holidayDate.setHolidayDateId(null);
 				holidayDate.setUpdateCount(0);
-			}else{
-				holidayDate.setUpdateCount(holidayDateDto.getUpdateCount()+1);
+			} else {
+				holidayDate.setUpdateCount(holidayDateDto.getUpdateCount() + 1);
 			}
 			holidayDate.setUpdateDatetime(new Date());
 			holidayDate = this.holidayDateDao.saveOrUpdateHolidayDate(holidayDate);

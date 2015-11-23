@@ -21,8 +21,6 @@ import com.capspay.service.common.ConcurrencyControllServiceUtility;
 import com.capspay.service.setup.WcGroupService;
 
 /**
- * This service class performs CRUD operation for the cf_wc_group(setup WcGroup)
- * table
  * 
  * @author svangara
  * 
@@ -30,16 +28,12 @@ import com.capspay.service.setup.WcGroupService;
 @Service(value = "wcGroupService")
 @Transactional
 public class WcGroupServiceImpl extends ConcurrencyControllServiceUtility implements WcGroupService {
-	
+
 	private static final Logger logger = LoggerFactory.getLogger(WcGroupServiceImpl.class);
 
 	@Autowired
 	WcGroupDao wcGroupDao;
 
-	/**
-	 * get all WcGroup values from database and assign it to list of WcGroup
-	 * dtos.
-	 */
 	@Override
 	public List<WcGroupDto> getWcGroupList() throws Exception {
 		logger.info("WcGroupServiceImpl -> getWcGroupList");
@@ -53,13 +47,10 @@ public class WcGroupServiceImpl extends ConcurrencyControllServiceUtility implem
 			}
 			return result;
 		} catch (Exception e) {
+			e.printStackTrace();
 			throw e;
 		}
 	}
-
-	/**
-	 * adding/updating setup WcGroup values to database.
-	 */
 
 	@Override
 	public WcGroupDto saveOrUpdateWcGroup(WcGroupDto wcGroupDto) throws Exception {
@@ -67,8 +58,8 @@ public class WcGroupServiceImpl extends ConcurrencyControllServiceUtility implem
 		try {
 			WcGroup wcGroup = new WcGroup();
 			if (wcGroupDto.getWcGroupId() != null && wcGroupDto.getWcGroupId() > 0) {
-				wcGroup = getEntityById(WcGroup.class,wcGroupDto.getWcGroupId());
-				checkConcurrencyControl(wcGroup.getUpdateCount(),wcGroupDto.getUpdateCount());
+				wcGroup = getEntityById(WcGroup.class, wcGroupDto.getWcGroupId());
+				checkConcurrencyControl(wcGroup.getUpdateCount(), wcGroupDto.getUpdateCount());
 			}
 			BeanUtils.copyProperties(wcGroupDto, wcGroup);
 			if (wcGroup.getWcGroupId() == null || wcGroup.getWcGroupId() < 1) {
@@ -82,15 +73,10 @@ public class WcGroupServiceImpl extends ConcurrencyControllServiceUtility implem
 			BeanUtils.copyProperties(wcGroup, wcGroupDto);
 			return wcGroupDto;
 		} catch (BeansException e) {
+			e.printStackTrace();
 			throw e;
 		}
 	}
-
-	/**
-	 * to get the all WcGroup combo list
-	 * 
-	 * @author svangara
-	 */
 
 	@Override
 	public List<WcGroupComboDto> getWcGroupComboList() throws Exception {
@@ -99,6 +85,7 @@ public class WcGroupServiceImpl extends ConcurrencyControllServiceUtility implem
 		try {
 			wcGroupComboList = this.wcGroupDao.getWcGroupComboList();
 		} catch (Exception e) {
+			e.printStackTrace();
 			throw e;
 		}
 		return wcGroupComboList;

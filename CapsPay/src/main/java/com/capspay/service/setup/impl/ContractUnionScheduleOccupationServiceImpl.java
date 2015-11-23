@@ -20,22 +20,16 @@ import com.capspay.service.setup.ContractUnionScheduleOccupationService;
 
 /**
  * @author svangara
- *
+ * 
  */
 @Service(value = "contractUnionScheduleOccupationService")
 @Transactional
 public class ContractUnionScheduleOccupationServiceImpl extends ConcurrencyControllServiceUtility implements ContractUnionScheduleOccupationService {
 
 	private static final Logger logger = LoggerFactory.getLogger(ContractUnionScheduleOccupationServiceImpl.class);
-	
+
 	@Autowired
 	ContractUnionScheduleOccupationDao contractUnionScheduleOccupationDao;
-	
-	/**
-	 * to get the all Contract Union Schedule Occupation combo list by contractUnionScheduleId
-	 * 
-	 * @author svangara
-	 */
 
 	@Override
 	public List<ContractUnionScheduleOccupationComboDto> getContractUnionScheduleOccupationComboListByScheduleId(final Long contractUnionScheduleId) throws Exception {
@@ -48,27 +42,19 @@ public class ContractUnionScheduleOccupationServiceImpl extends ConcurrencyContr
 			throw e;
 		}
 	}
-	
-	/**
-	 * get contract union schedule occupation list
-	 */
-	
+
 	@Override
 	public List<ContractUnionScheduleOccupationDto> getContractUnionScheduleOccupationList(final Long contractUnionScheduleId, final int isActive) throws Exception {
 		logger.info("ContractUnionScheduleOccupationServiceImpl -> getContractUnionScheduleOccupationList");
 		try {
-			List<ContractUnionScheduleOccupationDto> contractUnionScheduleOccupationList = contractUnionScheduleOccupationDao.getContractUnionScheduleOccupationList(contractUnionScheduleId,isActive);
+			List<ContractUnionScheduleOccupationDto> contractUnionScheduleOccupationList = contractUnionScheduleOccupationDao.getContractUnionScheduleOccupationList(contractUnionScheduleId, isActive);
 			return contractUnionScheduleOccupationList;
 		} catch (Exception e) {
 			e.printStackTrace();
 			throw e;
 		}
 	}
-	
-	/**
-	 *  adding/deleting/updating contract union schedule occupation
-	 */
-	
+
 	@Override
 	public ContractUnionScheduleOccupationDto saveOrUpdateContractUnionScheduleOccupation(ContractUnionScheduleOccupationDto contractUnionScheduleOccupationDto) throws Exception {
 		logger.info("ContractUnionScheduleOccupationServiceImpl -> saveOrUpdateContractUnionScheduleOccupation");
@@ -76,11 +62,11 @@ public class ContractUnionScheduleOccupationServiceImpl extends ConcurrencyContr
 		Long batchIdInDay = 0L;
 		try {
 			ContractUnionScheduleOccupation contractUnionScheduleOccupation = new ContractUnionScheduleOccupation();
-			if (contractUnionScheduleOccupationDto.getDeleted() == 1 ) {
+			if (contractUnionScheduleOccupationDto.getDeleted() == 1) {
 				batchIdInPayCard = contractUnionScheduleOccupationDao.checkScheduleOccupationInUseInPayCard(contractUnionScheduleOccupationDto.getContractUnionScheduleOccupationId());
 				batchIdInDay = contractUnionScheduleOccupationDao.checkScheduleOccupationInUseOnDay(contractUnionScheduleOccupationDto.getContractUnionScheduleOccupationId());
 			}
-			
+
 			if ((batchIdInPayCard != null && batchIdInPayCard > 0) || (batchIdInDay != null && batchIdInDay > 0)) {
 				contractUnionScheduleOccupationDto.setUpdateCount(-2);
 				contractUnionScheduleOccupationDto.setMessage("This Schedule Occupation is in use and cannot be deleted");
@@ -125,7 +111,7 @@ public class ContractUnionScheduleOccupationServiceImpl extends ConcurrencyContr
 			throw e;
 		}
 	}
-	
+
 	public void setContractUnionScheduleOccupationDao(ContractUnionScheduleOccupationDao contractUnionScheduleOccupationDao) {
 		this.contractUnionScheduleOccupationDao = contractUnionScheduleOccupationDao;
 	}

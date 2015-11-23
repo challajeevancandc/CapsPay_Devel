@@ -16,8 +16,6 @@ import com.capspay.service.common.ConcurrencyControllServiceUtility;
 import com.capspay.service.setup.OverheadTypeService;
 
 /**
- * This service class performs CRUD operation for the cc_overhead_type(setup
- * OverheadType) table
  * 
  * @author svangara
  * 
@@ -25,16 +23,12 @@ import com.capspay.service.setup.OverheadTypeService;
 @Service(value = "overheadTypeService")
 @Transactional
 public class OverheadTypeServiceImpl extends ConcurrencyControllServiceUtility implements OverheadTypeService {
-	
+
 	private static final Logger logger = LoggerFactory.getLogger(OverheadTypeService.class);
 
 	@Autowired
 	OverheadTypeDao overheadTypeDao;
 
-	/**
-	 * get all OverheadType values from database and assign it to list of
-	 * OverheadType dtos.
-	 */
 	@Override
 	public List<OverheadTypeDto> getOverheadTypeList(Long eorId) throws Exception {
 		logger.info("OverheadTypeServiceImpl -> getOverheadTypeList");
@@ -53,22 +47,18 @@ public class OverheadTypeServiceImpl extends ConcurrencyControllServiceUtility i
 		}
 	}
 
-	/**
-	 * adding/updating setup OverheadType values to database.
-	 */
-
 	@Override
 	public OverheadTypeDto saveOrUpdateOverheadType(OverheadTypeDto overheadTypeDto) throws Exception {
 		logger.info("OverheadTypeServiceImpl -> saveOrUpdateOverheadType");
 		try {
 			OverheadType overheadType = new OverheadType();
 			if (overheadTypeDto.getOverheadTypeId() != null && overheadTypeDto.getOverheadTypeId() > 0) {
-				overheadType = getEntityById(OverheadType.class,overheadTypeDto.getOverheadTypeId());
-				checkConcurrencyControl(overheadType.getUpdateCount(),overheadTypeDto.getUpdateCount());
+				overheadType = getEntityById(OverheadType.class, overheadTypeDto.getOverheadTypeId());
+				checkConcurrencyControl(overheadType.getUpdateCount(), overheadTypeDto.getUpdateCount());
 			}
 
 			BeanUtils.copyProperties(overheadTypeDto, overheadType);
-			if(overheadType.getOverheadTypeId()<=0){
+			if (overheadType.getOverheadTypeId() <= 0) {
 				overheadType.setOverheadTypeId(null);
 			}
 			overheadType = this.overheadTypeDao.saveOrUpdateOverheadType(overheadType);
@@ -76,15 +66,9 @@ public class OverheadTypeServiceImpl extends ConcurrencyControllServiceUtility i
 			return overheadTypeDto;
 		} catch (Exception e) {
 			e.printStackTrace();
-			throw e;		
-			}
+			throw e;
+		}
 	}
-	
-	/**
-	 * to get the all OverheadType combo list based on eorid
-	 * 
-	 * @author svangara
-	 */
 
 	@Override
 	public List<OverheadTypeComboDto> getOverheadTypeComboList(Long eorId) throws Exception {

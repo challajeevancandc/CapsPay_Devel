@@ -20,19 +20,19 @@ import com.capspay.service.setup.UnionHolidayService;
 
 /**
  * @author apuppala
- *
+ * 
  */
 @Service(value = "unionHolidayService")
 @Transactional
 public class UnionHolidayServiceImpl extends ConcurrencyControllServiceUtility implements UnionHolidayService {
-	
+
 	private static final Logger logger = LoggerFactory.getLogger(UnionHolidayServiceImpl.class);
-	
+
 	@Autowired
 	UnionHolidayDao unionHolidayDao;
 
 	@Override
-	public List<UnionHolidayDto> getUnionHolidayList(final Long contractId,final Long unionLocalId) throws Exception {
+	public List<UnionHolidayDto> getUnionHolidayList(final Long contractId, final Long unionLocalId) throws Exception {
 		logger.info("UnionHolidayServiceImpl -> getUnionHolidayList");
 		List<UnionHolidayDto> unionHolidayDtoList = new ArrayList<UnionHolidayDto>();
 		try {
@@ -42,7 +42,7 @@ public class UnionHolidayServiceImpl extends ConcurrencyControllServiceUtility i
 			e.printStackTrace();
 			throw e;
 		}
-		
+
 	}
 
 	@Override
@@ -51,20 +51,20 @@ public class UnionHolidayServiceImpl extends ConcurrencyControllServiceUtility i
 		try {
 			UnionHoliday unionHoliday = new UnionHoliday();
 			if (unionHolidayDto.getUnionHolidayId() != null && unionHolidayDto.getUnionHolidayId() > 0) {
-				unionHoliday = getEntityById(UnionHoliday.class,unionHolidayDto.getUnionHolidayId());
-				checkConcurrencyControl(unionHoliday.getUpdateCount(),unionHolidayDto.getUpdateCount());
+				unionHoliday = getEntityById(UnionHoliday.class, unionHolidayDto.getUnionHolidayId());
+				checkConcurrencyControl(unionHoliday.getUpdateCount(), unionHolidayDto.getUpdateCount());
 			}
 			BeanUtils.copyProperties(unionHolidayDto, unionHoliday);
-			if(unionHoliday.getUnionHolidayId() == null || unionHoliday.getUnionHolidayId() <= 0){
+			if (unionHoliday.getUnionHolidayId() == null || unionHoliday.getUnionHolidayId() <= 0) {
 				unionHoliday.setUnionHolidayId(null);
 				unionHoliday.setUpdateCount(0);
-			}else{
-				unionHoliday.setUpdateCount(unionHolidayDto.getUpdateCount()+1);
+			} else {
+				unionHoliday.setUpdateCount(unionHolidayDto.getUpdateCount() + 1);
 			}
 			unionHoliday.setUpdateDatetime(new Date());
 			unionHoliday = unionHolidayDao.saveOrUpdateUnionHoliday(unionHoliday);
 			BeanUtils.copyProperties(unionHoliday, unionHolidayDto);
-			if(unionHolidayDto.getDeleted() != 1){
+			if (unionHolidayDto.getDeleted() != 1) {
 				unionHolidayDto = unionHolidayDao.getUnionHolidayListById(unionHolidayDto.getUnionHolidayId());
 			}
 			return unionHolidayDto;
@@ -75,7 +75,7 @@ public class UnionHolidayServiceImpl extends ConcurrencyControllServiceUtility i
 	}
 
 	@Override
-	public void addHolidayGroup(Long contractId,Long unionLocalId, Integer holidayGroup) throws Exception {
+	public void addHolidayGroup(Long contractId, Long unionLocalId, Integer holidayGroup) throws Exception {
 		logger.info("UnionHolidayServiceImpl -> addHolidayGroup");
 		try {
 			if (holidayGroup > 0) {

@@ -19,8 +19,6 @@ import com.capspay.service.common.ConcurrencyControllServiceUtility;
 import com.capspay.service.setup.CategoryTypeService;
 
 /**
- * This service class performs CRUD operation for the cc_cat_type(setup
- * CategoryType) table
  * 
  * @author svangara
  * 
@@ -33,10 +31,6 @@ public class CategoryTypeServiceImpl extends ConcurrencyControllServiceUtility i
 	@Autowired
 	CategoryTypeDao categoryTypeDao;
 
-	/**
-	 * get all CategoryType values from database and assign it to list of
-	 * CategoryType dtos.
-	 */
 	@Override
 	public List<CategoryTypeDto> getCategoryTypeList(Long eorId) throws Exception {
 		logger.info("CategoryTypeServiceImpl -> getCategoryTypeList");
@@ -50,13 +44,10 @@ public class CategoryTypeServiceImpl extends ConcurrencyControllServiceUtility i
 			}
 			return result;
 		} catch (Exception e) {
+			e.printStackTrace();
 			throw e;
 		}
 	}
-
-	/**
-	 * adding/updating setup CategoryType values to database.
-	 */
 
 	@Override
 	public CategoryTypeDto saveOrUpdateCategoryType(CategoryTypeDto categoryTypeDto) throws Exception {
@@ -64,10 +55,10 @@ public class CategoryTypeServiceImpl extends ConcurrencyControllServiceUtility i
 		try {
 			CategoryType categoryType = new CategoryType();
 			if (categoryTypeDto.getCategoryTypeId() != null && categoryTypeDto.getCategoryTypeId() > 0) {
-				categoryType = getEntityById(CategoryType.class,categoryTypeDto.getCategoryTypeId());
-				checkConcurrencyControl(categoryType.getUpdateCount(),categoryTypeDto.getUpdateCount());
+				categoryType = getEntityById(CategoryType.class, categoryTypeDto.getCategoryTypeId());
+				checkConcurrencyControl(categoryType.getUpdateCount(), categoryTypeDto.getUpdateCount());
 			}
-			
+
 			BeanUtils.copyProperties(categoryTypeDto, categoryType);
 			if (categoryType.getCategoryTypeId() <= 0) {
 				categoryType.setCategoryTypeId(null);
@@ -76,15 +67,10 @@ public class CategoryTypeServiceImpl extends ConcurrencyControllServiceUtility i
 			BeanUtils.copyProperties(categoryType, categoryTypeDto);
 			return categoryTypeDto;
 		} catch (Exception e) {
+			e.printStackTrace();
 			throw e;
 		}
 	}
-	
-	/**
-	 * to get the all CategoryType combo list based on eorid
-	 * 
-	 * @author svangara
-	 */
 
 	@Override
 	public List<CategoryTypeComboDto> getCategoryTypeComboList(Long ideor) throws Exception {
@@ -93,10 +79,11 @@ public class CategoryTypeServiceImpl extends ConcurrencyControllServiceUtility i
 			List<CategoryTypeComboDto> categoryTypeComboDtoList = categoryTypeDao.getCategoryTypeComboList(ideor);
 			return categoryTypeComboDtoList;
 		} catch (Exception e) {
+			e.printStackTrace();
 			throw e;
 		}
 	}
-	
+
 	@Override
 	public List<CategoryTypeComboDto> getCategoryTypeComboListByCostGroup(Long eorId, Long costGroupId) throws Exception {
 		logger.info("CategoryTypeServiceImpl -> getCategoryTypeComboListByCostGroup");
@@ -104,6 +91,7 @@ public class CategoryTypeServiceImpl extends ConcurrencyControllServiceUtility i
 			List<CategoryTypeComboDto> categoryTypeComboDtoList = categoryTypeDao.getCategoryTypeComboListByCostGroup(eorId, costGroupId);
 			return categoryTypeComboDtoList;
 		} catch (Exception e) {
+			e.printStackTrace();
 			throw e;
 		}
 	}

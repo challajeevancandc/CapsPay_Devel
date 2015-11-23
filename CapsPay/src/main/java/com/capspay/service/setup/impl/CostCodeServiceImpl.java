@@ -17,13 +17,12 @@ import com.capspay.service.setup.CostCodeService;
 @Transactional
 public class CostCodeServiceImpl implements CostCodeService {
 	private static final Logger logger = LoggerFactory.getLogger(CostCodeServiceImpl.class);
-	
+
 	@Autowired
 	CostCodeDao costCodeDao;
-	
+
 	@Override
-	public List<CostCodeComboDto> getCostCodeComboList(String tk1Value,
-			String tk2Value, String tk3Value, String tk4Value, String tk5Value) {
+	public List<CostCodeComboDto> getCostCodeComboList(String tk1Value, String tk2Value, String tk3Value, String tk4Value, String tk5Value) {
 		logger.info("CostCodeServiceImpl -> getCostCodeComboList");
 		if (tk1Value == null) {
 			tk1Value = "";

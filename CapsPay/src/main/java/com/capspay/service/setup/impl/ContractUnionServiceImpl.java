@@ -20,8 +20,6 @@ import com.capspay.service.common.ConcurrencyControllServiceUtility;
 import com.capspay.service.setup.ContractUnionService;
 
 /**
- * This service class performs CRUD operation for the hg_union_contract(setup
- * contract-Unions) table
  * 
  * @author apuppala
  * 
@@ -30,16 +28,12 @@ import com.capspay.service.setup.ContractUnionService;
 @Service(value = "contractUnionService")
 @Transactional
 public class ContractUnionServiceImpl extends ConcurrencyControllServiceUtility implements ContractUnionService {
-	
+
 	private static final Logger logger = LoggerFactory.getLogger(ContractUnionServiceImpl.class);
-	
+
 	@Autowired
 	ContractUnionDao contractUnionDao;
- 
-	/**
-	 * get contract union list based upon contract id
-	 */
-	
+
 	@Override
 	public List<ContractUnionDto> getContractUnionList(Long contractId) throws Exception {
 		logger.info("ContractUnionServiceImpl -> getContractUnionList");
@@ -47,14 +41,10 @@ public class ContractUnionServiceImpl extends ConcurrencyControllServiceUtility 
 			return contractUnionDao.getContractUnionList(contractId);
 		} catch (Exception e) {
 			e.printStackTrace();
-            throw e;
+			throw e;
 		}
 	}
 
-	/**
-	 * save or update contract union
-	 */
-		
 	@Override
 	public ContractUnionDto saveOrUpdateContractUnion(ContractUnionDto contractUnionDto) throws Exception {
 		logger.info("ContractUnionServiceImpl -> saveOrUpdateContractUnion");
@@ -68,11 +58,11 @@ public class ContractUnionServiceImpl extends ConcurrencyControllServiceUtility 
 			if (contractUnionDto.getDeleted() == 0) {
 				isExistingcount = contractUnionDao.checkContractUnionExistsOrNot(contractUnionDto.getUnionLocalId(), contractUnionDto.getContractId());
 			}
-			
+
 			if (cnt > 0) {
 				contractUnionDto.setUpdateCount(-2);
-				contractUnionDto.setDeleted(0); 
-			} else if(isExistingcount > 0) {
+				contractUnionDto.setDeleted(0);
+			} else if (isExistingcount > 0) {
 				contractUnionDto.setUpdateCount(-1);
 			} else {
 				if (contractUnionDto.getContractUnionId() != null && contractUnionDto.getContractUnionId() > 0) {
@@ -96,11 +86,7 @@ public class ContractUnionServiceImpl extends ConcurrencyControllServiceUtility 
 			throw e;
 		}
 	}
-	
-	/**
-	 * get missing contract union list based upon contract Id
-	 */
-	
+
 	@Override
 	public List<Object[]> getMissingContractUnionComboListByContractId(final Long contractId) throws Exception {
 		logger.info("ContractUnionServiceImpl -> getMissingContractUnionComboListByContractId");
@@ -112,11 +98,11 @@ public class ContractUnionServiceImpl extends ConcurrencyControllServiceUtility 
 			e.printStackTrace();
 			throw e;
 		}
-		
+
 	}
 
 	@Override
-	public ContractUnionDto copyUnion(Long contractId,Long unionLocalId,Long contractIdTo,Long unionLocalIdTo,Long updateUser) throws Exception {
+	public ContractUnionDto copyUnion(Long contractId, Long unionLocalId, Long contractIdTo, Long unionLocalIdTo, Long updateUser) throws Exception {
 		logger.info("ContractUnionServiceImpl -> copyUnion");
 		try {
 			contractUnionDao.copyUnion(contractId, unionLocalId, contractIdTo, unionLocalIdTo, updateUser);
@@ -126,12 +112,6 @@ public class ContractUnionServiceImpl extends ConcurrencyControllServiceUtility 
 			throw e;
 		}
 	}
-
-	/**
-	 * to get the all Union combo list by Contact Type
-	 * 
-	 * @author svangara
-	 */
 
 	@Override
 	public List<ContractUnionComboDto> getContractUnionComboListByContractId(Long contractId) throws Exception {

@@ -20,8 +20,6 @@ import com.capspay.service.common.ConcurrencyControllServiceUtility;
 import com.capspay.service.setup.OfficeService;
 
 /**
- * This service class performs CRUD operation for the ax_office(setup offices)
- * table
  * 
  * @author kshahu
  * 
@@ -29,7 +27,7 @@ import com.capspay.service.setup.OfficeService;
 @Service(value = "officeService")
 @Transactional
 public class OfficeServiceImpl extends ConcurrencyControllServiceUtility implements OfficeService {
-	
+
 	private static final Logger logger = LoggerFactory.getLogger(OfficeServiceImpl.class);
 
 	@Autowired
@@ -58,16 +56,17 @@ public class OfficeServiceImpl extends ConcurrencyControllServiceUtility impleme
 		logger.info("OfficeServiceImpl -> saveOrUpdateOffice");
 		try {
 			Office office = new Office();
-			if(officeDto.getOfficeId() != null && officeDto.getOfficeId() > 0 ) {
+			if (officeDto.getOfficeId() != null && officeDto.getOfficeId() > 0) {
 				office = getEntityById(Office.class, officeDto.getOfficeId());
-				checkConcurrencyControl(office.getUpdateCount(), officeDto.getUpdateCount());
+				checkConcurrencyControl(office.getUpdateCount(),
+						officeDto.getUpdateCount());
 			}
 			BeanUtils.copyProperties(officeDto, office);
-			
-			if(office.getOfficeId() == null || office.getOfficeId() <= 0) {
+
+			if (office.getOfficeId() == null || office.getOfficeId() <= 0) {
 				office.setOfficeId(null);
 				office.setUpdateCount(0);
-			}else{
+			} else {
 				office.setUpdateCount(officeDto.getUpdateCount() + 1);
 			}
 			office.setUpdateDatetime(new Date());
@@ -79,7 +78,7 @@ public class OfficeServiceImpl extends ConcurrencyControllServiceUtility impleme
 			throw e;
 		}
 	}
-	
+
 	@Override
 	public List<OfficeComboDto> getOfficeComboList(Integer isVirtualOffice) throws Exception {
 		logger.info("OfficeServiceImpl -> getOfficeComboList");

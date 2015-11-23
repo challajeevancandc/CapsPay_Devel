@@ -18,8 +18,6 @@ import com.capspay.service.common.ConcurrencyControllServiceUtility;
 import com.capspay.service.setup.DiskFormatService;
 
 /**
- * This service class performs CRUD operation for the ax_disk_format(setup
- * DiskFormat) table
  * 
  * @author svangara
  * 
@@ -32,10 +30,6 @@ public class DiskFormatServiceImpl extends ConcurrencyControllServiceUtility imp
 	@Autowired
 	DiskFormatDao diskFormatDao;
 
-	/**
-	 * get all DiskFormat values from database and assign it to list of
-	 * DiskFormat dtos.
-	 */
 	@Override
 	public List<DiskFormatDto> getDiskFormatList() throws Exception {
 		logger.info("DiskFormatServiceImpl -> getDiskFormatList");
@@ -49,13 +43,10 @@ public class DiskFormatServiceImpl extends ConcurrencyControllServiceUtility imp
 			}
 			return result;
 		} catch (Exception e) {
+			e.printStackTrace();
 			throw e;
 		}
 	}
-
-	/**
-	 * adding/updating setup DiskFormat values to database.
-	 */
 
 	@Override
 	public DiskFormatDto saveOrUpdateDiskFormat(DiskFormatDto diskFormatDto) throws Exception {
@@ -63,25 +54,22 @@ public class DiskFormatServiceImpl extends ConcurrencyControllServiceUtility imp
 		try {
 			DiskFormat diskFormat = new DiskFormat();
 			if (diskFormatDto.getDiskFormatId() != null && diskFormatDto.getDiskFormatId() > 0) {
-				diskFormat = getEntityById(DiskFormat.class,diskFormatDto.getDiskFormatId());
-				checkConcurrencyControl(diskFormat.getUpdateCount(),diskFormatDto.getUpdateCount());
+				diskFormat = getEntityById(DiskFormat.class, diskFormatDto.getDiskFormatId());
+				checkConcurrencyControl(diskFormat.getUpdateCount(), diskFormatDto.getUpdateCount());
 			}
 			BeanUtils.copyProperties(diskFormatDto, diskFormat);
-			if(diskFormat.getDiskFormatId() == null){
+			if (diskFormat.getDiskFormatId() == null) {
 				diskFormat.setDiskFormatId(null);
 			}
 			diskFormat = this.diskFormatDao.saveOrUpdateDiskFormat(diskFormat);
 			BeanUtils.copyProperties(diskFormat, diskFormatDto);
 			return diskFormatDto;
 		} catch (Exception e) {
+			e.printStackTrace();
 			throw e;
 		}
 	}
 
-	/**
-	 * get all DiskFormat values from database for Combo
-	 * 
-	 */
 	@Override
 	public List<DiskFormatDto> getDiskFormatComboList() throws Exception {
 		logger.info("DiskFormatServiceImpl -> getDiskFormatComboList");
@@ -89,11 +77,12 @@ public class DiskFormatServiceImpl extends ConcurrencyControllServiceUtility imp
 		try {
 			diskFormatList = diskFormatDao.getDiskFormatComboList();
 		} catch (Exception e) {
+			e.printStackTrace();
 			throw e;
 		}
 		return diskFormatList;
 	}
-	
+
 	public void setDiskFormatDao(DiskFormatDao diskFormatDao) {
 		this.diskFormatDao = diskFormatDao;
 	}
