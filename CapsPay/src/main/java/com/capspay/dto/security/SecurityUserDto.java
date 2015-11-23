@@ -55,6 +55,10 @@ public class SecurityUserDto implements Serializable {
 	private String systemMessage;
 	private boolean isSystemDown;
 	private boolean isAdmin;
+	private String securedToken;
+	
+	List<String> userRoles;
+	List<String> userSecurables;
 	
 	public List<UserRolesMappingDto> userRolesMappingDtoList;
 	
@@ -435,5 +439,29 @@ public class SecurityUserDto implements Serializable {
 	public void setAdmin(boolean isAdmin) {
 		this.isAdmin = isAdmin;
 	}
-	
+
+	public List<String> getUserRoles() {
+		return userRoles;
+	}
+
+	public void setUserRoles(List<String> userRoles) {
+		this.userRoles = userRoles;
+	}
+
+	public List<String> getUserSecurables() {
+		return userSecurables;
+	}
+
+	public void setUserSecurables(List<String> userSecurables) {
+		this.userSecurables = userSecurables;
+	}
+
+	public String getSecuredToken() {
+		return securedToken;
+	}
+
+	public void setSecuredToken(String securedToken) {
+		this.securedToken = securedToken;
+	}
+
 }
