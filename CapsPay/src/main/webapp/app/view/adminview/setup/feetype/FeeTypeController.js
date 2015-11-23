@@ -27,6 +27,7 @@ Ext.define('CapsPay.view.adminview.setup.feetype.FeeTypeController', {
 			me.lookupReference('feeTypeWCompForm').show();
 		} else {
 			me.lookupReference('feeTypeWCompForm').hide();
+			me.lookupReference('workersCompensationType').clearValue();
 			me.lookupReference('isExcludeWorkersCompensationTypeCb').hide();
 			me.lookupReference('isExcludeWorkersCompensationTypeCb').setValue(false);
 		}
