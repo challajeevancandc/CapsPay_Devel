@@ -12,6 +12,6 @@ public interface CategoryTypeDao {
 	CategoryType saveOrUpdateCategoryType(CategoryType categoryType);
 
 	List<CategoryTypeComboDto> getCategoryTypeComboList(Long eorId);
-	
+
 	List<CategoryTypeComboDto> getCategoryTypeComboListByCostGroup(Long eorId, Long costGroupId);
 }

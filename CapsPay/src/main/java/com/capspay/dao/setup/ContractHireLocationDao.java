@@ -10,6 +10,6 @@ public interface ContractHireLocationDao {
 	List<ContractHireLocation> getContractHireLocationsList(Long contractId);
 
 	ContractHireLocation saveOrUpdateContractHireLocation(ContractHireLocation contractHireLocation);
-	
+
 	HireLocation getHireLocationById(final Long hireLocationId);
 }

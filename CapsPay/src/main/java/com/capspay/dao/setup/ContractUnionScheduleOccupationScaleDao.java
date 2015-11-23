@@ -6,9 +6,7 @@ import com.capspay.model.setup.ContractUnionScheduleOccupationScale;
 
 public interface ContractUnionScheduleOccupationScaleDao {
 
-	List<ContractUnionScheduleOccupationScale> getContractUnionScheduleOccupationScaleList(
-			Long contractUnionScheduleOccupationId);
+	List<ContractUnionScheduleOccupationScale> getContractUnionScheduleOccupationScaleList(Long contractUnionScheduleOccupationId);
 
-	ContractUnionScheduleOccupationScale saveOrUpdateContractUnionScheduleOccupationScale(
-			ContractUnionScheduleOccupationScale occupationScale);
+	ContractUnionScheduleOccupationScale saveOrUpdateContractUnionScheduleOccupationScale(ContractUnionScheduleOccupationScale occupationScale);
 }

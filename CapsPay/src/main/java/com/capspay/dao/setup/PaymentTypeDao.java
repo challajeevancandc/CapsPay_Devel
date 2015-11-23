@@ -7,11 +7,9 @@ import com.capspay.model.setup.PaymentType;
 
 public interface PaymentTypeDao {
 
-	List<PaymentTypeDto> getPaymentTypeList(Integer page, Integer startIndex,
-			Integer pageSize, String sortColumn, String sortDirection,
-			String filter);
+	List<PaymentTypeDto> getPaymentTypeList(Integer page, Integer startIndex, Integer pageSize, String sortColumn, String sortDirection, String filter);
 
 	Long getTotalPaymentType();
-	
+
 	PaymentType saveOrUpdatePaymentType(PaymentType paymentType);
 }

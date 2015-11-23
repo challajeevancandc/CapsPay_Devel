@@ -11,12 +11,12 @@ public interface ContractUnionScheduleOccupationDao {
 	List<ContractUnionScheduleOccupationComboDto> getContractUnionScheduleOccupationComboListByScheduleId(Long contractUnionScheduleId);
 
 	List<ContractUnionScheduleOccupationDto> getContractUnionScheduleOccupationList(final Long contractUnionScheduleId, final int isActive);
-	
+
 	ContractUnionScheduleOccupation saveOrUpdateContractUnionScheduleOccupation(ContractUnionScheduleOccupation contractUnionScheduleOccupation);
-	
+
 	Long checkScheduleOccupationInUseInPayCard(final Long contractUnionScheduleOccupationId);
-	
+
 	Long checkScheduleOccupationInUseOnDay(final Long contractUnionScheduleOccupationId);
-	
+
 	List<ContractUnionScheduleOccupationDto> getContractUnionScheduleOccupationListByColumns(String occupationCode, String occupationType);
 }

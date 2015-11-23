@@ -10,6 +10,6 @@ public interface DiskFormatDao {
 	List<DiskFormat> getDiskFormatList();
 
 	DiskFormat saveOrUpdateDiskFormat(DiskFormat diskFormat);
-	
+
 	List<DiskFormatDto> getDiskFormatComboList();
 }
