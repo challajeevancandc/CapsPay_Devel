@@ -199,8 +199,7 @@ Ext.define('CapsPay.view.adminview.setup.costgroupdetails.OverheadTypeDetail', {
 		} ]
 	}
 
-	],
-	
+	],	
 	listeners:{
 		afterrender : 'onOverheadTypeViewRender'
 	}
