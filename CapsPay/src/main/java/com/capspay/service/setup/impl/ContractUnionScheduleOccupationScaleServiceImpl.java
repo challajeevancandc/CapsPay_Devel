@@ -19,8 +19,6 @@ import com.capspay.service.common.ConcurrencyControllServiceUtility;
 import com.capspay.service.setup.ContractUnionScheduleOccupationScaleService;
 
 /**
- * This service class performs CRUD operation for the hg_scale_rate(setup ContractUnionScheduleOccupationScale)
- * table
  * 
  * @author svangara
  * 
@@ -34,10 +32,6 @@ public class ContractUnionScheduleOccupationScaleServiceImpl extends Concurrency
 	@Autowired
 	ContractUnionScheduleOccupationScaleDao occupationScaleDao;
 
-	/**
-	 * get all ContractUnionScheduleOccupationScale values from database and assign it to list of 
-	 * ContractUnionScheduleOccupationScale dtos.
-	 */
 	@Override
 	public List<ContractUnionScheduleOccupationScaleDto> getContractUnionScheduleOccupationScaleList(Long contractUnionScheduleOccupationId) throws Exception {
 		logger.info("ContractUnionScheduleOccupationScaleServiceImpl -> getContractUnionScheduleOccupationScaleList");
@@ -51,14 +45,10 @@ public class ContractUnionScheduleOccupationScaleServiceImpl extends Concurrency
 			}
 			return result;
 		} catch (Exception e) {
+			e.printStackTrace();
 			throw e;
 		}
 	}
-
-
-	/**
-	 * adding/updating setup ContractUnionScheduleOccupationScale values to database.
-	 */
 
 	@Override
 	public ContractUnionScheduleOccupationScaleDto saveOrUpdateContractUnionScheduleOccupationScale(ContractUnionScheduleOccupationScaleDto occupationScaleDto) throws Exception {
@@ -66,16 +56,15 @@ public class ContractUnionScheduleOccupationScaleServiceImpl extends Concurrency
 		try {
 			ContractUnionScheduleOccupationScale occupationScale = new ContractUnionScheduleOccupationScale();
 			if (occupationScaleDto.getContractUnionScheduleOccupationScaleId() != null && occupationScaleDto.getContractUnionScheduleOccupationScaleId() > 0) {
-				occupationScale = getEntityById(ContractUnionScheduleOccupationScale.class,occupationScaleDto.getContractUnionScheduleOccupationScaleId());
-				checkConcurrencyControl(occupationScale.getUpdateCount(),occupationScaleDto.getUpdateCount());
+				occupationScale = getEntityById(ContractUnionScheduleOccupationScale.class, occupationScaleDto.getContractUnionScheduleOccupationScaleId());
+				checkConcurrencyControl(occupationScale.getUpdateCount(), occupationScaleDto.getUpdateCount());
 			}
 			BeanUtils.copyProperties(occupationScaleDto, occupationScale);
 			if (occupationScale.getContractUnionScheduleOccupationScaleId() == null || occupationScale.getContractUnionScheduleOccupationScaleId() < 1) {
 				occupationScale.setContractUnionScheduleOccupationScaleId(null);
 				occupationScale.setUpdateCount(0);
-			}
-			else{
-				occupationScale.setUpdateCount(occupationScaleDto.getUpdateCount()+1);
+			} else {
+				occupationScale.setUpdateCount(occupationScaleDto.getUpdateCount() + 1);
 			}
 			occupationScale.setUpdateDatetime(new Date());
 			if (occupationScale.getContractType() == null) {
@@ -94,13 +83,14 @@ public class ContractUnionScheduleOccupationScaleServiceImpl extends Concurrency
 			BeanUtils.copyProperties(occupationScale, occupationScaleDto);
 			return occupationScaleDto;
 		} catch (Exception e) {
+			e.printStackTrace();
 			throw e;
 		}
-		
+
 	}
 
 	public void setOccupationScaleDao(ContractUnionScheduleOccupationScaleDao occupationScaleDao) {
 		this.occupationScaleDao = occupationScaleDao;
 	}
-	
+
 }

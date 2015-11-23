@@ -18,22 +18,17 @@ import com.capspay.service.setup.ContractUnionScheduleService;
 
 /**
  * @author apuppala
- *
+ * 
  */
 @Service(value = "contractUnionScheduleService")
 @Transactional
 public class ContractUnionScheduleServiceImpl extends ConcurrencyControllServiceUtility implements ContractUnionScheduleService {
 
 	private static final Logger logger = LoggerFactory.getLogger(ContractUnionScheduleServiceImpl.class);
-	
+
 	@Autowired
 	ContractUnionScheduleDao contractUnionScheduleDao;
-	
-	/**
-	 * get all Contract Union Schedule list of Setup section(admin)
-	 * 
-	 * @return
-	 */
+
 	@Override
 	public List<ContractUnionScheduleDto> getContractUnionScheduleList(final Long contractUnionId) throws Exception {
 		logger.info("ContractUnionScheduleServiceImpl -> getContractUnionScheduleList");
@@ -42,23 +37,19 @@ public class ContractUnionScheduleServiceImpl extends ConcurrencyControllService
 			return contractUnionScheduleDtoList;
 		} catch (Exception e) {
 			e.printStackTrace();
-		     throw e;
+			throw e;
 		}
 	}
 
-	/**
-	 * For adding/Updating/Deleting Contract Union Schedule
-	 * 
-	 */
 	@Override
 	public ContractUnionScheduleDto saveOrUpdateContractUnionSchedule(ContractUnionScheduleDto contractUnionScheduleDto) throws Exception {
 		logger.info("ContractUnionScheduleServiceImpl -> saveOrUpdateContractUnionSchedule");
 		Long cnt = 0L;
 		try {
 			ContractUnionSchedule contractUnionSchedule = new ContractUnionSchedule();
-			if (contractUnionScheduleDto.getDeleted() == 1 ) {
-				 cnt = contractUnionScheduleDao.checkContractUnionScheduleIsInUseOrNot(contractUnionScheduleDto.getContractUnionScheduleId());
-			} 
+			if (contractUnionScheduleDto.getDeleted() == 1) {
+				cnt = contractUnionScheduleDao.checkContractUnionScheduleIsInUseOrNot(contractUnionScheduleDto.getContractUnionScheduleId());
+			}
 			if (cnt != null && cnt > 0) {
 				contractUnionScheduleDto.setUpdateCount(-2);
 				contractUnionScheduleDto.setDeleted(0);
@@ -69,13 +60,13 @@ public class ContractUnionScheduleServiceImpl extends ConcurrencyControllService
 					checkConcurrencyControl(contractUnionSchedule.getUpdateCount(), contractUnionScheduleDto.getUpdateCount());
 				}
 				BeanUtils.copyProperties(contractUnionScheduleDto, contractUnionSchedule);
-				if (contractUnionSchedule.getContractUnionScheduleId() == null ||contractUnionSchedule.getContractUnionScheduleId() <= 0) {
+				if (contractUnionSchedule.getContractUnionScheduleId() == null || contractUnionSchedule.getContractUnionScheduleId() <= 0) {
 					contractUnionSchedule.setContractUnionScheduleId(null);
 					contractUnionSchedule.setUpdateCount(0);
 				} else {
 					contractUnionSchedule.setUpdateCount(contractUnionScheduleDto.getUpdateCount() + 1);
 				}
-				
+
 				if (contractUnionSchedule.getGuaranteeHours() == null)
 					contractUnionSchedule.setGuaranteeHours(new BigDecimal(0.00));
 				if (contractUnionSchedule.getGuaranteeDays() == null)
@@ -98,10 +89,10 @@ public class ContractUnionScheduleServiceImpl extends ConcurrencyControllService
 					contractUnionSchedule.setIsOnCallPayLD(0);
 				if (contractUnionSchedule.getMaximumMultiplierWhenOTCapReached() == null)
 					contractUnionSchedule.setMaximumMultiplierWhenOTCapReached(new BigDecimal(0.00));
-				
+
 				contractUnionSchedule.setUpdateDateTime(new Date());
 				contractUnionSchedule.setMinimumCallHours(new BigDecimal(0.00));
-				
+
 				contractUnionSchedule = this.contractUnionScheduleDao.saveOrUpdateContractUnionSchedule(contractUnionSchedule);
 				BeanUtils.copyProperties(contractUnionSchedule, contractUnionScheduleDto);
 			}
@@ -111,12 +102,6 @@ public class ContractUnionScheduleServiceImpl extends ConcurrencyControllService
 			throw e;
 		}
 	}
-	
-	/**
-	 * to get the all Contract Union Schedule combo list by contractUnionId
-	 * 
-	 * @author svangara
-	 */
 
 	@Override
 	public List<ContractUnionScheduleComboDto> getContractUnionScheduleComboListByUnionId(Long contractUnionId) throws Exception {

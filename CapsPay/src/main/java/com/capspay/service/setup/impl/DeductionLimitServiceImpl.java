@@ -19,16 +19,11 @@ import com.capspay.service.setup.DeductionLimitService;
 @Service(value = "deductionLimitService")
 @Transactional
 public class DeductionLimitServiceImpl extends ConcurrencyControllServiceUtility implements DeductionLimitService {
-	
+
 	private static final Logger logger = LoggerFactory.getLogger(DeductionLimitServiceImpl.class);
-	
+
 	@Autowired
 	DeductionLimitDao deductionLimitDao;
-	
-	/**
-	 * get all DeductionLimit values from database and assign it to list of
-	 * DeductionLimit dtos.
-	 */
 
 	@Override
 	public List<DeductionLimitDto> getDeductionLimitList() throws Exception {
@@ -36,39 +31,37 @@ public class DeductionLimitServiceImpl extends ConcurrencyControllServiceUtility
 		try {
 			return deductionLimitDao.getDeductionLimitList();
 		} catch (Exception e) {
+			e.printStackTrace();
 			throw e;
 		}
 	}
-	
-	/**
-	 * adding/updating/deleting  DeductionLimit values to database.
-	 */
 
 	@Override
 	public DeductionLimitDto saveOrUpateDeductionLimit(DeductionLimitDto deductionLimitDto) throws Exception {
-		logger.info("DeductionLimitServiceImpl -> saveOrUpateDeductionLimit");		
+		logger.info("DeductionLimitServiceImpl -> saveOrUpateDeductionLimit");
 
 		try {
 			DeductionLimit deductionLimit = new DeductionLimit();
 			if (deductionLimitDto.getDeductionLimitId() != null && deductionLimitDto.getDeductionLimitId() > 0) {
-				deductionLimit = getEntityById(DeductionLimit.class,deductionLimitDto.getDeductionLimitId());
-				checkConcurrencyControl(deductionLimit.getUpdateCount(),deductionLimitDto.getUpdateCount());
+				deductionLimit = getEntityById(DeductionLimit.class, deductionLimitDto.getDeductionLimitId());
+				checkConcurrencyControl(deductionLimit.getUpdateCount(), deductionLimitDto.getUpdateCount());
 			}
 			BeanUtils.copyProperties(deductionLimitDto, deductionLimit);
-			
-			if(deductionLimit.getDeductionLimitId() == null || deductionLimit.getDeductionLimitId() <= 0) {
+
+			if (deductionLimit.getDeductionLimitId() == null || deductionLimit.getDeductionLimitId() <= 0) {
 				deductionLimit.setDeductionLimitId(null);
 				deductionLimit.setUpdateCount(0);
 				deductionLimit.setCreateDatetime(new Date());
-			}else{
-				deductionLimit.setUpdateCount(deductionLimitDto.getUpdateCount()+1);
+			} else {
+				deductionLimit.setUpdateCount(deductionLimitDto.getUpdateCount() + 1);
 			}
 			deductionLimit.setUpdateDatetime(new Date());
 			deductionLimit = this.deductionLimitDao.saveOrUpateDeductionLimit(deductionLimit);
 			BeanUtils.copyProperties(deductionLimit, deductionLimitDto);
-			
+
 			return deductionLimitDto;
 		} catch (Exception e) {
+			e.printStackTrace();
 			throw e;
 		}
 	}

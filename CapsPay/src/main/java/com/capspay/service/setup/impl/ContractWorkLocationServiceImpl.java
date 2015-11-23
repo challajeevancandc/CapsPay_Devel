@@ -21,76 +21,70 @@ import com.capspay.service.setup.ContractWorkLocationService;
 
 @Service(value = "contractWorkLocationService")
 @Transactional
-public class ContractWorkLocationServiceImpl extends ConcurrencyControllServiceUtility implements	ContractWorkLocationService {
+public class ContractWorkLocationServiceImpl extends ConcurrencyControllServiceUtility implements ContractWorkLocationService {
 	private static final Logger logger = LoggerFactory.getLogger(ContractWorkLocationServiceImpl.class);
 
 	@Autowired
 	ContractWorkLocationDao contractWorkLocationDao;
 
-	/**
-	 * Get all ContractWorkLocation values from database and assign it to list of
-	 * ContractWorkLocation dtos.
-	 */
 	@Override
 	public List<ContractWorkLocationDto> getContractWorkLocationList(Long contractId) throws Exception {
 		logger.info("ContractWorkLocationServiceImpl -> getContractWorkLocationList");
-		try{
-		List<ContractWorkLocation> contractWorkLocationList = contractWorkLocationDao.getContractWorkLocationList(contractId);
-		
-		List<ContractWorkLocationDto> result = new ArrayList<ContractWorkLocationDto>();
-		for (ContractWorkLocation contractWorkLocation : contractWorkLocationList) {
-			ContractWorkLocationDto contractWorkLocationDto = new ContractWorkLocationDto();
-			BeanUtils.copyProperties(contractWorkLocation, contractWorkLocationDto);
-			
-			Location location = contractWorkLocation.getLocationObj();
-			contractWorkLocationDto.setLocationCode(location.getLocationCode());
-			contractWorkLocationDto.setLocationName(location.getLocationName());
-			result.add(contractWorkLocationDto);
-		}
-		return result;
-		}catch(Exception e){
-		   throw e;
-		}
-	}	
+		try {
+			List<ContractWorkLocation> contractWorkLocationList = contractWorkLocationDao.getContractWorkLocationList(contractId);
 
-	/**
-	 * adding/updating  ContractWorkLocation values to database.
-	 */
+			List<ContractWorkLocationDto> result = new ArrayList<ContractWorkLocationDto>();
+			for (ContractWorkLocation contractWorkLocation : contractWorkLocationList) {
+				ContractWorkLocationDto contractWorkLocationDto = new ContractWorkLocationDto();
+				BeanUtils.copyProperties(contractWorkLocation,contractWorkLocationDto);
 
-	@Override
-	public ContractWorkLocationDto saveOrUpdateContractWorkLocation(ContractWorkLocationDto contractWorkLocationDto) throws Exception {
-		logger.info("ContractWorkLocationServiceImpl -> saveOrUpdateContractWorkLocation");
-		try{
-		ContractWorkLocation contractWorkLocation = new ContractWorkLocation();
-		if (contractWorkLocationDto.getContractWorkLocationId() != null && contractWorkLocationDto.getContractWorkLocationId() > 0) {
-			contractWorkLocation = getEntityById(ContractWorkLocation.class,contractWorkLocationDto.getContractWorkLocationId());
-			checkConcurrencyControl(contractWorkLocation.getUpdateCount(),contractWorkLocationDto.getUpdateCount());
-		}
-		BeanUtils.copyProperties(contractWorkLocationDto, contractWorkLocation);
-		if (contractWorkLocation.getContractWorkLocationId() == null || contractWorkLocation.getContractWorkLocationId() < 1) {
-			contractWorkLocation.setContractWorkLocationId(null);
-			contractWorkLocation.setUpdateCount(0);
-		}
-		else{
-			contractWorkLocation.setUpdateCount(contractWorkLocationDto.getUpdateCount()+1);
-		}
-		contractWorkLocation.setUpdateDatetime(new Date());
-		contractWorkLocation = this.contractWorkLocationDao.saveOrUpdateContractWorkLocation(contractWorkLocation);
-		
-		BeanUtils.copyProperties(contractWorkLocation, contractWorkLocationDto);
-		//getting the Location based upon location id
-		if(contractWorkLocationDto.getDeleted() != 1){
-		Location location = this.contractWorkLocationDao.getLocationById(contractWorkLocation.getLocationId());
-		contractWorkLocationDto.setLocationCode(location.getLocationCode());
-		contractWorkLocationDto.setLocationName(location.getLocationName());
-		}
-		return contractWorkLocationDto;
-		}catch(Exception e){
+				Location location = contractWorkLocation.getLocationObj();
+				contractWorkLocationDto.setLocationCode(location.getLocationCode());
+				contractWorkLocationDto.setLocationName(location.getLocationName());
+				result.add(contractWorkLocationDto);
+			}
+			return result;
+		} catch (Exception e) {
+			e.printStackTrace();
 			throw e;
 		}
 	}
 
-	public void setContractWorkLocationDao(ContractWorkLocationDao contractWorkLocationDao) {
+	@Override
+	public ContractWorkLocationDto saveOrUpdateContractWorkLocation(ContractWorkLocationDto contractWorkLocationDto) throws Exception {
+		logger.info("ContractWorkLocationServiceImpl -> saveOrUpdateContractWorkLocation");
+		try {
+			ContractWorkLocation contractWorkLocation = new ContractWorkLocation();
+			if (contractWorkLocationDto.getContractWorkLocationId() != null && contractWorkLocationDto.getContractWorkLocationId() > 0) {
+				contractWorkLocation = getEntityById(ContractWorkLocation.class, contractWorkLocationDto.getContractWorkLocationId());
+				checkConcurrencyControl(contractWorkLocation.getUpdateCount(), contractWorkLocationDto.getUpdateCount());
+			}
+			BeanUtils.copyProperties(contractWorkLocationDto, contractWorkLocation);
+			if (contractWorkLocation.getContractWorkLocationId() == null || contractWorkLocation.getContractWorkLocationId() < 1) {
+				contractWorkLocation.setContractWorkLocationId(null);
+				contractWorkLocation.setUpdateCount(0);
+			} else {
+				contractWorkLocation.setUpdateCount(contractWorkLocationDto.getUpdateCount() + 1);
+			}
+			contractWorkLocation.setUpdateDatetime(new Date());
+			contractWorkLocation = this.contractWorkLocationDao.saveOrUpdateContractWorkLocation(contractWorkLocation);
+
+			BeanUtils.copyProperties(contractWorkLocation, contractWorkLocationDto);
+			// getting the Location based upon location id
+			if (contractWorkLocationDto.getDeleted() != 1) {
+				Location location = this.contractWorkLocationDao.getLocationById(contractWorkLocation.getLocationId());
+				contractWorkLocationDto.setLocationCode(location.getLocationCode());
+				contractWorkLocationDto.setLocationName(location.getLocationName());
+			}
+			return contractWorkLocationDto;
+		} catch (Exception e) {
+			e.printStackTrace();
+			throw e;
+		}
+	}
+
+	public void setContractWorkLocationDao(
+			ContractWorkLocationDao contractWorkLocationDao) {
 		this.contractWorkLocationDao = contractWorkLocationDao;
 	}
 }

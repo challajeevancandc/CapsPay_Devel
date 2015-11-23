@@ -23,11 +23,6 @@ public class MinimumCallSetupServiceImpl extends ConcurrencyControllServiceUtili
 	@Autowired
 	MinimumCallSetupDao minimumCallSetupDao;
 
-	/**
-	 * get all Minimum Call Setup values from database and assign it to list of
-	 * Minimum Call Setup dtos.
-	 */
-
 	@Override
 	public List<MinimumCallSetupDto> getMinimumCallSetupList(Long contractId) throws Exception {
 		logger.info("MinimumCallSetupServiceImpl -> getMinimumCallSetupList");
@@ -40,17 +35,14 @@ public class MinimumCallSetupServiceImpl extends ConcurrencyControllServiceUtili
 		}
 	}
 
-	/**
-	 * adding Minimum Call Setup values to database.
-	 */
 	@Override
 	public MinimumCallSetupDto saveOrUpdateMinimumCallSetup(MinimumCallSetupDto minimumCallSetupDto) throws Exception {
 		logger.info("minCallSetup -> saveOrUpdateMinCallSetup");
 		try {
 			MinimumCallSetup minimumCallSetup = new MinimumCallSetup();
 			if (minimumCallSetupDto.getMinimumCallSetupId() != null && minimumCallSetupDto.getMinimumCallSetupId() > 0) {
-				minimumCallSetup = getEntityById(MinimumCallSetup.class,minimumCallSetupDto.getMinimumCallSetupId());
-				checkConcurrencyControl(minimumCallSetup.getUpdateCount(),minimumCallSetupDto.getUpdateCount());
+				minimumCallSetup = getEntityById(MinimumCallSetup.class, minimumCallSetupDto.getMinimumCallSetupId());
+				checkConcurrencyControl(minimumCallSetup.getUpdateCount(), minimumCallSetupDto.getUpdateCount());
 			}
 			BeanUtils.copyProperties(minimumCallSetupDto, minimumCallSetup);
 			if (minimumCallSetup.getMinimumCallSetupId() == null || minimumCallSetup.getMinimumCallSetupId() <= 0) {
@@ -69,7 +61,7 @@ public class MinimumCallSetupServiceImpl extends ConcurrencyControllServiceUtili
 			if (minimumCallSetup.getUnionContractId() == null || minimumCallSetup.getUnionContractId() == 0) {
 				minimumCallSetup.setUnionContractId(null);
 			}
-			
+
 			minimumCallSetup = this.minimumCallSetupDao.saveOrUpdateMinimumCallSetup(minimumCallSetup);
 
 			BeanUtils.copyProperties(minimumCallSetup, minimumCallSetupDto);

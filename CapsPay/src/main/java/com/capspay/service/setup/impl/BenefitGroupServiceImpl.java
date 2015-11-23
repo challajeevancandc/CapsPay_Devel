@@ -19,8 +19,6 @@ import com.capspay.service.common.ConcurrencyControllServiceUtility;
 import com.capspay.service.setup.BenefitGroupService;
 
 /**
- * This service class performs CRUD operation for the cc_benefit_group(setup
- * BenefitGroup) table
  * 
  * @author svangara
  * 
@@ -33,10 +31,6 @@ public class BenefitGroupServiceImpl extends ConcurrencyControllServiceUtility i
 	@Autowired
 	BenefitGroupDao benefitGroupDao;
 
-	/**
-	 * get all BenefitGroup values from database and assign it to list of
-	 * BenefitGroup dtos.
-	 */
 	@Override
 	public List<BenefitGroupDto> getBenefitGroupList() throws Exception {
 		logger.info("BenefitGroupServiceImpl -> getBenefitGroupList");
@@ -50,13 +44,10 @@ public class BenefitGroupServiceImpl extends ConcurrencyControllServiceUtility i
 			}
 			return result;
 		} catch (Exception e) {
+			e.printStackTrace();
 			throw e;
 		}
 	}
-
-	/**
-	 * adding/updating setup BenefitGroup values to database.
-	 */
 
 	@Override
 	public BenefitGroupDto saveOrUpdateBenefitGroup(BenefitGroupDto benefitGroupDto) throws Exception {
@@ -64,26 +55,21 @@ public class BenefitGroupServiceImpl extends ConcurrencyControllServiceUtility i
 		try {
 			BenefitGroup benefitGroup = new BenefitGroup();
 			if (benefitGroupDto.getBenefitGroupId() != null && benefitGroupDto.getBenefitGroupId() > 0) {
-				benefitGroup = getEntityById(BenefitGroup.class,benefitGroupDto.getBenefitGroupId());
-				checkConcurrencyControl(benefitGroup.getUpdateCount(),benefitGroupDto.getUpdateCount());
+				benefitGroup = getEntityById(BenefitGroup.class, benefitGroupDto.getBenefitGroupId());
+				checkConcurrencyControl(benefitGroup.getUpdateCount(), benefitGroupDto.getUpdateCount());
 			}
 			BeanUtils.copyProperties(benefitGroupDto, benefitGroup);
-			if(benefitGroup.getBenefitGroupId()<=0){
+			if (benefitGroup.getBenefitGroupId() <= 0) {
 				benefitGroup.setBenefitGroupId(null);
 			}
 			benefitGroup = this.benefitGroupDao.saveOrUpdateBenefitGroup(benefitGroup);
 			BeanUtils.copyProperties(benefitGroup, benefitGroupDto);
 			return benefitGroupDto;
 		} catch (Exception e) {
+			e.printStackTrace();
 			throw e;
 		}
 	}
-
-	/**S
-	 * to get the all BenefitGroup combo
-	 * 
-	 * @author svangara
-	 */
 
 	@Override
 	public List<BenefitGroupComboDto> getBenefitGroupComboList(String filterParam) throws Exception {
@@ -100,6 +86,7 @@ public class BenefitGroupServiceImpl extends ConcurrencyControllServiceUtility i
 			}
 			return benefitGroupComboDtoList;
 		} catch (Exception e) {
+			e.printStackTrace();
 			throw e;
 		}
 	}

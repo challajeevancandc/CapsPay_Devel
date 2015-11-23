@@ -20,8 +20,6 @@ import com.capspay.service.common.ConcurrencyControllServiceUtility;
 import com.capspay.service.setup.SalespersonService;
 
 /**
- * This service class performs CRUD operation for the ax_salesperson(setup
- * Salesperson) table
  * 
  * @author svangara
  * 
@@ -29,16 +27,12 @@ import com.capspay.service.setup.SalespersonService;
 @Service(value = "salespersonService")
 @Transactional
 public class SalespersonServiceImpl extends ConcurrencyControllServiceUtility implements SalespersonService {
-	
+
 	private static final Logger logger = LoggerFactory.getLogger(SalespersonServiceImpl.class);
 
 	@Autowired
 	SalespersonDao salespersonDao;
 
-	/**
-	 * get all Salesperson values from database and assign it to list of
-	 * Salesperson dtos.
-	 */
 	@Override
 	public List<SalespersonDto> getSalespersonList() throws Exception {
 		logger.info("SalespersonServiceImpl -> getSalespersonList");
@@ -56,18 +50,14 @@ public class SalespersonServiceImpl extends ConcurrencyControllServiceUtility im
 		}
 	}
 
-	/**
-	 * adding/updating setup salesperson values to database.
-	 */
-
 	@Override
 	public SalespersonDto saveOrUpdateSalesperson(SalespersonDto salespersonDto) throws Exception {
 		logger.info("SalespersonServiceImpl -> saveOrUpdateSalesperson");
 		try {
 			Salesperson salesperson = new Salesperson();
 			if (salespersonDto.getSalespersonId() != null && salespersonDto.getSalespersonId() > 0) {
-				salesperson = getEntityById(Salesperson.class,salespersonDto.getSalespersonId());
-				checkConcurrencyControl(salesperson.getUpdateCount(),salespersonDto.getUpdateCount());
+				salesperson = getEntityById(Salesperson.class, salespersonDto.getSalespersonId());
+				checkConcurrencyControl(salesperson.getUpdateCount(), salespersonDto.getUpdateCount());
 			}
 			BeanUtils.copyProperties(salespersonDto, salesperson);
 			if (salesperson.getSalespersonId() == null || salesperson.getSalespersonId() < 1) {
@@ -75,8 +65,7 @@ public class SalespersonServiceImpl extends ConcurrencyControllServiceUtility im
 				salesperson.setDeleted(0);
 				salesperson.setUpdateCount(0);
 				salesperson.setCreateDatetime(new Date());
-			}
-			else{
+			} else {
 				salesperson.setUpdateCount(salesperson.getUpdateCount() + 1);
 			}
 			salesperson.setUpdateDatetime(new Date());
@@ -87,12 +76,6 @@ public class SalespersonServiceImpl extends ConcurrencyControllServiceUtility im
 			throw e;
 		}
 	}
-
-	/**
-	 * to get the all Salesperson combo
-	 * 
-	 * @author pdevi
-	 */
 
 	@Override
 	public List<SalespersonComboDto> getSalespersonComboList() throws Exception {

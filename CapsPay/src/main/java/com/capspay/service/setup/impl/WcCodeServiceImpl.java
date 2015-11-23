@@ -19,8 +19,6 @@ import com.capspay.service.common.ConcurrencyControllServiceUtility;
 import com.capspay.service.setup.WcCodeService;
 
 /**
- * This service class performs CRUD operation for the cf_wc_code(setup WcCode)
- * table
  * 
  * @author svangara
  * 
@@ -28,15 +26,11 @@ import com.capspay.service.setup.WcCodeService;
 @Service(value = "wcCodeService")
 @Transactional
 public class WcCodeServiceImpl extends ConcurrencyControllServiceUtility implements WcCodeService {
-	private static final Logger logger = LoggerFactory
-			.getLogger(WcCodeServiceImpl.class);
+	private static final Logger logger = LoggerFactory.getLogger(WcCodeServiceImpl.class);
 
 	@Autowired
 	WcCodeDao wcCodeDao;
 
-	/**
-	 * get all WcCode values from database and assign it to list of WcCode dtos.
-	 */
 	@Override
 	public List<WcCodeDto> getWcCodeList() throws Exception {
 		logger.info("WcCodeServiceImpl -> getWcCodeList");
@@ -50,13 +44,10 @@ public class WcCodeServiceImpl extends ConcurrencyControllServiceUtility impleme
 			}
 			return result;
 		} catch (Exception e) {
+			e.printStackTrace();
 			throw e;
 		}
 	}
-
-	/**
-	 * adding/updating setup WcCode values to database.
-	 */
 
 	@Override
 	public WcCodeDto saveOrUpdateWcCode(WcCodeDto wcCodeDto) throws Exception {
@@ -64,8 +55,9 @@ public class WcCodeServiceImpl extends ConcurrencyControllServiceUtility impleme
 		try {
 			WcCode wcCode = new WcCode();
 			if (wcCodeDto.getWcCodeId() != null && wcCodeDto.getWcCodeId() > 0) {
-				wcCode = getEntityById(WcCode.class,wcCodeDto.getWcCodeId());
-				checkConcurrencyControl(wcCode.getUpdateCount(),wcCodeDto.getUpdateCount());
+				wcCode = getEntityById(WcCode.class, wcCodeDto.getWcCodeId());
+				checkConcurrencyControl(wcCode.getUpdateCount(),
+						wcCodeDto.getUpdateCount());
 			}
 			BeanUtils.copyProperties(wcCodeDto, wcCode);
 			if (wcCode.getWcCodeId() <= 0) {
@@ -75,15 +67,10 @@ public class WcCodeServiceImpl extends ConcurrencyControllServiceUtility impleme
 			BeanUtils.copyProperties(wcCode, wcCodeDto);
 			return wcCodeDto;
 		} catch (Exception e) {
+			e.printStackTrace();
 			throw e;
 		}
 	}
-
-	/**
-	 * to get the all WcCode combo list
-	 * 
-	 * @author svangara
-	 */
 
 	@Override
 	public List<WcCodeComboDto> getWcCodeComboList(String filterParam) throws Exception {
@@ -100,6 +87,7 @@ public class WcCodeServiceImpl extends ConcurrencyControllServiceUtility impleme
 			}
 			return wcCodeComboDtoList;
 		} catch (Exception e) {
+			e.printStackTrace();
 			throw e;
 		}
 	}

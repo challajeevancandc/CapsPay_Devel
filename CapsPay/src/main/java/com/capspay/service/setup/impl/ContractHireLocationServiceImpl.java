@@ -27,10 +27,6 @@ public class ContractHireLocationServiceImpl extends ConcurrencyControllServiceU
 	@Autowired
 	ContractHireLocationDao contractHireLocationDao;
 
-	/**
-	 * Get all ContractHireLocation values from database and assign it to list of
-	 * ContractHireLocation dtos.
-	 */
 	@Override
 	public List<ContractHireLocationDto> getContractHireLocationsList(Long contractId) throws Exception {
 		logger.info("ContractHireLocationServiceImpl -> getContractHireLocationsList");
@@ -40,7 +36,7 @@ public class ContractHireLocationServiceImpl extends ConcurrencyControllServiceU
 			for (ContractHireLocation contractHireLocation : contractHireLocationList) {
 				ContractHireLocationDto contractHireLocationDto = new ContractHireLocationDto();
 				BeanUtils.copyProperties(contractHireLocation, contractHireLocationDto);
-				
+
 				HireLocation hireLocation = contractHireLocation.getHireLocationObj();
 				contractHireLocationDto.setHireLocationCode(hireLocation.getHireLocationCode());
 				contractHireLocationDto.setHireLocationName(hireLocation.getHireLocationName());
@@ -51,12 +47,6 @@ public class ContractHireLocationServiceImpl extends ConcurrencyControllServiceU
 			throw e;
 		}
 	}
-	
-	
-
-	/**
-	 * adding/updating  ContractHireLocation values to database.
-	 */
 
 	@Override
 	public ContractHireLocationDto saveOrUpdateContractHireLocation(ContractHireLocationDto contractHireLocationDto) throws Exception {
@@ -64,28 +54,28 @@ public class ContractHireLocationServiceImpl extends ConcurrencyControllServiceU
 		try {
 			ContractHireLocation contractHireLocation = new ContractHireLocation();
 			if (contractHireLocationDto.getContractHireLocationId() != null && contractHireLocationDto.getContractHireLocationId() > 0) {
-				contractHireLocation = getEntityById(ContractHireLocation.class,contractHireLocationDto.getContractHireLocationId());
-				checkConcurrencyControl(contractHireLocation.getUpdateCount(),contractHireLocationDto.getUpdateCount());
+				contractHireLocation = getEntityById(ContractHireLocation.class, contractHireLocationDto.getContractHireLocationId());
+				checkConcurrencyControl(contractHireLocation.getUpdateCount(), contractHireLocationDto.getUpdateCount());
 			}
 			BeanUtils.copyProperties(contractHireLocationDto, contractHireLocation);
 			if (contractHireLocation.getContractHireLocationId() == null || contractHireLocation.getContractHireLocationId() < 1) {
 				contractHireLocation.setContractHireLocationId(null);
 				contractHireLocation.setUpdateCount(0);
-			}
-			else{
-				contractHireLocation.setUpdateCount(contractHireLocationDto.getUpdateCount()+1);
+			} else {
+				contractHireLocation.setUpdateCount(contractHireLocationDto.getUpdateCount() + 1);
 			}
 			contractHireLocation.setUpdateDatetime(new Date());
 			contractHireLocation = this.contractHireLocationDao.saveOrUpdateContractHireLocation(contractHireLocation);
-			BeanUtils.copyProperties(contractHireLocation, contractHireLocationDto);
-			
-			if(contractHireLocationDto.getDeleted() != 1){
-			HireLocation hireLocation = this.contractHireLocationDao.getHireLocationById(contractHireLocation.getHireLocationId());
-			contractHireLocationDto.setHireLocationCode(hireLocation.getHireLocationCode());
-			contractHireLocationDto.setHireLocationName(hireLocation.getHireLocationName());
+			BeanUtils.copyProperties(contractHireLocation,contractHireLocationDto);
+
+			if (contractHireLocationDto.getDeleted() != 1) {
+				HireLocation hireLocation = this.contractHireLocationDao.getHireLocationById(contractHireLocation.getHireLocationId());
+				contractHireLocationDto.setHireLocationCode(hireLocation.getHireLocationCode());
+				contractHireLocationDto.setHireLocationName(hireLocation.getHireLocationName());
 			}
 			return contractHireLocationDto;
 		} catch (Exception e) {
+			e.printStackTrace();
 			throw e;
 		}
 	}

@@ -18,8 +18,6 @@ import com.capspay.service.common.ConcurrencyControllServiceUtility;
 import com.capspay.service.setup.SignatoryMaintenanceService;
 
 /**
- * This service class performs CRUD operation for the aa_signatory(setup
- * SignatoryMaintenance) table
  * 
  * @author svangara
  * 
@@ -32,10 +30,6 @@ public class SignatoryMaintenanceServiceImpl extends ConcurrencyControllServiceU
 	@Autowired
 	SignatoryMaintenanceDao signatoryMaintenanceDao;
 
-	/**
-	 * get all SignatoryMaintenance values from database and assign it to list
-	 * of SignatoryMaintenance dtos.
-	 */
 	@Override
 	public List<SignatoryMaintenanceDto> getSignatoryMaintenanceList(Long ideor) throws Exception {
 		logger.info("SignatoryMaintenanceServiceImpl -> getSignatoryMaintenanceList");
@@ -44,18 +38,15 @@ public class SignatoryMaintenanceServiceImpl extends ConcurrencyControllServiceU
 			List<SignatoryMaintenanceDto> result = new ArrayList<SignatoryMaintenanceDto>();
 			for (SignatoryMaintenance signatoryMaintenance : signatoryMaintenanceList) {
 				SignatoryMaintenanceDto signatoryMaintenanceDto = new SignatoryMaintenanceDto();
-				BeanUtils.copyProperties(signatoryMaintenance,signatoryMaintenanceDto);
+				BeanUtils.copyProperties(signatoryMaintenance, signatoryMaintenanceDto);
 				result.add(signatoryMaintenanceDto);
 			}
 			return result;
 		} catch (Exception e) {
+			e.printStackTrace();
 			throw e;
 		}
 	}
-
-	/**
-	 * adding/updating setup salesperson values to database.
-	 */
 
 	@Override
 	public SignatoryMaintenanceDto saveOrUpdateSignatoryMaintenance(SignatoryMaintenanceDto signatoryMaintenanceDto) throws Exception {
@@ -63,17 +54,18 @@ public class SignatoryMaintenanceServiceImpl extends ConcurrencyControllServiceU
 		try {
 			SignatoryMaintenance signatoryMaintenance = new SignatoryMaintenance();
 			if (signatoryMaintenanceDto.getSignatoryId() != null && signatoryMaintenanceDto.getSignatoryId() > 0) {
-				signatoryMaintenance = getEntityById(SignatoryMaintenance.class,signatoryMaintenanceDto.getSignatoryId());
-				checkConcurrencyControl(signatoryMaintenance.getUpdateCount(),signatoryMaintenanceDto.getUpdateCount());
+				signatoryMaintenance = getEntityById(SignatoryMaintenance.class, signatoryMaintenanceDto.getSignatoryId());
+				checkConcurrencyControl(signatoryMaintenance.getUpdateCount(), signatoryMaintenanceDto.getUpdateCount());
 			}
 			BeanUtils.copyProperties(signatoryMaintenanceDto, signatoryMaintenance);
-			if(signatoryMaintenance.getSignatoryId()<=0){
+			if (signatoryMaintenance.getSignatoryId() <= 0) {
 				signatoryMaintenance.setSignatoryId(null);
 			}
 			signatoryMaintenance = this.signatoryMaintenanceDao.saveOrUpdateSignatoryMaintenance(signatoryMaintenance);
-			BeanUtils.copyProperties(signatoryMaintenance, signatoryMaintenanceDto);
+			BeanUtils.copyProperties(signatoryMaintenance,signatoryMaintenanceDto);
 			return signatoryMaintenanceDto;
 		} catch (Exception e) {
+			e.printStackTrace();
 			throw e;
 		}
 	}

@@ -19,8 +19,6 @@ import com.capspay.service.common.ConcurrencyControllServiceUtility;
 import com.capspay.service.setup.UnionService;
 
 /**
- * This service class performs CRUD operation for the ax_union_local(setup
- * Unions) table
  * 
  * @author svangara
  * 
@@ -28,15 +26,12 @@ import com.capspay.service.setup.UnionService;
 @Service(value = "unionService")
 @Transactional
 public class UnionServiceImpl extends ConcurrencyControllServiceUtility implements UnionService {
-	
+
 	private static final Logger logger = LoggerFactory.getLogger(UnionServiceImpl.class);
 
 	@Autowired
 	UnionDao unionDao;
 
-	/**
-	 * get all Unions values from database and assign it to list of Unions dtos.
-	 */
 	@Override
 	public List<UnionDto> getUnionList() throws Exception {
 		logger.info("UnionServiceImpl -> getUnionList");
@@ -47,10 +42,6 @@ public class UnionServiceImpl extends ConcurrencyControllServiceUtility implemen
 			throw e;
 		}
 	}
-
-	/**
-	 * adding/updating setup Unions values to database.
-	 */
 
 	@Override
 	public UnionDto saveOrUpdateUnion(UnionDto unionDto) throws Exception {
@@ -87,12 +78,6 @@ public class UnionServiceImpl extends ConcurrencyControllServiceUtility implemen
 			throw e;
 		}
 	}
-	
-	/**
-	 * to get the all Union combo list
-	 * 
-	 * @author svangara
-	 */
 
 	@Override
 	public List<UnionComboDto> getUnionComboList(String filterParam) throws Exception {
@@ -105,12 +90,6 @@ public class UnionServiceImpl extends ConcurrencyControllServiceUtility implemen
 			throw e;
 		}
 	}
-	
-	/**
-	 * to get the all Union combo list by Contact Type
-	 * 
-	 * @author svangara
-	 */
 
 	@Override
 	public List<UnionComboDto> getUnionComboListByContractType(String contractType) throws Exception {
@@ -123,7 +102,7 @@ public class UnionServiceImpl extends ConcurrencyControllServiceUtility implemen
 			throw e;
 		}
 	}
-	
+
 	public void setUnionDao(UnionDao unionDao) {
 		this.unionDao = unionDao;
 	}

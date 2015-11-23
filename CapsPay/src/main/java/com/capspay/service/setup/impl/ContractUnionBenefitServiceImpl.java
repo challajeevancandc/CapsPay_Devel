@@ -22,16 +22,12 @@ import com.capspay.service.setup.ContractUnionBenefitService;
 @Service(value = "contractUnionBenefitService")
 @Transactional
 public class ContractUnionBenefitServiceImpl extends ConcurrencyControllServiceUtility implements ContractUnionBenefitService {
-	
+
 	private static final Logger logger = LoggerFactory.getLogger(ContractUnionBenefitServiceImpl.class);
 
 	@Autowired
 	ContractUnionBenefitDao contractUnionBenefitDao;
 
-	/**
-	 * Get all ContractUnionBenefit values from database and assign it to list of
-	 * ContractUnionBenefit dtos.
-	 */
 	@Override
 	public List<ContractUnionBenefitDto> getContractUnionBenefitList(final Long contractUnionId) throws Exception {
 		logger.info("ContractUnionBenefitServiceImpl -> getContractUnionBenefitList");
@@ -40,7 +36,7 @@ public class ContractUnionBenefitServiceImpl extends ConcurrencyControllServiceU
 			List<ContractUnionBenefitDto> contractUnionBenefitDtoList = new ArrayList<ContractUnionBenefitDto>();
 			for (ContractUnionBenefit contractUnionBenefit : contractUnionBenefitList) {
 				ContractUnionBenefitDto contractUnionBenefitDto = new ContractUnionBenefitDto();
-				BeanUtils.copyProperties(contractUnionBenefit, contractUnionBenefitDto);
+				BeanUtils.copyProperties(contractUnionBenefit,contractUnionBenefitDto);
 				
 				BenefitGroup benefitGroup = contractUnionBenefit.getBenefitGroupObj();
 				contractUnionBenefitDto.setBenefitGroup(benefitGroup.getBenefitGroup());
@@ -49,14 +45,10 @@ public class ContractUnionBenefitServiceImpl extends ConcurrencyControllServiceU
 			}
 			return contractUnionBenefitDtoList;
 		} catch (Exception e) {
+			e.printStackTrace();
 			throw e;
 		}
 	}
-	
-
-	/**
-	 * adding/updating  ContractUnionBenefit values to database.
-	 */
 
 	@Override
 	public ContractUnionBenefitDto saveOrUpdateContractUnionBenefit(ContractUnionBenefitDto contractUnionBenefitDto) throws Exception {
@@ -64,29 +56,29 @@ public class ContractUnionBenefitServiceImpl extends ConcurrencyControllServiceU
 		try {
 			ContractUnionBenefit contractUnionBenefit = new ContractUnionBenefit();
 			if (contractUnionBenefitDto.getContractUnionBenefitId() != null && contractUnionBenefitDto.getContractUnionBenefitId() > 0) {
-				contractUnionBenefit = getEntityById(ContractUnionBenefit.class,contractUnionBenefitDto.getContractUnionBenefitId());
-				checkConcurrencyControl(contractUnionBenefit.getUpdateCount(),contractUnionBenefitDto.getUpdateCount());
+				contractUnionBenefit = getEntityById(ContractUnionBenefit.class, contractUnionBenefitDto.getContractUnionBenefitId());
+				checkConcurrencyControl(contractUnionBenefit.getUpdateCount(), contractUnionBenefitDto.getUpdateCount());
 			}
 			BeanUtils.copyProperties(contractUnionBenefitDto, contractUnionBenefit);
 			if (contractUnionBenefit.getContractUnionBenefitId() == null || contractUnionBenefit.getContractUnionBenefitId() < 1) {
 				contractUnionBenefit.setContractUnionBenefitId(null);
 				contractUnionBenefit.setUpdateCount(0);
 				contractUnionBenefit.setCreateDatetime(new Date());
-			}
-			else{
-				contractUnionBenefit.setUpdateCount(contractUnionBenefitDto.getUpdateCount()+1);
+			} else {
+				contractUnionBenefit.setUpdateCount(contractUnionBenefitDto.getUpdateCount() + 1);
 			}
 			contractUnionBenefit.setUpdateDatetime(new Date());
 			contractUnionBenefit = this.contractUnionBenefitDao.saveOrUpdateContractUnionBenefit(contractUnionBenefit);
 			BeanUtils.copyProperties(contractUnionBenefit, contractUnionBenefitDto);
-			//getting the benefit group based upon benefit group id
-			if(contractUnionBenefitDto.getDeleted() != 1){
+			// getting the benefit group based upon benefit group id
+			if (contractUnionBenefitDto.getDeleted() != 1) {
 				BenefitGroup benefitGroup = this.contractUnionBenefitDao.getBenefitGroupById(contractUnionBenefit.getBenefitGroupId());
 				contractUnionBenefitDto.setBenefitGroup(benefitGroup.getBenefitGroup());
 				contractUnionBenefitDto.setDescription(benefitGroup.getDescription());
 			}
 			return contractUnionBenefitDto;
 		} catch (Exception e) {
+			e.printStackTrace();
 			throw e;
 		}
 	}

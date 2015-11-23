@@ -19,8 +19,6 @@ import com.capspay.service.common.ConcurrencyControllServiceUtility;
 import com.capspay.service.setup.ProductLineService;
 
 /**
- * This service class performs CRUD operation for the ax_product_line(setup
- * ProductLine) table
  * 
  * @author svangara
  * 
@@ -33,11 +31,7 @@ public class ProductLineServiceImpl extends ConcurrencyControllServiceUtility im
 	@Autowired
 	ProductLineDao productLineDao;
 
-	/**
-	 * get all ProductLine values from database and assign it to list of
-	 * ProductLine dtos.
-	 */
-	@Override 
+	@Override
 	public List<ProductLineDto> getProductLineList() throws Exception {
 		logger.info("ProductLineServiceImpl -> getProductLineList");
 		try {
@@ -54,20 +48,16 @@ public class ProductLineServiceImpl extends ConcurrencyControllServiceUtility im
 		}
 	}
 
-	/**
-	 * adding/updating setup ProductLine values to database.
-	 */
-
 	@Override
 	public ProductLineDto saveOrUpdateProductLine(ProductLineDto productLineDto) throws Exception {
 		logger.info("ProductLineServiceImpl -> saveOrUpdateProductLine");
 		try {
 			ProductLine productLine = new ProductLine();
 			if (productLineDto.getProductLineId() != null && productLineDto.getProductLineId() > 0) {
-				productLine = getEntityById(ProductLine.class,productLineDto.getProductLineId());
-				checkConcurrencyControl(productLine.getUpdateCount(),productLineDto.getUpdateCount());
+				productLine = getEntityById(ProductLine.class, productLineDto.getProductLineId());
+				checkConcurrencyControl(productLine.getUpdateCount(), productLineDto.getUpdateCount());
 			}
-			
+
 			BeanUtils.copyProperties(productLineDto, productLine);
 			if (productLine.getProductLineId() <= 0) {
 				productLine.setProductLineId(null);
@@ -91,7 +81,7 @@ public class ProductLineServiceImpl extends ConcurrencyControllServiceUtility im
 		}
 		return productLineComboList;
 	}
-	
+
 	public void setProductLineDao(ProductLineDao productLineDao) {
 		this.productLineDao = productLineDao;
 	}

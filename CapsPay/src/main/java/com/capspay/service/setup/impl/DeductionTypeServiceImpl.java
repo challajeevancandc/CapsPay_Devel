@@ -20,16 +20,11 @@ import com.capspay.service.setup.DeductionTypeService;
 @Service(value = "deductionTypeService")
 @Transactional
 public class DeductionTypeServiceImpl extends ConcurrencyControllServiceUtility implements DeductionTypeService {
-	
+
 	private static final Logger logger = LoggerFactory.getLogger(DeductionTypeServiceImpl.class);
-	
+
 	@Autowired
 	DeductionTypeDao deductionTypeDao;
-	
-	/**
-	 * get all DeductionType values from database and assign it to list of
-	 * DeductionType dtos.
-	 */
 
 	@Override
 	public List<DeductionTypeDto> getDeductionTypeList(Long deductionClassId) throws Exception {
@@ -38,26 +33,23 @@ public class DeductionTypeServiceImpl extends ConcurrencyControllServiceUtility 
 			List<DeductionTypeDto> deductionTypeList = this.deductionTypeDao.getDeductionTypeList(deductionClassId);
 			return deductionTypeList;
 		} catch (Exception e) {
+			e.printStackTrace();
 			throw e;
 		}
 	}
-	
-	/**
-	 * adding/updating/deleting  DeductionType values to database.
-	 */
 
 	@Override
 	public DeductionTypeDto saveOrUpateDeductionType(DeductionTypeDto deductionTypeDto) throws Exception {
-		logger.info("DeductionTypeServiceImpl -> saveOrUpateDeductionType");		
+		logger.info("DeductionTypeServiceImpl -> saveOrUpateDeductionType");
 
 		try {
 			DeductionType deductionType = new DeductionType();
 			if (deductionTypeDto.getDeductionTypeId() != null && deductionTypeDto.getDeductionTypeId() > 0) {
-				deductionType = getEntityById(DeductionType.class,deductionTypeDto.getDeductionTypeId());
-				checkConcurrencyControl(deductionType.getUpdateCount(),deductionTypeDto.getUpdateCount());
+				deductionType = getEntityById(DeductionType.class, deductionTypeDto.getDeductionTypeId());
+				checkConcurrencyControl(deductionType.getUpdateCount(), deductionTypeDto.getUpdateCount());
 			}
 			BeanUtils.copyProperties(deductionTypeDto, deductionType);
-			
+
 			if (deductionType.getDeductionTypeId() == null || deductionType.getDeductionTypeId() <= 0) {
 				deductionType.setDeductionTypeId(null);
 				deductionType.setUpdateCount(0);
@@ -76,13 +68,11 @@ public class DeductionTypeServiceImpl extends ConcurrencyControllServiceUtility 
 			BeanUtils.copyProperties(deductionType, deductionTypeDto);
 			return deductionTypeDto;
 		} catch (Exception e) {
+			e.printStackTrace();
 			throw e;
 		}
 	}
-	
-	/**
-	 * get all DeductionType Combo
-	 */
+
 	@Override
 	public List<DeductionTypeComboDto> getDeductionTypeComboList() throws Exception {
 		logger.info("DeductionTypeServiceImpl -> getDeductionTypeComboList");
@@ -90,6 +80,7 @@ public class DeductionTypeServiceImpl extends ConcurrencyControllServiceUtility 
 			List<DeductionTypeComboDto> deductionTypeComboList = this.deductionTypeDao.getDeductionTypeComboList();
 			return deductionTypeComboList;
 		} catch (Exception e) {
+			e.printStackTrace();
 			throw e;
 		}
 	}

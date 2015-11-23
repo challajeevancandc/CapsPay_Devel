@@ -18,8 +18,6 @@ import com.capspay.service.common.ConcurrencyControllServiceUtility;
 import com.capspay.service.setup.PaymentTypeService;
 
 /**
- * This service class performs CRUD operation for the pr_pay_type(setup
- * PaymentType) table
  * 
  * @author svangara
  * 
@@ -32,12 +30,8 @@ public class PaymentTypeServiceImpl extends ConcurrencyControllServiceUtility im
 	@Autowired
 	PaymentTypeDao paymentTypeDao;
 
-	/**
-	 * get all PaymentType values from database and assign it to list of
-	 * PaymentType dtos.
-	 */
 	@Override
-	public List<PaymentTypeDto> getPaymentTypeList(Integer page,Integer startIndex, Integer pageSize, String sortColumn, String sortDirection, String filter) throws Exception {
+	public List<PaymentTypeDto> getPaymentTypeList(Integer page, Integer startIndex, Integer pageSize, String sortColumn, String sortDirection, String filter) throws Exception {
 		logger.info("PaymentTypeServiceImpl -> getPaymentTypeList");
 		try {
 			return paymentTypeDao.getPaymentTypeList(page, startIndex, pageSize, sortColumn, sortDirection, filter);
@@ -47,9 +41,6 @@ public class PaymentTypeServiceImpl extends ConcurrencyControllServiceUtility im
 		}
 	}
 
-	/**
-	 * method to get total count
-	 */
 	@Override
 	public Long getTotalPaymentType() throws Exception {
 		logger.info("PaymentTypeServiceImpl -> getTotalPaymentType");
@@ -61,18 +52,14 @@ public class PaymentTypeServiceImpl extends ConcurrencyControllServiceUtility im
 		}
 	}
 
-	/**
-	 * adding/updating setup PaymentType values to database.
-	 */
-
 	@Override
 	public PaymentTypeDto saveOrUpdatePaymentType(PaymentTypeDto paymentTypeDto) throws Exception {
 		logger.info("PaymentTypeServiceImpl -> saveOrUpdatePaymentType");
 		try {
 			PaymentType paymentType = new PaymentType();
 			if (paymentTypeDto.getPaymentTypeId() != null && paymentTypeDto.getPaymentTypeId() > 0) {
-				paymentType = getEntityById(PaymentType.class,paymentTypeDto.getPaymentTypeId());
-				checkConcurrencyControl(paymentType.getUpdateCount(),paymentTypeDto.getUpdateCount());
+				paymentType = getEntityById(PaymentType.class, paymentTypeDto.getPaymentTypeId());
+				checkConcurrencyControl(paymentType.getUpdateCount(), paymentTypeDto.getUpdateCount());
 			}
 			BeanUtils.copyProperties(paymentTypeDto, paymentType);
 			if (paymentType.getPaymentTypeId() == null || paymentType.getPaymentTypeId() <= 0) {
