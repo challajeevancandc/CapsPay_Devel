@@ -95,6 +95,9 @@ public class UserServiceImpl extends ConcurrencyControllServiceUtility implement
 				user = getEntityById(User.class, securityUserDto.getSecurityUserId());
 				checkConcurrencyControl(user.getUpdateCount(), securityUserDto.getUpdateCount());
 			}
+			if (securityUserDto.getIsResetPassword() == null) {
+				securityUserDto.setIsResetPassword(0);
+			}
 			if (securityUserDto.getSecurityUserId() == null || securityUserDto.getSecurityUserId() == 0 || securityUserDto.getIsResetPassword() == 1) {
 				otp = RandomStringUtils.random(10, true, true);
 			}
