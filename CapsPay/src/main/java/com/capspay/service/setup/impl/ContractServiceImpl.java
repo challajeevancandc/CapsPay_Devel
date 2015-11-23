@@ -20,8 +20,6 @@ import com.capspay.service.common.ConcurrencyControllServiceUtility;
 import com.capspay.service.setup.ContractsService;
 
 /**
- * This service class performs CRUD operation for the hg_contract(setup
- * contracts) table
  * 
  * @author pdevi
  * 
@@ -29,16 +27,11 @@ import com.capspay.service.setup.ContractsService;
 @Service(value = "contractService")
 @Transactional
 public class ContractServiceImpl extends ConcurrencyControllServiceUtility implements ContractsService {
-	
+
 	private static final Logger logger = LoggerFactory.getLogger(ContractServiceImpl.class);
 
 	@Autowired
 	ContractDao contractDao;
-
-	/**
-	 * get all Contracts values from database and assign it to list of contract
-	 * dtos.
-	 */
 
 	@Override
 	public List<ContractDto> getContractsList() throws Exception {
@@ -50,24 +43,6 @@ public class ContractServiceImpl extends ConcurrencyControllServiceUtility imple
 			throw e;
 		}
 	}
-
-	/**
-	 * method to get total count
-	 */
-	@Override
-	public Long getTotalContracts(final String filter) throws Exception {
-		logger.info("ContractsServiceImpl -> getTotalContracts");
-		try {
-			return contractDao.getTotalContracts(filter);
-		} catch (Exception e) {
-			e.printStackTrace();
-			throw e;
-		}
-	}
-
-	/**
-	 * adding/updating setup contract values to database.
-	 */
 
 	@Override
 	public ContractDto saveOrUpdateContract(ContractDto contractDto) throws Exception {
@@ -108,7 +83,7 @@ public class ContractServiceImpl extends ConcurrencyControllServiceUtility imple
 	}
 
 	@Override
-	public List<ContractComboDto> getContractComboList(final String filterByParam,final String orderByParam1, final String orderByParam2) throws Exception  {
+	public List<ContractComboDto> getContractComboList(final String filterByParam, final String orderByParam1,final String orderByParam2) throws Exception {
 		logger.info("contractsServiceImpl -> getContractComboList");
 		try {
 			List<Contract> contractList = contractDao.getContractComboList(filterByParam, orderByParam1, orderByParam2);
@@ -122,7 +97,7 @@ public class ContractServiceImpl extends ConcurrencyControllServiceUtility imple
 				contractComboDtoList.add(contractComboDto);
 			}
 			return contractComboDtoList;
-		} catch(Exception e) {
+		} catch (Exception e) {
 			e.printStackTrace();
 			throw e;
 		}
@@ -139,7 +114,7 @@ public class ContractServiceImpl extends ConcurrencyControllServiceUtility imple
 			throw e;
 		}
 	}
-	
+
 	public void setContractDao(ContractDao contractDao) {
 		this.contractDao = contractDao;
 	}
