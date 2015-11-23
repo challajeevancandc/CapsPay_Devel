@@ -8,13 +8,13 @@ import com.capspay.model.setup.CostGroup;
 
 public interface CostGroupDao {
 
-	List<CostGroupDto> getCostGroupList(Long eorId, Integer page, Integer startIndex, Integer pageSize, String sortColumn, String sortDirection,String filter);
+	List<CostGroupDto> getCostGroupList(Long eorId, Integer page, Integer startIndex, Integer pageSize, String sortColumn, String sortDirection, String filter);
 
 	Long getTotalCostGroup(Long eorId);
-	
+
 	CostGroup saveOrUpdateCostGroup(CostGroup costGroup);
 
 	List<CostGroupComboDto> getCostGroupComboList(Long eorId, String costGroup, Long costGroupId);
-	
+
 	void copyCostGroup(Long oldCostCodeGroupId, Long costCodeGroupId, Long updateUser);
 }

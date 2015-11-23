@@ -11,6 +11,6 @@ public interface ClientBillingPoolDao {
 	List<ClientBillingPoolDto> getClientBillingPoolList(Long eorId);
 
 	ClientBillingPool saveOrUpdateClientBillingPool(ClientBillingPool clientBillingPool);
-	
+
 	List<ClientBillingPoolComboDto> getClientBillingPoolComboList(Long eorId);
 }

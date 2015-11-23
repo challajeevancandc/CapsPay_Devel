@@ -6,6 +6,7 @@ import com.capspay.dto.combo.WcGroupComboDto;
 import com.capspay.model.setup.WcGroup;
 
 public interface WcGroupDao {
+	
 	List<WcGroup> getWcGroupList();
 
 	WcGroup saveOrUpdateWcGroup(WcGroup wcGroup);

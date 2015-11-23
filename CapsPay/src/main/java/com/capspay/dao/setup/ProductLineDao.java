@@ -10,6 +10,6 @@ public interface ProductLineDao {
 	List<ProductLine> getProductLineList();
 
 	ProductLine saveOrUpdateProductLine(ProductLine productLine);
-	
+
 	List<ProductLineComboDto> getProductLineComboList();
 }

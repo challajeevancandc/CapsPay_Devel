@@ -9,6 +9,6 @@ public interface OfficeDao {
 	List<Office> getOfficeList();
 
 	Office saveOrUpdateOffice(Office office);
-	
+
 	List<Office> getOfficeComboList(Integer isVirtualOffice);
 }

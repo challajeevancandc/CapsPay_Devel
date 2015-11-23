@@ -13,8 +13,8 @@ public interface UnionDao {
 	Union saveOrUpdateUnion(Union union);
 
 	List<UnionComboDto> getUnionComboList(String filterParam);
-	
+
 	List<UnionComboDto> getUnionComboListByContractType(String contractType);
-	
+
 	Integer checkUnionIsInUseOrNot(Long unionLocalId);
 }

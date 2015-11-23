@@ -7,14 +7,12 @@ import com.capspay.dto.setup.ContractUnionScheduleDto;
 import com.capspay.model.setup.ContractUnionSchedule;
 
 public interface ContractUnionScheduleDao {
-	
-//	List<Object[]> getContractUnionScheduleList(Long contractUnionId);
-	
+
 	List<ContractUnionScheduleDto> getContractUnionScheduleList(final Long contractUnionId);
 
 	ContractUnionSchedule saveOrUpdateContractUnionSchedule(ContractUnionSchedule contractUnionSchedule);
 
-	List<ContractUnionScheduleComboDto> getContractUnionScheduleComboListByUnionId(final  Long contractUnionId);
+	List<ContractUnionScheduleComboDto> getContractUnionScheduleComboListByUnionId(final Long contractUnionId);
 
 	Long checkContractUnionScheduleIsInUseOrNot(final Long contractUnionScheduleId);
 }

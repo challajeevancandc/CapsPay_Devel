@@ -11,6 +11,6 @@ public interface DeductionTypeDao {
 	List<DeductionTypeDto> getDeductionTypeList(Long deductionClassId);
 
 	DeductionType saveOrUpateDeductionType(DeductionType deductionType);
-	
+
 	List<DeductionTypeComboDto> getDeductionTypeComboList();
 }
