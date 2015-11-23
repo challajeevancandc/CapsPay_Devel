@@ -38,31 +38,6 @@ public class ContractController extends ErrorHandlingController {
 	 * 
 	 * @return
 	 */
-
-	/*
-	 * @RequestMapping(value = "/contractController/getContractsList", method =
-	 * RequestMethod.GET) public @ResponseBody ResponseList<List<ContractDto>>
-	 * getContractList(
-	 * 
-	 * @RequestParam Integer page, @RequestParam Integer startIndex,
-	 * 
-	 * @RequestParam Integer pageSize, String sortColumn, String sortDirection,
-	 * String filter) throws Exception { try {
-	 * 
-	 * List<ContractDto> contractDtos = contractService.getContractsList( page,
-	 * startIndex, pageSize, sortColumn, sortDirection, filter);
-	 * 
-	 * Long total = contractService.getTotalContracts(filter);
-	 * 
-	 * ResponseList<List<ContractDto>> response = new
-	 * ResponseList<List<ContractDto>>( contractDtos, total, true);
-	 * 
-	 * return response; // return ResponseList.mapOK(contractDtos, total);
-	 * 
-	 * } catch (Exception e) { return new ResponseList<List<ContractDto>>(null,
-	 * 0L, false); } }
-	 */
-
 	@RequestMapping(value = "/contractController/getContractsList", method = RequestMethod.GET)
 	@ResponseBody
 	public List<ContractDto> getContractsList() throws Exception {
@@ -97,16 +72,15 @@ public class ContractController extends ErrorHandlingController {
 	
 	/**
 	 * this return all Contract names Combo list
-	 * 
 	 * @author kshahu
 	 * @return
 	 */
 	@RequestMapping(value = "/contractController/getContractComboList", method = RequestMethod.GET)
 	public @ResponseBody
 	List<ContractComboDto> getContractComboList(String filterByParam, String orderByParam1, String orderByParam2) throws Exception {
+		logger.info("ContractController -> getContractComboList");
 		List<ContractComboDto> contractComboDtoList = null;
 		try {
-			logger.info("ContractController -> getContractComboList");
 			contractComboDtoList = this.contractService.getContractComboList(filterByParam, orderByParam1, orderByParam2);
 		} catch (Exception e) {
 			e.printStackTrace();
@@ -117,9 +91,9 @@ public class ContractController extends ErrorHandlingController {
 	@RequestMapping(value = "/contractController/getContractComboListForClient", method = RequestMethod.GET)
 	public @ResponseBody
 	List<ContractComboDto> getContractComboListForClient(Long clientId, String contractType, Long projectId) throws Exception {
+		logger.info("ContractController -> getContractComboListForClient");
 		List<ContractComboDto> contractComboDtoList = null;
 		try {
-			logger.info("ContractController -> getContractComboListForClient");
 			contractComboDtoList = this.contractService.getContractComboListForClient(clientId, contractType, projectId);
 		} catch (Exception e) {
 			e.printStackTrace();

@@ -23,7 +23,6 @@ import com.capspay.service.setup.ContractUnionBenefitService;
  * @author svangara
  *
  */
-
 @RestController
 public class ContractUnionBenefitController extends ErrorHandlingController {
 	
@@ -49,7 +48,6 @@ public class ContractUnionBenefitController extends ErrorHandlingController {
 	
 	/**
 	 * For adding/Updating/Deleting Contract Union Benefit
-	 * 
 	 */
 	@RequestMapping(value = "/contractUnionBenefitController/saveOrUpdateContractUnionBenefit", method = RequestMethod.POST, headers = "Accept=application/json")
 	public @ResponseBody
@@ -57,7 +55,6 @@ public class ContractUnionBenefitController extends ErrorHandlingController {
 		logger.info("ContractUnionBenefitController -> saveOrUpdateContractUnionBenefit");
 		contractUnionBenefitDto = this.contractUnionBenefitService.saveOrUpdateContractUnionBenefit(contractUnionBenefitDto);
 		return contractUnionBenefitDto;
-		
 	}
 
 	public void setContractUnionBenefitService(ContractUnionBenefitService contractUnionBenefitService) {

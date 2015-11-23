@@ -27,6 +27,7 @@ import com.capspay.service.setup.ContractUnionService;
 
 @RestController
 public class ContractUnionController extends ErrorHandlingController {
+	
 	private static final Logger logger = LoggerFactory.getLogger(ContractUnionController.class);
 	
 	@Autowired

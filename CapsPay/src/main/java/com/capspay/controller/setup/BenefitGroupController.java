@@ -34,8 +34,6 @@ public class BenefitGroupController extends ErrorHandlingController {
 
 	/**
 	 * get all BenefitGroup list of setup section
-	 * 
-	 * @return
 	 */
 	@RequestMapping(value = "/benefitGroupController/getBenefitGroupList", method = RequestMethod.GET)
 	@ResponseBody
@@ -63,9 +61,7 @@ public class BenefitGroupController extends ErrorHandlingController {
 	 * this return all BenefitGroup Combo list
 	 * 
 	 * @author svangara
-	 * @return
 	 */
-
 	@RequestMapping(value = "/benefitGroupController/getBenefitGroupComboList", method = RequestMethod.GET)
 	public @ResponseBody
 	List<BenefitGroupComboDto> getBenefitGroupComboList(String filterParam) throws Exception {
