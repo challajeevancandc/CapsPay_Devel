@@ -209,6 +209,7 @@ Ext.define('CapsPay.view.adminview.setup.costgroupdetails.CostGroupDetailsContro
 	},	
 	
 	overHeadTypeValid : function() {
+		var me = this;
 		var overheadCategoryTypeCmb = me.lookupReference('overheadCategoryTypeCmb');
 		if (overheadCategoryTypeCmb.getValue() == null || overheadCategoryTypeCmb.getValue() == undefined) {
 			Helper.showMessage('Error','You must select overhead Type before saving',null,Ext.MessageBox.ERROR);
