@@ -8,23 +8,13 @@ import javax.persistence.Entity;
 import javax.persistence.GeneratedValue;
 import javax.persistence.GenerationType;
 import javax.persistence.Id;
-import javax.persistence.NamedQueries;
-import javax.persistence.NamedQuery;
 import javax.persistence.Table;
-
-@NamedQueries({
-	@NamedQuery(name="FeeType.deleteAllFeeWorkersCompensations" , 
-	                      query="UPDATE  FeeWorkersCompensation SET deleted = 1 WHERE feeTypeId=:feeTypeId")    
-})
-
 
 @Entity
 @Table(name = "cf_fee_wcomp")
 public class FeeWorkersCompensation implements Serializable {
 
 	private static final long serialVersionUID = 3559335124908380268L;
-	
-	public static final String DELETE_ALL_FEE_WORKERS_COMPENSATIONS = "FeeType.deleteAllFeeWorkersCompensations";
 
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)

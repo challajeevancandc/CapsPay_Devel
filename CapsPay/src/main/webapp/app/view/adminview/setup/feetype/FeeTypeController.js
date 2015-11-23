@@ -20,7 +20,17 @@ Ext.define('CapsPay.view.adminview.setup.feetype.FeeTypeController', {
 		// load cost group combo based on eor selection header combo
 		Helper.getStoreRecordsBasedUponId(store, eorCmb);
 	},
-	
+	isBasedOnWorkersCompensationTypeChecked : function(checkbox, newValue, oldValue, eOpts) {
+		var me = this;
+		if (newValue) {
+			me.lookupReference('isExcludeWorkersCompensationTypeCb').show();
+			me.lookupReference('feeTypeWCompForm').show();
+		} else {
+			me.lookupReference('feeTypeWCompForm').hide();
+			me.lookupReference('isExcludeWorkersCompensationTypeCb').hide();
+			me.lookupReference('isExcludeWorkersCompensationTypeCb').setValue(false);
+		}
+	},
 	// On Grid Data selection populate detail form
 	onGridRecordSelect : function(view, selectedRecord, item, index, event) {
 		if (selectedRecord != undefined) {
