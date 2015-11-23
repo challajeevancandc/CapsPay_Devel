@@ -12,6 +12,6 @@ public interface CategoryTypeService {
 	CategoryTypeDto saveOrUpdateCategoryType(CategoryTypeDto categoryTypeDto) throws Exception;
 
 	List<CategoryTypeComboDto> getCategoryTypeComboList(Long eorId) throws Exception;
-	
+
 	List<CategoryTypeComboDto> getCategoryTypeComboListByCostGroup(Long eorId, Long costGroupId) throws Exception;
 }
