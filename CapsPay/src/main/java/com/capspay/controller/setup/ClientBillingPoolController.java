@@ -12,6 +12,7 @@ import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.capspay.controller.ErrorHandlingController;
 import com.capspay.dto.combo.ClientBillingPoolComboDto;
 import com.capspay.dto.setup.ClientBillingPoolDto;
 import com.capspay.service.setup.ClientBillingPoolService;
@@ -22,9 +23,9 @@ import com.capspay.service.setup.ClientBillingPoolService;
  * @author svangara
  * 
  */
-
 @RestController
-public class ClientBillingPoolController {
+public class ClientBillingPoolController extends ErrorHandlingController {
+	
 	private static final Logger logger = LoggerFactory.getLogger(ClientBillingPoolController.class);
 
 	@Autowired
@@ -35,15 +36,13 @@ public class ClientBillingPoolController {
 	 * 
 	 * @return
 	 */
-
 	@RequestMapping(value = "/clientBillingPoolController/getClientBillingPoolList", method = RequestMethod.GET)
 	public @ResponseBody
-	List<ClientBillingPoolDto> getClientBillingPoolList(Long eorId) {
+	List<ClientBillingPoolDto> getClientBillingPoolList(Long eorId) throws Exception {
+		logger.info("ClientBillingPoolController -> getClientBillingPoolList");
 		List<ClientBillingPoolDto> clientBillingPoolList = new ArrayList<ClientBillingPoolDto>();
 		try {
-			logger.info("ClientBillingPoolController -> getClientBillingPoolList");
 			clientBillingPoolList = clientBillingPoolService.getClientBillingPoolList(eorId);
-
 		} catch (Exception e) {
 			e.printStackTrace();
 		}
@@ -55,12 +54,11 @@ public class ClientBillingPoolController {
 	 * 
 	 */
 	@RequestMapping(value = "/clientBillingPoolController/saveOrUpdateClientBillingPool", method = RequestMethod.POST, headers = "Accept=application/json")
-	public @ResponseBody ClientBillingPoolDto saveOrUpdateClientBillingPool(@RequestBody ClientBillingPoolDto clientBillingPoolDto) {
+	public @ResponseBody ClientBillingPoolDto saveOrUpdateClientBillingPool(@RequestBody ClientBillingPoolDto clientBillingPoolDto) throws Exception {
+		logger.info("ClientBillingPoolController -> saveOrUpdateClientBillingPool");
 		try {
-			logger.info("ClientBillingPoolController -> saveOrUpdateClientBillingPool");
 			clientBillingPoolDto = this.clientBillingPoolService.saveOrUpdateClientBillingPool(clientBillingPoolDto);
 		} catch (Exception e) {
-			;
 			e.printStackTrace();
 		}
 		return clientBillingPoolDto;
@@ -71,10 +69,10 @@ public class ClientBillingPoolController {
 	 * 
 	 */
 	@RequestMapping(value = "/clientBillingPoolController/getSubscribedAndUnsubscribedClientList", method = RequestMethod.GET)
-	public @ResponseBody ClientBillingPoolDto getSubscribedAndUnsubscribedClientList(Long clientBillingPoolId, Long eorId) {
+	public @ResponseBody ClientBillingPoolDto getSubscribedAndUnsubscribedClientList(Long clientBillingPoolId, Long eorId) throws Exception {
+		logger.info("ClientBillingPoolController -> getSubscribedAndUnsubscribedClientList");
 		ClientBillingPoolDto clientBillingPoolDto = new ClientBillingPoolDto();
 		try {
-			logger.info("ClientBillingPoolController -> getSubscribedAndUnsubscribedClientList");
 			//clientBillingPoolDto = this.clientBillingPoolService.getSubscribedAndUnsubscribedClientList(clientBillingPoolDto);
 		} catch (Exception e) {
 			e.printStackTrace();

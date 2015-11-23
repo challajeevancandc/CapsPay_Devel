@@ -60,8 +60,8 @@ public class ContractUnionScheduleController extends ErrorHandlingController {
 	@RequestMapping(value = "/contractUnionScheduleController/saveOrUpdateContractUnionSchedule", method = RequestMethod.POST, headers = "Accept=application/json")
 	public @ResponseBody
 	ContractUnionScheduleDto saveOrUpdateContractUnionSchedule(@RequestBody ContractUnionScheduleDto contractUnionScheduleDto) throws Exception {
+		logger.info("ContractUnionScheduleController -> saveOrUpdateContractUnionSchedule");
 		try {
-			logger.info("ContractUnionScheduleController -> saveOrUpdateContractUnionSchedule");
 			contractUnionScheduleDto = contractUnionScheduleService.saveOrUpdateContractUnionSchedule(contractUnionScheduleDto);
 			if (contractUnionScheduleDto.getUpdateCount() == -1) {
 				// Message if record already exists

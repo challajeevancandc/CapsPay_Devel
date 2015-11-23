@@ -27,7 +27,6 @@ public class ContractHireLocationController extends ErrorHandlingController {
 
 	/**
 	 * get all contract hire location list of setup section
-	 * 
 	 * @return
 	 */
 	@RequestMapping(value = "/contractHireLocationController/getContractHireLocationsList", method = RequestMethod.GET)
@@ -44,13 +43,11 @@ public class ContractHireLocationController extends ErrorHandlingController {
 		
 	}
 
-	// For adding/Updating/Deleting(means just update deleted column)
-	// hg_contract_hire_location(contract hire location) table data
 	@RequestMapping(value = "/contractHireLocationController/saveOrUpdateContractHireLocation",  method = RequestMethod.POST, headers = "Accept=application/json")
 	public @ResponseBody
-	ContractHireLocationDto saveOrUpdateClientBenefitGroup(@RequestBody ContractHireLocationDto contractHireLocationDto) throws Exception {
+	ContractHireLocationDto saveOrUpdateContractHireLocation(@RequestBody ContractHireLocationDto contractHireLocationDto) throws Exception {
+		logger.info("ContractHireLocationController -> saveOrUpdateContractHireLocation");
 		try {
-			logger.info("ContractHireLocationController -> saveOrUpdateContractHireLocation");
 			contractHireLocationDto = this.contractHireLocationService.saveOrUpdateContractHireLocation(contractHireLocationDto);
 			return contractHireLocationDto;
 		} catch (Exception e) {

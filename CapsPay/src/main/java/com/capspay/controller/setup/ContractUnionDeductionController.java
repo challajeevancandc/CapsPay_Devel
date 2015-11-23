@@ -25,6 +25,7 @@ import com.capspay.service.setup.ContractUnionDeductionService;
 
 @RestController
 public class ContractUnionDeductionController extends ErrorHandlingController {
+	
 	private static final Logger logger = LoggerFactory.getLogger(ContractUnionDeductionController.class);
 	
 	@Autowired
@@ -46,14 +47,13 @@ public class ContractUnionDeductionController extends ErrorHandlingController {
 	
 	/**
 	 * For adding/Updating/Deleting Contract Union Deduction
-	 * 
 	 */
 	@RequestMapping(value = "/contractUnionDeductionController/saveOrUpdateContractUnionDeduction", method = RequestMethod.POST, headers = "Accept=application/json")
 	public @ResponseBody
 	ContractUnionDeductionDto saveOrUpdateContractUnionDeduction(@RequestBody ContractUnionDeductionDto contractUnionDeductionDto) throws Exception {
-			logger.info("ContractUnionDeductionController -> saveOrUpdateContractUnionDeduction");
-			contractUnionDeductionDto = this.contractUnionDeductionService.saveOrUpdateContractUnionDeduction(contractUnionDeductionDto);
-			return contractUnionDeductionDto;
+		logger.info("ContractUnionDeductionController -> saveOrUpdateContractUnionDeduction");
+		contractUnionDeductionDto = this.contractUnionDeductionService.saveOrUpdateContractUnionDeduction(contractUnionDeductionDto);
+		return contractUnionDeductionDto;
 	}
 
 	public void setContractUnionDeductionService(ContractUnionDeductionService contractUnionDeductionService) {
