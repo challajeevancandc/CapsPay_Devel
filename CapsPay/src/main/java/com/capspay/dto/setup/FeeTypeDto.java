@@ -169,8 +169,7 @@ public class FeeTypeDto implements Serializable {
 		return isBasedOnWorkersCompensationType;
 	}
 
-	public void setIsBasedOnWorkersCompensationType(
-			Integer isBasedOnWorkersCompensationType) {
+	public void setIsBasedOnWorkersCompensationType(Integer isBasedOnWorkersCompensationType) {
 		this.isBasedOnWorkersCompensationType = isBasedOnWorkersCompensationType;
 	}
 
@@ -178,8 +177,7 @@ public class FeeTypeDto implements Serializable {
 		return isExcludeWorkersCompensationType;
 	}
 
-	public void setIsExcludeWorkersCompensationType(
-			Integer isExcludeWorkersCompensationType) {
+	public void setIsExcludeWorkersCompensationType(Integer isExcludeWorkersCompensationType) {
 		this.isExcludeWorkersCompensationType = isExcludeWorkersCompensationType;
 	}
 

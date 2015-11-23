@@ -214,7 +214,10 @@ Ext.define('CapsPay.view.adminview.setup.feetype.FeeTypeForm', {
 				inputValue : 1,
 				uncheckedValue : 0,
 				reference : 'cbBasedOnWcomp',
-				name : 'isBasedOnWorkersCompensationType'
+				name : 'isBasedOnWorkersCompensationType',
+				listeners : {
+					change : 'isBasedOnWorkersCompensationTypeChecked'
+				}
 			} ]
 		}, {
 			columnWidth : 0.6,
@@ -538,9 +541,8 @@ Ext.define('CapsPay.view.adminview.setup.feetype.FeeTypeForm', {
 		uncheckedValue : 0,
 		fieldLabel : 'Exclude?',
 		labelWidth : 170,
-		bind : {
-			hidden : '{!cbBasedOnWcomp.checked}'
-		},
+		hidden : true,
+		reference : 'isExcludeWorkersCompensationTypeCb',
 		name : 'isExcludeWorkersCompensationType'
 	}
 	]},
@@ -551,9 +553,7 @@ Ext.define('CapsPay.view.adminview.setup.feetype.FeeTypeForm', {
         maxWidth: 430,
         height: 200,
         layout: 'fit',
-        bind : {
-			hidden : '{!cbBasedOnWcomp.checked}'
-		},
+        hidden : true,
         items:[{
 			xtype : 'customtextfield',
 			fieldLabel : 'Fee WComp Id',

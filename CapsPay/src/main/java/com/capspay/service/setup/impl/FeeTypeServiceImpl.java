@@ -99,26 +99,25 @@ public class FeeTypeServiceImpl extends ConcurrencyControllServiceUtility implem
 			feeType = this.feeTypeDao.saveOrUpdateFeeType(feeType);
 
 			BeanUtils.copyProperties(feeType, feeTypeDto);
-			
-			if (feeTypeDto.getFeeWorkersCompensationDtoList() != null
-					&& !feeTypeDto.getFeeWorkersCompensationDtoList().isEmpty()) {
-				List<FeeWorkersCompensationDto> workersCompensationDtoList = new ArrayList<FeeWorkersCompensationDto>();
-				for (FeeWorkersCompensationDto workersCompensationDto : feeTypeDto.getFeeWorkersCompensationDtoList()) {
-					FeeWorkersCompensation workersCompensation = new FeeWorkersCompensation();
-					if (workersCompensationDto.getFeeTypeId() == null || workersCompensationDto.getFeeTypeId() < 1) {
-						workersCompensationDto.setFeeTypeId(feeType.getFeeTypeId());
+			if (feeTypeDto.getIsBasedOnWorkersCompensationType() == 1) {
+				if (feeTypeDto.getFeeWorkersCompensationDtoList() != null && !feeTypeDto.getFeeWorkersCompensationDtoList().isEmpty()) {
+					List<FeeWorkersCompensationDto> workersCompensationDtoList = new ArrayList<FeeWorkersCompensationDto>();
+					for (FeeWorkersCompensationDto workersCompensationDto : feeTypeDto.getFeeWorkersCompensationDtoList()) {
+						FeeWorkersCompensation workersCompensation = new FeeWorkersCompensation();
+						if (workersCompensationDto.getFeeTypeId() == null || workersCompensationDto.getFeeTypeId() < 1) {
+							workersCompensationDto.setFeeTypeId(feeType.getFeeTypeId());
+						}
+						BeanUtils.copyProperties(workersCompensationDto, workersCompensation);
+						workersCompensation.setUpdateCount(0);
+						workersCompensation.setCreateDatetime(new Date());
+						workersCompensation.setUpdateDatetime(new Date());
+						workersCompensation = feeTypeDao.saveFeeWorkersCompensation(workersCompensation);
+						BeanUtils.copyProperties(workersCompensation, workersCompensationDto);
+						workersCompensationDtoList.add(workersCompensationDto);
 					}
-					BeanUtils.copyProperties(workersCompensationDto, workersCompensation);
-					workersCompensation.setUpdateCount(0);
-					workersCompensation.setCreateDatetime(new Date());
-					workersCompensation.setUpdateDatetime(new Date());
-					workersCompensation = feeTypeDao.saveFeeWorkersCompensation(workersCompensation);
-					BeanUtils.copyProperties(workersCompensation, workersCompensationDto);
-					workersCompensationDtoList.add(workersCompensationDto);
+					feeTypeDto.setFeeWorkersCompensationDtoList(workersCompensationDtoList);
 				}
-				feeTypeDto.setFeeWorkersCompensationDtoList(workersCompensationDtoList);
 			}
-			
 			return feeTypeDto;
 		} catch (BeansException e) {
 			e.printStackTrace();
