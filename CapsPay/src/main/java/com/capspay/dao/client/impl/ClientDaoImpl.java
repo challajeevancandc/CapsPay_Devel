@@ -53,11 +53,29 @@ public class ClientDaoImpl implements ClientDao {
 	}
 	
 	@Override
-	public List<ClientDto> getClientList(final Long eorId, final Integer page, final Integer startIndex,final Integer pageSize, final String sortColumn, final String sortOrder, final String filterParam) {
+	public List<ClientDto> getClientList(Long eorId, Integer page, Integer startIndex, Integer pageSize, String sortColumn, String sortOrder, String filterParam) {
 		logger.info("ClientDaoIpml -> getClientList");
+		if ((sortColumn == null) || (sortColumn.length() < 1)) {
+			sortColumn = "t1.client_name";
+		}
+		if ((sortOrder == null) || (sortOrder.length() < 1)) {
+			sortOrder = "ASC";
+		}
+		String orderCols = "";
+		if ("clientName".equalsIgnoreCase(sortColumn)) {
+			orderCols = "t1.client_name "+sortOrder+", t1.client_type";
+		} else {
+			if ("clientType".equalsIgnoreCase(sortColumn)) {
+				orderCols = "t1.client_type "+sortOrder+", t1.client_name";
+			}
+			else {
+				orderCols = "t1.am_dept "+sortOrder+", t1.client_name";
+			}
+		}
 		Map<String, Object> params = new HashMap<String, Object>();
 		params.put("eorId", eorId);
 		params.put("startIndex", startIndex);
+		params.put("orderCols", orderCols);
 		return sessionTemplate.selectList("clientSqlMap.getClientList", params);
 	}
 
@@ -124,7 +142,7 @@ public class ClientDaoImpl implements ClientDao {
 	
 	@Override
 	public List<ClientComboDto> getClientItemSelectorList(Long eorId) {
-		logger.info("ClientDaoIpml -> getClientList");
+		logger.info("ClientDaoIpml -> getClientItemSelectorList");
 		return sessionTemplate.selectList("clientSqlMap.getClientItemSelectorList", eorId);
 	}
 
