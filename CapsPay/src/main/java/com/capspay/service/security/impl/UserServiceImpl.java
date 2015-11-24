@@ -106,6 +106,7 @@ public class UserServiceImpl extends ConcurrencyControllServiceUtility implement
 				user.setSecurityUserId(securityUserDto.getSecurityUserId());
 				user.setUpdateUser(securityUserDto.getUpdateUser());
 				user.setSalt(getSalt());
+				user.setPasswordExpiryDate(new Date());
 				user.setPasswordHash(getSHA512SecurePassword(otp, user.getSalt()));
 				user.setUpdateCount(securityUserDto.getUpdateCount());
 				userDao.resetPassword(user);
@@ -137,6 +138,8 @@ public class UserServiceImpl extends ConcurrencyControllServiceUtility implement
 					if (securityUserDto.getSecurityUserId() == null || securityUserDto.getSecurityUserId() <= 0) {
 						user.setSecurityUserId(null);
 						user.setUpdateCount(0);
+						user.setSalt(getSalt());
+						user.setPasswordHash(getSHA512SecurePassword(otp, user.getSalt()));
 					} else {
 						user.setUpdateCount(securityUserDto.getUpdateCount() + 1);
 					}
@@ -158,7 +161,6 @@ public class UserServiceImpl extends ConcurrencyControllServiceUtility implement
 					}
 				}
 			}
-
 			// Sending mail
 			if (otp != null) {
 				sendResetPassword(securityUserDto.getEmail(), ApplicationConstants.EMPTY_STRING, securityUserDto.getUserId(), otp);
