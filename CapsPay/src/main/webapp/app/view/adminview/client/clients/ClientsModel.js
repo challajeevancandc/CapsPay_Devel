@@ -18,7 +18,7 @@ Ext.define('CapsPay.view.adminview.client.clients.ClientsModel', {
 			autoLoad : true,
 			autoDestroy : true,
 			remoteSort : true,
-			pageSize : Helper.getDefaultPageSize(),
+			pageSize : 100,//Helper.getDefaultPageSize(),
 			startIndex : 0,
 			remoteFilter : true,
 			sorters : [ {
