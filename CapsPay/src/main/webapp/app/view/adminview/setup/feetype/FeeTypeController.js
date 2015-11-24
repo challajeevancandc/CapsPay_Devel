@@ -16,9 +16,13 @@ Ext.define('CapsPay.view.adminview.setup.feetype.FeeTypeController', {
 	// For Overhead type combo store
 	onOverheadTypeViewRender : function() {
 		var eorCmb = Ext.ComponentQuery.query('#headerEorComboItemId')[0];
-		var store = this.getStore('overheadTypeList');
+		var overheadTypeStore = this.getStore('overheadTypeList');
+		var costCodeOverheadTypeStore = this.getStore('costCodeOverheadTypeList');
+		var uploadFilesOverheadTypeStore = this.getStore('uploadFilesOverheadTypeList');
 		// load cost group combo based on eor selection header combo
-		Helper.getStoreRecordsBasedUponId(store, eorCmb);
+		Helper.getStoreRecordsBasedUponId(overheadTypeStore, eorCmb);
+		Helper.getStoreRecordsBasedUponId(costCodeOverheadTypeStore, eorCmb);
+		Helper.getStoreRecordsBasedUponId(uploadFilesOverheadTypeStore, eorCmb);
 	},
 	isBasedOnWorkersCompensationTypeChecked : function(checkbox, newValue, oldValue, eOpts) {
 		var me = this;
