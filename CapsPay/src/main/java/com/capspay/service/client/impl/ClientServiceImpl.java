@@ -58,7 +58,7 @@ public class ClientServiceImpl extends ConcurrencyControllServiceUtility impleme
 	}
 
 	@Override
-	public List<ClientDto> getClientLists(final Long eorId,  final Integer page, final Integer startIndex, final Integer pageSize, final String sortColumn, final String sortOrder, final String filterParam ) throws Exception {
+	public List<ClientDto> getClientLists(Long eorId,  Integer page, Integer startIndex, Integer pageSize, String sortColumn, String sortOrder, String filterParam ) throws Exception {
 		logger.info("ClientServiceImpl -> getClientLists");
 		try {
 			return this.clientDao.getClientList(eorId, page, startIndex , pageSize, sortColumn, sortOrder, filterParam);

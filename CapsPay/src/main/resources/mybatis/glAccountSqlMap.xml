@@ -5,16 +5,16 @@
 <mapper namespace="glAccountSqlMap">
    
     <select id="getGLAccountList" parameterType ="java.util.Map" resultType="com.capspay.dto.eor.GLAccountDto">
-    	SELECT t1.IDGLACCT as glAccountId,
-	           t1.GL_ACCT as glAccount,
-	           t1.DESCRIPTION as description,
-	           t1.UPDATE_DATETIME as updateDatetime,
-	           t1.DELETED as deleted,
-	           t1.UPDATE_COUNT as updateCount,
-	           t1.UPDATE_USER as updateUser
+    	SELECT t1.idglacct AS glAccountId,
+	           t1.gl_acct AS glAccount,
+	           t1.description AS description,
+	           t1.update_datetime AS updateDatetime,
+	           t1.deleted AS deleted,
+	           t1.update_count AS updateCount,
+	           t1.update_user AS updateUser
 	      FROM 
 	          pr_gl_acct t1
-	      WHERE t1.Deleted = 0
+	      WHERE t1.deleted = 0
 	     ORDER BY ${orderCols}
 	     OFFSET #{startIndex} ROWS 
 	     FETCH NEXT 100 ROWS ONLY; 

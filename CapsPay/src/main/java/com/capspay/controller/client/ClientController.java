@@ -46,7 +46,7 @@ public class ClientController extends ErrorHandlingController {
 	
 	@RequestMapping(value = "/clientsController/getClientsList", method = RequestMethod.GET)
 	public @ResponseBody
-	ResponseList<List<ClientDto>> getFeeTypeList(@RequestParam Long eorId, @RequestParam Integer page, @RequestParam Integer startIndex, @RequestParam Integer pageSize, @RequestParam String sortColumn, @RequestParam String sortOrder, String filterParam) {
+	ResponseList<List<ClientDto>> getClientsLists(@RequestParam Long eorId, @RequestParam Integer page, @RequestParam Integer startIndex, @RequestParam Integer pageSize, @RequestParam String sortColumn, @RequestParam String sortOrder, String filterParam) {
 		logger.info("ClientController -> getClientsLists");
 		try {
 			List<ClientDto> clientDtoList = this.clientService.getClientLists(eorId, page, startIndex, pageSize, sortColumn, sortOrder, filterParam);

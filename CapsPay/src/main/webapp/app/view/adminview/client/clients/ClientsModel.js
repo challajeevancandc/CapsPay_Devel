@@ -20,7 +20,7 @@ Ext.define('CapsPay.view.adminview.client.clients.ClientsModel', {
 			remoteSort : true,
 			pageSize : Helper.getDefaultPageSize(),
 			startIndex : 0,
-			remoteFilter : false,
+			remoteFilter : true,
 			sorters : [ {
 				property : 'clientName',
 				direction : 'asc'
