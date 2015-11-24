@@ -114,6 +114,7 @@ Ext.define('CapsPay.view.adminview.security.users.UsersForm', {
 				inputValue : 1,
 				uncheckedValue : 0,
 				submitValue : false,
+				disabled : true,
 				reference : 'cbIsAttachToClient',
 				//name : 'isAttachToClient',
 				listeners : {
@@ -161,10 +162,11 @@ Ext.define('CapsPay.view.adminview.security.users.UsersForm', {
 				inputValue : 1,
 				uncheckedValue : 0,
 				labelWidth : 120,
-				/*bind : {
-					disabled : '{!cbIsAttachToClient.checked}'
-				},*/
-				maxWidth : 150
+				disabled : true,
+				maxWidth : 150,
+				listeners : {
+					change : 'onProjectChecked'
+				}
 			}, {
 				xtype : 'displayfield',
 				fieldLabel : '',

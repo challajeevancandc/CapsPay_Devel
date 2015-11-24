@@ -259,15 +259,37 @@ Ext.define('CapsPay.view.adminview.security.users.UsersController', {
 		});
 		usersListStore.load();
 	},
-	
+	clientRenderer : function() {
+		var me = this;
+		 var clientCmb = Ext.ComponentQuery.query('#headerClientComboItemId')[0];
+//		 var projectCmb = Ext.ComponentQuery.query('#headerClientComboItemId')[0];
+		 if (clientCmb.getValue() != null) {
+			 me.lookupReference('cbIsAttachToClient').setDisabled(false);
+		 }
+	},
 	onClientChecked : function(checkbox, newValue, oldValue, eOpts) {
+		var clientCmb = Ext.ComponentQuery.query('#headerClientComboItemId')[0];
+		var projectCmb = Ext.ComponentQuery.query('#headerProjectComboItemId')[0];
 		if (newValue) {
-			this.lookupReference('lockToProjectCheckBox').setDisabled(false);
+			 this.lookupReference('refClient').setValue(clientCmb.getRawValue());
+			 if (projectCmb.getValue() != null) {
+				 this.lookupReference('lockToProjectCheckBox').setDisabled(false);
+			 }
 		} else {
+			this.lookupReference('refClient').setValue('');
 			this.lookupReference('lockToProjectCheckBox').setDisabled(true);
 			this.lookupReference('lockToProjectCheckBox').setValue(false);
 		}
 	},
+	onProjectChecked : function(checkbox, newValue, oldValue, eOpts) {
+		var projectCmb = Ext.ComponentQuery.query('#headerProjectComboItemId')[0];
+		if (newValue) {
+			 this.lookupReference('projectNameDisplayField').setValue(projectCmb.getRawValue());
+		} else {
+			this.lookupReference('projectNameDisplayField').setValue('');
+		}
+	},
+	
 	onResetPasswordBtnClick : function(btn) {
 		// reset password code willcome here
 		var me = this;
