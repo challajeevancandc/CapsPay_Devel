@@ -34,7 +34,8 @@ Ext.define('CapsPay.view.adminview.client.clients.Clients', {
 	    enablePaging:{storeName : '{clientList}'},
 		reference : 'clientsGrid',
 		columns : [ {
-			xtype : 'rownumberer'
+			xtype : 'rownumberer',
+			minWidth : 40
 		}, {
 			text : 'ClientId',
 			minWidth:100,

@@ -101,7 +101,7 @@
 		          AND t1.ideor = #{eorId}
 		ORDER BY ${orderCols}
 		OFFSET #{startIndex} ROWS      
- 		FETCH NEXT 101 ROWS ONLY;
+ 		FETCH NEXT 100 ROWS ONLY;
     </select>
     
     <select id="getTotalClients" parameterType="java.lang.Long" resultType="java.lang.Long">
