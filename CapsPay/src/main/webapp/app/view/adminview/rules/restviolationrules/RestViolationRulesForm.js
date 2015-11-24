@@ -156,7 +156,7 @@ Ext
 					    				store  : '{restViolationRuleEffectiveDateComboList}'
 					    			},
 					    			submitValue : false,
-					    			maxWidth : 250,
+					    			maxWidth : 220,
 					    			labelStyle : 'visibility:hidden',
 									fieldLabel : 'blank',
 									labelWidth : 110,
@@ -343,7 +343,7 @@ Ext
 								items : [{
 									xtype : 'checkbox',
 									fieldLabel : 'Commercial Multi-Band',
-									labelWidth : 205,
+									labelWidth : 152,
 									inputValue : 1,
 									uncheckedValue : 0,
 									name : 'isMultiBand'
