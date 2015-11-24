@@ -101,6 +101,23 @@ public class UserServiceImpl extends ConcurrencyControllServiceUtility implement
 			if (securityUserDto.getSecurityUserId() == null || securityUserDto.getSecurityUserId() == 0 || securityUserDto.getIsResetPassword() == 1) {
 				otp = RandomStringUtils.random(10, true, true);
 			}
+			BeanUtils.copyProperties(securityUserDto, user);
+			user.setUpdateDatetime(new Date());
+			user.setIsSupervisorFlag(0);
+			user.setNumOfFailedAttempts(0);
+			user.setIsInternalOps(0);
+			user.setIsLocked(0);
+			user.setSupervisorUserKey(0);
+			user.setPhone("");
+			if (user.getClientId()== null || user.getClientId() == 0) {
+				user.setClientId(null);
+			}
+			if (user.getProjectId() == null || user.getProjectId() == 0) {
+				user.setProjectId(null);
+			}
+			if (user.getOfficeId() == null || user.getOfficeId() == 0) {
+				user.setOfficeId(null);
+			}
 			// reset password
 			if (securityUserDto.getIsResetPassword() == 1) {
 				user.setSecurityUserId(securityUserDto.getSecurityUserId());
@@ -115,23 +132,6 @@ public class UserServiceImpl extends ConcurrencyControllServiceUtility implement
 				if (existingUser > 0 && securityUserDto.getSecurityUserId() == null) {
 					securityUserDto.setMessage("The userid " + securityUserDto.getUserId() + " already exists - cannot have duplicates.");
 					securityUserDto.setUpdateCount(-1);
-				}
-				BeanUtils.copyProperties(securityUserDto, user);
-				user.setUpdateDatetime(new Date());
-				user.setIsSupervisorFlag(0);
-				user.setNumOfFailedAttempts(0);
-				user.setIsInternalOps(0);
-				user.setIsLocked(0);
-				user.setSupervisorUserKey(0);
-				user.setPhone("");
-				if (user.getClientId()== null || user.getClientId() == 0) {
-					user.setClientId(null);
-				}
-				if (user.getProjectId() == null || user.getProjectId() == 0) {
-					user.setProjectId(null);
-				}
-				if (user.getOfficeId() == null || user.getOfficeId() == 0) {
-					user.setOfficeId(null);
 				}
 				// save/Update
 				if (user.getDeleted() != 1) {
