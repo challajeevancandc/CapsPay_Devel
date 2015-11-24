@@ -142,6 +142,32 @@ Ext.define('CapsPay.view.adminview.setup.feetype.FeeTypeModel', {
 				}
 			}
 		},
+		costCodeOverheadTypeList : {
+			model : 'CapsPay.model.setup.OverHeadType',
+			autoLoad : false,
+			autoDestroy : true,
+			proxy : {
+				type : 'ajax',
+				url : 'overheadTypeController/getOverheadTypeComboList',
+				reader : {
+					type : 'json',
+					rootProperty : ''
+				}
+			}
+		},
+		uploadFilesOverheadTypeList : {
+			model : 'CapsPay.model.setup.OverHeadType',
+			autoLoad : false,
+			autoDestroy : true,
+			proxy : {
+				type : 'ajax',
+				url : 'overheadTypeController/getOverheadTypeComboList',
+				reader : {
+					type : 'json',
+					rootProperty : ''
+				}
+			}
+		},
 		revenueGlAccountList : {
 			model : 'CapsPay.model.eor.GLAccount',
 			autoLoad : true,

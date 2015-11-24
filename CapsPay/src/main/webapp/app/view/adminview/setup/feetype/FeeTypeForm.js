@@ -156,7 +156,7 @@ Ext.define('CapsPay.view.adminview.setup.feetype.FeeTypeForm', {
 				fieldLabel : 'CostCode Overhead Type',
 				maxWidth : 500,
 				bind : {
-					store : '{overheadTypeList}'
+					store : '{costCodeOverheadTypeList}'
 				},
 				valueField : 'overheadTypeId',
 				displayField : 'description',
@@ -171,7 +171,7 @@ Ext.define('CapsPay.view.adminview.setup.feetype.FeeTypeForm', {
 				fieldLabel : 'UploadFiles Overhead Type',
 				maxWidth : 500,
 				bind : {
-					store : '{overheadTypeList}'
+					store : '{uploadFilesOverheadTypeList}'
 				},
 				valueField : 'overheadTypeId',
 				displayField : 'description',
