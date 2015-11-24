@@ -38,14 +38,14 @@ public class CostGroupDetailController {
 	@RequestMapping(value = "/costGroupDetailController/getCostGroupCostCodeList", method = RequestMethod.GET)
 	public @ResponseBody
 	List<CostGroupDetailDto> getCostGroupCostCodeList(Long eorId, Long costGroupId, String tk1Value, Long categoryTypeId) {
-			logger.info("CostGroupDetailController -> getCostGroupCostCodeList");
-			List<CostGroupDetailDto> costGroupDetailDtoList = new ArrayList<CostGroupDetailDto>();
-			try {
-				costGroupDetailDtoList = costGroupDetailService.getCostGroupCostCodeList(eorId, costGroupId, tk1Value, categoryTypeId);
-			} catch (Exception e) {
-				e.printStackTrace();
-			}
-			return costGroupDetailDtoList;	
+		logger.info("CostGroupDetailController -> getCostGroupCostCodeList");
+		List<CostGroupDetailDto> costGroupDetailDtoList = new ArrayList<CostGroupDetailDto>();
+		try {
+			costGroupDetailDtoList = costGroupDetailService.getCostGroupCostCodeList(eorId, costGroupId, tk1Value, categoryTypeId);
+		} catch (Exception e) {
+			e.printStackTrace();
+		}
+		return costGroupDetailDtoList;
 	}
 	
 	/**
@@ -56,7 +56,7 @@ public class CostGroupDetailController {
 
 	@RequestMapping(value = "/costGroupDetailController/getCostGroupOverheadTypeList", method = RequestMethod.GET)
 	public @ResponseBody
-	List<CostGroupOverHeadDto> getCostGroupOverHeadList(Long costGroupId, Long eorId, Long categoryTypeId) {
+	List<CostGroupOverHeadDto> getCostGroupOverheadTypeList(Long costGroupId, Long eorId, Long categoryTypeId) {
 		logger.info("CostGroupDetailController -> getCostGroupOverheadTypeList");
 		List<CostGroupOverHeadDto> costGroupOverHeadList = new ArrayList<CostGroupOverHeadDto>();
 		try {
@@ -74,8 +74,8 @@ public class CostGroupDetailController {
 	@RequestMapping(value = "/costGroupDetailController/saveOrUpdateCostGroupCostCode", method = RequestMethod.POST, headers = "Accept=application/json")
 	public @ResponseBody
 	CostGroupDetailDto saveOrUpdateCostGroupDetail(@RequestBody CostGroupDetailDto costGroupDetailDto) throws Exception {
+		logger.info("CostGroupDetailController -> saveOrUpdateCostGroupDetail");
 		try {
-			logger.info("CostGroupDetailController -> saveOrUpdateCostGroupCostCode");
 			costGroupDetailDto = this.costGroupDetailService.saveOrUpdateCostGroupDetail(costGroupDetailDto);
 			if (costGroupDetailDto.getUpdateCount() == -1) {
 				costGroupDetailDto.setMessage("Cost Code and Cost Group cannot be the same as an existing record");
@@ -92,9 +92,9 @@ public class CostGroupDetailController {
 	 */
 	@RequestMapping(value = "/costGroupDetailController/saveOrUpdateCostGroupOverheadType", method = RequestMethod.POST, headers = "Accept=application/json")
 	public @ResponseBody
-	CostGroupOverHeadDto saveOrUpdateCostGroupOverHead(@RequestBody CostGroupOverHeadDto costGroupOverHeadDto) {
+	CostGroupOverHeadDto saveOrUpdateCostGroupOverheadType(@RequestBody CostGroupOverHeadDto costGroupOverHeadDto) {
+		logger.info("CostGroupDetailController -> saveOrUpdateCostGroupOverheadType");
 		try {
-			logger.info("CostGroupDetailController -> saveOrUpdateCostGroupOverheadType");
 			costGroupOverHeadDto = this.costGroupDetailService.saveOrUpdateCostGroupOverHead(costGroupOverHeadDto);
 			return costGroupOverHeadDto;
 		} catch (Exception e) {

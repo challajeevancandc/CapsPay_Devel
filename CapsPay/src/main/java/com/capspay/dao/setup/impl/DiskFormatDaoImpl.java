@@ -18,7 +18,6 @@ import com.capspay.dto.setup.DiskFormatDto;
 import com.capspay.model.setup.DiskFormat;
 
 /**
- * DB layer for ax_disk_format(DiskFormat) table
  * 
  * @author svangara
  * 
@@ -43,9 +42,6 @@ public class DiskFormatDaoImpl implements DiskFormatDao {
 		return diskFormatList;
 	}
 
-	/**
-	 * saving or update DiskFormat data to database .
-	 */
 	@Override
 	public DiskFormat saveOrUpdateDiskFormat(DiskFormat diskFormat) {
 		logger.info("DiskFormatDaoImpl -> saveOrUpdateDiskFormat");
@@ -53,19 +49,11 @@ public class DiskFormatDaoImpl implements DiskFormatDao {
 		return diskFormat;
 	}
 	
-	/**
-	 * get all DiskFormat values from database for Combo
-	 * 
-	 */
 	@Override
 	public List<DiskFormatDto> getDiskFormatComboList() {
-		logger.info("DiskFormatDaoImpl -> saveOrUpdateDiskFormat");
+		logger.info("DiskFormatDaoImpl -> getDiskFormatComboList");
 		List<DiskFormatDto> diskFormatList = new ArrayList<DiskFormatDto>();
-		try {
-			diskFormatList = sessionTemplate.selectList("diskFormatComboSqlMap.getDiskFormatComboList");
-		} catch (Exception e) {
-			e.printStackTrace();
-		}
+		diskFormatList = sessionTemplate.selectList("diskFormatComboSqlMap.getDiskFormatComboList");
 		return diskFormatList;
 	}
 

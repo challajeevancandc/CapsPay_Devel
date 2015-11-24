@@ -16,16 +16,13 @@ import com.capspay.model.setup.ContractUnionBenefit;
 import com.capspay.model.setup.BenefitGroup;
 
 @Repository
-public class ContractUnionBenefitDaoImpl implements ContractUnionBenefitDao{
-	
+public class ContractUnionBenefitDaoImpl implements ContractUnionBenefitDao {
+
 	private static final Logger logger = LoggerFactory.getLogger(ContractUnionBenefitDaoImpl.class);
 
 	@PersistenceContext
 	private EntityManager entityManager;
-	
-	/**
-	 * Get Contract Union Benefit list 
-	 */
+
 	@SuppressWarnings("unchecked")
 	@Override
 	public List<ContractUnionBenefit> getContractUnionBenefitList(final Long contractUnionId) {
@@ -33,31 +30,23 @@ public class ContractUnionBenefitDaoImpl implements ContractUnionBenefitDao{
 		List<ContractUnionBenefit> contractUnionBenefitList = new ArrayList<ContractUnionBenefit>();
 		Query resultQuery = entityManager.createNamedQuery(ContractUnionBenefit.GET_CONTRACT_UNION_BENEFIT_LIST);
 		resultQuery.setParameter("contractUnionId", contractUnionId);
-		contractUnionBenefitList =  resultQuery.getResultList();
+		contractUnionBenefitList = resultQuery.getResultList();
 		return contractUnionBenefitList;
-		
+
 	}
-	
-	/**
-	 * Save or update Contract Union Benefit
-	 */
-	
+
 	@Override
-	public ContractUnionBenefit saveOrUpdateContractUnionBenefit(ContractUnionBenefit contractUnionBenefit){
+	public ContractUnionBenefit saveOrUpdateContractUnionBenefit(ContractUnionBenefit contractUnionBenefit) {
 		logger.info("ContractUnionBenefitDaoImpl -> saveOrUpdateContractUnionBenefit");
 		contractUnionBenefit = entityManager.merge(contractUnionBenefit);
 		return contractUnionBenefit;
 	}
-	
-	/**
-	 * Get benefit group information based upon benefitGroupId
-	 */
-	
+
 	@Override
-	public BenefitGroup getBenefitGroupById(final Long getBenefitGroupById){
+	public BenefitGroup getBenefitGroupById(final Long getBenefitGroupById) {
 		logger.info("ContractUnionBenefitDaoImpl -> getBenefitGroupById");
 		BenefitGroup benefitGroup = new BenefitGroup();
-		benefitGroup = (BenefitGroup)entityManager.find(BenefitGroup.class, getBenefitGroupById);
+		benefitGroup = (BenefitGroup) entityManager.find(BenefitGroup.class, getBenefitGroupById);
 		return benefitGroup;
 	}
 

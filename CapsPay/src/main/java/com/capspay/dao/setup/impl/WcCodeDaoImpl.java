@@ -13,7 +13,6 @@ import com.capspay.dao.setup.WcCodeDao;
 import com.capspay.model.setup.WcCode;
 
 /**
- * DB layer for cf_wc_code(WcCode) table
  * 
  * @author svangara
  * 
@@ -29,24 +28,15 @@ public class WcCodeDaoImpl implements WcCodeDao {
 	@SuppressWarnings("unchecked")
 	public List<WcCode> getWcCodeList() {
 		logger.info("WcCodeDaoImpl -> getWcCodeList");
-		return  (List<WcCode>) entityManager.createNamedQuery(WcCode.GET_WC_CODE_LIST).getResultList();
+		return (List<WcCode>) entityManager.createNamedQuery(WcCode.GET_WC_CODE_LIST).getResultList();
 	}
 
-	/**
-	 * saving or update WcCode data to database .
-	 */
 	@Override
 	public WcCode saveOrUpdateWcCode(WcCode wcCode) {
 		logger.info("WcCodeDaoImpl -> saveOrUpdateWcCode");
 		wcCode = entityManager.merge(wcCode);
 		return wcCode;
 	}
-
-	/**
-	 * to get the all WcCode combo list
-	 * 
-	 * @author svangara
-	 */
 
 	@Override
 	@SuppressWarnings("unchecked")

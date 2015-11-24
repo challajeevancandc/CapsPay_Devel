@@ -15,7 +15,6 @@ import com.capspay.dao.setup.OfficeDao;
 import com.capspay.model.setup.Office;
 
 /**
- * DB layer for ax_office(offices) table
  * 
  * @author pdevi
  * 
@@ -35,21 +34,12 @@ public class OfficeDaoImpl implements OfficeDao {
 		return (List<Office>) entityManager.createNamedQuery(Office.GET_OFFICE_LIST).getResultList();
 	}
 
-	/**
-	 * saving or update office data to database .
-	 */
 	@Override
 	public Office saveOrUpdateOffice(Office office) {
 		logger.info("OfficeDaoImpl -> saveOrUpdateOffice");
 		office = entityManager.merge(office);
 		return office;
 	}
-
-	/**
-	 * to get the all Office Combo list
-	 * 
-	 * @author svangara
-	 */
 
 	@Override
 	@SuppressWarnings("unchecked")

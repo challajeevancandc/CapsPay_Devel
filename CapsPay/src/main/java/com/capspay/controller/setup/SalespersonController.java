@@ -78,6 +78,7 @@ public class SalespersonController extends ErrorHandlingController {
 		List<SalespersonComboDto> salespersonComboDtoList = this.salespersonService.getSalespersonComboList();
 		return salespersonComboDtoList;
 	}
+	
 	public void setSalespersonService(SalespersonService salespersonService) {
 		this.salespersonService = salespersonService;
 	}

@@ -18,7 +18,6 @@ import com.capspay.dto.combo.ProductLineComboDto;
 import com.capspay.model.setup.ProductLine;
 
 /**
- * DB layer for ax_product_line(Productline) table
  * 
  * @author svangara
  * 
@@ -29,7 +28,7 @@ public class ProductLineDaoImpl implements ProductLineDao {
 
 	@PersistenceContext
 	private EntityManager entityManager;
-	
+
 	@Autowired
 	private SqlSessionTemplate sessionTemplate;
 
@@ -43,28 +42,21 @@ public class ProductLineDaoImpl implements ProductLineDao {
 		return productLineList;
 	}
 
-	/**
-	 * saving or update Salesperson data to database .
-	 */
 	@Override
 	public ProductLine saveOrUpdateProductLine(ProductLine productLine) {
 		logger.info("ProductLineDaoImpl -> saveOrUpdateProductLine");
 		productLine = entityManager.merge(productLine);
 		return productLine;
 	}
-	
+
 	@Override
 	public List<ProductLineComboDto> getProductLineComboList() {
 		logger.info("ProductLineDaoImpl -> getProductLineComboList");
 		List<ProductLineComboDto> productLineComboList = new ArrayList<ProductLineComboDto>();
-		try {
-			productLineComboList = sessionTemplate.selectList("productLineComboSqlMap.getProductLineComboList");
-		} catch (Exception e) {
-			e.printStackTrace();
-		}
+		productLineComboList = sessionTemplate.selectList("productLineComboSqlMap.getProductLineComboList");
 		return productLineComboList;
 	}
-	
+
 	public void setEntityManager(EntityManager entityManager) {
 		this.entityManager = entityManager;
 	}

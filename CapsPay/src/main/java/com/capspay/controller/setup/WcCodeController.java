@@ -27,8 +27,7 @@ import com.capspay.service.setup.WcCodeService;
 @RestController
 public class WcCodeController extends ErrorHandlingController {
 
-	private static final Logger logger = LoggerFactory
-			.getLogger(WcCodeController.class);
+	private static final Logger logger = LoggerFactory.getLogger(WcCodeController.class);
 
 	@Autowired
 	private WcCodeService wcCodeService;

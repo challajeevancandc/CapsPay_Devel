@@ -32,15 +32,12 @@ public class ClientBillingPoolDaoImpl implements ClientBillingPoolDao {
 	public List<ClientBillingPoolDto> getClientBillingPoolList(Long eorId) {
 		List<ClientBillingPoolDto> clientBillingPoolList = new ArrayList<ClientBillingPoolDto>();
 		logger.info("ClientBillingPoolDaoImpl -> getClientBillingPoolList");
-		ClientBillingPoolDto clientBillingPool=new ClientBillingPoolDto();
+		ClientBillingPoolDto clientBillingPool = new ClientBillingPoolDto();
 		clientBillingPool.setEorId(eorId);
-		clientBillingPoolList = sessionTemplate.selectList("clientBillingPoolSqlMap.getClientBillingPoolList",clientBillingPool);
+		clientBillingPoolList = sessionTemplate.selectList("clientBillingPoolSqlMap.getClientBillingPoolList", clientBillingPool);
 		return clientBillingPoolList;
 	}
 
-	/**
-	 * saving or update Client Billing Pool data to database .
-	 */
 	@Override
 	public ClientBillingPool saveOrUpdateClientBillingPool(ClientBillingPool clientBillingPool) {
 		logger.info("ClientBillingPoolDaoImpl -> saveOrUpdateClientBillingPool");
@@ -52,14 +49,10 @@ public class ClientBillingPoolDaoImpl implements ClientBillingPoolDao {
 	public List<ClientBillingPoolComboDto> getClientBillingPoolComboList(Long eorId) {
 		logger.info("ClientBillingPoolDaoImpl -> getClientBillingPoolComboList");
 		List<ClientBillingPoolComboDto> clientBillingPoolComboList = new ArrayList<ClientBillingPoolComboDto>();
-		try {
-			clientBillingPoolComboList = sessionTemplate.selectList("clientBillingPoolSqlMap.getClientBillingPoolComboList", eorId);
-		} catch (Exception e) {
-			e.printStackTrace();
-		}
+		clientBillingPoolComboList = sessionTemplate.selectList("clientBillingPoolSqlMap.getClientBillingPoolComboList", eorId);
 		return clientBillingPoolComboList;
 	}
-	
+
 	public void setEntityManager(EntityManager entityManager) {
 		this.entityManager = entityManager;
 	}

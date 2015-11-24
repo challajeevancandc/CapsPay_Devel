@@ -49,7 +49,6 @@ public class WcGroupController extends ErrorHandlingController {
 		} catch (Exception e) {
 			throw e;
 		}
-		
 	}
 
 	/**

@@ -17,28 +17,19 @@ import com.capspay.model.setup.DeductionLimit;
 
 @Repository
 public class DeductionLimitDaoImpl implements DeductionLimitDao {
-	
+
 	private static final Logger logger = LoggerFactory.getLogger(DeductionLimitDaoImpl.class);
-	
+
 	@PersistenceContext
 	private EntityManager entityManager;
-	
+
 	@Autowired
 	private SqlSessionTemplate sessionTemplate;
-	
-	/**
-	 * get all DeductionLimit values from database and assign it to list of
-	 * DeductionLimit dtos.
-	 */
 
 	@Override
 	public List<DeductionLimitDto> getDeductionLimitList() {
 		return sessionTemplate.selectList("deductionLimitSqlMap.getDeductionLimitList");
 	}
-	
-	/**
-	 * adding/updating/deleting  DeductionLimit values to database.
-	 */
 
 	@Override
 	public DeductionLimit saveOrUpateDeductionLimit(DeductionLimit deductionLimit) {
@@ -46,9 +37,13 @@ public class DeductionLimitDaoImpl implements DeductionLimitDao {
 		deductionLimit = entityManager.merge(deductionLimit);
 		return deductionLimit;
 	}
-	
+
 	public void setEntityManager(EntityManager entityManager) {
 		this.entityManager = entityManager;
+	}
+
+	public void setSessionTemplate(SqlSessionTemplate sessionTemplate) {
+		this.sessionTemplate = sessionTemplate;
 	}
 
 }

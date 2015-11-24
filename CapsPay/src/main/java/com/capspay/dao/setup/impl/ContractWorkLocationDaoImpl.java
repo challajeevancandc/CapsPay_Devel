@@ -23,37 +23,25 @@ public class ContractWorkLocationDaoImpl implements ContractWorkLocationDao {
 	@PersistenceContext
 	private EntityManager entityManager;
 
-	/**
-	 * Get Contract Work Location list 
-	 */
-	
 	@Override
 	public List<ContractWorkLocation> getContractWorkLocationList(Long contractId) {
 		logger.info("ContractWorkLocationDaoImpl -> getContractWorkLocationList");
 		List<ContractWorkLocation> contractWorkLocationList = new ArrayList<ContractWorkLocation>();
 		Query resultQuery = entityManager.createNamedQuery(ContractWorkLocation.GET_CONTRACT_WORK_LOCATION_LIST);
 		resultQuery.setParameter("contractId", contractId);
-		contractWorkLocationList =  resultQuery.getResultList();
+		contractWorkLocationList = resultQuery.getResultList();
 		return contractWorkLocationList;
 	}
-	
-	/**
-	 * Save or update Contract Work Location
-	 */
-	
+
 	@Override
-	public ContractWorkLocation saveOrUpdateContractWorkLocation(ContractWorkLocation contractWorkLocation){
+	public ContractWorkLocation saveOrUpdateContractWorkLocation(ContractWorkLocation contractWorkLocation) {
 		logger.info("ContractWorkLocationDaoImpl -> saveOrUpdateContractWorkLocation");
 		contractWorkLocation = entityManager.merge(contractWorkLocation);
 		return contractWorkLocation;
 	}
-	
-	/**
-	 * Get Location information based upon locationId
-	 */
-	
+
 	@Override
-	public Location getLocationById(final Long locationId){
+	public Location getLocationById(final Long locationId) {
 		logger.info("ContractWorkLocationDaoImpl -> getLocationById");
 		Location location = new Location();
 		location = (Location) entityManager.find(Location.class, locationId);

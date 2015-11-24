@@ -17,20 +17,20 @@ import org.springframework.stereotype.Repository;
 
 import com.capspay.dao.setup.HolidayDateDao;
 import com.capspay.model.setup.HolidayDate;
+
 /**
- * DB layer for su_holiday_date(HolidayDate) table
  * 
  * @author apuppala
  * 
  */
 @Repository
 public class HolidayDateDaoImpl implements HolidayDateDao {
-	
+
 	private static final Logger logger = LoggerFactory.getLogger(HolidayDateDaoImpl.class);
-	
+
 	@PersistenceContext
 	private EntityManager entityManager;
-	
+
 	@Autowired
 	private SqlSessionTemplate sessionTemplate;
 
@@ -42,7 +42,6 @@ public class HolidayDateDaoImpl implements HolidayDateDao {
 		Query query = entityManager.createNamedQuery(HolidayDate.GET_HOLIDAY_DATE_LIST);
 		query.setParameter("year", year);
 		holidayDateList = query.getResultList();
-
 		return holidayDateList;
 	}
 
@@ -52,10 +51,11 @@ public class HolidayDateDaoImpl implements HolidayDateDao {
 		holidayDate = entityManager.merge(holidayDate);
 		return holidayDate;
 	}
-	
+
 	@Override
 	public void insertPreviousYearHolidayDates(Long updateUser, Integer year) {
-		Map<String, Object> parameter = new HashMap<String, Object>(); 
+		logger.info("HolidayDateDaoImpl -> insertPreviousYearHolidayDates");
+		Map<String, Object> parameter = new HashMap<String, Object>();
 		parameter.put("updateUser", updateUser);
 		parameter.put("year", year);
 		sessionTemplate.insert("holidayDateSqlMap.insertPreviousYearHolidayDates", parameter);
@@ -65,6 +65,8 @@ public class HolidayDateDaoImpl implements HolidayDateDao {
 		this.entityManager = entityManager;
 	}
 
-	
+	public void setSessionTemplate(SqlSessionTemplate sessionTemplate) {
+		this.sessionTemplate = sessionTemplate;
+	}
 
 }

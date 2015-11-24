@@ -15,14 +15,13 @@ import com.capspay.dao.setup.FutaCreditReductionDao;
 import com.capspay.model.setup.FutaCreditReduction;
 
 /**
- * DB layer for pr_futa_credit_reduction(FutaCreditReduction) table
  * 
  * @author pdevi
  * 
  */
 @Repository
 public class FutaCreditReductionDaoImpl implements FutaCreditReductionDao {
-	
+
 	private static final Logger logger = LoggerFactory.getLogger(FutaCreditReductionDaoImpl.class);
 
 	@PersistenceContext
@@ -37,12 +36,9 @@ public class FutaCreditReductionDaoImpl implements FutaCreditReductionDao {
 		return futaCreditReductionList;
 	}
 
-	/**
-	 * saving or update FutaCreditReduction data to database .
-	 */
 	@Override
 	public FutaCreditReduction saveOrUpdateFutaCreditReduction(FutaCreditReduction futaCreditReduction) {
-		
+
 		logger.info("FutaCreditReductionDaoImpl -> saveOrUpdateFutaCreditReduction");
 		if (futaCreditReduction.getDeleted() == 1) {
 			futaCreditReduction = entityManager.merge(futaCreditReduction);
@@ -56,42 +52,33 @@ public class FutaCreditReductionDaoImpl implements FutaCreditReductionDao {
 		}
 		return futaCreditReduction;
 	}
-	
-	/**
-	 * This method is used to check FutaCreditReduction already exist or not before creating new one
-	 * @param wcGroup
-	 * @return
-	 */
-	
-		
-	public Long checkFutaCreditReductionBillingExistsOrNot(FutaCreditReduction futaCreditReduction)
-	{
+
+	public Long checkFutaCreditReductionBillingExistsOrNot(FutaCreditReduction futaCreditReduction) {
 		logger.info("FutaCreditReductionDaoImpl -> checkFutaCreditReductionBillingExistsOrNot");
 		Long cnt = 0L;
 
 		Query query = null;
-		if (futaCreditReduction.getFutaCreditReductionBillingId() == null|| futaCreditReduction.getFutaCreditReductionBillingId() < 1) {
-			query = entityManager.createNativeQuery("SELECT COUNT(*) 	FROM pr_futa_credit_reduction_billing t1 "
+		if (futaCreditReduction.getFutaCreditReductionBillingId() == null || futaCreditReduction.getFutaCreditReductionBillingId() < 1) {
+			query = entityManager.createNativeQuery("SELECT COUNT(*) FROM pr_futa_credit_reduction_billing t1 "
 							+ "WHERE t1.STATE = :state AND t1.YEAR = :year AND t1.EFFECTIVE_DATE = :effectiveDate "
 							+ "AND t1.IDFUTA_CREDIT_REDUCTION_BILLING IS NOT NULL AND t1.DELETED = 0 ");
 		} else {
-			query = entityManager.createNativeQuery("SELECT COUNT(*) 	FROM pr_futa_credit_reduction_billing t1 "
+			query = entityManager.createNativeQuery("SELECT COUNT(*) FROM pr_futa_credit_reduction_billing t1 "
 							+ "WHERE t1.STATE = :state AND t1.YEAR = :year AND t1.EFFECTIVE_DATE = :effectiveDate "
 							+ "AND t1.IDFUTA_CREDIT_REDUCTION_BILLING <> :futaCreditReductionBillingId AND t1.DELETED = 0 ");
 
-			query.setParameter("futaCreditReductionBillingId",futaCreditReduction.getFutaCreditReductionBillingId());
+			query.setParameter("futaCreditReductionBillingId",
+					futaCreditReduction.getFutaCreditReductionBillingId());
 		}
 
 		query.setParameter("state", futaCreditReduction.getState());
 		query.setParameter("year", futaCreditReduction.getYear());
-		/*DateFormat dateFormat = new SimpleDateFormat("yyyy-MM-dd");*/
 		String datestring = futaCreditReduction.getEffectiveDate();
 		query.setParameter("effectiveDate", datestring);
 		cnt = ((Number) query.getSingleResult()).longValue();
-
 		return cnt;
 	}
-	
+
 	public void setEntityManager(EntityManager entityManager) {
 		this.entityManager = entityManager;
 	}

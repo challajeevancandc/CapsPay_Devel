@@ -25,6 +25,7 @@ import com.capspay.service.setup.OfficeService;
 
 @RestController
 public class OfficeController extends ErrorHandlingController {
+	
 	private static final Logger logger = LoggerFactory.getLogger(OfficeController.class);
 
 	@Autowired

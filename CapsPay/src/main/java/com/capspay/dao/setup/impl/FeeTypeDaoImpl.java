@@ -19,8 +19,8 @@ import com.capspay.dto.setup.FeeTypeDto;
 import com.capspay.dto.setup.FeeWorkersCompensationDto;
 import com.capspay.model.setup.FeeType;
 import com.capspay.model.setup.FeeWorkersCompensation;
+
 /**
- * DB layer for cf_fee_type(FeeType) table
  * 
  * @author svangara
  * 
@@ -29,44 +29,44 @@ import com.capspay.model.setup.FeeWorkersCompensation;
 public class FeeTypeDaoImpl implements FeeTypeDao {
 
 	private static final Logger logger = LoggerFactory.getLogger(FeeTypeDaoImpl.class);
-	
+
 	@PersistenceContext
 	private EntityManager entityManager;
-	
+
 	@Autowired
 	private SqlSessionTemplate sessionTemplate;
 
-	
 	@Override
-	public List<FeeTypeDto> getFeeTypeList(Integer page, Integer startIndex, Integer pageSize, String sortColumn, String sortDirection,String filter) {
+	public List<FeeTypeDto> getFeeTypeList(Integer page, Integer startIndex, Integer pageSize, String sortColumn, String sortDirection, String filter) {
 		logger.info("FeeTypeDaoImpl -> getFeeTypeList");
 		if ((sortColumn == null) || (sortColumn.length() < 1)) {
-            sortColumn = "FeeType";
-       }
-       if ((sortDirection == null) || (sortDirection.length() < 1)) {
-            sortDirection = "ASC";
-       }
+			sortColumn = "FeeType";
+		}
+		if ((sortDirection == null) || (sortDirection.length() < 1)) {
+			sortDirection = "ASC";
+		}
 
-       String orderCols = null;
-       if ("FeeType".equalsIgnoreCase(sortColumn)) {
-            orderCols = "t1.FEE_TYPE " + sortDirection;
-       } else { 
-            if ("Description".equalsIgnoreCase(sortColumn)) {
-                 orderCols = "t1.DESCRIPTION "+ sortDirection + ", t1.FEE_TYPE";
-            } else if ("Rate".equalsIgnoreCase(sortColumn)) {
-                 orderCols = "t1.RATE "+sortDirection+", t1.FEE_TYPE";
-            } else if ("OverheadType".equalsIgnoreCase(sortColumn)) {
-                 orderCols = "t4.OVERHEAD_TYPE "+sortDirection+", t1.FEE_TYPE";
-            } else if ("Ratetype".equalsIgnoreCase(sortColumn)) {
-                 orderCols = "t1.RATETYPE "+sortDirection+", t1.FEE_TYPE";
-            } else {
-                 orderCols = "t1.FEE_TYPE " + sortDirection;
-            }
-       }
-       Map<String, Object> parameterMap = new HashMap<String, Object>();
-       parameterMap.put("orderCols", orderCols);
-       parameterMap.put("startIndex", startIndex);
-       return sessionTemplate.selectList("feeTypeSqlMap.getFeeTypeList", parameterMap);
+		String orderCols = null;
+		if ("FeeType".equalsIgnoreCase(sortColumn)) {
+			orderCols = "t1.FEE_TYPE " + sortDirection;
+		} else {
+			if ("Description".equalsIgnoreCase(sortColumn)) {
+				orderCols = "t1.DESCRIPTION " + sortDirection + ", t1.FEE_TYPE";
+			} else if ("Rate".equalsIgnoreCase(sortColumn)) {
+				orderCols = "t1.RATE " + sortDirection + ", t1.FEE_TYPE";
+			} else if ("OverheadType".equalsIgnoreCase(sortColumn)) {
+				orderCols = "t4.OVERHEAD_TYPE " + sortDirection
+						+ ", t1.FEE_TYPE";
+			} else if ("Ratetype".equalsIgnoreCase(sortColumn)) {
+				orderCols = "t1.RATETYPE " + sortDirection + ", t1.FEE_TYPE";
+			} else {
+				orderCols = "t1.FEE_TYPE " + sortDirection;
+			}
+		}
+		Map<String, Object> parameterMap = new HashMap<String, Object>();
+		parameterMap.put("orderCols", orderCols);
+		parameterMap.put("startIndex", startIndex);
+		return sessionTemplate.selectList("feeTypeSqlMap.getFeeTypeList", parameterMap);
 	}
 
 	public Long getTotalFeeType(String filter) {
@@ -75,19 +75,12 @@ public class FeeTypeDaoImpl implements FeeTypeDao {
 
 	}
 
-	/**
-	 * saving or update FeeType data to database .
-	 */
 	@Override
 	public FeeType saveOrUpdateFeeType(FeeType feeType) {
+		logger.info("FeeTypeDaoImpl -> saveOrUpdateFeeType");
 		feeType = entityManager.merge(feeType);
 		return feeType;
 	}
-
-	/**
-	 * to get the all FeeType combo list
-	 * 
-	 */
 
 	@Override
 	public List<FeeTypeComboDto> getFeeTypeComboList(String feeType, Long feeTypeId, Integer isGlBreakdown) {
@@ -98,26 +91,32 @@ public class FeeTypeDaoImpl implements FeeTypeDao {
 		parameterMap.put("isGlBreakdown", isGlBreakdown);
 		return sessionTemplate.selectList("feeTypeComboSqlMap.getFeeTypeComboList", parameterMap);
 	}
-	
+
 	@Override
 	public void deleteAllFeeWorkersCompensations(final Long feeTypeId) {
+		logger.info("FeeTypeDaoImpl -> deleteAllFeeWorkersCompensations");
 		sessionTemplate.update("feeTypeSqlMap.deleteAllFeeWorkersCompensations", feeTypeId);
 	}
 
 	@Override
 	public FeeWorkersCompensation saveFeeWorkersCompensation(FeeWorkersCompensation feeWorkersCompensation) {
+		logger.info("FeeTypeDaoImpl -> saveFeeWorkersCompensation");
 		feeWorkersCompensation = entityManager.merge(feeWorkersCompensation);
 		return feeWorkersCompensation;
 	}
-	
+
 	@Override
 	public List<FeeWorkersCompensationDto> getFeeWcCompList(Long feeTypeId) {
 		logger.info("FeeTypeDaoImpl -> getFeeWcCompList");
 		return sessionTemplate.selectList("feeTypeSqlMap.getFeeWcCompList", feeTypeId);
 	}
-	
+
 	public void setEntityManager(EntityManager entityManager) {
 		this.entityManager = entityManager;
+	}
+
+	public void setSessionTemplate(SqlSessionTemplate sessionTemplate) {
+		this.sessionTemplate = sessionTemplate;
 	}
 
 }

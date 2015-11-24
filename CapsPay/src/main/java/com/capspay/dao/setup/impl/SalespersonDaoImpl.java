@@ -14,14 +14,13 @@ import com.capspay.dao.setup.SalespersonDao;
 import com.capspay.model.setup.Salesperson;
 
 /**
- * DB layer for ax_salesperson(Salesperson) table
  * 
  * @author pdevi
  * 
  */
 @Repository
 public class SalespersonDaoImpl implements SalespersonDao {
-	
+
 	private static final Logger logger = LoggerFactory.getLogger(SalespersonDaoImpl.class);
 
 	@PersistenceContext
@@ -36,9 +35,6 @@ public class SalespersonDaoImpl implements SalespersonDao {
 		return salespersonList;
 	}
 
-	/**
-	 * saving or update Salesperson data to database .
-	 */
 	@Override
 	public Salesperson saveOrUpdateSalesperson(Salesperson salesperson) {
 		logger.info("SalespersonDaoImpl -> saveOrUpdateSalesperson");
@@ -63,14 +59,8 @@ public class SalespersonDaoImpl implements SalespersonDao {
 		}
 
 		return salesperson;
-		
-	}
 
-	/**
-	 * to get the all Salesperson combo list
-	 * 
-	 * @author pdevi
-	 */
+	}
 
 	@Override
 	@SuppressWarnings("unchecked")
@@ -78,6 +68,7 @@ public class SalespersonDaoImpl implements SalespersonDao {
 		logger.info("SalespersonDaoImpl -> getSalespersonComboList");
 		return (List<Salesperson>) entityManager.createNamedQuery(Salesperson.GET_SALES_PERSON_COMBO_LIST).getResultList();
 	}
+
 	public void setEntityManager(EntityManager entityManager) {
 		this.entityManager = entityManager;
 	}
