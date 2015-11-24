@@ -18,18 +18,12 @@ import com.capspay.model.setup.WcGroupDetail;
 @Repository
 @SuppressWarnings("unchecked")
 public class WcGroupDetailDaoImpl implements WcGroupDetailDao {
-	
+
 	private static final Logger logger = LoggerFactory.getLogger(WcGroupDetailDaoImpl.class);
-	
+
 	@PersistenceContext
 	private EntityManager entityManager;
-	
-	/**
-	 * get all WcGroupDetail values from database and assign it to list of
-	 * WcGroupDetail dtos.
-	 */
 
-	
 	@Override
 	public List<WcGroupDetail> getWcGroupDetailList(Long wcGroupId, String state) {
 		logger.info("WcGroupDetailDaoImpl -> getWcGroupDetailList");
@@ -41,10 +35,6 @@ public class WcGroupDetailDaoImpl implements WcGroupDetailDao {
 		wcGroupDetails = resultQuery.getResultList();
 		return wcGroupDetails;
 	}
-	
-	/**
-	 * adding/updating/deleting  WcGroupDetail values to database.
-	 */
 
 	@Override
 	public WcGroupDetail saveOrUpateWcGroupDetail(WcGroupDetail wcGroupDetail) {
@@ -53,18 +43,14 @@ public class WcGroupDetailDaoImpl implements WcGroupDetailDao {
 		return wcGroupDetail;
 	}
 
-	/**
-	 * Get WcCode information based upon wcCodeId
-	 */
-	
 	@Override
-	public WcCode getWcCodeById(final Long wcCodeId){
+	public WcCode getWcCodeById(final Long wcCodeId) {
 		logger.info("WcGroupDetailDaoImpl -> getWcCodeById");
 		WcCode wcCode = new WcCode();
 		wcCode = (WcCode) entityManager.find(WcCode.class, wcCodeId);
 		return wcCode;
 	}
-	
+
 	public void setEntityManager(EntityManager entityManager) {
 		this.entityManager = entityManager;
 	}

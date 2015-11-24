@@ -18,7 +18,6 @@ import com.capspay.dto.combo.OverheadTypeComboDto;
 import com.capspay.model.setup.OverheadType;
 
 /**
- * DB layer for cc_overhead_type(Overhead Type) table
  * 
  * @author pdevi
  * 
@@ -32,7 +31,7 @@ public class OverheadTypeDaoImpl implements OverheadTypeDao {
 
 	@Autowired
 	private SqlSessionTemplate sessionTemplate;
-	
+
 	@Override
 	@SuppressWarnings("unchecked")
 	public List<OverheadType> getOverheadTypeList(Long eorId) {
@@ -44,21 +43,12 @@ public class OverheadTypeDaoImpl implements OverheadTypeDao {
 		return overheadTypeList;
 	}
 
-	/**
-	 * saving or update OverheadType data to database .
-	 */
 	@Override
 	public OverheadType saveOrUpdateOverheadType(OverheadType overheadType) {
 		logger.info("OverheadTypeDaoImpl -> saveOrUpdateOverheadType");
-		overheadType= entityManager.merge(overheadType);
+		overheadType = entityManager.merge(overheadType);
 		return overheadType;
 	}
-
-	/**
-	 * to get the all OverheadType combo list based on eor id
-	 * 
-	 * @author svangara
-	 */
 
 	@Override
 	public List<OverheadTypeComboDto> getOverheadTypeComboList(Long eorId) {
@@ -71,4 +61,9 @@ public class OverheadTypeDaoImpl implements OverheadTypeDao {
 	public void setEntityManager(EntityManager entityManager) {
 		this.entityManager = entityManager;
 	}
+
+	public void setSessionTemplate(SqlSessionTemplate sessionTemplate) {
+		this.sessionTemplate = sessionTemplate;
+	}
+
 }

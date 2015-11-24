@@ -26,6 +26,7 @@ import com.capspay.service.setup.WcGroupDetailService;
 
 @RestController
 public class WcGroupDetailsController extends ErrorHandlingController {
+	
 	private static final Logger logger = LoggerFactory.getLogger(WcGroupDetailsController.class);
 	
 	@Autowired
@@ -40,8 +41,8 @@ public class WcGroupDetailsController extends ErrorHandlingController {
 	@RequestMapping(value = "/wcGroupDetailsController/getWcGroupDetailList", method = RequestMethod.GET)
 	public @ResponseBody
 	List<WcGroupDetailDto> getWcGroupDetailList(Long wcGroupId, String state) throws Exception {
-		List<WcGroupDetailDto> wcGroupDetailDtoList = new ArrayList<WcGroupDetailDto>();
 		logger.info("WcGroupDetailController -> getWcGroupDetailList");
+		List<WcGroupDetailDto> wcGroupDetailDtoList = new ArrayList<WcGroupDetailDto>();
 		try {
 			wcGroupDetailDtoList = wcGroupDetailService.getWcGroupDetailList(wcGroupId, state);
 			return wcGroupDetailDtoList;
@@ -57,8 +58,8 @@ public class WcGroupDetailsController extends ErrorHandlingController {
 	@RequestMapping(value = "/wcGroupDetailsController/saveOrUpateWcGroupDetail", method = RequestMethod.POST, headers = "Accept=application/json")
 	public @ResponseBody
 	WcGroupDetailDto saveOrUpateWcGroupDetail(@RequestBody WcGroupDetailDto wcGroupDetailDto) throws Exception {
+		logger.info("WcGroupDetailController -> saveOrUpateWcGroupDetail");
 		try {
-			logger.info("WcGroupDetailController -> saveOrUpateWcGroupDetail");
 			wcGroupDetailDto = this.wcGroupDetailService.saveOrUpateWcGroupDetail(wcGroupDetailDto);
 			return wcGroupDetailDto;
 		} catch (Exception e) {

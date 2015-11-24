@@ -26,6 +26,7 @@ import com.capspay.service.setup.DeductionLimitService;
 
 @RestController
 public class DeductionLimitController extends ErrorHandlingController {
+	
 	private static final Logger logger = LoggerFactory.getLogger(DeductionLimitController.class);
 	
 	@Autowired
@@ -38,8 +39,8 @@ public class DeductionLimitController extends ErrorHandlingController {
 	 */
 	@RequestMapping(value = "/deductionLimitController/getDeductionLimitList", method = RequestMethod.GET)
 	public @ResponseBody List<DeductionLimitDto> getDeductionLimitList() throws Exception {
-		List<DeductionLimitDto> deductionLimitDto = new ArrayList<DeductionLimitDto>();
 		logger.info("DeductionLimitController -> getDeductionLimitList");
+		List<DeductionLimitDto> deductionLimitDto = new ArrayList<DeductionLimitDto>();
 		try {
 			deductionLimitDto = deductionLimitService.getDeductionLimitList();
 			return deductionLimitDto;

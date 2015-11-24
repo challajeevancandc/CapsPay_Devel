@@ -13,11 +13,11 @@ import com.capspay.dao.setup.BenefitGroupDao;
 import com.capspay.model.setup.BenefitGroup;
 
 /**
- * DB layer for cc_benefit_group(BenefitGroup) table
  * 
  * @author pdevi
  * 
  */
+
 @Repository
 public class BenefitGroupDaoImpl implements BenefitGroupDao {
 	private static final Logger logger = LoggerFactory.getLogger(BenefitGroupDaoImpl.class);
@@ -32,21 +32,12 @@ public class BenefitGroupDaoImpl implements BenefitGroupDao {
 		return (List<BenefitGroup>) entityManager.createNamedQuery(BenefitGroup.GET_BENEFIT_GROUP_LIST).getResultList();
 	}
 
-	/**
-	 * saving or update BenefitGroup data to database .
-	 */
 	@Override
 	public BenefitGroup saveOrUpdateBenefitGroup(BenefitGroup benefitGroup) {
 		logger.info("BenefitGroupDaoImpl -> saveOrUpdateBenefitGroup");
 		benefitGroup = entityManager.merge(benefitGroup);
 		return benefitGroup;
 	}
-
-	/**
-	 * to get the all BenefitGroup combo list
-	 * 
-	 * @author svangara
-	 */
 
 	@Override
 	@SuppressWarnings("unchecked")

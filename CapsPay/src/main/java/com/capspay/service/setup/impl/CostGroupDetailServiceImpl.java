@@ -23,17 +23,17 @@ import com.capspay.service.setup.CostGroupDetailService;
 
 /**
  * @author jgosala
- *
+ * 
  */
 @Service(value = "costGroupDetailService")
 @Transactional
 public class CostGroupDetailServiceImpl extends ConcurrencyControllServiceUtility implements CostGroupDetailService {
 
 	private static final Logger logger = LoggerFactory.getLogger(CostGroupDetailServiceImpl.class);
-	
+
 	@Autowired
 	CostGroupDetailDao costGroupDetailDao;
-	
+
 	@Override
 	public List<CostGroupDetailDto> getCostGroupCostCodeList(Long eorId, Long costGroupId, String tk1Value, Long categoryTypeId) {
 		String tk2Value = "%";
@@ -47,22 +47,23 @@ public class CostGroupDetailServiceImpl extends ConcurrencyControllServiceUtilit
 			categoryTypeId = 0L;
 		}
 		List<CostGroupDetailDto> costGroupDetailList = costGroupDetailDao.getCostGroupDetailList(eorId, costGroupId, tk1Value, categoryTypeId, tk2Value, tk3Value, tk4Value, tk5Value);
-		logger.info("CostGroupDetailServiceImpl -> getCostGroupDetailList testubg");
+		logger.info("CostGroupDetailServiceImpl -> getCostGroupDetailList");
 		return costGroupDetailList;
 	}
-	
+
 	@Override
 	public List<CostGroupOverHeadDto> getCostGroupOverHeadList(Long costGroupId, Long eorId, Long categoryTypeId) {
 		logger.info("CostGroupDetailServiceImpl -> getCostGroupOverHeadList");
 		List<CostGroupOverHeadDto> costGroupOverHeadList = costGroupDetailDao.getCostGroupOverHeadList(costGroupId, eorId, categoryTypeId);
 		return costGroupOverHeadList;
 	}
-	
+
 	@Override
 	public CostGroupOverHeadDto saveOrUpdateCostGroupOverHead(CostGroupOverHeadDto costGroupOverHeadDto) {
+		logger.info("CostGroupServiceImpl -> saveOrUpdateCostGroupOverHead");
 		CostGroupOverHead costGroupOverHead = new CostGroupOverHead();
 		BeanUtils.copyProperties(costGroupOverHeadDto, costGroupOverHead);
-		
+
 		if (costGroupOverHead.getCostGroupOverheadTypeId() == null || costGroupOverHead.getCostGroupOverheadTypeId() <= 0) {
 			costGroupOverHead.setCostGroupOverheadTypeId(null);
 			costGroupOverHead.setUpdateCount(0);
@@ -70,9 +71,7 @@ public class CostGroupDetailServiceImpl extends ConcurrencyControllServiceUtilit
 			costGroupOverHead.setUpdateCount(costGroupOverHeadDto.getUpdateCount() + 1);
 		}
 		costGroupOverHead.setUpdateDatetime(new Date());
-		
-		logger.info("CostGroupServiceImpl -> saveOrUpdateCostGroup");		
-		costGroupOverHead = this.costGroupDetailDao.saveOrUpdateCostGroupOverHead(costGroupOverHead);		
+		costGroupOverHead = this.costGroupDetailDao.saveOrUpdateCostGroupOverHead(costGroupOverHead);
 		BeanUtils.copyProperties(costGroupOverHead, costGroupOverHeadDto);
 		return costGroupOverHeadDto;
 	}
@@ -82,15 +81,16 @@ public class CostGroupDetailServiceImpl extends ConcurrencyControllServiceUtilit
 		CostGroupDetail costGroupDetail = new CostGroupDetail();
 		CostCodeDto costCodeDto = new CostCodeDto();
 		try {
-			if (costGroupDetailDto.getCostGroupDetailId() != null&& costGroupDetailDto.getCostGroupDetailId() > 0) {
+			if (costGroupDetailDto.getCostGroupDetailId() != null && costGroupDetailDto.getCostGroupDetailId() > 0) {
 				costGroupDetail = getEntityById(CostGroupDetail.class, costGroupDetailDto.getCostGroupDetailId());
 				checkConcurrencyControl(costGroupDetail.getUpdateCount(), costGroupDetailDto.getUpdateCount());
 			}
 			BeanUtils.copyProperties(costGroupDetailDto, costGroupDetail);
-			
+
 			Long costCodeId = 0L;
-			if (costGroupDetail.getCostGroupDetailId() == null || costGroupDetail.getCostGroupDetailId() <= 0) {
-				costCodeDto = costGroupDetailDao.checkCostCodeId(costGroupDetailDto.getEorId(),	costGroupDetailDto.getTk1Value(), costGroupDetailDto.getAccountType());
+			if (costGroupDetail.getCostGroupDetailId() == null
+					|| costGroupDetail.getCostGroupDetailId() <= 0) {
+				costCodeDto = costGroupDetailDao.checkCostCodeId(costGroupDetailDto.getEorId(), costGroupDetailDto.getTk1Value(), costGroupDetailDto.getAccountType());
 				if (costCodeDto == null || costCodeDto.getCostCodeId() == 0) {
 					CostCode code = new CostCode();
 					code.setCostCodeId(null);
@@ -113,7 +113,7 @@ public class CostGroupDetailServiceImpl extends ConcurrencyControllServiceUtilit
 			}
 			logger.info("CostGroupServiceImpl -> saveOrUpdateCostGroup");
 			Long cnt = 0L;
-			
+
 			if (costGroupDetail.getCostGroupDetailId() == null || costGroupDetail.getCostGroupDetailId() <= 0) {
 				costGroupDetail.setCostGroupDetailId(null);
 				costGroupDetail.setUpdateCount(0);
@@ -125,23 +125,25 @@ public class CostGroupDetailServiceImpl extends ConcurrencyControllServiceUtilit
 					return costGroupDetailDto;
 				} else {
 					costGroupDetail = this.costGroupDetailDao.saveOrUpdateCostGroupDetail(costGroupDetail);
-//					BeanUtils.copyProperties(costGroupDetail, costGroupDetailDto);
+					// BeanUtils.copyProperties(costGroupDetail,
+					// costGroupDetailDto);
 				}
 			} else {
 				costGroupDetail.setUpdateCount(costGroupDetailDto.getUpdateCount() + 1);
 				costGroupDetail.setUpdateDatetime(new Date());
 				costGroupDetail = this.costGroupDetailDao.saveOrUpdateCostGroupDetail(costGroupDetail);
-//				BeanUtils.copyProperties(costGroupDetail, costGroupDetailDto);
+				// BeanUtils.copyProperties(costGroupDetail,
+				// costGroupDetailDto);
 			}
 			BeanUtils.copyProperties(costGroupDetail, costGroupDetailDto);
-//			 }
+			// }
 			return costGroupDetailDto;
 		} catch (Exception e) {
 			e.printStackTrace();
 			throw e;
 		}
 	}
-	
+
 	public void setCostGroupDetailDao(CostGroupDetailDao costGroupDetailDao) {
 		this.costGroupDetailDao = costGroupDetailDao;
 	}

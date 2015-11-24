@@ -22,8 +22,6 @@ import com.capspay.service.common.ConcurrencyControllServiceUtility;
 import com.capspay.service.setup.FeeTypeService;
 
 /**
- * This service class performs CRUD operation for the cf_fee_type(setup FeeType)
- * table
  * 
  * @author svangara
  * 
@@ -37,13 +35,8 @@ public class FeeTypeServiceImpl extends ConcurrencyControllServiceUtility implem
 	@Autowired
 	FeeTypeDao feeTypeDao;
 
-	/**
-	 * get all FeeType values from database and assign it to list of FeeType
-	 * dtos.
-	 * @throws Exception 
-	 */
 	@Override
-	public List<FeeTypeDto> getFeeTypeList(Integer page,Integer startIndex, Integer pageSize, String sortColumn, String sortDirection, String filter) throws Exception {
+	public List<FeeTypeDto> getFeeTypeList(Integer page, Integer startIndex, Integer pageSize, String sortColumn, String sortDirection, String filter) throws Exception {
 		logger.info("FeeTypeServiceImpl -> getFeeTypeList");
 		try {
 			return feeTypeDao.getFeeTypeList(page, startIndex, pageSize, sortColumn, sortDirection, filter);
@@ -53,10 +46,6 @@ public class FeeTypeServiceImpl extends ConcurrencyControllServiceUtility implem
 		}
 	}
 
-	/**
-	 * method to get total count of FeeType
-	 * @throws Exception 
-	 */
 	@Override
 	public Long getTotalFeeType(String filter) throws Exception {
 		logger.info("FeeTypeServiceImpl -> getTotalFeeType");
@@ -68,20 +57,18 @@ public class FeeTypeServiceImpl extends ConcurrencyControllServiceUtility implem
 		}
 	}
 
-	/**
-	 * adding/updating setup FeeType values to database.
-	 * @throws Exception 
-	 */
-
 	@Override
 	public FeeTypeDto saveOrUpdateFeeType(FeeTypeDto feeTypeDto) throws Exception {
 		logger.info("FeeTypeServiceImpl -> saveOrUpdateFeeType");
-		
+
 		try {
 			FeeType feeType = new FeeType();
-			if (feeTypeDto.getFeeTypeId() != null && feeTypeDto.getFeeTypeId() > 0) {
-				feeType = getEntityById(FeeType.class, feeTypeDto.getFeeTypeId());
-				checkConcurrencyControl(feeType.getUpdateCount(), feeTypeDto.getUpdateCount());
+			if (feeTypeDto.getFeeTypeId() != null
+					&& feeTypeDto.getFeeTypeId() > 0) {
+				feeType = getEntityById(FeeType.class,
+						feeTypeDto.getFeeTypeId());
+				checkConcurrencyControl(feeType.getUpdateCount(),
+						feeTypeDto.getUpdateCount());
 			}
 			BeanUtils.copyProperties(feeTypeDto, feeType);
 			if (feeType.getFeeTypeId() == null || feeType.getFeeTypeId() < 1) {
@@ -90,7 +77,8 @@ public class FeeTypeServiceImpl extends ConcurrencyControllServiceUtility implem
 				feeType.setCreateDatetime(new Date());
 			} else {
 				feeType.setUpdateCount(feeTypeDto.getUpdateCount() + 1);
-				feeTypeDao.deleteAllFeeWorkersCompensations(feeTypeDto.getFeeTypeId());
+				feeTypeDao.deleteAllFeeWorkersCompensations(feeTypeDto
+						.getFeeTypeId());
 			}
 			feeType.setIsBasedOnLocation(0);
 			feeType.setIsReplaceBillingTaxes(0);
@@ -100,22 +88,31 @@ public class FeeTypeServiceImpl extends ConcurrencyControllServiceUtility implem
 
 			BeanUtils.copyProperties(feeType, feeTypeDto);
 			if (feeTypeDto.getIsBasedOnWorkersCompensationType() == 1) {
-				if (feeTypeDto.getFeeWorkersCompensationDtoList() != null && !feeTypeDto.getFeeWorkersCompensationDtoList().isEmpty()) {
+				if (feeTypeDto.getFeeWorkersCompensationDtoList() != null
+						&& !feeTypeDto.getFeeWorkersCompensationDtoList()
+								.isEmpty()) {
 					List<FeeWorkersCompensationDto> workersCompensationDtoList = new ArrayList<FeeWorkersCompensationDto>();
-					for (FeeWorkersCompensationDto workersCompensationDto : feeTypeDto.getFeeWorkersCompensationDtoList()) {
+					for (FeeWorkersCompensationDto workersCompensationDto : feeTypeDto
+							.getFeeWorkersCompensationDtoList()) {
 						FeeWorkersCompensation workersCompensation = new FeeWorkersCompensation();
-						if (workersCompensationDto.getFeeTypeId() == null || workersCompensationDto.getFeeTypeId() < 1) {
-							workersCompensationDto.setFeeTypeId(feeType.getFeeTypeId());
+						if (workersCompensationDto.getFeeTypeId() == null
+								|| workersCompensationDto.getFeeTypeId() < 1) {
+							workersCompensationDto.setFeeTypeId(feeType
+									.getFeeTypeId());
 						}
-						BeanUtils.copyProperties(workersCompensationDto, workersCompensation);
+						BeanUtils.copyProperties(workersCompensationDto,
+								workersCompensation);
 						workersCompensation.setUpdateCount(0);
 						workersCompensation.setCreateDatetime(new Date());
 						workersCompensation.setUpdateDatetime(new Date());
-						workersCompensation = feeTypeDao.saveFeeWorkersCompensation(workersCompensation);
-						BeanUtils.copyProperties(workersCompensation, workersCompensationDto);
+						workersCompensation = feeTypeDao
+								.saveFeeWorkersCompensation(workersCompensation);
+						BeanUtils.copyProperties(workersCompensation,
+								workersCompensationDto);
 						workersCompensationDtoList.add(workersCompensationDto);
 					}
-					feeTypeDto.setFeeWorkersCompensationDtoList(workersCompensationDtoList);
+					feeTypeDto
+							.setFeeWorkersCompensationDtoList(workersCompensationDtoList);
 				}
 			}
 			return feeTypeDto;
@@ -126,14 +123,9 @@ public class FeeTypeServiceImpl extends ConcurrencyControllServiceUtility implem
 
 	}
 
-	/**
-	 * to get the all FeeType Combo list
-	 * 
-	 * @author svangara
-	 */
-
 	@Override
-	public List<FeeTypeComboDto> getFeeTypeComboList(String feeType, Long feeTypeId, Integer isGlBreakdown) throws Exception {
+	public List<FeeTypeComboDto> getFeeTypeComboList(String feeType,
+			Long feeTypeId, Integer isGlBreakdown) throws Exception {
 		logger.info("LocationServiceImpl -> getFeeTypeComboList");
 		List<FeeTypeComboDto> feeTypeComboList = new ArrayList<FeeTypeComboDto>();
 		try {
@@ -141,15 +133,17 @@ public class FeeTypeServiceImpl extends ConcurrencyControllServiceUtility implem
 				feeType = "%";
 			}
 			isGlBreakdown = 0;
-			feeTypeComboList = feeTypeDao.getFeeTypeComboList(feeType, feeTypeId, isGlBreakdown);
+			feeTypeComboList = feeTypeDao.getFeeTypeComboList(feeType,
+					feeTypeId, isGlBreakdown);
 		} catch (Exception e) {
 			e.printStackTrace();
 		}
 		return feeTypeComboList;
 	}
-	
+
 	@Override
-	public List<FeeWorkersCompensationDto> getFeeWcCompList(Long feeTypeId) throws Exception {
+	public List<FeeWorkersCompensationDto> getFeeWcCompList(Long feeTypeId)
+			throws Exception {
 		logger.info("LocationServiceImpl -> getFeeWcCompList");
 		try {
 			return feeTypeDao.getFeeWcCompList(feeTypeId);
@@ -158,11 +152,9 @@ public class FeeTypeServiceImpl extends ConcurrencyControllServiceUtility implem
 			throw e;
 		}
 	}
-	
+
 	public void setFeeTypeDao(FeeTypeDao feeTypeDao) {
 		this.feeTypeDao = feeTypeDao;
 	}
 
-	
-	
 }

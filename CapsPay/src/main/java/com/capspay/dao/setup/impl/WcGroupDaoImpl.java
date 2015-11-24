@@ -18,19 +18,18 @@ import com.capspay.dto.combo.WcGroupComboDto;
 import com.capspay.model.setup.WcGroup;
 
 /**
- * DB layer for cf_wc_group(WcGroup) table
  * 
  * @author svangara
  * 
  */
 @Repository
 public class WcGroupDaoImpl implements WcGroupDao {
-	
+
 	private static final Logger logger = LoggerFactory.getLogger(WcGroupDaoImpl.class);
 
 	@PersistenceContext
 	private EntityManager entityManager;
-	
+
 	@Autowired
 	private SqlSessionTemplate sessionTemplate;
 
@@ -43,9 +42,6 @@ public class WcGroupDaoImpl implements WcGroupDao {
 		return wcGroupList;
 	}
 
-	/**
-	 * saving or update WcGroup data to database .
-	 */
 	@Override
 	public WcGroup saveOrUpdateWcGroup(WcGroup wcGroup) {
 		logger.info("WcGroupDaoImpl -> saveOrUpdateWcGroup");
@@ -61,15 +57,8 @@ public class WcGroupDaoImpl implements WcGroupDao {
 		}
 		return wcGroup;
 	}
-	
-	/**
-	 * This method is used to check wc group already exist or not before creating new one
-	 * @param wcGroup
-	 * @return
-	 */
-	
-	public Long checkWcGroupExistsOrNot(WcGroup wcGroup)
-	{
+
+	public Long checkWcGroupExistsOrNot(WcGroup wcGroup) {
 		logger.info("WcGroupDaoImpl -> checkWcGroupExistsOrNot");
 		Long cnt = 0L;
 		Query query = null;
@@ -83,12 +72,6 @@ public class WcGroupDaoImpl implements WcGroupDao {
 		cnt = ((Number) query.getSingleResult()).longValue();
 		return cnt;
 	}
-
-	/**
-	 * to get the all WcGroup combo list
-	 * 
-	 * @author svangara
-	 */
 
 	@Override
 	public List<WcGroupComboDto> getWcGroupComboList() {
@@ -109,5 +92,5 @@ public class WcGroupDaoImpl implements WcGroupDao {
 	public void setSessionTemplate(SqlSessionTemplate sessionTemplate) {
 		this.sessionTemplate = sessionTemplate;
 	}
-	
+
 }

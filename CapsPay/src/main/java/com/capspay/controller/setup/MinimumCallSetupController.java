@@ -45,7 +45,6 @@ public class MinimumCallSetupController extends ErrorHandlingController {
 		try {
 			minimumCallSetupDto = minimumCallSetupService.getMinimumCallSetupList(contractId);
 			return minimumCallSetupDto;
-
 		} catch (Exception e) {
 			throw e;
 		}

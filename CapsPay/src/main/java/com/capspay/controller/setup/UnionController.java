@@ -47,7 +47,6 @@ public class UnionController extends ErrorHandlingController {
 		} catch (Exception e) {
 			throw e;
 		}
-		
 	}
 
 	// For adding/Updating/Deleting(means just update deleted column)
@@ -98,7 +97,7 @@ public class UnionController extends ErrorHandlingController {
 	@RequestMapping(value = "/unionController/getUnionComboListByContractType", method = RequestMethod.GET)
 	public @ResponseBody
 	List<UnionComboDto> getUnionComboListByContractType(final String contractType) throws Exception {
-		logger.info("UnionController -> getUnionComboList");
+		logger.info("UnionController -> getUnionComboListByContractType");
 		List<UnionComboDto> unionComboDtoListByContractType = new ArrayList<UnionComboDto>();
 		try {
 			unionComboDtoListByContractType = this.unionService.getUnionComboListByContractType(contractType);

@@ -19,24 +19,19 @@ import com.capspay.model.setup.ContractUnionSchedule;
 
 /**
  * @author apuppala
- *
+ * 
  */
 @Repository
 public class ContractUnionScheduleDaoImpl implements ContractUnionScheduleDao {
-	
+
 	private static final Logger logger = LoggerFactory.getLogger(ContractUnionScheduleDaoImpl.class);
-	
-	@PersistenceContext	
+
+	@PersistenceContext
 	EntityManager entityManager;
-	
+
 	@Autowired
 	private SqlSessionTemplate sessionTemplate;
 
-	/**
-	 * get all Contract Union Schedule list of Setup section(admin)
-	 * 
-	 * @return
-	 */
 	@Override
 	public List<ContractUnionScheduleDto> getContractUnionScheduleList(final Long contractUnionId) {
 		logger.info("ContractUnionScheduleDaoImpl -> getContractUnionScheduleList");
@@ -45,22 +40,12 @@ public class ContractUnionScheduleDaoImpl implements ContractUnionScheduleDao {
 		return contractUnionScheduleDtoList;
 	}
 
-	/**
-	 * For adding/Updating/Deleting Contract Union Schedule
-	 * 
-	 */
 	@Override
 	public ContractUnionSchedule saveOrUpdateContractUnionSchedule(ContractUnionSchedule contractUnionSchedule) {
 		logger.info("ContractUnionScheduleDaoImpl -> saveOrUpdateContractUnionSchedule");
 		contractUnionSchedule = entityManager.merge(contractUnionSchedule);
 		return contractUnionSchedule;
 	}
-	
-	/**
-	 * to get the all Contract Union Schedule combo list by contractUnionId
-	 * 
-	 * @author svangara
-	 */
 
 	@Override
 	public List<ContractUnionScheduleComboDto> getContractUnionScheduleComboListByUnionId(Long contractUnionId) {
@@ -69,11 +54,7 @@ public class ContractUnionScheduleDaoImpl implements ContractUnionScheduleDao {
 		contractUnionScheduleComboListByUnionId = sessionTemplate.selectList("contractUnionSheduleSqlMap.getContractUnionScheduleComboListByContractUnionId", contractUnionId);
 		return contractUnionScheduleComboListByUnionId;
 	}
-	
-	/**
-	 * To check contract union schedule is in use or not
-	 */
-	
+
 	@Override
 	public Long checkContractUnionScheduleIsInUseOrNot(final Long contractUnionScheduleId) {
 		logger.info("ContractUnionScheduleDaoImpl -> checkContractUnionScheduleIsInUseOrNot");
@@ -91,7 +72,5 @@ public class ContractUnionScheduleDaoImpl implements ContractUnionScheduleDao {
 	public void setSessionTemplate(SqlSessionTemplate sessionTemplate) {
 		this.sessionTemplate = sessionTemplate;
 	}
-
-	
 
 }

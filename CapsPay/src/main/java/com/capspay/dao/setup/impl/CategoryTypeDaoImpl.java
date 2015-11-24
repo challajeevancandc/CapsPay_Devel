@@ -20,7 +20,6 @@ import com.capspay.dto.combo.CategoryTypeComboDto;
 import com.capspay.model.setup.CategoryType;
 
 /**
- * DB layer for cc_cat_type(CategoryType) table
  * 
  * @author pdevi
  * 
@@ -31,7 +30,7 @@ public class CategoryTypeDaoImpl implements CategoryTypeDao {
 
 	@PersistenceContext
 	private EntityManager entityManager;
-	
+
 	@Autowired
 	private SqlSessionTemplate sessionTemplate;
 
@@ -42,25 +41,16 @@ public class CategoryTypeDaoImpl implements CategoryTypeDao {
 		List<CategoryType> categoryTypeList = new ArrayList<CategoryType>();
 		Query resultQuery = entityManager.createNamedQuery(CategoryType.GET_CATEGORY_TYPE_LIST);
 		resultQuery.setParameter("eorId", eorId);
-		categoryTypeList =  resultQuery.getResultList();
+		categoryTypeList = resultQuery.getResultList();
 		return categoryTypeList;
 	}
 
-	/**
-	 * saving or update CategoryType data to database .
-	 */
 	@Override
 	public CategoryType saveOrUpdateCategoryType(CategoryType categoryType) {
 		logger.info("CategoryTypeDaoImpl -> saveOrUpdateCategoryType");
 		categoryType = entityManager.merge(categoryType);
 		return categoryType;
 	}
-
-	/**
-	 * to get the all CategoryType combo list based on eor id
-	 * 
-	 * @author svangara
-	 */
 
 	@Override
 	public List<CategoryTypeComboDto> getCategoryTypeComboList(Long eorId) {
@@ -69,28 +59,22 @@ public class CategoryTypeDaoImpl implements CategoryTypeDao {
 		categoryTypeComboDtoList = sessionTemplate.selectList("categoryTypeComboSqlMap.getCategoryTypeComboList", eorId);
 		return categoryTypeComboDtoList;
 	}
-	
-	/**
-	 * to get the all CategoryType combo list based on eor id,and cost group id
-	 * 
-	 * @author svangara
-	 */
 
 	@Override
 	public List<CategoryTypeComboDto> getCategoryTypeComboListByCostGroup(Long eorId, Long costGroupId) {
-		logger.info("CategoryTypeDaoImpl -> getCategoryTypeComboList");
+		logger.info("CategoryTypeDaoImpl -> getCategoryTypeComboListByCostGroup");
 		List<CategoryTypeComboDto> categoryTypeComboDtoList = new ArrayList<CategoryTypeComboDto>();
 		Map<String, Object> params = new HashMap<String, Object>();
 		params.put("eorId", eorId);
 		params.put("costGroupId", costGroupId);
-		categoryTypeComboDtoList = sessionTemplate.selectList("categoryTypeComboSqlMap.getCategoryTypeComboListByCostGroup", params);
+		categoryTypeComboDtoList = sessionTemplate.selectList("categoryTypeComboSqlMap.getCategoryTypeComboListByCostGroup",params);
 		return categoryTypeComboDtoList;
 	}
 
 	public void setEntityManager(EntityManager entityManager) {
 		this.entityManager = entityManager;
 	}
-	
+
 	public void setSessionTemplate(SqlSessionTemplate sessionTemplate) {
 		this.sessionTemplate = sessionTemplate;
 	}

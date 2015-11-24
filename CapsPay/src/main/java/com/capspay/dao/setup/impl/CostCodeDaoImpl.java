@@ -20,7 +20,7 @@ import com.capspay.dto.combo.CostCodeComboDto;
 @Repository
 public class CostCodeDaoImpl implements CostCodeDao {
 	private static final Logger logger = LoggerFactory.getLogger(CostCodeDaoImpl.class);
-	
+
 	@PersistenceContext
 	private EntityManager entityManager;
 
@@ -28,7 +28,7 @@ public class CostCodeDaoImpl implements CostCodeDao {
 	private SqlSessionTemplate sessionTemplate;
 
 	@Override
-	public List<CostCodeComboDto> getCostCodeComboList(String tk1Value,String tk2Value, String tk3Value, String tk4Value, String tk5Value) {
+	public List<CostCodeComboDto> getCostCodeComboList(String tk1Value, String tk2Value, String tk3Value, String tk4Value, String tk5Value) {
 		logger.info("CostCodeDaoImpl -> getCostCodeComboList");
 		List<CostCodeComboDto> costCodeComboDtoList = new ArrayList<CostCodeComboDto>();
 		Map<String, Object> params = new HashMap<String, Object>();
@@ -48,5 +48,5 @@ public class CostCodeDaoImpl implements CostCodeDao {
 	public void setSessionTemplate(SqlSessionTemplate sessionTemplate) {
 		this.sessionTemplate = sessionTemplate;
 	}
-	
+
 }

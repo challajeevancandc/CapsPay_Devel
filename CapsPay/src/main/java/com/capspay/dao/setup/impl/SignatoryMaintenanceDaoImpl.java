@@ -14,7 +14,6 @@ import com.capspay.dao.setup.SignatoryMaintenanceDao;
 import com.capspay.model.setup.SignatoryMaintenance;
 
 /**
- * DB layer for aa_signatory(SignatoryMaintenance) table
  * 
  * @author svangara
  * 
@@ -35,9 +34,6 @@ public class SignatoryMaintenanceDaoImpl implements SignatoryMaintenanceDao {
 		return (List<SignatoryMaintenance>) resultQuery.getResultList();
 	}
 
-	/**
-	 * saving or update SignatoryMaintenance data to database .
-	 */
 	@Override
 	public SignatoryMaintenance saveOrUpdateSignatoryMaintenance(SignatoryMaintenance signatoryMaintenance) {
 		logger.info("SignatoryMaintenanceDaoImpl -> saveOrUpdateSignatoryMaintenance");

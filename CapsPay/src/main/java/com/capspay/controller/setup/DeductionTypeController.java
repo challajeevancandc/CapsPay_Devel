@@ -28,6 +28,7 @@ import com.capspay.service.setup.DeductionTypeService;
 
 @RestController
 public class DeductionTypeController extends ErrorHandlingController {
+	
 	private static final Logger logger = LoggerFactory.getLogger(DeductionTypeController.class);
 	
 	@Autowired
@@ -42,8 +43,8 @@ public class DeductionTypeController extends ErrorHandlingController {
 	@RequestMapping(value = "/deductionTypeController/getDeductionTypeList", method = RequestMethod.GET)
 	public @ResponseBody
 	List<DeductionTypeDto> getDeductionTypeList(@Param("deductionClassId") Long deductionClassId) throws Exception{
-		List<DeductionTypeDto> deductionTypeListDto = new ArrayList<DeductionTypeDto>();
 		logger.info("DeductionTypeController -> getDeductionTypeList");
+		List<DeductionTypeDto> deductionTypeListDto = new ArrayList<DeductionTypeDto>();
 		try {
 			deductionTypeListDto = deductionTypeService.getDeductionTypeList(deductionClassId);
 			return deductionTypeListDto;

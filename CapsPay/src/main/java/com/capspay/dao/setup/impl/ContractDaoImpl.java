@@ -20,7 +20,6 @@ import com.capspay.dto.setup.ContractDto;
 import com.capspay.model.setup.Contract;
 
 /**
- * DB layer for hg_contract(contracts) table
  * 
  * @author pdevi
  * 
@@ -31,7 +30,7 @@ public class ContractDaoImpl implements ContractDao {
 
 	@PersistenceContext
 	private EntityManager entityManager;
-	
+
 	@Autowired
 	private SqlSessionTemplate sessiontemplate;
 
@@ -41,54 +40,17 @@ public class ContractDaoImpl implements ContractDao {
 		return sessiontemplate.selectList("contractSqlMap.getContractList");
 	}
 
-	public Long getTotalContracts(String filter) {
-		/*
-		 * Session session = this.sessionFactory.getCurrentSession(); Criteria
-		 * criteria = session.createCriteria(Contract.class);
-		 * criteria.add(Restrictions.ne("deleted", 1)); if (filter != null) {
-		 * JsonElement root = new JsonParser().parse(filter); JsonArray
-		 * jsonArray = root.getAsJsonArray(); JsonObject jsonObject =
-		 * jsonArray.get(0).getAsJsonObject(); String operator =
-		 * jsonObject.get("operator").getAsString(); String value =
-		 * jsonObject.get("value").getAsString(); String property =
-		 * jsonObject.get("property").getAsString();
-		 * 
-		 * if (operator.equalsIgnoreCase("like")) {
-		 * criteria.add(Restrictions.like(property, value, MatchMode.ANYWHERE));
-		 * } } logger.info("ContractDaoImpl -> getTotalContracts"); Long
-		 * totalResult = ((Long) criteria.setProjection(
-		 * Projections.rowCount()).uniqueResult()).longValue();
-		 */
-		return null;
-
-	}
-
-	/**
-	 * saving or update contract data to database .
-	 */
 	@Override
 	public Contract saveOrUpdateContract(Contract contract) {
 		logger.info("ContractDaoImpl -> saveOrUpdateContract");
 		return entityManager.merge(contract);
 	}
-	
 
-	/**
-	 * Method to check contract is in use or not before delete
-	 * @param contractId
-	 * @return
-	 */
 	@Override
 	public Integer isContractInUse(final Long contractId) {
 		logger.info("ContractDaoImpl -> isContractInUse");
 		return sessiontemplate.selectOne("contractSqlMap.isContractInUse", contractId);
 	}
-	
-	/**
-	 * to get the all Contract Combo list
-	 * 
-	 * @author kshahu
-	 */
 
 	@SuppressWarnings("unchecked")
 	@Override
@@ -106,7 +68,7 @@ public class ContractDaoImpl implements ContractDao {
 		query.setParameter("updateUser", updateUser);
 		query.executeUpdate();
 	}
-	
+
 	@Override
 	public List<ContractComboDto> getContractComboListForClient(Long clientId, String contractType, Long projectId) {
 		logger.info("ContractDaoImpl -> getContractComboListForClient");
@@ -116,11 +78,13 @@ public class ContractDaoImpl implements ContractDao {
 		parameterMap.put("projectId", projectId);
 		return sessiontemplate.selectList("contractSqlMap.getContractComboListForClient", parameterMap);
 	}
-	
+
 	public void setEntityManager(EntityManager entityManager) {
 		this.entityManager = entityManager;
 	}
 
+	public void setSessiontemplate(SqlSessionTemplate sessiontemplate) {
+		this.sessiontemplate = sessiontemplate;
+	}
 	
-
 }

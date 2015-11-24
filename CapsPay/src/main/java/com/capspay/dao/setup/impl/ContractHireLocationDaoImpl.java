@@ -22,9 +22,6 @@ public class ContractHireLocationDaoImpl implements ContractHireLocationDao {
 	@PersistenceContext
 	private EntityManager entityManager;
 
-	/**
-	 * Get Contract Hire Location list 
-	 */
 	@SuppressWarnings("unchecked")
 	@Override
 	public List<ContractHireLocation> getContractHireLocationsList(Long contractId) {
@@ -32,31 +29,23 @@ public class ContractHireLocationDaoImpl implements ContractHireLocationDao {
 		List<ContractHireLocation> contractHireLocationList = new ArrayList<ContractHireLocation>();
 		Query resultQuery = entityManager.createNamedQuery(ContractHireLocation.GET_CONTRACT_HIRE_LOCATION_LIST);
 		resultQuery.setParameter("contractId", contractId);
-		contractHireLocationList =  resultQuery.getResultList();
+		contractHireLocationList = resultQuery.getResultList();
 		return contractHireLocationList;
-		
+
 	}
-	
-	/**
-	 * Save or update Contract Hire Location
-	 */
-	
+
 	@Override
-	public ContractHireLocation saveOrUpdateContractHireLocation(ContractHireLocation contractHireLocation){
+	public ContractHireLocation saveOrUpdateContractHireLocation(ContractHireLocation contractHireLocation) {
 		logger.info("ContractHireLocationDaoImpl -> saveOrUpdateContractHireLocation");
 		contractHireLocation = entityManager.merge(contractHireLocation);
 		return contractHireLocation;
 	}
-	
-	/**
-	 * Get Hire Location information based upon hireLocationId
-	 */
-	
+
 	@Override
-	public HireLocation getHireLocationById(final Long hireLocationId){
+	public HireLocation getHireLocationById(final Long hireLocationId) {
 		logger.info("ContractHireLocationDaoImpl -> getHireLocationById");
 		HireLocation hireLocation = new HireLocation();
-		hireLocation = (HireLocation)entityManager.find(HireLocation.class, hireLocationId);
+		hireLocation = (HireLocation) entityManager.find(HireLocation.class, hireLocationId);
 		return hireLocation;
 	}
 

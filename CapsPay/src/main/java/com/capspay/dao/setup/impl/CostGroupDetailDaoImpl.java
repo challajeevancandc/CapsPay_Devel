@@ -24,7 +24,7 @@ import com.capspay.model.setup.CostGroupOverHead;
 
 /**
  * @author jgosala
- *
+ * 
  */
 @Repository
 public class CostGroupDetailDaoImpl implements CostGroupDetailDao {
@@ -32,13 +32,12 @@ public class CostGroupDetailDaoImpl implements CostGroupDetailDao {
 
 	@PersistenceContext
 	private EntityManager entityManager;
-	
+
 	@Autowired
 	private SqlSessionTemplate sessionTemplate;
-	
+
 	@Override
-	public List<CostGroupDetailDto> getCostGroupDetailList(Long eorId, Long costGroupId, String tk1Value, Long categoryTypeId, String tk2Value,
-	String tk3Value, String tk4Value, String tk5Value) {
+	public List<CostGroupDetailDto> getCostGroupDetailList(Long eorId, Long costGroupId, String tk1Value, Long categoryTypeId, String tk2Value, String tk3Value, String tk4Value, String tk5Value) {
 		logger.info("CostGroupDetailDaoImpl -> getCostGroupDetailList");
 		List<CostGroupDetailDto> costGroupDetailList = new ArrayList<CostGroupDetailDto>();
 		Map<String, Object> parameterMap = new HashMap<String, Object>();
@@ -65,21 +64,21 @@ public class CostGroupDetailDaoImpl implements CostGroupDetailDao {
 		costGroupOverHeadList = sessionTemplate.selectList("costGroupDetailSqlMap.getCostGroupOverHeadList", parameterMap);
 		return costGroupOverHeadList;
 	}
-	
+
 	@Override
 	public CostGroupOverHead saveOrUpdateCostGroupOverHead(CostGroupOverHead costGroupOverHead) {
 		logger.info("CostGroupDetailDaoImpl -> saveOrUpdateCostGroupOverHead");
 		costGroupOverHead = entityManager.merge(costGroupOverHead);
 		return costGroupOverHead;
 	}
-	
+
 	@Override
 	public CostGroupDetail saveOrUpdateCostGroupDetail(CostGroupDetail CostGroupDetail) {
 		logger.info("CostGroupDetailDaoImpl -> saveOrUpdateCostGroupDetail");
 		CostGroupDetail = entityManager.merge(CostGroupDetail);
 		return CostGroupDetail;
 	}
-	
+
 	@Override
 	public Long checkCostGroupDetailAlternateKey(Long costCodeId, Long costGroupId) {
 		logger.info("CostGroupDetailDaoImpl -> checkCostGroupDetailAlternateKey");
@@ -92,11 +91,10 @@ public class CostGroupDetailDaoImpl implements CostGroupDetailDao {
 			dupCount = dupCount.longValue();
 		return dupCount;
 	}
-	
+
 	@Override
 	public CostCodeDto checkCostCodeId(Long eorId, String tk1Value, String accountType) {
 		logger.info("CostGroupDetailDaoImpl -> checkCostCodeId");
-		// List<CostCodeDto> costCodeList = new ArrayList<CostCodeDto>();
 		CostCodeDto costCodeList = new CostCodeDto();
 		Map<String, Object> parameterMap = new HashMap<String, Object>();
 		parameterMap.put("eorId", eorId);
@@ -105,17 +103,14 @@ public class CostGroupDetailDaoImpl implements CostGroupDetailDao {
 		costCodeList = sessionTemplate.selectOne("costGroupDetailSqlMap.checkCostCodeId", parameterMap);
 		return costCodeList;
 	}
-	
-	/**
-	 *Saving CostCode
-	 */
+
 	@Override
 	public CostCode saveOrUpdateCostCode(CostCode costCode) {
-		logger.info( "CostGroupDetailDaoImpl -> saveOrUpdateCostCode");
+		logger.info("CostGroupDetailDaoImpl -> saveOrUpdateCostCode");
 		costCode = entityManager.merge(costCode);
 		return costCode;
 	}
-	
+
 	public void setEntityManager(EntityManager entityManager) {
 		this.entityManager = entityManager;
 	}

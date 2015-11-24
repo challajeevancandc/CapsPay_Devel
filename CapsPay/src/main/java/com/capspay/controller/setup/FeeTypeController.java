@@ -30,6 +30,7 @@ import com.capspay.utils.ResponseList;
 
 @RestController
 public class FeeTypeController extends ErrorHandlingController {
+	
 	private static final Logger logger = LoggerFactory.getLogger(FeeTypeController.class);
 	
 	@Autowired
@@ -43,7 +44,7 @@ public class FeeTypeController extends ErrorHandlingController {
 
 	@RequestMapping(value = "/feeTypeController/getFeeTypeList", method = RequestMethod.GET)
 	public @ResponseBody
-	ResponseList<List<FeeTypeDto>> getFeeTypeList(@RequestParam Integer page, @RequestParam Integer startIndex,@RequestParam Integer pageSize, @RequestParam String sortColumn,
+	ResponseList<List<FeeTypeDto>> getFeeTypeList(@RequestParam Integer page, @RequestParam Integer startIndex, @RequestParam Integer pageSize, @RequestParam String sortColumn,
 			@RequestParam String sortDirection, String filter) throws Exception {
 		try {
 			logger.info("FeeTypeController -> getFeeTypeList");
@@ -64,8 +65,8 @@ public class FeeTypeController extends ErrorHandlingController {
 	@RequestMapping(value = "/feeTypeController/saveOrUpdateFeeType", method = RequestMethod.POST, headers = "Accept=application/json")
 	public @ResponseBody
 	FeeTypeDto saveOrUpdateFeeType(@RequestBody FeeTypeDto feeTypeDto) throws Exception {
+		logger.info("FeeTypeController -> saveOrUpdateFeeType");
 		try {
-			logger.info("FeeTypeController -> saveOrUpdateFeeType");
 			feeTypeDto = this.feeTypeService.saveOrUpdateFeeType(feeTypeDto);
 			return feeTypeDto;
 		} catch (Exception e) {

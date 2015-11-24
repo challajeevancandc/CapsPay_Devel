@@ -56,8 +56,8 @@ public class OverheadTypeController extends ErrorHandlingController {
 	@RequestMapping(value = "/overheadTypeController/saveOrUpdateOverheadType", method = RequestMethod.POST, headers = "Accept=application/json")
 	public @ResponseBody
 	OverheadTypeDto saveOrUpdateOverheadType(@RequestBody OverheadTypeDto overheadTypeDto) throws Exception {
+		logger.info("OverheadTypeController -> saveOrUpdateOverheadType");
 		try {
-			logger.info("OverheadTypeController -> saveOrUpdateOverheadType");
 			overheadTypeDto = this.overheadTypeService.saveOrUpdateOverheadType(overheadTypeDto);
 			return overheadTypeDto;
 		} catch (Exception e) {

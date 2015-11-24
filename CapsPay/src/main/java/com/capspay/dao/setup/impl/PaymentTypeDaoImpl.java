@@ -16,7 +16,6 @@ import com.capspay.dto.setup.PaymentTypeDto;
 import com.capspay.model.setup.PaymentType;
 
 /**
- * DB layer for pr_pay_type(PaymentType) table
  * 
  * @author pdevi
  * 
@@ -32,18 +31,16 @@ public class PaymentTypeDaoImpl implements PaymentTypeDao {
 	private SqlSessionTemplate sessionTemplate;
 
 	@Override
-	public List<PaymentTypeDto> getPaymentTypeList(Integer page, Integer startIndex, Integer pageSize, String sortColumn, String sortDirection,String filter) {
+	public List<PaymentTypeDto> getPaymentTypeList(Integer page, Integer startIndex, Integer pageSize, String sortColumn, String sortDirection, String filter) {
 		logger.info("PaymentTypeDaoImpl -> getPaymentTypeList");
 		return sessionTemplate.selectList("paymentTypeSqlMap.getPaymentTypeList", startIndex);
 	}
 
 	public Long getTotalPaymentType() {
+		logger.info("PaymentTypeDaoImpl -> getTotalPaymentType");
 		return sessionTemplate.selectOne("paymentTypeSqlMap.getTotalPaymentType");
 	}
 
-	/**
-	 * saving or update PaymentType data to database .
-	 */
 	@Override
 	public PaymentType saveOrUpdatePaymentType(PaymentType paymentType) {
 		logger.info("PaymentTypeDaoImpl -> saveOrUpdatePaymentType");
@@ -59,5 +56,5 @@ public class PaymentTypeDaoImpl implements PaymentTypeDao {
 	public void setSessionTemplate(SqlSessionTemplate sessionTemplate) {
 		this.sessionTemplate = sessionTemplate;
 	}
-	
+
 }

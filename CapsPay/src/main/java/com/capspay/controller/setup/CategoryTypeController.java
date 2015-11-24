@@ -18,8 +18,6 @@ import com.capspay.dto.setup.CategoryTypeDto;
 import com.capspay.service.setup.CategoryTypeService;
 
 /**
- * This controller is used to perform CRUD operation on cc_cat_type(setup
- * CategoryType) table.
  * 
  * @author svangara
  * 
@@ -33,11 +31,6 @@ public class CategoryTypeController extends ErrorHandlingController {
 	@Autowired
 	private CategoryTypeService categoryTypeService;
 
-	/**
-	 * get all CategoryType list of setup section
-	 * 
-	 * @return
-	 */
 	@RequestMapping(value = "/categoryTypeController/getCategoryTypeList", method = RequestMethod.GET)
 	@ResponseBody
 	public List<CategoryTypeDto> getCategoryTypeList(Long eorId) throws Exception {
@@ -51,8 +44,6 @@ public class CategoryTypeController extends ErrorHandlingController {
 		}
 	}
 
-	// For adding/Updating/Deleting(means just update deleted column)
-	// cc_cat_type(CategoryType) table data
 	@RequestMapping(value = "/categoryTypeController/saveOrUpdateCategoryType", method = RequestMethod.POST, headers = "Accept=application/json")
 	public @ResponseBody
 	CategoryTypeDto saveOrUpdateCategoryType(@RequestBody CategoryTypeDto categoryTypeDto) throws Exception {
@@ -64,17 +55,10 @@ public class CategoryTypeController extends ErrorHandlingController {
 			throw e;
 		}
 	}
-	
-	/**
-	 * this return all CategoryType combo list based on eorId
-	 * 
-	 * @author svangara
-	 * @return
-	 */
 
 	@RequestMapping(value = "/categoryTypeController/getCategoryTypeComboList", method = RequestMethod.GET)
 	public @ResponseBody
-	List<CategoryTypeComboDto> getCategoryTypeComboList(Long eorId) throws Exception {
+	List<CategoryTypeComboDto> getCategoryTypeComboList(Long eorId)throws Exception {
 		logger.info("CategoryTypeController -> getCategoryTypeComboList");
 		List<CategoryTypeComboDto> categoryTypeComboDtoList = new ArrayList<CategoryTypeComboDto>();
 		try {
@@ -84,10 +68,10 @@ public class CategoryTypeController extends ErrorHandlingController {
 			throw e;
 		}
 	}
-	
+
 	@RequestMapping(value = "/categoryTypeController/getCategoryTypeComboListByCostGroup", method = RequestMethod.GET)
 	public @ResponseBody
-	List<CategoryTypeComboDto> getCategoryTypeComboListByCostGroup(Long eorId, Long costGroupId) throws Exception {
+	List<CategoryTypeComboDto> getCategoryTypeComboListByCostGroup(Long eorId,Long costGroupId) throws Exception {
 		logger.info("CategoryTypeController -> getCategoryTypeComboListByCostGroup");
 		List<CategoryTypeComboDto> categoryTypeComboDtoList = new ArrayList<CategoryTypeComboDto>();
 		try {

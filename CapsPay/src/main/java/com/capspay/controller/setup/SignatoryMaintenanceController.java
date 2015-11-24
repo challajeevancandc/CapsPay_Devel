@@ -49,8 +49,8 @@ public class SignatoryMaintenanceController extends ErrorHandlingController {
 	@RequestMapping(value = "/signatoryMaintenanceController/saveOrUpdateSignatoryMaintenance", method = RequestMethod.POST, headers = "Accept=application/json")
 	public @ResponseBody
 	SignatoryMaintenanceDto saveOrUpdateSignatoryMaintenance(@RequestBody SignatoryMaintenanceDto signatoryMaintenanceDto) throws Exception {
+		logger.info("SignatoryMaintenanceController -> saveOrUpdateSignatoryMaintenance");
 		try {
-			logger.info("SignatoryMaintenanceController -> saveOrUpdateSignatoryMaintenance");
 			signatoryMaintenanceDto = this.signatoryMaintenanceService.saveOrUpdateSignatoryMaintenance(signatoryMaintenanceDto);
 			signatoryMaintenanceDto.setSuccess(true);
 			return signatoryMaintenanceDto;

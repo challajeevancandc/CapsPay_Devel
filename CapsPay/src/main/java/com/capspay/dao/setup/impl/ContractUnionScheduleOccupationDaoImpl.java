@@ -21,24 +21,18 @@ import com.capspay.model.setup.ContractUnionScheduleOccupation;
 
 /**
  * @author svangara
- *
+ * 
  */
 @Repository
 public class ContractUnionScheduleOccupationDaoImpl implements ContractUnionScheduleOccupationDao {
-	
+
 	private static final Logger logger = LoggerFactory.getLogger(ContractUnionScheduleOccupationDaoImpl.class);
-	
-	@PersistenceContext	
+
+	@PersistenceContext
 	EntityManager entityManager;
-	
+
 	@Autowired
 	private SqlSessionTemplate sessionTemplate;
-
-	/**
-	 * to get the all Contract Union Schedule Occupation combo list by contractUnionSceduleId
-	 * 
-	 * @author svangara
-	 */
 
 	@Override
 	public List<ContractUnionScheduleOccupationComboDto> getContractUnionScheduleOccupationComboListByScheduleId(Long contractUnionScheduleId) {
@@ -47,11 +41,7 @@ public class ContractUnionScheduleOccupationDaoImpl implements ContractUnionSche
 		contractUnionScheduleOccupationComboList = sessionTemplate.selectList("contractUnionSheduleOccupationSqlMap.getContractUnionScheduleOccupationComboListByScheduleId", contractUnionScheduleId);
 		return contractUnionScheduleOccupationComboList;
 	}
-	
-	/**
-	 * get contract union schedule occupation list
-	 */
-	
+
 	@Override
 	public List<ContractUnionScheduleOccupationDto> getContractUnionScheduleOccupationList(final Long contractUnionScheduleId, final int isActive) {
 		logger.info("ContractUnionScheduleOccupationDaoImpl -> getContractUnionScheduleOccupationList");
@@ -62,18 +52,14 @@ public class ContractUnionScheduleOccupationDaoImpl implements ContractUnionSche
 		contractUnionScheduleOccupationList = sessionTemplate.selectList("contractUnionSheduleOccupationSqlMap.getContractUnionScheduleOccupationList", params);
 		return contractUnionScheduleOccupationList;
 	}
-	
-	/**
-	 * adding /deleting/updating contarct union schedule occupation
-	 */
-	
+
 	@Override
 	public ContractUnionScheduleOccupation saveOrUpdateContractUnionScheduleOccupation(ContractUnionScheduleOccupation contractUnionScheduleOccupation) {
 		logger.info("ContractUnionScheduleOccupationDaoImpl -> saveOrUpdateContractUnionScheduleOccupation");
 		contractUnionScheduleOccupation = entityManager.merge(contractUnionScheduleOccupation);
 		return contractUnionScheduleOccupation;
 	}
-	
+
 	@Override
 	public Long checkScheduleOccupationInUseInPayCard(final Long contractUnionScheduleOccupationId) {
 		logger.info("ContractUnionScheduleOccupationDaoImpl -> checkScheduleOccupationInUseInPayCard");
@@ -93,12 +79,12 @@ public class ContractUnionScheduleOccupationDaoImpl implements ContractUnionSche
 		StringBuilder buf = new StringBuilder();
 		buf.append(" AND t1.").append(occupationType).append(" LIKE '").append(occupationCode).append("%'");
 		System.out.println(buf.toString());
-		Map<String,String> params = new HashMap<String,String>();
-		params.put("whereClause",buf.toString());
+		Map<String, String> params = new HashMap<String, String>();
+		params.put("whereClause", buf.toString());
 		contractUnionScheduleOccupationListByColumns = sessionTemplate.selectList("contractUnionSheduleOccupationSqlMap.getContractUnionScheduleOccupationListByColumns", params);
 		return contractUnionScheduleOccupationListByColumns;
 	}
-	
+
 	public void setEntityManager(EntityManager entityManager) {
 		this.entityManager = entityManager;
 	}

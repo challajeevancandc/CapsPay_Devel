@@ -21,15 +21,11 @@ import com.capspay.service.setup.ClientBillingPoolService;
 @Service(value = "clientBillingPoolService")
 @Transactional
 public class ClientBillingPoolServiceImpl implements ClientBillingPoolService {
-	private static final Logger logger = LoggerFactory.getLogger(ClientBillingPoolServiceImpl.class);
+	private static final Logger logger = LoggerFactory
+			.getLogger(ClientBillingPoolServiceImpl.class);
 
 	@Autowired
 	ClientBillingPoolDao clientBillingPoolDao;
-
-	/**
-	 * get all Client Billing Pool values from database and assign it to list of
-	 * Client Billing Pool dtos.
-	 */
 
 	@Override
 	public List<ClientBillingPoolDto> getClientBillingPoolList(Long eorId) {
@@ -39,23 +35,24 @@ public class ClientBillingPoolServiceImpl implements ClientBillingPoolService {
 
 	}
 
-	/**
-	 * adding Client Billing Pool values to database.
-	 */
 	@Override
-	public ClientBillingPoolDto saveOrUpdateClientBillingPool(ClientBillingPoolDto clientBillingPoolDto) {
+	public ClientBillingPoolDto saveOrUpdateClientBillingPool(
+			ClientBillingPoolDto clientBillingPoolDto) {
 
 		ClientBillingPool clientBillingPool = new ClientBillingPool();
 		BeanUtils.copyProperties(clientBillingPoolDto, clientBillingPool);
-		if (clientBillingPool.getClientBillingPoolId() == null|| clientBillingPool.getClientBillingPoolId() < 1) {
+		if (clientBillingPool.getClientBillingPoolId() == null
+				|| clientBillingPool.getClientBillingPoolId() < 1) {
 			clientBillingPool.setClientBillingPoolId(null);
 			clientBillingPool.setUpdateCount(null);
 		} else {
-			clientBillingPool.setUpdateCount(clientBillingPoolDto.getUpdateCount() + 1);
+			clientBillingPool.setUpdateCount(clientBillingPoolDto
+					.getUpdateCount() + 1);
 		}
 		clientBillingPool.setUpdateDatetime(new Date());
 
-		clientBillingPool = this.clientBillingPoolDao.saveOrUpdateClientBillingPool(clientBillingPool);
+		clientBillingPool = this.clientBillingPoolDao
+				.saveOrUpdateClientBillingPool(clientBillingPool);
 		logger.info("ClientBillingPoolServiceImpl -> saveOrUpdateClientBillingPool");
 		BeanUtils.copyProperties(clientBillingPool, clientBillingPoolDto);
 		return clientBillingPoolDto;
@@ -63,19 +60,22 @@ public class ClientBillingPoolServiceImpl implements ClientBillingPoolService {
 	}
 
 	@Override
-	public List<ClientBillingPoolComboDto> getClientBillingPoolComboList(Long eorId) throws Exception {
+	public List<ClientBillingPoolComboDto> getClientBillingPoolComboList(
+			Long eorId) throws Exception {
 		logger.info("ClientBillingPoolServiceImpl -> getClientBillingPoolComboList");
 		List<ClientBillingPoolComboDto> clientBillingPoolComboList = new ArrayList<ClientBillingPoolComboDto>();
 		try {
-			clientBillingPoolComboList = this.clientBillingPoolDao.getClientBillingPoolComboList(eorId);
+			clientBillingPoolComboList = this.clientBillingPoolDao
+					.getClientBillingPoolComboList(eorId);
 		} catch (Exception e) {
 			throw e;
 		}
 		return clientBillingPoolComboList;
 	}
 
-	public void setClientBillingPoolDao(ClientBillingPoolDao clientBillingPoolDao) {
+	public void setClientBillingPoolDao(
+			ClientBillingPoolDao clientBillingPoolDao) {
 		this.clientBillingPoolDao = clientBillingPoolDao;
 	}
-	
+
 }

@@ -19,19 +19,15 @@ import com.capspay.model.setup.DeductionType;
 
 @Repository
 public class DeductionTypeDaoImpl implements DeductionTypeDao {
-	
-	private static final Logger logger = LoggerFactory.getLogger(DeductionTypeDaoImpl.class);
-	
+
+	private static final Logger logger = LoggerFactory
+			.getLogger(DeductionTypeDaoImpl.class);
+
 	@PersistenceContext
 	private EntityManager entityManager;
-	
+
 	@Autowired
 	private SqlSessionTemplate sessionTemplate;
-	
-	/**
-	 * get all DeductionType values from database and assign it to list of
-	 * DeductionType dtos.
-	 */
 
 	@Override
 	public List<DeductionTypeDto> getDeductionTypeList(Long deductionClassId) {
@@ -40,10 +36,6 @@ public class DeductionTypeDaoImpl implements DeductionTypeDao {
 		deductionTypeList = sessionTemplate.selectList("deductionTypeSqlMap.getDeductionTypeList", deductionClassId);
 		return deductionTypeList;
 	}
-	
-	/**
-	 * adding/updating/deleting  DeductionType values to database.
-	 */
 
 	@Override
 	public DeductionType saveOrUpateDeductionType(DeductionType deductionType) {
@@ -51,10 +43,7 @@ public class DeductionTypeDaoImpl implements DeductionTypeDao {
 		deductionType = entityManager.merge(deductionType);
 		return deductionType;
 	}
-	
-	/**
-	 * Get DeductionType combo
-	 */
+
 	@Override
 	public List<DeductionTypeComboDto> getDeductionTypeComboList() {
 		logger.info("DeductionTypeDaoImpl -> getDeductionTypeComboList");
@@ -62,7 +51,7 @@ public class DeductionTypeDaoImpl implements DeductionTypeDao {
 		deductionTypeComboList = sessionTemplate.selectList("deductionTypeSqlMap.getDeductionTypeComboList");
 		return deductionTypeComboList;
 	}
-	
+
 	public void setEntityManager(EntityManager entityManager) {
 		this.entityManager = entityManager;
 	}

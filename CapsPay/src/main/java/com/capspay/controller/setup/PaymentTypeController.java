@@ -27,6 +27,7 @@ import com.capspay.utils.ResponseList;
 
 @RestController
 public class PaymentTypeController extends ErrorHandlingController {
+	
 	private static final Logger logger = LoggerFactory.getLogger(PaymentTypeController.class);
 
 	@Autowired
@@ -40,10 +41,9 @@ public class PaymentTypeController extends ErrorHandlingController {
 
 	@RequestMapping(value = "/paymentTypeController/getPaymentTypeList", method = RequestMethod.GET)
 	public @ResponseBody
-	ResponseList<List<PaymentTypeDto>> getPaymentTypeList(@RequestParam Integer page, @RequestParam Integer startIndex,@RequestParam Integer pageSize, @RequestParam String sortColumn,
-			@RequestParam String sortDirection, String filter) throws Exception {
+	ResponseList<List<PaymentTypeDto>> getPaymentTypeList(@RequestParam Integer page, @RequestParam Integer startIndex, @RequestParam Integer pageSize, @RequestParam String sortColumn, @RequestParam String sortDirection, String filter) throws Exception {
+		logger.info("PaymentTypeController -> getPaymentTypeList");
 		try {
-			logger.info("PaymentTypeController -> getPaymentTypeList");
 			List<PaymentTypeDto> paymentTypeDtos = paymentTypeService.getPaymentTypeList(page, startIndex, pageSize, sortColumn, sortDirection, filter);
 			Long totalRecords = paymentTypeService.getTotalPaymentType();
 			ResponseList<List<PaymentTypeDto>> response = new ResponseList<List<PaymentTypeDto>>(paymentTypeDtos, totalRecords, true);

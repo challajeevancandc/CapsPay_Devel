@@ -20,21 +20,21 @@ import com.capspay.model.setup.UnionHoliday;
 
 /**
  * @author apuppala
- *
+ * 
  */
 @Repository
 public class UnionHolidayDaoImpl implements UnionHolidayDao {
-	
+
 	private static final Logger logger = LoggerFactory.getLogger(UnionHolidayDaoImpl.class);
-	
+
 	@PersistenceContext
 	private EntityManager entityManager;
-	
+
 	@Autowired
 	private SqlSessionTemplate sqlSessionTemplate;
 
 	@Override
-	public List<UnionHolidayDto> getUnionHolidayList(final Long contractId, final Long unionLocalId) {
+	public List<UnionHolidayDto> getUnionHolidayList(final Long contractId,final Long unionLocalId) {
 		logger.info("UnionHolidayDaoImpl -> getUnionHolidayList");
 		List<UnionHolidayDto> unionHolidayDtoList = new ArrayList<UnionHolidayDto>();
 		Map<String, Object> params = new HashMap<String, Object>();
@@ -60,7 +60,7 @@ public class UnionHolidayDaoImpl implements UnionHolidayDao {
 	}
 
 	@Override
-	public UnionHolidayDto addHolidayGroup(Long contractId, Long unionLocalId,Integer holidayGroup) {
+	public UnionHolidayDto addHolidayGroup(Long contractId, Long unionLocalId, Integer holidayGroup) {
 		logger.info("UnionHolidayDaoImpl -> addHolidayGroup");
 		Map<String, Object> parameter = new HashMap<String, Object>();
 		parameter.put("contractId", contractId);

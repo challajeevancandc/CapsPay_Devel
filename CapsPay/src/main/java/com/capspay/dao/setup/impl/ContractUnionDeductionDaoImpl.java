@@ -18,39 +18,34 @@ import com.capspay.model.setup.ContractUnionDeduction;
 
 @Repository
 public class ContractUnionDeductionDaoImpl implements ContractUnionDeductionDao {
-private static final Logger logger = LoggerFactory.getLogger(ContractUnionDeductionDaoImpl.class);
-	
-	@PersistenceContext	
+	private static final Logger logger = LoggerFactory
+			.getLogger(ContractUnionDeductionDaoImpl.class);
+
+	@PersistenceContext
 	EntityManager entityManager;
-	
+
 	@Autowired
 	private SqlSessionTemplate sessionTemplate;
 
-	/**
-	 * to get the all Contract Union Deduction list by contractUnionId
-	 * 
-	 * @author svangara
-	 */
-
 	@Override
-	public List<ContractUnionDeductionDto> getContractUnionDeductionList(Long contractUnionId) {
+	public List<ContractUnionDeductionDto> getContractUnionDeductionList(
+			Long contractUnionId) {
 		logger.info("ContractUnionScheduleOccupationDaoImpl -> getContractUnionDeductionList");
 		List<ContractUnionDeductionDto> contractUnionDeductionDtoList = new ArrayList<ContractUnionDeductionDto>();
-		contractUnionDeductionDtoList = sessionTemplate.selectList("contractUnionDeductionSqlMap.getContractUnionDeductionList", contractUnionId);
+		contractUnionDeductionDtoList = sessionTemplate.selectList(
+				"contractUnionDeductionSqlMap.getContractUnionDeductionList",
+				contractUnionId);
 		return contractUnionDeductionDtoList;
 	}
-	
-	/**
-	 * adding /deleting/updating contarct union deduction
-	 */
-	
+
 	@Override
-	public ContractUnionDeduction saveOrUpdateContractUnionDeduction(ContractUnionDeduction contractUnionDeduction) {
+	public ContractUnionDeduction saveOrUpdateContractUnionDeduction(
+			ContractUnionDeduction contractUnionDeduction) {
 		logger.info("ContractUnionScheduleOccupationDaoImpl -> saveOrUpdateContractUnionDeduction");
 		contractUnionDeduction = entityManager.merge(contractUnionDeduction);
 		return contractUnionDeduction;
 	}
-	
+
 	public void setEntityManager(EntityManager entityManager) {
 		this.entityManager = entityManager;
 	}
