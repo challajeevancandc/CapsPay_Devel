@@ -283,5 +283,53 @@ Ext.define('CapsPay.view.adminview.setup.costgroupdetails.CostGroupDetailsContro
 		}
 		// pass parent controller to pop up window
 		costCodeSearchViewController.parentViewController = me;
+	},
+	
+	onClearFilterBtnClick : function(btn) {
+		//Get current grid Object
+		var me = this;
+		var currentGrid = null;
+		if (me.lookupReference('costGroupPanel').getActiveTab() == me.lookupReference('costCodeTab')) {
+			currentGrid = this.lookupReference('costCodeGrid');
+		} else {
+			currentGrid = this.lookupReference('overheadTypeGrid');
+		}
+		var len = currentGrid.getVisibleColumns().length;
+		var columns = currentGrid.getVisibleColumns();
+		// To remove the text from filter
+		for (var i = 0; i < len; i++) {
+			var filter = columns[i].filter;
+			//if (columns[i].xtype != 'rownumberer' && filter.inputItem != undefined) {
+			if (columns[i].xtype != 'rownumberer') {
+
+				if (filter.type == 'int' || filter.type == 'number' || filter.type == 'float') {
+					//filter.setValue(null);
+					if(filter.filter.eq.getValue() || filter.filter.gt.getValue() || filter.filter.lt.getValue()) {
+						filter.setValue({
+							eq : null,
+							lt : null,
+							gt : null
+						});
+					}
+				} else if (filter.type == 'date') {
+					if(filter.filter.eq.getValue() || filter.filter.gt.getValue() || filter.filter.lt.getValue()) {
+					filter.setValue({
+						eq : null,
+						lt : null,
+						gt : null
+					}); 
+					}
+				} else if (filter.type == 'boolean'
+						&& filter.dataIndex == 'IsActive'
+						&& filter.defaultValue) {
+					filter.filter.setValue(true);
+				} else {
+					filter.filter.setValue("");
+				}
+
+			}
+		}
+		// To remove the all filters
+		currentGrid.clearFilters(true);
 	}
 });
