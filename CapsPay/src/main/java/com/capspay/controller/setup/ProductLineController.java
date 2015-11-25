@@ -17,27 +17,14 @@ import com.capspay.dto.combo.ProductLineComboDto;
 import com.capspay.dto.setup.ProductLineDto;
 import com.capspay.service.setup.ProductLineService;
 
-/**
- * This controller is used to perform CRUD operation on ax_product_line(setup
- * ProductLine) table.
- * 
- * @author svangara
- * 
- */
-
 @RestController
 public class ProductLineController extends ErrorHandlingController {
-	
+
 	private static final Logger logger = LoggerFactory.getLogger(ProductLineController.class);
 
 	@Autowired
 	private ProductLineService productLineService;
 
-	/**
-	 * get all ProductLine list of setup section
-	 * 
-	 * @return
-	 */
 	@RequestMapping(value = "/productLineController/getProductLineList", method = RequestMethod.GET)
 	@ResponseBody
 	public List<ProductLineDto> getProductLineList() throws Exception {
@@ -46,8 +33,6 @@ public class ProductLineController extends ErrorHandlingController {
 		return productLineDtos;
 	}
 
-	// For adding/Updating/Deleting(means just update deleted column)
-	// ax_product_line(ProductLine) table data
 	@RequestMapping(value = "/productLineController/saveOrUpdateProductLine", method = RequestMethod.POST, headers = "Accept=application/json")
 	public @ResponseBody
 	ProductLineDto saveOrUpdateProductLine(@RequestBody ProductLineDto productLineDto) throws Exception {
@@ -70,9 +55,9 @@ public class ProductLineController extends ErrorHandlingController {
 		} catch (Exception e) {
 			throw e;
 		}
-		return productLineComboList;		
+		return productLineComboList;
 	}
-	
+
 	public void setProductLineService(ProductLineService productLineService) {
 		this.productLineService = productLineService;
 	}

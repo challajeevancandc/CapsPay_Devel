@@ -16,8 +16,6 @@ import com.capspay.dto.setup.UnionDto;
 import com.capspay.service.setup.UnionService;
 
 /**
- * This controller is used to perform CRUD operation on ax_union_local(setup
- * Unions) table.
  * 
  * @author svangara
  * 
@@ -25,17 +23,12 @@ import com.capspay.service.setup.UnionService;
 
 @RestController
 public class UnionController extends ErrorHandlingController {
-	
+
 	private static final Logger logger = LoggerFactory.getLogger(UnionController.class);
 
 	@Autowired
 	private UnionService unionService;
 
-	/**
-	 * get all Unions list of setup section
-	 * 
-	 * @return
-	 */
 	@RequestMapping(value = "/unionController/getUnionList", method = RequestMethod.GET)
 	@ResponseBody
 	public List<UnionDto> getUnionList() throws Exception {
@@ -49,8 +42,6 @@ public class UnionController extends ErrorHandlingController {
 		}
 	}
 
-	// For adding/Updating/Deleting(means just update deleted column)
-	// ax_union_local(Unions) table data
 	@RequestMapping(value = "/unionController/saveOrUpdateUnion", method = RequestMethod.POST, headers = "Accept=application/json")
 	public @ResponseBody
 	UnionDto saveOrUpdateUnion(@RequestBody UnionDto unionDto) throws Exception {
@@ -67,18 +58,11 @@ public class UnionController extends ErrorHandlingController {
 				unionDto.setMessage("");
 			}
 			return unionDto;
-			
+
 		} catch (Exception e) {
 			throw e;
 		}
 	}
-
-	/**
-	 * this return all Union combo list
-	 * 
-	 * @author svangara
-	 * @return
-	 */
 
 	@RequestMapping(value = "/unionController/getUnionComboList", method = RequestMethod.GET)
 	public @ResponseBody
@@ -91,9 +75,9 @@ public class UnionController extends ErrorHandlingController {
 		} catch (Exception e) {
 			throw e;
 		}
-		
+
 	}
-	
+
 	@RequestMapping(value = "/unionController/getUnionComboListByContractType", method = RequestMethod.GET)
 	public @ResponseBody
 	List<UnionComboDto> getUnionComboListByContractType(final String contractType) throws Exception {
@@ -105,7 +89,7 @@ public class UnionController extends ErrorHandlingController {
 		} catch (Exception e) {
 			throw e;
 		}
-		
+
 	}
 
 	public void setUnionService(UnionService unionService) {

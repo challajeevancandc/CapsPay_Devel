@@ -18,8 +18,6 @@ import com.capspay.dto.setup.WcGroupDto;
 import com.capspay.service.setup.WcGroupService;
 
 /**
- * This controller is used to perform CRUD operation on cf_wc_group(setup
- * WcGroup) table.
  * 
  * @author svangara
  * 
@@ -27,17 +25,12 @@ import com.capspay.service.setup.WcGroupService;
 
 @RestController
 public class WcGroupController extends ErrorHandlingController {
-	
+
 	private static final Logger logger = LoggerFactory.getLogger(WcGroupController.class);
 
 	@Autowired
 	private WcGroupService wcGroupService;
 
-	/**
-	 * get all WcGroup list of setup section
-	 * 
-	 * @return
-	 */
 	@RequestMapping(value = "/wcGroupController/getWcGroupList", method = RequestMethod.GET)
 	@ResponseBody
 	public List<WcGroupDto> getWcGroupList() throws Exception {
@@ -51,11 +44,6 @@ public class WcGroupController extends ErrorHandlingController {
 		}
 	}
 
-	/**
-	 * For adding/Updating/Deleting(means just update deleted column)
-	 * cf_wc_group(WcGroup) table data
-	 * 
-	 */
 	@RequestMapping(value = "/wcGroupController/saveOrUpdateWcGroup", method = RequestMethod.POST, headers = "Accept=application/json")
 	public @ResponseBody
 	WcGroupDto saveOrUpdateWcGroup(@RequestBody WcGroupDto wcGroupDto) throws Exception {
@@ -74,16 +62,9 @@ public class WcGroupController extends ErrorHandlingController {
 			return wcGroupDto;
 		} catch (Exception e) {
 			throw e;
-			
+
 		}
 	}
-	
-	/**
-	 * this return all WcGroup combo list
-	 * 
-	 * @author svangara
-	 * @return
-	 */
 
 	@RequestMapping(value = "/wcGroupController/getWcGroupComboList", method = RequestMethod.GET)
 	public @ResponseBody

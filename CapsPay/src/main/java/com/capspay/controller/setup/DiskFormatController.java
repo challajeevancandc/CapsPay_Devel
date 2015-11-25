@@ -17,8 +17,6 @@ import com.capspay.dto.setup.DiskFormatDto;
 import com.capspay.service.setup.DiskFormatService;
 
 /**
- * This controller is used to perform CRUD operation on ax_disk_format(setup
- * DiskFormat) table.
  * 
  * @author svangara
  * 
@@ -31,11 +29,6 @@ public class DiskFormatController extends ErrorHandlingController {
 	@Autowired
 	private DiskFormatService diskFormatService;
 
-	/**
-	 * get all DiskFormat list of setup section
-	 * 
-	 * @return
-	 */
 	@RequestMapping(value = "/diskFormatController/getDiskFormatList", method = RequestMethod.GET)
 	@ResponseBody
 	public List<DiskFormatDto> getDiskFormatList() throws Exception {
@@ -44,8 +37,6 @@ public class DiskFormatController extends ErrorHandlingController {
 		return diskFormatDtos;
 	}
 
-	// For adding/Updating/Deleting(means just update deleted column)
-	// ax_disk_format(DiskFormat) table data
 	@RequestMapping(value = "/diskFormatController/saveOrUpdateDiskFormat", method = RequestMethod.POST, headers = "Accept=application/json")
 	public @ResponseBody
 	DiskFormatDto saveOrUpdateDiskFormat(@RequestBody DiskFormatDto diskFormatDto) throws Exception {
@@ -58,12 +49,7 @@ public class DiskFormatController extends ErrorHandlingController {
 		}
 	}
 	
-	
-	/**
-	 * get all DiskFormat list for Combo
-	 * 
-	 * @return
-	 */
+
 	@RequestMapping(value = "/diskFormatController/getDiskFormatComboList", method = RequestMethod.GET)
 	@ResponseBody
 	public List<DiskFormatDto> getDiskFormatComboList() throws Exception {

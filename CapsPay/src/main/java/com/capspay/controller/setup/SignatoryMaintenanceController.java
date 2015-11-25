@@ -16,8 +16,6 @@ import com.capspay.dto.setup.SignatoryMaintenanceDto;
 import com.capspay.service.setup.SignatoryMaintenanceService;
 
 /**
- * This controller is used to perform CRUD operation on aa_signatory(setup
- * SignatoryMaintenance) table.
  * 
  * @author svangara
  * 
@@ -31,11 +29,6 @@ public class SignatoryMaintenanceController extends ErrorHandlingController {
 	@Autowired
 	private SignatoryMaintenanceService signatoryMaintenanceService;
 
-	/**
-	 * get all SignatoryMaintenance list of setup section
-	 * 
-	 * @return
-	 */
 	@RequestMapping(value = "/signatoryMaintenanceController/getSignatoryMaintenanceList", method = RequestMethod.GET)
 	@ResponseBody
 	public List<SignatoryMaintenanceDto> getSignatoryMaintenanceList(Long ideor) throws Exception {
@@ -44,8 +37,6 @@ public class SignatoryMaintenanceController extends ErrorHandlingController {
 		return signatoryMaintenanceDtos;
 	}
 
-	// For adding/Updating/Deleting(means just update deleted column)
-	// aa_signatory(SignatoryMaintenance) table data
 	@RequestMapping(value = "/signatoryMaintenanceController/saveOrUpdateSignatoryMaintenance", method = RequestMethod.POST, headers = "Accept=application/json")
 	public @ResponseBody
 	SignatoryMaintenanceDto saveOrUpdateSignatoryMaintenance(@RequestBody SignatoryMaintenanceDto signatoryMaintenanceDto) throws Exception {

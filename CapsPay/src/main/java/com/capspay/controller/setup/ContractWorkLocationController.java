@@ -25,11 +25,6 @@ public class ContractWorkLocationController extends ErrorHandlingController {
 	@Autowired
 	private ContractWorkLocationService contractWorkLocationService;
 
-	/**
-	 * get all contract work location list of setup section
-	 * 
-	 * @return
-	 */
 	@RequestMapping(value = "/contractWorkLocationController/getContractWorkLocationList", method = RequestMethod.GET)
 	@ResponseBody
 	public List<ContractWorkLocationDto> getContractWorkLocationList(@RequestParam Long contractId) throws Exception {
@@ -43,8 +38,6 @@ public class ContractWorkLocationController extends ErrorHandlingController {
 		}
 	}
 
-	// For adding/Updating/Deleting(means just update deleted column)
-	// hg_contract_work_location(contract work location) table data
 	@RequestMapping(value = "/contractWorkLocationController/saveOrUpdateContractWorkLocation", method = RequestMethod.POST, headers = "Accept=application/json")
 	public @ResponseBody
 	ContractWorkLocationDto saveOrUpdateClientBenefitGroup(@RequestBody ContractWorkLocationDto contractWorkLocationDto) throws Exception {

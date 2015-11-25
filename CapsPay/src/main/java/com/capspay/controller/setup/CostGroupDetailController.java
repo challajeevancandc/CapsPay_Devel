@@ -2,7 +2,6 @@ package com.capspay.controller.setup;
 
 import java.util.ArrayList;
 import java.util.List;
-
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -11,16 +10,14 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.bind.annotation.RestController;
-
 import com.capspay.dto.setup.CostGroupDetailDto;
 import com.capspay.dto.setup.CostGroupOverHeadDto;
 import com.capspay.service.setup.CostGroupDetailService;
 
-
 /**
- * Cost Group Details Controller
+ * 
  * @author svangara
- *
+ * 
  */
 
 @RestController
@@ -28,12 +25,6 @@ public class CostGroupDetailController {
 	private static final Logger logger = LoggerFactory.getLogger(CostGroupDetailController.class);
 	@Autowired
 	private CostGroupDetailService costGroupDetailService;
-	
-	/**
-	 * get all Cost Group Details - Cost Code list of Setup section(admin)
-	 * 
-	 * @return
-	 */
 
 	@RequestMapping(value = "/costGroupDetailController/getCostGroupCostCodeList", method = RequestMethod.GET)
 	public @ResponseBody
@@ -47,12 +38,6 @@ public class CostGroupDetailController {
 		}
 		return costGroupDetailDtoList;
 	}
-	
-	/**
-	 * get all Cost Group Details - Overhead Types list of Setup section(admin)
-	 * 
-	 * @return
-	 */
 
 	@RequestMapping(value = "/costGroupDetailController/getCostGroupOverheadTypeList", method = RequestMethod.GET)
 	public @ResponseBody
@@ -64,16 +49,11 @@ public class CostGroupDetailController {
 		} catch (Exception e) {
 			e.printStackTrace();
 		}
-		return costGroupOverHeadList;	
+		return costGroupOverHeadList;
 	}
-	
-	/**
-	 * For adding/Updating/Deleting Cost Group Details - Cost Code
-	 * 
-	 */
+
 	@RequestMapping(value = "/costGroupDetailController/saveOrUpdateCostGroupCostCode", method = RequestMethod.POST, headers = "Accept=application/json")
-	public @ResponseBody
-	CostGroupDetailDto saveOrUpdateCostGroupDetail(@RequestBody CostGroupDetailDto costGroupDetailDto) throws Exception {
+	public @ResponseBody CostGroupDetailDto saveOrUpdateCostGroupDetail(@RequestBody CostGroupDetailDto costGroupDetailDto) throws Exception {
 		logger.info("CostGroupDetailController -> saveOrUpdateCostGroupDetail");
 		try {
 			costGroupDetailDto = this.costGroupDetailService.saveOrUpdateCostGroupDetail(costGroupDetailDto);
@@ -85,11 +65,7 @@ public class CostGroupDetailController {
 			throw e;
 		}
 	}
-	
-	/**
-	 * For adding/Updating/Deleting Cost Group Details - Overhead Type
-	 * 
-	 */
+
 	@RequestMapping(value = "/costGroupDetailController/saveOrUpdateCostGroupOverheadType", method = RequestMethod.POST, headers = "Accept=application/json")
 	public @ResponseBody
 	CostGroupOverHeadDto saveOrUpdateCostGroupOverheadType(@RequestBody CostGroupOverHeadDto costGroupOverHeadDto) {
@@ -102,7 +78,7 @@ public class CostGroupDetailController {
 		}
 		return costGroupOverHeadDto;
 	}
-	
+
 	public void setCostGroupDetailService(CostGroupDetailService costGroupDetailService) {
 		this.costGroupDetailService = costGroupDetailService;
 	}

@@ -17,7 +17,7 @@ import com.capspay.dto.setup.OfficeDto;
 import com.capspay.service.setup.OfficeService;
 
 /**
- * office controller for set up
+ * 
  * 
  * @author kshahu
  * 
@@ -25,17 +25,12 @@ import com.capspay.service.setup.OfficeService;
 
 @RestController
 public class OfficeController extends ErrorHandlingController {
-	
+
 	private static final Logger logger = LoggerFactory.getLogger(OfficeController.class);
 
 	@Autowired
 	private OfficeService officeService;
 
-	/**
-	 * get all office list of setup section
-	 * 
-	 * @return
-	 */
 	@RequestMapping(value = "/officeController/getOfficesList", method = RequestMethod.GET)
 	@ResponseBody
 	public List<OfficeDto> getOfficesList() throws Exception {
@@ -44,11 +39,6 @@ public class OfficeController extends ErrorHandlingController {
 		return officeDtos;
 	}
 
-	/**
-	 * For adding/Updating/Deleting(means just update deleted column) ax_office(office) table data
-	 * 
-	 * @return OfficeDto
-	 */
 	@RequestMapping(value = "/officeController/saveOrUpdateOffice", method = RequestMethod.POST)
 	public @ResponseBody
 	OfficeDto saveOrUpdateOffice(@RequestBody OfficeDto officeDto) throws Exception {
@@ -57,13 +47,6 @@ public class OfficeController extends ErrorHandlingController {
 		officeDto.setSuccess(true);
 		return officeDto;
 	}
-
-	/**
-	 * this return all Office Combo list
-	 * 
-	 * @author svangara
-	 * @return
-	 */
 
 	@RequestMapping(value = "/officeController/getOfficeComboList", method = RequestMethod.GET)
 	public @ResponseBody

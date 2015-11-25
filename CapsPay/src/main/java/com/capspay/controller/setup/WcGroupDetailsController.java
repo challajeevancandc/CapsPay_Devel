@@ -16,27 +16,19 @@ import com.capspay.controller.ErrorHandlingController;
 import com.capspay.dto.setup.WcGroupDetailDto;
 import com.capspay.service.setup.WcGroupDetailService;
 
-
-
 /**
- * Wc Group Details Controller
+ * 
  * @author svangara
- *
+ * 
  */
 
 @RestController
 public class WcGroupDetailsController extends ErrorHandlingController {
-	
+
 	private static final Logger logger = LoggerFactory.getLogger(WcGroupDetailsController.class);
-	
+
 	@Autowired
 	private WcGroupDetailService wcGroupDetailService;
-	
-	/**
-	 * get all Wc Group Details list of Setup section(admin)
-	 * 
-	 * @return
-	 */
 
 	@RequestMapping(value = "/wcGroupDetailsController/getWcGroupDetailList", method = RequestMethod.GET)
 	public @ResponseBody
@@ -50,11 +42,7 @@ public class WcGroupDetailsController extends ErrorHandlingController {
 			throw e;
 		}
 	}
-	
-	/**
-	 * For adding/Updating/Deleting Wc Group Details
-	 * 
-	 */
+
 	@RequestMapping(value = "/wcGroupDetailsController/saveOrUpateWcGroupDetail", method = RequestMethod.POST, headers = "Accept=application/json")
 	public @ResponseBody
 	WcGroupDetailDto saveOrUpateWcGroupDetail(@RequestBody WcGroupDetailDto wcGroupDetailDto) throws Exception {
@@ -70,5 +58,5 @@ public class WcGroupDetailsController extends ErrorHandlingController {
 	public void setWcGroupDetailService(WcGroupDetailService wcGroupDetailService) {
 		this.wcGroupDetailService = wcGroupDetailService;
 	}
-	
+
 }

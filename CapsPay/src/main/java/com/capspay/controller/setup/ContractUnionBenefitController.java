@@ -16,26 +16,18 @@ import com.capspay.controller.ErrorHandlingController;
 import com.capspay.dto.setup.ContractUnionBenefitDto;
 import com.capspay.service.setup.ContractUnionBenefitService;
 
-
-
 /**
- * Contract Union Benefit Controller
+ * 
  * @author svangara
- *
+ * 
  */
 @RestController
 public class ContractUnionBenefitController extends ErrorHandlingController {
-	
+
 	private static final Logger logger = LoggerFactory.getLogger(ContractUnionBenefitController.class);
-	
+
 	@Autowired
 	private ContractUnionBenefitService contractUnionBenefitService;
-	
-	/**
-	 * get all Contract Union Benefit list of Setup section(admin)
-	 * 
-	 * @return
-	 */
 
 	@RequestMapping(value = "/contractUnionBenefitController/getContractUnionBenefitList", method = RequestMethod.GET)
 	public @ResponseBody
@@ -45,10 +37,7 @@ public class ContractUnionBenefitController extends ErrorHandlingController {
 		contractUnionBenefitDto = contractUnionBenefitService.getContractUnionBenefitList(contractUnionId);
 		return contractUnionBenefitDto;
 	}
-	
-	/**
-	 * For adding/Updating/Deleting Contract Union Benefit
-	 */
+
 	@RequestMapping(value = "/contractUnionBenefitController/saveOrUpdateContractUnionBenefit", method = RequestMethod.POST, headers = "Accept=application/json")
 	public @ResponseBody
 	ContractUnionBenefitDto saveOrUpdateContractUnionBenefit(@RequestBody ContractUnionBenefitDto contractUnionBenefitDto) throws Exception {
@@ -60,6 +49,5 @@ public class ContractUnionBenefitController extends ErrorHandlingController {
 	public void setContractUnionBenefitService(ContractUnionBenefitService contractUnionBenefitService) {
 		this.contractUnionBenefitService = contractUnionBenefitService;
 	}
-	
-	
+
 }

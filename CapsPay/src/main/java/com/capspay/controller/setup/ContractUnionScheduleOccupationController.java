@@ -16,26 +16,18 @@ import com.capspay.dto.combo.ContractUnionScheduleOccupationComboDto;
 import com.capspay.dto.setup.ContractUnionScheduleOccupationDto;
 import com.capspay.service.setup.ContractUnionScheduleOccupationService;
 
-
-
 /**
- * Contract Union Schedule Occupation  Controller
+ * 
  * @author svangara
- *
+ * 
  */
 
 @RestController
 public class ContractUnionScheduleOccupationController extends ErrorHandlingController {
 	private static final Logger logger = LoggerFactory.getLogger(ContractUnionScheduleOccupationController.class);
-	
+
 	@Autowired
 	ContractUnionScheduleOccupationService contractUnionScheduleOccupationService;
-	
-	/**
-	 * get all Contract Union Schedule Occupation  list of Setup section(admin)
-	 * 
-	 * @return
-	 */
 
 	@RequestMapping(value = "/contractUnionScheduleOccupationController/getContractUnionScheduleOccupationList", method = RequestMethod.GET)
 	public @ResponseBody
@@ -43,24 +35,19 @@ public class ContractUnionScheduleOccupationController extends ErrorHandlingCont
 		logger.info("ContractUnionScheduleOccupationController -> getContractUnionScheduleOccupationList");
 		return contractUnionScheduleOccupationService.getContractUnionScheduleOccupationList(contractUnionScheduleId, isActive);
 	}
-	
-	/**
-	 * For adding/Updating/Deleting Contract Union Schedule Occupation 
-	 * 
-	 */
+
 	@RequestMapping(value = "/contractUnionScheduleOccupationController/saveOrUpdateContractUnionScheduleOccupation", method = RequestMethod.POST, headers = "Accept=application/json")
 	public @ResponseBody
 	ContractUnionScheduleOccupationDto saveOrUpdateContractUnionScheduleOccupation(@RequestBody ContractUnionScheduleOccupationDto contractUnionScheduleOccupationDto) throws Exception {
 		logger.info("ContractUnionScheduleOccupationController -> saveOrUpdateContractUnionScheduleOccupation");
 		return contractUnionScheduleOccupationService.saveOrUpdateContractUnionScheduleOccupation(contractUnionScheduleOccupationDto);
 	}
-	
+
 	@RequestMapping(value = "/contractUnionScheduleOccupationController/getContractUnionScheduleOccupationComboListByScheduleId", method = RequestMethod.GET)
 	public @ResponseBody
 	List<ContractUnionScheduleOccupationComboDto> getContractUnionScheduleOccupationComboListByScheduleId(Long contractUnionScheduleId) throws Exception {
 		logger.info("contractUnionScheduleController -> getContractUnionScheduleOccupationComboListByScheduleId");
 		return this.contractUnionScheduleOccupationService.getContractUnionScheduleOccupationComboListByScheduleId(contractUnionScheduleId);
-		
 	}
 
 	@RequestMapping(value = "/contractUnionScheduleOccupationController/getContractUnionScheduleOccupationListByColumns", method = RequestMethod.GET)
@@ -69,9 +56,9 @@ public class ContractUnionScheduleOccupationController extends ErrorHandlingCont
 		logger.info("ContractUnionScheduleOccupationController -> getContractUnionScheduleOccupationListByColumns");
 		return contractUnionScheduleOccupationService.getContractUnionScheduleOccupationListByColumns(occupationCode, occupationType);
 	}
-	
+
 	public void setContractUnionScheduleOccupationService(ContractUnionScheduleOccupationService contractUnionScheduleOccupationService) {
 		this.contractUnionScheduleOccupationService = contractUnionScheduleOccupationService;
 	}
-	
+
 }

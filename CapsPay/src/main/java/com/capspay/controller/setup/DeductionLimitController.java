@@ -16,29 +16,23 @@ import com.capspay.controller.ErrorHandlingController;
 import com.capspay.dto.setup.DeductionLimitDto;
 import com.capspay.service.setup.DeductionLimitService;
 
-
-
 /**
- * Deduction Limit Controller
+ * 
  * @author svangara
- *
+ * 
  */
 
 @RestController
 public class DeductionLimitController extends ErrorHandlingController {
-	
+
 	private static final Logger logger = LoggerFactory.getLogger(DeductionLimitController.class);
-	
+
 	@Autowired
 	private DeductionLimitService deductionLimitService;
 
-	/**
-	 * get all Deduction Limit list of Setup section(admin)
-	 * 
-	 * @return
-	 */
 	@RequestMapping(value = "/deductionLimitController/getDeductionLimitList", method = RequestMethod.GET)
-	public @ResponseBody List<DeductionLimitDto> getDeductionLimitList() throws Exception {
+	public @ResponseBody
+	List<DeductionLimitDto> getDeductionLimitList() throws Exception {
 		logger.info("DeductionLimitController -> getDeductionLimitList");
 		List<DeductionLimitDto> deductionLimitDto = new ArrayList<DeductionLimitDto>();
 		try {
@@ -48,13 +42,10 @@ public class DeductionLimitController extends ErrorHandlingController {
 			throw e;
 		}
 	}
-	
-	/**
-	 * For adding/Updating/Deleting Deduction Limit
-	 * 
-	 */
+
 	@RequestMapping(value = "/deductionLimitController/saveOrUpdateDeductionLimit", method = RequestMethod.POST, headers = "Accept=application/json")
-	public @ResponseBody DeductionLimitDto saveOrUpdateDeductionLimit(@RequestBody DeductionLimitDto deductionLimitDto) throws Exception {
+	public @ResponseBody
+	DeductionLimitDto saveOrUpdateDeductionLimit(@RequestBody DeductionLimitDto deductionLimitDto) throws Exception {
 		logger.info("DeductionLimitController -> saveOrUpdateDeductionLimit");
 		try {
 			deductionLimitDto = this.deductionLimitService.saveOrUpateDeductionLimit(deductionLimitDto);
@@ -67,5 +58,5 @@ public class DeductionLimitController extends ErrorHandlingController {
 	public void setDeductionLimitService(DeductionLimitService deductionLimitService) {
 		this.deductionLimitService = deductionLimitService;
 	}
-	
+
 }

@@ -18,8 +18,6 @@ import com.capspay.dto.setup.SalespersonDto;
 import com.capspay.service.setup.SalespersonService;
 
 /**
- * This controller is used to perform CRUD operation on ax_salesperson(setup
- * Salesperson) table.
  * 
  * @author svangara
  * 
@@ -27,17 +25,12 @@ import com.capspay.service.setup.SalespersonService;
 
 @RestController
 public class SalespersonController extends ErrorHandlingController {
-	
+
 	private static final Logger logger = LoggerFactory.getLogger(SalespersonController.class);
 
 	@Autowired
 	private SalespersonService salespersonService;
 
-	/**
-	 * get all Salesperson list of setup section
-	 * 
-	 * @return
-	 */
 	@RequestMapping(value = "/salespersonController/getSalespersonList", method = RequestMethod.GET)
 	@ResponseBody
 	public List<SalespersonDto> getSalespersonList() throws Exception {
@@ -51,8 +44,6 @@ public class SalespersonController extends ErrorHandlingController {
 		}
 	}
 
-	// For adding/Updating/Deleting(means just update deleted column)
-	// ax_salesperson(Salesperson) table data
 	@RequestMapping(value = "/salespersonController/saveOrUpdateSalesperson", method = RequestMethod.POST, headers = "Accept=application/json")
 	public @ResponseBody
 	SalespersonDto saveOrUpdateSalesperson(@RequestBody SalespersonDto salespersonDto) throws Exception {
@@ -65,20 +56,14 @@ public class SalespersonController extends ErrorHandlingController {
 		}
 	}
 
-	/**
-	 * this return all Salesperson Combo list
-	 * 
-	 * @author pdevi
-	 * @return
-	 */
-
 	@RequestMapping(value = "/salespersonController/getSalespersonComboList", method = RequestMethod.GET)
-	public @ResponseBody List<SalespersonComboDto> getSalespersonComboList() throws Exception {
+	public @ResponseBody
+	List<SalespersonComboDto> getSalespersonComboList() throws Exception {
 		logger.info("SalespersonController -> getSalespersonComboList");
 		List<SalespersonComboDto> salespersonComboDtoList = this.salespersonService.getSalespersonComboList();
 		return salespersonComboDtoList;
 	}
-	
+
 	public void setSalespersonService(SalespersonService salespersonService) {
 		this.salespersonService = salespersonService;
 	}

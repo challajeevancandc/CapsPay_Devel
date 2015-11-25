@@ -17,8 +17,6 @@ import com.capspay.dto.setup.BenefitGroupDto;
 import com.capspay.service.setup.BenefitGroupService;
 
 /**
- * This controller is used to perform CRUD operation on cc_benefit_group(setup
- * BenefitGroup) table.
  * 
  * @author svangara
  * 
@@ -32,9 +30,6 @@ public class BenefitGroupController extends ErrorHandlingController {
 	@Autowired
 	private BenefitGroupService benefitGroupService;
 
-	/**
-	 * get all BenefitGroup list of setup section
-	 */
 	@RequestMapping(value = "/benefitGroupController/getBenefitGroupList", method = RequestMethod.GET)
 	@ResponseBody
 	public List<BenefitGroupDto> getBenefitGroupList() throws Exception {
@@ -43,25 +38,15 @@ public class BenefitGroupController extends ErrorHandlingController {
 		return benefitGroupDtos;
 	}
 
-	/**
-	 * For adding/Updating/Deleting(means just update deleted column)
-	 * cc_benefit_group(BenefitGroupDto) table data
-	 * 
-	 */
 	@RequestMapping(value = "/benefitGroupController/saveOrUpdateBenefitGroup", method = RequestMethod.POST, headers = "Accept=application/json")
 	public @ResponseBody
 	BenefitGroupDto saveOrUpdateBenefitGroup(@RequestBody BenefitGroupDto benefitGroupDto) throws Exception {
-			logger.info("BenefitGroupController -> saveOrUpdateBenefitGroup");
-			benefitGroupDto = this.benefitGroupService.saveOrUpdateBenefitGroup(benefitGroupDto);
-			benefitGroupDto.setSuccess(true);
-			return benefitGroupDto;
+		logger.info("BenefitGroupController -> saveOrUpdateBenefitGroup");
+		benefitGroupDto = this.benefitGroupService.saveOrUpdateBenefitGroup(benefitGroupDto);
+		benefitGroupDto.setSuccess(true);
+		return benefitGroupDto;
 	}
 
-	/**
-	 * this return all BenefitGroup Combo list
-	 * 
-	 * @author svangara
-	 */
 	@RequestMapping(value = "/benefitGroupController/getBenefitGroupComboList", method = RequestMethod.GET)
 	public @ResponseBody
 	List<BenefitGroupComboDto> getBenefitGroupComboList(String filterParam) throws Exception {

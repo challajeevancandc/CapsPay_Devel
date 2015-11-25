@@ -15,26 +15,20 @@ import com.capspay.controller.ErrorHandlingController;
 import com.capspay.dto.setup.ContractUnionDeductionDto;
 import com.capspay.service.setup.ContractUnionDeductionService;
 
-
-
 /**
- * Contract Union Deduction Controller
+ * 
+ * 
  * @author svangara
- *
+ * 
  */
 
 @RestController
 public class ContractUnionDeductionController extends ErrorHandlingController {
-	
+
 	private static final Logger logger = LoggerFactory.getLogger(ContractUnionDeductionController.class);
-	
+
 	@Autowired
 	private ContractUnionDeductionService contractUnionDeductionService;
-	/**
-	 * get all Contract Union Deduction list of Setup section(admin)
-	 * 
-	 * @return
-	 */
 
 	@RequestMapping(value = "/contractUnionDeductionController/getContractUnionDeductionList", method = RequestMethod.GET)
 	public @ResponseBody
@@ -44,10 +38,7 @@ public class ContractUnionDeductionController extends ErrorHandlingController {
 		contractUnionDeductionList = contractUnionDeductionService.getContractUnionDeductionList(contractUnionId);
 		return contractUnionDeductionList;
 	}
-	
-	/**
-	 * For adding/Updating/Deleting Contract Union Deduction
-	 */
+
 	@RequestMapping(value = "/contractUnionDeductionController/saveOrUpdateContractUnionDeduction", method = RequestMethod.POST, headers = "Accept=application/json")
 	public @ResponseBody
 	ContractUnionDeductionDto saveOrUpdateContractUnionDeduction(@RequestBody ContractUnionDeductionDto contractUnionDeductionDto) throws Exception {
@@ -59,5 +50,5 @@ public class ContractUnionDeductionController extends ErrorHandlingController {
 	public void setContractUnionDeductionService(ContractUnionDeductionService contractUnionDeductionService) {
 		this.contractUnionDeductionService = contractUnionDeductionService;
 	}
-	
+
 }

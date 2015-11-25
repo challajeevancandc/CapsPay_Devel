@@ -15,26 +15,18 @@ import com.capspay.controller.ErrorHandlingController;
 import com.capspay.dto.setup.ContractUnionScheduleOccupationScaleDto;
 import com.capspay.service.setup.ContractUnionScheduleOccupationScaleService;
 
-
-
 /**
- * Contract Union Schedule Occupation Scale Controller
+ * 
  * @author svangara
- *
+ * 
  */
 
 @RestController
 public class ContractUnionScheduleOccupationScaleController extends ErrorHandlingController {
 	private static final Logger logger = LoggerFactory.getLogger(ContractUnionScheduleOccupationScaleController.class);
-	
+
 	@Autowired
 	private ContractUnionScheduleOccupationScaleService occupationScaleService;
-	
-	/**
-	 * get all Contract Union Schedule Occupation Scale list of Setup section(admin)
-	 * 
-	 * @return
-	 */
 
 	@RequestMapping(value = "/contractUnionScheduleOccupationScaleController/getContractUnionScheduleOccupationScaleList", method = RequestMethod.GET)
 	public @ResponseBody
@@ -48,26 +40,24 @@ public class ContractUnionScheduleOccupationScaleController extends ErrorHandlin
 			throw e;
 		}
 	}
-	
-	/**
-	 * For adding/Updating/Deleting Contract Union Schedule Occupation Scale
-	 * 
-	 */
+
 	@RequestMapping(value = "/contractUnionScheduleOccupationScaleController/saveOrUpdateContractUnionScheduleOccupationScale", method = RequestMethod.POST, headers = "Accept=application/json")
 	public @ResponseBody
-	ContractUnionScheduleOccupationScaleDto saveOrUpdateContractUnionScheduleOccupationScale(@RequestBody ContractUnionScheduleOccupationScaleDto occupationScaleDto) throws Exception {
+	ContractUnionScheduleOccupationScaleDto saveOrUpdateContractUnionScheduleOccupationScale(
+			@RequestBody ContractUnionScheduleOccupationScaleDto occupationScaleDto)
+			throws Exception {
 		logger.info("ContractUnionScheduleOccupationScaleController -> saveOrUpdateContractUnionScheduleOccupationScale");
 		try {
-			occupationScaleDto = this.occupationScaleService
-					.saveOrUpdateContractUnionScheduleOccupationScale(occupationScaleDto);
+			occupationScaleDto = this.occupationScaleService.saveOrUpdateContractUnionScheduleOccupationScale(occupationScaleDto);
 			return occupationScaleDto;
 		} catch (Exception e) {
 			throw e;
 		}
 	}
 
-	public void setOccupationScaleService(ContractUnionScheduleOccupationScaleService occupationScaleService) {
+	public void setOccupationScaleService(
+			ContractUnionScheduleOccupationScaleService occupationScaleService) {
 		this.occupationScaleService = occupationScaleService;
 	}
-	
+
 }
