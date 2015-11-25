@@ -20,8 +20,6 @@ import com.capspay.service.setup.CostGroupService;
 import com.capspay.utils.ResponseList;
 
 /**
- * This controller is used to perform CRUD operation on cc_cost_group(setup
- * CostGroup) table.
  * 
  * @author svangara
  * 
@@ -35,17 +33,11 @@ public class CostGroupController extends ErrorHandlingController {
 	@Autowired
 	private CostGroupService costGroupService;
 
-	/**
-	 * get all CostGroup list of setup section
-	 * 
-	 * @return
-	 */
 	@RequestMapping(value = "/costGroupController/getCostGroupList", method = RequestMethod.GET)
 	public @ResponseBody
-	ResponseList<List<CostGroupDto>> getCostGroupList(@RequestParam Long eorId, @RequestParam Integer page, @RequestParam Integer startIndex,@RequestParam Integer pageSize, @RequestParam String sortColumn,
-			@RequestParam String sortDirection, String filter) throws Exception {
+	ResponseList<List<CostGroupDto>> getCostGroupList(@RequestParam Long eorId,@RequestParam Integer page, @RequestParam Integer startIndex, @RequestParam Integer pageSize, @RequestParam String sortColumn, @RequestParam String sortDirection, String filter) throws Exception {
+		logger.info("CostGroupController -> getCostGroupList");
 		try {
-			logger.info("CostGroupController -> getCostGroupList");
 			List<CostGroupDto> costGroupDtos = costGroupService.getCostGroupList(eorId, page, startIndex, pageSize, sortColumn, sortDirection, filter);
 			Long totalRecords = costGroupService.getTotalCostGroup(eorId);
 			ResponseList<List<CostGroupDto>> response = new ResponseList<List<CostGroupDto>>(costGroupDtos, totalRecords, true);
@@ -56,8 +48,6 @@ public class CostGroupController extends ErrorHandlingController {
 		}
 	}
 
-	// For adding/Updating/Deleting(means just update deleted column)
-	// cc_cost_group(CostGroup) table data
 	@RequestMapping(value = "/costGroupController/saveOrUpdateCostGroup", method = RequestMethod.POST, headers = "Accept=application/json")
 	public @ResponseBody
 	CostGroupDto saveOrUpdateCostGroup(@RequestBody CostGroupDto costGroupDto) throws Exception {
@@ -69,17 +59,11 @@ public class CostGroupController extends ErrorHandlingController {
 			throw e;
 		}
 	}
-	
-	/**
-	 * this return all CostGroup Combo list based on eor id
-	 * 
-	 * @author svangara
-	 * @return
-	 */
 
 	@RequestMapping(value = "/costGroupController/getCostGroupComboList", method = RequestMethod.GET)
 	public @ResponseBody
-	List<CostGroupComboDto> getCostGroupComboList(Long eorId, String costGroup, Long costGroupId) throws Exception {
+	List<CostGroupComboDto> getCostGroupComboList(Long eorId, String costGroup,
+			Long costGroupId) throws Exception {
 		List<CostGroupComboDto> costGroupComboDtoList = new ArrayList<CostGroupComboDto>();
 		logger.info("CostGroupController -> getCostGroupComboList");
 		try {
@@ -89,19 +73,7 @@ public class CostGroupController extends ErrorHandlingController {
 			throw e;
 		}
 	}
-	
-	/*@RequestMapping(value = "/costGroupController/copyCostGroup", method = RequestMethod.GET)
-	public @ResponseBody
-	void copyCostGroup(Long oldCostGroupId, Long costGroupId, Long updateUser) throws Exception {
-		logger.info("CostGroupController -> copyCostGroup");
-		try {
-			this.costGroupService.copyCostGroup(oldCostGroupId, costGroupId, updateUser);
-		} catch (Exception e) {
-			e.printStackTrace();
-			throw e;
-		}
-	}
-*/
+
 	public void setCostGroupService(CostGroupService costGroupService) {
 		this.costGroupService = costGroupService;
 	}

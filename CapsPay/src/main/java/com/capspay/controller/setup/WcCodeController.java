@@ -17,8 +17,6 @@ import com.capspay.dto.setup.WcCodeDto;
 import com.capspay.service.setup.WcCodeService;
 
 /**
- * This controller is used to perform CRUD operation on cf_wc_code(setup WcCode)
- * table.
  * 
  * @author svangara
  * 
@@ -32,11 +30,6 @@ public class WcCodeController extends ErrorHandlingController {
 	@Autowired
 	private WcCodeService wcCodeService;
 
-	/**
-	 * get all WcCode list of setup section
-	 * 
-	 * @return
-	 */
 	@RequestMapping(value = "/wcCodeController/getWcCodeList", method = RequestMethod.GET)
 	@ResponseBody
 	public List<WcCodeDto> getWcCodeList() throws Exception {
@@ -45,11 +38,6 @@ public class WcCodeController extends ErrorHandlingController {
 		return wcCodeDtos;
 	}
 
-	/**
-	 * For adding/Updating/Deleting(means just update deleted column)
-	 * cf_wc_code(WcCode) table data
-	 * 
-	 */
 	@RequestMapping(value = "/wcCodeController/saveOrUpdateWcCode", method = RequestMethod.POST, headers = "Accept=application/json")
 	public @ResponseBody
 	WcCodeDto saveOrUpdateWcCode(@RequestBody WcCodeDto wcCodeDto) throws Exception {
@@ -62,13 +50,6 @@ public class WcCodeController extends ErrorHandlingController {
 			throw e;
 		}
 	}
-	
-	/**
-	 * this return all WcCode combo list
-	 * 
-	 * @author svangara
-	 * @return
-	 */
 
 	@RequestMapping(value = "/wcCodeController/getWcCodeComboList", method = RequestMethod.GET)
 	public @ResponseBody

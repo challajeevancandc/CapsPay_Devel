@@ -17,8 +17,6 @@ import com.capspay.dto.setup.FutaCreditReductionDto;
 import com.capspay.service.setup.FutaCreditReductionService;
 
 /**
- * This controller is used to perform CRUD operation on
- * pr_futa_credit_reduction(setup FutaCreditReduction) table.
  * 
  * @author svangara
  * 
@@ -26,19 +24,15 @@ import com.capspay.service.setup.FutaCreditReductionService;
 
 @RestController
 public class FutaCreditReductionController extends ErrorHandlingController {
-	
+
 	private static final Logger logger = LoggerFactory.getLogger(FutaCreditReductionController.class);
 
 	@Autowired
 	private FutaCreditReductionService futaCreditReductionService;
 
-	/**
-	 * get all FutaCreditReduction list of setup section
-	 * 
-	 * @return
-	 */
 	@RequestMapping(value = "/futaCreditReductionController/getFutaCreditReductionList", method = RequestMethod.GET)
-	@ResponseBody public List<FutaCreditReductionDto> getFutaCreditReductionList() throws Exception {
+	@ResponseBody
+	public List<FutaCreditReductionDto> getFutaCreditReductionList() throws Exception {
 		logger.info("FutaCreditReductionController -> getFutaCreditReductionList");
 		List<FutaCreditReductionDto> futaCreditReductionDtos = new ArrayList<FutaCreditReductionDto>();
 		try {
@@ -49,8 +43,6 @@ public class FutaCreditReductionController extends ErrorHandlingController {
 		}
 	}
 
-	// For adding/Updating/Deleting(means just update deleted column)
-	// pr_futa_credit_reduction(FutaCreditReduction) table data
 	@RequestMapping(value = "/futaCreditReductionController/saveOrUpdateFutaCreditReduction", method = RequestMethod.POST, headers = "Accept=application/json")
 	public @ResponseBody
 	FutaCreditReductionDto saveOrUpdateFutaCreditReduction(@RequestBody FutaCreditReductionDto futaCreditReductionDto) throws Exception {
@@ -72,7 +64,8 @@ public class FutaCreditReductionController extends ErrorHandlingController {
 		}
 	}
 
-	public void setFutaCreditReductionService(FutaCreditReductionService futaCreditReductionService) {
+	public void setFutaCreditReductionService(
+			FutaCreditReductionService futaCreditReductionService) {
 		this.futaCreditReductionService = futaCreditReductionService;
 	}
 

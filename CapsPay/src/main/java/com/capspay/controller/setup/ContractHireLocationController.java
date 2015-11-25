@@ -25,10 +25,6 @@ public class ContractHireLocationController extends ErrorHandlingController {
 	@Autowired
 	private ContractHireLocationService contractHireLocationService;
 
-	/**
-	 * get all contract hire location list of setup section
-	 * @return
-	 */
 	@RequestMapping(value = "/contractHireLocationController/getContractHireLocationsList", method = RequestMethod.GET)
 	@ResponseBody
 	public List<ContractHireLocationDto> getContractHireLocationsList(@RequestParam Long contractId) throws Exception {
@@ -40,10 +36,10 @@ public class ContractHireLocationController extends ErrorHandlingController {
 		} catch (Exception e) {
 			throw e;
 		}
-		
+
 	}
 
-	@RequestMapping(value = "/contractHireLocationController/saveOrUpdateContractHireLocation",  method = RequestMethod.POST, headers = "Accept=application/json")
+	@RequestMapping(value = "/contractHireLocationController/saveOrUpdateContractHireLocation", method = RequestMethod.POST, headers = "Accept=application/json")
 	public @ResponseBody
 	ContractHireLocationDto saveOrUpdateContractHireLocation(@RequestBody ContractHireLocationDto contractHireLocationDto) throws Exception {
 		logger.info("ContractHireLocationController -> saveOrUpdateContractHireLocation");

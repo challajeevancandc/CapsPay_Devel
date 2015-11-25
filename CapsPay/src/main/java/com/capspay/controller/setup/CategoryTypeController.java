@@ -58,7 +58,7 @@ public class CategoryTypeController extends ErrorHandlingController {
 
 	@RequestMapping(value = "/categoryTypeController/getCategoryTypeComboList", method = RequestMethod.GET)
 	public @ResponseBody
-	List<CategoryTypeComboDto> getCategoryTypeComboList(Long eorId)throws Exception {
+	List<CategoryTypeComboDto> getCategoryTypeComboList(Long eorId) throws Exception {
 		logger.info("CategoryTypeController -> getCategoryTypeComboList");
 		List<CategoryTypeComboDto> categoryTypeComboDtoList = new ArrayList<CategoryTypeComboDto>();
 		try {
@@ -71,7 +71,7 @@ public class CategoryTypeController extends ErrorHandlingController {
 
 	@RequestMapping(value = "/categoryTypeController/getCategoryTypeComboListByCostGroup", method = RequestMethod.GET)
 	public @ResponseBody
-	List<CategoryTypeComboDto> getCategoryTypeComboListByCostGroup(Long eorId,Long costGroupId) throws Exception {
+	List<CategoryTypeComboDto> getCategoryTypeComboListByCostGroup(Long eorId, Long costGroupId) throws Exception {
 		logger.info("CategoryTypeController -> getCategoryTypeComboListByCostGroup");
 		List<CategoryTypeComboDto> categoryTypeComboDtoList = new ArrayList<CategoryTypeComboDto>();
 		try {

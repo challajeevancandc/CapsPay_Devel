@@ -14,29 +14,28 @@ import org.springframework.web.bind.annotation.RestController;
 import com.capspay.controller.ErrorHandlingController;
 import com.capspay.dto.setup.HolidayDateDto;
 import com.capspay.service.setup.HolidayDateService;
+
 /**
- * This controller is used to perform CRUD operation on su_holiday_date(HolidayDate) table.
  * 
  * @author apuppala
  * 
  */
 @RestController
 public class HolidayDateController extends ErrorHandlingController {
-	
+
 	private static final Logger logger = LoggerFactory.getLogger(HolidayDateController.class);
-	
+
 	@Autowired
 	private HolidayDateService holidayDateService;
-	
+
 	@RequestMapping(value = "/holidayDateController/getHolidayDateList", method = RequestMethod.GET)
 	@ResponseBody
 	public List<HolidayDateDto> getHolidayDateList(final Integer year, boolean isCopyPreviousYear) throws Exception {
 		logger.info("HolidayDateController -> getHolidayDateList");
-		List<HolidayDateDto> holidayDateDto = holidayDateService.getHolidayDateList(year, isCopyPreviousYear); 
+		List<HolidayDateDto> holidayDateDto = holidayDateService.getHolidayDateList(year, isCopyPreviousYear);
 		return holidayDateDto;
-		
 	}
-	
+
 	@RequestMapping(value = "/holidayDateController/saveOrUpdateHolidayDate", method = RequestMethod.POST, headers = "Accept=application/json")
 	public @ResponseBody
 	HolidayDateDto saveOrUpdateHolidayDate(@RequestBody HolidayDateDto holidayDateDto) throws Exception {
@@ -47,7 +46,7 @@ public class HolidayDateController extends ErrorHandlingController {
 		} catch (Exception e) {
 			throw e;
 		}
-		
+
 	}
 
 }

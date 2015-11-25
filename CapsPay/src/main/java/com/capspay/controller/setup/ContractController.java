@@ -18,8 +18,7 @@ import com.capspay.dto.setup.ContractDto;
 import com.capspay.service.setup.ContractsService;
 
 /**
- * This controller is used to perform CRUD operation on hg_contract(setup
- * contract) table.
+ * 
  * 
  * @author kshahu
  * 
@@ -27,17 +26,12 @@ import com.capspay.service.setup.ContractsService;
 
 @RestController
 public class ContractController extends ErrorHandlingController {
-	
+
 	private static final Logger logger = LoggerFactory.getLogger(ContractController.class);
 
 	@Autowired
 	private ContractsService contractService;
 
-	/**
-	 * get all contracts list of setup section
-	 * 
-	 * @return
-	 */
 	@RequestMapping(value = "/contractController/getContractsList", method = RequestMethod.GET)
 	@ResponseBody
 	public List<ContractDto> getContractsList() throws Exception {
@@ -47,20 +41,22 @@ public class ContractController extends ErrorHandlingController {
 		return contractDtos;
 	}
 
-	// For adding/Updating/Deleting(means just update deleted column)
-	// hg_contract(contract) table data
 	@RequestMapping(value = "/contractController/saveOrUpdateContract", method = RequestMethod.POST, headers = "Accept=application/json")
 	public @ResponseBody
 	ContractDto saveOrUpdateContract(@RequestBody ContractDto contractDto) throws Exception {
 		logger.info("ContractController -> saveOrUpdateContract");
 		try {
-			contractDto = this.contractService.saveOrUpdateContract(contractDto);
+			contractDto = this.contractService
+					.saveOrUpdateContract(contractDto);
 			if (contractDto.getUpdateCount() == -1) {
-				contractDto.setMessage("The contract already exists in the contract list - can not add.");
+				contractDto
+						.setMessage("The contract already exists in the contract list - can not add.");
 			} else if (contractDto.getUpdateCount() == -2) {
-				contractDto.setMessage("Can not delete contract- it is assigned to some employee.");
+				contractDto
+						.setMessage("Can not delete contract- it is assigned to some employee.");
 			} else if (contractDto.getUpdateCount() == -3) {
-				contractDto.setMessage("Someone updated the record, Please refresh before doing anything.");
+				contractDto
+						.setMessage("Someone updated the record, Please refresh before doing anything.");
 			} else {
 				contractDto.setMessage("");
 			}
@@ -69,12 +65,7 @@ public class ContractController extends ErrorHandlingController {
 		}
 		return contractDto;
 	}
-	
-	/**
-	 * this return all Contract names Combo list
-	 * @author kshahu
-	 * @return
-	 */
+
 	@RequestMapping(value = "/contractController/getContractComboList", method = RequestMethod.GET)
 	public @ResponseBody
 	List<ContractComboDto> getContractComboList(String filterByParam, String orderByParam1, String orderByParam2) throws Exception {
@@ -87,7 +78,7 @@ public class ContractController extends ErrorHandlingController {
 		}
 		return contractComboDtoList;
 	}
-	
+
 	@RequestMapping(value = "/contractController/getContractComboListForClient", method = RequestMethod.GET)
 	public @ResponseBody
 	List<ContractComboDto> getContractComboListForClient(Long clientId, String contractType, Long projectId) throws Exception {

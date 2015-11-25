@@ -17,7 +17,7 @@ import com.capspay.dto.setup.UnionHolidayDto;
 import com.capspay.service.setup.UnionHolidayService;
 
 /**
- * Union Holiday Controller
+ * 
  * @author svangara
  *
  */
@@ -29,12 +29,6 @@ public class UnionHolidayController extends ErrorHandlingController {
 	
 	@Autowired
 	UnionHolidayService unionHolidayService;
-	
-	/**
-	 * get all Union Holiday list of Setup section(admin)
-	 * 
-	 * @return
-	 */
 
 	@RequestMapping(value = "/unionHolidayController/getUnionHolidayList", method = RequestMethod.GET)
 	public @ResponseBody
@@ -49,10 +43,7 @@ public class UnionHolidayController extends ErrorHandlingController {
 		}
 	}
 	
-	/**
-	 * For adding/Updating/Deleting Union Holiday
-	 * 
-	 */
+
 	@RequestMapping(value = "/unionHolidayController/saveOrUpdateUnionHoliday", method = RequestMethod.POST, headers = "Accept=application/json")
 	public @ResponseBody
 	UnionHolidayDto saveOrUpdateUnionHoliday(@RequestBody UnionHolidayDto unionHolidayDto) throws Exception {

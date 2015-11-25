@@ -18,8 +18,6 @@ import com.capspay.service.setup.PaymentTypeService;
 import com.capspay.utils.ResponseList;
 
 /**
- * This controller is used to perform CRUD operation on pr_pay_type(setup
- * Payment Type) table.
  * 
  * @author svangara
  * 
@@ -27,17 +25,11 @@ import com.capspay.utils.ResponseList;
 
 @RestController
 public class PaymentTypeController extends ErrorHandlingController {
-	
+
 	private static final Logger logger = LoggerFactory.getLogger(PaymentTypeController.class);
 
 	@Autowired
 	private PaymentTypeService paymentTypeService;
-
-	/**
-	 * get all Payment Type list of setup section
-	 * 
-	 * @return
-	 */
 
 	@RequestMapping(value = "/paymentTypeController/getPaymentTypeList", method = RequestMethod.GET)
 	public @ResponseBody
@@ -53,13 +45,9 @@ public class PaymentTypeController extends ErrorHandlingController {
 		}
 	}
 
-	/**
-	 * For adding/Updating/Deleting(means just update deleted column)
-	 * pr_pay_type(paymentType) table data
-	 * 
-	 */
 	@RequestMapping(value = "/paymentTypeController/saveOrUpdatePaymentType", method = RequestMethod.POST, headers = "Accept=application/json")
-	public @ResponseBody PaymentTypeDto saveOrUpdatePaymentType(@RequestBody PaymentTypeDto paymentTypeDto) throws Exception {
+	public @ResponseBody
+	PaymentTypeDto saveOrUpdatePaymentType(@RequestBody PaymentTypeDto paymentTypeDto) throws Exception {
 		logger.info("PaymentTypeController -> saveOrUpdatePaymentType");
 		try {
 			paymentTypeDto = this.paymentTypeService.saveOrUpdatePaymentType(paymentTypeDto);

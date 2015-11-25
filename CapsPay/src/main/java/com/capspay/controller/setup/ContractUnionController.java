@@ -17,26 +17,20 @@ import com.capspay.dto.combo.ContractUnionComboDto;
 import com.capspay.dto.setup.ContractUnionDto;
 import com.capspay.service.setup.ContractUnionService;
 
-
-
 /**
- * Contract Union Controller
+ * 
+ * 
  * @author svangara
- *
+ * 
  */
 
 @RestController
 public class ContractUnionController extends ErrorHandlingController {
-	
+
 	private static final Logger logger = LoggerFactory.getLogger(ContractUnionController.class);
-	
+
 	@Autowired
 	ContractUnionService contractUnionService;
-	/**
-	 * get all Contract Union list of Setup section(admin)
-	 * 
-	 * @return
-	 */
 
 	@RequestMapping(value = "/contractUnionController/getContractUnionList", method = RequestMethod.GET)
 	public @ResponseBody
@@ -50,11 +44,7 @@ public class ContractUnionController extends ErrorHandlingController {
 			throw e;
 		}
 	}
-	
-	/**
-	 * For adding/Updating/Deleting Contract Union
-	 * 
-	 */
+
 	@RequestMapping(value = "/contractUnionController/saveOrUpdateContractUnion", method = RequestMethod.POST, headers = "Accept=application/json")
 	public @ResponseBody
 	ContractUnionDto saveOrUpdateContractUnion(@RequestBody ContractUnionDto contractUnionDto) throws Exception {
@@ -73,19 +63,13 @@ public class ContractUnionController extends ErrorHandlingController {
 			} else {
 				contractUnionDto.setMessage("");
 			}
-			
+
 		} catch (Exception e) {
 			throw e;
 		}
 		return contractUnionDto;
 	}
-	
-	/**
-	 * 
-	 * @param contractId
-	 * @return
-	 */
-	
+
 	@RequestMapping(value = "/contractUnionController/getMissingContractUnionComboListByContractId", method = RequestMethod.GET)
 	public @ResponseBody
 	List<Object[]> getMissingContractUnionComboListByContractId(final Long contractId) throws Exception {
@@ -98,16 +82,16 @@ public class ContractUnionController extends ErrorHandlingController {
 			throw e;
 		}
 	}
-	
+
 	@RequestMapping(value = "/contractUnionController/copyUnion", method = RequestMethod.GET, headers = "Accept=application/json")
 	public @ResponseBody
-	ContractUnionDto copyUnion(Long contractId,Long unionLocalId,Long contractIdTo,Long unionLocalIdTo,Long updateUser) throws Exception {
+	ContractUnionDto copyUnion(Long contractId, Long unionLocalId, Long contractIdTo, Long unionLocalIdTo, Long updateUser) throws Exception {
 		logger.info("ContractUnionController -> copyUnion");
 		ContractUnionDto contractUnionDto = new ContractUnionDto();
 		contractUnionDto = contractUnionService.copyUnion(contractId, unionLocalId, contractIdTo, unionLocalIdTo, updateUser);
 		return contractUnionDto;
 	}
-	
+
 	@RequestMapping(value = "/contractUnionController/getContractUnionComboListByContractId", method = RequestMethod.GET)
 	public @ResponseBody
 	List<ContractUnionComboDto> getContractUnionComboListByContractId(final Long contractId) throws Exception {
@@ -119,11 +103,11 @@ public class ContractUnionController extends ErrorHandlingController {
 		} catch (Exception e) {
 			throw e;
 		}
-		
+
 	}
 
 	public void setContractUnionService(ContractUnionService contractUnionService) {
 		this.contractUnionService = contractUnionService;
 	}
-	
+
 }

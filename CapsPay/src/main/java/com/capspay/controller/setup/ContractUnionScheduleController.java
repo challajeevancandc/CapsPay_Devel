@@ -17,27 +17,19 @@ import com.capspay.dto.combo.ContractUnionScheduleComboDto;
 import com.capspay.dto.setup.ContractUnionScheduleDto;
 import com.capspay.service.setup.ContractUnionScheduleService;
 
-
-
 /**
- * Contract Union Schedule Controller
+ * 
  * @author svangara
- *
+ * 
  */
 
 @RestController
 public class ContractUnionScheduleController extends ErrorHandlingController {
-	
+
 	private static final Logger logger = LoggerFactory.getLogger(ContractUnionScheduleController.class);
-	
+
 	@Autowired
 	ContractUnionScheduleService contractUnionScheduleService;
-	
-	/**
-	 * get all Contract Union Schedule list of Setup section(admin)
-	 * 
-	 * @return
-	 */
 
 	@RequestMapping(value = "/contractUnionScheduleController/getContractUnionScheduleList", method = RequestMethod.GET)
 	public @ResponseBody
@@ -50,16 +42,13 @@ public class ContractUnionScheduleController extends ErrorHandlingController {
 		} catch (Exception e) {
 			throw e;
 		}
-		
+
 	}
-	
-	/**
-	 * For adding/Updating/Deleting Contract Union Schedule
-	 * 
-	 */
+
 	@RequestMapping(value = "/contractUnionScheduleController/saveOrUpdateContractUnionSchedule", method = RequestMethod.POST, headers = "Accept=application/json")
 	public @ResponseBody
-	ContractUnionScheduleDto saveOrUpdateContractUnionSchedule(@RequestBody ContractUnionScheduleDto contractUnionScheduleDto) throws Exception {
+	ContractUnionScheduleDto saveOrUpdateContractUnionSchedule(@RequestBody ContractUnionScheduleDto contractUnionScheduleDto)
+			throws Exception {
 		logger.info("ContractUnionScheduleController -> saveOrUpdateContractUnionSchedule");
 		try {
 			contractUnionScheduleDto = contractUnionScheduleService.saveOrUpdateContractUnionSchedule(contractUnionScheduleDto);
@@ -68,8 +57,8 @@ public class ContractUnionScheduleController extends ErrorHandlingController {
 				contractUnionScheduleDto.setMessage("The contract union schedule already exists - can not add.");
 			} else if (contractUnionScheduleDto.getUpdateCount() == -2) {
 				// Message if contract union schedule is in use
-				if(contractUnionScheduleDto.getMessage().equalsIgnoreCase(""))
-				contractUnionScheduleDto.setMessage("Can not delete-contract union schedule it is assigned to some batch.");
+				if (contractUnionScheduleDto.getMessage().equalsIgnoreCase(""))
+					contractUnionScheduleDto.setMessage("Can not delete-contract union schedule it is assigned to some batch.");
 			} else if (contractUnionScheduleDto.getUpdateCount() == -3) {
 				// Message for concurrency control
 				contractUnionScheduleDto.setMessage("Someone updated the record, Please refresh before doing anything.");
@@ -81,7 +70,7 @@ public class ContractUnionScheduleController extends ErrorHandlingController {
 		}
 		return contractUnionScheduleDto;
 	}
-	
+
 	@RequestMapping(value = "/contractUnionScheduleController/getContractUnionScheduleComboListByUnionId", method = RequestMethod.GET)
 	public @ResponseBody
 	List<ContractUnionScheduleComboDto> getContractUnionScheduleComboListByUnionId(Long contractUnionId) throws Exception {
@@ -98,5 +87,5 @@ public class ContractUnionScheduleController extends ErrorHandlingController {
 	public void setContractUnionScheduleService(ContractUnionScheduleService contractUnionScheduleService) {
 		this.contractUnionScheduleService = contractUnionScheduleService;
 	}
-	
+
 }

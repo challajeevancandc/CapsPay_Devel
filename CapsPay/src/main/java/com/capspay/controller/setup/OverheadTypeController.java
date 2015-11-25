@@ -18,8 +18,6 @@ import com.capspay.dto.setup.OverheadTypeDto;
 import com.capspay.service.setup.OverheadTypeService;
 
 /**
- * This controller is used to perform CRUD operation on cc_overhead_type(setup
- * OverheadType) table.
  * 
  * @author svangara
  * 
@@ -33,11 +31,6 @@ public class OverheadTypeController extends ErrorHandlingController {
 	@Autowired
 	private OverheadTypeService overheadTypeService;
 
-	/**
-	 * get all OverheadType list of setup section
-	 * 
-	 * @return
-	 */
 	@RequestMapping(value = "/overheadTypeController/getOverheadTypeList", method = RequestMethod.GET)
 	@ResponseBody
 	public List<OverheadTypeDto> getOverheadTypeList(Long eorId) throws Exception {
@@ -51,8 +44,6 @@ public class OverheadTypeController extends ErrorHandlingController {
 		}
 	}
 
-	// For adding/Updating/Deleting(means just update deleted column)
-	// cc_overhead_type(OverheadType) table data
 	@RequestMapping(value = "/overheadTypeController/saveOrUpdateOverheadType", method = RequestMethod.POST, headers = "Accept=application/json")
 	public @ResponseBody
 	OverheadTypeDto saveOrUpdateOverheadType(@RequestBody OverheadTypeDto overheadTypeDto) throws Exception {
@@ -64,13 +55,6 @@ public class OverheadTypeController extends ErrorHandlingController {
 			throw e;
 		}
 	}
-
-	/**
-	 * this return all OverheadType combo list based on eor id
-	 * 
-	 * @author svangara
-	 * @return
-	 */
 
 	@RequestMapping(value = "/overheadTypeController/getOverheadTypeComboList", method = RequestMethod.GET)
 	public @ResponseBody
@@ -84,7 +68,7 @@ public class OverheadTypeController extends ErrorHandlingController {
 			throw e;
 		}
 	}
-	
+
 	public void setOverheadTypeService(OverheadTypeService overheadTypeService) {
 		this.overheadTypeService = overheadTypeService;
 	}

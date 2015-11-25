@@ -21,11 +21,10 @@ public class CostCodeController {
 
 	@Autowired
 	private CostCodeService costCodeService;
-	
+
 	@RequestMapping(value = "/costCodeController/getCostCodeComboList", method = RequestMethod.GET)
 	public @ResponseBody
-	List<CostCodeComboDto> getCostCodeComboList(String tk1Value,
-			String tk2Value, String tk3Value, String tk4Value, String tk5Value) {
+	List<CostCodeComboDto> getCostCodeComboList(String tk1Value, String tk2Value, String tk3Value, String tk4Value, String tk5Value) {
 		List<CostCodeComboDto> costCodeComboDtoList = new ArrayList<CostCodeComboDto>();
 		try {
 			logger.info("costCodeController -> getCostCodeComboList");
@@ -39,5 +38,5 @@ public class CostCodeController {
 	public void setCostCodeService(CostCodeService costCodeService) {
 		this.costCodeService = costCodeService;
 	}
-	
+
 }
