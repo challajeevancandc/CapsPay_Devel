@@ -6,7 +6,7 @@
 
 Ext.define('CapsPay.view.adminview.setup.costgroupdetails.OverheadTypeDetail', {
 	extend : 'Ext.container.Container',
-	requires : [ 'Ext.container.Container', 'Ext.grid.filters.Filters' ],
+	requires : [ 'Ext.container.Container', 'Ext.grid.filters.Filters','CapsPay.view.common.CustomForm' ],
 	xtype : 'overheadtypedetail',
 	// added property to get the grid object and form dynamically
 	gridReference : 'overheadTypeGrid',

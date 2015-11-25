@@ -20,8 +20,6 @@ import javax.persistence.Table;
  */
 
 @NamedQueries({
-	@NamedQuery(name = "Contract.getContractList",
-				                 query = "SELECT c FROM Contract c WHERE c.deleted = 0  ORDER BY c.contractName , c.description "),
 	@NamedQuery(name = "Contract.getContractComboList",
 		                         query = "SELECT c FROM Contract c WHERE c.deleted = 0 ORDER BY c.contractName ") 
 		
@@ -33,7 +31,6 @@ public class Contract implements Serializable {
 
 	private static final long serialVersionUID = -2747109586129976240L;
 	
-	public static final String GET_CONTRACT_LIST = "Contract.getContractList";
 	public static final String GET_CONTRACT_COMBO_LIST = "Contract.getContractComboList";
 
 	@Id
