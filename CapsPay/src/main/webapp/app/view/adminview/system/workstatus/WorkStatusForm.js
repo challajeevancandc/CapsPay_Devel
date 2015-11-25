@@ -35,6 +35,7 @@ Ext.define('CapsPay.view.adminview.system.workstatus.WorkStatusForm', {
 	/*end*/
 	{
 		fieldLabel : 'Status shown in list',
+		maxLength : 20,
 		maxWidth : 300,
 		allowBlank : false,
 		name : 'workStatusDescription'

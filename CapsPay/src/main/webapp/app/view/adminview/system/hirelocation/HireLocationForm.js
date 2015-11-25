@@ -46,7 +46,7 @@ Ext.define('CapsPay.view.adminview.system.hirelocation.HireLocationForm', {
 		fieldLabel : 'Name',
 		//anchor : '60%',
 		maxWidth : 400,
-		maxLength : 45,
+		maxLength : 50,
 		allowBlank : false,
 		name : 'hireLocationName'
 	},
