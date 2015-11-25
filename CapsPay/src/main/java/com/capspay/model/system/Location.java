@@ -20,7 +20,7 @@ import javax.persistence.Table;
  */
 @NamedQueries({
 		@NamedQuery(name = "Location.getLocationComboList", 
-								query = "SELECT l FROM Location l WHERE l.deleted = 0 ORDER BY l.locationCode, l.locationName") 
+							query = "SELECT l FROM Location l WHERE l.deleted = 0 ORDER BY l.locationCode, l.locationName") 
 		})
 
 @Entity
@@ -78,13 +78,13 @@ public class Location implements Serializable {
 	private Integer isHideOnExternal;
 
 	@Column(name = "Deleted")
-	private Integer deleted = 0;
+	private Integer deleted;
 
 	@Column(name = "update_count")
-	private Integer updateCount = 0;
+	private Integer updateCount;
 
 	@Column(name = "update_datetime")
-	private Date updateDatetime = new Date();
+	private Date updateDatetime;
 
 	@Column(name = "update_user")
 	private Long updateUser;
@@ -214,11 +214,7 @@ public class Location implements Serializable {
 	}
 
 	public void setDeleted(Integer deleted) {
-		if (deleted == null) {
-			this.deleted = 0;
-		} else {
-			this.deleted = deleted;
-		}
+		this.deleted = deleted;
 	}
 
 	public Integer getUpdateCount() {

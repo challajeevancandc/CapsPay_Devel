@@ -132,8 +132,7 @@ public class ExpenseDefinitionDto implements Serializable {
 		return expenseScaleRateList;
 	}
 
-	public void setExpenseScaleRateList(
-			List<ExpenseScaleRateDto> expenseScaleRateList) {
+	public void setExpenseScaleRateList(List<ExpenseScaleRateDto> expenseScaleRateList) {
 		this.expenseScaleRateList = expenseScaleRateList;
 	}
 }

@@ -59,13 +59,13 @@ public class ExpenseDefinition implements Serializable {
 	private Integer isAllowPaySepCheck;
 	
 	@Column(name = "deleted")
-	private Integer deleted = 0;
+	private Integer deleted;
 	
 	@Column(name = "update_count")
-	private Integer updateCount = 0;
+	private Integer updateCount;
 	
 	@Column(name = "update_datetime")
-	private Date 	updateDatetime = new Date();
+	private Date 	updateDatetime;
 	
 	@Column(name = "update_user")
 	private Integer	updateUser;
@@ -167,11 +167,7 @@ public class ExpenseDefinition implements Serializable {
 	}
 
 	public void setUpdateDatetime(Date updateDatetime) {
-		if (updateDatetime == null) {
-			this.updateDatetime = new Date();
-		} else {
-			this.updateDatetime = updateDatetime;
-		}
+		this.updateDatetime = updateDatetime;
 	}
 
 	public Integer getUpdateUser() {

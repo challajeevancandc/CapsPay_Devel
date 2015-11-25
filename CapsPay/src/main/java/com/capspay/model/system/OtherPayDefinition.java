@@ -26,6 +26,7 @@ import javax.persistence.Table;
 @Entity
 @Table(name = "as_other_pay_definition")
 public class OtherPayDefinition implements Serializable {
+	
 	private static final long serialVersionUID = -9207705371927589080L;
 
 	public static final String GET_OTHER_PAY_DEFINITION_LIST = "OtherPayDefinition.getOtherPayDefinitionList";
@@ -53,19 +54,19 @@ public class OtherPayDefinition implements Serializable {
 	private Double scaleRate;
 
 	@Column(name = "affects_OT_rate")
-	private Integer isAffectsOtRate = 0;
+	private Integer isAffectsOtRate;
 
 	@Column(name = "pay_using_occ_scale_rate")
-	private Integer isPayUsingOccScaleRate = 0;
+	private Integer isPayUsingOccScaleRate;
 
 	@Column(name = "deleted")
-	private Integer deleted = 0;
+	private Integer deleted;
 
 	@Column(name = "update_count")
-	private Integer updateCount = 0;
+	private Integer updateCount;
 
 	@Column(name = "update_datetime")
-	private Date updateDatetime = new Date();
+	private Date updateDatetime;
 
 	@Column(name = "update_user")
 	private Integer updateUser;

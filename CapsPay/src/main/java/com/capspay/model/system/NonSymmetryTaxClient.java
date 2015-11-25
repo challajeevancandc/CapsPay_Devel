@@ -34,7 +34,7 @@ public class NonSymmetryTaxClient implements Serializable {
 	private Integer updateCount;
 
 	@Column(name = "update_datetime")
-	private Date updateDatetime = new Date();
+	private Date updateDatetime;
 
 	@Column(name = "update_user")
 	private Integer updateUser;

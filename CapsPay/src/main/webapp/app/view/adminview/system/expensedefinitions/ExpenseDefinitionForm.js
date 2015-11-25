@@ -41,7 +41,7 @@ Ext.define('CapsPay.view.adminview.system.expensedefinitions.ExpenseDefinitionFo
 					{
 						fieldLabel : 'Expense Code',
 						maxWidth : 240,
-						maxLength : 15,
+						maxLength : 5,
 						allowBlank : false,
 						name : 'expenseCode'
 					}, {

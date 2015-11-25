@@ -48,7 +48,7 @@ public class SystemPrinter implements Serializable {
 	private int checkPrinter;
 	
 	@Column(name = "Deleted")
-	private int deleted = 0;
+	private int deleted;
 	
 	@Column(name = "create_datetime", updatable = false)
 	private Date createDatetime;
@@ -60,7 +60,7 @@ public class SystemPrinter implements Serializable {
 	private Long updateUser;
 	
 	@Column(name = "update_datetime")
-	private Date updateDatetime = new Date();;
+	private Date updateDatetime;
 	
 	@OneToOne(orphanRemoval = true, fetch = FetchType.EAGER)
 	@JoinColumn(name = "idOffice", updatable = false, insertable = false)

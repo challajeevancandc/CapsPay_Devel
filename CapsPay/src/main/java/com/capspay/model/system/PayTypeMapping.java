@@ -14,6 +14,7 @@ import javax.persistence.Table;
 public class PayTypeMapping implements Serializable {
 
 	private static final long serialVersionUID = 6965844964669010027L;
+	
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
 	@Column(name = "idgross_mapping")
@@ -127,8 +128,7 @@ public class PayTypeMapping implements Serializable {
 		return contractUnionScheduleOccupationId;
 	}
 
-	public void setContractUnionScheduleOccupationId(
-			Long contractUnionScheduleOccupationId) {
+	public void setContractUnionScheduleOccupationId(Long contractUnionScheduleOccupationId) {
 		this.contractUnionScheduleOccupationId = contractUnionScheduleOccupationId;
 	}
 

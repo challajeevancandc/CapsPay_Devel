@@ -57,7 +57,7 @@ public class Lookup implements Serializable {
 	private Integer updateCount = 0;
 
 	@Column(name = "update_datetime")
-	private Date updateDatetime = new Date();
+	private Date updateDatetime;
 
 	@Column(name = "update_user")
 	private Long updateUser;
