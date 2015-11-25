@@ -50,6 +50,7 @@ Ext.define('CapsPay.view.header.HeaderController',
 				// store eor value in local storage
 				localStorage.setItem('eorId', cmb.getValue());
 				//clear the header store combo
+				this.lookupReference('headerBatchType').reset();
 				this.clearStoreData(true, true, true);
 				//remove the dependent pages based upon Eor selection from tabpanel
 				Helper.removeDependentTabItem('isEorHeaderDependent');
@@ -60,6 +61,7 @@ Ext.define('CapsPay.view.header.HeaderController',
 			// Client Selection Code
 			onClientSelect : function(cmb, record, eOpts) {
 				// store client value in local storage
+				this.lookupReference('headerBatchType').reset();
 				localStorage.setItem('clientId', cmb.getValue());
 				localStorage.setItem('clientName', cmb.getRawValue());
 				//clear the header store combo
@@ -528,6 +530,7 @@ Ext.define('CapsPay.view.header.HeaderController',
 			// Project Selection Code
             onProjectSelect : function(cmb, record, eOpts) {
             	//clear the header store combo
+            	this.lookupReference('headerBatchType').reset();
 				this.clearStoreData(false, false, true);
             	// store projectId
             	localStorage.setItem('projectId', cmb.getValue());
@@ -555,8 +558,10 @@ Ext.define('CapsPay.view.header.HeaderController',
             	Helper.setBatchId(null);
             	Helper.setBatchType(null);*/
             	
-            	if(cmb.getRawValue() == 'Open Batches'){
-					this.getBatchComboList(this.lookupReference('headerProjectCombo').getValue(),'Open', batchType);
+            	var batchType = this.lookupReference('headerBatchType');
+            	if(batchType.getRawValue() == 'Open Batches'){
+//					this.getBatchComboList(this.lookupReference('headerProjectCombo').getValue(),'Open', batchType);
+					this.getBatchComboList(this.lookupReference('headerProjectCombo').getValue(), 'Open', 'Crew');
 				} else { //  all batches
 					this.getBatchComboList(this.lookupReference('headerProjectCombo').getValue());
 				}
@@ -716,6 +721,8 @@ Ext.define('CapsPay.view.header.HeaderController',
             // code to get the all batches and open batches
             getBatchComboList : function(projectId ,batchStatus, batchType ){
             	var me = this;
+            	me.lookupReference('headerBatchCombo').clearValue();
+            	me.getStore('batchComboList').removeAll();
             	var batchComboStore =  this.getStore('batchComboList');
             	batchComboStore.getProxy().setExtraParams(
             			{'projectId' : projectId,
