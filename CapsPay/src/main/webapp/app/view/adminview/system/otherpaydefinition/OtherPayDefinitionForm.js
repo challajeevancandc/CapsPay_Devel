@@ -40,13 +40,13 @@ Ext.define('CapsPay.view.adminview.system.otherpaydefinition.OtherPayDefinitionF
 					{
 						fieldLabel : 'Other Pay Code',
 						maxWidth : 240,
-						maxLength : 45,
+						maxLength : 15,
 						allowBlank : false,
 						name : 'otherPayCode'
 					}, {
 						xtype : 'customtextarea',
 						fieldLabel : 'Description',
-						maxWidth : 500,
+						maxWidth : 255,
 						name : 'description'
 					}, {
 						fieldLabel : 'Am Pay Code',
