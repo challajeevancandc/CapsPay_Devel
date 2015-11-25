@@ -2,15 +2,20 @@ package com.capspay.service.login.impl;
 
 
 import java.util.Date;
+import java.util.List;
 
 import org.apache.commons.lang.RandomStringUtils;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.StringUtils;
 
 import com.capspay.dao.login.LoginDao;
+import com.capspay.dto.login.ResetPasswordDto;
 import com.capspay.dto.login.SystemMessageDto;
+import com.capspay.dto.login.SystemSecurityQuestionDto;
 import com.capspay.dto.security.UserDto;
 import com.capspay.service.login.LoginService;
 import com.capspay.utils.ApplicationConstants;
@@ -21,6 +26,8 @@ import com.capspay.utils.PasswordEncryptionService;
 @Transactional
 public class LoginServiceImpl implements LoginService {
 
+	private static final Logger logger = LoggerFactory.getLogger(LoginServiceImpl.class);
+	
 	@Autowired
 	LoginDao loginDao;
 	
@@ -104,5 +111,30 @@ public class LoginServiceImpl implements LoginService {
 			userDto.setSystemMessage(ApplicationConstants.EMPTY_STRING);
 		}			
 		return userDto;
-	}	
+	}
+
+	@Override
+	public ResetPasswordDto resetPassword(ResetPasswordDto resetPasswordDetails) throws Exception {
+		UserDto userDto = loginDao.getUserByUserName(resetPasswordDetails.getUserId());
+		
+		if (userDto != null) {
+			
+		} else {
+			userDto = new UserDto();
+			userDto.setLoginSuccess(false);
+			userDto.setErrorMessage(ApplicationConstants.INVALID_CREDENTIALS);
+		}
+		return null;
+	}
+	
+	@Override
+	public List<SystemSecurityQuestionDto> getSystemSecurityQuestionList() throws Exception {
+		logger.info("LoginServiceImpl -> getSystemSecurityQuestionList");
+		try {
+			return loginDao.getSystemSecurityQuestionList();
+		} catch (Exception e) {
+			e.printStackTrace();
+			throw e;
+		}
+	}
 }
