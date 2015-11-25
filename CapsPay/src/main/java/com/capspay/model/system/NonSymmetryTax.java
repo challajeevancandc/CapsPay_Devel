@@ -122,7 +122,7 @@ public class NonSymmetryTax implements Serializable {
 	private String country;
 
 	@Column(name = "state")
-	private String state = "";
+	private String state;
 
 	@Column(name = "wcomp_type_code")
 	private String workersCompensationTypeCode;
@@ -140,7 +140,7 @@ public class NonSymmetryTax implements Serializable {
 	private Integer updateCount;
 
 	@Column(name = "update_datetime")
-	private Date updateDatetime = new Date();
+	private Date updateDatetime;
 
 	@Column(name = "update_user")
 	private Integer updateUser;

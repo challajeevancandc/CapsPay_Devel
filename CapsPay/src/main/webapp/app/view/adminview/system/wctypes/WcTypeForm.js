@@ -44,6 +44,7 @@ Ext.define('CapsPay.view.adminview.system.wctypes.WcTypeForm', {
 		xtype : 'customtextarea',
 		fieldLabel : 'Description',
 		maxWidth : 700,
+		maxLength : 255,
 		allowBlank : false,
 		name : 'description'
 	}, {

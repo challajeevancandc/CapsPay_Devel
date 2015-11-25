@@ -53,13 +53,13 @@ public class WorkStatus implements Serializable {
 	private String workStatusOrder;
 
 	@Column(name = "Deleted")
-	private Integer deleted = 0;
+	private Integer deleted;
 
 	@Column(name = "update_count")
-	private Integer updateCount = 0;
+	private Integer updateCount;
 
 	@Column(name = "update_datetime")
-	private Date updateDatetime = new Date();
+	private Date updateDatetime;
 
 	@Column(name = "update_user")
 	private Long updateUser;

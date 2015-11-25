@@ -1,6 +1,7 @@
 package com.capspay.service.system.impl;
 
 import java.util.ArrayList;
+import java.util.Date;
 import java.util.List;
 
 import org.slf4j.Logger;
@@ -53,9 +54,43 @@ public class TrackingKeySetServiceImpl extends ConcurrencyControllServiceUtility
 				checkConcurrencyControl(trackingKeySet.getUpdateCount(), trackingKeySetDto.getUpdateCount());
 			}
 			BeanUtils.copyProperties(trackingKeySetDto, trackingKeySet);
-			if (trackingKeySet.getTrackingKeySetId() <= 0) {
+			if (trackingKeySet.getTrackingKeySetId() == null || trackingKeySet.getTrackingKeySetId() <= 0) {
 				trackingKeySet.setTrackingKeySetId(null);
+				trackingKeySet.setUpdateCount(0);
+			} else {
+				trackingKeySet.setUpdateCount(trackingKeySetDto.getUpdateCount() + 1);
 			}
+			if (trackingKeySet.getTk1Req() == null) {
+				trackingKeySet.setTk1Req(0);
+			}
+			if (trackingKeySet.getTk2Req() == null) {
+				trackingKeySet.setTk2Req(0);
+			}
+			if (trackingKeySet.getTk3Req() == null) {
+				trackingKeySet.setTk3Req(0);
+			}
+			if (trackingKeySet.getTk4Req() == null) {
+				trackingKeySet.setTk4Req(0);
+			}
+			if (trackingKeySet.getTk5Req() == null) {
+				trackingKeySet.setTk5Req(0);
+			}
+			if (trackingKeySet.getTk6Req() == null) {
+				trackingKeySet.setTk6Req(0);
+			}
+			if (trackingKeySet.getTk7Req() == null) {
+				trackingKeySet.setTk7Req(0);
+			}
+			if (trackingKeySet.getTk8Req() == null) {
+				trackingKeySet.setTk8Req(0);
+			}
+			if (trackingKeySet.getTk9Req() == null) {
+				trackingKeySet.setTk9Req(0);
+			}
+			if (trackingKeySet.getTk10Req() == null) {
+				trackingKeySet.setTk10Req(0);
+			}
+			trackingKeySet.setUpdateDatetime(new Date());
 			trackingKeySet = this.trackingKeySetDao.saveOrUpdateTrackingKeySet(trackingKeySet);
 			BeanUtils.copyProperties(trackingKeySet, trackingKeySetDto);
 			return trackingKeySetDto;

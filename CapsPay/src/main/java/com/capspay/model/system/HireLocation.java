@@ -44,13 +44,13 @@ public class HireLocation implements Serializable {
 	private String hireLocationName;
 
 	@Column(name = "deleted")
-	private Integer deleted = 0;
+	private Integer deleted;
 
 	@Column(name = "update_count")
-	private Integer updateCount = 0;
+	private Integer updateCount;
 
 	@Column(name = "update_datetime")
-	private Date updateDatetime = new Date();
+	private Date updateDatetime;
 
 	@Column(name = "update_user")
 	private Long updateUser;
@@ -61,11 +61,7 @@ public class HireLocation implements Serializable {
 	}
 
 	public void setHireLocationId(Long hireLocationId) {
-		if (hireLocationId == null) {
-			this.hireLocationId = 0L;
-		} else {
-			this.hireLocationId = hireLocationId;
-		}
+		this.hireLocationId = hireLocationId;
 	}
 
 	public String getHireLocationCode() {
@@ -89,11 +85,7 @@ public class HireLocation implements Serializable {
 	}
 
 	public void setDeleted(Integer deleted) {
-		if (deleted == null) {
-			this.deleted = 0;
-		} else {
-			this.deleted = deleted;
-		}
+		this.deleted = deleted;
 	}
 
 	public Integer getUpdateCount() {

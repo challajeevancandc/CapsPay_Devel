@@ -1,6 +1,7 @@
 package com.capspay.service.system.impl;
 
 import java.util.ArrayList;
+import java.util.Date;
 import java.util.List;
 
 import org.slf4j.Logger;
@@ -92,12 +93,13 @@ public class LocationServiceImpl extends ConcurrencyControllServiceUtility imple
 			}
 
 			BeanUtils.copyProperties(locationDto, location);
-			if (location.getLocationId() <= 0) {
+			if (location.getLocationId() == null || location.getLocationId() <= 0) {
 				location.setLocationId(null);
 				location.setUpdateCount(0);
 			} else {
 				location.setUpdateCount(locationDto.getUpdateCount() + 1);
 			}
+			location.setUpdateDatetime(new Date());
 			location = this.locationDao.saveOrUpdateLocation(location);
 			BeanUtils.copyProperties(location, locationDto);
 			return locationDto;

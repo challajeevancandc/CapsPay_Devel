@@ -49,13 +49,13 @@ public class HolidayDefinition implements Serializable {
 	private String holidayGroup;
 
 	@Column(name = "Deleted")
-	private Integer deleted = 0;
+	private Integer deleted;
 
 	@Column(name = "update_count")
-	private Integer updateCount = 0;
+	private Integer updateCount;
 
 	@Column(name = "update_datetime")
-	private Date updateDatetime = new Date();
+	private Date updateDatetime;
 
 	@Column(name = "update_user")
 	private Long updateUser;
@@ -65,11 +65,7 @@ public class HolidayDefinition implements Serializable {
 	}
 
 	public void setHolidayDefinitionId(Long holidayDefinitionId) {
-		if (holidayDefinitionId == null) {
-			this.holidayDefinitionId = 0L;
-		} else {
-			this.holidayDefinitionId = holidayDefinitionId;
-		}
+		this.holidayDefinitionId = holidayDefinitionId;
 	}
 	
 	public String getHolidayCode() {
@@ -109,11 +105,7 @@ public class HolidayDefinition implements Serializable {
 	}
 
 	public void setDeleted(Integer deleted) {
-		if (deleted == null) {
-			this.deleted = 0;
-		} else {
-			this.deleted = deleted;
-		}
+		this.deleted = deleted;
 	}
 
 	public Integer getUpdateCount() {

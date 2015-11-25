@@ -1,6 +1,7 @@
 package com.capspay.service.system.impl;
 
 import java.util.ArrayList;
+import java.util.Date;
 import java.util.List;
 
 import org.slf4j.Logger;
@@ -54,9 +55,13 @@ public class WcTypeServiceImpl extends ConcurrencyControllServiceUtility impleme
 				checkConcurrencyControl(wcType.getUpdateCount(), wcTypeDto.getUpdateCount());
 			}
 			BeanUtils.copyProperties(wcTypeDto, wcType);
-			if (wcType.getWorkersCompensationId() <= 0) {
+			if (wcType.getWorkersCompensationId() == null || wcType.getWorkersCompensationId() <= 0) {
 				wcType.setWorkersCompensationId(null);
+				wcType.setUpdateCount(0);
+			} else {
+				wcType.setUpdateCount(wcTypeDto.getUpdateCount() + 1);
 			}
+			wcType.setUpdateDatetime(new Date());
 			wcType = this.wcTypeDao.saveOrUpdateWcType(wcType);
 			BeanUtils.copyProperties(wcType, wcTypeDto);
 			return wcTypeDto;

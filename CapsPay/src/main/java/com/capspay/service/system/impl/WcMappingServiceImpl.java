@@ -1,5 +1,6 @@
 package com.capspay.service.system.impl;
 
+import java.util.Date;
 import java.util.List;
 
 import org.slf4j.Logger;
@@ -51,11 +52,14 @@ public class WcMappingServiceImpl extends ConcurrencyControllServiceUtility impl
 				checkConcurrencyControl(wcMapping.getUpdateCount(),wcMappingDto.getUpdateCount());
 			}
 			BeanUtils.copyProperties(wcMappingDto, wcMapping);
-			if (wcMapping.getWorkersCompenastionMappingId() <= 0) {
+			if (wcMapping.getWorkersCompenastionMappingId() == null || wcMapping.getWorkersCompenastionMappingId() <= 0) {
 				wcMapping.setWorkersCompenastionMappingId(null);
+				wcMapping.setUpdateCount(0);
+			} else {
+				wcMapping.setUpdateCount(wcMappingDto.getUpdateCount() + 1);
 			}
+			wcMapping.setUpdateDatetime(new Date());
 			wcMapping = this.wcMappingDao.saveOrUpdateWcMapping(wcMapping);
-
 			BeanUtils.copyProperties(wcMapping, wcMappingDto);
 			return wcMappingDto;
 		} catch (Exception e) {
@@ -67,5 +71,4 @@ public class WcMappingServiceImpl extends ConcurrencyControllServiceUtility impl
 	public void setWcMappingDao(WcMappingDao wcMappingDao) {
 		this.wcMappingDao = wcMappingDao;
 	}
-
 }
