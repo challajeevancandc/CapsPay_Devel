@@ -1,6 +1,7 @@
 package com.capspay.controller.login;
 
 import java.io.Serializable;
+import java.util.List;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -12,6 +13,8 @@ import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.capspay.dto.login.LoginCredentialsDto;
+import com.capspay.dto.login.ResetPasswordDto;
+import com.capspay.dto.login.SystemSecurityQuestionDto;
 import com.capspay.dto.security.UserDto;
 import com.capspay.service.login.LoginService;
 
@@ -20,9 +23,6 @@ public class LoginController implements Serializable {
 	private static final long serialVersionUID = -8733116295783141191L;
 
 	private static final Logger logger = LoggerFactory.getLogger(LoginController.class);
-	
-/*	@Autowired
-	private static AuthenticationManager authenticationManager;*/
 	
 	@Autowired
 	LoginService loginService;
@@ -45,5 +45,22 @@ public class LoginController implements Serializable {
 		
 		UserDto userDto = new UserDto();
 		return userDto;
+	}
+	
+	@RequestMapping(value = "/loginController/getSystemSecurityQuestionList", method = RequestMethod.GET)
+	public @ResponseBody
+	List<SystemSecurityQuestionDto> getSystemSecurityQuestionList() throws Exception {
+		logger.info("LoginController -> getSystemSecurityQuestionList");
+		return loginService.getSystemSecurityQuestionList();
+	}
+
+	
+	@RequestMapping(value = "/loginController/changePassword", method = RequestMethod.POST, headers = "Accept=application/json")
+	@ResponseBody
+	public ResetPasswordDto resetPassword(@RequestBody ResetPasswordDto resetPasswordDetails) throws Exception {
+		logger.info("LoginController -> resetPassword");
+		
+		ResetPasswordDto resetPasswordDto = new ResetPasswordDto();
+		return resetPasswordDto;
 	}
 }

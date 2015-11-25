@@ -1,12 +1,7 @@
 package com.capspay.service.security.impl;
 
-import java.security.MessageDigest;
-import java.security.NoSuchAlgorithmException;
-import java.security.SecureRandom;
 import java.util.Date;
 import java.util.List;
-
-import org.springframework.transaction.annotation.Transactional;
 
 import org.apache.commons.lang.RandomStringUtils;
 import org.slf4j.Logger;
@@ -14,6 +9,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import com.capspay.dao.security.UserDao;
 import com.capspay.dto.security.RoleMappingDto;
@@ -26,6 +22,7 @@ import com.capspay.service.common.ConcurrencyControllServiceUtility;
 import com.capspay.service.security.UserService;
 import com.capspay.utils.ApplicationConstants;
 import com.capspay.utils.EmailService;
+import com.capspay.utils.PasswordEncryptionService;
 
 /**
  * @author apuppala
@@ -122,9 +119,9 @@ public class UserServiceImpl extends ConcurrencyControllServiceUtility implement
 			if (securityUserDto.getIsResetPassword() == 1) {
 				user.setSecurityUserId(securityUserDto.getSecurityUserId());
 				user.setUpdateUser(securityUserDto.getUpdateUser());
-				user.setSalt(getSalt());
+				user.setSalt(PasswordEncryptionService.getSalt());
 				user.setPasswordExpiryDate(new Date());
-				user.setPasswordHash(getSHA512SecurePassword(otp, user.getSalt()));
+				user.setPasswordHash(PasswordEncryptionService.getSHA512SecurePassword(otp, user.getSalt()));
 				user.setUpdateCount(securityUserDto.getUpdateCount());
 				userDao.resetPassword(user);
 			} else {
@@ -138,8 +135,8 @@ public class UserServiceImpl extends ConcurrencyControllServiceUtility implement
 					if (securityUserDto.getSecurityUserId() == null || securityUserDto.getSecurityUserId() <= 0) {
 						user.setSecurityUserId(null);
 						user.setUpdateCount(0);
-						user.setSalt(getSalt());
-						user.setPasswordHash(getSHA512SecurePassword(otp, user.getSalt()));
+						user.setSalt(PasswordEncryptionService.getSalt());
+						user.setPasswordHash(PasswordEncryptionService.getSHA512SecurePassword(otp, user.getSalt()));
 					} else {
 						user.setUpdateCount(securityUserDto.getUpdateCount() + 1);
 					}
@@ -183,28 +180,4 @@ public class UserServiceImpl extends ConcurrencyControllServiceUtility implement
 		emailService.sendEmail(toAddresses, ccAddresses, ApplicationConstants.OTP, message);
 		
 	}
-
-	private String getSHA512SecurePassword(String passwordToHash, String salt) {
-		String generatedPassword = null;
-		try {
-			MessageDigest md = MessageDigest.getInstance("SHA-512");
-			md.update(salt.getBytes());
-			byte[] bytes = md.digest(passwordToHash.getBytes());
-			StringBuilder sb = new StringBuilder();
-			for (int i = 0; i < bytes.length; i++) {
-				sb.append(Integer.toString((bytes[i] & 0xff) + 0x100, 16).substring(1));
-			}
-			generatedPassword = sb.toString();
-		} catch (NoSuchAlgorithmException e) {
-			e.printStackTrace();
-		}
-		return generatedPassword;
-	}
-
-	private String getSalt() throws NoSuchAlgorithmException {
-        SecureRandom sr = SecureRandom.getInstance("SHA1PRNG");
-        byte[] salt = new byte[64];
-        sr.nextBytes(salt);
-        return salt.toString();
-    }
 }

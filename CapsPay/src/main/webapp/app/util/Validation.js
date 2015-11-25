@@ -100,7 +100,6 @@ Ext.define('CapsPay.util.Validation', {
 	}
 	
 	/*isValidZipCode : function(countryField,stateField,zipField){
-		debugger;
 		var regExp1 = /^\d{5}$/;
 		var regExp2 = /^\d{5}-\d{4}$/;
 		var countryValue = countryField.getValue() == null ? '' : countryField.getValue().toString(); 

@@ -3,6 +3,7 @@ package com.capspay.dao.login;
 import java.util.List;
 
 import com.capspay.dto.login.SystemMessageDto;
+import com.capspay.dto.login.SystemSecurityQuestionDto;
 import com.capspay.dto.security.UserDto;
 
 public interface LoginDao {
@@ -11,4 +12,5 @@ public interface LoginDao {
 	SystemMessageDto getSystemMessage();
 	List<String> getRolesByUserName(String userName);
 	List<String> getSecurablesByUserName(String userName);
+	List<SystemSecurityQuestionDto> getSystemSecurityQuestionList();
 }

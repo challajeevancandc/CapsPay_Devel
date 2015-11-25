@@ -1,4 +1,4 @@
-package com.capspay.dto.common;
+package com.capspay.dto.login;
 
 import java.io.Serializable;
 

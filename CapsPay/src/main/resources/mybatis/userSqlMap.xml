@@ -165,6 +165,12 @@
 		AND update_count = #{updateCount}
 	
 	</update>
+	
+	 <select id="getSystemSecurityQuestionList" resultType="com.capspay.dto.common.SystemSecurityQuestionDto">
+    	SELECT  Security_question_id AS securityQuestionId,
+		        Security_question_text AS securityQuestion
+		FROM    sys_security_question;
+    </select>
 
 </mapper>
 
