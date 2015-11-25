@@ -54,6 +54,8 @@ public class NonSymmetryTaxDto implements Serializable {
 	private Date updateDatetime = new Date();
 	private Integer updateUser;
 
+	private Long currentTaxTypeId;
+	private Long currentTaxTypeToReplaceId;
 	private String taxTypeDescription;
 	private String taxType;
 	private String replaceTaxType;
@@ -402,6 +404,22 @@ public class NonSymmetryTaxDto implements Serializable {
 		this.updateUser = updateUser;
 	}
 
+	public Long getCurrentTaxTypeId() {
+		return currentTaxTypeId;
+	}
+
+	public void setCurrentTaxTypeId(Long currentTaxTypeId) {
+		this.currentTaxTypeId = currentTaxTypeId;
+	}
+
+	public Long getCurrentTaxTypeToReplaceId() {
+		return currentTaxTypeToReplaceId;
+	}
+
+	public void setCurrentTaxTypeToReplaceId(Long currentTaxTypeToReplaceId) {
+		this.currentTaxTypeToReplaceId = currentTaxTypeToReplaceId;
+	}
+
 	public String getTaxTypeDescription() {
 		return taxTypeDescription;
 	}
@@ -454,8 +472,7 @@ public class NonSymmetryTaxDto implements Serializable {
 		return nonSymmetryTaxClientDtoList;
 	}
 
-	public void setNonSymmetryTaxClientDtoList(
-			List<NonSymmetryTaxClientDto> nonSymmetryTaxClientDtoList) {
+	public void setNonSymmetryTaxClientDtoList(List<NonSymmetryTaxClientDto> nonSymmetryTaxClientDtoList) {
 		this.nonSymmetryTaxClientDtoList = nonSymmetryTaxClientDtoList;
 	}
 

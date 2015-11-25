@@ -14,11 +14,11 @@ Ext.define('CapsPay.view.adminview.system.nonsymmetrytax.TaxTypeSearchWindowCont
 			var txtcurrentTaxType = this.lookupReference('txtcurrentTaxType').getValue();
 			if (txtcurrentTaxType == 1) {
 //				this.parentViewController.lookupReference('nonSymmetryTaxForm').loadRecord(selectedRecord);
-				this.parentViewController.lookupReference('taxTypeCombo').setValue(selectedRecord.get('taxTypeId'));
+				this.parentViewController.lookupReference('currentTaxTypeId').setValue(selectedRecord.get('taxTypeId'));
 				this.parentViewController.lookupReference('taxTypeCombo').setRawValue(selectedRecord.get('description'));
 			} else if (txtcurrentTaxType == 2) {
 //				this.parentViewController.lookupReference('nonSymmetryTaxForm').loadRecord(selectedRecord);
-				this.parentViewController.lookupReference('taxTypeReplaceCombo').setValue(selectedRecord.get('taxTypeId'));
+				this.parentViewController.lookupReference('currentTaxTypeToReplaceId').setValue(selectedRecord.get('taxTypeId'));
 				this.parentViewController.lookupReference('taxTypeReplaceCombo').setRawValue(selectedRecord.get('description'));
 			}
 			// close the window

@@ -17,6 +17,10 @@ Ext.define('CapsPay.model.system.NonSymmetryTax', {
 				type : 'int'
 			},
 			{
+				name : 'currentTaxTypeId',
+				type : 'int'
+			},
+			{
 				name : 'taxType',
 				type : 'string'
 			},
@@ -26,6 +30,10 @@ Ext.define('CapsPay.model.system.NonSymmetryTax', {
 			},
 			{
 				name : 'taxTypeToReplaceId',
+				type : 'int'
+			},
+			{
+				name : 'currentTaxTypeToReplaceId',
 				type : 'int'
 			},
 			{
