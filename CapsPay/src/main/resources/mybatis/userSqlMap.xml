@@ -166,7 +166,7 @@
 	
 	</update>
 	
-	 <select id="getSystemSecurityQuestionList" resultType="com.capspay.dto.common.SystemSecurityQuestionDto">
+	 <select id="getSystemSecurityQuestionList" resultType="com.capspay.dto.login.SystemSecurityQuestionDto">
     	SELECT  Security_question_id AS securityQuestionId,
 		        Security_question_text AS securityQuestion
 		FROM    sys_security_question;
