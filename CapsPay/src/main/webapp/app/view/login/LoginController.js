@@ -141,7 +141,17 @@ Ext.define('CapsPay.view.login.LoginController', {
 		}
     },
     onChangePasswordButtonClick:function(){
-    	Ext.Msg.alert('Change Password button click');
+    	/*Ext.Msg.alert('Change Password button click');*/
+    	var formPanel = this.lookupReference('loginform');
+    	 var user = formPanel.down('textfield[name=userId]').getValue();
+         var pass = formPanel.down('textfield[name=password]').getValue();
+        if (formPanel.getForm().isValid()) {
+	    	this.getView().destroy();
+			// Add the Change Password
+			Ext.widget('change-password');
+			Ext.ComponentQuery.query('#displayUserId')[0].setValue(Ext.util.Format.ellipsis(user, 25, false));
+			Ext.ComponentQuery.query('#displayPassword')[0].setValue(Ext.util.Format.ellipsis(pass, 25, false));
+        }
     }
 
 });

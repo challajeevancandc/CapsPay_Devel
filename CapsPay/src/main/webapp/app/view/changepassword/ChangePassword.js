@@ -1,0 +1,236 @@
+/**
+ * Login Window
+ * @author svangara
+ */
+
+Ext.define('CapsPay.view.changepassword.ChangePassword', {
+	extend : 'Ext.window.Window',
+	xtype : 'change-password',
+	requires : ['Ext.form.Panel', 'CapsPay.view.changepassword.ChangePasswordController', 'CapsPay.store.SystemSecurityQuestion' ],
+	controller : 'changepassword',
+	//           bodyPadding: 10,
+	title : 'Change your Password',
+	closable : false,
+	autoShow : true,
+	draggable : true,
+	resizable : false,
+	//width : '25%',
+//	maxWidth:500,
+	width : 650,
+	height : 510,
+	border : false,
+	items : [ {
+		xtype : 'form',
+		border : false,
+		reference : 'eorEmployeeI9Form',
+		bodyPadding : 5,
+		defaults : {
+			labelSeparator : '',
+			labelWidth : 150
+		},
+		items : [
+				{
+					xtype : 'displayfield',
+					fieldLabel : 'User ID',
+					margin : '5 0 0 0',
+					anchor : '40%',
+					maxWidth:300,
+					cls : 'fringelineruleCls',
+					itemId : 'displayUserId',
+					name : 'userId'
+				},
+				{
+					xtype : 'textfield',
+					fieldLabel : 'Current Password',
+					margin : '5 0 0 0',
+					width : '47%',
+					maxWidth:400,
+					inputType : 'password',
+					allowBalnk : false,
+					itemId : 'displayPassword',
+					name : 'password'
+				},
+				{
+					xtype : 'checkbox',
+					inputValue : 1,
+					uncheckedValue : 0,
+					fieldLabel : 'Change Password',
+					margin : '10 0 0 0',
+					anchor : '40%',
+					maxWidth:300,
+					checked : true,
+					reference : 'isChangePasswordCb',
+					name : 'isChangePassword',
+					listeners : {
+						change : 'onPasswordChangeClick'
+					}
+				},
+				{
+					xtype : 'fieldcontainer',
+					reference : 'resetPasswordFields',
+					defaults : {
+						labelSeparator : '',
+						labelWidth : 150
+					},
+					items : [
+							{
+								xtype : 'box',
+								hidden : false,
+								autoEl : {
+									tag : 'hr'
+								}
+							},
+							{
+								xtype : 'label',
+								html : "<br>To reset your password, enter your new password choice:"
+							},
+							{
+								xtype : 'textfield',
+								fieldLabel : 'New Password',
+								margin : '5 0 0 0',
+								width : '50%',
+								maxWidth : 300,
+								inputType : 'password',
+								name : 'newPassword'
+							},
+							{
+								xtype : 'textfield',
+								fieldLabel : 'Confirm Password',
+								margin : '5 0 0 0',
+								width : '50%',
+								maxWidth : 300,
+								inputType : 'password',
+								name : 'confirmPassword'
+							}]
+				},
+				{
+					xtype : 'box',
+					hidden : false,
+					autoEl : {
+						tag : 'hr'
+					}
+				}, 
+				{
+					xtype : 'checkbox',
+					inputValue : 1,
+					uncheckedValue : 0,
+					fieldLabel : 'Setup Security Questions',
+					checked : true,
+					margin : '10 0 0 0',
+					anchor : '40%',
+					maxWidth:300,
+					name : 'isSetupSecurityQuestions',
+					listeners : {
+						change : 'onSetupSecurityQuestionsClick'
+					}
+				},
+				/*{
+					xtype : 'fieldcontainer',
+					layout : {
+						type : 'hbox',
+						pack:'center'
+					},
+					items : [ {
+						xtype : 'label',
+						labelStyle : 'font-weight:bold;',
+						text : 'OR'
+					} ]
+				},*/
+				{
+					xtype : 'label',
+					html : "Setting up security questions will allow you to reset your password in the future."
+				},
+ 				{
+					xtype : 'fieldcontainer',
+					reference : 'securityQuestionFields',
+					anchor : '100%',
+					defaults : {
+						labelSeparator : '',
+						labelWidth : 150
+					},
+					items : [ {
+						xtype : 'combo',
+						selectOnFocus : true,
+						fieldLabel : 'Security Question 1',
+						valueField : 'id',
+						displayField : 'value',
+						queryMode : 'local',
+						forceSelection : true,
+						width : '70%',
+						maxWidth : 600,
+						margin : '5 0 0 0',
+						name : 'securityQuestion1'
+					}, {
+						xtype : 'customtextfield',
+						fieldLabel : 'Security Answer 1',
+						margin : '5 0 0 0',
+						width : '70%',
+						maxWidth : 600,
+						allowBlank : false,
+						name : 'securityAnswer1'
+					}, {
+						xtype : 'combo',
+						selectOnFocus : true,
+						fieldLabel : 'Security Question 2',
+						valueField : 'id',
+						displayField : 'value',
+						queryMode : 'local',
+						forceSelection : true,
+						width : '70%',
+						maxWidth : 600,
+						margin : '5 0 0 0',
+						name : 'securityQuestion2'
+					}, {
+						xtype : 'customtextfield',
+						fieldLabel : 'Security Answer 2',
+						margin : '5 0 0 0',
+						width : '70%',
+						maxWidth : 600,
+						allowBlank : false,
+						name : 'securityAnswer2'
+					}, {
+						xtype : 'combo',
+						selectOnFocus : true,
+						fieldLabel : 'Security Question 3',
+						valueField : 'id',
+						displayField : 'value',
+						queryMode : 'local',
+						forceSelection : true,
+						width : '70%',
+						maxWidth : 600,
+						margin : '5 0 0 0',
+						name : 'securityQuestion3'/*,
+						store: {
+					        type: 'systemSecurityQuestion'
+					    }*/
+					}, {
+						xtype : 'customtextfield',
+						fieldLabel : 'Security Answer 3',
+						margin : '5 0 0 0',
+						width : '70%',
+						maxWidth : 600,
+						allowBlank : false,
+						name : 'securityAnswer3'
+					} ]
+				}
+				]
+		}
+
+		],
+	buttons : [ {
+		xtype : 'button',
+		formBind : true,
+		text : "Save",
+		itemId : 'submit'/*,
+		listeners : {
+			click : 'onLoginButtonClick'
+		}*/
+	}, {
+		xtype : 'button',
+		formBind : true,
+		text : "Cancel",
+		listeners : {
+			click : 'onCancelButtonClick'
+		}
+	} ]
+});
