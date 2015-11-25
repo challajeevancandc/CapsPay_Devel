@@ -148,13 +148,30 @@ Ext.define('CapsPay.view.adminview.system.nonsymmetrytax.NonSymmetryTaxControlle
 //		}
 		}
 	},
-		
+	onTaxTypeSelect : function() {
+		var me = this;
+//		if (me.lookupReference('taxTypeCombo').getValue() ) {
+			me.lookupReference('currentTaxTypeId').setValue('');
+//		}
+	},
+	onTaxTypeReplaceSelect : function() {
+		var me = this;
+//		if (me.lookupReference('taxTypeCombo').getValue() ) {
+			me.lookupReference('currentTaxTypeToReplaceId').setValue('');
+//		}
+	},
     onSaveBtnClick : function(btn) {
     	var me = this;
     	me.currentForm = me.lookupReference('nonSymmetryTaxForm');
 		me.currentGrid = me.lookupReference('nonSymmetryTaxGrid');
 		var nonSymmetryTax = me.lookupReference('nonSymmetryTax').getValues();
-		if( me.lookupReference('taxTypeCombo').getSelectedRecord()){
+		if (me.lookupReference('currentTaxTypeId').getValue() != '') {
+			nonSymmetryTax.taxTypeId = me.lookupReference('currentTaxTypeId').getValue(); 
+		}
+		if (me.lookupReference('currentTaxTypeToReplaceId').getValue() != '') {
+			nonSymmetryTax.taxTypeToReplaceId = me.lookupReference('currentTaxTypeToReplaceId').getValue(); 
+		}
+		if (me.lookupReference('taxTypeCombo').getSelectedRecord()){
 			nonSymmetryTax.taxType = me.lookupReference('taxTypeCombo').getSelectedRecord().get('taxType');
 			nonSymmetryTax.taxTypeDescription = me.lookupReference('taxTypeCombo').getSelectedRecord().get('description');
 		}

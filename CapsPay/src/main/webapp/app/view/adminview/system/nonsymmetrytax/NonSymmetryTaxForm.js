@@ -60,7 +60,13 @@ Ext.define('CapsPay.view.adminview.system.nonsymmetrytax.NonSymmetryTaxForm', {
 					type : 'hbox'//,
 				//align : 'stretch'
 				},
-				items : [ {
+				items : [{
+					xtype : 'customtextfield',
+					fieldLabel : 'currentTaxTypeId',
+					reference : 'currentTaxTypeId',
+					name : 'currentTaxTypeId',
+					hidden : true
+				}, {
 					xtype : 'combo',
 					selectOnFocus : true,
 					valueField : 'taxTypeId',
@@ -73,7 +79,10 @@ Ext.define('CapsPay.view.adminview.system.nonsymmetrytax.NonSymmetryTaxForm', {
 					reference : 'taxTypeCombo',
 					fieldLabel : 'Tax Type',
 					allowBlank : false,
-					name : 'taxTypeId'
+					name : 'taxTypeId',
+					listeners : {
+						change : 'onTaxTypeSelect'
+					}
 				}, {
 					xtype : 'button',
 					iconCls : 'magnifier-icon',
@@ -147,7 +156,13 @@ Ext.define('CapsPay.view.adminview.system.nonsymmetrytax.NonSymmetryTaxForm', {
 				defaults : {
 					labelWidth : 150
 				},
-				items : [ {
+				items : [{
+					xtype : 'customtextfield',
+					fieldLabel : 'currentTaxTypeToReplaceId',
+					reference : 'currentTaxTypeToReplaceId',
+					name : 'currentTaxTypeToReplaceId',
+					hidden : true
+				}, {
 					xtype : 'combo',
 					selectOnFocus : true,
 					valueField : 'taxTypeId',
@@ -159,7 +174,10 @@ Ext.define('CapsPay.view.adminview.system.nonsymmetrytax.NonSymmetryTaxForm', {
 					flex : 1,
 					reference : 'taxTypeReplaceCombo',
 					fieldLabel : 'Tax Type to Replace',
-					name : 'taxTypeToReplaceId'
+					name : 'taxTypeToReplaceId',
+					listeners : {
+						change : 'onTaxTypeReplaceSelect'
+					}
 				}, {
 					xtype : 'button',
 					iconCls : 'magnifier-icon',
