@@ -20,6 +20,7 @@ import com.capspay.dto.client.ClientDto;
 import com.capspay.dto.combo.ClientComboDto;
 import com.capspay.dto.combo.ClientHeaderComboDto;
 import com.capspay.model.client.Client;
+import com.capspay.utils.ApplicationConstants;
 
 /**
  * DB layer for cl_client(Clients) table
@@ -61,7 +62,7 @@ public class ClientDaoImpl implements ClientDao {
 		if ((sortOrder == null) || (sortOrder.length() < 1)) {
 			sortOrder = "ASC";
 		}
-		String orderCols = "";
+		String orderCols = ApplicationConstants.EMPTY_STRING;
 		if ("clientName".equalsIgnoreCase(sortColumn)) {
 			orderCols = "t1.client_name "+sortOrder+", t1.client_type";
 		} else {

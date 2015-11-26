@@ -1,5 +1,6 @@
 package com.capspay.service.eor.impl;
 
+import java.util.Date;
 import java.util.List;
 
 import org.slf4j.Logger;
@@ -11,30 +12,48 @@ import org.springframework.stereotype.Service;
 import com.capspay.dao.eor.TaxPaymentDao;
 import com.capspay.dto.eor.TaxPaymentDto;
 import com.capspay.model.eor.TaxPayment;
+import com.capspay.service.common.ConcurrencyControllServiceUtility;
 import com.capspay.service.eor.TaxPaymentService;
+import com.capspay.utils.ApplicationConstants;
 
-@Service (value = "taxPaymentService")
-public class TaxPaymentServiceImpl implements TaxPaymentService {
-	
+@Service(value = "taxPaymentService")
+public class TaxPaymentServiceImpl extends ConcurrencyControllServiceUtility implements TaxPaymentService {
+
 	private static final Logger logger = LoggerFactory.getLogger(TaxPaymentServiceImpl.class);
 
 	@Autowired
 	TaxPaymentDao taxPaymentDao;
-	
+
 	@Override
-	public List<TaxPaymentDto> getTaxPaymentList(Long eorId, String state, Integer taxYear, Integer taxQuarter) {
+	public List<TaxPaymentDto> getTaxPaymentList(Long eorId, String state, Integer taxYear, Integer taxQuarter) throws Exception {
 		logger.info("TaxPaymentServiceImpl -> getTaxPaymentList");
+		// Reading Tax payment List
 		if (state == "FED") {
-			state = "";
+			state = ApplicationConstants.EMPTY_STRING;
 		}
-		return taxPaymentDao.getTaxPaymentList(eorId, state, taxYear, taxQuarter);
+		return taxPaymentDao.getTaxPaymentList(eorId, state, taxYear,taxQuarter);
 	}
 
 	@Override
-	public TaxPaymentDto saveOrUpdateTaxPayment(TaxPaymentDto taxPaymentDto) {
+	public TaxPaymentDto saveOrUpdateTaxPayment(TaxPaymentDto taxPaymentDto) throws Exception {
 		logger.info("TaxPaymentServiceImpl -> saveOrUpdateTaxPayment");
-		TaxPayment taxPayment = new TaxPayment(); 
+		
+		TaxPayment taxPayment = new TaxPayment();
+		//Concurrency Control
+		if (taxPaymentDto.getTaxPaymentId() != null || taxPaymentDto.getTaxPaymentId() > 0) {
+			taxPayment = getEntityById(TaxPayment.class, taxPaymentDto.getTaxPaymentId());
+			checkConcurrencyControl(taxPayment.getUpdateCount(), taxPaymentDto.getUpdateCount());
+		}
 		BeanUtils.copyProperties(taxPaymentDto, taxPayment);
+		
+		//Save/Update/Delete
+		if (taxPaymentDto.getTaxPaymentId() == null || taxPaymentDto.getTaxPaymentId() < 1) {
+			taxPayment.setTaxPaymentId(null);
+			taxPayment.setUpdateCount(0);
+		} else {
+			taxPayment.setUpdateCount(taxPaymentDto.getUpdateCount() + 1);
+		}
+		taxPayment.setUpdateDatetime(new Date());
 		taxPayment = taxPaymentDao.saveOrUpdateTaxPayment(taxPayment);
 		BeanUtils.copyProperties(taxPayment, taxPaymentDto);
 		return taxPaymentDto;

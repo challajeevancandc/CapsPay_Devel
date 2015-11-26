@@ -1,10 +1,10 @@
 package com.capspay.service.setup.impl;
 
 import java.util.ArrayList;
+import java.util.Date;
 import java.util.List;
 
 import org.springframework.transaction.annotation.Transactional;
-
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.BeanUtils;
@@ -53,15 +53,22 @@ public class ProductLineServiceImpl extends ConcurrencyControllServiceUtility im
 		logger.info("ProductLineServiceImpl -> saveOrUpdateProductLine");
 		try {
 			ProductLine productLine = new ProductLine();
+			
+			//Concurrency control
 			if (productLineDto.getProductLineId() != null && productLineDto.getProductLineId() > 0) {
 				productLine = getEntityById(ProductLine.class, productLineDto.getProductLineId());
 				checkConcurrencyControl(productLine.getUpdateCount(), productLineDto.getUpdateCount());
 			}
-
+			
+			//Save/Update/Delete ProductLine
 			BeanUtils.copyProperties(productLineDto, productLine);
-			if (productLine.getProductLineId() <= 0) {
+			if (productLine.getProductLineId() == null || productLine.getProductLineId() <= 0) {
 				productLine.setProductLineId(null);
+				productLine.setUpdateCount(0);
+			} else {
+				productLine.setUpdateCount(productLineDto.getUpdateCount() + 1);
 			}
+			productLine.setUpdateDatetime(new Date());
 			productLine = this.productLineDao.saveOrUpdateProductLine(productLine);
 			BeanUtils.copyProperties(productLine, productLineDto);
 			return productLineDto;

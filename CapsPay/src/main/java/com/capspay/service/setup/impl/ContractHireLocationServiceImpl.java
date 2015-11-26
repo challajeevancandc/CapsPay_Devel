@@ -53,10 +53,13 @@ public class ContractHireLocationServiceImpl extends ConcurrencyControllServiceU
 		logger.info("ContractHireLocationServiceImpl -> saveOrUpdateContractHireLocation");
 		try {
 			ContractHireLocation contractHireLocation = new ContractHireLocation();
+			//Concurrency Control
 			if (contractHireLocationDto.getContractHireLocationId() != null && contractHireLocationDto.getContractHireLocationId() > 0) {
 				contractHireLocation = getEntityById(ContractHireLocation.class, contractHireLocationDto.getContractHireLocationId());
 				checkConcurrencyControl(contractHireLocation.getUpdateCount(), contractHireLocationDto.getUpdateCount());
 			}
+			
+			//Save/Update/Delete
 			BeanUtils.copyProperties(contractHireLocationDto, contractHireLocation);
 			if (contractHireLocation.getContractHireLocationId() == null || contractHireLocation.getContractHireLocationId() < 1) {
 				contractHireLocation.setContractHireLocationId(null);
@@ -67,7 +70,8 @@ public class ContractHireLocationServiceImpl extends ConcurrencyControllServiceU
 			contractHireLocation.setUpdateDatetime(new Date());
 			contractHireLocation = this.contractHireLocationDao.saveOrUpdateContractHireLocation(contractHireLocation);
 			BeanUtils.copyProperties(contractHireLocation,contractHireLocationDto);
-
+			
+			//Get ContractHire Location By Id
 			if (contractHireLocationDto.getDeleted() != 1) {
 				HireLocation hireLocation = this.contractHireLocationDao.getHireLocationById(contractHireLocation.getHireLocationId());
 				contractHireLocationDto.setHireLocationCode(hireLocation.getHireLocationCode());

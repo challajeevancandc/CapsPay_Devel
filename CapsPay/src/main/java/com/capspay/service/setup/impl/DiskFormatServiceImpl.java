@@ -1,10 +1,10 @@
 package com.capspay.service.setup.impl;
 
 import java.util.ArrayList;
+import java.util.Date;
 import java.util.List;
 
 import org.springframework.transaction.annotation.Transactional;
-
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.BeanUtils;
@@ -25,6 +25,7 @@ import com.capspay.service.setup.DiskFormatService;
 @Service(value = "diskFormatService")
 @Transactional
 public class DiskFormatServiceImpl extends ConcurrencyControllServiceUtility implements DiskFormatService {
+	
 	private static final Logger logger = LoggerFactory.getLogger(DiskFormatServiceImpl.class);
 
 	@Autowired
@@ -53,14 +54,22 @@ public class DiskFormatServiceImpl extends ConcurrencyControllServiceUtility imp
 		logger.info("DiskFormatServiceImpl -> saveOrUpdateDiskFormat");
 		try {
 			DiskFormat diskFormat = new DiskFormat();
+			
+			//Concurrency Control
 			if (diskFormatDto.getDiskFormatId() != null && diskFormatDto.getDiskFormatId() > 0) {
 				diskFormat = getEntityById(DiskFormat.class, diskFormatDto.getDiskFormatId());
 				checkConcurrencyControl(diskFormat.getUpdateCount(), diskFormatDto.getUpdateCount());
 			}
+			
+			//Save/Update/Delete DiskFormat
 			BeanUtils.copyProperties(diskFormatDto, diskFormat);
-			if (diskFormat.getDiskFormatId() == null) {
+			if (diskFormat.getDiskFormatId() == null || diskFormat.getDiskFormatId() < 1) {
 				diskFormat.setDiskFormatId(null);
+				diskFormat.setUpdateCount(0);
+			} else {
+				diskFormat.setUpdateCount(diskFormatDto.getUpdateCount() + 1);
 			}
+			diskFormat.setUpdateDatetime(new Date());
 			diskFormat = this.diskFormatDao.saveOrUpdateDiskFormat(diskFormat);
 			BeanUtils.copyProperties(diskFormat, diskFormatDto);
 			return diskFormatDto;

@@ -5,13 +5,12 @@ import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
 
-import org.springframework.transaction.annotation.Transactional;
-
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.StringUtils;
 
 import com.capspay.dao.rules.ConsecDayPayBandDao;
@@ -23,6 +22,7 @@ import com.capspay.model.rules.ConsecDayPayBand;
 import com.capspay.model.rules.ConsecDayPayBandDetail;
 import com.capspay.service.common.ConcurrencyControllServiceUtility;
 import com.capspay.service.rules.ConsecDayPayBandService;
+import com.capspay.utils.ApplicationConstants;
 import com.capspay.utils.DateUtil;
 
 /**
@@ -116,7 +116,7 @@ public class ConsecDayPayBandServiceImpl extends ConcurrencyControllServiceUtili
 						consecDayPayBandDetail.setToTime(new BigDecimal(0.00));
 					}
 					if (consecDayPayBandDetail.getPensionCode() == null) {
-						consecDayPayBandDetail.setPensionCode("");
+						consecDayPayBandDetail.setPensionCode(ApplicationConstants.EMPTY_STRING);
 					}
 					if (consecDayPayBandDetail.getPensionHours() == null) {
 						consecDayPayBandDetail.setPensionHours(new BigDecimal(0.00));

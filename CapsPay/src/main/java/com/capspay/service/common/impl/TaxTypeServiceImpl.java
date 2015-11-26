@@ -39,15 +39,10 @@ public class TaxTypeServiceImpl extends ConcurrencyControllServiceUtility implem
 	}
 
 	@Override
-	public List<TaxTypeDto> getTaxTypeSearchList(String paramType,
-			String paramValue, Integer isFederal, Integer isEmployer,
-			String state, Integer isState, Integer isLocal,
-			Integer excludeBilling, Integer excludeEor) throws Exception {
+	public List<TaxTypeDto> getTaxTypeSearchList(String paramType, String paramValue, Integer isFederal, Integer isEmployer, String state, Integer isState, Integer isLocal, Integer excludeBilling, Integer excludeEor) throws Exception {
 		logger.info("TaxTypeServiceImpl -> getTaxTypeSearchList");
 		try {
-			return this.taxTypeDao.getTaxTypeSearchList(paramType, paramValue,
-					isFederal, isEmployer, state, isState, isLocal,
-					excludeBilling, excludeEor);
+			return this.taxTypeDao.getTaxTypeSearchList(paramType, paramValue, isFederal, isEmployer, state, isState, isLocal, excludeBilling, excludeEor);
 		} catch (Exception e) {
 			e.printStackTrace();
 			throw e;

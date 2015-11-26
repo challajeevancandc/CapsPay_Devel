@@ -55,11 +55,15 @@ public class ContractUnionBenefitServiceImpl extends ConcurrencyControllServiceU
 		logger.info("ContractUnionBenefitServiceImpl -> saveOrUpdateContractUnionBenefit");
 		try {
 			ContractUnionBenefit contractUnionBenefit = new ContractUnionBenefit();
+			
+			//Concurrency Control
 			if (contractUnionBenefitDto.getContractUnionBenefitId() != null && contractUnionBenefitDto.getContractUnionBenefitId() > 0) {
 				contractUnionBenefit = getEntityById(ContractUnionBenefit.class, contractUnionBenefitDto.getContractUnionBenefitId());
 				checkConcurrencyControl(contractUnionBenefit.getUpdateCount(), contractUnionBenefitDto.getUpdateCount());
 			}
 			BeanUtils.copyProperties(contractUnionBenefitDto, contractUnionBenefit);
+			
+			//Save/Update/Delete
 			if (contractUnionBenefit.getContractUnionBenefitId() == null || contractUnionBenefit.getContractUnionBenefitId() < 1) {
 				contractUnionBenefit.setContractUnionBenefitId(null);
 				contractUnionBenefit.setUpdateCount(0);
@@ -70,6 +74,7 @@ public class ContractUnionBenefitServiceImpl extends ConcurrencyControllServiceU
 			contractUnionBenefit.setUpdateDatetime(new Date());
 			contractUnionBenefit = this.contractUnionBenefitDao.saveOrUpdateContractUnionBenefit(contractUnionBenefit);
 			BeanUtils.copyProperties(contractUnionBenefit, contractUnionBenefitDto);
+			
 			// getting the benefit group based upon benefit group id
 			if (contractUnionBenefitDto.getDeleted() != 1) {
 				BenefitGroup benefitGroup = this.contractUnionBenefitDao.getBenefitGroupById(contractUnionBenefit.getBenefitGroupId());

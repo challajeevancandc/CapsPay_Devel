@@ -4,13 +4,12 @@ import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
 
-import org.springframework.transaction.annotation.Transactional;
-
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import com.capspay.dao.rules.FringeTypeDao;
 import com.capspay.dto.combo.FringeTypeComboDto;
@@ -18,6 +17,7 @@ import com.capspay.dto.rules.FringeTypeDto;
 import com.capspay.model.rules.FringeType;
 import com.capspay.service.common.ConcurrencyControllServiceUtility;
 import com.capspay.service.rules.FringeTypeService;
+import com.capspay.utils.ApplicationConstants;
 
 /**
  * This service class performs CRUD operation for the fr_fringe_type(FringeType)
@@ -73,11 +73,11 @@ public class FringeTypeServiceImpl extends ConcurrencyControllServiceUtility imp
 				fringeType.setUpdateCount(fringeTypeDto.getUpdateCount() + 1);
 			}
 			fringeType.setUpdateDatetime(new Date());
-			fringeType.setTk1Val("");
-			fringeType.setTk2Val("");
-			fringeType.setTk3Val("");
-			fringeType.setTk4Val("");
-			fringeType.setTk5Val("");
+			fringeType.setTk1Val(ApplicationConstants.EMPTY_STRING);
+			fringeType.setTk2Val(ApplicationConstants.EMPTY_STRING);
+			fringeType.setTk3Val(ApplicationConstants.EMPTY_STRING);
+			fringeType.setTk4Val(ApplicationConstants.EMPTY_STRING);
+			fringeType.setTk5Val(ApplicationConstants.EMPTY_STRING);
 			fringeType = this.fringeTypeDao.saveOrUpdateFringeType(fringeType);
 			BeanUtils.copyProperties(fringeType, fringeTypeDto);
 			return fringeTypeDto;

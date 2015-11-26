@@ -44,12 +44,15 @@ public class DeductionTypeServiceImpl extends ConcurrencyControllServiceUtility 
 
 		try {
 			DeductionType deductionType = new DeductionType();
+			
+			//Concurrency Control
 			if (deductionTypeDto.getDeductionTypeId() != null && deductionTypeDto.getDeductionTypeId() > 0) {
 				deductionType = getEntityById(DeductionType.class, deductionTypeDto.getDeductionTypeId());
 				checkConcurrencyControl(deductionType.getUpdateCount(), deductionTypeDto.getUpdateCount());
 			}
 			BeanUtils.copyProperties(deductionTypeDto, deductionType);
 
+			//save/Update/delete
 			if (deductionType.getDeductionTypeId() == null || deductionType.getDeductionTypeId() <= 0) {
 				deductionType.setDeductionTypeId(null);
 				deductionType.setUpdateCount(0);

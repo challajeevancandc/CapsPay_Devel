@@ -16,6 +16,7 @@ import com.capspay.controller.ErrorHandlingController;
 import com.capspay.dto.combo.ContractUnionComboDto;
 import com.capspay.dto.setup.ContractUnionDto;
 import com.capspay.service.setup.ContractUnionService;
+import com.capspay.utils.ApplicationConstants;
 
 /**
  * 
@@ -61,7 +62,7 @@ public class ContractUnionController extends ErrorHandlingController {
 				// Message for concurrency control
 				contractUnionDto.setMessage("Someone updated the record, Please refresh before doing anything.");
 			} else {
-				contractUnionDto.setMessage("");
+				contractUnionDto.setMessage(ApplicationConstants.EMPTY_STRING);
 			}
 
 		} catch (Exception e) {

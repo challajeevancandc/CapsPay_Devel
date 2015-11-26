@@ -55,18 +55,21 @@ public class SalespersonServiceImpl extends ConcurrencyControllServiceUtility im
 		logger.info("SalespersonServiceImpl -> saveOrUpdateSalesperson");
 		try {
 			Salesperson salesperson = new Salesperson();
+			
+			//Concurrency Control
 			if (salespersonDto.getSalespersonId() != null && salespersonDto.getSalespersonId() > 0) {
 				salesperson = getEntityById(Salesperson.class, salespersonDto.getSalespersonId());
 				checkConcurrencyControl(salesperson.getUpdateCount(), salespersonDto.getUpdateCount());
 			}
 			BeanUtils.copyProperties(salespersonDto, salesperson);
+			
+			//Save/Update/Delete Salesperson
 			if (salesperson.getSalespersonId() == null || salesperson.getSalespersonId() < 1) {
 				salesperson.setSalespersonId(null);
-				salesperson.setDeleted(0);
 				salesperson.setUpdateCount(0);
 				salesperson.setCreateDatetime(new Date());
 			} else {
-				salesperson.setUpdateCount(salesperson.getUpdateCount() + 1);
+				salesperson.setUpdateCount(salespersonDto.getUpdateCount() + 1);
 			}
 			salesperson.setUpdateDatetime(new Date());
 			salesperson = this.salespersonDao.saveOrUpdateSalesperson(salesperson);

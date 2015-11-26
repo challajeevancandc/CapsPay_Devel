@@ -36,10 +36,6 @@ public class ReportGroupServiceImpl extends ConcurrencyControllServiceUtility im
 	@Autowired
 	ReportGroupDao reportGroupDao;
 
-	/**
-	 * To get all report group list
-	 */
-
 	@Override
 	public List<ReportGroupDto> getReportGroupList() throws Exception {
 		logger.info("ReportGroupServiceImpl -> getReportGroupList");
@@ -58,19 +54,19 @@ public class ReportGroupServiceImpl extends ConcurrencyControllServiceUtility im
 		}
 	}
 
-	/**
-	 * To perform save/update/delete operation of report group
-	 */
-
 	@Override
 	public ReportGroupDto saveOrUpdateReportGroup(ReportGroupDto reportGroupDto) throws Exception {
 		logger.info("ReportGroupServiceImpl -> saveOrUpdateReportGroup");
 		try {
 			ReportGroup reportGroup = new ReportGroup();
+			
+			//Concurrency Control
 			if (reportGroupDto.getReportGroupId() != null && reportGroupDto.getReportGroupId() > 0) {
 				reportGroup = getEntityById(ReportGroup.class, reportGroupDto.getReportGroupId());
 				checkConcurrencyControl(reportGroup.getUpdateCount(), reportGroupDto.getUpdateCount());
 			}
+			
+			//Save/Update/Delete
 			BeanUtils.copyProperties(reportGroupDto, reportGroup);
 			if (reportGroup.getReportGroupId() == null || reportGroup.getReportGroupId() <= 0) {
 				reportGroup.setReportGroupId(null);
@@ -88,11 +84,6 @@ public class ReportGroupServiceImpl extends ConcurrencyControllServiceUtility im
 		}
 	}
 
-	/**
-	 * To get the report group list for report group combo in report group
-	 * detail(reports)
-	 */
-
 	@Override
 	public List<ReportGroupComboDto> getReportGroupComboWithDetailList() throws Exception {
 		logger.info("ReportGroupServiceImpl -> getReportGroupComboWithDetailList");
@@ -103,7 +94,7 @@ public class ReportGroupServiceImpl extends ConcurrencyControllServiceUtility im
 			throw e;
 		}
 	}
-	
+
 	public void setReportGroupDao(ReportGroupDao reportGroupDao) {
 		this.reportGroupDao = reportGroupDao;
 	}

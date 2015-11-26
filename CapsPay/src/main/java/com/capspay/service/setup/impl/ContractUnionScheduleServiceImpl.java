@@ -3,18 +3,21 @@ package com.capspay.service.setup.impl;
 import java.math.BigDecimal;
 import java.util.Date;
 import java.util.List;
+
 import org.springframework.transaction.annotation.Transactional;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+
 import com.capspay.dao.setup.ContractUnionScheduleDao;
 import com.capspay.dto.combo.ContractUnionScheduleComboDto;
 import com.capspay.dto.setup.ContractUnionScheduleDto;
 import com.capspay.model.setup.ContractUnionSchedule;
 import com.capspay.service.common.ConcurrencyControllServiceUtility;
 import com.capspay.service.setup.ContractUnionScheduleService;
+import com.capspay.utils.ApplicationConstants;
 
 /**
  * @author apuppala
@@ -47,18 +50,23 @@ public class ContractUnionScheduleServiceImpl extends ConcurrencyControllService
 		Long cnt = 0L;
 		try {
 			ContractUnionSchedule contractUnionSchedule = new ContractUnionSchedule();
+			
+			//Checking Whether Schedule is in use Or not
 			if (contractUnionScheduleDto.getDeleted() == 1) {
 				cnt = contractUnionScheduleDao.checkContractUnionScheduleIsInUseOrNot(contractUnionScheduleDto.getContractUnionScheduleId());
 			}
 			if (cnt != null && cnt > 0) {
 				contractUnionScheduleDto.setUpdateCount(-2);
 				contractUnionScheduleDto.setDeleted(0);
-				contractUnionScheduleDto.setMessage("Cannot remove schedule - it is in use in batch " + cnt);
+				contractUnionScheduleDto.setMessage(ApplicationConstants.CANNOT_DELETE_SCHEDULE_MSG + cnt);
 			} else {
+				//Concurrency Control
 				if (contractUnionScheduleDto.getContractUnionScheduleId() != null && contractUnionScheduleDto.getContractUnionScheduleId() > 0) {
 					contractUnionSchedule = getEntityById(ContractUnionSchedule.class, contractUnionScheduleDto.getContractUnionScheduleId());
 					checkConcurrencyControl(contractUnionSchedule.getUpdateCount(), contractUnionScheduleDto.getUpdateCount());
 				}
+				
+				//Save/Update/Delete Schedule
 				BeanUtils.copyProperties(contractUnionScheduleDto, contractUnionSchedule);
 				if (contractUnionSchedule.getContractUnionScheduleId() == null || contractUnionSchedule.getContractUnionScheduleId() <= 0) {
 					contractUnionSchedule.setContractUnionScheduleId(null);

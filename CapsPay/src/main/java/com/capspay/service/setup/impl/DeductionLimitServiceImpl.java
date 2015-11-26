@@ -39,15 +39,17 @@ public class DeductionLimitServiceImpl extends ConcurrencyControllServiceUtility
 	@Override
 	public DeductionLimitDto saveOrUpateDeductionLimit(DeductionLimitDto deductionLimitDto) throws Exception {
 		logger.info("DeductionLimitServiceImpl -> saveOrUpateDeductionLimit");
-
 		try {
 			DeductionLimit deductionLimit = new DeductionLimit();
+			
+			//Concurrency Control
 			if (deductionLimitDto.getDeductionLimitId() != null && deductionLimitDto.getDeductionLimitId() > 0) {
 				deductionLimit = getEntityById(DeductionLimit.class, deductionLimitDto.getDeductionLimitId());
 				checkConcurrencyControl(deductionLimit.getUpdateCount(), deductionLimitDto.getUpdateCount());
 			}
 			BeanUtils.copyProperties(deductionLimitDto, deductionLimit);
-
+			
+			//Save/Update/Delete
 			if (deductionLimit.getDeductionLimitId() == null || deductionLimit.getDeductionLimitId() <= 0) {
 				deductionLimit.setDeductionLimitId(null);
 				deductionLimit.setUpdateCount(0);
@@ -58,7 +60,6 @@ public class DeductionLimitServiceImpl extends ConcurrencyControllServiceUtility
 			deductionLimit.setUpdateDatetime(new Date());
 			deductionLimit = this.deductionLimitDao.saveOrUpateDeductionLimit(deductionLimit);
 			BeanUtils.copyProperties(deductionLimit, deductionLimitDto);
-
 			return deductionLimitDto;
 		} catch (Exception e) {
 			e.printStackTrace();

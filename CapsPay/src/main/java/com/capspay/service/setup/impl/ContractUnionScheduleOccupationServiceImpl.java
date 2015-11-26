@@ -4,7 +4,6 @@ import java.util.Date;
 import java.util.List;
 
 import org.springframework.transaction.annotation.Transactional;
-
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.BeanUtils;
@@ -17,6 +16,7 @@ import com.capspay.dto.setup.ContractUnionScheduleOccupationDto;
 import com.capspay.model.setup.ContractUnionScheduleOccupation;
 import com.capspay.service.common.ConcurrencyControllServiceUtility;
 import com.capspay.service.setup.ContractUnionScheduleOccupationService;
+import com.capspay.utils.ApplicationConstants;
 
 /**
  * @author svangara
@@ -62,6 +62,8 @@ public class ContractUnionScheduleOccupationServiceImpl extends ConcurrencyContr
 		Long batchIdInDay = 0L;
 		try {
 			ContractUnionScheduleOccupation contractUnionScheduleOccupation = new ContractUnionScheduleOccupation();
+			
+			//Checking whether an Occupation is in Use Or Not
 			if (contractUnionScheduleOccupationDto.getDeleted() == 1) {
 				batchIdInPayCard = contractUnionScheduleOccupationDao.checkScheduleOccupationInUseInPayCard(contractUnionScheduleOccupationDto.getContractUnionScheduleOccupationId());
 				batchIdInDay = contractUnionScheduleOccupationDao.checkScheduleOccupationInUseOnDay(contractUnionScheduleOccupationDto.getContractUnionScheduleOccupationId());
@@ -69,14 +71,17 @@ public class ContractUnionScheduleOccupationServiceImpl extends ConcurrencyContr
 
 			if ((batchIdInPayCard != null && batchIdInPayCard > 0) || (batchIdInDay != null && batchIdInDay > 0)) {
 				contractUnionScheduleOccupationDto.setUpdateCount(-2);
-				contractUnionScheduleOccupationDto.setMessage("This Schedule Occupation is in use and cannot be deleted");
+				contractUnionScheduleOccupationDto.setMessage(ApplicationConstants.CANNOT_DELETE_OCCUPATION_MSG);
 			} else {
+				//Concurrency Control
 				if (contractUnionScheduleOccupationDto.getContractUnionScheduleOccupationId() != null && contractUnionScheduleOccupationDto.getContractUnionScheduleOccupationId() > 0) {
 					contractUnionScheduleOccupation = getEntityById(ContractUnionScheduleOccupation.class, contractUnionScheduleOccupationDto.getContractUnionScheduleOccupationId());
 					checkConcurrencyControl(contractUnionScheduleOccupation.getUpdateCount(), contractUnionScheduleOccupationDto.getUpdateCount());
 				}
 				BeanUtils.copyProperties(contractUnionScheduleOccupationDto, contractUnionScheduleOccupation);
-				if (contractUnionScheduleOccupation.getContractUnionScheduleOccupationId() == null) {
+				
+				//save/Update/Delete Occupation
+				if (contractUnionScheduleOccupation.getContractUnionScheduleOccupationId() == null || contractUnionScheduleOccupation.getContractUnionScheduleOccupationId() < 1) {
 					contractUnionScheduleOccupation.setContractUnionScheduleOccupationId(null);
 					contractUnionScheduleOccupation.setUpdateCount(0);
 				} else {

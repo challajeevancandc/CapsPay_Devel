@@ -1,10 +1,10 @@
 package com.capspay.service.setup.impl;
 
 import java.util.ArrayList;
+import java.util.Date;
 import java.util.List;
 
 import org.springframework.transaction.annotation.Transactional;
-
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.BeanUtils;
@@ -54,14 +54,21 @@ public class BenefitGroupServiceImpl extends ConcurrencyControllServiceUtility i
 		logger.info("BenefitGroupServiceImpl -> saveOrUpdateBenefitGroup");
 		try {
 			BenefitGroup benefitGroup = new BenefitGroup();
+			
+			//COncurrency Control
 			if (benefitGroupDto.getBenefitGroupId() != null && benefitGroupDto.getBenefitGroupId() > 0) {
 				benefitGroup = getEntityById(BenefitGroup.class, benefitGroupDto.getBenefitGroupId());
 				checkConcurrencyControl(benefitGroup.getUpdateCount(), benefitGroupDto.getUpdateCount());
 			}
+			//Save/Update/Delete
 			BeanUtils.copyProperties(benefitGroupDto, benefitGroup);
-			if (benefitGroup.getBenefitGroupId() <= 0) {
+			if (benefitGroup.getBenefitGroupId() == null || benefitGroup.getBenefitGroupId() <= 0) {
 				benefitGroup.setBenefitGroupId(null);
+				benefitGroup.setUpdateCount(0);
+			} else {
+				benefitGroup.setUpdateCount(benefitGroupDto.getUpdateCount() + 1);
 			}
+			benefitGroup.setUpdateDatetime(new Date());
 			benefitGroup = this.benefitGroupDao.saveOrUpdateBenefitGroup(benefitGroup);
 			BeanUtils.copyProperties(benefitGroup, benefitGroupDto);
 			return benefitGroupDto;

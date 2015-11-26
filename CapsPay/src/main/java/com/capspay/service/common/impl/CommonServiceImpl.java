@@ -30,8 +30,9 @@ import com.capspay.service.common.CommonService;
 @Service(value = "commonService")
 @Transactional
 public class CommonServiceImpl implements CommonService {
-	private static final Logger logger = LoggerFactory.getLogger(CommonServiceImpl.class);
 	
+	private static final Logger logger = LoggerFactory.getLogger(CommonServiceImpl.class);
+
 	@Autowired
 	CommonDao commonDao;
 
@@ -63,12 +64,6 @@ public class CommonServiceImpl implements CommonService {
 		return stateDtoList;
 	}
 
-	/**
-	 * to get the all DeductionClass
-	 * 
-	 * @author svangara
-	 */
-
 	@Override
 	public List<DeductionClassComboDto> getDeductionClassComboList(String filterParam) {
 		List<DeductionClass> deductionClassList = commonDao.getDeductionClassComboList(filterParam);
@@ -82,12 +77,6 @@ public class CommonServiceImpl implements CommonService {
 		}
 		return deductionClassComboDtoList;
 	}
-	
-	/**
-	 * to get the all EmployeeType
-	 * 
-	 * @author svangara
-	 */
 
 	@Override
 	public List<EmployeeTypeComboDto> getEmployeeTypeComboList() throws Exception {

@@ -1,13 +1,16 @@
 package com.capspay.service.setup.impl;
 
 import java.util.ArrayList;
+import java.util.Date;
 import java.util.List;
+
 import org.springframework.transaction.annotation.Transactional;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+
 import com.capspay.dao.setup.OverheadTypeDao;
 import com.capspay.dto.combo.OverheadTypeComboDto;
 import com.capspay.dto.setup.OverheadTypeDto;
@@ -52,15 +55,22 @@ public class OverheadTypeServiceImpl extends ConcurrencyControllServiceUtility i
 		logger.info("OverheadTypeServiceImpl -> saveOrUpdateOverheadType");
 		try {
 			OverheadType overheadType = new OverheadType();
+			
+			//Concurrency Control
 			if (overheadTypeDto.getOverheadTypeId() != null && overheadTypeDto.getOverheadTypeId() > 0) {
 				overheadType = getEntityById(OverheadType.class, overheadTypeDto.getOverheadTypeId());
 				checkConcurrencyControl(overheadType.getUpdateCount(), overheadTypeDto.getUpdateCount());
 			}
 
+			//Save/Update/Delete OverheadType
 			BeanUtils.copyProperties(overheadTypeDto, overheadType);
-			if (overheadType.getOverheadTypeId() <= 0) {
+			if (overheadType.getOverheadTypeId() == null || overheadType.getOverheadTypeId() <= 0) {
 				overheadType.setOverheadTypeId(null);
+				overheadType.setUpdateCount(0);
+			} else {
+				overheadType.setUpdateCount(overheadTypeDto.getUpdateCount() + 1);
 			}
+			overheadType.setUpdateDatetime(new Date());
 			overheadType = this.overheadTypeDao.saveOrUpdateOverheadType(overheadType);
 			BeanUtils.copyProperties(overheadType, overheadTypeDto);
 			return overheadTypeDto;

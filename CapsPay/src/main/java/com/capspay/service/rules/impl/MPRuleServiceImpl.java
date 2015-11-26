@@ -6,13 +6,12 @@ import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
 
-import org.springframework.transaction.annotation.Transactional;
-
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.StringUtils;
 
 import com.capspay.dao.rules.MpRuleDao;
@@ -26,6 +25,7 @@ import com.capspay.model.rules.MpRuleHeader;
 import com.capspay.model.rules.MpRuleHeaderDetail;
 import com.capspay.service.common.ConcurrencyControllServiceUtility;
 import com.capspay.service.rules.MpRuleService;
+import com.capspay.utils.ApplicationConstants;
 
 /**
  * This service class performs CRUD operation for the hg_meal_penalty(MPRules)
@@ -168,16 +168,16 @@ public class MPRuleServiceImpl extends ConcurrencyControllServiceUtility impleme
 					mpRuleHeader.setLastMealMinimumHoursAmount(new BigDecimal(0.00));
 				}
 				if (mpRuleHeader.getLastMealMinimumHoursCode() == null) {
-					mpRuleHeader.setLastMealMinimumHoursCode("");
+					mpRuleHeader.setLastMealMinimumHoursCode(ApplicationConstants.EMPTY_STRING);
 				}
 				if (mpRuleHeader.getPayLastMealTimeCode() == null) {
-					mpRuleHeader.setPayLastMealTimeCode("");
+					mpRuleHeader.setPayLastMealTimeCode(ApplicationConstants.EMPTY_STRING);
 				}
 				if (mpRuleHeader.getPenaltyIncrementMinutes() == null) {
 					mpRuleHeader.setPenaltyIncrementMinutes(0);
 				}
 				if (mpRuleHeader.getPenaltyMeal1Code() == null) {
-					mpRuleHeader.setPenaltyMeal1Code("");
+					mpRuleHeader.setPenaltyMeal1Code(ApplicationConstants.EMPTY_STRING);
 				}
 				if (mpRuleHeader.getPenaltyMeal1Rate() == null) {
 					mpRuleHeader.setPenaltyMeal1Rate(new BigDecimal(0.00));

@@ -39,6 +39,7 @@ public class HolidayDateServiceImpl extends ConcurrencyControllServiceUtility im
 		logger.info("HolidayDateServiceImpl -> getHolidayDateList");
 		try {
 			if (isCopyPreviousYear) {
+				//Copying Previous year Holidays
 				holidayDateDao.insertPreviousYearHolidayDates(0L, year);
 			}
 			List<HolidayDate> holidayDateList = holidayDateDao.getHolidayDateList(year);
@@ -66,11 +67,13 @@ public class HolidayDateServiceImpl extends ConcurrencyControllServiceUtility im
 		logger.info("HolidayDateServiceImpl -> saveOrUpdateHolidayDate");
 		try {
 			HolidayDate holidayDate = new HolidayDate();
+			//Concurrency Control
 			if (holidayDateDto.getHolidayDateId() != null && holidayDateDto.getHolidayDateId() > 0) {
 				holidayDate = getEntityById(HolidayDate.class, holidayDateDto.getHolidayDateId());
 				checkConcurrencyControl(holidayDate.getUpdateCount(), holidayDateDto.getUpdateCount());
 			}
 			BeanUtils.copyProperties(holidayDateDto, holidayDate);
+			//Save/Update/Delete Holiday dates
 			if (holidayDate.getHolidayDateId() == null || holidayDate.getHolidayDateId() <= 0) {
 				holidayDate.setHolidayDateId(null);
 				holidayDate.setUpdateCount(0);
@@ -79,8 +82,8 @@ public class HolidayDateServiceImpl extends ConcurrencyControllServiceUtility im
 			}
 			holidayDate.setUpdateDatetime(new Date());
 			holidayDate = this.holidayDateDao.saveOrUpdateHolidayDate(holidayDate);
+			
 			BeanUtils.copyProperties(holidayDate, holidayDateDto);
-
 			return holidayDateDto;
 		} catch (Exception e) {
 			e.printStackTrace();

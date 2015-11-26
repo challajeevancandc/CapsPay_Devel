@@ -57,10 +57,14 @@ public class PaymentTypeServiceImpl extends ConcurrencyControllServiceUtility im
 		logger.info("PaymentTypeServiceImpl -> saveOrUpdatePaymentType");
 		try {
 			PaymentType paymentType = new PaymentType();
+			
+			//concurrency Control
 			if (paymentTypeDto.getPaymentTypeId() != null && paymentTypeDto.getPaymentTypeId() > 0) {
 				paymentType = getEntityById(PaymentType.class, paymentTypeDto.getPaymentTypeId());
 				checkConcurrencyControl(paymentType.getUpdateCount(), paymentTypeDto.getUpdateCount());
 			}
+			
+			// save/Update/Delete PaymentType
 			BeanUtils.copyProperties(paymentTypeDto, paymentType);
 			if (paymentType.getPaymentTypeId() == null || paymentType.getPaymentTypeId() <= 0) {
 				paymentType.setPaymentTypeId(null);

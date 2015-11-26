@@ -27,19 +27,17 @@ import com.capspay.service.eor.EorSUIService;
 @Service(value = "eorSUIService")
 @Transactional
 public class EorSUIServiceImpl extends ConcurrencyControllServiceUtility implements EorSUIService {
-	
+
 	private static final Logger logger = LoggerFactory.getLogger(EorSUIServiceImpl.class);
 
 	@Autowired
 	EorSUIDao eorSUIDao;
 
-	/**
-	 * get all EorSUI values from database and assign it to list of EorSUI dtos.
-	 */
 	@Override
 	public List<EorSUIDto> getEorSUIList(Long eorId, Integer year) throws Exception {
 		logger.info("EorSUIServiceImpl -> getEorSUIList");
 		try {
+			//Reading EOR SUI List 
 			List<EorSUI> eorSUIList = eorSUIDao.getEorSUIList(eorId, year);
 			List<EorSUIDto> result = new ArrayList<EorSUIDto>();
 			for (EorSUI eorSUI : eorSUIList) {
@@ -54,16 +52,20 @@ public class EorSUIServiceImpl extends ConcurrencyControllServiceUtility impleme
 		}
 	}
 
-	/**
-	 * adding/updating setup EorSUI values to database.
-	 */
-
 	@Override
 	public EorSUIDto saveOrUpdateEorSUI(EorSUIDto eorSUIDto) throws Exception {
 		logger.info("EorSUIServiceImpl -> saveOrUpdateEorSUI");
 		try {
 			EorSUI eorSUI = new EorSUI();
+			
+			//Concurrency Control
+			if (eorSUI.getEorSuiId() != null || eorSUI.getEorSuiId() > 0) {
+				eorSUI = getEntityById(EorSUI.class, eorSUIDto.getEorSuiId());
+				checkConcurrencyControl(eorSUI.getUpdateCount(), eorSUIDto.getUpdateCount());
+			}
 			BeanUtils.copyProperties(eorSUIDto, eorSUI);
+			
+			//Save/Update/Delete
 			if (eorSUI.getEorSuiId() == null || eorSUI.getEorSuiId() <= 0) {
 				eorSUI.setEorSuiId(null);
 				eorSUI.setUpdateCount(0);
@@ -80,15 +82,11 @@ public class EorSUIServiceImpl extends ConcurrencyControllServiceUtility impleme
 		}
 	}
 
-	/**
-	 * to get the all Year combo from EorSUI
-	 * @author svangara
-	 */
-
 	@Override
 	public List<Object[]> getYearComboList(final Long eorId, final String filterParam) throws Exception {
 		logger.info("EorSUIServiceImpl -> getYearComboList");
 		try {
+			//Reading EOR SUI List for Combo
 			return eorSUIDao.getYearComboList(eorId, filterParam);
 		} catch (Exception e) {
 			e.printStackTrace();
