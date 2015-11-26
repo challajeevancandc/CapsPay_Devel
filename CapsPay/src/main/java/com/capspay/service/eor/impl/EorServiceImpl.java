@@ -80,7 +80,7 @@ public class EorServiceImpl extends ConcurrencyControllServiceUtility implements
 				systemStatus.setSystemMessage(eorDto.getSystemMessage());
 				this.eorDao.saveSystemStatus(systemStatus);
 			} else {
-				if (systemStatus.getDeleted() != 0) {
+				if (systemStatus.getDeleted() == 0) {
 					systemStatus.setDeleted(1);
 					systemStatus.setSystemMessage(ApplicationConstants.EMPTY_STRING);
 					this.eorDao.saveSystemStatus(systemStatus);
