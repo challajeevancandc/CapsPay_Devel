@@ -92,7 +92,6 @@
 		<mapper resource="mybatis/fringeTypeSqlMap.xml"/>
 		<mapper resource="mybatis/nightPremiumSqlMap.xml"/>
 		<mapper resource="mybatis/glAccountSqlMap.xml"/>
-		<mapper resource="mybatis/changePasswordSqlMap.xml"/>
 		
 	</mappers>
 	
