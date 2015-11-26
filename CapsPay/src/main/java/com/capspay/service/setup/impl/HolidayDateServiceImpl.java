@@ -1,21 +1,18 @@
 package com.capspay.service.setup.impl;
 
-import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
-
-import org.springframework.transaction.annotation.Transactional;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import com.capspay.dao.setup.HolidayDateDao;
 import com.capspay.dto.setup.HolidayDateDto;
 import com.capspay.model.setup.HolidayDate;
-import com.capspay.model.system.HolidayDefinition;
 import com.capspay.service.common.ConcurrencyControllServiceUtility;
 import com.capspay.service.setup.HolidayDateService;
 
@@ -42,20 +39,8 @@ public class HolidayDateServiceImpl extends ConcurrencyControllServiceUtility im
 				//Copying Previous year Holidays
 				holidayDateDao.insertPreviousYearHolidayDates(0L, year);
 			}
-			List<HolidayDate> holidayDateList = holidayDateDao.getHolidayDateList(year);
-			List<HolidayDateDto> resultList = new ArrayList<HolidayDateDto>();
-
-			for (HolidayDate holidayDate : holidayDateList) {
-				HolidayDateDto holidayDateDto = new HolidayDateDto();
-				BeanUtils.copyProperties(holidayDate, holidayDateDto);
-
-				HolidayDefinition holidayDefinition = holidayDate.getHolidayDefinitions();
-				holidayDateDto.setHolidayOrder(holidayDefinition.getHolidayOrder());
-				holidayDateDto.setHolidayName(holidayDefinition.getHolidayName());
-
-				resultList.add(holidayDateDto);
-			}
-			return resultList;
+			//Reading Holiday dates
+			return holidayDateDao.getHolidayDateList(year);
 		} catch (Exception e) {
 			e.printStackTrace();
 			throw e;

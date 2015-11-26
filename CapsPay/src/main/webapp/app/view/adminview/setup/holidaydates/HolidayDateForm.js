@@ -83,7 +83,7 @@ Ext.define('CapsPay.view.adminview.setup.holidaydates.HolidayDateForm', {
 			fieldLabel : 'Last updated By'
 		}, {
 			xtype : 'displayfield',
-			name : 'updateUser'
+			name : 'userId'
 		}, {
 			xtype : 'displayfield',
 			labelSeparator : '',
