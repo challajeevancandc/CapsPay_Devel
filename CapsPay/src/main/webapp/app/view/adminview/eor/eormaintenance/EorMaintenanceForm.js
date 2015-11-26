@@ -266,6 +266,7 @@ Ext.define('CapsPay.view.adminview.eor.eormaintenance.EorMaintenanceForm', {
 			fieldLabel : 'System Message',
 			emptyText : 'Enter system message here..',
 			labelAlign : 'top',
+			vtype : 'spaceNotAllowed',
 			name : 'systemMessage'
 		} ]
 
