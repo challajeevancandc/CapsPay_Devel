@@ -1,13 +1,11 @@
 package com.capspay.dao.setup.impl;
 
-import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
 import javax.persistence.EntityManager;
 import javax.persistence.PersistenceContext;
-import javax.persistence.Query;
 
 import org.mybatis.spring.SqlSessionTemplate;
 import org.slf4j.Logger;
@@ -16,6 +14,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Repository;
 
 import com.capspay.dao.setup.HolidayDateDao;
+import com.capspay.dto.setup.HolidayDateDto;
 import com.capspay.model.setup.HolidayDate;
 
 /**
@@ -34,15 +33,10 @@ public class HolidayDateDaoImpl implements HolidayDateDao {
 	@Autowired
 	private SqlSessionTemplate sessionTemplate;
 
-	@SuppressWarnings("unchecked")
 	@Override
-	public List<HolidayDate> getHolidayDateList(final Integer year) {
+	public List<HolidayDateDto> getHolidayDateList(final Integer year) {
 		logger.info("HolidayDateDaoImpl -> getHolidayDateList");
-		List<HolidayDate> holidayDateList = new ArrayList<HolidayDate>();
-		Query query = entityManager.createNamedQuery(HolidayDate.GET_HOLIDAY_DATE_LIST);
-		query.setParameter("year", year);
-		holidayDateList = query.getResultList();
-		return holidayDateList;
+		return sessionTemplate.selectList("holidayDateSqlMap.getHolidayDateList", year);
 	}
 
 	@Override

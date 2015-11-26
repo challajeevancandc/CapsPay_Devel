@@ -10,21 +10,16 @@ import javax.persistence.GeneratedValue;
 import javax.persistence.GenerationType;
 import javax.persistence.Id;
 import javax.persistence.JoinColumn;
-import javax.persistence.NamedQueries;
-import javax.persistence.NamedQuery;
 import javax.persistence.OneToOne;
 import javax.persistence.Table;
 
 import com.capspay.model.system.HolidayDefinition;
 
-@NamedQueries({ @NamedQuery(name = "HolidayDate.getHolidayDateList", query = "SELECT s FROM HolidayDate s WHERE s.deleted = 0 AND year(s.holidayDate) =:year ") })
 @Entity
 @Table(name = "su_holiday_date")
 public class HolidayDate implements Serializable {
 
 	private static final long serialVersionUID = 2132223311101434033L;
-
-	public static final String GET_HOLIDAY_DATE_LIST = "HolidayDate.getHolidayDateList";
 
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -38,16 +33,16 @@ public class HolidayDate implements Serializable {
 	private Long holidayDefinitionId;
 
 	@Column(name = "Deleted")
-	private int deleted = 0;
+	private int deleted;
 
 	@Column(name = "update_count")
-	private int updateCount = 0;
+	private int updateCount;
 
 	@Column(name = "update_user")
 	private Long updateUser;
 
 	@Column(name = "update_datetime")
-	private Date updateDatetime = new Date();
+	private Date updateDatetime;
 
 	@OneToOne(orphanRemoval = true, fetch = FetchType.EAGER)
 	@JoinColumn(name = "idholiday_def", updatable = false, insertable = false)

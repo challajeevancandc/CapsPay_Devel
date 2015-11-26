@@ -13,10 +13,10 @@ public class HolidayDateDto implements Serializable {
 	private Long holidayDefinitionId;
 	private String holidayOrder;
 	private String holidayName;
-	private int deleted = 0;
-	private int updateCount = 0;
+	private int deleted;
+	private int updateCount;
 	private Long updateUser;
-	private Date updateDatetime = new Date();
+	private Date updateDatetime;
 	private String userId;
 
 	public Long getHolidayDateId() {
