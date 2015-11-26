@@ -1,6 +1,8 @@
 package com.capspay.service.login.impl;
 
 
+import java.security.NoSuchAlgorithmException;
+import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
 
@@ -13,10 +15,14 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.StringUtils;
 
 import com.capspay.dao.login.LoginDao;
+import com.capspay.dao.security.UserDao;
+import com.capspay.dto.login.PasswordHistoryDto;
 import com.capspay.dto.login.ResetPasswordDto;
 import com.capspay.dto.login.SystemMessageDto;
 import com.capspay.dto.login.SystemSecurityQuestionDto;
 import com.capspay.dto.security.UserDto;
+import com.capspay.model.security.SecurityUserHistory;
+import com.capspay.model.security.User;
 import com.capspay.service.login.LoginService;
 import com.capspay.utils.ApplicationConstants;
 import com.capspay.utils.CapsPayCache;
@@ -31,73 +37,21 @@ public class LoginServiceImpl implements LoginService {
 	@Autowired
 	LoginDao loginDao;
 	
+	@Autowired
+	UserDao userDao;
+	
 	@Override
 	public UserDto verifyUserCredentials(final String userName, final String password) throws Exception {
 		UserDto userDto = loginDao.getUserByUserName(userName);
 		
 		if (userDto != null) {
-			// Verify authentication- compare encrypted password with DB's encrypted password.
-			if (userDto.getPasswordHash().equals(PasswordEncryptionService.getSHA512SecurePassword(password, userDto.getSalt()))) {
-				userDto.setLoginSuccess(true);
-				if (userDto.getIsLocked() == 1
-						&& userDto.getPasswordLockedTime() < 30) {
-					userDto.setLoginSuccess(false);
-					userDto.setErrorMessage(ApplicationConstants.ACCOUNT_LOCKED);
-				} else if (userDto.getPasswordResetTime() >= 4320) {
-					// Password reset time is 3 day = 4320 minutes
-					userDto.setLoginSuccess(false);
-					userDto.setErrorMessage(ApplicationConstants.OTP_EXPIRED);
-				} else if (userDto.getLastPasswordUpdatedDate() == null
-						|| userDto.getPasswordExpiryDate() != null
-						|| (userDto.getIsEnforcePasswordExpire() == 1 && userDto.getLastPwdChangedDays() > 90)) {
-					// all internal users are enforced to change the password every 90 days.
-					userDto.setLoginSuccess(false);
-					userDto.setPasswordChange(true);
-					userDto.setErrorMessage(ApplicationConstants.PWD_EXPIRED);
-					// If security questions are not set. Enforce users to set all 3 security questions.
-					if (userDto.getSecurityQuestionId1() == 0
-							|| userDto.getSecurityQuestionId2() == 0
-							|| userDto.getSecurityQuestionId3() == 0) {
-						userDto.setSetupSecurityQuestions(true);
-					}
-				} 
-
-			} else {
-				userDto.setLoginSuccess(false);
-				userDto.setNumOfFailedAttempts(userDto.getNumOfFailedAttempts() + 1);
-				if (userDto.getNumOfFailedAttempts() >= 5) {
-					userDto.setIsLocked(1);
-					userDto.setErrorMessage(ApplicationConstants.ACCOUNT_LOCKED);
-				} else {
-					userDto.setErrorMessage(ApplicationConstants.INVALID_CREDENTIALS);
-				}
-				loginDao.updateFailedAttempt(userName, userDto.getNumOfFailedAttempts(), userDto.getIsLocked());
-			}
 			
-			if (userDto.isLoginSuccess()) {
-				SystemMessageDto systemMessageDto = loginDao.getSystemMessage();
-				
-				if (systemMessageDto != null && !systemMessageDto.getSystemMessage().isEmpty()) {
-					userDto.setSystemMessage(systemMessageDto.getSystemMessage());
-					userDto.setSystemDown(systemMessageDto.isSystemDown());
-				}
-				
-				
-				
-				if (!userDto.isSystemDown()) {
-					// Get Roles
-					userDto.setUserRoles(loginDao.getRolesByUserName(userName));
-					
-					if (userDto.getUserRoles() != null && !userDto.getUserRoles().isEmpty()) {
-						userDto.setAdmin(userDto.getUserRoles().contains(ApplicationConstants.ADMIN));
-					}
-					// Get Securables
-					userDto.setUserSecurables(loginDao.getSecurablesByUserName(userName));
-					userDto.setSecuredToken(PasswordEncryptionService.getSHA512SecurePassword(RandomStringUtils.random(10, true, true), PasswordEncryptionService.getSalt()));
-					
-					CapsPayCache.securedTokenCache.put(userDto.getSecuredToken(), new Date().getTime());
-				}
-				
+			// validate user credentials
+			userDto = validateUser (userDto, password);
+			
+			if (userDto.isLoginSuccess() && !userDto.isSystemDown()) {
+				// Assign roles, securables and create user session
+				assignRoles(userDto);
 			}
 		} else {
 			userDto = new UserDto();
@@ -114,17 +68,71 @@ public class LoginServiceImpl implements LoginService {
 	}
 
 	@Override
-	public ResetPasswordDto resetPassword(ResetPasswordDto resetPasswordDetails) throws Exception {
+	public UserDto changePassword(ResetPasswordDto resetPasswordDetails) throws Exception {
 		UserDto userDto = loginDao.getUserByUserName(resetPasswordDetails.getUserId());
 		
 		if (userDto != null) {
+			// Verify authentication- compare encrypted password with DB's encrypted password.
+			userDto = validateUser(userDto, resetPasswordDetails.getCurrentPassword());
 			
-		} else {
-			userDto = new UserDto();
-			userDto.setLoginSuccess(false);
-			userDto.setErrorMessage(ApplicationConstants.INVALID_CREDENTIALS);
+			if (userDto.isLoginSuccess() && !userDto.isSystemDown()) {
+				
+				if (resetPasswordDetails.isChangePassword()) {
+					// Check for history password. Password can't be same as last 10 passwords.					
+					List<PasswordHistoryDto> passwordHistoryList = userDao.getLoginPasswordHistory(userDto.getSecurityUserId());
+					
+					if (passwordHistoryList != null
+							&& !passwordHistoryList.isEmpty()) {
+						for (PasswordHistoryDto passwordHistoryDto : passwordHistoryList) {
+							if (passwordHistoryDto.getPasswordHash().equals(
+									PasswordEncryptionService.getSHA512SecurePassword(resetPasswordDetails.getNewPassword(), passwordHistoryDto.getSalt()))) {
+								userDto.setLoginSuccess(false);
+								userDto.setErrorMessage(ApplicationConstants.PWD_HISTORY_ERROR);
+								break;
+							}
+						}
+					}
+				}
+				
+				if (userDto.isLoginSuccess()) {
+					// Change password and set security questions if any
+					
+					User user = userDao.loadUserById(userDto.getSecurityUserId());
+					
+					// Change password
+					if (resetPasswordDetails.isChangePassword()) {
+						user.setSalt(PasswordEncryptionService.getSalt());
+						user.setPasswordHash(PasswordEncryptionService.getSHA512SecurePassword(resetPasswordDetails.getCurrentPassword(), user.getSalt()));
+					}
+					
+					// Change Security Questions
+					if (resetPasswordDetails.isChhangeSecurityQuestions()) {
+						user.setSecurityAnswerSalt(PasswordEncryptionService.getSalt());
+						user.setSecurityAnswer1(PasswordEncryptionService.getSHA512SecurePassword(resetPasswordDetails.getSecurityAnswer1(), user.getSecurityAnswerSalt()));
+						user.setSecurityAnswer2(PasswordEncryptionService.getSHA512SecurePassword(resetPasswordDetails.getSecurityAnswer2(), user.getSecurityAnswerSalt()));
+						user.setSecurityAnswer3(PasswordEncryptionService.getSHA512SecurePassword(resetPasswordDetails.getSecurityAnswer3(), user.getSecurityAnswerSalt()));
+					}
+					
+					user.setUpdateCount(user.getUpdateCount() + 1);
+					user.setUpdateDatetime(new Date());
+					user.setLastPasswordUpdatedDate(new Date());
+					user = userDao.saveOrUpdateUser(user);
+					
+					// Add new password to history table
+					SecurityUserHistory securityUserHistory = new SecurityUserHistory();
+					securityUserHistory.setSecurityUserHistoryId(null);
+					securityUserHistory.setSecurityUserId(userDto.getSecurityUserId());
+					securityUserHistory.setSalt(user.getSalt());
+					securityUserHistory.setPassword(user.getPasswordHash());
+					
+					userDao.saveSecurityUserHistory(securityUserHistory);
+					
+					// Assign roles, securables and create user session
+					assignRoles(userDto);
+				}
+			}
 		}
-		return null;
+		return userDto;
 	}
 	
 	@Override
@@ -136,5 +144,77 @@ public class LoginServiceImpl implements LoginService {
 			e.printStackTrace();
 			throw e;
 		}
+	}
+	
+	UserDto validateUser(UserDto userDto, final String password) {
+		
+		// Verify authentication- compare encrypted password with DB's encrypted password.
+		if (userDto.getPasswordHash().equals(PasswordEncryptionService.getSHA512SecurePassword(password, userDto.getSalt()))) {
+			userDto.setLoginSuccess(true);
+			if (userDto.getIsLocked() == 1
+					&& userDto.getPasswordLockedTime() < 30) {
+				userDto.setLoginSuccess(false);
+				userDto.setErrorMessage(ApplicationConstants.ACCOUNT_LOCKED);
+			} else if (userDto.getPasswordResetTime() >= 4320) {
+				// Password reset time is 3 day = 4320 minutes
+				userDto.setLoginSuccess(false);
+				userDto.setErrorMessage(ApplicationConstants.OTP_EXPIRED);
+			} else if (userDto.getLastPasswordUpdatedDate() == null
+					|| userDto.getPasswordExpiryDate() != null
+					|| (userDto.getIsEnforcePasswordExpire() == 1 && userDto.getLastPwdChangedDays() > 90)) {
+				// all internal users are enforced to change the password every 90 days.
+				userDto.setLoginSuccess(false);
+				userDto.setPasswordChange(true);
+				userDto.setErrorMessage(ApplicationConstants.PWD_EXPIRED);
+				// If security questions are not set. Enforce users to set all 3 security questions.
+				if (userDto.getSecurityQuestionId1() == 0
+						|| userDto.getSecurityQuestionId2() == 0
+						|| userDto.getSecurityQuestionId3() == 0) {
+					userDto.setSetupSecurityQuestions(true);
+				}
+			} 
+			
+			SystemMessageDto systemMessageDto = loginDao.getSystemMessage();
+			
+			if (systemMessageDto != null && !systemMessageDto.getSystemMessage().isEmpty()) {
+				userDto.setSystemMessage(systemMessageDto.getSystemMessage());
+				userDto.setSystemDown(systemMessageDto.isSystemDown());
+			}
+
+		}  else {
+			userDto.setLoginSuccess(false);
+			userDto.setNumOfFailedAttempts(userDto.getNumOfFailedAttempts() + 1);
+			if (userDto.getNumOfFailedAttempts() >= 5) {
+				userDto.setIsLocked(1);
+				userDto.setErrorMessage(ApplicationConstants.ACCOUNT_LOCKED);
+			} else {
+				userDto.setErrorMessage(ApplicationConstants.INVALID_CREDENTIALS);
+			}
+			loginDao.updateFailedAttempt(userDto.getUserId(), userDto.getNumOfFailedAttempts(), userDto.getIsLocked());
+		}
+		
+		
+		// clear password information
+		userDto.setPasswordHash(ApplicationConstants.EMPTY_STRING);
+		userDto.setSalt(ApplicationConstants.EMPTY_STRING);
+		if (userDto.getSystemMessage() == null || StringUtils.isEmpty(userDto.getSystemMessage())) {
+			userDto.setSystemMessage(ApplicationConstants.EMPTY_STRING);
+		}	
+		
+		return userDto;
+	}
+	
+	void assignRoles(UserDto userDto) throws NoSuchAlgorithmException {
+		// Get Roles
+		userDto.setUserRoles(loginDao.getRolesByUserName(userDto.getUserId()));
+		
+		if (userDto.getUserRoles() != null && !userDto.getUserRoles().isEmpty()) {
+			userDto.setAdmin(userDto.getUserRoles().contains(ApplicationConstants.ADMIN));
+		}
+		// Get Securables
+		userDto.setUserSecurables(loginDao.getSecurablesByUserName(userDto.getUserId()));
+		userDto.setSecuredToken(PasswordEncryptionService.getSHA512SecurePassword(RandomStringUtils.random(10, true, true), PasswordEncryptionService.getSalt()));
+		
+		CapsPayCache.securedTokenCache.put(userDto.getSecuredToken(), new Date().getTime());
 	}
 }

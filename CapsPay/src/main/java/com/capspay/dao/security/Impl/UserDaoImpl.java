@@ -12,8 +12,10 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Repository;
 
 import com.capspay.dao.security.UserDao;
+import com.capspay.dto.login.PasswordHistoryDto;
 import com.capspay.dto.security.RoleMappingDto;
 import com.capspay.dto.security.UserDto;
+import com.capspay.model.security.SecurityUserHistory;
 import com.capspay.model.security.User;
 import com.capspay.model.security.UserRolesMapping;
 import com.capspay.service.security.impl.UserServiceImpl;
@@ -87,7 +89,23 @@ public class UserDaoImpl implements UserDao {
 		logger.info("UserDaoImpl -> resetPassword");
 		entityManager.merge(user);
 	}
+	
+	@Override
+	public User loadUserById(Long securityUserId) {
+		return entityManager.find(User.class, securityUserId);
+	}
 
+	@Override
+	public void saveSecurityUserHistory(SecurityUserHistory securityUserHistory) {
+		entityManager.persist(securityUserHistory);
+	}
+	
+	@Override
+	public List<PasswordHistoryDto> getLoginPasswordHistory(Long securityUserId) {
+		logger.info("UserDaoImpl -> getLoginPasswordHistory");
+		return sessionTemplate.selectList("userSqlMap.getLoginPasswordHistory", securityUserId);
+	}
+	
 	public void setEntityManager(EntityManager entityManager) {
 		this.entityManager = entityManager;
 	}

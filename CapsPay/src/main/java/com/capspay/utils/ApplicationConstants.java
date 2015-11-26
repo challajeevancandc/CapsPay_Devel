@@ -33,7 +33,9 @@ public class ApplicationConstants {
 	public static final String ACCOUNT_LOCKED = "Your account has been locked.  Please contact a system administrator, or the account will automatically unlock in 30 minutes";
 	public static final String OTP_EXPIRED = "Your one time password is expired. Please contact system administrator.";
 	public static final String PWD_EXPIRED = "Your Passowrd is expired. Please change the password.";
+	public static final String PWD_HISTORY_ERROR = "The new password must be unique over the last 10 passwords.";
 	public static final String INVALID_CREDENTIALS = "Invalid username or password";
+	
 	public static final String ADMIN = "Admin";
 	
 	public static final String OTP = "One Time Password";

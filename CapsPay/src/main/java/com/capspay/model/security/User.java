@@ -15,6 +15,7 @@ import javax.persistence.NamedQueries;
 import javax.persistence.NamedQuery;
 import javax.persistence.OneToMany;
 import javax.persistence.Table;
+
 /**
  * model for User
  * 
@@ -23,26 +24,23 @@ import javax.persistence.Table;
  */
 
 @NamedQueries({
-	@NamedQuery(name = "User.getClientCoordinatorComboList", 
-			query="SELECT u FROM User u WHERE u.deleted = 0 AND u.isClientCoordinator = 1 "),
-	@NamedQuery(name = "User.getUserByUserName", 
-			query = "SELECT u FROM User u WHERE u.deleted = 0 AND u.userId = :userName ")			
-	                      
-})
+		@NamedQuery(name = "User.getClientCoordinatorComboList", query = "SELECT u FROM User u WHERE u.deleted = 0 AND u.isClientCoordinator = 1 "),
+		@NamedQuery(name = "User.getUserByUserName", query = "SELECT u FROM User u WHERE u.deleted = 0 AND u.userId = :userName ")
 
+})
 @Entity
 @Table(name = "sys_security_user")
 public class User implements Serializable {
 
 	private static final long serialVersionUID = 1121568341929974081L;
-	
+
 	public static String GET_CLIENT_COORDINATOR_COMBO_LIST = "User.getClientCoordinatorComboList";
 	public static final String GET_USER_BY_USER_NAME = "User.getUserByUserName";
 
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
 	@Column(name = "idSecurity_user")
-	private Long securityUserId ;
+	private Long securityUserId;
 
 	@Column(name = "idOffice")
 	private Long officeId;
@@ -104,6 +102,27 @@ public class User implements Serializable {
 	@Column(name = "password_hash")
 	private String passwordHash;
 
+	@Column(name = "Security_question_1_id")
+	private Integer securityQuestionId1;
+
+	@Column(name = "Security_question_2_id")
+	private Integer securityQuestionId2;
+
+	@Column(name = "Security_question_3_id")
+	private Integer securityQuestionId3;
+
+	@Column(name = "Security_answer_salt")
+	private String securityAnswerSalt;
+
+	@Column(name = "Security_answer_1_hash")
+	private String securityAnswer1;
+
+	@Column(name = "Security_answer_2_hash")
+	private String securityAnswer2;
+
+	@Column(name = "Security_answer_3_hash")
+	private String securityAnswer3;
+
 	@Column(name = "Deleted")
 	private Integer deleted;
 
@@ -115,7 +134,7 @@ public class User implements Serializable {
 
 	@Column(name = "update_user")
 	private Long updateUser;
-	
+
 	@OneToMany(fetch = FetchType.LAZY)
 	@JoinColumn(name = "idSecurity_user")
 	List<UserRolesMapping> userRoleMappingList;
@@ -125,11 +144,7 @@ public class User implements Serializable {
 	}
 
 	public void setSecurityUserId(Long securityUserId) {
-		if (securityUserId == null) {
-			this.securityUserId = 0L;
-		} else {
-			this.securityUserId = securityUserId;
-		}
+		this.securityUserId = securityUserId;
 	}
 
 	public Long getOfficeId() {
@@ -290,6 +305,62 @@ public class User implements Serializable {
 
 	public void setPasswordHash(String passwordHash) {
 		this.passwordHash = passwordHash;
+	}
+
+	public Integer getSecurityQuestionId1() {
+		return securityQuestionId1;
+	}
+
+	public void setSecurityQuestionId1(Integer securityQuestionId1) {
+		this.securityQuestionId1 = securityQuestionId1;
+	}
+
+	public Integer getSecurityQuestionId2() {
+		return securityQuestionId2;
+	}
+
+	public void setSecurityQuestionId2(Integer securityQuestionId2) {
+		this.securityQuestionId2 = securityQuestionId2;
+	}
+
+	public Integer getSecurityQuestionId3() {
+		return securityQuestionId3;
+	}
+
+	public void setSecurityQuestionId3(Integer securityQuestionId3) {
+		this.securityQuestionId3 = securityQuestionId3;
+	}
+
+	public String getSecurityAnswerSalt() {
+		return securityAnswerSalt;
+	}
+
+	public void setSecurityAnswerSalt(String securityAnswerSalt) {
+		this.securityAnswerSalt = securityAnswerSalt;
+	}
+
+	public String getSecurityAnswer1() {
+		return securityAnswer1;
+	}
+
+	public void setSecurityAnswer1(String securityAnswer1) {
+		this.securityAnswer1 = securityAnswer1;
+	}
+
+	public String getSecurityAnswer2() {
+		return securityAnswer2;
+	}
+
+	public void setSecurityAnswer2(String securityAnswer2) {
+		this.securityAnswer2 = securityAnswer2;
+	}
+
+	public String getSecurityAnswer3() {
+		return securityAnswer3;
+	}
+
+	public void setSecurityAnswer3(String securityAnswer3) {
+		this.securityAnswer3 = securityAnswer3;
 	}
 
 	public Integer getDeleted() {
