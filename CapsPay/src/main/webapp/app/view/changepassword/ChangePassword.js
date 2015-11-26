@@ -22,7 +22,7 @@ Ext.define('CapsPay.view.changepassword.ChangePassword', {
 	items : [ {
 		xtype : 'form',
 		border : false,
-		reference : 'eorEmployeeI9Form',
+		reference : 'changePasswordForm',
 		bodyPadding : 5,
 		defaults : {
 			labelSeparator : '',
@@ -36,6 +36,7 @@ Ext.define('CapsPay.view.changepassword.ChangePassword', {
 					anchor : '40%',
 					maxWidth:300,
 					cls : 'fringelineruleCls',
+					reference : 'userId',
 					itemId : 'displayUserId',
 					name : 'userId'
 				},
@@ -48,12 +49,12 @@ Ext.define('CapsPay.view.changepassword.ChangePassword', {
 					inputType : 'password',
 					allowBalnk : false,
 					itemId : 'displayPassword',
-					name : 'password'
+					name : 'currentPassword'
 				},
 				{
 					xtype : 'checkbox',
-					inputValue : 1,
-					uncheckedValue : 0,
+					/*inputValue : true,
+					uncheckedValue : false,*/
 					fieldLabel : 'Change Password',
 					margin : '10 0 0 0',
 					anchor : '40%',
@@ -100,7 +101,7 @@ Ext.define('CapsPay.view.changepassword.ChangePassword', {
 								width : '50%',
 								maxWidth : 300,
 								inputType : 'password',
-								name : 'confirmPassword'
+								name : 'confirmNewPassword'
 							}]
 				},
 				{
@@ -119,7 +120,8 @@ Ext.define('CapsPay.view.changepassword.ChangePassword', {
 					margin : '10 0 0 0',
 					anchor : '40%',
 					maxWidth:300,
-					name : 'isSetupSecurityQuestions',
+					reference : 'isChangeSecurityQuestionsCb',
+					name : 'isChangeSecurityQuestions',
 					listeners : {
 						change : 'onSetupSecurityQuestionsClick'
 					}
@@ -152,14 +154,17 @@ Ext.define('CapsPay.view.changepassword.ChangePassword', {
 						xtype : 'combo',
 						selectOnFocus : true,
 						fieldLabel : 'Security Question 1',
-						valueField : 'id',
-						displayField : 'value',
+						valueField : 'securityQuestionId',
+						displayField : 'securityQuestion',
 						queryMode : 'local',
 						forceSelection : true,
 						width : '70%',
 						maxWidth : 600,
 						margin : '5 0 0 0',
-						name : 'securityQuestion1'
+						name : 'securityQuestionId1',
+						store: {
+					        type: 'systemSecurityQuestion'
+					    }
 					}, {
 						xtype : 'customtextfield',
 						fieldLabel : 'Security Answer 1',
@@ -172,14 +177,17 @@ Ext.define('CapsPay.view.changepassword.ChangePassword', {
 						xtype : 'combo',
 						selectOnFocus : true,
 						fieldLabel : 'Security Question 2',
-						valueField : 'id',
-						displayField : 'value',
+						valueField : 'securityQuestionId',
+						displayField : 'securityQuestion',
 						queryMode : 'local',
 						forceSelection : true,
 						width : '70%',
 						maxWidth : 600,
 						margin : '5 0 0 0',
-						name : 'securityQuestion2'
+						name : 'securityQuestionId2',
+						store: {
+					        type: 'systemSecurityQuestion'
+					    }
 					}, {
 						xtype : 'customtextfield',
 						fieldLabel : 'Security Answer 2',
@@ -192,17 +200,17 @@ Ext.define('CapsPay.view.changepassword.ChangePassword', {
 						xtype : 'combo',
 						selectOnFocus : true,
 						fieldLabel : 'Security Question 3',
-						valueField : 'id',
-						displayField : 'value',
+						valueField : 'securityQuestionId',
+						displayField : 'securityQuestion',
 						queryMode : 'local',
 						forceSelection : true,
 						width : '70%',
 						maxWidth : 600,
 						margin : '5 0 0 0',
-						name : 'securityQuestion3'/*,
+						name : 'securityQuestionId3',
 						store: {
 					        type: 'systemSecurityQuestion'
-					    }*/
+					    }
 					}, {
 						xtype : 'customtextfield',
 						fieldLabel : 'Security Answer 3',
@@ -221,10 +229,10 @@ Ext.define('CapsPay.view.changepassword.ChangePassword', {
 		xtype : 'button',
 		formBind : true,
 		text : "Save",
-		itemId : 'submit'/*,
+		itemId : 'submit',
 		listeners : {
-			click : 'onLoginButtonClick'
-		}*/
+			click : 'onChangePasswordButtonClick'
+		}
 	}, {
 		xtype : 'button',
 		formBind : true,

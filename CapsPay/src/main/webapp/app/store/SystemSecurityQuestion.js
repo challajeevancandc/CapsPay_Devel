@@ -9,7 +9,7 @@ Ext.define('CapsPay.store.SystemSecurityQuestion', {
     autoLoad: true,
     proxy : {
 		type : 'ajax',
-		url : 'changePasswordController/getSystemSecurityQuestionList',
+		url : 'loginController/getSystemSecurityQuestionList',
 		reader : {
 			type : 'json',
 			rootProperty : ''

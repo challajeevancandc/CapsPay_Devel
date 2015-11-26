@@ -30,6 +30,103 @@ Ext.define('CapsPay.view.changepassword.ChangePasswordController', {
 		} else {
 			me.lookupReference('securityQuestionFields').hide();
 		}
-	}
+	},
+	
+	onChangePasswordButtonClick: function(button, e, options) {
+        var changePasswordFormPanel = this.lookupReference('changePasswordForm');
+        changePasswordFormPanel.userId = this.lookupReference('userId').getValue();
+//        var user = changePasswordFormPanel.down('textfield[name=userId]').getValue();
+//        var pass = changePasswordFormPanel.down('textfield[name=password]').getValue();
+    	
+    	if (changePasswordFormPanel.isValid()) {
+    		var me=this;
+    		var changePasswordForm = changePasswordFormPanel.getValues(); 
+    		changePasswordForm.userId = this.lookupReference('userId').getValue();
+    		changePasswordForm.isChangePassword = this.lookupReference('isChangePasswordCb').getValue() ? true : false;
+    		changePasswordForm.isChangeSecurityQuestions = this.lookupReference('isChangeSecurityQuestionsCb').getValue() ? true : false;
+    	    Ext.Ajax.request({
+    	        url: 'loginController/changePassword',
+    	        jsonData: changePasswordForm,
+	    	    method: 'POST',
+	    	    success : function(conn, response, options, eOpts) {
+					var result = Ext.JSON.decode(conn.responseText, true); // #1
+					if (!result) { 
+						result = {};
+						result.loginSuccess = false;
+						result.errorMessage = conn.responseText;
+					}
+
+					if (result.loginSuccess) { 
+						// store user and header information in local storage
+						me.setLocalStorageValue(result);
+//						Helper.setLoginUserId(result.securityUserId);
+						// for permission
+						if(result.userSecurables) {
+							Permission.setUserSecurablesList(result.userSecurables);
+						}
+						if(result.userRoles){
+							Permission.setUserRolesList(result.userRoles);
+							//Permission.setIsMasterAdmin(Permission.isUserAdmin(result.userRoles));
+						}
+						if(result.admin){
+							Permission.setIsMasterAdmin(result.admin);
+						} else {
+							Permission.setIsMasterAdmin(false);
+						}
+						// end 
+						// Remove Login Window
+						me.getView().destroy();
+						// Add the main view to the viewport
+						Ext.widget('app-main');
+						// Display login user
+						var systemMsg = '<p id="prodMaintenanceMsg" class="capspay marquee"><span>'+result.systemMessage+'</span></p>';
+						Ext.ComponentQuery.query('#loggedInUserDisplayLbl')[0].setText(Ext.util.Format.ellipsis(user, 25, false));
+						
+						
+						Ext.Ajax.setDefaultHeaders(
+								{
+									'securedToken': result.securedToken
+								}
+						);
+						if (result.systemMessage != undefined && result.systemMessage != "") {
+							Ext.get('prodMaintenanceMessage').update(systemMsg);
+							Ext.Msg.show({
+								title : 'Info',
+								msg : result.systemMessage,
+								icon : Ext.Msg.INFO,
+								buttons : Ext.Msg.OK
+							});
+						}
+						
+						
+					} else if (result.loginSuccess == false) {
+						Ext.Msg.show({
+							title : 'Error',
+							msg : result.errorMessage,
+							icon : Ext.Msg.ERROR,
+							buttons : Ext.Msg.OK
+						});
+					} else if (result.systemDown == true) {
+						Ext.Msg.show({
+							title : 'Error',
+							msg : result.systemMessage,
+							icon : Ext.Msg.ERROR,
+							buttons : Ext.Msg.OK
+						});
+					}
+				},
+				failure : function(conn, response, options, eOpts) {
+					
+					Ext.Msg.show({
+						title : 'Error',
+						msg: 'Invalid username or password',
+						icon : Ext.Msg.ERROR,
+						buttons : Ext.Msg.OK
+					});
+				}
+	    	    });
+    	    
+    	}
+    }
 
 });

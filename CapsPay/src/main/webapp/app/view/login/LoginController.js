@@ -140,7 +140,7 @@ Ext.define('CapsPay.view.login.LoginController', {
 			 localStorage.setItem('batchType', '');
 		}
     },
-    onChangePasswordButtonClick:function(){
+    onChangePasswordButtonClick : function(){
     	/*Ext.Msg.alert('Change Password button click');*/
     	var formPanel = this.lookupReference('loginform');
     	 var user = formPanel.down('textfield[name=userId]').getValue();
@@ -152,6 +152,10 @@ Ext.define('CapsPay.view.login.LoginController', {
 			Ext.ComponentQuery.query('#displayUserId')[0].setValue(Ext.util.Format.ellipsis(user, 25, false));
 			Ext.ComponentQuery.query('#displayPassword')[0].setValue(Ext.util.Format.ellipsis(pass, 25, false));
         }
+    },
+    
+    onForgetPasswordClick : function(){
+    	Ext.Msg.alert('Forget Password button click');
     }
 
 });

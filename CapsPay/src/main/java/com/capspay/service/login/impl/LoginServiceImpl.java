@@ -106,7 +106,7 @@ public class LoginServiceImpl implements LoginService {
 					}
 					
 					// Change Security Questions
-					if (resetPasswordDetails.isChhangeSecurityQuestions()) {
+					if (resetPasswordDetails.isChangeSecurityQuestions()) {
 						user.setSecurityAnswerSalt(PasswordEncryptionService.getSalt());
 						user.setSecurityAnswer1(PasswordEncryptionService.getSHA512SecurePassword(resetPasswordDetails.getSecurityAnswer1(), user.getSecurityAnswerSalt()));
 						user.setSecurityAnswer2(PasswordEncryptionService.getSHA512SecurePassword(resetPasswordDetails.getSecurityAnswer2(), user.getSecurityAnswerSalt()));
