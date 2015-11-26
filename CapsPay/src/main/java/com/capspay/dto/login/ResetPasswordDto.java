@@ -11,8 +11,8 @@ public class ResetPasswordDto implements Serializable {
 	private String newPassword;
 	private String confirmNewPassword;
 
-	private boolean isChangePassword;
-	private boolean isChhangeSecurityQuestions;
+	private Boolean isChangePassword = false;
+	private Boolean isChangeSecurityQuestions = false;
 
 	private Long securityQuestionId1;
 	private Long securityQuestionId2;
@@ -64,12 +64,12 @@ public class ResetPasswordDto implements Serializable {
 		this.isChangePassword = isChangePassword;
 	}
 
-	public boolean isChhangeSecurityQuestions() {
-		return isChhangeSecurityQuestions;
+	public Boolean isChangeSecurityQuestions() {
+		return isChangeSecurityQuestions;
 	}
 
-	public void setChhangeSecurityQuestions(boolean isChhangeSecurityQuestions) {
-		this.isChhangeSecurityQuestions = isChhangeSecurityQuestions;
+	public void setChangeSecurityQuestions(Boolean isChangeSecurityQuestions) {
+		this.isChangeSecurityQuestions = isChangeSecurityQuestions;
 	}
 
 	public Long getSecurityQuestionId1() {

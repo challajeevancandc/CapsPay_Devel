@@ -14,7 +14,7 @@ Ext.define('CapsPay.view.login.Login', {
 	autoShow : true,
 	draggable : true,
 	resizable : false,
-	//width : '25%',
+	width : '25%',
 	maxWidth:500,
 	border : false,
 	items : [ {
@@ -47,6 +47,7 @@ Ext.define('CapsPay.view.login.Login', {
 			}
 		} ]
 	} ],
+	
 	buttons : [ {
 		xtype : 'button',
 		formBind : true,
@@ -62,5 +63,20 @@ Ext.define('CapsPay.view.login.Login', {
 		listeners : {
 			click : 'onChangePasswordButtonClick'
 		}
-	} ]
+	} ]/*,
+	dockedItems: [{
+	    xtype: 'toolbar',
+	    dock: 'bottom',
+	    id : 'forgetpassword',
+	    items: ['->',
+	        { 
+	        	xtype : 'button',
+	        	html : '<div style="color: #0000FF; text-decoration: underline; cursor: pointer;">Forgot Password</div>',
+	        	listeners : {
+	        		click : 'onForgetPasswordClick'
+	        	}
+			}
+	    ]
+	}]*/
+	
 });
