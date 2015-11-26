@@ -57,7 +57,7 @@ public class LoginController implements Serializable {
 	
 	@RequestMapping(value = "/loginController/changePassword", method = RequestMethod.POST, headers = "Accept=application/json")
 	@ResponseBody
-	public ResetPasswordDto resetPassword(@RequestBody ResetPasswordDto resetPasswordDetails) throws Exception {
+	public ResetPasswordDto changePassword(@RequestBody ResetPasswordDto resetPasswordDetails) throws Exception {
 		logger.info("LoginController -> resetPassword");
 		
 		ResetPasswordDto resetPasswordDto = new ResetPasswordDto();

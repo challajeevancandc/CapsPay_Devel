@@ -105,8 +105,8 @@ public class UserServiceImpl extends ConcurrencyControllServiceUtility implement
 			user.setIsInternalOps(0);
 			user.setIsLocked(0);
 			user.setSupervisorUserKey(0);
-			user.setPhone("");
-			if (user.getClientId()== null || user.getClientId() == 0) {
+			user.setPhone(ApplicationConstants.EMPTY_STRING);
+			if (user.getClientId() == null || user.getClientId() == 0) {
 				user.setClientId(null);
 			}
 			if (user.getProjectId() == null || user.getProjectId() == 0) {
@@ -135,6 +135,7 @@ public class UserServiceImpl extends ConcurrencyControllServiceUtility implement
 					if (securityUserDto.getSecurityUserId() == null || securityUserDto.getSecurityUserId() <= 0) {
 						user.setSecurityUserId(null);
 						user.setUpdateCount(0);
+						// set salt and encrypted password
 						user.setSalt(PasswordEncryptionService.getSalt());
 						user.setPasswordHash(PasswordEncryptionService.getSHA512SecurePassword(otp, user.getSalt()));
 					} else {

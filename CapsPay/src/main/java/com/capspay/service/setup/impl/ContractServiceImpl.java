@@ -49,25 +49,31 @@ public class ContractServiceImpl extends ConcurrencyControllServiceUtility imple
 		logger.info("contractsServiceImpl -> saveOrUpdateContract");
 		Integer count = 0;
 		try {
+			
 			if (contractDto.getDeleted() == 1) {
 				count = this.contractDao.isContractInUse(contractDto.getContractId());
 			}
+			
 			if (count != null && count > 0) {
 				contractDto.setUpdateCount(-2);
 				contractDto.setDeleted(0);
 			} else {
+				
 				Contract contract = new Contract();
 				if (contractDto.getContractId() != null && contractDto.getContractId() > 0) {
 					contract = getEntityById(Contract.class, contractDto.getContractId());
 					checkConcurrencyControl(contract.getUpdateCount(), contractDto.getUpdateCount());
 				}
+				
 				BeanUtils.copyProperties(contractDto, contract);
+				
 				if (contract.getContractId() == null || contract.getContractId() < 1) {
 					contract.setContractId(null);
 					contract.setUpdateCount(0);
 				} else {
 					contract.setUpdateCount(contractDto.getUpdateCount() + 1);
 				}
+				
 				contract.setUpdateDatetime(new Date());
 				contract = this.contractDao.saveOrUpdateContract(contract);
 				if (contractDto.getIsCopyContract() == 1) {
@@ -75,6 +81,7 @@ public class ContractServiceImpl extends ConcurrencyControllServiceUtility imple
 				}
 				BeanUtils.copyProperties(contract, contractDto);
 			}
+			
 			return contractDto;
 		} catch (Exception e) {
 			e.printStackTrace();
