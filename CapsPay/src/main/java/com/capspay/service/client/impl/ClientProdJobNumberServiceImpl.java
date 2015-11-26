@@ -17,9 +17,10 @@ import com.capspay.dto.client.ClientProdJobNumberDto;
 import com.capspay.model.client.ClientProdJobNumber;
 import com.capspay.service.client.ClientProdJobNumberService;
 import com.capspay.service.common.ConcurrencyControllServiceUtility;
+
 /**
- * This service class performs CRUD operation for the cl_client_prod_job_num(client
- * clientProdJobNum) table
+ * This service class performs CRUD operation for the
+ * cl_client_prod_job_num(client clientProdJobNum) table
  * 
  * @author pdevi
  * 
@@ -33,9 +34,6 @@ public class ClientProdJobNumberServiceImpl extends ConcurrencyControllServiceUt
 	@Autowired
 	ClientProdJobNumberDao clientProdJobNumberDao;
 
-	/**
-	 * get all ClientProdJobNumber values from database and assign it to list of ClientProdJobNumber dtos.
-	 */
 	@Override
 	public List<ClientProdJobNumberDto> getClientProdJobNumberList(final Long clientId) throws Exception {
 		logger.info("ClientProdJobNumberServiceImpl -> getClientProdJobNumberList");
@@ -54,27 +52,25 @@ public class ClientProdJobNumberServiceImpl extends ConcurrencyControllServiceUt
 		}
 	}
 
-	/**
-	 * adding/updating  ClientProdJobNumber values to database.
-	 */
-
 	@Override
 	public ClientProdJobNumberDto saveOrUpdateClientProdJobNumber(ClientProdJobNumberDto clientProdJobNumberDto) throws Exception {
-		
+
 		logger.info("ClientProdJobNumberServiceImpl -> saveOrUpdateClientProdJobNumber");
 		try {
 			ClientProdJobNumber clientProdJobNumber = new ClientProdJobNumber();
+			//Concurrency Control
 			if (clientProdJobNumberDto.getClientProductionJobNumberId() != null && clientProdJobNumberDto.getClientProductionJobNumberId() > 0) {
-				clientProdJobNumber = getEntityById(ClientProdJobNumber.class,clientProdJobNumberDto.getClientProductionJobNumberId());
-				checkConcurrencyControl(clientProdJobNumber.getUpdateCount(),clientProdJobNumberDto.getUpdateCount());
+				clientProdJobNumber = getEntityById(ClientProdJobNumber.class, clientProdJobNumberDto.getClientProductionJobNumberId());
+				checkConcurrencyControl(clientProdJobNumber.getUpdateCount(), clientProdJobNumberDto.getUpdateCount());
 			}
 			BeanUtils.copyProperties(clientProdJobNumberDto, clientProdJobNumber);
+			//Save/Update
 			if (clientProdJobNumber.getClientProductionJobNumberId() == null || clientProdJobNumber.getClientProductionJobNumberId() < 1) {
 				clientProdJobNumber.setClientProductionJobNumberId(null);
 				clientProdJobNumber.setUpdateCount(0);
 				clientProdJobNumber.setCreateDatetime(new Date());
 			} else {
-				clientProdJobNumber.setUpdateCount(clientProdJobNumberDto.getUpdateCount()+1);
+				clientProdJobNumber.setUpdateCount(clientProdJobNumberDto.getUpdateCount() + 1);
 			}
 			clientProdJobNumber.setUpdateDatetime(new Date());
 			clientProdJobNumber = this.clientProdJobNumberDao.saveOrUpdateClientProdJobNumber(clientProdJobNumber);
@@ -90,6 +86,4 @@ public class ClientProdJobNumberServiceImpl extends ConcurrencyControllServiceUt
 		this.clientProdJobNumberDao = clientProdJobNumberDao;
 	}
 
-	
-	
 }

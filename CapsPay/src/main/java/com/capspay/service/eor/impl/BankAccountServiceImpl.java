@@ -3,7 +3,6 @@ package com.capspay.service.eor.impl;
 import java.util.List;
 
 import org.springframework.transaction.annotation.Transactional;
-
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -14,7 +13,7 @@ import com.capspay.dto.combo.BankAccountComboDto;
 import com.capspay.dto.eor.BankAccountDto;
 import com.capspay.service.common.ConcurrencyControllServiceUtility;
 import com.capspay.service.eor.BankAccountService;
-
+import com.capspay.utils.ApplicationConstants;
 
 /**
  * This service class performs CRUD operation for the aa_bank table
@@ -24,22 +23,18 @@ import com.capspay.service.eor.BankAccountService;
  */
 @Service(value = "bankAccountService")
 @Transactional
-
 public class BankAccountServiceImpl extends ConcurrencyControllServiceUtility implements BankAccountService {
-	
+
 	private static final Logger logger = LoggerFactory.getLogger(BankAccountServiceImpl.class);
 
 	@Autowired
 	BankAccountDao bankAccountDao;
 
-	/**
-	 * get all Bank Account values from database and assign it to list of
-	 * Bank Account dtos.
-	 */
 	@Override
 	public List<BankAccountDto> getBankAccountList(Long eorId) throws Exception {
 		logger.info("BankAccountServiceImpl -> getBankAccountList");
 		try {
+			//Reading bank Account List
 			List<BankAccountDto> bankAccountList = bankAccountDao.getBankAccountList(eorId);
 			return bankAccountList;
 		} catch (Exception e) {
@@ -47,14 +42,15 @@ public class BankAccountServiceImpl extends ConcurrencyControllServiceUtility im
 			throw e;
 		}
 	}
-	
+
 	@Override
 	public List<BankAccountComboDto> getBankAccountComboListAP(Long eorId, String bankNumber) throws Exception {
 		logger.info("BankAccountServiceImpl -> getBankAccountComboListAP");
 		try {
 			if (bankNumber == null) {
-				bankNumber = "";
+				bankNumber = ApplicationConstants.EMPTY_STRING;
 			}
+			//Reading Bank Account List For Combo
 			List<BankAccountComboDto> bankAccountList = bankAccountDao.getBankAccountComboListAP(eorId, bankNumber);
 			return bankAccountList;
 		} catch (Exception e) {

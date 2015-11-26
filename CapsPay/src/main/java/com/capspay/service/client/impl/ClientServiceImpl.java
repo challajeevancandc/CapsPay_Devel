@@ -34,10 +34,6 @@ public class ClientServiceImpl extends ConcurrencyControllServiceUtility impleme
 	@Autowired
 	ClientDao clientDao;
 
-	/**
-	 * To get the Clients list for Clients combo in header - Clients
-	 */
-
 	@Override
 	public List<ClientHeaderComboDto> getClientHeaderComboList(Long eorId, Long clientId, String clientName) throws Exception {
 		logger.info("ClientServiceImpl -> getClientHeaderComboList");
@@ -48,26 +44,26 @@ public class ClientServiceImpl extends ConcurrencyControllServiceUtility impleme
 			if (clientName == null) {
 				clientName = "%";
 			} else {
-				clientName = "%"+clientName.trim()+"%";
+				clientName = "%" + clientName.trim() + "%";
 			}
 			return clientDao.getClientHeaderComboList(eorId, clientId, clientName);
-		} catch(Exception e) {
+		} catch (Exception e) {
 			e.printStackTrace();
 			throw e;
 		}
 	}
 
 	@Override
-	public List<ClientDto> getClientLists(Long eorId,  Integer page, Integer startIndex, Integer pageSize, String sortColumn, String sortOrder, String filterParam ) throws Exception {
+	public List<ClientDto> getClientLists(Long eorId, Integer page, Integer startIndex, Integer pageSize, String sortColumn, String sortOrder, String filterParam) throws Exception {
 		logger.info("ClientServiceImpl -> getClientLists");
 		try {
-			return this.clientDao.getClientList(eorId, page, startIndex , pageSize, sortColumn, sortOrder, filterParam);
+			return this.clientDao.getClientList(eorId, page, startIndex, pageSize, sortColumn, sortOrder, filterParam);
 		} catch (Exception e) {
 			e.printStackTrace();
 			throw e;
 		}
 	}
-	
+
 	@Override
 	public Long getTotalClients(Long eorId) throws Exception {
 		logger.info("ClientServiceImpl -> getTotalClients");
@@ -78,7 +74,7 @@ public class ClientServiceImpl extends ConcurrencyControllServiceUtility impleme
 			throw e;
 		}
 	}
-	
+
 	@Override
 	public List<Object[]> getCurrentClientDetailByClientId(final Long clientId) throws Exception {
 		logger.info("ClientServiceImpl -> getCurrentClientDetailByClientId");
@@ -89,22 +85,24 @@ public class ClientServiceImpl extends ConcurrencyControllServiceUtility impleme
 			throw e;
 		}
 	}
-	
+
 	@Override
 	public ClientDto saveOrUpdateClient(ClientDto clientDto) throws Exception {
 		logger.info("ClientServiceImpl -> saveOrUpdateClient");
 		try {
 			Client client = new Client();
+			//Concurrency Control
 			if (clientDto.getClientId() != null && clientDto.getClientId() > 0) {
-				client = getEntityById(Client.class,clientDto.getClientId());
-				checkConcurrencyControl(client.getUpdateCount(),clientDto.getUpdateCount());
+				client = getEntityById(Client.class, clientDto.getClientId());
+				checkConcurrencyControl(client.getUpdateCount(), clientDto.getUpdateCount());
 			}
 			BeanUtils.copyProperties(clientDto, client);
+			//Save/Update
 			if (client.getClientId() == null || client.getClientId() <= 0) {
 				client.setClientId(null);
 				client.setUpdateCount(0);
 			} else {
-				 client.setUpdateCount(clientDto.getUpdateCount() + 1);
+				client.setUpdateCount(clientDto.getUpdateCount() + 1);
 			}
 			if (client.getCalcFringes() == null) {
 				client.setCalcFringes(1);
@@ -121,7 +119,7 @@ public class ClientServiceImpl extends ConcurrencyControllServiceUtility impleme
 			if (client.getAllowClientUse() == null) {
 				client.setAllowClientUse(0);
 			}
-			if(client.getWaiveMp() == null) {
+			if (client.getWaiveMp() == null) {
 				client.setWaiveMp(0);
 			}
 			if (client.getIsUseShowMaint() == null) {
@@ -147,18 +145,18 @@ public class ClientServiceImpl extends ConcurrencyControllServiceUtility impleme
 			throw e;
 		}
 	}
-	
+
 	@Override
 	public List<ClientComboDto> getBillingPoolClientItemSelectorList(Long eorId, Long clientBillingPoolId) throws Exception {
+		logger.info("ClientServiceImpl -> getBillingPoolClientItemSelectorList");
 		try {
-			logger.info("ClientServiceImpl -> getBillingPoolClientItemSelectorList");
 			return this.clientDao.getBillingPoolClientItemSelectorList(eorId, clientBillingPoolId);
 		} catch (Exception e) {
 			e.printStackTrace();
 			throw e;
 		}
 	}
-	
+
 	public void setClientDao(ClientDao clientDao) {
 		this.clientDao = clientDao;
 	}

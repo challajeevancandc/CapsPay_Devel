@@ -52,9 +52,13 @@ public class ContractUnionServiceImpl extends ConcurrencyControllServiceUtility 
 			ContractUnion contractUnion = new ContractUnion();
 			Long cnt = 0L;
 			Long isExistingcount = 0L;
+			
+			//Checking Whether Contract-Union is in use Or not
 			if (contractUnionDto.getDeleted() == 1) {
 				cnt = contractUnionDao.checkContractUnionIsInUseOrNot(contractUnionDto.getUnionLocalId(), contractUnionDto.getContractId());
 			}
+			
+			//Checking Duplicates
 			if ((contractUnionDto.getContractUnionId() == null || contractUnionDto.getContractUnionId() < 1) && (contractUnionDto.getDeleted() == 0)) {
 				isExistingcount = contractUnionDao.checkContractUnionExistsOrNot(contractUnionDto.getUnionLocalId(), contractUnionDto.getContractId());
 			}
@@ -64,11 +68,14 @@ public class ContractUnionServiceImpl extends ConcurrencyControllServiceUtility 
 			} else if (isExistingcount > 0) {
 				contractUnionDto.setUpdateCount(-1);
 			} else {
+				//Concurrency Control
 				if (contractUnionDto.getContractUnionId() != null && contractUnionDto.getContractUnionId() > 0) {
 					contractUnion = getEntityById(ContractUnion.class, contractUnionDto.getContractUnionId());
 					checkConcurrencyControl(contractUnion.getUpdateCount(), contractUnionDto.getUpdateCount());
 				}
 				BeanUtils.copyProperties(contractUnionDto, contractUnion);
+				
+				//Save/Update/Delete Contract Union
 				if (contractUnion.getContractUnionId() == null || contractUnion.getContractUnionId() < 1) {
 					contractUnion.setContractUnionId(null);
 					contractUnion.setUpdateCount(0);

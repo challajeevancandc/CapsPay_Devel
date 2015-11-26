@@ -34,9 +34,9 @@ public class FutaCreditReductionServiceImpl extends ConcurrencyControllServiceUt
 
 	@Override
 	public List<FutaCreditReductionDto> getFutaCreditReductionList() throws Exception {
+		logger.info("FutaCreditReductionServiceImpl -> getFutaCreditReductionList");
 		try {
 			List<FutaCreditReduction> futaCreditReductionList = futaCreditReductionDao.getFutaCreditReductionList();
-			logger.info("FutaCreditReductionServiceImpl -> getFutaCreditReductionList");
 			List<FutaCreditReductionDto> result = new ArrayList<FutaCreditReductionDto>();
 			for (FutaCreditReduction futaCreditReduction : futaCreditReductionList) {
 				FutaCreditReductionDto futaCreditReductionDto = new FutaCreditReductionDto();
@@ -55,11 +55,15 @@ public class FutaCreditReductionServiceImpl extends ConcurrencyControllServiceUt
 		logger.info("FutaCreditReductionServiceImpl -> saveOrUpdateFutaCreditReduction");
 		try {
 			FutaCreditReduction futaCreditReduction = new FutaCreditReduction();
+			
+			//Concurrency control FUTA Credit Reduction
 			if (futaCreditReductionDto.getFutaCreditReductionBillingId() != null && futaCreditReductionDto.getFutaCreditReductionBillingId() > 0) {
 				futaCreditReduction = getEntityById(FutaCreditReduction.class, futaCreditReductionDto.getFutaCreditReductionBillingId());
 				checkConcurrencyControl(futaCreditReduction.getUpdateCount(), futaCreditReductionDto.getUpdateCount());
 			}
 			BeanUtils.copyProperties(futaCreditReductionDto, futaCreditReduction);
+			
+			//Save/Update/Delete FutaCreditReductionBilling
 			if (futaCreditReduction.getFutaCreditReductionBillingId() == null || futaCreditReduction.getFutaCreditReductionBillingId() < 1) {
 				futaCreditReduction.setFutaCreditReductionBillingId(null);
 				futaCreditReduction.setUpdateCount(0);

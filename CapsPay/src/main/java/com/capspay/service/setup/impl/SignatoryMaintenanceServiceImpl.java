@@ -1,10 +1,10 @@
 package com.capspay.service.setup.impl;
 
 import java.util.ArrayList;
+import java.util.Date;
 import java.util.List;
 
 import org.springframework.transaction.annotation.Transactional;
-
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.BeanUtils;
@@ -53,14 +53,21 @@ public class SignatoryMaintenanceServiceImpl extends ConcurrencyControllServiceU
 		logger.info("SignatoryMaintenanceServiceImpl -> saveOrUpdateSignatoryMaintenance");
 		try {
 			SignatoryMaintenance signatoryMaintenance = new SignatoryMaintenance();
+			//Concurrency Control 
 			if (signatoryMaintenanceDto.getSignatoryId() != null && signatoryMaintenanceDto.getSignatoryId() > 0) {
 				signatoryMaintenance = getEntityById(SignatoryMaintenance.class, signatoryMaintenanceDto.getSignatoryId());
 				checkConcurrencyControl(signatoryMaintenance.getUpdateCount(), signatoryMaintenanceDto.getUpdateCount());
 			}
 			BeanUtils.copyProperties(signatoryMaintenanceDto, signatoryMaintenance);
-			if (signatoryMaintenance.getSignatoryId() <= 0) {
+			
+			//save/Update/Delete SignatoryMaintenance
+			if (signatoryMaintenance.getSignatoryId() == null || signatoryMaintenance.getSignatoryId() <= 0) {
 				signatoryMaintenance.setSignatoryId(null);
+				signatoryMaintenance.setUpdateCount(0);
+			} else {
+				signatoryMaintenance.setUpdateCount(signatoryMaintenanceDto.getUpdateCount() + 1);
 			}
+			signatoryMaintenance.setUpdateDatetime(new Date());
 			signatoryMaintenance = this.signatoryMaintenanceDao.saveOrUpdateSignatoryMaintenance(signatoryMaintenance);
 			BeanUtils.copyProperties(signatoryMaintenance,signatoryMaintenanceDto);
 			return signatoryMaintenanceDto;

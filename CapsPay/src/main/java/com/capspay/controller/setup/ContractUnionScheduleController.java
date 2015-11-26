@@ -16,6 +16,7 @@ import com.capspay.controller.ErrorHandlingController;
 import com.capspay.dto.combo.ContractUnionScheduleComboDto;
 import com.capspay.dto.setup.ContractUnionScheduleDto;
 import com.capspay.service.setup.ContractUnionScheduleService;
+import com.capspay.utils.ApplicationConstants;
 
 /**
  * 
@@ -57,13 +58,13 @@ public class ContractUnionScheduleController extends ErrorHandlingController {
 				contractUnionScheduleDto.setMessage("The contract union schedule already exists - can not add.");
 			} else if (contractUnionScheduleDto.getUpdateCount() == -2) {
 				// Message if contract union schedule is in use
-				if (contractUnionScheduleDto.getMessage().equalsIgnoreCase(""))
+				if (contractUnionScheduleDto.getMessage().equalsIgnoreCase(ApplicationConstants.EMPTY_STRING))
 					contractUnionScheduleDto.setMessage("Can not delete-contract union schedule it is assigned to some batch.");
 			} else if (contractUnionScheduleDto.getUpdateCount() == -3) {
 				// Message for concurrency control
 				contractUnionScheduleDto.setMessage("Someone updated the record, Please refresh before doing anything.");
 			} else {
-				contractUnionScheduleDto.setMessage("");
+				contractUnionScheduleDto.setMessage(ApplicationConstants.EMPTY_STRING);
 			}
 		} catch (Exception e) {
 			throw e;

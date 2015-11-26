@@ -57,11 +57,14 @@ public class UnionServiceImpl extends ConcurrencyControllServiceUtility implemen
 				unionDto.setDeleted(0);
 				union.setDeleted(0);
 			} else {
+				//Concurrency Control
 				if (unionDto.getUnionLocalId() != null && unionDto.getUnionLocalId() > 0) {
 					union = getEntityById(Union.class, unionDto.getUnionLocalId());
 					checkConcurrencyControl(union.getUpdateCount(), unionDto.getUpdateCount());
 				}
 				BeanUtils.copyProperties(unionDto, union);
+				
+				//save/Update/Delete Union
 				if (union.getUnionLocalId() == null || union.getUnionLocalId() < 1) {
 					union.setUnionLocalId(null);
 					union.setUpdateCount(0);

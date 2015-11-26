@@ -30,18 +30,13 @@ public class ReportGroupDetailServiceImpl extends ConcurrencyControllServiceUtil
 	@Autowired
 	ReportGroupDetailDao reportGroupDetailDao;
 
-	/**
-	 * this will return report list for report combo of reports's report group
-	 * detail page
-	 */
-
 	@Override
 	public List<ReportsComboDto> getReportComboList() throws Exception {
-		logger.info("ReportGroupDetailServiceImpl -> getReportComboList");		
+		logger.info("ReportGroupDetailServiceImpl -> getReportComboList");
 		try {
 			List<ReportsComboDto> reportComboDtoList = new ArrayList<ReportsComboDto>();
 			List<Object[]> reportList = reportGroupDetailDao.getReportComboList();
-			
+
 			for (Object[] report : reportList) {
 				ReportsComboDto reportComboDto = new ReportsComboDto();
 				reportComboDto.setReportId((BigInteger) report[0]);
@@ -57,12 +52,6 @@ public class ReportGroupDetailServiceImpl extends ConcurrencyControllServiceUtil
 		}
 	}
 
-	/**
-	 * Get report list based upon report group id
-	 * 
-	 * @author svangara
-	 */
-
 	@Override
 	public List<ReportGroupDetailDto> getReportGroupDetailList(Long reportGroupId) throws Exception {
 		logger.info("ReportGroupDetailServiceImpl -> getReportGroupDetailList");
@@ -72,7 +61,7 @@ public class ReportGroupDetailServiceImpl extends ConcurrencyControllServiceUtil
 			for (ReportGroupDetail reportGroupDetail : reportGroupDetailList) {
 				ReportGroupDetailDto reportGroupDetailDto = new ReportGroupDetailDto();
 				BeanUtils.copyProperties(reportGroupDetail, reportGroupDetailDto);
-				
+
 				Report report = reportGroupDetail.getReportObj();
 				reportGroupDetailDto.setReportId(report.getReportId());
 				reportGroupDetailDto.setReportCode(report.getReportCode());
@@ -86,22 +75,21 @@ public class ReportGroupDetailServiceImpl extends ConcurrencyControllServiceUtil
 		}
 	}
 
-	/**
-	 * Save or update report group detail
-	 * 
-	 * @author svangara
-	 */
-
 	@Override
 	public ReportGroupDetailDto saveOrUpateReportGroupDetail(ReportGroupDetailDto reportGroupDetailDto) throws Exception {
-		logger.info("ReportGroupDetailServiceImpl -> saveOrUpateReportGroupDetail");		
+		logger.info("ReportGroupDetailServiceImpl -> saveOrUpateReportGroupDetail");
 		try {
 			ReportGroupDetail reportGroupDetail = new ReportGroupDetail();
+			
+			//Concurrency Control
 			if (reportGroupDetailDto.getReportGroupDetailId() != null && reportGroupDetailDto.getReportGroupDetailId() > 0) {
-				reportGroupDetail = getEntityById(ReportGroupDetail.class,reportGroupDetailDto.getReportGroupDetailId());
-				checkConcurrencyControl(reportGroupDetail.getUpdateCount(),reportGroupDetailDto.getUpdateCount());
+				reportGroupDetail = getEntityById(ReportGroupDetail.class, reportGroupDetailDto.getReportGroupDetailId());
+				checkConcurrencyControl(reportGroupDetail.getUpdateCount(), reportGroupDetailDto.getUpdateCount());
 			}
+			
 			BeanUtils.copyProperties(reportGroupDetailDto, reportGroupDetail);
+			
+			//Save/Update/Delete
 			if (reportGroupDetail.getReportGroupDetailId() == null || reportGroupDetail.getReportGroupDetailId() <= 0) {
 				reportGroupDetail.setReportGroupDetailId(null);
 				reportGroupDetail.setUpdateCount(0);

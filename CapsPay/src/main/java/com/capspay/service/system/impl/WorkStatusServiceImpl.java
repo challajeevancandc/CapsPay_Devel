@@ -17,6 +17,7 @@ import com.capspay.dto.system.WorkStatusDto;
 import com.capspay.model.system.WorkStatus;
 import com.capspay.service.common.ConcurrencyControllServiceUtility;
 import com.capspay.service.system.WorkStatusService;
+import com.capspay.utils.ApplicationConstants;
 
 /**
  * This service class performs CRUD operation for the su_work_status
@@ -159,7 +160,7 @@ public class WorkStatusServiceImpl extends ConcurrencyControllServiceUtility imp
 		logger.info("WorkStatusServiceImpl -> getWorkStatusComboListByStatus");
 		try {
 			if (contractType == null || contractType.isEmpty()) {
-				contractType = "";
+				contractType = ApplicationConstants.EMPTY_STRING;
 			}
 			return this.workStatusDao.getWorkStatusComboListByStatus(contractType, workStatus);
 		} catch (Exception e) {

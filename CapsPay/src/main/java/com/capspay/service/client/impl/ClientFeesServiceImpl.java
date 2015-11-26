@@ -4,19 +4,19 @@ import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
 
-import org.springframework.transaction.annotation.Transactional;
-
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import com.capspay.dao.client.ClientFeesDao;
 import com.capspay.dto.client.ClientFeesDto;
 import com.capspay.model.client.ClientFees;
 import com.capspay.service.client.ClientFeesService;
 import com.capspay.service.common.ConcurrencyControllServiceUtility;
+import com.capspay.utils.ApplicationConstants;
 
 @Service(value = "clientFeesService")
 @Transactional
@@ -27,9 +27,7 @@ public class ClientFeesServiceImpl extends ConcurrencyControllServiceUtility imp
 	@Autowired
 	ClientFeesDao clientFeesDao;
 	
-	/**
-	 * gets all Client Fees list of client section(admin)
-	 */
+	
 	@Override
 	public List<ClientFeesDto> getClientFeesList(final Long clientId) throws Exception {
 		logger.info("ClientFeesServiceImpl -> getClientFeesList");
@@ -43,17 +41,15 @@ public class ClientFeesServiceImpl extends ConcurrencyControllServiceUtility imp
 		}
 	}
 	
-	/**
-	 * For adding/Updating/Deleting Client Fees
-	 */
+	
 	@Override
 	public ClientFeesDto saveOrUpdateClientFees(ClientFeesDto clientFeesDto) throws Exception {
 		logger.info("ClientFeesServiceImpl -> saveOrUpdateClientFees");
 		try {
 			ClientFees clientFees = new ClientFees();
 			if (clientFeesDto.getClientFeeId() != null && clientFeesDto.getClientFeeId() > 0) {
-				clientFees = getEntityById(ClientFees.class,clientFeesDto.getClientFeeId());
-				checkConcurrencyControl(clientFees.getUpdateCount(),clientFeesDto.getUpdateCount());
+				clientFees = getEntityById(ClientFees.class, clientFeesDto.getClientFeeId());
+				checkConcurrencyControl(clientFees.getUpdateCount(), clientFeesDto.getUpdateCount());
 			}
 			BeanUtils.copyProperties(clientFeesDto, clientFees);
 			if (clientFees.getClientFeeId() == null || clientFees.getClientFeeId() <= 0) {
@@ -63,7 +59,8 @@ public class ClientFeesServiceImpl extends ConcurrencyControllServiceUtility imp
 			} else {
 				clientFees.setUpdateCount(clientFeesDto.getUpdateCount() + 1);
 			}
-			if (clientFees.getNotBeforePayDate() == null || clientFees.getNotBeforePayDate().toString().equals("")) {
+			//Save/Update
+			if (clientFees.getNotBeforePayDate() == null || clientFees.getNotBeforePayDate().toString().equals(ApplicationConstants.EMPTY_STRING)) {
 				clientFees.setNotBeforePayDate("1900-01-01");
 			}
 			clientFees.setUpdateDatetime(new Date());

@@ -50,11 +50,14 @@ public class UnionHolidayServiceImpl extends ConcurrencyControllServiceUtility i
 		logger.info("UnionHolidayServiceImpl -> saveOrUpdateUnionHoliday");
 		try {
 			UnionHoliday unionHoliday = new UnionHoliday();
+			//Concurrency Control
 			if (unionHolidayDto.getUnionHolidayId() != null && unionHolidayDto.getUnionHolidayId() > 0) {
 				unionHoliday = getEntityById(UnionHoliday.class, unionHolidayDto.getUnionHolidayId());
 				checkConcurrencyControl(unionHoliday.getUpdateCount(), unionHolidayDto.getUpdateCount());
 			}
 			BeanUtils.copyProperties(unionHolidayDto, unionHoliday);
+			
+			//Save/Update/Delete union holiday
 			if (unionHoliday.getUnionHolidayId() == null || unionHoliday.getUnionHolidayId() <= 0) {
 				unionHoliday.setUnionHolidayId(null);
 				unionHoliday.setUpdateCount(0);
@@ -64,6 +67,8 @@ public class UnionHolidayServiceImpl extends ConcurrencyControllServiceUtility i
 			unionHoliday.setUpdateDatetime(new Date());
 			unionHoliday = unionHolidayDao.saveOrUpdateUnionHoliday(unionHoliday);
 			BeanUtils.copyProperties(unionHoliday, unionHolidayDto);
+			
+			//Reading UnionHoliday By Id
 			if (unionHolidayDto.getDeleted() != 1) {
 				unionHolidayDto = unionHolidayDao.getUnionHolidayListById(unionHolidayDto.getUnionHolidayId());
 			}

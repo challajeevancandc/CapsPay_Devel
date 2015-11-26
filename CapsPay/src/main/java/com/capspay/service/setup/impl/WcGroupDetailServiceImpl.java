@@ -55,12 +55,15 @@ public class WcGroupDetailServiceImpl extends ConcurrencyControllServiceUtility 
 
 		try {
 			WcGroupDetail wcGroupDetail = new WcGroupDetail();
+			
+			//Concurrency Control
 			if (wcGroupDetailDto.getWcGroupDetailId() != null && wcGroupDetailDto.getWcGroupDetailId() > 0) {
 				wcGroupDetail = getEntityById(WcGroupDetail.class, wcGroupDetailDto.getWcGroupDetailId());
 				checkConcurrencyControl(wcGroupDetail.getUpdateCount(), wcGroupDetailDto.getUpdateCount());
 			}
 			BeanUtils.copyProperties(wcGroupDetailDto, wcGroupDetail);
 
+			//Save/Update/Delete
 			if (wcGroupDetail.getWcGroupDetailId() == null 	|| wcGroupDetail.getWcGroupDetailId() <= 0) {
 				wcGroupDetail.setWcGroupDetailId(null);
 				wcGroupDetail.setUpdateCount(0);
@@ -70,6 +73,8 @@ public class WcGroupDetailServiceImpl extends ConcurrencyControllServiceUtility 
 			wcGroupDetail.setUpdateDatetime(new Date());
 			wcGroupDetail = this.wcGroupDetailDao.saveOrUpateWcGroupDetail(wcGroupDetail);
 			BeanUtils.copyProperties(wcGroupDetail, wcGroupDetailDto);
+			
+			//Read WC Group detail by Id
 			if (wcGroupDetailDto.getDeleted() != 1) {
 				WcCode wcCode = this.wcGroupDetailDao.getWcCodeById(wcGroupDetail.getWcCodeId());
 				wcGroupDetailDto.setWcCodeId(wcCode.getWcCodeId());

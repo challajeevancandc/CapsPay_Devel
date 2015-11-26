@@ -55,11 +55,15 @@ public class ContractWorkLocationServiceImpl extends ConcurrencyControllServiceU
 		logger.info("ContractWorkLocationServiceImpl -> saveOrUpdateContractWorkLocation");
 		try {
 			ContractWorkLocation contractWorkLocation = new ContractWorkLocation();
+			
+			//Concurrency Control
 			if (contractWorkLocationDto.getContractWorkLocationId() != null && contractWorkLocationDto.getContractWorkLocationId() > 0) {
 				contractWorkLocation = getEntityById(ContractWorkLocation.class, contractWorkLocationDto.getContractWorkLocationId());
 				checkConcurrencyControl(contractWorkLocation.getUpdateCount(), contractWorkLocationDto.getUpdateCount());
 			}
 			BeanUtils.copyProperties(contractWorkLocationDto, contractWorkLocation);
+			
+			//Save/Update/Delete Contract WorkLocation
 			if (contractWorkLocation.getContractWorkLocationId() == null || contractWorkLocation.getContractWorkLocationId() < 1) {
 				contractWorkLocation.setContractWorkLocationId(null);
 				contractWorkLocation.setUpdateCount(0);
@@ -70,6 +74,7 @@ public class ContractWorkLocationServiceImpl extends ConcurrencyControllServiceU
 			contractWorkLocation = this.contractWorkLocationDao.saveOrUpdateContractWorkLocation(contractWorkLocation);
 
 			BeanUtils.copyProperties(contractWorkLocation, contractWorkLocationDto);
+			
 			// getting the Location based upon location id
 			if (contractWorkLocationDto.getDeleted() != 1) {
 				Location location = this.contractWorkLocationDao.getLocationById(contractWorkLocation.getLocationId());
@@ -83,8 +88,7 @@ public class ContractWorkLocationServiceImpl extends ConcurrencyControllServiceU
 		}
 	}
 
-	public void setContractWorkLocationDao(
-			ContractWorkLocationDao contractWorkLocationDao) {
+	public void setContractWorkLocationDao(ContractWorkLocationDao contractWorkLocationDao) {
 		this.contractWorkLocationDao = contractWorkLocationDao;
 	}
 }

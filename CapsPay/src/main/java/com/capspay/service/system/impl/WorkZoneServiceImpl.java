@@ -16,6 +16,7 @@ import com.capspay.dto.system.WorkZoneDto;
 import com.capspay.model.system.WorkZone;
 import com.capspay.service.common.ConcurrencyControllServiceUtility;
 import com.capspay.service.system.WorkZoneService;
+import com.capspay.utils.ApplicationConstants;
 
 @Service(value = "workZoneService")
 @Transactional
@@ -82,7 +83,7 @@ public class WorkZoneServiceImpl extends ConcurrencyControllServiceUtility imple
 		try {
 			List<WorkZoneDto> WorkZoneDtoList = new ArrayList<WorkZoneDto>();
 			if (contractType == null) {
-				contractType = "";
+				contractType = ApplicationConstants.EMPTY_STRING;
 			}
 			if (unionLocalId == null) {
 				unionLocalId = 0L;

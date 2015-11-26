@@ -31,10 +31,6 @@ public class ClientOtPremiumMultiplierServiceImpl extends ConcurrencyControllSer
 	@Autowired
 	ClientOtPremiumMultiplierDao clientOtPremiumMultiplierDao;
 
-	/**
-	 * get all Client Ot Premium Multiplier values from database and assign it to list of
-	 * ClientOtPremiumMultiplier dtos.
-	 */
 	@Override
 	public List<ClientOtPremiumMultiplierDto> getClientOtPremiumMultiplierList(final Long clientId, final Integer otPremiumBasedOn) throws Exception {
 		logger.info("ClientOtPremiumMultiplierServiceImpl -> getClientOtPremiumMultiplierList");
@@ -46,20 +42,18 @@ public class ClientOtPremiumMultiplierServiceImpl extends ConcurrencyControllSer
 		}
 	}
 
-	/**
-	 * adding/updating setup Client Ot Premium Multiplier values to database.
-	 */
-
 	@Override
 	public ClientOtPremiumMultiplierDto saveOrUpdateClientOtPremiumMultiplier(ClientOtPremiumMultiplierDto clientOtPremiumMultiplierDto) throws Exception {
 		logger.info("ClientOtPremiumMultiplierServiceImpl -> saveOrUpdateClientOtPremiumMultiplier");
 		try {
 			ClientOtPremiumMultiplier clientOtPremiumMultiplier = new ClientOtPremiumMultiplier();
+			//Concurrency Control
 			if (clientOtPremiumMultiplierDto.getClientOtPremiumMultiplierId() != null && clientOtPremiumMultiplierDto.getClientOtPremiumMultiplierId() > 0) {
-				clientOtPremiumMultiplier = getEntityById(ClientOtPremiumMultiplier.class,clientOtPremiumMultiplierDto.getClientOtPremiumMultiplierId());
-				checkConcurrencyControl(clientOtPremiumMultiplier.getUpdateCount(),clientOtPremiumMultiplierDto.getUpdateCount());
+				clientOtPremiumMultiplier = getEntityById(ClientOtPremiumMultiplier.class, clientOtPremiumMultiplierDto.getClientOtPremiumMultiplierId());
+				checkConcurrencyControl(clientOtPremiumMultiplier.getUpdateCount(), clientOtPremiumMultiplierDto.getUpdateCount());
 			}
 			BeanUtils.copyProperties(clientOtPremiumMultiplierDto, clientOtPremiumMultiplier);
+			//Save/Update
 			if (clientOtPremiumMultiplier.getClientOtPremiumMultiplierId() == null || clientOtPremiumMultiplier.getClientOtPremiumMultiplierId() <= 0) {
 				clientOtPremiumMultiplier.setClientOtPremiumMultiplierId(null);
 				clientOtPremiumMultiplier.setUpdateCount(0);
@@ -79,5 +73,5 @@ public class ClientOtPremiumMultiplierServiceImpl extends ConcurrencyControllSer
 	public void setClientOtPremiumMultiplierDao(ClientOtPremiumMultiplierDao clientOtPremiumMultiplierDao) {
 		this.clientOtPremiumMultiplierDao = clientOtPremiumMultiplierDao;
 	}
-	
+
 }

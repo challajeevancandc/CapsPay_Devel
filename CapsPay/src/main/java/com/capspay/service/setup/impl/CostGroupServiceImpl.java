@@ -4,7 +4,6 @@ import java.util.Date;
 import java.util.List;
 
 import org.springframework.transaction.annotation.Transactional;
-
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.BeanUtils;
@@ -18,6 +17,7 @@ import com.capspay.dto.setup.CostGroupDto;
 import com.capspay.model.setup.CostGroup;
 import com.capspay.service.common.ConcurrencyControllServiceUtility;
 import com.capspay.service.setup.CostGroupService;
+import com.capspay.utils.ApplicationConstants;
 
 /**
  * 
@@ -60,30 +60,30 @@ public class CostGroupServiceImpl extends ConcurrencyControllServiceUtility impl
 		Long oldCostGroupId = costGroupDto.getCostGroupId();
 		try {
 			CostGroup costGroup = new CostGroup();
+			//Concurrency control
 			if (costGroupDto.getCostGroupId() != null && costGroupDto.getCostGroupId() > 0) {
 				costGroup = getEntityById(CostGroup.class, costGroupDto.getCostGroupId());
 				checkConcurrencyControl(costGroup.getUpdateCount(), costGroupDto.getUpdateCount());
 			}
 			BeanUtils.copyProperties(costGroupDto, costGroup);
-
+			
+			//Save/Update/Delete CostGroup
 			if (costGroupDto.isCopyCostGroup() || costGroup.getCostGroupId() == null || costGroup.getCostGroupId() <= 0) {
 				costGroup.setCostGroupId(null);
 				costGroup.setUpdateCount(0);
-
+				// If copy 
 				if (costGroupDto.isCopyCostGroup()) {
-					costGroup.setDescription(costGroupDto.getDescription()	+ "-Copy");
-					costGroup.setCostGroup(costGroupDto.getCostGroup()+ "-Copy");
+					costGroup.setDescription(costGroupDto.getDescription()	+ ApplicationConstants.COPY);
+					costGroup.setCostGroup(costGroupDto.getCostGroup()+ ApplicationConstants.COPY);
 				}
-
 			} else {
 				costGroup.setUpdateCount(costGroupDto.getUpdateCount() + 1);
 			}
-
 			costGroup.setUpdateDatetime(new Date());
 			costGroup = this.costGroupDao.saveOrUpdateCostGroup(costGroup);
-
+			
+			//Copy COst Group 
 			if (costGroupDto.isCopyCostGroup()) {
-
 				this.costGroupDao.copyCostGroup(costGroup.getCostGroupId(), oldCostGroupId, costGroup.getUpdateUser());
 			}
 
@@ -100,7 +100,7 @@ public class CostGroupServiceImpl extends ConcurrencyControllServiceUtility impl
 		logger.info("CostGroupServiceImpl -> getCostGroupComboList");
 		try {
 			if (costGroup == null) {
-				costGroup = "";
+				costGroup = ApplicationConstants.EMPTY_STRING;
 			} else {
 				costGroup.trim();
 			}

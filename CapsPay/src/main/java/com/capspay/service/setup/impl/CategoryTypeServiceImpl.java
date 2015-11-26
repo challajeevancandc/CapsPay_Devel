@@ -1,10 +1,10 @@
 package com.capspay.service.setup.impl;
 
 import java.util.ArrayList;
+import java.util.Date;
 import java.util.List;
 
 import org.springframework.transaction.annotation.Transactional;
-
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.BeanUtils;
@@ -26,6 +26,7 @@ import com.capspay.service.setup.CategoryTypeService;
 @Service(value = "categoryTypeService")
 @Transactional
 public class CategoryTypeServiceImpl extends ConcurrencyControllServiceUtility implements CategoryTypeService {
+	
 	private static final Logger logger = LoggerFactory.getLogger(CategoryTypeServiceImpl.class);
 
 	@Autowired
@@ -54,15 +55,22 @@ public class CategoryTypeServiceImpl extends ConcurrencyControllServiceUtility i
 		logger.info("CategoryTypeServiceImpl -> saveOrUpdateCategoryType");
 		try {
 			CategoryType categoryType = new CategoryType();
+			
+			//Concurrency Control
 			if (categoryTypeDto.getCategoryTypeId() != null && categoryTypeDto.getCategoryTypeId() > 0) {
 				categoryType = getEntityById(CategoryType.class, categoryTypeDto.getCategoryTypeId());
 				checkConcurrencyControl(categoryType.getUpdateCount(), categoryTypeDto.getUpdateCount());
 			}
-
+			
+			//Save/Update/Delete
 			BeanUtils.copyProperties(categoryTypeDto, categoryType);
-			if (categoryType.getCategoryTypeId() <= 0) {
+			if (categoryType.getCategoryTypeId() == null || categoryType.getCategoryTypeId() <= 0) {
 				categoryType.setCategoryTypeId(null);
+				categoryType.setUpdateCount(0);
+			} else {
+				categoryType.setUpdateCount(categoryTypeDto.getUpdateCount() + 1);
 			}
+			categoryType.setUpdateDatetime(new Date());
 			categoryType = this.categoryTypeDao.saveOrUpdateCategoryType(categoryType);
 			BeanUtils.copyProperties(categoryType, categoryTypeDto);
 			return categoryTypeDto;

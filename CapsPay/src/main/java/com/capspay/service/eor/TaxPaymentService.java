@@ -6,7 +6,7 @@ import com.capspay.dto.eor.TaxPaymentDto;
 
 public interface TaxPaymentService {
 
-	List<TaxPaymentDto> getTaxPaymentList(final Long eorId, final String state, final Integer taxYear, final Integer taxQuarter);
+	List<TaxPaymentDto> getTaxPaymentList(final Long eorId, final String state, final Integer taxYear, final Integer taxQuarter) throws Exception;
 	
-	TaxPaymentDto saveOrUpdateTaxPayment(TaxPaymentDto taxPaymentDto);
+	TaxPaymentDto saveOrUpdateTaxPayment(TaxPaymentDto taxPaymentDto) throws Exception;
 }

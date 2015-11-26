@@ -3,13 +3,12 @@ package com.capspay.service.setup.impl;
 import java.util.Date;
 import java.util.List;
 
-import org.springframework.transaction.annotation.Transactional;
-
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import com.capspay.dao.setup.CostGroupDetailDao;
 import com.capspay.dto.setup.CostCodeDto;
@@ -20,6 +19,7 @@ import com.capspay.model.setup.CostGroupDetail;
 import com.capspay.model.setup.CostGroupOverHead;
 import com.capspay.service.common.ConcurrencyControllServiceUtility;
 import com.capspay.service.setup.CostGroupDetailService;
+import com.capspay.utils.ApplicationConstants;
 
 /**
  * @author jgosala
@@ -40,7 +40,7 @@ public class CostGroupDetailServiceImpl extends ConcurrencyControllServiceUtilit
 		String tk3Value = "%";
 		String tk4Value = "%";
 		String tk5Value = "%";
-		if (tk1Value == null || tk1Value == "") {
+		if (tk1Value == null || tk1Value == ApplicationConstants.EMPTY_STRING) {
 			tk1Value = "%";
 		}
 		if (categoryTypeId == null) {
@@ -59,11 +59,17 @@ public class CostGroupDetailServiceImpl extends ConcurrencyControllServiceUtilit
 	}
 
 	@Override
-	public CostGroupOverHeadDto saveOrUpdateCostGroupOverHead(CostGroupOverHeadDto costGroupOverHeadDto) {
+	public CostGroupOverHeadDto saveOrUpdateCostGroupOverHead(CostGroupOverHeadDto costGroupOverHeadDto) throws Exception {
 		logger.info("CostGroupServiceImpl -> saveOrUpdateCostGroupOverHead");
 		CostGroupOverHead costGroupOverHead = new CostGroupOverHead();
+		//Concurrency Control
+		if (costGroupOverHeadDto.getCostGroupOverheadTypeId() == null || costGroupOverHeadDto.getCostGroupOverheadTypeId() <= 0) {
+			costGroupOverHead = getEntityById(CostGroupOverHead.class, costGroupOverHeadDto.getCostGroupOverheadTypeId());
+			checkConcurrencyControl(costGroupOverHead.getUpdateCount(), costGroupOverHeadDto.getUpdateCount());
+		}
 		BeanUtils.copyProperties(costGroupOverHeadDto, costGroupOverHead);
-
+		
+		//Save/Update/Delete CostGroupOverheadType
 		if (costGroupOverHead.getCostGroupOverheadTypeId() == null || costGroupOverHead.getCostGroupOverheadTypeId() <= 0) {
 			costGroupOverHead.setCostGroupOverheadTypeId(null);
 			costGroupOverHead.setUpdateCount(0);
@@ -78,9 +84,11 @@ public class CostGroupDetailServiceImpl extends ConcurrencyControllServiceUtilit
 
 	@Override
 	public CostGroupDetailDto saveOrUpdateCostGroupDetail(CostGroupDetailDto costGroupDetailDto) throws Exception {
+		logger.info("CostGroupServiceImpl -> saveOrUpdateCostGroupDetail");
 		CostGroupDetail costGroupDetail = new CostGroupDetail();
 		CostCodeDto costCodeDto = new CostCodeDto();
 		try {
+			//Concurrency Control
 			if (costGroupDetailDto.getCostGroupDetailId() != null && costGroupDetailDto.getCostGroupDetailId() > 0) {
 				costGroupDetail = getEntityById(CostGroupDetail.class, costGroupDetailDto.getCostGroupDetailId());
 				checkConcurrencyControl(costGroupDetail.getUpdateCount(), costGroupDetailDto.getUpdateCount());
@@ -88,8 +96,7 @@ public class CostGroupDetailServiceImpl extends ConcurrencyControllServiceUtilit
 			BeanUtils.copyProperties(costGroupDetailDto, costGroupDetail);
 
 			Long costCodeId = 0L;
-			if (costGroupDetail.getCostGroupDetailId() == null
-					|| costGroupDetail.getCostGroupDetailId() <= 0) {
+			if (costGroupDetail.getCostGroupDetailId() == null || costGroupDetail.getCostGroupDetailId() <= 0) {
 				costCodeDto = costGroupDetailDao.checkCostCodeId(costGroupDetailDto.getEorId(), costGroupDetailDto.getTk1Value(), costGroupDetailDto.getAccountType());
 				if (costCodeDto == null || costCodeDto.getCostCodeId() == 0) {
 					CostCode code = new CostCode();
@@ -101,7 +108,6 @@ public class CostGroupDetailServiceImpl extends ConcurrencyControllServiceUtilit
 					code.setDeleted(0);
 					code.setUpdateCount(0);
 					code.setUpdateDatetime(new Date());
-					code.setUpdateUser(8264L);
 					logger.info("CostGroupServiceImpl -> saveOrUpdateCostCode");
 					code = this.costGroupDetailDao.saveOrUpdateCostCode(code);
 					if (code.getCostCodeId() > 0) {

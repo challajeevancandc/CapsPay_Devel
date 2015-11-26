@@ -15,6 +15,7 @@ import org.springframework.web.bind.annotation.RestController;
 import com.capspay.controller.ErrorHandlingController;
 import com.capspay.dto.setup.FutaCreditReductionDto;
 import com.capspay.service.setup.FutaCreditReductionService;
+import com.capspay.utils.ApplicationConstants;
 
 /**
  * 
@@ -56,7 +57,7 @@ public class FutaCreditReductionController extends ErrorHandlingController {
 			} else if (futaCreditReductionDto.getUpdateCount() == -3) {
 				futaCreditReductionDto.setMessage("Someone updated the record, Please refresh before doing anything.");
 			} else {
-				futaCreditReductionDto.setMessage("");
+				futaCreditReductionDto.setMessage(ApplicationConstants.EMPTY_STRING);
 			}
 			return futaCreditReductionDto;
 		} catch (Exception e) {

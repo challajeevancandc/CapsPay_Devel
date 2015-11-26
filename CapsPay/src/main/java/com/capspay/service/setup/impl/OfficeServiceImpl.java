@@ -56,13 +56,15 @@ public class OfficeServiceImpl extends ConcurrencyControllServiceUtility impleme
 		logger.info("OfficeServiceImpl -> saveOrUpdateOffice");
 		try {
 			Office office = new Office();
+			
+			//Concurrency Control
 			if (officeDto.getOfficeId() != null && officeDto.getOfficeId() > 0) {
 				office = getEntityById(Office.class, officeDto.getOfficeId());
-				checkConcurrencyControl(office.getUpdateCount(),
-						officeDto.getUpdateCount());
+				checkConcurrencyControl(office.getUpdateCount(), officeDto.getUpdateCount());
 			}
 			BeanUtils.copyProperties(officeDto, office);
 
+			//Save/Update/Delete Office
 			if (office.getOfficeId() == null || office.getOfficeId() <= 0) {
 				office.setOfficeId(null);
 				office.setUpdateCount(0);

@@ -22,16 +22,12 @@ import com.capspay.service.common.ConcurrencyControllServiceUtility;
 @Service(value = "clientSalespersonService")
 @Transactional
 public class ClientSalespersonServiceImpl extends ConcurrencyControllServiceUtility implements ClientSalespersonService {
-	
+
 	private static final Logger logger = LoggerFactory.getLogger(ClientSalespersonServiceImpl.class);
 
 	@Autowired
 	ClientSalespersonDao clientSalespersonDao;
 
-	/**
-	 * Get all ClientSalesperson values from database and assign it to list of
-	 * ClientSalesperson dtos.
-	 */
 	@Override
 	public List<ClientSalespersonDto> getClientSalespersonList(final Long clientId) throws Exception {
 		logger.info("ClientSalespersonServiceImpl -> getClientSalespersonList");
@@ -52,22 +48,19 @@ public class ClientSalespersonServiceImpl extends ConcurrencyControllServiceUtil
 			throw e;
 		}
 	}
-	
-
-	/**
-	 * adding/updating  ClientSalesperson values to database.
-	 */
 
 	@Override
 	public ClientSalespersonDto saveOrUpdateClientSalesperson(ClientSalespersonDto clientSalespersonDto) throws Exception {
 		logger.info("ClientSalespersonServiceImpl -> saveOrUpdateClientSalesperson");
 		try {
 			ClientSalesperson clientSalesperson = new ClientSalesperson();
+			//Concurrency Control
 			if (clientSalespersonDto.getClientSalespersonId() != null && clientSalespersonDto.getClientSalespersonId() > 0) {
-				clientSalesperson = getEntityById(ClientSalesperson.class,clientSalespersonDto.getClientSalespersonId());
-				checkConcurrencyControl(clientSalesperson.getUpdateCount(),clientSalespersonDto.getUpdateCount());
+				clientSalesperson = getEntityById(ClientSalesperson.class, clientSalespersonDto.getClientSalespersonId());
+				checkConcurrencyControl(clientSalesperson.getUpdateCount(), clientSalespersonDto.getUpdateCount());
 			}
 			BeanUtils.copyProperties(clientSalespersonDto, clientSalesperson);
+			//Save/Update
 			if (clientSalesperson.getClientSalespersonId() == null || clientSalesperson.getClientSalespersonId() < 1) {
 				clientSalesperson.setClientSalespersonId(null);
 				clientSalesperson.setUpdateCount(0);
@@ -78,7 +71,7 @@ public class ClientSalespersonServiceImpl extends ConcurrencyControllServiceUtil
 			clientSalesperson.setUpdateDatetime(new Date());
 			clientSalesperson = this.clientSalespersonDao.saveOrUpdateClientSalesperson(clientSalesperson);
 			BeanUtils.copyProperties(clientSalesperson, clientSalespersonDto);
-			//need to remove
+			// need to remove
 			if (clientSalespersonDto.getDeleted() != 1) {
 				Salesperson salesperson = this.clientSalespersonDao.getSalespersonById(clientSalesperson.getSalespersonId());
 				clientSalespersonDto.setSalespersonCode(salesperson.getSalespersonCode());

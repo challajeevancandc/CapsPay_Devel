@@ -28,20 +28,17 @@ import com.capspay.service.eor.GLAccountService;
 @Service(value = "glAccountService")
 @Transactional
 public class GLAccountServiceImpl extends ConcurrencyControllServiceUtility implements GLAccountService {
-	
+
 	private static final Logger logger = LoggerFactory.getLogger(GLAccountServiceImpl.class);
 
 	@Autowired
 	GLAccountDao glAccountDao;
 
-	/**
-	 * get all GLAccount values from database and assign it to list of GLAccount
-	 * dtos.
-	 */
 	@Override
-	public List<GLAccountDto> getGLAccountList(Integer page,Integer startIndex, Integer pageSize, String sortColumn,String sortDirection, String filter) throws Exception {
+	public List<GLAccountDto> getGLAccountList(Integer page, Integer startIndex, Integer pageSize, String sortColumn, String sortDirection, String filter) throws Exception {
 		logger.info("GLAccountServiceImpl -> getGLAccountList");
 		try {
+			//Reading GL Account List 
 			return glAccountDao.getGLAccountList(page, startIndex, pageSize, sortColumn, sortDirection, filter);
 		} catch (Exception e) {
 			e.printStackTrace();
@@ -49,9 +46,6 @@ public class GLAccountServiceImpl extends ConcurrencyControllServiceUtility impl
 		}
 	}
 
-	/**
-	 * method to get total count of GLAccount
-	 */
 	@Override
 	public Long getTotalGLAccount() throws Exception {
 		logger.info("GLAccountServiceImpl -> getTotalGLAccount");
@@ -63,19 +57,19 @@ public class GLAccountServiceImpl extends ConcurrencyControllServiceUtility impl
 		}
 	}
 
-	/**
-	 * adding/updating setup GLAccount values to database.
-	 */
-
 	@Override
 	public GLAccountDto saveOrUpdateGLAccount(GLAccountDto glAccountDto) throws Exception {
 		logger.info("GLAccountServiceImpl -> saveOrUpdateGLAccount");
 		try {
 			GLAccount glAccount = new GLAccount();
+			
+			//Concurrency Control
 			if (glAccountDto.getGlAccountId() != null && glAccountDto.getGlAccountId() > 0) {
-				glAccount = getEntityById(GLAccount.class,glAccountDto.getGlAccountId());
-				checkConcurrencyControl(glAccount.getUpdateCount(),glAccountDto.getUpdateCount());
+				glAccount = getEntityById(GLAccount.class, glAccountDto.getGlAccountId());
+				checkConcurrencyControl(glAccount.getUpdateCount(), glAccountDto.getUpdateCount());
 			}
+			
+			//Save/Update/Delete
 			BeanUtils.copyProperties(glAccountDto, glAccount);
 			if (glAccount.getGlAccountId() == null || glAccount.getGlAccountId() <= 0) {
 				glAccount.setGlAccountId(null);
@@ -85,6 +79,7 @@ public class GLAccountServiceImpl extends ConcurrencyControllServiceUtility impl
 			}
 			glAccount.setUpdateDatetime(new Date());
 			glAccount = this.glAccountDao.saveOrUpdateGLAccount(glAccount);
+			
 			BeanUtils.copyProperties(glAccount, glAccountDto);
 			return glAccountDto;
 		} catch (Exception e) {
@@ -93,16 +88,11 @@ public class GLAccountServiceImpl extends ConcurrencyControllServiceUtility impl
 		}
 	}
 
-	/**
-	 * to get the all GLAccount Combo list
-	 * 
-	 * @author svangara
-	 */
-
 	@Override
 	public List<GLAccountComboDto> getGLAccountComboList(String filterParam) throws Exception {
 		logger.info("GLAccountServiceImpl -> getGLAccountComboList");
 		try {
+			//Reading GL Account List for Combo
 			List<GLAccount> glAccountList = glAccountDao.getGLAccountComboList(filterParam);
 			List<GLAccountComboDto> glAccountComboDtoList = new ArrayList<GLAccountComboDto>();
 			for (GLAccount glAccount : glAccountList) {
@@ -117,7 +107,7 @@ public class GLAccountServiceImpl extends ConcurrencyControllServiceUtility impl
 			throw e;
 		}
 	}
-	
+
 	public void setGlAccountDao(GLAccountDao glAccountDao) {
 		this.glAccountDao = glAccountDao;
 	}

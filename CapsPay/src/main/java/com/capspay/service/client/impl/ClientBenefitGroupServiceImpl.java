@@ -21,40 +21,35 @@ import com.capspay.service.common.ConcurrencyControllServiceUtility;
 @Service(value = "clientBenefitGroupService")
 @Transactional
 public class ClientBenefitGroupServiceImpl extends ConcurrencyControllServiceUtility implements ClientBenefitGroupService {
-	
+
 	private static final Logger logger = LoggerFactory.getLogger(ClientBenefitGroupServiceImpl.class);
 
 	@Autowired
 	ClientBenefitGroupDao clientBenefitGroupDao;
 
-	/**
-	 * Get all ClientBenefitGroup values from database and assign it to list of
-	 * ClientBenefitGroup dtos.
-	 */
+	
 	@Override
 	public List<ClientBenefitGroupDto> getClientBenefitGroupList(final Long clientId) throws Exception {
 		logger.info("ClientBenefitGroupServiceImpl -> getClientBenefitGroupList");
 		try {
+			//Reading Client Benefit Group List
 			return clientBenefitGroupDao.getClientBenefitGroupList(clientId);
 		} catch (Exception e) {
 			e.printStackTrace();
 			throw e;
 		}
 	}
-	
 
-	/**
-	 * adding/updating  ClientBenefitGroup values to database.
-	 */
 
 	@Override
 	public ClientBenefitGroupDto saveOrUpdateClientBenefitGroup(ClientBenefitGroupDto clientBenefitGroupDto) throws Exception {
 		logger.info("ClientBenefitGroupServiceImpl -> saveOrUpdateClientBenefitGroup");
 		try {
 			ClientBenefitGroup clientBenefitGroup = new ClientBenefitGroup();
+			//Concurrency control
 			if (clientBenefitGroupDto.getClientBenefitGroupId() != null && clientBenefitGroupDto.getClientBenefitGroupId() > 0) {
-				clientBenefitGroup = getEntityById(ClientBenefitGroup.class,clientBenefitGroupDto.getClientBenefitGroupId());
-				checkConcurrencyControl(clientBenefitGroup.getUpdateCount(),clientBenefitGroupDto.getUpdateCount());
+				clientBenefitGroup = getEntityById(ClientBenefitGroup.class, clientBenefitGroupDto.getClientBenefitGroupId());
+				checkConcurrencyControl(clientBenefitGroup.getUpdateCount(), clientBenefitGroupDto.getUpdateCount());
 			}
 			BeanUtils.copyProperties(clientBenefitGroupDto, clientBenefitGroup);
 			if (clientBenefitGroup.getClientBenefitGroupId() == null || clientBenefitGroup.getClientBenefitGroupId() < 1) {
@@ -62,12 +57,12 @@ public class ClientBenefitGroupServiceImpl extends ConcurrencyControllServiceUti
 				clientBenefitGroup.setUpdateCount(0);
 				clientBenefitGroup.setCreateDatetime(new Date());
 			} else {
-				clientBenefitGroup.setUpdateCount(clientBenefitGroupDto.getUpdateCount()+1);
+				clientBenefitGroup.setUpdateCount(clientBenefitGroupDto.getUpdateCount() + 1);
 			}
 			clientBenefitGroup.setUpdateDatetime(new Date());
 			clientBenefitGroup = this.clientBenefitGroupDao.saveOrUpdateClientBenefitGroup(clientBenefitGroup);
 			BeanUtils.copyProperties(clientBenefitGroup, clientBenefitGroupDto);
-			//getting the benefit group based upon benefit group id
+			// getting the benefit group based upon benefit group id
 			if (clientBenefitGroupDto.getDeleted() != 1) {
 				BenefitGroup benefitGroup = this.clientBenefitGroupDao.getBenefitGroupById(clientBenefitGroup.getBenefitGroupId());
 				clientBenefitGroupDto.setBenefitGroup(benefitGroup.getBenefitGroup());

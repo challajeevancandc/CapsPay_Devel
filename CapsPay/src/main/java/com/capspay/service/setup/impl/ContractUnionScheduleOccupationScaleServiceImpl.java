@@ -17,6 +17,7 @@ import com.capspay.dto.setup.ContractUnionScheduleOccupationScaleDto;
 import com.capspay.model.setup.ContractUnionScheduleOccupationScale;
 import com.capspay.service.common.ConcurrencyControllServiceUtility;
 import com.capspay.service.setup.ContractUnionScheduleOccupationScaleService;
+import com.capspay.utils.ApplicationConstants;
 
 /**
  * 
@@ -55,11 +56,15 @@ public class ContractUnionScheduleOccupationScaleServiceImpl extends Concurrency
 		logger.info("ContractUnionScheduleOccupationScaleServiceImpl -> saveOrUpdateContractUnionScheduleOccupationScale");
 		try {
 			ContractUnionScheduleOccupationScale occupationScale = new ContractUnionScheduleOccupationScale();
+			
+			//Concurrency Control
 			if (occupationScaleDto.getContractUnionScheduleOccupationScaleId() != null && occupationScaleDto.getContractUnionScheduleOccupationScaleId() > 0) {
 				occupationScale = getEntityById(ContractUnionScheduleOccupationScale.class, occupationScaleDto.getContractUnionScheduleOccupationScaleId());
 				checkConcurrencyControl(occupationScale.getUpdateCount(), occupationScaleDto.getUpdateCount());
 			}
 			BeanUtils.copyProperties(occupationScaleDto, occupationScale);
+			
+			//Save/Update/Delete occupation Scale
 			if (occupationScale.getContractUnionScheduleOccupationScaleId() == null || occupationScale.getContractUnionScheduleOccupationScaleId() < 1) {
 				occupationScale.setContractUnionScheduleOccupationScaleId(null);
 				occupationScale.setUpdateCount(0);
@@ -68,7 +73,7 @@ public class ContractUnionScheduleOccupationScaleServiceImpl extends Concurrency
 			}
 			occupationScale.setUpdateDatetime(new Date());
 			if (occupationScale.getContractType() == null) {
-				occupationScale.setContractType("");
+				occupationScale.setContractType(ApplicationConstants.EMPTY_STRING);
 			}
 			if (occupationScale.getHourlyScaleOtRate() == null) {
 				occupationScale.setHourlyScaleOtRate(new BigDecimal(0.00));
@@ -77,7 +82,7 @@ public class ContractUnionScheduleOccupationScaleServiceImpl extends Concurrency
 				occupationScale.setScaleProdFee(new BigDecimal(0.00));
 			}
 			if (occupationScale.getScaleProdFeeUnits() == null) {
-				occupationScale.setScaleProdFeeUnits("");
+				occupationScale.setScaleProdFeeUnits(ApplicationConstants.EMPTY_STRING);
 			}
 			occupationScale = this.occupationScaleDao.saveOrUpdateContractUnionScheduleOccupationScale(occupationScale);
 			BeanUtils.copyProperties(occupationScale, occupationScaleDto);

@@ -6,13 +6,12 @@ import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
 
-import org.springframework.transaction.annotation.Transactional;
-
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.StringUtils;
 
 import com.capspay.dao.rules.ConsecDayRulesDao;
@@ -24,6 +23,7 @@ import com.capspay.model.rules.ConsecDayRules;
 import com.capspay.model.rules.ConsecDayRulesDetail;
 import com.capspay.service.common.ConcurrencyControllServiceUtility;
 import com.capspay.service.rules.ConsecDayRulesService;
+import com.capspay.utils.ApplicationConstants;
 
 /**
  * This service class performs CRUD operation for the
@@ -162,10 +162,10 @@ public class ConsecDayRulesServiceImpl extends ConcurrencyControllServiceUtility
 							consecDayRulesDetail.setPayHours(new BigDecimal(0.000000));
 						}
 						if (consecDayRulesDetail.getPayCode() == null) {
-							consecDayRulesDetail.setPayCode("");
+							consecDayRulesDetail.setPayCode(ApplicationConstants.EMPTY_STRING);
 						}
 						if (consecDayRulesDetail.getPayRateSrc() == null) {
-							consecDayRulesDetail.setPayRateSrc("");
+							consecDayRulesDetail.setPayRateSrc(ApplicationConstants.EMPTY_STRING);
 						}
 					}
 					//dattype is 2
@@ -192,10 +192,10 @@ public class ConsecDayRulesServiceImpl extends ConcurrencyControllServiceUtility
 							consecDayRulesDetail.setPayHours(new BigDecimal(0.000000));
 						}
 						if (consecDayRulesDetail.getPayCode() == null) {
-							consecDayRulesDetail.setPayCode("");
+							consecDayRulesDetail.setPayCode(ApplicationConstants.EMPTY_STRING);
 						}
 						if (consecDayRulesDetail.getPayRateSrc() == null) {
-							consecDayRulesDetail.setPayRateSrc("");
+							consecDayRulesDetail.setPayRateSrc(ApplicationConstants.EMPTY_STRING);
 						}
 					}
 					//dattype is 3
@@ -222,10 +222,10 @@ public class ConsecDayRulesServiceImpl extends ConcurrencyControllServiceUtility
 							consecDayRulesDetail.setPayHours(new BigDecimal(0.000000));
 						}
 						if (consecDayRulesDetail.getPayCode() == null) {
-							consecDayRulesDetail.setPayCode("");
+							consecDayRulesDetail.setPayCode(ApplicationConstants.EMPTY_STRING);
 						}
 						if (consecDayRulesDetail.getPayRateSrc() == null) {
-							consecDayRulesDetail.setPayRateSrc("");
+							consecDayRulesDetail.setPayRateSrc(ApplicationConstants.EMPTY_STRING);
 						}
 					}
 					//dattype is 4
@@ -252,10 +252,10 @@ public class ConsecDayRulesServiceImpl extends ConcurrencyControllServiceUtility
 							consecDayRulesDetail.setPayHours(new BigDecimal(0.000000));
 						}
 						if (consecDayRulesDetail.getPayCode() == null) {
-							consecDayRulesDetail.setPayCode("");
+							consecDayRulesDetail.setPayCode(ApplicationConstants.EMPTY_STRING);
 						}
 						if (consecDayRulesDetail.getPayRateSrc() == null) {
-							consecDayRulesDetail.setPayRateSrc("");
+							consecDayRulesDetail.setPayRateSrc(ApplicationConstants.EMPTY_STRING);
 						}
 					}
 					consecDayRulesDetail = this.consecDayRulesDao.saveOrUpdateConsecDayRuleHeaderDetails(consecDayRulesDetail);

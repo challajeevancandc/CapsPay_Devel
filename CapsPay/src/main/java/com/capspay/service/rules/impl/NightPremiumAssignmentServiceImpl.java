@@ -4,19 +4,19 @@ import java.text.SimpleDateFormat;
 import java.util.Date;
 import java.util.List;
 
-import org.springframework.transaction.annotation.Transactional;
-
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import com.capspay.dao.rules.NightPremiumAssignmentDao;
 import com.capspay.dto.rules.NightPremiumAssignmentDto;
 import com.capspay.model.rules.NightPremiumAssignment;
 import com.capspay.service.common.ConcurrencyControllServiceUtility;
 import com.capspay.service.rules.NightPremiumAssignmentService;
+import com.capspay.utils.ApplicationConstants;
 
 @Service(value = "nightPremiumAssignmentService")
 @Transactional
@@ -77,7 +77,7 @@ public class NightPremiumAssignmentServiceImpl extends ConcurrencyControllServic
 				nightPremiumAssignment.setContractUnionScheduleId(null);
 			}
 			nightPremiumAssignment.setEffectiveDate(effectiveDate);
-			nightPremiumAssignment.setWorkState("");
+			nightPremiumAssignment.setWorkState(ApplicationConstants.EMPTY_STRING);
 			nightPremiumAssignment = this.nightPremiumAssignmentDao.saveOrUpdateNightPremiumAssignment(nightPremiumAssignment);
 			BeanUtils.copyProperties(nightPremiumAssignment,nightPremiumAssignmentDto);
 			return nightPremiumAssignmentDto;

@@ -34,10 +34,6 @@ public class ClientTruckLoadingDateServiceImpl extends ConcurrencyControllServic
 	@Autowired
 	ClientTruckLoadingDateDao clientTruckLoadingDateDao;
 
-	/**
-	 * get all Client Truck Loading Date values from database and assign it to list of
-	 * ClientTruckLoadingDate dtos.
-	 */
 	@Override
 	public List<ClientTruckLoadingDateDto> getClientTruckLoadingDateList(Long clientId, Integer yearKey) throws Exception {
 		logger.info("ClientTruckLoadingDateServiceImpl -> getClientTruckLoadingDateList");
@@ -56,19 +52,18 @@ public class ClientTruckLoadingDateServiceImpl extends ConcurrencyControllServic
 		}
 	}
 
-	/**
-	 * adding/updating setup Client Truck Loading Date values to database.
-	 */
 	@Override
 	public ClientTruckLoadingDateDto saveOrUpdateClientTruckLoadingDate(ClientTruckLoadingDateDto clientTruckLoadingDateDto) throws Exception {
 		logger.info("ClientTruckLoadingDateServiceImpl -> saveOrUpdateClientTruckLoadingDate");
 		try {
 			ClientTruckLoadingDate clientTruckLoadingDate = new ClientTruckLoadingDate();
+			//Concurrency Control
 			if (clientTruckLoadingDateDto.getClientTruckLoadingDateId() != null && clientTruckLoadingDateDto.getClientTruckLoadingDateId() > 0) {
-				clientTruckLoadingDate = getEntityById(ClientTruckLoadingDate.class,clientTruckLoadingDateDto.getClientTruckLoadingDateId());
-				checkConcurrencyControl(clientTruckLoadingDate.getUpdateCount(),clientTruckLoadingDateDto.getUpdateCount());
+				clientTruckLoadingDate = getEntityById(ClientTruckLoadingDate.class, clientTruckLoadingDateDto.getClientTruckLoadingDateId());
+				checkConcurrencyControl(clientTruckLoadingDate.getUpdateCount(), clientTruckLoadingDateDto.getUpdateCount());
 			}
 			BeanUtils.copyProperties(clientTruckLoadingDateDto, clientTruckLoadingDate);
+			//Save/Update
 			if (clientTruckLoadingDate.getClientTruckLoadingDateId() == null || clientTruckLoadingDate.getClientTruckLoadingDateId() <= 0) {
 				clientTruckLoadingDate.setClientTruckLoadingDateId(null);
 				clientTruckLoadingDate.setUpdateCount(0);
@@ -88,5 +83,5 @@ public class ClientTruckLoadingDateServiceImpl extends ConcurrencyControllServic
 	public void setClientTruckLoadingDateDao(ClientTruckLoadingDateDao clientTruckLoadingDateDao) {
 		this.clientTruckLoadingDateDao = clientTruckLoadingDateDao;
 	}
-	
+
 }

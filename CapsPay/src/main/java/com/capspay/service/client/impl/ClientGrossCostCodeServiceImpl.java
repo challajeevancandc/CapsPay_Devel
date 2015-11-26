@@ -18,21 +18,15 @@ import com.capspay.model.client.ClientGrossCostCode;
 import com.capspay.service.client.ClientGrossCostCodeService;
 import com.capspay.service.common.ConcurrencyControllServiceUtility;
 
-
 @Service("clientGrossCostCodeService")
 @Transactional
 public class ClientGrossCostCodeServiceImpl extends ConcurrencyControllServiceUtility implements ClientGrossCostCodeService {
-	
+
 	private static final Logger logger = LoggerFactory.getLogger(ClientGrossCostCodeServiceImpl.class);
-	
+
 	@Autowired
 	ClientGrossCostCodeDao clientGrossCostCodeDao;
-	
-	/**
-	 * get all Client Gross CostCode list of client section(admin)
-	 * 
-	 * @return ClientGrossCostCodeDto
-	 */
+
 	@Override
 	public List<ClientGrossCostCodeDto> getClientGrossCostCodeList(Long clientId) throws Exception {
 		logger.info("ClientGrossCostCodeServiceImpl -> getClientGrossCostCodeList");
@@ -46,24 +40,24 @@ public class ClientGrossCostCodeServiceImpl extends ConcurrencyControllServiceUt
 		}
 	}
 
-	/**
-	 * For adding/Updating/Deleting Client Gross CostCode
-	 */
 	@Override
 	public ClientGrossCostCodeDto saveOrUpdateClientGrossCostCode(ClientGrossCostCodeDto clientGrossCostCodeDto) throws Exception {
 		logger.info("ClientGrossCostCodeServiceImpl -> saveOrUpdateClientGrossCostCode");
 		try {
 			ClientGrossCostCode clientGrossCostCode = new ClientGrossCostCode();
+			
+			//Concurrency
 			if (clientGrossCostCodeDto.getClientGrossCostCodeId() != null && clientGrossCostCodeDto.getClientGrossCostCodeId() > 0) {
-				clientGrossCostCode = getEntityById(ClientGrossCostCode.class,clientGrossCostCodeDto.getClientGrossCostCodeId());
-				checkConcurrencyControl(clientGrossCostCode.getUpdateCount(),clientGrossCostCodeDto.getUpdateCount());
+				clientGrossCostCode = getEntityById(ClientGrossCostCode.class, clientGrossCostCodeDto.getClientGrossCostCodeId());
+				checkConcurrencyControl(clientGrossCostCode.getUpdateCount(), clientGrossCostCodeDto.getUpdateCount());
 			}
 			BeanUtils.copyProperties(clientGrossCostCodeDto, clientGrossCostCode);
-			if(clientGrossCostCode.getClientGrossCostCodeId() == null || clientGrossCostCode.getClientGrossCostCodeId() <= 0){
+			//Save/Update
+			if (clientGrossCostCode.getClientGrossCostCodeId() == null || clientGrossCostCode.getClientGrossCostCodeId() <= 0) {
 				clientGrossCostCode.setClientGrossCostCodeId(null);
 				clientGrossCostCode.setUpdateCount(0);
-			}else{
-				clientGrossCostCode.setUpdateCount(clientGrossCostCodeDto.getUpdateCount()+1);
+			} else {
+				clientGrossCostCode.setUpdateCount(clientGrossCostCodeDto.getUpdateCount() + 1);
 			}
 			clientGrossCostCode.setUpdateDatetime(new Date());
 			clientGrossCostCode = clientGrossCostCodeDao.saveOrUpdateClientGrossCostCode(clientGrossCostCode);
@@ -78,6 +72,5 @@ public class ClientGrossCostCodeServiceImpl extends ConcurrencyControllServiceUt
 	public void setClientGrossCostCodeDao(ClientGrossCostCodeDao clientGrossCostCodeDao) {
 		this.clientGrossCostCodeDao = clientGrossCostCodeDao;
 	}
-	
 
 }

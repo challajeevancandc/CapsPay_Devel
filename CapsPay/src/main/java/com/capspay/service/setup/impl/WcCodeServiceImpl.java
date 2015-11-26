@@ -1,10 +1,10 @@
 package com.capspay.service.setup.impl;
 
 import java.util.ArrayList;
+import java.util.Date;
 import java.util.List;
 
 import org.springframework.transaction.annotation.Transactional;
-
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.BeanUtils;
@@ -26,6 +26,7 @@ import com.capspay.service.setup.WcCodeService;
 @Service(value = "wcCodeService")
 @Transactional
 public class WcCodeServiceImpl extends ConcurrencyControllServiceUtility implements WcCodeService {
+	
 	private static final Logger logger = LoggerFactory.getLogger(WcCodeServiceImpl.class);
 
 	@Autowired
@@ -54,15 +55,20 @@ public class WcCodeServiceImpl extends ConcurrencyControllServiceUtility impleme
 		logger.info("WcCodeServiceImpl -> saveOrUpdateWcCode");
 		try {
 			WcCode wcCode = new WcCode();
+			//Concurrency Control
 			if (wcCodeDto.getWcCodeId() != null && wcCodeDto.getWcCodeId() > 0) {
 				wcCode = getEntityById(WcCode.class, wcCodeDto.getWcCodeId());
-				checkConcurrencyControl(wcCode.getUpdateCount(),
-						wcCodeDto.getUpdateCount());
+				checkConcurrencyControl(wcCode.getUpdateCount(), wcCodeDto.getUpdateCount());
 			}
 			BeanUtils.copyProperties(wcCodeDto, wcCode);
-			if (wcCode.getWcCodeId() <= 0) {
+			//save/Update/Delete WcCode
+			if (wcCode.getWcCodeId() == null || wcCode.getWcCodeId() <= 0) {
 				wcCode.setWcCodeId(null);
+				wcCode.setUpdateCount(0);
+			} else {
+				wcCode.setUpdateCount(wcCodeDto.getUpdateCount() + 1);
 			}
+			wcCode.setUpdateDatetime(new Date());
 			wcCode = this.wcCodeDao.saveOrUpdateWcCode(wcCode);
 			BeanUtils.copyProperties(wcCode, wcCodeDto);
 			return wcCodeDto;

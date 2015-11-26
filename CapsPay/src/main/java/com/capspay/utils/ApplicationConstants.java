@@ -15,6 +15,7 @@ public class ApplicationConstants {
 	public static final String DELETE_MSG = "Deleted successfully.";
 	public static final String UPDATE_MSG = "Updated successfully.";
 	public static final String STATUS_CODE = "Ok";
+	public static final String COPY = "-Copy";
 	
 	public static final String STR_CAMMA = ",";
 	public static final String STR_PERIOD = ".";
@@ -23,6 +24,8 @@ public class ApplicationConstants {
 	public static final String EMPTY_SPACE = " ";
 	
 	public static final String CONCURRENCY_ERROR = "Some other user modified the data, Please refresh and save again.";
+	public static final String CANNOT_DELETE_OCCUPATION_MSG = "This Schedule Occupation is in use and cannot be deleted";
+	public static final String CANNOT_DELETE_SCHEDULE_MSG = "Cannot remove schedule - it is in use in batch ";
 	
 	// token based security
 	public static final String SECURED_TOKEN = "securedToken";

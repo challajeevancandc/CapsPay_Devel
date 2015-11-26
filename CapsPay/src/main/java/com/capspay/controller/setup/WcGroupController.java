@@ -16,6 +16,7 @@ import com.capspay.controller.ErrorHandlingController;
 import com.capspay.dto.combo.WcGroupComboDto;
 import com.capspay.dto.setup.WcGroupDto;
 import com.capspay.service.setup.WcGroupService;
+import com.capspay.utils.ApplicationConstants;
 
 /**
  * 
@@ -57,7 +58,7 @@ public class WcGroupController extends ErrorHandlingController {
 			} else if (wcGroupDto.getUpdateCount() == -3) {
 				wcGroupDto.setMessage("Someone updated the record, Please refresh before doing anything.");
 			} else {
-				wcGroupDto.setMessage("");
+				wcGroupDto.setMessage(ApplicationConstants.EMPTY_STRING);
 			}
 			return wcGroupDto;
 		} catch (Exception e) {

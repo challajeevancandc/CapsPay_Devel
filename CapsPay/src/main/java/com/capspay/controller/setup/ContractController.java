@@ -16,6 +16,7 @@ import com.capspay.controller.ErrorHandlingController;
 import com.capspay.dto.combo.ContractComboDto;
 import com.capspay.dto.setup.ContractDto;
 import com.capspay.service.setup.ContractsService;
+import com.capspay.utils.ApplicationConstants;
 
 /**
  * 
@@ -58,7 +59,7 @@ public class ContractController extends ErrorHandlingController {
 				contractDto
 						.setMessage("Someone updated the record, Please refresh before doing anything.");
 			} else {
-				contractDto.setMessage("");
+				contractDto.setMessage(ApplicationConstants.EMPTY_STRING);
 			}
 		} catch (Exception e) {
 			e.printStackTrace();

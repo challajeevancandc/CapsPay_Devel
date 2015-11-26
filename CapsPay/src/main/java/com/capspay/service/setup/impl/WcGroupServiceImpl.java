@@ -57,11 +57,14 @@ public class WcGroupServiceImpl extends ConcurrencyControllServiceUtility implem
 		logger.info("WcGroupServiceImpl -> saveOrUpdatewcGroup");
 		try {
 			WcGroup wcGroup = new WcGroup();
+			//Concurrency Control
 			if (wcGroupDto.getWcGroupId() != null && wcGroupDto.getWcGroupId() > 0) {
 				wcGroup = getEntityById(WcGroup.class, wcGroupDto.getWcGroupId());
 				checkConcurrencyControl(wcGroup.getUpdateCount(), wcGroupDto.getUpdateCount());
 			}
 			BeanUtils.copyProperties(wcGroupDto, wcGroup);
+			
+			//SAve/Update/Delete WC group 
 			if (wcGroup.getWcGroupId() == null || wcGroup.getWcGroupId() < 1) {
 				wcGroup.setWcGroupId(null);
 				wcGroup.setUpdateCount(0);
