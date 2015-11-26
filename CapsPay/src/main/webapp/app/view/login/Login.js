@@ -14,7 +14,7 @@ Ext.define('CapsPay.view.login.Login', {
 	autoShow : true,
 	draggable : true,
 	resizable : false,
-	width : '25%',
+	width : 350,
 	maxWidth:500,
 	border : false,
 	items : [ {
