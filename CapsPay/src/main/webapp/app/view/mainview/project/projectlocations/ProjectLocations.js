@@ -27,20 +27,22 @@ Ext.define('CapsPay.view.mainview.project.projectlocations.ProjectLocations', {
 	},
 	items : [ {
 		xtype : 'customgrid',
-		region : 'center',
+		modelName : 'CapsPay.model.project.ProjectLocations',
+		titleText : 'ProjectLocations',
 		reference : 'projectLocationsGrid',
+		region : 'center',
 		columns : [ {
 			xtype : 'rownumberer',
 			minWidth : 40
 		}, {
 			text : 'Idproject Location',
-			dataIndex : 'id',
+			dataIndex : 'projectLocationId',
 			minWidth : 100,
 			// flex : 1,
 			hidden : true
 		}, {
-			text : 'idlocation',
-			dataIndex : 'idlocation',
+			text : 'locationId',
+			dataIndex : 'locationId',
 			minWidth : 100,
 			// flex : 1,
 			hidden : true
@@ -52,12 +54,12 @@ Ext.define('CapsPay.view.mainview.project.projectlocations.ProjectLocations', {
 			hidden : true
 		}, {
 			text : 'Loc Code',
-			dataIndex : 'locCode',
+			dataIndex : 'locationCode',
 			minWidth : 200,
 			flex : 1
 		}, {
 			text : 'Loc Name',
-			dataIndex : 'locName',
+			dataIndex : 'locationName',
 			minWidth : 400,
 			flex : 1
 		}, {
@@ -96,6 +98,18 @@ Ext.define('CapsPay.view.mainview.project.projectlocations.ProjectLocations', {
 			hidden : true,
 			minWidth : 100,
 			flex : 1
+		}, {
+			text : 'UpdateDatetime',
+			dataIndex : 'updateDatetime',
+			hidden : true,
+			minWidth : 100,
+			flex : 1
+		},{
+			text : 'User',
+			dataIndex : 'userId',
+			hidden : true,
+			minWidth : 100,
+			flex : 1
 		} ],
 		bind : {
 			store : '{projectLocationsList}'
@@ -104,13 +118,17 @@ Ext.define('CapsPay.view.mainview.project.projectlocations.ProjectLocations', {
 		split : true
 	}, {
 		xtype : 'project-projectlocationsform',
-		url : '',
+		url : 'projectLocationController/saveOrUpdateProjectLocation',
 		region : 'south',
 		flex : 1,
 		split : true,
 		collapsible : true,
 		hideCollapseTool : true,
 		header : false,
+		permissionType : 'projectLocations',
 		reference : 'projectLocationsForm'
-	} ]
+	} ],
+	listeners:{
+		afterrender : 'onProjectLocationViewRender'
+	}
 });

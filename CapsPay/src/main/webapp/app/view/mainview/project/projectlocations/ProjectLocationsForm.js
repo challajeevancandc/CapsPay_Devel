@@ -24,7 +24,7 @@ Ext.define('CapsPay.view.mainview.project.projectlocations.ProjectLocationsForm'
 		anchor : '40%',
 		maxLength : 15,
 		hidden : true,
-		name : 'id'
+		name : 'projectLocationId'
 	}, {
 		xtype : 'customtextfield',
 		fieldLabel : 'UpdateCount',
@@ -35,61 +35,72 @@ Ext.define('CapsPay.view.mainview.project.projectlocations.ProjectLocationsForm'
 	{
 		xtype : 'combo',
 		selectOnFocus : true,
-		fieldLabel : 'Loc Code',
-		anchor : '40%',
-		maxLength : 15,
-//		bind : {
-//			store : '{locationComboList}'
-//		},
+		fieldLabel : 'Location Code',
+		anchor : '30%',
+		bind : {
+			store : '{locationComboList}'
+		},
 		listConfig : {
 			minWidth : 300
 		},
-		valueField : 'id',
-		displayField : 'locName',
+		valueField : 'locationId',
+		displayField : 'locationName',
 		queryMode : 'local',
 		forceSelection : true,
 		allowBlank:false,
-		reference : 'locCodeCmb',
-		name : 'idlocation',
+		reference : 'locationNameCmb',
+		name : 'locationId',
 		listeners : {
 			select : 'onLocationCodeSelect'
 		}
 	}, {
+		xtype : 'customtextfield',
 		fieldLabel : 'Loc Name',
-		anchor : '60%',
+		anchor : '30%',
 		maxLength : 45,
-		reference : 'locNameCmb',
 		editable:false,
-		name : 'locName'
+		name : 'locationName',
+		reference : 'txtLocationCode',
 	}, {
 		fieldLabel : 'Address1',
-		anchor : '60%',
+		anchor : '30%',
 		maxLength : 40,
 		name : 'address1'
 	}, {
 		fieldLabel : 'City',
-		anchor : '40%',
+		anchor : '30%',
 		maxLength : 20,
-		name : 'city'
+		name : 'city',
+		reference : 'txtCity',
 	}, {
 		xtype : 'fieldcontainer',
-		anchor : '80%',
+		anchor : '40%',
 		layout : 'hbox',
 		items : [ {
 			xtype : 'combo',
 			fieldLabel : 'State',
 			bind : {
-				store : '{stateList}'
+				store : '{stateComboList}'
+			},
+			listConfig : {
+				minWidth : 200
 			},
 			valueField : 'state',
-			displayField : 'name',
+			displayField : 'state',
+			tpl: Ext.create('Ext.XTemplate',
+	                  '<tpl for=".">',
+	                   '<div class="x-boundlist-item">',
+	                     '{state} - {name}',
+	                   '</div>',
+	                  '</tpl>'
+			),
 			queryMode : 'local',
-			// name : 'state',
 			reference : 'stateCmb',
-			width : '40%',
-			name : 'locState',
+			width : '49%',
+			name : 'state',
 			allowBlank : false
-		}, {
+		}, 
+		{
 			xtype : 'customtextfield',
 			fieldLabel : 'Zip',
 			maxWidth : 120,
@@ -114,7 +125,7 @@ Ext.define('CapsPay.view.mainview.project.projectlocations.ProjectLocationsForm'
 		valueField : 'iso',
 		displayField : 'name',
 		queryMode : 'local',
-		anchor : '40%',
+		anchor : '30%',
 		name : 'country'
 	}, {
 		xtype : 'displayfield',
@@ -129,11 +140,10 @@ Ext.define('CapsPay.view.mainview.project.projectlocations.ProjectLocationsForm'
 		padding : '5 5 0 0',
 		items : [ {
 			xtype : 'displayfield',
-			labelWidth : 100,
 			fieldLabel : 'Last updated By'
 		}, {
 			xtype : 'displayfield',
-			name : 'updateUser'
+			name : 'userId'
 		}, {
 			xtype : 'displayfield',
 			labelSeparator : '',
