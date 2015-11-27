@@ -19,7 +19,7 @@ import com.capspay.service.client.ClientService;
 import com.capspay.service.common.ConcurrencyControllServiceUtility;
 
 /**
- * This service class performs CRUD operation for the cl_client(Clients) table
+ * The ClientServiceImpl class performs CRUD operation for the client screen and load the data for client combo
  * 
  * @author svangara
  * 
@@ -91,7 +91,7 @@ public class ClientServiceImpl extends ConcurrencyControllServiceUtility impleme
 		logger.info("ClientServiceImpl -> saveOrUpdateClient");
 		try {
 			Client client = new Client();
-			//Concurrency Control
+			// check for Concurrency Control
 			if (clientDto.getClientId() != null && clientDto.getClientId() > 0) {
 				client = getEntityById(Client.class, clientDto.getClientId());
 				checkConcurrencyControl(client.getUpdateCount(), clientDto.getUpdateCount());
@@ -104,6 +104,7 @@ public class ClientServiceImpl extends ConcurrencyControllServiceUtility impleme
 			} else {
 				client.setUpdateCount(clientDto.getUpdateCount() + 1);
 			}
+			
 			if (client.getCalcFringes() == null) {
 				client.setCalcFringes(1);
 			}
