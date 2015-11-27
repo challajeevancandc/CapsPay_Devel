@@ -6,36 +6,46 @@
 
 Ext.define('CapsPay.model.project.ProjectContract', {
 	extend : 'Ext.data.Model',
+	idProperty : 'projectContractId',
 	fields : [
 			{
-				name : 'id'
+				name : 'projectContractId',
+				type : 'int'
 			},
 			{
-				name : 'coontractName'
+				name : 'contractName',
+				type : 'string'
 			},
 			{
-				name : 'contractType'
+				name : 'contractType',
+				type : 'string'
 			},
 			{
-				name : 'idcontract'
+				name : 'contractId',
+				type : 'int'
 			},
 			{
-				name : 'idproject'
+				name : 'projectId',
+				type : 'int'
 			},
 			{
-				name : 'deleted'
+				name : 'deleted',
+				type : 'int'
 			},
 			{
 				name : 'updateDatetime',
 				type : 'date',
 				convert : function(v, record) {
-					return Ext.util.Format.date(new Date(
-							record.data.updateDatetime), Helper
-							.getDefaultDateTimeFormat());
+					return Ext.util.Format.date(new Date(record.data.updateDatetime), Helper.getDefaultDateTimeFormat());
 				}
 			}, {
-				name : 'updateCount'
+				name : 'updateCount',
+				type : 'int'
 			}, {
-				name : 'updateUser'
-			} ]
+				name : 'updateUser',
+				type : 'int'
+			}, {
+				name : 'userId',
+				type : 'string'
+			}]
 });

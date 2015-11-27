@@ -15,23 +15,32 @@ Ext.define('CapsPay.view.mainview.project.projectcontract.ProjectContractForm', 
 		align : 'stretch',
 		pack : 'start'
 	},
-	defaults : {
+	fieldDefaults :{
 		labelWidth : 100,
 		anchor : '100%',
+		labelSeparator : ''
+	},
+	defaults : {
 		maxWidth : 700
 	},
 	items : [
 	/* hidden field is used to save the form */
 	{
 		xtype : 'customtextfield',
-		fieldLabel : 'Idproject Contract',
+		fieldLabel : 'Project Contract Id',
 		hidden : true,
-		name : 'id'
+		name : 'projectContractId'
 	}, {
 		xtype : 'customtextfield',
 		fieldLabel : 'UpdateCount',
 		hidden : true,
 		name : 'updateCount'
+	}, {
+		xtype : 'customtextfield',
+		fieldLabel : 'contractType',
+		hidden : true,
+		reference : 'txtContractType',
+		name : 'contractType'
 	},
 	/* eof the hidden field */
 	{
@@ -44,15 +53,18 @@ Ext.define('CapsPay.view.mainview.project.projectcontract.ProjectContractForm', 
 			store : '{contractList}'
 		},
 		listConfig : {
-			minWidth : 350
+			minWidth : 300
 		},
 		maxWidth : 400,
 		allowBlank : false,
 		forceSelection : true,
-		valueField : 'id',
+		valueField : 'contractId',
 		displayField : 'contractName',
 		queryMode : 'local',
-		name : 'contractName'
+		name : 'contractId',
+		listeners : {
+			change : 'onContractSelect'
+		}
 	}, {
 		xtype : 'fieldcontainer',
 		reference : 'copyContractsFieldContainer',
@@ -62,23 +74,27 @@ Ext.define('CapsPay.view.mainview.project.projectcontract.ProjectContractForm', 
 			xtype : 'combo',
 			selectOnFocus : true,
 			fieldLabel : 'Copy these Contracts to this Project ==>',
-			reference : 'clientCmb',
-//			bind : {
-//				store : '{clientList}'
-//			},
+			reference : 'projectCombo',
+			bind : {
+				store : '{projectComboList}'
+			},
 			listConfig : {
-				minWidth : 350
+				minWidth : 300
 			},
 			maxWidth : 600,
-			labelWidth : 250,
+			labelWidth : 240,
 			labelSeparator : '',
 			width : '80%',
-			allowBlank : false,
+//			allowBlank : false,
 			forceSelection : true,
-			valueField : 'id',
-			displayField : 'clientName',
+			valueField : 'projectId',
+			displayField : 'projectName',
 			queryMode : 'local',
-			name : 'clientName'
+			name : 'projectId',
+			enableKeyEvents : true,
+			listeners : {
+				specialkey : 'onKeyEnter'
+			}
 		}, {
 			xtype : 'button',
 			margin : '0 0 0 20',
@@ -87,8 +103,7 @@ Ext.define('CapsPay.view.mainview.project.projectcontract.ProjectContractForm', 
 		}
 
 		]
-	},
-	{
+	}, {
 		xtype : 'container',
 		layout : 'hbox',
 		padding : '5 5 0 0',
@@ -97,7 +112,7 @@ Ext.define('CapsPay.view.mainview.project.projectcontract.ProjectContractForm', 
 			fieldLabel : 'Last updated By'
 		}, {
 			xtype : 'displayfield',
-			name : 'updateUser'
+			name : 'userId'
 		}, {
 			xtype : 'displayfield',
 			labelSeparator : '',
