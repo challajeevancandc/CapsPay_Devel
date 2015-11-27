@@ -30,34 +30,37 @@ Ext.define('CapsPay.view.mainview.project.projectcontract.ProjectContract',
 					},
 					items : [ {
 						xtype : 'customgrid',
+						// this model name property is used to add column level filter based
+						// upon model data type
 						reference : 'projectContractGrid',
+						modelName : 'CapsPay.model.project.ProjectContract',
 						columns : [ {
 							xtype : 'rownumberer'
 						}, {
-							text : 'Idproject Contract',
+							text : 'Project Contract Id',
 							minWidth : 120,
 							hidden : true,
-							dataIndex : 'id'
+							dataIndex : 'projectContractId'
 						}, {
 							text : 'Contract Name',
 							minWidth : 300,
 							flex : 1,
-							dataIndex : 'coontractName'
+							dataIndex : 'contractName'
 						}, {
 							text : 'Contract Type',
 							minWidth : 200,
 							flex : 1,
 							dataIndex : 'contractType'
 						}, {
-							text : 'Idproject',
+							text : 'ProjectId',
 							minWidth : 100,
 							hidden : true,
-							dataIndex : 'idproject'
+							dataIndex : 'projectId'
 						}, {
-							text : 'Idcontract',
+							text : 'ContractId',
 							minWidth : 100,
 							hidden : true,
-							dataIndex : 'idcontract'
+							dataIndex : 'contractId'
 						}, {
 							text : 'Update Count',
 							minWidth : 200,
@@ -73,7 +76,7 @@ Ext.define('CapsPay.view.mainview.project.projectcontract.ProjectContract',
 						split : true
 					}, {
 						xtype : 'project-projectcontractform',
-						url : '',
+						url : 'projectContractController/saveOrUpdateProjectContract',
 						region : 'south',
 						flex : 1,
 						maxHeight : 150,
@@ -82,8 +85,12 @@ Ext.define('CapsPay.view.mainview.project.projectcontract.ProjectContract',
 						hideCollapseTool : true,
 						header : false,
 						isCopyContractBtn : true,
+						permissionType : 'ClProjectContract',
 						reference : 'projectContractForm'
 					}
-
-					]
+					
+					],
+					listeners:{
+						afterrender : 'populateProjectContractListBasedUponProject'
+					}
 				});

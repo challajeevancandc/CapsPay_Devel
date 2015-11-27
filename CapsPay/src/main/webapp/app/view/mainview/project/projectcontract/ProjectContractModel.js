@@ -12,13 +12,16 @@ Ext.define('CapsPay.view.mainview.project.projectcontract.ProjectContractModel',
 			stores : {
 				projectContractList : {
 					model : 'CapsPay.model.project.ProjectContract',
-					autoLoad : false,
+					autoLoad : true,
 					proxy : {
 						type : 'ajax',
-						url : '',
+						url : 'projectContractController/getProjectContractList',
 						reader : {
 							type : 'json',
 							rootProperty : ''
+						},
+						listeners : {
+							datachanged : 'onStoreDataChange'
 						}
 					}
 				},
@@ -34,6 +37,19 @@ Ext.define('CapsPay.view.mainview.project.projectcontract.ProjectContractModel',
 							orderByParam2 : 'contractType'
 
 						},
+						reader : {
+							type : 'json',
+							rootProperty : ''
+						}
+					}
+				},
+				
+				projectComboList : {
+					model : 'CapsPay.model.client.Projects',
+					autoLoad : true,
+					proxy : {
+						type : 'ajax',
+						url : 'projectController/getProjectHeaderComboList',
 						reader : {
 							type : 'json',
 							rootProperty : ''
