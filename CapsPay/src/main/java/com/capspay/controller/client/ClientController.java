@@ -20,7 +20,8 @@ import com.capspay.service.client.ClientService;
 import com.capspay.utils.ResponseList;
 
 /**
- * Clients - Clients Controller
+ * Client Controller handles all CRUD operations for the client screen. 
+ * It loads all client information for the client combo
  * 
  * @author svangara
  * 
