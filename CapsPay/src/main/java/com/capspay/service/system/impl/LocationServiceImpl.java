@@ -120,6 +120,11 @@ public class LocationServiceImpl extends ConcurrencyControllServiceUtility imple
 				locationComboDto.setLocationId(location.getLocationId());
 				locationComboDto.setLocationCode(location.getLocationCode());
 				locationComboDto.setLocationName(location.getLocationName());
+				locationComboDto.setCity(location.getCity());
+				locationComboDto.setState(location.getLocationState());
+				locationComboDto.setZip(location.getZip());
+				locationComboDto.setCountry(location.getCountry());
+				locationComboDto.setGeocode(location.getGeocode());
 				locationComboDtoList.add(locationComboDto);
 			}
 			return locationComboDtoList;

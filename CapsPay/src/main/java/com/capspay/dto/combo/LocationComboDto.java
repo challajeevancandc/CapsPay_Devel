@@ -9,6 +9,11 @@ public class LocationComboDto implements Serializable {
 	private Long locationId;
 	private String locationCode;
 	private String locationName;
+	private String city;
+	private String state;
+	private String zip;
+	private String country;
+	private String geocode;
 
 	public Long getLocationId() {
 		return locationId;
@@ -34,5 +39,44 @@ public class LocationComboDto implements Serializable {
 		this.locationName = locationName;
 	}
 
+	public String getCity() {
+		return city;
+	}
+
+	public void setCity(String city) {
+		this.city = city;
+	}
+
+	public String getState() {
+		return state;
+	}
+
+	public void setState(String state) {
+		this.state = state;
+	}
+
+	public String getZip() {
+		return zip;
+	}
+
+	public void setZip(String zip) {
+		this.zip = zip;
+	}
+
+	public String getCountry() {
+		return country;
+	}
+
+	public void setCountry(String country) {
+		this.country = country;
+	}
+
+	public String getGeocode() {
+		return geocode;
+	}
+
+	public void setGeocode(String geocode) {
+		this.geocode = geocode;
+	}
 
 }

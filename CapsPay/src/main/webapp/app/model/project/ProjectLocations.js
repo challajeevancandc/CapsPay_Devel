@@ -6,65 +6,85 @@
 
 Ext.define('CapsPay.model.project.ProjectLocations', {
 	extend : 'Ext.data.Model',
+	idProperty : 'projectLocationId',
 	fields : [
 			{
-				name : 'id'
+				name : 'projectLocationId',
+				type : 'int'
 			},
 			{
-				name : 'idlocation'
+				name : 'locationId',
+				type : 'int'		
 			},
 			{
-				name : 'idproject'
+				name : 'projectId',
+				type : 'int'
 			},
 			{
-				name : 'locCode'
+				name : 'locationCode',
+				type : 'string'
 			},
 			{
-				name : 'locName'
+				name : 'locationName',
+			    type : 'string'
 			},
 			{
-				name : 'address1'
+				name : 'address1',
+			    type : 'string'
 			},
 			{
-				name : 'city'
+				name : 'city',
+				type : 'string'
 			},
 			{
-				name : 'state'
+				name : 'state',
+				type : 'string'
 			},
 			{
-				name : 'zip'
+				name : 'zip',
+				type : 'string'
 			},
 			{
-				name : 'country'
+				name : 'country',
+				type : 'string'
 			},
 			{
-				name : 'geocode'
+				name : 'geocode',
+				type : 'string'
 			},
 			{
-				name : 'municipalityCode'
+				name : 'municipalityCode',
+				type : 'string'
 			},
 			{
-				name : 'schoolDistrictCode'
+				name : 'schoolDistrictCode',
+				type : 'string'
 			},
 			{
-				name : 'transitDistrictCode'
+				name : 'transitDistrictCode',
+				type : 'string'
 			},
 			{
-				name : 'deleted'
+				name : 'deleted',
+				type : 'int'
 			},
 			{
-				name : 'updateCount'
+				name : 'updateCount',
+				type : 'int'
 			},
 			{
-				name : 'updateUser'
+				name : 'updateUser',
+				type : 'int'
+			},
+			{
+				name : 'userId',
+				type : 'string'
 			},
 			{
 				name : 'updateDatetime',
 				type : 'date',
 				convert : function(v, record) {
-					return Ext.util.Format.date(new Date(
-							record.data.updateDatetime), Helper
-							.getDefaultDateTimeFormat());
+					return Ext.util.Format.date(new Date(record.data.updateDatetime), Helper.getDefaultDateTimeFormat());
 				}
 			} ]
 
