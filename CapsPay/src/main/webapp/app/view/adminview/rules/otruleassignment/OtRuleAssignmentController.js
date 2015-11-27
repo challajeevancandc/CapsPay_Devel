@@ -234,7 +234,6 @@ Ext.define('CapsPay.view.adminview.rules.otruleassignment.OtRuleAssignmentContro
 		
 		/*function is called to save/delete/update/duplicate the form */
 		submitFormDetails : function(operation, currentGrid, currentForm, formValues, isGridListRefresh) {
-			//debugger;
 			// add login user id
 			formValues.updateUser = Helper.getLoginUserId();
 			var me = this;
@@ -253,7 +252,6 @@ Ext.define('CapsPay.view.adminview.rules.otruleassignment.OtRuleAssignmentContro
 						var record = Ext.decode(response.responseText);
 						if (record != undefined) {
 							if (me.showPageSpecificMessageBasedUponUpdateCount(record)) {
-								//debugger;
 								if (currentGrid.modelName != undefined ) {
 									if (isGridListRefresh == null || !isGridListRefresh) {
 										var modelObj = Ext.create(currentGrid.modelName);

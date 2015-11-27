@@ -169,9 +169,9 @@
 	 <select id="getLoginPasswordHistory" resultType="com.capspay.dto.login.PasswordHistoryDto" parameterType="java.lang.Long">
     	SELECT 
 				salt,
-				password
+				password AS passwordHash
 		FROM sys_security_user_history
-		WHERE security_user_id = #{securityUserId}#
+		WHERE security_user_id = #{securityUserId}
 		ORDER BY security_user_history_id DESC
 		OFFSET 0 ROWS 
 		FETCH NEXT 10 ROWS ONLY
