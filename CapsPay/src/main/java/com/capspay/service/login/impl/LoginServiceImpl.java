@@ -123,7 +123,7 @@ public class LoginServiceImpl implements LoginService {
 					securityUserHistory.setSecurityUserId(userDto.getSecurityUserId());
 					securityUserHistory.setSalt(user.getSalt());
 					securityUserHistory.setPassword(user.getPasswordHash());
-					
+					securityUserHistory.setCreatedDateTime(new Date());
 					userDao.saveSecurityUserHistory(securityUserHistory);
 					
 					// Assign roles, securables and create user session

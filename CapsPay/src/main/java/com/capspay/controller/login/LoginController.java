@@ -14,6 +14,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.capspay.dto.login.LoginCredentialsDto;
 import com.capspay.dto.login.ResetPasswordDto;
+import com.capspay.dto.login.ResetPasswordStrDto;
 import com.capspay.dto.login.SystemSecurityQuestionDto;
 import com.capspay.dto.security.UserDto;
 import com.capspay.service.login.LoginService;
@@ -57,10 +58,25 @@ public class LoginController implements Serializable {
 	
 	@RequestMapping(value = "/loginController/changePassword", method = RequestMethod.POST, headers = "Accept=application/json")
 	@ResponseBody
-	public ResetPasswordDto changePassword(@RequestBody ResetPasswordDto resetPasswordDetails) throws Exception {
+	public UserDto changePassword(@RequestBody ResetPasswordStrDto strPasswordDetails) throws Exception {
 		logger.info("LoginController -> resetPassword");
+		ResetPasswordDto resetPasswordDetails = new ResetPasswordDto();
+		resetPasswordDetails.setUserId(strPasswordDetails.getUserId());
+		resetPasswordDetails.setCurrentPassword(strPasswordDetails.getCurrentPassword());
+		resetPasswordDetails.setNewPassword(strPasswordDetails.getNewPassword());
+		resetPasswordDetails.setConfirmNewPassword(strPasswordDetails.getConfirmNewPassword());
+		resetPasswordDetails.setChangePassword(Boolean.parseBoolean(strPasswordDetails.getIsChangePassword()));
+		resetPasswordDetails.setChangeSecurityQuestions(Boolean.parseBoolean(strPasswordDetails.getIsChangeSecurityQuestions()));
+		resetPasswordDetails.setSecurityQuestionId1(Long.parseLong(strPasswordDetails.getSecurityQuestionId1()));
+		resetPasswordDetails.setSecurityQuestionId2(Long.parseLong(strPasswordDetails.getSecurityQuestionId2()));
+		resetPasswordDetails.setSecurityQuestionId3(Long.parseLong(strPasswordDetails.getSecurityQuestionId3()));
+		resetPasswordDetails.setSecurityAnswer1(strPasswordDetails.getSecurityAnswer1());
+		resetPasswordDetails.setSecurityAnswer2(strPasswordDetails.getSecurityAnswer2());
+		resetPasswordDetails.setSecurityAnswer3(strPasswordDetails.getSecurityAnswer3());
 		
-		ResetPasswordDto resetPasswordDto = new ResetPasswordDto();
-		return resetPasswordDto;
+		resetPasswordDetails.setChangePassword(Boolean.getBoolean(strPasswordDetails.getIsChangePassword()));
+		
+		UserDto userDto = loginService.changePassword(resetPasswordDetails);
+		return userDto;
 	}
 }
