@@ -159,6 +159,7 @@ Ext.define('CapsPay.view.header.HeaderController',
             		var clientStore = this.getStore('clientComboList');
             		//remove the dependent pages based upon client selection from tabpanel
     				Helper.removeDependentTabItem('isClientHeaderDependent');
+    				Helper.removeDependentTabItem('isProjectHeaderDependent');
     				
     				// search for client name in existing store data if not find then make remote method call to feth client list
                 	var recordIndex = clientStore.findExact('clientName',clientCombo.getRawValue(), 0, true, false, false);
@@ -534,6 +535,8 @@ Ext.define('CapsPay.view.header.HeaderController',
 				this.clearStoreData(false, false, true);
             	// store projectId
             	localStorage.setItem('projectId', cmb.getValue());
+            	Helper.removeDependentTabItem('isProjectHeaderDependent');
+            	Helper.setProjectId(record.get('projectId'));
             	
             	/*if(!Helper.getIsAdminApp()){
             		if(cmb.getRawValue() == 'Open Batches'){

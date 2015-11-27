@@ -50,6 +50,12 @@ Ext.define('CapsPay.view.navigation.NavigationPanelController', {
 				return ;
 			}
 		}
+		if(record.get('isProjectHeaderDependent')){
+			if(Ext.ComponentQuery.query('#headerProjectComboItemId')[0].getValue() == undefined ){
+				Helper.showMessage('Information','You must select a project in the header.',null,Ext.MessageBox.INFO);
+				return ;
+			}
+		}
 		if (record.get('parentId') === "root" && record.get('text') == "Main App") {
 			//Redirect to Main App
 			this.redirectToApp(0);
