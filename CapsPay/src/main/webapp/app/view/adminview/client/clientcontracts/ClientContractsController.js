@@ -96,6 +96,11 @@ Ext.define('CapsPay.view.adminview.client.clientcontracts.ClientContractsControl
 		this.lookupReference('contractCmb').show();
 		this.lookupReference('copyContractsFieldContainer').hide();
 	},
+	onRefreshBtnClick : function(btn) {
+		this.lookupReference('contractCmb').show();
+		this.lookupReference('copyContractsFieldContainer').hide();
+		this.reloadGrid(this.lookupReference('clientContractsGrid'), this.lookupReference('clientContractsForm'));
+	},
 	onToolBarCopyContractBtnClick : function(btn) {
 		this.lookupReference('contractCmb').hide();
 		this.lookupReference('copyContractsFieldContainer').show();

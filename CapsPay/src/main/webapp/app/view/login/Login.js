@@ -63,20 +63,20 @@ Ext.define('CapsPay.view.login.Login', {
 		listeners : {
 			click : 'onChangePasswordButtonClick'
 		}
-	} ]/*,
+	} ],
 	dockedItems: [{
 	    xtype: 'toolbar',
 	    dock: 'bottom',
 	    id : 'forgetpassword',
 	    items: ['->',
 	        { 
-	        	xtype : 'button',
+	        	xtype : 'label',
 	        	html : '<div style="color: #0000FF; text-decoration: underline; cursor: pointer;">Forgot Password</div>',
 	        	listeners : {
 	        		click : 'onForgetPasswordClick'
 	        	}
 			}
 	    ]
-	}]*/
+	}]
 	
 });

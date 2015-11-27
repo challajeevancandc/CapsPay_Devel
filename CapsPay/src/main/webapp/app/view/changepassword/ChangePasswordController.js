@@ -34,7 +34,7 @@ Ext.define('CapsPay.view.changepassword.ChangePasswordController', {
 	
 	onChangePasswordButtonClick: function(button, e, options) {
         var changePasswordFormPanel = this.lookupReference('changePasswordForm');
-        changePasswordFormPanel.userId = this.lookupReference('userId').getValue();
+        var user = this.lookupReference('userId').getValue();
 //        var user = changePasswordFormPanel.down('textfield[name=userId]').getValue();
 //        var pass = changePasswordFormPanel.down('textfield[name=password]').getValue();
     	
@@ -42,12 +42,15 @@ Ext.define('CapsPay.view.changepassword.ChangePasswordController', {
     		var me=this;
     		var changePasswordForm = changePasswordFormPanel.getValues(); 
     		changePasswordForm.userId = this.lookupReference('userId').getValue();
-    		changePasswordForm.isChangePassword = this.lookupReference('isChangePasswordCb').getValue() ? true : false;
-    		changePasswordForm.isChangeSecurityQuestions = this.lookupReference('isChangeSecurityQuestionsCb').getValue() ? true : false;
+//    		var cp = Ext.create('CapsPay.model.common.ChangePassword');
+//    		var data = null;
+//    		cp.set(changePasswordForm);
+//    		data = cp.getData();
+//    		data.id = 101;
     	    Ext.Ajax.request({
     	        url: 'loginController/changePassword',
-    	        jsonData: changePasswordForm,
 	    	    method: 'POST',
+	    	    jsonData: changePasswordForm,
 	    	    success : function(conn, response, options, eOpts) {
 					var result = Ext.JSON.decode(conn.responseText, true); // #1
 					if (!result) { 
@@ -76,27 +79,37 @@ Ext.define('CapsPay.view.changepassword.ChangePasswordController', {
 						// end 
 						// Remove Login Window
 						me.getView().destroy();
-						// Add the main view to the viewport
-						Ext.widget('app-main');
-						// Display login user
-						var systemMsg = '<p id="prodMaintenanceMsg" class="capspay marquee"><span>'+result.systemMessage+'</span></p>';
-						Ext.ComponentQuery.query('#loggedInUserDisplayLbl')[0].setText(Ext.util.Format.ellipsis(user, 25, false));
-						
-						
-						Ext.Ajax.setDefaultHeaders(
-								{
-									'securedToken': result.securedToken
+						Ext.Msg.show({
+			    			title : 'Error',
+			    			msg : "Change Password Updated Successfully",
+			    			buttons : Ext.Msg.OK,
+			    			icon : Ext.Msg.OK,
+			    			fn : function(btn) {
+			    				Ext.widget('app-main');
+			    				// Display login user
+								var systemMsg = '<p id="prodMaintenanceMsg" class="capspay marquee"><span>'+result.systemMessage+'</span></p>';
+								Ext.ComponentQuery.query('#loggedInUserDisplayLbl')[0].setText(Ext.util.Format.ellipsis(user, 25, false));
+								
+								
+								Ext.Ajax.setDefaultHeaders(
+										{
+											'securedToken': result.securedToken
+										}
+								);
+								if (result.systemMessage != undefined && result.systemMessage != "") {
+									Ext.get('prodMaintenanceMessage').update(systemMsg);
+									Ext.Msg.show({
+										title : 'Info',
+										msg : result.systemMessage,
+										icon : Ext.Msg.INFO,
+										buttons : Ext.Msg.OK
+									});
 								}
-						);
-						if (result.systemMessage != undefined && result.systemMessage != "") {
-							Ext.get('prodMaintenanceMessage').update(systemMsg);
-							Ext.Msg.show({
-								title : 'Info',
-								msg : result.systemMessage,
-								icon : Ext.Msg.INFO,
-								buttons : Ext.Msg.OK
-							});
-						}
+			    			}
+			    		});
+						// Add the main view to the viewport
+//						Ext.widget('app-main');
+						
 						
 						
 					} else if (result.loginSuccess == false) {
@@ -127,6 +140,43 @@ Ext.define('CapsPay.view.changepassword.ChangePasswordController', {
 	    	    });
     	    
     	}
+    },
+    
+ // setting local storage value
+    setLocalStorageValue : function(result){
+		localStorage.setItem('userId', result.userId);
+		localStorage.setItem('securityUserId', result.securityUserId);
+		Helper.setLoginUserId(result.securityUserId);
+		if(localStorage.getItem('eorId')) {
+			localStorage.setItem('eorId', localStorage.getItem('eorId'));
+		} else {
+			localStorage.setItem('eorId', 0);
+		}
+		if(localStorage.getItem('clientId')) {
+			 localStorage.setItem('clientId', localStorage.getItem('clientId'));
+		} else {
+			 localStorage.setItem('clientId', 0);
+		}
+		if(localStorage.getItem('clientName')) {
+			 localStorage.setItem('clientName', localStorage.getItem('clientName'));
+		} else {
+			 localStorage.setItem('clientName', '');
+		}
+		if(localStorage.getItem('projectId')) {
+			 localStorage.setItem('projectId', localStorage.getItem('projectId'));
+		} else {
+			 localStorage.setItem('projectId', 0);
+		}
+		if(localStorage.getItem('batchId')) {
+			 localStorage.setItem('batchId', localStorage.getItem('batchId'));
+		} else {
+			 localStorage.setItem('batchId', 0);
+		}
+		if(localStorage.getItem('batchType')) {
+			 localStorage.setItem('batchType', localStorage.getItem('batchType'));
+		} else {
+			 localStorage.setItem('batchType', '');
+		}
     }
 
 });

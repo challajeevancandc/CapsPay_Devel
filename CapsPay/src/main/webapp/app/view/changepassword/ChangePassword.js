@@ -6,7 +6,7 @@
 Ext.define('CapsPay.view.changepassword.ChangePassword', {
 	extend : 'Ext.window.Window',
 	xtype : 'change-password',
-	requires : ['Ext.form.Panel', 'CapsPay.view.changepassword.ChangePasswordController', 'CapsPay.store.SystemSecurityQuestion' ],
+	requires : ['Ext.form.Panel', 'CapsPay.view.changepassword.ChangePasswordController', 'CapsPay.store.SystemSecurityQuestion', 'CapsPay.model.common.ChangePassword' ],
 	controller : 'changepassword',
 	//           bodyPadding: 10,
 	title : 'Change your Password',
@@ -53,8 +53,8 @@ Ext.define('CapsPay.view.changepassword.ChangePassword', {
 				},
 				{
 					xtype : 'checkbox',
-					/*inputValue : true,
-					uncheckedValue : false,*/
+					inputValue : true,
+					uncheckedValue : false,
 					fieldLabel : 'Change Password',
 					margin : '10 0 0 0',
 					anchor : '40%',
@@ -113,8 +113,8 @@ Ext.define('CapsPay.view.changepassword.ChangePassword', {
 				}, 
 				{
 					xtype : 'checkbox',
-					inputValue : 1,
-					uncheckedValue : 0,
+					inputValue : true,
+					uncheckedValue : false,
 					fieldLabel : 'Setup Security Questions',
 					checked : true,
 					margin : '10 0 0 0',

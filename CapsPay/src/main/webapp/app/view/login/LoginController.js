@@ -17,7 +17,7 @@ Ext.define('CapsPay.view.login.LoginController', {
         var user = formPanel.down('textfield[name=userId]').getValue();
         var pass = formPanel.down('textfield[name=password]').getValue();
     	
-    	if (formPanel.getForm().isValid()) {
+    	if (formPanel.isValid()) {
     		var me=this;
     	    Ext.Ajax.request({
     	        url: 'loginController/login',
