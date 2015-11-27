@@ -65,8 +65,10 @@ public class LoginController implements Serializable {
 		resetPasswordDetails.setCurrentPassword(strPasswordDetails.getCurrentPassword());
 		resetPasswordDetails.setNewPassword(strPasswordDetails.getNewPassword());
 		resetPasswordDetails.setConfirmNewPassword(strPasswordDetails.getConfirmNewPassword());
+		
 		resetPasswordDetails.setChangePassword(Boolean.parseBoolean(strPasswordDetails.getIsChangePassword()));
 		resetPasswordDetails.setChangeSecurityQuestions(Boolean.parseBoolean(strPasswordDetails.getIsChangeSecurityQuestions()));
+		
 		resetPasswordDetails.setSecurityQuestionId1(Long.parseLong(strPasswordDetails.getSecurityQuestionId1()));
 		resetPasswordDetails.setSecurityQuestionId2(Long.parseLong(strPasswordDetails.getSecurityQuestionId2()));
 		resetPasswordDetails.setSecurityQuestionId3(Long.parseLong(strPasswordDetails.getSecurityQuestionId3()));
@@ -74,7 +76,6 @@ public class LoginController implements Serializable {
 		resetPasswordDetails.setSecurityAnswer2(strPasswordDetails.getSecurityAnswer2());
 		resetPasswordDetails.setSecurityAnswer3(strPasswordDetails.getSecurityAnswer3());
 		
-		resetPasswordDetails.setChangePassword(Boolean.getBoolean(strPasswordDetails.getIsChangePassword()));
 		
 		UserDto userDto = loginService.changePassword(resetPasswordDetails);
 		return userDto;
