@@ -47,7 +47,7 @@ Ext.define('CapsPay.view.changepassword.ChangePassword', {
 					width : '47%',
 					maxWidth:400,
 					inputType : 'password',
-					allowBalnk : false,
+					allowBlank : false,
 					itemId : 'displayPassword',
 					name : 'currentPassword'
 				},
@@ -92,6 +92,10 @@ Ext.define('CapsPay.view.changepassword.ChangePassword', {
 								width : '50%',
 								maxWidth : 300,
 								inputType : 'password',
+								vtype : 'password',
+								maxLength : 16,
+								id : 'newPassword',
+								reference : 'txtNewPassword',
 								name : 'newPassword'
 							},
 							{
@@ -100,7 +104,12 @@ Ext.define('CapsPay.view.changepassword.ChangePassword', {
 								margin : '5 0 0 0',
 								width : '50%',
 								maxWidth : 300,
+								maxLength : 16,
+								vtype : 'matchPassword',
+								initialPassField : 'newPassword',
 								inputType : 'password',
+						        autoFitErrors: false,
+						        reference : 'txtConfirmNewPassword',
 								name : 'confirmNewPassword'
 							}]
 				},
@@ -120,6 +129,7 @@ Ext.define('CapsPay.view.changepassword.ChangePassword', {
 					margin : '10 0 0 0',
 					anchor : '40%',
 					maxWidth:300,
+					itemId : 'isChangeSecurityQuestionsItemId',
 					reference : 'isChangeSecurityQuestionsCb',
 					name : 'isChangeSecurityQuestions',
 					listeners : {
@@ -161,17 +171,18 @@ Ext.define('CapsPay.view.changepassword.ChangePassword', {
 						width : '70%',
 						maxWidth : 600,
 						margin : '5 0 0 0',
+						reference : 'cmbSecurityQuestionId1',
 						name : 'securityQuestionId1',
 						store: {
 					        type: 'systemSecurityQuestion'
 					    }
 					}, {
-						xtype : 'customtextfield',
+						xtype : 'textfield',
 						fieldLabel : 'Security Answer 1',
 						margin : '5 0 0 0',
 						width : '70%',
 						maxWidth : 600,
-						allowBlank : false,
+						reference : 'txtSecurityAnswer1',
 						name : 'securityAnswer1'
 					}, {
 						xtype : 'combo',
@@ -184,17 +195,18 @@ Ext.define('CapsPay.view.changepassword.ChangePassword', {
 						width : '70%',
 						maxWidth : 600,
 						margin : '5 0 0 0',
+						reference : 'cmbSecurityQuestionId2',
 						name : 'securityQuestionId2',
 						store: {
 					        type: 'systemSecurityQuestion'
 					    }
 					}, {
-						xtype : 'customtextfield',
+						xtype : 'textfield',
 						fieldLabel : 'Security Answer 2',
 						margin : '5 0 0 0',
 						width : '70%',
 						maxWidth : 600,
-						allowBlank : false,
+						reference : 'txtSecurityAnswer2',
 						name : 'securityAnswer2'
 					}, {
 						xtype : 'combo',
@@ -207,17 +219,18 @@ Ext.define('CapsPay.view.changepassword.ChangePassword', {
 						width : '70%',
 						maxWidth : 600,
 						margin : '5 0 0 0',
+						reference : 'cmbSecurityQuestionId3',
 						name : 'securityQuestionId3',
 						store: {
 					        type: 'systemSecurityQuestion'
 					    }
 					}, {
-						xtype : 'customtextfield',
+						xtype : 'textfield',
 						fieldLabel : 'Security Answer 3',
 						margin : '5 0 0 0',
 						width : '70%',
 						maxWidth : 600,
-						allowBlank : false,
+						reference : 'txtSecurityAnswer3',
 						name : 'securityAnswer3'
 					} ]
 				}

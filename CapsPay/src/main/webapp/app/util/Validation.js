@@ -28,6 +28,26 @@ Ext.define('CapsPay.util.Validation', {
 				};
 			}(),
 			'spaceNotAllowedText' : 'First letter could not be space',
+			
+			'password' : function() {
+//				var re = /^\d{3}-\d{2}-\d{4}$/;
+				var re = /((?=.*\d)(?=.*[A-Z])(?=.*\W).{8,16})/;
+				return function(v) {
+					return re.test(v);
+				};
+			}(),
+			'passwordText' : 'New Password must contain atleast 1 Lowercase/Uppercase letter, 1 number and 1 special character',
+			
+			matchPassword: function(val, field) {
+	            if (field.initialPassField) {
+	                var pwd = field.up('form').down('#' + field.initialPassField);
+	                return (val == pwd.getValue());
+	            }
+	            return true;
+	        },
+
+	        matchPasswordText: 'Passwords do not match',
+	        
 			// number Only vtype validation function
 		    numberOnly : function(val, field) {
 		    	var regExp = /^\.?\d+$/;

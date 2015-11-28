@@ -31,22 +31,42 @@ Ext.define('CapsPay.view.changepassword.ChangePasswordController', {
 			me.lookupReference('securityQuestionFields').hide();
 		}
 	},
+	changePasswordValid : function() {
+		var isChangeSecurityQuestionsCb = this.lookupReference('isChangeSecurityQuestionsCb').getValue();
+		var isChangePasswordCb = this.lookupReference('isChangePasswordCb').getValue();
+		if (isChangePasswordCb) {
+			if ((this.lookupReference('txtNewPassword').getValue() == '') 
+					|| (this.lookupReference('txtConfirmNewPassword').getValue() == '')) {
+				Helper.showMessage('Error','New Password and Confirm Password should not be empty.',null,Ext.MessageBox.ERROR);
+				return false;
+			}
+		}
+		if (isChangeSecurityQuestionsCb) {
+			if ((this.lookupReference('cmbSecurityQuestionId1').getValue() == null) 
+					|| (this.lookupReference('cmbSecurityQuestionId2').getValue() == null) 
+					|| (this.lookupReference('cmbSecurityQuestionId3').getValue() == null)) {
+				Helper.showMessage('Error','Security Questions should not be empty.',null,Ext.MessageBox.ERROR);
+				return false;
+			}
+			if ((this.lookupReference('txtSecurityAnswer1').getValue() == '') 
+					|| (this.lookupReference('txtSecurityAnswer2').getValue() == '') 
+					|| (this.lookupReference('txtSecurityAnswer3').getValue() == '')) {
+				Helper.showMessage('Error','Security Answers should not be empty.',null,Ext.MessageBox.ERROR);
+				return false;
+			}
+		}
+		
+		return true;
+	},
 	
 	onChangePasswordButtonClick: function(button, e, options) {
         var changePasswordFormPanel = this.lookupReference('changePasswordForm');
         var user = this.lookupReference('userId').getValue();
-//        var user = changePasswordFormPanel.down('textfield[name=userId]').getValue();
-//        var pass = changePasswordFormPanel.down('textfield[name=password]').getValue();
-    	
-    	if (changePasswordFormPanel.isValid()) {
+    	if (changePasswordFormPanel.isValid() && this.changePasswordValid()) {
     		var me=this;
     		var changePasswordForm = changePasswordFormPanel.getValues(); 
     		changePasswordForm.userId = this.lookupReference('userId').getValue();
-//    		var cp = Ext.create('CapsPay.model.common.ChangePassword');
-//    		var data = null;
-//    		cp.set(changePasswordForm);
-//    		data = cp.getData();
-//    		data.id = 101;
+
     	    Ext.Ajax.request({
     	        url: 'loginController/changePassword',
 	    	    method: 'POST',
@@ -80,10 +100,10 @@ Ext.define('CapsPay.view.changepassword.ChangePasswordController', {
 						// Remove Login Window
 						me.getView().destroy();
 						Ext.Msg.show({
-			    			title : 'Error',
+			    			title : 'Status',
 			    			msg : "Change Password Updated Successfully",
 			    			buttons : Ext.Msg.OK,
-			    			icon : Ext.Msg.OK,
+			    			icon : Ext.Msg.INFO,
 			    			fn : function(btn) {
 			    				Ext.widget('app-main');
 			    				// Display login user

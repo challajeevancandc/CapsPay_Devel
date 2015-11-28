@@ -31,7 +31,7 @@ Ext.define('CapsPay.view.login.LoginController', {
 						result.errorMessage = conn.responseText;
 					}
 
-					if (result.loginSuccess) { 
+					if (result.loginSuccess) {
 						// store user and header information in local storage
 						me.setLocalStorageValue(result);
 //						Helper.setLoginUserId(result.securityUserId);
@@ -74,6 +74,14 @@ Ext.define('CapsPay.view.login.LoginController', {
 						}
 						
 						
+					}  else if (result.passwordChange == true) {
+						me.getView().destroy();
+						
+						// Add the Change Password
+						Ext.widget('change-password');
+						Ext.ComponentQuery.query('#displayUserId')[0].setValue(Ext.util.Format.ellipsis(user, 25, false));
+						Ext.ComponentQuery.query('#displayPassword')[0].setValue(Ext.util.Format.ellipsis(pass, 25, false));
+//						Ext.ComponentQuery.query('#isChangeSecurityQuestionsItemId')[0].setValue(Ext.util.Format.ellipsis(result.setupSecurityQuestions, 25, false));
 					} else if (result.loginSuccess == false) {
 						Ext.Msg.show({
 							title : 'Error',
@@ -151,6 +159,7 @@ Ext.define('CapsPay.view.login.LoginController', {
 			Ext.widget('change-password');
 			Ext.ComponentQuery.query('#displayUserId')[0].setValue(Ext.util.Format.ellipsis(user, 25, false));
 			Ext.ComponentQuery.query('#displayPassword')[0].setValue(Ext.util.Format.ellipsis(pass, 25, false));
+			Ext.ComponentQuery.query('#isChangeSecurityQuestionsItemId')[0].setValue(Ext.util.Format.ellipsis(result.setupSecurityQuestions, 25, false));
         }
     },
     
