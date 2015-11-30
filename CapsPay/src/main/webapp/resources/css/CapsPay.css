@@ -447,3 +447,11 @@ img.logoImg {
   line-height: 16px;
 }
 
+#forgetpassword {
+    padding: 6px 0 4px 8px !important;
+    border-style: solid !important;
+    border-color: #c2c2c2 !important;
+    border-width: 0px !important;
+    background-image: none !important;
+    background-color: #e0ebf3 !important;
+}

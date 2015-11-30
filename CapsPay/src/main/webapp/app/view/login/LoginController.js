@@ -159,7 +159,7 @@ Ext.define('CapsPay.view.login.LoginController', {
 			Ext.widget('change-password');
 			Ext.ComponentQuery.query('#displayUserId')[0].setValue(Ext.util.Format.ellipsis(user, 25, false));
 			Ext.ComponentQuery.query('#displayPassword')[0].setValue(Ext.util.Format.ellipsis(pass, 25, false));
-			Ext.ComponentQuery.query('#isChangeSecurityQuestionsItemId')[0].setValue(Ext.util.Format.ellipsis(result.setupSecurityQuestions, 25, false));
+			Ext.ComponentQuery.query('#isChangeSecurityQuestionsItemId')[0].setValue(Ext.util.Format.ellipsis(false, 25, false));
         }
     },
     
