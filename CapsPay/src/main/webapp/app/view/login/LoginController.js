@@ -164,7 +164,14 @@ Ext.define('CapsPay.view.login.LoginController', {
     },
     
     onForgetPasswordClick : function(){
-    	Ext.Msg.alert('Forget Password button click');
+    	var formPanel = this.lookupReference('loginform');
+   	 	var user = formPanel.down('textfield[name=userId]');
+       if (user.isValid()) {
+	    	this.getView().destroy();
+			// Add the Change Password
+			Ext.widget('forget-password');
+			Ext.ComponentQuery.query('#displayUserId')[0].setValue(Ext.util.Format.ellipsis(user.getValue(), 25, false));
+       }
     }
 
 });

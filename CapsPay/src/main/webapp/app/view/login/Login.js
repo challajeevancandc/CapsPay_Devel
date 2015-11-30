@@ -70,8 +70,9 @@ Ext.define('CapsPay.view.login.Login', {
 	    id : 'forgetpassword',
 	    items: ['->',
 	        { 
-	        	xtype : 'label',
+	        	xtype : 'button',
 	        	html : '<div style="color: #0000FF; text-decoration: underline; cursor: pointer;">Forgot Password</div>',
+	        	id : 'forgetpasswordButton',
 	        	listeners : {
 	        		click : 'onForgetPasswordClick'
 	        	}
