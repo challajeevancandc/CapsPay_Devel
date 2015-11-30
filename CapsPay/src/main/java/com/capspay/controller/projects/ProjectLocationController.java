@@ -25,10 +25,10 @@ public class ProjectLocationController extends ErrorHandlingController {
 
 	@RequestMapping(value = "/projectLocationController/getProjectLocationList", method = RequestMethod.GET)
 	public @ResponseBody
-	List<ProjectLocationDto> getProjectLocationList(Long projectId, Integer isExternalUser) throws Exception {
+	List<ProjectLocationDto> getProjectLocationList(Long projectId, Integer isExternalUser, boolean isCopyLocations, Integer updateUser) throws Exception {
 		logger.info("ProjectLocationController -> getProjectLocationList");
 		List<ProjectLocationDto> projectLocationDtoList = new ArrayList<ProjectLocationDto>();
-		projectLocationDtoList = this.projectLocationService.getProjectLocationList(projectId, isExternalUser);
+		projectLocationDtoList = this.projectLocationService.getProjectLocationList(projectId, isExternalUser, isCopyLocations, updateUser);
 		return projectLocationDtoList;
 	}
 

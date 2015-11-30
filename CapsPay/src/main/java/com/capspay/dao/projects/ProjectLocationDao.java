@@ -11,4 +11,5 @@ public interface ProjectLocationDao {
 
 	ProjectLocation saveOrUpdateProjectLocation(ProjectLocation projectLocation);
 
+	void insertAllLocations(Long projectId, Integer updateUser);
 }

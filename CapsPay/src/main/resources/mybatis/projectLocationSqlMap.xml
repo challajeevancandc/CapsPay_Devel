@@ -42,4 +42,8 @@
             t2.loc_name;
             
      </select>
+     
+     <select id="insertAllLocations" parameterType = "java.util.Map">
+     	exec usp_copy_locations #{projectId}, #{updateUser};
+     </select>
 </mapper>
