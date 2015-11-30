@@ -1,0 +1,13 @@
+package com.capspay.service.projects;
+
+import java.util.List;
+
+import com.capspay.dto.projects.ProjectBenefitGroupDto;
+
+public interface ProjectBenefitGroupService {
+	
+	public List<ProjectBenefitGroupDto> getProjectBenefitGroupList(Long projectId) throws Exception;
+	
+	public ProjectBenefitGroupDto saveOrUpdateProjectBenefitGroup(ProjectBenefitGroupDto projectBenefitGroupDto) throws Exception;
+
+}

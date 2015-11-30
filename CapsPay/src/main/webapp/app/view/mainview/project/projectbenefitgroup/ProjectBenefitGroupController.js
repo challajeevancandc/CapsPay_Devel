@@ -14,9 +14,40 @@ Ext.define('CapsPay.view.mainview.project.projectbenefitgroup.ProjectBenefitGrou
 					mixins : [ 'CapsPay.util.CommonToolbarFunction' ],
 					alias : 'controller.project-projectbenefitgroup-viewctrl',
 					
-					onBenefitGroupSelect : function(field, newValue,
-							oldValue) {
-						this.lookupReference('refDescription').setValue(
-								field.getSelectedRecord().get('description'));
+					populateProjectBenefitGroupListBasedUponProject : function() {
+						var me = this;
+						var projectCmb = Ext.ComponentQuery.query('#headerProjectComboItemId')[0];
+						var projectBenefitGroupListStore = me.getStore('projectBenefitGroupList');
+						
+						if (projectCmb.getValue()) {
+							projectBenefitGroupListStore.getProxy().setExtraParams({
+								'projectId' : projectCmb.getValue()
+							});
+							projectBenefitGroupListStore.load();
+						}
+					},
+					onBenefitGroupSelect : function(field, newValue, oldValue) {
+						var me = this;
+						if (field.getSelectedRecord()) {
+							me.lookupReference('refDescription').setValue(field.getSelectedRecord().get('description'));
+						}
+					},
+					// Saving/Updating the form
+					onSaveBtnClick : function(btn) {
+						var me = this;
+						me.currentForm = me.lookupReference('projectBenefitGroupForm');
+						me.currentGrid = me.lookupReference('projectBenefitGroupGrid');
+						var projectHeaderCmb = Ext.ComponentQuery.query('#headerProjectComboItemId')[0];
+						var formFieldValues = me.currentForm.getValues();
+						formFieldValues.projectId = projectHeaderCmb.getValue();
+						formFieldValues.benefitGroup = me.lookupReference('benefitGroupCmb').getRawValue();
+						formFieldValues.description = me.lookupReference('benefitGroupCmb').getSelectedRecord().get('description');
+						if (me.currentForm.isValid()) {
+							if (formFieldValues.projectBenefitGroupId != null && formFieldValues.projectBenefitGroupId != '') { // update the record
+								me.saveFormDetails(me.currentGrid, me.currentForm, formFieldValues, true);
+							} else { // new record saving
+								me.saveFormDetails(me.currentGrid, me.currentForm, formFieldValues, false);
+							}
+						}
 					}
 				});

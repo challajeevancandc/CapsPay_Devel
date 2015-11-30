@@ -6,51 +6,68 @@
 
 Ext.define('CapsPay.model.project.ProjectBenefitGroup', {
 	extend : 'Ext.data.Model',
+	idProperty : 'projectBenefitGroupId',
 	fields : [
 			{
-				name : 'id'
+				name : 'projectBenefitGroupId',
+				type : 'int'
 			},
 			{
-				name : 'idproject'
+				name : 'projectId',
+				type : 'int'
 			},
 			{
-				name : 'idBenefitGroup'
+				name : 'benefitGroupId',
+				type : 'int'
 			},
 			{
-				name : 'benefitGrpId'
+				name : 'benefitGrpId',
+				type : 'string'
 			},
 			{
-				name : 'pictureLength'
+				name : 'pictureLength',
+				type : 'string'
 			},
 			{
-				name : 'otherRate'
+				name : 'otherRate',
+				type : 'string'
 			},
 			{
-				name : 'benefitProject'
+				name : 'benefitProject',
+				type : 'string'
 			},
 			{
-				name : 'benefitSubProject'
+				name : 'benefitSubProject',
+				type : 'string'
 			},
 			{
-				name : 'deleted'
+				name : 'deleted',
+				type : 'int'
 			},
 			{
-				name : 'updateCount'
+				name : 'updateCount',
+				type : 'int'
 			},
 			{
-				name : 'updateUser'
+				name : 'updateUser',
+				type : 'int'
 			},
 			{
-				name : 'createDatetime'
+				name : 'createDatetime',
+				type : 'date'
 			},
 			{
 				name : 'updateDatetime',
 				type : 'date',
 				convert : function(v, record) {
-					return Ext.util.Format.date(new Date(
-							record.data.updateDatetime), Helper
-							.getDefaultDateTimeFormat());
+					return Ext.util.Format.date(new Date(record.data.updateDatetime), Helper.getDefaultDateTimeFormat());
 				}
+			},{
+				name : 'userId',
+				type : 'string'
+			},{
+				name : 'description',
+				type : 'string'
 			} ]
 
 });

@@ -19,7 +19,6 @@ Ext.define('CapsPay.view.mainview.project.projectbenefitgroup.ProjectBenefitGrou
 	// added property to get the grid object and form dynamically
 	gridReference : 'projectBenefitGroupGrid',
 	formReference : 'projectBenefitGroupForm',
-	// End
 	layout : {
 		type : 'border',
 		align : 'stretch',
@@ -28,15 +27,15 @@ Ext.define('CapsPay.view.mainview.project.projectbenefitgroup.ProjectBenefitGrou
 	items : [ {
 		xtype : 'customgrid',
 		region : 'center',
+		modelName : 'CapsPay.model.project.ProjectBenefitGroup',
 		reference : 'projectBenefitGroupGrid',
 		columns : [ {
 			xtype : 'rownumberer',
 			minWidth : 40
 		}, {
-			text : 'Idproject Benefit Grp',
-			dataIndex : 'id',
+			text : 'Project Benefit Group Id',
+			dataIndex : 'projectBenefitGroupId',
 			minWidth : 100,
-			// flex : 1,
 			hidden : true
 		}, {
 			text : 'Update DateTime',
@@ -57,43 +56,35 @@ Ext.define('CapsPay.view.mainview.project.projectbenefitgroup.ProjectBenefitGrou
 			hidden : true
 		}, {
 			text : 'Benefit Grp',
-			dataIndex : 'benefitGrp',
+			dataIndex : 'benefitGroup',
 			minWidth : 150
-//			flex : 1
 		}, {
 			text : 'Description',
 			dataIndex : 'description',
 			minWidth : 230
-//			flex : 1
 		}, {
 			text : 'Benefit Grp Id',
 			dataIndex : 'benefitGrpId',
 			minWidth : 130
-//			flex : 1
 		}, {
 			text : 'Picture Length',
 			dataIndex : 'pictureLength',
 			minWidth : 130
-//			flex : 1
 		}, {
 			text : 'Other Rate',
 			dataIndex : 'otherRate',
 			minWidth : 110
-//			flex : 1
 		}, {
 			text : 'Benefit Project',
 			dataIndex : 'benefitProject',
-//			hidden : true,
 			minWidth : 150
-//			flex : 1
 		}, {
 			text : 'Benefit Sub Project',
 			dataIndex : 'benefitSubProject',
 			minWidth : 150
-//			flex : 1
 		}, {
-			text : 'IdBenefitGroup',
-			dataIndex : 'idBenefitGroup',
+			text : 'BenefitGroupId',
+			dataIndex : 'benefitGroupId',
 			hidden : true,
 			minWidth : 100
 		} ],
@@ -104,7 +95,7 @@ Ext.define('CapsPay.view.mainview.project.projectbenefitgroup.ProjectBenefitGrou
 		split : true
 	}, {
 		xtype : 'project-projectbenefitgroupform',
-		url : '',
+		url : 'projectBenefitGroupController/saveOrUpdateProjectBenefitGroup',
 		region : 'south',
 		flex : 1,
 		split : true,
@@ -112,5 +103,8 @@ Ext.define('CapsPay.view.mainview.project.projectbenefitgroup.ProjectBenefitGrou
 		hideCollapseTool : true,
 		header : false,
 		reference : 'projectBenefitGroupForm'
-	} ]
+	} ],
+	listeners:{
+		afterrender : 'populateProjectBenefitGroupListBasedUponProject'
+	}
 });

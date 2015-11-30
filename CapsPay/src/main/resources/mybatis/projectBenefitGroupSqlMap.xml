@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+ 
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="projectBenefitGroupSqlMap">
+  
+    <select id="getProjectBenefitGroupList" parameterType ="java.lang.Long" resultType="com.capspay.dto.projects.ProjectBenefitGroupDto">
+		
+		SELECT  t1.idproject_benefit_grp AS projectBenefitGroupId,
+		        t1.idProject AS projectId,
+		        t1.idbenefit_group AS benefitGroupId,
+		        bg.description AS description,
+		        bg.benefit_group AS benefitGroup,
+		        t1.benefit_grp_id AS benefitgrpId,
+		        t1.picture_length AS pictureLength,
+		        t1.other_rate AS otherRate,
+		        t1.benefit_project AS benefitProject,
+		        t1.benefit_sub_project AS benefitSubProject,
+		        t1.update_datetime AS updateDatetime,
+		        t1.deleted AS deleted,
+		        t1.update_count AS updateCount,
+		        t1.update_user AS updateUser,
+			    t1.update_datetime AS updateDatetime,
+		        su.user_id AS userId
+		FROM    cl_project_benefit_grp t1
+		        INNER JOIN cc_benefit_group bg ON t1.idbenefit_group = bg.idbenefit_group AND bg.deleted = 0
+		        LEFT OUTER JOIN dbo.sys_security_user su ON su.idSecurity_user = t1.update_user 
+		WHERE   t1.deleted = 0
+		        AND t1.idproject = #{projectId}
+		ORDER BY bg.benefit_group,
+		        t1.benefit_project,
+		        t1.benefit_sub_project
+    </select>
+    
+</mapper>
+
