@@ -33,7 +33,19 @@ Ext.define('CapsPay.view.mainview.project.projectlocations.ProjectLocationsModel
 				}
 			}
 		},
-		
+		// For Country combo list
+		countryList : {
+			model : 'CapsPay.model.common.Country',
+			autoLoad : true,
+			proxy : {
+				type : 'ajax',
+				url : 'commonController/getCountryList',
+				reader : {
+					type : 'json',
+					rootProperty : ''
+				}
+			}
+		},
 		// for State combo list
 		stateComboList : {
 			fields : ['state', 'iso', 'name'],
