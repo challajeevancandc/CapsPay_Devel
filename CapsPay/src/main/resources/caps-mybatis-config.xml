@@ -93,6 +93,7 @@
 		<mapper resource="mybatis/nightPremiumSqlMap.xml"/>
 		<mapper resource="mybatis/glAccountSqlMap.xml"/>
 		<mapper resource="mybatis/projectContractSqlMap.xml"/>
+		<mapper resource="mybatis/projectLocationSqlMap.xml"/>
 		
 	</mappers>
 	

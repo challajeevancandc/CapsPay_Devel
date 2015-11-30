@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+ 
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="projectLocationSqlMap">
+    
+    <select id="getProjectLocationList" parameterType="java.util.Map" resultType="com.capspay.dto.projects.ProjectLocationDto">
+    
+     SELECT t1.idProject_location AS projectLocationId ,
+            t2.loc_code AS locationCode ,
+            t2.loc_name AS locationName ,
+            t1.idLocation AS locationId ,
+            t1.idProject AS projectId ,
+            t1.address_1 AS address1 ,
+            t1.city AS city ,
+            t1.state AS state ,
+            t1.country AS country ,
+            COALESCE(t1.zip, t2.zip) AS zip ,
+            COALESCE(t1.geocode, t2.geocode) AS geocode ,
+            CASE WHEN t1.geocode IS NOT NULL THEN t1.municipality_code
+                 ELSE t2.municipality_code
+            END AS municipalitycode ,
+            CASE WHEN t1.geocode IS NOT NULL THEN t1.school_district_code
+                 ELSE t2.school_district_code
+            END AS schooldistrictcode ,
+            CASE WHEN t1.geocode IS NOT NULL THEN t1.transit_district_code
+                 ELSE t2.transit_district_code
+            END AS transitdistrictcode ,
+            t1.deleted AS deleted ,
+            t1.update_count AS updateCount ,
+            t3.user_id AS userId,
+            t1.update_datetime AS updateDatetime
+     FROM   cl_project_location t1
+            INNER JOIN su_location t2 ON t1.idLocation = t2.idLocation
+            LEFT JOIN sys_security_user t3 ON t3.idSecurity_user = t1.update_user
+     WHERE  t1.deleted = 0
+            AND t1.idProject = #{projectId}
+            AND ( #{isExternalUser} = 0
+                  OR t2.is_hide_on_external = 0
+                )
+     ORDER BY t2.loc_code ,
+            t2.loc_name;
+            
+     </select>
+</mapper>
