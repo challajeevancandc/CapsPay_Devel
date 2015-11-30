@@ -1,0 +1,53 @@
+package com.capspay.dao.projects.impl;
+
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+
+import javax.persistence.EntityManager;
+import javax.persistence.PersistenceContext;
+
+import org.mybatis.spring.SqlSessionTemplate;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Repository;
+
+import com.capspay.dao.projects.ProjectLocationDao;
+import com.capspay.dto.projects.ProjectLocationDto;
+import com.capspay.model.projects.ProjectLocation;
+
+@Repository
+public class ProjectLocationDaoImpl implements ProjectLocationDao {
+	public static final Logger logger = LoggerFactory.getLogger(ProjectLocationDaoImpl.class);
+
+	@PersistenceContext
+	private EntityManager entityManager;
+
+	@Autowired
+	private SqlSessionTemplate sessionTemplate;
+
+	@Override
+	public List<ProjectLocationDto> getProjectLocationList(Long projectId, Integer isExternalUser) {
+		Map<String, Object> params = new HashMap<String, Object>();
+		params.put("projectId", projectId);
+		params.put("isExternalUser", isExternalUser);
+		return sessionTemplate.selectList("projectLocationSqlMap.getProjectLocationList", params);
+	}
+
+	@Override
+	public ProjectLocation saveOrUpdateProjectLocation(ProjectLocation projectLocation) {
+		logger.info("ProjectLocationDaoImpl -> saveOrUpdateProjectLocation");
+		projectLocation = entityManager.merge(projectLocation);
+		return projectLocation;
+	}
+
+	public void setEntityManager(EntityManager entityManager) {
+		this.entityManager = entityManager;
+	}
+
+	public void setSessionTemplate(SqlSessionTemplate sessionTemplate) {
+		this.sessionTemplate = sessionTemplate;
+	}
+
+}

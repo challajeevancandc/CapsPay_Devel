@@ -1,0 +1,104 @@
+package com.capspay.service.projects.impl;
+
+import java.util.Date;
+import java.util.List;
+
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.beans.BeanUtils;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import com.capspay.dao.projects.ProjectLocationDao;
+import com.capspay.dto.projects.ProjectLocationDto;
+import com.capspay.model.projects.ProjectLocation;
+import com.capspay.service.common.ConcurrencyControllServiceUtility;
+import com.capspay.service.projects.ProjectLocationService;
+import com.capspay.service.symmetry.SymmetryAddressVerificationService;
+import com.capspay.service.symmetry.impl.AddressVerificationData;
+import com.capspay.utils.ApplicationConstants;
+
+@Service(value = "projectLocationService")
+@Transactional
+public class ProjectLocationServiceImpl extends ConcurrencyControllServiceUtility implements ProjectLocationService {
+	private static final Logger logger = LoggerFactory.getLogger(ProjectLocationServiceImpl.class);
+	@Autowired
+	ProjectLocationDao projectLocationDao;
+
+	@Autowired
+	SymmetryAddressVerificationService addressVerificationService;
+
+	@Override
+	public List<ProjectLocationDto> getProjectLocationList(Long projectId,Integer isExternalUser) throws Exception {
+		logger.info("ProjectLocationServiceImpl -> getProjectLocationList");
+		try {
+			isExternalUser = 0;
+			List<ProjectLocationDto> projectLocationList = projectLocationDao.getProjectLocationList(projectId, isExternalUser);
+			return projectLocationList;
+		} catch (Exception e) {
+			e.printStackTrace();
+			throw e;
+		}
+	}
+
+	public ProjectLocationDto saveOrUpdateProjectLocation(ProjectLocationDto projectLocationDto) throws Exception {
+		logger.info("ProjectLocationServiceImpl -> saveOrUpdateProjectLocation");
+		try {
+			ProjectLocation projectLocation = new ProjectLocation();
+			// Concurrency Control
+			if (projectLocationDto.getProjectLocationId() != null && projectLocationDto.getProjectLocationId() > 0) {
+				projectLocation = getEntityById(ProjectLocation.class, projectLocationDto.getProjectLocationId());
+				checkConcurrencyControl(projectLocation.getUpdateCount(), projectLocationDto.getUpdateCount());
+			}
+		
+			AddressVerificationData avd = new AddressVerificationData();
+			avd.setOriginalAddress1(projectLocationDto.getAddress1());
+			avd.setOriginalAddress2(ApplicationConstants.EMPTY_STRING);
+			avd.setOriginalCity(projectLocationDto.getCity());
+			avd.setOriginalState(projectLocationDto.getState());
+			avd.setOriginalZip(projectLocationDto.getZip());
+
+			avd.setOriginalAddress(projectLocationDto.getAddress1()
+					+ ApplicationConstants.STR_COMMA_SPACE
+					+ ApplicationConstants.EMPTY_STRING
+					+ ApplicationConstants.STR_COMMA_SPACE
+					+ projectLocationDto.getCity()
+					+ ApplicationConstants.STR_COMMA_SPACE
+					+ projectLocationDto.getState()
+					+ ApplicationConstants.STR_COMMA_SPACE
+					+ projectLocationDto.getZip());
+
+			avd = addressVerificationService.geoCodeAddress(avd);
+           // getting data from SymmetryAddressVerificationService
+			if (avd.isGeoCoded()) {
+				projectLocationDto.setAddress1(avd.getNormalizedAddress1());
+				projectLocationDto.setCity(avd.getNormalizedCity());
+				projectLocationDto.setState(avd.getNormalizedState());
+				projectLocationDto.setZip(avd.getNormalizedZip());
+				projectLocationDto.setGeocode(avd.getLocationCode());
+				projectLocationDto.setMunicipalityCode(avd.getMunicipalityCode());
+				projectLocationDto.setSchoolDistrictCode(avd.getSchoolDistrictCode());
+				projectLocationDto.setTransitDistrictCode(avd.getTransitDistrictCode());
+			} else {
+				throw new Exception("Not able to geocode address. Please verify");
+			}
+			BeanUtils.copyProperties(projectLocationDto, projectLocation);
+			// save/update/delete project location 
+			if (projectLocation.getProjectLocationId() == null || projectLocation.getProjectLocationId() <= 0) {
+				projectLocation.setProjectLocationId(null);
+				projectLocation.setUpdateCount(0);
+			} else {
+				projectLocation.setUpdateCount(projectLocationDto.getUpdateCount() + 1);
+			}
+			projectLocation.setUpdateDatetime(new Date());
+			projectLocation = this.projectLocationDao.saveOrUpdateProjectLocation(projectLocation);
+			BeanUtils.copyProperties(projectLocation, projectLocationDto);
+			return projectLocationDto;
+		} catch (Exception e) {
+			e.printStackTrace();
+			throw e;
+		}
+
+	}
+}
