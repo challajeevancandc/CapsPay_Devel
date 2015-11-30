@@ -52,7 +52,6 @@ public class ProjectContractServiceImpl extends ConcurrencyControllServiceUtilit
 					} else {
 						projectContractDto.setCopyTargetHasContracts(true);
 						projectContractDto.setCopyTargetOverwrite(false);
-						projectContractDto.setMessage("The target project already has contracts. If you click OK, they will be deleted and these will be copied.");
 						projectContractDto.setUpdateCount(-2);
 					}
 				} else {

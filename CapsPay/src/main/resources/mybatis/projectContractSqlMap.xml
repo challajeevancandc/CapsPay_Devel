@@ -29,7 +29,7 @@
     <select id = "checkTargetProjectHasContracts" parameterType = "java.lang.Long" resultType = "java.lang.Integer">
 		SELECT  COUNT(*) AS inuse
 		FROM    cl_project_contract cx
-		WHERE   cx.idproject = ''
+		WHERE   cx.idproject = #{copyToProjectId}
 		        AND cx.deleted = 0;
     </select>
     

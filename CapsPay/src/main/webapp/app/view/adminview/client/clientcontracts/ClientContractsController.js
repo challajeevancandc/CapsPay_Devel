@@ -31,10 +31,10 @@ Ext.define('CapsPay.view.adminview.client.clientcontracts.ClientContractsControl
 
 	},
 	
-	onStoreDataChange : function(store,eOpts){
+	onStoreDataChange : function(store,eOpts) {
 		var me = this;
 		var copyContractBtn = Ext.ComponentQuery.query('button[text="Copy Contracts"]', me.getView())[0];
-		if(store.getCount() > 0) {
+		if (store.getCount() > 0) {
 			if (copyContractBtn) {
 				copyContractBtn.setDisabled(false);
 			}
@@ -51,7 +51,7 @@ Ext.define('CapsPay.view.adminview.client.clientcontracts.ClientContractsControl
 			copyContractBtn.setDisabled(true);
 		}
 	},
-	onKeyEnter :  function(clientCombo, e){
+	onKeyEnter :  function(clientCombo, e) {
         if (e.getKey() == e.ENTER) {
         	this.fetchClientList(Helper.getClientId(), clientCombo.getRawValue());
         }
@@ -109,19 +109,19 @@ Ext.define('CapsPay.view.adminview.client.clientcontracts.ClientContractsControl
 		var me = this;
 		// add code here to copy the contract to targeted client
 		var clientHeaderCombo = Ext.ComponentQuery.query('#headerClientComboItemId')[0];
-		var clientCombo = this.lookupReference('clientCombo');
-		if(!clientCombo.isValid() || clientCombo.getValue() == ''){
+		var clientCombo = me.lookupReference('clientCombo');
+		if (!clientCombo.isValid() || clientCombo.getValue() == '') {
 			Helper.showMessage('Error', 'You must select a client to copy to', btn, Ext.MessageBox.ERROR);
 			return ;
 		}
 		
-		if(clientCombo.isValid() && clientCombo.getValue() == clientHeaderCombo.getValue()){
+		if (clientCombo.isValid() && clientCombo.getValue() == clientHeaderCombo.getValue()) {
 			Helper.showMessage('Error', 'You must select a different client to copy to', btn, Ext.MessageBox.ERROR);
 			return ;
 		}
 		var copyToClientId = clientCombo.getValue();
-		if(copyToClientId != null && clientHeaderCombo.getValue() != null){
-			var formFieldValues = this.lookupReference('clientContractsForm').getValues();
+		if (copyToClientId != null && clientHeaderCombo.getValue() != null) {
+			var formFieldValues = me.lookupReference('clientContractsForm').getValues();
 			formFieldValues.copyToClientId = copyToClientId;
 			formFieldValues.clientId = clientHeaderCombo.getValue();
 			formFieldValues.clientContractId = null;
@@ -129,11 +129,11 @@ Ext.define('CapsPay.view.adminview.client.clientcontracts.ClientContractsControl
 			formFieldValues.copyTargetHasContracts = false;
 			formFieldValues.updateUser = Helper.getLoginUserId();
 			Helper.showProgressWin('Copying...','Please wait...');
-			this.submitAjaxRequest(formFieldValues);
+			me.submitAjaxRequest(formFieldValues);
 		}
 	},
 	
-	submitAjaxRequest : function(formValues){
+	submitAjaxRequest : function(formValues) {
 		var me = this;
 		Ext.Ajax.setTimeout(120000);
 		Ext.Ajax.request({
@@ -146,7 +146,7 @@ Ext.define('CapsPay.view.adminview.client.clientcontracts.ClientContractsControl
 					Ext.MessageBox.hide();
 					var record = Ext.decode(response.responseText);
 					if (record != undefined) {
-						if(record.copyTargetHasContracts == true){
+						if (record.copyTargetHasContracts == true) {
 							Ext.Msg.show({
 							    title:'Overwrite client contracts?',
 							    message: 'The target client already has contracts. If you click OK, they will be deleted and these will be copied.',
@@ -161,7 +161,7 @@ Ext.define('CapsPay.view.adminview.client.clientcontracts.ClientContractsControl
 							    }
 							});
 						}
-						 if(record.copyTargetHasContracts == false){
+						 if (record.copyTargetHasContracts == false) {
 							 Helper.showMessage('Information', 'The contracts were copied to the selected client', null, Ext.MessageBox.INFO);
 						 }
 					}

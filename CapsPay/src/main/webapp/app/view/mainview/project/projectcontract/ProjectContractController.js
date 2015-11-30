@@ -126,10 +126,13 @@ Ext.define('CapsPay.view.mainview.project.projectcontract.ProjectContractControl
 					formFieldValues.updateUser = Helper.getLoginUserId();
 					Helper.showProgressWin('Copying...','Please wait...');
 					me.submitAjaxRequest(formFieldValues);
+					me.resetFormFields(me.lookupReference('projectContractForm'));
+					me.lookupReference('contractCmb').show();
+					me.lookupReference('copyContractsFieldContainer').hide();
 				}
 			},
 			
-			submitAjaxRequest : function(formValues){
+			submitAjaxRequest : function(formValues) {
 				var me = this;
 				Ext.Ajax.setTimeout(120000);
 				Ext.Ajax.request({
@@ -142,7 +145,7 @@ Ext.define('CapsPay.view.mainview.project.projectcontract.ProjectContractControl
 							Ext.MessageBox.hide();
 							var record = Ext.decode(response.responseText);
 							if (record != undefined) {
-								if(record.copyTargetHasContracts == true){
+								if (record.copyTargetHasContracts == true) {
 									Ext.Msg.show({
 									    title:'Overwrite Project contracts?',
 									    message: 'The target Project already has contracts. If you click OK, they will be deleted and these will be copied.',
@@ -157,7 +160,7 @@ Ext.define('CapsPay.view.mainview.project.projectcontract.ProjectContractControl
 									    }
 									});
 								}
-								 if(record.copyTargetHasContracts == false){
+								 if (record.copyTargetHasContracts == false) {
 									 Helper.showMessage('Information', 'The contracts were copied to the selected Project', null, Ext.MessageBox.INFO);
 								 }
 							}
