@@ -12,6 +12,8 @@ Ext.define('CapsPay.view.adminview.rules.restviolationrules.RestViolationRules',
 					requires : [
 							'Ext.container.Container',
 							'Ext.grid.filters.Filters',
+							'CapsPay.store.RestViolationPenaltyDuration',
+							'CapsPay.store.RestViolationPenaltyPayment',
 							'CapsPay.view.adminview.rules.restviolationrules.RestViolationRulesController',
 							'CapsPay.view.adminview.rules.restviolationrules.RestViolationRulesModel',
 							'CapsPay.view.adminview.rules.restviolationrules.RestViolationRulesForm' ],

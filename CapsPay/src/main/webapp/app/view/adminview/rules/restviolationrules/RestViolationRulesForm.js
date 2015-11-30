@@ -416,9 +416,9 @@ Ext
 									displayField : 'durationDesc',
 									queryMode : 'local',
 									forceSelection : true,
-									bind : {
-										store : '{restViolationDurationList}'
-									},
+									store: {
+								        type: 'restViolationPenaltyDuration'
+								    },
 									listConfig : {
 										minWidth : 600
 									},
@@ -431,9 +431,9 @@ Ext
 									displayField : 'durationDesc',
 									queryMode : 'local',
 									forceSelection : true,
-									bind : {
-										store : '{restViolationDurationList}'
-									},
+									store: {
+								        type: 'restViolationPenaltyDuration'
+								    },
 									listConfig : {
 										minWidth : 600
 									},
@@ -446,9 +446,9 @@ Ext
 									displayField : 'durationDesc',
 									queryMode : 'local',
 									forceSelection : true,
-									bind : {
-										store : '{restViolationDurationList}'
-									},
+									store: {
+								        type: 'restViolationPenaltyDuration'
+								    },
 									listConfig : {
 										minWidth : 600
 									},
@@ -475,9 +475,9 @@ Ext
 									displayField : 'penaltyDesc',
 									queryMode : 'local',
 									forceSelection : true,
-									bind : {
-										store : '{restViolationPenaltyList}'
-									},
+									store: {
+								        type: 'restViolationPenaltyPayment'
+								    },
 									listConfig : {
 										minWidth : 550
 									},
@@ -491,9 +491,9 @@ Ext
 									displayField : 'penaltyDesc',
 									queryMode : 'local',
 									forceSelection : true,
-									bind : {
-										store : '{restViolationPenaltyList}'
-									},
+									store: {
+								        type: 'restViolationPenaltyPayment'
+								    },
 									listConfig : {
 										minWidth : 550
 									},
@@ -507,9 +507,9 @@ Ext
 									displayField : 'penaltyDesc',
 									queryMode : 'local',
 									forceSelection : true,
-									bind : {
-										store : '{restViolationPenaltyList}'
-									},
+									store: {
+								        type: 'restViolationPenaltyPayment'
+								    },
 									listConfig : {
 										minWidth : 550
 									},
@@ -603,9 +603,9 @@ Ext
 									displayField : 'penaltyDesc',
 									queryMode : 'local',
 									forceSelection : true,
-									bind : {
-										store : '{restViolationPenaltyList}'
-									},
+									store: {
+								        type: 'restViolationPenaltyPayment'
+								    },
 									listConfig : {
 										minWidth : 550
 									},
@@ -618,9 +618,9 @@ Ext
 									displayField : 'penaltyDesc',
 									queryMode : 'local',
 									forceSelection : true,
-									bind : {
-										store : '{restViolationPenaltyList}'
-									},
+									store: {
+								        type: 'restViolationPenaltyPayment'
+								    },
 									listConfig : {
 										minWidth : 550
 									},
@@ -633,9 +633,9 @@ Ext
 									displayField : 'penaltyDesc',
 									queryMode : 'local',
 									forceSelection : true,
-									bind : {
-										store : '{restViolationPenaltyList}'
-									},
+									store: {
+								        type: 'restViolationPenaltyPayment'
+								    },
 									listConfig : {
 										minWidth : 550
 									},
@@ -648,9 +648,9 @@ Ext
 									displayField : 'penaltyDesc',
 									queryMode : 'local',
 									forceSelection : true,
-									bind : {
-										store : '{restViolationPenaltyList}'
-									},
+									store: {
+								        type: 'restViolationPenaltyPayment'
+								    },
 									listConfig : {
 										minWidth : 550
 									},
