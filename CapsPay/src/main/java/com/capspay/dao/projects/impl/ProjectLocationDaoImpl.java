@@ -29,6 +29,7 @@ public class ProjectLocationDaoImpl implements ProjectLocationDao {
 
 	@Override
 	public List<ProjectLocationDto> getProjectLocationList(Long projectId, Integer isExternalUser) {
+		logger.info("ProjectLocationDaoImpl -> getProjectLocationList");
 		Map<String, Object> params = new HashMap<String, Object>();
 		params.put("projectId", projectId);
 		params.put("isExternalUser", isExternalUser);
@@ -42,6 +43,15 @@ public class ProjectLocationDaoImpl implements ProjectLocationDao {
 		return projectLocation;
 	}
 
+	@Override
+	public void insertAllLocations(Long projectId, Integer updateUser) {
+		logger.info("ProjectLocationDaoImpl -> insertAllLocations");
+		Map<String, Object> parameter = new HashMap<String, Object>();
+		parameter.put("updateUser", updateUser);
+		parameter.put("projectId", projectId);
+		sessionTemplate.insert("projectLocationSqlMap.insertAllLocations", parameter);
+	}
+	
 	public void setEntityManager(EntityManager entityManager) {
 		this.entityManager = entityManager;
 	}

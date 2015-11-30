@@ -23,11 +23,14 @@ Ext.define('CapsPay.view.mainview.project.projectlocations.ProjectLocationsContr
     	var me = this;
     	var projectCmb = Ext.ComponentQuery.query('#headerProjectComboItemId')[0];
 		var store = me.getStore('projectLocationsList');
+		var updateUser = Helper.getLoginUserId();
 		// load project combo based on client selection header combo
 		if (projectCmb.getValue()) {
 			// To populate Union Local Combo based on contractID
 			store.getProxy().setExtraParams({
-				'projectId' : projectCmb.getValue()
+				'projectId' : projectCmb.getValue(),
+				'isCopyLocations' : false,
+				'updateUser' : updateUser
 			});
 			store.load();
 		}
@@ -37,6 +40,34 @@ Ext.define('CapsPay.view.mainview.project.projectlocations.ProjectLocationsContr
 		stateStore.filter('iso' , countryCombo.getValue());
     },
     
+    onAddAllLocationsBtnClick : function() {
+		var me = this;
+		//copyPreviousYear
+		var projectCmb = Ext.ComponentQuery.query('#headerProjectComboItemId')[0];
+		var store = me.getStore('projectLocationsList');
+		var updateUser = Helper.getLoginUserId();
+		Ext.Msg.show({
+			title : 'Confirm?',
+			msg : 'Are you sure you want to add all the contract work locations to this project?',
+			buttons : Ext.Msg.YESNO,
+			icon : Ext.Msg.QUESTION,
+			fn : function(btn) {
+				if (btn === 'yes') {
+					//Showing the progress bar
+					store.getProxy().setExtraParams({
+						'projectId' : projectCmb.getValue(),
+						'isCopyLocations' : true,
+						'updateUser' : updateUser
+					});
+					store.load();
+				} else {
+					return;
+				}
+			}
+		});
+		
+	},
+	
     onCountrySelect : function(cmb, rec, eOpts) {
 		var me = this;
 		var countryCombo = me.lookupReference('cmbCountry');
@@ -45,7 +76,22 @@ Ext.define('CapsPay.view.mainview.project.projectlocations.ProjectLocationsContr
 			stateStore.filter('iso' , countryCombo.getValue());
 		}
 	},
-    
+	
+	onRefreshBtnClick : function(btn) {
+		var me = this;
+		var projectCmb = Ext.ComponentQuery.query('#headerProjectComboItemId')[0];
+		var updateUser = Helper.getLoginUserId();
+		if (projectCmb.getValue()) {
+			var gridStore = me.lookupReference('projectLocationsGrid').getStore();
+			gridStore.getProxy().setExtraParams({
+				'projectId' : projectCmb.getValue(),
+				'isCopyLocations' : false,
+				'updateUser' : updateUser
+			});
+			gridStore.load();
+		}
+		this.resetFormFields(this.lookupReference('projectLocationsForm'));
+	},
  // Saving/Updating the form
 	onSaveBtnClick : function(btn) {
 		var me = this;
