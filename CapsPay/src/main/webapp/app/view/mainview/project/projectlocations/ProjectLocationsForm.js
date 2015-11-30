@@ -1,5 +1,5 @@
 /**
- * This is ProjectLocations
+ * This is location form
  * 
  * @author svangara
  */
@@ -11,19 +11,24 @@ Ext.define('CapsPay.view.mainview.project.projectlocations.ProjectLocationsForm'
 	xtype : 'project-projectlocationsform',
 	isAddAllLocationsBtn : true,
 	autoScroll : true,
-	bodyPadding : '5 10 5 10',
+	bodyPadding : 10,
 	defaults : {
 		xtype : 'customtextfield',
-		layout : 'anchor',
-		labelWidth : 100
+		layout : 'anchor'
+	},
+	fieldDefaults:{
+		labelWidth : 150,
+		anchor  : '100%',
+		labelSeparator : ''
 	},
 	items : [
 	/* hidden field value is used to save the form */
 	{
-		fieldLabel : 'Idproject Location',
-		anchor : '40%',
+		fieldLabel : 'Project Location Id',
+		maxWidth : 420,
 		maxLength : 15,
 		hidden : true,
+		value : 0,
 		name : 'projectLocationId'
 	}, {
 		xtype : 'customtextfield',
@@ -36,7 +41,7 @@ Ext.define('CapsPay.view.mainview.project.projectlocations.ProjectLocationsForm'
 		xtype : 'combo',
 		selectOnFocus : true,
 		fieldLabel : 'Location Code',
-		anchor : '30%',
+		maxWidth : 420,
 		bind : {
 			store : '{locationComboList}'
 		},
@@ -48,45 +53,49 @@ Ext.define('CapsPay.view.mainview.project.projectlocations.ProjectLocationsForm'
 		queryMode : 'local',
 		forceSelection : true,
 		allowBlank:false,
-		reference : 'locationNameCmb',
+		reference : 'locationCmb',
 		name : 'locationId',
 		listeners : {
 			select : 'onLocationCodeSelect'
 		}
 	}, {
-		xtype : 'customtextfield',
 		fieldLabel : 'Loc Name',
-		anchor : '30%',
-		maxLength : 45,
 		editable:false,
 		name : 'locationName',
-		reference : 'txtLocationCode',
+		reference : 'txtLocationName',
+		maxWidth : 420,
+		maxLength : 45,
+		name : 'locationName'
 	}, {
 		fieldLabel : 'Address1',
-		anchor : '30%',
+		maxWidth : 420,
 		maxLength : 40,
 		name : 'address1'
 	}, {
 		fieldLabel : 'City',
-		anchor : '30%',
+		maxWidth : 420,
 		maxLength : 20,
-		name : 'city',
 		reference : 'txtCity',
+		name : 'city'
 	}, {
 		xtype : 'fieldcontainer',
-		anchor : '40%',
+		//anchor : '80%',
 		layout : 'hbox',
 		items : [ {
 			xtype : 'combo',
+			selectOnFocus : true,
 			fieldLabel : 'State',
 			bind : {
 				store : '{stateComboList}'
 			},
 			listConfig : {
-				minWidth : 200
+				minWidth : 300
 			},
+			labelWidth : 150,
+			maxWidth : 300,
+			width : '40%',
 			valueField : 'state',
-			displayField : 'state',
+			displayField : 'name',
 			tpl: Ext.create('Ext.XTemplate',
 	                  '<tpl for=".">',
 	                   '<div class="x-boundlist-item">',
@@ -95,46 +104,45 @@ Ext.define('CapsPay.view.mainview.project.projectlocations.ProjectLocationsForm'
 	                  '</tpl>'
 			),
 			queryMode : 'local',
-			reference : 'stateCmb',
-			width : '49%',
-			name : 'state',
-			allowBlank : false
-		}, 
-		{
+			reference : 'cmbState',
+			name : 'state'
+		}, {
 			xtype : 'customtextfield',
 			fieldLabel : 'Zip',
-			maxWidth : 120,
 			width : '25%',
-			reference : 'zipCmb',
-			padding : '0 0 0 15px',
+			maxWidth : 105,
+			padding : '0 0 0 15',
 			labelWidth : 30,
-			maxLength : 8,
-			minLength : 5,
+			maxLength : 10,
+			//minLength : 5,
 			name : 'zip',
-			allowBlank : false
+			reference : 'txtZip'
 		} ]
 	}, {
 		xtype : 'combo',
+		selectOnFocus : true,
 		fieldLabel : 'Country',
-		reference : 'countryCmb',
-		allowBlank : false,
 		forceSelection : true,
+		value : 'US',
 		bind : {
 			store : '{countryList}'
 		},
 		valueField : 'iso',
 		displayField : 'name',
 		queryMode : 'local',
-		anchor : '30%',
-		name : 'country'
+		maxWidth : 420,
+		reference : 'cmbCountry',
+		name : 'country',
+		listeners : {
+			change : 'onCountrySelect'
+		}
 	}, {
 		xtype : 'displayfield',
 		fieldLabel : 'Geocode',
-		anchor : '50%',
-		reference : 'geoCodeCmb',
+		reference : 'geoCodeField',
+		//anchor : '50%',
 		name : 'geocode'
-	},
-	{
+	},{
 		xtype : 'container',
 		layout : 'hbox',
 		padding : '5 5 0 0',

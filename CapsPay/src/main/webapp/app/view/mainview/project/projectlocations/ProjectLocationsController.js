@@ -8,18 +8,21 @@ Ext.define('CapsPay.view.mainview.project.projectlocations.ProjectLocationsContr
     /*this mixin provides the save/delete/update/clear/refresh functionality on respective button click*/
     mixins : [ 'CapsPay.util.CommonToolbarFunction' ],
     alias: 'controller.project-projectlocations-viewctrl',
+    
     onLocationCodeSelect : function(cmb, record, eOpts) {
-    	debugger;
-		this.lookupReference('txtLocationCode').setValue(record.get('locationName'));
-		this.lookupReference('txtCity').setValue(record.get('city'));
-		this.lookupReference('stateCmb').setValue(record.get('state'));
-		this.lookupReference('zipCmb').setValue(record.get('zip'));
-		this.lookupReference('countryCmb').setValue(record.get('country'));
-		this.lookupReference('geoCodeCmb').setValue(record.get('geocode'));
+    	var me = this;
+		me.lookupReference('txtLocationName').setValue(record.get('locationName'));
+		me.lookupReference('txtCity').setValue(record.get('city'));
+		me.lookupReference('cmbState').setValue(record.get('state'));
+		me.lookupReference('txtZip').setValue(record.get('zip'));
+		me.lookupReference('cmbCountry').setValue(record.get('country'));
+		me.lookupReference('geoCodeField').setValue(record.get('geocode'));
 	},
+	
     onProjectLocationViewRender : function() {
+    	var me = this;
     	var projectCmb = Ext.ComponentQuery.query('#headerProjectComboItemId')[0];
-		var store = this.getStore('projectLocationsList');
+		var store = me.getStore('projectLocationsList');
 		// load project combo based on client selection header combo
 		if (projectCmb.getValue()) {
 			// To populate Union Local Combo based on contractID
@@ -28,26 +31,49 @@ Ext.define('CapsPay.view.mainview.project.projectlocations.ProjectLocationsContr
 			});
 			store.load();
 		}
+		
+		var countryCombo = me.lookupReference('cmbCountry');
+		var stateStore = me.getStore('stateComboList');
+		stateStore.filter('iso' , countryCombo.getValue());
     },
+    
+    onCountrySelect : function(cmb, rec, eOpts) {
+		var me = this;
+		var countryCombo = me.lookupReference('cmbCountry');
+		var stateStore = me.getStore('stateComboList');
+		if (countryCombo.getValue()) {
+			stateStore.filter('iso' , countryCombo.getValue());
+		}
+	},
     
  // Saving/Updating the form
 	onSaveBtnClick : function(btn) {
-		debugger;
-		this.currentForm = this.lookupReference('projectLocationsForm');
-		this.currentGrid = this.lookupReference('projectLocationsGrid');
+		var me = this;
+		me.currentForm = me.lookupReference('projectLocationsForm');
+		me.currentGrid = me.lookupReference('projectLocationsGrid');
 		var projectCmb = Ext.ComponentQuery.query('#headerProjectComboItemId')[0];
-		var formFieldValues = this.currentForm.getValues();
+		var formFieldValues = me.currentForm.getValues();
 		formFieldValues.projectId = projectCmb.getValue();
-		if (this.lookupReference('locationNameCmb').getSelectedRecord()) {
-			formFieldValues.locationCode = this.lookupReference('locationNameCmb').getSelectedRecord().get('locationCode');
+		if (me.lookupReference('locationCmb').getSelectedRecord()) {
+			formFieldValues.locationCode = me.lookupReference('locationCmb').getSelectedRecord().get('locationCode');
 		}
-		if(this.currentForm.isValid()){
+		if(me.currentForm.isValid() && me.isValidContent()){
 			if (formFieldValues.projectLocationId != null && formFieldValues.projectLocationId != '') { // update the record
-				this.saveFormDetails(this.currentGrid, this.currentForm, formFieldValues, true);
+				me.saveFormDetails(me.currentGrid, me.currentForm, formFieldValues, true);
 			} else { // new record saving
-				this.saveFormDetails(this.currentGrid, this.currentForm, formFieldValues, false);
+				me.saveFormDetails(me.currentGrid, me.currentForm, formFieldValues, false);
 			}
 		}
-//		this.resetFormFields(this.lookupReference('projectLocationsForm')); 
+	},
+	
+	isValidContent : function() { 
+		if(this.lookupReference('projectLocationsGrid').getStore().getCount() > 0){
+			var recordIndex = this.getStore('projectLocationsList').findExact('zip', this.lookupReference('txtZip').getValue());  
+			if (recordIndex >= 0) {
+				Helper.showMessage('Information', 'Zip code cannot be duplicated. Please select another zip code', null, Ext.MessageBox.INFO);
+				return false;
+			}
+		}
+		return true;
 	}
 });
