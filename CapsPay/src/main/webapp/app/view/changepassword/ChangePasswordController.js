@@ -34,6 +34,11 @@ Ext.define('CapsPay.view.changepassword.ChangePasswordController', {
 	changePasswordValid : function() {
 		var isChangeSecurityQuestionsCb = this.lookupReference('isChangeSecurityQuestionsCb').getValue();
 		var isChangePasswordCb = this.lookupReference('isChangePasswordCb').getValue();
+		
+		var cmbSecurityQuestionId1 = this.lookupReference('cmbSecurityQuestionId1').getValue();
+		var cmbSecurityQuestionId2 = this.lookupReference('cmbSecurityQuestionId2').getValue();
+		var cmbSecurityQuestionId3 = this.lookupReference('cmbSecurityQuestionId3').getValue();
+		
 		if (isChangePasswordCb) {
 			if ((this.lookupReference('txtNewPassword').getValue() == '') 
 					|| (this.lookupReference('txtConfirmNewPassword').getValue() == '')) {
@@ -42,10 +47,15 @@ Ext.define('CapsPay.view.changepassword.ChangePasswordController', {
 			}
 		}
 		if (isChangeSecurityQuestionsCb) {
-			if ((this.lookupReference('cmbSecurityQuestionId1').getValue() == null) 
-					|| (this.lookupReference('cmbSecurityQuestionId2').getValue() == null) 
-					|| (this.lookupReference('cmbSecurityQuestionId3').getValue() == null)) {
+			if ((cmbSecurityQuestionId1 == null) 
+					|| (cmbSecurityQuestionId2 == null) 
+					|| (cmbSecurityQuestionId3 == null)) {
 				Helper.showMessage('Error','Security Questions should not be empty.',null,Ext.MessageBox.ERROR);
+				return false;
+			} else if ((cmbSecurityQuestionId1 == cmbSecurityQuestionId2)
+					|| (cmbSecurityQuestionId2 == cmbSecurityQuestionId3)
+					|| (cmbSecurityQuestionId1 == cmbSecurityQuestionId3)) {
+				Helper.showMessage('Error','Security Questions should not be repeat.',null,Ext.MessageBox.ERROR);
 				return false;
 			}
 			if ((this.lookupReference('txtSecurityAnswer1').getValue() == '') 
