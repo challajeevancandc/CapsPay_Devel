@@ -21,18 +21,18 @@ Ext.define('CapsPay.view.navigation.NavigationPanelController', {
 		window.location.reload();
 	},*/
 	
-	onMenuRender : function(store,records,success){
-		if(store.getCount() > 0) {
+	onMenuRender : function(store,records,success) {
+		if (store.getCount() > 0) {
 			for(var i =0 ; i<store.data.items.length;) {
 				var isChildNodes = true;
-				if(store.data.items[i].data.securableName == ''){
+				if (store.data.items[i].data.securableName == '') {
 					//remove the parent node if child items is not there(if no menu items under parent menu)
-					if(!(store.data.items[i].childNodes.length > 0)){
+					if (!(store.data.items[i].childNodes.length > 0)) {
 						store.removeAt(i);
 						isChildNodes= false;
 					}
 				}
-				if(isChildNodes){
+				if (isChildNodes) {
 						i++;
 					} else {
 						i=0;
@@ -44,14 +44,14 @@ Ext.define('CapsPay.view.navigation.NavigationPanelController', {
 		// get tabPanel object
 		var tabPanel = Ext.ComponentQuery.query('#centerTabPanelItemId')[0];
 		// show message if client header combo is not selected
-		if(record.get('isClientHeaderDependent')){
-			if(Ext.ComponentQuery.query('#headerClientComboItemId')[0].getValue() == undefined ){
+		if (record.get('isClientHeaderDependent')) {
+			if (Ext.ComponentQuery.query('#headerClientComboItemId')[0].getValue() == undefined ) {
 				Helper.showMessage('Information','You must select a client in the header.',null,Ext.MessageBox.INFO);
 				return ;
 			}
 		}
-		if(record.get('isProjectHeaderDependent')){
-			if(Ext.ComponentQuery.query('#headerProjectComboItemId')[0].getValue() == undefined ){
+		if (record.get('isProjectHeaderDependent')) {
+			if (Ext.ComponentQuery.query('#headerProjectComboItemId')[0].getValue() == undefined ) {
 				Helper.showMessage('Information','You must select a project in the header.',null,Ext.MessageBox.INFO);
 				return ;
 			}
@@ -181,14 +181,14 @@ Ext.define('CapsPay.view.navigation.NavigationPanelController', {
 					.setTooltip('Tree filtering is currently OFF<br/> Click to turn tree filtering <b>ON</b>');
 		}
 	},
-	redirectToApp : function(isAdminApp){
+	redirectToApp : function(isAdminApp) {
 		/**
 		 * isAdminApp = 1 -> means redirect to admin app
 		 * isAdminApp = 0 -> means redirect to main app
 		 */
 		
 		var treeNavStore = this.getStore('navigationMenuList');
-		if(isAdminApp === 1){ // Load admin app menu
+		if (isAdminApp === 1) { // Load admin app menu
 			treeNavStore.getProxy().url = CapsPay.util.Helper.getServicePath()+'AdminAppMenuList.json';
 		}else{ // Load main app menu
 			treeNavStore.getProxy().url = CapsPay.util.Helper.getServicePath()+'MainAppMenuList.json';

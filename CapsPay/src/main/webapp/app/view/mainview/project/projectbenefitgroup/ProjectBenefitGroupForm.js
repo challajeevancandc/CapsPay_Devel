@@ -21,10 +21,10 @@ Ext.define('CapsPay.view.mainview.project.projectbenefitgroup.ProjectBenefitGrou
 			items : [
 			/* hidden field is used to save/update/delete the form */
 			{
-				fieldLabel : 'Idproject Benefit Grp',
+				fieldLabel : 'Project Benefit Grp Id',
 				// anchor : '30%',
 				hidden : true,
-				name : 'id'
+				name : 'projectBenefitGroupId'
 			}, {
 				fieldLabel : 'UpdateCount',
 				hidden : true,
@@ -56,7 +56,7 @@ Ext.define('CapsPay.view.mainview.project.projectbenefitgroup.ProjectBenefitGrou
 					reference : 'benefitGroupCmb',
 					forceSelection : true,
 					allowBlank : false,
-					name : 'benefitGroup',
+					name : 'benefitGroupId',
 					listeners : {
 						change : 'onBenefitGroupSelect'
 					}
@@ -69,7 +69,6 @@ Ext.define('CapsPay.view.mainview.project.projectbenefitgroup.ProjectBenefitGrou
 					name : 'description',
 					reference : 'refDescription'
 				}
-
 				]
 			},
 
@@ -77,17 +76,20 @@ Ext.define('CapsPay.view.mainview.project.projectbenefitgroup.ProjectBenefitGrou
 				xtype : 'customtextfield',
 				fieldLabel : 'Benefit Group Id',
 				maxWidth : 250,
+				maxLength : 10,
 				width : '25%',
 				name : 'benefitGrpId'
 			}, {
 				xtype : 'customtextfield',
 				fieldLabel : 'Picture Length',
 				maxWidth : 200,
+				maxLength : 5,
 				width : '20%',
 				name : 'pictureLength'
 			}, {
 				xtype : 'customtextfield',
 				fieldLabel : 'Other Rate',
+				maxLength : 5,
 				maxWidth : 200,
 				width : '20%',
 				name : 'otherRate'
@@ -95,15 +97,27 @@ Ext.define('CapsPay.view.mainview.project.projectbenefitgroup.ProjectBenefitGrou
 				xtype : 'combo',
 				selectOnFocus : true,
 				fieldLabel : 'Benefit Project',
+				bind : {
+					store : '{benefitProjectList}'
+				},
 				maxWidth : 250,
+				valueField : 'value',
+				displayField : 'value',
 				width : '25%',
+				queryMode : 'local',
 				name : 'benefitProject'
 			}, {
 				xtype : 'combo',
 				selectOnFocus : true,
 				fieldLabel : 'Benefit Sub Project',
+				bind : {
+					store : '{benefitSubProjectList}'
+				},
 				maxWidth : 250,
+				valueField : 'value',
+				displayField : 'value',
 				width : '25%',
+				queryMode : 'local',
 				name : 'benefitSubProject'
 			},
 			{
@@ -116,7 +130,7 @@ Ext.define('CapsPay.view.mainview.project.projectbenefitgroup.ProjectBenefitGrou
 					fieldLabel : 'Last updated By'
 				}, {
 					xtype : 'displayfield',
-					name : 'updateUser'
+					name : 'userId'
 				}, {
 					xtype : 'displayfield',
 					labelSeparator : '',

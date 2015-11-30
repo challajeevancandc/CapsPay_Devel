@@ -13,10 +13,10 @@ Ext.define('CapsPay.view.mainview.project.projectbenefitgroup.ProjectBenefitGrou
 			stores : {
 				projectBenefitGroupList : {
 					model : 'CapsPay.model.project.ProjectBenefitGroup',
-					autoLoad : false,
+					autoLoad : true,
 					proxy : {
 						type : 'ajax',
-						url : '',
+						url : 'projectBenefitGroupController/getProjectBenefitGroupList',
 						reader : {
 							type : 'json',
 							rootProperty : ''
@@ -24,7 +24,6 @@ Ext.define('CapsPay.view.mainview.project.projectbenefitgroup.ProjectBenefitGrou
 					}
 				},
 
-				// for BenefitGroup List
 				benefitGroupComboList : {
 					model : 'CapsPay.model.setup.BenefitGroup',
 					autoLoad : true,
@@ -33,10 +32,42 @@ Ext.define('CapsPay.view.mainview.project.projectbenefitgroup.ProjectBenefitGrou
 						url : 'benefitGroupController/getBenefitGroupComboList',
 						reader : {
 							type : 'json',
-							rootProperty : 'd'
+							rootProperty : ''
 						}
 					}
-				}
+				},
+				
+				benefitProjectList: {
+					model:'CapsPay.model.system.LookUpTable',
+					autoLoad: true,
+					proxy: {
+				            type: 'ajax',
+				            url:'lookupController/getContractTypeList',
+				            extraParams:{
+				            	lookupName:'BENEFIT_PROJ'		            	
+				            },
+				            reader: {
+				                type: 'json',
+				                rootProperty: ''
+				            }
+				        }
+				}, 
+				
+				benefitSubProjectList: {
+					model:'CapsPay.model.system.LookUpTable',
+					autoLoad: true,
+					proxy: {
+				            type: 'ajax',
+				            url:'lookupController/getContractTypeList',
+				            extraParams:{
+				            	lookupName:'BENEFIT_SUB_PROJ'		            	
+				            },
+				            reader: {
+				                type: 'json',
+				                rootProperty: ''
+				            }
+				        }
+				}, 
 			}
 
 		});

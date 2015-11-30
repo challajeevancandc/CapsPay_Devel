@@ -12,11 +12,12 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.capspay.controller.ErrorHandlingController;
 import com.capspay.dto.projects.ProjectContractDto;
 import com.capspay.service.projects.ProjectContractService;
 
 @RestController
-public class ProjectContractController {
+public class ProjectContractController extends ErrorHandlingController {
 	
 	private static final Logger logger = LoggerFactory.getLogger(ProjectContractController.class);
 	

@@ -26,6 +26,7 @@ import com.capspay.service.eor.BankAccountService;
 
 @RestController
 public class BankAccountController extends ErrorHandlingController {
+	
 	private static final Logger logger = LoggerFactory.getLogger(BankAccountController.class);
 	
 	@Autowired

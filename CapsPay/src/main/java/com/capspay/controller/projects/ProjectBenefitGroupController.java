@@ -1,0 +1,44 @@
+package com.capspay.controller.projects;
+
+import java.util.List;
+
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestMethod;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.ResponseBody;
+import org.springframework.web.bind.annotation.RestController;
+
+import com.capspay.controller.ErrorHandlingController;
+import com.capspay.dto.projects.ProjectBenefitGroupDto;
+import com.capspay.service.projects.ProjectBenefitGroupService;
+
+@RestController
+public class ProjectBenefitGroupController extends ErrorHandlingController {
+	
+	private static final Logger logger = LoggerFactory.getLogger(ProjectBenefitGroupController.class);
+
+	@Autowired
+	private ProjectBenefitGroupService projectBenefitGroupService;
+	
+	@RequestMapping(value = "/projectBenefitGroupController/getProjectBenefitGroupList", method = RequestMethod.GET)
+	public @ResponseBody
+	List<ProjectBenefitGroupDto> getProjectBenefitGroupList(@RequestParam Long projectId) throws Exception {
+		logger.info("ProjectBenefitGroupController -> getProjectBenefitGroupList");
+		return this.projectBenefitGroupService.getProjectBenefitGroupList(projectId);
+		
+	}
+	
+	@RequestMapping(value = "/projectBenefitGroupController/saveOrUpdateProjectBenefitGroup", method = RequestMethod.POST, headers = "Accept=application/json")
+	public @ResponseBody
+	ProjectBenefitGroupDto saveOrUpdateProjectBenefitGroup(@RequestBody ProjectBenefitGroupDto projectBenefitGroupDto) throws Exception {
+		logger.info("ProjectBenefitGroupController -> saveOrUpdateProjectBenefitGroup");
+		return projectBenefitGroupService.saveOrUpdateProjectBenefitGroup(projectBenefitGroupDto);
+		
+	}
+	
+}
+

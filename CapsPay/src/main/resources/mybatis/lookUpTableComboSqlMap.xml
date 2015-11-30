@@ -5,6 +5,7 @@
 <mapper namespace="lookUpTableComboSqlMap">
     
     <select id="getLookUpTableComboList" resultType="com.capspay.dto.combo.LookupComboDto" parameterType="java.lang.String">
+    	
     	SELECT t1.idLookup AS lookupId,
 		       t1.lookup_name AS lookupName,
 		       t1.value AS value,
@@ -18,6 +19,7 @@
 		ORDER BY
 			   t1.lookup_name,
 			   t1.value;
+			   
     </select>
 </mapper>
 
