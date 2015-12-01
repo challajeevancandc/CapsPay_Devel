@@ -30,13 +30,14 @@ Ext.define('CapsPay.view.mainview.batch.batchexpensecostcodes.BatchExpenseCostCo
 					},
 					items : [ {
 						xtype : 'customgrid',
+						modelName : 'CapsPay.model.batch.BatchExpenseCostCode',
 						reference : 'batchExpenseCostCodeGrid',
 						 tbar : [ { xtype : 'combo',
 								selectOnFocus : true, 
 							  fieldLabel : 'Contract Name', 
 							  labelSeparator : '',
 							  cls : 'tbLblCls',
-							  valueField : 'id',
+							  valueField : 'contractId',
 							  displayField : 'contractName', 
 							  emptyText : 'Select Contract...', 
 							  reference : 'contractComboForBatchExpenseCostCode', 
@@ -49,42 +50,42 @@ Ext.define('CapsPay.view.mainview.batch.batchexpensecostcodes.BatchExpenseCostCo
 								  bind : { 
 									  store :  '{contractList}' 
 								  }, 
-								 listeners : { 
-									 select : 'onContractSelect'
-								}
+								  listeners : { 
+										 select : 'onContractSelect'
+									}
 						   } ],
 						columns : [ {
 							xtype : 'rownumberer'
 						}, {
-							text : 'IdhgRVRuleAssignment',
+							text : 'BatchExpenseCostCode Id',
 							minWidth : 120,
 							hidden : true,
-							dataIndex : 'id'
+							dataIndex : 'batchExpenseCostCodeId'
 						}, {
 							text : 'IdContract',
 							minWidth : 100,
 							hidden : true,
-							dataIndex : 'idContract'
+							dataIndex : 'contractId'
 						}, {
-							text : 'IdUnionContract',
+							text : 'contractUnionId',
 							minWidth : 100,
 							hidden : true,
-							dataIndex : 'idUnionContract'
+							dataIndex : 'contractUnionId'
 						}, {
-							text : 'IdSchedule',
+							text : 'contractUnionScheduleId',
 							minWidth : 200,
 							hidden : true,
-							dataIndex : 'idSchedule'
+							dataIndex : 'contractUnionScheduleId'
 						}, {
-							text : 'IdScheduleOccupation',
+							text : 'contractUnionScheduleOccupationId',
 							minWidth : 150,
 							hidden : true,
-							dataIndex : 'idScheduleOccupation'
+							dataIndex : 'contractUnionScheduleOccupationId'
 						}, {
-							text : 'IdUnionJurisdiction',
+							text : 'HireLocationId',
 							minWidth : 150,
 							hidden : true,
-							dataIndex : 'idUnionJurisdiction'
+							dataIndex : 'hireLocationId'
 						}, {
 							text : 'Union Id',
 							minWidth : 100,
@@ -93,11 +94,11 @@ Ext.define('CapsPay.view.mainview.batch.batchexpensecostcodes.BatchExpenseCostCo
 						}, {
 							text : 'Schedule',
 							minWidth : 100,
-							dataIndex : 'schedule'
+							dataIndex : 'scheduleName'
 						}, {
 							text : 'Occ Code',
 							minWidth : 100,
-							dataIndex : 'occCode'
+							dataIndex : 'occupationCode'
 						}, {
 							text : 'Contract Type',
 							minWidth : 150,

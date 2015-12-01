@@ -25,9 +25,9 @@ Ext.define('CapsPay.view.mainview.batch.batchexpensecostcodes.BatchExpenseCostCo
 			/* hidden field is used to save the form */
 			{
 				xtype : 'customtextfield',
-				fieldLabel : 'IdhgRVRuleAssignment',
+				fieldLabel : 'BatchExpenseCostCodeId',
 				hidden : true,
-				name : 'id'
+				name : 'batchExpenseCostCodeId'
 			}, {
 				xtype : 'customtextfield',
 				fieldLabel : 'UpdateCount',
@@ -40,7 +40,7 @@ Ext.define('CapsPay.view.mainview.batch.batchexpensecostcodes.BatchExpenseCostCo
 				selectOnFocus : true,
 				fieldLabel : 'Union Local',
 				bind : {
-					store : '{unionLocalListBasedUponContract}'
+					store : '{contractUnionComboListByContractId}'
 				},
 				listConfig : {
 					minWidth : 300
@@ -48,16 +48,22 @@ Ext.define('CapsPay.view.mainview.batch.batchexpensecostcodes.BatchExpenseCostCo
 				maxWidth : 400,
 				allowBlank : false,
 				forceSelection : true,
-				valueField : 'unionId',
-				displayField : 'unionName',
+				valueField : 'contractUnionId',
+				displayField : 'unionId',
 				queryMode : 'local',
-				name : 'unionId'
-			}, {
+				name : 'contractUnionId',
+				reference : 'contractUnoinLocalCmb',
+				listeners : {
+					select : 'onContractUnionLocalSelect'
+				}
+			}, 
+			
+			{
 				xtype : 'combo',
 				selectOnFocus : true,
 				fieldLabel : 'Schedule',
 				bind : {
-					store : '{scheduleListBasedUponUnion}'
+					store : '{contractUnionScheduleComboListByUnionId}'
 				},
 				listConfig : {
 					minWidth : 300
@@ -65,16 +71,20 @@ Ext.define('CapsPay.view.mainview.batch.batchexpensecostcodes.BatchExpenseCostCo
 				maxWidth : 400,
 				allowBlank : false,
 				forceSelection : true,
-				valueField : 'scheduleId',
-				displayField : 'schedule',
+				valueField : 'contractUnionScheduleId',
+				displayField : 'scheduleName',
 				queryMode : 'local',
-				name : 'scheduleId'
+				name : 'contractUnionScheduleId',
+				reference : 'contractUnoinScheduleCmb',
+				listeners : {
+					select : 'onContractUnionLocalScheduleSelect'
+				}
 			}, {
 				xtype : 'combo',
 				selectOnFocus : true,
 				fieldLabel : 'Occ Code',
 				bind : {
-					store : '{occCodeListBasedUponSchedule}'
+					store : '{contractUnionScheduleOccupationComboListByScheduleId}'
 				},
 				listConfig : {
 					minWidth : 300
@@ -82,10 +92,18 @@ Ext.define('CapsPay.view.mainview.batch.batchexpensecostcodes.BatchExpenseCostCo
 				maxWidth : 400,
 				allowBlank : false,
 				forceSelection : true,
-				valueField : 'occCode',
-				displayField : 'occName',
+				valueField : 'contractUnionScheduleOccupationId',
+				displayField : 'occupationCode',
+				tpl: Ext.create('Ext.XTemplate',
+		                  '<tpl for=".">',
+		                   '<div class="x-boundlist-item">',
+		                     '{occupationCode} - {description}',
+		                   '</div>',
+		                  '</tpl>'
+				),
 				queryMode : 'local',
-				name : 'occCode'
+				reference : 'contractUnoinScheduleOccupationCmb',
+				name : 'contractUnionScheduleOccupationId'
 			}, {
 				xtype : 'combo',
 				selectOnFocus : true,
@@ -97,8 +115,8 @@ Ext.define('CapsPay.view.mainview.batch.batchexpensecostcodes.BatchExpenseCostCo
 					minWidth : 300
 				},
 				maxWidth : 400,
-				valueField : 'budget',
-				displayField : 'budget',
+				valueField : 'value',
+				displayField : 'value',
 				queryMode : 'local',
 				name : 'budget'
 			}, {
@@ -106,22 +124,22 @@ Ext.define('CapsPay.view.mainview.batch.batchexpensecostcodes.BatchExpenseCostCo
 				selectOnFocus : true,
 				fieldLabel : 'Hiring Location',
 				bind : {
-					store : '{hiringLocationList}'
+					store : '{hiringLocationComboList}'
 				},
 				listConfig : {
 					minWidth : 300
 				},
 				maxWidth : 400,
-				valueField : 'idUnionJurisdiction',
-				displayField : 'name',
+				valueField : 'hireLocationId',
+				displayField : 'hireLocationName',
 				queryMode : 'local',
-				name : 'idUnionJurisdiction'
+				name : 'hireLocationId'
 			}, {
 				xtype : 'combo',
 				selectOnFocus : true,
 				fieldLabel : 'Work Zone',
 				bind : {
-					store : '{workZoneList}'
+					store : '{workZoneComboList}'
 				},
 				listConfig : {
 					minWidth : 300
@@ -130,6 +148,7 @@ Ext.define('CapsPay.view.mainview.batch.batchexpensecostcodes.BatchExpenseCostCo
 				valueField : 'workZone',
 				displayField : 'workZone',
 				queryMode : 'local',
+				reference : 'workZoneCmb',
 				name : 'workZone'
 			}, {
 				xtype : 'combo',
@@ -151,7 +170,7 @@ Ext.define('CapsPay.view.mainview.batch.batchexpensecostcodes.BatchExpenseCostCo
 				selectOnFocus : true,
 				fieldLabel : 'Expense',
 				bind : {
-					store : '{expenseList}'
+					store : '{expenseComboList}'
 				},
 				listConfig : {
 					minWidth : 300
@@ -159,10 +178,10 @@ Ext.define('CapsPay.view.mainview.batch.batchexpensecostcodes.BatchExpenseCostCo
 				maxWidth : 400,
 				allowBlank : false,
 				forceSelection : true,
-				valueField : 'expenseCode',
-				displayField : 'expenseName',
+				valueField : 'expenseDefinitionId',
+				displayField : 'expenseCode',
 				queryMode : 'local',
-				name : 'expenseCode'
+				name : 'expenseDefinitionId'
 			}, 
 			{
 				xtype : 'fieldcontainer',
