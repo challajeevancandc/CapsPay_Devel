@@ -8,17 +8,18 @@
 Ext.define('CapsPay.view.mainview.client.projects.ProjectsModel', {
 	extend : 'Ext.app.ViewModel',
 	alias : 'viewmodel.client-projects-viewmodel',
-	requires : [ 'CapsPay.model.client.Projects' ],
+	requires : ['CapsPay.model.client.Projects'],
 	stores : {
 		projectsList : {
 			model : 'CapsPay.model.client.Projects',
 			autoLoad : false,
+			autoDestroy:true,
 			proxy : {
 				type : 'ajax',
-				url : '',
+				url : 'projectController/getProjectList',
 				reader : {
 					type : 'json',
-					rootProperty : 'd'
+					rootProperty : ''
 				}
 			}
 		},

@@ -9,8 +9,21 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsController', {
     mixins : [ 'CapsPay.util.CommonToolbarFunction' ],
     alias: 'controller.client-projects-viewctrl',
     requires : ['CapsPay.view.mainview.client.projects.SignatorySearchWin'],
+    
     onFindSignatoryBtnClick : function(btn){
     	//open tax type search window
     	Ext.create('CapsPay.view.mainview.client.projects.SignatorySearchWin');
-    }
+    },
+    
+    initViewModel:function(viewModel){
+		var store = viewModel.getStore('projectsList');
+		var clientCmb = Ext.ComponentQuery.query('#headerClientComboItemId')[0];
+		if(clientCmb.getValue()){
+			store.getProxy().setExtraParams({
+				'clientId' : clientCmb.getValue()
+			});
+			store.load();
+		}
+		
+	}
 });

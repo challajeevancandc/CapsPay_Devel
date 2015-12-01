@@ -87,6 +87,7 @@ public class ProjectDto implements Serializable {
 	private Long updateUser;
 	
 	private String projectUserId;
+	private String userId;
 	
 	
 	public Long getProjectId() {
@@ -655,6 +656,14 @@ public class ProjectDto implements Serializable {
 
 	public void setProjectUserId(String projectUserId) {
 		this.projectUserId = projectUserId;
+	}
+
+	public String getUserId() {
+		return userId;
+	}
+
+	public void setUserId(String userId) {
+		this.userId = userId;
 	}
 
 }

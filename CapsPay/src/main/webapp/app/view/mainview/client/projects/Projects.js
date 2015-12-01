@@ -8,10 +8,11 @@ Ext.define('CapsPay.view.mainview.client.projects.Projects', {
 	extend : 'Ext.container.Container',
 	xtype : 'client-projects',
 	title : 'Locations',
-	requires : [ 'Ext.container.Container',
+	requires : [ 'Ext.container.Container', 'Ext.grid.filters.Filters',
 			'CapsPay.view.mainview.client.projects.ProjectsModel',
 			'CapsPay.view.mainview.client.projects.ProjectsController',
-			'CapsPay.view.mainview.client.projects.ProjectsForm' ],
+			'CapsPay.view.mainview.client.projects.ProjectsForm',
+			'CapsPay.view.common.CustomGrid'],
 	controller : 'client-projects-viewctrl',
 	viewModel : {
 		type : 'client-projects-viewmodel'
@@ -27,6 +28,7 @@ Ext.define('CapsPay.view.mainview.client.projects.Projects', {
 	},
 	items : [ {
 		xtype : 'customgrid',
+		modelName : 'CapsPay.model.client.Projects',
 		region : 'center',
 		reference : 'projectsGrid',
 
@@ -34,14 +36,14 @@ Ext.define('CapsPay.view.mainview.client.projects.Projects', {
 			xtype : 'rownumberer',
 			minWidth : 40
 		}, {
-			text : 'Idproject',
-			dataIndex : 'id',
+			text : 'Project Id',
+			dataIndex : 'projectId',
 			minWidth : 100,
 			// flex : 1,
 			hidden : true
 		}, {
-			text : 'idClient',
-			dataIndex : 'idClient',
+			text : 'Client Id',
+			dataIndex : 'clientId',
 			minWidth : 100,
 			// flex : 1,
 			hidden : true
@@ -53,7 +55,7 @@ Ext.define('CapsPay.view.mainview.client.projects.Projects', {
 			hidden : true
 		}, {
 			text : 'Project Name',
-			dataIndex : 'projName',
+			dataIndex : 'projectName',
 			minWidth : 250
 		// flex : 1,
 		}, {
@@ -89,31 +91,31 @@ Ext.define('CapsPay.view.mainview.client.projects.Projects', {
 		// flex : 1,
 		}, {
 			text : 'Allow Walking Meals',
-			dataIndex : 'allowWalkingMeals',
+			dataIndex : 'isAllowWalkingMeals',
 			minWidth : 100,
 			hidden : true
 		// flex : 1,
 		}, {
 			text : 'Waive Mp',
-			dataIndex : 'waiveMp',
+			dataIndex : 'isWaiveMP',
 			minWidth : 100,
 			hidden : true
 		// flex : 1,
 		}, {
 			text : 'No Billing Cutoffs',
-			dataIndex : 'isNoBillingCutoffs',
+			dataIndex : 'isNoBillingCutOffs',
 			minWidth : 100,
 			hidden : true
 		// flex : 1,
 		}, {
 			text : 'Email Reports To Client',
-			dataIndex : 'isEmailReportstoClient',
+			dataIndex : 'isEmailReportsToClient',
 			minWidth : 100,
 			hidden : true
 		// flex : 1,
 		}, {
 			text : 'Send Check To Client',
-			dataIndex : 'isSendChecktoClient',
+			dataIndex : 'isSendCheckToClient',
 			minWidth : 100,
 			hidden : true
 		// flex : 1,
@@ -131,19 +133,19 @@ Ext.define('CapsPay.view.mainview.client.projects.Projects', {
 		// flex : 1,
 		}, {
 			text : 'Use French Hours',
-			dataIndex : 'useFrenchHours',
+			dataIndex : 'isUseFrenchHours',
 			minWidth : 100,
 			hidden : true
 		// flex : 1,
 		}, {
 			text : 'Ignore Premium Ot',
-			dataIndex : 'ignorePremiumOt',
+			dataIndex : 'isIgnorePremiumOT',
 			minWidth : 100,
 			hidden : true
 		// flex : 1,
 		}, {
 			text : 'Force Zero Scale',
-			dataIndex : 'forceZeroScale',
+			dataIndex : 'isForceZeroScale',
 			minWidth : 100,
 			hidden : true
 		// flex : 1,
@@ -167,37 +169,37 @@ Ext.define('CapsPay.view.mainview.client.projects.Projects', {
 		// flex : 1,
 		}, {
 			text : 'Am Job Num',
-			dataIndex : 'amJobNum',
+			dataIndex : 'amJobNumber',
 			minWidth : 100,
 			hidden : true
 		// flex : 1,
 		}, {
-			text : 'Idtracking Key Set',
-			dataIndex : 'idtrackingKeySet',
+			text : 'Tracking Key Set Id',
+			dataIndex : 'trackingKeySetId',
 			minWidth : 100,
 			hidden : true
 		// flex : 1,
 		}, {
-			text : 'Idunion Jurisdiction',
-			dataIndex : 'idunionJurisdiction',
+			text : 'Union Jurisdiction Id',
+			dataIndex : 'hireLocationId',
 			minWidth : 100,
 			hidden : true
 		// flex : 1,
 		}, {
 			text : 'Wcomp Type Code',
-			dataIndex : 'wcompTypeCode',
+			dataIndex : 'workersCompensationTypeCode',
 			minWidth : 100,
 			hidden : true
 		// flex : 1,
 		}, {
 			text : 'AllowPayBelowScale',
-			dataIndex : 'allowPayBelowScale',
+			dataIndex : 'isAllowPayBelowScale',
 			minWidth : 100,
 			hidden : true
 		// flex : 1,
 		}, {
 			text : 'AmDept',
-			dataIndex : 'amDept',
+			dataIndex : 'amDepartment',
 			minWidth : 100,
 			hidden : true
 		// flex : 1,
@@ -209,7 +211,7 @@ Ext.define('CapsPay.view.mainview.client.projects.Projects', {
 		// flex : 1,
 		}, {
 			text : 'Option To Waive Mp',
-			dataIndex : 'optionToWaiveMp',
+			dataIndex : 'isOptionToWaiveMP',
 			minWidth : 100,
 			hidden : true
 		// flex : 1,
@@ -365,7 +367,7 @@ Ext.define('CapsPay.view.mainview.client.projects.Projects', {
 		// flex : 1,
 		}, {
 			text : 'Default Work Zone',
-			dataIndex : 'workZone',
+			dataIndex : 'defaultWorkZone',
 			minWidth : 100,
 			hidden : true
 		// flex : 1,
@@ -383,19 +385,19 @@ Ext.define('CapsPay.view.mainview.client.projects.Projects', {
 		// flex : 1,
 		}, {
 			text : 'Use Costcode Mapping',
-			dataIndex : 'useCostcodeMapping',
+			dataIndex : 'isUseCostCodeMapping',
 			minWidth : 100,
 			hidden : true
 		// flex : 1,
 		}, {
 			text : 'Travel At Ot Prem Rate',
-			dataIndex : 'travelAtOtPremRate',
+			dataIndex : 'isTravelAtOTpremiumRate',
 			minWidth : 100,
 			hidden : true
 		// flex : 1,
 		}, {
 			text : 'Default On Prod',
-			dataIndex : 'defaultOnProd',
+			dataIndex : 'isDefaulOnProd',
 			minWidth : 100,
 			hidden : true
 		// flex : 1,
@@ -424,8 +426,8 @@ Ext.define('CapsPay.view.mainview.client.projects.Projects', {
 			hidden : true
 		// flex : 1,
 		}, {
-			text : 'ID Report Group',
-			dataIndex : 'idReportGroup',
+			text : 'Report Group Id',
+			dataIndex : 'reportGroupId',
 			minWidth : 100,
 			hidden : true
 		// flex : 1,
@@ -443,13 +445,13 @@ Ext.define('CapsPay.view.mainview.client.projects.Projects', {
 		// flex : 1,
 		}, {
 			text : 'Client/Production Job Number',
-			dataIndex : 'idclientProdJobNum',
+			dataIndex : 'clientProductionJobNumberId',
 			minWidth : 100,
 			hidden : true
 		// flex : 1,
 		}, {
 			text : 'Client Billing Contact',
-			dataIndex : 'idClientBillingContact',
+			dataIndex : 'clientBillingContactId',
 			minWidth : 100,
 			hidden : true
 		// flex : 1,
@@ -593,79 +595,79 @@ Ext.define('CapsPay.view.mainview.client.projects.Projects', {
 		// flex : 1,
 		}, {
 			text : 'Tk 1 Val',
-			dataIndex : 'tk1Val',
+			dataIndex : 'defaultTK1Value',
 			minWidth : 100,
 			hidden : true
 		// flex : 1,
 		}, {
 			text : 'Tk 2 Val',
-			dataIndex : 'tk2Val',
+			dataIndex : 'defaultTK2Value',
 			minWidth : 100,
 			hidden : true
 		// flex : 1,
 		}, {
 			text : 'Tk 3 Val',
-			dataIndex : 'tk3Val',
+			dataIndex : 'defaultTK3Value',
 			minWidth : 100,
 			hidden : true
 		// flex : 1,
 		}, {
 			text : 'Tk 4 Val',
-			dataIndex : 'tk4Val',
+			dataIndex : 'defaultTK4Value',
 			minWidth : 100,
 			hidden : true
 		// flex : 1,
 		}, {
 			text : 'Tk 5 Val',
-			dataIndex : 'tk5Val',
+			dataIndex : 'defaultTK5Value',
 			minWidth : 100,
 			hidden : true
 		// flex : 1,
 		}, {
 			text : 'Tk 6 Val',
-			dataIndex : 'tk6Val',
+			dataIndex : 'defaultTK6Value',
 			minWidth : 100,
 			hidden : true
 		// flex : 1,
 		}, {
 			text : 'Tk 7 Val',
-			dataIndex : 'tk7Val',
+			dataIndex : 'defaultTK7Value',
 			minWidth : 100,
 			hidden : true
 		// flex : 1,
 		}, {
 			text : 'Tk 8 Val',
-			dataIndex : 'tk8Val',
+			dataIndex : 'defaultTK8Value',
 			minWidth : 100,
 			hidden : true
 		// flex : 1,
 		}, {
 			text : 'Tk 9 Val',
-			dataIndex : 'tk9Val',
+			dataIndex : 'defaultTK9Value',
 			minWidth : 100,
 			hidden : true
 		// flex : 1,
 		}, {
 			text : 'Tk 10 Val',
-			dataIndex : 'tk10Val',
+			dataIndex : 'defaultTK10Value',
 			minWidth : 100,
 			hidden : true
 		// flex : 1,
 		}, {
 			text : 'WC Group',
-			dataIndex : 'idWcGroup',
+			dataIndex : 'wcGroupId',
 			minWidth : 100,
 			hidden : true
 		// flex : 1,
 		}, {
 			text : 'Cost Group',
-			dataIndex : 'idcostGroup',
+			dataIndex : 'costGroupId',
 			minWidth : 100,
 			hidden : true
 		// flex : 1,
 		}, {
 			text : 'isCfwtExempt',
-			dataIndex : 'isCfwtExempt',
+			dataIndex : 'isCFWTExempt',
 			minWidth : 100,
 			hidden : true
 		// flex : 1,
@@ -682,19 +684,12 @@ Ext.define('CapsPay.view.mainview.client.projects.Projects', {
 			hidden : true
 		// flex : 1,
 		}
-		// ,{
-		// text : 'isVacationAccrual',
-		// dataIndex : '',
-		// minWidth : 100,
-		// hidden : true
-		// // flex : 1,
-		// }
 		],
 		bind : {
 			store : '{projectsList}'
 		},
-		flex : 1,
-		split : true
+		flex : 1
+//		split : true
 	}, {
 		xtype : 'client-projectsform',
 		url : '',

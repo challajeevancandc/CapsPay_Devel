@@ -11,19 +11,24 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsForm', {
 	xtype : 'client-projectsform',
 	autoScroll : true,
 	bodyPadding : 10,
-	defaults : {
-		xtype : 'customtextfield',
-		layout : 'anchor',
-		labelWidth : 160
+	layout : {
+		type : 'vbox',
+		align : 'stretch',
+		pack : 'start'
+	},
+	fieldDefaults :{
+		labelWidth : 160,
+		labelSeparator : '',
+		anchor : '100%'
 	},
 	items : [
 	/* hidden field value is used to save the form */
 	{
-		fieldLabel : 'IdProjects',
+		fieldLabel : 'Project Id',
 		anchor : '40%',
 		maxLength : 15,
 		hidden : true,
-		name : 'id'
+		name : 'projectId'
 	}, {
 		xtype : 'customtextfield',
 		fieldLabel : 'UpdateCount',
@@ -31,315 +36,300 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsForm', {
 		name : 'updateCount'
 	},
 	/* end */
+	
 	{
 		xtype : 'fieldcontainer',
-		anchor : '100%',
 		layout : 'hbox',
-		items : [ {
+		items : [{
 			xtype : 'customtextfield',
 			fieldLabel : 'Project Name',
-			labelWidth : 160,
-			width : '43%',
-			maxWidth : 440,
-			maxLength : 45,
+			width : '50%',
+			maxWidth : 470,
 			allowBlank : false,
-			name : 'projName'
-		}, {
-			xtype : 'customnumberfield',
+			name : 'projectName'
+    	}, {
+    		xtype : 'customtextfield',
 			fieldLabel : 'Job Number',
-			labelWidth : 120,
-			margin : '0 0 0 10',
-			width : '20%',
-			maxWidth : 200,
+			labelWidth : 90,
 			maxLength : 20,
+			maxWidth : 170,
+			width : '20%',
+			margin : '0 0 0 10',
 			name : 'jobNumber'
 		} ]
-	}, {
+	},
+	{
 		xtype : 'customtextarea',
 		fieldLabel : 'Description',
 		allowBlank : false,
-		anchor : '70%',
 		maxWidth : 650,
 		maxLength : 255,
 		name : 'description'
-	}, {
-		xtype : 'fieldcontainer',
-		anchor : '100%',
+	},
+	{
+		xtype : 'container',
 		layout : 'hbox',
-		defaults : {
-			xtype : 'checkbox',
-			inputValue : 1,
-			uncheckedValue : 0
-		},
-		items : [ {
+		anchor : '100%',
+		margin : '0 0 5 0',
+		items : [{
 			xtype : 'combo',
-			selectOnFocus : true,
 			fieldLabel : 'Project Type',
-			labelWidth : 160,
-			width : '40%',
-			maxWidth : 400,
-			allowBlank : false,
+			width : '50%',
+			maxWidth : 470,
 			name : 'contractType'
-		}, {
+    	}, {
+    		xtype : 'checkbox',
 			fieldLabel : 'Option To Waive MP',
-			labelWidth : 130,
+			labelWidth : 120,
+			maxWidth : 150,
+			inputValue : 1,
+			uncheckedValue : 0,
+			width : '15%',
 			margin : '0 0 0 10',
-			name : 'optionToWaiveMp'
+			name : 'isOptionToWaiveMP'
 		}, {
+    		xtype : 'checkbox',
 			fieldLabel : 'CWFT Exempt',
 			labelWidth : 100,
-			margin : '0 0 0 10',
-			name : 'isCfwtExempt'
+			inputValue : 1,
+			uncheckedValue : 0,
+			maxWidth : 110,
+			width : '15%',
+			margin : '0 0 0 20',
+			name : 'isCFWTExempt'
 		}, {
+    		xtype : 'checkbox',
 			fieldLabel : 'Sick Time Accrual',
+			labelWidth : 110,
+			inputValue : 1,
+			uncheckedValue : 0,
 			checked : true,
-			labelWidth : 120,
-			margin : '0 0 0 10',
+			maxWidth : 110,
+			width : '15%',
+			margin : '0 0 0 20',
 			name : 'isSickTimeAccrual'
 		} ]
-	}, {
+	},
+	{
 		xtype : 'fieldcontainer',
-		anchor : '100%',
 		layout : 'hbox',
-		items : [ {
+		margin : '0 0 5 0',
+		items : [{
 			xtype : 'combo',
-			selectOnFocus : true,
 			fieldLabel : 'Project Location 1',
-			labelWidth : 160,
-			width : '30%',
-			maxWidth : 300,
+			width : '40%',
+			maxWidth : 350,
 			name : ''
-		}, {
-			xtype : 'numberfield',
+    	}, {
+    		xtype : 'numberfield',
 			fieldLabel : 'Zip1',
 			hideTrigger : true,
 			labelWidth : 40,
-			width : '15%',
-			maxWidth : 150,
 			maxLength : 20,
+			maxWidth : 110,
+			width : '20%',
+			decimalPrecision : 0,
 			margin : '0 0 0 10',
 			name : ''
 		}, {
 			xtype : 'combo',
-			selectOnFocus : true,
 			fieldLabel : 'Project Location 2',
 			labelWidth : 120,
 			width : '30%',
-			maxWidth : 300,
 			margin : '0 0 0 10',
+			maxWidth : 320,
 			name : ''
-		}, {
-			xtype : 'numberfield',
+    	}, {
+    		xtype : 'numberfield',
 			fieldLabel : 'Zip2',
-			labelWidth : 40,
 			hideTrigger : true,
-			width : '15%',
-			maxWidth : 150,
+			labelWidth : 40,
 			maxLength : 20,
+			maxWidth : 110,
+			width : '20%',
+			decimalPrecision : 0,
 			margin : '0 0 0 10',
 			name : ''
-		}]
-	}, {
+		} ]
+	},
+	{
 		xtype : 'fieldcontainer',
-		anchor : '100%',
 		layout : 'hbox',
-		items : [ {
+		items : [{
 			xtype : 'combo',
-			selectOnFocus : true,
 			fieldLabel : 'Project Location 3',
-			labelWidth : 160,
-			width : '30%',
-			maxWidth : 300,
+			width : '40%',
+			maxWidth : 350,
 			name : ''
-		}, {
-			xtype : 'numberfield',
-			fieldLabel : 'Zip2',
+    	}, {
+    		xtype : 'numberfield',
+			fieldLabel : 'Zip3',
 			hideTrigger : true,
 			labelWidth : 40,
-			width : '15%',
-			maxWidth : 150,
 			maxLength : 20,
+			maxWidth : 110,
+			width : '20%',
+			decimalPrecision : 0,
 			margin : '0 0 0 10',
 			name : ''
 		}, {
 			xtype : 'combo',
-			selectOnFocus : true,
 			fieldLabel : 'Project Location 4',
 			labelWidth : 120,
 			width : '30%',
-			maxWidth : 300,
 			margin : '0 0 0 10',
+			maxWidth : 320,
 			name : ''
-		}, {
-			xtype : 'numberfield',
+    	}, {
+    		xtype : 'numberfield',
 			fieldLabel : 'Zip4',
-			labelWidth : 40,
 			hideTrigger : true,
-			width : '15%',
-			maxWidth : 150,
+			labelWidth : 40,
 			maxLength : 20,
+			maxWidth : 110,
+			width : '20%',
+			decimalPrecision : 0,
 			margin : '0 0 0 10',
 			name : ''
 		} ]
-	}, {
+	},
+	{
 		xtype : 'customtextfield',
 		fieldLabel : 'Project Coordinator Name',
-		width : '43%',
-		maxWidth : 440,
+		allowBlank : false,
+		maxWidth : 470,
 		maxLength : 45,
 		name : 'contactName'
-	}, {
-		xtype : 'fieldcontainer',
-		fieldLabel : 'Default In/Out times',
-		layout : 'hbox',
-		hidden:true,
-		defaults : {
-		// padding : '0 0 0 10'
-		},
-		items : [ {
-			xtype : 'numberfield',
-			hideTrigger : true,
-			maxWidth : 150,
-			width : '15%',
-			maxLength : 5,
-			name : 'defaultTimeIn'
-		}, {
-			xtype : 'numberfield',
-			hideTrigger : true,
-			maxWidth : 150,
-			width : '15%',
-			margin : '0 0 0 5',
-			maxLength : 5,
-			name : 'defaultTimeOut'
-		} ]
-	}, {
+	},
+	{
 		xtype : 'customtextfield',
 		fieldLabel : 'Project Coordinator Email',
-		width : '43%',
-		maxWidth : 440,
+		allowBlank : false,
+		maxWidth : 470,
 		maxLength : 90,
 		name : 'contactEmail'
 	},
 	{
 		xtype : 'fieldcontainer',
-		fieldLabel : 'Default Meal Out/In',
 		layout : 'hbox',
-		hidden:true,
-		defaults : {
-		// padding : '0 0 0 10'
-		},
-		items : [ {
-			xtype : 'numberfield',
-			hideTrigger : true,
-			maxWidth : 150,
-			width : '15%',
-			maxLength : 5,
-			name : 'defaultTimeM1Out'
-		}, {
-			xtype : 'numberfield',
-			hideTrigger : true,
-			maxWidth : 150,
-			width : '15%',
-			margin : '0 0 0 5',
-			maxLength : 5,
-			name : 'defaultTimeM1In'
-		} ]
-	},
-	{
-		xtype : 'fieldcontainer',
-		anchor : '100%',
-		layout : 'hbox',
-		items : [ {
+		items : [{
 			xtype : 'customtextfield',
 			fieldLabel : 'Project Coordinator Phone',
-			labelWidth : 160,
 			width : '30%',
 			maxWidth : 300,
-			maxLength : 15,
 			name : 'contactPhone'
-		}, {
-			xtype : 'displayfield',
+    	}, {
+    		xtype : 'displayfield',
 			fieldLabel : 'Project UserId',
-			labelWidth : 120,
+			labelWidth : 90,
+			maxWidth : 170,
+			width : '20%',
 			margin : '0 0 0 10',
 			name : 'projectUserId'
 		} ]
-	}, {
+	},
+	{
 		xtype : 'box',
 		hidden : false,
 		autoEl : {
 			tag : 'hr'
 		}
-	}, {
-		xtype : 'fieldcontainer',
-		anchor : '100%',
+	}, 
+	{
+		xtype : 'container',
 		layout : 'hbox',
-		defaults : {
+		anchor : '100%',
+		margin : '0 0 5 0',
+		items : [{
 			xtype : 'checkbox',
+			fieldLabel : 'Waive Mp',
+			width : '30%',
+			labelWidth : 140,
 			inputValue : 1,
-			uncheckedValue : 0
-		},
-		items : [ {
-			fieldLabel : 'Waive Up',
-			labelWidth : 135,
-//			hidden : true,
-			name : 'waiveMp'
-		}, {
-			xtype : 'displayfield',
-			fieldLabel : 'Blank',
-			labelWidth : 170,
-			hidden:true,
-			labelStyle : 'visibility:hidden;'
-		}, {
-			xtype : 'tbspacer',
-			width : 3
-		}, {
+			uncheckedValue : 0,
+			maxWidth : 250,
+			name : 'isWaiveMP'
+    	}, {
+    		xtype : 'checkbox',
 			fieldLabel : 'Ignore Premium OT',
-			labelWidth : 135,
-			margin : '0 0 0 10',
-			name : 'ignorePremiumOt'
-		}, {
-			fieldLabel : 'Force Zero Scale',
-			labelWidth : 140,
-			margin : '0 0 0 10',
-			name : 'forceZeroScale'
-		}, {
-			fieldLabel : 'Use Costcode Mapping',
-			labelWidth : 150,
-			disabled : true,
-			margin : '0 0 0 10',
-			name : 'useCostcodeMapping'
-		} ]
-	}, {
-		xtype : 'fieldcontainer',
-		anchor : '100%',
-		layout : 'hbox',
-		defaults : {
-			xtype : 'checkbox',
+			labelWidth : 120,
+			maxWidth : 120,
 			inputValue : 1,
-			uncheckedValue : 0
-		},
-		items : [ {
-			fieldLabel : 'Use French Hours',
-			labelWidth : 140,
-			name : 'useFrenchHours'
-		}, {
-			fieldLabel : 'Allow Walking Meals',
-			labelWidth : 135,
+			uncheckedValue : 0,
+			width : '20%',
 			margin : '0 0 0 10',
-			name : 'allowWalkingMeals'
+			name : 'isIgnorePremiumOT'
 		}, {
-			fieldLabel : 'Allow Pay Below Scale',
-			labelWidth : 140,
-			margin : '0 0 0 10',
-			name : 'allowPayBelowScale'
+    		xtype : 'checkbox',
+			fieldLabel : 'Force Zero Scale',
+			labelWidth : 130,
+			inputValue : 1,
+			uncheckedValue : 0,
+			maxWidth : 130,
+			width : '25%',
+			margin : '0 0 0 30',
+			name : 'isForceZeroScale'
 		}, {
-			fieldLabel : 'Travel at OT Prem Rate',
-			labelWidth : 150,
-			margin : '0 0 0 10',
-			name : 'travelAtOtPremRate'
+    		xtype : 'checkbox',
+			fieldLabel : 'Use Costcode Mapping',
+			labelWidth : 130,
+			inputValue : 1,
+			uncheckedValue : 0,
+			checked : true,
+			maxWidth : 110,
+			width : '20%',
+			margin : '0 0 0 30',
+			name : 'isUseCostCodeMapping'
 		} ]
-	}, {
+	},
+	{
+		xtype : 'container',
+		layout : 'hbox',
+		anchor : '100%',
+		margin : '0 0 5 0',
+		items : [{
+			xtype : 'checkbox',
+			fieldLabel : 'Use French Hours',
+			width : '30%',
+			labelWidth : 140,
+			inputValue : 1,
+			uncheckedValue : 0,
+			maxWidth : 250,
+			name : 'isUseFrenchHours'
+    	}, {
+    		xtype : 'checkbox',
+			fieldLabel : 'Aloow Walking Meals',
+			labelWidth : 120,
+			maxWidth : 120,
+			checked : true,
+			inputValue : 1,
+			uncheckedValue : 0,
+			width : '20%',
+			margin : '0 0 0 10',
+			name : 'isAllowWalkingMeals'
+		}, {
+    		xtype : 'checkbox',
+			fieldLabel : 'Allow Pay Below Scale',
+			labelWidth : 130,
+			inputValue : 1,
+			uncheckedValue : 0,
+			maxWidth : 130,
+			width : '25%',
+			margin : '0 0 0 30',
+			name : 'isAllowPayBelowScale'
+		}, {
+    		xtype : 'checkbox',
+			fieldLabel : 'Travel at OT Prem Rate',
+			labelWidth : 130,
+			inputValue : 1,
+			uncheckedValue : 0,
+			maxWidth : 110,
+			width : '20%',
+			margin : '0 0 0 30',
+			name : 'isTravelAtOTpremiumRate'
+		} ]
+	},
+	{
 		xtype : 'fieldcontainer',
 		anchor : '100%',
 		layout : 'hbox',
@@ -359,14 +349,14 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsForm', {
 			width : '30%',
 			maxWidth : 300,
 			margin : '0 0 0 10',
-			name : 'idtrackingKeySet'
+			name : 'trackingKeySetId'
 		}, {
 			fieldLabel : 'Default Work Zone',
 			labelWidth : 120,
 			width : '30%',
 			maxWidth : 300,
 			margin : '0 0 0 10',
-			name : 'workZone'
+			name : 'defaultWorkZone'
 		} ]
 	}, {
 		xtype : 'fieldcontainer',
@@ -380,7 +370,7 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsForm', {
 			labelWidth : 140,
 			width : '25%',
 			maxWidth : 250,
-			name : 'amDept'
+			name : 'amDepartment'
 		}, {
 			fieldLabel : 'Category',
 			labelWidth : 110,
@@ -404,7 +394,7 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsForm', {
 			width : '30%',
 			maxWidth : 300,
 			margin : '0 0 0 10',
-			name : 'idcostGroup'
+			name : 'costGroupId'
 		} ]
 	}, {
 		xtype : 'fieldcontainer',
@@ -428,7 +418,7 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsForm', {
 			listConfig : {
 				minWidth : 150
 			},
-			name : ''
+			name : 'budget'
 		}, {
 			fieldLabel : 'Hiring Location',
 			labelWidth : 110,
@@ -445,7 +435,7 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsForm', {
 			bind : {
 				store : '{hireLocationList}'
 			},
-			name : 'budget'
+			name : 'hireLocationId'
 		}, {
 			fieldLabel : 'Project Special Rule',
 			labelWidth : 120,
@@ -476,14 +466,14 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsForm', {
 			labelWidth : 140,
 			width : '25%',
 			maxWidth : 250,
-			name : 'idReportGroup'
+			name : 'reportGroupId'
 		}, {
 			fieldLabel : 'Billing Contact',
 			labelWidth : 110,
 			width : '30%',
 			maxWidth : 300,
 			margin : '0 0 0 10',
-			name : 'idClientBillingContact'
+			name : 'clientBillingContactId'
 		} ]
 	}, {
 		xtype : 'fieldcontainer',
@@ -502,7 +492,7 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsForm', {
 			width : '25%',
 			maxWidth : 250,
 			maxLength : 8,
-			name : 'amJobNum'
+			name : 'amJobNumber'
 		}, {
 			xtype : 'displayfield',
 			fieldLabel : 'Blank',
@@ -515,12 +505,16 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsForm', {
 			fieldLabel : 'Default On-Prod',
 			labelWidth : 120,
 			margin : '0 0 0 10',
-			name : 'defaultOnProd'
+			width : '25%',
+			maxWidth : 150,
+			name : 'isDefaulOnProd'
 		}, {
 			fieldLabel : 'No Billing Cutoffs',
 			labelWidth : 120,
-			// margin : '0 0 0 10',
-			name : 'isNoBillingCutoffs'
+			margin : '0 0 0 10',
+			width : '25%',
+			maxWidth : 150,
+			name : 'isNoBillingCutOffs'
 		} ]
 	}, {
 		xtype : 'fieldcontainer',
@@ -538,16 +532,20 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsForm', {
 			labelWidth : 140,
 			width : '56%',
 			maxWidth : 560,
-			name : 'idWcGroup'
+			name : 'wcGroupId'
 		}, {
 			fieldLabel : 'Earning Type is Session',
 			labelWidth : 120,
 			margin : '0 0 0 10',
+			width : '25%',
+			maxWidth : 150,
 			name : 'isSession'
 		}, {
 			fieldLabel : 'Active',
 			labelWidth : 120,
-			// margin : '0 0 0 10',
+			margin : '0 0 0 10',
+			width : '25%',
+			maxWidth : 150,
 			name : 'isActive'
 		} ]
 	}, {
@@ -570,8 +568,9 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsForm', {
 			width : '30%',
 			maxWidth : 300,
 			margin : '0 0 0 10',
-			name : 'idclientProdJobNum'
+			name : 'clientProductionJobNumberId'
 		}, {
+			xtype : 'textfield',
 			fieldLabel : 'Signatory Number',
 			labelWidth : 120,
 			width : '25%',
@@ -595,13 +594,14 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsForm', {
 		// anchor : '80%',
 		items : [ {
 			xtype : 'displayfield',
+			labelWidth : 140,
 			fieldLabel : 'Last updated By'
 		}, {
 			xtype : 'tbspacer',
 			width : 5
 		}, {
 			xtype : 'displayfield',
-			name : 'updateUser'
+			name : 'userId'
 		}, {
 			xtype : 'tbspacer',
 			width : 50
