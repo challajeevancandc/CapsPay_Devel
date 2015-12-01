@@ -23,25 +23,16 @@ public class Project implements Serializable {
 	private Long reportGroupId;
 
 	@Column(name = "idclient_prod_job_num")
-	private Long clientProductionJobNumber;
+	private Long clientProductionJobNumberId;
 
 	@Column(name = "idClient_billing_contact")
-	private Long clientBillingcontractId;
+	private Long clientBillingContactId;
 
 	@Column(name = "idwc_group")
 	private Long wcGroupId;
 
 	@Column(name = "idcost_group")
 	private Long costGroupId;
-
-	@Column(name = "am_job_num")
-	private Long amJobNumber;
-
-	@Column(name = "idUnion_jurisdiction")
-	private Long unionJurisdictionId;// Location Id
-
-	@Column(name = "iddisk_format")
-	private Long diskFormatId;
 
 	@Column(name = "Proj_Name")
 	private String projectName;
@@ -53,16 +44,16 @@ public class Project implements Serializable {
 	private String signatoryNumber;
 
 	@Column(name = "Contact_Name")
-	private String contractName;
+	private String contactName;
 
 	@Column(name = "description")
 	private String description;
 
 	@Column(name = "Contact_Phone")
-	private String contractPhone;
+	private String contactPhone;
 
 	@Column(name = "Contact_Email")
-	private String contractEmail;
+	private String contactEmail;
 
 	@Column(name = "contract_type")
 	private String contractType;
@@ -75,16 +66,70 @@ public class Project implements Serializable {
 
 	@Column(name = "project_special_rule")
 	private String projectSpecialRule;
+	
+	@Column(name = "start_of_producers_week")
+	private String startOfProducersWeek;
 
-	@Column(name = "credit_terms")
-	private String creditTerms;
+	@Column(name = "principal_photo_start_date")
+	private String principalPhotoStartDate;
+	
+	@Column(name = "use_french_hours")
+	private int isUseFrenchHours;
+
+	@Column(name = "allow_walking_meals")
+	private int isAllowWalkingMeals;
+
+	@Column(name = "option_to_waive_MP")
+	private int isOptionToWaiveMP;
+
+	@Column(name = "waive_MP")
+	private int isWaiveMP;
+
+	@Column(name = "ignore_premium_OT")
+	private int isIgnorePremiumOT;
+
+	@Column(name = "travel_at_OT_prem_rate")
+	private int isTravelAtOTpremiumRate;
+
+	@Column(name = "force_zero_scale")
+	private int isForceZeroScale;
+	
+	@Column(name = "am_job_num")
+	private Long amJobNumber;
+
+	@Column(name = "idUnion_jurisdiction")
+	private Long hireLocationId;// Location Id
 
 	@Column(name = "wcomp_type_code")
 	private String workersCompensationTypeCode;
 
+	@Column(name = "allow_pay_below_scale")
+	private int isAllowPayBelowScale;
+
+	@Column(name = "use_costcode_mapping")
+	private int isUseCostCodeMapping;
+	
+	@Column(name = "am_dept")
+	private String amDepartment;
+	
 	@Column(name = "default_work_zone")
 	private String defaultWorkZone;
+	
+	@Column(name = "default_on_prod")
+	private int isDefaulOnProd;
 
+	@Column(name = "default_time_in")
+	private BigDecimal defaultTimeIn;
+
+	@Column(name = "default_time_m1_out")
+	private BigDecimal defaultTimeM1Out;
+
+	@Column(name = "default_time_m1_in")
+	private BigDecimal defaultTimeM1In;
+
+	@Column(name = "default_time_out")
+	private BigDecimal defaultTimeOut;
+	
 	@Column(name = "default_tk1_val")
 	private String defaultTK1Value;
 
@@ -114,61 +159,7 @@ public class Project implements Serializable {
 
 	@Column(name = "default_tk10_val")
 	private String defaultTK10Value;
-
-	@Column(name = "am_dept")
-	private String amDepartment;
-
-	@Column(name = "check_stub_detail")
-	private String checkStubDetail;
-
-	@Column(name = "start_of_producers_week")
-	private Date startOfProducersWeek;
-
-	@Column(name = "principal_photo_start_date")
-	private Date principalPhotoStartDate;
-
-	@Column(name = "default_time_in")
-	private BigDecimal defaultTimeIn;
-
-	@Column(name = "default_time_m1_out")
-	private BigDecimal defaultTimeM1Out;
-
-	@Column(name = "default_time_m1_in")
-	private BigDecimal defaultTimeM1In;
-
-	@Column(name = "default_time_out")
-	private BigDecimal defaultTimeOut;
-
-	@Column(name = "use_french_hours")
-	private int isUseFrenchHours;
-
-	@Column(name = "allow_walking_meals")
-	private int isAllowWalkingMeals;
-
-	@Column(name = "option_to_waive_MP")
-	private int isOptionToWaiveMP;
-
-	@Column(name = "waive_MP")
-	private int isWaiveMP;
-
-	@Column(name = "ignore_premium_OT")
-	private int isIgnorePremiumOT;
-
-	@Column(name = "travel_at_OT_prem_rate")
-	private int isTravelAtOTpremiumRate;
-
-	@Column(name = "force_zero_scale")
-	private int isForceZeroScale;
-
-	@Column(name = "default_on_prod")
-	private int isDefaulOnProd;
-
-	@Column(name = "allow_pay_below_scale")
-	private int isAllowPayBelowScale;
-
-	@Column(name = "use_costcode_mapping")
-	private int isUseCostCodeMapping;
-
+	
 	@Column(name = "allow_client_use")
 	private int isAllowClientUse;
 
@@ -184,6 +175,9 @@ public class Project implements Serializable {
 	@Column(name = "is_send_check_to_client")
 	private int isSendCheckToClient;
 
+	@Column(name = "check_stub_detail")
+	private String checkStubDetail;
+
 	@Column(name = "is_email_reports_to_client")
 	private int isEmailReportsToClient;
 
@@ -198,16 +192,22 @@ public class Project implements Serializable {
 
 	@Column(name = "is_internal_use")
 	private int isInternalUse;
+	
+	@Column(name = "is_session")
+	private int isSession;
 
 	@Column(name = "is_cfwt_exempt")
 	private int isCFWTExempt;
 
 	@Column(name = "is_sick_time_accrual")
 	private int isSickTimeAccrual;
-
-	@Column(name = "is_session")
-	private int isSession;
-
+	
+	@Column(name = "credit_terms")
+	private String creditTerms;
+	
+	@Column(name = "iddisk_format")
+	private Long diskFormatId;
+	
 	@Column(name = "Deleted")
 	private int deleted = 0;
 
@@ -215,7 +215,7 @@ public class Project implements Serializable {
 	private int updateCount = 0;
 
 	@Column(name = "update_datetime")
-	private Date updateDateTime = new Date();
+	private Date updateDatetime;
 
 	@Column(name = "update_user")
 	private Long updateUser;
@@ -252,20 +252,20 @@ public class Project implements Serializable {
 		this.reportGroupId = reportGroupId;
 	}
 
-	public Long getClientProductionJobNumber() {
-		return clientProductionJobNumber;
+	public Long getClientProductionJobNumberId() {
+		return clientProductionJobNumberId;
 	}
 
-	public void setClientProductionJobNumber(Long clientProductionJobNumber) {
-		this.clientProductionJobNumber = clientProductionJobNumber;
+	public void setClientProductionJobNumberId(Long clientProductionJobNumberId) {
+		this.clientProductionJobNumberId = clientProductionJobNumberId;
 	}
 
-	public Long getClientBillingcontractId() {
-		return clientBillingcontractId;
+	public Long getClientBillingContactId() {
+		return clientBillingContactId;
 	}
 
-	public void setClientBillingcontractId(Long clientBillingcontractId) {
-		this.clientBillingcontractId = clientBillingcontractId;
+	public void setClientBillingContactId(Long clientBillingContactId) {
+		this.clientBillingContactId = clientBillingContactId;
 	}
 
 	public Long getWcGroupId() {
@@ -282,30 +282,6 @@ public class Project implements Serializable {
 
 	public void setCostGroupId(Long costGroupId) {
 		this.costGroupId = costGroupId;
-	}
-
-	public Long getAmJobNumber() {
-		return amJobNumber;
-	}
-
-	public void setAmJobNumber(Long amJobNumber) {
-		this.amJobNumber = amJobNumber;
-	}
-
-	public Long getUnionJurisdictionId() {
-		return unionJurisdictionId;
-	}
-
-	public void setUnionJurisdictionId(Long unionJurisdictionId) {
-		this.unionJurisdictionId = unionJurisdictionId;
-	}
-
-	public Long getDiskFormatId() {
-		return diskFormatId;
-	}
-
-	public void setDiskFormatId(Long diskFormatId) {
-		this.diskFormatId = diskFormatId;
 	}
 
 	public String getProjectName() {
@@ -332,12 +308,12 @@ public class Project implements Serializable {
 		this.signatoryNumber = signatoryNumber;
 	}
 
-	public String getContractName() {
-		return contractName;
+	public String getContactName() {
+		return contactName;
 	}
 
-	public void setContractName(String contractName) {
-		this.contractName = contractName;
+	public void setContactName(String contactName) {
+		this.contactName = contactName;
 	}
 
 	public String getDescription() {
@@ -348,20 +324,20 @@ public class Project implements Serializable {
 		this.description = description;
 	}
 
-	public String getContractPhone() {
-		return contractPhone;
+	public String getContactPhone() {
+		return contactPhone;
 	}
 
-	public void setContractPhone(String contractPhone) {
-		this.contractPhone = contractPhone;
+	public void setContactPhone(String contactPhone) {
+		this.contactPhone = contactPhone;
 	}
 
-	public String getContractEmail() {
-		return contractEmail;
+	public String getContactEmail() {
+		return contactEmail;
 	}
 
-	public void setContractEmail(String contractEmail) {
-		this.contractEmail = contractEmail;
+	public void setContactEmail(String contactEmail) {
+		this.contactEmail = contactEmail;
 	}
 
 	public String getContractType() {
@@ -396,12 +372,92 @@ public class Project implements Serializable {
 		this.projectSpecialRule = projectSpecialRule;
 	}
 
-	public String getCreditTerms() {
-		return creditTerms;
+	public String getStartOfProducersWeek() {
+		return startOfProducersWeek;
 	}
 
-	public void setCreditTerms(String creditTerms) {
-		this.creditTerms = creditTerms;
+	public void setStartOfProducersWeek(String startOfProducersWeek) {
+		this.startOfProducersWeek = startOfProducersWeek;
+	}
+
+	public String getPrincipalPhotoStartDate() {
+		return principalPhotoStartDate;
+	}
+
+	public void setPrincipalPhotoStartDate(String principalPhotoStartDate) {
+		this.principalPhotoStartDate = principalPhotoStartDate;
+	}
+
+	public int getIsUseFrenchHours() {
+		return isUseFrenchHours;
+	}
+
+	public void setIsUseFrenchHours(int isUseFrenchHours) {
+		this.isUseFrenchHours = isUseFrenchHours;
+	}
+
+	public int getIsAllowWalkingMeals() {
+		return isAllowWalkingMeals;
+	}
+
+	public void setIsAllowWalkingMeals(int isAllowWalkingMeals) {
+		this.isAllowWalkingMeals = isAllowWalkingMeals;
+	}
+
+	public int getIsOptionToWaiveMP() {
+		return isOptionToWaiveMP;
+	}
+
+	public void setIsOptionToWaiveMP(int isOptionToWaiveMP) {
+		this.isOptionToWaiveMP = isOptionToWaiveMP;
+	}
+
+	public int getIsWaiveMP() {
+		return isWaiveMP;
+	}
+
+	public void setIsWaiveMP(int isWaiveMP) {
+		this.isWaiveMP = isWaiveMP;
+	}
+
+	public int getIsIgnorePremiumOT() {
+		return isIgnorePremiumOT;
+	}
+
+	public void setIsIgnorePremiumOT(int isIgnorePremiumOT) {
+		this.isIgnorePremiumOT = isIgnorePremiumOT;
+	}
+
+	public int getIsTravelAtOTpremiumRate() {
+		return isTravelAtOTpremiumRate;
+	}
+
+	public void setIsTravelAtOTpremiumRate(int isTravelAtOTpremiumRate) {
+		this.isTravelAtOTpremiumRate = isTravelAtOTpremiumRate;
+	}
+
+	public int getIsForceZeroScale() {
+		return isForceZeroScale;
+	}
+
+	public void setIsForceZeroScale(int isForceZeroScale) {
+		this.isForceZeroScale = isForceZeroScale;
+	}
+
+	public Long getAmJobNumber() {
+		return amJobNumber;
+	}
+
+	public void setAmJobNumber(Long amJobNumber) {
+		this.amJobNumber = amJobNumber;
+	}
+
+	public Long getHireLocationId() {
+		return hireLocationId;
+	}
+
+	public void setHireLocationId(Long hireLocationId) {
+		this.hireLocationId = hireLocationId;
 	}
 
 	public String getWorkersCompensationTypeCode() {
@@ -412,12 +468,76 @@ public class Project implements Serializable {
 		this.workersCompensationTypeCode = workersCompensationTypeCode;
 	}
 
+	public int getIsAllowPayBelowScale() {
+		return isAllowPayBelowScale;
+	}
+
+	public void setIsAllowPayBelowScale(int isAllowPayBelowScale) {
+		this.isAllowPayBelowScale = isAllowPayBelowScale;
+	}
+
+	public int getIsUseCostCodeMapping() {
+		return isUseCostCodeMapping;
+	}
+
+	public void setIsUseCostCodeMapping(int isUseCostCodeMapping) {
+		this.isUseCostCodeMapping = isUseCostCodeMapping;
+	}
+
+	public String getAmDepartment() {
+		return amDepartment;
+	}
+
+	public void setAmDepartment(String amDepartment) {
+		this.amDepartment = amDepartment;
+	}
+
 	public String getDefaultWorkZone() {
 		return defaultWorkZone;
 	}
 
 	public void setDefaultWorkZone(String defaultWorkZone) {
 		this.defaultWorkZone = defaultWorkZone;
+	}
+
+	public int getIsDefaulOnProd() {
+		return isDefaulOnProd;
+	}
+
+	public void setIsDefaulOnProd(int isDefaulOnProd) {
+		this.isDefaulOnProd = isDefaulOnProd;
+	}
+
+	public BigDecimal getDefaultTimeIn() {
+		return defaultTimeIn;
+	}
+
+	public void setDefaultTimeIn(BigDecimal defaultTimeIn) {
+		this.defaultTimeIn = defaultTimeIn;
+	}
+
+	public BigDecimal getDefaultTimeM1Out() {
+		return defaultTimeM1Out;
+	}
+
+	public void setDefaultTimeM1Out(BigDecimal defaultTimeM1Out) {
+		this.defaultTimeM1Out = defaultTimeM1Out;
+	}
+
+	public BigDecimal getDefaultTimeM1In() {
+		return defaultTimeM1In;
+	}
+
+	public void setDefaultTimeM1In(BigDecimal defaultTimeM1In) {
+		this.defaultTimeM1In = defaultTimeM1In;
+	}
+
+	public BigDecimal getDefaultTimeOut() {
+		return defaultTimeOut;
+	}
+
+	public void setDefaultTimeOut(BigDecimal defaultTimeOut) {
+		this.defaultTimeOut = defaultTimeOut;
 	}
 
 	public String getDefaultTK1Value() {
@@ -500,134 +620,6 @@ public class Project implements Serializable {
 		this.defaultTK10Value = defaultTK10Value;
 	}
 
-	public String getAmDepartment() {
-		return amDepartment;
-	}
-
-	public void setAmDepartment(String amDepartment) {
-		this.amDepartment = amDepartment;
-	}
-
-	public String getCheckStubDetail() {
-		return checkStubDetail;
-	}
-
-	public void setCheckStubDetail(String checkStubDetail) {
-		this.checkStubDetail = checkStubDetail;
-	}
-
-	public Date getPrincipalPhotoStartDate() {
-		return principalPhotoStartDate;
-	}
-
-	public void setPrincipalPhotoStartDate(Date principalPhotoStartDate) {
-		this.principalPhotoStartDate = principalPhotoStartDate;
-	}
-
-	public BigDecimal getDefaultTimeIn() {
-		return defaultTimeIn;
-	}
-
-	public void setDefaultTimeIn(BigDecimal defaultTimeIn) {
-		this.defaultTimeIn = defaultTimeIn;
-	}
-
-	public BigDecimal getDefaultTimeM1Out() {
-		return defaultTimeM1Out;
-	}
-
-	public void setDefaultTimeM1Out(BigDecimal defaultTimeM1Out) {
-		this.defaultTimeM1Out = defaultTimeM1Out;
-	}
-
-	public BigDecimal getDefaultTimeM1In() {
-		return defaultTimeM1In;
-	}
-
-	public void setDefaultTimeM1In(BigDecimal defaultTimeM1In) {
-		this.defaultTimeM1In = defaultTimeM1In;
-	}
-
-	public BigDecimal getDefaultTimeOut() {
-		return defaultTimeOut;
-	}
-
-	public void setDefaultTimeOut(BigDecimal defaultTimeOut) {
-		this.defaultTimeOut = defaultTimeOut;
-	}
-
-	public int getIsUseFrenchHours() {
-		return isUseFrenchHours;
-	}
-
-	public void setIsUseFrenchHours(int isUseFrenchHours) {
-		this.isUseFrenchHours = isUseFrenchHours;
-	}
-
-	public int getIsAllowWalkingMeals() {
-		return isAllowWalkingMeals;
-	}
-
-	public void setIsAllowWalkingMeals(int isAllowWalkingMeals) {
-		this.isAllowWalkingMeals = isAllowWalkingMeals;
-	}
-
-	public int getIsWaiveMP() {
-		return isWaiveMP;
-	}
-
-	public void setIsWaiveMP(int isWaiveMP) {
-		this.isWaiveMP = isWaiveMP;
-	}
-
-	public int getIsIgnorePremiumOT() {
-		return isIgnorePremiumOT;
-	}
-
-	public void setIsIgnorePremiumOT(int isIgnorePremiumOT) {
-		this.isIgnorePremiumOT = isIgnorePremiumOT;
-	}
-
-	public int getIsTravelAtOTpremiumRate() {
-		return isTravelAtOTpremiumRate;
-	}
-
-	public void setIsTravelAtOTpremiumRate(int isTravelAtOTpremiumRate) {
-		this.isTravelAtOTpremiumRate = isTravelAtOTpremiumRate;
-	}
-
-	public int getIsForceZeroScale() {
-		return isForceZeroScale;
-	}
-
-	public void setIsForceZeroScale(int isForceZeroScale) {
-		this.isForceZeroScale = isForceZeroScale;
-	}
-
-	public int getIsDefaulOnProd() {
-		return isDefaulOnProd;
-	}
-
-	public void setIsDefaulOnProd(int isDefaulOnProd) {
-		this.isDefaulOnProd = isDefaulOnProd;
-	}
-
-	public int getIsAllowPayBelowScale() {
-		return isAllowPayBelowScale;
-	}
-
-	public void setIsAllowPayBelowScale(int isAllowPayBelowScale) {
-		this.isAllowPayBelowScale = isAllowPayBelowScale;
-	}
-
-	public int getIsUseCostCodeMapping() {
-		return isUseCostCodeMapping;
-	}
-
-	public void setIsUseCostCodeMapping(int isUseCostCodeMapping) {
-		this.isUseCostCodeMapping = isUseCostCodeMapping;
-	}
-
 	public int getIsAllowClientUse() {
 		return isAllowClientUse;
 	}
@@ -658,6 +650,22 @@ public class Project implements Serializable {
 
 	public void setIsNoBillingCutOffs(int isNoBillingCutOffs) {
 		this.isNoBillingCutOffs = isNoBillingCutOffs;
+	}
+
+	public int getIsSendCheckToClient() {
+		return isSendCheckToClient;
+	}
+
+	public void setIsSendCheckToClient(int isSendCheckToClient) {
+		this.isSendCheckToClient = isSendCheckToClient;
+	}
+
+	public String getCheckStubDetail() {
+		return checkStubDetail;
+	}
+
+	public void setCheckStubDetail(String checkStubDetail) {
+		this.checkStubDetail = checkStubDetail;
 	}
 
 	public int getIsEmailReportsToClient() {
@@ -700,6 +708,14 @@ public class Project implements Serializable {
 		this.isInternalUse = isInternalUse;
 	}
 
+	public int getIsSession() {
+		return isSession;
+	}
+
+	public void setIsSession(int isSession) {
+		this.isSession = isSession;
+	}
+
 	public int getIsCFWTExempt() {
 		return isCFWTExempt;
 	}
@@ -716,12 +732,20 @@ public class Project implements Serializable {
 		this.isSickTimeAccrual = isSickTimeAccrual;
 	}
 
-	public int getIsSession() {
-		return isSession;
+	public String getCreditTerms() {
+		return creditTerms;
 	}
 
-	public void setIsSession(int isSession) {
-		this.isSession = isSession;
+	public void setCreditTerms(String creditTerms) {
+		this.creditTerms = creditTerms;
+	}
+
+	public Long getDiskFormatId() {
+		return diskFormatId;
+	}
+
+	public void setDiskFormatId(Long diskFormatId) {
+		this.diskFormatId = diskFormatId;
 	}
 
 	public int getDeleted() {
@@ -740,12 +764,12 @@ public class Project implements Serializable {
 		this.updateCount = updateCount;
 	}
 
-	public Date getUpdateDateTime() {
-		return updateDateTime;
+	public Date getUpdateDatetime() {
+		return updateDatetime;
 	}
 
-	public void setUpdateDateTime(Date updateDateTime) {
-		this.updateDateTime = updateDateTime;
+	public void setUpdateDatetime(Date updateDatetime) {
+		this.updateDatetime = updateDatetime;
 	}
 
 	public Long getUpdateUser() {
@@ -754,30 +778,6 @@ public class Project implements Serializable {
 
 	public void setUpdateUser(Long updateUser) {
 		this.updateUser = updateUser;
-	}
-
-	public Date getStartOfProducersWeek() {
-		return startOfProducersWeek;
-	}
-
-	public void setStartOfProducersWeek(Date startOfProducersWeek) {
-		this.startOfProducersWeek = startOfProducersWeek;
-	}
-
-	public int getIsOptionToWaiveMP() {
-		return isOptionToWaiveMP;
-	}
-
-	public void setIsOptionToWaiveMP(int isOptionToWaiveMP) {
-		this.isOptionToWaiveMP = isOptionToWaiveMP;
-	}
-
-	public int getIsSendCheckToClient() {
-		return isSendCheckToClient;
-	}
-
-	public void setIsSendCheckToClient(int isSendCheckToClient) {
-		this.isSendCheckToClient = isSendCheckToClient;
 	}
 
 }

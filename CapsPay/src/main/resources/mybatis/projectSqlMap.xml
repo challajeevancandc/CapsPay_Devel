@@ -1,0 +1,124 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+ 
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="projectSqlMap">
+   
+    <select id="getProjectList" parameterType="java.lang.Long" resultType="com.capspay.dto.client.ProjectDto">
+    	SELECT  t1.idProject AS projectId,
+		        t1.Proj_Name AS projectName,
+		        t1.description AS description,
+		        t1.contract_type AS contractType,
+		        t1.budget AS budget,
+		        COALESCE(t1.allow_walking_meals, 1) AS isAllowWalkingMeals,
+		        t1.waive_MP AS isWaiveMP,
+		        t1.is_no_billing_cutoffs AS isNoBillingCutOffs,
+		        t1.option_to_waive_MP AS isOptionToWaiveMP,
+		        t1.job_number AS jobNumber,
+		        t1.use_french_hours AS isUseFrenchHours,
+		        t1.ignore_premium_OT AS isIgnorePremiumOT,
+		        t1.force_zero_scale AS isForceZeroScale,
+		        t1.is_active AS isActive,
+		        t1.Contact_Name AS contactName,
+		        t1.Contact_Email AS contactEmail,
+		        t1.Contact_Phone AS contactPhone,
+		        t1.start_of_producers_week AS startOfProducersWeek,
+		        t1.am_job_num AS amJobNumber,
+		        t1.idTracking_key_set AS trackingKeySetId,
+		        t1.idClient AS clientId,
+		        COALESCE(t1.idUnion_jurisdiction, '') AS hireLocationId,
+		        t1.allow_pay_below_scale AS isAllowPayBelowScale,
+		        t1.am_dept AS amDepartment,
+		        COALESCE(t1.default_work_zone, '') AS defaultWorkZone,
+		        COALESCE(t1.default_on_prod, '0') AS isDefaulOnProd,
+		        COALESCE(t1.default_time_in, '0') AS defaultTimeIn,
+		        COALESCE(t1.default_time_m1_out, '0') AS defaultTimeM1Out,
+		        COALESCE(t1.default_time_m1_in, '0') AS defaultTimeM1In,
+		        COALESCE(t1.default_time_out, '0') AS defaultTimeOut,
+		        COALESCE(t1.project_category, '') AS projectCategory,
+		        COALESCE(t1.project_special_rule, '') AS projectSpecialRule,
+		        COALESCE(usr.user_id, '') AS projectUserId,
+		        t1.use_costcode_mapping AS isUseCostCodeMapping,
+		        t1.travel_at_OT_prem_rate AS isTravelAtOTpremiumRate,
+		        t1.DELETED AS deleted,
+		        t1.update_count AS updateCount,
+		        t1.update_datetime AS updateDatetime,
+		        t1.update_user AS updateUser,
+		        COALESCE(usr2.user_id, '') AS userId,
+		        COALESCE(pl.idProject_location, '-1') AS idProjectLocation,
+		        COALESCE(pl.idLocation, '-1') AS idLocation,
+		        COALESCE(pl.zip, '') AS locationZip,
+		        COALESCE(pl.state, '') AS locationState,
+		        COALESCE(pl.geocode, '') AS locationGeocode,
+		        COALESCE(pl.update_count, '0') AS plUpdateCount,
+		        COALESCE(t1.idReport_group, '0') AS reportGroupId,
+		        t1.principal_photo_start_date AS principalPhotoStartDate,
+		        COALESCE(t1.is_session, '1') AS isSession,
+		        COALESCE(t1.idclient_prod_job_num, 0) AS clientProductionJobNumberId,
+		        t1.signatory_number AS signatoryNumber,
+		        COALESCE(t1.idClient_billing_contact, 0) AS clientBillingContactId,
+		        COALESCE(t1.idwc_group, 0) AS wcGroupId,
+		        COALESCE(t1.idcost_group, '') AS costGroupId,
+		        COALESCE(t1.default_tk1_val, '') AS defaultTK1Value,
+		        COALESCE(t1.default_tk2_val, '') AS defaultTK2Value,
+		        COALESCE(t1.default_tk3_val, '') AS defaultTK3Value,
+		        COALESCE(t1.default_tk4_val, '') AS defaultTK4Value,
+		        COALESCE(t1.default_tk5_val, '') AS defaultTK5Value,
+		        COALESCE(t1.default_tk6_val, '') AS defaultTK6Value,
+		        COALESCE(t1.default_tk7_val, '') AS defaultTK7Value,
+		        COALESCE(t1.default_tk8_val, '') AS defaultTK8Value,
+		        COALESCE(t1.default_tk9_val, '') AS defaultTK9Value,
+		        COALESCE(t1.default_tk10_val, '') AS defaultTK10Value,
+		        COALESCE(tks.TK1_name, '') AS tk1Name,
+		        COALESCE(tks.TK1_Allow, '0') AS tk1Allow,
+		        COALESCE(tks.TK2_name, '') AS tk2Name,
+		        COALESCE(tks.TK2_Allow, '0') AS tk2Allow,
+		        COALESCE(tks.TK3_name, '') AS tk3Name,
+		        COALESCE(tks.TK3_Allow, '0') AS tk3Allow,
+		        COALESCE(tks.TK4_name, '') AS tk4Name,
+		        COALESCE(tks.TK4_Allow, '0') AS tk4Allow,
+		        COALESCE(tks.TK5_name, '') AS tk5Name,
+		        COALESCE(tks.TK5_Allow, '0') AS tk5Allow,
+		        COALESCE(tks.TK6_name, '') AS tk6Name,
+		        COALESCE(tks.TK6_Allow, '0') AS tk6Allow,
+		        COALESCE(tks.TK7_name, '') AS tk7Name,
+		        COALESCE(tks.TK7_Allow, '0') AS tk7Allow,
+		        COALESCE(tks.TK8_name, '') AS tk8Name,
+		        COALESCE(tks.TK8_Allow, '0') AS tk8Allow,
+		        COALESCE(tks.TK9_name, '') AS tk9Name,
+		        COALESCE(tks.TK9_Allow, '0') AS tk9Allow,
+		        COALESCE(tks.TK10_name, '') AS tk10Name,
+		        COALESCE(tks.TK10_Allow, '0') AS tk10Allow,
+		        batches.num_batches AS numBatches,
+		        t1.is_cfwt_exempt AS isCFWTExempt,
+		        t1.is_sick_time_accrual AS isSickTimeAccrual,
+		        t2.is_sick_time_accrual AS isSickTimeAccrualForClient,
+		        COALESCE(t1.iddisk_format, '') AS diskFormatId,
+		        COALESCE(t1.credit_terms, '') AS creditTerms
+		FROM    cl_project t1 WITH ( NOLOCK )
+		        LEFT OUTER JOIN cl_project_location pl WITH ( NOLOCK ) ON t1.idProject = pl.idProject
+		                                                              AND pl.Deleted = 0
+		        LEFT OUTER JOIN ( SELECT    idProject,
+		                                    MIN(idSecurity_user) AS idSecurity_user
+		                          FROM      sys_security_user u1 WITH ( NOLOCK )
+		                          WHERE     u1.Deleted = 0
+		                          GROUP BY  u1.idProject
+		                        ) umax ON t1.idProject = umax.idProject
+		        LEFT OUTER JOIN sys_security_user usr WITH ( NOLOCK ) ON umax.idSecurity_user = usr.idSecurity_user
+		        LEFT OUTER JOIN sys_security_user usr2 WITH ( NOLOCK ) ON usr2.idSecurity_user = t1.update_user
+		        LEFT OUTER JOIN su_tracking_key_set tks WITH ( NOLOCK ) ON t1.idTracking_key_set = tks.idTracking_key_set
+		                                                              AND tks.Deleted = 0
+		        LEFT OUTER JOIN ( SELECT    idProject,
+		                                    COUNT(*) AS num_batches
+		                          FROM      pa_batch bax WITH ( NOLOCK )
+		                          WHERE     bax.Deleted = 0
+		                          GROUP BY  idProject
+		                        ) batches ON batches.idProject = t1.idProject
+		        LEFT OUTER JOIN cl_client t2 WITH ( NOLOCK ) ON t1.idClient = t2.idClient
+		WHERE   t1.Deleted = 0
+		        AND t1.idClient = #{clientId}
+		ORDER BY t1.Proj_Name,
+		        pl.idProject_location;
+    </select>
+</mapper>
+
