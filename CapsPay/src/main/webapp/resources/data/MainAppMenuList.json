@@ -21,7 +21,7 @@
 	{'text':"Client Expense CostCodes",'leaf':true,'iconCls':"table-icon","xtype":'client-clientexpensecostcode',securableName : "AsExpenseAssignment", categoryName : 'client-category'},
 	{'text':"Client Other Pay CostCodes",'leaf':true,'iconCls':"table-icon","xtype":'client-clientotherpaycostcode',securableName : "AsOtherPayAssignment", categoryName : 'client-category'},
 	{'text':"Client Gross CostCodes",'leaf':true,'iconCls':"table-icon","xtype":'client-clientgrosscostcode',securableName : "ClClientGrossCCMapping", categoryName : 'client-category'},
-	{'text':"Projects",'leaf':true,'iconCls':"projects-icon","xtype":'client-projects',securableName : "ClProject", categoryName : 'client-category'},
+	{'text':"Projects",'leaf':true,'iconCls':"projects-icon","xtype":'client-projects',securableName : "ClProject", categoryName : 'client-category', isEorHeaderDependent : true, isClientHeaderDependent : true},
 	{'text':"Client Employees",'leaf':true,'iconCls':"table-icon","xtype":'client-clientemployees',securableName : "EmEmployee", categoryName : 'client-category'},
 	{'text':"Truck Loading Dates",'leaf':true,'iconCls':"table-icon","xtype":'client-truckloadingdate',securableName : "VenueLoadDate", categoryName : 'client-category'},
 	{'text':"Accrued Fringes",'leaf':true,'iconCls':"table-icon","xtype":'client-accruedfringes',securableName : "TcFringeAccrual", categoryName : 'client-category'}

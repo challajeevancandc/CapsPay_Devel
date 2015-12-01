@@ -25,7 +25,7 @@ Ext.define('CapsPay.model.client.Projects', {
 				type : 'int'
 			},
 			{
-				name : 'clientProdJobNumberId',
+				name : 'clientProductionJobNumberId',
 				type : 'int'
 			},
 			{
@@ -93,127 +93,139 @@ Ext.define('CapsPay.model.client.Projects', {
 				type : 'string'
 			},
 			{
-				name : 'useFrenchHours',
+				name : 'isUseFrenchHours',
 				type : 'int'
 			},
 			{
-				name : 'allowWalkingMeals',
+				name : 'isAllowWalkingMeals',
 				type : 'int'
 			},
 			{
-				name : 'optionToWaiveMp',
-				type : 'string'
-			},
-			{
-				name : 'waiveMp',
-				type : 'string'
-			},
-			{
-				name : 'ignorePremiumOt',
+				name : 'isOptionToWaiveMP',
 				type : 'int'
 			},
 			{
-				name : 'travelAtOtPremRate',
-				type : 'string'
+				name : 'isWaiveMP',
+				type : 'int'
 			},
 			{
-				name : 'forceZeroScale',
-				type : 'string'
+				name : 'isIgnorePremiumOT',
+				type : 'int'
+			},
+			{
+				name : 'isTravelAtOTpremiumRate',
+				type : 'int'
+			},
+			{
+				name : 'isForceZeroScale',
+				type : 'int'
 			},
 			{
 				name : 'amJobNumber',
-				type : 'string'
-			},
-			{
-				name : 'unionJurisdictionId',
 				type : 'int'
 			},
 			{
-				name : 'wcompTypeCode',
-				type : 'string'
-			},
-			{
-				name : 'allowPayBelowScale',
+				name : 'hireLocationId',
 				type : 'int'
 			},
 			{
-				name : 'useCostcodeMapping',
+				name : 'workersCompensationTypeCode',
+				type : 'string'
+			},
+			{
+				name : 'isAllowPayBelowScale',
 				type : 'int'
 			},
 			{
-				name : 'amDept',
+				name : 'isUseCostCodeMapping',
+				type : 'int'
+			},
+			{
+				name : 'amDepartment',
 				type : 'string'
 			},
 			{
-				name : 'workZone',
+				name : 'defaultWorkZone',
 				type : 'string'
 			},
 			{
-				name : 'defaultOnProd',
-				type : 'string'
+				name : 'isDefaulOnProd',
+				type : 'int'
 			},
 			{
 				name : 'defaultTimeIn',
-				type : 'string'
+				type : 'float'
 			},
 			{
 				name : 'defaultTimeM1Out',
-				type : 'string'
+				type : 'float'
 			},
 			{
 				name : 'defaultTimeM1In',
-				type : 'string'
+				type : 'float'
 			},
 			{
 				name : 'defaultTimeOut',
+				type : 'float'
+			},
+			{
+				name : 'defaultTK1Value',
 				type : 'string'
 			},
 			{
-				name : 'tk1Val',
+				name : 'defaultTK2Value',
 				type : 'string'
 			},
 			{
-				name : 'tk2Val',
+				name : 'defaultTK3Value',
 				type : 'string'
 			},
 			{
-				name : 'tk3Val',
+				name : 'defaultTK4Value',
 				type : 'string'
 			},
 			{
-				name : 'tk4Val',
+				name : 'defaultTK5Value',
 				type : 'string'
 			},
 			{
-				name : 'tk5Val',
+				name : 'defaultTK6Value',
 				type : 'string'
 			},
 			{
-				name : 'tk6Val',
+				name : 'defaultTK7Value',
 				type : 'string'
 			},
 			{
-				name : 'tk7Val',
+				name : 'defaultTK8Value',
 				type : 'string'
 			},
 			{
-				name : 'tk8Val',
+				name : 'defaultTK9Value',
 				type : 'string'
 			},
 			{
-				name : 'tk9Val',
+				name : 'defaultTK10Value',
 				type : 'string'
 			},
 			{
-				name : 'tk10Val',
-				type : 'string'
-			},
-			{
-				name : 'isNoBillingCutoffs',
+				name : 'isAllowClientUse',
 				type : 'int'
 			},
 			{
-				name : 'isSendChecktoClient',
+				name : 'isDefaultSUIOnResident',
+				type : 'int'
+			},
+			{
+				name : 'isDefaultWCOnResident',
+				type : 'int'
+			},
+			{
+				name : 'isNoBillingCutOffs',
+				type : 'int'
+			},
+			{
+				name : 'isSendCheckToClient',
 				type : 'int'
 			},
 			{
@@ -221,7 +233,7 @@ Ext.define('CapsPay.model.client.Projects', {
 				type : 'string'
 			},
 			{
-				name : 'isEmailReportstoClient',
+				name : 'isEmailReportsToClient',
 				type : 'int'
 			},
 			{
@@ -229,7 +241,15 @@ Ext.define('CapsPay.model.client.Projects', {
 				type : 'int'
 			},
 			{
+				name : 'isCalculateFlatPercent',
+				type : 'int'
+			},
+			{
 				name : 'isActive',
+				type : 'int'
+			},
+			{
+				name : 'isInternalUse',
 				type : 'int'
 			},
 			{
@@ -237,11 +257,19 @@ Ext.define('CapsPay.model.client.Projects', {
 				type : 'int'
 			},
 			{
-				name : 'isCfwtExempt',
+				name : 'isCFWTExempt',
 				type : 'int'
 			},
 			{
 				name : 'isSickTimeAccrual',
+				type : 'int'
+			},
+			{
+				name : 'creditTerms',
+				type : 'string'
+			},
+			{
+				name : 'diskFormatId',
 				type : 'int'
 			},
 			{
@@ -262,6 +290,14 @@ Ext.define('CapsPay.model.client.Projects', {
 				convert : function(v, record) {
 					return Ext.util.Format.date(new Date(record.data.updateDatetime), Helper.getDefaultDateTimeFormat());
 				}
+			},
+			{
+				name : 'projectUserId',
+				type : 'string'
+			},
+			{
+				name : 'userId',
+				type : 'string'
 			}
 			]
 
