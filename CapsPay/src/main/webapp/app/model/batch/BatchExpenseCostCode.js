@@ -6,6 +6,7 @@
 
 Ext.define('CapsPay.model.batch.BatchExpenseCostCode', {
 	extend : 'Ext.data.Model',
+	idProperty : 'batchExpenseCostCodeId',
 	fields : [
 			{
 				name : 'batchExpenseCostCodeId',
@@ -71,14 +72,14 @@ Ext.define('CapsPay.model.batch.BatchExpenseCostCode', {
 				name : 'prod',
 				type : 'string'
 			},
-			/*{
+			{
 				name : 'expenseDefinitionId',
 				type : 'int'
 			},
 			{
 				name : 'expenseCode',
 				type : 'string'
-			},*/
+			},
 			{
 				name : 'tk1Value',
 				type : 'string'

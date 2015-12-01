@@ -33,25 +33,26 @@ Ext.define('CapsPay.view.mainview.batch.batchexpensecostcodes.BatchExpenseCostCo
 						modelName : 'CapsPay.model.batch.BatchExpenseCostCode',
 						reference : 'batchExpenseCostCodeGrid',
 						 tbar : [ { xtype : 'combo',
-								selectOnFocus : true, 
-							  fieldLabel : 'Contract Name', 
-							  labelSeparator : '',
-							  cls : 'tbLblCls',
-							  valueField : 'contractId',
-							  displayField : 'contractName', 
-							  emptyText : 'Select Contract...', 
-							  reference : 'contractComboForBatchExpenseCostCode', 
-							  queryMode : 'local', 
-							  width : '50%',
-								maxWidth:450,
-								listConfig : {
-									minWidth : 300
-								},
-								  bind : { 
-									  store :  '{contractList}' 
-								  }, 
-								  listeners : { 
-										 select : 'onContractSelect'
+									selectOnFocus : true,
+									forceSelection : true,
+									fieldLabel : 'Contract Name',
+									labelSeparator : '',
+									cls : 'tbLblCls',
+									valueField : 'contractId',
+									displayField : 'contractName',
+									emptyText : 'Select Contract...',
+									reference : 'contractComboForBatchExpenseCostCode',
+									queryMode : 'local',
+									width : '50%',
+									maxWidth : 450,
+									listConfig : {
+										minWidth : 300
+									},
+									bind : {
+										store : '{contractComboListForClient}'
+									},
+									listeners : {
+										select : 'onContractSelect'
 									}
 						   } ],
 						columns : [ {
@@ -62,7 +63,7 @@ Ext.define('CapsPay.view.mainview.batch.batchexpensecostcodes.BatchExpenseCostCo
 							hidden : true,
 							dataIndex : 'batchExpenseCostCodeId'
 						}, {
-							text : 'IdContract',
+							text : 'Contract Id',
 							minWidth : 100,
 							hidden : true,
 							dataIndex : 'contractId'
@@ -117,65 +118,65 @@ Ext.define('CapsPay.view.mainview.batch.batchexpensecostcodes.BatchExpenseCostCo
 							minWidth : 50,
 							dataIndex : 'prod'
 						}, {
-							text : 'IsExpenseDefinition',
+							text : 'expenseDefinitionId',
 							minWidth : 120,
 							hidden : true,
-							dataIndex : 'isExpenseDefinition'
+							dataIndex : 'expenseDefinitionId'
 						}, {
 							text : 'Expense Code',
 							minWidth : 120,
 							flex : 1,
 							dataIndex : 'expenseCode'
 						}, {
-							text : 'TK 1 Val',
+							text : 'TK 1 Value',
 							minWidth : 100,
 							flex : 1,
-							dataIndex : 'tk1Val'
+							dataIndex : 'tk1Value'
 						}, {
-							text : 'TK 2 Val',
+							text : 'TK 2 Value',
 							minWidth : 100,
 							flex : 1,
-							dataIndex : 'tk2Val'
+							dataIndex : 'tk2Value'
 						}, {
-							text : 'TK 3 Val',
+							text : 'TK 3 Value',
 							minWidth : 100,
 							flex : 1,
-							dataIndex : 'tk3Val'
+							dataIndex : 'tk3Value'
 						}, {
-							text : 'TK 4 Val',
+							text : 'TK 4 Value',
 							minWidth : 100,
 							flex : 1,
-							dataIndex : 'tk4Val'
+							dataIndex : 'tk4Value'
 						}, {
-							text : 'TK 6 Val',
+							text : 'TK 6 Value',
 							minWidth : 100,
 							flex : 1,
 							hidden : true,
-							dataIndex : 'tk6Val'
+							dataIndex : 'tk6Value'
 						}, {
-							text : 'TK 7 Val',
+							text : 'TK 7 Value',
 							minWidth : 100,
 							flex : 1,
 							hidden : true,
-							dataIndex : 'tk7Val'
+							dataIndex : 'tk7Value'
 						}, {
-							text : 'TK 8 Val',
+							text : 'TK 8 Value',
 							minWidth : 100,
 							flex : 1,
 							hidden : true,
-							dataIndex : 'tk8Val'
+							dataIndex : 'tk8Value'
 						}, {
-							text : 'TK 9 Val',
+							text : 'TK 9 Value',
 							minWidth : 100,
 							flex : 1,
 							hidden : true,
-							dataIndex : 'tk9Val'
+							dataIndex : 'tk9Value'
 						}, {
-							text : 'TK 10 Val',
+							text : 'TK 10 Value',
 							minWidth : 100,
 							flex : 1,
 							hidden : true,
-							dataIndex : 'tk10Val'
+							dataIndex : 'tk10Value'
 						}, {
 							text : 'SortOrder',
 							minWidth : 100,
@@ -205,7 +206,7 @@ Ext.define('CapsPay.view.mainview.batch.batchexpensecostcodes.BatchExpenseCostCo
 						split : true
 					}, {
 						xtype : 'batch-batchexpensecostcodeform',
-						url : '',
+						url : 'batchExpenseCostCodeController/saveOrUpdateBatchExpenseCostCode',
 						region : 'south',
 						flex : 1,
 						split : true,
@@ -214,6 +215,8 @@ Ext.define('CapsPay.view.mainview.batch.batchexpensecostcodes.BatchExpenseCostCo
 						header : false,
 						reference : 'batchExpenseCostCodeForm'
 					}
-
-					]
+					],
+					listeners:{
+						afterrender : 'populateContractComboListForClient'
+					}
 				});

@@ -46,14 +46,6 @@ public class BatchExpenseCostCodeDaoImpl implements BatchExpenseCostCodeDao {
 		return batchExpenseCostCode;
 	}
 
-	@Override
-	public BatchExpenseCostCodeDto getBatchExpenseCostCodeListById(Long batchExpenseCostCodeId) {
-		logger.info("BatchExpenseCostCodeDaoImpl -> getBatchExpenseCostCodeListById");
-		BatchExpenseCostCodeDto batchExpenseCostCodeDto = new BatchExpenseCostCodeDto();
-		batchExpenseCostCodeDto = sessionTemplate.selectOne("batchExpenseCostCodeSqlMap.getBatchExpenseCostCodeListById", batchExpenseCostCodeId);
-		return batchExpenseCostCodeDto;
-	}
-
 	public void setEntityManager(EntityManager entityManager) {
 		this.entityManager = entityManager;
 	}

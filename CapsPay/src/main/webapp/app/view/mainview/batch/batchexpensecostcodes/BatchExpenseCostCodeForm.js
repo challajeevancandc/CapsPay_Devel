@@ -69,7 +69,7 @@ Ext.define('CapsPay.view.mainview.batch.batchexpensecostcodes.BatchExpenseCostCo
 					minWidth : 300
 				},
 				maxWidth : 400,
-				allowBlank : false,
+				/*allowBlank : false,*/
 				forceSelection : true,
 				valueField : 'contractUnionScheduleId',
 				displayField : 'scheduleName',
@@ -90,7 +90,7 @@ Ext.define('CapsPay.view.mainview.batch.batchexpensecostcodes.BatchExpenseCostCo
 					minWidth : 300
 				},
 				maxWidth : 400,
-				allowBlank : false,
+				/*allowBlank : false,*/
 				forceSelection : true,
 				valueField : 'contractUnionScheduleOccupationId',
 				displayField : 'occupationCode',
@@ -181,6 +181,7 @@ Ext.define('CapsPay.view.mainview.batch.batchexpensecostcodes.BatchExpenseCostCo
 				valueField : 'expenseDefinitionId',
 				displayField : 'expenseCode',
 				queryMode : 'local',
+				reference : 'expenseDefinitionCmb',
 				name : 'expenseDefinitionId'
 			}, 
 			{
@@ -202,72 +203,73 @@ Ext.define('CapsPay.view.mainview.batch.batchexpensecostcodes.BatchExpenseCostCo
 				items : [ {
 					xtype : 'customtextfield',
 					fieldLabel : 'Tk1 Val',
+					allowBlank : false,
 					maxWidth : 150,
 					maxLength : 20,
-					name : ''
+					name : 'tk1Value'
 				},{
 					xtype : 'customtextfield',
 					fieldLabel : 'Tk2 Val',
 					maxWidth : 150,
 					maxLength : 20,
 					margin : '0 0 0 5',
-					name : ''
+					name : 'tk2Value'
 				},{
 					xtype : 'customtextfield',
 					fieldLabel : 'Tk3 Val',
 					maxWidth : 150,
 					maxLength : 20,
 					margin : '0 0 0 5',
-					name : ''
+					name : 'tk3Value'
 				},{
 					xtype : 'customtextfield',
 					fieldLabel : 'Tk4 Val',
 					maxWidth : 150,
 					maxLength : 20,
 					margin : '0 0 0 5',
-					name : ''
+					name : 'tk4Value'
 				},{
 					xtype : 'customtextfield',
 					fieldLabel : 'Tk5 Val',
 					maxWidth : 150,
 					maxLength : 20,
 					margin : '0 0 0 5',
-					name : ''
+					name : 'tk5Value'
 				},{
 					xtype : 'customtextfield',
 					fieldLabel : 'Tk6 Val',
 					maxWidth : 150,
 					maxLength : 20,
 					margin : '0 0 0 5',
-					name : ''
+					name : 'tk6Value'
 				},{
 					xtype : 'customtextfield',
 					fieldLabel : 'Tk7 Val',
 					maxWidth : 150,
 					maxLength : 20,
 					margin : '0 0 0 5',
-					name : ''
+					name : 'tk7Value'
 				},{
 					xtype : 'customtextfield',
 					fieldLabel : 'Tk8 Val',
 					maxWidth : 150,
 					maxLength : 20,
 					margin : '0 0 0 5',
-					name : ''
+					name : 'tk8Value'
 				},{
 					xtype : 'customtextfield',
 					fieldLabel : 'Tk9 Val',
 					maxWidth : 150,
 					maxLength : 20,
 					margin : '0 0 0 5',
-					name : ''
+					name : 'tk9Value'
 				},{
 					xtype : 'customtextfield',
 					fieldLabel : 'Tk10 Val',
 					maxWidth : 150,
 					maxLength : 20,
 					margin : '0 0 0 5',
-					name : ''
+					name : 'tk10Value'
 				}  ]
 			},
 			{
@@ -280,7 +282,7 @@ Ext.define('CapsPay.view.mainview.batch.batchexpensecostcodes.BatchExpenseCostCo
 					fieldLabel : 'Last updated By'
 				}, {
 					xtype : 'displayfield',
-					name : 'updateUser'
+					name : 'userId'
 				}, {
 					xtype : 'displayfield',
 					labelSeparator : '',
