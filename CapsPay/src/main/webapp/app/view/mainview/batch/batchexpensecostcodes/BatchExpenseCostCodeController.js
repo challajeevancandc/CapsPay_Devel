@@ -40,11 +40,9 @@ Ext.define('CapsPay.view.mainview.batch.batchexpensecostcodes.BatchExpenseCostCo
 	},
 	
 	onContractSelect : function(cmb, rec, eOpts, isGridListReload) {
-		debugger;
 		this.loadExpenseCostCodeMappingList(true);
 	},
 	loadExpenseCostCodeMappingList : function(isGridListReload) {
-		debugger;
 		var me = this;
 		//clear dependent combo store
 		me.clearComboStore(true, true, true, true);
@@ -103,7 +101,6 @@ Ext.define('CapsPay.view.mainview.batch.batchexpensecostcodes.BatchExpenseCostCo
 		}
 	},
 	onContractUnionLocalSelect : function(cmb, rec, eOpts) {
-		debugger;
 		var me = this;
 		//clear dependent combo store
 		me.clearComboStore(false, true, true, false);

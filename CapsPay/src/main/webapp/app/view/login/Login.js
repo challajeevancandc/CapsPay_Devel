@@ -32,6 +32,7 @@ Ext.define('CapsPay.view.login.Login', {
 			anchor : '100%',
 			fieldLabel : 'UserId',
 			allowBlank : false,
+			tabIndex : 1,
 			listeners : {
 				specialkey : 'onEnterClick'
 			}
@@ -42,6 +43,7 @@ Ext.define('CapsPay.view.login.Login', {
 			inputType : 'password',
 			fieldLabel : 'Password',
 			allowBlank : false,
+			tabIndex : 1,
 			listeners : {
 				specialkey : 'onEnterClick'
 			}
@@ -53,6 +55,7 @@ Ext.define('CapsPay.view.login.Login', {
 		formBind : true,
 		text : "Login",
 		itemId : 'submit',
+		tabIndex : 3,
 		listeners : {
 			click : 'onLoginButtonClick'
 		}
@@ -60,6 +63,7 @@ Ext.define('CapsPay.view.login.Login', {
 		xtype : 'button',
 		text : 'Change Password',
 		formBind : true,
+		tabIndex : 4,
 		listeners : {
 			click : 'onChangePasswordButtonClick'
 		}
@@ -73,6 +77,7 @@ Ext.define('CapsPay.view.login.Login', {
 	        	xtype : 'button',
 	        	html : '<div style="color: #0000FF; text-decoration: underline; cursor: pointer;">Forgot Password</div>',
 	        	id : 'forgetpasswordButton',
+	        	tabIndex : 5,
 	        	listeners : {
 	        		click : 'onForgetPasswordClick'
 	        	}

@@ -6,21 +6,25 @@ import java.util.List;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestMethod;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.capspay.controller.ErrorHandlingController;
+import com.capspay.dto.client.ProjectDto;
 import com.capspay.dto.combo.ProjectHeaderComboDto;
-import com.capspay.service.projects.ProjectService;
+import com.capspay.service.client.ProjectService;
 
 /**
  * Projects - projects Controller
  * 
- * @author kshahu
+ * @author svangara
  * 
  */
+
 @RestController
 public class ProjectController extends ErrorHandlingController {
 	
@@ -69,6 +73,33 @@ public class ProjectController extends ErrorHandlingController {
 		return currentProjectDetailByProjectId;
 	}
 	
+	@RequestMapping(value = "/projectController/getProjectList", method = RequestMethod.GET)
+	public @ResponseBody
+	List<ProjectDto> getProjectList(@RequestParam Long clientId) throws Exception {
+		logger.info("projectController -> getProjectList");
+		List<ProjectDto> projectDtoList = new ArrayList<ProjectDto>();
+		try {
+			projectDtoList = this.projectService.getProjectList(clientId);
+			return projectDtoList;
+		} catch (Exception e) {
+			throw e;
+		}
+	}
+	
+	/**
+	 * For adding/Updating/Deleting Client Fees
+	 */
+	@RequestMapping(value = "/projectController/saveOrUpdateProject", method = RequestMethod.POST, headers = "Accept=application/json")
+	public @ResponseBody
+	ProjectDto saveOrUpdateProject(@RequestBody ProjectDto projectDto) throws Exception {
+		logger.info("projectController -> saveOrUpdateProject");
+		try {
+			projectDto = projectService.saveOrUpdateProject(projectDto);
+			return projectDto;
+		} catch (Exception e) {
+			throw e;
+		}
+	}
 	public void setProjectService(ProjectService projectService) {
 		this.projectService = projectService;
 	}
