@@ -16,5 +16,7 @@ public interface ProjectContractDao {
 	public ProjectContractDto deleteTargetContracts(Long copyToProjectId);
 
 	public void copyContracts(Long copyToProjectId, Long updateUser, Long projectId);
+	
+	public Integer checkDuplicateProjectContracts(Long projectId, Long contractId);
 
 }

@@ -27,14 +27,22 @@
     </select>
     
     <select id = "checkTargetProjectHasContracts" parameterType = "java.lang.Long" resultType = "java.lang.Integer">
-		SELECT  COUNT(*) AS inuse
+		SELECT  COUNT(*) AS inUse
 		FROM    cl_project_contract cx
 		WHERE   cx.idproject = #{copyToProjectId}
 		        AND cx.deleted = 0;
     </select>
     
+    <select id = "checkDuplicateProjectContracts" parameterType = "java.lang.Long" resultType = "java.lang.Integer">
+		SELECT  COUNT(*) AS inUse
+		FROM    cl_project_contract t1
+		WHERE   t1.idContract = #{contractId}
+		        AND t1.idproject = #{projectId}
+		        AND t1.deleted = 0;
+    </select>
+    
     <update id = "deleteTargetContracts" parameterType="java.lang.Long">
-		    	UPDATE  cl_project_contract
+		UPDATE  cl_project_contract
 		SET     deleted = 1
 		WHERE   idproject = #{copyToProjectId}
 		        AND deleted = 0
