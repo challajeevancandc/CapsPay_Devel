@@ -22,7 +22,7 @@ Ext.define('CapsPay.view.mainview.batch.batchexpensecostcodes.BatchExpenseCostCo
 								}
 							}
 						},
-						/*contractComboListForClient : {
+						contractComboListForClient : {
 							model : 'CapsPay.model.setup.Contracts',
 							autoLoad : false,
 							proxy : {
@@ -33,7 +33,7 @@ Ext.define('CapsPay.view.mainview.batch.batchexpensecostcodes.BatchExpenseCostCo
 									rootProperty : ''
 								}
 							}
-						},*/
+						},
 						contractUnionComboListByContractId : {
 							model : 'CapsPay.model.setup.ContractUnion',
 							autoLoad : false,

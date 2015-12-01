@@ -1,6 +1,5 @@
 package com.capspay.service.batch.Impl;
 
-import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
@@ -17,17 +16,14 @@ import com.capspay.dto.batch.BatchExpenseCostCodeDto;
 import com.capspay.model.batch.BatchExpenseCostCode;
 import com.capspay.service.batch.BatchExpenseCostCodeService;
 import com.capspay.service.common.ConcurrencyControllServiceUtility;
-
+import com.capspay.utils.ApplicationConstants;
 
 @Service("batchExpenseCostCodeService")
 @Transactional
 public class BatchExpenseCostCodeServiceImpl extends ConcurrencyControllServiceUtility implements BatchExpenseCostCodeService {
-	
-	
-private static final Logger logger = LoggerFactory.getLogger(BatchExpenseCostCodeServiceImpl.class);
-	
-	SimpleDateFormat simpleDateFormat = new SimpleDateFormat("yyyy-M-dd");
-	
+
+	private static final Logger logger = LoggerFactory.getLogger(BatchExpenseCostCodeServiceImpl.class);
+
 	@Autowired
 	BatchExpenseCostCodeDao batchExpenseCostCodeDao;
 
@@ -45,52 +41,49 @@ private static final Logger logger = LoggerFactory.getLogger(BatchExpenseCostCod
 	}
 
 	@Override
-	public BatchExpenseCostCodeDto saveOrUpdateBatchExpenseCostCodeDto(BatchExpenseCostCodeDto batchExpenseCostCodeDto) throws Exception {
-		logger.info("BatchExpenseCostCodeServiceImpl -> saveOrUpdateBatchExpenseCostCodeDto");
+	public BatchExpenseCostCodeDto saveOrUpdateBatchExpenseCostCode(BatchExpenseCostCodeDto batchExpenseCostCodeDto) throws Exception {
+		logger.info("BatchExpenseCostCodeServiceImpl -> saveOrUpdateBatchExpenseCostCode");
 		try {
-			//Date effectiveDate = simpleDateFormat.parse("2008-01-01");
 			// save or update Batch Expense Cost Code
 			BatchExpenseCostCode batchExpenseCostCode = new BatchExpenseCostCode();
+			// concurrency controll
 			if (batchExpenseCostCodeDto.getBatchExpenseCostCodeId() != null && batchExpenseCostCodeDto.getBatchExpenseCostCodeId() > 0) {
 				batchExpenseCostCode = getEntityById(BatchExpenseCostCode.class, batchExpenseCostCodeDto.getBatchExpenseCostCodeId());
 				checkConcurrencyControl(batchExpenseCostCodeDto.getUpdateCount(), batchExpenseCostCode.getUpdateCount());
 			}
 			BeanUtils.copyProperties(batchExpenseCostCodeDto, batchExpenseCostCode);
-			if (batchExpenseCostCode.getBatchExpenseCostCodeId() == null || batchExpenseCostCode.getBatchExpenseCostCodeId() <=0) {
+			if (batchExpenseCostCode.getBatchExpenseCostCodeId() == null || batchExpenseCostCode.getBatchExpenseCostCodeId() <= 0) {
 				batchExpenseCostCode.setBatchExpenseCostCodeId(null);
 				batchExpenseCostCode.setUpdateCount(0);
 			} else {
-				batchExpenseCostCode.setUpdateCount(batchExpenseCostCodeDto.getUpdateCount()+1);
+				batchExpenseCostCode.setUpdateCount(batchExpenseCostCodeDto.getUpdateCount() + 1);
 			}
 			batchExpenseCostCode.setUpdateDatetime(new Date());
 			if (batchExpenseCostCode.getContractType() == null) {
-				batchExpenseCostCode.setContractType("");
+				batchExpenseCostCode.setContractType(ApplicationConstants.EMPTY_STRING);
 			}
-			if (batchExpenseCostCode.getHireLocationId() == null || batchExpenseCostCode.getHireLocationId().toString() == "" || batchExpenseCostCode.getHireLocationId() <= 0) {
+			if (batchExpenseCostCode.getHireLocationId() == null || batchExpenseCostCode.getHireLocationId().toString() == ApplicationConstants.EMPTY_STRING || batchExpenseCostCode.getHireLocationId() <= 0) {
 				batchExpenseCostCode.setHireLocationId(null);
 			}
-			if (batchExpenseCostCode.getContractUnionScheduleId() == null || batchExpenseCostCode.getContractUnionScheduleId().toString() == "" || batchExpenseCostCode.getContractUnionScheduleId() <=0 ) {
+			if (batchExpenseCostCode.getContractUnionScheduleId() == null || batchExpenseCostCode.getContractUnionScheduleId().toString() == ApplicationConstants.EMPTY_STRING || batchExpenseCostCode.getContractUnionScheduleId() <= 0) {
 				batchExpenseCostCode.setContractUnionScheduleId(null);
 			}
-			if (batchExpenseCostCode.getContractUnionScheduleOccupationId() == null || batchExpenseCostCode.getContractUnionScheduleOccupationId().toString() == "" || batchExpenseCostCode.getContractUnionScheduleOccupationId() <=0 ) {
+			if (batchExpenseCostCode.getContractUnionScheduleOccupationId() == null || batchExpenseCostCode.getContractUnionScheduleOccupationId().toString() == ApplicationConstants.EMPTY_STRING || batchExpenseCostCode.getContractUnionScheduleOccupationId() <= 0) {
 				batchExpenseCostCode.setContractUnionScheduleOccupationId(null);
 			}
-			//batchExpenseCostCode.setEffectiveDate(effectiveDate);
+			//set effective date value
+			batchExpenseCostCode.setEffectiveDate("2008-01-01");
 			batchExpenseCostCode = batchExpenseCostCodeDao.saveOrUpdateBatchExpenseCostCode(batchExpenseCostCode);
 			BeanUtils.copyProperties(batchExpenseCostCode, batchExpenseCostCodeDto);
-			if (batchExpenseCostCodeDto.getDeleted()!= 1) {
-				batchExpenseCostCodeDto = batchExpenseCostCodeDao.getBatchExpenseCostCodeListById(batchExpenseCostCodeDto.getBatchExpenseCostCodeId());
-			}
 			return batchExpenseCostCodeDto;
 		} catch (Exception e) {
 			e.printStackTrace();
 			throw e;
 		}
 	}
-	
+
 	public void setBatchExpenseCostCodeDao(BatchExpenseCostCodeDao batchExpenseCostCodeDao) {
 		this.batchExpenseCostCodeDao = batchExpenseCostCodeDao;
 	}
-
 
 }
