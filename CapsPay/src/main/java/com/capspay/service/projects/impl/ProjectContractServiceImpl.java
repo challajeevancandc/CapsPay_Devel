@@ -19,9 +19,9 @@ import com.capspay.service.projects.ProjectContractService;
 @Service(value = "projectContractService")
 @Transactional
 public class ProjectContractServiceImpl extends ConcurrencyControllServiceUtility implements ProjectContractService {
-	
+
 	private static final Logger logger = LoggerFactory.getLogger(ProjectContractServiceImpl.class);
-	
+
 	@Autowired
 	ProjectContractDao projectContractDao;
 
@@ -40,41 +40,51 @@ public class ProjectContractServiceImpl extends ConcurrencyControllServiceUtilit
 	public ProjectContractDto saveOrUpdateProjectContract(ProjectContractDto projectContractDto) throws Exception {
 		logger.info("ProjectContractServiceImpl -> saveOrUpdateProjectContract");
 		Integer hasProjects = 0;
+		Integer duplicateContracts = 0;
 		try {
 			ProjectContract projectContract = new ProjectContract();
-			if (projectContractDto.getCopyToProjectId() != null && projectContractDto.getCopyToProjectId() > 0) {//Copy Contracts
+			if (projectContractDto.getCopyToProjectId() != null && projectContractDto.getCopyToProjectId() > 0) {// Copy Contracts
 				hasProjects = projectContractDao.checkTargetProjectHasContracts(projectContractDto.getCopyToProjectId());
 				if (hasProjects > 0) {
 					if (projectContractDto.isCopyTargetOverwrite()) {
-						//Delete and copying Contracts in Target Project
+						// Delete and copying Contracts in Target Project
 						projectContractDao.deleteTargetContracts(projectContractDto.getCopyToProjectId());
 						projectContractDao.copyContracts(projectContractDto.getCopyToProjectId(), projectContractDto.getUpdateUser(), projectContractDto.getProjectId());
+						projectContractDto.setCopyTargetHasContracts(false);
+						projectContractDto.setCopyTargetOverwrite(true);
 					} else {
 						projectContractDto.setCopyTargetHasContracts(true);
 						projectContractDto.setCopyTargetOverwrite(false);
 						projectContractDto.setUpdateCount(-2);
 					}
 				} else {
-					//copying Contracts to Target Project
+					// copying Contracts to Target Project
 					projectContractDao.copyContracts(projectContractDto.getCopyToProjectId(), projectContractDto.getUpdateUser(), projectContractDto.getProjectId());
 				}
-			} else {//update Records
-				//Concurrency Control
+			} else {
+				// Concurrency Control
 				if (projectContractDto.getProjectContractId() != null && projectContractDto.getProjectContractId() > 0) {
 					projectContract = getEntityById(ProjectContract.class, projectContractDto.getProjectContractId());
 					checkConcurrencyControl(projectContract.getUpdateCount(), projectContractDto.getUpdateCount());
 				}
-				//Save/Update/Delete Project Contracts
+				// Save/Update/Delete Project Contracts
 				BeanUtils.copyProperties(projectContractDto, projectContract);
-				if (projectContractDto.getProjectContractId() == null || projectContractDto.getProjectContractId() < 1 ) {
+				if (projectContractDto.getProjectContractId() == null || projectContractDto.getProjectContractId() < 1) {
 					projectContract.setProjectContractId(null);
 					projectContract.setUpdateCount(0);
+					// Checking Duplicates
+					duplicateContracts = projectContractDao.checkDuplicateProjectContracts(projectContractDto.getProjectId(), projectContractDto.getContractId());
 				} else {
 					projectContract.setUpdateCount(projectContractDto.getUpdateCount() + 1);
 				}
-				projectContract.setUpdateDatetime(new Date());
-				projectContract = projectContractDao.saveOrUpdateProjectContract(projectContract);
-				BeanUtils.copyProperties(projectContract, projectContractDto);
+				if (duplicateContracts != null && duplicateContracts > 0) {
+					projectContractDto.setUpdateCount(-1);
+					projectContractDto.setMessage("This contract has already been added.");
+				} else {
+					projectContract.setUpdateDatetime(new Date());
+					projectContract = projectContractDao.saveOrUpdateProjectContract(projectContract);
+					BeanUtils.copyProperties(projectContract, projectContractDto);
+				}
 			}
 			return projectContractDto;
 		} catch (Exception e) {
@@ -86,6 +96,5 @@ public class ProjectContractServiceImpl extends ConcurrencyControllServiceUtilit
 	public void setProjectContractDao(ProjectContractDao projectContractDao) {
 		this.projectContractDao = projectContractDao;
 	}
-
 
 }

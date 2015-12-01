@@ -62,6 +62,15 @@ public class ProjectContractDaoImpl implements ProjectContractDao {
 		params.put("projectId", projectId);
 		sessionTemplate.insert("projectContractSqlMap.copyContracts", params);
 	}
+	
+	@Override
+	public Integer checkDuplicateProjectContracts(Long projectId, Long contractId) {
+		logger.info("ProjectContractServiceImpl -> checkDuplicateProjectContracts");
+		Map<String, Object> params = new HashMap<String, Object>();
+		params.put("projectId", projectId);
+		params.put("contractId", contractId);
+		return sessionTemplate.selectOne("projectContractSqlMap.checkDuplicateProjectContracts", params);
+	}
 
 	public void setEntityManager(EntityManager entityManager) {
 		this.entityManager = entityManager;
