@@ -67,7 +67,7 @@ Ext.define('CapsPay.view.mainview.project.projectbenefitgroup.ProjectBenefitGrou
 				                rootProperty: ''
 				            }
 				        }
-				}, 
+				}
 			}
 
 		});
