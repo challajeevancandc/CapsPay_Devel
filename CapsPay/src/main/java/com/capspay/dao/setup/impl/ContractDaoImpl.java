@@ -16,6 +16,7 @@ import org.springframework.stereotype.Repository;
 
 import com.capspay.dao.setup.ContractDao;
 import com.capspay.dto.combo.ContractComboDto;
+import com.capspay.dto.combo.ContractTypeComboDto;
 import com.capspay.dto.setup.ContractDto;
 import com.capspay.model.setup.Contract;
 
@@ -77,6 +78,15 @@ public class ContractDaoImpl implements ContractDao {
 		parameterMap.put("contractType", contractType);
 		parameterMap.put("projectId", projectId);
 		return sessiontemplate.selectList("contractSqlMap.getContractComboListForClient", parameterMap);
+	}
+	
+	@Override
+	public List<ContractTypeComboDto> getContractTypeComboList(Long clientId, Long projectId) {
+		logger.info("ContractDaoImpl -> getContractTypeComboList");
+		Map<String, Object> parameterMap = new HashMap<String, Object>();
+		parameterMap.put("clientId", clientId);
+		parameterMap.put("projectId", projectId);
+		return sessiontemplate.selectList("contractSqlMap.getContractTypeComboList", parameterMap);
 	}
 
 	public void setEntityManager(EntityManager entityManager) {

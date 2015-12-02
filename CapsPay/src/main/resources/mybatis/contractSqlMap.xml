@@ -81,4 +81,19 @@
 		ORDER  BY contractName,
 		          contractType;
 	</select>
+	
+	<select id="getContractTypeComboList" parameterType="java.util.Map" resultType="com.capspay.dto.combo.ContractTypeComboDto">
+		SELECT  DISTINCT
+		        co.contract_type AS contractType
+		FROM    hg_contract co
+		        LEFT OUTER JOIN cl_client_contract cc ON cc.idContract = co.idContract
+		                                                 AND cc.deleted = 0
+		                                                 AND cc.idClient = #{clientId}
+		        LEFT OUTER JOIN cl_project_contract pc ON pc.idContract = co.idContract
+		                                                  AND pc.deleted = 0
+		                                                  AND pc.idproject = #{projectId}
+		WHERE   co.Deleted = 0
+		        AND ( cc.idContract IS NOT NULL OR pc.idContract IS NOT NULL )
+		ORDER BY co.contract_type;
+	</select>
 </mapper>

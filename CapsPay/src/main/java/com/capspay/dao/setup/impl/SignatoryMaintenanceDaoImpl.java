@@ -4,13 +4,15 @@ import java.util.List;
 
 import javax.persistence.EntityManager;
 import javax.persistence.PersistenceContext;
-import javax.persistence.Query;
 
+import org.mybatis.spring.SqlSessionTemplate;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Repository;
 
 import com.capspay.dao.setup.SignatoryMaintenanceDao;
+import com.capspay.dto.setup.SignatoryMaintenanceDto;
 import com.capspay.model.setup.SignatoryMaintenance;
 
 /**
@@ -25,13 +27,13 @@ public class SignatoryMaintenanceDaoImpl implements SignatoryMaintenanceDao {
 	@PersistenceContext
 	private EntityManager entityManager;
 
+	@Autowired
+	private SqlSessionTemplate sessionTemplate;
+	
 	@Override
-	@SuppressWarnings("unchecked")
-	public List<SignatoryMaintenance> getSignatoryMaintenanceList(Long eorId) {
+	public List<SignatoryMaintenanceDto> getSignatoryMaintenanceList(Long eorId) {
 		logger.info("SignatoryMaintenanceDaoImpl -> getSignatoryMaintenanceList");
-		Query resultQuery = entityManager.createNamedQuery(SignatoryMaintenance.GET_SIGNATORY_MAINTENANCE_LIST);
-		resultQuery.setParameter("eorId", eorId);
-		return (List<SignatoryMaintenance>) resultQuery.getResultList();
+		return sessionTemplate.selectList("signatoryMaintenanceSqlMap.getSignatoryMaintenanceList", eorId);
 	}
 
 	@Override
@@ -44,4 +46,9 @@ public class SignatoryMaintenanceDaoImpl implements SignatoryMaintenanceDao {
 	public void setEntityManager(EntityManager entityManager) {
 		this.entityManager = entityManager;
 	}
+
+	public void setSessionTemplate(SqlSessionTemplate sessionTemplate) {
+		this.sessionTemplate = sessionTemplate;
+	}
+	
 }

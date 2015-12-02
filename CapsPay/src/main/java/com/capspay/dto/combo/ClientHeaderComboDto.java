@@ -10,6 +10,13 @@ public class ClientHeaderComboDto implements Serializable {
 	private String clientName;
 	private String clientType;
 	private Integer trackingKeySetId;
+	private Integer isSickTimeAccrual;
+	private Integer isUseShowMaint;
+	private Integer useCostcodeMapping;
+	private Integer ignorePremiumOt;
+	private String amDept;
+	private Long diskFormatId;
+	private Long reportGroupId;
 
 	public Long getClientId() {
 		return clientId;
@@ -41,6 +48,62 @@ public class ClientHeaderComboDto implements Serializable {
 
 	public void setTrackingKeySetId(Integer trackingKeySetId) {
 		this.trackingKeySetId = trackingKeySetId;
+	}
+
+	public Integer getIsSickTimeAccrual() {
+		return isSickTimeAccrual;
+	}
+
+	public void setIsSickTimeAccrual(Integer isSickTimeAccrual) {
+		this.isSickTimeAccrual = isSickTimeAccrual;
+	}
+
+	public Integer getIsUseShowMaint() {
+		return isUseShowMaint;
+	}
+
+	public void setIsUseShowMaint(Integer isUseShowMaint) {
+		this.isUseShowMaint = isUseShowMaint;
+	}
+
+	public Integer getUseCostcodeMapping() {
+		return useCostcodeMapping;
+	}
+
+	public void setUseCostcodeMapping(Integer useCostcodeMapping) {
+		this.useCostcodeMapping = useCostcodeMapping;
+	}
+
+	public Integer getIgnorePremiumOt() {
+		return ignorePremiumOt;
+	}
+
+	public void setIgnorePremiumOt(Integer ignorePremiumOt) {
+		this.ignorePremiumOt = ignorePremiumOt;
+	}
+
+	public String getAmDept() {
+		return amDept;
+	}
+
+	public void setAmDept(String amDept) {
+		this.amDept = amDept;
+	}
+
+	public Long getDiskFormatId() {
+		return diskFormatId;
+	}
+
+	public void setDiskFormatId(Long diskFormatId) {
+		this.diskFormatId = diskFormatId;
+	}
+
+	public Long getReportGroupId() {
+		return reportGroupId;
+	}
+
+	public void setReportGroupId(Long reportGroupId) {
+		this.reportGroupId = reportGroupId;
 	}
 
 }

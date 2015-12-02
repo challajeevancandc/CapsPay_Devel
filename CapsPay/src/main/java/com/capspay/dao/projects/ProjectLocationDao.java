@@ -2,6 +2,7 @@ package com.capspay.dao.projects;
 
 import java.util.List;
 
+import com.capspay.dto.combo.LocationComboDto;
 import com.capspay.dto.projects.ProjectLocationDto;
 import com.capspay.model.projects.ProjectLocation;
 
@@ -12,4 +13,6 @@ public interface ProjectLocationDao {
 	ProjectLocation saveOrUpdateProjectLocation(ProjectLocation projectLocation);
 
 	void insertAllLocations(Long projectId, Integer updateUser);
+	
+	List<LocationComboDto> getClientWorkLocationList(Long clientId, Integer isExternalUser);
 }

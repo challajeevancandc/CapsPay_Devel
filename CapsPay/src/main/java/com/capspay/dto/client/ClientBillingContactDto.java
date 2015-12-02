@@ -31,6 +31,7 @@ public class ClientBillingContactDto implements Serializable {
 	private Integer updateCount = 0;
 	private Date updateDatetime;
 	private Long updateUser;
+	private String userId;
 
 	public Long getClientBillingContactId() {
 		return clientBillingContactId;
@@ -222,6 +223,14 @@ public class ClientBillingContactDto implements Serializable {
 
 	public void setUpdateUser(Long updateUser) {
 		this.updateUser = updateUser;
+	}
+
+	public String getUserId() {
+		return userId;
+	}
+
+	public void setUserId(String userId) {
+		this.userId = userId;
 	}
 
 }

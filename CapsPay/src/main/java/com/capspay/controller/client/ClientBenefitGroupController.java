@@ -9,7 +9,6 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestMethod;
-import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.bind.annotation.RestController;
 
@@ -36,7 +35,7 @@ public class ClientBenefitGroupController extends ErrorHandlingController {
 	 */
 	@RequestMapping(value = "/clientBenefitGroupController/getClientBenefitGroupList", method = RequestMethod.GET)
 	public @ResponseBody
-	List<ClientBenefitGroupDto> getClientBenefitGroupList(@RequestParam Long clientId) throws Exception {
+	List<ClientBenefitGroupDto> getClientBenefitGroupList(Long clientId) throws Exception {
 		logger.info("ClientBenefitGroupController -> getClientBenefitGroupList");
 		List<ClientBenefitGroupDto> clientBenefitGroupDto = new ArrayList<ClientBenefitGroupDto>();
 		try {

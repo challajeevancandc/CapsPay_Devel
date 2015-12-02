@@ -5,7 +5,6 @@ import java.util.Date;
 import java.util.List;
 
 import org.springframework.transaction.annotation.Transactional;
-
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.BeanUtils;
@@ -14,6 +13,7 @@ import org.springframework.stereotype.Service;
 
 import com.capspay.dao.setup.ContractDao;
 import com.capspay.dto.combo.ContractComboDto;
+import com.capspay.dto.combo.ContractTypeComboDto;
 import com.capspay.dto.setup.ContractDto;
 import com.capspay.model.setup.Contract;
 import com.capspay.service.common.ConcurrencyControllServiceUtility;
@@ -117,6 +117,18 @@ public class ContractServiceImpl extends ConcurrencyControllServiceUtility imple
 		try {
 			List<ContractComboDto> contractComboDto = contractDao.getContractComboListForClient(clientId, contractType, projectId);
 			return contractComboDto;
+		} catch (Exception e) {
+			e.printStackTrace();
+			throw e;
+		}
+	}
+	
+	@Override
+	public List<ContractTypeComboDto> getContractTypeComboList(Long clientId, Long projectId) throws Exception {
+		logger.info("contractsServiceImpl -> getContractTypeComboList");
+		try {
+			List<ContractTypeComboDto> contractTypeComboDto = contractDao.getContractTypeComboList(clientId, projectId);
+			return contractTypeComboDto;
 		} catch (Exception e) {
 			e.printStackTrace();
 			throw e;

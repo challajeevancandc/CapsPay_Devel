@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+ 
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="clientProdJobNumberSqlMap">
+    <select id="getClientProdJobNumberComboList" parameterType="java.lang.Long" resultType="com.capspay.dto.client.ClientProdJobNumberDto">
+    	SELECT 	DISTINCT
+		        t1.idclient_prod_job_num AS clientProductionJobNumberId,
+		        t1.idclient AS clientId,
+		        t1.prod_job_num AS productionJobNumber,
+		        CONCAT(t1.prod_job_num, ' : ',t1.description) AS description
+		FROM    cl_client_prod_job_num t1
+		        LEFT JOIN sys_security_user t2 ON t2.idSecurity_user = t1.update_user
+		WHERE   t1.deleted = 0
+		        AND t1.idclient = #{clientId};
+    </select>
+
+</mapper>
+

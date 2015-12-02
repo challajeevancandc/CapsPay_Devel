@@ -14,6 +14,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.capspay.controller.ErrorHandlingController;
 import com.capspay.dto.combo.ContractComboDto;
+import com.capspay.dto.combo.ContractTypeComboDto;
 import com.capspay.dto.setup.ContractDto;
 import com.capspay.service.setup.ContractsService;
 import com.capspay.utils.ApplicationConstants;
@@ -91,6 +92,19 @@ public class ContractController extends ErrorHandlingController {
 			e.printStackTrace();
 		}
 		return contractComboDtoList;
+	}
+	
+	@RequestMapping(value = "/contractController/getContractTypeComboList", method = RequestMethod.GET)
+	public @ResponseBody
+	List<ContractTypeComboDto> getContractTypeComboList(Long clientId, Long projectId) throws Exception {
+		logger.info("ContractController -> getContractTypeComboList");
+		List<ContractTypeComboDto> contractTypeComboDtoList = null;
+		try {
+			contractTypeComboDtoList = this.contractService.getContractTypeComboList(clientId, projectId);
+		} catch (Exception e) {
+			e.printStackTrace();
+		}
+		return contractTypeComboDtoList;
 	}
 
 	public void setContractService(ContractsService contractService) {

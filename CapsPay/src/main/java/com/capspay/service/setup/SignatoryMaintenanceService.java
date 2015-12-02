@@ -6,7 +6,7 @@ import com.capspay.dto.setup.SignatoryMaintenanceDto;
 
 public interface SignatoryMaintenanceService {
 
-	List<SignatoryMaintenanceDto> getSignatoryMaintenanceList(Long ideor) throws Exception;
+	List<SignatoryMaintenanceDto> getSignatoryMaintenanceList(Long eorId) throws Exception;
 
 	SignatoryMaintenanceDto saveOrUpdateSignatoryMaintenance(SignatoryMaintenanceDto signatoryMaintenanceDto) throws Exception;
 }
