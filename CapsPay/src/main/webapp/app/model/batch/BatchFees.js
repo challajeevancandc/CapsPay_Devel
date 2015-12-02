@@ -6,77 +6,129 @@
 
 Ext.define('CapsPay.model.batch.BatchFees', {
 	extend : 'Ext.data.Model',
+	idProperty : 'batchFeeId',
 	fields : [
 			{
-				name : 'id'
+				name : 'batchFeeId',
+				type : 'int'
 			},
 			{
-				name : 'idProject'
+				name : 'feeTypeId',
+				type : 'int'
 			},
 			{
-				name : 'idFeeType'
+				name : 'contractId',
+				type : 'int'
 			},
 			{
-				name : 'idContract'
+				name : 'unionLocalId',
+				type : 'int'
 			},
 			{
-				name : 'idUnionLocal'
+				name : 'isFlatFeeForBatch',
+				type : 'int'
 			},
 			{
-				name : 'isFlatFeeForBatch'
+				name : 'isDefault',
+				type : 'int'
 			},
 			{
-				name : 'isDefault'
+				name : 'rate',
+				type : 'int'
 			},
 			{
-				name : 'rate'
+				name : 'amount',
+				type : 'float'
 			},
 			{
-				name : 'amount'
+				name : 'minimumBatchAmount',
+				type : 'float'
 			},
 			{
-				name : 'minInvoiceAmt'
+				name : 'minimumPersonBatchAmount',
+				type : 'float'
 			},
 			{
-				name : 'minPersonInvoiceAmt'
+				name : 'capPersonBatchAmount',
+				type : 'float'
 			},
 			{
-				name : 'capPersonInvoiceAmt'
+				name : 'capPersonDayBatchAmount',
+				type : 'float'
 			},
 			{
-				name : 'minPersonDayInvoiceAmt'
+				name : 'minimumPersonDayBatchAmount',
+				type : 'float'
 			},
 			{
-				name : 'capPersonDayInvoiceAmt'
+				name : 'capPersonPeriodBatchAmount',
+				type : 'float'
 			},
 			{
-				name : 'minPersonPeriodInvoiceAmt'
+				name : 'minimumPersonPeriodBatchAmount',
+				type : 'float'
 			},
 			{
-				name : 'capPersonPeriodInvoiceAmt'
+				name : 'capTotalBatchAmount',
+				type : 'float'
 			},
 			{
-				name : 'capTotalInvoiceAmt'
+				name : 'createDatetime',
+				type : 'date'
 			},
 			{
-				name : 'createDatetime'
+				name : 'tk1Value',
+				type : 'string'
 			},
 			{
-				name : 'aicpNumber'
+				name : 'tk2Value',
+				type : 'string'
 			},
 			{
-				name : 'updateUser'
+				name : 'tk3Value',
+				type : 'string'
 			},
 			{
-				name : 'updateCount'
+				name : 'tk4Value',
+				type : 'string'
+			},
+			{
+				name : 'tk5Value',
+				type : 'string'
+			},
+			{
+				name : 'tk6Value',
+				type : 'string'
+			},
+			{
+				name : 'tk7Value',
+				type : 'string'
+			},
+			{
+				name : 'tk8Value',
+				type : 'string'
+			},
+			{
+				name : 'tk9Value',
+				type : 'string'
+			},
+			{
+				name : 'tk10Value',
+				type : 'string'
+			},
+			{
+				name : 'userId',
+				type : 'string'
+			},
+			{
+				name : 'updateCount',
+				type : 'int'
 			},
 			{
 				name : 'updateDatetime',
 				type : 'date',
 				convert : function(v, record) {
-					return Ext.util.Format.date(new Date(
-							record.data.updateDatetime), Helper
-							.getDefaultDateTimeFormat());
+					return Ext.util.Format.date(new Date(record.data.updateDatetime), Helper.getDefaultDateTimeFormat());
 				}
 			} ]
 

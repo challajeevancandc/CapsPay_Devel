@@ -6,7 +6,7 @@
     
     <select id="getclientFeeList" resultType="com.capspay.dto.client.ClientFeesDto">
 	 SELECT DISTINCT
-           t1.tk1_val AS costCode,
+          t1.tk1_val AS costCode,
           t2.fee_type AS feeType,
           t2.idfee_type AS feeTypeId,
           COALESCE(CASE WHEN t1.is_default = 1 THEN t2.not_before_client_payroll_weeks ELSE t1.not_before_client_payroll_weeks END,0) AS notBeforeClientPayrollWeeks,

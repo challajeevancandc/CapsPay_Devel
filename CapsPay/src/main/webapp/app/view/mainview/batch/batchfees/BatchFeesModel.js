@@ -9,24 +9,24 @@ Ext.define('CapsPay.view.mainview.batch.batchfees.BatchFeesModel', {
 	alias : 'viewmodel.batch-batchfees-viewmodel',
 	requires : [ 'CapsPay.model.batch.BatchFees'],
 	stores : {
-		projectBatchFeesList : {
+		batchFeeList : {
 			model : 'CapsPay.model.batch.BatchFees',
-			autoLoad : true,
+			autoLoad : false,
 			proxy : {
 				type : 'ajax',
-				url : '',
+				url : 'batchFeeController/getBatchFeeList',
 				reader : {
 					type : 'json',
 					rootProperty : ''
 				}
 			}
 		},
-		feeTypeList : {
-			model : 'CapsPay.model.project.ProjectBatchFees',
+		feeTypeComboList : {
+			model : 'CapsPay.model.setup.FeeType',
 			autoLoad : true,
 			proxy : {
 				type : 'ajax',
-				url : '',
+				url : 'feeTypeController/getFeeTypeComboList',
 				reader : {
 					type : 'json',
 					rootProperty : ''
