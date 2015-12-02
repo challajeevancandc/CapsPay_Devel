@@ -28,6 +28,7 @@ Ext.define('CapsPay.view.mainview.batch.batchfees.BatchFees', {
 	},
 	items : [ {
 		xtype : 'customgrid',
+		modelName : 'CapsPay.model.batch.BatchFees',
 		reference : 'batchFeesGrid',
 		columns : [ {
 			xtype : 'rownumberer'
@@ -47,7 +48,8 @@ Ext.define('CapsPay.view.mainview.batch.batchfees.BatchFees', {
 			text : 'Rate',
 			minWidth : 100,
 			flex : 1,
-			dataIndex : 'rate'
+			dataIndex : 'rate',
+			renderer:  Ext.util.Format.numberRenderer('0.0000')
 		}, {
 			text : 'Default',
 			minWidth : 300,
@@ -58,7 +60,21 @@ Ext.define('CapsPay.view.mainview.batch.batchfees.BatchFees', {
 			text : 'CreatedDatetime',
 			minWidth : 100,
 			hidden : true,
-			dataIndex : 'createdDatetime'
+			dataIndex : 'createDatetime'
+		},
+		 {
+			text : 'UpdateDatetime',
+			minWidth : 100,
+			flex : 1,
+			hidden : true,
+			dataIndex : 'updateDatetime'
+		}, 
+		{
+			text : 'Update User',
+			minWidth : 100,
+			flex : 1,
+			hidden : true,
+			dataIndex : 'updateUser'
 		},
 		{
 			text : 'Update Count',
@@ -66,77 +82,74 @@ Ext.define('CapsPay.view.mainview.batch.batchfees.BatchFees', {
 			flex : 1,
 			hidden : true,
 			dataIndex : 'updateCount'
-		}, {
-			text : 'UpdateDatetime',
-			minWidth : 100,
-			flex : 1,
-			hidden : true,
-			dataIndex : 'updateDatetime'
-		}, {
-			text : 'Update User',
-			minWidth : 100,
-			flex : 1,
-			hidden : true,
-			dataIndex : 'updateUser'
-		}, {
+		},
+		{
 			text : 'Min Person Batch Amt',
 			minWidth : 200,
 			hidden : true,
-			dataIndex : 'minPersonInvoiceAmt'
+			dataIndex : 'minimumPersonBatchAmount',
+			renderer:  Ext.util.Format.numberRenderer('0.00')
 		}, {
 			text : 'Cap Person Batch Amt',
 			minWidth : 200,
 			hidden : true,
-			dataIndex : 'capPersonInvoiceAmt'
+			dataIndex : 'capPersonBatchAmount',
+			renderer:  Ext.util.Format.numberRenderer('0.00')
 		}, {
 			text : 'Min Person Day Batch Amt',
 			minWidth : 200,
 			hidden : true,
-			dataIndex : 'minPersonDayInvoiceAmt'
+			dataIndex : 'minimumPersonDayBatchAmount',
+			renderer:  Ext.util.Format.numberRenderer('0.00')
 		}, {
 			text : 'Cap Person Day Batch Amt',
 			minWidth : 200,
 			flex : 1,
 			hidden : true,
-			dataIndex : 'capPersonDayInvoiceAmt'
+			dataIndex : 'capPersonDayBatchAmount',
+			renderer:  Ext.util.Format.numberRenderer('0.00')
 		}, {
 			text : 'Min Person Period Batch Amt',
 			minWidth : 200,
 			flex : 1,
 			hidden : true,
-			dataIndex : 'minPersonPeriodInvoiceAmt'
+			dataIndex : 'minimumPersonPeriodBatchAmount',
+			renderer:  Ext.util.Format.numberRenderer('0.00')
 		}, {
 			text : 'Cap Person Period Batch Amt',
 			minWidth : 200,
 			flex : 1,
 			hidden : true,
-			dataIndex : 'capPersonPeriodInvoiceAmt'
+			dataIndex : 'capPersonPeriodBatchAmount',
+			renderer:  Ext.util.Format.numberRenderer('0.00')
 		},
 		{
 			text : 'Min Batch Amt',
 			minWidth : 200,
 			flex : 1,
 			hidden : true,
-			dataIndex : 'minTotalBatchAmt'
+			dataIndex : 'minimumBatchAmount',
+			renderer:  Ext.util.Format.numberRenderer('0.00')
 		}, {
 			text : 'Cap Total Batch Amt',
 			minWidth : 200,
 			flex : 1,
 			hidden : true,
-			dataIndex : 'capTotalBatchAmt'
+			dataIndex : 'capTotalBatchAmount',
+			renderer:  Ext.util.Format.numberRenderer('0.00')
 		},
 		{
-			text : 'IdBatch Fee',
+			text : 'Batch Fee Id',
 			minWidth : 100,
 			flex : 1,
 			hidden : true,
-			dataIndex : 'idBatchFee'
+			dataIndex : 'batchFeeId'
 		}, {
-			text : 'Id Fee Type',
+			text : 'Fee Type Id',
 			minWidth : 100,
 			flex : 1,
 			hidden : true,
-			dataIndex : 'idFeeType'
+			dataIndex : 'feeTypeId'
 		},
 		{
 			text : 'Flat Fee',
@@ -148,25 +161,29 @@ Ext.define('CapsPay.view.mainview.batch.batchfees.BatchFees', {
 			text : 'AICP#',
 			minWidth : 100,
 			flex : 1,
-			dataIndex : 'aicpNumber'
+			dataIndex : 'tk1Value'
 		} ],
 		region : 'center',
 		bind : {
-			store : '{batchFeesList}'
+			store : '{batchFeeList}'
 		},
 		flex : 1,
 		split : true
 	}, {
 		xtype : 'batch-batchfeesform',
-		url : '',
+		url : 'batchFeeController/saveOrUpdateBatchFee',
 		region : 'south',
 		flex : 2,
+		maxHeight : 400,
 		split : true,
 		collapsible : true,
 		hideCollapseTool : true,
 		header : false,
+		permissionType : 'PaBatchFee',
 		reference : 'batchFeesForm'
 	}
-
-	]
+	],
+	listeners : {
+		afterrender : 'populateFeeListBasedOnBatchId'
+	}
 });

@@ -1,0 +1,383 @@
+/**
+ * 
+ */
+package com.capspay.model.batch;
+
+import java.io.Serializable;
+import java.math.BigDecimal;
+import java.util.Date;
+
+import javax.persistence.Column;
+import javax.persistence.Entity;
+import javax.persistence.GeneratedValue;
+import javax.persistence.GenerationType;
+import javax.persistence.Id;
+import javax.persistence.Table;
+
+/**
+ * @author apuppala
+ *
+ */
+@Entity
+@Table(name = "pa_batch_fee")
+public class BatchFee implements Serializable {
+
+	private static final long serialVersionUID = -6420759997787290126L;
+	
+	@Id
+	@GeneratedValue(strategy = GenerationType.IDENTITY)
+	@Column(name = "idBatch_fee")
+	private Long batchFeeId;
+	
+	@Column(name = "idBatch")
+	private Long batchId;
+	
+	@Column(name = "idFee_type")
+	private Long feeTypeId;
+	
+	@Column(name = "idContract")
+	private Long contractId;
+	
+	@Column(name = "idUnionLocal")
+	private Long unionLocalId;
+	
+	@Column(name = "is_flat_fee_for_batch")
+	private Integer isFlatFeeForBatch;
+	
+	@Column(name = "is_default")
+	private Integer isDefault;
+	
+	@Column(name = "rate", precision = 16, scale = 4)
+	private BigDecimal rate;
+	
+	@Column(name = "amount", precision = 18, scale = 2)
+	private BigDecimal amount;
+	
+	@Column(name = "Min_Invoice_Amt", precision = 16, scale = 2)
+	private BigDecimal minimumBatchAmount;
+	
+	@Column(name = "Min_Person_Invoice_Amt", precision = 16, scale = 2)
+	private BigDecimal minimumPersonBatchAmount;
+	
+	@Column(name = "cap_person_day_invoice_amt", precision = 16, scale = 2)
+	private BigDecimal capPersonDayBatchAmount;
+	
+	@Column(name = "Cap_Person_Invoice_Amt", precision = 16, scale = 2)
+	private BigDecimal capPersonBatchAmount;
+	
+	@Column(name = "Min_Person_Day_Invoice_Amt", precision = 16, scale = 2)
+	private BigDecimal minimumPersonDayBatchAmount;
+	
+	@Column(name = "Min_Person_Period_Invoice_Amt", precision = 16, scale = 2)
+	private BigDecimal minimumPersonPeriodBatchAmount;
+	
+	@Column(name = "Cap_Person_Period_Invoice_Amt", precision = 16, scale = 2)
+	private BigDecimal capPersonPeriodBatchAmount;
+	
+	@Column(name = "Cap_Total_Invoice_Amt", precision = 16, scale = 2)
+	private BigDecimal capTotalBatchAmount;
+	
+	@Column(name = "tk1_val")
+	private String tk1Value;
+	
+	@Column(name = "tk2_val")
+	private String tk2Value;
+	
+	@Column(name = "tk3_val")
+	private String tk3Value;
+	
+	@Column(name = "tk4_val")
+	private String tk4Value;
+	
+	@Column(name = "tk5_val")
+	private String tk5Value;
+	
+	@Column(name = "tk6_val")
+	private String tk6Value;
+	
+	@Column(name = "tk7_val")
+	private String tk7Value;
+	
+	@Column(name = "tk8_val")
+	private String tk8Value;
+	
+	@Column(name = "tk9_val")
+	private String tk9Value;
+	
+	@Column(name = "tk10_val")
+	private String tk10Value;
+	
+	@Column(name = "Deleted")
+	private Integer deleted;
+	
+	@Column(name = "update_count")
+	private Integer updateCount;
+	
+	@Column(name = "create_datetime")
+	private Date createDatetime;
+	
+	@Column(name = "update_datetime")
+	private Date updateDatetime;
+	
+	@Column(name = "update_user")
+	private Long updateUser;
+
+	public Long getBatchFeeId() {
+		return batchFeeId;
+	}
+
+	public void setBatchFeeId(Long batchFeeId) {
+		this.batchFeeId = batchFeeId;
+	}
+
+	public Long getBatchId() {
+		return batchId;
+	}
+
+	public void setBatchId(Long batchId) {
+		this.batchId = batchId;
+	}
+
+	public Long getFeeTypeId() {
+		return feeTypeId;
+	}
+
+	public void setFeeTypeId(Long feeTypeId) {
+		this.feeTypeId = feeTypeId;
+	}
+
+	public Long getContractId() {
+		return contractId;
+	}
+
+	public void setContractId(Long contractId) {
+		this.contractId = contractId;
+	}
+
+	public Long getUnionLocalId() {
+		return unionLocalId;
+	}
+
+	public void setUnionLocalId(Long unionLocalId) {
+		this.unionLocalId = unionLocalId;
+	}
+
+	public Integer getIsFlatFeeForBatch() {
+		return isFlatFeeForBatch;
+	}
+
+	public void setIsFlatFeeForBatch(Integer isFlatFeeForBatch) {
+		this.isFlatFeeForBatch = isFlatFeeForBatch;
+	}
+
+	public Integer getIsDefault() {
+		return isDefault;
+	}
+
+	public void setIsDefault(Integer isDefault) {
+		this.isDefault = isDefault;
+	}
+
+	public BigDecimal getRate() {
+		return rate;
+	}
+
+	public void setRate(BigDecimal rate) {
+		this.rate = rate;
+	}
+
+	public BigDecimal getAmount() {
+		return amount;
+	}
+
+	public void setAmount(BigDecimal amount) {
+		this.amount = amount;
+	}
+
+	public String getTk1Value() {
+		return tk1Value;
+	}
+
+	public void setTk1Value(String tk1Value) {
+		this.tk1Value = tk1Value;
+	}
+
+	public String getTk2Value() {
+		return tk2Value;
+	}
+
+	public void setTk2Value(String tk2Value) {
+		this.tk2Value = tk2Value;
+	}
+
+	public String getTk3Value() {
+		return tk3Value;
+	}
+
+	public void setTk3Value(String tk3Value) {
+		this.tk3Value = tk3Value;
+	}
+
+	public String getTk4Value() {
+		return tk4Value;
+	}
+
+	public void setTk4Value(String tk4Value) {
+		this.tk4Value = tk4Value;
+	}
+
+	public String getTk5Value() {
+		return tk5Value;
+	}
+
+	public void setTk5Value(String tk5Value) {
+		this.tk5Value = tk5Value;
+	}
+
+	public String getTk6Value() {
+		return tk6Value;
+	}
+
+	public void setTk6Value(String tk6Value) {
+		this.tk6Value = tk6Value;
+	}
+
+	public String getTk7Value() {
+		return tk7Value;
+	}
+
+	public void setTk7Value(String tk7Value) {
+		this.tk7Value = tk7Value;
+	}
+
+	public String getTk8Value() {
+		return tk8Value;
+	}
+
+	public void setTk8Value(String tk8Value) {
+		this.tk8Value = tk8Value;
+	}
+
+	public String getTk9Value() {
+		return tk9Value;
+	}
+
+	public void setTk9Value(String tk9Value) {
+		this.tk9Value = tk9Value;
+	}
+
+	public String getTk10Value() {
+		return tk10Value;
+	}
+
+	public void setTk10Value(String tk10Value) {
+		this.tk10Value = tk10Value;
+	}
+
+	public Integer getDeleted() {
+		return deleted;
+	}
+
+	public void setDeleted(Integer deleted) {
+		this.deleted = deleted;
+	}
+
+	public Integer getUpdateCount() {
+		return updateCount;
+	}
+
+	public void setUpdateCount(Integer updateCount) {
+		this.updateCount = updateCount;
+	}
+
+	public Date getCreateDatetime() {
+		return createDatetime;
+	}
+
+	public void setCreateDatetime(Date createDatetime) {
+		this.createDatetime = createDatetime;
+	}
+
+	public Date getUpdateDatetime() {
+		return updateDatetime;
+	}
+
+	public void setUpdateDatetime(Date updateDatetime) {
+		this.updateDatetime = updateDatetime;
+	}
+
+	public Long getUpdateUser() {
+		return updateUser;
+	}
+
+	public void setUpdateUser(Long updateUser) {
+		this.updateUser = updateUser;
+	}
+
+	public BigDecimal getMinimumBatchAmount() {
+		return minimumBatchAmount;
+	}
+
+	public void setMinimumBatchAmount(BigDecimal minimumBatchAmount) {
+		this.minimumBatchAmount = minimumBatchAmount;
+	}
+
+	public BigDecimal getMinimumPersonBatchAmount() {
+		return minimumPersonBatchAmount;
+	}
+
+	public void setMinimumPersonBatchAmount(BigDecimal minimumPersonBatchAmount) {
+		this.minimumPersonBatchAmount = minimumPersonBatchAmount;
+	}
+
+	public BigDecimal getCapPersonDayBatchAmount() {
+		return capPersonDayBatchAmount;
+	}
+
+	public void setCapPersonDayBatchAmount(BigDecimal capPersonDayBatchAmount) {
+		this.capPersonDayBatchAmount = capPersonDayBatchAmount;
+	}
+
+	public BigDecimal getCapPersonBatchAmount() {
+		return capPersonBatchAmount;
+	}
+
+	public void setCapPersonBatchAmount(BigDecimal capPersonBatchAmount) {
+		this.capPersonBatchAmount = capPersonBatchAmount;
+	}
+
+	public BigDecimal getMinimumPersonDayBatchAmount() {
+		return minimumPersonDayBatchAmount;
+	}
+
+	public void setMinimumPersonDayBatchAmount(
+			BigDecimal minimumPersonDayBatchAmount) {
+		this.minimumPersonDayBatchAmount = minimumPersonDayBatchAmount;
+	}
+
+	public BigDecimal getMinimumPersonPeriodBatchAmount() {
+		return minimumPersonPeriodBatchAmount;
+	}
+
+	public void setMinimumPersonPeriodBatchAmount(
+			BigDecimal minimumPersonPeriodBatchAmount) {
+		this.minimumPersonPeriodBatchAmount = minimumPersonPeriodBatchAmount;
+	}
+
+	public BigDecimal getCapPersonPeriodBatchAmount() {
+		return capPersonPeriodBatchAmount;
+	}
+
+	public void setCapPersonPeriodBatchAmount(BigDecimal capPersonPeriodBatchAmount) {
+		this.capPersonPeriodBatchAmount = capPersonPeriodBatchAmount;
+	}
+
+	public BigDecimal getCapTotalBatchAmount() {
+		return capTotalBatchAmount;
+	}
+
+	public void setCapTotalBatchAmount(BigDecimal capTotalBatchAmount) {
+		this.capTotalBatchAmount = capTotalBatchAmount;
+	}
+	
+}

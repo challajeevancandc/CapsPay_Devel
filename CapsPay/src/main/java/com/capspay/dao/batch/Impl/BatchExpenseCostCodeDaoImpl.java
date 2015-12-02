@@ -20,6 +20,7 @@ import com.capspay.model.batch.BatchExpenseCostCode;
 
 @Repository
 public class BatchExpenseCostCodeDaoImpl implements BatchExpenseCostCodeDao {
+	
 	private static final Logger logger = LoggerFactory.getLogger(BatchExpenseCostCodeDaoImpl.class);
 
 	@PersistenceContext

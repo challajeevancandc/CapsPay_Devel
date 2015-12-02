@@ -56,6 +56,12 @@ Ext.define('CapsPay.view.navigation.NavigationPanelController', {
 				return ;
 			}
 		}
+		if (record.get('isBatchHeaderDependent')) {
+			if (Ext.ComponentQuery.query('#headerBatchComboItemId')[0].getValue() == undefined ) {
+				Helper.showMessage('Information','You must select a batch in the header.',null,Ext.MessageBox.INFO);
+				return ;
+			}
+		}
 		if (record.get('parentId') === "root" && record.get('text') == "Main App") {
 			//Redirect to Main App
 			this.redirectToApp(0);

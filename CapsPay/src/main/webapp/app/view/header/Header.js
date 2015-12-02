@@ -196,7 +196,7 @@ Ext.define('CapsPay.view.header.Header',{
 														flex : 1,
 														value : 'All Batches',
 														queryMode : 'local',
-														itemId : 'HeaderBatchTypeItemId',
+														itemId : 'headerBatchTypeItemId',
 														reference : 'headerBatchType',
 														bind : {
 															store : '{batchTypeComboList}'
