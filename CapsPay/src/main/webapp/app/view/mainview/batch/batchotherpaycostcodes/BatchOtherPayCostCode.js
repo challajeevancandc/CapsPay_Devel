@@ -14,7 +14,7 @@ Ext.define('CapsPay.view.mainview.batch.batchotherpaycostcodes.BatchOtherPayCost
 							'CapsPay.view.mainview.batch.batchotherpaycostcodes.BatchOtherPayCostCodeModel',
 							'CapsPay.view.mainview.batch.batchotherpaycostcodes.BatchOtherPayCostCodeController',
 							'CapsPay.view.mainview.batch.batchotherpaycostcodes.BatchOtherPayCostCodeForm' ],
-					controller : 'batch-batchotherpaycostcode-viewctrl',
+					controller : 'batch-batchotherPaycostcode-viewctrl',
 					viewModel : {
 						type : 'batch-batchotherpaycostcode-viewmodel'
 					},
@@ -30,61 +30,63 @@ Ext.define('CapsPay.view.mainview.batch.batchotherpaycostcodes.BatchOtherPayCost
 					},
 					items : [ {
 						xtype : 'customgrid',
+						modelName : 'CapsPay.model.batch.BatchOtherPayCostCode',
 						reference : 'batchOtherPayCostCodeGrid',
 						 tbar : [ { xtype : 'combo',
-								selectOnFocus : true, 
-							  fieldLabel : 'Contract Name', 
-							  labelSeparator : '',
-							  cls : 'tbLblCls',
-							  valueField : 'id',
-							  displayField : 'contractName', 
-							  emptyText : 'Select Contract...', 
-							  reference : 'contractComboForBatchOtherPayCostCode', 
-							  queryMode : 'local', 
-							  width : '50%',
-								maxWidth:450,
-								listConfig : {
-									minWidth : 300
-								},
-								  bind : { 
-									  store :  '{contractList}' 
-								  }, 
-								 listeners : { 
-									 select : 'onContractSelect'
-								}
+									selectOnFocus : true,
+									forceSelection : true,
+									fieldLabel : 'Contract Name',
+									labelSeparator : '',
+									cls : 'tbLblCls',
+									valueField : 'contractId',
+									displayField : 'contractName',
+									emptyText : 'Select Contract...',
+									reference : 'contractComboForBatchOtherPayCostCode',
+									queryMode : 'local',
+									width : '50%',
+									maxWidth : 450,
+									listConfig : {
+										minWidth : 300
+									},
+									bind : {
+										store : '{contractComboListForClient}'
+									},
+									listeners : {
+										select : 'onContractSelect'
+									}
 						   } ],
 						columns : [ {
 							xtype : 'rownumberer'
 						}, {
-							text : 'IdhgRVRuleAssignment',
+							text : 'BatchExpenseCostCode Id',
 							minWidth : 120,
 							hidden : true,
-							dataIndex : 'id'
+							dataIndex : 'batchExpenseCostCodeId'
 						}, {
-							text : 'IdContract',
+							text : 'Contract Id',
 							minWidth : 100,
 							hidden : true,
-							dataIndex : 'idContract'
+							dataIndex : 'contractId'
 						}, {
-							text : 'IdUnionContract',
+							text : 'contractUnionId',
 							minWidth : 100,
 							hidden : true,
-							dataIndex : 'idUnionContract'
+							dataIndex : 'contractUnionId'
 						}, {
-							text : 'IdSchedule',
+							text : 'contractUnionScheduleId',
 							minWidth : 200,
 							hidden : true,
-							dataIndex : 'idSchedule'
+							dataIndex : 'contractUnionScheduleId'
 						}, {
-							text : 'IdScheduleOccupation',
+							text : 'contractUnionScheduleOccupationId',
 							minWidth : 150,
 							hidden : true,
-							dataIndex : 'idScheduleOccupation'
+							dataIndex : 'contractUnionScheduleOccupationId'
 						}, {
-							text : 'IdUnionJurisdiction',
+							text : 'HireLocationId',
 							minWidth : 150,
 							hidden : true,
-							dataIndex : 'idUnionJurisdiction'
+							dataIndex : 'hireLocationId'
 						}, {
 							text : 'Union Id',
 							minWidth : 100,
@@ -93,11 +95,11 @@ Ext.define('CapsPay.view.mainview.batch.batchotherpaycostcodes.BatchOtherPayCost
 						}, {
 							text : 'Schedule',
 							minWidth : 100,
-							dataIndex : 'schedule'
+							dataIndex : 'scheduleName'
 						}, {
 							text : 'Occ Code',
 							minWidth : 100,
-							dataIndex : 'occCode'
+							dataIndex : 'occupationCode'
 						}, {
 							text : 'Contract Type',
 							minWidth : 150,
@@ -116,71 +118,65 @@ Ext.define('CapsPay.view.mainview.batch.batchotherpaycostcodes.BatchOtherPayCost
 							minWidth : 50,
 							dataIndex : 'prod'
 						}, {
-							text : 'IsOtherPayDefinition',
+							text : 'otherPayDefinitionId',
 							minWidth : 120,
 							hidden : true,
-							dataIndex : 'isOtherPayDefinition'
+							dataIndex : 'otherPayDefinitionId'
 						}, {
-							text : 'OtherPay Code',
+							text : 'Other pay Code',
 							minWidth : 120,
 							flex : 1,
 							dataIndex : 'otherPayCode'
 						}, {
-							text : 'TK 1 Val',
+							text : 'TK 1 Value',
 							minWidth : 100,
 							flex : 1,
-							dataIndex : 'tk1Val'
+							dataIndex : 'tk1Value'
 						}, {
-							text : 'TK 2 Val',
+							text : 'TK 2 Value',
 							minWidth : 100,
 							flex : 1,
-							dataIndex : 'tk2Val'
+							dataIndex : 'tk2Value'
 						}, {
-							text : 'TK 3 Val',
+							text : 'TK 3 Value',
 							minWidth : 100,
 							flex : 1,
-							dataIndex : 'tk3Val'
+							dataIndex : 'tk3Value'
 						}, {
-							text : 'TK 4 Val',
+							text : 'TK 4 Value',
 							minWidth : 100,
 							flex : 1,
-							dataIndex : 'tk4Val'
-						},
-						{
-							text : 'TK 5 Val',
-							minWidth : 100,
-							flex : 1,
-							dataIndex : 'tk5Val'
-						},{
-							text : 'TK 6 Val',
+							dataIndex : 'tk4Value'
+						}, {
+							text : 'TK 6 Value',
 							minWidth : 100,
 							flex : 1,
 							hidden : true,
-							dataIndex : 'tk6Val'
+							dataIndex : 'tk6Value'
 						}, {
-							text : 'TK 7 Val',
+							text : 'TK 7 Value',
 							minWidth : 100,
 							flex : 1,
 							hidden : true,
-							dataIndex : 'tk7Val'
+							dataIndex : 'tk7Value'
 						}, {
-							text : 'TK 8 Val',
+							text : 'TK 8 Value',
 							minWidth : 100,
 							flex : 1,
 							hidden : true,
-							dataIndex : 'tk8Val'
+							dataIndex : 'tk8Value'
 						}, {
-							text : 'TK 9 Val',
+							text : 'TK 9 Value',
 							minWidth : 100,
 							flex : 1,
 							hidden : true,
-							dataIndex : 'tk9Val'
+							dataIndex : 'tk9Value'
 						}, {
-							text : 'TK 10 Val',
+							text : 'TK 10 Value',
 							minWidth : 100,
 							flex : 1,
 							hidden : true,
-							dataIndex : 'tk10Val'
+							dataIndex : 'tk10Value'
 						}, {
 							text : 'SortOrder',
 							minWidth : 100,
@@ -210,7 +206,7 @@ Ext.define('CapsPay.view.mainview.batch.batchotherpaycostcodes.BatchOtherPayCost
 						split : true
 					}, {
 						xtype : 'batch-batchotherpaycostcodeform',
-						url : '',
+						url : 'batchOtherPayCostCodeController/saveOrUpdateBatchOtherPayCostCode',
 						region : 'south',
 						flex : 1,
 						split : true,
@@ -220,5 +216,8 @@ Ext.define('CapsPay.view.mainview.batch.batchotherpaycostcodes.BatchOtherPayCost
 						reference : 'batchOtherPayCostCodeForm'
 					}
 
-					]
+					],
+					listeners:{
+						afterrender : 'populateContractComboListForClient'
+					}
 				});
