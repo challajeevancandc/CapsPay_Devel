@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+ 
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="projectBatchFeeSqlMap">
+  
+    <select id="getProjectBatchFeeList" parameterType ="java.lang.Long" resultType="com.capspay.dto.projects.ProjectBatchFeeDto">
+		
+		SELECT  t1.idproject_batch_fee AS projectBatchFeeId,
+		        t1.idProject AS projectId,
+		        t1.idFee_type AS feeTypeId,
+		        t1.idContract AS contractId,
+		        t1.idUnionLocal AS unionLocalId,
+		        t1.is_flat_fee_for_batch AS isFlatFeeForBatch,
+		        t1.is_default AS isDefault,
+		        t1.rate AS rate,
+		        t1.amount AS amount,
+		        t1.min_invoice_amt AS minimumInvoiceAmount,
+		        t1.min_person_invoice_amt AS minimumPersonInvoiceAmount,
+		        t1.cap_person_invoice_amt AS capPersonInvoiceAmount,
+		        t1.min_person_day_invoice_amt AS minimumPersonDayInvoiceAmount,
+		        t1.cap_person_day_invoice_amt AS capPersonDayInvoiceAmount,
+		        t1.min_person_period_invoice_amt AS minimumPersonPeriodInvoiceAmount,
+		        t1.cap_person_period_invoice_amt AS capPersonPeriodInvoiceAmount,
+		        t1.cap_total_invoice_amt AS capTotalInvoiceAmount,
+		        t1.tk1_val AS tk1Value,
+		        t1.tk2_val AS tk2Value,
+		        t1.tk3_val AS tk3Value,
+		        t1.tk4_val AS tk4Value,
+		        t1.tk5_val AS tk5Value,
+		        t1.tk6_val AS tk6Value,
+		        t1.tk7_val AS tk7Value,
+		        t1.tk8_val AS tk8Value,
+		        t1.tk9_val AS tk9Value,
+		        t1.tk10_val AS tk10Value,
+		        t1.deleted AS deleted,
+		        t1.update_count AS updateCount,
+		        t1.create_datetime AS createDatetime,
+		        t1.update_datetime AS updateDatetime,
+		        t1.update_user AS updateUser,
+		        t2.user_id AS userId,
+		        axul.union_id AS unionId,
+		        cfft.fee_type AS feeType,
+		        hgc.contract_name AS contractName
+		FROM    cl_project_batch_fee t1
+		        LEFT JOIN sys_security_user t2 ON t2.idSecurity_user = t1.update_user
+		        LEFT JOIN ax_union_local axul ON axul.idUnionLocal = t1.idUnionLocal
+		                                         AND axul.deleted = 0
+		        LEFT JOIN hg_contract hgc ON hgc.idContract = t1.idContract
+		                                     AND hgc.deleted = 0
+		        LEFT JOIN cf_fee_type cfft ON cfft.idfee_type = t1.idFee_type
+		                                      AND cfft.deleted = 0
+		WHERE   t1.deleted = 0
+		        AND t1.idProject = #{projectId}
+		ORDER BY cfft.fee_type;	
+		
+    </select>
+    
+</mapper>
+

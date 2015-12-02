@@ -82,8 +82,8 @@ public class BatchFeeDto implements Serializable {
 	private Integer tk9Required;
 	private Integer tk10Required;
 	
-	/*private BigDecimal minimumInvioceAmount;
-	private BigDecimal minimumPersonInvioceAmount;
+	/*private BigDecimal minimumInvoiceAmount;
+	private BigDecimal minimumPersonInvoiceAmount;
 	private BigDecimal capPersonInvoiceAmount;
 	private BigDecimal minimumPersonDayInvoiceAmount;
 	private BigDecimal minimumPersonPeriodInvoiceAmount;
@@ -611,65 +611,5 @@ public class BatchFeeDto implements Serializable {
 	public void setTk10Required(Integer tk10Required) {
 		this.tk10Required = tk10Required;
 	}
-	
-	/*public BigDecimal getMinimumInvioceAmount() {
-	return minimumInvioceAmount;
-	}
-	
-	public void setMinimumInvioceAmount(BigDecimal minimumInvioceAmount) {
-		this.minimumInvioceAmount = minimumInvioceAmount;
-	}
-	
-	public BigDecimal getMinimumPersonInvioceAmount() {
-		return minimumPersonInvioceAmount;
-	}
-	
-	public void setMinimumPersonInvioceAmount(BigDecimal minimumPersonInvioceAmount) {
-		this.minimumPersonInvioceAmount = minimumPersonInvioceAmount;
-	}
-	
-	public BigDecimal getCapPersonInvoiceAmount() {
-		return capPersonInvoiceAmount;
-	}
-	
-	public void setCapPersonInvoiceAmount(BigDecimal capPersonInvoiceAmount) {
-		this.capPersonInvoiceAmount = capPersonInvoiceAmount;
-	}
-	
-	public BigDecimal getMinimumPersonDayInvoiceAmount() {
-		return minimumPersonDayInvoiceAmount;
-	}
-	
-	public void setMinimumPersonDayInvoiceAmount(
-			BigDecimal minimumPersonDayInvoiceAmount) {
-		this.minimumPersonDayInvoiceAmount = minimumPersonDayInvoiceAmount;
-	}
-	
-	public BigDecimal getMinimumPersonPeriodInvoiceAmount() {
-		return minimumPersonPeriodInvoiceAmount;
-	}
-	
-	public void setMinimumPersonPeriodInvoiceAmount(
-			BigDecimal minimumPersonPeriodInvoiceAmount) {
-		this.minimumPersonPeriodInvoiceAmount = minimumPersonPeriodInvoiceAmount;
-	}
-	
-	public BigDecimal getCapPersonPeriodInvoiceAmount() {
-		return capPersonPeriodInvoiceAmount;
-	}
-	
-	public void setCapPersonPeriodInvoiceAmount(
-			BigDecimal capPersonPeriodInvoiceAmount) {
-		this.capPersonPeriodInvoiceAmount = capPersonPeriodInvoiceAmount;
-	}
-	
-	public BigDecimal getCapTotalInvoiceAmount() {
-		return capTotalInvoiceAmount;
-	}
-	
-	public void setCapTotalInvoiceAmount(BigDecimal capTotalInvoiceAmount) {
-		this.capTotalInvoiceAmount = capTotalInvoiceAmount;
-	}*/
-
 	
 }

@@ -158,10 +158,64 @@ Ext.define('CapsPay.view.mainview.batch.batchfees.BatchFees', {
 			hidden : true,
 			dataIndex : 'isFlatFeeForBatch'
 		}, {
-			text : 'AICP#',
+			text : 'tk1Value',
 			minWidth : 100,
 			flex : 1,
 			dataIndex : 'tk1Value'
+		}, {
+			text : 'tk2Value',
+			minWidth : 100,
+			flex : 1,
+			hidden : true,
+			dataIndex : 'tk2Value'
+		}, {
+			text : 'tk3Value',
+			minWidth : 100,
+			flex : 1,
+			hidden : true,
+			dataIndex : 'tk3Value'
+		}, {
+			text : 'tk4Value',
+			minWidth : 100,
+			flex : 1,
+			hidden : true,
+			dataIndex : 'tk4Value'
+		}, {
+			text : 'tk5Value',
+			minWidth : 100,
+			flex : 1,
+			hidden : true,
+			dataIndex : 'tk5Value'
+		}, {
+			text : 'tk6Value',
+			minWidth : 100,
+			flex : 1,
+			hidden : true,
+			dataIndex : 'tk6Value'
+		}, {
+			text : 'tk7Value',
+			minWidth : 100,
+			flex : 1,
+			hidden : true,
+			dataIndex : 'tk7Value'
+		}, {
+			text : 'tk8Value',
+			minWidth : 100,
+			flex : 1,
+			hidden : true,
+			dataIndex : 'tk8Value'
+		}, {
+			text : 'tk9Value',
+			minWidth : 100,
+			flex : 1,
+			hidden : true,
+			dataIndex : 'tk9Value'
+		}, {
+			text : 'tk10Value',
+			minWidth : 100,
+			flex : 1,
+			hidden : true,
+			dataIndex : 'tk10Value'
 		} ],
 		region : 'center',
 		bind : {
