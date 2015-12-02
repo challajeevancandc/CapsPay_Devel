@@ -18,7 +18,7 @@ import com.capspay.model.projects.ProjectBenefitGroup;
 @Repository
 public class ProjectBenefitGroupDaoImpl implements ProjectBenefitGroupDao {
 	
-private static final Logger logger = LoggerFactory.getLogger(ProjectBenefitGroupDaoImpl.class);
+	private static final Logger logger = LoggerFactory.getLogger(ProjectBenefitGroupDaoImpl.class);
 	
 	@PersistenceContext
 	EntityManager entityManager;

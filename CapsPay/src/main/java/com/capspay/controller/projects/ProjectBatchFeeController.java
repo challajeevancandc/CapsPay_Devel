@@ -1,0 +1,46 @@
+package com.capspay.controller.projects;
+
+import java.util.List;
+
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestMethod;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.ResponseBody;
+import org.springframework.web.bind.annotation.RestController;
+
+import com.capspay.controller.ErrorHandlingController;
+import com.capspay.dto.projects.ProjectBatchFeeDto;
+import com.capspay.service.projects.ProjectBatchFeeService;
+
+@RestController
+public class ProjectBatchFeeController extends ErrorHandlingController {
+
+	private static final Logger logger = LoggerFactory.getLogger(ProjectBatchFeeController.class);
+
+	@Autowired
+	private ProjectBatchFeeService projectBatchFeeService;
+
+	@RequestMapping(value = "/projectBatchFeeController/getProjectBatchFeeList", method = RequestMethod.GET)
+	public @ResponseBody
+	List<ProjectBatchFeeDto> getProjectBatchFeeList(@RequestParam final Long projectId) throws Exception {
+		logger.info("ProjectBatchFeeController -> getProjectBatchFeeList");
+		return this.projectBatchFeeService.getProjectBatchFeeList(projectId);
+	}
+
+	@RequestMapping(value = "/projectBatchFeeController/saveOrUpdateProjectBatchFee", method = RequestMethod.POST, headers = "Accept=application/json")
+	public @ResponseBody
+	ProjectBatchFeeDto saveOrUpdateProjectBatchFee(@RequestBody ProjectBatchFeeDto projectBatchFeeDto) throws Exception {
+		logger.info("ProjectBatchFeeController -> saveOrUpdateProjectBatchFee");
+		return this.projectBatchFeeService.saveOrUpdateProjectBatchFee(projectBatchFeeDto);
+
+	}
+
+	public void setProjectBatchFeeService(ProjectBatchFeeService projectBatchFeeService) {
+		this.projectBatchFeeService = projectBatchFeeService;
+	}
+
+}

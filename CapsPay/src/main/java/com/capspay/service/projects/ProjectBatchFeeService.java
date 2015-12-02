@@ -1,0 +1,12 @@
+package com.capspay.service.projects;
+
+import java.util.List;
+
+import com.capspay.dto.projects.ProjectBatchFeeDto;
+
+public interface ProjectBatchFeeService {
+	
+	public List<ProjectBatchFeeDto> getProjectBatchFeeList(Long projectId) throws Exception;
+	
+	public ProjectBatchFeeDto saveOrUpdateProjectBatchFee(ProjectBatchFeeDto projectBatchFeeDto) throws Exception;
+}

@@ -44,8 +44,8 @@ Ext.define('CapsPay.view.mainview.batch.batchfees.BatchFeesForm', {
 				xtype : 'container',
 				width : '100%',
 				layout : {
-					type:'hbox',
-					pack:'start'
+					type : 'hbox',
+					pack : 'start'
 				},
 				items : [ {
 					xtype : 'combo',
@@ -56,7 +56,7 @@ Ext.define('CapsPay.view.mainview.batch.batchfees.BatchFeesForm', {
 						store : '{feeTypeComboList}'
 					},
 					maxWidth : 400,
-					width:'60%',
+					width : '60%',
 					allowBlank : false,
 					forceSelection : true,
 					valueField : 'feeTypeId',
@@ -67,8 +67,8 @@ Ext.define('CapsPay.view.mainview.batch.batchfees.BatchFeesForm', {
 					xtype : 'customnumberfield',
 					fieldLabel : 'Rate',
 					allowBlank : false,
-					margin:'0 0 0 10',
-					labelWidth:50,
+					margin : '0 0 0 10',
+					labelWidth : 50,
 					maxWidth : 150,
 					decimalPrecision : 4,
 					name : 'rate',
@@ -78,7 +78,7 @@ Ext.define('CapsPay.view.mainview.batch.batchfees.BatchFeesForm', {
 			}, {
 				xtype : 'checkbox',
 				fieldLabel : 'Flat Fee for Batch',
-				width:'90%',
+				width : '90%',
 				labelWidth : 120,
 				inputValue : 1,
 				uncheckedValue : 0,
@@ -86,82 +86,76 @@ Ext.define('CapsPay.view.mainview.batch.batchfees.BatchFeesForm', {
 			}, {
 				xtype : 'checkbox',
 				fieldLabel : 'Default',
-				width:'90%',
+				width : '90%',
 				labelWidth : 120,
-				checked:true,
+				checked : true,
 				inputValue : 1,
 				uncheckedValue : 0,
 				name : 'isDefault',
 				reference : 'defaultCheckBoxField'
 			}, {
 				xtype : 'fieldcontainer',
-				width:'100%',
-				layout :{
-					type:'hbox',
- 				    align : 'stretch',
-					pack:'start'
+				width : '100%',
+				layout : {
+					type : 'hbox',
+					align : 'stretch',
+					pack : 'start'
 				},
-				defaults:{
-					labelAlign:'top',
-					labelSeparator:'',
-					width:'20%',
+				defaults : {
+					labelAlign : 'top',
+					labelSeparator : '',
+					width : '20%',
 					hidden : false
 				},
-				
 				items : [ {
 					xtype : 'customtextfield',
-					fieldLabel : 'AICP#',
+					fieldLabel : 'Tk1 Val',
 					maxWidth : 150,
 					maxLength : 20,
 					allowBlank : false,
 					name : 'tk1Value'
-				},{
+				}, {
 					xtype : 'customtextfield',
 					fieldLabel : 'Tk2 Val',
 					maxWidth : 150,
 					maxLength : 20,
 					margin : '0 0 0 5',
-					name : 'tk2Value',
-					hidden : true
-				},{
+					name : 'tk2Value'
+				}, {
 					xtype : 'customtextfield',
 					fieldLabel : 'Tk3 Val',
 					maxWidth : 150,
 					maxLength : 20,
 					margin : '0 0 0 5',
-					name : 'tk3Value',
-					hidden : true
-				},{
+					name : 'tk3Value'
+				}, {
 					xtype : 'customtextfield',
 					fieldLabel : 'Tk4 Val',
 					maxWidth : 150,
 					maxLength : 20,
 					margin : '0 0 0 5',
-					name : 'tk4Value',
-					hidden : true
-				},{
+					name : 'tk4Value'
+				}, {
 					xtype : 'customtextfield',
 					fieldLabel : 'Tk5 Val',
 					maxWidth : 150,
 					maxLength : 20,
 					margin : '0 0 0 5',
-					flex:1,
-					name : 'tk5Value',
-					hidden : true
+					flex : 1,
+					name : 'tk5Value'
 				} ]
-			},
-			{
+			}, {
 				xtype : 'fieldcontainer',
-				width:'100%',
-				layout :{
-					type:'hbox',
- 				    align : 'stretch',
-					pack:'start'
+				width : '100%',
+				layout : {
+					type : 'hbox',
+					align : 'stretch',
+					pack : 'start'
 				},
-				defaults:{
-					labelAlign:'top',
-					labelSeparator:'',
-					width:'20%',
+				defaults : {
+					labelAlign : 'top',
+					labelSeparator : '',
+					width : '20%',
 					hidden : false
 				},
 				items : [ {
@@ -169,275 +163,262 @@ Ext.define('CapsPay.view.mainview.batch.batchfees.BatchFeesForm', {
 					fieldLabel : 'Tk6 Val',
 					maxWidth : 150,
 					maxLength : 20,
-					name : 'tk6Value',
-					hidden : true
-				},{
+					name : 'tk6Value'
+				}, {
 					xtype : 'customtextfield',
 					fieldLabel : 'Tk7 Val',
 					maxWidth : 150,
 					maxLength : 20,
 					margin : '0 0 0 5',
-					name : 'tk7Value',
-					hidden : true
-				},{
+					name : 'tk7Value'
+				}, {
 					xtype : 'customtextfield',
 					fieldLabel : 'Tk8 Val',
 					maxWidth : 150,
 					maxLength : 20,
 					margin : '0 0 0 5',
-					name : 'tk8Value',
-					hidden : true
-				},{
+					name : 'tk8Value'
+				}, {
 					xtype : 'customtextfield',
 					fieldLabel : 'Tk9 Val',
 					maxWidth : 150,
 					maxLength : 20,
 					margin : '0 0 0 5',
-					name : 'tk9Value',
-					hidden : true
-				},{
+					name : 'tk9Value'
+				}, {
 					xtype : 'customtextfield',
 					fieldLabel : 'Tk10 Val',
 					maxWidth : 150,
 					maxLength : 20,
 					margin : '0 0 0 5',
-					flex:1,
-					name : 'tk10Value',
-					hidden : true
+					flex : 1,
+					name : 'tk10Value'
 				} ]
-			}
-			]
-
+			} ]
 		},
 		// Amount Box
 		{
 			columnWidth : 0.5,
 			maxWidth : 600,
 			xtype : 'container',
-			margin:'0 10 0 10',
+			margin : '20 10 0 30',
 			layout : 'column',
-			items : [
-			         {
+			items : [ {
 				xtype : 'fieldcontainer',
 				layout : {
-					type  : 'hbox'
+					type : 'hbox'
 				},
 				defaults : {
 					labelSeparator : '',
-					margin :'0 70 0 0'
 				},
-				items : [
-				  {
-					  xtype : 'displayfield',
-					  labelWidth : 150,
-					  fieldLabel : 'blank',
-					  labelStyle : 'visibility:hidden;'
-				  },       
-				{
+				items : [ {
 					xtype : 'displayfield',
-					width : 100,
+					labelWidth : 150,
+					fieldLabel : 'blank',
+					labelStyle : 'visibility:hidden;'
+				}, {
+					xtype : 'tbspacer',
+					width : 100
+				}, {
+					xtype : 'displayfield',
 					fieldLabel : 'Min'
-				},
-				{
+				}, {
+					xtype : 'tbspacer',
+					width : 20
+				}, {
 					xtype : 'displayfield',
 					fieldLabel : 'Cap'
-				}
-				]
-			},{
+				} ]
+			}, {
 				xtype : 'fieldcontainer',
 				layout : {
-					type  : 'hbox'
+					type : 'hbox'
 				},
 				defaults : {
 					labelSeparator : '',
-					margin :'10 30 0 0'
+					margin : '10 30 0 0'
 				},
-				items : [
-				  {
-					  xtype : 'displayfield',
-					  labelWidth : 180,
-					  fieldLabel : 'Person Batch Amount'
-				  },
-					{
-						xtype : 'customnumberfield',
-						width : 100,
-						name : 'minimumPersonBatchAmount',
-						reference : 'minimumPersonBatchAmountNumberField',
-						bind:{
-							disabled : '{defaultCheckBoxField.checked}'
-						},
-						value : 0,
-						minValue : 0, //prevents negative numbers
-					    // Remove spinner buttons, and arrow key and mouse wheel listeners
-					    hideTrigger : true,
-					    keyNavEnabled : false,
-					    maxLength : 4
+				items : [ {
+					xtype : 'displayfield',
+					labelWidth : 180,
+					fieldLabel : 'Person Batch Amount'
+				}, {
+					xtype : 'customnumberfield',
+					width : 100,
+					name : 'minimumPersonBatchAmount',
+					reference : 'minimumPersonBatchAmountNumberField',
+					bind : {
+						disabled : '{defaultCheckBoxField.checked}'
 					},
-					{
-						xtype : 'customnumberfield',
-						width : 100,
-						name : 'capPersonBatchAmount',
-						reference : 'capPersonBatchAmountNumberField',
-						bind:{
-							disabled : '{defaultCheckBoxField.checked}'
-						},
-						allowDecimals: false,
-						minValue : 0, //prevents negative numbers
-					    // Remove spinner buttons, and arrow key and mouse wheel listeners
-					    hideTrigger : true,
-					    keyNavEnabled : false,
-					    maxValue : 9999999
-					}
-				]
-			},
-			{
+					value : 0,
+					minValue : 0, // prevents negative numbers
+					// Remove spinner buttons, and arrow key and mouse wheel
+					// listeners
+					hideTrigger : true,
+					keyNavEnabled : false,
+					maxLength : 16,
+					maxValue : 9999999
+				}, {
+					xtype : 'customnumberfield',
+					width : 100,
+					name : 'capPersonBatchAmount',
+					reference : 'capPersonBatchAmountNumberField',
+					bind : {
+						disabled : '{defaultCheckBoxField.checked}'
+					},
+					allowDecimals : false,
+					minValue : 0, // prevents negative numbers
+					// Remove spinner buttons, and arrow key and mouse wheel
+					// listeners
+					hideTrigger : true,
+					keyNavEnabled : false,
+					maxLength : 16,
+					maxValue : 9999999
+				} ]
+			}, {
 				xtype : 'fieldcontainer',
 				layout : {
-					type  : 'hbox'
+					type : 'hbox'
 				},
 				defaults : {
 					labelSeparator : '',
-					margin :'10 30 0 0'
+					margin : '10 30 0 0'
 				},
-				items : [
-				  {
-					  xtype : 'displayfield',
-					  labelWidth : 180,
-					  fieldLabel : 'Person Day Batch Amount'
-				  },
-					{
-						xtype : 'customnumberfield',
-						width : 100,
-						name : 'minimumPersonDayBatchAmount',
-						reference : 'minimumPersonDayBatchAmountNumberField',
-						bind:{
-							disabled : '{defaultCheckBoxField.checked}'
-						},
-						value : 0,
-						minValue : 0, //prevents negative numbers
-					    // Remove spinner buttons, and arrow key and mouse wheel listeners
-					    hideTrigger : true,
-					    keyNavEnabled : false,
-					    maxLength : 4
+				items : [ {
+					xtype : 'displayfield',
+					labelWidth : 180,
+					fieldLabel : 'Person Day Batch Amount'
+				}, {
+					xtype : 'customnumberfield',
+					width : 100,
+					name : 'minimumPersonDayBatchAmount',
+					reference : 'minimumPersonDayBatchAmountNumberField',
+					bind : {
+						disabled : '{defaultCheckBoxField.checked}'
 					},
-					{
-						xtype : 'customnumberfield',
-						width : 100,
-						name : 'capPersonDayBatchAmount',
-						reference : 'capPersonDayBatchAmountNumberField',
-						bind:{
-							disabled : '{defaultCheckBoxField.checked}'
-						},
-						allowDecimals: false,
-						minValue : 0, //prevents negative numbers
-					    // Remove spinner buttons, and arrow key and mouse wheel listeners
-					    hideTrigger : true,
-					    keyNavEnabled : false,
-					    maxValue : 9999999
-					}
-				]
-			},
-			{
+					value : 0,
+					minValue : 0, // prevents negative numbers
+					// Remove spinner buttons, and arrow key and mouse wheel
+					// listeners
+					hideTrigger : true,
+					keyNavEnabled : false,
+					maxLength : 16,
+					maxValue : 9999999
+				}, {
+					xtype : 'customnumberfield',
+					width : 100,
+					name : 'capPersonDayBatchAmount',
+					reference : 'capPersonDayBatchAmountNumberField',
+					bind : {
+						disabled : '{defaultCheckBoxField.checked}'
+					},
+					allowDecimals : false,
+					minValue : 0, // prevents negative numbers
+					// Remove spinner buttons, and arrow key and mouse wheel
+					// listeners
+					hideTrigger : true,
+					keyNavEnabled : false,
+					maxLength : 16,
+					maxValue : 9999999
+				} ]
+			}, {
 				xtype : 'fieldcontainer',
 				layout : {
-					type  : 'hbox'
+					type : 'hbox'
 				},
 				defaults : {
 					labelSeparator : '',
-					margin :'10 30 0 0'
+					margin : '10 30 0 0'
 				},
-				items : [
-				  {
-					  xtype : 'displayfield',
-					  labelWidth : 180,
-					  fieldLabel : 'Person Period Batch Amount'
-				  },
-					{
-						xtype : 'customnumberfield',
-						width : 100,
-						name : 'minimumPersonPeriodBatchAmount',
-						reference : 'minimumPersonPeriodBatchAmountNumberField',
-						bind:{
-							disabled : '{defaultCheckBoxField.checked}'
-						},
-						value : 0,
-						minValue : 0, //prevents negative numbers
-					    // Remove spinner buttons, and arrow key and mouse wheel listeners
-					    hideTrigger : true,
-					    keyNavEnabled : false,
-					    maxLength : 4
+				items : [ {
+					xtype : 'displayfield',
+					labelWidth : 180,
+					fieldLabel : 'Person Period Batch Amount'
+				}, {
+					xtype : 'customnumberfield',
+					width : 100,
+					name : 'minimumPersonPeriodBatchAmount',
+					reference : 'minimumPersonPeriodBatchAmountNumberField',
+					bind : {
+						disabled : '{defaultCheckBoxField.checked}'
 					},
-					{
-						xtype : 'customnumberfield',
-						width : 100,
-						name : 'capPersonPeriodBatchAmount',
-						reference : 'capPersonPeriodBatchAmountNumberField',
-						bind:{
-							disabled : '{defaultCheckBoxField.checked}'
-						},
-						allowDecimals: false,
-						minValue : 0, //prevents negative numbers
-					    // Remove spinner buttons, and arrow key and mouse wheel listeners
-					    hideTrigger : true,
-					    keyNavEnabled : false,
-					    maxValue : 9999999
-					}
-				]
-			},
-			{
+					value : 0,
+					minValue : 0, // prevents negative numbers
+					// Remove spinner buttons, and arrow key and mouse wheel
+					// listeners
+					hideTrigger : true,
+					keyNavEnabled : false,
+					maxLength : 16,
+					maxValue : 9999999
+				}, {
+					xtype : 'customnumberfield',
+					width : 100,
+					name : 'capPersonPeriodBatchAmount',
+					reference : 'capPersonPeriodBatchAmountNumberField',
+					bind : {
+						disabled : '{defaultCheckBoxField.checked}'
+					},
+					allowDecimals : false,
+					minValue : 0, // prevents negative numbers
+					// Remove spinner buttons, and arrow key and mouse wheel
+					// listeners
+					hideTrigger : true,
+					keyNavEnabled : false,
+					maxLength : 16,
+					maxValue : 9999999
+				} ]
+			}, {
 				xtype : 'fieldcontainer',
 				layout : {
-					type  : 'hbox'
+					type : 'hbox'
 				},
 				defaults : {
 					labelSeparator : '',
-					margin :'10 30 0 0'
+					margin : '10 30 0 0'
 				},
-				items : [
-				  {
-					  xtype : 'displayfield',
-					  labelWidth : 180,
-					  fieldLabel : 'Total Batch Amount'
-				  },
-					{
-						xtype : 'customnumberfield',
-						width : 100,
-						name : 'minimumBatchAmount',
-						reference : 'minimumBatchAmountNumberField',
-						bind:{
-							disabled : '{defaultCheckBoxField.checked}'
-						},
-						value : 0,
-						minValue : 0, //prevents negative numbers
-					    // Remove spinner buttons, and arrow key and mouse wheel listeners
-					    hideTrigger : true,
-					    keyNavEnabled : false,
-					    maxLength : 4
+				items : [ {
+					xtype : 'displayfield',
+					labelWidth : 180,
+					fieldLabel : 'Total Batch Amount'
+				}, {
+					xtype : 'customnumberfield',
+					width : 100,
+					name : 'minimumBatchAmount',
+					reference : 'minimumBatchAmountNumberField',
+					bind : {
+						disabled : '{defaultCheckBoxField.checked}'
 					},
-					{
-						xtype : 'customnumberfield',
-						width : 100,
-						name : 'capTotalBatchAmount',
-						reference : 'capTotalBatchAmountNumberField',
-						bind:{
-							disabled : '{defaultCheckBoxField.checked}'
-						},
-						allowDecimals: false,
-						minValue : 0, //prevents negative numbers
-					    // Remove spinner buttons, and arrow key and mouse wheel listeners
-					    hideTrigger : true,
-					    keyNavEnabled : false,
-					    maxValue : 9999999
-					}
-				]
-			}
-			 ]
-		}]
-	},
-	{
+					value : 0,
+					minValue : 0, // prevents negative numbers
+					// Remove spinner buttons, and arrow key and mouse wheel
+					// listeners
+					hideTrigger : true,
+					keyNavEnabled : false,
+					maxLength : 16,
+					maxValue : 9999999
+				}, {
+					xtype : 'customnumberfield',
+					width : 100,
+					name : 'capTotalBatchAmount',
+					reference : 'capTotalBatchAmountNumberField',
+					bind : {
+						disabled : '{defaultCheckBoxField.checked}'
+					},
+					allowDecimals : false,
+					minValue : 0, // prevents negative numbers
+					// Remove spinner buttons, and arrow key and mouse wheel
+					// listeners
+					hideTrigger : true,
+					keyNavEnabled : false,
+					maxLength : 16,
+					maxValue : 9999999
+				} ]
+			} ]
+		} ]
+	}, {
 		xtype : 'container',
 		layout : 'hbox',
-		padding : '5 30 0 0',
+		padding : '10 30 0 0',
 		items : [ {
 			xtype : 'displayfield',
 			labelWidth : 120,
@@ -456,7 +437,6 @@ Ext.define('CapsPay.view.mainview.batch.batchfees.BatchFeesForm', {
 			margin : '0 0 0 10',
 			name : 'updateDatetime'
 		} ]
-	}
- ]
+	} ]
 
 });
