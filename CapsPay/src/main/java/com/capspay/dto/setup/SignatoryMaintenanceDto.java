@@ -26,9 +26,8 @@ public class SignatoryMaintenanceDto implements Serializable {
 	private Date createDatetime;
 	private Date updateDatetime;
 	private Long updateUser;
+	private String userId;
 	private Boolean success = false;
-
-	
 
 	public Long getSignatoryId() {
 		return signatoryId;
@@ -180,6 +179,14 @@ public class SignatoryMaintenanceDto implements Serializable {
 
 	public void setUpdateUser(Long updateUser) {
 		this.updateUser = updateUser;
+	}
+
+	public String getUserId() {
+		return userId;
+	}
+
+	public void setUserId(String userId) {
+		this.userId = userId;
 	}
 
 	public Boolean getSuccess() {

@@ -1,14 +1,18 @@
 package com.capspay.dao.client.impl;
 
-import java.util.ArrayList;
 import java.util.List;
+
 import javax.persistence.EntityManager;
 import javax.persistence.PersistenceContext;
-import javax.persistence.Query;
+
+import org.mybatis.spring.SqlSessionTemplate;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Repository;
+
 import com.capspay.dao.client.ClientBillingContactDao;
+import com.capspay.dto.client.ClientBillingContactDto;
 import com.capspay.model.client.ClientBillingContact;
 /**
  * DB layer for cl_client_billing_contact(ClientBillingContact) table
@@ -24,18 +28,16 @@ public class ClientBillingContactDaoImpl implements ClientBillingContactDao {
 	@PersistenceContext
 	private EntityManager entityManager;
 
+	@Autowired
+	private SqlSessionTemplate sessionTemplate;
+	
 	/**
 	 * Get Client Billing Contact list
 	 */
 	@Override
-	@SuppressWarnings("unchecked")
-	public List<ClientBillingContact> getClientBillingContactList(Long clientId) {
+	public List<ClientBillingContactDto> getClientBillingContactList(Long clientId) {
 		logger.info("ClientBillingContactDaoImpl -> getClientBillingContactList");
-		List<ClientBillingContact> clientBillingContactList = new ArrayList<ClientBillingContact>();
-		Query resultQuery = entityManager.createNamedQuery(ClientBillingContact.GET_CLIENT_BILLING_CONTACT_LIST_BY_CLIENT);
-		resultQuery.setParameter("clientId", clientId);
-		clientBillingContactList =  resultQuery.getResultList();
-		return clientBillingContactList;
+		return sessionTemplate.selectList("clientBillingContactSqlMap.getClientBillingContactList", clientId);
 	}
 	
 	/**
@@ -48,7 +50,18 @@ public class ClientBillingContactDaoImpl implements ClientBillingContactDao {
 		return clientBillingContact;
 	}
 
+	@Override
+	public List<ClientBillingContactDto> getClientBillingContactComboList(Long clientId) {
+		logger.info("ClientBillingContactDaoImpl -> getClientBillingContactComboList");
+		return sessionTemplate.selectList("clientBillingContactSqlMap.getClientBillingContactComboList", clientId);
+	}
+	
 	public void setEntityManager(EntityManager entityManager) {
 		this.entityManager = entityManager;
 	}
+
+	public void setSessionTemplate(SqlSessionTemplate sessionTemplate) {
+		this.sessionTemplate = sessionTemplate;
+	}
+	
 }

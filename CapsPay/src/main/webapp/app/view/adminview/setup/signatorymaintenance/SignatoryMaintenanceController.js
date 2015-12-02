@@ -16,7 +16,7 @@ Ext.define('CapsPay.view.adminview.setup.signatorymaintenance.SignatoryMaintenan
 		var store = viewModel.getStore('setupSignatoryMaintenanceList');
 		var eorCmb = Ext.ComponentQuery.query('#headerEorComboItemId')[0];
 		if(eorCmb){
-			store.getProxy().setExtraParams({'ideor' : eorCmb.getValue()});
+			store.getProxy().setExtraParams({'eorId' : eorCmb.getValue()});
 			store.load();
 		}
 		

@@ -23,6 +23,35 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsModel', {
 				}
 			}
 		},
+		projectTypeList : {
+			fields : [{name : 'contractType',type : 'string'}],
+			autoLoad : false,
+			autoDestroy:true,
+			proxy : {
+				type : 'ajax',
+				url : 'contractController/getContractTypeComboList',
+				reader : {
+					type : 'json',
+					rootProperty : ''
+				}
+			}
+		},
+		// am Dept combo list from lookup by AM-DEPARTMENT
+		amDepartmentList : {
+			model : 'CapsPay.model.system.LookUpTable',
+			autoLoad : true,
+			proxy : {
+				type : 'ajax',
+				url : 'lookupController/getContractTypeList',
+				extraParams : {
+					lookupName : 'AM-DEPARTMENT'
+				},
+				reader : {
+					type : 'json',
+					rootProperty : ''
+				}
+			}
+		},
 		// Budget combo list from lookup by BUDGET
 		budgetList : {
 			model : 'CapsPay.model.system.LookUpTable',
@@ -31,7 +60,7 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsModel', {
 				type : 'ajax',
 				url : 'lookupController/getContractTypeList',
 				extraParams : {
-					filterByParam : 'BUDGET'
+					lookupName : 'BUDGET'
 				},
 				reader : {
 					type : 'json',
@@ -47,7 +76,7 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsModel', {
 				type : 'ajax',
 				url : 'lookupController/getContractTypeList',
 				extraParams : {
-					filterByParam : 'PROJECT-SPECIAL-RULE'
+					lookupName : 'PROJECT-SPECIAL-RULE'
 				},
 				reader : {
 					type : 'json',
@@ -63,7 +92,7 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsModel', {
 				type : 'ajax',
 				url : 'lookupController/getContractTypeList',
 				extraParams : {
-					filterByParam : 'PROJECT-CATEGORY'
+					lookupName : 'PROJECT-CATEGORY'
 				},
 				reader : {
 					type : 'json',
@@ -78,6 +107,129 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsModel', {
 			proxy : {
 				type : 'ajax',
 				url : 'hireLocationController/getHireLocationComboList',
+				reader : {
+					type : 'json',
+					rootProperty : ''
+				}
+			}
+		},
+		
+		trackingKeySetComboList : {
+			model : 'CapsPay.model.system.TrackingKeySet',
+			autoLoad : true,
+			proxy : {
+				type : 'ajax',
+				url : 'trackingKeySetController/getTrackingKeySetComboList',
+				reader : {
+					type : 'json',
+					rootProperty : ''
+				}
+			}
+		},
+		
+		defaultWorkZoneComboList : {
+			model : 'CapsPay.model.system.WorkZone',
+			autoLoad : true,
+			proxy : {
+				type : 'ajax',
+				url : 'workZoneController/getWorkZoneComboList',
+				reader : {
+					type : 'json',
+					rootProperty : ''
+				}
+			}
+		},
+		
+		reportGroupComboList : {
+			model : 'CapsPay.model.reports.ReportGroup',
+			autoLoad : true,
+			proxy : {
+				type : 'ajax',
+				url : 'reportGroupController/getReportGroupComboWithDetailList',
+				reader : {
+					type : 'json',
+					rootProperty : ''
+				}
+			}
+		},
+		
+		costGroupComboList : {
+			model : 'CapsPay.model.setup.CostGroup',
+			autoLoad : false,
+			autoDestroy : true,
+			proxy : {
+				type : 'ajax',
+				url : 'costGroupController/getCostGroupComboList',
+				reader : {
+					type : 'json',
+					rootProperty : ''
+				}
+			}
+		},
+		
+		diskFormatComboList : {
+			model : 'CapsPay.model.setup.DiskFormat',
+			autoLoad : true,
+			autoDestroy : true,
+			proxy : {
+				type : 'ajax',
+				url : 'diskFormatController/getDiskFormatComboList',
+				reader : {
+					type : 'json',
+					rootProperty : ''
+				}
+			}
+		},
+		
+		clientBillingContactComboList : {
+			model : 'CapsPay.model.client.ClientBillingContact',
+			autoLoad : false,
+			autoDestroy : true,
+			proxy : {
+				type : 'ajax',
+				url : 'clientBillingContactController/getClientBillingContactComboList',
+				reader : {
+					type : 'json',
+					rootProperty : ''
+				}
+			}
+		},
+		
+		wcGroupComboList : {
+			model : 'CapsPay.model.setup.WcGroup',
+			autoLoad : true,
+			autoDestroy : true,
+			proxy : {
+				type : 'ajax',
+				url : 'wcGroupController/getWcGroupComboList',
+				reader : {
+					type : 'json',
+					rootProperty : ''
+				}
+			}
+		},
+		
+		clientProdJobNumberComboList : {
+			model : 'CapsPay.model.client.ClientProdJobNumber',
+			autoLoad : false,
+			autoDestroy : true,
+			proxy : {
+				type : 'ajax',
+				url : 'clientProdJobNumberController/getClientProdJobNumberComboList',
+				reader : {
+					type : 'json',
+					rootProperty : ''
+				}
+			}
+		},
+		
+		projectLocationComboList : {
+			model : 'CapsPay.model.project.ProjectLocations',
+			autoLoad : false,
+			autoDestroy : true,
+			proxy : {
+				type : 'ajax',
+				url : 'projectLocationController/getClientWorkLocationList',
 				reader : {
 					type : 'json',
 					rootProperty : ''

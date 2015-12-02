@@ -9,4 +9,6 @@ public interface ClientBillingContactService {
 	List<ClientBillingContactDto> getClientBillingContactList(Long clientId) throws Exception;
 
 	ClientBillingContactDto saveOrUpdateClientBillingContact(ClientBillingContactDto clientBillingContactDto) throws Exception;
+	
+	List<ClientBillingContactDto> getClientBillingContactComboList(Long clientId) throws Exception;
 }

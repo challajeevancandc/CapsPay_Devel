@@ -66,8 +66,8 @@ Ext.define('CapsPay.view.mainview.client.projects.Projects', {
 		}, {
 			text : 'Project Type',
 			dataIndex : 'contractType',
-			minWidth : 100
-		// flex : 1,
+			minWidth : 100,
+			flex : 1
 		}, {
 			text : 'PM Logon', // add verification active r inactive
 			dataIndex : 'isActive',

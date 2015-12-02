@@ -14,6 +14,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Repository;
 
 import com.capspay.dao.projects.ProjectLocationDao;
+import com.capspay.dto.combo.LocationComboDto;
 import com.capspay.dto.projects.ProjectLocationDto;
 import com.capspay.model.projects.ProjectLocation;
 
@@ -50,6 +51,15 @@ public class ProjectLocationDaoImpl implements ProjectLocationDao {
 		parameter.put("updateUser", updateUser);
 		parameter.put("projectId", projectId);
 		sessionTemplate.insert("projectLocationSqlMap.insertAllLocations", parameter);
+	}
+	
+	@Override
+	public List<LocationComboDto> getClientWorkLocationList(Long clientId, Integer isExternalUser) {
+		logger.info("ProjectLocationDaoImpl -> getProjectLocationList");
+		Map<String, Object> params = new HashMap<String, Object>();
+		params.put("clientId", clientId);
+		params.put("isExternalUser", isExternalUser);
+		return sessionTemplate.selectList("projectLocationSqlMap.getClientWorkLocationList", params);
 	}
 	
 	public void setEntityManager(EntityManager entityManager) {

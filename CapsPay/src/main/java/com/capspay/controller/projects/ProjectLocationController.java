@@ -13,6 +13,7 @@ import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.capspay.controller.ErrorHandlingController;
+import com.capspay.dto.combo.LocationComboDto;
 import com.capspay.dto.projects.ProjectLocationDto;
 import com.capspay.service.projects.ProjectLocationService;
 
@@ -40,4 +41,17 @@ public class ProjectLocationController extends ErrorHandlingController {
 		return projectLocationDto;
 	}
 
+	@RequestMapping(value = "/projectLocationController/getClientWorkLocationList", method = RequestMethod.GET)
+	public @ResponseBody
+	List<LocationComboDto> getClientWorkLocationList(Long clientId, Integer isExternalUser) throws Exception {
+		logger.info("ProjectLocationController -> getClientWorkLocationList");
+		List<LocationComboDto> locationComboDtoList = new ArrayList<LocationComboDto>();
+		locationComboDtoList = this.projectLocationService.getClientWorkLocationList(clientId, isExternalUser);
+		return locationComboDtoList;
+	}
+
+	public void setProjectLocationService(ProjectLocationService projectLocationService) {
+		this.projectLocationService = projectLocationService;
+	}
+	
 }

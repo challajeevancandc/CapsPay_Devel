@@ -92,6 +92,9 @@
 		<mapper resource="mybatis/fringeTypeSqlMap.xml"/>
 		<mapper resource="mybatis/nightPremiumSqlMap.xml"/>
 		<mapper resource="mybatis/glAccountSqlMap.xml"/>
+		<mapper resource="mybatis/signatoryMaintenanceSqlMap.xml"/>
+		<mapper resource="mybatis/clientBillingContactSqlMap.xml"/>
+		<mapper resource="mybatis/clientProdJobNumberSqlMap.xml"/>
 					<!-- 	Main   -->
 		<mapper resource="mybatis/projectContractSqlMap.xml"/>
 		<mapper resource="mybatis/projectBenefitGroupSqlMap.xml"/>

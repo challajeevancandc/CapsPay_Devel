@@ -45,6 +45,7 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsForm', {
 			fieldLabel : 'Project Name',
 			width : '50%',
 			maxWidth : 470,
+			maxLength : 45,
 			allowBlank : false,
 			name : 'projectName'
     	}, {
@@ -76,6 +77,17 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsForm', {
 			fieldLabel : 'Project Type',
 			width : '50%',
 			maxWidth : 470,
+			bind : {
+				store : '{projectTypeList}'
+			},
+			listConfig : {
+				minWidth : 300
+			},
+			valueField : 'contractType',
+			displayField : 'contractType',
+			queryMode : 'local',
+			selectOnFocus : true,
+			forceSelection : true,
 			name : 'contractType'
     	}, {
     		xtype : 'checkbox',
@@ -86,6 +98,7 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsForm', {
 			uncheckedValue : 0,
 			width : '15%',
 			margin : '0 0 0 10',
+			reference : 'isOptionToWaiveMPCb',
 			name : 'isOptionToWaiveMP'
 		}, {
     		xtype : 'checkbox',
@@ -107,6 +120,7 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsForm', {
 			maxWidth : 110,
 			width : '15%',
 			margin : '0 0 0 20',
+			reference : 'isSickTimeAccrualCb',
 			name : 'isSickTimeAccrual'
 		} ]
 	},
@@ -116,40 +130,64 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsForm', {
 		margin : '0 0 5 0',
 		items : [{
 			xtype : 'combo',
+			selectOnFocus : true,
 			fieldLabel : 'Project Location 1',
 			width : '40%',
 			maxWidth : 350,
-			name : ''
+			valueField : 'locationId',
+			displayField : 'locationName',
+			queryMode : 'local',
+			forceSelection : true,
+			listConfig : {
+				minWidth : 200
+			},
+			bind : {
+				store : '{projectLocationComboList}'
+			},
+			reference : 'cmbProjectLocationId1',
+			name : 'projectLocationId1'
     	}, {
     		xtype : 'numberfield',
 			fieldLabel : 'Zip1',
 			hideTrigger : true,
 			labelWidth : 40,
-			maxLength : 20,
+			maxLength : 10,
 			maxWidth : 110,
 			width : '20%',
 			decimalPrecision : 0,
 			margin : '0 0 0 10',
-			name : ''
+			name : 'zip1'
 		}, {
 			xtype : 'combo',
+			selectOnFocus : true,
 			fieldLabel : 'Project Location 2',
 			labelWidth : 120,
 			width : '30%',
 			margin : '0 0 0 10',
 			maxWidth : 320,
-			name : ''
+			valueField : 'locationId',
+			displayField : 'locationName',
+			queryMode : 'local',
+			forceSelection : true,
+			listConfig : {
+				minWidth : 200
+			},
+			bind : {
+				store : '{projectLocationComboList}'
+			},
+			reference : 'cmbProjectLocationId2',
+			name : 'projectLocationId2'
     	}, {
     		xtype : 'numberfield',
 			fieldLabel : 'Zip2',
 			hideTrigger : true,
 			labelWidth : 40,
-			maxLength : 20,
+			maxLength : 10,
 			maxWidth : 110,
 			width : '20%',
 			decimalPrecision : 0,
 			margin : '0 0 0 10',
-			name : ''
+			name : 'zip2'
 		} ]
 	},
 	{
@@ -157,57 +195,149 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsForm', {
 		layout : 'hbox',
 		items : [{
 			xtype : 'combo',
+			selectOnFocus : true,
 			fieldLabel : 'Project Location 3',
 			width : '40%',
 			maxWidth : 350,
-			name : ''
+			valueField : 'locationId',
+			displayField : 'locationName',
+			queryMode : 'local',
+			forceSelection : true,
+			listConfig : {
+				minWidth : 200
+			},
+			bind : {
+				store : '{projectLocationComboList}'
+			},
+			reference : 'cmbProjectLocationId3',
+			name : 'projectLocationId3'
     	}, {
     		xtype : 'numberfield',
 			fieldLabel : 'Zip3',
 			hideTrigger : true,
 			labelWidth : 40,
-			maxLength : 20,
+			maxLength : 10,
 			maxWidth : 110,
 			width : '20%',
 			decimalPrecision : 0,
 			margin : '0 0 0 10',
-			name : ''
+			name : 'zip3'
 		}, {
 			xtype : 'combo',
+			selectOnFocus : true,
 			fieldLabel : 'Project Location 4',
 			labelWidth : 120,
 			width : '30%',
 			margin : '0 0 0 10',
 			maxWidth : 320,
-			name : ''
+			valueField : 'locationId',
+			displayField : 'locationName',
+			queryMode : 'local',
+			forceSelection : true,
+			listConfig : {
+				minWidth : 200
+			},
+			bind : {
+				store : '{projectLocationComboList}'
+			},
+			reference : 'cmbProjectLocationId4',
+			name : 'projectLocationId4'
     	}, {
     		xtype : 'numberfield',
 			fieldLabel : 'Zip4',
 			hideTrigger : true,
 			labelWidth : 40,
-			maxLength : 20,
+			maxLength : 10,
 			maxWidth : 110,
 			width : '20%',
 			decimalPrecision : 0,
 			margin : '0 0 0 10',
-			name : ''
+			name : 'zip4'
 		} ]
 	},
 	{
-		xtype : 'customtextfield',
-		fieldLabel : 'Project Coordinator Name',
-		allowBlank : false,
-		maxWidth : 470,
-		maxLength : 45,
-		name : 'contactName'
+		xtype : 'container',
+		layout : 'hbox',
+		anchor : '100%',
+		margin : '0 0 5 0',
+		items : [{
+			xtype : 'customtextfield',
+			fieldLabel : 'Project Coordinator Name',
+			width : '50%',
+			maxWidth : 470,
+			maxLength : 45,
+			name : 'contactName'
+    	}, {
+			xtype : 'fieldcontainer',
+			labelWidth : 120,
+			margin:'0 0 0 10',
+			width : '50%',
+			hidden : true,
+			reference : 'defaultOutInTimes',
+			fieldLabel : 'Default In/Out times',
+			layout : 'hbox',
+			items : [ {
+				xtype : 'customnumberfield',
+				maxWidth :80,
+				padding : '0 0 0 5',
+				hideTrigger : true,
+				decimalPrecision : 2,
+				maxLength : 5,
+				maxValue : 99,
+				name : ''
+			}, {
+				xtype : 'customnumberfield',
+				maxWidth :80,
+				padding : '0 0 0 5',
+				hideTrigger : true,
+				decimalPrecision : 2,
+				maxLength : 5,
+				maxValue : 99,
+				name : ''
+			} ]
+		} ]
 	},
 	{
-		xtype : 'customtextfield',
-		fieldLabel : 'Project Coordinator Email',
-		allowBlank : false,
-		maxWidth : 470,
-		maxLength : 90,
-		name : 'contactEmail'
+		xtype : 'container',
+		layout : 'hbox',
+		anchor : '100%',
+		margin : '0 0 5 0',
+		items : [{
+			xtype : 'customtextfield',
+			fieldLabel : 'Project Coordinator Email',
+			width : '50%',
+			maxWidth : 470,
+			maxLength : 90,
+			name : 'contactEmail'
+    	}, {
+			xtype : 'fieldcontainer',
+			labelWidth : 120,
+			margin:'0 0 0 10',
+			width : '50%',
+			hidden : true,
+			reference : 'defaultMealOutIn',
+			fieldLabel : 'Default Meal Out/In',
+			layout : 'hbox',
+			items : [ {
+				xtype : 'customnumberfield',
+				maxWidth :80,
+				padding : '0 0 0 5',
+				hideTrigger : true,
+				decimalPrecision : 2,
+				maxLength : 5,
+				maxValue : 99,
+				name : ''
+			}, {
+				xtype : 'customnumberfield',
+				maxWidth :80,
+				padding : '0 0 0 5',
+				hideTrigger : true,
+				decimalPrecision : 2,
+				maxLength : 5,
+				maxValue : 99,
+				name : ''
+			} ]
+		} ]
 	},
 	{
 		xtype : 'fieldcontainer',
@@ -217,6 +347,7 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsForm', {
 			fieldLabel : 'Project Coordinator Phone',
 			width : '30%',
 			maxWidth : 300,
+			maxLength : 15,
 			name : 'contactPhone'
     	}, {
     		xtype : 'displayfield',
@@ -227,6 +358,113 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsForm', {
 			margin : '0 0 0 10',
 			name : 'projectUserId'
 		} ]
+	},
+	{
+		xtype : 'fieldcontainer',
+		layout :{
+			type:'hbox',
+			align : 'stretch',
+			pack:'start'
+		},
+		anchor : '100%',
+//		padding : '5 5 0 0',
+		defaults:{
+			labelAlign:'top',
+			labelSeparator:'',
+			width:'9%',
+			hidden : false
+		},
+		
+		items : [ {
+			xtype : 'customtextfield',
+			fieldLabel : 'Tk 1',
+			hidden : true,
+			reference : 'tk1',
+			maxWidth : 150,
+			maxLength : 20,
+			name : 'defaultTK1Value'
+		},{
+			xtype : 'customtextfield',
+			fieldLabel : 'Tk 2',
+			hidden : true,
+			reference : 'tk2',
+			maxWidth : 150,
+			maxLength : 20,
+			margin : '0 0 0 5',
+			name : 'defaultTK2Value'
+		},{
+			xtype : 'customtextfield',
+			fieldLabel : 'Tk 3',
+			hidden : true,
+			reference : 'tk3',
+			maxWidth : 150,
+			maxLength : 20,
+			margin : '0 0 0 5',
+			name : 'defaultTK3Value'
+		},{
+			xtype : 'customtextfield',
+			fieldLabel : 'Tk 4',
+			hidden : true,
+			reference : 'tk4',
+			maxWidth : 150,
+			maxLength : 20,
+			margin : '0 0 0 5',
+			name : 'defaultTK4Value'
+		},{
+			xtype : 'customtextfield',
+			fieldLabel : 'Tk 5',
+			hidden : true,
+			reference : 'tk5',
+			maxWidth : 150,
+			maxLength : 20,
+			margin : '0 0 0 5',
+			name : 'defaultTK5Value'
+		},{
+			xtype : 'customtextfield',
+			fieldLabel : 'Tk 6',
+			hidden : true,
+			reference : 'tk6',
+			maxWidth : 150,
+			maxLength : 20,
+			margin : '0 0 0 5',
+			name : 'defaultTK6Value'
+		},{
+			xtype : 'customtextfield',
+			fieldLabel : 'Tk 7',
+			hidden : true,
+			reference : 'tk7',
+			maxWidth : 150,
+			maxLength : 20,
+			margin : '0 0 0 5',
+			name : 'defaultTK7Value'
+		},{
+			xtype : 'customtextfield',
+			fieldLabel : 'Tk 8',
+			hidden : true,
+			reference : 'tk8',
+			maxWidth : 150,
+			maxLength : 20,
+			margin : '0 0 0 5',
+			name : 'defaultTK8Value'
+		},{
+			xtype : 'customtextfield',
+			fieldLabel : 'Tk 9',
+			hidden : true,
+			reference : 'tk9',
+			maxWidth : 150,
+			maxLength : 20,
+			margin : '0 0 0 5',
+			name : 'defaultTK9Value'
+		},{
+			xtype : 'customtextfield',
+			fieldLabel : 'Tk 10',
+			hidden : true,
+			reference : 'tk10',
+			maxWidth : 150,
+			maxLength : 20,
+			margin : '0 0 0 5',
+			name : 'defaultTK10Value'
+		}  ]
 	},
 	{
 		xtype : 'box',
@@ -248,7 +486,10 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsForm', {
 			inputValue : 1,
 			uncheckedValue : 0,
 			maxWidth : 250,
-			name : 'isWaiveMP'
+			name : 'isWaiveMP',
+			listeners : {
+				change : 'isWaiveMPCheck'
+			}
     	}, {
     		xtype : 'checkbox',
 			fieldLabel : 'Ignore Premium OT',
@@ -258,6 +499,7 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsForm', {
 			uncheckedValue : 0,
 			width : '20%',
 			margin : '0 0 0 10',
+			reference : 'isIgnorePremiumOTCb',
 			name : 'isIgnorePremiumOT'
 		}, {
     		xtype : 'checkbox',
@@ -275,10 +517,10 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsForm', {
 			labelWidth : 130,
 			inputValue : 1,
 			uncheckedValue : 0,
-			checked : true,
 			maxWidth : 110,
 			width : '20%',
 			margin : '0 0 0 30',
+			reference : 'isUseCostcodeMappingCb',
 			name : 'isUseCostCodeMapping'
 		} ]
 	},
@@ -301,11 +543,11 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsForm', {
 			fieldLabel : 'Aloow Walking Meals',
 			labelWidth : 120,
 			maxWidth : 120,
-			checked : true,
 			inputValue : 1,
 			uncheckedValue : 0,
 			width : '20%',
 			margin : '0 0 0 10',
+			reference : 'isAllowWalkingMealsCb',
 			name : 'isAllowWalkingMeals'
 		}, {
     		xtype : 'checkbox',
@@ -342,20 +584,41 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsForm', {
 			labelWidth : 140,
 			width : '25%',
 			maxWidth : 250,
+			format : Helper.getDefaultDateFormat(),
 			name : 'startOfProducersWeek'
 		}, {
 			fieldLabel : 'Tracking Key Set',
+			selectOnFocus : true,
 			labelWidth : 110,
 			width : '30%',
 			maxWidth : 300,
 			margin : '0 0 0 10',
-			name : 'trackingKeySetId'
+			valueField : 'trackingKeySetId',
+			displayField : 'setName',
+			queryMode : 'local',
+			forceSelection : true,
+			bind : {
+				store : '{trackingKeySetComboList}'
+			},
+			reference : 'trackingKeySetIdCmb',
+			name : 'trackingKeySetId',
+			listeners : {
+				select : 'onTrackingKeySetSelect'
+			}
 		}, {
 			fieldLabel : 'Default Work Zone',
+			selectOnFocus : true,
 			labelWidth : 120,
 			width : '30%',
 			maxWidth : 300,
 			margin : '0 0 0 10',
+			valueField : 'workZone',
+			displayField : 'workZoneDescription',
+			queryMode : 'local',
+			forceSelection : true,
+			bind : {
+				store : '{defaultWorkZoneComboList}'
+			},
 			name : 'defaultWorkZone'
 		} ]
 	}, {
@@ -367,12 +630,22 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsForm', {
 		},
 		items : [ {
 			fieldLabel : 'AM Dept',
+			selectOnFocus : true,
 			labelWidth : 140,
 			width : '25%',
 			maxWidth : 250,
+			valueField : 'value',
+			displayField : 'value',
+			queryMode : 'local',
+			forceSelection : true,
+			bind : {
+				store : '{amDepartmentList}'
+			},
+			reference : 'amDepartmentCmb',
 			name : 'amDepartment'
 		}, {
 			fieldLabel : 'Category',
+			selectOnFocus : true,
 			labelWidth : 110,
 			width : '30%',
 			maxWidth : 300,
@@ -381,19 +654,24 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsForm', {
 			displayField : 'value',
 			queryMode : 'local',
 			forceSelection : true,
-			// listConfig : {
-			// minWidth : 250
-			// },
 			bind : {
 				store : '{projectCategoryList}'
 			},
 			name : 'projectCategory'
 		}, {
 			fieldLabel : 'Cost Group',
+			selectOnFocus : true,
 			labelWidth : 120,
 			width : '30%',
 			maxWidth : 300,
 			margin : '0 0 0 10',
+			valueField : 'costGroupId',
+			displayField : 'costGroup',
+			queryMode : 'local',
+			forceSelection : true,
+			bind : {
+				store : '{costGroupComboList}'
+			},
 			name : 'costGroupId'
 		} ]
 	}, {
@@ -405,6 +683,7 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsForm', {
 		},
 		items : [ {
 			fieldLabel : 'Budget',
+			selectOnFocus : true,
 			labelWidth : 140,
 			width : '25%',
 			maxWidth : 250,
@@ -421,6 +700,7 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsForm', {
 			name : 'budget'
 		}, {
 			fieldLabel : 'Hiring Location',
+			selectOnFocus : true,
 			labelWidth : 110,
 			width : '30%',
 			maxWidth : 300,
@@ -438,6 +718,7 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsForm', {
 			name : 'hireLocationId'
 		}, {
 			fieldLabel : 'Project Special Rule',
+			selectOnFocus : true,
 			labelWidth : 120,
 			width : '30%',
 			maxWidth : 300,
@@ -463,17 +744,53 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsForm', {
 		},
 		items : [ {
 			fieldLabel : 'Report Group',
+			selectOnFocus : true,
 			labelWidth : 140,
 			width : '25%',
 			maxWidth : 250,
+			valueField : 'reportGroupId',
+			displayField : 'reportGroupCode',
+			queryMode : 'local',
+			forceSelection : true,
+			bind : {
+				store : '{reportGroupComboList}'
+			},
+			reference : 'reportGroupIdCmb',
 			name : 'reportGroupId'
 		}, {
 			fieldLabel : 'Billing Contact',
+			selectOnFocus : true,
 			labelWidth : 110,
 			width : '30%',
 			maxWidth : 300,
 			margin : '0 0 0 10',
+			valueField : 'clientBillingContactId',
+			displayField : 'contactLast',
+			queryMode : 'local',
+			forceSelection : true,
+			bind : {
+				store : '{clientBillingContactComboList}'
+			},
 			name : 'clientBillingContactId'
+		},  {
+			fieldLabel : 'Disk Format',
+			selectOnFocus : true,
+			labelWidth : 120,
+			width : '30%',
+			maxWidth : 300,
+			margin : '0 0 0 10',
+			valueField : 'diskFormatId',
+			displayField : 'diskFormat',
+			queryMode : 'local',
+			forceSelection : true,
+			listConfig : {
+				minWidth : 250
+			},
+			bind : {
+				store : '{diskFormatComboList}'
+			},
+			reference : 'diskFormatIdCmb',
+			name : 'diskFormatId'
 		} ]
 	}, {
 		xtype : 'fieldcontainer',
@@ -487,11 +804,16 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsForm', {
 		items : [ {
 			xtype : 'numberfield',
 			fieldLabel : 'Am Job Num',
-			hideTrigger : true,
+			hideTrigger: true,
+	        keyNavEnabled: false,
+	        mouseWheelEnabled: false,
 			labelWidth : 140,
 			width : '25%',
 			maxWidth : 250,
 			maxLength : 8,
+			maxValue : 9999999,
+			allowDecimals : false,
+			allowNegative : false,
 			name : 'amJobNumber'
 		}, {
 			xtype : 'displayfield',
@@ -532,6 +854,13 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsForm', {
 			labelWidth : 140,
 			width : '56%',
 			maxWidth : 560,
+			valueField : 'wcGroupId',
+			displayField : 'wcGroup',
+			queryMode : 'local',
+			forceSelection : true,
+			bind : {
+				store : '{wcGroupComboList}'
+			},
 			name : 'wcGroupId'
 		}, {
 			fieldLabel : 'Earning Type is Session',
@@ -546,6 +875,7 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsForm', {
 			margin : '0 0 0 10',
 			width : '25%',
 			maxWidth : 150,
+			checked : true,
 			name : 'isActive'
 		} ]
 	}, {
@@ -561,13 +891,22 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsForm', {
 			labelWidth : 140,
 			width : '25%',
 			maxWidth : 250,
+			format : Helper.getDefaultDateFormat(),
 			name : 'principalPhotoStartDate'
 		}, {
 			fieldLabel : 'Client/Production Job Number',
+			selectOnFocus : true,
 			labelWidth : 110,
 			width : '30%',
 			maxWidth : 300,
 			margin : '0 0 0 10',
+			valueField : 'clientProductionJobNumberId',
+			displayField : 'description',
+			queryMode : 'local',
+			forceSelection : true,
+			bind : {
+				store : '{clientProdJobNumberComboList}'
+			},
 			name : 'clientProductionJobNumberId'
 		}, {
 			xtype : 'textfield',
@@ -576,6 +915,7 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsForm', {
 			width : '25%',
 			maxWidth : 250,
 			margin : '0 0 0 10',
+			reference : 'txtSignatoryNumber',
 			name : 'signatoryNumber'
 		}, {
 			xtype : 'button',

@@ -150,7 +150,6 @@ Ext.define('CapsPay.view.header.HeaderModel', {
 		,
 		
 		currentProjectDetailList :  {
-			type : 'array',
 			//model:'CapsPay.model.project.Batches',
 		/*	fields :  [{name : 'projectId'},{name : 'projectName'},{name : 'description'},{name : 'contractType'},
 			           {name : 'budget'},{name : 'allowWalkingMeals'},
@@ -188,7 +187,7 @@ Ext.define('CapsPay.view.header.HeaderModel', {
 				type : 'ajax',
 				url : 'projectController/getCurrentProjectDetailByProjectId',
 				reader : {
-					type : 'array'
+					type : 'json'
 				}
 			}
 		}

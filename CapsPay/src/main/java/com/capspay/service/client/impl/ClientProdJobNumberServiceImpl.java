@@ -4,13 +4,12 @@ import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
 
-import org.springframework.transaction.annotation.Transactional;
-
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import com.capspay.dao.client.ClientProdJobNumberDao;
 import com.capspay.dto.client.ClientProdJobNumberDto;
@@ -82,6 +81,19 @@ public class ClientProdJobNumberServiceImpl extends ConcurrencyControllServiceUt
 		}
 	}
 
+	@Override
+	public List<ClientProdJobNumberDto> getClientProdJobNumberComboList(Long clientId) throws Exception {
+		logger.info("ClientProdJobNumberServiceImpl -> getClientProdJobNumberComboList");
+		List<ClientProdJobNumberDto> clientProdJobNumberList = new ArrayList<ClientProdJobNumberDto>();
+		try {
+			clientProdJobNumberList = clientProdJobNumberDao.getClientProdJobNumberComboList(clientId);
+			return clientProdJobNumberList;
+		} catch (Exception e) {
+			e.printStackTrace();
+			throw e;
+		}
+	}
+	
 	public void setClientProdJobNumberDao(ClientProdJobNumberDao clientProdJobNumberDao) {
 		this.clientProdJobNumberDao = clientProdJobNumberDao;
 	}

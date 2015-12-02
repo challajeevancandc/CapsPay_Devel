@@ -38,15 +38,10 @@ public class ClientBillingContactServiceImpl extends ConcurrencyControllServiceU
 	@Override
 	public List<ClientBillingContactDto> getClientBillingContactList(Long clientId) throws Exception {
 		logger.info("ClientBillingContactServiceImpl -> getClientBillingContactList");
+		List<ClientBillingContactDto> clientBillingContactList = new ArrayList<ClientBillingContactDto>();
 		try {
-			List<ClientBillingContact> clientBillingContactList = clientBillingContactDao.getClientBillingContactList(clientId);
-			List<ClientBillingContactDto> result = new ArrayList<ClientBillingContactDto>();
-			for (ClientBillingContact clientBillingContact : clientBillingContactList) {
-				ClientBillingContactDto clientBillingContactDto = new ClientBillingContactDto();
-				BeanUtils.copyProperties(clientBillingContact, clientBillingContactDto);
-				result.add(clientBillingContactDto);
-			}
-			return result;
+			clientBillingContactList = clientBillingContactDao.getClientBillingContactList(clientId);
+			return clientBillingContactList;
 		} catch (Exception e) {
 			e.printStackTrace();
 			throw e;
@@ -85,6 +80,19 @@ public class ClientBillingContactServiceImpl extends ConcurrencyControllServiceU
 		}
 	}
 
+	@Override
+	public List<ClientBillingContactDto> getClientBillingContactComboList(Long clientId) throws Exception {
+		logger.info("ClientBillingContactServiceImpl -> getClientBillingContactComboList");
+		List<ClientBillingContactDto> clientBillingContactComboList = new ArrayList<ClientBillingContactDto>();
+		try {
+			clientBillingContactComboList = clientBillingContactDao.getClientBillingContactComboList(clientId);
+			return clientBillingContactComboList;
+		} catch (Exception e) {
+			e.printStackTrace();
+			throw e;
+		}
+	}
+	
 	public void setClientBillingContactDao(ClientBillingContactDao clientBillingContactDao) {
 		this.clientBillingContactDao = clientBillingContactDao;
 	}

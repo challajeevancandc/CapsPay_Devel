@@ -8,7 +8,14 @@
      SELECT t1.idclient AS clientId,
             CONCAT(COALESCE(t1.client_name,''),' - ', COALESCE(t1.am_customer_num,'')) AS clientName,
             t1.client_type AS clientType,
-            t1.idtracking_key_set AS trackingKeySetId
+            t1.idtracking_key_set AS trackingKeySetId,
+            t1.is_sick_time_accrual AS isSickTimeAccrual,
+            t1.is_use_show_maint AS isUseShowMaint,
+            t1.use_costcode_mapping AS useCostcodeMapping,
+            t1.ignore_premium_ot AS ignorePremiumOt,
+            t1.am_dept AS amDept,
+            t1.idreport_group AS reportGroupId,
+            t1.iddisk_format AS diskFormatId
      FROM   cl_client t1
      WHERE  deleted = 0
           	AND t1.is_active = 1

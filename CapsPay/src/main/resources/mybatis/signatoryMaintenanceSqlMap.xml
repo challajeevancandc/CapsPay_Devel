@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+ 
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="signatoryMaintenanceSqlMap">
+   
+    <select id="getSignatoryMaintenanceList" parameterType="java.lang.Long" resultType="com.capspay.dto.setup.SignatoryMaintenanceDto">
+    	SELECT  t1.idsignatory AS signatoryId,
+		        t1.signatory_number AS signatoryNumber,
+		        t1.signatory_name AS signatoryName,
+		        t1.address_1 AS address1,
+		        t1.address_2 AS address2,
+		        t1.city AS city,
+		        t1.state AS state,
+		        t1.zip AS zip,
+		        t1.country AS country,
+		        t1.phone1 AS phone1,
+		        t1.phone2 AS phone2,
+		        t1.fax AS fax,
+		        t1.email AS email,
+		        t1.deleted AS deleted,
+		        t1.update_count AS updateCount,
+		        t1.update_user AS updateUser,
+		        t1.update_datetime AS updateDatetime,
+		        t2.user_id as userId
+		FROM    aa_signatory t1
+		LEFT JOIN sys_security_user t2 ON t2.idSecurity_user = t1.update_user
+		WHERE   t1.ideor = #{eorId}
+		        AND t1.deleted = 0;
+    </select>
+</mapper>
+

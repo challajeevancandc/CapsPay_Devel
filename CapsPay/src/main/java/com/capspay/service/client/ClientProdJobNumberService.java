@@ -9,4 +9,6 @@ public interface ClientProdJobNumberService {
 	List<ClientProdJobNumberDto> getClientProdJobNumberList(final Long clientId) throws Exception;
 
 	ClientProdJobNumberDto saveOrUpdateClientProdJobNumber(ClientProdJobNumberDto clientProdJobNumberDto) throws Exception;
+	
+	List<ClientProdJobNumberDto> getClientProdJobNumberComboList(Long clientId) throws Exception;
 }

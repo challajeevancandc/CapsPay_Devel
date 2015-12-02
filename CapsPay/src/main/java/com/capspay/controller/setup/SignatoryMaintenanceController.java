@@ -1,5 +1,6 @@
 package com.capspay.controller.setup;
 
+import java.util.ArrayList;
 import java.util.List;
 
 import org.slf4j.Logger;
@@ -31,10 +32,15 @@ public class SignatoryMaintenanceController extends ErrorHandlingController {
 
 	@RequestMapping(value = "/signatoryMaintenanceController/getSignatoryMaintenanceList", method = RequestMethod.GET)
 	@ResponseBody
-	public List<SignatoryMaintenanceDto> getSignatoryMaintenanceList(Long ideor) throws Exception {
+	public List<SignatoryMaintenanceDto> getSignatoryMaintenanceList(Long eorId) throws Exception {
 		logger.info("SignatoryMaintenanceController -> getSignatoryMaintenanceList");
-		List<SignatoryMaintenanceDto> signatoryMaintenanceDtos = signatoryMaintenanceService.getSignatoryMaintenanceList(ideor);
-		return signatoryMaintenanceDtos;
+		List<SignatoryMaintenanceDto> signatoryMaintenanceDtoList = new ArrayList<SignatoryMaintenanceDto>();
+		try {
+			signatoryMaintenanceDtoList = signatoryMaintenanceService.getSignatoryMaintenanceList(eorId);
+			return signatoryMaintenanceDtoList;
+		} catch (Exception e) {
+			throw e;
+		}
 	}
 
 	@RequestMapping(value = "/signatoryMaintenanceController/saveOrUpdateSignatoryMaintenance", method = RequestMethod.POST, headers = "Accept=application/json")
