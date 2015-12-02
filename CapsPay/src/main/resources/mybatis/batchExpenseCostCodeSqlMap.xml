@@ -7,7 +7,7 @@
 
     SELECT  t1.idContract AS contractId,
             t1.idbatch AS batchId,
-            t1.work_zone AS workzone,
+            t1.work_zone AS workZone,
             t1.prod AS prod,
             t1.budget AS budget,
             t1.contract_type AS contractType,

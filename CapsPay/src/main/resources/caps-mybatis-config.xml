@@ -97,6 +97,7 @@
 		<mapper resource="mybatis/projectBenefitGroupSqlMap.xml"/>
 		<mapper resource="mybatis/projectLocationSqlMap.xml"/>
 		<mapper resource="mybatis/batchExpenseCostCodeSqlMap.xml"/>
+		<mapper resource="mybatis/batchOtherPayCostCodeSqlMap.xml"/>
 		<mapper resource="mybatis/projectSqlMap.xml"/>
 		<mapper resource="mybatis/batchFeeSqlMap.xml"/>
 	</mappers>

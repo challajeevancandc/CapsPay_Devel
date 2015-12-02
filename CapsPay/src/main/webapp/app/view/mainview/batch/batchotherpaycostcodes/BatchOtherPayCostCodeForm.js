@@ -25,9 +25,9 @@ Ext.define('CapsPay.view.mainview.batch.batchotherpaycostcodes.BatchOtherPayCost
 			/* hidden field is used to save the form */
 			{
 				xtype : 'customtextfield',
-				fieldLabel : 'IdOtherPayAssignment',
+				fieldLabel : 'batchOtherPayCostCodeId',
 				hidden : true,
-				name : 'id'
+				name : 'batchOtherPayCostCodeId'
 			}, {
 				xtype : 'customtextfield',
 				fieldLabel : 'UpdateCount',
@@ -40,7 +40,7 @@ Ext.define('CapsPay.view.mainview.batch.batchotherpaycostcodes.BatchOtherPayCost
 				selectOnFocus : true,
 				fieldLabel : 'Union Local',
 				bind : {
-					store : '{unionLocalListBasedUponContract}'
+					store : '{contractUnionComboListByContractId}'
 				},
 				listConfig : {
 					minWidth : 300
@@ -48,44 +48,62 @@ Ext.define('CapsPay.view.mainview.batch.batchotherpaycostcodes.BatchOtherPayCost
 				maxWidth : 400,
 				allowBlank : false,
 				forceSelection : true,
-				valueField : 'unionId',
-				displayField : 'unionName',
+				valueField : 'contractUnionId',
+				displayField : 'unionId',
 				queryMode : 'local',
-				name : 'unionId'
-			}, {
+				name : 'contractUnionId',
+				reference : 'contractUnoinLocalCmb',
+				listeners : {
+					select : 'onContractUnionLocalSelect'
+				}
+			}, 
+			
+			{
 				xtype : 'combo',
 				selectOnFocus : true,
 				fieldLabel : 'Schedule',
 				bind : {
-					store : '{scheduleListBasedUponUnion}'
+					store : '{contractUnionScheduleComboListByUnionId}'
 				},
 				listConfig : {
 					minWidth : 300
 				},
 				maxWidth : 400,
-				allowBlank : false,
+				/*allowBlank : false,*/
 				forceSelection : true,
-				valueField : 'scheduleId',
-				displayField : 'schedule',
+				valueField : 'contractUnionScheduleId',
+				displayField : 'scheduleName',
 				queryMode : 'local',
-				name : 'scheduleId'
+				name : 'contractUnionScheduleId',
+				reference : 'contractUnoinScheduleCmb',
+				listeners : {
+					select : 'onContractUnionLocalScheduleSelect'
+				}
 			}, {
 				xtype : 'combo',
 				selectOnFocus : true,
 				fieldLabel : 'Occ Code',
 				bind : {
-					store : '{occCodeListBasedUponSchedule}'
+					store : '{contractUnionScheduleOccupationComboListByScheduleId}'
 				},
 				listConfig : {
 					minWidth : 300
 				},
 				maxWidth : 400,
-				allowBlank : false,
+				/*allowBlank : false,*/
 				forceSelection : true,
-				valueField : 'occCode',
-				displayField : 'occName',
+				valueField : 'contractUnionScheduleOccupationId',
+				displayField : 'occupationCode',
+				tpl: Ext.create('Ext.XTemplate',
+		                  '<tpl for=".">',
+		                   '<div class="x-boundlist-item">',
+		                     '{occupationCode} - {description}',
+		                   '</div>',
+		                  '</tpl>'
+				),
 				queryMode : 'local',
-				name : 'occCode'
+				reference : 'contractUnoinScheduleOccupationCmb',
+				name : 'contractUnionScheduleOccupationId'
 			}, {
 				xtype : 'combo',
 				selectOnFocus : true,
@@ -97,8 +115,8 @@ Ext.define('CapsPay.view.mainview.batch.batchotherpaycostcodes.BatchOtherPayCost
 					minWidth : 300
 				},
 				maxWidth : 400,
-				valueField : 'budget',
-				displayField : 'budget',
+				valueField : 'value',
+				displayField : 'value',
 				queryMode : 'local',
 				name : 'budget'
 			}, {
@@ -106,22 +124,22 @@ Ext.define('CapsPay.view.mainview.batch.batchotherpaycostcodes.BatchOtherPayCost
 				selectOnFocus : true,
 				fieldLabel : 'Hiring Location',
 				bind : {
-					store : '{hiringLocationList}'
+					store : '{hiringLocationComboList}'
 				},
 				listConfig : {
 					minWidth : 300
 				},
 				maxWidth : 400,
-				valueField : 'idUnionJurisdiction',
-				displayField : 'name',
+				valueField : 'hireLocationId',
+				displayField : 'hireLocationName',
 				queryMode : 'local',
-				name : 'idUnionJurisdiction'
+				name : 'hireLocationId'
 			}, {
 				xtype : 'combo',
 				selectOnFocus : true,
 				fieldLabel : 'Work Zone',
 				bind : {
-					store : '{workZoneList}'
+					store : '{workZoneComboList}'
 				},
 				listConfig : {
 					minWidth : 300
@@ -130,6 +148,7 @@ Ext.define('CapsPay.view.mainview.batch.batchotherpaycostcodes.BatchOtherPayCost
 				valueField : 'workZone',
 				displayField : 'workZone',
 				queryMode : 'local',
+				reference : 'workZoneCmb',
 				name : 'workZone'
 			}, {
 				xtype : 'combo',
@@ -149,9 +168,9 @@ Ext.define('CapsPay.view.mainview.batch.batchotherpaycostcodes.BatchOtherPayCost
 			}, {
 				xtype : 'combo',
 				selectOnFocus : true,
-				fieldLabel : 'Other Pay',
+				fieldLabel : 'OtherPay',
 				bind : {
-					store : '{otherPayList}'
+					store : '{otherPayComboList}'
 				},
 				listConfig : {
 					minWidth : 300
@@ -159,10 +178,11 @@ Ext.define('CapsPay.view.mainview.batch.batchotherpaycostcodes.BatchOtherPayCost
 				maxWidth : 400,
 				allowBlank : false,
 				forceSelection : true,
-				valueField : 'otherPayCode',
-				displayField : 'otherPayName',
+				valueField : 'otherPayDefinitionId',
+				displayField : 'otherPayCode',
 				queryMode : 'local',
-				name : 'otherPayCode'
+				reference : 'otherPayDefinitionCmb',
+				name : 'otherPayDefinitionId'
 			}, 
 			{
 				xtype : 'fieldcontainer',
@@ -183,72 +203,73 @@ Ext.define('CapsPay.view.mainview.batch.batchotherpaycostcodes.BatchOtherPayCost
 				items : [ {
 					xtype : 'customtextfield',
 					fieldLabel : 'Tk1 Val',
+					allowBlank : false,
 					maxWidth : 150,
 					maxLength : 20,
-					name : ''
+					name : 'tk1Value'
 				},{
 					xtype : 'customtextfield',
 					fieldLabel : 'Tk2 Val',
 					maxWidth : 150,
 					maxLength : 20,
 					margin : '0 0 0 5',
-					name : ''
+					name : 'tk2Value'
 				},{
 					xtype : 'customtextfield',
 					fieldLabel : 'Tk3 Val',
 					maxWidth : 150,
 					maxLength : 20,
 					margin : '0 0 0 5',
-					name : ''
+					name : 'tk3Value'
 				},{
 					xtype : 'customtextfield',
 					fieldLabel : 'Tk4 Val',
 					maxWidth : 150,
 					maxLength : 20,
 					margin : '0 0 0 5',
-					name : ''
+					name : 'tk4Value'
 				},{
 					xtype : 'customtextfield',
 					fieldLabel : 'Tk5 Val',
 					maxWidth : 150,
 					maxLength : 20,
 					margin : '0 0 0 5',
-					name : ''
+					name : 'tk5Value'
 				},{
 					xtype : 'customtextfield',
 					fieldLabel : 'Tk6 Val',
 					maxWidth : 150,
 					maxLength : 20,
 					margin : '0 0 0 5',
-					name : ''
+					name : 'tk6Value'
 				},{
 					xtype : 'customtextfield',
 					fieldLabel : 'Tk7 Val',
 					maxWidth : 150,
 					maxLength : 20,
 					margin : '0 0 0 5',
-					name : ''
+					name : 'tk7Value'
 				},{
 					xtype : 'customtextfield',
 					fieldLabel : 'Tk8 Val',
 					maxWidth : 150,
 					maxLength : 20,
 					margin : '0 0 0 5',
-					name : ''
+					name : 'tk8Value'
 				},{
 					xtype : 'customtextfield',
 					fieldLabel : 'Tk9 Val',
 					maxWidth : 150,
 					maxLength : 20,
 					margin : '0 0 0 5',
-					name : ''
+					name : 'tk9Value'
 				},{
 					xtype : 'customtextfield',
 					fieldLabel : 'Tk10 Val',
 					maxWidth : 150,
 					maxLength : 20,
 					margin : '0 0 0 5',
-					name : ''
+					name : 'tk10Value'
 				}  ]
 			},
 			{
@@ -261,7 +282,7 @@ Ext.define('CapsPay.view.mainview.batch.batchotherpaycostcodes.BatchOtherPayCost
 					fieldLabel : 'Last updated By'
 				}, {
 					xtype : 'displayfield',
-					name : 'updateUser'
+					name : 'userId'
 				}, {
 					xtype : 'displayfield',
 					labelSeparator : '',
