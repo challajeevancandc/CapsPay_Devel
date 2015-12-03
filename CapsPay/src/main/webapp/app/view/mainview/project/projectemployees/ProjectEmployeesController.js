@@ -26,7 +26,7 @@ Ext.define('CapsPay.view.mainview.project.projectemployees.ProjectEmployeesContr
     
     onClientEmpBtnClick : function(btn){
 		//Write code here for Client Emp
-		Helper.showScreen("Client Employees","Client Employees", "table-icon",'client-clientemployees',this);
+		Helper.showScreen("Client Employees","Client Employees", "table-icon",'client-clientemployee',this);
 	}
 
 });

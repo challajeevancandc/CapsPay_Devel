@@ -1,0 +1,160 @@
+package com.capspay.dto.client;
+
+import java.io.Serializable;
+import java.util.Date;
+
+/**
+ * @author apuppala
+ *
+ */
+
+public class ClientEmployeeDto implements Serializable {
+
+	private static final long serialVersionUID = -743099722557039445L;
+
+	private Long clientEmployeeId;
+	private Long clientId;
+	private String lastName;
+	private String firstName;
+	private String ssn;
+	private String workersCompTypeCode;
+	private String amEmployeeNumber;
+	private String email;
+	private String sutaState;
+	private Integer isCorpInd;
+	private Integer deleted;
+	private Integer updateCount;
+	private Date updateDatetime;
+	private Long updateUser;
+	private Long eorEmployeeId;
+	private String userId;
+
+	public Long getClientEmployeeId() {
+		return clientEmployeeId;
+	}
+
+	public void setClientEmployeeId(Long clientEmployeeId) {
+		this.clientEmployeeId = clientEmployeeId;
+	}
+
+	public Long getClientId() {
+		return clientId;
+	}
+
+	public void setClientId(Long clientId) {
+		this.clientId = clientId;
+	}
+
+	public String getLastName() {
+		return lastName;
+	}
+
+	public void setLastName(String lastName) {
+		this.lastName = lastName;
+	}
+
+	public String getFirstName() {
+		return firstName;
+	}
+
+	public void setFirstName(String firstName) {
+		this.firstName = firstName;
+	}
+
+	public String getSsn() {
+		return ssn;
+	}
+
+	public void setSsn(String ssn) {
+		this.ssn = ssn;
+	}
+
+	public String getWorkersCompTypeCode() {
+		return workersCompTypeCode;
+	}
+
+	public void setWorkersCompTypeCode(String workersCompTypeCode) {
+		this.workersCompTypeCode = workersCompTypeCode;
+	}
+
+	public String getAmEmployeeNumber() {
+		return amEmployeeNumber;
+	}
+
+	public void setAmEmployeeNumber(String amEmployeeNumber) {
+		this.amEmployeeNumber = amEmployeeNumber;
+	}
+
+	public String getEmail() {
+		return email;
+	}
+
+	public void setEmail(String email) {
+		this.email = email;
+	}
+
+	public String getSutaState() {
+		return sutaState;
+	}
+
+	public void setSutaState(String sutaState) {
+		this.sutaState = sutaState;
+	}
+
+	public Integer getIsCorpInd() {
+		return isCorpInd;
+	}
+
+	public void setIsCorpInd(Integer isCorpInd) {
+		this.isCorpInd = isCorpInd;
+	}
+
+	public Integer getDeleted() {
+		return deleted;
+	}
+
+	public void setDeleted(Integer deleted) {
+		this.deleted = deleted;
+	}
+
+	public Integer getUpdateCount() {
+		return updateCount;
+	}
+
+	public void setUpdateCount(Integer updateCount) {
+		this.updateCount = updateCount;
+	}
+
+	public Date getUpdateDatetime() {
+		return updateDatetime;
+	}
+
+	public void setUpdateDatetime(Date updateDatetime) {
+		this.updateDatetime = updateDatetime;
+	}
+
+	public Long getUpdateUser() {
+		return updateUser;
+	}
+
+	public void setUpdateUser(Long updateUser) {
+		this.updateUser = updateUser;
+	}
+
+	public Long getEorEmployeeId() {
+		return eorEmployeeId;
+	}
+
+	public void setEorEmployeeId(Long eorEmployeeId) {
+		this.eorEmployeeId = eorEmployeeId;
+	}
+
+	public String getUserId() {
+		return userId;
+	}
+
+	public void setUserId(String userId) {
+		this.userId = userId;
+	}
+
+}

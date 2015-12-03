@@ -1,0 +1,87 @@
+package com.capspay.service.client.impl;
+
+import java.util.Date;
+import java.util.List;
+
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.beans.BeanUtils;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import com.capspay.dao.client.ClientEmployeeDao;
+import com.capspay.dto.client.ClientEmployeeDto;
+import com.capspay.model.client.ClientEmployee;
+import com.capspay.service.client.ClientEmployeeService;
+import com.capspay.service.common.ConcurrencyControllServiceUtility;
+
+@Service(value = "clientEmployeeService")
+@Transactional
+public class ClientEmployeeServiceImpl extends ConcurrencyControllServiceUtility implements ClientEmployeeService {
+
+	private static final Logger logger = LoggerFactory.getLogger(ClientEmployeeServiceImpl.class);
+	
+	@Autowired
+	private ClientEmployeeDao clientEmployeeDao; 
+	
+	@Override
+	public List<ClientEmployeeDto> getClientEmployeeList(final Long clientId, final Integer page, final Integer startIndex, final Integer pageSize, final String sortColumn, final String sortOrder, final String filterParam) throws Exception {
+		logger.info("ClientEmployeeServiceImpl -> getClientEmployeeList");
+		try {
+			return this.clientEmployeeDao.getClientEmployeeList(clientId, page, startIndex, pageSize, sortColumn, sortOrder, filterParam);
+		} catch (Exception e) {
+			e.printStackTrace();
+			throw e;
+		}
+	}
+	
+	@Override
+	public Long getTotalClientEmployees(Long clientId) throws Exception {
+		logger.info("ClientEmployeeServiceImpl -> getTotalClientEmployees");
+		try {
+			return this.clientEmployeeDao.getTotalClientEmployees(clientId);
+		} catch (Exception e) {
+			e.printStackTrace();
+			throw e;
+		}
+	}
+
+	@Override
+	public ClientEmployeeDto saveOrUpdateClientEmployee(ClientEmployeeDto clientEmployeeDto) throws Exception {
+		logger.info("ClientEmployeeServiceImpl -> getClientEmployeeList");
+		try {
+			ClientEmployee clientEmployee = new ClientEmployee();
+			//Concurrency Control
+			if (clientEmployeeDto.getClientEmployeeId() != null && clientEmployeeDto.getClientEmployeeId() > 0) {
+				clientEmployee = getEntityById(ClientEmployee.class, clientEmployeeDto.getClientEmployeeId());
+				checkConcurrencyControl(clientEmployee.getUpdateCount(), clientEmployeeDto.getUpdateCount());
+			}
+			
+			// Save/Update/Delete
+			BeanUtils.copyProperties(clientEmployeeDto, clientEmployee);
+			if (clientEmployeeDto.getClientEmployeeId() == null || clientEmployeeDto.getClientEmployeeId() < 1) {
+				clientEmployee.setClientEmployeeId(null);
+				clientEmployee.setUpdateCount(0);
+			} else {
+				clientEmployee.setUpdateCount(clientEmployeeDto.getUpdateCount() + 1);
+			}
+			
+			if (clientEmployeeDto.getEorEmployeeId() == null || clientEmployeeDto.getEorEmployeeId() == 0) {
+				clientEmployeeDto.setEorEmployeeId(null);
+			}
+			clientEmployee.setUpdateDatetime(new Date());
+			clientEmployee = this.clientEmployeeDao.saveOrUpdateClientEmployee(clientEmployee);
+			BeanUtils.copyProperties(clientEmployee, clientEmployeeDto);
+			return clientEmployeeDto;
+		} catch (Exception e) {
+			e.printStackTrace();
+			throw e;
+		}
+	}
+
+	public void setClientEmployeeDao(ClientEmployeeDao clientEmployeeDao) {
+		this.clientEmployeeDao = clientEmployeeDao;
+	}
+
+}

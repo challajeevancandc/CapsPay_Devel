@@ -57,17 +57,17 @@ Ext.define('CapsPay.view.adminview.eor.glaccount.GLAccountForm', {
 		xtype : 'container',
 		layout : 'hbox',
 		padding : '5 5 0 0',
-		defualts:{
+		defualts : {
 			labelSeparator : ''
 		},
 		items : [ {
 			xtype : 'displayfield',
 			labelWidth : 100,
 			fieldLabel : 'Last updated By'
-		},{
+		}, {
 			xtype : 'displayfield',
 			name : 'updateUser'
-		},  {
+		}, {
 			xtype : 'displayfield',
 			labelSeparator : '',
 			margin : '0 0 0 10',
@@ -78,5 +78,5 @@ Ext.define('CapsPay.view.adminview.eor.glaccount.GLAccountForm', {
 			margin : '0 0 0 10',
 			name : 'updateDatetime'
 		} ]
-	}]
+	} ]
 });

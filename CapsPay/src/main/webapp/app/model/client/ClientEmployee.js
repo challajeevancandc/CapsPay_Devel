@@ -1,10 +1,10 @@
 /**
- * Client - ClientEmployees model
+ * Client - ClientEmployee model
  * 
  * @author svangara
  */
 
-Ext.define('CapsPay.model.client.ClientEmployees', {
+Ext.define('CapsPay.model.client.ClientEmployee', {
 	extend : 'Ext.data.Model',
 	idProperty : 'clientEmployeeId',
 	fields : [
@@ -29,11 +29,11 @@ Ext.define('CapsPay.model.client.ClientEmployees', {
 				type : 'string'
 			},
 			{
-				name : 'wcompTypeCode',
+				name : 'workersCompTypeCode',
 				type : 'string'
 			},
 			{
-				name : 'amEmployeeNum',
+				name : 'amEmployeeNumber',
 				type : 'string'
 			},
 			{
@@ -70,6 +70,9 @@ Ext.define('CapsPay.model.client.ClientEmployees', {
 				convert : function(v, record) {
 					return Ext.util.Format.date(new Date(record.data.updateDatetime), Helper.getDefaultDateTimeFormat());
 				}
+			},{
+				name : 'userId',
+				type : 'string'
 			}]
 
 });
