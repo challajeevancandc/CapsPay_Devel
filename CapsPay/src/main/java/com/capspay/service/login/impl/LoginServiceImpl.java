@@ -46,7 +46,7 @@ public class LoginServiceImpl implements LoginService {
 		if (userDto != null) {
 			
 			// validate user credentials
-			userDto = validateUser (userDto, password);
+			userDto = validateUser (userDto, password, false);
 			
 			if (userDto.isLoginSuccess() && !userDto.isSystemDown()) {
 				// Assign roles, securables and create user session
@@ -72,7 +72,7 @@ public class LoginServiceImpl implements LoginService {
 		
 		if (userDto != null) {
 			// Verify authentication- compare encrypted password with DB's encrypted password.
-			userDto = validateUser(userDto, resetPasswordDetails.getCurrentPassword());
+			userDto = validateUser(userDto, resetPasswordDetails.getCurrentPassword(), true);
 			
 			if (userDto.isLoginSuccess() && !userDto.isSystemDown()) {
 				
@@ -145,7 +145,7 @@ public class LoginServiceImpl implements LoginService {
 		}
 	}
 	
-	UserDto validateUser(UserDto userDto, final String password) {
+	private UserDto validateUser(UserDto userDto, final String password, boolean isChangePassword) {
 		
 		// Verify authentication- compare encrypted password with DB's encrypted password.
 		if (userDto.getPasswordHash().equals(PasswordEncryptionService.getSHA512SecurePassword(password, userDto.getSalt()))) {
@@ -158,9 +158,9 @@ public class LoginServiceImpl implements LoginService {
 				// Password reset time is 3 day = 4320 minutes
 				userDto.setLoginSuccess(false);
 				userDto.setErrorMessage(ApplicationConstants.OTP_EXPIRED);
-			} else if (userDto.getLastPasswordUpdatedDate() == null
+			} else if (!isChangePassword && (userDto.getLastPasswordUpdatedDate() == null
 					|| userDto.getPasswordExpiryDate() != null
-					|| (userDto.getIsEnforcePasswordExpire() == 1 && userDto.getLastPwdChangedDays() > 90)) {
+					|| (userDto.getIsEnforcePasswordExpire() == 1 && userDto.getLastPwdChangedDays() > 90))) {
 				// all internal users are enforced to change the password every 90 days.
 				userDto.setLoginSuccess(false);
 				userDto.setPasswordChange(true);
