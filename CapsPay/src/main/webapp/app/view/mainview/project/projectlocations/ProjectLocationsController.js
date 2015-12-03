@@ -103,7 +103,7 @@ Ext.define('CapsPay.view.mainview.project.projectlocations.ProjectLocationsContr
 		if (me.lookupReference('locationCmb').getSelectedRecord()) {
 			formFieldValues.locationCode = me.lookupReference('locationCmb').getSelectedRecord().get('locationCode');
 		}
-		if(me.currentForm.isValid() && me.isValidContent()){
+		if(me.currentForm.isValid()){
 			if (formFieldValues.projectLocationId != null && formFieldValues.projectLocationId != '') { // update the record
 				me.saveFormDetails(me.currentGrid, me.currentForm, formFieldValues, true);
 			} else { // new record saving
