@@ -115,6 +115,9 @@ public class LoginServiceImpl implements LoginService {
 					user.setUpdateCount(user.getUpdateCount() + 1);
 					user.setUpdateDatetime(new Date());
 					user.setLastPasswordUpdatedDate(new Date());
+					user.setIsLocked(0);
+					user.setNumOfFailedAttempts(0);
+					user.setPasswordExpiryDate(null);
 					user = userDao.saveOrUpdateUser(user);
 					
 					// Add new password to history table
