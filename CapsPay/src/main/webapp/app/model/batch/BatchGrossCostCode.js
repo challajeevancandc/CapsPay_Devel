@@ -6,87 +6,122 @@
 
 Ext.define('CapsPay.model.batch.BatchGrossCostCode', {
 	extend : 'Ext.data.Model',
+	idProperty : 'batchGrossCostCodeId',
 	fields : [
 			{
-				name : 'id'
+				name : 'batchGrossCostCodeId',
+				type : 'int'
 			},
 			{
-				name : 'idContract'
+				name : 'contractId',
+				type : 'int'
 			},
 			{
-				name : 'idUnionContract'
+				name : 'contractUnionId',
+				type : 'int'
 			},
 			{
-				name : 'idSchedule'
+				name : 'contractUnionScheduleId',
+				type : 'int'
 			},
 			{
-				name : 'idScheduleOccupation'
+				name : 'contractUnionScheduleOccupationId',
+				type : 'int'
 			},
 			{
-				name : 'htgPayCode'
+				name : 'htgPayCode',
+				type : 'string'
 			},
 			{
-				name : 'mult'
+				name : 'multiplier',
+				type : 'int'
 			},
 			{
-				name : 'contractName'
+				name : 'contractName',
+				type : 'string'
 			},
 			{
-				name : 'unionId'
+				name : 'unionId',
+				type : 'string'
 			},
 			{
-				name : 'schedule'
+				name : 'scheduleName', //shedule
+				type : 'string'
 			},
 			{
-				name : 'occCode'
+				name : 'occupationCode',
+				type : 'string'
 			},
 			{
-				name : 'dayNumber'
+				name : 'dayNumber',
+				type : 'string'
 			},
 			{
-				name : 'dayOfWeek'
+				name : 'dayOfWeek',
+				type : 'string'
 			},
 			{
-				name : 'tk1Val'
+				name : 'tk1Value',
+				type : 'string'
 			},
 			{
-				name : 'tk2Val'
+				name : 'tk2Value',
+				type : 'string'
 			},
 			{
-				name : 'tk3Val'
+				name : 'tk3Value',
+				type : 'string'
 			},
 			{
-				name : 'tk4Val'
+				name : 'tk4Value',
+				type : 'string'
 			},
 			{
-				name : 'tk6Val'
+				name : 'tk5Value',
+				type : 'string'
 			},
 			{
-				name : 'tk7Val'
+				name : 'tk6Value',
+				type : 'string'
 			},
 			{
-				name : 'tk8Val'
+				name : 'tk7Value',
+				type : 'string'
 			},
 			{
-				name : 'tk9Val'
+				name : 'tk8Value',
+				type : 'string'
 			},
 			{
-				name : 'tk10Val'
+				name : 'tk9Value',
+				type : 'string'
 			},
 			{
-				name : 'sortOrder'
+				name : 'tk10Value',
+				type : 'string'
+			},
+			{
+				name : 'deleted',
+				type : 'int'
+			},
+			{
+				name : 'batchId',
+				type : 'int'
 			},
 			{
 				name : 'updateDatetime',
 				type : 'date',
 				convert : function(v, record) {
-					return Ext.util.Format.date(new Date(
-							record.data.updateDatetime), Helper
-							.getDefaultDateTimeFormat());
+					return Ext.util.Format.date(new Date(record.data.updateDatetime), Helper.getDefaultDateTimeFormat());
 				}
 			}, {
-				name : 'updateCount'
+				name : 'updateCount',
+				type : 'int'
 			}, {
-				name : 'updateUser'
+				name : 'updateUser',
+				type : 'int'
+			}, {
+				name : 'userId',
+				type : 'string'
 			} ]
 });
