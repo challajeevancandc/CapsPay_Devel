@@ -47,7 +47,7 @@
      	exec usp_copy_locations #{projectId}, #{updateUser};
      </select>
      
-     <select id="getClientWorkLocationList" parameterType="java.util.Map" resultType="com.capspay.dto.combo.LocationComboDto">
+     <select id="getClientWorkLocationList" parameterType="java.util.Map" resultType="com.capspay.dto.projects.ProjectLocationDto">
      	SELECT  DISTINCT
 		        loc.loc_name AS locationName,
 		        loc.loc_code AS locationCode,
@@ -66,4 +66,15 @@
 		        AND ( #{isExternalUser} = 0 OR loc.is_hide_on_external = 0 )
 		ORDER BY loc.loc_name;
      </select>
+     
+     <select id="checkIsExistingZip" parameterType="java.util.Map" resultType="java.lang.Integer">
+     
+        SELECT  COUNT(cpl.zip) AS zip
+        FROM    cl_project_location cpl
+        WHERE   cpl.idProject = #{projectId}
+                AND cpl.zip = #{zip}
+                AND idProject_location ! = #{projectLocationId}
+                AND cpl.deleted = 0;
+                
+		</select>
 </mapper>

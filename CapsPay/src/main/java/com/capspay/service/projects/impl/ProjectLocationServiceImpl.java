@@ -49,6 +49,7 @@ public class ProjectLocationServiceImpl extends ConcurrencyControllServiceUtilit
 
 	public ProjectLocationDto saveOrUpdateProjectLocation(ProjectLocationDto projectLocationDto) throws Exception {
 		logger.info("ProjectLocationServiceImpl -> saveOrUpdateProjectLocation");
+		Integer duplicate = 0;
 		try {
 			ProjectLocation projectLocation = new ProjectLocation();
 			// Concurrency Control
@@ -97,8 +98,18 @@ public class ProjectLocationServiceImpl extends ConcurrencyControllServiceUtilit
 				projectLocation.setUpdateCount(projectLocationDto.getUpdateCount() + 1);
 			}
 			projectLocation.setUpdateDatetime(new Date());
-			projectLocation = this.projectLocationDao.saveOrUpdateProjectLocation(projectLocation);
-			BeanUtils.copyProperties(projectLocation, projectLocationDto);
+			//Checking Duplicates
+			if (projectLocationDto.getDeleted() != 1) {
+				duplicate = this.projectLocationDao.checkIsExistingZip(projectLocationDto.getProjectId(), projectLocationDto.getZip(), projectLocationDto.getProjectLocationId());
+			}
+			if (duplicate > 0 && projectLocation.getProjectLocationId() == null) {
+				projectLocationDto.setMessage("Zip code cannot be duplicated. Please select another zip code");
+				projectLocationDto.setUpdateCount(-1);
+			} else {
+				projectLocation = this.projectLocationDao.saveOrUpdateProjectLocation(projectLocation);
+				BeanUtils.copyProperties(projectLocation, projectLocationDto);
+			}
+			
 			return projectLocationDto;
 		} catch (Exception e) {
 			e.printStackTrace();

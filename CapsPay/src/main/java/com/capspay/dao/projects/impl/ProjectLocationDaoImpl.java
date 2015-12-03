@@ -61,7 +61,16 @@ public class ProjectLocationDaoImpl implements ProjectLocationDao {
 		params.put("isExternalUser", isExternalUser);
 		return sessionTemplate.selectList("projectLocationSqlMap.getClientWorkLocationList", params);
 	}
-	
+
+	@Override
+	public Integer checkIsExistingZip(Long projectId, String zip, Long projectLocationId) {
+		logger.info("ClientCoordinatorsDaoImpl -> checkDuplicateCoOrdinator");
+		Map<String, Object> params = new HashMap<String, Object>();
+		params.put("projectId", projectId);
+		params.put("zip", zip);
+		params.put("projectLocationId", projectLocationId);
+		return sessionTemplate.selectOne("projectLocationSqlMap.checkIsExistingZip", params);
+	}	
 	public void setEntityManager(EntityManager entityManager) {
 		this.entityManager = entityManager;
 	}

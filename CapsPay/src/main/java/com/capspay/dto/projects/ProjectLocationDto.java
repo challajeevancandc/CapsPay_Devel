@@ -27,6 +27,7 @@ public class ProjectLocationDto implements Serializable {
 	private String locationCode;
 	private String locationName;
 	private String userId;
+	private String message;
 
 	public Long getProjectLocationId() {
 		return projectLocationId;
@@ -178,6 +179,14 @@ public class ProjectLocationDto implements Serializable {
 
 	public void setUserId(String userId) {
 		this.userId = userId;
+	}
+
+	public String getMessage() {
+		return message;
+	}
+
+	public void setMessage(String message) {
+		this.message = message;
 	}
 
 }
