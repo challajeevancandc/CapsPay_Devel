@@ -105,6 +105,8 @@
 		<mapper resource="mybatis/projectSqlMap.xml"/>
 		<mapper resource="mybatis/batchFeeSqlMap.xml"/>
 		<mapper resource="mybatis/projectBatchFeeSqlMap.xml"/>
+		<mapper resource="mybatis/clientEmployeeSqlMap.xml"/>
+		
 	</mappers>
 	
 </configuration>

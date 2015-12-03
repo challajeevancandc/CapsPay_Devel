@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+ 
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="clientEmployeeSqlMap">
+    
+    <select id="getClientEmployeeList" parameterType="java.util.Map" resultType="com.capspay.dto.client.ClientEmployeeDto">
+    
+		SELECT  t1.idemployee AS clientEmployeeId,
+		        t1.first_name AS firstName,
+		        t1.last_name AS lastName,
+		        t1.ssn AS ssn,
+		        t1.is_corp_ind AS isCorpInd,
+		        t1.suta_state AS sutaState,
+		        t1.idclient AS clientId,
+		        t1.am_employee_num AS amEmployeeNumber,
+		        COALESCE(t1.email, '') AS email,
+		        t1.deleted AS deleted,
+		        t1.update_count AS updateCount,
+		        t1.update_user AS updateUser,
+		        t1.ideor_employee AS eorEmployeeId
+		FROM    em_employee t1
+		WHERE   deleted = 0
+		        AND t1.idclient = #{clientId}
+		ORDER BY ${orderCols}
+		       OFFSET #{startIndex} ROWS 
+	     FETCH NEXT 100 ROWS ONLY; 
+			
+    </select>
+    
+    <select id="getTotalClientEmployees" parameterType="java.lang.Long" resultType="java.lang.Long">
+    	
+    	SELECT  COUNT(t1.idemployee)
+		FROM    em_employee t1
+		WHERE   t1.deleted = 0
+		        AND t1.idclient = #{clientId}
+		        
+    </select>
+    
+</mapper>
