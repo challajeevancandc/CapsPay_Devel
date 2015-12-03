@@ -1,17 +1,17 @@
 /**
- * Project - ProjectBatchFees viewmodel.
+ * Project - ProjectBatchFee viewmodel.
  * 
  * @author svangara
  */
 
-Ext.define('CapsPay.view.mainview.project.projectbatchfees.ProjectBatchFeesModel',
+Ext.define('CapsPay.view.mainview.project.projectbatchfee.ProjectBatchFeeModel',
 				{
 					extend : 'Ext.app.ViewModel',
-					alias : 'viewmodel.project-projectbatchfees-viewmodel',
-					requires : [ 'CapsPay.model.project.ProjectBatchFees' ],
+					alias : 'viewmodel.project-projectbatchfee-viewmodel',
+					requires : [ 'CapsPay.model.project.ProjectBatchFee' ],
 					stores : {
-						projectBatchFeesList : {
-							model : 'CapsPay.model.project.ProjectBatchFees',
+						projectBatchFeeList : {
+							model : 'CapsPay.model.project.ProjectBatchFee',
 							autoLoad : true,
 							proxy : {
 								type : 'ajax',

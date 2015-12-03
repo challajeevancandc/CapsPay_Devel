@@ -1,28 +1,28 @@
 /**
- * Project - ProjectBatchFees Detail view .
+ * Project - ProjectBatchFee Detail view .
  * 
  * @author svangara
  */
 
 Ext.define(
-				'CapsPay.view.mainview.project.projectbatchfees.ProjectBatchFees',
+				'CapsPay.view.mainview.project.projectbatchfee.ProjectBatchFee',
 				{
 					extend : 'Ext.container.Container',
-					xtype : 'project-projectbatchfees',
+					xtype : 'project-projectbatchfee',
 					title : 'Project Batch Fees',
 					requires : [
 							'Ext.container.Container',
-							'CapsPay.view.mainview.project.projectbatchfees.ProjectBatchFeesModel',
-							'CapsPay.view.mainview.project.projectbatchfees.ProjectBatchFeesController',
-							'CapsPay.view.mainview.project.projectbatchfees.ProjectBatchFeesForm' ],
-					controller : 'project-projectbatchfees-viewctrl',
+							'CapsPay.view.mainview.project.projectbatchfee.ProjectBatchFeeModel',
+							'CapsPay.view.mainview.project.projectbatchfee.ProjectBatchFeeController',
+							'CapsPay.view.mainview.project.projectbatchfee.ProjectBatchFeeForm' ],
+					controller : 'project-projectbatchfee-viewctrl',
 					viewModel : {
-						type : 'project-projectbatchfees-viewmodel'
+						type : 'project-projectbatchfee-viewmodel'
 					},
 					// added property to get the grid object and form
 					// dynamically
-					gridReference : 'projectBatchFeesGrid',
-					formReference : 'projectBatchFeesForm',
+					gridReference : 'projectBatchFeeGrid',
+					formReference : 'projectBatchFeeForm',
 					// End
 					layout : {
 						type : 'border',
@@ -32,8 +32,8 @@ Ext.define(
 					items : [
 							{
 								xtype : 'customgrid',
-								reference : 'projectBatchFeesGrid',
-								modelName : 'CapsPay.model.project.ProjectBatchFees',
+								reference : 'projectBatchFeeGrid',
+								modelName : 'CapsPay.model.project.ProjectBatchFee',
 								columns : [
 										{
 											xtype : 'rownumberer'
@@ -169,13 +169,13 @@ Ext.define(
 										} ],
 								region : 'center',
 								bind : {
-									store : '{projectBatchFeesList}'
+									store : '{projectBatchFeeList}'
 								},
 								flex : 1,
 								split : true
 							},
 							{
-								xtype : 'project-projectbatchfeesform',
+								xtype : 'project-projectbatchfeeform',
 								url : 'projectBatchFeeController/saveOrUpdateProjectBatchFee',
 								region : 'south',
 								flex : 2,
@@ -185,7 +185,7 @@ Ext.define(
 								hideCollapseTool : true,
 								header : false,
 								permissionType : 'ClProjectBatchFee',
-								reference : 'projectBatchFeesForm'
+								reference : 'projectBatchFeeForm'
 							} ],
 					listeners : {
 						afterrender : 'populateProjectFeeListBasedOnProjectId'

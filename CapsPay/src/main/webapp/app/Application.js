@@ -205,7 +205,7 @@ Ext.define('CapsPay.Application', {
               'CapsPay.view.mainview.client.clientotherpaycostcodes.ClientOtherPayCostCode',
               /*Batch*/
               'CapsPay.view.mainview.batch.timecards.Timecard',
-              'CapsPay.view.mainview.batch.batchfees.BatchFees',
+              'CapsPay.view.mainview.batch.batchfee.BatchFee',
               'CapsPay.view.mainview.batch.batchdeductions.BatchDeduction',
               'CapsPay.view.mainview.batch.unclaimedtimecards.UnclaimedTimecardsWin',
               'CapsPay.view.mainview.batch.batchexpensecostcodes.BatchExpenseCostCode',
@@ -218,7 +218,7 @@ Ext.define('CapsPay.Application', {
               'CapsPay.view.mainview.project.projectaccrued.ProjectAccrued',
               'CapsPay.view.mainview.project.reportgroupdetail.ReportGroupDetail',
               'CapsPay.view.mainview.project.projectbenefitgroup.ProjectBenefitGroup',
-              'CapsPay.view.mainview.project.projectbatchfees.ProjectBatchFees',
+              'CapsPay.view.mainview.project.projectbatchfee.ProjectBatchFee',
               'CapsPay.view.mainview.project.projectcontract.ProjectContract',
               /*Inquiry*/
               'CapsPay.view.mainview.inquiry.monthlywagecount.MonthlyWageCount',

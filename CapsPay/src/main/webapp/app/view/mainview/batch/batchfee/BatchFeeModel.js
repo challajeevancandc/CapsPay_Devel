@@ -1,16 +1,16 @@
 /**
- * Batch - BatchFees viewmodel.
+ * Batch - BatchFee viewmodel.
  * 
  * @author svangara
  */
 
-Ext.define('CapsPay.view.mainview.batch.batchfees.BatchFeesModel', {
+Ext.define('CapsPay.view.mainview.batch.batchfee.BatchFeeModel', {
 	extend : 'Ext.app.ViewModel',
-	alias : 'viewmodel.batch-batchfees-viewmodel',
-	requires : [ 'CapsPay.model.batch.BatchFees'],
+	alias : 'viewmodel.batch-batchfee-viewmodel',
+	requires : [ 'CapsPay.model.batch.BatchFee'],
 	stores : {
 		batchFeeList : {
-			model : 'CapsPay.model.batch.BatchFees',
+			model : 'CapsPay.model.batch.BatchFee',
 			autoLoad : false,
 			proxy : {
 				type : 'ajax',

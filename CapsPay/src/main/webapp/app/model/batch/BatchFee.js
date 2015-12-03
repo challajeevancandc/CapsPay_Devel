@@ -1,19 +1,15 @@
 /**
- * Main's Project - ProjectBatchFees model
+ * Main's Batch - BatchFee model
  * 
  * @author svangara
  */
 
-Ext.define('CapsPay.model.project.ProjectBatchFees', {
+Ext.define('CapsPay.model.batch.BatchFee', {
 	extend : 'Ext.data.Model',
-	idProperty : 'projectBatchFeeId', 
+	idProperty : 'batchFeeId',
 	fields : [
 			{
-				name : 'projectBatchFeeId',
-				type : 'int'
-			},
-			{
-				name : 'projectId',
+				name : 'batchFeeId',
 				type : 'int'
 			},
 			{
@@ -38,42 +34,42 @@ Ext.define('CapsPay.model.project.ProjectBatchFees', {
 			},
 			{
 				name : 'rate',
-				type : 'float'
+				type : 'int'
 			},
 			{
 				name : 'amount',
 				type : 'float'
 			},
 			{
-				name : 'minimumInvoiceAmount',
+				name : 'minimumBatchAmount',
 				type : 'float'
 			},
 			{
-				name : 'minimumPersonInvoiceAmount',
+				name : 'minimumPersonBatchAmount',
 				type : 'float'
 			},
 			{
-				name : 'capPersonInvoiceAmount',
+				name : 'capPersonBatchAmount',
 				type : 'float'
 			},
 			{
-				name : 'minimumPersonDayInvoiceAmount',
+				name : 'capPersonDayBatchAmount',
 				type : 'float'
 			},
 			{
-				name : 'capPersonDayInvoiceAmount',
+				name : 'minimumPersonDayBatchAmount',
 				type : 'float'
 			},
 			{
-				name : 'minimumPersonPeriodInvoiceAmount',
+				name : 'capPersonPeriodBatchAmount',
 				type : 'float'
 			},
 			{
-				name : 'capPersonPeriodInvoiceAmount',
+				name : 'minimumPersonPeriodBatchAmount',
 				type : 'float'
 			},
 			{
-				name : 'capTotalInvoiceAmount',
+				name : 'capTotalBatchAmount',
 				type : 'float'
 			},
 			{
@@ -121,12 +117,8 @@ Ext.define('CapsPay.model.project.ProjectBatchFees', {
 				type : 'string'
 			},
 			{
-				name : 'updateUser',
-				type : 'int'
-			},
-			{
 				name : 'userId',
-				type : 'int'
+				type : 'string'
 			},
 			{
 				name : 'updateCount',
@@ -139,4 +131,5 @@ Ext.define('CapsPay.model.project.ProjectBatchFees', {
 					return Ext.util.Format.date(new Date(record.data.updateDatetime), Helper.getDefaultDateTimeFormat());
 				}
 			} ]
+
 });

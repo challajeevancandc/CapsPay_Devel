@@ -1,15 +1,15 @@
 /**
- * Project - ProjectBatchFees form view .
+ * Project - ProjectBatchFee form view .
  * 
  * @author svangara
  */
 
 Ext.define(
-				'CapsPay.view.mainview.project.projectbatchfees.ProjectBatchFeesForm',
+				'CapsPay.view.mainview.project.projectbatchfee.ProjectBatchFeeForm',
 				{
 					extend : 'CapsPay.view.common.CustomForm',
 					requires : [ 'CapsPay.view.common.CustomForm' ],
-					xtype : 'project-projectbatchfeesform',
+					xtype : 'project-projectbatchfeeform',
 					bodyPadding : '10 15 10 10',
 					autoScroll : true,
 					layout : {
@@ -234,7 +234,7 @@ Ext.define(
 															type : 'hbox'
 														},
 														defaults : {
-															labelSeparator : '',
+															labelSeparator : ''
 														},
 														items : [
 																{
