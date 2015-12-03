@@ -1,13 +1,13 @@
 /**
- * Batch - BatchFees form view .
+ * Batch - BatchFee form view .
  * 
  * @author svangara
  */
 
-Ext.define('CapsPay.view.mainview.batch.batchfees.BatchFeesForm', {
+Ext.define('CapsPay.view.mainview.batch.batchfee.BatchFeeForm', {
 	extend : 'CapsPay.view.common.CustomForm',
 	requires : [ 'CapsPay.view.common.CustomForm' ],
-	xtype : 'batch-batchfeesform',
+	xtype : 'batch-batchfeeform',
 	bodyPadding : '10 15 10 10',
 	autoScroll : true,
 	layout : {
@@ -209,7 +209,7 @@ Ext.define('CapsPay.view.mainview.batch.batchfees.BatchFeesForm', {
 					type : 'hbox'
 				},
 				defaults : {
-					labelSeparator : '',
+					labelSeparator : ''
 				},
 				items : [ {
 					xtype : 'displayfield',

@@ -1,17 +1,17 @@
 /**
- * Batch - BatchFees detail ViewController.
+ * Batch - BatchFee detail ViewController.
  * 
  * @author kshahu
  */
 
-Ext.define('CapsPay.view.mainview.batch.batchfees.BatchFeesController', {
+Ext.define('CapsPay.view.mainview.batch.batchfee.BatchFeeController', {
 	extend : 'Ext.app.ViewController',
 	/*
 	 * this mixin provides the save/delete/update/clear/refresh
 	 * functionality on respective button click
 	 */
 	mixins : [ 'CapsPay.util.CommonToolbarFunction' ],
-	alias : 'controller.batch-batchfees-viewctrl',
+	alias : 'controller.batch-batchfee-viewctrl',
 
 	// On Grid Data selection populate detail form
 	onGridRecordSelect : function(view, selectedRecord, item, index, event) {
@@ -28,8 +28,8 @@ Ext.define('CapsPay.view.mainview.batch.batchfees.BatchFeesController', {
 	},
 	onSaveBtnClick : function(btn) {
 		var me = this;
-		me.currentForm = me.lookupReference('batchFeesForm');
-		me.currentGrid = me.lookupReference('batchFeesGrid');
+		me.currentForm = me.lookupReference('batchFeeForm');
+		me.currentGrid = me.lookupReference('batchFeeGrid');
 		var batchHeaderCmb = Ext.ComponentQuery.query('#headerBatchComboItemId')[0];
 		var formFieldValues = me.currentForm.getValues();
 		formFieldValues.batchId = batchHeaderCmb.getValue();

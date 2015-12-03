@@ -1,15 +1,19 @@
 /**
- * Main's Batch - BatchFees model
+ * Main's Project - ProjectBatchFee model
  * 
  * @author svangara
  */
 
-Ext.define('CapsPay.model.batch.BatchFees', {
+Ext.define('CapsPay.model.project.ProjectBatchFee', {
 	extend : 'Ext.data.Model',
-	idProperty : 'batchFeeId',
+	idProperty : 'projectBatchFeeId', 
 	fields : [
 			{
-				name : 'batchFeeId',
+				name : 'projectBatchFeeId',
+				type : 'int'
+			},
+			{
+				name : 'projectId',
 				type : 'int'
 			},
 			{
@@ -34,42 +38,42 @@ Ext.define('CapsPay.model.batch.BatchFees', {
 			},
 			{
 				name : 'rate',
-				type : 'int'
+				type : 'float'
 			},
 			{
 				name : 'amount',
 				type : 'float'
 			},
 			{
-				name : 'minimumBatchAmount',
+				name : 'minimumInvoiceAmount',
 				type : 'float'
 			},
 			{
-				name : 'minimumPersonBatchAmount',
+				name : 'minimumPersonInvoiceAmount',
 				type : 'float'
 			},
 			{
-				name : 'capPersonBatchAmount',
+				name : 'capPersonInvoiceAmount',
 				type : 'float'
 			},
 			{
-				name : 'capPersonDayBatchAmount',
+				name : 'minimumPersonDayInvoiceAmount',
 				type : 'float'
 			},
 			{
-				name : 'minimumPersonDayBatchAmount',
+				name : 'capPersonDayInvoiceAmount',
 				type : 'float'
 			},
 			{
-				name : 'capPersonPeriodBatchAmount',
+				name : 'minimumPersonPeriodInvoiceAmount',
 				type : 'float'
 			},
 			{
-				name : 'minimumPersonPeriodBatchAmount',
+				name : 'capPersonPeriodInvoiceAmount',
 				type : 'float'
 			},
 			{
-				name : 'capTotalBatchAmount',
+				name : 'capTotalInvoiceAmount',
 				type : 'float'
 			},
 			{
@@ -117,8 +121,12 @@ Ext.define('CapsPay.model.batch.BatchFees', {
 				type : 'string'
 			},
 			{
+				name : 'updateUser',
+				type : 'int'
+			},
+			{
 				name : 'userId',
-				type : 'string'
+				type : 'int'
 			},
 			{
 				name : 'updateCount',
@@ -131,5 +139,4 @@ Ext.define('CapsPay.model.batch.BatchFees', {
 					return Ext.util.Format.date(new Date(record.data.updateDatetime), Helper.getDefaultDateTimeFormat());
 				}
 			} ]
-
 });

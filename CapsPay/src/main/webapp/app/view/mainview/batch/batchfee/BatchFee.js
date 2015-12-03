@@ -1,25 +1,25 @@
 /**
- * Batch - BatchFees Detail view .
+ * Batch - BatchFee Detail view .
  * 
  * @author kshahu
  */
 
-Ext.define('CapsPay.view.mainview.batch.batchfees.BatchFees', {
+Ext.define('CapsPay.view.mainview.batch.batchfee.BatchFee', {
 	extend : 'Ext.container.Container',
-	xtype : 'batch-batchfees',
+	xtype : 'batch-batchfee',
 	title : 'Batch Fees',
 	requires : [ 'Ext.container.Container',
-			'CapsPay.view.mainview.batch.batchfees.BatchFeesModel',
-			'CapsPay.view.mainview.batch.batchfees.BatchFeesController',
-			'CapsPay.view.mainview.batch.batchfees.BatchFeesForm' ],
-	controller : 'batch-batchfees-viewctrl',
+			'CapsPay.view.mainview.batch.batchfee.BatchFeeModel',
+			'CapsPay.view.mainview.batch.batchfee.BatchFeeController',
+			'CapsPay.view.mainview.batch.batchfee.BatchFeeForm' ],
+	controller : 'batch-batchfee-viewctrl',
 	viewModel : {
-		type : 'batch-batchfees-viewmodel'
+		type : 'batch-batchfee-viewmodel'
 	},
 	// added property to get the grid object and form
 	// dynamically
-	gridReference : 'batchFeesGrid',
-	formReference : 'batchFeesForm',
+	gridReference : 'batchFeeGrid',
+	formReference : 'batchFeeForm',
 	// End
 	layout : {
 		type : 'border',
@@ -28,8 +28,8 @@ Ext.define('CapsPay.view.mainview.batch.batchfees.BatchFees', {
 	},
 	items : [ {
 		xtype : 'customgrid',
-		modelName : 'CapsPay.model.batch.BatchFees',
-		reference : 'batchFeesGrid',
+		modelName : 'CapsPay.model.batch.BatchFee',
+		reference : 'batchFeeGrid',
 		columns : [ {
 			xtype : 'rownumberer'
 		}, {
@@ -224,7 +224,7 @@ Ext.define('CapsPay.view.mainview.batch.batchfees.BatchFees', {
 		flex : 1,
 		split : true
 	}, {
-		xtype : 'batch-batchfeesform',
+		xtype : 'batch-batchfeeform',
 		url : 'batchFeeController/saveOrUpdateBatchFee',
 		region : 'south',
 		flex : 2,
@@ -234,7 +234,7 @@ Ext.define('CapsPay.view.mainview.batch.batchfees.BatchFees', {
 		hideCollapseTool : true,
 		header : false,
 		permissionType : 'PaBatchFee',
-		reference : 'batchFeesForm'
+		reference : 'batchFeeForm'
 	}
 	],
 	listeners : {
