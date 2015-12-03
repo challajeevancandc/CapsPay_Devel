@@ -43,9 +43,9 @@
             
      </select>
      
-     <select id="insertAllLocations" parameterType = "java.util.Map">
+     <insert id="insertAllLocations" parameterType = "java.util.Map">
      	exec usp_copy_locations #{projectId}, #{updateUser};
-     </select>
+     </insert>
      
      <select id="getClientWorkLocationList" parameterType="java.util.Map" resultType="com.capspay.dto.projects.ProjectLocationDto">
      	SELECT  DISTINCT

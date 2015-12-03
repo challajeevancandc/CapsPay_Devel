@@ -184,5 +184,27 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsController', {
 			});
 			costGroupStore.load();
 		}
+	},
+	
+	onSaveBtnClick : function(btn) {
+		var me = this;
+		me.currentForm = me.lookupReference('projectsForm');
+		me.currentGrid = me.lookupReference('projectsGrid');
+		var clientCmb = Ext.ComponentQuery.query('#headerClientComboItemId')[0];
+		var clientName = Ext.ComponentQuery.query('#headerClientComboItemId')[0].getSelectedRecord().get('clientName');
+		var userIdPrefix = Ext.ComponentQuery.query('#headerClientComboItemId')[0].getSelectedRecord().get('userIdPrefix');
+		var formFieldValues = me.currentForm.getValues();
+		formFieldValues.clientId = clientCmb.getValue();
+		formFieldValues.clientName = clientName;
+		formFieldValues.userIdPrefix = userIdPrefix;
+		
+		if (me.currentForm.isValid()) {
+			if (formFieldValues.projectId != null && formFieldValues.projectId != '') { // update the record
+				me.saveFormDetails(me.currentGrid, me.currentForm, formFieldValues, true);
+			} else { // new record saving
+				me.saveFormDetails(me.currentGrid, me.currentForm, formFieldValues, false);
+			}
+		}
 	}
+	
 });

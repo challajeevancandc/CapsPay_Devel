@@ -10,6 +10,7 @@ public class ClientHeaderComboDto implements Serializable {
 	private String clientName;
 	private String clientType;
 	private Integer trackingKeySetId;
+	private String userIdPrefix;
 	private Integer isSickTimeAccrual;
 	private Integer isUseShowMaint;
 	private Integer useCostcodeMapping;
@@ -48,6 +49,14 @@ public class ClientHeaderComboDto implements Serializable {
 
 	public void setTrackingKeySetId(Integer trackingKeySetId) {
 		this.trackingKeySetId = trackingKeySetId;
+	}
+
+	public String getUserIdPrefix() {
+		return userIdPrefix;
+	}
+
+	public void setUserIdPrefix(String userIdPrefix) {
+		this.userIdPrefix = userIdPrefix;
 	}
 
 	public Integer getIsSickTimeAccrual() {

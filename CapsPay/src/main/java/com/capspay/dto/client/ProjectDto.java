@@ -88,7 +88,36 @@ public class ProjectDto implements Serializable {
 	
 	private String projectUserId;
 	private String userId;
+	private String numBatches;
 	
+	private Long projectLocationId1;
+	private Long locationId1;
+	private String locationState1;
+	private String locationZip1;
+	private String locationGeocode1;
+	
+	private Long projectLocationId2;
+	private Long locationId2;
+	private String locationState2;
+	private String locationZip2;
+	private String locationGeocode2;
+
+	private Long projectLocationId3;
+	private Long locationId3;
+	private String locationState3;
+	private String locationZip3;
+	private String locationGeocode3;
+	
+	private Long projectLocationId4;
+	private Long locationId4;
+	private String locationState4;
+	private String locationZip4;
+	private String locationGeocode4;
+	
+	private String userIdPrefix;
+	private String clientName;
+	
+	private String message;
 	
 	public Long getProjectId() {
 		return projectId;
@@ -664,6 +693,198 @@ public class ProjectDto implements Serializable {
 
 	public void setUserId(String userId) {
 		this.userId = userId;
+	}
+
+	public String getNumBatches() {
+		return numBatches;
+	}
+
+	public void setNumBatches(String numBatches) {
+		this.numBatches = numBatches;
+	}
+
+	public Long getProjectLocationId1() {
+		return projectLocationId1;
+	}
+
+	public void setProjectLocationId1(Long projectLocationId1) {
+		this.projectLocationId1 = projectLocationId1;
+	}
+
+	public Long getLocationId1() {
+		return locationId1;
+	}
+
+	public void setLocationId1(Long locationId1) {
+		this.locationId1 = locationId1;
+	}
+
+	public String getLocationState1() {
+		return locationState1;
+	}
+
+	public void setLocationState1(String locationState1) {
+		this.locationState1 = locationState1;
+	}
+
+	public String getLocationZip1() {
+		return locationZip1;
+	}
+
+	public void setLocationZip1(String locationZip1) {
+		this.locationZip1 = locationZip1;
+	}
+
+	public String getLocationGeocode1() {
+		return locationGeocode1;
+	}
+
+	public void setLocationGeocode1(String locationGeocode1) {
+		this.locationGeocode1 = locationGeocode1;
+	}
+
+	public Long getProjectLocationId2() {
+		return projectLocationId2;
+	}
+
+	public void setProjectLocationId2(Long projectLocationId2) {
+		this.projectLocationId2 = projectLocationId2;
+	}
+
+	public Long getLocationId2() {
+		return locationId2;
+	}
+
+	public void setLocationId2(Long locationId2) {
+		this.locationId2 = locationId2;
+	}
+
+	public String getLocationState2() {
+		return locationState2;
+	}
+
+	public void setLocationState2(String locationState2) {
+		this.locationState2 = locationState2;
+	}
+
+	public String getLocationZip2() {
+		return locationZip2;
+	}
+
+	public void setLocationZip2(String locationZip2) {
+		this.locationZip2 = locationZip2;
+	}
+
+	public String getLocationGeocode2() {
+		return locationGeocode2;
+	}
+
+	public void setLocationGeocode2(String locationGeocode2) {
+		this.locationGeocode2 = locationGeocode2;
+	}
+
+	public Long getProjectLocationId3() {
+		return projectLocationId3;
+	}
+
+	public void setProjectLocationId3(Long projectLocationId3) {
+		this.projectLocationId3 = projectLocationId3;
+	}
+
+	public Long getLocationId3() {
+		return locationId3;
+	}
+
+	public void setLocationId3(Long locationId3) {
+		this.locationId3 = locationId3;
+	}
+
+	public String getLocationState3() {
+		return locationState3;
+	}
+
+	public void setLocationState3(String locationState3) {
+		this.locationState3 = locationState3;
+	}
+
+	public String getLocationZip3() {
+		return locationZip3;
+	}
+
+	public void setLocationZip3(String locationZip3) {
+		this.locationZip3 = locationZip3;
+	}
+
+	public String getLocationGeocode3() {
+		return locationGeocode3;
+	}
+
+	public void setLocationGeocode3(String locationGeocode3) {
+		this.locationGeocode3 = locationGeocode3;
+	}
+
+	public Long getProjectLocationId4() {
+		return projectLocationId4;
+	}
+
+	public void setProjectLocationId4(Long projectLocationId4) {
+		this.projectLocationId4 = projectLocationId4;
+	}
+
+	public Long getLocationId4() {
+		return locationId4;
+	}
+
+	public void setLocationId4(Long locationId4) {
+		this.locationId4 = locationId4;
+	}
+
+	public String getLocationState4() {
+		return locationState4;
+	}
+
+	public void setLocationState4(String locationState4) {
+		this.locationState4 = locationState4;
+	}
+
+	public String getLocationZip4() {
+		return locationZip4;
+	}
+
+	public void setLocationZip4(String locationZip4) {
+		this.locationZip4 = locationZip4;
+	}
+
+	public String getLocationGeocode4() {
+		return locationGeocode4;
+	}
+
+	public void setLocationGeocode4(String locationGeocode4) {
+		this.locationGeocode4 = locationGeocode4;
+	}
+
+	public String getUserIdPrefix() {
+		return userIdPrefix;
+	}
+
+	public void setUserIdPrefix(String userIdPrefix) {
+		this.userIdPrefix = userIdPrefix;
+	}
+
+	public String getClientName() {
+		return clientName;
+	}
+
+	public void setClientName(String clientName) {
+		this.clientName = clientName;
+	}
+
+	public String getMessage() {
+		return message;
+	}
+
+	public void setMessage(String message) {
+		this.message = message;
 	}
 
 }

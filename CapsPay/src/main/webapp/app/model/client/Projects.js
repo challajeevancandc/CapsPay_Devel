@@ -298,6 +298,97 @@ Ext.define('CapsPay.model.client.Projects', {
 			{
 				name : 'userId',
 				type : 'string'
+			},
+			{
+				name : 'numBatches',
+				type : 'string'
+			},
+			{
+				name : 'projectLocationId1',
+				type : 'int'
+			},
+			{
+				name : 'locationId1',
+				type : 'int'
+			},
+			{
+				name : 'locationState1',
+				type : 'string'
+			},
+			{
+				name : 'locationZip1',
+				type : 'string'
+			},
+			{
+				name : 'locationGeocode1',
+				type : 'string'
+			},
+			{
+				name : 'projectLocationId2',
+				type : 'int'
+			},
+			{
+				name : 'locationId2',
+				type : 'int'
+			},
+			{
+				name : 'locationState2',
+				type : 'string'
+			},
+			{
+				name : 'locationZip2',
+				type : 'string'
+			},
+			{
+				name : 'locationGeocode2',
+				type : 'string'
+			},
+			{
+				name : 'projectLocationId3',
+				type : 'int'
+			},
+			{
+				name : 'locationId3',
+				type : 'int'
+			},
+			{
+				name : 'locationState3',
+				type : 'string'
+			},
+			{
+				name : 'locationZip3',
+				type : 'string'
+			},
+			{
+				name : 'locationGeocode3',
+				type : 'string'
+			},{
+				name : 'projectLocationId4',
+				type : 'int'
+			},
+			{
+				name : 'locationId4',
+				type : 'int'
+			},
+			{
+				name : 'locationState4',
+				type : 'string'
+			},
+			{
+				name : 'locationZip4',
+				type : 'string'
+			},
+			{
+				name : 'locationGeocode4',
+				type : 'string'
+			},
+			{
+				name : 'userIdPrefix',
+				type : 'string'
+			},
+			{
+				name : 'clientName',
+				type : 'string'
 			}
 			]
 
