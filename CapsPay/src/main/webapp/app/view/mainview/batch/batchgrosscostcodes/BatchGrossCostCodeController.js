@@ -14,7 +14,6 @@ Ext.define('CapsPay.view.mainview.batch.batchgrosscostcodes.BatchGrossCostCodeCo
 					mixins : [ 'CapsPay.util.CommonToolbarFunction' ],
 					alias : 'controller.batch-batchgrosscostcode-viewctrl',
 					populateBatchtGrossCostCodeListBasedUponBatch : function() {
-						debugger;
 						var batchCmb = Ext.ComponentQuery.query('#headerBatchComboItemId')[0];
 						var batchGrossCostCodeListStore = this.getStore('batchGrossCostCodeMappingList');
 						// load cost group combo based on eor selection header combo
@@ -196,7 +195,6 @@ Ext.define('CapsPay.view.mainview.batch.batchgrosscostcodes.BatchGrossCostCodeCo
 					},
 					
 					onSaveBtnClick : function(btn) {
-						debugger;
 						var me = this;
 						me.selectedGridRecord = null;
 						me.currentForm = me.lookupReference('batchGrossCostCodeForm');
