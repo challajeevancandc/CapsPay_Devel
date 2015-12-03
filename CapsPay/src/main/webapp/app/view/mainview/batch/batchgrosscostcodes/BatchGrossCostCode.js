@@ -30,34 +30,35 @@ Ext.define('CapsPay.view.mainview.batch.batchgrosscostcodes.BatchGrossCostCode',
 					},
 					items : [ {
 						xtype : 'customgrid',
+						modelName : 'CapsPay.model.batch.BatchGrossCostCode',
 						reference : 'batchGrossCostCodeGrid',
 						columns : [ {
 							xtype : 'rownumberer'
 						}, {
-							text : 'IdBatchCostCodeMapping',
+							text : 'batchGrossCostCodeId',
 							minWidth : 120,
 							hidden : true,
-							dataIndex : 'id'
+							dataIndex : 'batchGrossCostCodeId'
 						}, {
-							text : 'IdContract',
+							text : 'ContractId',
 							minWidth : 100,
 							hidden : true,
-							dataIndex : 'idContract'
+							dataIndex : 'contractId'
 						}, {
-							text : 'IdUnionContract',
+							text : 'ContractUnionId',
 							minWidth : 100,
 							hidden : true,
-							dataIndex : 'idUnionContract'
+							dataIndex : 'contractUnionId'
 						}, {
-							text : 'IdSchedule',
+							text : 'Schedule Id',
 							minWidth : 200,
 							hidden : true,
-							dataIndex : 'idSchedule'
+							dataIndex : 'contractUnionScheduleId'
 						}, {
-							text : 'IdScheduleOccupation',
+							text : 'ScheduleOccupationId',
 							minWidth : 150,
 							hidden : true,
-							dataIndex : 'idScheduleOccupation'
+							dataIndex : 'contractUnionScheduleOccupationId'
 						}, {
 							text : 'Htg Pay Code',
 							minWidth : 120,
@@ -65,7 +66,7 @@ Ext.define('CapsPay.view.mainview.batch.batchgrosscostcodes.BatchGrossCostCode',
 						}, {
 							text : 'Mult',
 							minWidth : 50,
-							dataIndex : 'mult'
+							dataIndex : 'multiplier'
 						}, {
 							text : 'Contract Name',
 							minWidth : 150,
@@ -78,11 +79,11 @@ Ext.define('CapsPay.view.mainview.batch.batchgrosscostcodes.BatchGrossCostCode',
 						}, {
 							text : 'Schedule',
 							minWidth : 100,
-							dataIndex : 'schedule'
+							dataIndex : 'scheduleName'
 						}, {
 							text : 'Occ Code',
 							minWidth : 100,
-							dataIndex : 'occCode'
+							dataIndex : 'occupationCode'
 						}, {
 							text : 'Day Number',
 							minWidth : 100,
@@ -91,62 +92,62 @@ Ext.define('CapsPay.view.mainview.batch.batchgrosscostcodes.BatchGrossCostCode',
 							text : 'Day Of Week',
 							minWidth : 100,
 							dataIndex : 'dayOfWeek'
-						}, {
+						},{
 							text : 'TK 1 Val',
 							minWidth : 100,
 							flex : 1,
-							dataIndex : 'tk1Val'
+							dataIndex : 'tk1Value'
 						}, {
 							text : 'TK 2 Val',
 							minWidth : 100,
 							flex : 1,
-							dataIndex : 'tk2Val'
+							dataIndex : 'tk2Value'
 						}, {
 							text : 'TK 3 Val',
 							minWidth : 100,
 							flex : 1,
-							dataIndex : 'tk3Val'
+							dataIndex : 'tk3Value'
 						}, {
 							text : 'TK 4 Val',
 							minWidth : 100,
 							flex : 1,
-							dataIndex : 'tk4Val'
+							dataIndex : 'tk4Value'
+						}, {
+							text : 'TK 5 Val',
+							minWidth : 100,
+							flex : 1,
+							dataIndex : 'tk5Value'
 						}, {
 							text : 'TK 6 Val',
 							minWidth : 100,
 							flex : 1,
 							hidden : true,
-							dataIndex : 'tk6Val'
+							dataIndex : 'tk6Value'
 						}, {
 							text : 'TK 7 Val',
 							minWidth : 100,
 							flex : 1,
 							hidden : true,
-							dataIndex : 'tk7Val'
+							dataIndex : 'tk7Value'
 						}, {
 							text : 'TK 8 Val',
 							minWidth : 100,
 							flex : 1,
 							hidden : true,
-							dataIndex : 'tk8Val'
+							dataIndex : 'tk8Value'
 						}, {
 							text : 'TK 9 Val',
 							minWidth : 100,
 							flex : 1,
 							hidden : true,
-							dataIndex : 'tk9Val'
+							dataIndex : 'tk9Value'
 						}, {
 							text : 'TK 10 Val',
 							minWidth : 100,
 							flex : 1,
 							hidden : true,
-							dataIndex : 'tk10Val'
-						}, {
-							text : 'SortOrder',
-							minWidth : 100,
-							hidden : true,
-							dataIndex : 'sortOrder'
-						}, {
+							dataIndex : 'tk10Value'
+						},{
 							text : 'UpdateUser',
 							minWidth : 100,
 							hidden : true,
@@ -158,7 +159,7 @@ Ext.define('CapsPay.view.mainview.batch.batchgrosscostcodes.BatchGrossCostCode',
 							dataIndex : 'updateCount'
 						}, {
 							text : 'UpdateDatetime',
-							minWidth : 120,
+							minWidth : 150,
 							hidden : true,
 							dataIndex : 'updateDatetime'
 						} ],
@@ -170,7 +171,7 @@ Ext.define('CapsPay.view.mainview.batch.batchgrosscostcodes.BatchGrossCostCode',
 						split : true
 					}, {
 						xtype : 'batch-batchgrosscostcodeform',
-						url : '',
+						url : 'batchGrossCostCodeController/saveOrUpdateBatchGrossCostCode',
 						region : 'south',
 						flex : 1,
 						split : true,
@@ -180,5 +181,8 @@ Ext.define('CapsPay.view.mainview.batch.batchgrosscostcodes.BatchGrossCostCode',
 						reference : 'batchGrossCostCodeForm'
 					}
 
-					]
+					],
+					listeners:{
+						afterrender : 'populateBatchtGrossCostCodeListBasedUponBatch'
+					}
 				});
