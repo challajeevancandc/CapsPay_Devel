@@ -13,9 +13,11 @@ import org.springframework.transaction.annotation.Transactional;
 import com.capspay.dao.client.ProjectDao;
 import com.capspay.dto.client.ProjectDto;
 import com.capspay.dto.combo.ProjectHeaderComboDto;
+import com.capspay.dto.security.SecurityUserDto;
 import com.capspay.model.client.Project;
 import com.capspay.service.client.ProjectService;
 import com.capspay.service.common.ConcurrencyControllServiceUtility;
+import com.capspay.service.security.UserService;
 
 @Service(value = "projectService")
 @Transactional
@@ -25,6 +27,9 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 
 	@Autowired
 	ProjectDao projectDao;
+	
+	@Autowired
+	UserService userService;
 	
 	@Override
 	public List<ProjectHeaderComboDto> getProjectHeaderComboList(Long clientId, Long projectId) throws Exception {
@@ -86,17 +91,109 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 				checkConcurrencyControl(project.getUpdateCount(), projectDto.getUpdateCount());
 			}
 			BeanUtils.copyProperties(projectDto, project);
+			
+			//Checks for dulpicate projects
+			boolean duplicateProjectName = false;
+			String checkProject = "";
+			checkProject = projectDao.checkForDuplicateProjectName(projectDto.getClientId(), projectDto.getProjectName(), projectDto.getProjectId());
+			if ((checkProject != null) && (checkProject.length() > 0)) {
+				duplicateProjectName = true;
+			}
+			
+			//Checks for duplicate Job Number
+			boolean duplicateJobNumber = false;
+			String checkJobNumber = "";
+			if (projectDto.getJobNumber().trim().length() > 0) {
+				checkJobNumber = projectDao.checkForDuplicateJobNumber(projectDto.getClientId(), projectDto.getJobNumber(), projectDto.getProjectId());
+				if ((checkJobNumber != null) && (checkJobNumber.length() > 0)) {
+					duplicateJobNumber = true;
+				}
+			}
+			
 			//Save/Update
 			if (project.getProjectId() == null || project.getProjectId() <= 0) {
-				project.setProjectId(null);
-				project.setUpdateCount(0);
+				if (duplicateProjectName) {
+					projectDto.setUpdateCount(-1);
+					return projectDto;
+				} else if (duplicateJobNumber) {
+					projectDto.setUpdateCount(-2);
+					return projectDto;
+				} else {
+					//save new project
+					project.setProjectId(null);
+					project.setUpdateCount(0);
+					project.setUpdateDatetime(new Date());
+					project = this.projectDao.saveOrUpdateProject(project);
+					if ((project.getProjectId() != null) && project.getProjectId() > 0) {
+						projectDao.insertProjectDefaults(project.getProjectId(), project.getUpdateUser());
+						SecurityUserDto securityUserDto = new SecurityUserDto();
+						String prefix = projectDto.getUserIdPrefix();
+						prefix = prefix.replace(".", "");
+						prefix = prefix.replace("@", "");
+						prefix = prefix.replace("-", "");
+						prefix = prefix.replace("/", "");
+						prefix = prefix.replace("\\", "");
+						if (prefix.length() > 8) {
+							prefix = prefix.substring(0, 8);
+						}
+						prefix = prefix+".";
+						securityUserDto.setUserId(prefix + project.getProjectId());
+						securityUserDto.setLastName(projectDto.getClientName());
+						securityUserDto.setFirstName(projectDto.getProjectName());
+						securityUserDto.setEmail(projectDto.getContactEmail());
+//						securityUserDto.setOfficeId(0L);
+						securityUserDto.setClientId(projectDto.getClientId());
+						securityUserDto.setProjectId(project.getProjectId());
+						securityUserDto.setIsActive(1);
+//						securityUserDto.setSecurityUserId(0L);
+						securityUserDto.setPasswordHash("");
+						securityUserDto.setIsClientCoordinator(0);
+						securityUserDto.setIsSupervisorFlag(0);
+						securityUserDto.setSupervisorUserKey(0);
+						securityUserDto.setUpdateCount(0);
+//						int[] roles = {7};
+//						securityUserDto.setUserRolesMappingDtoList(roles);
+						
+						userService.saveOrUpdateUserRoles(securityUserDto);
+						projectDto.setProjectUserId(securityUserDto.getUserId());
+						
+						//Mail Code need to be added
+					}
+				}
+				
 			} else {
-				project.setUpdateCount(projectDto.getUpdateCount() + 1);
+				//update/delete row
+				boolean okToUpdate = true;
+				String inUse = "";
+				if (project.getDeleted() == 1) {
+					inUse = projectDao.checkProjectInUse(project.getProjectId());
+					if ((inUse == null) || (inUse.length() == 0)) {
+						okToUpdate = true;
+					} else {
+						okToUpdate = false;
+						projectDto.setUpdateCount(-3);
+						return projectDto;
+					}
+				}
+				
+				if (okToUpdate) {
+					if (duplicateProjectName) {
+						projectDto.setUpdateCount(-4);
+						return projectDto;
+					} else if (duplicateJobNumber) {
+						projectDto.setUpdateCount(-2);
+						return projectDto;
+					} else {
+						project.setUpdateCount(projectDto.getUpdateCount() + 1);
+						project.setUpdateDatetime(new Date());
+						project = this.projectDao.saveOrUpdateProject(project);
+					}
+				}
+				
 			}
 			
 			
-			project.setUpdateDatetime(new Date());
-			project = this.projectDao.saveOrUpdateProject(project);
+			
 			BeanUtils.copyProperties(project, projectDto);
 			return projectDto;
 		} catch (Exception e) {

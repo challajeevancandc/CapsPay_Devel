@@ -18,7 +18,7 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectSignatorySearchWindowCo
 		}
 	},
 	
-	initViewModel:function(viewModel){
+	initViewModel : function(viewModel) {
 		var store = viewModel.getStore('signatorySearchList');
 		var eorCmb = Ext.ComponentQuery.query('#headerEorComboItemId')[0];
 		if(eorCmb){

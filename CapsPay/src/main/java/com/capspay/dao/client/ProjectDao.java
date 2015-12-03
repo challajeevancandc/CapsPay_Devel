@@ -18,4 +18,11 @@ public interface ProjectDao {
 	
 	Project saveOrUpdateProject(Project project);
 	
+	String checkForDuplicateProjectName(Long clientId, String projectName, Long projectId);
+	
+	String checkForDuplicateJobNumber(Long clientId, String jobNumber, Long projectId);
+	
+	void insertProjectDefaults(Long projectId, Long updateUser);
+	
+	String checkProjectInUse(Long projectId);
 }

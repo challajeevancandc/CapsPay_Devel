@@ -8,6 +8,7 @@
      SELECT t1.idclient AS clientId,
             CONCAT(COALESCE(t1.client_name,''),' - ', COALESCE(t1.am_customer_num,'')) AS clientName,
             t1.client_type AS clientType,
+            t1.user_id_prefix AS userIdPrefix,
             t1.idtracking_key_set AS trackingKeySetId,
             t1.is_sick_time_accrual AS isSickTimeAccrual,
             t1.is_use_show_maint AS isUseShowMaint,

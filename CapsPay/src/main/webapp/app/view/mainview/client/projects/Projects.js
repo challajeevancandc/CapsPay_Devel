@@ -692,7 +692,7 @@ Ext.define('CapsPay.view.mainview.client.projects.Projects', {
 //		split : true
 	}, {
 		xtype : 'client-projectsform',
-		url : '',
+		url : 'projectController/saveOrUpdateProject',
 		region : 'south',
 		flex : 1,
 		split : true,

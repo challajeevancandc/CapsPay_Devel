@@ -174,6 +174,59 @@ public class ProjectDaoImpl implements ProjectDao {
 		return project;
 	}
 	
+	@Override
+	public String checkForDuplicateProjectName(Long clientId, String projectName, Long projectId) {
+		logger.info("ProjectDaoIpml -> checkForDuplicateProjectName");
+		String idCheck = "";
+		if (projectId == null) {
+			projectId = 0L;
+		}
+		Map<String, Object> parameterMap = new HashMap<String, Object>();
+		parameterMap.put("clientId", clientId);
+		parameterMap.put("projectName", projectName);
+		parameterMap.put("projectId", projectId);
+		idCheck = sessionTemplate.selectOne("projectSqlMap.checkForDuplicateProjectName", parameterMap);
+		if (idCheck != null)
+			idCheck = idCheck.toString();
+		return idCheck;
+	}
+	
+	@Override
+	public String checkForDuplicateJobNumber(Long clientId, String jobNumber, Long projectId) {
+		logger.info("ProjectDaoIpml -> checkForDuplicateJobNumber");
+		String idCheck = "";
+		if (projectId == null) {
+			projectId = 0L;
+		}
+		Map<String, Object> parameterMap = new HashMap<String, Object>();
+		parameterMap.put("clientId", clientId);
+		parameterMap.put("jobNumber", jobNumber);
+		parameterMap.put("projectId", projectId);
+		idCheck = sessionTemplate.selectOne("projectSqlMap.checkForDuplicateJobNumber", parameterMap);
+		if (idCheck != null)
+			idCheck = idCheck.toString();
+		return idCheck;
+	}
+	
+	@Override
+	public void insertProjectDefaults(Long projectId, Long updateUser) {
+		logger.info("ProjectDaoIpml -> insertProjectDefaults");
+		Map<String, Object> parameterMap = new HashMap<String, Object>();
+		parameterMap.put("updateUser", updateUser);
+		parameterMap.put("projectId", projectId);
+		sessionTemplate.insert("projectSqlMap.insertProjectDefaults", parameterMap);
+	}
+	
+	@Override
+	public String checkProjectInUse(Long projectId) {
+		logger.info("ProjectDaoIpml -> checkProjectInUse");
+		String inUse = "";
+		inUse = sessionTemplate.selectOne("projectSqlMap.checkProjectInUse", projectId);
+		if (inUse != null)
+			inUse = inUse.toString();
+		return inUse;
+	}
+	
 	public void setEntityManager(EntityManager entityManager) {
 		this.entityManager = entityManager;
 	}
