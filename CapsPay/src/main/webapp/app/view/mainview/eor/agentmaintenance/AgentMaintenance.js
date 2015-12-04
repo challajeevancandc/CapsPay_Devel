@@ -30,6 +30,7 @@ Ext.define('CapsPay.view.mainview.eor.agentmaintenance.AgentMaintenance',
 					},
 					items : [ {
 						xtype : 'customgrid',
+						modelName :'CapsPay.model.eor.AgentMaintenance',
 						// for paging
 						enablePaging : {
 							storeName : '{agentList}'
@@ -39,8 +40,8 @@ Ext.define('CapsPay.view.mainview.eor.agentmaintenance.AgentMaintenance',
 							xtype : 'rownumberer',
 							width : 40
 						}, {
-							text : 'IdAgent',
-							dataIndex : 'id',
+							text : 'Agent Id',
+							dataIndex : 'agentId',
 							minWidth : 80,
 							hidden : true
 						}, {
@@ -60,7 +61,7 @@ Ext.define('CapsPay.view.mainview.eor.agentmaintenance.AgentMaintenance',
 							hidden : true
 						}, {
 							text : 'Update User',
-							dataIndex : 'updateUser',
+							dataIndex : 'userId',
 							minWidth : 100,
 							hidden : true
 						}, {
@@ -129,7 +130,7 @@ Ext.define('CapsPay.view.mainview.eor.agentmaintenance.AgentMaintenance',
 						split : true
 					}, {
 						xtype : 'mainview.eor.agentmaintenanceform',
-						url : 'agentMaintenanceController/saveOrUpdateAgent',
+						url : 'agentMaintenanceController/saveOrUpdateAgentMaintenance',
 						region : 'south',
 						flex : 1,
 						split : true,

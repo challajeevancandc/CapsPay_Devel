@@ -21,9 +21,9 @@ Ext.define('CapsPay.view.mainview.eor.agentmaintenance.AgentMaintenanceForm', {
 	items : [
 	/* hidden field is used to save/update/delete the form */
 	{
-		fieldLabel : 'IdAgent',
+		fieldLabel : 'agentId',
 		hidden : true,
-		name : 'id'
+		name : 'agentId'
 	}, {
 		fieldLabel : 'UpdateCount',
 		hidden : true,
@@ -99,13 +99,11 @@ Ext.define('CapsPay.view.mainview.eor.agentmaintenance.AgentMaintenanceForm', {
 			valueField : 'state',
 			displayField : 'name',
 			queryMode : 'local',
-			allowBlank : false,
 			name : 'state'
 		}, {
 			xtype : 'numberfield',
-			maxWidth : 200,
+			maxWidth : 190,
 			labelWidth : 50,
-			allowBlank : false,
 			margin : '0 0 0 10',
 			minValue : 0, // prevents negative numbers
 			// Remove spinner buttons, and arrow key and mouse wheel
@@ -123,7 +121,7 @@ Ext.define('CapsPay.view.mainview.eor.agentmaintenance.AgentMaintenanceForm', {
 		fieldLabel : 'Country',
 		allowBlank : false,
 		maxWidth : 300,
-		value :Helper.getDefaultCountry(),
+		value : 'US',
 		// forceSelection : true,
 		bind : {
 			store : '{countryList}'
@@ -171,7 +169,7 @@ Ext.define('CapsPay.view.mainview.eor.agentmaintenance.AgentMaintenanceForm', {
 			width : 5
 		}, {
 			xtype : 'displayfield',
-			name : 'updateUser'
+			name : 'userId'
 		}, {
 			xtype : 'tbspacer',
 			width : 50
