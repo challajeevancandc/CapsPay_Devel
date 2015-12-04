@@ -1,0 +1,89 @@
+package com.capspay.service.eor.impl;
+
+import java.util.ArrayList;
+import java.util.Date;
+import java.util.List;
+
+import javax.transaction.Transactional;
+
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.beans.BeanUtils;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+
+import com.capspay.dao.eor.AgentMaintenanceDao;
+import com.capspay.dto.eor.AgentMaintenanceDto;
+import com.capspay.model.eor.AgentMaintenance;
+import com.capspay.service.common.ConcurrencyControllServiceUtility;
+import com.capspay.service.eor.AgentMaintenanceService;
+
+@Service("agentMaintenanceService")
+@Transactional
+public class AgentMaintenanceServiceImpl extends ConcurrencyControllServiceUtility implements AgentMaintenanceService {
+	
+	private static final Logger logger = LoggerFactory.getLogger(AgentMaintenanceServiceImpl.class);
+
+	@Autowired
+	AgentMaintenanceDao agentMaintenanceDao;
+
+	@Override
+	public List<AgentMaintenanceDto> getAgentMaintenanceList(Integer page, Integer startIndex, Integer pageSize, String sortColumn, String sortDirection, String filter) throws Exception {
+		logger.info("AgentMaintenanceServiceImpl -> getAgentMaintenanceList");
+		List<AgentMaintenanceDto> agentMaintenanceDtoList = new ArrayList<AgentMaintenanceDto>();
+		try {
+			agentMaintenanceDtoList = agentMaintenanceDao.getAgentMaintenanceList(page, startIndex, pageSize, sortColumn, sortDirection, filter);
+			return agentMaintenanceDtoList;
+		} catch (Exception e) {
+			e.printStackTrace();
+			throw e;
+		}
+	}
+
+	@Override
+	public Long getTotalAgentMaintenance() throws Exception {
+		logger.info("AgentMaintenanceServiceImpl -> getTotalAgentMaintenance");
+		try {
+			return agentMaintenanceDao.getTotalAgentMaintenance();
+		} catch (Exception e) {
+			e.printStackTrace();
+			throw e;
+		}
+	}
+	
+	@Override
+	public AgentMaintenanceDto saveOrUpdateAgentMaintenance(AgentMaintenanceDto agentMaintenanceDto) throws Exception {
+		logger.info("AgentMaintenanceServiceImpl -> saveOrUpdateAgentMaintenance");
+		try {
+			AgentMaintenance agentMaintenance = new AgentMaintenance();
+
+			// Concurrency
+			if (agentMaintenanceDto.getAgentId() != null && agentMaintenanceDto.getAgentId() > 0) {
+				agentMaintenance = getEntityById(AgentMaintenance.class, agentMaintenanceDto.getAgentId());
+				checkConcurrencyControl(agentMaintenance.getUpdateCount(), agentMaintenanceDto.getUpdateCount());
+			}
+			BeanUtils.copyProperties(agentMaintenanceDto, agentMaintenance);
+			// Save/Update
+			if (agentMaintenance.getAgentId() == null || agentMaintenance.getAgentId() <= 0) {
+				agentMaintenance.setAgentId(null);
+				agentMaintenance.setUpdateCount(0);
+			} else {
+				agentMaintenance.setUpdateCount(agentMaintenanceDto.getUpdateCount() + 1);
+			}
+			
+			agentMaintenance.setUpdateDatetime(new Date());
+			agentMaintenance = agentMaintenanceDao.saveOrUpdateAgentMaintenance(agentMaintenance);
+			BeanUtils.copyProperties(agentMaintenance, agentMaintenanceDto);
+			return agentMaintenanceDto;
+		} catch (Exception e) {
+			e.printStackTrace();
+			throw e;
+		}
+	}
+
+	public void setAgentMaintenanceDao(AgentMaintenanceDao agentMaintenanceDao) {
+		this.agentMaintenanceDao = agentMaintenanceDao;
+	}
+	
+
+}

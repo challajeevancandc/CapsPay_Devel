@@ -1,3 +1,4 @@
+
 /**
  * Main -> EOR - Agent Maintenance detail viewmodel
  * 
@@ -8,34 +9,39 @@ Ext.define('CapsPay.view.mainview.eor.agentmaintenance.AgentMaintenanceModel',
 		{
 			extend : 'Ext.app.ViewModel',
 			alias : 'viewmodel.main-eor-agentmaintenance-viewmodel',
-			requires : [ 'CapsPay.model.eor.Agent' ],
+			requires : [ 'CapsPay.model.eor.AgentMaintenance' ],
 			stores : {
 				agentList : {
-					model : 'CapsPay.model.eor.Agent',
+					model : 'CapsPay.model.eor.AgentMaintenance',
 					autoLoad : true,
-					remoteSort : true,
 					autoDestroy : true,
+					remoteSort : true,
+					pageSize : 100,//Helper.getDefaultPageSize(),
 					startIndex : 0,
+					remoteFilter : true,
 					sorters : [ {
 						property : 'agentName',
-						direction : 'Asc'
+						direction : 'asc'
 					} ],
-					pageSize : 100,
 					proxy : {
 						type : 'ajax',
-						url : 'agentMaintenanceController/getAgentList',
+						url : 'agentMaintenanceController/getAgentMaintenanceList',
 						simpleSortMode : true,
 						startParam : 'startIndex',
 						limitParam : 'pageSize',
 						sortParam : 'sortColumn',
 						directionParam : 'sortDirection',
+						actionMethods : {
+							read : 'GET'
+						},
+						jsonData : true,
 						reader : {
 							type : 'json',
-							rootProperty : ''
+							rootProperty : 'data',
+							totalProperty : 'total'
 						}
 					}
 				}
-
 			}
 
 		});
