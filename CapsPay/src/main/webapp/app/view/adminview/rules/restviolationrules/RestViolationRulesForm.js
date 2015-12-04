@@ -415,7 +415,6 @@ Ext
 									valueField : 'duration',
 									displayField : 'durationDesc',
 									queryMode : 'local',
-									forceSelection : true,
 									store: {
 								        type: 'restViolationPenaltyDuration'
 								    },
@@ -430,7 +429,6 @@ Ext
 									valueField : 'duration',
 									displayField : 'durationDesc',
 									queryMode : 'local',
-									forceSelection : true,
 									store: {
 								        type: 'restViolationPenaltyDuration'
 								    },
@@ -445,7 +443,6 @@ Ext
 									valueField : 'duration',
 									displayField : 'durationDesc',
 									queryMode : 'local',
-									forceSelection : true,
 									store: {
 								        type: 'restViolationPenaltyDuration'
 								    },
@@ -474,7 +471,6 @@ Ext
 									valueField : 'penalty',
 									displayField : 'penaltyDesc',
 									queryMode : 'local',
-									forceSelection : true,
 									store: {
 								        type: 'restViolationPenaltyPayment'
 								    },
@@ -490,7 +486,6 @@ Ext
 									valueField : 'penalty',
 									displayField : 'penaltyDesc',
 									queryMode : 'local',
-									forceSelection : true,
 									store: {
 								        type: 'restViolationPenaltyPayment'
 								    },
@@ -506,7 +501,6 @@ Ext
 									valueField : 'penalty',
 									displayField : 'penaltyDesc',
 									queryMode : 'local',
-									forceSelection : true,
 									store: {
 								        type: 'restViolationPenaltyPayment'
 								    },
@@ -602,7 +596,6 @@ Ext
 									valueField : 'penalty',
 									displayField : 'penaltyDesc',
 									queryMode : 'local',
-									forceSelection : true,
 									store: {
 								        type: 'restViolationPenaltyPayment'
 								    },
@@ -632,7 +625,6 @@ Ext
 									valueField : 'penalty',
 									displayField : 'penaltyDesc',
 									queryMode : 'local',
-									forceSelection : true,
 									store: {
 								        type: 'restViolationPenaltyPayment'
 								    },
@@ -647,7 +639,6 @@ Ext
 									valueField : 'penalty',
 									displayField : 'penaltyDesc',
 									queryMode : 'local',
-									forceSelection : true,
 									store: {
 								        type: 'restViolationPenaltyPayment'
 								    },
