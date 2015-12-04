@@ -189,7 +189,12 @@ Ext.define('CapsPay.view.adminview.rules.restviolationrules.RestViolationRulesCo
 		// prepare request object
 		me.formFieldValues = me.prepareRequestObject();
 		//get the form values
-		var copyRuleName = me.lookupReference('ruleNameField').getValue()+ " - Copy";
+		var copyRuleName = me.lookupReference('ruleNameField').getValue();
+		if (copyRuleName.length > 40) {
+			copyRuleName = copyRuleName.substring(0, 38)+ " - Copy";
+		} else {
+			copyRuleName = copyRuleName+ " - Copy";
+		}
 		me.formFieldValues.ruleName = copyRuleName;
 		me.formFieldValues.restViolationRuleId = null;
 		var restViolationRuleDetailDtoList = me.formFieldValues.restViolationRuleDetailDtoList;
