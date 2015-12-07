@@ -15,7 +15,7 @@ Ext.define('CapsPay.view.mainview.client.clientemployee.ClientEmployeeController
 						// load cost group combo based on eor selection header combo
 						Helper.getStoreRecordsBasedUponId(clientEmployeeListStore, clientCmb);
 					},
-					
+					// SAve Button
 					onSaveBtnClick : function(btn) {
 						var me = this;
 						me.currentForm = me.lookupReference('clientEmployeeForm');
@@ -31,5 +31,10 @@ Ext.define('CapsPay.view.mainview.client.clientemployee.ClientEmployeeController
 						} else { // new record saving
 							me.saveFormDetails(me.currentGrid, me.currentForm, formFieldValues, false);
 						}
+					},
+					// EOR - Employee Button 
+					onEOREmpBtnClick : function(btn) {
+						var me = this;
+						Helper.showScreen("EOR Employee ","EOR Employee ", "table-icon",'eor-eoremployee', me); 
 					}
 				});
