@@ -22,9 +22,9 @@ Ext.define('CapsPay.view.mainview.batch.batchdeductions.BatchDeductionForm', {
 	/* hidden field is used to save the form */
 	{
 		xtype : 'customtextfield',
-		fieldLabel : 'IdBatchDeduction',
+		fieldLabel : 'BatchDeduction Id',
 		hidden : true,
-		name : 'id',
+		name : 'batchDeductionId',
 		anchor : '70%'
 	}, {
 		xtype : 'customtextfield',
@@ -42,24 +42,28 @@ Ext.define('CapsPay.view.mainview.batch.batchdeductions.BatchDeductionForm', {
 			xtype : 'combo',
 			selectOnFocus : true,
 			fieldLabel : 'Deduction Type',
-			forceSelection : true,
-			allowBlank : false,
-			width : '50%',
-			maxWidth : 300,
-			valueField : 'deductionType',
-			displayField : 'description',
-			queryMode : 'local',
-			bind : {
-				store : '{deductionTypeList}'
+			listConfig : {
+				minWidth : 250
 			},
-			name : 'deductionType'
+			bind : { 
+				store : '{deductionTypeComboList}' 
+			},
+			valueField : 'deductionTypeId',
+			displayField : 'deductionType',
+			queryMode : 'local',
+			allowBlank : false,
+			reference : 'deductionTypeCmb',
+			name : 'deductionTypeId',
+			listeners : {
+				select : 'onDeductionTypeSelect'
+			}
 		}, {
 			xtype : 'displayfield',
 			fieldLabel : 'Description',
-			name : 'description',
-			margin : '0 0 0 20',
-			width : '50%',
-			maxWidth : 400
+			cls : 'displayfieldCls',
+			labelWidth : 90,
+			reference : 'descriptionDisplayField',
+			name : 'description'
 		} ]
 	}, {
 		xtype : 'datefield',
@@ -84,10 +88,11 @@ Ext.define('CapsPay.view.mainview.batch.batchdeductions.BatchDeductionForm', {
 			valueField : 'calcByValue',
 			displayField : 'calcByDescription',
 			queryMode : 'local',
+			reference : 'calculateByField',
 			bind : {
 				store : '{calculatedByList}'
 			},
-			name : 'calcByValue'
+			name : 'calculateBy'
 		}, {
 			xtype : 'customnumberfield',
 			fieldLabel : 'Amount / Percentage',
@@ -99,17 +104,16 @@ Ext.define('CapsPay.view.mainview.batch.batchdeductions.BatchDeductionForm', {
 			margin : '0 0 0 20',
 			allowBlank : false,
 			maxValue : 9999999,
-			name : 'calculatedByAmtPercentage'
+			reference : 'calculateRateField',
+			name : 'calculateRate'
 		} ]
 	}, {
 		xtype : 'fieldcontainer',
 		layout : 'hbox',
-		anchor : '100%',
+//		anchor : '40%',
 		items : [ {
 			xtype : 'fieldcontainer',
 			fieldLabel : 'Vendor Number',
-			width : '50%',
-			maxWidth : 300,
 			layout : {
 				type : 'hbox',
 				pack : 'start',
@@ -117,121 +121,123 @@ Ext.define('CapsPay.view.mainview.batch.batchdeductions.BatchDeductionForm', {
 			},
 			items : [ {
 				xtype : 'textfield',
+				name : 'vendorId',
+				reference : 'txtVendorId',
+				hidden : true,
+				flex : 1
+			}, {
+				xtype : 'textfield',
 				name : 'vendorNumber',
+				reference : 'txtVendorNumber',
 				flex : 1
 			}, {
 				xtype : 'button',
-				width : 20,
+				width : 25,
 				iconCls : 'magnifier-icon',
 				listeners : {
-					click : 'openVendorSearchWinFromBatchDeduction'
+					click : 'onFindVendorBtnClick'
 				}
 			} ]
 
 		}, {
 			xtype : 'displayfield',
 			fieldLabel : 'Vendor Name',
-			width : '50%',
-			maxWidth : 400,
-			margin : '0 0 0 20',
+			reference : 'txtVendorName',
 			name : 'vendorName'
 		} ]
-	},
-	{
+	}, {
 		xtype : 'fieldcontainer',
-		layout :{
-			type:'hbox',
+		layout : {
+			type : 'hbox',
 			align : 'stretch',
-			pack:'start'
+			pack : 'start'
 		},
 		anchor : '100%',
-//		padding : '5 5 0 0',
-		defaults:{
-			labelAlign:'top',
-			labelSeparator:'',
-			width:'9%',
+		// padding : '5 5 0 0',
+		defaults : {
+			labelAlign : 'top',
+			labelSeparator : '',
+			width : '9%',
 			hidden : false
 		},
-		
+
 		items : [ {
 			xtype : 'customtextfield',
 			fieldLabel : 'Tk1 Val',
 			maxWidth : 150,
 			maxLength : 20,
-			name : ''
-		},{
+			name : 'tk1Value'
+		}, {
 			xtype : 'customtextfield',
 			fieldLabel : 'Tk2 Val',
 			maxWidth : 150,
 			maxLength : 20,
 			margin : '0 0 0 5',
-			name : ''
-		},{
+			name : 'tk2Value'
+		}, {
 			xtype : 'customtextfield',
 			fieldLabel : 'Tk3 Val',
 			maxWidth : 150,
 			maxLength : 20,
 			margin : '0 0 0 5',
-			name : ''
-		},{
+			name : 'tk3Value'
+		}, {
 			xtype : 'customtextfield',
 			fieldLabel : 'Tk4 Val',
 			maxWidth : 150,
 			maxLength : 20,
 			margin : '0 0 0 5',
-			name : ''
-		},{
+			name : 'tk4Value'
+		}, {
 			xtype : 'customtextfield',
 			fieldLabel : 'Tk5 Val',
 			maxWidth : 150,
 			maxLength : 20,
 			margin : '0 0 0 5',
-			name : ''
-		},{
+			name : 'tk5Value'
+		}, {
 			xtype : 'customtextfield',
 			fieldLabel : 'Tk6 Val',
 			maxWidth : 150,
 			maxLength : 20,
 			margin : '0 0 0 5',
-			name : ''
-		},{
+			name : 'tk6Value'
+		}, {
 			xtype : 'customtextfield',
 			fieldLabel : 'Tk7 Val',
 			maxWidth : 150,
 			maxLength : 20,
 			margin : '0 0 0 5',
-			name : ''
-		},{
+			name : 'tk7Value'
+		}, {
 			xtype : 'customtextfield',
 			fieldLabel : 'Tk8 Val',
 			maxWidth : 150,
 			maxLength : 20,
 			margin : '0 0 0 5',
-			name : ''
-		},{
+			name : 'tk8Value'
+		}, {
 			xtype : 'customtextfield',
 			fieldLabel : 'Tk9 Val',
 			maxWidth : 150,
 			maxLength : 20,
 			margin : '0 0 0 5',
-			name : ''
-		},{
+			name : 'tk9Value'
+		}, {
 			xtype : 'customtextfield',
 			fieldLabel : 'Tk10 Val',
 			maxWidth : 150,
 			maxLength : 20,
 			margin : '0 0 0 5',
-			name : ''
-		}  ]
-	},
-	{
+			name : 'tk10Value'
+		} ]
+	}, {
 		xtype : 'customtextarea',
 		fieldLabel : 'Notes',
 		anchor : '100%',
 		maxWidth : 500,
 		name : 'note'
-	}, 
-	{
+	},{
 		xtype : 'container',
 		layout : 'hbox',
 		padding : '5 5 0 0',
@@ -241,7 +247,7 @@ Ext.define('CapsPay.view.mainview.batch.batchdeductions.BatchDeductionForm', {
 			fieldLabel : 'Last updated By'
 		}, {
 			xtype : 'displayfield',
-			name : 'updateUser'
+			name : 'userId'
 		}, {
 			xtype : 'displayfield',
 			labelSeparator : '',
@@ -253,6 +259,5 @@ Ext.define('CapsPay.view.mainview.batch.batchdeductions.BatchDeductionForm', {
 			margin : '0 0 0 10',
 			name : 'updateDatetime'
 		} ]
-	}
-	 ]
+	} ]
 });

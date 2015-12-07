@@ -1,0 +1,102 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+ 
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="batchDeductionSqlMap">
+    
+    <select id="getDeductionTypeComboList" parameterType="java.util.Map" resultType="com.capspay.dto.setup.DeductionTypeDto">
+		SELECT  t1.idDeduction_type AS deductionTypeId,
+		        t1.iddeduction_class AS deductionClassId,
+		        t1.deduction_type AS deductionType,
+		        t1.description AS description,
+		        t1.short_description AS shortDescription,
+		        t1.calc_by AS calculateBy,
+		        t1.calc_on AS calculateOn,
+		        t1.calc_rate AS calculateRate,
+		        t1.cap_lifetime_amt AS capLifeTimeAmount,
+		        t1.cap_ytd_amt AS capYtdAmount,
+		        t1.cap_work_period_amt AS capWorkPeriodAmount,
+		        t1.cap_month_amt AS capMonthAmount,
+		        t1.cap_check_amt AS capCheckAmount,
+		        t1.is_union_deduction AS isUnionDeduction,
+		        t1.is_billable_deduction AS isBillableDeduction,
+		        t1.gl_acct AS payableAccount,
+		        t1.is_dga_ee_pension AS isDgaEmployeePension,
+		        t1.is_allow_for_batch AS isAllowForBatch,
+		        t1.is_allow_for_tc AS isAllowForTc,
+		        COALESCE(t1.is_restrict_to_client, 0) AS isRestrictToClient,
+		        CASE WHEN t2.symmetry_tax_id = 2
+		                  OR t2.symmetry_tax_id = 6 THEN 1
+		             ELSE 0
+		        END AS is401K,
+		        CASE WHEN sul.lookup_name = 'DEDUCTION_TYPE_AUTO_RECOUP' THEN 1
+		             ELSE 0
+		        END AS isRecoup
+		FROM    pr_deduction_type t1
+		        LEFT JOIN pr_deduction_class t2 ON t2.iddeduction_class = t1.iddeduction_class
+		                                           AND t2.deleted = 0
+		        LEFT JOIN su_lookup sul ON sul.value = t1.deduction_type
+		                                   AND sul.deleted = 0
+		        LEFT JOIN sys_security_user t3 ON t3.idsecurity_user = t1.update_user
+		WHERE   t1.deleted = 0
+				<if test="isUnionDeduction != null">
+				  AND t1.is_union_deduction  = #{isUnionDeduction}
+				</if>
+				<if test="isAllowForBatch != null">
+				  AND t1.is_allow_for_batch = #{isAllowForBatch}
+				</if>
+				<if test="isAllowForTc != null">
+				  AND t1.is_allow_for_tc = #{isAllowForTc}
+				</if>
+				<if test="isRestrictToClient != null">
+				  AND t1.is_restrict_to_client = #{isRestrictToClient}
+				</if>
+		ORDER BY t1.deduction_type ASC;
+    </select>
+    
+    <select id="getBatchDeductionList" parameterType="java.lang.Long" resultType="com.capspay.dto.batch.BatchDeductionDto">
+		
+		SELECT  t1.idbatch_deduction AS batchDeductionId,
+		        t1.idBatch AS batchId,
+		        t1.idDeduction_type AS deductionTypeId,
+		        t1.deduction_date AS deductionDate,
+		        t1.is_billable_deduction AS isBillableDeduction,
+		        t1.calc_by AS calculateBy,
+		        t1.calc_rate AS calculateRate,
+		        t1.idpr_vendor AS vendorId,
+		        t1.deleted AS deleted,
+		        t1.update_count AS updateCount,
+		        t1.update_datetime AS updateDatetime,
+		        t1.update_user AS updateUser,
+		        COALESCE(t2.am_vendor_no, '') AS vendorNumber,
+		        COALESCE(t2.vendor_name, '') AS vendorName,
+		        COALESCE(t2.address_1, '') AS vendorAddress,
+		        COALESCE(t2.city, '') AS vendorCity,
+		        COALESCE(t2.state, '') AS vendorState,
+		        COALESCE(t2.zip, '') AS vendorZip,
+		        COALESCE(t2.country, '') AS vendorCountry,
+		        COALESCE(t4.deduction_type, '') AS deductionType,
+		        COALESCE(t4.description, '') AS description,
+		        t3.user_id AS userId,
+		        t1.note AS note,
+		        t1.tk1_val AS tk1Value,
+		        t1.tk2_val AS tk2Value,
+		        t1.tk3_val AS tk3Value,
+		        t1.tk4_val AS tk4Value,
+		        t1.tk5_val AS tk5Value,
+		        t1.tk6_val AS tk6Value,
+		        t1.tk7_val AS tk7Value,
+		        t1.tk8_val AS tk8Value,
+		        t1.tk9_val AS tk9Value,
+		        t1.tk10_val AS tk10Value
+		FROM    pa_batch_deduction t1
+		        LEFT JOIN pr_vendor t2 ON t2.idpr_vendor = t1.idpr_vendor
+		        LEFT JOIN sys_security_user t3 ON t3.idsecurity_user = t1.update_user
+		        LEFT JOIN pr_deduction_type t4 ON t4.iddeduction_type = t1.iddeduction_type
+		WHERE   t1.idbatch = #{batchId}
+		        AND t1.deleted = 0
+		ORDER BY t1.iddeduction_type;
+		
+    </select>
+   
+</mapper>

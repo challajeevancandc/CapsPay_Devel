@@ -20,8 +20,7 @@ import com.capspay.model.setup.DeductionType;
 @Repository
 public class DeductionTypeDaoImpl implements DeductionTypeDao {
 
-	private static final Logger logger = LoggerFactory
-			.getLogger(DeductionTypeDaoImpl.class);
+	private static final Logger logger = LoggerFactory.getLogger(DeductionTypeDaoImpl.class);
 
 	@PersistenceContext
 	private EntityManager entityManager;

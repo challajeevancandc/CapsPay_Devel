@@ -6,77 +6,104 @@
 
 Ext.define('CapsPay.model.batch.BatchDeduction', {
 	extend : 'Ext.data.Model',
+	idProperty : 'batchDeductionId',
 	fields : [
 			{
-				name : 'id'
+				name : 'batchDeductionId',
+				type : 'int'
 			},
 			{
-				name : 'deductionDate'
+				name : 'deductionDate',
+				type : 'date',
+				convert : function(v, record) {
+					return Ext.util.Format.date(new Date(record.data.deductionDate), Helper.getDefaultDateFormat());
+				}
 			},
 			{
-				name : 'deductionType'
+				name : 'deductionType',
+				type : 'string'
 			},
 			{
-				name : 'description'
+				name : 'description',
+				type : 'string'
 			},
 			{
-				name : 'calcByValue'
+				name : 'calculateBy',
+				type : 'string'
 			},
 			{
-				name : 'vendorNumber'
+				name : 'vendorNumber',
+				type : 'string'
 			},
 			{
-				name : 'vendorName'
+				name : 'vendorName',
+				type : 'string'
 			},
 			{
-				name : 'calculatedByAmtPercentage'
+				name : 'calculateRate',
+				type : 'float'
 			},
 			{
-				name : 'note'
+				name : 'note',
+				type : 'string'
 			},
 			{
-				name : 'tk1'
+				name : 'tk1Value',
+				type : 'string'
 			},
 			{
-				name : 'tk2'
+				name : 'tk2Value',
+				type : 'string'
 			},
 			{
-				name : 'tk3'
+				name : 'tk3Value',
+				type : 'string'
 			},
 			{
-				name : 'tk4'
+				name : 'tk4Value',
+				type : 'string'
 			},
 			{
-				name : 'tk5'
+				name : 'tk5Value',
+				type : 'string'
 			},
 			{
-				name : 'tk6'
+				name : 'tk6Value',
+				type : 'string'
 			},
 			{
-				name : 'tk7'
+				name : 'tk7Value',
+				type : 'string'
 			},
 			{
-				name : 'tk8'
+				name : 'tk8Value',
+				type : 'string'
 			},
 			{
-				name : 'tk9'
+				name : 'tk9Value',
+				type : 'string'
 			},
 			{
-				name : 'tk10'
+				name : 'tk10Value',
+				type : 'string'
 			},
 			{
-				name : 'updateUser'
+				name : 'updateUser',
+				type : 'int'
 			},
 			{
-				name : 'updateCount'
+				name : 'updateCount',
+				type : 'int'
+			},
+			{
+				name : 'userId',
+				type : 'string'
 			},
 			{
 				name : 'updateDatetime',
 				type : 'date',
 				convert : function(v, record) {
-					return Ext.util.Format.date(new Date(
-							record.data.updateDatetime), Helper
-							.getDefaultDateTimeFormat());
+					return Ext.util.Format.date(new Date(record.data.updateDatetime), Helper.getDefaultDateTimeFormat());
 				}
 			} ]
 

@@ -17,7 +17,7 @@ public class DeductionTypeDto implements Serializable {
 	private String calculateBy;
 	private String calculateOn;
 	private BigDecimal calculateRate;
-	private String payableAccount;
+	private String payableAccount; // GL account
 	private BigDecimal capLifeTimeAmount;
 	private BigDecimal capYtdAmount;
 	private BigDecimal capWorkPeriodAmount;
@@ -34,6 +34,10 @@ public class DeductionTypeDto implements Serializable {
 	private Date updateDatetime;
 	private Long updateUser;
 	private String userId;
+	
+	private Integer isRestrictToClient;
+	private Integer isRecoup;
+	private Integer is401K;
 
 	public Long getDeductionTypeId() {
 		return deductionTypeId;
@@ -241,6 +245,30 @@ public class DeductionTypeDto implements Serializable {
 
 	public void setUserId(String userId) {
 		this.userId = userId;
+	}
+
+	public Integer getIsRestrictToClient() {
+		return isRestrictToClient;
+	}
+
+	public void setIsRestrictToClient(Integer isRestrictToClient) {
+		this.isRestrictToClient = isRestrictToClient;
+	}
+
+	public Integer getIsRecoup() {
+		return isRecoup;
+	}
+
+	public void setIsRecoup(Integer isRecoup) {
+		this.isRecoup = isRecoup;
+	}
+
+	public Integer getIs401K() {
+		return is401K;
+	}
+
+	public void setIs401K(Integer is401k) {
+		is401K = is401k;
 	}
 
 }
