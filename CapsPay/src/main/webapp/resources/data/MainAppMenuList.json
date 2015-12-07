@@ -43,7 +43,7 @@
 	'children':[
 	{'text':"Timecards",'leaf':true,'iconCls':"timecards-icon",'xtype':'batch-timecard',securableName : "PcWorkBatch", categoryName : 'batch-category'},
 	{'text':"Batch Fees",'leaf':true,'iconCls':"table-icon",'xtype':'batch-batchfee',securableName : "PaBatchFee", categoryName : 'batch-category', isEorHeaderDependent : true, isBatchHeaderDependent : true},
-	{'text':"Batch Deductions",'leaf':true,'iconCls':"table-icon",'xtype':'batch-batchdeduction',securableName : "PaBatchDeduction", categoryName : 'batch-category'},
+	{'text':"Batch Deductions",'leaf':true,'iconCls':"table-icon",'xtype':'batch-batchdeduction',securableName : "PaBatchDeduction", categoryName : 'batch-category', isEorHeaderDependent : true, isBatchHeaderDependent : true},
 	{'text':"Batch Expense CostCodes",'leaf':true,'iconCls':"table-icon",'xtype':'batch-batchexpensecostcode',securableName : "PaBatchExpenseAssignment", categoryName : 'batch-category'},
 	{'text':"Batch Other Pay CostCodes",'leaf':true,'iconCls':"table-icon",'xtype':'batch-batchotherpaycostcode',securableName : "PaBatchOtherPayAssignment", categoryName : 'batch-category'},
 	{'text':"Batch Gross CostCodes",'leaf':true,'iconCls':"table-icon",'xtype':'batch-batchgrosscostcode',securableName : "PaBatchGrossCCAssignment", categoryName : 'batch-category'},

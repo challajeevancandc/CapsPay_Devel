@@ -6,17 +6,18 @@
  */
 Ext.define('CapsPay.view.mainview.batch.batchdeductions.BatchDeductionModel', {
 	extend : 'Ext.app.ViewModel',
-	requires : [ 'CapsPay.model.setup.DeductionType','CapsPay.model.batch.BatchDeduction' ],
+	requires : [ 'CapsPay.model.setup.DeductionType',
+			'CapsPay.model.batch.BatchDeduction' ],
 	alias : 'viewmodel.batch-batchdeduction-viewmodel',
 	stores : {
 		/* Deduction Type store declaration */
-		deductionTypeList : {
+		deductionTypeComboList : {
 			model : 'CapsPay.model.setup.DeductionType',
-			autoLoad : false,
+			autoLoad : true,
 			autoDestroy : true,
 			proxy : {
 				type : 'ajax',
-				url : 'batchDeductionController/getDeductionTypeList',
+				url : 'batchDeductionController/getDeductionTypeComboList',
 				reader : {
 					type : 'json',
 					rootProperty : ''
@@ -25,11 +26,11 @@ Ext.define('CapsPay.view.mainview.batch.batchdeductions.BatchDeductionModel', {
 		},
 		batchDeductionList : {
 			model : 'CapsPay.model.batch.BatchDeduction',
-			autoLoad : false,
+			autoLoad : true,
 			autoDestroy : true,
 			proxy : {
 				type : 'ajax',
-				url : 'batchDeductionController/getBatchDeductionListList',
+				url : 'batchDeductionController/getBatchDeductionList',
 				reader : {
 					type : 'json',
 					rootProperty : ''

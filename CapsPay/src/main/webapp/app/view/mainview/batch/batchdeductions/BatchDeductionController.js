@@ -4,7 +4,8 @@
  * @author kshahu
  */
 
-Ext.define('CapsPay.view.mainview.batch.batchdeductions.BatchDeductionController',
+Ext.define(
+				'CapsPay.view.mainview.batch.batchdeductions.BatchDeductionController',
 				{
 					extend : 'Ext.app.ViewController',
 					alias : 'controller.batch-batchdeduction-viewctrl',
@@ -14,8 +15,78 @@ Ext.define('CapsPay.view.mainview.batch.batchdeductions.BatchDeductionController
 					 */
 					mixins : [ 'CapsPay.util.CommonToolbarFunction' ],
 					requires : [ 'CapsPay.view.mainview.batch.batchdeductions.VendorSearchWin' ],
-					openVendorSearchWinFromBatchDeduction : function(btn) {
-						// To Open the vendor search window
-						Ext.create('CapsPay.view.mainview.batch.batchdeductions.VendorSearchWin');
+					populateDeductionListBasedOnBatchId : function() {
+						var me = this;
+						var batchCmb = Ext.ComponentQuery.query('#headerBatchComboItemId')[0];
+						var batchDeductionListStore = me.getStore('batchDeductionList');
+						if (batchCmb.getValue()) {
+							batchDeductionListStore.getProxy().setExtraParams({
+								'batchId' : batchCmb.getValue()
+							});
+							batchDeductionListStore.load();
+						}
+					},
+					onDeductionTypeSelect : function(field, record, eOpts) {
+						if (field.getSelectedRecord()) {
+							this.lookupReference('descriptionDisplayField').setValue(field.getSelectedRecord().get('description'));
+						}
+						this.setDefaultValue(record);
+					},
+					setDefaultValue :  function(record){
+						if(record.get('calculateBy') != undefined && record.get('calculateBy').toString().length > 0){
+							this.lookupReference('calculateByField').setValue(record.get('calculateBy'));
+						}
+						if(record.get('calculateRate') != undefined && record.get('calculateRate').toString().length > 0){
+							this.lookupReference('calculateRateField').setValue(record.get('calculateRate'));
+						}
+					},
+					onFindVendorBtnClick : function(btn) {
+						//To Open the vendor search window
+						var me = this ;
+						var vendorSearchWindow = Ext.create('CapsPay.view.adminview.setup.contractuniondeductions.DeductionVendorSearchWindow');
+						var vendorSearchViewController = vendorSearchWindow.getController();
+						var eorCmb = Ext.ComponentQuery.query('#headerEorComboItemId')[0];
+						if (me.lookupReference('txtVendorNumber').getValue()) {
+							if (me.lookupReference('txtVendorNumber').getValue().trim() != '') {
+								vendorSearchViewController.lookupReference('txtVendorNumber').setValue(me.lookupReference('txtVendorNumber').getValue());
+								var vendorSearchStore = vendorSearchViewController.getStore('vendorSearchList');
+								vendorSearchStore.getProxy().setExtraParams({
+									'eorId' : eorCmb.getValue(),
+									'vendorNumber' : me.lookupReference('txtVendorNumber').getValue().trim()
+								});
+								vendorSearchStore.load(function(records,operation,success) {
+									if (success) {
+										if (vendorSearchStore.getCount() == 0) {
+											Helper.showMessage('Error','No Vendors found for this criteria.',null,Ext.MessageBox.ERROR);
+										}
+									}
+								});
+							}
+						}
+				    	// pass parent controller to pop up window
+						vendorSearchViewController.parentViewController = me;
+					},
+					// Saving/Updating the form
+					onSaveBtnClick : function(btn) {
+						var me = this;
+						me.currentForm = me.lookupReference('batchDeductionForm');
+						me.currentGrid = me.lookupReference('batchDeductionGrid');
+						var batchHeaderCmb = Ext.ComponentQuery.query('#headerBatchComboItemId')[0];
+						var formFieldValues = me.currentForm.getValues();
+						formFieldValues.batchId = batchHeaderCmb.getValue();
+						if (me.lookupReference('deductionTypeCmb')) {
+							formFieldValues.deductionType = me.lookupReference('deductionTypeCmb').getRawValue();
+							formFieldValues.description = me.lookupReference('deductionTypeCmb').getSelectedRecord().get('description');
+							formFieldValues.isBillableDeduction = me.lookupReference('deductionTypeCmb').getSelectedRecord().get('isBillableDeduction');
+						}
+						if (me.currentForm.isValid()) {
+							// update the record
+							if (formFieldValues.batchDeductionId != null && formFieldValues.batchDeductionId != '') {
+								me.saveFormDetails(me.currentGrid, me.currentForm, formFieldValues, true);
+							} else { // new record saving
+								me.saveFormDetails(me.currentGrid, me.currentForm, formFieldValues, false);
+							}
+						}
+						
 					}
 				});
