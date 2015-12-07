@@ -13,7 +13,11 @@ Ext.define('CapsPay.model.client.AccruedFringes', {
 				type : 'int'
 			},
 			{
-				name : 'projectId',
+				name : 'fringeTypeId',
+				type : 'int'
+			},
+			{
+				name : 'eorId',
 				type : 'int'
 			},
 			{
@@ -30,7 +34,7 @@ Ext.define('CapsPay.model.client.AccruedFringes', {
 			},
 			{
 				name : 'fringeType',
-				type : 'int'
+				type : 'string'
 			},
 			{
 				name : 'batchId',
