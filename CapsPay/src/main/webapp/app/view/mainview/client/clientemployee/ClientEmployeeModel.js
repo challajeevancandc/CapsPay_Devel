@@ -15,7 +15,7 @@ Ext.define('CapsPay.view.mainview.client.clientemployee.ClientEmployeeModel', {
 			remoteSort : true,
 			pageSize : 100,//Helper.getDefaultPageSize(),
 			startIndex : 0,
-			remoteFilter : true,
+			remoteFilter : false,
 			sorters : [ {
 				property : 'lastName',
 				direction : 'asc'

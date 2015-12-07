@@ -66,9 +66,8 @@ public class ClientEmployeeServiceImpl extends ConcurrencyControllServiceUtility
 			} else {
 				clientEmployee.setUpdateCount(clientEmployeeDto.getUpdateCount() + 1);
 			}
-			
 			if (clientEmployeeDto.getEorEmployeeId() == null || clientEmployeeDto.getEorEmployeeId() == 0) {
-				clientEmployeeDto.setEorEmployeeId(null);
+				clientEmployee.setEorEmployeeId(null);
 			}
 			clientEmployee.setUpdateDatetime(new Date());
 			clientEmployee = this.clientEmployeeDao.saveOrUpdateClientEmployee(clientEmployee);
