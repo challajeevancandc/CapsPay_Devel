@@ -53,13 +53,13 @@ public class AgentMaintenanceDaoImpl implements AgentMaintenanceDao {
 		Map<String, Object> parameterMap = new HashMap<String, Object>();
 		parameterMap.put("orderCols", orderCols);
 		parameterMap.put("startIndex", startIndex);
-		return sessionTemplate.selectList("agentMaintenanceMap.getAgentMaintenanceList");
+		return sessionTemplate.selectList("agentMaintenanceSqlMap.getAgentMaintenanceList", parameterMap);
 	}
 
 	@Override
 	public Long getTotalAgentMaintenance() {
 		logger.info("AgentMaintenanceDaoImpl -> getTotalAgentMaintenance");
-		return sessionTemplate.selectOne("agentMaintenanceMap.getTotalAgentMaintenance");
+		return sessionTemplate.selectOne("agentMaintenanceSqlMap.getTotalAgentMaintenance");
 	}
 	
 	@Override
