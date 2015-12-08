@@ -29,7 +29,7 @@
 },
 {'text':"Project",'iconCls':"content-icon","expanded":true,securableName : "", categoryName : 'project-category',
 	'children':[
-	{'text':"Project Employees",'leaf':true,'iconCls':"table-icon",'xtype':'project-projectemployees',securableName : "EmProjectEmployee", categoryName : 'project-category'},
+	{'text':"Project Employees",'leaf':true,'iconCls':"table-icon",'xtype':'project-projectemployee',securableName : "EmProjectEmployee", categoryName : 'project-category'},
 	{'text':"Project Locations",'leaf':true,'iconCls':"table-icon",'xtype':'project-projectlocations',securableName : "ClProjectLocation", categoryName : 'project-category', isEorHeaderDependent : true, isProjectHeaderDependent : true},
 	{'text':"Batches",'leaf':true,'iconCls':"book-icon",'xtype':'project-batches',securableName : "PaBatch", categoryName : 'project-category'},
 	{'text':"Project Accrued",'leaf':true,'iconCls':"table-icon",'xtype':'project-projectaccrued',securableName : "TcFringeAccrualProject", categoryName : 'project-category'},

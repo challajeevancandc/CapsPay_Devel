@@ -7,7 +7,7 @@
 Ext.define('CapsPay.view.mainview.client.projects.Projects', {
 	extend : 'Ext.container.Container',
 	xtype : 'client-projects',
-	title : 'Locations',
+	title : 'Projects',
 	requires : [ 'Ext.container.Container', 'Ext.grid.filters.Filters',
 			'CapsPay.view.mainview.client.projects.ProjectsModel',
 			'CapsPay.view.mainview.client.projects.ProjectsController',
@@ -56,8 +56,8 @@ Ext.define('CapsPay.view.mainview.client.projects.Projects', {
 		}, {
 			text : 'Project Name',
 			dataIndex : 'projectName',
-			minWidth : 250
-		// flex : 1,
+			minWidth : 250,
+			flex : 1
 		}, {
 			text : 'Description',
 			dataIndex : 'description',
@@ -694,11 +694,13 @@ Ext.define('CapsPay.view.mainview.client.projects.Projects', {
 		xtype : 'client-projectsform',
 		url : 'projectController/saveOrUpdateProject',
 		region : 'south',
-		flex : 1,
+		flex : 2,
+		maxHeight : 500,
 		split : true,
 		collapsible : true,
 		hideCollapseTool : true,
 		header : false,
+		permissionType : 'ClProject',
 		reference : 'projectsForm'
 	} ]
 });
