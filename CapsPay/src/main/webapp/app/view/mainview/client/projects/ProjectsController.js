@@ -19,6 +19,17 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsController', {
 		signatorySearchViewController.parentViewController = me;
 	},
     
+	onProjectTypeSelect : function(cmb, record, eOpts) {
+		var contractType = this.lookupReference('contractTypeCmb').getRawValue();
+		if (contractType == "COMMERCIAL") {
+			this.lookupReference('isWaiveMPCb').hide();
+			this.lookupReference('hiddendisplay').show();
+		} else {
+			this.lookupReference('isWaiveMPCb').show();
+			this.lookupReference('hiddendisplay').hide();
+		}
+	},
+	
     isWaiveMPCheck : function(checkbox, newValue, oldValue, eOpts) {
     	var me = this;
 		if (newValue) {

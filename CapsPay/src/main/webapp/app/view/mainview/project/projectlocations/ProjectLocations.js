@@ -125,7 +125,7 @@ Ext.define('CapsPay.view.mainview.project.projectlocations.ProjectLocations', {
 		collapsible : true,
 		hideCollapseTool : true,
 		header : false,
-		permissionType : 'projectLocations',
+		permissionType : 'ClProjectLocation',
 		reference : 'projectLocationsForm'
 	} ],
 	listeners:{

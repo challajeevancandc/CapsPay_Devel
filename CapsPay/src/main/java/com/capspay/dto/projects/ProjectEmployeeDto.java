@@ -1,0 +1,653 @@
+package com.capspay.dto.projects;
+
+import java.io.Serializable;
+import java.math.BigDecimal;
+import java.util.Date;
+
+public class ProjectEmployeeDto implements Serializable {
+
+	private static final long serialVersionUID = 959953080015790592L;
+
+	private Long projectEmployeeId;
+	private Long projectId;
+	private Long employeeId;
+	private Long contractId;
+	private Long contractUnionId;
+	private Long contractUnionScheduleId;
+	private Long hireLocationId;
+	private String workersCompensationType;
+	private Integer isOnProducerWeek;
+	private Integer isOvertimeExempt;
+	private Integer isRestrictTo8PerDay;
+	private Integer isAllowPayBelowScale;
+	private BigDecimal accrualPaidUnworkedHol;
+	private String amDepartment;
+	private String cardNumber;
+	private Integer isActive;
+	private Integer isPayExpenseSepCheck;
+	private Integer deleted;
+	private Integer updateCount;
+	private Date updateDatetime;
+	private Long updateUser;
+
+	private Long projectEmployeeOccupationId;
+	private Long contractUnionScheduleOccupationId;
+	private String effectiveDate;
+	private BigDecimal payRate;
+	private BigDecimal distantPayRate;
+	private String rateUnits;
+	private BigDecimal hourlyPayRate;
+	private BigDecimal distantHourlyPayRate;
+	private Integer isPayPremiumOT;
+	private BigDecimal payPremiumOTBasedOn;
+	private BigDecimal distantPayPremiumOTBasedOn;
+	private BigDecimal hourlyOTRate;
+	private BigDecimal distantHourlyOTRate;
+	private BigDecimal minimumCallHours;
+	private BigDecimal guaranteeHours;
+	private BigDecimal distantGuaranteeHours;
+	private Integer guaranteeDays;
+	private Integer distantGuaranteeDays;
+	private BigDecimal productionFee;
+	private BigDecimal distantProductionFee;
+	private BigDecimal productionFeeCap;
+	private BigDecimal distantProductionFeeCap;
+	private String productionFeeUnits;
+	private String tk1Default;
+	private String tk2Default;
+	private String tk3Default;
+	private String tk4Default;
+	private String tk5Default;
+	private String tk6Default;
+	private String tk7Default;
+	private String tk8Default;
+	private String tk9Default;
+	private String tk10Default;
+	private String distantTk1Default;
+	private String distantTk2Default;
+	private String distantTk3Default;
+	private String distantTk4Default;
+	private String distantTk5Default;
+	private String distantTk6Default;
+	private String distantTk7Default;
+	private String distantTk8Default;
+	private String distantTk9Default;
+	private String distantTk10Default;
+
+	private String lastName;
+	private String firstName;
+	private String ssn;
+	private String unionId;
+	private String scheduleCode;
+	private String contractName;
+	private String occupationCode;
+
+	public Long getProjectEmployeeId() {
+		return projectEmployeeId;
+	}
+
+	public void setProjectEmployeeId(Long projectEmployeeId) {
+		this.projectEmployeeId = projectEmployeeId;
+	}
+
+	public Long getProjectId() {
+		return projectId;
+	}
+
+	public void setProjectId(Long projectId) {
+		this.projectId = projectId;
+	}
+
+	public Long getEmployeeId() {
+		return employeeId;
+	}
+
+	public void setEmployeeId(Long employeeId) {
+		this.employeeId = employeeId;
+	}
+
+	public Long getContractId() {
+		return contractId;
+	}
+
+	public void setContractId(Long contractId) {
+		this.contractId = contractId;
+	}
+
+	public Long getContractUnionId() {
+		return contractUnionId;
+	}
+
+	public void setContractUnionId(Long contractUnionId) {
+		this.contractUnionId = contractUnionId;
+	}
+
+	public Long getContractUnionScheduleId() {
+		return contractUnionScheduleId;
+	}
+
+	public void setContractUnionScheduleId(Long contractUnionScheduleId) {
+		this.contractUnionScheduleId = contractUnionScheduleId;
+	}
+
+	public Long getHireLocationId() {
+		return hireLocationId;
+	}
+
+	public void setHireLocationId(Long hireLocationId) {
+		this.hireLocationId = hireLocationId;
+	}
+
+	public String getWorkersCompensationType() {
+		return workersCompensationType;
+	}
+
+	public void setWorkersCompensationType(String workersCompensationType) {
+		this.workersCompensationType = workersCompensationType;
+	}
+
+	public Integer getIsOnProducerWeek() {
+		return isOnProducerWeek;
+	}
+
+	public void setIsOnProducerWeek(Integer isOnProducerWeek) {
+		this.isOnProducerWeek = isOnProducerWeek;
+	}
+
+	public Integer getIsOvertimeExempt() {
+		return isOvertimeExempt;
+	}
+
+	public void setIsOvertimeExempt(Integer isOvertimeExempt) {
+		this.isOvertimeExempt = isOvertimeExempt;
+	}
+
+	public Integer getIsRestrictTo8PerDay() {
+		return isRestrictTo8PerDay;
+	}
+
+	public void setIsRestrictTo8PerDay(Integer isRestrictTo8PerDay) {
+		this.isRestrictTo8PerDay = isRestrictTo8PerDay;
+	}
+
+	public Integer getIsAllowPayBelowScale() {
+		return isAllowPayBelowScale;
+	}
+
+	public void setIsAllowPayBelowScale(Integer isAllowPayBelowScale) {
+		this.isAllowPayBelowScale = isAllowPayBelowScale;
+	}
+
+	public BigDecimal getAccrualPaidUnworkedHol() {
+		return accrualPaidUnworkedHol;
+	}
+
+	public void setAccrualPaidUnworkedHol(BigDecimal accrualPaidUnworkedHol) {
+		this.accrualPaidUnworkedHol = accrualPaidUnworkedHol;
+	}
+
+	public String getAmDepartment() {
+		return amDepartment;
+	}
+
+	public void setAmDepartment(String amDepartment) {
+		this.amDepartment = amDepartment;
+	}
+
+	public String getCardNumber() {
+		return cardNumber;
+	}
+
+	public void setCardNumber(String cardNumber) {
+		this.cardNumber = cardNumber;
+	}
+
+	public Integer getIsActive() {
+		return isActive;
+	}
+
+	public void setIsActive(Integer isActive) {
+		this.isActive = isActive;
+	}
+
+	public Integer getIsPayExpenseSepCheck() {
+		return isPayExpenseSepCheck;
+	}
+
+	public void setIsPayExpenseSepCheck(Integer isPayExpenseSepCheck) {
+		this.isPayExpenseSepCheck = isPayExpenseSepCheck;
+	}
+
+	public Integer getDeleted() {
+		return deleted;
+	}
+
+	public void setDeleted(Integer deleted) {
+		this.deleted = deleted;
+	}
+
+	public Integer getUpdateCount() {
+		return updateCount;
+	}
+
+	public void setUpdateCount(Integer updateCount) {
+		this.updateCount = updateCount;
+	}
+
+	public Date getUpdateDatetime() {
+		return updateDatetime;
+	}
+
+	public void setUpdateDatetime(Date updateDatetime) {
+		this.updateDatetime = updateDatetime;
+	}
+
+	public Long getUpdateUser() {
+		return updateUser;
+	}
+
+	public void setUpdateUser(Long updateUser) {
+		this.updateUser = updateUser;
+	}
+
+	public Long getProjectEmployeeOccupationId() {
+		return projectEmployeeOccupationId;
+	}
+
+	public void setProjectEmployeeOccupationId(Long projectEmployeeOccupationId) {
+		this.projectEmployeeOccupationId = projectEmployeeOccupationId;
+	}
+
+	public Long getContractUnionScheduleOccupationId() {
+		return contractUnionScheduleOccupationId;
+	}
+
+	public void setContractUnionScheduleOccupationId(Long contractUnionScheduleOccupationId) {
+		this.contractUnionScheduleOccupationId = contractUnionScheduleOccupationId;
+	}
+
+	public String getEffectiveDate() {
+		return effectiveDate;
+	}
+
+	public void setEffectiveDate(String effectiveDate) {
+		this.effectiveDate = effectiveDate;
+	}
+
+	public BigDecimal getPayRate() {
+		return payRate;
+	}
+
+	public void setPayRate(BigDecimal payRate) {
+		this.payRate = payRate;
+	}
+
+	public BigDecimal getDistantPayRate() {
+		return distantPayRate;
+	}
+
+	public void setDistantPayRate(BigDecimal distantPayRate) {
+		this.distantPayRate = distantPayRate;
+	}
+
+	public String getRateUnits() {
+		return rateUnits;
+	}
+
+	public void setRateUnits(String rateUnits) {
+		this.rateUnits = rateUnits;
+	}
+
+	public BigDecimal getHourlyPayRate() {
+		return hourlyPayRate;
+	}
+
+	public void setHourlyPayRate(BigDecimal hourlyPayRate) {
+		this.hourlyPayRate = hourlyPayRate;
+	}
+
+	public BigDecimal getDistantHourlyPayRate() {
+		return distantHourlyPayRate;
+	}
+
+	public void setDistantHourlyPayRate(BigDecimal distantHourlyPayRate) {
+		this.distantHourlyPayRate = distantHourlyPayRate;
+	}
+
+	public Integer getIsPayPremiumOT() {
+		return isPayPremiumOT;
+	}
+
+	public void setIsPayPremiumOT(Integer isPayPremiumOT) {
+		this.isPayPremiumOT = isPayPremiumOT;
+	}
+
+	public BigDecimal getPayPremiumOTBasedOn() {
+		return payPremiumOTBasedOn;
+	}
+
+	public void setPayPremiumOTBasedOn(BigDecimal payPremiumOTBasedOn) {
+		this.payPremiumOTBasedOn = payPremiumOTBasedOn;
+	}
+
+	public BigDecimal getDistantPayPremiumOTBasedOn() {
+		return distantPayPremiumOTBasedOn;
+	}
+
+	public void setDistantPayPremiumOTBasedOn(BigDecimal distantPayPremiumOTBasedOn) {
+		this.distantPayPremiumOTBasedOn = distantPayPremiumOTBasedOn;
+	}
+
+	public BigDecimal getHourlyOTRate() {
+		return hourlyOTRate;
+	}
+
+	public void setHourlyOTRate(BigDecimal hourlyOTRate) {
+		this.hourlyOTRate = hourlyOTRate;
+	}
+
+	public BigDecimal getDistantHourlyOTRate() {
+		return distantHourlyOTRate;
+	}
+
+	public void setDistantHourlyOTRate(BigDecimal distantHourlyOTRate) {
+		this.distantHourlyOTRate = distantHourlyOTRate;
+	}
+
+	public BigDecimal getMinimumCallHours() {
+		return minimumCallHours;
+	}
+
+	public void setMinimumCallHours(BigDecimal minimumCallHours) {
+		this.minimumCallHours = minimumCallHours;
+	}
+
+	public BigDecimal getGuaranteeHours() {
+		return guaranteeHours;
+	}
+
+	public void setGuaranteeHours(BigDecimal guaranteeHours) {
+		this.guaranteeHours = guaranteeHours;
+	}
+
+	public BigDecimal getDistantGuaranteeHours() {
+		return distantGuaranteeHours;
+	}
+
+	public void setDistantGuaranteeHours(BigDecimal distantGuaranteeHours) {
+		this.distantGuaranteeHours = distantGuaranteeHours;
+	}
+
+	public Integer getGuaranteeDays() {
+		return guaranteeDays;
+	}
+
+	public void setGuaranteeDays(Integer guaranteeDays) {
+		this.guaranteeDays = guaranteeDays;
+	}
+
+	public Integer getDistantGuaranteeDays() {
+		return distantGuaranteeDays;
+	}
+
+	public void setDistantGuaranteeDays(Integer distantGuaranteeDays) {
+		this.distantGuaranteeDays = distantGuaranteeDays;
+	}
+
+	public BigDecimal getProductionFee() {
+		return productionFee;
+	}
+
+	public void setProductionFee(BigDecimal productionFee) {
+		this.productionFee = productionFee;
+	}
+
+	public BigDecimal getDistantProductionFee() {
+		return distantProductionFee;
+	}
+
+	public void setDistantProductionFee(BigDecimal distantProductionFee) {
+		this.distantProductionFee = distantProductionFee;
+	}
+
+	public BigDecimal getProductionFeeCap() {
+		return productionFeeCap;
+	}
+
+	public void setProductionFeeCap(BigDecimal productionFeeCap) {
+		this.productionFeeCap = productionFeeCap;
+	}
+
+	public BigDecimal getDistantProductionFeeCap() {
+		return distantProductionFeeCap;
+	}
+
+	public void setDistantProductionFeeCap(BigDecimal distantProductionFeeCap) {
+		this.distantProductionFeeCap = distantProductionFeeCap;
+	}
+
+	public String getProductionFeeUnits() {
+		return productionFeeUnits;
+	}
+
+	public void setProductionFeeUnits(String productionFeeUnits) {
+		this.productionFeeUnits = productionFeeUnits;
+	}
+
+	public String getTk1Default() {
+		return tk1Default;
+	}
+
+	public void setTk1Default(String tk1Default) {
+		this.tk1Default = tk1Default;
+	}
+
+	public String getTk2Default() {
+		return tk2Default;
+	}
+
+	public void setTk2Default(String tk2Default) {
+		this.tk2Default = tk2Default;
+	}
+
+	public String getTk3Default() {
+		return tk3Default;
+	}
+
+	public void setTk3Default(String tk3Default) {
+		this.tk3Default = tk3Default;
+	}
+
+	public String getTk4Default() {
+		return tk4Default;
+	}
+
+	public void setTk4Default(String tk4Default) {
+		this.tk4Default = tk4Default;
+	}
+
+	public String getTk5Default() {
+		return tk5Default;
+	}
+
+	public void setTk5Default(String tk5Default) {
+		this.tk5Default = tk5Default;
+	}
+
+	public String getTk6Default() {
+		return tk6Default;
+	}
+
+	public void setTk6Default(String tk6Default) {
+		this.tk6Default = tk6Default;
+	}
+
+	public String getTk7Default() {
+		return tk7Default;
+	}
+
+	public void setTk7Default(String tk7Default) {
+		this.tk7Default = tk7Default;
+	}
+
+	public String getTk8Default() {
+		return tk8Default;
+	}
+
+	public void setTk8Default(String tk8Default) {
+		this.tk8Default = tk8Default;
+	}
+
+	public String getTk9Default() {
+		return tk9Default;
+	}
+
+	public void setTk9Default(String tk9Default) {
+		this.tk9Default = tk9Default;
+	}
+
+	public String getTk10Default() {
+		return tk10Default;
+	}
+
+	public void setTk10Default(String tk10Default) {
+		this.tk10Default = tk10Default;
+	}
+
+	public String getDistantTk1Default() {
+		return distantTk1Default;
+	}
+
+	public void setDistantTk1Default(String distantTk1Default) {
+		this.distantTk1Default = distantTk1Default;
+	}
+
+	public String getDistantTk2Default() {
+		return distantTk2Default;
+	}
+
+	public void setDistantTk2Default(String distantTk2Default) {
+		this.distantTk2Default = distantTk2Default;
+	}
+
+	public String getDistantTk3Default() {
+		return distantTk3Default;
+	}
+
+	public void setDistantTk3Default(String distantTk3Default) {
+		this.distantTk3Default = distantTk3Default;
+	}
+
+	public String getDistantTk4Default() {
+		return distantTk4Default;
+	}
+
+	public void setDistantTk4Default(String distantTk4Default) {
+		this.distantTk4Default = distantTk4Default;
+	}
+
+	public String getDistantTk5Default() {
+		return distantTk5Default;
+	}
+
+	public void setDistantTk5Default(String distantTk5Default) {
+		this.distantTk5Default = distantTk5Default;
+	}
+
+	public String getDistantTk6Default() {
+		return distantTk6Default;
+	}
+
+	public void setDistantTk6Default(String distantTk6Default) {
+		this.distantTk6Default = distantTk6Default;
+	}
+
+	public String getDistantTk7Default() {
+		return distantTk7Default;
+	}
+
+	public void setDistantTk7Default(String distantTk7Default) {
+		this.distantTk7Default = distantTk7Default;
+	}
+
+	public String getDistantTk8Default() {
+		return distantTk8Default;
+	}
+
+	public void setDistantTk8Default(String distantTk8Default) {
+		this.distantTk8Default = distantTk8Default;
+	}
+
+	public String getDistantTk9Default() {
+		return distantTk9Default;
+	}
+
+	public void setDistantTk9Default(String distantTk9Default) {
+		this.distantTk9Default = distantTk9Default;
+	}
+
+	public String getDistantTk10Default() {
+		return distantTk10Default;
+	}
+
+	public void setDistantTk10Default(String distantTk10Default) {
+		this.distantTk10Default = distantTk10Default;
+	}
+
+	public String getLastName() {
+		return lastName;
+	}
+
+	public void setLastName(String lastName) {
+		this.lastName = lastName;
+	}
+
+	public String getFirstName() {
+		return firstName;
+	}
+
+	public void setFirstName(String firstName) {
+		this.firstName = firstName;
+	}
+
+	public String getSsn() {
+		return ssn;
+	}
+
+	public void setSsn(String ssn) {
+		this.ssn = ssn;
+	}
+
+	public String getUnionId() {
+		return unionId;
+	}
+
+	public void setUnionId(String unionId) {
+		this.unionId = unionId;
+	}
+
+	public String getScheduleCode() {
+		return scheduleCode;
+	}
+
+	public void setScheduleCode(String scheduleCode) {
+		this.scheduleCode = scheduleCode;
+	}
+
+	public String getContractName() {
+		return contractName;
+	}
+
+	public void setContractName(String contractName) {
+		this.contractName = contractName;
+	}
+
+	public String getOccupationCode() {
+		return occupationCode;
+	}
+
+	public void setOccupationCode(String occupationCode) {
+		this.occupationCode = occupationCode;
+	}
+
+}

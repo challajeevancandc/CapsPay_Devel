@@ -217,6 +217,12 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesForm', {
 			height : 150,
 			border : true,
 			autoScroll : true,
+			/*selType: 'cellmodel',
+		    plugins: [
+		        Ext.create('Ext.grid.plugin.CellEditing', {
+		            clicksToEdit: 1
+		        })
+		    ],*/
 			columns : [ {
 				text : 'Idbatch Default',
 				dataIndex : '',

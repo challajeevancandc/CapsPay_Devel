@@ -21,7 +21,6 @@ Ext.define('CapsPay.util.Validation', {
 			'txtlastName' : 'Last Name may only have characters A-Z , \"-\" , \" ` \" and \",\"',
 			 
 			'spaceNotAllowed' : function() {
-//				var re = /^\d{3}-\d{2}-\d{4}$/;
 				var re = /^[-_a-zA-Z0-9!@#$%&()_{}]+(\s+[-_a-zA-Z0-9!@#$%&+//,()_{}]+)*$/;
 				return function(v) {
 					return re.test(v);
@@ -30,7 +29,6 @@ Ext.define('CapsPay.util.Validation', {
 			'spaceNotAllowedText' : 'First letter could not be space',
 			
 			'password' : function() {
-//				var re = /^\d{3}-\d{2}-\d{4}$/;
 				var re = /((?=.*\d)(?=.*[A-Z])(?=.*\W).{8,16})/;
 				return function(v) {
 					return re.test(v);
@@ -48,6 +46,14 @@ Ext.define('CapsPay.util.Validation', {
 
 	        matchPasswordText: 'Passwords do not match',
 	        
+	        'jobNumber' : function() {
+				var re = /^[a-z\\sA-Z0-9_&;.:'\\\\-]*$/;
+				return function(v) {
+					return re.test(v);
+				};
+			}(),
+			'jobNumberText' : 'Job number can have alpha numeric and symbols - _ & / \\; .: only ',
+			
 			// number Only vtype validation function
 		    numberOnly : function(val, field) {
 		    	var regExp = /^\.?\d+$/;

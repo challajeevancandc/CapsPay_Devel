@@ -110,6 +110,10 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 				}
 			}
 			
+			if (project.getAmJobNumber() == null) {
+				project.setAmJobNumber(0L);
+			}
+			
 			//Save/Update
 			if (project.getProjectId() == null || project.getProjectId() <= 0) {
 				if (duplicateProjectName) {
@@ -150,7 +154,10 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 						securityUserDto.setIsClientCoordinator(0);
 						securityUserDto.setIsSupervisorFlag(0);
 						securityUserDto.setSupervisorUserKey(0);
+						securityUserDto.setIsEnforcePasswordExpire(0);
 						securityUserDto.setUpdateCount(0);
+						securityUserDto.setDeleted(0);
+						securityUserDto.setUpdateUser(projectDto.getUpdateUser());
 //						int[] roles = {7};
 //						securityUserDto.setUserRolesMappingDtoList(roles);
 						

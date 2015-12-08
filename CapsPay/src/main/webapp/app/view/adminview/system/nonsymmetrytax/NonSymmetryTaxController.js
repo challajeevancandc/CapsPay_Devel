@@ -165,11 +165,13 @@ Ext.define('CapsPay.view.adminview.system.nonsymmetrytax.NonSymmetryTaxControlle
     	me.currentForm = me.lookupReference('nonSymmetryTaxForm');
 		me.currentGrid = me.lookupReference('nonSymmetryTaxGrid');
 		var nonSymmetryTax = me.lookupReference('nonSymmetryTax').getValues();
-		if (me.lookupReference('currentTaxTypeId').getValue() != '') {
-			nonSymmetryTax.taxTypeId = me.lookupReference('currentTaxTypeId').getValue(); 
-		}
-		if (me.lookupReference('currentTaxTypeToReplaceId').getValue() != '') {
-			nonSymmetryTax.taxTypeToReplaceId = me.lookupReference('currentTaxTypeToReplaceId').getValue(); 
+		if (nonSymmetryTax.nonSymmetryTaxId == null && nonSymmetryTax.nonSymmetryTaxId == '') {
+			if (me.lookupReference('currentTaxTypeId').getValue() != '') {
+				nonSymmetryTax.taxTypeId = me.lookupReference('currentTaxTypeId').getValue(); 
+			}
+			if (me.lookupReference('currentTaxTypeToReplaceId').getValue() != '') {
+				nonSymmetryTax.taxTypeToReplaceId = me.lookupReference('currentTaxTypeToReplaceId').getValue(); 
+			}
 		}
 		if (me.lookupReference('taxTypeCombo').getSelectedRecord()){
 			nonSymmetryTax.taxType = me.lookupReference('taxTypeCombo').getSelectedRecord().get('taxType');

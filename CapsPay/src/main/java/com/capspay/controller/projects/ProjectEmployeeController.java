@@ -1,0 +1,53 @@
+package com.capspay.controller.projects;
+
+import java.util.List;
+
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestMethod;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.ResponseBody;
+import org.springframework.web.bind.annotation.RestController;
+
+import com.capspay.controller.ErrorHandlingController;
+import com.capspay.dto.projects.ProjectEmployeeDto;
+import com.capspay.service.projects.ProjectEmployeeService;
+import com.capspay.utils.ResponseList;
+
+@RestController
+public class ProjectEmployeeController extends ErrorHandlingController {
+	private static final Logger logger = LoggerFactory.getLogger(ProjectEmployeeController.class);
+
+	@Autowired
+	private ProjectEmployeeService projectEmployeeService;
+
+	@RequestMapping(value = "/projectEmployeeController/getProjectEmployeeList", method = RequestMethod.GET)
+	public @ResponseBody
+	ResponseList<List<ProjectEmployeeDto>> getProjectEmployeeList (
+			@RequestParam Long projectId, @RequestParam Long projectEmployeeId,
+			@RequestParam Integer page, @RequestParam Integer startIndex,
+			@RequestParam Integer pageSize, @RequestParam String sortColumn,
+			@RequestParam String sortDirection, String filter) throws Exception {
+		logger.info("projectEmployeeController -> getProjectEmployeeList");
+		try {
+			List<ProjectEmployeeDto> projectEmployeeList = projectEmployeeService.getProjectEmployeeList(projectId, projectEmployeeId, page, startIndex, pageSize, sortColumn, sortDirection, filter);
+			Long totalRecords = projectEmployeeService.getTotalProjectEmployee(projectId);
+
+			ResponseList<List<ProjectEmployeeDto>> response = new ResponseList<List<ProjectEmployeeDto>>(projectEmployeeList, totalRecords, true);
+
+			return response;
+
+		} catch (Exception e) {
+			throw e;
+			//return new ResponseList<List<GLAccountDto>>(null, 0L, false);
+		}
+
+	}
+
+	public void setProjectEmployeeService(ProjectEmployeeService projectEmployeeService) {
+		this.projectEmployeeService = projectEmployeeService;
+	}
+	
+}
