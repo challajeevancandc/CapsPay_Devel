@@ -22,6 +22,10 @@ Ext.define('CapsPay.view.mainview.client.clientemployee.ClientEmployeeController
 						me.currentGrid = me.lookupReference('clientEmployeeGrid');
 						var clientHeaderCmb = Ext.ComponentQuery.query('#headerClientComboItemId')[0];
 						var formFieldValues = me.currentForm.getValues();
+						// Need to be Changed
+						var txtSsn = me.lookupReference('txtSsn').getValue();
+						var txtSsn1 = txtSsn.replace("-", "");
+						formFieldValues.ssn = txtSsn1.replace("-", "");
 						formFieldValues.clientId = clientHeaderCmb.getValue();
 						
 						
