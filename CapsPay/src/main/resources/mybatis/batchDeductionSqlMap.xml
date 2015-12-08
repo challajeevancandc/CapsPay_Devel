@@ -69,14 +69,14 @@
 		        t1.update_datetime AS updateDatetime,
 		        t1.update_user AS updateUser,
 		        COALESCE(t2.am_vendor_no, '') AS vendorNumber,
-		        COALESCE(t2.vendor_name, '') AS vendorName,
-		        COALESCE(t2.address_1, '') AS vendorAddress,
-		        COALESCE(t2.city, '') AS vendorCity,
-		        COALESCE(t2.state, '') AS vendorState,
-		        COALESCE(t2.zip, '') AS vendorZip,
-		        COALESCE(t2.country, '') AS vendorCountry,
-		        COALESCE(t4.deduction_type, '') AS deductionType,
-		        COALESCE(t4.description, '') AS description,
+	            COALESCE(t2.vendor_name, '') AS vendorName,
+	            COALESCE(t2.address_1, '') AS vendorAddress,
+	            COALESCE(t2.city, '') AS vendorCity,
+	            COALESCE(t2.state, '') AS vendorState,
+	            COALESCE(t2.zip, '') AS vendorZip,
+	            COALESCE(t2.country, '') AS vendorCountry,
+	            COALESCE(t4.deduction_type, '') AS deductionType,
+	            COALESCE(t4.description, '') AS description,
 		        t3.user_id AS userId,
 		        t1.note AS note,
 		        t1.tk1_val AS tk1Value,
@@ -98,5 +98,116 @@
 		ORDER BY t1.iddeduction_type;
 		
     </select>
+    
+    <insert id="insertTimecardFlatRateDeduction" parameterType="com.capspay.dto.batch.TimecardDeductionDto">
+		INSERT  INTO tc_timecard_deduction
+		        ( idtimecard_header,
+		          iddeduction_type,
+		          idbatch_deduction,
+		          deduction_date,
+		          amount,
+		          calculated_on,
+		          calc_by,
+		          calc_rate,
+		          idpr_vendor,
+		          deleted,
+		          update_count,
+		          create_datetime,
+		          update_datetime,
+		          update_user
+		        )
+		        SELECT  t2.idtimecard_header,
+		                #{deductionTypeId},
+		                #{batchDeductionId},
+		                #{deductionDate},
+		                #{calculateRate},
+		                0,
+		                #{calculateBy},
+		                0,
+		                #{vendorId},
+		                0,
+		                0,
+		                GETDATE(),
+		                GETDATE(),
+		                #{updateUser}
+		        FROM    tc_timecard_header t2
+		        WHERE   t2.idTimecard_header IN ( SELECT    t3.idtimecard_header
+		                                          FROM      pc_pay_card t3
+		                                          WHERE     t3.idbatch = #{batchId} );
+    </insert>
+    <update id="updateTimecardFlatRateDeduction" parameterType="com.capspay.dto.batch.TimecardDeductionDto">
+		UPDATE  tc_timecard_deduction
+		SET     iddeduction_type =  #{deductionTypeId},
+		        deduction_date = #{deductionDate},
+		        amount = #{calculateRate},
+		        calculated_on = 0 ,
+		        calc_by = #{calculateBy},
+		        calc_rate = 0 ,
+		        idpr_vendor = #{vendorId},
+		        deleted =  #{deleted},
+		        update_datetime = GETDATE() ,
+		        update_user = #{updateUser}
+		WHERE   idbatch_deduction = #{batchDeductionId}
+		        AND update_count = 0
+		        AND deleted = 0;
+    </update>
+    
+     <insert id="insertTimecardPercentageRateDeduction" parameterType="com.capspay.dto.batch.TimecardDeductionDto">
+		INSERT  INTO tc_timecard_deduction
+		        ( idtimecard_header,
+		          iddeduction_type,
+		          idbatch_deduction,
+		          is_billable_deduction,
+		          deduction_date,
+		          amount,
+		          calculated_on,
+		          calc_by,
+		          calc_rate,
+		          idpr_vendor,
+		          deleted,
+		          update_count,
+		          create_datetime,
+		          update_datetime,
+		          update_user
+		        )
+		        SELECT  t2.idtimecard_header,
+		                #{deductionTypeId},
+		                #{batchDeductionId},
+		                #{isBillableDeduction},
+		                #{deductionDate},
+		                ROUND(t2.total_gross*#{calculateRate}/100.00,4),
+		                t2.total_gross,
+		                #{calculateBy},
+		                #{calculateRate},
+		                #{vendorId},
+		                0,
+		                0,
+		                GETDATE(),
+		                GETDATE(),
+		                #{updateUser}
+		        FROM    tc_timecard_header t2
+		        WHERE   t2.idtimecard_header IN ( SELECT    t3.idtimecard_header
+		                                          FROM      pc_pay_card t3
+		                                          WHERE     t3.idbatch = #{batchId} );
+		    
+    </insert>
+    <update id="updateTimecardPercentageRateDeduction" parameterType="com.capspay.dto.batch.TimecardDeductionDto">
+		UPDATE  tc_timecard_deduction
+        SET     iddeduction_type = #{deductionTypeId},
+                deduction_date = #{deductionDate},
+                amount = ROUND(t2.total_Gross * 0 / 100, 2),
+                calculated_on = t2.total_Gross,
+                calc_by = #{calculateBy},
+                calc_rate = #{calculateRate},
+                idpr_vendor = #{vendorId},
+                deleted = #{deleted},
+                update_datetime = GETDATE(),
+                update_user = #{updateUser}
+        FROM    tc_timecard_deduction t1
+                INNER JOIN tc_timecard_header t2 ON t1.idtimecard_header = t2.idtimecard_header
+                                                    AND t1.update_count = 0
+                                                    AND t1.idbatch_deduction = #{batchDeductionId}
+                                                    AND t1.deleted = 0
+    </update>
    
 </mapper>

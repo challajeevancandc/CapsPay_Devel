@@ -8,7 +8,7 @@ Ext.define('CapsPay.view.mainview.batch.batchdeductions.BatchDeductionForm', {
 	extend : 'CapsPay.view.common.CustomForm',
 	requires : [ 'CapsPay.view.common.CustomForm' ],
 	xtype : 'batch-batchdeductionform',
-	bodyPadding : '5 10 5 10',
+	bodyPadding : '5 15 10 10',
 	autoScroll : true,
 	layout : {
 		type : 'anchor',
@@ -45,13 +45,15 @@ Ext.define('CapsPay.view.mainview.batch.batchdeductions.BatchDeductionForm', {
 			listConfig : {
 				minWidth : 250
 			},
-			bind : { 
-				store : '{deductionTypeComboList}' 
+			bind : {
+				store : '{deductionTypeComboList}'
 			},
 			valueField : 'deductionTypeId',
 			displayField : 'deductionType',
 			queryMode : 'local',
 			allowBlank : false,
+			width : '50%',
+			maxWidth : 220,
 			reference : 'deductionTypeCmb',
 			name : 'deductionTypeId',
 			listeners : {
@@ -61,7 +63,8 @@ Ext.define('CapsPay.view.mainview.batch.batchdeductions.BatchDeductionForm', {
 			xtype : 'displayfield',
 			fieldLabel : 'Description',
 			cls : 'displayfieldCls',
-			labelWidth : 90,
+			labelWidth : 130,
+			margin : '0 0 0 20',
 			reference : 'descriptionDisplayField',
 			name : 'description'
 		} ]
@@ -72,6 +75,7 @@ Ext.define('CapsPay.view.mainview.batch.batchdeductions.BatchDeductionForm', {
 		maxWidth : 220,
 		name : 'deductionDate',
 		value : new Date(),
+		allowBlank : false,
 		format : Helper.getDefaultDateFormat()
 	}, {
 		xtype : 'fieldcontainer',
@@ -84,7 +88,7 @@ Ext.define('CapsPay.view.mainview.batch.batchdeductions.BatchDeductionForm', {
 			forceSelection : true,
 			allowBlank : false,
 			width : '50%',
-			maxWidth : 300,
+			maxWidth : 220,
 			valueField : 'calcByValue',
 			displayField : 'calcByDescription',
 			queryMode : 'local',
@@ -98,7 +102,8 @@ Ext.define('CapsPay.view.mainview.batch.batchdeductions.BatchDeductionForm', {
 			fieldLabel : 'Amount / Percentage',
 			decimalPrecision : 2,
 			width : '50%',
-			labelWidth : 140,
+			labelWidth : 130,
+			minValue : 1,
 			maxWidth : 250,
 			maxLength : 16,
 			margin : '0 0 0 20',
@@ -110,37 +115,31 @@ Ext.define('CapsPay.view.mainview.batch.batchdeductions.BatchDeductionForm', {
 	}, {
 		xtype : 'fieldcontainer',
 		layout : 'hbox',
-//		anchor : '40%',
+		anchor : '100%',
 		items : [ {
-			xtype : 'fieldcontainer',
+			xtype : 'hiddenfield',
+			name : 'vendorId',
+			reference : 'txtVendorId',
+			flex : 1
+		}, {
+			xtype : 'textfield',
 			fieldLabel : 'Vendor Number',
-			layout : {
-				type : 'hbox',
-				pack : 'start',
-				align : 'stretch'
-			},
-			items : [ {
-				xtype : 'textfield',
-				name : 'vendorId',
-				reference : 'txtVendorId',
-				hidden : true,
-				flex : 1
-			}, {
-				xtype : 'textfield',
-				name : 'vendorNumber',
-				reference : 'txtVendorNumber',
-				flex : 1
-			}, {
-				xtype : 'button',
-				width : 25,
-				iconCls : 'magnifier-icon',
-				listeners : {
-					click : 'onFindVendorBtnClick'
-				}
-			} ]
-
+			name : 'vendorNumber',
+			maxWidth : 193,
+			reference : 'txtVendorNumber',
+			flex : 1
+		}, {
+			xtype : 'button',
+			width : 25,
+			margin : '0 0 0 2',
+			iconCls : 'magnifier-icon',
+			listeners : {
+				click : 'onFindVendorBtnClick'
+			}
 		}, {
 			xtype : 'displayfield',
+			margin : '0 0 0 20',
+			labelWidth : 130,
 			fieldLabel : 'Vendor Name',
 			reference : 'txtVendorName',
 			name : 'vendorName'
@@ -235,9 +234,10 @@ Ext.define('CapsPay.view.mainview.batch.batchdeductions.BatchDeductionForm', {
 		xtype : 'customtextarea',
 		fieldLabel : 'Notes',
 		anchor : '100%',
-		maxWidth : 500,
+		maxWidth : 490,
+		maxLength : 255,
 		name : 'note'
-	},{
+	}, {
 		xtype : 'container',
 		layout : 'hbox',
 		padding : '5 5 0 0',

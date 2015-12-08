@@ -8,6 +8,7 @@
     	SELECT t1.idProject AS projectId,
     		   t1.idBatch AS batchId,
     		   t1.Batch_Type AS batchType,
+    		   t1.Batch_Status AS batchStatus,
     		   cl.ideor AS eorId,
     		   CASE WHEN cl.client_type = 'VENUE'
     		   		THEN CONCAT(t1.idBatch, ' - ',FORMAT(t1.work_start_date, '%M/%d'), ' - ', LEFT(Batch_Description,10))
@@ -28,6 +29,7 @@
      	SELECT t1.idProject AS projectId,
      		   t1.idBatch AS batchId,
      		   t1.Batch_Type AS batchType,
+     		   t1.Batch_Status AS batchStatus,
      		   0 AS eorId,
      		   CONCAT(idBatch, ' - ',FORMAT(t1.work_start_date, '%M/%d'), ' - ', LEFT(Batch_Description,10)) as batchDescription,
      		   t1.Deleted as deleted,
@@ -50,6 +52,7 @@
           ,t3.ideor as eorId
           ,t1.Batch_Type as batchType
           ,t1.Batch_Description as batchDescription
+          ,t1.Batch_Status AS batchStatus
           ,t1.Deleted as deleted
           ,t1.update_count as updateCount
           ,t1.update_user as updateUser

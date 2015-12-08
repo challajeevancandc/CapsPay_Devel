@@ -10,6 +10,7 @@ public class BatchHeaderComboDto implements Serializable {
 	private Long projectId;
 	private String batchType;
 	private String batchDescription;
+	private String batchStatus;
 	private Long clientId;
 	private String clientName;
 	private Long eorId;
@@ -44,6 +45,14 @@ public class BatchHeaderComboDto implements Serializable {
 
 	public void setBatchDescription(String batchDescription) {
 		this.batchDescription = batchDescription;
+	}
+
+	public String getBatchStatus() {
+	    return batchStatus;
+	}
+
+	public void setBatchStatus(String batchStatus) {
+	    this.batchStatus = batchStatus;
 	}
 
 	public Long getClientId() {

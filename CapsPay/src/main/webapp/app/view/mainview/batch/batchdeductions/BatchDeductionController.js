@@ -4,8 +4,7 @@
  * @author kshahu
  */
 
-Ext.define(
-				'CapsPay.view.mainview.batch.batchdeductions.BatchDeductionController',
+Ext.define('CapsPay.view.mainview.batch.batchdeductions.BatchDeductionController',
 				{
 					extend : 'Ext.app.ViewController',
 					alias : 'controller.batch-batchdeduction-viewctrl',
@@ -18,12 +17,22 @@ Ext.define(
 					populateDeductionListBasedOnBatchId : function() {
 						var me = this;
 						var batchCmb = Ext.ComponentQuery.query('#headerBatchComboItemId')[0];
+						var batchStatusCmb = Ext.ComponentQuery.query('#headerBatchComboItemId')[0].getSelectedRecord().get('batchStatus');
 						var batchDeductionListStore = me.getStore('batchDeductionList');
 						if (batchCmb.getValue()) {
 							batchDeductionListStore.getProxy().setExtraParams({
 								'batchId' : batchCmb.getValue()
 							});
 							batchDeductionListStore.load();
+						}
+						var saveBtn = Ext.ComponentQuery.query('button[text="Save"]', this.getView())[0];
+						var deleteBtn = Ext.ComponentQuery.query('button[text="Delete"]', this.getView())[0];
+						if (batchStatusCmb == 'Open') {
+							saveBtn.setDisabled(false);
+							deleteBtn.setDisabled(false);
+						} else {
+							saveBtn.setDisabled(true);
+							deleteBtn.setDisabled(true);
 						}
 					},
 					onDeductionTypeSelect : function(field, record, eOpts) {

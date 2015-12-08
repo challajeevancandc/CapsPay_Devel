@@ -132,16 +132,16 @@ public class Batch implements Serializable {
 	@Column(name = "process_status")
 	private String processStatus;
 
-	@Column(name = "checkMemo")
+	@Column(name = "check_memo")
 	private String checkMemo;
 
-	@Column(name = "checkPayPeriodOverride")
+	@Column(name = "check_pay_period_override")
 	private String checkPayPeriodOverride;
 
-	@Column(name = "isInternalUse")
+	@Column(name = "is_internal_use")
 	private Integer isInternalUse;
 
-	@Column(name = "isRxdFromClient")
+	@Column(name = "is_rxd_from_client")
 	private Integer isRxdFromClient;
 
 	@Column(name = "is_etc_batch")
@@ -160,10 +160,10 @@ public class Batch implements Serializable {
 	private Integer updateCount = 0;
 
 	@Column(name = "update_datetime")
-	private Date updateDatetime = new Date();
+	private Date updateDatetime;
 	
 	@Column(name = "create_datetime", updatable = false)
-	private Date createDatetime = new Date();
+	private Date createDatetime;
 
 	@Column(name = "update_user")
 	private Long updateUser;

@@ -12,6 +12,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import com.capspay.dao.batch.BatchDeductionDao;
 import com.capspay.dto.batch.BatchDeductionDto;
+import com.capspay.dto.batch.TimecardDeductionDto;
 import com.capspay.dto.setup.DeductionTypeDto;
 import com.capspay.model.batch.BatchDeduction;
 import com.capspay.service.batch.BatchDeductionService;
@@ -21,62 +22,86 @@ import com.capspay.service.common.ConcurrencyControllServiceUtility;
 @Service(value = "batchDeductionService")
 public class BatchDeductionServiceImpl extends ConcurrencyControllServiceUtility implements BatchDeductionService {
 
-	private static final Logger logger = LoggerFactory.getLogger(BatchDeductionServiceImpl.class);
+    private static final Logger logger = LoggerFactory.getLogger(BatchDeductionServiceImpl.class);
 
-	@Autowired
-	private BatchDeductionDao batchDeductionDao;
+    @Autowired
+    private BatchDeductionDao batchDeductionDao;
 
-	@Override
-	public List<DeductionTypeDto> getDeductionTypeComboList(String lookup, Integer isUnionDeduction, Integer isAllowForBatch, Integer isAllowForTc, Integer isRestrictToClient) throws Exception {
-		logger.info("BatchDeductionServiceImpl -> getDeductionTypeComboList");
-		try {
-			return this.batchDeductionDao.getDeductionTypeComboList(lookup, isUnionDeduction, isAllowForBatch, isAllowForTc, isRestrictToClient);
-		} catch (Exception e) {
-			e.printStackTrace();
-			throw e;
+    @Override
+    public List<DeductionTypeDto> getDeductionTypeComboList(String lookup, Integer isUnionDeduction, Integer isAllowForBatch, Integer isAllowForTc, Integer isRestrictToClient) throws Exception {
+	logger.info("BatchDeductionServiceImpl -> getDeductionTypeComboList");
+	try {
+	    return this.batchDeductionDao.getDeductionTypeComboList(lookup, isUnionDeduction, isAllowForBatch, isAllowForTc, isRestrictToClient);
+	} catch (Exception e) {
+	    e.printStackTrace();
+	    throw e;
+	}
+    }
+
+    @Override
+    public List<BatchDeductionDto> getBatchDeductionList(final Long batchId) throws Exception {
+	logger.info("BatchDeductionServiceImpl -> getBatchDeductionList");
+	try {
+	    return this.batchDeductionDao.getBatchDeductionList(batchId);
+	} catch (Exception e) {
+	    e.printStackTrace();
+	    throw e;
+	}
+    }
+
+    @Override
+    public BatchDeductionDto saveOrUpdateBatchDeduction(BatchDeductionDto batchDeductionDto) throws Exception {
+	logger.info("BatchDeductionServiceImpl -> saveOrUpdateBatchDeduction");
+	try {
+	    BatchDeduction batchDeduction = new BatchDeduction();
+	    TimecardDeductionDto timecardDeductionDto = new TimecardDeductionDto();
+
+	    // Concurrency Control
+	    if (batchDeductionDto.getBatchDeductionId() != null && batchDeductionDto.getBatchDeductionId() > 0) {
+		batchDeduction = getEntityById(BatchDeduction.class, batchDeductionDto.getBatchDeductionId());
+		checkConcurrencyControl(batchDeduction.getUpdateCount(), batchDeductionDto.getUpdateCount());
+	    }
+
+	    // Save/Update Batch Deduction
+	    BeanUtils.copyProperties(batchDeductionDto, batchDeduction);
+	    if (batchDeductionDto.getBatchDeductionId() == null || batchDeductionDto.getBatchDeductionId() < 1) {
+		batchDeduction.setBatchDeductionId(null);
+		batchDeduction.setCreateDatetime(new Date());
+		batchDeduction.setUpdateCount(0);
+	    } else {
+		batchDeduction.setUpdateCount(batchDeductionDto.getUpdateCount() + 1);
+	    }
+	    batchDeduction.setUpdateDatetime(new Date());
+	    batchDeduction = this.batchDeductionDao.saveOrUpdateBatchDeduction(batchDeduction);
+
+	    // Save/Update Time card Deductions
+	    BeanUtils.copyProperties(batchDeduction, timecardDeductionDto);
+
+	    if (batchDeductionDto.getCalculateBy().equalsIgnoreCase("F")) {
+		// if Calculated by Flat
+		if (batchDeductionDto.getBatchDeductionId() == null) {
+		    this.batchDeductionDao.insertTimecardFlatRateDeduction(timecardDeductionDto);
+		} else {
+		    this.batchDeductionDao.updateTimecardFlatRateDeduction(timecardDeductionDto);
 		}
-	}
-
-	@Override
-	public List<BatchDeductionDto> getBatchDeductionList(final Long batchId) throws Exception {
-		logger.info("BatchDeductionServiceImpl -> getBatchDeductionList");
-		try {
-			return this.batchDeductionDao.getBatchDeductionList(batchId);
-		} catch (Exception e) {
-			e.printStackTrace();
-			throw e;
+	    } else {
+		// if Calculated by Percentage
+		if (batchDeductionDto.getBatchDeductionId() == null) {
+		    this.batchDeductionDao.insertTimecardPercentageRateDeduction(timecardDeductionDto);
+		} else {
+		    this.batchDeductionDao.updateTimecardPercentageRateDeduction(timecardDeductionDto);
 		}
+	    }
+	    BeanUtils.copyProperties(batchDeduction, batchDeductionDto);
+	    return batchDeductionDto;
+	} catch (Exception e) {
+	    e.printStackTrace();
+	    throw e;
 	}
+    }
 
-	@Override
-	public BatchDeductionDto saveOrUpdateBatchDeduction(BatchDeductionDto batchDeductionDto) throws Exception {
-		logger.info("BatchDeductionServiceImpl -> saveOrUpdateBatchDeduction");
-		try {
-			BatchDeduction batchDeduction = new BatchDeduction();
-			if (batchDeductionDto.getBatchDeductionId() != null && batchDeductionDto.getBatchDeductionId() > 0) {
-				batchDeduction = getEntityById(BatchDeduction.class, batchDeductionDto.getBatchDeductionId());
-				checkConcurrencyControl(batchDeduction.getUpdateCount(), batchDeductionDto.getUpdateCount());
-			}
-			BeanUtils.copyProperties(batchDeductionDto, batchDeduction);
-			if (batchDeductionDto.getBatchDeductionId() == null || batchDeductionDto.getBatchDeductionId() < 1) {
-				batchDeduction.setBatchDeductionId(null);
-				batchDeduction.setCreateDatetime(new Date());
-				batchDeduction.setUpdateCount(0);
-			} else {
-				batchDeduction.setUpdateCount(batchDeductionDto.getUpdateCount() + 1);
-			}
-			batchDeduction.setUpdateDatetime(new Date());
-			batchDeduction = this.batchDeductionDao.saveOrUpdateBatchDeduction(batchDeduction);
-			BeanUtils.copyProperties(batchDeduction, batchDeductionDto);
-			return batchDeductionDto;
-		} catch (Exception e) {
-			e.printStackTrace();
-			throw e;
-		}
-	}
-	
-	public void setBatchDeductionDao(BatchDeductionDao batchDeductionDao) {
-		this.batchDeductionDao = batchDeductionDao;
-	}
+    public void setBatchDeductionDao(BatchDeductionDao batchDeductionDao) {
+	this.batchDeductionDao = batchDeductionDao;
+    }
 
 }
