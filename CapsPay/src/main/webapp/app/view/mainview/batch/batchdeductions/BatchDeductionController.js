@@ -13,7 +13,7 @@ Ext.define('CapsPay.view.mainview.batch.batchdeductions.BatchDeductionController
 					 * functionality on respective button click
 					 */
 					mixins : [ 'CapsPay.util.CommonToolbarFunction' ],
-					requires : [ 'CapsPay.view.mainview.batch.batchdeductions.VendorSearchWin' ],
+					requires : [ 'CapsPay.view.mainview.batch.batchdeductions.VendorSearchWindow' ],
 					populateDeductionListBasedOnBatchId : function() {
 						var me = this;
 						var batchCmb = Ext.ComponentQuery.query('#headerBatchComboItemId')[0];
@@ -51,8 +51,8 @@ Ext.define('CapsPay.view.mainview.batch.batchdeductions.BatchDeductionController
 					},
 					onFindVendorBtnClick : function(btn) {
 						//To Open the vendor search window
-						var me = this ;
-						var vendorSearchWindow = Ext.create('CapsPay.view.adminview.setup.contractuniondeductions.DeductionVendorSearchWindow');
+						var me = this ; 
+						var vendorSearchWindow = Ext.create('CapsPay.view.mainview.batch.batchdeductions.VendorSearchWindow');
 						var vendorSearchViewController = vendorSearchWindow.getController();
 						var eorCmb = Ext.ComponentQuery.query('#headerEorComboItemId')[0];
 						if (me.lookupReference('txtVendorNumber').getValue()) {
@@ -83,6 +83,7 @@ Ext.define('CapsPay.view.mainview.batch.batchdeductions.BatchDeductionController
 						var batchHeaderCmb = Ext.ComponentQuery.query('#headerBatchComboItemId')[0];
 						var formFieldValues = me.currentForm.getValues();
 						formFieldValues.batchId = batchHeaderCmb.getValue();
+						formFieldValues.vendorName = this.lookupReference('txtVendorName').getValue();
 						if (me.lookupReference('deductionTypeCmb')) {
 							formFieldValues.deductionType = me.lookupReference('deductionTypeCmb').getRawValue();
 							formFieldValues.description = me.lookupReference('deductionTypeCmb').getSelectedRecord().get('description');
