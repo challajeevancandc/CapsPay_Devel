@@ -13,7 +13,6 @@ import com.capspay.dao.client.AccruedFringeDao;
 import com.capspay.dto.client.AccruedFringeDto;
 import com.capspay.service.client.AccruedFringeService;
 
-
 @Service("accruedFringeService")
 @Transactional
 public class AccruedFringeServiceImpl implements AccruedFringeService {
@@ -24,11 +23,15 @@ public class AccruedFringeServiceImpl implements AccruedFringeService {
 	AccruedFringeDao accruedFringeDao;
 
 	@Override
-	public List<AccruedFringeDto> getAccruedFringeList(Long eorId, Long clientId, Long fringeTypeId) throws Exception {
+	public List<AccruedFringeDto> getAccruedFringeList(Long eorId, Long clientId, Long fringeTypeId, Integer isPending) throws Exception {
 		logger.info("AccruedFringeServiceImpl -> getAccruedFringeList");
 		List<AccruedFringeDto> accruedFringeDtoList = new ArrayList<AccruedFringeDto>();
 		try {
-			accruedFringeDtoList = accruedFringeDao.getAccruedFringeList(eorId, clientId, fringeTypeId);
+			if (isPending == 1) {
+				accruedFringeDtoList = accruedFringeDao.getPendingAccruedFringeList(eorId, clientId, fringeTypeId);
+			} else {
+				accruedFringeDtoList = accruedFringeDao.getAccruedFringeList(eorId, clientId, fringeTypeId);
+			}
 			return accruedFringeDtoList;
 		} catch (Exception e) {
 			e.printStackTrace();
@@ -36,5 +39,8 @@ public class AccruedFringeServiceImpl implements AccruedFringeService {
 		}
 	}
 
-	
+	public void setAccruedFringeDao(AccruedFringeDao accruedFringeDao) {
+		this.accruedFringeDao = accruedFringeDao;
+	}
+
 }

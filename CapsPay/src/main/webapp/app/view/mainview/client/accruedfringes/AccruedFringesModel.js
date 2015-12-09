@@ -12,7 +12,7 @@ Ext.define('CapsPay.view.mainview.client.accruedfringes.AccruedFringesModel', {
 	stores : {
 		accruedFringesList : {
 			model : 'CapsPay.model.client.AccruedFringes',
-			autoLoad : false,
+			autoLoad : true,
 			proxy : {
 				type : 'ajax',
 				url : 'accruedFringeController/getAccruedFringeList',
