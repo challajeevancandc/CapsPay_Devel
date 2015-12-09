@@ -12,10 +12,14 @@ Ext.define('CapsPay.view.mainview.client.clientemployee.ClientEmployeeController
 					populateClientEmployeeListBasedUponClient : function() {
 						var clientCmb = Ext.ComponentQuery.query('#headerClientComboItemId')[0];
 						var clientEmployeeListStore = this.getStore('clientEmployeeList');
+						var saveBtn = Ext.ComponentQuery.query('button[text="Save"]', this.getView())[0];
+						var deleteBtn = Ext.ComponentQuery.query('button[text="Delete"]', this.getView())[0];
 						// load cost group combo based on eor selection header combo
 						Helper.getStoreRecordsBasedUponId(clientEmployeeListStore, clientCmb);
+						saveBtn.setDisabled(true);
+						deleteBtn.setDisabled(true);
 					},
-					// SAve Button
+					// Save Button
 					onSaveBtnClick : function(btn) {
 						var me = this;
 						me.currentForm = me.lookupReference('clientEmployeeForm');

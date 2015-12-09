@@ -126,7 +126,7 @@ Ext.define('CapsPay.model.project.ProjectBatchFee', {
 			},
 			{
 				name : 'userId',
-				type : 'int'
+				type : 'string'
 			},
 			{
 				name : 'updateCount',

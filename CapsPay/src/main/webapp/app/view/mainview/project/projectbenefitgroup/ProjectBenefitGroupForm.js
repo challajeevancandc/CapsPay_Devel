@@ -49,8 +49,8 @@ Ext.define('CapsPay.view.mainview.project.projectbenefitgroup.ProjectBenefitGrou
 					listConfig : {
 						minWidth : 200
 					},
-					width : '35%',
-					maxWidth : 350,
+					width : '25%',
+					maxWidth : 250,
 					labelWidth : 130,
 					queryMode : 'local',
 					reference : 'benefitGroupCmb',
@@ -71,7 +71,6 @@ Ext.define('CapsPay.view.mainview.project.projectbenefitgroup.ProjectBenefitGrou
 				}
 				]
 			},
-
 			{
 				xtype : 'customtextfield',
 				fieldLabel : 'Benefit Group Id',

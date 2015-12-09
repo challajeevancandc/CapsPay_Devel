@@ -148,7 +148,7 @@ Ext.define('CapsPay.view.mainview.project.projectcontract.ProjectContractControl
 								if (record.copyTargetHasContracts == true) {
 									Ext.Msg.show({
 									    title:'Overwrite Project contracts?',
-									    message: 'The target Project already has contracts. If you click OK, they will be deleted and these will be copied.',
+									    message: 'The target Project already has contracts. If you click YES, they will be deleted and these will be copied.',
 									    buttons: Ext.Msg.YESNO,
 									    icon: Ext.Msg.QUESTION,
 									    fn: function(btn) {
