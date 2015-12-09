@@ -7,23 +7,52 @@
 Ext.define('CapsPay.view.mainview.batch.batchfee.BatchFeeController', {
 	extend : 'Ext.app.ViewController',
 	/*
-	 * this mixin provides the save/delete/update/clear/refresh
-	 * functionality on respective button click
+	 * this mixin provides the save/delete/update/clear/refresh functionality on
+	 * respective button click
 	 */
 	mixins : [ 'CapsPay.util.CommonToolbarFunction' ],
 	alias : 'controller.batch-batchfee-viewctrl',
-
+	populateFeeListBasedOnBatchId : function() {
+		var me = this;
+		var batchCmb = Ext.ComponentQuery.query('#headerBatchComboItemId')[0];
+		var saveBtn = Ext.ComponentQuery.query('button[text="Save"]', me.getView())[0];
+		var deleteBtn = Ext.ComponentQuery.query('button[text="Delete"]', me.getView())[0];
+		var batchFeeListStore = me.getStore('batchFeeList');
+		if (batchCmb.getValue()) {
+			batchFeeListStore.getProxy().setExtraParams({
+				'batchId' : batchCmb.getValue()
+			});
+			batchFeeListStore.load(function(records, operation, success) {
+				if (success) {
+					deleteBtn.setDisabled(true);
+					if (batchFeeListStore.getCount() > 0) {
+						var selectedRecord = batchFeeListStore.getAt(0);
+						if (selectedRecord.get('batchStatus') == 'Open') {
+							saveBtn.setDisabled(false);
+						} else {
+							saveBtn.setDisabled(true);
+						}
+					}
+				}
+			});
+		}
+	},
 	// On Grid Data selection populate detail form
 	onGridRecordSelect : function(view, selectedRecord, item, index, event) {
+		var me = this;
+		var saveBtn = Ext.ComponentQuery.query('button[text="Save"]', me.getView())[0];
+		var deleteBtn = Ext.ComponentQuery.query('button[text="Delete"]', me.getView())[0];
+
 		if (selectedRecord != undefined) {
-			var me = this;
-			// Getting the current form object
 			me.currentForm = me.lookupReference(me.getView().formReference);
-			// load record in form
 			me.currentForm.loadRecord(selectedRecord);
-			// calling me mixin function to enable the toolbar
-			// buttons like save/delete/duplicate
-			me.enableButtonsOnRecordSelection(me.currentForm);
+		}
+		if (selectedRecord.get('batchStatus') == 'Open') {
+			saveBtn.setDisabled(false);
+			deleteBtn.setDisabled(false);
+		} else {
+			saveBtn.setDisabled(true);
+			deleteBtn.setDisabled(true);
 		}
 	},
 	onSaveBtnClick : function(btn) {
@@ -44,17 +73,6 @@ Ext.define('CapsPay.view.mainview.batch.batchfee.BatchFeeController', {
 			} else { // new record saving
 				me.saveFormDetails(me.currentGrid, me.currentForm, formFieldValues, false);
 			}
-		}
-	},
-	populateFeeListBasedOnBatchId : function() {
-		var me = this;
-		var batchCmb = Ext.ComponentQuery.query('#headerBatchComboItemId')[0];
-		var batchFeeListStore = me.getStore('batchFeeList');
-		if (batchCmb.getValue()) {
-			batchFeeListStore.getProxy().setExtraParams({
-				'batchId' : batchCmb.getValue()
-			});
-			batchFeeListStore.load();
 		}
 	}
 });

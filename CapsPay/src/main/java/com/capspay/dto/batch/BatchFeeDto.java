@@ -81,6 +81,7 @@ public class BatchFeeDto implements Serializable {
 	private Integer tk8Required;
 	private Integer tk9Required;
 	private Integer tk10Required;
+	private String batchStatus;
 	
 	/*private BigDecimal minimumInvoiceAmount;
 	private BigDecimal minimumPersonInvoiceAmount;
@@ -610,6 +611,14 @@ public class BatchFeeDto implements Serializable {
 
 	public void setTk10Required(Integer tk10Required) {
 		this.tk10Required = tk10Required;
+	}
+
+	public String getBatchStatus() {
+		return batchStatus;
+	}
+
+	public void setBatchStatus(String batchStatus) {
+		this.batchStatus = batchStatus;
 	}
 	
 }
