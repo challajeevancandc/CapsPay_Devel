@@ -88,11 +88,13 @@
 		        t1.tk7_val AS tk7Value,
 		        t1.tk8_val AS tk8Value,
 		        t1.tk9_val AS tk9Value,
-		        t1.tk10_val AS tk10Value
+		        t1.tk10_val AS tk10Value,
+		        t5.batch_status AS batchStatus
 		FROM    pa_batch_deduction t1
 		        LEFT JOIN pr_vendor t2 ON t2.idpr_vendor = t1.idpr_vendor
 		        LEFT JOIN sys_security_user t3 ON t3.idsecurity_user = t1.update_user
 		        LEFT JOIN pr_deduction_type t4 ON t4.iddeduction_type = t1.iddeduction_type
+		        LEFT JOIN pa_batch t5 ON t5.idbatch = t1.idbatch
 		WHERE   t1.idbatch = #{batchId}
 		        AND t1.deleted = 0
 		ORDER BY t1.iddeduction_type;
@@ -157,7 +159,6 @@
 		        ( idtimecard_header,
 		          iddeduction_type,
 		          idbatch_deduction,
-		          is_billable_deduction,
 		          deduction_date,
 		          amount,
 		          calculated_on,
@@ -173,7 +174,6 @@
 		        SELECT  t2.idtimecard_header,
 		                #{deductionTypeId},
 		                #{batchDeductionId},
-		                #{isBillableDeduction},
 		                #{deductionDate},
 		                ROUND(t2.total_gross*#{calculateRate}/100.00,4),
 		                t2.total_gross,

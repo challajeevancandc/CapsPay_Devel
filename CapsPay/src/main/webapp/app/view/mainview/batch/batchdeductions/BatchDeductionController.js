@@ -17,17 +17,38 @@ Ext.define('CapsPay.view.mainview.batch.batchdeductions.BatchDeductionController
 					populateDeductionListBasedOnBatchId : function() {
 						var me = this;
 						var batchCmb = Ext.ComponentQuery.query('#headerBatchComboItemId')[0];
-						var batchStatusCmb = Ext.ComponentQuery.query('#headerBatchComboItemId')[0].getSelectedRecord().get('batchStatus');
+						var saveBtn = Ext.ComponentQuery.query('button[text="Save"]', me.getView())[0];
+						var deleteBtn = Ext.ComponentQuery.query('button[text="Delete"]', me.getView())[0];
 						var batchDeductionListStore = me.getStore('batchDeductionList');
 						if (batchCmb.getValue()) {
 							batchDeductionListStore.getProxy().setExtraParams({
 								'batchId' : batchCmb.getValue()
 							});
-							batchDeductionListStore.load();
+							batchDeductionListStore.load(function(records,operation,success) {
+								if (success) {
+									deleteBtn.setDisabled(true);
+									if (batchDeductionListStore.getCount() > 0) {
+										var selectedRecord = batchDeductionListStore.getAt(0);
+										if (selectedRecord.get('batchStatus') == 'Open') {
+											saveBtn.setDisabled(false);
+										} else {
+											saveBtn.setDisabled(true);
+										}
+									}
+								}
+							});
 						}
-						var saveBtn = Ext.ComponentQuery.query('button[text="Save"]', this.getView())[0];
-						var deleteBtn = Ext.ComponentQuery.query('button[text="Delete"]', this.getView())[0];
-						if (batchStatusCmb == 'Open') {
+					},
+					onGridRecordSelect : function(view, selectedRecord, item, index, event) {
+						var me = this;
+						var saveBtn = Ext.ComponentQuery.query('button[text="Save"]', me.getView())[0];
+						var deleteBtn = Ext.ComponentQuery.query('button[text="Delete"]', me.getView())[0];
+						
+						if (selectedRecord != undefined) {
+							me.currentForm = me.lookupReference(me.getView().formReference);
+							me.currentForm.loadRecord(selectedRecord);
+						}
+						if (selectedRecord.get('batchStatus')  == 'Open') {
 							saveBtn.setDisabled(false);
 							deleteBtn.setDisabled(false);
 						} else {
@@ -41,11 +62,11 @@ Ext.define('CapsPay.view.mainview.batch.batchdeductions.BatchDeductionController
 						}
 						this.setDefaultValue(record);
 					},
-					setDefaultValue :  function(record){
-						if(record.get('calculateBy') != undefined && record.get('calculateBy').toString().length > 0){
+					setDefaultValue :  function(record) {
+						if (record.get('calculateBy') != undefined && record.get('calculateBy').toString().length > 0) {
 							this.lookupReference('calculateByField').setValue(record.get('calculateBy'));
 						}
-						if(record.get('calculateRate') != undefined && record.get('calculateRate').toString().length > 0){
+						if (record.get('calculateRate') != undefined && record.get('calculateRate').toString().length > 0) {
 							this.lookupReference('calculateRateField').setValue(record.get('calculateRate'));
 						}
 					},
@@ -75,6 +96,7 @@ Ext.define('CapsPay.view.mainview.batch.batchdeductions.BatchDeductionController
 				    	// pass parent controller to pop up window
 						vendorSearchViewController.parentViewController = me;
 					},
+					
 					// Saving/Updating the form
 					onSaveBtnClick : function(btn) {
 						var me = this;
@@ -97,6 +119,5 @@ Ext.define('CapsPay.view.mainview.batch.batchdeductions.BatchDeductionController
 								me.saveFormDetails(me.currentGrid, me.currentForm, formFieldValues, false);
 							}
 						}
-						
 					}
 				});
