@@ -41,7 +41,7 @@ Ext.define('CapsPay.view.adminview.setup.contractunions.ContractUnionController'
 			copyBtn.setDisabled(false);
 			me.lookupReference('formContractNameCombo').setDisabled(false);
 			me.lookupReference('unionToCopyCombo').setDisabled(false);
-			me.lookupReference('unionLocalCombo').setDisabled(false);
+//			me.lookupReference('unionLocalCombo').setDisabled(false);
 			me.getMissingContractUnionLocalsByContractId(rec.get('contractId'),false);
 		}
 		else {
@@ -51,6 +51,16 @@ Ext.define('CapsPay.view.adminview.setup.contractunions.ContractUnionController'
 			me.lookupReference('unionToCopyCombo').setDisabled(true);
 			//this.lookupReference('unionLocalCombo').setDisabled(true);
 			me.getMissingContractUnionLocalsByContractId(me.selectedContractUnion.get('contractId'),true);
+		}
+	},
+	onFormUnionLocalSelect : function(cmb,rec,eOpts) {
+		var me = this;
+		var saveBtn = Ext.ComponentQuery.query('button[text="Save"]', this.getView())[0];
+		var unionLocalId = me.lookupReference('unionLocalCombo').getValue();
+		if (unionLocalId) {
+			saveBtn.setDisabled(false);
+		} else {
+			saveBtn.setDisabled(true);
 		}
 	},
 	
@@ -103,11 +113,13 @@ Ext.define('CapsPay.view.adminview.setup.contractunions.ContractUnionController'
 			
 			// find the copy button
 			var copyBtn = Ext.ComponentQuery.query('button[text="Copy"]', me.getView())[0];
+			var saveBtn = Ext.ComponentQuery.query('button[text="Save"]', me.getView())[0];
 			// find the move button
 			var moveBtn = Ext.ComponentQuery.query('button[text="Move"]', me.getView())[0];
 			//disabling copy and move button
 			copyBtn.setDisabled(true);
 			moveBtn.setDisabled(true);
+			saveBtn.setDisabled(true);
 			me.lookupReference('formContractNameCombo').setDisabled(false);
 			me.lookupReference('unionToCopyCombo').setDisabled(true);
 			me.lookupReference('unionLocalCombo').setDisabled(true);
