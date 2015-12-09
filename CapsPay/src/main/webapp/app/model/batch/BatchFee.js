@@ -130,6 +130,10 @@ Ext.define('CapsPay.model.batch.BatchFee', {
 				convert : function(v, record) {
 					return Ext.util.Format.date(new Date(record.data.updateDatetime), Helper.getDefaultDateTimeFormat());
 				}
-			} ]
+			},
+			{
+				name : 'batchStatus',
+				type : 'string'
+			}]
 
 });

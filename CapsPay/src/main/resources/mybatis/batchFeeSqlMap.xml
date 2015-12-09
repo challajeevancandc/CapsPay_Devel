@@ -94,7 +94,8 @@
 		        COALESCE(tks.TK7_Req, '0') AS tk7Required,
 		        COALESCE(tks.TK8_Req, '0') AS tk8Required,
 		        COALESCE(tks.TK9_Req, '0') AS tk9Required,
-		        COALESCE(tks.TK10_Req, '0') AS tk10Required
+		        COALESCE(tks.TK10_Req, '0') AS tk10Required,
+		        ba.batch_status AS batchStatus
 		FROM    pa_batch_fee bf
 		        INNER JOIN pa_batch ba ON bf.idBatch = ba.idBatch
 		        INNER JOIN cl_project pr ON ba.idProject = pr.idProject
