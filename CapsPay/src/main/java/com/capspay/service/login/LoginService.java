@@ -2,6 +2,7 @@ package com.capspay.service.login;
 
 import java.util.List;
 
+import com.capspay.dto.login.ForgotPasswordDto;
 import com.capspay.dto.login.ResetPasswordDto;
 import com.capspay.dto.login.SystemSecurityQuestionDto;
 import com.capspay.dto.security.UserDto;
@@ -12,4 +13,5 @@ public interface LoginService {
 	UserDto changePassword(ResetPasswordDto resetPasswordDetails) throws Exception;
 	List<SystemSecurityQuestionDto> getSystemSecurityQuestionList() throws Exception;
 	SystemSecurityQuestionDto getSecurityQuestionsForUser(String userId) throws Exception;
+	boolean forgotPassword(ForgotPasswordDto forgotPasswordDto) throws Exception;
 }

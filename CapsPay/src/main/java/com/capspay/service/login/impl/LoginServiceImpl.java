@@ -4,6 +4,7 @@ package com.capspay.service.login.impl;
 import java.security.NoSuchAlgorithmException;
 import java.util.Date;
 import java.util.List;
+import java.util.Random;
 
 import org.apache.commons.lang.RandomStringUtils;
 import org.slf4j.Logger;
@@ -15,6 +16,7 @@ import org.springframework.util.StringUtils;
 
 import com.capspay.dao.login.LoginDao;
 import com.capspay.dao.security.UserDao;
+import com.capspay.dto.login.ForgotPasswordDto;
 import com.capspay.dto.login.PasswordHistoryDto;
 import com.capspay.dto.login.ResetPasswordDto;
 import com.capspay.dto.login.SystemMessageDto;
@@ -23,6 +25,7 @@ import com.capspay.dto.security.UserDto;
 import com.capspay.model.security.SecurityUserHistory;
 import com.capspay.model.security.User;
 import com.capspay.service.login.LoginService;
+import com.capspay.service.security.UserService;
 import com.capspay.utils.ApplicationConstants;
 import com.capspay.utils.CapsPayCache;
 import com.capspay.utils.PasswordEncryptionService;
@@ -38,6 +41,9 @@ public class LoginServiceImpl implements LoginService {
 	
 	@Autowired
 	UserDao userDao;
+	
+	@Autowired
+	UserService userService;
 	
 	@Override
 	public UserDto verifyUserCredentials(final String userName, final String password) throws Exception {
@@ -152,8 +158,47 @@ public class LoginServiceImpl implements LoginService {
 	public SystemSecurityQuestionDto getSecurityQuestionsForUser(final String userId) throws Exception {
 	
 		logger.info("LoginServiceImpl -> getSecurityQuestionsForUser");
-
+		try {
+			// Get all 3 security questions set by user.
+			List<SystemSecurityQuestionDto> userSecurityQuestionList =  loginDao.getSecurityQuestionsForUser(userId);
+			
+			if (userSecurityQuestionList != null && !userSecurityQuestionList.isEmpty()) {
+				// if user has set the security questions, return one security questions randomly
+				Random ran = new Random();
+				return userSecurityQuestionList.get(ran.nextInt(3));
+			}
+		} catch (Exception e) {
+			e.printStackTrace();
+			throw e;
+		}
 		return null;
+	}
+	
+	@Override
+	public boolean forgotPassword(ForgotPasswordDto forgotPasswordDto) throws Exception {
+		User user = loginDao.forgotPassword(forgotPasswordDto.getUserId(), forgotPasswordDto.getSecurityQuestionId());
+		
+		if (user != null) {
+			// encrypt the security answer entered by user
+			final String encryptedSecurityAnswer = PasswordEncryptionService.getSHA512SecurePassword(forgotPasswordDto.getSecurityAnswer(), user.getSalt());
+			
+			// compare with security answers setup by user 
+			if (user.getSecurityAnswer1().equals(encryptedSecurityAnswer) || user.getSecurityAnswer2().equals(encryptedSecurityAnswer) || user.getSecurityAnswer3().equals(encryptedSecurityAnswer)) {
+				
+				// generate one time password 
+				final String otp = RandomStringUtils.random(10, true, true);
+				
+				// reset password using OTP
+				user.setSalt(PasswordEncryptionService.getSalt());
+				user.setPasswordHash(PasswordEncryptionService.getSHA512SecurePassword(otp, user.getSalt()));
+				userDao.saveOrUpdateUser(user);
+				
+				// send one time password to user's email
+				userService.sendResetPassword(user.getEmail(), ApplicationConstants.EMPTY_STRING, user.getUserId(), otp);
+				return true;
+			}
+		}
+		return false;
 	}
 	private UserDto validateUser(UserDto userDto, final String password, boolean isChangePassword) {
 		

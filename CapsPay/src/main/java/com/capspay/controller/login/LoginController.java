@@ -12,6 +12,7 @@ import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.capspay.dto.login.ForgotPasswordDto;
 import com.capspay.dto.login.LoginCredentialsDto;
 import com.capspay.dto.login.ResetPasswordDto;
 import com.capspay.dto.login.ResetPasswordStrDto;
@@ -80,5 +81,18 @@ public class LoginController implements Serializable {
 		
 		UserDto userDto = loginService.changePassword(resetPasswordDetails);
 		return userDto;
+	}
+	
+	@RequestMapping(value = "/loginController/getSecurityQuestionsForUser", method = RequestMethod.GET)
+	public @ResponseBody
+	SystemSecurityQuestionDto getSecurityQuestionsForUser(final String userId) throws Exception {
+		logger.info("LoginController -> getSystemSecurityQuestionList");
+		return loginService.getSecurityQuestionsForUser(userId);
+	}
+	
+	@RequestMapping(value = "/loginController/forgetPassword", method = RequestMethod.POST, headers = "Accept=application/json")
+	@ResponseBody
+	public boolean forgetPassword(@RequestBody ForgotPasswordDto forgotPasswordDto) throws Exception {
+		return loginService.forgotPassword(forgotPasswordDto);
 	}
 }
