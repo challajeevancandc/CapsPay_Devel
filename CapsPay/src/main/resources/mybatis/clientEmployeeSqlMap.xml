@@ -18,9 +18,12 @@
 		        t1.deleted AS deleted,
 		        t1.update_count AS updateCount,
 		        t1.update_user AS updateUser,
-		        t1.ideor_employee AS eorEmployeeId
+		        t1.ideor_employee AS eorEmployeeId,
+		        t1.update_datetime AS updateDatetime,
+			    ssu.user_id AS userId
 		FROM    em_employee t1
-		WHERE   deleted = 0
+				LEFT OUTER JOIN dbo.sys_security_user ssu ON ssu.idsecurity_user = t1.update_user
+		WHERE   t1.deleted = 0
 		        AND t1.idclient = #{clientId}
 		ORDER BY ${orderCols}
 		       OFFSET #{startIndex} ROWS 
