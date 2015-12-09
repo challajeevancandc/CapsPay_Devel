@@ -45,7 +45,8 @@ public class AccruedFringeDto implements Serializable {
 	private String projectName;
 	private String fringeType;
 	private String batchId;
-	
+	private Long projectId;
+	private String payTypeCode;
 
 	public Long getAccruedFringeId() {
 		return accruedFringeId;
@@ -333,6 +334,22 @@ public class AccruedFringeDto implements Serializable {
 
 	public void setBatchId(String batchId) {
 		this.batchId = batchId;
+	}
+
+	public Long getProjectId() {
+		return projectId;
+	}
+
+	public void setProjectId(Long projectId) {
+		this.projectId = projectId;
+	}
+
+	public String getPayTypeCode() {
+		return payTypeCode;
+	}
+
+	public void setPayTypeCode(String payTypeCode) {
+		this.payTypeCode = payTypeCode;
 	}
 
 }

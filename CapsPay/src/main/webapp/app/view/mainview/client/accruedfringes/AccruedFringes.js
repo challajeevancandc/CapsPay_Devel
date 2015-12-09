@@ -68,7 +68,11 @@ Ext.define('CapsPay.view.mainview.client.accruedfringes.AccruedFringes',
 			labelSeparator : '',
 			margin : '0 0 0 10',
 			inputValue : 1,
-			uncheckedValue : 0
+			uncheckedValue : 0,
+			reference : 'cbIsShowAllClients',
+			listeners : {
+				change : 'onShowAllClientsChecked'
+			}
 		}, {
 			xtype : 'checkbox',
 			fieldLabel : 'Show Pending',
@@ -78,7 +82,11 @@ Ext.define('CapsPay.view.mainview.client.accruedfringes.AccruedFringes',
 			labelSeparator : '',
 			margin : '0 0 0 10',
 			inputValue : 1,
-			uncheckedValue : 0
+			uncheckedValue : 0,
+			reference : 'cbIsShowPending',
+			listeners : {
+				change : 'onShowPendingChecked'
+			}
 		} ]
 	}, {
 		xtype : 'customgrid',
@@ -100,16 +108,14 @@ Ext.define('CapsPay.view.mainview.client.accruedfringes.AccruedFringes',
 			xtype : 'rownumberer',
 			minWidth : 40
 		}, {
-			text : 'IdProject',
-			dataIndex : 'idProject',
+			text : 'Project Id',
+			dataIndex : 'projectId',
 			minWidth : 100,
-			// flex : 1,
 			hidden : true
 		}, {
-			text : 'idClient',
-			dataIndex : 'idClient',
+			text : 'ClientId',
+			dataIndex : 'clientId',
 			minWidth : 100,
-			// flex : 1,
 			hidden : true
 		}, {
 			text : 'Update Count',
@@ -124,7 +130,7 @@ Ext.define('CapsPay.view.mainview.client.accruedfringes.AccruedFringes',
 			minWidth : 100
 		}, {
 			text : 'Project',
-			dataIndex : 'projName',
+			dataIndex : 'projectName',
 			flex : 1,
 			minWidth : 100
 		}, {
@@ -134,7 +140,7 @@ Ext.define('CapsPay.view.mainview.client.accruedfringes.AccruedFringes',
 			minWidth : 100
 		}, {
 			text : 'Batch',
-			dataIndex : 'idBatch',
+			dataIndex : 'batchId',
 			flex : 1,
 			minWidth : 100
 		}, {
@@ -146,7 +152,9 @@ Ext.define('CapsPay.view.mainview.client.accruedfringes.AccruedFringes',
 		bind : {
 			store : '{accruedFringesList}'
 		},
-		//flex : 1,
 		split : true
-	} ]
+	} ],
+	listeners : {
+		afterrender : 'populateFringesBasedOnClientId'
+	}
 });

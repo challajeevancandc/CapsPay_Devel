@@ -67,7 +67,7 @@ Ext.define('CapsPay.model.client.AccruedFringes', {
 				name : 'employeeName',
 				type : 'string',
 				convert : function(v, record) {
-					return record.get('firstName') + ', '+ record.get('lastName')
+					return record.get('firstName') + ', '+ record.get('lastName');
 				}
 			}]
 
