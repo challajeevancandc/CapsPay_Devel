@@ -59,7 +59,7 @@ public class ContractUnionServiceImpl extends ConcurrencyControllServiceUtility 
 			}
 			
 			//Checking Duplicates
-			if ((contractUnionDto.getContractUnionId() == null || contractUnionDto.getContractUnionId() < 1) && (contractUnionDto.getDeleted() == 0)) {
+			if ((contractUnionDto.getDeleted() == 0)) {
 				isExistingcount = contractUnionDao.checkContractUnionExistsOrNot(contractUnionDto.getUnionLocalId(), contractUnionDto.getContractId());
 			}
 			if (cnt > 0) {
