@@ -3,12 +3,12 @@ package com.capspay.service.client.impl;
 import java.util.Date;
 import java.util.List;
 
-import org.springframework.transaction.annotation.Transactional;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import com.capspay.dao.client.ClientDao;
 import com.capspay.dto.client.ClientDto;
@@ -17,6 +17,8 @@ import com.capspay.dto.combo.ClientHeaderComboDto;
 import com.capspay.model.client.Client;
 import com.capspay.service.client.ClientService;
 import com.capspay.service.common.ConcurrencyControllServiceUtility;
+import com.capspay.utils.Filter;
+import com.capspay.utils.JsonUtil;
 
 /**
  * The ClientServiceImpl class performs CRUD operation for the client screen and load the data for client combo
@@ -56,8 +58,33 @@ public class ClientServiceImpl extends ConcurrencyControllServiceUtility impleme
 	@Override
 	public List<ClientDto> getClientLists(Long eorId, Integer page, Integer startIndex, Integer pageSize, String sortColumn, String sortOrder, String filterParam) throws Exception {
 		logger.info("ClientServiceImpl -> getClientLists");
+		
 		try {
-			return this.clientDao.getClientList(eorId, page, startIndex, pageSize, sortColumn, sortOrder, filterParam);
+			
+			if (sortColumn == null || sortOrder.isEmpty()) {
+				sortColumn = "t1.client_name";
+			}
+			
+			if (sortOrder == null || sortOrder.isEmpty()) {
+				sortOrder = "ASC";
+			}
+			
+			StringBuilder sortParams = new StringBuilder();
+			
+			if ("clientName".equalsIgnoreCase(sortColumn)) {
+				sortParams.append("t1.client_name " + sortOrder + ", t1.client_type");
+			} else {
+				if ("clientType".equalsIgnoreCase(sortColumn)) {
+					sortParams.append("t1.client_type " + sortOrder + ", t1.client_name");
+				}
+				else {
+					sortParams.append("t1.am_dept " + sortOrder + ", t1.client_name");
+				}
+			}
+
+			StringBuilder filterParams = getFilterParams(filterParam);
+
+			return this.clientDao.getClientList(eorId, page, startIndex, pageSize, sortParams.toString(), filterParams.toString());
 		} catch (Exception e) {
 			e.printStackTrace();
 			throw e;
@@ -65,10 +92,12 @@ public class ClientServiceImpl extends ConcurrencyControllServiceUtility impleme
 	}
 
 	@Override
-	public Long getTotalClients(Long eorId) throws Exception {
+	public Long getTotalClients(final Long eorId, final String filterParam) throws Exception {
 		logger.info("ClientServiceImpl -> getTotalClients");
 		try {
-			return clientDao.getTotalClients(eorId);
+			StringBuilder filterParams = getFilterParams(filterParam);
+			
+			return clientDao.getTotalClients(eorId, filterParams.toString());
 		} catch (Exception e) {
 			e.printStackTrace();
 			throw e;
@@ -158,6 +187,29 @@ public class ClientServiceImpl extends ConcurrencyControllServiceUtility impleme
 		}
 	}
 
+	
+	private StringBuilder getFilterParams(String filterParam) {
+		StringBuilder filterParams = new StringBuilder();
+		
+		if (filterParam != null && !filterParam.isEmpty()) {
+			// AND t1.client_name LIKE 'TEST%'
+			
+			List<Filter> filterList  = JsonUtil.getJsonFilterObject(filterParam);
+			
+			for (Filter filter : filterList) {
+				if ("clientName".equals(filter.getProperty())) {
+					filterParams.append(" AND (t1.client_name LIKE '%" + filter.getValue() + "%' OR t1.am_customer_num LIKE '%" + filter.getValue() + "%')");	
+				} else if ("clientType".equals(filter.getProperty())) {
+					filterParams.append(" AND t1.client_type LIKE '%" + filter.getValue() + "%'");	
+				}
+			}
+		} else {
+			filterParams.append(" AND 1 = 1 ");	
+		}
+		
+		return filterParams;
+	}
+	
 	public void setClientDao(ClientDao clientDao) {
 		this.clientDao = clientDao;
 	}

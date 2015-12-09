@@ -99,16 +99,18 @@
 		          ) t4 ON t4.idclient = t1.idclient
 		WHERE     t1.deleted = 0
 		          AND t1.ideor = #{eorId}
-		ORDER BY ${orderCols}
+		          ${filterParams}
+		ORDER BY ${sortParams}
 		OFFSET #{startIndex} ROWS      
  		FETCH NEXT 100 ROWS ONLY;
     </select>
     
-    <select id="getTotalClients" parameterType="java.lang.Long" resultType="java.lang.Long">
+    <select id="getTotalClients" parameterType="java.util.Map" resultType="java.lang.Long">
     	SELECT  COUNT(t1.idclient)
 		FROM    cl_client t1
 		WHERE   t1.deleted = 0
-		        AND t1.ideor = #{eorId};
+		        AND t1.ideor = #{eorId}
+		        ${filterParams};
     </select>
     
     <select id="getClientItemSelectorList" parameterType="java.lang.Long" resultType="com.capspay.dto.combo.ClientComboDto">

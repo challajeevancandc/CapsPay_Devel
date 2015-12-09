@@ -47,11 +47,12 @@ public class ClientController extends ErrorHandlingController {
 	
 	@RequestMapping(value = "/clientsController/getClientsList", method = RequestMethod.GET)
 	public @ResponseBody
-	ResponseList<List<ClientDto>> getClientsLists(@RequestParam Long eorId, @RequestParam Integer page, @RequestParam Integer startIndex, @RequestParam Integer pageSize, @RequestParam String sortColumn, @RequestParam String sortOrder, String filterParam) {
+	ResponseList<List<ClientDto>> getClientsLists(@RequestParam Long eorId, @RequestParam Integer page, @RequestParam Integer startIndex, @RequestParam Integer pageSize, 
+				@RequestParam String sortColumn, @RequestParam String sortOrder,  String filter) {
 		logger.info("ClientController -> getClientsLists");
 		try {
-			List<ClientDto> clientDtoList = this.clientService.getClientLists(eorId, page, startIndex, pageSize, sortColumn, sortOrder, filterParam);
-			Long totalRecords = this.clientService.getTotalClients(eorId);
+			List<ClientDto> clientDtoList = this.clientService.getClientLists(eorId, page, startIndex, pageSize, sortColumn, sortOrder, filter);
+			Long totalRecords = this.clientService.getTotalClients(eorId, filter);
 			ResponseList<List<ClientDto>> response = new ResponseList<List<ClientDto>>(clientDtoList, totalRecords, true);
 			return response;
 		} catch (Exception e) {
