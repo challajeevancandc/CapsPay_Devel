@@ -148,6 +148,13 @@ public class LoginServiceImpl implements LoginService {
 		}
 	}
 	
+	@Override
+	public SystemSecurityQuestionDto getSecurityQuestionsForUser(final String userId) throws Exception {
+	
+		logger.info("LoginServiceImpl -> getSecurityQuestionsForUser");
+
+		return null;
+	}
 	private UserDto validateUser(UserDto userDto, final String password, boolean isChangePassword) {
 		
 		// Verify authentication- compare encrypted password with DB's encrypted password.
