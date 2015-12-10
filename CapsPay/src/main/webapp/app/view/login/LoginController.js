@@ -81,7 +81,14 @@ Ext.define('CapsPay.view.login.LoginController', {
 						Ext.widget('change-password');
 						Ext.ComponentQuery.query('#displayUserId')[0].setValue(Ext.util.Format.ellipsis(user, 25, false));
 						Ext.ComponentQuery.query('#displayPassword')[0].setValue(Ext.util.Format.ellipsis(pass, 25, false));
-//						Ext.ComponentQuery.query('#isChangeSecurityQuestionsItemId')[0].setValue(Ext.util.Format.ellipsis(result.setupSecurityQuestions, 25, false));
+						if (result.lastPasswordUpdatedDate == null) {
+							Ext.ComponentQuery.query('#isChangePasswordItemId')[0].setDisabled(Ext.util.Format.ellipsis(true, 25, false));
+						}
+						if (result.securityQuestionId1 == null || result.securityQuestionId1 == 0) {
+							Ext.ComponentQuery.query('#isChangeSecurityQuestionsItemId')[0].setDisabled(Ext.util.Format.ellipsis(true, 25, false));
+						} else {
+							Ext.ComponentQuery.query('#isChangeSecurityQuestionsItemId')[0].setValue(Ext.util.Format.ellipsis(false, 25, false));
+						}
 					} else if (result.loginSuccess == false) {
 						Ext.Msg.show({
 							title : 'Error',
