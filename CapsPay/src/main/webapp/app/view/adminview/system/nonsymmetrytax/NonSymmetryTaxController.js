@@ -165,11 +165,20 @@ Ext.define('CapsPay.view.adminview.system.nonsymmetrytax.NonSymmetryTaxControlle
     	me.currentForm = me.lookupReference('nonSymmetryTaxForm');
 		me.currentGrid = me.lookupReference('nonSymmetryTaxGrid');
 		var nonSymmetryTax = me.lookupReference('nonSymmetryTax').getValues();
-		if (nonSymmetryTax.nonSymmetryTaxId == null && nonSymmetryTax.nonSymmetryTaxId == '') {
-			if (me.lookupReference('currentTaxTypeId').getValue() != '') {
+		if (nonSymmetryTax.nonSymmetryTaxId == '') {
+			if (me.lookupReference('currentTaxTypeId').getValue() != 0) {
+				nonSymmetryTax.taxTypeDescription = nonSymmetryTax.taxTypeId; 
 				nonSymmetryTax.taxTypeId = me.lookupReference('currentTaxTypeId').getValue(); 
 			}
-			if (me.lookupReference('currentTaxTypeToReplaceId').getValue() != '') {
+			if (me.lookupReference('currentTaxTypeToReplaceId').getValue() != 0) {
+				nonSymmetryTax.taxTypeToReplaceId = me.lookupReference('currentTaxTypeToReplaceId').getValue(); 
+			}
+		} else {
+			if (me.lookupReference('currentTaxTypeId').getValue() != 0) {
+				nonSymmetryTax.taxTypeDescription = nonSymmetryTax.taxTypeId;
+				nonSymmetryTax.taxTypeId = me.lookupReference('currentTaxTypeId').getValue(); 
+			}
+			if (me.lookupReference('currentTaxTypeToReplaceId').getValue() != 0) {
 				nonSymmetryTax.taxTypeToReplaceId = me.lookupReference('currentTaxTypeToReplaceId').getValue(); 
 			}
 		}
