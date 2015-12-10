@@ -474,3 +474,8 @@ img.logoImg {
 #expenseCSS-splitter {
 	background-color: #157fcc !important;
 }
+
+#infoToolTip {
+	top : 6px !important;
+	left : 305px !important;
+}
