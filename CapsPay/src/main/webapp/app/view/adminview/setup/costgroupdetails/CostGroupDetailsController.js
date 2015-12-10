@@ -45,6 +45,7 @@ Ext.define('CapsPay.view.adminview.setup.costgroupdetails.CostGroupDetailsContro
 		me.lookupReference('costGroupTk1Value').setValue('');
 		me.getStore('categoryTypeComboListByCostGroup').removeAll();
 		me.lookupReference('categoryTypeCmb').clearValue();
+		me.lookupReference('overheadCategoryTypeCmb').clearValue();
 		me.getStore('costGroupCostCodeList').removeAll();
 		//for Overhead Type
 		me.getStore('costGroupOverheadTypeList').removeAll();
@@ -179,7 +180,7 @@ Ext.define('CapsPay.view.adminview.setup.costgroupdetails.CostGroupDetailsContro
 				formFieldValues.categoryType = me.lookupReference('categoryTypeField').getSelectedRecord().get('categoryType');
 			}
 			formFieldValues.accountType = accountType.getValue();
-			if(me.currentForm.isValid()){
+			if (me.currentForm.isValid()) {
 				 // update the record
 				if (formFieldValues.costGroupDetailId != null && formFieldValues.costGroupDetailId != '') {
 					me.saveFormDetails(me.currentGrid, me.currentForm, formFieldValues, true);
@@ -197,7 +198,7 @@ Ext.define('CapsPay.view.adminview.setup.costgroupdetails.CostGroupDetailsContro
 			formFieldValues.categoryTypeId = overheadCategoryTypeCmb.getValue();
 			formFieldValues.overheadType = me.lookupReference('overheadTypeCmb').getSelectedRecord().get('overheadType');
 			formFieldValues.overheadDescription = me.lookupReference('overheadTypeCmb').getSelectedRecord().get('description');
-			if(me.currentForm.isValid() && me.overHeadTypeValid()){
+			if (me.currentForm.isValid() && me.overHeadTypeValid()) {
 				 // update the record
 				if (formFieldValues.costGroupOverheadTypeId != null && formFieldValues.costGroupOverheadTypeId != '') {
 					me.saveFormDetails(me.currentGrid, me.currentForm, formFieldValues, true);
@@ -253,7 +254,17 @@ Ext.define('CapsPay.view.adminview.setup.costgroupdetails.CostGroupDetailsContro
 		} else {
 			me.reloadGrid(me.lookupReference('overheadTypeGrid'), me.lookupReference('overheadTypeForm'));
 		}
-		
+		var categoryTypeByCostCodeStore = me.getStore('categoryTypeComboListByCostGroup');
+		var eorCmb = Ext.ComponentQuery.query('#headerEorComboItemId')[0];
+		var costGroupCmb = me.lookupReference('costGroupCmb');	
+		if (eorCmb.getValue()) {
+			// To populate Union Local Combo based on contractID
+			categoryTypeByCostCodeStore.getProxy().setExtraParams({
+				'eorId' : eorCmb.getValue(),
+				'costGroupId' : costGroupCmb.getValue()
+			});
+			categoryTypeByCostCodeStore.load();
+		}
 	},
 	
 	onTk1ValueEnterClick : function(button, e, options) {
