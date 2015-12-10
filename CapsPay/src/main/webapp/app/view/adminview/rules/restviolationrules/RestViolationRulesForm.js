@@ -610,7 +610,6 @@ Ext
 									valueField : 'penalty',
 									displayField : 'penaltyDesc',
 									queryMode : 'local',
-									forceSelection : true,
 									store: {
 								        type: 'restViolationPenaltyPayment'
 								    },

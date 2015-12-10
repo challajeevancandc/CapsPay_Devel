@@ -369,7 +369,7 @@ Ext.define('CapsPay.view.adminview.rules.restviolationrules.RestViolationRulesCo
 		if((parseFloat(txtWeekly6DayDuration) > 0) && ((cmbWeekly6DayPayment.getValue() == null) 
 				|| (cmbWeekly6DayPayment.getRawValue().trim().length <= 0) 
 				|| (txtWeekly6DayWeekendLength == null) 
-				|| (txtWeekly6DayWeekendLength <= 0) )) {
+				|| (txtWeekly6DayWeekendLength.toString().length <= 0) )) {
 			Helper.showMessage('Error','If Weekly 6-Day Duration is entered then the associated Payment and Length fields must also be completed',null,Ext.MessageBox.ERROR);
 			return false;
 		}
@@ -377,7 +377,7 @@ Ext.define('CapsPay.view.adminview.rules.restviolationrules.RestViolationRulesCo
 		if((parseFloat(txtWeekly7DayDuration) > 0) && ((cmbWeekly7DayPayment.getValue() == null) 
 				|| (cmbWeekly7DayPayment.getRawValue().trim().length <= 0) 
 				|| (txtWeekly7DayWeekendLength == null) 
-				|| (txtWeekly7DayWeekendLength <= 0) )) {
+				|| (txtWeekly7DayWeekendLength.toString().length <= 0) )) {
 			Helper.showMessage('Error','If Weekly 7-Day Duration is entered then the associated Payment and Length fields must also be completed',null,Ext.MessageBox.ERROR);
 			return false;
 		}
