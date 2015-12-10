@@ -148,7 +148,7 @@ Ext.define('CapsPay.view.adminview.rules.fringerulelines.FringeRuleLinesControll
 	getConfirmation : function(confirmationMsg, title, fringeLineId) {
 		var me = this;
 		Ext.Msg.show({
-			title : (title != "") ? title : 'Confirm?',
+			title : (title != "") ? title : 'Confirm',
 			msg : confirmationMsg,
 			buttons : Ext.Msg.YESNO,
 			icon : Ext.Msg.QUESTION,
@@ -217,7 +217,7 @@ Ext.define('CapsPay.view.adminview.rules.fringerulelines.FringeRuleLinesControll
 				fringeRuleLineDetailDto[i].fringeLineDetailId = null;
 			}
 		// code to copy record
-		this.showConfirmation('Confirm that you want to duplicate this row"?', 'Confirm?',Helper.COPY_OPERATION,
+		this.showConfirmation('Confirm that you want to duplicate this row"?', 'Confirm',Helper.COPY_OPERATION,
 				this.lookupReference('fringeRuleLinesGrid'),this.lookupReference('fringeRuleLinesForm').getForm(), me.formFieldValues);
 	},
 	
@@ -225,7 +225,7 @@ Ext.define('CapsPay.view.adminview.rules.fringerulelines.FringeRuleLinesControll
 	showConfirmation : function(confirmationMsg, title, operation, currentGrid,	currentForm, formFieldValues, isGridListRefresh) {
 		var me = this;
 		Ext.Msg.show({
-			title : (title != "") ? title : 'Confirm?',
+			title : (title != "") ? title : 'Confirm',
 			msg : (confirmationMsg != "") ? confirmationMsg	: 'Are you sure you want to delete this row?',
 			buttons : Ext.Msg.YESNO,
 			icon : Ext.Msg.QUESTION,

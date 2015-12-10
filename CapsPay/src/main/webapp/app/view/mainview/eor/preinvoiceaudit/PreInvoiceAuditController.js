@@ -78,7 +78,7 @@ Ext
 						this
 								.showConfirmation(
 										'Are you sure you want to unconsolidate this row?',
-										'Confirm?',
+										'Confirm',
 										this.unconsolidateInvoiceGrp);
 					},
 					unconsolidateInvoiceGrp : function(btn) {
@@ -124,7 +124,7 @@ Ext
 							var invoiceGrpId = selectedInvoiceGrp[0].data.idInvoiceGroup;
 							this.showConfirmation(
 									'Are you sure you want to finalize Invoice Group '
-											+ invoiceGrpId + '?', 'Confirm?',
+											+ invoiceGrpId + '?', 'Confirm',
 									this.finalizeInvoiceGrp(invoiceGrpId));
 						}
 					},

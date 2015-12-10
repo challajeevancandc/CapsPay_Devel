@@ -295,7 +295,7 @@ Ext.define('CapsPay.view.adminview.security.users.UsersController', {
 		me.currentForm = me.lookupReference('usersForm');
 		if (me.currentForm.isValid()) {
 			Ext.Msg.show({
-				title :  'Confirm?',
+				title :  'Confirm',
 				msg : 'Are you sure you want to reset the password for this user?',
 				buttons : Ext.Msg.YESNO,
 				icon : Ext.Msg.QUESTION,

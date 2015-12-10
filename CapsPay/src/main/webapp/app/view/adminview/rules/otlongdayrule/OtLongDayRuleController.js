@@ -133,7 +133,7 @@ Ext.define('CapsPay.view.adminview.rules.otlongdayrule.OtLongDayRuleController',
 	getConfirmation : function(confirmationMsg, title, otLongDayRuleId) {
 		var me = this;
 		Ext.Msg.show({
-			title : (title != "") ? title : 'Confirm?',
+			title : (title != "") ? title : 'Confirm',
 			msg : confirmationMsg,
 			buttons : Ext.Msg.YESNO,
 			icon : Ext.Msg.QUESTION,
@@ -207,7 +207,7 @@ Ext.define('CapsPay.view.adminview.rules.otlongdayrule.OtLongDayRuleController',
 			} 
 		//}
 		// code to copy record
-		this.showConfirmation('Confirm that you want to copy this row to "'+ copyLongDayName + '"?', 'Confirm?',Helper.COPY_OPERATION,
+		this.showConfirmation('Confirm that you want to copy this row to "'+ copyLongDayName + '"?', 'Confirm',Helper.COPY_OPERATION,
 				this.lookupReference('otLongDayRuleGrid'),this.lookupReference('otLongDayRuleForm').getForm(), me.formFieldValues);
 	},
 	
@@ -215,7 +215,7 @@ Ext.define('CapsPay.view.adminview.rules.otlongdayrule.OtLongDayRuleController',
 	showConfirmation : function(confirmationMsg, title, operation, currentGrid,	currentForm, formFieldValues, isGridListRefresh) {
 		var me = this;
 		Ext.Msg.show({
-			title : (title != "") ? title : 'Confirm?',
+			title : (title != "") ? title : 'Confirm',
 			msg : (confirmationMsg != "") ? confirmationMsg	: 'Are you sure you want to delete this row?',
 			buttons : Ext.Msg.YESNO,
 			icon : Ext.Msg.QUESTION,

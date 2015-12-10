@@ -31,7 +31,23 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ProjectEmployeeForm', 
 		xtype : 'form',
 		border : false,
 		reference : 'projectemployeesform',
-		items : [ */{
+		items : [ */
+	/* hidden field value is used to save the form */
+	{
+		xtype : 'hiddenfield',
+		fieldLabel : 'Project Employee Id',
+		maxWidth : 420,
+		maxLength : 15,
+		hidden : true,
+		reference : 'txtProjectEmployeeId',
+		name : 'projectEmployeeId'
+	}, {
+		xtype : 'customtextfield',
+		fieldLabel : 'UpdateCount',
+		hidden : true,
+		name : 'updateCount'
+	},
+	/* end */{
 			xtype : 'fieldcontainer',
 			anchor : '100%',
 			layout : 'hbox',
@@ -42,6 +58,7 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ProjectEmployeeForm', 
 				// margin : '0 0 0 10',
 				width : '35%',
 				maxWidth : 200,
+				reference : 'txtLastName',
 				name : 'lastName'
 			}, {
 				xtype : 'customtextfield',
@@ -50,6 +67,7 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ProjectEmployeeForm', 
 				margin : '0 0 0 10',
 				width : '35%',
 				maxWidth : 200,
+				reference : 'txtFirstName',
 				name : 'firstName'
 			}, {
 				xtype : 'customtextfield',
@@ -58,34 +76,40 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ProjectEmployeeForm', 
 				margin : '0 0 0 10',
 				width : '25%',
 				maxWidth : 100,
+				reference : 'txtSSN',
 				name : 'ssn'
 			},
-			 {
-				xtype : 'fieldcontainer',
-				margin : '0 0 0 10',
-				layout : 'vbox',
-				fieldLabel : 'dummy',
-				labelStyle : 'visibility:hidden;',
-				items : [ {
-					xtype : 'button',
-					text : 'Lookup Employee',
-					reference : 'btnLookupEmployee',
-					handler : 'onLookupEmployeeBtnClick'
-				} ]
+			{
+				xtype : 'button',
+				text : 'Lookup Employee',
+				margin : '25 0 0 10',
+				reference : 'btnLookupEmployee',
+				handler : 'onLookupEmployeeBtnClick'
 			},
-			 {
+			{
+				xtype : 'button',
+				text : 'Reimbursements',
+				margin : '25 0 0 10',
+				hidden : true,
+				reference : 'btnReimbursement',
+				handler : 'onReimbursementsBtnClick'
+			}
+			 /*{
+				xtype : 'fieldcontainer',
+				
+				layout : 'vbox',
+				fieldLabel : 'dummy',
+				labelStyle : 'visibility:hidden;',
+				items : [  ]
+			},
+			{
 				xtype : 'fieldcontainer',
 				margin : '0 0 0 10',
 				layout : 'vbox',
 				fieldLabel : 'dummy',
 				labelStyle : 'visibility:hidden;',
-				items : [ {
-					xtype : 'button',
-					text : 'Reimbursements',
-					reference : 'btnReimbursement',
-					handler : 'onReimbursementsBtnClick'
-				} ]
-			} ]
+				items : [  ]
+			}*/ ]
 		}, {
 			xtype : 'fieldcontainer',
 			anchor : '100%',
@@ -643,7 +667,7 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ProjectEmployeeForm', 
 			fieldLabel : 'Last updated By'
 		}, {
 			xtype : 'displayfield',
-			name : 'userId'
+			name : 'updateUser'
 		}, {
 			xtype : 'displayfield',
 			labelSeparator : '',

@@ -37,7 +37,7 @@ public class ClientEmployeeDaoImpl implements ClientEmployeeDao {
 	SqlSessionTemplate sessionTemplate;
 	
 	@Override
-	public List<ClientEmployeeDto> getClientEmployeeList(Long clientId, Integer page,  Integer startIndex, Integer pageSize, String sortColumn, String sortOrder, String filterParam) {
+	public List<ClientEmployeeDto> getClientEmployeeList(Long clientId, String lastName, Integer page,  Integer startIndex, Integer pageSize, String sortColumn, String sortOrder, String filterParam) {
 		
 		logger.info("ClientEmployeeDaoImpl -> getClientEmployeeList");
 		Map<String, Object> params = new HashMap<String, Object>();
@@ -60,16 +60,30 @@ public class ClientEmployeeDaoImpl implements ClientEmployeeDao {
 				orderCols = "t1.last_name "+sortOrder+", t1.first_name, t1.ssn, t1.idemployee";
 			}
 		}
+		if (lastName == null) {
+		    lastName = "%";
+		} else {
+		    lastName = lastName + "%";
+		}
 		params.put("clientId", clientId);
+		params.put("lastName", lastName);
 		params.put("startIndex", startIndex);
 		params.put("orderCols", orderCols);
 		return sessionTemplate.selectList("clientEmployeeSqlMap.getClientEmployeeList", params);
 	}
 	
 	@Override
-	public Long getTotalClientEmployees(Long clientId) {
+	public Long getTotalClientEmployees(Long clientId, String lastName) {
 		logger.info("ClientEmployeeDaoImpl -> getTotalClientEmployees");
-		return sessionTemplate.selectOne("clientEmployeeSqlMap.getTotalClientEmployees", clientId);
+		if (lastName == null) {
+		    lastName = "%";
+		} else {
+		    lastName = lastName + "%";
+		}
+		Map<String, Object> params = new HashMap<String, Object>();
+		params.put("clientId", clientId);
+		params.put("lastName", lastName);
+		return sessionTemplate.selectOne("clientEmployeeSqlMap.getTotalClientEmployees", params);
 	}
 
 	@Override
@@ -78,6 +92,38 @@ public class ClientEmployeeDaoImpl implements ClientEmployeeDao {
 		return entityManager.merge(clientEmployee);
 	}
 
+	@Override
+	public List<ClientEmployeeDto> getClientEmployeeSearchList(Long clientId, Long projectId, String lastName, String firstName, String ssn) {
+		logger.info("ClientEmployeeDaoImpl -> getClientEmployeeSearchList");
+		if (lastName == null) {
+			lastName = "%";
+		} else {
+			lastName = lastName.trim() + "%";
+		}
+		if (firstName == null) {
+			firstName = "%";
+		} else {
+			firstName = firstName.trim() + "%";
+		}
+		
+		String queryStr = "clientEmployeeSqlMap.getClientEmployeeSearchList";
+		if (ssn.trim().length() == 9) {
+			queryStr = "clientEmployeeSqlMap.getClientEmployeeSearchListBySSN";
+			ssn = ssn.trim();
+		} else {
+			ssn = "%";
+		}
+		
+		System.out.println(queryStr);
+		Map<String, Object> params = new HashMap<String, Object>();
+		params.put("clientId", clientId);
+		params.put("projectId", projectId);
+		params.put("lastName", lastName);
+		params.put("firstName", firstName);
+		params.put("ssn", ssn);
+		return sessionTemplate.selectList(queryStr, params);
+	}
+	
 	public void setEntityManager(EntityManager entityManager) {
 		this.entityManager = entityManager;
 	}

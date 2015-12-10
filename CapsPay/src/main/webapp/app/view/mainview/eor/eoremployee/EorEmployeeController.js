@@ -188,7 +188,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController',
 	onClearBtnClick : function(btn) {
 		var me = this;
 		Ext.Msg.show({
-			title : 'Confirm?',
+			title : 'Confirm',
 			msg :  'Are you sure you want to clear this data?',
 			buttons : Ext.Msg.YESNO,
 			icon : Ext.Msg.QUESTION,

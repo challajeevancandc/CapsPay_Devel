@@ -51,7 +51,7 @@ Ext.define('CapsPay.view.adminview.rules.nightpremiumdetail.NightPremiumDetailCo
 		formValues.nightPremiumId = me.lookupReference('cmbNightPremiumGrid').getValue();
 		formValues.nightPremiumDetailId = null;
 		// code to copy record
-		me.showConfirmation('Confirm that you want to duplicate this row?', 'Confirm?',Helper.DUPLICATE_OPERATION,
+		me.showConfirmation('Confirm that you want to duplicate this row?', 'Confirm',Helper.DUPLICATE_OPERATION,
 				this.lookupReference('nightPremiumDetailGrid'),contractForm, formValues);
 	},
 	

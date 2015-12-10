@@ -25,19 +25,85 @@
 				LEFT OUTER JOIN dbo.sys_security_user ssu ON ssu.idsecurity_user = t1.update_user
 		WHERE   t1.deleted = 0
 		        AND t1.idclient = #{clientId}
+		        and t1.last_name like #{lastName}
 		ORDER BY ${orderCols}
 		       OFFSET #{startIndex} ROWS 
 	     FETCH NEXT 100 ROWS ONLY; 
 			
     </select>
     
-    <select id="getTotalClientEmployees" parameterType="java.lang.Long" resultType="java.lang.Long">
+    <select id="getTotalClientEmployees" parameterType="java.util.Map" resultType="java.lang.Long">
     	
     	SELECT  COUNT(t1.idemployee)
 		FROM    em_employee t1
 		WHERE   t1.deleted = 0
 		        AND t1.idclient = #{clientId}
+		        AND t1.Last_Name LIKE #{lastName}
 		        
     </select>
     
+    <select id="getClientEmployeeSearchList" parameterType="java.util.Map" resultType="com.capspay.dto.client.ClientEmployeeDto">
+    	SELECT  t1.Last_Name AS lastName,
+		        t1.First_Name AS firstName,
+		        t1.SSN AS ssn,
+		        t1.wcomp_type_code AS workersCompTypeCode,
+		        t1.idEmployee AS clientEmployeeId,
+		        t1.DELETED AS deleted,
+		        t1.update_count AS updateCount,
+		        t1.update_user AS updateUser
+		FROM    em_employee t1
+		WHERE   t1.Deleted = 0
+		        AND t1.idClient = #{clientId}
+		        AND t1.Last_Name LIKE #{lastName}
+		        AND t1.First_Name LIKE #{firstName}
+		        AND t1.SSN LIKE #{ssn}
+		ORDER BY t1.Last_Name,
+		        t1.First_Name,
+		        t1.SSN,
+		        t1.idEmployee
+		        OFFSET 0 ROWS
+		        FETCH NEXT 200 ROWS ONLY;
+    </select>
+    
+    <select id="getClientEmployeeSearchListBySSN" parameterType="java.util.Map" resultType="com.capspay.dto.client.ClientEmployeeDto">
+    	SELECT  COALESCE(t1.idProject, -1) AS projectId,
+		        CASE WHEN t1.idProject = #{projectId} THEN 3
+		             WHEN t1.idProject IS NOT NULL
+		                  AND t2.idClient = #{clientId} THEN 2
+		             WHEN t2.idClient = #{clientId} THEN 1
+		             ELSE 0
+		        END AS sorter,
+		        t2.Last_Name AS lastName,
+		        t2.First_Name AS firstName,
+		        t2.SSN AS ssn,
+		        COALESCE(t4.union_id, '') AS unionId,
+		        COALESCE(t5.schedule_code, '') AS scheduleCode,
+		        t2.idEmployee AS clientEmployeeId,
+		        COALESCE(t1.idProject_employee, 0) AS projectEmployeeId,
+		        COALESCE(t1.idUnionContract, 0) AS contractUnionId,
+		        COALESCE(t1.idSchedule, 0) AS contractUnionScheduleId,
+		        COALESCE(t1.DELETED, 1) AS deleted,
+		        COALESCE(t1.update_count, 0) AS updateCount,
+		        COALESCE(t1.update_user, 0) AS updateUser
+		FROM    em_employee t2
+		        LEFT OUTER JOIN em_project_employee t1 ON t1.idEmployee = t2.idEmployee
+		                                                  AND t1.Deleted = 0
+		        LEFT OUTER JOIN hg_union_contract t3 ON t1.idUnionContract = t3.idUnionContract
+		                                                AND t3.Deleted = 0
+		        LEFT OUTER JOIN ax_union_local t4 ON t4.idUnionLocal = t3.idUnionLocal
+		                                             AND t4.Deleted = 0
+		        LEFT OUTER JOIN hg_schedule t5 ON t5.idSchedule = t1.idSchedule
+		                                          AND t5.Deleted = 0
+		WHERE   t2.Deleted = 0
+		        AND t2.Last_Name LIKE #{lastName}
+		        AND t2.SSN = #{ssn}
+		ORDER BY sorter DESC,
+		        t1.update_datetime DESC,
+		        t2.Last_Name,
+		        t2.First_Name,
+		        t2.SSN,
+		        t1.idProject_employee
+		        OFFSET 0 ROWS
+		          FETCH NEXT 1 ROWS ONLY;
+    </select>
 </mapper>

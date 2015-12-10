@@ -47,7 +47,7 @@ Ext.define('CapsPay.view.mainview.project.projectlocations.ProjectLocationsContr
 		var store = me.getStore('projectLocationsList');
 		var updateUser = Helper.getLoginUserId();
 		Ext.Msg.show({
-			title : 'Confirm?',
+			title : 'Confirm',
 			msg : 'Are you sure you want to add all the contract work locations to this project?',
 			buttons : Ext.Msg.YESNO,
 			icon : Ext.Msg.QUESTION,
