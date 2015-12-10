@@ -29,7 +29,7 @@ Ext.define('CapsPay.view.adminview.setup.contracts.ContractsController',
 				// setting id field null to insert new record in table
 				formValues.contractId = null;
 				// code to copy record
-				this.showConfirmation('Confirm that you want to copy this row to "'+ copyContractName + '"?', 'Confirm?',Helper.COPY_OPERATION,
+				this.showConfirmation('Confirm that you want to copy this row to "'+ copyContractName + '"?', 'Confirm',Helper.COPY_OPERATION,
 						this.lookupReference('setupContractsGrid'),contractForm, formValues);
 			},
 			

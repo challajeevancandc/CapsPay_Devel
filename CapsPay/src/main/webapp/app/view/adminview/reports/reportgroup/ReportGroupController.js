@@ -24,7 +24,7 @@ Ext.define('CapsPay.view.adminview.reports.reportgroup.ReportGroupController',
 				// setting id field null to insert new record in table
 				formValues.reportGroupId = null;
 				// code to copy record
-				this.showConfirmation('Confirm that you want to copy this row to "'	+ reportGroupCode + '"?', 'Confirm?', Helper.COPY_OPERATION, reportGroupGrid, reportGroupForm, formValues);
+				this.showConfirmation('Confirm that you want to copy this row to "'	+ reportGroupCode + '"?', 'Confirm', Helper.COPY_OPERATION, reportGroupGrid, reportGroupForm, formValues);
 			},
 			
 			//saving/updating the form

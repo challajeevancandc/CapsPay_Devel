@@ -1,5 +1,6 @@
 package com.capspay.controller.client;
 
+import java.util.ArrayList;
 import java.util.List;
 
 import org.slf4j.Logger;
@@ -28,10 +29,10 @@ private static final Logger logger = LoggerFactory.getLogger(ClientEmployeeContr
 	
 	@RequestMapping(value = "/clientEmployeeController/getClientEmployeeList", method = RequestMethod.GET)
 	public @ResponseBody
-	ResponseList<List<ClientEmployeeDto>> getClientEmployeeList(final Long clientId, final Integer page, final Integer startIndex, final Integer pageSize, final String sortColumn, final String sortOrder, final String filterParam) throws Exception {
+	ResponseList<List<ClientEmployeeDto>> getClientEmployeeList(final Long clientId, final String lastName, final Integer page, final Integer startIndex, final Integer pageSize, final String sortColumn, final String sortOrder, final String filterParam) throws Exception {
 		logger.info("ClientEmployeeController -> getClientEmployeeList");
-		List<ClientEmployeeDto> clientEmployeeDtoList = this.clientEmployeeService.getClientEmployeeList(clientId, page, startIndex, pageSize, sortColumn, sortOrder, filterParam);
-		totalNumberOfRecords = this.clientEmployeeService.getTotalClientEmployees(clientId);		
+		List<ClientEmployeeDto> clientEmployeeDtoList = this.clientEmployeeService.getClientEmployeeList(clientId, lastName, page, startIndex, pageSize, sortColumn, sortOrder, filterParam);
+		totalNumberOfRecords = this.clientEmployeeService.getTotalClientEmployees(clientId, lastName);		
 		ResponseList<List<ClientEmployeeDto>> response = new ResponseList<List<ClientEmployeeDto>>(clientEmployeeDtoList, totalNumberOfRecords, true);
 		return response;
 	}
@@ -43,6 +44,19 @@ private static final Logger logger = LoggerFactory.getLogger(ClientEmployeeContr
 		return this.clientEmployeeService.saveOrUpdateClientEmployee(clientEmployeeDto);
 	}
 
+	@RequestMapping(value = "/clientEmployeeController/getClientEmployeeSearchList", method = RequestMethod.GET)
+	public @ResponseBody
+	List<ClientEmployeeDto> getClientEmployeeSearchList (Long clientId, Long projectId, String lastName, String firstName, String ssn) throws Exception {
+		logger.info("ClientEmployeeController -> getClientEmployeeSearchList");
+		List<ClientEmployeeDto> clientEmployeeSearchList = new ArrayList<ClientEmployeeDto>();
+		try {
+			clientEmployeeSearchList = this.clientEmployeeService.getClientEmployeeSearchList(clientId, projectId, lastName, firstName, ssn);
+			return clientEmployeeSearchList;
+		} catch (Exception e) {
+			throw e;
+		}
+	}
+	
 	public void setClientEmployeeService(ClientEmployeeService clientEmployeeService) {
 		this.clientEmployeeService = clientEmployeeService;
 	}

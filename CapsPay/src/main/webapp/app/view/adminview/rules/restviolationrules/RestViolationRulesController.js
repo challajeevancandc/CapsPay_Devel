@@ -134,7 +134,7 @@ Ext.define('CapsPay.view.adminview.rules.restviolationrules.RestViolationRulesCo
 	getConfirmation : function(confirmationMsg, title, restViolationRuleId) {
 		var me = this;
 		Ext.Msg.show({
-			title : (title != "") ? title : 'Confirm?',
+			title : (title != "") ? title : 'Confirm',
 			msg : confirmationMsg,
 			buttons : Ext.Msg.YESNO,
 			icon : Ext.Msg.QUESTION,
@@ -205,7 +205,7 @@ Ext.define('CapsPay.view.adminview.rules.restviolationrules.RestViolationRulesCo
 			} 
 		//}
 		// code to copy record
-			me.showConfirmation('Confirm that you want to copy this row to "'+ copyRuleName + '"?', 'Confirm?',Helper.COPY_OPERATION,
+			me.showConfirmation('Confirm that you want to copy this row to "'+ copyRuleName + '"?', 'Confirm',Helper.COPY_OPERATION,
 					me.lookupReference('restViolationRulesGrid'),me.lookupReference('restViolationRulesForm').getForm(), me.formFieldValues);
 	},
 	
@@ -213,7 +213,7 @@ Ext.define('CapsPay.view.adminview.rules.restviolationrules.RestViolationRulesCo
 	showConfirmation : function(confirmationMsg, title, operation, currentGrid,	currentForm, formFieldValues, isGridListRefresh) {
 		var me = this;
 		Ext.Msg.show({
-			title : (title != "") ? title : 'Confirm?',
+			title : (title != "") ? title : 'Confirm',
 			msg : (confirmationMsg != "") ? confirmationMsg	: 'Are you sure you want to delete this row?',
 			buttons : Ext.Msg.YESNO,
 			icon : Ext.Msg.QUESTION,

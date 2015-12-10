@@ -30,7 +30,7 @@ Ext.define('CapsPay.view.adminview.rules.sicktimeaccrualrules.SickTimeAccrualRul
 		formValues.ruleName = copyRuleName;
 		formValues.sickTimeAccrualRuleId = null;
 		// code to copy record
-		this.showConfirmation('Confirm that you want to copy this row to "'+ copyRuleName + '"?', 'Confirm?',Helper.DUPLICATE_OPERATION,
+		this.showConfirmation('Confirm that you want to copy this row to "'+ copyRuleName + '"?', 'Confirm',Helper.DUPLICATE_OPERATION,
 				this.lookupReference('sickTimeAccrualRulesGrid'),sickTimeAccrualForm, formValues);
 	}
 

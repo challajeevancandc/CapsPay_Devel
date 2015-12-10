@@ -4,45 +4,51 @@
  */
 
 Ext.define('CapsPay.view.mainview.client.clientemployee.ClientEmployeeController',
-				{
-					extend : 'Ext.app.ViewController',
-					mixins : [ 'CapsPay.util.CommonToolbarFunction' ],
-					alias : 'controller.client-clientemployee-viewctrl',
-					
-					populateClientEmployeeListBasedUponClient : function() {
-						var clientCmb = Ext.ComponentQuery.query('#headerClientComboItemId')[0];
-						var clientEmployeeListStore = this.getStore('clientEmployeeList');
-						var saveBtn = Ext.ComponentQuery.query('button[text="Save"]', this.getView())[0];
-						var deleteBtn = Ext.ComponentQuery.query('button[text="Delete"]', this.getView())[0];
-						// load cost group combo based on eor selection header combo
-						Helper.getStoreRecordsBasedUponId(clientEmployeeListStore, clientCmb);
-						saveBtn.setDisabled(true);
-						deleteBtn.setDisabled(true);
-					},
-					// Save Button
-					onSaveBtnClick : function(btn) {
-						var me = this;
-						me.currentForm = me.lookupReference('clientEmployeeForm');
-						me.currentGrid = me.lookupReference('clientEmployeeGrid');
-						var clientHeaderCmb = Ext.ComponentQuery.query('#headerClientComboItemId')[0];
-						var formFieldValues = me.currentForm.getValues();
-						// Need to be Changed
-						var txtSsn = me.lookupReference('txtSsn').getValue();
-						var txtSsn1 = txtSsn.replace("-", "");
-						formFieldValues.ssn = txtSsn1.replace("-", "");
-						formFieldValues.clientId = clientHeaderCmb.getValue();
-						
-						
-						// Mixin - function to save the form/update the record
-						if (formFieldValues.clientEmployeeId != null && formFieldValues.clientEmployeeId != '') {
-							me.saveFormDetails(me.currentGrid, me.currentForm, formFieldValues, true);
-						} else { // new record saving
-							me.saveFormDetails(me.currentGrid, me.currentForm, formFieldValues, false);
-						}
-					},
-					// EOR - Employee Button 
-					onEOREmpBtnClick : function(btn) {
-						var me = this;
-						Helper.showScreen("EOR Employee ","EOR Employee ", "table-icon",'eor-eoremployee', me); 
-					}
-				});
+{
+	extend : 'Ext.app.ViewController',
+	mixins : [ 'CapsPay.util.CommonToolbarFunction' ],
+	alias : 'controller.client-clientemployee-viewctrl',
+	
+	populateClientEmployeeListBasedUponClient : function(component, eOpts) {
+		var clientCmb = Ext.ComponentQuery.query('#headerClientComboItemId')[0];
+		var clientEmployeeListStore = this.getStore('clientEmployeeList');
+		var saveBtn = Ext.ComponentQuery.query('button[text="Save"]', this.getView())[0];
+		var deleteBtn = Ext.ComponentQuery.query('button[text="Delete"]', this.getView())[0];
+		// load cost group combo based on eor selection header combo
+		if (clientCmb.getValue()) {
+			clientEmployeeListStore.getProxy().setExtraParams({
+				'clientId' : clientCmb.getValue(),
+				'lastName' : component.searchText
+			});
+			clientEmployeeListStore.load();
+		}
+		saveBtn.setDisabled(true);
+		deleteBtn.setDisabled(true);
+	},
+	// Save Button
+	onSaveBtnClick : function(btn) {
+		var me = this;
+		me.currentForm = me.lookupReference('clientEmployeeForm');
+		me.currentGrid = me.lookupReference('clientEmployeeGrid');
+		var clientHeaderCmb = Ext.ComponentQuery.query('#headerClientComboItemId')[0];
+		var formFieldValues = me.currentForm.getValues();
+		// Need to be Changed
+		var txtSsn = me.lookupReference('txtSsn').getValue();
+		var txtSsn1 = txtSsn.replace("-", "");
+		formFieldValues.ssn = txtSsn1.replace("-", "");
+		formFieldValues.clientId = clientHeaderCmb.getValue();
+		
+		
+		// Mixin - function to save the form/update the record
+		if (formFieldValues.clientEmployeeId != null && formFieldValues.clientEmployeeId != '') {
+			me.saveFormDetails(me.currentGrid, me.currentForm, formFieldValues, true);
+		} else { // new record saving
+			me.saveFormDetails(me.currentGrid, me.currentForm, formFieldValues, false);
+		}
+	},
+	// EOR - Employee Button 
+	onEOREmpBtnClick : function(btn) {
+		var me = this;
+		Helper.showScreen("EOR Employee ","EOR Employee ", "table-icon",'eor-eoremployee', me); 
+	}
+});

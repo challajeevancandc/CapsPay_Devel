@@ -15,63 +15,74 @@ import org.springframework.stereotype.Repository;
 
 import com.capspay.dao.projects.ProjectEmployeeDao;
 import com.capspay.dto.projects.ProjectEmployeeDto;
+import com.capspay.dto.projects.ProjectEmployeeExpenseDto;
+import com.capspay.model.projects.ProjectEmployeeExpense;
 
 @Repository
 public class ProjectEmployeeDaoImpl implements ProjectEmployeeDao {
-	public static final Logger logger = LoggerFactory.getLogger(ProjectEmployeeDaoImpl.class);
+    public static final Logger logger = LoggerFactory.getLogger(ProjectEmployeeDaoImpl.class);
 
-	@PersistenceContext
-	private EntityManager entityManager;
+    @PersistenceContext
+    private EntityManager entityManager;
 
-	@Autowired
-	private SqlSessionTemplate sessionTemplate;
+    @Autowired
+    private SqlSessionTemplate sessionTemplate;
 
-	@Override
-	public List<ProjectEmployeeDto> getProjectEmployeeList(Long projectId,
-			Long projectEmployeeId, Integer page, Integer startIndex,
-			Integer pageSize, String sortColumn, String sortDirection,
-			String filter) {
-		logger.info("ProjectEmployeeDaoImpl -> getProjectEmployeeList");
+    @Override
+    public List<ProjectEmployeeDto> getProjectEmployeeList(Long projectId, Long projectEmployeeId, Integer page, Integer startIndex, Integer pageSize, String sortColumn, String sortDirection, String filter) {
+	logger.info("ProjectEmployeeDaoImpl -> getProjectEmployeeList");
 
-		if ((sortColumn == null) || (sortColumn.length() < 1)) {
-			sortColumn = "lastName";
-		}
-		if ((sortDirection == null) || (sortDirection.length() < 1)) {
-			sortDirection = "ASC";
-		}
-
-		String orderCols = "";
-		if ("firstName".equalsIgnoreCase(sortColumn)) {
-			orderCols = "t2.first_name "+sortDirection+", t2.last_name, t2.ssn, t1.idproject_employee";
-		} else {
-			if ("ssn".equalsIgnoreCase(sortColumn)) {
-				orderCols = "t2.ssn "+sortDirection+", t2.last_name, t2.first_name, t1.idproject_employee";
-			}
-			else {
-				orderCols = "t2.last_name "+sortDirection+", t2.first_name, t2.ssn, t1.idproject_employee";
-			}
-		}
-		
-		Map<String, Object> params = new HashMap<String, Object>();
-		params.put("projectId", projectId);
-		params.put("projectEmployeeId", projectEmployeeId);
-		params.put("startIndex", startIndex);
-		params.put("orderCols", orderCols);
-		return sessionTemplate.selectList("projectEmployeeSqlMap.getProjectEmployeeList", params);
+	if ((sortColumn == null) || (sortColumn.length() < 1)) {
+	    sortColumn = "lastName";
+	}
+	if ((sortDirection == null) || (sortDirection.length() < 1)) {
+	    sortDirection = "ASC";
 	}
 
-	@Override
-	public Long getTotalProjectEmployee(Long projectId) {
-		logger.info("ProjectEmployeeDaoImpl -> getTotalProjectEmployee");
-		return sessionTemplate.selectOne("projectEmployeeSqlMap.getTotalProjectEmployee", projectId);
-	}
-	
-	public void setEntityManager(EntityManager entityManager) {
-		this.entityManager = entityManager;
+	String orderCols = "";
+	if ("firstName".equalsIgnoreCase(sortColumn)) {
+	    orderCols = "t2.first_name " + sortDirection + ", t2.last_name, t2.ssn, t1.idproject_employee";
+	} else {
+	    if ("ssn".equalsIgnoreCase(sortColumn)) {
+		orderCols = "t2.ssn " + sortDirection + ", t2.last_name, t2.first_name, t1.idproject_employee";
+	    } else {
+		orderCols = "t2.last_name " + sortDirection + ", t2.first_name, t2.ssn, t1.idproject_employee";
+	    }
 	}
 
-	public void setSessionTemplate(SqlSessionTemplate sessionTemplate) {
-		this.sessionTemplate = sessionTemplate;
-	}
+	Map<String, Object> params = new HashMap<String, Object>();
+	params.put("projectId", projectId);
+	params.put("projectEmployeeId", projectEmployeeId);
+	params.put("startIndex", startIndex);
+	params.put("orderCols", orderCols);
+	return sessionTemplate.selectList("projectEmployeeSqlMap.getProjectEmployeeList", params);
+    }
+
+    @Override
+    public Long getTotalProjectEmployee(Long projectId) {
+	logger.info("ProjectEmployeeDaoImpl -> getTotalProjectEmployee");
+	return sessionTemplate.selectOne("projectEmployeeSqlMap.getTotalProjectEmployee", projectId);
+    }
+
+    @Override
+    public List<ProjectEmployeeExpenseDto> getProjectEmployeeExpenseList(Long projectEmployeeId) {
+	logger.info("ProjectEmployeeDaoImpl -> getProjectEmployeeExpenseList");
+	return sessionTemplate.selectList("projectEmployeeSqlMap.getProjectEmployeeExpenseList", projectEmployeeId);
+    }
+
+    @Override
+    public ProjectEmployeeExpense saveOrUpdateProjectEmployeeExpense(ProjectEmployeeExpense projectEmployeeExpense) {
+	logger.info("ProjectEmployeeDaoImpl -> saveOrUpdateProjectEmployeeExpense");
+	projectEmployeeExpense = entityManager.merge(projectEmployeeExpense);
+	return projectEmployeeExpense;
+    }
+
+    public void setEntityManager(EntityManager entityManager) {
+	this.entityManager = entityManager;
+    }
+
+    public void setSessionTemplate(SqlSessionTemplate sessionTemplate) {
+	this.sessionTemplate = sessionTemplate;
+    }
 
 }

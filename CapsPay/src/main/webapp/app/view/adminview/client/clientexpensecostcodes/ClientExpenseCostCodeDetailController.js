@@ -290,7 +290,7 @@ Ext.define('CapsPay.view.adminview.client.clientexpensecostcodes.ClientExpenseCo
 			return;
 		}
 		formFieldValues.deleted = 1;
-		this.showConfirmation('Are you sure you want to delete this row?', 'Confirm?', Helper.DELETE_OPERATION, currentGrid, currentForm, formFieldValues, false);
+		this.showConfirmation('Are you sure you want to delete this row?', 'Confirm', Helper.DELETE_OPERATION, currentGrid, currentForm, formFieldValues, false);
 
 	},
 	
@@ -298,7 +298,7 @@ Ext.define('CapsPay.view.adminview.client.clientexpensecostcodes.ClientExpenseCo
 	showConfirmation : function(confirmationMsg, title, operation, currentGrid,	currentForm, formFieldValues, isGridListRefresh) {
 		var me = this;
 		Ext.Msg.show({
-			title : (title != "") ? title : 'Confirm?',
+			title : (title != "") ? title : 'Confirm',
 			msg : (confirmationMsg != "") ? confirmationMsg	: 'Are you sure you want to delete this row?',
 			buttons : Ext.Msg.YESNO,
 			icon : Ext.Msg.QUESTION,

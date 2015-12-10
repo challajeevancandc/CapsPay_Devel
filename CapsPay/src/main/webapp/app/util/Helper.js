@@ -56,9 +56,8 @@ Ext.define('CapsPay.util.Helper', {
 	},
 	
 	//Common Function to Show Screen if not openend as tab item
-	showScreen : function(nodeText, titleText, icon, xtypeofview,
-			viewController) {
-		var nodeText = nodeText.replace(/ /g, '').replace('/', '');
+	showScreen : function(nodeTxt, titleText, icon, xtypeofview, viewController, searchText) {
+		var nodeText = nodeTxt.replace(/ /g, '').replace('/', '');
 		var hash = '!' + (nodeText || 'home');
 		var itemSelector = '#' + nodeText;
 		//Get Tabpanel Object
@@ -74,6 +73,7 @@ Ext.define('CapsPay.util.Helper', {
 				iconCls : icon,
 				itemId : nodeText,
 				xtype : xtypeofview,
+				searchText : searchText,
 				closable : true
 			}).show();
 			// updating the url for routing
@@ -110,14 +110,14 @@ Ext.define('CapsPay.util.Helper', {
         readOperationStore.getProxy().api.read =  webMethodName;
         readOperationStore.getProxy().setExtraParams(paramsObject);
         var crdOperation = new Ext.data.Operation({ action : 'read' });
-        return readOperationStore
+        return readOperationStore;
     },
     getUpdateOperationStore: function(webMethodName, paramsObject) {
         var updateOperationStore = Ext.create('CapsPay.store.ServiceCommunication');
         updateOperationStore.getProxy().api.update = webMethodName;
         updateOperationStore.getProxy().setExtraParams(paramsObject);
         var crdOperation = new Ext.data.Operation({ action : 'update' });
-        return updateOperationStore
+        return updateOperationStore;
     },
 
 	//common function to reload the grid after selection of combo value for example based upon contracts - load data in grid
@@ -176,7 +176,7 @@ Ext.define('CapsPay.util.Helper', {
 	//Confirmation popup - Pass Targeted function as parameter to the function
 	showConfirmation : function(confirmMsg, title, targetFn) {
 		Ext.Msg.show({
-			title : (title != "") ? title : 'Confirm?',
+			title : (title != "") ? title : 'Confirm',
 			msg : (confirmMsg != "") ? confirmMsg : 'Are you sure you want to delete this row?',
 			buttons : Ext.Msg.YESNO,
 			icon : Ext.Msg.QUESTION,

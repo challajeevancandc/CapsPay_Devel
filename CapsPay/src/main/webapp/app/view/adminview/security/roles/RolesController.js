@@ -105,7 +105,7 @@ Ext.define('CapsPay.view.adminview.security.roles.RolesController', {
 		/*	this.getSecurableList(null);*/
 			
 			/*Ext.Msg.show({
-				title : 'Confirm?',
+				title : 'Confirm',
 				msg : 'Are you sure you want to delete this row?',
 				buttons : Ext.Msg.YESNO,
 				icon : Ext.Msg.QUESTION,

@@ -4,8 +4,17 @@
  * @author svangara
  */
 
-Ext.define('CapsPay.view.mainview.project.projectemployee.LookupEmployeeWin', {
+Ext.define('CapsPay.view.mainview.project.projectemployee.LookupEmployeeWindow', {
 	extend : 'Ext.window.Window',
+	requires : ['CapsPay.view.mainview.project.projectemployee.LookupEmployeeWindowController',
+	 			'CapsPay.view.mainview.project.projectemployee.LookupEmployeeWindowModel' ],
+	controller : 'project-projectemployee-lookupemployeesearch-viewctrl',
+	viewModel : {
+		type : 'project-projectemployee-lookupemployeesearch-viewmodel'
+	},
+	//parentViewController : null,
+	xtype : 'lookupEmployeeSearchWindow',
+	gridReference : 'lookupEmployeeSearchGrid',
 	layout : 'border',
 	modal : true,
 	autoShow : true,
@@ -33,7 +42,11 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.LookupEmployeeWin', {
 			margin : '0 0 0 10',
 			width : '35%',
 			maxWidth : 200,
-			name : 'lastName'
+			reference : 'txtLastName',
+			name : 'lastName',
+			listeners : {
+				specialkey : 'onEnterClick'
+			}
 		}, {
 			xtype : 'customtextfield',
 			fieldLabel : 'First Name',
@@ -41,7 +54,11 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.LookupEmployeeWin', {
 			margin : '0 0 0 10',
 			width : '35%',
 			maxWidth : 200,
-			name : 'firstName'
+			reference : 'txtFirstName',
+			name : 'firstName',
+			listeners : {
+				specialkey : 'onEnterClick'
+			}
 		}, {
 			xtype : 'customtextfield',
 			fieldLabel : 'SSN',
@@ -49,7 +66,11 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.LookupEmployeeWin', {
 			margin : '0 0 0 10',
 			width : '25%',
 			maxWidth : 100,
-			name : 'ssn'
+			reference : 'txtSSN',
+			name : 'ssn',
+			listeners : {
+				specialkey : 'onEnterClick'
+			}
 		}, {
 			xtype : 'button',
 			text : 'Search',
@@ -60,6 +81,8 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.LookupEmployeeWin', {
 		} ]
 	}, {
 		xtype : 'grid',
+		reference : 'lookupEmployeeSearchGrid',
+		modelName : 'CapsPay.model.client.ClientEmployee',
 		flex : 1,
 		autoScroll : true,
 		title : 'Employee Search',
@@ -85,18 +108,21 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.LookupEmployeeWin', {
 			minWidth : 150
 		}, {
 			text : 'Idemployee',
-			dataIndex : 'idemployee',
+			dataIndex : 'clientEmployeeId',
 			flex : 1,
 			minWidth : 150
 		}, {
 			text : 'Wcomp-Type',
-			dataIndex : 'wcompTypeCode',
+			dataIndex : 'workersCompTypeCode',
 			flex : 1,
 			minWidth : 150
-		} ]
-	/*
-	 * , bind : { store : '{taxTypeResultList}' }
-	 */
+		} ],
+		bind : { 
+			store : '{lookupEmployeeSearchList}' 
+		},
+		listeners : {
+			itemdblclick : 'onGridRecordSelect'
+		}
 	}
 
 	]
