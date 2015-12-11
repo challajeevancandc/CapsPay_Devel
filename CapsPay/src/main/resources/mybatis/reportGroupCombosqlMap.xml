@@ -6,11 +6,11 @@
     <select id="getReportGroupComboWithDetailList" resultType="com.capspay.dto.combo.ReportGroupComboDto">
 		   SELECT   t1.idReport_group AS reportGroupId,
 		            t1.report_group_code AS reportGroupCode,
-		            t1.deleted AS deleted,
+		            t1.is_deleted AS deleted,
 		            t1.update_count AS updateCount,
-		            COALESCE(t1.update_user, 0) AS updateUser
+		            COALESCE(t1.updated_by, 0) AS updateUser
 		   FROM     rp_report_group t1
-		   WHERE    t1.deleted = 0
+		   WHERE    t1.is_deleted = 0
 		   ORDER BY t1.report_group_code;
     </select>
 </mapper>

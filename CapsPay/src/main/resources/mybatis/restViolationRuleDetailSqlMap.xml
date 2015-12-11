@@ -43,15 +43,15 @@
 				t1.incl_mkup_pm AS includeMakeupPm,
 				t1.am_adjustment_hrs AS amAdjustmentHours,
 				t1.pm_adjustment_hrs AS pmAdjustmentHours,
-				t1.deleted AS deleted
+				t1.is_deleted AS is_deleted
 		FROM hg_rest_violation_rule_detail t1
 		WHERE t1.idhg_rest_violation_rule = #{restViolationRuleId}
-				AND t1.deleted = 0
+				AND t1.is_deleted = 0
 				AND t1.effective_date = <![CDATA[
 												(SELECT Max(effective_date)
 												FROM hg_rest_violation_rule_detail
 												WHERE idhg_rest_violation_rule = #{restViolationRuleId}
-												AND deleted = 0
+												AND is_deleted = 0
 												AND effective_date <= #{effectiveDate})
 												]]>
 		ORDER BY t1.effective_date 

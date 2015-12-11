@@ -40,10 +40,10 @@
 		        COALESCE(usr.user_id, '') AS projectUserId,
 		        t1.use_costcode_mapping AS isUseCostCodeMapping,
 		        t1.travel_at_OT_prem_rate AS isTravelAtOTpremiumRate,
-		        t1.DELETED AS deleted,
+		        t1.is_deleted AS deleted,
 		        t1.update_count AS updateCount,
-		        t1.update_datetime AS updateDatetime,
-		        t1.update_user AS updateUser,
+		        t1.updated_on AS updateDatetime,
+		        t1.updated_by AS updateUser,
 		        COALESCE(usr2.user_id, '') AS userId,
 		        COALESCE(pl.idProject_location, '-1') AS idProjectLocation,
 		        COALESCE(pl.idLocation, '-1') AS idLocation,
@@ -97,25 +97,25 @@
 		        COALESCE(t1.credit_terms, '') AS creditTerms
 		FROM    cl_project t1 WITH ( NOLOCK )
 		        LEFT OUTER JOIN cl_project_location pl WITH ( NOLOCK ) ON t1.idProject = pl.idProject
-		                                                              AND pl.Deleted = 0
+		                                                              AND pl.is_deleted = 0
 		        LEFT OUTER JOIN ( SELECT    idProject,
-		                                    MIN(idSecurity_user) AS idSecurity_user
-		                          FROM      sys_security_user u1 WITH ( NOLOCK )
-		                          WHERE     u1.Deleted = 0
+		                                    MIN(security_user_id) AS security_user_id
+		                          FROM      capspay.sys_security_user u1 WITH ( NOLOCK )
+		                          WHERE     u1.is_deleted = 0
 		                          GROUP BY  u1.idProject
 		                        ) umax ON t1.idProject = umax.idProject
-		        LEFT OUTER JOIN sys_security_user usr WITH ( NOLOCK ) ON umax.idSecurity_user = usr.idSecurity_user
-		        LEFT OUTER JOIN sys_security_user usr2 WITH ( NOLOCK ) ON usr2.idSecurity_user = t1.update_user
+		        LEFT OUTER JOIN capspay.sys_security_user usr WITH ( NOLOCK ) ON umax.security_user_id = usr.security_user_id
+		        LEFT OUTER JOIN capspay.sys_security_user usr2 WITH ( NOLOCK ) ON usr2.security_user_id = t1.updated_by
 		        LEFT OUTER JOIN su_tracking_key_set tks WITH ( NOLOCK ) ON t1.idTracking_key_set = tks.idTracking_key_set
-		                                                              AND tks.Deleted = 0
+		                                                              AND tks.is_deleted = 0
 		        LEFT OUTER JOIN ( SELECT    idProject,
 		                                    COUNT(*) AS num_batches
 		                          FROM      pa_batch bax WITH ( NOLOCK )
-		                          WHERE     bax.Deleted = 0
+		                          WHERE     bax.is_deleted = 0
 		                          GROUP BY  idProject
 		                        ) batches ON batches.idProject = t1.idProject
 		        LEFT OUTER JOIN cl_client t2 WITH ( NOLOCK ) ON t1.idClient = t2.idClient
-		WHERE   t1.Deleted = 0
+		WHERE   t1.is_deleted = 0
 		        AND t1.idClient = #{clientId}
 		ORDER BY t1.Proj_Name,
 		        pl.idProject_location;
@@ -124,7 +124,7 @@
     <select id="checkForDuplicateProjectName" parameterType="java.util.Map" resultType="java.lang.String">
     	SELECT  MAX(t1.idProject) AS idproject
 		FROM    cl_project t1 WITH ( NOLOCK )
-		WHERE   t1.Deleted = 0
+		WHERE   t1.is_deleted = 0
 		        AND t1.idClient = #{clientId}
 		        AND t1.Proj_Name = #{projectName}
 		        AND t1.idProject != #{projectId};
@@ -133,7 +133,7 @@
     <select id="checkForDuplicateJobNumber" parameterType="java.util.Map" resultType="java.lang.String">
     	SELECT  MAX(t1.idProject) AS idproject
 		FROM    cl_project t1
-		WHERE   t1.Deleted = 0
+		WHERE   t1.is_deleted = 0
 		        AND t1.idClient = #{clientId}
 		        AND t1.job_number = #{jobNumber}
 		        AND t1.idProject != #{projectId};
@@ -147,9 +147,9 @@
     	SELECT  MAX(t1.idBatch) AS inUse
 		FROM    pc_pay_card t1 WITH ( NOLOCK )
 		        INNER JOIN em_project_employee t2 WITH ( NOLOCK ) ON t1.idProject_employee = t2.idProject_employee
-		                                                             AND t2.Deleted = 0
+		                                                             AND t2.is_deleted = 0
 		WHERE   t2.idProject = #{projectId}
-		        AND t1.Deleted = 0;
+		        AND t1.is_deleted = 0;
     </select>
 </mapper>
 

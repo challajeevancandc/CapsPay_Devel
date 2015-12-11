@@ -11,7 +11,7 @@ import javax.persistence.Id;
 import javax.persistence.Table;
 
 @Entity
-@Table(name = "sys_system_status")
+@Table(name = "Sys_System_Status")
 public class SystemStatus implements Serializable {
 	
 	private static final long serialVersionUID = 1L;
@@ -27,16 +27,16 @@ public class SystemStatus implements Serializable {
 	@Column(name = "system_message")
 	private String systemMessage;
 	
-	@Column(name = "Deleted")
+	@Column(name = "Is_Deleted")
 	private Integer deleted;
 	
 	@Column(name = "update_count")
 	private Integer updateCount;
 	
-	@Column(name = "update_datetime")
+	@Column(name = "Updated_On")
 	private Date updateDatetime = new Date();
 	
-	@Column(name = "update_user")
+	@Column(name = "Updated_By")
 	private Long updateUser;
 
 	public Long getSystemStatusId() {

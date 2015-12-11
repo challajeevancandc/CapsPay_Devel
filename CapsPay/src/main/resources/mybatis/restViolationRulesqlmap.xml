@@ -5,20 +5,21 @@
 <mapper namespace="restViolationRulesqlmap">
     <select id="getRestViolationRuleList" resultType ="com.capspay.dto.rules.RestViolationRuleDto">
     
-		SELECT  t1.idhg_rest_violation_rule AS restViolationRuleId,
-				t1.rule_name AS ruleName,
-				t1.description AS description,
-				t1.is_active AS isActive,
-				t1.deleted AS deleted,
-				t1.update_count AS updateCount,
-				t1.update_user AS updateUser,
-				su.user_id AS userId,
-				t1.update_datetime AS updateDatetime 
-		FROM hg_rest_violation_rule t1
-			LEFT JOIN sys_security_user su ON su.idsecurity_user = t1.update_user AND su.deleted = 0
-		WHERE t1.deleted = 0
+		SELECT   t1.hg_rest_violation_rule_id AS restViolationRuleId,
+				 t1.rule_name AS ruleName,
+				 t1.description AS description,
+				 t1.is_active AS isActive,
+				 t1.is_deleted AS deleted,
+				 t1.update_count AS updateCount,
+				 t1.updated_by AS updateUser,
+				 su.user_id AS userId,
+				 t1.updated_on AS updateDatetime 
+		FROM 	 capspay.hg_rest_violation_rule t1
+				 LEFT JOIN capspay.sys_security_user su ON su.security_user_id = t1.updated_by 
+				 										   AND su.is_deleted = 0
+		WHERE 	 t1.is_deleted = 0
 		ORDER BY t1.rule_name,
-			t1.idhg_rest_violation_rule; 
+				 t1.hg_rest_violation_rule_id; 
 
     </select>
 </mapper>

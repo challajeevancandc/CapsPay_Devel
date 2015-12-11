@@ -73,20 +73,20 @@ public class Report implements Serializable {
 	@Column(name = "sproc")
 	private String storeProcedureName;
 
-	@Column(name = "deleted")
+	@Column(name = "Is_Deleted")
 	private Integer deleted;
 
 	@Column(name = "UPDATE_COUNT")
 	private Integer updateCount;
 	
-	@Column(name = "UPDATE_USER")
+	@Column(name = "Updated_By")
 	private Long updateUser;
 		
-	@Column(name = "UPDATE_DATETIME")
+	@Column(name = "Updated_On")
 	private Date updateDatetime;
 	
 	@ManyToOne(fetch = FetchType.LAZY)
-	@JoinColumn(name = "update_user", referencedColumnName = "idSecurity_user", insertable = false, updatable = false )
+	@JoinColumn(name = "Updated_By", referencedColumnName = "Security_User_Id", insertable = false, updatable = false )
 	private User user;
 	
 

@@ -52,7 +52,7 @@ public class ReportParam implements Serializable {
 	@Column(name = "default_sql")
 	private String defaultSql;
 
-	@Column(name = "deleted")
+	@Column(name = "Is_Deleted")
 	private Integer deleted;
 
 	@ManyToOne(fetch = FetchType.LAZY)

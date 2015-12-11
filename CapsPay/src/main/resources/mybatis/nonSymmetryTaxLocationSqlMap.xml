@@ -14,17 +14,17 @@
 			sul.loc_code AS locationCode,
 			sul.loc_name AS locationName,
 			sul.loc_state AS locationState,
-			t1.deleted AS deleted,
+			t1.is_deleted AS deleted,
 			t1.update_count AS updateCount,
-			t1.update_datetime AS updateDatetime,
-			t1.update_user AS updateUser,
+			t1.updated_on AS updateDatetime,
+			t1.updated_by AS updateUser,
 			t2.user_id AS userId
 	FROM pr_tax_non_symmetry_location t1
-	LEFT JOIN sys_security_user t2 ON t2.idsecurity_user = t1.update_user
+	LEFT JOIN capspay.sys_security_user t2 ON t2.security_user_id = t1.updated_by
 		INNER JOIN pr_tax_non_symmetry prtns ON prtns.idtax_non_symmetry = t1.idtax_non_symmetry
 		INNER JOIN pr_tax_type prtt ON prtns.idtax_type = prtt.idtax_type
 		INNER JOIN su_location sul ON sul.idlocation = t1.idlocation
-	WHERE t1.deleted = 0
+	WHERE t1.is_deleted = 0
 	ORDER BY
 		sul.loc_state,
 		sul.loc_name 

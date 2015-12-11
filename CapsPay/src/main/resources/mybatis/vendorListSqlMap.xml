@@ -6,28 +6,28 @@
     
     <select id="getVendorList" parameterType="java.util.Map" resultType="com.capspay.dto.common.VendorDto">
     
-		SELECT t1.idpr_vendor AS vendorId,
-				t1.ideor AS eorId,
+		SELECT  t1.pr_vendor_id AS vendorId,
+				t1.eor_id AS eorId,
 				t1.am_vendor_no AS vendorNumber,
 				t1.vendor_name AS vendorName,
-				t1.address_1 AS address1,
-				t1.address_2 AS address2,
+				t1.addr_line_1 AS address1,
+				t1.addr_line_2 AS address2,
 				t1.city AS city,
 				t1.state AS state,
 				t1.zip AS zip,
 				t1.country AS country,
 				t1.is_active AS isActive,
-				t1.deleted AS deleted,
+				t1.is_deleted AS deleted,
 				t1.update_count AS updateCount,
-				t1.update_datetime AS updateDatetime,
-				t1.update_user AS updateUser,
+				t1.updated_on AS updateDatetime,
+				t1.updated_by AS updateUser,
 				t3.user_id AS updateUserId
-		FROM pr_vendor t1
-			LEFT JOIN sys_security_user t3 ON t3.idsecurity_user = t1.update_user
-		WHERE t1.deleted = 0
+		FROM capspay.pr_vendor t1
+			LEFT JOIN capspay.sys_security_user t3 ON t3.security_user_id = t1.updated_by
+		WHERE t1.is_deleted = 0
 			AND t1.is_active = 1
 			AND (t1.vendor_name LIKE #{vendorName} AND t1.am_vendor_no LIKE #{vendorNumber})
-        	AND t1.idEor = #{eorId}
+        	AND t1.eor_id = #{eorId}
 		ORDER BY t1.am_vendor_no; 
    	 
     </select>

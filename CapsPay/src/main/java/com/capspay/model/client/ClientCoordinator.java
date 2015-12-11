@@ -51,13 +51,13 @@ public class ClientCoordinator implements Serializable{
 	@Column(name = "coordinator_user_id")
 	private Long securityUserId;
 	
-	@Column(name = "Deleted")
+	@Column(name = "Is_Deleted")
 	private Integer deleted;
 
-	@Column(name = "update_datetime")
+	@Column(name = "Updated_On")
 	private Date updateDatetime = new Date();
 
-	@Column(name = "update_user")
+	@Column(name = "Updated_By")
 	private Long updateUser;
 
 	@OneToOne(orphanRemoval = true, fetch = FetchType.EAGER)

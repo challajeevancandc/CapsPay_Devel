@@ -5,24 +5,22 @@
 <mapper namespace="wcTypeComboSqlMap">
     
     <select id="getWcTypeComboListByContractType" parameterType="java.lang.String" resultType="com.capspay.dto.combo.WcTypeComboDto">
-		SELECT t1.idax_work_comp_def as workersCompensationId,
-			   t1.work_comp_type as workersCompensationType
-      	FROM   ax_work_comp_def t1
+		SELECT t1.ax_work_comp_def_id AS workersCompensationId,
+			   t1.work_comp_type AS workersCompensationType
+      	FROM   capspay.ax_work_comp_def t1
       	WHERE  (t1.contract_type = #{contractType}
       	    	OR #{contractType} = ''
       	    	OR #{contractType} = ' ')
-          	   AND t1.Deleted = 0
+          	   AND t1.is_deleted = 0
       	ORDER BY t1.work_comp_type;
     </select>
     
     <select id="getWcTypeComboList" resultType="com.capspay.dto.combo.WcTypeComboDto">
 		SELECT t1.work_comp_type as workersCompensationType
-      	FROM   ax_work_comp_def t1
-      	WHERE  t1.Deleted = 0
-      	GROUP BY
-          	   t1.work_comp_type
-      	ORDER BY
-          	   t1.work_comp_type;
+      	FROM   capspay.ax_work_comp_def t1
+      	WHERE  t1.is_deleted = 0
+      	GROUP BY t1.work_comp_type
+      	ORDER BY t1.work_comp_type;
     </select>
 </mapper>
 

@@ -15,15 +15,15 @@
 		        t1.idclient AS clientId,
 		        t1.am_employee_num AS amEmployeeNumber,
 		        COALESCE(t1.email, '') AS email,
-		        t1.deleted AS deleted,
+		        t1.is_deleted AS deleted,
 		        t1.update_count AS updateCount,
-		        t1.update_user AS updateUser,
+		        t1.updated_by AS updateUser,
 		        t1.ideor_employee AS eorEmployeeId,
-		        t1.update_datetime AS updateDatetime,
+		        t1.updated_on AS updateDatetime,
 			    ssu.user_id AS userId
 		FROM    em_employee t1
-				LEFT OUTER JOIN dbo.sys_security_user ssu ON ssu.idsecurity_user = t1.update_user
-		WHERE   t1.deleted = 0
+				LEFT OUTER JOIN capspay.sys_security_user ssu ON ssu.security_user_id = t1.updated_by
+		WHERE   t1.is_deleted = 0
 		        AND t1.idclient = #{clientId}
 		        and t1.last_name like #{lastName}
 		ORDER BY ${orderCols}
@@ -36,7 +36,7 @@
     	
     	SELECT  COUNT(t1.idemployee)
 		FROM    em_employee t1
-		WHERE   t1.deleted = 0
+		WHERE   t1.is_deleted = 0
 		        AND t1.idclient = #{clientId}
 		        AND t1.Last_Name LIKE #{lastName}
 		        

@@ -60,10 +60,10 @@
 			t1.iddeduction_type_group,
 			t1.max_invoice_amt,
 			t1.create_date AS createDate,
-			t1.deleted AS deleted,
+			t1.is_deleted AS deleted,
 			t1.update_count AS updateCount,
-			t1.update_user AS updateUser,
-			t1.update_datetime AS updateDatetime,
+			t1.updated_by AS updateUser,
+			t1.updated_on AS updateDatetime,
 			t1.zz_cwcgr,
 			t1.zz_cprodline,
 			t1.zz_ccostgrp,
@@ -80,24 +80,24 @@
 			ISNULL(t3.projectCount, 0) AS projectCount,
 			ISNULL(t4.invoicecount, 0) AS invoiceCount
 		FROM      cl_client t1 WITH (NOLOCK)
-		LEFT JOIN sys_security_user t2 WITH (NOLOCK) ON t1.update_user = t2.idsecurity_user
+		LEFT JOIN capspay.sys_security_user t2 WITH (NOLOCK) ON t1.updated_by = t2.security_user_id
 		LEFT JOIN (SELECT     cl.idclient,
 		                      COUNT(1) AS projectCount
 		           FROM       dbo.cl_project cp
 		           INNER JOIN dbo.cl_client cl ON cl.idclient = cp.idclient
-		           WHERE      cp.deleted = 0
-		                      AND cl.deleted = 0
+		           WHERE      cp.is_deleted = 0
+		                      AND cl.is_deleted = 0
 		                      AND cl.ideor = 1
 		           GROUP      BY
 		            cl.idclient) t3 ON t3.idclient = t1.idclient
 		LEFT JOIN (SELECT ig.idclient,
 		                  COUNT(1) AS invoiceCount
 		           FROM   dbo.pr_invoice_group ig
-		           WHERE  ig.deleted = 0
+		           WHERE  ig.is_deleted = 0
 		           GROUP  BY
 		            ig.idclient
 		          ) t4 ON t4.idclient = t1.idclient
-		WHERE     t1.deleted = 0
+		WHERE     t1.is_deleted = 0
 		          AND t1.ideor = #{eorId}
 		          ${filterParams}
 		ORDER BY ${sortParams}
@@ -108,7 +108,7 @@
     <select id="getTotalClients" parameterType="java.util.Map" resultType="java.lang.Long">
     	SELECT  COUNT(t1.idclient)
 		FROM    cl_client t1
-		WHERE   t1.deleted = 0
+		WHERE   t1.is_deleted = 0
 		        AND t1.ideor = #{eorId}
 		        ${filterParams};
     </select>
@@ -118,7 +118,7 @@
 		        CONCAT(COALESCE(t1.client_name, ''), ' - ', COALESCE(t1.am_customer_num, '')) AS clientName ,
 		        t1.idtracking_key_set AS trackingKeySetId
 		FROM    cl_client t1
-		WHERE   deleted = 0
+		WHERE   is_deleted = 0
 		        AND t1.is_active = 1
 		        AND t1.ideor = #{eorId}
 		ORDER BY t1.client_name
@@ -133,8 +133,8 @@
 	          cl_client t1
 	          LEFT JOIN cl_client_billing_pool t2 ON t2.idClient_billing_pool = t1.idClient_billing_pool
 	      WHERE
-	          t1.deleted = 0
-	          AND (t2.idclient_billing_pool IS NULL OR t2.deleted = 1 OR t2.is_active = 0)
+	          t1.is_deleted = 0
+	          AND (t2.idclient_billing_pool IS NULL OR t2.is_deleted = 1 OR t2.is_active = 0)
 	          AND (t1.idclient_billing_pool != #{clientBillingPoolId} OR t1.idclient_billing_pool IS NULL)
 	          AND t1.ideor = #{eorId}         
 	      ORDER BY clientName

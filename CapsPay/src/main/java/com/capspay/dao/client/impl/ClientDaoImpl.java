@@ -86,7 +86,7 @@ public class ClientDaoImpl implements ClientDao {
 					+ "COALESCE(t1.hide_gross_from_project_user,0) AS hideGrossFromProjectUser, "
 					+ "COALESCE(t1.start_of_producers_week, '') AS startOfProducersWeek, "
 					+ "COALESCE(t1.unlock_comm_occ_pay_rates,0) AS unlockCommOccPayRates, "
-					+ "COALESCE(t1.ideor, '') AS ideor, "
+					+ "COALESCE(t1.eor_id, '') AS ideor, "
 					+ "COALESCE(t1.idclient_billing_pool, '') AS idClientBillingPool, "
 					+ "COALESCE(t1.idreport_group, '') AS idreportGroup, "
 					+ "COALESCE(t1.iddisk_format, '') AS iddiskFormat, "
@@ -113,7 +113,7 @@ public class ClientDaoImpl implements ClientDao {
 					+ "WHERE ig.idclient = t1.idclient AND ig.deleted = 0 AND ig.is_finalized = 1 ) AS invoiceGroupCount, "
 					+ "t1.is_sick_time_accrual AS isSickTimeAccrual "
 					+ "FROM cl_client t1   WITH (NOLOCK) "
-					+ "LEFT OUTER JOIN sys_security_user t2   WITH (NOLOCK) ON t1.update_user = t2.idsecurity_user "
+					+ "LEFT OUTER JOIN capspay.sys_security_user t2   WITH (NOLOCK) ON t1.update_user = t2.security_user_id "
 					+ "WHERE t1.deleted = 0 AND t1.idclient = :clientId ");
 			
 			resultQuery.setParameter("clientId", clientId);

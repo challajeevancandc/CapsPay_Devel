@@ -27,16 +27,16 @@ public class NonSymmetryTaxClient implements Serializable {
 	@Column(name = "idclient")
 	private Long clientId;
 	
-	@Column(name = "Deleted")
+	@Column(name = "Is_Deleted")
 	private Integer deleted;
 
 	@Column(name = "update_count")
 	private Integer updateCount;
 
-	@Column(name = "update_datetime")
+	@Column(name = "Updated_On")
 	private Date updateDatetime;
 
-	@Column(name = "update_user")
+	@Column(name = "Updated_By")
 	private Integer updateUser;
 
 	public Long getNonSymmetryTaxClientId() {

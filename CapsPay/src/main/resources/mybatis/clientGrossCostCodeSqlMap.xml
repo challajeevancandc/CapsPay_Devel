@@ -29,9 +29,9 @@
 				COALESCE(t6.schedule_name, '') AS scheduleName,
 				COALESCE(t1.idscheduleoccupation, '') AS contractUnionScheduleOccupationId,
 				COALESCE(t7.occ_code, '') AS occupationCode,
-				t1.deleted AS deleted,
+				t1.is_deleted AS deleted,
 				t1.update_count AS updateCount,
-				t1.update_user AS updateUser,
+				t1.updated_by AS updateUser,
 				su.user_id AS userId
 		FROM cl_client_costcode_mapping t1
 				LEFT OUTER JOIN hg_contract t3 ON t3.idcontract = t1.idcontract
@@ -39,9 +39,9 @@
 				LEFT OUTER JOIN ax_union_local t5 ON t4.idunionlocal = t5.idunionlocal
 				LEFT OUTER JOIN hg_schedule t6 ON t6.idschedule = t1.idschedule
 				LEFT OUTER JOIN hg_schedule_occupation t7 ON t7.idscheduleoccupation = t1.idscheduleoccupation
-				LEFT OUTER JOIN sys_security_user su ON su.idsecurity_user = t1.update_user
+				LEFT OUTER JOIN capspay.sys_security_user su ON su.security_user_id = t1.updated_by
 		WHERE t1.idclient = #{clientId}
-				AND t1.deleted = 0
+				AND t1.is_deleted = 0
 		ORDER BY htgPayCode,
 				multiplier,
 				contractName,
@@ -75,9 +75,9 @@
 				COALESCE(t6.schedule_name, '') AS scheduleName,
 				COALESCE(t1.idscheduleoccupation, '') AS contractUnionScheduleOccupationId,
 				COALESCE(t7.occ_code, '') AS occupationCode,
-				t1.deleted AS deleted,
+				t1.is_deleted AS deleted,
 				t1.update_count AS updateCount,
-				t1.update_user AS updateUser,
+				t1.updated_by AS updateUser,
 				su.user_id AS userId
 		FROM cl_client_costcode_mapping t1
 				LEFT OUTER JOIN hg_contract t3 ON t3.idcontract = t1.idcontract
@@ -85,9 +85,9 @@
 				LEFT OUTER JOIN ax_union_local t5 ON t4.idunionlocal = t5.idunionlocal
 				LEFT OUTER JOIN hg_schedule t6 ON t6.idschedule = t1.idschedule
 				LEFT OUTER JOIN hg_schedule_occupation t7 ON t7.idscheduleoccupation = t1.idscheduleoccupation
-				LEFT OUTER JOIN sys_security_user su ON su.idsecurity_user = t1.update_user
+				LEFT OUTER JOIN capspay.sys_security_user su ON su.security_user_id = t1.updated_by
 		WHERE t1.idclient_costcode_mapping = #{clientGrossCostCodeId}
-				AND t1.deleted = 0
+				AND t1.is_deleted = 0
 		ORDER BY htgPayCode,
 				multiplier,
 				contractName,

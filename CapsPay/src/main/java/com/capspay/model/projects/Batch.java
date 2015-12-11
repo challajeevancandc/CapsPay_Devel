@@ -153,19 +153,19 @@ public class Batch implements Serializable {
 	@Column(name = "is_cfwt_exempt")
 	private Integer isCfwtExempt;
 
-	@Column(name = "Deleted")
+	@Column(name = "Is_Deleted")
 	private Integer deleted = 0;
 
 	@Column(name = "update_count")
 	private Integer updateCount = 0;
 
-	@Column(name = "update_datetime")
+	@Column(name = "Updated_On")
 	private Date updateDatetime;
 	
 	@Column(name = "create_datetime", updatable = false)
 	private Date createDatetime;
 
-	@Column(name = "update_user")
+	@Column(name = "Updated_By")
 	private Long updateUser;
 
 	public Long getBatchId() {

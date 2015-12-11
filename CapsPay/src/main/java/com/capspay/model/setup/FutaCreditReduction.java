@@ -47,7 +47,7 @@ public class FutaCreditReduction implements Serializable {
 	@Column(name = "effective_date")
 	private String effectiveDate;
 
-	@Column(name = "Deleted")
+	@Column(name = "Is_Deleted")
 	private Integer deleted = 0;
 
 	@Column(name = "update_count")
@@ -56,10 +56,10 @@ public class FutaCreditReduction implements Serializable {
 	@Column(name = "create_datetime", updatable = false)
 	private Date createDatetime;
 
-	@Column(name = "update_datetime")
+	@Column(name = "Updated_On")
 	private Date updateDatetime;
 
-	@Column(name = "update_user")
+	@Column(name = "Updated_By")
 	private Long updateUser;
 
 	

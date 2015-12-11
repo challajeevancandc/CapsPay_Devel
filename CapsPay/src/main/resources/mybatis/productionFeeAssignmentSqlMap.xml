@@ -22,7 +22,7 @@
                 COALESCE(t1.idScheduleOccupation, '') AS contractUnionScheduleOccupationId ,
                 COALESCE(t7.occ_code, '') AS occupationCode ,
                 COALESCE(t1.project_special_rule, '') AS projectSpecialRule ,
-                t1.deleted AS deleted ,
+                t1.is_deleted AS is_deleted ,
                 t1.update_count AS updateCount ,
                 t3.user_id AS userId ,
                 t1.idprod_fee_assignment AS productionFeeAssignemntId ,
@@ -32,8 +32,8 @@
                 LEFT OUTER JOIN ax_union_local t5 ON t4.idUnionLocal = t5.idUnionLocal
                 LEFT OUTER JOIN hg_schedule t6 ON t6.idSchedule = t1.idSchedule
                 LEFT OUTER JOIN hg_schedule_occupation t7 ON t7.idScheduleOccupation = t1.idScheduleOccupation
-                LEFT OUTER JOIN sys_security_user t3 ON t3.idSecurity_user = t1.update_user
-         WHERE  t1.Deleted = 0
+                LEFT OUTER JOIN capspay.sys_security_user t3 ON t3.security_user_id = t1.updated_by
+         WHERE  t1.is_deleted = 0
                 AND t1.idContract = #{contractId}
          ORDER BY COALESCE(t5.union_id, '') ,
                 COALESCE(t6.schedule_name, '') ,

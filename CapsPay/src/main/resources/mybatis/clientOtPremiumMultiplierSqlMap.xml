@@ -11,16 +11,16 @@
 			t1.ot_prem_mult_dec AS otPremiumMultiplierDecimal,
 			t1.idclient AS clientId,
 			t1.ot_premium_based_on AS otPremiumBasedOn,
-			t1.deleted AS deleted,
+			t1.is_deleted AS deleted,
 			t1.update_count AS updateCount,
-			t1.update_user AS updateUser,
+			t1.updated_by AS updateUser,
 			su.user_id AS userId,
-			t1.update_datetime AS updateDatetime
+			t1.updated_on AS updateDatetime
 		FROM cl_client_ot_prem_mult t1
-		LEFT OUTER JOIN sys_security_user su ON su.idsecurity_user = t1.update_user
+		LEFT OUTER JOIN capspay.sys_security_user su ON su.security_user_id = t1.updated_by
 		WHERE t1.idclient = #{clientId}
 			AND t1.ot_premium_based_on = #{otPremiumBasedOn}
-			AND t1.deleted = 0
+			AND t1.is_deleted = 0
 		ORDER BY t1.idclient_ot_prem_mult,
 			t1.g_mult,
 			t1.ot_prem_mult; 

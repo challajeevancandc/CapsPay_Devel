@@ -91,7 +91,7 @@ public class AccruedFringe implements Serializable {
 	@Column(name = "fringe_effective_date")
 	private String fringeEffectiveDate;
 
-	@Column(name = "Deleted")
+	@Column(name = "Is_Deleted")
 	private int deleted;
 
 	@Column(name = "update_count")
@@ -100,10 +100,10 @@ public class AccruedFringe implements Serializable {
 	@Column(name = "create_datetime", updatable = false)
 	private Date createDatetime;
 
-	@Column(name = "update_datetime")
+	@Column(name = "Updated_On")
 	private Date updateDatetime;
 
-	@Column(name = "update_user")
+	@Column(name = "Updated_By")
 	private Long updateUser;
 
 	public Long getAccruedFringeId() {

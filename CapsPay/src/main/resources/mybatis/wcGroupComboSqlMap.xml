@@ -5,15 +5,15 @@
 <mapper namespace="wcGroupComboSqlMap">
     
     <select id="getWcGroupComboList" resultType="com.capspay.dto.combo.WcGroupComboDto">
-    	 SELECT t1.idwc_group AS wcGroupId,
+    	 SELECT t1.wc_group_id AS wcGroupId,
 		        CONCAT(t1.wc_group, ' - ', t1.description) AS wcGroup,
 		        t1.description AS description,
 		        t1.is_exclude_corp AS isExcludeCorp,
-		        t1.DELETED AS deleted,
+		        t1.is_deleted AS deleted,
 		        t1.update_count AS updateCount,
-		        COALESCE(t1.update_user, 0) AS updateUser
-		 FROM   cf_wc_group t1
-		 WHERE  Deleted = 0
+		        COALESCE(t1.updated_by, 0) AS updateUser
+		 FROM   capspay.cf_wc_group t1
+		 WHERE  is_deleted = 0
 		 ORDER BY 
 		 		t1.wc_group;
     </select>

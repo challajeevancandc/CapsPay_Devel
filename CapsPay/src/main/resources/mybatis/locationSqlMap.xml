@@ -20,13 +20,13 @@
 				t1.school_district_code AS schoolDistrictCode,
 				t1.transit_district_code AS transitDistrictCode,
 				t1.is_hide_on_external AS isHideOnExternal,
-				t1.deleted AS deleted,
+				t1.is_deleted AS deleted,
 				t1.update_count AS updateCount,
 				su.user_id AS userId,
-				t1.update_datetime AS updateDatetime
+				t1.updated_on AS updateDatetime
 		FROM su_location t1
-		LEFT OUTER JOIN sys_security_user su ON su.idSecurity_user = t1.update_user
-		WHERE t1.deleted = 0
+		LEFT OUTER JOIN capspay.sys_security_user su ON su.security_user_id = t1.updated_by
+		WHERE t1.is_deleted = 0
 		ORDER BY t1.loc_code,
 				t1.loc_name,
 				t1.loc_state,

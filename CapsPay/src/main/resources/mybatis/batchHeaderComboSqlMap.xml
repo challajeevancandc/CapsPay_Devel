@@ -14,13 +14,13 @@
     		   		THEN CONCAT(t1.idBatch, ' - ',FORMAT(t1.work_start_date, '%M/%d'), ' - ', LEFT(Batch_Description,10))
     		   		ELSE CONCAT(t1.idBatch, ' - ',FORMAT(t1.work_start_date, '%M/%d/%y')) 
     		   END AS batchDescription,
-    		   t1.Deleted as deleted,
+    		   t1.is_deleted AS deleted,
     		   t1.update_count as updateCount,
-    		   t1.update_user as updateUser
+    		   t1.updated_by as updateUser
       	FROM   pa_batch t1
       	INNER JOIN cl_project pr ON t1.idProject = pr.idProject
       	INNER JOIN cl_client cl ON pr.idClient = cl.idClient
-      	WHERE t1.Deleted = 0
+      	WHERE t1.is_deleted = 0
       		  AND t1.idProject = #{projectId} 
       	ORDER BY t1.idBatch DESC;	
     </select>
@@ -32,11 +32,11 @@
      		   t1.Batch_Status AS batchStatus,
      		   0 AS eorId,
      		   CONCAT(idBatch, ' - ',FORMAT(t1.work_start_date, '%M/%d'), ' - ', LEFT(Batch_Description,10)) as batchDescription,
-     		   t1.Deleted as deleted,
+     		   t1.is_deleted AS deleted,
      		   t1.update_count as updateCount,
-     		   t1.update_user as updateUser
+     		   t1.updated_by as updateUser
       	FROM   pa_batch t1
-      	WHERE  Deleted = 0
+      	WHERE  is_deleted = 0
                AND idProject = #{projectId}
                AND batch_status = 'Open'
                AND batch_type = #{batchType}
@@ -53,16 +53,16 @@
           ,t1.Batch_Type as batchType
           ,t1.Batch_Description as batchDescription
           ,t1.Batch_Status AS batchStatus
-          ,t1.Deleted as deleted
+          ,t1.is_deleted as is_deleted
           ,t1.update_count as updateCount
-          ,t1.update_user as updateUser
+          ,t1.updated_by as updateUser
       FROM 
           pa_batch t1
           inner join cl_project t2 on t1.idProject = t2.idProject
           inner join cl_client t3 on t3.idClient = t2.idClient
       WHERE
-          t1.Deleted = 0
-          AND t2.Deleted = 0
+          t1.is_deleted = 0
+          AND t2.is_deleted = 0
           AND t1.idBatch = #{batchId}
           and t3.ideor = #{eorId}
           and (t2.idClient = #{clientId} or 0 = #{clientId})

@@ -24,9 +24,9 @@
 					COALESCE(t1.holiday_code, '') AS holidayCode,
 					COALESCE(t1.day_type, '') AS dayType,
 					COALESCE(t1.work_status_desc, '') AS workStatusDescription,
-					t1.deleted AS deleted,
+					t1.is_deleted AS deleted,
 					t1.update_count AS updateCount,
-					t1.update_user AS updateUser,
+					t1.updated_by AS updateUser,
 					t1.idhg_rule_assignment AS otRuleAssignmentId,
 					t1.idhg_rule AS otRuleId,
 					t3.rule_name AS otRuleName,
@@ -38,8 +38,8 @@
 				LEFT OUTER JOIN ax_union_local t5 ON t4.idunionlocal = t5.idunionlocal
 				LEFT OUTER JOIN hg_schedule t6 ON t6.idschedule = t1.idschedule
 				LEFT OUTER JOIN hg_schedule_occupation t7 ON t7.idscheduleoccupation =t1.idscheduleoccupation
-				LEFT JOIN dbo.sys_security_user ssu ON ssu.idSecurity_user = t1.update_user AND ssu.Deleted = 0
-			WHERE t1.deleted = 0
+				LEFT JOIN dbo.sys_security_user ssu ON ssu.security_user_id = t1.updated_by AND ssu.is_deleted = 0
+			WHERE t1.is_deleted = 0
 				AND t1.idcontract = #{contractId}
 			ORDER BY
 				COALESCE(t5.union_id, ''),

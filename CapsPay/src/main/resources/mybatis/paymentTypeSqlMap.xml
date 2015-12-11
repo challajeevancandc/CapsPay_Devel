@@ -30,18 +30,18 @@
 		        t1.is_regular_pay AS isRegularPay,
 		        t1.is_overtime_pay AS isOvertimePay,
 		        t1.is_supplemental_pay AS isSupplementalPay,
-		        t1.update_datetime AS updateDatetime,
-		        t1.DELETED AS deleted,
+		        t1.updated_on AS updateDatetime,
+		        t1.is_deleted AS deleted,
 		        t1.update_count AS updateCount,
-		        t1.update_user AS updateUser,
+		        t1.updated_by AS updateUser,
 		        t2.user_id AS userId,
 		        t1.is_artist isArtist,
 		        t1.is_show_hours isShowHours,
 		        t1.is_show_location isShowLocation,
 		        t1.is_sicktime_accrual isSickTimeAccrual
 		FROM    pr_pay_type t1
-		        LEFT OUTER JOIN sys_security_user t2 ON t1.update_user = t2.idSecurity_user
-		WHERE   t1.Deleted = 0
+		        LEFT OUTER JOIN capspay.sys_security_user t2 ON t1.updated_by = t2.security_user_id
+		WHERE   t1.is_deleted = 0
 		ORDER BY t1.description ,
 		        t1.pay_type
         OFFSET #{startIndex} ROWS 
@@ -51,7 +51,7 @@
     <select id="getTotalPaymentType" resultType="java.lang.Long">
     	SELECT  COUNT(idPay_type)
 		FROM    pr_pay_type
-		WHERE   Deleted = 0;
+		WHERE   is_deleted = 0;
     </select>
 </mapper>
 

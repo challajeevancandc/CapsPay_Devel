@@ -105,7 +105,7 @@ public class UserServiceImpl extends ConcurrencyControllServiceUtility implement
 			user.setIsInternalOps(0);
 			user.setIsLocked(0);
 			user.setSupervisorUserKey(0);
-			user.setPhone(ApplicationConstants.EMPTY_STRING);
+//			user.setPhone(ApplicationConstants.EMPTY_STRING);
 			if (user.getClientId() == null || user.getClientId() == 0) {
 				user.setClientId(null);
 			}

@@ -28,7 +28,7 @@ public class ClientGrossCostCode implements Serializable {
 	@Column(name = "idClient")
 	private Long clientId;
 	
-	@Column(name = "idContract")
+	@Column(name = "Contract_Id")
 	private Long contractId;
 	
 	@Column(name = "idUnionContract")
@@ -82,16 +82,16 @@ public class ClientGrossCostCode implements Serializable {
 	@Column(name = "tk10_val")
 	private String tk10Value;
 	
-	@Column(name = "Deleted")
+	@Column(name = "Is_Deleted")
 	private int deleted = 0;
 	
 	@Column(name = "update_count")
 	private int updateCount = 0;
 	
-	@Column(name = "update_datetime")
+	@Column(name = "Updated_On")
 	private Date updateDatetime = new Date();
 	
-	@Column(name = "update_user")
+	@Column(name = "Updated_By")
 	private Long updateUser;
 	
 	@Column(name = "not_null_count")
